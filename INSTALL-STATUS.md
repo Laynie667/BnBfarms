@@ -1,6 +1,6 @@
 # What to install (current versions)
 
-Updated 2026-11-27. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-11-30. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.91.1** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.91.2** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.29.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,10 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.91.2: messes land on the drawn breasts and belly** Laynie, Nov 30: "some of the messes follow the bc body instead of our drawn tits and bellies".
+  - A mess was kept to the game's own body outline and landed at the game's own chest and tummy spots, so with big drawn breasts or a belly it was cut off where they stick out past the game's body, and a tummy mess sat up under the breasts instead of on the belly.
+  - Now the drawn belly, breasts and cock count as skin: a mess runs right over them to their edges. A mess on the chest lands somewhere across the drawn breasts (a different place each load), and one on the tummy lands on the round of the belly that shows under the breasts. The farm's brand is kept to them the same way.
+  - The game's own body is as it was. Nothing new is fitted, so everybody's saved fits stay.
 - **Companion 0.91.1 + Dispensary 0.29.1: womb tattoos sit higher, chest ink rides up with bigger breasts** Sera's report, passed on by Laynie, Nov 26-27: "the knotslave tattoo, for instance sits too low, and part of those tattoos are not easily visible. the others seem fine as long as they are in their relative positions when the breast and stuff scale up". Laynie on the mock-up: "its a improvement".
   - **The womb's designs** (all 31: Knot Slave, Kitten Factory, the crests, Cum Here, 25¢ Per Ride, the live words and the rest) sit higher, every one's foot on the same line just over the slit, so none of it slides down between the thighs any more. The tallest (Knot Slave, Kitten Factory, Womb Crest and the like) are drawn a touch smaller so they fit the spot. Anything you've resized yourself in the ink panel keeps your size on top.
   - **Chest ink** (the chest designs, Broken In and Locked over the heart) rides up 6 for Large breasts and 12 for XLarge, so it stays on the chest above them, not slid down across them. Small and Normal are as they were.

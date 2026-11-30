@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.91.1
+// @version      0.91.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8228,7 +8228,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.91.1";
+  var VERSION = "0.91.2";
 
   // shared/species.js
   var WORDS = {
@@ -15373,11 +15373,60 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     made2.set(mn, p);
     if (was2 && was2.src && was2.src !== p.src) forget2(was2.src);
   }
+  function partOf(src, body2) {
+    if (!src || typeof src !== "object" || src.__farmFrom !== "skin") return null;
+    if (Array.isArray(src.nips)) return "breasts";
+    if (src.ax != null) return "cock";
+    if ((src.width || 0) >= 100 && (src.height || 0) >= 100 && !body2.some((b) => b[3] === "breasts" || b[3] === "belly")) return "belly";
+    return null;
+  }
+  var bounds = /* @__PURE__ */ new WeakMap();
+  function boundsOf(cv) {
+    const w = cv.width || 0, h2 = cv.height || 0, had = bounds.get(cv);
+    if (had && had.cw === w && had.ch === h2) return had;
+    let r = { x: 0, y: 0, w, h: h2, cw: w, ch: h2 };
+    try {
+      const d = cv.getContext("2d").getImageData(0, 0, w, h2).data;
+      let x0 = w, y0 = h2, x1 = -1, y1 = -1;
+      for (let y = 0; y < h2; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 40) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+      if (x1 >= 0) r = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, cw: w, ch: h2 };
+    } catch (e) {
+    }
+    bounds.set(cv, r);
+    return r;
+  }
+  function messSpots(body2, names2, over, seed) {
+    const up = body2.find((b) => typeof b[0] === "string" && /\/BodyUpper\//.test(b[0])), ox = up ? up[1] : 0, oy = up ? up[2] - over : 0;
+    const box3 = (part) => {
+      const b = body2.find((q2) => q2[3] === part);
+      if (!b) return null;
+      const r = boundsOf(b[0]);
+      return { x: b[1] + r.x, y: b[2] + r.y, w: r.w, h: r.h };
+    };
+    const tits = box3("breasts"), belly = box3("belly"), side = Math.abs(seed | 0) % 1e3 / 1e3;
+    return names2.map((n) => {
+      if (n === "chest" && tits) return [Math.round(tits.x + tits.w * (0.3 + 0.4 * side)), Math.round(tits.y + tits.h * 0.42), Math.round(Math.max(60, Math.min(80, tits.w * 0.24)))];
+      if (n === "tummy" && belly) {
+        const top = tits ? Math.max(belly.y, tits.y + tits.h * 0.8) : belly.y, bottom = belly.y + belly.h, shows = Math.max(30, bottom - top);
+        return [Math.round(belly.x + belly.w / 2), Math.round(Math.min(bottom - 20, top + shows * 0.45)), Math.round(Math.max(40, Math.min(70, belly.w * 0.25, shows * 0.6)))];
+      }
+      const A = W7.FarmMess.AREAS[n];
+      return [A[0] + ox, A[1] + over + oy, A[2]];
+    });
+  }
+  W7.__farmMessSpots = (body2, names2, seed) => messSpots(body2, names2, W7.CanvasUpperOverflow || 700, seed);
+  W7.__farmMessPart = partOf;
+  var nameOf2 = (b) => typeof b[0] === "string" ? b[0] : "drawn " + b[3] + " " + b[0].width + "x" + b[0].height;
   function messPicture(C2, list2, body2, brand) {
     const over = W7.CanvasUpperOverflow || 700, h2 = C2.Canvas && C2.Canvas.height || 1e3 + over;
-    const up = body2.find((b) => /\/BodyUpper\//.test(b[0])), ox = up ? up[1] : 0, oy = up ? up[2] - over : 0;
+    const up = body2.find((b) => typeof b[0] === "string" && /\/BodyUpper\//.test(b[0])), ox = up ? up[1] : 0, oy = up ? up[2] - over : 0;
     const age = (e) => Math.min(5, Math.floor((Date.now() - (e.t || 0)) / 6e4));
-    const key3 = JSON.stringify(list2) + "|" + JSON.stringify(brand) + (brand && brandReady(brand) ? "+" : "-") + "|" + list2.map(age).join("") + "|" + body2.map((b) => b[0] + "@" + b[1] + "," + b[2]).join(";");
+    const key3 = JSON.stringify(list2) + "|" + JSON.stringify(brand) + (brand && brandReady(brand) ? "+" : "-") + "|" + list2.map(age).join("") + "|" + body2.map((b) => nameOf2(b) + "@" + Math.round(b[1]) + "," + Math.round(b[2])).join(";");
     const was2 = made2.get(C2.MemberNumber);
     if (was2 && was2.key === key3) return was2;
     let mask = null;
@@ -15387,7 +15436,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       mask.height = h2;
       const mg = mask.getContext("2d");
       for (const [src, x, y] of body2) {
-        const i = img(src, C2.MemberNumber);
+        const i = typeof src === "string" ? img(src, C2.MemberNumber) : src;
         if (!i) return was2 || null;
         mg.drawImage(i, x, y);
       }
@@ -15396,16 +15445,13 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     c.width = 500;
     c.height = h2;
     const g = c.getContext("2d");
-    const at = (names2) => names2.map((n) => {
-      const A = W7.FarmMess.AREAS[n];
-      return [A[0] + ox, A[1] + over + oy, A[2]];
-    });
+    const at = (names2, seed) => messSpots(body2, names2, over, seed);
     if (brand) try {
       paintBrand(g, mask, brand, ox, oy, over);
     } catch (e) {
       console.warn("[Farmhand Companion] brand:", e);
     }
-    for (const e of list2) W7.FarmMess.paintOn(g, mask, e.k, { at: at(e.a), seed: e.s, amount: e.m || 1, runX: 0.55 + 0.09 * age(e) });
+    for (const e of list2) W7.FarmMess.paintOn(g, mask, e.k, { at: at(e.a, e.s), seed: e.s, amount: e.m || 1, runX: 0.55 + 0.09 * age(e) });
     if (typeof W7.GLDrawLoadTransient === "function") {
       const p2 = { key: key3, src: c, dx: 0, dy: 0 };
       keep(C2.MemberNumber, p2);
@@ -15477,14 +15523,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           done = true;
           try {
             const have = new Set(body2.map((b) => b[0]));
-            for (const b of before) if (!have.has(b[0])) {
+            for (const b of before) if (typeof b[0] === "string" && !have.has(b[0])) {
               body2.push(b);
               have.add(b[0]);
             }
             const p = messPicture(C2, list2, body2, brand);
             if (C2 === W7.Player) {
               DIAG2.draws++;
-              DIAG2.draw = { at: Date.now(), list: list2.length, body: body2.map((b) => String(b[0]).replace(/^.*Assets\/[^/]+\//, "") + "@" + b[1] + "," + b[2]), sample: sample.slice(), canv, pic: p ? p.src ? typeof p.src === "string" ? "picture" : "drawing " + p.src.width + "x" + p.src.height : "empty" : "waiting for the body pictures" };
+              DIAG2.draw = { at: Date.now(), list: list2.length, body: body2.map((b) => nameOf2(b).replace(/^.*Assets\/[^/]+\//, "") + "@" + Math.round(b[1]) + "," + Math.round(b[2])), sample: sample.slice(), canv, pic: p ? p.src ? typeof p.src === "string" ? "picture" : "drawing " + p.src.width + "x" + p.src.height : "empty" : "waiting for the body pictures" };
             }
             if (p && p.src) {
               real.drawImage(p.src, p.dx, p.dy, {});
@@ -15511,6 +15557,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           if (!done) {
             if (typeof src === "string" && BODY.test(src)) {
               if (!body2.some((b) => b[0] === src)) body2.push([src, x, y]);
+            } else if (partOf(src, body2)) {
+              if (!body2.some((b) => b[0] === src)) body2.push([src, x, y, partOf(src, body2)]);
             } else if (wornOverSkin(src, body2, before)) lay();
           }
           return real[name](src, x, y, ...rest);
@@ -22652,9 +22700,9 @@ wake: any
       if (!ok2) return;
       V.unlocked[V.on.code] = true;
       icon();
-      ctx2.toChat("\u{1F513} " + nameOf2(m.from) + " opened your visor: you can take it off now.", "#a67fd4", true);
+      ctx2.toChat("\u{1F513} " + nameOf3(m.from) + " opened your visor: you can take it off now.", "#a67fd4", true);
       try {
-        W16.ServerSend("ChatRoomChat", makeMsg("visorUnlocked", { name: nameOf2(me5) }, m.from));
+        W16.ServerSend("ChatRoomChat", makeMsg("visorUnlocked", { name: nameOf3(me5) }, m.from));
       } catch (e) {
       }
       return;
@@ -22666,9 +22714,9 @@ wake: any
     if (m.type === "visorName") {
       const n = V.name;
       if (!n || !(m.from === n.crafter || keyholders().includes(m.from))) return;
-      giveName("\u{1F300} " + nameOf2(m.from) + " gives you your own name back.");
+      giveName("\u{1F300} " + nameOf3(m.from) + " gives you your own name back.");
       try {
-        W16.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "name", name: nameOf2(me5) }, m.from));
+        W16.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "name", name: nameOf3(me5) }, m.from));
       } catch (e) {
       }
       return;
@@ -22690,9 +22738,9 @@ wake: any
         }
         icon();
       }
-      ctx2.toChat("\u{1F300} " + nameOf2(m.from) + " starts your visor's sinkin' over.", "#a67fd4", true);
+      ctx2.toChat("\u{1F300} " + nameOf3(m.from) + " starts your visor's sinkin' over.", "#a67fd4", true);
       try {
-        W16.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "reset", name: nameOf2(me5) }, m.from));
+        W16.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "reset", name: nameOf3(me5) }, m.from));
       } catch (e) {
       }
       return;
@@ -22700,7 +22748,7 @@ wake: any
     if (m.type === "visorOk") ctx2.toChat("\u{1F300} " + String(m.name || "They").slice(0, 40) + (m.what === "name" ? " has their own name back." : "'s visor starts its sinkin' over."), "#a67fd4", true);
   }
   var charOf4 = (mn) => (W16.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
-  var nameOf2 = (mn) => {
+  var nameOf3 = (mn) => {
     const c = charOf4(mn);
     return c ? String(c.Nickname || c.Name || "#" + mn) : "#" + mn;
   };
@@ -22751,7 +22799,7 @@ wake: any
         return;
       }
       if (!V.rv[c2.MemberNumber] || !V.rv[c2.MemberNumber].on) {
-        ctx2.toChat("\u{1F300} " + nameOf2(c2.MemberNumber) + " isn't under a farm visor (or their Companion hasn't said so yet: it tells the room every 30 seconds).", "#a67fd4", true);
+        ctx2.toChat("\u{1F300} " + nameOf3(c2.MemberNumber) + " isn't under a farm visor (or their Companion hasn't said so yet: it tells the room every 30 seconds).", "#a67fd4", true);
         return;
       }
       openPeek(c2.MemberNumber);
@@ -23998,7 +24046,7 @@ wake: any
     const hd = d.createElement("div");
     hd.className = "hd";
     const ttl = d.createElement("span");
-    ttl.textContent = "\u{1F441} Inside " + nameOf2(mn) + "'s visor";
+    ttl.textContent = "\u{1F441} Inside " + nameOf3(mn) + "'s visor";
     hd.appendChild(ttl);
     const cl = d.createElement("button");
     cl.type = "button";
@@ -24165,7 +24213,7 @@ wake: any
       if (m.from === me5) return;
       if (!m.on) {
         delete V.rv[m.from];
-        if (V.peek && V.peek.mn === m.from) closePeek("\u{1F300} " + nameOf2(m.from) + "'s visor is off now.");
+        if (V.peek && V.peek.mn === m.from) closePeek("\u{1F300} " + nameOf3(m.from) + "'s visor is off now.");
         tint();
         return;
       }
@@ -24187,7 +24235,7 @@ wake: any
       const fresh2 = !V.peekers[m.from];
       if (fresh2 && Object.keys(V.peekers).length >= 3) return;
       V.peekers[m.from] = Date.now() + 45e3;
-      if (fresh2) ctx2.toChat("\u{1F441} " + nameOf2(m.from) + " is lookin' in through your visor.", "#c39be0", true);
+      if (fresh2) ctx2.toChat("\u{1F441} " + nameOf3(m.from) + " is lookin' in through your visor.", "#c39be0", true);
       return;
     }
     if (m.type === "visorView") {

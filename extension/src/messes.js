@@ -126,19 +126,60 @@ function forget(src) {
   }, 5000);
 }
 function keep(mn, p) { const was = made.get(mn); made.set(mn, p); if (was && was.src && was.src !== p.src) forget(was.src); }
+// OUR DRAWN BODY (Nov 30, Laynie: "some of the messes follow the bc body instead of our drawn tits and bellies"). The drawn
+// belly, breasts and cock come to the game as drawings marked "skin" (body-engine.js put), not as the game's pictures, so
+// a mess was kept to the game's own outline and landed at the game's own spots: cut off where a big belly or big breasts
+// stick out past it, and sat where the game's chest and tummy would be. Now they count as skin, and a mess on the chest
+// or the tummy lands on the drawn breasts or belly, spread to their size. Which part a drawing is goes by what it carries
+// and the order the engine puts them in: the breasts carry their nipples, a drawn cock its anchor, and the belly is the
+// big one before them (the nipples and the marks on the breasts are small, and after them).
+function partOf(src, body) {
+  if (!src || typeof src !== "object" || src.__farmFrom !== "skin") return null;
+  if (Array.isArray(src.nips)) return "breasts";
+  if (src.ax != null) return "cock";
+  if ((src.width || 0) >= 100 && (src.height || 0) >= 100 && !body.some((b) => b[3] === "breasts" || b[3] === "belly")) return "belly";
+  return null;
+}
+// where there's anything on a drawing (kept per drawing: the engine keeps the same one till the shape changes)
+const bounds = new WeakMap();
+function boundsOf(cv) {
+  const w = cv.width || 0, h = cv.height || 0, had = bounds.get(cv); if (had && had.cw === w && had.ch === h) return had;
+  let r = { x: 0, y: 0, w, h, cw: w, ch: h };
+  try { const d = cv.getContext("2d").getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 >= 0) r = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, cw: w, ch: h }; } catch (e) { /* the whole drawing, then */ }
+  bounds.set(cv, r); return r;
+}
+// each spot a mess lands on, [x, y, spread] on the character's drawing: the game's usual spots, or the drawn breasts and
+// belly. (The spread stays near the game's own: grown with big breasts, its strands came out fat and blurred. So on big
+// breasts it lands somewhere across them, a different place each load, and on the belly, on what shows under the breasts.)
+function messSpots(body, names, over, seed) {
+  const up = body.find((b) => typeof b[0] === "string" && /\/BodyUpper\//.test(b[0])), ox = up ? up[1] : 0, oy = up ? up[2] - over : 0;
+  const box = (part) => { const b = body.find((q) => q[3] === part); if (!b) return null; const r = boundsOf(b[0]); return { x: b[1] + r.x, y: b[2] + r.y, w: r.w, h: r.h }; };
+  const tits = box("breasts"), belly = box("belly"), side = ((Math.abs(seed | 0) % 1000) / 1000);   // (0 to 1: where across, by the load's own seed)
+  return names.map((n) => {
+    if (n === "chest" && tits) return [Math.round(tits.x + tits.w * (0.3 + 0.4 * side)), Math.round(tits.y + tits.h * 0.42), Math.round(Math.max(60, Math.min(80, tits.w * 0.24)))];
+    if (n === "tummy" && belly) { const top = tits ? Math.max(belly.y, tits.y + tits.h * 0.8) : belly.y, bottom = belly.y + belly.h, shows = Math.max(30, bottom - top);
+      return [Math.round(belly.x + belly.w / 2), Math.round(Math.min(bottom - 20, top + shows * 0.45)), Math.round(Math.max(40, Math.min(70, belly.w * 0.25, shows * 0.6)))]; }
+    const A = W.FarmMess.AREAS[n]; return [A[0] + ox, A[1] + over + oy, A[2]];
+  });
+}
+W.__farmMessSpots = (body, names, seed) => messSpots(body, names, W.CanvasUpperOverflow || 700, seed);   // (for the tests)
+W.__farmMessPart = partOf;
+const nameOf = (b) => (typeof b[0] === "string" ? b[0] : "drawn " + b[3] + " " + b[0].width + "x" + b[0].height);
 function messPicture(C, list, body, brand) {
   const over = W.CanvasUpperOverflow || 700, h = (C.Canvas && C.Canvas.height) || 1000 + over;
-  const up = body.find((b) => /\/BodyUpper\//.test(b[0])), ox = up ? up[1] : 0, oy = up ? up[2] - over : 0;
+  const up = body.find((b) => typeof b[0] === "string" && /\/BodyUpper\//.test(b[0])), ox = up ? up[1] : 0, oy = up ? up[2] - over : 0;
   const age = (e) => Math.min(5, Math.floor((Date.now() - (e.t || 0)) / 60000));
-  const key = JSON.stringify(list) + "|" + JSON.stringify(brand) + (brand && brandReady(brand) ? "+" : "-") + "|" + list.map(age).join("") + "|" + body.map((b) => b[0] + "@" + b[1] + "," + b[2]).join(";");
+  const key = JSON.stringify(list) + "|" + JSON.stringify(brand) + (brand && brandReady(brand) ? "+" : "-") + "|" + list.map(age).join("") + "|" + body.map((b) => nameOf(b) + "@" + Math.round(b[1]) + "," + Math.round(b[2])).join(";");
   const was = made.get(C.MemberNumber); if (was && was.key === key) return was;
   let mask = null;
   if (body.length) { mask = W.document.createElement("canvas"); mask.width = 500; mask.height = h; const mg = mask.getContext("2d");
-    for (const [src, x, y] of body) { const i = img(src, C.MemberNumber); if (!i) return was || null; mg.drawImage(i, x, y); } }
+    for (const [src, x, y] of body) { const i = typeof src === "string" ? img(src, C.MemberNumber) : src; if (!i) return was || null; mg.drawImage(i, x, y); } }
   const c = W.document.createElement("canvas"); c.width = 500; c.height = h; const g = c.getContext("2d");
-  const at = (names) => names.map((n) => { const A = W.FarmMess.AREAS[n]; return [A[0] + ox, A[1] + over + oy, A[2]]; });
+  const at = (names, seed) => messSpots(body, names, over, seed);
   if (brand) try { paintBrand(g, mask, brand, ox, oy, over); } catch (e) { console.warn("[Farmhand Companion] brand:", e); }   // the brand first: messes land on top of it
-  for (const e of list) W.FarmMess.paintOn(g, mask, e.k, { at: at(e.a), seed: e.s, amount: e.m || 1, runX: 0.55 + 0.09 * age(e) });
+  for (const e of list) W.FarmMess.paintOn(g, mask, e.k, { at: at(e.a, e.s), seed: e.s, amount: e.m || 1, runX: 0.55 + 0.09 * age(e) });
   // R133 on: the drawing itself goes to the game (nothing made, nothing kept)
   if (typeof W.GLDrawLoadTransient === "function") { const p = { key, src: c, dx: 0, dy: 0 }; keep(C.MemberNumber, p); return p; }
   // before R133: trimmed to what's on it, handed over by address (that game takes pictures by name: see drawnbody.js)
@@ -196,9 +237,9 @@ function hook() {
         try {
           // this drawing's skin so far, and the rest from the last whole drawing
           const have = new Set(body.map((b) => b[0]));
-          for (const b of before) if (!have.has(b[0])) { body.push(b); have.add(b[0]); }
+          for (const b of before) if (typeof b[0] === "string" && !have.has(b[0])) { body.push(b); have.add(b[0]); }   // (the game's pictures only: an old drawing of the belly is the old shape)
           const p = messPicture(C, list, body, brand);
-          if (C === W.Player) { DIAG.draws++; DIAG.draw = { at: Date.now(), list: list.length, body: body.map((b) => String(b[0]).replace(/^.*Assets\/[^/]+\//, "") + "@" + b[1] + "," + b[2]), sample: sample.slice(), canv, pic: p ? (p.src ? (typeof p.src === "string" ? "picture" : "drawing " + p.src.width + "x" + p.src.height) : "empty") : "waiting for the body pictures" }; }
+          if (C === W.Player) { DIAG.draws++; DIAG.draw = { at: Date.now(), list: list.length, body: body.map((b) => nameOf(b).replace(/^.*Assets\/[^/]+\//, "") + "@" + Math.round(b[1]) + "," + Math.round(b[2])), sample: sample.slice(), canv, pic: p ? (p.src ? (typeof p.src === "string" ? "picture" : "drawing " + p.src.width + "x" + p.src.height) : "empty") : "waiting for the body pictures" }; }
           if (p && p.src) {
             real.drawImage(p.src, p.dx, p.dy, {}); if (typeof real.drawImageBlink === "function") real.drawImageBlink(p.src, p.dx, p.dy, {});
             if (p.fresh) { p.fresh = false; const mn = C.MemberNumber; redrawMn(mn, 250); setTimeout(() => redrawMn(mn, 0), 1200); }   // (a new picture takes a moment to load)
@@ -210,6 +251,8 @@ function hook() {
         if (typeof src === "string" && BODY.test(src) && !all.some((b) => b[0] === src)) all.push([src, x, y]);
         if (!done) {
           if (typeof src === "string" && BODY.test(src)) { if (!body.some((b) => b[0] === src)) body.push([src, x, y]); }
+          // our drawn belly, breasts or cock: skin too, the mess lands on them (Nov 30)
+          else if (partOf(src, body)) { if (!body.some((b) => b[0] === src)) body.push([src, x, y, partOf(src, body)]); }
           // the first thing worn over the skin (a picture, or the drawn body's fitted piece), once the torso is drawn
           else if (wornOverSkin(src, body, before)) lay();
         }

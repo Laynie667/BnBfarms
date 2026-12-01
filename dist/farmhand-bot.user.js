@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.105.1
+// @version      0.106.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3232,8 +3232,8 @@ GOOD TO KNOW
   ];
 
   // bot/src/version.js
-  var VERSION = "0.105.1";
-  var COMPANION_VERSION = "0.92.2";
+  var VERSION = "0.106.0";
+  var COMPANION_VERSION = "0.93.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -6406,7 +6406,7 @@ GOOD TO KNOW
         }
         return;
       }
-      if (/^visor(Keep|Ask|Done)$/.test(m.type)) {
+      if (/^visor(Keep|Ask|Done|Plant)$/.test(m.type)) {
         try {
           visorFrom(mn, m);
         } catch (e) {
@@ -10978,8 +10978,8 @@ GOOD TO KNOW
     function visorFrom(mn, m) {
       const code = String(m.code || "").toLowerCase();
       if (!/^[a-z0-9]{6,12}$/.test(code)) return;
-      const d = { do: m.type === "visorKeep" ? "keep" : m.type === "visorAsk" ? "ask" : "done", code };
-      if (d.do === "keep") {
+      const d = { do: m.type === "visorKeep" ? "keep" : m.type === "visorAsk" ? "ask" : m.type === "visorPlant" ? "plant" : "done", code };
+      if (d.do === "keep" || d.do === "plant") {
         let s = "";
         try {
           s = JSON.stringify(m.t || null);
@@ -10989,7 +10989,7 @@ GOOD TO KNOW
         if (!s || s.length > 12e3) return;
         d.t = JSON.parse(s);
       }
-      if (d.do === "done") {
+      if (d.do === "done" || d.do === "plant") {
         d.level = ["fun", "deep", "nhl"].includes(m.level) ? m.level : "fun";
         d.session = String(m.session || "").slice(0, 60);
       }

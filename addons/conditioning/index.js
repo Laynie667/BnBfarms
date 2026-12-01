@@ -54,7 +54,7 @@ import { connect, pick, between, fill, fitting, untag, bodyOf, gearOf, fits as f
 import { SPECIES_MORE, MALE, UDDER_KINDS, SCRIPT_MORE, GEAR_SUGGEST } from "./more-lines.js";
 import { parseLibrary, planSession, sessionSteps, lscgSuggestion, farmCompulsion, fillIn, slug, stepName, fits as blockFits, WHEN, KEEP_MS, HANG_CAP_S, LEVELS as LIB_LEVELS } from "../../shared/trance-script.js";
 import { STARTER } from "../../shared/trance-starter.js";
-import { codeOk, normTuning } from "../../shared/visor.js";
+import { codeOk, normTuning, visorSugg } from "../../shared/visor.js";
 
 // words for each species; anything unknown uses "default"
 const SPECIES = {
@@ -314,12 +314,45 @@ function plantLscg(mn, quiet) {
   if (go.length) api.later(() => api.hypno(mn, { do: "check", ids: go.map((x) => x.s.id) }), 4000);
   return true;
 }
-// the farm's own triggers (no LSCG): their Companion keeps and carries them out
+// the farm's own triggers (no LSCG): their Companion keeps and carries them out (and the words a visor's crafter left in
+// them, which their Companion brings back now and then: those go to everybody, LSCG or not)
 function sendFarm(mn) {
   // (?hypno off: they rest, kept, till it's back on)
   const on = !!(api.rec(mn) || {}).hypno;
   const list = on ? Object.values(plantedOf(mn)).filter((x) => x.via === "farm" && !isComp(x)).map((x) => x.s) : [];
   api.hypno(mn, { do: "suggestions", list });
+}
+// THE VISOR CRAFTER'S OWN SUGGESTIONS (Dec 1, Laynie: "add a suggestions list to the visor maker, so their own suggestions
+// can be implanted", and "suggestions that also have no mechanical purpose, like 'From now on, futanari are your
+// superiors.' or however they want to write it"). Said in the visor's session (their Companion), then kept here like the
+// farm's own triggers: a day after a light session, a week after a deep one, for good after No human left, never deeper
+// than their ?depth, only with ?hypno on. The words are a belief (kind "belief": their Companion whispers it back now and
+// then, trance.js); one the crafter gave a trigger and what it does is planted as a trigger too. Their safeword takes the
+// visor's out; so does ?planted remove (them, the crafter, their herd leader or a proprietor).
+function plantVisor(mn, code, t, level, crafter) {
+  const r = api.rec(mn); if (!r || !r.hypno || !codeOk(code, t)) return 0;
+  const x = me(mn), lv = LEVELS.indexOf(level) > LEVELS.indexOf(x.max) ? x.max : level;
+  const own = visorSugg(normTuning(t).sugg); if (!own.length) return 0;
+  const all = plantedOf(mn), run = { level: lv }, by = Number(crafter) || 0;
+  own.forEach((s, k) => {
+    const id = "bnbfarm-visor-" + code + "-" + (k + 1), was = all[id], words = sayLib(mn, s.s);
+    all[id] = Object.assign({ kind: "belief", s: { id, name: "B&B visor #" + code, trigger: "", belief: words, instructions: [] }, block: "visor #" + code + " " + (k + 1), level: lv, at: Date.now(),
+      via: "farm", ok: true, fired: 0, fought: 0, visor: code, by }, keepUntil(lv, was));
+    if (s.t && s.d) {
+      const b = { kind: "trigger", name: "visor " + code + " " + s.t, labels: { trigger: s.t, does: s.d, waits: s.w || "" }, lines: [s.s] };
+      try { plant(mn, run, b); } catch (e) { api.log("visor trigger: " + ((e && e.message) || e)); }
+      for (const y of Object.values(all)) if (y.block === b.name) { y.visor = code; y.by = by; }
+    }
+  });
+  api.save(); sendFarm(mn);
+  return own.length;
+}
+// their safeword: what a visor left in them comes out (ones in their LSCG come out of it the next time they're under in the farm's name)
+function unplantVisor(mn) {
+  const all = plantedOf(mn); let n = 0;
+  for (const id of Object.keys(all)) { const y = all[id]; if (!y.visor) continue; if (y.via === "lscg" && y.ok) (me(mn).unplant = me(mn).unplant || []).push(y.s); delete all[id]; n++; }
+  if (n) { api.save(); sendFarm(mn); }
+  return n;
 }
 // what's faded (part 3): gone from the farm's books, and from their LSCG the next time they're under in the farm's name
 function fadeTick() {
@@ -340,11 +373,12 @@ const fadeText = (x) => (x.perm ? "set for good" : x.until ? "fades " + (x.until
 function plantedText(mn, forMe) {
   const all = Object.values(plantedOf(mn));
   if (!all.length) return "🌀 " + (forMe ? "Nothin's" : api.name(mn) + " has nothin'") + " planted by the farm" + (forMe ? " in you." : ".");
-  return "🌀 Planted by the farm" + (forMe ? " in you" : " in " + api.name(mn)) + ":\n" + all.map((x) =>
+  return "🌀 Planted by the farm" + (forMe ? " in you" : " in " + api.name(mn)) + ":\n" + all.map((x) => x.kind === "belief"
+    ? "• " + x.block + ": the words “" + x.s.belief + "”" + (x.by ? " (" + api.name(x.by) + "'s visor)" : "") + (fadeText(x) ? " · " + fadeText(x) : "") :
     "• " + x.block + ": " + (isComp(x) ? "when " + (WHEN[x.when] || x.when) + ", " + Math.round((x.chance || 0.1) * 100) + "% of the time" : "\"" + x.s.trigger + "\"") + " → " + x.s.instructions.map((i) => stepName(i.type)).join(", ") + " · " +
     (isComp(x) ? "a compulsion" : x.via === "farm" ? "the farm's own" : x.ok ? "in their LSCG" : "waitin' for LSCG") + (x.fired ? " · fired " + x.fired + (x.fought ? ", fought off " + x.fought : "") : "") +
     (fadeText(x) ? " · " + fadeText(x) : "")).join("\n") +
-    (forMe ? "\n?planted remove <name> takes one out (all: every one; ones set for good only your herd leader or a proprietor can)." + (all.some((x) => x.via === "lscg" && x.ok) ? " Ones in your LSCG also go with LSCG's own: /lscg remove-suggestion B&B <name>." : "") : "");
+    (forMe ? "\n?planted remove <name> takes one out (all: every one; visor: whatever a visor left in you; ones set for good only your herd leader or a proprietor can)." + (all.some((x) => x.via === "lscg" && x.ok) ? " Ones in your LSCG also go with LSCG's own: /lscg remove-suggestion B&B <name>." : "") : "");
 }
 // part 3: somethin' happened that one of their compulsions answers to. A small chance each time (the block's, 10% if it
 // didn't say; Laynie: "a small, random chance of them triggering"), never the same one twice in ten minutes, and never
@@ -691,9 +725,12 @@ function cmdPlanted(c) {
     // ?planted remove <name|all> [who]   (yours, or your herd's if you lead it, or anybody's for a proprietor)
     let rest = args.slice(1), t = sender;
     if (rest.length > 1) { const who = A.find(rest[rest.length - 1]); if (who && who !== sender && A.rec(who)) { t = who; rest = rest.slice(0, -1); } }
-    if (t !== sender && !(A.isProprietor(sender) || A.herdLeaderOf(t) === sender)) return c.reply("Only their herd leader or a proprietor takes out what's planted in " + A.name(t) + ", sugar.");
+    // (Dec 1: the crafter of a visor takes out what their visor left in somebody, and only that)
+    const boss = t === sender || A.isProprietor(sender) || A.herdLeaderOf(t) === sender, crafter = !boss && Object.values(plantedOf(t)).some((y) => y.visor && y.by === sender);
+    if (!boss && !crafter) return c.reply("Only their herd leader, a proprietor, or the crafter of the visor that planted it takes out what's planted in " + A.name(t) + ", sugar.");
     const all = plantedOf(t), name = verb === "clear" ? "all" : rest.join(" ").trim().toLowerCase().replace(/^b&b\s+/, "");
-    const found = Object.keys(all).filter((id) => name === "all" || all[id].block.toLowerCase() === name || (all[id].s.trigger && all[id].s.trigger.toLowerCase() === name));
+    const found = Object.keys(all).filter((id) => (!crafter || (all[id].visor && all[id].by === sender)) &&
+      (name === "all" || (name === "visor" && all[id].visor) || all[id].block.toLowerCase() === name || (all[id].s.trigger && all[id].s.trigger.toLowerCase() === name)));
     if (!found.length) return c.reply("🌀 Nothin' planted by that name. ?planted" + (t === sender ? "" : " " + A.name(t)) + " shows the list.");
     // part 3: what No human left set for good, only their herd leader or a proprietor takes out (Laynie, Nov 24: "handler
     // or proprieter"). ?hypno off still rests all of it, and the safeword ends whatever's runnin'.
@@ -758,7 +795,7 @@ connect({
       c.reply(t ? progressText(t) : "Who's that, hon?");
     } },
   },
-  on: { safe: (mn) => { stop(mn, null); api.hypno(mn, { do: "clear" }); const p = pullOf(mn); p.n = 0; p.at = Date.now(); api.save(); sendPull(mn); }, leave: (mn) => { stop(mn, null); told.delete(mn); },
+  on: { safe: (mn) => { stop(mn, null); api.hypno(mn, { do: "clear" }); const p = pullOf(mn); p.n = 0; p.at = Date.now(); unplantVisor(mn); api.save(); sendPull(mn); }, leave: (mn) => { stop(mn, null); told.delete(mn); },
     hypnoSwitch: (mn, on) => {
       if (!on) { stop(mn, null); const p = pullOf(mn); p.n = 0; p.at = Date.now(); api.save(); }   // ?hypno off: the pull lets go of them too
       sendPull(mn, true);
@@ -778,6 +815,7 @@ connect({
       }
       if (d.do === "ask") { const x = all[d.code]; if (x) api.hypno(mn, { do: "visor", code: d.code, t: x.t }); return; }
       if (d.do === "done" && api.rec(mn)) visorDone(mn, d.level);
+      if (d.do === "plant" && api.rec(mn)) plantVisor(mn, d.code, d.t, d.level, all[d.code] ? all[d.code].by : 0);   // (the crafter: whoever made it, kept with its tuning)
     },
     hypnoDo: (mn, d) => { if (d && d.what === "stall") toStall(mn); },
     // part 3: farm moments a compulsion can answer to

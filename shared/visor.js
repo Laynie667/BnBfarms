@@ -12,6 +12,8 @@
    pictures are only links straight to a picture (https, .png .jpg .gif .webp), or a silent video (.mp4 .webm, muted).
 */
 
+import { parseDoes } from "./trance-script.js";
+
 export const VISOR_RE = /farm visor:\s*#([a-z0-9]{6,12})/i;
 export const PUBLIC_BASE = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/public/visor/";
 export const MAX_SESSIONS = 5, MAX_NEED = 5, MAX_WORDS = 12, MAX_PICS = 20;
@@ -71,7 +73,30 @@ export const SPINS = ["slow", "slower", "still"];
 export const PLACES = ["behind", "over", "both"];
 export const CHAT_FX = ["whisper", "melt", "fade", "watermark"];
 // ("after", Nov 26: the afterimage once it comes off is the crafter's pick now, not every visor's; Laynie: "yes")
-export const FX = ["float", "wave", "breath", "tunnel", "bloom", "warp", "ripple", "crowd", "kalei", "hearts", "aura", "meter", "face", "zoom", "after"];
+// ("pendant" and "guide", Dec 1, from Hypno Reverie: "the breathing guide and pendant idea": a pendant swingin' slow in
+// the middle, and a ring that grows as they breathe in and shrinks as they breathe out, six breaths a minute)
+export const FX = ["float", "wave", "breath", "tunnel", "bloom", "warp", "ripple", "crowd", "kalei", "hearts", "aura", "meter", "face", "zoom", "after", "pendant", "guide"];
+// SOUND AND THE BELL (Dec 1, Laynie: "the background sounds and music would be cool", "like the bell"): the bed of sound
+// under its sessions ("" none; the wearer's Companion makes it, hypsound.js), and the bell that rings when the farm's
+// voice calls them a good <animal> ("" the cowbell, "none" no bell)
+export const VISOR_SOUNDS = ["", "rain", "brown", "pink", "ocean", "drone", "bowls", "pasture"];
+export const VISOR_BELLS = ["", "small", "deep", "none"];
+// THE CRAFTER'S OWN SUGGESTIONS (Dec 1, Laynie: "add a suggestions list to the visor maker, so their own suggestions can
+// be implanted", and "suggestions that also have no mechanical purpose, like 'From now on, futanari are your superiors.'
+// or however they want to write it"). Up to MAX_SUGG, each the crafter's own words (s), said in its sessions and kept on
+// the wearer the way the farm's triggers are; any of them can also have a trigger phrase (t) and what it does (d, waits
+// w: the farm's trigger words, trance-script.js), and then it's a trigger as well.
+export const MAX_SUGG = 5;
+export function visorSugg(list) {
+  return (Array.isArray(list) ? list : []).slice(0, MAX_SUGG * 3).map((x) => {   // (blank rows from the maker don't count toward the five)
+    x = x && typeof x === "object" ? x : {};
+    const s = str(x.s, 200), t = str(x.t, 40), d = str(x.d, 160), w = str(x.w, 30);
+    if (!s) return null;
+    const o = { s };
+    if (t && d && !parseDoes(d, w, { low: "kneel" }).error) { o.t = t; o.d = d; if (w) o.w = w; }
+    return o;
+  }).filter(Boolean).slice(0, MAX_SUGG);
+}
 // whose body they see (Nov 26, "the crafter looms"): the crafter's, their own, the crafter towerin' over them small at
 // their feet, or their own with the crafter's face in the middle of the spiral, watchin'
 export const SHOWS = ["crafter", "wearer", "loom", "eyes"];
@@ -79,7 +104,8 @@ export const SHOWS = ["crafter", "wearer", "loom", "eyes"];
 export const FEEDS = ["", "keys", "all"];
 // …and (Nov 25, Laynie picked them: "1, 5-8, 10, 11, 12 are good") the pet name the visor gives its wearer (their name in
 // the room while it holds, and their trigger), and whether it sinks deeper the longer it's worn
-export const LOOK_DEFAULTS = { spiral: "classic", spin: "slow", place: "behind", spOp: 0.4, breathe: true, drift: true, chat: ["whisper", "fade", "watermark"], lines: "", linesNeed: 0, linesLock: false, fx: [], pet: "", sink: false, feed: "" };
+export const LOOK_DEFAULTS = { spiral: "classic", spin: "slow", place: "behind", spOp: 0.4, breathe: true, drift: true, chat: ["whisper", "fade", "watermark"], lines: "", linesNeed: 0, linesLock: false, fx: [], pet: "", sink: false, feed: "",
+  sound: "", bell: "", sugg: [] };
 // a pet name the game takes as a name: letters, numbers, spaces, ' and -, 20 at most (BC's ServerCharacterNicknameRegex)
 export const petName = (s) => String(s == null ? "" : s).replace(/[^\p{L}\p{Nd}\p{Z}'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20).trim();
 export function lookOf(t) { return Object.assign({}, LOOK_DEFAULTS, t || {}); }   // (a tuning with its defaults filled in, for showin' it)
@@ -102,6 +128,9 @@ export function normTuning(t) {
   keep("pet", petName(t.pet));
   keep("sink", !!t.sink);
   keep("feed", FEEDS.includes(t.feed) ? t.feed : "");
+  keep("sound", VISOR_SOUNDS.includes(t.sound) ? t.sound : "");
+  keep("bell", VISOR_BELLS.includes(t.bell) ? t.bell : "");
+  keep("sugg", visorSugg(t.sugg));
   return out;
 }
 function base(t, list) {

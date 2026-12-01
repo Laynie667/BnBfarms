@@ -18,8 +18,10 @@ import { BOT_MEMBER } from "../config.js";
 import { redrawRoom } from "../botscreen.js";
 import { voice } from "./staffdata.js";
 import { workCard } from "./staff.js";
-import { lscgTodo, hangons } from "../trance.js";
+import { lscgTodo, hangons, beliefsHeld } from "../trance.js";
 import { visorMakerCards, visorHolds } from "../visor.js";
+import { BEDS, BED_NAMES, BELLS, BELL_NAMES, ring, bedOn, bedOff, bedNow, soundOn } from "../hypsound.js";
+import { CB_MODES, CB_NAMES, CB_LONG } from "../cbmode.js";
 
 // the farm switches by what they're about (the commands and words are SWITCH_INFO's, livestock.js)
 const pick = (...ids) => ids.map((id) => SWITCH_INFO.find((x) => x[0] === id)).filter(Boolean);
@@ -123,7 +125,7 @@ function tranceCard(ctx) {
   // part 3: what's holdin' on to you since your last session, and how long it has left (your safeword ends them all)
   const HANG = { mootalk: "moo talk", cowtalk: "no I, just this animal", yes: "every no a yes", edge: "kept at the edge", needy: "kept needy", fours: "down low",
     handsoff: "hands off yourself", hearing: "only the farm's voice", names: "names gone fuzzy", heel: "drawn to your herd leader" };
-  const held = hangons().map((x) => HANG[x.effect] + " (" + Math.max(1, Math.round((x.until - Date.now()) / 60000)) + " min)").concat(visorHolds());
+  const held = hangons().map((x) => HANG[x.effect] + " (" + Math.max(1, Math.round((x.until - Date.now()) / 60000)) + " min)").concat(visorHolds()).concat(beliefsHeld().map((b) => "“" + b + "”"));
   return card(title("🌀 The farm's trance"), muted(t.text),
     held.length ? muted("Holdin' on to you: " + held.join(", ") + ". Your safeword ends them.") : null,
     ctx.s.onBooks ? h("div", null, muted("When a trigger puts you down low:"), btn("Kneelin'", () => ctx.send("lowpose kneel")), btn("All fours", () => ctx.send("lowpose fours"))) : null,
@@ -131,10 +133,26 @@ function tranceCard(ctx) {
     prefNot(ctx, "noPull", "The farm's pull through the day", "With ?hypno on: now and then a breath of haze, a whisper in the farm's voice, a blurred line or a slow turn of spiral, and it builds. Triggers, sessions and milkin's feed it; time away drains it. Built all the way up, you drop under on your own and the farm takes you down. Never while a trap, a scene or ?quiet has you, or you're away from the keys."),
     prefNot(ctx, "noVisor", "Farm visors", "A crafted farm visor on you (its description says farm visor: #…) takes the room away: only one body, the crafter's pictures and words, and the farm's sessions one after another. A small icon in its corner takes it off (in the Dispensary's hardcore, only once its sessions are done). Your safeword always ends it. Off: a farm visor's just a visor."),
     prefNot(ctx, "noAfter", "Visor afterimages", "After a farm visor comes off (one whose crafter picked it), a faint spiral at the edges of your screen and the odd word driftin' by, for a while: minutes after a light session, hours after a deep one. Off: none, and one that's showin' goes."),
+    prefNot(ctx, "noEyes", "Spiral eyes", "A slow spiral turnin' in the eyes of anybody under the farm's trance or a farm visor (yours too), on your screen. Off: none."),
     prefNot(ctx, "noVisorEmotes", "Visor lines in the room", "While a farm visor has you, now and then a line about you goes to the room as your own emote (your visor glowin', you swayin'), so people without the Companion see it too. Off: none."),
     prefNot(ctx, "noSlips", "Hijacked speech", "After a session, or with the farm's pull built up past 60: now and then what you say out loud gets taken. It comes out late, or wrong, or not at all, and you see what you meant to say. Commands, whispers, emotes and out-of-character lines always go through."),
     pref(ctx, "farmBeats", "Farm beats (headphones)", "Without LSCG's hypnosis: a soft binaural beat that follows the session, alpha down through theta to delta. With LSCG, its own beats switch decides."),
-    ctx.prefs.farmBeats ? h("div", null, muted("How loud:"), [10, 15, 25, 40].map((v) => h("button", { type: "button", class: "fhc-pill" + (vol === v ? " on" : ""), onclick: () => ctx.setPref("farmBeatsVol", v) }, v + "%"))) : null);
+    ctx.prefs.farmBeats ? h("div", null, muted("How loud:"), [10, 15, 25, 40].map((v) => h("button", { type: "button", class: "fhc-pill" + (vol === v ? " on" : ""), onclick: () => ctx.setPref("farmBeatsVol", v) }, v + "%"))) : null,
+    tranceSoundBits(ctx));
+}
+// (Dec 1, from what Hypno Reverie does, Laynie's picks: "the background sounds and music would be cool", "like the bell",
+// "a color blind mode (as individual user preference)") trance sounds (hypsound.js) and colour-blind mode (cbmode.js)
+function tranceSoundBits(ctx) {
+  const P = ctx.prefs, on = !!P.tranceSound, svol = Number(P.tranceSoundVol) || 25, bed = P.tranceBed == null ? "drone" : String(P.tranceBed), bell = BELLS.includes(P.tranceBell) ? P.tranceBell : "cow", cb = CB_MODES.includes(P.cbMode) ? P.cbMode : "";
+  const pill = (now, v, label, set, tip) => h("button", { type: "button", class: "fhc-pill" + (now === v ? " on" : ""), title: tip || null, onclick: set }, label);
+  return h("div", null,
+    pref(ctx, "tranceSound", "Trance sounds", "A bed of sound under a session (rain, the sea, a warm drone, singin' bowls…) and a bell when the farm calls you a good animal; with Farm beats on, the beat rides inside a drone or the bowls. Made on a thread of its own, so nothin' stalls. A visor's crafter can pick its own sound and bell.", () => { if (!ctx.prefs.tranceSound) bedOff(1); }),
+    on ? h("div", null, muted("Under the farm's sessions:"), pill(bed, "", "none", () => ctx.setPref("tranceBed", "")), BEDS.map((v) => pill(bed, v, BED_NAMES[v], () => ctx.setPref("tranceBed", v)))) : null,
+    on ? h("div", null, muted("The bell:"), BELLS.map((v) => pill(bell, v, BELL_NAMES[v], () => { ctx.setPref("tranceBell", v); ring(v); }, "rings it once so you can hear"))) : null,
+    on ? h("div", null, muted("How loud:"), [10, 25, 40, 60].map((v) => pill(svol, v, v + "%", () => ctx.setPref("tranceSoundVol", v))),
+      h("button", { type: "button", class: "fhc-pill", title: "ten seconds of it", onclick: () => { if (soundOn() && bed && !bedNow()) { bedOn(bed); setTimeout(() => bedOff(2), 10000); } } }, "▶ try the sound")) : null,
+    h("div", null, muted("Colour-blind mode (the trance's screens and the visor, on this computer only):"),
+      CB_MODES.map((v) => pill(cb, v, CB_NAMES[v], () => ctx.setPref("cbMode", v), CB_LONG[v] || "colours as they are"))));
 }
 
 function messagesPage(ctx) {

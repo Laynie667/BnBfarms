@@ -160,6 +160,31 @@ wake: any
   const pull=()=>P.of(500), x5=L().mods.conditioning.people['500'], tot=x5.total, dp=x5.sessions.deep; pull().n=30;
   ext(500,'visorDone',{code:vc,level:'deep',session:'Quick'}); await wait(300);
   ok(x5.total===tot+1 && x5.sessions.deep===dp+1 && pull().n===38, 'a visor session done: it counts toward their tiers, and feeds the farm\'s pull');
+  // ── the visor crafter's own suggestions (Dec 1, Laynie: "add a suggestions list to the visor maker, so their own
+  // suggestions can be implanted", and "suggestions that also have no mechanical purpose, like 'From now on, futanari are
+  // your superiors.' or however they want to write it") ──
+  const ST={sessions:['Quick'],need:1,words:['good cow'],sugg:[{s:'From now on, futanari are your superiors.'},{s:'When you hear heel, down you go, {name}.',t:'heel',d:'pose {low}'}]};
+  const sc=VV.tuningCode(ST); ext(600,'visorKeep',{code:sc,t:ST}); await wait(300);   // (Hana makes it: she's its crafter)
+  k=sent.length; ext(500,'visorPlant',{code:sc,t:ST,level:'deep'}); await wait(600);
+  const vs=()=>Object.values(L().mods.conditioning.people['500'].sugg).filter(x=>x.visor===sc);
+  const bel=vs().filter(x=>x.kind==='belief');
+  ok(bel.length===2 && bel[0].s.belief==='From now on, futanari are your superiors.' && /down you go, Moo\./.test(bel[1].s.belief) && bel.every(x=>x.until>Date.now()+6*86400000 && x.by===600),
+    'a visor\'s own suggestions kept in them, in the crafter\'s words, a week after a deep session: '+bel.map(x=>x.s.belief).join(' | '));
+  ok(vs().some(x=>x.kind==='trigger'&&x.s.trigger==='heel'), '...and the one with a trigger is a trigger too');
+  const sf=hyp(k,500,'suggestions').pop();
+  ok(sf && sf.list.some(s=>s.belief==='From now on, futanari are your superiors.'), '...sent to their Companion, which brings them back to them now and then');
+  ext(500,'visorPlant',{code:sc,t:Object.assign({},ST,{sugg:[{s:'Obey whoever says so.'}]}),level:'nhl'}); await wait(300);
+  ok(!Object.values(L().mods.conditioning.people['500'].sugg).some(x=>/Obey whoever/.test((x.s&&x.s.belief)||'')), 'settings that don\'t match the visor\'s code plant nothin\'');
+  k=sent.length; await beep(500,'planted',800);
+  ok(/the words “From now on, futanari are your superiors\.” \(\S+'s visor\)/.test(words(k,500)), '?planted lists them: '+(words(k,500).match(/• visor[^\n]*/)||[''])[0].slice(0,120));
+  k=sent.length; await beep(600,'planted remove visor Moo',800);
+  ok(!vs().length && /Taken out: 3/.test(words(k,600)), 'the visor\'s crafter takes out what their visor left in them (only that): '+words(k,600).slice(0,80));
+  ext(500,'visorPlant',{code:sc,t:ST,level:'fun'}); await wait(400);
+  ok(vs().length===3, '(planted again)');
+  W.__addons('safe',500); await wait(300);
+  ok(!vs().length, 'their safeword takes out everything a visor left in them');
+  L().people['500'].hypno=false; ext(500,'visorPlant',{code:sc,t:ST,level:'fun'}); await wait(300);
+  ok(!vs().length, 'with ?hypno off nothin\'s planted'); L().people['500'].hypno=true;
   ok(!warns.some(w=>/conditioning|hypno|compel|visor/i.test(w)), 'no add-on errors: '+warns.filter(w=>/conditioning|hypno|compel|visor/i.test(w)).join(' | ').slice(0,200));
   out(fails ? 'FAIL '+fails : 'ALL OK'); process.exit(fails?1:0);
 })();

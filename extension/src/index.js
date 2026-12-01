@@ -38,8 +38,10 @@ import { nurseryWear, nurseryOff, nurseryWorn, nurseryChange, nurseryPowderTick,
 import { trophyNews, trophyNext, trophyAnswered, trophyWear, trophyOff, trophyWorn } from "./trophies.js";
 import { initCues, cueOff, lead, face, sound, trance, drawMarkers, arouse, vibe, initBody, reinsState } from "./cues.js";
 import { LS, onAccount, initAcct } from "./acct.js";   // each account its own (Nov 24)
-import { initTrance, onHypno, tranceHello, tranceVoice } from "./trance.js";   // the farm's trance (Nov 25)
+import { initTrance, onHypno, tranceHello, tranceVoice, bellHeard } from "./trance.js";   // the farm's trance (Nov 25)
 import { initVisor, onVisorMsg } from "./visor.js";   // the farm's visor (Nov 25)
+import { initSound, soundLevel, soundOn, bedOff, bedNow } from "./hypsound.js";   // trance sounds, made off the page's thread (Dec 1)
+import { cbApply } from "./cbmode.js";   // colour-blind mode for the trance screens (Dec 1)
 import { initHide } from "./hidehyp.js";   // the trance and visor step aside off the room screen (Nov 26, Sera's suggestion)
 
 // the SDK ships as an old-style module; this digs the real thing out either way
@@ -274,7 +276,7 @@ function onFarmMsg(m) {
   if (m.type === "body" || m.type === "bodyAsk") { try { onBodyMsg(m); } catch (e) { console.warn("[Farmhand Companion] drawn body:", e); } return; }   // another Companion's drawn body (drawnbody.js)
   if (m.type === "statue" || m.type === "statueAsk") { try { onStatueMsg(m); } catch (e) { console.warn("[Farmhand Companion] statue:", e); } return; }   // somebody under the Statue Serum (statue.js)
   if (m.type === "mess" || m.type === "messAsk") { try { onMessMsg(m); } catch (e) { console.warn("[Farmhand Companion] messes:", e); } return; }   // another Companion's messes (messes.js)
-  if (/^visor(Ask|Tune|Unlock|Unlocked|Name|Reset|Ok|State|Herd|Peek|View|Feed|Fed)$/.test(m.type)) { try { onVisorMsg(m); } catch (e) { console.warn("[Farmhand Companion] visor:", e); } return; }   // another Companion's visor (visor.js)
+  if (/^visor(Ask|Tune|Unlock|Unlocked|Name|Reset|Ok|State|Herd|Peek|View|Feed|Fed|Under)$/.test(m.type)) { try { onVisorMsg(m); } catch (e) { console.warn("[Farmhand Companion] visor:", e); } return; }   // another Companion's visor (visor.js)
   if (/^disp(Hard|Ask|KeyState)$/.test(m.type)) { try { onWardMsg(m.from, m); } catch (e) { console.warn("[Farmhand Companion] keys:", e); } return; }   // somebody's Dispensary hardcore names you a keyholder (keys.js)
   if (m.from !== BOT_MEMBER) return;     // only the farm bot gets to talk to the panel
   if (!/^(ping|state|stateDiff|store|roomlines)$/.test(m.type)) st.lastHeard = Date.now();   // (an answer to somethin' you sent)
@@ -401,7 +403,7 @@ function onFarmMsg(m) {
     case "face": face(m); break;
     case "vibe": vibe(m); break;       // a scene turns the dial on a buzzin' toy you're wearin' (cues.js)
     case "arouse": arouse(m); break;   // a trap or a toy stirs you up, if you let the farm do that (cues.js)
-    case "sound": sound(m); break;
+    case "sound": sound(m); try { bellHeard(m.name); } catch (e) { /* fine */ } break;   // (the farm's bell, to anybody it's taught: trance.js)
     case "trance": trance(m); break;
     case "hypno":   // the farm's trance (trance.js); a visor's tuning the farm kept (visor.js)
       try { if (m.do === "visor") onVisorMsg({ type: "visorTune", from: BOT_MEMBER, code: m.code, t: m.t }); else onHypno(m); } catch (e) { console.warn("[Farmhand Companion] trance:", e); }
@@ -538,6 +540,11 @@ function start() {
   // the farm's trance (trance.js, Nov 25): LSCG's own in the farm's name, its beats, the look, the farm's own triggers
   try { initTrance({ toBot, toChat, prefs: () => st.panel.prefs, botHere, mod, arouse: (add, cap) => arouse({ add, cap }), lead }); } catch (e) { console.warn("[Farmhand Companion] trance:", e); }
   try { initVisor({ toBot, toChat, prefs: () => st.panel.prefs, botHere, mod }); } catch (e) { console.warn("[Farmhand Companion] visor:", e); }
+  // (Dec 1) trance sounds (hypsound.js), and the player's own colour-blind mode on the trance screens (cbmode.js),
+  // looked at again every few seconds so a change in Settings, or another account, shows straight away
+  try { initSound({ prefs: () => st.panel.prefs, setPref: (k, v) => st.panel.setPrefNow(k, v) }); } catch (e) { console.warn("[Farmhand Companion] trance sounds:", e); }
+  const cbNowPref = () => { try { cbApply(String(st.panel.prefs.cbMode || "")); if (bedNow() && !soundOn()) bedOff(1); else soundLevel(); } catch (e) { /* fine */ } };
+  cbNowPref(); setInterval(cbNowPref, 3000);
   try { initHide(mod); } catch (e) { console.warn("[Farmhand Companion] hide:", e); }
   setInterval(parasiteSync, 60000);
   setInterval(() => { nurseryPowderTick(); nurseryStatsSend(false); }, 30000);   // a little's paddin' (ABCL) for the nursery, and the baby powder brushin' off

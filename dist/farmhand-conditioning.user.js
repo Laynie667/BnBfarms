@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Conditioning
 // @namespace    bnbfarm
-// @version      2.8.1
+// @version      2.9.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -2269,10 +2269,45 @@ wake: any
   var SPINS = ["slow", "slower", "still"];
   var PLACES = ["behind", "over", "both"];
   var CHAT_FX = ["whisper", "melt", "fade", "watermark"];
-  var FX = ["float", "wave", "breath", "tunnel", "bloom", "warp", "ripple", "crowd", "kalei", "hearts", "aura", "meter", "face", "zoom", "after"];
+  var FX = ["float", "wave", "breath", "tunnel", "bloom", "warp", "ripple", "crowd", "kalei", "hearts", "aura", "meter", "face", "zoom", "after", "pendant", "guide"];
+  var VISOR_SOUNDS = ["", "rain", "brown", "pink", "ocean", "drone", "bowls", "pasture"];
+  var VISOR_BELLS = ["", "small", "deep", "none"];
+  var MAX_SUGG = 5;
+  function visorSugg(list2) {
+    return (Array.isArray(list2) ? list2 : []).slice(0, MAX_SUGG * 3).map((x) => {
+      x = x && typeof x === "object" ? x : {};
+      const s = str(x.s, 200), t = str(x.t, 40), d = str(x.d, 160), w = str(x.w, 30);
+      if (!s) return null;
+      const o = { s };
+      if (t && d && !parseDoes(d, w, { low: "kneel" }).error) {
+        o.t = t;
+        o.d = d;
+        if (w) o.w = w;
+      }
+      return o;
+    }).filter(Boolean).slice(0, MAX_SUGG);
+  }
   var SHOWS = ["crafter", "wearer", "loom", "eyes"];
   var FEEDS = ["", "keys", "all"];
-  var LOOK_DEFAULTS = { spiral: "classic", spin: "slow", place: "behind", spOp: 0.4, breathe: true, drift: true, chat: ["whisper", "fade", "watermark"], lines: "", linesNeed: 0, linesLock: false, fx: [], pet: "", sink: false, feed: "" };
+  var LOOK_DEFAULTS = {
+    spiral: "classic",
+    spin: "slow",
+    place: "behind",
+    spOp: 0.4,
+    breathe: true,
+    drift: true,
+    chat: ["whisper", "fade", "watermark"],
+    lines: "",
+    linesNeed: 0,
+    linesLock: false,
+    fx: [],
+    pet: "",
+    sink: false,
+    feed: "",
+    sound: "",
+    bell: "",
+    sugg: []
+  };
   var petName = (s) => String(s == null ? "" : s).replace(/[^\p{L}\p{Nd}\p{Z}'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20).trim();
   function normTuning(t) {
     t = t && typeof t === "object" ? t : {};
@@ -2294,6 +2329,9 @@ wake: any
     keep("pet", petName(t.pet));
     keep("sink", !!t.sink);
     keep("feed", FEEDS.includes(t.feed) ? t.feed : "");
+    keep("sound", VISOR_SOUNDS.includes(t.sound) ? t.sound : "");
+    keep("bell", VISOR_BELLS.includes(t.bell) ? t.bell : "");
+    keep("sugg", visorSugg(t.sugg));
     return out;
   }
   function base(t, list2) {
@@ -2642,6 +2680,61 @@ wake: any
     const list2 = on ? Object.values(plantedOf(mn)).filter((x) => x.via === "farm" && !isComp(x)).map((x) => x.s) : [];
     api.hypno(mn, { do: "suggestions", list: list2 });
   }
+  function plantVisor(mn, code, t, level, crafter) {
+    const r = api.rec(mn);
+    if (!r || !r.hypno || !codeOk(code, t)) return 0;
+    const x = me(mn), lv = LEVELS2.indexOf(level) > LEVELS2.indexOf(x.max) ? x.max : level;
+    const own = visorSugg(normTuning(t).sugg);
+    if (!own.length) return 0;
+    const all = plantedOf(mn), run = { level: lv }, by = Number(crafter) || 0;
+    own.forEach((s, k) => {
+      const id = "bnbfarm-visor-" + code + "-" + (k + 1), was = all[id], words2 = sayLib(mn, s.s);
+      all[id] = Object.assign({
+        kind: "belief",
+        s: { id, name: "B&B visor #" + code, trigger: "", belief: words2, instructions: [] },
+        block: "visor #" + code + " " + (k + 1),
+        level: lv,
+        at: Date.now(),
+        via: "farm",
+        ok: true,
+        fired: 0,
+        fought: 0,
+        visor: code,
+        by
+      }, keepUntil(lv, was));
+      if (s.t && s.d) {
+        const b = { kind: "trigger", name: "visor " + code + " " + s.t, labels: { trigger: s.t, does: s.d, waits: s.w || "" }, lines: [s.s] };
+        try {
+          plant(mn, run, b);
+        } catch (e) {
+          api.log("visor trigger: " + (e && e.message || e));
+        }
+        for (const y of Object.values(all)) if (y.block === b.name) {
+          y.visor = code;
+          y.by = by;
+        }
+      }
+    });
+    api.save();
+    sendFarm(mn);
+    return own.length;
+  }
+  function unplantVisor(mn) {
+    const all = plantedOf(mn);
+    let n = 0;
+    for (const id of Object.keys(all)) {
+      const y = all[id];
+      if (!y.visor) continue;
+      if (y.via === "lscg" && y.ok) (me(mn).unplant = me(mn).unplant || []).push(y.s);
+      delete all[id];
+      n++;
+    }
+    if (n) {
+      api.save();
+      sendFarm(mn);
+    }
+    return n;
+  }
   function fadeTick() {
     const now = Date.now();
     for (const [k, x] of Object.entries(D().people)) {
@@ -2661,7 +2754,7 @@ wake: any
   function plantedText(mn, forMe) {
     const all = Object.values(plantedOf(mn));
     if (!all.length) return "\u{1F300} " + (forMe ? "Nothin's" : api.name(mn) + " has nothin'") + " planted by the farm" + (forMe ? " in you." : ".");
-    return "\u{1F300} Planted by the farm" + (forMe ? " in you" : " in " + api.name(mn)) + ":\n" + all.map((x) => "\u2022 " + x.block + ": " + (isComp(x) ? "when " + (WHEN[x.when] || x.when) + ", " + Math.round((x.chance || 0.1) * 100) + "% of the time" : '"' + x.s.trigger + '"') + " \u2192 " + x.s.instructions.map((i) => stepName(i.type)).join(", ") + " \xB7 " + (isComp(x) ? "a compulsion" : x.via === "farm" ? "the farm's own" : x.ok ? "in their LSCG" : "waitin' for LSCG") + (x.fired ? " \xB7 fired " + x.fired + (x.fought ? ", fought off " + x.fought : "") : "") + (fadeText(x) ? " \xB7 " + fadeText(x) : "")).join("\n") + (forMe ? "\n?planted remove <name> takes one out (all: every one; ones set for good only your herd leader or a proprietor can)." + (all.some((x) => x.via === "lscg" && x.ok) ? " Ones in your LSCG also go with LSCG's own: /lscg remove-suggestion B&B <name>." : "") : "");
+    return "\u{1F300} Planted by the farm" + (forMe ? " in you" : " in " + api.name(mn)) + ":\n" + all.map((x) => x.kind === "belief" ? "\u2022 " + x.block + ": the words \u201C" + x.s.belief + "\u201D" + (x.by ? " (" + api.name(x.by) + "'s visor)" : "") + (fadeText(x) ? " \xB7 " + fadeText(x) : "") : "\u2022 " + x.block + ": " + (isComp(x) ? "when " + (WHEN[x.when] || x.when) + ", " + Math.round((x.chance || 0.1) * 100) + "% of the time" : '"' + x.s.trigger + '"') + " \u2192 " + x.s.instructions.map((i) => stepName(i.type)).join(", ") + " \xB7 " + (isComp(x) ? "a compulsion" : x.via === "farm" ? "the farm's own" : x.ok ? "in their LSCG" : "waitin' for LSCG") + (x.fired ? " \xB7 fired " + x.fired + (x.fought ? ", fought off " + x.fought : "") : "") + (fadeText(x) ? " \xB7 " + fadeText(x) : "")).join("\n") + (forMe ? "\n?planted remove <name> takes one out (all: every one; visor: whatever a visor left in you; ones set for good only your herd leader or a proprietor can)." + (all.some((x) => x.via === "lscg" && x.ok) ? " Ones in your LSCG also go with LSCG's own: /lscg remove-suggestion B&B <name>." : "") : "");
   }
   function compel(mn, when, by) {
     const r = api.rec(mn);
@@ -3104,9 +3197,10 @@ wake: any
           rest = rest.slice(0, -1);
         }
       }
-      if (t2 !== sender && !(A.isProprietor(sender) || A.herdLeaderOf(t2) === sender)) return c.reply("Only their herd leader or a proprietor takes out what's planted in " + A.name(t2) + ", sugar.");
+      const boss = t2 === sender || A.isProprietor(sender) || A.herdLeaderOf(t2) === sender, crafter = !boss && Object.values(plantedOf(t2)).some((y) => y.visor && y.by === sender);
+      if (!boss && !crafter) return c.reply("Only their herd leader, a proprietor, or the crafter of the visor that planted it takes out what's planted in " + A.name(t2) + ", sugar.");
       const all = plantedOf(t2), name = verb === "clear" ? "all" : rest.join(" ").trim().toLowerCase().replace(/^b&b\s+/, "");
-      const found = Object.keys(all).filter((id) => name === "all" || all[id].block.toLowerCase() === name || all[id].s.trigger && all[id].s.trigger.toLowerCase() === name);
+      const found = Object.keys(all).filter((id) => (!crafter || all[id].visor && all[id].by === sender) && (name === "all" || name === "visor" && all[id].visor || all[id].block.toLowerCase() === name || all[id].s.trigger && all[id].s.trigger.toLowerCase() === name));
       if (!found.length) return c.reply("\u{1F300} Nothin' planted by that name. ?planted" + (t2 === sender ? "" : " " + A.name(t2)) + " shows the list.");
       const locked = t2 === sender && !A.isProprietor(sender) ? found.filter((id) => all[id].perm) : [];
       const hit = found.filter((id) => !locked.includes(id));
@@ -3130,7 +3224,7 @@ wake: any
   connect({
     name: "conditioning",
     label: "Conditioning",
-    version: "2.8.1",
+    version: "2.9.0",
     // (its addon.json's, put in by the build)
     guide: "Guided trance sessions in the farm's voice, put together from the farm's trance library (inductions, deepeners, suggestions, triggers, wakes). Needs ?hypno on; ?depth fun|deep|nhl sets the deepest you allow. Your herd leader runs them with ?hyp <who> [level] [session <name>] [say <their own words>], or take yourself under with ?hyp me. With LSCG (its hypnosis on, and the farm let in under LSCG settings \u2192 Extensions \u2192 B&B Farm): you go under LSCG's own trance in the farm's name, its beats play if you turned them on, and a session's triggers go into your LSCG as its own suggestions (tick Allow suggestions). Without LSCG, the farm's own trance and triggers. ?lowpose kneel|fours picks the pose a trigger puts you in. ?planted shows what the farm planted; ?planted remove <name> takes one out. With ECHS: ?hypnotize me (or ?hyp <who> [level] echs). Sessions count toward conditioning tiers (3, 7, 15, 30). ?wake or ?safe ends one at once. The farm's pull: with ?hypno on and the Companion, it builds through the day (a haze, a whisper, a blurred line); triggers, sessions and milkin's feed it, time away drains it. From 60 your words start slippin', and at 100 you drop under and the farm takes you down. Your Companion's trance settings switch it, and the slippin', off. LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked).",
     setup(a) {
@@ -3192,6 +3286,7 @@ wake: any
         const p = pullOf(mn);
         p.n = 0;
         p.at = Date.now();
+        unplantVisor(mn);
         api.save();
         sendPull(mn);
       },
@@ -3230,6 +3325,7 @@ wake: any
           return;
         }
         if (d.do === "done" && api.rec(mn)) visorDone(mn, d.level);
+        if (d.do === "plant" && api.rec(mn)) plantVisor(mn, d.code, d.t, d.level, all[d.code] ? all[d.code].by : 0);
       },
       hypnoDo: (mn, d) => {
         if (d && d.what === "stall") toStall(mn);

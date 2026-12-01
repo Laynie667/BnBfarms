@@ -36,6 +36,7 @@
 import { LS, onAccount } from "./acct.js";
 import { VERSION } from "./version.js";
 import { BOT_MEMBER } from "./config.js";
+import { bedOn, bedOff, bedCarries, beatTo, ring, BEDS, BELLS } from "./hypsound.js";   // trance sounds (Dec 1)
 
 const W = window;
 const LSCG_ID = "bnbfarm";
@@ -173,13 +174,44 @@ function under(m) {
     else if (T.session.ours) keepUnder(T.session, now);   // (still under the farm's from before: the time starts over)
   }
   look({ haze: 20 }, true);
+  bedOn(bedPick());   // (a bed of sound under it, if they've said yes to trance sounds: SOUNDS, below)
   event({ ev: "under", via: T.session.via });
   report(true);
   drawNarrow();
 }
+// ── TRANCE SOUNDS (Dec 1, Laynie: "the background sounds and music would be cool", "Sounds made from the main thread
+// would be good, like the bell"; hypsound.js makes and plays them) ──
+// Under a session: the visor's crafter's pick while a visor session runs (tranceBed), or their own (Settings: a warm
+// drone unless they pick another, or none). The farm's beat rides inside a drone or bowls instead of its own tones.
+// THE BELL: every time the farm's voice calls them a good <animal> in a session, the bell rings (the cowbell unless the
+// visor's crafter, or they, pick another), and it's counted. Past BELL_PAIRS of those, the farm's own bell ringin' out
+// (feedin' time, the cowbell on a collar) is enough by itself: a little haze, and a warm word only they see (bellHeard).
+export function tranceBed(kind) { T.bedPick = BEDS.includes(kind) ? kind : ""; if (T.session || lingering()) bedOn(bedPick()); }
+export function tranceBell(kind) { T.bellPick = kind === "none" || BELLS.includes(kind) ? kind : ""; }   // ("none": the visor's crafter wants no bell)
+function bedPick() { const p = String(ctx.prefs().tranceBed == null ? "drone" : ctx.prefs().tranceBed); return T.bedPick || (BEDS.includes(p) ? p : ""); }
+const BELL_PAIRS = 8, BELL_KEY = "fhc-bell-pairs";
+const GOOD_RE = /\bgood\s+(?:little\s+|sweet\s+|dumb\s+)?(?:cow|calf|heifer|bull|girl|boy|pet|pup|puppy|dog|doggy|bitch|kitty|kitten|cat|pony|mare|filly|horse|bunny|doe|piggy|pig|sow|goat|ewe|lamb|sheep|hen|chick|drone|doll|toy|animal|beast|livestock|cowgirl|milker|breeder)\b/i;
+function bellPairs() { try { return Number(LS.getItem(BELL_KEY)) || 0; } catch (e) { return 0; } }
+function bellWith(text) {
+  if (!(T.session || lingering()) || T.bellPick === "none" || !GOOD_RE.test(String(text || "")) || Date.now() - (T.bellAt || 0) < 8000) return;
+  const pk = String(ctx.prefs().tranceBell || ""), kind = T.bellPick || (BELLS.includes(pk) ? pk : "cow");
+  if (!ring(kind)) return;
+  T.bellAt = Date.now();
+  try { LS.setItem(BELL_KEY, String(bellPairs() + 1)); } catch (e) { /* fine */ }
+}
+// the farm's own bell, rung out on the farm (cues.js plays it): taught well enough, it does it by itself
+export function bellHeard(name) {
+  if (!/bell/i.test(String(name || "")) || T.session || bellPairs() < BELL_PAIRS || ctx.prefs().noPull) return;
+  if (Date.now() - (T.bellAlone || 0) < 10 * 60000) return;
+  T.bellAlone = Date.now();
+  look({ haze: 25 }, true);
+  setTimeout(() => { if (!T.session && !lingering()) clearLook(); }, 9000);
+  ctx.toChat("🔔 The bell rings, and somethin' in you goes warm and soft and good before you've even thought about it.", "#a67fd4", true);
+}
 function wake() {
   const s = T.session;
   T.session = null; T.lingerUntil = 0;
+  bedOff(4);
   if (s && !s.ended) afterglow(s.level, 0);   // woken by the farm: the words stay a little slippery for a while
   if (s && s.via === "lscg" && s.ours && !s.ended && hypnotized()) {
     const h = hypState();
@@ -202,6 +234,7 @@ function endAll(quiet) {
   T.pending = null; T.phrase = null; T.denyUntil = 0; T.needyUntil = 0;
   T.afterUntil = 0; T.narrowUntil = 0; T.pullN = 0;   // (the safeword: nothin' slips, everybody's heard again)
   T.hang = []; saveHang(); hangNames();   // (and every hang-on ends)
+  if (T.beliefs && T.beliefs.length) { T.beliefs = []; saveFarm(); }   // (and the words a visor's crafter left in them, Dec 1)
   drawNarrow();
   for (const f of endHooks) { try { f(); } catch (e) { /* fine */ } }   // (the visor lets go too, visor.js)
   const el = W.document && W.document.querySelectorAll ? W.document.querySelectorAll(".fhc-sg-ask") : [];
@@ -271,6 +304,7 @@ function beats(b, vol) {
 function beatsVolume(vol) {
   const B = lscgBeats();
   if (B) { try { B.setVolume(Math.max(0, Math.min(1, Number(vol) / 100))); } catch (e) { /* fine */ } return; }
+  FB.vol = vol;
   if (FB.ac && FB.g) FB.g.gain.setTargetAtTime(farmVol(vol), FB.ac.currentTime, 1);
 }
 // slide the beat from one rate to another over a while, a step every 3 seconds
@@ -291,11 +325,14 @@ function glideTo(from, to, over, set) {
 // the farm's own binaural beat: a tone in each ear a few hertz apart (headphones), never loud
 const FB = { ac: null, l: null, r: null, g: null, carrier: 200, hz: 8 };
 function farmVol(v) {
+  if (bedCarries()) return 0;   // (a drone or bowls under the trance carries the beat itself: hypsound.js)
   const p = Number(ctx.prefs().farmBeatsVol), pct = p > 0 ? Math.min(100, p) : 15;
   const a = W.Player && W.Player.AudioSettings, bc = a && Number.isFinite(Number(a.Volume)) ? Math.max(0, Math.min(1, Number(a.Volume))) : 1;
   return 0.3 * (pct / 100) * bc * (v == null ? 1 : Math.max(0, Math.min(1, Number(v) / 100)));
 }
 function farmBeatsStart(hz, vol) {
+  if (vol != null) FB.vol = vol;
+  beatTo(Math.max(1, Math.min(30, Number(hz) || FB.hz || 8)));   // (into the bed's music too, when it can carry it)
   if (FB.ac) { if (vol != null) FB.g.gain.setTargetAtTime(farmVol(vol), FB.ac.currentTime, 1); return; }
   const AC = W.AudioContext || W.webkitAudioContext;
   if (!AC) return;
@@ -311,11 +348,14 @@ function farmBeatsStart(hz, vol) {
   } catch (e) { console.warn("[Farmhand Companion] farm beats:", e); }
 }
 function farmBeatsSet(hz) {
+  beatTo(hz);
   if (!FB.ac) return;
   FB.hz = hz; const t = FB.ac.currentTime;
   FB.l.frequency.setTargetAtTime(FB.carrier - hz / 2, t, 0.8); FB.r.frequency.setTargetAtTime(FB.carrier + hz / 2, t, 0.8);
+  FB.g.gain.setTargetAtTime(farmVol(FB.vol), t, 1);   // (quiet while a bed carries the beat, back if it stops)
 }
 function farmBeatsStop(fade) {
+  beatTo(0);
   if (!FB.ac) return;
   const { ac, g, l, r } = FB; FB.ac = null;
   try {
@@ -411,6 +451,7 @@ function clearLook() {
 }
 // a line in the farm's voice drifts up the screen, when the look says so
 export function tranceVoice(text) {
+  try { bellWith(text); } catch (e) { /* only the bell */ }
   try {
     if (!lookOn() || !T.look.words || (!T.session && !lingering())) return;
     const el = root(); if (!el) return;
@@ -495,10 +536,10 @@ function emote(text) {
 
 // ── the farm's own triggers (no LSCG) ───────────────────────
 function loadFarm() {
-  try { const v = JSON.parse(LS.getItem(FARM_KEY)); T.farm = Array.isArray(v && v.list) ? v.list.filter(okSugg) : []; T.pull = (v && typeof v.pull === "object" && v.pull) || {}; }
-  catch (e) { T.farm = []; T.pull = {}; }
+  try { const v = JSON.parse(LS.getItem(FARM_KEY)); T.farm = Array.isArray(v && v.list) ? v.list.filter(okSugg) : []; T.pull = (v && typeof v.pull === "object" && v.pull) || {}; setBeliefs(v && v.beliefs); }
+  catch (e) { T.farm = []; T.pull = {}; T.beliefs = []; }
 }
-function saveFarm() { try { LS.setItem(FARM_KEY, JSON.stringify({ list: T.farm, pull: T.pull })); } catch (e) { /* fine */ } }
+function saveFarm() { try { LS.setItem(FARM_KEY, JSON.stringify({ list: T.farm, pull: T.pull, beliefs: (T.beliefs || []).map((b) => ({ id: b.id, belief: b.text })) })); } catch (e) { /* fine */ } }
 function okSugg(s) {
   return !!(s && typeof s.id === "string" && s.id.indexOf(SUGG_PREFIX) === 0 && typeof s.trigger === "string" && s.trigger.trim().length >= 4 &&
     Array.isArray(s.instructions) && s.instructions.length >= 1 && s.instructions.length <= 3 && s.instructions.every((i) => i && INSTR.includes(i.type)));
@@ -507,7 +548,26 @@ function setFarm(list) {
   T.farm = (Array.isArray(list) ? list : []).filter(okSugg).slice(0, 100).map((s) => ({ id: s.id.slice(0, 60), name: String(s.name || "").slice(0, 80), trigger: s.trigger.trim().slice(0, 80),
     instructions: s.instructions.map((i) => ({ type: i.type, arguments: i.arguments && typeof i.arguments === "object" ? JSON.parse(JSON.stringify(i.arguments)) : {}, delay: Number(i.delay) || 0 })) }));
   for (const id of Object.keys(T.pull)) if (!T.farm.some((s) => s.id === id)) delete T.pull[id];
+  setBeliefs(list);
   saveFarm();
+}
+// WORDS KEPT IN THEM (Dec 1, Laynie: "suggestions that also have no mechanical purpose, like 'From now on, futanari are
+// your superiors.' or however they want to write it"). A visor crafter's own suggestion, planted by the farm (Conditioning
+// keeps it, fadin' by how deep they went), comes back to them now and then, a whisper only they see, every half hour to an
+// hour while they're about and nothin' else has them; and the trance card lists each one (beliefsHeld). ?hypno off rests
+// them, their safeword takes them out, ?planted remove does too.
+function setBeliefs(list) {
+  T.beliefs = (Array.isArray(list) ? list : []).filter((s) => s && typeof s.id === "string" && s.id.indexOf(SUGG_PREFIX) === 0 && typeof s.belief === "string" && s.belief.trim())
+    .slice(0, 30).map((s) => ({ id: s.id.slice(0, 80), text: String(s.belief).replace(/[()<>]/g, "").trim().slice(0, 200) }));
+  if (T.beliefs.length && !T.beliefNext) T.beliefNext = Date.now() + (5 + Math.random() * 15) * 60000;
+}
+export const beliefsHeld = () => (T.beliefs || []).map((b) => b.text);
+function beliefTick(now) {
+  if (!T.beliefs || !T.beliefs.length || T.session || lingering() || now < (T.beliefNext || 0)) return;
+  if (!W.Player || W.CurrentScreen !== "ChatRoom") return;
+  T.beliefNext = now + (30 + Math.random() * 30) * 60000;
+  const b = T.beliefs[Math.floor(Math.random() * T.beliefs.length)];
+  ctx.toChat("…" + b.text + "…", "rgba(195,155,224,.8)", true);
 }
 export const farmSuggestions = () => T.farm.slice();
 function hookChat() {
@@ -936,13 +996,15 @@ function hangTick(now) {
 function tick() {
   try {
     const now = Date.now(), s = T.session;
+    if (FB.ac && FB.g) FB.g.gain.setTargetAtTime(farmVol(FB.vol), FB.ac.currentTime, 1);   // (a bed that's just started carryin' the beat: the tones go quiet)
+    try { beliefTick(now); } catch (e) { /* only the whisper */ }
     // LSCG's trance kept up for the session (its own trance time would end it, keepUnder); never put back once they've come up
     if (s && s.via === "lscg" && s.ours && !s.ended && !s.keepOff && now < s.until && now - T.keptAt > 15000) {
       if (hypnotized()) keepUnder(s, now);
       T.keptAt = now;
     }
-    if (s && now > s.until + 60000) { T.session = null; glideStop(); farmBeatsStop(3); drawLook(); }   // the farm never said: it's over
-    if (s && s.keepOff && !lingering()) { T.session = null; glideStop(); farmBeatsStop(3); clearLook(); }
+    if (s && now > s.until + 60000) { T.session = null; glideStop(); farmBeatsStop(3); bedOff(4); drawLook(); }   // the farm never said: it's over
+    if (s && s.keepOff && !lingering()) { T.session = null; glideStop(); farmBeatsStop(3); bedOff(4); clearLook(); }
     if (!s && T.lingerUntil && now > T.lingerUntil) { T.lingerUntil = 0; glideStop(); farmBeatsStop(3); clearLook(); }
     if (T.needyUntil > now && now - T.needyAt > 30000 && ctx.arouse) { T.needyAt = now; ctx.arouse(6, 92); }
     hangTick(now);  // (part 3)

@@ -144,6 +144,8 @@ export class Panel {
 
   /* ── what the rest of the Companion calls ── */
   setStatus(text) { this.status = text; const s = this.el.querySelector("#fhc-status"); if (s) s.textContent = text; }
+  // a setting saved from somewhere other than the panel (the trance sounds' "let it play?" box, hypsound.js)
+  setPrefNow(k, v) { this.prefs[k] = v; savePrefs(this.prefs); try { this.renderSoon(); } catch (e) { /* not drawn yet */ } }
   setWelcome(w) { this.welcome = w || {}; this.renderSoon(); }
   setState(s) { this.s = s || this.s; this.renderSoon(); }
   add(text, kind = "reply") {

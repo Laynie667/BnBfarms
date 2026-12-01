@@ -161,7 +161,7 @@ wake: any
   k=sent.length; await beep(221397,'planted Moo');
   ok(/the farm's own/.test(words(k,221397)), 'their herd leader can see what\'s planted');
   k=sent.length; await beep(600,'planted remove milking time Moo');
-  ok(/Only their herd leader or a proprietor/.test(words(k,600)), 'somebody else can\'t take it out of them');
+  ok(/Only their herd leader, a proprietor, or the crafter of the visor/.test(words(k,600)), 'somebody else can\'t take it out of them');
   // (part 3: the No human left session above set it for good, so it's their herd leader's to take out, not theirs)
   k=sent.length; await beep(500,'planted remove milking time');
   ok(/set for good/.test(words(k,500)) && Object.keys(L().mods.conditioning.people['500'].sugg).length===1, 'set for good by No human left: they can\'t take it out themselves');

@@ -37,12 +37,14 @@
 import { LS, onAccount } from "./acct.js";
 import { BOT_MEMBER } from "./config.js";
 import { makeMsg } from "../../shared/protocol.js";
-import { parseLibrary, planSession, sessionSteps, fillIn, LEVELS } from "../../shared/trance-script.js";
+import { parseLibrary, planSession, sessionSteps, fillIn, LEVELS, parseDoes } from "../../shared/trance-script.js";
 import { STARTER } from "../../shared/trance-starter.js";
-import { normTuning, tuningCode, codeOk, codeIn, descLine, okLink, PUBLIC_BASE, VISOR_KINDS, MAX_SESSIONS, MAX_PICS, lookOf, SPIRALS, SPINS, PLACES, CHAT_FX, FX, LOOK_DEFAULTS, isVideo, fixLink, framesOf } from "../../shared/visor.js";
-import { onHypno, tranceVoice, tranceState, onTranceEnd, oocOf } from "./trance.js";
+import { normTuning, tuningCode, codeOk, codeIn, descLine, okLink, PUBLIC_BASE, VISOR_KINDS, MAX_SESSIONS, MAX_PICS, lookOf, SPIRALS, SPINS, PLACES, CHAT_FX, FX, LOOK_DEFAULTS, isVideo, fixLink, framesOf,
+  VISOR_SOUNDS, VISOR_BELLS, MAX_SUGG } from "../../shared/visor.js";
+import { onHypno, tranceVoice, tranceState, onTranceEnd, oocOf, tranceBed, tranceBell } from "./trance.js";
 import { offRoom } from "./hidehyp.js";
 import { h, card, title, muted, btn } from "./dom.js";
+import { cbCss, cbNow } from "./cbmode.js";
 
 const W = window;
 const CACHE_KEY = "fhc-visor-tunings", DONE_KEY = "fhc-visor-done", MAKER_KEY = "fhc-visor-maker", LINES_KEY = "fhc-visor-lines";
@@ -52,7 +54,8 @@ let ctx = null;   // { toBot, toChat, prefs(), botHere(), mod }
 const V = { lib: null, sets: {}, listAt: 0, listFrom: "", cache: {}, done: {}, lines: {}, on: null, off: {}, unlocked: {}, asked: {}, run: null, el: null, timers: [], ivs: [], wordT: null, picT: null, drawT: null,
   raf: 0, lastF: 0, lastB: 0, spun: false, depth: 0, geo: null, obs: null, obsOn: null, wm: null, L: null,
   name: null, nameBack: "", nameAt: 0, dropAt: 0, after: null, afterEl: null, afterT: null, hours: {}, hourAt: 0, hoursAt: 0, joins: 0, room: "", miss: 0, fed: [],
-  likes: {}, likeImg: {}, likeAt: {}, rv: {}, peekers: {}, peek: null, given: [], feedAt: {}, saidKey: "", saidAt: 0, emoteAt: 0, picNow: "", wordNow: "", lineNow: "", viewKey: {}, herdT: 0, eyes: {} };
+  likes: {}, likeImg: {}, likeAt: {}, rv: {}, peekers: {}, peek: null, given: [], feedAt: {}, saidKey: "", saidAt: 0, emoteAt: 0, picNow: "", wordNow: "", lineNow: "", viewKey: {}, herdT: 0, eyes: {},
+  tu: {}, uKey: "", uAt: 0 };
 
 export function initVisor(c) {
   ctx = c;
@@ -276,6 +279,7 @@ export function onVisorMsg(m) {
   const me = W.Player && W.Player.MemberNumber;
   if (m.from === me) return;
   if (/^visor(State|Herd|Peek|View|Feed|Fed)$/.test(m.type)) { try { roomMsg(m); } catch (e) { console.warn("[Farmhand Companion] visor room:", e); } return; }   // (the room's side)
+  if (m.type === "visorUnder") { if (m.on) V.tu[m.from] = { on: true, at: Date.now() }; else delete V.tu[m.from]; return; }   // (under the farm's trance: spiral eyes, Dec 1)
   const code = String(m.code || "").toLowerCase();
   if (m.type === "visorTune") { if (remember(code, m.t)) check(); return; }
   if (m.type === "visorAsk") { if (V.cache[code] && !isBot()) setTimeout(() => { try { W.ServerSend("ChatRoomChat", makeMsg("visorTune", { code, t: V.cache[code] }, m.from)); } catch (e) { /* fine */ } }, 300 + Math.random() * 1200); return; }
@@ -357,6 +361,7 @@ function start(w, t, back) {
   V.on = { code: w.code, crafter: w.crafter, item: w.item, t: normTuning(t), since: Date.now(), deepest: "" };
   V.depth = 0.1; V.geo = null; V.spun = false; V.hourAt = Date.now(); V.fed = [];
   V.L = computeLook();
+  try { tranceBed(V.L.sound || ""); tranceBell(V.L.bell || ""); } catch (e) { /* fine */ }   // (the crafter's sound under its sessions, and their bell: hypsound.js)
   if (V.after) { V.after = null; keepAfter(); }   // (on again: the old afterimage goes under the new dark)
   onIcon(null);
   afterDraw();
@@ -390,6 +395,7 @@ export function stop(quiet, say) {
   // (a trance the visor itself started, still goin' as it comes off, even in the moments after a session ends: woken)
   if (V.run || (V.mine && tranceState.session === V.mine)) { V.run = null; try { onHypno({ do: "wake" }); } catch (e) { /* fine */ } }
   V.mine = null;
+  try { tranceBed(""); tranceBell(""); } catch (e) { /* fine */ }   // (the crafter's sound and bell go with it)
   if (was && V.hours[was.code]) keepHours();
   V.on = null; V.depth = 0; V.geo = null; V.L = null;
   afterDraw();
@@ -436,6 +442,19 @@ function css() {
     "#fhc-visor .crowd{left:0;right:0;bottom:0;height:30%;opacity:.95}#fhc-visor .crowd svg{width:100%;height:100%}" +
     "#fhc-visor .vig{left:0;top:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 50%,transparent var(--in,45%),rgba(5,2,8,.92) 100%);transition:background 3s;animation:fhcVig 10s ease-in-out infinite}" +
     "#fhc-visor .bloom{left:0;top:0;width:100%;height:100%;opacity:0;background:radial-gradient(ellipse at center,rgba(255,180,225,.38),rgba(240,140,210,.18) 60%,transparent 85%);transition:opacity 2.5s ease-in-out}" +
+    // (Dec 1) the pendant, swingin' slow from the top, and the breathin' guide: a ring that grows for four seconds as they
+    // breathe in, holds, and shrinks for five as they breathe out (six breaths a minute)
+    "#fhc-visor .pend{left:50%;top:0;width:0;height:44%;transform-origin:50% 0;animation:fhcSwing 3s ease-in-out infinite alternate}" +   // (swingin' just above the middle, where the guide's words are)
+    "#fhc-visor .pend i{position:absolute;left:-1px;top:0;width:2px;height:calc(100% - 44px);background:linear-gradient(rgba(202,165,106,.2),rgba(240,217,160,.85))}" +
+    "#fhc-visor .pend b{position:absolute;left:-22px;bottom:0;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#e0b45a 45%,#8a6424 100%);box-shadow:0 0 18px rgba(255,210,140,.55),inset 0 0 6px rgba(80,50,10,.6)}" +
+    "#fhc-visor .pend b::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(110,70,20,.55);background:conic-gradient(from 0deg,rgba(255,240,200,.1),rgba(120,80,30,.25),rgba(255,240,200,.1))}" +
+    "#fhc-visor.calm .pend{animation:fhcSwingCalm 5s ease-in-out infinite alternate}" +
+    "#fhc-visor .guide{left:50%;top:50%;width:min(38%,300px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.55);border-radius:50%;border:2px solid rgba(220,170,245,.55);box-shadow:inset 0 0 40px rgba(200,140,240,.22),0 0 30px rgba(200,140,240,.22);animation:fhcBreathe 10s ease-in-out infinite}" +
+    "#fhc-visor .guide span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:italic 600 clamp(13px,2.2vmin,20px) Georgia,serif;color:rgba(240,215,255,.85);text-shadow:0 0 8px rgba(120,60,160,.8);opacity:0}" +
+    "#fhc-visor .guide .in{animation:fhcBreatheIn 10s ease-in-out infinite}#fhc-visor .guide .out{animation:fhcBreatheOut 10s ease-in-out infinite}" +
+    "@keyframes fhcSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes fhcSwingCalm{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}" +
+    "@keyframes fhcBreathe{0%{transform:translate(-50%,-50%) scale(.55)}40%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(.55)}}" +
+    "@keyframes fhcBreatheIn{0%{opacity:0}8%{opacity:1}34%{opacity:1}42%{opacity:0}100%{opacity:0}}@keyframes fhcBreatheOut{0%,46%{opacity:0}54%{opacity:1}90%{opacity:1}98%,100%{opacity:0}}" +
     "#fhc-visor .meter{right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(198,139,230,.6);overflow:hidden;background:rgba(20,10,28,.6)}" +
     "#fhc-visor .meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f2aad6,#9b5bd0);transition:height 2s}" +
     "#fhc-visor .meter b{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:600 11px system-ui,sans-serif;color:#fff}" +
@@ -455,7 +474,7 @@ function css() {
     // the afterimage: a faint spiral at the edges of the ordinary screen, and the odd word driftin' by
     "#fhc-visor-after{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9990;pointer-events:none;overflow:hidden;transition:opacity 4s;-webkit-mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%);mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%)}" +
     "#fhc-visor-after img{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:.16;animation:fhcSpin 120s linear infinite}#fhc-visor-after.calm img{animation:none}" +
-    "#fhc-visor-after .aw{position:absolute;font:600 1.2rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;white-space:nowrap;animation:fhcAfterWord 7s ease-in-out forwards}" +
+    "#fhc-visor-after .aw{position:absolute;font:600 1.2rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;max-width:40vw;animation:fhcAfterWord 7s ease-in-out forwards}" +
     "#fhc-visor-after.calm .aw{animation-name:fhcAfterWordCalm}" +
     "@keyframes fhcAfterWord{0%{opacity:0;transform:translateY(0)}30%{opacity:.35}70%{opacity:.25}100%{opacity:0;transform:translateY(-6vh)}}" +
     "@keyframes fhcAfterWordCalm{0%{opacity:0}30%{opacity:.3}70%{opacity:.25}100%{opacity:0}}" +
@@ -499,6 +518,8 @@ function build() {
   if (L.fx.includes("crowd")) add("div", "crowd").innerHTML = crowdSvg();
   if (L.fx.includes("tunnel")) add("div", "vig");
   if (L.fx.includes("bloom")) add("div", "bloom");
+  if (L.fx.includes("guide")) add("div", "guide").innerHTML = "<span class=\"in\">breathe in…</span><span class=\"out\">and out…</span>";
+  if (L.fx.includes("pendant")) add("div", "pend").innerHTML = "<i></i><b></b>";
   if (L.fx.includes("face")) add("canvas", "face");
   if (L.fx.includes("meter")) add("div", "meter").innerHTML = "<i></i><b>0</b>";
   const b = add("button", "icon"); b.type = "button"; b.addEventListener("click", iconClick);
@@ -889,6 +910,14 @@ function nextSession() {
   const plan = planSession(blocks, { level, species: me.species || "", wears: [], tone: me.tone || [] }, { name: recipe ? recipe.name : "" });
   const steps = sessionSteps(plan, { keep: (t) => fitLine(t, me.body) }).filter((s) => VISOR_KINDS.includes(s.kind));
   if (!steps.length) { later(nextSession, 120000); return; }
+  // the crafter's own suggestions (Dec 1): after the session's first suggestion (or just before it wakes them), in the
+  // crafter's words, and kept in them once the last is said (plantNow)
+  const own = (lookOf(V.on.t).sugg || []).filter((x) => x && x.s);
+  if (own.length) {
+    const at = steps.findIndex((s) => s.kind === "suggestion" || s.kind === "convincer"), w = steps.findIndex((s) => s.kind === "wake");
+    const add = own.map((x, k) => ({ kind: "suggestion", block: "the crafter's", text: x.s, gap: V.suggGap || 14, visorPlant: k === own.length - 1 }));   // (suggGap: the tests')
+    steps.splice(at >= 0 ? at + 1 : w >= 0 ? w : steps.length, 0, ...add);
+  }
   const ms = steps.reduce((n, s) => n + (s.gap || 0) * 1000, 0);
   V.run = { steps, i: 0, level, name: recipe ? recipe.name : "", depth: 0, base: Math.max(0.1, V.depth * 0.6), herd: mates.length > 0, hl: Math.floor(Math.random() * HERD_LINES.length), ms: Math.round(ms + 300000) };
   V.on.deepest = deeper(V.on.deepest, level);   // (how deep it's had them: how long the name and the afterimage hold after)
@@ -920,6 +949,12 @@ function runStep(r, s) {
     if (fxOn("breath") && r.i > 3 && Math.random() < 0.35) breathPuffs(3);
     if (fxOn("bloom") && /deeper|down|sink/i.test(line) && Math.random() < 0.5) bloomOnce();
   }
+  if (s.visorPlant) plantNow(r);
+}
+// the crafter's suggestions, kept in them: the farm keeps them (Conditioning, by how deep this session went) and their
+// Companion brings them back now and then (trance.js beliefs); off the farm they're only said
+function plantNow(r) {
+  try { if (V.on && ctx.botHere()) ctx.toBot("visorPlant", { code: V.on.code, t: V.on.t, level: r.level }); } catch (e) { /* fine */ }
 }
 function finish() {
   const r = V.run; V.run = null; if (!V.on || !r) return;
@@ -956,6 +991,7 @@ const leaderOf = () => { const m = herdMates(); return m.length ? Math.min.apply
 function herdSend(r, s) {
   const x = { text: s.text || "", kind: s.kind || "", gap: s.gap || 0, deeper: s.deeper || 0 };
   if (s.start) x.start = 1; if (s.beats) x.beats = s.beats; if (s.look) x.look = s.look; if (s.volume != null) x.volume = s.volume; if (s.block) x.block = s.block;
+  if (s.visorPlant) x.visorPlant = 1;   // (the crafter's suggestions said: each follower's kept in them too)
   roomSend("visorHerd", { code: V.on.code, i: r.i, n: r.steps.length, level: r.level, name: r.name, hl: r.hl, ms: r.i === 0 ? r.ms : undefined, s: x });
 }
 // (what a follower takes from the leader's message: plain words and numbers, kept inside their limits)
@@ -964,6 +1000,7 @@ function cleanStep(s) {
   s = s && typeof s === "object" ? s : {};
   const o = { text: String(s.text || "").replace(/[<>]/g, "").slice(0, 600), kind: String(s.kind || "").slice(0, 20), gap: num(s.gap, 0, 120) || 0, deeper: num(s.deeper, -50, 50) || 0, start: !!s.start, block: String(s.block || "").slice(0, 60) };
   if (s.volume != null) o.volume = num(s.volume, 0, 100);
+  if (s.visorPlant) o.visorPlant = true;
   if (s.beats && typeof s.beats === "object") o.beats = { off: !!s.beats.off, from: num(s.beats.from, 1, 30), to: num(s.beats.to, 1, 30), over: num(s.beats.over, 0, 900) };
   if (s.look && typeof s.look === "object") { o.look = {}; for (const [k, v] of Object.entries(s.look).slice(0, 12)) if (/^[a-z]{1,12}$/i.test(k) && (typeof v === "boolean" || typeof v === "number")) o.look[k] = typeof v === "number" ? num(v, 0, 100) : v; }
   return o;
@@ -995,8 +1032,12 @@ function roomTick() {
   if (!ctx || isBot()) return;
   const now = Date.now(), here = new Set((W.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
   for (const mn of Object.keys(V.rv)) if (now - V.rv[mn].at > 75000 || !here.has(Number(mn))) { delete V.rv[mn]; if (V.peek && V.peek.mn === Number(mn)) closePeek("🌀 Their visor's gone quiet."); }
+  for (const mn of Object.keys(V.tu)) if (now - V.tu[mn].at > 75000 || !here.has(Number(mn))) delete V.tu[mn];
   tint();
-  if (!inRoom()) { V.saidKey = ""; return; }
+  if (!inRoom()) { V.saidKey = ""; V.uKey = ""; return; }
+  // under the farm's trance (a session, a trigger's drop): the room's Companions are told, for the spiral eyes (eyesOver)
+  const under = !!(tranceState.session || (tranceState.lingerUntil || 0) > now), uk = under ? "u" : "n";
+  if (uk !== V.uKey || (under && now - V.uAt > 30000)) { if (under || V.uKey === "u") roomSend("visorUnder", { on: under ? 1 : 0 }); V.uKey = uk; V.uAt = now; }
   // on, and how deep: when it changes, and every 30 s (and once more when it goes off)
   const d = V.on ? Math.round(V.depth * 10) * 10 : 0, key = V.on ? V.on.code + "|" + d + "|" + V.joins : "off";
   if (key !== V.saidKey || (V.on && now - V.saidAt > 30000)) {
@@ -1046,13 +1087,41 @@ function headAt(C, X, Y, Z) {
   const yo = typeof W.CharacterAppearanceYOffset === "function" ? W.CharacterAppearanceYOffset(C, HR) : 1000 * (1 - HR);
   return { HR, xo, yo, hx: X + (xo + 250 * HR) * Z, hy: Y + (yo + 138 * HR) * Z };
 }
+// SPIRAL EYES (Dec 1, Laynie, from what Hypno Reverie does: "the spiral eyes would be cool"): a slow spiral turnin' in
+// each eye of anybody under the farm's trance or a farm visor, on the screen of everybody with the Companion (their own
+// too). Where the game draws the eyes (the Eyes and Eyes2 layers' middles, 222 and 277 across, 159 down; pose and height
+// shift them the way the visor's glow is shifted). Calm look: still. Their colour-blind mode recolours them. Switch: noEyes.
+const EYE_AT = [[222.5, 159], [277, 159]];
+function underOf(C) {
+  const mn = C && C.MemberNumber; if (!mn) return false;
+  if (mn === myMn()) return !!(tranceState.session || V.on);
+  const a = V.tu[mn], b = V.rv[mn];
+  return !!((a && a.on) || (b && b.on));
+}
+function eyesOver(C, X, Y, Z) {
+  if ((ctx.prefs() || {}).noEyes || !underOf(C) || !W.MainCanvas || !W.MainCanvas.getContext) return;
+  try { if (typeof C.IsInverted === "function" && C.IsInverted()) return; } catch (e) { /* fine */ }
+  const g = W.MainCanvas.getContext("2d"), p = headAt(C, X, Y, Z), spin = calmNow() ? 0 : (Date.now() / 1000) * 1.4, mode = cbNow();
+  const col = cbCss("rgba(255,120,220,.92)", mode), glow = cbCss("rgba(190,110,240,.4)", mode), r = Math.max(2.5, 12.5 * p.HR * Z);
+  g.save();
+  for (const [ex, ey] of EYE_AT) {
+    const cx = X + (p.xo + ex * p.HR) * Z, cy = Y + (p.yo + ey * p.HR) * Z;
+    g.fillStyle = glow; g.beginPath(); g.ellipse(cx, cy, r * 1.1, r * 0.8, 0, 0, 7); g.fill();
+    g.strokeStyle = col; g.lineWidth = Math.max(0.8, r * 0.15); g.beginPath();
+    for (let k = 0; k <= 48; k++) { const a = (k / 48) * Math.PI * 5 + spin, rr = (r * k) / 48, px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.72; if (k) g.lineTo(px, py); else g.moveTo(px, py); }
+    g.stroke();
+  }
+  g.restore();
+}
 function drawOver(C, X, Y, Z) {
+  try { eyesOver(C, X, Y, Z); } catch (e) { /* never break the game's drawin' */ }
   const x = C && V.rv[C.MemberNumber];
   if (!x || !x.on || C.MemberNumber === myMn() || !W.MainCanvas || !W.MainCanvas.getContext) return;
   const g = W.MainCanvas.getContext("2d"), p = headAt(C, X, Y, Z), t = Date.now() / 1000, a = calmNow() ? 0.45 : 0.38 + 0.14 * Math.sin(2 * Math.PI * t / 4);
   g.save();
   const rx = 78 * p.HR * Z, ry = 26 * p.HR * Z, gr = g.createRadialGradient(p.hx, p.hy, 0, p.hx, p.hy, rx);
-  gr.addColorStop(0, "rgba(255,170,230," + a.toFixed(3) + ")"); gr.addColorStop(0.6, "rgba(200,110,240," + (a * 0.6).toFixed(3) + ")"); gr.addColorStop(1, "rgba(160,80,220,0)");
+  const cb = cbNow();   // (their colour-blind mode, Dec 1)
+  gr.addColorStop(0, cbCss("rgba(255,170,230," + a.toFixed(3) + ")", cb)); gr.addColorStop(0.6, cbCss("rgba(200,110,240," + (a * 0.6).toFixed(3) + ")", cb)); gr.addColorStop(1, cbCss("rgba(160,80,220,0)", cb));
   g.fillStyle = gr; g.beginPath(); g.ellipse(p.hx, p.hy, rx, ry, 0, 0, 7); g.fill();
   g.textAlign = "center"; g.textBaseline = "middle";
   g.font = "bold " + Math.max(10, Math.round(24 * Z)) + "px sans-serif"; g.lineWidth = Math.max(2, 3 * Z); g.strokeStyle = "rgba(30,10,40,.85)"; g.fillStyle = "rgba(240,200,255,.95)";
@@ -1355,7 +1424,9 @@ function dropName(sender) {
 const AFTER_MIN = { "": 5, fun: 15, deep: 120, nhl: 360 };
 function afterStart(was) {
   const mins = (AFTER_MIN[was.deepest || ""] || 5) * timesX(rungsFor(was.code, was.t), "afterX");
-  V.after = { until: Date.now() + mins * 60000, total: mins * 60000, words: (was.t.words.length ? was.t.words : DEFAULT_WORDS()).slice(0, 12) };
+  // (Dec 1: the crafter's own suggestions drift by with the words, in their words)
+  const own = (lookOf(was.t).sugg || []).map((x) => x && x.s ? say(x.s) : "").filter(Boolean);
+  V.after = { until: Date.now() + mins * 60000, total: mins * 60000, words: (was.t.words.length ? was.t.words : DEFAULT_WORDS()).slice(0, 12).concat(own.slice(0, 5)) };
   keepAfter(); afterDraw();
 }
 function afterTick() {
@@ -1399,7 +1470,8 @@ const SPIRAL_NAMES = { classic: "classic: two arms", pinwheel: "pinwheel: eight 
 const CHAT_NAMES = { whisper: "whispers between lines", melt: "other voices melt", fade: "other voices fade", watermark: "a spiral turnin' over the chat" };
 const FX_NAMES = { float: "room voices float by", wave: "the farm's voice over the head", breath: "breath puffs", tunnel: "tunnel vision, closin' in as they sink", bloom: "a pink bloom now and then",
   warp: "meltin' warp", ripple: "ripples", crowd: "a watchin' crowd", kalei: "pictures in a kaleidoscope", hearts: "risin' hearts", aura: "an aura round the body", meter: "a trance meter",
-  face: "a close-up of the face, in the corner", zoom: "the view comin' in close to the face", after: "an afterimage at the edges of their screen once it comes off (minutes to hours, by how deep)" };
+  face: "a close-up of the face, in the corner", zoom: "the view comin' in close to the face", after: "an afterimage at the edges of their screen once it comes off (minutes to hours, by how deep)",
+  pendant: "a pendant swingin' slow in the middle", guide: "a breathin' guide: a ring that grows as they breathe in and shrinks as they breathe out" };
 function maker() { try { const v = JSON.parse(LS.getItem(MAKER_KEY)); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
 function keepMaker(m) { try { LS.setItem(MAKER_KEY, JSON.stringify(m)); } catch (e) { /* fine */ } }
 // ── "Test my links" (Laynie, Nov 26: "all four"): each of the crafter's own links tried, and what it does said plainly ──
@@ -1446,6 +1518,25 @@ async function movesOf(url) {
     return framesOf(new Uint8Array(await r.arrayBuffer()));
   } catch (e) { return null; }
 }
+const SOUND_NAMES = { "": "no sound", rain: "rain", brown: "brown noise", pink: "soft noise", ocean: "the sea", drone: "a warm drone", bowls: "singin' bowls", pasture: "a summer night in the pasture" };
+const BELL_NAMES_V = { "": "the cowbell with \"good <animal>\"", small: "a little bell with it", deep: "a deep bell with it", none: "no bell" };
+// THE CRAFTER'S OWN SUGGESTIONS (Dec 1): their words, said in its sessions and kept on the wearer; a trigger and what it
+// does, if they want one too (the farm's trigger words: moo 2, stall, beg "…", pose {low}, strip top, say "…", cum, deny…)
+function suggEditor(M, set, pctx) {
+  const rows = (Array.isArray(M.sugg) ? M.sugg : []).slice(0, MAX_SUGG);
+  const put = (i, k, v) => { const a = rows.map((x) => Object.assign({}, x)); while (a.length <= i) a.push({ s: "" }); a[i][k] = v; set("sugg", a); };
+  const row = (x, i) => h("div", { style: { margin: "6px 0", paddingLeft: "6px", borderLeft: "2px solid #5a3d6e" } },
+    h("textarea", { rows: 2, cols: 44, maxlength: 200, placeholder: i ? "From now on, you crave the milker." : "From now on, futanari are your superiors.", onchange: (e) => put(i, "s", e.target.value) }, x.s || ""),
+    h("div", null, muted("and, if you like, a trigger: when they hear "),
+      h("input", { value: x.t || "", size: 14, maxlength: 40, placeholder: "heel", onchange: (e) => put(i, "t", e.target.value) }),
+      muted(" they "), h("input", { value: x.d || "", size: 22, maxlength: 160, placeholder: "pose {low} → say \"yes\"", onchange: (e) => put(i, "d", e.target.value) }),
+      muted(" waits "), h("input", { value: x.w || "", size: 6, maxlength: 30, placeholder: "2s", onchange: (e) => put(i, "w", e.target.value) })),
+    btn("Take it out", () => { set("sugg", rows.filter((_, j) => j !== i)); try { if (pctx.setUi) pctx.setUi({}); } catch (e) { /* fine */ } }));
+  return h("div", null, muted("Your own suggestions (up to " + MAX_SUGG + "): said in your words in its sessions, and kept in them like the farm's triggers, a day after a light session, a week after a deep one, for good after No human left. Their safeword, you, a keyholder, their herd leader or a proprietor takes them out."),
+    rows.map(row),
+    rows.length < MAX_SUGG ? btn("Add a suggestion", () => { set("sugg", rows.concat({ s: "" })); try { if (pctx.setUi) pctx.setUi({}); } catch (e) { /* fine */ } }) : null,
+    muted("What a trigger does, the farm's words for it: moo, moo 2, stall, beg \"…\", pose {low}, pose kneel, strip top, say \"…\", follow, cum, deny, needy, forget all, dose <name>. Up to three, with → between."));
+}
 export function visorMakerCards(pctx) {
   const M = Object.assign({ sessions: [], need: 1, show: "crafter", words: "", set: "", own: "", picOp: 0.35, wordEvery: 3, wordOp: 0.45, fit: "cover" }, JSON.parse(JSON.stringify(LOOK_DEFAULTS)), { linesNeed: 5 }, maker());
   const set = (k, v) => { M[k] = v; keepMaker(M); };
@@ -1469,7 +1560,9 @@ export function visorMakerCards(pctx) {
     const left = fx.filter((f) => !f.url), skipped = left.length;
     const t = normTuning({ sessions: M.sessions, need: M.need, show: M.show, words: M.words, set: M.set === "__own" ? "" : M.set, pictures, picOp: M.picOp, wordEvery: M.wordEvery, wordOp: M.wordOp, fit: M.fit,
       spiral: M.spiral, spin: M.spin, place: M.place, spOp: M.spOp, breathe: M.breathe, drift: M.drift, chat: M.chat, lines: M.lines, linesNeed: M.linesNeed, linesLock: M.linesLock, fx: M.fx,
-      pet: M.pet, sink: M.sink, feed: M.feed });
+      pet: M.pet, sink: M.sink, feed: M.feed, sound: M.sound, bell: M.bell, sugg: M.sugg });
+    // (a suggestion whose "what it does" the farm can't read: kept as words only, and said why)
+    const bad = (M.sugg || []).filter((x) => x && x.t && x.d && !(t.sugg || []).some((y) => y.s === String(x.s || "").trim() && y.t));
     const code = tuningCode(t); remember(code, t);
     try { if (ctx.botHere()) ctx.toBot("visorKeep", { code, t }); } catch (e) { /* fine */ }
     const line = descLine(code, t);
@@ -1483,6 +1576,7 @@ export function visorMakerCards(pctx) {
       for (const f of left.slice(0, 4)) result.appendChild(h("div", null, "✘ " + shortLink(f.was) + ": " + f.note));
     }
     if (pictures.some((u) => /encrypted-tbn\d*\.gstatic\.com/i.test(u))) result.appendChild(h("div", null, "(Those are Google's little search thumbnails: they'll look blurry stretched across the screen. Open the picture itself and Copy image address for the full size.)"));
+    for (const x of bad.slice(0, 5)) result.appendChild(h("div", null, "✘ \"" + String(x.s || "").slice(0, 40) + "\": kept as words only. " + (parseDoes(x.d, x.w, { low: "kneel" }).error || "")));
     result.appendChild(h("div", null, "Craft the visor (any visor, or anything worn over the eyes) and put this line in its description. These settings are locked in by that code: change any of them and you get a new line."));
   };
   const opt = (v, label, now) => h("option", { value: String(v), selected: String(v) === String(now) || null }, label);
@@ -1518,6 +1612,11 @@ export function visorMakerCards(pctx) {
     h("div", null, muted("A pet name for whoever wears it (their name in the room while it's on, and a while after; anybody who says it takes them down):"),
       h("input", { value: M.pet || "", size: 22, maxlength: 20, placeholder: "Bessie", onchange: (e) => set("pet", e.target.value) })),
     h("div", null, muted("Who can feed a word into their dark, peekin' in:"), h("select", { onchange: (e) => set("feed", e.target.value) }, opt("", "nobody", M.feed), opt("keys", "me and their keyholders", M.feed), opt("all", "anybody in the room", M.feed))),
+    // (Dec 1) the sound under its sessions, and the bell that rings when the farm calls them a good animal
+    h("div", null, muted("Sound under its sessions (if they've let trance sounds play):"),
+      h("select", { onchange: (e) => set("sound", e.target.value) }, VISOR_SOUNDS.map((v) => opt(v, SOUND_NAMES[v], M.sound))),
+      h("select", { title: "rings every time the farm calls them a good animal; before long the bell alone does it", onchange: (e) => set("bell", e.target.value) }, VISOR_BELLS.map((v) => opt(v, BELL_NAMES_V[v], M.bell)))),
+    suggEditor(M, set, pctx),
     h("div", null, tick("sink", true, "it sinks with them: the longer it's worn, the stronger it gets"),
       muted("(1 hour: whispers in the chat · 3: tunnel vision · 6: one more session before it comes off · 10: the name holds twice as long · 20: voices melt, and it lingers twice as long after · 40: one more session again, and the room's own words get fed in)")),
     h("div", { style: { marginTop: "6px" } }, btn("Make the visor", make, true)),

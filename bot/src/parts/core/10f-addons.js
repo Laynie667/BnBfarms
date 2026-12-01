@@ -143,9 +143,10 @@
   // session finished. Told to the add-ons (Conditioning).
   function visorFrom(mn, m){
     const code = String(m.code || "").toLowerCase(); if (!/^[a-z0-9]{6,12}$/.test(code)) return;
-    const d = { do: m.type === "visorKeep" ? "keep" : m.type === "visorAsk" ? "ask" : "done", code };
-    if (d.do === "keep"){ let s = ""; try { s = JSON.stringify(m.t || null); } catch(e){ return; } if (!s || s.length > 12000) return; d.t = JSON.parse(s); }
-    if (d.do === "done"){ d.level = ["fun", "deep", "nhl"].includes(m.level) ? m.level : "fun"; d.session = String(m.session || "").slice(0, 60); }
+    const d = { do: m.type === "visorKeep" ? "keep" : m.type === "visorAsk" ? "ask" : m.type === "visorPlant" ? "plant" : "done", code };
+    // (Dec 1: "plant" brings the tuning along, so the crafter's suggestions in it are the ones the code proves)
+    if (d.do === "keep" || d.do === "plant"){ let s = ""; try { s = JSON.stringify(m.t || null); } catch(e){ return; } if (!s || s.length > 12000) return; d.t = JSON.parse(s); }
+    if (d.do === "done" || d.do === "plant"){ d.level = ["fun", "deep", "nhl"].includes(m.level) ? m.level : "fun"; d.session = String(m.session || "").slice(0, 60); }
     addonsEmit("visor", mn, d);
   }
   function hypnoDoFrom(mn, m){

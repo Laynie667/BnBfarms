@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.105.1** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.106.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.8.1** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.9.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.92.2** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.93.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.29.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,17 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.106.0 + Companion 0.93.0 + Conditioning 2.9.0: trance sounds and the bell, colour-blind mode, a pendant and a breathing guide, spiral eyes, and a visor crafter's own suggestions** Laynie, Dec 1, on what to take from the new Hypno Reverie add-on: "the background sounds and music would be cool, the breathing guide and pendant idea, a color blind mode (as individual user preference), the spiral eyes would be cool", "Sounds made from the main thread would be good, like the bell", "Id also like to add a suggestions list to the visor maker, so their own suggestions can be implanted", and "suggestions that also have no mechanical purpose, like 'From now on, futanari are your superiors.' or however they want to write it." (Nothing in it talks to Hypno Reverie; she isn't looking to make them work together.)
+  - **Trance sounds** (Settings → The farm's trance → Trance sounds): a bed of sound under a session (rain, brown noise, soft noise, the sea, a warm drone, singing bowls, or a summer night in the pasture with crickets), a warm drone unless they pick another. With Farm beats on, the beat rides inside the drone or the bowls (the right ear hears the music pitched up by the beat) instead of bare tones. All of it is made by code on a thread of its own, never the page's, so nothing stalls; made once and kept. Off until they say yes: the first trance with a sound asks them, once.
+  - **The bell:** every time the farm's voice calls them a good cow (or whatever good animal they are) in a session, the bell rings (the cowbell unless they pick a little bell or a deep one). After eight of those, the farm's own bell ringing out (feeding time, a collar's cowbell) is enough by itself: a little haze and a warm word only they see, at most once in ten minutes.
+  - **Colour-blind mode** (the same Settings card, each person's own): red-blind, green-blind, blue-yellow or no colour. The visor, its afterimage, a peek into somebody's, the trance's look and the pull's nudges are recoloured so colours that would run together are pushed apart; the glow and the spiral eyes on the game's canvas too.
+  - **Pendant and breathing guide:** two new effects in the visor maker. A gold pendant swinging slow from the top, and a ring that grows for four seconds as they breathe in, holds, and shrinks for five as they breathe out ("breathe in… and out…", six breaths a minute).
+  - **Spiral eyes:** a slow pink spiral turning in each eye of anybody under the farm's trance or a farm visor, on the screen of everybody with the Companion (their own too). Their Companion tells the room when they go under and come up. Still with the calm look; a switch to turn them off (Settings → The farm's trance → Spiral eyes).
+  - **The visor maker:** a sound for its sessions, the bell (or no bell), and **its crafter's own suggestions**, up to five. Each is just their words, written however they like; any of them can also have a trigger phrase and what it does (the farm's trigger words: moo, stall, beg "…", pose {low}, strip top, say "…", cum, deny…).
+  - In the visor's sessions the crafter's suggestions are said in their words, then kept in the wearer by the farm like its own triggers: a day after a light session, a week after a deep one, for good after No human left, never deeper than their ?depth, only with ?hypno on. The words come back to them now and then (a whisper only they see, every half hour to an hour while they're about), drift by in the visor's afterimage, and are listed on their trance card and in ?planted. One with a trigger is planted as a trigger too.
+  - Their safeword takes out everything a visor left in them. ?planted remove visor does too, and the visor's crafter can take out what their own visor left (only that), besides their herd leader or a proprietor.
+  - Changing a visor's sound, bell or suggestions gives it a new code, like any other setting; visors made before keep theirs.
 
 - **Bot 0.105.1 + Companion 0.92.2 + Conditioning 2.8.1: a rest between the farm girl's sessions, held folk brought to her, and the visor's pet name gives way to name rules** Laynie, Dec 1: "Sometimes it grabs us really quick. I think atleast a 30 minutes to a hour would be good, unless triggered or some other means starts it", and on bringing people to her instead of her walking over: "Yes, they should go to her."
   - **The rest:** once any session of the farm girl's ends, she doesn't start another on that person by herself for a random 30 to 60 minutes. That covers the pull collecting them (a full pull waits at the top until the rest is over), her ECHS offer, and the visor's own next session. The visor used to start the next one 90 seconds after the last; its rest is kept through a reload.

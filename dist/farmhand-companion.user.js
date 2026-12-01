@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.91.2
+// @version      0.92.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8228,7 +8228,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.91.2";
+  var VERSION = "0.92.0";
 
   // shared/species.js
   var WORDS = {
@@ -9382,6 +9382,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           img2.onerror = () => BELLY.skin.set(key3, guess);
           img2.src = src;
         }
+        if (LAZY.on) LAZY.waiting++;
         return guess;
       }
       const MOULD = { ver: 0, lies: /* @__PURE__ */ new Set(), span: /* @__PURE__ */ new Map(), cover: /* @__PURE__ */ new Map(), items: /* @__PURE__ */ new Set(), mode: /* @__PURE__ */ new Map(), ext: /* @__PURE__ */ new Map(), img: /* @__PURE__ */ new Map(), prof: /* @__PURE__ */ new Map(), out: /* @__PURE__ */ new Map(), M: 150 };
@@ -9409,6 +9410,52 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         }
         return typeof seen3 === "string" && seen3 ? seen3 : src;
       });
+      const LAZY = { on: false, t0: 0, ms: 0, fitted: 0, put: 0, waiting: 0, learning: false, drew: false };
+      const putOff2 = () => {
+        if (!LAZY.on) return false;
+        if (!LAZY.learning && !LAZY.put && (LAZY.fitted === 0 || nowMs2() - LAZY.t0 < LAZY.ms)) {
+          LAZY.fitted++;
+          return false;
+        }
+        LAZY.put++;
+        return true;
+      };
+      const learning = () => {
+        if (LAZY.on) LAZY.learning = true;
+      };
+      function lazyTally() {
+        const t = { drew: LAZY.drew, put: LAZY.put, waiting: LAZY.waiting, fitted: LAZY.fitted, learning: LAZY.learning };
+        LAZY.drew = false;
+        LAZY.put = 0;
+        LAZY.waiting = 0;
+        LAZY.fitted = 0;
+        LAZY.learning = false;
+        return t;
+      }
+      const PIX = /* @__PURE__ */ new Map();
+      let pixBytes = 0;
+      function pixelsOf(src, im) {
+        let p = PIX.get(src);
+        if (p) return p;
+        const w = im.naturalWidth, h2 = im.naturalHeight, c = document.createElement("canvas");
+        c.width = w;
+        c.height = h2;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(im, 0, 0);
+        p = { d: g.getImageData(0, 0, w, h2).data, w, h: h2 };
+        PIX.set(src, p);
+        pixBytes += w * h2 * 4;
+        while (pixBytes > 24e6 && PIX.size > 1) {
+          const k = PIX.keys().next().value, q2 = PIX.get(k);
+          pixBytes -= q2.w * q2.h * 4;
+          PIX.delete(k);
+        }
+        return p;
+      }
+      const pixelsDone = () => {
+        PIX.clear();
+        pixBytes = 0;
+      };
       function mouldImg(src) {
         let e = MOULD.img.get(src);
         if (!e) {
@@ -9444,15 +9491,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           e.img.src = src;
           MOULD.img.set(src, e);
         }
+        if (!e.ok && !e.bad && LAZY.on) LAZY.waiting++;
         return e.ok ? e.img : null;
       }
-      function edges(source, w, h2) {
-        const c = document.createElement("canvas");
-        c.width = w;
-        c.height = h2;
-        const g = c.getContext("2d", { willReadFrequently: true });
-        g.drawImage(source, 0, 0);
-        const d = g.getImageData(0, 0, w, h2).data, L = new Int16Array(h2).fill(-1), R = new Int16Array(h2).fill(-1);
+      function edgesIn(d, w, h2) {
+        const L = new Int16Array(h2).fill(-1), R = new Int16Array(h2).fill(-1);
         for (let y = 0; y < h2; y++) {
           let l = -1, r = -1;
           const o = y * w * 4;
@@ -9465,12 +9508,21 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         }
         return { L, R, w, h: h2 };
       }
+      function edges(source, w, h2) {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h2;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(source, 0, 0);
+        return edgesIn(g.getImageData(0, 0, w, h2).data, w, h2);
+      }
       function edgesOf(src) {
         let p = MOULD.prof.get(src);
         if (p) return p;
         const im = mouldImg(src);
         if (!im) return null;
-        p = edges(im, im.naturalWidth, im.naturalHeight);
+        const px = pixelsOf(src, im);
+        p = edgesIn(px.d, px.w, px.h);
         MOULD.prof.set(src, p);
         return p;
       }
@@ -9509,12 +9561,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         const b = ctx5.belly, key3 = "bc|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + Math.round(b.dx) + "," + Math.round(b.dy) + "," + b.cv.width + "," + b.cv.height;
         let v = MOULD.cover.get(key3);
         if (v != null) return v;
-        const w = im.naturalWidth, h2 = im.naturalHeight, c = document.createElement("canvas");
-        c.width = w;
-        c.height = h2;
-        const g = c.getContext("2d", { willReadFrequently: true });
-        g.drawImage(im, 0, 0);
-        const d = g.getImageData(0, 0, w, h2).data, cx = b.dx + b.cv.width / 2 - x, cy = b.dy + b.cv.height / 2 - y, rx = b.cv.width * 0.3, ry = b.cv.height * 0.3;
+        const { d, w, h: h2 } = pixelsOf(src, im), cx = b.dx + b.cv.width / 2 - x, cy = b.dy + b.cv.height / 2 - y, rx = b.cv.width * 0.3, ry = b.cv.height * 0.3;
         let hit = 0, all = 0;
         for (let j = -ry; j <= ry; j += 3) for (let i = -rx; i <= rx; i += 3) {
           if (i / rx * (i / rx) + j / ry * (j / ry) > 1) continue;
@@ -9563,6 +9610,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         if (grew) {
           span.v++;
           MOULD.ver++;
+          learning();
           clearTimeout(MOULD.t);
           MOULD.t = setTimeout(bellyDraw, 60);
         }
@@ -9642,12 +9690,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         if (!im || !im.naturalWidth) return null;
         let out = null;
         try {
-          const w = im.naturalWidth, h2 = im.naturalHeight, c = document.createElement("canvas");
-          c.width = w;
-          c.height = h2;
-          const g = c.getContext("2d", { willReadFrequently: true });
-          g.drawImage(im, 0, 0);
-          const d = g.getImageData(0, 0, w, h2).data;
+          const { d, w, h: h2 } = pixelsOf(src, im);
           const L = (x, y) => {
             if (x < 0 || x >= w || y < 0 || y >= h2) return -1;
             const o = (y * w + x) * 4;
@@ -9713,7 +9756,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         return c;
       }
       const shadeSeen = /* @__PURE__ */ new WeakMap();
-      function bellyShade(img2, sx, sy, ctx5) {
+      function bellyShade(img2, sx, sy, ctx5, top) {
         const b = ctx5.belly;
         if (!b || !img2) return null;
         const fm = bellyForm(b.cv);
@@ -9723,6 +9766,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         const key3 = Math.round(sx) + "," + Math.round(sy) + "|" + ctx5.sig + "|" + (ctx5.breast ? ctx5.breast.sig : "");
         let e = shadeSeen.get(img2);
         if (e && e.key === key3) return e.out;
+        if (top && putOff2()) return null;
         const ox = Math.round(b.dx - sx), oy = Math.round(b.dy - sy), x0 = Math.max(0, ox), y0 = Math.max(0, oy), x1 = Math.min(w, ox + fm.w), y1 = Math.min(h2, oy + fm.h);
         let out = null;
         if (x1 > x0 && y1 > y0) {
@@ -9791,6 +9835,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             if (!ext || T3 < ext.top || B > ext.bottom) {
               ext = { top: ext ? Math.min(ext.top, T3) : T3, bottom: ext ? Math.max(ext.bottom, B) : B };
               MOULD.ext.set(piece, ext);
+              learning();
               clearTimeout(MOULD.t);
               MOULD.t = setTimeout(bellyDraw, 60);
             }
@@ -9807,6 +9852,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           return res;
         };
         if (mode === "under") {
+          if (putOff2()) return null;
           const c2 = document.createElement("canvas");
           c2.width = w + M * 2;
           c2.height = h2;
@@ -9818,6 +9864,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         }
         const ol = ctx5.outline || (ctx5.outline = outline(ctx5));
         if (!ol) return null;
+        if (mode !== "auto" && putOff2()) return null;
         let changed2 = false;
         if (mode === "over" && ext) {
           const br = bellyRows(ctx5), from = br ? Math.max(ext.top, br.top) : 0, to = br ? br.bottom - 2 : 0;
@@ -9888,6 +9935,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           if (grew) {
             span.v++;
             MOULD.ver++;
+            learning();
             clearTimeout(MOULD.t);
             MOULD.t = setTimeout(bellyDraw, 60);
           }
@@ -9896,6 +9944,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             const had = keptOf(MOULD.out, key22);
             if (had !== void 0) return had;
           }
+          if (putOff2()) return null;
           const rowOf = (yy) => {
             if (yy < 0 || yy >= 2600 || span.L[yy] > 1e8) return null;
             const j = yy - Math.round(b.dy);
@@ -10325,12 +10374,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         if (v) return v;
         const im = mouldImg(src);
         if (!im) return null;
-        const w = im.naturalWidth, h2 = im.naturalHeight, c = document.createElement("canvas");
-        c.width = w;
-        c.height = h2;
-        const g = c.getContext("2d", { willReadFrequently: true });
-        g.drawImage(im, 0, 0);
-        const d = g.getImageData(0, 0, w, h2).data, acc = [[0, 0, 0], [0, 0, 0]];
+        const { d, w, h: h2 } = pixelsOf(src, im), acc = [[0, 0, 0], [0, 0, 0]];
         for (let y = 0; y < h2; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 60) {
           const a = acc[x < split ? 0 : 1];
           a[0] += x;
@@ -10391,6 +10435,19 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       function draw4(C2, cb, game) {
         const t0 = nowMs2(), m0 = PERF.made, s0 = PERF.saved;
         trim2();
+        {
+          let lz = 0;
+          try {
+            lz = typeof host.lazy === "function" ? Number(host.lazy(C2)) || 0 : 0;
+          } catch (e) {
+            lz = 0;
+          }
+          lazyTally();
+          LAZY.on = lz > 0;
+          LAZY.ms = lz;
+          LAZY.t0 = t0;
+          LAZY.drew = LAZY.on;
+        }
         {
           let finish3 = null, seenNow = null, handFNow = null, painted = 0;
           try {
@@ -10461,7 +10518,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 done = true;
                 if (fit.on) {
                   const shape = { rx: fit.rx, ry: fit.ry, sag: fit.sag, cut: fit.cut };
-                  const cv0 = FarmBelly.bellyCanvas(shape, bellySkin(upper[2], upper[3], FarmBelly.bellyPose(upper[2])), !!fit.flat);
+                  const skin0 = bellySkin(upper[2], upper[3], FarmBelly.bellyPose(upper[2])), bk = [shape.rx, shape.ry, shape.sag, shape.cut, fit.flat ? 1 : 0, skin0.join(",")].join("|");
+                  if (BELLY.cv0Key !== bk || !BELLY.cv0) {
+                    BELLY.cv0 = FarmBelly.bellyCanvas(shape, skin0, !!fit.flat);
+                    BELLY.cv0Key = bk;
+                  }
+                  const cv0 = BELLY.cv0;
                   const dx = upper[0] + 250 - cv0.width / 2 + fit.x, dy = upper[1] + 392 + fit.ry * 0.62 - cv0.height / 2 + fit.y;
                   const cv = br || fit.behind ? cv0 : bellyUnder(cv0, dx, dy, upper[2], upper[0], upper[1]);
                   put2("drawImage", cv, dx, dy, {}, "skin");
@@ -10635,6 +10697,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 const base2 = bv || im, ox = bv ? MOULD.M : 0;
                 const key3 = "hand|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig + (bv ? "|b" + ctx5.sig + "|" + mouldId(bv) + "|" + base2.width + "x" + base2.height : "") + (ctx5.belly ? "|s" + ctx5.sig : "");
                 let c = keptOf(BREAST.out, key3);
+                if (!c && putOff2()) return false;
                 if (!c) {
                   c = document.createElement("canvas");
                   c.width = base2.naturalWidth || base2.width;
@@ -10670,12 +10733,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 const key3 = "fm|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.pose;
                 let v = BREAST.out.get(key3);
                 if (v !== void 0) return v;
-                const w = im.naturalWidth, h2 = im.naturalHeight, c = document.createElement("canvas");
-                c.width = w;
-                c.height = h2;
-                const g = c.getContext("2d", { willReadFrequently: true });
-                g.drawImage(im, 0, 0);
-                const d = g.getImageData(0, 0, w, h2).data;
+                const { d, w, h: h2 } = pixelsOf(src, im);
                 const GB = gameBreast(B), R = GB.r, sides = [];
                 let hits = 0, all = 0, top = 0, tAll = 0;
                 const runs = [], cols2 = [];
@@ -10811,6 +10869,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 if (!fm) return false;
                 const key3 = "frame|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig;
                 let c = keptOf(BREAST.out, key3);
+                if (!c && putOff2()) return false;
                 if (!c) {
                   const MX = 260, MY = 480, w = im.naturalWidth, h2 = im.naturalHeight;
                   c = document.createElement("canvas");
@@ -10895,12 +10954,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 const key3 = "ub|" + src + "|" + Math.round(x) + "," + Math.round(y);
                 let v = BREAST.cover.get(key3);
                 if (v != null) return v;
-                const w = im.naturalWidth, h2 = im.naturalHeight, c = document.createElement("canvas");
-                c.width = w;
-                c.height = h2;
-                const g = c.getContext("2d", { willReadFrequently: true });
-                g.drawImage(im, 0, 0);
-                const GB = gameBreast(B), d = g.getImageData(0, 0, w, h2).data;
+                const { d, w, h: h2 } = pixelsOf(src, im), GB = gameBreast(B);
                 let hit = 0, all = 0;
                 for (const sd of [-1, 1]) for (let i = -Math.round(GB.r * 0.8); i <= Math.round(GB.r * 0.8); i += 2) {
                   all++;
@@ -10924,6 +10978,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 if (!B || !im) return false;
                 const key3 = "band|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig;
                 let c = keptOf(BREAST.out, key3);
+                if (!c && putOff2()) return false;
                 if (!c) {
                   const GB = gameBreast(B), MX = 260, MY = 480, w = im.naturalWidth, h2 = im.naturalHeight, S22 = B.S;
                   c = document.createElement("canvas");
@@ -10953,12 +11008,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 const key3 = (wide ? "w|" : "n|") + src + "|" + Math.round(x) + "," + Math.round(y);
                 let v = BREAST.cover.get(key3);
                 if (v != null) return v;
-                const w = im.naturalWidth, h2 = im.naturalHeight, c = document.createElement("canvas");
-                c.width = w;
-                c.height = h2;
-                const g = c.getContext("2d", { willReadFrequently: true });
-                g.drawImage(im, 0, 0);
-                const GB = gameBreast(B), d = g.getImageData(0, 0, w, h2).data, R = Math.round(GB.r * (wide ? 1.3 : 0.82));
+                const { d, w, h: h2 } = pixelsOf(src, im), GB = gameBreast(B), R = Math.round(GB.r * (wide ? 1.3 : 0.82));
                 let hit = 0, all = 0;
                 for (const sd of [-1, 1]) {
                   const cx = Math.round(B.mid + sd * GB.dx - x), cy = Math.round(B.uy + GB.y - y);
@@ -11006,12 +11056,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 const key3 = "thin|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.pose;
                 let v = BREAST.cover.get(key3);
                 if (v != null) return v;
-                const w = im.naturalWidth, h2 = im.naturalHeight, c = document.createElement("canvas");
-                c.width = w;
-                c.height = h2;
-                const g = c.getContext("2d", { willReadFrequently: true });
-                g.drawImage(im, 0, 0);
-                const px = g.getImageData(0, 0, w, h2).data, a = new Uint8Array(w * h2);
+                const { d: px, w, h: h2 } = pixelsOf(src, im), a = new Uint8Array(w * h2);
                 for (let i = 0; i < a.length; i++) a[i] = px[i * 4 + 3];
                 const d = distMap(a, w, h2), GB = gameBreast(B), R = GB.r + 4, ridge = [];
                 for (const sd of [-1, 1]) {
@@ -11037,6 +11082,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 const pk0 = (pieceOf(src) || {}).key;
                 if (!BREAST.on[pk0] && chestCover(src, im, x, y, B, false) < 0.012 && frameCover(src, im, x, y, B) >= 0.55) {
                   if (frameDraw(name, src, x, y, o)) return true;
+                  if (LAZY.put) return false;
                 }
                 if (chestCover(src, im, x, y, B, false) < 0.012 && !BREAST.on[pk0] && underBand(src, im, x, y, B) >= 0.35) BREAST.band[pk0] = true;
                 if (BREAST.band[pk0] && !BREAST.on[pk0]) return handDraw(name, src, x, y, o);
@@ -11058,6 +11104,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 const span = pieceSpan(pk, src, x, y);
                 const key3 = "dress|" + (pin ? "pin|" : "") + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig + "|" + (ctx5.belly && !fit.behind ? ctx5.sig : "") + "|" + mouldId(overBelly) + "|" + span.bottom + (BREAST.solid[pk] ? "|solid" : "");
                 let c = keptOf(BREAST.out, key3);
+                if (!c && putOff2()) return false;
                 if (!c) {
                   const MX = 260, MY = 480, w = im.naturalWidth, h2 = im.naturalHeight, S22 = Object.assign({}, B.S, { sc: B.fit.kx, ro: B.fit.ro, ri: B.fit.ri, rv: B.fit.rv }), G = B.fit.G || FarmBreasts.GAME, sc = S22.sc;
                   c = document.createElement("canvas");
@@ -11621,12 +11668,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 const key3 = "col|" + src;
                 let v = BREAST.cover.get(key3);
                 if (v) return v;
-                const c = document.createElement("canvas");
-                c.width = im.naturalWidth;
-                c.height = im.naturalHeight;
-                const g = c.getContext("2d", { willReadFrequently: true });
-                g.drawImage(im, 0, 0);
-                const d = g.getImageData(0, 0, c.width, c.height).data, px = [];
+                const { d } = pixelsOf(src, im), px = [];
                 for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 200) px.push([d[i], d[i + 1], d[i + 2]]);
                 px.sort((a, b) => a[0] + a[1] + a[2] - (b[0] + b[1] + b[2]));
                 v = px.length ? px[Math.floor(px.length * 0.6)] : [40, 40, 44];
@@ -11641,6 +11683,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 const base2 = strapBase[piece.key] === src, R = STRAPS[piece.name], tinted2 = !!(o && o.HexColor);
                 const key3 = "strap|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig + "|" + (tinted2 ? 1 : 0);
                 let c = keptOf(BREAST.out, key3);
+                if (!c && putOff2()) return false;
                 if (!c) {
                   const MX = 220, MY = 420, w = im.naturalWidth, h2 = im.naturalHeight, S22 = B.S;
                   c = document.createElement("canvas");
@@ -11768,6 +11811,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 if (!im || im.naturalHeight < 900) return false;
                 const key3 = "pump|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig;
                 let c = keptOf(BREAST.out, key3);
+                if (!c && putOff2()) return false;
                 if (!c) {
                   const MX = 320, MY = 200, w = im.naturalWidth, h2 = im.naturalHeight;
                   c = document.createElement("canvas");
@@ -11815,6 +11859,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 if (!ctx5.native && groupOf4(src) === "Nipples") ctx5.native = own.map((p) => p && [x + p[0], y + p[1]]);
                 const key3 = src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig + "|" + (ctx5.native ? "n" : "o");
                 let c = keptOf(BREAST.out, key3);
+                if (!c && putOff2()) return false;
                 if (!c) {
                   const MX = 320, MY = 460, w = im.naturalWidth, h2 = im.naturalHeight, kN = B.kN;
                   c = document.createElement("canvas");
@@ -11976,7 +12021,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 try {
                   if (ctx5.belly && !fit.behind && typeof src === "string") {
                     const q2 = isMoulded(src), m = q2 ? mouldCanvas(src, x, y, ctx5, q2.key, q2.mode) : bellyAuto(src, x, y, ctx5, fit.behind, (pieceOf(src) || {}).key);
-                    const gname2 = groupOf4(src), formed = done && chestSlot(gname2) && gname2 !== "Panties" && !rigidSrc(src) && (!q2 || q2.mode !== "under") ? m ? bellyShade(m, x - MOULD.M, y, ctx5) : bellyShade(mouldImg(src), x, y, ctx5) : null;
+                    const gname2 = groupOf4(src), formed = done && chestSlot(gname2) && gname2 !== "Panties" && !rigidSrc(src) && (!q2 || q2.mode !== "under") ? m ? bellyShade(m, x - MOULD.M, y, ctx5, true) : bellyShade(mouldImg(src), x, y, ctx5, true) : null;
                     if (formed) {
                       put2(name, formed, m ? x - MOULD.M : x, y, o, src);
                       drawn = true;
@@ -12006,13 +12051,19 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           } catch (e) {
             warnSome2("[studio] belly hook:", e);
           }
-          const out = game(cb);
-          if (finish3) {
-            try {
-              finish3();
-            } catch (e) {
-              warnSome2("[studio] belly:", e);
+          let out;
+          try {
+            out = game(cb);
+            if (finish3) {
+              try {
+                finish3();
+              } catch (e) {
+                warnSome2("[studio] belly:", e);
+              }
             }
+          } finally {
+            LAZY.on = false;
+            pixelsDone();
           }
           if (finish3 && seenNow && handFNow && handFNow.v != null) {
             const behind = handFNow.v >= 0.45;
@@ -12064,6 +12115,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         learnedSig,
         keptOf,
         hashKey,
+        lazyTally,
         NIP_GROUPS,
         HAND_GROUPS,
         NIP_PIECES,
@@ -13391,7 +13443,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
 
   // extension/src/acct.js
   var W4 = window;
-  var DEVICE = /* @__PURE__ */ new Set(["farmhand-memlog", "farmhand-memfast", "farmhand-chatlog", "fhc-drops", "fhc-folded", "fhc-store", "fhc-gear-names", "farmhand-drawn-body-see"]);
+  var DEVICE = /* @__PURE__ */ new Set(["farmhand-memlog", "farmhand-memfast", "farmhand-chatlog", "fhc-drops", "fhc-folded", "fhc-store", "fhc-gear-names", "farmhand-drawn-body-see", "farmhand-fit-background"]);
   var me = () => W4.Player && typeof W4.Player.MemberNumber === "number" && W4.Player.MemberNumber > 0 ? W4.Player.MemberNumber : 0;
   var scoped = (k) => !DEVICE.has(k) && !/@\d+$/.test(k);
   var acctKey = (k) => scoped(k) && me() ? k + "@" + me() : k;
@@ -13708,7 +13760,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var redraw = (soon) => {
     if (W5.Player) redrawMn(W5.Player.MemberNumber, soon);
   };
-  var DRAWING_STAMP = true ? "f54a41a17a35" : "dev";
+  var DRAWING_STAMP = true ? "c4f4a3183a12" : "dev";
   var fits = null;
   function fitStore() {
     if (fits !== null) return fits || null;
@@ -13790,8 +13842,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       },
       budget: mn == null ? 192e6 : 96e6,
       // how much of its drawings it keeps between drawings (body-engine.js): yours more, everybody else's less
-      store: fitStore() || void 0
+      store: fitStore() || void 0,
       // fitted pieces saved for next time, and found again (THE FITS, SAVED, above)
+      lazy: (C2) => lazyNow && lazyNow === C2 ? LAZY_MS : 0
+      // fitting put off while this drawing's in the background (FITTING IN THE BACKGROUND, below)
     });
     learnInto(E, mn);
     return E;
@@ -14044,6 +14098,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (p.slow.length) lines.push("  the slowest pieces: " + p.slow.map((s) => s.label + " on " + s.who + " " + s.ms + " ms" + (s.made ? ", drawn fresh" : "")).join(" \xB7 "));
     lines.push("  waited a frame: " + p.putOff + " times" + (p.kept.length ? " \xB7 keepin': " + p.kept.map(([who2, mb]) => who2 + " " + mb + " MB").join(", ") : ""));
     const fs = fitStoreStats();
+    lines.push("  fittin' in the background: " + (bgOn ? "on" + (W5.CurrentScreen === "ChatRoom" ? "" : " (not on this screen)") + " \xB7 last picture kept up " + BG.held + " times, drawn again " + BG.rounds + " times, shown part-done " + BG.part + ", let through after " + HOLD_MS / 1e3 + " s " + BG.let : "off (/farmfits bg on)"));
     lines.push("  saved fits: " + (fs.on ? fs.count + " saved (" + fs.mb + " MB), " + fs.taken + " used this time, " + fs.kept + " saved this time" + (fs.waiting ? ", " + fs.waiting + " waitin' to save" : "") : "off" + (fs.why ? ", " + fs.why : "")) + " \xB7 /farmfits clear starts them over");
     return lines.join("\n");
   }
@@ -14053,6 +14108,126 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     perfSeen = Date.now();
     return { n: n.length, max, off: putOff };
   }
+  var LAZY_MS = 24;
+  var HOLD_MS = 5e3;
+  var BG_KEY = "farmhand-fit-background";
+  var lazyNow = null;
+  var spare = null;
+  var bgOn = true;
+  try {
+    bgOn = LS.getItem(BG_KEY) !== "0";
+  } catch (e) {
+  }
+  var fullShown = /* @__PURE__ */ new WeakMap();
+  var heldSince = /* @__PURE__ */ new WeakMap();
+  var rounds = /* @__PURE__ */ new Set();
+  var BG = { held: 0, rounds: 0, part: 0, let: 0 };
+  var sheet = (c) => !!c && typeof c.getContext === "function" && c.width > 0 && c.height > 0;
+  function lazyFor(C2) {
+    if (!bgOn || W5.CurrentScreen !== "ChatRoom") return null;
+    const E = engineOf(C2);
+    return E && typeof E.lazyTally === "function" ? E : null;
+  }
+  function spareLike(cv) {
+    const fits3 = (c) => sheet(c) && c.width === cv.width && c.height === cv.height;
+    let s = spare;
+    spare = null;
+    if (!s || !fits3(s[0]) || !fits3(s[1])) {
+      const mk2 = () => {
+        const c = W5.document.createElement("canvas");
+        c.width = cv.width;
+        c.height = cv.height;
+        return c;
+      };
+      s = [mk2(), mk2()];
+    }
+    return s;
+  }
+  function bgStart(C2, E) {
+    try {
+      E.lazyTally();
+    } catch (e) {
+    }
+    const long = heldSince.has(C2) && Date.now() - heldSince.get(C2) > HOLD_MS;
+    if (long) {
+      heldSince.delete(C2);
+      BG.let++;
+    }
+    let old = null;
+    if (!long && fullShown.get(C2) !== false && sheet(C2.Canvas) && sheet(C2.CanvasBlink)) {
+      old = [C2.Canvas, C2.CanvasBlink];
+      const s = spareLike(C2.Canvas);
+      C2.Canvas = s[0];
+      C2.CanvasBlink = s[1];
+    }
+    lazyNow = C2;
+    return { E, old, da: C2.DrawnAssets };
+  }
+  function bgEnd(C2, bg) {
+    lazyNow = null;
+    let t = null;
+    try {
+      t = bg.E.lazyTally();
+    } catch (e) {
+      t = null;
+    }
+    const drew = !!(t && t.drew), ran = drew || bg.da === void 0 || C2.DrawnAssets !== bg.da;
+    const unfinished = drew && (t.put > 0 || t.waiting > 0);
+    if (bg.old) {
+      if (!ran || unfinished) {
+        spare = [C2.Canvas, C2.CanvasBlink];
+        C2.Canvas = bg.old[0];
+        C2.CanvasBlink = bg.old[1];
+        if (unfinished) {
+          BG.held++;
+          if (!heldSince.has(C2)) heldSince.set(C2, Date.now());
+        }
+      } else spare = bg.old;
+    }
+    if (ran && !unfinished) {
+      fullShown.set(C2, true);
+      heldSince.delete(C2);
+    } else if (ran && unfinished && !bg.old) {
+      fullShown.set(C2, false);
+      BG.part++;
+    }
+    if (unfinished && t.put > 0) roundSoon(C2, 0);
+    else if (unfinished && heldSince.has(C2)) roundSoon(C2, 400);
+  }
+  function roundSoon(C2, ms) {
+    if (rounds.has(C2)) return;
+    rounds.add(C2);
+    const go = () => {
+      rounds.delete(C2);
+      if (C2 === W5.Player || (W5.ChatRoomCharacter || []).includes(C2)) {
+        BG.rounds++;
+        C2.MustDraw = true;
+      }
+    };
+    if (!ms) {
+      try {
+        if (typeof W5.requestIdleCallback === "function") {
+          W5.requestIdleCallback(go, { timeout: 250 });
+          return;
+        }
+      } catch (e) {
+      }
+    }
+    setTimeout(go, ms || 30);
+  }
+  function fitBackground(on3) {
+    if (on3 != null) {
+      bgOn = !!on3;
+      try {
+        LS.setItem(BG_KEY, bgOn ? "1" : "0");
+      } catch (e) {
+      }
+    }
+    return Object.assign({ on: bgOn }, BG);
+  }
+  if (W5.__FARMHAND_TEST__) W5.__fitBackground = { BG, fullShown, heldSince, get spare() {
+    return spare;
+  } };
   var spreadHooked = false;
   function hookSpread() {
     if (spreadHooked || !sdk2) return;
@@ -14065,9 +14240,26 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           return void 0;
         }
         const t0 = nowMs(), since2 = Date.now();
+        let bg = null;
+        try {
+          const E = lazyFor(C2);
+          if (E) bg = bgStart(C2, E);
+        } catch (e) {
+          bg = null;
+          lazyNow = null;
+          warnSome("[Farmhand Companion] fitting in the background:", e);
+        }
         try {
           return next(args);
         } finally {
+          if (bg) {
+            try {
+              bgEnd(C2, bg);
+            } catch (e) {
+              lazyNow = null;
+              warnSome("[Farmhand Companion] fitting in the background:", e);
+            }
+          }
           const ms = nowMs() - t0;
           spent += ms;
           try {
@@ -16500,13 +16692,19 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         }
         if (typeof W13.ChatRoomSendLocal === "function") W13.ChatRoomSendLocal("Farmhand memory log (copied, paste it to Claude):\n" + text3, 12e4);
         else console.log(text3);
-      } }, { Tag: "farmfits", Description: ": the drawn body's saved fits on this computer (/farmfits clear starts them over)", Action: (args) => {
+      } }, { Tag: "farmfits", Description: ": the drawn body's saved fits on this computer (/farmfits clear starts them over, /farmfits bg on|off fits in the background)", Action: (args) => {
         const say4 = (t) => {
           if (typeof W13.ChatRoomSendLocal === "function") W13.ChatRoomSendLocal(t, 3e4);
           else console.log(t);
         };
         if (/^\s*clear\b/i.test(String(args || ""))) {
           fitStoreClear().then(() => say4("Saved fits cleared. Everything gets fitted fresh, and saved again as it goes."));
+          return;
+        }
+        const bgm = /^\s*bg\b\s*(on|off)?/i.exec(String(args || ""));
+        if (bgm) {
+          const b = fitBackground(bgm[1] ? bgm[1].toLowerCase() === "on" : null);
+          say4("Fitting in the background is " + (b.on ? "on: in a chat room, somebody's last picture stays up while their new clothes are fitted, a piece at a time, so the page doesn't stand still for it." : "off: everything's fitted at once, the old way.") + " /farmfits bg " + (b.on ? "off" : "on") + " to switch it.");
           return;
         }
         const f = fitStoreStats();

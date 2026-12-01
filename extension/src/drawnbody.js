@@ -23,6 +23,8 @@
    drawing is turned into a picture address and handed over by that, and the ones no longer used are taken back out of
    the game's lists after a while.
    Drawing people is timed and spread out, one at a time when a lot comes at once (Nov 20, below hook()): /farmmem shows it.
+   In a chat room the fitting's done in the background (Nov 30, FITTING IN THE BACKGROUND): somebody's last picture stays
+   up while their new look is fitted a piece or so at a time, and the new picture shows once it's whole.
 
    THE DRAWN COCK (Nov 18, Laynie: "the balls should scale too, and it should blend better at the base", then "looked
    great"). Where the game would draw its own cock, soft or hard, the studio's is drawn instead (studio/web/cock-drawing.js,
@@ -272,6 +274,7 @@ function makeEngine(mn) {
     nipOpen: () => { try { const D = W.FarmhandDispensary; return D && typeof D.nipples === "function" ? D.nipples(mn == null ? (W.Player && W.Player.MemberNumber) : mn) : 0; } catch (e) { return 0; } },
     budget: mn == null ? 192e6 : 96e6,   // how much of its drawings it keeps between drawings (body-engine.js): yours more, everybody else's less
     store: fitStore() || undefined,      // fitted pieces saved for next time, and found again (THE FITS, SAVED, above)
+    lazy: (C) => (lazyNow && lazyNow === C ? LAZY_MS : 0),   // fitting put off while this drawing's in the background (FITTING IN THE BACKGROUND, below)
   });
   learnInto(E, mn);
   return E;
@@ -428,6 +431,7 @@ export function drawnBodyPerfText() {
   if (p.slow.length) lines.push("  the slowest pieces: " + p.slow.map((s) => s.label + " on " + s.who + " " + s.ms + " ms" + (s.made ? ", drawn fresh" : "")).join(" · "));
   lines.push("  waited a frame: " + p.putOff + " times" + (p.kept.length ? " · keepin': " + p.kept.map(([who, mb]) => who + " " + mb + " MB").join(", ") : ""));
   const fs = fitStoreStats();
+  lines.push("  fittin' in the background: " + (bgOn ? "on" + (W.CurrentScreen === "ChatRoom" ? "" : " (not on this screen)") + " · last picture kept up " + BG.held + " times, drawn again " + BG.rounds + " times, shown part-done " + BG.part + ", let through after " + (HOLD_MS / 1000) + " s " + BG.let : "off (/farmfits bg on)"));
   lines.push("  saved fits: " + (fs.on ? fs.count + " saved (" + fs.mb + " MB), " + fs.taken + " used this time, " + fs.kept + " saved this time" + (fs.waiting ? ", " + fs.waiting + " waitin' to save" : "") : "off" + (fs.why ? ", " + fs.why : "")) + " · /farmfits clear starts them over");
   return lines.join("\n");
 }
@@ -435,8 +439,78 @@ export function drawnBodyPerfText() {
 let perfSeen = 0;
 export function drawnBodyPerfTick() { const n = builds.filter((x) => x.at > perfSeen), max = n.reduce((m, x) => Math.max(m, x.ms), 0); perfSeen = Date.now(); return { n: n.length, max, off: putOff }; }
 
-// every drawing of a person, timed, and spread out (above). Its own guard: hook() below tries again if any of its hooks
-// fails, and this one must only ever go in once.
+// ── FITTING IN THE BACKGROUND (Nov 30, Laynie: "The fitting bodies in the background", then "let's do the background
+// fitting as planned, and see how it works out") ──
+// The first drawing of somebody in a new look fitted every piece on them there and then, and the page stood still till
+// it was done. Now, in a chat room, a drawing fits what it can in LAZY_MS (always one piece at least) and puts the rest
+// off (body-engine.js). It's drawn on a spare sheet: if anything was put off, or a picture it needs is still on its way,
+// the person's last picture goes back up, and they're drawn again in the page's next quiet moment, a piece or so each
+// time, till nothin's left to fit. Only then does the new picture show, whole, everything on it fitted once.
+// Somebody with no picture yet shows what's done so far (the game's own clothes for the pieces still to come) and more
+// of it each time. A picture held back past HOLD_MS goes through as it is. In the wardrobe, or anywhere that isn't a
+// chat room, it's all fitted at once, as before, so what you change there shows straight away.
+// /farmfits bg off turns it off on this computer, /farmfits bg on back on.
+const LAZY_MS = 24, HOLD_MS = 5000, BG_KEY = "farmhand-fit-background";
+let lazyNow = null, spare = null, bgOn = true;
+try { bgOn = LS.getItem(BG_KEY) !== "0"; } catch (e) { /* on */ }   // (the computer's, not an account's: acct.js DEVICE)
+const fullShown = new WeakMap(), heldSince = new WeakMap(), rounds = new Set();
+const BG = { held: 0, rounds: 0, part: 0, let: 0 };
+const sheet = (c) => !!c && typeof c.getContext === "function" && c.width > 0 && c.height > 0;
+function lazyFor(C) {
+  if (!bgOn || W.CurrentScreen !== "ChatRoom") return null;
+  const E = engineOf(C); return E && typeof E.lazyTally === "function" ? E : null;
+}
+// one spare pair of sheets, the size of the game's, passed back and forth
+function spareLike(cv) {
+  const fits = (c) => sheet(c) && c.width === cv.width && c.height === cv.height;
+  let s = spare; spare = null;
+  if (!s || !fits(s[0]) || !fits(s[1])) { const mk = () => { const c = W.document.createElement("canvas"); c.width = cv.width; c.height = cv.height; return c; }; s = [mk(), mk()]; }
+  return s;
+}
+function bgStart(C, E) {
+  try { E.lazyTally(); } catch (e) { /* fresh anyway */ }
+  const long = heldSince.has(C) && Date.now() - heldSince.get(C) > HOLD_MS;
+  if (long) { heldSince.delete(C); BG.let++; }
+  let old = null;
+  if (!long && fullShown.get(C) !== false && sheet(C.Canvas) && sheet(C.CanvasBlink)) {
+    old = [C.Canvas, C.CanvasBlink]; const s = spareLike(C.Canvas); C.Canvas = s[0]; C.CanvasBlink = s[1];
+  }
+  lazyNow = C;
+  return { E, old, da: C.DrawnAssets };
+}
+function bgEnd(C, bg) {
+  lazyNow = null;
+  let t = null; try { t = bg.E.lazyTally(); } catch (e) { t = null; }
+  const drew = !!(t && t.drew), ran = drew || bg.da === undefined || C.DrawnAssets !== bg.da;   // (the game starts each drawing with a fresh list of what it drew)
+  const unfinished = drew && (t.put > 0 || t.waiting > 0);
+  if (bg.old) {
+    if (!ran || unfinished) {   // the last picture, back up; the new sheet's the spare again
+      spare = [C.Canvas, C.CanvasBlink]; C.Canvas = bg.old[0]; C.CanvasBlink = bg.old[1];
+      if (unfinished) { BG.held++; if (!heldSince.has(C)) heldSince.set(C, Date.now()); }
+    } else spare = bg.old;
+  }
+  if (ran && !unfinished) { fullShown.set(C, true); heldSince.delete(C); }
+  else if (ran && unfinished && !bg.old) { fullShown.set(C, false); BG.part++; }   // (what's done so far shows: no picture to keep up)
+  // (only waitin' on a picture: its loading brings them round, and this, while their last picture's held up, in case it
+  // doesn't. Not past that: a picture that never comes would have them drawn again every moment for nothin'.)
+  if (unfinished && t.put > 0) roundSoon(C, 0);
+  else if (unfinished && heldSince.has(C)) roundSoon(C, 400);
+}
+// drawn again in the page's next quiet moment, or after ms (the game draws them itself once they're marked)
+function roundSoon(C, ms) {
+  if (rounds.has(C)) return; rounds.add(C);
+  const go = () => { rounds.delete(C); if (C === W.Player || (W.ChatRoomCharacter || []).includes(C)) { BG.rounds++; C.MustDraw = true; } };
+  if (!ms) { try { if (typeof W.requestIdleCallback === "function") { W.requestIdleCallback(go, { timeout: 250 }); return; } } catch (e) { /* not this browser */ } }
+  setTimeout(go, ms || 30);
+}
+export function fitBackground(on) {
+  if (on != null) { bgOn = !!on; try { LS.setItem(BG_KEY, bgOn ? "1" : "0"); } catch (e) { /* fine */ } }
+  return Object.assign({ on: bgOn }, BG);
+}
+if (W.__FARMHAND_TEST__) W.__fitBackground = { BG, fullShown, heldSince, get spare() { return spare; } };
+
+// every drawing of a person, timed, and spread out (above), and fitted in the background (just above). Its own guard:
+// hook() below tries again if any of its hooks fails, and this one must only ever go in once.
 let spreadHooked = false;
 function hookSpread() {
   if (spreadHooked || !sdk) return;
@@ -445,7 +519,11 @@ function hookSpread() {
       const C = args[0]; if (!C || onBot()) return next(args);
       if (!drawNow(C)) { later(C); return undefined; }
       const t0 = nowMs(), since = Date.now();
-      try { return next(args); } finally { const ms = nowMs() - t0; spent += ms; try { noteBuild(C, ms, since); } catch (e) { /* only the clock */ } }
+      let bg = null; try { const E = lazyFor(C); if (E) bg = bgStart(C, E); } catch (e) { bg = null; lazyNow = null; warnSome("[Farmhand Companion] fitting in the background:", e); }
+      try { return next(args); } finally {
+        if (bg) { try { bgEnd(C, bg); } catch (e) { lazyNow = null; warnSome("[Farmhand Companion] fitting in the background:", e); } }
+        const ms = nowMs() - t0; spent += ms; try { noteBuild(C, ms, since); } catch (e) { /* only the clock */ }
+      }
     });
     spreadHooked = true;
   } catch (e) { console.warn("[Farmhand Companion] drawin' people one at a time unavailable:", e); spreadHooked = true; }   // (not there in this game: no tryin' again)

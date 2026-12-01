@@ -1,6 +1,6 @@
 # What to install (current versions)
 
-Updated 2026-11-30. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-01. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.91.2** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.92.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.29.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,16 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.92.0: the drawn body fits clothes in the background** Laynie, Nov 30: "The fitting bodies in the background", then "let's do the background fitting as planned, and see how it works out".
+  - Before, the first time somebody was drawn in a new look (walking in, changing, a trap putting gear on), every piece on them was fitted to the drawn breasts and belly then and there, and the page froze until it was done.
+  - Now, in a chat room, a drawing fits a piece or so and puts the rest off. The person's last picture stays up while their new look is fitted, a piece at a time in the page's quiet moments, and the new picture shows once it's whole: every piece fitted once, with no half-fitted flash.
+  - It also waits for every picture the new look needs (and your skin's colour) before fitting, so nothing gets fitted twice while pictures arrive.
+  - Somebody just walking in, with no picture yet, shows the game's own clothes for a moment and fills in as the pieces get fitted. A picture held back more than 5 seconds goes through as it is.
+  - In the wardrobe it's all fitted at once, as before, so what you change shows straight away.
+  - **Measured in the studio** (a J cup with a belly, a harness, nipple clamps, two tops and a dress): the worst freeze went from 354 ms to 105 ms. The finished picture is the same to the pixel.
+  - **Also quicker when fitting all at once:** each picture is read once per drawing instead of five or six times, and the belly's picture is kept instead of redrawn every time. That alone took the worst freeze to 281 ms.
+  - `/farmfits bg off` turns it off on your computer, `/farmfits bg on` back on. `/farmmem` has a new "fittin' in the background" line saying how often a picture was kept up and drawn again.
+  - The drawing code changed, so everybody's saved fits start over once: the first look at each outfit after updating gets fitted fresh.
 - **Companion 0.91.2: messes land on the drawn breasts and belly** Laynie, Nov 30: "some of the messes follow the bc body instead of our drawn tits and bellies".
   - A mess was kept to the game's own body outline and landed at the game's own chest and tummy spots, so with big drawn breasts or a belly it was cut off where they stick out past the game's body, and a tummy mess sat up under the breasts instead of on the belly.
   - Now the drawn belly, breasts and cock count as skin: a mess runs right over them to their edges. A mess on the chest lands somewhere across the drawn breasts (a different place each load), and one on the tummy lands on the round of the belly that shows under the breasts. The farm's brand is kept to them the same way.

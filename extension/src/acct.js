@@ -13,7 +13,7 @@
      somethin' in memory loads that account's own.
 */
 const W = window;
-const DEVICE = new Set(["farmhand-memlog", "farmhand-memfast", "farmhand-chatlog", "fhc-drops", "fhc-folded", "fhc-store", "fhc-gear-names", "farmhand-drawn-body-see"]);
+const DEVICE = new Set(["farmhand-memlog", "farmhand-memfast", "farmhand-chatlog", "fhc-drops", "fhc-folded", "fhc-store", "fhc-gear-names", "farmhand-drawn-body-see", "farmhand-fit-background"]);
 const me = () => (W.Player && typeof W.Player.MemberNumber === "number" && W.Player.MemberNumber > 0 ? W.Player.MemberNumber : 0);
 const scoped = (k) => !DEVICE.has(k) && !/@\d+$/.test(k);
 // the name a key is kept under for whoever's logged in (nobody yet: the shared name, read-only in effect)

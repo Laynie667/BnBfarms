@@ -93,13 +93,19 @@
   // so what's tried in the studio is always fitted fresh.)
   const fitsHere = /[?&]savefits\b/.test(location.search) && typeof window.FarmFitStore === "function" ? window.FarmFitStore({ stamp: "studio|" + (window.GameVersion || "") }) : null;
   window.__studioFits = fitsHere;
-  const E = window.FarmBodyEngine({ S, bodyItem: (g) => bodyItem(g), setBody: (g, n) => setBody(g, n), redraw: () => bellyDraw(), picture: window.__studioLive ? picture : undefined, nipOpen: () => S.nipOpen || 0, store: fitsHere || undefined });
+  // (?lazy: fitted in the background, the Companion's way in a chat room, for checkin' it here: each drawing fits a piece or
+  // so and the studio draws again in the next quiet moment till nothin's put off. window.__studioLazy: what each drawing did.
+  // Off otherwise: the studio fits everything at once.)
+  const lazyHere = /[?&]lazy\b/.test(location.search); window.__studioLazy = [];
+  const E = window.FarmBodyEngine({ S, bodyItem: (g) => bodyItem(g), setBody: (g, n) => setBody(g, n), redraw: () => bellyDraw(), picture: window.__studioLive ? picture : undefined, nipOpen: () => S.nipOpen || 0, store: fitsHere || undefined, lazy: lazyHere ? () => 24 : undefined });
   if (fitsHere) fitsHere.whenReady(() => { const o = fitsHere.learnedFor("studio"); if (o && E.learn(o)) bellyDraw(); setInterval(() => { try { const sig = E.learnedSig(); if (sig !== window.__studioLearned) { window.__studioLearned = sig; fitsHere.saveLearned("studio", E.learned()); } } catch (e) { /* fine */ } }, 5000); });
   window.__studioEngine = E;   // (for looking in from the console: how much it keeps, E.keptBytes())
   const { BELLY, FIT0, poseKey, fitNow, bellySkin, MOULD, mouldKey, mouldImg, edges, edgesOf, outline, bellyCover, bellyAuto, pieceSpan, bellyRows, mouldCanvas,
     BREAST, BREAST_SLIDERS, NIP_GROUPS, HAND_GROUPS, NIP_PIECES, ARM_GROUPS, heldNow, chestSlot, STRAPS, gameBreast, upperName, breastNow, setCup, cupNow, nipHalves, GEN } = E;
   // step into the game's drawing of our character
-  function hookBelly() { const game = CommonDrawAppearanceBuild; CommonDrawAppearanceBuild = function (C, cb) { fresh = false; const out = E.draw(C, cb, (cb2) => game(C, cb2)); if (fresh) setTimeout(() => bellyDraw(), 250); return out; }; }   // (a new picture takes a moment to load: drawn again then)
+  function hookBelly() { const game = CommonDrawAppearanceBuild; CommonDrawAppearanceBuild = function (C, cb) { fresh = false; const t0 = performance.now(), out = E.draw(C, cb, (cb2) => game(C, cb2)); if (fresh) setTimeout(() => bellyDraw(), 250);
+    if (lazyHere) { const t = E.lazyTally(); if (t.drew) { window.__studioLazy.push(Object.assign({ ms: Math.round(performance.now() - t0), at: Date.now() }, t)); if (window.__studioLazy.length > 200) window.__studioLazy.shift(); if (t.put) { if (window.requestIdleCallback) window.requestIdleCallback(() => bellyDraw(), { timeout: 250 }); else setTimeout(() => bellyDraw(), 30); } } }   // (?lazy, above: drawn again for what was put off)
+    return out; }; }   // (a new picture takes a moment to load: drawn again then)
 
   // ── the farm's brand (Laynie, Oct 29: "add our logo as a brand for our livestock, with studio support") ──
   // Placed and sized here for each spot on the body; Save puts it in studio/fits/brand.json, the Companion on the bot's

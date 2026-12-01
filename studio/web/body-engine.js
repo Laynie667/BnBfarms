@@ -81,6 +81,7 @@ window.FarmBodyEngine = function (host) {
       img.onerror = () => BELLY.skin.set(key, guess);
       img.src = src;
     }
+    if (LAZY.on) LAZY.waiting++;   // (her skin's colour, on its way: everything's fitted in it, so it's waited for)
     return guess;
   }
   // step into the game's drawing of our character and lay the belly in: after all the skin, or before the upper body
@@ -119,6 +120,48 @@ window.FarmBodyEngine = function (host) {
     finally { for (const [c, own, g] of kept) { if (own) c.get = g; else delete c.get; } }
     return typeof seen === "string" && seen ? seen : src;
   });
+  /* FITTING IN THE BACKGROUND (Nov 30, Laynie: "The fitting bodies in the background"). The first drawing of a new look
+     fitted every piece on it there and then, and the page stood still till it was done (in the studio a bra and a top
+     took about 300 ms, a belly, a harness and a toy about 700; a phone, longer). When the host asks for it (host.lazy(C):
+     how many ms this drawing may spend; the Companion asks for anybody drawn in a chat room) a drawing fits what it can
+     in that time, always at least one piece, and puts the rest off. A piece put off is drawn the game's way for now and
+     counted (lazyTally), and the Companion keeps the person's last picture up meanwhile and draws them again in the
+     page's next quiet moment, a piece or so each time, till nothin's put off.
+     Two more things hold a drawing back the same way. A piece still being learned (a layer seen for the first time
+     makes it reach further) isn't fitted yet: fitted now, it'd only be fitted again once the rest of its layers are in.
+     And a picture still on its way (or her skin's colour, read off her body picture) is counted as waited for: the
+     drawing that's kept is the one with everything in it, fitted once, not fitted, shown, and fitted again.
+     What's measured off a picture (how far it reaches, what it covers) is still done at once: it's quick, and it decides
+     which pieces lie on her breasts. The studio doesn't ask, so it fits everything at once, as always. */
+  const LAZY = { on: false, t0: 0, ms: 0, fitted: 0, put: 0, waiting: 0, learning: false, drew: false };
+  // true: put this fit off. Once one's been put off, so is everything after it in the drawing (a piece fitted on top of
+  // one that was put off would be fitted to the wrong thing).
+  const putOff = () => {
+    if (!LAZY.on) return false;
+    if (!LAZY.learning && !LAZY.put && (LAZY.fitted === 0 || nowMs() - LAZY.t0 < LAZY.ms)) { LAZY.fitted++; return false; }
+    LAZY.put++; return true;
+  };
+  const learning = () => { if (LAZY.on) LAZY.learning = true; };
+  // what the last drawing put off, waited for and fitted (and cleared, ready for the next)
+  function lazyTally() {
+    const t = { drew: LAZY.drew, put: LAZY.put, waiting: LAZY.waiting, fitted: LAZY.fitted, learning: LAZY.learning };
+    LAZY.drew = false; LAZY.put = 0; LAZY.waiting = 0; LAZY.fitted = 0; LAZY.learning = false; return t;
+  }
+  // EACH PICTURE READ ONCE A DRAWING (Nov 30). A piece's picture was read back pixel by pixel by each thing that measures
+  // it (how much of the breasts it covers, wide and close, whether it frames them, has a band under them, its outline),
+  // every one making its own copy: five or six full reads of the same picture, the first time a piece was seen. Now the
+  // first read is kept for the rest of the drawing (only so much at once, the oldest let go first; all of it at the end).
+  const PIX = new Map(); let pixBytes = 0;
+  function pixelsOf(src, im) {
+    let p = PIX.get(src); if (p) return p;
+    const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
+    p = { d: g.getImageData(0, 0, w, h).data, w, h };
+    PIX.set(src, p); pixBytes += w * h * 4;
+    while (pixBytes > 24e6 && PIX.size > 1) { const k = PIX.keys().next().value, q = PIX.get(k); pixBytes -= q.w * q.h * 4; PIX.delete(k); }
+    return p;
+  }
+  const pixelsDone = () => { PIX.clear(); pixBytes = 0; };
   function mouldImg(src) {
     let e = MOULD.img.get(src);
     // (a picture an add-on supplies, the Echo clothing mod's, isn't on the game's own server: the add-on hands the game its own
@@ -130,17 +173,21 @@ window.FarmBodyEngine = function (host) {
       // (tried at the game's own address first: only a picture that isn't there is looked up again)
       e.img.onerror = () => { if (!e.retried) { e.retried = true; let url = src; try { url = mapSrc(src) || src; } catch (er) { url = src; } if (url !== src) { e.img.crossOrigin = "anonymous"; e.img.src = url; return; } } e.bad = true; };
       e.img.src = src; MOULD.img.set(src, e); }
+    if (!e.ok && !e.bad && LAZY.on) LAZY.waiting++;   // (still on its way: this drawing isn't the one to keep)
     return e.ok ? e.img : null;
   }
   // the left and right edge of what's drawn on each row of a picture (-1 where the row is empty)
-  function edges(source, w, h) {
-    const c = document.createElement("canvas"); c.width = w; c.height = h;
-    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(source, 0, 0);
-    const d = g.getImageData(0, 0, w, h).data, L = new Int16Array(h).fill(-1), R = new Int16Array(h).fill(-1);
+  function edgesIn(d, w, h) {
+    const L = new Int16Array(h).fill(-1), R = new Int16Array(h).fill(-1);
     for (let y = 0; y < h; y++) { let l = -1, r = -1; const o = y * w * 4; for (let x = 0; x < w; x++) if (d[o + x * 4 + 3] > 60) { if (l < 0) l = x; r = x; } L[y] = l; R[y] = r; }
     return { L, R, w, h };
   }
-  function edgesOf(src) { let p = MOULD.prof.get(src); if (p) return p; const im = mouldImg(src); if (!im) return null; p = edges(im, im.naturalWidth, im.naturalHeight); MOULD.prof.set(src, p); return p; }
+  function edges(source, w, h) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(source, 0, 0);
+    return edgesIn(g.getImageData(0, 0, w, h).data, w, h);
+  }
+  function edgesOf(src) { let p = MOULD.prof.get(src); if (p) return p; const im = mouldImg(src); if (!im) return null; const px = pixelsOf(src, im); p = edgesIn(px.d, px.w, px.h); MOULD.prof.set(src, p); return p; }
   // ctx: { bodies: [{ src, x, y }], belly: { cv, dx, dy } }. Gives the body's edges on a row of the screen, before and after.
   function outline(ctx) {
     const parts = []; for (const b of ctx.bodies) { const p = edgesOf(b.src); if (!p) return null; parts.push({ p, x: b.x, y: b.y }); }
@@ -158,9 +205,7 @@ window.FarmBodyEngine = function (host) {
   function bellyCover(src, x, y, ctx) {
     const im = mouldImg(src); if (!im) return 0;
     const b = ctx.belly, key = "bc|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + Math.round(b.dx) + "," + Math.round(b.dy) + "," + b.cv.width + "," + b.cv.height; let v = MOULD.cover.get(key); if (v != null) return v;
-    const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
-    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
-    const d = g.getImageData(0, 0, w, h).data, cx = b.dx + b.cv.width / 2 - x, cy = b.dy + b.cv.height / 2 - y, rx = b.cv.width * 0.3, ry = b.cv.height * 0.3; let hit = 0, all = 0;
+    const { d, w, h } = pixelsOf(src, im), cx = b.dx + b.cv.width / 2 - x, cy = b.dy + b.cv.height / 2 - y, rx = b.cv.width * 0.3, ry = b.cv.height * 0.3; let hit = 0, all = 0;
     for (let j = -ry; j <= ry; j += 3) for (let i = -rx; i <= rx; i += 3) { if ((i / rx) * (i / rx) + (j / ry) * (j / ry) > 1) continue; all++; const px = Math.round(cx + i), py = Math.round(cy + j); if (px >= 0 && py >= 0 && px < w && py < h && d[(py * w + px) * 4 + 3] > 60) hit++; }
     v = all ? hit / all : 0; if (MOULD.cover.size > 400) MOULD.cover.clear(); MOULD.cover.set(key, v); return v;
   }
@@ -180,7 +225,7 @@ window.FarmBodyEngine = function (host) {
     MOULD.span.set("p|" + pk, span);
     const p0 = edgesOf(src); let grew = false;
     if (p0) for (let j = 0; j < p0.h; j++) { const yy = Math.round(y) + j; if (p0.L[j] < 0 || yy < 0 || yy >= 2600) continue; if (x + p0.L[j] < span.L[yy]) { span.L[yy] = x + p0.L[j]; grew = true; } if (x + p0.R[j] > span.R[yy]) { span.R[yy] = x + p0.R[j]; grew = true; } if (yy > span.bottom) { span.bottom = yy; grew = true; } }
-    if (grew) { span.v++; MOULD.ver++; clearTimeout(MOULD.t); MOULD.t = setTimeout(bellyDraw, 60); }
+    if (grew) { span.v++; MOULD.ver++; learning(); clearTimeout(MOULD.t); MOULD.t = setTimeout(bellyDraw, 60); }
     return span;
   }
   // a grown drawing's own name (Nov 20): a fitted piece made from it is kept under this, not under the whole body's
@@ -236,8 +281,7 @@ window.FarmBodyEngine = function (host) {
     const im = mouldImg(src); if (!im || !im.naturalWidth) return null;
     let out = null;
     try {
-      const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
-      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, w, h).data;
+      const { d, w, h } = pixelsOf(src, im);
       const L = (x, y) => { if (x < 0 || x >= w || y < 0 || y >= h) return -1; const o = (y * w + x) * 4; return d[o + 3] < 128 ? -1 : 0.3 * d[o] + 0.59 * d[o + 1] + 0.11 * d[o + 2]; };
       const vals = []; for (let y = 300; y < Math.min(h, 420); y += 4) for (let x = 200; x < 300; x += 4) { const v = L(x, y); if (v >= 0) vals.push(v); }
       vals.sort((p, q) => p - q); const skin = vals[vals.length >> 1];
@@ -264,12 +308,15 @@ window.FarmBodyEngine = function (host) {
   }
   // img (a picture or a canvas) drawn with its corner at (sx, sy): a copy with the belly's form on it, or null if it
   // doesn't lie over the belly
+  // (top: asked for by the drawing itself, so it can be put off; inside another fit it never is, or that fit would be
+  // kept without its shade)
   const shadeSeen = new WeakMap();
-  function bellyShade(img, sx, sy, ctx) {
+  function bellyShade(img, sx, sy, ctx, top) {
     const b = ctx.belly; if (!b || !img) return null;
     const fm = bellyForm(b.cv); if (!fm) return null;
     const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height; if (!w || !h) return null;
     const key = Math.round(sx) + "," + Math.round(sy) + "|" + ctx.sig + "|" + (ctx.breast ? ctx.breast.sig : ""); let e = shadeSeen.get(img); if (e && e.key === key) return e.out;
+    if (top && putOff()) return null;   // (in the background: FITTING IN THE BACKGROUND)
     const ox = Math.round(b.dx - sx), oy = Math.round(b.dy - sy), x0 = Math.max(0, ox), y0 = Math.max(0, oy), x1 = Math.min(w, ox + fm.w), y1 = Math.min(h, oy + fm.h);
     let out = null;
     if (x1 > x0 && y1 > y0) {
@@ -291,16 +338,18 @@ window.FarmBodyEngine = function (host) {
     // the piece's own top and bottom on the screen, over every layer of it seen so far
     const p = edgesOf(src); let ext = MOULD.ext.get(piece);
     if (p) { let t = -1, e = -1; for (let j = 0; j < p.h; j++) if (p.L[j] >= 0) { if (t < 0) t = j; e = j; }
-      if (t >= 0) { const T = Math.round(y) + t, B = Math.round(y) + e; if (!ext || T < ext.top || B > ext.bottom) { ext = { top: ext ? Math.min(ext.top, T) : T, bottom: ext ? Math.max(ext.bottom, B) : B }; MOULD.ext.set(piece, ext); clearTimeout(MOULD.t); MOULD.t = setTimeout(bellyDraw, 60); } } }
+      if (t >= 0) { const T = Math.round(y) + t, B = Math.round(y) + e; if (!ext || T < ext.top || B > ext.bottom) { ext = { top: ext ? Math.min(ext.top, T) : T, bottom: ext ? Math.max(ext.bottom, B) : B }; MOULD.ext.set(piece, ext); learning(); clearTimeout(MOULD.t); MOULD.t = setTimeout(bellyDraw, 60); } } }
     const key = src + "|" + Math.round(x) + "," + Math.round(y) + "|" + mode + "|" + (ext ? ext.top + "-" + ext.bottom : "") + "|" + ctx.sig;
     { const had = keptOf(MOULD.out, key); if (had !== undefined) return had; }
     const keep = (res) => { if (res) res.__mkey = hashKey(key); keepIn(MOULD.out, key, res); return res; };
     if (mode === "under") {
+      if (putOff()) return null;   // (in the background: FITTING IN THE BACKGROUND)
       const c = document.createElement("canvas"); c.width = w + M * 2; c.height = h; const g = c.getContext("2d");
       g.drawImage(im, M, 0); g.globalCompositeOperation = "destination-out"; g.drawImage(ctx.belly.cv, ctx.belly.dx - x + M, ctx.belly.dy - y);
       return keep(c);
     }
     const ol = ctx.outline || (ctx.outline = outline(ctx)); if (!ol) return null;   // a body picture is still loading: try again next redraw
+    if (mode !== "auto" && putOff()) return null;   // (the auto way is put off below, once it's known it isn't kept already)
     let changed = false;
     if (mode === "over" && ext) {
       const br = bellyRows(ctx), from = br ? Math.max(ext.top, br.top) : 0, to = br ? br.bottom - 2 : 0;   // (a little short of the very bottom: it goes under there)
@@ -350,8 +399,9 @@ window.FarmBodyEngine = function (host) {
       MOULD.span.set(spanKey, span);
       const p0 = longSrc ? edges(im, w, h) : edgesOf(src); let grew = false;
       if (p0) for (let j = 0; j < p0.h; j++) { const yy = Math.round(y) + j; if (p0.L[j] < 0 || yy < 0 || yy >= 2600) continue; if (x + p0.L[j] < span.L[yy]) { span.L[yy] = x + p0.L[j]; grew = true; } if (x + p0.R[j] > span.R[yy]) { span.R[yy] = x + p0.R[j]; grew = true; } }
-      if (grew) { span.v++; MOULD.ver++; clearTimeout(MOULD.t); MOULD.t = setTimeout(bellyDraw, 60); }
+      if (grew) { span.v++; MOULD.ver++; learning(); clearTimeout(MOULD.t); MOULD.t = setTimeout(bellyDraw, 60); }
       const key2 = key + "|span" + spanSig(span); { const had = keptOf(MOULD.out, key2); if (had !== undefined) return had; }
+      if (putOff()) return null;   // (in the background: FITTING IN THE BACKGROUND)
       const rowOf = (yy) => { if (yy < 0 || yy >= 2600 || span.L[yy] > 1e8) return null; const j = yy - Math.round(b.dy); if (j < 0 || j >= bp.h || bp.L[j] < 0) return null; const gl = span.L[yy], gr = span.R[yy], bl = b.dx + bp.L[j], br2 = b.dx + bp.R[j]; if (gl > cxs || gr < cxs) return null; return { gl, gr, nl: Math.min(gl, bl), nr: Math.max(gr, br2), bw: br2 - bl }; };
       const strappy = bellyCover(src, x, y, ctx) < 0.35;   /* cloth (a swimsuit) is grown over the belly row by row as before, its narrow crotch too */
       for (let j = 0; j < h; j++) {
@@ -617,9 +667,7 @@ window.FarmBodyEngine = function (host) {
   function nipHalves(src, split) {
     const key = src + "|" + split; let v = BREAST.halves.get(key); if (v) return v;
     const im = mouldImg(src); if (!im) return null;
-    const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
-    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
-    const d = g.getImageData(0, 0, w, h).data, acc = [[0, 0, 0], [0, 0, 0]];
+    const { d, w, h } = pixelsOf(src, im), acc = [[0, 0, 0], [0, 0, 0]];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 60) { const a = acc[x < split ? 0 : 1]; a[0] += x; a[1] += y; a[2]++; }
     v = acc.map((a) => (a[2] ? [a[0] / a[2], a[1] / a[2]] : null)); BREAST.halves.set(key, v); return v;
   }
@@ -652,6 +700,9 @@ window.FarmBodyEngine = function (host) {
   function draw(C, cb, game) {
     const t0 = nowMs(), m0 = PERF.made, s0 = PERF.saved;   // (the drawing's own clock)
     trim();   // (the kept drawings, back under the budget: only here, between drawings)
+    // (fitting put off, if the host asks: FITTING IN THE BACKGROUND)
+    { let lz = 0; try { lz = typeof host.lazy === "function" ? Number(host.lazy(C)) || 0 : 0; } catch (e) { lz = 0; }
+      lazyTally(); LAZY.on = lz > 0; LAZY.ms = lz; LAZY.t0 = t0; LAZY.drew = LAZY.on; }
     {
       let finish = null, seenNow = null, handFNow = null, painted = 0;
       try {
@@ -686,7 +737,11 @@ window.FarmBodyEngine = function (host) {
             if (done || !upper) return; done = true;   /* (runs once, after the last of the skin: belly, then a standing cock, then breasts) */
             if (fit.on) {
             const shape = { rx: fit.rx, ry: fit.ry, sag: fit.sag, cut: fit.cut };
-            const cv0 = FarmBelly.bellyCanvas(shape, bellySkin(upper[2], upper[3], FarmBelly.bellyPose(upper[2])), !!fit.flat);
+            // (the belly's own picture, kept while it's the same belly: it was drawn afresh every drawing, Nov 30, and everything
+            // measured off it, its outline and its light and shade, measured afresh with it)
+            const skin0 = bellySkin(upper[2], upper[3], FarmBelly.bellyPose(upper[2])), bk = [shape.rx, shape.ry, shape.sag, shape.cut, fit.flat ? 1 : 0, skin0.join(",")].join("|");
+            if (BELLY.cv0Key !== bk || !BELLY.cv0) { BELLY.cv0 = FarmBelly.bellyCanvas(shape, skin0, !!fit.flat); BELLY.cv0Key = bk; }
+            const cv0 = BELLY.cv0;
             // hung from just under the ribs, then moved by the sliders; pressed flat, its ground line is what the sliders place
             const dx = upper[0] + 250 - cv0.width / 2 + fit.x, dy = upper[1] + 392 + fit.ry * 0.62 - cv0.height / 2 + fit.y;
             // (under the game's own breasts when they're the game's size: our drawn ones go on after it anyway)
@@ -772,6 +827,7 @@ window.FarmBodyEngine = function (host) {
             const base = bv || im, ox = bv ? MOULD.M : 0;
             const key = "hand|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig + (bv ? "|b" + ctx.sig + "|" + mouldId(bv) + "|" + base.width + "x" + base.height : "") + (ctx.belly ? "|s" + ctx.sig : "");   // (its own grown drawing, not the whole body's count: see dressDraw, Nov 20)
             let c = keptOf(BREAST.out, key);
+            if (!c && putOff()) return false;   // (in the background: FITTING IN THE BACKGROUND)
             if (!c) { c = document.createElement("canvas"); c.width = base.naturalWidth || base.width; c.height = base.naturalHeight || base.height; const g = c.getContext("2d"); g.drawImage(base, 0, 0); g.globalCompositeOperation = "destination-out"; g.drawImage(B.mask, B.mx - (x - ox), B.my - y);
               /* (and the belly's form on it, if it's worn over the belly: a skirt, jeans, a catsuit's legs, a belt) */
               if (ctx.belly && !fit.behind && chestSlot(groupOf(src)) && groupOf(src) !== "Panties") { try { const sh = bellyShade(c, x - ox, y, ctx); if (sh) c = sh; } catch (e) { warnSome("[body] belly form:", e); } }
@@ -792,8 +848,7 @@ window.FarmBodyEngine = function (host) {
           const FRAME_N = 96;
           const frameMeasure = (src, im, x, y, B) => {
             const key = "fm|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.pose; let v = BREAST.out.get(key); if (v !== undefined) return v;
-            const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
-            const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, w, h).data;
+            const { d, w, h } = pixelsOf(src, im);
             const GB = gameBreast(B), R = GB.r, sides = []; let hits = 0, all = 0, top = 0, tAll = 0; const runs = [], cols = [];
             for (const sd of [-1, 1]) { const cx = B.mid + sd * GB.dx - x, cy = B.uy + GB.y - y, hit = [];
               for (let a = 0; a < FRAME_N; a++) { const t = (a / FRAME_N) * Math.PI * 2, ux = Math.cos(t) * sd, uy = Math.sin(t); let r0 = -1, r1 = -1;
@@ -839,6 +894,7 @@ window.FarmBodyEngine = function (host) {
             const B = ctx.breast, im = B && mouldImg(src); if (!im || B.pose === "AllFours" || cupNow() <= 5) return false;   /* (Flat to D is the game's own chest: its own picture) */
             const fm = frameMeasure(src, im, x, y, B); if (!fm) return false;
             const key = "frame|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig; let c = keptOf(BREAST.out, key);
+            if (!c && putOff()) return false;   // (in the background: FITTING IN THE BACKGROUND)
             if (!c) {
               const MX = 260, MY = 480, w = im.naturalWidth, h = im.naturalHeight; c = document.createElement("canvas"); c.width = w + MX * 2; c.height = h + MY * 2; c.MX = MX; c.MY = MY;
               const g = c.getContext("2d"); g.drawImage(im, MX, MY);
@@ -882,9 +938,7 @@ window.FarmBodyEngine = function (host) {
           // across the middle of her breasts (Laynie's marks on the Futuristic and High Security harnesses, Oct 14).
           const underBand = (src, im, x, y, B) => {
             const key = "ub|" + src + "|" + Math.round(x) + "," + Math.round(y); let v = BREAST.cover.get(key); if (v != null) return v;
-            const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
-            const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
-            const GB = gameBreast(B), d = g.getImageData(0, 0, w, h).data; let hit = 0, all = 0;
+            const { d, w, h } = pixelsOf(src, im), GB = gameBreast(B); let hit = 0, all = 0;
             for (const sd of [-1, 1]) for (let i = -Math.round(GB.r * 0.8); i <= Math.round(GB.r * 0.8); i += 2) { all++; const px = Math.round(B.mid + sd * GB.dx - x) + i; let any = false;
               for (let j = Math.round(GB.r * 0.7); j <= Math.round(GB.r * 1.6); j++) { const py = Math.round(B.uy + GB.y - y) + j; if (px >= 0 && py >= 0 && px < w && py < h && d[(py * w + px) * 4 + 3] > 60) { any = true; break; } } if (any) hit++; }
             v = all ? hit / all : 0; (BREAST.cover.size > 2000 && BREAST.cover.clear(), BREAST.cover.set(key, v)); return v;
@@ -894,6 +948,7 @@ window.FarmBodyEngine = function (host) {
           const bandDraw = (name, src, x, y, o) => {
             const B = ctx.breast, im = mouldImg(src); if (!B || !im) return false;
             const key = "band|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig; let c = keptOf(BREAST.out, key);
+            if (!c && putOff()) return false;   // (in the background: FITTING IN THE BACKGROUND)
             if (!c) {
               const GB = gameBreast(B), MX = 260, MY = 480, w = im.naturalWidth, h = im.naturalHeight, S2 = B.S;
               c = document.createElement("canvas"); c.width = w + MX * 2; c.height = h + MY * 2; c.MX = MX; c.MY = MY; const g = c.getContext("2d");
@@ -907,9 +962,7 @@ window.FarmBodyEngine = function (host) {
           };
           const chestCover = (src, im, x, y, B, wide) => {
             const key = (wide ? "w|" : "n|") + src + "|" + Math.round(x) + "," + Math.round(y); let v = BREAST.cover.get(key); if (v != null) return v;
-            const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
-            const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
-            const GB = gameBreast(B), d = g.getImageData(0, 0, w, h).data, R = Math.round(GB.r * (wide ? 1.3 : 0.82)); let hit = 0, all = 0;
+            const { d, w, h } = pixelsOf(src, im), GB = gameBreast(B), R =Math.round(GB.r * (wide ? 1.3 : 0.82)); let hit = 0, all = 0;
             for (const sd of [-1, 1]) { const cx = Math.round(B.mid + sd * GB.dx - x), cy = Math.round(B.uy + GB.y - y);
               for (let j = -R; j <= R; j += 2) for (let i = -R; i <= R; i += 2) { if (i * i + j * j > R * R) continue; all++; const px = cx + i, py = cy + j; if (px >= 0 && py >= 0 && px < w && py < h && d[(py * w + px) * 4 + 3] > 60) hit++; } }
             v = all ? hit / all : 0; (BREAST.cover.size > 2000 && BREAST.cover.clear(), BREAST.cover.set(key, v)); return v;
@@ -928,9 +981,7 @@ window.FarmBodyEngine = function (host) {
           // the game's breasts (0: nothing strap-like there). A solid cup gives a big number, a harness a small one.
           const strapHalf = (src, im, x, y, B) => {
             const key = "thin|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.pose; let v = BREAST.cover.get(key); if (v != null) return v;
-            const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
-            const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
-            const px = g.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) a[i] = px[i * 4 + 3];
+            const { d: px, w, h } = pixelsOf(src, im), a = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) a[i] = px[i * 4 + 3];
             const d = distMap(a, w, h), GB = gameBreast(B), R = GB.r + 4, ridge = [];
             for (const sd of [-1, 1]) { const cx = Math.round(B.mid + sd * GB.dx - x), cy = Math.round(B.uy + GB.y - y);
               for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { if (i * i + j * j > R * R) continue; const xx = cx + i, yy = cy + j; if (xx < 1 || yy < 1 || xx >= w - 1 || yy >= h - 1) continue; const k = yy * w + xx, v0 = d[k]; if (v0 < 1) continue;
@@ -962,7 +1013,7 @@ window.FarmBodyEngine = function (host) {
             // it is grown: grown, its top trim was landing on the breast (Laynie, Oct 13: "the latex corset shows stuff on
             // the breast"). It's drawn as the game draws it, and the breasts sit in front of its top edge.
             const pk0 = (pieceOf(src) || {}).key;
-            if (!BREAST.on[pk0] && chestCover(src, im, x, y, B, false) < 0.012 && frameCover(src, im, x, y, B) >= 0.55) { if (frameDraw(name, src, x, y, o)) return true; }
+            if (!BREAST.on[pk0] && chestCover(src, im, x, y, B, false) < 0.012 && frameCover(src, im, x, y, B) >= 0.55) { if (frameDraw(name, src, x, y, o)) return true; if (LAZY.put) return false; }   /* (its frame put off: nothin' else is tried for it this time) */
             if (chestCover(src, im, x, y, B, false) < 0.012 && !BREAST.on[pk0] && underBand(src, im, x, y, B) >= 0.35) BREAST.band[pk0] = true;
             if (BREAST.band[pk0] && !BREAST.on[pk0]) return handDraw(name, src, x, y, o);   /* (a band on her body stays exactly where the game puts it, at any size; her breasts simply hang in front of it. Laynie, Oct 14: "that part shouldn't have moved between sizes". bandDraw, which lowered it, is no longer used.) */
             // a piece that starts below the game's breasts (a waist strap, a belt) is under her bigger ones: they hang in front of it
@@ -980,6 +1031,7 @@ window.FarmBodyEngine = function (host) {
             const span = pieceSpan(pk, src, x, y);
             const key = "dress|" + (pin ? "pin|" : "") + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig + "|" + (ctx.belly && !fit.behind ? ctx.sig : "") + "|" + mouldId(overBelly) + "|" + span.bottom + (BREAST.solid[pk] ? "|solid" : "");   // (the belly's shade goes on with auto off too, so its shape is in the name either way: a new belly no longer empties every kept drawing, Nov 16)
             let c = keptOf(BREAST.out, key);
+            if (!c && putOff()) return false;   // (in the background: FITTING IN THE BACKGROUND)
             if (!c) {
               const MX = 260, MY = 480, w = im.naturalWidth, h = im.naturalHeight, S2 = Object.assign({}, B.S, { sc: B.fit.kx, ro: B.fit.ro, ri: B.fit.ri, rv: B.fit.rv }), G = B.fit.G || FarmBreasts.GAME, sc = S2.sc;
               c = document.createElement("canvas"); c.width = w + MX * 2; c.height = h + MY * 2; c.MX = MX; c.MY = MY;
@@ -1291,8 +1343,7 @@ window.FarmBodyEngine = function (host) {
           // the piece's own colour, out of its picture (for one worn in the game's own colours, with no tint to go by)
           const ownColour = (src, im) => {
             const key = "col|" + src; let v = BREAST.cover.get(key); if (v) return v;
-            const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
-            const d = g.getImageData(0, 0, c.width, c.height).data, px = [];
+            const { d } = pixelsOf(src, im), px = [];
             for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 200) px.push([d[i], d[i + 1], d[i + 2]]);
             px.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]));
             v = px.length ? px[Math.floor(px.length * 0.6)] : [40, 40, 44]; (BREAST.cover.size > 2000 && BREAST.cover.clear(), BREAST.cover.set(key, v)); return v;
@@ -1304,6 +1355,7 @@ window.FarmBodyEngine = function (host) {
             const base = strapBase[piece.key] === src, R = STRAPS[piece.name], tinted = !!(o && o.HexColor);
             const key = "strap|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig + "|" + (tinted ? 1 : 0);
             let c = keptOf(BREAST.out, key);
+            if (!c && putOff()) return false;   // (in the background: FITTING IN THE BACKGROUND)
             if (!c) {
               const MX = 220, MY = 420, w = im.naturalWidth, h = im.naturalHeight, S2 = B.S;
               c = document.createElement("canvas"); c.width = w + MX * 2; c.height = h + MY * 2; c.MX = MX; c.MY = MY;
@@ -1347,6 +1399,7 @@ window.FarmBodyEngine = function (host) {
             const B = ctx.breast, im = B && mouldImg(src); if (!im || im.naturalHeight < 900) return false;
             const key = "pump|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig;
             let c = keptOf(BREAST.out, key);
+            if (!c && putOff()) return false;   // (in the background: FITTING IN THE BACKGROUND)
             if (!c) {
               const MX = 320, MY = 200, w = im.naturalWidth, h = im.naturalHeight;
               c = document.createElement("canvas"); c.width = w + MX * 2; c.height = h + MY * 2; c.MX = MX; c.MY = MY;
@@ -1368,6 +1421,7 @@ window.FarmBodyEngine = function (host) {
             if (!ctx.native && groupOf(src) === "Nipples") ctx.native = own.map((p) => p && [x + p[0], y + p[1]]);   // where the game has the nipples
             const key = src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig + "|" + (ctx.native ? "n" : "o");
             let c = keptOf(BREAST.out, key);
+            if (!c && putOff()) return false;   // (in the background: FITTING IN THE BACKGROUND)
             if (!c) {
               const MX = 320, MY = 460, w = im.naturalWidth, h = im.naturalHeight, kN = B.kN;
               c = document.createElement("canvas"); c.width = w + MX * 2; c.height = h + MY * 2; c.MX = MX; c.MY = MY;
@@ -1439,7 +1493,7 @@ window.FarmBodyEngine = function (host) {
             }
             let drawn = false;
             try { if (ctx.belly && !fit.behind && typeof src === "string") { const q = isMoulded(src), m = q ? mouldCanvas(src, x, y, ctx, q.key, q.mode) : bellyAuto(src, x, y, ctx, fit.behind, (pieceOf(src) || {}).key);
-                const gname2 = groupOf(src), formed = done && chestSlot(gname2) && gname2 !== "Panties" && !rigidSrc(src) && (!q || q.mode !== "under") ? (m ? bellyShade(m, x - MOULD.M, y, ctx) : bellyShade(mouldImg(src), x, y, ctx)) : null;
+                const gname2 = groupOf(src), formed = done && chestSlot(gname2) && gname2 !== "Panties" && !rigidSrc(src) && (!q || q.mode !== "under") ? (m ? bellyShade(m, x - MOULD.M, y, ctx, true) : bellyShade(mouldImg(src), x, y, ctx, true)) : null;
                 if (formed) { put(name, formed, m ? x - MOULD.M : x, y, o, src); drawn = true; }
                 else if (m) { put(name, m, x - MOULD.M, y, o, src); drawn = true; } } } catch (e) { warnSome("[studio] mould:", e); }
             if (!drawn) put(name, src, x, y, o);
@@ -1449,8 +1503,11 @@ window.FarmBodyEngine = function (host) {
           finish = () => { paint(); flushInk(); };   // (a bare body: the belly at the very end, then the ink on it)
         }
       } catch (e) { warnSome("[studio] belly hook:", e); }
-      const out = game(cb);
-      if (finish) { try { finish(); } catch (e) { warnSome("[studio] belly:", e); } }
+      let out;
+      try {
+        out = game(cb);
+        if (finish) { try { finish(); } catch (e) { warnSome("[studio] belly:", e); } }
+      } finally { LAZY.on = false; pixelsDone(); }   // (nothin' after the drawing is counted toward it; the pictures read for it let go)
       if (finish && seenNow && handFNow && handFNow.v != null) { const behind = handFNow.v >= 0.45;   /* (Laynie, Oct 13: "hands should be hidden once breasts exceed a certain size". Hidden means all of them, with what's on them: never part.) */ if (behind !== !!BREAST.handsBehind) { BREAST.handsBehind = behind; againFromSeen(); } }
       if (finish && seenNow) { const sig = Object.keys(seenNow).sort().join("|"); if (sig !== BREAST.holdSig) { BREAST.holds = seenNow; BREAST.on = {}; for (const k of Object.keys(seenNow)) if (k.startsWith("on:")) BREAST.on[k.slice(3)] = true; BREAST.solid = {}; for (const k of Object.keys(seenNow)) if (k.startsWith("solid:")) BREAST.solid[k.slice(6)] = true; BREAST.holdSig = sig; againFromSeen(); } }
       PERF.last = { ms: Math.round(nowMs() - t0), made: PERF.made - m0, saved: PERF.saved - s0, at: Date.now() };
@@ -1459,6 +1516,6 @@ window.FarmBodyEngine = function (host) {
   }
 
   return { BELLY, FIT0, poseKey, fitNow, bellySkin, MOULD, mouldKey, mouldImg, edges, edgesOf, outline, bellyCover, bellyAuto, pieceSpan, bellyRows, mouldCanvas,
-    BREAST, BREAST_SLIDERS, keptBytes, perf, shrink, learned, learn, learnedSig, keptOf, hashKey, NIP_GROUPS, HAND_GROUPS, NIP_PIECES, ARM_GROUPS, heldNow, chestSlot, rigidSrc, STRAPS, gameBreast, upperName, breastNow, setCup, cupNow, nipHalves, GEN, draw };
+    BREAST, BREAST_SLIDERS, keptBytes, perf, shrink, learned, learn, learnedSig, keptOf, hashKey, lazyTally, NIP_GROUPS, HAND_GROUPS, NIP_PIECES, ARM_GROUPS, heldNow, chestSlot, rigidSrc, STRAPS, gameBreast, upperName, breastNow, setCup, cupNow, nipHalves, GEN, draw };
 };
 })();

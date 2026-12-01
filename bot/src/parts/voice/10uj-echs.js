@@ -57,13 +57,36 @@
   // in the stocks or a pen, on the bench, strapped in the stall, knotted, hitched or in a trap, was led to me for the
   // trance and put straight back by the hold, over and over. Now they're left where they're held, and I step over to
   // them for it instead, and back to my spot after: echsHome.)
+  // (Dec 1, Laynie: "need to bring them to the farm girl instead of moving her to them", then "Yes, they should go to
+  // her". Held in the stocks, a pen, on the bench, strapped in a stall, or too full to waddle: those holds are mine, so
+  // while I have them under they let go (hypnoAway: the holds' own put-backs skip them), their Companion walks them over
+  // to my side, and once it's over they're put straight back where they were held (hypnoBack). Hitched to a post (the
+  // game's own tether holds them), knotted, or in a trap that's still runnin': I still step over for those.)
+  function echsTied(mn){ try { return hitchedNow(mn) || ((prodOf(mn) || {}).tieUntil || 0) > Date.now() || heldByTrap(mn); } catch(e){ return true; } }
   function echsHeld(mn){ try { return heldElsewhere(mn) || !!(prodOf(mn) || {}).pin; } catch(e){ return false; } }
+  function hypnoAway(mn){ const a = state.hypnoAway && state.hypnoAway.get(mn); return !!(a && a.until > Date.now()); }
+  function hypnoBack(mn, why){
+    const a = state.hypnoAway && state.hypnoAway.get(mn); if (!a) return false;
+    state.hypnoAway.delete(mn);
+    if (!charFor(mn)) return false;
+    if (!echsHeld(mn)) return false;   // (whatever held them let go meanwhile: they stay where they are)
+    teleport(mn, a.from, false, true);
+    if (why !== "quiet") later(() => { if (charFor(mn)) whisper(mn, "🌀 You come up slow, and your feet carry you right back where you were bein' held."); }, 1500);
+    return true;
+  }
   function echsBeside(mn){
     if (!mapRoom()) return;
     const me = charFor(CFG.BOT_MEMBER), a = me && me.MapData && me.MapData.Pos, b = posOf(mn);
     if (!a || !b || b.X < 0 || Math.max(Math.abs(a.X - b.X), Math.abs(a.Y - b.Y)) <= 1) return;
     const v = echsOf(mn); if (v && v.broughtAt && Date.now() - v.broughtAt < 60000) return;
     if (v) v.broughtAt = Date.now();
+    if (echsHeld(mn) && !echsTied(mn)){
+      state.hypnoAway = state.hypnoAway || new Map();
+      if (!state.hypnoAway.has(mn)) state.hypnoAway.set(mn, { from: { X: b.X, Y: b.Y }, until: Date.now() + (CFG.HYPNO_AWAY_MAX_MIN || 45) * 60000 });
+      const to = spotBeside(CFG.BOT_MEMBER); if (!to) return;
+      try { teleport(mn, to, false, !canLead(mn)); } catch(e){ warn("echs bring:", e); }   // (led on foot by their Companion if it can, moved if not)
+      return;
+    }
     if (echsHeld(mn)){
       const to = spotBeside(mn); if (!to) return;
       if (!state.echsFrom) state.echsFrom = { X: a.X, Y: a.Y };
@@ -139,7 +162,7 @@
     const toBy = (t) => { if (v.by && v.by !== CFG.BOT_MEMBER && v.by !== sender) tell(v.by, t); };
     if (m.refusedReason){
       log("ECHS: "+sender+" refused: "+m.refusedReason);
-      if (!/Already under/i.test(m.refusedReason)) { state.echs.delete(sender); toBy("🌀 "+plainName(sender)+"'s ECHS said no: "+m.refusedReason); }
+      if (!/Already under/i.test(m.refusedReason)) { state.echs.delete(sender); hypnoBack(sender, "quiet"); toBy("🌀 "+plainName(sender)+"'s ECHS said no: "+m.refusedReason); }
       saveLedger(); return;
     }
     if (v.phase === was && v.phase !== "Hypnotized") return;
@@ -152,9 +175,11 @@
       addonsEmit("echsUnder", sender, { by: v.by === CFG.BOT_MEMBER ? sender : v.by, why: v.why, band: v.band });
       later(() => { if (echsUnder(sender) && !v.taken) echsSay(sender, "That's it. So deep and so quiet. Stay right here with me a while."); }, 4000);
     }
-    else if (v.phase === "AttemptFailed"){ toBy("🌀 "+plainName(sender)+" didn't go under this time."); }
+    else if (v.phase === "AttemptFailed"){ hypnoBack(sender, "quiet"); toBy("🌀 "+plainName(sender)+" didn't go under this time."); }
     else if (v.phase === "Idle" && was && was !== "Idle"){
       state.echs.delete(sender);
+      hypnoBack(sender);
+      if (was === "Hypnotized") hypnoRest(sender);   // (a rest before I go after them again by myself)
       // not my wake and not ECHS's half hour: they came up themselves (their /echs safeword, most likely), so the farm stops too
       const self = !v.wakeSent && m.ended !== "timeout";
       addonsEmit("echsWoke", sender, { ended: m.ended || "", self });
@@ -187,9 +212,27 @@
   }
   if (W.__FARMHAND_TEST__) W.__echsLeftUnder = (t) => echsLeftUnder(t || Date.now());
   // ?hypno on folk who are around and idle get asked now and then
+  // A REST BETWEEN MY SESSIONS (Dec 1, Laynie: "Sometimes it grabs us really quick. I think atleast a 30 minutes to a hour
+  // would be good, unless triggered or some other means starts it"). Once any session of mine on somebody's over (through
+  // ECHS, Conditioning's, or their visor's), I don't start another on them by myself for a while, HYPNO_REST_MIN, a
+  // different stretch each time: not the pull collectin' them, not my ECHS offer (their visor keeps its own rest the same
+  // way, visor.js). A trigger, a trap, their herd leader, a proprietor or ?hypnotize me still goes straight in.
+  function hypnoRest(mn){
+    const r = rec(mn); if (!r) return;
+    const [a, b] = CFG.HYPNO_REST_MIN || [30, 60];
+    r.hypRest = Date.now() + (a + Math.random() * Math.max(0, b - a)) * 60000; saveLedger();
+  }
+  const hypnoResting = (mn) => ((rec(mn) || {}).hypRest || 0) > Date.now();
+  if (W.__FARMHAND_TEST__) W.__hypnoRest = { rest: (mn) => hypnoRest(mn), resting: (mn) => hypnoResting(mn), away: (mn) => hypnoAway(mn), back: (mn) => hypnoBack(mn) };
   function echsTick(){
     echsHome();
     try { echsLeftUnder(Date.now()); } catch(e){ warn("echs left under:", e); }
+    // brought out of a hold for a trance: put back once nothin' of mine has them any more (or it's run too long)
+    for (const [mn, a] of state.hypnoAway || new Map()){
+      const v = echsOf(mn), busy = v && (v.phase === "AttemptMade" || v.phase === "InductionInProgress" || v.phase === "Hypnotized" || v.phase === "Asked");
+      if (!charFor(mn)){ state.hypnoAway.delete(mn); continue; }
+      if (!busy || a.until <= Date.now()) hypnoBack(mn);
+    }
     if (!CFG.ECHS_ON || !CFG.ECHS_OFFER_EVERY_MIN) return;
     const now = Date.now();
     if (now - (state.echsTickAt || 0) < 60000) return; state.echsTickAt = now;
@@ -202,6 +245,7 @@
       if (hs && hs.lscg && hs.on && (hs.scopes || []).includes("states")) continue;
       if (now - Math.max((r.echs && r.echs.askedAt) || 0, (r.echs && r.echs.underAt) || 0) < CFG.ECHS_OFFER_EVERY_MIN * 60000) continue;
       if (now - (state.lastSpoke.get(mn) || 0) > 20 * 60000) continue;   // away from the keyboard
+      if (hypnoResting(mn)) continue;   // (a rest since my last session on them, above)
       if (heldByTrap(mn) || (state.sceneRun && state.sceneRun.has(mn))) continue;
       echsAsk(mn, CFG.BOT_MEMBER, "offer");
       return;   // one at a time

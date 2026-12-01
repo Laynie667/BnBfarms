@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.105.0
+// @version      0.105.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3232,8 +3232,8 @@ GOOD TO KNOW
   ];
 
   // bot/src/version.js
-  var VERSION = "0.105.0";
-  var COMPANION_VERSION = "0.92.1";
+  var VERSION = "0.105.1";
+  var COMPANION_VERSION = "0.92.2";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -3368,6 +3368,10 @@ GOOD TO KNOW
       // no answer by then: they haven't got ECHS running
       ECHS_OFFER_EVERY_MIN: 120,
       // ?hypno on folk who are around get asked this often (0: only when they ask, a trap, or their herd leader)
+      HYPNO_REST_MIN: [30, 60],
+      // after any session of mine, I don't start another on them by myself for somewhere between these (10uj-echs.js)
+      HYPNO_AWAY_MAX_MIN: 45,
+      // brought out of a hold to my side for a trance: put back by then at the latest
       /* ── PRODUCTION & BREEDING ── amounts in mL, rates per hour. See doc section 16. */
       /* ── MILKING GEAR ── worn anywhere on the farm, it milks at a rate to match the gear.
          Echo's pumps top out near 40 mL a minute, so the farm does too. */
@@ -8191,7 +8195,8 @@ GOOD TO KNOW
             if (cumflated && !bySize) {
             } else whisper(mn, bySize ? "\u{1F388} Oh my, your " + (bySize === "udder" ? "udder is" : "balls are") + " just too big to move with, " + plainName(mn) + "! You'll stay put right here till somebody gives you " + (bySize === "udder" ? "an udder" : "a ball") + " reducer shot." : "\u{1F388} Oh my, you're too full to move, " + plainName(mn) + "! You'll stay put right here till you're milked down or somebody gives you a reducin' shot. Twenty minutes at most, sugar, and your safeword frees you any time.");
           } else if (pos.X !== p.pin.X || pos.Y !== p.pin.Y) {
-            if (p.tieUntil > now) p.pin = { X: pos.X, Y: pos.Y, since: p.pin.since };
+            if (hypnoAway(mn)) {
+            } else if (p.tieUntil > now) p.pin = { X: pos.X, Y: pos.Y, since: p.pin.since };
             else teleport(mn, p.pin, false, true);
           }
         } else if (p.pin && !pinned) {
@@ -9976,6 +9981,7 @@ GOOD TO KNOW
           continue;
         }
         const C2 = charFor(r.mn), pos = C2 && C2.MapData && C2.MapData.Pos, pt = spotFor("stocks");
+        if (hypnoAway(r.mn)) continue;
         if (pt && pos && (Math.abs(pos.X - pt.X) > 1 || Math.abs(pos.Y - pt.Y) > 1)) {
           if (teleport(r.mn, pt, false, true)) whisper(r.mn, "Uh-uh, back in the stocks you go, hon! " + Math.ceil((s.until - Date.now()) / 6e4) + " minutes left.");
         }
@@ -11211,6 +11217,20 @@ GOOD TO KNOW
         busy: (mn) => {
           try {
             return !!(heldByTrap(mn) || state.sceneRun && state.sceneRun.has(mn) || quietNow(mn));
+          } catch (e) {
+            return false;
+          }
+        },
+        // the rest between the farm girl's sessions (Dec 1, 10uj-echs.js): start one, and is one on
+        hypnoRest: (mn) => {
+          try {
+            hypnoRest(mn);
+          } catch (e) {
+          }
+        },
+        hypnoResting: (mn) => {
+          try {
+            return hypnoResting(mn);
           } catch (e) {
             return false;
           }
@@ -12699,6 +12719,7 @@ GOOD TO KNOW
     function stallHold(mn, p) {
       const r = rec(mn), now = Date.now();
       if (!r || !r.stallGear || !p || !p.stall || !p.stall.spot || (p.stallFreeUntil || 0) > now) return false;
+      if (hypnoAway(mn)) return true;
       if (now - (p.stall.heldAt || 0) < 4e3) return true;
       p.stall.heldAt = now;
       p.stall.seenAt = now;
@@ -14175,7 +14196,7 @@ GOOD TO KNOW
           continue;
         }
         const C2 = charFor(mn), pos = C2 && C2.MapData && C2.MapData.Pos;
-        if (!pos || pos.X < 0) continue;
+        if (!pos || pos.X < 0 || hypnoAway(mn)) continue;
         if (Math.max(Math.abs(pos.X - r.penned.X), Math.abs(pos.Y - r.penned.Y)) <= 2) continue;
         if (now - (r.penned.pullAt || 0) < 3e4) continue;
         r.penned.pullAt = now;
@@ -14707,7 +14728,7 @@ GOOD TO KNOW
           continue;
         }
         const C2 = charFor(mn), pos = C2 && C2.MapData && C2.MapData.Pos;
-        if (!pos || pos.X < 0) continue;
+        if (!pos || pos.X < 0 || hypnoAway(mn)) continue;
         if (Math.max(Math.abs(pos.X - b.X), Math.abs(pos.Y - b.Y)) > 1) {
           if (now - (b.pullAt || 0) < 3e4) continue;
           b.pullAt = now;
@@ -24224,12 +24245,35 @@ GOOD TO KNOW
     function echsSend(mn, message) {
       send("ChatRoomChat", { Content: ECHS_TAG, Type: "Hidden", Target: mn, Dictionary: [{ message }] });
     }
+    function echsTied(mn) {
+      try {
+        return hitchedNow(mn) || ((prodOf(mn) || {}).tieUntil || 0) > Date.now() || heldByTrap(mn);
+      } catch (e) {
+        return true;
+      }
+    }
     function echsHeld(mn) {
       try {
         return heldElsewhere(mn) || !!(prodOf(mn) || {}).pin;
       } catch (e) {
         return false;
       }
+    }
+    function hypnoAway(mn) {
+      const a = state.hypnoAway && state.hypnoAway.get(mn);
+      return !!(a && a.until > Date.now());
+    }
+    function hypnoBack(mn, why) {
+      const a = state.hypnoAway && state.hypnoAway.get(mn);
+      if (!a) return false;
+      state.hypnoAway.delete(mn);
+      if (!charFor(mn)) return false;
+      if (!echsHeld(mn)) return false;
+      teleport(mn, a.from, false, true);
+      if (why !== "quiet") later(() => {
+        if (charFor(mn)) whisper(mn, "\u{1F300} You come up slow, and your feet carry you right back where you were bein' held.");
+      }, 1500);
+      return true;
     }
     function echsBeside(mn) {
       if (!mapRoom()) return;
@@ -24238,6 +24282,18 @@ GOOD TO KNOW
       const v = echsOf(mn);
       if (v && v.broughtAt && Date.now() - v.broughtAt < 6e4) return;
       if (v) v.broughtAt = Date.now();
+      if (echsHeld(mn) && !echsTied(mn)) {
+        state.hypnoAway = state.hypnoAway || /* @__PURE__ */ new Map();
+        if (!state.hypnoAway.has(mn)) state.hypnoAway.set(mn, { from: { X: b.X, Y: b.Y }, until: Date.now() + (CFG.HYPNO_AWAY_MAX_MIN || 45) * 6e4 });
+        const to2 = spotBeside(CFG.BOT_MEMBER);
+        if (!to2) return;
+        try {
+          teleport(mn, to2, false, !canLead(mn));
+        } catch (e) {
+          warn("echs bring:", e);
+        }
+        return;
+      }
       if (echsHeld(mn)) {
         const to2 = spotBeside(mn);
         if (!to2) return;
@@ -24332,6 +24388,7 @@ GOOD TO KNOW
         log("ECHS: " + sender + " refused: " + m.refusedReason);
         if (!/Already under/i.test(m.refusedReason)) {
           state.echs.delete(sender);
+          hypnoBack(sender, "quiet");
           toBy("\u{1F300} " + plainName(sender) + "'s ECHS said no: " + m.refusedReason);
         }
         saveLedger();
@@ -24349,9 +24406,12 @@ GOOD TO KNOW
           if (echsUnder(sender) && !v.taken) echsSay(sender, "That's it. So deep and so quiet. Stay right here with me a while.");
         }, 4e3);
       } else if (v.phase === "AttemptFailed") {
+        hypnoBack(sender, "quiet");
         toBy("\u{1F300} " + plainName(sender) + " didn't go under this time.");
       } else if (v.phase === "Idle" && was && was !== "Idle") {
         state.echs.delete(sender);
+        hypnoBack(sender);
+        if (was === "Hypnotized") hypnoRest(sender);
         const self = !v.wakeSent && m.ended !== "timeout";
         addonsEmit("echsWoke", sender, { ended: m.ended || "", self });
         if (was === "Hypnotized") toBy("\u{1F300} " + plainName(sender) + " is awake again" + (m.ended === "timeout" ? " (the trance ran its half hour)" : "") + ".");
@@ -24386,12 +24446,29 @@ GOOD TO KNOW
       }
     }
     if (W.__FARMHAND_TEST__) W.__echsLeftUnder = (t) => echsLeftUnder(t || Date.now());
+    function hypnoRest(mn) {
+      const r = rec(mn);
+      if (!r) return;
+      const [a, b] = CFG.HYPNO_REST_MIN || [30, 60];
+      r.hypRest = Date.now() + (a + Math.random() * Math.max(0, b - a)) * 6e4;
+      saveLedger();
+    }
+    const hypnoResting = (mn) => ((rec(mn) || {}).hypRest || 0) > Date.now();
+    if (W.__FARMHAND_TEST__) W.__hypnoRest = { rest: (mn) => hypnoRest(mn), resting: (mn) => hypnoResting(mn), away: (mn) => hypnoAway(mn), back: (mn) => hypnoBack(mn) };
     function echsTick() {
       echsHome();
       try {
         echsLeftUnder(Date.now());
       } catch (e) {
         warn("echs left under:", e);
+      }
+      for (const [mn, a] of state.hypnoAway || /* @__PURE__ */ new Map()) {
+        const v = echsOf(mn), busy = v && (v.phase === "AttemptMade" || v.phase === "InductionInProgress" || v.phase === "Hypnotized" || v.phase === "Asked");
+        if (!charFor(mn)) {
+          state.hypnoAway.delete(mn);
+          continue;
+        }
+        if (!busy || a.until <= Date.now()) hypnoBack(mn);
       }
       if (!CFG.ECHS_ON || !CFG.ECHS_OFFER_EVERY_MIN) return;
       const now = Date.now();
@@ -24404,6 +24481,7 @@ GOOD TO KNOW
         if (hs && hs.lscg && hs.on && (hs.scopes || []).includes("states")) continue;
         if (now - Math.max(r.echs && r.echs.askedAt || 0, r.echs && r.echs.underAt || 0) < CFG.ECHS_OFFER_EVERY_MIN * 6e4) continue;
         if (now - (state.lastSpoke.get(mn) || 0) > 20 * 6e4) continue;
+        if (hypnoResting(mn)) continue;
         if (heldByTrap(mn) || state.sceneRun && state.sceneRun.has(mn)) continue;
         echsAsk(mn, CFG.BOT_MEMBER, "offer");
         return;

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.92.1
+// @version      0.92.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8228,7 +8228,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.92.1";
+  var VERSION = "0.92.2";
 
   // shared/species.js
   var WORDS = {
@@ -22678,6 +22678,7 @@ wake: any
     V.off = obj(OFF_KEY) || {};
     V.likes = obj(LIKE_KEY) || {};
     V.likeImg = {};
+    V.restUntil = Number((obj(REST_KEY) || {}).until) || 0;
     if (V.name && !V.name.pet) V.name = null;
   }
   var keepJson = (k, v) => {
@@ -22770,6 +22771,9 @@ wake: any
         roomTick();
         return;
       }
+      const ses = !!tranceState.session;
+      if (V.sesWas && !ses) restFrom();
+      V.sesWas = ses;
       visorCheck();
       nameTick();
       afterTick();
@@ -22777,6 +22781,12 @@ wake: any
     } catch (e) {
       console.warn("[Farmhand Companion] visor:", e);
     }
+  }
+  var REST_KEY = "fhc-visor-rest";
+  var REST_MIN = [30, 60];
+  function restFrom() {
+    V.restUntil = Date.now() + (REST_MIN[0] + Math.random() * (REST_MIN[1] - REST_MIN[0])) * 6e4;
+    keepJson(REST_KEY, { until: V.restUntil });
   }
   function visorCheck() {
     const w = wornVisor();
@@ -23069,6 +23079,7 @@ wake: any
     ctx2.toChat((back === "back" ? "\u{1F300} The " + w.item + "'s still on you, and it takes hold of you again." : back === "again" ? "\u{1F300} You let the " + w.item + " take hold of you again, and the room goes dark." : "\u{1F300} The " + w.item + " settles over your eyes, and the room goes dark around you.") + (visorLocked() ? " It won't come off till " + owedTill() + "." : ""), "#a67fd4", true);
     nameOn();
     linesAsk();
+    V.goNow = back !== "back";
     later2(nextSession, back ? 1500 : 5e3);
   }
   function off(say4) {
@@ -23930,6 +23941,12 @@ wake: any
       later2(nextSession, 6e4);
       return;
     }
+    const rest = V.goNow ? 0 : (V.restUntil || 0) - Date.now();
+    if (rest > 0) {
+      later2(nextSession, Math.min(rest + 1e3, 6e5));
+      return;
+    }
+    V.goNow = false;
     const mates = herdMates();
     if (mates.length && Math.min.apply(null, mates) < myMn()) {
       later2(nextSession, 2e4);
@@ -24020,6 +24037,7 @@ wake: any
     } catch (e) {
     }
     later2(linesAsk, 6e3);
+    restFrom();
     later2(nextSession, 9e4);
   }
   var inRoom = () => {
@@ -24525,6 +24543,16 @@ wake: any
     V.fed.push(w.slice(i, i + 1 + Math.floor(Math.random() * 2)).join(" ").toLowerCase().slice(0, 24));
     V.fed = V.fed.slice(-6);
   }
+  var NAME_FAST_MS = 2e4;
+  function nameRule() {
+    try {
+      const api3 = W16.bcx && W16.bcx.getModApi && W16.bcx.getModApi("FarmhandCompanion"), r = api3 && api3.getRuleState("alt_set_nickname");
+      if (r && r.isEnforced) return "a BCX rule keeps your name";
+    } catch (e) {
+    }
+    return "";
+  }
+  var bcpOn = () => !!(W16.BCPlus && W16.BCPlus.loaded);
   var LEVELS_IN = ["", "fun", "deep", "nhl"];
   var deeper = (a, b) => LEVELS_IN.indexOf(b) > LEVELS_IN.indexOf(a || "") ? b : a || "";
   var HOLD_H = { "": 1, fun: 1, deep: 24 };
@@ -24534,12 +24562,21 @@ wake: any
     if (!V.name || V.name.pet !== L.pet) V.name = { pet: L.pet, old: V.name ? V.name.old : String(P5.Nickname || ""), level: "" };
     Object.assign(V.name, { code: V.on.code, crafter: V.on.crafter, until: 0, perm: false });
     keepName();
+    if (V.name.held) return;
     if (setNick(L.pet)) ctx2.toChat("\u{1F300} Your name's " + L.pet + " now. Anybody who says it takes you down.", "#a67fd4", true);
   }
   function setNick(n) {
     const P5 = W16.Player;
     if (!P5) return false;
     if (String(P5.Nickname || "") === n) return true;
+    const pet = !!(V.name && n === V.name.pet);
+    if (pet) {
+      const rule = nameRule();
+      if (rule) {
+        failName(rule, true);
+        return false;
+      }
+    }
     if (typeof W16.CharacterSetNickname !== "function") {
       failName("the game won't take it");
       return false;
@@ -24554,15 +24591,17 @@ wake: any
       if (n) failName(r === "NicknameLocked" ? "your owner keeps your name" : "the game won't take it");
       return false;
     }
-    if (V.name && n === V.name.pet && V.name.failed) {
-      V.name.failed = false;
+    if (pet) {
+      V.name.setAt = Date.now();
+      if (V.name.failed) V.name.failed = false;
       keepName();
     }
     return true;
   }
-  function failName(why) {
+  function failName(why, held2) {
     if (!V.name || V.name.failed) return;
     V.name.failed = true;
+    if (held2) V.name.held = true;
     keepName();
     ctx2.toChat("\u{1F300} The visor calls you " + V.name.pet + ", but your name in the room can't change: " + why + ". The farm's voice calls you it all the same, and it still takes you down.", "#a67fd4", true);
   }
@@ -24593,9 +24632,19 @@ wake: any
       return;
     }
     if (n.failed || String(P5.Nickname || "") === n.pet) return;
+    const fast2 = !!n.setAt && now - n.setAt < NAME_FAST_MS;
+    if (fast2 && bcpOn()) {
+      failName("a BC+ rule keeps your name", true);
+      return;
+    }
     if (hardcore()) {
       if (now - V.nameAt > 15e3) {
         V.nameAt = now;
+        n.fastBack = fast2 ? (n.fastBack || 0) + 1 : 0;
+        if (n.fastBack >= 3) {
+          failName("something else keeps your name", true);
+          return;
+        }
         if (setNick(n.pet)) ctx2.toChat("\u{1F300} That isn't your name. You're " + n.pet + ".", "#a67fd4", true);
       }
       return;

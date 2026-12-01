@@ -864,7 +864,8 @@
             ? "🎈 Oh my, your "+(bySize === "udder" ? "udder is" : "balls are")+" just too big to move with, "+plainName(mn)+"! You'll stay put right here till somebody gives you "+(bySize === "udder" ? "an udder" : "a ball")+" reducer shot."
             : "🎈 Oh my, you're too full to move, "+plainName(mn)+"! You'll stay put right here till you're milked down or somebody gives you a reducin' shot. Twenty minutes at most, sugar, and your safeword frees you any time."); }
         else if (pos.X !== p.pin.X || pos.Y !== p.pin.Y){
-          if (p.tieUntil > now) p.pin = { X:pos.X, Y:pos.Y, since: p.pin.since };   // tied: the knot drags 'em along, the pin moves with 'em
+          if (hypnoAway(mn)){ /* at the farm girl's side for a trance: the pin stays put, and they're put back after (10uj-echs.js) */ }
+          else if (p.tieUntil > now) p.pin = { X:pos.X, Y:pos.Y, since: p.pin.since };   // tied: the knot drags 'em along, the pin moves with 'em
           else teleport(mn, p.pin, false, true);   // pinned: held in place
         }
       } else if (p.pin && !pinned){

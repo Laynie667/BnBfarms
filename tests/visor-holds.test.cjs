@@ -128,6 +128,34 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   S.dropAt = 0; hear(999, 'Stranger', 'hi Bessie');
   ok(Tr.tranceState.session, '...and the pet name still takes them down');
   Tr.onHypno({ do: 'wake' }); takeOff(); hooks.ChatRoomSafewordRelease([], () => {}); nickLocked = false;
+  // (Dec 1, Laynie: "it plays tug of war with the name rule on a bc plus contract") BC+'s Control nickname puts their
+  // name back every 3 seconds: the rule wins, like their owner's lock, and the visor doesn't fight it
+  W.BCPlus = { loaded: true, version: { major: 0, minor: 14, patch: 0 } }; W.Player.Nickname = 'Moo-moo'; chats.length = 0;
+  wear(T); ok(W.Player.Nickname === 'Bessie', '(BC+ running: the visor sets Bessie)');
+  W.Player.Nickname = 'Moo-moo'; chats.length = 0; Vis.check();   // (BC+'s rule, a moment later)
+  ok(W.Player.Nickname === 'Moo-moo' && S.name && S.name.held && said(/can't change: a BC\+ rule keeps your name/) && !said(/You take your own name back/), 'BC+ puts their name straight back: its rule wins, told so once, and the pet name still holds');
+  W.FarmhandDispensary = { hard: () => ({ on: true }), keyholders: () => [700] }; S.nameAt = 0; chats.length = 0;
+  for (let i = 0; i < 3; i++) { Vis.check(); S.nameAt = 0; }
+  ok(W.Player.Nickname === 'Moo-moo' && !chats.length, '...even in hardcore: no settin\' it again, no line every 15 seconds');
+  W.FarmhandDispensary = { hard: () => ({ on: false }), keyholders: () => [700] };
+  S.dropAt = 0; hear(999, 'Stranger', 'hi Bessie');
+  ok(Tr.tranceState.session, '...and the pet name still takes them down');
+  Tr.onHypno({ do: 'wake' }); takeOff(); Vis.check(); chats.length = 0; wear(T);
+  ok(W.Player.Nickname === 'Moo-moo' && !said(/Your name's Bessie now/), 'on again while the name still holds: the visor leaves their name be');
+  takeOff(); hooks.ChatRoomSafewordRelease([], () => {}); delete W.BCPlus;
+  ok(W.Player.Nickname === 'Moo-moo' && !S.name, '...and the safeword lets go of it, without touchin\' their name');
+  // BCX's Control nickname says so itself
+  W.bcx = { getModApi: () => ({ getRuleState: (r) => (r === 'alt_set_nickname' ? { isEnforced: true, inEffect: true } : null) }) }; chats.length = 0;
+  wear(T);
+  ok(W.Player.Nickname === 'Moo-moo' && S.name && S.name.held && said(/can't change: a BCX rule keeps your name/), 'BCX\'s name rule on: the visor never changes their name, and says why');
+  takeOff(); hooks.ChatRoomSafewordRelease([], () => {}); delete W.bcx;
+  // somethin' else nobody can ask: put back within seconds three times runnin' in hardcore, and the visor stops tryin'
+  W.FarmhandDispensary = { hard: () => ({ on: true }), keyholders: () => [700] }; chats.length = 0;
+  wear(T); let flips = 0;
+  for (let i = 0; i < 4; i++) { W.Player.Nickname = 'Moo-moo'; S.nameAt = 0; Vis.check(); if (W.Player.Nickname === 'Bessie') flips++; }
+  ok(flips === 2 && W.Player.Nickname === 'Moo-moo' && S.name && S.name.held && said(/can't change: something else keeps your name/), 'an unknown name lock in hardcore: put back twice, then the visor gives way (' + flips + ')');
+  W.FarmhandDispensary = { hard: () => ({ on: false }), keyholders: () => [700] };
+  takeOff(); hooks.ChatRoomSafewordRelease([], () => {});
 
   // ── 10. it comes back on its own ──
   const T2 = { sessions: ['For Visors'], need: 1, words: ['good cow'] }, c2 = V.tuningCode(T2);

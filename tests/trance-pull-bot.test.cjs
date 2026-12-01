@@ -141,6 +141,12 @@ Good {animal}s don't need to think, {name}.
   k=sent.length; ext(500,'hypnoDo',{what:'stall'}); await wait(300);
   ok(!toExt(k,500,'lead').length, '...not twice in a row');
 
+  // ── the rest (Dec 1, Laynie: "Sometimes it grabs us really quick. I think atleast a 30 minutes to a hour would be good,
+  // unless triggered or some other means starts it"): a full pull waits at the top while the farm girl rests ──
+  L().people['500'].hypRest=Date.now()+30*60000;
+  pull().n=98; k=sent.length; P.add(500,5); await wait(400); P.tick(); await wait(300);
+  ok(!hyp(k,500,'under').length && pull().n>=100, 'restin\' since her last session on them: full, but the farm waits ('+Math.round(pull().n)+')');
+  L().people['500'].hypRest=0; pull().collectedAt=0;
   // ── the top: they drop under on their own, and the farm takes them down ──
   pull().n=98; k=sent.length; P.add(500,5); await wait(400);
   const u=hyp(k,500,'under')[0];
@@ -148,6 +154,8 @@ Good {animal}s don't need to think, {name}.
   ok(/drop right where you are/.test(words(k,500)) && /dropped under on their own/.test(words(k,221397)), '...they\'re told, and so is their herd leader');
   await wait(4500);
   ok(pull().n===20 && hyp(k,500,'pull').some(m=>m.n===20), 'the session over: the pull starts again from 20 ('+pull().n+')');
+  const rest=(L().people['500'].hypRest||0)-Date.now();
+  ok(rest>29*60000 && rest<=60*60000, '...and the farm girl rests 30 to 60 minutes before she takes them by herself again ('+Math.round(rest/60000)+' min)');
   // a session they asked for feeds it, never right to the top
   pull().n=85; k=sent.length; await beep(500,'hyp me deep',300); await wait(4500);
   ok(pull().n===90 && !hyp(k,500,'under').slice(1).length, 'a session they asked for: +8, never past 90 ('+pull().n+')');

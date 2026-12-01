@@ -27,6 +27,7 @@
   function stallHold(mn, p){
     const r = rec(mn), now = Date.now();
     if (!r || !r.stallGear || !p || !p.stall || !p.stall.spot || (p.stallFreeUntil || 0) > now) return false;
+    if (hypnoAway(mn)) return true;   // (at the farm girl's side for a trance: still strapped in, put back after, 10uj-echs.js)
     if (now - (p.stall.heldAt || 0) < 4000) return true;   // (just put back: give the move a moment to land)
     p.stall.heldAt = now; p.stall.seenAt = now;
     teleport(mn, p.stall.spot, false, true);

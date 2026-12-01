@@ -234,6 +234,8 @@
       // right now (a trap, a scene, ?quiet), so nothin' new starts on them
       idleMin: (mn) => (Date.now() - ((state.lastSpoke && state.lastSpoke.get(mn)) || 0)) / 60000,
       busy: (mn) => { try { return !!(heldByTrap(mn) || (state.sceneRun && state.sceneRun.has(mn)) || quietNow(mn)); } catch(e){ return false; } },
+      // the rest between the farm girl's sessions (Dec 1, 10uj-echs.js): start one, and is one on
+      hypnoRest: (mn) => { try { hypnoRest(mn); } catch(e){ /* fine */ } }, hypnoResting: (mn) => { try { return hypnoResting(mn); } catch(e){ return false; } },
       echs: { under: (mn) => echsUnder(mn), say: (mn, t) => echsSay(mn, fitTo(mn, t)), wake: (mn) => echsWake(mn), ask: (mn, why) => echsAsk(mn, CFG.BOT_MEMBER, why || a.name), take: (mn, level) => { const v = echsOf(mn); if (v){ v.taken = a.name; v.nhl = level === "nhl"; } } },   // (level "nhl": left to run out on its own, Nov 24)
       face: (mn, mood, secs) => face(mn, mood, secs), sound: (mn, name) => sound(mn, name), trance: (mn, level) => trance(mn, level), arouse: (mn, n, cap) => arouse(mn, n, cap),   // (stir them up, for add-ons: Conditioning's deeper sessions)
       // time

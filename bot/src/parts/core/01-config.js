@@ -117,6 +117,8 @@
     ECHS_SKILL: 0,              // the hypnotist skill I declare to their ECHS (their own setting decides whether it counts)
     ECHS_ANSWER_S: 20,          // no answer by then: they haven't got ECHS running
     ECHS_OFFER_EVERY_MIN: 120,  // ?hypno on folk who are around get asked this often (0: only when they ask, a trap, or their herd leader)
+    HYPNO_REST_MIN: [30, 60],   // after any session of mine, I don't start another on them by myself for somewhere between these (10uj-echs.js)
+    HYPNO_AWAY_MAX_MIN: 45,     // brought out of a hold to my side for a trance: put back by then at the latest
 
     /* ── PRODUCTION & BREEDING ── amounts in mL, rates per hour. See doc section 16. */
     /* ── MILKING GEAR ── worn anywhere on the farm, it milks at a rate to match the gear.

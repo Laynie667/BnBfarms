@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.105.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.105.1** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.8.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.8.1** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.92.1** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.92.2** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.29.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,19 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.105.1 + Companion 0.92.2 + Conditioning 2.8.1: a rest between the farm girl's sessions, held folk brought to her, and the visor's pet name gives way to name rules** Laynie, Dec 1: "Sometimes it grabs us really quick. I think atleast a 30 minutes to a hour would be good, unless triggered or some other means starts it", and on bringing people to her instead of her walking over: "Yes, they should go to her."
+  - **The rest:** once any session of the farm girl's ends, she doesn't start another on that person by herself for a random 30 to 60 minutes. That covers the pull collecting them (a full pull waits at the top until the rest is over), her ECHS offer, and the visor's own next session. The visor used to start the next one 90 seconds after the last; its rest is kept through a reload.
+  - Triggers, traps, their herd leader, a proprietor and `?hypnotize me` still start one straight away. Putting a visor on starts its first session at once. A hardcore visor that needs several sessions before it comes off takes longer now.
+  - **Brought to her:** someone held in the stocks, a pen, on the bench, strapped in a stall or too full to move is walked to her side by their Companion (or moved) while she has them under, and that hold doesn't haul them back meanwhile. When it's over (or after 45 minutes at most) they're put straight back where they were held, with a whisper.
+  - Hitched to a post (the game's own tether), knotted, or in a trap that's still running: she still steps over to them, as before.
+  - **The visor's pet name and name rules.** Her report: "someone noted that using the petname on the visor changes their name, but it plays tug of war with the name rule on a bc plus contract."
+  - BC+'s Control nickname rule (a contract can set it) puts the player's name back every 3 seconds. The visor took that as the player taking their own name back and dropped the pet name, or in hardcore set it again every 15 seconds, so the two flipped the name back and forth with a line from each every time.
+  - Now the rule wins, the same as when an owner locks the name. The visor leaves their name in the room alone. The pet name still takes them down when somebody says it, and the farm's voice still calls them it. They're told once: "your name in the room can't change: a BC+ rule keeps your name."
+  - BCX's Control nickname rule is checked directly (BCX says when it's on), so the visor never touches the name at all there.
+  - BC+ can't be asked, so a name put back within 20 seconds of the visor setting it, while BC+ is running, counts as BC+'s rule.
+  - For any other add-on that locks names: in hardcore, if the name is put back that fast three times running, the visor stops trying.
+  - The safeword and the name wearing off don't touch their name either when a rule holds it.
 
 - **Companion 0.92.1: big looks finish fitting in the background** Laynie, Dec 1: "with it on, the clothes render for her normal body, instead of our modified one. With it off, it fits fine, but then turning it back on, the clothes are still fitted to her normal body."
   - Alexia, an R cup in a full outfit, needed 110 MB of fitted pieces. The Companion keeps 96 MB for each other player, and past that the oldest fits were thrown out, even ones her current look was using.

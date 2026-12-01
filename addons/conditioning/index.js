@@ -460,8 +460,14 @@ function nudge(mn) {
   if (p.n >= 100) collect(mn);
 }
 // the top: they drop under on their own, and the farm takes them down (a session at the deepest they allow)
+// (Dec 1, Laynie: "Sometimes it grabs us really quick. I think atleast a 30 minutes to a hour would be good, unless
+// triggered or some other means starts it": the farm girl rests 30 to 60 minutes after any session of hers before she
+// starts another by herself. A full pull waits at the top till the rest's over. Triggers, their herd leader, a
+// proprietor and ?hyp me aren't held back.)
+const resting = (mn) => !!(api.hypnoResting && api.hypnoResting(mn));
+const restNow = (mn) => { try { if (api.hypnoRest) api.hypnoRest(mn); } catch (e) { /* fine */ } };
 function collect(mn) {
-  if (!pullFree(mn)) return;
+  if (!pullFree(mn) || resting(mn)) return;
   const p = pullOf(mn), now = Date.now();
   if (p.collectedAt && now - p.collectedAt < 10 * 60000) return;
   p.collectedAt = now; api.save();
@@ -548,6 +554,7 @@ function stepLib(mn, run) {
 }
 function finish(mn, run) {
   running.delete(mn);
+  restNow(mn);   // (a rest before the farm girl starts another on them by herself, above)
   if (run.echs && run.level !== "nhl" && api.echs) api.later(() => api.echs.wake(mn), 4000);   // No human left: the trance runs out on its own
   if (run.lib) {
     // fun and deep: woken (out of LSCG's trance too); No human left: the trance is left to run out, the look lifts in a couple of minutes
@@ -579,6 +586,7 @@ function finish(mn, run) {
 // a visor session finished (their Companion ran it, visor.js): it counts toward their tiers and feeds the farm's pull,
 // never past the deepest they allow
 function visorDone(mn, level) {
+  restNow(mn);   // (their visor's session counts as hers: a rest before she starts one by herself)
   const x = me(mn), lv = LEVELS.indexOf(level) > LEVELS.indexOf(x.max) ? x.max : level;
   x.sessions[lv] = (x.sessions[lv] || 0) + 1; x.total++;
   if (pullOn(mn)) { const p = pullOf(mn); p.n = Math.min(PULL.SESSION_CAP, Math.max(p.n, p.n + PULL.SESSION)); p.at = Date.now(); sendPull(mn); }
@@ -591,6 +599,7 @@ function stop(mn, why) {
   if (!running.has(mn)) return false;
   const run = running.get(mn);
   running.delete(mn);
+  restNow(mn);
   if (run.echs && api.echs) api.echs.wake(mn);
   if (run.lib) api.hypno(mn, { do: "wake", quiet: !why });
   api.trance(mn, 0); api.face(mn, "clear", 1);

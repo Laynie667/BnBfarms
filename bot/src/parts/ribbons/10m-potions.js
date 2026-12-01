@@ -446,7 +446,7 @@
       const mn = parseInt(k, 10);
       if (r.penned.until <= now){ unpen(mn, !charFor(mn)); continue; }
       const C = charFor(mn), pos = C && C.MapData && C.MapData.Pos;
-      if (!pos || pos.X < 0) continue;
+      if (!pos || pos.X < 0 || hypnoAway(mn)) continue;   // (at the farm girl's side for a trance: put back after, 10uj-echs.js)
       if (Math.max(Math.abs(pos.X - r.penned.X), Math.abs(pos.Y - r.penned.Y)) <= 2) continue;
       if (now - (r.penned.pullAt || 0) < 30000) continue;
       r.penned.pullAt = now; saveLedger();

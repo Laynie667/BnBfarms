@@ -132,6 +132,7 @@ function load() {
   try { const l = JSON.parse(LS.getItem(LINES_KEY)); V.lines = l && typeof l === "object" ? l : {}; } catch (e) { V.lines = {}; }
   const obj = (k) => { try { const v = JSON.parse(LS.getItem(k)); return v && typeof v === "object" ? v : null; } catch (e) { return null; } };
   V.name = obj(NAME_KEY); V.after = obj(AFTER_KEY); V.hours = obj(HOURS_KEY) || {}; V.off = obj(OFF_KEY) || {}; V.likes = obj(LIKE_KEY) || {}; V.likeImg = {};
+  V.restUntil = Number((obj(REST_KEY) || {}).until) || 0;
   if (V.name && !V.name.pet) V.name = null;
 }
 const keepJson = (k, v) => { try { if (v == null) LS.removeItem(k); else LS.setItem(k, JSON.stringify(v)); } catch (e) { /* fine */ } };
@@ -185,10 +186,24 @@ export function check() {
       roomTick();
       return;
     }
+    // any trance of the farm's that's just ended (a session, a trigger's drop): a rest before the visor starts its next
+    const ses = !!tranceState.session;
+    if (V.sesWas && !ses) restFrom();
+    V.sesWas = ses;
     visorCheck();
     nameTick(); afterTick();
     roomTick();
   } catch (e) { console.warn("[Farmhand Companion] visor:", e); }
+}
+// A REST BETWEEN SESSIONS (Dec 1, Laynie: "Sometimes it grabs us really quick. I think atleast a 30 minutes to a hour would
+// be good, unless triggered or some other means starts it"). The visor started its next session 90 seconds after the
+// last. Now, after any session or trance ends (the visor's own, the farm girl's, a trigger's), its next waits a different
+// 30 to 60 minutes each time, kept through a reload. Puttin' it on, or lettin' it take hold again, starts one at once; the
+// pet name and the farm's triggers still take them down any time. (The farm girl keeps the same rest herself, 10uj-echs.js.)
+const REST_KEY = "fhc-visor-rest", REST_MIN = [30, 60];
+function restFrom() {
+  V.restUntil = Date.now() + (REST_MIN[0] + Math.random() * (REST_MIN[1] - REST_MIN[0])) * 60000;
+  keepJson(REST_KEY, { until: V.restUntil });
 }
 function visorCheck() {
   const w = wornVisor();
@@ -350,6 +365,7 @@ function start(w, t, back) {
     "🌀 The " + w.item + " settles over your eyes, and the room goes dark around you.") + (visorLocked() ? " It won't come off till " + owedTill() + "." : ""), "#a67fd4", true);
   nameOn();
   linesAsk();
+  V.goNow = back !== "back";   // (put on, or let take hold again: a session now; back after a reload: its rest still holds)
   later(nextSession, back ? 1500 : 5000);
 }
 // it comes off (taken off, or the icon): the name hangs on a while, and so does an afterimage (if the crafter picked one)
@@ -858,6 +874,9 @@ export function fitLine(line, b) {
 function nextSession() {
   if (!V.on || V.run) return;
   if (tranceState.session) { later(nextSession, 60000); return; }   // (the farm's runnin' a session on you: the visor waits its turn)
+  const rest = V.goNow ? 0 : (V.restUntil || 0) - Date.now();   // (a rest since the last one: REST_MIN, above)
+  if (rest > 0) { later(nextSession, Math.min(rest + 1000, 600000)); return; }
+  V.goNow = false;
   // a herd (others in the room wearin' this very visor): the one with the lowest number leads, the rest follow its lines
   const mates = herdMates();
   if (mates.length && Math.min.apply(null, mates) < myMn()) { later(nextSession, 20000); return; }
@@ -912,7 +931,7 @@ function finish() {
   // on the farm: it counts toward your tiers, and feeds the farm's pull
   try { if (ctx.botHere()) ctx.toBot("visorDone", { code, level: r.level, session: r.name }); } catch (e) { /* fine */ }
   later(linesAsk, 6000);
-  later(nextSession, 90000);   // (another, in a while, as long as it's on)
+  restFrom(); later(nextSession, 90000);   // (another after its rest, as long as it's on)
 }
 
 // ── THE ROOM'S SIDE (Laynie, Nov 25-26: "5-8" of the ideas, "sounds good") ─────────────────────
@@ -1230,6 +1249,20 @@ function feed(msg) {
 // their own name back (/visor name <name>). Changed back by hand: in the Dispensary's hardcore the visor puts it back;
 // otherwise that ends it. Their safeword always gives it back. If the game won't let their name change (their owner
 // keeps it), the farm's voice calls them it anyway, and it still takes them down.
+// ANOTHER ADD-ON'S NAME RULE (Dec 1, Laynie: "someone noted that using the petname on the visor changes their name, but
+// it plays tug of war with the name rule on a bc plus contract"). BC+'s Control nickname rule puts their name back every
+// 3 seconds; the visor then took that as them takin' their own name back (and let go of the pet name), or in hardcore
+// set it again every 15 seconds, round and round, a line from each every time. Now the rule wins, the way their owner's
+// lock does: the pet name stays their trigger and the farm's voice calls them it, but their name in the room is left
+// alone. BCX's Control nickname says so itself (its API); BC+'s doesn't, so a name put back within NAME_FAST_MS of the
+// visor settin' it, with BC+ running, is BC+'s rule. And whatever else might hold a name: put back that fast three
+// times runnin' in hardcore, the visor stops tryin'.
+const NAME_FAST_MS = 20000;
+function nameRule() {
+  try { const api = W.bcx && W.bcx.getModApi && W.bcx.getModApi("FarmhandCompanion"), r = api && api.getRuleState("alt_set_nickname"); if (r && r.isEnforced) return "a BCX rule keeps your name"; } catch (e) { /* no BCX */ }
+  return "";
+}
+const bcpOn = () => !!(W.BCPlus && W.BCPlus.loaded);
 const LEVELS_IN = ["", "fun", "deep", "nhl"];
 const deeper = (a, b) => (LEVELS_IN.indexOf(b) > LEVELS_IN.indexOf(a || "") ? b : a || "");
 const HOLD_H = { "": 1, fun: 1, deep: 24 };
@@ -1238,20 +1271,23 @@ function nameOn() {
   if (!V.name || V.name.pet !== L.pet) V.name = { pet: L.pet, old: V.name ? V.name.old : String(P.Nickname || ""), level: "" };
   Object.assign(V.name, { code: V.on.code, crafter: V.on.crafter, until: 0, perm: false });
   keepName();
+  if (V.name.held) return;   // (a rule from another add-on keeps their name: the visor doesn't fight it)
   if (setNick(L.pet)) ctx.toChat("🌀 Your name's " + L.pet + " now. Anybody who says it takes you down.", "#a67fd4", true);
 }
 function setNick(n) {
   const P = W.Player; if (!P) return false;
   if (String(P.Nickname || "") === n) return true;
+  const pet = !!(V.name && n === V.name.pet);
+  if (pet) { const rule = nameRule(); if (rule) { failName(rule, true); return false; } }
   if (typeof W.CharacterSetNickname !== "function") { failName("the game won't take it"); return false; }
   let r = null; try { r = W.CharacterSetNickname(P, n); } catch (e) { r = "error"; }
   if (r) { if (n) failName(r === "NicknameLocked" ? "your owner keeps your name" : "the game won't take it"); return false; }
-  if (V.name && n === V.name.pet && V.name.failed) { V.name.failed = false; keepName(); }
+  if (pet) { V.name.setAt = Date.now(); if (V.name.failed) V.name.failed = false; keepName(); }
   return true;
 }
-function failName(why) {
+function failName(why, held) {
   if (!V.name || V.name.failed) return;
-  V.name.failed = true; keepName();
+  V.name.failed = true; if (held) V.name.held = true; keepName();
   ctx.toChat("🌀 The visor calls you " + V.name.pet + ", but your name in the room can't change: " + why + ". The farm's voice calls you it all the same, and it still takes you down.", "#a67fd4", true);
 }
 function nameAfter(was) {
@@ -1268,8 +1304,18 @@ function nameTick() {
   if (!wearing && !n.perm && !n.until) { nameAfter({ code: n.code, t: V.cache[n.code] || {}, deepest: "" }); return; }
   if (!wearing && !n.perm && n.until <= now) { giveName("🌀 " + n.pet + " slips off you, and your own name comes back."); return; }
   if (n.failed || String(P.Nickname || "") === n.pet) return;
+  // put back within seconds of the visor settin' it, with BC+ running: BC+'s name rule (above), and it wins
+  const fast = !!n.setAt && now - n.setAt < NAME_FAST_MS;
+  if (fast && bcpOn()) { failName("a BC+ rule keeps your name", true); return; }
   // they changed it back themselves
-  if (hardcore()) { if (now - V.nameAt > 15000) { V.nameAt = now; if (setNick(n.pet)) ctx.toChat("🌀 That isn't your name. You're " + n.pet + ".", "#a67fd4", true); } return; }
+  if (hardcore()) {
+    if (now - V.nameAt > 15000) {
+      V.nameAt = now; n.fastBack = fast ? (n.fastBack || 0) + 1 : 0;
+      if (n.fastBack >= 3) { failName("something else keeps your name", true); return; }
+      if (setNick(n.pet)) ctx.toChat("🌀 That isn't your name. You're " + n.pet + ".", "#a67fd4", true);
+    }
+    return;
+  }
   V.name = null; keepName();
   ctx.toChat("🌀 You take your own name back, and the visor lets go of it.", "#a67fd4", true);
 }

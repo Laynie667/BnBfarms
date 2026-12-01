@@ -63,6 +63,7 @@
       if (!s) continue;
       if (Date.now() >= s.until){ r.stocked = null; saveLedger(); whisper(r.mn, "🔓 Time's up, "+plainName(r.mn)+"! Out of the stocks you come, sugar."); continue; }
       const C = charFor(r.mn), pos = C && C.MapData && C.MapData.Pos, pt = spotFor("stocks");
+      if (hypnoAway(r.mn)) continue;   // (at the farm girl's side for a trance: put back after, 10uj-echs.js)
       if (pt && pos && (Math.abs(pos.X-pt.X) > 1 || Math.abs(pos.Y-pt.Y) > 1)){
         // the stocks hold you: straight back (and a word only if it worked: a game that won't let me move them, 05-map.js)
         if (teleport(r.mn, pt, false, true)) whisper(r.mn, "Uh-uh, back in the stocks you go, hon! "+Math.ceil((s.until-Date.now())/60000)+" minutes left.");

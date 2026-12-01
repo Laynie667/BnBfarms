@@ -121,6 +121,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(subs.length && subs.every((x) => ['good cow', 'empty'].includes(x)), 'subliminal words, up and gone, only the crafter\'s: ' + subs.slice(0, 3).join(', '));
   ok(chats.some((x) => x === '[Voice] Hear my voice, Moo.') && chats.some((x) => x === '[Voice] Up you come.'), '...in the farm\'s voice, filled in for them');
   ok(bot('visorDone').some((d) => d.code === code && d.level === 'deep' && d.session === 'For Visors') && Vis.visorState.done[code] === 1, 'a session done: counted on the visor, and the farm counts it toward their tiers');
+  // (Dec 1, Laynie: "Sometimes it grabs us really quick. I think atleast a 30 minutes to a hour would be good, unless
+  // triggered or some other means starts it": was 90 seconds)
+  const restLeft = (Vis.visorState.restUntil || 0) - Date.now(), restKept = JSON.parse(W.localStorage.getItem('fhc-visor-rest@500') || '{}');
+  ok(restLeft > 29 * 60000 && restLeft <= 60 * 60000 && restKept.until === Vis.visorState.restUntil, 'the next session waits 30 to 60 minutes, kept through a reload (' + Math.round(restLeft / 60000) + ' min)');
 
   // ── hardcore: locked till its sessions are done; the crafter or a keyholder can open it ──
   W.FarmhandDispensary = { hard: () => ({ on: true }), keyholders: () => [700] };

@@ -151,7 +151,7 @@
       if ((!r.benchOn && !b.trap) || limitBlocks(mn, "breed")){ unbench(mn, "off"); continue; }   // (a trap's pillory holds a test subject without ?bench on)
       if (b.until <= now){ unbench(mn, "time"); continue; }
       const C = charFor(mn), pos = C && C.MapData && C.MapData.Pos;
-      if (!pos || pos.X < 0) continue;
+      if (!pos || pos.X < 0 || hypnoAway(mn)) continue;   // (at the farm girl's side for a trance: put back after, 10uj-echs.js)
       if (Math.max(Math.abs(pos.X - b.X), Math.abs(pos.Y - b.Y)) > 1){
         if (now - (b.pullAt || 0) < 30000) continue;
         b.pullAt = now; saveLedger();

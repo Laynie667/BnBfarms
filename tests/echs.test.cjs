@@ -119,12 +119,27 @@ const near=(mn)=>{ const a=chars[0].MapData.Pos, b=chars.find(c=>c.MemberNumber=
   for (let i=0;i<60;i++){ await wait(250); if(!(W.__st().trapRuns&&W.__st().trapRuns.has(800))) break; }
   await wait(9500);
   ok(hyp(n,800).some(m=>m.type==='session-attempt'), 'the lantern reaches for their ECHS when it lets go');
-  // (Nov 23, #57, Crystal: the trance's "led along" fought the farm holdin' her in place, too full to move: teleportin' back and forth)
-  const pr=W.__prodOf(700); chars[4].MapData.Pos={X:30,Y:30}; pr.pin={X:30,Y:30,since:Date.now()};
-  P(700).hypno=true; const echsMap=W.__st().echs; if (echsMap) echsMap.delete(700);
+  // (Dec 1, Laynie: "need to bring them to the farm girl instead of moving her to them", then "Yes, they should go to her".
+  // Held by one of the farm's own holds (here a pen): it lets them go while she has them, they're brought to her side,
+  // and put back after. Before (Nov 23, #57, Crystal) she stepped over, because the hold hauled them back mid-trance.)
+  const pr=W.__prodOf(700); chars[4].MapData.Pos={X:30,Y:30}; pr.pin=null;
+  P(700).penned={until:Date.now()+3600000,X:30,Y:30,name:'the pen',by:260239};
+  P(700).hypno=true; P(700).hypRest=0; const echsMap=W.__st().echs; if (echsMap) echsMap.delete(700);
+  const bot0=Object.assign({},chars[0].MapData.Pos);
+  const moved=(k,X,Y)=>sent.slice(k).filter(([e,d])=>d&&d.Target===700&&((/MapViewTeleport/.test(d.Content||'')&&(X==null||JSON.stringify(d.Dictionary).includes('"X":'+X+',"Y":'+Y)))||(X==null&&d.Dictionary&&/lead/.test(JSON.stringify(d.Dictionary)))));
   await say(700,'?hypnotize me',700); n=sent.length; echs(700,{phase:'AttemptMade'}); await wait(400);
-  ok(!sent.slice(n).some(([e,d])=>d&&d.Target===700&&(/MapViewTeleport/.test(d.Content||'')||(d.Dictionary&&/lead/.test(JSON.stringify(d.Dictionary))))), 'too full to move: the trance leaves them where the farm\'s holdin\' them, no bein\' led off and put back');
-  ok(near(700), '...and the farm girl steps over to them for it instead');
+  ok(moved(n).length>=1 && chars[0].MapData.Pos.X===bot0.X && chars[0].MapData.Pos.Y===bot0.Y && W.__hypnoRest.away(700), 'penned: the pen lets them go while she has them, and they\'re brought to her side (she stays put)');
+  chars[4].MapData.Pos={X:bot0.X+1,Y:bot0.Y}; n=sent.length; W.__penTick(); await wait(200);
+  ok(!moved(n).length, '...and the pen doesn\'t haul them back while they\'re with her');
+  echs(700,{phase:'InductionInProgress'}); await wait(100); echs(700,{phase:'Hypnotized',depthBand:'lightly under'}); await wait(300);
+  n=sent.length; echs(700,{phase:'Idle'}); await wait(2200);
+  ok(moved(n,30,30).length>=1 && !W.__hypnoRest.away(700), 'once it\'s over, straight back where they were held');
+  ok(W.__hypnoRest.resting(700), '...and the farm girl rests a while before she starts another on them by herself');
+  // knotted (or hitched to a post, or in a trap): not the farm's holds to let go of, so she still steps over to them
+  W.__st().echs.delete(700); P(700).penned=null; pr.pin={X:30,Y:30,since:Date.now()}; pr.tieUntil=Date.now()+600000; pr.tiedTo=600; chars[4].MapData.Pos={X:30,Y:30};
+  await say(700,'?hypnotize me',700); n=sent.length; echs(700,{phase:'AttemptMade'}); await wait(400);
+  ok(!moved(n).length && near(700), 'knotted: nobody\'s pulled off a knot; the farm girl steps over to them instead');
+  echs(700,{phase:'Idle',refusedReason:'Not now.'}); pr.tieUntil=0; pr.tiedTo=0; pr.pin=null; await wait(200);
   // (Nov 24, #58, Crystal: "It says it will fade in a few minutes, but the trance doesn't fade": nobody left under with nothin' goin' on)
   const E58=W.__st().echs;
   E58.set(600,{phase:'Hypnotized',at:Date.now(),by:260239,underAt:Date.now()-6*60000});
@@ -139,6 +154,12 @@ const near=(mn)=>{ const a=chars[0].MapData.Pos, b=chars.find(c=>c.MemberNumber=
   n=sent.length; W.__echsLeftUnder(); await wait(600);
   ok(!hyp(n,600).some(m=>m.type==='session-wake'), '...and a session that\'s still runnin\' is never cut short');
   E58.delete(600);
+  // the rest (Dec 1): her own offer waits it out, and goes once it's over
+  P(600).hypno=true; P(600).echs={askedAt:0}; P(600).hypRest=Date.now()+30*60000; W.__st().echsTickAt=0;
+  await say(600,'?stats',400); n=sent.length; W.__echsTick(); await wait(300);
+  ok(!hyp(n,600).length, 'resting since her last session on them: her ECHS offer waits');
+  P(600).hypRest=0; W.__st().echsTickAt=0; n=sent.length; W.__echsTick(); await wait(300);
+  ok(hyp(n,600).some(m=>m.type==='session-attempt'), '...and goes once the rest is over');
   ok(!warns.some(w=>/echs|condition/i.test(w)), 'no errors: '+warns.filter(w=>/echs|condition/i.test(w)).slice(0,2).join(' | '));
   out(fails?'FAIL '+fails:'ALL OK'); process.exit(fails?1:0);
 })();

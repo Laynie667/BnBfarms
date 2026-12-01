@@ -97,7 +97,9 @@
   // so and the studio draws again in the next quiet moment till nothin's put off. window.__studioLazy: what each drawing did.
   // Off otherwise: the studio fits everything at once.)
   const lazyHere = /[?&]lazy\b/.test(location.search); window.__studioLazy = [];
-  const E = window.FarmBodyEngine({ S, bodyItem: (g) => bodyItem(g), setBody: (g, n) => setBody(g, n), redraw: () => bellyDraw(), picture: window.__studioLive ? picture : undefined, nipOpen: () => S.nipOpen || 0, store: fitsHere || undefined, lazy: lazyHere ? () => 24 : undefined });
+  // (?budget=96: keep only that many MB of fitted drawings, as the Companion does for everybody else in the room)
+  const budgetHere = Number((location.search.match(/[?&]budget=(\d+)/) || [])[1]) * 1e6 || undefined;
+  const E = window.FarmBodyEngine({ S, bodyItem: (g) => bodyItem(g), setBody: (g, n) => setBody(g, n), redraw: () => bellyDraw(), picture: window.__studioLive ? picture : undefined, nipOpen: () => S.nipOpen || 0, store: fitsHere || undefined, lazy: lazyHere ? () => 24 : undefined, budget: budgetHere });
   if (fitsHere) fitsHere.whenReady(() => { const o = fitsHere.learnedFor("studio"); if (o && E.learn(o)) bellyDraw(); setInterval(() => { try { const sig = E.learnedSig(); if (sig !== window.__studioLearned) { window.__studioLearned = sig; fitsHere.saveLearned("studio", E.learned()); } } catch (e) { /* fine */ } }, 5000); });
   window.__studioEngine = E;   // (for looking in from the console: how much it keeps, E.keptBytes())
   const { BELLY, FIT0, poseKey, fitNow, bellySkin, MOULD, mouldKey, mouldImg, edges, edgesOf, outline, bellyCover, bellyAuto, pieceSpan, bellyRows, mouldCanvas,

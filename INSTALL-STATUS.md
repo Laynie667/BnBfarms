@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.92.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.92.1** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.29.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,14 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Companion 0.92.1: big looks finish fitting in the background** Laynie, Dec 1: "with it on, the clothes render for her normal body, instead of our modified one. With it off, it fits fine, but then turning it back on, the clothes are still fitted to her normal body."
+  - Alexia, an R cup in a full outfit, needed 110 MB of fitted pieces. The Companion keeps 96 MB for each other player, and past that the oldest fits were thrown out, even ones her current look was using.
+  - Fitted all at once, that only meant every drawing of her fitted part of her clothes over again, which was slow. In the background, each round fitted a piece and the next round threw out an earlier one, so it never finished: the game's own clothes stayed on her, and she was drawn over and over for nothing (her /farmmem: drawn again 57 times, every drawing hers).
+  - Now the fits a person's current look uses are never thrown out to make room; only fits nothing is wearing go. A look can go up to twice the budget before anything it uses goes.
+  - As a backstop, if anybody's picture still hasn't finished after 30 seconds of background fitting, the Companion fits them all at once for the next five minutes. /farmmem counts it ("never finished so fitted all at once").
+  - Checked in the studio with the budget squeezed to 40 MB (an R cup, belly, catsuit, corset, harness, armbinder, gloves, pump, chastity bra, two tops and a dress): before, the page locked up fitting and throwing away; now it finishes. The studio takes `?budget=96` to try another player's budget.
+  - The drawing code changed, so everyone's saved fits start over once more.
 
 - **Companion 0.92.0: the drawn body fits clothes in the background** Laynie, Nov 30: "The fitting bodies in the background", then "let's do the background fitting as planned, and see how it works out".
   - Before, the first time somebody was drawn in a new look (walking in, changing, a trap putting gear on), every piece on them was fitted to the drawn breasts and belly then and there, and the page froze until it was done.

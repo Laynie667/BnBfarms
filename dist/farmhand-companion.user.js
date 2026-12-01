@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.92.0
+// @version      0.92.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8228,7 +8228,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.92.0";
+  var VERSION = "0.92.1";
 
   // shared/species.js
   var WORDS = {
@@ -10143,6 +10143,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       function keepIn(map, key3, v) {
         map.delete(key3);
         map.set(key3, v);
+        used2.add(storeKey(map, key3));
         if (v && typeof v.getContext === "function") {
           PERF.made++;
           trimSoon(v, map, key3);
@@ -10158,7 +10159,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       const storeKey = (map, key3) => (map === MOULD.out ? "M|" : "B|") + key3;
       function keptOf(map, key3) {
         let v = map.get(key3);
-        if (v !== void 0 || !ST) return v;
+        if (v !== void 0) {
+          used2.add(storeKey(map, key3));
+          return v;
+        }
+        if (!ST) return v;
         let r;
         try {
           r = ST.take(storeKey(map, key3));
@@ -10166,6 +10171,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           r = void 0;
         }
         if (r === void 0 || r === null) return void 0;
+        used2.add(storeKey(map, key3));
         if (r === false) {
           if (map === MOULD.out) {
             map.set(key3, false);
@@ -10288,22 +10294,25 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           return false;
         }
       }
+      const used2 = /* @__PURE__ */ new Set();
       function trim2() {
         const maps = [BREAST.out, MOULD.out];
         let total = 0;
         for (const m of maps) for (const x of m.values()) total += bytesOf(x);
-        while (total > BUDGET) {
-          let gone2 = false;
-          for (const m of maps) {
-            const k = m.keys().next();
-            if (k.done) continue;
-            total -= bytesOf(m.get(k.value));
-            m.delete(k.value);
-            gone2 = true;
-            if (total <= BUDGET) break;
-          }
-          if (!gone2) break;
-        }
+        const drop2 = (keep3, cap2) => {
+          if (total <= cap2) return;
+          const lists = maps.map((m) => [...m.keys()].filter((k) => !keep3 || !used2.has(storeKey(m, k))));
+          for (let i = 0; total > cap2 && (i < lists[0].length || i < lists[1].length); i++)
+            for (let j = 0; j < 2 && total > cap2; j++) {
+              const k = lists[j][i];
+              if (k === void 0 || !maps[j].has(k)) continue;
+              total -= bytesOf(maps[j].get(k));
+              maps[j].delete(k);
+            }
+        };
+        drop2(true, BUDGET);
+        drop2(false, BUDGET * 2);
+        used2.clear();
       }
       function keptBytes() {
         let t = 0;
@@ -13760,7 +13769,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var redraw = (soon) => {
     if (W5.Player) redrawMn(W5.Player.MemberNumber, soon);
   };
-  var DRAWING_STAMP = true ? "c4f4a3183a12" : "dev";
+  var DRAWING_STAMP = true ? "23eaf431eb70" : "dev";
   var fits = null;
   function fitStore() {
     if (fits !== null) return fits || null;
@@ -14098,7 +14107,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (p.slow.length) lines.push("  the slowest pieces: " + p.slow.map((s) => s.label + " on " + s.who + " " + s.ms + " ms" + (s.made ? ", drawn fresh" : "")).join(" \xB7 "));
     lines.push("  waited a frame: " + p.putOff + " times" + (p.kept.length ? " \xB7 keepin': " + p.kept.map(([who2, mb]) => who2 + " " + mb + " MB").join(", ") : ""));
     const fs = fitStoreStats();
-    lines.push("  fittin' in the background: " + (bgOn ? "on" + (W5.CurrentScreen === "ChatRoom" ? "" : " (not on this screen)") + " \xB7 last picture kept up " + BG.held + " times, drawn again " + BG.rounds + " times, shown part-done " + BG.part + ", let through after " + HOLD_MS / 1e3 + " s " + BG.let : "off (/farmfits bg on)"));
+    lines.push("  fittin' in the background: " + (bgOn ? "on" + (W5.CurrentScreen === "ChatRoom" ? "" : " (not on this screen)") + " \xB7 last picture kept up " + BG.held + " times, drawn again " + BG.rounds + " times, shown part-done " + BG.part + ", let through after " + HOLD_MS / 1e3 + " s " + BG.let + (BG.gaveUp ? ", never finished so fitted all at once " + BG.gaveUp : "") : "off (/farmfits bg on)"));
     lines.push("  saved fits: " + (fs.on ? fs.count + " saved (" + fs.mb + " MB), " + fs.taken + " used this time, " + fs.kept + " saved this time" + (fs.waiting ? ", " + fs.waiting + " waitin' to save" : "") : "off" + (fs.why ? ", " + fs.why : "")) + " \xB7 /farmfits clear starts them over");
     return lines.join("\n");
   }
@@ -14110,6 +14119,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   var LAZY_MS = 24;
   var HOLD_MS = 5e3;
+  var STUCK_MS = 3e4;
+  var GIVE_UP_MS = 3e5;
   var BG_KEY = "farmhand-fit-background";
   var lazyNow = null;
   var spare = null;
@@ -14120,11 +14131,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   var fullShown = /* @__PURE__ */ new WeakMap();
   var heldSince = /* @__PURE__ */ new WeakMap();
+  var stuckSince = /* @__PURE__ */ new WeakMap();
+  var noLazy = /* @__PURE__ */ new WeakMap();
   var rounds = /* @__PURE__ */ new Set();
-  var BG = { held: 0, rounds: 0, part: 0, let: 0 };
+  var BG = { held: 0, rounds: 0, part: 0, let: 0, gaveUp: 0 };
   var sheet = (c) => !!c && typeof c.getContext === "function" && c.width > 0 && c.height > 0;
   function lazyFor(C2) {
     if (!bgOn || W5.CurrentScreen !== "ChatRoom") return null;
+    if ((noLazy.get(C2) || 0) > Date.now()) return null;
     const E = engineOf(C2);
     return E && typeof E.lazyTally === "function" ? E : null;
   }
@@ -14187,9 +14201,20 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (ran && !unfinished) {
       fullShown.set(C2, true);
       heldSince.delete(C2);
+      stuckSince.delete(C2);
     } else if (ran && unfinished && !bg.old) {
       fullShown.set(C2, false);
       BG.part++;
+    }
+    if (unfinished && !stuckSince.has(C2)) stuckSince.set(C2, Date.now());
+    if (unfinished && Date.now() - stuckSince.get(C2) > STUCK_MS) {
+      stuckSince.delete(C2);
+      heldSince.delete(C2);
+      noLazy.set(C2, Date.now() + GIVE_UP_MS);
+      BG.gaveUp++;
+      warnSome("[Farmhand Companion] fitting in the background never finished, fitted all at once for a while:", nameOf(C2));
+      roundSoon(C2, 0);
+      return;
     }
     if (unfinished && t.put > 0) roundSoon(C2, 0);
     else if (unfinished && heldSince.has(C2)) roundSoon(C2, 400);
@@ -14225,7 +14250,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }
     return Object.assign({ on: bgOn }, BG);
   }
-  if (W5.__FARMHAND_TEST__) W5.__fitBackground = { BG, fullShown, heldSince, get spare() {
+  if (W5.__FARMHAND_TEST__) W5.__fitBackground = { BG, fullShown, heldSince, stuckSince, noLazy, get spare() {
     return spare;
   } };
   var spreadHooked = false;
@@ -27938,7 +27963,7 @@ wake: any
   var stuckUntil = /* @__PURE__ */ new Map();
   var PUT_MAX = 3;
   var PUT_WINDOW = 12e4;
-  var STUCK_MS = 6e5;
+  var STUCK_MS2 = 6e5;
   function farmGearLetGo(list2) {
     const m = letGo3();
     let n = 0;
@@ -27987,7 +28012,7 @@ wake: any
       if (next.some((b) => gearNameOf(b, mem) === g.name)) continue;
       const hist = (putAt.get(g.name) || []).filter((t) => now - t < PUT_WINDOW);
       if (hist.length >= PUT_MAX) {
-        stuckUntil.set(g.name, now + STUCK_MS);
+        stuckUntil.set(g.name, now + STUCK_MS2);
         putAt.delete(g.name);
         (did.stuck = did.stuck || []).push(g.name);
         continue;

@@ -512,7 +512,7 @@ window.FarmBodyEngine = function (host) {
     return { last: PERF.last, slow: slow.slice(0, 6), keptMB: Math.round(keptBytes() / 1e6), saved: PERF.saved, stored: !!ST };
   }
   function keepIn(map, key, v) {   // (not "put": draw() has its own put, the brush, and inside it that one wins)
-    map.delete(key); map.set(key, v);
+    map.delete(key); map.set(key, v); used.add(storeKey(map, key));
     if (v && typeof v.getContext === "function") { PERF.made++; trimSoon(v, map, key); }   // (cut to what's on it, just after)
     else if (v === false && ST && map === MOULD.out) { try { ST.keep(storeKey(map, key), false); } catch (e) { /* not saved, that's all */ } }   // (nothin' to grow: saved too, so it isn't worked out again)
     return v;
@@ -531,9 +531,10 @@ window.FarmBodyEngine = function (host) {
   const ST = host && host.store && typeof host.store.take === "function" && typeof host.store.keep === "function" ? host.store : null;
   const storeKey = (map, key) => (map === MOULD.out ? "M|" : "B|") + key;
   function keptOf(map, key) {
-    let v = map.get(key); if (v !== undefined || !ST) return v;
+    let v = map.get(key); if (v !== undefined) { used.add(storeKey(map, key)); return v; } if (!ST) return v;
     let r; try { r = ST.take(storeKey(map, key)); } catch (e) { r = undefined; }
     if (r === undefined || r === null) return undefined;
+    used.add(storeKey(map, key));
     if (r === false) { if (map === MOULD.out) { map.set(key, false); PERF.saved++; return false; } return undefined; }
     const t = r.cv; if (!t || !t.width || !t.height) return undefined;
     t.TX = r.tx || 0; t.TY = r.ty || 0; if (r.mx != null) { t.MX = r.mx; t.MY = r.my; } t.TRIM = true;
@@ -588,14 +589,25 @@ window.FarmBodyEngine = function (host) {
       MOULD.ver++; return true;
     } catch (e) { warnSome("[body] what was learned:", e); return false; }
   }
+  // WHAT THE LOOK SHE'S IN USES (Dec 1, Laynie: "with it on, the clothes render for her normal body, instead of our
+  // modified one. With it off, it fits fine"). Past the budget the oldest drawings went first, even the ones the look
+  // she's wearing right now was drawn with: an R cup in a full outfit is more than another player's 96 MB, so the next
+  // drawing threw out the first pieces of her own look and fitted them again. Fitted all at once that was only slow
+  // (every drawing of her fitted half her clothes over); fitted in the background, a piece or so at a time, it never got
+  // to the end, and her clothes stayed the game's. Now what the last drawing used is kept (used), and only what
+  // nothing's wearing goes, up to twice the budget; past that, the oldest go anyway, so the page can't fill up.
+  const used = new Set();
   function trim() {
     const maps = [BREAST.out, MOULD.out]; let total = 0;
     for (const m of maps) for (const x of m.values()) total += bytesOf(x);
-    while (total > BUDGET) {
-      let gone = false;
-      for (const m of maps) { const k = m.keys().next(); if (k.done) continue; total -= bytesOf(m.get(k.value)); m.delete(k.value); gone = true; if (total <= BUDGET) break; }
-      if (!gone) break;
-    }
+    const drop = (keep, cap) => {
+      if (total <= cap) return;
+      const lists = maps.map((m) => [...m.keys()].filter((k) => !keep || !used.has(storeKey(m, k))));
+      for (let i = 0; total > cap && (i < lists[0].length || i < lists[1].length); i++)
+        for (let j = 0; j < 2 && total > cap; j++) { const k = lists[j][i]; if (k === undefined || !maps[j].has(k)) continue; total -= bytesOf(maps[j].get(k)); maps[j].delete(k); }
+    };
+    drop(true, BUDGET); drop(false, BUDGET * 2);
+    used.clear();
   }
   function keptBytes() { let t = 0; for (const m of [BREAST.out, MOULD.out]) for (const x of m.values()) t += bytesOf(x); return t; }
   const BREAST = { band: {}, solid: {}, tuck: true, on: {}, free: true, holds: {}, holdSig: "", wear: {}, dress: true, cover: new Map(), cup: null, full: 1, hang: 1, apart: 1, x: 0, y: 0, nip: 1, nipY: 0, nipX: 0, cv: null, cvKey: "", halves: new Map(), out: new Map() };

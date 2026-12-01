@@ -25,6 +25,13 @@ const FL = JSON.parse(fs.readFileSync(path.join(__dirname, "../shared/farm-look.
   ok(/learning\(\); clearTimeout\(MOULD\.t\)/.test(eng) && (eng.match(/learning\(\);/g) || []).length === 3, "a piece still being learned (a layer seen the first time) holds the fitting back");
   ok(/if \(!e\.ok && !e\.bad && LAZY\.on\) LAZY\.waiting\+\+/.test(eng) && /if \(LAZY\.on\) LAZY\.waiting\+\+;   \/\/ \(her skin/.test(eng), "...and so does a picture still on its way, and her skin's colour");
   ok(/finally \{ LAZY\.on = false; pixelsDone\(\); \}/.test(eng), "it's only ever on during the drawing");
+  // (Dec 1, Alexia, an R cup: her look needed 110 MB of fits and another player gets 96, so each drawing threw out the
+  // first pieces of her own look and the fitting never got to the end. Checked in the studio, ?lazy&budget=40: it
+  // locked up fitting and throwing away before, and finishes now.)
+  ok(/let v = map\.get\(key\); if \(v !== undefined\) \{ used\.add\(storeKey\(map, key\)\); return v; \}/.test(eng) && /map\.delete\(key\); map\.set\(key, v\); used\.add\(storeKey\(map, key\)\);/.test(eng),
+    "what each drawing uses of the kept fits is marked (found, saved or made)");
+  ok(/drop\(true, BUDGET\); drop\(false, BUDGET \* 2\);\s*used\.clear\(\);/.test(eng) && /filter\(\(k\) => !keep \|\| !used\.has\(storeKey\(m, k\)\)\)/.test(eng),
+    "...and past the budget, the look she's in is kept: only what nothin's wearing goes (up to twice the budget)");
   ok(/lazy: lazyHere \? \(\) => 24 : undefined/.test(fs.readFileSync(path.join(__dirname, "../studio/web/studio.js"), "utf8")), "the studio tries it with ?lazy, and fits everything at once without");
 
   // ── the Companion ──
@@ -99,6 +106,14 @@ const FL = JSON.parse(fs.readFileSync(path.join(__dirname, "../shared/farm-look.
   const p2 = a.Canvas; draws = false; said = { drew: false, put: 0, waiting: 0 }; w.CharacterLoadCanvas(a); draws = true;
   ok(a.Canvas === p2, "the game drew nothin': her last picture stays up, not an empty sheet");
 
+  // never finishin', whatever the reason: past 30 seconds she's fitted all at once for a while
+  BGx.stuckSince.set(a, Date.now() - 31000); a.MustDraw = false;
+  await draw(a, { put: 3 });
+  ok(BGx.BG.gaveUp === 1 && (BGx.noLazy.get(a) || 0) > Date.now() + 200000, "still unfinished after 30 seconds: she's fitted all at once for the next five minutes");
+  await wait(80); ok(a.MustDraw === true, "...and drawn again right away, all at once");
+  await draw(a, { put: 3 }); ok(a.Canvas.built === n && !BGx.stuckSince.has(a), "...so the drawing goes straight onto her picture, nothin' held back");
+  BGx.noLazy.delete(a); await draw(a, {});
+
   // the wardrobe: all at once, as before
   w.CurrentScreen = "Appearance"; const p3 = a.Canvas;
   await draw(a, { put: 3 }); ok(a.Canvas === p3 && a.Canvas.built === n, "in the wardrobe it's drawn straight onto her picture, nothin' kept back");
@@ -114,5 +129,6 @@ const FL = JSON.parse(fs.readFileSync(path.join(__dirname, "../shared/farm-look.
   local.length = 0; cmds.find((c) => c.Tag === "farmmem").Action("");
   const mem = local.join("\n");
   ok(/fittin' in the background: on · last picture kept up \d+ times, drawn again \d+ times/.test(mem), "/farmmem: how often a picture was kept up and drawn again (" + ((mem.match(/fittin' in the background:[^\n]*/) || [""])[0]) + ")");
+  ok(/never finished so fitted all at once 1/.test(mem), "...and how often somebody never finished and was fitted all at once");
   out(fails ? "\n❌ " + fails + " failed" : "\n✅ all good"); process.exit(fails ? 1 : 0);
 })();

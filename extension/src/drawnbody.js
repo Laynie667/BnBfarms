@@ -431,7 +431,7 @@ export function drawnBodyPerfText() {
   if (p.slow.length) lines.push("  the slowest pieces: " + p.slow.map((s) => s.label + " on " + s.who + " " + s.ms + " ms" + (s.made ? ", drawn fresh" : "")).join(" · "));
   lines.push("  waited a frame: " + p.putOff + " times" + (p.kept.length ? " · keepin': " + p.kept.map(([who, mb]) => who + " " + mb + " MB").join(", ") : ""));
   const fs = fitStoreStats();
-  lines.push("  fittin' in the background: " + (bgOn ? "on" + (W.CurrentScreen === "ChatRoom" ? "" : " (not on this screen)") + " · last picture kept up " + BG.held + " times, drawn again " + BG.rounds + " times, shown part-done " + BG.part + ", let through after " + (HOLD_MS / 1000) + " s " + BG.let : "off (/farmfits bg on)"));
+  lines.push("  fittin' in the background: " + (bgOn ? "on" + (W.CurrentScreen === "ChatRoom" ? "" : " (not on this screen)") + " · last picture kept up " + BG.held + " times, drawn again " + BG.rounds + " times, shown part-done " + BG.part + ", let through after " + (HOLD_MS / 1000) + " s " + BG.let + (BG.gaveUp ? ", never finished so fitted all at once " + BG.gaveUp : "") : "off (/farmfits bg on)"));
   lines.push("  saved fits: " + (fs.on ? fs.count + " saved (" + fs.mb + " MB), " + fs.taken + " used this time, " + fs.kept + " saved this time" + (fs.waiting ? ", " + fs.waiting + " waitin' to save" : "") : "off" + (fs.why ? ", " + fs.why : "")) + " · /farmfits clear starts them over");
   return lines.join("\n");
 }
@@ -450,14 +450,19 @@ export function drawnBodyPerfTick() { const n = builds.filter((x) => x.at > perf
 // of it each time. A picture held back past HOLD_MS goes through as it is. In the wardrobe, or anywhere that isn't a
 // chat room, it's all fitted at once, as before, so what you change there shows straight away.
 // /farmfits bg off turns it off on this computer, /farmfits bg on back on.
-const LAZY_MS = 24, HOLD_MS = 5000, BG_KEY = "farmhand-fit-background";
+// (Dec 1, Laynie: "with it on, the clothes render for her normal body, instead of our modified one". Alexia, an R cup:
+// her look never finished fitting, so the game's clothes showed on her, and she was drawn again and again for nothin'.
+// The engine keeps what her look uses now. And whatever else might ever keep somebody from finishing: past STUCK_MS
+// still unfinished, they're fitted all at once instead, for GIVE_UP_MS.)
+const LAZY_MS = 24, HOLD_MS = 5000, STUCK_MS = 30000, GIVE_UP_MS = 300000, BG_KEY = "farmhand-fit-background";
 let lazyNow = null, spare = null, bgOn = true;
 try { bgOn = LS.getItem(BG_KEY) !== "0"; } catch (e) { /* on */ }   // (the computer's, not an account's: acct.js DEVICE)
-const fullShown = new WeakMap(), heldSince = new WeakMap(), rounds = new Set();
-const BG = { held: 0, rounds: 0, part: 0, let: 0 };
+const fullShown = new WeakMap(), heldSince = new WeakMap(), stuckSince = new WeakMap(), noLazy = new WeakMap(), rounds = new Set();
+const BG = { held: 0, rounds: 0, part: 0, let: 0, gaveUp: 0 };
 const sheet = (c) => !!c && typeof c.getContext === "function" && c.width > 0 && c.height > 0;
 function lazyFor(C) {
   if (!bgOn || W.CurrentScreen !== "ChatRoom") return null;
+  if ((noLazy.get(C) || 0) > Date.now()) return null;
   const E = engineOf(C); return E && typeof E.lazyTally === "function" ? E : null;
 }
 // one spare pair of sheets, the size of the game's, passed back and forth
@@ -489,8 +494,14 @@ function bgEnd(C, bg) {
       if (unfinished) { BG.held++; if (!heldSince.has(C)) heldSince.set(C, Date.now()); }
     } else spare = bg.old;
   }
-  if (ran && !unfinished) { fullShown.set(C, true); heldSince.delete(C); }
+  if (ran && !unfinished) { fullShown.set(C, true); heldSince.delete(C); stuckSince.delete(C); }
   else if (ran && unfinished && !bg.old) { fullShown.set(C, false); BG.part++; }   // (what's done so far shows: no picture to keep up)
+  if (unfinished && !stuckSince.has(C)) stuckSince.set(C, Date.now());
+  if (unfinished && Date.now() - stuckSince.get(C) > STUCK_MS) {   // never finishin': all at once for a while, and right now
+    stuckSince.delete(C); heldSince.delete(C); noLazy.set(C, Date.now() + GIVE_UP_MS); BG.gaveUp++;
+    warnSome("[Farmhand Companion] fitting in the background never finished, fitted all at once for a while:", nameOf(C));
+    roundSoon(C, 0); return;
+  }
   // (only waitin' on a picture: its loading brings them round, and this, while their last picture's held up, in case it
   // doesn't. Not past that: a picture that never comes would have them drawn again every moment for nothin'.)
   if (unfinished && t.put > 0) roundSoon(C, 0);
@@ -507,7 +518,7 @@ export function fitBackground(on) {
   if (on != null) { bgOn = !!on; try { LS.setItem(BG_KEY, bgOn ? "1" : "0"); } catch (e) { /* fine */ } }
   return Object.assign({ on: bgOn }, BG);
 }
-if (W.__FARMHAND_TEST__) W.__fitBackground = { BG, fullShown, heldSince, get spare() { return spare; } };
+if (W.__FARMHAND_TEST__) W.__fitBackground = { BG, fullShown, heldSince, stuckSince, noLazy, get spare() { return spare; } };
 
 // every drawing of a person, timed, and spread out (above), and fitted in the background (just above). Its own guard:
 // hook() below tries again if any of its hooks fails, and this one must only ever go in once.

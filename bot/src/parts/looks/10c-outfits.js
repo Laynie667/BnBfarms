@@ -181,7 +181,7 @@
     if (m.answer === "worn"){
       audit(mn, "OUTFIT_WORN", String(m.slot||""));
       { const r = rec(mn); if (r && r.outfitOwed && r.outfitOwed.slot === String(m.slot||"")){ r.outfitOwed = null; r.contractDressedAt = Date.now(); r.contractSlot = String(m.slot||""); saveLedger(); } }
-      if (onMap(mn)) emote("👗 "+plainName(mn)+" changes into "+(String(m.slot||"").startsWith("uniform:") ? "their farm uniform" : /^farm:/.test(String(m.slot||"")) && farmName(String(m.slot)) ? "the "+farmName(String(m.slot)) : "their farm outfit")+(m.locks ? ", and the padlocks click shut" : "")+".");
+      if (onMap(mn)) emote("👗 "+plainName(mn)+(String(m.slot||"").startsWith("sub:") ? " tries on an outfit somebody sent the farm" : " changes into "+(String(m.slot||"").startsWith("uniform:") ? "their farm uniform" : /^farm:/.test(String(m.slot||"")) && farmName(String(m.slot)) ? "the "+farmName(String(m.slot)) : "their farm outfit"))+(m.locks ? ", and the padlocks click shut" : "")+".");   // (sub: a submission, tried on: 10q2-submissions.js)
     } else if (m.answer === "declined") audit(mn, "OUTFIT_DECLINED", String(m.slot||""));
     else if (m.answer === "back") audit(mn, "OUTFIT_BACK", "");
     else if (m.answer === "failed"){

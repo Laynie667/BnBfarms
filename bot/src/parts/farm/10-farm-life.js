@@ -42,6 +42,7 @@
       for (const m of stock) sound(m, "bell");
       announce("🔔 Soo-eee! Feedin' time"+(w.indoors ? ", in the barn on account of the weather" : " at the trough")+". Come and get it, sweeties!");
       if (pt) for (const m of stock) teleport(m, pt, false);
+      try { if (stock.length) subSay("feeding", stock[Math.floor(Math.random()*stock.length)]); } catch(e){ /* only a line */ }   // (now and then a line a player wrote for feedin' time: 10q2-submissions.js)
     }
     // curfew starts / ends
     const cur = inCurfew();

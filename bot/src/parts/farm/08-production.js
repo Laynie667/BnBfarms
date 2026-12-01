@@ -1037,6 +1037,7 @@
         sound(mn, "unlatch");   // the cups let go
         if (st.got.m + st.got.s > 0) later(() => earnRibbons(mn, CFG.RIBBONS_FOR.stall, "a full session in the milkin' stall"), 3000);
         if (st.got.m + st.got.s > 0) { try { addonsEmit("milked", mn, st.got.m + st.got.s); } catch(e){ warn("milked:", e); } }   // (Conditioning: a milkin' feeds the farm's pull)
+        try { subSay("milking", mn); } catch(e){ /* only a line */ }   // (now and then a line a player wrote for the stalls: 10q2-submissions.js)
         const R = CFG.PROD.STALL_REST_MIN; p.stallRest = now + (R[0] + Math.random()*(R[1]-R[0]))*60000;
         if (st.got.m + st.got.s > 0){
           privateTo(mn, (st.kind === "cock" ? "🐂 " : "🥛 ")+stallBeat(mn, st, true), "emote");

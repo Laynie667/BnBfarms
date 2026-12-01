@@ -459,6 +459,16 @@ const api = {
     return !!r.ok;
   },
   decline(o) { toBot("outfitAnswer", { answer: "declined", slot: o.slot }); },
+  // SUBMISSIONS (Dec 1): an outfit, a craft, a trap idea or lines, to the farm girl for the proprietors (submit.js,
+  // views/submit.js); and a proprietor tryin' a submitted outfit on (the Dashboard's 📬 Submissions)
+  submit(m) {
+    if (!botHere()) return false;
+    if (!st.welcomed) hello();
+    toBot("submit", m);
+    st.panel.add("📬 Sent to the farm: " + (m.title || m.kind) + ". The proprietors look at every one before it's used.", "mine");
+    return true;
+  },
+  subWear(id) { if (!botHere()) return false; toBot("subWear", { id: Number(id) || 0 }); return true; },
   // Say it: their words straight to the farm (or to staff) as a hidden message, so no gag, speech rule or trance
   // rewrites them on the way (Laynie, Oct 23: "speech impaired pets need a guaranteed way to be able to say what they need to say")
   say(text, to) {

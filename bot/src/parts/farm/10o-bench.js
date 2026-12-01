@@ -122,6 +122,7 @@
     saveLedger(); audit(by || CFG.BOT_MEMBER, "BENCH", mn+" "+name+" "+mins+"m"+(why ? " ("+why+")" : ""));
     teleport(mn, { X: s.X, Y: s.Y }, true);
     later(() => { if (benchedNow(mn)) emote("🪵 "+benchFill(benchLine("on", BENCH_LINES.on), { t: plainName(mn) }), mn); }, 2500);
+    later(() => { try { if (benchedNow(mn)) subSay("bench", mn); } catch(e){ /* only a line */ } }, 3500);   // (now and then a line a player wrote for the bench: 10q2-submissions.js)
     tell(mn, "🪵 You're on the use bench for "+mins+" minutes, sugar"+(by && by !== CFG.BOT_MEMBER && by !== mn ? ", courtesy of "+plainName(by) : "")+
              ". Anybody standin' by can use you. Wander off and I'll strap you back down. Your safeword (or ?bench off) ends it right away.");
     syncCompanions(true);

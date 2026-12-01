@@ -430,6 +430,7 @@
     r.penned = { until: Date.now() + mins*60000, X: s.X, Y: s.Y, name, by: by || CFG.BOT_MEMBER };
     saveLedger(); audit(by || CFG.BOT_MEMBER, "PEN", mn+" "+name+" "+mins+"m");
     if (onMap(mn)) teleport(mn, { X: s.X, Y: s.Y }, true);
+    try { if (where !== "milking") subSay("pen", mn); } catch(e){ /* only a line */ }   // (now and then a line a player wrote for the pens: 10q2-submissions.js)
     tell(mn, (where === "milking" ? "🥛 Strapped into the milkin' stall" : "🚧 Penned up at "+name)+" for "+mins+" minutes, sugar. Wander off and I'll fetch you right back. Your safeword opens the gate.");
     return name;
   }

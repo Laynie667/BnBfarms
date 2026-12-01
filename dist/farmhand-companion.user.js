@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.93.0
+// @version      0.94.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -5805,8 +5805,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     g.arc(x, y, s * 0.18, 0, Math.PI * 2);
     g.fill();
   }
-  function shield(g, cx, cy, W26, H2) {
-    const t = cy - H2 / 2, L = cx - W26 / 2, R = cx + W26 / 2;
+  function shield(g, cx, cy, W27, H2) {
+    const t = cy - H2 / 2, L = cx - W27 / 2, R = cx + W27 / 2;
     g.beginPath();
     g.moveTo(L + 14, t);
     g.lineTo(R - 14, t);
@@ -6668,9 +6668,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       auto: "loads",
       sample: { n: 23 },
       draw: (g, w, h2, V2) => {
-        const x0 = 94, y0 = 12, W26 = 192, H2 = 226;
+        const x0 = 94, y0 = 12, W27 = 192, H2 = 226;
         g.lineWidth = 3;
-        g.strokeRect(x0, y0, W26, H2);
+        g.strokeRect(x0, y0, W27, H2);
         const L = (t, size2, bold, yy, right) => {
           g.font = (bold ? "900 " : "") + size2 + "px Arial";
           g.textAlign = "left";
@@ -6678,20 +6678,20 @@ One of mods you are using is using an old version of SDK. It will work for now b
           g.fillText(t, x0 + 8, yy);
           if (right != null) {
             g.textAlign = "right";
-            g.fillText(right, x0 + W26 - 8, yy);
+            g.fillText(right, x0 + W27 - 8, yy);
           }
         };
         L("Breeding Facts", 21, true, y0 + 21);
-        g.fillRect(x0 + 6, y0 + 37, W26 - 12, 1.5);
+        g.fillRect(x0 + 6, y0 + 37, W27 - 12, 1.5);
         L("Serving size", 12, false, y0 + 49, "1 load");
         L("Servings per day", 12, false, y0 + 64, "as many as fit");
-        g.fillRect(x0 + 6, y0 + 75, W26 - 12, 8);
+        g.fillRect(x0 + 6, y0 + 75, W27 - 12, 8);
         L("Amount per serving", 11, true, y0 + 93);
         L("Loads taken", 21, true, y0 + 113, String(V2.n));
-        g.fillRect(x0 + 6, y0 + 126, W26 - 12, 4);
+        g.fillRect(x0 + 6, y0 + 126, W27 - 12, 4);
         [["Cum", "100%"], ["Seed that took", "100%"], ["Holes open", "3"], ["Dignity", "0%"]].forEach(([a, b], i) => {
           L(a, 12, i < 2, y0 + 142 + i * 17, b);
-          g.fillRect(x0 + 6, y0 + 151 + i * 17, W26 - 12, 1);
+          g.fillRect(x0 + 6, y0 + 151 + i * 17, W27 - 12, 1);
         });
         L("* bred fresh at B&B Farm", 10, false, y0 + 214);
       }
@@ -7219,8 +7219,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return out;
   }
-  function drawCard(W26, d, V2) {
-    doc = W26.document;
+  function drawCard(W27, d, V2) {
+    doc = W27.document;
     const c = mk(), g = c.getContext("2d");
     g.fillStyle = INK2;
     g.strokeStyle = INK2;
@@ -7248,7 +7248,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var cache = /* @__PURE__ */ new Map();
   var CACHE_MAX = 80;
-  function picture(W26, d, m, layer, V2) {
+  function picture(W27, d, m, layer, V2) {
     const key3 = d.name + "|" + JSON.stringify(V2);
     let set2 = cache.get(key3);
     if (set2) {
@@ -7257,30 +7257,30 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return set2[layer] || null;
     }
     if (d.logo && !IMG.letters) return null;
-    const base2 = drawCard(W26, d, V2), parts2 = layersOf(base2, m);
+    const base2 = drawCard(W27, d, V2), parts2 = layersOf(base2, m);
     set2 = {};
     for (const [n, c] of Object.entries(parts2)) set2[n] = shrink(c, m.box, m.s).toDataURL("image/png");
     cache.set(key3, set2);
     while (cache.size > CACHE_MAX) {
       const old = cache.keys().next().value, os = cache.get(old);
       cache.delete(old);
-      for (const u of Object.values(os)) forget(W26, u);
+      for (const u of Object.values(os)) forget(W27, u);
     }
     return set2[layer] || null;
   }
-  function forget(W26, url) {
+  function forget(W27, url) {
     try {
-      const m = W26.GLDrawImageCache;
+      const m = W27.GLDrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const m = W26.DrawImageCache;
+      const m = W27.DrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const gl = W26.GLDrawCanvas && W26.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
+      const gl = W27.GLDrawCanvas && W27.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
       if (t) {
         if (t.texture) gl.deleteTexture(t.texture);
         tc.delete(url);
@@ -7384,19 +7384,19 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function draw() {
     if (box) box.replaceChildren(...view().flat().filter(Boolean));
   }
-  function openInkPanel(W26, a) {
-    Wd = W26;
+  function openInkPanel(W27, a) {
+    Wd = W27;
     api = a;
     close();
-    if (!W26.document.getElementById("fi-style")) {
-      const s = W26.document.createElement("style");
+    if (!W27.document.getElementById("fi-style")) {
+      const s = W27.document.createElement("style");
       s.id = "fi-style";
       s.textContent = CSS;
-      W26.document.head.appendChild(s);
+      W27.document.head.appendChild(s);
     }
-    box = W26.document.createElement("div");
+    box = W27.document.createElement("div");
     box.id = "fi-panel";
-    W26.document.body.appendChild(box);
+    W27.document.body.appendChild(box);
     draw();
     return true;
   }
@@ -7509,9 +7509,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       Asset: ink_designs_default.groups[picKind(slot)].map((a) => Object.assign(assetDef(a), { Left: Math.round(cx - a.w / 2), Top: Math.round(cy - a.h / 2) }))
     };
   }
-  function describe(W26) {
+  function describe(W27) {
     for (const slot of ALL_SLOTS) {
-      const G = W26.AssetGroupMap && W26.AssetGroupMap.get(slot);
+      const G = W27.AssetGroupMap && W27.AssetGroupMap.get(slot);
       if (!G) continue;
       G.Description = SLOT_NAMES[slot];
       for (const A of G.Asset || []) {
@@ -7520,32 +7520,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }
   }
-  var gameReady = (W26) => typeof W26.AssetGroupAdd === "function" && typeof W26.AssetAdd === "function" && W26.AssetGroupMap && W26.AssetGroupMap.size > 30;
-  function addSlots(W26) {
+  var gameReady = (W27) => typeof W27.AssetGroupAdd === "function" && typeof W27.AssetAdd === "function" && W27.AssetGroupMap && W27.AssetGroupMap.size > 30;
+  function addSlots(W27) {
     let added = false;
     for (const slot of ALL_SLOTS) {
-      if (W26.AssetGroupMap.has(slot)) continue;
-      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W26.AssetGroupAdd("Female3DCG", def);
-      for (const a of def.Asset) W26.AssetAdd(G, a, W26.AssetFemale3DCGExtended || {}, def);
+      if (W27.AssetGroupMap.has(slot)) continue;
+      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W27.AssetGroupAdd("Female3DCG", def);
+      for (const a of def.Asset) W27.AssetAdd(G, a, W27.AssetFemale3DCGExtended || {}, def);
       added = true;
     }
-    describe(W26);
+    describe(W27);
     return added;
   }
   var itemIn = (C2, slot) => C2 && Array.isArray(C2.Appearance) ? C2.Appearance.find((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot) : null;
   var whoOf = (C2) => ({ num: C2 && C2.MemberNumber, owner: C2 && C2.Ownership && typeof C2.Ownership.Name === "string" ? C2.Ownership.Name : "" });
-  function liveSrc(W26, C2, slot, name, layer) {
+  function liveSrc(W27, C2, slot, name, layer) {
     const d = LIVE_BY[name], m = MANIFEST[name], it = itemIn(C2, slot);
     if (!d || !m || !it || it.Asset.Name !== name) return null;
     try {
-      return picture(W26, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C2)));
+      return picture(W27, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C2)));
     } catch (e) {
       console.warn("[Farm ink] couldn't draw " + name, e);
       return null;
     }
   }
-  function wornLive(W26) {
-    const P5 = W26.Player, out = [];
+  function wornLive(W27) {
+    const P5 = W27.Player, out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
       const it = itemIn(P5, slot);
       if (it && isLive(it.Asset.Name)) out.push({ slot, name: it.Asset.Name, item: it });
@@ -7553,8 +7553,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return out;
   }
   var lastWrite = {};
-  function write(W26, slot, values, now2) {
-    const it = itemIn(W26.Player, slot);
+  function write(W27, slot, values, now2) {
+    const it = itemIn(W27.Player, slot);
     if (!it || !kindOf(slot)) return false;
     const cur = it.Property && it.Property.FarmInk || {}, merged = Object.assign({}, cur, values);
     for (const k of Object.keys(merged)) if (merged[k] == null) delete merged[k];
@@ -7564,17 +7564,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const since2 = Date.now() - (lastWrite[slot] || 0);
     if (!now2 && since2 < 6e4) {
       clearTimeout(retry[slot]);
-      retry[slot] = setTimeout(() => refreshAuto(W26), 60500 - since2);
+      retry[slot] = setTimeout(() => refreshAuto(W27), 60500 - since2);
       return false;
     }
     lastWrite[slot] = Date.now();
     it.Property = Object.assign({}, it.Property, { FarmInk: next });
     try {
-      if (typeof W26.CharacterRefresh === "function") W26.CharacterRefresh(W26.Player);
+      if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(W27.Player);
     } catch (e) {
     }
     try {
-      if (typeof W26.ChatRoomCharacterItemUpdate === "function") W26.ChatRoomCharacterItemUpdate(W26.Player, slot);
+      if (typeof W27.ChatRoomCharacterItemUpdate === "function") W27.ChatRoomCharacterItemUpdate(W27.Player, slot);
     } catch (e) {
     }
     return true;
@@ -7583,17 +7583,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var counts = {};
   var mine = {};
   var DAY = 864e5;
-  var cumKey = (W26) => "farmink-lastcum-" + (W26.Player && W26.Player.MemberNumber);
-  function daysDenied(W26) {
+  var cumKey = (W27) => "farmink-lastcum-" + (W27.Player && W27.Player.MemberNumber);
+  function daysDenied(W27) {
     let t = 0;
     try {
-      t = Number(W26.localStorage.getItem(cumKey(W26))) || 0;
+      t = Number(W27.localStorage.getItem(cumKey(W27))) || 0;
     } catch (e) {
     }
     return t ? Math.max(0, Math.floor((Date.now() - t) / DAY)) : 0;
   }
-  function autoOf(W26, auto) {
-    if (auto === "denied") return { n: daysDenied(W26) };
+  function autoOf(W27, auto) {
+    if (auto === "denied") return { n: daysDenied(W27) };
     const c = counts[auto];
     if (auto === "studs") return c && Array.isArray(c.list) ? { list: c.list, more: c.more || null } : null;
     if (auto === "scores") return Array.isArray(c) ? { rows: c } : null;
@@ -7605,12 +7605,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     return typeof c === "number" ? { n: c } : null;
   }
-  function refreshAuto(W26) {
-    for (const { slot, name, item } of wornLive(W26)) {
+  function refreshAuto(W27) {
+    for (const { slot, name, item } of wornLive(W27)) {
       const d = LIVE_BY[name], own = item.Property && item.Property.FarmInk;
       if (!d.auto || own && own.manual) continue;
-      const v = autoOf(W26, d.auto);
-      if (v) write(W26, slot, v);
+      const v = autoOf(W27, d.auto);
+      if (v) write(W27, slot, v);
     }
   }
   var HEALED = { BrandEdge: [150, 96, 88], Brand: [226, 184, 172], BrandShine: [246, 226, 218] };
@@ -7645,7 +7645,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.farm === "string" ? f.farm : null;
   };
-  var doneKey = (W26) => "farmink-done-" + (W26.Player && W26.Player.MemberNumber);
+  var doneKey = (W27) => "farmink-done-" + (W27.Player && W27.Player.MemberNumber);
   var KEEP_AGAIN = 20 * 36e5;
   function cleanEntry(e) {
     if (!e || typeof e !== "object" || typeof e.id !== "string" || !/^[\w:.-]{1,48}$/.test(e.id)) return null;
@@ -7658,21 +7658,21 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const color = Array.isArray(e.color) ? e.color.filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8) : null;
     return { id: e.id, slot, design: e.design, at: n(e.at, 4e12), heal: n(e.heal, 60 * DAY), fade: n(e.fade, 60 * DAY) || FADE_OF[e.design] || 0, keep: !!e.keep, color: color && color.length ? color : null, values: e.values && typeof e.values === "object" ? e.values : null };
   }
-  function farmInkSync(W26, list2, on3, now2, opts) {
+  function farmInkSync(W27, list2, on3, now2, opts) {
     const hard = !!(opts && opts.hard);
-    const P5 = W26.Player;
-    if (!P5 || !Array.isArray(P5.Appearance) || !Array.isArray(list2) || typeof W26.InventoryWear !== "function") return null;
+    const P5 = W27.Player;
+    if (!P5 || !Array.isArray(P5.Appearance) || !Array.isArray(list2) || typeof W27.InventoryWear !== "function") return null;
     now2 = now2 || Date.now();
     const want = on3 ? list2.map(cleanEntry).filter(Boolean) : [], ids = new Set(want.map((e) => e.id)), out = { put: [], off: [], full: [], taken: [], marked: [] }, changed2 = [];
     let done = {};
     try {
-      done = JSON.parse(W26.localStorage.getItem(doneKey(W26))) || {};
+      done = JSON.parse(W27.localStorage.getItem(doneKey(W27))) || {};
     } catch (e) {
       done = {};
     }
     const remove = (slot) => {
       try {
-        if (typeof W26.InventoryRemove === "function") W26.InventoryRemove(P5, slot, false);
+        if (typeof W27.InventoryRemove === "function") W27.InventoryRemove(P5, slot, false);
         else P5.Appearance = P5.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
       } catch (e) {
         return false;
@@ -7719,7 +7719,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (itemIn(P5, slot)) remove(slot);
       const kind = picKind(slot), color = e.color || LAYERS_OF[kind + ":" + e.design] || "Default";
       try {
-        W26.InventoryWear(P5, e.design, slot, color, 0, P5.MemberNumber, null, false);
+        W27.InventoryWear(P5, e.design, slot, color, 0, P5.MemberNumber, null, false);
       } catch (err) {
         continue;
       }
@@ -7734,29 +7734,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     for (const k of Object.keys(done)) if (!ids.has(k) && now2 - done[k] > 60 * DAY) delete done[k];
     try {
-      W26.localStorage.setItem(doneKey(W26), JSON.stringify(done));
+      W27.localStorage.setItem(doneKey(W27), JSON.stringify(done));
     } catch (e) {
     }
     if (changed2.length) {
       try {
-        if (typeof W26.CharacterRefresh === "function") W26.CharacterRefresh(P5);
+        if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(P5);
       } catch (e) {
       }
       try {
-        if (typeof W26.ChatRoomCharacterUpdate === "function") W26.ChatRoomCharacterUpdate(P5);
+        if (typeof W27.ChatRoomCharacterUpdate === "function") W27.ChatRoomCharacterUpdate(P5);
       } catch (e) {
       }
     }
     return out;
   }
-  var farmBrandWorn = (W26) => {
-    const id = farmOf(itemIn(W26.Player, BRAND_SLOT));
+  var farmBrandWorn = (W27) => {
+    const id = farmOf(itemIn(W27.Player, BRAND_SLOT));
     return !!(id && /^brand:/.test(id));
   };
   var DOSED_ONLY = /* @__PURE__ */ new Set(["GlowSlutGlowInk"]);
-  var dosed = (W26, C2) => {
+  var dosed = (W27, C2) => {
     try {
-      const D = W26.FarmhandDispensary;
+      const D = W27.FarmhandDispensary;
       return !!(D && typeof D.dosedOf === "function" && C2 && D.dosedOf(C2.MemberNumber));
     } catch (e) {
       return false;
@@ -7774,29 +7774,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.trophy === "string" ? f.trophy : null;
   };
-  function trophyWorn(W26) {
+  function trophyWorn(W27) {
     const o = {};
     for (const s of INK_SLOTS) {
-      const id = trophyOf(itemIn(W26.Player, s));
+      const id = trophyOf(itemIn(W27.Player, s));
       if (id) o[id] = s;
     }
     return o;
   }
-  var roomSees = (W26, P5) => {
+  var roomSees = (W27, P5) => {
     try {
-      if (typeof W26.CharacterRefresh === "function") W26.CharacterRefresh(P5);
+      if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(P5);
     } catch (e) {
     }
     try {
-      if (typeof W26.ChatRoomCharacterUpdate === "function") W26.ChatRoomCharacterUpdate(P5);
+      if (typeof W27.ChatRoomCharacterUpdate === "function") W27.ChatRoomCharacterUpdate(P5);
     } catch (e) {
     }
   };
-  function trophyWear(W26, t, slot) {
-    const P5 = W26.Player;
-    if (!P5 || !Array.isArray(P5.Appearance) || typeof W26.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
+  function trophyWear(W27, t, slot) {
+    const P5 = W27.Player;
+    if (!P5 || !Array.isArray(P5.Appearance) || typeof W27.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
     if (!t || typeof t.id !== "string" || !/^[a-z0-9-]{1,24}$/.test(t.id) || !LIVE_BY[t.design] || !DESIGNS.ink.has(t.design)) return { ok: false, why: "that isn't a trophy the farm gives" };
-    const worn = trophyWorn(W26);
+    const worn = trophyWorn(W27);
     if (worn[t.id]) return { ok: true, slot: worn[t.id], already: true };
     if (slot != null && !INK_SLOTS.includes(slot)) return { ok: false, why: "there's no slot by that name" };
     slot = slot || INK_SLOTS.find((s) => !itemIn(P5, s));
@@ -7806,100 +7806,100 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }) };
     if (itemIn(P5, slot)) {
       try {
-        W26.InventoryRemove(P5, slot, false);
+        W27.InventoryRemove(P5, slot, false);
       } catch (e) {
         return { ok: false, why: "what's in " + SLOT_NAMES[slot] + " wouldn't come off" };
       }
     }
     try {
-      W26.InventoryWear(P5, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P5.MemberNumber, null, false);
+      W27.InventoryWear(P5, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P5.MemberNumber, null, false);
     } catch (e) {
       return { ok: false, why: "the game wouldn't take it" };
     }
     const it = itemIn(P5, slot);
     if (!it || it.Asset.Name !== t.design) return { ok: false, why: "the game wouldn't take it" };
-    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W26, d.auto) : null;
+    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W27, d.auto) : null;
     it.Property = Object.assign({}, it.Property, { FarmInk: cleanValues(Object.assign({}, v || {}, { trophy: t.id })) });
-    roomSees(W26, P5);
+    roomSees(W27, P5);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
-  function trophyOff(W26, id) {
-    const P5 = W26.Player, slot = P5 && trophyWorn(W26)[id];
+  function trophyOff(W27, id) {
+    const P5 = W27.Player, slot = P5 && trophyWorn(W27)[id];
     if (!slot) return { ok: true, already: true };
     try {
-      if (typeof W26.InventoryRemove === "function") W26.InventoryRemove(P5, slot, false);
+      if (typeof W27.InventoryRemove === "function") W27.InventoryRemove(P5, slot, false);
       else P5.Appearance = P5.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
     } catch (e) {
       return { ok: false, why: "it wouldn't come off" };
     }
-    roomSees(W26, P5);
+    roomSees(W27, P5);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
   var SLOT_OF = { 1: "FarmInk1", 2: "FarmInk2", 3: "FarmInk3", 4: "FarmInk4", brand: BRAND_SLOT };
-  var say = (W26, t) => {
+  var say = (W27, t) => {
     try {
-      if (typeof W26.ChatRoomSendLocal === "function") {
-        const d = W26.document.createElement("div");
+      if (typeof W27.ChatRoomSendLocal === "function") {
+        const d = W27.document.createElement("div");
         d.style.cssText = "color:#c79bd8;white-space:pre-wrap";
         d.textContent = "\u{1F58B}\uFE0F " + t;
-        W26.ChatRoomSendLocal(d.outerHTML);
+        W27.ChatRoomSendLocal(d.outerHTML);
       }
     } catch (e) {
     }
   };
-  function wornAll(W26) {
+  function wornAll(W27) {
     const out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
-      const it = itemIn(W26.Player, slot);
+      const it = itemIn(W27.Player, slot);
       if (!it) continue;
       const d = LIVE_BY[it.Asset.Name];
       out.push({ slot, name: it.Asset.Name, title: TITLES[kindOf(slot) + ":" + it.Asset.Name] || it.Asset.Name, live: !!d, fields: d ? d.fields : [], auto: d ? d.auto || null : null, values: it.Property && it.Property.FarmInk || {} });
     }
     return out;
   }
-  var panelApi = (W26) => ({ worn: () => wornAll(W26), write: (slot, v) => write(W26, slot, v, true), command: (a) => inkCommand(W26, a) });
-  function inkCommand(W26, args) {
+  var panelApi = (W27) => ({ worn: () => wornAll(W27), write: (slot, v) => write(W27, slot, v, true), command: (a) => inkCommand(W27, a) });
+  function inkCommand(W27, args) {
     const a = String(args || "").trim(), m = /^(1|2|3|4|brand)\b\s*(.*)$/i.exec(a);
-    const worn = wornLive(W26);
-    if (!a && W26.document && W26.document.body) {
-      openInkPanel(W26, panelApi(W26));
+    const worn = wornLive(W27);
+    if (!a && W27.document && W27.document.body) {
+      openInkPanel(W27, panelApi(W27));
       return;
     }
-    if (/^why$/i.test(a)) return say(W26, whyText());
+    if (/^why$/i.test(a)) return say(W27, whyText());
     const sm = m && /^(size|wide|width|tall|height)\s+(\d{1,3})%?$/i.exec(m[2].trim());
     if (sm) {
       const slot2 = SLOT_OF[m[1].toLowerCase()], k = /^s/i.test(sm[1]) ? "sz" : /^w/i.test(sm[1]) ? "sw" : "sh", lim = k === "sz" ? [25, 400] : [50, 200];
       const v2 = Math.max(lim[0], Math.min(lim[1], Number(sm[2]))) / 100;
-      if (!itemIn(W26.Player, slot2)) return say(W26, "Nothin' in " + SLOT_NAMES[slot2] + ".");
-      write(W26, slot2, { [k]: v2 === 1 ? null : v2 }, true);
-      return say(W26, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
+      if (!itemIn(W27.Player, slot2)) return say(W27, "Nothin' in " + SLOT_NAMES[slot2] + ".");
+      write(W27, slot2, { [k]: v2 === 1 ? null : v2 }, true);
+      return say(W27, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
     }
     if (!m) {
-      if (!worn.length) return say(W26, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
-      return say(W26, "Your live ink:\n" + worn.map(({ slot: slot2, name, item }) => {
+      if (!worn.length) return say(W27, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
+      return say(W27, "Your live ink:\n" + worn.map(({ slot: slot2, name, item }) => {
         const d2 = LIVE_BY[name], own = item.Property && item.Property.FarmInk || {}, k = Object.keys(SLOT_OF).find((x) => SLOT_OF[x] === slot2);
         return "\u2022 " + k + ": " + d2.title + (own.t ? ' \xB7 "' + own.t + '"' : "") + (own.n != null ? " \xB7 " + own.n : "") + (own.list ? " \xB7 " + own.list.join(", ") : "") + (d2.auto ? own.manual ? " (your number, not the farm's)" : " (follows the farm)" : "");
       }).join("\n") + "\n/ink opens the ink panel \xB7 /ink <slot> <words> writes on it \xB7 /ink <slot> <number> sets a count \xB7 /ink <slot> a, b, c for a list \xB7 /ink <slot> auto follows the farm again \xB7 /ink <slot> clear \xB7 /ink <slot> size 150 (wide, tall)");
     }
-    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W26.Player, slot);
-    if (!it) return say(W26, "Nothin' in " + SLOT_NAMES[slot] + ".");
-    if (!isLive(it.Asset.Name)) return say(W26, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
+    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W27.Player, slot);
+    if (!it) return say(W27, "Nothin' in " + SLOT_NAMES[slot] + ".");
+    if (!isLive(it.Asset.Name)) return say(W27, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
     const d = LIVE_BY[it.Asset.Name];
     let v;
-    if (!rest) return inkCommand(W26, "");
+    if (!rest) return inkCommand(W27, "");
     if (/^clear$/i.test(rest)) v = { t: null, n: null, num: null, list: null, more: null, rows: null, d: null, due: null, manual: null };
     else if (/^auto$/i.test(rest)) {
       v = { manual: null, n: null, list: null, more: null, rows: null };
     } else if (/^\d{1,9}$/.test(rest) && (d.fields.includes("n") || d.fields.includes("num"))) v = d.fields.includes("num") ? { num: Number(rest) } : { n: Number(rest), manual: true };
     else if (rest.includes(",") && d.fields.includes("list")) v = { list: rest.split(",").map((x) => x.trim()).filter(Boolean), manual: true };
     else if (d.fields.includes("t")) v = { t: rest };
-    else return say(W26, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
-    write(W26, slot, v, true);
-    if (/^auto$/i.test(rest)) refreshAuto(W26);
-    say(W26, "Written on " + d.title + ".");
+    else return say(W27, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
+    write(W27, slot, v, true);
+    if (/^auto$/i.test(rest)) refreshAuto(W27);
+    say(W27, "Written on " + d.title + ".");
   }
-  function farmInkEntry(W26) {
-    const PD = W26.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W26.PropertyDataEntry;
+  function farmInkEntry(W27) {
+    const PD = W27.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W27.PropertyDataEntry;
     if (!PD || typeof PDE !== "function" || PD.FarmInk) return false;
     const same = (a, b) => {
       try {
@@ -7922,9 +7922,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return true;
   }
-  function registerInk(W26, mod3) {
-    if (W26.__farmInk) return W26.__farmInk;
-    const st2 = W26.__farmInk = {
+  function registerInk(W27, mod3) {
+    if (W27.__farmInk) return W27.__farmInk;
+    const st2 = W27.__farmInk = {
       ready: false,
       slots: [...INK_SLOTS, BRAND_SLOT],
       designs: ink_designs_default.groups.FarmInk.length + ink_designs_default.groups.FarmBrand.length,
@@ -7934,7 +7934,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           counts = c;
           try {
-            refreshAuto(W26);
+            refreshAuto(W27);
           } catch (e) {
           }
         }
@@ -7944,26 +7944,26 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           mine = c;
           try {
-            refreshAuto(W26);
+            refreshAuto(W27);
           } catch (e) {
           }
         }
       },
-      write: (slot, v) => write(W26, slot, v, true),
-      command: (a) => inkCommand(W26, a),
+      write: (slot, v) => write(W27, slot, v, true),
+      command: (a) => inkCommand(W27, a),
       // the farm's own ink (the Companion hands over the farm girl's list and the "Farm can ink me" switch)
-      farm: (list2, on3, opts) => farmInkSync(W26, list2, on3, void 0, opts),
-      farmBrandWorn: () => farmBrandWorn(W26),
+      farm: (list2, on3, opts) => farmInkSync(W27, list2, on3, void 0, opts),
+      farmBrandWorn: () => farmBrandWorn(W27),
       // trophies (the Companion's 🏆 Trophies row)
-      trophyWear: (t2, slot) => trophyWear(W26, t2, slot),
-      trophyOff: (id) => trophyOff(W26, id),
-      trophyWorn: () => trophyWorn(W26),
-      worn: () => wornLive(W26).map(({ slot, name }) => ({ slot, name }))
+      trophyWear: (t2, slot) => trophyWear(W27, t2, slot),
+      trophyOff: (id) => trophyOff(W27, id),
+      trophyWorn: () => trophyWorn(W27),
+      worn: () => wornLive(W27).map(({ slot, name }) => ({ slot, name }))
     };
     const hooks = () => {
       const hook4 = (name, pri, fn) => {
         try {
-          if (typeof W26[name] === "function") mod3.hookFunction(name, pri, fn);
+          if (typeof W27[name] === "function") mod3.hookFunction(name, pri, fn);
           else console.warn("[Farm ink] the game has no " + name);
         } catch (e) {
           console.warn("[Farm ink] couldn't hook " + name, e);
@@ -7984,7 +7984,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook4("AssetBuildDescription", 0, (args, next) => {
         const r = next(args);
         try {
-          describe(W26);
+          describe(W27);
         } catch (e) {
         }
         return r;
@@ -8002,14 +8002,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
         const seen3 = /* @__PURE__ */ new Set(), notReady = [];
         const ready2 = (u) => {
           try {
-            const c = W26.GLDrawImageCache;
+            const c = W27.GLDrawImageCache;
             if (c && typeof c.has === "function" && c.has(u) && !c.get(u).isLoaded()) return false;
           } catch (e) {
           }
           return true;
         };
         const statue = (plain2, self, u, x, y, o) => {
-          const T3 = W26.__farmInkTint;
+          const T3 = W27.__farmInkTint;
           if (typeof T3 !== "function") return false;
           let t2;
           try {
@@ -8049,7 +8049,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const lm = src.indexOf("/live/") > 0 ? LIVE_SRC.exec(src) : null;
             if (lm) {
-              const u = liveSrc(W26, C2, lm[1], lm[2], lm[3]);
+              const u = liveSrc(W27, C2, lm[1], lm[2], lm[3]);
               seen3.add(lm[2]);
               if (!u) {
                 notReady.push(lm[2] + " (not drawn yet)");
@@ -8064,7 +8064,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const sm = OURS.test(src) ? STILL_SRC.exec(src) : null;
             if (sm) {
-              if (DOSED_ONLY.has(sm[2]) && !dosed(W26, C2)) return void 0;
+              if (DOSED_ONLY.has(sm[2]) && !dosed(W27, C2)) return void 0;
               const it = stillItem(C2, sm[1], sm[2]);
               o = aged(sized(o, it), it, sm[3]);
               if (o.Alpha === 0) return void 0;
@@ -8078,7 +8078,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         };
         const out = next([args[0], Object.assign({}, cb, { drawImage: wrap(cb.drawImage, cb.drawImage), drawImageBlink: wrap(cb.drawImageBlink, cb.drawImageBlink), drawImageColorize: wrap(cb.drawImageColorize, cb.drawImage), drawImageColorizeBlink: wrap(cb.drawImageColorizeBlink, cb.drawImageBlink) }), ...args.slice(2)]);
         try {
-          note2(W26, C2, seen3, notReady);
+          note2(W27, C2, seen3, notReady);
         } catch (e) {
         }
         return out;
@@ -8094,7 +8094,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               back++;
             }
           }
-          if (back && typeof W26.CharacterLoadCanvas === "function") W26.CharacterLoadCanvas(C2);
+          if (back && typeof W27.CharacterLoadCanvas === "function") W27.CharacterLoadCanvas(C2);
         } catch (e) {
         }
         return r;
@@ -8111,8 +8111,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
             back++;
           }
           if (back) {
-            if (typeof W26.CharacterRefresh === "function") W26.CharacterRefresh(C2, false);
-            if (args[2] && typeof W26.ChatRoomCharacterUpdate === "function") W26.ChatRoomCharacterUpdate(C2);
+            if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(C2, false);
+            if (args[2] && typeof W27.ChatRoomCharacterUpdate === "function") W27.ChatRoomCharacterUpdate(C2);
           }
         } catch (e) {
         }
@@ -8121,13 +8121,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook4("AssetLoadAll", 0, (args, next) => {
         const r = next(args);
         try {
-          addSlots(W26);
+          addSlots(W27);
         } catch (e) {
           console.warn("[Farm ink] couldn't add the slots again", e);
         }
         return r;
       });
-      if (typeof W26.ItemPropertiesGetBundleProperties === "function") hook4("ItemPropertiesGetBundleProperties", 0, (args, next) => {
+      if (typeof W27.ItemPropertiesGetBundleProperties === "function") hook4("ItemPropertiesGetBundleProperties", 0, (args, next) => {
         const r = next(args);
         try {
           const it = args[0];
@@ -8136,13 +8136,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
         }
         return r;
       });
-      farmInkEntry(W26);
+      farmInkEntry(W27);
       hook4("ActivityOrgasmStart", 0, (args, next) => {
         try {
           const C2 = args[0];
-          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && !W26.ActivityOrgasmRuined) {
-            W26.localStorage.setItem(cumKey(W26), String(Date.now()));
-            setTimeout(() => refreshAuto(W26), 1e3);
+          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && !W27.ActivityOrgasmRuined) {
+            W27.localStorage.setItem(cumKey(W27), String(Date.now()));
+            setTimeout(() => refreshAuto(W27), 1e3);
           }
         } catch (e) {
         }
@@ -8150,53 +8150,53 @@ One of mods you are using is using an old version of SDK. It will work for now b
       });
     };
     const t = setInterval(() => {
-      if (!gameReady(W26)) return;
+      if (!gameReady(W27)) return;
       clearInterval(t);
       try {
         hooks();
-        addSlots(W26);
+        addSlots(W27);
         st2.ready = true;
       } catch (e) {
         console.warn("[Farm ink] couldn't add the slots", e);
       }
       loadLiveArt().then(() => {
         try {
-          for (const C2 of W26.ChatRoomCharacter || []) if (wornByLogo(C2) && typeof W26.CharacterLoadCanvas === "function") W26.CharacterLoadCanvas(C2);
+          for (const C2 of W27.ChatRoomCharacter || []) if (wornByLogo(C2) && typeof W27.CharacterLoadCanvas === "function") W27.CharacterLoadCanvas(C2);
         } catch (e) {
         }
       });
       try {
-        if (typeof W26.CommandCombine === "function") W26.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W26, a) }]);
+        if (typeof W27.CommandCombine === "function") W27.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W27, a) }]);
       } catch (e) {
       }
     }, 50);
     setInterval(() => {
       try {
-        if (W26.Player && W26.Player.Appearance) refreshAuto(W26);
+        if (W27.Player && W27.Player.Appearance) refreshAuto(W27);
       } catch (e) {
       }
     }, 10 * 6e4);
     try {
-      W26.addEventListener("farmhand-dispensary", (e) => {
+      W27.addEventListener("farmhand-dispensary", (e) => {
         const d = e && e.detail;
         if (!d || !(d.type === "dose" || d.type === "icons")) return;
-        const mn = d.type === "icons" ? d.from : W26.Player && W26.Player.MemberNumber;
-        const C2 = (W26.Player && W26.Player.MemberNumber === mn ? W26.Player : (W26.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
-        if (C2 && wearsDosedOnly(C2) && typeof W26.CharacterLoadCanvas === "function") W26.CharacterLoadCanvas(C2);
+        const mn = d.type === "icons" ? d.from : W27.Player && W27.Player.MemberNumber;
+        const C2 = (W27.Player && W27.Player.MemberNumber === mn ? W27.Player : (W27.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
+        if (C2 && wearsDosedOnly(C2) && typeof W27.CharacterLoadCanvas === "function") W27.CharacterLoadCanvas(C2);
       });
     } catch (e) {
     }
     setInterval(() => {
       try {
         const now2 = Date.now();
-        for (const C2 of W26.ChatRoomCharacter || []) if (stillChanging(C2, now2) && typeof W26.CharacterLoadCanvas === "function") W26.CharacterLoadCanvas(C2);
+        for (const C2 of W27.ChatRoomCharacter || []) if (stillChanging(C2, now2) && typeof W27.CharacterLoadCanvas === "function") W27.CharacterLoadCanvas(C2);
       } catch (e) {
       }
     }, 30 * 6e4);
     return st2;
   }
   var DIAG = [];
-  function note2(W26, C2, seen3, notReady) {
+  function note2(W27, C2, seen3, notReady) {
     if (!C2 || !Array.isArray(C2.Appearance)) return;
     const pose2 = [].concat(C2.ActivePose || [], C2.Pose || []).join(",");
     if (/AllFours|Hogtied/.test(pose2)) return;
@@ -8228,7 +8228,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.93.0";
+  var VERSION = "0.94.0";
 
   // shared/species.js
   var WORDS = {
@@ -9387,11 +9387,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }
       const MOULD = { ver: 0, lies: /* @__PURE__ */ new Set(), span: /* @__PURE__ */ new Map(), cover: /* @__PURE__ */ new Map(), items: /* @__PURE__ */ new Set(), mode: /* @__PURE__ */ new Map(), ext: /* @__PURE__ */ new Map(), img: /* @__PURE__ */ new Map(), prof: /* @__PURE__ */ new Map(), out: /* @__PURE__ */ new Map(), M: 150 };
       const mouldKey = (it) => it.Asset.Group.Name + "/" + it.Asset.Name;
-      const W26 = window;
-      const takesDrawings = () => typeof W26.GLDrawLoadTransient === "function";
+      const W27 = window;
+      const takesDrawings = () => typeof W27.GLDrawLoadTransient === "function";
       const mapSrc = host2.mapSrc || ((src) => {
-        if (typeof W26.DrawGetImage !== "function") return src;
-        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W26.DrawCacheImage, W26.DrawImageCache].filter((c) => c && typeof c.get === "function");
+        if (typeof W27.DrawGetImage !== "function") return src;
+        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W27.DrawCacheImage, W27.DrawImageCache].filter((c) => c && typeof c.get === "function");
         if (!lists.length) return src;
         let seen3 = null;
         const kept2 = lists.map((c) => [c, Object.prototype.hasOwnProperty.call(c, "get"), c.get]);
@@ -9400,7 +9400,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             if (seen3 == null) seen3 = k;
             return { isLoaded: () => false, data: void 0, complete: false };
           };
-          W26.DrawGetImage(src);
+          W27.DrawGetImage(src);
         } catch (e) {
         } finally {
           for (const [c, own, g] of kept2) {
@@ -10497,7 +10497,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
               };
               const mouldList = S4.C.Appearance.filter((it) => MOULD.items.has(mouldKey(it))).map((it) => ({ folders: [it.Asset.Group.Name, it.Asset.DynamicGroupName], name: it.Asset.Name, key: mouldKey(it), mode: MOULD.mode.get(mouldKey(it)) || "wide" }));
               const wornList = S4.C.Appearance.map((it) => ({ folders: [it.Asset.Group.Name, it.Asset.DynamicGroupName], name: it.Asset.Name, desc: String(it.Asset.Description || ""), key: mouldKey(it), flat: !!(it.Asset.Prerequisite || []).includes("HasFlatChest") && !InventoryIsItemInList(S4.C, "BodyUpper", ["FlatSmall", "FlatMedium"]) })).sort((a, b) => b.name.length - a.name.length);
-              const pieceOf = (src) => {
+              const pieceOf2 = (src) => {
                 const g = groupOf4(src), file = src.slice(src.lastIndexOf("/") + 1);
                 return wornList.find((w) => w.folders.includes(g) && file.startsWith(w.name)) || null;
               };
@@ -10699,7 +10699,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 if (!im) return false;
                 let bv = null;
                 try {
-                  bv = ctx5.belly && !fit.behind && LOWER_GROUPS.test(groupOf4(src)) ? bellyAuto(src, x, y, ctx5, fit.behind, (pieceOf(src) || {}).key) : null;
+                  bv = ctx5.belly && !fit.behind && LOWER_GROUPS.test(groupOf4(src)) ? bellyAuto(src, x, y, ctx5, fit.behind, (pieceOf2(src) || {}).key) : null;
                 } catch (e) {
                   bv = null;
                 }
@@ -10902,7 +10902,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                   }
                   g.drawImage(B.mask, MX + B.mx - x, MY + B.my - y);
                   g.globalCompositeOperation = "source-over";
-                  const ho = herOutline(B), W27 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
+                  const ho = herOutline(B), W28 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
                   for (const hv of ho) {
                     const sv = fm.sides.find((q2) => q2.sd === hv.sd);
                     if (!sv) continue;
@@ -10911,7 +10911,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     for (let k = 0; k <= FRAME_N; k++) {
                       const a = k % FRAME_N, ta = a / FRAME_N * Math.PI * 2, on3 = !!sv.hit[a] && hv.edge[a] > 0 && Math.sin(ta) < 0.3 && Math.cos(ta) > -0.6;
                       if (on3) {
-                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W27 * 0.45;
+                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W28 * 0.45;
                         (cur || (cur = [])).push([MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]);
                       } else if (cur) {
                         segs.push(cur);
@@ -10930,26 +10930,26 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     g.lineCap = "round";
                     g.lineJoin = "round";
                     for (const at of sv.att || []) {
-                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W27 * 0.45;
+                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W28 * 0.45;
                       segs.push([[MX + at.x, MY + at.y], [MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]]);
                     }
                     for (const pts of segs) {
                       if (pts.length < 2) continue;
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 0.55);
-                      g.lineWidth = W27 + 1.5;
+                      g.lineWidth = W28 + 1.5;
                       g.stroke();
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 1);
-                      g.lineWidth = W27;
+                      g.lineWidth = W28;
                       g.stroke();
                       path(pts.map((p, i) => {
                         const q2 = pts[Math.min(pts.length - 1, i + 1)], pp = pts[Math.max(0, i - 1)], dx = q2[0] - pp[0], dy = q2[1] - pp[1], L = Math.hypot(dx, dy) || 1;
-                        return [p[0] - dy / L * W27 * 0.18, p[1] + dx / L * W27 * 0.18];
+                        return [p[0] - dy / L * W28 * 0.18, p[1] + dx / L * W28 * 0.18];
                       }));
                       g.globalAlpha = 0.55;
                       g.strokeStyle = rgb2(fm.hi, 1);
-                      g.lineWidth = Math.max(1, W27 * 0.22);
+                      g.lineWidth = Math.max(1, W28 * 0.22);
                       g.stroke();
                       g.globalAlpha = 1;
                     }
@@ -11088,7 +11088,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
               const dressDraw = (name, src, x, y, o) => {
                 const B = ctx5.breast, im = B && mouldImg(src);
                 if (!im) return false;
-                const pk0 = (pieceOf(src) || {}).key;
+                const pk0 = (pieceOf2(src) || {}).key;
                 if (!BREAST.on[pk0] && chestCover(src, im, x, y, B, false) < 0.012 && frameCover(src, im, x, y, B) >= 0.55) {
                   if (frameDraw(name, src, x, y, o)) return true;
                   if (LAZY.put) return false;
@@ -11107,8 +11107,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                   }
                 }
                 if (chestCover(src, im, x, y, B, false) < 0.012 && !BREAST.on[pk0]) return BREAST.holds[pk0] ? handDraw(name, src, x, y, o) : false;
-                const pc0 = pieceOf(src), flatK = pc0 && pc0.flat ? 0.87 : 1, wm = pc0 && BREAST.wear[pc0.key] || "", pin = wm === "nipple" || wm === "" && !!pc0 && (NIP_PIECES.test(pc0.name) || NIP_DESC.test(pc0.desc)), mapYp = pin && B.fit.mapYN ? B.fit.mapYN : B.fit.mapY;
-                const pk = (pieceOf(src) || {}).key || src;
+                const pc0 = pieceOf2(src), flatK = pc0 && pc0.flat ? 0.87 : 1, wm = pc0 && BREAST.wear[pc0.key] || "", pin = wm === "nipple" || wm === "" && !!pc0 && (NIP_PIECES.test(pc0.name) || NIP_DESC.test(pc0.desc)), mapYp = pin && B.fit.mapYN ? B.fit.mapYN : B.fit.mapY;
+                const pk = (pieceOf2(src) || {}).key || src;
                 const overBelly = bellyAuto(src, x, y, ctx5, fit.behind, pk);
                 const span = pieceSpan(pk, src, x, y);
                 const key3 = "dress|" + (pin ? "pin|" : "") + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig + "|" + (ctx5.belly && !fit.behind ? ctx5.sig : "") + "|" + mouldId(overBelly) + "|" + span.bottom + (BREAST.solid[pk] ? "|solid" : "");
@@ -11390,7 +11390,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                       }
                     }
                     const texOf = (() => {
-                      const tx = TEX[(pieceOf(src) || {}).name];
+                      const tx = TEX[(pieceOf2(src) || {}).name];
                       if (!tx) return null;
                       const BL = tx.bl || 7, S5 = tx.cell || 30;
                       const spL = (() => {
@@ -11974,7 +11974,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     }
                   }
                   if (done && chestSlot(gname) && !/Decal/i.test(gname) && !isMoulded(src) && !rigidSrc(src)) {
-                    const piece = pieceOf(src), how = piece && BREAST.wear[piece.key] || "";
+                    const piece = pieceOf2(src), how = piece && BREAST.wear[piece.key] || "";
                     try {
                       const im0 = piece && ctx5.breast && mouldImg(src);
                       if (im0 && chestCover(src, im0, x, y, ctx5.breast, true) >= 0.05) ctx5.seen[piece.key] = true;
@@ -12029,7 +12029,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 let drawn = false;
                 try {
                   if (ctx5.belly && !fit.behind && typeof src === "string") {
-                    const q2 = isMoulded(src), m = q2 ? mouldCanvas(src, x, y, ctx5, q2.key, q2.mode) : bellyAuto(src, x, y, ctx5, fit.behind, (pieceOf(src) || {}).key);
+                    const q2 = isMoulded(src), m = q2 ? mouldCanvas(src, x, y, ctx5, q2.key, q2.mode) : bellyAuto(src, x, y, ctx5, fit.behind, (pieceOf2(src) || {}).key);
                     const gname2 = groupOf4(src), formed = done && chestSlot(gname2) && gname2 !== "Panties" && !rigidSrc(src) && (!q2 || q2.mode !== "under") ? m ? bellyShade(m, x - MOULD.M, y, ctx5, true) : bellyShade(mouldImg(src), x, y, ctx5, true) : null;
                     if (formed) {
                       put2(name, formed, m ? x - MOULD.M : x, y, o, src);
@@ -12148,7 +12148,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   // studio/web/cock-drawing.js
   (() => {
     const PX_PER_INCH = 9;
-    const KINDS3 = {
+    const KINDS4 = {
       human: {
         label: "Human",
         col: null,
@@ -12355,14 +12355,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     function canvas(o) {
       const st2 = o.stamps !== false && stamps[o.kind || "human"];
       if (st2) return stampCanvas(st2, o, o.skin || [236, 204, 196]);
-      const K2 = KINDS3[o.kind] || KINDS3.human, skin = o.skin || [236, 204, 196], hard = !!o.hard;
+      const K2 = KINDS4[o.kind] || KINDS4.human, skin = o.skin || [236, 204, 196], hard = !!o.hard;
       const full = Math.max(16, (o.inches || 6) * PX_PER_INCH), L = full * (hard ? 1.06 : 0.9 * (0.55 + 0.45 * K2.soft));
-      const W26 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
-      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W26 * 1.25 : 0;
+      const W27 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
+      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W27 * 1.25 : 0;
       const col = K2.col || [skin[0], skin[1] * 0.93, skin[2] * 0.92], sh = K2.sheath === "skin" || !K2.sheath ? [skin[0] * 0.98, skin[1] * 0.93, skin[2] * 0.91] : K2.sheath;
       const bend = (hard ? 0.11 : 0.09) * L;
-      const widest = W26 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
-      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W26 : W26 * 1.2) + 10, down = Math.max(hard ? W26 * 1.5 : L + W26, drop2 + br * 1.5) + 12;
+      const widest = W27 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
+      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W27 : W27 * 1.2) + 10, down = Math.max(hard ? W27 * 1.5 : L + W27, drop2 + br * 1.5) + 12;
       const cv = document.createElement("canvas");
       cv.width = Math.ceil(half * 2);
       cv.height = Math.ceil(up + down);
@@ -12372,14 +12372,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       g.lineJoin = "round";
       g.lineCap = "round";
       const sack = () => {
-        const top = oy + W26 * 0.2, cy = top + drop2, r = br;
+        const top = oy + W27 * 0.2, cy = top + drop2, r = br;
         const path = () => {
           g.beginPath();
-          g.moveTo(ox - W26 * 0.9, top);
+          g.moveTo(ox - W27 * 0.9, top);
           g.bezierCurveTo(ox - r * 1.1, top + drop2 * 0.35, ox - r * 2.05, cy - r * 0.5, ox - r * 1.75, cy + r * 0.45);
           g.bezierCurveTo(ox - r * 1.5, cy + r * 1.3, ox - r * 0.35, cy + r * 1.4, ox, cy + r * 0.95);
           g.bezierCurveTo(ox + r * 0.35, cy + r * 1.28, ox + r * 1.5, cy + r * 1.18, ox + r * 1.72, cy + r * 0.35);
-          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W26 * 0.9, top);
+          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W27 * 0.9, top);
           g.closePath();
         };
         const grad = g.createRadialGradient(ox - r * 0.5, cy - r * 0.2, r * 0.2, ox, cy + r * 0.1, r * 2.3);
@@ -12425,8 +12425,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       };
       const shaft = (dx, lean) => {
         const dir = hard ? -1 : 1, N2 = 56, kn = (t) => knotted && hard ? 0.85 * Math.pow(Math.max(0, 1 - Math.pow((t - 0.2) / 0.105, 2)), 0.5) : 0;
-        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W26 * 0.15)];
-        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W26;
+        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W27 * 0.15)];
+        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W27;
         const L0 = [], R0 = [];
         for (let i = 0; i <= N2; i++) {
           const t = i / N2, c = cen(t), c2 = cen(Math.min(1, t + 0.01)), c1 = cen(Math.max(0, t - 0.01));
@@ -12458,7 +12458,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         along.addColorStop(1, rgb2(K2.tipCol, 1.04));
         g.fillStyle = along;
         g.fillRect(0, 0, cv.width, cv.height);
-        const across = g.createLinearGradient(ox + dx - W26 * 1.6, 0, ox + dx + W26 * 1.6, 0);
+        const across = g.createLinearGradient(ox + dx - W27 * 1.6, 0, ox + dx + W27 * 1.6, 0);
         across.addColorStop(0.12, "rgba(110,50,48,0.34)");
         across.addColorStop(0.36, "rgba(255,255,255,0.10)");
         across.addColorStop(0.6, "rgba(0,0,0,0)");
@@ -12470,14 +12470,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.strokeStyle = line3(col);
           g.lineWidth = 1.2;
           g.beginPath();
-          g.moveTo(c[0] - W26 * 1.4, c[1]);
-          g.quadraticCurveTo(c[0], c[1] + dir * W26 * 0.5, c[0] + W26 * 1.4, c[1]);
+          g.moveTo(c[0] - W27 * 1.4, c[1]);
+          g.quadraticCurveTo(c[0], c[1] + dir * W27 * 0.5, c[0] + W27 * 1.4, c[1]);
           g.stroke();
           g.fillStyle = "rgba(222,150,152,0.45)";
           for (const [a, b2, r] of [[-0.4, 0.7, 0.3], [0.35, 0.78, 0.22], [0, 0.9, 0.3], [-0.3, 0.6, 0.16]]) {
             const c3 = cen(b2);
             g.beginPath();
-            g.ellipse(c3[0] + a * W26, c3[1], r * W26, r * W26 * 1.5, 0, 0, Math.PI * 2);
+            g.ellipse(c3[0] + a * W27, c3[1], r * W27, r * W27 * 1.5, 0, 0, Math.PI * 2);
             g.fill();
           }
         }
@@ -12502,15 +12502,15 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.stroke();
           const e = cen(0.985);
           g.beginPath();
-          g.moveTo(e[0], e[1] - dir * W26 * 0.25);
-          g.lineTo(e[0], e[1] + dir * W26 * 0.12);
+          g.moveTo(e[0], e[1] - dir * W27 * 0.25);
+          g.lineTo(e[0], e[1] + dir * W27 * 0.12);
           g.stroke();
           if (K2.cleft) {
             const a = cen(K2.headAt + 0.02), b2 = cen(0.97);
             g.globalAlpha = 0.5;
             g.beginPath();
             g.moveTo(a[0], a[1]);
-            g.quadraticCurveTo(a[0] + W26 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
+            g.quadraticCurveTo(a[0] + W27 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
             g.stroke();
             g.globalAlpha = 1;
           }
@@ -12540,8 +12540,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         if (false) {
           g.beginPath();
           const a = cen(0.2), b2 = cen(0.45), c4 = cen(0.68);
-          g.moveTo(a[0] - W26 * 0.3, a[1]);
-          g.bezierCurveTo(b2[0] - W26 * 0.8, b2[1], b2[0] + W26 * 0.4, b2[1], c4[0] - W26 * 0.1, c4[1]);
+          g.moveTo(a[0] - W27 * 0.3, a[1]);
+          g.bezierCurveTo(b2[0] - W27 * 0.8, b2[1], b2[0] + W27 * 0.4, b2[1], c4[0] - W27 * 0.1, c4[1]);
           g.stroke();
         }
         {
@@ -12561,18 +12561,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.beginPath();
             g.ellipse(c[0] - w * 0.42, c[1], w * 0.14, w * 0.3, 0.3, 0, Math.PI * 2);
             g.fill();
-            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W26 * 0.9);
+            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W27 * 0.9);
             sh2.addColorStop(0, "rgba(110,50,48,0.30)");
             sh2.addColorStop(1, "rgba(110,50,48,0)");
             g.fillStyle = sh2;
-            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W26 * 0.9), cv.width, W26 * 0.9);
+            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W27 * 0.9), cv.width, W27 * 0.9);
           }
         }
         g.restore();
         if (K2.barbs) {
           g.fillStyle = line3(col);
           for (let t = 0.45; t < 0.92; t += 0.1) for (const sd of [0, 1]) {
-            const i = Math.round(t * N2), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W26 * 0.22);
+            const i = Math.round(t * N2), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W27 * 0.22);
             g.beginPath();
             g.moveTo(p[0], p[1] - dir * s2 * 0.6);
             g.lineTo(p[0] + ux2 * s2 * 1.3, p[1] + uy2 * s2 * 1.3 - dir * s2 * 1.4);
@@ -12594,14 +12594,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           const cE = cen(M / N2);
-          g.quadraticCurveTo(cE[0], cE[1] + dir * W26 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
+          g.quadraticCurveTo(cE[0], cE[1] + dir * W27 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
           for (let i = M; i >= 0; i--) {
             const c = cen(i / N2), p = R0[i];
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           g.closePath();
         };
-        const sg = g.createLinearGradient(ox + dx - W26 * 1.6, 0, ox + dx + W26 * 1.6, 0);
+        const sg = g.createLinearGradient(ox + dx - W27 * 1.6, 0, ox + dx + W27 * 1.6, 0);
         sg.addColorStop(0, rgb2(sh, 0.97));
         sg.addColorStop(0.36, rgb2(sh, 1));
         sg.addColorStop(1, rgb2(sh, 0.96));
@@ -12627,17 +12627,17 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         shafts();
       }
       g.globalCompositeOperation = "destination-out";
-      const melt2 = g.createLinearGradient(0, oy - W26 * 0.5, 0, oy + W26 * 0.7);
+      const melt2 = g.createLinearGradient(0, oy - W27 * 0.5, 0, oy + W27 * 0.7);
       melt2.addColorStop(0, "rgba(0,0,0,1)");
       melt2.addColorStop(1, "rgba(0,0,0,0)");
       if (!hard) {
         g.fillStyle = melt2;
-        g.fillRect(0, oy - W26 * 1.4, cv.width, W26 * 2.1);
+        g.fillRect(0, oy - W27 * 1.4, cv.width, W27 * 2.1);
       }
       g.globalCompositeOperation = "source-over";
       return cv;
     }
-    window.FarmCock = { KINDS: KINDS3, PX_PER_INCH, ballR, canvas, loadStamps, hasStamps, STAMP_FILES, get ver() {
+    window.FarmCock = { KINDS: KINDS4, PX_PER_INCH, ballR, canvas, loadStamps, hasStamps, STAMP_FILES, get ver() {
       return ver;
     } };
   })();
@@ -14710,7 +14710,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         return ((t ^ t >>> 14) >>> 0) / 4294967296;
       };
     }
-    const KINDS3 = {
+    const KINDS4 = {
       // cum matches the game's own Splatters (Laynie: "match the color and translucency of the games own splatters"): read off its
       // pictures, a cool white, #E3E4E5 in the middle, #C2C3C5 in the shade, #FBFBFB at the shine, solid in the middle, soft at the edges
       cum: { style: "run", base: "#E6E7E8", edge: "#B4B6B9", gloss: "#FDFDFD", alpha: 0.97, run: 1, width: 1, ropes: 1, beads: 0.6 },
@@ -14965,14 +14965,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       c.height = img2.height;
       const x = c.getContext("2d");
       x.drawImage(img2, 0, 0);
-      const W26 = c.width, H2 = c.height, d = x.getImageData(0, 0, W26, H2).data, seen3 = new Uint8Array(W26 * H2), out = [];
-      for (let i = 0; i < W26 * H2; i++) {
+      const W27 = c.width, H2 = c.height, d = x.getImageData(0, 0, W27, H2).data, seen3 = new Uint8Array(W27 * H2), out = [];
+      for (let i = 0; i < W27 * H2; i++) {
         if (seen3[i] || d[i * 4 + 3] < 16) continue;
         const q2 = [i];
         seen3[i] = 1;
-        let x0 = W26, y0 = H2, x1 = 0, y1 = 0, n = 0;
+        let x0 = W27, y0 = H2, x1 = 0, y1 = 0, n = 0;
         while (q2.length) {
-          const p = q2.pop(), px = p % W26, py = p / W26 | 0;
+          const p = q2.pop(), px = p % W27, py = p / W27 | 0;
           n++;
           if (px < x0) x0 = px;
           if (px > x1) x1 = px;
@@ -14980,8 +14980,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           if (py > y1) y1 = py;
           for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
             const nx = px + dx, ny = py + dy;
-            if (nx < 0 || ny < 0 || nx >= W26 || ny >= H2) continue;
-            const k = ny * W26 + nx;
+            if (nx < 0 || ny < 0 || nx >= W27 || ny >= H2) continue;
+            const k = ny * W27 + nx;
             if (!seen3[k] && d[k * 4 + 3] >= 16) {
               seen3[k] = 1;
               q2.push(k);
@@ -15122,7 +15122,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       ctx5.restore();
     }
     function paint(ctx5, kind, opt) {
-      const K0 = KINDS3[kind] || KINDS3.cum, K2 = opt && opt.runX ? Object.assign({}, K0, { run: K0.run * opt.runX, runX: 0.85 + 0.15 * opt.runX }) : K0, r = rng2(opt && opt.seed || 1), amount = Math.max(0.3, opt && opt.amount || 1), at = opt && opt.at || [[250, 330, 40]];
+      const K0 = KINDS4[kind] || KINDS4.cum, K2 = opt && opt.runX ? Object.assign({}, K0, { run: K0.run * opt.runX, runX: 0.85 + 0.15 * opt.runX }) : K0, r = rng2(opt && opt.seed || 1), amount = Math.max(0.3, opt && opt.amount || 1), at = opt && opt.at || [[250, 330, 40]];
       ctx5.save();
       ctx5.lineJoin = "round";
       for (const [ax, ay, size2] of at) {
@@ -15232,7 +15232,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       m.width = c.width;
       m.height = c.height;
       const mx = m.getContext("2d");
-      const sm = KINDS3[kind] && KINDS3[kind].smudge !== void 0 ? KINDS3[kind].smudge : 1;
+      const sm = KINDS4[kind] && KINDS4[kind].smudge !== void 0 ? KINDS4[kind].smudge : 1;
       mx.filter = "blur(" + 5 * sm + "px)";
       mx.globalAlpha = 0.5 * sm;
       mx.drawImage(c, 0, 4);
@@ -15265,7 +15265,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       armR: [350, 380, 22],
       back: [250, 380, 60]
     };
-    root2.FarmMess = { KINDS: KINDS3, AREAS: AREAS3, paint, paintOn, rng: rng2, loadStamps, STAMPS };
+    root2.FarmMess = { KINDS: KINDS4, AREAS: AREAS3, paint, paintOn, rng: rng2, loadStamps, STAMPS };
   })(typeof window !== "undefined" ? window : globalThis);
 
   // studio/web/brand-drawing.js
@@ -23806,7 +23806,7 @@ wake: any
     if (d.getElementById("fhc-visor-css")) return;
     const s = d.createElement("style");
     s.id = "fhc-visor-css";
-    s.textContent = "#fhc-visor{position:fixed;z-index:9995;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%);pointer-events:auto}#fhc-visor>*{position:absolute;pointer-events:none}#fhc-visor .pic{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 5s ease-in-out;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%);mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%)}#fhc-visor .body,#fhc-visor .spin,#fhc-visor .spinO,#fhc-visor .kalei,#fhc-visor .eyes{left:0;top:0;width:100%;height:100%}#fhc-peek{position:fixed;z-index:9993;width:280px;background:#120a19;border:1px solid rgba(198,139,230,.55);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6);color:#ecd9f6;font:13px system-ui,sans-serif;overflow:hidden}#fhc-peek .hd{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(60,30,80,.6)}#fhc-peek .hd button{background:none;border:0;color:#ecd9f6;cursor:pointer;font-size:14px}#fhc-peek .st{position:relative;height:300px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%)}#fhc-peek .st>*{position:absolute}#fhc-peek .pic{left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.35}#fhc-peek canvas{left:0;top:0;width:100%;height:100%}#fhc-peek .w{left:0;right:0;top:40%;text-align:center;font:600 1.1rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;animation:fhcSub 900ms ease-in-out forwards}#fhc-peek .ln{left:6px;right:6px;bottom:6px;font:italic 12px Georgia,serif;color:rgba(232,200,250,.9);text-shadow:0 0 4px #000}#fhc-peek .dp{right:6px;top:6px;font:600 11px system-ui,sans-serif;color:#f2c6ea}#fhc-peek .fd{display:flex;gap:4px;padding:6px}#fhc-peek .fd input{flex:1;min-width:0;background:#0d0812;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;padding:3px 6px}#fhc-peek .fd button{background:#2b1d38;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;cursor:pointer}#fhc-peek .nt{padding:0 8px 6px;color:#a993b6;font-size:11px}#fhc-visor .body.aura{animation:fhcAura 5s ease-in-out infinite}#fhc-visor.warp>.pic,#fhc-visor.warp>.spin,#fhc-visor.warp>.kalei,#fhc-visor.warp>.kaleiC{filter:url(#fhc-warpf)}#fhc-visor .kaleiC{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 3s;animation:fhcSpin 40s linear infinite}#fhc-visor.calm .kaleiC{animation:none}#fhc-visor .kaleiC .wedge{position:absolute;left:50%;top:calc(50% - var(--R,700px) / 2);width:var(--R,700px);height:var(--R,700px);transform-origin:0 50%;overflow:hidden;clip-path:polygon(0 50%,86.6% 0,100% 0,100% 100%,86.6% 100%)}#fhc-visor .kaleiC .wedge img{display:block;width:100%;height:100%;object-fit:cover}#fhc-visor .sub{font:600 1.7rem Georgia,serif;color:#f6e2ff;letter-spacing:.06em;text-shadow:0 0 12px rgba(200,140,240,.7);opacity:0;white-space:nowrap;animation:fhcSub var(--ms,800ms) ease-in-out forwards}#fhc-visor.calm .sub{animation:fhcSubCalm 9s linear forwards}#fhc-visor .face{right:4%;top:4%;border-radius:50%;border:2px solid rgba(240,190,240,.55);box-shadow:0 0 24px rgba(220,140,240,.55),inset 0 0 18px rgba(20,8,30,.8);background:#120818;animation:fhcFace 9s ease-in-out infinite}#fhc-visor .crowd{left:0;right:0;bottom:0;height:30%;opacity:.95}#fhc-visor .crowd svg{width:100%;height:100%}#fhc-visor .vig{left:0;top:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 50%,transparent var(--in,45%),rgba(5,2,8,.92) 100%);transition:background 3s;animation:fhcVig 10s ease-in-out infinite}#fhc-visor .bloom{left:0;top:0;width:100%;height:100%;opacity:0;background:radial-gradient(ellipse at center,rgba(255,180,225,.38),rgba(240,140,210,.18) 60%,transparent 85%);transition:opacity 2.5s ease-in-out}#fhc-visor .pend{left:50%;top:0;width:0;height:44%;transform-origin:50% 0;animation:fhcSwing 3s ease-in-out infinite alternate}#fhc-visor .pend i{position:absolute;left:-1px;top:0;width:2px;height:calc(100% - 44px);background:linear-gradient(rgba(202,165,106,.2),rgba(240,217,160,.85))}#fhc-visor .pend b{position:absolute;left:-22px;bottom:0;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#e0b45a 45%,#8a6424 100%);box-shadow:0 0 18px rgba(255,210,140,.55),inset 0 0 6px rgba(80,50,10,.6)}#fhc-visor .pend b::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(110,70,20,.55);background:conic-gradient(from 0deg,rgba(255,240,200,.1),rgba(120,80,30,.25),rgba(255,240,200,.1))}#fhc-visor.calm .pend{animation:fhcSwingCalm 5s ease-in-out infinite alternate}#fhc-visor .guide{left:50%;top:50%;width:min(38%,300px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.55);border-radius:50%;border:2px solid rgba(220,170,245,.55);box-shadow:inset 0 0 40px rgba(200,140,240,.22),0 0 30px rgba(200,140,240,.22);animation:fhcBreathe 10s ease-in-out infinite}#fhc-visor .guide span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:italic 600 clamp(13px,2.2vmin,20px) Georgia,serif;color:rgba(240,215,255,.85);text-shadow:0 0 8px rgba(120,60,160,.8);opacity:0}#fhc-visor .guide .in{animation:fhcBreatheIn 10s ease-in-out infinite}#fhc-visor .guide .out{animation:fhcBreatheOut 10s ease-in-out infinite}@keyframes fhcSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes fhcSwingCalm{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes fhcBreathe{0%{transform:translate(-50%,-50%) scale(.55)}40%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(.55)}}@keyframes fhcBreatheIn{0%{opacity:0}8%{opacity:1}34%{opacity:1}42%{opacity:0}100%{opacity:0}}@keyframes fhcBreatheOut{0%,46%{opacity:0}54%{opacity:1}90%{opacity:1}98%,100%{opacity:0}}#fhc-visor .meter{right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(198,139,230,.6);overflow:hidden;background:rgba(20,10,28,.6)}#fhc-visor .meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f2aad6,#9b5bd0);transition:height 2s}#fhc-visor .meter b{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:600 11px system-ui,sans-serif;color:#fff}#fhc-visor .float{white-space:nowrap;font:italic 15px Georgia,serif;color:rgba(225,200,240,.55);animation:fhcFloat var(--dur,15s) linear forwards}#fhc-visor .wave{transform:translateX(-50%);font:600 1.15rem Georgia,serif;color:#f4dcff;text-shadow:0 0 10px rgba(200,140,240,.8);white-space:nowrap;opacity:0;animation:fhcWaveIn 7s ease-in-out forwards}#fhc-visor .wave span{display:inline-block;animation:fhcBob 2.4s ease-in-out infinite}#fhc-visor .puff{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,235,250,.55),rgba(255,200,240,0) 70%);animation:fhcPuff 2.4s ease-out forwards}#fhc-visor .ripple{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(220,170,245,.4);animation:fhcRipple 7s ease-out forwards}#fhc-visor .mote{font-size:14px;color:rgba(250,190,230,.6);animation:fhcRise var(--dur,14s) linear forwards}#fhc-visor.calm .float,#fhc-visor.calm .mote,#fhc-visor.calm .ripple{animation-duration:30s}#fhc-visor.calm .face,#fhc-visor.calm .vig,#fhc-visor.calm .body.aura{animation:none}#fhc-visor .icon{left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .icon:hover{opacity:1}#fhc-visor .icon.locked{border-color:#7a5b33;cursor:not-allowed}#fhc-visor-on{position:fixed;z-index:9995;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}#fhc-visor-on:hover{opacity:.95}#fhc-visor-wm{position:fixed;z-index:9994;pointer-events:none;opacity:.07;animation:fhcSpin 80s linear infinite}#fhc-visor-wm.calm{animation:none}#TextAreaChatLog .fhc-vfade{opacity:.28;transition:opacity 3s}#fhc-visor-after{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9990;pointer-events:none;overflow:hidden;transition:opacity 4s;-webkit-mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%);mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%)}#fhc-visor-after img{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:.16;animation:fhcSpin 120s linear infinite}#fhc-visor-after.calm img{animation:none}#fhc-visor-after .aw{position:absolute;font:600 1.2rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;max-width:40vw;animation:fhcAfterWord 7s ease-in-out forwards}#fhc-visor-after.calm .aw{animation-name:fhcAfterWordCalm}@keyframes fhcAfterWord{0%{opacity:0;transform:translateY(0)}30%{opacity:.35}70%{opacity:.25}100%{opacity:0;transform:translateY(-6vh)}}@keyframes fhcAfterWordCalm{0%{opacity:0}30%{opacity:.3}70%{opacity:.25}100%{opacity:0}}@keyframes fhcSub{0%{opacity:0}45%{opacity:var(--op,.45)}100%{opacity:0}}@keyframes fhcSubCalm{0%{opacity:0;transform:translateY(0)}20%{opacity:.35}80%{opacity:.25}100%{opacity:0;transform:translateY(-10vh)}}@keyframes fhcSpin{to{transform:rotate(360deg)}}@keyframes fhcAura{0%,100%{filter:drop-shadow(0 0 14px rgba(255,150,220,.5)) drop-shadow(0 0 30px rgba(200,120,240,.3))}50%{filter:drop-shadow(0 0 26px rgba(255,150,220,.85)) drop-shadow(0 0 56px rgba(200,120,240,.55))}}@keyframes fhcFace{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}@keyframes fhcVig{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}@keyframes fhcFloat{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:.8}100%{transform:translateX(calc(-1 * var(--dx)));opacity:0}}@keyframes fhcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes fhcWaveIn{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes fhcPuff{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:.8}100%{transform:translate(-40px,-50px) scale(2.2);opacity:0}}@keyframes fhcRipple{0%{transform:scale(.3);opacity:0}15%{opacity:.6}100%{transform:scale(18);opacity:0}}@keyframes fhcRise{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-70vh) translateX(var(--sway,20px));opacity:0}}";
+    s.textContent = "#fhc-visor{position:fixed;z-index:9995;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%);pointer-events:auto}#fhc-visor>*{position:absolute;pointer-events:none}#fhc-visor .pic{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 5s ease-in-out;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%);mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%)}#fhc-visor .body,#fhc-visor .spin,#fhc-visor .spinO,#fhc-visor .kalei,#fhc-visor .eyes{left:0;top:0;width:100%;height:100%}#fhc-peek{position:fixed;z-index:9993;width:280px;background:#120a19;border:1px solid rgba(198,139,230,.55);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6);color:#ecd9f6;font:13px system-ui,sans-serif;overflow:hidden}#fhc-peek .hd{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(60,30,80,.6)}#fhc-peek .hd button{background:none;border:0;color:#ecd9f6;cursor:pointer;font-size:14px}#fhc-peek .st{position:relative;height:300px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%)}#fhc-peek .st>*{position:absolute}#fhc-peek .pic{left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.35}#fhc-peek canvas{left:0;top:0;width:100%;height:100%}#fhc-peek .w{left:0;right:0;top:40%;text-align:center;font:600 1.1rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;animation:fhcSub 900ms ease-in-out forwards}#fhc-peek .ln{left:6px;right:6px;bottom:6px;font:italic 12px Georgia,serif;color:rgba(232,200,250,.9);text-shadow:0 0 4px #000}#fhc-peek .dp{right:6px;top:6px;font:600 11px system-ui,sans-serif;color:#f2c6ea}#fhc-peek .fd{display:flex;gap:4px;padding:6px}#fhc-peek .fd input{flex:1;min-width:0;background:#0d0812;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;padding:3px 6px}#fhc-peek .fd button{background:#2b1d38;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;cursor:pointer}#fhc-peek .nt{padding:0 8px 6px;color:#a993b6;font-size:11px}#fhc-visor .body.aura{animation:fhcAura 5s ease-in-out infinite}#fhc-visor.warp>.pic,#fhc-visor.warp>.spin,#fhc-visor.warp>.kalei,#fhc-visor.warp>.kaleiC{filter:url(#fhc-warpf)}#fhc-visor .kaleiC{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 3s;animation:fhcSpin 40s linear infinite}#fhc-visor.calm .kaleiC{animation:none}#fhc-visor .kaleiC .wedge{position:absolute;left:50%;top:calc(50% - var(--R,700px) / 2);width:var(--R,700px);height:var(--R,700px);transform-origin:0 50%;overflow:hidden;clip-path:polygon(0 50%,86.6% 0,100% 0,100% 100%,86.6% 100%)}#fhc-visor .kaleiC .wedge img{display:block;width:100%;height:100%;object-fit:cover}#fhc-visor .sub{font:600 1.7rem Georgia,serif;color:#f6e2ff;letter-spacing:.06em;text-shadow:0 0 12px rgba(200,140,240,.7);opacity:0;white-space:nowrap;animation:fhcSub var(--ms,800ms) ease-in-out forwards}#fhc-visor.calm .sub{animation:fhcSubCalm 9s linear forwards}#fhc-visor .face{right:4%;top:4%;border-radius:50%;border:2px solid rgba(240,190,240,.55);box-shadow:0 0 24px rgba(220,140,240,.55),inset 0 0 18px rgba(20,8,30,.8);background:#120818;animation:fhcFace 9s ease-in-out infinite}#fhc-visor .crowd{left:0;right:0;bottom:0;height:30%;opacity:.95}#fhc-visor .crowd svg{width:100%;height:100%}#fhc-visor .vig{left:0;top:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 50%,transparent var(--in,45%),rgba(5,2,8,.92) 100%);transition:background 3s;animation:fhcVig 10s ease-in-out infinite}#fhc-visor .bloom{left:0;top:0;width:100%;height:100%;opacity:0;background:radial-gradient(ellipse at center,rgba(255,180,225,.38),rgba(240,140,210,.18) 60%,transparent 85%);transition:opacity 2.5s ease-in-out}#fhc-visor .pend{left:50%;top:0;width:0;height:44%;transform-origin:50% 0;animation:fhcSwing 3s ease-in-out infinite alternate}#fhc-visor .pend i{position:absolute;left:-1px;top:0;width:2px;height:calc(100% - 44px);background:linear-gradient(rgba(202,165,106,.2),rgba(240,217,160,.85))}#fhc-visor .pend b{position:absolute;left:-22px;bottom:0;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#e0b45a 45%,#8a6424 100%);box-shadow:0 0 18px rgba(255,210,140,.55),inset 0 0 6px rgba(80,50,10,.6)}#fhc-visor .pend b::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(110,70,20,.55);background:conic-gradient(from 0deg,rgba(255,240,200,.1),rgba(120,80,30,.25),rgba(255,240,200,.1))}#fhc-visor.calm .pend{animation:fhcSwingCalm 5s ease-in-out infinite alternate}#fhc-visor .guide{left:50%;top:50%;width:min(38%,300px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.55);border-radius:50%;border:2px solid rgba(220,170,245,.55);box-shadow:inset 0 0 40px rgba(200,140,240,.22),0 0 30px rgba(200,140,240,.22);animation:fhcBreathe 10s ease-in-out infinite}#fhc-visor .guideW{left:50%;top:50%;width:min(70%,460px);height:0;transform:translateX(-50%)}#fhc-visor .guideW span{position:absolute;left:0;right:0;top:0;transform:translateY(-50%);text-align:center;font:italic 600 clamp(20px,4.4vmin,40px) Georgia,serif;color:rgba(244,222,255,.92);text-shadow:0 0 12px rgba(120,60,160,.95),0 0 3px rgba(40,10,60,.9);opacity:0}#fhc-visor .guideW .in{animation:fhcBreatheIn 10s ease-in-out infinite}#fhc-visor .guideW .out{animation:fhcBreatheOut 10s ease-in-out infinite}#fhc-visor .sugg{left:8%;right:8%;top:67%;text-align:center;font:italic 600 clamp(20px,4vmin,38px) Georgia,serif;color:#fbeaff;text-shadow:0 0 16px rgba(200,120,240,.95),0 0 4px rgba(60,20,80,.95);opacity:0;animation:fhcSugg 11s ease-in-out forwards}#fhc-visor.calm .sugg{animation-name:fhcSuggCalm}@keyframes fhcSugg{0%{opacity:0;transform:translateY(0)}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0;transform:translateY(-9vh)}}@keyframes fhcSuggCalm{0%{opacity:0}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0}}@keyframes fhcSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes fhcSwingCalm{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes fhcBreathe{0%{transform:translate(-50%,-50%) scale(.55)}40%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(.55)}}@keyframes fhcBreatheIn{0%{opacity:0}8%{opacity:1}34%{opacity:1}42%{opacity:0}100%{opacity:0}}@keyframes fhcBreatheOut{0%,46%{opacity:0}54%{opacity:1}90%{opacity:1}98%,100%{opacity:0}}#fhc-visor .meter{right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(198,139,230,.6);overflow:hidden;background:rgba(20,10,28,.6)}#fhc-visor .meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f2aad6,#9b5bd0);transition:height 2s}#fhc-visor .meter b{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:600 11px system-ui,sans-serif;color:#fff}#fhc-visor .float{white-space:nowrap;font:italic 15px Georgia,serif;color:rgba(225,200,240,.55);animation:fhcFloat var(--dur,15s) linear forwards}#fhc-visor .wave{transform:translateX(-50%);font:600 1.15rem Georgia,serif;color:#f4dcff;text-shadow:0 0 10px rgba(200,140,240,.8);white-space:nowrap;opacity:0;animation:fhcWaveIn 7s ease-in-out forwards}#fhc-visor .wave span{display:inline-block;animation:fhcBob 2.4s ease-in-out infinite}#fhc-visor .puff{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,235,250,.55),rgba(255,200,240,0) 70%);animation:fhcPuff 2.4s ease-out forwards}#fhc-visor .ripple{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(220,170,245,.4);animation:fhcRipple 7s ease-out forwards}#fhc-visor .mote{font-size:14px;color:rgba(250,190,230,.6);animation:fhcRise var(--dur,14s) linear forwards}#fhc-visor.calm .float,#fhc-visor.calm .mote,#fhc-visor.calm .ripple{animation-duration:30s}#fhc-visor.calm .face,#fhc-visor.calm .vig,#fhc-visor.calm .body.aura{animation:none}#fhc-visor .icon{left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .icon:hover{opacity:1}#fhc-visor .icon.locked{border-color:#7a5b33;cursor:not-allowed}#fhc-visor-on{position:fixed;z-index:9995;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}#fhc-visor-on:hover{opacity:.95}#fhc-visor-wm{position:fixed;z-index:9994;pointer-events:none;opacity:.07;animation:fhcSpin 80s linear infinite}#fhc-visor-wm.calm{animation:none}#TextAreaChatLog .fhc-vfade{opacity:.28;transition:opacity 3s}#fhc-visor-after{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9990;pointer-events:none;overflow:hidden;transition:opacity 4s;-webkit-mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%);mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%)}#fhc-visor-after img{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:.16;animation:fhcSpin 120s linear infinite}#fhc-visor-after.calm img{animation:none}#fhc-visor-after .aw{position:absolute;font:600 1.2rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;max-width:40vw;animation:fhcAfterWord 7s ease-in-out forwards}#fhc-visor-after.calm .aw{animation-name:fhcAfterWordCalm}@keyframes fhcAfterWord{0%{opacity:0;transform:translateY(0)}30%{opacity:.35}70%{opacity:.25}100%{opacity:0;transform:translateY(-6vh)}}@keyframes fhcAfterWordCalm{0%{opacity:0}30%{opacity:.3}70%{opacity:.25}100%{opacity:0}}@keyframes fhcSub{0%{opacity:0}45%{opacity:var(--op,.45)}100%{opacity:0}}@keyframes fhcSubCalm{0%{opacity:0;transform:translateY(0)}20%{opacity:.35}80%{opacity:.25}100%{opacity:0;transform:translateY(-10vh)}}@keyframes fhcSpin{to{transform:rotate(360deg)}}@keyframes fhcAura{0%,100%{filter:drop-shadow(0 0 14px rgba(255,150,220,.5)) drop-shadow(0 0 30px rgba(200,120,240,.3))}50%{filter:drop-shadow(0 0 26px rgba(255,150,220,.85)) drop-shadow(0 0 56px rgba(200,120,240,.55))}}@keyframes fhcFace{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}@keyframes fhcVig{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}@keyframes fhcFloat{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:.8}100%{transform:translateX(calc(-1 * var(--dx)));opacity:0}}@keyframes fhcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes fhcWaveIn{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes fhcPuff{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:.8}100%{transform:translate(-40px,-50px) scale(2.2);opacity:0}}@keyframes fhcRipple{0%{transform:scale(.3);opacity:0}15%{opacity:.6}100%{transform:scale(18);opacity:0}}@keyframes fhcRise{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-70vh) translateX(var(--sway,20px));opacity:0}}";
     d.head.appendChild(s);
   }
   var WARP_SVG = "<svg width='0' height='0' style='position:absolute'><filter id='fhc-warpf'><feTurbulence type='fractalNoise' baseFrequency='0.008 0.012' numOctaves='2' seed='3'><animate attributeName='baseFrequency' dur='24s' values='0.008 0.012;0.012 0.008;0.008 0.012' repeatCount='indefinite'/></feTurbulence><feDisplacementMap in='SourceGraphic' scale='14'/></filter></svg>";
@@ -23857,7 +23857,10 @@ wake: any
     if (L.fx.includes("crowd")) add3("div", "crowd").innerHTML = crowdSvg();
     if (L.fx.includes("tunnel")) add3("div", "vig");
     if (L.fx.includes("bloom")) add3("div", "bloom");
-    if (L.fx.includes("guide")) add3("div", "guide").innerHTML = '<span class="in">breathe in\u2026</span><span class="out">and out\u2026</span>';
+    if (L.fx.includes("guide")) {
+      add3("div", "guide");
+      add3("div", "guideW").innerHTML = '<span class="in">breathe in\u2026</span><span class="out">and out\u2026</span>';
+    }
     if (L.fx.includes("pendant")) add3("div", "pend").innerHTML = "<i></i><b></b>";
     if (L.fx.includes("face")) add3("canvas", "face");
     if (L.fx.includes("meter")) add3("div", "meter").innerHTML = "<i></i><b>0</b>";
@@ -23949,6 +23952,7 @@ wake: any
       if (Math.random() < 0.6) breathPuffs(5);
     });
     if (L.fx.includes("hearts")) every(calm2 ? 4e3 : 1600, mote);
+    suggDrift();
     if (L.fx.includes("tunnel") || L.fx.includes("meter")) {
       every(1e3, depthDraw);
       depthDraw();
@@ -24640,7 +24644,12 @@ wake: any
       r.depth = Math.max(0, Math.min(100, r.depth + s.deeper));
       onHypno({ do: "depth", depth: r.depth });
     }
-    if (s.text) {
+    if (s.text && s.block === "the crafter's") {
+      const line3 = say2(s.text);
+      suggFloat(line3);
+      tranceVoice(line3);
+      V.lineNow = line3;
+    } else if (s.text) {
       const line3 = say2(s.text);
       ctx2.toChat("[Voice] " + line3, "#a67fd4", true);
       tranceVoice(line3);
@@ -24650,6 +24659,34 @@ wake: any
       if (fxOn("bloom") && /deeper|down|sink/i.test(line3) && Math.random() < 0.5) bloomOnce();
     }
     if (s.visorPlant) plantNow(r);
+  }
+  var SUGG_EVERY = [5e4, 9e4];
+  function suggFloat(text3, faint) {
+    if (!V.el || !text3) return;
+    const old = V.el.querySelectorAll(".sugg");
+    if (old.length > 1) old[0].remove();
+    const d = W18.document.createElement("div");
+    d.className = "sugg";
+    d.textContent = String(text3).slice(0, 200);
+    if (faint) d.style.setProperty("--so", ".6");
+    V.el.appendChild(d);
+    setTimeout(() => {
+      try {
+        d.remove();
+      } catch (e) {
+      }
+    }, 11500);
+  }
+  function suggDrift() {
+    const own = V.on ? (lookOf(V.on.t).sugg || []).filter((x) => x && x.s) : [];
+    if (!own.length || !V.el) return;
+    const tok = V.suggTok = {};
+    const loop = () => {
+      if (V.suggTok !== tok || !V.on) return;
+      if (V.el && !V.run) suggFloat(say2(pick(own).s), true);
+      later2(loop, SUGG_EVERY[0] + Math.random() * (SUGG_EVERY[1] - SUGG_EVERY[0]));
+    };
+    later2(loop, SUGG_EVERY[0] + Math.random() * (SUGG_EVERY[1] - SUGG_EVERY[0]));
   }
   function plantNow(r) {
     try {
@@ -25778,2388 +25815,6 @@ wake: any
     )];
   }
 
-  // extension/src/views/settingspages.js
-  var pick2 = (...ids) => ids.map((id) => SWITCH_INFO.find((x) => x[0] === id)).filter(Boolean);
-  var FARM_GROUPS = [
-    ["\u{1F402} Breedin'", ["breedable", "fertile", "futa", "mpreg", "freeuse", "naturalheat", "broodwomb"]],
-    ["\u{1F95B} Milk", ["milkable", "seedmilk", "jarok", "pinme", "stallgear"]],
-    ["\u{1FAA4} Traps and play", ["traps", "eager", "buildtraps", "bench", "potions", "dares"]],
-    // (Nov 20: the wild traps' three, off till switched on; each says plainly what it does first)
-    ["\u26A0\uFE0F Wild traps: not for the faint of heart", ["wildtraps", "wildlimbs", "wildlaced"]],
-    ["\u{1FAB1} Things that latch on", ["parasite", "symbiote", "watersports"]]
-  ];
-  var pref = (ctx5, key3, label, desc, after) => toggle(label, desc, !!ctx5.prefs[key3], () => {
-    ctx5.setPref(key3, !ctx5.prefs[key3]);
-    if (after) after();
-  });
-  var prefNot = (ctx5, key3, label, desc) => toggle(label, desc, !ctx5.prefs[key3], () => {
-    ctx5.setPref(key3, !ctx5.prefs[key3]);
-    ctx5.api.rehello && ctx5.api.rehello();
-  });
-  var rehello = (ctx5) => () => ctx5.api.rehello && ctx5.api.rehello();
-  var BUILD_OFF = [["both", "Whichever comes first"], ["hour", "An hour after the last piece"], ["free", "Only when somebody else frees me"]];
-  function buildRow(ctx5) {
-    const s = ctx5.s;
-    if (!(s.switches || {}).buildtraps) return null;
-    const mode = s.buildMode || "both", b = s.build;
-    return h(
-      "div",
-      { style: { marginTop: "6px" } },
-      b ? muted("\u{1F517} Your " + b.title + ": " + b.n + " of " + b.of + " pieces on" + (b.done ? ", the whole set." : ".")) : null,
-      muted("Your progressive restraints come off:"),
-      h("div", null, BUILD_OFF.map(([v, label]) => h("button", { type: "button", class: "fhc-pill" + (mode === v ? " on" : ""), onclick: () => ctx5.send("traps build " + v) }, label)))
-    );
-  }
-  function gearNoCard(ctx5) {
-    const kinds = ctx5.api.gearKinds ? ctx5.api.gearKinds() : [], no = Array.isArray(ctx5.prefs.gearNo) ? ctx5.prefs.gearNo : [];
-    if (!kinds.length) return null;
-    const flip = (k) => {
-      const now2 = Array.isArray(ctx5.prefs.gearNo) ? ctx5.prefs.gearNo : [];
-      ctx5.setPref("gearNo", now2.includes(k) ? now2.filter((x) => x !== k) : now2.concat(k));
-      if (ctx5.api.gearResync) ctx5.api.gearResync();
-    };
-    return card(
-      title("\u{1F6AB} Gear the farm leaves off you"),
-      muted("Tick a kind and the farm never puts it on you: no trap, wild trap, kit, stall or progressive set (a set skips to its next piece). Anythin' of that kind on you now comes off."),
-      h("div", null, kinds.map(([k, label]) => h("label", { style: { display: "block" } }, h("input", { type: "checkbox", checked: no.includes(k) || null, onchange: () => flip(k) }), " " + label)))
-    );
-  }
-  function farmPage(ctx5) {
-    const s = ctx5.s;
-    if (!s.onBooks) return [card(
-      title("\u{1F404} Farm switches"),
-      muted("Once you're on the books, your milkin', breedin', trap and teasin' switches show up here."),
-      btn("Apply to join", () => ctx5.send("apply"), true)
-    )];
-    return [
-      muted("Saved by the farm girl, so they follow you to any computer. Your limits still win, and your safeword stops everything."),
-      FARM_GROUPS.map(([head, ids]) => card(title(head), farmSwitches(ctx5, pick2(...ids)), ids.includes("buildtraps") ? buildRow(ctx5) : null)),
-      trapThemesCard(ctx5),
-      extraSwitches(ctx5)
-    ];
-  }
-  function bodyPage(ctx5) {
-    const s = ctx5.s, brandAt = { hipL: "left hip", hipR: "right hip", thighL: "left thigh", thighR: "right thigh", mons: "low belly", tummy: "tummy", chestL: "left breast", chestR: "right breast", shoulderL: "left shoulder", shoulderR: "right shoulder" };
-    return [
-      drawnBodyCard(ctx5),
-      card(
-        title("\u{1F4CF} Body shape"),
-        pref(ctx5, "shape", "Farm can change my body shape", "Your chest grows a size on your character for every two udder sizes the farm gives you (up to the game's biggest), and your hips widen with a growin' ass or a heavy belly. Everything you're wearin' is redrawn to fit. Your own shape is remembered and comes back when the growth goes, when you switch this off, and for an hour after your safeword.", rehello(ctx5))
-      ),
-      s.brand ? card(
-        title("\u{1F525} The farm's brand"),
-        toggle(
-          "Show my farm brand",
-          "The B&B logo the farm seared on you, on your " + (brandAt[s.brand.place] || "hip") + ". Off hides it on every screen (it's still on your record).",
-          !ctx5.prefs.brandOff,
-          () => {
-            ctx5.setPref("brandOff", !ctx5.prefs.brandOff);
-            ctx5.api.brandSync && ctx5.api.brandSync();
-          }
-        )
-      ) : null,
-      s.onBooks ? card(
-        title("\u{1F43E} Your animal"),
-        muted("How the farm sees you. It picks your farm outfit."),
-        h("div", { style: { marginTop: "6px" } }, ["female", "male", "futa", "femboy", "nonbinary"].map((g) => h("button", { type: "button", class: "fhc-pill" + (s.gender === g ? " on" : ""), onclick: () => ctx5.send("gender " + g) }, g))),
-        farmSwitches(ctx5, pick2("ownoutfit"))
-      ) : null,
-      card(
-        title("\u{1F457} Farm outfit"),
-        muted("Dress me puts back on the outfit your record calls for (your species and gender, or your uniform while you're clocked in), in case it's come off or been changed."),
-        btn("Dress me", () => ctx5.send("dressme"), true),
-        ctx5.api.hasBackup && ctx5.api.hasBackup() ? h("div", null, muted("Your own clothes are kept on this computer."), btn("Change back into my own clothes", () => ctx5.api.back && ctx5.api.back())) : null
-      )
-    ];
-  }
-  function bellyToggle(ctx5) {
-    const st2 = drawnBodyState(), on3 = st2.bellyMode !== "off";
-    return toggle(
-      "Show my drawn belly",
-      "Your belly on your drawn body, showin' and growin' as the farm fills you, breeds you or packs you with eggs. Off keeps it flat, on every screen." + (st2.on ? "" : " (It needs Show my drawn body on, in Body and look.)"),
-      on3,
-      () => {
-        const v = on3 ? "off" : "farm";
-        drawnBodyBelly(v, (t) => ctx5.hint(t));
-        ctx5.setPref("drawnBodyBelly", v);
-      }
-    );
-  }
-  function gearPage(ctx5) {
-    return [
-      gearNoCard(ctx5),
-      card(
-        title("\u26D3 On your character"),
-        muted("All of these are off until you switch them on. Your safeword takes everything off."),
-        pref(ctx5, "gear", "Farm can put real gear on me", "A trap that plugs, cups, clamps, chains, ropes or funnels you puts the real item on your character, and takes it off again when its time's up. Pull one off early and it goes back. Your safeword takes it all off. (The parasite doesn't need this: ?parasite on is its switch.)", rehello(ctx5)),
-        pref(ctx5, "gearAside", "Traps can set my own things aside", "When a trap's gear needs a spot your own clothes or gear are in, they come off for the scene and go straight back on after, so you see what's done to you. Off, only your farm outfit's pieces step aside. Nothin' anybody else has locked on you is ever moved."),
-        pref(ctx5, "marks", "Farm can mark my body", "Loads leave the game's own splatters on your face, chest or tummy, wherever there's room, and farm words can be written on your body. ?wash takes them off."),
-        pref(ctx5, "ink", "Farm can ink me", "The farm's brand, your animal's brand and the corruption's words go in your wardrobe's Farm Brand and Farm Ink slots, on your skin under your clothes. Never over ink you picked yourself. A fresh brand heals from angry red to pale over three days. Take one off and it stays off. The marks a trap sears on (the pond's, the pack's, the boar's) go in slots of the farm's own instead, and ?wash scrubs them off unless they're on for good (?marks). Switch this off and the farm's ink comes off.", () => {
-          ctx5.api.inkSync && ctx5.api.inkSync();
-          ctx5.api.rehello && ctx5.api.rehello();
-        }),
-        bellyToggle(ctx5),
-        pref(ctx5, "strip", "Farm can strip me", `When the farm says so, your clothes come off (locked pieces stay). A trap takes them too when its story does: every stitch for a line that strips you, your bottoms and whatever covers them when somethin' goes into you, your top when your udders or nipples get used (never with strippin' or nudity in your trap limits). They're kept on this computer: "My clothes back on" puts them back.`, rehello(ctx5)),
-        ctx5.api.keptClothes && ctx5.api.keptClothes() ? h("div", null, btn("\u{1F457} My clothes back on", () => {
-          ctx5.api.dressMe();
-          if (ctx5.setUi) ctx5.setUi({});
-        })) : null,
-        pref(ctx5, "stir", "Farm can stir me up", "Traps, toys and scenes nudge your arousal meter up, and while the farm has you denied you're held at the edge instead of cummin'. A buzzin' toy you're wearin' follows a trap too: low while it teases, high when it breeds you, still while you're denied, then back how you had it. Your safeword still stops everything.", rehello(ctx5))
-      ),
-      // the farm's little cues on your own screen (cues.js); each one on unless you switch it off
-      card(
-        title("\u2728 On your screen"),
-        muted("Only you see and hear these. Each is on unless you switch it off."),
-        prefNot(ctx5, "noLead", "Lead me instead of teleportin'", "When the farm moves you (feedin' time, the stocks, a summon), you walk there yourself, step by step"),
-        prefNot(ctx5, "noFace", "Farm can set my face", "Dazed when milk-drunk, flushed in heat, a trance stare\u2026 for a little while"),
-        prefNot(ctx5, "noSound", "Farm sounds", "The pump, the stall door, the feedin' bell. Only you hear them, at your game volume"),
-        prefNot(ctx5, "noTrance", "Trance look", "During a session: a haze at the edges of your screen, a slow spiral, soft rings, the farm's words driftin' up, names blurrin'. Nothin' ever flashes"),
-        prefNot(ctx5, "noSlow", "Carryin' slows me down", "The fuller you are (a pumped belly, a late litter, a clutch of eggs), the slower you walk on the map"),
-        ctx5.s.staff ? prefNot(ctx5, "noMarkers", "Map markers (staff)", "Small badges over stock on your map: M needs milkin', H in heat, B expectin', X teats capped, T the farm's pull close to takin' them under") : null
-      ),
-      tranceCard(ctx5)
-    ];
-  }
-  function tranceCard(ctx5) {
-    const t = lscgTodo(), vol = Number(ctx5.prefs.farmBeatsVol) || 15;
-    const HANG = {
-      mootalk: "moo talk",
-      cowtalk: "no I, just this animal",
-      yes: "every no a yes",
-      edge: "kept at the edge",
-      needy: "kept needy",
-      fours: "down low",
-      handsoff: "hands off yourself",
-      hearing: "only the farm's voice",
-      names: "names gone fuzzy",
-      heel: "drawn to your herd leader"
-    };
-    const held2 = hangons().map((x) => HANG[x.effect] + " (" + Math.max(1, Math.round((x.until - Date.now()) / 6e4)) + " min)").concat(visorHolds()).concat(beliefsHeld().map((b) => "\u201C" + b + "\u201D"));
-    return card(
-      title("\u{1F300} The farm's trance"),
-      muted(t.text),
-      held2.length ? muted("Holdin' on to you: " + held2.join(", ") + ". Your safeword ends them.") : null,
-      ctx5.s.onBooks ? h("div", null, muted("When a trigger puts you down low:"), btn("Kneelin'", () => ctx5.send("lowpose kneel")), btn("All fours", () => ctx5.send("lowpose fours"))) : null,
-      pref(ctx5, "calmLook", "Calm trance look", "The haze holds still, the spiral doesn't turn, no rings and no shudder when you cum."),
-      prefNot(ctx5, "noPull", "The farm's pull through the day", "With ?hypno on: now and then a breath of haze, a whisper in the farm's voice, a blurred line or a slow turn of spiral, and it builds. Triggers, sessions and milkin's feed it; time away drains it. Built all the way up, you drop under on your own and the farm takes you down. Never while a trap, a scene or ?quiet has you, or you're away from the keys."),
-      prefNot(ctx5, "noVisor", "Farm visors", "A crafted farm visor on you (its description says farm visor: #\u2026) takes the room away: only one body, the crafter's pictures and words, and the farm's sessions one after another. A small icon in its corner takes it off (in the Dispensary's hardcore, only once its sessions are done). Your safeword always ends it. Off: a farm visor's just a visor."),
-      prefNot(ctx5, "noAfter", "Visor afterimages", "After a farm visor comes off (one whose crafter picked it), a faint spiral at the edges of your screen and the odd word driftin' by, for a while: minutes after a light session, hours after a deep one. Off: none, and one that's showin' goes."),
-      prefNot(ctx5, "noEyes", "Spiral eyes", "A slow spiral turnin' in the eyes of anybody under the farm's trance or a farm visor (yours too), on your screen. Off: none."),
-      prefNot(ctx5, "noVisorEmotes", "Visor lines in the room", "While a farm visor has you, now and then a line about you goes to the room as your own emote (your visor glowin', you swayin'), so people without the Companion see it too. Off: none."),
-      prefNot(ctx5, "noSlips", "Hijacked speech", "After a session, or with the farm's pull built up past 60: now and then what you say out loud gets taken. It comes out late, or wrong, or not at all, and you see what you meant to say. Commands, whispers, emotes and out-of-character lines always go through."),
-      pref(ctx5, "farmBeats", "Farm beats (headphones)", "Without LSCG's hypnosis: a soft binaural beat that follows the session, alpha down through theta to delta. With LSCG, its own beats switch decides."),
-      ctx5.prefs.farmBeats ? h("div", null, muted("How loud:"), [10, 15, 25, 40].map((v) => h("button", { type: "button", class: "fhc-pill" + (vol === v ? " on" : ""), onclick: () => ctx5.setPref("farmBeatsVol", v) }, v + "%"))) : null,
-      tranceSoundBits(ctx5)
-    );
-  }
-  function tranceSoundBits(ctx5) {
-    const P5 = ctx5.prefs, on3 = !!P5.tranceSound, svol = Number(P5.tranceSoundVol) || 25, bed = P5.tranceBed == null ? "drone" : String(P5.tranceBed), bell2 = BELLS.includes(P5.tranceBell) ? P5.tranceBell : "cow", cb = CB_MODES.includes(P5.cbMode) ? P5.cbMode : "";
-    const pill = (now2, v, label, set2, tip) => h("button", { type: "button", class: "fhc-pill" + (now2 === v ? " on" : ""), title: tip || null, onclick: set2 }, label);
-    return h(
-      "div",
-      null,
-      pref(ctx5, "tranceSound", "Trance sounds", "A bed of sound under a session (rain, the sea, a warm drone, singin' bowls\u2026) and a bell when the farm calls you a good animal; with Farm beats on, the beat rides inside a drone or the bowls. Made on a thread of its own, so nothin' stalls. A visor's crafter can pick its own sound and bell.", () => {
-        if (!ctx5.prefs.tranceSound) bedOff(1);
-      }),
-      on3 ? h("div", null, muted("Under the farm's sessions:"), pill(bed, "", "none", () => ctx5.setPref("tranceBed", "")), BEDS.map((v) => pill(bed, v, BED_NAMES[v], () => ctx5.setPref("tranceBed", v)))) : null,
-      on3 ? h("div", null, muted("The bell:"), BELLS.map((v) => pill(bell2, v, BELL_NAMES[v], () => {
-        ctx5.setPref("tranceBell", v);
-        ring(v);
-      }, "rings it once so you can hear"))) : null,
-      on3 ? h(
-        "div",
-        null,
-        muted("How loud:"),
-        [10, 25, 40, 60].map((v) => pill(svol, v, v + "%", () => ctx5.setPref("tranceSoundVol", v))),
-        h("button", { type: "button", class: "fhc-pill", title: "ten seconds of it", onclick: () => {
-          if (soundOn() && bed && !bedNow()) {
-            bedOn(bed);
-            setTimeout(() => bedOff(2), 1e4);
-          }
-        } }, "\u25B6 try the sound")
-      ) : null,
-      h(
-        "div",
-        null,
-        muted("Colour-blind mode (the trance's screens and the visor, on this computer only):"),
-        CB_MODES.map((v) => pill(cb, v, CB_NAMES[v], () => ctx5.setPref("cbMode", v), CB_LONG[v] || "colours as they are"))
-      )
-    );
-  }
-  function messagesPage(ctx5) {
-    const s = ctx5.s;
-    return [
-      card(
-        title("\u{1F4AC} Where the farm talks to you"),
-        pref(ctx5, "chatToo", "Farm messages in chat too", "Tease lines, heat, summons and other farm messages also show in your chat log, not just the panel"),
-        pref(ctx5, "chime", "Chime on notices", "A soft sound when the farm messages you"),
-        pref(ctx5, "popopen", "Open on new notice", "Pop the panel open by itself. Off: just the red number on \u{1F33E}"),
-        toggle(
-          "Farm emotes about me come from me",
-          "Belly kicks, milkin', breedin'\u2026 are posted as your own emote (no name in front), so the people who can see you see them and the farm girl needn't move. Only lines about you.",
-          !ctx5.prefs.noRelay,
-          () => {
-            ctx5.setPref("noRelay", !ctx5.prefs.noRelay);
-            ctx5.api.rehello && ctx5.api.rehello();
-          }
-        ),
-        prefNot(ctx5, "noFeelings", "Private feelings", "Now and then, a line only you see about what you're feelin' (your gear, your arousal, how full you are)")
-      ),
-      s.onBooks ? card(title("\u{1F5E3} What the farm says"), muted("Saved by the farm girl."), farmSwitches(ctx5, pick2("teaseme", "hypno", "praise", "degrade"))) : null,
-      s.intensity ? card(
-        title("\u{1F336} How the farm talks to you"),
-        h("div", null, [["tender", "Tender"], ["rough", "Rough"], ["filthy", "Filthy"]].map(([id, label]) => h("button", { type: "button", class: "fhc-pill" + (s.intensity === id ? " on" : ""), onclick: () => ctx5.send("intensity " + id) }, label))),
-        muted(s.intensity === "tender" ? "Softer words, and the traps lean mild." : s.intensity === "filthy" ? "Dirtier words, and the traps lean brutal." : "As written."),
-        muted("It calls you: " + (((s.words || {}).call || []).join(", ") || "whatever comes to mind") + " \xB7 never: " + (((s.words || {}).never || []).join(", ") || "nothin' ruled out")),
-        h("div", null, btn("Names I love\u2026", () => ctx5.fillBox("callme ")), btn("Never call me\u2026", () => ctx5.fillBox("nevercall ")))
-      ) : null
-    ];
-  }
-  function privacyPage(ctx5) {
-    const s = ctx5.s;
-    return [
-      card(
-        title("\u{1F512} Privacy and record"),
-        // the record (chatlog.js): off unless they switch it on. Laynie, Nov 4, the exact words: "It only should say 'This option
-        // sends a copy of what the companion recieves and sends for bug squashing. Completely voluntary participation.'"
-        s.logMust ? muted("\u{1F4DC} As a proprietor, your Companion always sends its record. There's no switch for it.") : toggle(
-          "Send a record of what I see",
-          "This option sends a copy of what the companion receives and sends for bug squashing. Completely voluntary participation.",
-          !!ctx5.prefs.chatlog,
-          () => ctx5.setPref("chatlog", !ctx5.prefs.chatlog)
-        ),
-        s.onBooks ? farmSwitches(ctx5, pick2("tally")) : null
-      ),
-      saveCard(ctx5)
-    ];
-  }
-  function saveCard(ctx5) {
-    const ls = localSaveState(), say4 = (t2) => ctx5.hint(t2), t = (ms) => new Date(ms).toTimeString().slice(0, 5);
-    const line3 = !ls.folder ? ls.can ? "Not saving to a folder yet." : "This browser can't save to a folder (Chrome and Edge can). You can still load a file." : ls.perm !== "granted" ? "Saving to " + ls.folder + " is paused till you reconnect it (the browser asks again after a restart)." : ls.err ? "Trouble saving to " + ls.folder + ": " + ls.err : "Saving to " + ls.folder + " every minute" + (ls.at ? ", last at " + t(ls.at) : "") + ", as " + ls.file + ".";
-    return card(
-      title("\u{1F4BE} Your settings file"),
-      muted("Your settings as a file on this computer: everything on these pages, your drawn body, your messes and the memory log. It survives a crash, a cleared browser or a new one. " + line3),
-      h(
-        "div",
-        { style: { marginTop: "6px" } },
-        ls.folder && ls.perm !== "granted" ? btn("Reconnect " + ls.folder, () => localSaveReconnect(VERSION)) : null,
-        ls.can ? btn(ls.folder ? "Save to a different folder" : "Save my settings to a folder\u2026", () => localSavePick(VERSION)) : null,
-        ls.folder && ls.perm === "granted" ? btn("Save now", () => localSaveNow(VERSION).then(() => say4("Saved."))) : null,
-        btn("Load my settings from a file\u2026", () => {
-          say4("Pick the farmhand-companion file to load\u2026");
-          localSaveLoad(say4);
-        })
-      )
-    );
-  }
-  function advancedPage(ctx5) {
-    const bot = window.Player && window.Player.MemberNumber === BOT_MEMBER;
-    return [
-      card(
-        title("\u{1F9F0} This panel"),
-        muted("Only on this computer."),
-        bot ? toggle(
-          "Draw the room on the farm girl's screen",
-          "Off (the default), this tab doesn't draw anybody in the room: no pictures downloaded for what people wear, far less work and memory on this computer. The farm runs the same either way. Switch it on to watch the room or click on people from here.",
-          !!ctx5.prefs.drawRoom,
-          () => {
-            const on3 = !ctx5.prefs.drawRoom;
-            ctx5.setPref("drawRoom", on3);
-            if (on3) setTimeout(redrawRoom, 50);
-          }
-        ) : null,
-        bot ? toggle(
-          "Let the farm girl's screen nap",
-          "On (the default), after 2 minutes with nobody touching this tab the map stops being drawn, and any mouse move or key wakes it right up. The game's newest version works hard on every picture it puts on screen, and this tab is on all day. The farm runs the same either way.",
-          !ctx5.prefs.noNap,
-          () => ctx5.setPref("noNap", !ctx5.prefs.noNap)
-        ) : null,
-        pref(ctx5, "compact", "Compact cards", "Smaller text, more on screen"),
-        pref(ctx5, "btnPinned", "Pin the \u{1F33E} button", "Unpinned, you can drag it anywhere (mouse or finger). Pin it so it stays put."),
-        h("div", { style: { marginTop: "6px" } }, btn("Put the button and panel back (size and full screen too)", () => ctx5.resetPlaces && ctx5.resetPlaces()))
-      ),
-      card(
-        title("\u{1F9E0} Memory log"),
-        muted("For chasing a page that runs out of room: how big things were, every half minute, for the last hour. /farmmem in chat shows it too."),
-        h("pre", { style: { whiteSpace: "pre-wrap", fontSize: "11px", maxHeight: "300px", overflowY: "auto" } }, memlogText(12) || "Nothing yet.")
-      )
-    ];
-  }
-  function aboutPage(ctx5) {
-    const p = ctx5.prefs;
-    return [card(
-      title("\u{1F33E} Farmhand Companion v" + VERSION),
-      muted("The B&B Farm's helper: the \u{1F33E} panel, the drawn body, the farm's messes and gear on you, and your switches. It only talks to the farm girl."),
-      toggle(
-        "Farmhand Companion on",
-        "Switched off, the Companion stays quiet after your next reload: no panel, no drawn body, no messes or farm gear on you, nothing sent to the farm. The game's settings page stays, so you can switch it back on.",
-        !p.off,
-        () => ctx5.setPref("off", !p.off)
-      ),
-      p.off ? h("div", { style: { marginTop: "6px" } }, btn("Reload now", () => window.location.reload(), true)) : null
-    )];
-  }
-  var SETTINGS_PAGES = [
-    { id: "switches", label: "\u{1F404} Farm switches", render: farmPage },
-    { id: "body", label: "\u{1FA9E} Body and look", render: bodyPage },
-    { id: "gear", label: "\u26D3 Gear and marks", render: gearPage },
-    { id: "visor", label: "\u{1F300} Visor maker", render: (ctx5) => visorMakerCards(ctx5) },
-    // the farm's visor (visor.js, Nov 25)
-    { id: "messages", label: "\u{1F4AC} Messages", render: messagesPage },
-    { id: "privacy", label: "\u{1F512} Privacy and record", render: privacyPage },
-    // staff only: on call and the ECHS card (Staff panel tabs till Nov 4). Zones stayed on the Staff panel: drawin' one
-    // needs the map in view, and the game's settings screen covers it.
-    { id: "staff", label: "\u{1F9D1}\u200D\u{1F33E} Staff tools", show: (ctx5) => !!ctx5.s.staff, render: (ctx5) => [workCard(ctx5), voice()] },
-    { id: "guides", label: "\u{1F4D6} Guides", render: (ctx5) => guidesTab(ctx5, !!ctx5.s.staff) },
-    { id: "advanced", label: "\u{1F9F0} Advanced", render: advancedPage },
-    { id: "about", label: "\u2139 About", render: aboutPage }
-  ];
-  var pagesFor = (ctx5) => SETTINGS_PAGES.filter((p) => !p.show || p.show(ctx5));
-  var drawPage = (p, ctx5) => {
-    try {
-      return p.render(ctx5);
-    } catch (e) {
-      console.warn("[Farmhand Companion]", e);
-      return card(title(p.label), muted("This page hit a snag. The others still work."));
-    }
-  };
-  function findResults(ctx5, q2) {
-    const out = [], want = q2.trim().toLowerCase();
-    for (const p of pagesFor(ctx5)) {
-      if (p.id === "guides") continue;
-      const box3 = h("div", null, drawPage(p, ctx5));
-      const hits = [...box3.querySelectorAll(".fhc-tog")].filter((t) => t.textContent.toLowerCase().includes(want));
-      if (hits.length) out.push(card(title(p.label), hits));
-    }
-    return out.length ? out : [muted(`Nothin' matches "` + q2.trim() + '". Try fewer letters, or look through the pages.')];
-  }
-  function settingsView(ctx5, page2, setPage) {
-    const pages = pagesFor(ctx5), cur = pages.find((p) => p.id === page2) || pages[0];
-    const results = h("div", { class: "fhc-set-body" });
-    const find2 = ctx5.ui.setFind || "";
-    const fill = (q2) => results.replaceChildren(...[].concat(q2.trim() ? findResults(ctx5, q2) : drawPage(cur, ctx5)).flat(Infinity).filter(Boolean));
-    fill(find2);
-    const input2 = h("input", {
-      class: "fhc-in",
-      type: "search",
-      placeholder: "Find a setting\u2026",
-      "aria-label": "Find a setting",
-      value: find2,
-      style: { width: "100%" },
-      oninput: (e) => {
-        ctx5.setUi({ setFind: e.target.value }, true);
-        fill(e.target.value);
-      }
-    });
-    return h(
-      "div",
-      null,
-      h("div", { style: { margin: "0 0 10px" } }, input2),
-      h(
-        "div",
-        { class: "fhc-set" },
-        h("nav", { class: "fhc-set-nav", "aria-label": "Settings pages" }, pages.map((p) => h("button", { type: "button", class: p === cur && !find2.trim() ? "on" : "", onclick: () => {
-          ctx5.setUi({ setFind: "" }, true);
-          setPage(p.id);
-        } }, p.label))),
-        results
-      )
-    );
-  }
-
-  // extension/src/settings.js
-  var W19 = window;
-  var ID = "FarmhandCompanion";
-  var panel = null;
-  var box2 = null;
-  var page = "switches";
-  var settingsAvailable = () => typeof W19.PreferenceRegisterExtensionSetting === "function";
-  function ctx3() {
-    const c = panel.ctx();
-    return Object.assign({}, c, {
-      setPref: (k, v) => {
-        c.setPref(k, v);
-        draw3();
-      },
-      setUi: (p, quiet) => {
-        c.setUi(p, true);
-        if (!quiet) draw3();
-      },
-      send: (cmd) => {
-        c.send(cmd);
-        setTimeout(draw3, 1500);
-      },
-      hint: (m) => {
-        c.hint(m);
-        note3(m);
-      }
-    });
-  }
-  function note3(m) {
-    const n = box2 && box2.querySelector("#fhc-set-note");
-    if (n) {
-      n.textContent = m;
-      n.style.display = "block";
-    }
-  }
-  function draw3() {
-    if (!box2) return;
-    const c = ctx3();
-    box2.replaceChildren(
-      h(
-        "div",
-        { style: { display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" } },
-        h("h2", { style: { margin: "0", flex: "1" } }, "\u{1F33E} Farmhand Companion"),
-        btn("Back", () => {
-          if (typeof W19.PreferenceSubscreenExtensionsClear === "function") W19.PreferenceSubscreenExtensionsClear();
-          else close2();
-        }, true)
-      ),
-      h("div", { id: "fhc-set-note", style: { display: "none", margin: "6px 0", color: "#c9a35b" } }),
-      settingsView(c, page, (p) => {
-        page = p;
-        draw3();
-      })
-    );
-  }
-  function open() {
-    close2();
-    box2 = W19.document.createElement("div");
-    box2.id = "fhc-settings";
-    W19.document.body.appendChild(box2);
-    draw3();
-  }
-  function close2() {
-    if (box2) {
-      box2.remove();
-      box2 = null;
-    }
-  }
-  function initSettings(p) {
-    panel = p;
-    if (!settingsAvailable()) return false;
-    try {
-      W19.PreferenceRegisterExtensionSetting({
-        Identifier: ID,
-        ButtonText: "Farmhand Companion",
-        load: () => open(),
-        run: () => {
-        },
-        click: () => {
-        },
-        exit: () => {
-          close2();
-          return true;
-        },
-        unload: () => close2()
-      });
-      return true;
-    } catch (e) {
-      console.warn("[Farmhand Companion] settings page unavailable:", e);
-      return false;
-    }
-  }
-  function openSettings(which) {
-    if (which) page = which === "files" ? "privacy" : which;
-    try {
-      if (typeof W19.PreferenceSubscreenExtensionsOpen === "function") {
-        W19.PreferenceSubscreenExtensionsOpen(ID);
-        return true;
-      }
-    } catch (e) {
-    }
-    return false;
-  }
-
-  // extension/src/views/livestock.js
-  function bodyNow(s) {
-    let dh = null, dn = null;
-    const D = window.FarmhandDispensary;
-    try {
-      dh = D && typeof D.holes === "function" ? D.holes() : null;
-    } catch (e) {
-      dh = null;
-    }
-    try {
-      dn = D && typeof D.nipsInfo === "function" ? D.nipsInfo() : null;
-    } catch (e) {
-      dn = null;
-    }
-    const hole = (x) => ({ size: x.nowWord + " (" + x.now + "/20)", trained: x.now !== x.trained ? x.trainedWord : "" });
-    const out = (s.body || []).length ? s.body.map((b) => {
-      const x = dh && dh[b.part];
-      return x ? Object.assign({}, b, hole(x)) : b;
-    }) : Object.entries(dh || {}).map(([part, x]) => Object.assign({ part, label: x.label }, hole(x)));
-    if (dn && typeof dn.word === "string") out.push({
-      part: "nipples",
-      label: "Nipples",
-      size: dn.word + (dn.open ? " (" + dn.open + "/3)" : ""),
-      trained: dn.trained && dn.trained !== dn.open ? dn.trainedWord : "",
-      note: [dn.toy ? "the " + dn.toy + " in them" + (dn.locked ? ", locked" : "") : "", dn.toward ? dn.toward + "% to " + ["", "open", "wide open", "gapin'"][Math.min(3, (dn.trained || 0) + 1)] : "", dn.loads ? dn.loads + " load" + (dn.loads === 1 ? "" : "s") + " taken" : ""].filter(Boolean).join(" \xB7 ")
-    });
-    return out;
-  }
-  var pct3 = (a, b) => b ? 100 * a / b : 0;
-  var hoursLeft = (t) => Math.max(0, Math.ceil((t - Date.now()) / 36e5));
-  var minsLeft2 = (t) => Math.max(0, Math.ceil((t - Date.now()) / 6e4));
-  var till = (t) => {
-    const m = minsLeft2(t);
-    return m >= 1440 ? Math.floor(m / 1440) + " d " + Math.floor(m % 1440 / 60) + " h" : m >= 60 ? Math.floor(m / 60) + " h" : m + " m";
-  };
-  var clock2 = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  var of = (a, b) => b >= 1e3 ? (a / 1e3).toFixed(1) + " / " + (b / 1e3).toFixed(1) + " L" : Math.round(a) + " / " + Math.round(b) + " mL";
-  var plain = (label) => String(label || "").replace(/^[^\p{L}\p{N}]+/u, "");
-  function goSettings(ctx5, page2) {
-    if (settingsAvailable() && openSettings(page2)) return;
-    ctx5.setUi({ setPage: page2, setFind: "", goTab: "settings" });
-  }
-  var errCard = (s) => s.stateErr && card(title("Somethin' broke on the farm girl's end"), muted("Part of your panel didn't arrive. Tell the proprietors this line: " + s.stateErr));
-  function happening(ctx5) {
-    const s = ctx5.s, hp = s.happening || [], quiet = s.quietUntil && s.quietUntil > Date.now();
-    return [
-      hp.length ? hp.map((t) => h("div", { style: { margin: "3px 0" } }, t)) : muted("Nothin' has hold of you right now."),
-      h(
-        "div",
-        null,
-        quiet ? btn("End the quiet", () => ctx5.send("quiet off")) : btn("An hour's quiet", () => ctx5.send("quiet 60")),
-        muted(quiet ? "Nothin' new starts on you till it's over." : "Quiet: no new traps, urges, scents or teasin' for an hour. It doesn't stop what already has you; the safe word does.")
-      )
-    ];
-  }
-  function wearTrophy(ctx5, t, slot) {
-    const r = ctx5.api.trophyWear ? ctx5.api.trophyWear(t, slot) : { ok: false, why: "this Companion can't" };
-    if (r.ok) {
-      ctx5.api.trophyAnswered(t.id);
-      ctx5.hint(r.already ? "It's on you already." : "Your " + t.title + " is on, in " + r.name + ". The wardrobe's Layering button moves it; /ink sizes it.");
-      ctx5.setUi({ trophySwap: null, trophyAt: Date.now() });
-    } else if (r.full) ctx5.setUi({ trophySwap: t.id, trophySlots: r.slots || [] });
-    else ctx5.hint("Couldn't put it on: " + r.why + ".");
-  }
-  function trophySwap(ctx5, t) {
-    if (ctx5.ui.trophySwap !== t.id) return null;
-    return h(
-      "div",
-      { style: { margin: "4px 0" } },
-      muted("Your four Farm Ink slots are full. Put it on in place of:"),
-      h(
-        "div",
-        null,
-        (ctx5.ui.trophySlots || []).map((s) => btn(String(s.name).replace(/^Farm /, "") + ": " + (s.title || "empty"), () => wearTrophy(ctx5, t, s.slot))),
-        btn("Never mind", () => ctx5.setUi({ trophySwap: null }))
-      )
-    );
-  }
-  function trophyOffer(ctx5) {
-    const t = ctx5.api.trophyNext ? ctx5.api.trophyNext(ctx5.s.trophies) : null;
-    if (!t) return null;
-    return card(
-      title("\u{1F3C6} A trophy for you: " + t.title),
-      muted("For " + t.why + ". It's live ink that keeps the farm's count, on your skin under your clothes, for everybody with the Companion to see."),
-      h(
-        "div",
-        null,
-        btn("Wear it", () => wearTrophy(ctx5, t), true),
-        btn("No thanks", () => {
-          ctx5.api.trophyAnswered(t.id);
-          ctx5.hint("It's kept in your \u{1F3C6} Trophies for whenever you want it.");
-          ctx5.setUi({ trophySwap: null, trophyAt: Date.now() });
-        })
-      ),
-      trophySwap(ctx5, t),
-      muted("Either way it's yours for good: the \u{1F3C6} Trophies row puts it on or takes it off any time.")
-    );
-  }
-  function trophyList(ctx5) {
-    const list2 = ctx5.s.trophies || [], worn = ctx5.api.trophyWorn ? ctx5.api.trophyWorn() : {};
-    const offered = ctx5.api.trophyNext ? ctx5.api.trophyNext(list2) : null;
-    return [
-      list2.map((t) => [
-        h(
-          "div",
-          { class: "fhc-kv" },
-          h("span", null, t.title + " ", h("span", { class: "fhc-muted" }, "for " + t.why)),
-          worn[t.id] ? btn("Take it off", () => {
-            const r = ctx5.api.trophyOff(t.id);
-            ctx5.hint(r.ok ? "Off. It's still yours: put it on again whenever you like." : "Couldn't: " + r.why + ".");
-            ctx5.setUi({ trophyAt: Date.now() });
-          }) : btn("Put it on", () => wearTrophy(ctx5, t))
-        ),
-        offered && offered.id === t.id ? null : trophySwap(ctx5, t)
-      ]),
-      muted("They go in your wardrobe's Farm Ink slots and keep the farm's count. The wardrobe's Layering button moves them; /ink sizes them.")
-    ];
-  }
-  function me3(ctx5) {
-    const s = ctx5.s, x = mePieces(ctx5), now2 = Date.now();
-    const quiet = s.quietUntil && s.quietUntil > now2;
-    const sub = [
-      [s.tier, s.species].filter(Boolean).join(" "),
-      s.herdLeader && s.herdLeader + "'s herd",
-      s.contract && (s.contract.until ? "contract " + till(s.contract.until) : "contract for good")
-    ].filter(Boolean).join(" \xB7 ");
-    const chips = (s.now || []).filter((n) => !n.until || n.until > now2).map((n) => chip(n.icon + " " + n.text + (n.until ? " \xB7 " + till(n.until) : ""), /🚫|🪵|⛓️|🚧|🔥/.test(n.icon) ? "alert" : "")).concat(x.chips.map((c) => chip(String(c.text ?? c), c.kind === "alert" ? "alert" : "")), quiet ? [chip("\u{1F92B} quiet \xB7 " + till(s.quietUntil))] : []);
-    const sum = h(
-      "div",
-      { class: "fhc-sum" },
-      h("div", { class: "fhc-sum-top" }, h("span", { class: "fhc-nm" }, s.name), h("span", { class: "fhc-purse", title: "Your ribbons" }, "\u{1F380} " + (s.ribbons || 0))),
-      sub ? h("div", { class: "fhc-muted", style: { marginTop: "-6px" } }, sub) : null,
-      chips.length ? h("div", { class: "fhc-chips", "aria-label": "Right now" }, chips) : null,
-      meters([
-        s.milk && { label: "Milk", right: String(s.milk.grade || ""), value: of(s.milk.ml, s.milk.cap), pct: pct3(s.milk.ml, s.milk.cap) },
-        s.quota && { label: "Quota", right: s.quota.streak ? "\xD7" + s.quota.streak : "", value: of(s.quota.ml, s.quota.goal), pct: pct3(s.quota.ml, s.quota.goal), kind: "good" },
-        s.semen && { label: "Seed", value: of(s.semen.ml, s.semen.cap), pct: pct3(s.semen.ml, s.semen.cap) },
-        s.holding && s.holding.ml > 0 && { label: "Holding", value: ml(s.holding.ml), pct: pct3(s.holding.ml, s.holding.cap), kind: "alert" },
-        ...x.bars.map((b) => ({ label: plain(b.label), value: String(b.value ?? ""), pct: Number(b.pct) || 0, kind: b.kind === "good" || b.kind === "alert" ? b.kind : "" }))
-      ])
-    );
-    const fresh2 = ctx5.feed.filter((m) => m.kind !== "mine" && m.at > (ctx5.ui.inboxSeen || 0)).length;
-    const F = ctx5.s.feats, next = F && Array.isArray(F.tracks) ? F.tracks.filter((t) => t.next).map((t) => Object.assign({ p: pct3(t.n - (t.prev || 0), t.next - (t.prev || 0)) }, t)).sort((a, b) => b.p - a.p)[0] : null;
-    const hp = s.happening || [];
-    const trophies = s.trophies || [], tWorn = trophies.length && ctx5.api.trophyWorn ? Object.keys(ctx5.api.trophyWorn()).length : 0;
-    return [
-      errCard(s),
-      trophyOffer(ctx5),
-      sum,
-      rows(ctx5, "me", [
-        {
-          id: "inbox",
-          label: "\u{1F4EC} Inbox",
-          dot: fresh2 > 0,
-          sum: fresh2 ? fresh2 + " new" : ctx5.feed.length ? "nothin' new" : "empty",
-          body: () => {
-            ctx5.ui.inboxSeen = Date.now();
-            return inbox(ctx5);
-          }
-        },
-        hp.length && { id: "now", label: "\u{1F300} What's got you", sum: hp.length === 1 ? String(hp[0]).slice(0, 40) : hp.length + " things", body: () => happening(ctx5) },
-        (s.preg || s.eggs) && {
-          id: "carry",
-          label: "\u{1F37C} Carryin'",
-          sum: [s.preg && s.preg.sires.join(" & ") + "'s, due in " + Math.max(0, Math.ceil((s.preg.due - now2) / 864e5)) + " d", s.eggs && s.eggs.n + " eggs"].filter(Boolean).join(" \xB7 "),
-          body: () => [
-            s.preg && h("div", null, "Carryin' for " + s.preg.sires.join(" & ") + " \xB7 due in " + Math.max(0, Math.ceil((s.preg.due - now2) / 864e5)) + " day(s)"),
-            s.eggs && h("div", null, "\u{1F95A} " + s.eggs.n + " eggs in you. ", h("span", { class: "fhc-muted" }, "?lay at the nest, or they come when they're due. "), btn("\u{1F95A} To the nest", () => ctx5.send("nest"))),
-            h("div", null, btn("Pedigree", () => ctx5.send("pedigree")), btn("Eggs", () => ctx5.send("eggs")), btn("Body tab \u203A", () => ctx5.setUi({ goTab: "body" })))
-          ]
-        },
-        bodyNow(s).length && {
-          id: "body",
-          label: "\u{1F4CF} Body",
-          sum: bodyNow(s).map((b) => b.size).slice(0, 3).join(" \xB7 "),
-          body: () => [
-            h("div", { class: "fhc-grid" }, bodyNow(s).map((b) => h("div", null, muted(b.label), h("div", { style: { fontWeight: 600 } }, b.size), b.trained ? muted("trained " + b.trained) : null, b.note ? muted(b.note) : null))),
-            (s.body || []).length ? h("div", null, btn("Measure", () => ctx5.send("measure"))) : null
-          ]
-        },
-        s.today && {
-          id: "marks",
-          label: "\u270D\uFE0F Today's marks",
-          sum: "used " + s.today.tally + " \xB7 " + s.today.naughty + " naughty \xB7 praised " + s.today.praised,
-          body: () => [
-            pairs([["Used today", String(s.today.tally)], ["Naughty marks", String(s.today.naughty)], ["Praised", String(s.today.praised)], ["Degraded", s.today.degraded ? String(s.today.degraded) : null]]),
-            h("div", null, btn("My tally", () => ctx5.send("tally")))
-          ]
-        },
-        s.kept && {
-          id: "kept",
-          label: "\u{1F3F7}\uFE0F Kept by " + s.kept.by,
-          sum: Math.max(1, Math.ceil((s.kept.until - now2) / 864e5)) + " day(s) left",
-          body: () => [
-            s.kept.tag ? muted("Your tag: " + s.kept.tag) : null,
-            s.kept.name ? muted("This week you're called: " + s.kept.name) : null,
-            (s.kept.milk || []).length ? muted("Milked at " + s.kept.milk.map((x2) => x2 + ":00").join(" and ")) : null,
-            h("div", null, btn("What that means", () => ctx5.send("kept")), btn("End it", () => ctx5.send("kept off")))
-          ]
-        },
-        s.roam && { id: "roam", label: "\u{1F9ED} Roam", sum: s.roam.until ? "out till " + clock2(s.roam.until) : s.roam.left + " pass" + (s.roam.left === 1 ? "" : "es"), body: () => roamBody(ctx5) },
-        next && {
-          id: "feat",
-          label: "\u{1F3C5} Next feat",
-          sum: next.name + " " + TIER[next.tier + 1] + " \xB7 " + Math.round(next.p) + "%",
-          body: () => [
-            bar(next.icon + " " + next.name + ": tier " + TIER[next.tier + 1], next.n + " of " + next.next + " " + next.unit, next.p, "acc"),
-            muted("Perk: " + next.perk + ", " + next.desc),
-            h("div", null, btn("All my feats \u203A", () => ctx5.setUi({ goTab: "ribbons", open_rib: "feats" })))
-          ]
-        },
-        x.cards.length && { id: "extras", label: "\u{1F9E9} Farm extras", sum: x.labels.slice(0, 2).join(" \xB7 "), body: () => x.cards },
-        trophies.length && { id: "trophies", label: "\u{1F3C6} Trophies", sum: trophies.length + " earned" + (tWorn ? " \xB7 " + tWorn + " on you" : ""), body: () => trophyList(ctx5) }
-      ]),
-      quick(ctx5, "me", [
-        ["\u{1F6BF} Wash", () => ctx5.send("wash")],
-        ["\u{1F489} Shots", () => ctx5.send("myshots")],
-        // ?drain with their own number: them and nobody else, staff or stock (15-commands.js drainSelf)
-        ["\u{1FAA3} Drain", () => ctx5.send("drain " + (window.Player && window.Player.MemberNumber || "me"))]
-      ], [
-        ["\u{1F4CA} Stats", () => ctx5.send("stats")],
-        ["\u{1F4D0} Measure", () => ctx5.send("measure")],
-        ["\u{1F4CB} Record", () => ctx5.send("record")],
-        ["\u{1F333} Pedigree", () => ctx5.send("pedigree")],
-        ["\u{1F511} Keys", () => ctx5.send("keys")],
-        ["\u{1F457} Dress me", () => ctx5.send("dressme")],
-        quiet ? ["\u{1F92B} End the quiet", () => ctx5.send("quiet off")] : ["\u{1F92B} Quiet hour", () => ctx5.send("quiet 60")]
-      ])
-    ];
-  }
-  function roamBody(ctx5) {
-    const r = ctx5.s.roam, span = r.mins === 30 ? "half an hour" : r.mins && r.mins !== 60 ? r.mins + " minutes" : "an hour";
-    return [
-      r.until ? muted("Roamin' now: back on the farm by " + clock2(r.until) + ", or the farm girl whistles you home, wherever you are.") : muted(r.left ? span[0].toUpperCase() + span.slice(1) + " off the farm each; the whole map is yours either way. " + (r.perm ? "Your contract keeps the door shut, so the Companion walks you out." : "Walk out the door and a pass starts.") + " Late back costs you." : "The farm gate's shut till you have a pass. The whole map is still yours to wander."),
-      h(
-        "div",
-        null,
-        r.until ? btn("I'm back", () => ctx5.send("roam back")) : r.left ? btn("Roam for " + span, () => ctx5.send("roam start"), true) : null,
-        r.until ? null : btn("Buy a pass \xB7 " + (r.price || 30) + " \u{1F380}", () => ctx5.send("buy roampass"))
-      )
-    ];
-  }
-  function body(ctx5) {
-    const s = ctx5.s, sw = s.switches || {}, g = s.gear || {}, onoff = (v) => v === true ? "on" : v === false ? "off" : v;
-    const steps2 = (lv) => h("div", { class: "fhc-steps" }, [1, 2, 3, 4].map((n) => h("div", { class: n <= lv ? "on" : "" })));
-    const milk = s.milk ? section(
-      "\u{1F95B} Milk",
-      "grade " + s.milk.grade,
-      bar("In your udder", ml(s.milk.ml) + " of " + ml(s.milk.cap) + (s.milk.lastAt ? " \xB7 milked " + Math.round((Date.now() - s.milk.lastAt) / 6e4) + " min ago" : ""), pct3(s.milk.ml, s.milk.cap)),
-      s.quota && bar("Today's quota", ml(s.quota.ml) + " of " + ml(s.quota.goal) + (s.quota.streak ? " \xB7 streak " + s.quota.streak : ""), pct3(s.quota.ml, s.quota.goal), "good"),
-      // what you're hooked up to right now, read off you by the farm
-      g.milk ? [
-        h("div", { class: "fhc-kv", style: { border: "none", padding: "0" } }, h("span", null, g.milk.name), h("span", { class: "fhc-muted" }, ["", "Gentle", "Steady", "Hard", "Max"][g.milk.level] + " \xB7 " + g.milk.ml + " mL a minute")),
-        steps2(g.milk.level),
-        g.milk.kind === "echo" ? muted("The more worked up you are, the faster it draws.") : null
-      ] : muted("No pump on right now. A milk pump (the game's Lactation Pump), Echo's portable pump, the milk vendor or a milkin' stall all milk you."),
-      g.machine && h("div", { class: "fhc-kv" }, h("span", null, "\u2699\uFE0F " + g.machine.name), h("span", { class: "fhc-muted" }, g.machine.intensity < 0 ? "off" : "intensity " + g.machine.intensity)),
-      g.funnel && h("div", { class: "fhc-kv" }, h("span", null, "Funnel gag"), h("span", { class: "fhc-muted" }, "fitted, and it counts as open")),
-      s.stallUntil && h("div", { class: "fhc-kv" }, h("span", null, "Milkin' stall"), chip(minsLeft2(s.stallUntil) + " min left", "acc")),
-      s.dial && h(
-        "div",
-        null,
-        muted("The stall dial" + (s.milkCums ? " \xB7 milked till you came \xD7 " + s.milkCums : "")),
-        h("div", null, [["gentle", "Gentle"], ["steady", "Steady"], ["hard", "Hard"], ["punishing", "Punishin'"]].map(([id, label]) => h("button", { type: "button", class: "fhc-pill" + (s.dial === id ? " on" : ""), onclick: () => ctx5.send("stalldial " + id) }, label))),
-        muted({ gentle: "Slow and sweet. It leaves you a third.", steady: "It drains you to a quarter.", hard: "Fast and deep, down to an eighth, and sore teats after.", punishing: "Past empty. You'll be sensitive for an hour after." }[s.dial] || "")
-      ),
-      h("div", null, btn("Quota", () => ctx5.send("quota")), btn("Milk board", () => ctx5.send("board")))
-    ) : section("\u{1F95B} Milk", null, muted("You're not makin' milk right now. Milkable is in \u2699 Settings \u203A Farm switches."), h("div", null, btn("Farm switches", () => goSettings(ctx5, "switches"))));
-    const breed = section(
-      "\u{1F402} Breedin'",
-      [sw.fertile ? "fertile" : null, s.heatUntil ? "in heat " + hoursLeft(s.heatUntil) + " h" : null].filter(Boolean).join(" \xB7 "),
-      pairs([
-        ["Breedable", onoff(sw.breedable)],
-        ["Fertile", onoff(sw.fertile)],
-        ["Jar breedin'", sw.jarok ? "asks first" : "never"],
-        ["Free use", onoff(sw.freeuse)],
-        ["Natural heat", onoff(sw.naturalheat)],
-        ["Carryin'", s.preg ? s.preg.sires.join(" & ") + "'s, due in " + Math.max(0, Math.ceil((s.preg.due - Date.now()) / 864e5)) + " d" : null],
-        ["Eggs in you", s.eggs ? s.eggs.n + " \xB7 lay at the nest" : null]
-      ]),
-      h("div", null, btn("My tally", () => ctx5.send("tally")), btn("Eggs", () => ctx5.send("eggs")), btn("Pedigree", () => ctx5.send("pedigree")))
-    );
-    const hold = s.holding && s.holding.cap ? section(
-      "\u{1FAD9} Holdin'",
-      Math.round(pct3(s.holding.ml, s.holding.cap)) + "% full",
-      bar("In you", ml(s.holding.ml) + " of " + ml(s.holding.cap), pct3(s.holding.ml, s.holding.cap), "alert"),
-      h("div", null, btn("\u{1FAA3} Drain", () => ctx5.send("drain " + (window.Player && window.Player.MemberNumber || "me"))), btn("\u{1F6BF} Wash", () => ctx5.send("wash")))
-    ) : null;
-    const seed = s.semen ? section("\u{1F4A6} Seed", null, bar("Stored", ml(s.semen.ml) + " of " + ml(s.semen.cap), pct3(s.semen.ml, s.semen.cap))) : section("\u{1F4A6} Seed", null, muted("You're not makin' seed. Want a turn as a stud? Futa's in \u2699 Settings \u203A Farm switches."), h("div", null, btn("Farm switches", () => goSettings(ctx5, "switches"))));
-    return [milk, breed, hold, seed];
-  }
-  function trapThemesCard(ctx5) {
-    const list2 = ctx5.s.trapThemes || [];
-    if (!list2.length) return null;
-    return card(title("Kinds of trap"), trapThemes(ctx5));
-  }
-  function trapThemes(ctx5) {
-    const list2 = ctx5.s.trapThemes || [];
-    return [
-      muted("Switch a whole kind off and not one of those traps springs for you, not even one a proprietor springs by hand. A trap that's two kinds is off if either is." + (ctx5.s.trapCard ? "" : " (They only matter once your traps are on.)")),
-      list2.map((t) => toggle(t.icon + " " + t.label, t.desc, !!t.on, () => ctx5.send("traps theme " + t.id + " " + (t.on ? "off" : "on"))))
-    ];
-  }
-  function seasonsCard(ctx5) {
-    const b = seasons(ctx5);
-    return b ? card(title("\u{1F5D3}\uFE0F Seasons"), b) : null;
-  }
-  function seasons(ctx5) {
-    const sa = ctx5.s.seasonsAdmin;
-    if (!sa || !sa.rows || !sa.rows.length) return null;
-    const at = (t) => new Date(t).toLocaleString([], t - Date.now() < 20 * 36e5 ? { hour: "2-digit", minute: "2-digit" } : { weekday: "short", hour: "2-digit", minute: "2-digit" });
-    return [
-      muted("Start any season's traps whenever you like: for a party, a special day, or just because. While one's on, about a third of what the plain trap tiles spring is from its pack, and the farm girl dresses for it. Anybody with their Seasonal packs switch off never gets them."),
-      sa.rows.map((x) => h(
-        "div",
-        { class: "fhc-kv" },
-        h("span", null, x.icon + " " + x.label + " \xB7 " + (x.on ? x.hand ? x.open ? "on till you stop it" : "on till " + at(x.until) : "on, its time of year" : x.dates)),
-        h("span", null, x.on ? btn("Stop", () => ctx5.send("seasons stop " + x.id)) : [btn("2 hours", () => ctx5.send("seasons start " + x.id + " 2h")), btn("Till I stop it", () => ctx5.send("seasons start " + x.id + " on"))])
-      )),
-      h(
-        "div",
-        null,
-        btn("All of them, 2 hours", () => ctx5.send("seasons start all 2h")),
-        btn("Stop the ones I started", () => ctx5.send("seasons stop")),
-        btn(sa.costume ? "Her costume: on" : "Her costume: off", () => ctx5.send("seasons costume " + (sa.costume ? "off" : "on"))),
-        btn("The calendar", () => ctx5.send("seasons"))
-      ),
-      muted("Other lengths, or several at once: ?seasons start halloween 3d \xB7 ?seasons start halloween winter on")
-    ];
-  }
-  function play(ctx5) {
-    const s = ctx5.s, tc = s.trapCard, ad = s.trapAdmin, gear = s.farmGear || [], st2 = storeParts(ctx5), themes = s.trapThemes || [];
-    const traps = tc ? section(
-      "\u{1FAA4} Traps" + (tc.rank ? " \xB7 " + tc.rank : ""),
-      tc.total + " sprung" + (tc.nextRank ? " \xB7 next rank at " + tc.nextRank : ""),
-      tc.kinds.length ? h("div", { class: "fhc-chips" }, tc.kinds.map((k) => chip(k.kind + " \xD7" + k.n))) : muted("Nothin's caught you yet. Give it time."),
-      muted(tc.left + " kind" + (tc.left === 1 ? "" : "s") + " still to find" + (tc.eggs ? " \xB7 " + tc.eggs + " eggs laid" : "") + (tc.paused ? " \xB7 traps paused" : "") + (tc.eager ? " \xB7 eager (no waits)" : "") + (tc.danger ? " \xB7 Danger Draught in you" : "")),
-      tc.corr || tc.under ? bar("Corruption", tc.corr + " of 100" + (tc.under ? " \xB7 gone under, depth " + tc.under : ""), tc.corr, "alert") : null,
-      tc.hunt && muted("\u{1F514} The hunt is on: get to " + tc.hunt.goal),
-      tc.today && muted("\u{1F3AF} Trap of the day: " + tc.today.icon + " " + tc.today.kind + ", " + tc.today.what + (tc.today.paid ? ". It's paid you its ribbon today." : ". Twice as likely today, and a ribbon the first time it has you.")),
-      tc.rated && muted("Your ratings: \u{1F496} " + tc.rated.loved + " \xB7 \u{1F44D} " + tc.rated.fine + " \xB7 \u{1F645} " + tc.rated.no + (tc.rateAsk ? "" : " \xB7 not askin' after each trap")),
-      quick(ctx5, "traps", [["Struggle", () => ctx5.send("struggle")], ["What's out there", () => ctx5.send("traps")]], [
-        ["Switch traps off", () => ctx5.send("traps off")],
-        [tc.eager ? "Eager: on" : "Eager: off", () => ctx5.send("traps eager " + (tc.eager ? "off" : "on"))],
-        ["Lay (at the nest)", () => ctx5.send("lay")],
-        ["My brood book", () => ctx5.send("brood")],
-        ["My ratings", () => ctx5.send("rate")],
-        [tc.rateAsk === false ? "Ask how each was: off" : "Ask how each was: on", () => ctx5.send("rate ask " + (tc.rateAsk === false ? "on" : "off"))]
-      ])
-    ) : section("\u{1FAA4} Traps", "off", muted("The farm's traps are off for you, so you can walk right over them. Switch them on and every trap spot on the farm can spring for you."), h("div", null, btn("Switch traps on", () => ctx5.send("traps on"))));
-    const offKinds = themes.filter((t) => !t.on).length;
-    return [
-      errCard(s),
-      traps,
-      rows(ctx5, "play", [
-        {
-          id: "gear",
-          label: "\u26D3 On you right now",
-          sum: gear.length ? gear.length + " piece" + (gear.length === 1 ? "" : "s") : "nothin'",
-          body: () => [
-            gear.length ? gear.map((g) => h("div", null, h("div", { class: "fhc-kv" }, h("b", null, g.name), h("span", { class: "fhc-muted" }, g.keep ? "till somebody else takes it off" : minsLeft2(g.until) + " min")), muted(gearLore(g.name) || g.desc || ""))) : muted("No farm gear on you."),
-            !ctx5.prefs.gear && muted('Trap gear only goes on for real with "Farm can put real gear on me" switched on (\u2699 Settings \u203A Gear and marks).')
-          ]
-        },
-        themes.length && tc && { id: "kinds", label: "\u{1F9EC} Kinds of trap", sum: offKinds ? offKinds + " off" : "all on", body: () => trapThemes(ctx5) },
-        st2.now && { id: "fx", label: "\u{1F9EA} In you right now", sum: (s.fx || []).length + " potion" + ((s.fx || []).length === 1 ? "" : "s"), body: () => st2.now },
-        st2.dare && { id: "dare", label: s.dare.reckless ? "\u{1F3B2} A reckless dare" : "\u{1F3B2} Your dare", sum: minsLeft2(s.dare.until) + " min left", body: () => st2.dare },
-        st2.pen && { id: "pen", label: "\u{1F6A7} Corralled", sum: minsLeft2(s.penned.until) + " min", body: () => st2.pen },
-        s.sitting && { id: "nest", label: "\u{1FABA} Sittin' the nest", sum: s.sitting.n + " eggs", body: () => [muted(s.sitting.n + " eggs under you. They hatch in about " + Math.max(1, minsLeft2(s.sitting.until)) + " min."), h("div", null, btn("Get up", () => ctx5.send("sit up")))] },
-        s.holes && s.holes.length && {
-          id: "holes",
-          label: "\u{1F573} What you've taken",
-          sum: s.holes.map((x) => x.rank).slice(0, 2).join(" \xB7 "),
-          body: () => [
-            s.holes.map((x) => h("div", { class: "fhc-kv" }, h("span", null, "Your " + x.hole + " \xB7 " + x.rank), h("span", { class: "fhc-muted" }, x.loads + " loads" + (x.knots ? " \xB7 " + x.knots + " knots" : "") + (x.next ? " \xB7 next at " + x.next : "")))),
-            muted("Every step a hole is trained, you hold more for good and the traps pour more into it.")
-          ]
-        },
-        s.album && s.album.length && {
-          id: "album",
-          label: "\u{1F4D4} Keepsakes",
-          sum: s.album.length + "",
-          body: () => [
-            s.album.map((e) => h("div", null, h("div", { class: "fhc-kv" }, h("b", null, e.i + " " + e.h), h("span", { class: "fhc-muted" }, new Date(e.t).toLocaleDateString())), muted(e.x))),
-            muted("Only you can open this album.")
-          ]
-        },
-        s.onBooks && { id: "shots", label: "\u{1F489} Shots in you", sum: "?myshots", go: () => ctx5.send("myshots") },
-        ad && { id: "admin", label: "\u{1F6E0} Proprietor: traps", sum: ad.subjects.length + " with traps on", body: () => trapAdmin(ctx5) },
-        ctx5.s.seasonsAdmin && ctx5.s.seasonsAdmin.rows && ctx5.s.seasonsAdmin.rows.length && { id: "seasons", label: "\u{1F5D3}\uFE0F Seasons", sum: ctx5.s.seasonsAdmin.rows.filter((x) => x.on).map((x) => x.icon).join(" ") || "none on", body: () => seasons(ctx5) }
-      ])
-    ];
-  }
-  function trapAdmin(ctx5) {
-    const ad = ctx5.s.trapAdmin;
-    return [
-      ad.today && muted("\u{1F3AF} Trap of the day: " + ad.today.icon + " " + ad.today.kind),
-      ad.ratings && (ad.ratings.loved.length || ad.ratings.no.length) ? muted("\u{1F496} Most loved: " + (ad.ratings.loved.map((x) => x.icon + " " + x.kind + " (" + x.n + ")").join(", ") || "none yet") + ' \xB7 \u{1F645} Most "not for me": ' + (ad.ratings.no.map((x) => x.icon + " " + x.kind + " (" + x.n + ")").join(", ") || "none yet")) : null,
-      ad.subjects.length ? ad.subjects.map((x) => h("div", { class: "fhc-kv" }, h("span", null, (x.here ? "\u25CF " : "") + x.name), h("span", { class: "fhc-muted" }, x.n + " sprung" + (x.paused ? " \xB7 paused" : "")))) : muted("Nobody's switched their traps on yet."),
-      muted("Trap spots: " + (ad.spots.length ? ad.spots.join(", ") : "none yet (?spot set trap-<kind>)")),
-      muted("Water: " + (ad.water.length ? ad.water.join(", ") : "none yet (?spot set pond)") + (ad.nest ? " \xB7 " + ad.nest + " eggs in the nest" : "") + (ad.pack ? " \xB7 pack at " + ad.pack : "")),
-      ad.hunt && muted("\u{1F514} Hunt on: finish at " + ad.hunt.goal + ", " + ad.hunt.done + " home"),
-      h(
-        "div",
-        null,
-        btn("Kinds & spots", () => ctx5.send("traps")),
-        btn("Subjects", () => ctx5.send("subject")),
-        btn(ad.hunt ? "Stop the hunt" : "Start a hunt", () => ctx5.send(ad.hunt ? "hunt stop" : "hunt start")),
-        btn("Gather eggs", () => ctx5.send("gather")),
-        btn("Ratings", () => ctx5.send("traps ratings"))
-      )
-    ];
-  }
-  var TIER = ["\u2013", "I", "II", "III", "IV", "V"];
-  function feats(ctx5) {
-    const F = ctx5.s.feats;
-    if (!F || !Array.isArray(F.tracks)) return [muted("Your feats show here once the farm girl's sent your panel. ?feats works from chat too.")];
-    return [
-      muted("Every track counts somethin' you do on the farm. Each new tier is a feat and grows that track's perk; perks stack and work on their own."),
-      F.tracks.map((t) => h(
-        "div",
-        { class: "fhc-box" },
-        h("div", { class: "fhc-kv" }, h("b", null, t.icon + " " + t.name + " " + TIER[t.tier]), t.tier ? chip(t.perk + (t.off ? " (off)" : ""), t.off ? "" : "good") : null),
-        t.next ? bar("Next: tier " + TIER[t.tier + 1], t.n + " of " + t.next + " " + t.unit, pct3(t.n - (t.prev || 0), t.next - (t.prev || 0)), "acc") : muted("Every tier earned. " + t.n + " " + t.unit + "."),
-        muted(t.tier ? t.perk + ": " + t.desc : "Perk: " + t.perk + ", " + t.desc),
-        t.tier ? toggle("Use " + t.perk, "Switch it off and it stays earned.", !t.off, () => ctx5.send("perks " + (t.off ? "on " : "off ") + t.key)) : null
-      ))
-    ];
-  }
-  function ribbons(ctx5) {
-    const s = ctx5.s, st2 = storeParts(ctx5), F = s.feats, tiers = F && Array.isArray(F.tracks) ? F.tracks.reduce((n, t) => n + (t.tier || 0), 0) : 0;
-    const log2 = s.ribbonLog || [];
-    return [
-      h(
-        "div",
-        { class: "fhc-sum" },
-        h("div", { class: "fhc-sum-top" }, h("span", { class: "fhc-nm" }, "\u{1F380} Your ribbons"), h("span", { class: "fhc-purse", style: { fontSize: "22px" } }, String(s.ribbons || 0))),
-        s.quotaGrace ? h("div", null, chip("quota grace \xD7 " + s.quotaGrace, "good")) : null,
-        st2.vat,
-        muted("Earn 'em: your milk quota, a full stall session, chores, glory shifts, dares, shows, best of the week, and staff who think you've been good.")
-      ),
-      rows(ctx5, "rib", [
-        log2.length && { id: "log", label: "\u{1F4D2} Where they came from", sum: (log2[0].n > 0 ? "+" : "") + log2[0].n + " " + log2[0].why, body: () => st2.logList },
-        ...st2.shelves.map((sh) => ({ id: sh.id, label: sh.label, sum: sh.n + " on the shelf", body: sh.body })),
-        { id: "feats", label: "\u{1F3C5} Feats", sum: F && Array.isArray(F.tracks) ? tiers + " tier" + (tiers === 1 ? "" : "s") + " earned" : "", body: () => feats(ctx5) },
-        F && F.titles && F.titles.length && { id: "titles", label: "\u{1F396}\uFE0F Titles", sum: String(F.titles.length), body: () => [muted(F.titles.join(" \xB7 "))] }
-      ]),
-      h("div", null, btn("This week's board", () => ctx5.send("ribbons top")))
-    ];
-  }
-  function inbox(ctx5) {
-    const f = ctx5.ui.filter || "all";
-    const items = ctx5.feed.filter((x) => f === "all" || x.kind === f);
-    return [
-      h("div", null, [["all", "All"], ["notice", "From the farm"], ["reply", "Answers"], ["mine", "You asked"]].map(([id, label]) => h("button", { type: "button", class: "fhc-pill" + (f === id ? " on" : ""), onclick: () => ctx5.setUi({ filter: id }) }, label))),
-      items.length ? items.slice().reverse().map((x) => h(
-        "div",
-        { class: "fhc-card " + x.kind },
-        h("span", { class: "fhc-time" }, new Date(x.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + (x.kind === "notice" ? " \xB7 from the farm" : x.kind === "mine" ? " \xB7 you asked" : "")),
-        x.text
-      )) : muted("Nothin' here yet.")
-    ];
-  }
-  var SWITCH_INFO = [
-    ["hypno", "Hypno", "Conditioning's trance sessions can take you, in the farm's voice, never deeper than your ?depth (fun, deep or no human left). ?wake ends one"],
-    ["teaseme", "Tease me", "The farm whispers you a tease 3 or 4 times an hour while you're here, about whatever's goin' on with you: full udders, a load still in you, a heat, a mess. ?teaseme steady or needy for more. Your herd leader can switch it for you too"],
-    ["breedable", "Breedable", "You can be bred and filled"],
-    ["fertile", "Fertile", "You can catch"],
-    ["mpreg", "Mpreg", "A load in your ass can take too, no item needed (with Breedable and Fertile on)"],
-    ["jarok", "Jar breedin'", "On: staff still ask every time \xB7 Off: never"],
-    ["freeuse", "Free use", "Any stud may have you without askin'"],
-    // Laynie, Nov 4: "also need the futa toggle, just in case a female wants to temporaily be a stud"
-    ["futa", "Futa", "A cock of your own as well: cock and pussy both, milk and cum both. Be a stud for a while, and flip it back whenever you like"],
-    ["milkable", "Milkable", "Make milk"],
-    ["seedmilk", "Milk my seed", "The stall, the milkin' traps and ?collect take your seed as well as your milk. Off: they milk you up top and leave your cock and balls be"],
-    ["naturalheat", "Natural heat", "Come into heat on your own every 7 days"],
-    // Laynie, Nov 19: "I want to be the best baby factory wherever I go" (off till switched on)
-    ["broodwomb", "Brood Womb", "Already carryin'? Every load that lands in you takes too, and adds to your litter, bigger and bigger, up to the farm's hyper sizes"],
-    ["praise", "Praise", "Let staff's praise count"],
-    // Laynie, Nov 7: "we can add a 'can be pinned toggle'. some players seem really frustrated with the mechanic" (off till switched on)
-    ["stallgear", "Strapped into the stall", "A milkin' session puts the stall's pump on your teats and its Sybian or stand under you, and you stay in the stall till it's done. It all comes off after; your safeword lets you loose."],
-    ["pinme", "Can be pinned", "Fill up past bursting, or grow too big, and you're stuck right where you stand till you're milked down, drained or given a reducer shot: twenty minutes at most, and your safeword frees you. Off: you just waddle"],
-    ["degrade", "Degrade", "Let staff's degradin' count"],
-    ["tally", "Tally marks", "Show your tally on ?who and the board"],
-    ["potions", "Potions", "Staff and the wheel can give you potions, and others can gift you one (you're asked first). Your limits still rule some out"],
-    ["dares", "Dares", "Staff and the wheel can hand you a dare to do in half an hour"],
-    ["watersports", "Watersports", "Piss play can find you: the spray trap, a feeder crafted for it, and the scenes that have it. Off until you say so"],
-    ["parasite", "Parasite", "Swallow at the glory stalls and, rarely, a pair of livin' lips seals over your mouth for 12 hours: it feeds you fertility, growth, hyper pregnancy and capacity serum and turns every load you swallow into more"],
-    ["symbiote", "Symbiotes", "Livin' latex, milk moss or the nestling can bond to you. Each gives you somethin' for as long as it's fed: room to hold more, more milk, an easier catch. They grow into real clothes on you (latex, moss), and they spread: latex by a touch, moss in the milk, the nestling by a breedin', to others who switched this on. Your safeword sends it away"],
-    ["traps", "Traps", "The farm's traps spring for you: step on a trap spot and it might dose, drain, breed, strip, pump or fill you with eggs, and the water's not safe either. Off: you walk right over them. Your limits and your safeword still rule"],
-    ["ownoutfit", "Bring my own outfit", "Keep the look you came in when you sign a contract. Off: your first contract dresses you, once, in the farm's outfit for your kind, and nothin' changes it back after"],
-    ["buildtraps", "Progressive restraints", `With traps on and "Farm can put real gear on me" on: every trap that lets you go leaves the next piece of an outfit that suits your kind and body (a wild trap two): collar first, hood last, and they stay and add up. You pick how it comes off. Your safeword takes it all off, and nothin' on your "Gear the farm leaves off you" list ever goes on`],
-    ["eager", "Traps: no cooldown", "With traps on: no breather between traps and no wait for a trap to reset. Step off and back on and it springs again"],
-    // Laynie, Nov 20: "add the toggles for it with a clear warning that the wild traps are more brutal, and not the kind for
-    // the faint of heart, off by default for the hard ones" (all three off till switched on)
-    ["wildtraps", "\u26A0\uFE0F Wild traps", "NOT FOR THE FAINT OF HEART. The farm's own hidden, movin' traps in the barn, the pasture and receivin': no warnin', no breather, the brutal strength, and a whole kit locked on you, ten to fifteen pieces, blind, deaf, gagged, bound and plugged, that stays on in every room till somebody ELSE takes it off. Your safeword still takes it all off. Off: a wild tile is an ordinary farm trap for you"],
-    ["wildlimbs", "\u26A0\uFE0F Wild traps: take my limbs", "NOT FOR THE FAINT OF HEART. A wild kit can take your arms and legs off at glowin' rings, Echo's Limb Teleportation Device, and leave the rest of you chained up as a torso, milked and used, till somebody else takes it off. Needs Echo's clothing mod in your game"],
-    ["wildlaced", "\u26A0\uFE0F Wild traps: laced kits", "NOT FOR THE FAINT OF HEART. A wild kit comes laced: heat, let-down, moo, sure-catch, haze, deep throat, denial, sedatives and more, dripped into you from the gear itself for as long as it's on. Your Dispensary gives them, or the farm girl on the farm, and its own switches and limits still rule"],
-    ["bench", "Use bench", "Staff and the wheel can sentence you to time strapped over the use bench, where anybody can use you. Your safeword ends it at once"]
-  ];
-  var NEEDS = { buildtraps: ["traps", "Turn Traps on first"], freeuse: ["breedable", "Turn Breedable on first"], wildlimbs: ["wildtraps", "Turn Wild traps on first"], wildlaced: ["wildtraps", "Turn Wild traps on first"] };
-  function farmSwitches(ctx5, list2) {
-    const sw = ctx5.s.switches || {};
-    return list2.map(([cmd, label, desc]) => {
-      const need = NEEDS[cmd];
-      if (need && !sw[need[0]] && !sw[cmd]) return toggle(label, need[1] + " \xB7 " + desc, false, () => ctx5.send(cmd + " on"));
-      return toggle(label, desc, !!sw[cmd], () => ctx5.send(cmd + " " + (sw[cmd] ? "off" : "on")));
-    });
-  }
-  function drawnBodyCard(ctx5) {
-    const st2 = drawnBodyState(), say4 = (t) => ctx5.hint(t);
-    const code = h("textarea", { class: "fhc-in", rows: 2, placeholder: "\u2026or paste the code from the studio's Copy for the Companion button" });
-    return card(
-      title("Drawn body (outfit studio)"),
-      toggle(
-        "Show my drawn body",
-        "Breasts from DD to R in your own skin, your belly, and what you wear fitted to them, on your character. Everyone here with the Companion sees it; people without it see the game's own picture of you. Off takes it away.",
-        st2.on,
-        () => {
-          drawnBodySet(!st2.on, say4);
-          ctx5.setPref("drawnBody", !st2.on);
-        }
-      ),
-      h(
-        "div",
-        { class: "fhc-kv", style: { marginTop: "6px" } },
-        muted("Cup"),
-        h(
-          "select",
-          { class: "fhc-sel", onchange: (e) => {
-            const v = e.target.value;
-            drawnBodyCup(v === "auto" ? "auto" : Number(v), say4);
-            ctx5.setPref("drawnBodyCup", v);
-          } },
-          [h("option", { value: "auto", selected: !st2.cupSet }, "Follow the farm" + (st2.farmCup ? " (" + (st2.cups[st2.farmCup] || "?") + " now)" : ""))].concat(
-            st2.cups.map((c, i) => i < 6 ? null : h("option", { value: String(i), selected: st2.cupSet && i === st2.cup }, c))
-          )
-        )
-      ),
-      st2.on && st2.cup >= 6 && st2.chest && st2.chest !== "XLarge" ? muted("Your chest is set to " + st2.chest + " in the wardrobe. Set it to the biggest for the drawn breasts to show.") : null,
-      h(
-        "div",
-        { class: "fhc-kv", style: { marginTop: "6px" } },
-        muted("Belly"),
-        h(
-          "select",
-          { class: "fhc-sel", onchange: (e) => {
-            drawnBodyBelly(e.target.value, say4);
-            ctx5.setPref("drawnBodyBelly", e.target.value);
-          } },
-          [["farm", "Follow the farm" + (st2.farmBelly ? " (showing now)" : " (flat now)")], ["on", "Always"], ["off", "Never"]].concat(st2.fromStudio ? [["studio", "As my studio has it"]] : []).map(([v, label]) => h("option", { value: v, selected: st2.bellyMode === v }, label))
-        )
-      ),
-      muted("Following the farm, your cup is the size the farm has grown your udder to, and your belly shows and grows as you fill up, carry eggs or get bred."),
-      muted(st2.fromStudio ? "Using your own studio settings." : st2.fromFarm ? "Using the farm's look, with your own cup and belly." : "The farm's look comes from the farm girl once you're in her room; plain settings till then."),
-      st2.fromStudio ? btn("Use the farm's look instead", () => {
-        drawnBodyUseFarm(say4);
-        ctx5.setPref("drawnBodyAt", Date.now());
-      }) : null,
-      h("div", { style: { marginTop: "8px" } }, muted("Got an outfit studio of your own? Bring its settings over:")),
-      h("div", { style: { marginTop: "4px" } }, btn("Get my studio's settings", () => {
-        drawnBodyFromStudio(say4).then((ok2) => {
-          if (ok2) ctx5.setPref("drawnBodyAt", Date.now());
-        });
-      }, true)),
-      muted("Works while the studio is running on this computer: it takes what you last saved there (Save the breasts, Save all the fits)."),
-      h("div", { style: { marginTop: "6px" } }, code),
-      btn("Put in the pasted code", () => {
-        if (drawnBodyPaste(code.value, say4)) ctx5.setPref("drawnBodyAt", Date.now());
-      }),
-      toggle(
-        "See other people's drawn bodies",
-        "Draw other Companion users the way their studio settings say" + (st2.othersHere ? " (" + st2.othersHere + " here now)" : "") + ". Off: everybody else is the game's own picture on your screen.",
-        st2.seeOthers,
-        () => {
-          drawnBodySeeOthers(!st2.seeOthers, say4);
-          ctx5.setPref("drawnBodySee", !st2.seeOthers);
-        }
-      )
-    );
-  }
-  function extraSwitches(ctx5) {
-    const list2 = [];
-    for (const m of Object.values(ctx5.s.mods || {})) for (const c of (m.cards || []).filter((c2) => c2 && !c2.staff)) for (const t of c.toggles || []) list2.push([m.label, t]);
-    if (!list2.length) return null;
-    return card(
-      title("\u{1F9E9} Farm extras"),
-      muted("The farm's add-ons. Each one is off until you switch it on."),
-      list2.map(([label, t]) => toggle(String(t.label), (t.desc ? String(t.desc) + " " : "") + "(" + label + ")", !!t.on, () => ctx5.send(String(t.cmd))))
-    );
-  }
-  var LIVESTOCK_TABS = [
-    { id: "me", label: "\u{1F404} Me", render: me3 },
-    { id: "body", label: "\u{1F95B} Body", render: body },
-    { id: "play", label: "\u{1FAA4} Play", render: play },
-    { id: "ribbons", label: "\u{1F380} Ribbons", render: ribbons },
-    { id: "safety", label: "\u{1F198} Safety", render: safetyTab, offRow: true }
-    // (the 🆘 button in the header opens it)
-  ];
-
-  // extension/src/views/guest.js
-  var GUEST_TABS = [
-    { id: "welcome", label: "\u{1F44B} Welcome", render: (ctx5) => [
-      card(
-        h("div", { class: "fhc-title" }, "Howdy, " + (ctx5.welcome.name || "sugar") + "!"),
-        h("p", null, "Welcome to B&B Farm. Everybody here chose to be here and signed to say so. Have a look around, mind the ruts, and holler if you need a hand."),
-        btn("Take the tour", () => ctx5.send("tour"), true),
-        btn("Apply to join", () => ctx5.send("apply")),
-        btn("Luxury stay", () => ctx5.send("luxury")),
-        btn("Dress me", () => ctx5.send("dressme"))
-      ),
-      card(title("Your keys"), muted("Guests don't carry keys. Staff can let you through any door."))
-    ] },
-    { id: "farm", label: "\u{1F33E} The farm", render: () => AREAS.map(([n, key3, d]) => card(h("div", { class: "fhc-kv" }, h("b", null, n), h("span", { class: "fhc-muted" }, key3)), muted(d))) },
-    { id: "rules", label: "\u{1F4CF} Rules", render: (ctx5) => [
-      h(
-        "div",
-        { class: "fhc-box alert" },
-        h("b", null, "Safe word stops everything"),
-        muted("Anywhere, from anybody. No contract overrides it. Beepin' the farm girl works from anywhere on the property, too.")
-      ),
-      card(title("On consent"), h("p", null, "Every animal and every hand here chose to be here, and signed for it. What you see in the pens, stalls and barn was asked for. The contract's a fence that holds both ways: what ain't in it, don't happen.")),
-      h("div", null, btn("Full rules", () => ctx5.send("rules")), btn("Consent", () => ctx5.send("consent")), btn("What opens what", () => ctx5.send("doors")))
-    ] },
-    { id: "inbox", label: "\u{1F4EC} Inbox", render: inbox },
-    { id: "guides", label: "\u{1F4D6} Guides", render: (ctx5) => guidesTab(ctx5, false) },
-    { id: "safety", label: "\u{1F198} Safety", render: safetyTab, offRow: true }
-    // (the 🆘 button in the header opens it)
-    // (the Settings tab is gone, Nov 4: the ⚙ in the header has the drawn body, this panel's switches and the rest)
-  ];
-
-  // extension/src/views/dashboard.js
-  var field2 = (label, el2) => h("label", { class: "fhc-label" }, label, el2);
-  var q = (v) => '"' + String(v).replace(/"/g, "'") + '"';
-  function settingControl(ctx5, rule, s) {
-    const key3 = "set:" + rule.id + ":" + s.name, cur = ctx5.ui[key3];
-    const set2 = (v) => ctx5.setUi({ [key3]: v }, true);
-    const def = Array.isArray(s.default) ? s.default.join("\n") : String(s.default);
-    switch (s.type) {
-      case "checkbox":
-        return h(
-          "select",
-          { class: "fhc-sel", onchange: (e) => set2(e.target.value) },
-          ["on", "off"].map((v) => h("option", { value: v, selected: (cur || (s.default ? "on" : "off")) === v ? "selected" : null }, v))
-        );
-      case "option":
-        return h(
-          "select",
-          { class: "fhc-sel", onchange: (e) => set2(e.target.value) },
-          s.options.map((o) => h("option", { value: o, selected: (cur || s.default) === o ? "selected" : null }, o))
-        );
-      case "stringList":
-        return h("textarea", {
-          class: "fhc-in",
-          rows: 3,
-          placeholder: "one " + (s.entryLabel || "entry") + " per line" + (s.maxEntries ? " \xB7 up to " + s.maxEntries : ""),
-          oninput: (e) => set2(e.target.value)
-        }, cur !== void 0 ? cur : def);
-      case "members":
-        return h("input", { class: "fhc-in", placeholder: "farm, staff, or member numbers", value: cur !== void 0 ? cur : "farm", oninput: (e) => set2(e.target.value) });
-      default:
-        return h("input", { class: "fhc-in", maxlength: s.maxChars || 256, value: cur !== void 0 ? cur : def, oninput: (e) => set2(e.target.value) });
-    }
-  }
-  function addCommand(ctx5, name, rule) {
-    const pairs2 = rule.settings.map((s) => {
-      const key3 = "set:" + rule.id + ":" + s.name;
-      let v = ctx5.ui[key3];
-      if (v === void 0) v = s.type === "checkbox" ? s.default ? "on" : "off" : s.type === "members" ? "farm" : Array.isArray(s.default) ? s.default.join("\n") : s.default;
-      if (s.type === "stringList") v = String(v).split("\n").map((x) => x.trim()).filter(Boolean).join("|");
-      return s.name + "=" + q(v);
-    });
-    return ("contract add " + name + " " + rule.id + " " + pairs2.join(" ")).trim();
-  }
-  function contracts2(ctx5) {
-    const nm = () => (ctx5.ui.dName || "").trim().toLowerCase();
-    const name = nm();
-    const cats = [...new Set([...RULES.values()].map((r) => r.category))];
-    const cat = ctx5.ui.dCat || cats[0];
-    const inCat = [...RULES.values()].filter((r) => r.category === cat);
-    const rule = RULES.get(ctx5.ui.dRule) && RULES.get(ctx5.ui.dRule).category === cat ? RULES.get(ctx5.ui.dRule) : inCat[0];
-    const need = () => !nm() && (ctx5.hint("Give your contract a name first (one word, like prizecow)."), true);
-    return [
-      card(
-        title("Your contract"),
-        field2("Name (one word)", h("input", { class: "fhc-in", placeholder: "prizecow", value: ctx5.ui.dName || "", oninput: (e) => ctx5.setUi({ dName: e.target.value }, true) })),
-        ctx5.ui.dWarn && !name ? muted("Give it a name first, sugar.") : null,
-        h(
-          "div",
-          null,
-          ["fun", "deep", "nhl"].map((b) => btn("New from " + b, () => !need() && ctx5.send("contract new " + nm() + " from " + b))),
-          btn("New, empty", () => !need() && ctx5.send("contract new " + nm()))
-        ),
-        field2("Title", h("input", { class: "fhc-in", maxlength: 60, value: ctx5.ui.dTitle || "", oninput: (e) => ctx5.setUi({ dTitle: e.target.value }, true) })),
-        field2("Terms they'll read (%name% becomes their name)", h("textarea", { class: "fhc-in", rows: 3, maxlength: 1e3, oninput: (e) => ctx5.setUi({ dTerms: e.target.value }, true) }, ctx5.ui.dTerms || "")),
-        h(
-          "div",
-          null,
-          btn("Save title", () => !need() && (ctx5.ui.dTitle ? ctx5.send("contract title " + nm() + " " + ctx5.ui.dTitle) : ctx5.hint("Type the title first."))),
-          btn("Save terms", () => !need() && (ctx5.ui.dTerms ? ctx5.send("contract terms " + nm() + " " + ctx5.ui.dTerms) : ctx5.hint("Write the terms first."))),
-          btn("Farm ends it", () => !need() && ctx5.send("contract policy " + nm() + " farm")),
-          btn("Either side ends it", () => !need() && ctx5.send("contract policy " + nm() + " either"))
-        )
-      ),
-      card(
-        title("Add a BC+ rule"),
-        muted("Every rule and setting BC+ " + BCPLUS_VERSION + " has. Only values BC+ accepts can be picked."),
-        field2("Kind", h(
-          "select",
-          { class: "fhc-sel", onchange: (e) => ctx5.setUi({ dCat: e.target.value, dRule: "" }) },
-          cats.map((c) => h("option", { value: c, selected: c === cat ? "selected" : null }, c))
-        )),
-        field2("Rule", h(
-          "select",
-          { class: "fhc-sel", onchange: (e) => ctx5.setUi({ dRule: e.target.value }) },
-          inCat.map((r) => h("option", { value: r.id, selected: r === rule ? "selected" : null }, r.name + (NEVER[r.id] ? " (never on the farm)" : "")))
-        )),
-        rule && muted(rule.description),
-        rule && NEVER[rule.id] ? h("div", { class: "fhc-box alert" }, "The farm never uses this one: it " + NEVER[rule.id] + ".") : rule && [
-          rule.settings.map((s) => field2((s.label || s.name).replace(/:$/, ""), settingControl(ctx5, rule, s))),
-          h(
-            "div",
-            null,
-            btn("Add to " + (name || "contract"), () => !need() && ctx5.send(addCommand(ctx5, nm(), rule)), true),
-            btn("Take it out", () => !need() && ctx5.send("contract remove " + nm() + " " + rule.id))
-          )
-        ]
-      ),
-      card(title("Check and send"), h(
-        "div",
-        null,
-        btn("Preview", () => !need() && ctx5.send("contract show " + nm())),
-        btn("All contracts", () => ctx5.send("contract list")),
-        btn("Delete", () => !need() && ctx5.send("contract delete " + nm()))
-      ), muted("Offer it from the Staff panel's Contracts tab.")),
-      latest(ctx5)
-    ];
-  }
-  function parts(ctx5) {
-    const list2 = ctx5.s.botParts, fw = ctx5.s.featsWeek || [], b = bcplusStatus(), su = summonReady(BOT_MEMBER);
-    return [
-      muted("Each part is a piece of the farm girl kept in its own script for easy editin'. Tap one for its guide, or to switch it off."),
-      !Array.isArray(list2) ? muted("The farm girl sends this list with your next panel update.") : list2.length ? rows(ctx5, "parts", list2.map((p) => ({
-        id: p.name,
-        label: (p.mine ? "\u{1F512} " : "") + p.label,
-        dot: !!p.errors,
-        sum: "v" + p.version + (p.on ? "" : " \xB7 off") + (p.errors ? " \xB7 " + p.errors + " errors" : ""),
-        // (a private part has no buttons: ?addons never finds it by name, for anybody, so it can't be switched off from here)
-        body: () => p.mine ? [muted("Only you can see or use this one. Nobody else's panel or ?addons ever lists it.")] : [
-          muted(p.cmds + " command" + (p.cmds === 1 ? "" : "s") + " \xB7 ?addons " + p.name + " lists them"),
-          h(
-            "div",
-            null,
-            btn("Its guide", () => ctx5.send("addons " + p.name)),
-            btn(p.on ? "Switch it off" : "Switch it on", () => ctx5.send("addons " + (p.on ? "off " : "on ") + p.name), !p.on)
-          )
-        ]
-      }))) : muted("No parts are runnin' right now."),
-      section(
-        "\u{1F3C5} Feats this week",
-        fw.length ? String(fw.length) : null,
-        fw.length ? fw.map((f) => h("div", { class: "fhc-kv" }, h("span", null, f.name), h("span", { class: "fhc-muted" }, f.feat))) : muted("Nobody's earned a feat this week yet.")
-      ),
-      section(
-        "\u{1F50C} What the farm leans on",
-        null,
-        h("div", { class: "fhc-kv" }, h("span", null, "BC+"), chip(b.text, b.has ? b.match ? "good" : "alert" : "alert")),
-        muted("Contracts are checked against BC+ " + BCPLUS_VERSION + ". If the club's BC+ moves on, re-run the catalog tool and rebuild."),
-        h("div", { class: "fhc-kv" }, h("span", null, "BCX summoning (you)"), su === null ? muted("BCX isn't loaded here.") : chip(su.ok ? "ready \xB7 the farm bot is allowed" : su.why, su.ok ? "good" : "alert"))
-      )
-    ];
-  }
-  var SPECIES = ["cow", "bull", "pony", "horse", "goat", "sheep", "pig", "bunny", "rabbit", "pup", "dog", "kitt", "cat", "fox", "wolf", "deer", "goblin", "rat", "dragon"];
-  var GENDERS = ["female", "male", "futa", "femboy", "nonbinary"];
-  var KEYS_TEXT = { staff: "farm staff + their herd leader", leader: "their herd leader only", owners: "the proprietors only" };
-  function outfits(ctx5) {
-    const saved = ctx5.s.outfits || {}, rules = ctx5.s.outfitRules || {};
-    const sp = ctx5.ui.oSp || "cow";
-    const slotBox = (key3, label) => h(
-      "div",
-      { class: "fhc-box", style: { padding: "8px", borderColor: saved[key3] ? "var(--fh-good)" : "var(--fh-line)", borderStyle: saved[key3] ? "solid" : "dashed" } },
-      h("b", null, label),
-      muted(saved[key3] ? saved[key3].items + " pieces" + (saved[key3].locks ? ", " + saved[key3].locks + " locked" : "") : "Not set \xB7 uses the fallback"),
-      h(
-        "div",
-        { style: { marginTop: "6px" } },
-        btn("Save what I'm wearin'", () => ctx5.api.save && ctx5.api.save(key3)),
-        saved[key3] ? btn("Clear", () => ctx5.send("outfit clear " + key3.replace("uniform:", "").replace("special:", "special ").replace("|", " ").replace("*", "any"))) : null
-      )
-    );
-    const specials = Object.keys(saved).filter((k) => k.startsWith("special:"));
-    return [
-      card(
-        title("What gets saved"),
-        chip("Clothes", "good"),
-        chip("Restraints", "good"),
-        chip("Locks", "good"),
-        chip("never bodies or hair"),
-        muted("Dress yourself (or a willin' helper), lock the pieces that should stay locked, then save it to a slot. Every saved lock goes on as a high security padlock.")
-      ),
-      card(
-        title("New stock, by species and gender"),
-        h("label", { class: "fhc-label" }, "Species", h(
-          "select",
-          { class: "fhc-sel", onchange: (e) => ctx5.setUi({ oSp: e.target.value }) },
-          SPECIES.map((x) => h("option", { value: x, selected: x === sp ? "selected" : null }, x))
-        )),
-        h(
-          "div",
-          { class: "fhc-grid", style: { gridTemplateColumns: "repeat(2,minmax(0,1fr))" } },
-          GENDERS.map((g) => slotBox(sp + "|" + g, sp + " \xB7 " + g)).concat([slotBox(sp + "|*", sp + " \xB7 any gender")])
-        ),
-        h(
-          "div",
-          { class: "fhc-grid", style: { gridTemplateColumns: "repeat(2,minmax(0,1fr))", marginTop: "8px" } },
-          GENDERS.map((g) => slotBox("*|" + g, "any species \xB7 " + g)).concat([slotBox("stock", "Any new stock")])
-        ),
-        muted("No exact match? The farm falls back: this species + gender \u2192 this species \u2192 this gender \u2192 any new stock.")
-      ),
-      card(title("Staff uniforms"), h(
-        "div",
-        { class: "fhc-grid", style: { gridTemplateColumns: "repeat(2,minmax(0,1fr))" } },
-        ["farmhand", "mandated", "herdmaster", "proprietor"].map((r) => slotBox("uniform:" + r, r))
-      )),
-      card(
-        title("Specials"),
-        specials.map((k) => slotBox(k, k.slice(8))),
-        h(
-          "label",
-          { class: "fhc-label" },
-          "New special (one word: luxury, fairday, prizecow\u2026)",
-          h("input", { class: "fhc-in", value: ctx5.ui.oSpecial || "", oninput: (e) => ctx5.setUi({ oSpecial: e.target.value }, true) })
-        ),
-        btn("Save what I'm wearin' as this special", () => {
-          const n = (ctx5.ui.oSpecial || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
-          if (n.length < 2) return ctx5.hint("Name the special first (one word, like luxury).");
-          ctx5.api.save && ctx5.api.save("special:" + n);
-        })
-      ),
-      card(
-        title("Locks"),
-        h("div", { class: "fhc-kv" }, h("b", null, "High security padlock"), chip("every farm lock", "good")),
-        h("label", { class: "fhc-label" }, "Who holds the keys", h(
-          "select",
-          { class: "fhc-sel", onchange: (e) => ctx5.send("outfit keys " + e.target.value) },
-          Object.entries(KEYS_TEXT).map(([k, v]) => h("option", { value: k, selected: (rules.keys || "staff") === k ? "selected" : null }, v))
-        ))
-      ),
-      card(
-        title("When to dress people"),
-        [
-          ["approve", "onApprove", "Offer the stock outfit on approval", "Picked by species and gender"],
-          ["clockin", "onClockIn", "Offer the uniform at clock-in", "Mandated staff get theirs every shift"],
-          ["changeback", "changeBack", "Change back at clock-out", "Their own clothes were kept and go back on"]
-        ].map(([cmd, k, label, desc]) => h(
-          "div",
-          { class: "fhc-tog" },
-          h("div", null, h("div", { class: "fhc-tog-l" }, label), muted(desc)),
-          h("button", {
-            type: "button",
-            class: "fhc-sw" + (rules[k] ? " on" : ""),
-            "aria-pressed": rules[k] ? "true" : "false",
-            "aria-label": label,
-            onclick: () => ctx5.send("outfit rule " + cmd + " " + (rules[k] ? "off" : "on"))
-          }, h("span"))
-        )),
-        muted("Contracts offer an outfit when they're signed, too: ?contract outfit <name> auto|none|<slot>.")
-      ),
-      latest(ctx5)
-    ];
-  }
-  var EDIT_FIELDS = [
-    ["name", "Name"],
-    ["species", "Species"],
-    ["gender", "Gender"],
-    ["stay", "Stay"],
-    ["depth", "Depth"],
-    ["limits", "Hard limits"],
-    ["triggers", "Triggers"],
-    ["aftercare", "Aftercare"],
-    ["notes", "Notes (replaces them)"],
-    ["app.name", "Application: what to call them"],
-    ["app.role", "Application: here as"],
-    ["app.likes", "Application: what sounds good"],
-    ["app.curious", "Application: curious about"],
-    ["app.soft", "Application: soft limits"],
-    ["app.else", "Application: anything else"],
-    ["app.handled", "Application (staff): handled before"],
-    ["app.duties", "Application (staff): duties"],
-    ["app.sideways", "Application (staff): steppin' in"]
-  ];
-  var EDIT_HINT = {
-    gender: "female, male, futa, femboy or nonbinary",
-    stay: "12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent",
-    depth: "fun, deep or no human left",
-    species: "cow, pony, bunny, kitty\u2026 any animal",
-    name: "what the farm calls them; clear goes back to their game nickname"
-  };
-  function records(ctx5) {
-    const who2 = () => String(ctx5.ui.eWho || "").trim().replace(/\s+/g, " ");
-    const fld = ctx5.ui.eField || "species";
-    const need = () => who2() ? false : (ctx5.hint("Who? Their member number is safest."), true);
-    return [
-      card(
-        title("Edit a record"),
-        muted("Fix a mistake on somebody's application or change their details. Member numbers are safest; a name works if it's on the books."),
-        field2("Who (member number or name)", h("input", { class: "fhc-in", value: ctx5.ui.eWho || "", oninput: (e) => ctx5.setUi({ eWho: e.target.value }, true) })),
-        btn("Show what's on file", () => !need() && ctx5.send("edit " + who2())),
-        field2("What to change", h(
-          "select",
-          { class: "fhc-sel", onchange: (e) => ctx5.setUi({ eField: e.target.value }) },
-          EDIT_FIELDS.map(([k, label]) => h("option", { value: k, selected: k === fld ? "selected" : null }, label))
-        )),
-        field2("New value", h("input", { class: "fhc-in", placeholder: EDIT_HINT[fld] || "", value: ctx5.ui.eVal || "", oninput: (e) => ctx5.setUi({ eVal: e.target.value }, true) })),
-        h(
-          "div",
-          null,
-          btn("Save", () => {
-            if (need()) return;
-            const v = String(ctx5.ui.eVal || "").replace(/\s+/g, " ").trim();
-            if (!v) return ctx5.hint("Type the new value first (or press Clear it).");
-            ctx5.send("edit " + who2() + " " + fld + " " + v);
-            ctx5.setUi({ eVal: "" });
-          }),
-          btn("Clear it", () => !need() && ctx5.send("edit " + who2() + " " + fld + " clear"))
-        ),
-        muted("Changes are saved on their record and in the audit log. Typed: ?edit <who> <field> <value>.")
-      ),
-      latest(ctx5)
-    ];
-  }
-  var FB_ICON = { feedback: "\u{1F4AC}", idea: "\u{1F4A1}", bug: "\u{1F41B}", meh: "\u{1F44E}", more: "\u2764\uFE0F" };
-  var FB_STATUS = { open: ["open", "acc"], done: ["done", "good"], later: ["later", ""], no: ["not now", "alert"] };
-  function suggestions(ctx5) {
-    const all = ctx5.s.feedback || [], f = ctx5.ui.fbFilter || "open";
-    const shown = all.filter((x) => f === "all" ? true : f === "open" ? x.status === "open" : f === "lines" ? (x.kind === "meh" || x.kind === "more") && x.status === "open" : x.kind === f && x.status === "open");
-    const pill = (id, label) => h("button", { type: "button", class: "fhc-pill" + (f === id ? " on" : ""), onclick: () => ctx5.setUi({ fbFilter: id }) }, label);
-    return [
-      h("div", null, pill("open", "Open"), pill("idea", "\u{1F4A1} Ideas"), pill("bug", "\u{1F41B} Bugs"), pill("feedback", "\u{1F4AC} Feedback"), pill("lines", "\u{1F44E}\u2764\uFE0F Lines"), pill("all", "Everything")),
-      shown.length ? shown.map((x) => {
-        const key3 = "fbnote_" + x.id, act = (what) => {
-          const note4 = (ctx5.ui[key3] || "").trim();
-          ctx5.send("feedback " + what + " " + x.id + (note4 ? " " + note4 : ""));
-          ctx5.setUi({ [key3]: "" });
-        };
-        return card(
-          h(
-            "div",
-            { class: "fhc-kv" },
-            h("b", null, FB_ICON[x.kind] + " #" + x.id + " \xB7 " + x.name),
-            h("span", null, chip(FB_STATUS[x.status][0], FB_STATUS[x.status][1]), " ", h("span", { class: "fhc-muted" }, new Date(x.t).toLocaleDateString()))
-          ),
-          h("div", { class: "fhc-card", style: { whiteSpace: "pre-wrap" } }, (x.kind === "meh" || x.kind === "more" ? "Line: " : "") + x.text),
-          x.why && muted("Why: " + x.why),
-          x.note && muted("Your note: " + x.note),
-          h("input", { class: "fhc-in", placeholder: "a note back to " + x.name + " (optional)", value: ctx5.ui[key3] || "", oninput: (e) => ctx5.setUi({ [key3]: e.target.value }, true) }),
-          h(
-            "div",
-            { style: { marginTop: "6px" } },
-            btn("Done", () => act("done"), true),
-            btn("Later", () => act("later")),
-            btn("Not now", () => act("no")),
-            btn("Delete", () => ctx5.send("feedback del " + x.id))
-          )
-        );
-      }) : muted(f === "all" ? "The suggestion box is empty." : "Nothin' open here. Players send them with ?suggest, ?bug and ?feedback."),
-      h("div", { style: { marginTop: "6px" } }, btn("Export everything (for Claude)", () => ctx5.send("feedback export")))
-    ];
-  }
-  var DASHBOARD_TABS = [
-    { id: "contracts", label: "\u{1F4DC} BC+ contracts", render: contracts2 },
-    { id: "outfits", label: "\u{1F457} Outfits", render: outfits },
-    { id: "records", label: "\u{1F5C3} Records", render: records },
-    { id: "suggestions", label: "\u{1F4A1} Suggestions", render: suggestions, badge: (ctx5) => (ctx5.s.feedback || []).filter((x) => x.status === "open").length },
-    { id: "parts", label: "\u{1F9E9} Bot parts", render: parts }
-  ];
-
-  // extension/src/views/nursery.js
-  var N = (ctx5) => ctx5.s.nursery || {};
-  var ACT_LABEL = {
-    story: "\u{1F4D6} Story",
-    nap: "\u{1F634} Nap",
-    snack: "\u{1F36A} Snack",
-    colour: "\u{1F58D}\uFE0F Colourin'",
-    blocks: "\u{1F9F1} Blocks",
-    bubbles: "\u{1FAE7} Bubbles",
-    sing: "\u{1F3B5} Sing-song",
-    puzzle: "\u{1F9E9} Puzzle",
-    teaparty: "\u{1FAD6} Tea party",
-    dance: "\u{1F483} Dance",
-    swing: "\u{1F333} Swing",
-    sandbox: "\u{1F3D6}\uFE0F Sandbox",
-    puppets: "\u{1F9E6} Puppets",
-    dressup: "\u{1F451} Dress-up",
-    chalk: "\u{1F58D}\uFE0F Chalk",
-    ducks: "\u{1F986} Feed the ducks",
-    animals: "\u{1F411} Baby animals",
-    hay: "\u{1F33E} Hay pile",
-    tractor: "\u{1F69C} Pedal tractor",
-    garden: "\u{1F353} Strawberries",
-    stars: "\u2B50 Stars"
-  };
-  var CARE_LABEL = {
-    cuddle: "\u{1F917} Cuddle",
-    praise: "\u{1F31F} Praise",
-    pat: "\u270B Head pats",
-    tuck: "\u{1F6CF}\uFE0F Tuck in",
-    story: "\u{1F4D6} Story",
-    bottle: "\u{1F37C} Bottle",
-    snack: "\u{1F36A} Snack",
-    check: "\u{1F50D} Check",
-    change: "\u{1F9F7} Change",
-    bath: "\u{1F6C1} Bath",
-    rock: "\u{1FA91} Rock",
-    sing: "\u{1F3B5} Lullaby",
-    kiss: "\u{1F48B} Forehead kiss",
-    tickle: "\u{1FAB6} Tickle",
-    play: "\u{1F9F8} Play",
-    wipe: "\u{1F9FD} Wipe face",
-    stuffie: "\u{1F9F8} Give a stuffie"
-  };
-  var ASK_LABEL = {
-    cuddle: "\u{1F917} A cuddle",
-    change: "\u{1F9F7} A change",
-    story: "\u{1F4D6} A story",
-    snack: "\u{1F36A} A snack",
-    play: "\u{1F9F8} Play with me",
-    nap: "\u{1F634} I'm sleepy",
-    bath: "\u{1F6C1} A bath",
-    bottle: "\u{1F37C} A bottle",
-    help: "\u{1F64B} Help"
-  };
-  var WET = ["dry", "a little damp", "soggy", "leaking!"];
-  var MESS = { cake: "cake", cream: "cream", honey: "honey", maple: "syrup", chocolate: "chocolate", strawberry: "strawberry", mud: "mud", slime: "slime" };
-  var grid = (items) => h("div", { style: { display: "flex", flexWrap: "wrap", gap: "4px" } }, items);
-  function stars(ctx5) {
-    const n = N(ctx5);
-    return chip("\u2B50 " + (n.stars || 0) + " of " + (n.cap || 0) + " today", "acc");
-  }
-  function offerCard(ctx5) {
-    const o = ctx5.ui.nurseryOffer;
-    if (!o) return null;
-    const g = (N(ctx5).gear || []).find((x) => x.id === o.gear);
-    return card(
-      title("\u{1F9F8} " + o.from + " is holdin' out a " + o.label),
-      h(
-        "div",
-        null,
-        btn("Hold it", () => {
-          const r = g && ctx5.api.nurseryWear ? ctx5.api.nurseryWear(g) : { ok: false, why: "no Companion helper" };
-          ctx5.hint(r.ok ? "You're holdin' the " + o.label + "." : "Couldn't: " + r.why + ".");
-          ctx5.setUi({ nurseryOffer: null });
-        }, true),
-        btn("No thanks", () => ctx5.setUi({ nurseryOffer: null }))
-      )
-    );
-  }
-  function playTab(ctx5) {
-    const n = N(ctx5);
-    const space = card(
-      h("div", { class: "fhc-kv" }, title(n.space ? "\u{1F9F8} You're little right now" : "\u{1F9F8} Little space"), stars(ctx5)),
-      muted(n.space ? "The farm's grown-up things leave you be till you switch it off. Only nursery folk see what happens in here." : "Switch it on whenever you want to be little. While it's on, traps, breedin', milkin' and the rest of the grown-up farm leave you be."),
-      btn(n.space ? "Grow back up" : "Go little", () => ctx5.send(n.space ? "little off" : "little on"), !n.space)
-    );
-    if (!n.space) return [offerCard(ctx5), space];
-    const w = n.wet || 0;
-    const status = card(
-      title("How you're doin'"),
-      h(
-        "div",
-        null,
-        n.abcl ? chip("Paddin': " + WET[w], w >= 2 ? "warn" : w ? "acc" : "good") : null,
-        (n.messes || []).map((m) => chip("Messy: " + (MESS[m] || m), "acc"))
-      ),
-      (n.messes || []).length ? h("div", null, btn("\u{1F6C1} Bath time", () => ctx5.send("little bath"))) : null,
-      !n.abcl ? muted("With the ABCL mod, the nursery can tell when your paddin' needs a change.") : null
-    );
-    return [
-      offerCard(ctx5),
-      space,
-      status,
-      card(title("Things to do"), grid((n.acts || Object.keys(ACT_LABEL)).map((a) => btn(ACT_LABEL[a] || a, () => ctx5.send("little " + a)))), muted("A gold star (a ribbon) now and then, a few a day."))
-    ];
-  }
-  function gamesTab(ctx5) {
-    const n = N(ctx5);
-    if (!n.space) return [card(title("\u{1F3B2} Games"), muted("Go little first (Play tab), then come play."))];
-    const g = (name, picks, label, desc) => card(title(label), muted(desc), grid(picks.map(([p, l]) => btn(l, () => ctx5.send("little game " + name + (p ? " " + p : ""))))));
-    return [
-      g("rps", [["rock", "\u{1FAA8} Rock"], ["paper", "\u{1F4C4} Paper"], ["scissors", "\u2702\uFE0F Scissors"]], "Rock, paper, scissors", "Against the farm girl."),
-      g("guess", [["left", "\u{1F448} Left hand"], ["right", "\u{1F449} Right hand"]], "Which hand?", "There's a sweetie in one of 'em."),
-      g("crayon", [["red", "\u{1F534} Red"], ["blue", "\u{1F535} Blue"], ["green", "\u{1F7E2} Green"], ["yellow", "\u{1F7E1} Yellow"]], "Guess the crayon", "She's hidin' one behind her back."),
-      g("dice", [["", "\u{1F3B2} Roll"]], "Dice", "Higher roll wins."),
-      g("catch", [["", "\u26BD Catch!"]], "Catch", "She tosses, you catch. Hopefully."),
-      g("peekaboo", [["", "\u{1F648} Peekaboo"]], "Peekaboo", "Always a winner.")
-    ];
-  }
-  function gearTab(ctx5) {
-    const n = N(ctx5), worn = ctx5.api.nurseryWorn ? ctx5.api.nurseryWorn() : {};
-    const list2 = n.gear || [];
-    const row = (kind, label) => card(title(label), grid(list2.filter((x) => x.kind === kind).map((x) => {
-      const on3 = worn[x.group] === x.name;
-      return btn((on3 ? "\u2713 " : "") + x.label, () => {
-        const r = on3 ? ctx5.api.nurseryOff(x.group) : ctx5.api.nurseryWear(x);
-        ctx5.hint(r.ok ? (on3 ? "Took off the " : "On: the ") + x.label + "." : "Couldn't: " + r.why + ".");
-        ctx5.setUi({});
-      }, on3);
-    })));
-    return [
-      offerCard(ctx5),
-      muted("These go on your own character, only when you press them, and come off the same way. Nothin' here is ever locked."),
-      row("stuffie", "\u{1F9F8} Stuffies"),
-      row("mouth", "\u{1F37C} Pacifier and bottle"),
-      row("wear", "\u{1F380} Baby things"),
-      btn("Take all of it off", () => {
-        const r = ctx5.api.nurseryOff ? ctx5.api.nurseryOff() : { ok: false };
-        ctx5.hint(r.ok ? "All the nursery things are off." : "Couldn't.");
-        ctx5.setUi({});
-      })
-    ];
-  }
-  function grownUpsTab(ctx5) {
-    const n = N(ctx5), cs = n.carers || [];
-    return [
-      card(title("\u{1F49E} My grown-ups"), cs.length ? cs.map((c) => h("div", { class: "fhc-kv" }, h("span", null, c.name), chip(c.here ? "here" : "away", c.here ? "good" : ""))) : muted("Nobody's paired with you yet. A caregiver can ask with ?nursery pair, and your Littlish Club grown-ups count too.")),
-      n.space ? card(title("Ask a grown-up for\u2026"), grid((n.asks || Object.keys(ASK_LABEL)).map((a) => btn(ASK_LABEL[a] || a, () => ctx5.send("little ask " + a)))), muted("Only grown-ups who are here hear it.")) : muted("Go little first to ask your grown-ups for things.")
-    ];
-  }
-  function littleSettings(ctx5) {
-    const n = N(ctx5);
-    return [card(
-      title("Nursery settings"),
-      toggle("Nursery traps", "Ball pits, bubbles, playpens and the like on the nursery's spots, while you're little.", !!n.traps, () => ctx5.send("nursery traps " + (n.traps ? "off" : "on"))),
-      h("div", { style: { marginTop: "8px" } }, btn("What can I do?", () => ctx5.send("nursery")), btn("Leave the nursery", () => ctx5.send("nursery leave")))
-    )];
-  }
-  function littlesTab(ctx5) {
-    const n = N(ctx5), ls = n.littles || [];
-    if (!ls.length) return [card(title("\u{1F9F8} Littles"), muted("No littles here right now. Littles who are here, and the ones you're paired with, show up in this tab."), stars(ctx5))];
-    const pick3 = ctx5.ui.nurseryLittle && ls.find((l) => l.mn === ctx5.ui.nurseryLittle) ? ctx5.ui.nurseryLittle : (ls.find((l) => l.here && l.space) || ls[0]).mn;
-    const L = ls.find((l) => l.mn === pick3);
-    return [
-      card(
-        h("div", { class: "fhc-kv" }, title("\u{1F9F8} Littles"), stars(ctx5)),
-        h("div", null, ls.map((l) => h("button", { type: "button", class: "fhc-pill" + (l.mn === pick3 ? " on" : ""), onclick: () => ctx5.setUi({ nurseryLittle: l.mn }) }, l.name + (l.mine ? " \u{1F49E}" : ""))))
-      ),
-      card(
-        title(L.name),
-        h(
-          "div",
-          null,
-          chip(L.here ? "here" : "away", L.here ? "good" : ""),
-          chip(L.space ? "little now" : "not little right now", L.space ? "acc" : ""),
-          L.wet ? chip("Paddin': " + WET[L.wet], L.wet >= 2 ? "warn" : "acc") : null,
-          (L.messes || []).map((m) => chip("Messy: " + (MESS[m] || m), "acc"))
-        ),
-        L.here && L.space ? grid((n.cares || Object.keys(CARE_LABEL)).map((c) => btn(CARE_LABEL[c] || c, () => ctx5.send("care " + c + " " + L.mn), c === "change" && L.wet >= 2 || c === "bath" && (L.messes || []).length))) : muted(L.here ? "They're not in their little space right now." : "They're not at the farm right now."),
-        L.mine ? null : h("div", null, btn("Ask to be their grown-up", () => ctx5.send("nursery pair " + L.mn)))
-      )
-    ];
-  }
-  function inviteTab(ctx5) {
-    const box3 = h("input", { class: "fhc-in", placeholder: "Their name or member number", value: ctx5.ui.nurseryWho || "", oninput: (e) => ctx5.setUi({ nurseryWho: e.target.value }, true) });
-    const go = (cmd) => {
-      const v = (ctx5.ui.nurseryWho || "").trim();
-      if (!v) return ctx5.hint("Type their name first.");
-      ctx5.send(cmd + " " + v);
-    };
-    return [
-      card(
-        title("\u2795 Invite a little"),
-        muted("They get a Yes / Not now card first. Once they say yes, they're in the nursery and paired with you."),
-        box3,
-        h("div", { style: { marginTop: "6px" } }, btn("Invite as a little", () => go("nursery add"), true), btn("Ask to be their grown-up", () => go("nursery pair")))
-      ),
-      ctx5.s.proprietor ? card(
-        title("Proprietors"),
-        muted("Add a caregiver with ?nursery add <who> caregiver. ?nursery list shows everyone; ?nursery remove <who> takes them off."),
-        h("div", null, btn("Add as a caregiver", () => {
-          const v = (ctx5.ui.nurseryWho || "").trim();
-          if (!v) return ctx5.hint("Type their name first.");
-          ctx5.send("nursery add " + v + " caregiver");
-        }), btn("The list", () => ctx5.send("nursery list")))
-      ) : null
-    ];
-  }
-  function carerSettings(ctx5) {
-    return [card(
-      title("Nursery settings"),
-      muted("Everything you do here is seen only by nursery folk."),
-      h("div", null, btn("What can I do?", () => ctx5.send("nursery")), btn("The list", () => ctx5.send("nursery list")), btn("Leave the nursery", () => ctx5.send("nursery leave")))
-    )];
-  }
-  var show = (role) => (ctx5) => N(ctx5).role === role;
-  var NURSERY_TABS = [
-    { id: "play", label: "\u{1F9F8} Play", show: show("little"), render: playTab },
-    { id: "games", label: "\u{1F3B2} Games", show: show("little"), render: gamesTab },
-    { id: "gear", label: "\u{1F380} Gear", show: show("little"), render: gearTab },
-    { id: "grownups", label: "\u{1F49E} Grown-ups", show: show("little"), render: grownUpsTab },
-    { id: "littles", label: "\u{1F9F8} Littles", show: show("caregiver"), render: littlesTab },
-    { id: "invite", label: "\u2795 Invite", show: show("caregiver"), render: inviteTab },
-    { id: "inbox", label: "\u{1F4EC} Inbox", render: inbox },
-    { id: "nsettings", label: "\u2699\uFE0F Nursery", render: (ctx5) => N(ctx5).role === "little" ? littleSettings(ctx5) : carerSettings(ctx5) },
-    { id: "safety", label: "\u{1F198} Safety", render: safetyTab, offRow: true }
-  ];
-
-  // extension/src/panel.js
-  var left = (t) => {
-    const m = Math.max(0, Math.ceil((t - Date.now()) / 6e4));
-    return m >= 60 ? Math.floor(m / 60) + "h " + m % 60 + "m" : m + "m";
-  };
-  var VIEWS = {
-    guest: { label: "Guest", tabs: GUEST_TABS },
-    livestock: { label: "Livestock", tabs: LIVESTOCK_TABS, extrasInside: true },
-    // (its add-on cards are a row on the Me tab)
-    staff: { label: "Staff", tabs: STAFF_TABS },
-    dashboard: { label: "Dashboard", tabs: DASHBOARD_TABS },
-    nursery: { label: "\u{1F9F8} Nursery", tabs: NURSERY_TABS, keepRow: true }
-    // only for people on the nursery list (views/nursery.js); its own look
-  };
-  function loadPrefs() {
-    try {
-      return JSON.parse(LS.getItem(PREFS_KEY)) || {};
-    } catch (e) {
-      return {};
-    }
-  }
-  function savePrefs(p) {
-    try {
-      LS.setItem(PREFS_KEY, JSON.stringify(p));
-    } catch (e) {
-    }
-  }
-  var Panel = class {
-    constructor(onCommand, api3) {
-      this.onCommand = onCommand;
-      this.api = api3 || {};
-      this.outfit = null;
-      this.unread = 0;
-      this.welcome = {};
-      this.s = { name: "", onBooks: false };
-      this.feed = [];
-      this.docs = [];
-      this.asks = [];
-      this.choose = null;
-      this.ui = {};
-      this.prefs = loadPrefs();
-      if (this.prefs.chatToo === void 0) this.prefs.chatToo = true;
-      onAccount(() => {
-        this.prefs = loadPrefs();
-        if (this.prefs.chatToo === void 0) this.prefs.chatToo = true;
-        try {
-          this.renderSoon();
-        } catch (e) {
-        }
-      });
-      this.status = "\u2026";
-      const doc2 = window.document;
-      const style = doc2.createElement("style");
-      style.textContent = CSS2 + ":root{" + Object.entries(THEME).map(([k, v]) => "--fh-" + k + ":" + v).join(";") + "}";
-      doc2.head.appendChild(style);
-      this.btn = h("button", { id: "fhc-btn", type: "button", title: "B&B Farm", "aria-label": "B&B Farm panel" }, "\u{1F33E}");
-      this.btn.style.touchAction = "none";
-      this.btn.addEventListener("pointerdown", (e) => this.dragButton(e));
-      this.btn.addEventListener("click", () => {
-        if (!this.btnDragged) this.toggle();
-        this.btnDragged = false;
-      });
-      this.el = h("div", { id: "fhc-panel", role: "dialog", "aria-label": "B&B Farm" });
-      this.el.addEventListener("keydown", (e) => e.stopPropagation());
-      this.quietUntil = 0;
-      this.pending = false;
-      const busy = () => {
-        this.quietUntil = Date.now() + 900;
-        this.later();
-      };
-      for (const ev of ["touchmove", "wheel", "scroll"]) this.el.addEventListener(ev, busy, { passive: true, capture: true });
-      this.el.addEventListener("focusout", () => setTimeout(() => this.later(), 300));
-      const vp = () => doc2.querySelector('meta[name="viewport"]');
-      let vpWas = null;
-      doc2.addEventListener("focusin", (e) => {
-        const t = e.target;
-        if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || !t.closest || !t.closest("#fhc-panel,#fhc-settings")) return;
-        let m = vp();
-        if (!m) {
-          m = doc2.createElement("meta");
-          m.name = "viewport";
-          m.content = "width=device-width, initial-scale=1";
-          doc2.head.appendChild(m);
-        }
-        if (vpWas === null) vpWas = m.getAttribute("content") || "";
-        if (!/maximum-scale/.test(vpWas)) m.setAttribute("content", (vpWas ? vpWas + ", " : "") + "maximum-scale=1");
-      });
-      doc2.addEventListener("focusout", (e) => {
-        const t = e.target;
-        if (vpWas === null || !t || !t.closest || !t.closest("#fhc-panel,#fhc-settings")) return;
-        const m = vp();
-        if (m) m.setAttribute("content", vpWas);
-        vpWas = null;
-      });
-      this.top = h("div", { class: "fhc-top" });
-      this.form = h(
-        "form",
-        { class: "fhc-form", onsubmit: (e) => {
-          e.preventDefault();
-          const i = this.form.querySelector("#fhc-input");
-          if (i.value.trim()) this.ask(i.value.trim(), true);
-          i.value = "";
-        } },
-        h(
-          "label",
-          { class: "fhc-grow", style: { display: "flex" } },
-          h("span", { class: "fhc-sr" }, "Ask the farm girl"),
-          h("input", { id: "fhc-input", class: "fhc-in", placeholder: "Ask the farm girl\u2026 (stats, size, help me)", autocomplete: "off" })
-        ),
-        h("button", { type: "submit", class: "fhc-b fhc-b-acc", style: { margin: "0" } }, "Send")
-      );
-      this.grip = h("div", { class: "fhc-grip", title: "Drag to resize", "aria-hidden": "true" });
-      this.grip.addEventListener("pointerdown", (e) => this.resize(e));
-      this.el.append(this.top, this.form, this.grip);
-      doc2.body.appendChild(this.btn);
-      doc2.body.appendChild(this.el);
-      this.placeButton();
-      this.render();
-    }
-    /* ── the 🌾 button: drag it anywhere (mouse or finger), pin it to keep it put ── */
-    placeButton() {
-      const p = this.prefs.btnPos;
-      if (p) Object.assign(this.btn.style, { left: this.clampX(p.x, 46) + "px", top: this.clampY(p.y, 46) + "px", right: "auto", bottom: "auto" });
-      else Object.assign(this.btn.style, { left: "", top: "", right: "12px", bottom: "12px" });
-    }
-    clampX(x, w) {
-      return Math.max(0, Math.min(window.innerWidth - w, x));
-    }
-    clampY(y, hgt) {
-      return Math.max(0, Math.min(window.innerHeight - hgt, y));
-    }
-    dragButton(e) {
-      if (this.prefs.btnPinned) return;
-      const r = this.btn.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, x0 = e.clientX, y0 = e.clientY;
-      let moving = false;
-      const move = (ev) => {
-        if (!moving && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
-        moving = true;
-        this.btnDragged = true;
-        Object.assign(this.btn.style, { left: this.clampX(ev.clientX - dx, 46) + "px", top: this.clampY(ev.clientY - dy, 46) + "px", right: "auto", bottom: "auto" });
-      };
-      const up = () => {
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", up);
-        if (!moving) return;
-        const b = this.btn.getBoundingClientRect();
-        this.prefs.btnPos = { x: Math.round(b.left), y: Math.round(b.top) };
-        savePrefs(this.prefs);
-        if (this.el.classList.contains("open") && !this.prefs.pos) this.placePanel();
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", up);
-    }
-    // the panel opens beside the button (unless you've dragged the panel somewhere yourself)
-    placePanel() {
-      this.el.classList.toggle("full", !!this.prefs.full);
-      const sz = this.prefs.size;
-      if (sz) Object.assign(this.el.style, { width: Math.min(sz.w, window.innerWidth - 8) + "px", height: Math.min(sz.h, window.innerHeight - 8) + "px" });
-      else Object.assign(this.el.style, { width: "", height: "" });
-      if (this.prefs.pos) {
-        Object.assign(this.el.style, { left: this.clampX(this.prefs.pos.x, 120) + "px", top: this.clampY(this.prefs.pos.y, 60) + "px", right: "auto", bottom: "auto" });
-        return;
-      }
-      if (!this.prefs.btnPos) {
-        Object.assign(this.el.style, { left: "", top: "", right: "12px", bottom: "66px" });
-        return;
-      }
-      const b = this.btn.getBoundingClientRect(), r0 = this.el.getBoundingClientRect();
-      const pw = r0.width || Math.min(440, window.innerWidth - 24), ph = r0.height || Math.min(640, window.innerHeight * 0.78);
-      const left2 = this.clampX(b.left + 46 - pw, pw);
-      const top = b.top - ph - 8 >= 0 ? b.top - ph - 8 : this.clampY(b.bottom + 8, ph);
-      Object.assign(this.el.style, { left: left2 + "px", top: top + "px", right: "auto", bottom: "auto" });
-    }
-    resetPlaces() {
-      delete this.prefs.btnPos;
-      delete this.prefs.pos;
-      delete this.prefs.size;
-      delete this.prefs.full;
-      savePrefs(this.prefs);
-      this.placeButton();
-      this.placePanel();
-      this.render();
-    }
-    /* ── what the rest of the Companion calls ── */
-    setStatus(text3) {
-      this.status = text3;
-      const s = this.el.querySelector("#fhc-status");
-      if (s) s.textContent = text3;
-    }
-    // a setting saved from somewhere other than the panel (the trance sounds' "let it play?" box, hypsound.js)
-    setPrefNow(k, v) {
-      this.prefs[k] = v;
-      savePrefs(this.prefs);
-      try {
-        this.renderSoon();
-      } catch (e) {
-      }
-    }
-    setWelcome(w) {
-      this.welcome = w || {};
-      this.renderSoon();
-    }
-    setState(s) {
-      this.s = s || this.s;
-      this.renderSoon();
-    }
-    add(text3, kind = "reply") {
-      this.feed.push({ text: String(text3), kind, at: Date.now() });
-      if (kind !== "mine") this.fresh = { text: String(text3), kind };
-      while (this.feed.length > HISTORY_MAX) this.feed.shift();
-      if (kind !== "mine") this.ping();
-      if (kind === "mine") this.render();
-      else this.renderSoon();
-    }
-    addDoc(d) {
-      this.docs = this.docs.filter((x) => !(x.about === d.about && x.kind === d.kind));
-      this.docs.push(Object.assign({ id: "d" + Date.now() + Math.random().toString(36).slice(2, 6), at: Date.now() }, d));
-      this.ui.doc = this.docs[this.docs.length - 1].id;
-      if (this.view() === "staff") this.ui.tab_staff = "office";
-      this.ping();
-      this.renderSoon();
-    }
-    addAsk(a) {
-      this.asks = this.asks.filter((x) => Date.now() - x.at < 10 * 6e4).concat([Object.assign({ at: Date.now() }, a)]);
-      this.ping(true);
-      this.renderSoon();
-    }
-    setChoose(c) {
-      this.choose = c;
-      this.ping(true);
-      this.renderSoon();
-    }
-    setOutfit(o) {
-      this.outfit = o;
-      this.ping(true);
-      this.renderSoon();
-    }
-    // typed: they wrote it (or picked one of the bot's offered answers), so it may be an answer to a question the bot
-    // asked; anything else is a button or a switch, and the bot is told so
-    ask(cmd, typed) {
-      this.add(cmd, "mine");
-      this.onCommand(cmd, !!typed);
-    }
-    toggle(open2 = !this.el.classList.contains("open")) {
-      if (open2) this.placePanel();
-      this.el.classList.toggle("open", open2);
-      if (open2) {
-        this.unread = 0;
-        this.btn.removeAttribute("data-unread");
-      }
-      clearInterval(this.clock);
-      if (open2) this.clock = setInterval(() => {
-        if ((this.s.now || []).some((x) => x.until)) this.renderSoon();
-      }, 3e4);
-    }
-    show(visible) {
-      this.btn.style.display = visible ? "" : "none";
-      if (!visible) this.toggle(false);
-    }
-    /* ── inside ── */
-    ping(important) {
-      if (this.el.classList.contains("open")) return;
-      this.unread++;
-      this.btn.setAttribute("data-unread", String(this.unread));
-      if (this.prefs.popopen || important) {
-        if (this.prefs.popopen) this.toggle(true);
-      }
-      if (this.prefs.chime) this.chime();
-    }
-    chime() {
-      try {
-        const A = window.AudioContext || window.webkitAudioContext;
-        if (!A) return;
-        const a = new A(), o = a.createOscillator(), g = a.createGain();
-        o.frequency.value = 660;
-        g.gain.value = 0.05;
-        o.connect(g);
-        g.connect(a.destination);
-        o.start();
-        o.stop(a.currentTime + 0.15);
-      } catch (e) {
-      }
-    }
-    views() {
-      const s = this.s, v = [s.onBooks ? "livestock" : "guest"];
-      if (s.staff) v.push("staff");
-      if (s.proprietor) v.push("dashboard");
-      if (s.nursery && s.nursery.role) v.push("nursery");
-      return v;
-    }
-    view() {
-      const v = this.views();
-      return v.includes(this.prefs.view) ? this.prefs.view : v[v.length > 1 && this.s.staff ? 1 : 0];
-    }
-    ctx() {
-      return {
-        s: this.s,
-        welcome: this.welcome,
-        feed: this.feed,
-        docs: this.docs,
-        ui: this.ui,
-        prefs: this.prefs,
-        api: this.api,
-        send: (cmd) => this.ask(cmd),
-        // a button that can't do anything yet says why, instead of quietly doin' nothin'
-        hint: (msg) => this.add("\u{1F449} " + msg, "notice"),
-        fillBox: (text3) => {
-          this.add("\u{1F449} Finish it in the box at the bottom, then press Send: ?" + text3 + "\u2026", "notice");
-          const i = this.form.querySelector("#fhc-input");
-          if (i) {
-            i.value = text3;
-            if (!touchScreen()) i.focus();
-          }
-        },
-        setUi: (patch, quiet) => {
-          Object.assign(this.ui, patch);
-          if (!quiet) this.render();
-        },
-        setPref: (k, v) => {
-          if (prefLocked(k)) {
-            this.add(LOCKED_NOTE, "notice");
-            this.render();
-            return;
-          }
-          this.prefs[k] = v;
-          savePrefs(this.prefs);
-          this.render();
-        },
-        // (hardcore: hardlock.js)
-        closeDoc: (id) => {
-          this.docs = this.docs.filter((d) => d.id !== id);
-          this.render();
-        },
-        resetPlaces: () => {
-          this.resetPlaces();
-          this.add("\u{1F449} The \u{1F33E} button and panel are back in the corner, at their usual size.", "notice");
-        }
-      };
-    }
-    // somebody's in the middle of somethin' in here: swipin', or typin' in a box a redraw would replace
-    busy() {
-      if (Date.now() < this.quietUntil) return true;
-      const a = window.document.activeElement;
-      return !!(a && this.top && this.top.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
-    }
-    later() {
-      clearTimeout(this.laterT);
-      if (this.pending) this.laterT = setTimeout(() => {
-        if (!this.pending) return;
-        if (this.busy()) return this.later();
-        this.render();
-      }, 350);
-    }
-    renderSoon() {
-      if (this.busy()) {
-        this.pending = true;
-        this.later();
-        return;
-      }
-      this.render();
-    }
-    // the tabs this view shows: + "Farm extras" when an add-on has somethin' (not on the Livestock panel: there it's a row
-    // on Me); a tab with show() only when it says so (the Log tab); and ⚙ Settings in the panel where the game has no
-    // settings page of its own
-    tabsFor(view2, ctx5) {
-      const V2 = VIEWS[view2];
-      const tabs = (view2 === "guest" || view2 === "nursery" || V2.extrasInside ? V2.tabs : withExtras(V2.tabs, view2, ctx5)).filter((t) => !t.show || t.show(ctx5));
-      if (!settingsAvailable() && !tabs.some((t) => t.id === "settings"))
-        tabs.push({ id: "settings", label: "\u2699 Settings", offRow: true, render: (c) => settingsView(c, c.ui.setPage || "switches", (p) => c.setUi({ setPage: p })) });
-      return tabs;
-    }
-    // ⚙: the game's own settings page (Preferences → Extensions → Farmhand Companion), or the panel's own where there's none
-    goSettings(page2) {
-      if (settingsAvailable() && openSettings(page2 || "switches")) return;
-      this.ui["tab_" + this.view()] = "settings";
-      if (page2) this.ui.setPage = page2;
-      this.ui.setFind = "";
-      this.render();
-    }
-    render() {
-      this.pending = false;
-      const ctx5 = this.ctx(), view2 = this.view();
-      const tabs = this.tabsFor(view2, ctx5);
-      const tabKey = "tab_" + view2;
-      if (this.ui.goTab) {
-        this.ui[tabKey] = this.ui.goTab;
-        delete this.ui.goTab;
-      }
-      const tab = tabs.find((t) => t.id === this.ui[tabKey]) || tabs[0];
-      const scroll = this.el.querySelector(".fhc-body"), keep3 = scroll ? scroll.scrollTop : 0;
-      const nav0 = this.el.querySelector("nav.fhc-tabs"), navKeep = nav0 ? nav0.scrollLeft : 0;
-      this.el.classList.toggle("compact", !!this.prefs.compact);
-      const full = !!this.prefs.full;
-      const onRow = tabs.filter((t) => !t.offRow), seg = !VIEWS[view2].keepRow;
-      const front = seg && onRow.length > 4 ? onRow.slice(0, 4) : onRow, rest = onRow.filter((t) => !front.includes(t));
-      const badge = (t) => t.badge ? t.badge(ctx5) : 0;
-      const tabBtn = (t) => {
-        const n = badge(t);
-        return h("button", {
-          type: "button",
-          class: seg ? t === tab ? "on" : "" : "fhc-pill" + (t === tab ? " on" : ""),
-          "aria-current": t === tab ? "page" : null,
-          onclick: () => {
-            this.ui[tabKey] = t.id;
-            this.ui.tabsMore = false;
-            this.render();
-          }
-        }, t.label + (n ? " \xB7 " + n : ""));
-      };
-      const inRest = rest.includes(tab), moreOpen = !!this.ui.tabsMore;
-      const moreBtn = rest.length ? h(
-        "button",
-        {
-          type: "button",
-          class: "fhc-seg-more" + (inRest ? " on" : ""),
-          "aria-label": "More tabs",
-          "aria-expanded": moreOpen ? "true" : "false",
-          title: rest.map((t) => t.label).join(" \xB7 "),
-          onclick: () => {
-            this.ui.tabsMore = !moreOpen;
-            this.render();
-          }
-        },
-        (inRest ? String(tab.label).split(" ")[0] + " " : "") + "\u22EF",
-        rest.some((t) => badge(t)) && !inRest ? h("span", { class: "fhc-dot" }) : null
-      ) : null;
-      const ib = (label, icon2, fn, cls) => h("button", { type: "button", class: "fhc-ib" + (cls ? " " + cls : ""), title: label, "aria-label": label, onclick: fn }, icon2);
-      this.top.replaceChildren(...[
-        h(
-          "div",
-          { class: "fhc-head", style: { touchAction: "none", gap: "4px" }, onpointerdown: (e) => this.drag(e) },
-          h("div", { class: "fhc-grow", style: { minWidth: "0" } }, h("div", { class: "fhc-title" }, "\u{1F33E} B&B Farm"), h("div", { id: "fhc-status", class: "fhc-muted" }, this.status)),
-          // (Nov 19) BC+'s own window, when BC+ is loaded: its profile button stopped workin' for Laynie
-          bcplusCanOpen() ? ib("Open BC+", "BC+", () => {
-            if (!openBcplus()) this.setStatus("BC+ wouldn't open: try /bcp menu");
-          }, "fhc-ib-text") : null,
-          ib("Settings", "\u2699", () => this.goSettings()),
-          ib(full ? "Back to a panel" : "Full screen", full ? "\u{1F5D7}" : "\u26F6", () => {
-            this.prefs.full = !full;
-            savePrefs(this.prefs);
-            this.placePanel();
-            this.render();
-          }),
-          // only 🆘 keeps a red edge
-          ib("Safety", "\u{1F198}", () => this.goSafety(), "sos"),
-          ib("Close the panel", "\u2715", () => this.toggle(false))
-        ),
-        this.views().length > 1 && h(
-          "div",
-          { class: "fhc-row" },
-          h("span", { class: "fhc-grow fhc-muted" }, "Panel"),
-          this.views().map((v) => h("button", { type: "button", class: "fhc-pill" + (v === view2 ? " on" : ""), onclick: () => {
-            this.prefs.view = v;
-            savePrefs(this.prefs);
-            this.render();
-          } }, VIEWS[v].label))
-        ),
-        // Safe word, I'm stuck and Call staff live in the Safety tab (Guest and Livestock panels; staff reach it from Livestock)
-        seg ? h("nav", { class: "fhc-seg" + (rest.length ? " more" : ""), "aria-label": "Panel sections" }, front.map(tabBtn), moreBtn) : h("nav", { class: "fhc-row fhc-tabs", "aria-label": "Panel sections" }, tabs.filter((t) => !t.offRow || t === tab).map(tabBtn)),
-        seg && rest.length && moreOpen ? h("div", { class: "fhc-menu fhc-tabmenu", role: "menu", "aria-label": "More tabs" }, rest.map((t) => {
-          const n = badge(t);
-          return h("button", { type: "button", role: "menuitem", class: "fhc-b" + (t === tab ? " on" : ""), onclick: () => {
-            this.ui[tabKey] = t.id;
-            this.ui.tabsMore = false;
-            this.render();
-          } }, t.label + (n ? " \xB7 " + n : ""));
-        })) : null,
-        h(
-          "div",
-          { class: "fhc-body" },
-          // a tab off the strip (Safety, Settings, the Inbox on some panels) has a way back
-          seg && tab.offRow ? h("button", { type: "button", class: "fhc-back", onclick: () => {
-            this.ui[tabKey] = onRow[0].id;
-            this.render();
-          } }, "\u2039 Back to " + onRow[0].label) : null,
-          this.banners(),
-          safeRender(tab, ctx5)
-        )
-      ].filter(Boolean));
-      const here2 = view2 + ":" + tab.id, body2 = this.el.querySelector(".fhc-body");
-      if (body2) body2.scrollTop = here2 === this.lastTab ? keep3 : 0;
-      this.lastTab = here2;
-      const nav = this.el.querySelector("nav.fhc-tabs");
-      if (nav) {
-        nav.scrollLeft = navKeep;
-        const on3 = nav.querySelector(".fhc-pill.on");
-        if (on3 && (on3.offsetLeft < nav.scrollLeft || on3.offsetLeft + on3.offsetWidth > nav.scrollLeft + nav.clientWidth)) nav.scrollLeft = Math.max(0, on3.offsetLeft - 12);
-      }
-    }
-    // 🆘: the Safety tab, from whichever panel they're on (staff go to it in their Livestock panel)
-    goSafety() {
-      let view2 = this.view();
-      if (!VIEWS[view2].tabs.some((t) => t.id === "safety")) {
-        const alt = this.views().find((v) => VIEWS[v].tabs.some((t) => t.id === "safety"));
-        if (alt) {
-          view2 = alt;
-          this.prefs.view = alt;
-          savePrefs(this.prefs);
-        }
-      }
-      this.ui["tab_" + view2] = "safety";
-      this.render();
-    }
-    // questions waitin' on you, on every tab
-    banners() {
-      const out = [];
-      const view2 = this.view(), tabNow = this.ui["tab_" + view2] || (this.tabsFor(view2, this.ctx())[0] || {}).id;
-      const meCard = view2 === "livestock" && tabNow === "me", inboxOpen = tabNow === "inbox" || meCard && this.ui.open_me === "inbox";
-      const now2 = (this.s.now || []).filter((x) => !x.until || x.until > Date.now());
-      if (now2.length && !meCard) out.push(h(
-        "div",
-        { class: "fhc-row", style: { flexWrap: "wrap", gap: "4px", margin: "0 0 6px" }, "aria-label": "Right now" },
-        now2.map((x) => chip(x.icon + " " + x.text + (x.until ? " \xB7 " + left(x.until) : ""), /🚫|🪵|⛓️|🚧|🔥/.test(x.icon) ? "alert" : "acc"))
-      ));
-      for (const b of this.s.benchHere || []) out.push(h(
-        "div",
-        { class: "fhc-box" },
-        h("div", null, h("b", null, "\u{1FAB5} " + b.name + " is on the use bench"), h("span", { class: "fhc-muted" }, " \xB7 used " + b.uses + " time" + (b.uses === 1 ? "" : "s"))),
-        h("div", { style: { marginTop: "6px" } }, (b.holes || []).map((hole) => btn({ mouth: "Use their mouth", vulva: "Use their pussy", butt: "Use their ass" }[hole], () => this.ask("use " + b.mn + " " + { mouth: "mouth", vulva: "pussy", butt: "ass" }[hole]), true))),
-        h("div", { class: "fhc-muted" }, "Get within a couple of steps of the bench first.")
-      ));
-      if (this.fresh && !inboxOpen) out.push(h(
-        "div",
-        { class: "fhc-box", style: { borderColor: this.fresh.kind === "notice" ? "var(--fh-good)" : "var(--fh-accent)" } },
-        h(
-          "div",
-          { class: "fhc-kv", style: { borderBottom: "none", padding: "0" } },
-          h("span", { class: "fhc-muted" }, this.fresh.kind === "notice" ? "From the farm" : "Answer"),
-          h("button", { type: "button", class: "fhc-pill", "aria-label": "Dismiss", onclick: () => {
-            this.fresh = null;
-            this.render();
-          } }, "\u2715")
-        ),
-        h("div", { class: "fhc-card" + (this.fresh.kind === "notice" ? " notice" : ""), style: { maxHeight: "180px", overflowY: "auto" } }, this.fresh.text)
-      ));
-      const o = this.outfit;
-      if (o) out.push(h(
-        "div",
-        { class: "fhc-box ask" },
-        h("b", null, "\u{1F457} " + (o.why ? o.why + ": " : "") + "put on your " + o.label + "?"),
-        o.desc ? h("div", { class: "fhc-card", style: { whiteSpace: "pre-wrap", margin: "6px 0" } }, o.desc) : null,
-        h("div", { class: "fhc-muted" }, "Your own clothes are kept so you can change back. Body and hair aren't touched, and nothin' already locked on you moves." + (o.keys.length ? " Any locked pieces get high security padlocks the farm's keyholders can open." : "")),
-        h(
-          "div",
-          { style: { marginTop: "8px" } },
-          btn("Yes, dress me", () => {
-            this.outfit = null;
-            this.api.wear && this.api.wear(o);
-            this.render();
-          }, true),
-          btn("Not now", () => {
-            this.outfit = null;
-            this.api.decline && this.api.decline(o);
-            this.render();
-          })
-        )
-      ));
-      if (this.choose) out.push(h(
-        "div",
-        { class: "fhc-box ask" },
-        h("div", { style: { whiteSpace: "pre-wrap" } }, this.choose.text),
-        h("div", { style: { marginTop: "8px" } }, (this.choose.choices || []).map((c) => btn(c, () => {
-          this.choose = null;
-          this.ask(c, true);
-        }, true)))
-      ));
-      for (const w of this.s.wants || []) out.push(h(
-        "div",
-        { class: "fhc-box ask" },
-        h("b", null, (w.icon || "\u{1F5E3}\uFE0F") + " " + w.label),
-        w.say ? h("div", { class: "fhc-muted" }, "\u201C" + w.say + "\u201D") : null,
-        h(
-          "div",
-          { style: { marginTop: "8px" } },
-          w.say ? btn("Say it", () => {
-            this.api.say && this.api.say(w.say);
-          }, true) : btn(w.cmd.split(" ")[0] === "beg" ? "Beg" : "Do it", () => this.ask(w.cmd, true), true)
-        ),
-        h("div", { class: "fhc-muted" }, "Straight to the farm, past any gag or speech rule.")
-      ));
-      const rt = this.s.rateTrap;
-      if (rt && rt.until > Date.now() && this.rated !== rt.kind + ":" + rt.until) {
-        const rate2 = (v) => {
-          this.rated = rt.kind + ":" + rt.until;
-          this.ask("rate " + rt.kind + " " + v, true);
-          this.render();
-        };
-        out.push(h(
-          "div",
-          { class: "fhc-box ask" },
-          h(
-            "div",
-            { class: "fhc-kv", style: { borderBottom: "none", padding: "0" } },
-            h("b", null, rt.icon + " How was the " + rt.kind + "?"),
-            h("button", { type: "button", class: "fhc-pill", "aria-label": "Dismiss", onclick: () => {
-              this.rated = rt.kind + ":" + rt.until;
-              this.render();
-            } }, "\u2715")
-          ),
-          h("div", { style: { marginTop: "6px" } }, btn("\u{1F496} Loved it", () => rate2("loved"), true), btn("\u{1F44D} Fine", () => rate2("fine")), btn("\u{1F645} Not for me", () => rate2("no"))),
-          h("div", { class: "fhc-muted" }, "Loved it: it finds you a bit more often. Not for me: less often, but never not at all (?traps skip " + rt.kind + " does that).")
-        ));
-      }
-      const rm = (this.s.reinsMine || []).filter((x) => x.until > Date.now());
-      if (rm.length) out.push(h(
-        "div",
-        { class: "fhc-box" },
-        h("b", null, "\u{1F434} On your reins: " + rm.map((x) => x.name).join(", ")),
-        h("div", { class: "fhc-muted" }, "They follow a step behind you wherever you walk. Their safeword lets go too."),
-        h("div", { style: { marginTop: "6px" } }, rm.map((x) => btn("Let go of " + x.name, () => this.ask("reins off " + x.mn, true))))
-      ));
-      for (const a of this.asks) out.push(h(
-        "div",
-        { class: "fhc-box ask" },
-        h("div", null, a.text),
-        h(
-          "div",
-          { style: { marginTop: "8px" } },
-          btn("Yes", () => {
-            this.asks = this.asks.filter((x) => x !== a);
-            this.ask("yes", true);
-          }, true),
-          btn("No", () => {
-            this.asks = this.asks.filter((x) => x !== a);
-            this.ask("no", true);
-          })
-        )
-      ));
-      return out;
-    }
-    // drag the corner grip: the panel grows or shrinks from its top-left corner, and remembers the size
-    resize(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const r = this.el.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
-      Object.assign(this.el.style, { left: r.left + "px", top: r.top + "px", right: "auto", bottom: "auto" });
-      const move = (ev) => {
-        const w = Math.max(300, Math.min(window.innerWidth - r.left - 4, r.width + ev.clientX - x0));
-        const hh = Math.max(300, Math.min(window.innerHeight - r.top - 4, r.height + ev.clientY - y0));
-        Object.assign(this.el.style, { width: w + "px", height: hh + "px" });
-      };
-      const up = () => {
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", up);
-        const b = this.el.getBoundingClientRect();
-        this.prefs.size = { w: Math.round(b.width), h: Math.round(b.height) };
-        this.prefs.pos = { x: Math.round(b.left), y: Math.round(b.top) };
-        savePrefs(this.prefs);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", up);
-    }
-    drag(e) {
-      if (e.target.closest("button") || this.prefs.full) return;
-      const r = this.el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
-      const move = (ev) => Object.assign(this.el.style, { left: this.clampX(ev.clientX - dx, 120) + "px", top: this.clampY(ev.clientY - dy, 60) + "px", right: "auto", bottom: "auto" });
-      const up = () => {
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", up);
-        const b = this.el.getBoundingClientRect();
-        this.prefs.pos = { x: Math.round(b.left), y: Math.round(b.top) };
-        savePrefs(this.prefs);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", up);
-    }
-  };
-  function touchScreen() {
-    try {
-      return window.matchMedia("(pointer: coarse)").matches;
-    } catch (e) {
-      return false;
-    }
-  }
-  function safeRender(tab, ctx5) {
-    try {
-      return tab.render(ctx5);
-    } catch (e) {
-      console.warn("[Farmhand Companion]", e);
-      return h("div", { class: "fhc-box alert" }, "This tab hit a snag. The rest of the panel still works.");
-    }
-  }
-
   // extension/src/marks.js
   var KEY4 = "fhc-marks";
   var STRIP_KEY = "fhc-strip-backup";
@@ -29264,8 +26919,2659 @@ wake: any
     }
   };
 
-  // extension/src/statue.js
+  // extension/src/submit.js
+  var W19 = window;
+  var FARM_TAG2 = "BnB Farm gear.";
+  var GROUP_SLOT = {
+    ItemButt: "plug",
+    ItemVulva: "dildo",
+    ItemPelvis: "belt",
+    ItemNipples: "cups",
+    ItemNeckRestraints: "leash",
+    ItemMouth: "gag",
+    ItemMouth2: "gag2",
+    ItemMouth3: "gag2",
+    ItemArms: "arms",
+    ItemLegs: "legs",
+    ItemFeet: "feet",
+    ItemTorso: "torso",
+    ItemTorso2: "torso",
+    ItemNeckAccessories: "tag",
+    ItemBoots: "boots",
+    ItemDevices: "device",
+    ItemHood: "hood",
+    ItemHands: "hands",
+    ItemBreast: "chestbra",
+    ItemNeck: "collar",
+    ItemHead: "blind",
+    ItemEars: "earplugs",
+    ItemNose: "nose",
+    ItemAddon: "addon"
+  };
+  var LINE_POOLS = [["trap:any", "any trap, as it lets go"], ["wild", "the wild traps"], ["milking", "the milkin' stalls"], ["pen", "the pens"], ["bench", "the breedin' bench"], ["feeding", "feedin' time"]];
+  var clip = (s, n) => String(s == null ? "" : s).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
+  var hexOf = (c) => {
+    const a = Array.isArray(c) ? c : String(c || "").split(",");
+    const h2 = a.map(String).find((x) => /^#[0-9a-fA-F]{6}$/.test(x.trim()));
+    return h2 ? h2.trim() : "";
+  };
+  function settingOf(asset, record) {
+    const out = {};
+    try {
+      if (!asset || !record || typeof record !== "object" || typeof W19.ExtendedItemGetData !== "function") return out;
+      const data = W19.ExtendedItemGetData(asset, asset.Archetype);
+      if (data && data.archetype === "typed" && Array.isArray(data.options) && Number.isInteger(record.typed) && data.options[record.typed]) out.opt = String(data.options[record.typed].Name).slice(0, 30);
+      else if (data && data.archetype === "modular") {
+        const rec = {};
+        for (const [k, v] of Object.entries(record)) if (/^[a-z]{1,3}$/.test(k) && Number.isInteger(v) && v >= 0 && v < 40) rec[k] = v;
+        if (Object.keys(rec).length) out.rec = rec;
+      }
+    } catch (e) {
+    }
+    return out;
+  }
+  var farmGear = (craft) => !!(craft && String(craft.Description || "").startsWith(FARM_TAG2));
+  function pieceOf(it) {
+    const g = it && it.Asset && it.Asset.Group && it.Asset.Group.Name, slot = GROUP_SLOT[g];
+    if (!slot || farmGear(it.Craft)) return null;
+    const p = { slot, label: clip(it.Craft && it.Craft.Name || it.Asset.Description || it.Asset.Name, 28), items: [it.Asset.Name], desc: clip(it.Craft && it.Craft.Description, 160) };
+    const col = hexOf(it.Color);
+    if (col) p.color = col;
+    return Object.assign(p, settingOf(it.Asset, it.Property && it.Property.TypeRecord));
+  }
+  function outfitKit() {
+    const P5 = W19.Player, out = [], seen3 = /* @__PURE__ */ new Set();
+    for (const it of P5 && Array.isArray(P5.Appearance) ? P5.Appearance : []) {
+      const p = pieceOf(it);
+      if (!p || seen3.has(p.slot)) continue;
+      seen3.add(p.slot);
+      out.push(p);
+    }
+    return out.slice(0, 18);
+  }
+  function myCrafts() {
+    const list2 = W19.Player && Array.isArray(W19.Player.Crafting) ? W19.Player.Crafting : [], out = [];
+    list2.forEach((c, i) => {
+      if (!c || !c.Item || farmGear(c)) return;
+      const all = Array.isArray(W19.Asset) ? W19.Asset : [], fam = W19.Player && W19.Player.AssetFamily || "Female3DCG";
+      const a = all.find((x) => x && x.Name === c.Item && x.Group && x.Group.Family === fam && GROUP_SLOT[x.Group.Name]);
+      if (!a) return;
+      out.push({
+        i,
+        name: clip(c.Name, 30) || a.Description || a.Name,
+        desc: clip(c.Description, 200),
+        item: a.Name,
+        group: a.Group.Name,
+        slot: GROUP_SLOT[a.Group.Name],
+        color: hexOf(c.Color),
+        set: settingOf(a, c.TypeRecord)
+      });
+    });
+    return out;
+  }
+  function submission(kind, f) {
+    f = f || {};
+    const base2 = { kind, title: clip(f.title, 60), credit: !!f.credit, note: clip(f.note, 400) };
+    if (kind === "outfit") {
+      let c;
+      try {
+        c = captureOutfit();
+      } catch (e) {
+        return { why: "couldn't read what you're wearin' (" + e.message + ")" };
+      }
+      if (!c.items) return { why: "you're not wearin' any clothes or restraints to send" };
+      const kit = outfitKit();
+      return Object.assign(base2, { x: { data: c.data, items: c.items, locks: c.locks, kit, want: f.want || "" } });
+    }
+    if (kind === "craft") {
+      const c = myCrafts().find((x) => x.i === Number(f.craft));
+      if (!c) return { why: "pick one of your crafted items (a restraint or gear the farm could put on somebody)" };
+      return Object.assign(base2, { title: base2.title || c.name, x: Object.assign({ name: c.name, desc: c.desc, item: c.item, group: c.group, slot: c.slot, color: c.color }, c.set) });
+    }
+    if (kind === "trap") {
+      const lines = String(f.lines || "").split(/\n+/).map((l) => clip(l, 300)).filter((l) => l.length >= 8).slice(0, 8);
+      if (!base2.title) return { why: "give the trap a name" };
+      if (!clip(f.catches, 400) && !clip(f.puts, 400)) return { why: "say how it catches them, or what it does to them" };
+      return Object.assign(base2, { x: { where: f.where || "anywhere", catches: clip(f.catches, 400), puts: clip(f.puts, 400), out: clip(f.out, 300), lines } });
+    }
+    if (kind === "lines") {
+      const lines = String(f.lines || "").split(/\n+/).map((l) => clip(l, 300).replace(/[()]/g, "")).filter((l) => l.length >= 8).slice(0, 6);
+      if (!lines.length) return { why: "write at least one line, a sentence or two, one to a line" };
+      return Object.assign(base2, { x: { pool: f.pool || "trap:any", lines } });
+    }
+    return { why: "pick what you're sendin'" };
+  }
+
+  // extension/src/views/submit.js
+  var KINDS3 = [["outfit", "\u{1F457} An outfit"], ["craft", "\u{1F9F5} A craft"], ["trap", "\u{1FAA4} A trap idea"], ["lines", "\u{1F4DD} Lines"]];
+  var STATUS = { open: "waitin' to be looked at", yes: "accepted \u2705", back: "sent back for a change", no: "not this time", off: "taken out of use" };
+  var ICON2 = { outfit: "\u{1F457}", craft: "\u{1F9F5}", trap: "\u{1FAA4}", lines: "\u{1F4DD}" };
+  function submitPage(ctx5) {
+    const u = ctx5.ui, kind = u.sbKind || "outfit", set2 = (k, v) => ctx5.setUi({ [k]: v }, true);
+    const pill = (id, label) => h("button", { type: "button", class: "fhc-pill" + (kind === id ? " on" : ""), onclick: () => ctx5.setUi({ sbKind: id }) }, label);
+    const field4 = (k, label, ph, max) => h("label", { class: "fhc-label" }, label, h("input", { class: "fhc-in", value: u[k] || "", maxlength: max || 60, placeholder: ph || "", oninput: (e) => set2(k, e.target.value) }));
+    const area = (k, label, ph, rows3, max) => h("label", { class: "fhc-label" }, label, h("textarea", { class: "fhc-in", rows: rows3 || 3, maxlength: max || 400, placeholder: ph || "", oninput: (e) => set2(k, e.target.value) }, u[k] || ""));
+    const sel = (k, label, opts, now2) => h("label", { class: "fhc-label" }, label, h(
+      "select",
+      { class: "fhc-sel", onchange: (e) => ctx5.setUi({ [k]: e.target.value }) },
+      opts.map(([v, l]) => h("option", { value: v, selected: v === now2 ? "selected" : null }, l))
+    ));
+    const credit = h("label", { style: { display: "block", margin: "6px 0" } }, h("input", { type: "checkbox", checked: u.sbCredit ? "checked" : null, onchange: (e) => ctx5.setUi({ sbCredit: e.target.checked }) }), " Put my name on it, if it's used");
+    const send4 = () => {
+      const f = { title: u.sbTitle, note: u.sbNote, credit: !!u.sbCredit, want: u.sbWant || "", craft: u.sbCraft, where: u.sbWhere, catches: u.sbCatches, puts: u.sbPuts, out: u.sbOut, lines: u.sbLines, pool: u.sbPool };
+      const m = submission(kind, f);
+      if (m.why) return ctx5.hint("\u{1F4EC} Not sent: " + m.why + ".");
+      if (!ctx5.api.submit || !ctx5.api.submit(m)) return ctx5.hint("\u{1F4EC} Not sent: the farm girl isn't in this room.");
+      ctx5.setUi({ sbTitle: "", sbNote: "", sbLines: "", sbCatches: "", sbPuts: "", sbOut: "" });
+    };
+    let form = [];
+    if (kind === "outfit") {
+      const kit = (() => {
+        try {
+          return outfitKit();
+        } catch (e) {
+          return [];
+        }
+      })();
+      form = [
+        muted("Dress yourself in it, then send it. It goes as you're wearin' it now: clothes, restraints, colours, crafted names; never your body or hair."),
+        kit.length ? muted("The restraints in it, as a wild trap kit: " + kit.map((p) => p.label).join(", ") + ".") : muted("(No restraints on you, so it can only be a farm outfit, not a wild trap kit.)"),
+        field4("sbTitle", "What's it called?", "Milkmaid's Undoing"),
+        sel("sbWant", "What you'd like it for", [["", "whatever the farm thinks"], ["wild:barn", "a wild trap kit, in the barn"], ["wild:pasture", "a wild trap kit, out in the pasture"], ["wild:receiving", "a wild trap kit, in receiving"], ["outfit", "a farm outfit"]], u.sbWant || "")
+      ];
+    } else if (kind === "craft") {
+      const crafts = (() => {
+        try {
+          return myCrafts();
+        } catch (e) {
+          return [];
+        }
+      })();
+      form = crafts.length ? [
+        muted("One of your crafted items: the farm can put it on somebody in its spot, under its name and description."),
+        sel("sbCraft", "Which one", [["", "pick one\u2026"]].concat(crafts.map((c) => [String(c.i), c.name + " (" + c.item + ")"])), String(u.sbCraft == null ? "" : u.sbCraft))
+      ] : [muted("You haven't crafted any restraints or gear yet (a gag, a harness, cuffs, a hood, a collar\u2026). Craft one in the game, then send it here.")];
+    } else if (kind === "trap") {
+      form = [
+        field4("sbTitle", "The trap's name", "The Hayloft Swing"),
+        sel("sbWhere", "Where it hides", [["anywhere", "anywhere"], ["barn", "the barn"], ["pasture", "the pasture"], ["receiving", "receiving"]], u.sbWhere || "anywhere"),
+        area("sbCatches", "How it catches them", "A rope swing that snaps tight round the ankles\u2026", 2),
+        area("sbPuts", "What it does to them, and puts on them", "Hung upside down, milked, plugged\u2026", 2),
+        area("sbOut", "How they get out", "Somebody has to cut the rope, or 20 minutes", 2, 300),
+        area("sbLines", "Some of its lines, one to a line (%n is their name)", "%n swings up into the rafters, legs kickin'.", 4, 2400)
+      ];
+    } else {
+      form = [
+        sel("sbPool", "Where they're said", LINE_POOLS, u.sbPool || "trap:any"),
+        muted("Said now and then at that moment, alongside the farm's own. %n is the name of whoever it's about. Farm voice, frank. No round brackets."),
+        area("sbLines", "Your lines, one to a line (up to 6)", "%n moans round the gag as the cups latch on.", 5, 1800),
+        field4("sbTitle", "A name for them (if you like)", "lines for the stalls")
+      ];
+    }
+    const mine4 = ctx5.s.subsMine || [];
+    return [
+      card(
+        title("\u{1F4EC} Send the farm somethin'"),
+        muted("An outfit, a craft, a trap idea, or lines for the farm to say. The proprietors look at every one before it's used, and you're told what comes of it. Five a day."),
+        h("div", null, KINDS3.map(([id, l]) => pill(id, l)))
+      ),
+      card(...form, area("sbNote", "A note for the proprietors (optional)", "", 2), credit, h("div", { style: { marginTop: "6px" } }, btn("Send it", send4, true))),
+      mine4.length ? card(title("What you've sent"), mine4.map((x) => h(
+        "div",
+        { class: "fhc-kv" },
+        h("b", null, ICON2[x.kind] + " #" + x.id + " " + x.title),
+        h("span", { class: "fhc-muted" }, STATUS[x.status] + (x.use ? " \xB7 " + x.use : "") + (x.reply ? " \xB7 they said: " + x.reply : ""))
+      ))) : null
+    ];
+  }
+
+  // extension/src/views/settingspages.js
+  var pick2 = (...ids) => ids.map((id) => SWITCH_INFO.find((x) => x[0] === id)).filter(Boolean);
+  var FARM_GROUPS = [
+    ["\u{1F402} Breedin'", ["breedable", "fertile", "futa", "mpreg", "freeuse", "naturalheat", "broodwomb"]],
+    ["\u{1F95B} Milk", ["milkable", "seedmilk", "jarok", "pinme", "stallgear"]],
+    ["\u{1FAA4} Traps and play", ["traps", "eager", "buildtraps", "bench", "potions", "dares"]],
+    // (Nov 20: the wild traps' three, off till switched on; each says plainly what it does first)
+    ["\u26A0\uFE0F Wild traps: not for the faint of heart", ["wildtraps", "wildlimbs", "wildlaced"]],
+    ["\u{1FAB1} Things that latch on", ["parasite", "symbiote", "watersports"]]
+  ];
+  var pref = (ctx5, key3, label, desc, after) => toggle(label, desc, !!ctx5.prefs[key3], () => {
+    ctx5.setPref(key3, !ctx5.prefs[key3]);
+    if (after) after();
+  });
+  var prefNot = (ctx5, key3, label, desc) => toggle(label, desc, !ctx5.prefs[key3], () => {
+    ctx5.setPref(key3, !ctx5.prefs[key3]);
+    ctx5.api.rehello && ctx5.api.rehello();
+  });
+  var rehello = (ctx5) => () => ctx5.api.rehello && ctx5.api.rehello();
+  var BUILD_OFF = [["both", "Whichever comes first"], ["hour", "An hour after the last piece"], ["free", "Only when somebody else frees me"]];
+  function buildRow(ctx5) {
+    const s = ctx5.s;
+    if (!(s.switches || {}).buildtraps) return null;
+    const mode = s.buildMode || "both", b = s.build;
+    return h(
+      "div",
+      { style: { marginTop: "6px" } },
+      b ? muted("\u{1F517} Your " + b.title + ": " + b.n + " of " + b.of + " pieces on" + (b.done ? ", the whole set." : ".")) : null,
+      muted("Your progressive restraints come off:"),
+      h("div", null, BUILD_OFF.map(([v, label]) => h("button", { type: "button", class: "fhc-pill" + (mode === v ? " on" : ""), onclick: () => ctx5.send("traps build " + v) }, label)))
+    );
+  }
+  function gearNoCard(ctx5) {
+    const kinds = ctx5.api.gearKinds ? ctx5.api.gearKinds() : [], no = Array.isArray(ctx5.prefs.gearNo) ? ctx5.prefs.gearNo : [];
+    if (!kinds.length) return null;
+    const flip = (k) => {
+      const now2 = Array.isArray(ctx5.prefs.gearNo) ? ctx5.prefs.gearNo : [];
+      ctx5.setPref("gearNo", now2.includes(k) ? now2.filter((x) => x !== k) : now2.concat(k));
+      if (ctx5.api.gearResync) ctx5.api.gearResync();
+    };
+    return card(
+      title("\u{1F6AB} Gear the farm leaves off you"),
+      muted("Tick a kind and the farm never puts it on you: no trap, wild trap, kit, stall or progressive set (a set skips to its next piece). Anythin' of that kind on you now comes off."),
+      h("div", null, kinds.map(([k, label]) => h("label", { style: { display: "block" } }, h("input", { type: "checkbox", checked: no.includes(k) || null, onchange: () => flip(k) }), " " + label)))
+    );
+  }
+  function farmPage(ctx5) {
+    const s = ctx5.s;
+    if (!s.onBooks) return [card(
+      title("\u{1F404} Farm switches"),
+      muted("Once you're on the books, your milkin', breedin', trap and teasin' switches show up here."),
+      btn("Apply to join", () => ctx5.send("apply"), true)
+    )];
+    return [
+      muted("Saved by the farm girl, so they follow you to any computer. Your limits still win, and your safeword stops everything."),
+      FARM_GROUPS.map(([head, ids]) => card(title(head), farmSwitches(ctx5, pick2(...ids)), ids.includes("buildtraps") ? buildRow(ctx5) : null)),
+      trapThemesCard(ctx5),
+      extraSwitches(ctx5)
+    ];
+  }
+  function bodyPage(ctx5) {
+    const s = ctx5.s, brandAt = { hipL: "left hip", hipR: "right hip", thighL: "left thigh", thighR: "right thigh", mons: "low belly", tummy: "tummy", chestL: "left breast", chestR: "right breast", shoulderL: "left shoulder", shoulderR: "right shoulder" };
+    return [
+      drawnBodyCard(ctx5),
+      card(
+        title("\u{1F4CF} Body shape"),
+        pref(ctx5, "shape", "Farm can change my body shape", "Your chest grows a size on your character for every two udder sizes the farm gives you (up to the game's biggest), and your hips widen with a growin' ass or a heavy belly. Everything you're wearin' is redrawn to fit. Your own shape is remembered and comes back when the growth goes, when you switch this off, and for an hour after your safeword.", rehello(ctx5))
+      ),
+      s.brand ? card(
+        title("\u{1F525} The farm's brand"),
+        toggle(
+          "Show my farm brand",
+          "The B&B logo the farm seared on you, on your " + (brandAt[s.brand.place] || "hip") + ". Off hides it on every screen (it's still on your record).",
+          !ctx5.prefs.brandOff,
+          () => {
+            ctx5.setPref("brandOff", !ctx5.prefs.brandOff);
+            ctx5.api.brandSync && ctx5.api.brandSync();
+          }
+        )
+      ) : null,
+      s.onBooks ? card(
+        title("\u{1F43E} Your animal"),
+        muted("How the farm sees you. It picks your farm outfit."),
+        h("div", { style: { marginTop: "6px" } }, ["female", "male", "futa", "femboy", "nonbinary"].map((g) => h("button", { type: "button", class: "fhc-pill" + (s.gender === g ? " on" : ""), onclick: () => ctx5.send("gender " + g) }, g))),
+        farmSwitches(ctx5, pick2("ownoutfit"))
+      ) : null,
+      card(
+        title("\u{1F457} Farm outfit"),
+        muted("Dress me puts back on the outfit your record calls for (your species and gender, or your uniform while you're clocked in), in case it's come off or been changed."),
+        btn("Dress me", () => ctx5.send("dressme"), true),
+        ctx5.api.hasBackup && ctx5.api.hasBackup() ? h("div", null, muted("Your own clothes are kept on this computer."), btn("Change back into my own clothes", () => ctx5.api.back && ctx5.api.back())) : null
+      )
+    ];
+  }
+  function bellyToggle(ctx5) {
+    const st2 = drawnBodyState(), on3 = st2.bellyMode !== "off";
+    return toggle(
+      "Show my drawn belly",
+      "Your belly on your drawn body, showin' and growin' as the farm fills you, breeds you or packs you with eggs. Off keeps it flat, on every screen." + (st2.on ? "" : " (It needs Show my drawn body on, in Body and look.)"),
+      on3,
+      () => {
+        const v = on3 ? "off" : "farm";
+        drawnBodyBelly(v, (t) => ctx5.hint(t));
+        ctx5.setPref("drawnBodyBelly", v);
+      }
+    );
+  }
+  function gearPage(ctx5) {
+    return [
+      gearNoCard(ctx5),
+      card(
+        title("\u26D3 On your character"),
+        muted("All of these are off until you switch them on. Your safeword takes everything off."),
+        pref(ctx5, "gear", "Farm can put real gear on me", "A trap that plugs, cups, clamps, chains, ropes or funnels you puts the real item on your character, and takes it off again when its time's up. Pull one off early and it goes back. Your safeword takes it all off. (The parasite doesn't need this: ?parasite on is its switch.)", rehello(ctx5)),
+        pref(ctx5, "gearAside", "Traps can set my own things aside", "When a trap's gear needs a spot your own clothes or gear are in, they come off for the scene and go straight back on after, so you see what's done to you. Off, only your farm outfit's pieces step aside. Nothin' anybody else has locked on you is ever moved."),
+        pref(ctx5, "marks", "Farm can mark my body", "Loads leave the game's own splatters on your face, chest or tummy, wherever there's room, and farm words can be written on your body. ?wash takes them off."),
+        pref(ctx5, "ink", "Farm can ink me", "The farm's brand, your animal's brand and the corruption's words go in your wardrobe's Farm Brand and Farm Ink slots, on your skin under your clothes. Never over ink you picked yourself. A fresh brand heals from angry red to pale over three days. Take one off and it stays off. The marks a trap sears on (the pond's, the pack's, the boar's) go in slots of the farm's own instead, and ?wash scrubs them off unless they're on for good (?marks). Switch this off and the farm's ink comes off.", () => {
+          ctx5.api.inkSync && ctx5.api.inkSync();
+          ctx5.api.rehello && ctx5.api.rehello();
+        }),
+        bellyToggle(ctx5),
+        pref(ctx5, "strip", "Farm can strip me", `When the farm says so, your clothes come off (locked pieces stay). A trap takes them too when its story does: every stitch for a line that strips you, your bottoms and whatever covers them when somethin' goes into you, your top when your udders or nipples get used (never with strippin' or nudity in your trap limits). They're kept on this computer: "My clothes back on" puts them back.`, rehello(ctx5)),
+        ctx5.api.keptClothes && ctx5.api.keptClothes() ? h("div", null, btn("\u{1F457} My clothes back on", () => {
+          ctx5.api.dressMe();
+          if (ctx5.setUi) ctx5.setUi({});
+        })) : null,
+        pref(ctx5, "stir", "Farm can stir me up", "Traps, toys and scenes nudge your arousal meter up, and while the farm has you denied you're held at the edge instead of cummin'. A buzzin' toy you're wearin' follows a trap too: low while it teases, high when it breeds you, still while you're denied, then back how you had it. Your safeword still stops everything.", rehello(ctx5))
+      ),
+      // the farm's little cues on your own screen (cues.js); each one on unless you switch it off
+      card(
+        title("\u2728 On your screen"),
+        muted("Only you see and hear these. Each is on unless you switch it off."),
+        prefNot(ctx5, "noLead", "Lead me instead of teleportin'", "When the farm moves you (feedin' time, the stocks, a summon), you walk there yourself, step by step"),
+        prefNot(ctx5, "noFace", "Farm can set my face", "Dazed when milk-drunk, flushed in heat, a trance stare\u2026 for a little while"),
+        prefNot(ctx5, "noSound", "Farm sounds", "The pump, the stall door, the feedin' bell. Only you hear them, at your game volume"),
+        prefNot(ctx5, "noTrance", "Trance look", "During a session: a haze at the edges of your screen, a slow spiral, soft rings, the farm's words driftin' up, names blurrin'. Nothin' ever flashes"),
+        prefNot(ctx5, "noSlow", "Carryin' slows me down", "The fuller you are (a pumped belly, a late litter, a clutch of eggs), the slower you walk on the map"),
+        ctx5.s.staff ? prefNot(ctx5, "noMarkers", "Map markers (staff)", "Small badges over stock on your map: M needs milkin', H in heat, B expectin', X teats capped, T the farm's pull close to takin' them under") : null
+      ),
+      tranceCard(ctx5)
+    ];
+  }
+  function tranceCard(ctx5) {
+    const t = lscgTodo(), vol = Number(ctx5.prefs.farmBeatsVol) || 15;
+    const HANG = {
+      mootalk: "moo talk",
+      cowtalk: "no I, just this animal",
+      yes: "every no a yes",
+      edge: "kept at the edge",
+      needy: "kept needy",
+      fours: "down low",
+      handsoff: "hands off yourself",
+      hearing: "only the farm's voice",
+      names: "names gone fuzzy",
+      heel: "drawn to your herd leader"
+    };
+    const held2 = hangons().map((x) => HANG[x.effect] + " (" + Math.max(1, Math.round((x.until - Date.now()) / 6e4)) + " min)").concat(visorHolds()).concat(beliefsHeld().map((b) => "\u201C" + b + "\u201D"));
+    return card(
+      title("\u{1F300} The farm's trance"),
+      muted(t.text),
+      held2.length ? muted("Holdin' on to you: " + held2.join(", ") + ". Your safeword ends them.") : null,
+      ctx5.s.onBooks ? h("div", null, muted("When a trigger puts you down low:"), btn("Kneelin'", () => ctx5.send("lowpose kneel")), btn("All fours", () => ctx5.send("lowpose fours"))) : null,
+      pref(ctx5, "calmLook", "Calm trance look", "The haze holds still, the spiral doesn't turn, no rings and no shudder when you cum."),
+      prefNot(ctx5, "noPull", "The farm's pull through the day", "With ?hypno on: now and then a breath of haze, a whisper in the farm's voice, a blurred line or a slow turn of spiral, and it builds. Triggers, sessions and milkin's feed it; time away drains it. Built all the way up, you drop under on your own and the farm takes you down. Never while a trap, a scene or ?quiet has you, or you're away from the keys."),
+      prefNot(ctx5, "noVisor", "Farm visors", "A crafted farm visor on you (its description says farm visor: #\u2026) takes the room away: only one body, the crafter's pictures and words, and the farm's sessions one after another. A small icon in its corner takes it off (in the Dispensary's hardcore, only once its sessions are done). Your safeword always ends it. Off: a farm visor's just a visor."),
+      prefNot(ctx5, "noAfter", "Visor afterimages", "After a farm visor comes off (one whose crafter picked it), a faint spiral at the edges of your screen and the odd word driftin' by, for a while: minutes after a light session, hours after a deep one. Off: none, and one that's showin' goes."),
+      prefNot(ctx5, "noEyes", "Spiral eyes", "A slow spiral turnin' in the eyes of anybody under the farm's trance or a farm visor (yours too), on your screen. Off: none."),
+      prefNot(ctx5, "noVisorEmotes", "Visor lines in the room", "While a farm visor has you, now and then a line about you goes to the room as your own emote (your visor glowin', you swayin'), so people without the Companion see it too. Off: none."),
+      prefNot(ctx5, "noSlips", "Hijacked speech", "After a session, or with the farm's pull built up past 60: now and then what you say out loud gets taken. It comes out late, or wrong, or not at all, and you see what you meant to say. Commands, whispers, emotes and out-of-character lines always go through."),
+      pref(ctx5, "farmBeats", "Farm beats (headphones)", "Without LSCG's hypnosis: a soft binaural beat that follows the session, alpha down through theta to delta. With LSCG, its own beats switch decides."),
+      ctx5.prefs.farmBeats ? h("div", null, muted("How loud:"), [10, 15, 25, 40].map((v) => h("button", { type: "button", class: "fhc-pill" + (vol === v ? " on" : ""), onclick: () => ctx5.setPref("farmBeatsVol", v) }, v + "%"))) : null,
+      tranceSoundBits(ctx5)
+    );
+  }
+  function tranceSoundBits(ctx5) {
+    const P5 = ctx5.prefs, on3 = !!P5.tranceSound, svol = Number(P5.tranceSoundVol) || 25, bed = P5.tranceBed == null ? "drone" : String(P5.tranceBed), bell2 = BELLS.includes(P5.tranceBell) ? P5.tranceBell : "cow", cb = CB_MODES.includes(P5.cbMode) ? P5.cbMode : "";
+    const pill = (now2, v, label, set2, tip) => h("button", { type: "button", class: "fhc-pill" + (now2 === v ? " on" : ""), title: tip || null, onclick: set2 }, label);
+    return h(
+      "div",
+      null,
+      pref(ctx5, "tranceSound", "Trance sounds", "A bed of sound under a session (rain, the sea, a warm drone, singin' bowls\u2026) and a bell when the farm calls you a good animal; with Farm beats on, the beat rides inside a drone or the bowls. Made on a thread of its own, so nothin' stalls. A visor's crafter can pick its own sound and bell.", () => {
+        if (!ctx5.prefs.tranceSound) bedOff(1);
+      }),
+      on3 ? h("div", null, muted("Under the farm's sessions:"), pill(bed, "", "none", () => ctx5.setPref("tranceBed", "")), BEDS.map((v) => pill(bed, v, BED_NAMES[v], () => ctx5.setPref("tranceBed", v)))) : null,
+      on3 ? h("div", null, muted("The bell:"), BELLS.map((v) => pill(bell2, v, BELL_NAMES[v], () => {
+        ctx5.setPref("tranceBell", v);
+        ring(v);
+      }, "rings it once so you can hear"))) : null,
+      on3 ? h(
+        "div",
+        null,
+        muted("How loud:"),
+        [10, 25, 40, 60].map((v) => pill(svol, v, v + "%", () => ctx5.setPref("tranceSoundVol", v))),
+        h("button", { type: "button", class: "fhc-pill", title: "ten seconds of it", onclick: () => {
+          if (soundOn() && bed && !bedNow()) {
+            bedOn(bed);
+            setTimeout(() => bedOff(2), 1e4);
+          }
+        } }, "\u25B6 try the sound")
+      ) : null,
+      h(
+        "div",
+        null,
+        muted("Colour-blind mode (the trance's screens and the visor, on this computer only):"),
+        CB_MODES.map((v) => pill(cb, v, CB_NAMES[v], () => ctx5.setPref("cbMode", v), CB_LONG[v] || "colours as they are"))
+      )
+    );
+  }
+  function messagesPage(ctx5) {
+    const s = ctx5.s;
+    return [
+      card(
+        title("\u{1F4AC} Where the farm talks to you"),
+        pref(ctx5, "chatToo", "Farm messages in chat too", "Tease lines, heat, summons and other farm messages also show in your chat log, not just the panel"),
+        pref(ctx5, "chime", "Chime on notices", "A soft sound when the farm messages you"),
+        pref(ctx5, "popopen", "Open on new notice", "Pop the panel open by itself. Off: just the red number on \u{1F33E}"),
+        toggle(
+          "Farm emotes about me come from me",
+          "Belly kicks, milkin', breedin'\u2026 are posted as your own emote (no name in front), so the people who can see you see them and the farm girl needn't move. Only lines about you.",
+          !ctx5.prefs.noRelay,
+          () => {
+            ctx5.setPref("noRelay", !ctx5.prefs.noRelay);
+            ctx5.api.rehello && ctx5.api.rehello();
+          }
+        ),
+        prefNot(ctx5, "noFeelings", "Private feelings", "Now and then, a line only you see about what you're feelin' (your gear, your arousal, how full you are)")
+      ),
+      s.onBooks ? card(title("\u{1F5E3} What the farm says"), muted("Saved by the farm girl."), farmSwitches(ctx5, pick2("teaseme", "hypno", "praise", "degrade"))) : null,
+      s.intensity ? card(
+        title("\u{1F336} How the farm talks to you"),
+        h("div", null, [["tender", "Tender"], ["rough", "Rough"], ["filthy", "Filthy"]].map(([id, label]) => h("button", { type: "button", class: "fhc-pill" + (s.intensity === id ? " on" : ""), onclick: () => ctx5.send("intensity " + id) }, label))),
+        muted(s.intensity === "tender" ? "Softer words, and the traps lean mild." : s.intensity === "filthy" ? "Dirtier words, and the traps lean brutal." : "As written."),
+        muted("It calls you: " + (((s.words || {}).call || []).join(", ") || "whatever comes to mind") + " \xB7 never: " + (((s.words || {}).never || []).join(", ") || "nothin' ruled out")),
+        h("div", null, btn("Names I love\u2026", () => ctx5.fillBox("callme ")), btn("Never call me\u2026", () => ctx5.fillBox("nevercall ")))
+      ) : null
+    ];
+  }
+  function privacyPage(ctx5) {
+    const s = ctx5.s;
+    return [
+      card(
+        title("\u{1F512} Privacy and record"),
+        // the record (chatlog.js): off unless they switch it on. Laynie, Nov 4, the exact words: "It only should say 'This option
+        // sends a copy of what the companion recieves and sends for bug squashing. Completely voluntary participation.'"
+        s.logMust ? muted("\u{1F4DC} As a proprietor, your Companion always sends its record. There's no switch for it.") : toggle(
+          "Send a record of what I see",
+          "This option sends a copy of what the companion receives and sends for bug squashing. Completely voluntary participation.",
+          !!ctx5.prefs.chatlog,
+          () => ctx5.setPref("chatlog", !ctx5.prefs.chatlog)
+        ),
+        s.onBooks ? farmSwitches(ctx5, pick2("tally")) : null
+      ),
+      saveCard(ctx5)
+    ];
+  }
+  function saveCard(ctx5) {
+    const ls = localSaveState(), say4 = (t2) => ctx5.hint(t2), t = (ms) => new Date(ms).toTimeString().slice(0, 5);
+    const line3 = !ls.folder ? ls.can ? "Not saving to a folder yet." : "This browser can't save to a folder (Chrome and Edge can). You can still load a file." : ls.perm !== "granted" ? "Saving to " + ls.folder + " is paused till you reconnect it (the browser asks again after a restart)." : ls.err ? "Trouble saving to " + ls.folder + ": " + ls.err : "Saving to " + ls.folder + " every minute" + (ls.at ? ", last at " + t(ls.at) : "") + ", as " + ls.file + ".";
+    return card(
+      title("\u{1F4BE} Your settings file"),
+      muted("Your settings as a file on this computer: everything on these pages, your drawn body, your messes and the memory log. It survives a crash, a cleared browser or a new one. " + line3),
+      h(
+        "div",
+        { style: { marginTop: "6px" } },
+        ls.folder && ls.perm !== "granted" ? btn("Reconnect " + ls.folder, () => localSaveReconnect(VERSION)) : null,
+        ls.can ? btn(ls.folder ? "Save to a different folder" : "Save my settings to a folder\u2026", () => localSavePick(VERSION)) : null,
+        ls.folder && ls.perm === "granted" ? btn("Save now", () => localSaveNow(VERSION).then(() => say4("Saved."))) : null,
+        btn("Load my settings from a file\u2026", () => {
+          say4("Pick the farmhand-companion file to load\u2026");
+          localSaveLoad(say4);
+        })
+      )
+    );
+  }
+  function advancedPage(ctx5) {
+    const bot = window.Player && window.Player.MemberNumber === BOT_MEMBER;
+    return [
+      card(
+        title("\u{1F9F0} This panel"),
+        muted("Only on this computer."),
+        bot ? toggle(
+          "Draw the room on the farm girl's screen",
+          "Off (the default), this tab doesn't draw anybody in the room: no pictures downloaded for what people wear, far less work and memory on this computer. The farm runs the same either way. Switch it on to watch the room or click on people from here.",
+          !!ctx5.prefs.drawRoom,
+          () => {
+            const on3 = !ctx5.prefs.drawRoom;
+            ctx5.setPref("drawRoom", on3);
+            if (on3) setTimeout(redrawRoom, 50);
+          }
+        ) : null,
+        bot ? toggle(
+          "Let the farm girl's screen nap",
+          "On (the default), after 2 minutes with nobody touching this tab the map stops being drawn, and any mouse move or key wakes it right up. The game's newest version works hard on every picture it puts on screen, and this tab is on all day. The farm runs the same either way.",
+          !ctx5.prefs.noNap,
+          () => ctx5.setPref("noNap", !ctx5.prefs.noNap)
+        ) : null,
+        pref(ctx5, "compact", "Compact cards", "Smaller text, more on screen"),
+        pref(ctx5, "btnPinned", "Pin the \u{1F33E} button", "Unpinned, you can drag it anywhere (mouse or finger). Pin it so it stays put."),
+        h("div", { style: { marginTop: "6px" } }, btn("Put the button and panel back (size and full screen too)", () => ctx5.resetPlaces && ctx5.resetPlaces()))
+      ),
+      card(
+        title("\u{1F9E0} Memory log"),
+        muted("For chasing a page that runs out of room: how big things were, every half minute, for the last hour. /farmmem in chat shows it too."),
+        h("pre", { style: { whiteSpace: "pre-wrap", fontSize: "11px", maxHeight: "300px", overflowY: "auto" } }, memlogText(12) || "Nothing yet.")
+      )
+    ];
+  }
+  function aboutPage(ctx5) {
+    const p = ctx5.prefs;
+    return [card(
+      title("\u{1F33E} Farmhand Companion v" + VERSION),
+      muted("The B&B Farm's helper: the \u{1F33E} panel, the drawn body, the farm's messes and gear on you, and your switches. It only talks to the farm girl."),
+      toggle(
+        "Farmhand Companion on",
+        "Switched off, the Companion stays quiet after your next reload: no panel, no drawn body, no messes or farm gear on you, nothing sent to the farm. The game's settings page stays, so you can switch it back on.",
+        !p.off,
+        () => ctx5.setPref("off", !p.off)
+      ),
+      p.off ? h("div", { style: { marginTop: "6px" } }, btn("Reload now", () => window.location.reload(), true)) : null
+    )];
+  }
+  var SETTINGS_PAGES = [
+    { id: "switches", label: "\u{1F404} Farm switches", render: farmPage },
+    { id: "body", label: "\u{1FA9E} Body and look", render: bodyPage },
+    { id: "gear", label: "\u26D3 Gear and marks", render: gearPage },
+    { id: "visor", label: "\u{1F300} Visor maker", render: (ctx5) => visorMakerCards(ctx5) },
+    // the farm's visor (visor.js, Nov 25)
+    { id: "submit", label: "\u{1F4EC} Send the farm somethin'", render: (ctx5) => submitPage(ctx5) },
+    // outfits, crafts, trap ideas, lines (views/submit.js, Dec 1)
+    { id: "messages", label: "\u{1F4AC} Messages", render: messagesPage },
+    { id: "privacy", label: "\u{1F512} Privacy and record", render: privacyPage },
+    // staff only: on call and the ECHS card (Staff panel tabs till Nov 4). Zones stayed on the Staff panel: drawin' one
+    // needs the map in view, and the game's settings screen covers it.
+    { id: "staff", label: "\u{1F9D1}\u200D\u{1F33E} Staff tools", show: (ctx5) => !!ctx5.s.staff, render: (ctx5) => [workCard(ctx5), voice()] },
+    { id: "guides", label: "\u{1F4D6} Guides", render: (ctx5) => guidesTab(ctx5, !!ctx5.s.staff) },
+    { id: "advanced", label: "\u{1F9F0} Advanced", render: advancedPage },
+    { id: "about", label: "\u2139 About", render: aboutPage }
+  ];
+  var pagesFor = (ctx5) => SETTINGS_PAGES.filter((p) => !p.show || p.show(ctx5));
+  var drawPage = (p, ctx5) => {
+    try {
+      return p.render(ctx5);
+    } catch (e) {
+      console.warn("[Farmhand Companion]", e);
+      return card(title(p.label), muted("This page hit a snag. The others still work."));
+    }
+  };
+  function findResults(ctx5, q2) {
+    const out = [], want = q2.trim().toLowerCase();
+    for (const p of pagesFor(ctx5)) {
+      if (p.id === "guides") continue;
+      const box3 = h("div", null, drawPage(p, ctx5));
+      const hits = [...box3.querySelectorAll(".fhc-tog")].filter((t) => t.textContent.toLowerCase().includes(want));
+      if (hits.length) out.push(card(title(p.label), hits));
+    }
+    return out.length ? out : [muted(`Nothin' matches "` + q2.trim() + '". Try fewer letters, or look through the pages.')];
+  }
+  function settingsView(ctx5, page2, setPage) {
+    const pages = pagesFor(ctx5), cur = pages.find((p) => p.id === page2) || pages[0];
+    const results = h("div", { class: "fhc-set-body" });
+    const find2 = ctx5.ui.setFind || "";
+    const fill = (q2) => results.replaceChildren(...[].concat(q2.trim() ? findResults(ctx5, q2) : drawPage(cur, ctx5)).flat(Infinity).filter(Boolean));
+    fill(find2);
+    const input2 = h("input", {
+      class: "fhc-in",
+      type: "search",
+      placeholder: "Find a setting\u2026",
+      "aria-label": "Find a setting",
+      value: find2,
+      style: { width: "100%" },
+      oninput: (e) => {
+        ctx5.setUi({ setFind: e.target.value }, true);
+        fill(e.target.value);
+      }
+    });
+    return h(
+      "div",
+      null,
+      h("div", { style: { margin: "0 0 10px" } }, input2),
+      h(
+        "div",
+        { class: "fhc-set" },
+        h("nav", { class: "fhc-set-nav", "aria-label": "Settings pages" }, pages.map((p) => h("button", { type: "button", class: p === cur && !find2.trim() ? "on" : "", onclick: () => {
+          ctx5.setUi({ setFind: "" }, true);
+          setPage(p.id);
+        } }, p.label))),
+        results
+      )
+    );
+  }
+
+  // extension/src/settings.js
   var W20 = window;
+  var ID = "FarmhandCompanion";
+  var panel = null;
+  var box2 = null;
+  var page = "switches";
+  var settingsAvailable = () => typeof W20.PreferenceRegisterExtensionSetting === "function";
+  function ctx3() {
+    const c = panel.ctx();
+    return Object.assign({}, c, {
+      setPref: (k, v) => {
+        c.setPref(k, v);
+        draw3();
+      },
+      setUi: (p, quiet) => {
+        c.setUi(p, true);
+        if (!quiet) draw3();
+      },
+      send: (cmd) => {
+        c.send(cmd);
+        setTimeout(draw3, 1500);
+      },
+      hint: (m) => {
+        c.hint(m);
+        note3(m);
+      }
+    });
+  }
+  function note3(m) {
+    const n = box2 && box2.querySelector("#fhc-set-note");
+    if (n) {
+      n.textContent = m;
+      n.style.display = "block";
+    }
+  }
+  function draw3() {
+    if (!box2) return;
+    const c = ctx3();
+    box2.replaceChildren(
+      h(
+        "div",
+        { style: { display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" } },
+        h("h2", { style: { margin: "0", flex: "1" } }, "\u{1F33E} Farmhand Companion"),
+        btn("Back", () => {
+          if (typeof W20.PreferenceSubscreenExtensionsClear === "function") W20.PreferenceSubscreenExtensionsClear();
+          else close2();
+        }, true)
+      ),
+      h("div", { id: "fhc-set-note", style: { display: "none", margin: "6px 0", color: "#c9a35b" } }),
+      settingsView(c, page, (p) => {
+        page = p;
+        draw3();
+      })
+    );
+  }
+  function open() {
+    close2();
+    box2 = W20.document.createElement("div");
+    box2.id = "fhc-settings";
+    W20.document.body.appendChild(box2);
+    draw3();
+  }
+  function close2() {
+    if (box2) {
+      box2.remove();
+      box2 = null;
+    }
+  }
+  function initSettings(p) {
+    panel = p;
+    if (!settingsAvailable()) return false;
+    try {
+      W20.PreferenceRegisterExtensionSetting({
+        Identifier: ID,
+        ButtonText: "Farmhand Companion",
+        load: () => open(),
+        run: () => {
+        },
+        click: () => {
+        },
+        exit: () => {
+          close2();
+          return true;
+        },
+        unload: () => close2()
+      });
+      return true;
+    } catch (e) {
+      console.warn("[Farmhand Companion] settings page unavailable:", e);
+      return false;
+    }
+  }
+  function openSettings(which) {
+    if (which) page = which === "files" ? "privacy" : which;
+    try {
+      if (typeof W20.PreferenceSubscreenExtensionsOpen === "function") {
+        W20.PreferenceSubscreenExtensionsOpen(ID);
+        return true;
+      }
+    } catch (e) {
+    }
+    return false;
+  }
+
+  // extension/src/views/livestock.js
+  function bodyNow(s) {
+    let dh = null, dn = null;
+    const D = window.FarmhandDispensary;
+    try {
+      dh = D && typeof D.holes === "function" ? D.holes() : null;
+    } catch (e) {
+      dh = null;
+    }
+    try {
+      dn = D && typeof D.nipsInfo === "function" ? D.nipsInfo() : null;
+    } catch (e) {
+      dn = null;
+    }
+    const hole = (x) => ({ size: x.nowWord + " (" + x.now + "/20)", trained: x.now !== x.trained ? x.trainedWord : "" });
+    const out = (s.body || []).length ? s.body.map((b) => {
+      const x = dh && dh[b.part];
+      return x ? Object.assign({}, b, hole(x)) : b;
+    }) : Object.entries(dh || {}).map(([part, x]) => Object.assign({ part, label: x.label }, hole(x)));
+    if (dn && typeof dn.word === "string") out.push({
+      part: "nipples",
+      label: "Nipples",
+      size: dn.word + (dn.open ? " (" + dn.open + "/3)" : ""),
+      trained: dn.trained && dn.trained !== dn.open ? dn.trainedWord : "",
+      note: [dn.toy ? "the " + dn.toy + " in them" + (dn.locked ? ", locked" : "") : "", dn.toward ? dn.toward + "% to " + ["", "open", "wide open", "gapin'"][Math.min(3, (dn.trained || 0) + 1)] : "", dn.loads ? dn.loads + " load" + (dn.loads === 1 ? "" : "s") + " taken" : ""].filter(Boolean).join(" \xB7 ")
+    });
+    return out;
+  }
+  var pct3 = (a, b) => b ? 100 * a / b : 0;
+  var hoursLeft = (t) => Math.max(0, Math.ceil((t - Date.now()) / 36e5));
+  var minsLeft2 = (t) => Math.max(0, Math.ceil((t - Date.now()) / 6e4));
+  var till = (t) => {
+    const m = minsLeft2(t);
+    return m >= 1440 ? Math.floor(m / 1440) + " d " + Math.floor(m % 1440 / 60) + " h" : m >= 60 ? Math.floor(m / 60) + " h" : m + " m";
+  };
+  var clock2 = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  var of = (a, b) => b >= 1e3 ? (a / 1e3).toFixed(1) + " / " + (b / 1e3).toFixed(1) + " L" : Math.round(a) + " / " + Math.round(b) + " mL";
+  var plain = (label) => String(label || "").replace(/^[^\p{L}\p{N}]+/u, "");
+  function goSettings(ctx5, page2) {
+    if (settingsAvailable() && openSettings(page2)) return;
+    ctx5.setUi({ setPage: page2, setFind: "", goTab: "settings" });
+  }
+  var errCard = (s) => s.stateErr && card(title("Somethin' broke on the farm girl's end"), muted("Part of your panel didn't arrive. Tell the proprietors this line: " + s.stateErr));
+  function happening(ctx5) {
+    const s = ctx5.s, hp = s.happening || [], quiet = s.quietUntil && s.quietUntil > Date.now();
+    return [
+      hp.length ? hp.map((t) => h("div", { style: { margin: "3px 0" } }, t)) : muted("Nothin' has hold of you right now."),
+      h(
+        "div",
+        null,
+        quiet ? btn("End the quiet", () => ctx5.send("quiet off")) : btn("An hour's quiet", () => ctx5.send("quiet 60")),
+        muted(quiet ? "Nothin' new starts on you till it's over." : "Quiet: no new traps, urges, scents or teasin' for an hour. It doesn't stop what already has you; the safe word does.")
+      )
+    ];
+  }
+  function wearTrophy(ctx5, t, slot) {
+    const r = ctx5.api.trophyWear ? ctx5.api.trophyWear(t, slot) : { ok: false, why: "this Companion can't" };
+    if (r.ok) {
+      ctx5.api.trophyAnswered(t.id);
+      ctx5.hint(r.already ? "It's on you already." : "Your " + t.title + " is on, in " + r.name + ". The wardrobe's Layering button moves it; /ink sizes it.");
+      ctx5.setUi({ trophySwap: null, trophyAt: Date.now() });
+    } else if (r.full) ctx5.setUi({ trophySwap: t.id, trophySlots: r.slots || [] });
+    else ctx5.hint("Couldn't put it on: " + r.why + ".");
+  }
+  function trophySwap(ctx5, t) {
+    if (ctx5.ui.trophySwap !== t.id) return null;
+    return h(
+      "div",
+      { style: { margin: "4px 0" } },
+      muted("Your four Farm Ink slots are full. Put it on in place of:"),
+      h(
+        "div",
+        null,
+        (ctx5.ui.trophySlots || []).map((s) => btn(String(s.name).replace(/^Farm /, "") + ": " + (s.title || "empty"), () => wearTrophy(ctx5, t, s.slot))),
+        btn("Never mind", () => ctx5.setUi({ trophySwap: null }))
+      )
+    );
+  }
+  function trophyOffer(ctx5) {
+    const t = ctx5.api.trophyNext ? ctx5.api.trophyNext(ctx5.s.trophies) : null;
+    if (!t) return null;
+    return card(
+      title("\u{1F3C6} A trophy for you: " + t.title),
+      muted("For " + t.why + ". It's live ink that keeps the farm's count, on your skin under your clothes, for everybody with the Companion to see."),
+      h(
+        "div",
+        null,
+        btn("Wear it", () => wearTrophy(ctx5, t), true),
+        btn("No thanks", () => {
+          ctx5.api.trophyAnswered(t.id);
+          ctx5.hint("It's kept in your \u{1F3C6} Trophies for whenever you want it.");
+          ctx5.setUi({ trophySwap: null, trophyAt: Date.now() });
+        })
+      ),
+      trophySwap(ctx5, t),
+      muted("Either way it's yours for good: the \u{1F3C6} Trophies row puts it on or takes it off any time.")
+    );
+  }
+  function trophyList(ctx5) {
+    const list2 = ctx5.s.trophies || [], worn = ctx5.api.trophyWorn ? ctx5.api.trophyWorn() : {};
+    const offered = ctx5.api.trophyNext ? ctx5.api.trophyNext(list2) : null;
+    return [
+      list2.map((t) => [
+        h(
+          "div",
+          { class: "fhc-kv" },
+          h("span", null, t.title + " ", h("span", { class: "fhc-muted" }, "for " + t.why)),
+          worn[t.id] ? btn("Take it off", () => {
+            const r = ctx5.api.trophyOff(t.id);
+            ctx5.hint(r.ok ? "Off. It's still yours: put it on again whenever you like." : "Couldn't: " + r.why + ".");
+            ctx5.setUi({ trophyAt: Date.now() });
+          }) : btn("Put it on", () => wearTrophy(ctx5, t))
+        ),
+        offered && offered.id === t.id ? null : trophySwap(ctx5, t)
+      ]),
+      muted("They go in your wardrobe's Farm Ink slots and keep the farm's count. The wardrobe's Layering button moves them; /ink sizes them.")
+    ];
+  }
+  function me3(ctx5) {
+    const s = ctx5.s, x = mePieces(ctx5), now2 = Date.now();
+    const quiet = s.quietUntil && s.quietUntil > now2;
+    const sub = [
+      [s.tier, s.species].filter(Boolean).join(" "),
+      s.herdLeader && s.herdLeader + "'s herd",
+      s.contract && (s.contract.until ? "contract " + till(s.contract.until) : "contract for good")
+    ].filter(Boolean).join(" \xB7 ");
+    const chips = (s.now || []).filter((n) => !n.until || n.until > now2).map((n) => chip(n.icon + " " + n.text + (n.until ? " \xB7 " + till(n.until) : ""), /🚫|🪵|⛓️|🚧|🔥/.test(n.icon) ? "alert" : "")).concat(x.chips.map((c) => chip(String(c.text ?? c), c.kind === "alert" ? "alert" : "")), quiet ? [chip("\u{1F92B} quiet \xB7 " + till(s.quietUntil))] : []);
+    const sum = h(
+      "div",
+      { class: "fhc-sum" },
+      h("div", { class: "fhc-sum-top" }, h("span", { class: "fhc-nm" }, s.name), h("span", { class: "fhc-purse", title: "Your ribbons" }, "\u{1F380} " + (s.ribbons || 0))),
+      sub ? h("div", { class: "fhc-muted", style: { marginTop: "-6px" } }, sub) : null,
+      chips.length ? h("div", { class: "fhc-chips", "aria-label": "Right now" }, chips) : null,
+      meters([
+        s.milk && { label: "Milk", right: String(s.milk.grade || ""), value: of(s.milk.ml, s.milk.cap), pct: pct3(s.milk.ml, s.milk.cap) },
+        s.quota && { label: "Quota", right: s.quota.streak ? "\xD7" + s.quota.streak : "", value: of(s.quota.ml, s.quota.goal), pct: pct3(s.quota.ml, s.quota.goal), kind: "good" },
+        s.semen && { label: "Seed", value: of(s.semen.ml, s.semen.cap), pct: pct3(s.semen.ml, s.semen.cap) },
+        s.holding && s.holding.ml > 0 && { label: "Holding", value: ml(s.holding.ml), pct: pct3(s.holding.ml, s.holding.cap), kind: "alert" },
+        ...x.bars.map((b) => ({ label: plain(b.label), value: String(b.value ?? ""), pct: Number(b.pct) || 0, kind: b.kind === "good" || b.kind === "alert" ? b.kind : "" }))
+      ])
+    );
+    const fresh2 = ctx5.feed.filter((m) => m.kind !== "mine" && m.at > (ctx5.ui.inboxSeen || 0)).length;
+    const F = ctx5.s.feats, next = F && Array.isArray(F.tracks) ? F.tracks.filter((t) => t.next).map((t) => Object.assign({ p: pct3(t.n - (t.prev || 0), t.next - (t.prev || 0)) }, t)).sort((a, b) => b.p - a.p)[0] : null;
+    const hp = s.happening || [];
+    const trophies = s.trophies || [], tWorn = trophies.length && ctx5.api.trophyWorn ? Object.keys(ctx5.api.trophyWorn()).length : 0;
+    return [
+      errCard(s),
+      trophyOffer(ctx5),
+      sum,
+      rows(ctx5, "me", [
+        {
+          id: "inbox",
+          label: "\u{1F4EC} Inbox",
+          dot: fresh2 > 0,
+          sum: fresh2 ? fresh2 + " new" : ctx5.feed.length ? "nothin' new" : "empty",
+          body: () => {
+            ctx5.ui.inboxSeen = Date.now();
+            return inbox(ctx5);
+          }
+        },
+        hp.length && { id: "now", label: "\u{1F300} What's got you", sum: hp.length === 1 ? String(hp[0]).slice(0, 40) : hp.length + " things", body: () => happening(ctx5) },
+        (s.preg || s.eggs) && {
+          id: "carry",
+          label: "\u{1F37C} Carryin'",
+          sum: [s.preg && s.preg.sires.join(" & ") + "'s, due in " + Math.max(0, Math.ceil((s.preg.due - now2) / 864e5)) + " d", s.eggs && s.eggs.n + " eggs"].filter(Boolean).join(" \xB7 "),
+          body: () => [
+            s.preg && h("div", null, "Carryin' for " + s.preg.sires.join(" & ") + " \xB7 due in " + Math.max(0, Math.ceil((s.preg.due - now2) / 864e5)) + " day(s)"),
+            s.eggs && h("div", null, "\u{1F95A} " + s.eggs.n + " eggs in you. ", h("span", { class: "fhc-muted" }, "?lay at the nest, or they come when they're due. "), btn("\u{1F95A} To the nest", () => ctx5.send("nest"))),
+            h("div", null, btn("Pedigree", () => ctx5.send("pedigree")), btn("Eggs", () => ctx5.send("eggs")), btn("Body tab \u203A", () => ctx5.setUi({ goTab: "body" })))
+          ]
+        },
+        bodyNow(s).length && {
+          id: "body",
+          label: "\u{1F4CF} Body",
+          sum: bodyNow(s).map((b) => b.size).slice(0, 3).join(" \xB7 "),
+          body: () => [
+            h("div", { class: "fhc-grid" }, bodyNow(s).map((b) => h("div", null, muted(b.label), h("div", { style: { fontWeight: 600 } }, b.size), b.trained ? muted("trained " + b.trained) : null, b.note ? muted(b.note) : null))),
+            (s.body || []).length ? h("div", null, btn("Measure", () => ctx5.send("measure"))) : null
+          ]
+        },
+        s.today && {
+          id: "marks",
+          label: "\u270D\uFE0F Today's marks",
+          sum: "used " + s.today.tally + " \xB7 " + s.today.naughty + " naughty \xB7 praised " + s.today.praised,
+          body: () => [
+            pairs([["Used today", String(s.today.tally)], ["Naughty marks", String(s.today.naughty)], ["Praised", String(s.today.praised)], ["Degraded", s.today.degraded ? String(s.today.degraded) : null]]),
+            h("div", null, btn("My tally", () => ctx5.send("tally")))
+          ]
+        },
+        s.kept && {
+          id: "kept",
+          label: "\u{1F3F7}\uFE0F Kept by " + s.kept.by,
+          sum: Math.max(1, Math.ceil((s.kept.until - now2) / 864e5)) + " day(s) left",
+          body: () => [
+            s.kept.tag ? muted("Your tag: " + s.kept.tag) : null,
+            s.kept.name ? muted("This week you're called: " + s.kept.name) : null,
+            (s.kept.milk || []).length ? muted("Milked at " + s.kept.milk.map((x2) => x2 + ":00").join(" and ")) : null,
+            h("div", null, btn("What that means", () => ctx5.send("kept")), btn("End it", () => ctx5.send("kept off")))
+          ]
+        },
+        s.roam && { id: "roam", label: "\u{1F9ED} Roam", sum: s.roam.until ? "out till " + clock2(s.roam.until) : s.roam.left + " pass" + (s.roam.left === 1 ? "" : "es"), body: () => roamBody(ctx5) },
+        next && {
+          id: "feat",
+          label: "\u{1F3C5} Next feat",
+          sum: next.name + " " + TIER[next.tier + 1] + " \xB7 " + Math.round(next.p) + "%",
+          body: () => [
+            bar(next.icon + " " + next.name + ": tier " + TIER[next.tier + 1], next.n + " of " + next.next + " " + next.unit, next.p, "acc"),
+            muted("Perk: " + next.perk + ", " + next.desc),
+            h("div", null, btn("All my feats \u203A", () => ctx5.setUi({ goTab: "ribbons", open_rib: "feats" })))
+          ]
+        },
+        x.cards.length && { id: "extras", label: "\u{1F9E9} Farm extras", sum: x.labels.slice(0, 2).join(" \xB7 "), body: () => x.cards },
+        trophies.length && { id: "trophies", label: "\u{1F3C6} Trophies", sum: trophies.length + " earned" + (tWorn ? " \xB7 " + tWorn + " on you" : ""), body: () => trophyList(ctx5) }
+      ]),
+      quick(ctx5, "me", [
+        ["\u{1F6BF} Wash", () => ctx5.send("wash")],
+        ["\u{1F489} Shots", () => ctx5.send("myshots")],
+        // ?drain with their own number: them and nobody else, staff or stock (15-commands.js drainSelf)
+        ["\u{1FAA3} Drain", () => ctx5.send("drain " + (window.Player && window.Player.MemberNumber || "me"))]
+      ], [
+        ["\u{1F4CA} Stats", () => ctx5.send("stats")],
+        ["\u{1F4D0} Measure", () => ctx5.send("measure")],
+        ["\u{1F4CB} Record", () => ctx5.send("record")],
+        ["\u{1F333} Pedigree", () => ctx5.send("pedigree")],
+        ["\u{1F511} Keys", () => ctx5.send("keys")],
+        ["\u{1F457} Dress me", () => ctx5.send("dressme")],
+        quiet ? ["\u{1F92B} End the quiet", () => ctx5.send("quiet off")] : ["\u{1F92B} Quiet hour", () => ctx5.send("quiet 60")]
+      ])
+    ];
+  }
+  function roamBody(ctx5) {
+    const r = ctx5.s.roam, span = r.mins === 30 ? "half an hour" : r.mins && r.mins !== 60 ? r.mins + " minutes" : "an hour";
+    return [
+      r.until ? muted("Roamin' now: back on the farm by " + clock2(r.until) + ", or the farm girl whistles you home, wherever you are.") : muted(r.left ? span[0].toUpperCase() + span.slice(1) + " off the farm each; the whole map is yours either way. " + (r.perm ? "Your contract keeps the door shut, so the Companion walks you out." : "Walk out the door and a pass starts.") + " Late back costs you." : "The farm gate's shut till you have a pass. The whole map is still yours to wander."),
+      h(
+        "div",
+        null,
+        r.until ? btn("I'm back", () => ctx5.send("roam back")) : r.left ? btn("Roam for " + span, () => ctx5.send("roam start"), true) : null,
+        r.until ? null : btn("Buy a pass \xB7 " + (r.price || 30) + " \u{1F380}", () => ctx5.send("buy roampass"))
+      )
+    ];
+  }
+  function body(ctx5) {
+    const s = ctx5.s, sw = s.switches || {}, g = s.gear || {}, onoff = (v) => v === true ? "on" : v === false ? "off" : v;
+    const steps2 = (lv) => h("div", { class: "fhc-steps" }, [1, 2, 3, 4].map((n) => h("div", { class: n <= lv ? "on" : "" })));
+    const milk = s.milk ? section(
+      "\u{1F95B} Milk",
+      "grade " + s.milk.grade,
+      bar("In your udder", ml(s.milk.ml) + " of " + ml(s.milk.cap) + (s.milk.lastAt ? " \xB7 milked " + Math.round((Date.now() - s.milk.lastAt) / 6e4) + " min ago" : ""), pct3(s.milk.ml, s.milk.cap)),
+      s.quota && bar("Today's quota", ml(s.quota.ml) + " of " + ml(s.quota.goal) + (s.quota.streak ? " \xB7 streak " + s.quota.streak : ""), pct3(s.quota.ml, s.quota.goal), "good"),
+      // what you're hooked up to right now, read off you by the farm
+      g.milk ? [
+        h("div", { class: "fhc-kv", style: { border: "none", padding: "0" } }, h("span", null, g.milk.name), h("span", { class: "fhc-muted" }, ["", "Gentle", "Steady", "Hard", "Max"][g.milk.level] + " \xB7 " + g.milk.ml + " mL a minute")),
+        steps2(g.milk.level),
+        g.milk.kind === "echo" ? muted("The more worked up you are, the faster it draws.") : null
+      ] : muted("No pump on right now. A milk pump (the game's Lactation Pump), Echo's portable pump, the milk vendor or a milkin' stall all milk you."),
+      g.machine && h("div", { class: "fhc-kv" }, h("span", null, "\u2699\uFE0F " + g.machine.name), h("span", { class: "fhc-muted" }, g.machine.intensity < 0 ? "off" : "intensity " + g.machine.intensity)),
+      g.funnel && h("div", { class: "fhc-kv" }, h("span", null, "Funnel gag"), h("span", { class: "fhc-muted" }, "fitted, and it counts as open")),
+      s.stallUntil && h("div", { class: "fhc-kv" }, h("span", null, "Milkin' stall"), chip(minsLeft2(s.stallUntil) + " min left", "acc")),
+      s.dial && h(
+        "div",
+        null,
+        muted("The stall dial" + (s.milkCums ? " \xB7 milked till you came \xD7 " + s.milkCums : "")),
+        h("div", null, [["gentle", "Gentle"], ["steady", "Steady"], ["hard", "Hard"], ["punishing", "Punishin'"]].map(([id, label]) => h("button", { type: "button", class: "fhc-pill" + (s.dial === id ? " on" : ""), onclick: () => ctx5.send("stalldial " + id) }, label))),
+        muted({ gentle: "Slow and sweet. It leaves you a third.", steady: "It drains you to a quarter.", hard: "Fast and deep, down to an eighth, and sore teats after.", punishing: "Past empty. You'll be sensitive for an hour after." }[s.dial] || "")
+      ),
+      h("div", null, btn("Quota", () => ctx5.send("quota")), btn("Milk board", () => ctx5.send("board")))
+    ) : section("\u{1F95B} Milk", null, muted("You're not makin' milk right now. Milkable is in \u2699 Settings \u203A Farm switches."), h("div", null, btn("Farm switches", () => goSettings(ctx5, "switches"))));
+    const breed = section(
+      "\u{1F402} Breedin'",
+      [sw.fertile ? "fertile" : null, s.heatUntil ? "in heat " + hoursLeft(s.heatUntil) + " h" : null].filter(Boolean).join(" \xB7 "),
+      pairs([
+        ["Breedable", onoff(sw.breedable)],
+        ["Fertile", onoff(sw.fertile)],
+        ["Jar breedin'", sw.jarok ? "asks first" : "never"],
+        ["Free use", onoff(sw.freeuse)],
+        ["Natural heat", onoff(sw.naturalheat)],
+        ["Carryin'", s.preg ? s.preg.sires.join(" & ") + "'s, due in " + Math.max(0, Math.ceil((s.preg.due - Date.now()) / 864e5)) + " d" : null],
+        ["Eggs in you", s.eggs ? s.eggs.n + " \xB7 lay at the nest" : null]
+      ]),
+      h("div", null, btn("My tally", () => ctx5.send("tally")), btn("Eggs", () => ctx5.send("eggs")), btn("Pedigree", () => ctx5.send("pedigree")))
+    );
+    const hold = s.holding && s.holding.cap ? section(
+      "\u{1FAD9} Holdin'",
+      Math.round(pct3(s.holding.ml, s.holding.cap)) + "% full",
+      bar("In you", ml(s.holding.ml) + " of " + ml(s.holding.cap), pct3(s.holding.ml, s.holding.cap), "alert"),
+      h("div", null, btn("\u{1FAA3} Drain", () => ctx5.send("drain " + (window.Player && window.Player.MemberNumber || "me"))), btn("\u{1F6BF} Wash", () => ctx5.send("wash")))
+    ) : null;
+    const seed = s.semen ? section("\u{1F4A6} Seed", null, bar("Stored", ml(s.semen.ml) + " of " + ml(s.semen.cap), pct3(s.semen.ml, s.semen.cap))) : section("\u{1F4A6} Seed", null, muted("You're not makin' seed. Want a turn as a stud? Futa's in \u2699 Settings \u203A Farm switches."), h("div", null, btn("Farm switches", () => goSettings(ctx5, "switches"))));
+    return [milk, breed, hold, seed];
+  }
+  function trapThemesCard(ctx5) {
+    const list2 = ctx5.s.trapThemes || [];
+    if (!list2.length) return null;
+    return card(title("Kinds of trap"), trapThemes(ctx5));
+  }
+  function trapThemes(ctx5) {
+    const list2 = ctx5.s.trapThemes || [];
+    return [
+      muted("Switch a whole kind off and not one of those traps springs for you, not even one a proprietor springs by hand. A trap that's two kinds is off if either is." + (ctx5.s.trapCard ? "" : " (They only matter once your traps are on.)")),
+      list2.map((t) => toggle(t.icon + " " + t.label, t.desc, !!t.on, () => ctx5.send("traps theme " + t.id + " " + (t.on ? "off" : "on"))))
+    ];
+  }
+  function seasonsCard(ctx5) {
+    const b = seasons(ctx5);
+    return b ? card(title("\u{1F5D3}\uFE0F Seasons"), b) : null;
+  }
+  function seasons(ctx5) {
+    const sa = ctx5.s.seasonsAdmin;
+    if (!sa || !sa.rows || !sa.rows.length) return null;
+    const at = (t) => new Date(t).toLocaleString([], t - Date.now() < 20 * 36e5 ? { hour: "2-digit", minute: "2-digit" } : { weekday: "short", hour: "2-digit", minute: "2-digit" });
+    return [
+      muted("Start any season's traps whenever you like: for a party, a special day, or just because. While one's on, about a third of what the plain trap tiles spring is from its pack, and the farm girl dresses for it. Anybody with their Seasonal packs switch off never gets them."),
+      sa.rows.map((x) => h(
+        "div",
+        { class: "fhc-kv" },
+        h("span", null, x.icon + " " + x.label + " \xB7 " + (x.on ? x.hand ? x.open ? "on till you stop it" : "on till " + at(x.until) : "on, its time of year" : x.dates)),
+        h("span", null, x.on ? btn("Stop", () => ctx5.send("seasons stop " + x.id)) : [btn("2 hours", () => ctx5.send("seasons start " + x.id + " 2h")), btn("Till I stop it", () => ctx5.send("seasons start " + x.id + " on"))])
+      )),
+      h(
+        "div",
+        null,
+        btn("All of them, 2 hours", () => ctx5.send("seasons start all 2h")),
+        btn("Stop the ones I started", () => ctx5.send("seasons stop")),
+        btn(sa.costume ? "Her costume: on" : "Her costume: off", () => ctx5.send("seasons costume " + (sa.costume ? "off" : "on"))),
+        btn("The calendar", () => ctx5.send("seasons"))
+      ),
+      muted("Other lengths, or several at once: ?seasons start halloween 3d \xB7 ?seasons start halloween winter on")
+    ];
+  }
+  function play(ctx5) {
+    const s = ctx5.s, tc = s.trapCard, ad = s.trapAdmin, gear = s.farmGear || [], st2 = storeParts(ctx5), themes = s.trapThemes || [];
+    const traps = tc ? section(
+      "\u{1FAA4} Traps" + (tc.rank ? " \xB7 " + tc.rank : ""),
+      tc.total + " sprung" + (tc.nextRank ? " \xB7 next rank at " + tc.nextRank : ""),
+      tc.kinds.length ? h("div", { class: "fhc-chips" }, tc.kinds.map((k) => chip(k.kind + " \xD7" + k.n))) : muted("Nothin's caught you yet. Give it time."),
+      muted(tc.left + " kind" + (tc.left === 1 ? "" : "s") + " still to find" + (tc.eggs ? " \xB7 " + tc.eggs + " eggs laid" : "") + (tc.paused ? " \xB7 traps paused" : "") + (tc.eager ? " \xB7 eager (no waits)" : "") + (tc.danger ? " \xB7 Danger Draught in you" : "")),
+      tc.corr || tc.under ? bar("Corruption", tc.corr + " of 100" + (tc.under ? " \xB7 gone under, depth " + tc.under : ""), tc.corr, "alert") : null,
+      tc.hunt && muted("\u{1F514} The hunt is on: get to " + tc.hunt.goal),
+      tc.today && muted("\u{1F3AF} Trap of the day: " + tc.today.icon + " " + tc.today.kind + ", " + tc.today.what + (tc.today.paid ? ". It's paid you its ribbon today." : ". Twice as likely today, and a ribbon the first time it has you.")),
+      tc.rated && muted("Your ratings: \u{1F496} " + tc.rated.loved + " \xB7 \u{1F44D} " + tc.rated.fine + " \xB7 \u{1F645} " + tc.rated.no + (tc.rateAsk ? "" : " \xB7 not askin' after each trap")),
+      quick(ctx5, "traps", [["Struggle", () => ctx5.send("struggle")], ["What's out there", () => ctx5.send("traps")]], [
+        ["Switch traps off", () => ctx5.send("traps off")],
+        [tc.eager ? "Eager: on" : "Eager: off", () => ctx5.send("traps eager " + (tc.eager ? "off" : "on"))],
+        ["Lay (at the nest)", () => ctx5.send("lay")],
+        ["My brood book", () => ctx5.send("brood")],
+        ["My ratings", () => ctx5.send("rate")],
+        [tc.rateAsk === false ? "Ask how each was: off" : "Ask how each was: on", () => ctx5.send("rate ask " + (tc.rateAsk === false ? "on" : "off"))]
+      ])
+    ) : section("\u{1FAA4} Traps", "off", muted("The farm's traps are off for you, so you can walk right over them. Switch them on and every trap spot on the farm can spring for you."), h("div", null, btn("Switch traps on", () => ctx5.send("traps on"))));
+    const offKinds = themes.filter((t) => !t.on).length;
+    return [
+      errCard(s),
+      traps,
+      rows(ctx5, "play", [
+        {
+          id: "gear",
+          label: "\u26D3 On you right now",
+          sum: gear.length ? gear.length + " piece" + (gear.length === 1 ? "" : "s") : "nothin'",
+          body: () => [
+            gear.length ? gear.map((g) => h("div", null, h("div", { class: "fhc-kv" }, h("b", null, g.name), h("span", { class: "fhc-muted" }, g.keep ? "till somebody else takes it off" : minsLeft2(g.until) + " min")), muted(gearLore(g.name) || g.desc || ""))) : muted("No farm gear on you."),
+            !ctx5.prefs.gear && muted('Trap gear only goes on for real with "Farm can put real gear on me" switched on (\u2699 Settings \u203A Gear and marks).')
+          ]
+        },
+        themes.length && tc && { id: "kinds", label: "\u{1F9EC} Kinds of trap", sum: offKinds ? offKinds + " off" : "all on", body: () => trapThemes(ctx5) },
+        st2.now && { id: "fx", label: "\u{1F9EA} In you right now", sum: (s.fx || []).length + " potion" + ((s.fx || []).length === 1 ? "" : "s"), body: () => st2.now },
+        st2.dare && { id: "dare", label: s.dare.reckless ? "\u{1F3B2} A reckless dare" : "\u{1F3B2} Your dare", sum: minsLeft2(s.dare.until) + " min left", body: () => st2.dare },
+        st2.pen && { id: "pen", label: "\u{1F6A7} Corralled", sum: minsLeft2(s.penned.until) + " min", body: () => st2.pen },
+        s.sitting && { id: "nest", label: "\u{1FABA} Sittin' the nest", sum: s.sitting.n + " eggs", body: () => [muted(s.sitting.n + " eggs under you. They hatch in about " + Math.max(1, minsLeft2(s.sitting.until)) + " min."), h("div", null, btn("Get up", () => ctx5.send("sit up")))] },
+        s.holes && s.holes.length && {
+          id: "holes",
+          label: "\u{1F573} What you've taken",
+          sum: s.holes.map((x) => x.rank).slice(0, 2).join(" \xB7 "),
+          body: () => [
+            s.holes.map((x) => h("div", { class: "fhc-kv" }, h("span", null, "Your " + x.hole + " \xB7 " + x.rank), h("span", { class: "fhc-muted" }, x.loads + " loads" + (x.knots ? " \xB7 " + x.knots + " knots" : "") + (x.next ? " \xB7 next at " + x.next : "")))),
+            muted("Every step a hole is trained, you hold more for good and the traps pour more into it.")
+          ]
+        },
+        s.album && s.album.length && {
+          id: "album",
+          label: "\u{1F4D4} Keepsakes",
+          sum: s.album.length + "",
+          body: () => [
+            s.album.map((e) => h("div", null, h("div", { class: "fhc-kv" }, h("b", null, e.i + " " + e.h), h("span", { class: "fhc-muted" }, new Date(e.t).toLocaleDateString())), muted(e.x))),
+            muted("Only you can open this album.")
+          ]
+        },
+        s.onBooks && { id: "shots", label: "\u{1F489} Shots in you", sum: "?myshots", go: () => ctx5.send("myshots") },
+        ad && { id: "admin", label: "\u{1F6E0} Proprietor: traps", sum: ad.subjects.length + " with traps on", body: () => trapAdmin(ctx5) },
+        ctx5.s.seasonsAdmin && ctx5.s.seasonsAdmin.rows && ctx5.s.seasonsAdmin.rows.length && { id: "seasons", label: "\u{1F5D3}\uFE0F Seasons", sum: ctx5.s.seasonsAdmin.rows.filter((x) => x.on).map((x) => x.icon).join(" ") || "none on", body: () => seasons(ctx5) }
+      ])
+    ];
+  }
+  function trapAdmin(ctx5) {
+    const ad = ctx5.s.trapAdmin;
+    return [
+      ad.today && muted("\u{1F3AF} Trap of the day: " + ad.today.icon + " " + ad.today.kind),
+      ad.ratings && (ad.ratings.loved.length || ad.ratings.no.length) ? muted("\u{1F496} Most loved: " + (ad.ratings.loved.map((x) => x.icon + " " + x.kind + " (" + x.n + ")").join(", ") || "none yet") + ' \xB7 \u{1F645} Most "not for me": ' + (ad.ratings.no.map((x) => x.icon + " " + x.kind + " (" + x.n + ")").join(", ") || "none yet")) : null,
+      ad.subjects.length ? ad.subjects.map((x) => h("div", { class: "fhc-kv" }, h("span", null, (x.here ? "\u25CF " : "") + x.name), h("span", { class: "fhc-muted" }, x.n + " sprung" + (x.paused ? " \xB7 paused" : "")))) : muted("Nobody's switched their traps on yet."),
+      muted("Trap spots: " + (ad.spots.length ? ad.spots.join(", ") : "none yet (?spot set trap-<kind>)")),
+      muted("Water: " + (ad.water.length ? ad.water.join(", ") : "none yet (?spot set pond)") + (ad.nest ? " \xB7 " + ad.nest + " eggs in the nest" : "") + (ad.pack ? " \xB7 pack at " + ad.pack : "")),
+      ad.hunt && muted("\u{1F514} Hunt on: finish at " + ad.hunt.goal + ", " + ad.hunt.done + " home"),
+      h(
+        "div",
+        null,
+        btn("Kinds & spots", () => ctx5.send("traps")),
+        btn("Subjects", () => ctx5.send("subject")),
+        btn(ad.hunt ? "Stop the hunt" : "Start a hunt", () => ctx5.send(ad.hunt ? "hunt stop" : "hunt start")),
+        btn("Gather eggs", () => ctx5.send("gather")),
+        btn("Ratings", () => ctx5.send("traps ratings"))
+      )
+    ];
+  }
+  var TIER = ["\u2013", "I", "II", "III", "IV", "V"];
+  function feats(ctx5) {
+    const F = ctx5.s.feats;
+    if (!F || !Array.isArray(F.tracks)) return [muted("Your feats show here once the farm girl's sent your panel. ?feats works from chat too.")];
+    return [
+      muted("Every track counts somethin' you do on the farm. Each new tier is a feat and grows that track's perk; perks stack and work on their own."),
+      F.tracks.map((t) => h(
+        "div",
+        { class: "fhc-box" },
+        h("div", { class: "fhc-kv" }, h("b", null, t.icon + " " + t.name + " " + TIER[t.tier]), t.tier ? chip(t.perk + (t.off ? " (off)" : ""), t.off ? "" : "good") : null),
+        t.next ? bar("Next: tier " + TIER[t.tier + 1], t.n + " of " + t.next + " " + t.unit, pct3(t.n - (t.prev || 0), t.next - (t.prev || 0)), "acc") : muted("Every tier earned. " + t.n + " " + t.unit + "."),
+        muted(t.tier ? t.perk + ": " + t.desc : "Perk: " + t.perk + ", " + t.desc),
+        t.tier ? toggle("Use " + t.perk, "Switch it off and it stays earned.", !t.off, () => ctx5.send("perks " + (t.off ? "on " : "off ") + t.key)) : null
+      ))
+    ];
+  }
+  function ribbons(ctx5) {
+    const s = ctx5.s, st2 = storeParts(ctx5), F = s.feats, tiers = F && Array.isArray(F.tracks) ? F.tracks.reduce((n, t) => n + (t.tier || 0), 0) : 0;
+    const log2 = s.ribbonLog || [];
+    return [
+      h(
+        "div",
+        { class: "fhc-sum" },
+        h("div", { class: "fhc-sum-top" }, h("span", { class: "fhc-nm" }, "\u{1F380} Your ribbons"), h("span", { class: "fhc-purse", style: { fontSize: "22px" } }, String(s.ribbons || 0))),
+        s.quotaGrace ? h("div", null, chip("quota grace \xD7 " + s.quotaGrace, "good")) : null,
+        st2.vat,
+        muted("Earn 'em: your milk quota, a full stall session, chores, glory shifts, dares, shows, best of the week, and staff who think you've been good.")
+      ),
+      rows(ctx5, "rib", [
+        log2.length && { id: "log", label: "\u{1F4D2} Where they came from", sum: (log2[0].n > 0 ? "+" : "") + log2[0].n + " " + log2[0].why, body: () => st2.logList },
+        ...st2.shelves.map((sh) => ({ id: sh.id, label: sh.label, sum: sh.n + " on the shelf", body: sh.body })),
+        { id: "feats", label: "\u{1F3C5} Feats", sum: F && Array.isArray(F.tracks) ? tiers + " tier" + (tiers === 1 ? "" : "s") + " earned" : "", body: () => feats(ctx5) },
+        F && F.titles && F.titles.length && { id: "titles", label: "\u{1F396}\uFE0F Titles", sum: String(F.titles.length), body: () => [muted(F.titles.join(" \xB7 "))] }
+      ]),
+      h("div", null, btn("This week's board", () => ctx5.send("ribbons top")))
+    ];
+  }
+  function inbox(ctx5) {
+    const f = ctx5.ui.filter || "all";
+    const items = ctx5.feed.filter((x) => f === "all" || x.kind === f);
+    return [
+      h("div", null, [["all", "All"], ["notice", "From the farm"], ["reply", "Answers"], ["mine", "You asked"]].map(([id, label]) => h("button", { type: "button", class: "fhc-pill" + (f === id ? " on" : ""), onclick: () => ctx5.setUi({ filter: id }) }, label))),
+      items.length ? items.slice().reverse().map((x) => h(
+        "div",
+        { class: "fhc-card " + x.kind },
+        h("span", { class: "fhc-time" }, new Date(x.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + (x.kind === "notice" ? " \xB7 from the farm" : x.kind === "mine" ? " \xB7 you asked" : "")),
+        x.text
+      )) : muted("Nothin' here yet.")
+    ];
+  }
+  var SWITCH_INFO = [
+    ["hypno", "Hypno", "Conditioning's trance sessions can take you, in the farm's voice, never deeper than your ?depth (fun, deep or no human left). ?wake ends one"],
+    ["teaseme", "Tease me", "The farm whispers you a tease 3 or 4 times an hour while you're here, about whatever's goin' on with you: full udders, a load still in you, a heat, a mess. ?teaseme steady or needy for more. Your herd leader can switch it for you too"],
+    ["breedable", "Breedable", "You can be bred and filled"],
+    ["fertile", "Fertile", "You can catch"],
+    ["mpreg", "Mpreg", "A load in your ass can take too, no item needed (with Breedable and Fertile on)"],
+    ["jarok", "Jar breedin'", "On: staff still ask every time \xB7 Off: never"],
+    ["freeuse", "Free use", "Any stud may have you without askin'"],
+    // Laynie, Nov 4: "also need the futa toggle, just in case a female wants to temporaily be a stud"
+    ["futa", "Futa", "A cock of your own as well: cock and pussy both, milk and cum both. Be a stud for a while, and flip it back whenever you like"],
+    ["milkable", "Milkable", "Make milk"],
+    ["seedmilk", "Milk my seed", "The stall, the milkin' traps and ?collect take your seed as well as your milk. Off: they milk you up top and leave your cock and balls be"],
+    ["naturalheat", "Natural heat", "Come into heat on your own every 7 days"],
+    // Laynie, Nov 19: "I want to be the best baby factory wherever I go" (off till switched on)
+    ["broodwomb", "Brood Womb", "Already carryin'? Every load that lands in you takes too, and adds to your litter, bigger and bigger, up to the farm's hyper sizes"],
+    ["praise", "Praise", "Let staff's praise count"],
+    // Laynie, Nov 7: "we can add a 'can be pinned toggle'. some players seem really frustrated with the mechanic" (off till switched on)
+    ["stallgear", "Strapped into the stall", "A milkin' session puts the stall's pump on your teats and its Sybian or stand under you, and you stay in the stall till it's done. It all comes off after; your safeword lets you loose."],
+    ["pinme", "Can be pinned", "Fill up past bursting, or grow too big, and you're stuck right where you stand till you're milked down, drained or given a reducer shot: twenty minutes at most, and your safeword frees you. Off: you just waddle"],
+    ["degrade", "Degrade", "Let staff's degradin' count"],
+    ["tally", "Tally marks", "Show your tally on ?who and the board"],
+    ["potions", "Potions", "Staff and the wheel can give you potions, and others can gift you one (you're asked first). Your limits still rule some out"],
+    ["dares", "Dares", "Staff and the wheel can hand you a dare to do in half an hour"],
+    ["watersports", "Watersports", "Piss play can find you: the spray trap, a feeder crafted for it, and the scenes that have it. Off until you say so"],
+    ["parasite", "Parasite", "Swallow at the glory stalls and, rarely, a pair of livin' lips seals over your mouth for 12 hours: it feeds you fertility, growth, hyper pregnancy and capacity serum and turns every load you swallow into more"],
+    ["symbiote", "Symbiotes", "Livin' latex, milk moss or the nestling can bond to you. Each gives you somethin' for as long as it's fed: room to hold more, more milk, an easier catch. They grow into real clothes on you (latex, moss), and they spread: latex by a touch, moss in the milk, the nestling by a breedin', to others who switched this on. Your safeword sends it away"],
+    ["traps", "Traps", "The farm's traps spring for you: step on a trap spot and it might dose, drain, breed, strip, pump or fill you with eggs, and the water's not safe either. Off: you walk right over them. Your limits and your safeword still rule"],
+    ["ownoutfit", "Bring my own outfit", "Keep the look you came in when you sign a contract. Off: your first contract dresses you, once, in the farm's outfit for your kind, and nothin' changes it back after"],
+    ["buildtraps", "Progressive restraints", `With traps on and "Farm can put real gear on me" on: every trap that lets you go leaves the next piece of an outfit that suits your kind and body (a wild trap two): collar first, hood last, and they stay and add up. You pick how it comes off. Your safeword takes it all off, and nothin' on your "Gear the farm leaves off you" list ever goes on`],
+    ["eager", "Traps: no cooldown", "With traps on: no breather between traps and no wait for a trap to reset. Step off and back on and it springs again"],
+    // Laynie, Nov 20: "add the toggles for it with a clear warning that the wild traps are more brutal, and not the kind for
+    // the faint of heart, off by default for the hard ones" (all three off till switched on)
+    ["wildtraps", "\u26A0\uFE0F Wild traps", "NOT FOR THE FAINT OF HEART. The farm's own hidden, movin' traps in the barn, the pasture and receivin': no warnin', no breather, the brutal strength, and a whole kit locked on you, ten to fifteen pieces, blind, deaf, gagged, bound and plugged, that stays on in every room till somebody ELSE takes it off. Your safeword still takes it all off. Off: a wild tile is an ordinary farm trap for you"],
+    ["wildlimbs", "\u26A0\uFE0F Wild traps: take my limbs", "NOT FOR THE FAINT OF HEART. A wild kit can take your arms and legs off at glowin' rings, Echo's Limb Teleportation Device, and leave the rest of you chained up as a torso, milked and used, till somebody else takes it off. Needs Echo's clothing mod in your game"],
+    ["wildlaced", "\u26A0\uFE0F Wild traps: laced kits", "NOT FOR THE FAINT OF HEART. A wild kit comes laced: heat, let-down, moo, sure-catch, haze, deep throat, denial, sedatives and more, dripped into you from the gear itself for as long as it's on. Your Dispensary gives them, or the farm girl on the farm, and its own switches and limits still rule"],
+    ["bench", "Use bench", "Staff and the wheel can sentence you to time strapped over the use bench, where anybody can use you. Your safeword ends it at once"]
+  ];
+  var NEEDS = { buildtraps: ["traps", "Turn Traps on first"], freeuse: ["breedable", "Turn Breedable on first"], wildlimbs: ["wildtraps", "Turn Wild traps on first"], wildlaced: ["wildtraps", "Turn Wild traps on first"] };
+  function farmSwitches(ctx5, list2) {
+    const sw = ctx5.s.switches || {};
+    return list2.map(([cmd, label, desc]) => {
+      const need = NEEDS[cmd];
+      if (need && !sw[need[0]] && !sw[cmd]) return toggle(label, need[1] + " \xB7 " + desc, false, () => ctx5.send(cmd + " on"));
+      return toggle(label, desc, !!sw[cmd], () => ctx5.send(cmd + " " + (sw[cmd] ? "off" : "on")));
+    });
+  }
+  function drawnBodyCard(ctx5) {
+    const st2 = drawnBodyState(), say4 = (t) => ctx5.hint(t);
+    const code = h("textarea", { class: "fhc-in", rows: 2, placeholder: "\u2026or paste the code from the studio's Copy for the Companion button" });
+    return card(
+      title("Drawn body (outfit studio)"),
+      toggle(
+        "Show my drawn body",
+        "Breasts from DD to R in your own skin, your belly, and what you wear fitted to them, on your character. Everyone here with the Companion sees it; people without it see the game's own picture of you. Off takes it away.",
+        st2.on,
+        () => {
+          drawnBodySet(!st2.on, say4);
+          ctx5.setPref("drawnBody", !st2.on);
+        }
+      ),
+      h(
+        "div",
+        { class: "fhc-kv", style: { marginTop: "6px" } },
+        muted("Cup"),
+        h(
+          "select",
+          { class: "fhc-sel", onchange: (e) => {
+            const v = e.target.value;
+            drawnBodyCup(v === "auto" ? "auto" : Number(v), say4);
+            ctx5.setPref("drawnBodyCup", v);
+          } },
+          [h("option", { value: "auto", selected: !st2.cupSet }, "Follow the farm" + (st2.farmCup ? " (" + (st2.cups[st2.farmCup] || "?") + " now)" : ""))].concat(
+            st2.cups.map((c, i) => i < 6 ? null : h("option", { value: String(i), selected: st2.cupSet && i === st2.cup }, c))
+          )
+        )
+      ),
+      st2.on && st2.cup >= 6 && st2.chest && st2.chest !== "XLarge" ? muted("Your chest is set to " + st2.chest + " in the wardrobe. Set it to the biggest for the drawn breasts to show.") : null,
+      h(
+        "div",
+        { class: "fhc-kv", style: { marginTop: "6px" } },
+        muted("Belly"),
+        h(
+          "select",
+          { class: "fhc-sel", onchange: (e) => {
+            drawnBodyBelly(e.target.value, say4);
+            ctx5.setPref("drawnBodyBelly", e.target.value);
+          } },
+          [["farm", "Follow the farm" + (st2.farmBelly ? " (showing now)" : " (flat now)")], ["on", "Always"], ["off", "Never"]].concat(st2.fromStudio ? [["studio", "As my studio has it"]] : []).map(([v, label]) => h("option", { value: v, selected: st2.bellyMode === v }, label))
+        )
+      ),
+      muted("Following the farm, your cup is the size the farm has grown your udder to, and your belly shows and grows as you fill up, carry eggs or get bred."),
+      muted(st2.fromStudio ? "Using your own studio settings." : st2.fromFarm ? "Using the farm's look, with your own cup and belly." : "The farm's look comes from the farm girl once you're in her room; plain settings till then."),
+      st2.fromStudio ? btn("Use the farm's look instead", () => {
+        drawnBodyUseFarm(say4);
+        ctx5.setPref("drawnBodyAt", Date.now());
+      }) : null,
+      h("div", { style: { marginTop: "8px" } }, muted("Got an outfit studio of your own? Bring its settings over:")),
+      h("div", { style: { marginTop: "4px" } }, btn("Get my studio's settings", () => {
+        drawnBodyFromStudio(say4).then((ok2) => {
+          if (ok2) ctx5.setPref("drawnBodyAt", Date.now());
+        });
+      }, true)),
+      muted("Works while the studio is running on this computer: it takes what you last saved there (Save the breasts, Save all the fits)."),
+      h("div", { style: { marginTop: "6px" } }, code),
+      btn("Put in the pasted code", () => {
+        if (drawnBodyPaste(code.value, say4)) ctx5.setPref("drawnBodyAt", Date.now());
+      }),
+      toggle(
+        "See other people's drawn bodies",
+        "Draw other Companion users the way their studio settings say" + (st2.othersHere ? " (" + st2.othersHere + " here now)" : "") + ". Off: everybody else is the game's own picture on your screen.",
+        st2.seeOthers,
+        () => {
+          drawnBodySeeOthers(!st2.seeOthers, say4);
+          ctx5.setPref("drawnBodySee", !st2.seeOthers);
+        }
+      )
+    );
+  }
+  function extraSwitches(ctx5) {
+    const list2 = [];
+    for (const m of Object.values(ctx5.s.mods || {})) for (const c of (m.cards || []).filter((c2) => c2 && !c2.staff)) for (const t of c.toggles || []) list2.push([m.label, t]);
+    if (!list2.length) return null;
+    return card(
+      title("\u{1F9E9} Farm extras"),
+      muted("The farm's add-ons. Each one is off until you switch it on."),
+      list2.map(([label, t]) => toggle(String(t.label), (t.desc ? String(t.desc) + " " : "") + "(" + label + ")", !!t.on, () => ctx5.send(String(t.cmd))))
+    );
+  }
+  var LIVESTOCK_TABS = [
+    { id: "me", label: "\u{1F404} Me", render: me3 },
+    { id: "body", label: "\u{1F95B} Body", render: body },
+    { id: "play", label: "\u{1FAA4} Play", render: play },
+    { id: "ribbons", label: "\u{1F380} Ribbons", render: ribbons },
+    { id: "safety", label: "\u{1F198} Safety", render: safetyTab, offRow: true }
+    // (the 🆘 button in the header opens it)
+  ];
+
+  // extension/src/views/guest.js
+  var GUEST_TABS = [
+    { id: "welcome", label: "\u{1F44B} Welcome", render: (ctx5) => [
+      card(
+        h("div", { class: "fhc-title" }, "Howdy, " + (ctx5.welcome.name || "sugar") + "!"),
+        h("p", null, "Welcome to B&B Farm. Everybody here chose to be here and signed to say so. Have a look around, mind the ruts, and holler if you need a hand."),
+        btn("Take the tour", () => ctx5.send("tour"), true),
+        btn("Apply to join", () => ctx5.send("apply")),
+        btn("Luxury stay", () => ctx5.send("luxury")),
+        btn("Dress me", () => ctx5.send("dressme"))
+      ),
+      card(title("Your keys"), muted("Guests don't carry keys. Staff can let you through any door."))
+    ] },
+    { id: "farm", label: "\u{1F33E} The farm", render: () => AREAS.map(([n, key3, d]) => card(h("div", { class: "fhc-kv" }, h("b", null, n), h("span", { class: "fhc-muted" }, key3)), muted(d))) },
+    { id: "rules", label: "\u{1F4CF} Rules", render: (ctx5) => [
+      h(
+        "div",
+        { class: "fhc-box alert" },
+        h("b", null, "Safe word stops everything"),
+        muted("Anywhere, from anybody. No contract overrides it. Beepin' the farm girl works from anywhere on the property, too.")
+      ),
+      card(title("On consent"), h("p", null, "Every animal and every hand here chose to be here, and signed for it. What you see in the pens, stalls and barn was asked for. The contract's a fence that holds both ways: what ain't in it, don't happen.")),
+      h("div", null, btn("Full rules", () => ctx5.send("rules")), btn("Consent", () => ctx5.send("consent")), btn("What opens what", () => ctx5.send("doors")))
+    ] },
+    { id: "inbox", label: "\u{1F4EC} Inbox", render: inbox },
+    { id: "guides", label: "\u{1F4D6} Guides", render: (ctx5) => guidesTab(ctx5, false) },
+    { id: "safety", label: "\u{1F198} Safety", render: safetyTab, offRow: true }
+    // (the 🆘 button in the header opens it)
+    // (the Settings tab is gone, Nov 4: the ⚙ in the header has the drawn body, this panel's switches and the rest)
+  ];
+
+  // extension/src/views/dashboard.js
+  var field2 = (label, el2) => h("label", { class: "fhc-label" }, label, el2);
+  var q = (v) => '"' + String(v).replace(/"/g, "'") + '"';
+  function settingControl(ctx5, rule, s) {
+    const key3 = "set:" + rule.id + ":" + s.name, cur = ctx5.ui[key3];
+    const set2 = (v) => ctx5.setUi({ [key3]: v }, true);
+    const def = Array.isArray(s.default) ? s.default.join("\n") : String(s.default);
+    switch (s.type) {
+      case "checkbox":
+        return h(
+          "select",
+          { class: "fhc-sel", onchange: (e) => set2(e.target.value) },
+          ["on", "off"].map((v) => h("option", { value: v, selected: (cur || (s.default ? "on" : "off")) === v ? "selected" : null }, v))
+        );
+      case "option":
+        return h(
+          "select",
+          { class: "fhc-sel", onchange: (e) => set2(e.target.value) },
+          s.options.map((o) => h("option", { value: o, selected: (cur || s.default) === o ? "selected" : null }, o))
+        );
+      case "stringList":
+        return h("textarea", {
+          class: "fhc-in",
+          rows: 3,
+          placeholder: "one " + (s.entryLabel || "entry") + " per line" + (s.maxEntries ? " \xB7 up to " + s.maxEntries : ""),
+          oninput: (e) => set2(e.target.value)
+        }, cur !== void 0 ? cur : def);
+      case "members":
+        return h("input", { class: "fhc-in", placeholder: "farm, staff, or member numbers", value: cur !== void 0 ? cur : "farm", oninput: (e) => set2(e.target.value) });
+      default:
+        return h("input", { class: "fhc-in", maxlength: s.maxChars || 256, value: cur !== void 0 ? cur : def, oninput: (e) => set2(e.target.value) });
+    }
+  }
+  function addCommand(ctx5, name, rule) {
+    const pairs2 = rule.settings.map((s) => {
+      const key3 = "set:" + rule.id + ":" + s.name;
+      let v = ctx5.ui[key3];
+      if (v === void 0) v = s.type === "checkbox" ? s.default ? "on" : "off" : s.type === "members" ? "farm" : Array.isArray(s.default) ? s.default.join("\n") : s.default;
+      if (s.type === "stringList") v = String(v).split("\n").map((x) => x.trim()).filter(Boolean).join("|");
+      return s.name + "=" + q(v);
+    });
+    return ("contract add " + name + " " + rule.id + " " + pairs2.join(" ")).trim();
+  }
+  function contracts2(ctx5) {
+    const nm = () => (ctx5.ui.dName || "").trim().toLowerCase();
+    const name = nm();
+    const cats = [...new Set([...RULES.values()].map((r) => r.category))];
+    const cat = ctx5.ui.dCat || cats[0];
+    const inCat = [...RULES.values()].filter((r) => r.category === cat);
+    const rule = RULES.get(ctx5.ui.dRule) && RULES.get(ctx5.ui.dRule).category === cat ? RULES.get(ctx5.ui.dRule) : inCat[0];
+    const need = () => !nm() && (ctx5.hint("Give your contract a name first (one word, like prizecow)."), true);
+    return [
+      card(
+        title("Your contract"),
+        field2("Name (one word)", h("input", { class: "fhc-in", placeholder: "prizecow", value: ctx5.ui.dName || "", oninput: (e) => ctx5.setUi({ dName: e.target.value }, true) })),
+        ctx5.ui.dWarn && !name ? muted("Give it a name first, sugar.") : null,
+        h(
+          "div",
+          null,
+          ["fun", "deep", "nhl"].map((b) => btn("New from " + b, () => !need() && ctx5.send("contract new " + nm() + " from " + b))),
+          btn("New, empty", () => !need() && ctx5.send("contract new " + nm()))
+        ),
+        field2("Title", h("input", { class: "fhc-in", maxlength: 60, value: ctx5.ui.dTitle || "", oninput: (e) => ctx5.setUi({ dTitle: e.target.value }, true) })),
+        field2("Terms they'll read (%name% becomes their name)", h("textarea", { class: "fhc-in", rows: 3, maxlength: 1e3, oninput: (e) => ctx5.setUi({ dTerms: e.target.value }, true) }, ctx5.ui.dTerms || "")),
+        h(
+          "div",
+          null,
+          btn("Save title", () => !need() && (ctx5.ui.dTitle ? ctx5.send("contract title " + nm() + " " + ctx5.ui.dTitle) : ctx5.hint("Type the title first."))),
+          btn("Save terms", () => !need() && (ctx5.ui.dTerms ? ctx5.send("contract terms " + nm() + " " + ctx5.ui.dTerms) : ctx5.hint("Write the terms first."))),
+          btn("Farm ends it", () => !need() && ctx5.send("contract policy " + nm() + " farm")),
+          btn("Either side ends it", () => !need() && ctx5.send("contract policy " + nm() + " either"))
+        )
+      ),
+      card(
+        title("Add a BC+ rule"),
+        muted("Every rule and setting BC+ " + BCPLUS_VERSION + " has. Only values BC+ accepts can be picked."),
+        field2("Kind", h(
+          "select",
+          { class: "fhc-sel", onchange: (e) => ctx5.setUi({ dCat: e.target.value, dRule: "" }) },
+          cats.map((c) => h("option", { value: c, selected: c === cat ? "selected" : null }, c))
+        )),
+        field2("Rule", h(
+          "select",
+          { class: "fhc-sel", onchange: (e) => ctx5.setUi({ dRule: e.target.value }) },
+          inCat.map((r) => h("option", { value: r.id, selected: r === rule ? "selected" : null }, r.name + (NEVER[r.id] ? " (never on the farm)" : "")))
+        )),
+        rule && muted(rule.description),
+        rule && NEVER[rule.id] ? h("div", { class: "fhc-box alert" }, "The farm never uses this one: it " + NEVER[rule.id] + ".") : rule && [
+          rule.settings.map((s) => field2((s.label || s.name).replace(/:$/, ""), settingControl(ctx5, rule, s))),
+          h(
+            "div",
+            null,
+            btn("Add to " + (name || "contract"), () => !need() && ctx5.send(addCommand(ctx5, nm(), rule)), true),
+            btn("Take it out", () => !need() && ctx5.send("contract remove " + nm() + " " + rule.id))
+          )
+        ]
+      ),
+      card(title("Check and send"), h(
+        "div",
+        null,
+        btn("Preview", () => !need() && ctx5.send("contract show " + nm())),
+        btn("All contracts", () => ctx5.send("contract list")),
+        btn("Delete", () => !need() && ctx5.send("contract delete " + nm()))
+      ), muted("Offer it from the Staff panel's Contracts tab.")),
+      latest(ctx5)
+    ];
+  }
+  function parts(ctx5) {
+    const list2 = ctx5.s.botParts, fw = ctx5.s.featsWeek || [], b = bcplusStatus(), su = summonReady(BOT_MEMBER);
+    return [
+      muted("Each part is a piece of the farm girl kept in its own script for easy editin'. Tap one for its guide, or to switch it off."),
+      !Array.isArray(list2) ? muted("The farm girl sends this list with your next panel update.") : list2.length ? rows(ctx5, "parts", list2.map((p) => ({
+        id: p.name,
+        label: (p.mine ? "\u{1F512} " : "") + p.label,
+        dot: !!p.errors,
+        sum: "v" + p.version + (p.on ? "" : " \xB7 off") + (p.errors ? " \xB7 " + p.errors + " errors" : ""),
+        // (a private part has no buttons: ?addons never finds it by name, for anybody, so it can't be switched off from here)
+        body: () => p.mine ? [muted("Only you can see or use this one. Nobody else's panel or ?addons ever lists it.")] : [
+          muted(p.cmds + " command" + (p.cmds === 1 ? "" : "s") + " \xB7 ?addons " + p.name + " lists them"),
+          h(
+            "div",
+            null,
+            btn("Its guide", () => ctx5.send("addons " + p.name)),
+            btn(p.on ? "Switch it off" : "Switch it on", () => ctx5.send("addons " + (p.on ? "off " : "on ") + p.name), !p.on)
+          )
+        ]
+      }))) : muted("No parts are runnin' right now."),
+      section(
+        "\u{1F3C5} Feats this week",
+        fw.length ? String(fw.length) : null,
+        fw.length ? fw.map((f) => h("div", { class: "fhc-kv" }, h("span", null, f.name), h("span", { class: "fhc-muted" }, f.feat))) : muted("Nobody's earned a feat this week yet.")
+      ),
+      section(
+        "\u{1F50C} What the farm leans on",
+        null,
+        h("div", { class: "fhc-kv" }, h("span", null, "BC+"), chip(b.text, b.has ? b.match ? "good" : "alert" : "alert")),
+        muted("Contracts are checked against BC+ " + BCPLUS_VERSION + ". If the club's BC+ moves on, re-run the catalog tool and rebuild."),
+        h("div", { class: "fhc-kv" }, h("span", null, "BCX summoning (you)"), su === null ? muted("BCX isn't loaded here.") : chip(su.ok ? "ready \xB7 the farm bot is allowed" : su.why, su.ok ? "good" : "alert"))
+      )
+    ];
+  }
+  var SPECIES = ["cow", "bull", "pony", "horse", "goat", "sheep", "pig", "bunny", "rabbit", "pup", "dog", "kitt", "cat", "fox", "wolf", "deer", "goblin", "rat", "dragon"];
+  var GENDERS = ["female", "male", "futa", "femboy", "nonbinary"];
+  var KEYS_TEXT = { staff: "farm staff + their herd leader", leader: "their herd leader only", owners: "the proprietors only" };
+  function outfits(ctx5) {
+    const saved = ctx5.s.outfits || {}, rules = ctx5.s.outfitRules || {};
+    const sp = ctx5.ui.oSp || "cow";
+    const slotBox = (key3, label) => h(
+      "div",
+      { class: "fhc-box", style: { padding: "8px", borderColor: saved[key3] ? "var(--fh-good)" : "var(--fh-line)", borderStyle: saved[key3] ? "solid" : "dashed" } },
+      h("b", null, label),
+      muted(saved[key3] ? saved[key3].items + " pieces" + (saved[key3].locks ? ", " + saved[key3].locks + " locked" : "") : "Not set \xB7 uses the fallback"),
+      h(
+        "div",
+        { style: { marginTop: "6px" } },
+        btn("Save what I'm wearin'", () => ctx5.api.save && ctx5.api.save(key3)),
+        saved[key3] ? btn("Clear", () => ctx5.send("outfit clear " + key3.replace("uniform:", "").replace("special:", "special ").replace("|", " ").replace("*", "any"))) : null
+      )
+    );
+    const specials = Object.keys(saved).filter((k) => k.startsWith("special:"));
+    return [
+      card(
+        title("What gets saved"),
+        chip("Clothes", "good"),
+        chip("Restraints", "good"),
+        chip("Locks", "good"),
+        chip("never bodies or hair"),
+        muted("Dress yourself (or a willin' helper), lock the pieces that should stay locked, then save it to a slot. Every saved lock goes on as a high security padlock.")
+      ),
+      card(
+        title("New stock, by species and gender"),
+        h("label", { class: "fhc-label" }, "Species", h(
+          "select",
+          { class: "fhc-sel", onchange: (e) => ctx5.setUi({ oSp: e.target.value }) },
+          SPECIES.map((x) => h("option", { value: x, selected: x === sp ? "selected" : null }, x))
+        )),
+        h(
+          "div",
+          { class: "fhc-grid", style: { gridTemplateColumns: "repeat(2,minmax(0,1fr))" } },
+          GENDERS.map((g) => slotBox(sp + "|" + g, sp + " \xB7 " + g)).concat([slotBox(sp + "|*", sp + " \xB7 any gender")])
+        ),
+        h(
+          "div",
+          { class: "fhc-grid", style: { gridTemplateColumns: "repeat(2,minmax(0,1fr))", marginTop: "8px" } },
+          GENDERS.map((g) => slotBox("*|" + g, "any species \xB7 " + g)).concat([slotBox("stock", "Any new stock")])
+        ),
+        muted("No exact match? The farm falls back: this species + gender \u2192 this species \u2192 this gender \u2192 any new stock.")
+      ),
+      card(title("Staff uniforms"), h(
+        "div",
+        { class: "fhc-grid", style: { gridTemplateColumns: "repeat(2,minmax(0,1fr))" } },
+        ["farmhand", "mandated", "herdmaster", "proprietor"].map((r) => slotBox("uniform:" + r, r))
+      )),
+      card(
+        title("Specials"),
+        specials.map((k) => slotBox(k, k.slice(8))),
+        h(
+          "label",
+          { class: "fhc-label" },
+          "New special (one word: luxury, fairday, prizecow\u2026)",
+          h("input", { class: "fhc-in", value: ctx5.ui.oSpecial || "", oninput: (e) => ctx5.setUi({ oSpecial: e.target.value }, true) })
+        ),
+        btn("Save what I'm wearin' as this special", () => {
+          const n = (ctx5.ui.oSpecial || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+          if (n.length < 2) return ctx5.hint("Name the special first (one word, like luxury).");
+          ctx5.api.save && ctx5.api.save("special:" + n);
+        })
+      ),
+      card(
+        title("Locks"),
+        h("div", { class: "fhc-kv" }, h("b", null, "High security padlock"), chip("every farm lock", "good")),
+        h("label", { class: "fhc-label" }, "Who holds the keys", h(
+          "select",
+          { class: "fhc-sel", onchange: (e) => ctx5.send("outfit keys " + e.target.value) },
+          Object.entries(KEYS_TEXT).map(([k, v]) => h("option", { value: k, selected: (rules.keys || "staff") === k ? "selected" : null }, v))
+        ))
+      ),
+      card(
+        title("When to dress people"),
+        [
+          ["approve", "onApprove", "Offer the stock outfit on approval", "Picked by species and gender"],
+          ["clockin", "onClockIn", "Offer the uniform at clock-in", "Mandated staff get theirs every shift"],
+          ["changeback", "changeBack", "Change back at clock-out", "Their own clothes were kept and go back on"]
+        ].map(([cmd, k, label, desc]) => h(
+          "div",
+          { class: "fhc-tog" },
+          h("div", null, h("div", { class: "fhc-tog-l" }, label), muted(desc)),
+          h("button", {
+            type: "button",
+            class: "fhc-sw" + (rules[k] ? " on" : ""),
+            "aria-pressed": rules[k] ? "true" : "false",
+            "aria-label": label,
+            onclick: () => ctx5.send("outfit rule " + cmd + " " + (rules[k] ? "off" : "on"))
+          }, h("span"))
+        )),
+        muted("Contracts offer an outfit when they're signed, too: ?contract outfit <name> auto|none|<slot>.")
+      ),
+      latest(ctx5)
+    ];
+  }
+  var EDIT_FIELDS = [
+    ["name", "Name"],
+    ["species", "Species"],
+    ["gender", "Gender"],
+    ["stay", "Stay"],
+    ["depth", "Depth"],
+    ["limits", "Hard limits"],
+    ["triggers", "Triggers"],
+    ["aftercare", "Aftercare"],
+    ["notes", "Notes (replaces them)"],
+    ["app.name", "Application: what to call them"],
+    ["app.role", "Application: here as"],
+    ["app.likes", "Application: what sounds good"],
+    ["app.curious", "Application: curious about"],
+    ["app.soft", "Application: soft limits"],
+    ["app.else", "Application: anything else"],
+    ["app.handled", "Application (staff): handled before"],
+    ["app.duties", "Application (staff): duties"],
+    ["app.sideways", "Application (staff): steppin' in"]
+  ];
+  var EDIT_HINT = {
+    gender: "female, male, futa, femboy or nonbinary",
+    stay: "12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent",
+    depth: "fun, deep or no human left",
+    species: "cow, pony, bunny, kitty\u2026 any animal",
+    name: "what the farm calls them; clear goes back to their game nickname"
+  };
+  function records(ctx5) {
+    const who2 = () => String(ctx5.ui.eWho || "").trim().replace(/\s+/g, " ");
+    const fld = ctx5.ui.eField || "species";
+    const need = () => who2() ? false : (ctx5.hint("Who? Their member number is safest."), true);
+    return [
+      card(
+        title("Edit a record"),
+        muted("Fix a mistake on somebody's application or change their details. Member numbers are safest; a name works if it's on the books."),
+        field2("Who (member number or name)", h("input", { class: "fhc-in", value: ctx5.ui.eWho || "", oninput: (e) => ctx5.setUi({ eWho: e.target.value }, true) })),
+        btn("Show what's on file", () => !need() && ctx5.send("edit " + who2())),
+        field2("What to change", h(
+          "select",
+          { class: "fhc-sel", onchange: (e) => ctx5.setUi({ eField: e.target.value }) },
+          EDIT_FIELDS.map(([k, label]) => h("option", { value: k, selected: k === fld ? "selected" : null }, label))
+        )),
+        field2("New value", h("input", { class: "fhc-in", placeholder: EDIT_HINT[fld] || "", value: ctx5.ui.eVal || "", oninput: (e) => ctx5.setUi({ eVal: e.target.value }, true) })),
+        h(
+          "div",
+          null,
+          btn("Save", () => {
+            if (need()) return;
+            const v = String(ctx5.ui.eVal || "").replace(/\s+/g, " ").trim();
+            if (!v) return ctx5.hint("Type the new value first (or press Clear it).");
+            ctx5.send("edit " + who2() + " " + fld + " " + v);
+            ctx5.setUi({ eVal: "" });
+          }),
+          btn("Clear it", () => !need() && ctx5.send("edit " + who2() + " " + fld + " clear"))
+        ),
+        muted("Changes are saved on their record and in the audit log. Typed: ?edit <who> <field> <value>.")
+      ),
+      latest(ctx5)
+    ];
+  }
+  var FB_ICON = { feedback: "\u{1F4AC}", idea: "\u{1F4A1}", bug: "\u{1F41B}", meh: "\u{1F44E}", more: "\u2764\uFE0F" };
+  var FB_STATUS = { open: ["open", "acc"], done: ["done", "good"], later: ["later", ""], no: ["not now", "alert"] };
+  function suggestions(ctx5) {
+    const all = ctx5.s.feedback || [], f = ctx5.ui.fbFilter || "open";
+    const shown = all.filter((x) => f === "all" ? true : f === "open" ? x.status === "open" : f === "lines" ? (x.kind === "meh" || x.kind === "more") && x.status === "open" : x.kind === f && x.status === "open");
+    const pill = (id, label) => h("button", { type: "button", class: "fhc-pill" + (f === id ? " on" : ""), onclick: () => ctx5.setUi({ fbFilter: id }) }, label);
+    return [
+      h("div", null, pill("open", "Open"), pill("idea", "\u{1F4A1} Ideas"), pill("bug", "\u{1F41B} Bugs"), pill("feedback", "\u{1F4AC} Feedback"), pill("lines", "\u{1F44E}\u2764\uFE0F Lines"), pill("all", "Everything")),
+      shown.length ? shown.map((x) => {
+        const key3 = "fbnote_" + x.id, act = (what) => {
+          const note4 = (ctx5.ui[key3] || "").trim();
+          ctx5.send("feedback " + what + " " + x.id + (note4 ? " " + note4 : ""));
+          ctx5.setUi({ [key3]: "" });
+        };
+        return card(
+          h(
+            "div",
+            { class: "fhc-kv" },
+            h("b", null, FB_ICON[x.kind] + " #" + x.id + " \xB7 " + x.name),
+            h("span", null, chip(FB_STATUS[x.status][0], FB_STATUS[x.status][1]), " ", h("span", { class: "fhc-muted" }, new Date(x.t).toLocaleDateString()))
+          ),
+          h("div", { class: "fhc-card", style: { whiteSpace: "pre-wrap" } }, (x.kind === "meh" || x.kind === "more" ? "Line: " : "") + x.text),
+          x.why && muted("Why: " + x.why),
+          x.note && muted("Your note: " + x.note),
+          h("input", { class: "fhc-in", placeholder: "a note back to " + x.name + " (optional)", value: ctx5.ui[key3] || "", oninput: (e) => ctx5.setUi({ [key3]: e.target.value }, true) }),
+          h(
+            "div",
+            { style: { marginTop: "6px" } },
+            btn("Done", () => act("done"), true),
+            btn("Later", () => act("later")),
+            btn("Not now", () => act("no")),
+            btn("Delete", () => ctx5.send("feedback del " + x.id))
+          )
+        );
+      }) : muted(f === "all" ? "The suggestion box is empty." : "Nothin' open here. Players send them with ?suggest, ?bug and ?feedback."),
+      h("div", { style: { marginTop: "6px" } }, btn("Export everything (for Claude)", () => ctx5.send("feedback export")))
+    ];
+  }
+  var SUB_ICON = { outfit: "\u{1F457}", craft: "\u{1F9F5}", trap: "\u{1FAA4}", lines: "\u{1F4DD}" };
+  var SUB_STATUS = { open: ["waitin'", "acc"], yes: ["accepted", "good"], back: ["sent back", ""], no: ["not this time", "alert"], off: ["out of use", ""] };
+  function submissions(ctx5) {
+    const all = ctx5.s.subs || [], f = ctx5.ui.sbFilter || "open", pools = ctx5.s.subPools || ["trap:any"];
+    const shown = all.filter((x) => f === "all" ? true : f === "open" ? x.status === "open" : f === "yes" ? x.status === "yes" : x.kind === f && x.status === "open");
+    const pill = (id, label) => h("button", { type: "button", class: "fhc-pill" + (f === id ? " on" : ""), onclick: () => ctx5.setUi({ sbFilter: id }) }, label);
+    return [
+      h("div", null, pill("open", "Waitin'"), pill("outfit", "\u{1F457} Outfits"), pill("craft", "\u{1F9F5} Crafts"), pill("trap", "\u{1FAA4} Trap ideas"), pill("lines", "\u{1F4DD} Lines"), pill("yes", "In use"), pill("all", "Everything")),
+      shown.length ? shown.map((x) => {
+        const nk = "sbnote_" + x.id, wk = "sbwhere_" + x.id, note4 = () => (ctx5.ui[nk] || "").trim();
+        const defWhere = x.kind === "outfit" ? x.want && x.want !== "outfit" ? x.want : x.kit ? "wild:barn" : "special" : x.kind === "lines" ? x.want || "trap:any" : "";
+        const where = ctx5.ui[wk] || defWhere;
+        const go = (what, w) => {
+          ctx5.send("submit " + what + " " + x.id + (w ? " " + w : "") + (note4() ? " " + note4() : ""));
+          ctx5.setUi({ [nk]: "" });
+        };
+        const special = () => {
+          const n = String(ctx5.ui["sbsp_" + x.id] || x.title || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20);
+          return n.length >= 2 ? "special:" + n : "";
+        };
+        const accept = () => {
+          if (x.kind === "outfit" && where === "special") {
+            const s = special();
+            if (!s) return ctx5.hint("Name the special first (one word, like luxury).");
+            return go("yes", s);
+          }
+          go("yes", x.kind === "outfit" || x.kind === "lines" ? where : "");
+        };
+        const opts = x.kind === "outfit" ? (x.kit ? [["wild:barn", "a barn wild kit"], ["wild:pasture", "a pasture wild kit"], ["wild:receiving", "a receiving wild kit"]] : []).concat([["special", "a farm outfit (a special)"]]) : x.kind === "lines" ? pools.map((p) => [p, p === "trap:any" ? "any trap" : p.replace(/^trap:/, "the ") + (p.startsWith("trap:") && p !== "trap:any" ? " trap" : "")]) : [];
+        return card(
+          h(
+            "div",
+            { class: "fhc-kv" },
+            h("b", null, SUB_ICON[x.kind] + " #" + x.id + " \xB7 " + x.title),
+            h("span", null, chip(SUB_STATUS[x.status][0], SUB_STATUS[x.status][1]), " ", h("span", { class: "fhc-muted" }, x.name + " \xB7 " + new Date(x.t).toLocaleDateString()))
+          ),
+          h("div", { class: "fhc-card", style: { whiteSpace: "pre-wrap" } }, x.sum),
+          x.note && muted("Their note: " + x.note),
+          x.credit && muted("They'd like their name on it."),
+          x.use && muted("In use as " + x.use + "."),
+          x.reply && muted("Your note: " + x.reply),
+          opts.length && x.status !== "yes" ? h("label", { class: "fhc-label" }, "Use it as", h("select", { class: "fhc-sel", onchange: (e) => ctx5.setUi({ [wk]: e.target.value }) }, opts.map(([v, l]) => h("option", { value: v, selected: v === where ? "selected" : null }, l)))) : null,
+          x.kind === "outfit" && where === "special" && x.status !== "yes" ? h("input", { class: "fhc-in", placeholder: "the special's name, one word (luxury, fairday\u2026)", value: ctx5.ui["sbsp_" + x.id] || "", oninput: (e) => ctx5.setUi({ ["sbsp_" + x.id]: e.target.value }, true) }) : null,
+          h("input", { class: "fhc-in", placeholder: "a note back to " + x.name + " (optional)", value: ctx5.ui[nk] || "", oninput: (e) => ctx5.setUi({ [nk]: e.target.value }, true) }),
+          h(
+            "div",
+            { style: { marginTop: "6px" } },
+            x.kind === "outfit" ? btn("Try it on", () => {
+              if (!(ctx5.api.subWear && ctx5.api.subWear(x.id))) ctx5.hint("The farm girl isn't in this room.");
+            }) : null,
+            x.status !== "yes" ? btn(x.kind === "trap" ? "Accept (to be built)" : "Accept", accept, true) : btn("Take it out of use", () => go("off")),
+            x.status !== "yes" ? btn("Send back", () => go("back")) : null,
+            x.status !== "yes" ? btn("Not this time", () => go("no")) : null,
+            btn("Delete", () => ctx5.send("submit del " + x.id))
+          )
+        );
+      }) : muted(f === "all" ? "Nobody's sent anything yet." : "Nothin' here. Players send them from \u2699 Settings \u2192 \u{1F4EC} Send the farm somethin'."),
+      h("div", { style: { marginTop: "6px" } }, btn("Export everything (for Claude)", () => ctx5.send("submit export")))
+    ];
+  }
+  var DASHBOARD_TABS = [
+    { id: "contracts", label: "\u{1F4DC} BC+ contracts", render: contracts2 },
+    { id: "outfits", label: "\u{1F457} Outfits", render: outfits },
+    { id: "records", label: "\u{1F5C3} Records", render: records },
+    { id: "suggestions", label: "\u{1F4A1} Suggestions", render: suggestions, badge: (ctx5) => (ctx5.s.feedback || []).filter((x) => x.status === "open").length },
+    { id: "submissions", label: "\u{1F4EC} Submissions", render: submissions, badge: (ctx5) => (ctx5.s.subs || []).filter((x) => x.status === "open").length },
+    { id: "parts", label: "\u{1F9E9} Bot parts", render: parts }
+  ];
+
+  // extension/src/views/nursery.js
+  var N = (ctx5) => ctx5.s.nursery || {};
+  var ACT_LABEL = {
+    story: "\u{1F4D6} Story",
+    nap: "\u{1F634} Nap",
+    snack: "\u{1F36A} Snack",
+    colour: "\u{1F58D}\uFE0F Colourin'",
+    blocks: "\u{1F9F1} Blocks",
+    bubbles: "\u{1FAE7} Bubbles",
+    sing: "\u{1F3B5} Sing-song",
+    puzzle: "\u{1F9E9} Puzzle",
+    teaparty: "\u{1FAD6} Tea party",
+    dance: "\u{1F483} Dance",
+    swing: "\u{1F333} Swing",
+    sandbox: "\u{1F3D6}\uFE0F Sandbox",
+    puppets: "\u{1F9E6} Puppets",
+    dressup: "\u{1F451} Dress-up",
+    chalk: "\u{1F58D}\uFE0F Chalk",
+    ducks: "\u{1F986} Feed the ducks",
+    animals: "\u{1F411} Baby animals",
+    hay: "\u{1F33E} Hay pile",
+    tractor: "\u{1F69C} Pedal tractor",
+    garden: "\u{1F353} Strawberries",
+    stars: "\u2B50 Stars"
+  };
+  var CARE_LABEL = {
+    cuddle: "\u{1F917} Cuddle",
+    praise: "\u{1F31F} Praise",
+    pat: "\u270B Head pats",
+    tuck: "\u{1F6CF}\uFE0F Tuck in",
+    story: "\u{1F4D6} Story",
+    bottle: "\u{1F37C} Bottle",
+    snack: "\u{1F36A} Snack",
+    check: "\u{1F50D} Check",
+    change: "\u{1F9F7} Change",
+    bath: "\u{1F6C1} Bath",
+    rock: "\u{1FA91} Rock",
+    sing: "\u{1F3B5} Lullaby",
+    kiss: "\u{1F48B} Forehead kiss",
+    tickle: "\u{1FAB6} Tickle",
+    play: "\u{1F9F8} Play",
+    wipe: "\u{1F9FD} Wipe face",
+    stuffie: "\u{1F9F8} Give a stuffie"
+  };
+  var ASK_LABEL = {
+    cuddle: "\u{1F917} A cuddle",
+    change: "\u{1F9F7} A change",
+    story: "\u{1F4D6} A story",
+    snack: "\u{1F36A} A snack",
+    play: "\u{1F9F8} Play with me",
+    nap: "\u{1F634} I'm sleepy",
+    bath: "\u{1F6C1} A bath",
+    bottle: "\u{1F37C} A bottle",
+    help: "\u{1F64B} Help"
+  };
+  var WET = ["dry", "a little damp", "soggy", "leaking!"];
+  var MESS = { cake: "cake", cream: "cream", honey: "honey", maple: "syrup", chocolate: "chocolate", strawberry: "strawberry", mud: "mud", slime: "slime" };
+  var grid = (items) => h("div", { style: { display: "flex", flexWrap: "wrap", gap: "4px" } }, items);
+  function stars(ctx5) {
+    const n = N(ctx5);
+    return chip("\u2B50 " + (n.stars || 0) + " of " + (n.cap || 0) + " today", "acc");
+  }
+  function offerCard(ctx5) {
+    const o = ctx5.ui.nurseryOffer;
+    if (!o) return null;
+    const g = (N(ctx5).gear || []).find((x) => x.id === o.gear);
+    return card(
+      title("\u{1F9F8} " + o.from + " is holdin' out a " + o.label),
+      h(
+        "div",
+        null,
+        btn("Hold it", () => {
+          const r = g && ctx5.api.nurseryWear ? ctx5.api.nurseryWear(g) : { ok: false, why: "no Companion helper" };
+          ctx5.hint(r.ok ? "You're holdin' the " + o.label + "." : "Couldn't: " + r.why + ".");
+          ctx5.setUi({ nurseryOffer: null });
+        }, true),
+        btn("No thanks", () => ctx5.setUi({ nurseryOffer: null }))
+      )
+    );
+  }
+  function playTab(ctx5) {
+    const n = N(ctx5);
+    const space = card(
+      h("div", { class: "fhc-kv" }, title(n.space ? "\u{1F9F8} You're little right now" : "\u{1F9F8} Little space"), stars(ctx5)),
+      muted(n.space ? "The farm's grown-up things leave you be till you switch it off. Only nursery folk see what happens in here." : "Switch it on whenever you want to be little. While it's on, traps, breedin', milkin' and the rest of the grown-up farm leave you be."),
+      btn(n.space ? "Grow back up" : "Go little", () => ctx5.send(n.space ? "little off" : "little on"), !n.space)
+    );
+    if (!n.space) return [offerCard(ctx5), space];
+    const w = n.wet || 0;
+    const status = card(
+      title("How you're doin'"),
+      h(
+        "div",
+        null,
+        n.abcl ? chip("Paddin': " + WET[w], w >= 2 ? "warn" : w ? "acc" : "good") : null,
+        (n.messes || []).map((m) => chip("Messy: " + (MESS[m] || m), "acc"))
+      ),
+      (n.messes || []).length ? h("div", null, btn("\u{1F6C1} Bath time", () => ctx5.send("little bath"))) : null,
+      !n.abcl ? muted("With the ABCL mod, the nursery can tell when your paddin' needs a change.") : null
+    );
+    return [
+      offerCard(ctx5),
+      space,
+      status,
+      card(title("Things to do"), grid((n.acts || Object.keys(ACT_LABEL)).map((a) => btn(ACT_LABEL[a] || a, () => ctx5.send("little " + a)))), muted("A gold star (a ribbon) now and then, a few a day."))
+    ];
+  }
+  function gamesTab(ctx5) {
+    const n = N(ctx5);
+    if (!n.space) return [card(title("\u{1F3B2} Games"), muted("Go little first (Play tab), then come play."))];
+    const g = (name, picks, label, desc) => card(title(label), muted(desc), grid(picks.map(([p, l]) => btn(l, () => ctx5.send("little game " + name + (p ? " " + p : ""))))));
+    return [
+      g("rps", [["rock", "\u{1FAA8} Rock"], ["paper", "\u{1F4C4} Paper"], ["scissors", "\u2702\uFE0F Scissors"]], "Rock, paper, scissors", "Against the farm girl."),
+      g("guess", [["left", "\u{1F448} Left hand"], ["right", "\u{1F449} Right hand"]], "Which hand?", "There's a sweetie in one of 'em."),
+      g("crayon", [["red", "\u{1F534} Red"], ["blue", "\u{1F535} Blue"], ["green", "\u{1F7E2} Green"], ["yellow", "\u{1F7E1} Yellow"]], "Guess the crayon", "She's hidin' one behind her back."),
+      g("dice", [["", "\u{1F3B2} Roll"]], "Dice", "Higher roll wins."),
+      g("catch", [["", "\u26BD Catch!"]], "Catch", "She tosses, you catch. Hopefully."),
+      g("peekaboo", [["", "\u{1F648} Peekaboo"]], "Peekaboo", "Always a winner.")
+    ];
+  }
+  function gearTab(ctx5) {
+    const n = N(ctx5), worn = ctx5.api.nurseryWorn ? ctx5.api.nurseryWorn() : {};
+    const list2 = n.gear || [];
+    const row = (kind, label) => card(title(label), grid(list2.filter((x) => x.kind === kind).map((x) => {
+      const on3 = worn[x.group] === x.name;
+      return btn((on3 ? "\u2713 " : "") + x.label, () => {
+        const r = on3 ? ctx5.api.nurseryOff(x.group) : ctx5.api.nurseryWear(x);
+        ctx5.hint(r.ok ? (on3 ? "Took off the " : "On: the ") + x.label + "." : "Couldn't: " + r.why + ".");
+        ctx5.setUi({});
+      }, on3);
+    })));
+    return [
+      offerCard(ctx5),
+      muted("These go on your own character, only when you press them, and come off the same way. Nothin' here is ever locked."),
+      row("stuffie", "\u{1F9F8} Stuffies"),
+      row("mouth", "\u{1F37C} Pacifier and bottle"),
+      row("wear", "\u{1F380} Baby things"),
+      btn("Take all of it off", () => {
+        const r = ctx5.api.nurseryOff ? ctx5.api.nurseryOff() : { ok: false };
+        ctx5.hint(r.ok ? "All the nursery things are off." : "Couldn't.");
+        ctx5.setUi({});
+      })
+    ];
+  }
+  function grownUpsTab(ctx5) {
+    const n = N(ctx5), cs = n.carers || [];
+    return [
+      card(title("\u{1F49E} My grown-ups"), cs.length ? cs.map((c) => h("div", { class: "fhc-kv" }, h("span", null, c.name), chip(c.here ? "here" : "away", c.here ? "good" : ""))) : muted("Nobody's paired with you yet. A caregiver can ask with ?nursery pair, and your Littlish Club grown-ups count too.")),
+      n.space ? card(title("Ask a grown-up for\u2026"), grid((n.asks || Object.keys(ASK_LABEL)).map((a) => btn(ASK_LABEL[a] || a, () => ctx5.send("little ask " + a)))), muted("Only grown-ups who are here hear it.")) : muted("Go little first to ask your grown-ups for things.")
+    ];
+  }
+  function littleSettings(ctx5) {
+    const n = N(ctx5);
+    return [card(
+      title("Nursery settings"),
+      toggle("Nursery traps", "Ball pits, bubbles, playpens and the like on the nursery's spots, while you're little.", !!n.traps, () => ctx5.send("nursery traps " + (n.traps ? "off" : "on"))),
+      h("div", { style: { marginTop: "8px" } }, btn("What can I do?", () => ctx5.send("nursery")), btn("Leave the nursery", () => ctx5.send("nursery leave")))
+    )];
+  }
+  function littlesTab(ctx5) {
+    const n = N(ctx5), ls = n.littles || [];
+    if (!ls.length) return [card(title("\u{1F9F8} Littles"), muted("No littles here right now. Littles who are here, and the ones you're paired with, show up in this tab."), stars(ctx5))];
+    const pick3 = ctx5.ui.nurseryLittle && ls.find((l) => l.mn === ctx5.ui.nurseryLittle) ? ctx5.ui.nurseryLittle : (ls.find((l) => l.here && l.space) || ls[0]).mn;
+    const L = ls.find((l) => l.mn === pick3);
+    return [
+      card(
+        h("div", { class: "fhc-kv" }, title("\u{1F9F8} Littles"), stars(ctx5)),
+        h("div", null, ls.map((l) => h("button", { type: "button", class: "fhc-pill" + (l.mn === pick3 ? " on" : ""), onclick: () => ctx5.setUi({ nurseryLittle: l.mn }) }, l.name + (l.mine ? " \u{1F49E}" : ""))))
+      ),
+      card(
+        title(L.name),
+        h(
+          "div",
+          null,
+          chip(L.here ? "here" : "away", L.here ? "good" : ""),
+          chip(L.space ? "little now" : "not little right now", L.space ? "acc" : ""),
+          L.wet ? chip("Paddin': " + WET[L.wet], L.wet >= 2 ? "warn" : "acc") : null,
+          (L.messes || []).map((m) => chip("Messy: " + (MESS[m] || m), "acc"))
+        ),
+        L.here && L.space ? grid((n.cares || Object.keys(CARE_LABEL)).map((c) => btn(CARE_LABEL[c] || c, () => ctx5.send("care " + c + " " + L.mn), c === "change" && L.wet >= 2 || c === "bath" && (L.messes || []).length))) : muted(L.here ? "They're not in their little space right now." : "They're not at the farm right now."),
+        L.mine ? null : h("div", null, btn("Ask to be their grown-up", () => ctx5.send("nursery pair " + L.mn)))
+      )
+    ];
+  }
+  function inviteTab(ctx5) {
+    const box3 = h("input", { class: "fhc-in", placeholder: "Their name or member number", value: ctx5.ui.nurseryWho || "", oninput: (e) => ctx5.setUi({ nurseryWho: e.target.value }, true) });
+    const go = (cmd) => {
+      const v = (ctx5.ui.nurseryWho || "").trim();
+      if (!v) return ctx5.hint("Type their name first.");
+      ctx5.send(cmd + " " + v);
+    };
+    return [
+      card(
+        title("\u2795 Invite a little"),
+        muted("They get a Yes / Not now card first. Once they say yes, they're in the nursery and paired with you."),
+        box3,
+        h("div", { style: { marginTop: "6px" } }, btn("Invite as a little", () => go("nursery add"), true), btn("Ask to be their grown-up", () => go("nursery pair")))
+      ),
+      ctx5.s.proprietor ? card(
+        title("Proprietors"),
+        muted("Add a caregiver with ?nursery add <who> caregiver. ?nursery list shows everyone; ?nursery remove <who> takes them off."),
+        h("div", null, btn("Add as a caregiver", () => {
+          const v = (ctx5.ui.nurseryWho || "").trim();
+          if (!v) return ctx5.hint("Type their name first.");
+          ctx5.send("nursery add " + v + " caregiver");
+        }), btn("The list", () => ctx5.send("nursery list")))
+      ) : null
+    ];
+  }
+  function carerSettings(ctx5) {
+    return [card(
+      title("Nursery settings"),
+      muted("Everything you do here is seen only by nursery folk."),
+      h("div", null, btn("What can I do?", () => ctx5.send("nursery")), btn("The list", () => ctx5.send("nursery list")), btn("Leave the nursery", () => ctx5.send("nursery leave")))
+    )];
+  }
+  var show = (role) => (ctx5) => N(ctx5).role === role;
+  var NURSERY_TABS = [
+    { id: "play", label: "\u{1F9F8} Play", show: show("little"), render: playTab },
+    { id: "games", label: "\u{1F3B2} Games", show: show("little"), render: gamesTab },
+    { id: "gear", label: "\u{1F380} Gear", show: show("little"), render: gearTab },
+    { id: "grownups", label: "\u{1F49E} Grown-ups", show: show("little"), render: grownUpsTab },
+    { id: "littles", label: "\u{1F9F8} Littles", show: show("caregiver"), render: littlesTab },
+    { id: "invite", label: "\u2795 Invite", show: show("caregiver"), render: inviteTab },
+    { id: "inbox", label: "\u{1F4EC} Inbox", render: inbox },
+    { id: "nsettings", label: "\u2699\uFE0F Nursery", render: (ctx5) => N(ctx5).role === "little" ? littleSettings(ctx5) : carerSettings(ctx5) },
+    { id: "safety", label: "\u{1F198} Safety", render: safetyTab, offRow: true }
+  ];
+
+  // extension/src/panel.js
+  var left = (t) => {
+    const m = Math.max(0, Math.ceil((t - Date.now()) / 6e4));
+    return m >= 60 ? Math.floor(m / 60) + "h " + m % 60 + "m" : m + "m";
+  };
+  var VIEWS = {
+    guest: { label: "Guest", tabs: GUEST_TABS },
+    livestock: { label: "Livestock", tabs: LIVESTOCK_TABS, extrasInside: true },
+    // (its add-on cards are a row on the Me tab)
+    staff: { label: "Staff", tabs: STAFF_TABS },
+    dashboard: { label: "Dashboard", tabs: DASHBOARD_TABS },
+    nursery: { label: "\u{1F9F8} Nursery", tabs: NURSERY_TABS, keepRow: true }
+    // only for people on the nursery list (views/nursery.js); its own look
+  };
+  function loadPrefs() {
+    try {
+      return JSON.parse(LS.getItem(PREFS_KEY)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function savePrefs(p) {
+    try {
+      LS.setItem(PREFS_KEY, JSON.stringify(p));
+    } catch (e) {
+    }
+  }
+  var Panel = class {
+    constructor(onCommand, api3) {
+      this.onCommand = onCommand;
+      this.api = api3 || {};
+      this.outfit = null;
+      this.unread = 0;
+      this.welcome = {};
+      this.s = { name: "", onBooks: false };
+      this.feed = [];
+      this.docs = [];
+      this.asks = [];
+      this.choose = null;
+      this.ui = {};
+      this.prefs = loadPrefs();
+      if (this.prefs.chatToo === void 0) this.prefs.chatToo = true;
+      onAccount(() => {
+        this.prefs = loadPrefs();
+        if (this.prefs.chatToo === void 0) this.prefs.chatToo = true;
+        try {
+          this.renderSoon();
+        } catch (e) {
+        }
+      });
+      this.status = "\u2026";
+      const doc2 = window.document;
+      const style = doc2.createElement("style");
+      style.textContent = CSS2 + ":root{" + Object.entries(THEME).map(([k, v]) => "--fh-" + k + ":" + v).join(";") + "}";
+      doc2.head.appendChild(style);
+      this.btn = h("button", { id: "fhc-btn", type: "button", title: "B&B Farm", "aria-label": "B&B Farm panel" }, "\u{1F33E}");
+      this.btn.style.touchAction = "none";
+      this.btn.addEventListener("pointerdown", (e) => this.dragButton(e));
+      this.btn.addEventListener("click", () => {
+        if (!this.btnDragged) this.toggle();
+        this.btnDragged = false;
+      });
+      this.el = h("div", { id: "fhc-panel", role: "dialog", "aria-label": "B&B Farm" });
+      this.el.addEventListener("keydown", (e) => e.stopPropagation());
+      this.quietUntil = 0;
+      this.pending = false;
+      const busy = () => {
+        this.quietUntil = Date.now() + 900;
+        this.later();
+      };
+      for (const ev of ["touchmove", "wheel", "scroll"]) this.el.addEventListener(ev, busy, { passive: true, capture: true });
+      this.el.addEventListener("focusout", () => setTimeout(() => this.later(), 300));
+      const vp = () => doc2.querySelector('meta[name="viewport"]');
+      let vpWas = null;
+      doc2.addEventListener("focusin", (e) => {
+        const t = e.target;
+        if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || !t.closest || !t.closest("#fhc-panel,#fhc-settings")) return;
+        let m = vp();
+        if (!m) {
+          m = doc2.createElement("meta");
+          m.name = "viewport";
+          m.content = "width=device-width, initial-scale=1";
+          doc2.head.appendChild(m);
+        }
+        if (vpWas === null) vpWas = m.getAttribute("content") || "";
+        if (!/maximum-scale/.test(vpWas)) m.setAttribute("content", (vpWas ? vpWas + ", " : "") + "maximum-scale=1");
+      });
+      doc2.addEventListener("focusout", (e) => {
+        const t = e.target;
+        if (vpWas === null || !t || !t.closest || !t.closest("#fhc-panel,#fhc-settings")) return;
+        const m = vp();
+        if (m) m.setAttribute("content", vpWas);
+        vpWas = null;
+      });
+      this.top = h("div", { class: "fhc-top" });
+      this.form = h(
+        "form",
+        { class: "fhc-form", onsubmit: (e) => {
+          e.preventDefault();
+          const i = this.form.querySelector("#fhc-input");
+          if (i.value.trim()) this.ask(i.value.trim(), true);
+          i.value = "";
+        } },
+        h(
+          "label",
+          { class: "fhc-grow", style: { display: "flex" } },
+          h("span", { class: "fhc-sr" }, "Ask the farm girl"),
+          h("input", { id: "fhc-input", class: "fhc-in", placeholder: "Ask the farm girl\u2026 (stats, size, help me)", autocomplete: "off" })
+        ),
+        h("button", { type: "submit", class: "fhc-b fhc-b-acc", style: { margin: "0" } }, "Send")
+      );
+      this.grip = h("div", { class: "fhc-grip", title: "Drag to resize", "aria-hidden": "true" });
+      this.grip.addEventListener("pointerdown", (e) => this.resize(e));
+      this.el.append(this.top, this.form, this.grip);
+      doc2.body.appendChild(this.btn);
+      doc2.body.appendChild(this.el);
+      this.placeButton();
+      this.render();
+    }
+    /* ── the 🌾 button: drag it anywhere (mouse or finger), pin it to keep it put ── */
+    placeButton() {
+      const p = this.prefs.btnPos;
+      if (p) Object.assign(this.btn.style, { left: this.clampX(p.x, 46) + "px", top: this.clampY(p.y, 46) + "px", right: "auto", bottom: "auto" });
+      else Object.assign(this.btn.style, { left: "", top: "", right: "12px", bottom: "12px" });
+    }
+    clampX(x, w) {
+      return Math.max(0, Math.min(window.innerWidth - w, x));
+    }
+    clampY(y, hgt) {
+      return Math.max(0, Math.min(window.innerHeight - hgt, y));
+    }
+    dragButton(e) {
+      if (this.prefs.btnPinned) return;
+      const r = this.btn.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, x0 = e.clientX, y0 = e.clientY;
+      let moving = false;
+      const move = (ev) => {
+        if (!moving && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+        moving = true;
+        this.btnDragged = true;
+        Object.assign(this.btn.style, { left: this.clampX(ev.clientX - dx, 46) + "px", top: this.clampY(ev.clientY - dy, 46) + "px", right: "auto", bottom: "auto" });
+      };
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        if (!moving) return;
+        const b = this.btn.getBoundingClientRect();
+        this.prefs.btnPos = { x: Math.round(b.left), y: Math.round(b.top) };
+        savePrefs(this.prefs);
+        if (this.el.classList.contains("open") && !this.prefs.pos) this.placePanel();
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    }
+    // the panel opens beside the button (unless you've dragged the panel somewhere yourself)
+    placePanel() {
+      this.el.classList.toggle("full", !!this.prefs.full);
+      const sz = this.prefs.size;
+      if (sz) Object.assign(this.el.style, { width: Math.min(sz.w, window.innerWidth - 8) + "px", height: Math.min(sz.h, window.innerHeight - 8) + "px" });
+      else Object.assign(this.el.style, { width: "", height: "" });
+      if (this.prefs.pos) {
+        Object.assign(this.el.style, { left: this.clampX(this.prefs.pos.x, 120) + "px", top: this.clampY(this.prefs.pos.y, 60) + "px", right: "auto", bottom: "auto" });
+        return;
+      }
+      if (!this.prefs.btnPos) {
+        Object.assign(this.el.style, { left: "", top: "", right: "12px", bottom: "66px" });
+        return;
+      }
+      const b = this.btn.getBoundingClientRect(), r0 = this.el.getBoundingClientRect();
+      const pw = r0.width || Math.min(440, window.innerWidth - 24), ph = r0.height || Math.min(640, window.innerHeight * 0.78);
+      const left2 = this.clampX(b.left + 46 - pw, pw);
+      const top = b.top - ph - 8 >= 0 ? b.top - ph - 8 : this.clampY(b.bottom + 8, ph);
+      Object.assign(this.el.style, { left: left2 + "px", top: top + "px", right: "auto", bottom: "auto" });
+    }
+    resetPlaces() {
+      delete this.prefs.btnPos;
+      delete this.prefs.pos;
+      delete this.prefs.size;
+      delete this.prefs.full;
+      savePrefs(this.prefs);
+      this.placeButton();
+      this.placePanel();
+      this.render();
+    }
+    /* ── what the rest of the Companion calls ── */
+    setStatus(text3) {
+      this.status = text3;
+      const s = this.el.querySelector("#fhc-status");
+      if (s) s.textContent = text3;
+    }
+    // a setting saved from somewhere other than the panel (the trance sounds' "let it play?" box, hypsound.js)
+    setPrefNow(k, v) {
+      this.prefs[k] = v;
+      savePrefs(this.prefs);
+      try {
+        this.renderSoon();
+      } catch (e) {
+      }
+    }
+    setWelcome(w) {
+      this.welcome = w || {};
+      this.renderSoon();
+    }
+    setState(s) {
+      this.s = s || this.s;
+      this.renderSoon();
+    }
+    add(text3, kind = "reply") {
+      this.feed.push({ text: String(text3), kind, at: Date.now() });
+      if (kind !== "mine") this.fresh = { text: String(text3), kind };
+      while (this.feed.length > HISTORY_MAX) this.feed.shift();
+      if (kind !== "mine") this.ping();
+      if (kind === "mine") this.render();
+      else this.renderSoon();
+    }
+    addDoc(d) {
+      this.docs = this.docs.filter((x) => !(x.about === d.about && x.kind === d.kind));
+      this.docs.push(Object.assign({ id: "d" + Date.now() + Math.random().toString(36).slice(2, 6), at: Date.now() }, d));
+      this.ui.doc = this.docs[this.docs.length - 1].id;
+      if (this.view() === "staff") this.ui.tab_staff = "office";
+      this.ping();
+      this.renderSoon();
+    }
+    addAsk(a) {
+      this.asks = this.asks.filter((x) => Date.now() - x.at < 10 * 6e4).concat([Object.assign({ at: Date.now() }, a)]);
+      this.ping(true);
+      this.renderSoon();
+    }
+    setChoose(c) {
+      this.choose = c;
+      this.ping(true);
+      this.renderSoon();
+    }
+    setOutfit(o) {
+      this.outfit = o;
+      this.ping(true);
+      this.renderSoon();
+    }
+    // typed: they wrote it (or picked one of the bot's offered answers), so it may be an answer to a question the bot
+    // asked; anything else is a button or a switch, and the bot is told so
+    ask(cmd, typed) {
+      this.add(cmd, "mine");
+      this.onCommand(cmd, !!typed);
+    }
+    toggle(open2 = !this.el.classList.contains("open")) {
+      if (open2) this.placePanel();
+      this.el.classList.toggle("open", open2);
+      if (open2) {
+        this.unread = 0;
+        this.btn.removeAttribute("data-unread");
+      }
+      clearInterval(this.clock);
+      if (open2) this.clock = setInterval(() => {
+        if ((this.s.now || []).some((x) => x.until)) this.renderSoon();
+      }, 3e4);
+    }
+    show(visible) {
+      this.btn.style.display = visible ? "" : "none";
+      if (!visible) this.toggle(false);
+    }
+    /* ── inside ── */
+    ping(important) {
+      if (this.el.classList.contains("open")) return;
+      this.unread++;
+      this.btn.setAttribute("data-unread", String(this.unread));
+      if (this.prefs.popopen || important) {
+        if (this.prefs.popopen) this.toggle(true);
+      }
+      if (this.prefs.chime) this.chime();
+    }
+    chime() {
+      try {
+        const A = window.AudioContext || window.webkitAudioContext;
+        if (!A) return;
+        const a = new A(), o = a.createOscillator(), g = a.createGain();
+        o.frequency.value = 660;
+        g.gain.value = 0.05;
+        o.connect(g);
+        g.connect(a.destination);
+        o.start();
+        o.stop(a.currentTime + 0.15);
+      } catch (e) {
+      }
+    }
+    views() {
+      const s = this.s, v = [s.onBooks ? "livestock" : "guest"];
+      if (s.staff) v.push("staff");
+      if (s.proprietor) v.push("dashboard");
+      if (s.nursery && s.nursery.role) v.push("nursery");
+      return v;
+    }
+    view() {
+      const v = this.views();
+      return v.includes(this.prefs.view) ? this.prefs.view : v[v.length > 1 && this.s.staff ? 1 : 0];
+    }
+    ctx() {
+      return {
+        s: this.s,
+        welcome: this.welcome,
+        feed: this.feed,
+        docs: this.docs,
+        ui: this.ui,
+        prefs: this.prefs,
+        api: this.api,
+        send: (cmd) => this.ask(cmd),
+        // a button that can't do anything yet says why, instead of quietly doin' nothin'
+        hint: (msg) => this.add("\u{1F449} " + msg, "notice"),
+        fillBox: (text3) => {
+          this.add("\u{1F449} Finish it in the box at the bottom, then press Send: ?" + text3 + "\u2026", "notice");
+          const i = this.form.querySelector("#fhc-input");
+          if (i) {
+            i.value = text3;
+            if (!touchScreen()) i.focus();
+          }
+        },
+        setUi: (patch, quiet) => {
+          Object.assign(this.ui, patch);
+          if (!quiet) this.render();
+        },
+        setPref: (k, v) => {
+          if (prefLocked(k)) {
+            this.add(LOCKED_NOTE, "notice");
+            this.render();
+            return;
+          }
+          this.prefs[k] = v;
+          savePrefs(this.prefs);
+          this.render();
+        },
+        // (hardcore: hardlock.js)
+        closeDoc: (id) => {
+          this.docs = this.docs.filter((d) => d.id !== id);
+          this.render();
+        },
+        resetPlaces: () => {
+          this.resetPlaces();
+          this.add("\u{1F449} The \u{1F33E} button and panel are back in the corner, at their usual size.", "notice");
+        }
+      };
+    }
+    // somebody's in the middle of somethin' in here: swipin', or typin' in a box a redraw would replace
+    busy() {
+      if (Date.now() < this.quietUntil) return true;
+      const a = window.document.activeElement;
+      return !!(a && this.top && this.top.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+    }
+    later() {
+      clearTimeout(this.laterT);
+      if (this.pending) this.laterT = setTimeout(() => {
+        if (!this.pending) return;
+        if (this.busy()) return this.later();
+        this.render();
+      }, 350);
+    }
+    renderSoon() {
+      if (this.busy()) {
+        this.pending = true;
+        this.later();
+        return;
+      }
+      this.render();
+    }
+    // the tabs this view shows: + "Farm extras" when an add-on has somethin' (not on the Livestock panel: there it's a row
+    // on Me); a tab with show() only when it says so (the Log tab); and ⚙ Settings in the panel where the game has no
+    // settings page of its own
+    tabsFor(view2, ctx5) {
+      const V2 = VIEWS[view2];
+      const tabs = (view2 === "guest" || view2 === "nursery" || V2.extrasInside ? V2.tabs : withExtras(V2.tabs, view2, ctx5)).filter((t) => !t.show || t.show(ctx5));
+      if (!settingsAvailable() && !tabs.some((t) => t.id === "settings"))
+        tabs.push({ id: "settings", label: "\u2699 Settings", offRow: true, render: (c) => settingsView(c, c.ui.setPage || "switches", (p) => c.setUi({ setPage: p })) });
+      return tabs;
+    }
+    // ⚙: the game's own settings page (Preferences → Extensions → Farmhand Companion), or the panel's own where there's none
+    goSettings(page2) {
+      if (settingsAvailable() && openSettings(page2 || "switches")) return;
+      this.ui["tab_" + this.view()] = "settings";
+      if (page2) this.ui.setPage = page2;
+      this.ui.setFind = "";
+      this.render();
+    }
+    render() {
+      this.pending = false;
+      const ctx5 = this.ctx(), view2 = this.view();
+      const tabs = this.tabsFor(view2, ctx5);
+      const tabKey = "tab_" + view2;
+      if (this.ui.goTab) {
+        this.ui[tabKey] = this.ui.goTab;
+        delete this.ui.goTab;
+      }
+      const tab = tabs.find((t) => t.id === this.ui[tabKey]) || tabs[0];
+      const scroll = this.el.querySelector(".fhc-body"), keep3 = scroll ? scroll.scrollTop : 0;
+      const nav0 = this.el.querySelector("nav.fhc-tabs"), navKeep = nav0 ? nav0.scrollLeft : 0;
+      this.el.classList.toggle("compact", !!this.prefs.compact);
+      const full = !!this.prefs.full;
+      const onRow = tabs.filter((t) => !t.offRow), seg = !VIEWS[view2].keepRow;
+      const front = seg && onRow.length > 4 ? onRow.slice(0, 4) : onRow, rest = onRow.filter((t) => !front.includes(t));
+      const badge = (t) => t.badge ? t.badge(ctx5) : 0;
+      const tabBtn = (t) => {
+        const n = badge(t);
+        return h("button", {
+          type: "button",
+          class: seg ? t === tab ? "on" : "" : "fhc-pill" + (t === tab ? " on" : ""),
+          "aria-current": t === tab ? "page" : null,
+          onclick: () => {
+            this.ui[tabKey] = t.id;
+            this.ui.tabsMore = false;
+            this.render();
+          }
+        }, t.label + (n ? " \xB7 " + n : ""));
+      };
+      const inRest = rest.includes(tab), moreOpen = !!this.ui.tabsMore;
+      const moreBtn = rest.length ? h(
+        "button",
+        {
+          type: "button",
+          class: "fhc-seg-more" + (inRest ? " on" : ""),
+          "aria-label": "More tabs",
+          "aria-expanded": moreOpen ? "true" : "false",
+          title: rest.map((t) => t.label).join(" \xB7 "),
+          onclick: () => {
+            this.ui.tabsMore = !moreOpen;
+            this.render();
+          }
+        },
+        (inRest ? String(tab.label).split(" ")[0] + " " : "") + "\u22EF",
+        rest.some((t) => badge(t)) && !inRest ? h("span", { class: "fhc-dot" }) : null
+      ) : null;
+      const ib = (label, icon2, fn, cls) => h("button", { type: "button", class: "fhc-ib" + (cls ? " " + cls : ""), title: label, "aria-label": label, onclick: fn }, icon2);
+      this.top.replaceChildren(...[
+        h(
+          "div",
+          { class: "fhc-head", style: { touchAction: "none", gap: "4px" }, onpointerdown: (e) => this.drag(e) },
+          h("div", { class: "fhc-grow", style: { minWidth: "0" } }, h("div", { class: "fhc-title" }, "\u{1F33E} B&B Farm"), h("div", { id: "fhc-status", class: "fhc-muted" }, this.status)),
+          // (Nov 19) BC+'s own window, when BC+ is loaded: its profile button stopped workin' for Laynie
+          bcplusCanOpen() ? ib("Open BC+", "BC+", () => {
+            if (!openBcplus()) this.setStatus("BC+ wouldn't open: try /bcp menu");
+          }, "fhc-ib-text") : null,
+          ib("Settings", "\u2699", () => this.goSettings()),
+          ib(full ? "Back to a panel" : "Full screen", full ? "\u{1F5D7}" : "\u26F6", () => {
+            this.prefs.full = !full;
+            savePrefs(this.prefs);
+            this.placePanel();
+            this.render();
+          }),
+          // only 🆘 keeps a red edge
+          ib("Safety", "\u{1F198}", () => this.goSafety(), "sos"),
+          ib("Close the panel", "\u2715", () => this.toggle(false))
+        ),
+        this.views().length > 1 && h(
+          "div",
+          { class: "fhc-row" },
+          h("span", { class: "fhc-grow fhc-muted" }, "Panel"),
+          this.views().map((v) => h("button", { type: "button", class: "fhc-pill" + (v === view2 ? " on" : ""), onclick: () => {
+            this.prefs.view = v;
+            savePrefs(this.prefs);
+            this.render();
+          } }, VIEWS[v].label))
+        ),
+        // Safe word, I'm stuck and Call staff live in the Safety tab (Guest and Livestock panels; staff reach it from Livestock)
+        seg ? h("nav", { class: "fhc-seg" + (rest.length ? " more" : ""), "aria-label": "Panel sections" }, front.map(tabBtn), moreBtn) : h("nav", { class: "fhc-row fhc-tabs", "aria-label": "Panel sections" }, tabs.filter((t) => !t.offRow || t === tab).map(tabBtn)),
+        seg && rest.length && moreOpen ? h("div", { class: "fhc-menu fhc-tabmenu", role: "menu", "aria-label": "More tabs" }, rest.map((t) => {
+          const n = badge(t);
+          return h("button", { type: "button", role: "menuitem", class: "fhc-b" + (t === tab ? " on" : ""), onclick: () => {
+            this.ui[tabKey] = t.id;
+            this.ui.tabsMore = false;
+            this.render();
+          } }, t.label + (n ? " \xB7 " + n : ""));
+        })) : null,
+        h(
+          "div",
+          { class: "fhc-body" },
+          // a tab off the strip (Safety, Settings, the Inbox on some panels) has a way back
+          seg && tab.offRow ? h("button", { type: "button", class: "fhc-back", onclick: () => {
+            this.ui[tabKey] = onRow[0].id;
+            this.render();
+          } }, "\u2039 Back to " + onRow[0].label) : null,
+          this.banners(),
+          safeRender(tab, ctx5)
+        )
+      ].filter(Boolean));
+      const here2 = view2 + ":" + tab.id, body2 = this.el.querySelector(".fhc-body");
+      if (body2) body2.scrollTop = here2 === this.lastTab ? keep3 : 0;
+      this.lastTab = here2;
+      const nav = this.el.querySelector("nav.fhc-tabs");
+      if (nav) {
+        nav.scrollLeft = navKeep;
+        const on3 = nav.querySelector(".fhc-pill.on");
+        if (on3 && (on3.offsetLeft < nav.scrollLeft || on3.offsetLeft + on3.offsetWidth > nav.scrollLeft + nav.clientWidth)) nav.scrollLeft = Math.max(0, on3.offsetLeft - 12);
+      }
+    }
+    // 🆘: the Safety tab, from whichever panel they're on (staff go to it in their Livestock panel)
+    goSafety() {
+      let view2 = this.view();
+      if (!VIEWS[view2].tabs.some((t) => t.id === "safety")) {
+        const alt = this.views().find((v) => VIEWS[v].tabs.some((t) => t.id === "safety"));
+        if (alt) {
+          view2 = alt;
+          this.prefs.view = alt;
+          savePrefs(this.prefs);
+        }
+      }
+      this.ui["tab_" + view2] = "safety";
+      this.render();
+    }
+    // questions waitin' on you, on every tab
+    banners() {
+      const out = [];
+      const view2 = this.view(), tabNow = this.ui["tab_" + view2] || (this.tabsFor(view2, this.ctx())[0] || {}).id;
+      const meCard = view2 === "livestock" && tabNow === "me", inboxOpen = tabNow === "inbox" || meCard && this.ui.open_me === "inbox";
+      const now2 = (this.s.now || []).filter((x) => !x.until || x.until > Date.now());
+      if (now2.length && !meCard) out.push(h(
+        "div",
+        { class: "fhc-row", style: { flexWrap: "wrap", gap: "4px", margin: "0 0 6px" }, "aria-label": "Right now" },
+        now2.map((x) => chip(x.icon + " " + x.text + (x.until ? " \xB7 " + left(x.until) : ""), /🚫|🪵|⛓️|🚧|🔥/.test(x.icon) ? "alert" : "acc"))
+      ));
+      for (const b of this.s.benchHere || []) out.push(h(
+        "div",
+        { class: "fhc-box" },
+        h("div", null, h("b", null, "\u{1FAB5} " + b.name + " is on the use bench"), h("span", { class: "fhc-muted" }, " \xB7 used " + b.uses + " time" + (b.uses === 1 ? "" : "s"))),
+        h("div", { style: { marginTop: "6px" } }, (b.holes || []).map((hole) => btn({ mouth: "Use their mouth", vulva: "Use their pussy", butt: "Use their ass" }[hole], () => this.ask("use " + b.mn + " " + { mouth: "mouth", vulva: "pussy", butt: "ass" }[hole]), true))),
+        h("div", { class: "fhc-muted" }, "Get within a couple of steps of the bench first.")
+      ));
+      if (this.fresh && !inboxOpen) out.push(h(
+        "div",
+        { class: "fhc-box", style: { borderColor: this.fresh.kind === "notice" ? "var(--fh-good)" : "var(--fh-accent)" } },
+        h(
+          "div",
+          { class: "fhc-kv", style: { borderBottom: "none", padding: "0" } },
+          h("span", { class: "fhc-muted" }, this.fresh.kind === "notice" ? "From the farm" : "Answer"),
+          h("button", { type: "button", class: "fhc-pill", "aria-label": "Dismiss", onclick: () => {
+            this.fresh = null;
+            this.render();
+          } }, "\u2715")
+        ),
+        h("div", { class: "fhc-card" + (this.fresh.kind === "notice" ? " notice" : ""), style: { maxHeight: "180px", overflowY: "auto" } }, this.fresh.text)
+      ));
+      const o = this.outfit;
+      if (o) out.push(h(
+        "div",
+        { class: "fhc-box ask" },
+        h("b", null, "\u{1F457} " + (o.why ? o.why + ": " : "") + "put on your " + o.label + "?"),
+        o.desc ? h("div", { class: "fhc-card", style: { whiteSpace: "pre-wrap", margin: "6px 0" } }, o.desc) : null,
+        h("div", { class: "fhc-muted" }, "Your own clothes are kept so you can change back. Body and hair aren't touched, and nothin' already locked on you moves." + (o.keys.length ? " Any locked pieces get high security padlocks the farm's keyholders can open." : "")),
+        h(
+          "div",
+          { style: { marginTop: "8px" } },
+          btn("Yes, dress me", () => {
+            this.outfit = null;
+            this.api.wear && this.api.wear(o);
+            this.render();
+          }, true),
+          btn("Not now", () => {
+            this.outfit = null;
+            this.api.decline && this.api.decline(o);
+            this.render();
+          })
+        )
+      ));
+      if (this.choose) out.push(h(
+        "div",
+        { class: "fhc-box ask" },
+        h("div", { style: { whiteSpace: "pre-wrap" } }, this.choose.text),
+        h("div", { style: { marginTop: "8px" } }, (this.choose.choices || []).map((c) => btn(c, () => {
+          this.choose = null;
+          this.ask(c, true);
+        }, true)))
+      ));
+      for (const w of this.s.wants || []) out.push(h(
+        "div",
+        { class: "fhc-box ask" },
+        h("b", null, (w.icon || "\u{1F5E3}\uFE0F") + " " + w.label),
+        w.say ? h("div", { class: "fhc-muted" }, "\u201C" + w.say + "\u201D") : null,
+        h(
+          "div",
+          { style: { marginTop: "8px" } },
+          w.say ? btn("Say it", () => {
+            this.api.say && this.api.say(w.say);
+          }, true) : btn(w.cmd.split(" ")[0] === "beg" ? "Beg" : "Do it", () => this.ask(w.cmd, true), true)
+        ),
+        h("div", { class: "fhc-muted" }, "Straight to the farm, past any gag or speech rule.")
+      ));
+      const rt = this.s.rateTrap;
+      if (rt && rt.until > Date.now() && this.rated !== rt.kind + ":" + rt.until) {
+        const rate2 = (v) => {
+          this.rated = rt.kind + ":" + rt.until;
+          this.ask("rate " + rt.kind + " " + v, true);
+          this.render();
+        };
+        out.push(h(
+          "div",
+          { class: "fhc-box ask" },
+          h(
+            "div",
+            { class: "fhc-kv", style: { borderBottom: "none", padding: "0" } },
+            h("b", null, rt.icon + " How was the " + rt.kind + "?"),
+            h("button", { type: "button", class: "fhc-pill", "aria-label": "Dismiss", onclick: () => {
+              this.rated = rt.kind + ":" + rt.until;
+              this.render();
+            } }, "\u2715")
+          ),
+          h("div", { style: { marginTop: "6px" } }, btn("\u{1F496} Loved it", () => rate2("loved"), true), btn("\u{1F44D} Fine", () => rate2("fine")), btn("\u{1F645} Not for me", () => rate2("no"))),
+          h("div", { class: "fhc-muted" }, "Loved it: it finds you a bit more often. Not for me: less often, but never not at all (?traps skip " + rt.kind + " does that).")
+        ));
+      }
+      const rm = (this.s.reinsMine || []).filter((x) => x.until > Date.now());
+      if (rm.length) out.push(h(
+        "div",
+        { class: "fhc-box" },
+        h("b", null, "\u{1F434} On your reins: " + rm.map((x) => x.name).join(", ")),
+        h("div", { class: "fhc-muted" }, "They follow a step behind you wherever you walk. Their safeword lets go too."),
+        h("div", { style: { marginTop: "6px" } }, rm.map((x) => btn("Let go of " + x.name, () => this.ask("reins off " + x.mn, true))))
+      ));
+      for (const a of this.asks) out.push(h(
+        "div",
+        { class: "fhc-box ask" },
+        h("div", null, a.text),
+        h(
+          "div",
+          { style: { marginTop: "8px" } },
+          btn("Yes", () => {
+            this.asks = this.asks.filter((x) => x !== a);
+            this.ask("yes", true);
+          }, true),
+          btn("No", () => {
+            this.asks = this.asks.filter((x) => x !== a);
+            this.ask("no", true);
+          })
+        )
+      ));
+      return out;
+    }
+    // drag the corner grip: the panel grows or shrinks from its top-left corner, and remembers the size
+    resize(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const r = this.el.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+      Object.assign(this.el.style, { left: r.left + "px", top: r.top + "px", right: "auto", bottom: "auto" });
+      const move = (ev) => {
+        const w = Math.max(300, Math.min(window.innerWidth - r.left - 4, r.width + ev.clientX - x0));
+        const hh = Math.max(300, Math.min(window.innerHeight - r.top - 4, r.height + ev.clientY - y0));
+        Object.assign(this.el.style, { width: w + "px", height: hh + "px" });
+      };
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        const b = this.el.getBoundingClientRect();
+        this.prefs.size = { w: Math.round(b.width), h: Math.round(b.height) };
+        this.prefs.pos = { x: Math.round(b.left), y: Math.round(b.top) };
+        savePrefs(this.prefs);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    }
+    drag(e) {
+      if (e.target.closest("button") || this.prefs.full) return;
+      const r = this.el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      const move = (ev) => Object.assign(this.el.style, { left: this.clampX(ev.clientX - dx, 120) + "px", top: this.clampY(ev.clientY - dy, 60) + "px", right: "auto", bottom: "auto" });
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        const b = this.el.getBoundingClientRect();
+        this.prefs.pos = { x: Math.round(b.left), y: Math.round(b.top) };
+        savePrefs(this.prefs);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    }
+  };
+  function touchScreen() {
+    try {
+      return window.matchMedia("(pointer: coarse)").matches;
+    } catch (e) {
+      return false;
+    }
+  }
+  function safeRender(tab, ctx5) {
+    try {
+      return tab.render(ctx5);
+    } catch (e) {
+      console.warn("[Farmhand Companion]", e);
+      return h("div", { class: "fhc-box alert" }, "This tab hit a snag. The rest of the panel still works.");
+    }
+  }
+
+  // extension/src/statue.js
+  var W21 = window;
   var MATS = ["stone", "porcelain", "gold", "latex", "marble", "bronze"];
   var TURN = /^(BodyUpper|BodyLower|ArmsLeft|ArmsRight|HandsLeft|HandsRight|Head|Nipples|Pussy|Mouth|BodyMarkings)$/;
   var HAIR = /^(HairFront|HairBack|Eyebrows)$/;
@@ -29279,7 +29585,7 @@ wake: any
     if (seg[0] === "Override") seg.splice(0, 2);
     return seg[0] || "";
   };
-  var onBot4 = () => !!(W20.Player && W20.Player.MemberNumber === BOT_MEMBER);
+  var onBot4 = () => !!(W21.Player && W21.Player.MemberNumber === BOT_MEMBER);
   var others3 = /* @__PURE__ */ new Map();
   var RAMPS = {
     stone: [[0, 40, 38, 36], [0.45, 96, 92, 88], [0.8, 150, 145, 138], [0.92, 172, 167, 159], [1, 200, 195, 187]],
@@ -29333,7 +29639,7 @@ wake: any
     const ink2 = how === "ink";
     const w = img2.naturalWidth || img2.width, h2 = img2.naturalHeight || img2.height;
     if (!w || !h2) return null;
-    const c = W20.document.createElement("canvas");
+    const c = W21.document.createElement("canvas");
     c.width = w;
     c.height = h2;
     const g = c.getContext("2d", { willReadFrequently: true });
@@ -29419,7 +29725,7 @@ wake: any
   function imgOf(src) {
     let im = imgs2.get(src);
     if (!im) {
-      im = new W20.Image();
+      im = new W21.Image();
       im.crossOrigin = "anonymous";
       im.onload = () => redrawAll(400);
       im.src = src;
@@ -29460,7 +29766,7 @@ wake: any
   }
   function mineNow() {
     try {
-      const D = W20.FarmhandDispensary, d = D && typeof D.dose === "function" ? D.dose("statue") : null;
+      const D = W21.FarmhandDispensary, d = D && typeof D.dose === "function" ? D.dose("statue") : null;
       return d ? { mat: MATS.includes(d.p) ? d.p : "stone", left: d.left } : null;
     } catch (e) {
       return null;
@@ -29468,7 +29774,7 @@ wake: any
   }
   function statueOf(C2) {
     if (!C2 || onBot4()) return null;
-    if (C2 === W20.Player || typeof C2.IsPlayer === "function" && C2.IsPlayer()) {
+    if (C2 === W21.Player || typeof C2.IsPlayer === "function" && C2.IsPlayer()) {
       const m = mineNow();
       return m ? m.mat : null;
     }
@@ -29480,7 +29786,7 @@ wake: any
     }
     return o.mat;
   }
-  var charOf5 = (mn) => Array.isArray(W20.ChatRoomCharacter) ? W20.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
+  var charOf5 = (mn) => Array.isArray(W21.ChatRoomCharacter) ? W21.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
   var redrawT = /* @__PURE__ */ new Map();
   function redrawC(C2, soon) {
     if (!C2) return;
@@ -29488,15 +29794,15 @@ wake: any
     clearTimeout(redrawT.get(key3));
     redrawT.set(key3, setTimeout(() => {
       try {
-        if (typeof W20.CharacterLoadCanvas === "function") W20.CharacterLoadCanvas(C2);
+        if (typeof W21.CharacterLoadCanvas === "function") W21.CharacterLoadCanvas(C2);
       } catch (e) {
         warnSome("[Farmhand Companion] statue redraw:", e);
       }
     }, soon || 0));
   }
   function redrawAll(soon) {
-    for (const C2 of W20.ChatRoomCharacter || []) if (statueOf(C2)) redrawC(C2, soon);
-    if (W20.Player && statueOf(W20.Player) && !(W20.ChatRoomCharacter || []).includes(W20.Player)) redrawC(W20.Player, soon);
+    for (const C2 of W21.ChatRoomCharacter || []) if (statueOf(C2)) redrawC(C2, soon);
+    if (W21.Player && statueOf(W21.Player) && !(W21.ChatRoomCharacter || []).includes(W21.Player)) redrawC(W21.Player, soon);
   }
   function kindOf3(src) {
     if (typeof src === "string") {
@@ -29555,7 +29861,7 @@ wake: any
       hooked4 = false;
     }
   }
-  W20.__farmInkTint = (C2, src, x, y) => {
+  W21.__farmInkTint = (C2, src, x, y) => {
     const mat = statueOf(C2);
     if (!mat) return void 0;
     try {
@@ -29566,7 +29872,7 @@ wake: any
   };
   var send3 = (type, data) => {
     try {
-      if (W20.ServerSend && (!W20.ServerPlayerIsInChatRoom || W20.ServerPlayerIsInChatRoom())) W20.ServerSend("ChatRoomChat", makeMsg(type, data));
+      if (W21.ServerSend && (!W21.ServerPlayerIsInChatRoom || W21.ServerPlayerIsInChatRoom())) W21.ServerSend("ChatRoomChat", makeMsg(type, data));
     } catch (e) {
     }
   };
@@ -29584,13 +29890,13 @@ wake: any
     const sig2 = (mineNow() || {}).mat || "";
     if (sig2 === told) return false;
     tell3("change");
-    redrawC(W20.Player, 0);
+    redrawC(W21.Player, 0);
     if (!sig2 && !others3.size) forget3();
     return true;
   }
   function onStatueMsg(m) {
     const mn = m.from;
-    if (!mn || W20.Player && mn === W20.Player.MemberNumber || onBot4()) return;
+    if (!mn || W21.Player && mn === W21.Player.MemberNumber || onBot4()) return;
     if (m.type === "statueAsk") {
       if (mineNow()) setTimeout(() => tell3("ask"), 300 + Math.random() * 1500);
       return;
@@ -29625,10 +29931,10 @@ wake: any
       }
     }, 5e3);
   }
-  if (W20.__FARMHAND_TEST__) W20.__statue = { inMaterial, statueOf, others: others3, kindOf: kindOf3, turnedOf };
+  if (W21.__FARMHAND_TEST__) W21.__statue = { inMaterial, statueOf, others: others3, kindOf: kindOf3, turnedOf };
 
   // extension/src/homeward.js
-  var W21 = window;
+  var W22 = window;
   var KEY5 = "fhc-home";
   var WARN_S = 30;
   var SAFE_MIN = 30;
@@ -29660,9 +29966,9 @@ wake: any
     const d = new Date(t);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   };
-  var loggedIn = () => !!(W21.Player && W21.Player.MemberNumber) && W21.CurrentScreen !== "Login" && W21.CurrentScreen !== "Relog";
-  var inRoom2 = () => W21.CurrentScreen === "ChatRoom" && !!W21.ChatRoomData;
-  var atFarm = (h2) => inRoom2() && !!h2 && String(W21.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
+  var loggedIn = () => !!(W22.Player && W22.Player.MemberNumber) && W22.CurrentScreen !== "Login" && W22.CurrentScreen !== "Relog";
+  var inRoom2 = () => W22.CurrentScreen === "ChatRoom" && !!W22.ChatRoomData;
+  var atFarm = (h2) => inRoom2() && !!h2 && String(W22.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
   function tell4(text3) {
     try {
       if (inRoom2() && deps.say) {
@@ -29672,7 +29978,7 @@ wake: any
     } catch (e) {
     }
     try {
-      if (typeof W21.ServerShowBeep === "function") W21.ServerShowBeep(text3, 8e3, { silent: false });
+      if (typeof W22.ServerShowBeep === "function") W22.ServerShowBeep(text3, 8e3, { silent: false });
     } catch (e) {
     }
   }
@@ -29744,15 +30050,15 @@ wake: any
     try {
       tell4("\u{1F9ED} Home to the farm you go, sugar.");
       try {
-        if (typeof W21.ServerPlayerIsInChatRoom === "function" && W21.ServerPlayerIsInChatRoom() && typeof W21.ChatRoomLeave === "function") W21.ChatRoomLeave(true);
+        if (typeof W22.ServerPlayerIsInChatRoom === "function" && W22.ServerPlayerIsInChatRoom() && typeof W22.ChatRoomLeave === "function") W22.ChatRoomLeave(true);
       } catch (e) {
       }
-      if (typeof W21.ChatSearchStart === "function") await W21.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
-      for (let i = 0; i < 20 && W21.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
+      if (typeof W22.ChatSearchStart === "function") await W22.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      for (let i = 0; i < 20 && W22.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
       let res = null;
-      if (typeof W21.ServerRoomJoin === "function") res = await W21.ServerRoomJoin(h2.room);
+      if (typeof W22.ServerRoomJoin === "function") res = await W22.ServerRoomJoin(h2.room);
       else {
-        W21.ServerSend("ChatRoomJoin", { Name: h2.room });
+        W22.ServerSend("ChatRoomJoin", { Name: h2.room });
         res = null;
       }
       const err = res && res.error ? String(res.error.message || res.error) : "";
@@ -29775,8 +30081,8 @@ wake: any
     walking = true;
     try {
       tell4("\u{1F9ED} The farm girl walks you out to the gate, sugar. Half an hour: back by " + clock3(h2.until) + ", or she whistles you home.");
-      if (typeof W21.ChatRoomLeave === "function") W21.ChatRoomLeave(true);
-      if (typeof W21.ChatSearchStart === "function") await W21.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      if (typeof W22.ChatRoomLeave === "function") W22.ChatRoomLeave(true);
+      if (typeof W22.ChatSearchStart === "function") await W22.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
     } catch (e) {
       console.warn("[Farmhand Companion] walkin' out:", e);
     } finally {
@@ -29802,7 +30108,7 @@ wake: any
       return;
     }
     if (retryAt > now2) return;
-    if (BUSY.has(String(W21.CurrentScreen || ""))) {
+    if (BUSY.has(String(W22.CurrentScreen || ""))) {
       if (!busySince) busySince = now2;
       if (now2 - busySince < BUSY_MAX) return;
     } else busySince = 0;
@@ -29890,7 +30196,7 @@ wake: any
   }
 
   // extension/src/chatlog.js
-  var W22 = window;
+  var W23 = window;
   var KEY6 = "farmhand-chatlog";
   var MAX3 = 1500;
   var CHUNK = 6e3;
@@ -29902,7 +30208,7 @@ wake: any
   var saveT = null;
   var recent = /* @__PURE__ */ new Map();
   try {
-    const v = JSON.parse(W22.localStorage.getItem(KEY6));
+    const v = JSON.parse(W23.localStorage.getItem(KEY6));
     if (Array.isArray(v)) rows2 = v.slice(-MAX3);
   } catch (e) {
     rows2 = [];
@@ -29911,7 +30217,7 @@ wake: any
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       try {
-        W22.localStorage.setItem(KEY6, JSON.stringify(rows2));
+        W23.localStorage.setItem(KEY6, JSON.stringify(rows2));
       } catch (e) {
         rows2 = rows2.slice(-300);
       }
@@ -29939,7 +30245,7 @@ wake: any
     }
   }
   function flush2() {
-    if (!on2() || !rows2.length || !botHere() || typeof W22.ServerSend !== "function") return;
+    if (!on2() || !rows2.length || !botHere() || typeof W23.ServerSend !== "function") return;
     let sent2 = 0;
     for (let part = 0; part < 4 && rows2.length; part++) {
       const batch = [];
@@ -29951,7 +30257,7 @@ wake: any
         size2 += s;
       }
       try {
-        W22.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
+        W23.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
         sent2 += batch.length;
       } catch (e) {
         rows2 = batch.concat(rows2);
@@ -30015,7 +30321,7 @@ wake: any
   }
 
   // extension/src/keys.js
-  var W23 = window;
+  var W24 = window;
   var KEY7 = "fhc-wards";
   var wards = {};
   var loadWards = () => {
@@ -30033,14 +30339,14 @@ wake: any
     } catch (e) {
     }
   };
-  var me4 = () => W23.Player && W23.Player.MemberNumber || 0;
-  var here = (mn) => (W23.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
+  var me4 = () => W24.Player && W24.Player.MemberNumber || 0;
+  var here = (mn) => (W24.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
   var say3 = () => {
   };
   function sendTo(mn, data) {
     try {
-      if (here(mn) && typeof W23.ServerSend === "function") {
-        W23.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
+      if (here(mn) && typeof W24.ServerSend === "function") {
+        W24.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
         return true;
       }
     } catch (e) {
@@ -30051,9 +30357,9 @@ wake: any
   function keyDo(mn, what) {
     if (sendTo(mn, { do: what })) return "in the room";
     try {
-      if (typeof W23.ServerSend !== "function") return null;
-      const nm = W23.Player && (W23.Player.Nickname || W23.Player.Name) || "Your keyholder";
-      W23.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS2[what] + ". [fd:" + what + "]" });
+      if (typeof W24.ServerSend !== "function") return null;
+      const nm = W24.Player && (W24.Player.Nickname || W24.Player.Name) || "Your keyholder";
+      W24.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS2[what] + ". [fd:" + what + "]" });
       return "by beep";
     } catch (e) {
       return null;
@@ -30129,9 +30435,9 @@ wake: any
   }
   function initKeys(sayLocal) {
     say3 = sayLocal;
-    if (typeof W23.CommandCombine === "function") {
+    if (typeof W24.CommandCombine === "function") {
       try {
-        W23.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
+        W24.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
       } catch (e) {
       }
     }
@@ -30276,19 +30582,19 @@ wake: any
   }
 
   // extension/src/trophies.js
-  var W24 = window;
+  var W25 = window;
   var WEEK2 = 7 * 864e5;
-  var key2 = () => "farm-trophies-" + (W24.Player && W24.Player.MemberNumber || 0);
+  var key2 = () => "farm-trophies-" + (W25.Player && W25.Player.MemberNumber || 0);
   function seen2() {
     try {
-      return JSON.parse(W24.localStorage.getItem(key2())) || {};
+      return JSON.parse(W25.localStorage.getItem(key2())) || {};
     } catch (e) {
       return {};
     }
   }
   function keep2(o) {
     try {
-      W24.localStorage.setItem(key2(), JSON.stringify(o));
+      W25.localStorage.setItem(key2(), JSON.stringify(o));
     } catch (e) {
     }
   }
@@ -30314,7 +30620,7 @@ wake: any
     s[String(id)] = "done";
     keep2(s);
   }
-  var ink = () => W24.__farmInk && typeof W24.__farmInk.trophyWear === "function" ? W24.__farmInk : null;
+  var ink = () => W25.__farmInk && typeof W25.__farmInk.trophyWear === "function" ? W25.__farmInk : null;
   function trophyWear2(t, slot) {
     const I2 = ink();
     if (!I2) return { ok: false, why: "the ink slots haven't loaded yet (reload the page if it stays like this)" };
@@ -30343,7 +30649,7 @@ wake: any
   }
 
   // extension/src/cues.js
-  var W25 = window;
+  var W26 = window;
   var ctx4 = null;
   function initCues(c) {
     ctx4 = c;
@@ -30363,15 +30669,15 @@ wake: any
     ink: ctx4.panel.prefs.ink ? void 0 : true,
     strip: ctx4.panel.prefs.strip ? void 0 : true
   });
-  var mapOn = () => typeof W25.ChatRoomMapViewIsActive === "function" && W25.ChatRoomMapViewIsActive() && W25.Player && W25.Player.MapData && W25.Player.MapData.Pos;
-  var others4 = () => (W25.ChatRoomCharacter || []).filter((c) => c && c.MemberNumber !== (W25.Player && W25.Player.MemberNumber));
+  var mapOn = () => typeof W26.ChatRoomMapViewIsActive === "function" && W26.ChatRoomMapViewIsActive() && W26.Player && W26.Player.MapData && W26.Player.MapData.Pos;
+  var others4 = () => (W26.ChatRoomCharacter || []).filter((c) => c && c.MemberNumber !== (W26.Player && W26.Player.MemberNumber));
   var lastSight = "";
   function sightTick() {
     try {
-      if (W25.CurrentScreen !== "ChatRoom" || !mapOn() || typeof W25.ChatRoomMapViewCharacterIsVisible !== "function") return;
-      const see = others4().filter((c) => W25.ChatRoomMapViewCharacterIsVisible(c)).map((c) => c.MemberNumber).sort();
-      const hear = others4().filter((c) => typeof W25.ChatRoomMapViewCharacterIsHearable === "function" && W25.ChatRoomMapViewCharacterIsHearable(c)).map((c) => c.MemberNumber).sort();
-      const LS2 = W25.Player && W25.Player.LSCG, S4 = LS2 && LS2.SplatterModule;
+      if (W26.CurrentScreen !== "ChatRoom" || !mapOn() || typeof W26.ChatRoomMapViewCharacterIsVisible !== "function") return;
+      const see = others4().filter((c) => W26.ChatRoomMapViewCharacterIsVisible(c)).map((c) => c.MemberNumber).sort();
+      const hear = others4().filter((c) => typeof W26.ChatRoomMapViewCharacterIsHearable === "function" && W26.ChatRoomMapViewCharacterIsHearable(c)).map((c) => c.MemberNumber).sort();
+      const LS2 = W26.Player && W26.Player.LSCG, S4 = LS2 && LS2.SplatterModule;
       const splat = S4 ? !!(S4.enabled && S4.taker !== false && (!LS2.GlobalModule || LS2.GlobalModule.enabled !== false)) : void 0;
       const key3 = see.join(",") + "|" + hear.join(",") + "|" + splat;
       if (key3 === lastSight && Date.now() - (sightTick.at || 0) < 12e4) return;
@@ -30387,13 +30693,13 @@ wake: any
   var DIRS = [["North", 0, -1], ["South", 0, 1], ["West", -1, 0], ["East", 1, 0]];
   function canStep(x, y) {
     try {
-      return W25.ChatRoomMapViewCanEnterTile(x, y) > 0;
+      return W26.ChatRoomMapViewCanEnterTile(x, y) > 0;
     } catch (e) {
       return false;
     }
   }
   function findPath(from, to) {
-    const wide = W25.ChatRoomMapViewWidth || 40, high = W25.ChatRoomMapViewHeight || 40, key3 = (x, y) => x + "," + y;
+    const wide = W26.ChatRoomMapViewWidth || 40, high = W26.ChatRoomMapViewHeight || 40, key3 = (x, y) => x + "," + y;
     const goal = (x, y) => Math.max(Math.abs(x - to.X), Math.abs(y - to.Y)) <= (canStep(to.X, to.Y) ? 0 : 1);
     const prev = /* @__PURE__ */ new Map([[key3(from.X, from.Y), null]]), q2 = [[from.X, from.Y]];
     while (q2.length) {
@@ -30423,8 +30729,8 @@ wake: any
       if (walk && !walk.heel) walk = null;
       ctx4.toBot("leadNo", { id: m.id });
     };
-    if (!pref2("noLead") || !mapOn() || typeof W25.ChatRoomMapViewMove !== "function") return no();
-    const from = W25.Player.MapData.Pos, to = { X: m.X, Y: m.Y };
+    if (!pref2("noLead") || !mapOn() || typeof W26.ChatRoomMapViewMove !== "function") return no();
+    const from = W26.Player.MapData.Pos, to = { X: m.X, Y: m.Y };
     const path = findPath(from, to);
     if (!path) return no();
     if (!path.length) {
@@ -30443,7 +30749,7 @@ wake: any
     }
   }
   function stepWalk() {
-    const w = walk, p = W25.Player && W25.Player.MapData && W25.Player.MapData.Pos;
+    const w = walk, p = W26.Player && W26.Player.MapData && W26.Player.MapData.Pos;
     const end = (ok2) => {
       if (walk === w) walk = null;
       stepping = false;
@@ -30470,9 +30776,9 @@ wake: any
       if (!path) return end(false);
       Object.assign(w, { path, i: 0, stuck: Date.now(), retried: true });
     }
-    if (W25.ChatRoomMapViewMovement == null) {
+    if (W26.ChatRoomMapViewMovement == null) {
       try {
-        W25.ChatRoomMapViewMove(w.path[w.i]);
+        W26.ChatRoomMapViewMove(w.path[w.i]);
       } catch (e) {
       }
     }
@@ -30494,7 +30800,7 @@ wake: any
   }
   function heelTick() {
     try {
-      if (!heel || heel.hold || W25.CurrentScreen !== "ChatRoom" || !mapOn() || !pref2("noLead") || typeof W25.ChatRoomMapViewMove !== "function") return;
+      if (!heel || heel.hold || W26.CurrentScreen !== "ChatRoom" || !mapOn() || !pref2("noLead") || typeof W26.ChatRoomMapViewMove !== "function") return;
       if (heel.until && heel.until < Date.now()) {
         heel = null;
         return;
@@ -30506,7 +30812,7 @@ wake: any
         t.push({ X: lp.X, Y: lp.Y });
         if (t.length > 4) t.shift();
       }
-      const me5 = W25.Player.MapData.Pos;
+      const me5 = W26.Player.MapData.Pos;
       if (Math.max(Math.abs(me5.X - lp.X), Math.abs(me5.Y - lp.Y)) <= 1) {
         if (walk && walk.heel) walk = null;
         return;
@@ -30534,12 +30840,12 @@ wake: any
   };
   function face(m) {
     const f = FACES[m.mood];
-    if (!f || !pref2("noFace") || typeof W25.CharacterSetFacialExpression !== "function" || !W25.Player) return;
+    if (!f || !pref2("noFace") || typeof W26.CharacterSetFacialExpression !== "function" || !W26.Player) return;
     const secs = m.mood === "clear" ? null : Math.max(5, Math.min(1800, Number(m.secs) || 30));
     for (const [g, e] of Object.entries(f)) {
       try {
-        W25.CharacterSetFacialExpression(W25.Player, g, e, secs);
-        if (g === "Eyes") W25.CharacterSetFacialExpression(W25.Player, "Eyes2", e, secs);
+        W26.CharacterSetFacialExpression(W26.Player, g, e, secs);
+        if (g === "Eyes") W26.CharacterSetFacialExpression(W26.Player, "Eyes2", e, secs);
       } catch (e2) {
       }
     }
@@ -30588,35 +30894,35 @@ wake: any
   var QUIET = { stall: 0.35, latch: 0.35, unlatch: 0.35, pump: 0.4, machine: 0.4, inflate: 0.4, hiss: 0.4, buzz: 0.3, zap: 0.35, clamp: 0.45, softgate: 0.4 };
   function sound2(m) {
     const f = SOUNDS[m.name];
-    if (!f || !pref2("noSound") || typeof W25.AudioPlayInstantSound !== "function") return;
-    const vol = W25.Player && W25.Player.AudioSettings && W25.Player.AudioSettings.Volume || 0;
+    if (!f || !pref2("noSound") || typeof W26.AudioPlayInstantSound !== "function") return;
+    const vol = W26.Player && W26.Player.AudioSettings && W26.Player.AudioSettings.Volume || 0;
     try {
-      W25.AudioPlayInstantSound("Audio/" + f + ".mp3", vol * (QUIET[m.name] || 0.6));
+      W26.AudioPlayInstantSound("Audio/" + f + ".mp3", vol * (QUIET[m.name] || 0.6));
     } catch (e) {
     }
   }
   function trance(m) {
-    let el2 = W25.document.getElementById("fhc-trance");
+    let el2 = W26.document.getElementById("fhc-trance");
     const lvl = pref2("noTrance") ? Math.max(0, Math.min(3, Number(m.level) || 0)) : 0;
     if (!lvl) {
       if (el2) el2.remove();
       return;
     }
     if (!el2) {
-      el2 = W25.document.createElement("div");
+      el2 = W26.document.createElement("div");
       el2.id = "fhc-trance";
       el2.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9998;transition:opacity 4s;opacity:0;animation:fhcTrance 6s ease-in-out infinite";
-      if (!W25.document.getElementById("fhc-trance-css")) {
-        const s = W25.document.createElement("style");
+      if (!W26.document.getElementById("fhc-trance-css")) {
+        const s = W26.document.createElement("style");
         s.id = "fhc-trance-css";
         s.textContent = "@keyframes fhcTrance{0%,100%{filter:brightness(1)}50%{filter:brightness(0.85)}}";
-        W25.document.head.appendChild(s);
+        W26.document.head.appendChild(s);
       }
-      W25.document.body.appendChild(el2);
+      W26.document.body.appendChild(el2);
     }
     const edge = [0, 0.25, 0.45, 0.65][lvl], inner = [0, 55, 42, 30][lvl];
     el2.style.background = "radial-gradient(ellipse at center, transparent " + inner + "%, rgba(70,20,90," + edge + ") 100%)";
-    (W25.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => {
+    (W26.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => {
       el2.style.opacity = "1";
     });
   }
@@ -30688,13 +30994,13 @@ wake: any
   var recentFeel = [];
   function feelTick() {
     try {
-      if (!pref2("noFeelings") || W25.CurrentScreen !== "ChatRoom" || !W25.Player || !ctx4.panel.s || !ctx4.panel.s.onBooks) return;
+      if (!pref2("noFeelings") || W26.CurrentScreen !== "ChatRoom" || !W26.Player || !ctx4.panel.s || !ctx4.panel.s.onBooks) return;
       if (Date.now() < (feelTick.next || 0)) return;
       feelTick.next = Date.now() + (7 + Math.random() * 6) * 6e4;
-      const s = ctx4.panel.s, items = (W25.Player.Appearance || []).filter((x) => x && x.Asset && x.Asset.Group);
+      const s = ctx4.panel.s, items = (W26.Player.Appearance || []).filter((x) => x && x.Asset && x.Asset.Group);
       const grp = (g) => items.find((x) => x.Asset.Group.Name === g);
       const eff2 = (x) => [].concat(x.Property && x.Property.Effect || [], x.Asset.Effect || []);
-      const arousal = W25.Player.ArousalSettings && W25.Player.ArousalSettings.Progress || 0;
+      const arousal = W26.Player.ArousalSettings && W26.Player.ArousalSettings.Progress || 0;
       const kinds = [];
       if (grp("ItemButt")) kinds.push("plug");
       if (items.some((x) => eff2(x).includes("Chaste")) && arousal > 40) kinds.push("chaste");
@@ -30718,11 +31024,11 @@ wake: any
   function drawMarkers() {
     try {
       const s = ctx4.panel.s;
-      if (!s || !s.staff || !Array.isArray(s.herd) || !pref2("noMarkers") || !mapOn() || typeof W25.DrawText !== "function") return;
-      const R = W25.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R * 2 + 1), me5 = W25.Player.MapData.Pos;
+      if (!s || !s.staff || !Array.isArray(s.herd) || !pref2("noMarkers") || !mapOn() || typeof W26.DrawText !== "function") return;
+      const R = W26.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R * 2 + 1), me5 = W26.Player.MapData.Pos;
       for (const x of s.herd) {
-        const C2 = (W25.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
-        if (!C2 || !C2.MapData || !C2.MapData.Pos || !W25.ChatRoomMapViewCharacterIsVisible(C2)) continue;
+        const C2 = (W26.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
+        if (!C2 || !C2.MapData || !C2.MapData.Pos || !W26.ChatRoomMapViewCharacterIsVisible(C2)) continue;
         const tags = [];
         if (x.milk !== null && x.milk >= 75) tags.push(["M", "#7fa8c9"]);
         if (x.heat) tags.push(["H", "#d9534f"]);
@@ -30732,7 +31038,7 @@ wake: any
         if (!tags.length) continue;
         const sx = (C2.MapData.Pos.X - me5.X + R) * tile, sy = (C2.MapData.Pos.Y - me5.Y) * tile + R * tile;
         if (sx < 0 || sy < 0 || sx > 1e3 || sy > 1e3) continue;
-        tags.forEach(([t, col], i) => W25.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
+        tags.forEach(([t, col], i) => W26.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
       }
     } catch (e) {
     }
@@ -30749,11 +31055,11 @@ wake: any
   }
   function arouse(m) {
     try {
-      if (!stirOn() || !W25.Player || !W25.Player.ArousalSettings || typeof W25.ActivitySetArousal !== "function") return;
-      if (W25.Player.ArousalSettings.Active === "Inactive" || W25.Player.ArousalSettings.Active === "NoMeter") return;
-      const cur = Number(W25.Player.ArousalSettings.Progress) || 0, cap2 = Math.max(0, Math.min(deniedNow() ? 94 : 100, Number(m.cap) || 100));
+      if (!stirOn() || !W26.Player || !W26.Player.ArousalSettings || typeof W26.ActivitySetArousal !== "function") return;
+      if (W26.Player.ArousalSettings.Active === "Inactive" || W26.Player.ArousalSettings.Active === "NoMeter") return;
+      const cur = Number(W26.Player.ArousalSettings.Progress) || 0, cap2 = Math.max(0, Math.min(deniedNow() ? 94 : 100, Number(m.cap) || 100));
       const next = Math.max(0, Math.min(cap2, cur + (Number(m.add) || 0)));
-      if (next > cur || m.add < 0) W25.ActivitySetArousal(W25.Player, next);
+      if (next > cur || m.add < 0) W26.ActivitySetArousal(W26.Player, next);
     } catch (e) {
       console.warn("[Farmhand Companion] arouse:", e);
     }
@@ -30761,11 +31067,11 @@ wake: any
   var VIBE_MODE = ["Low", "Medium", "High", "Maximum"];
   var vibeWas = null;
   var vibeTimer = null;
-  var vibeToys = () => (W25.Player && Array.isArray(W25.Player.Appearance) ? W25.Player.Appearance : []).filter((it) => it && it.Asset && it.Asset.Group && it.Property && typeof it.Property.Intensity === "number" && !(it.Property.LockedBy && typeof W25.DialogCanUnlock === "function" && !W25.DialogCanUnlock(W25.Player, it)));
+  var vibeToys = () => (W26.Player && Array.isArray(W26.Player.Appearance) ? W26.Player.Appearance : []).filter((it) => it && it.Asset && it.Asset.Group && it.Property && typeof it.Property.Intensity === "number" && !(it.Property.LockedBy && typeof W26.DialogCanUnlock === "function" && !W26.DialogCanUnlock(W26.Player, it)));
   function vibePush(toys) {
-    if (typeof W25.CharacterRefresh === "function") W25.CharacterRefresh(W25.Player, false);
-    if (typeof W25.ChatRoomCharacterItemUpdate === "function") toys.forEach((it) => W25.ChatRoomCharacterItemUpdate(W25.Player, it.Asset.Group.Name));
-    else if (typeof W25.ChatRoomCharacterUpdate === "function") W25.ChatRoomCharacterUpdate(W25.Player);
+    if (typeof W26.CharacterRefresh === "function") W26.CharacterRefresh(W26.Player, false);
+    if (typeof W26.ChatRoomCharacterItemUpdate === "function") toys.forEach((it) => W26.ChatRoomCharacterItemUpdate(W26.Player, it.Asset.Group.Name));
+    else if (typeof W26.ChatRoomCharacterUpdate === "function") W26.ChatRoomCharacterUpdate(W26.Player);
   }
   function vibeSet(it, level2, mode) {
     it.Property.Intensity = level2;
@@ -30821,7 +31127,7 @@ wake: any
         const t = next(args);
         try {
           const f = slowFactor();
-          return t > 0 && f > 1 && !(typeof W25.ChatRoomMapViewHasSuperPowers === "function" && W25.ChatRoomMapViewHasSuperPowers()) ? t * f : t;
+          return t > 0 && f > 1 && !(typeof W26.ChatRoomMapViewHasSuperPowers === "function" && W26.ChatRoomMapViewHasSuperPowers()) ? t * f : t;
         } catch (e) {
           return t;
         }
@@ -31479,6 +31785,20 @@ wake: any
     },
     decline(o) {
       toBot("outfitAnswer", { answer: "declined", slot: o.slot });
+    },
+    // SUBMISSIONS (Dec 1): an outfit, a craft, a trap idea or lines, to the farm girl for the proprietors (submit.js,
+    // views/submit.js); and a proprietor tryin' a submitted outfit on (the Dashboard's 📬 Submissions)
+    submit(m) {
+      if (!botHere2()) return false;
+      if (!st.welcomed) hello();
+      toBot("submit", m);
+      st.panel.add("\u{1F4EC} Sent to the farm: " + (m.title || m.kind) + ". The proprietors look at every one before it's used.", "mine");
+      return true;
+    },
+    subWear(id) {
+      if (!botHere2()) return false;
+      toBot("subWear", { id: Number(id) || 0 });
+      return true;
     },
     // Say it: their words straight to the farm (or to staff) as a hidden message, so no gag, speech rule or trance
     // rewrites them on the way (Laynie, Oct 23: "speech impaired pets need a guaranteed way to be able to say what they need to say")

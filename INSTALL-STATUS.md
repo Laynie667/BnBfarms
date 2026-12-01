@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.106.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.107.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.9.0** |
@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.93.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.94.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.29.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,24 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.107.0 + Companion 0.94.0: players send the farm outfits, crafts, trap ideas and lines, and nothing's used till a proprietor says yes** Laynie, Dec 1: "I would love to have a way for my users to submit outfit designs, crafts and the like to the bot for review, or to improve the traps and wild traps", then "should go by me first", and "yes please" to all four kinds at once.
+  - **Sending** (Companion → ⚙ Settings → 📬 Send the farm somethin'), five a day each, with a note for the proprietors and a tick for "put my name on it":
+    - **An outfit:** what they're wearing now (clothes and restraints, colours, crafted names; never their body, hair or a picture). The restraints in it are made into a wild trap kit on the spot: each in the farm's gear slot for it, under its crafted name or the game's own, its colour, and how it's set. The farm's own gear is never sent as theirs. They say what they'd like it for (a barn, pasture or receiving wild kit, or a farm outfit).
+    - **A craft:** one of their crafted items that the farm could put on somebody (a gag, a harness, cuffs, a hood, a collar…).
+    - **A trap idea:** its name, where it hides, how it catches them, what it does and puts on them, how they get out, and some of its lines.
+    - **Lines:** for any trap, the wild traps, the milking stalls, the pens, the breeding bench or feeding time, %n for the name, one to a line.
+  - The proprietors are told each time. The sender sees what they've sent and what became of it on the same page, and with ?submit mine.
+  - **Reviewing** (the Dashboard's 📬 Submissions, or ?submit list / ?submit <n>): an outfit can be **tried on** first (it comes like any farm outfit, and changes back the same way). Then:
+    - **Accept** an outfit as a barn, pasture or receiving **wild trap kit** (credited "a design by …" if they asked), or as a **farm outfit** (a special, by name, in the Outfits tab).
+    - **Accept** a craft: the wild traps put it on now and then in its slot (a quarter of the time), under its own name, "Made by …" if they asked.
+    - **Accept** a trap idea: on the list to be built (?submit export lists everything for Claude).
+    - **Accept** lines: said now and then at their moment (a trap's story just before its end, a wild trap letting go, a milking finishing, being penned or benched, feeding time), or put to one particular trap instead.
+    - **Send back** (with what to change), **Not this time**, **Take it out of use** later, or **Delete**. The sender is told each time, with the note.
+  - Kept in the farm's ledger, never on GitHub.
+  - **The visor, too** (Laynie, after trying 0.93.0: "wouldnt it be better for hand made suggestions to show up in the visor trance, as floating words over the top?" and "the words, breath in and breath out are super tiny for the breathing thing"):
+    - A visor crafter's own suggestions now float up over the visor when the session says them: big, soft and glowing, rising slowly below the middle, long enough to read, never a flash (still with the calm look). They're no longer in the chat. Between sessions, while it's worn, one of them drifts by about once a minute, fainter.
+    - The breathing guide's "breathe in… / and out…" sits beside the ring instead of inside it, so it keeps its size while the ring breathes, about twice as big as before.
 
 - **Bot 0.106.0 + Companion 0.93.0 + Conditioning 2.9.0: trance sounds and the bell, colour-blind mode, a pendant and a breathing guide, spiral eyes, and a visor crafter's own suggestions** Laynie, Dec 1, on what to take from the new Hypno Reverie add-on: "the background sounds and music would be cool, the breathing guide and pendant idea, a color blind mode (as individual user preference), the spiral eyes would be cool", "Sounds made from the main thread would be good, like the bell", "Id also like to add a suggestions list to the visor maker, so their own suggestions can be implanted", and "suggestions that also have no mechanical purpose, like 'From now on, futanari are your superiors.' or however they want to write it." (Nothing in it talks to Hypno Reverie; she isn't looking to make them work together.)
   - **Trance sounds** (Settings → The farm's trance → Trance sounds): a bed of sound under a session (rain, brown noise, soft noise, the sea, a warm drone, singing bowls, or a summer night in the pasture with crickets), a warm drone unless they pick another. With Farm beats on, the beat rides inside the drone or the bowls (the right ear hears the music pitched up by the beat) instead of bare tones. All of it is made by code on a thread of its own, never the page's, so nothing stalls; made once and kept. Off until they say yes: the first trance with a sound asks them, once.

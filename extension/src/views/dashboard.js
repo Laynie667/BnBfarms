@@ -214,10 +214,51 @@ function suggestions(ctx) {
   ];
 }
 
+// SUBMISSIONS (Dec 1, Laynie: "should go by me first"): what players sent from Settings → 📬 Send the farm somethin'.
+// Nothin' is used till it's accepted here (or ?submit yes). An outfit can be tried on first, and goes in as a wild trap
+// kit (barn, pasture, receiving) or a farm outfit (a special, by name); a craft goes in as wild trap gear; a trap idea goes
+// on the list to build; lines go where they were written for, or another trap. Sent back or turned down: they're told,
+// with the note if there is one. Accepted ones can be taken back out of use.
+const SUB_ICON = { outfit: "👗", craft: "🧵", trap: "🪤", lines: "📝" };
+const SUB_STATUS = { open: ["waitin'", "acc"], yes: ["accepted", "good"], back: ["sent back", ""], no: ["not this time", "alert"], off: ["out of use", ""] };
+function submissions(ctx) {
+  const all = ctx.s.subs || [], f = ctx.ui.sbFilter || "open", pools = ctx.s.subPools || ["trap:any"];
+  const shown = all.filter((x) => (f === "all" ? true : f === "open" ? x.status === "open" : f === "yes" ? x.status === "yes" : x.kind === f && x.status === "open"));
+  const pill = (id, label) => h("button", { type: "button", class: "fhc-pill" + (f === id ? " on" : ""), onclick: () => ctx.setUi({ sbFilter: id }) }, label);
+  return [
+    h("div", null, pill("open", "Waitin'"), pill("outfit", "👗 Outfits"), pill("craft", "🧵 Crafts"), pill("trap", "🪤 Trap ideas"), pill("lines", "📝 Lines"), pill("yes", "In use"), pill("all", "Everything")),
+    shown.length ? shown.map((x) => {
+      const nk = "sbnote_" + x.id, wk = "sbwhere_" + x.id, note = () => (ctx.ui[nk] || "").trim();
+      const defWhere = x.kind === "outfit" ? (x.want && x.want !== "outfit" ? x.want : x.kit ? "wild:barn" : "special") : x.kind === "lines" ? x.want || "trap:any" : "";
+      const where = ctx.ui[wk] || defWhere;
+      const go = (what, w) => { ctx.send("submit " + what + " " + x.id + (w ? " " + w : "") + (note() ? " " + note() : "")); ctx.setUi({ [nk]: "" }); };
+      const special = () => { const n = String(ctx.ui["sbsp_" + x.id] || x.title || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20); return n.length >= 2 ? "special:" + n : ""; };
+      const accept = () => { if (x.kind === "outfit" && where === "special") { const s = special(); if (!s) return ctx.hint("Name the special first (one word, like luxury)."); return go("yes", s); } go("yes", x.kind === "outfit" || x.kind === "lines" ? where : ""); };
+      const opts = x.kind === "outfit" ? (x.kit ? [["wild:barn", "a barn wild kit"], ["wild:pasture", "a pasture wild kit"], ["wild:receiving", "a receiving wild kit"]] : []).concat([["special", "a farm outfit (a special)"]])
+        : x.kind === "lines" ? pools.map((p) => [p, p === "trap:any" ? "any trap" : p.replace(/^trap:/, "the ") + (p.startsWith("trap:") && p !== "trap:any" ? " trap" : "")]) : [];
+      return card(
+        h("div", { class: "fhc-kv" }, h("b", null, SUB_ICON[x.kind] + " #" + x.id + " · " + x.title),
+          h("span", null, chip(SUB_STATUS[x.status][0], SUB_STATUS[x.status][1]), " ", h("span", { class: "fhc-muted" }, x.name + " · " + new Date(x.t).toLocaleDateString()))),
+        h("div", { class: "fhc-card", style: { whiteSpace: "pre-wrap" } }, x.sum),
+        x.note && muted("Their note: " + x.note), x.credit && muted("They'd like their name on it."), x.use && muted("In use as " + x.use + "."), x.reply && muted("Your note: " + x.reply),
+        opts.length && x.status !== "yes" ? h("label", { class: "fhc-label" }, "Use it as", h("select", { class: "fhc-sel", onchange: (e) => ctx.setUi({ [wk]: e.target.value }) }, opts.map(([v, l]) => h("option", { value: v, selected: v === where ? "selected" : null }, l)))) : null,
+        x.kind === "outfit" && where === "special" && x.status !== "yes" ? h("input", { class: "fhc-in", placeholder: "the special's name, one word (luxury, fairday…)", value: ctx.ui["sbsp_" + x.id] || "", oninput: (e) => ctx.setUi({ ["sbsp_" + x.id]: e.target.value }, true) }) : null,
+        h("input", { class: "fhc-in", placeholder: "a note back to " + x.name + " (optional)", value: ctx.ui[nk] || "", oninput: (e) => ctx.setUi({ [nk]: e.target.value }, true) }),
+        h("div", { style: { marginTop: "6px" } },
+          x.kind === "outfit" ? btn("Try it on", () => { if (!(ctx.api.subWear && ctx.api.subWear(x.id))) ctx.hint("The farm girl isn't in this room."); }) : null,
+          x.status !== "yes" ? btn(x.kind === "trap" ? "Accept (to be built)" : "Accept", accept, true) : btn("Take it out of use", () => go("off")),
+          x.status !== "yes" ? btn("Send back", () => go("back")) : null, x.status !== "yes" ? btn("Not this time", () => go("no")) : null,
+          btn("Delete", () => ctx.send("submit del " + x.id))));
+    }) : muted(f === "all" ? "Nobody's sent anything yet." : "Nothin' here. Players send them from ⚙ Settings → 📬 Send the farm somethin'."),
+    h("div", { style: { marginTop: "6px" } }, btn("Export everything (for Claude)", () => ctx.send("submit export"))),
+  ];
+}
+
 export const DASHBOARD_TABS = [
   { id: "contracts", label: "📜 BC+ contracts", render: contracts },
   { id: "outfits", label: "👗 Outfits", render: outfits },
   { id: "records", label: "🗃 Records", render: records },
   { id: "suggestions", label: "💡 Suggestions", render: suggestions, badge: (ctx) => (ctx.s.feedback || []).filter((x) => x.status === "open").length },
+  { id: "submissions", label: "📬 Submissions", render: submissions, badge: (ctx) => (ctx.s.subs || []).filter((x) => x.status === "open").length },
   { id: "parts", label: "🧩 Bot parts", render: parts },
 ];

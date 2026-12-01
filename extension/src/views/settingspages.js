@@ -22,6 +22,7 @@ import { lscgTodo, hangons, beliefsHeld } from "../trance.js";
 import { visorMakerCards, visorHolds } from "../visor.js";
 import { BEDS, BED_NAMES, BELLS, BELL_NAMES, ring, bedOn, bedOff, bedNow, soundOn } from "../hypsound.js";
 import { CB_MODES, CB_NAMES, CB_LONG } from "../cbmode.js";
+import { submitPage } from "./submit.js";
 
 // the farm switches by what they're about (the commands and words are SWITCH_INFO's, livestock.js)
 const pick = (...ids) => ids.map((id) => SWITCH_INFO.find((x) => x[0] === id)).filter(Boolean);
@@ -236,6 +237,7 @@ export const SETTINGS_PAGES = [
   { id: "body", label: "🪞 Body and look", render: bodyPage },
   { id: "gear", label: "⛓ Gear and marks", render: gearPage },
   { id: "visor", label: "🌀 Visor maker", render: (ctx) => visorMakerCards(ctx) },   // the farm's visor (visor.js, Nov 25)
+  { id: "submit", label: "📬 Send the farm somethin'", render: (ctx) => submitPage(ctx) },   // outfits, crafts, trap ideas, lines (views/submit.js, Dec 1)
   { id: "messages", label: "💬 Messages", render: messagesPage },
   { id: "privacy", label: "🔒 Privacy and record", render: privacyPage },
   // staff only: on call and the ECHS card (Staff panel tabs till Nov 4). Zones stayed on the Staff panel: drawin' one

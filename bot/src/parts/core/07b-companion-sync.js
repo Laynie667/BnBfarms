@@ -139,6 +139,7 @@
       s.at = now;
       if (isStaff(mn) && !downed) Object.assign(s, staffStateFor(mn));
       const mods = addonStateFor(mn); if (mods) s.mods = mods;
+      if (!isProprietor(mn)) { try { const x = subsState(mn); if (x && x.mine) s.subsMine = x.mine; } catch(e){ /* only their submissions */ } }   // (what they've sent, and what became of it)
       const ac = addonCommandGroups(mn); if (ac.length) s.addonCmds = ac;   // the Guides tab lists these too   // add-on cards for the "Farm extras" tab
       if (isProprietor(mn) && !downed){   // the Dashboard's outfit slots (no outfit data, just what's there)
         outfitsLedger();
@@ -146,6 +147,7 @@
         s.outfitRules = Object.assign({}, L.outfitRules);
         // the suggestion box, newest first (the Dashboard's Suggestions tab; 10q-feedback.js)
         s.feedback = fbLedger().slice(-60).reverse().map(f => ({ id: f.id, t: f.t, name: f.name, mn: f.mn, kind: f.kind, text: f.text, why: f.why || "", status: f.status, note: f.note || "" }));
+        part("submissions", () => { const x = subsState(mn); if (x) { s.subs = x.all; s.subPools = x.pools; } });   // (the Dashboard's 📬 Submissions: 10q2-submissions.js)
         // the Dashboard's 🧩 Bot parts tab: each part and its version (a private one only to its own people), and the week's feats
         part("bot parts", () => { s.botParts = addonPartsFor(mn); s.featsWeek = featsWeekFor(); });
       }

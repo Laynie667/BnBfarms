@@ -556,6 +556,8 @@
     if (m.type === "roamSpent"){ try { roamSpent(mn, m); } catch(e){ warn("roam:", e); } return; }   // a pass their Companion kept while they were away (homeward.js)
     if (m.type === "bodyFarmAsk"){ farmLookAsk(mn, m); return; }
     if (m.type === "outfitSave"){ saveOutfit(mn, m); return; }
+    if (m.type === "submit"){ try { subFrom(mn, m); } catch(e){ warn("submit:", e); } return; }    // an outfit, a craft, a trap idea or lines for the proprietors (10q2-submissions.js)
+    if (m.type === "subWear"){ try { subWear(mn, m); } catch(e){ warn("sub wear:", e); } return; }   // a proprietor tries a submitted outfit on
     if (m.type === "outfitAnswer"){ outfitAnswer(mn, m); return; }
     if (m.type === "say"){ companionSaid(mn, m); return; }
     if (m.type === "gearFreed"){ try { wildGearFreed(mn, m); } catch(e){ warn("gear freed:", e); } return; }   // somebody else took off what a wild trap left (10z8-wild-traps.js)

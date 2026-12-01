@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.106.0
+// @version      0.107.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3232,8 +3232,8 @@ GOOD TO KNOW
   ];
 
   // bot/src/version.js
-  var VERSION = "0.106.0";
-  var COMPANION_VERSION = "0.93.0";
+  var VERSION = "0.107.0";
+  var COMPANION_VERSION = "0.94.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -4190,6 +4190,8 @@ GOOD TO KNOW
       FEEDBACK_PER_DAY: 10,
       FEEDBACK_MAX: 800,
       // the suggestion box: how many a person can send a day, and how long each can be
+      SUBMIT_PER_DAY: 5,
+      // outfits, crafts, trap ideas and lines a person can send a day (10q2-submissions.js)
       CONTRACT_GRACE_H: 48,
       // a new approval (stock, guests) has this long to sign a farm contract, or comes off the books
       AWAY_H: 3,
@@ -6476,6 +6478,22 @@ GOOD TO KNOW
         saveOutfit(mn, m);
         return;
       }
+      if (m.type === "submit") {
+        try {
+          subFrom(mn, m);
+        } catch (e) {
+          warn("submit:", e);
+        }
+        return;
+      }
+      if (m.type === "subWear") {
+        try {
+          subWear(mn, m);
+        } catch (e) {
+          warn("sub wear:", e);
+        }
+        return;
+      }
       if (m.type === "outfitAnswer") {
         outfitAnswer(mn, m);
         return;
@@ -7004,6 +7022,13 @@ GOOD TO KNOW
         if (isStaff(mn) && !downed) Object.assign(s, staffStateFor(mn));
         const mods = addonStateFor(mn);
         if (mods) s.mods = mods;
+        if (!isProprietor(mn)) {
+          try {
+            const x = subsState(mn);
+            if (x && x.mine) s.subsMine = x.mine;
+          } catch (e) {
+          }
+        }
         const ac = addonCommandGroups(mn);
         if (ac.length) s.addonCmds = ac;
         if (isProprietor(mn) && !downed) {
@@ -7012,6 +7037,13 @@ GOOD TO KNOW
           for (const [k, o] of Object.entries(L2.outfits)) s.outfits[k] = { items: o.items, locks: o.locks, at: o.at };
           s.outfitRules = Object.assign({}, L2.outfitRules);
           s.feedback = fbLedger().slice(-60).reverse().map((f) => ({ id: f.id, t: f.t, name: f.name, mn: f.mn, kind: f.kind, text: f.text, why: f.why || "", status: f.status, note: f.note || "" }));
+          part("submissions", () => {
+            const x = subsState(mn);
+            if (x) {
+              s.subs = x.all;
+              s.subPools = x.pools;
+            }
+          });
           part("bot parts", () => {
             s.botParts = addonPartsFor(mn);
             s.featsWeek = featsWeekFor();
@@ -8395,6 +8427,10 @@ GOOD TO KNOW
             } catch (e) {
               warn("milked:", e);
             }
+          }
+          try {
+            subSay("milking", mn);
+          } catch (e) {
           }
           const R = CFG.PROD.STALL_REST_MIN;
           p.stallRest = now + (R[0] + Math.random() * (R[1] - R[0])) * 6e4;
@@ -9953,6 +9989,10 @@ GOOD TO KNOW
         for (const m of stock) sound(m, "bell");
         announce("\u{1F514} Soo-eee! Feedin' time" + (w.indoors ? ", in the barn on account of the weather" : " at the trough") + ". Come and get it, sweeties!");
         if (pt) for (const m of stock) teleport(m, pt, false);
+        try {
+          if (stock.length) subSay("feeding", stock[Math.floor(Math.random() * stock.length)]);
+        } catch (e) {
+        }
       }
       const cur = inCurfew();
       if (cur !== !!L2.life.curfewActive) {
@@ -10585,7 +10625,7 @@ GOOD TO KNOW
             saveLedger();
           }
         }
-        if (onMap(mn)) emote("\u{1F457} " + plainName(mn) + " changes into " + (String(m.slot || "").startsWith("uniform:") ? "their farm uniform" : /^farm:/.test(String(m.slot || "")) && farmName(String(m.slot)) ? "the " + farmName(String(m.slot)) : "their farm outfit") + (m.locks ? ", and the padlocks click shut" : "") + ".");
+        if (onMap(mn)) emote("\u{1F457} " + plainName(mn) + (String(m.slot || "").startsWith("sub:") ? " tries on an outfit somebody sent the farm" : " changes into " + (String(m.slot || "").startsWith("uniform:") ? "their farm uniform" : /^farm:/.test(String(m.slot || "")) && farmName(String(m.slot)) ? "the " + farmName(String(m.slot)) : "their farm outfit")) + (m.locks ? ", and the padlocks click shut" : "") + ".");
       } else if (m.answer === "declined") audit(mn, "OUTFIT_DECLINED", String(m.slot || ""));
       else if (m.answer === "back") audit(mn, "OUTFIT_BACK", "");
       else if (m.answer === "failed") {
@@ -14175,6 +14215,10 @@ GOOD TO KNOW
       saveLedger();
       audit(by || CFG.BOT_MEMBER, "PEN", mn + " " + name + " " + mins + "m");
       if (onMap(mn)) teleport(mn, { X: s.X, Y: s.Y }, true);
+      try {
+        if (where !== "milking") subSay("pen", mn);
+      } catch (e) {
+      }
       tell(mn, (where === "milking" ? "\u{1F95B} Strapped into the milkin' stall" : "\u{1F6A7} Penned up at " + name) + " for " + mins + " minutes, sugar. Wander off and I'll fetch you right back. Your safeword opens the gate.");
       return name;
     }
@@ -14693,6 +14737,12 @@ GOOD TO KNOW
       later(() => {
         if (benchedNow(mn)) emote("\u{1FAB5} " + benchFill(benchLine("on", BENCH_LINES.on), { t: plainName(mn) }), mn);
       }, 2500);
+      later(() => {
+        try {
+          if (benchedNow(mn)) subSay("bench", mn);
+        } catch (e) {
+        }
+      }, 3500);
       tell(mn, "\u{1FAB5} You're on the use bench for " + mins + " minutes, sugar" + (by && by !== CFG.BOT_MEMBER && by !== mn ? ", courtesy of " + plainName(by) : "") + ". Anybody standin' by can use you. Wander off and I'll strap you back down. Your safeword (or ?bench off) ends it right away.");
       syncCompanions(true);
       return name;
@@ -15318,6 +15368,287 @@ GOOD TO KNOW
       R("\u{1F4EC} #" + id + " is " + FB_STATUS[f.status] + (f.status !== "open" ? ", and " + f.name + " has been told" : "") + ".");
     }
     addCommand("feedback suggest idea bug meh more", { topic: "feedback", private: true, words: true, run: (c) => feedbackCommand(c.cmd, c.sender, c.args, c.rest, c.R) });
+    const SUB_KINDS = { outfit: "\u{1F457}", craft: "\u{1F9F5}", trap: "\u{1FAA4}", lines: "\u{1F4DD}" };
+    const SUB_STATUS = { open: "waitin'", yes: "accepted \u2705", back: "sent back for changes", no: "not this time", off: "taken out of use" };
+    const SUB_AREAS = ["barn", "pasture", "receiving"];
+    const SUB_SLOTS = ["plug", "dildo", "belt", "cups", "leash", "gag", "gag2", "funnel", "lips", "arms", "ropeArms", "legs", "feet", "ropeFeet", "torso", "tag", "gloves", "socks", "suit", "suitLower", "bra", "hat", "boots", "device", "hood", "mitts", "hands", "chestbra", "ears", "horns", "tail", "cloak", "collar", "blind", "earplugs", "nose", "addon"];
+    const SUB_POOLS = { "trap:any": "any trap, as it lets go", wild: "the wild traps", milking: "the milkin' stalls", pen: "the pens", bench: "the breedin' bench", feeding: "feedin' time" };
+    const SUB_GEAR_CHANCE = 0.25, SUB_LINE_CHANCE = { trap: 0.5, wild: 0.4, milking: 0.3, pen: 0.4, bench: 0.4, feeding: 0.5 };
+    const subStr = (s, n) => String(s == null ? "" : s).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
+    function subsLedger() {
+      L2.subs = L2.subs || [];
+      L2.subSeq = L2.subSeq || 0;
+      L2.subKits = L2.subKits || {};
+      L2.subGear = L2.subGear || [];
+      L2.subLines = L2.subLines || {};
+      return L2.subs;
+    }
+    function subTrapKinds() {
+      const out = /* @__PURE__ */ new Set();
+      try {
+        for (const k of Object.keys(TRAP_KINDS)) out.add(k);
+      } catch (e) {
+      }
+      try {
+        for (const k of Object.keys(MORE_TRAPS)) out.add(k);
+      } catch (e) {
+      }
+      return Array.from(out).sort();
+    }
+    const subPoolOk = (p) => !!SUB_POOLS[p] || /^trap:[a-z0-9_-]{2,30}$/.test(p) && subTrapKinds().includes(p.slice(5));
+    function subPoolName(p) {
+      return SUB_POOLS[p] || (p.startsWith("trap:") ? "the " + p.slice(5) + " trap" : p);
+    }
+    function subPiece(x) {
+      if (!x || typeof x !== "object" || !SUB_SLOTS.includes(x.slot)) return null;
+      const items = (Array.isArray(x.items) ? x.items : []).map(String).filter((n) => /^[A-Za-z0-9_]{2,40}$/.test(n)).slice(0, 3);
+      if (!items.length) return null;
+      const p = { slot: x.slot, label: subStr(x.label, 28) || items[0], items, desc: subStr(x.desc, 160) };
+      if (typeof x.color === "string" && /^#[0-9a-fA-F]{6}$/.test(x.color)) p.color = x.color;
+      if (typeof x.opt === "string" && /^[A-Za-z0-9_]{1,30}$/.test(x.opt)) p.opt = x.opt;
+      if (x.rec && typeof x.rec === "object") {
+        const rr = {};
+        for (const [k, v] of Object.entries(x.rec)) if (/^[a-z]{1,3}$/.test(k) && Number.isInteger(v) && v >= 0 && v < 40) rr[k] = v;
+        if (Object.keys(rr).length) p.rec = rr;
+      }
+      return p;
+    }
+    function subFrom(mn, m) {
+      const r = rec(mn), list2 = subsLedger(), kind = String(m.kind || "");
+      const no = (t) => toCompanion(mn, "\u{1F4EC} " + t, "reply");
+      if (!SUB_KINDS[kind]) return no("That's not somethin' I know how to take, sugar.");
+      if (!r && !charFor(mn)) return no("You'll need to be on the farm to send that, sugar.");
+      const today = list2.filter((s2) => s2.mn === mn && Date.now() - s2.t < 864e5).length;
+      if (today >= (CFG.SUBMIT_PER_DAY || 5) && !isStaff(mn)) return no("You've sent " + today + " today already, sugar. Thank you! Try again tomorrow.");
+      const title = subStr(m.title, 60), x = m.x && typeof m.x === "object" ? m.x : {}, s = { id: 0, t: Date.now(), mn, name: plainName(mn), kind, title, credit: m.credit === true, note: subStr(m.note, 400), status: "open", x: {} };
+      if (kind === "outfit") {
+        const data = String(x.data || "");
+        if (!data || data.length > OUTFIT_MAX_CHARS) return no("That outfit came through empty or too big to keep, sugar.");
+        const kit = (Array.isArray(x.kit) ? x.kit : []).slice(0, 18).map(subPiece).filter(Boolean);
+        s.x = { data, items: Math.max(0, x.items | 0), locks: Math.max(0, x.locks | 0), kit, want: SUB_AREAS.includes(String(x.want).replace(/^wild:/, "")) ? "wild:" + String(x.want).replace(/^wild:/, "") : x.want === "outfit" ? "outfit" : "" };
+        if (!s.title) s.title = "an outfit";
+      } else if (kind === "craft") {
+        const p = subPiece({ slot: x.slot, label: x.name, items: [x.item], desc: x.desc, color: x.color, opt: x.opt, rec: x.rec });
+        if (!p) return no("I can't read that craft, sugar: it has to be a restraint or a piece of gear the farm puts on (a gag, a harness, a collar, cuffs, a hood\u2026).");
+        s.x = { piece: p, group: subStr(x.group, 30) };
+        if (!s.title) s.title = p.label;
+      } else if (kind === "trap") {
+        s.x = {
+          where: ["barn", "pasture", "receiving", "anywhere"].includes(x.where) ? x.where : "anywhere",
+          catches: subStr(x.catches, 400),
+          puts: subStr(x.puts, 400),
+          out: subStr(x.out, 300),
+          lines: (Array.isArray(x.lines) ? x.lines : []).map((l) => subStr(l, 300)).filter((l) => l.length >= 8).slice(0, 8)
+        };
+        if (!s.title || !(s.x.catches || s.x.puts)) return no("Give the trap a name, and say how it catches them or what it does, sugar.");
+      } else {
+        const pool = String(x.pool || "");
+        const lines = (Array.isArray(x.lines) ? x.lines : []).map((l) => subStr(l, 300).replace(/[()]/g, "")).filter((l) => l.length >= 8).slice(0, 6);
+        if (!subPoolOk(pool)) return no("Pick where the lines go, sugar.");
+        if (!lines.length) return no("Write at least one line (a sentence or two), sugar.");
+        s.x = { pool, lines };
+        if (!s.title) s.title = lines.length + " line" + (lines.length === 1 ? "" : "s") + " for " + subPoolName(pool);
+      }
+      s.id = ++L2.subSeq;
+      list2.push(s);
+      if (list2.length > 400) L2.subs = list2.slice(-400);
+      saveLedger();
+      audit(mn, "SUBMIT", "#" + s.id + " " + kind);
+      no(SUB_KINDS[kind] + " Thank you, " + plainName(mn) + "! That's #" + s.id + ". The proprietors look at every one before it's used, and I'll tell you what comes of it.");
+      for (const p of CFG.PROPRIETORS) tell(p, SUB_KINDS[kind] + " New submission #" + s.id + " from " + s.name + ": " + s.title + " (the Dashboard's \u{1F4EC} Submissions, or ?submit " + s.id + ")");
+      later(() => syncCompanions(true), 500);
+    }
+    function subSummary(s) {
+      const x = s.x || {};
+      if (s.kind === "outfit") return x.items + " piece" + (x.items === 1 ? "" : "s") + (x.locks ? ", " + x.locks + " locked" : "") + (x.kit.length ? " \xB7 as a wild kit: " + x.kit.map((p) => p.label).join(", ") : " \xB7 no restraints for a wild kit") + (x.want ? " \xB7 they'd like it as " + (x.want === "outfit" ? "a farm outfit" : "a " + x.want.slice(5) + " wild kit") : "");
+      if (s.kind === "craft") return x.piece.label + " (" + x.piece.items[0] + ", " + x.piece.slot + ")" + (x.piece.desc ? ": " + x.piece.desc : "");
+      if (s.kind === "trap") return "where: " + x.where + (x.catches ? " \xB7 catches: " + x.catches : "") + (x.puts ? " \xB7 puts on: " + x.puts : "") + (x.out ? " \xB7 out: " + x.out : "") + (x.lines.length ? " \xB7 lines: " + x.lines.join(" / ") : "");
+      return "for " + subPoolName(x.pool) + ": " + x.lines.join(" / ");
+    }
+    const subLine = (s) => "#" + s.id + " " + SUB_KINDS[s.kind] + " " + s.name + " \xB7 " + s.title + " \xB7 " + SUB_STATUS[s.status] + (s.use ? " (" + s.use + ")" : "");
+    function subsState(mn) {
+      const list2 = subsLedger();
+      if (isProprietor(mn)) return { all: list2.slice(-60).reverse().map((s) => ({
+        id: s.id,
+        t: s.t,
+        name: s.name,
+        mn: s.mn,
+        kind: s.kind,
+        title: s.title,
+        credit: s.credit,
+        note: s.note,
+        status: s.status,
+        reply: s.reply || "",
+        use: s.use || "",
+        sum: subSummary(s).slice(0, 900),
+        want: s.x && (s.x.want || s.x.pool) || "",
+        kit: s.kind === "outfit" ? s.x.kit.length : 0
+      })), pools: Object.keys(SUB_POOLS).concat(subTrapKinds().map((k) => "trap:" + k)) };
+      const mine = list2.filter((s) => s.mn === mn).slice(-10).reverse().map((s) => ({ id: s.id, kind: s.kind, title: s.title, status: s.status, reply: s.reply || "", use: s.use || "" }));
+      return mine.length ? { mine } : null;
+    }
+    function subUse(s, where) {
+      const x = s.x, credit2 = s.credit ? s.name : "";
+      if (s.kind === "outfit") {
+        if (/^special:[a-z0-9_-]{2,20}$/.test(where)) {
+          outfitsLedger();
+          L2.outfits[where] = { data: x.data, items: x.items, locks: x.locks, by: s.mn, at: Date.now(), sub: s.id };
+          return { ok: true, use: where.replace(":", " ") + " outfit" };
+        }
+        const area = where.replace(/^wild:/, "");
+        if (!SUB_AREAS.includes(area)) return { ok: false, why: "an outfit goes in as wild:barn, wild:pasture, wild:receiving, or special:<name>" };
+        if (!x.kit.length) return { ok: false, why: "there are no restraints in it to make a wild kit of" };
+        (L2.subKits[area] = L2.subKits[area] || []).push({ id: s.id, name: s.title, by: s.mn, credit: credit2, pieces: x.kit });
+        return { ok: true, use: "a " + area + " wild kit" };
+      }
+      if (s.kind === "craft") {
+        L2.subGear.push({ id: s.id, by: s.mn, credit: credit2, piece: x.piece });
+        return { ok: true, use: "wild trap gear (" + x.piece.slot + ")" };
+      }
+      if (s.kind === "trap") return { ok: true, use: "to be built" };
+      const pool = where && subPoolOk(where) ? where : x.pool;
+      (L2.subLines[pool] = L2.subLines[pool] || []).push(...x.lines.map((text) => ({ id: s.id, by: s.mn, credit: credit2, text })));
+      return { ok: true, use: "lines for " + subPoolName(pool) };
+    }
+    function subUnuse(s) {
+      subsLedger();
+      for (const a of Object.keys(L2.subKits)) L2.subKits[a] = L2.subKits[a].filter((k) => k.id !== s.id);
+      L2.subGear = L2.subGear.filter((g) => g.id !== s.id);
+      for (const p of Object.keys(L2.subLines)) L2.subLines[p] = L2.subLines[p].filter((l) => l.id !== s.id);
+      for (const k of Object.keys(L2.outfits || {})) if (L2.outfits[k] && L2.outfits[k].sub === s.id) delete L2.outfits[k];
+    }
+    function subKitsFor(area) {
+      subsLedger();
+      return (L2.subKits[area] || []).map((k) => ({
+        name: k.name,
+        sub: k.id,
+        pieces: k.pieces.map((p) => Object.assign({}, p)),
+        tell: "%n is left in " + k.name + (k.credit ? ", a design by " + k.credit : "") + ": " + k.pieces.map((p) => p.label).slice(0, 6).join(", ") + (k.pieces.length > 6 ? " and more" : "") + "."
+      }));
+    }
+    function subGearFor(slot) {
+      subsLedger();
+      const all = L2.subGear.filter((g2) => g2.piece.slot === slot);
+      if (!all.length || Math.random() >= SUB_GEAR_CHANCE) return null;
+      const g = all[Math.floor(Math.random() * all.length)];
+      return Object.assign({}, g.piece, { desc: (g.piece.desc + (g.credit ? " Made by " + g.credit + "." : "")).trim() });
+    }
+    function subLinePick(pool) {
+      subsLedger();
+      const a = L2.subLines[pool] || [];
+      return a.length ? pickFresh("sub:" + pool, a.map((l) => l.text)) : null;
+    }
+    function subSay(pool, mn, chance) {
+      const p = chance == null ? SUB_LINE_CHANCE[pool.split(":")[0]] || 0.3 : chance;
+      if (!mn || Math.random() >= p) return false;
+      const t = subLinePick(pool);
+      if (!t) return false;
+      later(() => {
+        try {
+          if (charFor(mn)) emote("\u2728 " + tFill(t, mn), mn);
+        } catch (e) {
+          warn("sub line:", e);
+        }
+      }, 2500);
+      return true;
+    }
+    function subTrapBeats(kind, beats) {
+      if (!Array.isArray(beats) || beats.length < 2 || Math.random() >= SUB_LINE_CHANCE.trap) return beats;
+      const t = subLinePick("trap:" + kind) || subLinePick("trap:any");
+      if (!t) return beats;
+      return beats.slice(0, -1).concat([[t]], [beats[beats.length - 1]]);
+    }
+    function subWear(mn, m) {
+      if (!isProprietor(mn)) return;
+      const s = subsLedger().find((x) => x.id === (m.id | 0));
+      if (!s || s.kind !== "outfit") return;
+      enqueue(makeMsg("outfit", { slot: "sub:" + s.id, label: "submission #" + s.id + ": " + s.title, desc: "From " + s.name + ". Change back from your panel when you're done lookin'.", data: s.x.data, keys: [mn], why: "tryin' it on", auto: false, id: ++companionSeq }, mn));
+    }
+    function submitCommand(c) {
+      const { sender, args, R } = c, sub = String(args[0] || "").toLowerCase(), list2 = subsLedger();
+      if (!sub || sub === "help") {
+        R("\u{1F4EC} Send the farm an outfit, a craft, a trap idea or lines from your Companion: \u2699 Settings \u2192 \u{1F4EC} Send the farm somethin'. The proprietors look at every one before it's used. ?submit mine shows yours.");
+        return;
+      }
+      if (sub === "mine") {
+        const mine = list2.filter((s2) => s2.mn === sender).slice(-12);
+        R(mine.length ? "\u{1F4EC} WHAT YOU'VE SENT\n" + mine.map((s2) => subLine(s2) + (s2.reply ? "\n   \u21B3 " + s2.reply : "")).join("\n") : "\u{1F4EC} You haven't sent anything yet, sugar.");
+        return;
+      }
+      if (!isProprietor(sender)) {
+        R("\u{1F4EC} ?submit mine shows what you've sent, sugar. Sendin' is from your Companion: \u2699 Settings \u2192 \u{1F4EC} Send the farm somethin'.");
+        return;
+      }
+      if (sub === "list") {
+        const all = String(args[1] || "") === "all", rows = list2.filter((s2) => all || s2.status === "open");
+        R(rows.length ? "\u{1F4EC} SUBMISSIONS" + (all ? "" : ", waitin'") + " (" + rows.length + ")\n" + rows.slice(-30).map(subLine).join("\n") + "\n?submit <n> \xB7 ?submit yes|back|no|off|del <n> [where] [note]" : "\u{1F4EC} Nothin' " + (all ? "" : "waitin' ") + "in the submissions, sugar.");
+        return;
+      }
+      if (sub === "export") {
+        R(list2.length ? "\u{1F4EC} EVERY SUBMISSION (" + list2.length + ")\n" + list2.map((s2) => subLine(s2) + " [" + s2.mn + "]\n   " + subSummary(s2) + (s2.note ? "\n   their note: " + s2.note : "") + (s2.reply ? "\n   \u21B3 " + s2.reply : "")).join("\n") : "\u{1F4EC} No submissions yet.");
+        return;
+      }
+      const idArg = /^#?\d+$/.test(sub) ? sub : args[1], id = parseInt(String(idArg || "").replace("#", ""), 10), s = list2.find((x) => x.id === id);
+      if (!s) {
+        R("There's no submission #" + (idArg || "?") + ", sugar. ?submit list shows them.");
+        return;
+      }
+      if (/^#?\d+$/.test(sub)) {
+        R("\u{1F4EC} " + subLine(s) + "\n" + subSummary(s) + (s.note ? "\nTheir note: " + s.note : "") + "\nFrom " + s.name + " (" + s.mn + "), " + new Date(s.t).toLocaleString() + (s.credit ? ", wants credit" : ""));
+        return;
+      }
+      if (sub === "del" || sub === "delete") {
+        subUnuse(s);
+        L2.subs = list2.filter((x) => x !== s);
+        saveLedger();
+        audit(sender, "SUBMIT_DEL", "#" + id);
+        R("\u{1F5D1}\uFE0F Submission #" + id + " is gone.");
+        later(() => syncCompanions(true), 300);
+        return;
+      }
+      if (!["yes", "accept", "back", "no", "off"].includes(sub)) {
+        R("?submit yes|back|no|off|del <n> [where] [note]");
+        return;
+      }
+      let rest = args.slice(2), where = "";
+      if (sub === "yes" || sub === "accept") {
+        if (rest[0] && /^(wild:[a-z]+|special:[a-z0-9_-]+|trap:[a-z0-9_-]+|wild|milking|pen|bench|feeding|gear|build)$/i.test(rest[0])) {
+          where = rest[0].toLowerCase();
+          rest = rest.slice(1);
+        }
+        if (!where) where = s.kind === "outfit" ? s.x.want && s.x.want !== "outfit" ? s.x.want : "" : s.kind === "lines" ? s.x.pool : "";
+        if (s.kind === "outfit" && !where) {
+          R("\u{1F4EC} Where does #" + id + " go? ?submit yes " + id + " wild:barn|wild:pasture|wild:receiving, or special:<name> for a farm outfit.");
+          return;
+        }
+        if (s.status === "yes") subUnuse(s);
+        const u = subUse(s, where);
+        if (!u.ok) {
+          R("\u{1F4EC} Can't use #" + id + " that way: " + u.why + ".");
+          return;
+        }
+        s.use = u.use;
+      }
+      if (sub === "off") {
+        subUnuse(s);
+        s.use = "";
+      }
+      const note = rest.join(" ").trim().slice(0, 300);
+      s.status = sub === "accept" ? "yes" : sub;
+      s.reply = note || s.reply || "";
+      s.by = sender;
+      s.at = Date.now();
+      saveLedger();
+      audit(sender, "SUBMIT_" + s.status.toUpperCase(), "#" + id + (s.use ? " " + s.use : ""));
+      if (s.status !== "off") {
+        const what = { outfit: "outfit", craft: "craft", trap: "trap idea", lines: "lines" }[s.kind];
+        tell(s.mn, s.status === "yes" ? "\u2705 Your " + what + " #" + id + " (" + s.title + ") was accepted, " + s.name + "! It's in use as " + s.use + "." + (note ? " They said: " + note : "") : s.status === "back" ? "\u{1F4EC} About your " + what + " #" + id + ", " + s.name + ": the proprietors would like a change before it's used." + (note ? " They said: " + note : "") + " Send it again when it's ready." : "\u{1F4EC} About your " + what + " #" + id + ", " + s.name + ": the proprietors looked, and it won't be used this time." + (note ? " They said: " + note : ""));
+      }
+      R("\u{1F4EC} #" + id + " is " + SUB_STATUS[s.status] + (s.use ? " (" + s.use + ")" : "") + (s.status !== "off" ? ", and " + s.name + " has been told." : "."));
+      later(() => syncCompanions(true), 300);
+    }
+    addCommand("submit submissions", { topic: "feedback", private: true, run: (c) => submitCommand(c) });
+    if (W.__FARMHAND_TEST__) W.__subs = { subFrom: (mn, m) => subFrom(mn, m), kits: (a) => subKitsFor(a), gear: (s) => subGearFor(s), say: (p, mn, ch) => subSay(p, mn, ch), beats: (k, b) => subTrapBeats(k, b), state: (mn) => subsState(mn), CH: SUB_LINE_CHANCE };
     const TAIL_KINDS = [
       [/pony|horse|mare|stallion|equine/i, "pony"],
       [/cow|bull|calf|heifer/i, "cow"],
@@ -15599,6 +15930,10 @@ GOOD TO KNOW
       } catch (e) {
       }
       beats = sceneBeats(kind, beats, opts && opts.scene);
+      try {
+        beats = subTrapBeats(kind, beats);
+      } catch (e) {
+      }
       beats = beats.map((b, i) => {
         const pool = Array.isArray(b) ? b : [b];
         let t = null;
@@ -64920,7 +65255,13 @@ GOOD TO KNOW
     }
     function wildKitFor(mn) {
       const area = state.wildArea && state.wildArea.get(mn) || "barn", r = rec(mn), limbs = wildLimbsFor(mn);
-      const kits = (typeof WILD_KITS !== "undefined" && (WILD_KITS[area] || WILD_KITS.barn) || []).filter((k) => !k.limbs || limbs);
+      const kits = (typeof WILD_KITS !== "undefined" && (WILD_KITS[area] || WILD_KITS.barn) || []).filter((k) => !k.limbs || limbs).concat((() => {
+        try {
+          return SUB_AREAS.includes(area) ? subKitsFor(area) : [];
+        } catch (e) {
+          return [];
+        }
+      })());
       if (!kits.length) return null;
       const fresh = kits.filter((k) => !r || k.name !== r.wildKit);
       return (fresh.length ? fresh : kits)[Math.floor(Math.random() * (fresh.length || kits.length))];
@@ -64935,7 +65276,15 @@ GOOD TO KNOW
         gearOn(mn, x.slot, x.label, wildDesc(x, laced), keep, "wild", Object.assign({}, x, { keep: true, quiet: true }));
         used.add(x.slot);
       };
-      for (const x of kit ? kit.pieces : []) put(x);
+      for (const x of kit ? kit.pieces : []) {
+        let g = null;
+        try {
+          if (!x.limbs) g = subGearFor(x.slot);
+        } catch (e) {
+          g = null;
+        }
+        put(g || x);
+      }
       for (const x of (plan || []).filter((x2) => x2.when === "after" && x2.slot && !used.has(x2.slot))) put(x);
       if (!used.size) put(WILD_CUFFS);
       if (r && kit) {
@@ -64944,6 +65293,10 @@ GOOD TO KNOW
       saveLedger();
       syncCompanions(true);
       if (kit && kit.tell) emote("\u{1F573}\uFE0F " + tFill(kit.tell, mn) + " It'll take somebody else to undo any of it.", mn);
+      try {
+        subSay("wild", mn);
+      } catch (e) {
+      }
     }
     function wildGearFreed(mn, m) {
       const r = rec(mn);

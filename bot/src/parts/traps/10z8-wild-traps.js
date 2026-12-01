@@ -154,7 +154,8 @@
   function wildLimbsFor(mn){ const r = rec(mn), c = state.companions && state.companions.get(mn); return !!(r && r.wildLimbs && c && c.limbs); }
   function wildKitFor(mn){
     const area = (state.wildArea && state.wildArea.get(mn)) || "barn", r = rec(mn), limbs = wildLimbsFor(mn);
-    const kits = ((typeof WILD_KITS !== "undefined" && (WILD_KITS[area] || WILD_KITS.barn)) || []).filter(k => !k.limbs || limbs);
+    const kits = ((typeof WILD_KITS !== "undefined" && (WILD_KITS[area] || WILD_KITS.barn)) || []).filter(k => !k.limbs || limbs)
+      .concat((() => { try { return SUB_AREAS.includes(area) ? subKitsFor(area) : []; } catch(e){ return []; } })());   // (and the ones players sent that a proprietor accepted: 10q2-submissions.js; never a hunt's)
     if (!kits.length) return null;
     const fresh = kits.filter(k => !r || k.name !== r.wildKit);
     return (fresh.length ? fresh : kits)[Math.floor(Math.random()*(fresh.length || kits.length))];
@@ -166,12 +167,14 @@
   function wildGear(mn, plan){
     const keep = CFG.WILD.KEEP_DAYS*1440, kit = wildKitFor(mn), used = new Set(), r = rec(mn), laced = !!(r && r.wildLaced);
     const put = (x) => { gearOn(mn, x.slot, x.label, wildDesc(x, laced), keep, "wild", Object.assign({}, x, { keep: true, quiet: true })); used.add(x.slot); };
-    for (const x of (kit ? kit.pieces : [])) put(x);
+    // (now and then a piece is one a player crafted and a proprietor accepted, in its slot: 10q2-submissions.js)
+    for (const x of (kit ? kit.pieces : [])) { let g = null; try { if (!x.limbs) g = subGearFor(x.slot); } catch(e){ g = null; } put(g || x); }
     for (const x of (plan || []).filter(x => x.when === "after" && x.slot && !used.has(x.slot))) put(x);
     if (!used.size) put(WILD_CUFFS);
     if (r && kit){ r.wildKit = kit.name; }
     saveLedger(); syncCompanions(true);
     if (kit && kit.tell) emote("🕳️ "+tFill(kit.tell, mn)+" It'll take somebody else to undo any of it.", mn);
+    try { subSay("wild", mn); } catch(e){ /* only a line */ }   // (now and then a line a player wrote for the wild traps)
   }
   // their Companion: somebody else took a kept piece off them (the wearer themselves can't: it's put back)
   function wildGearFreed(mn, m){

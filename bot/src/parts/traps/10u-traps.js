@@ -124,6 +124,7 @@
     beats = moreBeats(kind, beats);         // each beat with more of its own lines (10z5-trap-more.js and the batches after it)
     if (W.__FARMHAND_TEST__ && W.__onTrapBeats) try { W.__onTrapBeats(mn, kind, beats.filter(b => !(Array.isArray(b) && b[0] === INTRO_END)), opts); } catch(e){}   // (tests: the trap's own beats, as they'll run)
     beats = sceneBeats(kind, beats, opts && opts.scene);        // the trap's own two extra beats: one early, one before its last (10ue-trap-scenes.js)
+    try { beats = subTrapBeats(kind, beats); } catch(e){ /* only an extra line */ }   // now and then a line a player wrote for it, before its last (10q2-submissions.js)
     // its own lines picked now, one per beat, so who's in its story is what this telling of it actually says (Nov 20: a
     // pool where one line in ten had a farmhand made every telling "have people", and somebody came out of nowhere)
     beats = beats.map((b, i) => { const pool = Array.isArray(b) ? b : [b]; let t = null; try { t = pickFor(mn, "trap:"+kind+":"+(i + 1), pool); } catch(e){} return t ? [t] : pool; });

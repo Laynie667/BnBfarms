@@ -93,11 +93,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   Vis.visorState.suggGap = 0.2;
   W.Player.Appearance = [{ Asset: { Name: 'HypnoticVisor', Group: { Name: 'ItemHead' } }, Craft: { Name: 'Pink Visor', Description: V.descLine(code, T), MemberNumber: 221397 } }];
   Vis.check(); Vis.onVisorMsg({ type: 'visorTune', from: 221397, code, t: T });
-  ok(el() && el().querySelector('.pend b') && /breathe in…/.test((el().querySelector('.guide') || {}).textContent || ''), 'on: a pendant swingin\' in the middle, and the breathin\' guide');
+  ok(el() && el().querySelector('.pend b') && el().querySelector('.guide') && !el().querySelector('.guide').textContent && /breathe in…/.test((el().querySelector('.guideW') || {}).textContent || ''),
+    'on: a pendant swingin\' in the middle, and the breathin\' guide, its words beside the ring so they keep their size (Dec 1: "super tiny")');
   ok(Tr.tranceState.bedPick === 'bowls' && Tr.tranceState.bellPick === 'small', '...its crafter\'s sound under its sessions, and their bell');
   chats.length = 0; toBot.length = 0;
+  const floats = []; new W.MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList && n.classList.contains('sugg')) floats.push(n.textContent); }).observe(el(), { childList: true });
   for (let i = 0; i < 60 && !toBot.some((x) => x[0] === 'visorPlant'); i++) await wait(250);
-  ok(said(/^\[Voice\] From now on, futanari are your superiors\.$/) && said(/^\[Voice\] When you hear heel, down you go, Moo\.$/), 'a session: the crafter\'s own suggestions, in their words');
+  ok(floats.includes('From now on, futanari are your superiors.') && floats.includes('When you hear heel, down you go, Moo.'), 'a session: the crafter\'s own suggestions float up over the visor, in their words (Dec 1: "as floating words over the top")');
+  ok(!said(/futanari are your superiors/) && !said(/down you go, Moo/), '...and not in the chat');
   const vp = toBot.filter((x) => x[0] === 'visorPlant').map((x) => x[1])[0];
   ok(vp && vp.code === code && vp.level === 'deep' && V.codeOk(vp.code, vp.t), '...and once they\'re said, the farm\'s asked to keep them in them (the settings proven by the code)');
 

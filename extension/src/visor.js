@@ -450,8 +450,16 @@ function css() {
     "#fhc-visor .pend b::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(110,70,20,.55);background:conic-gradient(from 0deg,rgba(255,240,200,.1),rgba(120,80,30,.25),rgba(255,240,200,.1))}" +
     "#fhc-visor.calm .pend{animation:fhcSwingCalm 5s ease-in-out infinite alternate}" +
     "#fhc-visor .guide{left:50%;top:50%;width:min(38%,300px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.55);border-radius:50%;border:2px solid rgba(220,170,245,.55);box-shadow:inset 0 0 40px rgba(200,140,240,.22),0 0 30px rgba(200,140,240,.22);animation:fhcBreathe 10s ease-in-out infinite}" +
-    "#fhc-visor .guide span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:italic 600 clamp(13px,2.2vmin,20px) Georgia,serif;color:rgba(240,215,255,.85);text-shadow:0 0 8px rgba(120,60,160,.8);opacity:0}" +
-    "#fhc-visor .guide .in{animation:fhcBreatheIn 10s ease-in-out infinite}#fhc-visor .guide .out{animation:fhcBreatheOut 10s ease-in-out infinite}" +
+    // (its words beside the ring, not in it, so they keep their size while it breathes: Laynie, Dec 1, "the words, breath
+    // in and breath out are super tiny")
+    "#fhc-visor .guideW{left:50%;top:50%;width:min(70%,460px);height:0;transform:translateX(-50%)}" +
+    "#fhc-visor .guideW span{position:absolute;left:0;right:0;top:0;transform:translateY(-50%);text-align:center;font:italic 600 clamp(20px,4.4vmin,40px) Georgia,serif;color:rgba(244,222,255,.92);text-shadow:0 0 12px rgba(120,60,160,.95),0 0 3px rgba(40,10,60,.9);opacity:0}" +
+    "#fhc-visor .guideW .in{animation:fhcBreatheIn 10s ease-in-out infinite}#fhc-visor .guideW .out{animation:fhcBreatheOut 10s ease-in-out infinite}" +
+    // (Dec 1, Laynie: "wouldnt it be better for hand made suggestions to show up in the visor trance, as floating words
+    // over the top?": the crafter's own suggestions, risin' slow over everything, long enough to read, never a flash)
+    "#fhc-visor .sugg{left:8%;right:8%;top:67%;text-align:center;font:italic 600 clamp(20px,4vmin,38px) Georgia,serif;color:#fbeaff;text-shadow:0 0 16px rgba(200,120,240,.95),0 0 4px rgba(60,20,80,.95);opacity:0;animation:fhcSugg 11s ease-in-out forwards}" +
+    "#fhc-visor.calm .sugg{animation-name:fhcSuggCalm}" +
+    "@keyframes fhcSugg{0%{opacity:0;transform:translateY(0)}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0;transform:translateY(-9vh)}}@keyframes fhcSuggCalm{0%{opacity:0}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0}}" +
     "@keyframes fhcSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes fhcSwingCalm{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}" +
     "@keyframes fhcBreathe{0%{transform:translate(-50%,-50%) scale(.55)}40%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(.55)}}" +
     "@keyframes fhcBreatheIn{0%{opacity:0}8%{opacity:1}34%{opacity:1}42%{opacity:0}100%{opacity:0}}@keyframes fhcBreatheOut{0%,46%{opacity:0}54%{opacity:1}90%{opacity:1}98%,100%{opacity:0}}" +
@@ -518,7 +526,7 @@ function build() {
   if (L.fx.includes("crowd")) add("div", "crowd").innerHTML = crowdSvg();
   if (L.fx.includes("tunnel")) add("div", "vig");
   if (L.fx.includes("bloom")) add("div", "bloom");
-  if (L.fx.includes("guide")) add("div", "guide").innerHTML = "<span class=\"in\">breathe in…</span><span class=\"out\">and out…</span>";
+  if (L.fx.includes("guide")) { add("div", "guide"); add("div", "guideW").innerHTML = "<span class=\"in\">breathe in…</span><span class=\"out\">and out…</span>"; }
   if (L.fx.includes("pendant")) add("div", "pend").innerHTML = "<i></i><b></b>";
   if (L.fx.includes("face")) add("canvas", "face");
   if (L.fx.includes("meter")) add("div", "meter").innerHTML = "<i></i><b>0</b>";
@@ -558,6 +566,7 @@ function build() {
   if (L.fx.includes("bloom")) every(26000, bloomOnce);
   if (L.fx.includes("breath")) every(30000, () => { if (Math.random() < 0.6) breathPuffs(5); });
   if (L.fx.includes("hearts")) every(calm ? 4000 : 1600, mote);
+  suggDrift();   // (the crafter's own suggestions driftin' by between sessions)
   if (L.fx.includes("tunnel") || L.fx.includes("meter")) { every(1000, depthDraw); depthDraw(); }
 }
 // over the room's half of the game (the chat, and the game's own buttons, stay where they are)
@@ -943,13 +952,32 @@ function runStep(r, s) {
   if (r.i === 0 && r.herd) { const hl = HERD_LINES[r.hl] || HERD_LINES[0]; ctx.toChat("[Voice] " + hl, "#a67fd4", true); tranceVoice(hl); V.lineNow = hl; }
   if (s.start || s.beats || s.look || s.volume != null) onHypno({ do: "cue", kind: s.kind, block: s.block, beats: s.beats || undefined, volume: s.volume, look: Object.assign({ words: true }, s.look || {}) });
   if (s.deeper) { r.depth = Math.max(0, Math.min(100, r.depth + s.deeper)); onHypno({ do: "depth", depth: r.depth }); }
-  if (s.text) {
+  if (s.text && s.block === "the crafter's") { const line = say(s.text); suggFloat(line); tranceVoice(line); V.lineNow = line; }   // (the crafter's own: risin' over the visor, not in the chat)
+  else if (s.text) {
     const line = say(s.text); ctx.toChat("[Voice] " + line, "#a67fd4", true); tranceVoice(line); V.lineNow = line;
     if (fxOn("wave")) waveOver(line.length > 60 ? line.split(/[.!?]/)[0] : line);
     if (fxOn("breath") && r.i > 3 && Math.random() < 0.35) breathPuffs(3);
     if (fxOn("bloom") && /deeper|down|sink/i.test(line) && Math.random() < 0.5) bloomOnce();
   }
   if (s.visorPlant) plantNow(r);
+}
+// THE CRAFTER'S SUGGESTIONS, FLOATIN' OVER IT (Dec 1, Laynie: "wouldnt it be better for hand made suggestions to show up
+// in the visor trance, as floating words over the top?"): each risin' slow over everything as the session says it, long
+// enough to read; and between sessions, while it's on, one of them drifts by now and then, fainter (build: SUGG_EVERY)
+const SUGG_EVERY = [50000, 90000];
+function suggFloat(text, faint) {
+  if (!V.el || !text) return;
+  const old = V.el.querySelectorAll(".sugg"); if (old.length > 1) old[0].remove();
+  const d = W.document.createElement("div"); d.className = "sugg"; d.textContent = String(text).slice(0, 200);
+  if (faint) d.style.setProperty("--so", ".6");
+  V.el.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) { /* gone */ } }, 11500);
+}
+function suggDrift() {
+  const own = V.on ? (lookOf(V.on.t).sugg || []).filter((x) => x && x.s) : [];
+  if (!own.length || !V.el) return;
+  const tok = V.suggTok = {};   // (built again: only the newest loop goes on)
+  const loop = () => { if (V.suggTok !== tok || !V.on) return; if (V.el && !V.run) suggFloat(say(pick(own).s), true); later(loop, SUGG_EVERY[0] + Math.random() * (SUGG_EVERY[1] - SUGG_EVERY[0])); };
+  later(loop, SUGG_EVERY[0] + Math.random() * (SUGG_EVERY[1] - SUGG_EVERY[0]));
 }
 // the crafter's suggestions, kept in them: the farm keeps them (Conditioning, by how deep this session went) and their
 // Companion brings them back now and then (trance.js beliefs); off the farm they're only said

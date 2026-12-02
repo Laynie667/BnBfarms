@@ -1,19 +1,19 @@
 # What to install (current versions)
 
-Updated 2026-12-01. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-02. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.107.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.107.1** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.9.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.9.1** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.94.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.94.1** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.29.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,14 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.107.1 + Companion 0.94.1 + Conditioning 2.9.1: one 📬 Feedback and submissions page, and rain that sounds like rain** Laynie, Dec 2: "should probably add a feedback tab in the companions extension menu with the fields, and breif explanation of what suggestions, and ideas, crafts, and that can be submittied", and of the rain, "doesnt really sound like rain that much", then "both rains have some odd metallic sounds in them".
+  - **📬 Feedback and submissions** (the game's Preferences → Extensions → Farmhand Companion, and the panel's ⚙): one page for everything a player can send the proprietors, with a line at the top on what goes where, and a line under each kind on what it's for and what happens to it:
+    - **An idea, a bug, feedback:** into the suggestion box (the same as ?suggest, ?bug and ?feedback in chat).
+    - **An outfit, a craft, a trap idea, lines:** submissions, used only once a proprietor says yes.
+  - Everything still goes to the proprietors through the bot. The sender only sees a status line for each thing they sent (waiting, done, accepted, or the proprietors' note), so they know it got there and what came of it.
+  - **Rain:** rebuilt from thousands of little drops a second, each a short soft tick of noise (bright and short far off, duller up close), over a soft wash and a low rumble. The first rebuild gave each drop a tiny ring, which sounded metallic; that's gone.
+  - **A new sound, rain on the barn roof:** a duller patter, with soft thuds of drips off the eaves. It's in the trance sounds and the visor maker.
 
 - **Bot 0.107.0 + Companion 0.94.0: players send the farm outfits, crafts, trap ideas and lines, and nothing's used till a proprietor says yes** Laynie, Dec 1: "I would love to have a way for my users to submit outfit designs, crafts and the like to the bot for review, or to improve the traps and wild traps", then "should go by me first", and "yes please" to all four kinds at once.
   - **Sending** (Companion → ⚙ Settings → 📬 Send the farm somethin'), five a day each, with a note for the proprietors and a tick for "put my name on it":

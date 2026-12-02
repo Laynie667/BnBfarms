@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.94.0
+// @version      0.94.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8228,7 +8228,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.94.0";
+  var VERSION = "0.94.1";
 
   // shared/species.js
   var WORDS = {
@@ -18908,12 +18908,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
 
   // extension/src/hypsound.js
   var W14 = window;
-  var BEDS = ["rain", "brown", "pink", "ocean", "drone", "bowls", "pasture"];
-  var BED_NAMES = { rain: "rain", brown: "brown noise", pink: "soft noise", ocean: "the sea", drone: "a warm drone", bowls: "singin' bowls", pasture: "a night in the pasture" };
+  var BEDS = ["rain", "roof", "brown", "pink", "ocean", "drone", "bowls", "pasture"];
+  var BED_NAMES = { rain: "rain", roof: "rain on the barn roof", brown: "brown noise", pink: "soft noise", ocean: "the sea", drone: "a warm drone", bowls: "singin' bowls", pasture: "a night in the pasture" };
   var BELLS = ["cow", "small", "deep"];
   var BELL_NAMES = { cow: "the cowbell", small: "a little bell", deep: "a deep bell" };
   var TONAL = { drone: 110, bowls: 196 };
-  var BED_LVL = { rain: 0.55, brown: 0.5, pink: 0.35, ocean: 0.6, drone: 0.45, bowls: 0.6, pasture: 0.5 };
+  var BED_LVL = { rain: 0.55, roof: 0.6, brown: 0.5, pink: 0.35, ocean: 0.6, drone: 0.45, bowls: 0.6, pasture: 0.5 };
   var BELL_LVL = { cow: 0.55, small: 0.4, deep: 0.6 };
   function makeSound(kind, sr) {
     const TAU = Math.PI * 2;
@@ -19015,15 +19015,34 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     const X = 0.75;
     if (kind === "brown") return norm(seamless(brown(secs(12 + X)), secs(12)), 0.5);
     if (kind === "pink") return norm(seamless(highpass(pink(secs(12 + X)), 60), secs(12)), 0.5);
-    if (kind === "rain") {
-      const n = secs(14 + X), a = lowpass(highpass(pink(n), 300), 5200);
-      for (let i = 0; i < n; i++) a[i] *= 0.45;
-      const drops2 = Math.round(14 * 30);
-      for (let d = 0; d < drops2; d++) {
-        const at = Math.floor(rnd() * (n - secs(0.02))), len = secs(4e-3 + rnd() * 0.01), lvl = rnd() < 0.15 ? 0.6 + rnd() * 0.4 : 0.1 + rnd() * 0.25;
-        for (let i = 0; i < len; i++) a[at + i] += white() * lvl * Math.exp(-i / (len * 0.3));
+    const drop2 = (a, at, fc, amp, tau) => {
+      const len = Math.min(a.length - at, Math.round(tau * 5 * sr)), k = Math.exp(-1 / (tau * sr)), F = 2 * Math.sin(Math.PI * Math.min(fc, sr / 6) / sr), q2 = 1.4;
+      let low = 0, band = 0, e = amp;
+      for (let i = 0; i < len; i++) {
+        const x = white() * e;
+        low += F * band;
+        const high = x - low - q2 * band;
+        band += F * high;
+        a[at + i] += band + high * 0.25;
+        e *= k;
       }
-      return norm(seamless(lowpass(a, 7e3), secs(14)), 0.5);
+    };
+    if (kind === "rain" || kind === "roof") {
+      const L = 14, n = secs(L + X), roof = kind === "roof", a = new Float32Array(n);
+      const wash = highpass(lowpass(pink(n), roof ? 4500 : 8e3), roof ? 250 : 500), rumble = lowpass(brown(n), roof ? 300 : 200);
+      for (let i = 0; i < n; i++) {
+        const t = i / sr;
+        a[i] = wash[i] * (0.32 + 0.06 * Math.sin(TAU * t / 7)) + rumble[i] * (roof ? 0.9 : 0.55);
+      }
+      const count2 = Math.round(L * (roof ? 1400 : 1100));
+      for (let d = 0; d < count2; d++) {
+        const at = Math.floor(rnd() * (n - 2)), near = rnd() < (roof ? 0.1 : 0.06);
+        const fc = roof ? near ? 700 + rnd() * 900 : 1400 + rnd() * 2200 : near ? 1500 + rnd() * 1800 : 3500 + rnd() * 5e3;
+        const amp = near ? 0.25 + rnd() * 0.35 : 0.03 + Math.pow(rnd(), 3) * 0.15;
+        drop2(a, at, fc, amp * (roof ? 0.7 : 1), near ? 3e-3 + rnd() * 5e-3 : 8e-4 + rnd() * 18e-4);
+      }
+      if (roof) for (let s = rnd() * 0.6; s < L; s += 0.45 + rnd() * 0.9) drop2(a, secs(s), 350 + rnd() * 250, 0.5 + rnd() * 0.3, 0.012 + rnd() * 0.012);
+      return norm(seamless(highpass(a, 80), secs(L)), 0.5);
     }
     if (kind === "ocean") {
       const n = secs(20 + X), deep = lowpass(brown(n), 700), hiss = highpass(pink(n), 900), a = new Float32Array(n);
@@ -22829,7 +22848,7 @@ wake: any
   var PLACES = ["behind", "over", "both"];
   var CHAT_FX = ["whisper", "melt", "fade", "watermark"];
   var FX = ["float", "wave", "breath", "tunnel", "bloom", "warp", "ripple", "crowd", "kalei", "hearts", "aura", "meter", "face", "zoom", "after", "pendant", "guide"];
-  var VISOR_SOUNDS = ["", "rain", "brown", "pink", "ocean", "drone", "bowls", "pasture"];
+  var VISOR_SOUNDS = ["", "rain", "roof", "brown", "pink", "ocean", "drone", "bowls", "pasture"];
   var VISOR_BELLS = ["", "small", "deep", "none"];
   var MAX_SUGG = 5;
   function visorSugg(list2) {
@@ -25599,7 +25618,7 @@ wake: any
       return null;
     }
   }
-  var SOUND_NAMES = { "": "no sound", rain: "rain", brown: "brown noise", pink: "soft noise", ocean: "the sea", drone: "a warm drone", bowls: "singin' bowls", pasture: "a summer night in the pasture" };
+  var SOUND_NAMES = { "": "no sound", rain: "rain", roof: "rain on the barn roof", brown: "brown noise", pink: "soft noise", ocean: "the sea", drone: "a warm drone", bowls: "singin' bowls", pasture: "a summer night in the pasture" };
   var BELL_NAMES_V = { "": 'the cowbell with "good <animal>"', small: "a little bell with it", deep: "a deep bell with it", none: "no bell" };
   function suggEditor(M, set2, pctx) {
     const rows3 = (Array.isArray(M.sugg) ? M.sugg : []).slice(0, MAX_SUGG);
@@ -27043,11 +27062,21 @@ wake: any
   }
 
   // extension/src/views/submit.js
-  var KINDS3 = [["outfit", "\u{1F457} An outfit"], ["craft", "\u{1F9F5} A craft"], ["trap", "\u{1FAA4} A trap idea"], ["lines", "\u{1F4DD} Lines"]];
-  var STATUS = { open: "waitin' to be looked at", yes: "accepted \u2705", back: "sent back for a change", no: "not this time", off: "taken out of use" };
-  var ICON2 = { outfit: "\u{1F457}", craft: "\u{1F9F5}", trap: "\u{1FAA4}", lines: "\u{1F4DD}" };
+  var KINDS3 = [["idea", "\u{1F4A1} An idea"], ["bug", "\u{1F41B} A bug"], ["feedback", "\u{1F4AC} Feedback"], ["outfit", "\u{1F457} An outfit"], ["craft", "\u{1F9F5} A craft"], ["trap", "\u{1FAA4} A trap idea"], ["lines", "\u{1F4DD} Lines"]];
+  var BOX = ["idea", "bug", "feedback"];
+  var EXPLAIN = {
+    idea: "Somethin' you'd like the farm to have or do: a new chore, a scene, a setting, a change to how somethin' works. It goes in the suggestion box, and you're told when somethin' comes of it.",
+    bug: "Somethin' that went wrong. Say what you did, what happened, and what you expected instead. The farm adds where you were.",
+    feedback: "Anything else for the proprietors: what you love, what's off, what's too much or not enough.",
+    outfit: "Dress yourself in it and send it, just as you're wearin' it (clothes, restraints, colours, crafted names; never your body or hair). Accepted, it becomes a wild trap kit (from the restraints in it) or a farm outfit.",
+    craft: "One of your crafted restraints or pieces of gear (a gag, a harness, cuffs, a hood, a collar\u2026). Accepted, the wild traps put it on folk now and then, under its own name.",
+    trap: "A trap you'd like on the farm: where it hides, how it catches them, what it does, how they get out, and some of its lines. Accepted, it goes on the list to be built.",
+    lines: "Lines for the farm to say at a moment: a trap lettin' go, a wild trap, the milkin' stalls, the pens, the bench, feedin' time. Accepted, they're said now and then, alongside the farm's own."
+  };
+  var STATUS = { open: "waitin' to be looked at", yes: "accepted \u2705", back: "sent back for a change", no: "not this time", off: "taken out of use", done: "done \u2705", later: "on the list for later \u23F3" };
+  var ICON2 = { outfit: "\u{1F457}", craft: "\u{1F9F5}", trap: "\u{1FAA4}", lines: "\u{1F4DD}", idea: "\u{1F4A1}", bug: "\u{1F41B}", feedback: "\u{1F4AC}" };
   function submitPage(ctx5) {
-    const u = ctx5.ui, kind = u.sbKind || "outfit", set2 = (k, v) => ctx5.setUi({ [k]: v }, true);
+    const u = ctx5.ui, kind = KINDS3.some(([k]) => k === u.sbKind) ? u.sbKind : "idea", set2 = (k, v) => ctx5.setUi({ [k]: v }, true);
     const pill = (id, label) => h("button", { type: "button", class: "fhc-pill" + (kind === id ? " on" : ""), onclick: () => ctx5.setUi({ sbKind: id }) }, label);
     const field4 = (k, label, ph, max) => h("label", { class: "fhc-label" }, label, h("input", { class: "fhc-in", value: u[k] || "", maxlength: max || 60, placeholder: ph || "", oninput: (e) => set2(k, e.target.value) }));
     const area = (k, label, ph, rows3, max) => h("label", { class: "fhc-label" }, label, h("textarea", { class: "fhc-in", rows: rows3 || 3, maxlength: max || 400, placeholder: ph || "", oninput: (e) => set2(k, e.target.value) }, u[k] || ""));
@@ -27057,7 +27086,15 @@ wake: any
       opts.map(([v, l]) => h("option", { value: v, selected: v === now2 ? "selected" : null }, l))
     ));
     const credit = h("label", { style: { display: "block", margin: "6px 0" } }, h("input", { type: "checkbox", checked: u.sbCredit ? "checked" : null, onchange: (e) => ctx5.setUi({ sbCredit: e.target.checked }) }), " Put my name on it, if it's used");
+    const sendBox = () => {
+      const text3 = String(u.sbText || "").replace(/\s+/g, " ").trim();
+      if (text3.length < 4) return ctx5.hint("\u{1F4EC} Not sent: tell the farm a bit more first.");
+      ctx5.send((kind === "idea" ? "suggest" : kind) + " " + text3.slice(0, 800));
+      ctx5.setUi({ sbText: "" });
+      ctx5.hint("\u{1F4EC} Sent to the suggestion box. Thank you!");
+    };
     const send4 = () => {
+      if (BOX.includes(kind)) return sendBox();
       const f = { title: u.sbTitle, note: u.sbNote, credit: !!u.sbCredit, want: u.sbWant || "", craft: u.sbCraft, where: u.sbWhere, catches: u.sbCatches, puts: u.sbPuts, out: u.sbOut, lines: u.sbLines, pool: u.sbPool };
       const m = submission(kind, f);
       if (m.why) return ctx5.hint("\u{1F4EC} Not sent: " + m.why + ".");
@@ -27065,7 +27102,10 @@ wake: any
       ctx5.setUi({ sbTitle: "", sbNote: "", sbLines: "", sbCatches: "", sbPuts: "", sbOut: "" });
     };
     let form = [];
-    if (kind === "outfit") {
+    if (kind === "idea") form = [area("sbText", "Your idea", "A hayride on Sundays, with a trap hidden in the hay\u2026", 4, 800)];
+    else if (kind === "bug") form = [area("sbText", "What went wrong", "I went in the milkin' stall and it never let me go, even after the timer ran out\u2026", 4, 800)];
+    else if (kind === "feedback") form = [area("sbText", "What you'd like to say", "", 4, 800)];
+    else if (kind === "outfit") {
       const kit = (() => {
         try {
           return outfitKit();
@@ -27074,8 +27114,7 @@ wake: any
         }
       })();
       form = [
-        muted("Dress yourself in it, then send it. It goes as you're wearin' it now: clothes, restraints, colours, crafted names; never your body or hair."),
-        kit.length ? muted("The restraints in it, as a wild trap kit: " + kit.map((p) => p.label).join(", ") + ".") : muted("(No restraints on you, so it can only be a farm outfit, not a wild trap kit.)"),
+        kit.length ? muted("The restraints you're wearin', as a wild trap kit: " + kit.map((p) => p.label).join(", ") + ".") : muted("(No restraints on you, so it can only be a farm outfit, not a wild trap kit.)"),
         field4("sbTitle", "What's it called?", "Milkmaid's Undoing"),
         sel("sbWant", "What you'd like it for", [["", "whatever the farm thinks"], ["wild:barn", "a wild trap kit, in the barn"], ["wild:pasture", "a wild trap kit, out in the pasture"], ["wild:receiving", "a wild trap kit, in receiving"], ["outfit", "a farm outfit"]], u.sbWant || "")
       ];
@@ -27087,10 +27126,7 @@ wake: any
           return [];
         }
       })();
-      form = crafts.length ? [
-        muted("One of your crafted items: the farm can put it on somebody in its spot, under its name and description."),
-        sel("sbCraft", "Which one", [["", "pick one\u2026"]].concat(crafts.map((c) => [String(c.i), c.name + " (" + c.item + ")"])), String(u.sbCraft == null ? "" : u.sbCraft))
-      ] : [muted("You haven't crafted any restraints or gear yet (a gag, a harness, cuffs, a hood, a collar\u2026). Craft one in the game, then send it here.")];
+      form = crafts.length ? [sel("sbCraft", "Which one", [["", "pick one\u2026"]].concat(crafts.map((c) => [String(c.i), c.name + " (" + c.item + ")"])), String(u.sbCraft == null ? "" : u.sbCraft))] : [muted("You haven't crafted any restraints or gear yet. Craft one in the game, then send it here.")];
     } else if (kind === "trap") {
       form = [
         field4("sbTitle", "The trap's name", "The Hayloft Swing"),
@@ -27103,24 +27139,32 @@ wake: any
     } else {
       form = [
         sel("sbPool", "Where they're said", LINE_POOLS, u.sbPool || "trap:any"),
-        muted("Said now and then at that moment, alongside the farm's own. %n is the name of whoever it's about. Farm voice, frank. No round brackets."),
+        muted("%n is the name of whoever it's about. Farm voice, frank. No round brackets."),
         area("sbLines", "Your lines, one to a line (up to 6)", "%n moans round the gag as the cups latch on.", 5, 1800),
         field4("sbTitle", "A name for them (if you like)", "lines for the stalls")
       ];
     }
-    const mine4 = ctx5.s.subsMine || [];
+    const sub = !BOX.includes(kind);
+    const mine4 = (ctx5.s.fbMine || []).map((x) => Object.assign({ box: true }, x)).concat(ctx5.s.subsMine || []);
     return [
       card(
-        title("\u{1F4EC} Send the farm somethin'"),
-        muted("An outfit, a craft, a trap idea, or lines for the farm to say. The proprietors look at every one before it's used, and you're told what comes of it. Five a day."),
+        title("\u{1F4EC} Feedback and submissions"),
+        muted("Everything here goes to the proprietors. Ideas, bugs and feedback go in the suggestion box (?suggest, ?bug and ?feedback in the chat do the same). Outfits, crafts, trap ideas and lines are submissions: nothin's used till a proprietor says yes, and you're told what comes of it."),
         h("div", null, KINDS3.map(([id, l]) => pill(id, l)))
       ),
-      card(...form, area("sbNote", "A note for the proprietors (optional)", "", 2), credit, h("div", { style: { marginTop: "6px" } }, btn("Send it", send4, true))),
+      card(
+        muted(EXPLAIN[kind]),
+        ...form,
+        sub ? area("sbNote", "A note for the proprietors (optional)", "", 2) : null,
+        sub ? credit : null,
+        h("div", { style: { marginTop: "6px" } }, btn("Send it", send4, true)),
+        sub ? muted("Five submissions a day.") : null
+      ),
       mine4.length ? card(title("What you've sent"), mine4.map((x) => h(
         "div",
         { class: "fhc-kv" },
-        h("b", null, ICON2[x.kind] + " #" + x.id + " " + x.title),
-        h("span", { class: "fhc-muted" }, STATUS[x.status] + (x.use ? " \xB7 " + x.use : "") + (x.reply ? " \xB7 they said: " + x.reply : ""))
+        h("b", null, ICON2[x.kind] + " #" + x.id + " " + (x.title || x.text)),
+        h("span", { class: "fhc-muted" }, (STATUS[x.status] || x.status) + (x.use ? " \xB7 " + x.use : "") + (x.reply || x.note ? " \xB7 they said: " + (x.reply || x.note) : ""))
       ))) : null
     ];
   }
@@ -27452,8 +27496,8 @@ wake: any
     { id: "gear", label: "\u26D3 Gear and marks", render: gearPage },
     { id: "visor", label: "\u{1F300} Visor maker", render: (ctx5) => visorMakerCards(ctx5) },
     // the farm's visor (visor.js, Nov 25)
-    { id: "submit", label: "\u{1F4EC} Send the farm somethin'", render: (ctx5) => submitPage(ctx5) },
-    // outfits, crafts, trap ideas, lines (views/submit.js, Dec 1)
+    { id: "submit", label: "\u{1F4EC} Feedback and submissions", render: (ctx5) => submitPage(ctx5) },
+    // ideas, bugs, feedback; outfits, crafts, trap ideas, lines (views/submit.js, Dec 1-2)
     { id: "messages", label: "\u{1F4AC} Messages", render: messagesPage },
     { id: "privacy", label: "\u{1F512} Privacy and record", render: privacyPage },
     // staff only: on call and the ECHS card (Staff panel tabs till Nov 4). Zones stayed on the Staff panel: drawin' one
@@ -28645,7 +28689,7 @@ wake: any
             btn("Delete", () => ctx5.send("submit del " + x.id))
           )
         );
-      }) : muted(f === "all" ? "Nobody's sent anything yet." : "Nothin' here. Players send them from \u2699 Settings \u2192 \u{1F4EC} Send the farm somethin'."),
+      }) : muted(f === "all" ? "Nobody's sent anything yet." : "Nothin' here. Players send them from \u2699 Settings \u2192 \u{1F4EC} Feedback and submissions."),
       h("div", { style: { marginTop: "6px" } }, btn("Export everything (for Claude)", () => ctx5.send("submit export")))
     ];
   }

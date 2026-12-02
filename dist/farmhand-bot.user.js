@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.107.0
+// @version      0.107.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3232,8 +3232,8 @@ GOOD TO KNOW
   ];
 
   // bot/src/version.js
-  var VERSION = "0.107.0";
-  var COMPANION_VERSION = "0.94.0";
+  var VERSION = "0.107.1";
+  var COMPANION_VERSION = "0.94.1";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -7028,6 +7028,11 @@ GOOD TO KNOW
             if (x && x.mine) s.subsMine = x.mine;
           } catch (e) {
           }
+        }
+        try {
+          const fm = fbLedger().filter((f) => f.mn === mn && ["idea", "bug", "feedback"].includes(f.kind)).slice(-10).reverse().map((f) => ({ id: f.id, kind: f.kind, text: f.text.slice(0, 120), status: f.status, note: f.note || "" }));
+          if (fm.length) s.fbMine = fm;
+        } catch (e) {
         }
         const ac = addonCommandGroups(mn);
         if (ac.length) s.addonCmds = ac;
@@ -15567,7 +15572,7 @@ GOOD TO KNOW
     function submitCommand(c) {
       const { sender, args, R } = c, sub = String(args[0] || "").toLowerCase(), list2 = subsLedger();
       if (!sub || sub === "help") {
-        R("\u{1F4EC} Send the farm an outfit, a craft, a trap idea or lines from your Companion: \u2699 Settings \u2192 \u{1F4EC} Send the farm somethin'. The proprietors look at every one before it's used. ?submit mine shows yours.");
+        R("\u{1F4EC} Send the farm an outfit, a craft, a trap idea or lines from your Companion: \u2699 Settings \u2192 \u{1F4EC} Feedback and submissions. The proprietors look at every one before it's used. ?submit mine shows yours.");
         return;
       }
       if (sub === "mine") {
@@ -15576,7 +15581,7 @@ GOOD TO KNOW
         return;
       }
       if (!isProprietor(sender)) {
-        R("\u{1F4EC} ?submit mine shows what you've sent, sugar. Sendin' is from your Companion: \u2699 Settings \u2192 \u{1F4EC} Send the farm somethin'.");
+        R("\u{1F4EC} ?submit mine shows what you've sent, sugar. Sendin' is from your Companion: \u2699 Settings \u2192 \u{1F4EC} Feedback and submissions.");
         return;
       }
       if (sub === "list") {

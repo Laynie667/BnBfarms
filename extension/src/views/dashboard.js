@@ -214,7 +214,7 @@ function suggestions(ctx) {
   ];
 }
 
-// SUBMISSIONS (Dec 1, Laynie: "should go by me first"): what players sent from Settings → 📬 Send the farm somethin'.
+// SUBMISSIONS (Dec 1, Laynie: "should go by me first"): what players sent from Settings → 📬 Feedback and submissions.
 // Nothin' is used till it's accepted here (or ?submit yes). An outfit can be tried on first, and goes in as a wild trap
 // kit (barn, pasture, receiving) or a farm outfit (a special, by name); a craft goes in as wild trap gear; a trap idea goes
 // on the list to build; lines go where they were written for, or another trap. Sent back or turned down: they're told,
@@ -249,7 +249,7 @@ function submissions(ctx) {
           x.status !== "yes" ? btn(x.kind === "trap" ? "Accept (to be built)" : "Accept", accept, true) : btn("Take it out of use", () => go("off")),
           x.status !== "yes" ? btn("Send back", () => go("back")) : null, x.status !== "yes" ? btn("Not this time", () => go("no")) : null,
           btn("Delete", () => ctx.send("submit del " + x.id))));
-    }) : muted(f === "all" ? "Nobody's sent anything yet." : "Nothin' here. Players send them from ⚙ Settings → 📬 Send the farm somethin'."),
+    }) : muted(f === "all" ? "Nobody's sent anything yet." : "Nothin' here. Players send them from ⚙ Settings → 📬 Feedback and submissions."),
     h("div", { style: { marginTop: "6px" } }, btn("Export everything (for Claude)", () => ctx.send("submit export"))),
   ];
 }

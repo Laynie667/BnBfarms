@@ -14,12 +14,12 @@
      trance has a sound they're asked, once (Settings → The farm's trance → Trance sounds, any time after).
 */
 const W = window;
-export const BEDS = ["rain", "brown", "pink", "ocean", "drone", "bowls", "pasture"];
-export const BED_NAMES = { rain: "rain", brown: "brown noise", pink: "soft noise", ocean: "the sea", drone: "a warm drone", bowls: "singin' bowls", pasture: "a night in the pasture" };
+export const BEDS = ["rain", "roof", "brown", "pink", "ocean", "drone", "bowls", "pasture"];
+export const BED_NAMES = { rain: "rain", roof: "rain on the barn roof", brown: "brown noise", pink: "soft noise", ocean: "the sea", drone: "a warm drone", bowls: "singin' bowls", pasture: "a night in the pasture" };
 export const BELLS = ["cow", "small", "deep"];
 export const BELL_NAMES = { cow: "the cowbell", small: "a little bell", deep: "a deep bell" };
 const TONAL = { drone: 110, bowls: 196 };            // the note the beat's worked out from (the right ear's raised by it)
-const BED_LVL = { rain: 0.55, brown: 0.5, pink: 0.35, ocean: 0.6, drone: 0.45, bowls: 0.6, pasture: 0.5 };
+const BED_LVL = { rain: 0.55, roof: 0.6, brown: 0.5, pink: 0.35, ocean: 0.6, drone: 0.45, bowls: 0.6, pasture: 0.5 };
 const BELL_LVL = { cow: 0.55, small: 0.4, deep: 0.6 };
 
 // ── makin' the sounds: one self-contained function, so the very same code runs on the Worker ──
@@ -58,16 +58,34 @@ export function makeSound(kind, sr) {
   const X = 0.75;   // (the seconds faded over the start of a loop)
   if (kind === "brown") return norm(seamless(brown(secs(12 + X)), secs(12)), 0.5);
   if (kind === "pink") return norm(seamless(highpass(pink(secs(12 + X)), 60), secs(12)), 0.5);
-  if (kind === "rain") {
-    const n = secs(14 + X), a = lowpass(highpass(pink(n), 300), 5200);
-    for (let i = 0; i < n; i++) a[i] *= 0.45;
-    // drops: a little tick of noise here and there, some near, most far
-    const drops = Math.round(14 * 30);
-    for (let d = 0; d < drops; d++) {
-      const at = Math.floor(rnd() * (n - secs(0.02))), len = secs(0.004 + rnd() * 0.01), lvl = rnd() < 0.15 ? 0.6 + rnd() * 0.4 : 0.1 + rnd() * 0.25;
-      for (let i = 0; i < len; i++) a[at + i] += white() * lvl * Math.exp(-i / (len * 0.3));
+  // RAIN (Dec 2, Laynie: "the rain one doesnt really sound like rain that much": it was a hiss with a few ticks in it,
+  // static more than rain; then, of the next try, "both rains have some odd metallic sounds in them": each drop rang a
+  // little tone, and a pure tone rings like metal). Rain is thousands of little drops a second, each a short soft tick of
+  // noise where it lands, nothin' that rings: far ones faint, short and bright, near ones fuller and duller; over the wash
+  // of all of them together and a low rumble. "roof": the same rain on the barn roof, a duller patter, and drips off the
+  // eaves (a soft thud, not a plink).
+  // one drop, added into a at sample `at`: a burst of noise coloured round fc (a broad, gentle filter, so it never rings),
+  // dyin' away over tau seconds
+  const drop = (a, at, fc, amp, tau) => {
+    const len = Math.min(a.length - at, Math.round(tau * 5 * sr)), k = Math.exp(-1 / (tau * sr)), F = 2 * Math.sin(Math.PI * Math.min(fc, sr / 6) / sr), q = 1.4;
+    let low = 0, band = 0, e = amp;
+    for (let i = 0; i < len; i++) { const x = white() * e; low += F * band; const high = x - low - q * band; band += F * high; a[at + i] += band + high * 0.25; e *= k; }
+  };
+  if (kind === "rain" || kind === "roof") {
+    const L = 14, n = secs(L + X), roof = kind === "roof", a = new Float32Array(n);
+    const wash = highpass(lowpass(pink(n), roof ? 4500 : 8000), roof ? 250 : 500), rumble = lowpass(brown(n), roof ? 300 : 200);
+    for (let i = 0; i < n; i++) { const t = i / sr; a[i] = wash[i] * (0.32 + 0.06 * Math.sin(TAU * t / 7)) + rumble[i] * (roof ? 0.9 : 0.55); }
+    // the drops: far ones faint, short and bright; near ones fuller and duller (on the roof: duller all round)
+    const count = Math.round(L * (roof ? 1400 : 1100));
+    for (let d = 0; d < count; d++) {
+      const at = Math.floor(rnd() * (n - 2)), near = rnd() < (roof ? 0.1 : 0.06);
+      const fc = roof ? (near ? 700 + rnd() * 900 : 1400 + rnd() * 2200) : (near ? 1500 + rnd() * 1800 : 3500 + rnd() * 5000);
+      const amp = near ? 0.25 + rnd() * 0.35 : 0.03 + Math.pow(rnd(), 3) * 0.15;
+      drop(a, at, fc, amp * (roof ? 0.7 : 1), near ? 0.003 + rnd() * 0.005 : 0.0008 + rnd() * 0.0018);
     }
-    return norm(seamless(lowpass(a, 7000), secs(14)), 0.5);
+    // off the eaves: a fat drip now and then, a soft thud into a puddle
+    if (roof) for (let s = rnd() * 0.6; s < L; s += 0.45 + rnd() * 0.9) drop(a, secs(s), 350 + rnd() * 250, 0.5 + rnd() * 0.3, 0.012 + rnd() * 0.012);
+    return norm(seamless(highpass(a, 80), secs(L)), 0.5);
   }
   if (kind === "ocean") {
     // a wave every 10 seconds: the roar swells and breaks, a hiss at the top of it

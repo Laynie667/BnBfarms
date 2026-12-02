@@ -44,13 +44,23 @@ let fails = 0; const ok = (c, msg) => { out(msg + ' -> ' + (c ? 'true' : 'false'
   ok(S.submission('lines', { pool: 'milking', lines: '%n moans (loud).\n\nok' }).x.lines[0] === '%n moans loud.' && S.submission('lines', { lines: '' }).why, 'lines: one to a line, no round brackets');
 
   // ── the page ──
-  const sentMsgs = [], hints = []; const ui = {};
-  const ctx = { ui, s: { subsMine: [{ id: 3, kind: 'trap', title: 'The Hayloft Swing', status: 'yes', use: 'to be built', reply: 'Love it' }] }, setUi: (o) => Object.assign(ui, o), hint: (t) => hints.push(t),
-    api: { submit: (m) => { sentMsgs.push(m); return true; } }, send: () => {} };
+  const sentMsgs = [], hints = [], said = []; const ui = {};
+  const ctx = { ui, s: { subsMine: [{ id: 3, kind: 'trap', title: 'The Hayloft Swing', status: 'yes', use: 'to be built', reply: 'Love it' }], fbMine: [{ id: 41, kind: 'bug', text: 'The stall never let me go.', status: 'done', note: 'Fixed!' }] },
+    setUi: (o) => Object.assign(ui, o), hint: (t) => hints.push(t), api: { submit: (m) => { sentMsgs.push(m); return true; } }, send: (c) => said.push(c) };
   const render = () => { W.document.body.innerHTML = ''; for (const c of S.submitPage(ctx).filter(Boolean)) W.document.body.appendChild(c); return W.document.body; };
+  // (Dec 2, Laynie: "a feedback tab in the companions extension menu with the fields, and breif explanation of what
+  // suggestions, and ideas, crafts, and that can be submittied")
   let b = render();
-  ok(/Send the farm somethin'/.test(b.textContent) && /Milkmaid|Leather Armbinder/.test(b.textContent) && /Moo Muzzle, Leather Armbinder/.test(b.textContent), 'Settings → 📬 Send the farm somethin\': an outfit shows the kit it\'d make');
-  ok(/The Hayloft Swing/.test(b.textContent) && /accepted/.test(b.textContent) && /Love it/.test(b.textContent), '...and what they\'ve sent, and what became of it');
+  ok(/Feedback and submissions/.test(b.textContent) && /suggestion box/.test(b.textContent) && /nothin's used till a proprietor says yes/.test(b.textContent) &&
+    ['An idea', 'A bug', 'Feedback', 'An outfit', 'A craft', 'A trap idea', 'Lines'].every((l) => [...b.querySelectorAll('button')].some((x) => x.textContent.includes(l))), '📬 Feedback and submissions: what goes where, and every kind to pick');
+  ok(/Somethin' you'd like the farm to have or do/.test(b.textContent), '...it opens on an idea, with a line on what that\'s for');
+  ok(/The Hayloft Swing/.test(b.textContent) && /accepted/.test(b.textContent) && /Love it/.test(b.textContent) && /The stall never let me go/.test(b.textContent) && /Fixed!/.test(b.textContent), '...and everything they\'ve sent, and what became of it');
+  ui.sbText = 'A hayride\non Sundays'; [...b.querySelectorAll('button')].find((x) => /Send it/.test(x.textContent)).click();
+  ok(said.pop() === 'suggest A hayride on Sundays' && !ui.sbText, 'an idea: into the suggestion box (as ?suggest would)');
+  ui.sbKind = 'bug'; b = render(); ui.sbText = 'no'; [...b.querySelectorAll('button')].find((x) => /Send it/.test(x.textContent)).click();
+  ok(!said.length && /tell the farm a bit more/.test(hints.pop() || ''), 'a bug with nothin\' to it: not sent, said why');
+  ui.sbKind = 'outfit'; b = render();
+  ok(/Moo Muzzle, Leather Armbinder/.test(b.textContent) && /Dress yourself in it/.test(b.textContent), 'an outfit shows the kit it\'d make');
   ui.sbTitle = 'Milkmaid\'s Undoing'; ui.sbWant = 'wild:pasture'; ui.sbCredit = true;
   [...b.querySelectorAll('button')].find((x) => /Send it/.test(x.textContent)).click();
   ok(sentMsgs.length === 1 && sentMsgs[0].kind === 'outfit' && sentMsgs[0].x.want === 'wild:pasture' && sentMsgs[0].credit && !ui.sbTitle, 'Send it: off to the farm girl, and the form clears');

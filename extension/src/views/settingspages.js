@@ -237,7 +237,7 @@ export const SETTINGS_PAGES = [
   { id: "body", label: "🪞 Body and look", render: bodyPage },
   { id: "gear", label: "⛓ Gear and marks", render: gearPage },
   { id: "visor", label: "🌀 Visor maker", render: (ctx) => visorMakerCards(ctx) },   // the farm's visor (visor.js, Nov 25)
-  { id: "submit", label: "📬 Send the farm somethin'", render: (ctx) => submitPage(ctx) },   // outfits, crafts, trap ideas, lines (views/submit.js, Dec 1)
+  { id: "submit", label: "📬 Feedback and submissions", render: (ctx) => submitPage(ctx) },   // ideas, bugs, feedback; outfits, crafts, trap ideas, lines (views/submit.js, Dec 1-2)
   { id: "messages", label: "💬 Messages", render: messagesPage },
   { id: "privacy", label: "🔒 Privacy and record", render: privacyPage },
   // staff only: on call and the ECHS card (Staff panel tabs till Nov 4). Zones stayed on the Staff panel: drawin' one

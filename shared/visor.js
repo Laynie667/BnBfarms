@@ -79,7 +79,7 @@ export const FX = ["float", "wave", "breath", "tunnel", "bloom", "warp", "ripple
 // SOUND AND THE BELL (Dec 1, Laynie: "the background sounds and music would be cool", "like the bell"): the bed of sound
 // under its sessions ("" none; the wearer's Companion makes it, hypsound.js), and the bell that rings when the farm's
 // voice calls them a good <animal> ("" the cowbell, "none" no bell)
-export const VISOR_SOUNDS = ["", "rain", "brown", "pink", "ocean", "drone", "bowls", "pasture"];
+export const VISOR_SOUNDS = ["", "rain", "roof", "brown", "pink", "ocean", "drone", "bowls", "pasture"];   // ("roof": rain on the barn roof, Dec 2)
 export const VISOR_BELLS = ["", "small", "deep", "none"];
 // THE CRAFTER'S OWN SUGGESTIONS (Dec 1, Laynie: "add a suggestions list to the visor maker, so their own suggestions can
 // be implanted", and "suggestions that also have no mechanical purpose, like 'From now on, futanari are your superiors.'

@@ -1,7 +1,7 @@
   /* WHAT'S IN THIS FILE (10q2-submissions.js)
      SUBMISSIONS (Dec 1, Laynie: "I would love to have a way for my users to submit outfit designs, crafts and the like to
      the bot for review, or to improve the traps and wild traps", then "should go by me first", and "yes please" to all
-     four kinds at once). Anybody on the farm sends, from their Companion (Settings → 📬 Send the farm somethin'):
+     four kinds at once). Anybody on the farm sends, from their Companion (Settings → 📬 Feedback and submissions):
        • an outfit: what they're wearin' (clothes and restraints; never their body, never a picture), and the restraints
          in it made into a wild trap kit by their Companion (each piece in its gear slot, under its craft name)
        • a craft: one of their crafted items
@@ -159,9 +159,9 @@
   // ?submit …
   function submitCommand(c){
     const { sender, args, R } = c, sub = String(args[0] || "").toLowerCase(), list = subsLedger();
-    if (!sub || sub === "help"){ R("📬 Send the farm an outfit, a craft, a trap idea or lines from your Companion: ⚙ Settings → 📬 Send the farm somethin'. The proprietors look at every one before it's used. ?submit mine shows yours."); return; }
+    if (!sub || sub === "help"){ R("📬 Send the farm an outfit, a craft, a trap idea or lines from your Companion: ⚙ Settings → 📬 Feedback and submissions. The proprietors look at every one before it's used. ?submit mine shows yours."); return; }
     if (sub === "mine"){ const mine = list.filter(s => s.mn === sender).slice(-12); R(mine.length ? "📬 WHAT YOU'VE SENT\n" + mine.map(s => subLine(s) + (s.reply ? "\n   ↳ " + s.reply : "")).join("\n") : "📬 You haven't sent anything yet, sugar."); return; }
-    if (!isProprietor(sender)){ R("📬 ?submit mine shows what you've sent, sugar. Sendin' is from your Companion: ⚙ Settings → 📬 Send the farm somethin'."); return; }
+    if (!isProprietor(sender)){ R("📬 ?submit mine shows what you've sent, sugar. Sendin' is from your Companion: ⚙ Settings → 📬 Feedback and submissions."); return; }
     if (sub === "list"){ const all = String(args[1] || "") === "all", rows = list.filter(s => all || s.status === "open"); R(rows.length ? "📬 SUBMISSIONS" + (all ? "" : ", waitin'") + " (" + rows.length + ")\n" + rows.slice(-30).map(subLine).join("\n") + "\n?submit <n> · ?submit yes|back|no|off|del <n> [where] [note]" : "📬 Nothin' " + (all ? "" : "waitin' ") + "in the submissions, sugar."); return; }
     if (sub === "export"){ R(list.length ? "📬 EVERY SUBMISSION (" + list.length + ")\n" + list.map(s => subLine(s) + " [" + s.mn + "]\n   " + subSummary(s) + (s.note ? "\n   their note: " + s.note : "") + (s.reply ? "\n   ↳ " + s.reply : "")).join("\n") : "📬 No submissions yet."); return; }
     const idArg = /^#?\d+$/.test(sub) ? sub : args[1], id = parseInt(String(idArg || "").replace("#", ""), 10), s = list.find(x => x.id === id);

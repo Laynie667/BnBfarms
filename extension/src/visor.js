@@ -1546,7 +1546,7 @@ async function movesOf(url) {
     return framesOf(new Uint8Array(await r.arrayBuffer()));
   } catch (e) { return null; }
 }
-const SOUND_NAMES = { "": "no sound", rain: "rain", brown: "brown noise", pink: "soft noise", ocean: "the sea", drone: "a warm drone", bowls: "singin' bowls", pasture: "a summer night in the pasture" };
+const SOUND_NAMES = { "": "no sound", rain: "rain", roof: "rain on the barn roof", brown: "brown noise", pink: "soft noise", ocean: "the sea", drone: "a warm drone", bowls: "singin' bowls", pasture: "a summer night in the pasture" };
 const BELL_NAMES_V = { "": "the cowbell with \"good <animal>\"", small: "a little bell with it", deep: "a deep bell with it", none: "no bell" };
 // THE CRAFTER'S OWN SUGGESTIONS (Dec 1): their words, said in its sessions and kept on the wearer; a trigger and what it
 // does, if they want one too (the farm's trigger words: moo 2, stall, beg "…", pose {low}, strip top, say "…", cum, deny…)

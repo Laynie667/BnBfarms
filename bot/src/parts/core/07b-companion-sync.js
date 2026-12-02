@@ -140,6 +140,8 @@
       if (isStaff(mn) && !downed) Object.assign(s, staffStateFor(mn));
       const mods = addonStateFor(mn); if (mods) s.mods = mods;
       if (!isProprietor(mn)) { try { const x = subsState(mn); if (x && x.mine) s.subsMine = x.mine; } catch(e){ /* only their submissions */ } }   // (what they've sent, and what became of it)
+      // (Dec 2: and what they put in the suggestion box, for the Companion's 📬 Feedback page: 10q-feedback.js)
+      try { const fm = fbLedger().filter(f => f.mn === mn && ["idea", "bug", "feedback"].includes(f.kind)).slice(-10).reverse().map(f => ({ id: f.id, kind: f.kind, text: f.text.slice(0, 120), status: f.status, note: f.note || "" })); if (fm.length) s.fbMine = fm; } catch(e){ /* only theirs */ }
       const ac = addonCommandGroups(mn); if (ac.length) s.addonCmds = ac;   // the Guides tab lists these too   // add-on cards for the "Farm extras" tab
       if (isProprietor(mn) && !downed){   // the Dashboard's outfit slots (no outfit data, just what's there)
         outfitsLedger();

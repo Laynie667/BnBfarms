@@ -1,7 +1,7 @@
 /* WHAT'S IN THIS FILE (submit.js)
    SUBMISSIONS, the sender's side (Dec 1, Laynie: "I would love to have a way for my users to submit outfit designs,
    crafts and the like to the bot for review, or to improve the traps and wild traps", "should go by me first", and yes to
-   all four kinds). Settings → 📬 Send the farm somethin' (views/submit.js) builds what goes to the farm girl:
+   all four kinds). Settings → 📬 Feedback and submissions (views/submit.js) builds what goes to the farm girl:
    • an outfit: what they're wearin' now (outfits.js captureOutfit: clothes and restraints, never the body), and the
      restraints in it as a wild trap kit (outfitKit): each piece in the farm's gear slot for its spot, under its craft name
      or the game's own, its colour, and how it's set (a typed item's option by name, a modular item's record)

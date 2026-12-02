@@ -115,6 +115,32 @@ export const LOOK_DEFAULTS = { spiral: "classic", spin: "slow", place: "behind",
 // film (.mp4 or .webm), played in turn with their sound; theaterFx: the trance (sessions, spiral, words, effects) carries on
 // over them. With no trance over it there are no sessions to count, so a theater visor comes off any time (need 0).
 export const MAX_FILMS = 5;
+// (Dec 2, Laynie: "add the ones you recommend, and then the fallbacks for tube sites embedded player") a film can also be:
+// a Pixeldrain file (its /api/file/ address has no .mp4 on the end, so it's let in by its own shape), or a tube site's own
+// player, embedded (their files are locked to their own pages, so the film plays in their player: no keepin' the herd in
+// step with it, only which film; the wearer may have to press play). Only these exact player addresses, built by embedOf.
+export const PIXEL_RE = /^https:\/\/pixeldrain\.com\/api\/file\/[A-Za-z0-9]{4,16}$/;
+const EMBEDS = [
+  ["Pornhub", /^https:\/\/www\.pornhub\.com\/embed\/[a-z0-9]{6,24}$/],
+  ["xHamster", /^https:\/\/xhamster\.com\/embed\/[A-Za-z0-9]{3,24}$/],
+  ["XVideos", /^https:\/\/www\.xvideos\.com\/embedframe\/[a-z0-9]{3,24}$/],
+  ["SpankBang", /^https:\/\/spankbang\.com\/[a-z0-9]{3,12}\/embed\/$/],
+  ["YouTube", /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}\?autoplay=1&playsinline=1$/],
+  ["Vimeo", /^https:\/\/player\.vimeo\.com\/video\/\d{3,12}\?autoplay=1(?:&h=[0-9a-f]{6,20})?$/]
+];
+export function embedSite(u) { const s = String(u || ""); for (const [n, re] of EMBEDS) if (re.test(s)) return n; return ""; }
+export const isFilm = (u) => typeof u === "string" && ((okLink(u) && isVideo(u)) || PIXEL_RE.test(u) || !!embedSite(u));
+// a tube site's page link (or its player's), made into the player's own address: { site, url } or null
+export function embedOf(raw) {
+  const u = String(raw || "").trim().replace(/^http:\/\//i, "https://"); let m;
+  if ((m = /^https:\/\/(?:[a-z]{2,3}\.)?pornhub\.(?:com|org)\/(?:view_video\.php\?(?:[^#]*&)?viewkey=|embed\/)([a-z0-9]{6,24})(?:[&#/?].*)?$/i.exec(u))) return { site: "Pornhub", url: "https://www.pornhub.com/embed/" + m[1].toLowerCase() };
+  if ((m = /^https:\/\/(?:[a-z]{2,3}\.)?xhamster\d*\.(?:com|desi|one)\/(?:videos\/(?:[^/?#]*-)?|embed\/|xembed\.php\?video=)([A-Za-z0-9]{3,24})(?:[/?#&].*)?$/i.exec(u))) return { site: "xHamster", url: "https://xhamster.com/embed/" + m[1] };
+  if ((m = /^https:\/\/(?:www\.)?xvideos\d*\.(?:com|es|red)\/(?:video\.?|embedframe\/)([a-z0-9]{3,24})(?:[/?#].*)?$/i.exec(u))) return { site: "XVideos", url: "https://www.xvideos.com/embedframe/" + m[1].toLowerCase() };
+  if ((m = /^https:\/\/(?:[a-z]{2}\.)?spankbang\.com\/([a-z0-9]{3,12})\/(?:video|embed|play)(?:[/?#].*)?$/i.exec(u))) return { site: "SpankBang", url: "https://spankbang.com/" + m[1].toLowerCase() + "/embed/" };
+  if ((m = /^https:\/\/(?:(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[&#/?].*)?$/i.exec(u))) return { site: "YouTube", url: "https://www.youtube-nocookie.com/embed/" + m[1] + "?autoplay=1&playsinline=1" };
+  if ((m = /^https:\/\/(?:www\.)?vimeo\.com\/(\d{3,12})(?:\/([0-9a-f]{6,20}))?(?:[/?#].*)?$/i.exec(u)) || (m = /^https:\/\/player\.vimeo\.com\/video\/(\d{3,12})(?:\?(?:[^#]*&)?h=([0-9a-f]{6,20}))?(?:[&#].*)?$/i.exec(u))) return { site: "Vimeo", url: "https://player.vimeo.com/video/" + m[1] + "?autoplay=1" + (m[2] ? "&h=" + m[2].toLowerCase() : "") };
+  return null;
+}
 // a pet name the game takes as a name: letters, numbers, spaces, ' and -, 20 at most (BC's ServerCharacterNicknameRegex)
 export const petName = (s) => String(s == null ? "" : s).replace(/[^\p{L}\p{Nd}\p{Z}'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20).trim();
 export function lookOf(t) { return Object.assign({}, LOOK_DEFAULTS, t || {}); }   // (a tuning with its defaults filled in, for showin' it)
@@ -140,7 +166,7 @@ export function normTuning(t) {
   keep("sound", VISOR_SOUNDS.includes(t.sound) ? t.sound : "");
   keep("bell", VISOR_BELLS.includes(t.bell) ? t.bell : "");
   keep("sugg", visorSugg(t.sugg));
-  const films = (Array.isArray(t.films) ? t.films : []).filter((u) => okLink(u) && isVideo(u)).slice(0, MAX_FILMS), th = !!t.theater && films.length > 0;
+  const films = (Array.isArray(t.films) ? t.films : []).filter(isFilm).slice(0, MAX_FILMS), th = !!t.theater && films.length > 0;
   keep("theater", th); keep("films", th ? films : []); keep("theaterFx", th && !!t.theaterFx);
   if (th && !out.theaterFx) out.need = 0;
   return out;

@@ -40,7 +40,7 @@ import { makeMsg } from "../../shared/protocol.js";
 import { parseLibrary, planSession, sessionSteps, fillIn, LEVELS, parseDoes } from "../../shared/trance-script.js";
 import { STARTER } from "../../shared/trance-starter.js";
 import { normTuning, tuningCode, codeOk, codeIn, descLine, okLink, PUBLIC_BASE, VISOR_KINDS, MAX_SESSIONS, MAX_PICS, lookOf, SPIRALS, SPINS, PLACES, CHAT_FX, FX, LOOK_DEFAULTS, isVideo, fixLink, framesOf,
-  VISOR_SOUNDS, VISOR_BELLS, MAX_SUGG, MAX_FILMS } from "../../shared/visor.js";
+  VISOR_SOUNDS, VISOR_BELLS, MAX_SUGG, MAX_FILMS, isFilm, embedOf, embedSite } from "../../shared/visor.js";
 import { onHypno, tranceVoice, tranceState, onTranceEnd, oocOf, tranceBed, tranceBell } from "./trance.js";
 import { offRoom } from "./hidehyp.js";
 import { h, card, title, muted, btn } from "./dom.js";
@@ -444,8 +444,14 @@ function filmStart() {
 }
 function filmLoad(i, at) {
   const v = V.filmV, list = look().films || []; if (!v || !list.length) return;
-  const k = ((i % list.length) + list.length) % list.length, url = list[k];
-  V.film = { i: k };
+  const k = ((i % list.length) + list.length) % list.length, url = list[k], emb = !!embedSite(url);
+  V.film = { i: k, embed: emb };
+  filmEmbed(emb ? url : "");
+  if (emb) {   // (a tube site's own player: the film frame waits, empty)
+    try { v.pause(); } catch (e) { /* fine */ }
+    if (v.hasAttribute("src")) { v.removeAttribute("src"); try { v.load(); } catch (e) { /* fine */ } }
+    filmBtn(); return;
+  }
   if (v.getAttribute("src") !== url) v.setAttribute("src", url);
   if (at != null) { try { v.currentTime = at; } catch (e) { /* once it's loaded */ } }
   filmSound(); filmPlay();
@@ -460,8 +466,33 @@ function filmPlay() {
   });
 }
 function filmSound() { const v = V.filmV; if (!v) return; v.muted = filmMuted() || !!V.filmBlocked; try { v.volume = filmVol(); } catch (e) { /* fine */ } filmBtn(); }
+// (Dec 2) a tube site's video, in its own player over the film frame. Fenced in: it can play and go full screen, never
+// open windows or take the game's page anywhere. Its sound is its own player's (the 🔊 steps aside for it).
+function filmEmbed(url) {
+  const el = V.el; if (!el) return;
+  const fr = el.querySelector("iframe.film"); let f = el.querySelector("iframe.embed");
+  if (fr) fr.style.visibility = url ? "hidden" : "";
+  if (!url) { if (f) { f.removeAttribute("src"); f.remove(); } return; }
+  if (!f) {
+    f = W.document.createElement("iframe"); f.className = "embed";
+    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
+    f.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture"); f.setAttribute("allowfullscreen", "");
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");   // (YouTube won't play to a frame that says nothin' of where it is)
+    if (fr) fr.after(f); else el.prepend(f);
+  }
+  if (f.getAttribute("src") !== url) f.setAttribute("src", url);
+}
+// ⏭ the next film, for the whole herd wearin' it (anybody in it can move them all on: a tube site's player never says it's done)
+function filmNext(e) {
+  if (e) e.stopPropagation();
+  if (!V.filmV || !V.on) return;
+  filmLoad((V.film ? V.film.i : 0) + 1, 0);
+  if (herdMates().length && V.film) roomSend("visorFilm", { code: V.on.code, i: V.film.i, t: 0, go: 1 });
+}
 function filmBtn() {
+  const nx = V.el && V.el.querySelector(".nxt"); if (nx) nx.style.display = (look().films || []).length > 1 ? "" : "none";
   const b = V.el && V.el.querySelector(".snd"), v = V.filmV; if (!b) return;
+  b.style.display = V.film && V.film.embed ? "none" : "";
   const m = !v || v.muted;
   b.textContent = m ? "🔇" : "🔊"; b.classList.toggle("ask", !!V.filmBlocked);
   b.title = V.filmBlocked ? "Your browser kept the sound off: click for sound" : m ? "Sound off: click to turn it on" : "Sound on: click to mute (just for you)";
@@ -473,22 +504,26 @@ function filmSndClick(e) {
   filmSound(); filmPlay();
 }
 function filmErr() {
+  if (V.film && V.film.embed) return;   // (the film frame, emptied for a tube site's player)
   const list = look().films || [], k = V.film ? V.film.i : 0;
   if (!V.filmBad[k]) { V.filmBad[k] = true; ctx.toChat("🎬 A film in this visor wouldn't play (" + shortLink(list[k] || "") + ")." + (list.length > 1 ? " On to the next." : ""), "#a67fd4", true); }
   if (list.length > 1 && Object.keys(V.filmBad).length < list.length) later(() => filmLoad(k + 1, 0), 3000);
 }
 function filmTick() {
   const v = V.filmV; if (!v || !V.on) return;
-  if (offRoom()) { if (!v.paused) { try { v.pause(); } catch (e) { /* fine */ } } return; }   // (off the room screen: it waits)
-  if (v.paused && !v.ended) filmPlay();
+  const emb = !!(V.film && V.film.embed);   // (a tube site's player runs itself: nothin' here to start or stop)
+  if (!emb && offRoom()) { if (!v.paused) { try { v.pause(); } catch (e) { /* fine */ } } return; }   // (off the room screen: it waits)
+  if (!emb && v.paused && !v.ended) filmPlay();
   if (herdMates().length && leaderOf() === myMn()) filmTell();
 }
-function filmTell() { const v = V.filmV; if (!v || !V.film || !V.on) return; roomSend("visorFilm", { code: V.on.code, i: V.film.i, t: Math.round((Number(v.currentTime) || 0) * 10) / 10 }); }
-// the herd's leader says where the film is: this one follows (only the leader's word, only for this very visor)
+function filmTell() { const v = V.filmV; if (!v || !V.film || !V.on) return; roomSend("visorFilm", { code: V.on.code, i: V.film.i, t: V.film.embed ? 0 : Math.round((Number(v.currentTime) || 0) * 10) / 10 }); }
+// the herd's leader says where the film is: this one follows (only the leader's word, only for this very visor; and
+// anybody's ⏭ in it, go)
 function filmFollow(m) {
-  const v = V.filmV; if (!v || !V.on || m.code !== V.on.code || m.from === myMn() || m.from !== leaderOf()) return;
+  const v = V.filmV; if (!v || !V.on || m.code !== V.on.code || m.from === myMn() || (m.from !== leaderOf() && !m.go)) return;
   const list = look().films || [], i = Math.max(0, Math.min(list.length - 1, Number(m.i) || 0)), t = Math.max(0, Number(m.t) || 0) + 0.3;   // (+ the moment it took to get here)
-  if (!V.film || V.film.i !== i) { filmLoad(i, t); return; }
+  if (!V.film || V.film.i !== i) { filmLoad(i, embedSite(list[i]) ? 0 : t); return; }
+  if (V.film.embed) return;   // (a tube site's player: only which film is kept in step)
   if (Math.abs((Number(v.currentTime) || 0) - t) > FILM_DRIFT_S) { try { v.currentTime = t; } catch (e) { /* fine */ } }
   if (v.paused && !offRoom()) filmPlay();
 }
@@ -557,6 +592,9 @@ function css() {
     "#fhc-visor .icon:hover{opacity:1}#fhc-visor .icon.locked{border-color:#7a5b33;cursor:not-allowed}" +
     // (Dec 2) the theater: the film filling it, and its sound button beside the 👁
     "#fhc-visor .film{left:0;top:0;width:100%;height:100%;border:0;background:#000}#fhc-visor.calm .film{opacity:.75}" +
+    // (a tube site's own player: it takes clicks, for its play button)
+    "#fhc-visor .embed{left:0;top:0;width:100%;height:100%;border:0;background:#000;pointer-events:auto}#fhc-visor.calm .embed{opacity:.75}" +
+    "#fhc-visor .nxt{left:82px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:13px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .nxt:hover{opacity:1}" +
     "#fhc-visor .snd{left:46px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:14px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}" +
     "#fhc-visor .snd:hover{opacity:1}#fhc-visor .snd.ask{opacity:1;border-color:#e8b86a;animation:fhcSndAsk 2s ease-in-out infinite}@keyframes fhcSndAsk{50%{box-shadow:0 0 10px rgba(232,184,106,.8)}}" +
     "#fhc-visor-on{position:fixed;z-index:9995;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}" +
@@ -601,6 +639,7 @@ function build() {
   if (L.theater && !L.theaterFx) {
     const b0 = add("button", "icon"); b0.type = "button"; b0.addEventListener("click", iconClick);
     const s0 = add("button", "snd"); s0.type = "button"; s0.addEventListener("click", filmSndClick);
+    const n0 = add("button", "nxt"); n0.type = "button"; n0.textContent = "⏭"; n0.title = "The next film (for everybody wearin' this visor here)"; n0.addEventListener("click", filmNext);
     el.addEventListener("mousedown", (e) => e.stopPropagation()); el.addEventListener("click", (e) => { if (e.target === el) e.stopPropagation(); });
     d.body.appendChild(el); V.el = el; place(); icon(); filmStart();
     return;
@@ -626,7 +665,10 @@ function build() {
   if (L.fx.includes("face")) add("canvas", "face");
   if (L.fx.includes("meter")) add("div", "meter").innerHTML = "<i></i><b>0</b>";
   const b = add("button", "icon"); b.type = "button"; b.addEventListener("click", iconClick);
-  if (L.theater) { const s0 = add("button", "snd"); s0.type = "button"; s0.addEventListener("click", filmSndClick); }
+  if (L.theater) {
+    const s0 = add("button", "snd"); s0.type = "button"; s0.addEventListener("click", filmSndClick);
+    const n0 = add("button", "nxt"); n0.type = "button"; n0.textContent = "⏭"; n0.title = "The next film (for everybody wearin' this visor here)"; n0.addEventListener("click", filmNext);
+  }
   // (the room under it can't be clicked: no walkin' about the map you can't see)
   el.addEventListener("mousedown", (e) => e.stopPropagation()); el.addEventListener("click", (e) => { if (e.target === el) e.stopPropagation(); });
   d.body.appendChild(el); V.el = el;
@@ -1603,8 +1645,18 @@ function keepMaker(m) { try { LS.setItem(MAKER_KEY, JSON.stringify(m)); } catch 
 // a film's own address, from whatever was pasted (Dec 2): a link straight to an .mp4 or .webm as it is, and a Bunny Stream
 // player page (iframe.mediadelivery.net, Laynie's) fetched, and the film's own file inside it picked out, the best it has.
 // (Fetched sayin' nothin' of where from: Bunny turns away a page asked for by another site, and the film too.)
+// (Dec 2, "add the ones you recommend, and then the fallbacks for tube sites embedded player") and a RedGIFs clip, a
+// Pixeldrain file and an archive.org film looked up and made into the film's own file, all three askin' their own sites
+// (each one lets any page ask); a tube site's video made into its own player, embedded (embedOf).
 async function filmOf(raw) {
-  const f = fixLink(raw);
+  const s = String(raw || "").trim().replace(/^http:\/\//i, "https://");
+  const em = embedOf(s);
+  if (em) return { url: em.url, embed: true, note: "a " + em.site + " video: it plays in " + em.site + "'s own player, so the herd isn't kept in step on it (only which film), and they may have to press play themselves" + (em.site === "Pornhub" ? ". Pornhub refuses some places (age-check laws), and it says \"unavailable\" there" : "") };
+  let m;
+  if ((m = /^https:\/\/(?:www\.|v3\.)?redgifs\.com\/(?:watch|ifr)\/([A-Za-z0-9]{3,60})/i.exec(s))) return redgifsOf(m[1].toLowerCase());
+  if ((m = /^https:\/\/(?:www\.)?pixeldrain\.com\/(?:u|api\/file)\/([A-Za-z0-9]{4,16})(?:[/?#].*)?$/i.exec(s))) return pixelOf(m[1]);
+  if ((m = /^https:\/\/(?:www\.)?archive\.org\/(?:details|embed)\/([A-Za-z0-9._-]{2,100})(?:[/?#].*)?$/i.exec(s))) return archiveOf(m[1]);
+  const f = fixLink(s);
   if (f.url && isVideo(f.url)) return { url: f.url, note: f.note || "" };
   if (f.bunny && typeof W.fetch === "function") {
     try {
@@ -1615,7 +1667,43 @@ async function filmOf(raw) {
       return { url: "", note: "a Bunny Stream page with no film file in it (its owner may have MP4 files turned off)" };
     } catch (e) { return { url: "", note: "a Bunny Stream page that wouldn't open" }; }
   }
-  return { url: "", note: f.url ? "a picture, not a film (it has to end in .mp4 or .webm)" : f.note || "not a film's own address" };
+  return { url: "", note: f.url ? "not a film (it has to end in .mp4 or .webm, or be from a site the theater knows)" : f.note || "not a film's own address" };
+}
+async function getJson(url, opt) {
+  const r = await W.fetch(url, Object.assign({ credentials: "omit" }, opt || {}));
+  if (!r || !r.ok) { const e = new Error("not ok"); e.status = r ? r.status : 0; throw e; }
+  return r.json();
+}
+// (RedGIFs' own lookup wants a pass that only its own site may send; its oEmbed answer is open to any page, and its poster
+// picture carries the clip's own name: TiredIcyJunebug-poster.jpg is TiredIcyJunebug.mp4, the clip with its sound)
+async function redgifsOf(id) {
+  try {
+    const j = await getJson("https://api.redgifs.com/v1/oembed?url=" + encodeURIComponent("https://www.redgifs.com/watch/" + id));
+    const m = /^https:\/\/media\.redgifs\.com\/([A-Za-z0-9]{3,60})-(?:poster|mobile|large|small)\.jpg$/.exec(String((j && j.thumbnail_url) || ""));
+    if (m) return { url: "https://media.redgifs.com/" + m[1] + ".mp4", note: "a RedGIFs clip, made into its film" };
+    return { url: "", note: "a RedGIFs page with no film in it" };
+  } catch (e) { return { url: "", note: e.status === 404 || e.status === 410 ? "a RedGIFs clip that's gone" : "a RedGIFs page that wouldn't open" }; }
+}
+async function pixelOf(id) {
+  try {
+    const j = await getJson("https://pixeldrain.com/api/file/" + id + "/info"), mt = String((j && j.mime_type) || "");
+    if (/^video\/(mp4|webm|x-m4v)\b/i.test(mt)) return { url: "https://pixeldrain.com/api/file/" + id, note: "a Pixeldrain file, made into its film" };
+    return { url: "", note: "a Pixeldrain file that isn't a film a browser plays (" + (mt.slice(0, 30) || "no kind given") + "; it has to be .mp4 or .webm)" };
+  } catch (e) { return { url: "", note: e.status === 404 ? "a Pixeldrain file that's gone" : "a Pixeldrain page that wouldn't open" }; }
+}
+const encPart = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+async function archiveOf(id) {
+  try {
+    const j = await getJson("https://archive.org/metadata/" + encodeURIComponent(id));
+    if (!j || j.is_dark || !Array.isArray(j.files)) return { url: "", note: "an archive.org item that's hidden or gone" };
+    // the best of its films: the sharpest up to 1080 (bigger is too heavy to stream), its own upload before the copies made of it
+    const score = (f) => Math.min(1080, Number(f.height) || 0) * 10 + (f.source === "original" ? 5 : 0) + (/h\.264/i.test(String(f.format || "")) ? 3 : 0);
+    const best = j.files.filter((f) => f && typeof f.name === "string" && /\.(mp4|webm)$/i.test(f.name)).sort((a, b) => score(b) - score(a))[0];
+    if (!best) return { url: "", note: "an archive.org item with no .mp4 or .webm film in it" };
+    const url = "https://archive.org/download/" + encPart(id) + "/" + best.name.split("/").map(encPart).join("/");
+    if (!isFilm(url)) return { url: "", note: "an archive.org film whose address is too long to use" };
+    return { url, note: "an archive.org item, made into its film (" + shortLink(best.name) + (Number(best.height) ? ", " + Number(best.height) + "p" : "") + ")" };
+  } catch (e) { return { url: "", note: e.status === 404 ? "an archive.org item that's gone" : "an archive.org page that wouldn't open" }; }
 }
 const shortLink = (u) => { const s = String(u); return s.length > 60 ? s.slice(0, 40) + "…" + s.slice(-16) : s; };
 export function testLinks(raw, out) {
@@ -1726,7 +1814,7 @@ export function visorMakerCards(pctx) {
     for (const x of bad.slice(0, 5)) result.appendChild(h("div", null, "✘ \"" + String(x.s || "").slice(0, 40) + "\": kept as words only. " + (parseDoes(x.d, x.w, { low: "kneel" }).error || "")));
     if (M.theater) {
       result.appendChild(h("div", null, t.theater ? "🎬 A theater: " + t.films.length + " film" + (t.films.length === 1 ? "" : "s") + ", played in turn with their sound" + (t.theaterFx ? ", the trance goin' on over them." : ", no trance: it comes off any time.") : "🎬 No film it could play, so it's an ordinary visor."));
-      for (const f of filmsGot.filter((x) => x.note).slice(0, 5)) result.appendChild(h("div", null, (f.url ? "✔ " : "✘ ") + shortLink(f.was) + ": " + f.note));
+      for (const f of filmsGot.filter((x) => x.note).slice(0, MAX_FILMS * 2)) result.appendChild(h("div", null, (f.url ? "✔ " : "✘ ") + shortLink(f.was) + ": " + f.note));
     }
     result.appendChild(h("div", null, "Craft the visor (any visor, or anything worn over the eyes) and put this line in its description. These settings are locked in by that code: change any of them and you get a new line."));
   };
@@ -1770,9 +1858,10 @@ export function visorMakerCards(pctx) {
     suggEditor(M, set, pctx),
     // (Dec 2) the theater: films with their sound, watched together; the trance over them only if the crafter wants it
     h("div", null, tick("theater", true, "🎬 Theater: it plays films, with their sound"),
-      h("textarea", { rows: 2, cols: 44, placeholder: "each film's own link, one to a line: https://…/film.mp4 (a Bunny Stream player link works too)", onchange: (e) => set("filmsText", e.target.value) }, M.filmsText || ""),
+      h("textarea", { rows: 3, cols: 44, placeholder: "each film's own link, one to a line: https://…/film.mp4 (a film's page on RedGIFs, Pixeldrain, archive.org, Bunny Stream or a tube site works too)", onchange: (e) => set("filmsText", e.target.value) }, M.filmsText || ""),
       h("div", null, tick("theaterFx", true, "keep the trance goin' over the films (sessions, spiral, words and effects)")),
-      muted("Up to " + MAX_FILMS + ", played in turn. Everybody in the room wearin' this very visor watches together. A film isn't hypnosis: with no trance over it there are no sessions, and it comes off any time. The link has to be the film itself (.mp4 or .webm), not a page with a player on it.")),
+      muted("Up to " + MAX_FILMS + ", played in turn. Everybody in the room wearin' this very visor watches together. A film isn't hypnosis: with no trance over it there are no sessions, and it comes off any time. " +
+        "A link straight to the film (.mp4 or .webm) is best; a film's page on RedGIFs, Pixeldrain, archive.org or Bunny Stream gets made into its film. Pornhub, xHamster, XVideos, SpankBang, YouTube and Vimeo play in their own player instead: the herd isn't kept in step on those (only which film), they may have to press play, and ⏭ moves everybody on.")),
     h("div", null, tick("sink", true, "it sinks with them: the longer it's worn, the stronger it gets"),
       muted("(1 hour: whispers in the chat · 3: tunnel vision · 6: one more session before it comes off · 10: the name holds twice as long · 20: voices melt, and it lingers twice as long after · 40: one more session again, and the room's own words get fed in)")),
     h("div", { style: { marginTop: "6px" } }, btn("Make the visor", make, true)),

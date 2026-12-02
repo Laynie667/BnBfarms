@@ -22,6 +22,25 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   ok(fx.theaterFx === true && fx.need === 2, 'the crafter keeps the trance goin\' over the film: its sessions count as ever');
   const none = V.normTuning(Object.assign({}, T0, { theater: true, films: ['https://x.example/a.gif'] }));
   ok(!('theater' in none) && none.need === 2, 'a theater with no film in it: an ordinary visor');
+  // (Dec 2, "add the ones you recommend, and then the fallbacks for tube sites embedded player")
+  const PX = 'https://pixeldrain.com/api/file/AbCd1234', YT = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1';
+  const more = V.normTuning(Object.assign({}, T0, { theater: true, films: [PX, YT, 'https://xhamster.com/embed/xhMyXQN', 'https://xhamster.com/xembed.php?video=xhMyXQN', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', 'https://www.pornhub.com/view_video.php?viewkey=ph123abc', 'https://evil.example/embed/x', 'javascript:alert(1)'] }));
+  ok(more.films.join() === [PX, YT, 'https://xhamster.com/embed/xhMyXQN'].join(), 'a Pixeldrain file and the tube sites\' own players count as films; only their exact player addresses, nothin\' else');
+  const EM = [
+    ['https://www.pornhub.com/view_video.php?viewkey=6A03b1b411e54&t=30', 'https://www.pornhub.com/embed/6a03b1b411e54'],
+    ['https://de.pornhub.com/embed/ph5f1c2d3e4a5b6', 'https://www.pornhub.com/embed/ph5f1c2d3e4a5b6'],
+    ['https://xhamster.com/videos/some-long-title-here-xhMyXQN', 'https://xhamster.com/embed/xhMyXQN'],
+    ['https://xhamster.desi/videos/old-one-8246787?x=1', 'https://xhamster.com/embed/8246787'],
+    ['https://www.xvideos.com/video.ucephif14da/sfw-straight/0/a_title', 'https://www.xvideos.com/embedframe/ucephif14da'],
+    ['https://www.xvideos.com/video12345678/a_title', 'https://www.xvideos.com/embedframe/12345678'],
+    ['https://spankbang.com/8abcd/video/a+title', 'https://spankbang.com/8abcd/embed/'],
+    ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s', YT], ['https://youtu.be/dQw4w9WgXcQ', YT], ['https://youtube.com/shorts/dQw4w9WgXcQ', YT],
+    ['https://vimeo.com/76979871', 'https://player.vimeo.com/video/76979871?autoplay=1'],
+    ['https://vimeo.com/76979871/ab12cd34ef', 'https://player.vimeo.com/video/76979871?autoplay=1&h=ab12cd34ef']
+  ];
+  const emBad = EM.filter(([a, b]) => { const e = V.embedOf(a); return !e || e.url !== b || !V.isFilm(e.url); });
+  ok(!emBad.length, 'each tube site\'s page link made into its own player\'s address' + (emBad.length ? ' (wrong: ' + emBad.map((x) => x[0]).join(' ') + ')' : ''));
+  ok(!V.embedOf('https://x.example/film.mp4') && !V.embedOf('https://www.pornhub.com/') && !V.embedOf('https://vimeo.com/channels/staffpicks'), '...and nothin\' else taken for one');
 
   // ── a game page ──
   const page = new JSDOM('<!doctype html><html><head></head><body><canvas id="MainCanvas" width="2000" height="1000"></canvas><div id="TextAreaChatLog"></div></body></html>', { url: 'https://www.bondageprojects.elementfx.com/R134/BondageClub/' });
@@ -112,6 +131,37 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   ok(!film().muted, '...one click and it\'s on');
   takeOff();
 
+  // ── a tube site's own player (Dec 2) ──
+  const T2 = { sessions: ['For Visors'], need: 0, words: [], theater: true, films: [F1, YT, F2] };
+  const code2 = wear(T2); await wait(300);
+  Vis.onVisorMsg({ type: 'visorState', from: 700, on: 1, code: code2, crafter: 221397, d: 10 });
+  const nxt = () => el().querySelector('button.nxt'), emb = () => el().querySelector('iframe.embed');
+  ok(nxt() && nxt().style.display !== 'none' && film().getAttribute('src') === F1 && !emb(), 'three films: the ⏭ is there, and the first film plays');
+  sent.length = 0; nxt().click();
+  const sb = emb() ? emb().getAttribute('sandbox') : '';
+  ok(emb() && emb().getAttribute('src') === YT && /allow-scripts/.test(sb) && !/allow-top-navigation|allow-popups|allow-forms/.test(sb) && /autoplay/.test(emb().getAttribute('allow')), '⏭: the YouTube film, in YouTube\'s own player, fenced in (no windows, never takin\' the game\'s page anywhere)');
+  ok(frame().style.visibility === 'hidden' && !film().hasAttribute('src') && el().querySelector('button.snd').style.display === 'none', '...the film frame emptied and hidden, the 🔊 stepped aside (the player has its own)');
+  const go = room('visorFilm').pop();
+  ok(go && go.i === 1 && go.go === 1 && go.code === code2, '...and everybody wearin\' it here is moved on too');
+  sent.length = 0; await wait(4300);
+  const told2 = room('visorFilm').pop();
+  ok(told2 && told2.i === 1 && told2.t === 0, 'leadin\' on a tube player: only which film goes to the room');
+  nxt().click();
+  ok(!emb() && film().getAttribute('src') === F2 && frame().style.visibility === '' && el().querySelector('button.snd').style.display === '', '⏭ again: the player gone, the next film in the frame with its 🔊');
+  Vis.onVisorMsg({ type: 'visorState', from: 300, on: 1, code: code2, crafter: 221397, d: 10 });
+  Vis.onVisorMsg({ type: 'visorFilm', from: 700, code: code2, i: 0, t: 0, go: 1 });
+  ok(film().getAttribute('src') === F1 && !emb(), 'somebody else in the herd presses ⏭: they move on too');
+  Vis.onVisorMsg({ type: 'visorFilm', from: 700, code: code2, i: 2, t: 9 });
+  ok(film().getAttribute('src') === F1, '...without the ⏭, only the leader\'s word counts');
+  Vis.onVisorMsg({ type: 'visorFilm', from: 300, code: code2, i: 1, t: 50 });
+  ok(emb() && emb().getAttribute('src') === YT, 'the leader is on the tube player: so are they');
+  takeOff();
+  ok(!el() && !W.document.querySelector('iframe.embed'), 'taken off: the player gone with it');
+  delete Vis.visorState.rv[300]; delete Vis.visorState.rv[700];
+  wear({ sessions: ['For Visors'], need: 0, words: [], theater: true, films: [F1] }); await wait(300);
+  ok(el().querySelector('button.nxt').style.display === 'none', 'one film only: no ⏭');
+  takeOff();
+
   // ── with the trance over it ──
   wear({ sessions: ['For Visors'], need: 1, words: ['good cow'], theater: true, theaterFx: true, films: [F1] });
   await wait(300);
@@ -136,7 +186,33 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   const BF = 'https://vz-e097dd9c-65d.b-cdn.net/73912f20-9907-46e2-a844-a9c097092128/play_720p.mp4';
   ok(made && made.t.theater === true && made.t.films.join() === F1 + ',' + BF && made.t.need === 0 && V.codeOk(made.code, made.t), 'Make the visor: a theater, its films (the Bunny Stream page made into its 720p film; the picture left out), the line to paste (' + (made && made.code) + ')');
   ok(asked.length === 1 && asked[0].referrerPolicy === 'no-referrer', '...the Bunny page asked for without sayin\' where from');
-  ok(/Bunny Stream page, made into its film \(720p\)/.test(cards[0].textContent) && /a picture, not a film/.test(cards[0].textContent), '...and the maker says what it did with each link');
+  ok(/Bunny Stream page, made into its film \(720p\)/.test(cards[0].textContent) && /not a film/.test(cards[0].textContent), '...and the maker says what it did with each link');
+  // RedGIFs, Pixeldrain and archive.org (Dec 2): each looked up on its own site and made into its film; a tube site's
+  // page made into its own player
+  const looked = [];
+  W.fetch = async (u, o) => {
+    looked.push([u, o || {}]);
+    const js = (j, st) => ({ ok: !st, status: st || 200, json: async () => j });
+    // (RedGIFs' oEmbed, as it answered Dec 2: its own lookup wants a pass only redgifs.com may send)
+    if (u === 'https://api.redgifs.com/v1/oembed?url=' + encodeURIComponent('https://www.redgifs.com/watch/tiredicyjunebug')) return js({ type: 'video', provider_name: 'RedGIFs', thumbnail_url: 'https://media.redgifs.com/TiredIcyJunebug-poster.jpg' });
+    if (u === 'https://api.redgifs.com/v1/oembed?url=' + encodeURIComponent('https://www.redgifs.com/watch/gonegone')) return js({ error: { code: 'NotFound' } }, 404);
+    if (u === 'https://pixeldrain.com/api/file/AbCd1234/info') return js({ mime_type: 'video/mp4', name: 'x.mp4' });
+    if (u === 'https://pixeldrain.com/api/file/Zip99999/info') return js({ mime_type: 'application/zip' });
+    if (u === 'https://archive.org/metadata/BigBuckBunny_124') return js({ files: [{ name: 'Content/big_buck_bunny_720p_surround.avi', source: 'original', height: '720' }, { name: 'Content/big_buck_bunny_720p_surround.mp4', format: 'h.264', source: 'derivative', height: '360' }, { name: 'Content/big buck (bunny) 720.mp4', format: 'MPEG4', source: 'original', height: '720' }, { name: 'Content/big_buck_bunny_720p_surround.ogv', source: 'derivative', height: '300' }] });
+    return fetch0(u, o);
+  };
+  const box2 = cards[0].querySelector('textarea[placeholder*="film\'s own link"]');
+  box2.value = 'https://www.redgifs.com/watch/TiredIcyJunebug\nhttps://pixeldrain.com/u/AbCd1234\nhttps://archive.org/details/BigBuckBunny_124\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ\nhttps://redgifs.com/watch/gonegone\nhttps://pixeldrain.com/u/Zip99999';
+  box2.dispatchEvent(new W.Event('change'));
+  toBot.length = 0; [...cards[0].querySelectorAll('button')].find((b) => /Make the visor/.test(b.textContent)).click();
+  for (let i = 0; i < 20 && !toBot.some((x) => x[0] === 'visorKeep'); i++) await wait(50);
+  const made2 = toBot.filter((x) => x[0] === 'visorKeep').map((x) => x[1]).pop();
+  const IA = 'https://archive.org/download/BigBuckBunny_124/Content/big%20buck%20%28bunny%29%20720.mp4';
+  ok(made2 && made2.t.films.join() === ['https://media.redgifs.com/TiredIcyJunebug.mp4', PX, IA, YT].join() && V.codeOk(made2.code, made2.t), 'RedGIFs, Pixeldrain and archive.org pages made into their films (archive.org\'s sharpest, its name made safe), YouTube into its player; the gone and the not-a-film left out');
+  const asks = looked.filter(([u]) => /redgifs|pixeldrain|archive/.test(u));
+  ok(asks.length === 5 && asks.every(([, o]) => o.credentials === 'omit' && !(o.headers && Object.keys(o.headers).length)), '...each asked plainly (no pass, nothin\' a page from elsewhere isn\'t allowed to send), and none of them told who\'s askin\'');
+  const txt = cards[0].textContent;
+  ok(/RedGIFs clip, made into its film/.test(txt) && /Pixeldrain file, made into its film/.test(txt) && /archive\.org item, made into its film/.test(txt) && /YouTube's own player/.test(txt) && /RedGIFs clip that's gone/.test(txt) && /application\/zip/.test(txt), '...and the maker says what it did with each');
   W.fetch = fetch0;
 
   out(fails ? 'FAIL ' + fails : 'ALL OK'); try { fs.unlinkSync(tmp); fs.unlinkSync(entry); } catch (e) { /* fine */ } process.exit(fails ? 1 : 0);

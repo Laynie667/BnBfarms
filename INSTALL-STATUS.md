@@ -8,12 +8,12 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.107.1** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.10.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.11.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.95.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.96.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.29.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,23 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.96.0 + Conditioning 2.11.0: the theater takes RedGIFs, Pixeldrain and archive.org links, and plays tube sites in their own player** Laynie, Dec 2: "is there any additional sites we can build support for, for getting videos?", then "add the ones you recommend, and then the fallbacks for tube sites embedded player."
+  - **Made into the film itself** (the Visor maker looks each one up when you press Make):
+    - **RedGIFs:** a watch link becomes the clip with its sound.
+    - **Pixeldrain:** a `/u/` link becomes the file, if it's an .mp4 or .webm.
+    - **archive.org:** a `/details/` page becomes its sharpest film, up to 1080p.
+    - These play like any other film: watched in step, they loop, and the 🔊 works.
+  - **Played in the site's own player:** Pornhub, xHamster, XVideos, SpankBang, YouTube and Vimeo lock their files to their own pages, so a link from one of them plays in that site's embedded player, filling the visor.
+    - The herd still moves together from film to film, but isn't kept in step inside one: a tube player never says where it's at or when it's done.
+    - The wearer may have to press play, and the player's own volume takes over from the 🔊.
+    - The player is fenced in. It can play and go full screen, but it can't open windows or send the game's page anywhere.
+  - **⏭ beside the 🔊** (when there's more than one film) skips to the next film, for everyone wearing that visor in the room. It's how a tube-site film ends.
+  - **Checked for real from the game's own site:**
+    - RedGIFs' usual lookup only answers its own site, so the maker uses the public one, which names the clip's file.
+    - archive.org's film loaded in the theater's frame.
+    - YouTube and Vimeo played in the fenced-in player.
+    - Pornhub's, xHamster's and XVideos' player pages allow being shown inside another site. SpankBang turned the check away, so it's untested. The checking browser won't open adult sites, so none of the four tube players was watched playing.
+    - **Pornhub** said "unavailable" from Laynie's connection, likely the age-check laws in some places. The maker warns about it.
 - **Companion 0.95.0 + Conditioning 2.10.0: the visor's theater, films with their sound, watched together** Laynie, Dec 2: "can the visor support a mp4s audio? if it can also support longer videos, we could add a theater mode that takes afvantage of the visors herd mechanic"; then "a crafter would build a visor, and select a theater mode, and set the link to the mp4. The theater mode should play the videos audio", a showing isn't a session "because its not technically hypnosis", and hypno effects over it "up to the crafter". Then: "that sounds perfect".
   - **In the Visor maker:** tick 🎬 Theater and give it up to five film links (the film's own .mp4 or .webm). They play one after another and loop. A **Bunny Stream player link** (iframe.mediadelivery.net, which Laynie asked about) works too: the maker opens the page and swaps in the film file inside it, the best quality there is. The maker says what it did with each link, and leaves out pictures and pages.
   - **What the wearer gets:** the film filling the visor, with its sound at the game's own volume. A 🔊/🔇 button beside the 👁 mutes it for them alone (remembered). If their browser won't start the sound by itself, the film plays silent and the button glows, asking for a click.

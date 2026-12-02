@@ -43,6 +43,8 @@ export function fixLink(raw) {
     if (okLink(inner)) return { url: inner, note: "a Google link, made into the picture's own address" };
     return { url: "", note: "a Google page: open the picture itself, right-click it, Copy image address" };
   }
+  // (Dec 2: a Bunny Stream player page. The film's own file is inside the page: the Visor maker fetches it, filmOf in visor.js)
+  if (/^https:\/\/iframe\.mediadelivery\.net\/(?:play|embed)\/\d+\/[0-9a-f-]{36}/i.test(u)) return { url: "", note: "a Bunny Stream player page: the Visor maker finds the film's own file inside it", bunny: true };
   if (/^https:\/\/(?:www\.)?tenor\.com\/(?:[a-z-]+\/)?view\//i.test(u)) return { url: "", note: "a Tenor page: right-click the GIF, Copy image address (it starts media.tenor.com)" };
   if (/^https:\/\/(?:www\.|v3\.)?redgifs\.com\/(?:watch|ifr)\//i.test(u)) return { url: "", note: "a RedGIFs page: right-click the video, Copy video address (an .mp4 link)" };
   if (/^https:\/\/(?:www\.)?imgur\.com\/(?:a|gallery|t)\//i.test(u)) return { url: "", note: "an Imgur album page: open the picture, right-click it, Copy image address (it starts i.imgur.com)" };
@@ -105,7 +107,14 @@ export const FEEDS = ["", "keys", "all"];
 // …and (Nov 25, Laynie picked them: "1, 5-8, 10, 11, 12 are good") the pet name the visor gives its wearer (their name in
 // the room while it holds, and their trigger), and whether it sinks deeper the longer it's worn
 export const LOOK_DEFAULTS = { spiral: "classic", spin: "slow", place: "behind", spOp: 0.4, breathe: true, drift: true, chat: ["whisper", "fade", "watermark"], lines: "", linesNeed: 0, linesLock: false, fx: [], pet: "", sink: false, feed: "",
-  sound: "", bell: "", sugg: [] };
+  sound: "", bell: "", sugg: [], theater: false, films: [], theaterFx: false };
+// THE THEATER (Dec 2, Laynie: "can the visor support a mp4s audio? if it can also support longer videos, we could add a
+// theater mode that takes afvantage of the visors herd mechanic"; then "a crafter would build a visor, and select a theater
+// mode, and set the link to the mp4. The theater mode should play the videos audio"; a showing isn't a session, "because
+// its not technically hypnosis"; and the trance over it, "up to the crafter"). films: up to MAX_FILMS links straight to a
+// film (.mp4 or .webm), played in turn with their sound; theaterFx: the trance (sessions, spiral, words, effects) carries on
+// over them. With no trance over it there are no sessions to count, so a theater visor comes off any time (need 0).
+export const MAX_FILMS = 5;
 // a pet name the game takes as a name: letters, numbers, spaces, ' and -, 20 at most (BC's ServerCharacterNicknameRegex)
 export const petName = (s) => String(s == null ? "" : s).replace(/[^\p{L}\p{Nd}\p{Z}'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20).trim();
 export function lookOf(t) { return Object.assign({}, LOOK_DEFAULTS, t || {}); }   // (a tuning with its defaults filled in, for showin' it)
@@ -131,6 +140,9 @@ export function normTuning(t) {
   keep("sound", VISOR_SOUNDS.includes(t.sound) ? t.sound : "");
   keep("bell", VISOR_BELLS.includes(t.bell) ? t.bell : "");
   keep("sugg", visorSugg(t.sugg));
+  const films = (Array.isArray(t.films) ? t.films : []).filter((u) => okLink(u) && isVideo(u)).slice(0, MAX_FILMS), th = !!t.theater && films.length > 0;
+  keep("theater", th); keep("films", th ? films : []); keep("theaterFx", th && !!t.theaterFx);
+  if (th && !out.theaterFx) out.need = 0;
   return out;
 }
 function base(t, list) {

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Conditioning
 // @namespace    bnbfarm
-// @version      2.9.1
+// @version      2.10.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -2265,6 +2265,7 @@ wake: any
   };
   var str = (s, n) => String(s == null ? "" : s).replace(/[()<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
   var okLink = (u) => typeof u === "string" && u.length <= 600 && /^https:\/\/[a-z0-9.-]+(:[0-9]+)?\/[^\s"'<>()]*$/i.test(u) && !/\.(html?|php|aspx?|jsp|js|mjs|css|json|txt|xml|pdf|zip|rar|7z|exe|msi|apk|mov|mp3|wav|ogg|svg)([?#]|$)/i.test(u);
+  var isVideo = (u) => /\.(mp4|webm)([?#]|$)/i.test(String(u || ""));
   var SPIRALS = ["classic", "pinwheel", "tight", "tunnel", "counter", "hearts", "paws", "bells", "words", "none"];
   var SPINS = ["slow", "slower", "still"];
   var PLACES = ["behind", "over", "both"];
@@ -2306,8 +2307,12 @@ wake: any
     feed: "",
     sound: "",
     bell: "",
-    sugg: []
+    sugg: [],
+    theater: false,
+    films: [],
+    theaterFx: false
   };
+  var MAX_FILMS = 5;
   var petName = (s) => String(s == null ? "" : s).replace(/[^\p{L}\p{Nd}\p{Z}'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20).trim();
   function normTuning(t) {
     t = t && typeof t === "object" ? t : {};
@@ -2332,6 +2337,11 @@ wake: any
     keep("sound", VISOR_SOUNDS.includes(t.sound) ? t.sound : "");
     keep("bell", VISOR_BELLS.includes(t.bell) ? t.bell : "");
     keep("sugg", visorSugg(t.sugg));
+    const films = (Array.isArray(t.films) ? t.films : []).filter((u) => okLink(u) && isVideo(u)).slice(0, MAX_FILMS), th = !!t.theater && films.length > 0;
+    keep("theater", th);
+    keep("films", th ? films : []);
+    keep("theaterFx", th && !!t.theaterFx);
+    if (th && !out.theaterFx) out.need = 0;
     return out;
   }
   function base(t, list2) {
@@ -3224,7 +3234,7 @@ wake: any
   connect({
     name: "conditioning",
     label: "Conditioning",
-    version: "2.9.1",
+    version: "2.10.0",
     // (its addon.json's, put in by the build)
     guide: "Guided trance sessions in the farm's voice, put together from the farm's trance library (inductions, deepeners, suggestions, triggers, wakes). Needs ?hypno on; ?depth fun|deep|nhl sets the deepest you allow. Your herd leader runs them with ?hyp <who> [level] [session <name>] [say <their own words>], or take yourself under with ?hyp me. With LSCG (its hypnosis on, and the farm let in under LSCG settings \u2192 Extensions \u2192 B&B Farm): you go under LSCG's own trance in the farm's name, its beats play if you turned them on, and a session's triggers go into your LSCG as its own suggestions (tick Allow suggestions). Without LSCG, the farm's own trance and triggers. ?lowpose kneel|fours picks the pose a trigger puts you in. ?planted shows what the farm planted; ?planted remove <name> takes one out. With ECHS: ?hypnotize me (or ?hyp <who> [level] echs). Sessions count toward conditioning tiers (3, 7, 15, 30). ?wake or ?safe ends one at once. The farm's pull: with ?hypno on and the Companion, it builds through the day (a haze, a whisper, a blurred line); triggers, sessions and milkin's feed it, time away drains it. From 60 your words start slippin', and at 100 you drop under and the farm takes you down. Your Companion's trance settings switch it, and the slippin', off. LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked).",
     setup(a) {

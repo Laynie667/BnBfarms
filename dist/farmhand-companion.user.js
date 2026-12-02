@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.94.1
+// @version      0.95.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8228,7 +8228,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.94.1";
+  var VERSION = "0.95.0";
 
   // shared/species.js
   var WORDS = {
@@ -22808,6 +22808,7 @@ wake: any
       if (okLink(inner)) return { url: inner, note: "a Google link, made into the picture's own address" };
       return { url: "", note: "a Google page: open the picture itself, right-click it, Copy image address" };
     }
+    if (/^https:\/\/iframe\.mediadelivery\.net\/(?:play|embed)\/\d+\/[0-9a-f-]{36}/i.test(u)) return { url: "", note: "a Bunny Stream player page: the Visor maker finds the film's own file inside it", bunny: true };
     if (/^https:\/\/(?:www\.)?tenor\.com\/(?:[a-z-]+\/)?view\//i.test(u)) return { url: "", note: "a Tenor page: right-click the GIF, Copy image address (it starts media.tenor.com)" };
     if (/^https:\/\/(?:www\.|v3\.)?redgifs\.com\/(?:watch|ifr)\//i.test(u)) return { url: "", note: "a RedGIFs page: right-click the video, Copy video address (an .mp4 link)" };
     if (/^https:\/\/(?:www\.)?imgur\.com\/(?:a|gallery|t)\//i.test(u)) return { url: "", note: "an Imgur album page: open the picture, right-click it, Copy image address (it starts i.imgur.com)" };
@@ -22884,8 +22885,12 @@ wake: any
     feed: "",
     sound: "",
     bell: "",
-    sugg: []
+    sugg: [],
+    theater: false,
+    films: [],
+    theaterFx: false
   };
+  var MAX_FILMS = 5;
   var petName = (s) => String(s == null ? "" : s).replace(/[^\p{L}\p{Nd}\p{Z}'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20).trim();
   function lookOf(t) {
     return Object.assign({}, LOOK_DEFAULTS, t || {});
@@ -22913,6 +22918,11 @@ wake: any
     keep3("sound", VISOR_SOUNDS.includes(t.sound) ? t.sound : "");
     keep3("bell", VISOR_BELLS.includes(t.bell) ? t.bell : "");
     keep3("sugg", visorSugg(t.sugg));
+    const films = (Array.isArray(t.films) ? t.films : []).filter((u) => okLink(u) && isVideo(u)).slice(0, MAX_FILMS), th = !!t.theater && films.length > 0;
+    keep3("theater", th);
+    keep3("films", th ? films : []);
+    keep3("theaterFx", th && !!t.theaterFx);
+    if (th && !out.theaterFx) out.need = 0;
     return out;
   }
   function base(t, list2) {
@@ -23212,7 +23222,7 @@ wake: any
             const me5 = W18.Player && W18.Player.MemberNumber, ty = data.Type;
             if (sender.MemberNumber === me5 || sender.MemberNumber === BOT_MEMBER || msg.includes("(")) return false;
             if ((ty === "Chat" || ty === "Whisper" || ty === "Emote") && nameHeard(msg)) dropName(sender);
-            if (!V.on || ty !== "Chat" && ty !== "Whisper") return false;
+            if (!V.on || ty !== "Chat" && ty !== "Whisper" || filmOnly()) return false;
             const L = look2();
             if (L.fx.includes("float")) floatBy(String(sender.Nickname || sender.Name || "") + ": " + msg);
             if (rungs().some((r) => r.fed)) feed(msg);
@@ -23547,6 +23557,13 @@ wake: any
       else delete V.tu[m.from];
       return;
     }
+    if (m.type === "visorFilm") {
+      try {
+        filmFollow(m);
+      } catch (e) {
+      }
+      return;
+    }
     const code = String(m.code || "").toLowerCase();
     if (m.type === "visorTune") {
       if (remember(code, m.t)) check2();
@@ -23795,6 +23812,10 @@ wake: any
       for (const x of W18.document.querySelectorAll(".fhc-vfade")) x.classList.remove("fhc-vfade");
     } catch (e) {
     }
+    if (V.filmV) {
+      letGo2(V.filmV);
+      V.filmV = null;
+    }
     if (V.el) {
       for (const v of V.el.querySelectorAll("video")) letGo2(v);
       V.el.remove();
@@ -23802,6 +23823,167 @@ wake: any
     }
     V.slots = [];
     V.kv = null;
+  }
+  var MUTE_KEY = "fhc-visor-mute";
+  var FILM_DRIFT_S = 1.5;
+  var filmOnly = () => {
+    if (!V.on) return false;
+    const L = look2();
+    return !!(L.theater && !L.theaterFx);
+  };
+  var filmMuted = () => {
+    try {
+      return LS.getItem(MUTE_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  };
+  var filmVol = () => {
+    const a = W18.Player && W18.Player.AudioSettings, v = a && Number.isFinite(Number(a.Volume)) ? Number(a.Volume) : 1;
+    return Math.max(0, Math.min(1, v));
+  };
+  function filmStart() {
+    const fr = V.el && V.el.querySelector("iframe.film");
+    if (!fr) return;
+    let doc2 = null;
+    try {
+      doc2 = fr.contentDocument;
+    } catch (e) {
+      doc2 = null;
+    }
+    if (!doc2 || !doc2.documentElement) return;
+    const head = doc2.head || doc2.documentElement, body2 = doc2.body || doc2.documentElement;
+    const meta = doc2.createElement("meta");
+    meta.setAttribute("name", "referrer");
+    meta.setAttribute("content", "no-referrer");
+    head.appendChild(meta);
+    const st2 = doc2.createElement("style");
+    st2.textContent = "html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:contain;display:block}";
+    head.appendChild(st2);
+    const v = doc2.createElement("video");
+    v.playsInline = true;
+    v.setAttribute("playsinline", "");
+    v.preload = "auto";
+    v.disablePictureInPicture = true;
+    body2.appendChild(v);
+    V.filmV = v;
+    V.filmBlocked = false;
+    V.filmBad = {};
+    v.addEventListener("ended", () => filmLoad((V.film ? V.film.i : 0) + 1, 0));
+    v.addEventListener("error", filmErr);
+    filmLoad(0, 0);
+    every(4e3, filmTick);
+  }
+  function filmLoad(i, at) {
+    const v = V.filmV, list2 = look2().films || [];
+    if (!v || !list2.length) return;
+    const k = (i % list2.length + list2.length) % list2.length, url = list2[k];
+    V.film = { i: k };
+    if (v.getAttribute("src") !== url) v.setAttribute("src", url);
+    if (at != null) {
+      try {
+        v.currentTime = at;
+      } catch (e) {
+      }
+    }
+    filmSound();
+    filmPlay();
+  }
+  function filmPlay() {
+    const v = V.filmV;
+    if (!v) return;
+    let p = null;
+    try {
+      p = v.play();
+    } catch (e) {
+      p = null;
+    }
+    if (p && typeof p.catch === "function") p.catch(() => {
+      if (v.muted || V.filmV !== v) return;
+      V.filmBlocked = true;
+      v.muted = true;
+      filmBtn();
+      try {
+        const q2 = v.play();
+        if (q2 && q2.catch) q2.catch(() => {
+        });
+      } catch (e) {
+      }
+    });
+  }
+  function filmSound() {
+    const v = V.filmV;
+    if (!v) return;
+    v.muted = filmMuted() || !!V.filmBlocked;
+    try {
+      v.volume = filmVol();
+    } catch (e) {
+    }
+    filmBtn();
+  }
+  function filmBtn() {
+    const b = V.el && V.el.querySelector(".snd"), v = V.filmV;
+    if (!b) return;
+    const m = !v || v.muted;
+    b.textContent = m ? "\u{1F507}" : "\u{1F50A}";
+    b.classList.toggle("ask", !!V.filmBlocked);
+    b.title = V.filmBlocked ? "Your browser kept the sound off: click for sound" : m ? "Sound off: click to turn it on" : "Sound on: click to mute (just for you)";
+  }
+  function filmSndClick(e) {
+    e.stopPropagation();
+    if (V.filmBlocked) V.filmBlocked = false;
+    else {
+      try {
+        LS.setItem(MUTE_KEY, filmMuted() ? "0" : "1");
+      } catch (er) {
+      }
+    }
+    filmSound();
+    filmPlay();
+  }
+  function filmErr() {
+    const list2 = look2().films || [], k = V.film ? V.film.i : 0;
+    if (!V.filmBad[k]) {
+      V.filmBad[k] = true;
+      ctx2.toChat("\u{1F3AC} A film in this visor wouldn't play (" + shortLink(list2[k] || "") + ")." + (list2.length > 1 ? " On to the next." : ""), "#a67fd4", true);
+    }
+    if (list2.length > 1 && Object.keys(V.filmBad).length < list2.length) later2(() => filmLoad(k + 1, 0), 3e3);
+  }
+  function filmTick() {
+    const v = V.filmV;
+    if (!v || !V.on) return;
+    if (offRoom()) {
+      if (!v.paused) {
+        try {
+          v.pause();
+        } catch (e) {
+        }
+      }
+      return;
+    }
+    if (v.paused && !v.ended) filmPlay();
+    if (herdMates().length && leaderOf() === myMn()) filmTell();
+  }
+  function filmTell() {
+    const v = V.filmV;
+    if (!v || !V.film || !V.on) return;
+    roomSend("visorFilm", { code: V.on.code, i: V.film.i, t: Math.round((Number(v.currentTime) || 0) * 10) / 10 });
+  }
+  function filmFollow(m) {
+    const v = V.filmV;
+    if (!v || !V.on || m.code !== V.on.code || m.from === myMn() || m.from !== leaderOf()) return;
+    const list2 = look2().films || [], i = Math.max(0, Math.min(list2.length - 1, Number(m.i) || 0)), t = Math.max(0, Number(m.t) || 0) + 0.3;
+    if (!V.film || V.film.i !== i) {
+      filmLoad(i, t);
+      return;
+    }
+    if (Math.abs((Number(v.currentTime) || 0) - t) > FILM_DRIFT_S) {
+      try {
+        v.currentTime = t;
+      } catch (e) {
+      }
+    }
+    if (v.paused && !offRoom()) filmPlay();
   }
   var later2 = (f, ms) => {
     V.timers.push(setTimeout(() => {
@@ -23825,7 +24007,7 @@ wake: any
     if (d.getElementById("fhc-visor-css")) return;
     const s = d.createElement("style");
     s.id = "fhc-visor-css";
-    s.textContent = "#fhc-visor{position:fixed;z-index:9995;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%);pointer-events:auto}#fhc-visor>*{position:absolute;pointer-events:none}#fhc-visor .pic{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 5s ease-in-out;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%);mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%)}#fhc-visor .body,#fhc-visor .spin,#fhc-visor .spinO,#fhc-visor .kalei,#fhc-visor .eyes{left:0;top:0;width:100%;height:100%}#fhc-peek{position:fixed;z-index:9993;width:280px;background:#120a19;border:1px solid rgba(198,139,230,.55);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6);color:#ecd9f6;font:13px system-ui,sans-serif;overflow:hidden}#fhc-peek .hd{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(60,30,80,.6)}#fhc-peek .hd button{background:none;border:0;color:#ecd9f6;cursor:pointer;font-size:14px}#fhc-peek .st{position:relative;height:300px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%)}#fhc-peek .st>*{position:absolute}#fhc-peek .pic{left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.35}#fhc-peek canvas{left:0;top:0;width:100%;height:100%}#fhc-peek .w{left:0;right:0;top:40%;text-align:center;font:600 1.1rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;animation:fhcSub 900ms ease-in-out forwards}#fhc-peek .ln{left:6px;right:6px;bottom:6px;font:italic 12px Georgia,serif;color:rgba(232,200,250,.9);text-shadow:0 0 4px #000}#fhc-peek .dp{right:6px;top:6px;font:600 11px system-ui,sans-serif;color:#f2c6ea}#fhc-peek .fd{display:flex;gap:4px;padding:6px}#fhc-peek .fd input{flex:1;min-width:0;background:#0d0812;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;padding:3px 6px}#fhc-peek .fd button{background:#2b1d38;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;cursor:pointer}#fhc-peek .nt{padding:0 8px 6px;color:#a993b6;font-size:11px}#fhc-visor .body.aura{animation:fhcAura 5s ease-in-out infinite}#fhc-visor.warp>.pic,#fhc-visor.warp>.spin,#fhc-visor.warp>.kalei,#fhc-visor.warp>.kaleiC{filter:url(#fhc-warpf)}#fhc-visor .kaleiC{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 3s;animation:fhcSpin 40s linear infinite}#fhc-visor.calm .kaleiC{animation:none}#fhc-visor .kaleiC .wedge{position:absolute;left:50%;top:calc(50% - var(--R,700px) / 2);width:var(--R,700px);height:var(--R,700px);transform-origin:0 50%;overflow:hidden;clip-path:polygon(0 50%,86.6% 0,100% 0,100% 100%,86.6% 100%)}#fhc-visor .kaleiC .wedge img{display:block;width:100%;height:100%;object-fit:cover}#fhc-visor .sub{font:600 1.7rem Georgia,serif;color:#f6e2ff;letter-spacing:.06em;text-shadow:0 0 12px rgba(200,140,240,.7);opacity:0;white-space:nowrap;animation:fhcSub var(--ms,800ms) ease-in-out forwards}#fhc-visor.calm .sub{animation:fhcSubCalm 9s linear forwards}#fhc-visor .face{right:4%;top:4%;border-radius:50%;border:2px solid rgba(240,190,240,.55);box-shadow:0 0 24px rgba(220,140,240,.55),inset 0 0 18px rgba(20,8,30,.8);background:#120818;animation:fhcFace 9s ease-in-out infinite}#fhc-visor .crowd{left:0;right:0;bottom:0;height:30%;opacity:.95}#fhc-visor .crowd svg{width:100%;height:100%}#fhc-visor .vig{left:0;top:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 50%,transparent var(--in,45%),rgba(5,2,8,.92) 100%);transition:background 3s;animation:fhcVig 10s ease-in-out infinite}#fhc-visor .bloom{left:0;top:0;width:100%;height:100%;opacity:0;background:radial-gradient(ellipse at center,rgba(255,180,225,.38),rgba(240,140,210,.18) 60%,transparent 85%);transition:opacity 2.5s ease-in-out}#fhc-visor .pend{left:50%;top:0;width:0;height:44%;transform-origin:50% 0;animation:fhcSwing 3s ease-in-out infinite alternate}#fhc-visor .pend i{position:absolute;left:-1px;top:0;width:2px;height:calc(100% - 44px);background:linear-gradient(rgba(202,165,106,.2),rgba(240,217,160,.85))}#fhc-visor .pend b{position:absolute;left:-22px;bottom:0;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#e0b45a 45%,#8a6424 100%);box-shadow:0 0 18px rgba(255,210,140,.55),inset 0 0 6px rgba(80,50,10,.6)}#fhc-visor .pend b::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(110,70,20,.55);background:conic-gradient(from 0deg,rgba(255,240,200,.1),rgba(120,80,30,.25),rgba(255,240,200,.1))}#fhc-visor.calm .pend{animation:fhcSwingCalm 5s ease-in-out infinite alternate}#fhc-visor .guide{left:50%;top:50%;width:min(38%,300px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.55);border-radius:50%;border:2px solid rgba(220,170,245,.55);box-shadow:inset 0 0 40px rgba(200,140,240,.22),0 0 30px rgba(200,140,240,.22);animation:fhcBreathe 10s ease-in-out infinite}#fhc-visor .guideW{left:50%;top:50%;width:min(70%,460px);height:0;transform:translateX(-50%)}#fhc-visor .guideW span{position:absolute;left:0;right:0;top:0;transform:translateY(-50%);text-align:center;font:italic 600 clamp(20px,4.4vmin,40px) Georgia,serif;color:rgba(244,222,255,.92);text-shadow:0 0 12px rgba(120,60,160,.95),0 0 3px rgba(40,10,60,.9);opacity:0}#fhc-visor .guideW .in{animation:fhcBreatheIn 10s ease-in-out infinite}#fhc-visor .guideW .out{animation:fhcBreatheOut 10s ease-in-out infinite}#fhc-visor .sugg{left:8%;right:8%;top:67%;text-align:center;font:italic 600 clamp(20px,4vmin,38px) Georgia,serif;color:#fbeaff;text-shadow:0 0 16px rgba(200,120,240,.95),0 0 4px rgba(60,20,80,.95);opacity:0;animation:fhcSugg 11s ease-in-out forwards}#fhc-visor.calm .sugg{animation-name:fhcSuggCalm}@keyframes fhcSugg{0%{opacity:0;transform:translateY(0)}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0;transform:translateY(-9vh)}}@keyframes fhcSuggCalm{0%{opacity:0}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0}}@keyframes fhcSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes fhcSwingCalm{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes fhcBreathe{0%{transform:translate(-50%,-50%) scale(.55)}40%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(.55)}}@keyframes fhcBreatheIn{0%{opacity:0}8%{opacity:1}34%{opacity:1}42%{opacity:0}100%{opacity:0}}@keyframes fhcBreatheOut{0%,46%{opacity:0}54%{opacity:1}90%{opacity:1}98%,100%{opacity:0}}#fhc-visor .meter{right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(198,139,230,.6);overflow:hidden;background:rgba(20,10,28,.6)}#fhc-visor .meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f2aad6,#9b5bd0);transition:height 2s}#fhc-visor .meter b{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:600 11px system-ui,sans-serif;color:#fff}#fhc-visor .float{white-space:nowrap;font:italic 15px Georgia,serif;color:rgba(225,200,240,.55);animation:fhcFloat var(--dur,15s) linear forwards}#fhc-visor .wave{transform:translateX(-50%);font:600 1.15rem Georgia,serif;color:#f4dcff;text-shadow:0 0 10px rgba(200,140,240,.8);white-space:nowrap;opacity:0;animation:fhcWaveIn 7s ease-in-out forwards}#fhc-visor .wave span{display:inline-block;animation:fhcBob 2.4s ease-in-out infinite}#fhc-visor .puff{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,235,250,.55),rgba(255,200,240,0) 70%);animation:fhcPuff 2.4s ease-out forwards}#fhc-visor .ripple{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(220,170,245,.4);animation:fhcRipple 7s ease-out forwards}#fhc-visor .mote{font-size:14px;color:rgba(250,190,230,.6);animation:fhcRise var(--dur,14s) linear forwards}#fhc-visor.calm .float,#fhc-visor.calm .mote,#fhc-visor.calm .ripple{animation-duration:30s}#fhc-visor.calm .face,#fhc-visor.calm .vig,#fhc-visor.calm .body.aura{animation:none}#fhc-visor .icon{left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .icon:hover{opacity:1}#fhc-visor .icon.locked{border-color:#7a5b33;cursor:not-allowed}#fhc-visor-on{position:fixed;z-index:9995;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}#fhc-visor-on:hover{opacity:.95}#fhc-visor-wm{position:fixed;z-index:9994;pointer-events:none;opacity:.07;animation:fhcSpin 80s linear infinite}#fhc-visor-wm.calm{animation:none}#TextAreaChatLog .fhc-vfade{opacity:.28;transition:opacity 3s}#fhc-visor-after{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9990;pointer-events:none;overflow:hidden;transition:opacity 4s;-webkit-mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%);mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%)}#fhc-visor-after img{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:.16;animation:fhcSpin 120s linear infinite}#fhc-visor-after.calm img{animation:none}#fhc-visor-after .aw{position:absolute;font:600 1.2rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;max-width:40vw;animation:fhcAfterWord 7s ease-in-out forwards}#fhc-visor-after.calm .aw{animation-name:fhcAfterWordCalm}@keyframes fhcAfterWord{0%{opacity:0;transform:translateY(0)}30%{opacity:.35}70%{opacity:.25}100%{opacity:0;transform:translateY(-6vh)}}@keyframes fhcAfterWordCalm{0%{opacity:0}30%{opacity:.3}70%{opacity:.25}100%{opacity:0}}@keyframes fhcSub{0%{opacity:0}45%{opacity:var(--op,.45)}100%{opacity:0}}@keyframes fhcSubCalm{0%{opacity:0;transform:translateY(0)}20%{opacity:.35}80%{opacity:.25}100%{opacity:0;transform:translateY(-10vh)}}@keyframes fhcSpin{to{transform:rotate(360deg)}}@keyframes fhcAura{0%,100%{filter:drop-shadow(0 0 14px rgba(255,150,220,.5)) drop-shadow(0 0 30px rgba(200,120,240,.3))}50%{filter:drop-shadow(0 0 26px rgba(255,150,220,.85)) drop-shadow(0 0 56px rgba(200,120,240,.55))}}@keyframes fhcFace{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}@keyframes fhcVig{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}@keyframes fhcFloat{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:.8}100%{transform:translateX(calc(-1 * var(--dx)));opacity:0}}@keyframes fhcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes fhcWaveIn{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes fhcPuff{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:.8}100%{transform:translate(-40px,-50px) scale(2.2);opacity:0}}@keyframes fhcRipple{0%{transform:scale(.3);opacity:0}15%{opacity:.6}100%{transform:scale(18);opacity:0}}@keyframes fhcRise{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-70vh) translateX(var(--sway,20px));opacity:0}}";
+    s.textContent = "#fhc-visor{position:fixed;z-index:9995;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%);pointer-events:auto}#fhc-visor>*{position:absolute;pointer-events:none}#fhc-visor .pic{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 5s ease-in-out;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%);mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%)}#fhc-visor .body,#fhc-visor .spin,#fhc-visor .spinO,#fhc-visor .kalei,#fhc-visor .eyes{left:0;top:0;width:100%;height:100%}#fhc-peek{position:fixed;z-index:9993;width:280px;background:#120a19;border:1px solid rgba(198,139,230,.55);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6);color:#ecd9f6;font:13px system-ui,sans-serif;overflow:hidden}#fhc-peek .hd{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(60,30,80,.6)}#fhc-peek .hd button{background:none;border:0;color:#ecd9f6;cursor:pointer;font-size:14px}#fhc-peek .st{position:relative;height:300px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%)}#fhc-peek .st>*{position:absolute}#fhc-peek .pic{left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.35}#fhc-peek canvas{left:0;top:0;width:100%;height:100%}#fhc-peek .w{left:0;right:0;top:40%;text-align:center;font:600 1.1rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;animation:fhcSub 900ms ease-in-out forwards}#fhc-peek .ln{left:6px;right:6px;bottom:6px;font:italic 12px Georgia,serif;color:rgba(232,200,250,.9);text-shadow:0 0 4px #000}#fhc-peek .dp{right:6px;top:6px;font:600 11px system-ui,sans-serif;color:#f2c6ea}#fhc-peek .fd{display:flex;gap:4px;padding:6px}#fhc-peek .fd input{flex:1;min-width:0;background:#0d0812;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;padding:3px 6px}#fhc-peek .fd button{background:#2b1d38;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;cursor:pointer}#fhc-peek .nt{padding:0 8px 6px;color:#a993b6;font-size:11px}#fhc-visor .body.aura{animation:fhcAura 5s ease-in-out infinite}#fhc-visor.warp>.pic,#fhc-visor.warp>.spin,#fhc-visor.warp>.kalei,#fhc-visor.warp>.kaleiC{filter:url(#fhc-warpf)}#fhc-visor .kaleiC{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 3s;animation:fhcSpin 40s linear infinite}#fhc-visor.calm .kaleiC{animation:none}#fhc-visor .kaleiC .wedge{position:absolute;left:50%;top:calc(50% - var(--R,700px) / 2);width:var(--R,700px);height:var(--R,700px);transform-origin:0 50%;overflow:hidden;clip-path:polygon(0 50%,86.6% 0,100% 0,100% 100%,86.6% 100%)}#fhc-visor .kaleiC .wedge img{display:block;width:100%;height:100%;object-fit:cover}#fhc-visor .sub{font:600 1.7rem Georgia,serif;color:#f6e2ff;letter-spacing:.06em;text-shadow:0 0 12px rgba(200,140,240,.7);opacity:0;white-space:nowrap;animation:fhcSub var(--ms,800ms) ease-in-out forwards}#fhc-visor.calm .sub{animation:fhcSubCalm 9s linear forwards}#fhc-visor .face{right:4%;top:4%;border-radius:50%;border:2px solid rgba(240,190,240,.55);box-shadow:0 0 24px rgba(220,140,240,.55),inset 0 0 18px rgba(20,8,30,.8);background:#120818;animation:fhcFace 9s ease-in-out infinite}#fhc-visor .crowd{left:0;right:0;bottom:0;height:30%;opacity:.95}#fhc-visor .crowd svg{width:100%;height:100%}#fhc-visor .vig{left:0;top:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 50%,transparent var(--in,45%),rgba(5,2,8,.92) 100%);transition:background 3s;animation:fhcVig 10s ease-in-out infinite}#fhc-visor .bloom{left:0;top:0;width:100%;height:100%;opacity:0;background:radial-gradient(ellipse at center,rgba(255,180,225,.38),rgba(240,140,210,.18) 60%,transparent 85%);transition:opacity 2.5s ease-in-out}#fhc-visor .pend{left:50%;top:0;width:0;height:44%;transform-origin:50% 0;animation:fhcSwing 3s ease-in-out infinite alternate}#fhc-visor .pend i{position:absolute;left:-1px;top:0;width:2px;height:calc(100% - 44px);background:linear-gradient(rgba(202,165,106,.2),rgba(240,217,160,.85))}#fhc-visor .pend b{position:absolute;left:-22px;bottom:0;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#e0b45a 45%,#8a6424 100%);box-shadow:0 0 18px rgba(255,210,140,.55),inset 0 0 6px rgba(80,50,10,.6)}#fhc-visor .pend b::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(110,70,20,.55);background:conic-gradient(from 0deg,rgba(255,240,200,.1),rgba(120,80,30,.25),rgba(255,240,200,.1))}#fhc-visor.calm .pend{animation:fhcSwingCalm 5s ease-in-out infinite alternate}#fhc-visor .guide{left:50%;top:50%;width:min(38%,300px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.55);border-radius:50%;border:2px solid rgba(220,170,245,.55);box-shadow:inset 0 0 40px rgba(200,140,240,.22),0 0 30px rgba(200,140,240,.22);animation:fhcBreathe 10s ease-in-out infinite}#fhc-visor .guideW{left:50%;top:50%;width:min(70%,460px);height:0;transform:translateX(-50%)}#fhc-visor .guideW span{position:absolute;left:0;right:0;top:0;transform:translateY(-50%);text-align:center;font:italic 600 clamp(20px,4.4vmin,40px) Georgia,serif;color:rgba(244,222,255,.92);text-shadow:0 0 12px rgba(120,60,160,.95),0 0 3px rgba(40,10,60,.9);opacity:0}#fhc-visor .guideW .in{animation:fhcBreatheIn 10s ease-in-out infinite}#fhc-visor .guideW .out{animation:fhcBreatheOut 10s ease-in-out infinite}#fhc-visor .sugg{left:8%;right:8%;top:67%;text-align:center;font:italic 600 clamp(20px,4vmin,38px) Georgia,serif;color:#fbeaff;text-shadow:0 0 16px rgba(200,120,240,.95),0 0 4px rgba(60,20,80,.95);opacity:0;animation:fhcSugg 11s ease-in-out forwards}#fhc-visor.calm .sugg{animation-name:fhcSuggCalm}@keyframes fhcSugg{0%{opacity:0;transform:translateY(0)}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0;transform:translateY(-9vh)}}@keyframes fhcSuggCalm{0%{opacity:0}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0}}@keyframes fhcSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes fhcSwingCalm{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes fhcBreathe{0%{transform:translate(-50%,-50%) scale(.55)}40%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(.55)}}@keyframes fhcBreatheIn{0%{opacity:0}8%{opacity:1}34%{opacity:1}42%{opacity:0}100%{opacity:0}}@keyframes fhcBreatheOut{0%,46%{opacity:0}54%{opacity:1}90%{opacity:1}98%,100%{opacity:0}}#fhc-visor .meter{right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(198,139,230,.6);overflow:hidden;background:rgba(20,10,28,.6)}#fhc-visor .meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f2aad6,#9b5bd0);transition:height 2s}#fhc-visor .meter b{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:600 11px system-ui,sans-serif;color:#fff}#fhc-visor .float{white-space:nowrap;font:italic 15px Georgia,serif;color:rgba(225,200,240,.55);animation:fhcFloat var(--dur,15s) linear forwards}#fhc-visor .wave{transform:translateX(-50%);font:600 1.15rem Georgia,serif;color:#f4dcff;text-shadow:0 0 10px rgba(200,140,240,.8);white-space:nowrap;opacity:0;animation:fhcWaveIn 7s ease-in-out forwards}#fhc-visor .wave span{display:inline-block;animation:fhcBob 2.4s ease-in-out infinite}#fhc-visor .puff{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,235,250,.55),rgba(255,200,240,0) 70%);animation:fhcPuff 2.4s ease-out forwards}#fhc-visor .ripple{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(220,170,245,.4);animation:fhcRipple 7s ease-out forwards}#fhc-visor .mote{font-size:14px;color:rgba(250,190,230,.6);animation:fhcRise var(--dur,14s) linear forwards}#fhc-visor.calm .float,#fhc-visor.calm .mote,#fhc-visor.calm .ripple{animation-duration:30s}#fhc-visor.calm .face,#fhc-visor.calm .vig,#fhc-visor.calm .body.aura{animation:none}#fhc-visor .icon{left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .icon:hover{opacity:1}#fhc-visor .icon.locked{border-color:#7a5b33;cursor:not-allowed}#fhc-visor .film{left:0;top:0;width:100%;height:100%;border:0;background:#000}#fhc-visor.calm .film{opacity:.75}#fhc-visor .snd{left:46px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:14px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .snd:hover{opacity:1}#fhc-visor .snd.ask{opacity:1;border-color:#e8b86a;animation:fhcSndAsk 2s ease-in-out infinite}@keyframes fhcSndAsk{50%{box-shadow:0 0 10px rgba(232,184,106,.8)}}#fhc-visor-on{position:fixed;z-index:9995;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}#fhc-visor-on:hover{opacity:.95}#fhc-visor-wm{position:fixed;z-index:9994;pointer-events:none;opacity:.07;animation:fhcSpin 80s linear infinite}#fhc-visor-wm.calm{animation:none}#TextAreaChatLog .fhc-vfade{opacity:.28;transition:opacity 3s}#fhc-visor-after{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9990;pointer-events:none;overflow:hidden;transition:opacity 4s;-webkit-mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%);mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%)}#fhc-visor-after img{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:.16;animation:fhcSpin 120s linear infinite}#fhc-visor-after.calm img{animation:none}#fhc-visor-after .aw{position:absolute;font:600 1.2rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;max-width:40vw;animation:fhcAfterWord 7s ease-in-out forwards}#fhc-visor-after.calm .aw{animation-name:fhcAfterWordCalm}@keyframes fhcAfterWord{0%{opacity:0;transform:translateY(0)}30%{opacity:.35}70%{opacity:.25}100%{opacity:0;transform:translateY(-6vh)}}@keyframes fhcAfterWordCalm{0%{opacity:0}30%{opacity:.3}70%{opacity:.25}100%{opacity:0}}@keyframes fhcSub{0%{opacity:0}45%{opacity:var(--op,.45)}100%{opacity:0}}@keyframes fhcSubCalm{0%{opacity:0;transform:translateY(0)}20%{opacity:.35}80%{opacity:.25}100%{opacity:0;transform:translateY(-10vh)}}@keyframes fhcSpin{to{transform:rotate(360deg)}}@keyframes fhcAura{0%,100%{filter:drop-shadow(0 0 14px rgba(255,150,220,.5)) drop-shadow(0 0 30px rgba(200,120,240,.3))}50%{filter:drop-shadow(0 0 26px rgba(255,150,220,.85)) drop-shadow(0 0 56px rgba(200,120,240,.55))}}@keyframes fhcFace{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}@keyframes fhcVig{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}@keyframes fhcFloat{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:.8}100%{transform:translateX(calc(-1 * var(--dx)));opacity:0}}@keyframes fhcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes fhcWaveIn{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes fhcPuff{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:.8}100%{transform:translate(-40px,-50px) scale(2.2);opacity:0}}@keyframes fhcRipple{0%{transform:scale(.3);opacity:0}15%{opacity:.6}100%{transform:scale(18);opacity:0}}@keyframes fhcRise{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-70vh) translateX(var(--sway,20px));opacity:0}}";
     d.head.appendChild(s);
   }
   var WARP_SVG = "<svg width='0' height='0' style='position:absolute'><filter id='fhc-warpf'><feTurbulence type='fractalNoise' baseFrequency='0.008 0.012' numOctaves='2' seed='3'><animate attributeName='baseFrequency' dur='24s' values='0.008 0.012;0.012 0.008;0.008 0.012' repeatCount='indefinite'/></feTurbulence><feDisplacementMap in='SourceGraphic' scale='14'/></filter></svg>";
@@ -23846,7 +24028,27 @@ wake: any
       return x;
     };
     if (L.fx.includes("warp")) el2.insertAdjacentHTML("beforeend", WARP_SVG);
-    V.slots = [0, 1].map(() => {
+    if (L.theater) add3("iframe", "film");
+    if (L.theater && !L.theaterFx) {
+      const b0 = add3("button", "icon");
+      b0.type = "button";
+      b0.addEventListener("click", iconClick);
+      const s0 = add3("button", "snd");
+      s0.type = "button";
+      s0.addEventListener("click", filmSndClick);
+      el2.addEventListener("mousedown", (e) => e.stopPropagation());
+      el2.addEventListener("click", (e) => {
+        if (e.target === el2) e.stopPropagation();
+      });
+      d.body.appendChild(el2);
+      V.el = el2;
+      place();
+      icon();
+      filmStart();
+      return;
+    }
+    if (L.theater) V.slots = [];
+    else V.slots = [0, 1].map(() => {
       const p = add3("img", "pic");
       p.alt = "";
       p.style.objectFit = t.fit;
@@ -23854,7 +24056,7 @@ wake: any
       if (L.fx.includes("kalei")) p.style.visibility = "hidden";
       return p;
     });
-    if (L.fx.includes("kalei")) {
+    if (L.fx.includes("kalei") && !L.theater) {
       add3("canvas", "kalei");
       const kc = add3("div", "kaleiC");
       for (let k = 0; k < 6; k++) {
@@ -23886,6 +24088,11 @@ wake: any
     const b = add3("button", "icon");
     b.type = "button";
     b.addEventListener("click", iconClick);
+    if (L.theater) {
+      const s0 = add3("button", "snd");
+      s0.type = "button";
+      s0.addEventListener("click", filmSndClick);
+    }
     el2.addEventListener("mousedown", (e) => e.stopPropagation());
     el2.addEventListener("click", (e) => {
       if (e.target === el2) e.stopPropagation();
@@ -23948,10 +24155,13 @@ wake: any
       }
       side = 1 - side;
     };
-    next();
-    V.picT = setInterval(() => {
-      if (pics.length > 1) next();
-    }, t.picEvery * 1e3);
+    if (L.theater) filmStart();
+    else {
+      next();
+      V.picT = setInterval(() => {
+        if (pics.length > 1) next();
+      }, t.picEvery * 1e3);
+    }
     V.wordT = setInterval(() => {
       if (Math.random() < 0.85) word();
     }, Math.max(2, t.wordEvery) * 1e3);
@@ -24586,7 +24796,7 @@ wake: any
     return true;
   }
   function nextSession() {
-    if (!V.on || V.run) return;
+    if (!V.on || V.run || filmOnly()) return;
     if (tranceState.session) {
       later2(nextSession, 6e4);
       return;
@@ -25552,6 +25762,22 @@ wake: any
     } catch (e) {
     }
   }
+  async function filmOf(raw) {
+    const f = fixLink(raw);
+    if (f.url && isVideo(f.url)) return { url: f.url, note: f.note || "" };
+    if (f.bunny && typeof W18.fetch === "function") {
+      try {
+        const r = await W18.fetch(String(raw).trim(), { referrerPolicy: "no-referrer", credentials: "omit" });
+        const html = r && r.ok ? await r.text() : "";
+        const got = [...String(html).matchAll(/(?:https:)?\/\/([a-z0-9.-]+)\/([0-9a-f-]{36})\/play_(\d+)p\.mp4/gi)].sort((a, b) => Number(b[3]) - Number(a[3]))[0];
+        if (got) return { url: "https://" + got[1] + "/" + got[2] + "/play_" + got[3] + "p.mp4", note: "a Bunny Stream page, made into its film (" + got[3] + "p)" };
+        return { url: "", note: "a Bunny Stream page with no film file in it (its owner may have MP4 files turned off)" };
+      } catch (e) {
+        return { url: "", note: "a Bunny Stream page that wouldn't open" };
+      }
+    }
+    return { url: "", note: f.url ? "a picture, not a film (it has to end in .mp4 or .webm)" : f.note || "not a film's own address" };
+  }
   var shortLink = (u) => {
     const s = String(u);
     return s.length > 60 ? s.slice(0, 40) + "\u2026" + s.slice(-16) : s;
@@ -25695,10 +25921,17 @@ wake: any
       }
       return { fx: fx2, fixed };
     };
-    const make = () => {
+    const make = async () => {
       const { fx: fx2, fixed } = M.set === "__own" ? fixOwn() : { fx: [], fixed: [] };
       const pictures2 = M.set === "__own" ? fx2.map((f) => f.url).filter(okLink).slice(0, MAX_PICS) : M.set && V.sets[M.set] ? V.sets[M.set].slice() : [];
       const left2 = fx2.filter((f) => !f.url), skipped2 = left2.length;
+      const filmsIn = M.theater ? String(M.filmsText || "").split(/\s+/).filter(Boolean).slice(0, MAX_FILMS * 2) : [];
+      if (filmsIn.length) {
+        result.textContent = "\u{1F3AC} Lookin' at the films\u2026";
+      }
+      const filmsGot = [];
+      for (const raw of filmsIn) filmsGot.push(Object.assign({ was: raw }, await filmOf(raw)));
+      const films = filmsGot.map((f) => f.url).filter(Boolean).slice(0, MAX_FILMS);
       const t = normTuning({
         sessions: M.sessions,
         need: M.need,
@@ -25726,7 +25959,10 @@ wake: any
         feed: M.feed,
         sound: M.sound,
         bell: M.bell,
-        sugg: M.sugg
+        sugg: M.sugg,
+        theater: M.theater,
+        films,
+        theaterFx: M.theaterFx
       });
       const bad = (M.sugg || []).filter((x) => x && x.t && x.d && !(t.sugg || []).some((y) => y.s === String(x.s || "").trim() && y.t));
       const code = tuningCode(t);
@@ -25750,6 +25986,10 @@ wake: any
       }
       if (pictures2.some((u) => /encrypted-tbn\d*\.gstatic\.com/i.test(u))) result.appendChild(h("div", null, "(Those are Google's little search thumbnails: they'll look blurry stretched across the screen. Open the picture itself and Copy image address for the full size.)"));
       for (const x of bad.slice(0, 5)) result.appendChild(h("div", null, '\u2718 "' + String(x.s || "").slice(0, 40) + '": kept as words only. ' + (parseDoes(x.d, x.w, { low: "kneel" }).error || "")));
+      if (M.theater) {
+        result.appendChild(h("div", null, t.theater ? "\u{1F3AC} A theater: " + t.films.length + " film" + (t.films.length === 1 ? "" : "s") + ", played in turn with their sound" + (t.theaterFx ? ", the trance goin' on over them." : ", no trance: it comes off any time.") : "\u{1F3AC} No film it could play, so it's an ordinary visor."));
+        for (const f of filmsGot.filter((x) => x.note).slice(0, 5)) result.appendChild(h("div", null, (f.url ? "\u2714 " : "\u2718 ") + shortLink(f.was) + ": " + f.note));
+      }
       result.appendChild(h("div", null, "Craft the visor (any visor, or anything worn over the eyes) and put this line in its description. These settings are locked in by that code: change any of them and you get a new line."));
     };
     const opt = (v, label, now2) => h("option", { value: String(v), selected: String(v) === String(now2) || null }, label);
@@ -25822,6 +26062,15 @@ wake: any
         h("select", { title: "rings every time the farm calls them a good animal; before long the bell alone does it", onchange: (e) => set2("bell", e.target.value) }, VISOR_BELLS.map((v) => opt(v, BELL_NAMES_V[v], M.bell)))
       ),
       suggEditor(M, set2, pctx),
+      // (Dec 2) the theater: films with their sound, watched together; the trance over them only if the crafter wants it
+      h(
+        "div",
+        null,
+        tick3("theater", true, "\u{1F3AC} Theater: it plays films, with their sound"),
+        h("textarea", { rows: 2, cols: 44, placeholder: "each film's own link, one to a line: https://\u2026/film.mp4 (a Bunny Stream player link works too)", onchange: (e) => set2("filmsText", e.target.value) }, M.filmsText || ""),
+        h("div", null, tick3("theaterFx", true, "keep the trance goin' over the films (sessions, spiral, words and effects)")),
+        muted("Up to " + MAX_FILMS + ", played in turn. Everybody in the room wearin' this very visor watches together. A film isn't hypnosis: with no trance over it there are no sessions, and it comes off any time. The link has to be the film itself (.mp4 or .webm), not a page with a player on it.")
+      ),
       h(
         "div",
         null,
@@ -31496,7 +31745,7 @@ wake: any
       }
       return;
     }
-    if (/^visor(Ask|Tune|Unlock|Unlocked|Name|Reset|Ok|State|Herd|Peek|View|Feed|Fed|Under)$/.test(m.type)) {
+    if (/^visor(Ask|Tune|Unlock|Unlocked|Name|Reset|Ok|State|Herd|Peek|View|Feed|Fed|Under|Film)$/.test(m.type)) {
       try {
         onVisorMsg(m);
       } catch (e) {

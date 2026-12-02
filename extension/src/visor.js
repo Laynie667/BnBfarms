@@ -40,7 +40,7 @@ import { makeMsg } from "../../shared/protocol.js";
 import { parseLibrary, planSession, sessionSteps, fillIn, LEVELS, parseDoes } from "../../shared/trance-script.js";
 import { STARTER } from "../../shared/trance-starter.js";
 import { normTuning, tuningCode, codeOk, codeIn, descLine, okLink, PUBLIC_BASE, VISOR_KINDS, MAX_SESSIONS, MAX_PICS, lookOf, SPIRALS, SPINS, PLACES, CHAT_FX, FX, LOOK_DEFAULTS, isVideo, fixLink, framesOf,
-  VISOR_SOUNDS, VISOR_BELLS, MAX_SUGG } from "../../shared/visor.js";
+  VISOR_SOUNDS, VISOR_BELLS, MAX_SUGG, MAX_FILMS } from "../../shared/visor.js";
 import { onHypno, tranceVoice, tranceState, onTranceEnd, oocOf, tranceBed, tranceBell } from "./trance.js";
 import { offRoom } from "./hidehyp.js";
 import { h, card, title, muted, btn } from "./dom.js";
@@ -97,7 +97,7 @@ export function initVisor(c) {
           if (sender.MemberNumber === me || sender.MemberNumber === BOT_MEMBER || msg.includes("(")) return false;
           // their pet name, said by somebody in the room: down they go (while the name holds, worn or after)
           if ((ty === "Chat" || ty === "Whisper" || ty === "Emote") && nameHeard(msg)) dropName(sender);
-          if (!V.on || (ty !== "Chat" && ty !== "Whisper")) return false;
+          if (!V.on || (ty !== "Chat" && ty !== "Whisper") || filmOnly()) return false;   // (a film with no trance over it: the room's voices left be)
           const L = look();
           if (L.fx.includes("float")) floatBy(String(sender.Nickname || sender.Name || "") + ": " + msg);
           if (rungs().some((r) => r.fed)) feed(msg);
@@ -280,6 +280,7 @@ export function onVisorMsg(m) {
   if (m.from === me) return;
   if (/^visor(State|Herd|Peek|View|Feed|Fed)$/.test(m.type)) { try { roomMsg(m); } catch (e) { console.warn("[Farmhand Companion] visor room:", e); } return; }   // (the room's side)
   if (m.type === "visorUnder") { if (m.on) V.tu[m.from] = { on: true, at: Date.now() }; else delete V.tu[m.from]; return; }   // (under the farm's trance: spiral eyes, Dec 1)
+  if (m.type === "visorFilm") { try { filmFollow(m); } catch (e) { /* fine */ } return; }   // (the theater's herd: where the leader's film is, Dec 2)
   const code = String(m.code || "").toLowerCase();
   if (m.type === "visorTune") { if (remember(code, m.t)) check(); return; }
   if (m.type === "visorAsk") { if (V.cache[code] && !isBot()) setTimeout(() => { try { W.ServerSend("ChatRoomChat", makeMsg("visorTune", { code, t: V.cache[code] }, m.from)); } catch (e) { /* fine */ } }, 300 + Math.random() * 1200); return; }
@@ -409,8 +410,87 @@ function unbuild() {
   if (V.obs) { try { V.obs.disconnect(); } catch (e) { /* fine */ } V.obs = null; V.obsOn = null; }
   if (V.wm) { V.wm.remove(); V.wm = null; }
   try { for (const x of W.document.querySelectorAll(".fhc-vfade")) x.classList.remove("fhc-vfade"); } catch (e) { /* fine */ }
+  if (V.filmV) { letGo(V.filmV); V.filmV = null; }   // (the theater's film, in its own frame)
   if (V.el) { for (const v of V.el.querySelectorAll("video")) letGo(v); V.el.remove(); V.el = null; }
   V.slots = []; V.kv = null;
+}
+// ── THE THEATER (Dec 2, Laynie: "can the visor support a mp4s audio? if it can also support longer videos, we could add a
+// theater mode that takes afvantage of the visors herd mechanic"; "The theater mode should play the videos audio"; "that
+// sounds perfect") ──
+// The crafter's films play one after another, with their sound at the game's own volume; the 🔊 beside the 👁 mutes them
+// for this wearer (kept: MUTE_KEY), and if the browser won't start the sound by itself the film plays silent with the
+// button askin' for a click. The film plays in a frame of its own that never says which site it's playin' on: some hosts
+// (Bunny Stream's, Dec 2) refuse their films to other sites, and play them to nobody-in-particular. Everybody in the room
+// wearin' this very visor watches together: the herd's leader (leaderOf) tells the room which film and how far in, every few
+// seconds (visorFilm); the rest follow it (filmFollow), pulled back in step when they drift. Hidden off the room screen, it
+// waits. With no trance over it (filmOnly) there are no sessions, and the room's voices are left be.
+const MUTE_KEY = "fhc-visor-mute", FILM_DRIFT_S = 1.5;
+const filmOnly = () => { if (!V.on) return false; const L = look(); return !!(L.theater && !L.theaterFx); };
+const filmMuted = () => { try { return LS.getItem(MUTE_KEY) === "1"; } catch (e) { return false; } };
+const filmVol = () => { const a = W.Player && W.Player.AudioSettings, v = a && Number.isFinite(Number(a.Volume)) ? Number(a.Volume) : 1; return Math.max(0, Math.min(1, v)); };
+function filmStart() {
+  const fr = V.el && V.el.querySelector("iframe.film"); if (!fr) return;
+  let doc = null; try { doc = fr.contentDocument; } catch (e) { doc = null; }
+  if (!doc || !doc.documentElement) return;
+  const head = doc.head || doc.documentElement, body = doc.body || doc.documentElement;
+  const meta = doc.createElement("meta"); meta.setAttribute("name", "referrer"); meta.setAttribute("content", "no-referrer"); head.appendChild(meta);
+  const st = doc.createElement("style"); st.textContent = "html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:contain;display:block}"; head.appendChild(st);
+  const v = doc.createElement("video"); v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.disablePictureInPicture = true;
+  body.appendChild(v); V.filmV = v; V.filmBlocked = false; V.filmBad = {};
+  v.addEventListener("ended", () => filmLoad((V.film ? V.film.i : 0) + 1, 0));
+  v.addEventListener("error", filmErr);
+  filmLoad(0, 0);
+  every(4000, filmTick);
+}
+function filmLoad(i, at) {
+  const v = V.filmV, list = look().films || []; if (!v || !list.length) return;
+  const k = ((i % list.length) + list.length) % list.length, url = list[k];
+  V.film = { i: k };
+  if (v.getAttribute("src") !== url) v.setAttribute("src", url);
+  if (at != null) { try { v.currentTime = at; } catch (e) { /* once it's loaded */ } }
+  filmSound(); filmPlay();
+}
+function filmPlay() {
+  const v = V.filmV; if (!v) return;
+  let p = null; try { p = v.play(); } catch (e) { p = null; }
+  if (p && typeof p.catch === "function") p.catch(() => {
+    if (v.muted || V.filmV !== v) return;
+    V.filmBlocked = true; v.muted = true; filmBtn();   // (the browser wants a click first: silent till then)
+    try { const q = v.play(); if (q && q.catch) q.catch(() => { /* it'll play on the click */ }); } catch (e) { /* fine */ }
+  });
+}
+function filmSound() { const v = V.filmV; if (!v) return; v.muted = filmMuted() || !!V.filmBlocked; try { v.volume = filmVol(); } catch (e) { /* fine */ } filmBtn(); }
+function filmBtn() {
+  const b = V.el && V.el.querySelector(".snd"), v = V.filmV; if (!b) return;
+  const m = !v || v.muted;
+  b.textContent = m ? "🔇" : "🔊"; b.classList.toggle("ask", !!V.filmBlocked);
+  b.title = V.filmBlocked ? "Your browser kept the sound off: click for sound" : m ? "Sound off: click to turn it on" : "Sound on: click to mute (just for you)";
+}
+function filmSndClick(e) {
+  e.stopPropagation();
+  if (V.filmBlocked) V.filmBlocked = false;   // (this click is what lets the sound start)
+  else { try { LS.setItem(MUTE_KEY, filmMuted() ? "0" : "1"); } catch (er) { /* fine */ } }
+  filmSound(); filmPlay();
+}
+function filmErr() {
+  const list = look().films || [], k = V.film ? V.film.i : 0;
+  if (!V.filmBad[k]) { V.filmBad[k] = true; ctx.toChat("🎬 A film in this visor wouldn't play (" + shortLink(list[k] || "") + ")." + (list.length > 1 ? " On to the next." : ""), "#a67fd4", true); }
+  if (list.length > 1 && Object.keys(V.filmBad).length < list.length) later(() => filmLoad(k + 1, 0), 3000);
+}
+function filmTick() {
+  const v = V.filmV; if (!v || !V.on) return;
+  if (offRoom()) { if (!v.paused) { try { v.pause(); } catch (e) { /* fine */ } } return; }   // (off the room screen: it waits)
+  if (v.paused && !v.ended) filmPlay();
+  if (herdMates().length && leaderOf() === myMn()) filmTell();
+}
+function filmTell() { const v = V.filmV; if (!v || !V.film || !V.on) return; roomSend("visorFilm", { code: V.on.code, i: V.film.i, t: Math.round((Number(v.currentTime) || 0) * 10) / 10 }); }
+// the herd's leader says where the film is: this one follows (only the leader's word, only for this very visor)
+function filmFollow(m) {
+  const v = V.filmV; if (!v || !V.on || m.code !== V.on.code || m.from === myMn() || m.from !== leaderOf()) return;
+  const list = look().films || [], i = Math.max(0, Math.min(list.length - 1, Number(m.i) || 0)), t = Math.max(0, Number(m.t) || 0) + 0.3;   // (+ the moment it took to get here)
+  if (!V.film || V.film.i !== i) { filmLoad(i, t); return; }
+  if (Math.abs((Number(v.currentTime) || 0) - t) > FILM_DRIFT_S) { try { v.currentTime = t; } catch (e) { /* fine */ } }
+  if (v.paused && !offRoom()) filmPlay();
 }
 const later = (f, ms) => { V.timers.push(setTimeout(() => { try { f(); } catch (e) { console.warn("[Farmhand Companion] visor:", e); } }, ms)); };
 const every = (ms, f) => { V.ivs.push(setInterval(() => { try { if (V.el) f(); } catch (e) { /* fine */ } }, ms)); };
@@ -475,6 +555,10 @@ function css() {
     "#fhc-visor.calm .float,#fhc-visor.calm .mote,#fhc-visor.calm .ripple{animation-duration:30s}#fhc-visor.calm .face,#fhc-visor.calm .vig,#fhc-visor.calm .body.aura{animation:none}" +
     "#fhc-visor .icon{left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}" +
     "#fhc-visor .icon:hover{opacity:1}#fhc-visor .icon.locked{border-color:#7a5b33;cursor:not-allowed}" +
+    // (Dec 2) the theater: the film filling it, and its sound button beside the 👁
+    "#fhc-visor .film{left:0;top:0;width:100%;height:100%;border:0;background:#000}#fhc-visor.calm .film{opacity:.75}" +
+    "#fhc-visor .snd{left:46px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:14px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}" +
+    "#fhc-visor .snd:hover{opacity:1}#fhc-visor .snd.ask{opacity:1;border-color:#e8b86a;animation:fhcSndAsk 2s ease-in-out infinite}@keyframes fhcSndAsk{50%{box-shadow:0 0 10px rgba(232,184,106,.8)}}" +
     "#fhc-visor-on{position:fixed;z-index:9995;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}" +
     "#fhc-visor-on:hover{opacity:.95}" +
     "#fhc-visor-wm{position:fixed;z-index:9994;pointer-events:none;opacity:.07;animation:fhcSpin 80s linear infinite}#fhc-visor-wm.calm{animation:none}" +
@@ -511,8 +595,19 @@ function build() {
   el.style.setProperty("--ms", t.wordMs + "ms"); el.style.setProperty("--op", String(t.wordOp));
   const add = (tag, cls) => { const x = d.createElement(tag); x.className = cls; el.appendChild(x); return x; };
   if (L.fx.includes("warp")) el.insertAdjacentHTML("beforeend", WARP_SVG);
-  V.slots = [0, 1].map(() => { const p = add("img", "pic"); p.alt = ""; p.style.objectFit = t.fit; p.referrerPolicy = "no-referrer"; if (L.fx.includes("kalei")) p.style.visibility = "hidden"; return p; });
-  if (L.fx.includes("kalei")) {
+  // THE THEATER (Dec 2): the film at the back of everything (in a frame of its own: filmStart). With no trance over it,
+  // that and the two buttons are all there is: no spiral, no pictures, no body, no words, no sessions.
+  if (L.theater) add("iframe", "film");
+  if (L.theater && !L.theaterFx) {
+    const b0 = add("button", "icon"); b0.type = "button"; b0.addEventListener("click", iconClick);
+    const s0 = add("button", "snd"); s0.type = "button"; s0.addEventListener("click", filmSndClick);
+    el.addEventListener("mousedown", (e) => e.stopPropagation()); el.addEventListener("click", (e) => { if (e.target === el) e.stopPropagation(); });
+    d.body.appendChild(el); V.el = el; place(); icon(); filmStart();
+    return;
+  }
+  if (L.theater) V.slots = [];
+  else V.slots = [0, 1].map(() => { const p = add("img", "pic"); p.alt = ""; p.style.objectFit = t.fit; p.referrerPolicy = "no-referrer"; if (L.fx.includes("kalei")) p.style.visibility = "hidden"; return p; });
+  if (L.fx.includes("kalei") && !L.theater) {   // (no kaleidoscope over a film: there are no pictures to fold)
     // the kaleidoscope, two ways: six folded copies of the picture itself (so a GIF keeps movin' in every one), and a
     // drawin' of the video's frames for a video (six videos playin' at once would be too heavy)
     add("canvas", "kalei");
@@ -531,6 +626,7 @@ function build() {
   if (L.fx.includes("face")) add("canvas", "face");
   if (L.fx.includes("meter")) add("div", "meter").innerHTML = "<i></i><b>0</b>";
   const b = add("button", "icon"); b.type = "button"; b.addEventListener("click", iconClick);
+  if (L.theater) { const s0 = add("button", "snd"); s0.type = "button"; s0.addEventListener("click", filmSndClick); }
   // (the room under it can't be clicked: no walkin' about the map you can't see)
   el.addEventListener("mousedown", (e) => e.stopPropagation()); el.addEventListener("click", (e) => { if (e.target === el) e.stopPropagation(); });
   d.body.appendChild(el); V.el = el;
@@ -553,7 +649,8 @@ function build() {
     else { m.onload = shown; m.src = url; }
     side = 1 - side;
   };
-  next(); V.picT = setInterval(() => { if (pics.length > 1) next(); }, t.picEvery * 1000);
+  if (L.theater) filmStart();   // (a film under the trance, instead of the pictures)
+  else { next(); V.picT = setInterval(() => { if (pics.length > 1) next(); }, t.picEvery * 1000); }
   // subliminal words: one at a time, up and gone, never a strobe
   V.wordT = setInterval(() => { if (Math.random() < 0.85) word(); }, Math.max(2, t.wordEvery) * 1000);
   // the one body, the spiral, the kaleidoscope, the close-up: drawn as the screen draws
@@ -902,7 +999,7 @@ export function fitLine(line, b) {
   return true;
 }
 function nextSession() {
-  if (!V.on || V.run) return;
+  if (!V.on || V.run || filmOnly()) return;   // (a theater with no trance over it: never a session, Dec 2)
   if (tranceState.session) { later(nextSession, 60000); return; }   // (the farm's runnin' a session on you: the visor waits its turn)
   const rest = V.goNow ? 0 : (V.restUntil || 0) - Date.now();   // (a rest since the last one: REST_MIN, above)
   if (rest > 0) { later(nextSession, Math.min(rest + 1000, 600000)); return; }
@@ -1503,6 +1600,23 @@ const FX_NAMES = { float: "room voices float by", wave: "the farm's voice over t
 function maker() { try { const v = JSON.parse(LS.getItem(MAKER_KEY)); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
 function keepMaker(m) { try { LS.setItem(MAKER_KEY, JSON.stringify(m)); } catch (e) { /* fine */ } }
 // ── "Test my links" (Laynie, Nov 26: "all four"): each of the crafter's own links tried, and what it does said plainly ──
+// a film's own address, from whatever was pasted (Dec 2): a link straight to an .mp4 or .webm as it is, and a Bunny Stream
+// player page (iframe.mediadelivery.net, Laynie's) fetched, and the film's own file inside it picked out, the best it has.
+// (Fetched sayin' nothin' of where from: Bunny turns away a page asked for by another site, and the film too.)
+async function filmOf(raw) {
+  const f = fixLink(raw);
+  if (f.url && isVideo(f.url)) return { url: f.url, note: f.note || "" };
+  if (f.bunny && typeof W.fetch === "function") {
+    try {
+      const r = await W.fetch(String(raw).trim(), { referrerPolicy: "no-referrer", credentials: "omit" });
+      const html = r && r.ok ? await r.text() : "";
+      const got = [...String(html).matchAll(/(?:https:)?\/\/([a-z0-9.-]+)\/([0-9a-f-]{36})\/play_(\d+)p\.mp4/gi)].sort((a, b) => Number(b[3]) - Number(a[3]))[0];
+      if (got) return { url: "https://" + got[1] + "/" + got[2] + "/play_" + got[3] + "p.mp4", note: "a Bunny Stream page, made into its film (" + got[3] + "p)" };
+      return { url: "", note: "a Bunny Stream page with no film file in it (its owner may have MP4 files turned off)" };
+    } catch (e) { return { url: "", note: "a Bunny Stream page that wouldn't open" }; }
+  }
+  return { url: "", note: f.url ? "a picture, not a film (it has to end in .mp4 or .webm)" : f.note || "not a film's own address" };
+}
 const shortLink = (u) => { const s = String(u); return s.length > 60 ? s.slice(0, 40) + "…" + s.slice(-16) : s; };
 export function testLinks(raw, out) {
   out.textContent = "";
@@ -1582,13 +1696,18 @@ export function visorMakerCards(pctx) {
     if (fixed.length) { set("own", fx.map((f) => f.url || f.was).join("\n")); ownBox.value = M.own; }
     return { fx, fixed };
   };
-  const make = () => {
+  const make = async () => {
     const { fx, fixed } = M.set === "__own" ? fixOwn() : { fx: [], fixed: [] };
     const pictures = M.set === "__own" ? fx.map((f) => f.url).filter(okLink).slice(0, MAX_PICS) : M.set && V.sets[M.set] ? V.sets[M.set].slice() : [];
     const left = fx.filter((f) => !f.url), skipped = left.length;
+    // the theater's films (Dec 2): each made into the film's own file where it can be (a Bunny Stream page, filmOf)
+    const filmsIn = M.theater ? String(M.filmsText || "").split(/\s+/).filter(Boolean).slice(0, MAX_FILMS * 2) : [];
+    if (filmsIn.length) { result.textContent = "🎬 Lookin' at the films…"; }
+    const filmsGot = []; for (const raw of filmsIn) filmsGot.push(Object.assign({ was: raw }, await filmOf(raw)));
+    const films = filmsGot.map((f) => f.url).filter(Boolean).slice(0, MAX_FILMS);
     const t = normTuning({ sessions: M.sessions, need: M.need, show: M.show, words: M.words, set: M.set === "__own" ? "" : M.set, pictures, picOp: M.picOp, wordEvery: M.wordEvery, wordOp: M.wordOp, fit: M.fit,
       spiral: M.spiral, spin: M.spin, place: M.place, spOp: M.spOp, breathe: M.breathe, drift: M.drift, chat: M.chat, lines: M.lines, linesNeed: M.linesNeed, linesLock: M.linesLock, fx: M.fx,
-      pet: M.pet, sink: M.sink, feed: M.feed, sound: M.sound, bell: M.bell, sugg: M.sugg });
+      pet: M.pet, sink: M.sink, feed: M.feed, sound: M.sound, bell: M.bell, sugg: M.sugg, theater: M.theater, films, theaterFx: M.theaterFx });
     // (a suggestion whose "what it does" the farm can't read: kept as words only, and said why)
     const bad = (M.sugg || []).filter((x) => x && x.t && x.d && !(t.sugg || []).some((y) => y.s === String(x.s || "").trim() && y.t));
     const code = tuningCode(t); remember(code, t);
@@ -1605,6 +1724,10 @@ export function visorMakerCards(pctx) {
     }
     if (pictures.some((u) => /encrypted-tbn\d*\.gstatic\.com/i.test(u))) result.appendChild(h("div", null, "(Those are Google's little search thumbnails: they'll look blurry stretched across the screen. Open the picture itself and Copy image address for the full size.)"));
     for (const x of bad.slice(0, 5)) result.appendChild(h("div", null, "✘ \"" + String(x.s || "").slice(0, 40) + "\": kept as words only. " + (parseDoes(x.d, x.w, { low: "kneel" }).error || "")));
+    if (M.theater) {
+      result.appendChild(h("div", null, t.theater ? "🎬 A theater: " + t.films.length + " film" + (t.films.length === 1 ? "" : "s") + ", played in turn with their sound" + (t.theaterFx ? ", the trance goin' on over them." : ", no trance: it comes off any time.") : "🎬 No film it could play, so it's an ordinary visor."));
+      for (const f of filmsGot.filter((x) => x.note).slice(0, 5)) result.appendChild(h("div", null, (f.url ? "✔ " : "✘ ") + shortLink(f.was) + ": " + f.note));
+    }
     result.appendChild(h("div", null, "Craft the visor (any visor, or anything worn over the eyes) and put this line in its description. These settings are locked in by that code: change any of them and you get a new line."));
   };
   const opt = (v, label, now) => h("option", { value: String(v), selected: String(v) === String(now) || null }, label);
@@ -1645,6 +1768,11 @@ export function visorMakerCards(pctx) {
       h("select", { onchange: (e) => set("sound", e.target.value) }, VISOR_SOUNDS.map((v) => opt(v, SOUND_NAMES[v], M.sound))),
       h("select", { title: "rings every time the farm calls them a good animal; before long the bell alone does it", onchange: (e) => set("bell", e.target.value) }, VISOR_BELLS.map((v) => opt(v, BELL_NAMES_V[v], M.bell)))),
     suggEditor(M, set, pctx),
+    // (Dec 2) the theater: films with their sound, watched together; the trance over them only if the crafter wants it
+    h("div", null, tick("theater", true, "🎬 Theater: it plays films, with their sound"),
+      h("textarea", { rows: 2, cols: 44, placeholder: "each film's own link, one to a line: https://…/film.mp4 (a Bunny Stream player link works too)", onchange: (e) => set("filmsText", e.target.value) }, M.filmsText || ""),
+      h("div", null, tick("theaterFx", true, "keep the trance goin' over the films (sessions, spiral, words and effects)")),
+      muted("Up to " + MAX_FILMS + ", played in turn. Everybody in the room wearin' this very visor watches together. A film isn't hypnosis: with no trance over it there are no sessions, and it comes off any time. The link has to be the film itself (.mp4 or .webm), not a page with a player on it.")),
     h("div", null, tick("sink", true, "it sinks with them: the longer it's worn, the stronger it gets"),
       muted("(1 hour: whispers in the chat · 3: tunnel vision · 6: one more session before it comes off · 10: the name holds twice as long · 20: voices melt, and it lingers twice as long after · 40: one more session again, and the room's own words get fed in)")),
     h("div", { style: { marginTop: "6px" } }, btn("Make the visor", make, true)),

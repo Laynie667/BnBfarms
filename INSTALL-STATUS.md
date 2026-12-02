@@ -8,12 +8,12 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.107.1** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.9.1** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.10.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.94.1** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.95.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.29.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,14 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Companion 0.95.0 + Conditioning 2.10.0: the visor's theater, films with their sound, watched together** Laynie, Dec 2: "can the visor support a mp4s audio? if it can also support longer videos, we could add a theater mode that takes afvantage of the visors herd mechanic"; then "a crafter would build a visor, and select a theater mode, and set the link to the mp4. The theater mode should play the videos audio", a showing isn't a session "because its not technically hypnosis", and hypno effects over it "up to the crafter". Then: "that sounds perfect".
+  - **In the Visor maker:** tick 🎬 Theater and give it up to five film links (the film's own .mp4 or .webm). They play one after another and loop. A **Bunny Stream player link** (iframe.mediadelivery.net, which Laynie asked about) works too: the maker opens the page and swaps in the film file inside it, the best quality there is. The maker says what it did with each link, and leaves out pictures and pages.
+  - **What the wearer gets:** the film filling the visor, with its sound at the game's own volume. A 🔊/🔇 button beside the 👁 mutes it for them alone (remembered). If their browser won't start the sound by itself, the film plays silent and the button glows, asking for a click.
+  - **No hypnosis by default:** no sessions, spiral, pictures, body, words, chat effects or melting voices, just the film. Since there are no sessions, a theater visor comes off any time, even in hardcore. The crafter can tick "keep the trance goin' over the films" to bring sessions, the spiral, words and effects back on top; then its sessions count as usual.
+  - **Watching together:** everyone in the room wearing that very visor watches in step. The herd's leader (the lowest member number among them) tells the room which film and how far in, every few seconds. The others follow, and anyone more than a second and a half off is pulled back in line; someone walking in mid-film joins at the right moment. Only the leader's word counts.
+  - **Films that won't play on other sites:** every film plays in a small frame of its own that never says which site it's playing on. Bunny Stream refuses its films to Bondage Club when it's named, and plays them when it isn't. Checked in a real browser with Laynie's link: the plain way was refused, and the theater's way loaded all 47 minutes.
+  - When the visor is hidden off the room screen, the film waits. The calm look dims it a little, and the safeword and the 👁 end it as always. A film that won't load is said once, and the visor moves on to the next.
 
 - **Bot 0.107.1 + Companion 0.94.1 + Conditioning 2.9.1: one 📬 Feedback and submissions page, and rain that sounds like rain** Laynie, Dec 2: "should probably add a feedback tab in the companions extension menu with the fields, and breif explanation of what suggestions, and ideas, crafts, and that can be submittied", and of the rain, "doesnt really sound like rain that much", then "both rains have some odd metallic sounds in them".
   - **📬 Feedback and submissions** (the game's Preferences → Extensions → Farmhand Companion, and the panel's ⚙): one page for everything a player can send the proprietors, with a line at the top on what goes where, and a line under each kind on what it's for and what happens to it:

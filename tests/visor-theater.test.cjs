@@ -56,12 +56,14 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
     win.HTMLMediaElement.prototype.load = function () {};
     Object.defineProperty(win.HTMLMediaElement.prototype, 'currentTime', { get() { return this._t || 0; }, set(v) { this._t = v; }, configurable: true });
     Object.defineProperty(win.HTMLMediaElement.prototype, 'paused', { get() { return this._paused !== false; }, configurable: true });
+    // (Chrome's count of the sound it's made of a film: some, unless a check says none)
+    Object.defineProperty(win.HTMLMediaElement.prototype, 'webkitAudioDecodedByteCount', { get() { return this._abytes == null ? 4096 : this._abytes; }, configurable: true });
   };
   playable(W);
   const cd = Object.getOwnPropertyDescriptor(W.HTMLIFrameElement.prototype, 'contentDocument');
   Object.defineProperty(W.HTMLIFrameElement.prototype, 'contentDocument', { configurable: true, get() { const d = cd.get.call(this); if (d && d.defaultView) playable(d.defaultView); return d; } });
   const sent = [], chats = [], toBot = [], cmds = [];
-  W.Player = { MemberNumber: 500, Name: 'Moo', Appearance: [], ActivePose: [], ArousalSettings: { Progress: 10 }, AudioSettings: { Volume: 0.6 }, IsPlayer: () => true, Canvas: { width: 500, height: 1000 } };
+  W.Player = { MemberNumber: 500, Name: 'Moo', Appearance: [], ActivePose: [], ArousalSettings: { Progress: 10 }, AudioSettings: { Volume: 0 }, IsPlayer: () => true, Canvas: { width: 500, height: 1000 } };
   W.ChatRoomCharacter = [W.Player, { MemberNumber: 221397, Name: 'Laynie' }, { MemberNumber: 300, Name: 'Bess' }, { MemberNumber: 700, Name: 'Keeper' }];
   W.ServerSend = (ev, d) => sent.push([ev, JSON.parse(JSON.stringify(d))]);
   W.ServerPlayerIsInChatRoom = () => true; W.CurrentScreen = 'ChatRoom'; W.ChatRoomData = { Name: 'B&B Farm' };
@@ -90,7 +92,7 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   const T = { sessions: ['For Visors'], need: 0, words: [], theater: true, films: [F1, F2] };
   const code = wear(T);
   await wait(300);
-  ok(film() && film().getAttribute('src') === F1 && !film().muted && Math.abs(film().volume - 0.6) < 0.01 && !film().loop, 'on: the first film plays, with its sound, at the game\'s own volume');
+  ok(film() && film().getAttribute('src') === F1 && !film().muted && Math.abs(film().volume - 0.8) < 0.01 && !film().loop, 'on: the first film plays, with its sound, at a film\'s own loudness (80%), even with the game\'s own volume turned right down (Dec 2)');
   const fdoc = frame() && frame().contentDocument, ref = fdoc && fdoc.querySelector('meta[name=referrer]');
   ok(ref && ref.getAttribute('content') === 'no-referrer' && film().ownerDocument === fdoc, '...in a frame of its own that never says which site it\'s playin\' on (Bunny Stream turns its films away from other sites)');
   ok(!el().querySelector('canvas.spin') && !el().querySelector('img.pic') && !el().querySelector('canvas.body') && el().querySelector('button.icon') && el().querySelector('button.snd'), '...nothin\' else: no spiral, no pictures, no body; the 👁 to take it off, and the sound button');
@@ -101,6 +103,9 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   ok(film().muted && W.localStorage.getItem('fhc-visor-mute@500') === '1' && el().querySelector('button.snd').textContent === '🔇', 'the 🔇: muted, and remembered');
   el().querySelector('button.snd').click();
   ok(!film().muted && el().querySelector('button.snd').textContent === '🔊', '...and back on');
+  prefs.filmVol = 40; await wait(4100);
+  ok(Math.abs(film().volume - 0.4) < 0.01, 'how loud films play, set to 40% on the Gear and marks page: the film playin\' follows');
+  delete prefs.filmVol;
   // one ends: the next
   ended();
   ok(film().getAttribute('src') === F2, 'a film ends: the next one');
@@ -162,6 +167,51 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   ok(el().querySelector('button.nxt').style.display === 'none', 'one film only: no ⏭');
   takeOff();
 
+  // ── no sound comin' through (Dec 2: a friend of Laynie's in Belgium got an archive.org film's picture and no sound) ──
+  const IAO = 'https://archive.org/download/oldfilm/Old%20Film%20%28DVD%29.mp4', IAD = 'https://archive.org/download/oldfilm/Old%20Film%20%28DVD%29.ia.mp4';
+  const fetchS = W.fetch, metaAsked = [];
+  W.fetch = async (u, o) => {
+    if (u === 'https://archive.org/metadata/oldfilm') { metaAsked.push(o || {}); return { ok: true, json: async () => ({ files: [
+      { name: 'Old Film (DVD).mp4', format: 'MPEG4', source: 'original', height: '720' },
+      { name: 'Old Film (DVD)_512kb.mp4', format: '512Kb MPEG4', source: 'derivative', height: '240', original: 'Old Film (DVD).mp4' },
+      { name: 'Old Film (DVD).ia.mp4', format: 'h.264 IA', source: 'derivative', height: '720', original: 'Old Film (DVD).mp4' }] }) }; }
+    return fetchS(u, o);
+  };
+  wear({ sessions: ['For Visors'], need: 0, words: [], theater: true, films: [IAO, F2] }); await wait(300);
+  film()._abytes = 0; film().currentTime = 12; chats.length = 0;
+  await wait(4300);
+  ok(film().getAttribute('src') === IAO && !metaAsked.length, '...not judged the moment it starts (joined mid-way, a film\'s made no sound yet)');
+  film().currentTime = 16; await wait(4000);
+  ok(film().getAttribute('src') === IAD && Math.abs(film().currentTime - 16) < 0.5 && metaAsked.length === 1 && metaAsked[0].credentials === 'omit', 'an archive.org film playin\' with no sound comin\' through: archive.org\'s own copy of it (sound every browser plays) takes over, at the same moment');
+  ok(chats.some((t) => /archive\.org's own copy/.test(t)), '...and they\'re told why');
+  film()._abytes = 4096; ended(); ended();
+  ok(film().getAttribute('src') === IAD, '...and it stays the one played, next time round too');
+  takeOff(); W.fetch = fetchS;
+  wear({ sessions: ['For Visors'], need: 0, words: [], theater: true, films: [F1] }); await wait(300);
+  film()._abytes = 0; film().currentTime = 9; chats.length = 0;
+  await wait(4300); film().currentTime = 13; await wait(4000);
+  ok(film().getAttribute('src') === F1 && chats.filter((t) => /No sound is comin' through/.test(t)).length === 1, 'any other film with no sound comin\' through: said once, and the picture goes on');
+  takeOff();
+
+  // ── one switch for all of it (Dec 2, Laynie: "a quick toggle that fully enables the settings the visor needs") ──
+  const RP = { noVisor: true, noEyes: true, tranceSound: false, filmVol: 0 }, setK = [];
+  const setP = (k, v) => { setK.push(k); if (v === undefined) delete RP[k]; else RP[k] = v; };
+  W.localStorage.setItem('fhc-visor-mute@500', '1');
+  Vis.visorReady(true, RP, setP, (k) => k === 'noTrance');
+  ok(Vis.visorReadyOn() && RP.noVisor === false && RP.noEyes === false && RP.tranceSound === true && RP.tranceSoundAsked === true && RP.filmVol === 80 && W.localStorage.getItem('fhc-visor-mute@500') === null && !setK.includes('noTrance'),
+    'Ready for visors and films: every visor switch on, trance sounds on with no askin\', a film\'s sound unmuted and loud enough; what hardcore holds left be');
+  RP.noAfter = true;   // (one switched off by hand since)
+  Vis.visorReady(false, RP, setP, () => false);
+  ok(!Vis.visorReadyOn() && RP.noVisor === true && RP.noEyes === true && RP.tranceSound === false && !('tranceSoundAsked' in RP) && RP.filmVol === 0 && RP.noAfter === true && W.localStorage.getItem('fhc-visor-mute@500') === '1',
+    '...off: how they had it, back (and what they changed since, left as they set it)');
+  W.localStorage.removeItem('fhc-visor-mute@500');
+  ok(Vis.autoplayWord() === null, 'a browser that says nothin\' of startin\' a film\'s sound: nothin\' said');
+  W.navigator.getAutoplayPolicy = () => 'allowed-muted';
+  ok(/Allow Audio and Video/.test(Vis.autoplayWord() || ''), '...Firefox holdin\' a film\'s sound back: how to let it through');
+  W.navigator.getAutoplayPolicy = () => 'allowed';
+  ok(Vis.autoplayWord() === '', '...and once it lets it through: nothin\' to do');
+  delete W.navigator.getAutoplayPolicy;
+
   // ── with the trance over it ──
   wear({ sessions: ['For Visors'], need: 1, words: ['good cow'], theater: true, theaterFx: true, films: [F1] });
   await wait(300);
@@ -198,7 +248,7 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
     if (u === 'https://api.redgifs.com/v1/oembed?url=' + encodeURIComponent('https://www.redgifs.com/watch/gonegone')) return js({ error: { code: 'NotFound' } }, 404);
     if (u === 'https://pixeldrain.com/api/file/AbCd1234/info') return js({ mime_type: 'video/mp4', name: 'x.mp4' });
     if (u === 'https://pixeldrain.com/api/file/Zip99999/info') return js({ mime_type: 'application/zip' });
-    if (u === 'https://archive.org/metadata/BigBuckBunny_124') return js({ files: [{ name: 'Content/big_buck_bunny_720p_surround.avi', source: 'original', height: '720' }, { name: 'Content/big_buck_bunny_720p_surround.mp4', format: 'h.264', source: 'derivative', height: '360' }, { name: 'Content/big buck (bunny) 720.mp4', format: 'MPEG4', source: 'original', height: '720' }, { name: 'Content/big_buck_bunny_720p_surround.ogv', source: 'derivative', height: '300' }] });
+    if (u === 'https://archive.org/metadata/BigBuckBunny_124') return js({ files: [{ name: 'Content/big_buck_bunny_720p_surround.avi', source: 'original', height: '720' }, { name: 'Content/big_buck_bunny_720p_surround.mp4', format: 'h.264', source: 'derivative', height: '360' }, { name: 'Content/big buck (bunny) 720.mp4', format: 'MPEG4', source: 'original', height: '720' }, { name: 'Content/big buck (bunny) 720.ia.mp4', format: 'h.264 IA', source: 'derivative', height: '720', original: 'Content/big buck (bunny) 720.mp4' }, { name: 'Content/big_buck_bunny_720p_surround.ogv', source: 'derivative', height: '300' }] });
     return fetch0(u, o);
   };
   const box2 = cards[0].querySelector('textarea[placeholder*="film\'s own link"]');
@@ -207,12 +257,12 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   toBot.length = 0; [...cards[0].querySelectorAll('button')].find((b) => /Make the visor/.test(b.textContent)).click();
   for (let i = 0; i < 20 && !toBot.some((x) => x[0] === 'visorKeep'); i++) await wait(50);
   const made2 = toBot.filter((x) => x[0] === 'visorKeep').map((x) => x[1]).pop();
-  const IA = 'https://archive.org/download/BigBuckBunny_124/Content/big%20buck%20%28bunny%29%20720.mp4';
-  ok(made2 && made2.t.films.join() === ['https://media.redgifs.com/TiredIcyJunebug.mp4', PX, IA, YT].join() && V.codeOk(made2.code, made2.t), 'RedGIFs, Pixeldrain and archive.org pages made into their films (archive.org\'s sharpest, its name made safe), YouTube into its player; the gone and the not-a-film left out');
+  const IA = 'https://archive.org/download/BigBuckBunny_124/Content/big%20buck%20%28bunny%29%20720.ia.mp4';
+  ok(made2 && made2.t.films.join() === ['https://media.redgifs.com/TiredIcyJunebug.mp4', PX, IA, YT].join() && V.codeOk(made2.code, made2.t), 'RedGIFs, Pixeldrain and archive.org pages made into their films (archive.org\'s own copy first, as every browser plays its sound; the sharpest; its name made safe), YouTube into its player; the gone and the not-a-film left out');
   const asks = looked.filter(([u]) => /redgifs|pixeldrain|archive/.test(u));
   ok(asks.length === 5 && asks.every(([, o]) => o.credentials === 'omit' && !(o.headers && Object.keys(o.headers).length)), '...each asked plainly (no pass, nothin\' a page from elsewhere isn\'t allowed to send), and none of them told who\'s askin\'');
   const txt = cards[0].textContent;
-  ok(/RedGIFs clip, made into its film/.test(txt) && /Pixeldrain file, made into its film/.test(txt) && /archive\.org item, made into its film/.test(txt) && /YouTube's own player/.test(txt) && /RedGIFs clip that's gone/.test(txt) && /application\/zip/.test(txt), '...and the maker says what it did with each');
+  ok(/RedGIFs clip, made into its film/.test(txt) && /Pixeldrain file, made into its film/.test(txt) && /archive\.org item, made into its film \(archive\.org's own copy/.test(txt) && /YouTube's own player/.test(txt) && /RedGIFs clip that's gone/.test(txt) && /application\/zip/.test(txt), '...and the maker says what it did with each');
   W.fetch = fetch0;
 
   out(fails ? 'FAIL ' + fails : 'ALL OK'); try { fs.unlinkSync(tmp); fs.unlinkSync(entry); } catch (e) { /* fine */ } process.exit(fails ? 1 : 0);

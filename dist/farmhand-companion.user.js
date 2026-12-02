@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.96.0
+// @version      0.97.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8228,7 +8228,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.96.0";
+  var VERSION = "0.97.0";
 
   // shared/species.js
   var WORDS = {
@@ -23528,7 +23528,7 @@ wake: any
   }
   function turnOn() {
     if ((ctx2.prefs() || {}).noVisor) {
-      ctx2.toChat("\u{1F300} Farm visors are switched off for you (Settings \u203A the farm's trance). Switch them back on first.", "#a67fd4", true);
+      ctx2.toChat("\u{1F300} Farm visors are switched off for you. Switch them back on first (Settings \u203A Gear and marks: \u{1F3AC} Ready for visors and films turns on all of it).", "#a67fd4", true);
       return;
     }
     const w = wornVisor();
@@ -23864,9 +23864,10 @@ wake: any
       return false;
     }
   };
+  var FILM_VOL_DEFAULT = 80;
   var filmVol = () => {
-    const a = W18.Player && W18.Player.AudioSettings, v = a && Number.isFinite(Number(a.Volume)) ? Number(a.Volume) : 1;
-    return Math.max(0, Math.min(1, v));
+    const p = ctx2 && ctx2.prefs && ctx2.prefs() || {}, n = p.filmVol == null ? FILM_VOL_DEFAULT : Number(p.filmVol);
+    return Math.max(0, Math.min(1, (Number.isFinite(n) ? n : FILM_VOL_DEFAULT) / 100));
   };
   function filmStart() {
     const fr = V.el && V.el.querySelector("iframe.film");
@@ -23895,6 +23896,8 @@ wake: any
     V.filmV = v;
     V.filmBlocked = false;
     V.filmBad = {};
+    V.filmHeard = {};
+    V.filmHear = null;
     v.addEventListener("ended", () => filmLoad((V.film ? V.film.i : 0) + 1, 0));
     v.addEventListener("error", filmErr);
     filmLoad(0, 0);
@@ -23903,7 +23906,7 @@ wake: any
   function filmLoad(i, at) {
     const v = V.filmV, list2 = look2().films || [];
     if (!v || !list2.length) return;
-    const k = (i % list2.length + list2.length) % list2.length, url = list2[k], emb = !!embedSite(url);
+    const k = (i % list2.length + list2.length) % list2.length, emb = !!embedSite(list2[k]), url = emb ? list2[k] : filmUrl(list2[k]);
     V.film = { i: k, embed: emb };
     filmEmbed(emb ? url : "");
     if (emb) {
@@ -24040,7 +24043,121 @@ wake: any
       return;
     }
     if (!emb && v.paused && !v.ended) filmPlay();
+    if (!emb) {
+      try {
+        const fv = filmVol();
+        if (Math.abs((Number(v.volume) || 0) - fv) > 1e-3) v.volume = fv;
+      } catch (e) {
+      }
+      filmListen();
+    }
     if (herdMates().length && leaderOf() === myMn()) filmTell();
+  }
+  var FILM_ALT = {};
+  var filmUrl = (u) => FILM_ALT[u] || u;
+  function noSound(v) {
+    if (typeof v.mozHasAudio === "boolean") return !v.mozHasAudio;
+    if (typeof v.webkitAudioDecodedByteCount === "number") return v.webkitAudioDecodedByteCount === 0;
+    if (v.audioTracks && typeof v.audioTracks.length === "number") return v.audioTracks.length === 0;
+    return false;
+  }
+  function filmListen() {
+    const v = V.filmV;
+    if (!v || !V.film || V.film.embed || v.muted || v.paused) return;
+    const src = v.getAttribute("src") || "";
+    if (!src || V.filmHeard[src]) return;
+    const t = Number(v.currentTime) || 0, b = V.filmHear;
+    if (!b || b.src !== src || t < b.t) {
+      V.filmHear = { src, t };
+      return;
+    }
+    if (t - b.t < 3) return;
+    V.filmHeard[src] = 1;
+    if (!noSound(v)) return;
+    const k = V.film.i, orig = (look2().films || [])[k] || src;
+    const say4 = () => ctx2.toChat("\u{1F3AC} No sound is comin' through from this film here: it may be a silent one, or its sound is in a kind your browser can't play. The picture goes on.", "#a67fd4", true);
+    if (!ARCHIVE_DL.test(src) || FILM_ALT[orig]) {
+      say4();
+      return;
+    }
+    archiveAlt(src).then((alt) => {
+      if (!alt) {
+        say4();
+        return;
+      }
+      FILM_ALT[orig] = alt;
+      if (V.filmV !== v || !V.film || V.film.i !== k) return;
+      const t2 = Number(v.currentTime) || 0;
+      v.setAttribute("src", alt);
+      try {
+        v.currentTime = t2;
+      } catch (e) {
+      }
+      filmSound();
+      filmPlay();
+      ctx2.toChat("\u{1F3AC} This film's sound wouldn't play in your browser, so you're watchin' archive.org's own copy of it now, sound and all.", "#a67fd4", true);
+    });
+  }
+  var READY_PREFS = { noVisor: false, noTrance: false, noAfter: false, noEyes: false, noVisorEmotes: false, tranceSound: true, tranceSoundAsked: true };
+  var READY_KEY = "fhc-visor-ready";
+  var visorReadyOn = () => {
+    try {
+      return !!LS.getItem(READY_KEY);
+    } catch (e) {
+      return false;
+    }
+  };
+  function visorReady(on3, prefs2, set2, locked2) {
+    const P5 = prefs2 || {}, isLocked = locked2 || (() => false);
+    if (on3) {
+      const had = { mute: filmMuted() ? 1 : 0, filmVol: P5.filmVol == null ? null : P5.filmVol };
+      for (const k of Object.keys(READY_PREFS)) had[k] = P5[k] == null ? null : P5[k];
+      try {
+        LS.setItem(READY_KEY, JSON.stringify(had));
+        LS.removeItem(MUTE_KEY);
+      } catch (e) {
+      }
+      for (const [k, v] of Object.entries(READY_PREFS)) if (!!P5[k] !== v && !isLocked(k)) set2(k, v);
+      const fv = P5.filmVol == null ? FILM_VOL_DEFAULT : Number(P5.filmVol);
+      if (!(fv >= 30)) set2("filmVol", FILM_VOL_DEFAULT);
+      if (V.filmBlocked) {
+        V.filmBlocked = false;
+        filmPlay();
+      }
+    } else {
+      let had = null;
+      try {
+        had = JSON.parse(LS.getItem(READY_KEY));
+      } catch (e) {
+        had = null;
+      }
+      try {
+        LS.removeItem(READY_KEY);
+      } catch (e) {
+      }
+      if (had && typeof had === "object") {
+        for (const [k, v] of Object.entries(READY_PREFS)) if (k in had && !!P5[k] === v && !!had[k] !== v && !isLocked(k)) set2(k, had[k] == null ? void 0 : had[k]);
+        if (had.filmVol != null && Number(P5.filmVol) === FILM_VOL_DEFAULT) set2("filmVol", had.filmVol);
+        if (had.mute) {
+          try {
+            LS.setItem(MUTE_KEY, "1");
+          } catch (e) {
+          }
+        }
+      }
+    }
+    if (V.filmV) filmSound();
+  }
+  function autoplayWord() {
+    try {
+      const n = W18.navigator;
+      if (!n || typeof n.getAutoplayPolicy !== "function") return null;
+      const p = n.getAutoplayPolicy("mediaelement");
+      if (p === "allowed") return "";
+      return "Your browser holds a film's sound back here till you click its \u{1F50A}. To skip that: click the icon left of the address bar \u203A Autoplay \u203A Allow Audio and Video.";
+    } catch (e) {
+      return null;
+    }
   }
   function filmTell() {
     const v = V.filmV;
@@ -25907,14 +26024,39 @@ wake: any
     try {
       const j = await getJson("https://archive.org/metadata/" + encodeURIComponent(id));
       if (!j || j.is_dark || !Array.isArray(j.files)) return { url: "", note: "an archive.org item that's hidden or gone" };
-      const score = (f) => Math.min(1080, Number(f.height) || 0) * 10 + (f.source === "original" ? 5 : 0) + (/h\.264/i.test(String(f.format || "")) ? 3 : 0);
-      const best = j.files.filter((f) => f && typeof f.name === "string" && /\.(mp4|webm)$/i.test(f.name)).sort((a, b) => score(b) - score(a))[0];
+      const best = bestArchiveFilm(j.files);
       if (!best) return { url: "", note: "an archive.org item with no .mp4 or .webm film in it" };
-      const url = "https://archive.org/download/" + encPart(id) + "/" + best.name.split("/").map(encPart).join("/");
+      const url = archiveUrl(id, best.name);
       if (!isFilm(url)) return { url: "", note: "an archive.org film whose address is too long to use" };
-      return { url, note: "an archive.org item, made into its film (" + shortLink(best.name) + (Number(best.height) ? ", " + Number(best.height) + "p" : "") + ")" };
+      return { url, note: "an archive.org item, made into its film (" + (best.source === "original" ? "" : "archive.org's own copy, ") + shortLink(best.name) + (Number(best.height) ? ", " + Number(best.height) + "p" : "") + ")" };
     } catch (e) {
       return { url: "", note: e.status === 404 ? "an archive.org item that's gone" : "an archive.org page that wouldn't open" };
+    }
+  }
+  var archRank = (f) => /\.webm$/i.test(f.name) ? 3 : f.source === "original" ? 2 : /^h\.264/i.test(String(f.format || "")) ? 3 : 1;
+  function bestArchiveFilm(files, skip, soundSafe) {
+    const score = (f) => archRank(f) * 1e5 + Math.min(1080, Number(f.height) || 0) * 10 + (skip && f.original === skip ? 5 : 0);
+    return files.filter((f) => f && typeof f.name === "string" && /\.(mp4|webm)$/i.test(f.name) && f.name !== skip && (!soundSafe || f.source !== "original" || /\.webm$/i.test(f.name))).sort((a, b) => score(b) - score(a))[0] || null;
+  }
+  var archiveUrl = (id, name) => "https://archive.org/download/" + encPart(id) + "/" + name.split("/").map(encPart).join("/");
+  var ARCHIVE_DL = /^https:\/\/archive\.org\/download\/([^/?#]+)\/([^?#]+)$/;
+  async function archiveAlt(src) {
+    const m = ARCHIVE_DL.exec(src);
+    if (!m) return "";
+    let id = "", name = "";
+    try {
+      id = decodeURIComponent(m[1]);
+      name = m[2].split("/").map(decodeURIComponent).join("/");
+    } catch (e) {
+      return "";
+    }
+    try {
+      const j = await getJson("https://archive.org/metadata/" + encodeURIComponent(id));
+      const best = j && Array.isArray(j.files) ? bestArchiveFilm(j.files, name, true) : null;
+      const url = best ? archiveUrl(id, best.name) : "";
+      return url && isFilm(url) && url !== src ? url : "";
+    } catch (e) {
+      return "";
     }
   }
   var shortLink = (u) => {
@@ -27696,8 +27838,39 @@ wake: any
         prefNot(ctx5, "noSlow", "Carryin' slows me down", "The fuller you are (a pumped belly, a late litter, a clutch of eggs), the slower you walk on the map"),
         ctx5.s.staff ? prefNot(ctx5, "noMarkers", "Map markers (staff)", "Small badges over stock on your map: M needs milkin', H in heat, B expectin', X teats capped, T the farm's pull close to takin' them under") : null
       ),
+      visorReadyCard(ctx5),
       tranceCard(ctx5)
     ];
+  }
+  function visorReadyCard(ctx5) {
+    const P5 = ctx5.prefs, on3 = visorReadyOn(), fv = P5.filmVol == null ? FILM_VOL_DEFAULT : Number(P5.filmVol), t = lscgTodo();
+    const flip = () => {
+      visorReady(!on3, ctx5.prefs, (k, v) => ctx5.setPref(k, v), prefLocked);
+      ctx5.api.rehello && ctx5.api.rehello();
+      if (ctx5.setUi) ctx5.setUi({});
+    };
+    const lines = [];
+    if (on3) {
+      const held2 = Object.keys(READY_PREFS).filter((k) => !!P5[k] !== READY_PREFS[k] && prefLocked(k)).map((k) => (HARD_PREFS[k] || [k])[0]);
+      lines.push("\u2714 Farm visors, the trance look, visor afterimages, spiral eyes and visor lines in the room: on.");
+      lines.push("\u2714 Trance sounds: on, so a visor's own sound and bell play.");
+      lines.push("\u2714 Films: sound on, at " + fv + "%.");
+      if (held2.length) lines.push("\u{1F512} Kept as they were while you're in hardcore: " + held2.join(", ") + ".");
+      const ap = autoplayWord();
+      lines.push(ap ? "\u2192 " + ap : "If a film ever starts silent with its \u{1F50A} glowin', one click on it lets the sound in.");
+      if (!t.ok && /LSCG settings/.test(t.text)) lines.push("\u2192 For the trance under LSCG (its settings are its own, so only you can tick these): " + t.text);
+    }
+    return card(
+      title("\u{1F3AC} Visors and films"),
+      toggle("Ready for visors and films", "One switch for everythin' a farm visor and its films need: farm visors, the trance look, afterimages, spiral eyes, visor lines in the room, trance sounds, and a film's sound on and loud enough. Off puts back how you had them.", on3, flip),
+      lines.length ? h("div", null, lines.map((l) => muted(l))) : null,
+      h(
+        "div",
+        null,
+        muted("How loud a visor's films play (their own loudness, not the game's volume):"),
+        [20, 40, 60, 80, 100].map((v) => h("button", { type: "button", class: "fhc-pill" + (fv === v ? " on" : ""), onclick: () => ctx5.setPref("filmVol", v) }, v + "%"))
+      )
+    );
   }
   function tranceCard(ctx5) {
     const t = lscgTodo(), vol = Number(ctx5.prefs.farmBeatsVol) || 15;

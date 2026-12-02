@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.96.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.97.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.29.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,19 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.97.0: films' sound gets through, and one switch readies a player for visors and films** Laynie, Dec 2: "my friend in belgium is having trouble with the audio from the archive.org link, could that be a regional domain/server issue? is there a way to maybe fix that? and could e make a quick toggle that fully enables the settings the visor needs to do movies and theater mode?" Then: "sounds good to me".
+  - **Not the country:** archive.org sends everybody the same file. Three things could leave a film silent, and each has its fix now:
+    - **The game's volume turned down.** Films followed BC's own volume, so a player with the game quiet got a quiet film. Films now have their own loudness, 80% unless the player picks another (Settings › Gear and marks: 20/40/60/80/100%).
+    - **Sound in a kind the browser can't play.** Plenty of films people upload to archive.org carry a disc's Dolby sound, which Chrome and Firefox can't play (Edge usually can). The Visor maker now picks archive.org's own copy of a film first, which every browser plays with sound.
+    - **A film already in a visor:** a few seconds into a film playing out loud, the browser's own count says whether any sound came of it. None, and it's an archive.org film: archive.org's own copy takes over at the same moment, and the wearer is told. Any other silent film gets said once, and the picture goes on. A film joined mid-way gets its few seconds first, so it isn't judged before its sound has loaded.
+  - **🎬 Ready for visors and films** (Settings › Gear and marks): one switch turns on all of it.
+    - It turns on farm visors, the trance look, afterimages, spiral eyes, visor lines in the room and trance sounds, unmutes the 🔊, and raises a film's loudness if it was under 30%.
+    - Off puts back how they had it, except anything they've changed by hand since.
+    - Switches held by hardcore stay as they are and are listed.
+    - With it on, the card says what's left that only the player can do:
+      - Firefox holding a film's sound back: the address-bar steps to allow it.
+      - Other browsers: one click on the glowing 🔊.
+      - LSCG settings the trance needs: listed only, since LSCG's settings are its own.
 - **Companion 0.96.0 + Conditioning 2.11.0: the theater takes RedGIFs, Pixeldrain and archive.org links, and plays tube sites in their own player** Laynie, Dec 2: "is there any additional sites we can build support for, for getting videos?", then "add the ones you recommend, and then the fallbacks for tube sites embedded player."
   - **Made into the film itself** (the Visor maker looks each one up when you press Make):
     - **RedGIFs:** a watch link becomes the clip with its sound.

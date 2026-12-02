@@ -19,7 +19,8 @@ import { redrawRoom } from "../botscreen.js";
 import { voice } from "./staffdata.js";
 import { workCard } from "./staff.js";
 import { lscgTodo, hangons, beliefsHeld } from "../trance.js";
-import { visorMakerCards, visorHolds } from "../visor.js";
+import { visorMakerCards, visorHolds, visorReady, visorReadyOn, autoplayWord, READY_PREFS, FILM_VOL_DEFAULT } from "../visor.js";
+import { prefLocked, HARD_PREFS } from "../hardlock.js";
 import { BEDS, BED_NAMES, BELLS, BELL_NAMES, ring, bedOn, bedOff, bedNow, soundOn } from "../hypsound.js";
 import { CB_MODES, CB_NAMES, CB_LONG } from "../cbmode.js";
 import { submitPage } from "./submit.js";
@@ -117,8 +118,36 @@ function gearPage(ctx) {
       prefNot(ctx, "noTrance", "Trance look", "During a session: a haze at the edges of your screen, a slow spiral, soft rings, the farm's words driftin' up, names blurrin'. Nothin' ever flashes"),
       prefNot(ctx, "noSlow", "Carryin' slows me down", "The fuller you are (a pumped belly, a late litter, a clutch of eggs), the slower you walk on the map"),
       ctx.s.staff ? prefNot(ctx, "noMarkers", "Map markers (staff)", "Small badges over stock on your map: M needs milkin', H in heat, B expectin', X teats capped, T the farm's pull close to takin' them under") : null),
+    visorReadyCard(ctx),
     tranceCard(ctx),
   ];
+}
+// (Dec 2, Laynie: "could we make a quick toggle that fully enables the settings the visor needs to do movies and theater
+// mode?") one switch for all of it (visor.js keeps what they had, so off puts it back), what's left that only they can do,
+// and how loud a visor's films play
+function visorReadyCard(ctx) {
+  const P = ctx.prefs, on = visorReadyOn(), fv = P.filmVol == null ? FILM_VOL_DEFAULT : Number(P.filmVol), t = lscgTodo();
+  const flip = () => {
+    visorReady(!on, ctx.prefs, (k, v) => ctx.setPref(k, v), prefLocked);
+    ctx.api.rehello && ctx.api.rehello();
+    if (ctx.setUi) ctx.setUi({});
+  };
+  const lines = [];
+  if (on) {
+    const held = Object.keys(READY_PREFS).filter((k) => !!P[k] !== READY_PREFS[k] && prefLocked(k)).map((k) => (HARD_PREFS[k] || [k])[0]);
+    lines.push("✔ Farm visors, the trance look, visor afterimages, spiral eyes and visor lines in the room: on.");
+    lines.push("✔ Trance sounds: on, so a visor's own sound and bell play.");
+    lines.push("✔ Films: sound on, at " + fv + "%.");
+    if (held.length) lines.push("🔒 Kept as they were while you're in hardcore: " + held.join(", ") + ".");
+    const ap = autoplayWord();
+    lines.push(ap ? "→ " + ap : "If a film ever starts silent with its 🔊 glowin', one click on it lets the sound in.");
+    if (!t.ok && /LSCG settings/.test(t.text)) lines.push("→ For the trance under LSCG (its settings are its own, so only you can tick these): " + t.text);
+  }
+  return card(title("🎬 Visors and films"),
+    toggle("Ready for visors and films", "One switch for everythin' a farm visor and its films need: farm visors, the trance look, afterimages, spiral eyes, visor lines in the room, trance sounds, and a film's sound on and loud enough. Off puts back how you had them.", on, flip),
+    lines.length ? h("div", null, lines.map((l) => muted(l))) : null,
+    h("div", null, muted("How loud a visor's films play (their own loudness, not the game's volume):"),
+      [20, 40, 60, 80, 100].map((v) => h("button", { type: "button", class: "fhc-pill" + (fv === v ? " on" : ""), onclick: () => ctx.setPref("filmVol", v) }, v + "%"))));
 }
 // the farm's trance (trance.js, Nov 25): what your LSCG needs for it, the pose a trigger puts you in, the look and the beats
 function tranceCard(ctx) {

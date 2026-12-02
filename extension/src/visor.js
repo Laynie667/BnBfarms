@@ -253,7 +253,7 @@ function onIcon(w) {
   if (r) Object.assign(b.style, { left: (r.left + 10) + "px", top: (r.top + Math.max(40, r.height) - 40) + "px" });
 }
 export function turnOn() {
-  if ((ctx.prefs() || {}).noVisor) { ctx.toChat("🌀 Farm visors are switched off for you (Settings › the farm's trance). Switch them back on first.", "#a67fd4", true); return; }
+  if ((ctx.prefs() || {}).noVisor) { ctx.toChat("🌀 Farm visors are switched off for you. Switch them back on first (Settings › Gear and marks: 🎬 Ready for visors and films turns on all of it).", "#a67fd4", true); return; }
   const w = wornVisor();
   if (!w || V.on || !V.off[w.code]) { ctx.toChat(V.on ? "🌀 Your visor's already got hold of you." : "🌀 There's no farm visor on you that's switched off.", "#a67fd4", true); return; }
   delete V.off[w.code]; keepOff();
@@ -427,7 +427,10 @@ function unbuild() {
 const MUTE_KEY = "fhc-visor-mute", FILM_DRIFT_S = 1.5;
 const filmOnly = () => { if (!V.on) return false; const L = look(); return !!(L.theater && !L.theaterFx); };
 const filmMuted = () => { try { return LS.getItem(MUTE_KEY) === "1"; } catch (e) { return false; } };
-const filmVol = () => { const a = W.Player && W.Player.AudioSettings, v = a && Number.isFinite(Number(a.Volume)) ? Number(a.Volume) : 1; return Math.max(0, Math.min(1, v)); };
+// (Dec 2) how loud a film plays is its own, on the Companion's Gear and marks page. It no longer follows the game's volume:
+// plenty turn that right down to hush the game's dings, and then heard nothin' from a film.
+export const FILM_VOL_DEFAULT = 80;
+const filmVol = () => { const p = (ctx && ctx.prefs && ctx.prefs()) || {}, n = p.filmVol == null ? FILM_VOL_DEFAULT : Number(p.filmVol); return Math.max(0, Math.min(1, (Number.isFinite(n) ? n : FILM_VOL_DEFAULT) / 100)); };
 function filmStart() {
   const fr = V.el && V.el.querySelector("iframe.film"); if (!fr) return;
   let doc = null; try { doc = fr.contentDocument; } catch (e) { doc = null; }
@@ -436,7 +439,7 @@ function filmStart() {
   const meta = doc.createElement("meta"); meta.setAttribute("name", "referrer"); meta.setAttribute("content", "no-referrer"); head.appendChild(meta);
   const st = doc.createElement("style"); st.textContent = "html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:contain;display:block}"; head.appendChild(st);
   const v = doc.createElement("video"); v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.disablePictureInPicture = true;
-  body.appendChild(v); V.filmV = v; V.filmBlocked = false; V.filmBad = {};
+  body.appendChild(v); V.filmV = v; V.filmBlocked = false; V.filmBad = {}; V.filmHeard = {}; V.filmHear = null;
   v.addEventListener("ended", () => filmLoad((V.film ? V.film.i : 0) + 1, 0));
   v.addEventListener("error", filmErr);
   filmLoad(0, 0);
@@ -444,7 +447,7 @@ function filmStart() {
 }
 function filmLoad(i, at) {
   const v = V.filmV, list = look().films || []; if (!v || !list.length) return;
-  const k = ((i % list.length) + list.length) % list.length, url = list[k], emb = !!embedSite(url);
+  const k = ((i % list.length) + list.length) % list.length, emb = !!embedSite(list[k]), url = emb ? list[k] : filmUrl(list[k]);
   V.film = { i: k, embed: emb };
   filmEmbed(emb ? url : "");
   if (emb) {   // (a tube site's own player: the film frame waits, empty)
@@ -514,7 +517,83 @@ function filmTick() {
   const emb = !!(V.film && V.film.embed);   // (a tube site's player runs itself: nothin' here to start or stop)
   if (!emb && offRoom()) { if (!v.paused) { try { v.pause(); } catch (e) { /* fine */ } } return; }   // (off the room screen: it waits)
   if (!emb && v.paused && !v.ended) filmPlay();
+  if (!emb) { try { const fv = filmVol(); if (Math.abs((Number(v.volume) || 0) - fv) > 0.001) v.volume = fv; } catch (e) { /* fine */ } filmListen(); }
   if (herdMates().length && leaderOf() === myMn()) filmTell();
+}
+// ── NO SOUND COMIN' THROUGH (Dec 2: a friend of Laynie's in Belgium got the picture of an archive.org film and no sound) ──
+// Not the country: archive.org sends everybody the same file. Plenty of the films people put up there carry their sound in
+// a kind Chrome and Firefox can't play (a disc's Dolby, often), so the picture runs silent there and plays fine in Edge. A
+// few seconds into a film playin' out loud, the browser's own count says whether any sound came of it. None, and it's an
+// archive.org film: archive.org's own copy of it (its sound in a kind every browser plays) takes over at the same moment,
+// and stays the one played for as long as the game's open. Anything else: said once, and the picture goes on.
+const FILM_ALT = {};   // a film → the copy of it that plays its sound here
+const filmUrl = (u) => FILM_ALT[u] || u;
+function noSound(v) {
+  if (typeof v.mozHasAudio === "boolean") return !v.mozHasAudio;   // (Firefox)
+  if (typeof v.webkitAudioDecodedByteCount === "number") return v.webkitAudioDecodedByteCount === 0;   // (Chrome, Edge, Opera)
+  if (v.audioTracks && typeof v.audioTracks.length === "number") return v.audioTracks.length === 0;   // (Safari)
+  return false;   // (no way to tell: left be)
+}
+function filmListen() {
+  const v = V.filmV; if (!v || !V.film || V.film.embed || v.muted || v.paused) return;
+  const src = v.getAttribute("src") || ""; if (!src || V.filmHeard[src]) return;
+  // (only once a few seconds of it have played out loud here: a film joined mid-way, or one just swapped in, has made no sound yet)
+  const t = Number(v.currentTime) || 0, b = V.filmHear;
+  if (!b || b.src !== src || t < b.t) { V.filmHear = { src, t }; return; }
+  if (t - b.t < 3) return;
+  V.filmHeard[src] = 1;
+  if (!noSound(v)) return;
+  const k = V.film.i, orig = (look().films || [])[k] || src;
+  const say = () => ctx.toChat("🎬 No sound is comin' through from this film here: it may be a silent one, or its sound is in a kind your browser can't play. The picture goes on.", "#a67fd4", true);
+  if (!ARCHIVE_DL.test(src) || FILM_ALT[orig]) { say(); return; }
+  archiveAlt(src).then((alt) => {
+    if (!alt) { say(); return; }
+    FILM_ALT[orig] = alt;
+    if (V.filmV !== v || !V.film || V.film.i !== k) return;   // (moved on meanwhile: it's ready for next time round)
+    const t = Number(v.currentTime) || 0;
+    v.setAttribute("src", alt); try { v.currentTime = t; } catch (e) { /* once it's loaded */ }
+    filmSound(); filmPlay();
+    ctx.toChat("🎬 This film's sound wouldn't play in your browser, so you're watchin' archive.org's own copy of it now, sound and all.", "#a67fd4", true);
+  });
+}
+// ── ONE SWITCH FOR ALL OF IT (Dec 2, Laynie: "could we make a quick toggle that fully enables the settings the visor needs to
+// do movies and theater mode?"; "sounds good to me") ──
+// On: every visor switch on, the trance's sounds on (no askin'), a film's sound unmuted and loud enough, and this very click
+// taken as the browser's go-ahead for a film held silent. What they had is kept, so off puts it back (only what they haven't
+// changed since). The switches hardcore holds stay as they were. LSCG's own settings are LSCG's: only said, never touched.
+export const READY_PREFS = { noVisor: false, noTrance: false, noAfter: false, noEyes: false, noVisorEmotes: false, tranceSound: true, tranceSoundAsked: true };
+const READY_KEY = "fhc-visor-ready";
+export const visorReadyOn = () => { try { return !!LS.getItem(READY_KEY); } catch (e) { return false; } };
+export function visorReady(on, prefs, set, locked) {
+  const P = prefs || {}, isLocked = locked || (() => false);
+  if (on) {
+    const had = { mute: filmMuted() ? 1 : 0, filmVol: P.filmVol == null ? null : P.filmVol };
+    for (const k of Object.keys(READY_PREFS)) had[k] = P[k] == null ? null : P[k];
+    try { LS.setItem(READY_KEY, JSON.stringify(had)); LS.removeItem(MUTE_KEY); } catch (e) { /* fine */ }
+    for (const [k, v] of Object.entries(READY_PREFS)) if (!!P[k] !== v && !isLocked(k)) set(k, v);
+    const fv = P.filmVol == null ? FILM_VOL_DEFAULT : Number(P.filmVol);
+    if (!(fv >= 30)) set("filmVol", FILM_VOL_DEFAULT);
+    if (V.filmBlocked) { V.filmBlocked = false; filmPlay(); }   // (this click is what lets the sound start)
+  } else {
+    let had = null; try { had = JSON.parse(LS.getItem(READY_KEY)); } catch (e) { had = null; }
+    try { LS.removeItem(READY_KEY); } catch (e) { /* fine */ }
+    if (had && typeof had === "object") {
+      for (const [k, v] of Object.entries(READY_PREFS)) if (k in had && !!P[k] === v && !!had[k] !== v && !isLocked(k)) set(k, had[k] == null ? undefined : had[k]);
+      if (had.filmVol != null && Number(P.filmVol) === FILM_VOL_DEFAULT) set("filmVol", had.filmVol);
+      if (had.mute) { try { LS.setItem(MUTE_KEY, "1"); } catch (e) { /* fine */ } }
+    }
+  }
+  if (V.filmV) filmSound();
+}
+// what the browser itself says about startin' a film's sound (only Firefox says, so far); "" when it's fine, null when it won't say
+export function autoplayWord() {
+  try {
+    const n = W.navigator;
+    if (!n || typeof n.getAutoplayPolicy !== "function") return null;
+    const p = n.getAutoplayPolicy("mediaelement");
+    if (p === "allowed") return "";
+    return "Your browser holds a film's sound back here till you click its 🔊. To skip that: click the icon left of the address bar › Autoplay › Allow Audio and Video.";
+  } catch (e) { return null; }
 }
 function filmTell() { const v = V.filmV; if (!v || !V.film || !V.on) return; roomSend("visorFilm", { code: V.on.code, i: V.film.i, t: V.film.embed ? 0 : Math.round((Number(v.currentTime) || 0) * 10) / 10 }); }
 // the herd's leader says where the film is: this one follows (only the leader's word, only for this very visor; and
@@ -1696,14 +1775,36 @@ async function archiveOf(id) {
   try {
     const j = await getJson("https://archive.org/metadata/" + encodeURIComponent(id));
     if (!j || j.is_dark || !Array.isArray(j.files)) return { url: "", note: "an archive.org item that's hidden or gone" };
-    // the best of its films: the sharpest up to 1080 (bigger is too heavy to stream), its own upload before the copies made of it
-    const score = (f) => Math.min(1080, Number(f.height) || 0) * 10 + (f.source === "original" ? 5 : 0) + (/h\.264/i.test(String(f.format || "")) ? 3 : 0);
-    const best = j.files.filter((f) => f && typeof f.name === "string" && /\.(mp4|webm)$/i.test(f.name)).sort((a, b) => score(b) - score(a))[0];
+    const best = bestArchiveFilm(j.files);
     if (!best) return { url: "", note: "an archive.org item with no .mp4 or .webm film in it" };
-    const url = "https://archive.org/download/" + encPart(id) + "/" + best.name.split("/").map(encPart).join("/");
+    const url = archiveUrl(id, best.name);
     if (!isFilm(url)) return { url: "", note: "an archive.org film whose address is too long to use" };
-    return { url, note: "an archive.org item, made into its film (" + shortLink(best.name) + (Number(best.height) ? ", " + Number(best.height) + "p" : "") + ")" };
+    return { url, note: "an archive.org item, made into its film (" + (best.source === "original" ? "" : "archive.org's own copy, ") + shortLink(best.name) + (Number(best.height) ? ", " + Number(best.height) + "p" : "") + ")" };
   } catch (e) { return { url: "", note: e.status === 404 ? "an archive.org item that's gone" : "an archive.org page that wouldn't open" }; }
+}
+// The best of an archive.org item's films (Dec 2, after a friend of Laynie's heard nothin' from one): archive.org's own
+// h.264 copies first, and anything .webm, as their sound is in a kind every browser plays; then the upload itself (often a
+// disc's Dolby sound, that Chrome and Firefox can't play); then its small 512Kb copy. The sharpest of a kind up to 1080
+// (bigger is too heavy to stream). `skip`: the one playin' now, whose own copies come first.
+const archRank = (f) => (/\.webm$/i.test(f.name) ? 3 : f.source === "original" ? 2 : /^h\.264/i.test(String(f.format || "")) ? 3 : 1);
+function bestArchiveFilm(files, skip, soundSafe) {
+  const score = (f) => archRank(f) * 100000 + Math.min(1080, Number(f.height) || 0) * 10 + (skip && f.original === skip ? 5 : 0);
+  return files.filter((f) => f && typeof f.name === "string" && /\.(mp4|webm)$/i.test(f.name) && f.name !== skip && (!soundSafe || f.source !== "original" || /\.webm$/i.test(f.name)))
+    .sort((a, b) => score(b) - score(a))[0] || null;
+}
+const archiveUrl = (id, name) => "https://archive.org/download/" + encPart(id) + "/" + name.split("/").map(encPart).join("/");
+const ARCHIVE_DL = /^https:\/\/archive\.org\/download\/([^/?#]+)\/([^?#]+)$/;
+// a film from archive.org that won't play its sound here: archive.org's own copy of it ("" when there's none)
+async function archiveAlt(src) {
+  const m = ARCHIVE_DL.exec(src); if (!m) return "";
+  let id = "", name = "";
+  try { id = decodeURIComponent(m[1]); name = m[2].split("/").map(decodeURIComponent).join("/"); } catch (e) { return ""; }
+  try {
+    const j = await getJson("https://archive.org/metadata/" + encodeURIComponent(id));
+    const best = j && Array.isArray(j.files) ? bestArchiveFilm(j.files, name, true) : null;
+    const url = best ? archiveUrl(id, best.name) : "";
+    return url && isFilm(url) && url !== src ? url : "";
+  } catch (e) { return ""; }
 }
 const shortLink = (u) => { const s = String(u); return s.length > 60 ? s.slice(0, 40) + "…" + s.slice(-16) : s; };
 export function testLinks(raw, out) {

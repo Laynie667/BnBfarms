@@ -3233,7 +3233,7 @@ GOOD TO KNOW
 
   // bot/src/version.js
   var VERSION = "0.108.0";
-  var COMPANION_VERSION = "0.98.0";
+  var COMPANION_VERSION = "0.98.1";
 
   // bot-parts:farmhand-bot-parts
   (function() {

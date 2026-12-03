@@ -134,6 +134,18 @@ function page(opts) {
   ok(k(cv("Assets/Female3DCG/HandsLeft/Small_White.png")) === "skin" && k(cv("Assets/Female3DCG/HandsRight/Yoked/Large_White.png")) === "skin" && k(cv("Assets/Female3DCG/Override/EchoV2/ArmsLeft/XLarge_White.png")) === "skin" && k(cv("Assets/Female3DCG/Nipples/Nipples1.png")) === "skin",
     "...and the hands, arms and nipples the drawn body draws again round the breasts turn too (Laynie, Nov 19: \"statue render missed hands\")");
   ok(k(cv("Assets/Female3DCG/Gloves/Gloves1_Large.png")) === null && k(cv("Assets/Female3DCG/ItemHands/SpankingToys.png")) === null && k(cv("data:image/png;base64,AAAA")) === null, "...while gloves and what's held in them stay as they are");
+  // GLASS EYES ON THE LAYERED EYE STYLES (Dec 2, Laynie: "i do like the glass eyes"). The game's Eyes14 and Eyes15 are six
+  // pictures each, coloured whole; their pupil and lashes had come out pale stone, the eye left empty.
+  const px = (rgb, n) => { const d = new Uint8ClampedArray(4 * (n || 16)); for (let i = 0; i < d.length; i += 4) { d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = 255; } return d; };
+  const turn = (rgb, how, hex, full) => { const d = px(rgb); st.tintData(d, 4, 4, "stone", 0, 0, how, hex, full); return [d[0], d[1], d[2]]; };
+  const lum = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+  ok(lum(turn([30, 30, 30], "eyes", "Default", true)) < 110, "a layered eye's pupil, a dark picture of its own: dark glass in the stone, not lit up pale");
+  ok(lum(turn([255, 255, 255], "eyes", "#242424", true)) < 110, "...its lid line, a white picture the game colours near-black: a dark line");
+  ok(lum(turn([255, 255, 255], "eyes", "Default", true)) > 140, "...its whites and glint: light");
+  const iris = turn([128, 128, 128], "eyes", "#3b52c4", true);
+  ok(iris[2] > iris[0] + 60, "...its iris: still their own colour, glass");
+  ok(lum(turn([250, 250, 250], "eyes", "#3b52c4", false)) > 140 && turn([128, 128, 128], "eyes", "#3b52c4", false)[2] > 150, "the older eyes (one picture, only its mid-grey coloured): as before, light whites and a coloured iris");
+  ok(lum(turn([30, 30, 30], "hair", null, false)) > 140, "...and dark hair still turns to light stone, like the rest of them");
   // drawin' one: blush gone, clothes as they are (and the eyes, till their picture's in: as they are for now)
   w.ChatRoomMessage({ Type: "Hidden", Sender: LOVER, Content: "FarmhandMsg", Dictionary: { v: 2, type: "statue", mat: "stone", left: 20 * 60000 } });
   const drawn = [];

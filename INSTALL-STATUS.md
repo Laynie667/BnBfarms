@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.98.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.98.1** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.30.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,13 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Companion 0.98.1: the Statue Serum's glass eyes on every eye style** Laynie, Dec 2: "i do like the glass eyes".
+  - **The glass eyes stay:** the whites turn to the material, and the iris keeps their own colour, like glass set in it.
+  - **What was wrong:** the game's two newer eye styles (Eyes14 and Eyes15) are drawn from six pictures each: the whites, the iris, the pupil, the lashes, a glint and the lid line. In stone, their pupil and lashes came out pale and the lid line white, so the eye looked empty.
+  - **Now:** they keep a dark pupil, dark lashes and lid line, and a bright glint, in every material. The older eye styles look exactly as before.
+  - **Already in since Nov 18, checked:** the brand and all farm ink get cut into the material; marble and bronze are among the six materials.
+  - **The tests run faster:** the slowest files start first, and up to ten run at once on a big enough PC. Anything that fails under that load still gets a run of its own before it counts.
 
 - **Bot 0.108.0 + Companion 0.98.0 + Dispensary 0.30.0: ready for the game's R135, checked against ECHS's new version, a 🩺 setup check, and "a newer one's out"** Laynie, Dec 2, of getting ready for R135: "That sounds super smart, we can also account for any new clothing that way". Of checking ECHS: "It is worth doing". Then: "setup check, yes. update nudge, yes".
   - **The game's R135** (in alpha since Nov 28, not online to try yet). Every game function the farm hooks or calls was compared, old against new:

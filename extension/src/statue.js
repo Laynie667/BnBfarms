@@ -5,7 +5,7 @@
    While it's in somebody, their skin and their hair are drawn in the material: the game's own body pictures, the drawn
    belly, breasts and cock (body-engine.js marks those "skin"), the lips, the brows and the hair. Each one is shaded from
    its own light and dark, so it keeps its shape, and the same on any skin colour. Their eyes are glass set in the material:
-   the whites turn, the iris keeps its colour. Blush and tears go (stone doesn't blush). Their ink is cut into the material (shared/ink/ink.js asks here). Clothes and
+   the whites turn, the iris keeps its colour (on the game's layered eye styles too, pupil and lashes dark: Dec 2). Blush and tears go (stone doesn't blush). Their ink is cut into the material (shared/ink/ink.js asks here). Clothes and
    everything worn stay as they are.
    Your Companion tells the room ("statue": { mat, left }) when it starts and ends, and when you come into a room, so
    everybody with one sees it. The farm bot's own account draws nobody this way (its PC has the farm to run). */
@@ -63,28 +63,41 @@ function field(mat) {
 // and coloured as the game would (hex, the game's own colour for it).
 const hexRGB = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || "")); if (!m) return null; const v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
 // a picture in the material (ink: cut into it, darker). ox, oy: where it's drawn on her, for the grain to line up
-function inMaterial(img, mat, ox, oy, how, hex) {   // how: "skin", "hair", "eyes" or "ink"
-  const ink = how === "ink";
+function inMaterial(img, mat, ox, oy, how, hex, full) {   // how: "skin", "hair", "eyes" or "ink"
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height; if (!w || !h) return null;
   const c = W.document.createElement("canvas"); c.width = w; c.height = h;
   const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
   let id; try { id = g.getImageData(0, 0, w, h); } catch (e) { return null; }   // (a picture from somewhere that won't share its pixels)
-  const d = id.data, R = RAMPS[mat] || RAMPS.stone, curve = CURVE[mat] || CURVE.stone;
+  if (tintData(id.data, w, h, mat, ox, oy, how, hex, full)) g.putImageData(id, 0, 0);
+  return c;
+}
+// the pixels themselves (d: the picture's RGBA, changed where it lies; false if there was nothin' to turn).
+// full: the game colours this whole picture by hex (the layered eyes' own layers), not only its mid-grey.
+function tintData(d, w, h, mat, ox, oy, how, hex, full) {
+  const ink = how === "ink";
+  const R = RAMPS[mat] || RAMPS.stone, curve = CURVE[mat] || CURVE.stone;
   const eye = how === "eyes" ? hexRGB(hex) : null;
+  // A LAYERED EYE (Dec 2: the game's Eyes14 and Eyes15 are six pictures each, the whites, iris, pupil, lashes, glint and
+  // lid line, each coloured whole). Each is lit by the same light, so the pupil and lashes stay dark and the glint
+  // bright, and each as the game colours it: the lid line's a white picture the game colours near-black. (Laynie's
+  // "i do like the glass eyes"; on these styles the pupil and lashes had come out pale stone, the eye left empty.)
+  const whole = !!(eye && full);
+  const lumAt = (i) => { if (!whole) return d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; const f = (d[i] + d[i + 1] + d[i + 2]) / 383; return Math.min(255, eye[0] * f) * 0.3 + Math.min(255, eye[1] * f) * 0.59 + Math.min(255, eye[2] * f) * 0.11; };
   // its own light: its commonest bright shade (the flat lit skin, painted alike on every body picture), so the pieces
   // match where they meet, and dark and light skin turn alike
   const bins = new Uint32Array(64); let n = 0;
   for (let i = 0; i < d.length; i += 4 * 3) if (d[i + 3] > 200) { const l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; if (l > 24) { bins[l >> 2]++; n++; } }
-  if (!n) return c;
+  if (!n && how !== "eyes") return false;
   let peak = 6, best = 0; for (let k = 6; k < 64; k++) { const v = bins[k - 1] + 2 * bins[k] + (bins[k + 1] || 0); if (v > best) { best = v; peak = k; } }
   let ref = (peak * 4 + 2) / 0.86;   // (that shade at 0.86: room above it for a shine)
-  // hair's all light and shadow, with no one flat shade: its brightest tenth is its light instead
-  if (how !== "skin") { const lums = []; for (let i = 0; i < d.length; i += 4 * 5) if (d[i + 3] > 128) lums.push(d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11); lums.sort((a, b) => a - b); ref = Math.max(24, lums[Math.floor(lums.length * 0.9)] || 24) / 0.92; }
+  // hair's all light and shadow, with no one flat shade: its brightest tenth is its light instead. An eye's the same,
+  // but never lit brighter than a white of the eye would be (a pupil on its own stays dark)
+  if (how !== "skin") { const lums = []; for (let i = 0; i < d.length; i += 4 * 5) if (d[i + 3] > 128) lums.push(lumAt(i)); lums.sort((a, b) => a - b); ref = Math.max(how === "eyes" ? 200 : 24, lums[Math.floor(lums.length * 0.9)] || 24) / 0.92; }
   ox = ((Math.round(ox || 0) % T) + T) % T; oy = ((Math.round(oy || 0) % T) + T) % T;
   const F = mat === "stone" || mat === "marble" ? field(mat) : null, E = mat === "gold" || mat === "bronze" ? field("env") : null;
   for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
     if (!d[i + 3]) continue;
-    let t = Math.min(1, (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / ref);
+    let t = Math.min(1, lumAt(i) / ref);
     if (ink) t = 0.12 + t * 0.3;   // ink: cut in, in the material's own shadow
     else if (E) { const e = E[((y + oy) & (T - 1)) * T + ((x + ox) & (T - 1))]; t = Math.max(0, Math.min(1, 0.6 + Math.tanh((t - 0.86) * 3) * 0.42 + (e - 0.5) * 0.3)); }   // metal: its shading pushed, and the room caught in it
     let [r, gg, b] = ramp(R, curve(t));
@@ -99,7 +112,7 @@ function inMaterial(img, mat, ox, oy, how, hex) {   // how: "skin", "hair", "eye
     }
     d[i] = r < 0 ? 0 : r > 255 ? 255 : r; d[i + 1] = gg < 0 ? 0 : gg > 255 ? 255 : gg; d[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
   }
-  g.putImageData(id, 0, 0); return c;
+  return true;
 }
 
 // ── what's kept: pictures by address, drawings by themselves. Kept few, and let go of when nobody's a statue ──
@@ -112,12 +125,12 @@ function imgOf(src) {
   if (!im) { im = new W.Image(); im.crossOrigin = "anonymous"; im.onload = () => redrawAll(400); im.src = src; imgs.set(src, im); if (imgs.size > 160) imgs.delete(imgs.keys().next().value); }
   return im.complete && im.naturalWidth ? im : null;
 }
-function turnedOf(src, mat, x, y, how, hex) {
+function turnedOf(src, mat, x, y, how, hex, full) {
   if (typeof src === "string") {
-    const key = mat + "|" + how + "|" + (how === "eyes" ? (hex || "") + "|" : "") + src + "|" + Math.round(x) + "|" + Math.round(y);
+    const key = mat + "|" + how + "|" + (how === "eyes" ? (hex || "") + (full ? "|full|" : "|") : "") + src + "|" + Math.round(x) + "|" + Math.round(y);
     let c = turned.get(key); if (c) { turned.delete(key); turned.set(key, c); return c; }
     const im = imgOf(src); if (!im) return null;
-    c = inMaterial(im, mat, x, y, how, hex); if (!c) return null;
+    c = inMaterial(im, mat, x, y, how, hex, full); if (!c) return null;
     turned.set(key, c); if (turned.size > KEEP) turned.delete(turned.keys().next().value);
     return c;
   }
@@ -176,7 +189,7 @@ function hook() {
       const wrap = (f, plain) => (typeof f !== "function" ? f : function (src, x, y, o) {
         const k = kindOf(src); if (!k) return f.call(this, src, x, y, o);
         if (k === "hide") return undefined;
-        let t = null; try { t = turnedOf(src, mat, x, y, k, o && o.HexColor); } catch (e) { warnSome("[Farmhand Companion] statue:", e); }
+        let t = null; try { t = turnedOf(src, mat, x, y, k, o && o.HexColor, !!(o && o.FullAlpha)); } catch (e) { warnSome("[Farmhand Companion] statue:", e); }
         if (!t) return f.call(this, src, x, y, o);   // (not loaded yet: as it is, and again once it is)
         const o2 = Object.assign({}, o || {}); delete o2.HexColor; delete o2.FullAlpha;
         return plain.call(this, t, x, y, o2);
@@ -232,4 +245,4 @@ export function initStatue(mod) {
   sdk = mod; hook();
   setInterval(() => { try { statueCheck(); for (const [mn, o] of others) if (o.until < Date.now()) { others.delete(mn); redrawC(charOf(mn), 0); } } catch (e) { /* fine */ } }, 5000);
 }
-if (W.__FARMHAND_TEST__) W.__statue = { inMaterial, statueOf, others, kindOf, turnedOf };
+if (W.__FARMHAND_TEST__) W.__statue = { inMaterial, tintData, statueOf, others, kindOf, turnedOf };

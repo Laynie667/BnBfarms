@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.98.0
+// @version      0.98.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8228,7 +8228,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.98.0";
+  var VERSION = "0.98.1";
 
   // shared/species.js
   var WORDS = {
@@ -30437,8 +30437,7 @@ wake: any
     const v = parseInt(m[1], 16);
     return [v >> 16 & 255, v >> 8 & 255, v & 255];
   };
-  function inMaterial(img2, mat, ox, oy, how, hex) {
-    const ink2 = how === "ink";
+  function inMaterial(img2, mat, ox, oy, how, hex, full) {
     const w = img2.naturalWidth || img2.width, h2 = img2.naturalHeight || img2.height;
     if (!w || !h2) return null;
     const c = W23.document.createElement("canvas");
@@ -30452,8 +30451,19 @@ wake: any
     } catch (e) {
       return null;
     }
-    const d = id.data, R = RAMPS[mat] || RAMPS.stone, curve = CURVE[mat] || CURVE.stone;
+    if (tintData(id.data, w, h2, mat, ox, oy, how, hex, full)) g.putImageData(id, 0, 0);
+    return c;
+  }
+  function tintData(d, w, h2, mat, ox, oy, how, hex, full) {
+    const ink2 = how === "ink";
+    const R = RAMPS[mat] || RAMPS.stone, curve = CURVE[mat] || CURVE.stone;
     const eye = how === "eyes" ? hexRGB3(hex) : null;
+    const whole2 = !!(eye && full);
+    const lumAt = (i) => {
+      if (!whole2) return d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+      const f = (d[i] + d[i + 1] + d[i + 2]) / 383;
+      return Math.min(255, eye[0] * f) * 0.3 + Math.min(255, eye[1] * f) * 0.59 + Math.min(255, eye[2] * f) * 0.11;
+    };
     const bins = new Uint32Array(64);
     let n = 0;
     for (let i = 0; i < d.length; i += 4 * 3) if (d[i + 3] > 200) {
@@ -30463,7 +30473,7 @@ wake: any
         n++;
       }
     }
-    if (!n) return c;
+    if (!n && how !== "eyes") return false;
     let peak = 6, best = 0;
     for (let k = 6; k < 64; k++) {
       const v = bins[k - 1] + 2 * bins[k] + (bins[k + 1] || 0);
@@ -30475,16 +30485,16 @@ wake: any
     let ref = (peak * 4 + 2) / 0.86;
     if (how !== "skin") {
       const lums = [];
-      for (let i = 0; i < d.length; i += 4 * 5) if (d[i + 3] > 128) lums.push(d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11);
+      for (let i = 0; i < d.length; i += 4 * 5) if (d[i + 3] > 128) lums.push(lumAt(i));
       lums.sort((a, b) => a - b);
-      ref = Math.max(24, lums[Math.floor(lums.length * 0.9)] || 24) / 0.92;
+      ref = Math.max(how === "eyes" ? 200 : 24, lums[Math.floor(lums.length * 0.9)] || 24) / 0.92;
     }
     ox = (Math.round(ox || 0) % T2 + T2) % T2;
     oy = (Math.round(oy || 0) % T2 + T2) % T2;
     const F = mat === "stone" || mat === "marble" ? field3(mat) : null, E = mat === "gold" || mat === "bronze" ? field3("env") : null;
     for (let y = 0, i = 0; y < h2; y++) for (let x = 0; x < w; x++, i += 4) {
       if (!d[i + 3]) continue;
-      let t = Math.min(1, (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / ref);
+      let t = Math.min(1, lumAt(i) / ref);
       if (ink2) t = 0.12 + t * 0.3;
       else if (E) {
         const e = E[(y + oy & T2 - 1) * T2 + (x + ox & T2 - 1)];
@@ -30517,8 +30527,7 @@ wake: any
       d[i + 1] = gg < 0 ? 0 : gg > 255 ? 255 : gg;
       d[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
     }
-    g.putImageData(id, 0, 0);
-    return c;
+    return true;
   }
   var imgs2 = /* @__PURE__ */ new Map();
   var turned = /* @__PURE__ */ new Map();
@@ -30536,9 +30545,9 @@ wake: any
     }
     return im.complete && im.naturalWidth ? im : null;
   }
-  function turnedOf(src, mat, x, y, how, hex) {
+  function turnedOf(src, mat, x, y, how, hex, full) {
     if (typeof src === "string") {
-      const key4 = mat + "|" + how + "|" + (how === "eyes" ? (hex || "") + "|" : "") + src + "|" + Math.round(x) + "|" + Math.round(y);
+      const key4 = mat + "|" + how + "|" + (how === "eyes" ? (hex || "") + (full ? "|full|" : "|") : "") + src + "|" + Math.round(x) + "|" + Math.round(y);
       let c = turned.get(key4);
       if (c) {
         turned.delete(key4);
@@ -30547,7 +30556,7 @@ wake: any
       }
       const im = imgOf(src);
       if (!im) return null;
-      c = inMaterial(im, mat, x, y, how, hex);
+      c = inMaterial(im, mat, x, y, how, hex, full);
       if (!c) return null;
       turned.set(key4, c);
       if (turned.size > KEEP2) turned.delete(turned.keys().next().value);
@@ -30631,7 +30640,7 @@ wake: any
           if (k === "hide") return void 0;
           let t = null;
           try {
-            t = turnedOf(src, mat, x, y, k, o && o.HexColor);
+            t = turnedOf(src, mat, x, y, k, o && o.HexColor, !!(o && o.FullAlpha));
           } catch (e) {
             warnSome("[Farmhand Companion] statue:", e);
           }
@@ -30733,7 +30742,7 @@ wake: any
       }
     }, 5e3);
   }
-  if (W23.__FARMHAND_TEST__) W23.__statue = { inMaterial, statueOf, others: others3, kindOf: kindOf3, turnedOf };
+  if (W23.__FARMHAND_TEST__) W23.__statue = { inMaterial, tintData, statueOf, others: others3, kindOf: kindOf3, turnedOf };
 
   // extension/src/homeward.js
   var W24 = window;

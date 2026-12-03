@@ -43,6 +43,7 @@ async function boot(settings) {
   ok(H.toyIn(item("ItemMouth", "DildoPlugGag", "", 0, { TypeRecord: { typed: 0 } }), "") === null && H.toyIn(item("ItemMouth2", "DildoPlugGag", "", 0, { TypeRecord: { typed: 1 } }), "").size === 4, "a dildo plug gag: nothin' in your throat left open, size 4 with its plug in (any mouth slot)");
   const t3 = H.toyIn(item("ItemVulva", "VibratingDildo", "Sadist's Toy"), "sadist's toy | ");
   ok(t3 && t3.cruel && t3.trainer, "a sadist's toy is cruel, and cruel trains");
+  ok((H.toyIn(item("ItemButt", "RotatingAnalBeads", ""), "") || {}).size === 3, "the game's R135 rotating beads: in your ass, a size bigger than plain beads");
   ok(H.toyIn(item("ItemTorso", "HempRope"), "") === null && H.toyIn(item("ItemVulva", "ClitSuctionCup"), "") === null, "rope, or a clit cup, isn't in a hole");
   const g1 = H.goalIn("trainer plug | goal: gaping in 3 days", "butt"), g2 = H.goalIn("train her to loose by friday", "vulva"), g3 = H.goalIn("deepthroat trainer, train them to past gaggin'", "throat");
   ok(g1 && g1.to === 7 && g1.inMs === 3 * DAY, "\"goal: gaping in 3 days\": gaping (7), three days");

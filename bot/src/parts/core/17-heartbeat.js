@@ -71,6 +71,7 @@
       // (voiceTick retired Oct 19: the herd's voice lines are gone; Tease Me came back Oct 23, 10uh-teaseme.js)
       try { teaseMeTick(); } catch(e){ warn("tease:", e); }
       try { echsTick(); } catch(e){ warn("echs:", e); }
+      try { updatesTick(); } catch(e){ warn("updates:", e); }   // my own scripts behind GitHub's newest (17b-updates.js)
       try { roamTick(); } catch(e){ warn("roam:", e); }
       try { strapTick(); } catch(e){ warn("strap-on:", e); }
       try { morphTick(); } catch(e){ warn("morph:", e); }   // a morphin' draught at work (10l4-morph.js)   // a seeded strap-on's wearer at the edge (10y9w-strap-seed.js)

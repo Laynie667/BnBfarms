@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.29.1
+// @version      0.30.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8213,7 +8213,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.29.1";
+  var VERSION = "0.30.0";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -10133,6 +10133,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
       BunnyTailPlug2: 2,
       BunnyTailVibePlug: 2,
       Cowtail: 2,
+      RotatingAnalBeads: 3,
+      // (the game's R135: beads that buzz and turn in you)
       ButtPump: { pump: "typed", sizes: [2, 4, 6, 8, 10] },
       InflVibeButtPlug: { pump: "f", sizes: [2, 4, 5, 7, 8] },
       AnalBeads2: { pump: "beads", sizes: [2, 2, 3, 3, 4] }

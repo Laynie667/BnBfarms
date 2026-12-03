@@ -112,7 +112,10 @@ export function initVisor(c) {
   if (mod) {
     // (Nov 26, Laynie: "i dont see the button for peeking": the farm's rooms are map rooms, and only the character view
     // had it. Now it rides on the game's own DrawCharacter, so it's over them in both views, on the room screen only.)
-    try { mod.hookFunction("DrawCharacter", 0, (args, next) => { const r = next(args); try { if (!args[5] && W.CurrentScreen === "ChatRoom" && W.CurrentCharacter == null) drawOver(args[0], args[1], args[2], args[3]); } catch (e) { /* never break the game's drawin' */ } return r; }); } catch (e) { /* an older game */ }
+    // (Dec 2, the game's R135: DrawCharacter takes its flags as one options object, and a map room draws everybody twice,
+    // the body alone, then their icons over the tiles with drawAvatar off. The glow and the 👁 go with the icons, so a tile
+    // never hides them and they're never drawn twice; the old game and the character view draw it all in one go.)
+    try { mod.hookFunction("DrawCharacter", 0, (args, next) => { const r = next(args); try { if (overNow(args) && W.CurrentScreen === "ChatRoom" && W.CurrentCharacter == null) drawOver(realOf(args[0]), args[1], args[2], args[3]); } catch (e) { /* never break the game's drawin' */ } return r; }); } catch (e) { /* an older game */ }
     try { mod.hookFunction("ChatRoomCharacterViewClickCharacter", 0, (args, next) => { try { if (clickOver(args[0], args[4], args[5])) return; } catch (e) { /* fine */ } return next(args); }); } catch (e) { /* an older game */ }
     try { mod.hookFunction("ChatRoomMapViewClick", 0, (args, next) => { try { if (clickEye(W.MouseX, W.MouseY)) return; } catch (e) { /* fine */ } return next(args); }); } catch (e) { /* an older game */ }
   }
@@ -426,7 +429,7 @@ function unbuild() {
 // waits. With no trance over it (filmOnly) there are no sessions, and the room's voices are left be.
 const MUTE_KEY = "fhc-visor-mute", FILM_DRIFT_S = 1.5;
 const filmOnly = () => { if (!V.on) return false; const L = look(); return !!(L.theater && !L.theaterFx); };
-const filmMuted = () => { try { return LS.getItem(MUTE_KEY) === "1"; } catch (e) { return false; } };
+export const filmMuted = () => { try { return LS.getItem(MUTE_KEY) === "1"; } catch (e) { return false; } };
 // (Dec 2) how loud a film plays is its own, on the Companion's Gear and marks page. It no longer follows the game's volume:
 // plenty turn that right down to hush the game's dings, and then heard nothin' from a film.
 export const FILM_VOL_DEFAULT = 80;
@@ -1358,6 +1361,14 @@ function eyesOver(C, X, Y, Z) {
     g.stroke();
   }
   g.restore();
+}
+// (Dec 2: ECHS's illusions draw you, on your own screen only, as a stand-in of its own, "HypnosisAddonIllusion": it's you)
+const realOf = (C) => (C && C.CharacterID === "HypnosisAddonIllusion" && W.Player ? W.Player : C);
+// is this the drawin' the glow and the 👁 go on? Not one onto another canvas, and not R135's map body pass (its icons follow)
+export function overNow(a) {
+  const o = a[4];
+  if (o && typeof o === "object") return !o.destCanvas && !(o.drawAvatar !== false && o.drawStatusBubble === false && o.drawOverlay === false);
+  return !a[5];
 }
 function drawOver(C, X, Y, Z) {
   try { eyesOver(C, X, Y, Z); } catch (e) { /* never break the game's drawin' */ }

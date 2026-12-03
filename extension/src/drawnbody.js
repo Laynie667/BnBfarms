@@ -141,6 +141,7 @@ let fillSig = "";
 // every few seconds (index.js), and when the Dispensary says Fill-Out started or ended: redraw if it changed
 // somebody's nipples opened or closed (the Dispensary says): them drawn again
 export function drawnBodyRedrawFor(mn) { if (W.Player && Number(mn) === W.Player.MemberNumber) redraw(60); else if (others.has(Number(mn))) redrawMn(Number(mn), 60); }
+export const drawnBodyOn = () => !!S.on;   // (the setup check, setup.js)
 export function drawnBodyFillCheck() {
   const f = fillOut(), g = grownAll(), sig = (f ? f.p + f.x + (f.half ? "h" : "") : "") + "|" + g.cup + "|" + g.cock + "|" + g.balls + "|" + seedBelly();   // (and growth off the farm, and seed)
   if (sig === fillSig) return false;
@@ -523,6 +524,7 @@ if (W.__FARMHAND_TEST__) W.__fitBackground = { BG, fullShown, heldSince, stuckSi
 // every drawing of a person, timed, and spread out (above), and fitted in the background (just above). Its own guard:
 // hook() below tries again if any of its hooks fails, and this one must only ever go in once.
 let spreadHooked = false;
+let shadowAgain = 0;   // (ECHS's stand-in of you, last redrawn: once a second at most)
 function hookSpread() {
   if (spreadHooked || !sdk) return;
   try {
@@ -547,14 +549,18 @@ function hook() {
     sdk.hookFunction("CommonDrawAppearanceBuild", 2, (args, next) => {
       const C = args[0]; if (!C || onBot()) return next(args);
       let E = null;
-      if (C === W.Player) { if (S.on) E = mine.E || engine(); }
+      // (Dec 2: ECHS's illusions draw you on your own screen as a stand-in of its own, wearin' what it shows you: your body all the same)
+      if (C === W.Player || C.CharacterID === "HypnosisAddonIllusion") { if (S.on) E = mine.E || engine(); }
       else if (seeOthers && typeof C.MemberNumber === "number") { const o = others.get(C.MemberNumber); if (o) { o.at = Date.now(); if (!o.E) { o.E = makeEngine(C.MemberNumber); if (o.E) apply(o.E, o.S); } E = o.E; } }
       if (!E) return next(args);
       fresh = false;
       let out;
       try { out = E.draw(C, args[1], (cb2) => { args[1] = cb2; return next(args); }); }
       catch (e) { warnSome("[Farmhand Companion] drawn body:", e); return next(args); }
-      if (fresh) { const mn = C.MemberNumber; redrawMn(mn, 250); setTimeout(() => redrawMn(mn, 0), 1200); }   // (a new picture takes a moment to load)
+      if (fresh) {   // (a new picture takes a moment to load)
+        if (typeof C.MemberNumber === "number") { const mn = C.MemberNumber; redrawMn(mn, 250); setTimeout(() => redrawMn(mn, 0), 1200); }
+        else if (Date.now() - shadowAgain > 1000) { shadowAgain = Date.now(); setTimeout(() => { try { if (typeof W.CharacterLoadCanvas === "function") W.CharacterLoadCanvas(C); } catch (e) { /* ECHS's own, gone */ } }, 1200); }
+      }
       return out;
     });
     // into a room: say what you look like, and ask what everybody else does

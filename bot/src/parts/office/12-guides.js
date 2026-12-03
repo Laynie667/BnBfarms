@@ -589,6 +589,8 @@ RECORDS
      name, species, gender, stay, depth, limits, triggers,
      aftercare, notes, or app.<question>; clear empties one
   ?signed <who> · flip their contract signed or not
+  ?setup <who> · what on their end stops the farm workin' for them,
+     from their Companion's setup check; they're told you looked (proprietors)
   ?addfriend <who> · friend 'em so my beeps reach 'em
   ?unregister <who> · archive (herdmasters and up)
   ?away · who's been off the farm longest. Livestock and guests

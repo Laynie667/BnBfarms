@@ -130,5 +130,14 @@ const FL = JSON.parse(fs.readFileSync(path.join(__dirname, "../shared/farm-look.
   const mem = local.join("\n");
   ok(/fittin' in the background: on · last picture kept up \d+ times, drawn again \d+ times/.test(mem), "/farmmem: how often a picture was kept up and drawn again (" + ((mem.match(/fittin' in the background:[^\n]*/) || [""])[0]) + ")");
   ok(/never finished so fitted all at once 1/.test(mem), "...and how often somebody never finished and was fitted all at once");
+
+  // (Dec 2: ECHS's illusions draw you, on your own screen, as a stand-in of its own wearin' what it shows you)
+  w.CommonDrawAppearanceBuild(me, {}); const mineE = D.mine.E, drewFor = [];
+  ok(!!mineE, "your own drawn body's there");
+  if (mineE) { const d0 = mineE.draw; mineE.draw = (X, cb, game) => { drewFor.push(X); return game(cb); };
+    const shadow = { CharacterID: "HypnosisAddonIllusion", Appearance: [] }, npc = { CharacterID: "SomeoneElse", Appearance: [] };
+    w.CommonDrawAppearanceBuild(shadow, {}); w.CommonDrawAppearanceBuild(npc, {});
+    ok(drewFor.includes(shadow) && !drewFor.includes(npc), "ECHS's stand-in of you: drawn with your drawn body (and nobody else's stand-in is)");
+    mineE.draw = d0; }
   out(fails ? "\n❌ " + fails + " failed" : "\n✅ all good"); process.exit(fails ? 1 : 0);
 })();

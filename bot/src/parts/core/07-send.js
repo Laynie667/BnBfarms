@@ -495,12 +495,13 @@
   // their panel and with a real beep if the bot's on their friend list (Laynie, Oct 27: "when the bot detects a
   // companion that needs updating, it should send a beep or notice")
   function companionOutdated(mn, ver){
-    if (mn === CFG.BOT_MEMBER || !/^\d+\.\d+\.\d+$/.test(ver) || verAtLeast(ver, COMPANION_VERSION)) return;
+    const want = companionNewest();   // (Dec 2: mine, or a newer one GitHub has, 17b-updates.js)
+    if (mn === CFG.BOT_MEMBER || !/^\d+\.\d+\.\d+$/.test(ver) || verAtLeast(ver, want)) return;
     const r = rec(mn), told = r ? r.updateTold : (state.updateTold || (state.updateTold = new Map())).get(mn);
-    if (told && told.v === COMPANION_VERSION && Date.now() - told.at < 24*3600000) return;
-    const note = { v: COMPANION_VERSION, at: Date.now() };
+    if (told && told.v === want && Date.now() - told.at < 24*3600000) return;
+    const note = { v: want, at: Date.now() };
     if (r){ r.updateTold = note; saveLedger(); } else state.updateTold.set(mn, note);
-    const text = "🌾 Your Farmhand Companion is v"+ver+", sugar, and v"+COMPANION_VERSION+" is out. Click the Tampermonkey icon, then \"Check for userscript updates\", "+
+    const text = "🌾 Your Farmhand Companion is v"+ver+", sugar, and v"+want+" is out. Click the Tampermonkey icon, then \"Check for userscript updates\", "+
                  "then reload the game. (Or install it again from the farm's page: github.com/Laynie667/BnBfarms#install)";
     later(() => {
       if (!hasCompanion(mn)) return;
@@ -518,6 +519,7 @@
     const mn = m.from;
     if (!mn) return;
     if (m.type === "relayNo"){ relayRefused(m.id); return; }
+    if (m.type === "setupAns"){ try { setupAnswer(mn, m); } catch(e){ warn("setup:", e); } return; }   // their setup check, asked for with ?setup (17b-updates.js)
     if (onDispensaryMsg(mn, m)) return;   // a player's Dispensary (10ur2-dispensary.js)
     if (m.type === "markDone"){ dbg("mark", mn, m.ok, (m.did || []).join(","), m.why || ""); try { messMarkDone(mn, m); } catch(e){} return; }
     if (m.type === "chatlog"){ onChatlog(mn, m); return; }   // the record (10z9-chatlog.js)

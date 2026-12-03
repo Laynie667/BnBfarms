@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.97.0
+// @version      0.98.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -5805,8 +5805,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     g.arc(x, y, s * 0.18, 0, Math.PI * 2);
     g.fill();
   }
-  function shield(g, cx, cy, W27, H2) {
-    const t = cy - H2 / 2, L = cx - W27 / 2, R = cx + W27 / 2;
+  function shield(g, cx, cy, W29, H2) {
+    const t = cy - H2 / 2, L = cx - W29 / 2, R = cx + W29 / 2;
     g.beginPath();
     g.moveTo(L + 14, t);
     g.lineTo(R - 14, t);
@@ -6668,9 +6668,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       auto: "loads",
       sample: { n: 23 },
       draw: (g, w, h2, V2) => {
-        const x0 = 94, y0 = 12, W27 = 192, H2 = 226;
+        const x0 = 94, y0 = 12, W29 = 192, H2 = 226;
         g.lineWidth = 3;
-        g.strokeRect(x0, y0, W27, H2);
+        g.strokeRect(x0, y0, W29, H2);
         const L = (t, size2, bold, yy, right) => {
           g.font = (bold ? "900 " : "") + size2 + "px Arial";
           g.textAlign = "left";
@@ -6678,20 +6678,20 @@ One of mods you are using is using an old version of SDK. It will work for now b
           g.fillText(t, x0 + 8, yy);
           if (right != null) {
             g.textAlign = "right";
-            g.fillText(right, x0 + W27 - 8, yy);
+            g.fillText(right, x0 + W29 - 8, yy);
           }
         };
         L("Breeding Facts", 21, true, y0 + 21);
-        g.fillRect(x0 + 6, y0 + 37, W27 - 12, 1.5);
+        g.fillRect(x0 + 6, y0 + 37, W29 - 12, 1.5);
         L("Serving size", 12, false, y0 + 49, "1 load");
         L("Servings per day", 12, false, y0 + 64, "as many as fit");
-        g.fillRect(x0 + 6, y0 + 75, W27 - 12, 8);
+        g.fillRect(x0 + 6, y0 + 75, W29 - 12, 8);
         L("Amount per serving", 11, true, y0 + 93);
         L("Loads taken", 21, true, y0 + 113, String(V2.n));
-        g.fillRect(x0 + 6, y0 + 126, W27 - 12, 4);
+        g.fillRect(x0 + 6, y0 + 126, W29 - 12, 4);
         [["Cum", "100%"], ["Seed that took", "100%"], ["Holes open", "3"], ["Dignity", "0%"]].forEach(([a, b], i) => {
           L(a, 12, i < 2, y0 + 142 + i * 17, b);
-          g.fillRect(x0 + 6, y0 + 151 + i * 17, W27 - 12, 1);
+          g.fillRect(x0 + 6, y0 + 151 + i * 17, W29 - 12, 1);
         });
         L("* bred fresh at B&B Farm", 10, false, y0 + 214);
       }
@@ -7219,8 +7219,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return out;
   }
-  function drawCard(W27, d, V2) {
-    doc = W27.document;
+  function drawCard(W29, d, V2) {
+    doc = W29.document;
     const c = mk(), g = c.getContext("2d");
     g.fillStyle = INK2;
     g.strokeStyle = INK2;
@@ -7248,7 +7248,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var cache = /* @__PURE__ */ new Map();
   var CACHE_MAX = 80;
-  function picture(W27, d, m, layer, V2) {
+  function picture(W29, d, m, layer, V2) {
     const key3 = d.name + "|" + JSON.stringify(V2);
     let set2 = cache.get(key3);
     if (set2) {
@@ -7257,30 +7257,30 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return set2[layer] || null;
     }
     if (d.logo && !IMG.letters) return null;
-    const base2 = drawCard(W27, d, V2), parts2 = layersOf(base2, m);
+    const base2 = drawCard(W29, d, V2), parts2 = layersOf(base2, m);
     set2 = {};
     for (const [n, c] of Object.entries(parts2)) set2[n] = shrink(c, m.box, m.s).toDataURL("image/png");
     cache.set(key3, set2);
     while (cache.size > CACHE_MAX) {
       const old = cache.keys().next().value, os = cache.get(old);
       cache.delete(old);
-      for (const u of Object.values(os)) forget(W27, u);
+      for (const u of Object.values(os)) forget(W29, u);
     }
     return set2[layer] || null;
   }
-  function forget(W27, url) {
+  function forget(W29, url) {
     try {
-      const m = W27.GLDrawImageCache;
+      const m = W29.GLDrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const m = W27.DrawImageCache;
+      const m = W29.DrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const gl = W27.GLDrawCanvas && W27.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
+      const gl = W29.GLDrawCanvas && W29.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
       if (t) {
         if (t.texture) gl.deleteTexture(t.texture);
         tc.delete(url);
@@ -7384,19 +7384,19 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function draw() {
     if (box) box.replaceChildren(...view().flat().filter(Boolean));
   }
-  function openInkPanel(W27, a) {
-    Wd = W27;
+  function openInkPanel(W29, a) {
+    Wd = W29;
     api = a;
     close();
-    if (!W27.document.getElementById("fi-style")) {
-      const s = W27.document.createElement("style");
+    if (!W29.document.getElementById("fi-style")) {
+      const s = W29.document.createElement("style");
       s.id = "fi-style";
       s.textContent = CSS;
-      W27.document.head.appendChild(s);
+      W29.document.head.appendChild(s);
     }
-    box = W27.document.createElement("div");
+    box = W29.document.createElement("div");
     box.id = "fi-panel";
-    W27.document.body.appendChild(box);
+    W29.document.body.appendChild(box);
     draw();
     return true;
   }
@@ -7509,9 +7509,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       Asset: ink_designs_default.groups[picKind(slot)].map((a) => Object.assign(assetDef(a), { Left: Math.round(cx - a.w / 2), Top: Math.round(cy - a.h / 2) }))
     };
   }
-  function describe(W27) {
+  function describe(W29) {
     for (const slot of ALL_SLOTS) {
-      const G = W27.AssetGroupMap && W27.AssetGroupMap.get(slot);
+      const G = W29.AssetGroupMap && W29.AssetGroupMap.get(slot);
       if (!G) continue;
       G.Description = SLOT_NAMES[slot];
       for (const A of G.Asset || []) {
@@ -7520,32 +7520,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }
   }
-  var gameReady = (W27) => typeof W27.AssetGroupAdd === "function" && typeof W27.AssetAdd === "function" && W27.AssetGroupMap && W27.AssetGroupMap.size > 30;
-  function addSlots(W27) {
+  var gameReady = (W29) => typeof W29.AssetGroupAdd === "function" && typeof W29.AssetAdd === "function" && W29.AssetGroupMap && W29.AssetGroupMap.size > 30;
+  function addSlots(W29) {
     let added = false;
     for (const slot of ALL_SLOTS) {
-      if (W27.AssetGroupMap.has(slot)) continue;
-      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W27.AssetGroupAdd("Female3DCG", def);
-      for (const a of def.Asset) W27.AssetAdd(G, a, W27.AssetFemale3DCGExtended || {}, def);
+      if (W29.AssetGroupMap.has(slot)) continue;
+      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W29.AssetGroupAdd("Female3DCG", def);
+      for (const a of def.Asset) W29.AssetAdd(G, a, W29.AssetFemale3DCGExtended || {}, def);
       added = true;
     }
-    describe(W27);
+    describe(W29);
     return added;
   }
   var itemIn = (C2, slot) => C2 && Array.isArray(C2.Appearance) ? C2.Appearance.find((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot) : null;
   var whoOf = (C2) => ({ num: C2 && C2.MemberNumber, owner: C2 && C2.Ownership && typeof C2.Ownership.Name === "string" ? C2.Ownership.Name : "" });
-  function liveSrc(W27, C2, slot, name, layer) {
+  function liveSrc(W29, C2, slot, name, layer) {
     const d = LIVE_BY[name], m = MANIFEST[name], it = itemIn(C2, slot);
     if (!d || !m || !it || it.Asset.Name !== name) return null;
     try {
-      return picture(W27, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C2)));
+      return picture(W29, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C2)));
     } catch (e) {
       console.warn("[Farm ink] couldn't draw " + name, e);
       return null;
     }
   }
-  function wornLive(W27) {
-    const P5 = W27.Player, out = [];
+  function wornLive(W29) {
+    const P5 = W29.Player, out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
       const it = itemIn(P5, slot);
       if (it && isLive(it.Asset.Name)) out.push({ slot, name: it.Asset.Name, item: it });
@@ -7553,8 +7553,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return out;
   }
   var lastWrite = {};
-  function write(W27, slot, values, now2) {
-    const it = itemIn(W27.Player, slot);
+  function write(W29, slot, values, now2) {
+    const it = itemIn(W29.Player, slot);
     if (!it || !kindOf(slot)) return false;
     const cur = it.Property && it.Property.FarmInk || {}, merged = Object.assign({}, cur, values);
     for (const k of Object.keys(merged)) if (merged[k] == null) delete merged[k];
@@ -7564,17 +7564,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const since2 = Date.now() - (lastWrite[slot] || 0);
     if (!now2 && since2 < 6e4) {
       clearTimeout(retry[slot]);
-      retry[slot] = setTimeout(() => refreshAuto(W27), 60500 - since2);
+      retry[slot] = setTimeout(() => refreshAuto(W29), 60500 - since2);
       return false;
     }
     lastWrite[slot] = Date.now();
     it.Property = Object.assign({}, it.Property, { FarmInk: next });
     try {
-      if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(W27.Player);
+      if (typeof W29.CharacterRefresh === "function") W29.CharacterRefresh(W29.Player);
     } catch (e) {
     }
     try {
-      if (typeof W27.ChatRoomCharacterItemUpdate === "function") W27.ChatRoomCharacterItemUpdate(W27.Player, slot);
+      if (typeof W29.ChatRoomCharacterItemUpdate === "function") W29.ChatRoomCharacterItemUpdate(W29.Player, slot);
     } catch (e) {
     }
     return true;
@@ -7583,17 +7583,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var counts = {};
   var mine = {};
   var DAY = 864e5;
-  var cumKey = (W27) => "farmink-lastcum-" + (W27.Player && W27.Player.MemberNumber);
-  function daysDenied(W27) {
+  var cumKey = (W29) => "farmink-lastcum-" + (W29.Player && W29.Player.MemberNumber);
+  function daysDenied(W29) {
     let t = 0;
     try {
-      t = Number(W27.localStorage.getItem(cumKey(W27))) || 0;
+      t = Number(W29.localStorage.getItem(cumKey(W29))) || 0;
     } catch (e) {
     }
     return t ? Math.max(0, Math.floor((Date.now() - t) / DAY)) : 0;
   }
-  function autoOf(W27, auto) {
-    if (auto === "denied") return { n: daysDenied(W27) };
+  function autoOf(W29, auto) {
+    if (auto === "denied") return { n: daysDenied(W29) };
     const c = counts[auto];
     if (auto === "studs") return c && Array.isArray(c.list) ? { list: c.list, more: c.more || null } : null;
     if (auto === "scores") return Array.isArray(c) ? { rows: c } : null;
@@ -7605,12 +7605,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     return typeof c === "number" ? { n: c } : null;
   }
-  function refreshAuto(W27) {
-    for (const { slot, name, item } of wornLive(W27)) {
+  function refreshAuto(W29) {
+    for (const { slot, name, item } of wornLive(W29)) {
       const d = LIVE_BY[name], own = item.Property && item.Property.FarmInk;
       if (!d.auto || own && own.manual) continue;
-      const v = autoOf(W27, d.auto);
-      if (v) write(W27, slot, v);
+      const v = autoOf(W29, d.auto);
+      if (v) write(W29, slot, v);
     }
   }
   var HEALED = { BrandEdge: [150, 96, 88], Brand: [226, 184, 172], BrandShine: [246, 226, 218] };
@@ -7645,7 +7645,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.farm === "string" ? f.farm : null;
   };
-  var doneKey = (W27) => "farmink-done-" + (W27.Player && W27.Player.MemberNumber);
+  var doneKey = (W29) => "farmink-done-" + (W29.Player && W29.Player.MemberNumber);
   var KEEP_AGAIN = 20 * 36e5;
   function cleanEntry(e) {
     if (!e || typeof e !== "object" || typeof e.id !== "string" || !/^[\w:.-]{1,48}$/.test(e.id)) return null;
@@ -7658,21 +7658,21 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const color = Array.isArray(e.color) ? e.color.filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8) : null;
     return { id: e.id, slot, design: e.design, at: n(e.at, 4e12), heal: n(e.heal, 60 * DAY), fade: n(e.fade, 60 * DAY) || FADE_OF[e.design] || 0, keep: !!e.keep, color: color && color.length ? color : null, values: e.values && typeof e.values === "object" ? e.values : null };
   }
-  function farmInkSync(W27, list2, on3, now2, opts) {
+  function farmInkSync(W29, list2, on3, now2, opts) {
     const hard = !!(opts && opts.hard);
-    const P5 = W27.Player;
-    if (!P5 || !Array.isArray(P5.Appearance) || !Array.isArray(list2) || typeof W27.InventoryWear !== "function") return null;
+    const P5 = W29.Player;
+    if (!P5 || !Array.isArray(P5.Appearance) || !Array.isArray(list2) || typeof W29.InventoryWear !== "function") return null;
     now2 = now2 || Date.now();
     const want = on3 ? list2.map(cleanEntry).filter(Boolean) : [], ids = new Set(want.map((e) => e.id)), out = { put: [], off: [], full: [], taken: [], marked: [] }, changed2 = [];
     let done = {};
     try {
-      done = JSON.parse(W27.localStorage.getItem(doneKey(W27))) || {};
+      done = JSON.parse(W29.localStorage.getItem(doneKey(W29))) || {};
     } catch (e) {
       done = {};
     }
     const remove = (slot) => {
       try {
-        if (typeof W27.InventoryRemove === "function") W27.InventoryRemove(P5, slot, false);
+        if (typeof W29.InventoryRemove === "function") W29.InventoryRemove(P5, slot, false);
         else P5.Appearance = P5.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
       } catch (e) {
         return false;
@@ -7719,7 +7719,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (itemIn(P5, slot)) remove(slot);
       const kind = picKind(slot), color = e.color || LAYERS_OF[kind + ":" + e.design] || "Default";
       try {
-        W27.InventoryWear(P5, e.design, slot, color, 0, P5.MemberNumber, null, false);
+        W29.InventoryWear(P5, e.design, slot, color, 0, P5.MemberNumber, null, false);
       } catch (err) {
         continue;
       }
@@ -7734,29 +7734,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     for (const k of Object.keys(done)) if (!ids.has(k) && now2 - done[k] > 60 * DAY) delete done[k];
     try {
-      W27.localStorage.setItem(doneKey(W27), JSON.stringify(done));
+      W29.localStorage.setItem(doneKey(W29), JSON.stringify(done));
     } catch (e) {
     }
     if (changed2.length) {
       try {
-        if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(P5);
+        if (typeof W29.CharacterRefresh === "function") W29.CharacterRefresh(P5);
       } catch (e) {
       }
       try {
-        if (typeof W27.ChatRoomCharacterUpdate === "function") W27.ChatRoomCharacterUpdate(P5);
+        if (typeof W29.ChatRoomCharacterUpdate === "function") W29.ChatRoomCharacterUpdate(P5);
       } catch (e) {
       }
     }
     return out;
   }
-  var farmBrandWorn = (W27) => {
-    const id = farmOf(itemIn(W27.Player, BRAND_SLOT));
+  var farmBrandWorn = (W29) => {
+    const id = farmOf(itemIn(W29.Player, BRAND_SLOT));
     return !!(id && /^brand:/.test(id));
   };
   var DOSED_ONLY = /* @__PURE__ */ new Set(["GlowSlutGlowInk"]);
-  var dosed = (W27, C2) => {
+  var dosed = (W29, C2) => {
     try {
-      const D = W27.FarmhandDispensary;
+      const D = W29.FarmhandDispensary;
       return !!(D && typeof D.dosedOf === "function" && C2 && D.dosedOf(C2.MemberNumber));
     } catch (e) {
       return false;
@@ -7774,29 +7774,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.trophy === "string" ? f.trophy : null;
   };
-  function trophyWorn(W27) {
+  function trophyWorn(W29) {
     const o = {};
     for (const s of INK_SLOTS) {
-      const id = trophyOf(itemIn(W27.Player, s));
+      const id = trophyOf(itemIn(W29.Player, s));
       if (id) o[id] = s;
     }
     return o;
   }
-  var roomSees = (W27, P5) => {
+  var roomSees = (W29, P5) => {
     try {
-      if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(P5);
+      if (typeof W29.CharacterRefresh === "function") W29.CharacterRefresh(P5);
     } catch (e) {
     }
     try {
-      if (typeof W27.ChatRoomCharacterUpdate === "function") W27.ChatRoomCharacterUpdate(P5);
+      if (typeof W29.ChatRoomCharacterUpdate === "function") W29.ChatRoomCharacterUpdate(P5);
     } catch (e) {
     }
   };
-  function trophyWear(W27, t, slot) {
-    const P5 = W27.Player;
-    if (!P5 || !Array.isArray(P5.Appearance) || typeof W27.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
+  function trophyWear(W29, t, slot) {
+    const P5 = W29.Player;
+    if (!P5 || !Array.isArray(P5.Appearance) || typeof W29.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
     if (!t || typeof t.id !== "string" || !/^[a-z0-9-]{1,24}$/.test(t.id) || !LIVE_BY[t.design] || !DESIGNS.ink.has(t.design)) return { ok: false, why: "that isn't a trophy the farm gives" };
-    const worn = trophyWorn(W27);
+    const worn = trophyWorn(W29);
     if (worn[t.id]) return { ok: true, slot: worn[t.id], already: true };
     if (slot != null && !INK_SLOTS.includes(slot)) return { ok: false, why: "there's no slot by that name" };
     slot = slot || INK_SLOTS.find((s) => !itemIn(P5, s));
@@ -7806,100 +7806,100 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }) };
     if (itemIn(P5, slot)) {
       try {
-        W27.InventoryRemove(P5, slot, false);
+        W29.InventoryRemove(P5, slot, false);
       } catch (e) {
         return { ok: false, why: "what's in " + SLOT_NAMES[slot] + " wouldn't come off" };
       }
     }
     try {
-      W27.InventoryWear(P5, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P5.MemberNumber, null, false);
+      W29.InventoryWear(P5, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P5.MemberNumber, null, false);
     } catch (e) {
       return { ok: false, why: "the game wouldn't take it" };
     }
     const it = itemIn(P5, slot);
     if (!it || it.Asset.Name !== t.design) return { ok: false, why: "the game wouldn't take it" };
-    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W27, d.auto) : null;
+    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W29, d.auto) : null;
     it.Property = Object.assign({}, it.Property, { FarmInk: cleanValues(Object.assign({}, v || {}, { trophy: t.id })) });
-    roomSees(W27, P5);
+    roomSees(W29, P5);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
-  function trophyOff(W27, id) {
-    const P5 = W27.Player, slot = P5 && trophyWorn(W27)[id];
+  function trophyOff(W29, id) {
+    const P5 = W29.Player, slot = P5 && trophyWorn(W29)[id];
     if (!slot) return { ok: true, already: true };
     try {
-      if (typeof W27.InventoryRemove === "function") W27.InventoryRemove(P5, slot, false);
+      if (typeof W29.InventoryRemove === "function") W29.InventoryRemove(P5, slot, false);
       else P5.Appearance = P5.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
     } catch (e) {
       return { ok: false, why: "it wouldn't come off" };
     }
-    roomSees(W27, P5);
+    roomSees(W29, P5);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
   var SLOT_OF = { 1: "FarmInk1", 2: "FarmInk2", 3: "FarmInk3", 4: "FarmInk4", brand: BRAND_SLOT };
-  var say = (W27, t) => {
+  var say = (W29, t) => {
     try {
-      if (typeof W27.ChatRoomSendLocal === "function") {
-        const d = W27.document.createElement("div");
+      if (typeof W29.ChatRoomSendLocal === "function") {
+        const d = W29.document.createElement("div");
         d.style.cssText = "color:#c79bd8;white-space:pre-wrap";
         d.textContent = "\u{1F58B}\uFE0F " + t;
-        W27.ChatRoomSendLocal(d.outerHTML);
+        W29.ChatRoomSendLocal(d.outerHTML);
       }
     } catch (e) {
     }
   };
-  function wornAll(W27) {
+  function wornAll(W29) {
     const out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
-      const it = itemIn(W27.Player, slot);
+      const it = itemIn(W29.Player, slot);
       if (!it) continue;
       const d = LIVE_BY[it.Asset.Name];
       out.push({ slot, name: it.Asset.Name, title: TITLES[kindOf(slot) + ":" + it.Asset.Name] || it.Asset.Name, live: !!d, fields: d ? d.fields : [], auto: d ? d.auto || null : null, values: it.Property && it.Property.FarmInk || {} });
     }
     return out;
   }
-  var panelApi = (W27) => ({ worn: () => wornAll(W27), write: (slot, v) => write(W27, slot, v, true), command: (a) => inkCommand(W27, a) });
-  function inkCommand(W27, args) {
+  var panelApi = (W29) => ({ worn: () => wornAll(W29), write: (slot, v) => write(W29, slot, v, true), command: (a) => inkCommand(W29, a) });
+  function inkCommand(W29, args) {
     const a = String(args || "").trim(), m = /^(1|2|3|4|brand)\b\s*(.*)$/i.exec(a);
-    const worn = wornLive(W27);
-    if (!a && W27.document && W27.document.body) {
-      openInkPanel(W27, panelApi(W27));
+    const worn = wornLive(W29);
+    if (!a && W29.document && W29.document.body) {
+      openInkPanel(W29, panelApi(W29));
       return;
     }
-    if (/^why$/i.test(a)) return say(W27, whyText());
+    if (/^why$/i.test(a)) return say(W29, whyText());
     const sm = m && /^(size|wide|width|tall|height)\s+(\d{1,3})%?$/i.exec(m[2].trim());
     if (sm) {
       const slot2 = SLOT_OF[m[1].toLowerCase()], k = /^s/i.test(sm[1]) ? "sz" : /^w/i.test(sm[1]) ? "sw" : "sh", lim = k === "sz" ? [25, 400] : [50, 200];
       const v2 = Math.max(lim[0], Math.min(lim[1], Number(sm[2]))) / 100;
-      if (!itemIn(W27.Player, slot2)) return say(W27, "Nothin' in " + SLOT_NAMES[slot2] + ".");
-      write(W27, slot2, { [k]: v2 === 1 ? null : v2 }, true);
-      return say(W27, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
+      if (!itemIn(W29.Player, slot2)) return say(W29, "Nothin' in " + SLOT_NAMES[slot2] + ".");
+      write(W29, slot2, { [k]: v2 === 1 ? null : v2 }, true);
+      return say(W29, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
     }
     if (!m) {
-      if (!worn.length) return say(W27, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
-      return say(W27, "Your live ink:\n" + worn.map(({ slot: slot2, name, item }) => {
+      if (!worn.length) return say(W29, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
+      return say(W29, "Your live ink:\n" + worn.map(({ slot: slot2, name, item }) => {
         const d2 = LIVE_BY[name], own = item.Property && item.Property.FarmInk || {}, k = Object.keys(SLOT_OF).find((x) => SLOT_OF[x] === slot2);
         return "\u2022 " + k + ": " + d2.title + (own.t ? ' \xB7 "' + own.t + '"' : "") + (own.n != null ? " \xB7 " + own.n : "") + (own.list ? " \xB7 " + own.list.join(", ") : "") + (d2.auto ? own.manual ? " (your number, not the farm's)" : " (follows the farm)" : "");
       }).join("\n") + "\n/ink opens the ink panel \xB7 /ink <slot> <words> writes on it \xB7 /ink <slot> <number> sets a count \xB7 /ink <slot> a, b, c for a list \xB7 /ink <slot> auto follows the farm again \xB7 /ink <slot> clear \xB7 /ink <slot> size 150 (wide, tall)");
     }
-    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W27.Player, slot);
-    if (!it) return say(W27, "Nothin' in " + SLOT_NAMES[slot] + ".");
-    if (!isLive(it.Asset.Name)) return say(W27, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
+    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W29.Player, slot);
+    if (!it) return say(W29, "Nothin' in " + SLOT_NAMES[slot] + ".");
+    if (!isLive(it.Asset.Name)) return say(W29, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
     const d = LIVE_BY[it.Asset.Name];
     let v;
-    if (!rest) return inkCommand(W27, "");
+    if (!rest) return inkCommand(W29, "");
     if (/^clear$/i.test(rest)) v = { t: null, n: null, num: null, list: null, more: null, rows: null, d: null, due: null, manual: null };
     else if (/^auto$/i.test(rest)) {
       v = { manual: null, n: null, list: null, more: null, rows: null };
     } else if (/^\d{1,9}$/.test(rest) && (d.fields.includes("n") || d.fields.includes("num"))) v = d.fields.includes("num") ? { num: Number(rest) } : { n: Number(rest), manual: true };
     else if (rest.includes(",") && d.fields.includes("list")) v = { list: rest.split(",").map((x) => x.trim()).filter(Boolean), manual: true };
     else if (d.fields.includes("t")) v = { t: rest };
-    else return say(W27, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
-    write(W27, slot, v, true);
-    if (/^auto$/i.test(rest)) refreshAuto(W27);
-    say(W27, "Written on " + d.title + ".");
+    else return say(W29, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
+    write(W29, slot, v, true);
+    if (/^auto$/i.test(rest)) refreshAuto(W29);
+    say(W29, "Written on " + d.title + ".");
   }
-  function farmInkEntry(W27) {
-    const PD = W27.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W27.PropertyDataEntry;
+  function farmInkEntry(W29) {
+    const PD = W29.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W29.PropertyDataEntry;
     if (!PD || typeof PDE !== "function" || PD.FarmInk) return false;
     const same = (a, b) => {
       try {
@@ -7922,9 +7922,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return true;
   }
-  function registerInk(W27, mod3) {
-    if (W27.__farmInk) return W27.__farmInk;
-    const st2 = W27.__farmInk = {
+  function registerInk(W29, mod3) {
+    if (W29.__farmInk) return W29.__farmInk;
+    const st2 = W29.__farmInk = {
       ready: false,
       slots: [...INK_SLOTS, BRAND_SLOT],
       designs: ink_designs_default.groups.FarmInk.length + ink_designs_default.groups.FarmBrand.length,
@@ -7934,7 +7934,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           counts = c;
           try {
-            refreshAuto(W27);
+            refreshAuto(W29);
           } catch (e) {
           }
         }
@@ -7944,26 +7944,26 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           mine = c;
           try {
-            refreshAuto(W27);
+            refreshAuto(W29);
           } catch (e) {
           }
         }
       },
-      write: (slot, v) => write(W27, slot, v, true),
-      command: (a) => inkCommand(W27, a),
+      write: (slot, v) => write(W29, slot, v, true),
+      command: (a) => inkCommand(W29, a),
       // the farm's own ink (the Companion hands over the farm girl's list and the "Farm can ink me" switch)
-      farm: (list2, on3, opts) => farmInkSync(W27, list2, on3, void 0, opts),
-      farmBrandWorn: () => farmBrandWorn(W27),
+      farm: (list2, on3, opts) => farmInkSync(W29, list2, on3, void 0, opts),
+      farmBrandWorn: () => farmBrandWorn(W29),
       // trophies (the Companion's 🏆 Trophies row)
-      trophyWear: (t2, slot) => trophyWear(W27, t2, slot),
-      trophyOff: (id) => trophyOff(W27, id),
-      trophyWorn: () => trophyWorn(W27),
-      worn: () => wornLive(W27).map(({ slot, name }) => ({ slot, name }))
+      trophyWear: (t2, slot) => trophyWear(W29, t2, slot),
+      trophyOff: (id) => trophyOff(W29, id),
+      trophyWorn: () => trophyWorn(W29),
+      worn: () => wornLive(W29).map(({ slot, name }) => ({ slot, name }))
     };
     const hooks = () => {
       const hook4 = (name, pri, fn) => {
         try {
-          if (typeof W27[name] === "function") mod3.hookFunction(name, pri, fn);
+          if (typeof W29[name] === "function") mod3.hookFunction(name, pri, fn);
           else console.warn("[Farm ink] the game has no " + name);
         } catch (e) {
           console.warn("[Farm ink] couldn't hook " + name, e);
@@ -7984,7 +7984,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook4("AssetBuildDescription", 0, (args, next) => {
         const r = next(args);
         try {
-          describe(W27);
+          describe(W29);
         } catch (e) {
         }
         return r;
@@ -8002,14 +8002,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
         const seen3 = /* @__PURE__ */ new Set(), notReady = [];
         const ready2 = (u) => {
           try {
-            const c = W27.GLDrawImageCache;
+            const c = W29.GLDrawImageCache;
             if (c && typeof c.has === "function" && c.has(u) && !c.get(u).isLoaded()) return false;
           } catch (e) {
           }
           return true;
         };
         const statue = (plain2, self, u, x, y, o) => {
-          const T3 = W27.__farmInkTint;
+          const T3 = W29.__farmInkTint;
           if (typeof T3 !== "function") return false;
           let t2;
           try {
@@ -8049,7 +8049,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const lm = src.indexOf("/live/") > 0 ? LIVE_SRC.exec(src) : null;
             if (lm) {
-              const u = liveSrc(W27, C2, lm[1], lm[2], lm[3]);
+              const u = liveSrc(W29, C2, lm[1], lm[2], lm[3]);
               seen3.add(lm[2]);
               if (!u) {
                 notReady.push(lm[2] + " (not drawn yet)");
@@ -8064,7 +8064,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const sm = OURS.test(src) ? STILL_SRC.exec(src) : null;
             if (sm) {
-              if (DOSED_ONLY.has(sm[2]) && !dosed(W27, C2)) return void 0;
+              if (DOSED_ONLY.has(sm[2]) && !dosed(W29, C2)) return void 0;
               const it = stillItem(C2, sm[1], sm[2]);
               o = aged(sized(o, it), it, sm[3]);
               if (o.Alpha === 0) return void 0;
@@ -8078,7 +8078,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         };
         const out = next([args[0], Object.assign({}, cb, { drawImage: wrap(cb.drawImage, cb.drawImage), drawImageBlink: wrap(cb.drawImageBlink, cb.drawImageBlink), drawImageColorize: wrap(cb.drawImageColorize, cb.drawImage), drawImageColorizeBlink: wrap(cb.drawImageColorizeBlink, cb.drawImageBlink) }), ...args.slice(2)]);
         try {
-          note2(W27, C2, seen3, notReady);
+          note2(W29, C2, seen3, notReady);
         } catch (e) {
         }
         return out;
@@ -8094,7 +8094,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               back++;
             }
           }
-          if (back && typeof W27.CharacterLoadCanvas === "function") W27.CharacterLoadCanvas(C2);
+          if (back && typeof W29.CharacterLoadCanvas === "function") W29.CharacterLoadCanvas(C2);
         } catch (e) {
         }
         return r;
@@ -8111,8 +8111,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
             back++;
           }
           if (back) {
-            if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(C2, false);
-            if (args[2] && typeof W27.ChatRoomCharacterUpdate === "function") W27.ChatRoomCharacterUpdate(C2);
+            if (typeof W29.CharacterRefresh === "function") W29.CharacterRefresh(C2, false);
+            if (args[2] && typeof W29.ChatRoomCharacterUpdate === "function") W29.ChatRoomCharacterUpdate(C2);
           }
         } catch (e) {
         }
@@ -8121,13 +8121,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook4("AssetLoadAll", 0, (args, next) => {
         const r = next(args);
         try {
-          addSlots(W27);
+          addSlots(W29);
         } catch (e) {
           console.warn("[Farm ink] couldn't add the slots again", e);
         }
         return r;
       });
-      if (typeof W27.ItemPropertiesGetBundleProperties === "function") hook4("ItemPropertiesGetBundleProperties", 0, (args, next) => {
+      if (typeof W29.ItemPropertiesGetBundleProperties === "function") hook4("ItemPropertiesGetBundleProperties", 0, (args, next) => {
         const r = next(args);
         try {
           const it = args[0];
@@ -8136,13 +8136,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
         }
         return r;
       });
-      farmInkEntry(W27);
+      farmInkEntry(W29);
       hook4("ActivityOrgasmStart", 0, (args, next) => {
         try {
           const C2 = args[0];
-          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && !W27.ActivityOrgasmRuined) {
-            W27.localStorage.setItem(cumKey(W27), String(Date.now()));
-            setTimeout(() => refreshAuto(W27), 1e3);
+          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && !W29.ActivityOrgasmRuined) {
+            W29.localStorage.setItem(cumKey(W29), String(Date.now()));
+            setTimeout(() => refreshAuto(W29), 1e3);
           }
         } catch (e) {
         }
@@ -8150,53 +8150,53 @@ One of mods you are using is using an old version of SDK. It will work for now b
       });
     };
     const t = setInterval(() => {
-      if (!gameReady(W27)) return;
+      if (!gameReady(W29)) return;
       clearInterval(t);
       try {
         hooks();
-        addSlots(W27);
+        addSlots(W29);
         st2.ready = true;
       } catch (e) {
         console.warn("[Farm ink] couldn't add the slots", e);
       }
       loadLiveArt().then(() => {
         try {
-          for (const C2 of W27.ChatRoomCharacter || []) if (wornByLogo(C2) && typeof W27.CharacterLoadCanvas === "function") W27.CharacterLoadCanvas(C2);
+          for (const C2 of W29.ChatRoomCharacter || []) if (wornByLogo(C2) && typeof W29.CharacterLoadCanvas === "function") W29.CharacterLoadCanvas(C2);
         } catch (e) {
         }
       });
       try {
-        if (typeof W27.CommandCombine === "function") W27.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W27, a) }]);
+        if (typeof W29.CommandCombine === "function") W29.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W29, a) }]);
       } catch (e) {
       }
     }, 50);
     setInterval(() => {
       try {
-        if (W27.Player && W27.Player.Appearance) refreshAuto(W27);
+        if (W29.Player && W29.Player.Appearance) refreshAuto(W29);
       } catch (e) {
       }
     }, 10 * 6e4);
     try {
-      W27.addEventListener("farmhand-dispensary", (e) => {
+      W29.addEventListener("farmhand-dispensary", (e) => {
         const d = e && e.detail;
         if (!d || !(d.type === "dose" || d.type === "icons")) return;
-        const mn = d.type === "icons" ? d.from : W27.Player && W27.Player.MemberNumber;
-        const C2 = (W27.Player && W27.Player.MemberNumber === mn ? W27.Player : (W27.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
-        if (C2 && wearsDosedOnly(C2) && typeof W27.CharacterLoadCanvas === "function") W27.CharacterLoadCanvas(C2);
+        const mn = d.type === "icons" ? d.from : W29.Player && W29.Player.MemberNumber;
+        const C2 = (W29.Player && W29.Player.MemberNumber === mn ? W29.Player : (W29.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
+        if (C2 && wearsDosedOnly(C2) && typeof W29.CharacterLoadCanvas === "function") W29.CharacterLoadCanvas(C2);
       });
     } catch (e) {
     }
     setInterval(() => {
       try {
         const now2 = Date.now();
-        for (const C2 of W27.ChatRoomCharacter || []) if (stillChanging(C2, now2) && typeof W27.CharacterLoadCanvas === "function") W27.CharacterLoadCanvas(C2);
+        for (const C2 of W29.ChatRoomCharacter || []) if (stillChanging(C2, now2) && typeof W29.CharacterLoadCanvas === "function") W29.CharacterLoadCanvas(C2);
       } catch (e) {
       }
     }, 30 * 6e4);
     return st2;
   }
   var DIAG = [];
-  function note2(W27, C2, seen3, notReady) {
+  function note2(W29, C2, seen3, notReady) {
     if (!C2 || !Array.isArray(C2.Appearance)) return;
     const pose2 = [].concat(C2.ActivePose || [], C2.Pose || []).join(",");
     if (/AllFours|Hogtied/.test(pose2)) return;
@@ -8228,7 +8228,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.97.0";
+  var VERSION = "0.98.0";
 
   // shared/species.js
   var WORDS = {
@@ -8771,7 +8771,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     { name: "Ribbons and the store", cmds: ["ribbons", "ribbons top", "store", "buy <item>", "gift <who> <potion>", "potions", "potions on", "dares on", "dare", "dared", "dare skip", "bench", "bench on", "bench me <minutes>", "use <mouth|pussy|ass>", "bench top"] }
   ];
   var STAFF_GROUPS = [
-    { name: "Books", cmds: ["queue", "app <n>", "approve <who> livestock", "deny <who>", "appclear", "roster", "stock", "find <who>", "record <who>", "note <who>", "signed", "addfriend <who>", "unregister <who>", "unregister <who> <role>"] },
+    { name: "Books", cmds: ["queue", "app <n>", "approve <who> livestock", "deny <who>", "appclear", "roster", "stock", "find <who>", "record <who>", "note <who>", "signed", "setup <who>", "addfriend <who>", "unregister <who>", "unregister <who> <role>"] },
     { name: "Herd", cmds: ["claim <who>", "release <who>", "myherd", "herdname <name>", "herdcall", "herdsummon", "turnout <who>", "letup <who>", "brand <who>", "walk <who>"] },
     { name: "Stock", cmds: ["tier <who> <tier>", "stocks <who>", "unstock <who>", "vet <who>", "inspect <who>", "tease list", "tease add <line>", "tease for <who> <line>", "teaseme <who> on", "roam give <who>", "roam <who>", "hypnotize <who>", "allow <who> cum", "allow <who> all", "echs <who>"] },
     { name: "Contracts", cmds: ["contract list", "contract show deep <who>", "contract offer deep <who> 1w", "contract check <who>", "contract release <who>", "contract rules", "contracts"] },
@@ -9387,11 +9387,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }
       const MOULD = { ver: 0, lies: /* @__PURE__ */ new Set(), span: /* @__PURE__ */ new Map(), cover: /* @__PURE__ */ new Map(), items: /* @__PURE__ */ new Set(), mode: /* @__PURE__ */ new Map(), ext: /* @__PURE__ */ new Map(), img: /* @__PURE__ */ new Map(), prof: /* @__PURE__ */ new Map(), out: /* @__PURE__ */ new Map(), M: 150 };
       const mouldKey = (it) => it.Asset.Group.Name + "/" + it.Asset.Name;
-      const W27 = window;
-      const takesDrawings = () => typeof W27.GLDrawLoadTransient === "function";
+      const W29 = window;
+      const takesDrawings = () => typeof W29.GLDrawLoadTransient === "function";
       const mapSrc = host2.mapSrc || ((src) => {
-        if (typeof W27.DrawGetImage !== "function") return src;
-        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W27.DrawCacheImage, W27.DrawImageCache].filter((c) => c && typeof c.get === "function");
+        if (typeof W29.DrawGetImage !== "function") return src;
+        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W29.DrawCacheImage, W29.DrawImageCache].filter((c) => c && typeof c.get === "function");
         if (!lists.length) return src;
         let seen3 = null;
         const kept2 = lists.map((c) => [c, Object.prototype.hasOwnProperty.call(c, "get"), c.get]);
@@ -9400,7 +9400,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             if (seen3 == null) seen3 = k;
             return { isLoaded: () => false, data: void 0, complete: false };
           };
-          W27.DrawGetImage(src);
+          W29.DrawGetImage(src);
         } catch (e) {
         } finally {
           for (const [c, own, g] of kept2) {
@@ -9574,8 +9574,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         MOULD.cover.set(key3, v);
         return v;
       }
-      function bellyAuto(src, x, y, ctx5, behind, pieceKey2) {
-        if (!ctx5.belly || behind || BELLY.auto === false || typeof src !== "string") return null;
+      function bellyAuto(src, x, y, ctx5, behind2, pieceKey2) {
+        if (!ctx5.belly || behind2 || BELLY.auto === false || typeof src !== "string") return null;
         const m0 = new RegExp(SLOT_SRC2).exec(src);
         if (!m0) return false;
         if (m0[1] !== "Panties" && !chestSlot(m0[1])) return false;
@@ -10902,7 +10902,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                   }
                   g.drawImage(B.mask, MX + B.mx - x, MY + B.my - y);
                   g.globalCompositeOperation = "source-over";
-                  const ho = herOutline(B), W28 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
+                  const ho = herOutline(B), W30 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
                   for (const hv of ho) {
                     const sv = fm.sides.find((q2) => q2.sd === hv.sd);
                     if (!sv) continue;
@@ -10911,7 +10911,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     for (let k = 0; k <= FRAME_N; k++) {
                       const a = k % FRAME_N, ta = a / FRAME_N * Math.PI * 2, on3 = !!sv.hit[a] && hv.edge[a] > 0 && Math.sin(ta) < 0.3 && Math.cos(ta) > -0.6;
                       if (on3) {
-                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W28 * 0.45;
+                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W30 * 0.45;
                         (cur || (cur = [])).push([MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]);
                       } else if (cur) {
                         segs.push(cur);
@@ -10930,26 +10930,26 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     g.lineCap = "round";
                     g.lineJoin = "round";
                     for (const at of sv.att || []) {
-                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W28 * 0.45;
+                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W30 * 0.45;
                       segs.push([[MX + at.x, MY + at.y], [MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]]);
                     }
                     for (const pts of segs) {
                       if (pts.length < 2) continue;
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 0.55);
-                      g.lineWidth = W28 + 1.5;
+                      g.lineWidth = W30 + 1.5;
                       g.stroke();
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 1);
-                      g.lineWidth = W28;
+                      g.lineWidth = W30;
                       g.stroke();
                       path(pts.map((p, i) => {
                         const q2 = pts[Math.min(pts.length - 1, i + 1)], pp = pts[Math.max(0, i - 1)], dx = q2[0] - pp[0], dy = q2[1] - pp[1], L = Math.hypot(dx, dy) || 1;
-                        return [p[0] - dy / L * W28 * 0.18, p[1] + dx / L * W28 * 0.18];
+                        return [p[0] - dy / L * W30 * 0.18, p[1] + dx / L * W30 * 0.18];
                       }));
                       g.globalAlpha = 0.55;
                       g.strokeStyle = rgb2(fm.hi, 1);
-                      g.lineWidth = Math.max(1, W28 * 0.22);
+                      g.lineWidth = Math.max(1, W30 * 0.22);
                       g.stroke();
                       g.globalAlpha = 1;
                     }
@@ -12075,9 +12075,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             pixelsDone();
           }
           if (finish3 && seenNow && handFNow && handFNow.v != null) {
-            const behind = handFNow.v >= 0.45;
-            if (behind !== !!BREAST.handsBehind) {
-              BREAST.handsBehind = behind;
+            const behind2 = handFNow.v >= 0.45;
+            if (behind2 !== !!BREAST.handsBehind) {
+              BREAST.handsBehind = behind2;
               againFromSeen();
             }
           }
@@ -12357,12 +12357,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       if (st2) return stampCanvas(st2, o, o.skin || [236, 204, 196]);
       const K2 = KINDS4[o.kind] || KINDS4.human, skin = o.skin || [236, 204, 196], hard = !!o.hard;
       const full = Math.max(16, (o.inches || 6) * PX_PER_INCH), L = full * (hard ? 1.06 : 0.9 * (0.55 + 0.45 * K2.soft));
-      const W27 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
-      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W27 * 1.25 : 0;
+      const W29 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
+      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W29 * 1.25 : 0;
       const col = K2.col || [skin[0], skin[1] * 0.93, skin[2] * 0.92], sh = K2.sheath === "skin" || !K2.sheath ? [skin[0] * 0.98, skin[1] * 0.93, skin[2] * 0.91] : K2.sheath;
       const bend = (hard ? 0.11 : 0.09) * L;
-      const widest = W27 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
-      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W27 : W27 * 1.2) + 10, down = Math.max(hard ? W27 * 1.5 : L + W27, drop2 + br * 1.5) + 12;
+      const widest = W29 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
+      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W29 : W29 * 1.2) + 10, down = Math.max(hard ? W29 * 1.5 : L + W29, drop2 + br * 1.5) + 12;
       const cv = document.createElement("canvas");
       cv.width = Math.ceil(half * 2);
       cv.height = Math.ceil(up + down);
@@ -12372,14 +12372,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       g.lineJoin = "round";
       g.lineCap = "round";
       const sack = () => {
-        const top = oy + W27 * 0.2, cy = top + drop2, r = br;
+        const top = oy + W29 * 0.2, cy = top + drop2, r = br;
         const path = () => {
           g.beginPath();
-          g.moveTo(ox - W27 * 0.9, top);
+          g.moveTo(ox - W29 * 0.9, top);
           g.bezierCurveTo(ox - r * 1.1, top + drop2 * 0.35, ox - r * 2.05, cy - r * 0.5, ox - r * 1.75, cy + r * 0.45);
           g.bezierCurveTo(ox - r * 1.5, cy + r * 1.3, ox - r * 0.35, cy + r * 1.4, ox, cy + r * 0.95);
           g.bezierCurveTo(ox + r * 0.35, cy + r * 1.28, ox + r * 1.5, cy + r * 1.18, ox + r * 1.72, cy + r * 0.35);
-          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W27 * 0.9, top);
+          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W29 * 0.9, top);
           g.closePath();
         };
         const grad = g.createRadialGradient(ox - r * 0.5, cy - r * 0.2, r * 0.2, ox, cy + r * 0.1, r * 2.3);
@@ -12425,8 +12425,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       };
       const shaft = (dx, lean) => {
         const dir = hard ? -1 : 1, N2 = 56, kn = (t) => knotted && hard ? 0.85 * Math.pow(Math.max(0, 1 - Math.pow((t - 0.2) / 0.105, 2)), 0.5) : 0;
-        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W27 * 0.15)];
-        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W27;
+        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W29 * 0.15)];
+        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W29;
         const L0 = [], R0 = [];
         for (let i = 0; i <= N2; i++) {
           const t = i / N2, c = cen(t), c2 = cen(Math.min(1, t + 0.01)), c1 = cen(Math.max(0, t - 0.01));
@@ -12458,7 +12458,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         along.addColorStop(1, rgb2(K2.tipCol, 1.04));
         g.fillStyle = along;
         g.fillRect(0, 0, cv.width, cv.height);
-        const across = g.createLinearGradient(ox + dx - W27 * 1.6, 0, ox + dx + W27 * 1.6, 0);
+        const across = g.createLinearGradient(ox + dx - W29 * 1.6, 0, ox + dx + W29 * 1.6, 0);
         across.addColorStop(0.12, "rgba(110,50,48,0.34)");
         across.addColorStop(0.36, "rgba(255,255,255,0.10)");
         across.addColorStop(0.6, "rgba(0,0,0,0)");
@@ -12470,14 +12470,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.strokeStyle = line3(col);
           g.lineWidth = 1.2;
           g.beginPath();
-          g.moveTo(c[0] - W27 * 1.4, c[1]);
-          g.quadraticCurveTo(c[0], c[1] + dir * W27 * 0.5, c[0] + W27 * 1.4, c[1]);
+          g.moveTo(c[0] - W29 * 1.4, c[1]);
+          g.quadraticCurveTo(c[0], c[1] + dir * W29 * 0.5, c[0] + W29 * 1.4, c[1]);
           g.stroke();
           g.fillStyle = "rgba(222,150,152,0.45)";
           for (const [a, b2, r] of [[-0.4, 0.7, 0.3], [0.35, 0.78, 0.22], [0, 0.9, 0.3], [-0.3, 0.6, 0.16]]) {
             const c3 = cen(b2);
             g.beginPath();
-            g.ellipse(c3[0] + a * W27, c3[1], r * W27, r * W27 * 1.5, 0, 0, Math.PI * 2);
+            g.ellipse(c3[0] + a * W29, c3[1], r * W29, r * W29 * 1.5, 0, 0, Math.PI * 2);
             g.fill();
           }
         }
@@ -12502,15 +12502,15 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.stroke();
           const e = cen(0.985);
           g.beginPath();
-          g.moveTo(e[0], e[1] - dir * W27 * 0.25);
-          g.lineTo(e[0], e[1] + dir * W27 * 0.12);
+          g.moveTo(e[0], e[1] - dir * W29 * 0.25);
+          g.lineTo(e[0], e[1] + dir * W29 * 0.12);
           g.stroke();
           if (K2.cleft) {
             const a = cen(K2.headAt + 0.02), b2 = cen(0.97);
             g.globalAlpha = 0.5;
             g.beginPath();
             g.moveTo(a[0], a[1]);
-            g.quadraticCurveTo(a[0] + W27 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
+            g.quadraticCurveTo(a[0] + W29 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
             g.stroke();
             g.globalAlpha = 1;
           }
@@ -12540,8 +12540,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         if (false) {
           g.beginPath();
           const a = cen(0.2), b2 = cen(0.45), c4 = cen(0.68);
-          g.moveTo(a[0] - W27 * 0.3, a[1]);
-          g.bezierCurveTo(b2[0] - W27 * 0.8, b2[1], b2[0] + W27 * 0.4, b2[1], c4[0] - W27 * 0.1, c4[1]);
+          g.moveTo(a[0] - W29 * 0.3, a[1]);
+          g.bezierCurveTo(b2[0] - W29 * 0.8, b2[1], b2[0] + W29 * 0.4, b2[1], c4[0] - W29 * 0.1, c4[1]);
           g.stroke();
         }
         {
@@ -12561,18 +12561,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.beginPath();
             g.ellipse(c[0] - w * 0.42, c[1], w * 0.14, w * 0.3, 0.3, 0, Math.PI * 2);
             g.fill();
-            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W27 * 0.9);
+            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W29 * 0.9);
             sh2.addColorStop(0, "rgba(110,50,48,0.30)");
             sh2.addColorStop(1, "rgba(110,50,48,0)");
             g.fillStyle = sh2;
-            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W27 * 0.9), cv.width, W27 * 0.9);
+            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W29 * 0.9), cv.width, W29 * 0.9);
           }
         }
         g.restore();
         if (K2.barbs) {
           g.fillStyle = line3(col);
           for (let t = 0.45; t < 0.92; t += 0.1) for (const sd of [0, 1]) {
-            const i = Math.round(t * N2), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W27 * 0.22);
+            const i = Math.round(t * N2), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W29 * 0.22);
             g.beginPath();
             g.moveTo(p[0], p[1] - dir * s2 * 0.6);
             g.lineTo(p[0] + ux2 * s2 * 1.3, p[1] + uy2 * s2 * 1.3 - dir * s2 * 1.4);
@@ -12594,14 +12594,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           const cE = cen(M / N2);
-          g.quadraticCurveTo(cE[0], cE[1] + dir * W27 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
+          g.quadraticCurveTo(cE[0], cE[1] + dir * W29 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
           for (let i = M; i >= 0; i--) {
             const c = cen(i / N2), p = R0[i];
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           g.closePath();
         };
-        const sg = g.createLinearGradient(ox + dx - W27 * 1.6, 0, ox + dx + W27 * 1.6, 0);
+        const sg = g.createLinearGradient(ox + dx - W29 * 1.6, 0, ox + dx + W29 * 1.6, 0);
         sg.addColorStop(0, rgb2(sh, 0.97));
         sg.addColorStop(0.36, rgb2(sh, 1));
         sg.addColorStop(1, rgb2(sh, 0.96));
@@ -12627,12 +12627,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         shafts();
       }
       g.globalCompositeOperation = "destination-out";
-      const melt2 = g.createLinearGradient(0, oy - W27 * 0.5, 0, oy + W27 * 0.7);
+      const melt2 = g.createLinearGradient(0, oy - W29 * 0.5, 0, oy + W29 * 0.7);
       melt2.addColorStop(0, "rgba(0,0,0,1)");
       melt2.addColorStop(1, "rgba(0,0,0,0)");
       if (!hard) {
         g.fillStyle = melt2;
-        g.fillRect(0, oy - W27 * 1.4, cv.width, W27 * 2.1);
+        g.fillRect(0, oy - W29 * 1.4, cv.width, W29 * 2.1);
       }
       g.globalCompositeOperation = "source-over";
       return cv;
@@ -13632,6 +13632,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (W5.Player && Number(mn) === W5.Player.MemberNumber) redraw(60);
     else if (others.has(Number(mn))) redrawMn(Number(mn), 60);
   }
+  var drawnBodyOn = () => !!S.on;
   function drawnBodyFillCheck() {
     const f = fillOut(), g = grownAll(), sig2 = (f ? f.p + f.x + (f.half ? "h" : "") : "") + "|" + g.cup + "|" + g.cock + "|" + g.balls + "|" + seedBelly();
     if (sig2 === fillSig) return false;
@@ -14254,6 +14255,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return spare;
   } };
   var spreadHooked = false;
+  var shadowAgain = 0;
   function hookSpread() {
     if (spreadHooked || !sdk2) return;
     try {
@@ -14308,7 +14310,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         const C2 = args[0];
         if (!C2 || onBot()) return next(args);
         let E = null;
-        if (C2 === W5.Player) {
+        if (C2 === W5.Player || C2.CharacterID === "HypnosisAddonIllusion") {
           if (S.on) E = mine2.E || engine();
         } else if (seeOthers && typeof C2.MemberNumber === "number") {
           const o = others.get(C2.MemberNumber);
@@ -14334,9 +14336,19 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           return next(args);
         }
         if (fresh) {
-          const mn = C2.MemberNumber;
-          redrawMn(mn, 250);
-          setTimeout(() => redrawMn(mn, 0), 1200);
+          if (typeof C2.MemberNumber === "number") {
+            const mn = C2.MemberNumber;
+            redrawMn(mn, 250);
+            setTimeout(() => redrawMn(mn, 0), 1200);
+          } else if (Date.now() - shadowAgain > 1e3) {
+            shadowAgain = Date.now();
+            setTimeout(() => {
+              try {
+                if (typeof W5.CharacterLoadCanvas === "function") W5.CharacterLoadCanvas(C2);
+              } catch (e) {
+              }
+            }, 1200);
+          }
         }
         return out;
       });
@@ -14965,14 +14977,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       c.height = img2.height;
       const x = c.getContext("2d");
       x.drawImage(img2, 0, 0);
-      const W27 = c.width, H2 = c.height, d = x.getImageData(0, 0, W27, H2).data, seen3 = new Uint8Array(W27 * H2), out = [];
-      for (let i = 0; i < W27 * H2; i++) {
+      const W29 = c.width, H2 = c.height, d = x.getImageData(0, 0, W29, H2).data, seen3 = new Uint8Array(W29 * H2), out = [];
+      for (let i = 0; i < W29 * H2; i++) {
         if (seen3[i] || d[i * 4 + 3] < 16) continue;
         const q2 = [i];
         seen3[i] = 1;
-        let x0 = W27, y0 = H2, x1 = 0, y1 = 0, n = 0;
+        let x0 = W29, y0 = H2, x1 = 0, y1 = 0, n = 0;
         while (q2.length) {
-          const p = q2.pop(), px = p % W27, py = p / W27 | 0;
+          const p = q2.pop(), px = p % W29, py = p / W29 | 0;
           n++;
           if (px < x0) x0 = px;
           if (px > x1) x1 = px;
@@ -14980,8 +14992,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           if (py > y1) y1 = py;
           for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
             const nx = px + dx, ny = py + dy;
-            if (nx < 0 || ny < 0 || nx >= W27 || ny >= H2) continue;
-            const k = ny * W27 + nx;
+            if (nx < 0 || ny < 0 || nx >= W29 || ny >= H2) continue;
+            const k = ny * W29 + nx;
             if (!seen3[k] && d[k * 4 + 3] >= 16) {
               seen3[k] = 1;
               q2.push(k);
@@ -23267,7 +23279,7 @@ wake: any
         mod3.hookFunction("DrawCharacter", 0, (args, next) => {
           const r = next(args);
           try {
-            if (!args[5] && W18.CurrentScreen === "ChatRoom" && W18.CurrentCharacter == null) drawOver(args[0], args[1], args[2], args[3]);
+            if (overNow(args) && W18.CurrentScreen === "ChatRoom" && W18.CurrentCharacter == null) drawOver(realOf(args[0]), args[1], args[2], args[3]);
           } catch (e) {
           }
           return r;
@@ -25373,6 +25385,12 @@ wake: any
       g.stroke();
     }
     g.restore();
+  }
+  var realOf = (C2) => C2 && C2.CharacterID === "HypnosisAddonIllusion" && W18.Player ? W18.Player : C2;
+  function overNow(a) {
+    const o = a[4];
+    if (o && typeof o === "object") return !o.destCanvas && !(o.drawAvatar !== false && o.drawStatusBubble === false && o.drawOverlay === false);
+    return !a[5];
   }
   function drawOver(C2, X, Y, Z) {
     try {
@@ -27699,6 +27717,155 @@ wake: any
     ];
   }
 
+  // extension/src/update.js
+  var W20 = window;
+  var DIST = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/";
+  var VERSIONS_URL = DIST + "versions.json";
+  var EVERY_MS = 6 * 36e5;
+  var FIRST_MS = 45e3;
+  var TOLD_KEY = "fhc-update-told";
+  var U = { latest: null, at: 0, err: "", timer: 0, first: 0, say: null };
+  function newer(a, b) {
+    const p = String(a || "").split(".").map(Number), q2 = String(b || "").split(".").map(Number);
+    if (p.length !== 3 || q2.length !== 3 || p.some((n) => !Number.isFinite(n)) || q2.some((n) => !Number.isFinite(n))) return false;
+    for (let i = 0; i < 3; i++) {
+      if (p[i] !== q2[i]) return p[i] > q2[i];
+    }
+    return false;
+  }
+  function installed() {
+    const out = [{ file: "farmhand-companion.user.js", label: "Farmhand Companion", have: VERSION }];
+    try {
+      const d = W20.FarmhandDispensary;
+      if (d && typeof d.version === "string") out.push({ file: "farmhand-dispensary.user.js", label: "Farmhand's Dispensary", have: d.version });
+    } catch (e) {
+    }
+    return out;
+  }
+  function behind() {
+    if (!U.latest) return [];
+    return installed().filter((s) => newer(U.latest[s.file], s.have)).map((s) => Object.assign({ now: U.latest[s.file], url: DIST + s.file }, s));
+  }
+  var updateState = () => ({ latest: U.latest, at: U.at, err: U.err, behind: behind(), installed: installed() });
+  async function checkUpdates() {
+    try {
+      const r = await W20.fetch(VERSIONS_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+      if (!r || !r.ok) throw new Error("GitHub answered " + (r ? r.status : "nothin'"));
+      const j = await r.json();
+      if (!j || typeof j !== "object") throw new Error("not a list of versions");
+      U.latest = j;
+      U.at = Date.now();
+      U.err = "";
+    } catch (e) {
+      U.err = String(e && e.message || e);
+    }
+    return behind();
+  }
+  function told() {
+    try {
+      return JSON.parse(LS.getItem(TOLD_KEY) || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function tell3(list2) {
+    if (!U.say || !list2.length) return;
+    const t = told(), fresh2 = list2.filter((b) => t[b.file] !== b.now);
+    if (!fresh2.length) return;
+    for (const b of fresh2) t[b.file] = b.now;
+    try {
+      LS.setItem(TOLD_KEY, JSON.stringify(t));
+    } catch (e) {
+    }
+    try {
+      U.say(fresh2);
+    } catch (e) {
+    }
+  }
+  async function round() {
+    tell3(await checkUpdates());
+  }
+  function nudgeLine(list2) {
+    const d = W20.document.createElement("div");
+    d.style.cssText = "color:#c9a35b;white-space:pre-wrap;margin:0.25em 0";
+    d.appendChild(W20.document.createTextNode("\u{1F33E} A newer one's out: "));
+    list2.forEach((b, i) => {
+      if (i) d.appendChild(W20.document.createTextNode(", "));
+      const a = W20.document.createElement("a");
+      a.href = b.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = b.label + " " + b.now;
+      d.appendChild(a);
+      d.appendChild(W20.document.createTextNode(" (you have " + b.have + ")"));
+    });
+    d.appendChild(W20.document.createTextNode(". Click it, press Update on Tampermonkey's page, then reload the game."));
+    return d;
+  }
+  function startUpdates(say4) {
+    U.say = say4;
+    if (U.timer) return;
+    U.first = setTimeout(round, FIRST_MS);
+    U.timer = setInterval(round, EVERY_MS);
+  }
+  if (W20.__FARMHAND_TEST__) W20.__farmUpdates = { round, U };
+
+  // extension/src/setup.js
+  var W21 = window;
+  var READY_WORDS = { noVisor: "farm visors", noTrance: "the trance look", noAfter: "visor afterimages", noEyes: "spiral eyes", noVisorEmotes: "visor lines in the room", tranceSound: "trance sounds" };
+  var modOn = (name) => {
+    try {
+      const s = W21.bcModSdk;
+      return !!(s && typeof s.getModsInfo === "function" && s.getModsInfo().some((m) => m && m.name === name));
+    } catch (e) {
+      return false;
+    }
+  };
+  function setupLines(prefs2) {
+    const P5 = prefs2 || {}, out = [], add3 = (s, t2, fix) => out.push(fix ? { s, t: t2, fix } : { s, t: t2 });
+    const u = updateState();
+    for (const sc of u.installed) {
+      const b = u.behind.find((x) => x.file === sc.file);
+      if (b) add3("warn", sc.label + " " + sc.have + ": " + b.now + " is out. Update it, then reload the game.", { label: "Update " + sc.label, url: b.url });
+      else if (u.latest) add3("ok", sc.label + " " + sc.have + ", the newest.");
+      else add3("info", sc.label + " " + sc.have + " (GitHub not checked yet" + (u.err ? ": " + u.err : "") + ").");
+    }
+    if (!u.installed.some((x) => /dispensary/.test(x.file))) add3("info", "No Farmhand's Dispensary in this browser: doses, potions and shots off the farm need it.");
+    const a = W21.Player && W21.Player.AudioSettings, vol = a && Number.isFinite(Number(a.Volume)) ? Math.round(Number(a.Volume) * 100) : null;
+    if (vol === 0) add3("warn", "The game's sound is off (the game's Preferences \u203A Audio): a visor's trance sounds and bell follow it, so you won't hear them. Films have their own loudness.");
+    else if (vol != null) add3("ok", "The game's sound is at " + vol + "%.");
+    const ap = autoplayWord();
+    if (ap) add3("warn", ap);
+    else if (ap === "") add3("ok", "Your browser lets a film's sound start on its own.");
+    else add3("info", "If a film ever starts silent with its \u{1F50A} glowin', one click on it lets the sound in.");
+    if (filmMuted()) add3("warn", "Films are muted for you: the \u{1F50A} on a theater visor, or \u{1F3AC} Ready for visors and films, unmutes them.");
+    const fv = P5.filmVol == null ? FILM_VOL_DEFAULT : Number(P5.filmVol);
+    if (fv < 30) add3("warn", "Films play at " + fv + "%: raise it on Settings \u203A Gear and marks.");
+    const off2 = Object.keys(READY_PREFS).filter((k) => !!P5[k] !== READY_PREFS[k]);
+    const held2 = off2.filter((k) => prefLocked(k)), loose = off2.filter((k) => !prefLocked(k));
+    if (loose.length) add3("warn", "Off for you: " + loose.map((k) => READY_WORDS[k] || k).join(", ") + ". Settings \u203A Gear and marks: \u{1F3AC} Ready for visors and films turns them all on.");
+    else if (!held2.length) add3("ok", "Visors and films: all their switches are on" + (visorReadyOn() ? " (\u{1F3AC} Ready for visors and films)." : "."));
+    if (held2.length) add3("info", "Held as they are while you're in hardcore: " + held2.map((k) => (HARD_PREFS[k] || [READY_WORDS[k] || k])[0]).join(", ") + ".");
+    let t = { ok: true, text: "" };
+    try {
+      t = lscgTodo();
+    } catch (e) {
+    }
+    if (/No LSCG here/.test(t.text)) add3("info", "No LSCG: the farm runs its own trance for you. With LSCG, the farm's trance is LSCG's own.");
+    else if (t.ok) add3("ok", "LSCG is set for the farm's trance.");
+    else add3("warn", "LSCG: " + t.text);
+    if (modOn("ECHS")) add3("info", "ECHS is here: if the farm girl can't hypnotize you, check ECHS's hypnosis is on and she isn't Blocked on its Access tab. It only ever tells her you aren't open to it.");
+    let db2 = null;
+    try {
+      db2 = drawnBodyOn();
+    } catch (e) {
+    }
+    if (db2 === false) add3("info", "Your drawn body is off (Settings \u203A Body and look), so the farm shows the game's own body for you.");
+    else if (db2) add3("ok", "Your drawn body is on.");
+    return out;
+  }
+  var setupText = (prefs2) => setupLines(prefs2).map((l) => (l.s === "ok" ? "\u2714 " : l.s === "warn" ? "\u26A0 " : "\u2022 ") + l.t);
+
   // extension/src/views/settingspages.js
   var pick2 = (...ids) => ids.map((id) => SWITCH_INFO.find((x) => x[0] === id)).filter(Boolean);
   var FARM_GROUPS = [
@@ -28051,8 +28218,38 @@ wake: any
       p.off ? h("div", { style: { marginTop: "6px" } }, btn("Reload now", () => window.location.reload(), true)) : null
     )];
   }
+  var checking = false;
+  function setupPage(ctx5) {
+    const lines = setupLines(ctx5.prefs), warn = lines.filter((l) => l.s === "warn").length;
+    const icon2 = { ok: "\u2714", warn: "\u26A0", info: "\u2022" };
+    const row = (l) => h(
+      "div",
+      { class: "fhc-setup-" + l.s, style: { margin: "4px 0", color: l.s === "warn" ? "#e0a050" : null } },
+      icon2[l.s] + " " + l.t,
+      l.fix ? h("div", { style: { marginTop: "3px" } }, h("a", { href: l.fix.url, target: "_blank", rel: "noopener noreferrer", class: "fhc-pill" }, "\u2B06 " + l.fix.label)) : null
+    );
+    const recheck = () => {
+      if (checking) return;
+      checking = true;
+      ctx5.setUi && ctx5.setUi({});
+      checkUpdates().then(() => {
+        checking = false;
+        ctx5.setUi && ctx5.setUi({});
+      });
+    };
+    return [card(
+      title("\u{1FA7A} Setup check"),
+      muted("What, on your end, could stop the farm workin' for you, and how to put it right. It only looks: nothin' here changes a thing."),
+      h("div", { style: { margin: "6px 0", fontWeight: "bold" } }, warn ? warn + " thing" + (warn === 1 ? "" : "s") + " to look at:" : "Nothin' in the way that I can see."),
+      lines.filter((l) => l.s === "warn").map(row),
+      lines.filter((l) => l.s !== "warn").map(row),
+      h("div", { style: { marginTop: "8px" } }, btn(checking ? "Checkin' GitHub\u2026" : "Check for updates now", recheck)),
+      muted("A proprietor can ask your Companion for this list from afar, to help you sort somethin' out. Only this list goes, and you're told when they look.")
+    )];
+  }
   var SETTINGS_PAGES = [
     { id: "switches", label: "\u{1F404} Farm switches", render: farmPage },
+    { id: "setup", label: "\u{1FA7A} Setup check", render: setupPage },
     { id: "body", label: "\u{1FA9E} Body and look", render: bodyPage },
     { id: "gear", label: "\u26D3 Gear and marks", render: gearPage },
     { id: "visor", label: "\u{1F300} Visor maker", render: (ctx5) => visorMakerCards(ctx5) },
@@ -28122,12 +28319,12 @@ wake: any
   }
 
   // extension/src/settings.js
-  var W20 = window;
+  var W22 = window;
   var ID = "FarmhandCompanion";
   var panel = null;
   var box2 = null;
   var page = "switches";
-  var settingsAvailable = () => typeof W20.PreferenceRegisterExtensionSetting === "function";
+  var settingsAvailable = () => typeof W22.PreferenceRegisterExtensionSetting === "function";
   function ctx3() {
     const c = panel.ctx();
     return Object.assign({}, c, {
@@ -28165,7 +28362,7 @@ wake: any
         { style: { display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" } },
         h("h2", { style: { margin: "0", flex: "1" } }, "\u{1F33E} Farmhand Companion"),
         btn("Back", () => {
-          if (typeof W20.PreferenceSubscreenExtensionsClear === "function") W20.PreferenceSubscreenExtensionsClear();
+          if (typeof W22.PreferenceSubscreenExtensionsClear === "function") W22.PreferenceSubscreenExtensionsClear();
           else close2();
         }, true)
       ),
@@ -28178,9 +28375,9 @@ wake: any
   }
   function open() {
     close2();
-    box2 = W20.document.createElement("div");
+    box2 = W22.document.createElement("div");
     box2.id = "fhc-settings";
-    W20.document.body.appendChild(box2);
+    W22.document.body.appendChild(box2);
     draw3();
   }
   function close2() {
@@ -28193,7 +28390,7 @@ wake: any
     panel = p;
     if (!settingsAvailable()) return false;
     try {
-      W20.PreferenceRegisterExtensionSetting({
+      W22.PreferenceRegisterExtensionSetting({
         Identifier: ID,
         ButtonText: "Farmhand Companion",
         load: () => open(),
@@ -28216,8 +28413,8 @@ wake: any
   function openSettings(which) {
     if (which) page = which === "files" ? "privacy" : which;
     try {
-      if (typeof W20.PreferenceSubscreenExtensionsOpen === "function") {
-        W20.PreferenceSubscreenExtensionsOpen(ID);
+      if (typeof W22.PreferenceSubscreenExtensionsOpen === "function") {
+        W22.PreferenceSubscreenExtensionsOpen(ID);
         return true;
       }
     } catch (e) {
@@ -30176,7 +30373,7 @@ wake: any
   }
 
   // extension/src/statue.js
-  var W21 = window;
+  var W23 = window;
   var MATS = ["stone", "porcelain", "gold", "latex", "marble", "bronze"];
   var TURN = /^(BodyUpper|BodyLower|ArmsLeft|ArmsRight|HandsLeft|HandsRight|Head|Nipples|Pussy|Mouth|BodyMarkings)$/;
   var HAIR = /^(HairFront|HairBack|Eyebrows)$/;
@@ -30190,7 +30387,7 @@ wake: any
     if (seg[0] === "Override") seg.splice(0, 2);
     return seg[0] || "";
   };
-  var onBot4 = () => !!(W21.Player && W21.Player.MemberNumber === BOT_MEMBER);
+  var onBot4 = () => !!(W23.Player && W23.Player.MemberNumber === BOT_MEMBER);
   var others3 = /* @__PURE__ */ new Map();
   var RAMPS = {
     stone: [[0, 40, 38, 36], [0.45, 96, 92, 88], [0.8, 150, 145, 138], [0.92, 172, 167, 159], [1, 200, 195, 187]],
@@ -30244,7 +30441,7 @@ wake: any
     const ink2 = how === "ink";
     const w = img2.naturalWidth || img2.width, h2 = img2.naturalHeight || img2.height;
     if (!w || !h2) return null;
-    const c = W21.document.createElement("canvas");
+    const c = W23.document.createElement("canvas");
     c.width = w;
     c.height = h2;
     const g = c.getContext("2d", { willReadFrequently: true });
@@ -30330,7 +30527,7 @@ wake: any
   function imgOf(src) {
     let im = imgs2.get(src);
     if (!im) {
-      im = new W21.Image();
+      im = new W23.Image();
       im.crossOrigin = "anonymous";
       im.onload = () => redrawAll(400);
       im.src = src;
@@ -30371,7 +30568,7 @@ wake: any
   }
   function mineNow() {
     try {
-      const D = W21.FarmhandDispensary, d = D && typeof D.dose === "function" ? D.dose("statue") : null;
+      const D = W23.FarmhandDispensary, d = D && typeof D.dose === "function" ? D.dose("statue") : null;
       return d ? { mat: MATS.includes(d.p) ? d.p : "stone", left: d.left } : null;
     } catch (e) {
       return null;
@@ -30379,7 +30576,7 @@ wake: any
   }
   function statueOf(C2) {
     if (!C2 || onBot4()) return null;
-    if (C2 === W21.Player || typeof C2.IsPlayer === "function" && C2.IsPlayer()) {
+    if (C2 === W23.Player || typeof C2.IsPlayer === "function" && C2.IsPlayer()) {
       const m = mineNow();
       return m ? m.mat : null;
     }
@@ -30391,7 +30588,7 @@ wake: any
     }
     return o.mat;
   }
-  var charOf5 = (mn) => Array.isArray(W21.ChatRoomCharacter) ? W21.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
+  var charOf5 = (mn) => Array.isArray(W23.ChatRoomCharacter) ? W23.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
   var redrawT = /* @__PURE__ */ new Map();
   function redrawC(C2, soon) {
     if (!C2) return;
@@ -30399,15 +30596,15 @@ wake: any
     clearTimeout(redrawT.get(key3));
     redrawT.set(key3, setTimeout(() => {
       try {
-        if (typeof W21.CharacterLoadCanvas === "function") W21.CharacterLoadCanvas(C2);
+        if (typeof W23.CharacterLoadCanvas === "function") W23.CharacterLoadCanvas(C2);
       } catch (e) {
         warnSome("[Farmhand Companion] statue redraw:", e);
       }
     }, soon || 0));
   }
   function redrawAll(soon) {
-    for (const C2 of W21.ChatRoomCharacter || []) if (statueOf(C2)) redrawC(C2, soon);
-    if (W21.Player && statueOf(W21.Player) && !(W21.ChatRoomCharacter || []).includes(W21.Player)) redrawC(W21.Player, soon);
+    for (const C2 of W23.ChatRoomCharacter || []) if (statueOf(C2)) redrawC(C2, soon);
+    if (W23.Player && statueOf(W23.Player) && !(W23.ChatRoomCharacter || []).includes(W23.Player)) redrawC(W23.Player, soon);
   }
   function kindOf3(src) {
     if (typeof src === "string") {
@@ -30456,7 +30653,7 @@ wake: any
         const r = next(args);
         others3.clear();
         setTimeout(() => {
-          tell3("sync");
+          tell4("sync");
           send3("statueAsk", {});
         }, 2600);
         return r;
@@ -30466,7 +30663,7 @@ wake: any
       hooked4 = false;
     }
   }
-  W21.__farmInkTint = (C2, src, x, y) => {
+  W23.__farmInkTint = (C2, src, x, y) => {
     const mat = statueOf(C2);
     if (!mat) return void 0;
     try {
@@ -30477,33 +30674,33 @@ wake: any
   };
   var send3 = (type, data) => {
     try {
-      if (W21.ServerSend && (!W21.ServerPlayerIsInChatRoom || W21.ServerPlayerIsInChatRoom())) W21.ServerSend("ChatRoomChat", makeMsg(type, data));
+      if (W23.ServerSend && (!W23.ServerPlayerIsInChatRoom || W23.ServerPlayerIsInChatRoom())) W23.ServerSend("ChatRoomChat", makeMsg(type, data));
     } catch (e) {
     }
   };
-  var told = "";
-  function tell3(why) {
+  var told2 = "";
+  function tell4(why) {
     if (onBot4()) return;
     const m = mineNow(), sig2 = m ? m.mat : "";
-    if (why === "change" && sig2 === told) return;
-    const was2 = told;
-    told = sig2;
+    if (why === "change" && sig2 === told2) return;
+    const was2 = told2;
+    told2 = sig2;
     if (m) send3("statue", { mat: m.mat, left: Math.round(m.left) });
     else if (why === "change" && was2) send3("statue", { mat: "" });
   }
   function statueCheck() {
     const sig2 = (mineNow() || {}).mat || "";
-    if (sig2 === told) return false;
-    tell3("change");
-    redrawC(W21.Player, 0);
+    if (sig2 === told2) return false;
+    tell4("change");
+    redrawC(W23.Player, 0);
     if (!sig2 && !others3.size) forget3();
     return true;
   }
   function onStatueMsg(m) {
     const mn = m.from;
-    if (!mn || W21.Player && mn === W21.Player.MemberNumber || onBot4()) return;
+    if (!mn || W23.Player && mn === W23.Player.MemberNumber || onBot4()) return;
     if (m.type === "statueAsk") {
-      if (mineNow()) setTimeout(() => tell3("ask"), 300 + Math.random() * 1500);
+      if (mineNow()) setTimeout(() => tell4("ask"), 300 + Math.random() * 1500);
       return;
     }
     if (m.type !== "statue") return;
@@ -30536,10 +30733,10 @@ wake: any
       }
     }, 5e3);
   }
-  if (W21.__FARMHAND_TEST__) W21.__statue = { inMaterial, statueOf, others: others3, kindOf: kindOf3, turnedOf };
+  if (W23.__FARMHAND_TEST__) W23.__statue = { inMaterial, statueOf, others: others3, kindOf: kindOf3, turnedOf };
 
   // extension/src/homeward.js
-  var W22 = window;
+  var W24 = window;
   var KEY5 = "fhc-home";
   var WARN_S = 30;
   var SAFE_MIN = 30;
@@ -30571,10 +30768,10 @@ wake: any
     const d = new Date(t);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   };
-  var loggedIn = () => !!(W22.Player && W22.Player.MemberNumber) && W22.CurrentScreen !== "Login" && W22.CurrentScreen !== "Relog";
-  var inRoom2 = () => W22.CurrentScreen === "ChatRoom" && !!W22.ChatRoomData;
-  var atFarm = (h2) => inRoom2() && !!h2 && String(W22.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
-  function tell4(text3) {
+  var loggedIn = () => !!(W24.Player && W24.Player.MemberNumber) && W24.CurrentScreen !== "Login" && W24.CurrentScreen !== "Relog";
+  var inRoom2 = () => W24.CurrentScreen === "ChatRoom" && !!W24.ChatRoomData;
+  var atFarm = (h2) => inRoom2() && !!h2 && String(W24.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
+  function tell5(text3) {
     try {
       if (inRoom2() && deps.say) {
         deps.say(text3);
@@ -30583,7 +30780,7 @@ wake: any
     } catch (e) {
     }
     try {
-      if (typeof W22.ServerShowBeep === "function") W22.ServerShowBeep(text3, 8e3, { silent: false });
+      if (typeof W24.ServerShowBeep === "function") W24.ServerShowBeep(text3, 8e3, { silent: false });
     } catch (e) {
     }
   }
@@ -30642,7 +30839,7 @@ wake: any
   function whistle(h2, why) {
     if (countdown) return;
     const warn = deps.warnS || WARN_S;
-    tell4("\u{1F9ED} " + why + " The farm girl's whistle carries all the way out here: back on the farm in " + warn + " seconds.");
+    tell5("\u{1F9ED} " + why + " The farm girl's whistle carries all the way out here: back on the farm in " + warn + " seconds.");
     countdown = { at: Date.now(), t: setTimeout(() => {
       countdown = null;
       const h22 = load5();
@@ -30653,23 +30850,23 @@ wake: any
     if (walking || !h2) return false;
     walking = true;
     try {
-      tell4("\u{1F9ED} Home to the farm you go, sugar.");
+      tell5("\u{1F9ED} Home to the farm you go, sugar.");
       try {
-        if (typeof W22.ServerPlayerIsInChatRoom === "function" && W22.ServerPlayerIsInChatRoom() && typeof W22.ChatRoomLeave === "function") W22.ChatRoomLeave(true);
+        if (typeof W24.ServerPlayerIsInChatRoom === "function" && W24.ServerPlayerIsInChatRoom() && typeof W24.ChatRoomLeave === "function") W24.ChatRoomLeave(true);
       } catch (e) {
       }
-      if (typeof W22.ChatSearchStart === "function") await W22.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
-      for (let i = 0; i < 20 && W22.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
+      if (typeof W24.ChatSearchStart === "function") await W24.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      for (let i = 0; i < 20 && W24.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
       let res = null;
-      if (typeof W22.ServerRoomJoin === "function") res = await W22.ServerRoomJoin(h2.room);
+      if (typeof W24.ServerRoomJoin === "function") res = await W24.ServerRoomJoin(h2.room);
       else {
-        W22.ServerSend("ChatRoomJoin", { Name: h2.room });
+        W24.ServerSend("ChatRoomJoin", { Name: h2.room });
         res = null;
       }
       const err = res && res.error ? String(res.error.message || res.error) : "";
       if (err) {
         retryAt = Date.now() + 3e4;
-        tell4(/full/i.test(err) ? "\u{1F9ED} The farm's full right now. You'll go in the moment there's a space." : "\u{1F9ED} Couldn't get you through the farm gate (" + err.slice(0, 60) + "). Tryin' again shortly.");
+        tell5(/full/i.test(err) ? "\u{1F9ED} The farm's full right now. You'll go in the moment there's a space." : "\u{1F9ED} Couldn't get you through the farm gate (" + err.slice(0, 60) + "). Tryin' again shortly.");
         return false;
       }
       return true;
@@ -30685,9 +30882,9 @@ wake: any
     if (walking) return;
     walking = true;
     try {
-      tell4("\u{1F9ED} The farm girl walks you out to the gate, sugar. Half an hour: back by " + clock3(h2.until) + ", or she whistles you home.");
-      if (typeof W22.ChatRoomLeave === "function") W22.ChatRoomLeave(true);
-      if (typeof W22.ChatSearchStart === "function") await W22.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      tell5("\u{1F9ED} The farm girl walks you out to the gate, sugar. Half an hour: back by " + clock3(h2.until) + ", or she whistles you home.");
+      if (typeof W24.ChatRoomLeave === "function") W24.ChatRoomLeave(true);
+      if (typeof W24.ChatSearchStart === "function") await W24.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
     } catch (e) {
       console.warn("[Farmhand Companion] walkin' out:", e);
     } finally {
@@ -30713,7 +30910,7 @@ wake: any
       return;
     }
     if (retryAt > now2) return;
-    if (BUSY.has(String(W22.CurrentScreen || ""))) {
+    if (BUSY.has(String(W24.CurrentScreen || ""))) {
       if (!busySince) busySince = now2;
       if (now2 - busySince < BUSY_MAX) return;
     } else busySince = 0;
@@ -30722,7 +30919,7 @@ wake: any
       for (const w of [10, 2]) if (mins <= w && !(h2.warned || []).includes(w)) {
         h2.warned = (h2.warned || []).concat(w);
         save5(h2);
-        tell4(w > 2 ? "\u{1F9ED} " + mins + " minutes left on your roam pass, sugar. Start headin' home." : "\u{1F9ED} " + mins + " minutes, sugar. Be back on the farm or she whistles you home.");
+        tell5(w > 2 ? "\u{1F9ED} " + mins + " minutes left on your roam pass, sugar. Start headin' home." : "\u{1F9ED} " + mins + " minutes, sugar. Be back on the farm or she whistles you home.");
         break;
       }
       return;
@@ -30735,7 +30932,7 @@ wake: any
       h2.local = { at: now2, started: true };
       h2.spentFor = now2;
       save5(h2);
-      tell4("\u{1F9ED} You're off the farm, sugar, so that's a roam pass spent: back by " + clock3(h2.until) + ". " + h2.left + " left.");
+      tell5("\u{1F9ED} You're off the farm, sugar, so that's a roam pass spent: back by " + clock3(h2.until) + ". " + h2.left + " left.");
       return;
     }
     if (h2.until && !h2.late) {
@@ -30801,7 +30998,7 @@ wake: any
   }
 
   // extension/src/chatlog.js
-  var W23 = window;
+  var W25 = window;
   var KEY6 = "farmhand-chatlog";
   var MAX3 = 1500;
   var CHUNK = 6e3;
@@ -30813,7 +31010,7 @@ wake: any
   var saveT = null;
   var recent = /* @__PURE__ */ new Map();
   try {
-    const v = JSON.parse(W23.localStorage.getItem(KEY6));
+    const v = JSON.parse(W25.localStorage.getItem(KEY6));
     if (Array.isArray(v)) rows2 = v.slice(-MAX3);
   } catch (e) {
     rows2 = [];
@@ -30822,7 +31019,7 @@ wake: any
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       try {
-        W23.localStorage.setItem(KEY6, JSON.stringify(rows2));
+        W25.localStorage.setItem(KEY6, JSON.stringify(rows2));
       } catch (e) {
         rows2 = rows2.slice(-300);
       }
@@ -30850,7 +31047,7 @@ wake: any
     }
   }
   function flush2() {
-    if (!on2() || !rows2.length || !botHere() || typeof W23.ServerSend !== "function") return;
+    if (!on2() || !rows2.length || !botHere() || typeof W25.ServerSend !== "function") return;
     let sent2 = 0;
     for (let part = 0; part < 4 && rows2.length; part++) {
       const batch = [];
@@ -30862,7 +31059,7 @@ wake: any
         size2 += s;
       }
       try {
-        W23.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
+        W25.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
         sent2 += batch.length;
       } catch (e) {
         rows2 = batch.concat(rows2);
@@ -30926,7 +31123,7 @@ wake: any
   }
 
   // extension/src/keys.js
-  var W24 = window;
+  var W26 = window;
   var KEY7 = "fhc-wards";
   var wards = {};
   var loadWards = () => {
@@ -30944,14 +31141,14 @@ wake: any
     } catch (e) {
     }
   };
-  var me4 = () => W24.Player && W24.Player.MemberNumber || 0;
-  var here = (mn) => (W24.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
+  var me4 = () => W26.Player && W26.Player.MemberNumber || 0;
+  var here = (mn) => (W26.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
   var say3 = () => {
   };
   function sendTo(mn, data) {
     try {
-      if (here(mn) && typeof W24.ServerSend === "function") {
-        W24.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
+      if (here(mn) && typeof W26.ServerSend === "function") {
+        W26.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
         return true;
       }
     } catch (e) {
@@ -30962,9 +31159,9 @@ wake: any
   function keyDo(mn, what) {
     if (sendTo(mn, { do: what })) return "in the room";
     try {
-      if (typeof W24.ServerSend !== "function") return null;
-      const nm = W24.Player && (W24.Player.Nickname || W24.Player.Name) || "Your keyholder";
-      W24.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS2[what] + ". [fd:" + what + "]" });
+      if (typeof W26.ServerSend !== "function") return null;
+      const nm = W26.Player && (W26.Player.Nickname || W26.Player.Name) || "Your keyholder";
+      W26.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS2[what] + ". [fd:" + what + "]" });
       return "by beep";
     } catch (e) {
       return null;
@@ -31040,9 +31237,9 @@ wake: any
   }
   function initKeys(sayLocal) {
     say3 = sayLocal;
-    if (typeof W24.CommandCombine === "function") {
+    if (typeof W26.CommandCombine === "function") {
       try {
-        W24.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
+        W26.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
       } catch (e) {
       }
     }
@@ -31187,19 +31384,19 @@ wake: any
   }
 
   // extension/src/trophies.js
-  var W25 = window;
+  var W27 = window;
   var WEEK2 = 7 * 864e5;
-  var key2 = () => "farm-trophies-" + (W25.Player && W25.Player.MemberNumber || 0);
+  var key2 = () => "farm-trophies-" + (W27.Player && W27.Player.MemberNumber || 0);
   function seen2() {
     try {
-      return JSON.parse(W25.localStorage.getItem(key2())) || {};
+      return JSON.parse(W27.localStorage.getItem(key2())) || {};
     } catch (e) {
       return {};
     }
   }
   function keep2(o) {
     try {
-      W25.localStorage.setItem(key2(), JSON.stringify(o));
+      W27.localStorage.setItem(key2(), JSON.stringify(o));
     } catch (e) {
     }
   }
@@ -31225,7 +31422,7 @@ wake: any
     s[String(id)] = "done";
     keep2(s);
   }
-  var ink = () => W25.__farmInk && typeof W25.__farmInk.trophyWear === "function" ? W25.__farmInk : null;
+  var ink = () => W27.__farmInk && typeof W27.__farmInk.trophyWear === "function" ? W27.__farmInk : null;
   function trophyWear2(t, slot) {
     const I2 = ink();
     if (!I2) return { ok: false, why: "the ink slots haven't loaded yet (reload the page if it stays like this)" };
@@ -31254,7 +31451,7 @@ wake: any
   }
 
   // extension/src/cues.js
-  var W26 = window;
+  var W28 = window;
   var ctx4 = null;
   function initCues(c) {
     ctx4 = c;
@@ -31274,15 +31471,15 @@ wake: any
     ink: ctx4.panel.prefs.ink ? void 0 : true,
     strip: ctx4.panel.prefs.strip ? void 0 : true
   });
-  var mapOn = () => typeof W26.ChatRoomMapViewIsActive === "function" && W26.ChatRoomMapViewIsActive() && W26.Player && W26.Player.MapData && W26.Player.MapData.Pos;
-  var others4 = () => (W26.ChatRoomCharacter || []).filter((c) => c && c.MemberNumber !== (W26.Player && W26.Player.MemberNumber));
+  var mapOn = () => typeof W28.ChatRoomMapViewIsActive === "function" && W28.ChatRoomMapViewIsActive() && W28.Player && W28.Player.MapData && W28.Player.MapData.Pos;
+  var others4 = () => (W28.ChatRoomCharacter || []).filter((c) => c && c.MemberNumber !== (W28.Player && W28.Player.MemberNumber));
   var lastSight = "";
   function sightTick() {
     try {
-      if (W26.CurrentScreen !== "ChatRoom" || !mapOn() || typeof W26.ChatRoomMapViewCharacterIsVisible !== "function") return;
-      const see = others4().filter((c) => W26.ChatRoomMapViewCharacterIsVisible(c)).map((c) => c.MemberNumber).sort();
-      const hear = others4().filter((c) => typeof W26.ChatRoomMapViewCharacterIsHearable === "function" && W26.ChatRoomMapViewCharacterIsHearable(c)).map((c) => c.MemberNumber).sort();
-      const LS2 = W26.Player && W26.Player.LSCG, S4 = LS2 && LS2.SplatterModule;
+      if (W28.CurrentScreen !== "ChatRoom" || !mapOn() || typeof W28.ChatRoomMapViewCharacterIsVisible !== "function") return;
+      const see = others4().filter((c) => W28.ChatRoomMapViewCharacterIsVisible(c)).map((c) => c.MemberNumber).sort();
+      const hear = others4().filter((c) => typeof W28.ChatRoomMapViewCharacterIsHearable === "function" && W28.ChatRoomMapViewCharacterIsHearable(c)).map((c) => c.MemberNumber).sort();
+      const LS2 = W28.Player && W28.Player.LSCG, S4 = LS2 && LS2.SplatterModule;
       const splat = S4 ? !!(S4.enabled && S4.taker !== false && (!LS2.GlobalModule || LS2.GlobalModule.enabled !== false)) : void 0;
       const key3 = see.join(",") + "|" + hear.join(",") + "|" + splat;
       if (key3 === lastSight && Date.now() - (sightTick.at || 0) < 12e4) return;
@@ -31298,13 +31495,13 @@ wake: any
   var DIRS = [["North", 0, -1], ["South", 0, 1], ["West", -1, 0], ["East", 1, 0]];
   function canStep(x, y) {
     try {
-      return W26.ChatRoomMapViewCanEnterTile(x, y) > 0;
+      return W28.ChatRoomMapViewCanEnterTile(x, y) > 0;
     } catch (e) {
       return false;
     }
   }
   function findPath(from, to) {
-    const wide = W26.ChatRoomMapViewWidth || 40, high = W26.ChatRoomMapViewHeight || 40, key3 = (x, y) => x + "," + y;
+    const wide = W28.ChatRoomMapViewWidth || 40, high = W28.ChatRoomMapViewHeight || 40, key3 = (x, y) => x + "," + y;
     const goal = (x, y) => Math.max(Math.abs(x - to.X), Math.abs(y - to.Y)) <= (canStep(to.X, to.Y) ? 0 : 1);
     const prev = /* @__PURE__ */ new Map([[key3(from.X, from.Y), null]]), q2 = [[from.X, from.Y]];
     while (q2.length) {
@@ -31334,8 +31531,8 @@ wake: any
       if (walk && !walk.heel) walk = null;
       ctx4.toBot("leadNo", { id: m.id });
     };
-    if (!pref2("noLead") || !mapOn() || typeof W26.ChatRoomMapViewMove !== "function") return no();
-    const from = W26.Player.MapData.Pos, to = { X: m.X, Y: m.Y };
+    if (!pref2("noLead") || !mapOn() || typeof W28.ChatRoomMapViewMove !== "function") return no();
+    const from = W28.Player.MapData.Pos, to = { X: m.X, Y: m.Y };
     const path = findPath(from, to);
     if (!path) return no();
     if (!path.length) {
@@ -31354,7 +31551,7 @@ wake: any
     }
   }
   function stepWalk() {
-    const w = walk, p = W26.Player && W26.Player.MapData && W26.Player.MapData.Pos;
+    const w = walk, p = W28.Player && W28.Player.MapData && W28.Player.MapData.Pos;
     const end = (ok2) => {
       if (walk === w) walk = null;
       stepping = false;
@@ -31381,9 +31578,9 @@ wake: any
       if (!path) return end(false);
       Object.assign(w, { path, i: 0, stuck: Date.now(), retried: true });
     }
-    if (W26.ChatRoomMapViewMovement == null) {
+    if (W28.ChatRoomMapViewMovement == null) {
       try {
-        W26.ChatRoomMapViewMove(w.path[w.i]);
+        W28.ChatRoomMapViewMove(w.path[w.i]);
       } catch (e) {
       }
     }
@@ -31405,7 +31602,7 @@ wake: any
   }
   function heelTick() {
     try {
-      if (!heel || heel.hold || W26.CurrentScreen !== "ChatRoom" || !mapOn() || !pref2("noLead") || typeof W26.ChatRoomMapViewMove !== "function") return;
+      if (!heel || heel.hold || W28.CurrentScreen !== "ChatRoom" || !mapOn() || !pref2("noLead") || typeof W28.ChatRoomMapViewMove !== "function") return;
       if (heel.until && heel.until < Date.now()) {
         heel = null;
         return;
@@ -31417,7 +31614,7 @@ wake: any
         t.push({ X: lp.X, Y: lp.Y });
         if (t.length > 4) t.shift();
       }
-      const me5 = W26.Player.MapData.Pos;
+      const me5 = W28.Player.MapData.Pos;
       if (Math.max(Math.abs(me5.X - lp.X), Math.abs(me5.Y - lp.Y)) <= 1) {
         if (walk && walk.heel) walk = null;
         return;
@@ -31445,12 +31642,12 @@ wake: any
   };
   function face(m) {
     const f = FACES[m.mood];
-    if (!f || !pref2("noFace") || typeof W26.CharacterSetFacialExpression !== "function" || !W26.Player) return;
+    if (!f || !pref2("noFace") || typeof W28.CharacterSetFacialExpression !== "function" || !W28.Player) return;
     const secs = m.mood === "clear" ? null : Math.max(5, Math.min(1800, Number(m.secs) || 30));
     for (const [g, e] of Object.entries(f)) {
       try {
-        W26.CharacterSetFacialExpression(W26.Player, g, e, secs);
-        if (g === "Eyes") W26.CharacterSetFacialExpression(W26.Player, "Eyes2", e, secs);
+        W28.CharacterSetFacialExpression(W28.Player, g, e, secs);
+        if (g === "Eyes") W28.CharacterSetFacialExpression(W28.Player, "Eyes2", e, secs);
       } catch (e2) {
       }
     }
@@ -31499,35 +31696,35 @@ wake: any
   var QUIET = { stall: 0.35, latch: 0.35, unlatch: 0.35, pump: 0.4, machine: 0.4, inflate: 0.4, hiss: 0.4, buzz: 0.3, zap: 0.35, clamp: 0.45, softgate: 0.4 };
   function sound2(m) {
     const f = SOUNDS[m.name];
-    if (!f || !pref2("noSound") || typeof W26.AudioPlayInstantSound !== "function") return;
-    const vol = W26.Player && W26.Player.AudioSettings && W26.Player.AudioSettings.Volume || 0;
+    if (!f || !pref2("noSound") || typeof W28.AudioPlayInstantSound !== "function") return;
+    const vol = W28.Player && W28.Player.AudioSettings && W28.Player.AudioSettings.Volume || 0;
     try {
-      W26.AudioPlayInstantSound("Audio/" + f + ".mp3", vol * (QUIET[m.name] || 0.6));
+      W28.AudioPlayInstantSound("Audio/" + f + ".mp3", vol * (QUIET[m.name] || 0.6));
     } catch (e) {
     }
   }
   function trance(m) {
-    let el2 = W26.document.getElementById("fhc-trance");
+    let el2 = W28.document.getElementById("fhc-trance");
     const lvl = pref2("noTrance") ? Math.max(0, Math.min(3, Number(m.level) || 0)) : 0;
     if (!lvl) {
       if (el2) el2.remove();
       return;
     }
     if (!el2) {
-      el2 = W26.document.createElement("div");
+      el2 = W28.document.createElement("div");
       el2.id = "fhc-trance";
       el2.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9998;transition:opacity 4s;opacity:0;animation:fhcTrance 6s ease-in-out infinite";
-      if (!W26.document.getElementById("fhc-trance-css")) {
-        const s = W26.document.createElement("style");
+      if (!W28.document.getElementById("fhc-trance-css")) {
+        const s = W28.document.createElement("style");
         s.id = "fhc-trance-css";
         s.textContent = "@keyframes fhcTrance{0%,100%{filter:brightness(1)}50%{filter:brightness(0.85)}}";
-        W26.document.head.appendChild(s);
+        W28.document.head.appendChild(s);
       }
-      W26.document.body.appendChild(el2);
+      W28.document.body.appendChild(el2);
     }
     const edge = [0, 0.25, 0.45, 0.65][lvl], inner = [0, 55, 42, 30][lvl];
     el2.style.background = "radial-gradient(ellipse at center, transparent " + inner + "%, rgba(70,20,90," + edge + ") 100%)";
-    (W26.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => {
+    (W28.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => {
       el2.style.opacity = "1";
     });
   }
@@ -31599,13 +31796,13 @@ wake: any
   var recentFeel = [];
   function feelTick() {
     try {
-      if (!pref2("noFeelings") || W26.CurrentScreen !== "ChatRoom" || !W26.Player || !ctx4.panel.s || !ctx4.panel.s.onBooks) return;
+      if (!pref2("noFeelings") || W28.CurrentScreen !== "ChatRoom" || !W28.Player || !ctx4.panel.s || !ctx4.panel.s.onBooks) return;
       if (Date.now() < (feelTick.next || 0)) return;
       feelTick.next = Date.now() + (7 + Math.random() * 6) * 6e4;
-      const s = ctx4.panel.s, items = (W26.Player.Appearance || []).filter((x) => x && x.Asset && x.Asset.Group);
+      const s = ctx4.panel.s, items = (W28.Player.Appearance || []).filter((x) => x && x.Asset && x.Asset.Group);
       const grp = (g) => items.find((x) => x.Asset.Group.Name === g);
       const eff2 = (x) => [].concat(x.Property && x.Property.Effect || [], x.Asset.Effect || []);
-      const arousal = W26.Player.ArousalSettings && W26.Player.ArousalSettings.Progress || 0;
+      const arousal = W28.Player.ArousalSettings && W28.Player.ArousalSettings.Progress || 0;
       const kinds = [];
       if (grp("ItemButt")) kinds.push("plug");
       if (items.some((x) => eff2(x).includes("Chaste")) && arousal > 40) kinds.push("chaste");
@@ -31629,11 +31826,11 @@ wake: any
   function drawMarkers() {
     try {
       const s = ctx4.panel.s;
-      if (!s || !s.staff || !Array.isArray(s.herd) || !pref2("noMarkers") || !mapOn() || typeof W26.DrawText !== "function") return;
-      const R = W26.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R * 2 + 1), me5 = W26.Player.MapData.Pos;
+      if (!s || !s.staff || !Array.isArray(s.herd) || !pref2("noMarkers") || !mapOn() || typeof W28.DrawText !== "function") return;
+      const R = W28.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R * 2 + 1), me5 = W28.Player.MapData.Pos;
       for (const x of s.herd) {
-        const C2 = (W26.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
-        if (!C2 || !C2.MapData || !C2.MapData.Pos || !W26.ChatRoomMapViewCharacterIsVisible(C2)) continue;
+        const C2 = (W28.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
+        if (!C2 || !C2.MapData || !C2.MapData.Pos || !W28.ChatRoomMapViewCharacterIsVisible(C2)) continue;
         const tags = [];
         if (x.milk !== null && x.milk >= 75) tags.push(["M", "#7fa8c9"]);
         if (x.heat) tags.push(["H", "#d9534f"]);
@@ -31643,7 +31840,7 @@ wake: any
         if (!tags.length) continue;
         const sx = (C2.MapData.Pos.X - me5.X + R) * tile, sy = (C2.MapData.Pos.Y - me5.Y) * tile + R * tile;
         if (sx < 0 || sy < 0 || sx > 1e3 || sy > 1e3) continue;
-        tags.forEach(([t, col], i) => W26.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
+        tags.forEach(([t, col], i) => W28.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
       }
     } catch (e) {
     }
@@ -31660,11 +31857,11 @@ wake: any
   }
   function arouse(m) {
     try {
-      if (!stirOn() || !W26.Player || !W26.Player.ArousalSettings || typeof W26.ActivitySetArousal !== "function") return;
-      if (W26.Player.ArousalSettings.Active === "Inactive" || W26.Player.ArousalSettings.Active === "NoMeter") return;
-      const cur = Number(W26.Player.ArousalSettings.Progress) || 0, cap2 = Math.max(0, Math.min(deniedNow() ? 94 : 100, Number(m.cap) || 100));
+      if (!stirOn() || !W28.Player || !W28.Player.ArousalSettings || typeof W28.ActivitySetArousal !== "function") return;
+      if (W28.Player.ArousalSettings.Active === "Inactive" || W28.Player.ArousalSettings.Active === "NoMeter") return;
+      const cur = Number(W28.Player.ArousalSettings.Progress) || 0, cap2 = Math.max(0, Math.min(deniedNow() ? 94 : 100, Number(m.cap) || 100));
       const next = Math.max(0, Math.min(cap2, cur + (Number(m.add) || 0)));
-      if (next > cur || m.add < 0) W26.ActivitySetArousal(W26.Player, next);
+      if (next > cur || m.add < 0) W28.ActivitySetArousal(W28.Player, next);
     } catch (e) {
       console.warn("[Farmhand Companion] arouse:", e);
     }
@@ -31672,11 +31869,11 @@ wake: any
   var VIBE_MODE = ["Low", "Medium", "High", "Maximum"];
   var vibeWas = null;
   var vibeTimer = null;
-  var vibeToys = () => (W26.Player && Array.isArray(W26.Player.Appearance) ? W26.Player.Appearance : []).filter((it) => it && it.Asset && it.Asset.Group && it.Property && typeof it.Property.Intensity === "number" && !(it.Property.LockedBy && typeof W26.DialogCanUnlock === "function" && !W26.DialogCanUnlock(W26.Player, it)));
+  var vibeToys = () => (W28.Player && Array.isArray(W28.Player.Appearance) ? W28.Player.Appearance : []).filter((it) => it && it.Asset && it.Asset.Group && it.Property && typeof it.Property.Intensity === "number" && !(it.Property.LockedBy && typeof W28.DialogCanUnlock === "function" && !W28.DialogCanUnlock(W28.Player, it)));
   function vibePush(toys) {
-    if (typeof W26.CharacterRefresh === "function") W26.CharacterRefresh(W26.Player, false);
-    if (typeof W26.ChatRoomCharacterItemUpdate === "function") toys.forEach((it) => W26.ChatRoomCharacterItemUpdate(W26.Player, it.Asset.Group.Name));
-    else if (typeof W26.ChatRoomCharacterUpdate === "function") W26.ChatRoomCharacterUpdate(W26.Player);
+    if (typeof W28.CharacterRefresh === "function") W28.CharacterRefresh(W28.Player, false);
+    if (typeof W28.ChatRoomCharacterItemUpdate === "function") toys.forEach((it) => W28.ChatRoomCharacterItemUpdate(W28.Player, it.Asset.Group.Name));
+    else if (typeof W28.ChatRoomCharacterUpdate === "function") W28.ChatRoomCharacterUpdate(W28.Player);
   }
   function vibeSet(it, level2, mode) {
     it.Property.Intensity = level2;
@@ -31732,7 +31929,7 @@ wake: any
         const t = next(args);
         try {
           const f = slowFactor();
-          return t > 0 && f > 1 && !(typeof W26.ChatRoomMapViewHasSuperPowers === "function" && W26.ChatRoomMapViewHasSuperPowers()) ? t * f : t;
+          return t > 0 && f > 1 && !(typeof W28.ChatRoomMapViewHasSuperPowers === "function" && W28.ChatRoomMapViewHasSuperPowers()) ? t * f : t;
         } catch (e) {
           return t;
         }
@@ -32202,6 +32399,19 @@ wake: any
         if (text3 !== null) st.panel.addDoc({ text: text3, kind: String(m.kind || "record"), who: String(m.who || "?"), about: m.about });
         break;
       }
+      case "setupAsk": {
+        let lines = [];
+        try {
+          lines = setupText(st.panel.prefs);
+        } catch (e) {
+          lines = ["\u2022 The setup check hit a snag: " + String(e && e.message || e)];
+        }
+        toBot("setupAns", { id: m.id, lines: lines.slice(0, 30).map((l) => String(l).slice(0, 400)) });
+        const by = String(m.by || "A proprietor").slice(0, 60);
+        st.panel.add("\u{1FA7A} " + by + " looked at your setup check, to help you sort somethin' out. Only that list went: it's on Settings \u203A \u{1FA7A} Setup check.", "notice");
+        toChat("\u{1FA7A} " + by + " looked at your setup check. Only that list went: it's on Settings \u203A \u{1FA7A} Setup check.", "#c9a35b");
+        break;
+      }
       case "ask":
         st.panel.addAsk({ kind: String(m.kind || ""), text: String(m.text || "") });
         toChat(String(m.text || "") + "  (Yes / No in your \u{1F33E} panel)", "#c9a35b");
@@ -32595,6 +32805,18 @@ wake: any
       initHide(mod2);
     } catch (e) {
       console.warn("[Farmhand Companion] hide:", e);
+    }
+    try {
+      startUpdates((list2) => {
+        if (onBotAccount()) return;
+        try {
+          if (typeof window.ChatRoomSendLocal === "function") window.ChatRoomSendLocal(nudgeLine(list2).outerHTML);
+        } catch (e) {
+        }
+        st.panel.add("\u{1F33E} A newer one's out: " + list2.map((b) => b.label + " " + b.now + " (you have " + b.have + ")").join(", ") + ". Settings \u203A \u{1FA7A} Setup check has the click to update.", "notice");
+      });
+    } catch (e) {
+      console.warn("[Farmhand Companion] updates:", e);
     }
     setInterval(parasiteSync, 6e4);
     setInterval(() => {

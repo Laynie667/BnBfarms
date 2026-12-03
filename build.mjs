@@ -1,7 +1,7 @@
 // npm run build  → makes dist/farmhand-bot.user.js and dist/farmhand-companion.user.js
 // npm run watch  → same, and rebuilds every time you save a file
 import * as esbuild from "esbuild";
-import { readFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, mkdirSync, existsSync, writeFileSync } from "node:fs";
 import { resolve, basename } from "node:path";
 import { createHash } from "node:crypto";
 
@@ -56,7 +56,7 @@ const addonHeader = readFileSync("addons/_lib/header.txt", "utf8");
 for (const dir of readdirSync("addons", { withFileTypes: true })) {
   if (!dir.isDirectory() || dir.name.startsWith("_") || !existsSync("addons/" + dir.name + "/addon.json")) continue;
   const meta = JSON.parse(readFileSync("addons/" + dir.name + "/addon.json", "utf8"));
-  targets.push({ name: "add-on " + dir.name, entry: "addons/" + dir.name + "/index.js", out: "dist/farmhand-" + dir.name + ".user.js", version: meta.version,
+  targets.push({ name: "add-on " + dir.name, entry: "addons/" + dir.name + "/index.js", out: "dist/farmhand-" + dir.name + ".user.js", version: meta.version, private: !!meta.private,
     // the part tells the bot the version in its addon.json (Nov 4: they'd said 1.0.0 for months while the release bumped
     // the file; the Dashboard's Bot parts tab shows this one)
     define: { __ADDON_VERSION__: JSON.stringify(meta.version) },
@@ -87,6 +87,12 @@ for (const t of targets) {
   if (watch) await (await esbuild.context(options)).watch();
   else await esbuild.build(options);
 }
+// the newest of each script, for "a newer one's out" (Dec 2, Laynie: "update nudge, yes"): the Companion and the bot read
+// this from GitHub every few hours, since Tampermonkey only looks about once a day. A private add-on is never in it.
+const newest = {};
+for (const t of targets) if (!t.private) newest[basename(t.out)] = t.version;
+const versionsJson = JSON.stringify(newest, null, 1) + "\n";
+if (!existsSync("dist/versions.json") || readFileSync("dist/versions.json", "utf8") !== versionsJson) writeFileSync("dist/versions.json", versionsJson);
 const addonCount = targets.filter((t) => t.name.startsWith("add-on ")).length;
 if (!watch) console.log("✅ Built bot v" + pkg.versions.bot + ", companion v" + pkg.versions.companion + ", watcher v" + pkg.versions.watcher + ", dispensary v" + pkg.versions.dispensary +
   (addonCount ? " and " + addonCount + " add-on(s)" : "") + " into dist/");

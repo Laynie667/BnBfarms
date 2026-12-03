@@ -24,6 +24,8 @@ import { prefLocked, HARD_PREFS } from "../hardlock.js";
 import { BEDS, BED_NAMES, BELLS, BELL_NAMES, ring, bedOn, bedOff, bedNow, soundOn } from "../hypsound.js";
 import { CB_MODES, CB_NAMES, CB_LONG } from "../cbmode.js";
 import { submitPage } from "./submit.js";
+import { setupLines } from "../setup.js";
+import { checkUpdates } from "../update.js";
 
 // the farm switches by what they're about (the commands and words are SWITCH_INFO's, livestock.js)
 const pick = (...ids) => ids.map((id) => SWITCH_INFO.find((x) => x[0] === id)).filter(Boolean);
@@ -261,8 +263,27 @@ function aboutPage(ctx) {
     p.off ? h("div", { style: { marginTop: "6px" } }, btn("Reload now", () => window.location.reload(), true)) : null)];
 }
 
+// 🩺 the setup check (setup.js, Dec 2): what on your end could stop the farm workin' for you, and how to put it right
+let checking = false;
+function setupPage(ctx) {
+  const lines = setupLines(ctx.prefs), warn = lines.filter((l) => l.s === "warn").length;
+  const icon = { ok: "✔", warn: "⚠", info: "•" };
+  const row = (l) => h("div", { class: "fhc-setup-" + l.s, style: { margin: "4px 0", color: l.s === "warn" ? "#e0a050" : null } },
+    icon[l.s] + " " + l.t,
+    l.fix ? h("div", { style: { marginTop: "3px" } }, h("a", { href: l.fix.url, target: "_blank", rel: "noopener noreferrer", class: "fhc-pill" }, "⬆ " + l.fix.label)) : null);
+  const recheck = () => { if (checking) return; checking = true; ctx.setUi && ctx.setUi({}); checkUpdates().then(() => { checking = false; ctx.setUi && ctx.setUi({}); }); };
+  return [card(title("🩺 Setup check"),
+    muted("What, on your end, could stop the farm workin' for you, and how to put it right. It only looks: nothin' here changes a thing."),
+    h("div", { style: { margin: "6px 0", fontWeight: "bold" } }, warn ? warn + " thing" + (warn === 1 ? "" : "s") + " to look at:" : "Nothin' in the way that I can see."),
+    lines.filter((l) => l.s === "warn").map(row),
+    lines.filter((l) => l.s !== "warn").map(row),
+    h("div", { style: { marginTop: "8px" } }, btn(checking ? "Checkin' GitHub…" : "Check for updates now", recheck)),
+    muted("A proprietor can ask your Companion for this list from afar, to help you sort somethin' out. Only this list goes, and you're told when they look."))];
+}
+
 export const SETTINGS_PAGES = [
   { id: "switches", label: "🐄 Farm switches", render: farmPage },
+  { id: "setup", label: "🩺 Setup check", render: setupPage },
   { id: "body", label: "🪞 Body and look", render: bodyPage },
   { id: "gear", label: "⛓ Gear and marks", render: gearPage },
   { id: "visor", label: "🌀 Visor maker", render: (ctx) => visorMakerCards(ctx) },   // the farm's visor (visor.js, Nov 25)

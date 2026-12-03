@@ -43,6 +43,8 @@ import { initVisor, onVisorMsg } from "./visor.js";   // the farm's visor (Nov 2
 import { initSound, soundLevel, soundOn, bedOff, bedNow } from "./hypsound.js";   // trance sounds, made off the page's thread (Dec 1)
 import { cbApply } from "./cbmode.js";   // colour-blind mode for the trance screens (Dec 1)
 import { initHide } from "./hidehyp.js";   // the trance and visor step aside off the room screen (Nov 26, Sera's suggestion)
+import { startUpdates, nudgeLine } from "./update.js";   // "a newer one's out", read off GitHub every few hours (Dec 2)
+import { setupText } from "./setup.js";   // the setup check, for a proprietor who asks (Dec 2)
 
 // the SDK ships as an old-style module; this digs the real thing out either way
 const bcModSdk = sdkModule.default || sdkModule;
@@ -344,6 +346,14 @@ function onFarmMsg(m) {
       if (text !== null) st.panel.addDoc({ text, kind: String(m.kind || "record"), who: String(m.who || "?"), about: m.about });
       break;
     }
+    case "setupAsk": {   // a proprietor asked for your setup check (?setup, Dec 2): that list goes back, nothin' else, and you're told
+      let lines = []; try { lines = setupText(st.panel.prefs); } catch (e) { lines = ["• The setup check hit a snag: " + String((e && e.message) || e)]; }
+      toBot("setupAns", { id: m.id, lines: lines.slice(0, 30).map((l) => String(l).slice(0, 400)) });
+      const by = String(m.by || "A proprietor").slice(0, 60);
+      st.panel.add("🩺 " + by + " looked at your setup check, to help you sort somethin' out. Only that list went: it's on Settings › 🩺 Setup check.", "notice");
+      toChat("🩺 " + by + " looked at your setup check. Only that list went: it's on Settings › 🩺 Setup check.", "#c9a35b");
+      break;
+    }
     case "ask":
       st.panel.addAsk({ kind: String(m.kind || ""), text: String(m.text || "") });
       toChat(String(m.text || "") + "  (Yes / No in your 🌾 panel)", "#c9a35b");
@@ -556,6 +566,15 @@ function start() {
   const cbNowPref = () => { try { cbApply(String(st.panel.prefs.cbMode || "")); if (bedNow() && !soundOn()) bedOff(1); else soundLevel(); } catch (e) { /* fine */ } };
   cbNowPref(); setInterval(cbNowPref, 3000);
   try { initHide(mod); } catch (e) { console.warn("[Farmhand Companion] hide:", e); }
+  // a newer Companion or Dispensary out (update.js): said once, in chat and in the panel, with a click to update. On the
+  // bot's own account the bot looks after its own scripts.
+  try {
+    startUpdates((list) => {
+      if (onBotAccount()) return;
+      try { if (typeof window.ChatRoomSendLocal === "function") window.ChatRoomSendLocal(nudgeLine(list).outerHTML); } catch (e) { /* not in a room */ }
+      st.panel.add("🌾 A newer one's out: " + list.map((b) => b.label + " " + b.now + " (you have " + b.have + ")").join(", ") + ". Settings › 🩺 Setup check has the click to update.", "notice");
+    });
+  } catch (e) { console.warn("[Farmhand Companion] updates:", e); }
   setInterval(parasiteSync, 60000);
   setInterval(() => { nurseryPowderTick(); nurseryStatsSend(false); }, 30000);   // a little's paddin' (ABCL) for the nursery, and the baby powder brushin' off
   initBelly(mod);  // the drawn-belly test (belly.js)

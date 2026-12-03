@@ -55,6 +55,7 @@ const TOYS = {
     TailButtPlug: 2, HorsetailPlug: 2, HorsetailPlug1: 2, PuppyTailPlug: 2, PuppyTailPlug1: 2, FoxTails: 2, FoxTail: 2, RaccoonButtPlug: 2, RaccoonTailPlug: 2,
     KittenTail1: 2, KittenTail2: 2, WolfTail1: 2, WolfTail2: 2, WolfTail3: 2, MouseTail1: 2, MouseTail2: 2, BunnyTailPlug1: 2, BunnyTailPlug2: 2,
     BunnyTailVibePlug: 2, Cowtail: 2,
+    RotatingAnalBeads: 3,   // (the game's R135: beads that buzz and turn in you)
     ButtPump: { pump: "typed", sizes: [2, 4, 6, 8, 10] },
     InflVibeButtPlug: { pump: "f", sizes: [2, 4, 5, 7, 8] },
     AnalBeads2: { pump: "beads", sizes: [2, 2, 3, 3, 4] },

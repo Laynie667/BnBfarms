@@ -140,6 +140,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(eye && mainLog.some(([k, a]) => k === 'fillText' && a === '👁') && eye.r >= 14, 'on the map too: the glow, how deep, and a 👁 big enough to click');
   W.CurrentCharacter = stranger; mainLog.length = 0; hooks.DrawCharacter([stranger, 400, 300, Zmap], () => {}); W.CurrentCharacter = null;
   ok(!mainLog.length, '...not while somebody\'s dialog is open');
+  // (Dec 2: the game's R135 draws a map room's people twice, the body alone, then their icons over the tiles)
+  mainLog.length = 0; hooks.DrawCharacter([stranger, 400, 300, Zmap, { drawName: false, drawStatusBubble: false, drawArousalMeter: false, drawOverlay: false }], () => {});
+  ok(!mainLog.some(([k, a]) => k === 'fillText' && a === '👁'), 'R135, the map\'s body pass: nothin\' yet (the icons follow)');
+  hooks.DrawCharacter([stranger, 400, 300, Zmap, { drawAvatar: false, drawName: false, drawStatusBubble: true, drawArousalMeter: true, drawOverlay: true }], () => {});
+  ok(mainLog.filter(([k, a]) => k === 'fillText' && a === '👁').length === 1, '...the icons pass: the glow and the 👁, once, over the tiles');
+  mainLog.length = 0; hooks.DrawCharacter([stranger, 400, 300, 0.5, { drawName: true, drawStatusBubble: true, drawArousalMeter: true, drawOverlay: true }], () => {});
+  ok(mainLog.some(([k, a]) => k === 'fillText' && a === '👁'), '...R135\'s character view, all in one go: drawn');
+  mainLog.length = 0; hooks.DrawCharacter([stranger, 400, 300, 0.5, { destCanvas: {} }], () => {});
+  hooks.DrawCharacter([stranger, 400, 300, 0.5, true, {}], () => {});
+  ok(!mainLog.length, '...never onto some other canvas, old way or new');
+  hooks.DrawCharacter([stranger, 400, 300, Zmap], () => {});   // (back as it was for what follows)
   let mapPassed = 0; W.MouseX = eye.x + 100; W.MouseY = eye.y;
   hooks.ChatRoomMapViewClick([], () => { mapPassed++; });
   ok(mapPassed === 1 && !peek(), 'a click elsewhere on the map: the game\'s own click');

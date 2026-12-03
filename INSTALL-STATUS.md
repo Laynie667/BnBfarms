@@ -1,11 +1,11 @@
 # What to install (current versions)
 
-Updated 2026-12-02. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-03. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.107.1** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.108.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.11.0** |
@@ -13,8 +13,8 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.97.0** |
-| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.29.1** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.98.0** |
+| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.30.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -24,6 +24,38 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.108.0 + Companion 0.98.0 + Dispensary 0.30.0: ready for the game's R135, checked against ECHS's new version, a 🩺 setup check, and "a newer one's out"** Laynie, Dec 2, of getting ready for R135: "That sounds super smart, we can also account for any new clothing that way". Of checking ECHS: "It is worth doing". Then: "setup check, yes. update nudge, yes".
+  - **The game's R135** (in alpha since Nov 28, not online to try yet). Every game function the farm hooks or calls was compared, old against new:
+    - **Only one changed:** DrawCharacter now takes its flags as one options object. In a map room it also draws everybody twice: the body alone, then their icons over the tiles. The visor's glow and 👁 now go with the icons, drawn once and never hidden by a tile. It works the same on R134.
+    - **Worn items become guarded in R135:** the game throws an error if anything blanks or deletes an item's Property, Color or Difficulty. Nothing in the farm does.
+    - **No change needed:** lock timers are now checked against each lock's limit, but the farm only uses High Security padlocks. Crafted descriptions are read exactly as before, so the Dispensary is safe. Ink still has what it hooks.
+    - **Shoes removed from the Shoes slot:** Ballet Hi-Shoes, Pony Boots and Latex Heels leave it but stay as restraint boots. Every farm outfit, kit and symbiote already puts them in the boots slot. Players' own saved clothes skip a missing shoe safely.
+    - **New items:**
+      - R135's Rotating Anal Beads count as a toy in your ass, a size bigger than plain beads.
+      - The Heart Chastity Cage counts as chastity, since the farm goes by what an item does.
+      - The heart gags, collars, wings, tails, hair and glowing eyes needed nothing.
+  - **ECHS 1.16 → 1.29, checked:**
+    - **Blocking:** a player can now block the farm girl in ECHS. ECHS then answers her "They aren't open to hypnosis", and the farm already says so to whoever asked.
+    - **ECHS's own safeword can be switched off:** the farm's ?safeword wakes ECHS trances itself, and ECHS always obeys that from the one who put them under, so the safeword still works.
+    - **Clothing compulsions:** no tug-of-war. The farm only tops up a missing outfit once, when somebody comes back to the farm.
+    - **ECHS's illusions** draw you, on your own screen, as a stand-in copy. Your drawn body and the visor's spiral eyes now show on it too.
+    - **ABCL's** R134 update still has everything the nursery reads.
+  - **🩺 Setup check** (Settings, right after Farm switches): what on your own end could stop the farm working for you, and how to put it right. It only looks and never changes a thing. It covers:
+    - an old Companion or Dispensary, with a click to update;
+    - the game's sound off, which trance sounds follow;
+    - the browser holding back a film's sound, films muted or quiet;
+    - visor switches that are off;
+    - LSCG not set for the trance;
+    - ECHS: where to look if the farm girl can't hypnotize you;
+    - the drawn body.
+  - **?setup <who>** (proprietors only): the farm girl asks their Companion for that list. Only the list comes back, never logs, and they're told who looked.
+  - **"A newer one's out":**
+    - Tampermonkey only looks for updates about once a day, so a fix could take a day to reach somebody.
+    - Every few hours the Companion now reads a small list of the newest versions on GitHub, dist/versions.json, which the build writes. The private add-on is never in it.
+    - If your Companion or Dispensary is older, you're told once per new version, in chat and the panel. The chat line has a click that opens Tampermonkey's update page straight away.
+    - An old Companion on the farm is told about the newest one on GitHub, even before the bot itself has updated.
+    - The bot reads the list too. When its own scripts on its PC are behind, Laynie is told once per version.
 
 - **Companion 0.97.0: films' sound gets through, and one switch readies a player for visors and films** Laynie, Dec 2: "my friend in belgium is having trouble with the audio from the archive.org link, could that be a regional domain/server issue? is there a way to maybe fix that? and could e make a quick toggle that fully enables the settings the visor needs to do movies and theater mode?" Then: "sounds good to me".
   - **Not the country:** archive.org sends everybody the same file. Three things could leave a film silent, and each has its fix now:

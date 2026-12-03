@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.107.1
+// @version      0.108.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3215,7 +3215,7 @@ GOOD TO KNOW
     { name: "Ribbons and the store", cmds: ["ribbons", "ribbons top", "store", "buy <item>", "gift <who> <potion>", "potions", "potions on", "dares on", "dare", "dared", "dare skip", "bench", "bench on", "bench me <minutes>", "use <mouth|pussy|ass>", "bench top"] }
   ];
   var STAFF_GROUPS = [
-    { name: "Books", cmds: ["queue", "app <n>", "approve <who> livestock", "deny <who>", "appclear", "roster", "stock", "find <who>", "record <who>", "note <who>", "signed", "addfriend <who>", "unregister <who>", "unregister <who> <role>"] },
+    { name: "Books", cmds: ["queue", "app <n>", "approve <who> livestock", "deny <who>", "appclear", "roster", "stock", "find <who>", "record <who>", "note <who>", "signed", "setup <who>", "addfriend <who>", "unregister <who>", "unregister <who> <role>"] },
     { name: "Herd", cmds: ["claim <who>", "release <who>", "myherd", "herdname <name>", "herdcall", "herdsummon", "turnout <who>", "letup <who>", "brand <who>", "walk <who>"] },
     { name: "Stock", cmds: ["tier <who> <tier>", "stocks <who>", "unstock <who>", "vet <who>", "inspect <who>", "tease list", "tease add <line>", "tease for <who> <line>", "teaseme <who> on", "roam give <who>", "roam <who>", "hypnotize <who>", "allow <who> cum", "allow <who> all", "echs <who>"] },
     { name: "Contracts", cmds: ["contract list", "contract show deep <who>", "contract offer deep <who> 1w", "contract check <who>", "contract release <who>", "contract rules", "contracts"] },
@@ -3232,8 +3232,8 @@ GOOD TO KNOW
   ];
 
   // bot/src/version.js
-  var VERSION = "0.107.1";
-  var COMPANION_VERSION = "0.97.0";
+  var VERSION = "0.108.0";
+  var COMPANION_VERSION = "0.98.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -6333,15 +6333,16 @@ GOOD TO KNOW
       }, 3e4);
     }
     function companionOutdated(mn, ver) {
-      if (mn === CFG.BOT_MEMBER || !/^\d+\.\d+\.\d+$/.test(ver) || verAtLeast(ver, COMPANION_VERSION)) return;
+      const want = companionNewest();
+      if (mn === CFG.BOT_MEMBER || !/^\d+\.\d+\.\d+$/.test(ver) || verAtLeast(ver, want)) return;
       const r = rec(mn), told = r ? r.updateTold : (state.updateTold || (state.updateTold = /* @__PURE__ */ new Map())).get(mn);
-      if (told && told.v === COMPANION_VERSION && Date.now() - told.at < 24 * 36e5) return;
-      const note = { v: COMPANION_VERSION, at: Date.now() };
+      if (told && told.v === want && Date.now() - told.at < 24 * 36e5) return;
+      const note = { v: want, at: Date.now() };
       if (r) {
         r.updateTold = note;
         saveLedger();
       } else state.updateTold.set(mn, note);
-      const text = "\u{1F33E} Your Farmhand Companion is v" + ver + ", sugar, and v" + COMPANION_VERSION + ` is out. Click the Tampermonkey icon, then "Check for userscript updates", then reload the game. (Or install it again from the farm's page: github.com/Laynie667/BnBfarms#install)`;
+      const text = "\u{1F33E} Your Farmhand Companion is v" + ver + ", sugar, and v" + want + ` is out. Click the Tampermonkey icon, then "Check for userscript updates", then reload the game. (Or install it again from the farm's page: github.com/Laynie667/BnBfarms#install)`;
       later(() => {
         if (!hasCompanion(mn)) return;
         toCompanion(mn, text, "notice");
@@ -6357,6 +6358,14 @@ GOOD TO KNOW
       if (!mn) return;
       if (m.type === "relayNo") {
         relayRefused(m.id);
+        return;
+      }
+      if (m.type === "setupAns") {
+        try {
+          setupAnswer(mn, m);
+        } catch (e) {
+          warn("setup:", e);
+        }
         return;
       }
       if (onDispensaryMsg(mn, m)) return;
@@ -67031,6 +67040,8 @@ RECORDS
      name, species, gender, stay, depth, limits, triggers,
      aftercare, notes, or app.<question>; clear empties one
   ?signed <who> \xB7 flip their contract signed or not
+  ?setup <who> \xB7 what on their end stops the farm workin' for them,
+     from their Companion's setup check; they're told you looked (proprietors)
   ?addfriend <who> \xB7 friend 'em so my beeps reach 'em
   ?unregister <who> \xB7 archive (herdmasters and up)
   ?away \xB7 who's been off the farm longest. Livestock and guests
@@ -72473,6 +72484,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           warn("echs:", e);
         }
         try {
+          updatesTick();
+        } catch (e) {
+          warn("updates:", e);
+        }
+        try {
           roamTick();
         } catch (e) {
           warn("roam:", e);
@@ -72558,6 +72574,96 @@ Welcome to B&B Farm, hon. \u{1F33E}`
         watchdog();
       }
     }
+    if (CFG.UPDATE_TELL === void 0) CFG.UPDATE_TELL = [221397];
+    const UPD = { latest: null, at: 0, last: 0, err: "" };
+    const VERSIONS_URL = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/versions.json";
+    function verNewer(a, b) {
+      const p = String(a || "").split(".").map(Number), q = String(b || "").split(".").map(Number);
+      if (p.length !== 3 || q.length !== 3 || p.some((n) => !Number.isFinite(n)) || q.some((n) => !Number.isFinite(n))) return false;
+      for (let i = 0; i < 3; i++) if (p[i] !== q[i]) return p[i] > q[i];
+      return false;
+    }
+    function companionNewest() {
+      const g = UPD.latest && UPD.latest["farmhand-companion.user.js"];
+      return g && verNewer(g, COMPANION_VERSION) ? g : COMPANION_VERSION;
+    }
+    function botScripts() {
+      const out = [{ file: "farmhand-bot.user.js", label: "the bot", have: VERSION }];
+      for (const a of ADDONS.values()) if (!a.only) out.push({ file: "farmhand-" + a.name + ".user.js", label: a.label, have: a.version });
+      if (typeof W.__farmhandCompanion === "string") out.push({ file: "farmhand-companion.user.js", label: "the Companion on my tab", have: W.__farmhandCompanion });
+      return out;
+    }
+    function botBehind() {
+      return UPD.latest ? botScripts().filter((s) => verNewer(UPD.latest[s.file], s.have)).map((s) => Object.assign({ now: UPD.latest[s.file] }, s)) : [];
+    }
+    async function updatesRead() {
+      try {
+        const r = await W.fetch(VERSIONS_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+        if (!r || !r.ok) throw new Error("GitHub answered " + (r ? r.status : "nothin'"));
+        const j = await r.json();
+        if (!j || typeof j !== "object") throw new Error("not a list of versions");
+        UPD.latest = j;
+        UPD.at = Date.now();
+        UPD.err = "";
+      } catch (e) {
+        UPD.err = String(e && e.message || e);
+      }
+      return botBehind();
+    }
+    function updatesTell(list2) {
+      const told = L2.updatesTold || (L2.updatesTold = {}), fresh = list2.filter((b) => told[b.file] !== b.now);
+      if (!fresh.length) return;
+      for (const b of fresh) told[b.file] = b.now;
+      saveLedger();
+      const text = "\u{1F33E} My scripts on the bot's PC are behind: " + fresh.map((b) => b.label + " is " + b.have + ", " + b.now + " is out").join("; ") + ". On my PC click the Tampermonkey icon, then Check for userscript updates, then reload my page.";
+      log("updates: " + text);
+      for (const mn of CFG.UPDATE_TELL) {
+        if (hasCompanion(mn)) toCompanion(mn, text, "notice");
+        else if (canBeep(mn)) send("AccountBeep", { MemberNumber: mn, BeepType: "", Message: text });
+      }
+    }
+    function updatesTick() {
+      const now = Date.now();
+      if (!UPD.last) {
+        UPD.last = now - 6 * 36e5 + 12e4;
+        return;
+      }
+      if (now - UPD.last < 6 * 36e5) return;
+      UPD.last = now;
+      updatesRead().then(updatesTell).catch((e) => warn("updates:", e));
+    }
+    const SETUP_WAIT_MS = 2e4;
+    function setupCommand(sender, args, R) {
+      if (!isProprietor(sender)) return R("That one's for the proprietors, sugar. Your own setup check is in your Companion: Settings \u203A \u{1FA7A} Setup check.");
+      const t = resolveTarget((args || []).join(" "));
+      if (!t) return R("?setup <who>: what, on their end, could stop the farm workin' for them, from their Companion. They're told you looked.");
+      if (!hasCompanion(t)) return R(plainName(t) + " hasn't a Companion talkin' to me here, hon, so there's no setup check to ask for.");
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      (state.setupAsks || (state.setupAsks = /* @__PURE__ */ new Map())).set(id, { asker: sender, t, at: Date.now() });
+      enqueue(makeMsg("setupAsk", { id, by: plainName(sender) }, t), true);
+      audit(sender, "SETUP_ASK", String(t));
+      R("\u{1FA7A} Askin' " + plainName(t) + "'s Companion for their setup check. They'll be told you looked.");
+      later(() => {
+        const a = state.setupAsks.get(id);
+        if (!a) return;
+        state.setupAsks.delete(id);
+        setupSay(sender, "\u{1FA7A} " + plainName(t) + "'s Companion didn't answer. It may be older than the setup check, or they've gone.");
+      }, SETUP_WAIT_MS);
+    }
+    addCommand("setup", { topic: "records", staff: true, private: true, run: (c) => setupCommand(c.sender, c.args, c.R) });
+    function setupSay(mn, text) {
+      if (hasCompanion(mn)) toCompanion(mn, text, "reply");
+      else whisper(mn, text.replace(/\s*\(([^)]*)\)/g, ", $1"));
+    }
+    function setupAnswer(mn, m) {
+      const asks = state.setupAsks;
+      const a = asks && asks.get(String(m.id || ""));
+      if (!a || a.t !== mn) return;
+      asks.delete(String(m.id));
+      const lines = Array.isArray(m.lines) ? m.lines.map((x) => String(x).slice(0, 400)).slice(0, 30) : [];
+      setupSay(a.asker, "\u{1FA7A} " + plainName(mn) + "'s setup check:\n" + (lines.length ? lines.join("\n") : "nothin' came back"));
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __updates: UPD, __updatesRead: updatesRead, __updatesTell: updatesTell, __botBehind: botBehind, __companionNewest: companionNewest });
     function boot() {
       if (state.booted) return;
       state.booted = true;

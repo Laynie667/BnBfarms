@@ -160,7 +160,7 @@ function me(ctx) {
       ["🪣 Drain", () => ctx.send("drain " + ((window.Player && window.Player.MemberNumber) || "me"))],
     ], [
       ["📊 Stats", () => ctx.send("stats")], ["📐 Measure", () => ctx.send("measure")], ["📋 Record", () => ctx.send("record")],
-      ["🌳 Pedigree", () => ctx.send("pedigree")], ["🔑 Keys", () => ctx.send("keys")], ["👗 Dress me", () => ctx.send("dressme")],
+      ["🌳 Pedigree", () => ctx.send("pedigree")], ["🔑 Keys", () => ctx.send("keys")], ["👗 Dress me", () => (ctx.api.dressMeButton ? ctx.api.dressMeButton() : ctx.send("dressme"))],   // (your own look, if one's ticked: looks.js)
       quiet ? ["🤫 End the quiet", () => ctx.send("quiet off")] : ["🤫 Quiet hour", () => ctx.send("quiet 60")],
     ]),
   ];

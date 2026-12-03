@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.98.2
+// @version      0.99.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -5791,8 +5791,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function canine(g, x, y, L, a) {
     const hh = L * 0.13, pt = (u, v) => [x + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v];
-    const P5 = [];
-    const M = (u, v) => P5.push(pt(u, v));
+    const P6 = [];
+    const M = (u, v) => P6.push(pt(u, v));
     g.beginPath();
     let p = pt(0, -hh * 0.7);
     g.moveTo(p[0], p[1]);
@@ -7703,9 +7703,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
   }
   function wornLive(W29) {
-    const P5 = W29.Player, out = [];
+    const P6 = W29.Player, out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
-      const it = itemIn(P5, slot);
+      const it = itemIn(P6, slot);
       if (it && isLive(it.Asset.Name)) out.push({ slot, name: it.Asset.Name, item: it });
     }
     return out;
@@ -7819,8 +7819,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function farmInkSync(W29, list2, on3, now2, opts) {
     const hard = !!(opts && opts.hard);
-    const P5 = W29.Player;
-    if (!P5 || !Array.isArray(P5.Appearance) || !Array.isArray(list2) || typeof W29.InventoryWear !== "function") return null;
+    const P6 = W29.Player;
+    if (!P6 || !Array.isArray(P6.Appearance) || !Array.isArray(list2) || typeof W29.InventoryWear !== "function") return null;
     now2 = now2 || Date.now();
     const want = on3 ? list2.map(cleanEntry).filter(Boolean) : [], ids = new Set(want.map((e) => e.id)), out = { put: [], off: [], full: [], taken: [], marked: [] }, changed2 = [];
     let done = {};
@@ -7831,8 +7831,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     const remove = (slot) => {
       try {
-        if (typeof W29.InventoryRemove === "function") W29.InventoryRemove(P5, slot, false);
-        else P5.Appearance = P5.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
+        if (typeof W29.InventoryRemove === "function") W29.InventoryRemove(P6, slot, false);
+        else P6.Appearance = P6.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
       } catch (e) {
         return false;
       }
@@ -7840,7 +7840,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return true;
     };
     for (const slot of ALL_SLOTS) {
-      const it = itemIn(P5, slot), id = farmOf(it);
+      const it = itemIn(P6, slot), id = farmOf(it);
       if (!id) continue;
       const a = ageOf(it.Property.FarmInk, now2);
       if (!ids.has(id) || a && a.done) {
@@ -7849,7 +7849,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }
     for (const e of want) {
-      if (ALL_SLOTS.some((s) => farmOf(itemIn(P5, s)) === e.id)) continue;
+      if (ALL_SLOTS.some((s) => farmOf(itemIn(P6, s)) === e.id)) continue;
       const mark = e.slot === "mark" || e.slot === "tat";
       if (!mark && done[e.id] && !hard && !(e.keep && now2 - done[e.id] > KEEP_AGAIN)) continue;
       if (e.fade && e.at && now2 - e.at >= e.fade) continue;
@@ -7857,32 +7857,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (e.slot === "tat") slot = isLive(e.design) ? TAT_SLOTS[0] : TAT_SLOTS[1];
       else if (mark) {
         const atOf = (s) => {
-          const f = farmOf(itemIn(P5, s)) && itemIn(P5, s).Property.FarmInk;
+          const f = farmOf(itemIn(P6, s)) && itemIn(P6, s).Property.FarmInk;
           return f && f.at || 0;
         };
-        slot = MARK_SLOTS.find((s) => !itemIn(P5, s)) || MARK_SLOTS.slice().sort((a, b) => atOf(a) - atOf(b))[0];
+        slot = MARK_SLOTS.find((s) => !itemIn(P6, s)) || MARK_SLOTS.slice().sort((a, b) => atOf(a) - atOf(b))[0];
       } else if (e.slot === "brand") {
-        const it2 = itemIn(P5, BRAND_SLOT);
+        const it2 = itemIn(P6, BRAND_SLOT);
         if (!it2 || farmOf(it2)) slot = BRAND_SLOT;
         else {
           out.taken.push(e.design);
           continue;
         }
       } else {
-        slot = INK_SLOTS.find((s) => !itemIn(P5, s)) || null;
+        slot = INK_SLOTS.find((s) => !itemIn(P6, s)) || null;
         if (!slot) {
           out.full.push(e.design);
           continue;
         }
       }
-      if (itemIn(P5, slot)) remove(slot);
+      if (itemIn(P6, slot)) remove(slot);
       const kind = picKind(slot), color = e.color || LAYERS_OF[kind + ":" + e.design] || "Default";
       try {
-        W29.InventoryWear(P5, e.design, slot, color, 0, P5.MemberNumber, null, false);
+        W29.InventoryWear(P6, e.design, slot, color, 0, P6.MemberNumber, null, false);
       } catch (err) {
         continue;
       }
-      const it = itemIn(P5, slot);
+      const it = itemIn(P6, slot);
       if (!it || it.Asset.Name !== e.design) continue;
       it.Property = Object.assign({}, it.Property, { FarmInk: cleanValues(Object.assign({}, e.values || {}, { farm: e.id, at: e.at || now2, heal: e.heal || null, fade: e.fade || null, keep: e.keep || null })) });
       if (mark) {
@@ -7898,11 +7898,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     if (changed2.length) {
       try {
-        if (typeof W29.CharacterRefresh === "function") W29.CharacterRefresh(P5);
+        if (typeof W29.CharacterRefresh === "function") W29.CharacterRefresh(P6);
       } catch (e) {
       }
       try {
-        if (typeof W29.ChatRoomCharacterUpdate === "function") W29.ChatRoomCharacterUpdate(P5);
+        if (typeof W29.ChatRoomCharacterUpdate === "function") W29.ChatRoomCharacterUpdate(P6);
       } catch (e) {
       }
     }
@@ -7941,57 +7941,57 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     return o;
   }
-  var roomSees = (W29, P5) => {
+  var roomSees = (W29, P6) => {
     try {
-      if (typeof W29.CharacterRefresh === "function") W29.CharacterRefresh(P5);
+      if (typeof W29.CharacterRefresh === "function") W29.CharacterRefresh(P6);
     } catch (e) {
     }
     try {
-      if (typeof W29.ChatRoomCharacterUpdate === "function") W29.ChatRoomCharacterUpdate(P5);
+      if (typeof W29.ChatRoomCharacterUpdate === "function") W29.ChatRoomCharacterUpdate(P6);
     } catch (e) {
     }
   };
   function trophyWear(W29, t, slot) {
-    const P5 = W29.Player;
-    if (!P5 || !Array.isArray(P5.Appearance) || typeof W29.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
+    const P6 = W29.Player;
+    if (!P6 || !Array.isArray(P6.Appearance) || typeof W29.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
     if (!t || typeof t.id !== "string" || !/^[a-z0-9-]{1,24}$/.test(t.id) || !LIVE_BY[t.design] || !DESIGNS.ink.has(t.design)) return { ok: false, why: "that isn't a trophy the farm gives" };
     const worn = trophyWorn(W29);
     if (worn[t.id]) return { ok: true, slot: worn[t.id], already: true };
     if (slot != null && !INK_SLOTS.includes(slot)) return { ok: false, why: "there's no slot by that name" };
-    slot = slot || INK_SLOTS.find((s) => !itemIn(P5, s));
+    slot = slot || INK_SLOTS.find((s) => !itemIn(P6, s));
     if (!slot) return { ok: false, full: true, why: "your four Farm Ink slots are full", slots: INK_SLOTS.map((s) => {
-      const it2 = itemIn(P5, s);
+      const it2 = itemIn(P6, s);
       return { slot: s, name: SLOT_NAMES[s], title: it2 ? TITLES["FarmInk:" + it2.Asset.Name] || it2.Asset.Name : "" };
     }) };
-    if (itemIn(P5, slot)) {
+    if (itemIn(P6, slot)) {
       try {
-        W29.InventoryRemove(P5, slot, false);
+        W29.InventoryRemove(P6, slot, false);
       } catch (e) {
         return { ok: false, why: "what's in " + SLOT_NAMES[slot] + " wouldn't come off" };
       }
     }
     try {
-      W29.InventoryWear(P5, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P5.MemberNumber, null, false);
+      W29.InventoryWear(P6, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P6.MemberNumber, null, false);
     } catch (e) {
       return { ok: false, why: "the game wouldn't take it" };
     }
-    const it = itemIn(P5, slot);
+    const it = itemIn(P6, slot);
     if (!it || it.Asset.Name !== t.design) return { ok: false, why: "the game wouldn't take it" };
     const d = LIVE_BY[t.design], v = d.auto ? autoOf(W29, d.auto) : null;
     it.Property = Object.assign({}, it.Property, { FarmInk: cleanValues(Object.assign({}, v || {}, { trophy: t.id })) });
-    roomSees(W29, P5);
+    roomSees(W29, P6);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
   function trophyOff(W29, id) {
-    const P5 = W29.Player, slot = P5 && trophyWorn(W29)[id];
+    const P6 = W29.Player, slot = P6 && trophyWorn(W29)[id];
     if (!slot) return { ok: true, already: true };
     try {
-      if (typeof W29.InventoryRemove === "function") W29.InventoryRemove(P5, slot, false);
-      else P5.Appearance = P5.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
+      if (typeof W29.InventoryRemove === "function") W29.InventoryRemove(P6, slot, false);
+      else P6.Appearance = P6.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
     } catch (e) {
       return { ok: false, why: "it wouldn't come off" };
     }
-    roomSees(W29, P5);
+    roomSees(W29, P6);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
   var SLOT_OF = { 1: "FarmInk1", 2: "FarmInk2", 3: "FarmInk3", 4: "FarmInk4", brand: BRAND_SLOT };
@@ -8243,12 +8243,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
         return out;
       });
       const keepInk = (name) => hook4(name, 0, (args, next) => {
-        const C2 = args[0], keep3 = C2 && Array.isArray(C2.Appearance) ? C2.Appearance.filter((it) => it && it.Asset && it.Asset.Group && ours(it.Asset.Group.Name)) : [];
+        const C2 = args[0], keep4 = C2 && Array.isArray(C2.Appearance) ? C2.Appearance.filter((it) => it && it.Asset && it.Asset.Group && ours(it.Asset.Group.Name)) : [];
         const r = next(args);
         try {
           let back = 0;
-          if (keep3.length && C2 && Array.isArray(C2.Appearance)) {
-            for (const it of keep3) if (!C2.Appearance.includes(it) && !itemIn(C2, it.Asset.Group.Name)) {
+          if (keep4.length && C2 && Array.isArray(C2.Appearance)) {
+            for (const it of keep4) if (!C2.Appearance.includes(it) && !itemIn(C2, it.Asset.Group.Name)) {
               C2.Appearance.push(it);
               back++;
             }
@@ -8261,11 +8261,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
       keepInk("CharacterAppearanceNaked");
       keepInk("CharacterAppearanceStripLayer");
       hook4("WardrobeFastLoad", 0, (args, next) => {
-        const C2 = args[0], keep3 = C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && Array.isArray(C2.Appearance) ? C2.Appearance.filter((it) => it && it.Asset && it.Asset.Group && isHid(it.Asset.Group.Name) && farmOf(it)) : [];
+        const C2 = args[0], keep4 = C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && Array.isArray(C2.Appearance) ? C2.Appearance.filter((it) => it && it.Asset && it.Asset.Group && isHid(it.Asset.Group.Name) && farmOf(it)) : [];
         const r = next(args);
         try {
           let back = 0;
-          for (const it of keep3) if (!itemIn(C2, it.Asset.Group.Name)) {
+          for (const it of keep4) if (!itemIn(C2, it.Asset.Group.Name)) {
             C2.Appearance.push(it);
             back++;
           }
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.98.2";
+  var VERSION = "0.99.0";
 
   // shared/species.js
   var WORDS = {
@@ -8551,9 +8551,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var noisesOf = (species) => NOISES[String(species || "").toLowerCase()] || NOISES[speciesKeyOf(species)] || NOISES.cow;
   function mooify(text3, species, share) {
     const say4 = noisesOf(species);
-    const keep3 = 1 - (typeof share === "number" ? Math.max(0, Math.min(1, share)) : 0.5);
+    const keep4 = 1 - (typeof share === "number" ? Math.max(0, Math.min(1, share)) : 0.5);
     return String(text3).replace(/[A-Za-z']{3,}/g, (w) => {
-      if (Math.random() < keep3) return w;
+      if (Math.random() < keep4) return w;
       const n = say4[Math.floor(Math.random() * say4.length)];
       return w[0] === w[0].toUpperCase() ? n[0].toUpperCase() + n.slice(1) : n;
     });
@@ -10005,7 +10005,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           const had = keptOf(MOULD.out, key3);
           if (had !== void 0) return had;
         }
-        const keep3 = (res) => {
+        const keep4 = (res) => {
           if (res) res.__mkey = hashKey(key3);
           keepIn(MOULD.out, key3, res);
           return res;
@@ -10019,7 +10019,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g2.drawImage(im, M, 0);
           g2.globalCompositeOperation = "destination-out";
           g2.drawImage(ctx5.belly.cv, ctx5.belly.dx - x + M, ctx5.belly.dy - y);
-          return keep3(c2);
+          return keep4(c2);
         }
         const ol = ctx5.outline || (ctx5.outline = outline(ctx5));
         if (!ol) return null;
@@ -10157,7 +10157,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.drawImage(im, l0, j, r0 - l0 + 1, 1, M + l1, j, r1 - l1 + 1, 1);
           if (r0 + 1 < w) g.drawImage(im, r0 + 1, j, w - r0 - 1, 1, M + r1 + 1, j, w - r0 - 1, 1);
         }
-        return keep3(changed2 ? c : false);
+        return keep4(changed2 ? c : false);
       }
       const BUDGET = host2 && host2.budget || 256e6;
       const bytesOf = (v) => {
@@ -10458,9 +10458,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         const maps = [BREAST.out, MOULD.out];
         let total = 0;
         for (const m of maps) for (const x of m.values()) total += bytesOf(x);
-        const drop2 = (keep3, cap2) => {
+        const drop2 = (keep4, cap2) => {
           if (total <= cap2) return;
-          const lists = maps.map((m) => [...m.keys()].filter((k) => !keep3 || !used2.has(storeKey(m, k))));
+          const lists = maps.map((m) => [...m.keys()].filter((k) => !keep4 || !used2.has(storeKey(m, k))));
           for (let i = 0; total > cap2 && (i < lists[0].length || i < lists[1].length); i++)
             for (let j = 0; j < 2 && total > cap2; j++) {
               const k = lists[j][i];
@@ -11366,7 +11366,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     }
                     let alpha = at;
                     if (mag > 1.15) {
-                      const w2 = Math.max(0.06, Math.min(0.5, 0.3 / mag)), P5 = [p00, p10, p01, p11];
+                      const w2 = Math.max(0.06, Math.min(0.5, 0.3 / mag)), P6 = [p00, p10, p01, p11];
                       const b00 = spb[p00 + 3] * (1 - ax) * (1 - ay), b10 = spb[p10 + 3] * ax * (1 - ay), b01 = spb[p01 + 3] * (1 - ax) * ay, b11 = spb[p11 + 3] * ax * ay, bt = b00 + b10 + b01 + b11;
                       let amin = 255, amax = 0, aEnds = 0, aN = 0;
                       for (let yy = iy - 1; yy <= iy + 2; yy++) for (let xx = ix - 1; xx <= ix + 2; xx++) {
@@ -11579,7 +11579,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                         return a[a.length >> 1];
                       });
                       const rx0 = Math.max(1, Math.round(midX - G.dx - G.ro - 30)), rx1 = Math.min(CW3 - 2, Math.round(midX + G.dx + G.ro + 30)), ry0 = Math.max(1, Math.round(uyc + G.y1)), ry1 = Math.min(CH3 - 2, Math.round(uyc + G.y3 + 90));
-                      const RW = rx1 - rx0 + 1, RH = ry1 - ry0 + 1, clean5 = new Uint8Array(RW * RH);
+                      const RW = rx1 - rx0 + 1, RH = ry1 - ry0 + 1, clean6 = new Uint8Array(RW * RH);
                       let nC = 0, sD = 0, bl = 0;
                       for (let yy = ry0; yy <= ry1; yy++) for (let xx = rx0; xx <= rx1; xx++) {
                         const p = (yy * CW3 + xx) * 4;
@@ -11588,7 +11588,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                         if (Math.abs(spL[p] / t - bn[0]) + Math.abs(spL[p + 1] / t - bn[1]) + Math.abs(spL[p + 2] / t - bn[2]) > 0.05) continue;
                         const gr = Math.abs(lum2(spL, p + 4) - lum2(spL, p - 4)) + Math.abs(lum2(spL, p + CW3 * 4) - lum2(spL, p - CW3 * 4));
                         if (gr > 9) continue;
-                        clean5[(yy - ry0) * RW + (xx - rx0)] = 1;
+                        clean6[(yy - ry0) * RW + (xx - rx0)] = 1;
                         nC++;
                         sD += Math.abs(lum2(sp, p) - lum2(spL, p));
                         bl += lum2(spL, p);
@@ -11600,7 +11600,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                       for (let yy = 0; yy < RH; yy++) {
                         let row = 0;
                         for (let xx = 0; xx < RW; xx++) {
-                          row += clean5[yy * RW + xx];
+                          row += clean6[yy * RW + xx];
                           I2[(yy + 1) * (RW + 1) + xx + 1] = I2[yy * (RW + 1) + xx + 1] + row;
                         }
                       }
@@ -11609,11 +11609,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                         return (I2[d2 * (RW + 1) + c2] - I2[b * (RW + 1) + c2] - I2[d2 * (RW + 1) + a] + I2[b * (RW + 1) + a]) / ((2 * r + 1) * (2 * r + 1));
                       };
                       const srcs = [];
-                      for (let yy = S5; yy < RH - S5; yy += 3) for (let xx = S5; xx < RW - S5; xx += 3) if (clean5[yy * RW + xx] && box3(xx, yy, S5) > 0.8) srcs.push([xx + rx0, yy + ry0]);
+                      for (let yy = S5; yy < RH - S5; yy += 3) for (let xx = S5; xx < RW - S5; xx += 3) if (clean6[yy * RW + xx] && box3(xx, yy, S5) > 0.8) srcs.push([xx + rx0, yy + ry0]);
                       if (srcs.length < 4) return null;
                       return { S: S5, spL, srcs, bn, base: bl / nC, det, cleanAt: (x2, y4) => {
                         const xx = Math.round(x2) - rx0, yy = Math.round(y4) - ry0;
-                        return xx >= 0 && yy >= 0 && xx < RW && yy < RH && clean5[yy * RW + xx] === 1;
+                        return xx >= 0 && yy >= 0 && xx < RW && yy < RH && clean6[yy * RW + xx] === 1;
                       } };
                     })();
                     if (texOf) {
@@ -11651,7 +11651,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                         let sr = 0, sg2 = 0, sb = 0, sw = 0, sw2 = 0;
                         for (const [di, dj, bwt] of [[0, 0, (1 - du) * (1 - dv)], [1, 0, du * (1 - dv)], [0, 1, (1 - du) * dv], [1, 1, du * dv]]) {
                           if (bwt <= 1e-3) continue;
-                          const P5 = pick3(ci + di, cj + dj), cx = (ci + di + 0.5) * S5, cy = (cj + dj + 0.5) * S5, sx = P5[0] + (qx - cx), sy = P5[1] + (qy - cy);
+                          const P6 = pick3(ci + di, cj + dj), cx = (ci + di + 0.5) * S5, cy = (cj + dj + 0.5) * S5, sx = P6[0] + (qx - cx), sy = P6[1] + (qy - cy);
                           if (!cleanAt(sx, sy)) continue;
                           const p = (Math.round(sy) * CW3 + Math.round(sx)) * 4;
                           sr += bwt * (sp[p] - spL[p]);
@@ -11860,14 +11860,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                   c.MX = MX;
                   c.MY = MY;
                   const g = c.getContext("2d"), ox = MX + B.rx - x, oy = MY + B.ry - y;
-                  const P5 = (sd, t) => {
+                  const P6 = (sd, t) => {
                     const p = FarmBreasts.point(S22, sd, t);
                     return [ox + p[0], oy + p[1]];
                   };
                   const arc = (sd, from, to) => {
                     g.beginPath();
                     for (let j = 0; j <= 60; j++) {
-                      const p = P5(sd, from + (to - from) * j / 60);
+                      const p = P6(sd, from + (to - from) * j / 60);
                       if (j) g.lineTo(p[0], p[1]);
                       else g.moveTo(p[0], p[1]);
                     }
@@ -11942,7 +11942,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     if (R.cross) {
                       const wd = R.cross * grow;
                       for (const sd of [-1, 1]) strap(wd, () => {
-                        const a = P5(sd, -Math.PI / 2), b = P5(-sd, Math.PI * (sd > 0 ? 0.72 : 0.28));
+                        const a = P6(sd, -Math.PI / 2), b = P6(-sd, Math.PI * (sd > 0 ? 0.72 : 0.28));
                         g.beginPath();
                         g.moveTo(a[0], a[1]);
                         g.lineTo(b[0], b[1]);
@@ -12960,7 +12960,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         }
         return { cv: c, tx: e.tx, ty: e.ty, mx: e.mx, my: e.my, ww: e.ww, wh: e.wh };
       }
-      function keep3(k, cv, where) {
+      function keep4(k, cv, where) {
         if (S4.off || typeof k !== "string") return;
         if (S4.queue.length >= 400) return;
         S4.queue.push([k, cv, where || {}]);
@@ -13088,7 +13088,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         } catch (e) {
         }
       }
-      return { take: take2, keep: keep3, learnedFor, saveLearned: saveLearned2, whenReady, ready: () => S4.ready, stats, clear, hashKey };
+      return { take: take2, keep: keep4, learnedFor, saveLearned: saveLearned2, whenReady, ready: () => S4.ready, stats, clear, hashKey };
     };
   })();
 
@@ -15530,14 +15530,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       if (!b) return false;
       const s = stamp2(b);
       if (!s) return false;
-      const P5 = BRAND_PLACES[b.place].at, x = P5[0] + b.dx + (ox || 0), y = P5[1] + b.dy + (over || 0) + (oy || 0);
+      const P6 = BRAND_PLACES[b.place].at, x = P6[0] + b.dx + (ox || 0), y = P6[1] + b.dy + (over || 0) + (oy || 0);
       const W0 = g.canvas.width, H0 = g.canvas.height;
       const t = document.createElement("canvas");
       t.width = W0;
       t.height = H0;
       const tg = t.getContext("2d");
       tg.translate(x, y);
-      tg.rotate((P5[2] + b.angle) * Math.PI / 180);
+      tg.rotate((P6[2] + b.angle) * Math.PI / 180);
       if (b.flip) tg.scale(-1, 1);
       tg.drawImage(s, -s.width / 2, -s.height / 2);
       tg.setTransform(1, 0, 0, 1, 0, 0);
@@ -16125,10 +16125,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (!(W8.Player && W8.Player.MemberNumber === BOT_MEMBER)) return 0;
     if (W8.CurrentScreen !== "ChatRoom" || !W8.ChatRoomData || !Array.isArray(W8.Character) || typeof W8.CharacterDelete !== "function") return 0;
     const here2 = new Set((W8.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
-    const keep3 = new Set([W8.Player, W8.InformationSheetSelection, W8.CurrentCharacter].filter(Boolean));
+    const keep4 = new Set([W8.Player, W8.InformationSheetSelection, W8.CurrentCharacter].filter(Boolean));
     let n = 0;
     for (const C2 of W8.Character.slice()) {
-      if (!isOnline(C2) || keep3.has(C2)) continue;
+      if (!isOnline(C2) || keep4.has(C2)) continue;
       const mn = C2.MemberNumber;
       if (here2.has(mn)) {
         missing.delete(mn);
@@ -16613,9 +16613,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         add2("bitmap", 1);
       });
       for (const G of [W12.WebGLRenderingContext, W12.WebGL2RenderingContext]) {
-        const P5 = G && G.prototype;
-        if (!P5) continue;
-        wrapMethod(P5, "texImage2D", function(...a) {
+        const P6 = G && G.prototype;
+        if (!P6) continue;
+        wrapMethod(P6, "texImage2D", function(...a) {
           C.tex++;
           const s = a[a.length - 1];
           const w = s && (s.width || s.videoWidth) || a[3] || 0, h2 = s && (s.height || s.videoHeight) || a[4] || 0;
@@ -19224,11 +19224,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       return norm(seamless(a, secs(20)), 0.55);
     }
     if (kind === "drone") {
-      const L = 12, n = secs(L), a = new Float32Array(n), P5 = [[110, 1, 1], [165, 0.55, 2], [220, 0.45, 3], [330, 0.18, 1], [440, 0.08, 2]];
+      const L = 12, n = secs(L), a = new Float32Array(n), P6 = [[110, 1, 1], [165, 0.55, 2], [220, 0.45, 3], [330, 0.18, 1], [440, 0.08, 2]];
       for (let i = 0; i < n; i++) {
         const t = i / sr;
         let v = 0;
-        for (const [f, amp, m] of P5) v += amp * (0.75 + 0.25 * Math.sin(TAU * m * t / L)) * Math.sin(TAU * f * t);
+        for (const [f, amp, m] of P6) v += amp * (0.75 + 0.25 * Math.sin(TAU * m * t / L)) * Math.sin(TAU * f * t);
         a[i] = v;
       }
       return norm(a, 0.45);
@@ -19257,10 +19257,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       return norm(seamless(a, secs(16)), 0.45);
     }
     if (kind === "bell:cow") {
-      const P5 = [];
-      for (const f of [562, 845]) for (const [h2, lv] of [[1, 1], [3, 0.33], [5, 0.18]]) P5.push([f * h2, lv * (f === 562 ? 1 : 0.8), 0.16 / Math.sqrt(h2)]);
-      P5.push([280, 0.5, 0.07]);
-      return norm(lowpass(bell2(1.6, P5, 2e-3), 6e3), 0.8);
+      const P6 = [];
+      for (const f of [562, 845]) for (const [h2, lv] of [[1, 1], [3, 0.33], [5, 0.18]]) P6.push([f * h2, lv * (f === 562 ? 1 : 0.8), 0.16 / Math.sqrt(h2)]);
+      P6.push([280, 0.5, 0.07]);
+      return norm(lowpass(bell2(1.6, P6, 2e-3), 6e3), 0.8);
     }
     if (kind === "bell:small") {
       const f = 2093;
@@ -19589,12 +19589,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     setInterval(tick2, 5e3);
   }
   var H = () => {
-    const P5 = W15.Player && W15.Player.LSCG;
-    return P5 && P5.HypnoModule || null;
+    const P6 = W15.Player && W15.Player.LSCG;
+    return P6 && P6.HypnoModule || null;
   };
   function lscgHypnoOn() {
-    const P5 = W15.Player && W15.Player.LSCG, h2 = H();
-    return !!(LA && h2 && h2.enabled && !(P5.GlobalModule && P5.GlobalModule.enabled === false));
+    const P6 = W15.Player && W15.Player.LSCG, h2 = H();
+    return !!(LA && h2 && h2.enabled && !(P6.GlobalModule && P6.GlobalModule.enabled === false));
   }
   function granted(scope) {
     try {
@@ -20269,8 +20269,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }
   }
   var myName = () => {
-    const P5 = W15.Player || {};
-    return String(P5.Nickname || P5.Name || "Someone");
+    const P6 = W15.Player || {};
+    return String(P6.Nickname || P6.Name || "Someone");
   };
   function emote(text3) {
     try {
@@ -20346,11 +20346,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function heard(data, sender) {
     if (!T.farm.length || lscgHypnoOn() || T.pending) return;
     if (!data || data.Type !== "Chat" && data.Type !== "Whisper") return;
-    const P5 = W15.Player;
-    if (!P5 || !sender || sender.MemberNumber === P5.MemberNumber) return;
+    const P6 = W15.Player;
+    if (!P6 || !sender || sender.MemberNumber === P6.MemberNumber) return;
     const text3 = String(data.Content || "");
     if (!text3 || /^\s*\(/.test(text3)) return;
-    if (typeof W15.ServerChatRoomGetAllowItem === "function" && !W15.ServerChatRoomGetAllowItem(sender, P5)) return;
+    if (typeof W15.ServerChatRoomGetAllowItem === "function" && !W15.ServerChatRoomGetAllowItem(sender, P6)) return;
     if (typeof W15.ChatRoomMapViewIsActive === "function" && W15.ChatRoomMapViewIsActive() && sender.MapData && typeof W15.ChatRoomMapViewCharacterIsHearable === "function" && !W15.ChatRoomMapViewCharacterIsHearable(sender)) return;
     const s = T.farm.find((x) => phraseIn(text3, x.trigger));
     if (!s) return;
@@ -20423,18 +20423,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   var charOf3 = (mn) => (W15.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
   function doOne(ins, p) {
-    const P5 = W15.Player, a = ins.arguments || {}, me5 = myName();
+    const P6 = W15.Player, a = ins.arguments || {}, me5 = myName();
     switch (ins.type) {
       case "Orgasm":
         if (T.denyUntil > Date.now()) {
           ctx.toChat("\u{1F300} It rushes right up to the edge\u2026 and the denial holds.", "#a67fd4", true);
           break;
         }
-        if (P5.ArousalSettings) {
-          P5.ArousalSettings.Progress = 100;
-          P5.ArousalSettings.OrgasmTimer = (Number(W15.CurrentTime) || Date.now()) - 1;
+        if (P6.ArousalSettings) {
+          P6.ArousalSettings.Progress = 100;
+          P6.ArousalSettings.OrgasmTimer = (Number(W15.CurrentTime) || Date.now()) - 1;
         }
-        if (typeof W15.ActivityOrgasmPrepare === "function") W15.ActivityOrgasmPrepare(P5);
+        if (typeof W15.ActivityOrgasmPrepare === "function") W15.ActivityOrgasmPrepare(P6);
         emote(me5 + " gasps as it all rushes over them at once.");
         break;
       case "Denial":
@@ -20502,20 +20502,20 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }
   }
   function pose(sel, quiet) {
-    const P5 = W15.Player;
+    const P6 = W15.Player;
     if (!sel || typeof W15.PoseSetActive !== "function") return;
-    const can = (c) => typeof W15.PoseCategoryAvailable !== "function" || W15.PoseCategoryAvailable(P5, c);
+    const can = (c) => typeof W15.PoseCategoryAvailable !== "function" || W15.PoseCategoryAvailable(P6, c);
     let blocked = false;
     if (sel.full) {
-      if (can("BodyFull")) W15.PoseSetActive(P5, sel.full);
+      if (can("BodyFull")) W15.PoseSetActive(P6, sel.full);
       else blocked = true;
     } else {
       if (sel.lower) {
-        if (can("BodyLower")) W15.PoseSetActive(P5, sel.lower);
+        if (can("BodyLower")) W15.PoseSetActive(P6, sel.lower);
         else blocked = true;
       }
       if (sel.upper) {
-        if (can("BodyUpper")) W15.PoseSetActive(P5, sel.upper);
+        if (can("BodyUpper")) W15.PoseSetActive(P6, sel.upper);
         else blocked = true;
       }
     }
@@ -20524,23 +20524,23 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       return false;
     }
     try {
-      W15.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P5.ActivePose });
-      if (typeof W15.CharacterLoadCanvas === "function") W15.CharacterLoadCanvas(P5);
+      W15.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P6.ActivePose });
+      if (typeof W15.CharacterLoadCanvas === "function") W15.CharacterLoadCanvas(P6);
     } catch (e) {
     }
     if (!quiet) emote(myName() + " sinks into it without a thought.");
     return true;
   }
   function strip(sel) {
-    const P5 = W15.Player;
+    const P6 = W15.Player;
     if (!sel || typeof W15.InventoryRemove !== "function" || typeof W15.InventoryGet !== "function") return;
-    if (typeof P5.CanChangeOwnClothes === "function" && !P5.CanChangeOwnClothes()) {
+    if (typeof P6.CanChangeOwnClothes === "function" && !P6.CanChangeOwnClothes()) {
       ctx.toChat("\u{1F300} Your hands can't get at your clothes, so that part slides off you.", "#a67fd4", true);
       return;
     }
-    const cloth = (W15.AssetGroup || []).filter((g) => g && g.Family === P5.AssetFamily && g.Category === "Appearance" && g.AllowCustomize && g.Clothing).map((g) => g.Name);
+    const cloth = (W15.AssetGroup || []).filter((g) => g && g.Family === P6.AssetFamily && g.Category === "Appearance" && g.AllowCustomize && g.Clothing).map((g) => g.Name);
     const worn = (g) => {
-      const it = W15.InventoryGet(P5, g);
+      const it = W15.InventoryGet(P6, g);
       return it && !(it.Property && it.Property.LockedBy);
     };
     let groups2 = sel.all ? cloth : sel.random ? (() => {
@@ -20552,28 +20552,28 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       ctx.toChat("\u{1F300} Nothin' left there to take off.", "#a67fd4", true);
       return;
     }
-    for (const g of groups2) W15.InventoryRemove(P5, g, false);
+    for (const g of groups2) W15.InventoryRemove(P6, g, false);
     try {
-      if (typeof W15.ChatRoomCharacterUpdate === "function") W15.ChatRoomCharacterUpdate(P5);
+      if (typeof W15.ChatRoomCharacterUpdate === "function") W15.ChatRoomCharacterUpdate(P6);
     } catch (e) {
     }
     emote(myName() + " starts takin' their clothes off without a word.");
   }
   function activity(a, p) {
-    const P5 = W15.Player, sel = a.selection || {};
-    let target2 = a.self ? P5 : a.speakerOnly ? charOf3(p.by) : null;
+    const P6 = W15.Player, sel = a.selection || {};
+    let target2 = a.self ? P6 : a.speakerOnly ? charOf3(p.by) : null;
     if (!target2 && p.after) {
       const w = p.after.toLowerCase();
-      target2 = (W15.ChatRoomCharacter || []).find((c) => c && c !== P5 && [c.Nickname, c.Name].some((n) => n && w.startsWith(String(n).toLowerCase()))) || null;
+      target2 = (W15.ChatRoomCharacter || []).find((c) => c && c !== P6 && [c.Nickname, c.Name].some((n) => n && w.startsWith(String(n).toLowerCase()))) || null;
     }
     if (!target2) target2 = charOf3(p.by);
     const group = (W15.AssetGroup || []).find((g) => g && g.Name === sel.group);
     const fail = (why) => ctx.toChat("\u{1F300} Somethin' stops you (" + why + "), so that part slides off you.", "#a67fd4", true);
     if (!target2 || !group || typeof W15.ActivityAllowedForGroup !== "function" || typeof W15.ActivityRun !== "function") return fail(!target2 ? "nobody to do it to" : "the game can't do that one");
-    if (typeof W15.ServerChatRoomGetAllowItem === "function" && !W15.ServerChatRoomGetAllowItem(P5, target2)) return fail("you may not touch them");
+    if (typeof W15.ServerChatRoomGetAllowItem === "function" && !W15.ServerChatRoomGetAllowItem(P6, target2)) return fail("you may not touch them");
     const it = (W15.ActivityAllowedForGroup(target2, group.Name) || []).find((x) => x && !x.Blocked && x.Activity && x.Activity.Name === sel.name);
     if (!it) return fail("not somethin' that can be done there right now");
-    W15.ActivityRun(P5, target2, group, { Activity: it.Activity, Group: group.Name, Item: it.Item }, true);
+    W15.ActivityRun(P6, target2, group, { Activity: it.Activity, Group: group.Name, Item: it.Item }, true);
   }
   function farmInstructions() {
     const reg = (d) => {
@@ -20804,8 +20804,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       T.narrowKey = "";
       return;
     }
-    const keep3 = [W15.Player && W15.Player.MemberNumber, BOT_MEMBER, T.me.herd, T.narrowBy, T.session && T.session.by].map(Number).filter((x) => x > 0);
-    const key3 = Array.from(new Set(keep3)).join(",");
+    const keep4 = [W15.Player && W15.Player.MemberNumber, BOT_MEMBER, T.me.herd, T.narrowBy, T.session && T.session.by].map(Number).filter((x) => x > 0);
+    const key3 = Array.from(new Set(keep4)).join(",");
     if (s && T.narrowKey === key3) return;
     T.narrowKey = key3;
     const not = key3.split(",").map((m) => ':not([data-sender="' + m + '"])').join("") + ":not(.fhc-ooc)";
@@ -21589,11 +21589,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   function sessionSteps(plan, opts) {
     opts = opts || {};
-    const rng2 = opts.rng || Math.random, keep3 = opts.keep || (() => true);
+    const rng2 = opts.rng || Math.random, keep4 = opts.keep || (() => true);
     const out = [];
     for (const b of plan.blocks) {
       const L = b.labels || {};
-      let lines = b.lines.filter((l) => !l.text || keep3(l.text));
+      let lines = b.lines.filter((l) => !l.text || keep4(l.text));
       if (L.pick && lines.length > L.pick) {
         const idx = shuffle(lines.map((x, i) => i), rng2).slice(0, L.pick).sort((a, c) => a - c);
         lines = idx.map((i) => lines[i]);
@@ -23095,30 +23095,30 @@ wake: any
   function normTuning(t) {
     t = t && typeof t === "object" ? t : {};
     const list2 = (a, n, len) => (Array.isArray(a) ? a : String(a || "").split(",")).map((x) => str(x, len)).filter(Boolean).slice(0, n);
-    const out = base(t, list2), D = LOOK_DEFAULTS, keep3 = (k, v) => {
+    const out = base(t, list2), D = LOOK_DEFAULTS, keep4 = (k, v) => {
       if (JSON.stringify(v) !== JSON.stringify(D[k])) out[k] = v;
     };
-    keep3("spiral", SPIRALS.includes(t.spiral) ? t.spiral : D.spiral);
-    keep3("spin", SPINS.includes(t.spin) ? t.spin : D.spin);
-    keep3("place", PLACES.includes(t.place) ? t.place : D.place);
-    keep3("spOp", Math.round(clamp2(t.spOp, 0.1, 0.7, D.spOp) * 100) / 100);
-    keep3("breathe", t.breathe === void 0 ? D.breathe : !!t.breathe);
-    keep3("drift", t.drift === void 0 ? D.drift : !!t.drift);
-    keep3("chat", t.chat === void 0 ? D.chat : CHAT_FX.filter((x) => (Array.isArray(t.chat) ? t.chat : []).includes(x)));
-    keep3("lines", str(t.lines, 80));
-    keep3("linesNeed", out.lines ? Math.round(clamp2(t.linesNeed, 0, 20, 0)) : 0);
-    keep3("linesLock", !!(out.lines && t.linesLock));
-    keep3("fx", FX.filter((x) => (Array.isArray(t.fx) ? t.fx : []).includes(x)));
-    keep3("pet", petName(t.pet));
-    keep3("sink", !!t.sink);
-    keep3("feed", FEEDS.includes(t.feed) ? t.feed : "");
-    keep3("sound", VISOR_SOUNDS.includes(t.sound) ? t.sound : "");
-    keep3("bell", VISOR_BELLS.includes(t.bell) ? t.bell : "");
-    keep3("sugg", visorSugg(t.sugg));
+    keep4("spiral", SPIRALS.includes(t.spiral) ? t.spiral : D.spiral);
+    keep4("spin", SPINS.includes(t.spin) ? t.spin : D.spin);
+    keep4("place", PLACES.includes(t.place) ? t.place : D.place);
+    keep4("spOp", Math.round(clamp2(t.spOp, 0.1, 0.7, D.spOp) * 100) / 100);
+    keep4("breathe", t.breathe === void 0 ? D.breathe : !!t.breathe);
+    keep4("drift", t.drift === void 0 ? D.drift : !!t.drift);
+    keep4("chat", t.chat === void 0 ? D.chat : CHAT_FX.filter((x) => (Array.isArray(t.chat) ? t.chat : []).includes(x)));
+    keep4("lines", str(t.lines, 80));
+    keep4("linesNeed", out.lines ? Math.round(clamp2(t.linesNeed, 0, 20, 0)) : 0);
+    keep4("linesLock", !!(out.lines && t.linesLock));
+    keep4("fx", FX.filter((x) => (Array.isArray(t.fx) ? t.fx : []).includes(x)));
+    keep4("pet", petName(t.pet));
+    keep4("sink", !!t.sink);
+    keep4("feed", FEEDS.includes(t.feed) ? t.feed : "");
+    keep4("sound", VISOR_SOUNDS.includes(t.sound) ? t.sound : "");
+    keep4("bell", VISOR_BELLS.includes(t.bell) ? t.bell : "");
+    keep4("sugg", visorSugg(t.sugg));
     const films = (Array.isArray(t.films) ? t.films : []).filter(isFilm).slice(0, MAX_FILMS), th = !!t.theater && films.length > 0;
-    keep3("theater", th);
-    keep3("films", th ? films : []);
-    keep3("theaterFx", th && !!t.theaterFx);
+    keep4("theater", th);
+    keep4("films", th ? films : []);
+    keep4("theaterFx", th && !!t.theaterFx);
     if (th && !out.theaterFx) out.need = 0;
     return out;
   }
@@ -23580,9 +23580,9 @@ wake: any
   var library = () => V.lib || (V.lib = parseLibrary(STARTER), V.listFrom = "the starter library", V.lib);
   var visorSessions = () => library().blocks.filter((b) => b.kind === "session" && !b.bad && b.labels.visor).map((b) => ({ name: b.name, level: b.labels.level && b.labels.level.length ? b.labels.level : LEVELS }));
   function wornVisor() {
-    const P5 = W18.Player;
-    if (!P5 || !Array.isArray(P5.Appearance)) return null;
-    for (const it of P5.Appearance) {
+    const P6 = W18.Player;
+    if (!P6 || !Array.isArray(P6.Appearance)) return null;
+    for (const it of P6.Appearance) {
       const c = it && it.Craft, code = c && codeIn(c.Description);
       if (code) return { code, crafter: Number(c.MemberNumber) || 0, item: String(c.Name || it.Asset && it.Asset.Name || "visor").slice(0, 40) };
     }
@@ -24279,17 +24279,17 @@ wake: any
     }
   };
   function visorReady(on3, prefs2, set2, locked2) {
-    const P5 = prefs2 || {}, isLocked = locked2 || (() => false);
+    const P6 = prefs2 || {}, isLocked = locked2 || (() => false);
     if (on3) {
-      const had = { mute: filmMuted() ? 1 : 0, filmVol: P5.filmVol == null ? null : P5.filmVol };
-      for (const k of Object.keys(READY_PREFS)) had[k] = P5[k] == null ? null : P5[k];
+      const had = { mute: filmMuted() ? 1 : 0, filmVol: P6.filmVol == null ? null : P6.filmVol };
+      for (const k of Object.keys(READY_PREFS)) had[k] = P6[k] == null ? null : P6[k];
       try {
         LS.setItem(READY_KEY, JSON.stringify(had));
         LS.removeItem(MUTE_KEY);
       } catch (e) {
       }
-      for (const [k, v] of Object.entries(READY_PREFS)) if (!!P5[k] !== v && !isLocked(k)) set2(k, v);
-      const fv = P5.filmVol == null ? FILM_VOL_DEFAULT : Number(P5.filmVol);
+      for (const [k, v] of Object.entries(READY_PREFS)) if (!!P6[k] !== v && !isLocked(k)) set2(k, v);
+      const fv = P6.filmVol == null ? FILM_VOL_DEFAULT : Number(P6.filmVol);
       if (!(fv >= 30)) set2("filmVol", FILM_VOL_DEFAULT);
       if (V.filmBlocked) {
         V.filmBlocked = false;
@@ -24307,8 +24307,8 @@ wake: any
       } catch (e) {
       }
       if (had && typeof had === "object") {
-        for (const [k, v] of Object.entries(READY_PREFS)) if (k in had && !!P5[k] === v && !!had[k] !== v && !isLocked(k)) set2(k, had[k] == null ? void 0 : had[k]);
-        if (had.filmVol != null && Number(P5.filmVol) === FILM_VOL_DEFAULT) set2("filmVol", had.filmVol);
+        for (const [k, v] of Object.entries(READY_PREFS)) if (k in had && !!P6[k] === v && !!had[k] !== v && !isLocked(k)) set2(k, had[k] == null ? void 0 : had[k]);
+        if (had.filmVol != null && Number(P6.filmVol) === FILM_VOL_DEFAULT) set2("filmVol", had.filmVol);
         if (had.mute) {
           try {
             LS.setItem(MUTE_KEY, "1");
@@ -25145,9 +25145,9 @@ wake: any
   }
   var animal = () => tranceState.me && tranceState.me.animal || "animal";
   function words() {
-    const me5 = tranceState.me || {}, P5 = W18.Player || {}, a = animal();
+    const me5 = tranceState.me || {}, P6 = W18.Player || {}, a = animal();
     return {
-      name: String(V.name && V.name.pet || P5.Nickname || P5.Name || "sugar"),
+      name: String(V.name && V.name.pet || P6.Nickname || P6.Name || "sugar"),
       animal: a,
       sound: me5.sound || "mmh",
       body: "body",
@@ -25476,7 +25476,7 @@ wake: any
   ];
   var EMOTE_HERD = ["{n} and the others in the same visors sway together, breathin' as one.", "{n} stands with the rest of their visored herd, all of them slack and quiet, all of them glowin' pink."];
   function roomEmote() {
-    const P5 = W18.Player || {}, n = String(P5.Nickname || P5.Name || "Somebody");
+    const P6 = W18.Player || {}, n = String(P6.Nickname || P6.Name || "Somebody");
     const pool = herdMates().length && leaderOf() === myMn() ? EMOTE_HERD : V.depth >= 0.4 ? EMOTE_DEEP : EMOTE_LIGHT;
     const line3 = pick(pool).replace(/\{n\}/g, n).replace(/\b(snap)(s)\b/gi, "$1\u2060$2");
     try {
@@ -25896,18 +25896,18 @@ wake: any
   var deeper = (a, b) => LEVELS_IN.indexOf(b) > LEVELS_IN.indexOf(a || "") ? b : a || "";
   var HOLD_H = { "": 1, fun: 1, deep: 24 };
   function nameOn() {
-    const L = look2(), P5 = W18.Player;
-    if (!L.pet || !P5 || V.nameBack === V.on.code) return;
-    if (!V.name || V.name.pet !== L.pet) V.name = { pet: L.pet, old: V.name ? V.name.old : String(P5.Nickname || ""), level: "" };
+    const L = look2(), P6 = W18.Player;
+    if (!L.pet || !P6 || V.nameBack === V.on.code) return;
+    if (!V.name || V.name.pet !== L.pet) V.name = { pet: L.pet, old: V.name ? V.name.old : String(P6.Nickname || ""), level: "" };
     Object.assign(V.name, { code: V.on.code, crafter: V.on.crafter, until: 0, perm: false });
     keepName();
     if (V.name.held) return;
     if (setNick(L.pet)) ctx2.toChat("\u{1F300} Your name's " + L.pet + " now. Anybody who says it takes you down.", "#a67fd4", true);
   }
   function setNick(n) {
-    const P5 = W18.Player;
-    if (!P5) return false;
-    if (String(P5.Nickname || "") === n) return true;
+    const P6 = W18.Player;
+    if (!P6) return false;
+    if (String(P6.Nickname || "") === n) return true;
     const pet = !!(V.name && n === V.name.pet);
     if (pet) {
       const rule = nameRule();
@@ -25922,7 +25922,7 @@ wake: any
     }
     let r = null;
     try {
-      r = W18.CharacterSetNickname(P5, n);
+      r = W18.CharacterSetNickname(P6, n);
     } catch (e) {
       r = "error";
     }
@@ -25959,8 +25959,8 @@ wake: any
     keepName();
   }
   function nameTick() {
-    const n = V.name, P5 = W18.Player;
-    if (!n || !P5) return;
+    const n = V.name, P6 = W18.Player;
+    if (!n || !P6) return;
     const now2 = Date.now(), wearing = !!(V.on && V.on.code === n.code);
     if (!wearing && !n.perm && !n.until) {
       nameAfter({ code: n.code, t: V.cache[n.code] || {}, deepest: "" });
@@ -25970,7 +25970,7 @@ wake: any
       giveName("\u{1F300} " + n.pet + " slips off you, and your own name comes back.");
       return;
     }
-    if (n.failed || String(P5.Nickname || "") === n.pet) return;
+    if (n.failed || String(P6.Nickname || "") === n.pet) return;
     const fast2 = !!n.setAt && now2 - n.setAt < NAME_FAST_MS;
     if (fast2 && bcpOn()) {
       failName("a BC+ rule keeps your name", true);
@@ -27444,6 +27444,7 @@ wake: any
   }
   var BODY_BITS = /^(HairAccessory\d|TailStraps|Wings)$/;
   var STRIP_PART = { lower: ["ClothLower", "Panties", "SuitLower", "Suit", "Cloth", "ClothOuter"], top: ["Cloth", "Bra", "Suit", "ClothOuter"] };
+  var slotBase = (g) => String(g || "").replace(/_SCE$/, "");
   var keptClothes = () => {
     try {
       const v = JSON.parse(LS.getItem(STRIP_KEY));
@@ -27465,7 +27466,7 @@ wake: any
     const mem = load4();
     const next = cur.filter((b) => {
       const g = groupOf(b.Group);
-      return !(g && g.Clothing) || only && !only.includes(b.Group) || stuck.has(b.Group) || BODY_BITS.test(b.Group) || b.Name === "BodyWritings" || b.Name === "Splatters" || b.Group === TREATISE.group;
+      return !(g && g.Clothing) || only && !only.includes(slotBase(b.Group)) || stuck.has(b.Group) || BODY_BITS.test(b.Group) || b.Name === "BodyWritings" || b.Name === "Splatters" || b.Group === TREATISE.group;
     });
     if (next.length === cur.length) return { ok: false, why: "nothin' to take off" };
     commit(next);
@@ -27523,18 +27524,48 @@ wake: any
     return c;
   }
   var commit2 = (bundle3) => commitLook(bundle3);
-  function captureOutfit() {
+  var SCE_INSTALL = "https://proudkiller0015.github.io/sce/install.html";
+  var assetOf = (it) => {
+    try {
+      return typeof window.AssetGet === "function" ? window.AssetGet(P3().AssetFamily || "Female3DCG", it.Group, it.Name) : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  var known2 = (it) => !!(it && it.Group && it.Name && groupOf2(it.Group) && assetOf(it));
+  function sceOwn(b) {
+    const S4 = window.SCE;
+    if (!S4 || !S4.pieces || typeof S4.pieces.has !== "function") return false;
+    return S4.pieces.has(b.Group + "/" + b.Name) || !!(S4.slots && typeof S4.slots.has === "function" && S4.slots.has(b.Group));
+  }
+  var sceLike = (b) => /_SCE$/.test(String(b.Group || "")) || /^Slime[A-Z]/.test(String(b.Name || ""));
+  var needOf2 = (miss) => ({ need: miss.length, needSce: miss.filter(sceLike).length });
+  function outfitNeeds(data) {
+    let items = [];
+    try {
+      items = (JSON.parse(window.LZString.decompressFromBase64(String(data)) || "null") || {}).items || [];
+    } catch (e) {
+      return needOf2([]);
+    }
+    return needOf2(items.filter((it) => it && !known2(it)));
+  }
+  function captureOutfit(opts) {
+    const skip = opts && typeof opts.skip === "function" ? opts.skip : null;
     const items = [];
-    let locks = 0;
+    let locks = 0, left2 = 0;
     for (const it of P3().Appearance) {
       const g = it.Asset && it.Asset.Group;
       if (!g || !(isClothes(g) || isItem(g))) continue;
       const b = window.ServerBundledItemFromAppearanceItem(it);
+      if (skip && skip(b)) {
+        left2++;
+        continue;
+      }
       const locked2 = !!(it.Property && it.Property.LockedBy);
       if (locked2) locks++;
       items.push(Object.assign({}, b, { Property: unlocked(b.Property), locked: locked2 }));
     }
-    return { data: window.LZString.compressToBase64(JSON.stringify({ v: 1, items })), items: items.length, locks };
+    return { data: window.LZString.compressToBase64(JSON.stringify({ v: 1, items })), items: items.length, locks, left: left2 };
   }
   function canLock(it) {
     try {
@@ -27547,20 +27578,21 @@ wake: any
       return false;
     }
   }
-  function wearOutfit(data, keys) {
+  function wearOutfit(data, keys, opts) {
     const outfit = JSON.parse(window.LZString.decompressFromBase64(String(data)) || "null");
     if (!outfit || !Array.isArray(outfit.items)) return { ok: false, why: "that outfit didn't come through right" };
     const cur = window.ServerAppearanceBundle(P3().Appearance), stuck = lockedGroups2();
-    const mine4 = new Set(outfit.items.map((i) => i.Group));
+    const usable = outfit.items.filter(known2), miss = outfit.items.filter((it) => it && !known2(it));
+    const mine4 = new Set(usable.map((i) => i.Group)), theirs = new Set(miss.map((i) => i.Group).filter((g) => !mine4.has(g)));
     const next = cur.filter((b) => {
       if (stuck.has(b.Group)) return true;
       const g = groupOf2(b.Group);
-      if (isClothes(g)) return BODY_BITS.test(b.Group) && !mine4.has(b.Group);
+      if (isClothes(g)) return BODY_BITS.test(b.Group) && !mine4.has(b.Group) || theirs.has(b.Group);
       return !mine4.has(b.Group);
     });
     let worn = 0, locks = 0, skipped2 = 0;
     const added = [];
-    for (const it of outfit.items) {
+    for (const it of usable) {
       const g = groupOf2(it.Group);
       if (!g || !(isClothes(g) || isItem(g))) continue;
       if (stuck.has(it.Group)) {
@@ -27577,12 +27609,12 @@ wake: any
       worn++;
       if (isItem(g)) added.push(it.Group);
     }
-    try {
+    if (!(opts && opts.noBackup)) try {
       LS.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now(), bundle: cur, added }));
     } catch (e) {
     }
     commit2(next);
-    return { ok: true, worn, locks, skipped: skipped2 };
+    return Object.assign({ ok: true, worn, locks, skipped: skipped2 }, needOf2(miss));
   }
   function topUpOutfit(data, keys, groups2) {
     const outfit = JSON.parse(window.LZString.decompressFromBase64(String(data)) || "null");
@@ -27592,7 +27624,7 @@ wake: any
     let worn = 0, locks = 0;
     for (const it of outfit.items) {
       const g = groupOf2(it.Group);
-      if (!g || !(isClothes(g) || isItem(g)) || have.has(it.Group) || only.size && !only.has(it.Group)) continue;
+      if (!g || !(isClothes(g) || isItem(g)) || have.has(it.Group) || only.size && !only.has(it.Group) || !assetOf(it)) continue;
       const b = { Group: it.Group, Name: it.Name, Color: it.Color, Difficulty: it.Difficulty, Craft: it.Craft, Property: unlocked(it.Property) };
       if ((it.locked || canLock(it)) && keys && keys.length) {
         b.Property.Effect = (b.Property.Effect || []).concat(["Lock"]);
@@ -27706,8 +27738,8 @@ wake: any
     return Object.assign(p, settingOf(it.Asset, it.Property && it.Property.TypeRecord));
   }
   function outfitKit() {
-    const P5 = W19.Player, out = [], seen3 = /* @__PURE__ */ new Set();
-    for (const it of P5 && Array.isArray(P5.Appearance) ? P5.Appearance : []) {
+    const P6 = W19.Player, out = [], seen3 = /* @__PURE__ */ new Set();
+    for (const it of P6 && Array.isArray(P6.Appearance) ? P6.Appearance : []) {
       const p = pieceOf(it);
       if (!p || seen3.has(p.slot)) continue;
       seen3.add(p.slot);
@@ -27981,7 +28013,7 @@ wake: any
     }
   };
   function setupLines(prefs2) {
-    const P5 = prefs2 || {}, out = [], add3 = (s, t2, fix) => out.push(fix ? { s, t: t2, fix } : { s, t: t2 });
+    const P6 = prefs2 || {}, out = [], add3 = (s, t2, fix) => out.push(fix ? { s, t: t2, fix } : { s, t: t2 });
     const u = updateState();
     for (const sc of u.installed) {
       const b = u.behind.find((x) => x.file === sc.file);
@@ -27998,9 +28030,9 @@ wake: any
     else if (ap === "") add3("ok", "Your browser lets a film's sound start on its own.");
     else add3("info", "If a film ever starts silent with its \u{1F50A} glowin', one click on it lets the sound in.");
     if (filmMuted()) add3("warn", "Films are muted for you: the \u{1F50A} on a theater visor, or \u{1F3AC} Ready for visors and films, unmutes them.");
-    const fv = P5.filmVol == null ? FILM_VOL_DEFAULT : Number(P5.filmVol);
+    const fv = P6.filmVol == null ? FILM_VOL_DEFAULT : Number(P6.filmVol);
     if (fv < 30) add3("warn", "Films play at " + fv + "%: raise it on Settings \u203A Gear and marks.");
-    const off2 = Object.keys(READY_PREFS).filter((k) => !!P5[k] !== READY_PREFS[k]);
+    const off2 = Object.keys(READY_PREFS).filter((k) => !!P6[k] !== READY_PREFS[k]);
     const held2 = off2.filter((k) => prefLocked(k)), loose = off2.filter((k) => !prefLocked(k));
     if (loose.length) add3("warn", "Off for you: " + loose.map((k) => READY_WORDS[k] || k).join(", ") + ". Settings \u203A Gear and marks: \u{1F3AC} Ready for visors and films turns them all on.");
     else if (!held2.length) add3("ok", "Visors and films: all their switches are on" + (visorReadyOn() ? " (\u{1F3AC} Ready for visors and films)." : "."));
@@ -28111,13 +28143,65 @@ wake: any
         h("div", { style: { marginTop: "6px" } }, ["female", "male", "futa", "femboy", "nonbinary"].map((g) => h("button", { type: "button", class: "fhc-pill" + (s.gender === g ? " on" : ""), onclick: () => ctx5.send("gender " + g) }, g))),
         farmSwitches(ctx5, pick2("ownoutfit"))
       ) : null,
-      card(
-        title("\u{1F457} Farm outfit"),
-        muted("Dress me puts back on the outfit your record calls for (your species and gender, or your uniform while you're clocked in), in case it's come off or been changed."),
-        btn("Dress me", () => ctx5.send("dressme"), true),
-        ctx5.api.hasBackup && ctx5.api.hasBackup() ? h("div", null, muted("Your own clothes are kept on this computer."), btn("Change back into my own clothes", () => ctx5.api.back && ctx5.api.back())) : null
-      )
+      outfitsCard(ctx5)
     ];
+  }
+  function outfitsCard(ctx5) {
+    const a = ctx5.api, ui = ctx5.ui, o = a.looks ? a.looks() : { looks: [], dress: -1 }, max = a.looksMax || 3;
+    const where = a.lookWhere ? a.lookWhere() : "account", name = String(ui.lookName || "").trim();
+    const row = (l, i) => h(
+      "div",
+      { class: "fhc-box", style: { padding: "8px", marginTop: "6px", borderColor: o.dress === i ? "var(--fh-good)" : "var(--fh-line)" } },
+      h(
+        "div",
+        { class: "fhc-kv", style: { borderBottom: "none", padding: "0" } },
+        h("b", null, l.name),
+        chip(l.items + " piece" + (l.items === 1 ? "" : "s") + (o.dress === i ? " \xB7 Dress me" : ""), o.dress === i ? "good" : void 0)
+      ),
+      h(
+        "div",
+        { style: { marginTop: "6px" } },
+        btn("Wear", () => {
+          a.lookWear(i);
+          ctx5.setUi({});
+        }, true),
+        btn(o.dress === i ? "Untick for Dress me" : "Tick for Dress me", () => {
+          a.lookDress(i);
+          ctx5.setUi({});
+        }),
+        btn(name ? "Save over it as " + name : "Save over it", () => {
+          a.lookSave(name, i);
+          ctx5.setUi({ lookName: "", lookDel: null });
+        }),
+        name ? btn("Rename to " + name, () => {
+          a.lookRename(i, name);
+          ctx5.setUi({ lookName: "" });
+        }) : null,
+        ui.lookDel === i ? btn("Sure? Delete it", () => {
+          a.lookDelete(i);
+          ctx5.setUi({ lookDel: null });
+        }) : btn("Delete", () => ctx5.setUi({ lookDel: i }))
+      )
+    );
+    return card(
+      title("\u{1F457} Outfits"),
+      muted("Dress me puts on " + (o.dress >= 0 ? "your look ticked for it" : "the outfit your record calls for (your species and gender)") + ", in case it's come off or been changed. While you're clocked in, it's your uniform."),
+      btn("Dress me", () => a.dressMeButton ? a.dressMeButton() : ctx5.send("dressme"), true),
+      a.hasBackup && a.hasBackup() ? h("div", null, muted("Your own clothes are kept on this computer."), btn("Change back into my own clothes", () => a.back && a.back())) : null,
+      h("div", { class: "fhc-h", style: { marginTop: "12px" } }, "My looks"),
+      muted("The game's wardrobe only keeps clothes. A look keeps the lot, clothes and gear together, add-on pieces too (SCE's, Echo's), never your body or hair. " + (where === "account" ? "Kept on your account, so it follows you to any computer, and nobody else can see it." : "Kept in this browser: your game can't keep it on your account.") + " A look goes on unlocked, and nothin' locked on you moves. Under a contract, the farm's tack goes back on over it."),
+      o.looks.map(row),
+      h(
+        "label",
+        { class: "fhc-label", style: { marginTop: "8px" } },
+        "Name (up to 30 letters)",
+        h("input", { class: "fhc-in", maxlength: "30", value: ui.lookName || "", oninput: (e) => ctx5.setUi({ lookName: e.target.value }, true) })
+      ),
+      o.looks.length >= max ? muted("That's " + max + " looks kept. Save over one, or delete one, to keep another.") : btn("Save what I'm wearin'" + (name ? " as " + name : ""), () => {
+        a.lookSave(name, -1);
+        ctx5.setUi({ lookName: "" });
+      }, true)
+    );
   }
   function bellyToggle(ctx5) {
     const st2 = drawnBodyState(), on3 = st2.bellyMode !== "off";
@@ -28169,7 +28253,7 @@ wake: any
     ];
   }
   function visorReadyCard(ctx5) {
-    const P5 = ctx5.prefs, on3 = visorReadyOn(), fv = P5.filmVol == null ? FILM_VOL_DEFAULT : Number(P5.filmVol), t = lscgTodo();
+    const P6 = ctx5.prefs, on3 = visorReadyOn(), fv = P6.filmVol == null ? FILM_VOL_DEFAULT : Number(P6.filmVol), t = lscgTodo();
     const flip = () => {
       visorReady(!on3, ctx5.prefs, (k, v) => ctx5.setPref(k, v), prefLocked);
       ctx5.api.rehello && ctx5.api.rehello();
@@ -28177,7 +28261,7 @@ wake: any
     };
     const lines = [];
     if (on3) {
-      const held2 = Object.keys(READY_PREFS).filter((k) => !!P5[k] !== READY_PREFS[k] && prefLocked(k)).map((k) => (HARD_PREFS[k] || [k])[0]);
+      const held2 = Object.keys(READY_PREFS).filter((k) => !!P6[k] !== READY_PREFS[k] && prefLocked(k)).map((k) => (HARD_PREFS[k] || [k])[0]);
       lines.push("\u2714 Farm visors, the trance look, visor afterimages, spiral eyes and visor lines in the room: on.");
       lines.push("\u2714 Trance sounds: on, so a visor's own sound and bell play.");
       lines.push("\u2714 Films: sound on, at " + fv + "%.");
@@ -28231,7 +28315,7 @@ wake: any
     );
   }
   function tranceSoundBits(ctx5) {
-    const P5 = ctx5.prefs, on3 = !!P5.tranceSound, svol = Number(P5.tranceSoundVol) || 25, bed = P5.tranceBed == null ? "drone" : String(P5.tranceBed), bell2 = BELLS.includes(P5.tranceBell) ? P5.tranceBell : "cow", cb = CB_MODES.includes(P5.cbMode) ? P5.cbMode : "";
+    const P6 = ctx5.prefs, on3 = !!P6.tranceSound, svol = Number(P6.tranceSoundVol) || 25, bed = P6.tranceBed == null ? "drone" : String(P6.tranceBed), bell2 = BELLS.includes(P6.tranceBell) ? P6.tranceBell : "cow", cb = CB_MODES.includes(P6.cbMode) ? P6.cbMode : "";
     const pill = (now2, v, label, set2, tip) => h("button", { type: "button", class: "fhc-pill" + (now2 === v ? " on" : ""), title: tip || null, onclick: set2 }, label);
     return h(
       "div",
@@ -28806,7 +28890,8 @@ wake: any
         ["\u{1F4CB} Record", () => ctx5.send("record")],
         ["\u{1F333} Pedigree", () => ctx5.send("pedigree")],
         ["\u{1F511} Keys", () => ctx5.send("keys")],
-        ["\u{1F457} Dress me", () => ctx5.send("dressme")],
+        ["\u{1F457} Dress me", () => ctx5.api.dressMeButton ? ctx5.api.dressMeButton() : ctx5.send("dressme")],
+        // (your own look, if one's ticked: looks.js)
         quiet ? ["\u{1F92B} End the quiet", () => ctx5.send("quiet off")] : ["\u{1F92B} Quiet hour", () => ctx5.send("quiet 60")]
       ])
     ];
@@ -29190,7 +29275,7 @@ wake: any
         btn("Take the tour", () => ctx5.send("tour"), true),
         btn("Apply to join", () => ctx5.send("apply")),
         btn("Luxury stay", () => ctx5.send("luxury")),
-        btn("Dress me", () => ctx5.send("dressme"))
+        btn("Dress me", () => ctx5.api.dressMeButton ? ctx5.api.dressMeButton() : ctx5.send("dressme"))
       ),
       card(title("Your keys"), muted("Guests don't carry keys. Staff can let you through any door."))
     ] },
@@ -29367,7 +29452,7 @@ wake: any
       h(
         "div",
         { style: { marginTop: "6px" } },
-        btn("Save what I'm wearin'", () => ctx5.api.save && ctx5.api.save(key3)),
+        btn("Save what I'm wearin'", () => ctx5.api.save && ctx5.api.save(key3, { noSce: !!ctx5.ui.oNoSce })),
         saved[key3] ? btn("Clear", () => ctx5.send("outfit clear " + key3.replace("uniform:", "").replace("special:", "special ").replace("|", " ").replace("*", "any"))) : null
       )
     );
@@ -29379,7 +29464,14 @@ wake: any
         chip("Restraints", "good"),
         chip("Locks", "good"),
         chip("never bodies or hair"),
-        muted("Dress yourself (or a willin' helper), lock the pieces that should stay locked, then save it to a slot. Every saved lock goes on as a high security padlock.")
+        muted("Dress yourself (or a willin' helper), lock the pieces that should stay locked, then save it to a slot. Every saved lock goes on as a high security padlock."),
+        // (Dec 3: SCE's clothes only show for folks who run SCE; somebody without it keeps their own clothes in that spot)
+        ctx5.api.sceLoaded && ctx5.api.sceLoaded() ? toggle(
+          "Keep SCE pieces",
+          "Your Slime Clothing Extension clothes, and what's in its second slots, go in the outfit too. Only folks who run SCE see them: everybody else keeps their own clothes in those spots. Off leaves them out, so the outfit dresses everybody the same.",
+          !ctx5.ui.oNoSce,
+          () => ctx5.setUi({ oNoSce: !ctx5.ui.oNoSce })
+        ) : null
       ),
       card(
         title("New stock, by species and gender"),
@@ -29417,7 +29509,7 @@ wake: any
         btn("Save what I'm wearin' as this special", () => {
           const n = (ctx5.ui.oSpecial || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
           if (n.length < 2) return ctx5.hint("Name the special first (one word, like luxury).");
-          ctx5.api.save && ctx5.api.save("special:" + n);
+          ctx5.api.save && ctx5.api.save("special:" + n, { noSce: !!ctx5.ui.oNoSce });
         })
       ),
       card(
@@ -30237,7 +30329,7 @@ wake: any
         delete this.ui.goTab;
       }
       const tab = tabs.find((t) => t.id === this.ui[tabKey]) || tabs[0];
-      const scroll = this.el.querySelector(".fhc-body"), keep3 = scroll ? scroll.scrollTop : 0;
+      const scroll = this.el.querySelector(".fhc-body"), keep4 = scroll ? scroll.scrollTop : 0;
       const nav0 = this.el.querySelector("nav.fhc-tabs"), navKeep = nav0 ? nav0.scrollLeft : 0;
       this.el.classList.toggle("compact", !!this.prefs.compact);
       const full = !!this.prefs.full;
@@ -30328,7 +30420,7 @@ wake: any
         )
       ].filter(Boolean));
       const here2 = view2 + ":" + tab.id, body2 = this.el.querySelector(".fhc-body");
-      if (body2) body2.scrollTop = here2 === this.lastTab ? keep3 : 0;
+      if (body2) body2.scrollTop = here2 === this.lastTab ? keep4 : 0;
       this.lastTab = here2;
       const nav = this.el.querySelector("nav.fhc-tabs");
       if (nav) {
@@ -30384,12 +30476,19 @@ wake: any
         h("div", { class: "fhc-card" + (this.fresh.kind === "notice" ? " notice" : ""), style: { maxHeight: "180px", overflowY: "auto" } }, this.fresh.text)
       ));
       const o = this.outfit;
+      const need = o && this.api.outfitNeeds ? this.api.outfitNeeds(o.data) : null;
       if (o) out.push(h(
         "div",
         { class: "fhc-box ask" },
         h("b", null, "\u{1F457} " + (o.why ? o.why + ": " : "") + "put on your " + o.label + "?"),
         o.desc ? h("div", { class: "fhc-card", style: { whiteSpace: "pre-wrap", margin: "6px 0" } }, o.desc) : null,
         h("div", { class: "fhc-muted" }, "Your own clothes are kept so you can change back. Body and hair aren't touched, and nothin' already locked on you moves." + (o.keys.length ? " Any locked pieces get high security padlocks the farm's keyholders can open." : "")),
+        need && need.need ? h(
+          "div",
+          { class: "fhc-muted" },
+          need.need + " piece" + (need.need === 1 ? "" : "s") + " in it need" + (need.need === 1 ? "s" : "") + " an add-on your game hasn't got loaded, so your own clothes stay in " + (need.need === 1 ? "that spot" : "those spots") + ". ",
+          need.needSce ? h("a", { href: this.api.sceInstall, target: "_blank", rel: "noopener noreferrer" }, (need.needSce === need.need ? "They're" : need.needSce + " are") + " SCE's: get SCE") : null
+        ) : null,
         h(
           "div",
           { style: { marginTop: "8px" } },
@@ -30529,6 +30628,98 @@ wake: any
       console.warn("[Farmhand Companion]", e);
       return h("div", { class: "fhc-box alert" }, "This tab hit a snag. The rest of the panel still works.");
     }
+  }
+
+  // extension/src/looks.js
+  var LOOKS_MAX = 3;
+  var KEY5 = "FarmhandLooks";
+  var LS_KEY = "fhc-looks";
+  var MAX_CHARS = 12e4;
+  var NAME_MAX = 30;
+  var P4 = () => window.Player;
+  var onAccount2 = () => !!(P4() && P4().ExtensionSettings && typeof P4().ExtensionSettings === "object" && typeof window.ServerPlayerExtensionSettingsSync === "function");
+  var clean4 = (o) => {
+    const looks = (o && Array.isArray(o.looks) ? o.looks : []).filter((l) => l && typeof l.data === "string" && l.data).slice(0, LOOKS_MAX).map((l) => ({ name: String(l.name || "My look").slice(0, NAME_MAX), data: l.data, items: Math.max(0, l.items | 0), at: Number(l.at) || 0 }));
+    const dress = Number.isInteger(o && o.dress) && o.dress >= 0 && o.dress < looks.length ? o.dress : -1;
+    return { looks, dress };
+  };
+  function looksAll() {
+    try {
+      const raw = onAccount2() ? P4().ExtensionSettings[KEY5] : LS.getItem(LS_KEY);
+      if (typeof raw !== "string" || !raw) return clean4(null);
+      return clean4(JSON.parse(window.LZString.decompressFromBase64(raw) || "null"));
+    } catch (e) {
+      return clean4(null);
+    }
+  }
+  function keep2(o) {
+    const text3 = window.LZString.compressToBase64(JSON.stringify({ v: 1, looks: o.looks, dress: o.dress }));
+    if (text3.length > MAX_CHARS) return "that's more than I can keep for you all together. Delete one first";
+    if (onAccount2()) {
+      P4().ExtensionSettings[KEY5] = text3;
+      window.ServerPlayerExtensionSettingsSync(KEY5);
+      return "";
+    }
+    try {
+      LS.setItem(LS_KEY, text3);
+      return "";
+    } catch (e) {
+      return "this browser won't let me keep it";
+    }
+  }
+  var lookWhere = () => onAccount2() ? "account" : "browser";
+  function lookDressing() {
+    const o = looksAll();
+    return o.dress >= 0 ? Object.assign({ i: o.dress }, o.looks[o.dress]) : null;
+  }
+  function lookSave(name, i) {
+    const o = looksAll();
+    const at = Number.isInteger(i) && i >= 0 && i < LOOKS_MAX ? Math.min(i, o.looks.length) : o.looks.length;
+    if (at >= LOOKS_MAX) return { ok: false, why: "you've " + LOOKS_MAX + " looks kept already. Save over one, or delete one first" };
+    let c;
+    try {
+      c = captureOutfit();
+    } catch (e) {
+      return { ok: false, why: "I couldn't read what you're wearin' (" + e.message + ")" };
+    }
+    if (!c.items) return { ok: false, why: "you're not wearin' any clothes or gear to save" };
+    const nm = String(name || "").trim().slice(0, NAME_MAX) || o.looks[at] && o.looks[at].name || "Look " + (at + 1);
+    o.looks[at] = { name: nm, data: c.data, items: c.items, at: Date.now() };
+    const why = keep2(o);
+    return why ? { ok: false, why } : { ok: true, i: at, name: nm, items: c.items };
+  }
+  function lookWear(i) {
+    const o = looksAll(), l = o.looks[i];
+    if (!l) return { ok: false, why: "there's no look kept there" };
+    let r;
+    try {
+      r = wearOutfit(l.data, [], { noBackup: true });
+    } catch (e) {
+      r = { ok: false, why: "the game wouldn't take it (" + e.message + ")" };
+    }
+    return Object.assign({ name: l.name }, r);
+  }
+  function lookDress(i) {
+    const o = looksAll();
+    if (!o.looks[i]) return { ok: false, why: "there's no look kept there" };
+    o.dress = o.dress === i ? -1 : i;
+    const why = keep2(o);
+    return why ? { ok: false, why } : { ok: true, dress: o.dress };
+  }
+  function lookRename(i, name) {
+    const o = looksAll(), nm = String(name || "").trim().slice(0, NAME_MAX);
+    if (!o.looks[i] || !nm) return { ok: false, why: "give it a name first" };
+    o.looks[i].name = nm;
+    const why = keep2(o);
+    return why ? { ok: false, why } : { ok: true };
+  }
+  function lookDelete(i) {
+    const o = looksAll();
+    if (!o.looks[i]) return { ok: false, why: "there's no look kept there" };
+    o.looks.splice(i, 1);
+    o.dress = o.dress === i ? -1 : o.dress > i ? o.dress - 1 : o.dress;
+    const why = keep2(o);
+    return why ? { ok: false, why } : { ok: true };
   }
 
   // extension/src/statue.js
@@ -30905,7 +31096,7 @@ wake: any
 
   // extension/src/homeward.js
   var W24 = window;
-  var KEY5 = "fhc-home";
+  var KEY6 = "fhc-home";
   var WARN_S = 30;
   var SAFE_MIN = 30;
   var TICK_MS = 5e3;
@@ -30919,15 +31110,15 @@ wake: any
   var wantOutAt = 0;
   var load5 = () => {
     try {
-      return JSON.parse(LS.getItem(KEY5)) || null;
+      return JSON.parse(LS.getItem(KEY6)) || null;
     } catch (e) {
       return null;
     }
   };
   var save5 = (h2) => {
     try {
-      if (h2) LS.setItem(KEY5, JSON.stringify(h2));
-      else LS.removeItem(KEY5);
+      if (h2) LS.setItem(KEY6, JSON.stringify(h2));
+      else LS.removeItem(KEY6);
     } catch (e) {
     }
   };
@@ -31167,7 +31358,7 @@ wake: any
 
   // extension/src/chatlog.js
   var W25 = window;
-  var KEY6 = "farmhand-chatlog";
+  var KEY7 = "farmhand-chatlog";
   var MAX3 = 1500;
   var CHUNK = 6e3;
   var rows2 = [];
@@ -31178,7 +31369,7 @@ wake: any
   var saveT = null;
   var recent = /* @__PURE__ */ new Map();
   try {
-    const v = JSON.parse(W25.localStorage.getItem(KEY6));
+    const v = JSON.parse(W25.localStorage.getItem(KEY7));
     if (Array.isArray(v)) rows2 = v.slice(-MAX3);
   } catch (e) {
     rows2 = [];
@@ -31187,7 +31378,7 @@ wake: any
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       try {
-        W25.localStorage.setItem(KEY6, JSON.stringify(rows2));
+        W25.localStorage.setItem(KEY7, JSON.stringify(rows2));
       } catch (e) {
         rows2 = rows2.slice(-300);
       }
@@ -31292,11 +31483,11 @@ wake: any
 
   // extension/src/keys.js
   var W26 = window;
-  var KEY7 = "fhc-wards";
+  var KEY8 = "fhc-wards";
   var wards = {};
   var loadWards = () => {
     try {
-      wards = JSON.parse(LS.getItem(KEY7)) || {};
+      wards = JSON.parse(LS.getItem(KEY8)) || {};
     } catch (e) {
       wards = {};
     }
@@ -31305,7 +31496,7 @@ wake: any
   onAccount(loadWards);
   var save6 = () => {
     try {
-      LS.setItem(KEY7, JSON.stringify(wards));
+      LS.setItem(KEY8, JSON.stringify(wards));
     } catch (e) {
     }
   };
@@ -31414,30 +31605,30 @@ wake: any
   }
 
   // extension/src/nursery.js
-  var KEY8 = "fhc-nursery";
-  var P4 = () => window.Player;
+  var KEY9 = "fhc-nursery";
+  var P5 = () => window.Player;
   var load6 = () => {
     try {
-      return JSON.parse(LS.getItem(KEY8)) || {};
+      return JSON.parse(LS.getItem(KEY9)) || {};
     } catch (e) {
       return {};
     }
   };
   var save7 = (v) => {
     try {
-      LS.setItem(KEY8, JSON.stringify(v));
+      LS.setItem(KEY9, JSON.stringify(v));
     } catch (e) {
     }
   };
-  var ready = () => P4() && Array.isArray(P4().Appearance) && typeof window.ServerAppearanceBundle === "function" && typeof window.ServerAppearanceLoadFromBundle === "function";
-  var bundle2 = () => window.ServerAppearanceBundle(P4().Appearance);
+  var ready = () => P5() && Array.isArray(P5().Appearance) && typeof window.ServerAppearanceBundle === "function" && typeof window.ServerAppearanceLoadFromBundle === "function";
+  var bundle2 = () => window.ServerAppearanceBundle(P5().Appearance);
   function commit3(next) {
-    window.ServerAppearanceLoadFromBundle(P4(), P4().AssetFamily, next, P4().MemberNumber);
-    if (typeof window.CharacterRefresh === "function") window.CharacterRefresh(P4());
-    if (typeof window.ChatRoomCharacterUpdate === "function") window.ChatRoomCharacterUpdate(P4());
+    window.ServerAppearanceLoadFromBundle(P5(), P5().AssetFamily, next, P5().MemberNumber);
+    if (typeof window.CharacterRefresh === "function") window.CharacterRefresh(P5());
+    if (typeof window.ChatRoomCharacterUpdate === "function") window.ChatRoomCharacterUpdate(P5());
   }
-  var locked = (g) => P4().Appearance.some((it) => it.Asset && it.Asset.Group && it.Asset.Group.Name === g && it.Property && it.Property.LockedBy);
-  var exists = (g, n) => typeof window.AssetGet !== "function" || !!window.AssetGet(P4().AssetFamily, g, n);
+  var locked = (g) => P5().Appearance.some((it) => it.Asset && it.Asset.Group && it.Asset.Group.Name === g && it.Property && it.Property.LockedBy);
+  var exists = (g, n) => typeof window.AssetGet !== "function" || !!window.AssetGet(P5().AssetFamily, g, n);
   function nurseryWear(g) {
     if (!ready()) return { ok: false, why: "not in a room" };
     if (!g || !g.group || !g.name) return { ok: false, why: "nothin' to put on" };
@@ -31516,7 +31707,7 @@ wake: any
       if (A && A.stats) {
         out.abcl = true;
         try {
-          out.diaper = !!A.raw.hasDiaper(P4());
+          out.diaper = !!A.raw.hasDiaper(P5());
         } catch (e) {
           out.diaper = false;
         }
@@ -31537,12 +31728,12 @@ wake: any
       const LC = window.LITTLISH_CLUB;
       if (LC) {
         try {
-          const m = LC.getMommyOf(P4());
+          const m = LC.getMommyOf(P5());
           if (m && Number.isInteger(m.id)) out.mommy = m.id;
         } catch (e) {
         }
         try {
-          out.carers = (LC.getCaregiversOf(P4()) || []).filter(Number.isInteger).slice(0, 12);
+          out.carers = (LC.getCaregiversOf(P5()) || []).filter(Number.isInteger).slice(0, 12);
         } catch (e) {
         }
       }
@@ -31562,33 +31753,33 @@ wake: any
       return {};
     }
   }
-  function keep2(o) {
+  function keep3(o) {
     try {
       W27.localStorage.setItem(key2(), JSON.stringify(o));
     } catch (e) {
     }
   }
-  var clean4 = (list2) => Array.isArray(list2) ? list2.filter((t) => t && typeof t.id === "string" && typeof t.design === "string" && typeof t.title === "string") : [];
+  var clean5 = (list2) => Array.isArray(list2) ? list2.filter((t) => t && typeof t.id === "string" && typeof t.design === "string" && typeof t.title === "string") : [];
   var offerable = (t, now2) => !(Number(t.at) > 0) || now2 - Number(t.at) < WEEK2;
   function trophyNews(list2) {
-    const s = seen2(), now2 = Date.now(), fresh2 = clean4(list2).filter((t) => !s[t.id] && offerable(t, now2));
-    for (const t of clean4(list2)) if (!s[t.id] && !offerable(t, now2)) s[t.id] = "done";
+    const s = seen2(), now2 = Date.now(), fresh2 = clean5(list2).filter((t) => !s[t.id] && offerable(t, now2));
+    for (const t of clean5(list2)) if (!s[t.id] && !offerable(t, now2)) s[t.id] = "done";
     if (!fresh2.length) {
-      keep2(s);
+      keep3(s);
       return null;
     }
     for (const t of fresh2) s[t.id] = "told";
-    keep2(s);
+    keep3(s);
     return fresh2.length === 1 ? "\u{1F3C6} You've earned a trophy: " + fresh2[0].title + ", for " + fresh2[0].why + ". Wear it or No thanks, in your \u{1F33E} panel." : "\u{1F3C6} You've earned " + fresh2.length + " trophies: " + fresh2.map((t) => t.title).join(", ") + ". Wear them or No thanks, in your \u{1F33E} panel.";
   }
   function trophyNext(list2) {
     const s = seen2(), now2 = Date.now();
-    return clean4(list2).find((t) => s[t.id] !== "done" && offerable(t, now2)) || null;
+    return clean5(list2).find((t) => s[t.id] !== "done" && offerable(t, now2)) || null;
   }
   function trophyAnswered(id) {
     const s = seen2();
     s[String(id)] = "done";
-    keep2(s);
+    keep3(s);
   }
   var ink = () => W27.__farmInk && typeof W27.__farmInk.trophyWear === "function" ? W27.__farmInk : null;
   function trophyWear2(t, slot) {
@@ -32238,7 +32429,27 @@ wake: any
       limbs = typeof window.AssetGet === "function" && !!window.AssetGet(window.Player.AssetFamily || "Female3DCG", "ItemAddon", ECHO_TELEPORTER);
     } catch (e) {
     }
-    toBot("hello", { ver: VERSION, relay: !(st.panel && st.panel.prefs.noRelay), off: st.panel ? cueOff() : {}, noSlots: st.panel ? gearNoSlots(st.panel.prefs) : [], seq: st.seq || 0, sh: st.storeH || "", w: !!st.welcomed, again: !!again, limbs });
+    let look3 = false;
+    try {
+      look3 = !!lookDressing();
+    } catch (e) {
+    }
+    toBot("hello", { ver: VERSION, relay: !(st.panel && st.panel.prefs.noRelay), off: st.panel ? cueOff() : {}, noSlots: st.panel ? gearNoSlots(st.panel.prefs) : [], seq: st.seq || 0, sh: st.storeH || "", w: !!st.welcomed, again: !!again, limbs, look: look3 });
+  }
+  function needNote(r) {
+    if (!r || !r.need) return "";
+    return " " + r.need + " piece" + (r.need === 1 ? "" : "s") + " need" + (r.need === 1 ? "s" : "") + " an add-on your game hasn't got loaded" + (r.needSce ? " (" + (r.needSce === r.need ? "" : r.needSce + " of them ") + "SCE's: " + SCE_INSTALL + ")" : "") + ", so your own clothes stayed in " + (r.need === 1 ? "that spot" : "those spots") + ".";
+  }
+  function wearDressLook() {
+    const l = lookDressing();
+    if (!l) {
+      st.panel.add("\u{1F457} You've no look ticked for Dress me. Tick one in Settings \u203A \u{1FA9E} Body and look \u203A \u{1F457} Outfits.", "notice");
+      return false;
+    }
+    const r = lookWear(l.i);
+    st.panel.add(r.ok ? "\u{1F457} In your own look, " + r.name + ": " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + "." + (r.skipped ? " " + r.skipped + " spot" + (r.skipped === 1 ? " was" : "s were") + " locked, so I left 'em be." : "") + needNote(r) : "\u{1F457} Couldn't put your look on: " + r.why + ".", "notice");
+    if (r.ok && botHere2()) toBot("outfitAnswer", { answer: "look", worn: r.worn, name: String(r.name || "").slice(0, 30) });
+    return !!r.ok;
   }
   function askWhole() {
     if (Date.now() - (st.wholeAt || 0) < 8e3) return;
@@ -32267,7 +32478,7 @@ wake: any
   var inCharacter = (s) => String(s).replace(/\(/g, "[").replace(/\)/g, "]");
   function relay(m) {
     const text3 = inCharacter(forChat(m.text || "")).slice(0, 900);
-    const P5 = window.Player || {}, names2 = [P5.Nickname, P5.Name].filter(Boolean).map((n) => String(n).toLowerCase());
+    const P6 = window.Player || {}, names2 = [P6.Nickname, P6.Name].filter(Boolean).map((n) => String(n).toLowerCase());
     const now2 = Date.now();
     st.relayed = (st.relayed || []).filter((t) => now2 - t < 6e4);
     const blocked = typeof window.ChatRoomOwnerPresenceRule === "function" && (() => {
@@ -32596,8 +32807,8 @@ wake: any
           } catch (e) {
             r = { ok: false, why: e.message };
           }
-          if (r.ok && r.worn) st.panel.add(m.bind ? "\u{1F517} Contract signed. Your clothes stay yours, and the farm's tack goes on over them: " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + (r.locks ? ", padlocked on" : "") + "." : "\u{1F457} Back on the farm, and back in your farm outfit: " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + " you'd come home without" + (r.locks ? ", padlocked on" : "") + ".", "notice");
-          toBot("outfitAnswer", { answer: "topped", slot: String(m.slot || ""), worn: r.ok ? r.worn : 0, locks: r.ok ? r.locks : 0, bind: m.bind ? String(m.bind) : void 0 });
+          if (r.ok && r.worn) st.panel.add(m.look ? "\u{1F517} Your look's on, but you're under contract: the farm's tack goes back on over it, " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + (r.locks ? ", padlocked on" : "") + "." : m.bind ? "\u{1F517} Contract signed. Your clothes stay yours, and the farm's tack goes on over them: " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + (r.locks ? ", padlocked on" : "") + "." : "\u{1F457} Back on the farm, and back in your farm outfit: " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + " you'd come home without" + (r.locks ? ", padlocked on" : "") + ".", "notice");
+          toBot("outfitAnswer", { answer: "topped", slot: String(m.slot || ""), worn: r.ok ? r.worn : 0, locks: r.ok ? r.locks : 0, bind: m.bind ? String(m.bind) : void 0, look: m.look ? true : void 0 });
           break;
         }
         if (m.auto) {
@@ -32614,6 +32825,9 @@ wake: any
           why: String(m.why || "")
         });
         toChat("\u{1F457} The farm's offerin' you your " + String(m.label || "outfit") + ". Yes or Not now in your \u{1F33E} panel.", "#c9a35b");
+        break;
+      case "look":
+        if (!wearDressLook()) toBot("outfitAnswer", { answer: "look", worn: 0 });
         break;
       case "mark": {
         let r = { ok: false };
@@ -32761,7 +32975,7 @@ wake: any
       } catch (e) {
         r = { ok: false, why: "the game wouldn't take it (" + e.message + ")" };
       }
-      st.panel.add(r.ok ? "\u{1F457} Dressed in " + o.label + ": " + r.worn + " pieces" + (r.locks ? ", " + r.locks + " locked with high security padlocks" : "") + (r.skipped ? ". " + r.skipped + " spots were already locked, so I left 'em be" : "") + "." : "\u{1F457} Couldn't dress you: " + r.why + ".", "notice");
+      st.panel.add(r.ok ? "\u{1F457} Dressed in " + o.label + ": " + r.worn + " pieces" + (r.locks ? ", " + r.locks + " locked with high security padlocks" : "") + (r.skipped ? ". " + r.skipped + " spots were already locked, so I left 'em be" : "") + "." + needNote(r) : "\u{1F457} Couldn't dress you: " + r.why + ".", "notice");
       if (r.ok) toBot("outfitAnswer", { answer: "worn", slot: o.slot, locks: r.locks });
       else toBot("outfitAnswer", { answer: "failed", slot: o.slot, why: String(r.why || "").slice(0, 200) });
       return !!r.ok;
@@ -32842,10 +33056,11 @@ wake: any
     trophyWear: trophyWear2,
     trophyOff: trophyOff2,
     trophyWorn: trophyWorn2,
-    save(slot) {
+    // a proprietor savin' a farm outfit. opts.noSce: "Keep SCE pieces" unticked, so the outfit dresses everybody the same (Dec 3)
+    save(slot, opts) {
       let c;
       try {
-        c = captureOutfit();
+        c = captureOutfit(opts && opts.noSce ? { skip: sceOwn } : void 0);
       } catch (e) {
         st.panel.add("\u{1F457} Couldn't read what you're wearin': " + e.message, "notice");
         return;
@@ -32854,7 +33069,57 @@ wake: any
         st.panel.add("\u{1F457} You're not wearin' any clothes or restraints to save, sugar.", "notice");
         return;
       }
+      if (c.left) st.panel.add("\u{1F457} Left out " + c.left + " SCE piece" + (c.left === 1 ? "" : "s") + ", so it dresses everybody the same.", "notice");
       toBot("outfitSave", { slot, data: c.data, items: c.items, locks: c.locks });
+    },
+    sceLoaded: () => !!(window.SCE && window.SCE.pieces),
+    // the pieces a farm outfit on offer can't put on here (the offer says so before they say yes)
+    outfitNeeds: (data) => {
+      try {
+        return outfitNeeds(data);
+      } catch (e) {
+        return { need: 0, needSce: 0 };
+      }
+    },
+    sceInstall: SCE_INSTALL,
+    // YOUR OWN LOOKS (looks.js, Dec 3): Settings › 👗 Outfits
+    looks: () => looksAll(),
+    looksMax: LOOKS_MAX,
+    lookWhere: () => lookWhere(),
+    lookSave(name, i) {
+      const r = lookSave(name, i);
+      st.panel.add(r.ok ? "\u{1F457} Saved your look, " + r.name + ": " + r.items + " piece" + (r.items === 1 ? "" : "s") + ", clothes and gear together." : "\u{1F457} Couldn't save your look: " + r.why + ".", "notice");
+      return r;
+    },
+    lookWear(i) {
+      const r = lookWear(i);
+      st.panel.add(r.ok ? "\u{1F457} In your own look, " + r.name + ": " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + "." + (r.skipped ? " " + r.skipped + " spot" + (r.skipped === 1 ? " was" : "s were") + " locked, so I left 'em be." : "") + needNote(r) : "\u{1F457} Couldn't put your look on: " + r.why + ".", "notice");
+      if (r.ok && botHere2()) toBot("outfitAnswer", { answer: "look", worn: r.worn, name: String(r.name || "").slice(0, 30) });
+      return r;
+    },
+    lookDress(i) {
+      const r = lookDress(i);
+      if (!r.ok) st.panel.add("\u{1F457} " + r.why + ".", "notice");
+      else if (botHere2()) hello();
+      return r;
+    },
+    lookRename(i, name) {
+      const r = lookRename(i, name);
+      if (!r.ok) st.panel.add("\u{1F457} " + r.why + ".", "notice");
+      return r;
+    },
+    lookDelete(i) {
+      const r = lookDelete(i);
+      if (!r.ok) st.panel.add("\u{1F457} " + r.why + ".", "notice");
+      else if (botHere2()) hello();
+      return r;
+    },
+    // Dress me: through the farm girl when she's here (a uniform on shift, or a contract's tack, comes first); away from the
+    // farm, a look ticked for Dress me goes on right here
+    dressMeButton() {
+      if (!botHere2() && lookDressing()) return wearDressLook();
+      st.panel.ask("dressme");
+      return true;
     },
     hasBackup,
     rehello: () => hello(),

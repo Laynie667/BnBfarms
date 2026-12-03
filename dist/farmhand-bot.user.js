@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.109.0
+// @version      0.110.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3317,8 +3317,8 @@ GOOD TO KNOW
   ];
 
   // bot/src/version.js
-  var VERSION = "0.109.0";
-  var COMPANION_VERSION = "0.98.2";
+  var VERSION = "0.110.0";
+  var COMPANION_VERSION = "0.99.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -6526,6 +6526,7 @@ GOOD TO KNOW
         c.off = m.off && typeof m.off === "object" ? m.off : {};
         c.noSlots = Array.isArray(m.noSlots) ? m.noSlots.filter((x) => typeof x === "string" && /^[A-Za-z0-9]{2,12}$/.test(x)).slice(0, 40) : [];
         c.limbs = m.limbs === true;
+        c.look = m.look === true;
         if (typeof m.sh === "string") c.lastStoreH = m.sh;
         if (!keep) dropQueuedPanels(mn);
         state.companions.set(mn, c);
@@ -10778,10 +10779,50 @@ GOOD TO KNOW
       const C2 = charFor(mn);
       if (!C2 || !Array.isArray(C2.Appearance)) return false;
       const worn = new Set(C2.Appearance.map((a) => a && a.Asset && a.Asset.Group && a.Asset.Group.Name).filter(Boolean));
-      const missing2 = [...new Set(items.map((it) => it && it.Group).filter((g) => g && !worn.has(g)))];
+      const missing2 = [...new Set(items.filter(botKnows).map((it) => it && it.Group).filter((g) => g && !worn.has(g)))];
       if (!missing2.length) return false;
       enqueue(makeMsg("outfit", { slot, label: slotLabel(slot), data: o.data, keys: outfitKeysFor(mn), auto: true, topup: missing2.slice(0, 40), id: ++companionSeq }, mn));
       audit(CFG.BOT_MEMBER, "OUTFIT_TOPUP_SENT", mn + " " + missing2.length);
+      return true;
+    }
+    function botKnows(it) {
+      if (!it || !it.Group || !it.Name) return false;
+      if (typeof W.AssetGet !== "function") return true;
+      try {
+        return !!W.AssetGet("Female3DCG", it.Group, it.Name);
+      } catch (e) {
+        return true;
+      }
+    }
+    const lookSaidAt = /* @__PURE__ */ new Map();
+    const companionLook = (mn) => {
+      const c = state.companions && state.companions.get(mn);
+      return !!(c && c.look && hasCompanion(mn));
+    };
+    function dressLook(mn) {
+      enqueue(makeMsg("look", { id: ++companionSeq }, mn));
+      audit(CFG.BOT_MEMBER, "LOOK_ASKED", String(mn));
+    }
+    function lookBind(mn) {
+      const r = rec(mn);
+      if (!r || !hasCompanion(mn)) return false;
+      contractsLedger();
+      const x = L2.contracts.find((c) => c.mn === mn && c.status === "signed" && (!c.until || c.until > Date.now()));
+      if (!x) return false;
+      const level = ["fun", "deep", "nhl"].includes(x.depth) ? x.depth : "deep";
+      outfitsLedger();
+      const slot = r.contractSlot || r.bindOwed && r.bindOwed.slot || outfitSlotFor(mn), o = slot && (L2.outfits[slot] || farmOutfit(slot));
+      if (!o || !o.data) return false;
+      let items = [];
+      try {
+        items = (JSON.parse(W.LZString.decompressFromBase64(String(o.data))) || {}).items || [];
+      } catch (e) {
+        return false;
+      }
+      const groups = bindGroupsFor(level, items.filter(botKnows));
+      if (!groups.length) return false;
+      enqueue(makeMsg("outfit", { slot, label: slotLabel(slot), data: o.data, keys: outfitKeysFor(mn), auto: true, topup: groups, bind: level, look: true, id: ++companionSeq }, mn));
+      audit(CFG.BOT_MEMBER, "LOOK_BIND_SENT", mn + " " + level + " " + groups.length);
       return true;
     }
     function saveOutfit(mn, m) {
@@ -10811,6 +10852,20 @@ GOOD TO KNOW
       } catch (e) {
         warn("temp outfit:", e);
       }
+      if (m.answer === "look") {
+        audit(mn, "LOOK_WORN", String(m.worn | 0));
+        if ((m.worn | 0) <= 0) return;
+        if (onMap(mn) && Date.now() - (lookSaidAt.get(mn) || 0) > 12e4) {
+          lookSaidAt.set(mn, Date.now());
+          emote("\u{1F457} " + plainName(mn) + " changes into a look of their own.");
+        }
+        try {
+          lookBind(mn);
+        } catch (e) {
+          warn("look bind:", e);
+        }
+        return;
+      }
       if (m.answer === "topped" && m.bind) {
         const r = rec(mn);
         if (r) {
@@ -10818,8 +10873,8 @@ GOOD TO KNOW
           r.contractBoundAt = Date.now();
           saveLedger();
         }
-        audit(mn, "CONTRACT_BOUND", String(m.bind) + " " + (m.worn | 0));
-        if (onMap(mn) && (m.worn | 0) > 0) emote("\u{1F517} " + plainName(mn) + " keeps their own clothes, but the contract's signed, and the farm girl buckles the farm's tack on over them: " + (m.worn | 0) + " piece" + ((m.worn | 0) === 1 ? "" : "s") + (m.locks ? ", every one padlocked" : "") + ". Stock's stock, whatever it wears.");
+        audit(mn, m.look ? "LOOK_BOUND" : "CONTRACT_BOUND", String(m.bind) + " " + (m.worn | 0));
+        if (onMap(mn) && (m.worn | 0) > 0) emote(m.look ? "\u{1F517} " + plainName(mn) + " can wear what they like, but they're under contract, and the farm girl buckles the farm's tack back on over it: " + (m.worn | 0) + " piece" + ((m.worn | 0) === 1 ? "" : "s") + (m.locks ? ", every one padlocked" : "") + ". Stock's stock, whatever it wears." : "\u{1F517} " + plainName(mn) + " keeps their own clothes, but the contract's signed, and the farm girl buckles the farm's tack on over them: " + (m.worn | 0) + " piece" + ((m.worn | 0) === 1 ? "" : "s") + (m.locks ? ", every one padlocked" : "") + ". Stock's stock, whatever it wears.");
         return;
       }
       if (m.answer === "topped") {
@@ -66407,7 +66462,7 @@ GOOD TO KNOW
       return (C2 && C2.Appearance || []).filter((it) => {
         const g = it && it.Asset && it.Asset.Group;
         if (!g) return false;
-        if (part === "all" ? !(g.Clothing && !STRIP_KEEP.test(g.Name)) : !groups.includes(g.Name)) return false;
+        if (part === "all" ? !(g.Clothing && !STRIP_KEEP.test(g.Name)) : !groups.includes(String(g.Name).replace(/_SCE$/, ""))) return false;
         if (it.Property && it.Property.LockedBy) return false;
         if (it.Asset.Name === "BodyWritings" || it.Asset.Name === "Splatters") return false;
         return true;
@@ -68997,6 +69052,15 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
           outfitsLedger();
           const r = rec(sender) || {};
           const staffNow = (r.roles || []).some((x) => [ROLE.FARMHAND, ROLE.MANDATED, ROLE.HERDMASTER, ROLE.PROPRIETOR].includes(x)) && clockedIn(sender);
+          if (!(staffNow && uniformSlotFor(sender)) && companionLook(sender)) {
+            if (r.tempOutfit) {
+              R("\u{1F457} You're in the " + (farmName(r.tempOutfit.slot) || "wheel's outfit") + " till its time's up, sugar. Dress me puts your own look on after.");
+              break;
+            }
+            dressLook(sender);
+            R("\u{1F457} Puttin' your own look on you now, sugar.");
+            break;
+          }
           const slot = staffNow && uniformSlotFor(sender) || outfitSlotFor(sender) || (L2.outfits["special:luxury"] && !(r.roles || []).length ? "special:luxury" : null);
           if (!slot) {
             R("\u{1F457} There's no outfit on your record yet, sugar: it goes by your species and gender. " + (r.species ? "Staff can ?outfit offer you one." : "Once you're on the books with a species, this'll dress you."));

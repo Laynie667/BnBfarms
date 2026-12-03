@@ -266,6 +266,11 @@ the game's pictures into the drawing.
   version behind, so with that copy the studio can show an item or a feature that is not live yet. The Echo mod is
   made for the live version: with the newer copy the studio draws the plain way once Echo is loaded (its fast drawing
   scrambled the body there). With `live` it draws exactly as the game does.
+- **SCE, the Slime Clothing Extension** (Dec 3): **Load SCE**, by the Echo button, loads it from its own site (where its
+  loader gets it) and adds its clothes to their slots and its second slots (`Cloth_SCE` and the rest) to the slot list.
+  Its pictures come from its site through the game's `CommonFetch`, so use `live`. It needs the game's mod kit: Echo
+  brings one, otherwise the studio hands it the farm's own (`/__modsdk.js`, from `node_modules`). **Only its SCE items**
+  makes a catalogue of just its pieces. Nothing of SCE's is kept here or put on GitHub.
 - The codes are the outfit's list of items as JSON, packed with LZString to base64. A plain JSON list is accepted too.
 - `window.FarmStudio` in the browser console has the pieces (`wear`, `decode`, `encode`, `setBody`, `setPose`).
 - Nothing here is sent anywhere. The game's code looks for a server on this same computer, finds none, and carries on.

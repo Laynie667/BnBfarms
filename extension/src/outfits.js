@@ -31,19 +31,46 @@ function unlocked(prop) {
 // on you at once; the room hears it once, with whatever else changed on you in the same moment (look.js)
 const commit = (bundle) => commitLook(bundle);
 
-// what they're wearin' now, as a farm outfit: { data, items, locks }
-export function captureOutfit() {
+// ADD-ON PIECES (Dec 3; Laynie, on the Slime Clothing Extension: "to save users outfits if they want to"). An outfit keeps
+// every piece by name, an add-on's too (SCE's, Echo's). A piece this game doesn't have (its add-on isn't loaded, or not
+// yet) can't go on: the wearer's own clothes stay in that spot instead of comin' off for nothin', and they're told.
+export const SCE_INSTALL = "https://proudkiller0015.github.io/sce/install.html";
+const assetOf = (it) => { try { return typeof window.AssetGet === "function" ? window.AssetGet(P().AssetFamily || "Female3DCG", it.Group, it.Name) : null; } catch (e) { return null; } };
+const known = (it) => !!(it && it.Group && it.Name && groupOf(it.Group) && assetOf(it));
+// SCE's own, by its own list while it's loaded (window.SCE, the handle it keeps for the console and other add-ons): its
+// pieces by "<group>/<name>", and everything in its second slots (Cloth_SCE and the rest)
+export function sceOwn(b) {
+  const S = window.SCE;
+  if (!S || !S.pieces || typeof S.pieces.has !== "function") return false;
+  return S.pieces.has(b.Group + "/" + b.Name) || !!(S.slots && typeof S.slots.has === "function" && S.slots.has(b.Group));
+}
+// a piece this game doesn't know, that looks like SCE's: every SCE piece is named Slime…, every second slot ends in _SCE
+// (the game's own items never are: only ever asked of a piece the game doesn't have)
+const sceLike = (b) => /_SCE$/.test(String(b.Group || "")) || /^Slime[A-Z]/.test(String(b.Name || ""));
+const needOf = (miss) => ({ need: miss.length, needSce: miss.filter(sceLike).length });
+// the pieces of an outfit this game can't put on: { need, needSce }
+export function outfitNeeds(data) {
+  let items = [];
+  try { items = (JSON.parse(window.LZString.decompressFromBase64(String(data)) || "null") || {}).items || []; } catch (e) { return needOf([]); }
+  return needOf(items.filter((it) => it && !known(it)));
+}
+
+// what they're wearin' now, as a farm outfit: { data, items, locks, left }
+// opts.skip(bundle): a piece left out (a proprietor's "Keep SCE pieces" unticked); left: how many were
+export function captureOutfit(opts) {
+  const skip = opts && typeof opts.skip === "function" ? opts.skip : null;
   const items = [];
-  let locks = 0;
+  let locks = 0, left = 0;
   for (const it of P().Appearance) {
     const g = it.Asset && it.Asset.Group;
     if (!g || !(isClothes(g) || isItem(g))) continue;
     const b = window.ServerBundledItemFromAppearanceItem(it);
+    if (skip && skip(b)) { left++; continue; }
     const locked = !!(it.Property && it.Property.LockedBy);
     if (locked) locks++;
     items.push(Object.assign({}, b, { Property: unlocked(b.Property), locked }));
   }
-  return { data: window.LZString.compressToBase64(JSON.stringify({ v: 1, items })), items: items.length, locks };
+  return { data: window.LZString.compressToBase64(JSON.stringify({ v: 1, items })), items: items.length, locks, left };
 }
 
 // whether the game lets this piece take a lock (BC's InventoryDoesItemAllowLock, read off the asset)
@@ -57,22 +84,26 @@ function canLock(it) {
   } catch (e) { return false; }
 }
 // put a saved outfit on; keys = member numbers who may open the farm's locks
-export function wearOutfit(data, keys) {
+// opts.noBackup: their own look (looks.js), not the farm's: the change-back copy of what they wore before the farm
+// dressed them stays as it was
+export function wearOutfit(data, keys, opts) {
   const outfit = JSON.parse(window.LZString.decompressFromBase64(String(data)) || "null");
   if (!outfit || !Array.isArray(outfit.items)) return { ok: false, why: "that outfit didn't come through right" };
   const cur = window.ServerAppearanceBundle(P().Appearance), stuck = lockedGroups();
-  const mine = new Set(outfit.items.map((i) => i.Group));
+  // (a piece this game doesn't have can't go on: whatever they wear in its spot stays on them, Dec 3)
+  const usable = outfit.items.filter(known), miss = outfit.items.filter((it) => it && !known(it));
+  const mine = new Set(usable.map((i) => i.Group)), theirs = new Set(miss.map((i) => i.Group).filter((g) => !mine.has(g)));
   // clothes come off (unless locked on), restraints stay unless the outfit puts somethin' in that spot. Ears, tails and
   // wings are part of them, not clothes (marks.js BODY_BITS, Nov 23): they stay, unless the outfit brings its own
   const next = cur.filter((b) => {
     if (stuck.has(b.Group)) return true;
     const g = groupOf(b.Group);
-    if (isClothes(g)) return BODY_BITS.test(b.Group) && !mine.has(b.Group);
+    if (isClothes(g)) return (BODY_BITS.test(b.Group) && !mine.has(b.Group)) || theirs.has(b.Group);
     return !mine.has(b.Group);
   });
   let worn = 0, locks = 0, skipped = 0;
   const added = [];
-  for (const it of outfit.items) {
+  for (const it of usable) {
     const g = groupOf(it.Group);
     if (!g || !(isClothes(g) || isItem(g))) continue;
     if (stuck.has(it.Group)) { skipped++; continue; }
@@ -88,9 +119,9 @@ export function wearOutfit(data, keys) {
     next.push(b); worn++;
     if (isItem(g)) added.push(it.Group);
   }
-  try { LS.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now(), bundle: cur, added })); } catch (e) { /* no storage: no change-back */ }
+  if (!(opts && opts.noBackup)) try { LS.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now(), bundle: cur, added })); } catch (e) { /* no storage: no change-back */ }
   commit(next);
-  return { ok: true, worn, locks, skipped };
+  return Object.assign({ ok: true, worn, locks, skipped }, needOf(miss));
 }
 
 // BACK ON THE FARM UNDER A CONTRACT (Nov 23; Laynie: "also reapplying their farm outfits upon them returning, if contracted
@@ -105,7 +136,7 @@ export function topUpOutfit(data, keys, groups) {
   let worn = 0, locks = 0;
   for (const it of outfit.items) {
     const g = groupOf(it.Group);
-    if (!g || !(isClothes(g) || isItem(g)) || have.has(it.Group) || (only.size && !only.has(it.Group))) continue;
+    if (!g || !(isClothes(g) || isItem(g)) || have.has(it.Group) || (only.size && !only.has(it.Group)) || !assetOf(it)) continue;
     const b = { Group: it.Group, Name: it.Name, Color: it.Color, Difficulty: it.Difficulty, Craft: it.Craft, Property: unlocked(it.Property) };
     if ((it.locked || canLock(it)) && keys && keys.length) {
       b.Property.Effect = (b.Property.Effect || []).concat(["Lock"]);

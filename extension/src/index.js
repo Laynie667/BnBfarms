@@ -17,7 +17,8 @@ import { speciesKeyOf } from "../../shared/species.js";
 import { mooify } from "../../shared/noises.js";
 import { BOT_MEMBER, HELLO_EVERY_MS, PREFS_KEY } from "./config.js";
 import { Panel } from "./panel.js";
-import { captureOutfit, wearOutfit, topUpOutfit, changeBack, hasBackup } from "./outfits.js";
+import { captureOutfit, wearOutfit, topUpOutfit, changeBack, hasBackup, outfitNeeds, sceOwn, SCE_INSTALL } from "./outfits.js";
+import { looksAll, lookSave, lookWear, lookDress, lookRename, lookDelete, lookDressing, lookWhere, LOOKS_MAX } from "./looks.js";   // your own looks (Dec 3)
 import { markBody, washMarks, rinseMarks, stripMe, dressMe, keptClothes, gearNoSlots, GEAR_KINDS, syncFarmGear, syncShape, scaleTrialCleanup, treatiseCleanup, farmPieceIn, gearFreedHere, farmGearLetGo, ECHO_TELEPORTER } from "./marks.js";
 import { initBelly } from "./belly.js";
 import { initDrawnBody, onBodyMsg, onFarmLook, farmLookWanted, drawnBodyFarmState, drawnBodyFillCheck, drawnBodyRedrawFor } from "./drawnbody.js";
@@ -138,7 +139,26 @@ function hello(again) {
   // seq and sh: which panel and which store I hold, so she doesn't send them again if they're still right (Oct 27)
   // limbs: this game has Echo's Limb Teleportation Device, so a wild trap's kit can take your arms and legs (Nov 20)
   let limbs = false; try { limbs = typeof window.AssetGet === "function" && !!window.AssetGet(window.Player.AssetFamily || "Female3DCG", "ItemAddon", ECHO_TELEPORTER); } catch (e) { /* no */ }
-  toBot("hello", { ver: VERSION, relay: !(st.panel && st.panel.prefs.noRelay), off: st.panel ? cueOff() : {}, noSlots: st.panel ? gearNoSlots(st.panel.prefs) : [], seq: st.seq || 0, sh: st.storeH || "", w: !!st.welcomed, again: !!again, limbs });
+  // look: one of their own looks is ticked for Dress me (looks.js, Dec 3), so ?dressme puts that on
+  let look = false; try { look = !!lookDressing(); } catch (e) { /* none */ }
+  toBot("hello", { ver: VERSION, relay: !(st.panel && st.panel.prefs.noRelay), off: st.panel ? cueOff() : {}, noSlots: st.panel ? gearNoSlots(st.panel.prefs) : [], seq: st.seq || 0, sh: st.storeH || "", w: !!st.welcomed, again: !!again, limbs, look });
+}
+// the pieces an outfit or a look couldn't put on, because this game doesn't have them (an add-on not loaded): said plainly
+function needNote(r) {
+  if (!r || !r.need) return "";
+  return " " + r.need + " piece" + (r.need === 1 ? "" : "s") + " need" + (r.need === 1 ? "s" : "") + " an add-on your game hasn't got loaded" +
+    (r.needSce ? " (" + (r.needSce === r.need ? "" : r.needSce + " of them ") + "SCE's: " + SCE_INSTALL + ")" : "") +
+    ", so your own clothes stayed in " + (r.need === 1 ? "that spot" : "those spots") + ".";
+}
+// put on the look ticked for Dress me, and tell the farm girl (a contract's tack goes back on over it: bot 10c-outfits.js)
+function wearDressLook() {
+  const l = lookDressing();
+  if (!l) { st.panel.add("👗 You've no look ticked for Dress me. Tick one in Settings › 🪞 Body and look › 👗 Outfits.", "notice"); return false; }
+  const r = lookWear(l.i);
+  st.panel.add(r.ok ? "👗 In your own look, " + r.name + ": " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + "." +
+    (r.skipped ? " " + r.skipped + " spot" + (r.skipped === 1 ? " was" : "s were") + " locked, so I left 'em be." : "") + needNote(r) : "👗 Couldn't put your look on: " + r.why + ".", "notice");
+  if (r.ok && botHere()) toBot("outfitAnswer", { answer: "look", worn: r.worn, name: String(r.name || "").slice(0, 30) });
+  return !!r.ok;
 }
 // a patch that doesn't fit: ask once, not once per patch while the whole panel is on its way
 function askWhole() {
@@ -366,10 +386,12 @@ function onFarmMsg(m) {
       // back on the farm under a contract: only what's missin' goes back on (outfits.js topUpOutfit, Nov 23)
       if (m.auto && Array.isArray(m.topup)) {
         let r; try { r = topUpOutfit(String(m.data || ""), Array.isArray(m.keys) ? m.keys.filter(Number.isInteger) : [], m.topup.map(String)); } catch (e) { r = { ok: false, why: e.message }; }
-        // (m.bind: a contract just signed, in your own clothes: the farm's tack over them, Nov 24)
-        if (r.ok && r.worn) st.panel.add(m.bind ? "🔗 Contract signed. Your clothes stay yours, and the farm's tack goes on over them: " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + (r.locks ? ", padlocked on" : "") + "."
+        // (m.bind: a contract just signed, in your own clothes: the farm's tack over them, Nov 24; m.look: your own look on,
+        // under a contract, and the contract's tack back over it, Dec 3)
+        if (r.ok && r.worn) st.panel.add(m.look ? "🔗 Your look's on, but you're under contract: the farm's tack goes back on over it, " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + (r.locks ? ", padlocked on" : "") + "."
+          : m.bind ? "🔗 Contract signed. Your clothes stay yours, and the farm's tack goes on over them: " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + (r.locks ? ", padlocked on" : "") + "."
           : "👗 Back on the farm, and back in your farm outfit: " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + " you'd come home without" + (r.locks ? ", padlocked on" : "") + ".", "notice");
-        toBot("outfitAnswer", { answer: "topped", slot: String(m.slot || ""), worn: r.ok ? r.worn : 0, locks: r.ok ? r.locks : 0, bind: m.bind ? String(m.bind) : undefined });
+        toBot("outfitAnswer", { answer: "topped", slot: String(m.slot || ""), worn: r.ok ? r.worn : 0, locks: r.ok ? r.locks : 0, bind: m.bind ? String(m.bind) : undefined, look: m.look ? true : undefined });
         break;
       }
       // with a contract they've just signed: on at once, no second askin' (they can still change back from the panel)
@@ -377,6 +399,10 @@ function onFarmMsg(m) {
       st.panel.setOutfit({ slot: String(m.slot || ""), label: String(m.label || "farm outfit"), desc: String(m.desc || "").slice(0, 1200), data: String(m.data || ""),
         keys: Array.isArray(m.keys) ? m.keys.filter(Number.isInteger) : [], why: String(m.why || "") });
       toChat("👗 The farm's offerin' you your " + String(m.label || "outfit") + ". Yes or Not now in your 🌾 panel.", "#c9a35b");
+      break;
+    case "look":
+      // ?dressme with a look ticked for it: your own look goes on (bot 10c-outfits.js dressLook, Dec 3)
+      if (!wearDressLook()) toBot("outfitAnswer", { answer: "look", worn: 0 });
       break;
     case "mark": {
       // the farm marks your body (splatters, writing), strips you, dresses you or washes you, if your Toggles allow it (marks.js)
@@ -463,7 +489,7 @@ const api = {
     let r;
     try { r = wearOutfit(o.data, o.keys); } catch (e) { r = { ok: false, why: "the game wouldn't take it (" + e.message + ")" }; }
     st.panel.add(r.ok ? "👗 Dressed in " + o.label + ": " + r.worn + " pieces" + (r.locks ? ", " + r.locks + " locked with high security padlocks" : "") +
-      (r.skipped ? ". " + r.skipped + " spots were already locked, so I left 'em be" : "") + "." : "👗 Couldn't dress you: " + r.why + ".", "notice");
+      (r.skipped ? ". " + r.skipped + " spots were already locked, so I left 'em be" : "") + "." + needNote(r) : "👗 Couldn't dress you: " + r.why + ".", "notice");
     if (r.ok) toBot("outfitAnswer", { answer: "worn", slot: o.slot, locks: r.locks });
     else toBot("outfitAnswer", { answer: "failed", slot: o.slot, why: String(r.why || "").slice(0, 200) });   // so the farm doesn't think you're dressed
     return !!r.ok;
@@ -499,11 +525,43 @@ const api = {
   nurseryWorn() { try { return nurseryWorn(); } catch (e) { return {}; } },
   // trophies: offered once, then kept to put on or take off any time (trophies.js, views/livestock.js)
   trophyNext, trophyAnswered, trophyWear, trophyOff, trophyWorn,
-  save(slot) {
+  // a proprietor savin' a farm outfit. opts.noSce: "Keep SCE pieces" unticked, so the outfit dresses everybody the same (Dec 3)
+  save(slot, opts) {
     let c;
-    try { c = captureOutfit(); } catch (e) { st.panel.add("👗 Couldn't read what you're wearin': " + e.message, "notice"); return; }
+    try { c = captureOutfit(opts && opts.noSce ? { skip: sceOwn } : undefined); } catch (e) { st.panel.add("👗 Couldn't read what you're wearin': " + e.message, "notice"); return; }
     if (!c.items) { st.panel.add("👗 You're not wearin' any clothes or restraints to save, sugar.", "notice"); return; }
+    if (c.left) st.panel.add("👗 Left out " + c.left + " SCE piece" + (c.left === 1 ? "" : "s") + ", so it dresses everybody the same.", "notice");
     toBot("outfitSave", { slot, data: c.data, items: c.items, locks: c.locks });
+  },
+  sceLoaded: () => !!(window.SCE && window.SCE.pieces),
+  // the pieces a farm outfit on offer can't put on here (the offer says so before they say yes)
+  outfitNeeds: (data) => { try { return outfitNeeds(data); } catch (e) { return { need: 0, needSce: 0 }; } },
+  sceInstall: SCE_INSTALL,
+  // YOUR OWN LOOKS (looks.js, Dec 3): Settings › 👗 Outfits
+  looks: () => looksAll(),
+  looksMax: LOOKS_MAX,
+  lookWhere: () => lookWhere(),
+  lookSave(name, i) {
+    const r = lookSave(name, i);
+    st.panel.add(r.ok ? "👗 Saved your look, " + r.name + ": " + r.items + " piece" + (r.items === 1 ? "" : "s") + ", clothes and gear together." : "👗 Couldn't save your look: " + r.why + ".", "notice");
+    return r;
+  },
+  lookWear(i) {
+    const r = lookWear(i);
+    st.panel.add(r.ok ? "👗 In your own look, " + r.name + ": " + r.worn + " piece" + (r.worn === 1 ? "" : "s") + "." +
+      (r.skipped ? " " + r.skipped + " spot" + (r.skipped === 1 ? " was" : "s were") + " locked, so I left 'em be." : "") + needNote(r) : "👗 Couldn't put your look on: " + r.why + ".", "notice");
+    if (r.ok && botHere()) toBot("outfitAnswer", { answer: "look", worn: r.worn, name: String(r.name || "").slice(0, 30) });
+    return r;
+  },
+  lookDress(i) { const r = lookDress(i); if (!r.ok) st.panel.add("👗 " + r.why + ".", "notice"); else if (botHere()) hello(); return r; },
+  lookRename(i, name) { const r = lookRename(i, name); if (!r.ok) st.panel.add("👗 " + r.why + ".", "notice"); return r; },
+  lookDelete(i) { const r = lookDelete(i); if (!r.ok) st.panel.add("👗 " + r.why + ".", "notice"); else if (botHere()) hello(); return r; },
+  // Dress me: through the farm girl when she's here (a uniform on shift, or a contract's tack, comes first); away from the
+  // farm, a look ticked for Dress me goes on right here
+  dressMeButton() {
+    if (!botHere() && lookDressing()) return wearDressLook();
+    st.panel.ask("dressme");
+    return true;
   },
   hasBackup,
   rehello: () => hello(),   // tell the bot a setting changed (the relay switch)

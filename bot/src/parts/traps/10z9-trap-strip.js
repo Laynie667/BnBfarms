@@ -46,7 +46,7 @@
     const groups = part === "all" ? null : STRIP_PARTS[part];
     return ((C && C.Appearance) || []).filter((it) => {
       const g = it && it.Asset && it.Asset.Group; if (!g) return false;
-      if (part === "all" ? !(g.Clothing && !STRIP_KEEP.test(g.Name)) : !groups.includes(g.Name)) return false;
+      if (part === "all" ? !(g.Clothing && !STRIP_KEEP.test(g.Name)) : !groups.includes(String(g.Name).replace(/_SCE$/, ""))) return false;   // (SCE's second slots go with the slot they copy, Dec 3)
       if (it.Property && it.Property.LockedBy) return false;
       if (it.Asset.Name === "BodyWritings" || it.Asset.Name === "Splatters") return false;
       return true;

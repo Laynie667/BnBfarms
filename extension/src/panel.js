@@ -321,11 +321,16 @@ export class Panel {
         h("button", { type: "button", class: "fhc-pill", "aria-label": "Dismiss", onclick: () => { this.fresh = null; this.render(); } }, "✕")),
       h("div", { class: "fhc-card" + (this.fresh.kind === "notice" ? " notice" : ""), style: { maxHeight: "180px", overflowY: "auto" } }, this.fresh.text)));
     const o = this.outfit;
+    // (pieces this game doesn't have, an add-on's that isn't loaded: said before they say yes, Dec 3)
+    const need = o && this.api.outfitNeeds ? this.api.outfitNeeds(o.data) : null;
     if (o) out.push(h("div", { class: "fhc-box ask" },
       h("b", null, "👗 " + (o.why ? o.why + ": " : "") + "put on your " + o.label + "?"),
       o.desc ? h("div", { class: "fhc-card", style: { whiteSpace: "pre-wrap", margin: "6px 0" } }, o.desc) : null,
       h("div", { class: "fhc-muted" }, "Your own clothes are kept so you can change back. Body and hair aren't touched, and nothin' already locked on you moves." +
         (o.keys.length ? " Any locked pieces get high security padlocks the farm's keyholders can open." : "")),
+      need && need.need ? h("div", { class: "fhc-muted" }, need.need + " piece" + (need.need === 1 ? "" : "s") + " in it need" + (need.need === 1 ? "s" : "") +
+        " an add-on your game hasn't got loaded, so your own clothes stay in " + (need.need === 1 ? "that spot" : "those spots") + ". ",
+        need.needSce ? h("a", { href: this.api.sceInstall, target: "_blank", rel: "noopener noreferrer" }, (need.needSce === need.need ? "They're" : need.needSce + " are") + " SCE's: get SCE") : null) : null,
       h("div", { style: { marginTop: "8px" } },
         btn("Yes, dress me", () => { this.outfit = null; this.api.wear && this.api.wear(o); this.render(); }, true),
         btn("Not now", () => { this.outfit = null; this.api.decline && this.api.decline(o); this.render(); }))));

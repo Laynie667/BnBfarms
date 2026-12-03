@@ -508,6 +508,8 @@ export const BODY_BITS = /^(HairAccessory\d|TailStraps|Wings)$/;
 // (Nov 26, Laynie: traps "more liberal with stripping": a trap can take just part. "lower": the bottoms, underwear and
 // whatever covers them; "top": the top, bra and whatever covers it. Anything else: every stitch.)
 const STRIP_PART = { lower: ["ClothLower", "Panties", "SuitLower", "Suit", "Cloth", "ClothOuter"], top: ["Cloth", "Bra", "Suit", "ClothOuter"] };
+// SCE's second slots (Cloth_SCE, ClothLower_SCE, …: the Slime Clothing Extension, Dec 3) go with the slot they copy
+const slotBase = (g) => String(g || "").replace(/_SCE$/, "");
 export const keptClothes = () => { try { const v = JSON.parse(LS.getItem(STRIP_KEY)); return !!(v && Array.isArray(v.bundle)); } catch (e) { return false; } };
 export function stripMe(prefs, part) {
   if (!prefs.strip) return { ok: false, why: "off" };
@@ -517,7 +519,7 @@ export function stripMe(prefs, part) {
   const mem = load();
   // (the farm's own marks stay on; and so do ears, tails, wings and hair bits: the game files them as clothes, but they're
   // part of who somebody is. Nikto's #14, Oct 11: "for me these items are considered part of the characters body")
-  const next = cur.filter((b) => { const g = groupOf(b.Group); return !(g && g.Clothing) || (only && !only.includes(b.Group)) || stuck.has(b.Group) || BODY_BITS.test(b.Group) || b.Name === "BodyWritings" || b.Name === "Splatters" || b.Group === TREATISE.group; });
+  const next = cur.filter((b) => { const g = groupOf(b.Group); return !(g && g.Clothing) || (only && !only.includes(slotBase(b.Group))) || stuck.has(b.Group) || BODY_BITS.test(b.Group) || b.Name === "BodyWritings" || b.Name === "Splatters" || b.Group === TREATISE.group; });
   if (next.length === cur.length) return { ok: false, why: "nothin' to take off" };
   commit(next);
   return { ok: true, did: ["strip"] };

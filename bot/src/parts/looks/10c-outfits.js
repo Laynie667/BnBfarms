@@ -1,6 +1,7 @@
   /* WHAT'S IN THIS FILE (10c-outfits.js)
      Outfits and uniforms: slots by species × gender, fallbacks, who holds the keys to farm locks,
-     offerin' an outfit to someone's Companion, savin' one a proprietor is wearin'.
+     offerin' an outfit to someone's Companion, savin' one a proprietor is wearin'. Dress me with a player's own look
+     ticked (their Companion keeps it, Dec 3), and the contract's tack back over it.
   */
   /* ═══════════ OUTFITS & UNIFORMS ═══════════
      A proprietor dresses themselves (clothes, restraints, and locks on whatever should be locked) and
@@ -146,10 +147,43 @@
     let items = []; try { items = (JSON.parse(W.LZString.decompressFromBase64(String(o.data))) || {}).items || []; } catch(e){ return false; }
     const C = charFor(mn); if (!C || !Array.isArray(C.Appearance)) return false;
     const worn = new Set(C.Appearance.map(a => a && a.Asset && a.Asset.Group && a.Asset.Group.Name).filter(Boolean));
-    const missing = [...new Set(items.map(it => it && it.Group).filter(g => g && !worn.has(g)))];
+    // (only what my own game can see: an add-on's piece I don't have, SCE's skirt or its second slots, would look missin'
+    // every time they came home, Dec 3)
+    const missing = [...new Set(items.filter(botKnows).map(it => it && it.Group).filter(g => g && !worn.has(g)))];
     if (!missing.length) return false;
     enqueue(makeMsg("outfit", { slot, label: slotLabel(slot), data: o.data, keys: outfitKeysFor(mn), auto: true, topup: missing.slice(0, 40), id: ++companionSeq }, mn));
     audit(CFG.BOT_MEMBER, "OUTFIT_TOPUP_SENT", mn+" "+missing.length);
+    return true;
+  }
+  // whether my own game has this piece (an add-on's, SCE's or Echo's, only if it's loaded here too). No game to ask: yes
+  function botKnows(it){
+    if (!it || !it.Group || !it.Name) return false;
+    if (typeof W.AssetGet !== "function") return true;
+    try { return !!W.AssetGet("Female3DCG", it.Group, it.Name); } catch(e){ return true; }
+  }
+  // YOUR OWN LOOKS (Dec 3; Laynie: a player "had to load into the outfit from their wardrobe, then had to use the dressme
+  // button to get the full outfit they want, with no way to save it"). Their Companion keeps up to three looks, clothes and
+  // gear together, on their own account (extension/src/looks.js): I never see what's in them. One ticked for Dress me:
+  // ?dressme asks their Companion to put that on (a uniform on shift comes first), and under a signed contract the
+  // contract's tack goes back on over it, as deep as the contract, padlocked, into the empty spots (the same as somebody who
+  // brought their own outfit: contractBindNow above). A look can't get anybody out of their tack.
+  const lookSaidAt = new Map();
+  const companionLook = (mn) => { const c = state.companions && state.companions.get(mn); return !!(c && c.look && hasCompanion(mn)); };
+  function dressLook(mn){
+    enqueue(makeMsg("look", { id: ++companionSeq }, mn));
+    audit(CFG.BOT_MEMBER, "LOOK_ASKED", String(mn));
+  }
+  function lookBind(mn){
+    const r = rec(mn); if (!r || !hasCompanion(mn)) return false;
+    contractsLedger();
+    const x = L.contracts.find(c => c.mn === mn && c.status === "signed" && (!c.until || c.until > Date.now())); if (!x) return false;
+    const level = ["fun", "deep", "nhl"].includes(x.depth) ? x.depth : "deep";
+    outfitsLedger();
+    const slot = r.contractSlot || (r.bindOwed && r.bindOwed.slot) || outfitSlotFor(mn), o = slot && (L.outfits[slot] || farmOutfit(slot)); if (!o || !o.data) return false;
+    let items = []; try { items = (JSON.parse(W.LZString.decompressFromBase64(String(o.data))) || {}).items || []; } catch(e){ return false; }
+    const groups = bindGroupsFor(level, items.filter(botKnows)); if (!groups.length) return false;
+    enqueue(makeMsg("outfit", { slot, label: slotLabel(slot), data: o.data, keys: outfitKeysFor(mn), auto: true, topup: groups, bind: level, look: true, id: ++companionSeq }, mn));
+    audit(CFG.BOT_MEMBER, "LOOK_BIND_SENT", mn+" "+level+" "+groups.length);
     return true;
   }
   // a proprietor's Companion sent what they're wearin'
@@ -167,10 +201,19 @@
   // their Companion tells me what happened, so staff and the room know
   function outfitAnswer(mn, m){
     try { tempOutfitAnswer(mn, m); } catch(e){ warn("temp outfit:", e); }   // the outfit wheel, the Wrong Barn (10un-outfit-wheel.js)
-    if (m.answer === "topped" && m.bind){   // bound on signing, in their own clothes (contractBindNow above)
+    if (m.answer === "look"){   // they put on one of their own looks (dressLook above, or the Wear button on their panel)
+      audit(mn, "LOOK_WORN", String(m.worn|0));
+      if ((m.worn|0) <= 0) return;
+      if (onMap(mn) && Date.now() - (lookSaidAt.get(mn) || 0) > 120000){ lookSaidAt.set(mn, Date.now()); emote("👗 "+plainName(mn)+" changes into a look of their own."); }   // (once in a while, however often they change)
+      try { lookBind(mn); } catch(e){ warn("look bind:", e); }
+      return;
+    }
+    if (m.answer === "topped" && m.bind){   // bound on signing, in their own clothes (contractBindNow above); or back over their own look (lookBind)
       const r = rec(mn); if (r){ r.bindOwed = null; r.contractBoundAt = Date.now(); saveLedger(); }
-      audit(mn, "CONTRACT_BOUND", String(m.bind)+" "+(m.worn|0));
-      if (onMap(mn) && (m.worn|0) > 0) emote("🔗 "+plainName(mn)+" keeps their own clothes, but the contract's signed, and the farm girl buckles the farm's tack on over them: "+(m.worn|0)+" piece"+((m.worn|0) === 1 ? "" : "s")+(m.locks ? ", every one padlocked" : "")+". Stock's stock, whatever it wears.");
+      audit(mn, m.look ? "LOOK_BOUND" : "CONTRACT_BOUND", String(m.bind)+" "+(m.worn|0));
+      if (onMap(mn) && (m.worn|0) > 0) emote(m.look
+        ? "🔗 "+plainName(mn)+" can wear what they like, but they're under contract, and the farm girl buckles the farm's tack back on over it: "+(m.worn|0)+" piece"+((m.worn|0) === 1 ? "" : "s")+(m.locks ? ", every one padlocked" : "")+". Stock's stock, whatever it wears."
+        : "🔗 "+plainName(mn)+" keeps their own clothes, but the contract's signed, and the farm girl buckles the farm's tack on over them: "+(m.worn|0)+" piece"+((m.worn|0) === 1 ? "" : "s")+(m.locks ? ", every one padlocked" : "")+". Stock's stock, whatever it wears.");
       return;
     }
     if (m.answer === "topped"){   // a top-up on their return: only what was missin' (outfitTopUp below)

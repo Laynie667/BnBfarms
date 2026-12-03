@@ -4,7 +4,7 @@ What somebody looks like, and lines that fit it.
 
 | File | What's in it |
 |---|---|
-| 10c-outfits.js | outfits, and ?ownoutfit |
+| 10c-outfits.js | outfits, ?ownoutfit, and Dress me with somebody's own look |
 | 10r-looks.js | what somebody's wearin' that the lines should notice (tails, for now) |
 | 10s-marks.js | real marks on a character, done by their own Companion (only with "Farm can mark my body" on) |
 | 10un-outfit-wheel.js | the outfit wheel |

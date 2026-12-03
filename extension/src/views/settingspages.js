@@ -7,7 +7,7 @@
    Extensions → Farmhand Companion, settings.js), or in the panel behind its ⚙ where the game has no such page.
    Nothing here changed what a switch does: they only moved.
 */
-import { h, card, title, muted, btn, toggle } from "../dom.js";
+import { h, card, title, muted, btn, toggle, chip } from "../dom.js";
 import { guidesTab } from "./common.js";
 import { SWITCH_INFO, farmSwitches, trapThemesCard, drawnBodyCard, extraSwitches } from "./livestock.js";
 import { drawnBodyState, drawnBodyBelly } from "../drawnbody.js";
@@ -86,10 +86,39 @@ function bodyPage(ctx) {
       h("div", { style: { marginTop: "6px" } }, ["female", "male", "futa", "femboy", "nonbinary"].map((g) =>
         h("button", { type: "button", class: "fhc-pill" + (s.gender === g ? " on" : ""), onclick: () => ctx.send("gender " + g) }, g))),
       farmSwitches(ctx, pick("ownoutfit"))) : null,
-    card(title("👗 Farm outfit"), muted("Dress me puts back on the outfit your record calls for (your species and gender, or your uniform while you're clocked in), in case it's come off or been changed."),
-      btn("Dress me", () => ctx.send("dressme"), true),
-      ctx.api.hasBackup && ctx.api.hasBackup() ? h("div", null, muted("Your own clothes are kept on this computer."), btn("Change back into my own clothes", () => ctx.api.back && ctx.api.back())) : null),
+    outfitsCard(ctx),
   ];
+}
+
+// 👗 OUTFITS (Dec 3; Laynie: a player "had to load into the outfit from their wardrobe, then had to use the dressme button
+// to get the full outfit they want, with no way to save it"): Dress me, and their own looks (looks.js), clothes and gear
+// together, up to three, one of them ticked for Dress me
+function outfitsCard(ctx) {
+  const a = ctx.api, ui = ctx.ui, o = a.looks ? a.looks() : { looks: [], dress: -1 }, max = a.looksMax || 3;
+  const where = a.lookWhere ? a.lookWhere() : "account", name = String(ui.lookName || "").trim();
+  const row = (l, i) => h("div", { class: "fhc-box", style: { padding: "8px", marginTop: "6px", borderColor: o.dress === i ? "var(--fh-good)" : "var(--fh-line)" } },
+    h("div", { class: "fhc-kv", style: { borderBottom: "none", padding: "0" } }, h("b", null, l.name),
+      chip(l.items + " piece" + (l.items === 1 ? "" : "s") + (o.dress === i ? " · Dress me" : ""), o.dress === i ? "good" : undefined)),
+    h("div", { style: { marginTop: "6px" } },
+      btn("Wear", () => { a.lookWear(i); ctx.setUi({}); }, true),
+      btn(o.dress === i ? "Untick for Dress me" : "Tick for Dress me", () => { a.lookDress(i); ctx.setUi({}); }),
+      btn(name ? "Save over it as " + name : "Save over it", () => { a.lookSave(name, i); ctx.setUi({ lookName: "", lookDel: null }); }),
+      name ? btn("Rename to " + name, () => { a.lookRename(i, name); ctx.setUi({ lookName: "" }); }) : null,
+      ui.lookDel === i ? btn("Sure? Delete it", () => { a.lookDelete(i); ctx.setUi({ lookDel: null }); }) : btn("Delete", () => ctx.setUi({ lookDel: i }))));
+  return card(title("👗 Outfits"),
+    muted("Dress me puts on " + (o.dress >= 0 ? "your look ticked for it" : "the outfit your record calls for (your species and gender)") +
+      ", in case it's come off or been changed. While you're clocked in, it's your uniform."),
+    btn("Dress me", () => (a.dressMeButton ? a.dressMeButton() : ctx.send("dressme")), true),
+    a.hasBackup && a.hasBackup() ? h("div", null, muted("Your own clothes are kept on this computer."), btn("Change back into my own clothes", () => a.back && a.back())) : null,
+    h("div", { class: "fhc-h", style: { marginTop: "12px" } }, "My looks"),
+    muted("The game's wardrobe only keeps clothes. A look keeps the lot, clothes and gear together, add-on pieces too (SCE's, Echo's), " +
+      "never your body or hair. " + (where === "account" ? "Kept on your account, so it follows you to any computer, and nobody else can see it." : "Kept in this browser: your game can't keep it on your account.") +
+      " A look goes on unlocked, and nothin' locked on you moves. Under a contract, the farm's tack goes back on over it."),
+    o.looks.map(row),
+    h("label", { class: "fhc-label", style: { marginTop: "8px" } }, "Name (up to 30 letters)",
+      h("input", { class: "fhc-in", maxlength: "30", value: ui.lookName || "", oninput: (e) => ctx.setUi({ lookName: e.target.value }, true) })),
+    o.looks.length >= max ? muted("That's " + max + " looks kept. Save over one, or delete one, to keep another.")
+      : btn("Save what I'm wearin'" + (name ? " as " + name : ""), () => { a.lookSave(name, -1); ctx.setUi({ lookName: "" }); }, true));
 }
 
 // the drawn belly, shown or not (Nov 18, Laynie: "the drawn belly, basically show/hide belly"): the same as Never and

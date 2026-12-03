@@ -428,6 +428,11 @@
         outfitsLedger();
         const r = rec(sender) || {};
         const staffNow = (r.roles || []).some(x => [ROLE.FARMHAND, ROLE.MANDATED, ROLE.HERDMASTER, ROLE.PROPRIETOR].includes(x)) && clockedIn(sender);
+        // their own look, ticked for Dress me (Dec 3: looks.js on their Companion): a uniform on shift still comes first
+        if (!(staffNow && uniformSlotFor(sender)) && companionLook(sender)){
+          if (r.tempOutfit){ R("👗 You're in the "+(farmName(r.tempOutfit.slot) || "wheel's outfit")+" till its time's up, sugar. Dress me puts your own look on after."); break; }
+          dressLook(sender); R("👗 Puttin' your own look on you now, sugar."); break;
+        }
         const slot = (staffNow && uniformSlotFor(sender)) || outfitSlotFor(sender) || (L.outfits["special:luxury"] && !(r.roles || []).length ? "special:luxury" : null);
         if (!slot){ R("👗 There's no outfit on your record yet, sugar: it goes by your species and gender. "+(r.species ? "Staff can ?outfit offer you one." : "Once you're on the books with a species, this'll dress you.")); break; }
         if (!hasCompanion(sender)){ R("👗 Dress me needs the Companion, sugar: it's what puts the outfit on you. Staff can help you dress by hand."); break; }

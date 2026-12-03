@@ -6,7 +6,7 @@
 // The proprietors' dashboard: write BC+ contracts rule by rule, and check the addons the farm leans on.
 // The rule picker is built from BC+'s own rule list (shared/bcplus-rules.json), so every setting gets
 // the right kind of control and only values BC+ accepts.
-import { h, card, title, muted, btn, chip, rows, section } from "../dom.js";
+import { h, card, title, muted, btn, chip, rows, section, toggle } from "../dom.js";
 import { RULES, NEVER, BCPLUS_VERSION } from "../../../shared/bcplus.js";
 import { bcplusStatus, summonReady } from "../addons.js";
 import { latest } from "./staff.js";
@@ -124,12 +124,15 @@ function outfits(ctx) {
   const slotBox = (key, label) => h("div", { class: "fhc-box", style: { padding: "8px", borderColor: saved[key] ? "var(--fh-good)" : "var(--fh-line)", borderStyle: saved[key] ? "solid" : "dashed" } },
     h("b", null, label),
     muted(saved[key] ? saved[key].items + " pieces" + (saved[key].locks ? ", " + saved[key].locks + " locked" : "") : "Not set · uses the fallback"),
-    h("div", { style: { marginTop: "6px" } }, btn("Save what I'm wearin'", () => ctx.api.save && ctx.api.save(key)),
+    h("div", { style: { marginTop: "6px" } }, btn("Save what I'm wearin'", () => ctx.api.save && ctx.api.save(key, { noSce: !!ctx.ui.oNoSce })),
       saved[key] ? btn("Clear", () => ctx.send("outfit clear " + key.replace("uniform:", "").replace("special:", "special ").replace("|", " ").replace("*", "any"))) : null));
   const specials = Object.keys(saved).filter((k) => k.startsWith("special:"));
   return [
     card(title("What gets saved"), chip("Clothes", "good"), chip("Restraints", "good"), chip("Locks", "good"), chip("never bodies or hair"),
-      muted("Dress yourself (or a willin' helper), lock the pieces that should stay locked, then save it to a slot. Every saved lock goes on as a high security padlock.")),
+      muted("Dress yourself (or a willin' helper), lock the pieces that should stay locked, then save it to a slot. Every saved lock goes on as a high security padlock."),
+      // (Dec 3: SCE's clothes only show for folks who run SCE; somebody without it keeps their own clothes in that spot)
+      ctx.api.sceLoaded && ctx.api.sceLoaded() ? toggle("Keep SCE pieces", "Your Slime Clothing Extension clothes, and what's in its second slots, go in the outfit too. Only folks who run SCE see them: everybody else keeps their own clothes in those spots. Off leaves them out, so the outfit dresses everybody the same.",
+        !ctx.ui.oNoSce, () => ctx.setUi({ oNoSce: !ctx.ui.oNoSce })) : null),
     card(title("New stock, by species and gender"),
       h("label", { class: "fhc-label" }, "Species", h("select", { class: "fhc-sel", onchange: (e) => ctx.setUi({ oSp: e.target.value }) },
         SPECIES.map((x) => h("option", { value: x, selected: x === sp ? "selected" : null }, x)))),
@@ -143,7 +146,7 @@ function outfits(ctx) {
     card(title("Specials"), specials.map((k) => slotBox(k, k.slice(8))),
       h("label", { class: "fhc-label" }, "New special (one word: luxury, fairday, prizecow…)",
         h("input", { class: "fhc-in", value: ctx.ui.oSpecial || "", oninput: (e) => ctx.setUi({ oSpecial: e.target.value }, true) })),
-      btn("Save what I'm wearin' as this special", () => { const n = (ctx.ui.oSpecial || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""); if (n.length < 2) return ctx.hint("Name the special first (one word, like luxury)."); ctx.api.save && ctx.api.save("special:" + n); })),
+      btn("Save what I'm wearin' as this special", () => { const n = (ctx.ui.oSpecial || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""); if (n.length < 2) return ctx.hint("Name the special first (one word, like luxury)."); ctx.api.save && ctx.api.save("special:" + n, { noSce: !!ctx.ui.oNoSce }); })),
     card(title("Locks"), h("div", { class: "fhc-kv" }, h("b", null, "High security padlock"), chip("every farm lock", "good")),
       h("label", { class: "fhc-label" }, "Who holds the keys", h("select", { class: "fhc-sel", onchange: (e) => ctx.send("outfit keys " + e.target.value) },
         Object.entries(KEYS_TEXT).map(([k, v]) => h("option", { value: k, selected: (rules.keys || "staff") === k ? "selected" : null }, v))))),

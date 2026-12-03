@@ -26,6 +26,10 @@
 //   bot  -> ext        outfitBack { why }                     change back into your own clothes (v2)
 //   ext  -> bot        outfitSave { slot, data, items, locks } a proprietor saves what they're wearin' (v2)
 //   ext  -> bot        outfitAnswer { answer, slot, locks }   worn / declined / back (v2)
+//                                 { answer: "look", worn, name }   they put on one of their own looks (Dec 3, extension/src/looks.js)
+//   bot  -> ext        look     { id }                        ?dressme with a look ticked for it: put that on (bot 10c-outfits.js)
+//                                 (hello carries look: true while one's ticked; an outfit top-up with look: true is a
+//                                  contract's tack back over their own look)
 //   bot  -> ext        mark     { splat | write | strip | dress | wash }   their own body, if their Toggles allow (v2)
 //   ext  -> bot        markDone { ok, did, why }
 //   ext  -> bot        bye      {}                            extension turned off

@@ -176,6 +176,9 @@ createServer(async (req, res) => {
       const buf = Buffer.from(await up.arrayBuffer());
       res.writeHead(200, { "Content-Type": "image/png", "Content-Length": buf.length, "Cache-Control": "max-age=86400" }).end(buf); return;
     }
+    // the game's mod kit (bondage-club-mod-sdk, the copy the farm builds with), for an add-on that needs it and doesn't bring
+    // its own: SCE (Dec 3, studio.js loadSce)
+    if (path === "/__modsdk.js") { const f = join(HERE, "../node_modules/bondage-club-mod-sdk/dist/bcmodsdk.js"); if (existsSync(f)) return send(res, f); res.writeHead(404).end("no mod kit here: npm install"); return; }
     if (path.startsWith("/__studio/")) { const f = inside(WEB, path.slice("/__studio/".length)); if (f) return send(res, f); }
     let rel; try { rel = decodeURIComponent(path).replace(/^\/+/, ""); } catch (e) { res.writeHead(400).end("bad path"); return; }
     if (rel.split("/").includes("..")) { res.writeHead(403).end("no"); return; }

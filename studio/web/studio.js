@@ -192,6 +192,9 @@
     return [["Restraints and toys", items.sort(byName)], ["Clothes and looks", looks.sort(byName)]];
   }
   const slotName = (g) => String(g.Description || g.Name).replace(/([a-z])([A-Z])/g, "$1 $2");
+  const slotOptions = () => slots().map(([label, groups]) => $("optgroup", { label }, groups.map((g) => $("option", { value: g.Name, textContent: slotName(g) + "  (" + g.Name + ")" }))));
+  // the slot list again, after an add-on brought slots of its own (SCE's second slots): the one picked stays picked
+  function refreshSlots() { const sel = document.getElementById("fh-slot"); if (!sel) return; const v = sel.value; sel.replaceChildren(...slotOptions()); sel.value = v; fillItems(); }
   const itemName = (a) => String(a.Description || a.Name).replace(/([a-z])([A-Z0-9])/g, "$1 $2");
   const worn = (group) => S.C.Appearance.find((a) => a.Asset.Group.Name === group);
   function putOn(group, name) {
@@ -484,8 +487,8 @@
     opt = opt || {};
     const per = 12, cols = 4, TW = 320, TH = 360, crop = opt.crop || [40, 880, 420, 472];
     const before = ServerAppearanceBundle(S.C.Appearance), had = before.some((b) => b.Group === group);
-    const all = Asset.filter((a) => a.Group.Name === group && a.Visible !== false && (!opt.echo || (S.echoFrom != null && Asset.indexOf(a) >= S.echoFrom))), pages = Math.ceil(all.length / per), saved = [];
-    const tag = (opt.echo ? "echo-" : "") + FarmBreasts.CUPS[cupNow()] + (fitNow().on ? "-belly" : "") + (poseKey() !== "std" ? "-" + poseKey().toLowerCase() : "");
+    const all = Asset.filter((a) => a.Group.Name === group && a.Visible !== false && (!opt.echo || (S.echoFrom != null && Asset.indexOf(a) >= S.echoFrom && !scePiece(a))) && (!opt.sce || scePiece(a))), pages = Math.ceil(all.length / per), saved = [];
+    const tag = (opt.echo ? "echo-" : opt.sce ? "sce-" : "") + FarmBreasts.CUPS[cupNow()] + (fitNow().on ? "-belly" : "") + (poseKey() !== "std" ? "-" + poseKey().toLowerCase() : "");
     for (let p = (opt.from || 0); p < Math.min(pages, opt.to == null ? pages : opt.to); p++) {
       const cv = document.createElement("canvas"); cv.width = cols * TW; cv.height = Math.ceil(per / cols) * TH + 30; const g = cv.getContext("2d");
       g.fillStyle = "#565a66"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#fff"; g.font = "bold 18px system-ui, sans-serif";
@@ -494,7 +497,7 @@
       for (let n = 0; n < part.length; n++) {
         const a = part[n], X = (n % cols) * TW, Y = 30 + Math.floor(n / cols) * TH;
         try { wear(before); if (!had) { try { InventoryRemove(S.C, group); } catch (e) { /* nothing on */ } } putOn(group, a.Name);
-          for (let k = 0; k < 4; k++) { await waitMs(k ? 220 : (opt.wait || (opt.echo ? 1500 : 520))); bellyDraw(); }   /* (Echo's pictures come from the internet: a first look waits longer for them) */ await waitMs(60);
+          for (let k = 0; k < 4; k++) { await waitMs(k ? 220 : (opt.wait || (opt.echo || opt.sce ? 1500 : 520))); bellyDraw(); }   /* (Echo's pictures come from the internet: a first look waits longer for them) */ await waitMs(60);
           g.drawImage(S.C.Canvas, crop[0] + charX(), crop[1], crop[2], crop[3], X, Y, TW, TH); } catch (e) { console.warn("[studio] catalogue:", a.Name, e); g.fillStyle = "#a33"; g.fillRect(X, Y, TW, TH); }
         g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(X, Y, TW, 20); g.fillStyle = "#fff"; g.font = "13px system-ui, sans-serif"; g.fillText((p * per + n + 1) + ". " + itemName(a).slice(0, 34), X + 4, Y + 15);
         if (opt.say !== false) say("Catalogue: " + group + ", " + (p * per + n + 1) + " of " + all.length + "…");
@@ -522,7 +525,8 @@
           return $("div", { className: "fh-slide" }, $("label", { textContent: label }), $("input", { type: "range", min, max, step, value: BREAST[k], disabled: !drawn, oninput: (e) => { BREAST[k] = Number(e.target.value); val.textContent = String(BREAST[k]); bellyDraw(); } }), val); }),
         $("div", { className: "row" }, $("label", { textContent: "Catalogue a slot (saved as pictures):" }),
           (() => { const sel = $("select", {}, CAT_SLOTS.filter((gn) => Asset.some((a) => a.Group.Name === gn)).map((gn) => $("option", { value: gn, textContent: gn.replace(/([a-z])([A-Z0-9])/g, "$1 $2") })));
-            return [sel, $("button", { type: "button", textContent: "Make the catalogue", title: "Every piece in the slot, on her as she is now, twelve to a page, saved in studio\\catalogue", onclick: () => catalogue(sel.value) }), $("button", { type: "button", textContent: "Only its Echo items", title: "The same, for the Echo clothing mod's items in this slot (load the mod first)", onclick: () => (S.echoFrom != null ? catalogue(sel.value, { echo: true }) : say("Load the Echo clothing mod first (the button under the outfit code).", true)) })]; })()),
+            return [sel, $("button", { type: "button", textContent: "Make the catalogue", title: "Every piece in the slot, on her as she is now, twelve to a page, saved in studio\\catalogue", onclick: () => catalogue(sel.value) }), $("button", { type: "button", textContent: "Only its Echo items", title: "The same, for the Echo clothing mod's items in this slot (load the mod first)", onclick: () => (S.echoFrom != null ? catalogue(sel.value, { echo: true }) : say("Load the Echo clothing mod first (the button under the outfit code).", true)) }),
+              $("button", { type: "button", textContent: "Only its SCE items", title: "The same, for SCE's clothes in this slot (load SCE first)", onclick: () => (window.SCE ? catalogue(sel.value, { sce: true }) : say("Load SCE first (the button under the outfit code).", true)) })]; })()),
         $("div", { className: "row" }, $("label", { textContent: "See a whole slot at this size:" }),
           (() => { const sel = $("select", {}, ["Cloth", "ClothOuter", "ClothAccessory", "Bra", "Suit", "Corset", "Necklace", "ItemBreast", "ItemTorso", "ItemTorso2", "ItemArms", "ItemNipples", "ItemNipplesPiercings", "ItemNeckAccessories", "ItemNeckRestraints"].filter((gn) => Asset.some((a) => a.Group.Name === gn)).map((gn) => $("option", { value: gn, textContent: gn.replace(/([a-z])([A-Z0-9])/g, "$1 $2") })));
             return [sel, $("button", { type: "button", textContent: "Show the sheet", title: "Tries on every piece in the slot and shows them side by side", onclick: () => chestAudit(sel.value) })]; })()),
@@ -645,6 +649,33 @@
     el.onload = () => { let n = 0; const tick = () => { n++; const added = Asset.length - before; plain(); if (added > 0 && n > 6) { say("Echo clothing mod loaded: " + added + " items added. They're in each slot's list."); try { fillItems(); } catch (e) { /* not yet */ } return; } if (n > 60) { say(added > 0 ? "Echo clothing mod loaded: " + added + " items." : "The Echo script loaded but added no items yet. Give it a moment and look in the slot lists.", !added); return; } setTimeout(tick, 500); }; tick(); };
     document.head.append(el);
   }
+  // ── SCE, the Slime Clothing Extension ── (Dec 3; Laynie: "any chance of compatibility for this? studio wise")
+  // Like Echo: loaded from its own site when the button's pressed (where its loader gets it), never copied here. It adds its
+  // clothes through the game's own AssetAdd and its second slots (Cloth_SCE and the rest) as slots of their own, and it
+  // fetches its pictures from its site through the game's CommonFetch, which the live game's picture cache uses. It needs
+  // the game's mod kit, which the studio doesn't run by itself: Echo brings one, else the farm's own copy (/__modsdk.js).
+  const SCE_HOME = "https://proudkiller0015.github.io/sce/";
+  const scePiece = (a) => !!(window.SCE && window.SCE.pieces && window.SCE.pieces.has(a.Group.Name + "/" + a.Name));
+  function loadSce() {
+    const btn = document.getElementById("fh-sce"); if (S.sce) return say("SCE is already loaded.");
+    const undo = (msg) => { S.sce = false; if (btn) btn.disabled = false; say(msg, true); };
+    S.sce = true; if (btn) btn.disabled = true; say("Loading SCE…");
+    const go = () => {
+      window.SCEBase = SCE_HOME;
+      const el = document.createElement("script"); el.src = SCE_HOME + "sce.js?v=" + Math.floor(Date.now() / 60000); el.crossOrigin = "anonymous";
+      el.onerror = () => undo("SCE didn't load (no internet, or its site is down).");
+      el.onload = () => { let n = 0; const tick = () => {
+        n++; const k = Asset.filter(scePiece).length, slotsN = window.SCE && window.SCE.slots ? window.SCE.slots.size : 0;
+        const off = window.SCE && window.SCE.problems ? [...window.SCE.problems.keys()] : [];
+        if (k > 0 && n > 4) { refreshSlots(); redraw(); say("SCE loaded: " + k + " pieces, in their slots' lists" + (slotsN ? ", and its " + slotsN + " second slots in the slot list" : "") + "." + (off.length ? " It switched these off here: " + off.join(", ") + "." : "")); return; }
+        if (n > 60) { say(k ? "SCE loaded: " + k + " pieces." : "SCE's script loaded but added no clothes" + (off.length ? ": it switched off " + off.join(", ") : "") + ". Is the studio on the live game's files?", !k); return; }
+        setTimeout(tick, 500); }; tick(); };
+      document.head.append(el);
+    };
+    if (window.bcModSdk) return go();
+    const sdk = document.createElement("script"); sdk.src = "/__modsdk.js"; sdk.onload = go; sdk.onerror = () => undo("The mod kit SCE needs didn't load from the studio (npm install in the farmhand folder).");
+    document.head.append(sdk);
+  }
   // ── the panel ──
   const buttons = [];   // [el, isOn()]
   const toggle = (label, isOn, act) => { const el = $("button", { type: "button", textContent: label, onclick: () => { try { act(); } catch (e) { say(String(e && e.message || e), true); } } }); buttons.push([el, isOn]); return el; };
@@ -662,11 +693,12 @@
         $("button", { type: "button", textContent: "Strip to bare", onclick: () => { CharacterNaked(S.C, false); redraw(); say("Bare."); } }),
         $("button", { type: "button", textContent: "Start over", onclick: () => { CharacterAppearanceSetDefault(S.C); redraw(); say("Back to the game's plain starting look."); } })),
       $("div", { className: "row" },
-        $("button", { type: "button", id: "fh-echo", textContent: "Load the Echo clothing mod", title: "Adds the Echo clothing mod's items, from its own site (the same script you install in the game). Needs the internet; nothing else here does.", onclick: loadEcho })),
+        $("button", { type: "button", id: "fh-echo", textContent: "Load the Echo clothing mod", title: "Adds the Echo clothing mod's items, from its own site (the same script you install in the game). Needs the internet; nothing else here does.", onclick: loadEcho }),
+        $("button", { type: "button", id: "fh-sce", textContent: "Load SCE", title: "Adds the Slime Clothing Extension's clothes and its second slots, from its own site (the same script its loader adds in the game). Needs the internet, and the live game's files.", onclick: loadSce })),
       $("div", { id: "fh-say" }),
       $("h2", { textContent: "Try something on" }),
       $("div", { className: "row" },
-        $("select", { id: "fh-slot", onchange: () => fillItems() }, slots().map(([label, groups]) => $("optgroup", { label }, groups.map((g) => $("option", { value: g.Name, textContent: slotName(g) + "  (" + g.Name + ")" }))))),
+        $("select", { id: "fh-slot", onchange: () => fillItems() }, slotOptions()),
         $("input", { id: "fh-find", type: "search", placeholder: "find…", oninput: () => fillItems() })),
       $("p", { className: "note", id: "fh-count" }),
       $("div", { className: "row", id: "fh-items" }),

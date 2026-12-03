@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.108.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.108.1** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.11.0** |
@@ -13,8 +13,8 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.98.1** |
-| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.30.1** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.98.2** |
+| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.30.2** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -24,6 +24,12 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.108.1 + Companion 0.98.2 + Dispensary 0.30.2: the Fully Fitted trophy** Laynie, Dec 2, on the three mock-ups: "heart padlock is fine~".
+  - **What earns it:** the traps' progressive restraints putting a whole set on somebody, head to toe (the pieces they asked the farm to leave off don't count against them). It's offered once, Wear it or No thanks, and stays in their 🏆 Trophies row like the rest.
+  - **What it looks like:** old-school flash above the heart. A gold heart padlock locked through a leather collar strap, the set's name over it ("kennel gear"), how many times they've been done up in it (×3), and a FULLY FITTED banner. It shows their last full set. Five colours to pick in the wardrobe: the steel and the banner's words, the gold, the banner, the leather, the ink.
+  - **The count:** the farm now keeps how many times each set's gone on whole. Anybody fitted before today had only a total kept, so that counts as their own kind's set.
+  - It's a live design like the womb mark, so everybody with the Companion or the Dispensary sees the same set and number.
 
 - **Dispensary 0.30.1: a roulette always gives a dose** Found in the Dec 2 loose-ends sweep.
   - **What was wrong:** a roulette (a belt, needle or drink set to roulette or a mystery dose) could pick the Kit. The Kit only works with its own switch on and an outfit's name on the bottle, so that roll did nothin' at all, about one roll in thirty-one.

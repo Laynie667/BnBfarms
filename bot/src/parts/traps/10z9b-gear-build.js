@@ -140,7 +140,8 @@
     buildRetime(mn);
     const left = pieces.slice(r.build.i).some((c) => !gearBlocked(mn, c.slot) && !(c.own && worn.has(c.own)));
     if (!left && r.build.n){
-      r.build.done = true; r.fitted = (r.fitted || 0) + 1;
+      const by = fittedByOf(mn); by[kind] = (by[kind] || 0) + 1;   // (the Fully Fitted trophy: counted before the total goes up)
+      r.build.done = true; r.fitted = (r.fitted || 0) + 1; r.fittedBy = by; r.fittedLast = kind;
       said.push(tFill("That's the whole of it: %n's done up head to toe in the farm's " + BUILD_SETS[kind].title + ", every piece of it on. " +
         (mode === "free" ? "It'll take somebody else to undo any of it." : mode === "hour" ? "It holds for the hour, and nobody's takin' it off before." : "It holds an hour, or till somebody else undoes it."), mn));
     }
@@ -174,10 +175,23 @@
       (b ? "Your " + BUILD_SETS[kind].title + ": " + b.n + " piece" + (b.n === 1 ? "" : "s") + " on" + (b.done ? ", the whole set." : " so far.") : "Your set would be the farm's " + BUILD_SETS[kind].title + ".") +
       " ?traps build on|off · ?traps build free|hour|both");
   }
+  // THE FULLY FITTED TROPHY (Dec 2, Laynie picked the heart padlock): how many times each set's been put on them whole
+  // (fittedBy), and the last one (fittedLast). From before Dec 2 there's only the total, counted as their own kind's.
+  function fittedByOf(mn){
+    const r = rec(mn); if (!r) return {};
+    if (r.fittedBy && typeof r.fittedBy === "object") return Object.assign({}, r.fittedBy);
+    return r.fitted ? { [buildKindOf(mn)]: r.fitted } : {};
+  }
+  // for the ink (inkCounts, 07b-companion-sync.js): { n: times in the last set, t: its name }, or nothin' yet
+  function fittedInk(mn){
+    const r = rec(mn); if (!r || !r.fitted) return null;
+    const by = fittedByOf(mn), kind = r.fittedLast && by[r.fittedLast] ? r.fittedLast : Object.keys(by).sort((a, b) => by[b] - by[a])[0];
+    return kind && BUILD_SETS[kind] ? { n: by[kind], t: BUILD_SETS[kind].title } : null;
+  }
   // the panel: what's on, and how it comes off
   function buildStateFor(mn, s){
     const r = rec(mn); if (!r) return;
     s.buildMode = buildModeOf(mn);
     if (r.build && r.buildOn){ const kind = r.build.kind; s.build = { title: BUILD_SETS[kind] ? BUILD_SETS[kind].title : "", n: r.build.n, of: buildPieces(mn, kind).length, done: !!r.build.done }; }
   }
-  if (W.__FARMHAND_TEST__) Object.assign(W, { __buildKind: buildKindOf, __buildPieces: buildPieces, __buildAfterTrap: buildAfterTrap, __gearBlocked: gearBlocked });
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __buildKind: buildKindOf, __buildPieces: buildPieces, __buildAfterTrap: buildAfterTrap, __gearBlocked: gearBlocked, __fittedInk: fittedInk });

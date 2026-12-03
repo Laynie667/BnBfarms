@@ -28,6 +28,8 @@
     { id: "litters",   design: "LiveLitters",       title: "Litters",             why: "your first litter",                 got: (c) => c.litters >= 1 },
     { id: "eggs",      design: "LiveEggsLaid",      title: "Eggs Laid",           why: "your first eggs",                   got: (c) => c.eggs >= 1 },
     { id: "milked",    design: "LiveLitresMilked",  title: "Litres Milked",       why: "ten litres milked",                 got: (c) => c.milked >= 10 },
+    // (Dec 2, Laynie: "heart padlock is fine~"): a whole set of the traps' progressive restraints on them, head to toe
+    { id: "fitted",    design: "LiveFullyFitted",   title: "Fully Fitted",        why: "the farm's gear on you, every piece of a set", got: (c) => !!c.fitted && c.fitted.n >= 1 },
   ];
   // what they've earned (the first time each was true, kept on their record), for the panel: [{ id, design, title, why, at }]
   function trophiesFor(mn, s){

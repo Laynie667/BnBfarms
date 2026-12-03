@@ -30,7 +30,8 @@
        studs          the guestbook: the last four studs, and how many more
        scores         HIGH SCORES: the four who've bred them most
        bredOn         { d, due } while they're carryin'                 passport   the last four places a trap had them (10uq3)
-       womb           { n: litters, c: how many they're carryin' now } (the WOMB MARK, Nov 19) */
+       womb           { n: litters, c: how many they're carryin' now } (the WOMB MARK, Nov 19)
+       fitted         { n, t }: the last full set of progressive restraints on them, and how many times (FULLY FITTED, Dec 2) */
   function inkCounts(mn, p, now){
     const t = p.totals || {}, o = p.offspring || {}, loads = t.loads || 0, by = t.by || {};
     const out = { loads, used: loads, litters: o.litters || 0, eggs: o.eggs || 0, milked: Math.round((t.milked || 0) / 1000), tied: t.tied || 0,
@@ -46,6 +47,7 @@
       out.scores = most.slice(0, 4).map(s => [plainName(s), by[s].n || 0]);
     }
     const pp = (rec(mn) || {}).passport; if (Array.isArray(pp) && pp.length) out.passport = pp.slice(-4);
+    const ff = fittedInk(mn); if (ff) out.fitted = ff;   // the Fully Fitted trophy (Dec 2, 10z9b): the last full set, and how many times
     return out;
   }
   function stateFor(mn){

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.108.0
+// @version      0.108.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3232,8 +3232,8 @@ GOOD TO KNOW
   ];
 
   // bot/src/version.js
-  var VERSION = "0.108.0";
-  var COMPANION_VERSION = "0.98.1";
+  var VERSION = "0.108.1";
+  var COMPANION_VERSION = "0.98.2";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -6874,6 +6874,8 @@ GOOD TO KNOW
       }
       const pp = (rec(mn) || {}).passport;
       if (Array.isArray(pp) && pp.length) out.passport = pp.slice(-4);
+      const ff = fittedInk(mn);
+      if (ff) out.fitted = ff;
       return out;
     }
     function stateFor(mn) {
@@ -27200,7 +27202,9 @@ GOOD TO KNOW
       { id: "bred", design: "LiveTimesBred", title: "Times Bred", why: "twenty-five loads", got: (c) => c.loads >= 25 },
       { id: "litters", design: "LiveLitters", title: "Litters", why: "your first litter", got: (c) => c.litters >= 1 },
       { id: "eggs", design: "LiveEggsLaid", title: "Eggs Laid", why: "your first eggs", got: (c) => c.eggs >= 1 },
-      { id: "milked", design: "LiveLitresMilked", title: "Litres Milked", why: "ten litres milked", got: (c) => c.milked >= 10 }
+      { id: "milked", design: "LiveLitresMilked", title: "Litres Milked", why: "ten litres milked", got: (c) => c.milked >= 10 },
+      // (Dec 2, Laynie: "heart padlock is fine~"): a whole set of the traps' progressive restraints on them, head to toe
+      { id: "fitted", design: "LiveFullyFitted", title: "Fully Fitted", why: "the farm's gear on you, every piece of a set", got: (c) => !!c.fitted && c.fitted.n >= 1 }
     ];
     function trophiesFor(mn, s) {
       const r = rec(mn), c = s && s.ink;
@@ -66351,8 +66355,12 @@ GOOD TO KNOW
       buildRetime(mn);
       const left = pieces.slice(r.build.i).some((c) => !gearBlocked(mn, c.slot) && !(c.own && worn.has(c.own)));
       if (!left && r.build.n) {
+        const by = fittedByOf(mn);
+        by[kind] = (by[kind] || 0) + 1;
         r.build.done = true;
         r.fitted = (r.fitted || 0) + 1;
+        r.fittedBy = by;
+        r.fittedLast = kind;
         said.push(tFill("That's the whole of it: %n's done up head to toe in the farm's " + BUILD_SETS[kind].title + ", every piece of it on. " + (mode === "free" ? "It'll take somebody else to undo any of it." : mode === "hour" ? "It holds for the hour, and nobody's takin' it off before." : "It holds an hour, or till somebody else undoes it."), mn));
       }
       saveLedger();
@@ -66405,6 +66413,18 @@ GOOD TO KNOW
       const b = r.build, kind = b && b.kind || buildKindOf(sender);
       R("\u{1F517} Progressive restraints: " + (r.buildOn ? "on" : "off") + " for you. They come off " + BUILD_MODES[buildModeOf(sender)] + ". " + (b ? "Your " + BUILD_SETS[kind].title + ": " + b.n + " piece" + (b.n === 1 ? "" : "s") + " on" + (b.done ? ", the whole set." : " so far.") : "Your set would be the farm's " + BUILD_SETS[kind].title + ".") + " ?traps build on|off \xB7 ?traps build free|hour|both");
     }
+    function fittedByOf(mn) {
+      const r = rec(mn);
+      if (!r) return {};
+      if (r.fittedBy && typeof r.fittedBy === "object") return Object.assign({}, r.fittedBy);
+      return r.fitted ? { [buildKindOf(mn)]: r.fitted } : {};
+    }
+    function fittedInk(mn) {
+      const r = rec(mn);
+      if (!r || !r.fitted) return null;
+      const by = fittedByOf(mn), kind = r.fittedLast && by[r.fittedLast] ? r.fittedLast : Object.keys(by).sort((a, b) => by[b] - by[a])[0];
+      return kind && BUILD_SETS[kind] ? { n: by[kind], t: BUILD_SETS[kind].title } : null;
+    }
     function buildStateFor(mn, s) {
       const r = rec(mn);
       if (!r) return;
@@ -66414,7 +66434,7 @@ GOOD TO KNOW
         s.build = { title: BUILD_SETS[kind] ? BUILD_SETS[kind].title : "", n: r.build.n, of: buildPieces(mn, kind).length, done: !!r.build.done };
       }
     }
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __buildKind: buildKindOf, __buildPieces: buildPieces, __buildAfterTrap: buildAfterTrap, __gearBlocked: gearBlocked });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __buildKind: buildKindOf, __buildPieces: buildPieces, __buildAfterTrap: buildAfterTrap, __gearBlocked: gearBlocked, __fittedInk: fittedInk });
     function clockedIn(mn) {
       const r = rec(mn);
       return !!(r && r.shift && r.shift.in);

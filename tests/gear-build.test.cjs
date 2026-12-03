@@ -72,6 +72,13 @@ const BOT = 260239;
   ok(P(500).build.done && !P(500).gear.hood && /That's the whole of it/.test(told(n)) && P(500).fitted === 1, 'every piece it can put on: the whole set, a closin\' line (and the hood they left off never came)');
   const before = build(500).length; B.__buildAfterTrap(500, 1);
   ok(build(500).length === before, '...and nothin\' more till it\'s come off');
+  // the Fully Fitted trophy (Dec 2, Laynie picked the heart padlock): the set and the count, for the ink and the trophies
+  const fi = B.__fittedInk(500), ink0 = (B.__stateFor(500).ink || {}).fitted, tro = B.__stateFor(500).trophies || [];
+  ok(fi && fi.n === 1 && fi.t === "dairy tack" && ink0 && ink0.t === "dairy tack" && P(500).fittedBy.dairy === 1, 'the whole set counts toward their ink: dairy tack ×1 ' + JSON.stringify(ink0));
+  ok(tro.some((t) => t.id === "fitted" && t.design === "LiveFullyFitted"), '...and earns them the Fully Fitted trophy, to wear or not');
+  { const r = P(500), keep = [r.fitted, r.fittedBy, r.fittedLast]; r.fitted = 2; r.fittedBy = null; r.fittedLast = null;
+    const old = B.__fittedInk(500); ok(old && old.n === 2 && old.t === "dairy tack", 'somebody fitted before Dec 2 (only a total kept): it counts as their own kind\'s set ' + JSON.stringify(old));
+    [r.fitted, r.fittedBy, r.fittedLast] = keep; }
   // how it comes off, their pick
   await say(500, "?traps build hour");
   ok(P(500).buildMode === "hour" && B.__stateFor(500).buildMode === "hour", '?traps build hour: their pick');

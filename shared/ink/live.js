@@ -1,5 +1,5 @@
 /* WHAT'S IN THIS FILE (shared/ink/live.js)
-   THE LIVE INK (Laynie, Nov 17: "build it all"): the 29 designs (28 from the tattoo sheets, and the womb mark) that print somethin' of the
+   THE LIVE INK (Laynie, Nov 17: "build it all"): the 30 designs (28 from the tattoo sheets, the womb mark and the Fully Fitted trophy) that print somethin' of the
    wearer's own. A count from the farm's books, a name, their number, a date, or their own words.
    • Each is an item in the ink slots like any other. Instead of a picture from the repo, every add-on that sees it draws
      it on the spot, from what's written on the item itself (its Property.FarmInk), so everybody sees the same numbers.
@@ -180,6 +180,30 @@ export const LIVE = [
         for (let i = 0; i < k; i++) { const row = i < 5 ? 0 : 1, inRow = row ? k - 5 : Math.min(5, k), j = row ? i - 5 : i; g.beginPath(); g.arc(cx - (inRow - 1) * 5.5 + j * 11, cy - 10 + row * 11, 2.9, 0, Math.PI * 2); g.fill(); }
       }
       if (n >= 20) { g.fillStyle = INK; smileText(g, "BABY FACTORY", cx, 236, 460, "900 27px Georgia, 'Times New Roman', serif"); }
+    } },
+  // FULLY FITTED (Dec 2, Laynie picked the heart padlock: "heart padlock is fine~"): the trophy for a full set of the farm's
+  // progressive restraints on them, head to toe (10z9b-gear-build.js). Old-school flash: a gold heart padlock locked
+  // through a leather collar strap, the set's name over it, how many times they've been done up in it, and a banner.
+  // n: times fitted in that set · t: the set ("kennel gear"). Five colours to pick: the light, the gold, the banner, the
+  // leather, the ink.
+  { name: "LiveFullyFitted", title: "Fully Fitted (a full set of the farm's gear)", sheet: 8, where: "above the heart", fields: ["n", "t"], auto: "fitted", sample: { n: 1, t: "dairy tack" },
+    draw: (g, w, h, V) => { const cx = w / 2, LEATHER = "#7a4a24", STITCH = "#9a6634", BLUE = "#2f62b8", BLUE2 = "#1f4583", LIGHT = "#fbf3e2";
+      // the strap, behind: leather, stitched along both edges, a buckle one end and holes the other
+      A.flash(g, () => { g.beginPath(); g.roundRect(26, 92, 328, 40, 8); }, LEATHER, 3.5);
+      g.strokeStyle = STITCH; g.lineWidth = 1.8; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(34, 99); g.lineTo(346, 99); g.moveTo(34, 125); g.lineTo(346, 125); g.stroke(); g.setLineDash([]);
+      g.fillStyle = INK; for (const x of [300, 318, 336]) { g.beginPath(); g.arc(x, 112, 3.4, 0, Math.PI * 2); g.fill(); }
+      g.strokeStyle = INK; g.lineWidth = 6; g.strokeRect(44, 84, 30, 56); g.strokeStyle = YEL; g.lineWidth = 3; g.strokeRect(44, 84, 30, 56);
+      g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(59, 112); g.lineTo(88, 112); g.stroke();
+      // the lock: a steel shackle up through the strap, a gold heart with a shine, a keyhole
+      g.lineCap = "butt"; g.lineWidth = 13; g.strokeStyle = INK; g.beginPath(); g.arc(cx, 82, 30, Math.PI, 0); g.stroke(); g.lineWidth = 7; g.strokeStyle = LIGHT; g.beginPath(); g.arc(cx, 82, 30, Math.PI, 0); g.stroke();
+      A.flash(g, () => { A.heart(g, cx, 128, 92); }, YEL, 4);
+      g.fillStyle = YEL2; g.beginPath(); g.arc(cx - 18, 106, 9, 0, Math.PI * 2); g.fill();
+      g.fillStyle = INK; g.beginPath(); g.arc(cx, 116, 8, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(cx - 5, 118); g.lineTo(cx + 5, 118); g.lineTo(cx + 3, 138); g.lineTo(cx - 3, 138); g.closePath(); g.fill();
+      // the set's name, and how many times
+      g.fillStyle = INK; text(g, "×" + Math.max(1, V.n), cx + 104, 58, "Black Ops One", 38, { max: 96 });
+      text(g, V.t || "the farm's", cx - 112, 52, "Pinyon Script", 28, { max: 116 });
+      A.banner(g, cx, 210, 210, 40, BLUE, BLUE2, "FULLY FITTED", "Rye", 25);
+      g.fillStyle = LIGHT; text(g, "FULLY FITTED", cx, 205, "Rye", 25, { max: 188 });
     } },
   { name: "LiveWordsBlackletter", title: "Your Words: Blackletter", sheet: 7, where: "anywhere", fields: ["t"], sample: { t: "Breeding Stock" },
     draw: (g, w, h, V) => text(g, V.t, w / 2, h / 2, "UnifrakturMaguntia", 58, { max: 330 }) },

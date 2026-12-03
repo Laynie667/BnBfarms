@@ -3624,6 +3624,80 @@
     "k": 0.85
    },
    {
+    "name": "LiveFullyFitted",
+    "title": "Fully Fitted (a full set of the farm's gear)",
+    "where": "above the heart",
+    "sheet": 8,
+    "spot": "heart",
+    "left": 188,
+    "top": 232,
+    "w": 189,
+    "h": 118,
+    "box": [
+     13,
+     31,
+     364,
+     250
+    ],
+    "s": 0.5373,
+    "layers": [
+     {
+      "name": "White",
+      "color": "#fbf3e2",
+      "colorize": true
+     },
+     {
+      "name": "Gold",
+      "color": "#efc02a",
+      "colorize": true
+     },
+     {
+      "name": "Blue",
+      "color": "#2f62b8",
+      "colorize": true
+     },
+     {
+      "name": "Brown",
+      "color": "#7a4a24",
+      "colorize": true
+     },
+     {
+      "name": "Ink",
+      "color": "#16121c",
+      "colorize": true
+     }
+    ],
+    "pal": [
+     [
+      251,
+      243,
+      226
+     ],
+     [
+      239,
+      192,
+      42
+     ],
+     [
+      47,
+      98,
+      184
+     ],
+     [
+      122,
+      74,
+      36
+     ],
+     [
+      22,
+      18,
+      28
+     ]
+    ],
+    "live": true,
+    "k": 0.85
+   },
+   {
     "name": "LiveWordsBlackletter",
     "title": "Your Words: Blackletter",
     "where": "low on the belly",

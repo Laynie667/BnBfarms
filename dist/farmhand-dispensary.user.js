@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.30.1
+// @version      0.30.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3842,6 +3842,80 @@ One of mods you are using is using an old version of SDK. It will work for now b
           k: 0.85
         },
         {
+          name: "LiveFullyFitted",
+          title: "Fully Fitted (a full set of the farm's gear)",
+          where: "above the heart",
+          sheet: 8,
+          spot: "heart",
+          left: 188,
+          top: 232,
+          w: 189,
+          h: 118,
+          box: [
+            13,
+            31,
+            364,
+            250
+          ],
+          s: 0.5373,
+          layers: [
+            {
+              name: "White",
+              color: "#fbf3e2",
+              colorize: true
+            },
+            {
+              name: "Gold",
+              color: "#efc02a",
+              colorize: true
+            },
+            {
+              name: "Blue",
+              color: "#2f62b8",
+              colorize: true
+            },
+            {
+              name: "Brown",
+              color: "#7a4a24",
+              colorize: true
+            },
+            {
+              name: "Ink",
+              color: "#16121c",
+              colorize: true
+            }
+          ],
+          pal: [
+            [
+              251,
+              243,
+              226
+            ],
+            [
+              239,
+              192,
+              42
+            ],
+            [
+              47,
+              98,
+              184
+            ],
+            [
+              122,
+              74,
+              36
+            ],
+            [
+              22,
+              18,
+              28
+            ]
+          ],
+          live: true,
+          k: 0.85
+        },
+        {
           name: "LiveWordsBlackletter",
           title: "Your Words: Blackletter",
           where: "low on the belly",
@@ -7037,6 +7111,90 @@ One of mods you are using is using an old version of SDK. It will work for now b
         }
       }
     },
+    // FULLY FITTED (Dec 2, Laynie picked the heart padlock: "heart padlock is fine~"): the trophy for a full set of the farm's
+    // progressive restraints on them, head to toe (10z9b-gear-build.js). Old-school flash: a gold heart padlock locked
+    // through a leather collar strap, the set's name over it, how many times they've been done up in it, and a banner.
+    // n: times fitted in that set · t: the set ("kennel gear"). Five colours to pick: the light, the gold, the banner, the
+    // leather, the ink.
+    {
+      name: "LiveFullyFitted",
+      title: "Fully Fitted (a full set of the farm's gear)",
+      sheet: 8,
+      where: "above the heart",
+      fields: ["n", "t"],
+      auto: "fitted",
+      sample: { n: 1, t: "dairy tack" },
+      draw: (g, w, h2, V) => {
+        const cx = w / 2, LEATHER = "#7a4a24", STITCH = "#9a6634", BLUE = "#2f62b8", BLUE2 = "#1f4583", LIGHT = "#fbf3e2";
+        flash(g, () => {
+          g.beginPath();
+          g.roundRect(26, 92, 328, 40, 8);
+        }, LEATHER, 3.5);
+        g.strokeStyle = STITCH;
+        g.lineWidth = 1.8;
+        g.setLineDash([5, 4]);
+        g.beginPath();
+        g.moveTo(34, 99);
+        g.lineTo(346, 99);
+        g.moveTo(34, 125);
+        g.lineTo(346, 125);
+        g.stroke();
+        g.setLineDash([]);
+        g.fillStyle = INK2;
+        for (const x of [300, 318, 336]) {
+          g.beginPath();
+          g.arc(x, 112, 3.4, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.strokeStyle = INK2;
+        g.lineWidth = 6;
+        g.strokeRect(44, 84, 30, 56);
+        g.strokeStyle = YEL3;
+        g.lineWidth = 3;
+        g.strokeRect(44, 84, 30, 56);
+        g.strokeStyle = INK2;
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(59, 112);
+        g.lineTo(88, 112);
+        g.stroke();
+        g.lineCap = "butt";
+        g.lineWidth = 13;
+        g.strokeStyle = INK2;
+        g.beginPath();
+        g.arc(cx, 82, 30, Math.PI, 0);
+        g.stroke();
+        g.lineWidth = 7;
+        g.strokeStyle = LIGHT;
+        g.beginPath();
+        g.arc(cx, 82, 30, Math.PI, 0);
+        g.stroke();
+        flash(g, () => {
+          heart(g, cx, 128, 92);
+        }, YEL3, 4);
+        g.fillStyle = YEL22;
+        g.beginPath();
+        g.arc(cx - 18, 106, 9, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = INK2;
+        g.beginPath();
+        g.arc(cx, 116, 8, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.moveTo(cx - 5, 118);
+        g.lineTo(cx + 5, 118);
+        g.lineTo(cx + 3, 138);
+        g.lineTo(cx - 3, 138);
+        g.closePath();
+        g.fill();
+        g.fillStyle = INK2;
+        text2(g, "\xD7" + Math.max(1, V.n), cx + 104, 58, "Black Ops One", 38, { max: 96 });
+        text2(g, V.t || "the farm's", cx - 112, 52, "Pinyon Script", 28, { max: 116 });
+        banner(g, cx, 210, 210, 40, BLUE, BLUE2, "FULLY FITTED", "Rye", 25);
+        g.fillStyle = LIGHT;
+        text2(g, "FULLY FITTED", cx, 205, "Rye", 25, { max: 188 });
+      }
+    },
     {
       name: "LiveWordsBlackletter",
       title: "Your Words: Blackletter",
@@ -7596,6 +7754,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (auto === "scores") return Array.isArray(c) ? { rows: c } : null;
     if (auto === "bredOn") return c && c.d ? { d: c.d, due: c.due || null } : null;
     if (auto === "passport") return Array.isArray(c) && c.length ? { list: c } : null;
+    if (auto === "fitted") return c && c.n ? { n: Number(c.n) || 1, t: String(c.t || "") } : null;
     if (auto === "womb") {
       const b = mine.womb, v = b && b.away || !(c && typeof c === "object") ? b : c;
       return v && typeof v === "object" ? { n: Number(v.n) || 0, c: Number(v.c) || 0 } : null;
@@ -8213,7 +8372,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.30.1";
+  var VERSION = "0.30.2";
 
   // dispensary/src/config.js
   var BOT = 260239;

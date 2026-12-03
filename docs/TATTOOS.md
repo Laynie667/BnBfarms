@@ -22,9 +22,10 @@ better sizing options", and "as long as it layers properly".
   The pictures are made at three times their size, so up to three times stays crisp.
   - The game's Layering button still moves, turns and layers each one, and its own scale works on top.
   - In chat: `/ink 2 size 150`, `/ink 2 wide 120`, `/ink 2 tall 80`.
-- **The live ones** (step 2, Nov 18): 29 designs that print the wearer's own:
+- **The live ones** (step 2, Nov 18): 30 designs that print the wearer's own:
   - The farm's counts: times bred, litters, litres milked, eggs laid, the cum tank, breeding facts, loading..., the
-    breeding card, the guestbook, high scores, tied ×, the heat crest, bred on (and due), and the womb mark.
+    breeding card, the guestbook, high scores, tied ×, the heat crest, bred on (and due), the womb mark, and Fully
+    Fitted (a trophy).
   - **The womb mark** (Nov 19): the womb crest with twenty little hearts in a smile under it, one inked in for every
     litter. While they're carryin', the womb fills hot pink with a white dot for each one in there and the whole mark
     glows; at twenty litters, BABY FACTORY underneath. It follows the farm's books; away from the farm the Dispensary
@@ -88,7 +89,12 @@ better sizing options", and "as long as it layers properly".
   at any time"): live ink the farm hands out the first time somethin' happens to you.
   - Breeding Card (your first load), Tied × (your first knot), Trap Passport (the first trap that let you go), Bred By
     (three different studs), High Scores (a stud who's bred you five times), Times Bred (twenty-five loads), Litters
-    (your first litter), Eggs Laid (your first eggs), Litres Milked (ten litres).
+    (your first litter), Eggs Laid (your first eggs), Litres Milked (ten litres), Fully Fitted (a whole set of the traps'
+    progressive restraints on you).
+  - **Fully Fitted** (Dec 2, Laynie picked the heart padlock): old-school flash above the heart. A gold heart padlock
+    locked through a leather collar strap, the set's name over it ("kennel gear"), how many times you've been done up in
+    it (×3), and a FULLY FITTED banner. It shows your last full set. Five colours to pick: the steel and banner words,
+    the gold, the banner, the leather, the ink. The bot keeps `r.fittedBy` (a count per set) and `r.fittedLast`.
   - Each is offered once at the top of your panel's Me tab: **Wear it** or **No thanks**. Every one is yours for good:
     the **🏆 Trophies** row on the Me tab puts it on or takes it off any time.
   - On, it's in a free Farm Ink slot (with all four full, you pick which to swap), keepin' the farm's count. Move it with

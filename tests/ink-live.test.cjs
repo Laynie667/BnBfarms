@@ -68,7 +68,7 @@ let fails = 0; const ok = (c, msg) => { out(msg + ' -> ' + (c ? 'true' : 'false'
 
   // the list: the live ones are items now, measured and previewed like the rest
   const live = LIST.groups.FarmInk.filter((a) => a.live);
-  ok(live.length === 29 && st.live === 29, 'all 29 live designs are in the ink slots, the womb mark too (' + live.length + ')');
+  ok(live.length === 30 && st.live === 30, 'all 30 live designs are in the ink slots, the womb mark and Fully Fitted too (' + live.length + ')');
   ok(W.AssetGroupMap.get('FarmInk3').Asset.some((a) => a.Name === 'LiveTimesBred') && W.AssetGroupMap.get('FarmInk3').Asset.length === LIST.groups.FarmInk.length, '...in every ink slot, with the rest');
   ok(live.every((a) => fs.existsSync(path.join(__dirname, '../ink/v2/FarmInk/Preview', a.name + '.png'))), '...each with its wardrobe preview');
   ok(live.every((a) => Array.isArray(a.box) && a.s > 0 && a.w > 0 && a.h > 0), '...each measured: where it sits and how big');
@@ -181,6 +181,15 @@ let fails = 0; const ok = (c, msg) => { out(msg + ' -> ' + (c ? 'true' : 'false'
     ok(wm().n === 20 && /BABY FACTORY/.test(words()), 'twenty litters: BABY FACTORY under it');
     const m = LIST.groups.FarmInk.find((a) => a.name === 'LiveWombMark');
     ok(m && m.layers.map((l) => l.name).join() === 'White,Pink,Ink' && m.k > 0.5 && m.spot === 'womb', '...over the womb, in three colours to pick: the dots, the pink, the ink');
+    // FULLY FITTED (Dec 2, Laynie: "heart padlock is fine~"): the last full set of the farm's gear on them, and how many times
+    const ff = { Asset: { Name: 'LiveFullyFitted', Group: { Name: 'FarmInk1' } } }; W.Player.Appearance[0] = ff;
+    later(); st.counts({ loads: 13, fitted: { n: 3, t: 'kennel gear' } });
+    const fv = (ff.Property || {}).FarmInk || {};
+    ok(fv.n === 3 && fv.t === 'kennel gear', 'FULLY FITTED: the farm\'s count and the set\'s name written on it ' + JSON.stringify(fv));
+    const fw = draw({ MemberNumber: 600, Appearance: [ff] })[0].words.replace(/\|/g, '');
+    ok(/kennel gear/.test(fw) && /×3/.test(fw) && /FULLY FITTED/.test(fw), '...and drawn: the set, ×3, the banner (' + fw.slice(0, 80) + ')');
+    const fm = LIST.groups.FarmInk.find((a) => a.name === 'LiveFullyFitted');
+    ok(fm && fm.layers.map((l) => l.name).join() === 'White,Gold,Blue,Brown,Ink' && fm.spot === 'heart' && fm.k > 0.5, '...above the heart, in five colours to pick: the steel and banner words, the gold, the banner, the leather, the ink');
     Date.now = realNow;
   }
   out(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

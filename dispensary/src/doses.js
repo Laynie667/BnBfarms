@@ -28,9 +28,10 @@ import { nipsOpen, nipsClose, lastPopped } from "./nipples.js";
 import { mineToy, toyOf, toyLocked } from "./toys-list.js";
 import { kitPart } from "./kits.js";
 import { holesBalm, holesGape, holesSafe } from "./holes.js";
-import { seedGive } from "./seed.js";
+import { seedGive, capGive } from "./seed.js";
 import { quicken, scan } from "./carry.js";
 import { seedAmounts, seedEncode } from "../../shared/seed.js";
+import { capAmount, CAP_PERM_ML, CAP_TONIC_ML } from "../../shared/capacity.js";
 
 const W = window, MIN = 60000, CAP = 48 * 60 * MIN;
 
@@ -309,6 +310,20 @@ export const BOOK = {
     keywords: ["breeder's scan", "womb scanner"],
     desc: "Somebody on your list runs it over your belly, and the room hears what's in there: how many, whose, how close you are, a clutch of eggs, or just how much seed's waitin' to take, and whether you're ripe. A needle with it, or hold it while you touch their belly.",
   },
+  // ── Dec 2 (Laynie: "add some more cum capacity boosting items in the dispensary, following the ml, l, or gallons and
+  // dosing multipliers"): room in your belly, as much as the bottle says. seed.js keeps it; shared/capacity.js reads it ──
+  capacity: {
+    label: "Capacity Serum", icon: "🫙", mins: 0, color: "#c9b8e8", farm: true, instant: true,
+    words: DOSE_WORDS.capacity,
+    keywords: ["capacity serum", "capacity shot"],
+    desc: "Room in your belly for good, as much as the bottle says: \"Capacity Serum 2 L\", \"stretches her half a gallon\". 250 mL if it doesn't say; x2 to x5 multiplies it, up to 50 L. More room means more seed stays in before it spills, and your drawn belly looks less full with the same load. Off the farm your Dispensary hands it to the farm girl with your loads; on the farm it's hers.",
+  },
+  stretch: {
+    label: "Stretch Tonic", icon: "🎈", mins: 0, color: "#e8b8d8", farm: true, instant: true,
+    words: DOSE_WORDS.stretch,
+    keywords: ["stretch tonic", "belly tonic", "bloat draught"],
+    desc: "Room in your belly for an hour, as much as the bottle says (a litre if it doesn't), times its x. Another while it's in adds on and starts the hour again; on a drip it holds as long as it's in. When it wears off, whatever doesn't fit any more comes spillin' out, unless a seal or a plug keeps it in.",
+  },
   seed: {
     label: "Seed", icon: "💦", mins: 0, color: "#f4efe4", instant: true,
     words: DOSE_WORDS.seed,
@@ -370,6 +385,7 @@ export function partFor(id, text) {
   if (id === "gape") { const m = BOOK.gape.words.exec(t); return m && /^(pussy|vulva|vaginal|cunt)/.test(m[0]) ? "vulva" : "butt"; }   // (the hole the phrase itself names: "PussyGape" too)
   if (id === "tender") { for (const [k, s] of Object.entries(TENDER_SPOTS)) if (s.re.test(t.replace(BOOK.tender.words, " "))) return k; return ""; }
   if (id === "seed") return seedEncode(seedAmounts(t));   // (how much, where: shared/seed.js)
+  if (id === "capacity" || id === "stretch") return String(capAmount(t, id === "stretch" ? CAP_TONIC_ML : CAP_PERM_ML));   // (mL a dose: shared/capacity.js)
   if (id === "balm") {   // (Nov 18) which holes: "n" in front when it's for the nipples too
     const hs = [/\b(pussy|cunt|vulva|slit|cooch)\b/.test(t) && "vulva", /\b(ass|butt|bum|asshole|backdoor)\b/.test(t) && "butt", /\b(throat|gag[\s_-]*reflex)\b/.test(t) && "throat"].filter(Boolean);
     const which = /\b(virgin\w*|holes|every[\s_-]*hole|all[\s_-]*over)\b/.test(t) || hs.length > 1 ? "holes" : hs[0] || "";
@@ -439,7 +455,7 @@ export function give(id, o) {
   if (!B) return { ok: false, why: "unknown" };
   if (S.off[id]) return { ok: false, why: "off" };
   if (B.optIn && !S[B.optIn]) return { ok: false, why: "off" };   // (one you've to switch on first: kits)
-  if (B.instant) return B.grow ? grow(id, o) : id === "balm" ? balm(o) : id === "gape" ? gape(o) : id === "seed" ? seedGive(o) : id === "quicken" ? quicken(o.x, o.quiet) : id === "scan" ? scan(o.by) : purge(o);
+  if (B.instant) return B.grow ? grow(id, o) : id === "balm" ? balm(o) : id === "gape" ? gape(o) : id === "seed" ? seedGive(o) : id === "capacity" || id === "stretch" ? capGive(id, o) : id === "quicken" ? quicken(o.x, o.quiet) : id === "scan" ? scan(o.by) : purge(o);
   if (B.lscg && lscgPresent()) return { ok: false, why: "lscg" };   // LSCG's own: the callers route it there
   if (B.lscgOnly) return { ok: false, why: "nolscg" };               // (and without LSCG, nothing of ours)
   const now = Date.now(), x = Math.max(1, Math.min(5, Math.round(Number(o.x) || 1)));

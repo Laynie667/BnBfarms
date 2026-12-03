@@ -16,6 +16,10 @@
        a yes to the crafter's seed). Asked if they haven't said yes, with the crafter's name and the wearer's.
      • An amount in the craft ("breeding strap-on, 300 ml") is what it gives; otherwise the crafter's own good load.
        It doesn't drain the crafter: the toy carries its own.
+     • (Dec 2; Laynie: "We can make the strap on agree for now") it agrees with the Dispensary's seed gear now: the
+       crafter only has to be on the farm's books, cock or no cock (the toy carries its own), and a crafter's own seed
+       counts in themselves too. Their own strap-on, worn by somebody else and buried in them, breeds them with their
+       own seed, and it can catch. They made it, so they're not asked; their ?breedable and limits still hold.
   */
   if (CFG.STRAP_EDGE === undefined) CFG.STRAP_EDGE = 90;        // the wearer's arousal (0-100) that sets it off
   if (CFG.STRAP_REARM === undefined) CFG.STRAP_REARM = 70;      // drop under this and climb again: it goes again
@@ -49,16 +53,15 @@
   // from onBodyActivity (09-roleplay.js): the wearer's strap-on went into somebody. true: it's a seeded one (handled)
   function strapSeen(wearer, t, hole, assetName, groupName){
     const S = seededStrap(wearer, assetName, groupName); if (!S) return false;
-    if (S.crafter === t) return true;   // their own seed straight back into them: nothin' to breed
     state.straps = state.straps || new Map();
     const now = Date.now(), was = state.straps.get(wearer);
     const fresh = !was || was.t !== t || was.hole !== hole || now - was.lastSeen > CFG.STRAP_IN_MIN*60000;
     state.straps.set(wearer, Object.assign(was && !fresh ? was : { at: now, lastFire: 0, armed: true }, { crafter: S.crafter, cname: S.cname, name: S.name, text: S.text, t, hole, lastSeen: now }));
     if (fresh){
-      const known = rec(S.crafter) && makesSemen(S.crafter);
+      const known = !!rec(S.crafter), own = S.crafter === t;
       emote("🐂 "+plainName(wearer)+" is in "+plainName(t)+"'s "+(hole === "mouth" ? "throat" : holeText(hole))+" with "+S.name+", and it's loaded with "+
-        (known ? plainName(S.crafter) : S.cname)+"'s seed. The farm girl marks it in the stud book.");
-      if (!known) whisper(wearer, "🐂 That one says it's loaded, sugar, but "+S.cname+" isn't a stud on the farm's books, so it's got nothin' real to give. Once they are, it will.");
+        (own ? plainName(t)+"'s own" : (known ? plainName(S.crafter) : S.cname)+"'s")+" seed. The farm girl marks it in the stud book"+(own ? ", and has a good long look at "+plainName(t)+" while she does." : "."));
+      if (!known) whisper(wearer, "🐂 That one says it's loaded, sugar, but "+S.cname+" isn't on the farm's books, so it's got nothin' real to give. Once they are, it will.");
     }
     strapCheck(wearer);   // (already at the edge when they slid it in)
     return true;
@@ -72,7 +75,7 @@
     if (a < CFG.STRAP_REARM) sc.armed = true;
     if (a < CFG.STRAP_EDGE) return false;
     if (!sc.armed && now - sc.lastFire < CFG.STRAP_AGAIN_S*1000) return false;
-    if (!rec(sc.crafter) || !makesSemen(sc.crafter)) return false;
+    if (!rec(sc.crafter)) return false;
     const r = strapPump(wearer, sc);
     if (r === "asked") return false;   // (askin' doesn't use the edge up: a yes, and it goes at once)
     sc.armed = false; sc.lastFire = now;
@@ -81,7 +84,7 @@
   function strapPump(wearer, sc){
     const t = sc.t, crafter = sc.crafter, rt = rec(t);
     if (!rt || !rt.breedable || limitBlocks(t)) return false;   // their switches: not breedable, nothin' goes in
-    if (!breedConsent(crafter, t)){ askBreed(crafter, t, sc.hole, wearer); return "asked"; }
+    if (!breedConsent(crafter, t)){ askBreed(crafter, t, sc.hole, wearer); return "asked"; }   // (their own seed: always a yes, breedConsent)
     const r = doCum(crafter, t, sc.hole, () => {}, true, { load: strapLoad(crafter, sc.text), strap: { wearer, name: sc.name } });
     return !!r;
   }

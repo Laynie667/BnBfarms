@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.30.2
+// @version      0.31.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8372,7 +8372,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.30.2";
+  var VERSION = "0.31.0";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -8708,6 +8708,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return new RegExp(src, re.flags);
   }
   var phrase = (s) => String(s).toLowerCase().trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['\u2019]/g, "['\u2019]?").replace(/[\s_-]+/g, SEP);
+  var everyOf = (re) => new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
   var DOSE_WORDS = {
     denial: loosen(/\b(denial serum|edge serum|orgasm (?:block\w*|denial)|held at the edge)\b/),
     sedative: loosen(/\b(sedat\w*|tranquili[sz]\w*|drowsy|sleepy serum)\b/),
@@ -8757,6 +8758,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     // (Nov 19, breedin' anywhere) a day off a pregnancy, and a look at what's in there
     quicken: loosen(/\b(quicken\w*(?: (?:draught|serum|tonic|potion|drops?|shot))?)\b/),
     scan: loosen(/\b(breeder['\u2019]?s scan(?:ner)?|breeding scan(?:ner)?|womb scan(?:ner)?|belly scan(?:ner)?|pregnancy scan(?:ner)?)\b/),
+    // (Dec 2; Laynie: "add some more cum capacity boosting items in the dispensary, following the ml, l, or gallons and
+    // dosing multipliers") room in the belly: shared/capacity.js reads how much. CAPACITY is for good (a "capacity
+    // trainer" is worn gear, not this); a STRETCH TONIC is for an hour. Only "capacity" itself: "Pussy Stretching Shot"
+    // is a hole's size, and "CapacitySerum" run together still counts.
+    capacity: new RegExp("\\bcapacity(?!" + SEP + "trainer)"),
+    stretch: loosen(/\b(stretch(?:ing)? (?:tonic|draught|drops?)|belly tonic|bloat(?:ing)? (?:tonic|draught|potion|drops?|serum))\b/),
     seed: loosen(/\b(inseminat\w*|(?:seed|cum|creampie|breeding) (?:syringe|shot|injector|vial|bottle|baster|dose|filler|plunger|pump|serum|cocktail)|(?:full|filled) (?:of|with) (?:my |his |her |their |\w+['’]?s )?(?:seed|cum)|my (?:own )?(?:seed|cum))\b/)
   };
 
@@ -9605,206 +9612,178 @@ One of mods you are using is using an old version of SDK. It will work for now b
     craveNext = 1;
   }
 
-  // dispensary/src/worn.js
-  var W5 = window;
-  var MIN2 = 6e4;
-  var DRIP_MINS = 10;
-  var INJECT_EVERY = 30;
-  var TRIGGER_GAP = 2 * MIN2;
-  var PAUSE_MINS = 15;
-  var DRIP_WORDS = loosen(/\b(drip\w*|iv|i\.v\.|laced|coated|soaked|infused|seeping)\b/);
-  var INJECT_WORDS = loosen(/\b(injector|auto[- ]?inject\w*|dosing|dispenser|pump)\b/);
-  var EVERY = loosen(/\bevery\s+(\d{1,3})\s*(?:min|minutes?)\b/);
-  var TRIGGERS = {
-    climax: loosen(/\b(on|when|whenever|every)\s+(?:she |he |they |you )?(climax\w*|cum\w*|orgasm\w*)\b/),
-    kissed: loosen(/\bwhen\s+kiss\w*\b/),
-    touched: loosen(/\bwhen\s+(touch\w*|groped|caressed|fondled)\b/),
-    spanked: loosen(/\bwhen\s+(spank\w*|slapped|paddled)\b/)
-  };
-  var ROULETTE_WORDS = loosen(/\b(roulette|mystery (?:dose|shot|serum|drink)|surprise (?:dose|shot))\b/);
-  var GLOSS_WORDS = loosen(/\b(lip ?gloss|lip ?stick|lip balm|lip stain)\b/);
-  var NIP_DILATE = /\b(dilat(?:or|ing|ion|e|es|ed)|stretch(?:er|ing)|spreader|opener|gaper|widener)/;
-  var LSCG_SOAKED = /\b(soaked|laced)\b/;
-  function dosesOf(text3) {
-    const t = String(text3 || "").toLowerCase();
-    const list = dosesIn(t);
-    if (ROULETTE_WORDS.test(t)) {
-      const S3 = st(), ok = doseIds().filter((id) => {
-        const B = BOOK[id];
-        return !B.instant && !B.optIn && !S3.off[id] && !B.lscgOnly && !(B.lscg && lscgPresent());
-      });
-      if (ok.length) return [{ id: ok[Math.floor(Math.random() * ok.length)], x: list[0] ? list[0].x : 1, roulette: true }];
-    }
-    return list;
+  // shared/seed.js
+  var SEED_HOLES = ["vulva", "butt", "mouth", "nips"];
+  var SEED_WORD = { vulva: "pussy", butt: "ass", mouth: "throat", nips: "nipples" };
+  var SEED_DEFAULT_ML = 50;
+  var SEED_HOLE_MAX = 2e4;
+  var SEED_TOTAL_MAX = 4e4;
+  var GALLON_ML = 3785;
+  var SEED_HALF_LIFE_H = { vulva: 12, butt: 6, mouth: 1, nips: 12 };
+  var GAPE_LEAK_X = 0.15;
+  var BASE_CAP = 200;
+  var NIP_CAP = 1e3;
+  var SEED_GAP_MS = 10 * 6e4;
+  var SEAL_WORDS = loosen(/\b(breeder['’]?s seal|breeding seal|sire['’]?s seal|(?:seed|cum) (?:seal|lock|keeper|stopper))\b/);
+  function sealHolesOf(group) {
+    const g = String(group || "");
+    if (g === "ItemVulva" || g === "ItemVulvaPiercings") return ["vulva"];
+    if (g === "ItemButt") return ["butt"];
+    if (/^ItemMouth/.test(g)) return ["mouth"];
+    if (/^ItemNipples/.test(g)) return ["nips"];
+    if (g === "ItemPelvis") return ["vulva", "butt"];
+    return [];
   }
-  var holeOfGear = (item) => {
-    const g = String(item && item.Asset && item.Asset.Group && item.Asset.Group.Name || "");
-    return g === "ItemVulva" ? "vulva" : g === "ItemButt" ? "butt" : /^ItemMouth/.test(g) ? "mouth" : /^ItemNipples/.test(g) || g === "ItemBreast" ? "nips" : "";
-  };
-  var crafterOf = (item) => {
-    const n = item && item.Craft && Number(item.Craft.MemberNumber);
-    return Number.isInteger(n) && n > 0 ? n : 0;
-  };
-  var me = () => W5.Player && W5.Player.MemberNumber || 0;
-  var okFrom = (by) => !by || by === me() || allowed(by);
-  var keyOf = (item) => (item.Asset && item.Asset.Group ? item.Asset.Group.Name : "?") + ":" + (item.Craft && item.Craft.Name || "");
-  function ours3(id, p) {
-    const B = BOOK[id];
-    return !!B && !(farmHas(id, p) && botHere()) && !(B.lscg && lscgPresent()) && !B.lscgOnly && !st().off[id];
-  }
-  function wornGear() {
-    const P = W5.Player, out = [];
-    if (!P || !Array.isArray(P.Appearance)) return out;
-    for (const item of P.Appearance) {
-      if (!item || !item.Craft) continue;
-      const text3 = craftText(item);
-      if (!text3) continue;
-      const list = dosesOf(text3).filter((d) => ours3(d.id, d.p));
-      const onNips2 = /^ItemNipples/.test(String(item.Asset && item.Asset.Group && item.Asset.Group.Name));
-      if (onNips2 && NIP_DILATE.test(text3) && !list.some((d) => d.id === "dilator") && ours3("dilator")) list.push({ id: "dilator", x: stackOf(text3) });
-      const roulette = ROULETTE_WORDS.test(text3);
-      if (!list.length && !roulette) continue;
-      const trig = Object.keys(TRIGGERS).filter((k) => TRIGGERS[k].test(text3));
-      const nipGear = onNips2 && list.some((d) => d.id === "dilator");
-      const drip0 = nipGear || DRIP_WORDS.test(text3) && !(lscgPresent() && LSCG_SOAKED.test(text3) && !/\bdrip|\biv\b/.test(text3));
-      const once = list.length > 0 && list.every((d) => BOOK[d.id] && BOOK[d.id].instant);
-      const drip = drip0 && !once, inject = INJECT_WORDS.test(text3) || drip0 && once;
-      if (!drip && !inject && !trig.length) continue;
-      const every = EVERY.exec(text3);
-      out.push({
-        item,
-        key: keyOf(item),
-        text: text3,
-        list,
-        by: crafterOf(item),
-        nm: item.Craft && item.Craft.MemberName ? String(item.Craft.MemberName) : "",
-        hole: holeOfGear(item),
-        drip,
-        inject,
-        trig,
-        roulette,
-        every: Math.max(5, Math.min(240, every ? Number(every[1]) : INJECT_EVERY)),
-        gloss: GLOSS_WORDS.test(text3)
-      });
+  function sealsOn(appearance, textOf) {
+    const out = [];
+    for (const it of Array.isArray(appearance) ? appearance : []) {
+      if (!it || !it.Craft || !it.Asset || !it.Asset.Group) continue;
+      const by = Number(it.Craft.MemberNumber) || 0, holes = sealHolesOf(it.Asset.Group.Name);
+      if (!by || !holes.length || !SEAL_WORDS.test(String(textOf(it) || ""))) continue;
+      out.push({ holes, by, maker: String(it.Craft.MemberName || "").slice(0, 40), name: String(it.Craft.Name || it.Asset.Description || it.Asset.Name || "seal").slice(0, 40), key: it.Asset.Group.Name + ":" + (it.Craft.Name || "") });
     }
     return out;
   }
-  var told = {};
-  function notAllowed(g) {
-    if (Date.now() - (told[g.key] || 0) < 36e5) return;
-    told[g.key] = Date.now();
-    local(fill(NOTES.notListed, { by: nameOf(g.by) || "#" + g.by, dose: itemName(g.item) }));
+  var WORDN = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  var UNIT = "(ml|mls|millilit(?:er|re)s?|cc|l|ltrs?|lit(?:er|re)s?|gal|gals|gallons?)";
+  var NUM = "(\\d{1,3}(?:,\\d{3})+|\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+)?|half\\s+an?|an?\\s+half|(?:a\\s+)?quarter(?:\\s+of)?(?:\\s+an?)?|half|one|two|three|four|five|six|seven|eight|nine|ten|an?)";
+  var AMOUNT = new RegExp("(?<![a-z0-9.,/])" + NUM + "[\\s_-]*(?:full[\\s_-]+)?" + UNIT + "(?![a-z])", "g");
+  function valueOf(s) {
+    s = String(s).trim().replace(/\s+/g, " ");
+    let m = /^(\d+)\s*\/\s*(\d+)$/.exec(s);
+    if (m) return Number(m[1]) / Math.max(1, Number(m[2]));
+    if (/^\d{1,3}(,\d{3})+$/.test(s)) return Number(s.replace(/,/g, ""));
+    if (/^\d/.test(s)) return Number(s.replace(",", "."));
+    if (/half/.test(s)) return 0.5;
+    if (/quarter/.test(s)) return 0.25;
+    return WORDN[s] || 1;
   }
-  var itemName = (it) => it && it.Craft && it.Craft.Name || it && it.Asset && (it.Asset.Description || it.Asset.Name) || "gear";
-  var paused = () => (st().wornPause || 0) > Date.now();
-  var lastShot = {};
-  function wornTick() {
-    if (paused()) return;
-    const now = Date.now();
-    for (const g of wornGear()) {
-      if (!okFrom(g.by)) {
-        notAllowed(g);
+  var mlOf = (n, u) => n * (/^(ml|mls|cc|millilit)/.test(u) ? 1 : /^gal/.test(u) ? GALLON_ML : 1e3);
+  function amountsIn(text3, max) {
+    const out = [], t = String(text3 || "").toLowerCase(), top = max > 0 ? max : SEED_HOLE_MAX;
+    AMOUNT.lastIndex = 0;
+    let m;
+    while (m = AMOUNT.exec(t)) {
+      const ml = mlOf(valueOf(m[1]), m[2]);
+      if (ml > 0) out.push({ ml: Math.min(top, Math.round(ml)), at: m.index });
+    }
+    return out;
+  }
+  var HOLE_FIND = [
+    ["every", /\b(?:every|all|each)(?:[\s_-]+(?:of[\s_-]+)?(?:her|his|their|your|my|the|its|three|four))?[\s_-]+holes?\b/g],
+    ["both", /\bboth(?:[\s_-]+(?:of[\s_-]+)?(?:her|his|their|your|my|the))?[\s_-]+holes\b/g],
+    ["vulva", /\b(?:pussy|pussies|cunt|vulva|vagina\w*|womb|slit|cooch|twat|front[\s_-]?hole)\b/g],
+    ["butt", /\b(?:ass|arse|asshole|butt|butthole|anus|anal|rear|bum|backdoor|bowels?|back[\s_-]?hole)\b/g],
+    ["mouth", /\b(?:mouth|throat|oral|gullet|stomach)\b/g],
+    ["nips", /\b(?:nipples?|nips|teats?|tits?|titties|breasts?|boobs?|udders?)\b/g]
+  ];
+  function holesIn(text3) {
+    const out = [], t = String(text3 || "").toLowerCase();
+    for (const [k, re] of HOLE_FIND) {
+      re.lastIndex = 0;
+      let m;
+      while (m = re.exec(t)) out.push({ k, at: m.index });
+    }
+    return out.sort((a, b) => a.at - b.at);
+  }
+  var CLAUSE = /(?<!\d),|,(?!\d)|[;|\n]+|\.(?!\d)|\s(?:then|plus)\s/;
+  var ROOM_WORDS = /\b(capacity|stretch(?:ing)?[\s_-]*(?:tonic|draught|drops?|serum|shot)|bloat(?:ing)?[\s_-]*(?:tonic|draught|potion|drops?|serum)|belly[\s_-]*tonic|trainer)\b/;
+  function seedAmounts(text3) {
+    const t = String(text3 || "").toLowerCase().replace(/_+/g, " "), out = {};
+    const add2 = (k, v) => {
+      out[k] = Math.min(SEED_HOLE_MAX, (out[k] || 0) + Math.max(0, Math.round(v)));
+    };
+    const orphanH = [], orphanA = [];
+    for (const c of t.split(CLAUSE)) {
+      if (!c || !c.trim()) continue;
+      const A = amountsIn(c), H2 = holesIn(c);
+      if (!H2.length) {
+        if (!ROOM_WORDS.test(c)) for (const a of A) orphanA.push(a.ml);
         continue;
       }
-      if (g.drip) for (const d of g.list) {
-        if (BOOK[d.id] && BOOK[d.id].instant) continue;
-        const was = active(d.id);
-        if (was && leftMs(d.id) > (DRIP_MINS - 2) * MIN2) continue;
-        const r = give(d.id, { by: g.by, x: d.x, p: d.p, mins: DRIP_MINS, upto: true, quiet: was, line: was ? void 0 : fill(pick(LINES.worn.drip), { dose: BOOK[d.id].label }).replace(/%g/g, itemName(g.item)) });
-        if (!r.ok && r.why === "off") continue;
-      }
-      if (g.inject) {
-        const last = lastShot[g.key] || 0;
-        if (!last) {
-          lastShot[g.key] = now;
-          continue;
-        }
-        if (now - last < g.every * MIN2) continue;
-        lastShot[g.key] = now;
-        const list = g.roulette ? dosesOf(g.text).filter((d) => ours3(d.id)) : g.list;
-        for (const d of list) {
-          if (isLater(g.text)) queue(d.id, { by: g.by, x: d.x, p: d.p });
-          else give(d.id, { by: g.by, x: d.x, p: d.p, line: fill(pick(LINES.worn.inject), { dose: BOOK[d.id].label }).replace(/%g/g, itemName(g.item)), via: "gear", g: itemName(g.item), nm: g.nm, hole: g.hole });
-        }
-      }
-    }
-    const on2 = new Set(wornGear().map((g) => g.key));
-    for (const k of Object.keys(lastShot)) if (!on2.has(k)) delete lastShot[k];
-  }
-  var lastTrig = {};
-  function trigger(kind, from) {
-    if (paused()) return 0;
-    let n = 0;
-    for (const g of wornGear()) {
-      if (!g.trig.includes(kind)) continue;
-      if (!okFrom(g.by)) {
-        notAllowed(g);
+      if (!A.length) {
+        for (const x of H2) orphanH.push(x.k);
         continue;
       }
-      const k = g.key + "|" + kind;
-      if (Date.now() - (lastTrig[k] || 0) < TRIGGER_GAP) continue;
-      lastTrig[k] = Date.now();
-      const list = g.roulette ? dosesOf(g.text).filter((d) => ours3(d.id)) : g.list;
-      for (const d of list) {
-        const r = give(d.id, { by: g.by, x: d.x, p: d.p, line: fill(pick(LINES.worn[kind] || LINES.worn.inject), { dose: BOOK[d.id].label, by: from ? nameOf(from) : "somebody" }).replace(/%g/g, itemName(g.item)), via: "gear", g: itemName(g.item), nm: g.nm, hole: g.hole });
-        if (r.ok) n++;
-      }
-    }
-    return n;
-  }
-  var glossAt = {};
-  function kissedBy(mn) {
-    const C2 = (W5.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
-    if (!C2 || !Array.isArray(C2.Appearance) || paused()) return 0;
-    let n = 0;
-    for (const item of C2.Appearance) {
-      if (!item || !item.Craft) continue;
-      const text3 = craftText(item);
-      if (!GLOSS_WORDS.test(text3)) continue;
-      const by = crafterOf(item) || mn;
-      if (!allowed(by) && !allowed(mn)) {
-        local(fill(NOTES.notListed, { by: nameOf(mn), dose: itemName(item) }));
+      if (A.length === 1) {
+        for (const x of H2) add2(x.k, A[0].ml);
         continue;
       }
-      const k = mn + ":" + keyOf(item);
-      if (Date.now() - (glossAt[k] || 0) < TRIGGER_GAP) continue;
-      glossAt[k] = Date.now();
-      for (const d of dosesOf(text3).filter((x) => ours3(x.id))) {
-        const r = give(d.id, { by: mn, x: d.x, p: d.p, line: fill(pick(LINES.worn.gloss), { dose: BOOK[d.id].label, by: nameOf(mn) }), sire: by, nm: item.Craft.MemberName ? String(item.Craft.MemberName) : "", via: "kiss" });
-        if (r.ok) n++;
+      if (A.length === H2.length) {
+        H2.forEach((x, i) => add2(x.k, A[i].ml));
+        continue;
+      }
+      for (const x of H2) {
+        let best = A[0], bd = Infinity;
+        for (const a of A) {
+          const d = Math.abs(a.at - x.at);
+          if (d < bd) {
+            bd = d;
+            best = a;
+          }
+        }
+        add2(x.k, best.ml);
       }
     }
-    return n;
+    if (orphanH.length) orphanH.forEach((k, i) => add2(k, orphanA.length ? orphanA[Math.min(i, orphanA.length - 1)] : SEED_DEFAULT_ML));
+    else if (orphanA.length && !Object.keys(out).length) add2("any", orphanA.reduce((a, b) => a + b, 0));
+    if (!Object.keys(out).length) add2("any", SEED_DEFAULT_ML);
+    return out;
   }
-  var KISS = /^(Kiss|FrenchKiss|PoliteKiss|GaggedKiss|SiblingsCheekKiss|GagKiss)$/;
-  var TOUCH = /^(Caress|Grope|Pinch|Tickle|Rub|MassageHands|Pet|Cuddle|RubItem|TickleItem|SqueezeItem|RollItem|BrushItem|Lick|Nibble|Suck)$/;
-  var SPANK = /^(Spank|Slap|SpankItem)$/;
-  function onActivity(name, from) {
-    if (!name || from === me()) return;
-    if (KISS.test(name)) {
-      trigger("kissed", from);
-      kissedBy(from);
-    } else if (SPANK.test(name)) {
-      trigger("spanked", from);
-      trigger("touched", from);
-    } else if (TOUCH.test(name)) trigger("touched", from);
-  }
-  function initWorn(mod2) {
-    try {
-      mod2.hookFunction("ActivityOrgasmStart", 4, (args, next2) => {
-        try {
-          const C2 = args[0];
-          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer()) setTimeout(() => trigger("climax"), 500);
-        } catch (e) {
-        }
-        return next2(args);
-      });
-    } catch (e) {
-      console.warn("[Dispensary] gear can't feel you cum:", e);
+  var KEYS = ["vulva", "butt", "mouth", "nips", "every", "both", "any"];
+  var seedEncode = (a) => KEYS.filter((k) => a && a[k] > 0).map((k) => k + "=" + Math.round(a[k])).join(",");
+  function seedDecode(p) {
+    const out = {};
+    for (const bit of String(p || "").split(",")) {
+      const m = /^([a-z]+)=(\d{1,6})$/.exec(bit.trim());
+      if (m && KEYS.includes(m[1])) out[m[1]] = Math.min(SEED_HOLE_MAX, Number(m[2]));
     }
+    return out;
   }
-  function wornReset() {
-    for (const o of [lastShot, lastTrig, glossAt, told]) for (const k of Object.keys(o)) delete o[k];
+  function seedPlan(a, o) {
+    o = o || {};
+    const pussy = !o.have || o.have.includes("vulva"), out = {}, x = Math.max(1, Math.min(5, Math.round(Number(o.x) || 1)));
+    const drunk = o.via === "sip" || o.via === "kiss";
+    const put = (h2, v) => {
+      if (drunk) h2 = "mouth";
+      if (h2 === "vulva" && !pussy) h2 = "butt";
+      out[h2] = (out[h2] || 0) + v;
+    };
+    for (const [k, v] of Object.entries(a || {})) {
+      if (!(v > 0)) continue;
+      if ((k === "every" || k === "both") && drunk) put("mouth", v);
+      else if (k === "every") {
+        for (const h2 of ["vulva", "butt", "mouth"]) if (h2 !== "vulva" || pussy) put(h2, v);
+        if (o.nipsOpen) put("nips", v);
+      } else if (k === "both") {
+        if (pussy) put("vulva", v);
+        put("butt", v);
+      } else if (k === "any") put(o.via === "sip" || o.via === "kiss" ? "mouth" : o.hole && SEED_HOLES.includes(o.hole) ? o.hole : "vulva", v);
+      else if (SEED_HOLES.includes(k)) put(k, v);
+    }
+    let total = 0;
+    for (const h2 of Object.keys(out)) {
+      out[h2] = Math.min(SEED_HOLE_MAX, Math.round(out[h2] * x));
+      total += out[h2];
+    }
+    if (total > SEED_TOTAL_MAX) for (const h2 of Object.keys(out)) out[h2] = Math.round(out[h2] * SEED_TOTAL_MAX / total);
+    return out;
+  }
+  function amountSay(ml) {
+    ml = Math.max(0, Number(ml) || 0);
+    if (ml >= GALLON_ML * 0.95) {
+      const g = Math.round(ml / GALLON_ML * 10) / 10;
+      return (g === Math.round(g) ? String(Math.round(g)) : g.toFixed(1)) + (g === 1 ? " gallon" : " gallons");
+    }
+    if (ml >= 1e3) return (Math.round(ml / 100) / 10).toFixed(1).replace(/\.0$/, "") + " L";
+    return Math.round(ml) + " mL";
+  }
+  function loadSay(ml) {
+    return ml < 5 ? "a little dribble" : ml < 15 ? "a load" : ml < 40 ? "a thick load" : ml < 100 ? "a huge load" : ml < 300 ? "a gushin' flood" : ml < 1e3 ? "a floodin' torrent" : ml < GALLON_ML ? "a bellyful" : "a flood fit to burst a body";
+  }
+  function bellyFrom(held, cap) {
+    const full = Math.max(0, Number(held) || 0) / Math.max(1, Number(cap) || BASE_CAP), w = full > 0.8 ? (full - 0.8) * 3 : 0;
+    return w >= 8 ? 4 : w >= 4 ? 3 : w >= 2 ? 2 : w >= 0.8 ? 1 : 0;
   }
 
   // shared/protocol.js
@@ -9822,9 +9801,287 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return { ...d, from: data.Sender };
   }
 
+  // shared/holes.js
+  var HOLES = ["vulva", "butt", "throat"];
+  var GAPE = [
+    "tight",
+    "snug",
+    "slightly gaped",
+    "gaped",
+    "loose",
+    "well-used",
+    "gaping",
+    "wide open",
+    "cavernous",
+    "ruined",
+    "hyper-gaped",
+    "fist-wide",
+    "yawning",
+    "arm-deep",
+    "sloppy and slack",
+    "bottomless",
+    "hollowed out",
+    "endless",
+    "abyssal",
+    "impossibly gaped"
+  ];
+  var THROAT = [
+    "gaggy",
+    "tight",
+    "learnin'",
+    "eager",
+    "practiced",
+    "trained",
+    "deep",
+    "greedy",
+    "no gag reflex",
+    "bottomless",
+    "hyper-trained",
+    "stretchy",
+    "endless",
+    "swallow-anything",
+    "cock sleeve",
+    "limitless",
+    "living funnel",
+    "insatiable",
+    "abyssal",
+    "impossibly deep"
+  ];
+  var HOLE_SIZES = {
+    vulva: { label: "Pussy", start: 1, natural: 10, max: 20, names: GAPE },
+    butt: { label: "Ass", start: 1, natural: 10, max: 20, names: GAPE },
+    throat: { label: "Throat", start: 2, natural: 10, max: 20, names: THROAT }
+  };
+  var HOLE_WORD = { vulva: "pussy", butt: "ass", throat: "throat" };
+  var TRAIN_H = 12;
+  var TIGHTEN_H = 24;
+  var HEAL_GRACE_H = 24;
+  var HEAL_PER_DAY = 0.5;
+  var USE_BUDGET_H = 6;
+  var clampSize = (h2, n) => {
+    const S3 = HOLE_SIZES[h2];
+    return Math.max(1, Math.min(S3 ? S3.max : 20, Math.round(Number(n) || 1)));
+  };
+  var sizeWord = (h2, n) => (HOLE_SIZES[h2] || HOLE_SIZES.butt).names[clampSize(h2, n) - 1];
+  var THROAT_SAY = { "no gag reflex": "past gaggin'", "trained": "well trained", "swallow-anything": "ready to swallow anything", "cock sleeve": "a cock sleeve", "living funnel": "a livin' funnel" };
+  var sizeSay = (h2, n) => {
+    const w = sizeWord(h2, n);
+    return h2 === "throat" ? THROAT_SAY[w] || w : w;
+  };
+  function holeOfGroup(g) {
+    g = String(g || "");
+    return g === "ItemVulva" ? "vulva" : g === "ItemButt" ? "butt" : /^ItemMouth[23]?$/.test(g) ? "throat" : null;
+  }
+  var TOYS = {
+    ItemButt: {
+      BlackButtPlug: 3,
+      PenisPlug: 3,
+      SuccubusButtPlug: 3,
+      SuccubusHeartButtPlug: 3,
+      DemonPlug: 4,
+      VibratingButtplug: 3,
+      ButtPlugLock: 3,
+      VibratingDildoPlug: 3,
+      LockingVibePlug: 3,
+      ShockPlug: 3,
+      FuckPlug: 4,
+      Tentacles: 4,
+      HollowButtPlug: 5,
+      EggVibePlugXXL: 6,
+      AnalHook: 2,
+      AnalBeads: 2,
+      TailButtPlug: 2,
+      HorsetailPlug: 2,
+      HorsetailPlug1: 2,
+      PuppyTailPlug: 2,
+      PuppyTailPlug1: 2,
+      FoxTails: 2,
+      FoxTail: 2,
+      RaccoonButtPlug: 2,
+      RaccoonTailPlug: 2,
+      KittenTail1: 2,
+      KittenTail2: 2,
+      WolfTail1: 2,
+      WolfTail2: 2,
+      WolfTail3: 2,
+      MouseTail1: 2,
+      MouseTail2: 2,
+      BunnyTailPlug1: 2,
+      BunnyTailPlug2: 2,
+      BunnyTailVibePlug: 2,
+      Cowtail: 2,
+      RotatingAnalBeads: 3,
+      // (the game's R135: beads that buzz and turn in you)
+      ButtPump: { pump: "typed", sizes: [2, 4, 6, 8, 10] },
+      InflVibeButtPlug: { pump: "f", sizes: [2, 4, 5, 7, 8] },
+      AnalBeads2: { pump: "beads", sizes: [2, 2, 3, 3, 4] }
+    },
+    ItemVulva: {
+      VibratingEgg: 1,
+      WiredEgg: 1,
+      MoreWiredVibrators: 1,
+      LoversVibrator: 1,
+      BenWaBalls: 2,
+      FuturisticVibrator: 2,
+      PenisDildo: 3,
+      ShockDildo: 3,
+      VibratingDildo: 3,
+      ClitAndDildoVibratorbelt: 3,
+      DoubleEndDildo: { typed: [3, 5] },
+      InflatableVibeDildo: { pump: "f", sizes: [2, 4, 5, 7, 8] },
+      InflatableVibratingPanties: { pump: "f", sizes: [1, 2, 3, 4, 5] }
+    },
+    ItemMouth: {
+      DildoGag: 3,
+      DeepthroatGag: 5,
+      LargeDildo: 5,
+      Tentacles: 5,
+      PlugGag: { typed: [0, 2] },
+      DildoPlugGag: { typed: [0, 4] },
+      OTNPlugGag: { typed: [0, 3] },
+      PumpGag: { pump: "typed", sizes: [1, 2, 3, 4, 5] }
+    }
+  };
+  var toyRow = (group, name) => {
+    const T = TOYS[/^ItemMouth/.test(group) ? "ItemMouth" : group];
+    return T ? T[name] : void 0;
+  };
+  function notchOf(item, row) {
+    const P = item && item.Property || {}, TR = P.TypeRecord || {};
+    if (row.pump === "beads") return Math.max(0, Math.min(4, (Number(P.InsertedBeads) || (typeof TR.typed === "number" ? TR.typed + 1 : 1)) - 1));
+    if (typeof P.InflateLevel === "number") return Math.max(0, Math.min(4, P.InflateLevel));
+    const n = row.pump === "f" ? TR.f : TR.typed;
+    return Math.max(0, Math.min(row.sizes ? row.sizes.length - 1 : 4, Number(n) || 0));
+  }
+  var BIGGER = [
+    [5, /\b(colossal|titanic|impossible|hyper)\b/],
+    [3, /\b(xxl|enormous|monster|monstrous|giant|horse|stallion|equine|dragon)\b/],
+    [2, /\b(huge|xl|extra[- ]large|massive|beefy|hefty)\b/],
+    [1, /\b(large|big|thick|fat|chunky|girthy)\b/]
+  ];
+  var SMALLER = /\b(tiny|small|little|petite|slim|slender|thin|mini)\b/;
+  function sizeShift(text3) {
+    const t = String(text3 || "").toLowerCase();
+    for (const [n, re] of BIGGER) if (re.test(t)) return n;
+    return SMALLER.test(t) ? -1 : 0;
+  }
+  var TRAINER = /\b(stretch\w*|gap(?:er|e|ing)|dilat\w*|expander|spreader|train(?:er|ing)|widener|loosener)\b/;
+  var CRUEL = /\b(cruel\w*|sadist\w*|merciless|vicious|punishing|brutal)\b/;
+  function toyIn(item, text3) {
+    if (!item || !item.Asset || !item.Asset.Group) return null;
+    const group = item.Asset.Group.Name, hole2 = holeOfGroup(group), row = hole2 ? toyRow(group, item.Asset.Name) : void 0;
+    if (row === void 0) return null;
+    text3 = String(text3 || "").toLowerCase();
+    let base, pump = null;
+    if (typeof row === "number") base = row;
+    else if (row.typed) {
+      base = row.typed[Math.max(0, Math.min(row.typed.length - 1, Number(((item.Property || {}).TypeRecord || {}).typed) || 0))];
+    } else {
+      const n = notchOf(item, row);
+      base = row.sizes[n];
+      pump = { kind: row.pump, n, sizes: row.sizes.slice() };
+    }
+    if (!base) return null;
+    const shift = sizeShift(text3), size = Math.max(1, Math.min(20, base + shift));
+    const by = Number(item.Craft && item.Craft.MemberNumber) || 0;
+    const cruel = CRUEL.test(text3), goal = goalIn(text3, hole2);
+    return {
+      hole: hole2,
+      size,
+      base,
+      shift,
+      name: item.Craft && item.Craft.Name || item.Asset.Description || item.Asset.Name,
+      pump,
+      cruel,
+      goal,
+      by,
+      trainer: TRAINER.test(text3) || cruel || !!goal
+    };
+  }
+  var pumpSize = (t, n) => t && t.pump ? Math.max(1, Math.min(20, t.pump.sizes[Math.max(0, Math.min(t.pump.sizes.length - 1, n))] + (t.shift || 0))) : t ? t.size : 0;
+  var pumpRecord = (t, n) => t.pump.kind === "f" ? { f: n } : { typed: n };
+  function rateOf(d, cruel) {
+    if (!(d >= 1)) return 0;
+    const r = d >= 3 ? 2 : d === 2 ? 1.5 : 1;
+    return cruel ? r * 1.5 : r;
+  }
+  function hurtOf(d, cruel, painOk) {
+    let a = !(d >= 1) ? 0 : d === 1 ? 1 : d === 2 ? 2 : 3;
+    if (cruel) a = Math.max(a, d >= 1 ? 3 : 2);
+    return painOk === false ? Math.min(a, 2) : a;
+  }
+  var USE_ACT = {
+    MasturbateHand: { kind: "fingers", size: 1, cr: 0.25 },
+    MasturbateTongue: { kind: "tongue", size: 1, cr: 0.1 },
+    MasturbateFist: { kind: "fist", size: 7, cr: 2.5 },
+    PenetrateSlow: { kind: "cock", size: 3, cr: 1 },
+    PenetrateFast: { kind: "cock", size: 3, cr: 1.5, rough: true }
+  };
+  var USE_ASSET = { Penis: 3, SmallDildo: 2, LargeDildo: 4, StraponPanties: 3, StrapOnSmooth: 3, StrapOnStuds: 3, Tentacles: 4, UnicornHorn: 3, DildocornHorn: 4, GrilledSausage: 2, DildoGag: 3 };
+  function useOf(act, asset, text3) {
+    const U = USE_ACT[String(act || "")];
+    if (!U) return null;
+    const o = Object.assign({}, U);
+    if (/^Penetrate/.test(act)) {
+      const a = String(asset || "");
+      if (a && a !== "Penis") {
+        o.kind = "toy";
+        o.size = USE_ASSET[a] || 3;
+        o.toy = a;
+      }
+      o.size = Math.max(1, Math.min(20, o.size + sizeShift(text3)));
+      o.cock = !a || a === "Penis";
+    }
+    return o;
+  }
+  var SAY_TO = { "well used": 6, "wide-open": 8, "learning": 3, "practised": 5, "past gagging": 9, "past gaggin'": 9, "deep throated": 7, "deepthroat": 7 };
+  var NUM_WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ten: 10, fourteen: 14 };
+  var DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+  function goalSize(hole2, words) {
+    const w = String(words || "").toLowerCase().trim(), S3 = HOLE_SIZES[hole2];
+    if (!S3) return 0;
+    const m = /\b(?:size|level)\s*(\d{1,2})\b/.exec(w);
+    if (m) return Math.max(S3.start, Math.min(S3.natural, Number(m[1])));
+    const names = S3.names.slice(0, S3.natural).map((n, i) => [n, i + 1]).concat(Object.entries(SAY_TO)).sort((a, b) => b[0].length - a[0].length);
+    for (const [n, lvl] of names) {
+      if (new RegExp("(^|[^a-z])" + phrase(n) + "(?![a-z])").test(w)) return Math.max(S3.start, Math.min(S3.natural, lvl));
+    }
+    return 0;
+  }
+  function goalDue(text3, now) {
+    const t = String(text3 || "").toLowerCase();
+    now = now || Date.now();
+    let m = /\bin\s+(\d{1,3}|an?|one|two|three|four|five|six|seven|ten|fourteen)\s*(hours?|hrs?|h|days?|d|weeks?|wks?)\b/.exec(t);
+    if (m) {
+      const n = /^\d/.test(m[1]) ? Number(m[1]) : NUM_WORDS[m[1]] || 1, u = /^h/.test(m[2]) ? 36e5 : /^w/.test(m[2]) ? 7 * 864e5 : 864e5;
+      return Math.max(36e5, Math.min(30 * 864e5, n * u));
+    }
+    m = /\bby\s+(tomorrow|tonight|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/.exec(t);
+    if (m) {
+      const d = new Date(now);
+      d.setHours(23, 59, 0, 0);
+      if (m[1] === "tomorrow") d.setDate(d.getDate() + 1);
+      else if (m[1] !== "tonight") {
+        const want = DAYS.indexOf(m[1]);
+        let add2 = (want - d.getDay() + 7) % 7;
+        if (!add2) add2 = 7;
+        d.setDate(d.getDate() + add2);
+      }
+      return Math.max(36e5, Math.min(30 * 864e5, d.getTime() - now));
+    }
+    return 0;
+  }
+  function goalIn(text3, hole2) {
+    const t = String(text3 || "").toLowerCase();
+    const m = /\b(?:goal|target|train(?:s|ed|ing|er)?(?:\s+(?:her|him|them|you|me|it|this\s+\w+))?\s+(?:to|till|until|up\s+to)|until|till|stretch(?:es|ed|ing)?(?:\s+(?:her|him|them|you|me|it))?\s+(?:to|till|until))\s*[:=-]?\s*(?:be\s+|is\s+|she'?s\s+|he'?s\s+|they'?re\s+|you'?re\s+)?([^.|;!,]{2,32})/.exec(t);
+    if (!m) return null;
+    const to = goalSize(hole2, m[1]);
+    return to ? { to, inMs: goalDue(t) } : null;
+  }
+
   // dispensary/src/toys-list.js
-  var W6 = window;
-  var TOYS = [
+  var W5 = window;
+  var TOYS2 = [
     { id: "FarmNipBeadsXL", from: ["ItemButt", "AnalBeads2"], label: "Nipple Beads XL", open: 2, states: "typed" },
     { id: "FarmNipBeads", from: ["ItemButt", "AnalBeads"], label: "Nipple Beads", open: 3 },
     { id: "FarmNipPlug", from: ["ItemButt", "BlackButtPlug"], label: "Black Nipple Plug", open: 3 },
@@ -9841,20 +10098,20 @@ One of mods you are using is using an old version of SDK. It will work for now b
     { id: "FarmNipPumpDildo", from: ["ItemVulva", "InflatableVibeDildo"], label: "Inflatable Vibrating Nipple Dildo", open: 3, states: "pump", vibe: "modular" },
     { id: "FarmNipSound", from: ["ItemVulvaPiercings", "UrethralSound"], label: "Nipple Sound", open: 1 }
   ];
-  var TOY_BY = Object.fromEntries(TOYS.map((t) => [t.id, t]));
-  function toyIn(C2) {
+  var TOY_BY = Object.fromEntries(TOYS2.map((t) => [t.id, t]));
+  function toyIn2(C2) {
     const it = C2 && Array.isArray(C2.Appearance) ? C2.Appearance.find((i) => i && i.Asset && i.Asset.Group && i.Asset.Group.Name === "ItemNipples") : null;
     return it && TOY_BY[it.Asset.Name] ? it : null;
   }
   var toyOf = (it) => it && it.Asset ? TOY_BY[it.Asset.Name] || null : null;
   var toyLocked = (it) => !!(it && it.Property && it.Property.LockedBy);
   function toyOpen(C2) {
-    const it = toyIn(C2), T = toyOf(it);
+    const it = toyIn2(C2), T = toyOf(it);
     if (!T) return 0;
     const f = T.states === "pump" ? Number(it.Property && it.Property.InflateLevel) || 0 : 0;
     return Math.max(1, Math.min(3, T.open + Math.ceil(f / 2)));
   }
-  var mineToy = () => toyIn(W6.Player);
+  var mineToy = () => toyIn2(W5.Player);
 
   // dispensary/src/lines-horny.js
   LINES.horny = {
@@ -10010,456 +10267,172 @@ One of mods you are using is using an old version of SDK. It will work for now b
     ]
   };
 
-  // shared/seed.js
-  var SEED_HOLES = ["vulva", "butt", "mouth", "nips"];
-  var SEED_WORD = { vulva: "pussy", butt: "ass", mouth: "throat", nips: "nipples" };
-  var SEED_DEFAULT_ML = 50;
-  var SEED_HOLE_MAX = 2e4;
-  var SEED_TOTAL_MAX = 4e4;
-  var GALLON_ML = 3785;
-  var SEED_HALF_LIFE_H = { vulva: 12, butt: 6, mouth: 1, nips: 12 };
-  var GAPE_LEAK_X = 0.15;
-  var BASE_CAP = 200;
-  var NIP_CAP = 1e3;
-  var SEED_GAP_MS = 10 * 6e4;
-  var SEAL_WORDS = loosen(/\b(breeder['’]?s seal|breeding seal|sire['’]?s seal|(?:seed|cum) (?:seal|lock|keeper|stopper))\b/);
-  function sealHolesOf(group) {
+  // dispensary/src/horny.js
+  var W6 = window;
+  var MIN2 = 6e4;
+  var HORNY = /\b(horny|hungry|insatiable|ravenous)\b/;
+  var RAVENOUS = /\b(insatiable|ravenous)\b/;
+  var BREEDS = /\b(breeding|seeding|breeder)\b/;
+  var hornyOf = (text3) => HORNY.test(String(text3 || "")) ? RAVENOUS.test(String(text3 || "")) ? 2 : 1 : 0;
+  function whereOf(group) {
     const g = String(group || "");
-    if (g === "ItemVulva" || g === "ItemVulvaPiercings") return ["vulva"];
-    if (g === "ItemButt") return ["butt"];
-    if (/^ItemMouth/.test(g)) return ["mouth"];
-    if (/^ItemNipples/.test(g)) return ["nips"];
-    if (g === "ItemPelvis") return ["vulva", "butt"];
-    return [];
+    if (/^Item(Vulva|Butt)$/.test(g)) return "hole";
+    if (/^ItemNipples/.test(g) || g === "ItemBreast") return "nips";
+    if (/^ItemMouth/.test(g)) return "mouth";
+    if (/^Item(Pelvis|VulvaPiercings|Torso|Torso2)$/.test(g)) return "crotch";
+    return null;
   }
-  function sealsOn(appearance, textOf) {
-    const out = [];
-    for (const it of Array.isArray(appearance) ? appearance : []) {
-      if (!it || !it.Craft || !it.Asset || !it.Asset.Group) continue;
-      const by = Number(it.Craft.MemberNumber) || 0, holes = sealHolesOf(it.Asset.Group.Name);
-      if (!by || !holes.length || !SEAL_WORDS.test(String(textOf(it) || ""))) continue;
-      out.push({ holes, by, maker: String(it.Craft.MemberName || "").slice(0, 40), name: String(it.Craft.Name || it.Asset.Description || it.Asset.Name || "seal").slice(0, 40), key: it.Asset.Group.Name + ":" + (it.Craft.Name || "") });
+  var me = () => W6.Player && W6.Player.MemberNumber || 0;
+  var okFrom = (by) => !by || by === me() || allowed(by);
+  var paused = () => (st().wornPause || 0) > Date.now();
+  var hornyOn = () => st().hornyOn !== false;
+  var onePiece = (n) => /[^s]s$/i.test(String(n).trim()) ? "pair of " + n : n;
+  var nameOf2 = (it) => onePiece(it && it.Craft && it.Craft.Name || it && it.Asset && (it.Asset.Description || it.Asset.Name) || "it");
+  var meter = () => {
+    const A = W6.Player && W6.Player.ArousalSettings;
+    return A && A.Active !== "Inactive" && A.Active !== "NoMeter" ? A : null;
+  };
+  function hornyGear() {
+    const P = W6.Player, out = [];
+    if (!P || !Array.isArray(P.Appearance)) return out;
+    for (const item of P.Appearance) {
+      if (!item || !item.Craft || !item.Asset || !item.Asset.Group) continue;
+      const text3 = craftText(item), lvl = hornyOf(text3), where = whereOf(item.Asset.Group.Name);
+      if (!lvl || !where) continue;
+      out.push({ item, key: item.Asset.Group.Name + ":" + (item.Craft.Name || ""), text: text3, by: Number(item.Craft.MemberNumber) || 0, where, lvl, breed: BREEDS.test(text3) });
     }
     return out;
   }
-  var WORDN = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
-  var UNIT = "(ml|mls|millilit(?:er|re)s?|cc|l|ltrs?|lit(?:er|re)s?|gal|gals|gallons?)";
-  var NUM = "(\\d{1,3}(?:,\\d{3})+|\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+)?|half\\s+an?|an?\\s+half|(?:a\\s+)?quarter(?:\\s+of)?(?:\\s+an?)?|half|one|two|three|four|five|six|seven|eight|nine|ten|an?)";
-  var AMOUNT = new RegExp("(?<![a-z0-9.,/])" + NUM + "[\\s_-]*(?:full[\\s_-]+)?" + UNIT + "(?![a-z])", "g");
-  function valueOf(s) {
-    s = String(s).trim().replace(/\s+/g, " ");
-    let m = /^(\d+)\s*\/\s*(\d+)$/.exec(s);
-    if (m) return Number(m[1]) / Math.max(1, Number(m[2]));
-    if (/^\d{1,3}(,\d{3})+$/.test(s)) return Number(s.replace(/,/g, ""));
-    if (/^\d/.test(s)) return Number(s.replace(",", "."));
-    if (/half/.test(s)) return 0.5;
-    if (/quarter/.test(s)) return 0.25;
-    return WORDN[s] || 1;
-  }
-  var mlOf = (n, u) => n * (/^(ml|mls|cc|millilit)/.test(u) ? 1 : /^gal/.test(u) ? GALLON_ML : 1e3);
-  function amountsIn(text3) {
-    const out = [], t = String(text3 || "").toLowerCase();
-    AMOUNT.lastIndex = 0;
-    let m;
-    while (m = AMOUNT.exec(t)) {
-      const ml = mlOf(valueOf(m[1]), m[2]);
-      if (ml > 0) out.push({ ml: Math.min(SEED_HOLE_MAX, Math.round(ml)), at: m.index });
-    }
-    return out;
-  }
-  var HOLE_FIND = [
-    ["every", /\b(?:every|all|each)(?:[\s_-]+(?:of[\s_-]+)?(?:her|his|their|your|my|the|its|three|four))?[\s_-]+holes?\b/g],
-    ["both", /\bboth(?:[\s_-]+(?:of[\s_-]+)?(?:her|his|their|your|my|the))?[\s_-]+holes\b/g],
-    ["vulva", /\b(?:pussy|pussies|cunt|vulva|vagina\w*|womb|slit|cooch|twat|front[\s_-]?hole)\b/g],
-    ["butt", /\b(?:ass|arse|asshole|butt|butthole|anus|anal|rear|bum|backdoor|bowels?|back[\s_-]?hole)\b/g],
-    ["mouth", /\b(?:mouth|throat|oral|gullet|stomach)\b/g],
-    ["nips", /\b(?:nipples?|nips|teats?|tits?|titties|breasts?|boobs?|udders?)\b/g]
-  ];
-  function holesIn(text3) {
-    const out = [], t = String(text3 || "").toLowerCase();
-    for (const [k, re] of HOLE_FIND) {
-      re.lastIndex = 0;
-      let m;
-      while (m = re.exec(t)) out.push({ k, at: m.index });
-    }
-    return out.sort((a, b) => a.at - b.at);
-  }
-  var CLAUSE = /(?<!\d),|,(?!\d)|[;|\n]+|\.(?!\d)|\s(?:then|plus)\s/;
-  function seedAmounts(text3) {
-    const t = String(text3 || "").toLowerCase().replace(/_+/g, " "), out = {};
-    const add2 = (k, v) => {
-      out[k] = Math.min(SEED_HOLE_MAX, (out[k] || 0) + Math.max(0, Math.round(v)));
-    };
-    const orphanH = [], orphanA = [];
-    for (const c of t.split(CLAUSE)) {
-      if (!c || !c.trim()) continue;
-      const A = amountsIn(c), H2 = holesIn(c);
-      if (!H2.length) {
-        for (const a of A) orphanA.push(a.ml);
-        continue;
-      }
-      if (!A.length) {
-        for (const x of H2) orphanH.push(x.k);
-        continue;
-      }
-      if (A.length === 1) {
-        for (const x of H2) add2(x.k, A[0].ml);
-        continue;
-      }
-      if (A.length === H2.length) {
-        H2.forEach((x, i) => add2(x.k, A[i].ml));
-        continue;
-      }
-      for (const x of H2) {
-        let best = A[0], bd = Infinity;
-        for (const a of A) {
-          const d = Math.abs(a.at - x.at);
-          if (d < bd) {
-            bd = d;
-            best = a;
-          }
-        }
-        add2(x.k, best.ml);
+  var deps = { nipsToyUsed: () => {
+  } };
+  var next = {};
+  var gap = (lvl) => (lvl === 2 ? 2 + Math.random() * 2 : 6 + Math.random() * 4) * MIN2;
+  var lineOf = (key2, v) => {
+    const L = LINES.horny && LINES.horny[key2];
+    return L && L.length ? fill(pick(L), v).replace(/%g/g, v && v.g || "it") : "";
+  };
+  var cumming = () => {
+    const A = W6.Player && W6.Player.ArousalSettings;
+    return !!(A && Number(A.OrgasmStage) > 0);
+  };
+  function hornyBeat(g) {
+    const v = { g: nameOf2(g.item) };
+    const A = meter();
+    if (A) setArousal((Number(A.Progress) || 0) + (g.lvl === 2 ? 18 : 12));
+    const room = Math.random() < 0.35;
+    const t = room ? lineOf(g.where + "_room", v) : lineOf(g.where + (g.lvl === 2 ? "_rough" : "_mine"), v) || lineOf(g.where + "_mine", v);
+    if (t) room ? action(t) : local(t);
+    if (g.where === "nips" && toyIn2(W6.Player) === g.item) {
+      try {
+        deps.nipsToyUsed();
+      } catch (e) {
       }
     }
-    if (orphanH.length) orphanH.forEach((k, i) => add2(k, orphanA.length ? orphanA[Math.min(i, orphanA.length - 1)] : SEED_DEFAULT_ML));
-    else if (orphanA.length && !Object.keys(out).length) add2("any", orphanA.reduce((a, b) => a + b, 0));
-    if (!Object.keys(out).length) add2("any", SEED_DEFAULT_ML);
-    return out;
-  }
-  var KEYS = ["vulva", "butt", "mouth", "nips", "every", "both", "any"];
-  var seedEncode = (a) => KEYS.filter((k) => a && a[k] > 0).map((k) => k + "=" + Math.round(a[k])).join(",");
-  function seedDecode(p) {
-    const out = {};
-    for (const bit of String(p || "").split(",")) {
-      const m = /^([a-z]+)=(\d{1,6})$/.exec(bit.trim());
-      if (m && KEYS.includes(m[1])) out[m[1]] = Math.min(SEED_HOLE_MAX, Number(m[2]));
-    }
-    return out;
-  }
-  function seedPlan(a, o) {
-    o = o || {};
-    const pussy = !o.have || o.have.includes("vulva"), out = {}, x = Math.max(1, Math.min(5, Math.round(Number(o.x) || 1)));
-    const drunk = o.via === "sip" || o.via === "kiss";
-    const put = (h2, v) => {
-      if (drunk) h2 = "mouth";
-      if (h2 === "vulva" && !pussy) h2 = "butt";
-      out[h2] = (out[h2] || 0) + v;
-    };
-    for (const [k, v] of Object.entries(a || {})) {
-      if (!(v > 0)) continue;
-      if ((k === "every" || k === "both") && drunk) put("mouth", v);
-      else if (k === "every") {
-        for (const h2 of ["vulva", "butt", "mouth"]) if (h2 !== "vulva" || pussy) put(h2, v);
-        if (o.nipsOpen) put("nips", v);
-      } else if (k === "both") {
-        if (pussy) put("vulva", v);
-        put("butt", v);
-      } else if (k === "any") put(o.via === "sip" || o.via === "kiss" ? "mouth" : o.hole && SEED_HOLES.includes(o.hole) ? o.hole : "vulva", v);
-      else if (SEED_HOLES.includes(k)) put(k, v);
-    }
-    let total = 0;
-    for (const h2 of Object.keys(out)) {
-      out[h2] = Math.min(SEED_HOLE_MAX, Math.round(out[h2] * x));
-      total += out[h2];
-    }
-    if (total > SEED_TOTAL_MAX) for (const h2 of Object.keys(out)) out[h2] = Math.round(out[h2] * SEED_TOTAL_MAX / total);
-    return out;
-  }
-  function amountSay(ml) {
-    ml = Math.max(0, Number(ml) || 0);
-    if (ml >= GALLON_ML * 0.95) {
-      const g = Math.round(ml / GALLON_ML * 10) / 10;
-      return (g === Math.round(g) ? String(Math.round(g)) : g.toFixed(1)) + (g === 1 ? " gallon" : " gallons");
-    }
-    if (ml >= 1e3) return (Math.round(ml / 100) / 10).toFixed(1).replace(/\.0$/, "") + " L";
-    return Math.round(ml) + " mL";
-  }
-  function loadSay(ml) {
-    return ml < 5 ? "a little dribble" : ml < 15 ? "a load" : ml < 40 ? "a thick load" : ml < 100 ? "a huge load" : ml < 300 ? "a gushin' flood" : ml < 1e3 ? "a floodin' torrent" : ml < GALLON_ML ? "a bellyful" : "a flood fit to burst a body";
-  }
-  function bellyFrom(held, cap) {
-    const full = Math.max(0, Number(held) || 0) / Math.max(1, Number(cap) || BASE_CAP), w = full > 0.8 ? (full - 0.8) * 3 : 0;
-    return w >= 8 ? 4 : w >= 4 ? 3 : w >= 2 ? 2 : w >= 0.8 ? 1 : 0;
-  }
-
-  // shared/holes.js
-  var HOLES = ["vulva", "butt", "throat"];
-  var GAPE = [
-    "tight",
-    "snug",
-    "slightly gaped",
-    "gaped",
-    "loose",
-    "well-used",
-    "gaping",
-    "wide open",
-    "cavernous",
-    "ruined",
-    "hyper-gaped",
-    "fist-wide",
-    "yawning",
-    "arm-deep",
-    "sloppy and slack",
-    "bottomless",
-    "hollowed out",
-    "endless",
-    "abyssal",
-    "impossibly gaped"
-  ];
-  var THROAT = [
-    "gaggy",
-    "tight",
-    "learnin'",
-    "eager",
-    "practiced",
-    "trained",
-    "deep",
-    "greedy",
-    "no gag reflex",
-    "bottomless",
-    "hyper-trained",
-    "stretchy",
-    "endless",
-    "swallow-anything",
-    "cock sleeve",
-    "limitless",
-    "living funnel",
-    "insatiable",
-    "abyssal",
-    "impossibly deep"
-  ];
-  var HOLE_SIZES = {
-    vulva: { label: "Pussy", start: 1, natural: 10, max: 20, names: GAPE },
-    butt: { label: "Ass", start: 1, natural: 10, max: 20, names: GAPE },
-    throat: { label: "Throat", start: 2, natural: 10, max: 20, names: THROAT }
-  };
-  var HOLE_WORD = { vulva: "pussy", butt: "ass", throat: "throat" };
-  var TRAIN_H = 12;
-  var TIGHTEN_H = 24;
-  var HEAL_GRACE_H = 24;
-  var HEAL_PER_DAY = 0.5;
-  var USE_BUDGET_H = 6;
-  var clampSize = (h2, n) => {
-    const S3 = HOLE_SIZES[h2];
-    return Math.max(1, Math.min(S3 ? S3.max : 20, Math.round(Number(n) || 1)));
-  };
-  var sizeWord = (h2, n) => (HOLE_SIZES[h2] || HOLE_SIZES.butt).names[clampSize(h2, n) - 1];
-  var THROAT_SAY = { "no gag reflex": "past gaggin'", "trained": "well trained", "swallow-anything": "ready to swallow anything", "cock sleeve": "a cock sleeve", "living funnel": "a livin' funnel" };
-  var sizeSay = (h2, n) => {
-    const w = sizeWord(h2, n);
-    return h2 === "throat" ? THROAT_SAY[w] || w : w;
-  };
-  function holeOfGroup(g) {
-    g = String(g || "");
-    return g === "ItemVulva" ? "vulva" : g === "ItemButt" ? "butt" : /^ItemMouth[23]?$/.test(g) ? "throat" : null;
-  }
-  var TOYS2 = {
-    ItemButt: {
-      BlackButtPlug: 3,
-      PenisPlug: 3,
-      SuccubusButtPlug: 3,
-      SuccubusHeartButtPlug: 3,
-      DemonPlug: 4,
-      VibratingButtplug: 3,
-      ButtPlugLock: 3,
-      VibratingDildoPlug: 3,
-      LockingVibePlug: 3,
-      ShockPlug: 3,
-      FuckPlug: 4,
-      Tentacles: 4,
-      HollowButtPlug: 5,
-      EggVibePlugXXL: 6,
-      AnalHook: 2,
-      AnalBeads: 2,
-      TailButtPlug: 2,
-      HorsetailPlug: 2,
-      HorsetailPlug1: 2,
-      PuppyTailPlug: 2,
-      PuppyTailPlug1: 2,
-      FoxTails: 2,
-      FoxTail: 2,
-      RaccoonButtPlug: 2,
-      RaccoonTailPlug: 2,
-      KittenTail1: 2,
-      KittenTail2: 2,
-      WolfTail1: 2,
-      WolfTail2: 2,
-      WolfTail3: 2,
-      MouseTail1: 2,
-      MouseTail2: 2,
-      BunnyTailPlug1: 2,
-      BunnyTailPlug2: 2,
-      BunnyTailVibePlug: 2,
-      Cowtail: 2,
-      RotatingAnalBeads: 3,
-      // (the game's R135: beads that buzz and turn in you)
-      ButtPump: { pump: "typed", sizes: [2, 4, 6, 8, 10] },
-      InflVibeButtPlug: { pump: "f", sizes: [2, 4, 5, 7, 8] },
-      AnalBeads2: { pump: "beads", sizes: [2, 2, 3, 3, 4] }
-    },
-    ItemVulva: {
-      VibratingEgg: 1,
-      WiredEgg: 1,
-      MoreWiredVibrators: 1,
-      LoversVibrator: 1,
-      BenWaBalls: 2,
-      FuturisticVibrator: 2,
-      PenisDildo: 3,
-      ShockDildo: 3,
-      VibratingDildo: 3,
-      ClitAndDildoVibratorbelt: 3,
-      DoubleEndDildo: { typed: [3, 5] },
-      InflatableVibeDildo: { pump: "f", sizes: [2, 4, 5, 7, 8] },
-      InflatableVibratingPanties: { pump: "f", sizes: [1, 2, 3, 4, 5] }
-    },
-    ItemMouth: {
-      DildoGag: 3,
-      DeepthroatGag: 5,
-      LargeDildo: 5,
-      Tentacles: 5,
-      PlugGag: { typed: [0, 2] },
-      DildoPlugGag: { typed: [0, 4] },
-      OTNPlugGag: { typed: [0, 3] },
-      PumpGag: { pump: "typed", sizes: [1, 2, 3, 4, 5] }
-    }
-  };
-  var toyRow = (group, name) => {
-    const T = TOYS2[/^ItemMouth/.test(group) ? "ItemMouth" : group];
-    return T ? T[name] : void 0;
-  };
-  function notchOf(item, row) {
-    const P = item && item.Property || {}, TR = P.TypeRecord || {};
-    if (row.pump === "beads") return Math.max(0, Math.min(4, (Number(P.InsertedBeads) || (typeof TR.typed === "number" ? TR.typed + 1 : 1)) - 1));
-    if (typeof P.InflateLevel === "number") return Math.max(0, Math.min(4, P.InflateLevel));
-    const n = row.pump === "f" ? TR.f : TR.typed;
-    return Math.max(0, Math.min(row.sizes ? row.sizes.length - 1 : 4, Number(n) || 0));
-  }
-  var BIGGER = [
-    [5, /\b(colossal|titanic|impossible|hyper)\b/],
-    [3, /\b(xxl|enormous|monster|monstrous|giant|horse|stallion|equine|dragon)\b/],
-    [2, /\b(huge|xl|extra[- ]large|massive|beefy|hefty)\b/],
-    [1, /\b(large|big|thick|fat|chunky|girthy)\b/]
-  ];
-  var SMALLER = /\b(tiny|small|little|petite|slim|slender|thin|mini)\b/;
-  function sizeShift(text3) {
-    const t = String(text3 || "").toLowerCase();
-    for (const [n, re] of BIGGER) if (re.test(t)) return n;
-    return SMALLER.test(t) ? -1 : 0;
-  }
-  var TRAINER = /\b(stretch\w*|gap(?:er|e|ing)|dilat\w*|expander|spreader|train(?:er|ing)|widener|loosener)\b/;
-  var CRUEL = /\b(cruel\w*|sadist\w*|merciless|vicious|punishing|brutal)\b/;
-  function toyIn2(item, text3) {
-    if (!item || !item.Asset || !item.Asset.Group) return null;
-    const group = item.Asset.Group.Name, hole2 = holeOfGroup(group), row = hole2 ? toyRow(group, item.Asset.Name) : void 0;
-    if (row === void 0) return null;
-    text3 = String(text3 || "").toLowerCase();
-    let base, pump = null;
-    if (typeof row === "number") base = row;
-    else if (row.typed) {
-      base = row.typed[Math.max(0, Math.min(row.typed.length - 1, Number(((item.Property || {}).TypeRecord || {}).typed) || 0))];
-    } else {
-      const n = notchOf(item, row);
-      base = row.sizes[n];
-      pump = { kind: row.pump, n, sizes: row.sizes.slice() };
-    }
-    if (!base) return null;
-    const shift = sizeShift(text3), size = Math.max(1, Math.min(20, base + shift));
-    const by = Number(item.Craft && item.Craft.MemberNumber) || 0;
-    const cruel = CRUEL.test(text3), goal = goalIn(text3, hole2);
-    return {
-      hole: hole2,
-      size,
-      base,
-      shift,
-      name: item.Craft && item.Craft.Name || item.Asset.Description || item.Asset.Name,
-      pump,
-      cruel,
-      goal,
-      by,
-      trainer: TRAINER.test(text3) || cruel || !!goal
-    };
-  }
-  var pumpSize = (t, n) => t && t.pump ? Math.max(1, Math.min(20, t.pump.sizes[Math.max(0, Math.min(t.pump.sizes.length - 1, n))] + (t.shift || 0))) : t ? t.size : 0;
-  var pumpRecord = (t, n) => t.pump.kind === "f" ? { f: n } : { typed: n };
-  function rateOf(d, cruel) {
-    if (!(d >= 1)) return 0;
-    const r = d >= 3 ? 2 : d === 2 ? 1.5 : 1;
-    return cruel ? r * 1.5 : r;
-  }
-  function hurtOf(d, cruel, painOk) {
-    let a = !(d >= 1) ? 0 : d === 1 ? 1 : d === 2 ? 2 : 3;
-    if (cruel) a = Math.max(a, d >= 1 ? 3 : 2);
-    return painOk === false ? Math.min(a, 2) : a;
-  }
-  var USE_ACT = {
-    MasturbateHand: { kind: "fingers", size: 1, cr: 0.25 },
-    MasturbateTongue: { kind: "tongue", size: 1, cr: 0.1 },
-    MasturbateFist: { kind: "fist", size: 7, cr: 2.5 },
-    PenetrateSlow: { kind: "cock", size: 3, cr: 1 },
-    PenetrateFast: { kind: "cock", size: 3, cr: 1.5, rough: true }
-  };
-  var USE_ASSET = { Penis: 3, SmallDildo: 2, LargeDildo: 4, StraponPanties: 3, StrapOnSmooth: 3, StrapOnStuds: 3, Tentacles: 4, UnicornHorn: 3, DildocornHorn: 4, GrilledSausage: 2, DildoGag: 3 };
-  function useOf(act, asset, text3) {
-    const U = USE_ACT[String(act || "")];
-    if (!U) return null;
-    const o = Object.assign({}, U);
-    if (/^Penetrate/.test(act)) {
-      const a = String(asset || "");
-      if (a && a !== "Penis") {
-        o.kind = "toy";
-        o.size = USE_ASSET[a] || 3;
-        o.toy = a;
+    if (A && Number(A.Progress) >= 95 && !active("denial") && !cumming() && typeof W6.ActivityOrgasmPrepare === "function") {
+      const l = lineOf("tipped", v);
+      if (l) action(l);
+      try {
+        W6.ActivityOrgasmPrepare(W6.Player);
+      } catch (e) {
       }
-      o.size = Math.max(1, Math.min(20, o.size + sizeShift(text3)));
-      o.cock = !a || a === "Penis";
     }
-    return o;
+    return t;
   }
-  var SAY_TO = { "well used": 6, "wide-open": 8, "learning": 3, "practised": 5, "past gagging": 9, "past gaggin'": 9, "deep throated": 7, "deepthroat": 7 };
-  var NUM_WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ten: 10, fourteen: 14 };
-  var DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-  function goalSize(hole2, words) {
-    const w = String(words || "").toLowerCase().trim(), S3 = HOLE_SIZES[hole2];
-    if (!S3) return 0;
-    const m = /\b(?:size|level)\s*(\d{1,2})\b/.exec(w);
-    if (m) return Math.max(S3.start, Math.min(S3.natural, Number(m[1])));
-    const names = S3.names.slice(0, S3.natural).map((n, i) => [n, i + 1]).concat(Object.entries(SAY_TO)).sort((a, b) => b[0].length - a[0].length);
-    for (const [n, lvl] of names) {
-      if (new RegExp("(^|[^a-z])" + phrase(n) + "(?![a-z])").test(w)) return Math.max(S3.start, Math.min(S3.natural, lvl));
-    }
-    return 0;
-  }
-  function goalDue(text3, now) {
-    const t = String(text3 || "").toLowerCase();
+  function hornyTick(now) {
     now = now || Date.now();
-    let m = /\bin\s+(\d{1,3}|an?|one|two|three|four|five|six|seven|ten|fourteen)\s*(hours?|hrs?|h|days?|d|weeks?|wks?)\b/.exec(t);
-    if (m) {
-      const n = /^\d/.test(m[1]) ? Number(m[1]) : NUM_WORDS[m[1]] || 1, u = /^h/.test(m[2]) ? 36e5 : /^w/.test(m[2]) ? 7 * 864e5 : 864e5;
-      return Math.max(36e5, Math.min(30 * 864e5, n * u));
-    }
-    m = /\bby\s+(tomorrow|tonight|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/.exec(t);
-    if (m) {
-      const d = new Date(now);
-      d.setHours(23, 59, 0, 0);
-      if (m[1] === "tomorrow") d.setDate(d.getDate() + 1);
-      else if (m[1] !== "tonight") {
-        const want = DAYS.indexOf(m[1]);
-        let add2 = (want - d.getDay() + 7) % 7;
-        if (!add2) add2 = 7;
-        d.setDate(d.getDate() + add2);
+    const gear = hornyOn() && !paused() && inRoom() ? hornyGear().filter((g) => okFrom(g.by)) : [];
+    const on2 = new Set(gear.map((g) => g.key));
+    for (const k of Object.keys(next)) if (!on2.has(k)) delete next[k];
+    for (const g of gear) {
+      if (!next[g.key]) {
+        next[g.key] = now + gap(g.lvl) / 2;
+        continue;
       }
-      return Math.max(36e5, Math.min(30 * 864e5, d.getTime() - now));
+      if (now < next[g.key]) continue;
+      next[g.key] = now + gap(g.lvl);
+      hornyBeat(g);
     }
-    return 0;
   }
-  function goalIn(text3, hole2) {
-    const t = String(text3 || "").toLowerCase();
-    const m = /\b(?:goal|target|train(?:s|ed|ing|er)?(?:\s+(?:her|him|them|you|me|it|this\s+\w+))?\s+(?:to|till|until|up\s+to)|until|till|stretch(?:es|ed|ing)?(?:\s+(?:her|him|them|you|me|it))?\s+(?:to|till|until))\s*[:=-]?\s*(?:be\s+|is\s+|she'?s\s+|he'?s\s+|they'?re\s+|you'?re\s+)?([^.|;!,]{2,32})/.exec(t);
-    if (!m) return null;
-    const to = goalSize(hole2, m[1]);
-    return to ? { to, inMs: goalDue(t) } : null;
+  var paraNext = {};
+  function hornyParaTick(now) {
+    now = now || Date.now();
+    const P = deps.para ? deps.para() : {};
+    for (const k of Object.keys(paraNext)) if (!P[k] || !P[k].horny) delete paraNext[k];
+    if (!hornyOn() || paused() || !inRoom()) return;
+    for (const [kind, p] of Object.entries(P)) {
+      if (!p || !p.horny || !(LINES.horny && LINES.horny["para_" + kind])) continue;
+      if (!paraNext[kind]) {
+        paraNext[kind] = now + (2 + Math.random() * 3) * MIN2;
+        continue;
+      }
+      if (now < paraNext[kind]) continue;
+      paraNext[kind] = now + (p.horny === 2 ? 2 + Math.random() * 2 : 4 + Math.random() * 3) * MIN2;
+      const A = meter();
+      if (A) setArousal((Number(A.Progress) || 0) + (p.horny === 2 ? 14 : 9));
+      const t = lineOf("para_" + kind, {});
+      if (t) Math.random() < 0.3 ? action(t) : local(t);
+      if (kind === "nips") {
+        try {
+          deps.nipsToyUsed();
+        } catch (e) {
+        }
+      }
+      if (A && Number(A.Progress) >= 95 && !active("denial") && !cumming() && typeof W6.ActivityOrgasmPrepare === "function") {
+        const l = lineOf("tipped_para", {});
+        if (l) action(l);
+        try {
+          W6.ActivityOrgasmPrepare(W6.Player);
+        } catch (e) {
+        }
+      }
+    }
   }
+  var LEAK = { hole: ["thighs"], mouth: ["face"], nips: ["chest"], crotch: ["thighs"] };
+  function hornyClimax() {
+    if (!hornyOn() || paused()) return 0;
+    let n = 0;
+    for (const g of hornyGear()) {
+      if (!g.breed || !okFrom(g.by)) continue;
+      const t = lineOf("bred_" + g.where, { g: nameOf2(g.item) }) || lineOf("bred_hole", { g: nameOf2(g.item) });
+      if (t) action(t);
+      try {
+        W6.dispatchEvent(new W6.CustomEvent("farmhand-dispensary", { detail: { type: "leak", mess: "cum", areas: LEAK[g.where] || ["thighs"], amount: g.lvl === 2 ? 1.8 : 1.3 } }));
+      } catch (e) {
+      }
+      try {
+        breedSeed(g);
+      } catch (e) {
+      }
+      n++;
+    }
+    return n;
+  }
+  var GEAR_HOLE = { ItemVulva: "vulva", ItemButt: "butt" };
+  function breedSeed(g) {
+    if (st().off && st().off.seed) return null;
+    if (DOSE_WORDS.seed.test(g.text) && TRIGGERS.climax.test(g.text)) return null;
+    const grp = g.item.Asset.Group.Name, hole2 = GEAR_HOLE[grp] || (g.where === "mouth" ? "mouth" : g.where === "nips" ? "nips" : "vulva");
+    const a = seedAmounts(g.text);
+    if (Object.keys(a).length === 1 && a.any === SEED_DEFAULT_ML && g.lvl === 2) a.any = 120;
+    return seedGive({ by: g.by || me(), sire: g.by || me(), nm: g.item.Craft && g.item.Craft.MemberName, p: seedEncode(a), via: "breed", g: nameOf2(g.item), hole: hole2 });
+  }
+  function initHorny(mod2, d) {
+    deps = Object.assign(deps, d || {});
+    try {
+      mod2.hookFunction("ActivityOrgasmStart", 3, (args, next2) => {
+        try {
+          const C2 = args[0];
+          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && !W6.ActivityOrgasmRuined) setTimeout(() => hornyClimax(), 900);
+        } catch (e) {
+        }
+        return next2(args);
+      });
+    } catch (e) {
+    }
+  }
+  var hornyReset = () => {
+    for (const k of Object.keys(next)) delete next[k];
+  };
 
   // dispensary/src/lines-holes.js
   LINES.holes = {
@@ -10882,16 +10855,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     fromFarm(m.sizes, m.has);
   }
-  var keyOf2 = (it) => it.Asset.Group.Name + ":" + it.Asset.Name + ":" + (it.Craft && it.Craft.Name || "");
+  var keyOf = (it) => it.Asset.Group.Name + ":" + it.Asset.Name + ":" + (it.Craft && it.Craft.Name || "");
   function toysNow() {
     const P = W7.Player, out = {};
     if (!P || !Array.isArray(P.Appearance)) return out;
     for (const item of P.Appearance) {
       if (!item || !item.Asset || !item.Asset.Group || !holeOfGroup(item.Asset.Group.Name)) continue;
-      const text3 = craftText(item), T = toyIn2(item, text3);
+      const text3 = craftText(item), T = toyIn(item, text3);
       if (!T || out[T.hole] && out[T.hole].size >= T.size) continue;
       T.item = item;
-      T.key = keyOf2(item);
+      T.key = keyOf(item);
       T.text = text3;
       T.horny = !!hornyOf(text3);
       out[T.hole] = T;
@@ -11279,7 +11252,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     return { holes: out, waiting: o.pend.length + (o.fly ? o.fly.ops.length : 0), sync: o.sync || 0, heal: healOn(), pain: painOn() };
   }
-  function onActivity2(data) {
+  function onActivity(data) {
     const D = Array.isArray(data.Dictionary) ? data.Dictionary : [], get = (key2) => {
       const e = D.find((x) => x && x[key2] != null);
       return e ? e[key2] : null;
@@ -11301,7 +11274,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
           const data = args[0];
           if (data && data.Type === "Activity") {
             if (/^Orgasm\d$/.test(String(data.Content || "")) && typeof data.Sender === "number" && data.Sender !== me2()) holesClimaxOf(data.Sender);
-            else onActivity2(data);
+            else onActivity(data);
           } else if (data && data.Type === "Hidden" && typeof data.Sender === "number" && data.Sender !== me2()) {
             const m = readMsg(data);
             if (m && m.type === "dispHolesOk" && data.Sender === BOT) onOk(m);
@@ -11410,22 +11383,294 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   var holesDrips = () => drips2.slice();
 
-  // dispensary/src/nipples.js
+  // dispensary/src/parasites.js
   var W8 = window;
+  var MIN4 = 6e4;
+  var HOUR2 = 36e5;
+  var KINDS = {
+    lips: { label: "Parasite lips", icon: "\u{1F444}", words: /\bparasit\w*|\bparasite lips\b/, hours: 12, every: 30 },
+    latex: { label: "Livin' latex", icon: "\u{1F5A4}", words: /\bliv(?:ing|in'?) latex\b|\bliving rubber\b|\blatex symbiote\b/, hours: 24, starve: 6 },
+    moss: { label: "Milk moss", icon: "\u{1F331}", words: /\bmilk moss\b/, hours: 24, every: 40 },
+    nestling: { label: "The nestling", icon: "\u{1F41B}", words: /\bnestling\b/, hours: 24, stages: 3 },
+    brood: { label: "The brood mother", icon: "\u{1F95A}", words: /\bbrood ?mother\b|\bbrood queen\b/, hours: 24, every: 45 },
+    vine: { label: "The leash vine", icon: "\u{1F33F}", words: /\bleash vine\b|\bvine leash\b/, worn: true, tiles: 3 },
+    mouth: { label: "The mouthpiece", icon: "\u{1F5E3}\uFE0F", words: /\bmouth ?piece\b/, worn: true },
+    nips: { label: "Nipple leeches", icon: "\u{1F352}", words: /\b(?:nipple|teat)[- ]?(?:leech|parasit|worm|tick)\w*|\bleech\w* (?:on|for) (?:the |your |her |his |their )?(?:nipples?|teats?)\b/, hours: 24, starve: 8 }
+  };
+  for (const K3 of Object.values(KINDS)) K3.words = loosen(K3.words);
+  var kindIds = () => Object.keys(KINDS);
+  var DEFAULT_STRAIN = ["needy", "heat", "hairtrigger"];
   var me3 = () => W8.Player && W8.Player.MemberNumber || 0;
-  var charOf2 = (mn) => (mn === me3() ? W8.Player : (W8.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
-  var inRoom2 = () => W8.CurrentScreen === "ChatRoom" && typeof W8.ServerSend === "function";
+  var charOf2 = (mn) => (W8.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
+  var send = (type, data, to) => {
+    try {
+      if (typeof W8.ServerSend === "function") W8.ServerSend("ChatRoomChat", makeMsg(type, data, to));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+  var on = (kind) => !!(st().parasites && st().parasites[kind]);
+  var usable = (id) => {
+    const B = BOOK[id];
+    return !!B && !B.instant && !B.lscgOnly && !(B.lscg && lscgPresent()) && !st().off[id];
+  };
+  function strainOf(text3) {
+    const ids = dosesIn(text3).map((d) => d.id).filter((id) => usable(id));
+    return ids.length ? ids.slice(0, 4) : DEFAULT_STRAIN.filter(usable);
+  }
+  var mine2 = () => st().para || (st().para = {});
+  var line2 = (kind, which, v) => {
+    const L = LINES.para && LINES.para[kind] && LINES.para[kind][which];
+    return L && L.length ? fill(pick(L), v).replace(/%k/g, KINDS[kind].label.toLowerCase()) : "";
+  };
+  function latch(kind, o) {
+    const K3 = KINDS[kind];
+    if (!K3 || !on(kind)) return false;
+    if (o.by && o.by !== me3() && !allowed(o.by)) return false;
+    const P = mine2();
+    if (P[kind]) return false;
+    const now = Date.now();
+    P[kind] = {
+      by: o.by || 0,
+      name: String(o.name || "").slice(0, 30),
+      since: now,
+      until: K3.worn ? 0 : now + K3.hours * HOUR2,
+      strain: (o.strain || DEFAULT_STRAIN).filter((id) => BOOK[id]).slice(0, 4),
+      fed: now,
+      stage: 0,
+      n: 0,
+      eggs: 0,
+      next: now + (K3.every || 30) * MIN4,
+      horny: Math.max(0, Math.min(2, Math.round(Number(o.horny) || 0)))
+    };
+    save();
+    action(line2(kind, "latch", { by: P[kind].name || "somebody" }));
+    return true;
+  }
+  function letGo(kind, why) {
+    const P = mine2();
+    if (!P[kind]) return false;
+    delete P[kind];
+    save();
+    if (why !== "quiet") {
+      const l = line2(kind, why === "starved" ? "starved" : "off");
+      if (l) local(l);
+    }
+    return true;
+  }
+  function wornParasites() {
+    const P = W8.Player, out = [];
+    if (!P || !Array.isArray(P.Appearance)) return out;
+    for (const item of P.Appearance) {
+      if (!item || !item.Craft) continue;
+      const text3 = craftText(item);
+      const kinds = kindIds().filter((kind) => KINDS[kind].words.test(text3)), own = kinds.filter((k) => k !== "lips");
+      for (const kind of own.length ? own : kinds) out.push({ kind, item, text: text3, by: Number(item.Craft.MemberNumber) || 0, name: String(item.Craft.MemberName || "") });
+    }
+    return out;
+  }
+  function paraTick() {
+    const now = Date.now(), P = mine2(), worn = wornParasites();
+    if ((st().wornPause || 0) <= now) {
+      for (const w of worn) if (!P[w.kind] && on(w.kind)) latch(w.kind, { by: w.by, name: w.name, strain: strainOf(w.text), horny: hornyOf(w.text) });
+    }
+    if (P.moss && active("letdown")) P.moss.fed = now;
+    for (const kind of ["vine", "mouth"]) if (P[kind] && !worn.some((w) => w.kind === kind)) letGo(kind, "off");
+    for (const [kind, p] of Object.entries(P)) {
+      const K3 = KINDS[kind];
+      if (!K3) {
+        delete P[kind];
+        continue;
+      }
+      if (p.until && now > p.until) {
+        letGo(kind, "done");
+        continue;
+      }
+      if (K3.starve && now - p.fed > K3.starve * HOUR2) {
+        letGo(kind, "starved");
+        continue;
+      }
+      if (!K3.every || now < p.next) continue;
+      p.next = now + K3.every * MIN4 / (p.horny ? 2 : 1);
+      if (!inRoom()) continue;
+      if (kind === "lips") {
+        const id = p.strain[p.n++ % Math.max(1, p.strain.length)] || "needy";
+        give(id, { by: p.by, line: fill(line2("lips", "feed"), { dose: (BOOK[id] || {}).label || id }) });
+        local(line2("lips", "crave"));
+      }
+      if (kind === "moss") give("letdown", { by: p.by, line: line2("moss", "feed") });
+      if (kind === "brood") {
+        p.eggs = Math.min(5, (p.eggs || 0) + 1);
+        local(fill(line2("brood", "lay"), {}).replace(/%n/g, String(p.eggs)));
+      }
+      save();
+    }
+  }
+  function paraClimax() {
+    const P = mine2(), now = Date.now();
+    if (P.latex) {
+      P.latex.fed = now;
+      P.latex.until = Math.min(P.latex.since + 72 * HOUR2, Math.max(P.latex.until, now + KINDS.latex.hours * HOUR2));
+      give("hairtrigger", { by: P.latex.by, mins: 30, upto: true, quiet: active("hairtrigger"), line: line2("latex", "feed") });
+    }
+    if (P.nestling) {
+      const n = P.nestling;
+      n.fed = now;
+      if (n.stage < KINDS.nestling.stages) {
+        n.stage++;
+        give("fillout", { by: n.by, p: "belly", x: n.stage, mins: 60, line: line2("nestling", "grow").replace(/%n/g, String(n.stage)) });
+      } else give("fillout", { by: n.by, p: "belly", x: n.stage, mins: 60, upto: true, quiet: true });
+    }
+    save();
+  }
+  function nipsFed(from, kind) {
+    const p = mine2().nips;
+    if (!p) return false;
+    const now = Date.now();
+    p.fed = now;
+    p.n = (p.n || 0) + 1;
+    p.until = Math.min(p.since + 72 * HOUR2, Math.max(p.until || 0, now + KINDS.nips.hours * HOUR2));
+    if (now - (p.gave || 0) > 10 * MIN4 && inRoom()) {
+      p.gave = now;
+      const id = p.strain[(p.n - 1) % Math.max(1, p.strain.length)] || "needy";
+      give(id, { by: p.by, line: fill(line2("nips", "feed"), { dose: (BOOK[id] || {}).label || id }) });
+    }
+    if (p.n === 3) local(line2("nips", "wider"));
+    save();
+    return true;
+  }
+  var suckledAt = {};
+  function paraSuckled(from) {
+    const p = mine2().nips;
+    if (!p || !from || from === me3() || Date.now() - (suckledAt[from] || 0) < 10 * MIN4) return false;
+    suckledAt[from] = Date.now();
+    send("dispPara", { kind: "nips", strain: p.strain, by: p.by || me3(), name: myName() }, from);
+    return true;
+  }
+  function paraKissGiven(to) {
+    const P = mine2();
+    if (!to || to === me3()) return;
+    if (P.lips) send("dispPara", { kind: "lips", strain: P.lips.strain, by: P.lips.by || me3(), name: myName(), horny: P.lips.horny || 0 }, to);
+    if (P.brood && P.brood.eggs > 0) {
+      P.brood.eggs--;
+      save();
+      send("dispPara", { kind: "lips", strain: P.brood.strain, by: me3(), name: myName(), brood: true }, to);
+      local(line2("brood", "pass").replace(/%b/g, nameOf(to)));
+    }
+  }
+  function onPara(from, m) {
+    const kind = String(m.kind || "");
+    if (!KINDS[kind] || KINDS[kind].worn) return;
+    if (!on(kind) || !allowed(from)) return;
+    const strain = Array.isArray(m.strain) ? m.strain.filter((id) => typeof id === "string" && BOOK[id]) : DEFAULT_STRAIN;
+    latch(kind, { by: from, name: nameOf(from), strain, horny: m.horny });
+  }
+  function vineOk(X, Y) {
+    const p = mine2().vine;
+    if (!p) return true;
+    const C2 = charOf2(p.by), pos = C2 && C2.MapData && C2.MapData.Pos;
+    if (!pos || typeof pos.X !== "number") return true;
+    return Math.max(Math.abs(X - pos.X), Math.abs(Y - pos.Y)) <= KINDS.vine.tiles;
+  }
+  var vineTold = 0;
+  var asked = null;
+  function onSay(from, m) {
+    const p = mine2().mouth;
+    if (!p || p.by !== from) return;
+    const text3 = String(m.text || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 300);
+    if (!text3 || /^[\/(\[]/.test(text3)) return;
+    if (st().mouthAuto === true) {
+      say3(text3);
+      send("dispSaid", { ok: true }, from);
+      return;
+    }
+    asked = { from, text: text3 };
+    local("\u{1F5E3}\uFE0F " + nameOf(from) + `'s mouthpiece wants you to say: "` + text3 + '"\nSay it: /dispensary say \xB7 let it pass: /dispensary nope');
+  }
+  function say3(text3) {
+    try {
+      W8.ServerSend("ChatRoomChat", { Content: text3, Type: "Chat" });
+    } catch (e) {
+    }
+  }
+  function sayAsked(yes) {
+    if (!asked) return false;
+    const a = asked;
+    asked = null;
+    if (yes) say3(a.text);
+    send("dispSaid", { ok: !!yes }, a.from);
+    return true;
+  }
+  function mouthSend(to, text3) {
+    return send("dispSay", { text: String(text3).slice(0, 300) }, to);
+  }
+  function initParasites(mod2) {
+    try {
+      mod2.hookFunction("ActivityOrgasmStart", 3, (args, next2) => {
+        try {
+          const C2 = args[0];
+          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer()) setTimeout(() => paraClimax(), 600);
+        } catch (e) {
+        }
+        return next2(args);
+      });
+    } catch (e) {
+    }
+    try {
+      mod2.hookFunction("ChatRoomMapViewCanEnterTile", 2, (args, next2) => {
+        const t = next2(args);
+        try {
+          if (t > 0 && !vineOk(args[0], args[1])) {
+            if (Date.now() - vineTold > 2e4) {
+              vineTold = Date.now();
+              local(line2("vine", "tug"));
+            }
+            return 0;
+          }
+        } catch (e) {
+        }
+        return t;
+      });
+    } catch (e) {
+      console.warn("[Dispensary] the leash vine can't hold you:", e);
+    }
+    try {
+      mod2.hookFunction("ChatRoomMessage", 11, (args, next2) => {
+        try {
+          const data = args[0];
+          if (data && data.Type === "Hidden" && typeof data.Sender === "number" && data.Sender !== me3()) {
+            const m = readMsg(data);
+            if (m && m.type === "dispPara") onPara(data.Sender, m);
+            else if (m && m.type === "dispSay") onSay(data.Sender, m);
+            else if (m && m.type === "dispSaid") local(nameOf(data.Sender) + (m.ok ? " said it." : " let it pass."));
+          }
+        } catch (e) {
+          console.warn("[Dispensary] parasites:", e);
+        }
+        return next2(args);
+      });
+    } catch (e) {
+      console.warn("[Dispensary] parasites can't hear:", e);
+    }
+  }
+
+  // dispensary/src/nipples.js
+  var W9 = window;
+  var me4 = () => W9.Player && W9.Player.MemberNumber || 0;
+  var charOf3 = (mn) => (mn === me4() ? W9.Player : (W9.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
+  var inRoom2 = () => W9.CurrentScreen === "ChatRoom" && typeof W9.ServerSend === "function";
   var others = /* @__PURE__ */ new Map();
   function heldOpen() {
     let n = active("dilator") ? Math.max(1, Math.min(3, xOfDose("dilator"))) : 0;
     const p = mine2().nips;
     if (p) n = Math.max(n, (p.n || 0) >= 3 ? 3 : 2);
-    return Math.max(n, toyOpen(W8.Player));
+    return Math.max(n, toyOpen(W9.Player));
   }
-  var MIN4 = 6e4;
-  var HOUR2 = 36e5;
+  var MIN5 = 6e4;
+  var HOUR3 = 36e5;
   var DAY4 = 864e5;
-  var TRAIN = { step: 0.5, every: 30 * MIN4, cock: 0.15, finger: 0.05, grace: 12 * HOUR2, perDay: 0.5 };
+  var TRAIN = { step: 0.5, every: 30 * MIN5, cock: 0.15, finger: 0.05, grace: 12 * HOUR3, perDay: 0.5 };
   var trainOf = () => st().nipTrain || (st().nipTrain = { lvl: 0, at: Date.now(), open: 0, used: 0 });
   var trainedLevel = () => Math.max(0, Math.min(3, Math.floor(((st().nipTrain || {}).lvl || 0) + 1e-9)));
   function nipsOpen() {
@@ -11434,7 +11679,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var NIP_WORDS = ["closed", "open", "wide open", "gapin'"];
   function nipsInfo() {
     const open2 = nipsOpen(), trained = trainedLevel(), lvl = (st().nipTrain || {}).lvl || 0, held = heldOpen();
-    const toy = toyIn(W8.Player), T = toyOf(toy);
+    const toy = toyIn2(W9.Player), T = toyOf(toy);
     return {
       open: open2,
       trained,
@@ -11450,7 +11695,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function nipsTrainTick(now) {
     now = now || Date.now();
-    const T = trainOf(), held = heldOpen(), dt = Math.max(0, Math.min(now - (T.at || now), 15 * MIN4));
+    const T = trainOf(), held = heldOpen(), dt = Math.max(0, Math.min(now - (T.at || now), 15 * MIN5));
     T.at = now;
     if (held > 0) {
       T.open = now;
@@ -11460,16 +11705,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var popped = "";
   var lastPopped = () => popped;
   function nipsClose(quiet) {
-    const toy = toyIn(W8.Player);
+    const toy = toyIn2(W9.Player);
     popped = "";
     if (toy && toyLocked(toy)) return 0;
     const was = nipsOpen();
     if (toy) {
       popped = toyOf(toy).label;
       try {
-        W8.InventoryRemove(W8.Player, "ItemNipples", false);
-        if (typeof W8.CharacterRefresh === "function") W8.CharacterRefresh(W8.Player);
-        if (typeof W8.ChatRoomCharacterItemUpdate === "function") W8.ChatRoomCharacterItemUpdate(W8.Player, "ItemNipples");
+        W9.InventoryRemove(W9.Player, "ItemNipples", false);
+        if (typeof W9.CharacterRefresh === "function") W9.CharacterRefresh(W9.Player);
+        if (typeof W9.ChatRoomCharacterItemUpdate === "function") W9.ChatRoomCharacterItemUpdate(W9.Player, "ItemNipples");
       } catch (e) {
       }
     }
@@ -11492,7 +11737,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     n = Math.max(1, Math.min(3, Math.round(Number(n) || 3)));
     const was = nipsOpen();
     if (trainedLevel() >= n) return { ok: false, why: "already", was, n: trainedLevel() };
-    const T = trainOf(), now = Date.now(), other = !!by && by !== me3();
+    const T = trainOf(), now = Date.now(), other = !!by && by !== me4();
     T.lvl = Math.max(T.lvl, n);
     T.at = now;
     T.open = now;
@@ -11504,9 +11749,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return { ok: true, was, n };
   }
   function nipsForceSend(to, n) {
-    if (to === me3()) return nipsForce(n, me3());
+    if (to === me4()) return nipsForce(n, me4());
     try {
-      W8.ServerSend("ChatRoomChat", makeMsg("dispNipsOpen", { n: Math.max(1, Math.min(3, Math.round(Number(n) || 3))) }, to));
+      W9.ServerSend("ChatRoomChat", makeMsg("dispNipsOpen", { n: Math.max(1, Math.min(3, Math.round(Number(n) || 3))) }, to));
       return { ok: true, sent: true };
     } catch (e) {
       return { ok: false, why: "send" };
@@ -11515,7 +11760,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function forceOf(from, m) {
     const reply = (ok, why, n) => {
       try {
-        W8.ServerSend("ChatRoomChat", makeMsg("dispNipsOpenOk", { ok, why: why || "", n: n || 0 }, from));
+        W9.ServerSend("ChatRoomChat", makeMsg("dispNipsOpenOk", { ok, why: why || "", n: n || 0 }, from));
       } catch (e) {
       }
     };
@@ -11538,14 +11783,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function openOf(mn) {
     mn = Number(mn);
-    if (mn === me3()) return nipsOpen();
+    if (mn === me4()) return nipsOpen();
     const e = others.get(mn);
     return e && Date.now() - e.at < 6 * 36e5 ? e.n : 0;
   }
-  var told2 = 0;
+  var told = 0;
   var tellPage = (detail) => {
     try {
-      W8.dispatchEvent(new W8.CustomEvent("farmhand-dispensary", { detail }));
+      W9.dispatchEvent(new W9.CustomEvent("farmhand-dispensary", { detail }));
     } catch (e) {
     }
   };
@@ -11554,12 +11799,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const n = nipsOpen();
     if (n !== shown) {
       shown = n;
-      tellPage({ type: "nips", from: me3(), n });
+      tellPage({ type: "nips", from: me4(), n });
     }
-    if (!inRoom2() || !force && n === told2 || force && !n) return false;
-    told2 = n;
+    if (!inRoom2() || !force && n === told || force && !n) return false;
+    told = n;
     try {
-      W8.ServerSend("ChatRoomChat", makeMsg("dispNips", { n }));
+      W9.ServerSend("ChatRoomChat", makeMsg("dispNips", { n }));
       return true;
     } catch (e) {
       return false;
@@ -11603,7 +11848,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var usedAt2 = 0;
   var lastIn = /* @__PURE__ */ new Map();
   function nipsUsed(from, kind) {
-    if (from && from !== me3()) nipsFed(from, kind);
+    if (from && from !== me4()) nipsFed(from, kind);
     const now = Date.now();
     {
       const T = trainOf();
@@ -11611,11 +11856,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
       T.lvl = Math.min(3, T.lvl + (kind === "cock" ? TRAIN.cock : TRAIN.finger));
       save();
     }
-    if (kind === "cock" && from && from !== me3()) lastIn.set(from, now);
+    if (kind === "cock" && from && from !== me4()) lastIn.set(from, now);
     if (now - usedAt2 > 3 * 6e4) {
       usedAt2 = now;
-      const L = LINES.nips && LINES.nips[!from || from === me3() ? "self" : kind === "cock" ? "fucked" : "fingered"];
-      if (L && L.length) local(fill(pick(L), { by: from && from !== me3() ? nameOf(from) : "you" }));
+      const L = LINES.nips && LINES.nips[!from || from === me4() ? "self" : kind === "cock" ? "fucked" : "fingered"];
+      if (L && L.length) local(fill(pick(L), { by: from && from !== me4() ? nameOf(from) : "you" }));
     }
   }
   function nipsTrapUsed(n) {
@@ -11636,15 +11881,15 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var CREAM_WINDOW = 90 * 1e3;
   var lastFuck = null;
   function fucked(target2) {
-    if (target2 && target2 !== me3()) lastFuck = { target: Number(target2), at: Date.now() };
+    if (target2 && target2 !== me4()) lastFuck = { target: Number(target2), at: Date.now() };
   }
   function onMyClimax() {
     const f = lastFuck;
     lastFuck = null;
-    if (!f || Date.now() - f.at > CREAM_WINDOW || W8.ActivityOrgasmRuined) return;
-    if (!hasCock(W8.Player) || !charOf2(f.target)) return;
+    if (!f || Date.now() - f.at > CREAM_WINDOW || W9.ActivityOrgasmRuined) return;
+    if (!hasCock(W9.Player) || !charOf3(f.target)) return;
     try {
-      W8.ServerSend("ChatRoomChat", makeMsg("dispCream", {}, f.target));
+      W9.ServerSend("ChatRoomChat", makeMsg("dispCream", {}, f.target));
     } catch (e) {
       return;
     }
@@ -11667,7 +11912,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     save();
     action(fill(pick(LINES.nips.creamed), { by: nameOf(from) }));
     try {
-      W8.dispatchEvent(new W8.CustomEvent("farmhand-dispensary", { detail: { type: "leak", mess: "cum", areas: ["chest"], amount: 1 } }));
+      W9.dispatchEvent(new W9.CustomEvent("farmhand-dispensary", { detail: { type: "leak", mess: "cum", areas: ["chest"], amount: 1 } }));
     } catch (e) {
     }
     if (onFarmLoad) {
@@ -11681,8 +11926,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function nipsLscg(api3, caps2) {
     if (!api3 || !caps2 || !caps2.has("activities") || mode) return false;
     try {
-      api3.activities.registerPrerequisite({ name: "nipsopen", check: ({ acted }) => openOf(acted && acted.MemberNumber) > 0 && !toyIn(acted) });
-      api3.activities.registerPrerequisite({ name: "hascock", check: ({ acting }) => hasCock(charOf2(acting && acting.MemberNumber)) });
+      api3.activities.registerPrerequisite({ name: "nipsopen", check: ({ acted }) => openOf(acted && acted.MemberNumber) > 0 && !toyIn2(acted) });
+      api3.activities.registerPrerequisite({ name: "hascock", check: ({ acting }) => hasCock(charOf3(acting && acting.MemberNumber)) });
       for (const k of Object.keys(ACTS)) {
         const A = ACTS[k];
         api3.activities.register({
@@ -11717,9 +11962,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var TEXT = {};
   function addOwn(mod2) {
     if (mode) return false;
-    const list = W8.ActivityFemale3DCG || (typeof ActivityFemale3DCG !== "undefined" ? ActivityFemale3DCG : null);
-    const order = W8.ActivityFemale3DCGOrdering || (typeof ActivityFemale3DCGOrdering !== "undefined" ? ActivityFemale3DCGOrdering : null);
-    if (!Array.isArray(list) || !Array.isArray(order) || typeof W8.ActivityCheckPrerequisite !== "function") return false;
+    const list = W9.ActivityFemale3DCG || (typeof ActivityFemale3DCG !== "undefined" ? ActivityFemale3DCG : null);
+    const order = W9.ActivityFemale3DCGOrdering || (typeof ActivityFemale3DCGOrdering !== "undefined" ? ActivityFemale3DCGOrdering : null);
+    if (!Array.isArray(list) || !Array.isArray(order) || typeof W9.ActivityCheckPrerequisite !== "function") return false;
     mode = "own";
     for (const k of Object.keys(ACTS)) {
       const A = ACTS[k], n = gameName(k);
@@ -11751,7 +11996,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     hook("ActivityCheckPrerequisite", 5, (args, next2) => {
       if (args[0] === "FarmDispNipsOpen") {
         try {
-          return openOf(args[2] && args[2].MemberNumber) > 0 && !toyIn(args[2]);
+          return openOf(args[2] && args[2].MemberNumber) > 0 && !toyIn2(args[2]);
         } catch (e) {
           return false;
         }
@@ -11782,12 +12027,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
           };
           const src = Number(get("SourceCharacter")), tgt = Number(get("TargetCharacter"));
           const nm = (mn) => {
-            const C2 = charOf2(mn);
+            const C2 = charOf3(mn);
             return C2 ? String(C2.Nickname || C2.Name || mn) : String(mn);
           };
           const text3 = String(TEXT[d.Content] || "").replace(/SourceCharacter/g, nm(src)).replace(/TargetCharacter/g, nm(tgt)).replace(/PronounPossessive/g, "their");
           if (text3) d.Dictionary.push({ Tag: 'MISSING TEXT IN "ActivityDictionary.csv": ' + d.Content, Text: text3 });
-          if (/FarmDisp_NippleFuck$/.test(String(d.Content)) && src === me3()) fucked(tgt);
+          if (/FarmDisp_NippleFuck$/.test(String(d.Content)) && src === me4()) fucked(tgt);
         }
       } catch (e) {
       }
@@ -11799,19 +12044,19 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function nipsOnSuckle(f) {
     onSuckled = f;
   }
-  function onActivity3(data) {
+  function onActivity2(data) {
     const D = Array.isArray(data.Dictionary) ? data.Dictionary : [], get = (key2) => {
       const e = D.find((x) => x && x[key2] != null);
       return e ? e[key2] : null;
     };
     const name = String(get("ActivityName") || ""), src = Number(get("SourceCharacter")) || 0, tgt = Number(get("TargetCharacter")) || 0, grp = String(get("FocusGroupName") || "");
-    if (tgt !== me3() || !/^ItemNipples/.test(grp)) return;
+    if (tgt !== me4() || !/^ItemNipples/.test(grp)) return;
     const k = mode === "own" ? kindOfName(name) : null;
     if (k) {
       nipsUsed(src, k);
       return;
     }
-    if (src && src !== me3() && /^(Suck|Nibble|Lick|Kiss)/.test(name) && onSuckled) onSuckled(src);
+    if (src && src !== me4() && /^(Suck|Nibble|Lick|Kiss)/.test(name) && onSuckled) onSuckled(src);
   }
   function initNipples(mod2) {
     setTimeout(() => {
@@ -11825,8 +12070,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
       mod2.hookFunction("ChatRoomMessage", 11, (args, next2) => {
         try {
           const data = args[0];
-          if (data && data.Type === "Activity") onActivity3(data);
-          else if (data && data.Type === "Hidden" && typeof data.Sender === "number" && data.Sender !== me3()) {
+          if (data && data.Type === "Activity") onActivity2(data);
+          else if (data && data.Type === "Hidden" && typeof data.Sender === "number" && data.Sender !== me4()) {
             const m = readMsg(data);
             if (m && m.type === "dispNips") onNips(data.Sender, m);
             else if (m && m.type === "dispCream") onCream(data.Sender);
@@ -11855,7 +12100,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     } catch (e) {
     }
   }
-  var nipsState = () => ({ mode, others: [...others.entries()], told: told2, names: Object.keys(ACTS).map(gameName), text: Object.assign({}, TEXT), lscg: !!lscgApi, train: Object.assign({}, st().nipTrain || {}), lastFuck });
+  var nipsState = () => ({ mode, others: [...others.entries()], told, names: Object.keys(ACTS).map(gameName), text: Object.assign({}, TEXT), lscg: !!lscgApi, train: Object.assign({}, st().nipTrain || {}), lastFuck });
   var nipsCream = (from) => onCream(from);
   var nipsClimax = () => onMyClimax();
   var nipsAddOwn = (mod2) => addOwn(mod2);
@@ -12043,6 +12288,47 @@ One of mods you are using is using an old version of SDK. It will work for now b
       "The moment %t's %g comes out, %a of %s seed pours out of their %h and down their thighs.",
       "%t's %g pops free, and %a of %s seed floods out after it with a wet rush.",
       "%t's %g slides out, and their %h lets go of %a of %s seed all at once."
+    ],
+    // ── room in the belly (Dec 2): %a how much more, %c all it holds now, %g the gear ──
+    capacity: [
+      "A slow, deep stretch spreads low in %t's belly and settles there. %a more room, for good: it holds %c now.",
+      "%t's belly goes warm and loose and roomy, and it stays that way. %a more it can take before it spills, %c all told.",
+      "Somethin' low in %t gives, a long, achin' stretch, and doesn't go back. Their belly holds %c now, %a more than it did.",
+      "%t feels their middle make room, slow and certain. %a more, for keeps. %c of seed before a drop spills now.",
+      "The serum works into %t's belly like warm hands kneadin' it bigger. %a more room, and it's there to stay: %c."
+    ],
+    capacity_full: [
+      "The serum goes in, and %t's belly strains for it, but there's no more stretch left in it. It holds %c, and that's all it'll ever hold.",
+      "%t's belly is already stretched as far as any belly goes. The serum just leaves it warm and achin' at %c."
+    ],
+    tonic: [
+      "%t's belly goes soft and stretchy, like it's been let out a few notches. %a more room for the hour: %c, while it lasts.",
+      "The tonic hits, and %t's middle loosens and swells with room to spare. %c for now, and it won't stay.",
+      "A warm, hollow ache opens up in %t's belly, wantin' fillin'. %a more room for an hour, %c in all.",
+      "%t feels their belly give, slow and roomy. Whatever's goin' in had best go in this hour: %c of room, for now.",
+      "The stretch tonic spreads through %t's belly and leaves it loose and greedy. %a more it'll take, for the hour."
+    ],
+    tonic_done: [
+      "%t's stretch tonic wears off, and their belly draws back in. %a of what it was holdin' comes spillin' out of their %h, down their thighs.",
+      "The tonic lets go of %t all at once. Their belly tightens, and %a of it gushes out of their %h, warm and messy.",
+      "%t's belly shrinks back to its usual as the tonic fades, and it can't keep what it was holdin'. Out of their %h it comes: %a of it.",
+      "All that room goes at once. %t gasps as their belly snugs back in, and %a runs out of their %h in a slow, sticky flood."
+    ],
+    tonic_gone: [
+      "Your stretch tonic's worn off. Your belly's back to its usual, snug and a little empty.",
+      "The tonic's done. Your belly draws back in, and nothin' spills: you weren't holdin' that much."
+    ],
+    trainer_on: [
+      "%t's %g cinches on snug and starts its slow work. Every twelve hours in it, that belly holds a little more, for good.",
+      "On goes %t's %g. It doesn't hurt, exactly. It just won't stop askin' their belly for more room.",
+      "%t's %g settles round their middle and gets to work, a patient, steady stretch they'll be wearin' for a while.",
+      "The %g goes on %t, and their belly feels it straight off: a steady, nagging pull outward that isn't goin' anywhere."
+    ],
+    trainer_grew: [
+      "Twelve hours in that %g and it shows: %t's belly holds %a more for good. %c all told now.",
+      "%t's %g has done another stint of work. Their belly's learned to take %a more, for keeps: %c now.",
+      "That %g isn't wasted on %t. Their belly stretches to fit %a more and stays that way. %c, and countin'.",
+      "Another long stretch in the %g, and %t's belly has given in to it: %a more room for good, %c in all."
     ]
   };
 
@@ -12121,17 +12407,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
 
   // dispensary/src/breed.js
-  var W9 = window;
-  var MIN5 = 6e4;
+  var W10 = window;
+  var MIN6 = 6e4;
   var DAY5 = 864e5;
-  var me4 = () => W9.Player && W9.Player.MemberNumber || 0;
-  var botIn2 = () => (W9.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === BOT);
-  var charOf3 = (mn) => (mn === me4() ? W9.Player : (W9.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
+  var me5 = () => W10.Player && W10.Player.MemberNumber || 0;
+  var botIn2 = () => (W10.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === BOT);
+  var charOf4 = (mn) => (mn === me5() ? W10.Player : (W10.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
   var breedAnyOn = () => st().breedAny === true;
   var HOLE_OF = { ItemVulva: "vulva", ItemButt: "butt", ItemMouth: "mouth" };
   var DEFAULT_LOAD = [30, 60];
   var said2 = {};
-  function lineOf(key2, v) {
+  function lineOf2(key2, v) {
     const L = LINES.breed && LINES.breed[key2];
     if (!L || !L.length) return "";
     let t = pick(L);
@@ -12145,7 +12431,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const F = st().cock;
     let ml = F && F.load > 0 ? F.load : DEFAULT_LOAD[0] + Math.random() * (DEFAULT_LOAD[1] - DEFAULT_LOAD[0]);
     try {
-      const D = W9.FarmhandDispensary;
+      const D = W10.FarmhandDispensary;
       if (D && D.active && D.active("rut")) ml *= 1.5;
     } catch (e) {
     }
@@ -12155,24 +12441,24 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function onMyClimax2() {
     const f = lastIn2;
     lastIn2 = null;
-    if (!f || Date.now() - f.at > 9e4 || W9.ActivityOrgasmRuined || !charOf3(f.target)) return false;
+    if (!f || Date.now() - f.at > 9e4 || W10.ActivityOrgasmRuined || !charOf4(f.target)) return false;
     const L0 = myLoad();
     try {
-      W9.ServerSend("ChatRoomChat", makeMsg("dispLoad", { h: f.h, ml: L0.ml, knot: L0.knot ? 1 : 0, mins: L0.mins }, f.target));
+      W10.ServerSend("ChatRoomChat", makeMsg("dispLoad", { h: f.h, ml: L0.ml, knot: L0.knot ? 1 : 0, mins: L0.mins }, f.target));
     } catch (e) {
       return false;
     }
     return true;
   }
   var waiting = /* @__PURE__ */ new Map();
-  var told3 = /* @__PURE__ */ new Map();
+  var told2 = /* @__PURE__ */ new Map();
   function realLoad(from, h2) {
-    if (!breedAnyOn() || botIn2() || !from || from === me4() || !allowed(from)) return false;
+    if (!breedAnyOn() || botIn2() || !from || from === me5() || !allowed(from)) return false;
     if (!["vulva", "butt", "throat", "mouth"].includes(h2)) return false;
     h2 = h2 === "throat" ? "mouth" : h2;
-    const pre = told3.get(from);
+    const pre = told2.get(from);
     if (pre && Date.now() - pre.at < 8e3) {
-      told3.delete(from);
+      told2.delete(from);
       book(from, h2, pre);
       return true;
     }
@@ -12193,22 +12479,22 @@ One of mods you are using is using an old version of SDK. It will work for now b
       book(from, w.h, o);
       return;
     }
-    told3.set(from, o);
+    told2.set(from, o);
   }
   function book(from, h2, o) {
     const ml = o && o.ml ? o.ml : Math.round(DEFAULT_LOAD[0] + Math.random() * (DEFAULT_LOAD[1] - DEFAULT_LOAD[0]));
     const r = seedGive({ by: from, sire: from, nm: nameOf(from) !== "somebody" ? nameOf(from) : "", p: h2 + "=" + ml, via: "cock", quiet: true });
     if (!r || !r.ok) return null;
     const v = { S: nameOf(from), s: nameOf(from) + "'s", a: amountSay(ml), l: loadSay(ml), h: SEED_WORD[h2] };
-    local(lineOf("load_" + h2, v) + (r.spilt && r.spilt[h2] >= 5 ? " " + lineOf("load_full", v) : ""));
-    if (o && o.knot && h2 !== "mouth" && charOf3(from)) tieTo(from, h2, o.mins || 10);
+    local(lineOf2("load_" + h2, v) + (r.spilt && r.spilt[h2] >= 5 ? " " + lineOf2("load_full", v) : ""));
+    if (o && o.knot && h2 !== "mouth" && charOf4(from)) tieTo(from, h2, o.mins || 10);
     return r;
   }
   function tieTo(by, h2, mins) {
     const S3 = st(), now = Date.now();
-    S3.tie = { by, h: h2, until: Math.max(S3.tie && S3.tie.by === by && S3.tie.until || 0, now + Math.max(3, mins) * MIN5) };
+    S3.tie = { by, h: h2, until: Math.max(S3.tie && S3.tie.by === by && S3.tie.until || 0, now + Math.max(3, mins) * MIN6) };
     save();
-    if (inRoom()) action(lineOf("knot_tie", { S: nameOf(by), h: SEED_WORD[h2] }));
+    if (inRoom()) action(lineOf2("knot_tie", { S: nameOf(by), h: SEED_WORD[h2] }));
   }
   var tied = () => {
     const t = st().tie;
@@ -12218,28 +12504,28 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function tieOk(X, Y) {
     const t = tied();
     if (!t) return true;
-    const C2 = charOf3(t.by), pos = C2 && C2.MapData && C2.MapData.Pos;
+    const C2 = charOf4(t.by), pos = C2 && C2.MapData && C2.MapData.Pos;
     if (!pos || typeof pos.X !== "number") return true;
     if (Math.max(Math.abs(X - pos.X), Math.abs(Y - pos.Y)) <= 1) return true;
     if (Date.now() - tugAt > 2e4) {
       tugAt = Date.now();
-      local(lineOf("knot_tug", { S: nameOf(t.by), h: SEED_WORD[t.h] }));
+      local(lineOf2("knot_tug", { S: nameOf(t.by), h: SEED_WORD[t.h] }));
     }
     return false;
   }
   function tieTick(now) {
     const t = st().tie;
     if (!t) return;
-    if (t.until <= now || !charOf3(t.by)) {
+    if (t.until <= now || !charOf4(t.by)) {
       delete st().tie;
       save();
-      if (inRoom() && charOf3(t.by)) action(lineOf("knot_free", { S: nameOf(t.by), h: SEED_WORD[t.h] }));
+      if (inRoom() && charOf4(t.by)) action(lineOf2("knot_free", { S: nameOf(t.by), h: SEED_WORD[t.h] }));
     }
   }
   var UP_POSES = ["AllFours", "Hogtied", "KneelingSpread"];
   function hipsUp() {
     try {
-      const P = W9.Player, lower = P && P.PoseMapping && P.PoseMapping.BodyLower;
+      const P = W10.Player, lower = P && P.PoseMapping && P.PoseMapping.BodyLower;
       return UP_POSES.includes(lower);
     } catch (e) {
       return false;
@@ -12247,8 +12533,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function upTick(now) {
     if (!hipsUp()) return;
-    const n = seedMarkUp(now - 5 * MIN5);
-    if (n && n.who) local(lineOf("legs_up", { s: n.who === me4() ? "your own" : (nameOf(n.who) !== "somebody" ? nameOf(n.who) : n.nm || "their") + "'s" }));
+    const n = seedMarkUp(now - 5 * MIN6);
+    if (n && n.who) local(lineOf2("legs_up", { s: n.who === me5() ? "your own" : (nameOf(n.who) !== "somebody" ? nameOf(n.who) : n.nm || "their") + "'s" }));
   }
   function ripeNow(now) {
     const R = st().ripe;
@@ -12264,24 +12550,24 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const r = ripeNow(now);
     if (ripeWas === null) {
       ripeWas = r;
-      ripeNext = now + (20 + Math.random() * 20) * MIN5;
-      ripeRoomNext = now + (60 + Math.random() * 60) * MIN5;
+      ripeNext = now + (20 + Math.random() * 20) * MIN6;
+      ripeRoomNext = now + (60 + Math.random() * 60) * MIN6;
       return;
     }
     if (r !== ripeWas) {
       ripeWas = r;
-      local(lineOf(r ? "ripe_start" : "ripe_end"));
-      ripeNext = now + (30 + Math.random() * 20) * MIN5;
+      local(lineOf2(r ? "ripe_start" : "ripe_end"));
+      ripeNext = now + (30 + Math.random() * 20) * MIN6;
       return;
     }
     if (!r || !inRoom()) return;
     if (now >= ripeNext) {
-      ripeNext = now + (35 + Math.random() * 25) * MIN5;
-      local(lineOf("ripe_mine"));
+      ripeNext = now + (35 + Math.random() * 25) * MIN6;
+      local(lineOf2("ripe_mine"));
     }
     if (now >= ripeRoomNext) {
-      ripeRoomNext = now + (90 + Math.random() * 60) * MIN5;
-      action(lineOf("ripe_room"));
+      ripeRoomNext = now + (90 + Math.random() * 60) * MIN6;
+      action(lineOf2("ripe_room"));
     }
   }
   function breedWelcome(m) {
@@ -12303,15 +12589,15 @@ One of mods you are using is using an old version of SDK. It will work for now b
       mod2.hookFunction("ChatRoomMessage", 11, (args, next2) => {
         try {
           const data = args[0];
-          if (data && data.Type === "Activity" && data.Sender === me4()) {
+          if (data && data.Type === "Activity" && data.Sender === me5()) {
             const D = Array.isArray(data.Dictionary) ? data.Dictionary : [], get = (k) => {
               const e = D.find((x) => x && x[k] != null);
               return e ? e[k] : null;
             };
             const name = String(get("ActivityName") || ""), tgt = Number(get("TargetCharacter")) || 0, grp = String(get("FocusGroupName") || ""), A = D.find((x) => x && x.Tag === "ActivityAsset");
             const U = useOf(name, A ? A.AssetName : "", ""), h2 = HOLE_OF[grp];
-            if (U && U.cock && h2 && tgt && tgt !== me4()) lastIn2 = { target: tgt, h: h2 === "mouth" ? "throat" : h2, at: Date.now() };
-          } else if (data && data.Type === "Hidden" && typeof data.Sender === "number" && data.Sender !== me4()) {
+            if (U && U.cock && h2 && tgt && tgt !== me5()) lastIn2 = { target: tgt, h: h2 === "mouth" ? "throat" : h2, at: Date.now() };
+          } else if (data && data.Type === "Hidden" && typeof data.Sender === "number" && data.Sender !== me5()) {
             const m = readMsg(data);
             if (m && m.type === "dispLoad") onLoadMsg(data.Sender, m);
           }
@@ -12350,7 +12636,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     lastIn2 = null;
     waiting.forEach((w) => clearTimeout(w.t));
     waiting.clear();
-    told3.clear();
+    told2.clear();
     delete st().tie;
     ripeWas = null;
   };
@@ -12491,16 +12777,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
 
   // dispensary/src/carry.js
-  var W10 = window;
-  var MIN6 = 6e4;
-  var HOUR3 = 36e5;
+  var W11 = window;
+  var MIN7 = 6e4;
+  var HOUR4 = 36e5;
   var DAY6 = 864e5;
-  var me5 = () => W10.Player && W10.Player.MemberNumber || 0;
-  var botIn3 = () => (W10.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === BOT);
-  var charOf4 = (mn) => (mn === me5() ? W10.Player : (W10.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
+  var me6 = () => W11.Player && W11.Player.MemberNumber || 0;
+  var botIn3 = () => (W11.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === BOT);
+  var charOf5 = (mn) => (mn === me6() ? W11.Player : (W11.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
   var tellPage2 = (detail) => {
     try {
-      W10.dispatchEvent(new W10.CustomEvent("farmhand-dispensary", { detail }));
+      W11.dispatchEvent(new W11.CustomEvent("farmhand-dispensary", { detail }));
     } catch (e) {
     }
   };
@@ -12543,7 +12829,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return w >= 8 ? 4 : w >= 4 ? 3 : w >= 2 ? 2 : w >= 0.8 ? 1 : 0;
   }
   var said3 = {};
-  function lineOf2(key2, v) {
+  function lineOf3(key2, v) {
     const L = LINES.carry && LINES.carry[key2];
     if (!L || !L.length) return "";
     let t = pick(L);
@@ -12557,7 +12843,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var sireWords = (s) => !s || !s.length ? "their sire's" : s.length === 1 ? s[0] + "'s" : s.slice(0, -1).join(", ") + " and " + s[s.length - 1] + "'s";
   var dueWords2 = (due) => {
     const ms = due - Date.now();
-    return ms <= 0 ? "due right now" : ms < 36 * HOUR3 ? "due in " + Math.max(1, Math.round(ms / HOUR3)) + " hours" : "due in " + Math.round(ms / DAY6) + " days";
+    return ms <= 0 ? "due right now" : ms < 36 * HOUR4 ? "due in " + Math.max(1, Math.round(ms / HOUR4)) + " hours" : "due in " + Math.round(ms / DAY6) + " days";
   };
   function stageOf(now) {
     const g = C() && C().preg;
@@ -12572,23 +12858,23 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const s = stageOf(now);
     if (!s || !inRoom()) return;
     if (!feelNext) {
-      feelNext = now + (8 + Math.random() * 10) * MIN6;
-      roomNext = now + (40 + Math.random() * 30) * MIN6;
-      craveNext2 = now + (50 + Math.random() * 40) * MIN6;
+      feelNext = now + (8 + Math.random() * 10) * MIN7;
+      roomNext = now + (40 + Math.random() * 30) * MIN7;
+      craveNext2 = now + (50 + Math.random() * 40) * MIN7;
       return;
     }
     if (now >= feelNext) {
-      feelNext = now + (25 + Math.random() * 20) * MIN6;
-      local(lineOf2((s === "due" ? "heavy" : s) + "_mine"));
+      feelNext = now + (25 + Math.random() * 20) * MIN7;
+      local(lineOf3((s === "due" ? "heavy" : s) + "_mine"));
       if (s === "heavy" || s === "due") tellPage2({ type: "leak", mess: "milk", areas: ["chest"], amount: 0.8 });
     }
     if (now >= roomNext && s !== "early") {
-      roomNext = now + (60 + Math.random() * 40) * MIN6;
-      action(lineOf2(s === "show" ? "room_show" : "room_heavy"));
+      roomNext = now + (60 + Math.random() * 40) * MIN7;
+      action(lineOf3(s === "show" ? "room_show" : "room_heavy"));
     }
     if (now >= craveNext2) {
-      craveNext2 = now + (70 + Math.random() * 50) * MIN6;
-      local(lineOf2("crave"));
+      craveNext2 = now + (70 + Math.random() * 50) * MIN7;
+      local(lineOf3("crave"));
     }
   }
   var heatDone = 0;
@@ -12596,30 +12882,30 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const c = C();
     if (!c || botIn3()) return;
     const next2 = c.heat && c.heat.next;
-    if (!(next2 > 0) || now < next2 || heatDone === next2 || st().heatAt === next2 || now - next2 > 12 * HOUR3) return;
+    if (!(next2 > 0) || now < next2 || heatDone === next2 || st().heatAt === next2 || now - next2 > 12 * HOUR4) return;
     heatDone = next2;
     st().heatAt = next2;
     save();
-    const mins = Math.max(10, Math.round((next2 + 12 * HOUR3 - now) / MIN6));
+    const mins = Math.max(10, Math.round((next2 + 12 * HOUR4 - now) / MIN7));
     try {
-      giveHeat(mins, lineOf2("heat_start"));
+      giveHeat(mins, lineOf3("heat_start"));
     } catch (e) {
     }
   }
   var scentAt = /* @__PURE__ */ new Map();
   function scentTick(now, idsOf) {
-    const P = W10.Player;
+    const P = W11.Player;
     if (!P || typeof P.HasPenis !== "function" || !P.HasPenis() || !inRoom()) return;
-    for (const c of W10.ChatRoomCharacter || []) {
-      if (!c || c.MemberNumber === me5()) continue;
+    for (const c of W11.ChatRoomCharacter || []) {
+      if (!c || c.MemberNumber === me6()) continue;
       const ids = idsOf(c.MemberNumber);
       if (!ids.includes("heat")) continue;
-      if (now - (scentAt.get(c.MemberNumber) || 0) < HOUR3) continue;
+      if (now - (scentAt.get(c.MemberNumber) || 0) < HOUR4) continue;
       scentAt.set(c.MemberNumber, now);
-      local(lineOf2("heat_scent", { b: nameOf(c.MemberNumber) }));
+      local(lineOf3("heat_scent", { b: nameOf(c.MemberNumber) }));
       try {
         const A = P.ArousalSettings;
-        if (A && typeof W10.ActivitySetArousal === "function") W10.ActivitySetArousal(P, Math.min(100, (Number(A.Progress) || 0) + 10));
+        if (A && typeof W11.ActivitySetArousal === "function") W11.ActivitySetArousal(P, Math.min(100, (Number(A.Progress) || 0) + 10));
       } catch (e) {
       }
     }
@@ -12637,9 +12923,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!S3.labour) {
       if (now < g.due || !inRoom()) return;
       const mins = Math.min(90, 45 + Math.max(0, g.count - 1) * 3);
-      S3.labour = { start: now, until: now + mins * MIN6, next: now + (6 + Math.random() * 4) * MIN6, due: g.due, helps: 0, midwife: 0 };
+      S3.labour = { start: now, until: now + mins * MIN7, next: now + (6 + Math.random() * 4) * MIN7, due: g.due, helps: 0, midwife: 0 };
       save();
-      action(lineOf2("water"));
+      action(lineOf3("water"));
       return;
     }
     const L = S3.labour;
@@ -12647,28 +12933,28 @@ One of mods you are using is using an old version of SDK. It will work for now b
       S3.born = { at: now, midwife: L.midwife || 0, helps: L.helps || 0, n: g.count, due: g.due };
       delete S3.labour;
       save();
-      action(L.midwife && charOf4(L.midwife) ? lineOf2("birth_midwife", { b: nameOf(L.midwife) }) : lineOf2("birth"));
+      action(L.midwife && charOf5(L.midwife) ? lineOf3("birth_midwife", { b: nameOf(L.midwife) }) : lineOf3("birth"));
       tellPage2({ type: "leak", mess: "milk", areas: ["chest"], amount: 1.5 });
       tellPage2({ type: "seed" });
       return;
     }
     if (now >= L.next && inRoom()) {
-      L.next = now + (6 + Math.random() * 4) * MIN6;
+      L.next = now + (6 + Math.random() * 4) * MIN7;
       save();
       const f = (now - L.start) / Math.max(1, L.until - L.start);
-      action(lineOf2(f < 0.4 ? "early" : f < 0.8 ? "strong" : "close"));
+      action(lineOf3(f < 0.4 ? "early" : f < 0.8 ? "strong" : "close"));
     }
   }
   function labourTouch(from, group) {
     const L = st().labour;
-    if (!L || !from || from === me5() || !/^Item(Pelvis|Torso|Vulva|Breast)$/.test(String(group || ""))) return false;
-    if (Date.now() - (helped.get(from) || 0) < 3 * MIN6) return false;
+    if (!L || !from || from === me6() || !/^Item(Pelvis|Torso|Vulva|Breast)$/.test(String(group || ""))) return false;
+    if (Date.now() - (helped.get(from) || 0) < 3 * MIN7) return false;
     helped.set(from, Date.now());
     if (!L.midwife) L.midwife = from;
     L.helps = (L.helps || 0) + 1;
-    L.until = Math.max(Date.now() + MIN6, L.until - 3 * MIN6);
+    L.until = Math.max(Date.now() + MIN7, L.until - 3 * MIN7);
     save();
-    action(lineOf2("midwife", { b: nameOf(from) }));
+    action(lineOf3("midwife", { b: nameOf(from) }));
     return true;
   }
   function layTick(now) {
@@ -12681,55 +12967,55 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return;
     }
     if (!S3.laying) {
-      S3.laying = { start: now, next: now + 2 * MIN6, pushes: 0 };
+      S3.laying = { start: now, next: now + 2 * MIN7, pushes: 0 };
       save();
-      action(lineOf2("lay_start"));
+      action(lineOf3("lay_start"));
       return;
     }
     const Y = S3.laying;
     if (now < Y.next) return;
     Y.pushes += 1;
-    Y.next = now + (2 + Math.random() * 2) * MIN6;
+    Y.next = now + (2 + Math.random() * 2) * MIN7;
     if (Y.pushes >= Math.min(4, 1 + Math.ceil(e.n / 3))) {
       S3.laid = { at: now, n: e.n };
       delete S3.laying;
       save();
-      action(lineOf2("lay_done", { e: e.n }));
+      action(lineOf3("lay_done", { e: e.n }));
       tellPage2({ type: "seed" });
       return;
     }
     save();
-    action(lineOf2("lay_push"));
+    action(lineOf3("lay_push"));
   }
   function openUntil() {
     const c = C(), S3 = st();
-    return Math.max(c && c.open || 0, S3.born ? S3.born.at + BREDBACK_MIN * MIN6 : 0);
+    return Math.max(c && c.open || 0, S3.born ? S3.born.at + BREDBACK_MIN * MIN7 : 0);
   }
   var openSaid = 0;
   function openTick(now) {
     const u = openUntil();
     if (!(u > now) || openSaid === u || !inRoom()) return;
     openSaid = u;
-    local(lineOf2("open_mine"));
+    local(lineOf3("open_mine"));
   }
   function quicken(x, quiet) {
     const c = C(), g = c && c.preg, S3 = st();
     x = Math.max(1, Math.min(5, Math.round(Number(x) || 1)));
     if ((!g || S3.born) && !(c && c.eggs && !S3.laid)) {
-      if (!quiet) action(lineOf2("quicken_none"));
+      if (!quiet) action(lineOf3("quicken_none"));
       return { ok: false, why: "none" };
     }
     const now = Date.now();
     if (g && !S3.born) {
-      const step = Math.min(x * DAY6, Math.max(0, g.due - now - 2 * HOUR3));
+      const step = Math.min(x * DAY6, Math.max(0, g.due - now - 2 * HOUR4));
       g.due -= step;
       g.since -= step;
     }
-    if (c.eggs && !S3.laid) c.eggs.layAt = Math.max(now + 30 * MIN6, c.eggs.layAt - x * 12 * HOUR3);
+    if (c.eggs && !S3.laid) c.eggs.layAt = Math.max(now + 30 * MIN7, c.eggs.layAt - x * 12 * HOUR4);
     if (!botIn3()) S3.quick = Math.min(20, (S3.quick || 0) + x);
     save();
     tellPage2({ type: "seed" });
-    if (!quiet) action(lineOf2("quicken"));
+    if (!quiet) action(lineOf3("quicken"));
     return { ok: true };
   }
   function takeQuick() {
@@ -12741,13 +13027,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return n;
   }
   function scan(by) {
-    const c = C(), g = c && c.preg, S3 = st(), I = seedInfo(), v = { b: by && by !== me5() ? nameOf(by) : myName() };
+    const c = C(), g = c && c.preg, S3 = st(), I = seedInfo(), v = { b: by && by !== me6() ? nameOf(by) : myName() };
     let t;
-    if (g && !S3.born) t = lineOf2("scan_preg", Object.assign({}, v, { d: dueWords2(g.due) })) + (c.eggs && !S3.laid ? " " + lineOf2("scan_eggs") : "");
-    else if (c && c.eggs && !S3.laid) t = lineOf2("scan_preg", Object.assign({}, v, { c: c.eggs.n, S: c.eggs.by ? c.eggs.by + "'s" : "somebody's", d: "eggs, " + dueWords2(c.eggs.layAt).replace("due", "ready") }));
-    else if (I.belly >= 5) t = lineOf2("scan_seed", Object.assign({}, v, { a: amountSay(I.belly) }));
-    else t = lineOf2("scan_empty", v);
-    if (ripeNow()) t += " " + lineOf2("scan_ripe");
+    if (g && !S3.born) t = lineOf3("scan_preg", Object.assign({}, v, { d: dueWords2(g.due) })) + (c.eggs && !S3.laid ? " " + lineOf3("scan_eggs") : "");
+    else if (c && c.eggs && !S3.laid) t = lineOf3("scan_preg", Object.assign({}, v, { c: c.eggs.n, S: c.eggs.by ? c.eggs.by + "'s" : "somebody's", d: "eggs, " + dueWords2(c.eggs.layAt).replace("due", "ready") }));
+    else if (I.belly >= 5) t = lineOf3("scan_seed", Object.assign({}, v, { a: amountSay(I.belly) }));
+    else t = lineOf3("scan_empty", v);
+    if (ripeNow()) t += " " + lineOf3("scan_ripe");
     action(t);
     return { ok: true };
   }
@@ -12821,16 +13107,91 @@ One of mods you are using is using an old version of SDK. It will work for now b
     craveNext2 = 1;
   };
 
+  // shared/capacity.js
+  var CAP_PERM_ML = 250;
+  var CAP_TONIC_ML = 1e3;
+  var CAP_WORN_ML = 100;
+  var CAP_TRAIN_ML = 250;
+  var CAP_MAX = 5e4;
+  var CAP_CEIL = 1e5;
+  var TONIC_MIN = 60;
+  var TRAIN_H2 = 12;
+  var TRAINER_WORDS = loosen(/\b((?:belly|womb|stomach|tummy|cum|capacity|inflation) trainer|(?:belly|womb|stomach|tummy) stretcher)\b/);
+  var HOLE_STRETCH = /\b(?:pussy|vulva|vaginal|cunt|ass|anal|anus|butt|butthole|throat|nipples?|teats?)[\s_-]*stretch\w*/g;
+  function capKinds(text3) {
+    const t = String(text3 || "").toLowerCase().replace(/_+/g, " ");
+    const tonic = DOSE_WORDS.stretch.test(t), trainer = TRAINER_WORDS.test(t);
+    const rest = t.replace(everyOf(DOSE_WORDS.stretch), " ").replace(everyOf(TRAINER_WORDS), " ").replace(HOLE_STRETCH, " ");
+    const perm = DOSE_WORDS.capacity.test(rest) || /\bstretching\b/.test(rest);
+    return { perm, tonic, trainer };
+  }
+  function wordsAt(c) {
+    const at = [];
+    for (const re of [DOSE_WORDS.capacity, DOSE_WORDS.stretch, TRAINER_WORDS, /\bstretching\b/]) {
+      const g = everyOf(re);
+      let m;
+      while (m = g.exec(c)) {
+        at.push(m.index);
+        if (!m[0].length) g.lastIndex++;
+      }
+    }
+    return at;
+  }
+  function capAmount(text3, def) {
+    const t = String(text3 || "").toLowerCase().replace(/_+/g, " ");
+    if (!wordsAt(t).length) return def;
+    const clauses = t.split(CLAUSE);
+    for (const c of clauses) {
+      const W25 = wordsAt(c);
+      if (!W25.length) continue;
+      const A = amountsIn(c, CAP_MAX);
+      if (!A.length) continue;
+      let best = null;
+      for (const a of A) for (const w of W25) {
+        const d = Math.abs(a.at - w);
+        if (!best || d < best.d) best = { ml: a.ml, d };
+      }
+      return best.ml;
+    }
+    for (const c of clauses) {
+      if (holesIn(c).length || DOSE_WORDS.seed.test(c)) continue;
+      const A = amountsIn(c, CAP_MAX);
+      if (A.length) return A[0].ml;
+    }
+    return def;
+  }
+  function capWorn(appearance, textOf, xOf4, skip) {
+    let worn = 0;
+    const trainers = [];
+    for (const it of Array.isArray(appearance) ? appearance : []) {
+      if (!it || !it.Craft || !it.Asset) continue;
+      const text3 = String(textOf(it) || "");
+      if (!text3) continue;
+      const k = capKinds(text3);
+      if (!k.trainer && !k.perm) continue;
+      if (skip && skip(it, text3)) continue;
+      const x = Math.max(1, Math.min(5, Number(xOf4(text3)) || 1));
+      if (k.trainer) trainers.push({
+        key: (it.Asset.Group && it.Asset.Group.Name || "") + ":" + String(it.Craft.Name || it.Asset.Name || ""),
+        ml: Math.min(CAP_MAX, capAmount(text3, CAP_TRAIN_ML) * x),
+        name: String(it.Craft.Name || it.Asset.Description || it.Asset.Name || "belly trainer").slice(0, 40),
+        by: Number(it.Craft.MemberNumber) || 0
+      });
+      else worn += capAmount(text3, CAP_WORN_ML) * x;
+    }
+    return { worn: Math.min(CAP_MAX, worn), trainers };
+  }
+
   // dispensary/src/seed.js
-  var W11 = window;
-  var MIN7 = 6e4;
-  var HOUR4 = 36e5;
-  var me6 = () => W11.Player && W11.Player.MemberNumber || 0;
-  var botIn4 = () => (W11.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === BOT);
+  var W12 = window;
+  var MIN8 = 6e4;
+  var HOUR5 = 36e5;
+  var me7 = () => W12.Player && W12.Player.MemberNumber || 0;
+  var botIn4 = () => (W12.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === BOT);
   var BELLY = ["vulva", "butt", "mouth"];
   var tellPage3 = (detail) => {
     try {
-      W11.dispatchEvent(new W11.CustomEvent("farmhand-dispensary", { detail }));
+      W12.dispatchEvent(new W12.CustomEvent("farmhand-dispensary", { detail }));
     } catch (e) {
     }
   };
@@ -12848,7 +13209,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (typeof o.ep !== "string" || !o.ep) o.ep = Math.random().toString(36).slice(2, 10);
     return o;
   }
-  var seedCap = () => Math.max(BASE_CAP, Number(S2().cap) || BASE_CAP);
+  var seedCap = () => Math.min(CAP_CEIL, capOwn() + capGear().worn + capTonicNow());
+  function capOwn() {
+    const D = S2(), base = Math.max(BASE_CAP, Number(D.capB) || Number(D.cap) || BASE_CAP), wait = (D.capAdd || 0) + (D.fly && D.fly.cap || 0);
+    return Math.min(Math.max(base, CAP_MAX), base + wait);
+  }
+  var capTonicNow = () => {
+    const c = S2().capT;
+    return c && c.until > Date.now() ? Math.max(0, Number(c.ml) || 0) : 0;
+  };
+  var xOf = (t) => {
+    const s = String(t || "").toLowerCase(), m = /\bx\s?([2-5])\b|\b([2-5])\s?x\b/.exec(s);
+    return m ? Number(m[1] || m[2]) : /\btriple\b/.test(s) ? 3 : /\bdouble\b/.test(s) ? 2 : 1;
+  };
+  var gearAt = 0;
+  var gearV = { worn: 0, trainers: [] };
+  function capGear() {
+    const now = Date.now();
+    if (now - gearAt < 3e3) return gearV;
+    gearAt = now;
+    const P = W12.Player;
+    gearV = P ? capWorn(P.Appearance, craftText, xOf, (it, text3) => {
+      const by = Number(it.Craft.MemberNumber) || 0;
+      return by && by !== me7() && !allowed(by) || DRIP_WORDS.test(text3) || INJECT_WORDS.test(text3) || Object.values(TRIGGERS).some((re) => re.test(text3));
+    }) : { worn: 0, trainers: [] };
+    return gearV;
+  }
   var bellyHeld = () => BELLY.reduce((a, h2) => a + (S2().h[h2].ml || 0), 0);
   var seedBelly = () => bellyFrom(bellyHeld(), seedCap());
   function addTo(h2, sire, ml) {
@@ -12884,13 +13270,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   function nameFor(mn, nm) {
     if (!mn) return nm || "somebody";
-    if (mn === me6()) return myName();
+    if (mn === me7()) return myName();
     const n = nameOf(mn);
     if (n && n !== "somebody") return n;
     const f = S2().from[mn];
     return f && f.nm || nm || "somebody";
   }
-  var poss = (sire, nm) => !sire ? "somebody's" : sire === me6() ? "their own" : nameFor(sire, nm) + "'s";
+  var poss = (sire, nm) => !sire ? "somebody's" : sire === me7() ? "their own" : nameFor(sire, nm) + "'s";
   var holeList = (hs) => {
     const w = hs.map((h2) => SEED_WORD[h2]);
     return w.length < 2 ? w.join("") : w.slice(0, -1).join(", ") + " and " + w[w.length - 1];
@@ -12898,10 +13284,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var cap1 = (t) => String(t).replace(/^\s*(\S)/, (m, c) => m.slice(0, -1) + c.toUpperCase());
   function fillSeed(t, v) {
     v = v || {};
-    return String(t).replace(/%t/g, myName()).replace(/%b/g, v.b || "somebody").replace(/%S/g, v.S || "somebody").replace(/%s/g, v.s || "somebody's").replace(/%a/g, v.a || "").replace(/%l/g, v.l || "a load").replace(/%h/g, v.h || "").replace(/%w/g, v.w || "").replace(/%g/g, v.g || "it").replace(/%x/g, v.x || "");
+    return String(t).replace(/%t/g, myName()).replace(/%b/g, v.b || "somebody").replace(/%S/g, v.S || "somebody").replace(/%s/g, v.s || "somebody's").replace(/%a/g, v.a || "").replace(/%c/g, v.c || "").replace(/%l/g, v.l || "a load").replace(/%h/g, v.h || "").replace(/%w/g, v.w || "").replace(/%g/g, v.g || "it").replace(/%x/g, v.x || "");
   }
   var said4 = {};
-  function lineOf3(key2, v) {
+  function lineOf4(key2, v) {
     const L = LINES.seed && LINES.seed[key2];
     if (!L || !L.length) return "";
     let t = pick(L);
@@ -12914,25 +13300,25 @@ One of mods you are using is using an old version of SDK. It will work for now b
     tellPage3({ type: "leak", mess: "cum", areas: AREAS[h2] || ["thighs"], amount: Math.max(0.6, Math.min(3, 0.6 + Math.log10(Math.max(1, ml) / 20))) });
   }
   function sealsNow() {
-    const P = W11.Player, out = {};
+    const P = W12.Player, out = {};
     if (!P) return out;
     for (const s of sealsOn(P.Appearance, craftText)) {
-      if (s.by !== me6() && !allowed(s.by)) continue;
+      if (s.by !== me7() && !allowed(s.by)) continue;
       for (const h2 of s.holes) if (!out[h2]) out[h2] = { by: s.by, g: s.name, nm: s.maker };
     }
     return out;
   }
   function seedGive(o) {
     o = o || {};
-    const sire = Number(o.sire) || Number(o.by) || me6(), by = Number(o.by) || sire, now = Date.now();
-    if (sire !== me6() && !allowed(sire)) return { ok: false, why: "ladder" };
+    const sire = Number(o.sire) || Number(o.by) || me7(), by = Number(o.by) || sire, now = Date.now();
+    if (sire !== me7() && !allowed(sire)) return { ok: false, why: "ladder" };
     const plan = seedPlan(seedDecode(o.p), { have: holesHave(), nipsOpen: nipsOpen() > 0, via: o.via, x: o.x, hole: o.hole });
     const holes = SEED_HOLES.filter((h2) => plan[h2] > 0);
     if (!holes.length) return { ok: false, why: "none" };
     const D = S2(), seals = sealsNow(), cap = seedCap(), here2 = botIn4();
     const f = D.from[sire] || (D.from[sire] = { n: 0, ml: 0, at: 0, nm: "" });
     if (o.nm) f.nm = String(o.nm).slice(0, 40);
-    else if (!f.nm && sire !== me6() && nameOf(sire) !== "somebody") f.nm = nameOf(sire);
+    else if (!f.nm && sire !== me7() && nameOf(sire) !== "somebody") f.nm = nameOf(sire);
     const nc = Object.values(seals).some((s) => s.by !== sire);
     const kept = {}, spilt = {}, refused = [], held = [];
     const stage0 = bellyFrom(bellyHeld(), cap);
@@ -12943,7 +13329,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         spilt[h2] = ml;
         continue;
       }
-      const room = h2 === "nips" ? Math.max(0, NIP_CAP * (seal || toyIn(W11.Player) ? 2 : 1) - D.h.nips.ml) : seal ? Math.max(0, SEED_TOTAL_MAX - bellyHeld()) : Math.max(0, cap - bellyHeld());
+      const room = h2 === "nips" ? Math.max(0, NIP_CAP * (seal || toyIn2(W12.Player) ? 2 : 1) - D.h.nips.ml) : seal ? Math.max(0, SEED_TOTAL_MAX - bellyHeld()) : Math.max(0, cap - bellyHeld());
       kept[h2] = Math.min(ml, room);
       spilt[h2] = ml - kept[h2];
       if (seal) held.push(h2);
@@ -12972,34 +13358,114 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (went.length && !o.silent) local("\u{1F4A6} It left " + amountSay(total) + " of " + poss(sire, o.nm).replace(/^their own$/, "your own") + " seed in your " + holeList(went) + ".");
     } else if (!o.quiet) {
       const v = { b: nameFor(by), s: poss(sire, o.nm), g: o.g || "gear" }, parts2 = [];
-      const open2 = o.via === "sip" ? "open_sip" : o.via === "kiss" ? "open_kiss" : o.via === "gear" ? "open_gear" : by === me6() ? "open_self" : "open_needle";
-      parts2.push(lineOf3(open2, v));
+      const open2 = o.via === "sip" ? "open_sip" : o.via === "kiss" ? "open_kiss" : o.via === "gear" ? "open_gear" : by === me7() ? "open_self" : "open_needle";
+      parts2.push(lineOf4(open2, v));
       if (went.length) {
         const tier = total < 150 ? "s" : total < 1500 ? "m" : "l";
-        parts2.push(went.length === 1 ? lineOf3(went[0] + "_" + tier, Object.assign({}, v, { a: amountSay(total), l: loadSay(total), h: SEED_WORD[went[0]] })) : lineOf3("many_" + tier, Object.assign({}, v, { a: amountSay(total), l: loadSay(total), w: holeList(went) })));
+        parts2.push(went.length === 1 ? lineOf4(went[0] + "_" + tier, Object.assign({}, v, { a: amountSay(total), l: loadSay(total), h: SEED_WORD[went[0]] })) : lineOf4("many_" + tier, Object.assign({}, v, { a: amountSay(total), l: loadSay(total), w: holeList(went) })));
         const sp = went.filter((h2) => spilt[h2] >= 5);
         if (sp.length) {
           const h0 = sp.find((h2) => h2 === "vulva" || h2 === "butt") || sp[0], x = sp.reduce((a, h2) => a + spilt[h2], 0);
-          parts2.push(lineOf3(h0 === "mouth" ? "spill_mouth" : h0 === "nips" ? "spill_nips" : "spill_hole", Object.assign({}, v, { x: amountSay(x), h: SEED_WORD[h0] })));
+          parts2.push(lineOf4(h0 === "mouth" ? "spill_mouth" : h0 === "nips" ? "spill_nips" : "spill_hole", Object.assign({}, v, { x: amountSay(x), h: SEED_WORD[h0] })));
         }
-        if (held.length) parts2.push(lineOf3("seal_hold", Object.assign({}, v, { g: seals[held[0]].g })));
+        if (held.length) parts2.push(lineOf4("seal_hold", Object.assign({}, v, { g: seals[held[0]].g })));
       }
       if (refused.length) {
         const s0 = seals[refused[0]];
-        parts2.push(lineOf3("seal_refuse", Object.assign({}, v, { g: s0.g, S: nameFor(s0.by, s0.nm) })));
+        parts2.push(lineOf4("seal_refuse", Object.assign({}, v, { g: s0.g, S: nameFor(s0.by, s0.nm) })));
       }
       const stage = bellyFrom(bellyHeld(), cap);
-      if (stage > stage0 && stage >= 1) parts2.push(lineOf3(stage >= 4 ? "full_3" : stage >= 2 ? "full_2" : "full_1", v));
+      if (stage > stage0 && stage >= 1) parts2.push(lineOf4(stage >= 4 ? "full_3" : stage >= 2 ? "full_2" : "full_1", v));
       const text3 = parts2.filter(Boolean).join(" ");
       if (text3) action(text3);
     }
     return { ok: went.length > 0, why: went.length ? "" : "sealed", kept, spilt, refused, holes: went, total };
   }
+  function capGive(id, o) {
+    o = o || {};
+    const D = S2(), now = Date.now(), x = Math.max(1, Math.min(5, Math.round(Number(o.x) || 1))), tonic = id === "stretch";
+    const per = Math.max(0, Number(o.p) || 0) || (tonic ? CAP_TONIC_ML : CAP_PERM_ML), add2 = Math.min(CAP_MAX, per * x), cap0 = seedCap();
+    if (tonic) {
+      const live = D.capT && D.capT.until > now;
+      D.capT = { ml: Math.min(CAP_MAX, (live ? D.capT.ml : 0) + add2), until: now + TONIC_MIN * MIN8 };
+      D.capTTold = 0;
+    } else D.capAdd = Math.min(CAP_MAX, (D.capAdd || 0) + add2);
+    save();
+    tellPage3({ type: "seed" });
+    if (botIn4()) sendSoon2();
+    const got = Math.max(0, seedCap() - cap0);
+    if (!o.quiet) action([o.line || "", lineOf4(tonic ? "tonic" : got >= 1 ? "capacity" : "capacity_full", { a: amountSay(got || add2), c: amountSay(seedCap()) })].filter(Boolean).join(" "));
+    return { ok: true, added: got };
+  }
+  function capHold(p, x, mins) {
+    const D = S2(), now = Date.now(), live = D.capT && D.capT.until > now, want = Math.min(CAP_MAX, (Math.max(0, Number(p) || 0) || CAP_TONIC_ML) * Math.max(1, Math.min(5, Number(x) || 1)));
+    const until = now + Math.max(1, Number(mins) || 10) * MIN8;
+    if (live && D.capT.ml >= want && D.capT.until >= until - 2 * MIN8) return false;
+    D.capT = { ml: Math.max(live ? D.capT.ml : 0, want), until: Math.max(live ? D.capT.until : 0, until) };
+    D.capTTold = 0;
+    save();
+    tellPage3({ type: "seed" });
+    return !live;
+  }
+  function capMore(ml) {
+    const D = S2(), before = capOwn();
+    D.capAdd = Math.min(CAP_MAX, (D.capAdd || 0) + Math.max(0, ml));
+    if (botIn4()) sendSoon2();
+    return capOwn() - before;
+  }
+  function capTick(D, now, dt, room, here2) {
+    let dirty = false;
+    const tr = capGear().trainers;
+    if (!tr.length) {
+      if (D.trainOn) {
+        D.trainOn = 0;
+        dirty = true;
+      }
+    } else {
+      if (!D.trainOn) {
+        D.trainOn = 1;
+        dirty = true;
+        if (room) action(lineOf4("trainer_on", { g: tr[0].name }));
+      }
+      if (dt > 0) {
+        D.trainMs = (D.trainMs || 0) + dt;
+        if (D.trainMs >= TRAIN_H2 * HOUR5) {
+          D.trainMs = 0;
+          dirty = true;
+          const got = capMore(tr.reduce((a, t) => a + t.ml, 0));
+          if (got >= 1) {
+            const t = lineOf4("trainer_grew", { g: tr[0].name, a: amountSay(got), c: amountSay(seedCap()) });
+            if (room) action(t);
+            else local(t);
+          }
+        }
+      }
+    }
+    if (D.capT && !(D.capT.until > now)) {
+      delete D.capT;
+      dirty = true;
+      const seals = sealsNow(), toys = toysNow(), free = BELLY.filter((h2) => h2 === "mouth" || !(seals[h2] || toys[h2]));
+      const over = bellyHeld() - seedCap(), tot = free.reduce((a, h2) => a + D.h[h2].ml, 0);
+      if (over >= 1 && tot > 0) {
+        const out = Math.min(over, tot);
+        for (const h2 of free) scaleTo(D.h[h2], D.h[h2].ml - out * D.h[h2].ml / tot);
+        if (out >= 5) {
+          const h0 = free.find((h2) => h2 === "vulva" || h2 === "butt") || "mouth", t = lineOf4("tonic_done", { a: amountSay(out), h: SEED_WORD[h0] });
+          if (here2) {
+          } else if (room) {
+            action(t);
+            leak(h0, out);
+          } else local(t);
+        }
+      } else if (room) local(lineOf4("tonic_gone", {}));
+    }
+    return dirty;
+  }
   var lastTick3 = 0;
   var lastStage = -1;
   function bare2(h2) {
     try {
-      const P = W11.Player, I = W11.InventoryPrerequisiteMessage;
+      const P = W12.Player, I = W12.InventoryPrerequisiteMessage;
       if (typeof I !== "function") return false;
       if (h2 === "butt") return I(P, "AccessButt") === "" && !(P.IsButtChaste && P.IsButtChaste());
       return I(P, "AccessCrotch") === "" && I(P, "AccessVulva") === "" && !(P.IsVulvaChaste && P.IsVulvaChaste());
@@ -13009,7 +13475,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function seedTick(now) {
     now = now || Date.now();
-    const dt = lastTick3 ? Math.max(0, Math.min(now - lastTick3, 15 * MIN7)) : 0;
+    const dt = lastTick3 ? Math.max(0, Math.min(now - lastTick3, 15 * MIN8)) : 0;
     lastTick3 = now;
     const D = S2(), seals = sealsNow(), here2 = botIn4(), room = inRoom();
     let dirty = false, sealSaid = false;
@@ -13020,7 +13486,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         dirty = true;
         if (room && !sealSaid && h2 !== "nips") {
           sealSaid = true;
-          action(lineOf3("seal_in", { g: is.g, S: nameFor(is.by, is.nm), h: SEED_WORD[h2] }));
+          action(lineOf4("seal_in", { g: is.g, S: nameFor(is.by, is.nm), h: SEED_WORD[h2] }));
         }
       } else if (!is && was) {
         delete D.seals[h2];
@@ -13030,7 +13496,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
           const out = Math.round(x.ml * 0.6), who2 = topSire(h2);
           scaleTo(x, x.ml - out);
           if (room) {
-            action(lineOf3("seal_out", { g: was.g, a: amountSay(out), s: poss(who2, (D.from[who2] || {}).nm), h: SEED_WORD[h2] }));
+            action(lineOf4("seal_out", { g: was.g, a: amountSay(out), s: poss(who2, (D.from[who2] || {}).nm), h: SEED_WORD[h2] }));
             leak(h2, out);
           }
         }
@@ -13041,30 +13507,31 @@ One of mods you are using is using an old version of SDK. It will work for now b
       for (const h2 of SEED_HOLES) {
         const x = D.h[h2];
         if (!(x.ml > 0)) continue;
-        if (seals[h2] || (h2 === "vulva" || h2 === "butt") && toys[h2] || h2 === "nips" && toyIn(W11.Player)) continue;
+        if (seals[h2] || (h2 === "vulva" || h2 === "butt") && toys[h2] || h2 === "nips" && toyIn2(W12.Player)) continue;
         const n = (h2 === "vulva" || h2 === "butt") && N[h2] ? N[h2].now || 1 : 1;
         const hl = SEED_HALF_LIFE_H[h2] / (1 + GAPE_LEAK_X * (n - 1));
-        const left = x.ml * Math.pow(0.5, dt / (hl * HOUR4)), out = x.ml - left;
+        const left = x.ml * Math.pow(0.5, dt / (hl * HOUR5)), out = x.ml - left;
         scaleTo(x, left);
         if ((h2 === "vulva" || h2 === "butt") && !here2) D.leak[h2] = (D.leak[h2] || 0) + out;
       }
     }
     if (!here2 && room) for (const h2 of ["vulva", "butt"]) {
-      if ((D.leak[h2] || 0) < 25 || now - (D.drip[h2] || 0) < 9 * MIN7) continue;
+      if ((D.leak[h2] || 0) < 25 || now - (D.drip[h2] || 0) < 9 * MIN8) continue;
       D.drip[h2] = now;
       const x = D.leak[h2];
       D.leak[h2] = 0;
       dirty = true;
       const who2 = topSire(h2), v = { s: poss(who2, (D.from[who2] || {}).nm), h: SEED_WORD[h2] };
       if (bare2(h2)) {
-        action(lineOf3("drip_room", v));
+        action(lineOf4("drip_room", v));
         leak(h2, x);
-      } else local(lineOf3("drip_mine", Object.assign({}, v, { s: v.s.replace(/^their own$/, "your own") })));
+      } else local(lineOf4("drip_mine", Object.assign({}, v, { s: v.s.replace(/^their own$/, "your own") })));
     }
     if (here2) {
       D.leak = {};
     }
-    if (here2 && (D.pend.length || st().quick || D.fly && now - (D.fly.at || 0) > 6e4)) sendNow2();
+    if (capTick(D, now, dt, room, here2)) dirty = true;
+    if (here2 && (D.pend.length || st().quick || capWaits(D, now) || D.fly && now - (D.fly.at || 0) > 6e4)) sendNow2();
     const stage = seedBelly();
     if (stage !== lastStage) {
       lastStage = stage;
@@ -13082,21 +13549,33 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }, 1500);
   }
+  var tonicLive = (D, now) => !!(D.capT && D.capT.until > (now || Date.now()));
+  var capWaits = (D, now) => !(D.capHold > now) && (D.capAdd > 0 || tonicLive(D, now) && !D.capTTold);
   function sendNow2() {
-    const D = S2();
-    if (!botIn4() || typeof W11.ServerSend !== "function") return false;
-    if (D.fly && Date.now() - (D.fly.at || 0) < 6e4) return false;
-    if (!D.fly && (D.pend.length || st().quick)) {
+    const D = S2(), now = Date.now();
+    if (!botIn4() || typeof W12.ServerSend !== "function") return false;
+    if (D.fly && now - (D.fly.at || 0) < 6e4) return false;
+    if (!D.fly && (D.pend.length || st().quick || D.capAdd > 0 || tonicLive(D, now) && !D.capTTold)) {
       D.id += 1;
-      D.fly = { id: D.id, loads: D.pend.slice(0, 30), at: 0, quick: takeQuick() || void 0 };
+      D.fly = {
+        id: D.id,
+        loads: D.pend.slice(0, 30),
+        at: 0,
+        quick: takeQuick() || void 0,
+        // (a Quickening Draught taken away goes with them: carry.js)
+        cap: D.capAdd > 0 ? Math.round(D.capAdd) : void 0,
+        capT: tonicLive(D, now) ? { ml: Math.round(D.capT.ml), until: D.capT.until } : void 0
+      };
       D.pend = D.pend.slice(30);
+      D.capAdd = 0;
+      if (D.fly.capT) D.capTTold = 1;
     }
     const f = D.fly;
     if (!f) return false;
     const held = {};
     for (const h2 of SEED_HOLES) held[h2] = Math.round(D.h[h2].ml);
     try {
-      W11.ServerSend("ChatRoomChat", makeMsg("dispSeed", { ep: D.ep, id: f.id, loads: f.loads, held, quick: f.quick || void 0 }, BOT));
+      W12.ServerSend("ChatRoomChat", makeMsg("dispSeed", { ep: D.ep, id: f.id, loads: f.loads, held, quick: f.quick || void 0, cap: f.cap || void 0, capT: f.capT || void 0 }, BOT));
     } catch (e) {
       return false;
     }
@@ -13107,6 +13586,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function fromFarm2(m) {
     const D = S2();
     if (Number(m.cap) > 0) D.cap = Math.min(6e4, Math.round(Number(m.cap)));
+    capFrom(m);
     const held = m.held;
     if (!D.fly && !D.pend.length && held && typeof held === "object") {
       for (const h2 of BELLY) {
@@ -13128,6 +13608,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
     save();
     tellPage3({ type: "seed" });
   }
+  function capFrom(m) {
+    const D = S2(), now = Date.now();
+    if (Number(m.capB) > 0) D.capB = Math.min(CAP_CEIL, Math.round(Number(m.capB)));
+    const t = m.capT;
+    if (t && typeof t === "object" && Number(t.until) > now && Number(t.ml) > 0) {
+      const live = tonicLive(D, now), until = Math.min(Number(t.until), now + 6 * HOUR5);
+      D.capT = { ml: Math.min(CAP_MAX, Math.max(live ? D.capT.ml : 0, Math.round(Number(t.ml)))), until: Math.max(live ? D.capT.until : 0, until) };
+      D.capTTold = 1;
+    }
+  }
   var carryWelcomeFn = null;
   function seedOnCarry(f) {
     carryWelcomeFn = f;
@@ -13137,9 +13627,15 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function onOk2(m) {
     const D = S2(), id = Number(m.id) || 0;
-    if (D.fly && id >= D.fly.id) D.fly = null;
+    const f = D.fly && id >= D.fly.id ? D.fly : null;
+    if (f) D.fly = null;
+    if (f && m.none === "books") {
+      if (f.cap) D.capAdd = Math.min(CAP_MAX, (D.capAdd || 0) + f.cap);
+      D.capHold = Date.now() + 30 * MIN8;
+    }
     if (m.none) {
-      if (m.none !== D.no) {
+      capFrom(m);
+      if (m.none !== D.no && (!f || f.loads.length)) {
         D.no = String(m.none).slice(0, 20);
         if (m.none === "breedable") local("\u{1F402} The farm girl didn't book that load: you're not breedable on her books. Say ?breedable on in her room if you want your loads to count there, and catch.");
       }
@@ -13154,7 +13650,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       } catch (e) {
       }
     }
-    if (D.pend.length) sendSoon2();
+    if (D.pend.length || capWaits(D, Date.now())) sendSoon2();
   }
   function initSeed(mod2) {
     try {
@@ -13205,7 +13701,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       top,
       waiting: D.pend.length + (D.fly ? D.fly.loads.length : 0),
       sync: D.sync || 0,
-      no: D.no || ""
+      no: D.no || "",
+      // the room (Dec 2): yours, from gear, from a tonic (and when it ends), belly trainers on and the hours they've done
+      room: { own: Math.round(capOwn()), worn: Math.round(capGear().worn), tonic: Math.round(capTonicNow()), until: D.capT && D.capT.until || 0, trainers: capGear().trainers.length, trainH: Math.floor((D.trainMs || 0) / HOUR5), wait: Math.round((D.capAdd || 0) + (D.fly && D.fly.cap || 0)) }
     };
   }
   function seedDrain() {
@@ -13239,443 +13737,210 @@ One of mods you are using is using an old version of SDK. It will work for now b
     for (const k of Object.keys(said4)) delete said4[k];
   };
 
-  // dispensary/src/horny.js
-  var W12 = window;
-  var MIN8 = 6e4;
-  var HORNY = /\b(horny|hungry|insatiable|ravenous)\b/;
-  var RAVENOUS = /\b(insatiable|ravenous)\b/;
-  var BREEDS = /\b(breeding|seeding|breeder)\b/;
-  var hornyOf = (text3) => HORNY.test(String(text3 || "")) ? RAVENOUS.test(String(text3 || "")) ? 2 : 1 : 0;
-  function whereOf(group) {
-    const g = String(group || "");
-    if (/^Item(Vulva|Butt)$/.test(g)) return "hole";
-    if (/^ItemNipples/.test(g) || g === "ItemBreast") return "nips";
-    if (/^ItemMouth/.test(g)) return "mouth";
-    if (/^Item(Pelvis|VulvaPiercings|Torso|Torso2)$/.test(g)) return "crotch";
-    return null;
-  }
-  var me7 = () => W12.Player && W12.Player.MemberNumber || 0;
-  var okFrom2 = (by) => !by || by === me7() || allowed(by);
-  var paused3 = () => (st().wornPause || 0) > Date.now();
-  var hornyOn = () => st().hornyOn !== false;
-  var onePiece = (n) => /[^s]s$/i.test(String(n).trim()) ? "pair of " + n : n;
-  var nameOf2 = (it) => onePiece(it && it.Craft && it.Craft.Name || it && it.Asset && (it.Asset.Description || it.Asset.Name) || "it");
-  var meter = () => {
-    const A = W12.Player && W12.Player.ArousalSettings;
-    return A && A.Active !== "Inactive" && A.Active !== "NoMeter" ? A : null;
-  };
-  function hornyGear() {
-    const P = W12.Player, out = [];
-    if (!P || !Array.isArray(P.Appearance)) return out;
-    for (const item of P.Appearance) {
-      if (!item || !item.Craft || !item.Asset || !item.Asset.Group) continue;
-      const text3 = craftText(item), lvl = hornyOf(text3), where = whereOf(item.Asset.Group.Name);
-      if (!lvl || !where) continue;
-      out.push({ item, key: item.Asset.Group.Name + ":" + (item.Craft.Name || ""), text: text3, by: Number(item.Craft.MemberNumber) || 0, where, lvl, breed: BREEDS.test(text3) });
-    }
-    return out;
-  }
-  var deps = { nipsToyUsed: () => {
-  } };
-  var next = {};
-  var gap = (lvl) => (lvl === 2 ? 2 + Math.random() * 2 : 6 + Math.random() * 4) * MIN8;
-  var lineOf4 = (key2, v) => {
-    const L = LINES.horny && LINES.horny[key2];
-    return L && L.length ? fill(pick(L), v).replace(/%g/g, v && v.g || "it") : "";
-  };
-  var cumming = () => {
-    const A = W12.Player && W12.Player.ArousalSettings;
-    return !!(A && Number(A.OrgasmStage) > 0);
-  };
-  function hornyBeat(g) {
-    const v = { g: nameOf2(g.item) };
-    const A = meter();
-    if (A) setArousal((Number(A.Progress) || 0) + (g.lvl === 2 ? 18 : 12));
-    const room = Math.random() < 0.35;
-    const t = room ? lineOf4(g.where + "_room", v) : lineOf4(g.where + (g.lvl === 2 ? "_rough" : "_mine"), v) || lineOf4(g.where + "_mine", v);
-    if (t) room ? action(t) : local(t);
-    if (g.where === "nips" && toyIn(W12.Player) === g.item) {
-      try {
-        deps.nipsToyUsed();
-      } catch (e) {
-      }
-    }
-    if (A && Number(A.Progress) >= 95 && !active("denial") && !cumming() && typeof W12.ActivityOrgasmPrepare === "function") {
-      const l = lineOf4("tipped", v);
-      if (l) action(l);
-      try {
-        W12.ActivityOrgasmPrepare(W12.Player);
-      } catch (e) {
-      }
-    }
-    return t;
-  }
-  function hornyTick(now) {
-    now = now || Date.now();
-    const gear = hornyOn() && !paused3() && inRoom() ? hornyGear().filter((g) => okFrom2(g.by)) : [];
-    const on2 = new Set(gear.map((g) => g.key));
-    for (const k of Object.keys(next)) if (!on2.has(k)) delete next[k];
-    for (const g of gear) {
-      if (!next[g.key]) {
-        next[g.key] = now + gap(g.lvl) / 2;
-        continue;
-      }
-      if (now < next[g.key]) continue;
-      next[g.key] = now + gap(g.lvl);
-      hornyBeat(g);
-    }
-  }
-  var paraNext = {};
-  function hornyParaTick(now) {
-    now = now || Date.now();
-    const P = deps.para ? deps.para() : {};
-    for (const k of Object.keys(paraNext)) if (!P[k] || !P[k].horny) delete paraNext[k];
-    if (!hornyOn() || paused3() || !inRoom()) return;
-    for (const [kind, p] of Object.entries(P)) {
-      if (!p || !p.horny || !(LINES.horny && LINES.horny["para_" + kind])) continue;
-      if (!paraNext[kind]) {
-        paraNext[kind] = now + (2 + Math.random() * 3) * MIN8;
-        continue;
-      }
-      if (now < paraNext[kind]) continue;
-      paraNext[kind] = now + (p.horny === 2 ? 2 + Math.random() * 2 : 4 + Math.random() * 3) * MIN8;
-      const A = meter();
-      if (A) setArousal((Number(A.Progress) || 0) + (p.horny === 2 ? 14 : 9));
-      const t = lineOf4("para_" + kind, {});
-      if (t) Math.random() < 0.3 ? action(t) : local(t);
-      if (kind === "nips") {
-        try {
-          deps.nipsToyUsed();
-        } catch (e) {
-        }
-      }
-      if (A && Number(A.Progress) >= 95 && !active("denial") && !cumming() && typeof W12.ActivityOrgasmPrepare === "function") {
-        const l = lineOf4("tipped_para", {});
-        if (l) action(l);
-        try {
-          W12.ActivityOrgasmPrepare(W12.Player);
-        } catch (e) {
-        }
-      }
-    }
-  }
-  var LEAK = { hole: ["thighs"], mouth: ["face"], nips: ["chest"], crotch: ["thighs"] };
-  function hornyClimax() {
-    if (!hornyOn() || paused3()) return 0;
-    let n = 0;
-    for (const g of hornyGear()) {
-      if (!g.breed || !okFrom2(g.by)) continue;
-      const t = lineOf4("bred_" + g.where, { g: nameOf2(g.item) }) || lineOf4("bred_hole", { g: nameOf2(g.item) });
-      if (t) action(t);
-      try {
-        W12.dispatchEvent(new W12.CustomEvent("farmhand-dispensary", { detail: { type: "leak", mess: "cum", areas: LEAK[g.where] || ["thighs"], amount: g.lvl === 2 ? 1.8 : 1.3 } }));
-      } catch (e) {
-      }
-      try {
-        breedSeed(g);
-      } catch (e) {
-      }
-      n++;
-    }
-    return n;
-  }
-  var GEAR_HOLE = { ItemVulva: "vulva", ItemButt: "butt" };
-  function breedSeed(g) {
-    if (st().off && st().off.seed) return null;
-    if (DOSE_WORDS.seed.test(g.text) && TRIGGERS.climax.test(g.text)) return null;
-    const grp = g.item.Asset.Group.Name, hole2 = GEAR_HOLE[grp] || (g.where === "mouth" ? "mouth" : g.where === "nips" ? "nips" : "vulva");
-    const a = seedAmounts(g.text);
-    if (Object.keys(a).length === 1 && a.any === SEED_DEFAULT_ML && g.lvl === 2) a.any = 120;
-    return seedGive({ by: g.by || me7(), sire: g.by || me7(), nm: g.item.Craft && g.item.Craft.MemberName, p: seedEncode(a), via: "breed", g: nameOf2(g.item), hole: hole2 });
-  }
-  function initHorny(mod2, d) {
-    deps = Object.assign(deps, d || {});
-    try {
-      mod2.hookFunction("ActivityOrgasmStart", 3, (args, next2) => {
-        try {
-          const C2 = args[0];
-          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && !W12.ActivityOrgasmRuined) setTimeout(() => hornyClimax(), 900);
-        } catch (e) {
-        }
-        return next2(args);
-      });
-    } catch (e) {
-    }
-  }
-  var hornyReset = () => {
-    for (const k of Object.keys(next)) delete next[k];
-  };
-
-  // dispensary/src/parasites.js
+  // dispensary/src/worn.js
   var W13 = window;
   var MIN9 = 6e4;
-  var HOUR5 = 36e5;
-  var KINDS = {
-    lips: { label: "Parasite lips", icon: "\u{1F444}", words: /\bparasit\w*|\bparasite lips\b/, hours: 12, every: 30 },
-    latex: { label: "Livin' latex", icon: "\u{1F5A4}", words: /\bliv(?:ing|in'?) latex\b|\bliving rubber\b|\blatex symbiote\b/, hours: 24, starve: 6 },
-    moss: { label: "Milk moss", icon: "\u{1F331}", words: /\bmilk moss\b/, hours: 24, every: 40 },
-    nestling: { label: "The nestling", icon: "\u{1F41B}", words: /\bnestling\b/, hours: 24, stages: 3 },
-    brood: { label: "The brood mother", icon: "\u{1F95A}", words: /\bbrood ?mother\b|\bbrood queen\b/, hours: 24, every: 45 },
-    vine: { label: "The leash vine", icon: "\u{1F33F}", words: /\bleash vine\b|\bvine leash\b/, worn: true, tiles: 3 },
-    mouth: { label: "The mouthpiece", icon: "\u{1F5E3}\uFE0F", words: /\bmouth ?piece\b/, worn: true },
-    nips: { label: "Nipple leeches", icon: "\u{1F352}", words: /\b(?:nipple|teat)[- ]?(?:leech|parasit|worm|tick)\w*|\bleech\w* (?:on|for) (?:the |your |her |his |their )?(?:nipples?|teats?)\b/, hours: 24, starve: 8 }
+  var DRIP_MINS = 10;
+  var INJECT_EVERY = 30;
+  var TRIGGER_GAP = 2 * MIN9;
+  var PAUSE_MINS = 15;
+  var DRIP_WORDS = loosen(/\b(drip\w*|iv|i\.v\.|laced|coated|soaked|infused|seeping)\b/);
+  var INJECT_WORDS = loosen(/\b(injector|auto[- ]?inject\w*|dosing|dispenser|pump)\b/);
+  var EVERY = loosen(/\bevery\s+(\d{1,3})\s*(?:min|minutes?)\b/);
+  var TRIGGERS = {
+    climax: loosen(/\b(on|when|whenever|every)\s+(?:she |he |they |you )?(climax\w*|cum\w*|orgasm\w*)\b/),
+    kissed: loosen(/\bwhen\s+kiss\w*\b/),
+    touched: loosen(/\bwhen\s+(touch\w*|groped|caressed|fondled)\b/),
+    spanked: loosen(/\bwhen\s+(spank\w*|slapped|paddled)\b/)
   };
-  for (const K3 of Object.values(KINDS)) K3.words = loosen(K3.words);
-  var kindIds = () => Object.keys(KINDS);
-  var DEFAULT_STRAIN = ["needy", "heat", "hairtrigger"];
+  var ROULETTE_WORDS = loosen(/\b(roulette|mystery (?:dose|shot|serum|drink)|surprise (?:dose|shot))\b/);
+  var GLOSS_WORDS = loosen(/\b(lip ?gloss|lip ?stick|lip balm|lip stain)\b/);
+  var NIP_DILATE = /\b(dilat(?:or|ing|ion|e|es|ed)|stretch(?:er|ing)|spreader|opener|gaper|widener)/;
+  var LSCG_SOAKED = /\b(soaked|laced)\b/;
+  function dosesOf(text3) {
+    const t = String(text3 || "").toLowerCase();
+    const list = dosesIn(t);
+    if (ROULETTE_WORDS.test(t)) {
+      const S3 = st(), ok = doseIds().filter((id) => {
+        const B = BOOK[id];
+        return !B.instant && !B.optIn && !S3.off[id] && !B.lscgOnly && !(B.lscg && lscgPresent());
+      });
+      if (ok.length) return [{ id: ok[Math.floor(Math.random() * ok.length)], x: list[0] ? list[0].x : 1, roulette: true }];
+    }
+    return list;
+  }
+  var holeOfGear = (item) => {
+    const g = String(item && item.Asset && item.Asset.Group && item.Asset.Group.Name || "");
+    return g === "ItemVulva" ? "vulva" : g === "ItemButt" ? "butt" : /^ItemMouth/.test(g) ? "mouth" : /^ItemNipples/.test(g) || g === "ItemBreast" ? "nips" : "";
+  };
+  var crafterOf = (item) => {
+    const n = item && item.Craft && Number(item.Craft.MemberNumber);
+    return Number.isInteger(n) && n > 0 ? n : 0;
+  };
   var me8 = () => W13.Player && W13.Player.MemberNumber || 0;
-  var charOf5 = (mn) => (W13.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
-  var send = (type, data, to) => {
-    try {
-      if (typeof W13.ServerSend === "function") W13.ServerSend("ChatRoomChat", makeMsg(type, data, to));
-      return true;
-    } catch (e) {
-      return false;
-    }
-  };
-  var on = (kind) => !!(st().parasites && st().parasites[kind]);
-  var usable = (id) => {
+  var okFrom2 = (by) => !by || by === me8() || allowed(by);
+  var keyOf2 = (item) => (item.Asset && item.Asset.Group ? item.Asset.Group.Name : "?") + ":" + (item.Craft && item.Craft.Name || "");
+  function ours3(id, p) {
     const B = BOOK[id];
-    return !!B && !B.instant && !B.lscgOnly && !(B.lscg && lscgPresent()) && !st().off[id];
-  };
-  function strainOf(text3) {
-    const ids = dosesIn(text3).map((d) => d.id).filter((id) => usable(id));
-    return ids.length ? ids.slice(0, 4) : DEFAULT_STRAIN.filter(usable);
+    return !!B && !(farmHas(id, p) && botHere()) && !(B.lscg && lscgPresent()) && !B.lscgOnly && !st().off[id];
   }
-  var mine2 = () => st().para || (st().para = {});
-  var line2 = (kind, which, v) => {
-    const L = LINES.para && LINES.para[kind] && LINES.para[kind][which];
-    return L && L.length ? fill(pick(L), v).replace(/%k/g, KINDS[kind].label.toLowerCase()) : "";
-  };
-  function latch(kind, o) {
-    const K3 = KINDS[kind];
-    if (!K3 || !on(kind)) return false;
-    if (o.by && o.by !== me8() && !allowed(o.by)) return false;
-    const P = mine2();
-    if (P[kind]) return false;
-    const now = Date.now();
-    P[kind] = {
-      by: o.by || 0,
-      name: String(o.name || "").slice(0, 30),
-      since: now,
-      until: K3.worn ? 0 : now + K3.hours * HOUR5,
-      strain: (o.strain || DEFAULT_STRAIN).filter((id) => BOOK[id]).slice(0, 4),
-      fed: now,
-      stage: 0,
-      n: 0,
-      eggs: 0,
-      next: now + (K3.every || 30) * MIN9,
-      horny: Math.max(0, Math.min(2, Math.round(Number(o.horny) || 0)))
-    };
-    save();
-    action(line2(kind, "latch", { by: P[kind].name || "somebody" }));
-    return true;
-  }
-  function letGo(kind, why) {
-    const P = mine2();
-    if (!P[kind]) return false;
-    delete P[kind];
-    save();
-    if (why !== "quiet") {
-      const l = line2(kind, why === "starved" ? "starved" : "off");
-      if (l) local(l);
-    }
-    return true;
-  }
-  function wornParasites() {
+  function wornGear() {
     const P = W13.Player, out = [];
     if (!P || !Array.isArray(P.Appearance)) return out;
     for (const item of P.Appearance) {
       if (!item || !item.Craft) continue;
       const text3 = craftText(item);
-      const kinds = kindIds().filter((kind) => KINDS[kind].words.test(text3)), own = kinds.filter((k) => k !== "lips");
-      for (const kind of own.length ? own : kinds) out.push({ kind, item, text: text3, by: Number(item.Craft.MemberNumber) || 0, name: String(item.Craft.MemberName || "") });
+      if (!text3) continue;
+      const list = dosesOf(text3).filter((d) => ours3(d.id, d.p));
+      const onNips2 = /^ItemNipples/.test(String(item.Asset && item.Asset.Group && item.Asset.Group.Name));
+      if (onNips2 && NIP_DILATE.test(text3) && !list.some((d) => d.id === "dilator") && ours3("dilator")) list.push({ id: "dilator", x: stackOf(text3) });
+      const roulette = ROULETTE_WORDS.test(text3);
+      if (!list.length && !roulette) continue;
+      const trig = Object.keys(TRIGGERS).filter((k) => TRIGGERS[k].test(text3));
+      const nipGear = onNips2 && list.some((d) => d.id === "dilator");
+      const drip0 = nipGear || DRIP_WORDS.test(text3) && !(lscgPresent() && LSCG_SOAKED.test(text3) && !/\bdrip|\biv\b/.test(text3));
+      const once = list.length > 0 && list.every((d) => BOOK[d.id] && BOOK[d.id].instant);
+      const drip = drip0 && !once, inject = INJECT_WORDS.test(text3) || drip0 && once;
+      if (!drip && !inject && !trig.length) continue;
+      const every = EVERY.exec(text3);
+      out.push({
+        item,
+        key: keyOf2(item),
+        text: text3,
+        list,
+        by: crafterOf(item),
+        nm: item.Craft && item.Craft.MemberName ? String(item.Craft.MemberName) : "",
+        hole: holeOfGear(item),
+        drip,
+        inject,
+        trig,
+        roulette,
+        every: Math.max(5, Math.min(240, every ? Number(every[1]) : INJECT_EVERY)),
+        gloss: GLOSS_WORDS.test(text3)
+      });
     }
     return out;
   }
-  function paraTick() {
-    const now = Date.now(), P = mine2(), worn = wornParasites();
-    if ((st().wornPause || 0) <= now) {
-      for (const w of worn) if (!P[w.kind] && on(w.kind)) latch(w.kind, { by: w.by, name: w.name, strain: strainOf(w.text), horny: hornyOf(w.text) });
-    }
-    if (P.moss && active("letdown")) P.moss.fed = now;
-    for (const kind of ["vine", "mouth"]) if (P[kind] && !worn.some((w) => w.kind === kind)) letGo(kind, "off");
-    for (const [kind, p] of Object.entries(P)) {
-      const K3 = KINDS[kind];
-      if (!K3) {
-        delete P[kind];
-        continue;
-      }
-      if (p.until && now > p.until) {
-        letGo(kind, "done");
-        continue;
-      }
-      if (K3.starve && now - p.fed > K3.starve * HOUR5) {
-        letGo(kind, "starved");
-        continue;
-      }
-      if (!K3.every || now < p.next) continue;
-      p.next = now + K3.every * MIN9 / (p.horny ? 2 : 1);
-      if (!inRoom()) continue;
-      if (kind === "lips") {
-        const id = p.strain[p.n++ % Math.max(1, p.strain.length)] || "needy";
-        give(id, { by: p.by, line: fill(line2("lips", "feed"), { dose: (BOOK[id] || {}).label || id }) });
-        local(line2("lips", "crave"));
-      }
-      if (kind === "moss") give("letdown", { by: p.by, line: line2("moss", "feed") });
-      if (kind === "brood") {
-        p.eggs = Math.min(5, (p.eggs || 0) + 1);
-        local(fill(line2("brood", "lay"), {}).replace(/%n/g, String(p.eggs)));
-      }
-      save();
-    }
+  var told3 = {};
+  function notAllowed(g) {
+    if (Date.now() - (told3[g.key] || 0) < 36e5) return;
+    told3[g.key] = Date.now();
+    local(fill(NOTES.notListed, { by: nameOf(g.by) || "#" + g.by, dose: itemName(g.item) }));
   }
-  function paraClimax() {
-    const P = mine2(), now = Date.now();
-    if (P.latex) {
-      P.latex.fed = now;
-      P.latex.until = Math.min(P.latex.since + 72 * HOUR5, Math.max(P.latex.until, now + KINDS.latex.hours * HOUR5));
-      give("hairtrigger", { by: P.latex.by, mins: 30, upto: true, quiet: active("hairtrigger"), line: line2("latex", "feed") });
-    }
-    if (P.nestling) {
-      const n = P.nestling;
-      n.fed = now;
-      if (n.stage < KINDS.nestling.stages) {
-        n.stage++;
-        give("fillout", { by: n.by, p: "belly", x: n.stage, mins: 60, line: line2("nestling", "grow").replace(/%n/g, String(n.stage)) });
-      } else give("fillout", { by: n.by, p: "belly", x: n.stage, mins: 60, upto: true, quiet: true });
-    }
-    save();
-  }
-  function nipsFed(from, kind) {
-    const p = mine2().nips;
-    if (!p) return false;
+  var itemName = (it) => it && it.Craft && it.Craft.Name || it && it.Asset && (it.Asset.Description || it.Asset.Name) || "gear";
+  var paused3 = () => (st().wornPause || 0) > Date.now();
+  var lastShot = {};
+  function wornTick() {
+    if (paused3()) return;
     const now = Date.now();
-    p.fed = now;
-    p.n = (p.n || 0) + 1;
-    p.until = Math.min(p.since + 72 * HOUR5, Math.max(p.until || 0, now + KINDS.nips.hours * HOUR5));
-    if (now - (p.gave || 0) > 10 * MIN9 && inRoom()) {
-      p.gave = now;
-      const id = p.strain[(p.n - 1) % Math.max(1, p.strain.length)] || "needy";
-      give(id, { by: p.by, line: fill(line2("nips", "feed"), { dose: (BOOK[id] || {}).label || id }) });
+    for (const g of wornGear()) {
+      if (!okFrom2(g.by)) {
+        notAllowed(g);
+        continue;
+      }
+      if (g.drip) for (const d of g.list) {
+        if (d.id === "stretch") {
+          if (capHold(d.p, d.x, DRIP_MINS)) action(fill(pick(LINES.worn.drip), { dose: BOOK.stretch.label }).replace(/%g/g, itemName(g.item)));
+          continue;
+        }
+        if (BOOK[d.id] && BOOK[d.id].instant) continue;
+        const was = active(d.id);
+        if (was && leftMs(d.id) > (DRIP_MINS - 2) * MIN9) continue;
+        const r = give(d.id, { by: g.by, x: d.x, p: d.p, mins: DRIP_MINS, upto: true, quiet: was, line: was ? void 0 : fill(pick(LINES.worn.drip), { dose: BOOK[d.id].label }).replace(/%g/g, itemName(g.item)) });
+        if (!r.ok && r.why === "off") continue;
+      }
+      if (g.inject) {
+        const last = lastShot[g.key] || 0;
+        if (!last) {
+          lastShot[g.key] = now;
+          continue;
+        }
+        if (now - last < g.every * MIN9) continue;
+        lastShot[g.key] = now;
+        const list = g.roulette ? dosesOf(g.text).filter((d) => ours3(d.id)) : g.list;
+        for (const d of list) {
+          if (isLater(g.text)) queue(d.id, { by: g.by, x: d.x, p: d.p });
+          else give(d.id, { by: g.by, x: d.x, p: d.p, line: fill(pick(LINES.worn.inject), { dose: BOOK[d.id].label }).replace(/%g/g, itemName(g.item)), via: "gear", g: itemName(g.item), nm: g.nm, hole: g.hole });
+        }
+      }
     }
-    if (p.n === 3) local(line2("nips", "wider"));
-    save();
-    return true;
+    const on2 = new Set(wornGear().map((g) => g.key));
+    for (const k of Object.keys(lastShot)) if (!on2.has(k)) delete lastShot[k];
   }
-  var suckledAt = {};
-  function paraSuckled(from) {
-    const p = mine2().nips;
-    if (!p || !from || from === me8() || Date.now() - (suckledAt[from] || 0) < 10 * MIN9) return false;
-    suckledAt[from] = Date.now();
-    send("dispPara", { kind: "nips", strain: p.strain, by: p.by || me8(), name: myName() }, from);
-    return true;
-  }
-  function paraKissGiven(to) {
-    const P = mine2();
-    if (!to || to === me8()) return;
-    if (P.lips) send("dispPara", { kind: "lips", strain: P.lips.strain, by: P.lips.by || me8(), name: myName(), horny: P.lips.horny || 0 }, to);
-    if (P.brood && P.brood.eggs > 0) {
-      P.brood.eggs--;
-      save();
-      send("dispPara", { kind: "lips", strain: P.brood.strain, by: me8(), name: myName(), brood: true }, to);
-      local(line2("brood", "pass").replace(/%b/g, nameOf(to)));
+  var lastTrig = {};
+  function trigger(kind, from) {
+    if (paused3()) return 0;
+    let n = 0;
+    for (const g of wornGear()) {
+      if (!g.trig.includes(kind)) continue;
+      if (!okFrom2(g.by)) {
+        notAllowed(g);
+        continue;
+      }
+      const k = g.key + "|" + kind;
+      if (Date.now() - (lastTrig[k] || 0) < TRIGGER_GAP) continue;
+      lastTrig[k] = Date.now();
+      const list = g.roulette ? dosesOf(g.text).filter((d) => ours3(d.id)) : g.list;
+      for (const d of list) {
+        const r = give(d.id, { by: g.by, x: d.x, p: d.p, line: fill(pick(LINES.worn[kind] || LINES.worn.inject), { dose: BOOK[d.id].label, by: from ? nameOf(from) : "somebody" }).replace(/%g/g, itemName(g.item)), via: "gear", g: itemName(g.item), nm: g.nm, hole: g.hole });
+        if (r.ok) n++;
+      }
     }
+    return n;
   }
-  function onPara(from, m) {
-    const kind = String(m.kind || "");
-    if (!KINDS[kind] || KINDS[kind].worn) return;
-    if (!on(kind) || !allowed(from)) return;
-    const strain = Array.isArray(m.strain) ? m.strain.filter((id) => typeof id === "string" && BOOK[id]) : DEFAULT_STRAIN;
-    latch(kind, { by: from, name: nameOf(from), strain, horny: m.horny });
-  }
-  function vineOk(X, Y) {
-    const p = mine2().vine;
-    if (!p) return true;
-    const C2 = charOf5(p.by), pos = C2 && C2.MapData && C2.MapData.Pos;
-    if (!pos || typeof pos.X !== "number") return true;
-    return Math.max(Math.abs(X - pos.X), Math.abs(Y - pos.Y)) <= KINDS.vine.tiles;
-  }
-  var vineTold = 0;
-  var asked = null;
-  function onSay(from, m) {
-    const p = mine2().mouth;
-    if (!p || p.by !== from) return;
-    const text3 = String(m.text || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 300);
-    if (!text3 || /^[\/(\[]/.test(text3)) return;
-    if (st().mouthAuto === true) {
-      say3(text3);
-      send("dispSaid", { ok: true }, from);
-      return;
+  var glossAt = {};
+  function kissedBy(mn) {
+    const C2 = (W13.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
+    if (!C2 || !Array.isArray(C2.Appearance) || paused3()) return 0;
+    let n = 0;
+    for (const item of C2.Appearance) {
+      if (!item || !item.Craft) continue;
+      const text3 = craftText(item);
+      if (!GLOSS_WORDS.test(text3)) continue;
+      const by = crafterOf(item) || mn;
+      if (!allowed(by) && !allowed(mn)) {
+        local(fill(NOTES.notListed, { by: nameOf(mn), dose: itemName(item) }));
+        continue;
+      }
+      const k = mn + ":" + keyOf2(item);
+      if (Date.now() - (glossAt[k] || 0) < TRIGGER_GAP) continue;
+      glossAt[k] = Date.now();
+      for (const d of dosesOf(text3).filter((x) => ours3(x.id))) {
+        const r = give(d.id, { by: mn, x: d.x, p: d.p, line: fill(pick(LINES.worn.gloss), { dose: BOOK[d.id].label, by: nameOf(mn) }), sire: by, nm: item.Craft.MemberName ? String(item.Craft.MemberName) : "", via: "kiss" });
+        if (r.ok) n++;
+      }
     }
-    asked = { from, text: text3 };
-    local("\u{1F5E3}\uFE0F " + nameOf(from) + `'s mouthpiece wants you to say: "` + text3 + '"\nSay it: /dispensary say \xB7 let it pass: /dispensary nope');
+    return n;
   }
-  function say3(text3) {
+  var KISS = /^(Kiss|FrenchKiss|PoliteKiss|GaggedKiss|SiblingsCheekKiss|GagKiss)$/;
+  var TOUCH = /^(Caress|Grope|Pinch|Tickle|Rub|MassageHands|Pet|Cuddle|RubItem|TickleItem|SqueezeItem|RollItem|BrushItem|Lick|Nibble|Suck)$/;
+  var SPANK = /^(Spank|Slap|SpankItem)$/;
+  function onActivity3(name, from) {
+    if (!name || from === me8()) return;
+    if (KISS.test(name)) {
+      trigger("kissed", from);
+      kissedBy(from);
+    } else if (SPANK.test(name)) {
+      trigger("spanked", from);
+      trigger("touched", from);
+    } else if (TOUCH.test(name)) trigger("touched", from);
+  }
+  function initWorn(mod2) {
     try {
-      W13.ServerSend("ChatRoomChat", { Content: text3, Type: "Chat" });
-    } catch (e) {
-    }
-  }
-  function sayAsked(yes) {
-    if (!asked) return false;
-    const a = asked;
-    asked = null;
-    if (yes) say3(a.text);
-    send("dispSaid", { ok: !!yes }, a.from);
-    return true;
-  }
-  function mouthSend(to, text3) {
-    return send("dispSay", { text: String(text3).slice(0, 300) }, to);
-  }
-  function initParasites(mod2) {
-    try {
-      mod2.hookFunction("ActivityOrgasmStart", 3, (args, next2) => {
+      mod2.hookFunction("ActivityOrgasmStart", 4, (args, next2) => {
         try {
           const C2 = args[0];
-          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer()) setTimeout(() => paraClimax(), 600);
+          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer()) setTimeout(() => trigger("climax"), 500);
         } catch (e) {
         }
         return next2(args);
       });
     } catch (e) {
+      console.warn("[Dispensary] gear can't feel you cum:", e);
     }
-    try {
-      mod2.hookFunction("ChatRoomMapViewCanEnterTile", 2, (args, next2) => {
-        const t = next2(args);
-        try {
-          if (t > 0 && !vineOk(args[0], args[1])) {
-            if (Date.now() - vineTold > 2e4) {
-              vineTold = Date.now();
-              local(line2("vine", "tug"));
-            }
-            return 0;
-          }
-        } catch (e) {
-        }
-        return t;
-      });
-    } catch (e) {
-      console.warn("[Dispensary] the leash vine can't hold you:", e);
-    }
-    try {
-      mod2.hookFunction("ChatRoomMessage", 11, (args, next2) => {
-        try {
-          const data = args[0];
-          if (data && data.Type === "Hidden" && typeof data.Sender === "number" && data.Sender !== me8()) {
-            const m = readMsg(data);
-            if (m && m.type === "dispPara") onPara(data.Sender, m);
-            else if (m && m.type === "dispSay") onSay(data.Sender, m);
-            else if (m && m.type === "dispSaid") local(nameOf(data.Sender) + (m.ok ? " said it." : " let it pass."));
-          }
-        } catch (e) {
-          console.warn("[Dispensary] parasites:", e);
-        }
-        return next2(args);
-      });
-    } catch (e) {
-      console.warn("[Dispensary] parasites can't hear:", e);
-    }
+  }
+  function wornReset() {
+    for (const o of [lastShot, lastTrig, glossAt, told3]) for (const k of Object.keys(o)) delete o[k];
   }
 
   // dispensary/src/needle.js
@@ -13754,7 +14019,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
           if (data && data.Type === "Activity" && P && typeof data.Sender === "number") {
             const sender = charOf6(data.Sender) || (data.Sender === P.MemberNumber ? P : null), f = factsOf(data, sender);
             if (/^(Inject|SipItem|EatItem)$/.test(f.name || "") && f.target === P.MemberNumber && sender) onNeedle(data.Sender, handOf(sender), f.name);
-            if (f.target === P.MemberNumber && data.Sender !== P.MemberNumber) onActivity(f.name, data.Sender);
+            if (f.target === P.MemberNumber && data.Sender !== P.MemberNumber) onActivity3(f.name, data.Sender);
             if (data.Sender === P.MemberNumber && typeof f.target === "number" && f.target !== P.MemberNumber && /^(Kiss|FrenchKiss|PoliteKiss|GaggedKiss|SiblingsCheekKiss)$/.test(f.name || "")) paraKissGiven(f.target);
           }
         } catch (e) {
@@ -15277,6 +15542,30 @@ One of mods you are using is using an old version of SDK. It will work for now b
       keywords: ["breeder's scan", "womb scanner"],
       desc: "Somebody on your list runs it over your belly, and the room hears what's in there: how many, whose, how close you are, a clutch of eggs, or just how much seed's waitin' to take, and whether you're ripe. A needle with it, or hold it while you touch their belly."
     },
+    // ── Dec 2 (Laynie: "add some more cum capacity boosting items in the dispensary, following the ml, l, or gallons and
+    // dosing multipliers"): room in your belly, as much as the bottle says. seed.js keeps it; shared/capacity.js reads it ──
+    capacity: {
+      label: "Capacity Serum",
+      icon: "\u{1FAD9}",
+      mins: 0,
+      color: "#c9b8e8",
+      farm: true,
+      instant: true,
+      words: DOSE_WORDS.capacity,
+      keywords: ["capacity serum", "capacity shot"],
+      desc: `Room in your belly for good, as much as the bottle says: "Capacity Serum 2 L", "stretches her half a gallon". 250 mL if it doesn't say; x2 to x5 multiplies it, up to 50 L. More room means more seed stays in before it spills, and your drawn belly looks less full with the same load. Off the farm your Dispensary hands it to the farm girl with your loads; on the farm it's hers.`
+    },
+    stretch: {
+      label: "Stretch Tonic",
+      icon: "\u{1F388}",
+      mins: 0,
+      color: "#e8b8d8",
+      farm: true,
+      instant: true,
+      words: DOSE_WORDS.stretch,
+      keywords: ["stretch tonic", "belly tonic", "bloat draught"],
+      desc: "Room in your belly for an hour, as much as the bottle says (a litre if it doesn't), times its x. Another while it's in adds on and starts the hour again; on a drip it holds as long as it's in. When it wears off, whatever doesn't fit any more comes spillin' out, unless a seal or a plug keeps it in."
+    },
     seed: {
       label: "Seed",
       icon: "\u{1F4A6}",
@@ -15361,6 +15650,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return "";
     }
     if (id === "seed") return seedEncode(seedAmounts(t));
+    if (id === "capacity" || id === "stretch") return String(capAmount(t, id === "stretch" ? CAP_TONIC_ML : CAP_PERM_ML));
     if (id === "balm") {
       const hs = [/\b(pussy|cunt|vulva|slit|cooch)\b/.test(t) && "vulva", /\b(ass|butt|bum|asshole|backdoor)\b/.test(t) && "butt", /\b(throat|gag[\s_-]*reflex)\b/.test(t) && "throat"].filter(Boolean);
       const which = /\b(virgin\w*|holes|every[\s_-]*hole|all[\s_-]*over)\b/.test(t) || hs.length > 1 ? "holes" : hs[0] || "";
@@ -15440,7 +15730,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!B) return { ok: false, why: "unknown" };
     if (S3.off[id]) return { ok: false, why: "off" };
     if (B.optIn && !S3[B.optIn]) return { ok: false, why: "off" };
-    if (B.instant) return B.grow ? grow(id, o) : id === "balm" ? balm(o) : id === "gape" ? gape(o) : id === "seed" ? seedGive(o) : id === "quicken" ? quicken(o.x, o.quiet) : id === "scan" ? scan(o.by) : purge(o);
+    if (B.instant) return B.grow ? grow(id, o) : id === "balm" ? balm(o) : id === "gape" ? gape(o) : id === "seed" ? seedGive(o) : id === "capacity" || id === "stretch" ? capGive(id, o) : id === "quicken" ? quicken(o.x, o.quiet) : id === "scan" ? scan(o.by) : purge(o);
     if (B.lscg && lscgPresent()) return { ok: false, why: "lscg" };
     if (B.lscgOnly) return { ok: false, why: "nolscg" };
     const now = Date.now(), x = Math.max(1, Math.min(5, Math.round(Number(o.x) || 1)));
@@ -15609,11 +15899,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
     } catch (e) {
     }
   }
-  var xOf = (id) => st().doses[id] && st().doses[id].x || 1;
+  var xOf2 = (id) => st().doses[id] && st().doses[id].x || 1;
   var felt = {};
   var FLUSHED = ["needy", "heat", "rut", "letdown"];
   var xOfDose = (id) => st().doses[id] && st().doses[id].x || 1;
-  var leak2 = () => tellPage4({ type: "leak", mess: "milk", areas: ["chest"], amount: Math.min(2, 0.5 + 0.25 * xOf("letdown")) });
+  var leak2 = () => tellPage4({ type: "leak", mess: "milk", areas: ["chest"], amount: Math.min(2, 0.5 + 0.25 * xOf2("letdown")) });
   function start(id) {
     if (id === "sedative") face("Eyes", "Dazed", 180);
     if (FLUSHED.includes(id)) face("Blush", id === "letdown" ? "Low" : "Medium", 120);
@@ -15639,7 +15929,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       face("Eyes", "Dazed", 180);
     }
     if (id === "needy") {
-      const A = meter2(), cap = Math.min(92, 60 + 10 * xOf(id));
+      const A = meter2(), cap = Math.min(92, 60 + 10 * xOf2(id));
       if (A && (Number(A.Progress) || 0) < cap) setArousal((Number(A.Progress) || 0) + 2);
       if (now - f.face > 2 * MIN10) {
         f.face = now;
@@ -15647,7 +15937,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }
     if (id === "heat") {
-      const A = meter2(), floor = Math.min(70, 25 + 15 * xOf(id));
+      const A = meter2(), floor = Math.min(70, 25 + 15 * xOf2(id));
       if (A && (Number(A.Progress) || 0) < floor) setArousal(floor);
       if (now - f.face > 2 * MIN10) {
         f.face = now;
@@ -15655,7 +15945,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }
     if (id === "rut") {
-      const A = meter2(), floor = Math.min(60, 20 + 10 * xOf(id));
+      const A = meter2(), floor = Math.min(60, 20 + 10 * xOf2(id));
       if (A && (Number(A.Progress) || 0) < floor) setArousal(floor);
       if (now - f.face > 2 * MIN10) {
         f.face = now;
@@ -15764,7 +16054,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         try {
           const C2 = args[0];
           if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && active("rut")) {
-            const back = Math.min(80, 40 + 8 * xOf("rut"));
+            const back = Math.min(80, 40 + 8 * xOf2("rut"));
             if ((Number(args[1]) || 0) < back) {
               args = [args[0], back].concat(args.slice(2));
               feltOnce("rut", "again", MIN10);
@@ -15845,7 +16135,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!gdef) return false;
     const EXT = extAll() || {};
     let added = 0;
-    for (const T of TOYS) {
+    for (const T of TOYS2) {
       if ((G.Asset || []).some((a) => a && a.Name === T.id)) continue;
       const og = defs.find((g) => g && g.Group === T.from[0]), orig = og && Array.isArray(og.Asset) ? og.Asset.find((a) => a && (a.Name || a) === T.from[1]) : null;
       const x = extOf(T);
@@ -15861,7 +16151,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }
     describe2();
-    return added > 0 || TOYS.every((T) => (G.Asset || []).some((a) => a && a.Name === T.id));
+    return added > 0 || TOYS2.every((T) => (G.Asset || []).some((a) => a && a.Name === T.id));
   }
   var SHUT = "PrerequisiteFarmNipsShut";
   var SHUT_TEXT = "Those nipples aren't open. A Nipple Dilator, the nipple leeches or /dispensary nips open opens them up first.";
@@ -15916,7 +16206,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       try {
         const C2 = asking || args[0];
         if (!C2) return "FarmNipsShut";
-        if (toyIn(C2)) return "";
+        if (toyIn2(C2)) return "";
         const n = typeof C2.IsPlayer === "function" && C2.IsPlayer() ? deps2.nipsOpen() : C2.MemberNumber ? deps2.openOf(C2.MemberNumber) : 0;
         return n > 0 ? "" : "FarmNipsShut";
       } catch (e) {
@@ -16371,6 +16661,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       holes: 1,
       seed: 1,
       breed: 1,
+      belly: 1,
       nips: nipsOpen(),
       ...carryHello()
     })) return false;
@@ -16852,7 +17143,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // dispensary/src/speech.js
-  var xOf2 = (id) => st().doses[id] && st().doses[id].x || 1;
+  var xOf3 = (id) => st().doses[id] && st().doses[id].x || 1;
   var GIGGLES = ["hehe", "*giggle*", "hee", "*snrk*", "ahaha", "*giggles*"];
   var pickOf2 = (a) => a[Math.floor(Math.random() * a.length)];
   function sprinkle(text3, bits, every) {
@@ -16873,12 +17164,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function dosedSpeech(text3) {
     let t = String(text3);
-    if (active("moo")) t = mooify(t, st().species || st().speciesFarm || "cow", Math.min(0.9, 0.4 + 0.1 * xOf2("moo")));
-    if (active("tongue")) t = tongueSpeak(t, tongueAnimal(partOf("tongue")), xOf2("tongue"));
+    if (active("moo")) t = mooify(t, st().species || st().speciesFarm || "cow", Math.min(0.9, 0.4 + 0.1 * xOf3("moo")));
+    if (active("tongue")) t = tongueSpeak(t, tongueAnimal(partOf("tongue")), xOf3("tongue"));
     if (active("hiccup")) t = sprinkle(t, ["*hic*", "*hic!*", "\u2014hic\u2014"], 4);
     if (active("feather")) t = sprinkle(t, GIGGLES, 5);
-    if (active("airhead")) t = airhead(t, xOf2("airhead"));
-    if (active("babble")) t = babble(t, xOf2("babble"));
+    if (active("airhead")) t = airhead(t, xOf3("airhead"));
+    if (active("babble")) t = babble(t, xOf3("babble"));
     return t;
   }
   var touched = () => ["moo", "tongue", "hiccup", "feather", "airhead", "babble"].some(active);
@@ -17077,12 +17368,16 @@ TOYS THAT ACT ON THEIR OWN \xB7 crafted words on what you wear
       wearin' it hits the edge, it pumps its crafter's seed into
       whoever it's in, crafter there or not, every 2 minutes held
       at the edge. Their breedin' switches say if it can take.
-      Say how much on it: "300 ml".
+      Say how much on it: "300 ml". Its crafter's own seed counts
+      in themselves too: their own strap-on can breed them.
     a cock type (canine, equine, feline, draconic), knotted, or a
       size word (huge, hyper, monster) on a dildo, machine or belt:
       the farm treats it as that cock, and big ones stretch you.
-  Capacity
-    stretching / capacity \xB7 +250 mL for good (up to 50 L)
+  Capacity \xB7 say how much in mL, L or gallons; x2 to x5 multiplies
+    capacity (Capacity Serum) \xB7 room for good, 250 mL if it doesn't
+      say: "Capacity Serum 2 L x3" is 6 L more (up to 50 L)
+    stretch tonic, belly tonic, bloat draught \xB7 room for an hour,
+      a litre if it doesn't say; another one adds on
     shrinking \xB7 \u2212500 mL, spills the extra (a Reducing Serum takes a size off instead)
   Sizes \xB7 a part plus a grow or shrink word, either order
     parts: breasts (tits, udder) \xB7 balls \xB7 cock (penis) \xB7 knot \xB7
@@ -17096,7 +17391,11 @@ TOYS THAT ACT ON THEIR OWN \xB7 crafted words on what you wear
 
 WORN ITEMS
   \u2022 lactation, virility, fertility \xB7 smaller boosts while worn
-  \u2022 capacity or stretching \xB7 +100 mL while worn
+  \u2022 capacity or stretching \xB7 room while it's on: as much as it
+    says, 100 mL if it doesn't, times its x
+  \u2022 belly trainer, womb trainer, capacity trainer, stomach
+    stretcher \xB7 room for good every 12 hours worn, as much as it
+    says (250 mL if it doesn't): "Belly Trainer 1 L x2"
   \u2022 stretcher, stretching, gaper, dilator or trainer in the vulva,
     butt or mouth slot \xB7 opens that hole a level right away, and
     trains it looser for good every 12 hours worn
@@ -17296,7 +17595,8 @@ GOOD TO KNOW
         "Craft a syringe, a baster, a drink or a bit of gear that says it carries seed: Insemination, Seed Syringe, Cum Shot, Breeding Baster, Cum Cocktail, or just filled with my seed. It's always the crafter's own seed, whoever's holdin' it.",
         "Say how much and where, in mL, litres or gallons: 500 ml pussy, 1 L ass, 2 gallons mouth, 50 ml nipples. Every hole fills them all, nipples too while they're open; both holes means pussy and ass.",
         "No hole written, and a needle puts it in their pussy, or their ass if they've no pussy. A drink or a kiss sends all of it down their throat. A hole with no amount gets a thick load.",
-        "A belly only holds so much: 200 mL to start, more with a capacity shot on the farm. The rest spills back out, down their thighs. Their tits hold a litre.",
+        "A belly only holds so much: 200 mL to start. The rest spills back out, down their thighs. Their tits hold a litre.",
+        "Make room, as much as you write on it, in mL, litres or gallons, times its x: a Capacity Serum for good (250 mL if it doesn't say, up to 50 L); a Stretch Tonic, Belly Tonic or Bloat Draught for an hour (a litre if it doesn't say), and when it wears off what doesn't fit spills; gear that says capacity while it's worn (100 mL); and a Belly Trainer, Womb Trainer or Capacity Trainer, worn, for good every 12 hours they've got it on (250 mL). On the farm or off it, the farm girl keeps the room for good.",
         "A Breeder's Seal is gear that says so: Breeder's Seal, Breeding Seal, Sire's Seal, Seed Lock or Cum Stopper. Worn in their pussy or ass, or as a belt over both, it keeps every drop in, however much, opens only for its maker's seed, and while it's in, only its maker's loads can catch.",
         "Take the seal out and most of what it held gushes out with it.",
         "Off the farm, what's in them drains slowly, faster from a looser hole, and drips down their thighs where the room can see. A plug or a seal holds it in.",
@@ -17317,6 +17617,9 @@ GOOD TO KNOW
         { name: "Cum Cocktail", desc: "my seed, 300 ml", note: "a glass to Sip to them: 300 mL down their throat", expect: ["seed"] },
         { name: "Breeder's Seal", note: "a plug: worn in their pussy or ass, it keeps your seed in and everybody else's out", expect: [] },
         { name: "Hungry Breeding Plug", desc: "150 ml", note: "horny gear that cums with them and leaves 150 mL of yours in them", expect: [] },
+        { name: "Capacity Serum 2 L x3", note: "six litres more room in their belly, for good", expect: ["capacity"] },
+        { name: "Stretch Tonic", desc: "half a gallon", note: "half a gallon more room for an hour: fill them fast", expect: ["stretch"] },
+        { name: "Belly Trainer", desc: "1 L", note: "a corset or a belt: a litre more room for good every 12 hours it's worn", expect: [] },
         { name: "Quickening Draught x2", note: "two days closer to due, and their belly swells with it", expect: ["quicken"] },
         { name: "Breeder's Scan", note: "a needle, or hold it and touch their belly: the room hears what's in there", expect: ["scan"] }
       ],
@@ -17511,6 +17814,7 @@ GOOD TO KNOW
           { what: "More seed words", words: ["breeding baster", "cum cocktail", "filled with my seed"], does: "your own seed, like the Seed dose", check: "dose:seed" },
           { what: "How much", words: ["500 ml", "1 L", "2 gallons"], does: "how much goes in; with no amount, a good thick load", check: "amount" },
           { what: "Where", words: ["pussy", "ass", "mouth", "nipples", "every hole", "both holes"], does: "which hole it fills", check: "hole" },
+          { what: "Room in the belly", words: ["capacity serum", "stretch tonic", "belly tonic", "bloat draught", "belly trainer", "womb trainer", "capacity trainer"], does: "more seed stays in before it spills: a Capacity Serum for good, a tonic for an hour, a trainer worn for good every 12 hours, as much as it says", check: "room" },
           { what: "Breeder's Seal", words: ["breeder's seal", "breeding seal", "sire's seal", "seed lock", "seed keeper", "cum stopper"], does: "worn in or over a hole: keeps every drop in, and only its maker's loads catch", check: "seal" },
           { what: "Seeded strap-on, on the farm", words: ["breeding", "seeding", "breeder"], does: "on a strap-on: when whoever wears it hits the edge, it pumps the crafter's seed into whoever it's in, crafter there or not. Their breedin' switches say if it can take; 300 ml on it says how much" }
         ] },
@@ -18356,7 +18660,7 @@ GOOD TO KNOW
         h("div", { class: "fd-muted" }, "Off the farm, a cock in you that cums (the game's own actions) leaves a real load: theirs, on your books and the farm girl's, where it can catch. A knotted one ties you on the map for its minutes. Only from somebody on your list; on her farm, her own scenes count it. Off to start."),
         ripeNow() ? h("div", { style: { marginTop: "4px" } }, "\u{1F338} You're ripe: any load in you takes twice as easy, these two days.") : null,
         tied() ? h("div", { style: { marginTop: "4px" } }, "\u{1F512} Knotted: tied fast for " + Math.max(1, Math.ceil((tied().until - Date.now()) / 6e4)) + " more minutes.") : null,
-        h("div", { style: { marginTop: "4px" } }, "\u{1F930} Your belly: " + I.pct + "% full \xB7 it holds " + amountSay(I.cap) + " before it spills" + (I.stage ? ", and it shows" : "")),
+        h("div", { style: { marginTop: "4px" } }, "\u{1F930} Your belly: " + I.pct + "% full \xB7 it holds " + amountSay(I.cap) + " before it spills" + (I.stage ? ", and it shows" : "") + (I.room && I.room.worn >= 1 ? " \xB7 " + amountSay(I.room.worn) + " of it from what you're wearin'" : "") + (I.room && I.room.tonic >= 1 ? " \xB7 " + amountSay(I.room.tonic) + " from a stretch tonic, " + Math.max(1, Math.ceil((I.room.until - Date.now()) / 6e4)) + " min left" : "") + (I.room && I.room.trainers ? " \xB7 a belly trainer on, " + I.room.trainH + "h toward its next stretch" : "")),
         I.loads ? h("div", { class: "fd-muted" }, "Loads you've taken: " + I.loads + ", " + amountSay(I.ml) + " all told" + (I.top.length ? " \xB7 most from " + I.top.slice(0, 3).map((t) => t.name + " (" + t.n + ")").join(", ") : "")) : null,
         h(
           "div",
@@ -19018,6 +19322,10 @@ GOOD TO KNOW
       gloss: (t) => GLOSS_WORDS.test(plainWords(t)),
       later: (t) => isLater(plainWords(t)),
       horny: (t) => hornyOf(plainWords(t)),
+      room: (t) => {
+        const k = capKinds(plainWords(t));
+        return k.perm || k.tonic || k.trainer;
+      },
       para: (t) => Object.keys(KINDS).filter((k) => KINDS[k].words.test(plainWords(t)))
     },
     give: (...a) => give(...a),

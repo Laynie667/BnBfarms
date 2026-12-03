@@ -23,6 +23,7 @@ import { initHoles, holesTick, holesNow, holesUsed, holesClimaxOf, holesBalm, ho
 import { HOLE_WORD, sizeWord, HOLE_SIZES } from "../../shared/holes.js";
 import { initSeed, seedTick, seedGive, seedInfo, seedBelly, seedState, seedReset, seedDrain, sealsNow, sendNow as seedSend } from "./seed.js";
 import { seedAmounts, seedPlan, amountSay } from "../../shared/seed.js";
+import { capKinds } from "../../shared/capacity.js";
 import { carryTick, carryInfo, carryReset, carryFeelNow, carryWelcome, labourTouch, bellyAll, scan as carryScan } from "./carry.js";
 import { seedOnCarry } from "./seed.js";
 import { iconsIds } from "./icons.js";
@@ -285,7 +286,7 @@ if (W.__FARMHAND_TEST__) W.__disp = { st: () => st(), dosesIn: (t) => dosesIn(t)
   book: () => Object.fromEntries(Object.entries(BOOK).map(([id, B]) => [id, { farm: !!B.farm, lscg: B.lscg || "", lscgOnly: !!B.lscgOnly, keywords: (B.keywords || []).slice() }])),
   phrases: { drip: (t) => DRIP_WORDS.test(plainWords(t)), inject: (t) => INJECT_WORDS.test(plainWords(t)), roulette: (t) => ROULETTE_WORDS.test(plainWords(t)), breeds: (t) => BREEDS.test(plainWords(t)),
     trig: (t) => Object.keys(TRIGGERS).filter((k) => TRIGGERS[k].test(plainWords(t))),   // (Every word, Nov 24: the test tries every gear word it lists)
-    gloss: (t) => GLOSS_WORDS.test(plainWords(t)), later: (t) => isLater(plainWords(t)), horny: (t) => hornyOf(plainWords(t)), para: (t) => Object.keys(KINDS).filter((k) => KINDS[k].words.test(plainWords(t))) }, give: (...a) => give(...a), tick: () => { tick(); laterTick(); tickHard(); }, setClock: (m) => setClock(m), active, leftMs, allowed: (mn) => allowed(mn), started: () => started,
+    gloss: (t) => GLOSS_WORDS.test(plainWords(t)), later: (t) => isLater(plainWords(t)), horny: (t) => hornyOf(plainWords(t)), room: (t) => { const k = capKinds(plainWords(t)); return k.perm || k.tonic || k.trainer; }, para: (t) => Object.keys(KINDS).filter((k) => KINDS[k].words.test(plainWords(t))) }, give: (...a) => give(...a), tick: () => { tick(); laterTick(); tickHard(); }, setClock: (m) => setClock(m), active, leftMs, allowed: (mn) => allowed(mn), started: () => started,
   lock: (d) => lock(d), hardOn: () => hardOn(), keyholders: () => keyholders(), dueAt: () => dueAt(),
   speech: (t) => dosedSpeech(t), screen: () => screenTick(),
   end: (id) => end(id, "quiet"), moment: (id) => moment(id), craving: () => craving(), craveNow: () => { craveSoon(); laterTick(); },

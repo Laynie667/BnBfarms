@@ -117,7 +117,7 @@
     const ids = (a) => Array.isArray(a) ? a.filter(x => typeof x === "string" && /^[a-z]{2,20}$/.test(x)).slice(0, 40) : [];
     dispMap().set(mn, { ver: String(m.ver || "?").slice(0, 20), farm: m.farm !== false, lscg: !!m.lscg,
                         off: Array.isArray(m.off) ? m.off.filter(x => typeof x === "string").slice(0, 40) : [], hard: m.hard === true, at: Date.now(),
-                        on: ids(m.on), crave: typeof m.crave === "string" && DISP_LABEL[m.crave] ? m.crave : "", holes: m.holes === 1, seed: m.seed === 1, breed: m.breed === 1 });   // (holes: it counts their hole trainin' · seed: their loads and seals, Nov 19)
+                        on: ids(m.on), crave: typeof m.crave === "string" && DISP_LABEL[m.crave] ? m.crave : "", holes: m.holes === 1, seed: m.seed === 1, breed: m.breed === 1, belly: m.belly === 1 });   // (holes: it counts their hole trainin' · seed: their loads and seals, Nov 19 · belly: their belly trainers, Dec 2)
     try { craveOffer(mn, dispMap().get(mn)); } catch(e){ warn("crave:", e); }
     if (m.breed === 1){ try { carryHello(mn, m); } catch(e){ warn("carry:", e); } }
     if (m.nips != null) nipsHeard(mn, m.nips);   // (Nov 19: their nipples, open or not, for the traps)   // (Nov 19: a birth or a layin' done away, for my books)
@@ -290,6 +290,8 @@
   }
   // their Dispensary does their trainers (and says so): I don't count a stretcher on them twice
   function dispHolesOn(mn){ const d = dispFor(mn); return !!(d && d.holes); }
+  // ...and their belly trainers (Dec 2): the room they make comes to me with their loads (onDispSeed)
+  function dispBellyOn(mn){ const d = dispFor(mn); return !!(d && d.belly); }
   if (W.__FARMHAND_TEST__) W.__dispHoleOp = (mn, o) => dispHoleOp(mn, o);
   /* SEED AND THE BREEDER'S SEAL (Nov 19; Laynie: "Definitely the insemination and breeders seal, and I would love if the
      crafter can specify how much it deposits in which every hole, nipples, ass, pussy, or mouth in ml, l, or gallons").
@@ -320,7 +322,10 @@
   // what's in them, and how much they hold (for their Dispensary's copy)
   function seedNumbers(mn){
     const r = rec(mn), p = r && r.prod; if (!p) return undefined;
-    return { held: { vulva: Math.round(p.held.vulva || 0), butt: Math.round(p.held.butt || 0), mouth: Math.round(p.held.mouth || 0) }, cap: Math.round(capacity(mn)), by: p.lastStud || 0, nm: p.lastStud ? sireName(p.lastStud) : "" };
+    // cap: all they hold here, now · capB: their own room, without the gear they've got on or a tonic (their Dispensary
+    // reads those itself, Dec 2) · capT: a Stretch Tonic's room and when it ends
+    const c = p.capTemp && p.capTemp.until > Date.now() ? { ml: Math.round(p.capTemp.ml), until: p.capTemp.until } : undefined;
+    return { held: { vulva: Math.round(p.held.vulva || 0), butt: Math.round(p.held.butt || 0), mouth: Math.round(p.held.mouth || 0) }, cap: Math.round(capacity(mn)), capB: Math.round(capBase(mn)), capT: c, by: p.lastStud || 0, nm: p.lastStud ? sireName(p.lastStud) : "" };
   }
   // one load, booked as its crafter's. Returns what came of it (null, or rollConception's "new"/"extra"/"more")
   function seedBook(mn, l, now){
@@ -385,12 +390,15 @@
     const r = rec(mn), id = Math.max(0, Math.floor(Number(m.id) || 0));
     const answer = (x) => enqueue(makeMsg("dispSeedOk", Object.assign({ id }, x), mn));
     if (!r){ answer({ none: "books" }); return; }
-    if (!r.breedable || limitBlocks(mn)){ answer({ none: "breedable" }); return; }
     const ep = typeof m.ep === "string" ? m.ep.slice(0, 16) : "";
     if (ep && ep !== r.dispSeedEp){ r.dispSeedEp = ep; r.dispSeedSeq = 0; }   // (a fresh Dispensary: its numbers start again)
-    if (id > (r.dispSeedSeq || 0) && Array.isArray(m.loads)){
+    // (Dec 2) room they made away, or with a belly trainer: a capacity shot's for good (once, by this number), a
+    // Stretch Tonic's for what's left of its hour. Not breedin', so it counts whether they're breedable or not.
+    if (id > (r.dispSeedSeq || 0)){ try { capFromDisp(mn, m); } catch(e){ warn("capacity:", e); } }
+    if (!r.breedable || limitBlocks(mn)){ if (id > (r.dispSeedSeq || 0)){ r.dispSeedSeq = id; saveLedger(); } answer({ none: "breedable", capB: Math.round(capBase(mn)) }); return; }
+    if (id > (r.dispSeedSeq || 0)){
       r.dispSeedSeq = id;
-      const loads = m.loads.slice(0, 30).filter(l => l && typeof l === "object"), p = prodOf(mn), now = Date.now();
+      const loads = (Array.isArray(m.loads) ? m.loads : []).slice(0, 30).filter(l => l && typeof l === "object"), p = prodOf(mn), now = Date.now();
       // none of these landed here: their Dispensary's count of what's in them is the truer one
       if (!loads.some(l => l.here) && m.held && typeof m.held === "object")
         for (const h of HOLES){ const v = Math.max(0, Math.min(CFG.PROD.MAX_CAPACITY, Number(m.held[h]) || 0)); if (v > (p.held[h] || 0)) p.held[h] = v; }
@@ -399,6 +407,17 @@
       saveLedger(); try { syncCompanions(true); } catch(e){ /* fine */ }
     }
     answer({ seed: seedNumbers(mn), carry: dispFor(mn) && dispFor(mn).breed ? carryWire(mn) : undefined });
+  }
+  // their Dispensary's room: m.cap (mL for good) · m.capT { ml, until } (a tonic still in them)
+  function capFromDisp(mn, m){
+    const add = Math.max(0, Math.min(CFG.PROD.MAX_CAPACITY, Math.round(Number(m.cap) || 0)));
+    if (add >= 1){ const got = capGrow(mn, add); audit(mn, "CAPACITY", "+" + Math.round(got) + " from their Dispensary"); }
+    const t = m.capT && typeof m.capT === "object" ? m.capT : null, now = Date.now();
+    if (t){
+      const tml = Math.max(0, Math.min(CFG.PROD.MAX_CAPACITY, Math.round(Number(t.ml) || 0))), until = Math.min(Number(t.until) || 0, now + 6 * 3600000);
+      const p = prodOf(mn), c = p.capTemp, live = c && c.until > now;
+      if (tml >= 1 && until > now) p.capTemp = { ml: Math.max(live ? c.ml : 0, tml), until: Math.max(live ? c.until : 0, until) };   // (the same tonic, told again: not twice the room)
+    }
   }
   // a seal they had in has come out: most of what it held gushes out (they're told by their Dispensary, if they run
   // one; otherwise I say it)

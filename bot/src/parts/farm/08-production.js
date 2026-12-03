@@ -107,6 +107,10 @@
   }
   function tagsIn(text){
     text = String(text || "").toLowerCase().replace(everyOf(DOSE_WORDS.reducing), " ");   // (a Reducing Serum is a size off, not my hold-less shot)
+    // (Dec 2) a Stretch Tonic is room for an hour, and a belly trainer is worn gear that makes room every 12 hours:
+    // neither is my capacity shot, though they say "stretching" and "capacity" (shared/capacity.js)
+    const tonic = DOSE_WORDS.stretch.test(text);
+    text = text.replace(everyOf(DOSE_WORDS.stretch), " ").replace(everyOf(TRAINER_WORDS), " ");
     // size phrases ("udder reducing", "pussy stretching") come out first so they don't also count as plain "reducing"
     let flat = squash(partShots(text).rest);
     for (const d of Object.values(CFG.SIZE_TAGS)) for (const w of d.up.concat(d.down)) flat = flat.split(squash(w)).join(" ");
@@ -118,6 +122,7 @@
     for (const [tag, re] of Object.entries(CFG.TAG_RE || {})) if (re.test(plain)) out.add(tag);
     const low = String(text || "").toLowerCase();
     for (const [id, tag] of Object.entries(FARM_DOSE_TAG)) if (DOSE_WORDS[id] && DOSE_WORDS[id].test(low)) out.add(tag);
+    if (tonic) out.add("captemp");
     return out;
   }
   // a message that reaches them anywhere on the map: beep if we're friends, whisper otherwise
@@ -140,10 +145,29 @@
     p.hasPenis = C.Appearance.some(it => it && it.Asset && it.Asset.Group &&
                  it.Asset.Group.Name === "Pussy" && /penis/i.test(it.Asset.Name||""));
   }
+  // how much their belly holds: their own room (shots, trainers, perks, a symbiote's: capBase) plus what they're wearin'
+  // and a Stretch Tonic's hour (Dec 2: shared/capacity.js reads how much off each), never past CAP_CEIL
   function capacity(mn){
-    const p = prodOf(mn);
-    return CFG.PROD.BASE_CAPACITY + perkCap(mn) + (p ? p.capBonus : 0) + (wornTags(mn).has("capacity") ? CFG.PROD.WORN_CAPACITY : 0) + symbioteCap(mn);   // (a symbiote makes room: 10v4-symbiotes.js)
+    return Math.min(CFG.PROD.CAP_CEIL, capBase(mn) + wornCap(mn) + capTempOf(mn));
   }
+  function capBase(mn){
+    const p = prodOf(mn);
+    return CFG.PROD.BASE_CAPACITY + perkCap(mn) + (p ? p.capBonus : 0) + symbioteCap(mn);   // (a symbiote makes room: 10v4-symbiotes.js)
+  }
+  // a Stretch Tonic's room, while its hour lasts
+  function capTempOf(mn){ const p = prodOf(mn), c = p && p.capTemp; return c && c.until > Date.now() ? Math.max(0, Number(c.ml) || 0) : 0; }
+  // worn gear that says capacity: as much as it says while it's on (100 mL if it doesn't), times its x. Not a needle, a
+  // drip, an injector or a trigger: those dose it (10ur-shots-more.js). And the belly trainers they've got on.
+  const capWornCache = new Map();
+  function capGear(mn){
+    const hit = capWornCache.get(mn), now = Date.now();
+    if (hit && now - hit.t < 5000) return hit.v;
+    const C = charFor(mn);
+    const v = C ? capWorn(C.Appearance, craftText, shotTimes, (it, text) => !tagsIn(text).has("capacity") && !capKinds(text).trainer || isDrip(text) || isInjector(text) || triggerOf(text).length > 0)
+                : { worn: 0, trainers: [] };
+    capWornCache.set(mn, { t: now, v }); return v;
+  }
+  function wornCap(mn){ return capGear(mn).worn; }
   // futa make milk and semen, and can breed and be bred
   // their ?gender says first: a male or a femboy has a cock and no pussy whatever the game's wardrobe shows (Oct 12:
   // a male with nothin' drawn between his legs was bein' told about his pussy)
@@ -677,6 +701,63 @@
     return gradeLetter(last.reduce((a,b)=>a+b,0)/last.length + perkGrade(mn));   // (Heavy Udders III+: 10us-feats.js)
   }
 
+  /* ROOM IN THE BELLY (Dec 2; Laynie: "add some more cum capacity boosting items in the dispensary, following the ml, l,
+     or gallons and dosing multipliers"). The amounts are read off the gear (shared/capacity.js); x2 to x5 multiplies.
+     A capacity shot makes room for good (applyShot, 09-roleplay.js), a Stretch Tonic for an hour, worn capacity gear
+     while it's on (capacity(), above), and a belly trainer for good every 12 hours worn (here). */
+  // room for good: up to MAX_CAPACITY of their own. Returns how much it really grew
+  function capGrow(mn, add){
+    const p = prodOf(mn), b = p.capBonus || 0, top = CFG.PROD.MAX_CAPACITY - CFG.PROD.BASE_CAPACITY;
+    p.capBonus = Math.max(b, Math.min(top, b + Math.max(0, Number(add) || 0)));
+    return p.capBonus - b;
+  }
+  // a Stretch Tonic: its room for an hour, on top of any still in them (and the hour starts again)
+  function capTonic(mn, add, until){
+    const p = prodOf(mn), c = p.capTemp, now = Date.now(), live = c && c.until > now;
+    p.capTemp = { ml: Math.min(CFG.PROD.MAX_CAPACITY, (live ? c.ml : 0) + Math.max(0, Number(add) || 0)), until: Math.max(live ? c.until : 0, until || now + CFG.PROD.TONIC_MIN * 60000) };
+    return p.capTemp.ml;
+  }
+  const TRAINER_ON = [
+    "🎈 %n's %g cinches on snug and starts its slow work: every twelve hours in it, that belly holds a little more, for good.",
+    "🎈 On goes %n's %g. It doesn't hurt, exactly. It just won't stop askin' their belly for more room.",
+    "🎈 %n's %g settles round their middle and gets to work, a patient, steady stretch they'll be wearin' for a while.",
+  ];
+  const TRAINER_GREW = [
+    "🎈 Twelve hours in that %g and it shows: %n's belly holds %a more for good. %c all told now.",
+    "🎈 %n's %g has done another stint of work. Their belly's learned to take %a more, for keeps: %c now.",
+    "🎈 That %g isn't wasted on %n. Their belly stretches to fit %a more and stays that way. %c, and countin'.",
+  ];
+  function bellyTrainTick(mn, p, dtH){
+    const tr = capGear(mn).trainers;
+    if (!tr.length){ if (p.capTrain) p.capTrain.on = false; return; }
+    const ct = p.capTrain || (p.capTrain = { ms: 0, on: false }), g = tr[0].name;
+    if (!ct.on){ ct.on = true; if (onMap(mn)) emote(pickFor(mn, "trainon", TRAINER_ON).replace(/%n/g, plainName(mn)).replace(/%g/g, g), mn); }
+    if (!(dtH > 0)) return;
+    ct.ms = (ct.ms || 0) + dtH * 3600000;
+    if (ct.ms < CFG.PROD.TRAINER_H * 3600000) return;
+    ct.ms = 0;
+    const got = capGrow(mn, tr.reduce((a, t) => a + t.ml, 0));
+    if (!(got >= 1)) return;
+    const line = pickFor(mn, "traingrew", TRAINER_GREW).replace(/%n/g, plainName(mn)).replace(/%g/g, g).replace(/%a/g, ml(got)).replace(/%c/g, ml(capacity(mn)));
+    if (onMap(mn)) emote(line, mn); else tell(mn, line);
+    saveLedger();
+  }
+  const TONIC_DONE = [
+    "🎈 %n's stretch tonic wears off, and their belly draws back in. %a of what it was holdin' comes spillin' right back out, down their thighs.",
+    "🎈 The tonic lets go of %n all at once. Their belly tightens, and out it comes: %a of it, warm and messy.",
+    "🎈 %n's belly shrinks back to its usual size as the tonic fades, and it can't keep what it was holdin'. %a gushes out of 'em.",
+  ];
+  function tonicDone(mn, p, now){
+    delete p.capTemp;
+    if (p.tieUntil > now) return;   // (a knot keeps it all in)
+    const free = HOLES.filter(h => h === "mouth" || !charFor(mn) || !(holeBlocked(mn, h) || sealIn(mn, h)));   // (a plug or a seal keeps theirs)
+    const over = heldTotal(p) - capacity(mn), tot = free.reduce((a, h) => a + (p.held[h] || 0), 0);
+    if (!(over >= 1) || !(tot > 0)) return;
+    const out = Math.min(over, tot);
+    for (const h of free) p.held[h] = Math.max(0, (p.held[h] || 0) - out * (p.held[h] || 0) / tot);
+    if (onMap(mn) && out >= 5) emote(pickFor(mn, "tonicdone", TONIC_DONE).replace(/%n/g, plainName(mn)).replace(/%a/g, ml(out)), mn);
+    saveLedger();
+  }
   function prodTick(){
     const now = Date.now();
     for (const k in L.people){
@@ -741,6 +822,10 @@
           }
         }
       }
+      // (Dec 2) a belly trainer worn: room for good every 12 hours (their Dispensary counts it, if they run one) · a
+      // Stretch Tonic wearin' off: what doesn't fit any more spills
+      if (Cs && !dispBellyOn(mn)) { try { bellyTrainTick(mn, p, dtH); } catch(e){ warn("belly trainer:", e); } }
+      if (p.capTemp && !(p.capTemp.until > now)) { try { tonicDone(mn, p, now); } catch(e){ warn("tonic:", e); } }
       // pent up: semen full for a day (half that while caged)
       if (makesSemen(mn) && p.semen >= semenCap(mn) - 0.5){
         if (!p.semenFullSince) p.semenFullSince = now;
@@ -1135,7 +1220,7 @@
     const flavor = { equine:" That flared head swells wide with every pulse.", feline:" Those barbs make sure every last drop counts.",
                      draconic:" Every ridge drags deliciously on the way.", double:opt.load || opt.half ? " Both cocks throb and unload at once." : "",
                      ovipositor:" The ovipositor swells in a slow wave from root to tip, and slick gel floods out ahead of what's comin'." }[penisType(stud)] || "";
-    let o = "💦 "+(S ? plainName(S.wearer)+" hits the edge with "+S.name+" buried in "+plainName(t)+", and it pumps "+loadWord(load)+" ("+ml(load)+") of "+plainName(stud)+"'s seed "
+    let o = "💦 "+(S ? plainName(S.wearer)+" hits the edge with "+S.name+" buried in "+plainName(t)+", and it pumps "+loadWord(load)+" ("+ml(load)+") of "+(stud === t ? plainName(t)+"'s own" : plainName(stud)+"'s")+" seed "
                     : (pent ? "All pent up, " : "")+plainName(stud)+" empties "+loadWord(load)+" ("+ml(load)+") ")+(funnel ? "down "+plainName(t)+"'s funnel gag, and it pours straight to their belly" : "into "+plainName(t)+"'s "+holeText(hole))+"."+(makesSemen(stud) && !S ? flavor : "")+" "+
             plainName(t)+" is "+Math.round(100*heldTotal(tp)/capacity(t))+"% full"+(spilt>0 ? ", and "+ml(spilt)+" spills out" : "")+".";
     if (sealOpen) o += " "+plainName(t)+"'s "+seal.name+" opens for "+plainName(stud)+" alone, and seals every drop in behind.";
@@ -1177,7 +1262,8 @@
         const key = h.leader+":"+stud;
         if (Date.now() - (tp.toldLeader[key]||0) < 3600000) continue;
         tp.toldLeader[key] = Date.now();
-        tell(h.leader, "👃 Heads up, hon: "+plainName(stud)+" just filled your "+plainName(t)+" ("+holeText(hole)+"). They smell of "+plainName(stud)+" now.");
+        tell(h.leader, stud === t ? "👃 Heads up, hon: your "+plainName(t)+" just got bred with their own seed ("+holeText(hole)+"), off a strap-on they made themselves."
+                                  : "👃 Heads up, hon: "+plainName(stud)+" just filled your "+plainName(t)+" ("+holeText(hole)+"). They smell of "+plainName(stud)+" now.");
       }
     }
     // a draconic stud can leave a clutch of eggs in somebody who said ?eggs on
@@ -1237,6 +1323,7 @@
   }
   /* FREE USE: a stud only gets to fill somebody who said ?freeuse on, or who said yes to them */
   function breedConsent(stud, t){
+    if (stud === t) return true;   // their own seed (a seeded strap-on they made, Dec 2): nobody to ask but themselves
     const r = rec(t); if (r && r.freeuse) return true;
     const u = state.breedOk.get(t+":"+stud); return !!(u && u > Date.now());
   }

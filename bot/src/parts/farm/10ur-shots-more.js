@@ -392,6 +392,12 @@
     if (tags.has("flavor") && makesMilk(mn)){ const f = squash(text), k = FLAVORS.find(w => f.includes(w + "milk")) || (p.milkFlavor && p.milkFlavor.k) || FLAVORS[0]; p.milkFlavor = { k, until: Math.max((p.milkFlavor && p.milkFlavor.until) || 0, hold) }; }
     if (tags.has("futashot") && !limitBlocks(mn, "futa") && (!r.futa || r.futaShot)){ if (!r.futa){ r.futa = true; prodOf(mn); got.push("futa"); } r.futaShot = { until: Math.max((r.futaShot && r.futaShot.until) || 0, hold) }; }
     if (kryptoHit(mn, text)){ if (!kryptoNow(mn)) kryptoStart(mn, CFG.BOT_MEMBER, x, true); else r.krypto.until = Math.max(r.krypto.until, hold); }
+    // a Stretch Tonic in the bag: its room held while it's in (Dec 2)
+    if (tags.has("captemp")){
+      const c = p.capTemp, live = c && c.until > now, want = Math.min(CFG.PROD.MAX_CAPACITY, capAmount(text, CFG.PROD.TONIC_CAPACITY) * x);
+      if (!live) got.push("room");
+      p.capTemp = { ml: Math.max(live ? c.ml : 0, want), until: Math.max(live ? c.until : 0, hold) };
+    }
     // a temporary size held while it's in
     if (tags.has("temp")){
       for (const [part, d] of sizeTagsIn(text)){
@@ -405,7 +411,7 @@
     if (first){
       // (in the farm's own words, so nothin' the drip already holds gets a whole day's dose on top)
       const ONCE = { capacity: "capacity", reducing: "reducing", purge: "purge serum", twins: "twins", ripe: "ripening", obey: "obedience", suppressant: "suppressant" };
-      const words = Array.from(tags).filter(t => ONCE[t]).map(t => ONCE[t]), pt = penisTagsIn(text);
+      const words = Array.from(tags).filter(t => ONCE[t]).map(t => t === "capacity" ? "capacity " + capAmount(text, CFG.PROD.INJECT_CAPACITY) + " ml" : ONCE[t]), pt = penisTagsIn(text);   // (the room it says, Dec 2)
       if (!tags.has("temp")) for (const [part, d] of sizeTagsIn(text)){ const T = CFG.SIZE_TAGS[part]; if (T) words.push(d > 0 ? T.up[0] : T.down[0]); }
       if (pt.type) words.push(CFG.PENIS_TYPE_TAGS[pt.type][0]);
       if (pt.knot) words.push(pt.knot > 0 ? CFG.KNOT_ADD_TAGS[0] : CFG.KNOT_REMOVE_TAGS[0]);
@@ -427,6 +433,7 @@
       ["contra", "🚫 No catchin'"], ["mpreg", "🍑 Mpreg"], ["flood", "🌊 Flood loads"], ["trigger", "⚡ Hair trigger"], ["sedate", "😴 Sedated"], ["twins", "👯 Twins next"], ["ripe", "🍑 Ripe: the next load takes"]];
     const out = B.filter(([k]) => boosted(p, k)).map(([k, l]) => l + lv(k) + " · " + left(p.boosts[k]));
     if (p.deniedUntil > now) out.push("🚫 Held at the edge · " + left(p.deniedUntil));
+    if (p.capTemp && p.capTemp.until > now) out.push("🎈 Stretch tonic, " + ml(p.capTemp.ml) + " more room · " + left(p.capTemp.until));
     if (r.futaShot && r.futaShot.until > now) out.push("🍆 Futa serum · " + left(r.futaShot.until));
     for (const t of p.tempSize || []) out.push("📏 " + ((CFG.SIZES[t.part] || {}).label || t.part) + " " + (t.d > 0 ? "grown" : "shrunk") + " for now · " + left(t.until));
     if (p.milkFlavor && p.milkFlavor.until > now) out.push("🍓 " + p.milkFlavor.k + " milk · " + left(p.milkFlavor.until));

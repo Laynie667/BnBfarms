@@ -29,6 +29,7 @@ import { LINES } from "./lines.js";
 import { local, action, fill, pick, nameOf, inRoom } from "./say.js";
 import { NOTES } from "./lines.js";
 import { loosen } from "../../shared/dose-words.js";
+import { capHold } from "./seed.js";
 
 const W = window, MIN = 60000;
 export const DRIP_MINS = 10, INJECT_EVERY = 30, TRIGGER_GAP = 2 * MIN, PAUSE_MINS = 15;
@@ -111,6 +112,7 @@ export function wornTick() {
   for (const g of wornGear()) {
     if (!okFrom(g.by)) { notAllowed(g); continue; }
     if (g.drip) for (const d of g.list) {
+      if (d.id === "stretch") { if (capHold(d.p, d.x, DRIP_MINS)) action(fill(pick(LINES.worn.drip), { dose: BOOK.stretch.label }).replace(/%g/g, itemName(g.item))); continue; }   // (a Stretch Tonic on a drip holds its room while it's in, Dec 2)
       if (BOOK[d.id] && BOOK[d.id].instant) continue;
       const was = active(d.id);
       if (was && leftMs(d.id) > (DRIP_MINS - 2) * MIN) continue;   // (topped up every couple of minutes, not every tick)

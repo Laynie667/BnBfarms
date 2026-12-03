@@ -134,6 +134,9 @@
       SEMEN_PER_H: 5,  SEMEN_CAP: 60,
       BASE_CAPACITY: 200, WORN_CAPACITY: 100,
       INJECT_CAPACITY: 250, REDUCE_CAPACITY: 500, MAX_CAPACITY: 50000,   // shots stretch (or shrink) capacity for good
+      // (Dec 2) a Stretch Tonic's room for an hour, a belly trainer's for good every 12 hours worn, when they don't say
+      // how much; and the most a belly ever holds, all told (shared/capacity.js)
+      TONIC_CAPACITY: 1000, TONIC_MIN: 60, TRAINER_CAPACITY: 250, TRAINER_H: 12, CAP_CEIL: 100000,
       IMMOBILE_ML: 5000,                           // this much swelling pins you where you are
       PIN_MAX_MIN: 20,                             // ...for this long at most; then the farm girl milks you down where you stand
       PIN_FROM_MILK: true,                         // milk past its normal cap counts toward it

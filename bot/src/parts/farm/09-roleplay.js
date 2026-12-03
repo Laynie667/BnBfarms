@@ -242,6 +242,9 @@
     capacity:  ["%t's belly goes warm and stretchy, ready to hold even more.",
                 "%t's belly loosens and stretches, warm and roomy. There's space for a good deal more in there now.",
                 "A slow, deep stretch, low down: %t can hold more than they could, for good."],
+    captemp:   ["%t's belly goes loose and warm and roomy, like it's been let out a notch. For an hour, anyway.",
+                "The tonic hits, and %t's belly softens and stretches. There's room for a whole lot more in there, for now.",
+                "%t feels their middle give, slow and stretchy. It won't last, so whatever goes in had best go in quick."],
     reducing:  ["%t's belly draws in tight, and anything extra comes spillin' out.",
                 "%t's belly tightens up snug. It holds less from now on, and what doesn't fit trickles out.",
                 "A cool cramp, and %t's belly draws in small and firm: less room in there for good."],
@@ -337,8 +340,11 @@
     try { shotsMore(target, by, text, tags, x, done, fx0, how); } catch(e){ warn("shots more:", e); }   // aphrodisiac, denial, flood, futa, twins… (10ur-shots-more.js)
     if (tags.has("capacity")) fx0.push("capacity");
     if (tags.has("reducing")) fx0.push("reducing");
-    if (tags.has("capacity"))    { const b = p.capBonus; p.capBonus = Math.min(CFG.PROD.MAX_CAPACITY - CFG.PROD.BASE_CAPACITY, b + CFG.PROD.INJECT_CAPACITY*x);
-                                   done.push("capacity now "+ml(capacity(target))); }
+    // (Dec 2) as much room as it says ("Capacity Serum 2 L"), 250 mL if it doesn't, times its x (shared/capacity.js)
+    if (tags.has("capacity"))    { const got = capGrow(target, capAmount(text, CFG.PROD.INJECT_CAPACITY) * x);
+                                   done.push((got >= 1 ? "+"+ml(got)+" of room for good, " : "no more room to give, ")+"capacity now "+ml(capacity(target))); }
+    if (tags.has("captemp"))     { const add = Math.min(CFG.PROD.MAX_CAPACITY, capAmount(text, CFG.PROD.TONIC_CAPACITY) * x); capTonic(target, add);
+                                   done.push("+"+ml(add)+" of room for the hour, capacity now "+ml(capacity(target))); fx0.push("captemp"); }
     if (tags.has("reducing")){
       p.capBonus = Math.max(0, p.capBonus - CFG.PROD.REDUCE_CAPACITY*x);
       const over = heldTotal(p) - capacity(target);

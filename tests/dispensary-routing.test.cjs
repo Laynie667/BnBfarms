@@ -65,6 +65,9 @@ const inject = async (by, to, name, desc) => {
     needy: (mn, from) => doses(mn, from).includes("needy"), moo: (mn, from) => doses(mn, from).includes("moo"), bitterroot: (mn, from) => doses(mn, from).includes("bitterroot"),
     hiccup: (mn, from) => doses(mn, from).includes("hiccup"), feather: (mn, from) => doses(mn, from).includes("feather"),
     quicken: (mn) => !!prod(mn).preg && prod(mn).preg.due < Date.now() + 3.5 * 86400000,   // (Nov 19: a day off her pregnancy)
+    // (Dec 2) room for good, and room for the hour
+    capacity: (mn) => { const p = prod(mn), ok = (p.capBonus || 0) > 0; p.capBonus = 0; return ok; },
+    stretch: (mn) => { const p = prod(mn), ok = !!(p.capTemp && p.capTemp.until > Date.now()); p.capTemp = null; return ok; },
   };
   const missed = [];
   for (const id of Object.keys(DID)) {

@@ -18,6 +18,12 @@
      sire (her own rules: ?breedable on, Fertile, Sure-Catch makes it take), and she sends her numbers back
      (dispSeedOk). A load that landed while somebody else's seal was in can't catch.
    Your belly's roundness goes to the Companion's drawn body (FarmhandDispensary.seedBelly).
+   • ROOM IN YOUR BELLY (Dec 2; Laynie: "add some more cum capacity boosting items in the dispensary, following the ml,
+     l, or gallons and dosing multipliers"; the rules are in shared/capacity.js): a Capacity Serum makes room for good,
+     as much as it says; a Stretch Tonic for an hour; gear that says capacity while it's on; a belly trainer for good
+     every 12 hours you wear it (on the farm too: the farm girl leaves yours to me). Room made for good off the farm,
+     and a tonic still in you, go to the farm girl with your loads; she sends back what's yours (capB) and I add
+     what you're wearin' and the tonic on top.
 */
 import { SEED_HOLES, SEED_WORD, BASE_CAP, NIP_CAP, SEED_TOTAL_MAX, SEED_HALF_LIFE_H, GAPE_LEAK_X, sealsOn, seedPlan, seedDecode, amountSay, loadSay, bellyFrom } from "../../shared/seed.js";
 import { makeMsg, readMsg } from "../../shared/protocol.js";
@@ -32,6 +38,8 @@ import { nipsOpen } from "./nipples.js";
 import { toyIn } from "./toys-list.js";
 import "./lines-seed.js";
 import { takeQuick } from "./carry.js";
+import { capWorn, capAmount, CAP_MAX, CAP_CEIL, CAP_PERM_ML, CAP_TONIC_ML, TONIC_MIN, TRAIN_H } from "../../shared/capacity.js";
+import { DRIP_WORDS, INJECT_WORDS, TRIGGERS } from "./worn.js";
 
 const W = window, MIN = 60000, HOUR = 3600000;
 const me = () => (W.Player && W.Player.MemberNumber) || 0;
@@ -57,7 +65,27 @@ function S() {
   if (typeof o.ep !== "string" || !o.ep) o.ep = Math.random().toString(36).slice(2, 10);   // (these books' own name: the farm starts countin' again for fresh ones)
   return o;
 }
-export const seedCap = () => Math.max(BASE_CAP, Number(S().cap) || BASE_CAP);
+// how much your belly holds: your own room (the farm's word, capB, and what's waitin' to go to her), what you're
+// wearin', and a tonic's hour
+export const seedCap = () => Math.min(CAP_CEIL, capOwn() + capGear().worn + capTonicNow());
+function capOwn() {
+  const D = S(), base = Math.max(BASE_CAP, Number(D.capB) || Number(D.cap) || BASE_CAP), wait = (D.capAdd || 0) + ((D.fly && D.fly.cap) || 0);
+  return Math.min(Math.max(base, CAP_MAX), base + wait);
+}
+const capTonicNow = () => { const c = S().capT; return c && c.until > Date.now() ? Math.max(0, Number(c.ml) || 0) : 0; };
+// "x3", "double": how many doses (doses.js stackOf, kept here so this file needn't load it)
+const xOf = (t) => { const s = String(t || "").toLowerCase(), m = /\bx\s?([2-5])\b|\b([2-5])\s?x\b/.exec(s); return m ? Number(m[1] || m[2]) : /\btriple\b/.test(s) ? 3 : /\bdouble\b/.test(s) ? 2 : 1; };
+// gear on you that makes room: { worn, trainers } (only from you or somebody on your list; not a drip, an injector or
+// gear that doses when somethin' happens: those dose it)
+let gearAt = 0, gearV = { worn: 0, trainers: [] };
+function capGear() {
+  const now = Date.now(); if (now - gearAt < 3000) return gearV;
+  gearAt = now;
+  const P = W.Player;
+  gearV = P ? capWorn(P.Appearance, craftText, xOf, (it, text) => { const by = Number(it.Craft.MemberNumber) || 0;
+    return (by && by !== me() && !allowed(by)) || DRIP_WORDS.test(text) || INJECT_WORDS.test(text) || Object.values(TRIGGERS).some((re) => re.test(text)); }) : { worn: 0, trainers: [] };
+  return gearV;
+}
 const bellyHeld = () => BELLY.reduce((a, h) => a + (S().h[h].ml || 0), 0);
 export const seedBelly = () => bellyFrom(bellyHeld(), seedCap());
 
@@ -89,7 +117,7 @@ const cap1 = (t) => String(t).replace(/^\s*(\S)/, (m, c) => m.slice(0, -1) + c.t
 function fillSeed(t, v) {
   v = v || {};
   return String(t).replace(/%t/g, myName()).replace(/%b/g, v.b || "somebody").replace(/%S/g, v.S || "somebody").replace(/%s/g, v.s || "somebody's")
-    .replace(/%a/g, v.a || "").replace(/%l/g, v.l || "a load").replace(/%h/g, v.h || "").replace(/%w/g, v.w || "").replace(/%g/g, v.g || "it").replace(/%x/g, v.x || "");
+    .replace(/%a/g, v.a || "").replace(/%c/g, v.c || "").replace(/%l/g, v.l || "a load").replace(/%h/g, v.h || "").replace(/%w/g, v.w || "").replace(/%g/g, v.g || "it").replace(/%x/g, v.x || "");
 }
 const said = {};   // pool → the line said last (never the same twice runnin')
 function lineOf(key, v) {
@@ -174,6 +202,71 @@ export function seedGive(o) {
   return { ok: went.length > 0, why: went.length ? "" : "sealed", kept, spilt, refused, holes: went, total };
 }
 
+// ── ROOM (doses.js gives a Capacity Serum or a Stretch Tonic): o { x, p (mL a dose, off the bottle: doses.js partFor),
+// line (worn gear's own), quiet } ──
+export function capGive(id, o) {
+  o = o || {};
+  const D = S(), now = Date.now(), x = Math.max(1, Math.min(5, Math.round(Number(o.x) || 1))), tonic = id === "stretch";
+  const per = Math.max(0, Number(o.p) || 0) || (tonic ? CAP_TONIC_ML : CAP_PERM_ML), add = Math.min(CAP_MAX, per * x), cap0 = seedCap();
+  if (tonic) {
+    const live = D.capT && D.capT.until > now;
+    D.capT = { ml: Math.min(CAP_MAX, (live ? D.capT.ml : 0) + add), until: now + TONIC_MIN * MIN }; D.capTTold = 0;
+  } else D.capAdd = Math.min(CAP_MAX, (D.capAdd || 0) + add);
+  save(); tellPage({ type: "seed" });
+  if (botIn()) sendSoon();
+  const got = Math.max(0, seedCap() - cap0);
+  if (!o.quiet) action([o.line || "", lineOf(tonic ? "tonic" : got >= 1 ? "capacity" : "capacity_full", { a: amountSay(got || add), c: amountSay(seedCap()) })].filter(Boolean).join(" "));
+  return { ok: true, added: got };
+}
+// a Stretch Tonic on a drip (worn.js): its room held while it's in, and a little after
+export function capHold(p, x, mins) {
+  const D = S(), now = Date.now(), live = D.capT && D.capT.until > now, want = Math.min(CAP_MAX, (Math.max(0, Number(p) || 0) || CAP_TONIC_ML) * Math.max(1, Math.min(5, Number(x) || 1)));
+  const until = now + Math.max(1, Number(mins) || 10) * MIN;
+  if (live && D.capT.ml >= want && D.capT.until >= until - 2 * MIN) return false;
+  D.capT = { ml: Math.max(live ? D.capT.ml : 0, want), until: Math.max(live ? D.capT.until : 0, until) }; D.capTTold = 0;
+  save(); tellPage({ type: "seed" });
+  return !live;
+}
+// room for good from a belly trainer (or anythin' else of ours): it waits for the farm girl, and counts now
+function capMore(ml) {
+  const D = S(), before = capOwn();
+  D.capAdd = Math.min(CAP_MAX, (D.capAdd || 0) + Math.max(0, ml));
+  if (botIn()) sendSoon();
+  return capOwn() - before;
+}
+// every tick: a belly trainer counts its hours (only while you're on), and a tonic wears off
+function capTick(D, now, dt, room, here) {
+  let dirty = false;
+  const tr = capGear().trainers;
+  if (!tr.length) { if (D.trainOn) { D.trainOn = 0; dirty = true; } }
+  else {
+    if (!D.trainOn) { D.trainOn = 1; dirty = true; if (room) action(lineOf("trainer_on", { g: tr[0].name })); }
+    if (dt > 0) {
+      D.trainMs = (D.trainMs || 0) + dt;
+      if (D.trainMs >= TRAIN_H * HOUR) {
+        D.trainMs = 0; dirty = true;
+        const got = capMore(tr.reduce((a, t) => a + t.ml, 0));
+        if (got >= 1) { const t = lineOf("trainer_grew", { g: tr[0].name, a: amountSay(got), c: amountSay(seedCap()) }); if (room) action(t); else local(t); }
+      }
+    }
+  }
+  if (D.capT && !(D.capT.until > now)) {
+    delete D.capT; dirty = true;
+    // what doesn't fit any more spills (a seal or a toy keeps its hole's)
+    const seals = sealsNow(), toys = toysNow(), free = BELLY.filter((h) => h === "mouth" || !(seals[h] || toys[h]));
+    const over = bellyHeld() - seedCap(), tot = free.reduce((a, h) => a + D.h[h].ml, 0);
+    if (over >= 1 && tot > 0) {
+      const out = Math.min(over, tot);
+      for (const h of free) scaleTo(D.h[h], D.h[h].ml - out * D.h[h].ml / tot);
+      if (out >= 5) {
+        const h0 = free.find((h) => h === "vulva" || h === "butt") || "mouth", t = lineOf("tonic_done", { a: amountSay(out), h: SEED_WORD[h0] });
+        if (here) { /* the farm girl says it on her farm */ } else if (room) { action(t); leak(h0, out); } else local(t);
+      }
+    } else if (room) local(lineOf("tonic_gone", {}));
+  }
+  return dirty;
+}
+
 // ── every few seconds: it drains, it drips, seals go in and come out, the farm girl gets what's waitin' ──
 let lastTick = 0, lastStage = -1;
 // bare enough for the room to see it run down your thighs (the game's own reach checks)
@@ -228,8 +321,9 @@ export function seedTick(now) {
     if (bare(h)) { action(lineOf("drip_room", v)); leak(h, x); } else local(lineOf("drip_mine", Object.assign({}, v, { s: v.s.replace(/^their own$/, "your own") })));
   }
   if (here) { D.leak = {}; }
+  if (capTick(D, now, dt, room, here)) dirty = true;   // (a belly trainer, a tonic wearin' off)
   // the farm girl: what's waitin' goes to her
-  if (here && (D.pend.length || st().quick || (D.fly && now - (D.fly.at || 0) > 60000))) sendNow();
+  if (here && (D.pend.length || st().quick || capWaits(D, now) || (D.fly && now - (D.fly.at || 0) > 60000))) sendNow();
   // your belly changed: the Companion draws it again
   const stage = seedBelly();
   if (stage !== lastStage) { lastStage = stage; tellPage({ type: "seed" }); }
@@ -239,15 +333,23 @@ export function seedTick(now) {
 // ── the farm girl's books ──
 let sendT = null;
 function sendSoon() { clearTimeout(sendT); sendT = setTimeout(() => { try { sendNow(); } catch (e) { /* fine */ } }, 1500); }
+// room waitin' for her: made for good (not while she's turned it away lately), or a tonic she hasn't heard about
+const tonicLive = (D, now) => !!(D.capT && D.capT.until > (now || Date.now()));
+const capWaits = (D, now) => !(D.capHold > now) && (D.capAdd > 0 || (tonicLive(D, now) && !D.capTTold));
 // everything waitin', in one go under one number, till she says she has it
 export function sendNow() {
-  const D = S();
+  const D = S(), now = Date.now();
   if (!botIn() || typeof W.ServerSend !== "function") return false;
-  if (D.fly && Date.now() - (D.fly.at || 0) < 60000) return false;   // (waitin' on her: she'll answer)
-  if (!D.fly && (D.pend.length || st().quick)) { D.id += 1; D.fly = { id: D.id, loads: D.pend.slice(0, 30), at: 0, quick: takeQuick() || undefined }; D.pend = D.pend.slice(30); }   // (a Quickening Draught taken away goes with them: carry.js)
+  if (D.fly && now - (D.fly.at || 0) < 60000) return false;   // (waitin' on her: she'll answer)
+  if (!D.fly && (D.pend.length || st().quick || D.capAdd > 0 || (tonicLive(D, now) && !D.capTTold))) {
+    D.id += 1;
+    D.fly = { id: D.id, loads: D.pend.slice(0, 30), at: 0, quick: takeQuick() || undefined,   // (a Quickening Draught taken away goes with them: carry.js)
+      cap: D.capAdd > 0 ? Math.round(D.capAdd) : undefined, capT: tonicLive(D, now) ? { ml: Math.round(D.capT.ml), until: D.capT.until } : undefined };   // (room: Dec 2)
+    D.pend = D.pend.slice(30); D.capAdd = 0; if (D.fly.capT) D.capTTold = 1;
+  }
   const f = D.fly; if (!f) return false;
   const held = {}; for (const h of SEED_HOLES) held[h] = Math.round(D.h[h].ml);
-  try { W.ServerSend("ChatRoomChat", makeMsg("dispSeed", { ep: D.ep, id: f.id, loads: f.loads, held, quick: f.quick || undefined }, BOT)); } catch (e) { return false; }
+  try { W.ServerSend("ChatRoomChat", makeMsg("dispSeed", { ep: D.ep, id: f.id, loads: f.loads, held, quick: f.quick || undefined, cap: f.cap || undefined, capT: f.capT || undefined }, BOT)); } catch (e) { return false; }
   f.at = Date.now(); save();
   return true;
 }
@@ -255,6 +357,7 @@ export function sendNow() {
 function fromFarm(m) {
   const D = S();
   if (Number(m.cap) > 0) D.cap = Math.min(60000, Math.round(Number(m.cap)));
+  capFrom(m);
   const held = m.held;
   if (!D.fly && !D.pend.length && held && typeof held === "object") {
     for (const h of BELLY) {
@@ -268,20 +371,34 @@ function fromFarm(m) {
   }
   save(); tellPage({ type: "seed" });
 }
+// her word for your own room (capB: without what you're wearin' or a tonic, Dec 2), and a tonic she gave you
+function capFrom(m) {
+  const D = S(), now = Date.now();
+  if (Number(m.capB) > 0) D.capB = Math.min(CAP_CEIL, Math.round(Number(m.capB)));
+  const t = m.capT;
+  if (t && typeof t === "object" && Number(t.until) > now && Number(t.ml) > 0) {
+    const live = tonicLive(D, now), until = Math.min(Number(t.until), now + 6 * HOUR);
+    D.capT = { ml: Math.min(CAP_MAX, Math.max(live ? D.capT.ml : 0, Math.round(Number(t.ml)))), until: Math.max(live ? D.capT.until : 0, until) }; D.capTTold = 1;
+  }
+}
 let carryWelcomeFn = null;
 export function seedOnCarry(f) { carryWelcomeFn = f; }
 export function seedWelcome(m) { if (m && m.seed && typeof m.seed === "object") fromFarm(m.seed); }
 function onOk(m) {
   const D = S(), id = Number(m.id) || 0;
-  if (D.fly && id >= D.fly.id) D.fly = null;
+  const f = D.fly && id >= D.fly.id ? D.fly : null;
+  if (f) D.fly = null;
+  // (Dec 2) not on her books: the room stays yours, waitin' (she's asked again in half an hour, or when you walk in)
+  if (f && m.none === "books") { if (f.cap) D.capAdd = Math.min(CAP_MAX, (D.capAdd || 0) + f.cap); D.capHold = Date.now() + 30 * MIN; }
   if (m.none) {
-    if (m.none !== D.no) { D.no = String(m.none).slice(0, 20); if (m.none === "breedable") local("🐂 The farm girl didn't book that load: you're not breedable on her books. Say ?breedable on in her room if you want your loads to count there, and catch."); }
+    capFrom(m);
+    if (m.none !== D.no && (!f || f.loads.length)) { D.no = String(m.none).slice(0, 20); if (m.none === "breedable") local("🐂 The farm girl didn't book that load: you're not breedable on her books. Say ?breedable on in her room if you want your loads to count there, and catch."); }
     save(); return;
   }
   D.no = "";
   if (m.seed) fromFarm(m.seed);
   if (m.carry) { try { carryWelcomeFn && carryWelcomeFn(m); } catch (e) { /* fine */ } }   // (what you're carryin' now: carry.js)
-  if (D.pend.length) sendSoon();
+  if (D.pend.length || capWaits(D, Date.now())) sendSoon();
 }
 
 export function initSeed(mod) {
@@ -307,7 +424,9 @@ export function seedInfo() {
   }
   const top = Object.entries(D.from).sort((a, b) => b[1].n - a[1].n).slice(0, 5).map(([k, f]) => ({ by: Number(k), name: nameFor(Number(k), f.nm), n: f.n, ml: Math.round(f.ml) }));
   return { held, belly: Math.round(belly), cap, pct: Math.round(100 * belly / cap), stage: bellyFrom(belly, cap), loads: D.n, ml: Math.round(D.ml), top,
-    waiting: D.pend.length + (D.fly ? D.fly.loads.length : 0), sync: D.sync || 0, no: D.no || "" };
+    waiting: D.pend.length + (D.fly ? D.fly.loads.length : 0), sync: D.sync || 0, no: D.no || "",
+    // the room (Dec 2): yours, from gear, from a tonic (and when it ends), belly trainers on and the hours they've done
+    room: { own: Math.round(capOwn()), worn: Math.round(capGear().worn), tonic: Math.round(capTonicNow()), until: (D.capT && D.capT.until) || 0, trainers: capGear().trainers.length, trainH: Math.floor((D.trainMs || 0) / HOUR), wait: Math.round((D.capAdd || 0) + ((D.fly && D.fly.cap) || 0)) } };
 }
 // let it all out (the page): what's in you drains away (a seal still holds its hole)
 export function seedDrain() {

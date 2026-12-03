@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.108.1** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.109.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.11.0** |
@@ -14,7 +14,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
 | Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.98.2** |
-| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.30.2** |
+| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -25,6 +25,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.109.0 + Dispensary 0.31.0: room in the belly by the litre, and the seeded strap-on agrees** Laynie, Dec 2: "We can make the strap on agree for now, and add some more cum capacity boosting items in the dispensary, following the ml, l, or gallons and dosing multipliers."
+  - **The strap-on agrees with the Dispensary's seed gear.** Its crafter's own seed counts in themselves now: their own breeding strap-on, worn by somebody else and buried in them, breeds them with their own seed, and it can catch. They made it, so they aren't asked; their ?breedable and limits still hold. The crafter only has to be on the farm's books, cock or no cock (the toy carries its own), the same as the Dispensary's seed.
+  - **Capacity Serum:** room for good, as much as it says: "Capacity Serum 2 L x3" is six litres more. mL, litres or gallons, "half a gallon" too; 250 mL if it doesn't say; x2 to x5 multiplies; up to 50 L of their own. On a drip it goes in once, at its amount.
+  - **Stretch Tonic** (also Belly Tonic, Bloat Draught, Stretching Draught): room for an hour, a litre if it doesn't say. Another one while it's in adds on and starts the hour again; on a drip it holds as long as it's in. When it wears off, whatever doesn't fit any more gushes out, unless a plug, a seal or a knot keeps it in. ?myshots shows it.
+  - **Worn capacity gear** gives what it says now while it's on (100 mL if it doesn't say, times its x). A drip, injector or trigger with capacity on it doses instead, so it isn't counted twice.
+  - **Belly Trainer** (also Womb Trainer, Capacity Trainer, Stomach Stretcher): worn gear that makes room for good every 12 hours it's on, 250 mL if it doesn't say. The Dispensary counts it anywhere, on the farm too, and hands it to the farm girl; she counts it only for folks without a Dispensary.
+  - **Off the farm:** the Dispensary keeps the room, and room made for good goes to the farm girl with the loads, even for folks who aren't breedable. A belly never holds more than 100 L all told. The amount is read off the words nearest the capacity, so "Capacity Serum 2 L, 300 ml of my seed in her pussy" is 2 L of room and 300 mL of seed.
+  - The Dispensary's page says where the room comes from (worn gear, a tonic and its minutes, a trainer's hours). Its Breedin' guide and Every word list have the new words, and so does ?help shots.
+  - New tests: capacity (the farm) and dispensary-capacity; strap-seed checks own seed.
 - **Bot 0.108.1 + Companion 0.98.2 + Dispensary 0.30.2: the Fully Fitted trophy** Laynie, Dec 2, on the three mock-ups: "heart padlock is fine~".
   - **What earns it:** the traps' progressive restraints putting a whole set on somebody, head to toe (the pieces they asked the farm to leave off don't count against them). It's offered once, Wear it or No thanks, and stays in their 🏆 Trophies row like the rest.
   - **What it looks like:** old-school flash above the heart. A gold heart padlock locked through a leather collar strap, the set's name over it ("kennel gear"), how many times they've been done up in it (×3), and a FULLY FITTED banner. It shows their last full set. Five colours to pick in the wardrobe: the steel and the banner's words, the gold, the banner, the leather, the ink.

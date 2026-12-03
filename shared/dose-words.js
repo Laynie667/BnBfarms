@@ -69,8 +69,14 @@ export const DOSE_WORDS = {
   // (Nov 19, breedin' anywhere) a day off a pregnancy, and a look at what's in there
   quicken: loosen(/\b(quicken\w*(?: (?:draught|serum|tonic|potion|drops?|shot))?)\b/),
   scan: loosen(/\b(breeder['\u2019]?s scan(?:ner)?|breeding scan(?:ner)?|womb scan(?:ner)?|belly scan(?:ner)?|pregnancy scan(?:ner)?)\b/),
+  // (Dec 2; Laynie: "add some more cum capacity boosting items in the dispensary, following the ml, l, or gallons and
+  // dosing multipliers") room in the belly: shared/capacity.js reads how much. CAPACITY is for good (a "capacity
+  // trainer" is worn gear, not this); a STRETCH TONIC is for an hour. Only "capacity" itself: "Pussy Stretching Shot"
+  // is a hole's size, and "CapacitySerum" run together still counts.
+  capacity: new RegExp("\\bcapacity(?!" + SEP + "trainer)"),
+  stretch: loosen(/\b(stretch(?:ing)? (?:tonic|draught|drops?)|belly tonic|bloat(?:ing)? (?:tonic|draught|potion|drops?|serum))\b/),
   seed: loosen(/\b(inseminat\w*|(?:seed|cum|creampie|breeding) (?:syringe|shot|injector|vial|bottle|baster|dose|filler|plunger|pump|serum|cocktail)|(?:full|filled) (?:of|with) (?:my |his |her |their |\w+['’]?s )?(?:seed|cum)|my (?:own )?(?:seed|cum))\b/),
 };
-export const FARM_DOSES = ["denial", "sedative", "needy", "hairtrigger", "bitterroot", "moo", "hiccup", "feather", "heat", "suggestible", "growcup", "gape", "growcock", "growballs", "reducing", "purge", "quicken"];
+export const FARM_DOSES = ["denial", "sedative", "needy", "hairtrigger", "bitterroot", "moo", "hiccup", "feather", "heat", "suggestible", "growcup", "gape", "growcock", "growballs", "reducing", "purge", "quicken", "capacity", "stretch"];
 // which doses a text names (ids), in the book's order
 export const dosesNamed = (text) => { const t = String(text || "").toLowerCase(); return Object.keys(DOSE_WORDS).filter((id) => DOSE_WORDS[id].test(t)); };

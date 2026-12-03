@@ -70,5 +70,19 @@ const held = mn => { const p = L().people[mn].prod; return p && p.held ? Object.
   ok(held(704) === 0, 'somebody who isn\'t breedable gets none of it');
   // an amount in the craft is what it gives
   ok(Math.round(W.__strapLoad(700, 'breeding strap-on, 300 ml')) === 300, 'an amount in the craft is what it gives (300 mL)');
+  // (Dec 2; Laynie: "We can make the strap on agree for now") like the Dispensary's seed gear: the crafter's own seed
+  // counts in themselves, cock or no cock, and they aren't asked (they made it)
+  arouse(701, 20); sub.Appearance = [strap('A breeding strap-on, filled with my seed.', 703, 'Her Own Strap')];
+  const P3 = () => L().people[703].prod, h703 = held(703), by0 = ((P3().totals.by || {})[703] || { n: 0 }).n;
+  n = sent.length; thrust(701, 703, 'ItemVulva', 'StrapOnSmooth'); await wait(1500);
+  ok(/loaded with N703's own seed/.test(said(n)), 'her own strap-on in her: the room hears it\'s her own seed (' + (said(n).match(/N701 is in[^|"]*/) || [''])[0].slice(0, 100) + ')');
+  arouse(701, 95); await wait(2500);
+  const s3 = said(n);
+  ok(P3().lastStud === 703 && P3().totals.by[703] && P3().totals.by[703].n === by0 + 1 && P3().lastFill && P3().lastFill.stud === 703, '...the wearer hits the edge and it\'s booked as her own load, and it can catch');
+  ok(held(703) > h703 && !/Let N703's seed breed you/.test(s3), '...in her, with no askin\' (' + Math.round(h703) + ' to ' + Math.round(held(703)) + ' mL)');
+  ok(/pumps .* of N703's own seed into N703's pussy/.test(s3), '...and the room hears that too (' + (s3.match(/N701 hits the edge[^|"]*/) || [''])[0].slice(0, 110) + ')');
+  arouse(701, 20); sub.Appearance = [strap('A breeding strap-on, filled with my seed.', 703, 'Her Own Strap')];
+  n = sent.length; thrust(701, 704, 'ItemVulva', 'StrapOnSmooth'); await wait(1500); arouse(701, 95); await wait(2500);
+  ok(held(704) === 0, '...and her seed still needs the one it\'s in to be breedable');
   out(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

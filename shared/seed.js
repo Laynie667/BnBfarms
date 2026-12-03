@@ -66,10 +66,11 @@ function valueOf(s) {
   return WORDN[s] || 1;
 }
 const mlOf = (n, u) => n * (/^(ml|mls|cc|millilit)/.test(u) ? 1 : /^gal/.test(u) ? GALLON_ML : 1000);
-export function amountsIn(text) {
-  const out = [], t = String(text || "").toLowerCase();
+// max: the most one amount can be (a hole's worth of seed by default; capacity reads its own, shared/capacity.js)
+export function amountsIn(text, max) {
+  const out = [], t = String(text || "").toLowerCase(), top = max > 0 ? max : SEED_HOLE_MAX;
   AMOUNT.lastIndex = 0;
-  let m; while ((m = AMOUNT.exec(t))) { const ml = mlOf(valueOf(m[1]), m[2]); if (ml > 0) out.push({ ml: Math.min(SEED_HOLE_MAX, Math.round(ml)), at: m.index }); }
+  let m; while ((m = AMOUNT.exec(t))) { const ml = mlOf(valueOf(m[1]), m[2]); if (ml > 0) out.push({ ml: Math.min(top, Math.round(ml)), at: m.index }); }
   return out;
 }
 const HOLE_FIND = [
@@ -86,7 +87,9 @@ export function holesIn(text) {
   return out.sort((a, b) => a.at - b.at);
 }
 // a comma between two digits is a number's own ("1,5 l", "1,000 ml"); a full stop before a digit is a decimal point
-const CLAUSE = /(?<!\d),|,(?!\d)|[;|\n]+|\.(?!\d)|\s(?:then|plus)\s/;
+export const CLAUSE = /(?<!\d),|,(?!\d)|[;|\n]+|\.(?!\d)|\s(?:then|plus)\s/;
+// the belly's room words (shared/capacity.js): an amount in a bit that says these is how much room, not seed
+const ROOM_WORDS = /\b(capacity|stretch(?:ing)?[\s_-]*(?:tonic|draught|drops?|serum|shot)|bloat(?:ing)?[\s_-]*(?:tonic|draught|potion|drops?|serum)|belly[\s_-]*tonic|trainer)\b/;
 // { vulva, butt, mouth, nips, every, both, any }: mL, as the crafter wrote it ("any": wherever it goes by default)
 export function seedAmounts(text) {
   const t = String(text || "").toLowerCase().replace(/_+/g, " "), out = {};
@@ -95,7 +98,7 @@ export function seedAmounts(text) {
   for (const c of t.split(CLAUSE)) {
     if (!c || !c.trim()) continue;
     const A = amountsIn(c), H = holesIn(c);
-    if (!H.length) { for (const a of A) orphanA.push(a.ml); continue; }
+    if (!H.length) { if (!ROOM_WORDS.test(c)) for (const a of A) orphanA.push(a.ml); continue; }   // ("Capacity Serum 2 L": that's room, not seed: shared/capacity.js)
     if (!A.length) { for (const x of H) orphanH.push(x.k); continue; }
     if (A.length === 1) { for (const x of H) add(x.k, A[0].ml); continue; }
     if (A.length === H.length) { H.forEach((x, i) => add(x.k, A[i].ml)); continue; }

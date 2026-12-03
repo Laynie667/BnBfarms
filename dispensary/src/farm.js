@@ -48,7 +48,7 @@ export function hello(force) {
   const now = Date.now(), sig = sigNow();
   if (!force && sig === helloSig && now - helloAt < 30 * 60000) return false;
   if (!send("dispHello", { ver: VERSION, farm: allowed(BOT), lscg: lscgPresent(), off: Object.keys(st().off), hard: hardOn(),
-    due: hardOn() ? dueAt() : 0, keys: hardOn() ? keyholders() : [], on: onNow(), crave: craving(), holes: 1, seed: 1, breed: 1, nips: nipsOpen(), ...carryHello() })) return false;   // (born, laid: what you did away, for her books)   // (holes: we count your hole trainin', Nov 18 · seed: your loads and seals, Nov 19)
+    due: hardOn() ? dueAt() : 0, keys: hardOn() ? keyholders() : [], on: onNow(), crave: craving(), holes: 1, seed: 1, breed: 1, belly: 1, nips: nipsOpen(), ...carryHello() })) return false;   // (born, laid: what you did away, for her books)   // (holes: we count your hole trainin', Nov 18 · seed: your loads and seals, Nov 19 · belly: your belly trainers, Dec 2)
   helloAt = now; helloSig = sig;
   return true;
 }

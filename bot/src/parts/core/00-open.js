@@ -10,6 +10,7 @@ import { FARM_SHOTS } from "../../shared/farm-shots.js";
 import { POTION_VOICE } from "../../shared/potion-voice.js";
 import { DOSE_WORDS, FARM_DOSES, everyOf } from "../../shared/dose-words.js";
 import { sealsOn as sealsOnGear, SEED_GAP_MS, seedAmounts, SEED_DEFAULT_ML } from "../../shared/seed.js";
+import { capAmount, capKinds, capWorn, TRAINER_WORDS } from "../../shared/capacity.js";
 import { PUBLIC_GROUPS, STAFF_GROUPS, OWNER_GROUPS } from "../../shared/guides.js";
 import { VERSION, COMPANION_VERSION } from "./version.js";
 

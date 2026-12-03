@@ -76,12 +76,16 @@ TOYS THAT ACT ON THEIR OWN · crafted words on what you wear
       wearin' it hits the edge, it pumps its crafter's seed into
       whoever it's in, crafter there or not, every 2 minutes held
       at the edge. Their breedin' switches say if it can take.
-      Say how much on it: "300 ml".
+      Say how much on it: "300 ml". Its crafter's own seed counts
+      in themselves too: their own strap-on can breed them.
     a cock type (canine, equine, feline, draconic), knotted, or a
       size word (huge, hyper, monster) on a dildo, machine or belt:
       the farm treats it as that cock, and big ones stretch you.
-  Capacity
-    stretching / capacity · +250 mL for good (up to 50 L)
+  Capacity · say how much in mL, L or gallons; x2 to x5 multiplies
+    capacity (Capacity Serum) · room for good, 250 mL if it doesn't
+      say: "Capacity Serum 2 L x3" is 6 L more (up to 50 L)
+    stretch tonic, belly tonic, bloat draught · room for an hour,
+      a litre if it doesn't say; another one adds on
     shrinking · −500 mL, spills the extra (a Reducing Serum takes a size off instead)
   Sizes · a part plus a grow or shrink word, either order
     parts: breasts (tits, udder) · balls · cock (penis) · knot ·
@@ -95,7 +99,11 @@ TOYS THAT ACT ON THEIR OWN · crafted words on what you wear
 
 WORN ITEMS
   • lactation, virility, fertility · smaller boosts while worn
-  • capacity or stretching · +100 mL while worn
+  • capacity or stretching · room while it's on: as much as it
+    says, 100 mL if it doesn't, times its x
+  • belly trainer, womb trainer, capacity trainer, stomach
+    stretcher · room for good every 12 hours worn, as much as it
+    says (250 mL if it doesn't): "Belly Trainer 1 L x2"
   • stretcher, stretching, gaper, dilator or trainer in the vulva,
     butt or mouth slot · opens that hole a level right away, and
     trains it looser for good every 12 hours worn

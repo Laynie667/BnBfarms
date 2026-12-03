@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.108.1
+// @version      0.109.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -2831,12 +2831,16 @@ TOYS THAT ACT ON THEIR OWN \xB7 crafted words on what you wear
       wearin' it hits the edge, it pumps its crafter's seed into
       whoever it's in, crafter there or not, every 2 minutes held
       at the edge. Their breedin' switches say if it can take.
-      Say how much on it: "300 ml".
+      Say how much on it: "300 ml". Its crafter's own seed counts
+      in themselves too: their own strap-on can breed them.
     a cock type (canine, equine, feline, draconic), knotted, or a
       size word (huge, hyper, monster) on a dildo, machine or belt:
       the farm treats it as that cock, and big ones stretch you.
-  Capacity
-    stretching / capacity \xB7 +250 mL for good (up to 50 L)
+  Capacity \xB7 say how much in mL, L or gallons; x2 to x5 multiplies
+    capacity (Capacity Serum) \xB7 room for good, 250 mL if it doesn't
+      say: "Capacity Serum 2 L x3" is 6 L more (up to 50 L)
+    stretch tonic, belly tonic, bloat draught \xB7 room for an hour,
+      a litre if it doesn't say; another one adds on
     shrinking \xB7 \u2212500 mL, spills the extra (a Reducing Serum takes a size off instead)
   Sizes \xB7 a part plus a grow or shrink word, either order
     parts: breasts (tits, udder) \xB7 balls \xB7 cock (penis) \xB7 knot \xB7
@@ -2850,7 +2854,11 @@ TOYS THAT ACT ON THEIR OWN \xB7 crafted words on what you wear
 
 WORN ITEMS
   \u2022 lactation, virility, fertility \xB7 smaller boosts while worn
-  \u2022 capacity or stretching \xB7 +100 mL while worn
+  \u2022 capacity or stretching \xB7 room while it's on: as much as it
+    says, 100 mL if it doesn't, times its x
+  \u2022 belly trainer, womb trainer, capacity trainer, stomach
+    stretcher \xB7 room for good every 12 hours worn, as much as it
+    says (250 mL if it doesn't): "Belly Trainer 1 L x2"
   \u2022 stretcher, stretching, gaper, dilator or trainer in the vulva,
     butt or mouth slot \xB7 opens that hole a level right away, and
     trains it looser for good every 12 hours worn
@@ -3082,9 +3090,15 @@ GOOD TO KNOW
     // (Nov 19, breedin' anywhere) a day off a pregnancy, and a look at what's in there
     quicken: loosen(/\b(quicken\w*(?: (?:draught|serum|tonic|potion|drops?|shot))?)\b/),
     scan: loosen(/\b(breeder['\u2019]?s scan(?:ner)?|breeding scan(?:ner)?|womb scan(?:ner)?|belly scan(?:ner)?|pregnancy scan(?:ner)?)\b/),
+    // (Dec 2; Laynie: "add some more cum capacity boosting items in the dispensary, following the ml, l, or gallons and
+    // dosing multipliers") room in the belly: shared/capacity.js reads how much. CAPACITY is for good (a "capacity
+    // trainer" is worn gear, not this); a STRETCH TONIC is for an hour. Only "capacity" itself: "Pussy Stretching Shot"
+    // is a hole's size, and "CapacitySerum" run together still counts.
+    capacity: new RegExp("\\bcapacity(?!" + SEP + "trainer)"),
+    stretch: loosen(/\b(stretch(?:ing)? (?:tonic|draught|drops?)|belly tonic|bloat(?:ing)? (?:tonic|draught|potion|drops?|serum))\b/),
     seed: loosen(/\b(inseminat\w*|(?:seed|cum|creampie|breeding) (?:syringe|shot|injector|vial|bottle|baster|dose|filler|plunger|pump|serum|cocktail)|(?:full|filled) (?:of|with) (?:my |his |her |their |\w+['’]?s )?(?:seed|cum)|my (?:own )?(?:seed|cum))\b/)
   };
-  var FARM_DOSES = ["denial", "sedative", "needy", "hairtrigger", "bitterroot", "moo", "hiccup", "feather", "heat", "suggestible", "growcup", "gape", "growcock", "growballs", "reducing", "purge", "quicken"];
+  var FARM_DOSES = ["denial", "sedative", "needy", "hairtrigger", "bitterroot", "moo", "hiccup", "feather", "heat", "suggestible", "growcup", "gape", "growcock", "growballs", "reducing", "purge", "quicken", "capacity", "stretch"];
 
   // shared/seed.js
   var SEED_DEFAULT_ML = 50;
@@ -3126,13 +3140,13 @@ GOOD TO KNOW
     return WORDN[s] || 1;
   }
   var mlOf = (n, u) => n * (/^(ml|mls|cc|millilit)/.test(u) ? 1 : /^gal/.test(u) ? GALLON_ML : 1e3);
-  function amountsIn(text) {
-    const out = [], t = String(text || "").toLowerCase();
+  function amountsIn(text, max) {
+    const out = [], t = String(text || "").toLowerCase(), top = max > 0 ? max : SEED_HOLE_MAX;
     AMOUNT.lastIndex = 0;
     let m;
     while (m = AMOUNT.exec(t)) {
       const ml = mlOf(valueOf(m[1]), m[2]);
-      if (ml > 0) out.push({ ml: Math.min(SEED_HOLE_MAX, Math.round(ml)), at: m.index });
+      if (ml > 0) out.push({ ml: Math.min(top, Math.round(ml)), at: m.index });
     }
     return out;
   }
@@ -3154,6 +3168,7 @@ GOOD TO KNOW
     return out.sort((a, b) => a.at - b.at);
   }
   var CLAUSE = /(?<!\d),|,(?!\d)|[;|\n]+|\.(?!\d)|\s(?:then|plus)\s/;
+  var ROOM_WORDS = /\b(capacity|stretch(?:ing)?[\s_-]*(?:tonic|draught|drops?|serum|shot)|bloat(?:ing)?[\s_-]*(?:tonic|draught|potion|drops?|serum)|belly[\s_-]*tonic|trainer)\b/;
   function seedAmounts(text) {
     const t = String(text || "").toLowerCase().replace(/_+/g, " "), out = {};
     const add = (k, v) => {
@@ -3164,7 +3179,7 @@ GOOD TO KNOW
       if (!c || !c.trim()) continue;
       const A = amountsIn(c), H = holesIn(c);
       if (!H.length) {
-        for (const a of A) orphanA.push(a.ml);
+        if (!ROOM_WORDS.test(c)) for (const a of A) orphanA.push(a.ml);
         continue;
       }
       if (!A.length) {
@@ -3195,6 +3210,76 @@ GOOD TO KNOW
     else if (orphanA.length && !Object.keys(out).length) add("any", orphanA.reduce((a, b) => a + b, 0));
     if (!Object.keys(out).length) add("any", SEED_DEFAULT_ML);
     return out;
+  }
+
+  // shared/capacity.js
+  var CAP_WORN_ML = 100;
+  var CAP_TRAIN_ML = 250;
+  var CAP_MAX = 5e4;
+  var TRAINER_WORDS = loosen(/\b((?:belly|womb|stomach|tummy|cum|capacity|inflation) trainer|(?:belly|womb|stomach|tummy) stretcher)\b/);
+  var HOLE_STRETCH = /\b(?:pussy|vulva|vaginal|cunt|ass|anal|anus|butt|butthole|throat|nipples?|teats?)[\s_-]*stretch\w*/g;
+  function capKinds(text) {
+    const t = String(text || "").toLowerCase().replace(/_+/g, " ");
+    const tonic = DOSE_WORDS.stretch.test(t), trainer = TRAINER_WORDS.test(t);
+    const rest = t.replace(everyOf(DOSE_WORDS.stretch), " ").replace(everyOf(TRAINER_WORDS), " ").replace(HOLE_STRETCH, " ");
+    const perm = DOSE_WORDS.capacity.test(rest) || /\bstretching\b/.test(rest);
+    return { perm, tonic, trainer };
+  }
+  function wordsAt(c) {
+    const at = [];
+    for (const re of [DOSE_WORDS.capacity, DOSE_WORDS.stretch, TRAINER_WORDS, /\bstretching\b/]) {
+      const g = everyOf(re);
+      let m;
+      while (m = g.exec(c)) {
+        at.push(m.index);
+        if (!m[0].length) g.lastIndex++;
+      }
+    }
+    return at;
+  }
+  function capAmount(text, def) {
+    const t = String(text || "").toLowerCase().replace(/_+/g, " ");
+    if (!wordsAt(t).length) return def;
+    const clauses = t.split(CLAUSE);
+    for (const c of clauses) {
+      const W = wordsAt(c);
+      if (!W.length) continue;
+      const A = amountsIn(c, CAP_MAX);
+      if (!A.length) continue;
+      let best = null;
+      for (const a of A) for (const w of W) {
+        const d = Math.abs(a.at - w);
+        if (!best || d < best.d) best = { ml: a.ml, d };
+      }
+      return best.ml;
+    }
+    for (const c of clauses) {
+      if (holesIn(c).length || DOSE_WORDS.seed.test(c)) continue;
+      const A = amountsIn(c, CAP_MAX);
+      if (A.length) return A[0].ml;
+    }
+    return def;
+  }
+  function capWorn(appearance, textOf, xOf, skip) {
+    let worn = 0;
+    const trainers = [];
+    for (const it of Array.isArray(appearance) ? appearance : []) {
+      if (!it || !it.Craft || !it.Asset) continue;
+      const text = String(textOf(it) || "");
+      if (!text) continue;
+      const k = capKinds(text);
+      if (!k.trainer && !k.perm) continue;
+      if (skip && skip(it, text)) continue;
+      const x = Math.max(1, Math.min(5, Number(xOf(text)) || 1));
+      if (k.trainer) trainers.push({
+        key: (it.Asset.Group && it.Asset.Group.Name || "") + ":" + String(it.Craft.Name || it.Asset.Name || ""),
+        ml: Math.min(CAP_MAX, capAmount(text, CAP_TRAIN_ML) * x),
+        name: String(it.Craft.Name || it.Asset.Description || it.Asset.Name || "belly trainer").slice(0, 40),
+        by: Number(it.Craft.MemberNumber) || 0
+      });
+      else worn += capAmount(text, CAP_WORN_ML) * x;
+    }
+    return { worn: Math.min(CAP_MAX, worn), trainers };
   }
 
   // shared/guides.js
@@ -3232,7 +3317,7 @@ GOOD TO KNOW
   ];
 
   // bot/src/version.js
-  var VERSION = "0.108.1";
+  var VERSION = "0.109.0";
   var COMPANION_VERSION = "0.98.2";
 
   // bot-parts:farmhand-bot-parts
@@ -3398,6 +3483,13 @@ GOOD TO KNOW
         REDUCE_CAPACITY: 500,
         MAX_CAPACITY: 5e4,
         // shots stretch (or shrink) capacity for good
+        // (Dec 2) a Stretch Tonic's room for an hour, a belly trainer's for good every 12 hours worn, when they don't say
+        // how much; and the most a belly ever holds, all told (shared/capacity.js)
+        TONIC_CAPACITY: 1e3,
+        TONIC_MIN: 60,
+        TRAINER_CAPACITY: 250,
+        TRAINER_H: 12,
+        CAP_CEIL: 1e5,
         IMMOBILE_ML: 5e3,
         // this much swelling pins you where you are
         PIN_MAX_MIN: 20,
@@ -7338,6 +7430,8 @@ GOOD TO KNOW
     }
     function tagsIn(text) {
       text = String(text || "").toLowerCase().replace(everyOf(DOSE_WORDS.reducing), " ");
+      const tonic = DOSE_WORDS.stretch.test(text);
+      text = text.replace(everyOf(DOSE_WORDS.stretch), " ").replace(everyOf(TRAINER_WORDS), " ");
       let flat = squash(partShots(text).rest);
       for (const d of Object.values(CFG.SIZE_TAGS)) for (const w of d.up.concat(d.down)) flat = flat.split(squash(w)).join(" ");
       const out = /* @__PURE__ */ new Set();
@@ -7347,6 +7441,7 @@ GOOD TO KNOW
       for (const [tag, re] of Object.entries(CFG.TAG_RE || {})) if (re.test(plain)) out.add(tag);
       const low = String(text || "").toLowerCase();
       for (const [id, tag] of Object.entries(FARM_DOSE_TAG)) if (DOSE_WORDS[id] && DOSE_WORDS[id].test(low)) out.add(tag);
+      if (tonic) out.add("captemp");
       return out;
     }
     function tell(mn, text) {
@@ -7375,8 +7470,27 @@ GOOD TO KNOW
       p.hasPenis = C2.Appearance.some((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === "Pussy" && /penis/i.test(it.Asset.Name || ""));
     }
     function capacity(mn) {
+      return Math.min(CFG.PROD.CAP_CEIL, capBase(mn) + wornCap(mn) + capTempOf(mn));
+    }
+    function capBase(mn) {
       const p = prodOf(mn);
-      return CFG.PROD.BASE_CAPACITY + perkCap(mn) + (p ? p.capBonus : 0) + (wornTags(mn).has("capacity") ? CFG.PROD.WORN_CAPACITY : 0) + symbioteCap(mn);
+      return CFG.PROD.BASE_CAPACITY + perkCap(mn) + (p ? p.capBonus : 0) + symbioteCap(mn);
+    }
+    function capTempOf(mn) {
+      const p = prodOf(mn), c = p && p.capTemp;
+      return c && c.until > Date.now() ? Math.max(0, Number(c.ml) || 0) : 0;
+    }
+    const capWornCache = /* @__PURE__ */ new Map();
+    function capGear(mn) {
+      const hit = capWornCache.get(mn), now = Date.now();
+      if (hit && now - hit.t < 5e3) return hit.v;
+      const C2 = charFor(mn);
+      const v = C2 ? capWorn(C2.Appearance, craftText, shotTimes, (it, text) => !tagsIn(text).has("capacity") && !capKinds(text).trainer || isDrip(text) || isInjector(text) || triggerOf(text).length > 0) : { worn: 0, trainers: [] };
+      capWornCache.set(mn, { t: now, v });
+      return v;
+    }
+    function wornCap(mn) {
+      return capGear(mn).worn;
     }
     function makesSemen(mn) {
       const r = rec(mn), p = prodOf(mn);
@@ -8042,6 +8156,64 @@ GOOD TO KNOW
       const last = h.slice(-CFG.GRADE.AVERAGE_OF);
       return gradeLetter(last.reduce((a, b) => a + b, 0) / last.length + perkGrade(mn));
     }
+    function capGrow(mn, add) {
+      const p = prodOf(mn), b = p.capBonus || 0, top = CFG.PROD.MAX_CAPACITY - CFG.PROD.BASE_CAPACITY;
+      p.capBonus = Math.max(b, Math.min(top, b + Math.max(0, Number(add) || 0)));
+      return p.capBonus - b;
+    }
+    function capTonic(mn, add, until) {
+      const p = prodOf(mn), c = p.capTemp, now = Date.now(), live = c && c.until > now;
+      p.capTemp = { ml: Math.min(CFG.PROD.MAX_CAPACITY, (live ? c.ml : 0) + Math.max(0, Number(add) || 0)), until: Math.max(live ? c.until : 0, until || now + CFG.PROD.TONIC_MIN * 6e4) };
+      return p.capTemp.ml;
+    }
+    const TRAINER_ON = [
+      "\u{1F388} %n's %g cinches on snug and starts its slow work: every twelve hours in it, that belly holds a little more, for good.",
+      "\u{1F388} On goes %n's %g. It doesn't hurt, exactly. It just won't stop askin' their belly for more room.",
+      "\u{1F388} %n's %g settles round their middle and gets to work, a patient, steady stretch they'll be wearin' for a while."
+    ];
+    const TRAINER_GREW = [
+      "\u{1F388} Twelve hours in that %g and it shows: %n's belly holds %a more for good. %c all told now.",
+      "\u{1F388} %n's %g has done another stint of work. Their belly's learned to take %a more, for keeps: %c now.",
+      "\u{1F388} That %g isn't wasted on %n. Their belly stretches to fit %a more and stays that way. %c, and countin'."
+    ];
+    function bellyTrainTick(mn, p, dtH) {
+      const tr = capGear(mn).trainers;
+      if (!tr.length) {
+        if (p.capTrain) p.capTrain.on = false;
+        return;
+      }
+      const ct = p.capTrain || (p.capTrain = { ms: 0, on: false }), g = tr[0].name;
+      if (!ct.on) {
+        ct.on = true;
+        if (onMap(mn)) emote(pickFor(mn, "trainon", TRAINER_ON).replace(/%n/g, plainName(mn)).replace(/%g/g, g), mn);
+      }
+      if (!(dtH > 0)) return;
+      ct.ms = (ct.ms || 0) + dtH * 36e5;
+      if (ct.ms < CFG.PROD.TRAINER_H * 36e5) return;
+      ct.ms = 0;
+      const got = capGrow(mn, tr.reduce((a, t) => a + t.ml, 0));
+      if (!(got >= 1)) return;
+      const line = pickFor(mn, "traingrew", TRAINER_GREW).replace(/%n/g, plainName(mn)).replace(/%g/g, g).replace(/%a/g, ml(got)).replace(/%c/g, ml(capacity(mn)));
+      if (onMap(mn)) emote(line, mn);
+      else tell(mn, line);
+      saveLedger();
+    }
+    const TONIC_DONE = [
+      "\u{1F388} %n's stretch tonic wears off, and their belly draws back in. %a of what it was holdin' comes spillin' right back out, down their thighs.",
+      "\u{1F388} The tonic lets go of %n all at once. Their belly tightens, and out it comes: %a of it, warm and messy.",
+      "\u{1F388} %n's belly shrinks back to its usual size as the tonic fades, and it can't keep what it was holdin'. %a gushes out of 'em."
+    ];
+    function tonicDone(mn, p, now) {
+      delete p.capTemp;
+      if (p.tieUntil > now) return;
+      const free = HOLES.filter((h) => h === "mouth" || !charFor(mn) || !(holeBlocked(mn, h) || sealIn(mn, h)));
+      const over = heldTotal(p) - capacity(mn), tot = free.reduce((a, h) => a + (p.held[h] || 0), 0);
+      if (!(over >= 1) || !(tot > 0)) return;
+      const out = Math.min(over, tot);
+      for (const h of free) p.held[h] = Math.max(0, (p.held[h] || 0) - out * (p.held[h] || 0) / tot);
+      if (onMap(mn) && out >= 5) emote(pickFor(mn, "tonicdone", TONIC_DONE).replace(/%n/g, plainName(mn)).replace(/%a/g, ml(out)), mn);
+      saveLedger();
+    }
     function prodTick() {
       const now = Date.now();
       for (const k in L2.people) {
@@ -8122,6 +8294,20 @@ GOOD TO KNOW
                 else tell(mn, "\u{1F351} That stretcher's doin' its job, " + plainName(mn) + "! Your " + where + " stays " + sizeWord(h, sizeOf(mn, h)) + " now.");
               }
             }
+          }
+        }
+        if (Cs && !dispBellyOn(mn)) {
+          try {
+            bellyTrainTick(mn, p, dtH);
+          } catch (e) {
+            warn("belly trainer:", e);
+          }
+        }
+        if (p.capTemp && !(p.capTemp.until > now)) {
+          try {
+            tonicDone(mn, p, now);
+          } catch (e) {
+            warn("tonic:", e);
           }
         }
         if (makesSemen(mn) && p.semen >= semenCap(mn) - 0.5) {
@@ -8589,7 +8775,7 @@ GOOD TO KNOW
         double: opt.load || opt.half ? " Both cocks throb and unload at once." : "",
         ovipositor: " The ovipositor swells in a slow wave from root to tip, and slick gel floods out ahead of what's comin'."
       }[penisType(stud)] || "";
-      let o = "\u{1F4A6} " + (S ? plainName(S.wearer) + " hits the edge with " + S.name + " buried in " + plainName(t) + ", and it pumps " + loadWord(load) + " (" + ml(load) + ") of " + plainName(stud) + "'s seed " : (pent ? "All pent up, " : "") + plainName(stud) + " empties " + loadWord(load) + " (" + ml(load) + ") ") + (funnel ? "down " + plainName(t) + "'s funnel gag, and it pours straight to their belly" : "into " + plainName(t) + "'s " + holeText(hole)) + "." + (makesSemen(stud) && !S ? flavor : "") + " " + plainName(t) + " is " + Math.round(100 * heldTotal(tp) / capacity(t)) + "% full" + (spilt > 0 ? ", and " + ml(spilt) + " spills out" : "") + ".";
+      let o = "\u{1F4A6} " + (S ? plainName(S.wearer) + " hits the edge with " + S.name + " buried in " + plainName(t) + ", and it pumps " + loadWord(load) + " (" + ml(load) + ") of " + (stud === t ? plainName(t) + "'s own" : plainName(stud) + "'s") + " seed " : (pent ? "All pent up, " : "") + plainName(stud) + " empties " + loadWord(load) + " (" + ml(load) + ") ") + (funnel ? "down " + plainName(t) + "'s funnel gag, and it pours straight to their belly" : "into " + plainName(t) + "'s " + holeText(hole)) + "." + (makesSemen(stud) && !S ? flavor : "") + " " + plainName(t) + " is " + Math.round(100 * heldTotal(tp) / capacity(t)) + "% full" + (spilt > 0 ? ", and " + ml(spilt) + " spills out" : "") + ".";
       if (sealOpen) o += " " + plainName(t) + "'s " + seal.name + " opens for " + plainName(stud) + " alone, and seals every drop in behind.";
       if (opt.edged) o += " Edged " + opt.edged + " time" + (opt.edged === 1 ? "" : "s") + " first, it just keeps on comin'.";
       if (hole === "mouth" && makesSemen(stud)) o += " " + seedTaste(stud, pent);
@@ -8635,7 +8821,7 @@ GOOD TO KNOW
           const key = h.leader + ":" + stud;
           if (Date.now() - (tp.toldLeader[key] || 0) < 36e5) continue;
           tp.toldLeader[key] = Date.now();
-          tell(h.leader, "\u{1F443} Heads up, hon: " + plainName(stud) + " just filled your " + plainName(t) + " (" + holeText(hole) + "). They smell of " + plainName(stud) + " now.");
+          tell(h.leader, stud === t ? "\u{1F443} Heads up, hon: your " + plainName(t) + " just got bred with their own seed (" + holeText(hole) + "), off a strap-on they made themselves." : "\u{1F443} Heads up, hon: " + plainName(stud) + " just filled your " + plainName(t) + " (" + holeText(hole) + "). They smell of " + plainName(stud) + " now.");
         }
       }
       let clutch = 0;
@@ -8691,6 +8877,7 @@ GOOD TO KNOW
       return { load, rest, pent };
     }
     function breedConsent(stud, t) {
+      if (stud === t) return true;
       const r = rec(t);
       if (r && r.freeuse) return true;
       const u = state.breedOk.get(t + ":" + stud);
@@ -9577,6 +9764,11 @@ GOOD TO KNOW
         "%t's belly loosens and stretches, warm and roomy. There's space for a good deal more in there now.",
         "A slow, deep stretch, low down: %t can hold more than they could, for good."
       ],
+      captemp: [
+        "%t's belly goes loose and warm and roomy, like it's been let out a notch. For an hour, anyway.",
+        "The tonic hits, and %t's belly softens and stretches. There's room for a whole lot more in there, for now.",
+        "%t feels their middle give, slow and stretchy. It won't last, so whatever goes in had best go in quick."
+      ],
       reducing: [
         "%t's belly draws in tight, and anything extra comes spillin' out.",
         "%t's belly tightens up snug. It holds less from now on, and what doesn't fit trickles out.",
@@ -9765,9 +9957,14 @@ GOOD TO KNOW
       if (tags.has("capacity")) fx0.push("capacity");
       if (tags.has("reducing")) fx0.push("reducing");
       if (tags.has("capacity")) {
-        const b = p.capBonus;
-        p.capBonus = Math.min(CFG.PROD.MAX_CAPACITY - CFG.PROD.BASE_CAPACITY, b + CFG.PROD.INJECT_CAPACITY * x);
-        done.push("capacity now " + ml(capacity(target)));
+        const got = capGrow(target, capAmount(text, CFG.PROD.INJECT_CAPACITY) * x);
+        done.push((got >= 1 ? "+" + ml(got) + " of room for good, " : "no more room to give, ") + "capacity now " + ml(capacity(target)));
+      }
+      if (tags.has("captemp")) {
+        const add = Math.min(CFG.PROD.MAX_CAPACITY, capAmount(text, CFG.PROD.TONIC_CAPACITY) * x);
+        capTonic(target, add);
+        done.push("+" + ml(add) + " of room for the hour, capacity now " + ml(capacity(target)));
+        fx0.push("captemp");
       }
       if (tags.has("reducing")) {
         p.capBonus = Math.max(0, p.capBonus - CFG.PROD.REDUCE_CAPACITY * x);
@@ -28229,6 +28426,11 @@ GOOD TO KNOW
         if (!kryptoNow(mn)) kryptoStart(mn, CFG.BOT_MEMBER, x, true);
         else r.krypto.until = Math.max(r.krypto.until, hold);
       }
+      if (tags.has("captemp")) {
+        const c = p.capTemp, live = c && c.until > now, want = Math.min(CFG.PROD.MAX_CAPACITY, capAmount(text, CFG.PROD.TONIC_CAPACITY) * x);
+        if (!live) got.push("room");
+        p.capTemp = { ml: Math.max(live ? c.ml : 0, want), until: Math.max(live ? c.until : 0, hold) };
+      }
       if (tags.has("temp")) {
         for (const [part, d] of sizeTagsIn(text)) {
           if (!hasPart(mn, part)) continue;
@@ -28247,7 +28449,7 @@ GOOD TO KNOW
       }
       if (first) {
         const ONCE = { capacity: "capacity", reducing: "reducing", purge: "purge serum", twins: "twins", ripe: "ripening", obey: "obedience", suppressant: "suppressant" };
-        const words = Array.from(tags).filter((t) => ONCE[t]).map((t) => ONCE[t]), pt = penisTagsIn(text);
+        const words = Array.from(tags).filter((t) => ONCE[t]).map((t) => t === "capacity" ? "capacity " + capAmount(text, CFG.PROD.INJECT_CAPACITY) + " ml" : ONCE[t]), pt = penisTagsIn(text);
         if (!tags.has("temp")) for (const [part, d] of sizeTagsIn(text)) {
           const T = CFG.SIZE_TAGS[part];
           if (T) words.push(d > 0 ? T.up[0] : T.down[0]);
@@ -28290,6 +28492,7 @@ GOOD TO KNOW
       ];
       const out = B.filter(([k]) => boosted(p, k)).map(([k, l]) => l + lv(k) + " \xB7 " + left(p.boosts[k]));
       if (p.deniedUntil > now) out.push("\u{1F6AB} Held at the edge \xB7 " + left(p.deniedUntil));
+      if (p.capTemp && p.capTemp.until > now) out.push("\u{1F388} Stretch tonic, " + ml(p.capTemp.ml) + " more room \xB7 " + left(p.capTemp.until));
       if (r.futaShot && r.futaShot.until > now) out.push("\u{1F346} Futa serum \xB7 " + left(r.futaShot.until));
       for (const t of p.tempSize || []) out.push("\u{1F4CF} " + ((CFG.SIZES[t.part] || {}).label || t.part) + " " + (t.d > 0 ? "grown" : "shrunk") + " for now \xB7 " + left(t.until));
       if (p.milkFlavor && p.milkFlavor.until > now) out.push("\u{1F353} " + p.milkFlavor.k + " milk \xB7 " + left(p.milkFlavor.until));
@@ -28451,7 +28654,8 @@ GOOD TO KNOW
         crave: typeof m.crave === "string" && DISP_LABEL[m.crave] ? m.crave : "",
         holes: m.holes === 1,
         seed: m.seed === 1,
-        breed: m.breed === 1
+        breed: m.breed === 1,
+        belly: m.belly === 1
       });
       try {
         craveOffer(mn, dispMap().get(mn));
@@ -28694,6 +28898,10 @@ GOOD TO KNOW
       const d = dispFor(mn);
       return !!(d && d.holes);
     }
+    function dispBellyOn(mn) {
+      const d = dispFor(mn);
+      return !!(d && d.belly);
+    }
     if (W.__FARMHAND_TEST__) W.__dispHoleOp = (mn, o) => dispHoleOp(mn, o);
     const SEED_HOLES_FARM = ["vulva", "butt", "mouth", "nips"];
     const sealCache = /* @__PURE__ */ new Map();
@@ -28719,7 +28927,8 @@ GOOD TO KNOW
     function seedNumbers(mn) {
       const r = rec(mn), p = r && r.prod;
       if (!p) return void 0;
-      return { held: { vulva: Math.round(p.held.vulva || 0), butt: Math.round(p.held.butt || 0), mouth: Math.round(p.held.mouth || 0) }, cap: Math.round(capacity(mn)), by: p.lastStud || 0, nm: p.lastStud ? sireName(p.lastStud) : "" };
+      const c = p.capTemp && p.capTemp.until > Date.now() ? { ml: Math.round(p.capTemp.ml), until: p.capTemp.until } : void 0;
+      return { held: { vulva: Math.round(p.held.vulva || 0), butt: Math.round(p.held.butt || 0), mouth: Math.round(p.held.mouth || 0) }, cap: Math.round(capacity(mn)), capB: Math.round(capBase(mn)), capT: c, by: p.lastStud || 0, nm: p.lastStud ? sireName(p.lastStud) : "" };
     }
     function seedBook(mn, l, now) {
       const p = prodOf(mn), sire = Math.floor(Number(l && l.by) || 0), ml2 = Math.max(0, Math.min(2e4, Number(l && l.ml) || 0));
@@ -28805,18 +29014,29 @@ GOOD TO KNOW
         answer({ none: "books" });
         return;
       }
-      if (!r.breedable || limitBlocks(mn)) {
-        answer({ none: "breedable" });
-        return;
-      }
       const ep = typeof m.ep === "string" ? m.ep.slice(0, 16) : "";
       if (ep && ep !== r.dispSeedEp) {
         r.dispSeedEp = ep;
         r.dispSeedSeq = 0;
       }
-      if (id > (r.dispSeedSeq || 0) && Array.isArray(m.loads)) {
+      if (id > (r.dispSeedSeq || 0)) {
+        try {
+          capFromDisp(mn, m);
+        } catch (e) {
+          warn("capacity:", e);
+        }
+      }
+      if (!r.breedable || limitBlocks(mn)) {
+        if (id > (r.dispSeedSeq || 0)) {
+          r.dispSeedSeq = id;
+          saveLedger();
+        }
+        answer({ none: "breedable", capB: Math.round(capBase(mn)) });
+        return;
+      }
+      if (id > (r.dispSeedSeq || 0)) {
         r.dispSeedSeq = id;
-        const loads = m.loads.slice(0, 30).filter((l) => l && typeof l === "object"), p = prodOf(mn), now = Date.now();
+        const loads = (Array.isArray(m.loads) ? m.loads : []).slice(0, 30).filter((l) => l && typeof l === "object"), p = prodOf(mn), now = Date.now();
         if (!loads.some((l) => l.here) && m.held && typeof m.held === "object")
           for (const h of HOLES) {
             const v = Math.max(0, Math.min(CFG.PROD.MAX_CAPACITY, Number(m.held[h]) || 0));
@@ -28843,6 +29063,19 @@ GOOD TO KNOW
         }
       }
       answer({ seed: seedNumbers(mn), carry: dispFor(mn) && dispFor(mn).breed ? carryWire(mn) : void 0 });
+    }
+    function capFromDisp(mn, m) {
+      const add = Math.max(0, Math.min(CFG.PROD.MAX_CAPACITY, Math.round(Number(m.cap) || 0)));
+      if (add >= 1) {
+        const got = capGrow(mn, add);
+        audit(mn, "CAPACITY", "+" + Math.round(got) + " from their Dispensary");
+      }
+      const t = m.capT && typeof m.capT === "object" ? m.capT : null, now = Date.now();
+      if (t) {
+        const tml = Math.max(0, Math.min(CFG.PROD.MAX_CAPACITY, Math.round(Number(t.ml) || 0))), until = Math.min(Number(t.until) || 0, now + 6 * 36e5);
+        const p = prodOf(mn), c = p.capTemp, live = c && c.until > now;
+        if (tml >= 1 && until > now) p.capTemp = { ml: Math.max(live ? c.ml : 0, tml), until: Math.max(live ? c.until : 0, until) };
+      }
     }
     function sealWatch(mn, p) {
       const on = p.sealOn || (p.sealOn = {});
@@ -47565,15 +47798,14 @@ GOOD TO KNOW
     function strapSeen(wearer, t, hole, assetName, groupName) {
       const S = seededStrap(wearer, assetName, groupName);
       if (!S) return false;
-      if (S.crafter === t) return true;
       state.straps = state.straps || /* @__PURE__ */ new Map();
       const now = Date.now(), was = state.straps.get(wearer);
       const fresh = !was || was.t !== t || was.hole !== hole || now - was.lastSeen > CFG.STRAP_IN_MIN * 6e4;
       state.straps.set(wearer, Object.assign(was && !fresh ? was : { at: now, lastFire: 0, armed: true }, { crafter: S.crafter, cname: S.cname, name: S.name, text: S.text, t, hole, lastSeen: now }));
       if (fresh) {
-        const known2 = rec(S.crafter) && makesSemen(S.crafter);
-        emote("\u{1F402} " + plainName(wearer) + " is in " + plainName(t) + "'s " + (hole === "mouth" ? "throat" : holeText(hole)) + " with " + S.name + ", and it's loaded with " + (known2 ? plainName(S.crafter) : S.cname) + "'s seed. The farm girl marks it in the stud book.");
-        if (!known2) whisper(wearer, "\u{1F402} That one says it's loaded, sugar, but " + S.cname + " isn't a stud on the farm's books, so it's got nothin' real to give. Once they are, it will.");
+        const known2 = !!rec(S.crafter), own = S.crafter === t;
+        emote("\u{1F402} " + plainName(wearer) + " is in " + plainName(t) + "'s " + (hole === "mouth" ? "throat" : holeText(hole)) + " with " + S.name + ", and it's loaded with " + (own ? plainName(t) + "'s own" : (known2 ? plainName(S.crafter) : S.cname) + "'s") + " seed. The farm girl marks it in the stud book" + (own ? ", and has a good long look at " + plainName(t) + " while she does." : "."));
+        if (!known2) whisper(wearer, "\u{1F402} That one says it's loaded, sugar, but " + S.cname + " isn't on the farm's books, so it's got nothin' real to give. Once they are, it will.");
       }
       strapCheck(wearer);
       return true;
@@ -47590,7 +47822,7 @@ GOOD TO KNOW
       if (a < CFG.STRAP_REARM) sc.armed = true;
       if (a < CFG.STRAP_EDGE) return false;
       if (!sc.armed && now - sc.lastFire < CFG.STRAP_AGAIN_S * 1e3) return false;
-      if (!rec(sc.crafter) || !makesSemen(sc.crafter)) return false;
+      if (!rec(sc.crafter)) return false;
       const r = strapPump(wearer, sc);
       if (r === "asked") return false;
       sc.armed = false;

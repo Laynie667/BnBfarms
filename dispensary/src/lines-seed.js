@@ -5,6 +5,8 @@
    how much spilled, %S the seal's maker.
    In story order: how it goes in, where it lands (by hole, small, big, or huge), what spills, the seal holdin' it,
    the seal turnin' somebody else away, the belly fillin', the drips after, the seal goin' in, the seal comin' out.
+   Then room in the belly (Dec 2): a Capacity Serum, a Stretch Tonic goin' in and wearin' off, a belly trainer goin'
+   on and doin' its work. %c is all the belly holds now.
 */
 import { LINES } from "./lines.js";
 
@@ -190,5 +192,46 @@ LINES.seed = {
     "The moment %t's %g comes out, %a of %s seed pours out of their %h and down their thighs.",
     "%t's %g pops free, and %a of %s seed floods out after it with a wet rush.",
     "%t's %g slides out, and their %h lets go of %a of %s seed all at once.",
+  ],
+  // ── room in the belly (Dec 2): %a how much more, %c all it holds now, %g the gear ──
+  capacity: [
+    "A slow, deep stretch spreads low in %t's belly and settles there. %a more room, for good: it holds %c now.",
+    "%t's belly goes warm and loose and roomy, and it stays that way. %a more it can take before it spills, %c all told.",
+    "Somethin' low in %t gives, a long, achin' stretch, and doesn't go back. Their belly holds %c now, %a more than it did.",
+    "%t feels their middle make room, slow and certain. %a more, for keeps. %c of seed before a drop spills now.",
+    "The serum works into %t's belly like warm hands kneadin' it bigger. %a more room, and it's there to stay: %c.",
+  ],
+  capacity_full: [
+    "The serum goes in, and %t's belly strains for it, but there's no more stretch left in it. It holds %c, and that's all it'll ever hold.",
+    "%t's belly is already stretched as far as any belly goes. The serum just leaves it warm and achin' at %c.",
+  ],
+  tonic: [
+    "%t's belly goes soft and stretchy, like it's been let out a few notches. %a more room for the hour: %c, while it lasts.",
+    "The tonic hits, and %t's middle loosens and swells with room to spare. %c for now, and it won't stay.",
+    "A warm, hollow ache opens up in %t's belly, wantin' fillin'. %a more room for an hour, %c in all.",
+    "%t feels their belly give, slow and roomy. Whatever's goin' in had best go in this hour: %c of room, for now.",
+    "The stretch tonic spreads through %t's belly and leaves it loose and greedy. %a more it'll take, for the hour.",
+  ],
+  tonic_done: [
+    "%t's stretch tonic wears off, and their belly draws back in. %a of what it was holdin' comes spillin' out of their %h, down their thighs.",
+    "The tonic lets go of %t all at once. Their belly tightens, and %a of it gushes out of their %h, warm and messy.",
+    "%t's belly shrinks back to its usual as the tonic fades, and it can't keep what it was holdin'. Out of their %h it comes: %a of it.",
+    "All that room goes at once. %t gasps as their belly snugs back in, and %a runs out of their %h in a slow, sticky flood.",
+  ],
+  tonic_gone: [
+    "Your stretch tonic's worn off. Your belly's back to its usual, snug and a little empty.",
+    "The tonic's done. Your belly draws back in, and nothin' spills: you weren't holdin' that much.",
+  ],
+  trainer_on: [
+    "%t's %g cinches on snug and starts its slow work. Every twelve hours in it, that belly holds a little more, for good.",
+    "On goes %t's %g. It doesn't hurt, exactly. It just won't stop askin' their belly for more room.",
+    "%t's %g settles round their middle and gets to work, a patient, steady stretch they'll be wearin' for a while.",
+    "The %g goes on %t, and their belly feels it straight off: a steady, nagging pull outward that isn't goin' anywhere.",
+  ],
+  trainer_grew: [
+    "Twelve hours in that %g and it shows: %t's belly holds %a more for good. %c all told now.",
+    "%t's %g has done another stint of work. Their belly's learned to take %a more, for keeps: %c now.",
+    "That %g isn't wasted on %t. Their belly stretches to fit %a more and stays that way. %c, and countin'.",
+    "Another long stretch in the %g, and %t's belly has given in to it: %a more room for good, %c in all.",
   ],
 };

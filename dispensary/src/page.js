@@ -432,7 +432,10 @@ function breedPage() {
       h("div", { class: "fd-muted" }, "Off the farm, a cock in you that cums (the game's own actions) leaves a real load: theirs, on your books and the farm girl's, where it can catch. A knotted one ties you on the map for its minutes. Only from somebody on your list; on her farm, her own scenes count it. Off to start."),
       ripeNow() ? h("div", { style: { marginTop: "4px" } }, "🌸 You're ripe: any load in you takes twice as easy, these two days.") : null,
       tied() ? h("div", { style: { marginTop: "4px" } }, "🔒 Knotted: tied fast for " + Math.max(1, Math.ceil((tied().until - Date.now()) / 60000)) + " more minutes.") : null,
-      h("div", { style: { marginTop: "4px" } }, "🤰 Your belly: " + I.pct + "% full · it holds " + amountSay(I.cap) + " before it spills" + (I.stage ? ", and it shows" : "")),
+      h("div", { style: { marginTop: "4px" } }, "🤰 Your belly: " + I.pct + "% full · it holds " + amountSay(I.cap) + " before it spills" + (I.stage ? ", and it shows" : "") +
+        (I.room && I.room.worn >= 1 ? " · " + amountSay(I.room.worn) + " of it from what you're wearin'" : "") +
+        (I.room && I.room.tonic >= 1 ? " · " + amountSay(I.room.tonic) + " from a stretch tonic, " + Math.max(1, Math.ceil((I.room.until - Date.now()) / 60000)) + " min left" : "") +
+        (I.room && I.room.trainers ? " · a belly trainer on, " + I.room.trainH + "h toward its next stretch" : "")),
       I.loads ? h("div", { class: "fd-muted" }, "Loads you've taken: " + I.loads + ", " + amountSay(I.ml) + " all told" + (I.top.length ? " · most from " + I.top.slice(0, 3).map((t) => t.name + " (" + t.n + ")").join(", ") : "")) : null,
       h("div", { class: "fd-row", style: { marginTop: "6px" } },
         h("button", { disabled: locked || farmHere || !I.belly && !(I.held.nips.ml >= 1) ? true : undefined, onclick: () => { const n = seedDrain(); note = n ? "You let it all run out: " + amountSay(n) + ". A seal still holds what's behind it." : "Nothin' to let out but what's sealed in."; draw(); } }, "Let it all out"),

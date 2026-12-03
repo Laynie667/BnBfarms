@@ -96,6 +96,8 @@ const BOT = 260239;
     fresh(); n = sent.length; await say(221397, "?trap spring Moo milker", 300);
     ok(hiddenTo(500, "dispNipsOpen", n).some((m) => m.n === 2 && m.quiet === true), "the milker asks her Dispensary to open them, quietly (the trap tells it)");
     await hid(500, "dispNips", { n: 2 }); await wait(2400);
+    // (Dec 2: the lines wait in the farm's send queue, so on a busy machine give them up to 8 s more, not a set 2.4 s)
+    for (let i = 0; i < 80 && !(/opened your nipples/.test(allText(n)) && /stretch|open/i.test(room(n))); i++) await wait(100);
     ok(/opened your nipples/.test(allText(n)) && /stretch|open/i.test(room(n)), "...they come out open, and she's told");
     await hid(500, "dispNips", { n: 0 }); await hello({ nips: 0, off: ["dilator"] });
     n = await spring("milker");

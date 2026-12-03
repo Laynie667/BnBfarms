@@ -14,7 +14,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
 | Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.98.1** |
-| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.30.0** |
+| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.30.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -24,6 +24,11 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Dispensary 0.30.1: a roulette always gives a dose** Found in the Dec 2 loose-ends sweep.
+  - **What was wrong:** a roulette (a belt, needle or drink set to roulette or a mystery dose) could pick the Kit. The Kit only works with its own switch on and an outfit's name on the bottle, so that roll did nothin' at all, about one roll in thirty-one.
+  - **Now:** the roulette never picks the Kit, or anything else that needs its own switch. It still picks from every other dose that's on. A new check rolls it 150 times: no blanks, thirty different doses, never the Kit.
+  - **Steadier tests:** the water and milk feeders and the nipple traps wait for their line, not a fixed time. The "hands them on" trap check makes sure its roll lands, since that chance tops out at 90%. The tickle-rack bet begs only once the rack has hold of them and the bet is down. These failed now and then on a busy machine; nothin' in the farm itself changed for them.
 
 - **Companion 0.98.1: the Statue Serum's glass eyes on every eye style** Laynie, Dec 2: "i do like the glass eyes".
   - **The glass eyes stay:** the whites turn to the material, and the iris keeps their own colour, like glass set in it.

@@ -54,7 +54,9 @@ export function dosesOf(text) {
   const t = String(text || "").toLowerCase();
   const list = dosesIn(t);
   if (ROULETTE_WORDS.test(t)) {
-    const S = st(), ok = doseIds().filter((id) => { const B = BOOK[id]; return !B.instant && !S.off[id] && !B.lscgOnly && !(B.lscg && lscgPresent()); });
+    // (Dec 2: never a Kit, which needs the outfit's name on the bottle and its own switch on: a roulette that rolled
+    // one did nothin' at all, about one roll in thirty)
+    const S = st(), ok = doseIds().filter((id) => { const B = BOOK[id]; return !B.instant && !B.optIn && !S.off[id] && !B.lscgOnly && !(B.lscg && lscgPresent()); });
     if (ok.length) return [{ id: ok[Math.floor(Math.random() * ok.length)], x: list[0] ? list[0].x : 1, roulette: true }];
   }
   return list;

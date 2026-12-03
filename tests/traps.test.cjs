@@ -182,10 +182,13 @@ const C=mn=>chars.find(c=>c.MemberNumber===mn);
   // what's in the tube decides the line, and Barn Life hears it (Nov 17)
   const fedSeen=[]; W.Farmhand.register({name:'fed-spy', on:{fed:(mn,ml,kind)=>fedSeen.push([mn,kind])}});
   prod(500).held={vulva:0,butt:0,mouth:0}; C(500).Appearance=[item('ItemMouth','FunnelGag','Water Feeder','auto-feed: cool clean water')];
-  n=sent.length; W.__trapTick(); await wait(50); W.__trapTick(); await wait(900);
+  // (Dec 2: its line waits in the farm's send queue behind the lines before it, so wait for it, up to 8 s, not a set
+  // 0.9 s: that missed now and then on a busy machine)
+  const until=async(f,ms)=>{ for(let t=0;t<(ms||8000) && !f();t+=100) await wait(100); return f(); };
+  n=sent.length; W.__trapTick(); await wait(50); W.__trapTick(); await until(()=>/water/i.test(all(n)) && fedSeen.some(([mn,k])=>mn===500&&k==='water'));
   ok(/water/i.test(all(n)) && fedSeen.some(([mn,k])=>mn===500&&k==='water'), 'a water feeder pours water, and says so ('+JSON.stringify(fedSeen)+')');
   prod(500).held={vulva:0,butt:0,mouth:0}; C(500).Appearance=[item('ItemMouth','FunnelGag','Dairy Feeder','auto-feed, fresh milk')];
-  n=sent.length; W.__trapTick(); await wait(50); W.__trapTick(); await wait(900);
+  n=sent.length; W.__trapTick(); await wait(50); W.__trapTick(); await until(()=>/milk/i.test(all(n)) && fedSeen.some(([mn,k])=>mn===500&&k==='milk'));
   ok(/milk/i.test(all(n)) && fedSeen.some(([mn,k])=>mn===500&&k==='milk'), 'a milk feeder pours milk');
   prod(500).held={vulva:0,butt:0,mouth:0}; C(500).Appearance=[item('ItemMouth','FunnelGag','Stud Feeder','auto-feed: stud cum')];
   n=sent.length; W.__trapTick(); await wait(50); W.__trapTick(); await wait(900);

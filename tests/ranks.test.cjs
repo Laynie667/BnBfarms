@@ -64,7 +64,12 @@ const ADDON=(name)=>path.join(__dirname,'../dist/farmhand-'+name+'.user.js');
   n=sent.length; await say(221397,'?trap spring Moo tickle',1500); const t1=Date.now();
   // (on a busy machine the rack can take a moment to open its book: bet once it has, and give the payout a moment too)
   for (let i=0;i<24 && !(W.__st().bets && W.__st().bets.has(500));i++) await wait(250);
-  await say(600,'?bet 3 breaks',900); await say(500,'?beg '+((L().life&&L().life.begPhrase)||cfg.BEG_PHRASE),2600);
+  await say(600,'?bet 3 breaks',900);
+  // (Dec 2: and beg only once the rack's got hold of them and the bet's down: on a busy machine its opening beats can
+  // run late, and a beg before the rack closes on them has nothin' to settle)
+  const staked=()=>{ const s=W.__st(), b=(s.betsWait&&s.betsWait.get(500))||(s.bets&&s.bets.get(500)); return !!b && b.stakes.some(x=>x.by===600); };
+  for (let i=0;i<60 && !(staked() && P(500).trapWait && P(500).trapWait.kind==='tickle');i++) await wait(250);
+  await say(500,'?beg '+((L().life&&L().life.begPhrase)||cfg.BEG_PHRASE),2600);
   const paid=()=>(L().ribbonLog||[]).some(e=>e.mn===600&&/callin' it right/.test(e.why)&&e.n>=6&&e.at>=t1);
   for (let i=0;i<20 && !paid();i++) await wait(250);
   ok(paid(), 'a bet on the tickle rack settles when they beg (3 down, 6 back, more with Sharp Eyes)');

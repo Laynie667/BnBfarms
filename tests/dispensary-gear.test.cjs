@@ -134,6 +134,11 @@ function page(opts) {
   D.wornReset(); D.trigger("climax");
   ok(D.st() && Object.keys(D.st().doses).length === 1, "roulette: a mystery dose is one of the doses you allow (" + Object.keys(D.st().doses).join(",") + ")");
   for (const id of Object.keys(D.st().doses)) D.end(id);
+  // (Dec 2) every roll gives somethin': a roulette that rolled the Kit (its own switch, and an outfit's name it hasn't
+  // got) did nothin' at all, about one roll in thirty
+  let blanks = 0; const rolled = new Set();
+  for (let i = 0; i < 150; i++) { D.wornReset(); D.trigger("climax"); const got = Object.keys(D.st().doses); if (!got.length) blanks++; got.forEach((id) => rolled.add(id)); for (const id of got) D.end(id); }
+  ok(blanks === 0 && rolled.size >= 15 && !rolled.has("kit"), "roulette, 150 rolls: every one gives a dose, never the Kit (" + blanks + " blank, " + rolled.size + " different)");
   off("ItemPelvis");
 
   // drinks and treats fed to you

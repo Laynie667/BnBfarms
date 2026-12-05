@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.31.0
+// @version      0.31.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8372,7 +8372,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.31.0";
+  var VERSION = "0.31.1";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -13195,6 +13195,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
     } catch (e) {
     }
   };
+  var sureNow = () => {
+    const d = st().doses && st().doses.surecatch;
+    return !!d && (typeof d.until === "number" ? d.until > Date.now() : d.left > 0);
+  };
   function S2() {
     const s = st();
     if (!s.seed || typeof s.seed !== "object") s.seed = {};
@@ -13347,7 +13351,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
         ks.sort((a, b) => D.from[a].at - D.from[b].at);
         for (const k of ks.slice(0, ks.length - 40)) delete D.from[k];
       }
-      for (const h2 of went) D.pend.push({ h: h2, ml: Math.round(plan[h2]), by: sire, at: now, nc: nc ? 1 : 0, here: here2 ? 1 : 0, nm: f.nm || void 0, via: o.via === "cock" ? "cock" : void 0 });
+      const sure = sureNow() ? 1 : void 0;
+      for (const h2 of went) D.pend.push({ h: h2, ml: Math.round(plan[h2]), by: sire, at: now, nc: nc ? 1 : 0, here: here2 ? 1 : 0, nm: f.nm || void 0, via: o.via === "cock" ? "cock" : void 0, sure });
       if (D.pend.length > 60) D.pend = D.pend.slice(-60);
     }
     save();

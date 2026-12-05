@@ -73,6 +73,46 @@
     return pickFresh("sure:" + (g.full ? "full" : "more"), g.full ? SURE_FULL : SURE_LINES).replace(/%t/g, plainName(t)).replace(/%s/g, plainName(stud)).replace(/%c/g, String(g.count || 1));
   }
   if (W.__FARMHAND_TEST__) W.__sureLine = (t, s) => sureLine(t, s);
+  /* WHEN SURE-CATCH STILL DOESN'T TAKE (Dec 5; Laynie: a breedin' baster with her seed was "not impregnating, even though
+     its got sure-catch serum going"). Sure-Catch makes the roll itself a sure thing, but a few things still stop a load
+     before it's rolled: the Fertile switch, a contraceptive, somebody else's seal, an ass without mpreg, a litter claimed
+     by one sire, somebody else's breedin' rights. Nobody was told, so it looked broken. Now the mother hears why, and the
+     sire hears that it didn't take (not why: that's the mother's business). Once in half an hour for the same reason. */
+  function catchBlock(mother, stud, hole, sealWas){
+    const p = prodOf(mother), r = rec(mother), now = Date.now();
+    if (!r || !p) return null;
+    if (!r.fertile) return { k: "fertile" };
+    if (boosted(p, "contra")) return { k: "contra", left: p.boosts.contra - now };
+    const ss = sealsFor(mother), other = ss.find(s => s.by !== stud);
+    if (other && !ss.some(s => s.by === stud)) return { k: "seal", who: other.by, g: other.name };
+    if (sealWas) return { k: "seal", was: true };   // (somebody else's was in when it landed, off the farm)
+    if (hole === "butt" && !mpregOn(mother)) return { k: "mpreg" };
+    if (p.preg && p.preg.claimed && p.preg.claimed !== stud) return { k: "claim", who: p.preg.claimed };
+    if (r.rights && r.rights.until > now && r.rights.stud !== stud && !(r.rights.allow || []).includes(stud)) return { k: "rights", who: r.rights.stud };
+    return null;
+  }
+  const leftSay = (ms) => ms >= 90 * 60000 ? Math.round(ms / 3600000) + " hours" : Math.max(1, Math.round(ms / 60000)) + " minutes";
+  function sureMiss(mother, stud, hole, sealWas){
+    const b = catchBlock(mother, stud, hole, sealWas); if (!b) return false;
+    const seen = state.sureMissAt || (state.sureMissAt = new Map()), key = mother + ":" + b.k, now = Date.now();
+    if (now - (seen.get(key) || 0) < 30 * 60000) return false;
+    seen.set(key, now);
+    const s = stud === mother ? "your own" : sireName(stud) + "'s", who = b.who ? sireName(b.who) : "somebody";
+    const why = {
+      fertile: "🍼 Sure-Catch had your womb wide open for " + s + " seed, sugar, but you're not Fertile on my books, so nothin' can take. Say ?fertile on if you want it to.",
+      contra: "🍼 Sure-Catch had you achin' for it, sugar, but the contraceptive in you kept " + s + " seed from takin'. It wears off in about " + leftSay(b.left || 0) + ".",
+      seal: b.was ? "🍼 Somebody else's seal was in you when " + s + " seed went in, sugar: only its maker's seed can catch past one, Sure-Catch or not."
+                  : "🍼 " + who + "'s " + (b.g || "seal") + " is in you, sugar: only " + who + "'s seed can catch while it's in, Sure-Catch or not.",
+      mpreg: "🍼 That load went in your ass, sugar, and your ass can't carry without ?mpreg on (or an mpreg item or shot). Sure-Catch can't change that.",
+      claim: "🍼 Your litter's claimed by " + who + ", sugar: nobody else's seed can join it, Sure-Catch or not.",
+      rights: "🍼 " + who + " holds your breedin' rights right now, sugar: only their loads, and whoever they allow, can take. Sure-Catch or not.",
+    }[b.k];
+    tell(mother, why);
+    if (stud !== mother && stud > 0 && charFor(stud)) tell(stud, "🍼 Your seed didn't take in " + plainName(mother) + ", sugar. Sure-Catch or not, somethin' in them's stoppin' it. They've been told what.");
+    audit(mother, "NOCATCH", b.k + " from " + stud);
+    return true;
+  }
+  if (W.__FARMHAND_TEST__) W.__catchBlock = (m, s, h) => catchBlock(m, s, h || "vulva");
   // the Dispensary's own needle words (shotUnread stays quiet about them: their Dispensary reads them, not me), straight
   // out of its book (shared/dose-words.js), so every spellin' counts: "Rut Serum", "rut-serum", "RutSerum"
   const DISP_ONLY = Object.keys(DOSE_WORDS).filter(id => !FARM_DOSES.includes(id));
@@ -361,16 +401,22 @@
     const sp = rec(sire) ? prodOf(sire) : null;
     if (sp) sp.totals.given += Math.min(ml, 5000);
     audit(mn, "SEED", h + " " + Math.round(ml) + " from " + sire + (l.here ? "" : " (elsewhere)"));
-    if (l.nc || !canCatchIn(mn, h) || !(kept >= 1)) return null;
+    // (Dec 5) Sure-Catch in them when it landed: their Dispensary marks it on the load itself, so it counts however long
+    // it took to reach me, and whether or not their hello beat it here
+    const sure = !!l.sure || dispOn(mn, "surecatch");
+    if (l.nc || !canCatchIn(mn, h)){ if (sure) sureMiss(mn, sire, h, !!l.nc); return null; }
+    // (Dec 5) a load that went in gets its roll even if they were already full and it all ran back out, the same as a
+    // stud's in my room does (08-production.js doCum). It never got one before: a baster's second load never could catch
     p.lastFill = { at: now, stud: sire, ml: kept, hole: h };
     if (sp) sp.totals.covers = (sp.totals.covers || 0) + 1;
     state.rollAt = l.here ? 0 : Math.min(now, Number(l.at) || now);   // (ripe or not when it landed)
+    state.rollSure = !!l.sure;
     let caught = null;
-    try { caught = rollConception(mn, sire, kept, bonus, h); } finally { state.rollAt = 0; }
+    try { caught = rollConception(mn, sire, kept >= 1 ? kept : ml, bonus, h); } finally { state.rollAt = 0; state.rollSure = false; }
     if (caught){
       if (sp){ sp.totals.conceived = (sp.totals.conceived || 0) + 1; rollBoard(); const Y = L.yield; Y.s = Y.s || {}; Y.s[sire] = (Y.s[sire] || 0) + 1; }
       seedCaught(mn, sire, caught, !l.here);
-    }
+    } else if (sure) sureMiss(mn, sire, h);
     return caught;
   }
   function seedCaught(mn, sire, caught, late){

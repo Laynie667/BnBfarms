@@ -1,11 +1,11 @@
 # What to install (current versions)
 
-Updated 2026-12-03. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-05. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.110.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.110.1** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.11.0** |
@@ -14,7 +14,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
 | Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.99.0** |
-| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.0** |
+| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -25,6 +25,10 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.110.1 + Dispensary 0.31.1: Sure-Catch takes when it should, and says why when it can't** Laynie, Dec 5: a breedin' baster she made with her seed was "not impregnating, even though its got sure-catch serum going". The farm's books showed what happened: Millie's second load never even rolled (she was already full, and none of it stayed in), and Naphiri had a contraceptive in from the shop. Nobody was told either time.
+  - **A full belly still gets its roll.** A seeded toy's load (a baster, a syringe, a seeded strap-on) that goes in when they're already full, so it all runs back out, still gets its chance to take, the same as a stud's always has. Before, it got none, Sure-Catch or not.
+  - **Sure-Catch rides on the load.** The Dispensary marks every load that lands while Sure-Catch is in you, so the farm girl counts it however late she books it (a load from off the farm, booked when you walk in), whether or not your Dispensary's hello reached her first.
+  - **When it still can't take, you're told why.** Sure-Catch makes the roll a sure thing, but a few things still stop a load: your Fertile switch off, a contraceptive in you, somebody else's seal, an ass without mpreg, a litter claimed by one sire, somebody else's breedin' rights. With Sure-Catch in you, the farm girl whispers which one (and when a contraceptive wears off); the sire hears only that it didn't take. Once in half an hour for the same reason, and never without Sure-Catch.
 - **Bot 0.110.0 + Companion 0.99.0: your own looks, and SCE's clothes** Laynie, Dec 3: a player "had to load into the outfit from their wardrobe, then had to use the dressme button to get the full outfit they want, with no way to save it", and on the Slime Clothing Extension: "any chance of compatibility for this? studio wise, and to save users outfits if they want to?"
   - **My looks (Companion, Settings › 🪞 Body and look › 👗 Outfits):** "Save what I'm wearin'" keeps your whole look, clothes and gear together (the game's wardrobe only keeps clothes), up to three, each with its own name. **Wear** puts one on in one go. Tick one for **Dress me** and that's what Dress me puts on you from then on. Kept on your own account, so it follows you to any computer, and nobody else can read it. Body and hair are never touched, nothin' locked on you moves, and a look goes on unlocked.
   - **Contracts still bite:** under a signed contract, the farm girl buckles your contract's tack back on over your look (as deep as the contract goes, padlocked), the same as Bring your own outfit. Clocked in, Dress me is still your uniform; in the outfit wheel's outfit, it waits till that's up.

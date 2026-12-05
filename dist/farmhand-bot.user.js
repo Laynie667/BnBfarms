@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.110.0
+// @version      0.110.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3317,7 +3317,7 @@ GOOD TO KNOW
   ];
 
   // bot/src/version.js
-  var VERSION = "0.110.0";
+  var VERSION = "0.110.1";
   var COMPANION_VERSION = "0.99.0";
 
   // bot-parts:farmhand-bot-parts
@@ -8024,7 +8024,7 @@ GOOD TO KNOW
       }
       if (hole === "butt" && !mpregOn(mother)) return null;
       const now = Date.now();
-      const sure = dispOn(mother, "surecatch");
+      const sure = dispOn(mother, "surecatch") || !!state.rollSure;
       const brood = sure || !!r.broodWomb && !!p.preg;
       if (p.preg) {
         if (!brood && now - p.preg.since > CFG.PROD.EXTRA_SIRE_WINDOW_H * 36e5) return null;
@@ -8806,6 +8806,7 @@ GOOD TO KNOW
           Y.s[stud] = (Y.s[stud] || 0) + 1;
         }
       }
+      if (!caught && hole !== "mouth" && !(T && T.eggs) && dispOn(t, "surecatch")) sureMiss(t, stud, hole);
       if (load - gagged > 0) {
         parasiteLoad(stud, t, hole, kept);
         addonsEmit("bred", stud, t, hole, load - gagged, caught);
@@ -28653,6 +28654,41 @@ GOOD TO KNOW
       return pickFresh("sure:" + (g.full ? "full" : "more"), g.full ? SURE_FULL : SURE_LINES).replace(/%t/g, plainName(t)).replace(/%s/g, plainName(stud)).replace(/%c/g, String(g.count || 1));
     }
     if (W.__FARMHAND_TEST__) W.__sureLine = (t, s) => sureLine(t, s);
+    function catchBlock(mother, stud, hole, sealWas) {
+      const p = prodOf(mother), r = rec(mother), now = Date.now();
+      if (!r || !p) return null;
+      if (!r.fertile) return { k: "fertile" };
+      if (boosted(p, "contra")) return { k: "contra", left: p.boosts.contra - now };
+      const ss = sealsFor(mother), other = ss.find((s) => s.by !== stud);
+      if (other && !ss.some((s) => s.by === stud)) return { k: "seal", who: other.by, g: other.name };
+      if (sealWas) return { k: "seal", was: true };
+      if (hole === "butt" && !mpregOn(mother)) return { k: "mpreg" };
+      if (p.preg && p.preg.claimed && p.preg.claimed !== stud) return { k: "claim", who: p.preg.claimed };
+      if (r.rights && r.rights.until > now && r.rights.stud !== stud && !(r.rights.allow || []).includes(stud)) return { k: "rights", who: r.rights.stud };
+      return null;
+    }
+    const leftSay = (ms) => ms >= 90 * 6e4 ? Math.round(ms / 36e5) + " hours" : Math.max(1, Math.round(ms / 6e4)) + " minutes";
+    function sureMiss(mother, stud, hole, sealWas) {
+      const b = catchBlock(mother, stud, hole, sealWas);
+      if (!b) return false;
+      const seen = state.sureMissAt || (state.sureMissAt = /* @__PURE__ */ new Map()), key = mother + ":" + b.k, now = Date.now();
+      if (now - (seen.get(key) || 0) < 30 * 6e4) return false;
+      seen.set(key, now);
+      const s = stud === mother ? "your own" : sireName(stud) + "'s", who = b.who ? sireName(b.who) : "somebody";
+      const why = {
+        fertile: "\u{1F37C} Sure-Catch had your womb wide open for " + s + " seed, sugar, but you're not Fertile on my books, so nothin' can take. Say ?fertile on if you want it to.",
+        contra: "\u{1F37C} Sure-Catch had you achin' for it, sugar, but the contraceptive in you kept " + s + " seed from takin'. It wears off in about " + leftSay(b.left || 0) + ".",
+        seal: b.was ? "\u{1F37C} Somebody else's seal was in you when " + s + " seed went in, sugar: only its maker's seed can catch past one, Sure-Catch or not." : "\u{1F37C} " + who + "'s " + (b.g || "seal") + " is in you, sugar: only " + who + "'s seed can catch while it's in, Sure-Catch or not.",
+        mpreg: "\u{1F37C} That load went in your ass, sugar, and your ass can't carry without ?mpreg on (or an mpreg item or shot). Sure-Catch can't change that.",
+        claim: "\u{1F37C} Your litter's claimed by " + who + ", sugar: nobody else's seed can join it, Sure-Catch or not.",
+        rights: "\u{1F37C} " + who + " holds your breedin' rights right now, sugar: only their loads, and whoever they allow, can take. Sure-Catch or not."
+      }[b.k];
+      tell(mother, why);
+      if (stud !== mother && stud > 0 && charFor(stud)) tell(stud, "\u{1F37C} Your seed didn't take in " + plainName(mother) + ", sugar. Sure-Catch or not, somethin' in them's stoppin' it. They've been told what.");
+      audit(mother, "NOCATCH", b.k + " from " + stud);
+      return true;
+    }
+    if (W.__FARMHAND_TEST__) W.__catchBlock = (m, s, h) => catchBlock(m, s, h || "vulva");
     const DISP_ONLY = Object.keys(DOSE_WORDS).filter((id) => !FARM_DOSES.includes(id));
     const DISP_WORDS = { test: (t) => {
       const s = String(t || "").toLowerCase();
@@ -29029,15 +29065,21 @@ GOOD TO KNOW
       const sp = rec(sire) ? prodOf(sire) : null;
       if (sp) sp.totals.given += Math.min(ml2, 5e3);
       audit(mn, "SEED", h + " " + Math.round(ml2) + " from " + sire + (l.here ? "" : " (elsewhere)"));
-      if (l.nc || !canCatchIn(mn, h) || !(kept >= 1)) return null;
+      const sure = !!l.sure || dispOn(mn, "surecatch");
+      if (l.nc || !canCatchIn(mn, h)) {
+        if (sure) sureMiss(mn, sire, h, !!l.nc);
+        return null;
+      }
       p.lastFill = { at: now, stud: sire, ml: kept, hole: h };
       if (sp) sp.totals.covers = (sp.totals.covers || 0) + 1;
       state.rollAt = l.here ? 0 : Math.min(now, Number(l.at) || now);
+      state.rollSure = !!l.sure;
       let caught = null;
       try {
-        caught = rollConception(mn, sire, kept, bonus, h);
+        caught = rollConception(mn, sire, kept >= 1 ? kept : ml2, bonus, h);
       } finally {
         state.rollAt = 0;
+        state.rollSure = false;
       }
       if (caught) {
         if (sp) {
@@ -29048,7 +29090,7 @@ GOOD TO KNOW
           Y.s[sire] = (Y.s[sire] || 0) + 1;
         }
         seedCaught(mn, sire, caught, !l.here);
-      }
+      } else if (sure) sureMiss(mn, sire, h);
       return caught;
     }
     function seedCaught(mn, sire, caught, late) {

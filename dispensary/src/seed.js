@@ -46,6 +46,9 @@ const me = () => (W.Player && W.Player.MemberNumber) || 0;
 const botIn = () => (W.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === BOT);
 const BELLY = ["vulva", "butt", "mouth"];
 const tellPage = (detail) => { try { W.dispatchEvent(new W.CustomEvent("farmhand-dispensary", { detail })); } catch (e) { /* fine */ } };
+// the Sure-Catch Serum in you when a load lands (Dec 5): it goes on the load, so the farm girl counts it however late
+// she books it (doses.js active, read here so this file needn't load doses.js)
+const sureNow = () => { const d = st().doses && st().doses.surecatch; return !!d && (typeof d.until === "number" ? d.until > Date.now() : d.left > 0); };
 
 // ── your books: st().seed ──
 // h: what's in each hole now { ml, by: { sire: mL } } · n, ml: every load you've taken, and how much · from: whose
@@ -171,7 +174,8 @@ export function seedGive(o) {
   if (went.length) {
     D.n += 1; D.ml += total; f.n += 1; f.ml += total; f.at = now;
     const ks = Object.keys(D.from); if (ks.length > 40) { ks.sort((a, b) => D.from[a].at - D.from[b].at); for (const k of ks.slice(0, ks.length - 40)) delete D.from[k]; }
-    for (const h of went) D.pend.push({ h, ml: Math.round(plan[h]), by: sire, at: now, nc: nc ? 1 : 0, here: here ? 1 : 0, nm: f.nm || undefined, via: o.via === "cock" ? "cock" : undefined });
+    const sure = sureNow() ? 1 : undefined;
+    for (const h of went) D.pend.push({ h, ml: Math.round(plan[h]), by: sire, at: now, nc: nc ? 1 : 0, here: here ? 1 : 0, nm: f.nm || undefined, via: o.via === "cock" ? "cock" : undefined, sure });
     if (D.pend.length > 60) D.pend = D.pend.slice(-60);
   }
   save(); tellPage({ type: "seed" });

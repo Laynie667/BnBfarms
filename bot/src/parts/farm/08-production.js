@@ -589,7 +589,7 @@
     { const sc = secondCarry(mother, stud, amount, bonus, hole); if (sc !== undefined) return sc; }   // a second litter in the other hole (10y7-udders.js)
     if (hole === "butt" && !mpregOn(mother)) return null;
     const now = Date.now();
-    const sure = dispOn(mother, "surecatch");   // the Sure-Catch Serum, from their Dispensary: every load takes (10ur2-dispensary.js)
+    const sure = dispOn(mother, "surecatch") || !!state.rollSure;   // the Sure-Catch Serum, from their Dispensary: every load takes (10ur2-dispensary.js; rollSure: it was in them when an away load landed, Dec 5)
     const brood = sure || (!!r.broodWomb && !!p.preg);   // (Nov 19) their Brood Womb: carryin', every load takes and adds to the litter
     if (p.preg){
       // a second father can join only in the first day, and never the same stud twice (not on Sure-Catch or a Brood Womb: every load)
@@ -1250,6 +1250,8 @@
       if (caught){ sp.totals.conceived = (sp.totals.conceived||0) + 1;
                    rollBoard(); const Y = L.yield; Y.s = Y.s || {}; Y.s[stud] = (Y.s[stud]||0) + 1; }
     }
+    // Sure-Catch in them and it still didn't take: they hear why, the stud that it didn't (10ur2-dispensary.js, Dec 5)
+    if (!caught && hole !== "mouth" && !(T && T.eggs) && dispOn(t, "surecatch")) sureMiss(t, stud, hole);
     if (load - gagged > 0){ parasiteLoad(stud, t, hole, kept); addonsEmit("bred", stud, t, hole, load - gagged, caught); }   // breedin' season keeps its stud book from these
     okBreed(stud, t);
     face(t, "bred", 40); sound(t, "wet");

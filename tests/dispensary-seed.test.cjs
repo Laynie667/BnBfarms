@@ -153,6 +153,14 @@ const sip = (w, from, item) => { const C = w.ChatRoomCharacter.find((c) => c.Mem
   ok(wg.length === 2 && wg.every((g) => !g.drip && g.inject), "seed or growth on drip gear is given like an injector's, every half hour, not every few seconds");
   w.Player.Appearance = [];
 
+  // ── Sure-Catch in her when a load lands: it's marked on the load (Dec 5; Laynie's breedin' baster "with sure-catch serum
+  // going" never took), so the farm girl counts it however late she books it, hello or not ──
+  D.seedReset(); inject(w, OWNER, crafted("ItemHandheld", "MedicalInjector", "Seed Syringe", "100 ml pussy", OWNER, "Mistress")); await wait(50);
+  ok(D.seedState().pend.length === 1 && !D.seedState().pend[0].sure, "no Sure-Catch in her: the load isn't marked");
+  D.seedReset(); inject(w, OWNER, crafted("ItemHandheld", "MedicalInjector", "Breeding Baster", "Sure-Catch Serum, 1 L pussy", OWNER, "Mistress")); await wait(50);
+  const sp5 = D.seedState().pend;
+  ok(D.active("surecatch") && sp5.length === 1 && sp5[0].sure === 1 && sp5[0].ml === 1000, "a baster with Sure-Catch Serum on it: the serum goes in first, and its load is marked with it (" + JSON.stringify(sp5) + ")");
+
   // ── it's kept when the game reloads ──
   D.seedReset(); inject(w, OWNER, crafted("ItemHandheld", "MedicalInjector", "Seed Syringe", "100 ml pussy", OWNER, "Mistress")); await wait(1700);
   const saved = Object.assign({}, w.Player.ExtensionSettings);

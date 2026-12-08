@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.112.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.113.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.13.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.14.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.101.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.102.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,17 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.113.0 + Companion 0.102.0 + Conditioning 2.14.0: drones, step 2: trainin' paths, and the trainer drones give the lessons** Laynie, Dec 8: "training paths for ponies, kittens, puppies and the like, built on their hypno conditioning and corruption levels", "cows should have a path atleast", "I think hypno on", "the farm", "drones", and "breeding nuggets shout have no pregnancy caps while that drone visor is on :3". The drone kinds' own paths and the special drone hypno are drafted and wait on her OK.
+  - **Four paths:** 🐴 pony (Green, Halter-broke, Bridle-wise, Cart pony, Show pony, Born to harness: walk, trot, halt, square, back, knees, pull, gallop), 🐶 pup (Stray up to Nothing but a dog: sit, down, stay, heel, beg, speak, paw, roll), 🐱 kitty (Stray up to Nothing but a cat: come, present, knead, groom, curl, stay, purr) and 🐮 cow (Fresh stock up to Nothing but livestock: walk up, stand, head in, present, low, and let down for the ones that make milk). Every other animal gets the closest one (a fox or a wolf the pup's, a bunny the kitty's, a goat or a pig the cow's).
+  - **?path** shows yours; **?path pony|pup|kitty|cow** puts you on one (what you learned on another is kept if you switch); **?path off** takes you off; **?path rest [1-24h]** keeps the drones off you a while and **?path ready** calls them back. Your owner or a lover can **?path <who> <path|off>** for you, and you're told. Livestock › Me › 🎓 Training in the Companion shows the same: a bar for every cue, your rank and the next, and the buttons.
+  - **The lessons:** only a trainer drone on shift gives them, and only on the farm. The pony trainer takes ponies to the track, the kennel trainer takes pups and kitties to the kennel, the milkin' drone takes cows to the stanchions. Every 5 to 10 minutes it picks somebody on its path who's on the map, at the keyboard, not busy with the farm and not lessoned in the last 20 minutes, fetches them on a lead, and drills three or four cues, every word out of the drone's own mouth (its clicks on a pass, its crop on a miss). ?safe stops a lesson at once.
+  - **A cue** gives you 30 seconds. **By hand** you do it yourself: an emote with the word, movin' or holdin' still, comin' to heel, the right noise. Once it's sunk in to **habit** your Companion starts it for you (your body beginnin' it, and the pose) and you finish it. At **second nature** (?hypno on and conditioning tier 1) it reaches in like the farm's triggers: give in and your body does it, or fight it. A pass moves the cue along and a miss or a fight takes a little back; under, it sinks twice as fast, and corruption makes it quicker still. Without ?hypno on and tier 1 a cue stops just short of second nature.
+  - **Ranks** go up as the cues sink in, and the whole farm hears it when somebody makes one. The top three need the mind way or the body way: conditioning tier 1, 2, 3 (with ?hypno on) or corruption 30, 60, 90.
+  - **Habit fades:** a habit cue left 3 days slips back a little every day, never below 35. Second nature stays.
+  - **Hypno does its share:** every Conditioning session (and visor session) sinks your two rawest cues on your path deeper while you're under, three at No human left, and tells you which. Every cue gone second nature counts as two sessions toward your conditioning tier, and the Conditioning card says how many came from trainin'.
+  - **Breedin' nuggets, while the drone visor's on:** no pregnancy caps. No litter ceiling, no egg-clutch ceiling, and a sure catch can be sure. The Fertile switch, your limits, contraceptives, the Breeder's Seal, breedin' rights, Sire's Claim and the mpreg switch all still decide. Off shift, the caps come back.
+  - New tests: training-bot (56 checks: paths, keyholders, rest, a whole lesson, all three ways of a cue, the cap, ranks and the gate, fade, ?safe, hypno's share, nugget caps) and training-companion (the maths, the lines, the habit beat, give in and fight it).
 
 - **Bot 0.112.0 + Companion 0.101.0 + Conditioning 2.13.0: drones, step 1: the farm's AFK workforce clocks in, suits up, and gets to work** Laynie, Dec 8: "while someone is wearing a "drone Visor" they become unaware of what their body is doing, and we use them as "Trainers" and free labor", "if it is placed by a keyholder, it starts as soon as its on", "a recap could be nice, but opt in and off by default", and the hardcore option. Step 1 is the foundation; the trainers, the sex, breedin' and milkin' drones, and the nugget display come next.
   - **Drone duty** (⚙ Settings › 🤖 Drone duty) is off till you switch it on. Livestock, staff and proprietors alike. On: clock yourself in (the Clock in button, or /drone on [kind]), and a drone visor put on you by you or one of your keyholders (your owner, your lovers, your Dispensary keyholders, a proprietor, the farm girl) starts the program the moment it's on. Anybody else's drone visor is only a mask.

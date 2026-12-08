@@ -420,5 +420,161 @@ export function droneLine(type, key, depth, vars, recent, rnd) {
   const line = (fresh.length ? fresh : pool)[Math.floor(r() * (fresh.length ? fresh : pool).length)];
   if (recent) { recent.add(line); if (recent.size > 40) recent.delete(recent.values().next().value); }
   const v = vars || {};
-  return line.replace(/%([nutkz])/g, (_, k) => String(v[k] != null ? v[k] : k === "u" ? "Unit 00" : ""));
+  return line.replace(/%([nutkzca])/g, (_, k) => String(v[k] != null ? v[k] : k === "u" ? "Unit 00" : k === "a" ? "animal" : ""));
 }
+
+/* ── TRAINERS AT WORK (Dec 8, step 2: shared/training.js) ──
+   The pony trainer drills ponies on the track, the kennel trainer pups and kitties in the kennel, the milkin' drone the
+   cows at the stanchions. %t the pupil, %c the cue ("Sit"), %a the pupil's animal. A pass says "~click~ *click*": MPA's
+   and BC+'s clickers both answer to it, for pets who let others click-train them. */
+const TRAIN_DRONE = {
+  pony: {
+    "train.go": [
+      "\"Task received: training. %t.\" %u tucks the crop under its arm and goes to collect them.",
+      "The visor flickers. \"%t is due on the track.\" %u sets off to fetch them.",
+      "%u turns its head toward %t, the spirals turnin'. \"Pony. Lesson time.\" It walks over.",
+    ],
+    "train.take": [
+      "%u clips a lead rein to %t's collar and gives it one firm tug. \"Walk on, %a. To the track.\"",
+      "%u takes %t by the collar ring, firm and even. \"With %u. The track is waitin'.\"",
+      "\"%t. Come.\" A crop tip under the chin lifts their head, and %u leads them out toward the track.",
+    ],
+    "train.start": [
+      "%u brings %t to a stop on the track and walks one slow circle round them, crop tappin' its palm. \"Lesson begins.\"",
+      "\"Stand.\" %u looks %t over from head to heels. \"%u will now train this %a.\"",
+      "%u unclips the rein and steps back to the rail. \"Eyes front, %a. Listen for the call.\"",
+    ],
+    "train.cue": [
+      "\"%c!\" The call rings out flat and sharp across the track.",
+      "%u lifts the crop. \"%t. %c.\"",
+      "\"%c.\" %u says it once, and waits to see if it has to say it twice.",
+      "The crop snaps against %u's boot. \"%c, %a.\"",
+      "\"%c.\" No warmth in it, no anger either. Just the call.",
+    ],
+    "train.pass": [
+      "\"Good %a.\" ~click~ *click* %u marks it down.",
+      "~click~ *click* \"Correct.\" %u gives %t a firm pat on the flank.",
+      "\"Yes. Like that.\" ~click~ *click* The crop strokes down %t's side, almost fond.",
+      "~click~ *click* \"%t performs as trained. Good %a.\"",
+    ],
+    "train.miss": [
+      "\"Incorrect.\" The crop flicks across %t's rump, one sharp sting. \"Again later.\"",
+      "%u's crop taps %t's thigh, twice. \"That was not %c. %u notes the failure.\"",
+      "\"No.\" A quick stripe of the crop across %t's flank. \"Listen for the call, %a.\"",
+      "\"Unacceptable.\" %u doesn't raise its voice. The crop says the rest, right across %t's ass.",
+    ],
+    "train.auto": [
+      "%t is doin' it before %u's even finished the word. ~click~ *click* \"Trained.\"",
+      "~click~ *click* \"Response time: none. This %a is trained.\" %u sounds almost pleased.",
+      "%u watches %t obey without a flicker of thought. ~click~ *click* \"Good. Very good.\"",
+    ],
+    "train.fought": [
+      "%t fights it, and for now it doesn't take. %u notes it without a word. \"Resistance logged.\"",
+      "\"Resistance.\" The crop taps %t's chin, gently. \"It will not last, %a.\"",
+      "%u waits, and %t doesn't do it. \"Noted. The program is patient.\"",
+    ],
+    "train.done": [
+      "\"Lesson complete.\" %u clips the rein off %t. \"Dismissed, %a.\"",
+      "%u tucks the crop under its arm. \"Enough for now. %t: good %a. Go.\"",
+      "\"%t: trained, for today.\" %u turns back to the rail and goes still.",
+    ],
+  },
+  kennel: {
+    "train.go": [
+      "\"Task received: kennel lesson. %t.\" %u goes to fetch them.",
+      "%u's visor pulses bright. \"Who's a good %a? %t. Come.\" It heads their way.",
+      "%u makes a little kissy noise in %t's direction and walks over, heart crop swingin'.",
+    ],
+    "train.take": [
+      "%u clips a leash to %t's collar. \"Walkies, %a. To the kennel.\"",
+      "\"%t. With %u.\" A short tug on the leash and they're headed for the cages.",
+      "%u pats its thigh twice. \"Here, %a. Heel.\" Then it leads %t off to the kennel on a short leash.",
+    ],
+    "train.start": [
+      "%u unclips the leash in front of the cages and crouches down to %t's level. \"Lesson time, %a.\"",
+      "%u rattles the treat pouch on its belt. \"%t. Attention.\"",
+      "\"Good %a. Now we work.\" %u taps the heart crop against its palm.",
+    ],
+    "train.cue": [
+      "\"%c!\" Bright and sharp, the way you'd say it to a puppy.",
+      "%u points the heart crop at %t. \"%c.\"",
+      "\"%t. %c.\" %u holds a treat up where they can see it.",
+      "\"%c, %a.\" The heart crop waits, raised.",
+      "\"%c.\" Just the once. %u watches to see what the %a does.",
+    ],
+    "train.pass": [
+      "\"Good %a!\" ~click~ *click* A treat goes right into %t's mouth.",
+      "~click~ *click* \"Yes! Good %a.\" %u scritches behind %t's ears.",
+      "~click~ *click* \"Clever %a.\" %u pats %t's head, two quick pats.",
+      "\"That's it. That's a good %a.\" ~click~ *click*",
+    ],
+    "train.miss": [
+      "\"No.\" The heart crop smacks %t's rump, light and stingy. \"Bad %a.\"",
+      "%u makes a sharp little \"ah-ah\" sound and taps %t's nose with the crop. \"That's not %c.\"",
+      "\"Bad %a.\" No treat. %u puts it back in the pouch where %t can see it go.",
+      "A quick swat of the heart crop on %t's flank. \"Listen, %a.\"",
+    ],
+    "train.auto": [
+      "%t does it before %u has finished sayin' it. ~click~ *click* \"Ohh, good %a!\"",
+      "~click~ *click* \"No thinkin' at all. Good %a. Very good %a.\"",
+      "%u watches %t obey on pure reflex and gives a pleased little chirp. ~click~ *click*",
+    ],
+    "train.fought": [
+      "%t fights it off. %u tilts its head, the spirals turnin'. \"Stubborn %a. %u will try again.\"",
+      "\"Resistance noted.\" %u puts the treat away. \"Next time, %a.\"",
+    ],
+    "train.done": [
+      "\"Lesson over. Good %a.\" %u gives %t one last pat and steps back.",
+      "%u unclips the leash. \"All done, %t. Go play.\"",
+      "\"%t: trained, for today.\" %u turns back to the cages.",
+    ],
+  },
+  milking: {
+    "train.go": [
+      "\"Task received: stock trainin'. %t.\" %u goes to bring them in.",
+      "The visor glows cream-white. \"%t is due in the dairy.\" %u walks over.",
+      "%u looks %t over from across the barn, countin' somethin'. Then it comes to fetch them.",
+    ],
+    "train.take": [
+      "%u slips a halter over %t's head. \"Walk up, %a. To the stanchions.\"",
+      "\"%t. With %u.\" A lead rope on the halter, and they're headed for the milkin' stalls.",
+      "%u pats %t on the flank and leads them in by the halter, slow and steady.",
+    ],
+    "train.start": [
+      "%u stands %t by the stanchion and runs a hand down their side. \"Lesson begins, %a.\"",
+      "\"Stand easy.\" %u checks %t over like stock at a sale. \"Now we train.\"",
+      "%u hangs the lead rope on the rail. \"%t. Listen.\"",
+    ],
+    "train.cue": [
+      "\"%c.\" %u says it low and even, the way you talk to cattle.",
+      "\"%t. %c.\" A pat on the flank goes with it.",
+      "\"%c, %a.\" %u waits, hands folded.",
+      "\"%c.\" Calm. Patient. %u has all day.",
+    ],
+    "train.pass": [
+      "\"Good %a.\" ~click~ *click* A slow pat down %t's side.",
+      "~click~ *click* \"Correct. Good stock.\"",
+      "~click~ *click* \"That's it.\" %u gives %t a scratch behind the ears like a prize heifer.",
+    ],
+    "train.miss": [
+      "\"No.\" A firm slap on %t's rump. \"Again later, %a.\"",
+      "%u tsks and gives %t a shove on the hip. \"That was not %c.\"",
+      "\"Wrong.\" %u slaps %t's flank, not hard, just enough to sting. \"Listen.\"",
+    ],
+    "train.auto": [
+      "%t does it on the word, no thought in it. ~click~ *click* \"Good stock.\"",
+      "~click~ *click* \"This %a is trained.\" %u sounds pleased, in its flat way.",
+      "%u watches %t obey like they were born to it. ~click~ *click*",
+    ],
+    "train.fought": [
+      "%t fights it off. %u waits, then notes it. \"Resistance logged. It will pass.\"",
+      "\"Stubborn stock.\" %u pats %t's flank anyway. \"Next time.\"",
+    ],
+    "train.done": [
+      "\"Lesson complete.\" %u takes the halter off %t. \"Back to the herd, %a.\"",
+      "%u gives %t's rump a slap to send them off. \"Done for today, good %a.\"",
+      "\"%t: trained, for today.\" %u goes back to its post.",
+    ],
+  },
+};
+for (const k of Object.keys(TRAIN_DRONE)) Object.assign(DRONE_LINES[k], TRAIN_DRONE[k]);

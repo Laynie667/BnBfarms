@@ -249,8 +249,8 @@
   // clutches STACK: every encounter adds to what they're already carryin', up to CFG.EGG_MAX
   function layClutch(mn, n, by){
     const p = prodOf(mn), [dl, dh] = CFG.EGG_DAYS;
-    n = Math.max(1, Math.min(CFG.EGG_MAX, Math.round(n * eggX(mn))));
-    if (p.eggs) p.eggs.n = Math.min(CFG.EGG_MAX, p.eggs.n + n);
+    n = Math.max(1, Math.min(eggMax(mn), Math.round(n * eggX(mn))));
+    if (p.eggs) p.eggs.n = Math.min(eggMax(mn), p.eggs.n + n);
     else p.eggs = { n, by, since: Date.now(), layAt: Date.now() + (dl + Math.random()*(dh - dl))*86400000*perkEggDaysX(mn) };
     eggTypesNote(p, n, by);   // what laid them (10y4-corruption.js)
     try { bredBack(mn); } catch(e){ warn("bred back:", e); }   // filled again inside the hour (10y7-udders.js)

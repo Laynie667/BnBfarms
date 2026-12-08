@@ -38,6 +38,7 @@
     if (hook === "bred") try { titheBred(args[0], args[1], args[2]); } catch(e){ warn("tithe:", e); }
     if (hook === "bred") try { shotTrigger(args[1], "bred"); } catch(e){ warn("bred trigger:", e); }   // an injector that answers a breedin' (10ur-shots-more.js)
     if (hook === "safe") try { kryptoEnd(args[0], "safe"); } catch(e){ warn("kryptonite safe:", e); }   // the size-stealin' potions (10ul-tithes.js)
+    if (hook === "safe") try { trainSafe(args[0]); } catch(e){ warn("lesson safe:", e); }   // no lesson goes on (11c-training.js)
     for (const a of ADDONS.values()) if (a.on && typeof a.on[hook] === "function" && a.enabled !== false) addonCall(a, hook, a.on[hook], ...args);
   }
 
@@ -159,6 +160,7 @@
   }
   function hypnoEventFrom(mn, m){
     const ev = String(m.ev || "").slice(0, 20); if (!ev) return;
+    if (ev === "fired" && /^train:/.test(String(m.id || ""))){ try { trainFired(mn, { id: String(m.id).slice(0, 60), resisted: m.resisted === true }); } catch(e){ warn("lesson fired:", e); } return; }   // a second-nature cue (11c-training.js)
     addonsEmit("hypnoEvent", mn, { ev, method: String(m.method || "").slice(0, 12), by: Number(m.by) || 0, ids: strs(m.ids, 100, 60), found: strs(m.found, 100, 60),
       name: String(m.name || "").slice(0, 80), id: String(m.id || "").slice(0, 60), resisted: m.resisted === true, via: String(m.via || "").slice(0, 10), why: String(m.why || "").slice(0, 160) });
   }
@@ -233,6 +235,9 @@
       // the farm's trance (Nov 25): a cue for their Companion's trance side (under, keep, wake, cue, depth, check,
       // suggestions), what their Companion last said about their LSCG, and plantin' LSCG suggestions
       hypno: (mn, payload) => { if (!hasCompanion(mn)) return false; enqueue(makeMsg("hypno", JSON.parse(JSON.stringify(payload || {})), mn)); return true; },
+      // trainin' paths (11c-training.js, Dec 8): how many of their cues are second nature (Conditioning counts them toward a tier),
+      // and a finished session sinkin' a couple of their path's cues deeper
+      trainSecond: (mn) => trainSecondCount(mn), trainPlant: (mn, level) => trainPlant(mn, level),
       hypnoState: (mn) => { const s = state.hypnoState && state.hypnoState.get(mn); return s ? Object.assign({}, s) : null; },
       lscgPlant: (mn, list, removed, ver) => lscgCommand(mn, "set-suggestions", [{ name: "suggestions", value: list || [] }, { name: "removed", value: removed || [] }], ver),
       // part 2 (the farm's pull): minutes since they last said or did anything here, and whether somethin' has them

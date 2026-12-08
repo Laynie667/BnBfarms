@@ -103,7 +103,7 @@
       trapRun(mn, "incubator", TRAPS3_LINES.incubator.beats.concat([carrying ? TRAPS3_LINES.incubator.eggs : TRAPS3_LINES.incubator.empty]), () => {
         const now = Date.now(), v = {};
         if (p.eggs && p.eggs.n){
-          p.eggs.n = Math.min(CFG.EGG_MAX, Math.round(p.eggs.n * 1.5));
+          p.eggs.n = Math.min(eggMax(mn), Math.round(p.eggs.n * 1.5));
           p.eggs.layAt = Math.min(p.eggs.layAt || now, now + 30*60000);
           v.x = String(p.eggs.n);
           emote("💡 "+trap3("incubator", "endEggs", mn, v), mn);

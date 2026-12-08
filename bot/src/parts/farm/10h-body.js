@@ -59,6 +59,7 @@
     const v = state.echs && state.echs.get(mn);
     if (v && ["Asked", "AttemptMade", "InductionInProgress", "Hypnotized"].includes(v.phase) && now - (v.at || 0) < 31*60000) return "they're with the farm girl, in a trance";
     if (state.drones && state.drones.has(mn)) return "they're on shift as a drone";   // (11b-drones.js: the farm has them at work)
+    if (state.lessons && state.lessons.has(mn)) return "they're in a lesson with a trainer drone";   // (11c-training.js)
     return "";
   }
   function lead(mn, pt, urgent, why){

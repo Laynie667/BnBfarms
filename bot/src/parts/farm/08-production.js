@@ -590,7 +590,7 @@
     if (hole === "butt" && !mpregOn(mother)) return null;
     const now = Date.now();
     const sure = dispOn(mother, "surecatch") || !!state.rollSure;   // the Sure-Catch Serum, from their Dispensary: every load takes (10ur2-dispensary.js; rollSure: it was in them when an away load landed, Dec 5)
-    const brood = sure || (!!r.broodWomb && !!p.preg);   // (Nov 19) their Brood Womb: carryin', every load takes and adds to the litter
+    const brood = sure || (!!r.broodWomb && !!p.preg) || (nuggetNoCaps(mother) && !!p.preg);   // (Nov 19) their Brood Womb: carryin', every load takes and adds to the litter (and a breedin' nugget on shift, Dec 8)
     if (p.preg){
       // a second father can join only in the first day, and never the same stud twice (not on Sure-Catch or a Brood Womb: every load)
       if (!brood && now - p.preg.since > CFG.PROD.EXTRA_SIRE_WINDOW_H*3600000) return null;
@@ -616,7 +616,7 @@
     chance *= dangerX(mother).chance;
     chance *= openX(mother);
     chance *= ripeX(mother, state.rollAt || now);   // (Nov 19) their ripe days (10ur3-breed-anywhere.js)            // wide open for an hour after a birth or a layin' (10y7-udders.js)   // a Danger Draught (10z-trap-variants.js)
-    chance = boosted(p, "ripe") || brood ? 1 : Math.min(0.95, chance);   // ripe from a shot: the next load that can take, takes (10ur-shots-more.js)
+    chance = boosted(p, "ripe") || brood ? 1 : Math.min(nuggetNoCaps(mother) ? 1 : 0.95, chance);   // ripe from a shot: the next load that can take, takes (10ur-shots-more.js)
     if (Math.random() >= chance) return null;
     if (!sure && p.boosts && p.boosts.ripe) delete p.boosts.ripe;
     if (p.preg && brood) return sureMore(mother, stud);   // already carryin': it adds to the litter (10ur2-dispensary.js)
@@ -628,10 +628,10 @@
     // hyper pregnancy: a worn "hyper" item, a hyper shot, or a Broodmare Tonic
     if (wornTags(mother).has("hyper") || boosted(p, "hyper")){
       const [a, b] = CFG.HYPER_LITTER_X, hx = 1 + 0.5*Math.max(0, boostLevel(p, "hyper") - 1);   // stacked hyper shots: bigger yet
-      count = Math.min(CFG.HYPER_MAX, Math.max(count + 2, Math.round(count * (a + Math.random()*(b - a)) * hx)));
+      count = Math.min(litterMax(mother), Math.max(count + 2, Math.round(count * (a + Math.random()*(b - a)) * hx)));
     }
     // a twins shot: double, a triple dose triples (10ur-shots-more.js)
-    if (boosted(p, "twins")){ count = Math.min(CFG.HYPER_MAX, count * (1 + ((p.boostX && p.boostX.twins) || 1))); delete p.boosts.twins; }
+    if (boosted(p, "twins")){ count = Math.min(litterMax(mother), count * (1 + ((p.boostX && p.boostX.twins) || 1))); delete p.boosts.twins; }
     p.preg = { since:now, due: now + pregDays(kind)*86400000*perkPregX(mother), sires:[stud], count, warned:false, kind };
     try { bredBack(mother); } catch(e){ warn("bred back:", e); }
     if (hole === "butt") p.preg.via = "butt";   // carried in the ass (mpreg)
@@ -1279,10 +1279,10 @@
     // (an ovipositor, Nov 24: it lays every time, in somebody who's said ?eggs on)
     const ovi = !!(T && T.eggs) && makesSemen(stud);
     if (!opt.second && hole !== "mouth" && makesSemen(stud) && (penisType(stud) === "draconic" || ovi || eggBoost) && rt.eggs && !limitBlocks(t, "eggs") &&
-        (ovi || Math.random() < Math.min(0.95, (knot ? CFG.EGG_TIED_CHANCE : CFG.EGG_CHANCE) * (eggBoost ? CFG.EGG_BOOST_X : 1)))){
+        (ovi || Math.random() < Math.min(nuggetNoCaps(t) ? 1 : 0.95, (knot ? CFG.EGG_TIED_CHANCE : CFG.EGG_CHANCE) * (eggBoost ? CFG.EGG_BOOST_X : 1)))){
       const [lo,hi] = CFG.EGG_COUNT, [dl,dh] = CFG.EGG_DAYS;
       clutch = Math.round((lo + Math.floor(Math.random()*(hi-lo+1))) * Math.max(1, boostLevel(tp, "eggs")) * eggX(t));   // stacked egg shots, fertility, heat, Tentacle Musk: a bigger clutch
-      clutch = Math.min(CFG.EGG_MAX - (tp.eggs ? tp.eggs.n : 0), clutch);
+      clutch = Math.min(eggMax(t) - (tp.eggs ? tp.eggs.n : 0), clutch);
       if (tp.eggs) tp.eggs.n += clutch;   // clutches stack on what they're already carryin'
       else tp.eggs = { n:clutch, by:stud, since:Date.now(), layAt: Date.now() + (dl + Math.random()*(dh-dl))*86400000*perkEggDaysX(t) };
       eggTypesNote(tp, clutch, penisType(stud) === "draconic" ? -16 : stud);   // a draconic stud's are drake eggs

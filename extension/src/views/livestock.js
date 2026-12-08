@@ -150,6 +150,7 @@ function me(ctx) {
       next && { id: "feat", label: "🏅 Next feat", sum: next.name + " " + TIER[next.tier + 1] + " · " + Math.round(next.p) + "%",
         body: () => [bar(next.icon + " " + next.name + ": tier " + TIER[next.tier + 1], next.n + " of " + next.next + " " + next.unit, next.p, "acc"),
           muted("Perk: " + next.perk + ", " + next.desc), h("div", null, btn("All my feats ›", () => ctx.setUi({ goTab: "ribbons", open_rib: "feats" })))] },
+      s.train && { id: "train", label: "🎓 Training", sum: s.train.path ? s.train.icon + " " + s.train.rankName : "not on a path", body: () => trainBody(ctx) },
       x.cards.length && { id: "extras", label: "🧩 Farm extras", sum: x.labels.slice(0, 2).join(" · "), body: () => x.cards },
       trophies.length && { id: "trophies", label: "🏆 Trophies", sum: trophies.length + " earned" + (tWorn ? " · " + tWorn + " on you" : ""), body: () => trophyList(ctx) },
     ]),
@@ -163,6 +164,22 @@ function me(ctx) {
       ["🌳 Pedigree", () => ctx.send("pedigree")], ["🔑 Keys", () => ctx.send("keys")], ["👗 Dress me", () => (ctx.api.dressMeButton ? ctx.api.dressMeButton() : ctx.send("dressme"))],   // (your own look, if one's ticked: looks.js)
       quiet ? ["🤫 End the quiet", () => ctx.send("quiet off")] : ["🤫 Quiet hour", () => ctx.send("quiet 60")],
     ]),
+  ];
+}
+// the trainin' path (Dec 8, drones step 2: the bot's 11c-training.js, shared/training.js)
+const STAGE = { hand: "by hand", habit: "habit", second: "second nature" };
+function trainBody(ctx) {
+  const t = ctx.s.train;
+  if (!t.path) return [muted("Trainer drones teach the cues of a path: the pony trainer on the track, the kennel trainer pups and kitties, the milkin' drone the cows. You do each cue by hand at first; it turns into habit, and with ?hypno on, second nature."),
+    h("div", null, (t.paths || []).map((p) => btn(p.icon + " " + p.label + (p.k === t.suggest ? " ✓" : ""), () => ctx.send("path " + p.k))))];
+  return [
+    h("div", { class: "fhc-kv" }, h("b", null, t.icon + " " + t.label + " path: " + t.rankName), h("span", { class: "fhc-muted" }, "rank " + (t.rank + 1) + " of 6 · " + t.lessons + " lesson" + (t.lessons === 1 ? "" : "s"))),
+    t.by ? muted("Put on it by " + t.by + ".") : null,
+    (t.cues || []).map((c) => bar(c.say, c.v + " · " + STAGE[c.stage], c.v, c.stage === "second" ? "good" : c.stage === "habit" ? "acc" : "")),
+    t.next ? muted("Next, " + t.nextName + ": " + t.next + ".") : muted("That's the top of the path."),
+    t.cap < 100 ? muted("Your cues stop at habit: second nature needs ?hypno on and conditioning tier 1.") : null,
+    t.rest ? muted("Restin' from lessons till " + clock(t.rest) + ".") : null,
+    h("div", null, btn("My path", () => ctx.send("path")), t.rest ? btn("Lessons back on", () => ctx.send("path ready")) : btn("Rest 2 hours", () => ctx.send("path rest 2")), btn("Off the path", () => ctx.send("path off"))),
   ];
 }
 function roamBody(ctx) {

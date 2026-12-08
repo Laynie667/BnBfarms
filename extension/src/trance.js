@@ -43,7 +43,7 @@ const LSCG_ID = "bnbfarm";
 const SUGG_PREFIX = "bnbfarm-";
 const FARM_KEY = "fhc-farm-sugg";
 // the farm's own LSCG instructions (part 2; shared/trance-script.js FARM): ours, and the Dispensary's dose
-const FARM_I = { sound: LSCG_ID + ".sound", stall: LSCG_ID + ".stall", beg: LSCG_ID + ".beg", dose: "farmhand-dispensary.dose" };
+const FARM_I = { sound: LSCG_ID + ".sound", stall: LSCG_ID + ".stall", beg: LSCG_ID + ".beg", dose: "farmhand-dispensary.dose", trick: "farmhand-train.trick" };   // (trick: a trainin' cue gone second nature, Dec 8)
 const INSTR = ["Orgasm", "Denial", "Insatiable", "Perform Activity", "Strip", "Assume Pose", "Follow", "Speak Phrase", "Forget"].concat(Object.values(FARM_I));
 const MAX_MS = 3 * 3600000;
 let ctx = null;   // { toBot, toChat, prefs(), botHere(), mod, arouse(add, cap), lead(m), relayOk() }
@@ -155,6 +155,7 @@ export function onHypno(m) {
     case "nudge": nudge(m); break;       // part 2: a little nudge through the day
     case "compel": compel(m); break;     // part 3: somethin' set off one of the farm's compulsions in you
     case "hangon": hangon(m); break;     // part 3: somethin' that stays with you a while after
+    case "habit": habit(m); break;       // a trainin' cue that's habit now: the body starts it (Dec 8)
   }
 }
 const clampMs = (ms) => Math.max(60000, Math.min(MAX_MS, Number(ms) || 1800000));
@@ -683,7 +684,23 @@ function doOne(ins, p) {
       else ctx.toChat("🌀 Somethin' in you reaches for a dose, but there's no Dispensary here to give it.", "#a67fd4", true);
       break;
     }
+    // a trainin' cue gone second nature (Dec 8, shared/training.js): the pose, the trainer's side if it's "heel", and the line
+    case FARM_I.trick: {
+      const o = a.options || {};
+      if (o.pose && typeof o.pose === "object") pose(o.pose, true);
+      if (o.follow) { const c = charOf(p.by); if (c && c.MapData && c.MapData.Pos && ctx.lead) ctx.lead({ X: c.MapData.Pos.X, Y: c.MapData.Pos.Y, id: 0, why: "to " + p.byName }); }
+      const text = String(o.text || "").replace(/[()]/g, "").trim().slice(0, 600);
+      if (text) emote(text);
+      break;
+    }
   }
+}
+// a trainin' cue that's habit now (Dec 8): their body starts it, the pose and a line of it beginnin', and they finish it
+function habit(m) {
+  if (isBot() || !m) return;
+  if (m.pose && typeof m.pose === "object") pose(m.pose, true);
+  const text = String(m.text || "").replace(/[()]/g, "").trim().slice(0, 600);
+  if (text) emote(text);
 }
 function pose(sel, quiet) {
   const P = W.Player;
@@ -951,7 +968,7 @@ function compel(m) {
     .map((i) => ({ type: i.type, arguments: i.arguments && typeof i.arguments === "object" ? JSON.parse(JSON.stringify(i.arguments)) : {}, delay: Number(i.delay) || 0 }));
   if (!ins.length) return;
   const s = { id: String(m.id || "").slice(0, 60), name: String(m.name || "").slice(0, 80), trigger: "", instructions: ins };
-  askIt(s, { MemberNumber: Number(m.by) || BOT_MEMBER, Nickname: String(m.byName || "The farm").slice(0, 40) }, "", WHY[m.when] || "Somethin' happens");
+  askIt(s, { MemberNumber: Number(m.by) || BOT_MEMBER, Nickname: String(m.byName || "The farm").slice(0, 40) }, "", WHY[m.when] || (m.why ? String(m.why).replace(/[()]/g, "").slice(0, 100) : "Somethin' happens"));   // (why: a trainer's cue, Dec 8)
 }
 
 // ── part 3: hang-ons ────────────────────────────────────────

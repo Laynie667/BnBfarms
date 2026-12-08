@@ -49,8 +49,8 @@
   function sureMore(mother, stud){
     const p = prodOf(mother), g = p && p.preg; if (!g) return null;
     const now = Date.now(), hyper = wornTags(mother).has("hyper") || boosted(p, "hyper");
-    g.full = (g.count || 1) >= CFG.HYPER_MAX;
-    g.count = Math.min(CFG.HYPER_MAX, (g.count || 1) + (hyper ? 2 : 1));
+    g.full = (g.count || 1) >= litterMax(mother);   // (a breedin' nugget on shift has no cap, Dec 8)
+    g.count = Math.min(litterMax(mother), (g.count || 1) + (hyper ? 2 : 1));
     if (!g.sires.includes(stud)) g.sires.push(stud);
     const step = (g.due - g.since) * SURE_STEP;
     if (g.due - step > now + 2 * 3600000){ g.since -= step; g.due -= step; }

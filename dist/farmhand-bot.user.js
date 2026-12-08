@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.112.0
+// @version      0.113.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3355,10 +3355,636 @@ GOOD TO KNOW
   var DRONE_KINDS = Object.keys(DRONE_TYPES);
   var DRONE_VISOR = ["", "mask"].concat(DRONE_KINDS);
   var unitName = (u) => "Unit " + String(u || "00");
+  var DRONE_LINES = {
+    // every kind, as the program takes them, and as it lets them go
+    _: {
+      off: [
+        "The visor's glow fades out. %u's shoulders sag, and for a moment it's just %n again, blinkin' at nothin'.",
+        'A last soft chime from the mask: "%u, program ended. Releasing." The spirals slow, and stop.',
+        "The mask speaker clicks off mid-word, and %n is left standin' there, warm and empty, with no idea how long it's been.",
+        "The glow drains out of the visor like water out of a trough, and %n sways on their feet, comin' back up from somewhere deep."
+      ],
+      post: [
+        "%u reaches its post, turns to face the room, and goes still.",
+        '"%u: in position." It settles in to wait.',
+        "%u takes its place and stops, like a machine somebody switched to idle."
+      ]
+    },
+    labour: {
+      on: [
+        `The visor across %n's face lights up, green and steady, and the spirals start to turn. The mask speaker clicks on: "%u online. Awaiting task."`,
+        `%n goes still as the visor's glow comes up. When the mask speaks, it isn't their voice any more: "%u. Chore program loaded. Ready for work."`,
+        "A soft chime from inside the mask. %n's shoulders drop, their hands fall to their sides, and %u reports for duty.",
+        `The glow washes over %n's face and takes them somewhere far away. What's left stands up straight and says: "%u. Ready to serve the farm."`
+      ],
+      idle: [
+        [
+          "%u stands at its post. Its hands twitch once, like they remember somethin', then go still.",
+          `The mask speaker crackles: "%u is... I'm... %u is ready."`,
+          "%u hums a few notes under its breath, catches itself, and goes quiet.",
+          '"This unit is happy to help," the mask says, a beat too slow, like it had to think about it.',
+          "%u's head tilts, like it heard its old name somewhere across the farm. The visor pulses, and the tilt goes away.",
+          '"Is it... is it time to\u2014" The mask cuts the question off. "%u awaits instruction."'
+        ],
+        [
+          `"%u is ready for work." Even, quiet, nothin' behind it.`,
+          "%u waits with its hands folded behind its back, the visor's glow pulsin' slow.",
+          "%u sweeps a stray bit of straw off the path with its foot, then goes back to standin' perfectly still.",
+          '"Work is good. Work is quiet. %u likes quiet."',
+          "The spirals in %u's visor turn and turn. It watches the herd and doesn't blink."
+        ],
+        [
+          '"This unit does not tire. This unit does not need. This unit works."',
+          "%u stands so still a fly lands on its shoulder and stays there.",
+          '"Thinking is not required. %u is not thinking."',
+          "The mask gives a soft, contented beep. %u has no reason to move, so it doesn't.",
+          '"%u belongs to the farm. %u is useful."'
+        ],
+        [
+          `"%u. Idle. Awaiting task." Nothin' else. Nobody behind it.`,
+          "The visor's glow pulses in time with nothin' at all. %u doesn't move.",
+          '"Empty. Useful. Empty. Useful." The mask says it the same way every time.',
+          "%u is a fixture now, as much a part of the farm as the fence posts.",
+          '"There was a name, once. %u does not need it."'
+        ]
+      ],
+      "trough.go": [
+        '"Task received: feed troughs." %u turns on its heel and walks toward the troughs.',
+        `"Troughs." %u is already movin' before the word's finished.`,
+        "The visor flickers once, a new order landin'. %u sets off for the feedin' troughs."
+      ],
+      "trough.fill": [
+        '%u hauls the feed sack over and fills trough %k to the brim, slow and even. "Trough %k: full."',
+        "%u tips the bucket and pours mash into trough %k till it's heaped. Not a drop spilled.",
+        '%u scrapes the old feed out of trough %k, fills it fresh, and pats it smooth. "Trough %k: ready for the herd."',
+        `%u kneels by trough %k and fills it a scoop at a time, countin' under its breath. "Trough %k: complete."`
+      ],
+      "trough.done": [
+        '"All troughs full. The herd may eat." %u steps back and waits.',
+        `%u looks down the row of full troughs. "Feedin' stations ready. %u is finished."`,
+        `"Troughs: done." %u wipes its hands on its thighs and goes back to waitin'.`
+      ],
+      "escort.go": [
+        `"Task received: collect %t." %u turns toward them and starts walkin'.`,
+        'The visor pulses. "%t is wanted." %u goes to fetch them.'
+      ],
+      "escort.take": [
+        '%u stops in front of %t and clips a lead to their collar. "Come with this unit."',
+        '%u takes %t by the collar ring, gentle and firm. "Walk with %u."',
+        '"%t. You are wanted." %u clips on a lead and gives it one small tug.',
+        "%u gathers up %t's lead without a word and turns for the door. It doesn't look back to see if they follow. They follow."
+      ],
+      "escort.drop": [
+        `"Delivered." %u unclips %t's lead and turns away without another word.`,
+        '%u brings %t to a stop, unclips the lead, and gives them a little pat. "Stay."',
+        '"%t: delivered. Task complete." %u lets go of the lead.'
+      ],
+      "patrol.go": [
+        "%u walks the fence line toward %z, visor sweepin' left, right, left.",
+        '"Patrol: %z." %u sets off at an even pace.',
+        "%u heads for %z, checkin' every gate it passes."
+      ],
+      "patrol.report": [
+        '"%z: secure. No strays." %u turns and walks on.',
+        '%u rattles every latch in %z. "%z: all shut."',
+        '"%z. Clean. Quiet. Good."',
+        `%u stands in the middle of %z and turns a slow circle, visor glowin'. "Nothin' out of place."`
+      ]
+    },
+    pony: {
+      on: [
+        `The visor lights up across %n's face and the spirals start to turn. Their hand closes round a crop. "%u. Pony trainer program loaded."`,
+        `%n goes still, and when they move again it's with a trainer's posture: chin up, crop tucked under the arm. "%u reportin'. Bring out the ponies."`,
+        'A chime from the mask, and %n straightens like somebody pulled a string. "%u online. Ponies to the track."'
+      ],
+      idle: [
+        [
+          "%u flicks the crop against its own thigh, absent-minded, then stops like it caught itself.",
+          '"Good\u2014 good pony\u2014" the mask stammers, then settles. "%u is ready to train."',
+          "%u watches the empty track, and for a moment it almost smiles.",
+          "%u's foot taps out a trot rhythm on the dirt, one-two, one-two, before the visor smooths it away."
+        ],
+        [
+          '"Heads up. Backs straight. Pretty steps." %u says it to nobody in particular.',
+          "%u walks a slow circle by the rail, tappin' the crop against its palm.",
+          '"Training improves stock. %u improves stock."',
+          "%u rakes a hoofprint out of the track and stands back to look at the smooth dirt."
+        ],
+        [
+          '"Lift. Higher. Again." The mask says it flat, the way a metronome counts.',
+          "%u stands at the rail with the crop at rest, waitin' for somethin' with hooves.",
+          '"Obedient ponies are happy ponies. %u makes happy ponies."',
+          '"Walk. Trot. Canter. Halt." %u runs through the calls under its breath, over and over.'
+        ],
+        [
+          `"%u. Trainer. Idle." The crop doesn't move.`,
+          '"Knees up. Knees up. Knees up." The mask says it to the empty track.',
+          "%u stands as still as the post beside it, crop in hand, waitin'."
+        ]
+      ]
+    },
+    kennel: {
+      on: [
+        `The visor lights up across %n's face and the spirals start to turn. A crop finds its way into their hand. "%u. Kennel trainer program loaded."`,
+        `%n goes still, then crouches to pet height without thinkin' about it. "%u online. Who's a good pet?"`,
+        `A chime from the mask, and %n's voice comes out of it bright and flat at once. "%u reportin' to the kennel."`
+      ],
+      idle: [
+        [
+          "%u makes a little kissy noise at the cages, then goes quiet like it's not sure why.",
+          '"Good\u2014 good puppy, good kitty\u2014" The mask catches itself. "%u is ready."',
+          "%u checks the water bowls by the cages twice, then a third time.",
+          "%u kneels and straightens a pet bed that didn't need it."
+        ],
+        [
+          '"Sit. Stay. Good." %u says it to the empty kennel.',
+          "%u taps the crop against the cage bars, one at a time, listenin'.",
+          '"Clicks for good pets. %u gives clicks."',
+          "%u fills a bowl to the line and sets it down just so."
+        ],
+        [
+          `"Heel. Down. Roll over. Good." The mask says it like a list it's read a thousand times.`,
+          "%u stands by the cages with the crop at rest, waitin' for paws.",
+          '"Trained pets are happy pets. %u makes happy pets."'
+        ],
+        [
+          '"%u. Kennel. Idle."',
+          '"Click. Treat. Click. Treat." %u counts it out under its breath, over and over.',
+          "%u is as much a part of the kennel as the cages now."
+        ]
+      ]
+    },
+    sex: {
+      on: [
+        `The visor lights up across %n's face, pink and soft, and the spirals start to turn. The mask speaker purrs: "%u online. All holes available."`,
+        `%n's knees go a little loose as the program takes hold. "%u. Service program loaded. This unit is ready to be used."`,
+        `A warm chime from the mask. %n's hands slide down to their own thighs and stay there. "%u is open for use."`
+      ],
+      idle: [
+        [
+          "%u's hips shift, restless, and it presses its thighs together like it's rememberin' somethin' it shouldn't.",
+          '"%u is... is available. For use. If you... if you want."',
+          "%u's breath fogs the inside of its mask, quick and shallow, then evens out.",
+          "%u wets its lips behind the mask. Nobody told it to."
+        ],
+        [
+          '"%u is available for use. State your preference."',
+          "%u stands with its legs a little apart and its hands behind its back, presented.",
+          '"Every hole is ready. %u does not need to be asked first."',
+          "%u waits on its post, warm and wet and patient, the visor pulsin' slow."
+        ],
+        [
+          '"This unit exists to be used. Insert as needed."',
+          '"%u was made for this. Use %u. Use %u again."',
+          "%u's mask tilts toward whoever's closest, the spirals turnin', an open invitation.",
+          '"Pleasure is the task. %u performs the task."'
+        ],
+        [
+          `"%u. Open. Waitin'." That's all it says. That's all it is.`,
+          '"Fill. Use. Empty. Fill." The mask says it soft, over and over, like a lullaby.',
+          "%u hasn't moved in a long time. Every hole's still on offer.",
+          `"Thank you for usin' %u." It says it whether anybody has or not.`
+        ]
+      ]
+    },
+    breeding: {
+      on: [
+        `The visor glows up across %n's face and the spirals start their slow turn. "%u online. Breeding program loaded. This unit is in season."`,
+        `%n's hand drifts to their own belly as the program takes hold, and stays there. "%u. Ready to be bred."`,
+        `A low chime from the mask. %n's hips tip back, all on their own. "%u is open for breedin'."`
+      ],
+      idle: [
+        [
+          "%u rubs its own belly in slow circles, then stops like it isn't sure why it started.",
+          `"%u wants... %u needs to be... to be bred. Is that right? That's right."`,
+          "%u shifts its weight from foot to foot, and the inside of its thighs are already slick.",
+          "%u glances at every stud that walks past, and the visor glows a little brighter each time."
+        ],
+        [
+          '"%u is in season. %u will be bred until it takes."',
+          "%u bends over the nearest rail and stays there, tail end up, waitin'.",
+          '"Fertile. Ready. Bring a stud."',
+          "%u's hand keeps goin' back to its belly, flat for now, waitin' to be filled."
+        ],
+        [
+          '"Breed %u. Fill %u. Do it again."',
+          '"A full womb is a good womb. %u wants a full womb."',
+          "%u's hips rock in slow, empty little thrusts, like it's already bein' mounted."
+        ],
+        [
+          '"%u. Empty. Must be filled."',
+          `"Seed in. Hold it. Seed in. Hold it." The mask counts it like breathin'.`,
+          "%u waits bent and open, the spirals turnin', nothin' left in there but the need to be bred."
+        ]
+      ]
+    },
+    milking: {
+      on: [
+        `The visor's glow comes up across %n's face, warm as fresh cream, and the spirals begin to turn. "%u online. Dairy program loaded."`,
+        `%n's hands come up to cup their own chest as the program takes hold. "%u. Ready to milk, and be milked."`,
+        `A chime like a milk pail bein' set down. %n's nipples stiffen under the latex. "%u reportin' to the dairy."`
+      ],
+      idle: [
+        [
+          "%u's hand brushes its own nipple and it shivers, then drops the hand like it got caught.",
+          '"%u is... full? %u feels full. %u should... be milked?"',
+          "A drop beads on %u's teat, and it watches it fall like it's never seen one before.",
+          "%u looks over the herd, countin' udders under its breath."
+        ],
+        [
+          `"%u is producin'. Milk is good. More milk is better."`,
+          "%u kneads its own breasts in slow, practiced strokes, coaxin' the milk down.",
+          '"%u checks the herd. Full udders do not wait."',
+          "%u wipes down a milkin' stall, even though it's already clean."
+        ],
+        [
+          `"Squeeze. Release. Squeeze. Release." %u's hands keep the rhythm on its own chest.`,
+          `"A dairy unit is never empty for long. %u is fillin'."`,
+          "%u's teats are drippin' steady now, and it doesn't seem to notice."
+        ],
+        [
+          `"%u. Dairy. Leakin'." Nothin' else.`,
+          '"Milk. Milk. Milk." The mask says it the way a pump hums.',
+          "%u stands in a little puddle of its own makin', the spirals turnin', perfectly content."
+        ]
+      ]
+    },
+    nugget: {
+      on: [
+        `The visor glows up across %n's face, and everything else about them goes very, very still. "%u online. Display program loaded."`,
+        `%n's body locks into a pose as the program takes hold, pretty and perfectly still. "%u. On display."`,
+        `The mask chimes once, and %n stops bein' a person and starts bein' an ornament. "%u. Please do not touch. Or do."`
+      ],
+      idle: [
+        [
+          "%u's fingers curl inside the binder, like it wants to reach for somethin', then go still.",
+          '"%u is... pretty? %u is pretty. %u stays still."',
+          "%u's breath catches, once, and then it remembers it's furniture."
+        ],
+        [
+          '"%u is on display. Look as long as you like."',
+          "%u holds its pose without a tremble, a showpiece the farm is proud of.",
+          '"Displays do not move. %u does not move."'
+        ],
+        [
+          '"Admire %u. Use %u. Put %u back."',
+          "%u hasn't blinked in a long time. The visor's glow does all the livin' for it.",
+          '"Filled and shown. That is all %u is for."'
+        ],
+        [
+          `"%u. Ornament." That's all.`,
+          "%u is furniture now, pretty and posed and empty.",
+          '"Look. Touch. Fill. Display." The mask says it to nobody.'
+        ]
+      ]
+    }
+  };
+  var TRAIN_DRONE = {
+    pony: {
+      "train.go": [
+        '"Task received: training. %t." %u tucks the crop under its arm and goes to collect them.',
+        'The visor flickers. "%t is due on the track." %u sets off to fetch them.',
+        `%u turns its head toward %t, the spirals turnin'. "Pony. Lesson time." It walks over.`
+      ],
+      "train.take": [
+        `%u clips a lead rein to %t's collar and gives it one firm tug. "Walk on, %a. To the track."`,
+        `%u takes %t by the collar ring, firm and even. "With %u. The track is waitin'."`,
+        '"%t. Come." A crop tip under the chin lifts their head, and %u leads them out toward the track.'
+      ],
+      "train.start": [
+        `%u brings %t to a stop on the track and walks one slow circle round them, crop tappin' its palm. "Lesson begins."`,
+        '"Stand." %u looks %t over from head to heels. "%u will now train this %a."',
+        '%u unclips the rein and steps back to the rail. "Eyes front, %a. Listen for the call."'
+      ],
+      "train.cue": [
+        '"%c!" The call rings out flat and sharp across the track.',
+        '%u lifts the crop. "%t. %c."',
+        '"%c." %u says it once, and waits to see if it has to say it twice.',
+        `The crop snaps against %u's boot. "%c, %a."`,
+        '"%c." No warmth in it, no anger either. Just the call.'
+      ],
+      "train.pass": [
+        '"Good %a." ~click~ *click* %u marks it down.',
+        '~click~ *click* "Correct." %u gives %t a firm pat on the flank.',
+        `"Yes. Like that." ~click~ *click* The crop strokes down %t's side, almost fond.`,
+        '~click~ *click* "%t performs as trained. Good %a."'
+      ],
+      "train.miss": [
+        `"Incorrect." The crop flicks across %t's rump, one sharp sting. "Again later."`,
+        `%u's crop taps %t's thigh, twice. "That was not %c. %u notes the failure."`,
+        `"No." A quick stripe of the crop across %t's flank. "Listen for the call, %a."`,
+        `"Unacceptable." %u doesn't raise its voice. The crop says the rest, right across %t's ass.`
+      ],
+      "train.auto": [
+        `%t is doin' it before %u's even finished the word. ~click~ *click* "Trained."`,
+        '~click~ *click* "Response time: none. This %a is trained." %u sounds almost pleased.',
+        '%u watches %t obey without a flicker of thought. ~click~ *click* "Good. Very good."'
+      ],
+      "train.fought": [
+        `%t fights it, and for now it doesn't take. %u notes it without a word. "Resistance logged."`,
+        `"Resistance." The crop taps %t's chin, gently. "It will not last, %a."`,
+        `%u waits, and %t doesn't do it. "Noted. The program is patient."`
+      ],
+      "train.done": [
+        '"Lesson complete." %u clips the rein off %t. "Dismissed, %a."',
+        '%u tucks the crop under its arm. "Enough for now. %t: good %a. Go."',
+        '"%t: trained, for today." %u turns back to the rail and goes still.'
+      ]
+    },
+    kennel: {
+      "train.go": [
+        '"Task received: kennel lesson. %t." %u goes to fetch them.',
+        `%u's visor pulses bright. "Who's a good %a? %t. Come." It heads their way.`,
+        "%u makes a little kissy noise in %t's direction and walks over, heart crop swingin'."
+      ],
+      "train.take": [
+        `%u clips a leash to %t's collar. "Walkies, %a. To the kennel."`,
+        `"%t. With %u." A short tug on the leash and they're headed for the cages.`,
+        '%u pats its thigh twice. "Here, %a. Heel." Then it leads %t off to the kennel on a short leash.'
+      ],
+      "train.start": [
+        `%u unclips the leash in front of the cages and crouches down to %t's level. "Lesson time, %a."`,
+        '%u rattles the treat pouch on its belt. "%t. Attention."',
+        '"Good %a. Now we work." %u taps the heart crop against its palm.'
+      ],
+      "train.cue": [
+        `"%c!" Bright and sharp, the way you'd say it to a puppy.`,
+        '%u points the heart crop at %t. "%c."',
+        '"%t. %c." %u holds a treat up where they can see it.',
+        '"%c, %a." The heart crop waits, raised.',
+        '"%c." Just the once. %u watches to see what the %a does.'
+      ],
+      "train.pass": [
+        `"Good %a!" ~click~ *click* A treat goes right into %t's mouth.`,
+        `~click~ *click* "Yes! Good %a." %u scritches behind %t's ears.`,
+        `~click~ *click* "Clever %a." %u pats %t's head, two quick pats.`,
+        `"That's it. That's a good %a." ~click~ *click*`
+      ],
+      "train.miss": [
+        `"No." The heart crop smacks %t's rump, light and stingy. "Bad %a."`,
+        `%u makes a sharp little "ah-ah" sound and taps %t's nose with the crop. "That's not %c."`,
+        '"Bad %a." No treat. %u puts it back in the pouch where %t can see it go.',
+        `A quick swat of the heart crop on %t's flank. "Listen, %a."`
+      ],
+      "train.auto": [
+        `%t does it before %u has finished sayin' it. ~click~ *click* "Ohh, good %a!"`,
+        `~click~ *click* "No thinkin' at all. Good %a. Very good %a."`,
+        "%u watches %t obey on pure reflex and gives a pleased little chirp. ~click~ *click*"
+      ],
+      "train.fought": [
+        `%t fights it off. %u tilts its head, the spirals turnin'. "Stubborn %a. %u will try again."`,
+        '"Resistance noted." %u puts the treat away. "Next time, %a."'
+      ],
+      "train.done": [
+        '"Lesson over. Good %a." %u gives %t one last pat and steps back.',
+        '%u unclips the leash. "All done, %t. Go play."',
+        '"%t: trained, for today." %u turns back to the cages.'
+      ]
+    },
+    milking: {
+      "train.go": [
+        `"Task received: stock trainin'. %t." %u goes to bring them in.`,
+        'The visor glows cream-white. "%t is due in the dairy." %u walks over.',
+        "%u looks %t over from across the barn, countin' somethin'. Then it comes to fetch them."
+      ],
+      "train.take": [
+        `%u slips a halter over %t's head. "Walk up, %a. To the stanchions."`,
+        `"%t. With %u." A lead rope on the halter, and they're headed for the milkin' stalls.`,
+        "%u pats %t on the flank and leads them in by the halter, slow and steady."
+      ],
+      "train.start": [
+        '%u stands %t by the stanchion and runs a hand down their side. "Lesson begins, %a."',
+        '"Stand easy." %u checks %t over like stock at a sale. "Now we train."',
+        '%u hangs the lead rope on the rail. "%t. Listen."'
+      ],
+      "train.cue": [
+        '"%c." %u says it low and even, the way you talk to cattle.',
+        '"%t. %c." A pat on the flank goes with it.',
+        '"%c, %a." %u waits, hands folded.',
+        '"%c." Calm. Patient. %u has all day.'
+      ],
+      "train.pass": [
+        `"Good %a." ~click~ *click* A slow pat down %t's side.`,
+        '~click~ *click* "Correct. Good stock."',
+        `~click~ *click* "That's it." %u gives %t a scratch behind the ears like a prize heifer.`
+      ],
+      "train.miss": [
+        `"No." A firm slap on %t's rump. "Again later, %a."`,
+        '%u tsks and gives %t a shove on the hip. "That was not %c."',
+        `"Wrong." %u slaps %t's flank, not hard, just enough to sting. "Listen."`
+      ],
+      "train.auto": [
+        '%t does it on the word, no thought in it. ~click~ *click* "Good stock."',
+        '~click~ *click* "This %a is trained." %u sounds pleased, in its flat way.',
+        "%u watches %t obey like they were born to it. ~click~ *click*"
+      ],
+      "train.fought": [
+        '%t fights it off. %u waits, then notes it. "Resistance logged. It will pass."',
+        `"Stubborn stock." %u pats %t's flank anyway. "Next time."`
+      ],
+      "train.done": [
+        '"Lesson complete." %u takes the halter off %t. "Back to the herd, %a."',
+        `%u gives %t's rump a slap to send them off. "Done for today, good %a."`,
+        '"%t: trained, for today." %u goes back to its post.'
+      ]
+    }
+  };
+  for (const k of Object.keys(TRAIN_DRONE)) Object.assign(DRONE_LINES[k], TRAIN_DRONE[k]);
+
+  // shared/training.js
+  var HABIT = 40;
+  var SECOND = 80;
+  var CAP_HAND = 79;
+  var FADE_DAYS = 3;
+  var FADE_STEP = 4;
+  var FADE_FLOOR = 35;
+  var GAIN = { hand: 10, habit: 7, second: 5, miss: -4, fought: -3 };
+  var TRICK = "farmhand-train.trick";
+  var WINDOW_MS = 3e4;
+  var RANK_AT = [0, 12, 30, 45, 60, 75];
+  var GATE = [null, null, null, { tier: 1, corr: 30 }, { tier: 2, corr: 60 }, { tier: 3, corr: 90 }];
+  var KNEEL = { lower: "Kneel" };
+  var FOURS = { full: "AllFours" };
+  var STAND = { upper: "BaseUpper", lower: "BaseLower" };
+  var PATHS = {
+    pony: {
+      label: "Pony",
+      icon: "\u{1F434}",
+      trainer: "pony",
+      place: ["zone:track"],
+      ranks: ["Green", "Halter-broke", "Bridle-wise", "Cart pony", "Show pony", "Born to harness"],
+      cues: [
+        { id: "walk", say: "Walk on", check: "move", tiles: 2, words: ["walk", "step", "plod", "move"], v: ["walk on", "walks on"] },
+        { id: "trot", say: "Trot", check: "move", tiles: 3, words: ["trot"], v: ["trot", "trots"] },
+        { id: "halt", say: "Halt", check: "stay", v: ["halt", "halts"] },
+        { id: "square", say: "Stand square", check: "word", words: ["stand", "square", "straight", "still"], pose: STAND, v: ["stand square", "stands square"] },
+        { id: "back", say: "Back", check: "word", words: ["back"], v: ["back up", "backs up"] },
+        { id: "knees", say: "Knees up", check: "word", words: ["knee", "high", "lift", "prance", "step"], v: ["lift their knees high", "lifts their knees high"] },
+        { id: "pull", say: "Lean into it", check: "word", words: ["pull", "lean", "haul", "harness", "drag", "tug", "strain"], v: ["lean into the harness", "leans into the harness"] },
+        { id: "gallop", say: "Gallop", check: "move", tiles: 5, words: ["gallop", "canter", "run", "race"], v: ["gallop", "gallops"] }
+      ]
+    },
+    pup: {
+      label: "Pup",
+      icon: "\u{1F436}",
+      trainer: "kennel",
+      place: ["zone:kennel"],
+      ranks: ["Stray", "House-broke", "Heeler", "Good dog", "Show dog", "Nothing but a dog"],
+      cues: [
+        { id: "sit", say: "Sit", check: "word", words: ["sit", "sat"], pose: KNEEL, v: ["sit", "sits"] },
+        { id: "down", say: "Down", check: "word", words: ["down", "lie", "lies", "lay", "flat", "belly"], pose: FOURS, v: ["drop down flat", "drops down flat"] },
+        { id: "stay", say: "Stay", check: "stay", v: ["stay", "stays"] },
+        { id: "heel", say: "Heel", check: "heel", v: ["come to heel", "comes to heel"] },
+        { id: "beg", say: "Beg", check: "word", words: ["beg", "paws up", "whine"], pose: KNEEL, v: ["beg", "begs"] },
+        { id: "speak", say: "Speak", check: "speak", v: ["speak", "speaks"] },
+        { id: "paw", say: "Paw", check: "word", words: ["paw", "offer", "lift"], v: ["offer a paw", "offers a paw"] },
+        { id: "roll", say: "Roll over", check: "word", words: ["roll", "belly up", "on their back", "onto their back"], pose: FOURS, v: ["roll over", "rolls over"] }
+      ]
+    },
+    kitty: {
+      label: "Kitty",
+      icon: "\u{1F431}",
+      trainer: "kennel",
+      place: ["zone:kennel"],
+      ranks: ["Stray", "Litter-trained", "Lap cat", "Show cat", "Pedigree", "Nothing but a cat"],
+      cues: [
+        { id: "come", say: "Come", check: "heel", v: ["come", "comes"] },
+        { id: "present", say: "Present", check: "word", words: ["present", "rump", "hips", "arch", "tail", "raise", "ass up"], pose: FOURS, v: ["present", "presents"] },
+        { id: "knead", say: "Knead", check: "word", words: ["knead", "pad", "press", "paw"], v: ["knead", "kneads"] },
+        { id: "groom", say: "Groom", check: "word", words: ["groom", "lick", "wash", "clean"], v: ["groom", "grooms"] },
+        { id: "curl", say: "Curl up", check: "word", words: ["curl", "ball", "nest", "tuck"], pose: FOURS, v: ["curl up", "curls up"] },
+        { id: "stay", say: "Stay", check: "stay", v: ["stay", "stays"] },
+        { id: "purr", say: "Purr", check: "speak", v: ["purr", "purrs"] }
+      ]
+    },
+    cow: {
+      label: "Cow",
+      icon: "\u{1F42E}",
+      trainer: "milking",
+      place: ["spot:milking1", "zone:milking", "zone:barn"],
+      ranks: ["Fresh stock", "Halter-broke", "Stanchion-trained", "Good stock", "Show stock", "Nothing but livestock"],
+      cues: [
+        { id: "walkup", say: "Walk up", check: "heel", v: ["walk up", "walks up"] },
+        { id: "stand", say: "Stand", check: "stay", pose: STAND, v: ["stand", "stands"] },
+        { id: "headin", say: "Head in", check: "word", words: ["head", "stanchion", "lock", "neck", "bar", "yoke"], v: ["put their head in the stanchion", "puts their head in the stanchion"] },
+        { id: "present", say: "Present", check: "word", words: ["present", "udder", "teat", "tits", "chest", "turn", "side", "rump"], v: ["present", "presents"] },
+        { id: "low", say: "Low", check: "speak", v: ["low", "lows"] },
+        // only for somebody who makes milk
+        { id: "letdown", say: "Let down", check: "word", words: ["let", "drip", "milk", "leak", "flow", "spurt"], only: "milk", v: ["let down their milk", "lets down their milk"] }
+      ]
+    }
+  };
+  var PATH_KEYS = Object.keys(PATHS);
+  var TRAINER_PATHS = { pony: ["pony"], kennel: ["pup", "kitty"], milking: ["cow"] };
+  var NEAREST = {
+    pony: "pony",
+    horse: "pony",
+    deer: "pony",
+    pup: "pup",
+    dog: "pup",
+    wolf: "pup",
+    fox: "pup",
+    kitt: "kitty",
+    cat: "kitty",
+    bunny: "kitty",
+    rabbit: "kitty",
+    rat: "kitty",
+    cow: "cow",
+    bull: "cow",
+    goat: "cow",
+    sheep: "cow",
+    pig: "cow"
+  };
+  var pathForSpecies = (key) => NEAREST[String(key || "").toLowerCase()] || "";
+  function cuesFor(path, body) {
+    const P = PATHS[path];
+    if (!P) return [];
+    const b = body || {};
+    return P.cues.filter((c) => !c.only || c.only === "milk" && b.milk);
+  }
+  var cueOf = (path, id) => PATHS[path] ? PATHS[path].cues.find((c) => c.id === id) || null : null;
+  var stageOf = (v) => (Number(v) || 0) >= SECOND ? "second" : (Number(v) || 0) >= HABIT ? "habit" : "hand";
+  var STAGE_NAME = { hand: "by hand", habit: "habit", second: "second nature" };
+  var capFor = (hypno, tier) => hypno && (Number(tier) || 0) >= 1 ? 100 : CAP_HAND;
+  var learnX = (under, corr) => (under ? 2 : 1) * (1 + Math.max(0, Math.min(100, Number(corr) || 0)) / 100);
+  function gainCue(v, how, x, cap) {
+    const now = Math.max(0, Math.min(100, Number(v) || 0));
+    if (how === "miss" || how === "fought") return Math.max(0, now + GAIN[how]);
+    const step = GAIN[how === "second" ? "second" : stageOf(now)] * (Number(x) || 1);
+    return Math.max(now, Math.min(cap == null ? 100 : cap, Math.round((now + step) * 10) / 10));
+  }
+  function scoreOf(path, cues, body) {
+    const list2 = cuesFor(path, body);
+    if (!list2.length) return 0;
+    return list2.reduce((a, c) => a + (Number((cues || {})[c.id] && cues[c.id].v) || 0), 0) / list2.length;
+  }
+  function rankOf(score, g) {
+    const s = Number(score) || 0, tier = g && g.hypno ? Number(g.tier) || 0 : 0, corr = Number(g && g.corr) || 0;
+    let r = 0;
+    for (let i = 1; i < RANK_AT.length; i++) {
+      if (s < RANK_AT[i]) break;
+      const need = GATE[i];
+      if (need && tier < need.tier && corr < need.corr) break;
+      r = i;
+    }
+    return r;
+  }
+  function nextNeed(score, g, rank) {
+    const i = (rank | 0) + 1;
+    if (i >= RANK_AT.length) return "";
+    const out = [];
+    if ((Number(score) || 0) < RANK_AT[i]) out.push("cues averagin' " + RANK_AT[i] + " (now " + Math.floor(Number(score) || 0) + ")");
+    const need = GATE[i], tier = g && g.hypno ? Number(g.tier) || 0 : 0, corr = Number(g && g.corr) || 0;
+    if (need && tier < need.tier && corr < need.corr) out.push((g && g.hypno ? "conditioning tier " + need.tier : "?hypno on and conditioning tier " + need.tier) + ", or corruption " + need.corr);
+    return out.join(", and ");
+  }
+  var SOUNDS2 = /\b(moo+|mo+|woof|arf|ruff|bark|yip|whine|whimper|growl|mew|meow|mrr+p?|purr+|nya+|hiss|neigh|whinny|nicker|snort|squeak|oink|baa+|bleat|low(s|ed|in'?|ing)?|howl|awoo+|rawr)\b/i;
+  var esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function saysCue(cue, text, noise) {
+    const t = String(text || "");
+    if (!cue || !t) return false;
+    if (cue.check === "speak") return SOUNDS2.test(t) || !!noise && new RegExp("\\b" + esc(noise), "i").test(t);
+    if (!cue.words) return false;
+    return new RegExp("\\b(" + cue.words.map(esc).join("|") + ")", "i").test(t);
+  }
+  var TRAIN_LINES = {
+    // HABIT: their body starts it, and they finish it (their Companion posts it as their own emote)
+    habit: [
+      "The word's barely out and %n's body is already startin' to %v. They catch up with it a beat later.",
+      "%n's body knows this one. It starts to %v all on its own, and all they have to do is finish it.",
+      `Somethin' in %n jumps at the word "%c", and they're halfway into it before they've decided anything.`,
+      "%n twitches toward it at the sound of the word, like a %a that's heard it a hundred times. Now they just have to %v.",
+      "Their muscles answer before their head does. %n's already movin' to %v.",
+      `"%c." %n's body leans into it on its own, eager, and waits for them to catch up.`
+    ],
+    // SECOND NATURE: it just happens (the Companion, once they give in)
+    second: [
+      "%n %V on the word. No thought in it at all, just a good %a doin' what it's told.",
+      "There's no gap between the word and %n doin' it. They %v, smooth as breathin', and only after wonder when that started.",
+      '"%c." And %n %V, easy and empty, the way a well-trained %a does.',
+      "%n's body does it before the word's even finished. They %v, and a warm little hum of good goes right through them.",
+      "The cue lands somewhere deeper than thinkin'. %n %V, perfect, and stays there lookin' a little dazed.",
+      "%n doesn't decide anything. They just %v. That's what the word means now."
+    ],
+    // the farm, when they go up a rank (a room emote, and a word to them)
+    rank: [
+      "\u{1F393} Word goes round the farm: %n's made %r. The drones have it in their books.",
+      "\u{1F393} %n's trainin' sheet gets a new line at the top: %r.",
+      "\u{1F393} The drones mark it down: %n, %r. It shows in how they stand now.",
+      "\u{1F393} A new word on %n's tag, in the drones' neat hand: %r."
+    ]
+  };
+  function trainLine(key, vars, rnd) {
+    const pool = TRAIN_LINES[key];
+    if (!pool || !pool.length) return "";
+    const r = typeof rnd === "function" ? rnd : Math.random, v = vars || {};
+    return pool[Math.floor(r() * pool.length)].replace(/%([navVcsur])/g, (_, k) => String(v[k] != null ? v[k] : ""));
+  }
+  var cueVars = (cue) => ({ v: cue && cue.v ? cue.v[0] : "", V: cue && cue.v ? cue.v[1] : "", c: cue ? cue.say : "" });
 
   // bot/src/version.js
-  var VERSION = "0.112.0";
-  var COMPANION_VERSION = "0.101.0";
+  var VERSION = "0.113.0";
+  var COMPANION_VERSION = "0.102.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -7252,6 +7878,9 @@ GOOD TO KNOW
           const tc = trapCardFor(mn);
           if (tc) s.trapCard = tc;
         });
+        part("training", () => {
+          s.train = trainState(mn);
+        });
         part("farm gear", () => {
           const fg = farmGearFor(mn);
           if (fg.length) s.farmGear = fg;
@@ -8215,7 +8844,7 @@ GOOD TO KNOW
       if (hole === "butt" && !mpregOn(mother)) return null;
       const now = Date.now();
       const sure = dispOn(mother, "surecatch") || !!state.rollSure;
-      const brood = sure || !!r.broodWomb && !!p.preg;
+      const brood = sure || !!r.broodWomb && !!p.preg || nuggetNoCaps(mother) && !!p.preg;
       if (p.preg) {
         if (!brood && now - p.preg.since > CFG.PROD.EXTRA_SIRE_WINDOW_H * 36e5) return null;
         if (!brood && p.preg.sires.includes(stud)) return null;
@@ -8237,7 +8866,7 @@ GOOD TO KNOW
       chance *= dangerX(mother).chance;
       chance *= openX(mother);
       chance *= ripeX(mother, state.rollAt || now);
-      chance = boosted(p, "ripe") || brood ? 1 : Math.min(0.95, chance);
+      chance = boosted(p, "ripe") || brood ? 1 : Math.min(nuggetNoCaps(mother) ? 1 : 0.95, chance);
       if (Math.random() >= chance) return null;
       if (!sure && p.boosts && p.boosts.ripe) delete p.boosts.ripe;
       if (p.preg && brood) return sureMore(mother, stud);
@@ -8250,10 +8879,10 @@ GOOD TO KNOW
       if (lo === 1 && hi === 1 && Math.random() < CFG.PROD.TWIN_CHANCE + perkTwins(mother)) count = 2;
       if (wornTags(mother).has("hyper") || boosted(p, "hyper")) {
         const [a, b] = CFG.HYPER_LITTER_X, hx = 1 + 0.5 * Math.max(0, boostLevel(p, "hyper") - 1);
-        count = Math.min(CFG.HYPER_MAX, Math.max(count + 2, Math.round(count * (a + Math.random() * (b - a)) * hx)));
+        count = Math.min(litterMax(mother), Math.max(count + 2, Math.round(count * (a + Math.random() * (b - a)) * hx)));
       }
       if (boosted(p, "twins")) {
-        count = Math.min(CFG.HYPER_MAX, count * (1 + (p.boostX && p.boostX.twins || 1)));
+        count = Math.min(litterMax(mother), count * (1 + (p.boostX && p.boostX.twins || 1)));
         delete p.boosts.twins;
       }
       p.preg = { since: now, due: now + pregDays(kind) * 864e5 * perkPregX(mother), sires: [stud], count, warned: false, kind };
@@ -9023,10 +9652,10 @@ GOOD TO KNOW
       let clutch = 0;
       const eggBoost = wornTags(t).has("eggs") || boosted(tp, "eggs");
       const ovi = !!(T && T.eggs) && makesSemen(stud);
-      if (!opt.second && hole !== "mouth" && makesSemen(stud) && (penisType(stud) === "draconic" || ovi || eggBoost) && rt.eggs && !limitBlocks(t, "eggs") && (ovi || Math.random() < Math.min(0.95, (knot ? CFG.EGG_TIED_CHANCE : CFG.EGG_CHANCE) * (eggBoost ? CFG.EGG_BOOST_X : 1)))) {
+      if (!opt.second && hole !== "mouth" && makesSemen(stud) && (penisType(stud) === "draconic" || ovi || eggBoost) && rt.eggs && !limitBlocks(t, "eggs") && (ovi || Math.random() < Math.min(nuggetNoCaps(t) ? 1 : 0.95, (knot ? CFG.EGG_TIED_CHANCE : CFG.EGG_CHANCE) * (eggBoost ? CFG.EGG_BOOST_X : 1)))) {
         const [lo, hi] = CFG.EGG_COUNT, [dl, dh] = CFG.EGG_DAYS;
         clutch = Math.round((lo + Math.floor(Math.random() * (hi - lo + 1))) * Math.max(1, boostLevel(tp, "eggs")) * eggX(t));
-        clutch = Math.min(CFG.EGG_MAX - (tp.eggs ? tp.eggs.n : 0), clutch);
+        clutch = Math.min(eggMax(t) - (tp.eggs ? tp.eggs.n : 0), clutch);
         if (tp.eggs) tp.eggs.n += clutch;
         else tp.eggs = { n: clutch, by: stud, since: Date.now(), layAt: Date.now() + (dl + Math.random() * (dh - dl)) * 864e5 * perkEggDaysX(t) };
         eggTypesNote(tp, clutch, penisType(stud) === "draconic" ? -16 : stud);
@@ -11332,7 +11961,7 @@ GOOD TO KNOW
     function addonVisible(a, mn) {
       return !a.only || a.only.includes(mn);
     }
-    function rankOf(mn) {
+    function rankOf2(mn) {
       return isProprietor(mn) ? 3 : isHerdmaster(mn) ? 2 : isStaff(mn) ? 1 : 0;
     }
     function addonData(name) {
@@ -11364,6 +11993,11 @@ GOOD TO KNOW
         kryptoEnd(args[0], "safe");
       } catch (e) {
         warn("kryptonite safe:", e);
+      }
+      if (hook === "safe") try {
+        trainSafe(args[0]);
+      } catch (e) {
+        warn("lesson safe:", e);
       }
       for (const a of ADDONS.values()) if (a.on && typeof a.on[hook] === "function" && a.enabled !== false) addonCall(a, hook, a.on[hook], ...args);
     }
@@ -11526,6 +12160,14 @@ GOOD TO KNOW
     function hypnoEventFrom(mn, m) {
       const ev = String(m.ev || "").slice(0, 20);
       if (!ev) return;
+      if (ev === "fired" && /^train:/.test(String(m.id || ""))) {
+        try {
+          trainFired(mn, { id: String(m.id).slice(0, 60), resisted: m.resisted === true });
+        } catch (e) {
+          warn("lesson fired:", e);
+        }
+        return;
+      }
       addonsEmit("hypnoEvent", mn, {
         ev,
         method: String(m.method || "").slice(0, 12),
@@ -11627,7 +12269,7 @@ GOOD TO KNOW
         gender: genderOf,
         hasCompanion,
         limitBlocks,
-        rank: rankOf,
+        rank: rankOf2,
         // bodies
         prod: prodOf,
         HOLES,
@@ -11729,6 +12371,10 @@ GOOD TO KNOW
           enqueue(makeMsg("hypno", JSON.parse(JSON.stringify(payload || {})), mn));
           return true;
         },
+        // trainin' paths (11c-training.js, Dec 8): how many of their cues are second nature (Conditioning counts them toward a tier),
+        // and a finished session sinkin' a couple of their path's cues deeper
+        trainSecond: (mn) => trainSecondCount(mn),
+        trainPlant: (mn, level) => trainPlant(mn, level),
         hypnoState: (mn) => {
           const s = state.hypnoState && state.hypnoState.get(mn);
           return s ? Object.assign({}, s) : null;
@@ -11848,7 +12494,7 @@ GOOD TO KNOW
         return;
       }
       const need = RANKS[def.rank || "anyone"] || 0;
-      if (rankOf(sender) < need) {
+      if (rankOf2(sender) < need) {
         R("Sorry, sugar, that one's for " + (def.rank === "proprietor" ? "proprietors" : def.rank === "herdmaster" ? "herdmasters and proprietors" : "farm staff") + ".");
         return;
       }
@@ -11918,7 +12564,7 @@ GOOD TO KNOW
       return Object.keys(out).length ? out : void 0;
     }
     function addonCommandGroups(mn) {
-      const rank = rankOf(mn), out = [];
+      const rank = rankOf2(mn), out = [];
       for (const a of ADDONS.values()) {
         if (a.enabled === false || a.only) continue;
         const cmds = Object.entries(a.commands).filter(([, c]) => rank >= (RANKS[c.rank || "anyone"] || 0)).map(([w, c]) => c.usage || w);
@@ -12155,6 +12801,7 @@ GOOD TO KNOW
       const v = state.echs && state.echs.get(mn);
       if (v && ["Asked", "AttemptMade", "InductionInProgress", "Hypnotized"].includes(v.phase) && now - (v.at || 0) < 31 * 6e4) return "they're with the farm girl, in a trance";
       if (state.drones && state.drones.has(mn)) return "they're on shift as a drone";
+      if (state.lessons && state.lessons.has(mn)) return "they're in a lesson with a trainer drone";
       return "";
     }
     function lead(mn, pt, urgent, why) {
@@ -16639,8 +17286,8 @@ GOOD TO KNOW
     }
     function layClutch(mn, n, by) {
       const p = prodOf(mn), [dl, dh] = CFG.EGG_DAYS;
-      n = Math.max(1, Math.min(CFG.EGG_MAX, Math.round(n * eggX(mn))));
-      if (p.eggs) p.eggs.n = Math.min(CFG.EGG_MAX, p.eggs.n + n);
+      n = Math.max(1, Math.min(eggMax(mn), Math.round(n * eggX(mn))));
+      if (p.eggs) p.eggs.n = Math.min(eggMax(mn), p.eggs.n + n);
       else p.eggs = { n, by, since: Date.now(), layAt: Date.now() + (dl + Math.random() * (dh - dl)) * 864e5 * perkEggDaysX(mn) };
       eggTypesNote(p, n, by);
       try {
@@ -19850,7 +20497,7 @@ GOOD TO KNOW
         trapRun(mn, "incubator", TRAPS3_LINES.incubator.beats.concat([carrying ? TRAPS3_LINES.incubator.eggs : TRAPS3_LINES.incubator.empty]), () => {
           const now = Date.now(), v = {};
           if (p.eggs && p.eggs.n) {
-            p.eggs.n = Math.min(CFG.EGG_MAX, Math.round(p.eggs.n * 1.5));
+            p.eggs.n = Math.min(eggMax(mn), Math.round(p.eggs.n * 1.5));
             p.eggs.layAt = Math.min(p.eggs.layAt || now, now + 30 * 6e4);
             v.x = String(p.eggs.n);
             emote("\u{1F4A1} " + trap3("incubator", "endEggs", mn, v), mn);
@@ -28886,8 +29533,8 @@ GOOD TO KNOW
       const p = prodOf(mother), g = p && p.preg;
       if (!g) return null;
       const now = Date.now(), hyper = wornTags(mother).has("hyper") || boosted(p, "hyper");
-      g.full = (g.count || 1) >= CFG.HYPER_MAX;
-      g.count = Math.min(CFG.HYPER_MAX, (g.count || 1) + (hyper ? 2 : 1));
+      g.full = (g.count || 1) >= litterMax(mother);
+      g.count = Math.min(litterMax(mother), (g.count || 1) + (hyper ? 2 : 1));
       if (!g.sires.includes(stud)) g.sires.push(stud);
       const step = (g.due - g.since) * SURE_STEP;
       if (g.due - step > now + 2 * 36e5) {
@@ -67163,6 +67810,16 @@ GOOD TO KNOW
       if (hasCompanion(mn)) enqueue(makeMsg("drone", { do: "busy", on: !!on }, mn));
     }
     const droneLabel = (d) => unitName(d.unit) + " (" + plainName(d.mn) + ")";
+    function nuggetNoCaps(mn) {
+      const d = state.drones && state.drones.get(mn);
+      return !!(d && d.type === "nugget");
+    }
+    function litterMax(mn) {
+      return nuggetNoCaps(mn) ? Infinity : CFG.HYPER_MAX;
+    }
+    function eggMax(mn) {
+      return nuggetNoCaps(mn) ? Infinity : CFG.EGG_MAX;
+    }
     function droneZones(name) {
       zonesLedger();
       const n = String(name || "").toLowerCase();
@@ -67298,8 +67955,13 @@ GOOD TO KNOW
       const j = d.job;
       if (!j) return;
       d.job = null;
-      d.nextJob = Date.now() + droneRand(DRONE_JOB_MIN);
+      d.nextJob = Date.now() + droneRand(j.kind === "train" ? LESSON_GAP_MIN : DRONE_JOB_MIN);
       if (j.kind === "escort" && j.t && state.droneFetch) state.droneFetch.delete(j.t);
+      if (j.kind === "train") try {
+        trainJobEnded(j);
+      } catch (e) {
+        warn("lesson end:", e);
+      }
       if (!quiet) droneBusy(d.mn, false);
       else if (hasCompanion(d.mn)) droneBusy(d.mn, false);
     }
@@ -67342,6 +68004,10 @@ GOOD TO KNOW
     function droneJobStep(d) {
       const j = d.job, p = posOf(d.mn), now = Date.now();
       if (!j) return;
+      if (j.kind === "train") {
+        trainStep(d);
+        return;
+      }
       if (j.kind === "trough") {
         const here = spotFor(j.list[j.i]);
         if (!here) {
@@ -67452,6 +68118,10 @@ GOOD TO KNOW
           d.nextJob = now + droneRand(DRONE_JOB_MIN);
           if (droneStartJob(d)) continue;
         }
+        if (TRAINER_PATHS[d.type] && now >= (d.nextJob || 0) && hasCompanion(d.mn)) {
+          d.nextJob = now + 6e4;
+          if (trainStart(d)) continue;
+        }
         if (now - (d.postAt || 0) > DRONE_POST_MIN * 6e4 && !droneAtPost(d.mn, d.post || dronePostOf(d.type))) {
           if (droneToPost(d)) later(() => {
             if (dronesNow().get(d.mn) === d && !d.job && droneAtPost(d.mn, d.post)) droneSay(d.mn, "post");
@@ -67462,7 +68132,7 @@ GOOD TO KNOW
     function dronesCommand(sender, R) {
       const D = [...dronesNow().values()].filter((d) => charFor(d.mn));
       if (!D.length) return R("\u{1F916} No drones on shift right now. Anybody can clock in from their Companion: Settings \u203A \u{1F916} Drone duty.");
-      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t) }[d.job.kind] || "workin'") : "")).join("\n"));
+      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t) }[d.job.kind] || "workin'") : "")).join("\n"));
     }
     function canReleaseDrone(sender, t) {
       if (isProprietor(sender)) return true;
@@ -67494,7 +68164,489 @@ GOOD TO KNOW
     }
     addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
     addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __drones: dronesNow, __droneFrom: droneFrom, __droneTick: droneTick, __droneFeedFetch: droneFeedFetch, __dronePostOf: dronePostOf, __droneHelloFrom: droneHelloFrom });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __drones: dronesNow, __droneFrom: droneFrom, __droneTick: droneTick, __droneFeedFetch: droneFeedFetch, __dronePostOf: dronePostOf, __droneHelloFrom: droneHelloFrom, __nugget: { noCaps: nuggetNoCaps, litterMax, eggMax } });
+    const LESSON_GAP_MIN = [5, 10];
+    const PUPIL_REST_MIN = 20;
+    const LESSON_CUES = [3, 4];
+    const PUPIL_IDLE_MIN = 5;
+    const CUE_GAP_MS = 7e3;
+    const LESSON_MAX_MS = 9 * 6e4;
+    const lessonsNow = () => state.lessons || (state.lessons = /* @__PURE__ */ new Map());
+    function trainOf(mn, create) {
+      const r = rec(mn);
+      if (!r) return null;
+      if (!r.train && create) r.train = { path: "", paths: {} };
+      if (r.train && !r.train.paths) r.train.paths = {};
+      return r.train || null;
+    }
+    const pathRec = (t, k) => t.paths[k] = t.paths[k] || { cues: {}, best: 0, lessons: 0, last: 0 };
+    function trainTier(mn) {
+      try {
+        const x = ((L2.mods || {}).conditioning || {}).people;
+        return Number(x && x[mn] && x[mn].tier) || 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+    const trainUnder = (mn) => {
+      const s = state.hypnoState && state.hypnoState.get(mn);
+      return !!(s && s.under);
+    };
+    const trainGates = (mn) => ({ hypno: !!(rec(mn) || {}).hypno, tier: trainTier(mn), corr: corruptionOf(mn) });
+    const trainBody = (mn) => ({ milk: !!makesMilk(mn) });
+    const ANIMAL_WORD = {
+      cow: "cow",
+      bull: "bull",
+      pony: "pony",
+      horse: "horse",
+      deer: "deer",
+      pig: "piggy",
+      pup: "pup",
+      dog: "dog",
+      wolf: "wolf",
+      fox: "fox",
+      kitt: "kitty",
+      cat: "kitty",
+      bunny: "bunny",
+      rabbit: "bunny",
+      rat: "rat",
+      goat: "goat",
+      sheep: "lamb"
+    };
+    const PATH_WORD = { pony: "pony", pup: "pup", kitty: "kitty", cow: "cow" };
+    function trainAnimal(mn, path) {
+      const k = speciesKeyOf(String((rec(mn) || {}).species || ""));
+      return k && pathForSpecies(k) === path && ANIMAL_WORD[k] || PATH_WORD[path] || "animal";
+    }
+    const trainNoise = (mn) => CORR_NOISE[speciesKey(mn)] || "";
+    const cueVal = (pr, id) => Number(pr.cues[id] && pr.cues[id].v) || 0;
+    function trainScore(mn, path) {
+      const t = trainOf(mn);
+      return t ? scoreOf(path, pathRec(t, path).cues, trainBody(mn)) : 0;
+    }
+    function trainRank(mn, path) {
+      return rankOf(trainScore(mn, path), trainGates(mn));
+    }
+    const rankName = (path, r) => PATHS[path] ? PATHS[path].ranks[Math.max(0, Math.min(5, r | 0))] : "";
+    const trainSay = (d, key, vars) => {
+      if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "say", key, vars: vars || {}, now: true }, d.mn));
+    };
+    function pupilFree(mn, now) {
+      const t = trainOf(mn), r = rec(mn);
+      if (!t || !t.path || !PATHS[t.path] || !r) return false;
+      if ((t.restUntil || 0) > now || (r.quietUntil || 0) > now) return false;
+      if (!charFor(mn) || !onMap(mn) || onShiftDrone(mn) || lessonsNow().has(mn) || farmBusy(mn)) return false;
+      if ((now - (state.lastSpoke && state.lastSpoke.get(mn) || 0)) / 6e4 > PUPIL_IDLE_MIN) return false;
+      return now - (pathRec(t, t.path).last || 0) > PUPIL_REST_MIN * 6e4;
+    }
+    function trainPupilFor(d) {
+      const paths = TRAINER_PATHS[d.type] || [], now = Date.now();
+      const free = (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).filter((mn) => mn !== d.mn && mn !== CFG.BOT_MEMBER && pupilFree(mn, now) && paths.includes(trainOf(mn).path));
+      free.sort((a, b) => (pathRec(trainOf(a), trainOf(a).path).last || 0) - (pathRec(trainOf(b), trainOf(b).path).last || 0));
+      return free[0] || 0;
+    }
+    function trainPlace(path) {
+      for (const p of PATHS[path].place) {
+        const [k, v] = String(p).split(":");
+        if (k === "spot") {
+          const s = spotFor(v);
+          if (s) return { pt: droneNear(s), spot: s };
+        } else {
+          const zs = droneZones(v);
+          if (zs.length) {
+            const t = droneTileIn(zs);
+            if (t) return { pt: t, zones: zs };
+          }
+        }
+      }
+      return null;
+    }
+    const atPlace = (mn, pl) => {
+      const p = posOf(mn);
+      return !pl || !p ? true : pl.zones ? pl.zones.some((z) => inZone(z, p)) : droneDist(p, pl.spot || pl.pt) <= 2;
+    };
+    function lessonCues(mn, path) {
+      const t = trainOf(mn), pr = pathRec(t, path), list2 = cuesFor(path, trainBody(mn));
+      const n = LESSON_CUES[0] + Math.floor(Math.random() * (LESSON_CUES[1] - LESSON_CUES[0] + 1));
+      const w = (c) => cueVal(pr, c.id) + (pr.cues[c.id] && pr.cues[c.id].at ? Math.min(30, (Date.now() - pr.cues[c.id].at) / 36e5) * -1 : -40) + Math.random() * 25;
+      return list2.slice().sort((a, b) => w(a) - w(b)).slice(0, n).map((c) => c.id);
+    }
+    function trainStart(d) {
+      const t = trainPupilFor(d);
+      if (!t) return false;
+      const T0 = trainOf(t), path = T0.path, now = Date.now();
+      pathRec(T0, path).last = now;
+      const a = trainAnimal(t, path);
+      d.job = { kind: "train", t, path, a, step: "fetch", at: now, leg: now, place: trainPlace(path), cues: lessonCues(t, path), i: 0, next: 0, done: 0 };
+      lessonsNow().set(t, { d: d.mn, path, open: null });
+      droneBusy(d.mn, true);
+      trainSay(d, "train.go", { t: plainName(t), a });
+      if (droneDist(posOf(d.mn), posOf(t)) > 1) {
+        const b = spotBeside(t);
+        if (b) lead(d.mn, b, false, "to fetch a pupil");
+      }
+      audit(d.mn, "TRAIN_START", t + " " + path);
+      return true;
+    }
+    function trainStep(d) {
+      const j = d.job, t = j.t, now = Date.now(), L0 = lessonsNow().get(t);
+      if (!L0 || !charFor(t) || !onMap(t) || now - j.at > LESSON_MAX_MS) {
+        droneEndJob(d);
+        return;
+      }
+      const p = posOf(d.mn), tp = posOf(t), v = { t: plainName(t), a: j.a };
+      if (j.step === "fetch") {
+        if (droneDist(p, tp) <= 1) {
+          trainSay(d, "train.take", v);
+          if (j.place && !atPlace(t, j.place)) {
+            j.step = "walk";
+            j.leg = now;
+            later(() => {
+              if (d.job !== j) return;
+              lead(t, j.place.pt, false, "by " + unitName(d.unit));
+              lead(d.mn, droneNear(j.place.pt), false, "with its pupil");
+            }, 2500);
+          } else {
+            j.step = "drill";
+            j.next = now + 6e3;
+            later(() => {
+              if (d.job === j) trainSay(d, "train.start", v);
+            }, 3e3);
+          }
+          return;
+        }
+        if (now - j.leg > 25e3) {
+          j.leg = now;
+          const b = spotBeside(t);
+          if (b) lead(d.mn, b, false, "to fetch a pupil");
+        }
+        if (now - j.at > 3 * 6e4) droneEndJob(d);
+        return;
+      }
+      if (j.step === "walk") {
+        if (atPlace(t, j.place) || now - j.leg > DRONE_LEG_MS) {
+          j.step = "drill";
+          j.next = now + 5e3;
+          trainSay(d, "train.start", v);
+        }
+        return;
+      }
+      const o = L0.open;
+      if (o) {
+        const q = posOf(t);
+        if (q && o.last) {
+          const m = droneDist(q, o.last);
+          if (m > 0) {
+            o.moved += m;
+            o.still = false;
+            o.last = q;
+          }
+        }
+        if (now >= o.until) trainResolve(t);
+        return;
+      }
+      if (now < j.next) return;
+      if (j.i >= j.cues.length) {
+        trainSay(d, "train.done", v);
+        trainFinish(d, j);
+        return;
+      }
+      trainCue(d, j, j.cues[j.i++]);
+    }
+    function trainCue(d, j, id) {
+      const t = j.t, L0 = lessonsNow().get(t), T0 = trainOf(t), pr = pathRec(T0, j.path), cue = cueOf(j.path, id), now = Date.now();
+      if (!L0 || !cue) {
+        j.next = now;
+        return;
+      }
+      const val = cueVal(pr, id), g = trainGates(t);
+      let stage = stageOf(val);
+      if (stage === "second" && !(g.hypno && g.tier >= 1 && hasCompanion(t))) stage = "habit";
+      if (stage === "habit" && !hasCompanion(t)) stage = "hand";
+      const here = posOf(t);
+      L0.open = { id, cue, stage, at: now, until: now + WINDOW_MS + (stage === "second" ? 1e4 : 0), from: here, last: here, moved: 0, still: true, heard: false, fired: "", habitText: "" };
+      trainSay(d, "train.cue", { t: plainName(t), a: j.a, c: cue.say });
+      const vars = Object.assign({ n: plainName(t), a: j.a, s: trainNoise(t), u: unitName(d.unit) }, cueVars(cue));
+      if (stage === "habit") {
+        const text = trainLine("habit", vars);
+        L0.open.habitText = text;
+        later(() => {
+          if (L0.open && L0.open.id === id) enqueue(makeMsg("hypno", { do: "habit", text, pose: cue.pose || null }, t));
+        }, 1800);
+      }
+      if (stage === "second") {
+        const text = trainLine("second", vars);
+        later(() => {
+          if (L0.open && L0.open.id === id) enqueue(makeMsg("hypno", {
+            do: "compel",
+            id: "train:" + j.path + ":" + id,
+            name: cue.say,
+            why: unitName(d.unit) + ' says "' + cue.say + '"',
+            by: d.mn,
+            byName: unitName(d.unit),
+            instructions: [{ type: TRICK, arguments: { options: { text, pose: cue.pose || null, follow: cue.check === "heel" } }, delay: 0 }]
+          }, t));
+        }, 1500);
+      }
+    }
+    function trainHeard(mn, text) {
+      const L0 = state.lessons && state.lessons.get(mn), o = L0 && L0.open;
+      if (!o || o.stage === "second" || !["word", "move", "speak"].includes(o.cue.check)) return;
+      const plain = (s) => String(s || "").replace(/^\*+/, "").replace(/\s+/g, " ").trim();
+      if (o.habitText && plain(text) === plain(o.habitText)) return;
+      if (!saysCue(o.cue, text, trainNoise(mn))) return;
+      o.heard = true;
+      trainResolve(mn);
+    }
+    function trainFired(mn, e) {
+      if (!e || !/^train:/.test(String(e.id || ""))) return;
+      const L0 = state.lessons && state.lessons.get(mn), o = L0 && L0.open;
+      if (!o || o.stage !== "second" || e.id !== "train:" + L0.path + ":" + o.id) return;
+      o.fired = e.resisted ? "fought" : "gave";
+      trainResolve(mn);
+    }
+    function trainResolve(mn) {
+      const L0 = lessonsNow().get(mn), o = L0 && L0.open;
+      if (!o) return;
+      L0.open = null;
+      const D = dronesNow().get(L0.d), j = D && D.job && D.job.kind === "train" && D.job.t === mn ? D.job : null;
+      const tp = posOf(mn), dp = D ? posOf(D.mn) : null, c = o.cue;
+      if (tp && o.last) {
+        const m = droneDist(tp, o.last);
+        if (m > 0) {
+          o.moved += m;
+          o.still = false;
+        }
+      }
+      let done = false;
+      if (c.check === "word" || c.check === "speak") done = o.heard;
+      else if (c.check === "move") done = o.heard || o.moved >= (c.tiles || 2);
+      else if (c.check === "stay") done = o.still && droneDist(tp, o.from) === 0;
+      else if (c.check === "heel") done = !!dp && droneDist(tp, dp) <= 1;
+      const how = o.stage === "second" && o.fired ? o.fired === "gave" ? "second" : "fought" : done ? "pass" : "miss";
+      const T0 = trainOf(mn), pr = pathRec(T0, L0.path), was = cueVal(pr, o.id), g = trainGates(mn);
+      const x = learnX(trainUnder(mn), g.corr), cap = capFor(g.hypno, g.tier);
+      const now = gainCue(was, how, x, cap);
+      pr.cues[o.id] = { v: now, at: Date.now() };
+      if (j) {
+        const vars = { t: plainName(mn), a: j.a, c: c.say };
+        trainSay(D, how === "second" ? "train.auto" : how === "fought" ? "train.fought" : how === "pass" ? "train.pass" : "train.miss", vars);
+        j.next = Date.now() + CUE_GAP_MS;
+        if (how === "pass" || how === "second") j.done++;
+      }
+      const s0 = stageOf(was), s1 = stageOf(now);
+      if (s1 !== s0 && now > was) later(() => tell(mn, '\u{1F393} "' + c.say + '" is ' + (s1 === "second" ? "second nature to you now, sugar. Your body does it on the word." : "a habit now, sugar. Your body starts it before you've thought.")), 4e3);
+      trainRankCheck(mn, L0.path);
+      saveLedger();
+    }
+    function trainRankCheck(mn, path) {
+      const T0 = trainOf(mn);
+      if (!T0) return;
+      const pr = pathRec(T0, path), r = trainRank(mn, path);
+      if (r <= (pr.best || 0)) return;
+      pr.best = r;
+      const name = rankName(path, r);
+      audit(CFG.BOT_MEMBER, "TRAIN_RANK", mn + " " + path + " " + r);
+      later(() => {
+        if (charFor(mn)) emote(trainLine("rank", { n: plainName(mn), r: name }), mn);
+        const next = nextNeed(trainScore(mn, path), trainGates(mn), r);
+        tell(mn, "\u{1F393} Your path's moved on, sugar: " + name + "." + (next ? " Next is " + rankName(path, r + 1) + ", once you've got " + next + "." : " That's as far as the " + PATHS[path].label.toLowerCase() + " path goes."));
+      }, 6e3);
+      try {
+        syncCompanions(true);
+      } catch (e) {
+      }
+    }
+    function trainFinish(d, j) {
+      const T0 = trainOf(j.t);
+      if (T0) {
+        const pr = pathRec(T0, j.path);
+        pr.lessons = (pr.lessons || 0) + 1;
+        pr.last = Date.now();
+      }
+      audit(d.mn, "TRAIN_DONE", j.t + " " + j.path + " " + j.done + "/" + j.cues.length);
+      droneEndJob(d);
+      saveLedger();
+      try {
+        syncCompanions(true);
+      } catch (e) {
+      }
+    }
+    function trainJobEnded(j) {
+      if (j && j.t) {
+        const L0 = state.lessons && state.lessons.get(j.t);
+        if (L0 && L0.open) L0.open = null;
+        if (state.lessons) state.lessons.delete(j.t);
+      }
+    }
+    function trainSafe(mn) {
+      const L0 = state.lessons && state.lessons.get(mn);
+      if (!L0) return;
+      const D = dronesNow().get(L0.d);
+      if (D && D.job && D.job.kind === "train" && D.job.t === mn) droneEndJob(D);
+      else lessonsNow().delete(mn);
+    }
+    function trainFadeTick() {
+      const now = Date.now(), day = 864e5;
+      let changed = false;
+      for (const k in L2.people) {
+        const r = L2.people[k], T0 = r && r.train;
+        if (!T0 || !T0.paths) continue;
+        for (const path in T0.paths) {
+          const pr = T0.paths[path];
+          for (const id in pr.cues || {}) {
+            const c = pr.cues[id], v = Number(c.v) || 0;
+            if (v < HABIT || v >= SECOND) continue;
+            if (now - (c.at || 0) < FADE_DAYS * day || now - (c.fade || 0) < day) continue;
+            c.v = Math.max(FADE_FLOOR, v - FADE_STEP);
+            c.fade = now;
+            changed = true;
+            const cue = cueOf(path, id);
+            if (c.v < HABIT && cue && charFor(Number(k))) tell(Number(k), '\u{1F393} Your "' + cue.say + `" has gone rusty, sugar. Nobody's drilled it in a while, so it's back to doin' it by hand.`);
+          }
+        }
+      }
+      if (changed) saveLedger();
+    }
+    function trainSecondCount(mn) {
+      const T0 = trainOf(mn);
+      if (!T0) return 0;
+      let n = 0;
+      for (const path in T0.paths) if (PATHS[path]) {
+        for (const c of cuesFor(path, trainBody(mn))) if (cueVal(T0.paths[path], c.id) >= SECOND) n++;
+      }
+      return n;
+    }
+    function trainPlant(mn, level) {
+      const T0 = trainOf(mn);
+      if (!T0 || !T0.path || !PATHS[T0.path]) return [];
+      const path = T0.path, pr = pathRec(T0, path), g = trainGates(mn), cap = capFor(g.hypno, g.tier), x = learnX(true, g.corr);
+      const list2 = cuesFor(path, trainBody(mn)).filter((c) => cueVal(pr, c.id) < cap).sort((a, b) => cueVal(pr, a.id) - cueVal(pr, b.id)).slice(0, level === "nhl" ? 3 : 2);
+      if (!list2.length) return [];
+      for (const c of list2) pr.cues[c.id] = { v: gainCue(cueVal(pr, c.id), "pass", x, cap), at: Date.now() };
+      saveLedger();
+      later(() => tell(mn, "\u{1F393} Down in the haze, the farm worked on your trainin' too: " + list2.map((c) => '"' + c.say + '"').join(" and ") + " sank in deeper."), 3e3);
+      trainRankCheck(mn, path);
+      return list2.map((c) => c.id);
+    }
+    function trainState(mn) {
+      const T0 = trainOf(mn), r = rec(mn);
+      const suggest = pathForSpecies(speciesKeyOf(String((r || {}).species || "")));
+      if (!T0 || !T0.path || !PATHS[T0.path]) return { path: "", suggest, paths: PATH_KEYS.map((k) => ({ k, label: PATHS[k].label, icon: PATHS[k].icon })) };
+      const path = T0.path, P = PATHS[path], pr = pathRec(T0, path), g = trainGates(mn), score = trainScore(mn, path), rank = rankOf(score, g);
+      return {
+        path,
+        label: P.label,
+        icon: P.icon,
+        rank,
+        rankName: P.ranks[rank],
+        next: nextNeed(score, g, rank),
+        nextName: P.ranks[rank + 1] || "",
+        score: Math.floor(score),
+        cap: capFor(g.hypno, g.tier),
+        lessons: pr.lessons || 0,
+        rest: (T0.restUntil || 0) > Date.now() ? T0.restUntil : 0,
+        by: T0.by && T0.by !== mn ? plainName(T0.by) : "",
+        cues: cuesFor(path, trainBody(mn)).map((c) => ({ id: c.id, say: c.say, v: Math.floor(cueVal(pr, c.id)), stage: stageOf(cueVal(pr, c.id)) }))
+      };
+    }
+    function trainKeyholder(sender, t) {
+      const C2 = charFor(t);
+      if (!C2) return false;
+      try {
+        if (C2.Ownership && Number(C2.Ownership.MemberNumber) === sender) return true;
+      } catch (e) {
+      }
+      try {
+        if ((C2.Lovership || []).some((l) => l && Number(l.MemberNumber) === sender)) return true;
+      } catch (e) {
+      }
+      return false;
+    }
+    function pathWord(a) {
+      const w = String(a || "").toLowerCase();
+      return PATHS[w] ? w : { puppy: "pup", dog: "pup", kitten: "kitty", cat: "kitty", kitt: "kitty", horse: "pony", cattle: "cow", bull: "cow" }[w] || "";
+    }
+    function pathSay(mn, who) {
+      const s = trainState(mn), name = who ? plainName(mn) + "'s" : "Your";
+      if (!s.path) return (who ? plainName(mn) + " isn't on a trainin' path." : "\u{1F393} You're not on a trainin' path yet, sugar.") + " Paths: " + PATH_KEYS.map((k) => PATHS[k].icon + " " + k).join(" \xB7 ") + (s.suggest && !who ? ". For you, I'd say " + s.suggest + ": ?path " + s.suggest : ". ?path <name> to start.");
+      return "\u{1F393} " + name + " path: " + s.icon + " " + s.label + ", " + s.rankName + " (rank " + (s.rank + 1) + " of 6) \xB7 " + s.lessons + " lesson" + (s.lessons === 1 ? "" : "s") + (s.by ? " \xB7 put on it by " + s.by : "") + "\n" + s.cues.map((c) => "  \u2022 " + c.say + ": " + c.v + ", " + STAGE_NAME[c.stage]).join("\n") + (s.next ? "\nNext, " + s.nextName + ": " + s.next + "." : "\nThat's the top of the path.") + (s.cap < 100 ? "\nYour cues stop at habit: second nature needs ?hypno on and conditioning tier 1." : "") + (s.rest ? "\nRestin' from lessons till " + new Date(s.rest).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + "." : "");
+    }
+    function pathSet(mn, path, by) {
+      const T0 = trainOf(mn, true);
+      if (!T0) return false;
+      if (path) {
+        T0.path = path;
+        T0.by = by || mn;
+        pathRec(T0, path);
+      } else {
+        T0.path = "";
+        T0.by = 0;
+        trainSafe(mn);
+      }
+      saveLedger();
+      try {
+        syncCompanions(true);
+      } catch (e) {
+      }
+      audit(by || mn, "PATH", mn + " " + (path || "off"));
+      return true;
+    }
+    function pathCommand(sender, args, R) {
+      const a = (args || []).map(String), w0 = (a[0] || "").toLowerCase();
+      if (!rec(sender) && !a.length) return R("\u{1F393} You'll need to be on the farm's books first, sugar.");
+      if (!a.length) return R(pathSay(sender, false));
+      if (w0 === "off" || w0 === "stop" || w0 === "leave") {
+        if (!trainOf(sender) || !trainOf(sender).path) return R("\u{1F393} You're not on a path, sugar.");
+        pathSet(sender, "", sender);
+        return R("\u{1F393} Off the path. Everything you've learned stays in you, and it's all still there if you come back.");
+      }
+      if (w0 === "rest" || w0 === "pause") {
+        const T0 = trainOf(sender);
+        if (!T0 || !T0.path) return R("\u{1F393} You're not on a path, sugar.");
+        const hrs2 = Math.max(1, Math.min(24, parseInt(a[1], 10) || 2));
+        T0.restUntil = Date.now() + hrs2 * 36e5;
+        trainSafe(sender);
+        saveLedger();
+        return R("\u{1F393} The drones'll leave you be for " + hrs2 + " hour" + (hrs2 === 1 ? "" : "s") + ". ?path ready to have 'em back sooner.");
+      }
+      if (w0 === "ready" || w0 === "back") {
+        const T0 = trainOf(sender);
+        if (T0) {
+          T0.restUntil = 0;
+          saveLedger();
+        }
+        return R("\u{1F393} Back on the drones' list, sugar.");
+      }
+      const own = pathWord(w0);
+      if (own) {
+        if (!rec(sender)) return R("\u{1F393} You'll need to be on the farm's books first, sugar.");
+        pathSet(sender, own, sender);
+        const s = trainState(sender);
+        return R("\u{1F393} You're on the " + PATHS[own].icon + " " + s.label.toLowerCase() + " path: " + s.rankName + " for now. The " + { pony: "pony trainer", kennel: "kennel trainer", milking: "milkin'" }[PATHS[own].trainer] + " drones will come for you when they're on shift and you're about. When one calls a cue, do it: an emote with the word, or the move. ?path shows how far each cue's sunk in.");
+      }
+      const last = (a[a.length - 1] || "").toLowerCase(), setTo = a.length > 1 && (pathWord(last) || last === "off") ? last : "";
+      const t = resolveTarget((setTo ? a.slice(0, -1) : a).join(" "));
+      if (!t) return R("\u{1F393} ?path: yours \xB7 ?path pony|pup|kitty|cow: start one \xB7 ?path off \xB7 ?path rest [hours] \xB7 ?path <who> [pony|pup|kitty|cow|off]: for your pet (owners and lovers)");
+      const may = t === sender || trainKeyholder(sender, t) || isProprietor(sender) || isStaff(sender);
+      if (!setTo) {
+        if (!may) return R("\u{1F393} Only " + plainName(t) + ", their owner or lovers, or the staff can look at their trainin', sugar.");
+        return R(pathSay(t, t !== sender));
+      }
+      if (t !== sender && !trainKeyholder(sender, t)) return R("\u{1F393} Only " + plainName(t) + "'s owner or a lover can put them on a path, or take them off one.");
+      if (!rec(t)) return R("\u{1F393} " + plainName(t) + " isn't on the farm's books yet.");
+      if (last === "off") {
+        pathSet(t, "", sender);
+        if (t !== sender) tell(t, "\u{1F393} " + plainName(sender) + " took you off your trainin' path, sugar.");
+        return R("\u{1F393} " + plainName(t) + " is off their path. What they learned stays.");
+      }
+      const p = pathWord(last);
+      pathSet(t, p, sender);
+      if (t !== sender) tell(t, "\u{1F393} " + plainName(sender) + " put you on the " + PATHS[p].icon + " " + PATHS[p].label.toLowerCase() + " path, sugar. The trainer drones will come for you. ?path rest if you need a break; ?safe always stops a lesson.");
+      return R("\u{1F393} " + plainName(t) + " is on the " + PATHS[p].label.toLowerCase() + " path now.");
+    }
+    addCommand("path training", { topic: "work", private: true, run: (c) => pathCommand(c.sender, c.args, c.R) });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __trainOf: trainOf, __trainState: trainState, __lessons: lessonsNow, __trainHeard: trainHeard, __trainFired: trainFired, __trainResolve: trainResolve, __trainFade: trainFadeTick, __trainStart: trainStart, __trainPlant: trainPlant, __trainSecond: trainSecondCount });
     const TEXT = {};
     TEXT.help = `\u{1F33E} THE FARM OFFICE \xB7 B&B FARM \u{1F33E}
 Well hey there, %name%! I'm the gal behind the desk. \u{1F495}
@@ -73277,6 +74429,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               warn("rp:", e);
             }
             addonsEmit("roleplay", data.Sender, String(data.Content || ""), data.Type);
+            try {
+              trainHeard(data.Sender, String(data.Content || ""));
+            } catch (e) {
+              warn("lesson heard:", e);
+            }
           }
           let tookWords = false;
           if (data.Type === "Chat" || data.Type === "Whisper") {
@@ -73738,6 +74895,13 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           warn("drones:", e);
         }
       }, 5e3);
+      every(() => {
+        try {
+          trainFadeTick();
+        } catch (e) {
+          warn("trainin' fade:", e);
+        }
+      }, 10 * 6e4);
       later(heartbeat, 3e3);
       try {
         W.document.addEventListener("visibilitychange", () => {

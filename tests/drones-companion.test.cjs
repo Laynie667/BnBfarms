@@ -120,6 +120,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   Dr.onDroneMsg({ from: 999, type: 'drone', do: 'say', key: 'trough.go' });
   Dr.onDroneMsg({ from: 999, type: 'drone', do: 'end', by: 'Stranger' });
   ok(emotes().length === b2 + 1 && Dr.droneNow(), '...a stranger can\'t make them talk, or end it');
+  // (step 2: a trainer's lesson keeps its own time; its lines go out at once, not 12 s apart)
+  Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'say', key: 'trough.go', vars: { k: 1 } });
+  ok(emotes().length === b2 + 1, '...a line straight after waits its 12 seconds');
+  Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'say', key: 'trough.done', now: true });
+  ok(emotes().length === b2 + 2, '...one the farm says can\'t wait (a trainer\'s cue) goes out at once');
   Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'busy', on: true });
   ok(Dr.droneState().busy === true, '...busy on a job: no idle talk meanwhile');
   Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'busy', on: false });

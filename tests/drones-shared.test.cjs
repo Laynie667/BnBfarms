@@ -84,7 +84,7 @@ let fails = 0; const ok = (c, msg) => { out(msg + ' -> ' + (c ? 'true' : 'false'
   const walk = (o, where) => { if (Array.isArray(o)) o.forEach((x, i) => (typeof x === 'string' ? all.push([where, x]) : walk(x, where + '.' + i))); else if (o && typeof o === 'object') for (const k in o) walk(o[k], where + '.' + k); };
   walk(M.DRONE_LINES, 'lines');
   ok(all.length > 150, '6 plenty of lines: ' + all.length);
-  const bad = all.filter(([, l]) => /[()]/.test(l) || CLIN.test(l) || /%[^nutkz]/.test(l));
+  const bad = all.filter(([, l]) => /[()]/.test(l) || CLIN.test(l) || /%[^nutkzca]/.test(l));   // (%c a cue, %a the pupil's animal: trainers, Dec 8 step 2)
   ok(!bad.length, '6 no round brackets, no clinical words, only the farm\'s own %-names' + (bad.length ? ': ' + bad.slice(0, 3).map((b) => b[0] + ' ' + b[1]).join(' | ') : ''));
   ok(M.DRONE_KINDS.every((k) => M.DRONE_LINES[k] && M.DRONE_LINES[k].on && M.DRONE_LINES[k].on.length >= 3 && [0, 1, 2, 3].every((d) => M.droneLine(k, 'idle', d, { n: 'Moo', u: 'Unit 04' }))), '6 every kind takes them over in its own words, and idles at every depth');
   for (const key of ['trough.go', 'trough.fill', 'trough.done', 'escort.go', 'escort.take', 'escort.drop', 'patrol.go', 'patrol.report', 'post', 'off']) {

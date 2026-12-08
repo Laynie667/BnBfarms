@@ -117,6 +117,7 @@
       part("parasite", () => { if (parasiteOn(mn)) s.parasite = { until: r.parasite.until, form: r.parasite.form || "lips" }; });
       part("symbiote", () => { if (symOn(mn)){ const g = r.symbiote; s.symbiote = { kind: g.kind, name: SYMBIOTES[g.kind].name, stage: g.stage, of: SYMBIOTES[g.kind].stages, until: g.until, hungry: Date.now() - g.fedAt > CFG.SYM.HUNGRY_MIN*60000 }; } });
       part("trap card", () => { const tc = trapCardFor(mn); if (tc) s.trapCard = tc; });   // the trap card (10x-trap-extras.js)
+      part("training", () => { s.train = trainState(mn); });   // their trainin' path (11c-training.js, Dec 8)
       part("farm gear", () => { const fg = farmGearFor(mn); if (fg.length) s.farmGear = fg; });   // real gear their Companion keeps on them (10y-farm-gear.js)
       part("trap admin", () => { if (isProprietor(mn) && !downed) s.trapAdmin = trapAdminFor(); });
       part("trap ratings", () => rateStateFor(mn, s));   // how was it, the trap of the day (10y9o-trap-ratings.js)

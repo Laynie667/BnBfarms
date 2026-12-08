@@ -255,10 +255,11 @@ function glow() {
 }
 
 // ── what comes out of their mouth ──
-function say(key, vars) {
+function say(key, vars, now) {
   if (!D) return;
   const text = droneLine(D.type, key, droneDepth(Date.now() - D.since), Object.assign({ n: myName(), u: unitName(D.unit) }, vars || {}), recent);
   if (!text) return;
+  if (now) { post(text); return; }   // (a trainer's lesson keeps its own time, Dec 8: its cues can't wait 12 s)
   if (Date.now() - lastLine >= GAP_MS && !queue.length) post(text); else if (queue.length < 6) queue.push(text);
 }
 function post(text) {
@@ -385,7 +386,7 @@ export function onDroneMsg(m) {
   }
   if (m.type === "droneReleased") { tell("🤖 " + String(m.name || "They").slice(0, 40) + " is let go, and comin' back up."); return; }
   if (m.from !== BOT_MEMBER || m.type !== "drone") return;
-  if (m.do === "say" && D) { say(String(m.key || ""), m.vars && typeof m.vars === "object" ? m.vars : {}); return; }
+  if (m.do === "say" && D) { say(String(m.key || ""), m.vars && typeof m.vars === "object" ? m.vars : {}, m.now === true); return; }
   if (m.do === "busy" && D) { D.busy = !!m.on; if (!m.on) idleAt = Date.now() + rand(IDLE_MIN); return; }
   if (m.do === "end" && D) { end("released", String(m.by || "the farm").slice(0, 40)); return; }
   if (m.do === "uniform") { droneUniform(String(m.kind || ""), m.data ? String(m.data) : ""); return; }

@@ -33,6 +33,13 @@
   function droneSay(mn, key, vars){ if (hasCompanion(mn)) enqueue(makeMsg("drone", { do: "say", key, vars: vars || {} }, mn)); }
   function droneBusy(mn, on){ if (hasCompanion(mn)) enqueue(makeMsg("drone", { do: "busy", on: !!on }, mn)); }
   const droneLabel = (d) => droneUnitName(d.unit) + " (" + plainName(d.mn) + ")";
+  // a breedin' nugget on shift: no pregnancy caps while that visor's on (Laynie, Dec 8: "breeding nuggets should have no
+  // pregnancy caps while that drone visor is on"). No 24 to a litter, no 400 eggs, no 95% ceilin' on a load takin', and once
+  // they're carryin' every load adds, any sire, the same stud again. What stays: their Fertile switch, their limits, a
+  // contraceptive, a Breeder's Seal, breedin' rights, a Sire's Claim, the mpreg switch.
+  function nuggetNoCaps(mn){ const d = state.drones && state.drones.get(mn); return !!(d && d.type === "nugget"); }
+  function litterMax(mn){ return nuggetNoCaps(mn) ? Infinity : CFG.HYPER_MAX; }
+  function eggMax(mn){ return nuggetNoCaps(mn) ? Infinity : CFG.EGG_MAX; }
 
   // ── where things are ──
   function droneZones(name){
@@ -136,8 +143,9 @@
   // ── the jobs (chore drones, step 1) ──
   function droneEndJob(d, quiet){
     const j = d.job; if (!j) return;
-    d.job = null; d.nextJob = Date.now() + droneRand(DRONE_JOB_MIN);
+    d.job = null; d.nextJob = Date.now() + droneRand(j.kind === "train" ? LESSON_GAP_MIN : DRONE_JOB_MIN);
     if (j.kind === "escort" && j.t && state.droneFetch) state.droneFetch.delete(j.t);
+    if (j.kind === "train") try { trainJobEnded(j); } catch(e){ warn("lesson end:", e); }   // (11c-training.js)
     if (!quiet) droneBusy(d.mn, false);
     else if (hasCompanion(d.mn)) droneBusy(d.mn, false);
   }
@@ -175,6 +183,7 @@
   function droneJobStep(d){
     const j = d.job, p = posOf(d.mn), now = Date.now();
     if (!j) return;
+    if (j.kind === "train"){ trainStep(d); return; }   // a trainer's lesson (11c-training.js)
     if (j.kind === "trough"){
       const here = spotFor(j.list[j.i]);
       if (!here){ droneEndJob(d); return; }
@@ -243,6 +252,8 @@
       if (d.job){ try { droneJobStep(d); } catch(e){ warn("drone job:", e); droneEndJob(d); } continue; }
       // a chore drone's next job
       if (d.type === "labour" && now >= (d.nextJob || 0) && hasCompanion(d.mn)){ d.nextJob = now + droneRand(DRONE_JOB_MIN); if (droneStartJob(d)) continue; }
+      // a trainer's next lesson (step 2: the pony and kennel trainers, and the milkin' drone with the cows; 11c-training.js)
+      if (TRAIN.TRAINER_PATHS[d.type] && now >= (d.nextJob || 0) && hasCompanion(d.mn)){ d.nextJob = now + 60000; if (trainStart(d)) continue; }
       // back to its post, if it's wandered (and the last walk there has had time)
       if (now - (d.postAt || 0) > DRONE_POST_MIN * 60000 && !droneAtPost(d.mn, d.post || dronePostOf(d.type))){
         if (droneToPost(d)) later(() => { if (dronesNow().get(d.mn) === d && !d.job && droneAtPost(d.mn, d.post)) droneSay(d.mn, "post"); }, 30000);
@@ -255,7 +266,7 @@
     const D = [...dronesNow().values()].filter(d => charFor(d.mn));
     if (!D.length) return R("🤖 No drones on shift right now. Anybody can clock in from their Companion: Settings › 🤖 Drone duty.");
     R("🤖 On shift:\n"+D.map(d => "  • "+droneLabel(d)+": "+DRONE_TYPES[d.type].label.toLowerCase()+", "+Math.max(1, Math.round((Date.now() - d.since)/60000))+" min"+(d.hard ? ", hardcore" : "")+
-      (d.job ? ", "+({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' "+plainName(d.job.t) }[d.job.kind] || "workin'") : "")).join("\n"));
+      (d.job ? ", "+({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' "+plainName(d.job.t), train: "trainin' "+plainName(d.job.t) }[d.job.kind] || "workin'") : "")).join("\n"));
   }
   // a proprietor, or the drone's own owner or lovers
   function canReleaseDrone(sender, t){
@@ -281,4 +292,4 @@
   }
   addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
   addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });
-  if (W.__FARMHAND_TEST__) Object.assign(W, { __drones: dronesNow, __droneFrom: droneFrom, __droneTick: droneTick, __droneFeedFetch: droneFeedFetch, __dronePostOf: dronePostOf, __droneHelloFrom: droneHelloFrom });
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __drones: dronesNow, __droneFrom: droneFrom, __droneTick: droneTick, __droneFeedFetch: droneFeedFetch, __dronePostOf: dronePostOf, __droneHelloFrom: droneHelloFrom, __nugget: { noCaps: nuggetNoCaps, litterMax, eggMax } });

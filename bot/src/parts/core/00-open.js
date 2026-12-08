@@ -14,6 +14,7 @@ import { sealsOn as sealsOnGear, SEED_GAP_MS, seedAmounts, SEED_DEFAULT_ML } fro
 import { capAmount, capKinds, capWorn, TRAINER_WORDS } from "../../shared/capacity.js";
 import { PUBLIC_GROUPS, STAFF_GROUPS, OWNER_GROUPS } from "../../shared/guides.js";
 import { DRONE_TYPES, unitName as droneUnitName } from "../../shared/drone.js";   // drones (11b-drones.js, Dec 8)
+import * as TRAIN from "../../shared/training.js";   // trainin' paths (11c-training.js, Dec 8)
 import { VERSION, COMPANION_VERSION } from "./version.js";
 
 (function () {

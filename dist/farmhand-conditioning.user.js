@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Conditioning
 // @namespace    bnbfarm
-// @version      2.13.0
+// @version      2.14.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -2266,6 +2266,441 @@ wake: any
   };
   var DRONE_KINDS = Object.keys(DRONE_TYPES);
   var DRONE_VISOR = ["", "mask"].concat(DRONE_KINDS);
+  var DRONE_LINES = {
+    // every kind, as the program takes them, and as it lets them go
+    _: {
+      off: [
+        "The visor's glow fades out. %u's shoulders sag, and for a moment it's just %n again, blinkin' at nothin'.",
+        'A last soft chime from the mask: "%u, program ended. Releasing." The spirals slow, and stop.',
+        "The mask speaker clicks off mid-word, and %n is left standin' there, warm and empty, with no idea how long it's been.",
+        "The glow drains out of the visor like water out of a trough, and %n sways on their feet, comin' back up from somewhere deep."
+      ],
+      post: [
+        "%u reaches its post, turns to face the room, and goes still.",
+        '"%u: in position." It settles in to wait.',
+        "%u takes its place and stops, like a machine somebody switched to idle."
+      ]
+    },
+    labour: {
+      on: [
+        `The visor across %n's face lights up, green and steady, and the spirals start to turn. The mask speaker clicks on: "%u online. Awaiting task."`,
+        `%n goes still as the visor's glow comes up. When the mask speaks, it isn't their voice any more: "%u. Chore program loaded. Ready for work."`,
+        "A soft chime from inside the mask. %n's shoulders drop, their hands fall to their sides, and %u reports for duty.",
+        `The glow washes over %n's face and takes them somewhere far away. What's left stands up straight and says: "%u. Ready to serve the farm."`
+      ],
+      idle: [
+        [
+          "%u stands at its post. Its hands twitch once, like they remember somethin', then go still.",
+          `The mask speaker crackles: "%u is... I'm... %u is ready."`,
+          "%u hums a few notes under its breath, catches itself, and goes quiet.",
+          '"This unit is happy to help," the mask says, a beat too slow, like it had to think about it.',
+          "%u's head tilts, like it heard its old name somewhere across the farm. The visor pulses, and the tilt goes away.",
+          '"Is it... is it time to\u2014" The mask cuts the question off. "%u awaits instruction."'
+        ],
+        [
+          `"%u is ready for work." Even, quiet, nothin' behind it.`,
+          "%u waits with its hands folded behind its back, the visor's glow pulsin' slow.",
+          "%u sweeps a stray bit of straw off the path with its foot, then goes back to standin' perfectly still.",
+          '"Work is good. Work is quiet. %u likes quiet."',
+          "The spirals in %u's visor turn and turn. It watches the herd and doesn't blink."
+        ],
+        [
+          '"This unit does not tire. This unit does not need. This unit works."',
+          "%u stands so still a fly lands on its shoulder and stays there.",
+          '"Thinking is not required. %u is not thinking."',
+          "The mask gives a soft, contented beep. %u has no reason to move, so it doesn't.",
+          '"%u belongs to the farm. %u is useful."'
+        ],
+        [
+          `"%u. Idle. Awaiting task." Nothin' else. Nobody behind it.`,
+          "The visor's glow pulses in time with nothin' at all. %u doesn't move.",
+          '"Empty. Useful. Empty. Useful." The mask says it the same way every time.',
+          "%u is a fixture now, as much a part of the farm as the fence posts.",
+          '"There was a name, once. %u does not need it."'
+        ]
+      ],
+      "trough.go": [
+        '"Task received: feed troughs." %u turns on its heel and walks toward the troughs.',
+        `"Troughs." %u is already movin' before the word's finished.`,
+        "The visor flickers once, a new order landin'. %u sets off for the feedin' troughs."
+      ],
+      "trough.fill": [
+        '%u hauls the feed sack over and fills trough %k to the brim, slow and even. "Trough %k: full."',
+        "%u tips the bucket and pours mash into trough %k till it's heaped. Not a drop spilled.",
+        '%u scrapes the old feed out of trough %k, fills it fresh, and pats it smooth. "Trough %k: ready for the herd."',
+        `%u kneels by trough %k and fills it a scoop at a time, countin' under its breath. "Trough %k: complete."`
+      ],
+      "trough.done": [
+        '"All troughs full. The herd may eat." %u steps back and waits.',
+        `%u looks down the row of full troughs. "Feedin' stations ready. %u is finished."`,
+        `"Troughs: done." %u wipes its hands on its thighs and goes back to waitin'.`
+      ],
+      "escort.go": [
+        `"Task received: collect %t." %u turns toward them and starts walkin'.`,
+        'The visor pulses. "%t is wanted." %u goes to fetch them.'
+      ],
+      "escort.take": [
+        '%u stops in front of %t and clips a lead to their collar. "Come with this unit."',
+        '%u takes %t by the collar ring, gentle and firm. "Walk with %u."',
+        '"%t. You are wanted." %u clips on a lead and gives it one small tug.',
+        "%u gathers up %t's lead without a word and turns for the door. It doesn't look back to see if they follow. They follow."
+      ],
+      "escort.drop": [
+        `"Delivered." %u unclips %t's lead and turns away without another word.`,
+        '%u brings %t to a stop, unclips the lead, and gives them a little pat. "Stay."',
+        '"%t: delivered. Task complete." %u lets go of the lead.'
+      ],
+      "patrol.go": [
+        "%u walks the fence line toward %z, visor sweepin' left, right, left.",
+        '"Patrol: %z." %u sets off at an even pace.',
+        "%u heads for %z, checkin' every gate it passes."
+      ],
+      "patrol.report": [
+        '"%z: secure. No strays." %u turns and walks on.',
+        '%u rattles every latch in %z. "%z: all shut."',
+        '"%z. Clean. Quiet. Good."',
+        `%u stands in the middle of %z and turns a slow circle, visor glowin'. "Nothin' out of place."`
+      ]
+    },
+    pony: {
+      on: [
+        `The visor lights up across %n's face and the spirals start to turn. Their hand closes round a crop. "%u. Pony trainer program loaded."`,
+        `%n goes still, and when they move again it's with a trainer's posture: chin up, crop tucked under the arm. "%u reportin'. Bring out the ponies."`,
+        'A chime from the mask, and %n straightens like somebody pulled a string. "%u online. Ponies to the track."'
+      ],
+      idle: [
+        [
+          "%u flicks the crop against its own thigh, absent-minded, then stops like it caught itself.",
+          '"Good\u2014 good pony\u2014" the mask stammers, then settles. "%u is ready to train."',
+          "%u watches the empty track, and for a moment it almost smiles.",
+          "%u's foot taps out a trot rhythm on the dirt, one-two, one-two, before the visor smooths it away."
+        ],
+        [
+          '"Heads up. Backs straight. Pretty steps." %u says it to nobody in particular.',
+          "%u walks a slow circle by the rail, tappin' the crop against its palm.",
+          '"Training improves stock. %u improves stock."',
+          "%u rakes a hoofprint out of the track and stands back to look at the smooth dirt."
+        ],
+        [
+          '"Lift. Higher. Again." The mask says it flat, the way a metronome counts.',
+          "%u stands at the rail with the crop at rest, waitin' for somethin' with hooves.",
+          '"Obedient ponies are happy ponies. %u makes happy ponies."',
+          '"Walk. Trot. Canter. Halt." %u runs through the calls under its breath, over and over.'
+        ],
+        [
+          `"%u. Trainer. Idle." The crop doesn't move.`,
+          '"Knees up. Knees up. Knees up." The mask says it to the empty track.',
+          "%u stands as still as the post beside it, crop in hand, waitin'."
+        ]
+      ]
+    },
+    kennel: {
+      on: [
+        `The visor lights up across %n's face and the spirals start to turn. A crop finds its way into their hand. "%u. Kennel trainer program loaded."`,
+        `%n goes still, then crouches to pet height without thinkin' about it. "%u online. Who's a good pet?"`,
+        `A chime from the mask, and %n's voice comes out of it bright and flat at once. "%u reportin' to the kennel."`
+      ],
+      idle: [
+        [
+          "%u makes a little kissy noise at the cages, then goes quiet like it's not sure why.",
+          '"Good\u2014 good puppy, good kitty\u2014" The mask catches itself. "%u is ready."',
+          "%u checks the water bowls by the cages twice, then a third time.",
+          "%u kneels and straightens a pet bed that didn't need it."
+        ],
+        [
+          '"Sit. Stay. Good." %u says it to the empty kennel.',
+          "%u taps the crop against the cage bars, one at a time, listenin'.",
+          '"Clicks for good pets. %u gives clicks."',
+          "%u fills a bowl to the line and sets it down just so."
+        ],
+        [
+          `"Heel. Down. Roll over. Good." The mask says it like a list it's read a thousand times.`,
+          "%u stands by the cages with the crop at rest, waitin' for paws.",
+          '"Trained pets are happy pets. %u makes happy pets."'
+        ],
+        [
+          '"%u. Kennel. Idle."',
+          '"Click. Treat. Click. Treat." %u counts it out under its breath, over and over.',
+          "%u is as much a part of the kennel as the cages now."
+        ]
+      ]
+    },
+    sex: {
+      on: [
+        `The visor lights up across %n's face, pink and soft, and the spirals start to turn. The mask speaker purrs: "%u online. All holes available."`,
+        `%n's knees go a little loose as the program takes hold. "%u. Service program loaded. This unit is ready to be used."`,
+        `A warm chime from the mask. %n's hands slide down to their own thighs and stay there. "%u is open for use."`
+      ],
+      idle: [
+        [
+          "%u's hips shift, restless, and it presses its thighs together like it's rememberin' somethin' it shouldn't.",
+          '"%u is... is available. For use. If you... if you want."',
+          "%u's breath fogs the inside of its mask, quick and shallow, then evens out.",
+          "%u wets its lips behind the mask. Nobody told it to."
+        ],
+        [
+          '"%u is available for use. State your preference."',
+          "%u stands with its legs a little apart and its hands behind its back, presented.",
+          '"Every hole is ready. %u does not need to be asked first."',
+          "%u waits on its post, warm and wet and patient, the visor pulsin' slow."
+        ],
+        [
+          '"This unit exists to be used. Insert as needed."',
+          '"%u was made for this. Use %u. Use %u again."',
+          "%u's mask tilts toward whoever's closest, the spirals turnin', an open invitation.",
+          '"Pleasure is the task. %u performs the task."'
+        ],
+        [
+          `"%u. Open. Waitin'." That's all it says. That's all it is.`,
+          '"Fill. Use. Empty. Fill." The mask says it soft, over and over, like a lullaby.',
+          "%u hasn't moved in a long time. Every hole's still on offer.",
+          `"Thank you for usin' %u." It says it whether anybody has or not.`
+        ]
+      ]
+    },
+    breeding: {
+      on: [
+        `The visor glows up across %n's face and the spirals start their slow turn. "%u online. Breeding program loaded. This unit is in season."`,
+        `%n's hand drifts to their own belly as the program takes hold, and stays there. "%u. Ready to be bred."`,
+        `A low chime from the mask. %n's hips tip back, all on their own. "%u is open for breedin'."`
+      ],
+      idle: [
+        [
+          "%u rubs its own belly in slow circles, then stops like it isn't sure why it started.",
+          `"%u wants... %u needs to be... to be bred. Is that right? That's right."`,
+          "%u shifts its weight from foot to foot, and the inside of its thighs are already slick.",
+          "%u glances at every stud that walks past, and the visor glows a little brighter each time."
+        ],
+        [
+          '"%u is in season. %u will be bred until it takes."',
+          "%u bends over the nearest rail and stays there, tail end up, waitin'.",
+          '"Fertile. Ready. Bring a stud."',
+          "%u's hand keeps goin' back to its belly, flat for now, waitin' to be filled."
+        ],
+        [
+          '"Breed %u. Fill %u. Do it again."',
+          '"A full womb is a good womb. %u wants a full womb."',
+          "%u's hips rock in slow, empty little thrusts, like it's already bein' mounted."
+        ],
+        [
+          '"%u. Empty. Must be filled."',
+          `"Seed in. Hold it. Seed in. Hold it." The mask counts it like breathin'.`,
+          "%u waits bent and open, the spirals turnin', nothin' left in there but the need to be bred."
+        ]
+      ]
+    },
+    milking: {
+      on: [
+        `The visor's glow comes up across %n's face, warm as fresh cream, and the spirals begin to turn. "%u online. Dairy program loaded."`,
+        `%n's hands come up to cup their own chest as the program takes hold. "%u. Ready to milk, and be milked."`,
+        `A chime like a milk pail bein' set down. %n's nipples stiffen under the latex. "%u reportin' to the dairy."`
+      ],
+      idle: [
+        [
+          "%u's hand brushes its own nipple and it shivers, then drops the hand like it got caught.",
+          '"%u is... full? %u feels full. %u should... be milked?"',
+          "A drop beads on %u's teat, and it watches it fall like it's never seen one before.",
+          "%u looks over the herd, countin' udders under its breath."
+        ],
+        [
+          `"%u is producin'. Milk is good. More milk is better."`,
+          "%u kneads its own breasts in slow, practiced strokes, coaxin' the milk down.",
+          '"%u checks the herd. Full udders do not wait."',
+          "%u wipes down a milkin' stall, even though it's already clean."
+        ],
+        [
+          `"Squeeze. Release. Squeeze. Release." %u's hands keep the rhythm on its own chest.`,
+          `"A dairy unit is never empty for long. %u is fillin'."`,
+          "%u's teats are drippin' steady now, and it doesn't seem to notice."
+        ],
+        [
+          `"%u. Dairy. Leakin'." Nothin' else.`,
+          '"Milk. Milk. Milk." The mask says it the way a pump hums.',
+          "%u stands in a little puddle of its own makin', the spirals turnin', perfectly content."
+        ]
+      ]
+    },
+    nugget: {
+      on: [
+        `The visor glows up across %n's face, and everything else about them goes very, very still. "%u online. Display program loaded."`,
+        `%n's body locks into a pose as the program takes hold, pretty and perfectly still. "%u. On display."`,
+        `The mask chimes once, and %n stops bein' a person and starts bein' an ornament. "%u. Please do not touch. Or do."`
+      ],
+      idle: [
+        [
+          "%u's fingers curl inside the binder, like it wants to reach for somethin', then go still.",
+          '"%u is... pretty? %u is pretty. %u stays still."',
+          "%u's breath catches, once, and then it remembers it's furniture."
+        ],
+        [
+          '"%u is on display. Look as long as you like."',
+          "%u holds its pose without a tremble, a showpiece the farm is proud of.",
+          '"Displays do not move. %u does not move."'
+        ],
+        [
+          '"Admire %u. Use %u. Put %u back."',
+          "%u hasn't blinked in a long time. The visor's glow does all the livin' for it.",
+          '"Filled and shown. That is all %u is for."'
+        ],
+        [
+          `"%u. Ornament." That's all.`,
+          "%u is furniture now, pretty and posed and empty.",
+          '"Look. Touch. Fill. Display." The mask says it to nobody.'
+        ]
+      ]
+    }
+  };
+  var TRAIN_DRONE = {
+    pony: {
+      "train.go": [
+        '"Task received: training. %t." %u tucks the crop under its arm and goes to collect them.',
+        'The visor flickers. "%t is due on the track." %u sets off to fetch them.',
+        `%u turns its head toward %t, the spirals turnin'. "Pony. Lesson time." It walks over.`
+      ],
+      "train.take": [
+        `%u clips a lead rein to %t's collar and gives it one firm tug. "Walk on, %a. To the track."`,
+        `%u takes %t by the collar ring, firm and even. "With %u. The track is waitin'."`,
+        '"%t. Come." A crop tip under the chin lifts their head, and %u leads them out toward the track.'
+      ],
+      "train.start": [
+        `%u brings %t to a stop on the track and walks one slow circle round them, crop tappin' its palm. "Lesson begins."`,
+        '"Stand." %u looks %t over from head to heels. "%u will now train this %a."',
+        '%u unclips the rein and steps back to the rail. "Eyes front, %a. Listen for the call."'
+      ],
+      "train.cue": [
+        '"%c!" The call rings out flat and sharp across the track.',
+        '%u lifts the crop. "%t. %c."',
+        '"%c." %u says it once, and waits to see if it has to say it twice.',
+        `The crop snaps against %u's boot. "%c, %a."`,
+        '"%c." No warmth in it, no anger either. Just the call.'
+      ],
+      "train.pass": [
+        '"Good %a." ~click~ *click* %u marks it down.',
+        '~click~ *click* "Correct." %u gives %t a firm pat on the flank.',
+        `"Yes. Like that." ~click~ *click* The crop strokes down %t's side, almost fond.`,
+        '~click~ *click* "%t performs as trained. Good %a."'
+      ],
+      "train.miss": [
+        `"Incorrect." The crop flicks across %t's rump, one sharp sting. "Again later."`,
+        `%u's crop taps %t's thigh, twice. "That was not %c. %u notes the failure."`,
+        `"No." A quick stripe of the crop across %t's flank. "Listen for the call, %a."`,
+        `"Unacceptable." %u doesn't raise its voice. The crop says the rest, right across %t's ass.`
+      ],
+      "train.auto": [
+        `%t is doin' it before %u's even finished the word. ~click~ *click* "Trained."`,
+        '~click~ *click* "Response time: none. This %a is trained." %u sounds almost pleased.',
+        '%u watches %t obey without a flicker of thought. ~click~ *click* "Good. Very good."'
+      ],
+      "train.fought": [
+        `%t fights it, and for now it doesn't take. %u notes it without a word. "Resistance logged."`,
+        `"Resistance." The crop taps %t's chin, gently. "It will not last, %a."`,
+        `%u waits, and %t doesn't do it. "Noted. The program is patient."`
+      ],
+      "train.done": [
+        '"Lesson complete." %u clips the rein off %t. "Dismissed, %a."',
+        '%u tucks the crop under its arm. "Enough for now. %t: good %a. Go."',
+        '"%t: trained, for today." %u turns back to the rail and goes still.'
+      ]
+    },
+    kennel: {
+      "train.go": [
+        '"Task received: kennel lesson. %t." %u goes to fetch them.',
+        `%u's visor pulses bright. "Who's a good %a? %t. Come." It heads their way.`,
+        "%u makes a little kissy noise in %t's direction and walks over, heart crop swingin'."
+      ],
+      "train.take": [
+        `%u clips a leash to %t's collar. "Walkies, %a. To the kennel."`,
+        `"%t. With %u." A short tug on the leash and they're headed for the cages.`,
+        '%u pats its thigh twice. "Here, %a. Heel." Then it leads %t off to the kennel on a short leash.'
+      ],
+      "train.start": [
+        `%u unclips the leash in front of the cages and crouches down to %t's level. "Lesson time, %a."`,
+        '%u rattles the treat pouch on its belt. "%t. Attention."',
+        '"Good %a. Now we work." %u taps the heart crop against its palm.'
+      ],
+      "train.cue": [
+        `"%c!" Bright and sharp, the way you'd say it to a puppy.`,
+        '%u points the heart crop at %t. "%c."',
+        '"%t. %c." %u holds a treat up where they can see it.',
+        '"%c, %a." The heart crop waits, raised.',
+        '"%c." Just the once. %u watches to see what the %a does.'
+      ],
+      "train.pass": [
+        `"Good %a!" ~click~ *click* A treat goes right into %t's mouth.`,
+        `~click~ *click* "Yes! Good %a." %u scritches behind %t's ears.`,
+        `~click~ *click* "Clever %a." %u pats %t's head, two quick pats.`,
+        `"That's it. That's a good %a." ~click~ *click*`
+      ],
+      "train.miss": [
+        `"No." The heart crop smacks %t's rump, light and stingy. "Bad %a."`,
+        `%u makes a sharp little "ah-ah" sound and taps %t's nose with the crop. "That's not %c."`,
+        '"Bad %a." No treat. %u puts it back in the pouch where %t can see it go.',
+        `A quick swat of the heart crop on %t's flank. "Listen, %a."`
+      ],
+      "train.auto": [
+        `%t does it before %u has finished sayin' it. ~click~ *click* "Ohh, good %a!"`,
+        `~click~ *click* "No thinkin' at all. Good %a. Very good %a."`,
+        "%u watches %t obey on pure reflex and gives a pleased little chirp. ~click~ *click*"
+      ],
+      "train.fought": [
+        `%t fights it off. %u tilts its head, the spirals turnin'. "Stubborn %a. %u will try again."`,
+        '"Resistance noted." %u puts the treat away. "Next time, %a."'
+      ],
+      "train.done": [
+        '"Lesson over. Good %a." %u gives %t one last pat and steps back.',
+        '%u unclips the leash. "All done, %t. Go play."',
+        '"%t: trained, for today." %u turns back to the cages.'
+      ]
+    },
+    milking: {
+      "train.go": [
+        `"Task received: stock trainin'. %t." %u goes to bring them in.`,
+        'The visor glows cream-white. "%t is due in the dairy." %u walks over.',
+        "%u looks %t over from across the barn, countin' somethin'. Then it comes to fetch them."
+      ],
+      "train.take": [
+        `%u slips a halter over %t's head. "Walk up, %a. To the stanchions."`,
+        `"%t. With %u." A lead rope on the halter, and they're headed for the milkin' stalls.`,
+        "%u pats %t on the flank and leads them in by the halter, slow and steady."
+      ],
+      "train.start": [
+        '%u stands %t by the stanchion and runs a hand down their side. "Lesson begins, %a."',
+        '"Stand easy." %u checks %t over like stock at a sale. "Now we train."',
+        '%u hangs the lead rope on the rail. "%t. Listen."'
+      ],
+      "train.cue": [
+        '"%c." %u says it low and even, the way you talk to cattle.',
+        '"%t. %c." A pat on the flank goes with it.',
+        '"%c, %a." %u waits, hands folded.',
+        '"%c." Calm. Patient. %u has all day.'
+      ],
+      "train.pass": [
+        `"Good %a." ~click~ *click* A slow pat down %t's side.`,
+        '~click~ *click* "Correct. Good stock."',
+        `~click~ *click* "That's it." %u gives %t a scratch behind the ears like a prize heifer.`
+      ],
+      "train.miss": [
+        `"No." A firm slap on %t's rump. "Again later, %a."`,
+        '%u tsks and gives %t a shove on the hip. "That was not %c."',
+        `"Wrong." %u slaps %t's flank, not hard, just enough to sting. "Listen."`
+      ],
+      "train.auto": [
+        '%t does it on the word, no thought in it. ~click~ *click* "Good stock."',
+        '~click~ *click* "This %a is trained." %u sounds pleased, in its flat way.',
+        "%u watches %t obey like they were born to it. ~click~ *click*"
+      ],
+      "train.fought": [
+        '%t fights it off. %u waits, then notes it. "Resistance logged. It will pass."',
+        `"Stubborn stock." %u pats %t's flank anyway. "Next time."`
+      ],
+      "train.done": [
+        '"Lesson complete." %u takes the halter off %t. "Back to the herd, %a."',
+        `%u gives %t's rump a slap to send them off. "Done for today, good %a."`,
+        '"%t: trained, for today." %u goes back to its post.'
+      ]
+    }
+  };
+  for (const k of Object.keys(TRAIN_DRONE)) Object.assign(DRONE_LINES[k], TRAIN_DRONE[k]);
 
   // shared/visor.js
   var MAX_SESSIONS = 5;
@@ -2433,6 +2868,7 @@ wake: any
   var LEVELS2 = ["fun", "deep", "nhl"];
   var LEVEL_NAME = { fun: "Fun", deep: "Deep", nhl: "No human left" };
   var MILESTONES = [3, 7, 15, 30];
+  var worth = (mn) => me(mn).total + 2 * (api && api.trainSecond && Number(api.trainSecond(mn)) || 0);
   var SCRIPT = {
     settle: [
       "Hear my voice, %name%. Just my voice. Let everything else in the barn go quiet.",
@@ -3109,15 +3545,19 @@ wake: any
       p.at = Date.now();
       sendPull(mn);
     }
-    const tier = MILESTONES.filter((m) => x.total >= m).length;
+    try {
+      if (api.trainPlant) api.trainPlant(mn, run.level);
+    } catch (e) {
+    }
+    const tier = MILESTONES.filter((m) => worth(mn) >= m).length;
     if (tier > x.tier) {
       x.tier = tier;
       api.notice(mn, "\u{1F300} Conditioning tier " + tier + ". You're a " + petName2(mn) + " now, deeper every time.");
       if (run.by !== mn) api.notice(run.by, "\u{1F300} " + api.name(mn) + " reached conditioning tier " + tier + ".");
     }
     api.save();
-    const next = MILESTONES.find((m) => x.total < m);
-    api.notice(mn, "\u{1F300} Session over: " + LEVEL_NAME[run.level] + ", your " + x.total + (x.total === 1 ? "st" : x.total === 2 ? "nd" : x.total === 3 ? "rd" : "th") + ". " + (next ? next - x.total + " more to the next tier." : "You're as deep as the farm takes anybody.") + (run.level === "nhl" ? " The haze lifts in a couple of minutes." : ""));
+    const next = MILESTONES.find((m) => worth(mn) < m);
+    api.notice(mn, "\u{1F300} Session over: " + LEVEL_NAME[run.level] + ", your " + x.total + (x.total === 1 ? "st" : x.total === 2 ? "nd" : x.total === 3 ? "rd" : "th") + ". " + (next ? next - worth(mn) + " more to the next tier." : "You're as deep as the farm takes anybody.") + (run.level === "nhl" ? " The haze lifts in a couple of minutes." : ""));
     if (run.by !== mn) api.notice(run.by, "\u{1F300} " + api.name(mn) + "'s " + LEVEL_NAME[run.level] + " session is done (" + x.total + " in all, tier " + x.tier + ").");
   }
   function visorDone(mn, level) {
@@ -3131,7 +3571,11 @@ wake: any
       p.at = Date.now();
       sendPull(mn);
     }
-    const tier = MILESTONES.filter((m) => x.total >= m).length;
+    try {
+      if (api.trainPlant) api.trainPlant(mn, lv);
+    } catch (e) {
+    }
+    const tier = MILESTONES.filter((m) => worth(mn) >= m).length;
     if (tier > x.tier) {
       x.tier = tier;
       api.notice(mn, "\u{1F300} Conditioning tier " + tier + ". You're a " + petName2(mn) + " now, deeper every time.");
@@ -3192,13 +3636,13 @@ wake: any
     c.reply("\u{1F300} The deepest a session can take you is now " + LEVEL_NAME[v] + "." + (A.rec(sender).hypno ? "" : " (Sessions also need ?hypno on.)"));
   }
   var progressText = (mn) => {
-    const x = me(mn), next = MILESTONES.find((m) => x.total < m);
-    return "\u{1F300} Conditioning: tier " + x.tier + " (" + petName2(mn) + ") \xB7 " + x.total + " sessions (fun " + x.sessions.fun + ", deep " + x.sessions.deep + ", nhl " + x.sessions.nhl + ")" + (next ? " \xB7 next tier at " + next : " \xB7 top tier") + " \xB7 allows " + LEVEL_NAME[x.max] + (pullOn(mn) ? " \xB7 the farm's pull " + Math.round(pullOf(mn).n) + "%" : "");
+    const x = me(mn), next = MILESTONES.find((m) => worth(mn) < m), sn = worth(mn) - x.total;
+    return "\u{1F300} Conditioning: tier " + x.tier + " (" + petName2(mn) + ") \xB7 " + x.total + " sessions (fun " + x.sessions.fun + ", deep " + x.sessions.deep + ", nhl " + x.sessions.nhl + ")" + (sn ? " + " + sn + " from trainin' gone second nature" : "") + (next ? " \xB7 next tier at " + next : " \xB7 top tier") + " \xB7 allows " + LEVEL_NAME[x.max] + (pullOn(mn) ? " \xB7 the farm's pull " + Math.round(pullOf(mn).n) + "%" : "");
   };
   function companion(mn) {
     const r = api.rec(mn);
     if (!r) return null;
-    const x = me(mn), next = MILESTONES.find((m) => x.total < m), cards = [], planted = Object.values(plantedOf(mn));
+    const x = me(mn), next = MILESTONES.find((m) => worth(mn) < m), cards = [], planted = Object.values(plantedOf(mn));
     cards.push({
       title: "Conditioning",
       text: r.hypno ? void 0 : "Sessions need ?hypno on (in your Toggles).",
@@ -3211,7 +3655,7 @@ wake: any
         ["Planted", planted.length ? planted.length + " trigger" + (planted.length === 1 ? "" : "s") : "none"]
       ],
       bars: [].concat(
-        next ? [{ label: "To the next tier", value: x.total + " / " + next, pct: x.total / next * 100 }] : [],
+        next ? [{ label: "To the next tier", value: worth(mn) + " / " + next, pct: worth(mn) / next * 100 }] : [],
         pullOn(mn) ? [{ label: "The farm's pull", value: Math.round(pullOf(mn).n) + "%", pct: pullOf(mn).n }] : []
       ),
       buttons: LEVELS2.map((l) => ({ label: "Allow " + LEVEL_NAME[l], cmd: "depth " + l, accent: l === x.max })).concat([{ label: "Kneel", cmd: "lowpose kneel", accent: lowOf(mn) === "kneel" }, { label: "All fours", cmd: "lowpose fours", accent: lowOf(mn) === "fours" }]).concat(planted.length ? [{ label: "What's planted", cmd: "planted" }] : []).concat(running.has(mn) ? [{ label: "Wake me up", cmd: "wake", accent: true }] : r.hypno ? [{ label: "Take me under", cmd: "hyp me" }, { label: "Ask my ECHS", cmd: "hypnotize me" }] : [])
@@ -3272,7 +3716,7 @@ wake: any
   connect({
     name: "conditioning",
     label: "Conditioning",
-    version: "2.13.0",
+    version: "2.14.0",
     // (its addon.json's, put in by the build)
     guide: "Guided trance sessions in the farm's voice, put together from the farm's trance library (inductions, deepeners, suggestions, triggers, wakes). Needs ?hypno on; ?depth fun|deep|nhl sets the deepest you allow. Your herd leader runs them with ?hyp <who> [level] [session <name>] [say <their own words>], or take yourself under with ?hyp me. With LSCG (its hypnosis on, and the farm let in under LSCG settings \u2192 Extensions \u2192 B&B Farm): you go under LSCG's own trance in the farm's name, its beats play if you turned them on, and a session's triggers go into your LSCG as its own suggestions (tick Allow suggestions). Without LSCG, the farm's own trance and triggers. ?lowpose kneel|fours picks the pose a trigger puts you in. ?planted shows what the farm planted; ?planted remove <name> takes one out. With ECHS: ?hypnotize me (or ?hyp <who> [level] echs). Sessions count toward conditioning tiers (3, 7, 15, 30). ?wake or ?safe ends one at once. The farm's pull: with ?hypno on and the Companion, it builds through the day (a haze, a whisper, a blurred line); triggers, sessions and milkin's feed it, time away drains it. From 60 your words start slippin', and at 100 you drop under and the farm takes you down. Your Companion's trance settings switch it, and the slippin', off. LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked).",
     setup(a) {

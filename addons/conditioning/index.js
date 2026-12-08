@@ -75,6 +75,8 @@ Object.assign(SPECIES, SPECIES_MORE);
 const LEVELS = ["fun", "deep", "nhl"];
 const LEVEL_NAME = { fun: "Fun", deep: "Deep", nhl: "No human left" };
 const MILESTONES = [3, 7, 15, 30];
+// what counts toward a tier: sessions, and (Dec 8, trainin' paths) two for every trainin' cue gone second nature
+const worth = (mn) => me(mn).total + 2 * ((api && api.trainSecond && Number(api.trainSecond(mn))) || 0);
 
 // %name% their name · {a} animal · {s} sound · {p} body · {act} · {pose} · {pet} nickname for their tier
 const SCRIPT = {
@@ -607,7 +609,8 @@ function finish(mn, run) {
   x.sessions[run.level] = (x.sessions[run.level] || 0) + 1; x.total++;
   // the farm's pull: a session feeds it (never right up to the top); the one it took them down for empties it out
   if (pullOn(mn)) { const p = pullOf(mn); p.n = run.collected ? PULL.AFTER_COLLECT : Math.min(PULL.SESSION_CAP, Math.max(p.n, p.n + PULL.SESSION)); p.at = Date.now(); sendPull(mn); }
-  const tier = MILESTONES.filter((m) => x.total >= m).length;
+  try { if (api.trainPlant) api.trainPlant(mn, run.level); } catch (e) { /* fine */ }   // a session sinks their trainin' path's cues too (Dec 8)
+  const tier = MILESTONES.filter((m) => worth(mn) >= m).length;
   if (tier > x.tier) {
     x.tier = tier;
     api.notice(mn, "🌀 Conditioning tier " + tier + ". You're a " + petName(mn) + " now, deeper every time.");
@@ -615,9 +618,9 @@ function finish(mn, run) {
   }
   api.save();
   // a word to both of them: how it went, and how far to the next tier
-  const next = MILESTONES.find((m) => x.total < m);
+  const next = MILESTONES.find((m) => worth(mn) < m);
   api.notice(mn, "🌀 Session over: " + LEVEL_NAME[run.level] + ", your " + x.total + (x.total === 1 ? "st" : x.total === 2 ? "nd" : x.total === 3 ? "rd" : "th") + ". " +
-    (next ? (next - x.total) + " more to the next tier." : "You're as deep as the farm takes anybody.") + (run.level === "nhl" ? " The haze lifts in a couple of minutes." : ""));
+    (next ? (next - worth(mn)) + " more to the next tier." : "You're as deep as the farm takes anybody.") + (run.level === "nhl" ? " The haze lifts in a couple of minutes." : ""));
   if (run.by !== mn) api.notice(run.by, "🌀 " + api.name(mn) + "'s " + LEVEL_NAME[run.level] + " session is done (" + x.total + " in all, tier " + x.tier + ").");
 }
 // a visor session finished (their Companion ran it, visor.js): it counts toward their tiers and feeds the farm's pull,
@@ -627,7 +630,8 @@ function visorDone(mn, level) {
   const x = me(mn), lv = LEVELS.indexOf(level) > LEVELS.indexOf(x.max) ? x.max : level;
   x.sessions[lv] = (x.sessions[lv] || 0) + 1; x.total++;
   if (pullOn(mn)) { const p = pullOf(mn); p.n = Math.min(PULL.SESSION_CAP, Math.max(p.n, p.n + PULL.SESSION)); p.at = Date.now(); sendPull(mn); }
-  const tier = MILESTONES.filter((m) => x.total >= m).length;
+  try { if (api.trainPlant) api.trainPlant(mn, lv); } catch (e) { /* fine */ }
+  const tier = MILESTONES.filter((m) => worth(mn) >= m).length;
   if (tier > x.tier) { x.tier = tier; api.notice(mn, "🌀 Conditioning tier " + tier + ". You're a " + petName(mn) + " now, deeper every time."); }
   api.save();
 }
@@ -689,18 +693,18 @@ function cmdLevel(c) {
   c.reply("🌀 The deepest a session can take you is now " + LEVEL_NAME[v] + "." + (A.rec(sender).hypno ? "" : " (Sessions also need ?hypno on.)"));
 }
 const progressText = (mn) => {
-  const x = me(mn), next = MILESTONES.find((m) => x.total < m);
-  return "🌀 Conditioning: tier " + x.tier + " (" + petName(mn) + ") · " + x.total + " sessions (fun " + x.sessions.fun + ", deep " + x.sessions.deep + ", nhl " + x.sessions.nhl + ")" +
+  const x = me(mn), next = MILESTONES.find((m) => worth(mn) < m), sn = worth(mn) - x.total;
+  return "🌀 Conditioning: tier " + x.tier + " (" + petName(mn) + ") · " + x.total + " sessions (fun " + x.sessions.fun + ", deep " + x.sessions.deep + ", nhl " + x.sessions.nhl + ")" + (sn ? " + " + sn + " from trainin' gone second nature" : "") +
     (next ? " · next tier at " + next : " · top tier") + " · allows " + LEVEL_NAME[x.max] + (pullOn(mn) ? " · the farm's pull " + Math.round(pullOf(mn).n) + "%" : "");
 };
 
 function companion(mn) {
   const r = api.rec(mn); if (!r) return null;
-  const x = me(mn), next = MILESTONES.find((m) => x.total < m), cards = [], planted = Object.values(plantedOf(mn));
+  const x = me(mn), next = MILESTONES.find((m) => worth(mn) < m), cards = [], planted = Object.values(plantedOf(mn));
   cards.push({ title: "Conditioning", text: r.hypno ? undefined : "Sessions need ?hypno on (in your Toggles).",
     lines: [["Tier", x.tier + " · " + petName(mn)], ["Sessions", x.total], ["Deepest allowed", LEVEL_NAME[x.max]], ["Down low", lowOf(mn) === "fours" ? "on all fours" : "kneelin'"],
       ["Trance", lscgLine(mn)], ["Planted", planted.length ? planted.length + " trigger" + (planted.length === 1 ? "" : "s") : "none"]],
-    bars: [].concat(next ? [{ label: "To the next tier", value: x.total + " / " + next, pct: (x.total / next) * 100 }] : [],
+    bars: [].concat(next ? [{ label: "To the next tier", value: worth(mn) + " / " + next, pct: (worth(mn) / next) * 100 }] : [],
       pullOn(mn) ? [{ label: "The farm's pull", value: Math.round(pullOf(mn).n) + "%", pct: pullOf(mn).n }] : []),
     buttons: LEVELS.map((l) => ({ label: "Allow " + LEVEL_NAME[l], cmd: "depth " + l, accent: l === x.max }))
       .concat([{ label: "Kneel", cmd: "lowpose kneel", accent: lowOf(mn) === "kneel" }, { label: "All fours", cmd: "lowpose fours", accent: lowOf(mn) === "fours" }])

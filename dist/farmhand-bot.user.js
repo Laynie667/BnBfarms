@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.113.0
+// @version      0.114.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3790,6 +3790,176 @@ GOOD TO KNOW
     }
   };
   for (const k of Object.keys(TRAIN_DRONE)) Object.assign(DRONE_LINES[k], TRAIN_DRONE[k]);
+  var WORK_DRONE = {
+    milking: {
+      "milk.go": [
+        `%u's mask turns toward %t and holds there. "Full udder detected. %u is on its way."`,
+        '"%t: over forty percent. Milking due." %u sets off across the barn with a pail.',
+        "%u picks up a pail from the stall and heads straight for %t, like it can smell the milk from here.",
+        `"Dairy unit dispatched." %u walks toward %t, the visor's glow fixed on their chest.`,
+        "%u stops in the middle of whatever it was doin', turns, and goes for %t. Somebody's ready."
+      ],
+      "milk.start": [
+        '%u kneels beside %t, sets the pail under them, and takes hold. "Hold still. %u will empty you."',
+        `"%t. Stand. Let down." %u's gloved hands close around their teats, warm and certain.`,
+        "%u gives %t's flank a pat, settles the pail, and gets its hands on them like it's done it a thousand times.",
+        '"Milking begins." %u strips the first squirt onto the straw to clear the teat, then aims for the pail.',
+        '%u cups %t from underneath, weighs how full they are, and hums. "Heavy. Good. %u begins."'
+      ],
+      "milk.beat": [
+        "Squeeze, pull, squeeze, pull. %u keeps a slow, steady rhythm, and %m rings into the pail.",
+        "%u works %t one teat at a time, the milk comin' in thin hissin' streams. %m so far.",
+        `"Good stock." %u strokes down %t's teats, and the pail fills: %m.`,
+        "%u leans its masked head against %t's side and milks on, patient as weather. %m in the pail.",
+        "%t's milk lets down hard all at once, and %u doesn't miss a drop of it. %m.",
+        `%u switches hands without breakin' rhythm. "Continue lettin' down." The pail's at %m.`
+      ],
+      "milk.done": [
+        '%u strips the last drops out of %t and sits back. "%m collected. Thank you for your milk."',
+        `"Milking complete. %m." %u gives %t's flank a pat and lifts the pail away.`,
+        `%u wipes %t's teats clean with a cloth, gentle about it. "%t is emptied. %m logged to the dairy."`,
+        `"Good %t." %u stands with the pail, %m of fresh milk sloshin' in it, and carries it off.`
+      ],
+      "milk.lost": [
+        `%t wanders off mid-milkin', and %u is left kneelin' by a half-full pail. "Milking interrupted. Logged."`,
+        '"Stock has moved." %u gets up, picks up the pail, and lets %t go.',
+        `%u watches %t walk off, drippin', and makes a note of it. "Udder still full. %u will return."`
+      ],
+      "self.go": [
+        `%u looks down at its own chest, drippin' through the latex. "This unit is due." It heads for the stall.`,
+        '"No stock due. Self-milking scheduled." %u walks to its stall where everybody can see.',
+        "%u's teats are leakin' steady down the front of its suit. It goes to the stall to see to itself."
+      ],
+      "self.start": [
+        '%u stands at the stall facing the room, peels the latex cups off its chest, and lets them all see. "Self-milking begins. Watch if you like."',
+        `"%u will now milk itself." It bares its full, drippin' chest to the barn and takes hold with both hands.`,
+        "%u sets a pail at its own feet, opens its suit at the chest, and starts on itself, slow and shameless, right out in the open."
+      ],
+      "self.beat": [
+        "%u milks itself in long, slow pulls, %m in the pail already, and its hips have started to rock.",
+        `One hand on its teat, the other slidin' down between its thighs. "Milking improves with pleasure." %m.`,
+        "%u squeezes and the milk hisses into the pail, and it moans through the mask every time. %m so far.",
+        `"Production rising." %u's hand works lower, quicker, while the other keeps the milk comin'. %m.`,
+        "%u's knees are shakin' now. It milks and touches itself in the same rhythm, and doesn't care who's lookin'. %m.",
+        `Milk runs down %u's belly and over the hand between its legs. "Continue. Continue." %m in the pail.`
+      ],
+      "self.cum": [
+        `%u comes right there at the stall, shakin', and its chest lets down all at once in thick white spurts. "Let down complete."`,
+        `"%u is... %u is..." It never finishes. It cums with both hands full, milk sprayin' the pail, the straw and anybody too close.`,
+        "%u's back arches and it cums hard, moanin' through the speaker, milk pourin' out of it like a tap left on."
+      ],
+      "self.denied": [
+        `%u brings itself right to the edge and stops dead. "%u is not permitted to finish." It milks itself empty, achin'.`,
+        `"Climax denied." %u's hand stills between its legs, shakin', and it goes on milkin' without it.`
+      ],
+      "self.done": [
+        '%u wipes itself down, seals its suit, and sets the pail with the rest. "%m. Self-milking complete."',
+        '"%m collected from this unit." %u straightens up, still flushed, and goes still at its post.',
+        '%u closes up its chest, sticky and spent, and logs it. "%m. Ready to milk the herd."'
+      ]
+    },
+    sex: {
+      "use.offer": [
+        `%u's mask turns to follow %t as they pass. "%u is available. Every hole. Ask."`,
+        `"%t." %u drops to its knees as they go by, mouth open, waitin'.`,
+        `%u turns and bends a little as %t walks past, presentin'. "Use is free."`,
+        '"Service available." %u reaches out toward %t, then stops itself and waits to be told.'
+      ],
+      "use.go": [
+        '"Service requested." %u leaves its post and walks straight to %t.',
+        `%u's visor flares bright. "%t has called for use." It goes to them.`,
+        "%u turns toward %t like a dog that heard its name, and comes.",
+        `"%u responding." It crosses the room to %t, hips swayin'.`
+      ],
+      "use.start": [
+        '%u sinks to its knees in front of %t. "%u is here. Use it however you like."',
+        '"%t. This unit is yours until you are finished." %u presents itself and waits.',
+        '%u presses close against %t, warm latex and an open mouth. "Begin when ready."',
+        '%u kneels, puts its hands behind its back and tips its masked face up at %t. "Service begins."'
+      ],
+      "use.mouth": [
+        "%u takes %t's cock into its mouth and down its throat without bein' asked twice.",
+        "%u's lips stretch around %t's cock, and it bobs on it slow and deep, eyes glowin' up at them.",
+        `"Throat available." %u swallows %t down to the root and holds there, droolin'.`,
+        "%u works %t's cock with its tongue and its throat, tireless, takin' whatever pace it's given."
+      ],
+      "use.pussy": [
+        "%u bends over and spreads itself for %t, and takes their cock with a long, buzzin' moan through the mask.",
+        `%t sinks into %u's pussy and it clenches around them, hips pushin' back. "Continue."`,
+        "%u rides back onto %t's cock, wet and eager, the visor flickerin' with every thrust.",
+        '"Use this unit harder." %u braces on the rail and takes %t deep.'
+      ],
+      "use.ass": [
+        "%u presents its ass to %t and pushes back onto their cock, slow and greedy.",
+        "%t takes %u's ass and it whines through the speaker, holdin' itself open for them.",
+        '"Rear service." %u bends double and lets %t use its ass however they want.',
+        "%u's hips rock back to meet %t, tight around them, moanin' every time they bottom out."
+      ],
+      "use.lick": [
+        "%u nuzzles between %t's thighs and gets its tongue to work, slow and thorough.",
+        `"Oral service." %u settles in between %t's legs and doesn't come up for air.`,
+        "%u licks %t in long, flat strokes, then quick ones, learnin' what makes them shake.",
+        "%u's gloved fingers join its tongue, and it works %t over like it's the only job it has."
+      ],
+      "use.finish": [
+        `%u keeps at it right through %t cummin', and only stops when they're done. "Service complete."`,
+        `%t finishes, and %u takes every bit of it without flinchin'. "Thank you for usin' %u."`,
+        "%u brings %t over the edge and holds them there, then lets them down slow."
+      ],
+      "use.denied": [
+        '%u brings %t right to the edge and stops. "%t is not permitted to finish. Service complete."',
+        `"Climax not permitted." %u backs off at the last second and leaves %t achin'.`
+      ],
+      "use.done": [
+        '%u wipes its mouth, gets up, and walks back to its post. "Unit available."',
+        `"Thank you for usin' %u. %u is available again." It goes back to wait.`,
+        "%u straightens its suit, sticky, and goes back to its post like nothin' happened."
+      ],
+      "use.lost": [
+        `%t's gone before %u is finished. "User has left. Service ended." It goes back to its post.`,
+        `%u is left kneelin' on its own. "Service interrupted." It gets up and goes back to wait.`
+      ]
+    },
+    breeding: {
+      "breed.beg": [
+        '%u turns as %t passes and bends over the nearest rail. "Stud detected. %u requests insemination."',
+        '"%t. Please." %u spreads itself and looks back at them over its shoulder. "%u is ready for you."',
+        `%u's visor flares as %t walks by. "Breed %u. %u begs for your seed."`,
+        `%u drops to all fours in %t's path and lifts its hips. "Present. Open. Waitin'."`,
+        `"Seed requested." %u follows %t a few steps with its eyes, then goes back to presentin'.`
+      ],
+      "breed.go": [
+        `%u's visor locks onto %t. "In heat. Permitted. %u will breed you." It goes to them.`,
+        '"Breeding scheduled: %t." %u leaves its post, already hard.',
+        "%u catches the scent of %t in heat from across the barn and goes straight for them."
+      ],
+      "breed.mount": [
+        '%u gets behind %t, takes hold of their hips, and mounts them in one long push. "Breeding begins."',
+        '"%t. Stand for it." %u climbs onto them and sinks in deep.',
+        "%u bends %t over the rail and mounts them like it was built for nothin' else."
+      ],
+      "breed.beat": [
+        "%u ruts into %t steady and deep, the visor pulsin' with every thrust.",
+        `"Continue breeding." %u's hips slap against %t, faster.`,
+        "%u holds %t still and pumps into them, grunts buzzin' through the mask speaker.",
+        "%u's rhythm never falters. It breeds %t like a machine with one job."
+      ],
+      "breed.done": [
+        '%u buries itself in %t to the hilt and empties into them. "Insemination complete. Hold it in."',
+        '"Seed delivered." %u stays inside %t a long moment, then pulls out and pats their belly.',
+        '%u cums deep in %t with a shudder and a chime from the mask. "%t is bred. Logged."'
+      ],
+      "breed.refused": [
+        '%u stops short of %t. "Breeding not permitted." It lets them go and walks back to its post.',
+        `"Request denied by the farm." %u steps away from %t, still achin', and goes back to waitin'.`
+      ],
+      "breed.lost": [
+        '%t moves off before %u can finish. "Breeding interrupted." It goes back to its post.',
+        `"Stock has moved." %u lets %t go, unbred, and returns to presentin'.`
+      ]
+    }
+  };
+  for (const k of Object.keys(WORK_DRONE)) Object.assign(DRONE_LINES[k], WORK_DRONE[k]);
 
   // shared/training.js
   var HABIT = 40;
@@ -3983,8 +4153,8 @@ GOOD TO KNOW
   var cueVars = (cue) => ({ v: cue && cue.v ? cue.v[0] : "", V: cue && cue.v ? cue.v[1] : "", c: cue ? cue.say : "" });
 
   // bot/src/version.js
-  var VERSION = "0.113.0";
-  var COMPANION_VERSION = "0.102.0";
+  var VERSION = "0.114.0";
+  var COMPANION_VERSION = "0.103.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -7881,6 +8051,9 @@ GOOD TO KNOW
         part("training", () => {
           s.train = trainState(mn);
         });
+        part("drone let", () => {
+          s.droneLet = { milk: droneLet(mn, "milk"), service: droneLet(mn, "service"), breed: droneLet(mn, "breed") };
+        });
         part("farm gear", () => {
           const fg = farmGearFor(mn);
           if (fg.length) s.farmGear = fg;
@@ -9288,6 +9461,7 @@ GOOD TO KNOW
         if (!pos || C2.MemberNumber === CFG.BOT_MEMBER) continue;
         const on = stalls.some(([, s]) => Math.abs(s.X - pos.X) <= 1 && Math.abs(s.Y - pos.Y) <= 1);
         const mn = C2.MemberNumber, now = Date.now();
+        if (on && onShiftDrone(mn) && (dronesNow().get(mn) || {}).type === "milking") continue;
         if (!on || !rec(mn)) {
           const p0 = rec(mn) && prodOf(mn);
           if (p0 && p0.stall && on === false && stallHold(mn, p0)) continue;
@@ -9702,6 +9876,7 @@ GOOD TO KNOW
       return { load, rest, pent };
     }
     function breedConsent(stud, t) {
+      if (droneOpenToBreed(t)) return true;
       if (stud === t) return true;
       const r = rec(t);
       if (r && r.freeuse) return true;
@@ -12802,6 +12977,7 @@ GOOD TO KNOW
       if (v && ["Asked", "AttemptMade", "InductionInProgress", "Hypnotized"].includes(v.phase) && now - (v.at || 0) < 31 * 6e4) return "they're with the farm girl, in a trance";
       if (state.drones && state.drones.has(mn)) return "they're on shift as a drone";
       if (state.lessons && state.lessons.has(mn)) return "they're in a lesson with a trainer drone";
+      if (state.droneWorkOn && state.droneWorkOn.has(mn)) return "a drone's seein' to them";
       return "";
     }
     function lead(mn, pt, urgent, why) {
@@ -67955,7 +68131,8 @@ GOOD TO KNOW
       const j = d.job;
       if (!j) return;
       d.job = null;
-      d.nextJob = Date.now() + droneRand(j.kind === "train" ? LESSON_GAP_MIN : DRONE_JOB_MIN);
+      d.nextJob = Date.now() + droneRand(j.kind === "train" ? LESSON_GAP_MIN : WORK_KINDS.has(j.kind) ? WORK_GAP_MIN : DRONE_JOB_MIN);
+      if (WORK_KINDS.has(j.kind)) workEnded(j);
       if (j.kind === "escort" && j.t && state.droneFetch) state.droneFetch.delete(j.t);
       if (j.kind === "train") try {
         trainJobEnded(j);
@@ -68006,6 +68183,10 @@ GOOD TO KNOW
       if (!j) return;
       if (j.kind === "train") {
         trainStep(d);
+        return;
+      }
+      if (WORK_KINDS.has(j.kind)) {
+        workStep(d);
         return;
       }
       if (j.kind === "trough") {
@@ -68118,9 +68299,15 @@ GOOD TO KNOW
           d.nextJob = now + droneRand(DRONE_JOB_MIN);
           if (droneStartJob(d)) continue;
         }
+        if ((d.type === "milking" || d.type === "sex" || d.type === "breeding") && now >= (d.nextJob || 0) && hasCompanion(d.mn) && workStart(d)) continue;
         if (TRAINER_PATHS[d.type] && now >= (d.nextJob || 0) && hasCompanion(d.mn)) {
           d.nextJob = now + 6e4;
           if (trainStart(d)) continue;
+        }
+        try {
+          workBeg(d);
+        } catch (e) {
+          warn("drone beg:", e);
         }
         if (now - (d.postAt || 0) > DRONE_POST_MIN * 6e4 && !droneAtPost(d.mn, d.post || dronePostOf(d.type))) {
           if (droneToPost(d)) later(() => {
@@ -68132,7 +68319,7 @@ GOOD TO KNOW
     function dronesCommand(sender, R) {
       const D = [...dronesNow().values()].filter((d) => charFor(d.mn));
       if (!D.length) return R("\u{1F916} No drones on shift right now. Anybody can clock in from their Companion: Settings \u203A \u{1F916} Drone duty.");
-      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t) }[d.job.kind] || "workin'") : "")).join("\n"));
+      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : "")).join("\n"));
     }
     function canReleaseDrone(sender, t) {
       if (isProprietor(sender)) return true;
@@ -68160,7 +68347,9 @@ GOOD TO KNOW
         audit(sender, "DRONE_RELEASE", String(t));
         return R("\u{1F916} Lettin' " + plainName(t) + " off their shift. Their uniform comes off and their own clothes go back on.");
       }
-      R("\u{1F916} ?drones: who's on shift. ?drone release <who>: let one go (proprietors, and a drone's own owner and lovers). Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.");
+      if (/^call$/i.test(a[0] || "")) return droneCall(sender, a.slice(1), R);
+      if (/^let$/i.test(a[0] || "")) return droneLetCmd(sender, a.slice(1), R);
+      R("\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone let: what the drones may do to you unasked (milk you, service you, breed you). ?drone release <who>: let one go (proprietors, and a drone's own owner and lovers). Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.");
     }
     addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
     addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });
@@ -68647,6 +68836,326 @@ GOOD TO KNOW
     }
     addCommand("path training", { topic: "work", private: true, run: (c) => pathCommand(c.sender, c.args, c.R) });
     if (W.__FARMHAND_TEST__) Object.assign(W, { __trainOf: trainOf, __trainState: trainState, __lessons: lessonsNow, __trainHeard: trainHeard, __trainFired: trainFired, __trainResolve: trainResolve, __trainFade: trainFadeTick, __trainStart: trainStart, __trainPlant: trainPlant, __trainSecond: trainSecondCount });
+    const WORK_GAP_MIN = [2, 5];
+    const MILK_DUE = 0.4;
+    const WORK_BEAT_MS = 14e3;
+    const WORK_BEATS = [4, 6];
+    const WORK_AGAIN_MIN = 30;
+    const WORK_FETCH_MS = 3 * 6e4;
+    const WORK_SCAN_MS = 2e4;
+    const BEG_GAP_MIN = 6;
+    const BEG_EVERY_MIN = [3, 7];
+    const WORK_KINDS = /* @__PURE__ */ new Set(["milk", "selfmilk", "serve", "breed"]);
+    const workTaken = () => state.droneWorkOn || (state.droneWorkOn = /* @__PURE__ */ new Map());
+    const workSeen = () => state.droneWorkSeen || (state.droneWorkSeen = /* @__PURE__ */ new Map());
+    const workRand = (a) => Math.round(a[0] + Math.random() * (a[1] - a[0]));
+    const seenLately = (what, t) => Date.now() - (workSeen().get(what + ":" + t) || 0) < WORK_AGAIN_MIN * 6e4;
+    const markSeen = (what, t) => workSeen().set(what + ":" + t, Date.now());
+    function workSay(d, key, vars) {
+      if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "say", key, vars: vars || {}, now: true }, d.mn));
+    }
+    function roomFolk() {
+      return (W.ChatRoomCharacter || []).map((c) => c && c.MemberNumber).filter((n) => n && n !== CFG.BOT_MEMBER);
+    }
+    function droneLet(mn, what) {
+      const r = rec(mn), l = r && r.droneLet || {};
+      return what === "milk" ? l.milk !== false : l[what] === true;
+    }
+    function droneOpenToBreed(mn) {
+      const d = state.drones && state.drones.get(mn);
+      return !!(d && (d.type === "sex" || d.type === "breeding" || d.type === "nugget"));
+    }
+    function workFree(t, d) {
+      return t !== d.mn && !!charFor(t) && onMap(t) && !onShiftDrone(t) && !farmBusy(t) && !workTaken().has(t);
+    }
+    function byNear(d, list2) {
+      const p = posOf(d.mn);
+      return list2.sort((a, b) => droneDist(posOf(a), p) - droneDist(posOf(b), p));
+    }
+    function milkDue(t, self) {
+      const r = rec(t), p = r && prodOf(t);
+      if (!p || !makesMilk(t) || milkDenied(t) || p.stall || p.stallRest > Date.now()) return 0;
+      if (limitBlocks(t, "milk") || !self && !droneLet(t, "milk")) return 0;
+      try {
+        if (gearOf(t).milk || potionOn(t, "heavy") || keptMilkBlock(t)) return 0;
+      } catch (e) {
+        return 0;
+      }
+      const cap = milkCap(t);
+      if (!(cap > 0)) return 0;
+      const f = p.milk / cap;
+      return f >= MILK_DUE ? f : 0;
+    }
+    function milkStart(d) {
+      const herd = roomFolk().filter((t2) => workFree(t2, d) && !seenLately("milk", t2) && milkDue(t2) > 0);
+      if (!herd.length) return false;
+      herd.sort((a, b2) => milkDue(b2) - milkDue(a));
+      const t = herd[0], b = spotBeside(t);
+      if (!b) return false;
+      return workBegin(d, { kind: "milk", t, n: workRand(WORK_BEATS) }, "milk.go", b, "to milk " + plainName(t));
+    }
+    function selfMilkStart(d) {
+      if (seenLately("self", d.mn) || !(milkDue(d.mn, true) > 0)) return false;
+      d.job = { kind: "selfmilk", t: d.mn, step: "walk", at: Date.now(), leg: Date.now(), i: 0, n: workRand([5, 7]), got: 0 };
+      droneBusy(d.mn, true);
+      workSay(d, "self.go");
+      if (!droneToPost(d, true)) d.job.step = "here";
+      return true;
+    }
+    function sexHoles(mn) {
+      const lim = String((rec(mn) || {}).limits || ""), out = [];
+      if (hasVulva(mn) && !/\b(vagina\w*|vaginal|pussy|cunt)\b/i.test(lim)) out.push("vulva");
+      if (!/\b(oral|mouth|throat|blowjob\w*)\b/i.test(lim)) out.push("mouth");
+      if (!/\b(anal|ass|butt)\b/i.test(lim)) out.push("butt");
+      return out;
+    }
+    const HOLE_LINE = { vulva: "use.pussy", butt: "use.ass", mouth: "use.mouth" };
+    function pentUp(t) {
+      const p = rec(t) && prodOf(t);
+      if (!p) return false;
+      return inHeat(p) || !!p.pentUp || arousalOf(t) >= 60;
+    }
+    function serveStart(d) {
+      const want = roomFolk().filter((t2) => workFree(t2, d) && !seenLately("serve", t2) && droneLet(t2, "service") && !limitBlocks(t2) && !quietNow(t2) && pentUp(t2));
+      if (!want.length) return false;
+      const t = byNear(d, want)[0], b = spotBeside(t);
+      if (!b) return false;
+      const holes = sexHoles(d.mn), hole = makesSemen(t) ? holes[0] || null : null;
+      if (makesSemen(t) && !hole) return false;
+      tell(t, "\u{1F916} " + unitName(d.unit) + " is comin' to see to you, sugar: you said the drones may. ?drone let service off stops it.");
+      return workBegin(d, { kind: "serve", t, hole, asked: false, n: 4 }, "use.go", b, "to serve " + plainName(t));
+    }
+    function droneCall(sender, args, R) {
+      if (!charFor(sender) || !onMap(sender)) return R("Come out onto the map first, sugar, so a drone can find you.");
+      if (onShiftDrone(sender)) return R("You're on shift yourself, sugar.");
+      if (workTaken().has(sender)) return R("\u{1F916} A drone's already seein' to you, sugar.");
+      const word = String(args[0] || "").toLowerCase(), want = word ? holeFrom(word) : null;
+      if (word && !want) return R("Mouth, pussy or ass, sugar. Or leave it off and the drone picks.");
+      const free = [...dronesNow().values()].filter((x) => x.type === "sex" && !x.job && charFor(x.mn) && onMap(x.mn) && hasCompanion(x.mn));
+      if (!free.length) return R("\u{1F916} No sex drone free right now, sugar. ?drones shows who's on shift.");
+      const d = byNear({ mn: sender }, free.map((x) => x.mn)).map((mn) => dronesNow().get(mn))[0];
+      const holes = sexHoles(d.mn), cock = makesSemen(sender);
+      let hole = null;
+      if (cock) {
+        if (want && !holes.includes(want)) return R("\u{1F916} " + unitName(d.unit) + "'s own limits rule out its " + ({ vulva: "pussy", butt: "ass" }[want] || want) + (holes.length ? ". It can offer its " + holes.map((h) => ({ vulva: "pussy", butt: "ass" })[h] || h).join(", ") + "." : "."));
+        hole = want || holes[0] || null;
+        if (!hole) return R("\u{1F916} " + unitName(d.unit) + "'s own limits leave nothin' open for that, sugar. It can still use its tongue on you if you'd like: ?drone call with nothin' after.");
+      }
+      const b = spotBeside(sender);
+      if (!b) return R("There's no room beside you for a drone to stand, sugar.");
+      workBegin(d, { kind: "serve", t: sender, hole, asked: true, n: 4 }, "use.go", b, "to serve " + plainName(sender));
+      R("\u{1F916} " + unitName(d.unit) + " is on its way to you, sugar." + (cock && hole ? " It'll offer you its " + ({ vulva: "pussy", butt: "ass" }[hole] || hole) + "." : ""));
+    }
+    function breedStart(d) {
+      const sp = rec(d.mn) && prodOf(d.mn);
+      if (!sp || !makesSemen(d.mn) || !(sp.semen >= 1) || sp.deniedUntil > Date.now()) return false;
+      const herd = roomFolk().filter((t2) => {
+        if (!workFree(t2, d) || seenLately("breed", t2) || !droneLet(t2, "breed")) return false;
+        const r = rec(t2), p = r && prodOf(t2);
+        return !!(p && r.breedable && !limitBlocks(t2) && hasVulva(t2) && inHeat(p));
+      });
+      if (!herd.length) return false;
+      const t = byNear(d, herd)[0], b = spotBeside(t);
+      if (!b) return false;
+      tell(t, "\u{1F916} " + unitName(d.unit) + " has caught your scent, sugar, and it's comin' to breed you: you said the drones may. ?drone let breed off stops it.");
+      return workBegin(d, { kind: "breed", t, n: 3 }, "breed.go", b, "to breed " + plainName(t));
+    }
+    function workBegin(d, j, line, pt, why) {
+      const now = Date.now();
+      d.job = Object.assign({ step: "fetch", at: now, leg: now, i: 0, got: 0 }, j);
+      workTaken().set(j.t, d.mn);
+      droneBusy(d.mn, true);
+      workSay(d, line, { t: plainName(j.t) });
+      lead(d.mn, pt, false, why);
+      return true;
+    }
+    function workStep(d) {
+      const j = d.job, now = Date.now(), t = j.t, tn = plainName(t);
+      if (j.kind === "selfmilk") return selfMilkStep(d, j, now);
+      if (j.step === "fetch") {
+        if (!charFor(t) || !onMap(t) || now - j.at > WORK_FETCH_MS) {
+          droneEndJob(d);
+          return;
+        }
+        if (droneDist(posOf(d.mn), posOf(t)) <= 1) {
+          j.step = "work";
+          j.next = now + 5e3;
+          if (j.kind === "milk") {
+            workSay(d, "milk.start", { t: tn });
+            const r = rec(t);
+            if (r && !r.droneMilkTold) {
+              r.droneMilkTold = now;
+              tell(t, "\u{1F95B} " + unitName(d.unit) + " has its hands on your teats, sugar. Stand still and it'll milk you down; walk off and it stops. ?drone let milk off if you'd rather the drones left you to the stall.");
+            } else tell(t, "\u{1F95B} " + unitName(d.unit) + " is milkin' you, sugar. Walk off and it stops.");
+          } else if (j.kind === "serve") {
+            workSay(d, "use.start", { t: tn });
+            arouse(t, 10, 100);
+          } else if (j.kind === "breed") {
+            workSay(d, "breed.mount", { t: tn });
+            arouse(t, 15, 95);
+            arouse(d.mn, 15, 95);
+          }
+          return;
+        }
+        if (now - j.leg > 25e3) {
+          j.leg = now;
+          const b = spotBeside(t);
+          if (b) lead(d.mn, b, false, "after " + tn);
+        }
+        return;
+      }
+      if (!charFor(t) || !onMap(t) || droneDist(posOf(d.mn), posOf(t)) > 2) {
+        workSay(d, { milk: "milk.lost", serve: "use.lost", breed: "breed.lost" }[j.kind], { t: tn });
+        if (j.kind === "milk" && j.got >= 1) tell(t, "\u{1F95B} " + unitName(d.unit) + " got " + ml(j.got) + " out of you before you walked off, sugar.");
+        markSeen(j.kind, t);
+        droneEndJob(d);
+        return;
+      }
+      if (now < j.next) return;
+      j.next = now + WORK_BEAT_MS;
+      if (j.kind === "milk") {
+        const p = prodOf(t), keep = milkCap(t) * stallShare(t), left = Math.max(0, p.milk - keep);
+        const got = left >= 1 ? drainMilk(t, left / Math.max(1, j.n - j.i)) : 0;
+        j.got += got;
+        j.i++;
+        if (j.i >= j.n || p.milk <= keep + 1 || milkDenied(t)) {
+          workSay(d, "milk.done", { t: tn, m: ml(j.got) });
+          tell(t, "\u{1F95B} " + unitName(d.unit) + " milked you down, sugar: " + ml(j.got) + " in its pail, and it's all counted to you.");
+          markSeen("milk", t);
+          saveLedger();
+          droneEndJob(d);
+          return;
+        }
+        workSay(d, "milk.beat", { t: tn, m: ml(j.got) });
+        return;
+      }
+      if (j.kind === "serve") {
+        j.i++;
+        if (j.i < j.n) {
+          workSay(d, j.hole ? HOLE_LINE[j.hole] : "use.lick", { t: tn });
+          arouse(t, 20, 95);
+          arouse(d.mn, 10, 90);
+          return;
+        }
+        const tp = rec(t) && prodOf(t), denied = quietNow(t) || !!(tp && tp.deniedUntil > now);
+        if (denied) workSay(d, "use.denied", { t: tn });
+        else {
+          workSay(d, "use.finish", { t: tn });
+          arouse(t, 100, 100);
+          if (j.hole && makesSemen(t)) try {
+            cumInto(t, d.mn, [j.hole], (m) => log("Drone service, " + plainName(t) + " \u2192 " + plainName(d.mn) + ": " + m), true);
+          } catch (e) {
+            warn("drone service load:", e);
+          }
+        }
+        later(() => workSay(d, "use.done", { t: tn }), 6e3);
+        markSeen("serve", t);
+        droneEndJob(d);
+        return;
+      }
+      if (j.kind === "breed") {
+        j.i++;
+        if (j.i < j.n) {
+          workSay(d, "breed.beat", { t: tn });
+          arouse(t, 15, 95);
+          arouse(d.mn, 15, 95);
+          return;
+        }
+        let bred = false;
+        try {
+          okBreed(d.mn, t);
+          bred = !!cumInto(d.mn, t, ["vulva"], (m) => log("Drone breedin', " + plainName(d.mn) + " \u2192 " + plainName(t) + ": " + m), true);
+        } catch (e) {
+          warn("drone breed:", e);
+        }
+        if (bred) {
+          workSay(d, "breed.done", { t: tn });
+          arouse(d.mn, 100, 100);
+          arouse(t, 25, 100);
+        } else workSay(d, "breed.refused", { t: tn });
+        markSeen("breed", t);
+        droneEndJob(d);
+      }
+    }
+    function selfMilkStep(d, j, now) {
+      const mn = d.mn;
+      if (j.step === "walk") {
+        if (droneAtPost(mn, d.post) || now - j.leg > DRONE_LEG_MS) j.step = "here";
+        else return;
+      }
+      if (j.step === "here") {
+        j.step = "work";
+        j.next = now + 6e3;
+        workSay(d, "self.start");
+        arouse(mn, 20, 90);
+        return;
+      }
+      if (now < j.next) return;
+      j.next = now + WORK_BEAT_MS;
+      const p = prodOf(mn), keep = milkCap(mn) * stallShare(mn), left = Math.max(0, p.milk - keep);
+      j.got += left >= 1 ? drainMilk(mn, left / Math.max(1, j.n - j.i)) : 0;
+      j.i++;
+      if (j.i < j.n && p.milk > keep + 1) {
+        workSay(d, "self.beat", { m: ml(j.got) });
+        arouse(mn, 15, 95);
+        return;
+      }
+      if (quietNow(mn) || p.deniedUntil > now) workSay(d, "self.denied");
+      else {
+        const extra = drainMilk(mn, Math.min(p.milk, milkCap(mn) * (CFG.MILKCUM_LETDOWN || 0.1)));
+        j.got += extra;
+        workSay(d, "self.cum");
+        arouse(mn, 100, 100);
+        face(mn, "afterglow", 60);
+      }
+      const total = ml(j.got);
+      later(() => workSay(d, "self.done", { m: total }), 7e3);
+      markSeen("self", mn);
+      saveLedger();
+      droneEndJob(d);
+    }
+    function workStart(d) {
+      const now = Date.now();
+      if (now < (d.workScan || 0)) return false;
+      d.workScan = now + WORK_SCAN_MS;
+      if (d.type === "milking") return milkStart(d) || selfMilkStart(d);
+      if (d.type === "sex") return serveStart(d);
+      if (d.type === "breeding") return breedStart(d);
+      return false;
+    }
+    function workBeg(d) {
+      const now = Date.now();
+      if (d.job || now < (d.begAt || 0) || d.type !== "sex" && d.type !== "breeding") return;
+      const p = posOf(d.mn);
+      if (!p) return;
+      const near2 = roomFolk().filter((t2) => t2 !== d.mn && !onShiftDrone(t2) && onMap(t2) && droneDist(posOf(t2), p) <= 3 && now - (workSeen().get("beg:" + d.mn + ":" + t2) || 0) > BEG_GAP_MIN * 6e4 && (d.type === "sex" || rec(t2) && makesSemen(t2)));
+      if (!near2.length) return;
+      const t = near2[Math.floor(Math.random() * near2.length)];
+      d.begAt = now + workRand(BEG_EVERY_MIN) * 6e4;
+      workSeen().set("beg:" + d.mn + ":" + t, now);
+      workSay(d, d.type === "sex" ? "use.offer" : "breed.beg", { t: plainName(t) });
+    }
+    function workEnded(j) {
+      if (j && j.t && workTaken().get(j.t) !== void 0) workTaken().delete(j.t);
+    }
+    const WORK_WORDS = { milk: (j) => "milkin' " + plainName(j.t), selfmilk: () => "milkin' itself", serve: (j) => "servin' " + plainName(j.t), breed: (j) => "breedin' " + plainName(j.t) };
+    function droneLetCmd(sender, args, R) {
+      const r = rec(sender);
+      if (!r) return R("You need to be on the books for that, sugar. ?apply first!");
+      const what = { milk: "milk", milking: "milk", service: "service", serve: "service", sex: "service", use: "service", breed: "breed", breeding: "breed" }[String(args[0] || "").toLowerCase()];
+      const on = /^(on|yes|true)$/i.test(args[1] || ""), off = /^(off|no|false)$/i.test(args[1] || "");
+      const yn = (w) => droneLet(sender, w) ? "yes" : "no";
+      if (!what || !on && !off) return R("\u{1F916} What the drones may do to you without bein' asked:\n  \u2022 milk you when you're over 40% full: " + yn("milk") + " (?drone let milk " + (droneLet(sender, "milk") ? "off" : "on") + ")\n  \u2022 come and service you when you're in heat or worked up: " + yn("service") + " (?drone let service " + (droneLet(sender, "service") ? "off" : "on") + ")\n  \u2022 breed you when you're in heat: " + yn("breed") + " (?drone let breed " + (droneLet(sender, "breed") ? "off" : "on") + ")\nYour limits and your own switches (milkable, breedable, Fertile) still decide. ?drone call brings a sex drone to you any time.");
+      r.droneLet = r.droneLet || {};
+      r.droneLet[what] = on;
+      saveLedger();
+      R("\u{1F916} " + {
+        milk: "The milkin' drones " + (on ? "may milk you when you're over 40% full" : "will leave you to the stall"),
+        service: "The sex drones " + (on ? "may come and see to you when you're in heat or worked up" : "won't come unless you call one (?drone call)"),
+        breed: "The breedin' drones " + (on ? "may breed you when you're in heat. Breedin' rights, Sire's Claim and your Fertile switch still decide" : "won't breed you unasked")
+      }[what] + ", sugar.");
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __work: { milkDue, milkStart, selfMilkStart, serveStart, breedStart, droneCall, droneLetCmd, sexHoles, workTaken, workSeen, workBeg, droneOpenToBreed } });
     const TEXT = {};
     TEXT.help = `\u{1F33E} THE FARM OFFICE \xB7 B&B FARM \u{1F33E}
 Well hey there, %name%! I'm the gal behind the desk. \u{1F495}

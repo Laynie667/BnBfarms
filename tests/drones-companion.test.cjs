@@ -249,6 +249,16 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const cards2 = Dr.droneCards({ prefs, setPref: () => {}, s: { proprietor: false }, ui: {}, setUi: () => {} });
   const box2 = W.document.createElement('div'); for (const c of [].concat(cards2)) if (c) box2.appendChild(c);
   ok(!/save it as a kind's/.test(box2.textContent), '...the save buttons only for proprietors');
+  // (step 3) what the drones may do to you, and callin' one
+  const sentCmds = [];
+  const cards3 = Dr.droneCards({ prefs, setPref: () => {}, s: { proprietor: false, droneLet: { milk: true, service: false, breed: true } }, ui: {}, setUi: () => {}, send: (c) => sentCmds.push(c) });
+  const box3 = W.document.createElement('div'); for (const c of [].concat(cards3)) if (c) box3.appendChild(c);
+  const pillsOf = [...box3.querySelectorAll('button')];
+  const pillFor = (re) => pillsOf.find((b) => re.test(b.textContent));
+  ok(/What the drones may do to you/.test(box3.textContent) && /✓ Milk me/.test(pillFor(/Milk me/).textContent) && !/✓/.test(pillFor(/See to me/).textContent) && /✓ Breed me/.test(pillFor(/Breed me/).textContent),
+    'Drone duty shows what the drones may do to you unasked, ticked as the farm says');
+  pillFor(/Milk me/).click(); pillFor(/See to me/).click(); pillFor(/Call a sex drone/).click();
+  ok(sentCmds.join('|') === 'drone let milk off|drone let service on|drone call', '...a tap flips one through the farm girl, and Call a sex drone calls one: ' + sentCmds.join('|'));
   W.Player.MemberNumber = BOT; ok(Dr.droneOn('labour').ok === false, 'the farm girl\'s own account can\'t clock in');
   W.Player.MemberNumber = 500;
 

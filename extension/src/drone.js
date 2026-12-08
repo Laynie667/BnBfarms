@@ -446,6 +446,8 @@ export function droneCards(pc) {
   const ui = pc.ui || {}, pickKind = ui.droneKind || "labour", hard = !!ui.droneHard, hrs = Number(ui.droneHrs) || 1;
   const set = (o) => { if (pc.setUi) pc.setUi(o); };
   const pill = (now, label, f, tip) => h("button", { type: "button", class: "fhc-pill" + (now ? " on" : ""), title: tip || "", onclick: f }, label);
+  const lets = (pc.s && pc.s.droneLet) || { milk: true, service: false, breed: false };
+  const letRow = (k, label, tip) => h("div", { style: { margin: "3px 0" } }, pill(!!lets[k], (lets[k] ? "✓ " : "") + label, () => pc.send && pc.send("drone let " + k + " " + (lets[k] ? "off" : "on")), tip));
   const kindRows = DRONE_KINDS.map((k) => h("div", { style: { margin: "2px 0" } }, h("span", { style: { color: DRONE_TYPES[k].latex, textShadow: "0 0 4px " + DRONE_TYPES[k].trim } }, "■ "), DRONE_TYPES[k].label + ": " + DRONE_TYPES[k].blurb));
   return [
     card(title("🤖 Drone duty"),
@@ -467,6 +469,14 @@ export function droneCards(pc) {
           hard ? HOURS.map((n) => pill(hrs === n, n + "h", () => set({ droneHrs: n }))) : null),
         h("div", { style: { marginTop: "6px" } }, btn("Clock in", () => { const r = droneOn(pickKind, hard, hrs); if (!r.ok) { if (pc.hint) pc.hint(r.why); } set({}); }, true)),
         muted("Your clothes come off and the uniform goes on (kept on this computer, so they come back after). The farm girl gives you work on the farm; anywhere else you stand and talk like a drone."))),
+    card(title("🤖 What the drones may do to you"),
+      muted("Without bein' asked. Your limits and your own switches (milkable, breedable, Fertile) still decide."),
+      letRow("milk", "Milk me when I'm over 40% full", "A milkin' drone walks over and milks you down by hand, counted to you like the stall. Walk off and it stops."),
+      letRow("service", "See to me when I'm in heat or worked up", "A sex drone comes over and services you."),
+      letRow("breed", "Breed me when I'm in heat", "A breedin' drone with a cock comes and breeds you, through the farm's own breedin': your rights, Sire's Claim and Fertile switch decide."),
+      h("div", { style: { marginTop: "6px" } }, btn("Call a sex drone", () => pc.send && pc.send("drone call")),
+        muted(" The nearest free one comes and serves you. ?drone call mouth, pussy or ass picks which.")),
+      muted("A sex, breedin' or nugget drone on shift says yes to bein' bred; its own breedable switch and limits still decide.")),
     card(title("🤖 The kinds"), kindRows,
       muted("A drone visor picks the kind: the Visor maker's 🤖 Drone visor, or the smooth latex mask's own name, its text (\"PONY 04\": the word's the kind, the number's the unit) or its look (a padlock or big X with the total hood and blind lenses: nugget; hearts, fishnet or an open mouth: sex; a scarab or circles: breedin'; a hexagon: milkin'; anything else: chores)."),
       proprietor ? h("div", { style: { marginTop: "6px" } }, muted("Proprietors: wear a uniform the way you want it, then save it as a kind's:"),

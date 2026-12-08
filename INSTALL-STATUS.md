@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.113.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.114.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.14.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.15.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.102.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.103.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.114.0 + Companion 0.103.0 + Conditioning 2.15.0: drones, step 3: the milkin', sex and breedin' drones go to work** Laynie, Dec 8: "Milking drones do both. They travel to livestock over 40% full and milk them. When they milk themselves, it's a very public milking and self-pleasure routine", then "lets also proceed on the other types". The nugget's display case is next; the drone paths, the drone hypno environments and trainin' corrections are proposed and wait on her answers.
+  - **The milkin' drone** walks to whoever's fullest over 40% (milkable, on the map, not busy with the farm) and milks them by hand where they stand, a beat every 14 seconds, down to what the stall would leave them. It all counts to them like the stall's (their day's milk, their ribbons). Walk off and it stops. Nobody due and it's full itself: it goes to its stall and milks itself for the whole room to see, a hand between its legs, and cums with the let-down (unless it's denied or in quiet time). The stall leaves a milkin' drone on shift alone to do its own. In between, it still trains the cows.
+  - **The sex drone** comes when it's called: **?drone call** brings the nearest free one to you, or the Companion's new Call a sex drone button. **?drone call mouth|pussy|ass** picks the hole; the drone's own limits can rule one out, and it tells you what it can offer instead. Anybody without a cock gets its tongue. Your load stays in it. It offers itself to whoever walks past, and goes to stock in heat or worked up only if they said it may.
+  - **The breedin' drone** begs every stud that walks past. If it has a cock, it breeds the stock in heat who said it may, through the farm's own breedin': breedin' rights, Sire's Claim, the Fertile switch, seals, contraceptives and limits all still decide.
+  - **A sex, breedin' or nugget drone on shift says yes to bein' bred.** Nobody has to ask it; its own breedable switch and limits still decide.
+  - **What the drones may do to you unasked: ?drone let**, or Settings › 🤖 Drone duty in the Companion. Milkin' is on if you're milkable (?drone let milk off leaves you to the stall); servicin' and breedin' are off till you switch them on. You're told the first time a drone milks you, and every time one's comin' to service or breed you, with how to stop it.
+  - While a drone's seein' to somebody, no trap or reins take them. ?drones says what each drone's doin'.
+  - New test: drones-work-bot (39 checks).
 
 - **Bot 0.113.0 + Companion 0.102.0 + Conditioning 2.14.0: drones, step 2: trainin' paths, and the trainer drones give the lessons** Laynie, Dec 8: "training paths for ponies, kittens, puppies and the like, built on their hypno conditioning and corruption levels", "cows should have a path atleast", "I think hypno on", "the farm", "drones", and "breeding nuggets shout have no pregnancy caps while that drone visor is on :3". The drone kinds' own paths and the special drone hypno are drafted and wait on her OK.
   - **Four paths:** 🐴 pony (Green, Halter-broke, Bridle-wise, Cart pony, Show pony, Born to harness: walk, trot, halt, square, back, knees, pull, gallop), 🐶 pup (Stray up to Nothing but a dog: sit, down, stay, heel, beg, speak, paw, roll), 🐱 kitty (Stray up to Nothing but a cat: come, present, knead, groom, curl, stay, purr) and 🐮 cow (Fresh stock up to Nothing but livestock: walk up, stand, head in, present, low, and let down for the ones that make milk). Every other animal gets the closest one (a fox or a wolf the pup's, a bunny the kitty's, a goat or a pig the cow's).

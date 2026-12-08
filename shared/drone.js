@@ -420,7 +420,7 @@ export function droneLine(type, key, depth, vars, recent, rnd) {
   const line = (fresh.length ? fresh : pool)[Math.floor(r() * (fresh.length ? fresh : pool).length)];
   if (recent) { recent.add(line); if (recent.size > 40) recent.delete(recent.values().next().value); }
   const v = vars || {};
-  return line.replace(/%([nutkzca])/g, (_, k) => String(v[k] != null ? v[k] : k === "u" ? "Unit 00" : k === "a" ? "animal" : ""));
+  return line.replace(/%([nutkzcam])/g, (_, k) => String(v[k] != null ? v[k] : k === "u" ? "Unit 00" : k === "a" ? "animal" : ""));
 }
 
 /* ── TRAINERS AT WORK (Dec 8, step 2: shared/training.js) ──
@@ -578,3 +578,178 @@ const TRAIN_DRONE = {
   },
 };
 for (const k of Object.keys(TRAIN_DRONE)) Object.assign(DRONE_LINES[k], TRAIN_DRONE[k]);
+
+/* ── STEP 3, THE WORKING DRONES (Dec 8) ──
+   Laynie: "Milking drones do both. They travel to livestock over 40% full and milk them. When they milk themselves, it's
+   a very public milking and self-pleasure routine." The sex drone serves whoever calls it, the breedin' drone begs every
+   stud that passes and breeds the stock in heat that said it may. %t whoever it's workin' on, %m how much milk. */
+const WORK_DRONE = {
+  milking: {
+    "milk.go": [
+      "%u's mask turns toward %t and holds there. \"Full udder detected. %u is on its way.\"",
+      "\"%t: over forty percent. Milking due.\" %u sets off across the barn with a pail.",
+      "%u picks up a pail from the stall and heads straight for %t, like it can smell the milk from here.",
+      "\"Dairy unit dispatched.\" %u walks toward %t, the visor's glow fixed on their chest.",
+      "%u stops in the middle of whatever it was doin', turns, and goes for %t. Somebody's ready.",
+    ],
+    "milk.start": [
+      "%u kneels beside %t, sets the pail under them, and takes hold. \"Hold still. %u will empty you.\"",
+      "\"%t. Stand. Let down.\" %u's gloved hands close around their teats, warm and certain.",
+      "%u gives %t's flank a pat, settles the pail, and gets its hands on them like it's done it a thousand times.",
+      "\"Milking begins.\" %u strips the first squirt onto the straw to clear the teat, then aims for the pail.",
+      "%u cups %t from underneath, weighs how full they are, and hums. \"Heavy. Good. %u begins.\"",
+    ],
+    "milk.beat": [
+      "Squeeze, pull, squeeze, pull. %u keeps a slow, steady rhythm, and %m rings into the pail.",
+      "%u works %t one teat at a time, the milk comin' in thin hissin' streams. %m so far.",
+      "\"Good stock.\" %u strokes down %t's teats, and the pail fills: %m.",
+      "%u leans its masked head against %t's side and milks on, patient as weather. %m in the pail.",
+      "%t's milk lets down hard all at once, and %u doesn't miss a drop of it. %m.",
+      "%u switches hands without breakin' rhythm. \"Continue lettin' down.\" The pail's at %m.",
+    ],
+    "milk.done": [
+      "%u strips the last drops out of %t and sits back. \"%m collected. Thank you for your milk.\"",
+      "\"Milking complete. %m.\" %u gives %t's flank a pat and lifts the pail away.",
+      "%u wipes %t's teats clean with a cloth, gentle about it. \"%t is emptied. %m logged to the dairy.\"",
+      "\"Good %t.\" %u stands with the pail, %m of fresh milk sloshin' in it, and carries it off.",
+    ],
+    "milk.lost": [
+      "%t wanders off mid-milkin', and %u is left kneelin' by a half-full pail. \"Milking interrupted. Logged.\"",
+      "\"Stock has moved.\" %u gets up, picks up the pail, and lets %t go.",
+      "%u watches %t walk off, drippin', and makes a note of it. \"Udder still full. %u will return.\"",
+    ],
+    "self.go": [
+      "%u looks down at its own chest, drippin' through the latex. \"This unit is due.\" It heads for the stall.",
+      "\"No stock due. Self-milking scheduled.\" %u walks to its stall where everybody can see.",
+      "%u's teats are leakin' steady down the front of its suit. It goes to the stall to see to itself.",
+    ],
+    "self.start": [
+      "%u stands at the stall facing the room, peels the latex cups off its chest, and lets them all see. \"Self-milking begins. Watch if you like.\"",
+      "\"%u will now milk itself.\" It bares its full, drippin' chest to the barn and takes hold with both hands.",
+      "%u sets a pail at its own feet, opens its suit at the chest, and starts on itself, slow and shameless, right out in the open.",
+    ],
+    "self.beat": [
+      "%u milks itself in long, slow pulls, %m in the pail already, and its hips have started to rock.",
+      "One hand on its teat, the other slidin' down between its thighs. \"Milking improves with pleasure.\" %m.",
+      "%u squeezes and the milk hisses into the pail, and it moans through the mask every time. %m so far.",
+      "\"Production rising.\" %u's hand works lower, quicker, while the other keeps the milk comin'. %m.",
+      "%u's knees are shakin' now. It milks and touches itself in the same rhythm, and doesn't care who's lookin'. %m.",
+      "Milk runs down %u's belly and over the hand between its legs. \"Continue. Continue.\" %m in the pail.",
+    ],
+    "self.cum": [
+      "%u comes right there at the stall, shakin', and its chest lets down all at once in thick white spurts. \"Let down complete.\"",
+      "\"%u is... %u is...\" It never finishes. It cums with both hands full, milk sprayin' the pail, the straw and anybody too close.",
+      "%u's back arches and it cums hard, moanin' through the speaker, milk pourin' out of it like a tap left on.",
+    ],
+    "self.denied": [
+      "%u brings itself right to the edge and stops dead. \"%u is not permitted to finish.\" It milks itself empty, achin'.",
+      "\"Climax denied.\" %u's hand stills between its legs, shakin', and it goes on milkin' without it.",
+    ],
+    "self.done": [
+      "%u wipes itself down, seals its suit, and sets the pail with the rest. \"%m. Self-milking complete.\"",
+      "\"%m collected from this unit.\" %u straightens up, still flushed, and goes still at its post.",
+      "%u closes up its chest, sticky and spent, and logs it. \"%m. Ready to milk the herd.\"",
+    ],
+  },
+  sex: {
+    "use.offer": [
+      "%u's mask turns to follow %t as they pass. \"%u is available. Every hole. Ask.\"",
+      "\"%t.\" %u drops to its knees as they go by, mouth open, waitin'.",
+      "%u turns and bends a little as %t walks past, presentin'. \"Use is free.\"",
+      "\"Service available.\" %u reaches out toward %t, then stops itself and waits to be told.",
+    ],
+    "use.go": [
+      "\"Service requested.\" %u leaves its post and walks straight to %t.",
+      "%u's visor flares bright. \"%t has called for use.\" It goes to them.",
+      "%u turns toward %t like a dog that heard its name, and comes.",
+      "\"%u responding.\" It crosses the room to %t, hips swayin'.",
+    ],
+    "use.start": [
+      "%u sinks to its knees in front of %t. \"%u is here. Use it however you like.\"",
+      "\"%t. This unit is yours until you are finished.\" %u presents itself and waits.",
+      "%u presses close against %t, warm latex and an open mouth. \"Begin when ready.\"",
+      "%u kneels, puts its hands behind its back and tips its masked face up at %t. \"Service begins.\"",
+    ],
+    "use.mouth": [
+      "%u takes %t's cock into its mouth and down its throat without bein' asked twice.",
+      "%u's lips stretch around %t's cock, and it bobs on it slow and deep, eyes glowin' up at them.",
+      "\"Throat available.\" %u swallows %t down to the root and holds there, droolin'.",
+      "%u works %t's cock with its tongue and its throat, tireless, takin' whatever pace it's given.",
+    ],
+    "use.pussy": [
+      "%u bends over and spreads itself for %t, and takes their cock with a long, buzzin' moan through the mask.",
+      "%t sinks into %u's pussy and it clenches around them, hips pushin' back. \"Continue.\"",
+      "%u rides back onto %t's cock, wet and eager, the visor flickerin' with every thrust.",
+      "\"Use this unit harder.\" %u braces on the rail and takes %t deep.",
+    ],
+    "use.ass": [
+      "%u presents its ass to %t and pushes back onto their cock, slow and greedy.",
+      "%t takes %u's ass and it whines through the speaker, holdin' itself open for them.",
+      "\"Rear service.\" %u bends double and lets %t use its ass however they want.",
+      "%u's hips rock back to meet %t, tight around them, moanin' every time they bottom out.",
+    ],
+    "use.lick": [
+      "%u nuzzles between %t's thighs and gets its tongue to work, slow and thorough.",
+      "\"Oral service.\" %u settles in between %t's legs and doesn't come up for air.",
+      "%u licks %t in long, flat strokes, then quick ones, learnin' what makes them shake.",
+      "%u's gloved fingers join its tongue, and it works %t over like it's the only job it has.",
+    ],
+    "use.finish": [
+      "%u keeps at it right through %t cummin', and only stops when they're done. \"Service complete.\"",
+      "%t finishes, and %u takes every bit of it without flinchin'. \"Thank you for usin' %u.\"",
+      "%u brings %t over the edge and holds them there, then lets them down slow.",
+    ],
+    "use.denied": [
+      "%u brings %t right to the edge and stops. \"%t is not permitted to finish. Service complete.\"",
+      "\"Climax not permitted.\" %u backs off at the last second and leaves %t achin'.",
+    ],
+    "use.done": [
+      "%u wipes its mouth, gets up, and walks back to its post. \"Unit available.\"",
+      "\"Thank you for usin' %u. %u is available again.\" It goes back to wait.",
+      "%u straightens its suit, sticky, and goes back to its post like nothin' happened.",
+    ],
+    "use.lost": [
+      "%t's gone before %u is finished. \"User has left. Service ended.\" It goes back to its post.",
+      "%u is left kneelin' on its own. \"Service interrupted.\" It gets up and goes back to wait.",
+    ],
+  },
+  breeding: {
+    "breed.beg": [
+      "%u turns as %t passes and bends over the nearest rail. \"Stud detected. %u requests insemination.\"",
+      "\"%t. Please.\" %u spreads itself and looks back at them over its shoulder. \"%u is ready for you.\"",
+      "%u's visor flares as %t walks by. \"Breed %u. %u begs for your seed.\"",
+      "%u drops to all fours in %t's path and lifts its hips. \"Present. Open. Waitin'.\"",
+      "\"Seed requested.\" %u follows %t a few steps with its eyes, then goes back to presentin'.",
+    ],
+    "breed.go": [
+      "%u's visor locks onto %t. \"In heat. Permitted. %u will breed you.\" It goes to them.",
+      "\"Breeding scheduled: %t.\" %u leaves its post, already hard.",
+      "%u catches the scent of %t in heat from across the barn and goes straight for them.",
+    ],
+    "breed.mount": [
+      "%u gets behind %t, takes hold of their hips, and mounts them in one long push. \"Breeding begins.\"",
+      "\"%t. Stand for it.\" %u climbs onto them and sinks in deep.",
+      "%u bends %t over the rail and mounts them like it was built for nothin' else.",
+    ],
+    "breed.beat": [
+      "%u ruts into %t steady and deep, the visor pulsin' with every thrust.",
+      "\"Continue breeding.\" %u's hips slap against %t, faster.",
+      "%u holds %t still and pumps into them, grunts buzzin' through the mask speaker.",
+      "%u's rhythm never falters. It breeds %t like a machine with one job.",
+    ],
+    "breed.done": [
+      "%u buries itself in %t to the hilt and empties into them. \"Insemination complete. Hold it in.\"",
+      "\"Seed delivered.\" %u stays inside %t a long moment, then pulls out and pats their belly.",
+      "%u cums deep in %t with a shudder and a chime from the mask. \"%t is bred. Logged.\"",
+    ],
+    "breed.refused": [
+      "%u stops short of %t. \"Breeding not permitted.\" It lets them go and walks back to its post.",
+      "\"Request denied by the farm.\" %u steps away from %t, still achin', and goes back to waitin'.",
+    ],
+    "breed.lost": [
+      "%t moves off before %u can finish. \"Breeding interrupted.\" It goes back to its post.",
+      "\"Stock has moved.\" %u lets %t go, unbred, and returns to presentin'.",
+    ],
+  },
+};
+for (const k of Object.keys(WORK_DRONE)) Object.assign(DRONE_LINES[k], WORK_DRONE[k]);

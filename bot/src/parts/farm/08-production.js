@@ -991,6 +991,7 @@
       if (!pos || C.MemberNumber === CFG.BOT_MEMBER) continue;
       const on = stalls.some(([,s]) => Math.abs(s.X-pos.X) <= 1 && Math.abs(s.Y-pos.Y) <= 1);
       const mn = C.MemberNumber, now = Date.now();
+      if (on && onShiftDrone(mn) && (dronesNow().get(mn) || {}).type === "milking") continue;   // a milkin' drone on shift milks itself (11d-drone-service.js)
       if (!on || !rec(mn)){
         // walked past, or stepped off: a session in progress just pauses for a minute before it ends
         const p0 = rec(mn) && prodOf(mn);
@@ -1329,6 +1330,7 @@
   }
   /* FREE USE: a stud only gets to fill somebody who said ?freeuse on, or who said yes to them */
   function breedConsent(stud, t){
+    if (droneOpenToBreed(t)) return true;   // a sex, breedin' or nugget drone on shift says yes (11d-drone-service.js); breedable and limits still decide
     if (stud === t) return true;   // their own seed (a seeded strap-on they made, Dec 2): nobody to ask but themselves
     const r = rec(t); if (r && r.freeuse) return true;
     const u = state.breedOk.get(t+":"+stud); return !!(u && u > Date.now());

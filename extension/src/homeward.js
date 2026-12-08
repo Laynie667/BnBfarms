@@ -43,10 +43,13 @@ export function homeKeep(s) {
     room: String(ro.room || (prev && prev.room) || "B&B Farm"), space: String(ro.space || (prev && prev.space) || "X"),
     until: Number(ro.until) || 0, left: Number(ro.left) || 0, mins: Number(ro.mins) || 60, perm: !!ro.perm,
     ends: Number((s.contract && s.contract.until) || ro.ends) || 0, by: Array.isArray(ro.by) ? ro.by.filter(Number.isInteger).slice(0, 60) : [],
+    props: Array.isArray(ro.props) ? ro.props.filter(Number.isInteger).slice(0, 12) : ((prev && prev.props) || []),   // (Dec 8) they hold the gate while she's away
     safeUntil: Math.max(ro.safe ? now + SAFE_MIN * 60000 : 0, (prev && prev.safeUntil) || 0), warned: [], at: now,
   };
   if (prev && prev.until === h.until) h.warned = prev.warned || [];
   if (prev && prev.local && !(h.until > now)) h.local = prev.local;   // a pass started off the farm, still to be told
+  if (prev && Array.isArray(prev.locals) && prev.locals.length) h.locals = prev.locals;   // (Dec 8) and any before it, while she was away
+  if (prev && Array.isArray(prev.giftBy) && prev.giftBy.length) { h.giftBy = prev.giftBy; h.left += prev.giftBy.length; }   // (Dec 8) passes a proprietor gave, not used yet
   save(h);
   // a permanent contract's pass: the door won't let them out, so the Companion walks them out (they asked a minute ago)
   if (h.perm && h.until > now && wantOutAt && now - wantOutAt < 90000 && atFarm(h)) { wantOutAt = 0; walkOut(h); }
@@ -55,8 +58,70 @@ export function homeKeep(s) {
 export function homeWantOut() { wantOutAt = Date.now(); }
 // a safeword (the farm's, or the game's own): nobody's fetchin' them for a while
 export function homeSafe() { const h = load(); if (!h) return; h.safeUntil = Date.now() + SAFE_MIN * 60000; save(h); cancel(); }
-// back on the farm: a pass the Companion started off it, for the farm girl's books (index.js tells her)
-export function homeLocalPass() { const h = load(); if (!h || !h.local) return null; const l = h.local; delete h.local; save(h); return l; }
+// back on the farm: a pass the Companion started off it, for the farm girl's books (index.js tells her). (Dec 8) While
+// she's away there can be several: the older ones wait in line, one handed over each time she's in touch.
+export function homeLocalPass() {
+  const h = load(); if (!h) return null;
+  if (Array.isArray(h.locals) && h.locals.length) { const l = h.locals.shift(); if (!h.locals.length) delete h.locals; save(h); return l; }
+  if (!h.local) return null;
+  const l = h.local; delete h.local; save(h); return l;
+}
+// a pass a proprietor gave is used first, and costs nothin' on the farm girl's books
+function takeGift(h) { return Array.isArray(h.giftBy) && h.giftBy.length ? h.giftBy.shift() : 0; }
+// a new pass spent here while the last one's still to be told: the last one waits in line
+function stashLocal(h) { if (h.local) { h.locals = (Array.isArray(h.locals) ? h.locals : []).concat(h.local).slice(-12); delete h.local; } }
+
+// (Dec 8, Laynie: "if the bot is down for whatever reason, If I or Alexia are on, the proprietors, our companions execute
+// the summoning instead") THE GATE, HELD BY A PROPRIETOR. The farm girl holds it while she's on the farm; while she's
+// away, a proprietor on the farm holds it instead. "open", "start" (they hold a pass: walkin' out starts it, right here)
+// or "shut". botHere: is the farm girl in the room.
+export function homeHeld() {
+  const h = load(), me = W.Player && W.Player.MemberNumber;
+  if (!h || !atFarm(h) || !Array.isArray(h.props) || !h.props.length) return false;
+  return (W.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== me && h.props.includes(c.MemberNumber));
+}
+export function homeGate(botHere, ro) {
+  const now = Date.now();
+  if (botHere) { if (!ro || (ro.until && ro.until > now)) return "open"; return ro.left > 0 ? "start" : "shut"; }
+  const h = load();
+  if (!h || !homeHeld() || h.safeUntil > now || (h.ends && h.ends <= now)) return "open";
+  if (h.until > now) return "open";
+  return h.left > 0 ? "start" : "shut";
+}
+// the farm girl's away and a proprietor holds the gate: the pass starts here, kept on this computer, and goes to her
+// books when she's back. A permanent contract's door is shut by BC+, so the Companion walks them out for it.
+export function homeStartHere() {
+  const h = load(), now = Date.now();
+  if (!h || !(h.left > 0) || h.until > now) return false;
+  stashLocal(h);
+  const len = (h.perm ? 30 : h.mins || 60) * 60000, gift = takeGift(h);
+  h.left--; h.until = now + len; h.warned = []; h.spentFor = now; h.late = false; h.local = gift ? { at: now, started: true, gift } : { at: now, started: true }; save(h);
+  tell("🧭 The farm girl's away, so a proprietor's holdin' the gate for her: that's a roam pass spent. Back by " + clock(h.until) + ". " + h.left + " left.");
+  if (h.perm && atFarm(h)) walkOut(h);
+  return true;
+}
+
+// (Dec 8) IS THE FARM OPEN? A room nobody's in is gone, and the whistle used to pull them out of wherever they were, fail
+// to find the farm, and try again every half minute: yanked out of every room they walked into. Now it asks first (the
+// game's own room search, full rooms too). true: it's there; false: it isn't; null: couldn't tell (they go as before).
+async function farmOpen(h) {
+  if (typeof W.ServerRoomSearch !== "function" || !h) return null;
+  try {
+    const want = String(h.room || "").toLowerCase();
+    const r = await W.ServerRoomSearch(String(h.room || "").slice(0, 20), { Language: "", Space: h.space || "X", FullRooms: true });
+    if (!r || r.error || !Array.isArray(r.value)) return null;
+    return r.value.some((x) => String((x && x.Name) || "").toLowerCase() === want);
+  } catch (e) { return null; }
+}
+const CLOSED_MS = 10 * 60000;
+function farmClosed(h) {
+  const now = Date.now(), h2 = load() || h;
+  h2.closedUntil = now + CLOSED_MS;
+  const say = !(h2.closedSaid > now - 60 * 60000); if (say) h2.closedSaid = now;
+  save(h2); cancel();
+  if (say) tell("🧭 The farm's shut right now, sugar: nobody's on it, so there's nowhere to whistle you home to. You're free till it opens again.");
+}
+let looking = false;
 function cancel() { if (countdown) { clearTimeout(countdown.t); countdown = null; } }
 
 function whistle(h, why) {
@@ -71,6 +136,8 @@ export async function walkHome(h) {
   if (walking || !h) return false;
   walking = true;
   try {
+    // (Dec 8) never out of where they are for a farm that isn't there
+    if (inRoom() && (await farmOpen(h)) === false) { farmClosed(h); return false; }
     tell("🧭 Home to the farm you go, sugar.");
     try { if (typeof W.ServerPlayerIsInChatRoom === "function" && W.ServerPlayerIsInChatRoom() && typeof W.ChatRoomLeave === "function") W.ChatRoomLeave(true); } catch (e) { /* on to the search anyway */ }
     if (typeof W.ChatSearchStart === "function") await W.ChatSearchStart(h.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
@@ -81,6 +148,7 @@ export async function walkHome(h) {
     const err = res && res.error ? String(res.error.message || res.error) : "";
     if (err) {
       retryAt = Date.now() + 30000;
+      if (/cannotfind|notfound|not found|exist/i.test(err)) { farmClosed(h); return false; }   // (Dec 8) nobody's on it: no farm to go to
       tell(/full/i.test(err) ? "🧭 The farm's full right now. You'll go in the moment there's a space." : "🧭 Couldn't get you through the farm gate (" + err.slice(0, 60) + "). Tryin' again shortly.");
       return false;
     }
@@ -104,7 +172,12 @@ export function homeTick() {
   const now = Date.now();
   if (h.ends && h.ends <= now) { save(null); cancel(); return; }   // the contract's over
   if (!loggedIn() || walking) return;
-  if (h.safeUntil > now || atFarm(h)) { cancel(); busySince = 0; return; }
+  if (h.safeUntil > now || atFarm(h)) {
+    cancel(); busySince = 0;
+    // (Dec 8) home again with the farm girl away: that trip's done, so the next one can start a pass of its own
+    if (atFarm(h) && h.spentFor && !(h.until > now)) { h.spentFor = 0; h.until = 0; h.late = false; h.warned = []; save(h); }
+    return;
+  }
   if (retryAt > now) return;
   // in the middle of dressin', craftin', a profile: wait for them (a few minutes at most)
   if (BUSY.has(String(W.CurrentScreen || ""))) { if (!busySince) busySince = now; if (now - busySince < BUSY_MAX) return; } else busySince = 0;
@@ -119,10 +192,18 @@ export function homeTick() {
   }
   // holdin' a pass but none started: one starts, as the farm girl would start it (and she's told when they're back)
   if (h.left > 0 && !h.spentFor && !h.until) {
-    const len = (h.perm ? 30 : h.mins || 60) * 60000;
-    h.left--; h.until = now + len; h.warned = []; h.local = { at: now, started: true }; h.spentFor = now; save(h);
+    stashLocal(h);
+    const len = (h.perm ? 30 : h.mins || 60) * 60000, gift = takeGift(h);
+    h.left--; h.until = now + len; h.warned = []; h.local = gift ? { at: now, started: true, gift } : { at: now, started: true }; h.spentFor = now; save(h);
     tell("🧭 You're off the farm, sugar, so that's a roam pass spent: back by " + clock(h.until) + ". " + h.left + " left.");
     return;
+  }
+  // (Dec 8) the farm's shut (nobody on it): nothin' to whistle them home to, and nobody's late for a farm that isn't there
+  if (h.closedUntil > now || looking || countdown) return;
+  if (typeof W.ServerRoomSearch === "function" && !(h.openAt > now - 2 * 60000)) {
+    looking = true;
+    farmOpen(h).then((open) => { looking = false; if (open === false) farmClosed(h); else { const h2 = load(); if (h2) { h2.openAt = Date.now(); save(h2); } } }, () => { looking = false; });
+    return;   // (the next tick whistles, if it's there)
   }
   if (h.until && !h.late) { h.late = true; if (!h.local) h.local = { at: h.until }; h.local.late = true; save(h); }   // out past their pass: the farm girl hears, when they're back
   whistle(h, h.until ? "Your roam's over, sugar." : "You're off the farm without a roam pass, sugar.");
@@ -131,6 +212,13 @@ export function homeTick() {
 export function homeBeep(data) {
   const h = load(); if (!h || !data) return false;
   const from = Number(data.MemberNumber) || 0, msg = String(data.Message || "");
+  // (Dec 8) a pass from a proprietor, while the farm girl's away (their Companion's Office: standin' in)
+  if (/^\s*farm-pass\b/i.test(msg)) {
+    if (!(h.props || []).includes(from) || (h.ends && h.ends <= Date.now())) return false;
+    h.left = (h.left || 0) + 1; h.giftBy = (Array.isArray(h.giftBy) ? h.giftBy : []).concat(from).slice(-6); save(h);
+    tell("🧭 " + String(data.MemberName || "A proprietor").slice(0, 30) + " gave you a roam pass, sugar: " + h.left + " now. Walk out the gate whenever you're ready.");
+    return true;
+  }
   if (!/^\s*summon\b/i.test(msg)) return false;
   if (from !== deps.botMn && !(h.by || []).includes(from)) return false;
   if (h.safeUntil > Date.now() || atFarm(h) || (h.ends && h.ends <= Date.now())) return false;

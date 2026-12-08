@@ -543,7 +543,7 @@
       if (charFor(mn) && now - (p.leakSaid||0) > 60000 && p.leakAcc >= 5){   // (seed in their tits comes out below: creamedMilk)
         p.leakSaid = now;
         const whose = p.lastStud ? plainName(p.lastStud)+"'s" : "somebody's";
-        emote("💦 "+bodyWords(mn, pickFor(mn, "milkleak", MILK_LEAK)).replace(/%n/g, plainName(mn)).replace(/%s/g, whose).replace(/%a/g, ml(p.leakAcc)));
+        useWith(mn, p.lastStud, "leak", () => emote("💦 "+bodyWords(mn, pickFor(mn, "milkleak", MILK_LEAK)).replace(/%n/g, plainName(mn)).replace(/%s/g, whose).replace(/%a/g, ml(p.leakAcc))));   // (tagged: 10y2d-use-tags.js)
         p.leakAcc = 0;
       }
     }
@@ -879,15 +879,19 @@
           if (!L.studbook) L.studbook = [];
           L.studbook.push({ t:now, dam:mn, sires:[e.by], kids:{ male:0, female:0, futa:0 }, eggs:e.n });
           saveLedger(); audit(CFG.BOT_MEMBER, "EGGS", mn+" "+e.n);
-          if (here) emote("🥚 "+plainName(mn)+" squats and strains, belly rollin', and one by one pushes out "+e.n+" slick, warm eggs from "+plainName(e.by)+"'s clutch. The farm girl gathers 'em into a nest of straw.");
-          else tell(mn, "🥚 You laid "+e.n+" eggs from "+plainName(e.by)+"'s clutch, sugar.");
+          useWith(mn, e.by, "birth", () => {   // (tagged: 10y2d-use-tags.js)
+            if (here) emote("🥚 "+plainName(mn)+" squats and strains, belly rollin', and one by one pushes out "+e.n+" slick, warm eggs from "+plainName(e.by)+"'s clutch. The farm girl gathers 'em into a nest of straw.");
+            else tell(mn, "🥚 You laid "+e.n+" eggs from "+plainName(e.by)+"'s clutch, sugar.");
+          });
         }
       }
       if (p.preg){
         if (!p.preg.warned && p.preg.due - now < 86400000){
           p.preg.warned = true;
-          beep(mn, "🍼 You're due in less than a day, "+plainName(mn)+"! Almost there, sweetie.");
-          for (const h of herdsOf(mn)) beep(h.leader, "🍼 "+plainName(mn)+" is due in less than a day, hon.");
+          useWith(mn, p.preg.sires, "carry", () => {   // (tagged: 10y2d-use-tags.js)
+            beep(mn, "🍼 You're due in less than a day, "+plainName(mn)+"! Almost there, sweetie.");
+            for (const h of herdsOf(mn)) beep(h.leader, "🍼 "+plainName(mn)+" is due in less than a day, hon.");
+          });
         }
         // labour: on the farm when it's time, there's a show first, in their kind's own way (10y2b-birthing.js)
         if (p.labour) labourTick(mn, p, now);
@@ -904,7 +908,7 @@
       // expectin' and showin': a little emote once a day from day 3
       if (p.preg && now - p.preg.since > 3*86400000 && charFor(mn) && now - (p.showSaid||0) > 86400000){
         p.showSaid = now;
-        emote("🤰 "+plainName(mn)+" rests a hand on that swellin' belly. "+plainName(p.preg.sires[0])+"'s "+((p.preg.count || 1) === 1 ? birthWords(mn).one+" is" : birthWords(mn).many+" are")+" really showin' now.");   // (a calf, not a litter)
+        useWith(mn, p.preg.sires, "carry", () => emote("🤰 "+plainName(mn)+" rests a hand on that swellin' belly. "+plainName(p.preg.sires[0])+"'s "+((p.preg.count || 1) === 1 ? birthWords(mn).one+" is" : birthWords(mn).many+" are")+" really showin' now."));   // (a calf, not a litter) (tagged: 10y2d-use-tags.js)
       }
       // a loose hole drips its load now and then (not while plugged or tied)
       for (const h of ["vulva","butt"]){
@@ -913,7 +917,7 @@
         if (now - (p.lastDrip[h]||0) < CFG.LEAKY_EMOTE_MIN*60000*(0.75+Math.random()*0.5)) continue;
         p.lastDrip[h] = now;
         const out = p.held[h] * 0.1; p.held[h] -= out;
-        emote("💧 "+plainName(mn)+"'s "+sizeWord(h, sizeOf(mn,h))+" "+(HOLE_WORD[h] || h)+" just can't hold it: "+ml(out)+" of "+(p.lastStud ? plainName(p.lastStud)+"'s" : "somebody's")+" seed dribbles down their thighs.");
+        useWith(mn, p.lastStud, "leak", () => emote("💧 "+plainName(mn)+"'s "+sizeWord(h, sizeOf(mn,h))+" "+(HOLE_WORD[h] || h)+" just can't hold it: "+ml(out)+" of "+(p.lastStud ? plainName(p.lastStud)+"'s" : "somebody's")+" seed dribbles down their thighs."));   // (Laynie, Dec 8: "cum leaking too, it needs to catch that as well") (tagged: 10y2d-use-tags.js)
       }
       // too full to move: pinned where they stand
       // what pins them: milk past its normal cap (held semen only if PIN_FROM_INFLATION), or a hyper udder or balls
@@ -955,7 +959,7 @@
         }
       } else if (p.pin && !pinned){
         p.pin = null; if (Cp) whisper(mn, "You can move again, "+plainName(mn)+"! Go on and stretch those legs.");
-        if (Cp && heldTotal(p) > capacity(mn) * 0.5 && !bySize) emote("🎈 Enough has finally drained out of "+plainName(mn)+" that they can waddle again, belly still soft and sloshin'.");
+        if (Cp && heldTotal(p) > capacity(mn) * 0.5 && !bySize) useWith(mn, p.lastStud, "leak", () => emote("🎈 Enough has finally drained out of "+plainName(mn)+" that they can waddle again, belly still soft and sloshin'."));   // (tagged: 10y2d-use-tags.js)
       }
       // full past a day: leaking
       const capNow = milkCap(mn);
@@ -1578,7 +1582,7 @@
       if (Math.abs(op.X-pos.X) > CFG.HEAT_SCENT_TILES || Math.abs(op.Y-pos.Y) > CFG.HEAT_SCENT_TILES) continue;
       if (now - (p.smelled[om]||0) < 3600000) continue;
       p.smelled[om] = now;
-      emote("👃 "+plainName(mn)+" leans in close to "+plainName(om)+" and catches it: they reek of "+plainName(other)+"'s seed. Somebody's already been in there today.");
+      useWith(om, [other, mn], "leak", () => emote("👃 "+plainName(mn)+" leans in close to "+plainName(om)+" and catches it: they reek of "+plainName(other)+"'s seed. Somebody's already been in there today."));   // (tagged: 10y2d-use-tags.js)
     }
   }
 

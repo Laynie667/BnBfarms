@@ -217,12 +217,31 @@
   // ECHS, Conditioning's, or their visor's), I don't start another on them by myself for a while, HYPNO_REST_MIN, a
   // different stretch each time: not the pull collectin' them, not my ECHS offer (their visor keeps its own rest the same
   // way, visor.js). A trigger, a trap, their herd leader, a proprietor or ?hypnotize me still goes straight in.
+  // (Dec 8) how long that rest is is theirs to say: "Often" is the half hour to an hour above, "Sometimes" two to three
+  // hours, "Rarely" four to six (their Companion's ⚙ Trance card; HYPNO_OFTEN_REST)
   function hypnoRest(mn){
     const r = rec(mn); if (!r) return;
-    const [a, b] = CFG.HYPNO_REST_MIN || [30, 60];
+    const hs = state.hypnoState && state.hypnoState.get(mn), often = (hs && hs.often) || r.hypOften || "";
+    const [a, b] = (CFG.HYPNO_OFTEN_REST && CFG.HYPNO_OFTEN_REST[often]) || CFG.HYPNO_REST_MIN || [30, 60];
     r.hypRest = Date.now() + (a + Math.random() * Math.max(0, b - a)) * 60000; saveLedger();
   }
   const hypnoResting = (mn) => ((rec(mn) || {}).hypRest || 0) > Date.now();
+  // (Dec 8, Laynie: "I love having it on, but it tries to start up sessions way to often, and blurs messages to me and makes
+  // them hard to read in the middle of conversations") WHAT THEIR OWN SWITCHES SAY RIGHT NOW. what: "start" (the farm
+  // takin' them down by itself) or "nudge" (the pull's little touches). Back: why not, or "" to go ahead.
+  //   "snooze":  Not now (an hour, three, or till mornin'): nothin' from the farm at all
+  //   "never":   the farm never takes them down by itself (a trigger, a trap, their herd leader, a proprietor or ?hyp me
+  //              still goes straight in, like the rest above)
+  //   "talking": they've said somethin' in the last HYPNO_LULL_MIN, and "never mid-conversation" is on: it waits for a lull
+  function hypnoHold(mn, what){
+    const hs = state.hypnoState && state.hypnoState.get(mn), r = rec(mn) || {}, now = Date.now();
+    if (Math.max((hs && hs.snooze) || 0, r.hypSnooze || 0) > now) return "snooze";
+    if (what === "start" && ((hs && hs.often) || r.hypOften) === "never") return "never";
+    const lull = hs ? hs.lull !== false : r.hypLull !== false;
+    if (lull && now - ((state.lastSpoke && state.lastSpoke.get(mn)) || 0) < (CFG.HYPNO_LULL_MIN || 3) * 60000) return "talking";
+    return "";
+  }
+  if (W.__FARMHAND_TEST__) W.__hypnoHold = (mn, what) => hypnoHold(mn, what);
   if (W.__FARMHAND_TEST__) W.__hypnoRest = { rest: (mn) => hypnoRest(mn), resting: (mn) => hypnoResting(mn), away: (mn) => hypnoAway(mn), back: (mn) => hypnoBack(mn) };
   function echsTick(){
     echsHome();
@@ -246,6 +265,7 @@
       if (now - Math.max((r.echs && r.echs.askedAt) || 0, (r.echs && r.echs.underAt) || 0) < CFG.ECHS_OFFER_EVERY_MIN * 60000) continue;
       if (now - (state.lastSpoke.get(mn) || 0) > 20 * 60000) continue;   // away from the keyboard
       if (hypnoResting(mn)) continue;   // (a rest since my last session on them, above)
+      if (hypnoHold(mn, "start")) continue;   // (Dec 8: Not now, never by myself, or mid-conversation)
       if (heldByTrap(mn) || (state.sceneRun && state.sceneRun.has(mn))) continue;
       echsAsk(mn, CFG.BOT_MEMBER, "offer");
       return;   // one at a time

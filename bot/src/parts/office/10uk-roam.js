@@ -169,9 +169,32 @@
     // (Nov 23) and what their Companion needs to keep the rules off the farm, where I can't reach them (homeward.js): how
     // long a pass runs, a permanent contract, the contract's end, the farm's room, who may summon them
     let by = [CFG.BOT_MEMBER]; try { by = by.concat(farmInfo().staff || []); } catch(e){}
-    const snap = L.roomSnapshot && L.roomSnapshot.room;
+    const snap = L.roomSnapshot && L.roomSnapshot.room, props = roamProps();
     return { left: roamLeft(mn), of: roamPasses(mn, x), until: g.until > Date.now() ? g.until : 0, price: perkPrice(mn, CFG.ROAM_PASS_PRICE), safe: (rec(mn).roamSafeUntil || 0) > Date.now(),   // safe: their Companion opens the gate (index.js)
-      mins: roamMins(mn), perm: roamKeptIn(mn), ends: x.until || 0, room: CFG.ROOM_NAME, space: (snap && snap.Space) || "X", by: [...new Set(by)].filter(Number.isInteger).slice(0, 60) };
+      mins: roamMins(mn), perm: roamKeptIn(mn), ends: x.until || 0, room: CFG.ROOM_NAME, space: (snap && snap.Space) || "X", by: [...new Set(by.concat(props))].filter(Number.isInteger).slice(0, 60),
+      props };   // (Dec 8) the proprietors: while I'm away and one of them is on the farm, the gate stays held (homeward.js)
+  }
+  /* (Dec 8, Laynie: "Is there a way to extend our in house summoning, so if the bot is down for whatever reason, If I or
+     Alexia are on, the proprietors, our companions execute the summoning instead?") Their own Companion already keeps
+     each one's time and whistles them home without me. What a proprietor's Companion gets: who's on a summonin'
+     contract (so it can whistle them home with a tap), and each one's own Companion holds the gate while a proprietor is
+     on the farm. Whatever happens meanwhile comes to my books when I'm back (roamSpent). */
+  function roamProps(){
+    const p = new Set((CFG.PROPRIETORS || []).filter(Number.isInteger));
+    try { for (const k of Object.keys(L.people)){ const m = Number(k); if (m !== CFG.BOT_MEMBER && isProprietor(m)) p.add(m); } } catch(e){}
+    return [...p].slice(0, 12);
+  }
+  function roamRoster(){
+    contractsLedger();
+    const now = Date.now(), seen = new Set(), out = [];
+    for (const x of L.contracts){
+      if (x.status !== "signed" || (x.until && x.until <= now) || !(x.rules || []).includes("other.summon") || seen.has(x.mn)) continue;
+      seen.add(x.mn);
+      const g = roamOf(x.mn);
+      out.push({ mn: x.mn, name: plainName(x.mn).slice(0, 30), left: roamLeft(x.mn), until: g && g.until > now ? g.until : 0, perm: roamKeptIn(x.mn) });
+      if (out.length >= 80) break;
+    }
+    return out;
   }
   // their Companion walked them off and back while I couldn't see (homeward.js): a pass it started for them comes off their
   // books, and late back is late back. at: when it happened; started: the Companion started the pass itself (one of
@@ -182,8 +205,10 @@
     if (!at || at > Date.now() || Date.now() - at > 24*3600000 || (g.spent || []).includes(at)) return false;   // (each one once)
     g.spent = (g.spent || []).concat(at).slice(-10);
     const mine = g.wentAt && Math.abs(g.wentAt - at) < 30*60000;   // one I started myself for the same trip
-    if (m && m.started && !mine && roamLeft(mn) > 0){ if (g.used < roamFree(mn)) g.used++; else r.roamPasses = Math.max(0, (r.roamPasses || 0) - 1); }
-    saveLedger(); syncCompanions(true); audit(mn, "ROAM_AWAY", (m && m.late ? "late " : "")+"from their Companion");
+    // (Dec 8) a pass a proprietor gave them while I was away costs them nothin'
+    const gift = m && Number.isInteger(m.gift) && isProprietor(m.gift) ? m.gift : 0;
+    if (m && m.started && !gift && !mine && roamLeft(mn) > 0){ if (g.used < roamFree(mn)) g.used++; else r.roamPasses = Math.max(0, (r.roamPasses || 0) - 1); }
+    saveLedger(); syncCompanions(true); audit(mn, "ROAM_AWAY", (m && m.late ? "late " : "")+"from their Companion"+(gift ? ", a pass from "+gift : ""));
     if (m && m.late) roamPenalty(mn, "was late back from their roam");
     tell(mn, "🧭 Welcome home, sugar. "+(m && m.late ? "You were late, so that's a naughty mark. " : "")+roamLeft(mn)+" pass"+(roamLeft(mn) === 1 ? "" : "es")+" left.");
     return true;

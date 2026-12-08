@@ -19,6 +19,7 @@ const cleanBrand = (b) => W.FarmBrand.clean(b), brandReady = (b) => W.FarmBrand.
 import { makeMsg } from "../../shared/protocol.js";
 import { BOT_MEMBER } from "./config.js";
 import { LS, onAccount } from "./acct.js";   // each account its own (Nov 24)
+import { woNoMess } from "./watchover.js";
 
 const W = window, KEY = "farmhand-messes", MAX = 60;
 // the bot's own account never draws anybody's messes, so it never asks for them or keeps them (Oct 27: every ask made
@@ -98,7 +99,8 @@ const charOf = (mn) => (W.Player && W.Player.MemberNumber === mn ? W.Player : (W
 const againT = new Map();
 function redrawMn(mn, soon) { clearTimeout(againT.get(mn)); againT.set(mn, setTimeout(() => { try { const C = charOf(mn); if (C && typeof W.CharacterLoadCanvas === "function") W.CharacterLoadCanvas(C); } catch (e) { /* fine */ } }, soon || 80)); }
 const redrawMe = () => { if (W.Player) redrawMn(W.Player.MemberNumber); };
-const listFor = (C) => (C === W.Player ? mine : (others.get(C.MemberNumber) || {}).list || []);
+// (Dec 8: somebody you watch over, with "No messes drawn on them": none on your screen. watchover.js)
+const listFor = (C) => (C === W.Player ? mine : woNoMess(C.MemberNumber) ? [] : (others.get(C.MemberNumber) || {}).list || []);
 const brandFor = (C) => (C === W.Player ? myBrand : (others.get(C.MemberNumber) || {}).brand || null);
 // the body's own pictures, loaded once each (for keeping a mess on the skin)
 const imgs = new Map();

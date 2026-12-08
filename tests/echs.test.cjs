@@ -158,7 +158,7 @@ const near=(mn)=>{ const a=chars[0].MapData.Pos, b=chars.find(c=>c.MemberNumber=
   P(600).hypno=true; P(600).echs={askedAt:0}; P(600).hypRest=Date.now()+30*60000; W.__st().echsTickAt=0;
   await say(600,'?stats',400); n=sent.length; W.__echsTick(); await wait(300);
   ok(!hyp(n,600).length, 'resting since her last session on them: her ECHS offer waits');
-  P(600).hypRest=0; W.__st().echsTickAt=0; n=sent.length; W.__echsTick(); await wait(300);
+  P(600).hypRest=0; W.__st().lastSpoke.set(600, Date.now()-5*60000); W.__st().echsTickAt=0; n=sent.length; W.__echsTick(); await wait(300);
   ok(hyp(n,600).some(m=>m.type==='session-attempt'), '...and goes once the rest is over');
   ok(!warns.some(w=>/echs|condition/i.test(w)), 'no errors: '+warns.filter(w=>/echs|condition/i.test(w)).slice(0,2).join(' | '));
   out(fails?'FAIL '+fails:'ALL OK'); process.exit(fails?1:0);

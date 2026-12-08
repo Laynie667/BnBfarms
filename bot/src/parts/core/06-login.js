@@ -166,18 +166,26 @@
      of the books, answers commands and saves over the real books: people "vanish" from the ledger. */
   const INSTANCE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const LOCK_KEY = "bnb_office_lock", LOCK_FRESH_MS = 45000;
+  /* (Dec 8, Laynie: "make sure the bots relog is more robust for the Opera GX browser") THE OFFICE IS HELD FROM THE
+     START, logged in or not. It used to be checked only once a copy was logged in, so a second copy logged in first,
+     knockin' the first one off (the server lets an account in once), and the two kicked each other about. And a copy
+     mid-reconnect didn't keep its hold, so a spare tab took over every time the line went. Now the copy in charge keeps
+     its hold every heartbeat, whatever it's doin', and a copy that isn't in charge never logs in: it stands by. So a
+     second tab of the game left open is a SPARE: if the first one dies (a crash, Opera puttin' it to sleep, a reload that
+     lands on the browser's error page) its hold goes stale in 45 seconds and the spare logs in and runs the farm. */
+  function lockRead(){ try { return JSON.parse(GM_getValue(LOCK_KEY, "null")); } catch(e){ return null; } }
+  function lockLetGo(){ try { const l = lockRead(); if (l && l.id === INSTANCE_ID) GM_setValue(LOCK_KEY, "null"); } catch(e){} }
   function officeCheck(){
-    // wrong account: never run
+    // wrong account: never run (and never hold the office: the spare or the real one needs it)
     let me = 0; try { me = W.Player && W.Player.MemberNumber; } catch(e){}
     if (me && me !== CFG.BOT_MEMBER){
-      if (state.dormant !== "account"){ state.dormant = "account"; warn("This is account "+me+", not the farm bot ("+CFG.BOT_MEMBER+"). The Farmhand Bot script stays off here."); }
+      if (state.dormant !== "account"){ state.dormant = "account"; lockLetGo(); warn("This is account "+me+", not the farm bot ("+CFG.BOT_MEMBER+"). The Farmhand Bot script stays off here."); }
       return false;
     }
     // another copy is in charge: stay quiet
-    let lock = null; try { lock = JSON.parse(GM_getValue(LOCK_KEY, "null")); } catch(e){}
-    const now = Date.now();
+    const lock = lockRead(), now = Date.now();
     if (lock && lock.id !== INSTANCE_ID && now - lock.at < LOCK_FRESH_MS){
-      if (state.dormant !== "copy"){ state.dormant = "copy"; warn("Another copy of the Farmhand Bot is already running the farm (another tab or browser). This one stays quiet."); }
+      if (state.dormant !== "copy"){ state.dormant = "copy"; warn("Another copy of the Farmhand Bot is already running the farm (another tab or browser). This one stands by, and takes over if that one goes quiet."); }
       return false;
     }
     // we're in charge (again): if we were quiet, re-read the books first so nothing newer is lost
@@ -185,6 +193,14 @@
     try { GM_setValue(LOCK_KEY, JSON.stringify({ id: INSTANCE_ID, at: now })); } catch(e){}
     return true;
   }
+  // leavin' (a reload, the tab closed): let go of the office so the page that comes back, or the spare, has it at once
+  try { W.addEventListener("pagehide", () => lockLetGo()); } catch(e){}
+  // a person typin' in the game's login boxes (a key pressed there, or somethin' pasted): tryLogin leaves them be a while
+  const LOGIN_TYPING_MS = 90000;
+  try {
+    const typed = (e) => { try { const id = e && e.target && e.target.id; if (id === "InputName" || id === "InputPassword") state.loginTypedAt = Date.now(); } catch(err){} };
+    for (const ev of ["keydown", "input", "paste"]) W.document.addEventListener(ev, typed, true);
+  } catch(e){}
 
   // On the game's Relog screen (after a disconnect: the game keeps who you were but you're not signed in) the bot
   // isn't logged in either, whatever Player still says (Oct 25, Opera GX: the bot sat there tryin' to join its room).
@@ -217,16 +233,34 @@
   // no login at all, the game said "InvalidNamePassword", and the bot wrote off its own good login as refused. Any
   // fingerprint saved before 0.48.1 may be that mistake, so it's cleared once.)
   if (GM_getValue("bnb_login_bad_fix", "") !== "0.48.1"){ GM_setValue("bnb_login_bad", ""); GM_setValue("bnb_login_bad_fix", "0.48.1"); }
+  // (Dec 8) a refusal isn't for good any more. The server can say no while it's comin' back up, and one "no" kept the farm
+  // shut till somebody logged the bot in by hand. Now the same login is tried again after 10 minutes, then 20, 40, and
+  // every hour after that (slow enough that a wrong one never gets the account locked), and any login that works
+  // clears it. The mark: { p: a fingerprint, never the password; at: when; n: how many in a row }.
+  function loginBad(){
+    const v = GM_getValue("bnb_login_bad", ""); if (!v) return null;
+    try { const o = JSON.parse(v); if (o && typeof o === "object" && o.p) return o; } catch(e){}
+    return { p: String(v), at: 0, n: 1 };   // (a mark from before Dec 8: just the fingerprint)
+  }
+  const loginBadWait = (b) => Math.min(60, 10 * Math.pow(2, Math.max(0, ((b && b.n) || 1) - 1))) * 60000;
+  function loginWorked(){ if (GM_getValue("bnb_login_bad", "")) GM_setValue("bnb_login_bad", ""); }
   function loginRefused(){
     const { user, pass } = getCreds();
     if (!user || !pass || !state.loginSent || Date.now() - state.lastLoginAttempt > 20000) return;   // only a reply to the bot's own try, with the login really in it, counts
-    GM_setValue("bnb_login_bad", credPrint(user, pass));
-    warn("The game refused the saved login (wrong name or password). The bot won't try it again; log in by hand, or save the right one in the Tampermonkey menu.");
+    const print = credPrint(user, pass), was = loginBad(), b = { p: print, at: Date.now(), n: was && was.p === print ? (was.n || 1) + 1 : 1 };
+    GM_setValue("bnb_login_bad", JSON.stringify(b));
+    warn("The game refused the saved login (wrong name or password, or the server's not right yet). Tryin' it again in "+Math.round(loginBadWait(b)/60000)+" minutes; log in by hand, or save the right one in the Tampermonkey menu, any time.");
   }
   function tryLogin(){
     const { user, pass } = getCreds();
     if (!user || !pass){ setBadge("no login saved — click me","#ff9b9b"); return; }
-    if (GM_getValue("bnb_login_bad", "") === credPrint(user, pass)){ setBadge("saved login refused — log in by hand, or fix it in the Tampermonkey menu","#ff9b9b"); return; }
+    const bad = loginBad();
+    if (bad && bad.p === credPrint(user, pass) && Date.now() - (bad.at || 0) < loginBadWait(bad)){
+      const at = new Date((bad.at || 0) + loginBadWait(bad)), hm = String(at.getHours()).padStart(2, "0")+":"+String(at.getMinutes()).padStart(2, "0");
+      setBadge("saved login refused: tryin' again at "+hm+" (or log in by hand)","#ff9b9b"); return;
+    }
+    // a copy that isn't in charge never logs in: it would knock the one that is off (Dec 8, officeCheck)
+    { const l = lockRead(); if (l && l.id !== INSTANCE_ID && Date.now() - l.at < LOCK_FRESH_MS){ setBadge("spare: standin' by","#ffc49b"); return; } }
     const now = Date.now();
     // the bot's account was opened somewhere else: they get a few minutes before it's taken back (06b-relog.js)
     if (state.dupUntil > now){ setBadge("the bot's account was opened somewhere else: takin' it back in "+Math.ceil((state.dupUntil-now)/60000)+" min","#ffc49b"); return; }
@@ -234,11 +268,11 @@
     // not one the server threw off (R134 closes that one for good): the bot opens it again (06b-relog.js)
     if (!serverUp()){ if (!reopen()) setBadge("waitin' for the server to come back…","#ffc49b"); return; }
     if (now - state.lastLoginAttempt < (state.loginTried >= 3 ? 120000 : 15000)) return;   // after three tries, every two minutes
-    try {
-      // somebody's typin' in the login boxes: leave them be
-      const a = W.document.activeElement;
-      if (a && (a.id === "InputName" || a.id === "InputPassword")){ setBadge("waitin' while somebody logs in…"); return; }
-    } catch(e){}
+    // somebody's typin' in the login boxes: leave them be. (Dec 8, Laynie: "usually, when i come home and she is down, her
+    // tab is on BC's login page". The game puts the cursor in the name box by itself when that page loads, and the bot
+    // took a cursor sittin' there for somebody typin': after every watchdog reload it waited, for hours, for nobody.
+    // Now only keys really pressed in those boxes in the last LOGIN_TYPING_MS count.)
+    if (now - (state.loginTypedAt || 0) < LOGIN_TYPING_MS){ setBadge("waitin' while somebody logs in…"); return; }
     state.lastLoginAttempt = now; state.loginTried++; state.loginSent = false;
     const relog = (() => { try { return W.CurrentScreen === "Relog"; } catch(e){ return false; } })();
     const name = relog && W.Player && W.Player.AccountName ? W.Player.AccountName : user;

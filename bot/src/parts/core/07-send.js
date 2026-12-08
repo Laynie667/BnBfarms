@@ -58,12 +58,40 @@
     if (!broken && state.dupUntil > Date.now()) return;   // somebody else has the bot's account for a few minutes
     const stale = Date.now() - state.lastHealthy;
     if (stale > CFG.WATCHDOG_MIN*60000){
-      state.reloading = Date.now();
-      warn("WATCHDOG: unhealthy for "+Math.round(stale/60000)+" min. Reloading.");
-      setBadge("watchdog reload…","#ff9b9b");
-      try { for (const p of CFG.PROPRIETORS) beep(p, "⚠️ Oops, the farm office tripped over its own boots. Reloadin' now, back in a jiffy!"); } catch(e){}
-      later(()=>{ leaveQuietly(); try { W.location.reload(); } catch(e){} }, 3000);   // (nothin' may ask "leave the club?" on the way)
+      // (Dec 8) look before reloadin': once a minute, does the game's page answer?
+      if (state.pageLookAt && Date.now() - state.pageLookAt < 55000) return;
+      state.pageLookAt = Date.now();
+      pageAnswers().then((up) => {
+        if (state.reloading) return;
+        if (!up){
+          if (!state.pageDownSaid){ state.pageDownSaid = true; warn("WATCHDOG: unhealthy for "+Math.round(stale/60000)+" min, but the game's page isn't answering. A reload now would land on the browser's own error page, where nothin' runs, so I'm waitin' for it."); }
+          setBadge("waitin' for the game's page to answer…","#ffc49b");
+          return;
+        }
+        state.pageDownSaid = false;
+        state.reloading = Date.now();
+        warn("WATCHDOG: unhealthy for "+Math.round(stale/60000)+" min. Reloading.");
+        setBadge("watchdog reload…","#ff9b9b");
+        try { for (const p of CFG.PROPRIETORS) beep(p, "⚠️ Oops, the farm office tripped over its own boots. Reloadin' now, back in a jiffy!"); } catch(e){}
+        later(()=>{ leaveQuietly(); lockLetGo(); try { W.location.reload(); } catch(e){} }, 3000);   // (nothin' may ask "leave the club?" on the way)
+      });
     }
+  }
+  // (Dec 8, Laynie: "make sure the bots relog is more robust for the Opera GX browser") CAN THE GAME'S PAGE BE HAD RIGHT
+  // NOW? The farm girl's own records: three times in a week the line went, the watchdog reloaded ten minutes on, and the
+  // farm stayed shut 4 to 9 hours till Laynie came back to her PC. A reload while the page can't be reached lands on the
+  // browser's own "can't reach this page", where no script runs, and Opera only tries that again when somebody looks at
+  // the tab. So the watchdog asks for the page first and only reloads once it answers. Nothin' to ask with: yes.
+  function pageAnswers(){
+    try { if (W.navigator && W.navigator.onLine === false) return Promise.resolve(false); } catch(e){}
+    if (typeof W.fetch !== "function") return Promise.resolve(true);
+    let url = ""; try { url = String((W.location && W.location.href) || "").split("#")[0]; } catch(e){}
+    if (!/^https?:/i.test(url)) return Promise.resolve(true);
+    let ac = null; try { ac = new AbortController(); } catch(e){}
+    const t = setTimeout(() => { try { if (ac) ac.abort(); } catch(e){} }, 20000);
+    return Promise.resolve().then(() => W.fetch(url, { cache: "no-store", credentials: "same-origin", signal: ac ? ac.signal : undefined }))
+      .then((r) => !!r && r.status >= 200 && r.status < 400, () => false)
+      .then((up) => { clearTimeout(t); return up; });
   }
 
   // Browsers slow down normal timers in a background tab (down to once a MINUTE after
@@ -71,6 +99,7 @@
   // Worker don't get slowed, so every delay in the script runs through here.
   const wTimers = new Map(); let wSeq = 0;
   function later(fn, ms){
+    { const u = state.useNow; if (u){ const f0 = fn; fn = () => useWith(u.on, u.by, u.what, f0); } }   // (Dec 8) a line said later still carries its tag (useWith below)
     if (!state.worker) return setTimeout(fn, ms);
     const id = ++wSeq; wTimers.set(id, { fn, every:false });
     state.worker.postMessage({ set:id, ms:Math.max(0, ms|0), every:false });
@@ -175,7 +204,32 @@
   const noSnap = (s) => String(s).replace(/\b(snap)(s)\b/gi, "$1⁠$2");
   function enqueue(m, urgent){
     if (m && (m.Type === "Emote" || m.Type === "Chat") && typeof m.Content === "string") m = Object.assign({}, m, { Content: m.Type === "Emote" ? noSnap(inCharacter(m.Content)) : inCharacter(m.Content) });
+    if (m && state.useNow) m = useMarkMsg(m);
     send("ChatRoomChat", m, urgent);
+  }
+  /* SEE NO EVIL, HEAR NO EVIL (Dec 8, Laynie for Alexia: "seeing other users use me, impregnate me"). While the farm's
+     busy with somebody bein' bred, seeded, carryin', birthin', leakin', milked or messed on by somebody else (useWith),
+     every line it says carries an invisible tag (shared/usetag.js): who it's about, who did it, what. It rides along
+     however the line goes out, and a line said later in the same goings-on carries it too (later() above). Somebody
+     watchin' over them keeps those lines off their own screen (the Companion's watchover.js). It never changes what
+     the farm does to anybody, and nobody else sees a thing. The tags go on in 10y2d-use-tags.js. */
+  function useWith(on, by, what, fn){
+    const was = state.useNow;
+    on = Number(on) || 0;
+    state.useNow = on > 0 ? { on, by: [...new Set([].concat(by || []).map(Number).filter(b => b > 0 && b !== on))], what: String(what || "use") } : was;
+    try { return fn(); } finally { state.useNow = was; }
+  }
+  function useMark(t){
+    const u = state.useNow;
+    if (!u || typeof t !== "string" || !t || hasUseTag(t)) return t;
+    return t + useTag(u.on, u.by, u.what);
+  }
+  function useMarkMsg(m){
+    if ((m.Type === "Emote" || m.Type === "Chat" || m.Type === "Whisper") && typeof m.Content === "string") return Object.assign({}, m, { Content: useMark(m.Content) });
+    const d = m.Type === "Hidden" && m.Content === FARM_MSG ? m.Dictionary : null;
+    if (d && typeof d === "object" && !Array.isArray(d) && typeof d.text === "string" && /^(relay|roomline|roomlines|notice|reply)$/.test(d.type))
+      return Object.assign({}, m, { Dictionary: Object.assign({}, d, { text: useMark(d.text) }) });
+    return m;
   }
   // spoken out loud: only heard in hearing range of me on a map, so I step over to whoever it's about
   // somebody who just walked in isn't on the map for a moment; hold their line till they are (up to ~10 s),
@@ -349,6 +403,7 @@
   // ask their Companion to post it; if it can't (switched off, an owner rule blocks emotes, too many at once),
   // it says so and the line goes out privately to the people near them instead
   function relayEmote(mn, text, subject){
+    text = useMark(text);   // (kept tagged for if it comes back refused)
     state.relays = state.relays || new Map();
     const id = ++companionSeq;
     state.relays.set(id, { text, subject: subject || mn, at: Date.now() });
@@ -438,6 +493,7 @@
   // the first of these people who isn't here, or null when everybody is
   function missing(...mns){ return mns.find(m => m && !onMap(m)) || null; }
   function whisper(target,text,urgent,plain){
+    text = useMark(text);   // (a beep or a held letter keeps its tag too)
     if (!plain && hasCompanion(target)){ toCompanion(target, text, "notice", urgent); return; }
     if (target === CFG.BOT_MEMBER){ selfLine(text); return; }   // a whisper to itself would never arrive
     // the server only delivers a whisper to someone in this room; anyone else gets a beep (or the summary later)
@@ -580,6 +636,7 @@
     }
   }
   function beep(mn,msg,urgent){
+    msg = useMark(msg);
     if (mn === CFG.BOT_MEMBER && !hasCompanion(mn)){ selfLine(msg); return; }
     if (hasCompanion(mn)){
       toCompanion(mn, msg, "notice", urgent);

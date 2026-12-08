@@ -10,7 +10,7 @@
 import { h, card, title, muted, btn, toggle, chip } from "../dom.js";
 import { guidesTab } from "./common.js";
 import { SWITCH_INFO, farmSwitches, trapThemesCard, drawnBodyCard, extraSwitches } from "./livestock.js";
-import { drawnBodyState, drawnBodyBelly } from "../drawnbody.js";
+import { drawnBodyState, drawnBodyBelly, drawnBodyRecheck } from "../drawnbody.js";
 import { localSaveState, localSavePick, localSaveReconnect, localSaveNow, localSaveLoad } from "../localsave.js";
 import { memlogText } from "../memlog.js";
 import { VERSION } from "../version.js";
@@ -189,6 +189,7 @@ function tranceCard(ctx) {
   const held = hangons().map((x) => HANG[x.effect] + " (" + Math.max(1, Math.round((x.until - Date.now()) / 60000)) + " min)").concat(visorHolds()).concat(beliefsHeld().map((b) => "“" + b + "”"));
   return card(title("🌀 The farm's trance"), muted(t.text),
     held.length ? muted("Holdin' on to you: " + held.join(", ") + ". Your safeword ends them.") : null,
+    tranceWhen(ctx),
     ctx.s.onBooks ? h("div", null, muted("When a trigger puts you down low:"), btn("Kneelin'", () => ctx.send("lowpose kneel")), btn("All fours", () => ctx.send("lowpose fours"))) : null,
     pref(ctx, "calmLook", "Calm trance look", "The haze holds still, the spiral doesn't turn, no rings and no shudder when you cum."),
     prefNot(ctx, "noPull", "The farm's pull through the day", "With ?hypno on: now and then a breath of haze, a whisper in the farm's voice, a blurred line or a slow turn of spiral, and it builds. Triggers, sessions and milkin's feed it; time away drains it. Built all the way up, you drop under on your own and the farm takes you down. Never while a trap, a scene or ?quiet has you, or you're away from the keys."),
@@ -200,6 +201,52 @@ function tranceCard(ctx) {
     pref(ctx, "farmBeats", "Farm beats (headphones)", "Without LSCG's hypnosis: a soft binaural beat that follows the session, alpha down through theta to delta. With LSCG, its own beats switch decides."),
     ctx.prefs.farmBeats ? h("div", null, muted("How loud:"), [10, 15, 25, 40].map((v) => h("button", { type: "button", class: "fhc-pill" + (vol === v ? " on" : ""), onclick: () => ctx.setPref("farmBeatsVol", v) }, v + "%"))) : null,
     tranceSoundBits(ctx));
+}
+// (Dec 8, Laynie: "I think the hypno needs to be broken down into more toggles as well, I love having it on, but it tries
+// to start up sessions way to often, and blurs messages to me and makes them hard to read in the middle of conversations")
+// when the farm may come for you, and how much of the room it takes (trance.js, the bot's hypnoHold)
+export const OFTEN = [["never", "Never by itself", "The farm never takes you down on its own. A trigger, a trap, your herd leader, a proprietor or ?hyp me still can."],
+  ["rarely", "Rarely", "After any session, it leaves you be four to six hours before it comes for you by itself."],
+  ["sometimes", "Sometimes", "Two to three hours between."],
+  ["often", "Often", "Half an hour to an hour between, the way it's always been."]];
+const clockOf = (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const mornin = () => { const d = new Date(); d.setHours(8, 0, 0, 0); if (d.getTime() <= Date.now() + 60 * 60000) d.setDate(d.getDate() + 1); return Math.min(d.getTime(), Date.now() + 24 * 3600000); };
+function tranceWhen(ctx) {
+  const P = ctx.prefs, now = Date.now(), snooze = Number(P.hypSnooze) || 0, often = OFTEN.some((o) => o[0] === P.hypOften) ? P.hypOften : "often";
+  const pill = (on, label, set, tip) => h("button", { type: "button", class: "fhc-pill" + (on ? " on" : ""), title: tip || null, onclick: set }, label);
+  const mode = P.hearMode === "faint" || P.hearMode === "off" ? P.hearMode : "blur";
+  const clear = Array.isArray(P.hearClear) ? P.hearClear.map(Number).filter((x) => Number.isInteger(x) && x > 0) : [];
+  const nameOf = (mn) => { const c = (window.ChatRoomCharacter || []).find((x) => x && x.MemberNumber === mn); return c ? String(c.Nickname || c.Name) + " (" + mn + ")" : String(mn); };
+  const addClear = () => {
+    const raw = String(ctx.ui.hearAdd || "").trim(); if (!raw) return;
+    let mn = parseInt(raw, 10);
+    if (!(mn > 0)) { const c = (window.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name].some((n) => n && String(n).toLowerCase() === raw.toLowerCase())); mn = c ? c.MemberNumber : 0; }
+    if (!(mn > 0)) { ctx.setUi({ hearAddBad: true }); return; }
+    ctx.setPref("hearClear", Array.from(new Set(clear.concat(mn))).slice(0, 30)); ctx.setUi({ hearAdd: "", hearAddBad: false });
+  };
+  return h("div", { class: "fhc-box", style: { padding: "8px", marginTop: "6px" } },
+    h("div", { class: "fhc-sh" }, "When the farm comes for you"),
+    snooze > now
+      ? h("div", null, chip("Not now, till " + clockOf(snooze), "acc"), btn("Back on", () => ctx.setPref("hypSnooze", 0)))
+      : h("div", null, muted("Not now: no nudges, no sessions it starts by itself, no hijacked words, nobody's chat blurred."),
+        btn("Not now: an hour", () => ctx.setPref("hypSnooze", now + 60 * 60000)), btn("Three hours", () => ctx.setPref("hypSnooze", now + 3 * 3600000)), btn("Till mornin'", () => ctx.setPref("hypSnooze", mornin()))),
+    h("div", null, muted("How often it takes you down by itself:"), OFTEN.map(([v, l, tip]) => pill(often === v, l, () => ctx.setPref("hypOften", v), tip))),
+    muted((OFTEN.find((o) => o[0] === often) || OFTEN[3])[2]),
+    prefNot(ctx, "noLull", "Never mid-conversation", "If you've said anythin' in the last few minutes, the farm waits for a lull before it nudges you or takes you down. Triggers somebody says still land."),
+    h("div", { class: "fhc-sh", style: { marginTop: "8px" } }, "How much of the room it takes"),
+    h("div", null, muted("While you're under, everybody else's chat goes:"),
+      pill(mode === "blur", "Blurred", () => ctx.setPref("hearMode", "blur"), "faint and blurred, the way it's been"),
+      pill(mode === "faint", "Faint", () => ctx.setPref("hearMode", "faint"), "dimmed, but you can still read it"),
+      pill(mode === "off", "Clear", () => ctx.setPref("hearMode", "off"), "nobody's chat changes")),
+    mode !== "off" ? pref(ctx, "hearUnderOnly", "Only while I'm under", "Not for the few minutes after a trigger, nor while a hang-on has your hearin'.") : null,
+    mode !== "off" ? prefNot(ctx, "hearWhispersBlur", "Whispers to me stay clear", "Somebody whisperin' to you is never blurred.") : null,
+    mode !== "off" ? h("div", null, muted("Always clear, whoever's talkin' (the farm, your herd leader and whoever set you off always are):"),
+      clear.length ? h("div", { class: "fhc-chips" }, clear.map((mn) => h("button", { type: "button", class: "fhc-pill on", title: "take them off the list", onclick: () => ctx.setPref("hearClear", clear.filter((x) => x !== mn)) }, nameOf(mn) + " ✕"))) : null,
+      h("div", null, h("input", { class: "fhc-in", style: { width: "180px" }, placeholder: "a name here, or a member number", value: ctx.ui.hearAdd || "", oninput: (e) => ctx.setUi({ hearAdd: e.target.value, hearAddBad: false }, true), onkeydown: (e) => { if (e.key === "Enter") addClear(); } }), btn("Add", addClear)),
+      ctx.ui.hearAddBad ? muted("Nobody by that name in the room. A member number works from anywhere.") : null) : null,
+    prefNot(ctx, "noBlurLine", "A line goes blurry now and then", "One of the farm's little nudges: somebody's last line goes soft for a while. Off: a breath of haze instead."),
+    prefNot(ctx, "noNudgeVoice", "Whispers in the farm's voice", "The nudges that come as a [Voice] line in your chat."),
+    prefNot(ctx, "noNameBlur", "Names gone fuzzy", "When a session leaves that hangin' on to you, everybody's name in the chat blurs."));
 }
 // (Dec 1, from what Hypno Reverie does, Laynie's picks: "the background sounds and music would be cool", "like the bell",
 // "a color blind mode (as individual user preference)") trance sounds (hypsound.js) and colour-blind mode (cbmode.js)
@@ -233,7 +280,47 @@ function messagesPage(ctx) {
       muted(s.intensity === "tender" ? "Softer words, and the traps lean mild." : s.intensity === "filthy" ? "Dirtier words, and the traps lean brutal." : "As written."),
       muted("It calls you: " + (((s.words || {}).call || []).join(", ") || "whatever comes to mind") + " · never: " + (((s.words || {}).never || []).join(", ") || "nothin' ruled out")),
       h("div", null, btn("Names I love…", () => ctx.fillBox("callme ")), btn("Never call me…", () => ctx.fillBox("nevercall ")))) : null,
+    watchCard(ctx),
   ];
+}
+// WATCHIN' OVER SOMEONE (Dec 8, Laynie for Alexia: "hear no evil", "speak no evil"; "see no evil should also have the
+// option to get no messages about it at all"; "the her people list is a good idea"). Only this screen: watchover.js.
+function watchCard(ctx) {
+  const P = ctx.prefs, me = (window.Player && window.Player.MemberNumber) || 0, who = Number(P.woWho) > 0 && Number(P.woWho) !== me ? Number(P.woWho) : 0;
+  const pill = (on, label, set, tip) => h("button", { type: "button", class: "fhc-pill" + (on ? " on" : ""), title: tip || null, onclick: set }, label);
+  const nameOf = (mn) => { const c = (window.ChatRoomCharacter || []).find((x) => x && x.MemberNumber === mn); return c ? String(c.Nickname || c.Name) + " (" + mn + ")" : String(mn); };
+  const find = (raw) => {
+    raw = String(raw || "").trim(); let mn = parseInt(raw, 10);
+    if (!(mn > 0)) { const c = (window.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name].some((n) => n && String(n).toLowerCase() === raw.toLowerCase())); mn = c ? c.MemberNumber : 0; }
+    return mn > 0 ? mn : 0;
+  };
+  const redraw = () => { try { const C = (window.ChatRoomCharacter || []).find((x) => x && x.MemberNumber === who); if (C && typeof window.CharacterLoadCanvas === "function") window.CharacterLoadCanvas(C); drawnBodyRecheck(who); } catch (e) { /* fine */ } };
+  const people = Array.isArray(P.woPeople) ? P.woPeople.map(Number).filter((x) => Number.isInteger(x) && x > 0) : [];
+  const setWho = () => { const mn = find(ctx.ui.woAdd); if (!mn || mn === me) { ctx.setUi({ woBad: true }); return; } ctx.setPref("woWho", mn); ctx.setUi({ woAdd: "", woBad: false }); };
+  const addPerson = () => { const mn = find(ctx.ui.woPAdd); if (!mn || mn === who) { ctx.setUi({ woPBad: true }); return; } ctx.setPref("woPeople", Array.from(new Set(people.concat(mn))).slice(0, 30)); ctx.setUi({ woPAdd: "", woPBad: false }); };
+  const box = (key, ph, go) => h("div", null, h("input", { class: "fhc-in", style: { width: "180px" }, placeholder: ph, value: ctx.ui[key] || "", oninput: (e) => ctx.setUi({ [key]: e.target.value, woBad: false, woPBad: false }, true), onkeydown: (e) => { if (e.key === "Enter") go(); } }), btn(key === "woAdd" ? "Watch over them" : "Add", go));
+  const either = P.woSee || P.woHear;
+  return card(title("🙈 Watchin' over someone"),
+    muted("For somebody you love who gets used and bred on the farm, when seein' all of it is a lot. Only on your screen: nothin' changes for them or anybody else, nobody's told, and nobody's ever stopped from a thing."),
+    who ? h("div", null, chip("Watchin' over " + nameOf(who), "acc"), btn("Stop", () => ctx.setPref("woWho", 0)))
+      : box("woAdd", "their name here, or a member number", setWho),
+    !who && ctx.ui.woBad ? muted("Nobody by that name in the room (and never yourself). A member number works from anywhere.") : null,
+    who ? pref(ctx, "woSee", "🙈 See no evil", "Other folks' hands on them, and theirs on other folks: the game's touches, what's put on or taken off them, and typed lines with the bedroom in them. Kept off your screen.") : null,
+    who && P.woSee ? h("div", null, muted("Which:"),
+      pill(!P.woSeeAll, "The bedroom stuff", () => ctx.setPref("woSeeAll", false), "touches where it counts (and any kissin', lickin', suckin' or fuckin'), and what goes on or off down there and on the chest"),
+      pill(!!P.woSeeAll, "Anything done to them", () => ctx.setPref("woSeeAll", true), "every touch and every bit of gear, by anybody who isn't theirs")) : null,
+    who ? pref(ctx, "woHear", "🙉 Hear no evil", "The farm's lines about them bein' bred, seeded, leakin', carryin', birthin' or milked by anybody else. Beeps and whispers to you about it too.") : null,
+    who && either ? toggle("The farm's own traps and beasts on them too", "Off: only what other folks do. The milkin' machines always show.", !P.woNoFarm, () => ctx.setPref("woNoFarm", !P.woNoFarm)) : null,
+    who && either ? h("div", null, muted("Where a line's kept off your screen:"),
+      pill(P.woShow !== "none", "A little grey line", () => ctx.setPref("woShow", ""), "🙈 3 lines kept off your screen"),
+      pill(P.woShow === "none", "Nothin' at all", () => ctx.setPref("woShow", "none"), "no sign there was anythin'")) : null,
+    who ? pref(ctx, "woSpeak", "🙊 Speak no evil", "The farm never names who knocked them up to you: \"somebody\" where the sire's name would be.") : null,
+    who ? h("div", null, muted("Their people: always shown with them, whatever they're doin' (you always are):"),
+      people.length ? h("div", { class: "fhc-chips" }, people.map((mn) => h("button", { type: "button", class: "fhc-pill on", title: "take them off the list", onclick: () => ctx.setPref("woPeople", people.filter((x) => x !== mn)) }, nameOf(mn) + " ✕"))) : null,
+      box("woPAdd", "a name here, or a member number", addPerson),
+      ctx.ui.woPBad ? muted("Nobody by that name in the room. A member number works from anywhere.") : null) : null,
+    who ? pref(ctx, "woNoMess", "No messes drawn on them", "The farm's drawn messes, on your screen. The game's own splatter pieces still show.", redraw) : null,
+    who ? pref(ctx, "woFlatBelly", "Their belly as it was before they caught", "The farm's belly for them, drawn flat on your screen. A belly they picked for themselves stays as it is.", redraw) : null);
 }
 
 function privacyPage(ctx) {

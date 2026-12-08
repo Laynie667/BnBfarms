@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Conditioning
 // @namespace    bnbfarm
-// @version      2.11.0
+// @version      2.12.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -2784,6 +2784,7 @@ wake: any
   function compel(mn, when, by) {
     const r = api.rec(mn);
     if (!r || !r.hypno || !api.char(mn) || !api.hasCompanion || !api.hasCompanion(mn) || running.has(mn) || held(mn) || when !== "wake" && when !== "cum" && idle(mn)) return false;
+    if (hold(mn, "nudge") === "snooze") return false;
     const now = Date.now(), list2 = Object.values(plantedOf(mn)).filter((x) => isComp(x) && x.when === when && (!x.until || x.until > now));
     let fired = false;
     for (const x of list2) {
@@ -2818,7 +2819,14 @@ wake: any
   }
   var idle = (mn) => !!(api.idleMin && api.idleMin(mn) > PULL.IDLE_MIN);
   var held = (mn) => !!(api.busy && api.busy(mn));
-  var pullFree = (mn) => pullOn(mn) && !!api.char(mn) && !running.has(mn) && !held(mn) && !idle(mn);
+  var hold = (mn, what) => {
+    try {
+      return api.hypnoHold ? api.hypnoHold(mn, what) || "" : "";
+    } catch (e) {
+      return "";
+    }
+  };
+  var pullFree = (mn) => pullOn(mn) && !!api.char(mn) && !running.has(mn) && !held(mn) && !idle(mn) && !hold(mn, "nudge");
   function asideLines(mn, kind, n) {
     const who = { level: me(mn).max, species: speciesKey(mn), wears: wearsOf(mn), tone: tonesOf(mn) }, b = bodyOf(api, mn), out = [];
     for (const blk of lib().blocks) {
@@ -2923,7 +2931,7 @@ wake: any
     }
   };
   function collect(mn) {
-    if (!pullFree(mn) || resting(mn)) return;
+    if (!pullFree(mn) || resting(mn) || hold(mn, "start")) return;
     const p = pullOf(mn), now = Date.now();
     if (p.collectedAt && now - p.collectedAt < 10 * 6e4) return;
     p.collectedAt = now;
@@ -3249,7 +3257,7 @@ wake: any
   connect({
     name: "conditioning",
     label: "Conditioning",
-    version: "2.11.0",
+    version: "2.12.0",
     // (its addon.json's, put in by the build)
     guide: "Guided trance sessions in the farm's voice, put together from the farm's trance library (inductions, deepeners, suggestions, triggers, wakes). Needs ?hypno on; ?depth fun|deep|nhl sets the deepest you allow. Your herd leader runs them with ?hyp <who> [level] [session <name>] [say <their own words>], or take yourself under with ?hyp me. With LSCG (its hypnosis on, and the farm let in under LSCG settings \u2192 Extensions \u2192 B&B Farm): you go under LSCG's own trance in the farm's name, its beats play if you turned them on, and a session's triggers go into your LSCG as its own suggestions (tick Allow suggestions). Without LSCG, the farm's own trance and triggers. ?lowpose kneel|fours picks the pose a trigger puts you in. ?planted shows what the farm planted; ?planted remove <name> takes one out. With ECHS: ?hypnotize me (or ?hyp <who> [level] echs). Sessions count toward conditioning tiers (3, 7, 15, 30). ?wake or ?safe ends one at once. The farm's pull: with ?hypno on and the Companion, it builds through the day (a haze, a whisper, a blurred line); triggers, sessions and milkin's feed it, time away drains it. From 60 your words start slippin', and at 100 you drop under and the farm takes you down. Your Companion's trance settings switch it, and the slippin', off. LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked).",
     setup(a) {

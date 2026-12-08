@@ -84,5 +84,51 @@ let fails = 0; const ok = (c, msg) => { out(msg + ' -> ' + (c ? 'true' : 'false'
   // busy in the wardrobe: it waits for them
   window.CurrentScreen = 'Appearance'; window.ChatRoomData = null; H.homeKeep(state({ left: 0 })); H.homeReset(); said.length = 0; H.homeTick();
   ok(!H.homeState().countdown, 'busy in the wardrobe: it waits for them to finish');
+
+  // ── Dec 8: the farm girl's away, and a proprietor stands in (Laynie: "If I or Alexia are on, the proprietors, our
+  // companions execute the summoning instead") ──
+  const props = { props: [221397, 232922], by: [260239, 900, 221397, 232922] };
+  room('B&B Farm'); window.ChatRoomCharacter = [{ MemberNumber: 500 }]; H.homeReset();
+  H.homeKeep(state(Object.assign({ left: 1 }, props)));
+  ok(H.homeGate(false) === 'open' && !H.homeHeld(), 'the farm girl\'s away and no proprietor\'s on the farm: the gate\'s open');
+  window.ChatRoomCharacter = [{ MemberNumber: 500 }, { MemberNumber: 232922 }];
+  ok(H.homeHeld() && H.homeGate(false) === 'start', 'Alexia\'s on the farm: she holds the gate, and a pass is what opens it');
+  said.length = 0;
+  ok(H.homeStartHere() && H.homeState().h.left === 0 && H.homeState().h.until > now() + 55 * 60000 && /a proprietor's holdin' the gate/.test(all()), '...walkin\' out starts the pass right here, an hour, and they\'re told');
+  ok(H.homeGate(false) === 'open', '...and the gate\'s open for them while it runs');
+  let hh = H.homeState().h; hh.until = now() - 1000; ls['fhc-home@500'] = JSON.stringify(hh); H.homeTick();
+  ok(H.homeGate(false) === 'shut' && !H.homeState().h.spentFor, 'back on the farm, the pass used up, none left: the gate\'s shut (and the next trip can start a pass of its own)');
+  // a pass from a proprietor: only from one of them, and it costs nothin' on the farm girl's books
+  ok(!H.homeBeep({ MemberNumber: 777, MemberName: 'Stranger', Message: 'farm-pass · Stranger gave you a roam pass.' }) && H.homeState().h.left === 0, 'a "pass" from anybody else: nothin\'');
+  said.length = 0;
+  ok(H.homeBeep({ MemberNumber: 221397, MemberName: 'Laynie', Message: 'farm-pass · Laynie gave you a roam pass.' }) && H.homeState().h.left === 1 && /Laynie gave you a roam pass/.test(all()), 'Laynie gives a pass: it\'s theirs, and they\'re told');
+  H.homeStartHere();
+  ok(H.homeState().h.local && H.homeState().h.local.gift === 221397, '...used, the farm girl hears it was a gift (it costs them nothin\')');
+  const passes = [H.homeLocalPass(), H.homeLocalPass(), H.homeLocalPass()];
+  ok(passes[0] && passes[0].started && !passes[0].gift && passes[1] && passes[1].gift === 221397 && !passes[2], 'two passes spent while she was away: both go to her books, oldest first, once each');
+  H.homeKeep(state(Object.assign({ left: 0 }, props)));
+  // her state comes back with a given pass unused: it stays theirs
+  H.homeBeep({ MemberNumber: 232922, MemberName: 'Alexia', Message: 'farm-pass · Alexia gave you a roam pass.' });
+  H.homeKeep(state(Object.assign({ left: 2 }, props)));
+  ok(H.homeState().h.left === 3, 'a pass given while she was away and not used yet stays on top of her count');
+  // ── the farm shut (nobody on it): never pulled out of where they are ──
+  let search = []; window.ServerRoomSearch = async (q, o) => { moves.push('find ' + q + ' ' + o.Space + (o.FullRooms ? ' full' : '')); return { value: search, error: null }; };
+  room('Somewhere Else'); H.homeKeep({}); H.homeKeep(state(Object.assign({ left: 0 }, props))); H.homeReset(); said.length = 0; pops.length = 0; moves.length = 0;
+  H.homeTick(); await wait(50);
+  ok(moves.join(',') === 'find B&B Farm X full' && !H.homeState().countdown && /The farm's shut right now/.test(all()), 'the farm\'s not there: no whistle, nobody pulled out of their room, they\'re told it\'s shut');
+  said.length = 0; H.homeTick(); await wait(50); H.homeTick();
+  ok(!H.homeState().countdown && !said.length && moves.length === 1, '...and left be for a while (no askin\' every five seconds)');
+  hh = H.homeState().h; hh.closedUntil = now() - 1; ls['fhc-home@500'] = JSON.stringify(hh);
+  search = [{ Name: 'B&B Farm' }]; moves.length = 0; H.homeTick(); await wait(50); H.homeTick();
+  ok(H.homeState().countdown && /without a roam pass/.test(all()), 'open again: the whistle as ever');
+  await wait(1500);
+  ok(moves.join(',') === 'find B&B Farm X full,find B&B Farm X full,leave,search X,join B&B Farm', '...it looks once more before it pulls them out, then home');
+  // the room went between the look and the join: no farm to go to, and they're told so
+  room('Somewhere Else'); H.homeKeep(state(Object.assign({ left: 0 }, props))); H.homeReset(); search = []; said.length = 0; moves.length = 0;
+  delete window.ServerRoomSearch; joinAnswer = 'CannotFindRoom';
+  window.CurrentScreen = 'MainHall'; window.ChatRoomData = null;
+  await H.walkHome(H.homeState().h);
+  ok(H.homeState().h.closedUntil > now() && /The farm's shut/.test(all()), 'the join says there\'s no such room: the farm\'s shut, and it waits');
+  joinAnswer = null;
   out(fails ? 'FAIL ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

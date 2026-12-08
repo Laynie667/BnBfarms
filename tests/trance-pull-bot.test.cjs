@@ -105,6 +105,12 @@ Good {animal}s don't need to think, {name}.
   ok(!hyp(k,500,'nudge').length, 'away from the keys (they haven\'t said a thing): no nudges');
   const chat=async(mn,t)=>{ handlers.ChatRoomMessage({Sender:mn,Type:'Chat',Content:t}); await wait(300); };
   await chat(500,'mm, the barn\'s warm today');
+  // (Dec 8, Laynie: "it tries to start up sessions way to often, and blurs messages to me... in the middle of
+  // conversations") just said somethin': mid-conversation, the farm waits for a lull
+  pull().next=Date.now()-1; k=sent.length; P.tick(); await wait(300);
+  ok(!hyp(k,500,'nudge').length && W.__hypnoHold(500,'nudge')==='talking', 'just said somethin\': no nudge mid-conversation, the farm waits for a lull');
+  const lull=(mn)=>W.__st().lastSpoke.set(mn, Date.now()-5*60000);   // (a few minutes since they last spoke: about, and quiet)
+  lull(500);
   pull().next=Date.now()-1; k=sent.length; P.tick(); await wait(300);
   const n1=hyp(k,500,'nudge')[0];
   ok(n1 && ['haze','voice'].includes(n1.fx) && n1.n>=2 && n1.n<=4 && pull().n===n1.n, 'about now: a nudge (a breath of haze or a whisper; no blur or spiral this early), and the pull builds: '+JSON.stringify(n1||{}));
@@ -143,10 +149,20 @@ Good {animal}s don't need to think, {name}.
 
   // ── the rest (Dec 1, Laynie: "Sometimes it grabs us really quick. I think atleast a 30 minutes to a hour would be good,
   // unless triggered or some other means starts it"): a full pull waits at the top while the farm girl rests ──
+  lull(500);
   L().people['500'].hypRest=Date.now()+30*60000;
   pull().n=98; k=sent.length; P.add(500,5); await wait(400); P.tick(); await wait(300);
   ok(!hyp(k,500,'under').length && pull().n>=100, 'restin\' since her last session on them: full, but the farm waits ('+Math.round(pull().n)+')');
   L().people['500'].hypRest=0; pull().collectedAt=0;
+  // (Dec 8) their own switches: "never by itself" keeps them at the top; Not now stops everythin'
+  ext(500,'hypnoState',Object.assign({},lscg,{often:'never'})); await wait(200);
+  pull().n=98; k=sent.length; P.add(500,5); await wait(400); P.tick(); await wait(300);
+  ok(!hyp(k,500,'under').length && pull().n>=100, '"Never by itself": full to the top, and the farm leaves them be');
+  pull().next=Date.now()-1; k=sent.length; P.tick(); await wait(300);
+  ext(500,'hypnoState',Object.assign({},lscg,{snooze:Date.now()+3600000})); await wait(200);
+  pull().n=50; pull().next=Date.now()-1; k=sent.length; P.tick(); await wait(300);
+  ok(!hyp(k,500,'nudge').length && W.__hypnoHold(500,'nudge')==='snooze', 'Not now: no nudges at all');
+  ext(500,'hypnoState',lscg); await wait(200); pull().collectedAt=0;
   // ── the top: they drop under on their own, and the farm takes them down ──
   pull().n=98; k=sent.length; P.add(500,5); await wait(400);
   const u=hyp(k,500,'under')[0];
@@ -156,6 +172,13 @@ Good {animal}s don't need to think, {name}.
   ok(pull().n===20 && hyp(k,500,'pull').some(m=>m.n===20), 'the session over: the pull starts again from 20 ('+pull().n+')');
   const rest=(L().people['500'].hypRest||0)-Date.now();
   ok(rest>29*60000 && rest<=60*60000, '...and the farm girl rests 30 to 60 minutes before she takes them by herself again ('+Math.round(rest/60000)+' min)');
+  // (Dec 8) how long that rest is, by their own "how often"
+  for (const [often, lo, hi] of [['rarely',240,360],['sometimes',120,180]]){
+    ext(500,'hypnoState',Object.assign({},lscg,{often})); await wait(150);
+    W.__hypnoRest.rest(500); const r2=(L().people['500'].hypRest||0)-Date.now();
+    ok(r2>(lo-1)*60000 && r2<=hi*60000, '"'+often+'": the rest after a session is '+lo/60+' to '+hi/60+' hours ('+Math.round(r2/60000)+' min)');
+  }
+  ext(500,'hypnoState',lscg); await wait(150); L().people['500'].hypRest=0; lull(500);
   // a session they asked for feeds it, never right to the top
   pull().n=85; k=sent.length; await beep(500,'hyp me deep',300); await wait(4500);
   ok(pull().n===90 && !hyp(k,500,'under').slice(1).length, 'a session they asked for: +8, never past 90 ('+pull().n+')');
@@ -173,6 +196,9 @@ Good {animal}s don't need to think, {name}.
   // ── ECHS: no more reachin' for anybody with LSCG set up for the farm ──
   cfg.ECHS_ON=true; cfg.ECHS_OFFER_EVERY_MIN=1;
   await chat(600,'hi all'); await chat(500,'moo');
+  W.__st().echsTickAt=0; k=sent.length; W.__echsTick(); await wait(300);
+  ok(!sent.slice(k).some(([e,d])=>d&&d.Type==='Hidden'&&d.Target===600), '(Dec 8) Hana just said hi: her ECHS isn\'t asked mid-conversation');
+  lull(600); lull(500);
   W.__st().echsTickAt=0; k=sent.length; W.__echsTick(); await wait(300);
   if (!sent.slice(k).some(([e,d])=>d&&d.Type==='Hidden'&&d.Target===600)) out('(echs: '+JSON.stringify({hs600:W.__st().hypnoState&&W.__st().hypnoState.get(600)||null, echs600:L().people['600'].echs||null, on:cfg.ECHS_ON, every:cfg.ECHS_OFFER_EVERY_MIN})+')');
   const asked=(mn)=>sent.slice(k).some(([e,d])=>d&&d.Type==='Hidden'&&d.Target===mn&&Array.isArray(d.Dictionary)&&d.Dictionary[0]&&d.Dictionary[0].message&&/session-/.test(d.Dictionary[0].message.type));

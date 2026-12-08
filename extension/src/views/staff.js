@@ -59,6 +59,27 @@ function herd(ctx) {
 }
 
 const LOOKUPS = ["record", "milk", "drain", "inspect", "vet", "quota", "stats", "keys", "size", "pedigree"];
+// (Dec 8, Laynie: "if the bot is down for whatever reason, If I or Alexia are on, the proprietors, our companions execute
+// the summoning instead") A PROPRIETOR STANDIN' IN: the farm girl's away. Each one on a summonin' contract has their own
+// Companion keepin' their time and whistlin' them home; while you're on the farm it holds the gate for you. Here: who
+// they are, a whistle home, and a pass to give (index.js standBeep).
+function standInCard(ctx) {
+  const a = ctx.api, si = a && a.standIn ? a.standIn() : null;
+  if (!si || !si.away || !si.roster.length) return null;
+  const out = si.roster.filter((x) => !x.here);
+  return card(title("🧭 Standin' in for the farm girl"),
+    muted(si.onFarm ? "She's away, so while you're on the farm you hold the gate for her: anybody on a summonin' contract needs a roam pass to walk out, and their own Companion keeps their time and whistles them home. Passes spent while she's away go on her books when she's back."
+      : "She's away. Step onto the farm and you hold the gate for her. The whistle works from anywhere."),
+    rows(ctx, "standin", si.roster.map((x) => ({ id: "si" + x.mn, label: x.name,
+      sum: [x.here ? "on the farm" : "not on the farm", x.left + " pass" + (x.left === 1 ? "" : "es"), x.perm ? "permanent" : null].filter(Boolean).join(" · "),
+      body: () => h("div", null,
+        !x.here ? btn("🧭 Whistle home", () => { a.standBeep(x.mn, "home"); ctx.setUi({ ["siw" + x.mn]: Date.now() }); }, true) : null,
+        btn("🎟 Give a pass", () => { a.standBeep(x.mn, "pass"); ctx.setUi({ ["sip" + x.mn]: Date.now() }); }),
+        ctx.ui["siw" + x.mn] ? muted("Whistled. Their Companion gives them 30 seconds, then walks them home.") : null,
+        ctx.ui["sip" + x.mn] ? muted("A pass sent. It's theirs till they use it, and costs them nothin'.") : null) }))),
+    out.length > 1 ? h("div", { style: { marginTop: "6px" } }, btn("🧭 Whistle everybody home (" + out.length + ")", () => { for (const x of out) a.standBeep(x.mn, "home"); ctx.setUi({ siAll: Date.now() }); })) : null,
+    ctx.ui.siAll ? muted("Whistled everybody who isn't on the farm.") : null);
+}
 // safeword calls sit at the top of the Office till someone says they're handled
 function safeCards(ctx) {
   const recent = ctx.feed.filter((x) => x.kind === "notice" && /SAFEWORD/.test(x.text) && Date.now() - x.at < 60 * 60000 && !ctx.ui["done" + x.at]);
@@ -77,6 +98,7 @@ function office(ctx) {
   const typed = () => { const v = who(); if (!v) return; ctx.send(LOOKUPS.includes(v.split(/\s+/)[0].toLowerCase()) && /\s/.test(v) ? v : "record " + v); ctx.setUi({ look: "" }); };
   return [
     safeCards(ctx),
+    standInCard(ctx),
     h("div", { class: "fhc-sec" },
       h("div", { class: "fhc-sh" }, "Look somebody up"),
       h("input", { class: "fhc-in", placeholder: "Bessie, or a member number", "aria-label": "Look somebody up", value: ctx.ui.look || "", oninput: (e) => ctx.setUi({ look: e.target.value }, true),

@@ -35,12 +35,14 @@
       }
       if (!state.lastIn) state.lastIn = Date.now();
 
-      if (!isLoggedIn()){ setBadge("logging in…","#ffc49b"); tryLogin(); watchdog(); return; }
-      // one farm office: the wrong account, or a second copy, stays quiet (and never walks into the room)
+      // one farm office: the wrong account, or a second copy, stays quiet (and never logs in or walks into the room).
+      // Checked before loggin' in since Dec 8: the copy in charge keeps its hold while it's reconnectin', and a spare
+      // never knocks it off (06-login.js)
       if (!officeCheck()){
-        setBadge(state.dormant === "account" ? "off: not the bot's account" : "standing by: another copy is running the farm", "#ffc49b");
+        setBadge(state.dormant === "account" ? "off: not the bot's account" : "spare: standin' by while another copy runs the farm", "#ffc49b");
         return;
       }
+      if (!isLoggedIn()){ setBadge("logging in…","#ffc49b"); tryLogin(); watchdog(); return; }
       if (!inRoom()){ setBadge("joining room…","#ffc49b"); tryEnterRoom(); watchdog(); return; }
       // healthy
       state.lastHealthy = Date.now();

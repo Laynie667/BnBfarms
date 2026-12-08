@@ -3,6 +3,7 @@
    function the whole bot lives in.
 */
 import { FARM_MSG, PROTOCOL, makeMsg, readMsg } from "../../shared/protocol.js";
+import { useTag, hasUseTag } from "../../shared/usetag.js";
 import * as BCPLUS from "../../shared/bcplus.js";
 import * as FARM_OUTFITS from "../../shared/farm-outfits.js";
 import { speciesKeyOf } from "../../shared/species.js";

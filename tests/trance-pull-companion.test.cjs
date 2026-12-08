@@ -141,6 +141,38 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   prefs.noTrance = true; Tr.tranceTick();
   ok(!hear(), '"Trance look" switched off: nobody\'s blurred');
   prefs.noTrance = false;
+  // ── Dec 8: hearin' and the nudges are theirs to set ──
+  Tr.drawNarrow();
+  ok(hear() && !/ChatMessageWhisper/.test(hear().textContent), 'whispers to them stay clear by default');
+  prefs.hearWhispersBlur = true; Tr.drawNarrow();
+  ok(hear() && /ChatMessageWhisper/.test(hear().textContent), '...unless they say whispers go soft too');
+  prefs.hearWhispersBlur = false;
+  prefs.hearMode = 'faint'; Tr.drawNarrow();
+  ok(hear() && !/blur\(/.test(hear().textContent) && /opacity:\.6/.test(hear().textContent), '"Faint": dimmed but readable, no blur');
+  prefs.hearMode = 'off'; Tr.drawNarrow();
+  ok(!hear(), '"Clear": nobody\'s blurred at all');
+  prefs.hearMode = '';
+  prefs.hearClear = [888]; Tr.drawNarrow();
+  ok(hear() && hear().textContent.includes(':not([data-sender="888"])'), 'the folk they pick are always clear');
+  prefs.hearClear = [];
+  prefs.hearUnderOnly = true; Tr.drawNarrow();
+  ok(!hear(), '"Only while I\'m under": a trigger landin\' blurs nobody while they\'re awake');
+  prefs.hearUnderOnly = false;
+  const nk = () => { const e = W.document.getElementById('fhc-nudge'); return e ? e.children.length : 0; };
+  const pull0 = Tr.tranceState.session; Tr.tranceState.session = null;
+  let c2 = chats.length; prefs.noNudgeVoice = true; Tr.onHypno({ do: 'nudge', fx: 'voice', text: 'Sink.', n: 50 });
+  ok(chats.length === c2, '"Whispered nudges" off: the farm\'s voice stays out of their chat');
+  prefs.noNudgeVoice = false;
+  const said888 = line(888, 'hi there'); prefs.noBlurLine = true; Tr.onHypno({ do: 'nudge', fx: 'blur', n: 50 });
+  ok(!/blur/.test(said888.style.filter || ''), '"Blurred lines" off: nobody\'s line goes soft (a breath of haze instead)');
+  prefs.noBlurLine = false;
+  prefs.hypSnooze = Date.now() + 3600000; Tr.drawNarrow();
+  ok(!hear() && Tr.hijackChance() === 0 && Tr.tranceStatus().snooze > Date.now(), '"Not now": nobody blurred, no slips, and the farm\'s told till when');
+  c2 = chats.length; const k2 = nk(); Tr.onHypno({ do: 'nudge', fx: 'voice', text: 'Sink.', n: 50 });
+  ok(chats.length === c2 && nk() === k2, '...and no nudges at all');
+  prefs.hypSnooze = Date.now() - 1; Tr.drawNarrow();
+  ok(hear() && Tr.tranceStatus().snooze === 0, '"Not now" runs out: back as it was');
+  prefs.hypSnooze = 0; Tr.tranceState.session = pull0;
 
   // ── the farm's own triggers carry the farm's instructions too (no LSCG) ──
   W.Player.LSCG.HypnoModule.enabled = false;

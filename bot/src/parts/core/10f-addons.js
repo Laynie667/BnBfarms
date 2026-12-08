@@ -133,8 +133,12 @@
   function hypnoStateFrom(mn, m){
     const s = { at: Date.now(), lscg: m.lscg === true, ver: String(m.ver || "").slice(0, 16), on: m.on === true, sugg: m.sugg === true, needHyp: m.needHyp !== false,
       mins: Math.max(0, Math.min(1440, Number(m.mins) || 0)), beats: m.beats === true, scopes: strs(m.scopes, 8, 20), under: m.under === true, ours: m.ours === true,
-      farmBeats: m.farmBeats === true, planted: strs(m.planted, 100, 60), pullOff: m.pullOff === true, slipsOff: m.slipsOff === true };
+      farmBeats: m.farmBeats === true, planted: strs(m.planted, 100, 60), pullOff: m.pullOff === true, slipsOff: m.slipsOff === true,
+      // (Dec 8) how often the farm may take them down by itself, wait for a lull in their talkin', and Not now (10uj-echs.js hypnoHold)
+      often: ["never", "rarely", "sometimes", "often"].includes(m.often) ? m.often : "", lull: m.lull !== false,
+      snooze: Math.max(0, Math.min(Date.now() + 24 * 3600000, Number(m.snooze) || 0)) };
     (state.hypnoState = state.hypnoState || new Map()).set(mn, s);
+    { const r = rec(mn); if (r){ r.hypOften = s.often; r.hypLull = s.lull; r.hypSnooze = s.snooze; } }   // (kept, for when their Companion hasn't said yet this visit)
     addonsEmit("hypnoState", mn, Object.assign({}, s));
   }
   // one of the farm's own LSCG instructions (part 2) their game is carryin' out that needs the farm: "stall" walks them to
@@ -237,6 +241,7 @@
       busy: (mn) => { try { return !!(heldByTrap(mn) || (state.sceneRun && state.sceneRun.has(mn)) || quietNow(mn)); } catch(e){ return false; } },
       // the rest between the farm girl's sessions (Dec 1, 10uj-echs.js): start one, and is one on
       hypnoRest: (mn) => { try { hypnoRest(mn); } catch(e){ /* fine */ } }, hypnoResting: (mn) => { try { return hypnoResting(mn); } catch(e){ return false; } },
+      hypnoHold: (mn, what) => { try { return hypnoHold(mn, what); } catch(e){ return ""; } },   // (Dec 8) their own switches: Not now, never by itself, a lull (10uj-echs.js)
       echs: { under: (mn) => echsUnder(mn), say: (mn, t) => echsSay(mn, fitTo(mn, t)), wake: (mn) => echsWake(mn), ask: (mn, why) => echsAsk(mn, CFG.BOT_MEMBER, why || a.name), take: (mn, level) => { const v = echsOf(mn); if (v){ v.taken = a.name; v.nhl = level === "nhl"; } } },   // (level "nhl": left to run out on its own, Nov 24)
       face: (mn, mood, secs) => face(mn, mood, secs), sound: (mn, name) => sound(mn, name), trance: (mn, level) => trance(mn, level), arouse: (mn, n, cap) => arouse(mn, n, cap),   // (stir them up, for add-ons: Conditioning's deeper sessions)
       // time

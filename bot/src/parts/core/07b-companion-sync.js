@@ -132,6 +132,7 @@
       part("trophies", () => trophiesFor(mn, s));   // live ink the farm hands out, for their Companion to offer (10uq3-trophies.js)
       part("farm ink", () => { const fi = farmInkFor(mn); if (fi.length) s.farmInk = fi; });   // the farm's own ink, for their Companion to put on (10uq2-farm-ink.js)   // the farm's logo, seared on (10uq-brand.js)   // the 🧸 Nursery panel, for nursery folk only (10up2-nursery.js)
       part("roam", () => { const x = roamState(mn); if (x) s.roam = x; });   // roam passes (10uk-roam.js)
+      part("roam roster", () => { if (isProprietor(mn) && mn !== CFG.BOT_MEMBER){ const rr = roamRoster(); if (rr.length){ s.roamRoster = rr; s.roamRoom = CFG.ROOM_NAME; } } });   // (Dec 8) who's on a summonin' contract: a proprietor's Companion stands in for me while I'm away
       // the contract they're under, for the Me card's top line (Nov 4 tidy panel): its name and when it ends (none: for good)
       part("contract", () => { contractsLedger(); const c = L.contracts.filter(x => x.mn === mn && x.status === "signed" && (!x.until || x.until > now)).slice(-1)[0];
         if (c) s.contract = { title: String(c.title || ""), until: c.until ? Math.ceil(c.until / 60000) * 60000 : 0 }; });

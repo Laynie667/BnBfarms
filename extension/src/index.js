@@ -26,7 +26,7 @@ import { initStatue, onStatueMsg, statueCheck } from "./statue.js";
 import { initMesses, onMessMsg, messFromMark, messWash, messRinse, messBrand } from "./messes.js";
 import { initMemlog } from "./memlog.js";
 import { initNetGuard } from "./netguard.js";
-import { initHomeward, homeKeep, homeLocalPass, homeWantOut, homeSafe } from "./homeward.js";
+import { initHomeward, homeKeep, homeLocalPass, homeWantOut, homeSafe, homeGate, homeHeld, homeStartHere } from "./homeward.js";
 import { initBotScreen, screenNapping } from "./botscreen.js";
 import { initAllocWatch } from "./allocwatch.js";
 import { initTrim } from "./trimpics.js";
@@ -41,6 +41,7 @@ import { initCues, cueOff, lead, face, sound, trance, drawMarkers, arouse, vibe,
 import { LS, onAccount, initAcct } from "./acct.js";   // each account its own (Nov 24)
 import { initTrance, onHypno, tranceHello, tranceVoice, bellHeard } from "./trance.js";   // the farm's trance (Nov 25)
 import { initVisor, onVisorMsg } from "./visor.js";   // the farm's visor (Nov 25)
+import { watchInit, watchHook, watchBeep, farmLine, foldNote } from "./watchover.js";   // watchin' over someone: see / hear / speak no evil (Dec 8)
 import { initSound, soundLevel, soundOn, bedOff, bedNow } from "./hypsound.js";   // trance sounds, made off the page's thread (Dec 1)
 import { cbApply } from "./cbmode.js";   // colour-blind mode for the trance screens (Dec 1)
 import { initHide } from "./hidehyp.js";   // the trance and visor step aside off the room screen (Nov 26, Sera's suggestion)
@@ -203,6 +204,8 @@ function sendCommand(text, typed) {
   // (homeward.js) a roam pass asked for: a permanent contract's door is shut, so the Companion walks them out; a safeword:
   // nobody whistles them home for a while
   try { if (/^roam (start|go|now|on)$/i.test(text)) homeWantOut(); if (/^(safe|safeword|red)$/i.test(text)) homeSafe(); } catch (e) { /* fine */ }
+  // (Dec 8) the farm girl's away and a proprietor's holdin' the gate: the pass starts right here, for her books later
+  try { if (/^roam (start|go|now|on)$/i.test(text) && !botHere() && homeHeld()) { if (!homeStartHere()) st.panel.add("🧭 You haven't got a roam pass, sugar, and the farm girl's away, so none can be bought right now. Ask a proprietor for a pass, or wait for her.", "notice"); return; } } catch (e) { /* fine */ }
   if (botHere()) {
     if (!st.welcomed) hello();
     toBot("cmd", typed ? { text } : { text, btn: true });   // btn: a button or switch, never an answer to a question
@@ -352,8 +355,10 @@ function onFarmMsg(m) {
       break;
     case "reply":
     case "notice": {
-      const text = collect(m);
+      let text = collect(m);
       if (text === null) break;
+      text = farmLine(text);   // (watchover.js: a line kept off your screen, Dec 8)
+      if (text === null) { if (m.type === "notice" && st.panel.prefs.chatToo !== false) foldNote(); break; }
       logRow("farm", BOT_MEMBER, text);   // the record (chatlog.js): the farm's answers in the panel count too
       st.panel.add(text, m.type);
       // farm messages you didn't ask for (tease lines, heat, summons…) also land in your chat,
@@ -456,7 +461,8 @@ function onFarmMsg(m) {
     // falls through
     case "roomline": {
       // a farm line said from a speaker spot near you: shown in your chat like any emote or chat line
-      const line = String(m.text || "").slice(0, 1200);
+      const line = farmLine(String(m.text || "").slice(0, 1200));   // (watchover.js: kept off your screen, Dec 8)
+      if (line === null) { foldNote(); break; }
       if (typeof window.ChatRoomSendLocal === "function") {
         const p = window.document.createElement("div");
         p.className = m.kind === "emote" ? "ChatMessage ChatMessageEmote" : "ChatMessage ChatMessageChat";
@@ -485,6 +491,24 @@ function onFarmMsg(m) {
 
 // what the panel can do besides send commands
 const api = {
+  // (Dec 8) a proprietor standin' in for the farm girl while she's away (views/staff.js standInCard): who's on a summonin'
+  // contract, and a whistle home or a pass to give. Both go as a quiet beep their Companion hears (homeward.js homeBeep):
+  // the game's "Leash" kind reaches anybody online, friended or not, and the game itself ignores one from anybody but
+  // their own leash holder. A whistle also goes as an ordinary beep, for BC+'s own summon if they've friended you.
+  standIn() {
+    const s = st.panel && st.panel.s; if (!s || !s.proprietor || !Array.isArray(s.roamRoster)) return null;
+    const W = window, here = new Set((W.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
+    const onFarm = W.CurrentScreen === "ChatRoom" && !!W.ChatRoomData && String(W.ChatRoomData.Name || "").toLowerCase() === String(s.roamRoom || "B&B Farm").toLowerCase();
+    return { away: !botHere(), onFarm, roster: s.roamRoster.map((x) => Object.assign({}, x, { here: onFarm && here.has(x.mn) })) };
+  },
+  standBeep(mn, what) {
+    const s = st.panel && st.panel.s; if (!s || !s.proprietor || !Number.isInteger(Number(mn))) return false;
+    const me = window.Player || {}, nm = String(me.Nickname || me.Name || "A proprietor").slice(0, 30);
+    const msg = what === "pass" ? "farm-pass · " + nm + " gave you a roam pass." : "summon · " + nm + " wants you home on the farm.";
+    try { window.ServerSend("AccountBeep", { MemberNumber: Number(mn), BeepType: "Leash", IsSecret: false, Message: msg }); } catch (e) { return false; }
+    if (what !== "pass") { try { window.ServerSend("AccountBeep", { MemberNumber: Number(mn), BeepType: "", IsSecret: false, Message: msg }); } catch (e) { /* the quiet one went */ } }
+    return true;
+  },
   wear(o) {
     let r;
     try { r = wearOutfit(o.data, o.keys); } catch (e) { r = { ok: false, why: "the game wouldn't take it (" + e.message + ")" }; }
@@ -624,6 +648,12 @@ function start() {
   const cbNowPref = () => { try { cbApply(String(st.panel.prefs.cbMode || "")); if (bedNow() && !soundOn()) bedOff(1); else soundLevel(); } catch (e) { /* fine */ } };
   cbNowPref(); setInterval(cbNowPref, 3000);
   try { initHide(mod); } catch (e) { console.warn("[Farmhand Companion] hide:", e); }
+  // (Dec 8) watchin' over someone (watchover.js): only what your own screen shows; a beep from the farm about them,
+  // by somebody who isn't theirs, never pops up (nor goes in your record)
+  try {
+    watchInit({ prefs: () => st.panel.prefs }); watchHook();
+    mod.hookFunction("ServerAccountBeep", 6, (args, next) => (watchBeep(args[0]) ? next(args) : undefined));
+  } catch (e) { console.warn("[Farmhand Companion] watchin' over:", e); }
   // a newer Companion or Dispensary out (update.js): said once, in chat and in the panel, with a click to update. On the
   // bot's own account the bot looks after its own scripts.
   try {
@@ -670,10 +700,14 @@ function start() {
   // ROAM PASSES (bot 10uk-roam.js): under a summonable contract, the farm's exit only opens with a pass. Holdin' one,
   // tryin' the door starts it; none, and the door stays shut (Laynie, Oct 24: "our in house system prevents them from
   // leaving without a pass"). A safeword doesn't open it (Oct 24: "thats just reckless"); it's open when the farm girl's not here, and forced moves always work.
+  // (Dec 8) while she's away, a proprietor on the farm holds it instead (homeward.js homeGate), with the pass kept here
+  let gateMemo = { at: 0, g: "open" };
   const roamGate = () => {   // "open", "start" (they hold a pass: walkin' out spends it) or "shut"
     const s = st.panel && st.panel.s, ro = s && s.roam;
-    if (!ro || !botHere() || (ro.until && ro.until > Date.now())) return "open";
-    return ro.left > 0 ? "start" : "shut";
+    if (botHere()) return !ro ? "open" : homeGate(true, ro);
+    // (a proprietor standin' in reads what's kept on this computer: asked every frame, so worked out twice a second)
+    const now = Date.now(); if (now - gateMemo.at < 500) return gateMemo.g;
+    const g = homeGate(false); gateMemo = { at: now, g }; return g;
   };
   try {
     // the exit button (it's asked every frame, so no side effects here: just shut with no pass)
@@ -681,9 +715,13 @@ function start() {
     // pressin' it
     mod.hookFunction("ChatRoomAttemptLeave", 5, (args, next) => {
       try {
-        const g = roamGate();
-        if (g === "start") sendCommand("roam start");
-        if (g === "shut" && (!st.roamToldAt || Date.now() - st.roamToldAt > 15000)) { st.roamToldAt = Date.now(); st.panel.add("🧭 The farm gate's shut, sugar: leavin' takes a roam pass. ?buy roampass (" + ((st.panel.s.roam || {}).price || 30) + " ribbons), then try the door again.", "notice"); }
+        gateMemo.at = 0; const g = roamGate();
+        if (g === "start") { if (botHere()) sendCommand("roam start"); else { homeStartHere(); gateMemo.at = 0; } }
+        if (g === "shut" && (!st.roamToldAt || Date.now() - st.roamToldAt > 15000)) {
+          st.roamToldAt = Date.now();
+          st.panel.add(botHere() ? "🧭 The farm gate's shut, sugar: leavin' takes a roam pass. ?buy roampass (" + (((st.panel.s || {}).roam || {}).price || 30) + " ribbons), then try the door again."
+            : "🧭 The farm gate's shut, sugar: a proprietor's holdin' it while the farm girl's away, and you've no roam pass left. Ask them for a pass, or wait for her.", "notice");
+        }
       } catch (e) { /* let the game decide */ }
       return next(args);
     });

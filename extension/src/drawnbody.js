@@ -41,6 +41,7 @@ import { makeMsg } from "../../shared/protocol.js";
 import { bcrOverBreast } from "./bcr.js";
 import FARM_LOOK from "../../shared/farm-look.json";   // the farm's look, built in (tools/farm-look-bake.mjs, Oct 26)
 import { BOT_MEMBER } from "./config.js";
+import { woFlatBelly } from "./watchover.js";
 import { warnSome } from "./warn.js";
 import { LS, onAccount } from "./acct.js";   // each account its own (Nov 24)
 
@@ -369,11 +370,16 @@ function fromFarm(m) {
   if (!farm) return null;
   const s = clean(farm.body); if (!s) return null;
   s.cup = Math.round(Math.max(0, Math.min(20, Number(m.cup) || 0)));
-  s.belly = m.bm === "studio" ? farm.body.belly : bellyAt(farm.body.belly, Math.max(0, Math.min(4, Math.round(Number(m.bs) || 0))));
+  // (Dec 8) somebody you watch over, with "Their belly as it was before they caught": the farm's belly for them flat on
+  // your screen (a belly they picked themselves stays as they picked it). watchover.js
+  const bs = woFlatBelly(m.from) && m.bm !== "on" ? 0 : Math.max(0, Math.min(4, Math.round(Number(m.bs) || 0)));
+  s.belly = m.bm === "studio" ? farm.body.belly : bellyAt(farm.body.belly, bs);
   s.gen = { inches: clampTo(m.ck || 6, GEN_IN), balls: clampTo(m.bl || 3, GEN_BALLS), pent: !!m.pt, style: clampTo(m.sy, [0, 2]) };   // (an older Companion sends none: the farm's starting one)
   return s;
 }
 function ask() { if (onBot() || Date.now() - askedAt < 8000) return; askedAt = Date.now(); send("bodyAsk", {}); }
+// (Dec 8) drawn again from what they last sent: a switch on your side changed how they're drawn (watchover.js)
+export function drawnBodyRecheck(mn) { const o = others.get(Number(mn)); if (o && o.m) onBodyMsg(o.m); }
 // a message from another Companion (index.js hands these over)
 export function onBodyMsg(m) {
   const mn = m.from; if (!mn || (W.Player && mn === W.Player.MemberNumber) || onBot()) return;
@@ -382,8 +388,9 @@ export function onBodyMsg(m) {
   if (!m.on) { if (others.delete(mn)) redrawMn(mn, 60); return; }
   const s = m.farm ? fromFarm(m) : clean(m.body); if (!s) return;
   let o = others.get(mn);
-  if (o && JSON.stringify(o.S) === JSON.stringify(s)) { o.at = Date.now(); return; }   // nothin' changed: no drawin' again
+  if (o && JSON.stringify(o.S) === JSON.stringify(s)) { o.at = Date.now(); o.m = m; return; }   // nothin' changed: no drawin' again
   if (!o) { o = { S: s, E: makeEngine(mn), at: Date.now() }; others.set(mn, o); } else { o.S = s; o.at = Date.now(); }
+  o.m = m;   // (what they sent, for drawnBodyRecheck)
   if (o.E) apply(o.E, s);
   hook(); redrawMn(mn, 120); setTimeout(() => redrawMn(mn, 0), 1500);
 }

@@ -161,7 +161,7 @@
     });
     on("ChatRoomCreateResponse", d=>log("CreateResponse:",d));
     // a login answer that's a word, not an account, is a refusal ("InvalidNamePassword")
-    on("LoginResponse", d=>{ if (typeof d === "string" && /invalid|password|banned|locked/i.test(d)) loginRefused(); else if (d && typeof d === "object") state.loginTried = 0; });
+    on("LoginResponse", d=>{ if (typeof d === "string" && /invalid|password|banned|locked/i.test(d)) loginRefused(); else if (d && typeof d === "object"){ state.loginTried = 0; if (!d.MemberNumber || d.MemberNumber === CFG.BOT_MEMBER) loginWorked(); } });   // (Dec 8: a login that works clears a refusal)
     on("disconnect", (reason)=>{ warn("Socket disconnected."); setBadge("disconnected","#ff9b9b"); try { dropped(typeof reason === "string" ? reason : ""); } catch(e){} });
     // the server throwin' the bot off, and why (sendin' too much, the account opened elsewhere): 06b-relog.js
     on("ForceDisconnect", (why)=>{ try { dropped(typeof why === "string" ? why : ""); } catch(e){} });

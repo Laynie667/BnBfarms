@@ -388,6 +388,7 @@ function compel(mn, when, by) {
   const r = api.rec(mn);
   // (comin' up, or cummin', says they're right there: a session keeps them quiet, so no chat lately doesn't count then)
   if (!r || !r.hypno || !api.char(mn) || !api.hasCompanion || !api.hasCompanion(mn) || running.has(mn) || held(mn) || (when !== "wake" && when !== "cum" && idle(mn))) return false;
+  if (hold(mn, "nudge") === "snooze") return false;   // (Dec 8: Not now means nothin' from the farm)
   const now = Date.now(), list = Object.values(plantedOf(mn)).filter((x) => isComp(x) && x.when === when && (!x.until || x.until > now));
   let fired = false;
   for (const x of list) {
@@ -417,7 +418,9 @@ function pullOn(mn) { const r = api.rec(mn), hs = api.hypnoState(mn); return !!(
 const idle = (mn) => !!(api.idleMin && api.idleMin(mn) > PULL.IDLE_MIN);
 const held = (mn) => !!(api.busy && api.busy(mn));
 // free for a nudge, or for the farm to take them down: here, not in a session, nothin' has them, not away from the keys
-const pullFree = (mn) => pullOn(mn) && !!api.char(mn) && !running.has(mn) && !held(mn) && !idle(mn);
+// (Dec 8) and their own switches (the bot's hypnoHold): Not now, or mid-conversation, and nothin' comes
+const hold = (mn, what) => { try { return api.hypnoHold ? api.hypnoHold(mn, what) || "" : ""; } catch (e) { return ""; } };
+const pullFree = (mn) => pullOn(mn) && !!api.char(mn) && !running.has(mn) && !held(mn) && !idle(mn) && !hold(mn, "nudge");
 // the library's slips or nudges that suit them (their deepest level, their kind, their gear, their body), as far as the
 // pull is built up (n; null: all of them, each with how far it needs, for their Companion to choose from)
 function asideLines(mn, kind, n) {
@@ -501,7 +504,7 @@ function nudge(mn) {
 const resting = (mn) => !!(api.hypnoResting && api.hypnoResting(mn));
 const restNow = (mn) => { try { if (api.hypnoRest) api.hypnoRest(mn); } catch (e) { /* fine */ } };
 function collect(mn) {
-  if (!pullFree(mn) || resting(mn)) return;
+  if (!pullFree(mn) || resting(mn) || hold(mn, "start")) return;   // ("never by itself": it sits at the top)
   const p = pullOf(mn), now = Date.now();
   if (p.collectedAt && now - p.collectedAt < 10 * 60000) return;
   p.collectedAt = now; api.save();

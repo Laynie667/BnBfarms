@@ -2273,10 +2273,12 @@ Welcome to B&B Farm, hon. 🌾`);
         }
         // a little scene, beat by beat (10g-scenes.js); if one's already playin' for them, just the one line
         const scene = (cmd === "milk" ? "milk" : "collect") + (t === sender ? "Self" : "");
-        if (cmd === "milk"){ const fb = milkFlavorBit(t); if (fb) later(() => emote("🍼"+fb.replace(/^ It/, " "+plainName(t)+"'s milk"), t), 1800); }   // a flavoured-milk shot (10ur-shots-more.js)
-        if (!runScene(scene, t, { n: plainName(t), b: plainName(sender), bMn: sender, ml: ml(got), icon: cmd === "milk" ? "🥛" : "🧪" }))
-          emote(cmd === "milk" ? "🥛 "+(t === sender ? plainName(t)+" milks "+ml(got)+" into the pail" : plainName(sender)+" milks "+plainName(t)+": "+ml(got)+" into the pail")+". Good job, hon!"
-                               : "🧪 "+(t === sender ? plainName(t)+" fills the collection jar with "+ml(got) : plainName(sender)+" collects "+ml(got)+" from "+plainName(t))+". Good job, hon!", t);
+        useWith(t === sender ? 0 : t, sender, cmd === "milk" ? "milk" : "use", () => {   // somebody else's hands on them (tagged: 10y2d-use-tags.js)
+          if (cmd === "milk"){ const fb = milkFlavorBit(t); if (fb) later(() => emote("🍼"+fb.replace(/^ It/, " "+plainName(t)+"'s milk"), t), 1800); }   // a flavoured-milk shot (10ur-shots-more.js)
+          if (!runScene(scene, t, { n: plainName(t), b: plainName(sender), bMn: sender, ml: ml(got), icon: cmd === "milk" ? "🥛" : "🧪" }))
+            emote(cmd === "milk" ? "🥛 "+(t === sender ? plainName(t)+" milks "+ml(got)+" into the pail" : plainName(sender)+" milks "+plainName(t)+": "+ml(got)+" into the pail")+". Good job, hon!"
+                                 : "🧪 "+(t === sender ? plainName(t)+" fills the collection jar with "+ml(got) : plainName(sender)+" collects "+ml(got)+" from "+plainName(t))+". Good job, hon!", t);
+        });
         break;
       }
 

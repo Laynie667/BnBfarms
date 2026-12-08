@@ -258,8 +258,15 @@ export function tranceStatus() {
     mins: h ? Number(h.triggerTime) || 0 : 0, beats: !!(h && h.enableBinaural), scopes, under: !!(T.session || hypnotized()),
     ours: !!(T.session && T.session.via === "lscg" && T.session.ours && !T.session.ended && hypnotized()), farmBeats: !!(ctx && ctx.prefs().farmBeats),
     planted: h && Array.isArray(h.suggestions) ? h.suggestions.filter((s) => s && typeof s.id === "string" && s.id.indexOf(SUGG_PREFIX) === 0).map((s) => s.id) : [],
-    pullOff: !!(ctx && ctx.prefs().noPull), slipsOff: !!(ctx && ctx.prefs().noSlips) };
+    pullOff: !!(ctx && ctx.prefs().noPull), slipsOff: !!(ctx && ctx.prefs().noSlips),
+    // (Dec 8) how often the farm may take you down by itself, never mid-conversation, and Not now (the bot's hypnoHold)
+    often: ctx && ["never", "rarely", "sometimes", "often"].includes(ctx.prefs().hypOften) ? ctx.prefs().hypOften : "", lull: !(ctx && ctx.prefs().noLull), snooze: snoozeUntil() };
 }
+// (Dec 8, Laynie: "it tries to start up sessions way to often, and blurs messages to me and makes them hard to read in the
+// middle of conversations") NOT NOW: an hour, three, or till mornin'. Nothin' from the farm meanwhile: no nudges, no
+// sessions it starts by itself, no hijacked words, nobody's chat blurred. (A trigger somebody says is LSCG's own.)
+export function snoozeUntil() { const t = Number(ctx && ctx.prefs().hypSnooze) || 0; return t > Date.now() ? t : 0; }
+const snoozed = () => snoozeUntil() > 0;
 export function tranceHello() { T.lastReport = ""; report(true); }
 function report(force) {
   if (!ctx || isBot() || !ctx.botHere()) return;
@@ -789,10 +796,11 @@ const pullOn = () => !!ctx && !ctx.prefs().noPull && !isBot();
 function nudge(m) {
   if (!pullOn()) return;
   T.pullN = Math.max(0, Math.min(100, Number(m.n) || T.pullN));
-  const fx = String(m.fx || "");
-  if (fx === "voice" && m.text) ctx.toChat("[Voice] " + String(m.text).replace(/[()]/g, "").slice(0, 200), "#a67fd4", true);
+  if (snoozed()) return;   // (Dec 8: Not now)
+  const fx = String(m.fx || ""), P = ctx.prefs();
+  if (fx === "voice" && m.text && !P.noNudgeVoice) ctx.toChat("[Voice] " + String(m.text).replace(/[()]/g, "").slice(0, 200), "#a67fd4", true);   // (Dec 8: its own switch)
   if (!lookOn() || T.session) return;   // (the look's yours to switch off; in a session its own look is already up)
-  if (fx === "blur" && blurLine()) return;
+  if (fx === "blur" && !P.noBlurLine && blurLine()) return;   // (Dec 8: its own switch; off, a breath of haze instead)
   if (fx === "spiral") { turnOfSpiral(); return; }
   breath(fx === "voice" ? 0.5 : 1);
 }
@@ -833,7 +841,7 @@ function turnOfSpiral() {
 // how likely somethin' you say out loud gets taken: the pull from 60 (5%, up to 25% at the top), a while after a session
 // (Fun a little, No human left a lot), or under the farm's own trance (LSCG keeps you quiet itself). Never twice in 45 s.
 export function hijackChance() {
-  if (!ctx || ctx.prefs().noSlips || isBot()) return 0;
+  if (!ctx || ctx.prefs().noSlips || isBot() || snoozed()) return 0;
   const now = Date.now(); if (now - T.hijackAt < 45000) return 0;
   let c = 0;
   if (pullOn() && T.pullN >= 60) c = (T.pullN - 50) / 200;
@@ -887,18 +895,31 @@ function slipLine() {
 // yours, your herd leader's and whoever set you off. Out-of-character lines (anythin' with a bracket) always stay clear.
 // Part of the trance look: switch that off and nobody's blurred.
 function narrowFor(by) { T.narrowUntil = Date.now() + 3 * 60000; T.narrowBy = Number(by) || 0; drawNarrow(); }
-const narrowed = () => !!ctx && !isBot() && lookOn() && ((T.session && !T.session.ended) || T.narrowUntil > Date.now() || hangOn("hearing"));
+// (Dec 8, Laynie: it "blurs messages to me and makes them hard to read in the middle of conversations") all of it is
+// yours to set (⚙ Trance): hearMode "blur" (as it was), "faint" (dimmed but readable) or "off"; hearUnderOnly: only
+// while you're under, not for the while after a trigger or a hang-on; whispers to you stay clear unless you say
+// otherwise (hearWhispers); and hearClear: the people you pick, always clear. Not now: nobody's blurred.
+const hearMode = () => { const m = ctx && ctx.prefs().hearMode; return m === "faint" || m === "off" ? m : "blur"; };
+export const hearClearList = () => { const l = ctx && ctx.prefs().hearClear; return Array.isArray(l) ? l.map(Number).filter((x) => Number.isInteger(x) && x > 0).slice(0, 30) : []; };
+const narrowed = () => {
+  if (!ctx || isBot() || !lookOn() || hearMode() === "off") return false;
+  const under = !!(T.session && !T.session.ended);
+  if (ctx.prefs().hearUnderOnly || snoozed()) return under;
+  return under || T.narrowUntil > Date.now() || hangOn("hearing");
+};
 export function drawNarrow() {
   const d = W.document; if (!d || !d.head) return;
   let s = d.getElementById("fhc-hyp-hear");
   if (!narrowed()) { if (s) s.remove(); T.narrowKey = ""; return; }
-  const keep = [W.Player && W.Player.MemberNumber, BOT_MEMBER, T.me.herd, T.narrowBy, T.session && T.session.by].map(Number).filter((x) => x > 0);
-  const key = Array.from(new Set(keep)).join(",");
+  const keep = [W.Player && W.Player.MemberNumber, BOT_MEMBER, T.me.herd, T.narrowBy, T.session && T.session.by].concat(hearClearList()).map(Number).filter((x) => x > 0);
+  const whispers = !ctx.prefs().hearWhispersBlur, mode = hearMode();
+  const key = Array.from(new Set(keep)).join(",") + "|" + mode + "|" + (whispers ? "w" : "");
   if (s && T.narrowKey === key) return;
   T.narrowKey = key;
-  const not = key.split(",").map((m) => ':not([data-sender="' + m + '"])').join("") + ":not(.fhc-ooc)";
+  const not = Array.from(new Set(keep)).map((m) => ':not([data-sender="' + m + '"])').join("") + ":not(.fhc-ooc)";
   if (!s) { s = d.createElement("style"); s.id = "fhc-hyp-hear"; d.head.appendChild(s); }
-  s.textContent = "#TextAreaChatLog .ChatMessageChat[data-sender]" + not + ",#TextAreaChatLog .ChatMessageWhisper[data-sender]" + not + "{filter:blur(1.4px);opacity:.45;transition:filter 2s,opacity 2s}";
+  const look = mode === "faint" ? "{opacity:.6;transition:opacity 2s}" : "{filter:blur(1.4px);opacity:.45;transition:filter 2s,opacity 2s}";
+  s.textContent = "#TextAreaChatLog .ChatMessageChat[data-sender]" + not + (whispers ? "" : ",#TextAreaChatLog .ChatMessageWhisper[data-sender]" + not) + look;
 }
 // out-of-character lines get marked as they come in, so they're never blurred
 export function oocOf(el) {
@@ -971,7 +992,7 @@ export function hangSpeech(text) {
 function hangNames() {
   const d = W.document; if (!d || !d.head) return;
   let s = d.getElementById("fhc-hang-names");
-  if (!hangOn("names") || isBot()) { if (s) s.remove(); return; }
+  if (!hangOn("names") || isBot() || (ctx && (ctx.prefs().noNameBlur || snoozed()))) { if (s) s.remove(); return; }   // (Dec 8: its own switch)
   if (!s) { s = d.createElement("style"); s.id = "fhc-hang-names"; s.textContent = ".ChatMessageName{filter:blur(3px)}"; d.head.appendChild(s); }
 }
 // the ones that keep on at you: down low, drawn to your herd leader, the heat kept up; and the ones that have run out
@@ -1008,6 +1029,7 @@ function tick() {
     if (!s && T.lingerUntil && now > T.lingerUntil) { T.lingerUntil = 0; glideStop(); farmBeatsStop(3); clearLook(); }
     if (T.needyUntil > now && now - T.needyAt > 30000 && ctx.arouse) { T.needyAt = now; ctx.arouse(6, 92); }
     hangTick(now);  // (part 3)
+    hangNames();    // (Dec 8: its switch, or Not now, can take it away any time)
     drawNarrow();   // (on as a session starts, off once it's over or the trigger's while is up)
     report(false);
   } catch (e) { /* next time */ }

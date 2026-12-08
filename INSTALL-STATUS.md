@@ -1,19 +1,19 @@
 # What to install (current versions)
 
-Updated 2026-12-05. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-08. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.110.1** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.111.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.11.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.12.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.99.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.100.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.111.0 + Companion 0.100.0 + Conditioning 2.12.0: the farm girl logs back in by herself, proprietors hold the gate while she's down, the farm's trance asks first, and watchin' over someone** Laynie, Dec 8: Jane's roam pass trouble, "the bots relog [needs to be] more robust for the Opera GX browser", the hypno "tries to start up sessions way to often, and blurs messages to me", and toggles for Alexia like "hear no evil", "speak no evil".
+  - **Why she sat on the login page for hours.** The game puts the cursor in the name box when its login page loads. The farm girl took that for somebody typin' and waited for them to finish, forever. Her drop log showed it every time: Dec 6 down 9 hours, Dec 7 down 4½. Now only real typin' (a key, a paste) makes her wait, and only 90 seconds.
+  - **A spare tab is safe.** Keep a second game tab open on the bot's account if you like: it stands by ("spare: standin' by") and only logs in once the first one's been quiet 45 seconds. The office lock is held from the start now, not only once logged in.
+  - **She looks before she reloads.** When the game's gone quiet she checks the page answers first. Internet down, or the game's site down: she waits and says so, instead of reloadin' onto an error page and stickin' there. A refused saved login waits 10, 20, 40, then 60 minutes before tryin' again.
+  - **The gate, while she's down.** With the farm girl off the farm and Laynie or Alexia on it, the proprietors' Companions hold the gate: leavin' still takes a roam pass, and the pass starts right at the door (counted on her books when she's back). Office tab › 🧭 the farm girl's away: whistle somebody home, give them a pass, or whistle everybody home. It comes as a quiet beep their Companion hears, friends or not.
+  - **No more yankin' folks out of rooms.** A pet whose pass ran out while the farm's shut (nobody on it, so the room's gone) was pulled out of wherever they were every half minute. Now their Companion looks for the farm first, and if it's shut it tells them once and leaves them be till it's open again.
+  - **The farm's trance asks first** (⚙ Settings › 🌀 Trance › When the farm comes for you): **Not now** for an hour, three hours or till mornin' (no nudges, no sessions it starts, no slipped words, nobody's chat blurred); **how often** it takes you down by itself (never, rarely, sometimes, often); **never mid-conversation**, on by default: if you've said anythin' in the last 3 minutes it waits for a lull. **How much of the room it takes**: blurred, faint but readable, or clear; only while you're under; whispers to you stay clear; and a list of folks always clear. The blurred line, the [Voice] whispers and the fuzzy names each have their own switch.
+  - **Watchin' over someone** (⚙ Settings › 💬 Messages › 🙈), for Alexia. Name the one you watch over, then, on your screen only: **🙈 see no evil** (other folks' touches on them and theirs on other folks, the toys put in, typed lines with the bedroom in them: the bedroom stuff, or anything at all); **🙉 hear no evil** (the farm's lines about them bein' bred, seeded, leakin', carryin', birthin' or milked by anybody else, beeps and whispers too, and the farm's traps and beasts unless you say otherwise); a little grey line where it was ("🙈 3 lines kept off your screen") or nothin' at all; **🙊 speak no evil** ("somebody" where the sire's name would be); **their people**, always shown with them; no messes drawn on them; their belly as before they caught. Nothin' changes for them or anybody else, nobody's told, and it never stops anybody breedin' or usin' them.
+  - **How the farm's lines are known.** A line said while somebody's bred, seeded, leakin' (Laynie: "cum leaking too"), carryin', birthin' or milked by somebody else carries a few invisible characters on the end: who, by whom, what (shared/usetag.js). They ride along however the line goes out, and a Companion takes them off before it shows a line. Nobody can see them.
 - **Bot 0.110.1 + Dispensary 0.31.1: Sure-Catch takes when it should, and says why when it can't** Laynie, Dec 5: a breedin' baster she made with her seed was "not impregnating, even though its got sure-catch serum going". The farm's books showed what happened: Millie's second load never even rolled (she was already full, and none of it stayed in), and Naphiri had a contraceptive in from the shop. Nobody was told either time.
   - **A full belly still gets its roll.** A seeded toy's load (a baster, a syringe, a seeded strap-on) that goes in when they're already full, so it all runs back out, still gets its chance to take, the same as a stud's always has. Before, it got none, Sure-Catch or not.
   - **Sure-Catch rides on the load.** The Dispensary marks every load that lands while Sure-Catch is in you, so the farm girl counts it however late she books it (a load from off the farm, booked when you walk in), whether or not your Dispensary's hello reached her first.

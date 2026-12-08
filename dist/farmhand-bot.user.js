@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.110.1
+// @version      0.111.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -39,6 +39,32 @@
     if (!d || typeof d !== "object" || Array.isArray(d) || typeof d.type !== "string") return null;
     return { ...d, from: data.Sender };
   }
+
+  // shared/usetag.js
+  var DIG = ["\u2061", "\u2062", "\u2064"];
+  var SEP = "\u2063";
+  var OPEN = "\u2060" + SEP;
+  var CLOSE = "\u2060";
+  var USE_KINDS = ["use", "bred", "caught", "carry", "birth", "milk", "mess", "leak", "trap"];
+  var TAG_RE = /⁠⁣([⁡⁢⁣⁤]{1,200})⁠/;
+  function enc(n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    let s = "";
+    do {
+      s = DIG[n % 3] + s;
+      n = Math.floor(n / 3);
+    } while (n > 0);
+    return s;
+  }
+  var mnOk = (x) => Number.isInteger(x) && x > 0 && x < 1e9;
+  function useTag(on, by, what) {
+    on = Number(on);
+    if (!mnOk(on)) return "";
+    const k = Math.max(0, USE_KINDS.indexOf(what));
+    const bys = [...new Set([].concat(by || []).map(Number).filter((b) => mnOk(b) && b !== on))].slice(0, 6);
+    return OPEN + [enc(k), enc(on)].concat(bys.map(enc)).join(SEP) + CLOSE;
+  }
+  var hasUseTag = (t) => typeof t === "string" && TAG_RE.test(t);
 
   // shared/bcplus-rules.json
   var bcplus_rules_default = {
@@ -3035,9 +3061,9 @@ GOOD TO KNOW
   };
 
   // shared/dose-words.js
-  var SEP = "[\\s_\\-]*";
+  var SEP2 = "[\\s_\\-]*";
   function loosen(re) {
-    const src = re.source.replace(/\[- \]\??/g, SEP).replace(/\\s[+*?]/g, SEP).replace(/ \?/g, SEP).replace(/ /g, SEP);
+    const src = re.source.replace(/\[- \]\??/g, SEP2).replace(/\\s[+*?]/g, SEP2).replace(/ \?/g, SEP2).replace(/ /g, SEP2);
     return new RegExp(src, re.flags);
   }
   var everyOf = (re) => new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
@@ -3094,7 +3120,7 @@ GOOD TO KNOW
     // dosing multipliers") room in the belly: shared/capacity.js reads how much. CAPACITY is for good (a "capacity
     // trainer" is worn gear, not this); a STRETCH TONIC is for an hour. Only "capacity" itself: "Pussy Stretching Shot"
     // is a hole's size, and "CapacitySerum" run together still counts.
-    capacity: new RegExp("\\bcapacity(?!" + SEP + "trainer)"),
+    capacity: new RegExp("\\bcapacity(?!" + SEP2 + "trainer)"),
     stretch: loosen(/\b(stretch(?:ing)? (?:tonic|draught|drops?)|belly tonic|bloat(?:ing)? (?:tonic|draught|potion|drops?|serum))\b/),
     seed: loosen(/\b(inseminat\w*|(?:seed|cum|creampie|breeding) (?:syringe|shot|injector|vial|bottle|baster|dose|filler|plunger|pump|serum|cocktail)|(?:full|filled) (?:of|with) (?:my |his |her |their |\w+['’]?s )?(?:seed|cum)|my (?:own )?(?:seed|cum))\b/)
   };
@@ -3317,8 +3343,8 @@ GOOD TO KNOW
   ];
 
   // bot/src/version.js
-  var VERSION = "0.110.1";
-  var COMPANION_VERSION = "0.99.0";
+  var VERSION = "0.111.0";
+  var COMPANION_VERSION = "0.100.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -3455,6 +3481,10 @@ GOOD TO KNOW
       // ?hypno on folk who are around get asked this often (0: only when they ask, a trap, or their herd leader)
       HYPNO_REST_MIN: [30, 60],
       // after any session of mine, I don't start another on them by myself for somewhere between these (10uj-echs.js)
+      HYPNO_OFTEN_REST: { often: [30, 60], sometimes: [120, 180], rarely: [240, 360], never: [120, 180] },
+      // (Dec 8) that rest, by their own "how often" switch
+      HYPNO_LULL_MIN: 3,
+      // (Dec 8) "never mid-conversation": said somethin' this recently, and the farm waits
       HYPNO_AWAY_MAX_MIN: 45,
       // brought out of a hold to my side for a trance: put back by then at the latest
       /* ── PRODUCTION & BREEDING ── amounts in mL, rates per hour. See doc section 16. */
@@ -5551,6 +5581,20 @@ GOOD TO KNOW
     }
     const INSTANCE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
     const LOCK_KEY = "bnb_office_lock", LOCK_FRESH_MS = 45e3;
+    function lockRead() {
+      try {
+        return JSON.parse(GM_getValue(LOCK_KEY, "null"));
+      } catch (e) {
+        return null;
+      }
+    }
+    function lockLetGo() {
+      try {
+        const l = lockRead();
+        if (l && l.id === INSTANCE_ID) GM_setValue(LOCK_KEY, "null");
+      } catch (e) {
+      }
+    }
     function officeCheck() {
       let me = 0;
       try {
@@ -5560,20 +5604,16 @@ GOOD TO KNOW
       if (me && me !== CFG.BOT_MEMBER) {
         if (state.dormant !== "account") {
           state.dormant = "account";
+          lockLetGo();
           warn("This is account " + me + ", not the farm bot (" + CFG.BOT_MEMBER + "). The Farmhand Bot script stays off here.");
         }
         return false;
       }
-      let lock = null;
-      try {
-        lock = JSON.parse(GM_getValue(LOCK_KEY, "null"));
-      } catch (e) {
-      }
-      const now = Date.now();
+      const lock = lockRead(), now = Date.now();
       if (lock && lock.id !== INSTANCE_ID && now - lock.at < LOCK_FRESH_MS) {
         if (state.dormant !== "copy") {
           state.dormant = "copy";
-          warn("Another copy of the Farmhand Bot is already running the farm (another tab or browser). This one stays quiet.");
+          warn("Another copy of the Farmhand Bot is already running the farm (another tab or browser). This one stands by, and takes over if that one goes quiet.");
         }
         return false;
       }
@@ -5590,6 +5630,22 @@ GOOD TO KNOW
       } catch (e) {
       }
       return true;
+    }
+    try {
+      W.addEventListener("pagehide", () => lockLetGo());
+    } catch (e) {
+    }
+    const LOGIN_TYPING_MS = 9e4;
+    try {
+      const typed = (e) => {
+        try {
+          const id = e && e.target && e.target.id;
+          if (id === "InputName" || id === "InputPassword") state.loginTypedAt = Date.now();
+        } catch (err) {
+        }
+      };
+      for (const ev of ["keydown", "input", "paste"]) W.document.addEventListener(ev, typed, true);
+    } catch (e) {
     }
     function onLoginScreen() {
       try {
@@ -5644,11 +5700,26 @@ GOOD TO KNOW
       GM_setValue("bnb_login_bad", "");
       GM_setValue("bnb_login_bad_fix", "0.48.1");
     }
+    function loginBad() {
+      const v = GM_getValue("bnb_login_bad", "");
+      if (!v) return null;
+      try {
+        const o = JSON.parse(v);
+        if (o && typeof o === "object" && o.p) return o;
+      } catch (e) {
+      }
+      return { p: String(v), at: 0, n: 1 };
+    }
+    const loginBadWait = (b) => Math.min(60, 10 * Math.pow(2, Math.max(0, (b && b.n || 1) - 1))) * 6e4;
+    function loginWorked() {
+      if (GM_getValue("bnb_login_bad", "")) GM_setValue("bnb_login_bad", "");
+    }
     function loginRefused() {
       const { user, pass } = getCreds();
       if (!user || !pass || !state.loginSent || Date.now() - state.lastLoginAttempt > 2e4) return;
-      GM_setValue("bnb_login_bad", credPrint(user, pass));
-      warn("The game refused the saved login (wrong name or password). The bot won't try it again; log in by hand, or save the right one in the Tampermonkey menu.");
+      const print = credPrint(user, pass), was = loginBad(), b = { p: print, at: Date.now(), n: was && was.p === print ? (was.n || 1) + 1 : 1 };
+      GM_setValue("bnb_login_bad", JSON.stringify(b));
+      warn("The game refused the saved login (wrong name or password, or the server's not right yet). Tryin' it again in " + Math.round(loginBadWait(b) / 6e4) + " minutes; log in by hand, or save the right one in the Tampermonkey menu, any time.");
     }
     function tryLogin() {
       const { user, pass } = getCreds();
@@ -5656,9 +5727,18 @@ GOOD TO KNOW
         setBadge("no login saved \u2014 click me", "#ff9b9b");
         return;
       }
-      if (GM_getValue("bnb_login_bad", "") === credPrint(user, pass)) {
-        setBadge("saved login refused \u2014 log in by hand, or fix it in the Tampermonkey menu", "#ff9b9b");
+      const bad = loginBad();
+      if (bad && bad.p === credPrint(user, pass) && Date.now() - (bad.at || 0) < loginBadWait(bad)) {
+        const at = new Date((bad.at || 0) + loginBadWait(bad)), hm = String(at.getHours()).padStart(2, "0") + ":" + String(at.getMinutes()).padStart(2, "0");
+        setBadge("saved login refused: tryin' again at " + hm + " (or log in by hand)", "#ff9b9b");
         return;
+      }
+      {
+        const l = lockRead();
+        if (l && l.id !== INSTANCE_ID && Date.now() - l.at < LOCK_FRESH_MS) {
+          setBadge("spare: standin' by", "#ffc49b");
+          return;
+        }
       }
       const now = Date.now();
       if (state.dupUntil > now) {
@@ -5670,13 +5750,9 @@ GOOD TO KNOW
         return;
       }
       if (now - state.lastLoginAttempt < (state.loginTried >= 3 ? 12e4 : 15e3)) return;
-      try {
-        const a = W.document.activeElement;
-        if (a && (a.id === "InputName" || a.id === "InputPassword")) {
-          setBadge("waitin' while somebody logs in\u2026");
-          return;
-        }
-      } catch (e) {
+      if (now - (state.loginTypedAt || 0) < LOGIN_TYPING_MS) {
+        setBadge("waitin' while somebody logs in\u2026");
+        return;
       }
       state.lastLoginAttempt = now;
       state.loginTried++;
@@ -5957,25 +6033,75 @@ GOOD TO KNOW
       if (!broken && state.dupUntil > Date.now()) return;
       const stale = Date.now() - state.lastHealthy;
       if (stale > CFG.WATCHDOG_MIN * 6e4) {
-        state.reloading = Date.now();
-        warn("WATCHDOG: unhealthy for " + Math.round(stale / 6e4) + " min. Reloading.");
-        setBadge("watchdog reload\u2026", "#ff9b9b");
-        try {
-          for (const p of CFG.PROPRIETORS) beep(p, "\u26A0\uFE0F Oops, the farm office tripped over its own boots. Reloadin' now, back in a jiffy!");
-        } catch (e) {
-        }
-        later(() => {
-          leaveQuietly();
+        if (state.pageLookAt && Date.now() - state.pageLookAt < 55e3) return;
+        state.pageLookAt = Date.now();
+        pageAnswers().then((up) => {
+          if (state.reloading) return;
+          if (!up) {
+            if (!state.pageDownSaid) {
+              state.pageDownSaid = true;
+              warn("WATCHDOG: unhealthy for " + Math.round(stale / 6e4) + " min, but the game's page isn't answering. A reload now would land on the browser's own error page, where nothin' runs, so I'm waitin' for it.");
+            }
+            setBadge("waitin' for the game's page to answer\u2026", "#ffc49b");
+            return;
+          }
+          state.pageDownSaid = false;
+          state.reloading = Date.now();
+          warn("WATCHDOG: unhealthy for " + Math.round(stale / 6e4) + " min. Reloading.");
+          setBadge("watchdog reload\u2026", "#ff9b9b");
           try {
-            W.location.reload();
+            for (const p of CFG.PROPRIETORS) beep(p, "\u26A0\uFE0F Oops, the farm office tripped over its own boots. Reloadin' now, back in a jiffy!");
           } catch (e) {
           }
-        }, 3e3);
+          later(() => {
+            leaveQuietly();
+            lockLetGo();
+            try {
+              W.location.reload();
+            } catch (e) {
+            }
+          }, 3e3);
+        });
       }
+    }
+    function pageAnswers() {
+      try {
+        if (W.navigator && W.navigator.onLine === false) return Promise.resolve(false);
+      } catch (e) {
+      }
+      if (typeof W.fetch !== "function") return Promise.resolve(true);
+      let url = "";
+      try {
+        url = String(W.location && W.location.href || "").split("#")[0];
+      } catch (e) {
+      }
+      if (!/^https?:/i.test(url)) return Promise.resolve(true);
+      let ac = null;
+      try {
+        ac = new AbortController();
+      } catch (e) {
+      }
+      const t = setTimeout(() => {
+        try {
+          if (ac) ac.abort();
+        } catch (e) {
+        }
+      }, 2e4);
+      return Promise.resolve().then(() => W.fetch(url, { cache: "no-store", credentials: "same-origin", signal: ac ? ac.signal : void 0 })).then((r) => !!r && r.status >= 200 && r.status < 400, () => false).then((up) => {
+        clearTimeout(t);
+        return up;
+      });
     }
     const wTimers = /* @__PURE__ */ new Map();
     let wSeq = 0;
     function later(fn, ms) {
+      {
+        const u = state.useNow;
+        if (u) {
+          const f0 = fn;
+          fn = () => useWith(u.on, u.by, u.what, f0);
+        }
+      }
       if (!state.worker) return setTimeout(fn, ms);
       const id = ++wSeq;
       wTimers.set(id, { fn, every: false });
@@ -6091,7 +6217,30 @@ GOOD TO KNOW
     const noSnap = (s) => String(s).replace(/\b(snap)(s)\b/gi, "$1\u2060$2");
     function enqueue(m, urgent) {
       if (m && (m.Type === "Emote" || m.Type === "Chat") && typeof m.Content === "string") m = Object.assign({}, m, { Content: m.Type === "Emote" ? noSnap(inCharacter(m.Content)) : inCharacter(m.Content) });
+      if (m && state.useNow) m = useMarkMsg(m);
       send("ChatRoomChat", m, urgent);
+    }
+    function useWith(on, by, what, fn) {
+      const was = state.useNow;
+      on = Number(on) || 0;
+      state.useNow = on > 0 ? { on, by: [...new Set([].concat(by || []).map(Number).filter((b) => b > 0 && b !== on))], what: String(what || "use") } : was;
+      try {
+        return fn();
+      } finally {
+        state.useNow = was;
+      }
+    }
+    function useMark(t) {
+      const u = state.useNow;
+      if (!u || typeof t !== "string" || !t || hasUseTag(t)) return t;
+      return t + useTag(u.on, u.by, u.what);
+    }
+    function useMarkMsg(m) {
+      if ((m.Type === "Emote" || m.Type === "Chat" || m.Type === "Whisper") && typeof m.Content === "string") return Object.assign({}, m, { Content: useMark(m.Content) });
+      const d = m.Type === "Hidden" && m.Content === FARM_MSG ? m.Dictionary : null;
+      if (d && typeof d === "object" && !Array.isArray(d) && typeof d.text === "string" && /^(relay|roomline|roomlines|notice|reply)$/.test(d.type))
+        return Object.assign({}, m, { Dictionary: Object.assign({}, d, { text: useMark(d.text) }) });
+      return m;
     }
     function waitPlaced(mn, go, last) {
       if (!mn || !mapRoom() || onMap(mn) || !charFor(mn)) return false;
@@ -6264,6 +6413,7 @@ GOOD TO KNOW
       return true;
     }
     function relayEmote(mn, text, subject) {
+      text = useMark(text);
       state.relays = state.relays || /* @__PURE__ */ new Map();
       const id = ++companionSeq;
       state.relays.set(id, { text, subject: subject || mn, at: Date.now() });
@@ -6352,6 +6502,7 @@ GOOD TO KNOW
       return mns.find((m) => m && !onMap(m)) || null;
     }
     function whisper(target, text, urgent, plain) {
+      text = useMark(text);
       if (!plain && hasCompanion(target)) {
         toCompanion(target, text, "notice", urgent);
         return;
@@ -6639,6 +6790,7 @@ GOOD TO KNOW
       }
     }
     function beep(mn, msg, urgent) {
+      msg = useMark(msg);
       if (mn === CFG.BOT_MEMBER && !hasCompanion(mn)) {
         selfLine(msg);
         return;
@@ -7105,6 +7257,15 @@ GOOD TO KNOW
         part("roam", () => {
           const x = roamState(mn);
           if (x) s.roam = x;
+        });
+        part("roam roster", () => {
+          if (isProprietor(mn) && mn !== CFG.BOT_MEMBER) {
+            const rr = roamRoster();
+            if (rr.length) {
+              s.roamRoster = rr;
+              s.roamRoom = CFG.ROOM_NAME;
+            }
+          }
         });
         part("contract", () => {
           contractsLedger();
@@ -7946,7 +8107,7 @@ GOOD TO KNOW
         if (charFor(mn) && now - (p.leakSaid || 0) > 6e4 && p.leakAcc >= 5) {
           p.leakSaid = now;
           const whose = p.lastStud ? plainName(p.lastStud) + "'s" : "somebody's";
-          emote("\u{1F4A6} " + bodyWords(mn, pickFor(mn, "milkleak", MILK_LEAK)).replace(/%n/g, plainName(mn)).replace(/%s/g, whose).replace(/%a/g, ml(p.leakAcc)));
+          useWith(mn, p.lastStud, "leak", () => emote("\u{1F4A6} " + bodyWords(mn, pickFor(mn, "milkleak", MILK_LEAK)).replace(/%n/g, plainName(mn)).replace(/%s/g, whose).replace(/%a/g, ml(p.leakAcc))));
           p.leakAcc = 0;
         }
       }
@@ -8371,15 +8532,19 @@ GOOD TO KNOW
             L2.studbook.push({ t: now, dam: mn, sires: [e.by], kids: { male: 0, female: 0, futa: 0 }, eggs: e.n });
             saveLedger();
             audit(CFG.BOT_MEMBER, "EGGS", mn + " " + e.n);
-            if (here) emote("\u{1F95A} " + plainName(mn) + " squats and strains, belly rollin', and one by one pushes out " + e.n + " slick, warm eggs from " + plainName(e.by) + "'s clutch. The farm girl gathers 'em into a nest of straw.");
-            else tell(mn, "\u{1F95A} You laid " + e.n + " eggs from " + plainName(e.by) + "'s clutch, sugar.");
+            useWith(mn, e.by, "birth", () => {
+              if (here) emote("\u{1F95A} " + plainName(mn) + " squats and strains, belly rollin', and one by one pushes out " + e.n + " slick, warm eggs from " + plainName(e.by) + "'s clutch. The farm girl gathers 'em into a nest of straw.");
+              else tell(mn, "\u{1F95A} You laid " + e.n + " eggs from " + plainName(e.by) + "'s clutch, sugar.");
+            });
           }
         }
         if (p.preg) {
           if (!p.preg.warned && p.preg.due - now < 864e5) {
             p.preg.warned = true;
-            beep(mn, "\u{1F37C} You're due in less than a day, " + plainName(mn) + "! Almost there, sweetie.");
-            for (const h of herdsOf(mn)) beep(h.leader, "\u{1F37C} " + plainName(mn) + " is due in less than a day, hon.");
+            useWith(mn, p.preg.sires, "carry", () => {
+              beep(mn, "\u{1F37C} You're due in less than a day, " + plainName(mn) + "! Almost there, sweetie.");
+              for (const h of herdsOf(mn)) beep(h.leader, "\u{1F37C} " + plainName(mn) + " is due in less than a day, hon.");
+            });
           }
           if (p.labour) labourTick(mn, p, now);
           else if (now >= p.preg.due) {
@@ -8396,7 +8561,7 @@ GOOD TO KNOW
         }
         if (p.preg && now - p.preg.since > 3 * 864e5 && charFor(mn) && now - (p.showSaid || 0) > 864e5) {
           p.showSaid = now;
-          emote("\u{1F930} " + plainName(mn) + " rests a hand on that swellin' belly. " + plainName(p.preg.sires[0]) + "'s " + ((p.preg.count || 1) === 1 ? birthWords(mn).one + " is" : birthWords(mn).many + " are") + " really showin' now.");
+          useWith(mn, p.preg.sires, "carry", () => emote("\u{1F930} " + plainName(mn) + " rests a hand on that swellin' belly. " + plainName(p.preg.sires[0]) + "'s " + ((p.preg.count || 1) === 1 ? birthWords(mn).one + " is" : birthWords(mn).many + " are") + " really showin' now."));
         }
         for (const h of ["vulva", "butt"]) {
           if (!charFor(mn) || sizeOf(mn, h) < CFG.LEAKY_GAPE || (p.held[h] || 0) < 30 || p.tieUntil > now || holeBlocked(mn, h) || sealIn(mn, h)) continue;
@@ -8405,7 +8570,7 @@ GOOD TO KNOW
           p.lastDrip[h] = now;
           const out = p.held[h] * 0.1;
           p.held[h] -= out;
-          emote("\u{1F4A7} " + plainName(mn) + "'s " + sizeWord(h, sizeOf(mn, h)) + " " + (HOLE_WORD[h] || h) + " just can't hold it: " + ml(out) + " of " + (p.lastStud ? plainName(p.lastStud) + "'s" : "somebody's") + " seed dribbles down their thighs.");
+          useWith(mn, p.lastStud, "leak", () => emote("\u{1F4A7} " + plainName(mn) + "'s " + sizeWord(h, sizeOf(mn, h)) + " " + (HOLE_WORD[h] || h) + " just can't hold it: " + ml(out) + " of " + (p.lastStud ? plainName(p.lastStud) + "'s" : "somebody's") + " seed dribbles down their thighs."));
         }
         const swell = (CFG.PROD.PIN_FROM_INFLATION ? heldTotal(p) : 0) + (CFG.PROD.PIN_FROM_MILK ? Math.max(0, p.milk - milkCapNatural(mn)) : 0);
         const bySize = sizePinned(mn);
@@ -8437,7 +8602,7 @@ GOOD TO KNOW
         } else if (p.pin && !pinned) {
           p.pin = null;
           if (Cp) whisper(mn, "You can move again, " + plainName(mn) + "! Go on and stretch those legs.");
-          if (Cp && heldTotal(p) > capacity(mn) * 0.5 && !bySize) emote("\u{1F388} Enough has finally drained out of " + plainName(mn) + " that they can waddle again, belly still soft and sloshin'.");
+          if (Cp && heldTotal(p) > capacity(mn) * 0.5 && !bySize) useWith(mn, p.lastStud, "leak", () => emote("\u{1F388} Enough has finally drained out of " + plainName(mn) + " that they can waddle again, belly still soft and sloshin'."));
         }
         const capNow = milkCap(mn);
         if (makesMilk(mn) && p.milk >= capNow - 1) {
@@ -9226,7 +9391,7 @@ GOOD TO KNOW
         if (Math.abs(op.X - pos.X) > CFG.HEAT_SCENT_TILES || Math.abs(op.Y - pos.Y) > CFG.HEAT_SCENT_TILES) continue;
         if (now - (p.smelled[om] || 0) < 36e5) continue;
         p.smelled[om] = now;
-        emote("\u{1F443} " + plainName(mn) + " leans in close to " + plainName(om) + " and catches it: they reek of " + plainName(other) + "'s seed. Somebody's already been in there today.");
+        useWith(om, [other, mn], "leak", () => emote("\u{1F443} " + plainName(mn) + " leans in close to " + plainName(om) + " and catches it: they reek of " + plainName(other) + "'s seed. Somebody's already been in there today."));
       }
     }
     function sloshTick(mn) {
@@ -11279,9 +11444,21 @@ GOOD TO KNOW
         farmBeats: m.farmBeats === true,
         planted: strs(m.planted, 100, 60),
         pullOff: m.pullOff === true,
-        slipsOff: m.slipsOff === true
+        slipsOff: m.slipsOff === true,
+        // (Dec 8) how often the farm may take them down by itself, wait for a lull in their talkin', and Not now (10uj-echs.js hypnoHold)
+        often: ["never", "rarely", "sometimes", "often"].includes(m.often) ? m.often : "",
+        lull: m.lull !== false,
+        snooze: Math.max(0, Math.min(Date.now() + 24 * 36e5, Number(m.snooze) || 0))
       };
       (state.hypnoState = state.hypnoState || /* @__PURE__ */ new Map()).set(mn, s);
+      {
+        const r = rec(mn);
+        if (r) {
+          r.hypOften = s.often;
+          r.hypLull = s.lull;
+          r.hypSnooze = s.snooze;
+        }
+      }
       addonsEmit("hypnoState", mn, Object.assign({}, s));
     }
     function visorFrom(mn, m) {
@@ -11544,6 +11721,14 @@ GOOD TO KNOW
             return false;
           }
         },
+        hypnoHold: (mn, what) => {
+          try {
+            return hypnoHold(mn, what);
+          } catch (e) {
+            return "";
+          }
+        },
+        // (Dec 8) their own switches: Not now, never by itself, a lull (10uj-echs.js)
         echs: { under: (mn) => echsUnder(mn), say: (mn, t) => echsSay(mn, fitTo(mn, t)), wake: (mn) => echsWake(mn), ask: (mn, why) => echsAsk(mn, CFG.BOT_MEMBER, why || a.name), take: (mn, level) => {
           const v = echsOf(mn);
           if (v) {
@@ -12061,7 +12246,7 @@ GOOD TO KNOW
         const f = p.lastFill;
         if (f && now - f.at < 15 * 6e4 && !f.rerolled && !p.preg && hasVulva(mn)) {
           f.rerolled = true;
-          if (rollConception(mn, f.stud, f.ml, 0.5, f.hole)) later(() => emote("\u{1F37C} Right as " + n + " peaks, somethin' deep inside catches. " + plainName(f.stud) + "'s seed took after all.", mn), 4e3);
+          if (rollConception(mn, f.stud, f.ml, 0.5, f.hole)) useWith(mn, f.stud, "caught", () => later(() => emote("\u{1F37C} Right as " + n + " peaks, somethin' deep inside catches. " + plainName(f.stud) + "'s seed took after all.", mn), 4e3));
         }
       }
       saveLedger();
@@ -25053,11 +25238,21 @@ GOOD TO KNOW
     function hypnoRest(mn) {
       const r = rec(mn);
       if (!r) return;
-      const [a, b] = CFG.HYPNO_REST_MIN || [30, 60];
+      const hs = state.hypnoState && state.hypnoState.get(mn), often = hs && hs.often || r.hypOften || "";
+      const [a, b] = CFG.HYPNO_OFTEN_REST && CFG.HYPNO_OFTEN_REST[often] || CFG.HYPNO_REST_MIN || [30, 60];
       r.hypRest = Date.now() + (a + Math.random() * Math.max(0, b - a)) * 6e4;
       saveLedger();
     }
     const hypnoResting = (mn) => ((rec(mn) || {}).hypRest || 0) > Date.now();
+    function hypnoHold(mn, what) {
+      const hs = state.hypnoState && state.hypnoState.get(mn), r = rec(mn) || {}, now = Date.now();
+      if (Math.max(hs && hs.snooze || 0, r.hypSnooze || 0) > now) return "snooze";
+      if (what === "start" && (hs && hs.often || r.hypOften) === "never") return "never";
+      const lull = hs ? hs.lull !== false : r.hypLull !== false;
+      if (lull && now - (state.lastSpoke && state.lastSpoke.get(mn) || 0) < (CFG.HYPNO_LULL_MIN || 3) * 6e4) return "talking";
+      return "";
+    }
+    if (W.__FARMHAND_TEST__) W.__hypnoHold = (mn, what) => hypnoHold(mn, what);
     if (W.__FARMHAND_TEST__) W.__hypnoRest = { rest: (mn) => hypnoRest(mn), resting: (mn) => hypnoResting(mn), away: (mn) => hypnoAway(mn), back: (mn) => hypnoBack(mn) };
     function echsTick() {
       echsHome();
@@ -25086,6 +25281,7 @@ GOOD TO KNOW
         if (now - Math.max(r.echs && r.echs.askedAt || 0, r.echs && r.echs.underAt || 0) < CFG.ECHS_OFFER_EVERY_MIN * 6e4) continue;
         if (now - (state.lastSpoke.get(mn) || 0) > 20 * 6e4) continue;
         if (hypnoResting(mn)) continue;
+        if (hypnoHold(mn, "start")) continue;
         if (heldByTrap(mn) || state.sceneRun && state.sceneRun.has(mn)) continue;
         echsAsk(mn, CFG.BOT_MEMBER, "offer");
         return;
@@ -25397,7 +25593,7 @@ GOOD TO KNOW
         by = by.concat(farmInfo().staff || []);
       } catch (e) {
       }
-      const snap = L2.roomSnapshot && L2.roomSnapshot.room;
+      const snap = L2.roomSnapshot && L2.roomSnapshot.room, props = roamProps();
       return {
         left: roamLeft(mn),
         of: roamPasses(mn, x),
@@ -25410,8 +25606,32 @@ GOOD TO KNOW
         ends: x.until || 0,
         room: CFG.ROOM_NAME,
         space: snap && snap.Space || "X",
-        by: [...new Set(by)].filter(Number.isInteger).slice(0, 60)
+        by: [...new Set(by.concat(props))].filter(Number.isInteger).slice(0, 60),
+        props
       };
+    }
+    function roamProps() {
+      const p = new Set((CFG.PROPRIETORS || []).filter(Number.isInteger));
+      try {
+        for (const k of Object.keys(L2.people)) {
+          const m = Number(k);
+          if (m !== CFG.BOT_MEMBER && isProprietor(m)) p.add(m);
+        }
+      } catch (e) {
+      }
+      return [...p].slice(0, 12);
+    }
+    function roamRoster() {
+      contractsLedger();
+      const now = Date.now(), seen = /* @__PURE__ */ new Set(), out = [];
+      for (const x of L2.contracts) {
+        if (x.status !== "signed" || x.until && x.until <= now || !(x.rules || []).includes("other.summon") || seen.has(x.mn)) continue;
+        seen.add(x.mn);
+        const g = roamOf(x.mn);
+        out.push({ mn: x.mn, name: plainName(x.mn).slice(0, 30), left: roamLeft(x.mn), until: g && g.until > now ? g.until : 0, perm: roamKeptIn(x.mn) });
+        if (out.length >= 80) break;
+      }
+      return out;
     }
     function roamSpent(mn, m) {
       const g = roamOf(mn), r = rec(mn);
@@ -25420,13 +25640,14 @@ GOOD TO KNOW
       if (!at || at > Date.now() || Date.now() - at > 24 * 36e5 || (g.spent || []).includes(at)) return false;
       g.spent = (g.spent || []).concat(at).slice(-10);
       const mine = g.wentAt && Math.abs(g.wentAt - at) < 30 * 6e4;
-      if (m && m.started && !mine && roamLeft(mn) > 0) {
+      const gift = m && Number.isInteger(m.gift) && isProprietor(m.gift) ? m.gift : 0;
+      if (m && m.started && !gift && !mine && roamLeft(mn) > 0) {
         if (g.used < roamFree(mn)) g.used++;
         else r.roamPasses = Math.max(0, (r.roamPasses || 0) - 1);
       }
       saveLedger();
       syncCompanions(true);
-      audit(mn, "ROAM_AWAY", (m && m.late ? "late " : "") + "from their Companion");
+      audit(mn, "ROAM_AWAY", (m && m.late ? "late " : "") + "from their Companion" + (gift ? ", a pass from " + gift : ""));
       if (m && m.late) roamPenalty(mn, "was late back from their roam");
       tell(mn, "\u{1F9ED} Welcome home, sugar. " + (m && m.late ? "You were late, so that's a naughty mark. " : "") + roamLeft(mn) + " pass" + (roamLeft(mn) === 1 ? "" : "es") + " left.");
       return true;
@@ -35111,6 +35332,70 @@ GOOD TO KNOW
       __youngKindOf: (mn) => youngKindOf(mn),
       __birthCross: () => BIRTH_CROSS
     });
+    function useWrap(fn, ctxOf) {
+      return function(...a) {
+        let c = null;
+        try {
+          c = ctxOf(...a);
+        } catch (e) {
+          c = null;
+        }
+        return c && c[0] ? useWith(c[0], c[1], c[2], () => fn.apply(this, a)) : fn.apply(this, a);
+      };
+    }
+    const useStud = (mn) => {
+      const p = prodOf(mn);
+      return p && p.lastStud ? [p.lastStud] : [];
+    };
+    const useSires = (mn) => {
+      const p = prodOf(mn);
+      return p && p.preg && Array.isArray(p.preg.sires) ? p.preg.sires.slice() : [];
+    };
+    doCum = useWrap(doCum, (stud, t) => [t, stud, "bred"]);
+    cumInto = useWrap(cumInto, (stud, t) => [t, stud, "bred"]);
+    paint = useWrap(paint, (stud, t) => [t, stud, "mess"]);
+    inseminate = useWrap(inseminate, (sender, t, jarId) => {
+      const j = (L2.jars || []).find((x) => String(x.id) === String(jarId));
+      return [t, [sender].concat(j ? [j.stud] : []), "bred"];
+    });
+    bellyRub = useWrap(bellyRub, (src, t) => [t, src, "use"]);
+    benchUse = useWrap(benchUse, (sender, args) => {
+      let t = 0;
+      for (const a of args || []) {
+        if (benchHole(a)) continue;
+        const m = resolveTarget(a);
+        if (m && benchedNow(m)) t = m;
+      }
+      if (!t) {
+        const p = posOf(sender);
+        t = benchedHere().find((m) => {
+          const q = posOf(m);
+          return p && q && Math.max(Math.abs(p.X - q.X), Math.abs(p.Y - q.Y)) <= 2;
+        }) || 0;
+      }
+      return t && t !== sender ? [t, sender, "bred"] : null;
+    });
+    untie = useWrap(untie, (mn) => {
+      const p = prodOf(mn);
+      return [mn, p && p.tiedTo ? [p.tiedTo] : useStud(mn), "leak"];
+    });
+    sloshTick = useWrap(sloshTick, (mn) => [mn, useStud(mn), "leak"]);
+    sealWatch = useWrap(sealWatch, (mn) => [mn, useStud(mn), "leak"]);
+    legsUpTick = useWrap(legsUpTick, (mn) => [mn, useStud(mn), "leak"]);
+    seedCaught = useWrap(seedCaught, (mn, sire) => [mn, [sire], "caught"]);
+    startLabour = useWrap(startLabour, (mn) => [mn, useSires(mn), "birth"]);
+    labourTick = useWrap(labourTick, (mn) => [mn, useSires(mn), "birth"]);
+    giveBirth = useWrap(giveBirth, (mn) => [mn, useSires(mn), "birth"]);
+    farrowScene = useWrap(farrowScene, (mn, count, kids, sires) => [mn, Array.isArray(sires) ? sires : useSires(mn), "birth"]);
+    layScene = useWrap(layScene, (mn) => {
+      const e = prodOf(mn).eggs;
+      return [mn, e && e.by ? [e.by] : [], "birth"];
+    });
+    springTrap = useWrap(springTrap, (mn) => [mn, [CFG.BOT_MEMBER], "trap"]);
+    anthroScene = useWrap(anthroScene, (mn) => [mn, [CFG.BOT_MEMBER], "trap"]);
+    customTrap = useWrap(customTrap, (mn) => [mn, [CFG.BOT_MEMBER], "trap"]);
+    hwFill = useWrap(hwFill, (mn) => [mn, [CFG.BOT_MEMBER], "trap"]);
+    if (W.__FARMHAND_TEST__) W.__useWith = (on, by, what, fn) => useWith(on, by, what, fn);
     const SUBJECT_RANKS = [{ at: 0, name: "Bait" }, { at: 10, name: "Trap Fodder" }, { at: 25, name: "Brood Sow" }, { at: 60, name: "Broodmother" }];
     function rankOfSubject(mn) {
       const n = (rec(mn) || {}).trapN || 0;
@@ -71849,12 +72134,14 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("\u{1FAD9} Bottled as jar #" + L2.nextJar + " (" + ml(got) + " of " + plainName(t) + "'s). Staff can ?inseminate <who> " + L2.nextJar + " [hole] within " + CFG.JAR_DAYS + " days.");
           }
           const scene = (cmd === "milk" ? "milk" : "collect") + (t === sender ? "Self" : "");
-          if (cmd === "milk") {
-            const fb = milkFlavorBit(t);
-            if (fb) later(() => emote("\u{1F37C}" + fb.replace(/^ It/, " " + plainName(t) + "'s milk"), t), 1800);
-          }
-          if (!runScene(scene, t, { n: plainName(t), b: plainName(sender), bMn: sender, ml: ml(got), icon: cmd === "milk" ? "\u{1F95B}" : "\u{1F9EA}" }))
-            emote(cmd === "milk" ? "\u{1F95B} " + (t === sender ? plainName(t) + " milks " + ml(got) + " into the pail" : plainName(sender) + " milks " + plainName(t) + ": " + ml(got) + " into the pail") + ". Good job, hon!" : "\u{1F9EA} " + (t === sender ? plainName(t) + " fills the collection jar with " + ml(got) : plainName(sender) + " collects " + ml(got) + " from " + plainName(t)) + ". Good job, hon!", t);
+          useWith(t === sender ? 0 : t, sender, cmd === "milk" ? "milk" : "use", () => {
+            if (cmd === "milk") {
+              const fb = milkFlavorBit(t);
+              if (fb) later(() => emote("\u{1F37C}" + fb.replace(/^ It/, " " + plainName(t) + "'s milk"), t), 1800);
+            }
+            if (!runScene(scene, t, { n: plainName(t), b: plainName(sender), bMn: sender, ml: ml(got), icon: cmd === "milk" ? "\u{1F95B}" : "\u{1F9EA}" }))
+              emote(cmd === "milk" ? "\u{1F95B} " + (t === sender ? plainName(t) + " milks " + ml(got) + " into the pail" : plainName(sender) + " milks " + plainName(t) + ": " + ml(got) + " into the pail") + ". Good job, hon!" : "\u{1F9EA} " + (t === sender ? plainName(t) + " fills the collection jar with " + ml(got) : plainName(sender) + " collects " + ml(got) + " from " + plainName(t)) + ". Good job, hon!", t);
+          });
           break;
         }
         case "stats": {
@@ -72705,7 +72992,10 @@ Welcome to B&B Farm, hon. \u{1F33E}`
       on("ChatRoomCreateResponse", (d) => log("CreateResponse:", d));
       on("LoginResponse", (d) => {
         if (typeof d === "string" && /invalid|password|banned|locked/i.test(d)) loginRefused();
-        else if (d && typeof d === "object") state.loginTried = 0;
+        else if (d && typeof d === "object") {
+          state.loginTried = 0;
+          if (!d.MemberNumber || d.MemberNumber === CFG.BOT_MEMBER) loginWorked();
+        }
       });
       on("disconnect", (reason) => {
         warn("Socket disconnected.");
@@ -72783,14 +73073,14 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           attachListeners();
         }
         if (!state.lastIn) state.lastIn = Date.now();
+        if (!officeCheck()) {
+          setBadge(state.dormant === "account" ? "off: not the bot's account" : "spare: standin' by while another copy runs the farm", "#ffc49b");
+          return;
+        }
         if (!isLoggedIn()) {
           setBadge("logging in\u2026", "#ffc49b");
           tryLogin();
           watchdog();
-          return;
-        }
-        if (!officeCheck()) {
-          setBadge(state.dormant === "account" ? "off: not the bot's account" : "standing by: another copy is running the farm", "#ffc49b");
           return;
         }
         if (!inRoom()) {

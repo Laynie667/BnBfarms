@@ -13,7 +13,9 @@
    space, so the server's trim never takes them off.)
 */
 const DIG = ["⁡", "⁢", "⁤"], SEP = "⁣", OPEN = "⁠" + SEP, CLOSE = "⁠";
-export const USE_KINDS = ["use", "bred", "caught", "carry", "birth", "milk", "mess", "leak", "trap"];
+// ("drone", Dec 8: a drone's own line, from its own mouth: kept off its own screen while it's on shift, extension/src/drone.js.
+// New kinds go on the end, so every tag already sent still reads the same.)
+export const USE_KINDS = ["use", "bred", "caught", "carry", "birth", "milk", "mess", "leak", "trap", "drone"];
 const TAG_RE = /⁠⁣([⁡⁢⁣⁤]{1,200})⁠/;
 const TAG_RE_ALL = /⁠⁣[⁡⁢⁣⁤]{1,200}⁠/g;
 

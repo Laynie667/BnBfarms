@@ -38,10 +38,11 @@
       L.life.lastFeed = d+"@"+h; saveLedger();
       const w = weatherToday();
       const pt = w.indoors ? firstSpot("barn","trough") : firstSpot("trough");
-      const stock = presentStock().filter(m => !stockedNow(m));
+      const stock = presentStock().filter(m => !stockedNow(m) && !onShiftDrone(m));   // (a drone on shift keeps workin': 11b-drones.js)
       for (const m of stock) sound(m, "bell");
       announce("🔔 Soo-eee! Feedin' time"+(w.indoors ? ", in the barn on account of the weather" : " at the trough")+". Come and get it, sweeties!");
-      if (pt) for (const m of stock) teleport(m, pt, false);
+      let fetched = new Set(); try { if (pt) fetched = droneFeedFetch(stock, pt); } catch(e){ warn("drone fetch:", e); }   // (a chore drone fetches some of 'em instead)
+      if (pt) for (const m of stock) if (!fetched.has(m)) teleport(m, pt, false);
       try { if (stock.length) subSay("feeding", stock[Math.floor(Math.random()*stock.length)]); } catch(e){ /* only a line */ }   // (now and then a line a player wrote for feedin' time: 10q2-submissions.js)
     }
     // curfew starts / ends
@@ -51,7 +52,7 @@
       if (cur){
         announce("🌙 Curfew, y'all! Stock to the barn and snuggle in"+(CFG.CURFEW_TAKES_BRONZE ? ", and I'll hold onto those bronze keys till mornin'" : "")+". Sweet dreams!");
         const pt = firstSpot("barn");
-        for (const m of presentStock()) if (!stockedNow(m)) { if (pt) teleport(m, pt, false); syncKeys(m, true); }
+        for (const m of presentStock()) if (!stockedNow(m) && !onShiftDrone(m)) { if (pt) teleport(m, pt, false); syncKeys(m, true); }
       } else {
         announce("🌅 Rise and shine, sweeties! Curfew's lifted.");
         for (const r of Object.values(L.people)) delete r.begged;

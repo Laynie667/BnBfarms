@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.111.0
+// @version      0.112.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -45,7 +45,7 @@
   var SEP = "\u2063";
   var OPEN = "\u2060" + SEP;
   var CLOSE = "\u2060";
-  var USE_KINDS = ["use", "bred", "caught", "carry", "birth", "milk", "mess", "leak", "trap"];
+  var USE_KINDS = ["use", "bred", "caught", "carry", "birth", "milk", "mess", "leak", "trap", "drone"];
   var TAG_RE = /⁠⁣([⁡⁢⁣⁤]{1,200})⁠/;
   function enc(n) {
     n = Math.max(0, Math.floor(Number(n) || 0));
@@ -3342,9 +3342,23 @@ GOOD TO KNOW
     { name: "Proprietors", cmds: ["staffadd <who> <role>", "staffremove <who>", "goldkey <who>", "notice <text>", "feeding on", "curfew on", "fair open", "addons off <name>", "addons on <name>", "backup", "health", "edit <who>", "feedback list", "feedback list ideas", "feedback list lines", "feedback done <n>", "feedback export", "store price <item> <n>", "store off <item>", "store on <item>"] }
   ];
 
+  // shared/drone.js
+  var DRONE_TYPES = {
+    labour: { label: "Chore drone", word: "WORK", latex: "#2F8F4E", trim: "#FF8A1F", eyes: "#F2FFF2", post: ["spot:trough-1", "zone:feeding"], blurb: "fills the troughs, walks the property, fetches and escorts the stock" },
+    pony: { label: "Pony trainer drone", word: "PONY", latex: "#C4561A", trim: "#2EE6D6", eyes: "#FFD23F", post: ["zone:track"], blurb: "works the ponies round the track" },
+    kennel: { label: "Kennel trainer drone", word: "KENNEL", latex: "#2659D9", trim: "#B4FF3C", eyes: "#FFB13B", post: ["zone:kennel"], blurb: "trains the puppies and kittens at the kennel" },
+    sex: { label: "Sex drone", word: "USE", latex: "#E8559F", trim: "#B06CFF", eyes: "#57F2FF", post: ["zone:doll"], blurb: "services guests and livestock" },
+    breeding: { label: "Breeding drone", word: "BREED", latex: "#6B2FB3", trim: "#FF4FC8", eyes: "#9BFF5C", post: ["spot:barn", "zone:barn"], blurb: "gets bred, and breeds" },
+    milking: { label: "Milking drone", word: "DAIRY", latex: "#141216", trim: "#FFF4D6", eyes: "#8FD3FF", post: ["spot:milking1", "zone:barn"], blurb: "milks the herd, and gets milked" },
+    nugget: { label: "Nugget drone", word: "DISPLAY", latex: "#9E1030", trim: "#FFC94D", eyes: "#FFFFFF", post: ["zone:doll"], blurb: "kept on display, pumped full" }
+  };
+  var DRONE_KINDS = Object.keys(DRONE_TYPES);
+  var DRONE_VISOR = ["", "mask"].concat(DRONE_KINDS);
+  var unitName = (u) => "Unit " + String(u || "00");
+
   // bot/src/version.js
-  var VERSION = "0.111.0";
-  var COMPANION_VERSION = "0.100.0";
+  var VERSION = "0.112.0";
+  var COMPANION_VERSION = "0.101.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -6660,6 +6674,14 @@ GOOD TO KNOW
         }
         return;
       }
+      if (m.type === "drone") {
+        try {
+          droneFrom(mn, m);
+        } catch (e) {
+          warn("drone:", e);
+        }
+        return;
+      }
       if (/^visor(Keep|Ask|Done|Plant)$/.test(m.type)) {
         try {
           visorFrom(mn, m);
@@ -6678,6 +6700,11 @@ GOOD TO KNOW
         c.noSlots = Array.isArray(m.noSlots) ? m.noSlots.filter((x) => typeof x === "string" && /^[A-Za-z0-9]{2,12}$/.test(x)).slice(0, 40) : [];
         c.limbs = m.limbs === true;
         c.look = m.look === true;
+        try {
+          droneHelloFrom(mn, m.drone);
+        } catch (e) {
+          warn("drone hello:", e);
+        }
         if (typeof m.sh === "string") c.lastStoreH = m.sh;
         if (!keep) dropQueuedPanels(mn);
         state.companions.set(mn, c);
@@ -7143,6 +7170,8 @@ GOOD TO KNOW
         pastureLock: r.pastureLock ? plainName(r.pastureLock.by) : null,
         keys: keysOf(mn),
         herdLeader: herdLeaderOf(mn) ? plainName(herdLeaderOf(mn)) : null,
+        props: CFG.PROPRIETORS.slice(0, 20),
+        // who may put a drone visor on them and start the program (the Companion's drone.js)
         switches: {}
       });
       const downed = kryptoNow(mn);
@@ -10365,10 +10394,18 @@ GOOD TO KNOW
         saveLedger();
         const w = weatherToday();
         const pt = w.indoors ? firstSpot("barn", "trough") : firstSpot("trough");
-        const stock = presentStock().filter((m) => !stockedNow(m));
+        const stock = presentStock().filter((m) => !stockedNow(m) && !onShiftDrone(m));
         for (const m of stock) sound(m, "bell");
         announce("\u{1F514} Soo-eee! Feedin' time" + (w.indoors ? ", in the barn on account of the weather" : " at the trough") + ". Come and get it, sweeties!");
-        if (pt) for (const m of stock) teleport(m, pt, false);
+        let fetched = /* @__PURE__ */ new Set();
+        try {
+          if (pt) fetched = droneFeedFetch(stock, pt);
+        } catch (e) {
+          warn("drone fetch:", e);
+        }
+        if (pt) {
+          for (const m of stock) if (!fetched.has(m)) teleport(m, pt, false);
+        }
         try {
           if (stock.length) subSay("feeding", stock[Math.floor(Math.random() * stock.length)]);
         } catch (e) {
@@ -10381,7 +10418,7 @@ GOOD TO KNOW
         if (cur) {
           announce("\u{1F319} Curfew, y'all! Stock to the barn and snuggle in" + (CFG.CURFEW_TAKES_BRONZE ? ", and I'll hold onto those bronze keys till mornin'" : "") + ". Sweet dreams!");
           const pt = firstSpot("barn");
-          for (const m of presentStock()) if (!stockedNow(m)) {
+          for (const m of presentStock()) if (!stockedNow(m) && !onShiftDrone(m)) {
             if (pt) teleport(m, pt, false);
             syncKeys(m, true);
           }
@@ -12117,6 +12154,7 @@ GOOD TO KNOW
       }
       const v = state.echs && state.echs.get(mn);
       if (v && ["Asked", "AttemptMade", "InductionInProgress", "Hypnotized"].includes(v.phase) && now - (v.at || 0) < 31 * 6e4) return "they're with the farm girl, in a trance";
+      if (state.drones && state.drones.has(mn)) return "they're on shift as a drone";
       return "";
     }
     function lead(mn, pt, urgent, why) {
@@ -67074,7 +67112,7 @@ GOOD TO KNOW
       for (const r of Object.values(L2.people)) {
         if (!r.shift || !r.shift.in) continue;
         const idle = now - (state.lastSpoke.get(r.mn) || r.shift.in);
-        if (!charFor(r.mn) || idle > CFG.SHIFT_IDLE_MIN * 6e4) {
+        if (!charFor(r.mn) || idle > CFG.SHIFT_IDLE_MIN * 6e4 && !onShiftDrone(r.mn)) {
           const ms = clockOut(r.mn, charFor(r.mn) ? "idle" : "left");
           beep(r.mn, "\u23F1\uFE0F I clocked you out, hon \u2014 " + (charFor(r.mn) ? "you'd gone quiet for " + CFG.SHIFT_IDLE_MIN + " minutes" : "you left the farm") + ". That shift came to " + hrs(ms) + ". Thanks for all your hard work!");
           continue;
@@ -67108,6 +67146,355 @@ GOOD TO KNOW
       const norm = (s) => String(s).toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
       return norm(text).includes(norm(L2.life.begPhrase || CFG.BEG_PHRASE));
     }
+    const DRONE_JOB_MIN = [4, 9];
+    const DRONE_POST_MIN = 3;
+    const DRONE_LEG_MS = 1e5;
+    const DRONE_ESCORT_MS = 4 * 6e4;
+    const DRONE_GONE_MS = 2 * 6e4;
+    const KENNEL_ZONE = { a: { X: 10, Y: 1 }, b: { X: 14, Y: 5 }, group: "kennel" };
+    const dronesNow = () => state.drones || (state.drones = /* @__PURE__ */ new Map());
+    const onShiftDrone = (mn) => dronesNow().has(mn);
+    const droneJobs = () => state.droneJobsAt || (state.droneJobsAt = /* @__PURE__ */ new Map());
+    const droneRand = (a) => (a[0] + Math.random() * (a[1] - a[0])) * 6e4;
+    function droneSay(mn, key, vars) {
+      if (hasCompanion(mn)) enqueue(makeMsg("drone", { do: "say", key, vars: vars || {} }, mn));
+    }
+    function droneBusy(mn, on) {
+      if (hasCompanion(mn)) enqueue(makeMsg("drone", { do: "busy", on: !!on }, mn));
+    }
+    const droneLabel = (d) => unitName(d.unit) + " (" + plainName(d.mn) + ")";
+    function droneZones(name) {
+      zonesLedger();
+      const n = String(name || "").toLowerCase();
+      return Object.entries(L2.zones).filter(([k, z]) => z && z.a && z.b && (k === n || z.group === n || k.replace(/[-_ ]?\d+$/, "") === n)).map(([, z]) => z);
+    }
+    const droneTaken = () => new Set((W.ChatRoomCharacter || []).filter((c) => c.MapData && c.MapData.Pos).map((c) => c.MapData.Pos.X + "," + c.MapData.Pos.Y));
+    const droneBlocked = (x, y) => {
+      try {
+        return typeof W.ChatRoomMapViewPositionIsBlocked === "function" && !!W.ChatRoomMapViewPositionIsBlocked(x, y);
+      } catch (e) {
+        return false;
+      }
+    };
+    function droneTileIn(zs) {
+      const taken = droneTaken(), tiles = [];
+      for (const z of zs) {
+        const x0 = Math.min(z.a.X, z.b.X), x1 = Math.max(z.a.X, z.b.X), y0 = Math.min(z.a.Y, z.b.Y), y1 = Math.max(z.a.Y, z.b.Y);
+        for (let x = x0; x <= x1 && tiles.length < 400; x++) for (let y = y0; y <= y1; y++) if (!taken.has(x + "," + y) && !droneBlocked(x, y)) tiles.push({ X: x, Y: y });
+      }
+      return tiles.length ? tiles[Math.floor(Math.random() * tiles.length)] : null;
+    }
+    function droneNear(pt) {
+      if (!pt) return null;
+      const taken = droneTaken();
+      for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const x = pt.X + dx, y = pt.Y + dy;
+        if (x >= 0 && y >= 0 && !taken.has(x + "," + y) && !droneBlocked(x, y)) return { X: x, Y: y };
+      }
+      return { X: pt.X, Y: pt.Y };
+    }
+    const droneDist = (p, q) => p && q ? Math.max(Math.abs(p.X - q.X), Math.abs(p.Y - q.Y)) : 99;
+    function dronePostOf(type) {
+      for (const p of (DRONE_TYPES[type] || DRONE_TYPES.labour).post) {
+        const [k, v] = String(p).split(":");
+        if (k === "spot") {
+          const s = spotFor(v);
+          if (s) return { pt: droneNear(s), name: v, spot: s };
+        } else {
+          const zs = droneZones(v);
+          if (zs.length) {
+            const t = droneTileIn(zs);
+            if (t) return { pt: t, name: v, zones: zs };
+          }
+        }
+      }
+      return null;
+    }
+    function droneAtPost(mn, post) {
+      const p = posOf(mn);
+      if (!p || !post) return false;
+      if (post.zones) return post.zones.some((z) => inZone(z, p));
+      return droneDist(p, post.spot || post.pt) <= 2;
+    }
+    function droneToPost(d, quiet) {
+      const post = dronePostOf(d.type);
+      d.postAt = Date.now();
+      if (!post || droneAtPost(d.mn, post)) {
+        d.post = post;
+        return false;
+      }
+      d.post = post;
+      d.posting = true;
+      lead(d.mn, post.pt, false, "to your post");
+      return true;
+    }
+    function kennelZone() {
+      if (droneZones("kennel").length) return;
+      zonesLedger();
+      L2.zones.kennel = JSON.parse(JSON.stringify(KENNEL_ZONE));
+      saveLedger();
+      log("Drones: the kennel had no zone; added kennel " + KENNEL_ZONE.a.X + "," + KENNEL_ZONE.a.Y + " \u2192 " + KENNEL_ZONE.b.X + "," + KENNEL_ZONE.b.Y + " (?zone a/b kennel moves it).");
+    }
+    function droneFrom(mn, m) {
+      if (!mn || mn === CFG.BOT_MEMBER) return;
+      if (m.on === false) {
+        droneGone(mn, String(m.why || "off"), true);
+        return;
+      }
+      const type = DRONE_TYPES[m.kind] ? String(m.kind) : "labour", D = dronesNow(), was = D.get(mn);
+      const d = was && was.type === type ? was : { mn, type, since: Date.now(), job: null, nextJob: Date.now() + 6e4, postAt: Date.now() };
+      d.unit = String(m.unit || "").replace(/[^0-9]/g, "").slice(0, 4) || "00";
+      d.hard = !!m.hard;
+      d.seen = Date.now();
+      d.away = 0;
+      if (was && was !== d) droneEndJob(was, true);
+      D.set(mn, d);
+      if (was === d) return;
+      audit(mn, "DRONE_ON", type + (d.hard ? " hardcore" : "") + (m.how ? " " + String(m.how).slice(0, 10) : ""));
+      log("Drone on shift: " + droneLabel(d) + ", " + DRONE_TYPES[type].label);
+      try {
+        if (type === "kennel") kennelZone();
+      } catch (e) {
+        warn("kennel zone:", e);
+      }
+      outfitsLedger();
+      const o = L2.outfits["special:drone-" + type];
+      enqueue(makeMsg("drone", { do: "uniform", kind: type, data: o && o.data ? String(o.data) : "" }, mn));
+      later(() => {
+        const x = dronesNow().get(mn);
+        if (x === d && !d.job) {
+          if (droneToPost(d)) later(() => {
+            if (dronesNow().get(mn) === d && !d.job && droneAtPost(mn, d.post)) droneSay(mn, "post");
+          }, 3e4);
+        }
+      }, 5e3);
+    }
+    function droneHelloFrom(mn, h) {
+      if (h && typeof h === "object" && h.type) droneFrom(mn, { on: true, kind: h.type, unit: h.unit, hard: h.hard, how: "hello" });
+      else if (onShiftDrone(mn)) droneGone(mn, "hello", true);
+    }
+    function droneGone(mn, why, done) {
+      const d = dronesNow().get(mn);
+      if (!d) return;
+      droneEndJob(d, true);
+      dronesNow().delete(mn);
+      droneJobs().delete(mn);
+      if (state.leads) {
+        for (const [id, l] of state.leads) if (l.mn === mn) state.leads.delete(id);
+      }
+      const r = rec(mn);
+      if (r) {
+        const ms = Math.max(0, Date.now() - d.since);
+        r.drone = r.drone || { ms: 0, shifts: 0 };
+        r.drone.ms = (r.drone.ms || 0) + ms;
+        if (done) r.drone.shifts = (r.drone.shifts || 0) + 1;
+        r.drone.last = { type: d.type, at: Date.now() };
+        saveLedger();
+      }
+      audit(mn, "DRONE_OFF", why);
+      log("Drone off shift: " + droneLabel(d) + " (" + why + ")");
+    }
+    function droneEndJob(d, quiet) {
+      const j = d.job;
+      if (!j) return;
+      d.job = null;
+      d.nextJob = Date.now() + droneRand(DRONE_JOB_MIN);
+      if (j.kind === "escort" && j.t && state.droneFetch) state.droneFetch.delete(j.t);
+      if (!quiet) droneBusy(d.mn, false);
+      else if (hasCompanion(d.mn)) droneBusy(d.mn, false);
+    }
+    const TROUGHS = ["trough-1", "trough-2", "trough-3"];
+    function droneTroughs() {
+      const t = TROUGHS.filter((n) => spotFor(n));
+      if (!t.length && spotFor("trough")) t.push("trough");
+      return t;
+    }
+    const troughNum = (n) => (/(\d+)$/.exec(n) || [, "1"])[1];
+    const PATROL_PLACES = ["pasture", "barn", "track", "kennel", "feeding", "milking", "nursery", "garden", "field", "paddock", "yard"];
+    function dronePatrolPlace(d) {
+      zonesLedger();
+      const groups = [...new Set(Object.entries(L2.zones).filter(([, z]) => z && z.a && z.b).map(([k, z]) => z.group || k.replace(/[-_ ]?\d+$/, "")))];
+      const nice = groups.filter((g) => PATROL_PLACES.some((p) => g.toLowerCase().includes(p)) && !/trap|secret|hidden/i.test(g));
+      const pool = (nice.length ? nice : groups.filter((g) => !/trap|secret|hidden/i.test(g))).filter((g) => g !== d.lastPatrol);
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+    }
+    function droneStartJob(d) {
+      const troughs = droneTroughs(), roll = Math.random();
+      if (troughs.length && (roll < 0.5 || !dronePatrolPlace(d))) {
+        d.job = { kind: "trough", list: troughs, i: 0, at: Date.now(), leg: Date.now() };
+        droneBusy(d.mn, true);
+        droneSay(d.mn, "trough.go");
+        lead(d.mn, droneNear(spotFor(troughs[0])), false, "to the troughs");
+        return true;
+      }
+      const z = dronePatrolPlace(d), zs = z && droneZones(z), pt = zs && zs.length && droneTileIn(zs);
+      if (pt) {
+        d.lastPatrol = z;
+        d.job = { kind: "patrol", z, zones: zs, pt, at: Date.now(), leg: Date.now() };
+        droneBusy(d.mn, true);
+        droneSay(d.mn, "patrol.go", { z: droneWords(z) });
+        lead(d.mn, pt, false, "on patrol");
+        return true;
+      }
+      return false;
+    }
+    const droneWords = (z) => String(z || "").replace(/[-_]+/g, " ").replace(/\s*\d+$/, "").trim() || "the farm";
+    function droneJobStep(d) {
+      const j = d.job, p = posOf(d.mn), now = Date.now();
+      if (!j) return;
+      if (j.kind === "trough") {
+        const here = spotFor(j.list[j.i]);
+        if (!here) {
+          droneEndJob(d);
+          return;
+        }
+        if (droneDist(p, here) <= 2) {
+          droneSay(d.mn, "trough.fill", { k: troughNum(j.list[j.i]) });
+          j.i++;
+          if (j.i >= j.list.length) {
+            droneSay(d.mn, "trough.done");
+            L2.life.troughsFilled = now;
+            droneEndJob(d);
+            return;
+          }
+          j.leg = now;
+          lead(d.mn, droneNear(spotFor(j.list[j.i])), false, "to the next trough");
+          return;
+        }
+        if (now - j.leg > DRONE_LEG_MS) droneEndJob(d);
+        return;
+      }
+      if (j.kind === "patrol") {
+        if (j.zones.some((z) => inZone(z, p)) || droneDist(p, j.pt) <= 1) {
+          droneSay(d.mn, "patrol.report", { z: droneWords(j.z) });
+          droneEndJob(d);
+          return;
+        }
+        if (now - j.leg > DRONE_LEG_MS) droneEndJob(d);
+        return;
+      }
+      if (j.kind === "escort") {
+        const t = j.t, tp = posOf(t);
+        if (!charFor(t) || !onMap(t) || now - j.at > DRONE_ESCORT_MS) {
+          if (j.step === "fetch" && j.dest && charFor(t)) teleport(t, j.dest, false);
+          droneEndJob(d);
+          return;
+        }
+        if (j.step === "fetch") {
+          if (droneDist(p, tp) <= 1) {
+            j.step = "walk";
+            j.leg = now;
+            droneSay(d.mn, "escort.take", { t: plainName(t) });
+            later(() => {
+              lead(t, j.dest, false, "by " + unitName(d.unit));
+              lead(d.mn, droneNear(j.dest), false, "back with them");
+            }, 2500);
+            return;
+          }
+          if (now - j.leg > 25e3) {
+            j.leg = now;
+            const b = spotBeside(t);
+            if (b) lead(d.mn, b, false, "to fetch them");
+          }
+          return;
+        }
+        if (droneDist(tp, j.dest) <= 1) {
+          droneSay(d.mn, "escort.drop", { t: plainName(t) });
+          droneEndJob(d);
+          return;
+        }
+        if (now - j.leg > DRONE_LEG_MS) droneEndJob(d);
+      }
+    }
+    function droneFeedFetch(stock, dest) {
+      const out = /* @__PURE__ */ new Set();
+      if (!dest || !inRoom()) return out;
+      state.droneFetch = state.droneFetch || /* @__PURE__ */ new Map();
+      for (const d of dronesNow().values()) {
+        if (d.type !== "labour" || d.job || !charFor(d.mn) || !onMap(d.mn) || !hasCompanion(d.mn)) continue;
+        const p = posOf(d.mn);
+        const free = stock.filter((t2) => t2 !== d.mn && !out.has(t2) && !onShiftDrone(t2) && onMap(t2) && !farmBusy(t2) && !state.droneFetch.has(t2) && droneDist(posOf(t2), dest) > 2);
+        if (!free.length) continue;
+        free.sort((a, b2) => droneDist(posOf(a), p) - droneDist(posOf(b2), p));
+        const t = free[0], b = spotBeside(t);
+        if (!b) continue;
+        out.add(t);
+        state.droneFetch.set(t, d.mn);
+        d.job = { kind: "escort", t, dest, step: "fetch", at: Date.now(), leg: Date.now() };
+        droneBusy(d.mn, true);
+        droneSay(d.mn, "escort.go", { t: plainName(t) });
+        lead(d.mn, b, false, "to fetch somebody");
+      }
+      return out;
+    }
+    function droneTick() {
+      const D = dronesNow();
+      if (!D.size) return;
+      const now = Date.now();
+      for (const d of [...D.values()]) {
+        if (!charFor(d.mn)) {
+          d.away = d.away || now;
+          if (now - d.away > DRONE_GONE_MS) droneGone(d.mn, "left", false);
+          continue;
+        }
+        d.away = 0;
+        if (!onMap(d.mn) || !inRoom()) continue;
+        if (d.job) {
+          try {
+            droneJobStep(d);
+          } catch (e) {
+            warn("drone job:", e);
+            droneEndJob(d);
+          }
+          continue;
+        }
+        if (d.type === "labour" && now >= (d.nextJob || 0) && hasCompanion(d.mn)) {
+          d.nextJob = now + droneRand(DRONE_JOB_MIN);
+          if (droneStartJob(d)) continue;
+        }
+        if (now - (d.postAt || 0) > DRONE_POST_MIN * 6e4 && !droneAtPost(d.mn, d.post || dronePostOf(d.type))) {
+          if (droneToPost(d)) later(() => {
+            if (dronesNow().get(d.mn) === d && !d.job && droneAtPost(d.mn, d.post)) droneSay(d.mn, "post");
+          }, 3e4);
+        }
+      }
+    }
+    function dronesCommand(sender, R) {
+      const D = [...dronesNow().values()].filter((d) => charFor(d.mn));
+      if (!D.length) return R("\u{1F916} No drones on shift right now. Anybody can clock in from their Companion: Settings \u203A \u{1F916} Drone duty.");
+      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t) }[d.job.kind] || "workin'") : "")).join("\n"));
+    }
+    function canReleaseDrone(sender, t) {
+      if (isProprietor(sender)) return true;
+      const C2 = charFor(t);
+      if (!C2) return false;
+      try {
+        if (C2.Ownership && Number(C2.Ownership.MemberNumber) === sender) return true;
+      } catch (e) {
+      }
+      try {
+        if ((C2.Lovership || []).some((l) => l && Number(l.MemberNumber) === sender)) return true;
+      } catch (e) {
+      }
+      return false;
+    }
+    function droneCommand(sender, args, R) {
+      const a = (args || []).map(String);
+      if (/^(release|free|off|end|stop)$/i.test(a[0] || "")) {
+        const t = resolveTarget(a.slice(1).join(" "));
+        if (!t) return R("?drone release <who>: lets a drone off its shift, uniform and all. For proprietors, and the drone's own owner and lovers.");
+        if (!onShiftDrone(t)) return R(plainName(t) + " isn't on shift as a drone, sugar.");
+        if (!canReleaseDrone(sender, t)) return R("Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can let that drone go.");
+        if (!hasCompanion(t)) return R(plainName(t) + "'s Companion isn't talkin' to me just now, so I can't reach the program.");
+        enqueue(makeMsg("drone", { do: "end", by: plainName(sender) }, t), true);
+        audit(sender, "DRONE_RELEASE", String(t));
+        return R("\u{1F916} Lettin' " + plainName(t) + " off their shift. Their uniform comes off and their own clothes go back on.");
+      }
+      R("\u{1F916} ?drones: who's on shift. ?drone release <who>: let one go (proprietors, and a drone's own owner and lovers). Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.");
+    }
+    addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
+    addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __drones: dronesNow, __droneFrom: droneFrom, __droneTick: droneTick, __droneFeedFetch: droneFeedFetch, __dronePostOf: dronePostOf, __droneHelloFrom: droneHelloFrom });
     const TEXT = {};
     TEXT.help = `\u{1F33E} THE FARM OFFICE \xB7 B&B FARM \u{1F33E}
 Well hey there, %name%! I'm the gal behind the desk. \u{1F495}
@@ -73344,6 +73731,13 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           warn("hitch:", e);
         }
       }, CFG.LEASH_TICK_MS);
+      every(() => {
+        try {
+          if (inRoom()) droneTick();
+        } catch (e) {
+          warn("drones:", e);
+        }
+      }, 5e3);
       later(heartbeat, 3e3);
       try {
         W.document.addEventListener("visibilitychange", () => {

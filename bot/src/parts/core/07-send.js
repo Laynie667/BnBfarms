@@ -585,6 +585,7 @@
     if (m.type === "hypnoState"){ try { hypnoStateFrom(mn, m); } catch(e){ warn("hypno state:", e); } return; }   // their LSCG and trance (10f-addons.js)
     if (m.type === "hypnoEvent"){ try { hypnoEventFrom(mn, m); } catch(e){ warn("hypno event:", e); } return; }
     if (m.type === "hypnoDo"){ try { hypnoDoFrom(mn, m); } catch(e){ warn("hypno do:", e); } return; }   // one of the farm's LSCG instructions needs the farm (part 2)
+    if (m.type === "drone"){ try { droneFrom(mn, m); } catch(e){ warn("drone:", e); } return; }   // on shift as a drone, or off (11b-drones.js)
     if (/^visor(Keep|Ask|Done|Plant)$/.test(m.type)){ try { visorFrom(mn, m); } catch(e){ warn("visor:", e); } return; }   // the farm's visor (Conditioning keeps tunings, counts sessions, plants the crafter's suggestions)
     if (m.type === "hello"){
       // LAG (Laynie, Oct 27: "limit how much has to be sent via my connection"): every hello used to wipe what I knew
@@ -598,6 +599,7 @@
       c.noSlots = Array.isArray(m.noSlots) ? m.noSlots.filter((x) => typeof x === "string" && /^[A-Za-z0-9]{2,12}$/.test(x)).slice(0, 40) : [];   // the gear they've asked the farm to leave off them (Nov 26)
       c.limbs = m.limbs === true;   // their game has Echo's Limb Teleportation Device (a wild kit can take their limbs: 10z8b-wild-kits.js)
       c.look = m.look === true;     // one of their own looks is ticked for Dress me (10c-outfits.js dressLook, Dec 3)
+      try { droneHelloFrom(mn, m.drone); } catch(e){ warn("drone hello:", e); }   // on shift as a drone (11b-drones.js, Dec 8)
       if (typeof m.sh === "string") c.lastStoreH = m.sh;   // the store it has saved from last time
       if (!keep) dropQueuedPanels(mn);   // a panel still waitin' to go would only be patched onto the wrong one
       state.companions.set(mn, c);

@@ -47,6 +47,7 @@ import { cbApply } from "./cbmode.js";   // colour-blind mode for the trance scr
 import { initHide } from "./hidehyp.js";   // the trance and visor step aside off the room screen (Nov 26, Sera's suggestion)
 import { startUpdates, nudgeLine } from "./update.js";   // "a newer one's out", read off GitHub every few hours (Dec 2)
 import { setupText } from "./setup.js";   // the setup check, for a proprietor who asks (Dec 2)
+import { initDrone, onDroneMsg, droneHides, droneHello, droneSafe, droneNow } from "./drone.js";   // drone duty (Dec 8)
 
 // the SDK ships as an old-style module; this digs the real thing out either way
 const bcModSdk = sdkModule.default || sdkModule;
@@ -142,7 +143,9 @@ function hello(again) {
   let limbs = false; try { limbs = typeof window.AssetGet === "function" && !!window.AssetGet(window.Player.AssetFamily || "Female3DCG", "ItemAddon", ECHO_TELEPORTER); } catch (e) { /* no */ }
   // look: one of their own looks is ticked for Dress me (looks.js, Dec 3), so ?dressme puts that on
   let look = false; try { look = !!lookDressing(); } catch (e) { /* none */ }
-  toBot("hello", { ver: VERSION, relay: !(st.panel && st.panel.prefs.noRelay), off: st.panel ? cueOff() : {}, noSlots: st.panel ? gearNoSlots(st.panel.prefs) : [], seq: st.seq || 0, sh: st.storeH || "", w: !!st.welcomed, again: !!again, limbs, look });
+  // drone: on shift as a drone (drone.js, Dec 8), so the farm puts them to work and leaves them be otherwise
+  let drone; try { drone = droneHello(); } catch (e) { /* none */ }
+  toBot("hello", { ver: VERSION, relay: !(st.panel && st.panel.prefs.noRelay), off: st.panel ? cueOff() : {}, noSlots: st.panel ? gearNoSlots(st.panel.prefs) : [], seq: st.seq || 0, sh: st.storeH || "", w: !!st.welcomed, again: !!again, limbs, look, drone });
 }
 // the pieces an outfit or a look couldn't put on, because this game doesn't have them (an add-on not loaded): said plainly
 function needNote(r) {
@@ -204,6 +207,7 @@ function sendCommand(text, typed) {
   // (homeward.js) a roam pass asked for: a permanent contract's door is shut, so the Companion walks them out; a safeword:
   // nobody whistles them home for a while
   try { if (/^roam (start|go|now|on)$/i.test(text)) homeWantOut(); if (/^(safe|safeword|red)$/i.test(text)) homeSafe(); } catch (e) { /* fine */ }
+  try { if (/^(safe|safeword|red)$/i.test(text)) droneSafe(); } catch (e) { /* fine */ }   // (drone.js) off shift at once, lock or no lock
   // (Dec 8) the farm girl's away and a proprietor's holdin' the gate: the pass starts right here, for her books later
   try { if (/^roam (start|go|now|on)$/i.test(text) && !botHere() && homeHeld()) { if (!homeStartHere()) st.panel.add("🧭 You haven't got a roam pass, sugar, and the farm girl's away, so none can be bought right now. Ask a proprietor for a pass, or wait for her.", "notice"); return; } } catch (e) { /* fine */ }
   if (botHere()) {
@@ -297,12 +301,22 @@ function nurseryStatsSend(force) {
     toBot("nurseryStats", s);
   } catch (e) { console.warn("[Farmhand Companion] nursery stats:", e); }
 }
+// (drone.js) on shift as a drone, the uniform stays on: a farm outfit, a look or a change back waits till they clock out
+// (the farm's told no, so a contract's outfit stays owed and comes at the next hello)
+function droneDressed(m, what) {
+  let on = null; try { on = droneNow(); } catch (e) { on = null; }
+  if (!on) return false;
+  if (what === "look") toBot("outfitAnswer", { answer: "look", worn: 0 });
+  else if (what === "outfit") toBot("outfitAnswer", { answer: "declined", slot: String(m.slot || "") });
+  return true;
+}
 function onFarmMsg(m) {
   if (m.type === "body" || m.type === "bodyAsk") { try { onBodyMsg(m); } catch (e) { console.warn("[Farmhand Companion] drawn body:", e); } return; }   // another Companion's drawn body (drawnbody.js)
   if (m.type === "statue" || m.type === "statueAsk") { try { onStatueMsg(m); } catch (e) { console.warn("[Farmhand Companion] statue:", e); } return; }   // somebody under the Statue Serum (statue.js)
   if (m.type === "mess" || m.type === "messAsk") { try { onMessMsg(m); } catch (e) { console.warn("[Farmhand Companion] messes:", e); } return; }   // another Companion's messes (messes.js)
   if (/^visor(Ask|Tune|Unlock|Unlocked|Name|Reset|Ok|State|Herd|Peek|View|Feed|Fed|Under|Film)$/.test(m.type)) { try { onVisorMsg(m); } catch (e) { console.warn("[Farmhand Companion] visor:", e); } return; }   // another Companion's visor (visor.js)
   if (/^disp(Hard|Ask|KeyState)$/.test(m.type)) { try { onWardMsg(m.from, m); } catch (e) { console.warn("[Farmhand Companion] keys:", e); } return; }   // somebody's Dispensary hardcore names you a keyholder (keys.js)
+  if (/^drone(Release|Released)$/.test(m.type)) { try { onDroneMsg(m); } catch (e) { console.warn("[Farmhand Companion] drone:", e); } return; }   // a keyholder lets their drone go (drone.js)
   if (m.from !== BOT_MEMBER) return;     // only the farm bot gets to talk to the panel
   if (!/^(ping|state|stateDiff|store|roomlines)$/.test(m.type)) st.lastHeard = Date.now();   // (an answer to somethin' you sent)
   switch (m.type) {
@@ -359,6 +373,7 @@ function onFarmMsg(m) {
       if (text === null) break;
       text = farmLine(text);   // (watchover.js: a line kept off your screen, Dec 8)
       if (text === null) { if (m.type === "notice" && st.panel.prefs.chatToo !== false) foldNote(); break; }
+      if (droneHides(text)) break;   // (drone.js) about your own body, while you're on shift as a drone
       logRow("farm", BOT_MEMBER, text);   // the record (chatlog.js): the farm's answers in the panel count too
       st.panel.add(text, m.type);
       // farm messages you didn't ask for (tease lines, heat, summons…) also land in your chat,
@@ -371,6 +386,9 @@ function onFarmMsg(m) {
       if (text !== null) st.panel.addDoc({ text, kind: String(m.kind || "record"), who: String(m.who || "?"), about: m.about });
       break;
     }
+    case "drone":   // the farm puts its drone to work: a job's line, busy or not, let go, a saved uniform (drone.js, Dec 8)
+      try { onDroneMsg(m); } catch (e) { console.warn("[Farmhand Companion] drone:", e); }
+      break;
     case "setupAsk": {   // a proprietor asked for your setup check (?setup, Dec 2): that list goes back, nothin' else, and you're told
       let lines = []; try { lines = setupText(st.panel.prefs); } catch (e) { lines = ["• The setup check hit a snag: " + String((e && e.message) || e)]; }
       toBot("setupAns", { id: m.id, lines: lines.slice(0, 30).map((l) => String(l).slice(0, 400)) });
@@ -388,6 +406,7 @@ function onFarmMsg(m) {
       toChat(String(m.text || "") + "  (pick in your 🌾 panel)", "#c9a35b");
       break;
     case "outfit":
+      if (droneDressed(m, "outfit")) break;   // (on drone shift: the uniform stays on)
       // back on the farm under a contract: only what's missin' goes back on (outfits.js topUpOutfit, Nov 23)
       if (m.auto && Array.isArray(m.topup)) {
         let r; try { r = topUpOutfit(String(m.data || ""), Array.isArray(m.keys) ? m.keys.filter(Number.isInteger) : [], m.topup.map(String)); } catch (e) { r = { ok: false, why: e.message }; }
@@ -406,6 +425,7 @@ function onFarmMsg(m) {
       toChat("👗 The farm's offerin' you your " + String(m.label || "outfit") + ". Yes or Not now in your 🌾 panel.", "#c9a35b");
       break;
     case "look":
+      if (droneDressed(m, "look")) break;
       // ?dressme with a look ticked for it: your own look goes on (bot 10c-outfits.js dressLook, Dec 3)
       if (!wearDressLook()) toBot("outfitAnswer", { answer: "look", worn: 0 });
       break;
@@ -463,6 +483,7 @@ function onFarmMsg(m) {
       // a farm line said from a speaker spot near you: shown in your chat like any emote or chat line
       const line = farmLine(String(m.text || "").slice(0, 1200));   // (watchover.js: kept off your screen, Dec 8)
       if (line === null) { foldNote(); break; }
+      if (droneHides(line)) break;   // (drone.js) about your own body, while you're on shift as a drone
       if (typeof window.ChatRoomSendLocal === "function") {
         const p = window.document.createElement("div");
         p.className = m.kind === "emote" ? "ChatMessage ChatMessageEmote" : "ChatMessage ChatMessageChat";
@@ -481,6 +502,7 @@ function onFarmMsg(m) {
       break;
     }
     case "outfitBack": {
+      if (droneDressed(m, "back")) break;
       const r = changeBack({ farmLocks: !!m.farmLocks });   // (the outfit wheel's time is up: the farm opens its own padlocks)
       st.panel.add(r.ok ? "👗 Back in your own clothes" + (r.stillLocked ? " (farm-locked pieces stay till a keyholder opens 'em)" : "") + "." : "👗 " + r.why + ".", "notice");
       if (r.ok) toBot("outfitAnswer", { answer: "back" });
@@ -638,10 +660,12 @@ function start() {
   // switched off on that page: nothin' else starts (the page stays, to switch it back on)
   if (st.panel.prefs.off) { st.panel.show(false); console.log("[Farmhand Companion] v" + VERSION + " is switched off (Preferences → Extensions → Farmhand Companion)"); return; }
   st.panel.setStatus("waitin' for the farm girl");
-  initCues({ toBot, panel: st.panel, local: toChat });
+  initCues({ toBot, panel: st.panel, local: toChat, quiet: () => { try { return !!droneNow(); } catch (e) { return false; } } });   // (quiet: on drone shift, Dec 8)
   // the farm's trance (trance.js, Nov 25): LSCG's own in the farm's name, its beats, the look, the farm's own triggers
   try { initTrance({ toBot, toChat, prefs: () => st.panel.prefs, botHere, mod, arouse: (add, cap) => arouse({ add, cap }), lead }); } catch (e) { console.warn("[Farmhand Companion] trance:", e); }
   try { initVisor({ toBot, toChat, prefs: () => st.panel.prefs, botHere, mod }); } catch (e) { console.warn("[Farmhand Companion] visor:", e); }
+  // (Dec 8) drone duty (drone.js): clockin' in by button or a keyholder's drone visor, the uniform, the drone's own lines
+  try { initDrone({ toBot, toChat, add: (t) => st.panel.add(t, "notice"), prefs: () => st.panel.prefs, botHere, mod, props: () => (st.panel.s && st.panel.s.props) || [] }); } catch (e) { console.warn("[Farmhand Companion] drone:", e); }
   // (Dec 1) trance sounds (hypsound.js), and the player's own colour-blind mode on the trance screens (cbmode.js),
   // looked at again every few seconds so a change in Settings, or another account, shows straight away
   try { initSound({ prefs: () => st.panel.prefs, setPref: (k, v) => st.panel.setPrefNow(k, v) }); } catch (e) { console.warn("[Farmhand Companion] trance sounds:", e); }
@@ -653,6 +677,8 @@ function start() {
   try {
     watchInit({ prefs: () => st.panel.prefs }); watchHook();
     mod.hookFunction("ServerAccountBeep", 6, (args, next) => (watchBeep(args[0]) ? next(args) : undefined));
+    // (drone.js) a beep from the farm about your own body, while you're on shift as a drone: kept for the recap instead
+    mod.hookFunction("ServerAccountBeep", 5, (args, next) => { const b = args[0]; try { if (b && b.MemberNumber === BOT_MEMBER && !b.BeepType && droneHides(b.Message)) return undefined; } catch (e) { /* fine */ } return next(args); });
   } catch (e) { console.warn("[Farmhand Companion] watchin' over:", e); }
   // a newer Companion or Dispensary out (update.js): said once, in chat and in the panel, with a click to update. On the
   // bot's own account the bot looks after its own scripts.

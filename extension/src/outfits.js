@@ -119,7 +119,8 @@ export function wearOutfit(data, keys, opts) {
     next.push(b); worn++;
     if (isItem(g)) added.push(it.Group);
   }
-  if (!(opts && opts.noBackup)) try { LS.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now(), bundle: cur, added })); } catch (e) { /* no storage: no change-back */ }
+  // (opts.backupKey: a drone's uniform keeps its own change-back copy, so a farm outfit under it is never lost: drone.js, Dec 8)
+  if (!(opts && opts.noBackup)) try { LS.setItem((opts && opts.backupKey) || BACKUP_KEY, JSON.stringify({ at: Date.now(), bundle: cur, added })); } catch (e) { /* no storage: no change-back */ }
   commit(next);
   return Object.assign({ ok: true, worn, locks, skipped }, needOf(miss));
 }
@@ -154,7 +155,8 @@ export function topUpOutfit(data, keys, groups) {
 // farm put on, under the farm's own padlock, come off too. Nothin' anybody else locked is ever touched.
 export function changeBack(opts) {
   let bk = null;
-  try { bk = JSON.parse(LS.getItem(BACKUP_KEY)); } catch (e) { /* none */ }
+  const KEY = (opts && opts.backupKey) || BACKUP_KEY;
+  try { bk = JSON.parse(LS.getItem(KEY)); } catch (e) { /* none */ }
   if (!bk || !Array.isArray(bk.bundle)) return { ok: false, why: "I don't have your own clothes saved on this computer" };
   const stuck = lockedGroups();
   if (opts && opts.farmLocks) for (const it of P().Appearance) {
@@ -175,7 +177,7 @@ export function changeBack(opts) {
     if (isClothes(g) || (isItem(g) && (bk.added || []).includes(b.Group))) next.push(b);
   }
   commit(next);
-  try { LS.removeItem(BACKUP_KEY); } catch (e) { /* fine */ }
+  try { LS.removeItem(KEY); } catch (e) { /* fine */ }
   return { ok: true, stillLocked: stuck.size };
 }
 export const hasBackup = () => { try { return !!LS.getItem(BACKUP_KEY); } catch (e) { return false; } };

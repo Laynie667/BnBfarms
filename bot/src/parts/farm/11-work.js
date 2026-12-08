@@ -24,7 +24,7 @@
     for (const r of Object.values(L.people)){
       if (!r.shift || !r.shift.in) continue;
       const idle = now - (state.lastSpoke.get(r.mn) || r.shift.in);
-      if (!charFor(r.mn) || idle > CFG.SHIFT_IDLE_MIN*60000){
+      if (!charFor(r.mn) || (idle > CFG.SHIFT_IDLE_MIN*60000 && !onShiftDrone(r.mn))){   // (a drone on shift is workin', however quiet: 11b-drones.js)
         const ms = clockOut(r.mn, charFor(r.mn) ? "idle" : "left");
         beep(r.mn, "⏱️ I clocked you out, hon — "+(charFor(r.mn) ? "you'd gone quiet for "+CFG.SHIFT_IDLE_MIN+" minutes" : "you left the farm")+". That shift came to "+hrs(ms)+". Thanks for all your hard work!");
         continue;

@@ -15,6 +15,7 @@
                you denied you're held at the edge.
    Each one has a switch in Toggles → "This panel".
 */
+import { wLater, pumpHidden } from "./wtimer.js";   // (Dec 8) steps keep comin' in a hidden tab, and the game finishes them there too
 const W = window;
 let ctx = null;   // { toBot, panel, local }
 
@@ -77,7 +78,7 @@ export function lead(m) {
   const path = findPath(from, to);
   if (!path) return no();
   if (!path.length) { ctx.toBot("leadOk", { id: m.id }); return; }
-  ctx.local("You're led " + (m.why ? m.why : "along") + "…", "#c9a35b", true);
+  if (!(ctx.quiet && ctx.quiet())) ctx.local("You're led " + (m.why ? m.why : "along") + "…", "#c9a35b", true);   // (a drone on shift isn't told: drone.js)
   startWalk({ id: m.id, to, path, i: 0, last: { X: from.X, Y: from.Y }, stuck: Date.now(), retried: false });
 }
 // one walk at a time, one step loop at a time (the reins start a fresh walk every time the leader moves on)
@@ -98,8 +99,9 @@ function stepWalk() {
     if (!path) return end(false);
     Object.assign(w, { path, i: 0, stuck: Date.now(), retried: true });
   }
+  pumpHidden();   // (a hidden tab: the game only finishes a step while it's drawin')
   if (W.ChatRoomMapViewMovement == null) { try { W.ChatRoomMapViewMove(w.path[w.i]); } catch (e) { /* the game says no: the stuck timer handles it */ } }
-  setTimeout(stepWalk, 150);
+  wLater(stepWalk, 150);
 }
 
 // ── on the reins (?reins): at heel, a step behind whoever holds them ──

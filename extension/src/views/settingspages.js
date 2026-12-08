@@ -24,6 +24,7 @@ import { prefLocked, HARD_PREFS } from "../hardlock.js";
 import { BEDS, BED_NAMES, BELLS, BELL_NAMES, ring, bedOn, bedOff, bedNow, soundOn } from "../hypsound.js";
 import { CB_MODES, CB_NAMES, CB_LONG } from "../cbmode.js";
 import { submitPage } from "./submit.js";
+import { droneCards } from "../drone.js";   // drone duty (Dec 8)
 import { setupLines } from "../setup.js";
 import { checkUpdates } from "../update.js";
 
@@ -403,6 +404,7 @@ export const SETTINGS_PAGES = [
   { id: "body", label: "🪞 Body and look", render: bodyPage },
   { id: "gear", label: "⛓ Gear and marks", render: gearPage },
   { id: "visor", label: "🌀 Visor maker", render: (ctx) => visorMakerCards(ctx) },   // the farm's visor (visor.js, Nov 25)
+  { id: "drone", label: "🤖 Drone duty", render: (ctx) => droneCards(ctx) },   // clockin' in as a drone (drone.js, Dec 8)
   { id: "submit", label: "📬 Feedback and submissions", render: (ctx) => submitPage(ctx) },   // ideas, bugs, feedback; outfits, crafts, trap ideas, lines (views/submit.js, Dec 1-2)
   { id: "messages", label: "💬 Messages", render: messagesPage },
   { id: "privacy", label: "🔒 Privacy and record", render: privacyPage },

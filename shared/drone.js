@@ -1,0 +1,424 @@
+/* WHAT'S IN THIS FILE (shared/drone.js)
+   THE FARM'S DRONES (Dec 8, Laynie: "a hypnotically controlled work force"). Shared by the bot, the Companion and the
+   tests: the seven kinds of drone, how a drone visor says which kind it makes, the unit number, how deep the program has
+   them, and the drones' own lines (said from their own mouths; their own screen never shows them).
+
+   Laynie's words, in order:
+   • "while someone is wearing a "drone Visor" they become unaware of what their body is doing, and we use them as
+     "Trainers" and free labor for various task around the farm. Like pony training… puppy and kitten trainers for the
+     kennel area… filling the troughs, grooming, walking the property and escorting pets… Then Sex drones… Then breeding
+     drones, milking drones, breeding nugget drones"
+   • "livestock can do it too, I think the drone type depends on the "drone visor" probably the smooth mask… We will need
+     full outfits and restraints per type. Need the lines to be very imersives, coming from the drones. Might be fun for the
+     wearers to be unaware of what is coming from their own mouths."
+   • "the drones mask should have a hypno sub routine too… Really should be a toggle under the visor maker"
+   • "dont forget the drone types, as part of it, pony trainer drones are different than milking drones"
+
+   HOW A VISOR SAYS WHAT IT MAKES, first that answers:
+     1. a farm visor made in the visor maker with "🤖 Drone visor" set to a kind (shared/visor.js: tuning.drone)
+     2. the crafted item's name or description ("Kennel Drone", "Dairy unit"…)
+     3. the smooth latex mask's own text pattern ("PONY 04": the word picks the kind, the number is the unit)
+     4. the smooth latex mask's look: a padlock or a big X, total hood and blind lenses make a nugget; hearts, fishnet or
+        an open mouth (onahole, fleshlight) a sex drone; a scarab or circles breeding; a hexagon milking; anything else chores
+   droneOf(item, tuning, mn) → { type, unit, from } or null when it isn't a drone visor at all.
+*/
+
+// the kinds: what they're called, the word on their mask, their latex and their glow, and where on the map they stand when
+// idle. (Laynie, Dec 8: "we can color the latex in different colors, per type with color conscious accents that
+// accentuate and compliment the main colors. Pink, purple, black, green, crimson, blue, and burnt orange for main colors":
+// latex the main colour, trim the glow that sets it off; then "the eye colors, and maybe shape could be a little
+// different": eyes, the colour of the mask's eyes, their shape in MASK below)
+// (post: a zone group or a spot the bot knows; the bot picks a free tile there)
+export const DRONE_TYPES = {
+  labour:   { label: "Chore drone",          word: "WORK",    latex: "#2F8F4E", trim: "#FF8A1F", eyes: "#F2FFF2", post: ["spot:trough-1", "zone:feeding"],  blurb: "fills the troughs, walks the property, fetches and escorts the stock" },
+  pony:     { label: "Pony trainer drone",   word: "PONY",    latex: "#C4561A", trim: "#2EE6D6", eyes: "#FFD23F", post: ["zone:track"],                     blurb: "works the ponies round the track" },
+  kennel:   { label: "Kennel trainer drone", word: "KENNEL",  latex: "#2659D9", trim: "#B4FF3C", eyes: "#FFB13B", post: ["zone:kennel"],                    blurb: "trains the puppies and kittens at the kennel" },
+  sex:      { label: "Sex drone",            word: "USE",     latex: "#E8559F", trim: "#B06CFF", eyes: "#57F2FF", post: ["zone:doll"],                      blurb: "services guests and livestock" },
+  breeding: { label: "Breeding drone",       word: "BREED",   latex: "#6B2FB3", trim: "#FF4FC8", eyes: "#9BFF5C", post: ["spot:barn", "zone:barn"],         blurb: "gets bred, and breeds" },
+  milking:  { label: "Milking drone",        word: "DAIRY",   latex: "#141216", trim: "#FFF4D6", eyes: "#8FD3FF", post: ["spot:milking1", "zone:barn"],     blurb: "milks the herd, and gets milked" },
+  nugget:   { label: "Nugget drone",         word: "DISPLAY", latex: "#9E1030", trim: "#FFC94D", eyes: "#FFFFFF", post: ["zone:doll"],                      blurb: "kept on display, pumped full" },
+};
+export const DRONE_KINDS = Object.keys(DRONE_TYPES);
+// what the visor maker can set: "" not a drone visor, "mask" the kind read off the mask itself, or a kind
+export const DRONE_VISOR = ["", "mask"].concat(DRONE_KINDS);
+export const DRONE_BASE = "#141216";   // black: the corset, harness, collar and cuffs on every kind, framin' the colour
+const LATEX_GROUPS = ["Suit", "SuitLower", "Gloves", "Shoes", "ItemHead", "ItemHood", "Mask"];   // what's in the kind's own latex
+
+// words that pick a kind, in the order they're tried (a nugget's "display" before anything else)
+const WORDS = [
+  ["nugget", /\b(nugget|display|exhibit|ornament|showpiece)\b/i],
+  ["milking", /\b(milk\w*|dairy|udders?)\b/i],
+  ["breeding", /\b(breed\w*|brood\w*|bred|wombs?|sire|stud)\b/i],
+  ["sex", /\b(sex|service|pleasure|fuck\w*|use|toy|holes?|whore|slut)\b/i],
+  ["kennel", /\b(kennel|pup\w*|kitt\w*|kitten|kitty|cats?|dogs?)\b/i],
+  ["pony", /\b(pony|ponies|track|horse|mare|stallion|filly|train\w*)\b/i],
+  ["labour", /\b(labou?r|chores?|work\w*|haul\w*|hand)\b/i],
+];
+export function kindIn(text) {
+  const t = String(text || "");
+  for (const [k, re] of WORDS) if (re.test(t)) return k;
+  return "";
+}
+// the smooth latex mask (BC's "DroneMask": in ItemHead, ItemHood or the Mask clothing slot)
+export const isDroneMask = (it) => !!(it && it.Asset && it.Asset.Name === "DroneMask");
+const recOf = (it) => (it && it.Property && it.Property.TypeRecord && typeof it.Property.TypeRecord === "object" ? it.Property.TypeRecord : {});
+// its look: p pattern (1 barcode 2 scarab 3 hexagon 4 lines 5 text 6 machine 7 fishnet 8 hex grid 9 circle 10 split circle
+// 11 heart 12 style heart 13 small heart 14 lock 15 big X), m mouth (1 onahole 2 fleshlight), h 2 total hood, s 0 blind
+export function kindOfLook(rec) {
+  const r = rec || {}, p = r.p | 0, m = r.m | 0;
+  if ((p === 14 || p === 15) && (r.h | 0) === 2 && (r.s | 0) === 0) return "nugget";
+  if ([7, 11, 12, 13].includes(p) || m === 1 || m === 2) return "sex";
+  if ([2, 9, 10].includes(p)) return "breeding";
+  if (p === 3) return "milking";
+  return "labour";
+}
+// the text on the mask (pattern 5 only: the game draws it only then)
+export const maskText = (it) => (isDroneMask(it) && (recOf(it).p | 0) === 5 && it.Property && typeof it.Property.Text === "string" ? it.Property.Text : "");
+// a unit number: the mask's text first ("PONY 04"), then the crafted name's, then their member number's last two
+export function unitOf(it, mn) {
+  const m = /\d{1,4}/.exec(maskText(it)) || /\d{1,4}/.exec(String((it && it.Craft && it.Craft.Name) || ""));
+  return m ? m[0].padStart(2, "0") : String(Math.abs(Number(mn) || 0) % 100).padStart(2, "0");
+}
+export const unitName = (u) => "Unit " + String(u || "00");
+// what this worn item makes of its wearer, or null when it isn't a drone visor
+export function droneOf(it, tuning, mn) {
+  const set = tuning && typeof tuning === "object" ? String(tuning.drone || "") : "";
+  const mask = isDroneMask(it);
+  if (!mask && !set) return null;
+  const unit = unitOf(it, mn);
+  if (DRONE_TYPES[set]) return { type: set, unit, from: "visor" };
+  const c = (it && it.Craft) || {};
+  const named = kindIn(c.Name) || kindIn(c.Description);
+  if (named) return { type: named, unit, from: "name" };
+  const said = kindIn(maskText(it));
+  if (said) return { type: said, unit, from: "text" };
+  return { type: mask ? kindOfLook(recOf(it)) : "labour", unit, from: mask ? "look" : "visor" };
+}
+// how deep the program has them, from how long they've been on shift: 0 still slippin' through, 3 nobody home
+export function droneDepth(ms) {
+  const m = (Number(ms) || 0) / 60000;
+  return m < 10 ? 0 : m < 30 ? 1 : m < 60 ? 2 : 3;
+}
+// the mask as the program wants it: glowin' all over, spiral eyes. (Everything else of theirs stays as it was.)
+export function maskRunning(rec) { return Object.assign({}, rec || {}, { g: 3, e: 2 }); }
+
+/* ── the uniform: the farm's starter one for each kind (a proprietor's own saved "drone <kind>" outfit wins) ──
+   Black latex all over; whatever glows (lights, screens, patterns, eyes, lips) in the kind's colour. The mask comes too,
+   set for the kind, with the kind's word and the unit number written across it, unless they already wear a drone visor.
+   Laynie, Dec 8, lookin' at the first renders: "hands need to be covered in latex gloves, need lips on the latex mask,
+   and to look more sexy. The nugget needs the limb teleporter, and I think the collar cuffs would be better than the arm
+   binder", then "Mistress boots yes, and I think the heavy corset, no garters". So: elbow-length latex gloves, the heavy
+   latex corset (its plain cut: "Straps" is the garters), mistress boots, sculpted lips (an onahole for the sex and nugget
+   drones), collar cuffs on the sex drone, and Echo's Limb Teleportation Device on the nugget: arms and legs off at
+   glowin' rings. A game without Echo's clothing mod gets the nugget's old kit instead: collar cuffs, a leg binder and
+   mittens. */
+export const ECHO_LIMBS = "隐形药水";   // Echo's clothing mod: the Limb Teleportation Device (ItemAddon)
+// (the device takes the legs, feet and boots spots, so nothin' goes there with it; and gloves and boots would only be
+// drawn hangin' in the air where the arms and legs were, Dec 8 in the studio)
+const ECHO_BLOCKS = ["ItemLegs", "ItemFeet", "ItemBoots", "ItemHands", "Gloves", "Shoes"];
+// [group, name, locked, property, "echo" (only with Echo's device) | "noEcho" (only without it)]
+const COMMON = [
+  ["Suit", "LatexCatsuit"], ["SuitLower", "LatexCatsuit"], ["Gloves", "LatexElbowGloves"],
+  ["Corset", "HeavyLatexCorset", false, { TypeRecord: { typed: 0 } }], ["Shoes", "MistressBoots"],
+  ["ItemNeck", "FuturisticCollar", true], ["ItemNeckAccessories", "ElectronicTag"], ["ItemEars", "FuturisticEarphones"],
+];
+const KIT = {
+  labour:   [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemLegs", "FuturisticLegCuffs"], ["ItemFeet", "FuturisticAnkleCuffs"]],
+  pony:     [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemHandheld", "Crop"]],
+  kennel:   [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemHandheld", "HeartCrop"]],
+  sex:      [["ItemTorso", "FuturisticHarness"], ["ItemArms", "CollarCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra2"]],
+  breeding: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra"]],
+  milking:  [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra2"]],
+  nugget:   [["ItemAddon", ECHO_LIMBS, true, { TypeRecord: { a: 0, l: 0, h: 0 } }, "echo"],
+             ["ItemArms", "CollarCuffs", true, null, "noEcho"], ["ItemLegs", "SeamlessLegBinder", true, null, "noEcho"], ["ItemHands", "FuturisticMittens", true, null, "noEcho"]],
+};
+// the mask each kind wears: m mouth (5 sculpted lips, 1 onahole), e eyes, p pattern (5: text), g glow, s lenses, h coverage
+// (h 0: the mask, not the hood, so their hair shows: Laynie, Dec 8, "i think the latex mask should show hair". Eyes:
+// 1 regular, 2 spiral, 3 smile, 4 a grid of holes, 5 sculpted almond)
+const MASK = {
+  labour:   { m: 5, e: 1, p: 5, g: 3, s: 1, h: 0 },
+  pony:     { m: 5, e: 5, p: 5, g: 3, s: 1, h: 0 },
+  kennel:   { m: 5, e: 3, p: 5, g: 3, s: 1, h: 0 },
+  sex:      { m: 1, e: 5, p: 5, g: 3, s: 1, h: 0 },
+  breeding: { m: 5, e: 2, p: 5, g: 3, s: 1, h: 0 },
+  milking:  { m: 5, e: 1, p: 5, g: 3, s: 1, h: 0 },
+  nugget:   { m: 1, e: 4, p: 5, g: 3, s: 0, h: 0 },
+};
+export const maskText16 = (type, unit) => ((DRONE_TYPES[type] || DRONE_TYPES.labour).word + " " + String(unit || "00")).slice(0, 16);
+// [{ Group, Name, locked, Property? }] for a kind (no colours: droneColour paints each on the wearer's own game).
+// has(group, name): whether this game has that piece (the Companion asks the game); left out, it has everything.
+export function uniformPieces(type, unit, has) {
+  const t = DRONE_TYPES[type] ? type : "labour", ok = typeof has === "function" ? has : () => true;
+  const kit = COMMON.concat(KIT[t]);
+  const echo = kit.some((p) => p[4] === "echo" && ok(p[0], p[1]));
+  const out = kit.filter((p) => (p[4] === "echo" ? echo : p[4] === "noEcho" ? !echo : true) && !(echo && p[4] !== "echo" && ECHO_BLOCKS.includes(p[0])))
+    .map(([Group, Name, locked, Property]) => Object.assign({ Group, Name, locked: !!locked }, Property ? { Property: JSON.parse(JSON.stringify(Property)) } : {}, LATEX_GROUPS.includes(Group) ? { latex: true } : {}));
+  // (the latex catsuit prints "PRISONER" across the chest and "#0000" on its own: the kind's word and the unit instead)
+  for (const p of out) if (p.Group === "Suit" && p.Name === "LatexCatsuit") p.Property = { Text: (DRONE_TYPES[t].word).slice(0, 16), Text2: ("#" + String(unit || "00")).slice(0, 8), Text3: "" };
+  out.push({ Group: "ItemHead", Name: "DroneMask", locked: true, mask: true, latex: true, Property: { TypeRecord: Object.assign({}, MASK[t]), Text: maskText16(t, unit) } });
+  return out;
+}
+// a layer's colour, by its name: the mask's eyes in the kind's eye colour, whatever else glows in its glow (lips too),
+// the latex's shine and any chain left as the game draws them, everything else the piece's latex or black
+// (the first layer of each colour decides it: later ones share it, like the smooth mask's concave eyes riding on its
+// base, Dec 8 in the studio, which turned the whole mask the kind's colour. 环 is a ring on Echo's limb device, 链 a
+// chain, 锚 an anchor)
+const GLOWS = /glow|light|led|display|screen|panel|lens|eye|pattern|barcode|scarab|hexagon|lines|machine|fishnet|heart|circle|cross|text|neon|strip|lock|indicator|logo|emblem|mouth|lip|环/i;
+const SHINES = /shine|gloss|highlight|reflect|链|锚/i;
+// latex: a piece in the kind's own colour (uniformPieces marks them); otherwise black
+export function droneColour(asset, type, latex) {
+  const T = DRONE_TYPES[type] || DRONE_TYPES.labour, trim = T.trim, base = latex ? T.latex : DRONE_BASE, n = asset ? asset.ColorableLayerCount | 0 : 0;
+  if (!n) return "Default";
+  const out = Array(n).fill(base), set = new Set();
+  for (const L of asset.Layer || []) {
+    if (!L || !L.AllowColorize || L.CopyLayerColor || !Number.isInteger(L.ColorIndex) || L.ColorIndex >= n || set.has(L.ColorIndex)) continue;
+    set.add(L.ColorIndex);
+    out[L.ColorIndex] = SHINES.test(L.Name || "") ? "Default" : /^eye/i.test(L.Name || "") && T.eyes ? T.eyes : GLOWS.test(L.Name || "") ? trim : base;
+  }
+  return out;
+}
+
+/* ── THE DRONES' OWN LINES ───────────────────────────────────────
+   Every one of them goes out as the drone's own emote (no name in front), so it comes out of their own mouth. Their own
+   screen never shows it. %n their name (only as the program takes them, and as it lets go), %u "Unit 04", %t whoever
+   they're workin' on, %k a trough's number, %z a place. Drones are "it" in their own protocol. No round brackets. */
+export const DRONE_LINES = {
+  // every kind, as the program takes them, and as it lets them go
+  _: {
+    off: [
+      "The visor's glow fades out. %u's shoulders sag, and for a moment it's just %n again, blinkin' at nothin'.",
+      "A last soft chime from the mask: \"%u, program ended. Releasing.\" The spirals slow, and stop.",
+      "The mask speaker clicks off mid-word, and %n is left standin' there, warm and empty, with no idea how long it's been.",
+      "The glow drains out of the visor like water out of a trough, and %n sways on their feet, comin' back up from somewhere deep.",
+    ],
+    post: [
+      "%u reaches its post, turns to face the room, and goes still.",
+      "\"%u: in position.\" It settles in to wait.",
+      "%u takes its place and stops, like a machine somebody switched to idle.",
+    ],
+  },
+  labour: {
+    on: [
+      "The visor across %n's face lights up, green and steady, and the spirals start to turn. The mask speaker clicks on: \"%u online. Awaiting task.\"",
+      "%n goes still as the visor's glow comes up. When the mask speaks, it isn't their voice any more: \"%u. Chore program loaded. Ready for work.\"",
+      "A soft chime from inside the mask. %n's shoulders drop, their hands fall to their sides, and %u reports for duty.",
+      "The glow washes over %n's face and takes them somewhere far away. What's left stands up straight and says: \"%u. Ready to serve the farm.\"",
+    ],
+    idle: [
+      [ "%u stands at its post. Its hands twitch once, like they remember somethin', then go still.",
+        "The mask speaker crackles: \"%u is... I'm... %u is ready.\"",
+        "%u hums a few notes under its breath, catches itself, and goes quiet.",
+        "\"This unit is happy to help,\" the mask says, a beat too slow, like it had to think about it.",
+        "%u's head tilts, like it heard its old name somewhere across the farm. The visor pulses, and the tilt goes away.",
+        "\"Is it... is it time to—\" The mask cuts the question off. \"%u awaits instruction.\"" ],
+      [ "\"%u is ready for work.\" Even, quiet, nothin' behind it.",
+        "%u waits with its hands folded behind its back, the visor's glow pulsin' slow.",
+        "%u sweeps a stray bit of straw off the path with its foot, then goes back to standin' perfectly still.",
+        "\"Work is good. Work is quiet. %u likes quiet.\"",
+        "The spirals in %u's visor turn and turn. It watches the herd and doesn't blink." ],
+      [ "\"This unit does not tire. This unit does not need. This unit works.\"",
+        "%u stands so still a fly lands on its shoulder and stays there.",
+        "\"Thinking is not required. %u is not thinking.\"",
+        "The mask gives a soft, contented beep. %u has no reason to move, so it doesn't.",
+        "\"%u belongs to the farm. %u is useful.\"" ],
+      [ "\"%u. Idle. Awaiting task.\" Nothin' else. Nobody behind it.",
+        "The visor's glow pulses in time with nothin' at all. %u doesn't move.",
+        "\"Empty. Useful. Empty. Useful.\" The mask says it the same way every time.",
+        "%u is a fixture now, as much a part of the farm as the fence posts.",
+        "\"There was a name, once. %u does not need it.\"" ],
+    ],
+    "trough.go": [
+      "\"Task received: feed troughs.\" %u turns on its heel and walks toward the troughs.",
+      "\"Troughs.\" %u is already movin' before the word's finished.",
+      "The visor flickers once, a new order landin'. %u sets off for the feedin' troughs.",
+    ],
+    "trough.fill": [
+      "%u hauls the feed sack over and fills trough %k to the brim, slow and even. \"Trough %k: full.\"",
+      "%u tips the bucket and pours mash into trough %k till it's heaped. Not a drop spilled.",
+      "%u scrapes the old feed out of trough %k, fills it fresh, and pats it smooth. \"Trough %k: ready for the herd.\"",
+      "%u kneels by trough %k and fills it a scoop at a time, countin' under its breath. \"Trough %k: complete.\"",
+    ],
+    "trough.done": [
+      "\"All troughs full. The herd may eat.\" %u steps back and waits.",
+      "%u looks down the row of full troughs. \"Feedin' stations ready. %u is finished.\"",
+      "\"Troughs: done.\" %u wipes its hands on its thighs and goes back to waitin'.",
+    ],
+    "escort.go": [
+      "\"Task received: collect %t.\" %u turns toward them and starts walkin'.",
+      "The visor pulses. \"%t is wanted.\" %u goes to fetch them.",
+    ],
+    "escort.take": [
+      "%u stops in front of %t and clips a lead to their collar. \"Come with this unit.\"",
+      "%u takes %t by the collar ring, gentle and firm. \"Walk with %u.\"",
+      "\"%t. You are wanted.\" %u clips on a lead and gives it one small tug.",
+      "%u gathers up %t's lead without a word and turns for the door. It doesn't look back to see if they follow. They follow.",
+    ],
+    "escort.drop": [
+      "\"Delivered.\" %u unclips %t's lead and turns away without another word.",
+      "%u brings %t to a stop, unclips the lead, and gives them a little pat. \"Stay.\"",
+      "\"%t: delivered. Task complete.\" %u lets go of the lead.",
+    ],
+    "patrol.go": [
+      "%u walks the fence line toward %z, visor sweepin' left, right, left.",
+      "\"Patrol: %z.\" %u sets off at an even pace.",
+      "%u heads for %z, checkin' every gate it passes.",
+    ],
+    "patrol.report": [
+      "\"%z: secure. No strays.\" %u turns and walks on.",
+      "%u rattles every latch in %z. \"%z: all shut.\"",
+      "\"%z. Clean. Quiet. Good.\"",
+      "%u stands in the middle of %z and turns a slow circle, visor glowin'. \"Nothin' out of place.\"",
+    ],
+  },
+  pony: {
+    on: [
+      "The visor lights up across %n's face and the spirals start to turn. Their hand closes round a crop. \"%u. Pony trainer program loaded.\"",
+      "%n goes still, and when they move again it's with a trainer's posture: chin up, crop tucked under the arm. \"%u reportin'. Bring out the ponies.\"",
+      "A chime from the mask, and %n straightens like somebody pulled a string. \"%u online. Ponies to the track.\"",
+    ],
+    idle: [
+      [ "%u flicks the crop against its own thigh, absent-minded, then stops like it caught itself.",
+        "\"Good— good pony—\" the mask stammers, then settles. \"%u is ready to train.\"",
+        "%u watches the empty track, and for a moment it almost smiles.",
+        "%u's foot taps out a trot rhythm on the dirt, one-two, one-two, before the visor smooths it away." ],
+      [ "\"Heads up. Backs straight. Pretty steps.\" %u says it to nobody in particular.",
+        "%u walks a slow circle by the rail, tappin' the crop against its palm.",
+        "\"Training improves stock. %u improves stock.\"",
+        "%u rakes a hoofprint out of the track and stands back to look at the smooth dirt." ],
+      [ "\"Lift. Higher. Again.\" The mask says it flat, the way a metronome counts.",
+        "%u stands at the rail with the crop at rest, waitin' for somethin' with hooves.",
+        "\"Obedient ponies are happy ponies. %u makes happy ponies.\"",
+        "\"Walk. Trot. Canter. Halt.\" %u runs through the calls under its breath, over and over." ],
+      [ "\"%u. Trainer. Idle.\" The crop doesn't move.",
+        "\"Knees up. Knees up. Knees up.\" The mask says it to the empty track.",
+        "%u stands as still as the post beside it, crop in hand, waitin'." ],
+    ],
+  },
+  kennel: {
+    on: [
+      "The visor lights up across %n's face and the spirals start to turn. A crop finds its way into their hand. \"%u. Kennel trainer program loaded.\"",
+      "%n goes still, then crouches to pet height without thinkin' about it. \"%u online. Who's a good pet?\"",
+      "A chime from the mask, and %n's voice comes out of it bright and flat at once. \"%u reportin' to the kennel.\"",
+    ],
+    idle: [
+      [ "%u makes a little kissy noise at the cages, then goes quiet like it's not sure why.",
+        "\"Good— good puppy, good kitty—\" The mask catches itself. \"%u is ready.\"",
+        "%u checks the water bowls by the cages twice, then a third time.",
+        "%u kneels and straightens a pet bed that didn't need it." ],
+      [ "\"Sit. Stay. Good.\" %u says it to the empty kennel.",
+        "%u taps the crop against the cage bars, one at a time, listenin'.",
+        "\"Clicks for good pets. %u gives clicks.\"",
+        "%u fills a bowl to the line and sets it down just so." ],
+      [ "\"Heel. Down. Roll over. Good.\" The mask says it like a list it's read a thousand times.",
+        "%u stands by the cages with the crop at rest, waitin' for paws.",
+        "\"Trained pets are happy pets. %u makes happy pets.\"" ],
+      [ "\"%u. Kennel. Idle.\"",
+        "\"Click. Treat. Click. Treat.\" %u counts it out under its breath, over and over.",
+        "%u is as much a part of the kennel as the cages now." ],
+    ],
+  },
+  sex: {
+    on: [
+      "The visor lights up across %n's face, pink and soft, and the spirals start to turn. The mask speaker purrs: \"%u online. All holes available.\"",
+      "%n's knees go a little loose as the program takes hold. \"%u. Service program loaded. This unit is ready to be used.\"",
+      "A warm chime from the mask. %n's hands slide down to their own thighs and stay there. \"%u is open for use.\"",
+    ],
+    idle: [
+      [ "%u's hips shift, restless, and it presses its thighs together like it's rememberin' somethin' it shouldn't.",
+        "\"%u is... is available. For use. If you... if you want.\"",
+        "%u's breath fogs the inside of its mask, quick and shallow, then evens out.",
+        "%u wets its lips behind the mask. Nobody told it to." ],
+      [ "\"%u is available for use. State your preference.\"",
+        "%u stands with its legs a little apart and its hands behind its back, presented.",
+        "\"Every hole is ready. %u does not need to be asked first.\"",
+        "%u waits on its post, warm and wet and patient, the visor pulsin' slow." ],
+      [ "\"This unit exists to be used. Insert as needed.\"",
+        "\"%u was made for this. Use %u. Use %u again.\"",
+        "%u's mask tilts toward whoever's closest, the spirals turnin', an open invitation.",
+        "\"Pleasure is the task. %u performs the task.\"" ],
+      [ "\"%u. Open. Waitin'.\" That's all it says. That's all it is.",
+        "\"Fill. Use. Empty. Fill.\" The mask says it soft, over and over, like a lullaby.",
+        "%u hasn't moved in a long time. Every hole's still on offer.",
+        "\"Thank you for usin' %u.\" It says it whether anybody has or not." ],
+    ],
+  },
+  breeding: {
+    on: [
+      "The visor glows up across %n's face and the spirals start their slow turn. \"%u online. Breeding program loaded. This unit is in season.\"",
+      "%n's hand drifts to their own belly as the program takes hold, and stays there. \"%u. Ready to be bred.\"",
+      "A low chime from the mask. %n's hips tip back, all on their own. \"%u is open for breedin'.\"",
+    ],
+    idle: [
+      [ "%u rubs its own belly in slow circles, then stops like it isn't sure why it started.",
+        "\"%u wants... %u needs to be... to be bred. Is that right? That's right.\"",
+        "%u shifts its weight from foot to foot, and the inside of its thighs are already slick.",
+        "%u glances at every stud that walks past, and the visor glows a little brighter each time." ],
+      [ "\"%u is in season. %u will be bred until it takes.\"",
+        "%u bends over the nearest rail and stays there, tail end up, waitin'.",
+        "\"Fertile. Ready. Bring a stud.\"",
+        "%u's hand keeps goin' back to its belly, flat for now, waitin' to be filled." ],
+      [ "\"Breed %u. Fill %u. Do it again.\"",
+        "\"A full womb is a good womb. %u wants a full womb.\"",
+        "%u's hips rock in slow, empty little thrusts, like it's already bein' mounted." ],
+      [ "\"%u. Empty. Must be filled.\"",
+        "\"Seed in. Hold it. Seed in. Hold it.\" The mask counts it like breathin'.",
+        "%u waits bent and open, the spirals turnin', nothin' left in there but the need to be bred." ],
+    ],
+  },
+  milking: {
+    on: [
+      "The visor's glow comes up across %n's face, warm as fresh cream, and the spirals begin to turn. \"%u online. Dairy program loaded.\"",
+      "%n's hands come up to cup their own chest as the program takes hold. \"%u. Ready to milk, and be milked.\"",
+      "A chime like a milk pail bein' set down. %n's nipples stiffen under the latex. \"%u reportin' to the dairy.\"",
+    ],
+    idle: [
+      [ "%u's hand brushes its own nipple and it shivers, then drops the hand like it got caught.",
+        "\"%u is... full? %u feels full. %u should... be milked?\"",
+        "A drop beads on %u's teat, and it watches it fall like it's never seen one before.",
+        "%u looks over the herd, countin' udders under its breath." ],
+      [ "\"%u is producin'. Milk is good. More milk is better.\"",
+        "%u kneads its own breasts in slow, practiced strokes, coaxin' the milk down.",
+        "\"%u checks the herd. Full udders do not wait.\"",
+        "%u wipes down a milkin' stall, even though it's already clean." ],
+      [ "\"Squeeze. Release. Squeeze. Release.\" %u's hands keep the rhythm on its own chest.",
+        "\"A dairy unit is never empty for long. %u is fillin'.\"",
+        "%u's teats are drippin' steady now, and it doesn't seem to notice." ],
+      [ "\"%u. Dairy. Leakin'.\" Nothin' else.",
+        "\"Milk. Milk. Milk.\" The mask says it the way a pump hums.",
+        "%u stands in a little puddle of its own makin', the spirals turnin', perfectly content." ],
+    ],
+  },
+  nugget: {
+    on: [
+      "The visor glows up across %n's face, and everything else about them goes very, very still. \"%u online. Display program loaded.\"",
+      "%n's body locks into a pose as the program takes hold, pretty and perfectly still. \"%u. On display.\"",
+      "The mask chimes once, and %n stops bein' a person and starts bein' an ornament. \"%u. Please do not touch. Or do.\"",
+    ],
+    idle: [
+      [ "%u's fingers curl inside the binder, like it wants to reach for somethin', then go still.",
+        "\"%u is... pretty? %u is pretty. %u stays still.\"",
+        "%u's breath catches, once, and then it remembers it's furniture." ],
+      [ "\"%u is on display. Look as long as you like.\"",
+        "%u holds its pose without a tremble, a showpiece the farm is proud of.",
+        "\"Displays do not move. %u does not move.\"" ],
+      [ "\"Admire %u. Use %u. Put %u back.\"",
+        "%u hasn't blinked in a long time. The visor's glow does all the livin' for it.",
+        "\"Filled and shown. That is all %u is for.\"" ],
+      [ "\"%u. Ornament.\" That's all.",
+        "%u is furniture now, pretty and posed and empty.",
+        "\"Look. Touch. Fill. Display.\" The mask says it to nobody." ],
+    ],
+  },
+};
+// a line for a kind: idle lines by how deep they are, everything else by its key (the kind's own, then every kind's).
+// recent: a Set of lines said lately, so the same one doesn't come twice in a row; vars fill %n %u %t %k %z
+export function droneLine(type, key, depth, vars, recent, rnd) {
+  const T = DRONE_LINES[type] || DRONE_LINES.labour, r = typeof rnd === "function" ? rnd : Math.random;
+  let pool = key === "idle" ? (T.idle || DRONE_LINES.labour.idle)[Math.max(0, Math.min(3, depth | 0))] : T[key] || DRONE_LINES._[key] || DRONE_LINES.labour[key];
+  if (!Array.isArray(pool) || !pool.length) return "";
+  const fresh = recent ? pool.filter((l) => !recent.has(l)) : pool;
+  const line = (fresh.length ? fresh : pool)[Math.floor(r() * (fresh.length ? fresh : pool).length)];
+  if (recent) { recent.add(line); if (recent.size > 40) recent.delete(recent.values().next().value); }
+  const v = vars || {};
+  return line.replace(/%([nutkz])/g, (_, k) => String(v[k] != null ? v[k] : k === "u" ? "Unit 00" : ""));
+}

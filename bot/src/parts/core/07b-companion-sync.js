@@ -63,6 +63,7 @@
       onDuty: r.onDuty !== false, onCall: isStaff(mn) && (isMandated(mn) || !!r.forced),
       pastureLock: r.pastureLock ? plainName(r.pastureLock.by) : null,
       keys: keysOf(mn), herdLeader: herdLeaderOf(mn) ? plainName(herdLeaderOf(mn)) : null,
+      props: CFG.PROPRIETORS.slice(0, 20),   // who may put a drone visor on them and start the program (the Companion's drone.js)
       switches: {}
     });
     // a proprietor or staff member down to stock by their kryptonite: no Staff or Dashboard panel till it's over

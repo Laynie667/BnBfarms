@@ -45,6 +45,7 @@ import { onHypno, tranceVoice, tranceState, onTranceEnd, oocOf, tranceBed, tranc
 import { offRoom } from "./hidehyp.js";
 import { h, card, title, muted, btn } from "./dom.js";
 import { cbCss, cbNow } from "./cbmode.js";
+import { DRONE_TYPES, DRONE_KINDS } from "../../shared/drone.js";
 
 const W = window;
 const CACHE_KEY = "fhc-visor-tunings", DONE_KEY = "fhc-visor-done", MAKER_KEY = "fhc-visor-maker", LINES_KEY = "fhc-visor-lines";
@@ -323,15 +324,21 @@ function keyholders() { try { const D = W.FarmhandDispensary; return D && typeof
 function hardcore() { try { const D = W.FarmhandDispensary, x = D && typeof D.hard === "function" ? D.hard() : null; return !!(x && x.on); } catch (e) { return false; } }
 // locked (the Dispensary's hardcore): till its sessions are done, and its lines too if the crafter said they count
 const linesOwed = () => { const L = V.on && lookOf(V.on.t); return !!(L && L.lines && L.linesNeed && L.linesLock && (V.lines[V.on.code] || 0) < L.linesNeed); };
-export const visorLocked = () => !!(V.on && hardcore() && ((V.done[V.on.code] || 0) < needOf() || linesOwed()) && !V.unlocked[V.on.code]);
+// (Dec 8) a hardcore drone shift holds the visor on till the shift's over, sessions or no (drone.js; their safeword still ends both)
+let holdFn = null;
+export function setVisorHold(fn) { holdFn = typeof fn === "function" ? fn : null; }
+const heldOn = () => { try { return !!(holdFn && holdFn()); } catch (e) { return false; } };
+export const visorTuning = (code) => (code && V.cache[String(code).toLowerCase()]) || null;   // (a worn visor's tuning, for drone.js)
+export const visorLocked = () => !!(V.on && ((hardcore() && ((V.done[V.on.code] || 0) < needOf() || linesOwed()) && !V.unlocked[V.on.code]) || heldOn()));
 const owedText = () => {
+  if (heldOn()) return "your drone shift's still runnin'";
   const L = lookOf(V.on.t), o = [], need = needOf();
   if (need || !(L.lines && L.linesNeed && L.linesLock)) o.push((V.done[V.on.code] || 0) + " of " + need + " sessions");
   if (L.lines && L.linesNeed && L.linesLock) o.push((V.lines[V.on.code] || 0) + " of " + L.linesNeed + " lines");
   return o.join(", ") + " done";
 };
 // what it's waitin' for, said when it goes on
-const owedTill = () => { const n = needOf(), o = []; if ((V.done[V.on.code] || 0) < n) o.push(n + " session" + (n === 1 ? "'s" : "s are") + " done"); if (linesOwed()) o.push("its lines are written"); return o.join(" and "); };
+const owedTill = () => { if (heldOn()) return "your drone shift's over"; const n = needOf(), o = []; if ((V.done[V.on.code] || 0) < n) o.push(n + " session" + (n === 1 ? "'s" : "s are") + " done"); if (linesOwed()) o.push("its lines are written"); return o.join(" and "); };
 // /visor unlock|name|reset <name>: the crafter or a keyholder opens a hardcore wearer's visor early, gives them their own
 // name back, or starts its sinkin' over
 const ASKS = { unlock: ["visorUnlock", "it opens"], name: ["visorName", "they get their own name back"], reset: ["visorReset", "its sinkin' starts over"] };
@@ -1907,7 +1914,7 @@ export function visorMakerCards(pctx) {
     const films = filmsGot.map((f) => f.url).filter(Boolean).slice(0, MAX_FILMS);
     const t = normTuning({ sessions: M.sessions, need: M.need, show: M.show, words: M.words, set: M.set === "__own" ? "" : M.set, pictures, picOp: M.picOp, wordEvery: M.wordEvery, wordOp: M.wordOp, fit: M.fit,
       spiral: M.spiral, spin: M.spin, place: M.place, spOp: M.spOp, breathe: M.breathe, drift: M.drift, chat: M.chat, lines: M.lines, linesNeed: M.linesNeed, linesLock: M.linesLock, fx: M.fx,
-      pet: M.pet, sink: M.sink, feed: M.feed, sound: M.sound, bell: M.bell, sugg: M.sugg, theater: M.theater, films, theaterFx: M.theaterFx });
+      pet: M.pet, sink: M.sink, feed: M.feed, sound: M.sound, bell: M.bell, sugg: M.sugg, theater: M.theater, films, theaterFx: M.theaterFx, drone: M.drone });
     // (a suggestion whose "what it does" the farm can't read: kept as words only, and said why)
     const bad = (M.sugg || []).filter((x) => x && x.t && x.d && !(t.sugg || []).some((y) => y.s === String(x.s || "").trim() && y.t));
     const code = tuningCode(t); remember(code, t);
@@ -1928,6 +1935,8 @@ export function visorMakerCards(pctx) {
       result.appendChild(h("div", null, t.theater ? "🎬 A theater: " + t.films.length + " film" + (t.films.length === 1 ? "" : "s") + ", played in turn with their sound" + (t.theaterFx ? ", the trance goin' on over them." : ", no trance: it comes off any time.") : "🎬 No film it could play, so it's an ordinary visor."));
       for (const f of filmsGot.filter((x) => x.note).slice(0, MAX_FILMS * 2)) result.appendChild(h("div", null, (f.url ? "✔ " : "✘ ") + shortLink(f.was) + ": " + f.note));
     }
+    if (t.drone) result.appendChild(h("div", null, "🤖 A drone visor: " + (t.drone === "mask" ? "the kind of drone comes off the smooth latex mask it's crafted on (its words, its text, its look)" : "it makes a " + DRONE_TYPES[t.drone].label.toLowerCase() + " (" + DRONE_TYPES[t.drone].blurb + ")") +
+      ". On anybody who's switched on drone duty, the program starts the moment they or one of their keyholders puts it on, and all of this plays over them while it runs. Craft it on the smooth latex mask for the full drone look."));
     result.appendChild(h("div", null, "Craft the visor (any visor, or anything worn over the eyes) and put this line in its description. These settings are locked in by that code: change any of them and you get a new line."));
   };
   const opt = (v, label, now) => h("option", { value: String(v), selected: String(v) === String(now) || null }, label);
@@ -1974,6 +1983,11 @@ export function visorMakerCards(pctx) {
       h("div", null, tick("theaterFx", true, "keep the trance goin' over the films (sessions, spiral, words and effects)")),
       muted("Up to " + MAX_FILMS + ", played in turn. Everybody in the room wearin' this very visor watches together. A film isn't hypnosis: with no trance over it there are no sessions, and it comes off any time. " +
         "A link straight to the film (.mp4 or .webm) is best; a film's page on RedGIFs, Pixeldrain, archive.org or Bunny Stream gets made into its film. Pornhub, xHamster, XVideos, SpankBang, YouTube and Vimeo play in their own player instead: the herd isn't kept in step on those (only which film), they may have to press play, and ⏭ moves everybody on.")),
+    // (Dec 8) a drone visor: the hypno for the drone program, and which kind of drone it makes
+    h("div", null, muted("🤖 Drone visor (for anybody who's switched on drone duty):"),
+      h("select", { onchange: (e) => set("drone", e.target.value) }, opt("", "not a drone visor", M.drone || ""), opt("mask", "a drone: the kind off the smooth latex mask", M.drone || ""),
+        DRONE_KINDS.map((k) => opt(k, DRONE_TYPES[k].label, M.drone || ""))),
+      muted(" The kind decides their uniform, their post, their work and every word out of their mouth: a pony trainer drone isn't a milking drone.")),
     h("div", null, tick("sink", true, "it sinks with them: the longer it's worn, the stronger it gets"),
       muted("(1 hour: whispers in the chat · 3: tunnel vision · 6: one more session before it comes off · 10: the name holds twice as long · 20: voices melt, and it lingers twice as long after · 40: one more session again, and the room's own words get fed in)")),
     h("div", { style: { marginTop: "6px" } }, btn("Make the visor", make, true)),

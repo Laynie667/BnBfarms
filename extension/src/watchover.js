@@ -55,6 +55,7 @@ const wordIn = (text, word) => new RegExp("(^|[^\\p{L}\\p{N}])" + esc(word) + "(
 export function keepOut(tag) {
   const who = woWho();
   if (!who || !tag || tag.on !== who || !P().woHear) return false;
+  if (tag.what === "drone") return false;                                   // (a drone's own talk: nobody's usin' them)
   const others = tag.by.filter((b) => !theirs(b));
   if (tag.by.length && !others.length) return false;                       // all theirs: it shows
   const farmOnly = !others.length || others.every((b) => b === BOT_MEMBER);

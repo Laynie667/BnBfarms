@@ -58,6 +58,7 @@
     if (state.leads) for (const l of state.leads.values()) if (l.mn === mn && now - l.at < 95000) return "the farm's walkin' them somewhere";
     const v = state.echs && state.echs.get(mn);
     if (v && ["Asked", "AttemptMade", "InductionInProgress", "Hypnotized"].includes(v.phase) && now - (v.at || 0) < 31*60000) return "they're with the farm girl, in a trance";
+    if (state.drones && state.drones.has(mn)) return "they're on shift as a drone";   // (11b-drones.js: the farm has them at work)
     return "";
   }
   function lead(mn, pt, urgent, why){

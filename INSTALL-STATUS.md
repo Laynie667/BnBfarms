@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.111.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.112.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.12.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.13.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.100.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.101.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,16 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.112.0 + Companion 0.101.0 + Conditioning 2.13.0: drones, step 1: the farm's AFK workforce clocks in, suits up, and gets to work** Laynie, Dec 8: "while someone is wearing a "drone Visor" they become unaware of what their body is doing, and we use them as "Trainers" and free labor", "if it is placed by a keyholder, it starts as soon as its on", "a recap could be nice, but opt in and off by default", and the hardcore option. Step 1 is the foundation; the trainers, the sex, breedin' and milkin' drones, and the nugget display come next.
+  - **Drone duty** (⚙ Settings › 🤖 Drone duty) is off till you switch it on. Livestock, staff and proprietors alike. On: clock yourself in (the Clock in button, or /drone on [kind]), and a drone visor put on you by you or one of your keyholders (your owner, your lovers, your Dispensary keyholders, a proprietor, the farm girl) starts the program the moment it's on. Anybody else's drone visor is only a mask.
+  - **Seven kinds:** chore, pony trainer, kennel trainer, sex, breedin', milkin' and nugget. The visor picks: the Visor maker's new 🤖 Drone visor setting (its hypno plays over the drone while it works), or the smooth latex mask's own crafted name, its text ("PONY 04": the word's the kind, the number's the unit) or its look.
+  - **The uniform** Laynie picked in the studio, the whole set in the kind's own latex colour with glowin' trim: catsuit with the kind's word and unit across the chest, elbow latex gloves, Mistress boots, the heavy corset without garters, the futuristic collar, tag and earphones, and the smooth latex mask with lips, hair showin' and the kind's own eyes (chore white, pony gold, kennel amber, sex cyan, breedin' lime spirals, milkin' soft blue, nugget white dot holes). Collar cuffs on the sex drone, crops on the trainers, the bras on the sex, breedin' and milkin' drones. The nugget goes into Echo's limb teleporter (collar cuffs, the leg binder and mittens for anybody without Echo's add-on). Your own clothes are kept on your computer and go back on after. Proprietors can wear a uniform the way they like it and save it as a kind's, and every drone of that kind wears theirs instead.
+  - **On shift** the drone's own mouth says the drone's lines (the farm's jobs, and its own idle talk every few minutes, sinkin' deeper the longer it's under), and its own screen never shows them, nor the farm's lines about its body, nor anybody's hands on it. What it types, whispers and beeps still shows, and so does everybody else's talk. A small bar at the top says which unit you are. A hidden tab keeps talkin' and walkin' (the tab has to stay open).
+  - **The recap** (off unless you switch it on): everything kept off your screen, in your panel once you're let go.
+  - **Hardcore:** pick it when you clock yourself in, or pick ahead how long a keyholder's visor holds you (1, 2, 4, 8 or 24 hours). No clockin' out: every lockable piece of the uniform takes the farm's high security padlock (the farm, the proprietors and your keyholders hold the keys, never you), and the time only counts while you're online. A keyholder lets you go with /drone release <your name>, or ?drone release on the farm. **Your safeword always lets you go,** at once, locks or no locks.
+  - **The farm girl puts 'em to work:** she walks each drone to its kind's post and back there when it wanders; chore drones fill the troughs one after another, walk the property (never a trap's zone), and at feedin' time fetch a head of stock to the trough instead of the farm whiskin' them there. Every line about it comes out of the drone's own mouth. Drones on shift are left be otherwise: no traps, no reins, no feedin' or curfew round-up, no clockin' them off a work shift for bein' quiet.
+  - **The kennel** gets a zone of its own if the map has none (10,1 → 14,5, north of the track by the cages; ?zone a/b kennel moves it): the kennel trainers' post.
+  - **?drones** shows who's on shift, which kind, and what they're doin'. **?drone release <who>**: for proprietors, and the drone's own owner and lovers.
 - **Bot 0.111.0 + Companion 0.100.0 + Conditioning 2.12.0: the farm girl logs back in by herself, proprietors hold the gate while she's down, the farm's trance asks first, and watchin' over someone** Laynie, Dec 8: Jane's roam pass trouble, "the bots relog [needs to be] more robust for the Opera GX browser", the hypno "tries to start up sessions way to often, and blurs messages to me", and toggles for Alexia like "hear no evil", "speak no evil".
   - **Why she sat on the login page for hours.** The game puts the cursor in the name box when its login page loads. The farm girl took that for somebody typin' and waited for them to finish, forever. Her drop log showed it every time: Dec 6 down 9 hours, Dec 7 down 4½. Now only real typin' (a key, a paste) makes her wait, and only 90 seconds.
   - **A spare tab is safe.** Keep a second game tab open on the bot's account if you like: it stands by ("spare: standin' by") and only logs in once the first one's been quiet 45 seconds. The office lock is held from the start now, not only once logged in.

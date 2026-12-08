@@ -1,0 +1,284 @@
+  /* WHAT'S IN THIS FILE (11b-drones.js)
+     Drones on the farm (Dec 8, step 1): who's on shift as a drone, their uniform, their post, the chore drones' jobs,
+     ?drones and ?drone release.
+  */
+  /* ═══════════ DRONES ═══════════
+     Laynie, Dec 8: "while someone is wearing a "drone Visor" they become unaware of what their body is doing, and we use
+     them as "Trainers" and free labor for various task around the farm". The program itself runs on the drone's own
+     computer (the Companion's drone.js): clockin' in, the uniform, the lines out of its own mouth, the hardcore lock, the
+     safeword. The farm girl:
+       • knows who's on shift (their Companion says so when it starts, and again in every hello)
+       • hands each drone its kind's saved uniform, if a proprietor saved one ("special:drone-<kind>", from the
+         Companion's 🤖 Drone duty page); otherwise the drone wears the farm's starter (shared/drone.js)
+       • walks each one to its post (the kind's zone or spot, shared/drone.js DRONE_TYPES) and back there when it's
+         wandered off between jobs
+       • gives the chore drones their jobs: fillin' the troughs one after another, walkin' the property, and at feedin'
+         time fetchin' a head of stock to the trough instead of the farm whiskin' them there. Every line about it comes out
+         of the drone's own mouth: the farm only says which line (drone {do: "say"}), its Companion says it.
+       • leaves drones be otherwise: no traps, no reins (farmBusy), no feedin' or curfew round-up, no shift clock-out.
+     ?drones: who's on shift. ?drone release <who>: a proprietor, or the drone's owner or lovers, let one go.
+     THE KENNEL (Laynie: "the area north of the track with the cages next to the medical office and the doll display
+     area"): a zone of its own if the map hasn't one yet, the kennel trainers' post.
+     Steps 2 to 4 (trainers at work, the sex, breedin' and milkin' drones, the nugget display) build on this. */
+  const DRONE_JOB_MIN = [4, 9];       // minutes between a chore drone's jobs
+  const DRONE_POST_MIN = 3;           // wandered off its post this long, between jobs: walked back
+  const DRONE_LEG_MS = 100000;        // one walk of a job: the farm's lead teleports them after 90 s anyway
+  const DRONE_ESCORT_MS = 4 * 60000;  // a fetch that isn't done by then is given up
+  const DRONE_GONE_MS = 2 * 60000;    // out of the room this long: off the farm's list (their Companion keeps the shift)
+  const KENNEL_ZONE = { a: { X: 10, Y: 1 }, b: { X: 14, Y: 5 }, group: "kennel" };
+  const dronesNow = () => state.drones || (state.drones = new Map());
+  const onShiftDrone = (mn) => dronesNow().has(mn);
+  const droneJobs = () => state.droneJobsAt || (state.droneJobsAt = new Map());
+  const droneRand = (a) => (a[0] + Math.random() * (a[1] - a[0])) * 60000;
+  function droneSay(mn, key, vars){ if (hasCompanion(mn)) enqueue(makeMsg("drone", { do: "say", key, vars: vars || {} }, mn)); }
+  function droneBusy(mn, on){ if (hasCompanion(mn)) enqueue(makeMsg("drone", { do: "busy", on: !!on }, mn)); }
+  const droneLabel = (d) => droneUnitName(d.unit) + " (" + plainName(d.mn) + ")";
+
+  // ── where things are ──
+  function droneZones(name){
+    zonesLedger();
+    const n = String(name || "").toLowerCase();
+    return Object.entries(L.zones).filter(([k, z]) => z && z.a && z.b && (k === n || z.group === n || k.replace(/[-_ ]?\d+$/, "") === n)).map(([, z]) => z);
+  }
+  const droneTaken = () => new Set((W.ChatRoomCharacter||[]).filter(c => c.MapData && c.MapData.Pos).map(c => c.MapData.Pos.X+","+c.MapData.Pos.Y));
+  const droneBlocked = (x, y) => { try { return typeof W.ChatRoomMapViewPositionIsBlocked === "function" && !!W.ChatRoomMapViewPositionIsBlocked(x, y); } catch(e){ return false; } };
+  // a free tile somewhere in these boxes (a random one, so two drones don't stand on each other)
+  function droneTileIn(zs){
+    const taken = droneTaken(), tiles = [];
+    for (const z of zs){
+      const x0 = Math.min(z.a.X, z.b.X), x1 = Math.max(z.a.X, z.b.X), y0 = Math.min(z.a.Y, z.b.Y), y1 = Math.max(z.a.Y, z.b.Y);
+      for (let x = x0; x <= x1 && tiles.length < 400; x++) for (let y = y0; y <= y1; y++) if (!taken.has(x+","+y) && !droneBlocked(x, y)) tiles.push({ X: x, Y: y });
+    }
+    return tiles.length ? tiles[Math.floor(Math.random() * tiles.length)] : null;
+  }
+  // the tile itself if it's free, else a free one beside it
+  function droneNear(pt){
+    if (!pt) return null;
+    const taken = droneTaken();
+    for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+      const x = pt.X + dx, y = pt.Y + dy;
+      if (x >= 0 && y >= 0 && !taken.has(x+","+y) && !droneBlocked(x, y)) return { X: x, Y: y };
+    }
+    return { X: pt.X, Y: pt.Y };
+  }
+  const droneDist = (p, q) => (p && q ? Math.max(Math.abs(p.X - q.X), Math.abs(p.Y - q.Y)) : 99);
+  // the kind's post: { pt, name, zones? } or null when the map has none of its places
+  function dronePostOf(type){
+    for (const p of (DRONE_TYPES[type] || DRONE_TYPES.labour).post){
+      const [k, v] = String(p).split(":");
+      if (k === "spot"){ const s = spotFor(v); if (s) return { pt: droneNear(s), name: v, spot: s }; }
+      else { const zs = droneZones(v); if (zs.length){ const t = droneTileIn(zs); if (t) return { pt: t, name: v, zones: zs }; } }
+    }
+    return null;
+  }
+  function droneAtPost(mn, post){
+    const p = posOf(mn); if (!p || !post) return false;
+    if (post.zones) return post.zones.some(z => inZone(z, p));
+    return droneDist(p, post.spot || post.pt) <= 2;
+  }
+  function droneToPost(d, quiet){
+    const post = dronePostOf(d.type); d.postAt = Date.now();
+    if (!post || droneAtPost(d.mn, post)){ d.post = post; return false; }
+    d.post = post; d.posting = true;
+    lead(d.mn, post.pt, false, "to your post");
+    return true;
+  }
+  // the kennel's own zone, if the map hasn't one (the cages, north of the track)
+  function kennelZone(){
+    if (droneZones("kennel").length) return;
+    zonesLedger(); L.zones.kennel = JSON.parse(JSON.stringify(KENNEL_ZONE)); saveLedger();
+    log("Drones: the kennel had no zone; added kennel "+KENNEL_ZONE.a.X+","+KENNEL_ZONE.a.Y+" → "+KENNEL_ZONE.b.X+","+KENNEL_ZONE.b.Y+" (?zone a/b kennel moves it).");
+  }
+
+  // ── their Companion says they're on shift, or off (the kind comes as m.kind: m.type is the message's own, "drone") ──
+  function droneFrom(mn, m){
+    if (!mn || mn === CFG.BOT_MEMBER) return;
+    if (m.on === false){ droneGone(mn, String(m.why || "off"), true); return; }
+    const type = DRONE_TYPES[m.kind] ? String(m.kind) : "labour", D = dronesNow(), was = D.get(mn);
+    const d = was && was.type === type ? was : { mn, type, since: Date.now(), job: null, nextJob: Date.now() + 60000, postAt: Date.now() };
+    d.unit = String(m.unit || "").replace(/[^0-9]/g, "").slice(0, 4) || "00";
+    d.hard = !!m.hard; d.seen = Date.now(); d.away = 0;
+    if (was && was !== d) droneEndJob(was, true);
+    D.set(mn, d);
+    if (was === d) return;
+    audit(mn, "DRONE_ON", type+(d.hard ? " hardcore" : "")+(m.how ? " "+String(m.how).slice(0, 10) : ""));
+    log("Drone on shift: "+droneLabel(d)+", "+DRONE_TYPES[type].label);
+    try { if (type === "kennel") kennelZone(); } catch(e){ warn("kennel zone:", e); }
+    // the kind's saved uniform (or none: their Companion uses the farm's starter)
+    outfitsLedger();
+    const o = L.outfits["special:drone-"+type];
+    enqueue(makeMsg("drone", { do: "uniform", kind: type, data: o && o.data ? String(o.data) : "" }, mn));
+    later(() => { const x = dronesNow().get(mn); if (x === d && !d.job) { if (droneToPost(d)) later(() => { if (dronesNow().get(mn) === d && !d.job && droneAtPost(mn, d.post)) droneSay(mn, "post"); }, 30000); } }, 5000);
+  }
+  // their hello says whether they're on shift (a reload, or the farm girl just came in)
+  function droneHelloFrom(mn, h){
+    if (h && typeof h === "object" && h.type) droneFrom(mn, { on: true, kind: h.type, unit: h.unit, hard: h.hard, how: "hello" });
+    else if (onShiftDrone(mn)) droneGone(mn, "hello", true);
+  }
+  function droneGone(mn, why, done){
+    const d = dronesNow().get(mn); if (!d) return;
+    droneEndJob(d, true);
+    dronesNow().delete(mn); droneJobs().delete(mn);
+    // (a walk the farm had them on, to their post or a job, is dropped: no teleport there 90 s after they're let go)
+    if (state.leads) for (const [id, l] of state.leads) if (l.mn === mn) state.leads.delete(id);
+    const r = rec(mn);
+    if (r){
+      const ms = Math.max(0, Date.now() - d.since);
+      r.drone = r.drone || { ms: 0, shifts: 0 };
+      r.drone.ms = (r.drone.ms || 0) + ms; if (done) r.drone.shifts = (r.drone.shifts || 0) + 1;
+      r.drone.last = { type: d.type, at: Date.now() };
+      saveLedger();
+    }
+    audit(mn, "DRONE_OFF", why);
+    log("Drone off shift: "+droneLabel(d)+" ("+why+")");
+  }
+
+  // ── the jobs (chore drones, step 1) ──
+  function droneEndJob(d, quiet){
+    const j = d.job; if (!j) return;
+    d.job = null; d.nextJob = Date.now() + droneRand(DRONE_JOB_MIN);
+    if (j.kind === "escort" && j.t && state.droneFetch) state.droneFetch.delete(j.t);
+    if (!quiet) droneBusy(d.mn, false);
+    else if (hasCompanion(d.mn)) droneBusy(d.mn, false);
+  }
+  const TROUGHS = ["trough-1", "trough-2", "trough-3"];
+  function droneTroughs(){ const t = TROUGHS.filter(n => spotFor(n)); if (!t.length && spotFor("trough")) t.push("trough"); return t; }
+  const troughNum = (n) => (/(\d+)$/.exec(n) || [, "1"])[1];
+  const PATROL_PLACES = ["pasture", "barn", "track", "kennel", "feeding", "milking", "nursery", "garden", "field", "paddock", "yard"];
+  function dronePatrolPlace(d){
+    zonesLedger();
+    const groups = [...new Set(Object.entries(L.zones).filter(([, z]) => z && z.a && z.b).map(([k, z]) => z.group || k.replace(/[-_ ]?\d+$/, "")))];
+    const nice = groups.filter(g => PATROL_PLACES.some(p => g.toLowerCase().includes(p)) && !/trap|secret|hidden/i.test(g));
+    const pool = (nice.length ? nice : groups.filter(g => !/trap|secret|hidden/i.test(g))).filter(g => g !== d.lastPatrol);
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  }
+  function droneStartJob(d){
+    const troughs = droneTroughs(), roll = Math.random();
+    if (troughs.length && (roll < 0.5 || !dronePatrolPlace(d))){
+      d.job = { kind: "trough", list: troughs, i: 0, at: Date.now(), leg: Date.now() };
+      droneBusy(d.mn, true); droneSay(d.mn, "trough.go");
+      lead(d.mn, droneNear(spotFor(troughs[0])), false, "to the troughs");
+      return true;
+    }
+    const z = dronePatrolPlace(d), zs = z && droneZones(z), pt = zs && zs.length && droneTileIn(zs);
+    if (pt){
+      d.lastPatrol = z;
+      d.job = { kind: "patrol", z, zones: zs, pt, at: Date.now(), leg: Date.now() };
+      droneBusy(d.mn, true); droneSay(d.mn, "patrol.go", { z: droneWords(z) });
+      lead(d.mn, pt, false, "on patrol");
+      return true;
+    }
+    return false;
+  }
+  const droneWords = (z) => String(z || "").replace(/[-_]+/g, " ").replace(/\s*\d+$/, "").trim() || "the farm";
+  // one step of the job they're on (every 5 s)
+  function droneJobStep(d){
+    const j = d.job, p = posOf(d.mn), now = Date.now();
+    if (!j) return;
+    if (j.kind === "trough"){
+      const here = spotFor(j.list[j.i]);
+      if (!here){ droneEndJob(d); return; }
+      if (droneDist(p, here) <= 2){
+        droneSay(d.mn, "trough.fill", { k: troughNum(j.list[j.i]) });
+        j.i++;
+        if (j.i >= j.list.length){ droneSay(d.mn, "trough.done"); L.life.troughsFilled = now; droneEndJob(d); return; }
+        j.leg = now; lead(d.mn, droneNear(spotFor(j.list[j.i])), false, "to the next trough");
+        return;
+      }
+      if (now - j.leg > DRONE_LEG_MS) droneEndJob(d);
+      return;
+    }
+    if (j.kind === "patrol"){
+      if (j.zones.some(z => inZone(z, p)) || droneDist(p, j.pt) <= 1){ droneSay(d.mn, "patrol.report", { z: droneWords(j.z) }); droneEndJob(d); return; }
+      if (now - j.leg > DRONE_LEG_MS) droneEndJob(d);
+      return;
+    }
+    if (j.kind === "escort"){
+      const t = j.t, tp = posOf(t);
+      if (!charFor(t) || !onMap(t) || now - j.at > DRONE_ESCORT_MS){ if (j.step === "fetch" && j.dest && charFor(t)) teleport(t, j.dest, false); droneEndJob(d); return; }
+      if (j.step === "fetch"){
+        if (droneDist(p, tp) <= 1){
+          j.step = "walk"; j.leg = now;
+          droneSay(d.mn, "escort.take", { t: plainName(t) });
+          later(() => { lead(t, j.dest, false, "by "+droneUnitName(d.unit)); lead(d.mn, droneNear(j.dest), false, "back with them"); }, 2500);
+          return;
+        }
+        if (now - j.leg > 25000){ j.leg = now; const b = spotBeside(t); if (b) lead(d.mn, b, false, "to fetch them"); }   // (they moved: after them)
+        return;
+      }
+      if (droneDist(tp, j.dest) <= 1){ droneSay(d.mn, "escort.drop", { t: plainName(t) }); droneEndJob(d); return; }
+      if (now - j.leg > DRONE_LEG_MS) droneEndJob(d);
+    }
+  }
+  // feedin' time (10-farm-life.js lifeTick): each free chore drone on the map fetches the nearest head of stock that isn't
+  // at the trough yet, instead of the farm whiskin' them there. → who's bein' fetched (left out of the teleport)
+  function droneFeedFetch(stock, dest){
+    const out = new Set();
+    if (!dest || !inRoom()) return out;
+    state.droneFetch = state.droneFetch || new Map();
+    for (const d of dronesNow().values()){
+      if (d.type !== "labour" || d.job || !charFor(d.mn) || !onMap(d.mn) || !hasCompanion(d.mn)) continue;
+      const p = posOf(d.mn);
+      const free = stock.filter(t => t !== d.mn && !out.has(t) && !onShiftDrone(t) && onMap(t) && !farmBusy(t) && !state.droneFetch.has(t) && droneDist(posOf(t), dest) > 2);
+      if (!free.length) continue;
+      free.sort((a, b) => droneDist(posOf(a), p) - droneDist(posOf(b), p));
+      const t = free[0], b = spotBeside(t);
+      if (!b) continue;
+      out.add(t); state.droneFetch.set(t, d.mn);
+      d.job = { kind: "escort", t, dest, step: "fetch", at: Date.now(), leg: Date.now() };
+      droneBusy(d.mn, true); droneSay(d.mn, "escort.go", { t: plainName(t) });
+      lead(d.mn, b, false, "to fetch somebody");
+    }
+    return out;
+  }
+
+  // every 5 seconds
+  function droneTick(){
+    const D = dronesNow(); if (!D.size) return;
+    const now = Date.now();
+    for (const d of [...D.values()]){
+      if (!charFor(d.mn)){ d.away = d.away || now; if (now - d.away > DRONE_GONE_MS) droneGone(d.mn, "left", false); continue; }
+      d.away = 0;
+      if (!onMap(d.mn) || !inRoom()) continue;
+      if (d.job){ try { droneJobStep(d); } catch(e){ warn("drone job:", e); droneEndJob(d); } continue; }
+      // a chore drone's next job
+      if (d.type === "labour" && now >= (d.nextJob || 0) && hasCompanion(d.mn)){ d.nextJob = now + droneRand(DRONE_JOB_MIN); if (droneStartJob(d)) continue; }
+      // back to its post, if it's wandered (and the last walk there has had time)
+      if (now - (d.postAt || 0) > DRONE_POST_MIN * 60000 && !droneAtPost(d.mn, d.post || dronePostOf(d.type))){
+        if (droneToPost(d)) later(() => { if (dronesNow().get(d.mn) === d && !d.job && droneAtPost(d.mn, d.post)) droneSay(d.mn, "post"); }, 30000);
+      }
+    }
+  }
+
+  // ── ?drones, ?drone release <who> ──
+  function dronesCommand(sender, R){
+    const D = [...dronesNow().values()].filter(d => charFor(d.mn));
+    if (!D.length) return R("🤖 No drones on shift right now. Anybody can clock in from their Companion: Settings › 🤖 Drone duty.");
+    R("🤖 On shift:\n"+D.map(d => "  • "+droneLabel(d)+": "+DRONE_TYPES[d.type].label.toLowerCase()+", "+Math.max(1, Math.round((Date.now() - d.since)/60000))+" min"+(d.hard ? ", hardcore" : "")+
+      (d.job ? ", "+({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' "+plainName(d.job.t) }[d.job.kind] || "workin'") : "")).join("\n"));
+  }
+  // a proprietor, or the drone's own owner or lovers
+  function canReleaseDrone(sender, t){
+    if (isProprietor(sender)) return true;
+    const C = charFor(t); if (!C) return false;
+    try { if (C.Ownership && Number(C.Ownership.MemberNumber) === sender) return true; } catch(e){ /* no */ }
+    try { if ((C.Lovership || []).some(l => l && Number(l.MemberNumber) === sender)) return true; } catch(e){ /* no */ }
+    return false;
+  }
+  function droneCommand(sender, args, R){
+    const a = (args || []).map(String);
+    if (/^(release|free|off|end|stop)$/i.test(a[0] || "")){
+      const t = resolveTarget(a.slice(1).join(" "));
+      if (!t) return R("?drone release <who>: lets a drone off its shift, uniform and all. For proprietors, and the drone's own owner and lovers.");
+      if (!onShiftDrone(t)) return R(plainName(t)+" isn't on shift as a drone, sugar.");
+      if (!canReleaseDrone(sender, t)) return R("Only a proprietor, or "+plainName(t)+"'s own owner or lovers, can let that drone go.");
+      if (!hasCompanion(t)) return R(plainName(t)+"'s Companion isn't talkin' to me just now, so I can't reach the program.");
+      enqueue(makeMsg("drone", { do: "end", by: plainName(sender) }, t), true);
+      audit(sender, "DRONE_RELEASE", String(t));
+      return R("🤖 Lettin' "+plainName(t)+" off their shift. Their uniform comes off and their own clothes go back on.");
+    }
+    R("🤖 ?drones: who's on shift. ?drone release <who>: let one go (proprietors, and a drone's own owner and lovers). Clockin' in is on your Companion: Settings › 🤖 Drone duty.");
+  }
+  addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
+  addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __drones: dronesNow, __droneFrom: droneFrom, __droneTick: droneTick, __droneFeedFetch: droneFeedFetch, __dronePostOf: dronePostOf, __droneHelloFrom: droneHelloFrom });

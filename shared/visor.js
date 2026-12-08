@@ -13,6 +13,7 @@
 */
 
 import { parseDoes } from "./trance-script.js";
+import { DRONE_VISOR } from "./drone.js";
 
 export const VISOR_RE = /farm visor:\s*#([a-z0-9]{6,12})/i;
 export const PUBLIC_BASE = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/public/visor/";
@@ -107,7 +108,7 @@ export const FEEDS = ["", "keys", "all"];
 // …and (Nov 25, Laynie picked them: "1, 5-8, 10, 11, 12 are good") the pet name the visor gives its wearer (their name in
 // the room while it holds, and their trigger), and whether it sinks deeper the longer it's worn
 export const LOOK_DEFAULTS = { spiral: "classic", spin: "slow", place: "behind", spOp: 0.4, breathe: true, drift: true, chat: ["whisper", "fade", "watermark"], lines: "", linesNeed: 0, linesLock: false, fx: [], pet: "", sink: false, feed: "",
-  sound: "", bell: "", sugg: [], theater: false, films: [], theaterFx: false };
+  sound: "", bell: "", sugg: [], theater: false, films: [], theaterFx: false, drone: "" };
 // THE THEATER (Dec 2, Laynie: "can the visor support a mp4s audio? if it can also support longer videos, we could add a
 // theater mode that takes afvantage of the visors herd mechanic"; then "a crafter would build a visor, and select a theater
 // mode, and set the link to the mp4. The theater mode should play the videos audio"; a showing isn't a session, "because
@@ -169,6 +170,10 @@ export function normTuning(t) {
   const films = (Array.isArray(t.films) ? t.films : []).filter(isFilm).slice(0, MAX_FILMS), th = !!t.theater && films.length > 0;
   keep("theater", th); keep("films", th ? films : []); keep("theaterFx", th && !!t.theaterFx);
   if (th && !out.theaterFx) out.need = 0;
+  // (Dec 8, Laynie: "the drones mask should have a hypno sub routine too… Really should be a toggle under the visor maker";
+  // "pony trainer drones are different than milking drones") a drone visor: "mask" reads the kind off the smooth latex
+  // mask it's crafted on, or the crafter picks the kind. Off is left out, so every visor made before keeps its code.
+  keep("drone", DRONE_VISOR.includes(t.drone) ? t.drone : "");
   return out;
 }
 function base(t, list) {

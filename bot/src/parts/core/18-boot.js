@@ -21,6 +21,7 @@
     }
     every(watchdog, 60000);
     every(()=>{ try { if (inRoom()) leashTick(); } catch(e){ warn("leash:",e); } try { if (inRoom()) reinsTick(); } catch(e){ warn("reins:",e); } try { if (inRoom()) hitchTick(); } catch(e){ warn("hitch:",e); } }, CFG.LEASH_TICK_MS);   // (hitchin' posts: 10y9u-hitch.js)
+    every(()=>{ try { if (inRoom()) droneTick(); } catch(e){ warn("drones:", e); } }, 5000);   // drones at work (11b-drones.js)
     later(heartbeat, 3000);
 
     // keep the page from being considered idle by the browser

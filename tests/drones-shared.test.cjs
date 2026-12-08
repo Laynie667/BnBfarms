@@ -56,7 +56,29 @@ let fails = 0; const ok = (c, msg) => { out(msg + ' -> ' + (c ? 'true' : 'false'
   ok(dev && dev.Group === 'ItemAddon' && dev.locked && dev.Property.TypeRecord.a === 0 && dev.Property.TypeRecord.l === 0, '4 the nugget: Echo\'s limb device, bare rings');
   ok(!nug.some((p) => ['ItemLegs', 'ItemFeet', 'ItemBoots', 'ItemHands', 'Gloves', 'Shoes', 'ItemArms'].includes(p.Group)), '4 ...nothin\' where its arms and legs were (no gloves or boots hangin\' in the air)');
   const nug2 = names('nugget', (g, n) => n !== M.ECHO_LIMBS);
-  ok(!nug2.some((n) => n.includes(M.ECHO_LIMBS)) && ['ItemArms:CollarCuffs', 'ItemLegs:SeamlessLegBinder', 'ItemHands:FuturisticMittens'].every((x) => nug2.includes(x)), '4 a game without Echo\'s mod: collar cuffs, a leg binder and mittens instead');
+  ok(!nug2.some((n) => n.includes(M.ECHO_LIMBS)) && ['ItemArms:FuturisticArmbinder', 'ItemLegs:SeamlessLegBinder', 'ItemHands:FuturisticMittens'].every((x) => nug2.includes(x)), '4 a game without Echo\'s mod: an armbinder, a leg binder and mittens instead (collar cuffs pose the arms where they show)');
+  // step 4: the teleporter goes on first
+  ok(names('nugget')[0] === 'ItemAddon:' + M.ECHO_LIMBS, '4 the nugget\'s uniform puts Echo\'s device on first');
+  const saved = [{ Group: 'Suit', Name: 'Catsuit' }, { Group: 'ItemAddon', Name: 'SomethingElse' }, { Group: 'ItemLegs', Name: 'SeamlessLegBinder' }, { Group: 'Shoes', Name: 'MistressBoots' }, { Group: 'ItemHead', Name: 'DroneMask' }];
+  const tf = M.teleporterFirst(saved, () => true);
+  ok(tf[0].Name === M.ECHO_LIMBS && tf[0].Group === 'ItemAddon' && tf.length === 3 && tf.some((p) => p.Name === 'Catsuit') && tf.some((p) => p.Name === 'DroneMask'), '4 a saved nugget look: the teleporter first, the other addon, leg binder and boots taken off, the rest kept');
+  const mine = { Group: 'ItemAddon', Name: M.ECHO_LIMBS, Color: ['#123456'], Property: { TypeRecord: { a: 0, l: 0, h: 0 } } };
+  ok(M.teleporterFirst([{ Group: 'Suit', Name: 'Catsuit' }, mine], () => true)[0] === mine, '4 ...their own teleporter, coloured their way, is the one kept');
+  ok(M.teleporterFirst(saved, () => false).length === saved.length, '4 ...a game without Echo\'s mod: the saved look as it is');
+  // step 4: no limbs, in every Companion's drawing
+  ok(M.NUGGET_POSE === 'BackElbowTouch' && M.NUGGET_CASE === 'DisplayCase' && M.NUGGET_HIP > 500 && M.NUGGET_HIP < 700, '4 the nugget: elbows folded behind it, the display case, cut at the tops of the thighs (' + M.NUGGET_HIP + ')');
+  ok(['ArmsLeft', 'ArmsRight', 'HandsLeft', 'Gloves', 'ItemArms', 'ItemHands', 'ItemFeet', 'ItemBoots', 'Shoes', 'SocksLeft'].every((g) => M.nuggetDrops(g, 'Base')), '4 ...its arm, hand, glove, boot and sock layers are dropped');
+  ok(M.nuggetDrops('Cloth', 'Sleeves') && M.nuggetDrops('Suit', 'ArmLeft') && !M.nuggetDrops('Suit', 'Base') && !M.nuggetDrops('ItemDevices', 'Glass'), '4 ...and sleeves on whatever it wears; the suit\'s body stays, and so does the case');
+  const cut = M.nuggetMasks('Suit');
+  ok(Array.isArray(cut) && cut[0].join() === [0, M.NUGGET_HIP, 500, 1000 - M.NUGGET_HIP].join(), '4 ...everything else is cut off below the hips');
+  ok(['ItemDevices', 'ItemAddon', 'HairFront', 'HairBack', 'TailStraps', 'Wings', 'Eyes', 'Mouth', 'ItemHead', 'Mask', 'Height'].every((g) => M.nuggetMasks(g) === null), '4 ...never the case, the teleporter, hair, tail, wings or face');
+  // step 4: the new lines
+  const L4 = [['milking', ['seed.go', 'seed.start', 'seed.beat', 'seed.done', 'seed.lost']], ['sex', ['use.bottle']], ['nugget', ['case.in', 'case.out', 'case.drip', 'case.jar', 'case.stranger', 'case.creature', 'case.took', 'case.full']]];
+  for (const [kind, ks] of L4) for (const key of ks) {
+    const l = M.droneLine(kind, key, 2, { n: 'Nug', u: 'Unit 04', t: 'the stallion', m: '450 mL', k: '12' });
+    ok(l && !/%[a-z]/.test(l) && !/[()]/.test(l), '4 ' + kind + ' ' + key + ': ' + l);
+  }
+  ok(/12/.test(M.droneLine('nugget', 'case.jar', 1, { u: 'Unit 04', t: 'Rook', m: '300 mL', k: '12' })) && /12/.test(M.droneLine('milking', 'seed.done', 1, { u: 'Unit 01', t: 'Rook', m: '300 mL', k: '12' })), '4 the jar lines say which jar');
   const suit = M.uniformPieces('milking', '07').find((p) => p.Group === 'Suit');
   ok(suit.Property.Text === 'DAIRY' && suit.Property.Text2 === '#07', '4 the catsuit says DAIRY and #07, not PRISONER');
   const mk = M.uniformPieces('pony', '04').find((p) => p.mask);

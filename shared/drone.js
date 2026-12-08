@@ -129,9 +129,12 @@ const KIT = {
   sex:      [["ItemTorso", "FuturisticHarness"], ["ItemArms", "CollarCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra2"]],
   breeding: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra"]],
   milking:  [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra2"]],
+  // (no Echo: the latex armbinder, not collar cuffs. It folds the elbows together behind the back, the nugget's pose, so
+  // the Companion's cut leaves no forearm showin' at the waist: collar cuffs box-tie them in front of the hips, Dec 8)
   nugget:   [["ItemAddon", ECHO_LIMBS, true, { TypeRecord: { a: 0, l: 0, h: 0 } }, "echo"],
-             ["ItemArms", "CollarCuffs", true, null, "noEcho"], ["ItemLegs", "SeamlessLegBinder", true, null, "noEcho"], ["ItemHands", "FuturisticMittens", true, null, "noEcho"]],
+             ["ItemArms", "FuturisticArmbinder", true, null, "noEcho"], ["ItemLegs", "SeamlessLegBinder", true, null, "noEcho"], ["ItemHands", "FuturisticMittens", true, null, "noEcho"]],
 };
+const TELEPORTER = KIT.nugget[0];
 // the mask each kind wears: m mouth (5 sculpted lips, 1 onahole), e eyes, p pattern (5: text), g glow, s lenses, h coverage
 // (h 0: the mask, not the hood, so their hair shows: Laynie, Dec 8, "i think the latex mask should show hair". Eyes:
 // 1 regular, 2 spiral, 3 smile, 4 a grid of holes, 5 sculpted almond)
@@ -149,7 +152,9 @@ export const maskText16 = (type, unit) => ((DRONE_TYPES[type] || DRONE_TYPES.lab
 // has(group, name): whether this game has that piece (the Companion asks the game); left out, it has everything.
 export function uniformPieces(type, unit, has) {
   const t = DRONE_TYPES[type] ? type : "labour", ok = typeof has === "function" ? has : () => true;
-  const kit = COMMON.concat(KIT[t]);
+  // (Echo's device first: Laynie, Dec 8, "if the teleporter goes on first, that would be good". The display case closes
+  // over it after, and the game keeps both: the case blocks its spot, but it doesn't block the case's)
+  const kit = KIT[t].filter((p) => p[4] === "echo").concat(COMMON, KIT[t].filter((p) => p[4] !== "echo"));
   const echo = kit.some((p) => p[4] === "echo" && ok(p[0], p[1]));
   const out = kit.filter((p) => (p[4] === "echo" ? echo : p[4] === "noEcho" ? !echo : true) && !(echo && p[4] !== "echo" && ECHO_BLOCKS.includes(p[0])))
     .map(([Group, Name, locked, Property]) => Object.assign({ Group, Name, locked: !!locked }, Property ? { Property: JSON.parse(JSON.stringify(Property)) } : {}, LATEX_GROUPS.includes(Group) ? { latex: true } : {}));
@@ -158,6 +163,34 @@ export function uniformPieces(type, unit, has) {
   out.push({ Group: "ItemHead", Name: "DroneMask", locked: true, mask: true, latex: true, Property: { TypeRecord: Object.assign({}, MASK[t]), Text: maskText16(t, unit) } });
   return out;
 }
+// a proprietor's own saved nugget uniform: Echo's device always, first, and nothin' in the spots it takes (or that'd hang
+// in the air where the limbs were). items: [{ Group, Name, ... }]; has(group, name) as above. Without Echo's mod, as saved.
+export function teleporterFirst(items, has) {
+  const ok = typeof has === "function" ? has : () => true, list = Array.isArray(items) ? items.filter(Boolean) : [];
+  if (!ok(TELEPORTER[0], TELEPORTER[1])) return list;
+  const [Group, Name, locked, Property] = TELEPORTER;
+  const mine = list.find((it) => it.Group === Group && it.Name === Name);
+  const dev = mine || { Group, Name, locked: !!locked, Property: JSON.parse(JSON.stringify(Property)) };
+  return [dev].concat(list.filter((it) => it !== mine && it.Group !== Group && !ECHO_BLOCKS.includes(it.Group)));
+}
+
+/* ── NO LIMBS, EVER (Dec 8; Laynie: "the important part is that nuggets have no limbs") ──
+   With Echo's mod the device takes them, for everybody who has Echo's mod too. Everybody else would see arms and legs: so
+   every Companion cuts a nugget's limbs off in its own drawing (extension/src/nuggetcut.js), whatever its owner's game
+   has. The nugget is posed with its elbows folded together behind its back (NUGGET_POSE), which tucks the arms in behind
+   the body; then the arm, hand, glove and boot layers go, sleeves too, and everything else is cut off at the tops of the
+   thighs (NUGGET_HIP, the game's own body measure: 1000 from crown to sole). The case it's kept in is never cut, nor
+   their hair, tail, wings or face. */
+export const NUGGET_POSE = "BackElbowTouch";
+export const NUGGET_HIP = 575;
+export const NUGGET_CASE = "DisplayCase";   // (BC's display case; the small one and the glass jar were the other picks)
+export const NUGGET_DROP_GROUPS = /^(ArmsLeft|ArmsRight|HandsLeft|HandsRight|Gloves|Bracelet|ItemArms|ItemHands|ItemHandheld|ItemFeet|ItemBoots|ItemLegs|Shoes|Socks|SocksLeft|SocksRight|AnkletLeft|AnkletRight|HandAccessoryLeft|HandAccessoryRight|Garters)$/;
+export const NUGGET_DROP_LAYERS = /sleeve|^arms?(left|right)?$|^hands?$|^gloves?$|^legs?$|^feet$|^boots?$|^shoes?$/i;
+export const NUGGET_WHOLE = /^(ItemDevices|ItemAddon|Hair|Tail|Wings|Emoticon|Head|Eye|Mouth|Blush|Fluids|ItemHead|ItemHood|ItemEars|ItemNose|ItemMouth|Mask|Glasses|Hat|HairAccessory|Height|Pronouns)/;
+// does a nugget lose this layer whole? (group: the layer's group name; layer: the layer's own name)
+export const nuggetDrops = (group, layer) => NUGGET_DROP_GROUPS.test(String(group || "")) || NUGGET_DROP_LAYERS.test(String(layer || ""));
+// the cut, for a layer that stays: none for the case, hair and face; else everything below the tops of the thighs
+export const nuggetMasks = (group) => (NUGGET_WHOLE.test(String(group || "")) ? null : [[0, NUGGET_HIP, 500, 1000 - NUGGET_HIP]]);
 // a layer's colour, by its name: the mask's eyes in the kind's eye colour, whatever else glows in its glow (lips too),
 // the latex's shine and any chain left as the game draws them, everything else the piece's latex or black
 // (the first layer of each colour decides it: later ones share it, like the smooth mask's concave eyes riding on its
@@ -395,7 +428,7 @@ export const DRONE_LINES = {
       "The mask chimes once, and %n stops bein' a person and starts bein' an ornament. \"%u. Please do not touch. Or do.\"",
     ],
     idle: [
-      [ "%u's fingers curl inside the binder, like it wants to reach for somethin', then go still.",
+      [ "%u's shoulders twitch, like it went to reach for somethin' it hasn't got anymore, then go still.",
         "\"%u is... pretty? %u is pretty. %u stays still.\"",
         "%u's breath catches, once, and then it remembers it's furniture." ],
       [ "\"%u is on display. Look as long as you like.\"",
@@ -753,3 +786,97 @@ const WORK_DRONE = {
   },
 };
 for (const k of Object.keys(WORK_DRONE)) Object.assign(DRONE_LINES[k], WORK_DRONE[k]);
+
+/* ── STEP 4 (Dec 8): seed from the studs, and the nugget on display ──
+   Laynie: "need to have the collection from futa and studs be part of some of the drones abilities", and "the case could
+   maintain a steady supply of cum from the farms strangers and creatures too if the jar stock is empty".
+   The milkin' drone milks cocks into jars; a sex drone that came to a stud unasked catches the load in a jar for the farm.
+   %t the stud (or the sire: a name, "a stranger", "the stallion"), %m how much, %k the jar's number. */
+const SEED_DRONE = {
+  milking: {
+    "seed.go": [
+      "%u's mask turns toward %t and stays there. \"Full sack detected. Collection due.\" It takes a clean jar off the shelf.",
+      "\"%t: over forty percent. Seed collection scheduled.\" %u sets off with an empty jar.",
+      "%u stops what it's doin', picks up a jar and a bottle of slick, and heads for %t.",
+      "\"Dairy unit dispatched to %t. Cock milkin'.\" %u's visor glows a shade brighter.",
+    ],
+    "seed.start": [
+      "%u kneels in front of %t, slicks its gloves, and takes hold of their cock. \"Hold still. %u will empty you.\"",
+      "\"%t. Stand.\" %u wraps one glove round %t's shaft and cups their balls with the other, the jar waitin' underneath.",
+      "%u weighs %t's balls in its palm, hums, and starts to stroke. \"Heavy. Good. Collection begins.\"",
+      "\"Milkin' begins.\" %u works %t's cock out and gets a slow, firm rhythm goin', jar ready.",
+    ],
+    "seed.beat": [
+      "Stroke, twist, stroke. %u keeps %t right where it wants them, steady as a pump.",
+      "%u milks %t's cock root to tip, slow and slick, and a string of precum drips into the jar.",
+      "\"Continue.\" %u's thumb works under %t's head while its other hand rolls their balls.",
+      "%u lets %t buck against its glove and doesn't speed up. It doesn't need to.",
+      "%t's hips are jerkin' now. %u tightens its grip and keeps the jar right where it'll catch.",
+    ],
+    "seed.done": [
+      "%t spills hard, and %u catches every rope of it in the jar. \"%m collected. Jar %k. Thank you for your seed.\"",
+      "\"Collection complete.\" %u milks the last drops out of %t, caps the jar and labels it. Jar %k, %m.",
+      "%u strokes %t through every pulse and holds the jar steady: %m, thick and warm. \"Jar %k. For the farm.\"",
+      "%u squeezes %t dry, wipes them clean with a cloth, and holds the jar up to the light. \"%m. Jar %k. Good stud.\"",
+    ],
+    "seed.lost": [
+      "%t walks off before %u's done. \"Collection interrupted.\" It caps an empty jar and goes back.",
+      "\"Stock has moved.\" %u lets go of %t and goes back to its post, the jar still dry.",
+    ],
+  },
+  sex: {
+    "use.bottle": [
+      "At the last second %u pulls off %t, gets a jar under them, and catches every drop. \"%m. Jar %k. For the farm.\"",
+      "\"Collection.\" %u slips off %t just as they go and milks the load into a jar instead of keepin' it. Jar %k, %m.",
+      "%u takes %t right to the edge, pulls free, and strokes the load into a waitin' jar. \"%m collected. Jar %k.\"",
+    ],
+  },
+  // the nugget in its case: the lid comin' down, the drip, the pump (a jar first, then a stranger or one of the farm's
+  // creatures when the jars are dry), a litter takin', and no end to how much it holds
+  nugget: {
+    "case.in": [
+      "The glass slides shut round %u with a hiss, and the lines go into it one by one. \"%u is on display.\"",
+      "\"Displayed.\" The case seals over %u, the drip lines find their ports, and the pump hums awake underneath it.",
+      "%u is set down in the case and the lid comes down over it. Tubes in. Lock on. \"Thank you for lookin' at %u.\"",
+    ],
+    "case.out": [
+      "The case unseals with a sigh, and the lines pull out of %u one at a time. \"Display ended.\"",
+      "\"Out of the case.\" %u is lifted out, wet and heavy, the glass fogged where it was.",
+    ],
+    "case.drip": [
+      "The drip lines tick. %u's belly gives a slow, warm clench. \"Dose received. %u is ready.\"",
+      "\"Fertility. Heat. Need.\" %u reads the doses off as they go in, flat and happy.",
+      "Somethin' warm runs into %u through the line, and the visor flushes pink. \"%u wants. %u waits.\"",
+      "The bags over the case drip steady. \"%u is kept ripe,\" it says, to nobody in particular.",
+    ],
+    "case.jar": [
+      "The pump under the case gurgles, and jar %k empties into %u: %m of %t's seed. \"Received. Thank you, %t.\"",
+      "\"Jar %k. %t.\" The line jerks, and %m pumps into %u, slow and thick. \"%u holds it.\"",
+      "%u shudders as the case pumps jar %k into it, %t's seed, %m of it. \"Fuller. Good.\"",
+      "The jar on the rack drains with a slurp, %m of %t goin' into %u, and its belly gives a little more. \"More, please.\"",
+    ],
+    "case.stranger": [
+      "The jars are dry, so a stranger is let round to the back of the case. They don't say a word. They leave %m in %u and go.",
+      "\"Jar stock empty. Visitor accepted.\" Somebody %u will never see uses the port at the back of the case and pumps %m into it.",
+      "A farmhand waves a stranger through to the case. They take their time with %u, and leave %m behind.",
+      "\"Any donor will do.\" A stranger in a farm coat opens the hatch, has %u, and leaves it %m heavier.",
+    ],
+    "case.creature": [
+      "The jars are dry, so the farm brings out %t. The case's back hatch opens, and %u takes %m from it, every drop.",
+      "\"Jar stock empty. Livestock sire assigned: %t.\" The case tips back, the hatch opens, and %t fills %u with %m.",
+      "A farmhand walks %t up to the back of the case and lets it at %u. When it's done, there's %m more in %u, and the hatch shuts.",
+      "\"Sire: %t.\" %u can't see it, only feel it: %t mountin' the hatch, and %m pourin' in.",
+    ],
+    "case.took": [
+      "The visor flashes gold. \"Conception confirmed. %u is carryin'.\"",
+      "\"It took.\" %u's voice goes soft through the speaker. \"%u is bred. %u keeps it.\"",
+      "A little chime from the case. \"New litter logged. No cap. %u holds them all.\"",
+    ],
+    "case.full": [
+      "\"Capacity exceeded. Still acceptin'.\" %u's belly strains round against the glass.",
+      "%u's belly is tight and round as a drum, and the pump keeps goin'. \"%u has no limit.\"",
+      "\"Full is not a word %u has.\" The pump hums on.",
+    ],
+  },
+};
+for (const k of Object.keys(SEED_DRONE)) Object.assign(DRONE_LINES[k], SEED_DRONE[k]);

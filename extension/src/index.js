@@ -48,6 +48,7 @@ import { initHide } from "./hidehyp.js";   // the trance and visor step aside of
 import { startUpdates, nudgeLine } from "./update.js";   // "a newer one's out", read off GitHub every few hours (Dec 2)
 import { setupText } from "./setup.js";   // the setup check, for a proprietor who asks (Dec 2)
 import { initDrone, onDroneMsg, droneHides, droneHello, droneSafe, droneNow } from "./drone.js";   // drone duty (Dec 8)
+import { initNuggetCut, onNugMsg } from "./nuggetcut.js";   // a nugget drone drawn without limbs, on every screen (Dec 8)
 
 // the SDK ships as an old-style module; this digs the real thing out either way
 const bcModSdk = sdkModule.default || sdkModule;
@@ -313,6 +314,7 @@ function droneDressed(m, what) {
 function onFarmMsg(m) {
   if (m.type === "body" || m.type === "bodyAsk") { try { onBodyMsg(m); } catch (e) { console.warn("[Farmhand Companion] drawn body:", e); } return; }   // another Companion's drawn body (drawnbody.js)
   if (m.type === "statue" || m.type === "statueAsk") { try { onStatueMsg(m); } catch (e) { console.warn("[Farmhand Companion] statue:", e); } return; }   // somebody under the Statue Serum (statue.js)
+  if (m.type === "nug" || m.type === "nugAsk") { try { onNugMsg(m); } catch (e) { console.warn("[Farmhand Companion] nugget:", e); } return; }   // a nugget drone on shift: no limbs (nuggetcut.js)
   if (m.type === "mess" || m.type === "messAsk") { try { onMessMsg(m); } catch (e) { console.warn("[Farmhand Companion] messes:", e); } return; }   // another Companion's messes (messes.js)
   if (/^visor(Ask|Tune|Unlock|Unlocked|Name|Reset|Ok|State|Herd|Peek|View|Feed|Fed|Under|Film)$/.test(m.type)) { try { onVisorMsg(m); } catch (e) { console.warn("[Farmhand Companion] visor:", e); } return; }   // another Companion's visor (visor.js)
   if (/^disp(Hard|Ask|KeyState)$/.test(m.type)) { try { onWardMsg(m.from, m); } catch (e) { console.warn("[Farmhand Companion] keys:", e); } return; }   // somebody's Dispensary hardcore names you a keyholder (keys.js)
@@ -694,6 +696,7 @@ function start() {
   initBelly(mod);  // the drawn-belly test (belly.js)
   initDrawnBody(mod);  // the drawn body from the outfit studio, on your own character (drawnbody.js)
   initStatue(mod);     // the Statue Serum, on you and on anybody else under it (statue.js)
+  try { initNuggetCut(mod, () => { const d = droneNow(); return !!(d && d.type === "nugget"); }); } catch (e) { console.warn("[Farmhand Companion] nugget cut:", e); }   // nuggets have no limbs (nuggetcut.js)
   initMesses(mod);     // the farm's own messes on everybody (messes.js)
   initBotScreen(mod, () => (st.panel && st.panel.prefs) || {});   // on the bot's own account the room isn't drawn (botscreen.js)
   initAllocWatch(() => onBotAccount(), mod);   // the bot tab's flight recorder (allocwatch.js)

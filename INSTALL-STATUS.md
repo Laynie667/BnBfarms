@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.114.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.115.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.15.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.16.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.103.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.104.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,17 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.115.0 + Companion 0.104.0 + Conditioning 2.16.0: drones, step 4: the nugget on display, and the drones collect seed** Laynie, Dec 8: "if the teleporter goes on first, that would be good ~ and I think the case could maintain a steady supply of cum from the farms strangers and creatures too if the jar stock is empty. need to have the collection from futa and studs be part of some of the drones abilities. the important part is that nuggets have no limbs", then "remember, nuggets have no cap on how many they can carry". The drone kinds' own trainin' paths and the drone hypno still wait on her answers.
+  - **The teleporter goes on first.** A nugget's uniform puts Echo's Limb Teleportation Device on before anythin' else, and a proprietor's saved nugget look gets it first too, with nothin' left on the limbs it takes. Without Echo's mod, the nugget wears an armbinder now, not the collar cuffs: the cuffs posed its forearms where they showed.
+  - **No limbs, on anybody's screen.** Echo's mod only takes the limbs off for people who have it, so every Companion now draws a nugget on shift without them, whatever that player's game has. Its arms are folded away behind its back (the game's elbows-touchin' pose, shown to the room), its arm, hand, glove, boot and sock layers go, sleeves too, and the rest stops at the tops of its thighs. Its hair, face, tail, wings and the case stay whole. A nugget's Companion tells the room's Companions it's one; a screen that draws Echo's device on it leaves that to Echo's mod. Players with neither Echo's mod nor the Companion still see limbs.
+  - **The case.** Once the nugget's at its post in the doll display, the farm has its Companion close the game's display case over it, the teleporter still on underneath. In hardcore it's locked like the uniform. If the nugget's taken off its post, the case comes off till it's back. It comes off with the uniform at the end of the shift, and whatever was in that spot before comes back.
+  - **The drip** keeps it topped up in there: fertility, a bigger litter, the need tonic, heat, and milk if it makes any. Each one only if its limits allow it.
+  - **The pump** fills it every 8 to 14 minutes. It takes the farm's seed jars first, the oldest first, never its own, and none if it said ?jarok off. When the jars are dry, it's half the time a stranger and half the time one of the farm's creatures (the stallion, the bull, the boar, a wolf, the mastiff, the drake, the goat, the ram, a stag, a goblin, a fox, a buck rabbit, a barn tom), each siring its own kind. Limits rule them out: strangers, animals or creatures, knots, or a creature by name. It goes in its pussy if it has one, else its ass, else its mouth, as its limits leave open. Breedable, the Fertile switch, contraceptives, seals and claims all still decide.
+  - **No cap on what it carries** while it's on shift. Nothin' it's given spills for want of room: studs, ?inseminate jars, the bench, the Dispensary, traps (no floodin' it out first) and the pump. That's on top of step 2's no litter or egg ceilin'.
+  - **?drone look [who]** reads the placard on the case: the unit, how long it's been in, loads this shift and where they came from, how much it's holdin' ("No cap."), what it's carryin' and when it's due, and its lifetime tally. ?drones says it's on display.
+  - **The drones collect seed.** The milkin' drone milks cocks too: any stud or futa over 40% full who lets the drones milk them (?drone let milk) and hasn't said ?milkable seed off, not while denied or in quiet time. It strokes them dry into a jar on the farm's shelf, the same shelf ?collect and ?inseminate use, and the nugget's pump drinks from it. A sex drone that came to a stud unasked pulls off at the end and catches the load in a jar. Called with ?drone call, the load still goes in the drone.
+  - New test: drones-nugget (59 checks). drones-shared, drones-companion and drones-work-bot updated.
 
 - **Bot 0.114.0 + Companion 0.103.0 + Conditioning 2.15.0: drones, step 3: the milkin', sex and breedin' drones go to work** Laynie, Dec 8: "Milking drones do both. They travel to livestock over 40% full and milk them. When they milk themselves, it's a very public milking and self-pleasure routine", then "lets also proceed on the other types". The nugget's display case is next; the drone paths, the drone hypno environments and trainin' corrections are proposed and wait on her answers.
   - **The milkin' drone** walks to whoever's fullest over 40% (milkable, on the map, not busy with the farm) and milks them by hand where they stand, a beat every 14 seconds, down to what the stall would leave them. It all counts to them like the stall's (their day's milk, their ribbons). Walk off and it stops. Nobody due and it's full itself: it goes to its stall and milks itself for the whole room to see, a hand between its legs, and cums with the let-down (unless it's denied or in quiet time). The stall leaves a milkin' drone on shift alone to do its own. In between, it still trains the cows.

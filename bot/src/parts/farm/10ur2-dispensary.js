@@ -386,7 +386,7 @@
     if (l.here && seal && seal.by !== sire) return null;   // (somebody else's seal: it doesn't open)
     let kept;
     if (l.here){
-      const room = Math.max(0, capacity(mn) - heldTotal(p));
+      const room = holdRoom(mn, Math.max(0, capacity(mn) - heldTotal(p)));   // (a nugget on shift holds it all: 11e-nugget.js)
       kept = (seal && seal.by === sire) || p.tieUntil > now ? Math.min(ml, Math.max(0, CFG.PROD.MAX_CAPACITY - heldTotal(p))) : Math.min(ml, room);
       p.held[h] = (p.held[h] || 0) + kept;
       if (h === "mouth" && kept > 0) p.milk = Math.min(milkCap(mn), p.milk + kept * CFG.PROD.SWALLOW_TO_MILK);

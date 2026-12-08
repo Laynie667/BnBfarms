@@ -207,7 +207,7 @@
     if (pent && load) line += " Pent up as %u was, it just kept comin'.";
     let caught = null;
     if (inside){
-      const kept = Math.min(load, Math.max(0, capacity(t) - heldTotal(tp)));
+      const kept = Math.min(load, holdRoom(t, Math.max(0, capacity(t) - heldTotal(tp))));
       tp.held[hole] = (tp.held[hole] || 0) + kept; tp.totals.received = (tp.totals.received || 0) + kept;
       tp.lastStud = sender;
       lscgSplatAt(t, HOLE_SPLAT[hole] || ["ItemVulva"], plainName(sender));

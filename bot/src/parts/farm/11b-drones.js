@@ -259,6 +259,7 @@
       // a trainer's next lesson (step 2: the pony and kennel trainers, and the milkin' drone with the cows; 11c-training.js)
       if (TRAIN.TRAINER_PATHS[d.type] && now >= (d.nextJob || 0) && hasCompanion(d.mn)){ d.nextJob = now + 60000; if (trainStart(d)) continue; }
       try { workBeg(d); } catch(e){ warn("drone beg:", e); }   // offerin' itself to passers-by (11d-drone-service.js)
+      if (d.type === "nugget"){ try { nuggetTick(d); } catch(e){ warn("nugget:", e); } if (d.cased) continue; }   // in its case, at its post (11e-nugget.js)
       // back to its post, if it's wandered (and the last walk there has had time)
       if (now - (d.postAt || 0) > DRONE_POST_MIN * 60000 && !droneAtPost(d.mn, d.post || dronePostOf(d.type))){
         if (droneToPost(d)) later(() => { if (dronesNow().get(d.mn) === d && !d.job && droneAtPost(d.mn, d.post)) droneSay(d.mn, "post"); }, 30000);
@@ -271,7 +272,7 @@
     const D = [...dronesNow().values()].filter(d => charFor(d.mn));
     if (!D.length) return R("🤖 No drones on shift right now. Anybody can clock in from their Companion: Settings › 🤖 Drone duty.");
     R("🤖 On shift:\n"+D.map(d => "  • "+droneLabel(d)+": "+DRONE_TYPES[d.type].label.toLowerCase()+", "+Math.max(1, Math.round((Date.now() - d.since)/60000))+" min"+(d.hard ? ", hardcore" : "")+
-      (d.job ? ", "+({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' "+plainName(d.job.t), train: "trainin' "+plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : "")).join("\n"));
+      (d.job ? ", "+({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' "+plainName(d.job.t), train: "trainin' "+plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : d.cased ? ", on display in its case (?drone look)" : "")).join("\n"));
   }
   // a proprietor, or the drone's own owner or lovers
   function canReleaseDrone(sender, t){
@@ -295,7 +296,8 @@
     }
     if (/^call$/i.test(a[0] || "")) return droneCall(sender, a.slice(1), R);   // (11d-drone-service.js)
     if (/^let$/i.test(a[0] || "")) return droneLetCmd(sender, a.slice(1), R);
-    R("🤖 ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone let: what the drones may do to you unasked (milk you, service you, breed you). ?drone release <who>: let one go (proprietors, and a drone's own owner and lovers). Clockin' in is on your Companion: Settings › 🤖 Drone duty.");
+    if (/^(look|placard|read)$/i.test(a[0] || "")) return nuggetLook(sender, a.slice(1), R);   // (11e-nugget.js)
+    R("🤖 ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone release <who>: let one go (proprietors, and a drone's own owner and lovers). Clockin' in is on your Companion: Settings › 🤖 Drone duty.");
   }
   addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
   addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });

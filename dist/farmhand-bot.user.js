@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.114.0
+// @version      0.115.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3355,6 +3355,25 @@ GOOD TO KNOW
   var DRONE_KINDS = Object.keys(DRONE_TYPES);
   var DRONE_VISOR = ["", "mask"].concat(DRONE_KINDS);
   var unitName = (u) => "Unit " + String(u || "00");
+  var ECHO_LIMBS = "\u9690\u5F62\u836F\u6C34";
+  var KIT2 = {
+    labour: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemLegs", "FuturisticLegCuffs"], ["ItemFeet", "FuturisticAnkleCuffs"]],
+    pony: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemHandheld", "Crop"]],
+    kennel: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemHandheld", "HeartCrop"]],
+    sex: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "CollarCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra2"]],
+    breeding: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra"]],
+    milking: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra2"]],
+    // (no Echo: the latex armbinder, not collar cuffs. It folds the elbows together behind the back, the nugget's pose, so
+    // the Companion's cut leaves no forearm showin' at the waist: collar cuffs box-tie them in front of the hips, Dec 8)
+    nugget: [
+      ["ItemAddon", ECHO_LIMBS, true, { TypeRecord: { a: 0, l: 0, h: 0 } }, "echo"],
+      ["ItemArms", "FuturisticArmbinder", true, null, "noEcho"],
+      ["ItemLegs", "SeamlessLegBinder", true, null, "noEcho"],
+      ["ItemHands", "FuturisticMittens", true, null, "noEcho"]
+    ]
+  };
+  var TELEPORTER = KIT2.nugget[0];
+  var NUGGET_CASE = "DisplayCase";
   var DRONE_LINES = {
     // every kind, as the program takes them, and as it lets them go
     _: {
@@ -3617,7 +3636,7 @@ GOOD TO KNOW
       ],
       idle: [
         [
-          "%u's fingers curl inside the binder, like it wants to reach for somethin', then go still.",
+          "%u's shoulders twitch, like it went to reach for somethin' it hasn't got anymore, then go still.",
           '"%u is... pretty? %u is pretty. %u stays still."',
           "%u's breath catches, once, and then it remembers it's furniture."
         ],
@@ -3960,6 +3979,94 @@ GOOD TO KNOW
     }
   };
   for (const k of Object.keys(WORK_DRONE)) Object.assign(DRONE_LINES[k], WORK_DRONE[k]);
+  var SEED_DRONE = {
+    milking: {
+      "seed.go": [
+        `%u's mask turns toward %t and stays there. "Full sack detected. Collection due." It takes a clean jar off the shelf.`,
+        '"%t: over forty percent. Seed collection scheduled." %u sets off with an empty jar.',
+        "%u stops what it's doin', picks up a jar and a bottle of slick, and heads for %t.",
+        `"Dairy unit dispatched to %t. Cock milkin'." %u's visor glows a shade brighter.`
+      ],
+      "seed.start": [
+        '%u kneels in front of %t, slicks its gloves, and takes hold of their cock. "Hold still. %u will empty you."',
+        `"%t. Stand." %u wraps one glove round %t's shaft and cups their balls with the other, the jar waitin' underneath.`,
+        `%u weighs %t's balls in its palm, hums, and starts to stroke. "Heavy. Good. Collection begins."`,
+        `"Milkin' begins." %u works %t's cock out and gets a slow, firm rhythm goin', jar ready.`
+      ],
+      "seed.beat": [
+        "Stroke, twist, stroke. %u keeps %t right where it wants them, steady as a pump.",
+        "%u milks %t's cock root to tip, slow and slick, and a string of precum drips into the jar.",
+        `"Continue." %u's thumb works under %t's head while its other hand rolls their balls.`,
+        "%u lets %t buck against its glove and doesn't speed up. It doesn't need to.",
+        "%t's hips are jerkin' now. %u tightens its grip and keeps the jar right where it'll catch."
+      ],
+      "seed.done": [
+        '%t spills hard, and %u catches every rope of it in the jar. "%m collected. Jar %k. Thank you for your seed."',
+        '"Collection complete." %u milks the last drops out of %t, caps the jar and labels it. Jar %k, %m.',
+        '%u strokes %t through every pulse and holds the jar steady: %m, thick and warm. "Jar %k. For the farm."',
+        '%u squeezes %t dry, wipes them clean with a cloth, and holds the jar up to the light. "%m. Jar %k. Good stud."'
+      ],
+      "seed.lost": [
+        `%t walks off before %u's done. "Collection interrupted." It caps an empty jar and goes back.`,
+        '"Stock has moved." %u lets go of %t and goes back to its post, the jar still dry.'
+      ]
+    },
+    sex: {
+      "use.bottle": [
+        'At the last second %u pulls off %t, gets a jar under them, and catches every drop. "%m. Jar %k. For the farm."',
+        `"Collection." %u slips off %t just as they go and milks the load into a jar instead of keepin' it. Jar %k, %m.`,
+        `%u takes %t right to the edge, pulls free, and strokes the load into a waitin' jar. "%m collected. Jar %k."`
+      ]
+    },
+    // the nugget in its case: the lid comin' down, the drip, the pump (a jar first, then a stranger or one of the farm's
+    // creatures when the jars are dry), a litter takin', and no end to how much it holds
+    nugget: {
+      "case.in": [
+        'The glass slides shut round %u with a hiss, and the lines go into it one by one. "%u is on display."',
+        '"Displayed." The case seals over %u, the drip lines find their ports, and the pump hums awake underneath it.',
+        `%u is set down in the case and the lid comes down over it. Tubes in. Lock on. "Thank you for lookin' at %u."`
+      ],
+      "case.out": [
+        'The case unseals with a sigh, and the lines pull out of %u one at a time. "Display ended."',
+        '"Out of the case." %u is lifted out, wet and heavy, the glass fogged where it was.'
+      ],
+      "case.drip": [
+        `The drip lines tick. %u's belly gives a slow, warm clench. "Dose received. %u is ready."`,
+        '"Fertility. Heat. Need." %u reads the doses off as they go in, flat and happy.',
+        `Somethin' warm runs into %u through the line, and the visor flushes pink. "%u wants. %u waits."`,
+        'The bags over the case drip steady. "%u is kept ripe," it says, to nobody in particular.'
+      ],
+      "case.jar": [
+        `The pump under the case gurgles, and jar %k empties into %u: %m of %t's seed. "Received. Thank you, %t."`,
+        '"Jar %k. %t." The line jerks, and %m pumps into %u, slow and thick. "%u holds it."',
+        `%u shudders as the case pumps jar %k into it, %t's seed, %m of it. "Fuller. Good."`,
+        `The jar on the rack drains with a slurp, %m of %t goin' into %u, and its belly gives a little more. "More, please."`
+      ],
+      "case.stranger": [
+        "The jars are dry, so a stranger is let round to the back of the case. They don't say a word. They leave %m in %u and go.",
+        '"Jar stock empty. Visitor accepted." Somebody %u will never see uses the port at the back of the case and pumps %m into it.',
+        "A farmhand waves a stranger through to the case. They take their time with %u, and leave %m behind.",
+        '"Any donor will do." A stranger in a farm coat opens the hatch, has %u, and leaves it %m heavier.'
+      ],
+      "case.creature": [
+        "The jars are dry, so the farm brings out %t. The case's back hatch opens, and %u takes %m from it, every drop.",
+        '"Jar stock empty. Livestock sire assigned: %t." The case tips back, the hatch opens, and %t fills %u with %m.',
+        "A farmhand walks %t up to the back of the case and lets it at %u. When it's done, there's %m more in %u, and the hatch shuts.",
+        `"Sire: %t." %u can't see it, only feel it: %t mountin' the hatch, and %m pourin' in.`
+      ],
+      "case.took": [
+        `The visor flashes gold. "Conception confirmed. %u is carryin'."`,
+        `"It took." %u's voice goes soft through the speaker. "%u is bred. %u keeps it."`,
+        'A little chime from the case. "New litter logged. No cap. %u holds them all."'
+      ],
+      "case.full": [
+        `"Capacity exceeded. Still acceptin'." %u's belly strains round against the glass.`,
+        `%u's belly is tight and round as a drum, and the pump keeps goin'. "%u has no limit."`,
+        '"Full is not a word %u has." The pump hums on.'
+      ]
+    }
+  };
+  for (const k of Object.keys(SEED_DRONE)) Object.assign(DRONE_LINES[k], SEED_DRONE[k]);
 
   // shared/training.js
   var HABIT = 40;
@@ -4153,8 +4260,8 @@ GOOD TO KNOW
   var cueVars = (cue) => ({ v: cue && cue.v ? cue.v[0] : "", V: cue && cue.v ? cue.v[1] : "", c: cue ? cue.say : "" });
 
   // bot/src/version.js
-  var VERSION = "0.114.0";
-  var COMPANION_VERSION = "0.103.0";
+  var VERSION = "0.115.0";
+  var COMPANION_VERSION = "0.104.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -9737,7 +9844,7 @@ GOOD TO KNOW
           trained = true;
         }
       }
-      const room = Math.max(0, capacity(t) - heldTotal(tp));
+      const room = holdRoom(t, Math.max(0, capacity(t) - heldTotal(tp)));
       const fullBefore = heldTotal(tp) / capacity(t);
       const kept = knot || sealOpen ? load - gagged : Math.min(load - gagged, room), spilt = load - gagged - kept;
       tp.held[hole] = (tp.held[hole] || 0) + kept;
@@ -9982,7 +10089,7 @@ GOOD TO KNOW
       const err = inseminateProblem(t, jar, hole);
       if (err) return err;
       const tp = prodOf(t);
-      const room = Math.max(0, capacity(t) - heldTotal(tp)), kept = Math.min(jar.ml, room);
+      const room = holdRoom(t, Math.max(0, capacity(t) - heldTotal(tp))), kept = Math.min(jar.ml, room);
       tp.held[hole] = (tp.held[hole] || 0) + kept;
       tp.totals.received += kept;
       tp.lastStud = jar.stud;
@@ -16185,7 +16292,7 @@ GOOD TO KNOW
       if (pent && load) line += " Pent up as %u was, it just kept comin'.";
       let caught = null;
       if (inside) {
-        const kept = Math.min(load, Math.max(0, capacity(t) - heldTotal(tp)));
+        const kept = Math.min(load, holdRoom(t, Math.max(0, capacity(t) - heldTotal(tp))));
         tp.held[hole] = (tp.held[hole] || 0) + kept;
         tp.totals.received = (tp.totals.received || 0) + kept;
         tp.lastStud = sender;
@@ -17411,7 +17518,7 @@ GOOD TO KNOW
       try {
         const p0 = prodOf(mn), cap = capacity(mn), base = CFG.PROD.BASE_CAPACITY || cap;
         amount *= Math.max(0.75, Math.min(1.5, cap / base));
-        if (heldTotal(p0) >= cap * 0.95 && (p0.held[hole] || 0) > 0) {
+        if (heldTotal(p0) >= cap * 0.95 && (p0.held[hole] || 0) > 0 && !nuggetNoCaps(mn)) {
           const out0 = Math.round(p0.held[hole] * 0.6);
           p0.held[hole] -= out0;
           later(() => emote("\u{1F4A6} " + tFill(pickFor(mn, "trap:flood", SIZE_TRAP_LINES.flood), mn, { ml: ml(out0) }), mn), 1500);
@@ -17424,7 +17531,7 @@ GOOD TO KNOW
       } catch (e) {
         warn("size fill:", e);
       }
-      const p = prodOf(mn), room = Math.max(0, capacity(mn) * (over || 1) - heldTotal(p)), kept = Math.min(amount, room);
+      const p = prodOf(mn), room = holdRoom(mn, Math.max(0, capacity(mn) * (over || 1) - heldTotal(p))), kept = Math.min(amount, room);
       p.held[hole] = (p.held[hole] || 0) + kept;
       p.totals.received += kept;
       try {
@@ -30127,7 +30234,7 @@ GOOD TO KNOW
       if (l.here && seal && seal.by !== sire) return null;
       let kept;
       if (l.here) {
-        const room = Math.max(0, capacity(mn) - heldTotal(p));
+        const room = holdRoom(mn, Math.max(0, capacity(mn) - heldTotal(p)));
         kept = seal && seal.by === sire || p.tieUntil > now ? Math.min(ml2, Math.max(0, CFG.PROD.MAX_CAPACITY - heldTotal(p))) : Math.min(ml2, room);
         p.held[h] = (p.held[h] || 0) + kept;
         if (h === "mouth" && kept > 0) p.milk = Math.min(milkCap(mn), p.milk + kept * CFG.PROD.SWALLOW_TO_MILK);
@@ -68309,6 +68416,14 @@ GOOD TO KNOW
         } catch (e) {
           warn("drone beg:", e);
         }
+        if (d.type === "nugget") {
+          try {
+            nuggetTick(d);
+          } catch (e) {
+            warn("nugget:", e);
+          }
+          if (d.cased) continue;
+        }
         if (now - (d.postAt || 0) > DRONE_POST_MIN * 6e4 && !droneAtPost(d.mn, d.post || dronePostOf(d.type))) {
           if (droneToPost(d)) later(() => {
             if (dronesNow().get(d.mn) === d && !d.job && droneAtPost(d.mn, d.post)) droneSay(d.mn, "post");
@@ -68319,7 +68434,7 @@ GOOD TO KNOW
     function dronesCommand(sender, R) {
       const D = [...dronesNow().values()].filter((d) => charFor(d.mn));
       if (!D.length) return R("\u{1F916} No drones on shift right now. Anybody can clock in from their Companion: Settings \u203A \u{1F916} Drone duty.");
-      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : "")).join("\n"));
+      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : d.cased ? ", on display in its case (?drone look)" : "")).join("\n"));
     }
     function canReleaseDrone(sender, t) {
       if (isProprietor(sender)) return true;
@@ -68349,7 +68464,8 @@ GOOD TO KNOW
       }
       if (/^call$/i.test(a[0] || "")) return droneCall(sender, a.slice(1), R);
       if (/^let$/i.test(a[0] || "")) return droneLetCmd(sender, a.slice(1), R);
-      R("\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone let: what the drones may do to you unasked (milk you, service you, breed you). ?drone release <who>: let one go (proprietors, and a drone's own owner and lovers). Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.");
+      if (/^(look|placard|read)$/i.test(a[0] || "")) return nuggetLook(sender, a.slice(1), R);
+      R("\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone release <who>: let one go (proprietors, and a drone's own owner and lovers). Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.");
     }
     addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
     addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });
@@ -68845,7 +68961,7 @@ GOOD TO KNOW
     const WORK_SCAN_MS = 2e4;
     const BEG_GAP_MIN = 6;
     const BEG_EVERY_MIN = [3, 7];
-    const WORK_KINDS = /* @__PURE__ */ new Set(["milk", "selfmilk", "serve", "breed"]);
+    const WORK_KINDS = /* @__PURE__ */ new Set(["milk", "selfmilk", "serve", "breed", "seed"]);
     const workTaken = () => state.droneWorkOn || (state.droneWorkOn = /* @__PURE__ */ new Map());
     const workSeen = () => state.droneWorkSeen || (state.droneWorkSeen = /* @__PURE__ */ new Map());
     const workRand = (a) => Math.round(a[0] + Math.random() * (a[1] - a[0]));
@@ -68886,12 +69002,39 @@ GOOD TO KNOW
       const f = p.milk / cap;
       return f >= MILK_DUE ? f : 0;
     }
+    function seedDue(t) {
+      const r = rec(t), p = r && prodOf(t);
+      if (!p || !seedMilkable(t) || limitBlocks(t, "milk") || !droneLet(t, "milk")) return 0;
+      if (p.deniedUntil > Date.now() || quietNow(t) || holeBlocked(t, "penis")) return 0;
+      const cap = semenCap(t);
+      if (!(cap > 0)) return 0;
+      const f = p.semen / cap;
+      return f >= MILK_DUE ? f : 0;
+    }
+    function bottleSeed(stud, amt, pent) {
+      L2.jars = (L2.jars || []).filter((j) => Date.now() - j.t < CFG.JAR_DAYS * 864e5);
+      L2.nextJar = (L2.nextJar || 0) + 1;
+      L2.jars.push({ id: L2.nextJar, stud, ml: amt, t: Date.now(), pent: !!pent });
+      return L2.nextJar;
+    }
     function milkStart(d) {
-      const herd = roomFolk().filter((t2) => workFree(t2, d) && !seenLately("milk", t2) && milkDue(t2) > 0);
-      if (!herd.length) return false;
-      herd.sort((a, b2) => milkDue(b2) - milkDue(a));
-      const t = herd[0], b = spotBeside(t);
+      const jobs = [];
+      for (const t2 of roomFolk()) {
+        if (!workFree(t2, d)) continue;
+        if (!seenLately("milk", t2)) {
+          const f = milkDue(t2);
+          if (f > 0) jobs.push({ t: t2, f, kind: "milk" });
+        }
+        if (!seenLately("seed", t2)) {
+          const f = seedDue(t2);
+          if (f > 0) jobs.push({ t: t2, f, kind: "seed" });
+        }
+      }
+      if (!jobs.length) return false;
+      jobs.sort((a, b2) => b2.f - a.f);
+      const { t, kind } = jobs[0], b = spotBeside(t);
       if (!b) return false;
+      if (kind === "seed") return workBegin(d, { kind: "seed", t, n: workRand(WORK_BEATS) }, "seed.go", b, "to milk " + plainName(t) + "'s cock");
       return workBegin(d, { kind: "milk", t, n: workRand(WORK_BEATS) }, "milk.go", b, "to milk " + plainName(t));
     }
     function selfMilkStart(d) {
@@ -68987,6 +69130,10 @@ GOOD TO KNOW
               r.droneMilkTold = now;
               tell(t, "\u{1F95B} " + unitName(d.unit) + " has its hands on your teats, sugar. Stand still and it'll milk you down; walk off and it stops. ?drone let milk off if you'd rather the drones left you to the stall.");
             } else tell(t, "\u{1F95B} " + unitName(d.unit) + " is milkin' you, sugar. Walk off and it stops.");
+          } else if (j.kind === "seed") {
+            workSay(d, "seed.start", { t: tn });
+            arouse(t, 15, 95);
+            tell(t, "\u{1F9EA} " + unitName(d.unit) + " has its hand on your cock, sugar, and a jar under it. Stand still and it'll milk you dry for the farm; walk off and it stops. ?drone let milk off if you'd rather it didn't, or ?milkable seed off.");
           } else if (j.kind === "serve") {
             workSay(d, "use.start", { t: tn });
             arouse(t, 10, 100);
@@ -69005,7 +69152,7 @@ GOOD TO KNOW
         return;
       }
       if (!charFor(t) || !onMap(t) || droneDist(posOf(d.mn), posOf(t)) > 2) {
-        workSay(d, { milk: "milk.lost", serve: "use.lost", breed: "breed.lost" }[j.kind], { t: tn });
+        workSay(d, { milk: "milk.lost", seed: "seed.lost", serve: "use.lost", breed: "breed.lost" }[j.kind], { t: tn });
         if (j.kind === "milk" && j.got >= 1) tell(t, "\u{1F95B} " + unitName(d.unit) + " got " + ml(j.got) + " out of you before you walked off, sugar.");
         markSeen(j.kind, t);
         droneEndJob(d);
@@ -69029,6 +69176,38 @@ GOOD TO KNOW
         workSay(d, "milk.beat", { t: tn, m: ml(j.got) });
         return;
       }
+      if (j.kind === "seed") {
+        j.i++;
+        const p = prodOf(t), stop = p.deniedUntil > now || quietNow(t) || holeBlocked(t, "penis") || !seedMilkable(t);
+        if (j.i < j.n && !stop) {
+          workSay(d, "seed.beat", { t: tn });
+          arouse(t, 20, 95);
+          return;
+        }
+        if (stop) {
+          workSay(d, "seed.lost", { t: tn });
+          markSeen("seed", t);
+          droneEndJob(d);
+          return;
+        }
+        const pent = !!p.pentUp, got = drainSemen(t, p.semen);
+        if (pent) {
+          p.pentUp = false;
+          p.semenFullSince = 0;
+        }
+        arouse(t, 100, 100);
+        face(t, "afterglow", 60);
+        if (got >= 1) {
+          const k = bottleSeed(t, got, pent);
+          workSay(d, "seed.done", { t: tn, m: ml(got), k });
+          tell(t, "\u{1F9EA} " + unitName(d.unit) + " milked you dry, sugar: " + ml(got) + " bottled as jar #" + k + " on the farm's shelf.");
+          audit(CFG.BOT_MEMBER, "DRONECOLLECT", t + " jar" + k + " " + Math.round(got));
+        } else workSay(d, "seed.lost", { t: tn });
+        markSeen("seed", t);
+        saveLedger();
+        droneEndJob(d);
+        return;
+      }
       if (j.kind === "serve") {
         j.i++;
         if (j.i < j.n) {
@@ -69039,7 +69218,20 @@ GOOD TO KNOW
         }
         const tp = rec(t) && prodOf(t), denied = quietNow(t) || !!(tp && tp.deniedUntil > now);
         if (denied) workSay(d, "use.denied", { t: tn });
-        else {
+        else if (!j.asked && j.hole && makesSemen(t) && seedMilkable(t) && tp && tp.semen >= 1) {
+          const pent = !!tp.pentUp, got = drainSemen(t, pent ? tp.semen : Math.max(tp.semen * CFG.PROD.LOAD_SHARE, Math.min(tp.semen, CFG.PROD.MIN_LOAD)));
+          if (pent) {
+            tp.pentUp = false;
+            tp.semenFullSince = 0;
+          }
+          arouse(t, 100, 100);
+          const k = got >= 1 ? bottleSeed(t, got, pent) : 0;
+          if (k) {
+            workSay(d, "use.bottle", { t: tn, m: ml(got), k });
+            tell(t, "\u{1F9EA} " + unitName(d.unit) + " caught your load in a jar for the farm, sugar: " + ml(got) + ", jar #" + k + ".");
+            saveLedger();
+          } else workSay(d, "use.finish", { t: tn });
+        } else {
           workSay(d, "use.finish", { t: tn });
           arouse(t, 100, 100);
           if (j.hole && makesSemen(t)) try {
@@ -69138,14 +69330,14 @@ GOOD TO KNOW
     function workEnded(j) {
       if (j && j.t && workTaken().get(j.t) !== void 0) workTaken().delete(j.t);
     }
-    const WORK_WORDS = { milk: (j) => "milkin' " + plainName(j.t), selfmilk: () => "milkin' itself", serve: (j) => "servin' " + plainName(j.t), breed: (j) => "breedin' " + plainName(j.t) };
+    const WORK_WORDS = { milk: (j) => "milkin' " + plainName(j.t), seed: (j) => "milkin' " + plainName(j.t) + "'s cock into a jar", selfmilk: () => "milkin' itself", serve: (j) => "servin' " + plainName(j.t), breed: (j) => "breedin' " + plainName(j.t) };
     function droneLetCmd(sender, args, R) {
       const r = rec(sender);
       if (!r) return R("You need to be on the books for that, sugar. ?apply first!");
       const what = { milk: "milk", milking: "milk", service: "service", serve: "service", sex: "service", use: "service", breed: "breed", breeding: "breed" }[String(args[0] || "").toLowerCase()];
       const on = /^(on|yes|true)$/i.test(args[1] || ""), off = /^(off|no|false)$/i.test(args[1] || "");
       const yn = (w) => droneLet(sender, w) ? "yes" : "no";
-      if (!what || !on && !off) return R("\u{1F916} What the drones may do to you without bein' asked:\n  \u2022 milk you when you're over 40% full: " + yn("milk") + " (?drone let milk " + (droneLet(sender, "milk") ? "off" : "on") + ")\n  \u2022 come and service you when you're in heat or worked up: " + yn("service") + " (?drone let service " + (droneLet(sender, "service") ? "off" : "on") + ")\n  \u2022 breed you when you're in heat: " + yn("breed") + " (?drone let breed " + (droneLet(sender, "breed") ? "off" : "on") + ")\nYour limits and your own switches (milkable, breedable, Fertile) still decide. ?drone call brings a sex drone to you any time.");
+      if (!what || !on && !off) return R("\u{1F916} What the drones may do to you without bein' asked:\n  \u2022 milk you when you're over 40% full, teats or cock (a cock's load goes in a jar for the farm): " + yn("milk") + " (?drone let milk " + (droneLet(sender, "milk") ? "off" : "on") + ")\n  \u2022 come and service you when you're in heat or worked up: " + yn("service") + " (?drone let service " + (droneLet(sender, "service") ? "off" : "on") + ")\n  \u2022 breed you when you're in heat: " + yn("breed") + " (?drone let breed " + (droneLet(sender, "breed") ? "off" : "on") + ")\nYour limits and your own switches (milkable, breedable, Fertile) still decide. ?drone call brings a sex drone to you any time.");
       r.droneLet = r.droneLet || {};
       r.droneLet[what] = on;
       saveLedger();
@@ -69155,7 +69347,247 @@ GOOD TO KNOW
         breed: "The breedin' drones " + (on ? "may breed you when you're in heat. Breedin' rights, Sire's Claim and your Fertile switch still decide" : "won't breed you unasked")
       }[what] + ", sugar.");
     }
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __work: { milkDue, milkStart, selfMilkStart, serveStart, breedStart, droneCall, droneLetCmd, sexHoles, workTaken, workSeen, workBeg, droneOpenToBreed } });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __work: { milkDue, seedDue, bottleSeed, milkStart, selfMilkStart, serveStart, breedStart, droneCall, droneLetCmd, sexHoles, workTaken, workSeen, workBeg, droneOpenToBreed } });
+    const CASE_DRIP_MS = 6e4;
+    const CASE_DRIP_HOLD_MIN = 20;
+    const CASE_DRIP_LINE_MIN = [12, 20];
+    const CASE_PUMP_MIN = [8, 14];
+    const CASE_ASK_MS = 2 * 6e4;
+    const CASE_X = 2;
+    const STRANGER_ML = [150, 350];
+    const CASE_SIRES = [
+      { id: -11, k: "horse", word: "the stallion", ml: [700, 1200], words: "horse|stallion|equine" },
+      { id: -12, k: "bull", word: "the breedin' bull", ml: [600, 1e3], words: "bull|cattle|bovine" },
+      { id: -14, k: "pig", word: "the boar", ml: [400, 800], words: "pig|boar|hog|swine" },
+      { id: -10, k: "wolf", word: "a wolf from the pens", ml: [250, 500], words: "wolf|wolves|canine", knot: true },
+      { id: -18, k: "dog", word: "the mastiff", ml: [250, 450], words: "dog|mastiff|hound|canine", knot: true },
+      { id: -16, k: "dragon", word: "the drake", ml: [500, 900], words: "dragon|drake" },
+      { id: -20, k: "goat", word: "the billy goat", ml: [150, 300], words: "goat" },
+      { id: -47, k: "sheep", word: "the ram", ml: [150, 300], words: "sheep|ram" },
+      { id: -33, k: "deer", word: "a stag", ml: [200, 400], words: "deer|stag" },
+      { id: -40, k: "goblin", word: "a goblin", ml: [200, 400], words: "goblin" },
+      { id: -45, k: "fox", word: "a fox", ml: [100, 250], words: "fox|foxes|canine", knot: true },
+      { id: -13, k: "rabbit", word: "a buck rabbit", ml: [40, 90], words: "rabbit|bunny|bunnies" },
+      { id: -15, k: "cat", word: "a barn tom", ml: [30, 70], words: "cat|tom|feline" }
+    ];
+    const STRANGER_LIMIT = /\b(strangers?|anon\w*|random\w*|public)\b/i;
+    const CREATURE_LIMIT = /\b(beasts?|bestial\w*|creatures?|animals?|monsters?|feral|zoo\w*)\b/i;
+    const KNOT_LIMIT = /\bknot\w*/i;
+    const caseRand = (a) => a[0] + Math.random() * (a[1] - a[0]);
+    function holdRoom(mn, room) {
+      return nuggetNoCaps(mn) ? Infinity : room;
+    }
+    function caseWornBy(mn) {
+      const C2 = charFor(mn);
+      return !!(C2 && (C2.Appearance || []).some((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === "ItemDevices" && it.Asset.Name === NUGGET_CASE));
+    }
+    function caseSend(d, on) {
+      d.caseAsk = Date.now();
+      if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "case", on: !!on }, d.mn));
+    }
+    function nuggetTick(d) {
+      const mn = d.mn, now = Date.now();
+      if (!hasCompanion(mn) || d.job) return;
+      const post = d.post || dronePostOf(d.type);
+      if (post && !droneAtPost(mn, post)) {
+        if (d.cased) {
+          d.cased = false;
+          caseSend(d, false);
+        }
+        return;
+      }
+      if (!d.cased) {
+        d.cased = true;
+        d.caseSince = now;
+        d.dripAt = 0;
+        d.pumpAt = now + caseRand([2, 4]) * 6e4;
+        d.dripLineAt = now + caseRand(CASE_DRIP_LINE_MIN) * 6e4;
+        d.caseLoads = d.caseLoads || 0;
+        d.caseMl = d.caseMl || 0;
+        d.caseFrom = d.caseFrom || {};
+        caseSend(d, true);
+        droneSay(mn, "case.in");
+        log("Nugget on display: " + droneLabel(d));
+        return;
+      }
+      if (!caseWornBy(mn) && now - (d.caseAsk || 0) > CASE_ASK_MS) caseSend(d, true);
+      if (now - (d.dripAt || 0) >= CASE_DRIP_MS) {
+        d.dripAt = now;
+        try {
+          nuggetDrip(d);
+        } catch (e) {
+          warn("nugget drip:", e);
+        }
+      }
+      if (now >= (d.pumpAt || 0)) {
+        d.pumpAt = now + caseRand(CASE_PUMP_MIN) * 6e4;
+        try {
+          nuggetPump(d);
+        } catch (e) {
+          warn("nugget pump:", e);
+        }
+      }
+    }
+    function nuggetDrip(d) {
+      const mn = d.mn, r = rec(mn), p = r && prodOf(mn);
+      if (!p) return [];
+      const now = Date.now(), hold = now + CASE_DRIP_HOLD_MIN * 6e4, lim = String(r.limits || ""), got = [];
+      useWith(mn, CFG.BOT_MEMBER, "use", () => {
+        const keep = (k) => {
+          p.boosts = p.boosts || {};
+          p.boostX = p.boostX || {};
+          if (!(p.boosts[k] > now)) got.push(k);
+          p.boosts[k] = Math.max(p.boosts[k] || 0, hold);
+          p.boostX[k] = Math.max(Math.min(p.boostX[k] || 0, CFG.STACK_MAX), CASE_X);
+        };
+        if (!limitBlocks(mn, "breed")) {
+          keep("fert");
+          keep("hyper");
+        }
+        if (makesMilk(mn) && !limitBlocks(mn, "milk")) keep("milk");
+        const P = potionDef("needy");
+        if (P && !(P.limit && P.limit.test(lim))) {
+          if (!potionOn(mn, "needy")) {
+            givePotion(mn, "needy", CFG.BOT_MEMBER, "from the display case's drip");
+            got.push("needy");
+          } else r.fx.needy.until = Math.max(r.fx.needy.until, hold);
+        }
+        if (!limitBlocks(mn, "heat")) {
+          if (inHeat(p)) p.heat.until = Math.max(p.heat.until, hold);
+          else {
+            startHeat(mn, CFG.BOT_MEMBER, 1);
+            got.push("heat");
+          }
+        }
+      });
+      if (now >= (d.dripLineAt || 0)) {
+        d.dripLineAt = now + caseRand(CASE_DRIP_LINE_MIN) * 6e4;
+        droneSay(mn, "case.drip");
+      }
+      if (got.length) saveLedger();
+      return got;
+    }
+    function caseHole(mn) {
+      const open = sexHoles(mn).filter((h) => !holeBlocked(mn, h));
+      return ["vulva", "butt", "mouth"].find((h) => open.includes(h)) || null;
+    }
+    function caseSires(mn) {
+      const lim = String((rec(mn) || {}).limits || ""), out = [];
+      if (!STRANGER_LIMIT.test(lim)) out.push({ id: ANON_STUD, word: "a stranger", ml: STRANGER_ML, stranger: true });
+      if (!CREATURE_LIMIT.test(lim)) for (const s of CASE_SIRES) {
+        if (s.knot && KNOT_LIMIT.test(lim)) continue;
+        if (new RegExp("\\b(" + s.words + ")(e?s)?\\b", "i").test(lim)) continue;
+        if (!CFG.SPECIES[s.k]) continue;
+        out.push(s);
+      }
+      return out;
+    }
+    function caseJar(mn) {
+      if (!jarOk(mn)) return null;
+      L2.jars = (L2.jars || []).filter((j) => Date.now() - j.t < CFG.JAR_DAYS * 864e5);
+      return L2.jars.filter((j) => j.stud !== mn && j.ml >= 1).sort((a, b) => a.t - b.t)[0] || null;
+    }
+    function nuggetPump(d) {
+      const mn = d.mn, r = rec(mn), tp = r && prodOf(mn);
+      if (!tp) return null;
+      if (!r.breedable || limitBlocks(mn) || limitBlocks(mn, "breed")) return null;
+      const hole = caseHole(mn);
+      if (!hole) return null;
+      const now = Date.now(), jar = caseJar(mn);
+      let from, stud, amt, word, line, vars;
+      if (jar) {
+        from = "jar";
+        stud = jar.stud;
+        amt = jar.ml;
+        word = plainName(stud);
+        L2.jars = L2.jars.filter((j) => j !== jar);
+        line = "case.jar";
+        vars = { t: word, k: jar.id };
+      } else {
+        const pool = caseSires(mn);
+        if (!pool.length) return null;
+        const strangers = pool.filter((x) => x.stranger), beasts = pool.filter((x) => !x.stranger);
+        const s = strangers.length && (!beasts.length || Math.random() < 0.5) ? strangers[0] : beasts[Math.floor(Math.random() * beasts.length)];
+        from = s.stranger ? "stranger" : "creature";
+        stud = s.id;
+        word = s.word;
+        amt = Math.round(caseRand(s.ml));
+        line = s.stranger ? "case.stranger" : "case.creature";
+        vars = { t: word };
+      }
+      amt = Math.max(1, amt * holeX(mn, hole));
+      tp.held[hole] = (tp.held[hole] || 0) + amt;
+      tp.totals.received += amt;
+      tp.lastStud = stud;
+      try {
+        holeTook(mn, hole, amt);
+      } catch (e) {
+        warn("holes:", e);
+      }
+      if (hole === "mouth") tp.milk = Math.min(milkCap(mn), tp.milk + amt * CFG.PROD.SWALLOW_TO_MILK);
+      let caught = null;
+      if (hole !== "mouth" && r.fertile && canCatchIn(mn, hole)) {
+        tp.lastFill = { at: now, stud, ml: amt, hole };
+        useWith(mn, stud > 0 ? stud : 0, "breed", () => {
+          caught = rollConception(mn, stud, amt, 1, hole);
+        });
+        if (caught && stud > 0) {
+          const sp = prodOf(stud);
+          sp.totals.conceived = (sp.totals.conceived || 0) + 1;
+          rollBoard();
+          const Y = L2.yield;
+          Y.s = Y.s || {};
+          Y.s[stud] = (Y.s[stud] || 0) + 1;
+        }
+      }
+      d.caseLoads = (d.caseLoads || 0) + 1;
+      d.caseMl = (d.caseMl || 0) + amt;
+      d.caseFrom = d.caseFrom || {};
+      const key = from === "creature" ? word : from;
+      d.caseFrom[key] = (d.caseFrom[key] || 0) + 1;
+      r.drone = r.drone || { ms: 0, shifts: 0 };
+      r.drone.loads = (r.drone.loads || 0) + 1;
+      r.drone.ml = (r.drone.ml || 0) + amt;
+      vars.m = ml(amt);
+      droneSay(mn, line, vars);
+      if (caught) later(() => droneSay(mn, "case.took"), 4e3);
+      else if (heldTotal(tp) > capacity(mn) && now - (d.fullSaid || 0) > 30 * 6e4) {
+        d.fullSaid = now;
+        later(() => droneSay(mn, "case.full"), 4e3);
+      }
+      saveLedger();
+      audit(CFG.BOT_MEMBER, "CASEPUMP", mn + " " + from + " " + stud + " " + Math.round(amt) + (caught ? " took" : ""));
+      return { from, stud, ml: amt, hole, caught };
+    }
+    function nuggetLook(sender, args, R) {
+      const n = [...dronesNow().values()].filter((d2) => d2.type === "nugget" && charFor(d2.mn));
+      if (!n.length) return R("\u{1FAA7} Nothin' on display right now, sugar.");
+      const want = String((args || []).join(" ") || "").trim(), byUnit = want.replace(/[^0-9]/g, "");
+      let d = n[0];
+      if (want) {
+        const t = resolveTarget(want);
+        d = n.find((x) => x.mn === t) || byUnit && n.find((x) => x.unit === byUnit) || null;
+        if (!d) return R("\u{1FAA7} That one isn't on display, sugar. On display: " + n.map(droneLabel).join(", ") + ".");
+      } else if (n.length > 1) return R("\u{1FAA7} On display: " + n.map(droneLabel).join(", ") + ". ?drone look <who> reads one placard.");
+      const mn = d.mn, p = prodOf(mn), r = rec(mn), mins = Math.max(1, Math.round((Date.now() - (d.caseSince || d.since)) / 6e4));
+      const from = Object.entries(d.caseFrom || {}).map(([k, v]) => v + " from " + (k === "jar" ? "the seed jars" : k === "stranger" ? "strangers" : k)).join(", ");
+      const g = p && p.preg, eggs = p && p.eggs && p.eggs.n;
+      const lines = [
+        "\u{1FAA7} " + unitName(d.unit).toUpperCase() + " \xB7 BREEDIN' STOCK \xB7 ON DISPLAY",
+        d.cased ? "In the case " + (mins < 90 ? mins + " minutes" : Math.round(mins / 60) + " hours") + "." : "Bein' brought to its case.",
+        "Loads this shift: " + (d.caseLoads || 0) + (d.caseLoads ? " (" + ml(d.caseMl || 0) + ": " + from + ")" : "") + ".",
+        "Holdin' " + ml(p ? heldTotal(p) : 0) + " right now. No cap."
+      ];
+      if (g) lines.push("Carryin' " + (g.count > 1 ? g.count + " " + carryWord(mn) : "a " + carryWord(mn)) + ". " + dueWords(mn));
+      if (eggs) lines.push("Carryin' a clutch of " + eggs + " eggs.");
+      if (r && r.drone && r.drone.loads) lines.push("All told: " + r.drone.loads + " loads on display, " + ml(r.drone.ml || 0) + ".");
+      R(lines.join("\n"));
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __nug: { nuggetTick, nuggetDrip, nuggetPump, nuggetLook, caseSires, caseHole, caseJar, holdRoom, trapFill, doCum: (s, t, h) => {
+      const said = [];
+      const done = doCum(s, t, h, (m) => said.push(m), true);
+      return { done, said };
+    } } });
     const TEXT = {};
     TEXT.help = `\u{1F33E} THE FARM OFFICE \xB7 B&B FARM \u{1F33E}
 Well hey there, %name%! I'm the gal behind the desk. \u{1F495}

@@ -213,14 +213,14 @@
     try {
       const p0 = prodOf(mn), cap = capacity(mn), base = CFG.PROD.BASE_CAPACITY || cap;
       amount *= Math.max(0.75, Math.min(1.5, cap / base));
-      if (heldTotal(p0) >= cap * 0.95 && (p0.held[hole] || 0) > 0){
+      if (heldTotal(p0) >= cap * 0.95 && (p0.held[hole] || 0) > 0 && !nuggetNoCaps(mn)){   // (a nugget on shift keeps what it's given: 11e-nugget.js)
         const out0 = Math.round(p0.held[hole] * 0.6); p0.held[hole] -= out0;
         later(() => emote("💦 "+tFill(pickFor(mn, "trap:flood", SIZE_TRAP_LINES.flood), mn, { ml: ml(out0) }), mn), 1500);
         bodyMark(mn, { splat: ["thighs"] });
       }
       if (cap <= base * 1.1 && Math.random() < 0.15){ p0.capBonus = (p0.capBonus || 0) + Math.round(base * 0.1); later(() => tell(mn, "🫦 "+tFill(pickFor(mn, "trap:stretch", SIZE_TRAP_LINES.stretch), mn)), 3000); }   // (a body with no room to spare: it stretches)
     } catch(e){ warn("size fill:", e); }
-    const p = prodOf(mn), room = Math.max(0, capacity(mn)*(over || 1) - heldTotal(p)), kept = Math.min(amount, room);
+    const p = prodOf(mn), room = holdRoom(mn, Math.max(0, capacity(mn)*(over || 1) - heldTotal(p))), kept = Math.min(amount, room);
     p.held[hole] = (p.held[hole] || 0) + kept; p.totals.received += kept;
     try { holeTook(mn, hole, kept); } catch(e){ warn("holes:", e); }
     if (hole === "mouth" && kept >= CFG.HUNGRY_ML){ p.boosts = p.boosts || {}; p.boosts.hungry = Date.now() + 3600000; }

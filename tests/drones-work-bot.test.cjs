@@ -66,7 +66,7 @@ const beat=async(mn)=>{ const d=D().get(mn); if (d.job) d.job.next=0; await tick
 
   // ── 1. ?drone let ──
   let k=sent.length; await say(500,'?drone let');
-  ok(/over 40% full: yes/.test(words(k,500)) && /worked up: no/.test(words(k,500)) && /in heat: no/.test(words(k,500)), '?drone let: milkin\'s on, servicin\' and breedin\' are off till she says');
+  ok(/over 40% full[^:]*: yes/.test(words(k,500)) && /worked up: no/.test(words(k,500)) && /in heat: no/.test(words(k,500)), '?drone let: milkin\'s on, servicin\' and breedin\' are off till she says');
   k=sent.length; await say(510,'?drone let milk off');
   ok(L().people[510].droneLet.milk===false && /leave you to the stall/.test(words(k,510)), 'Clover: ?drone let milk off');
   await say(720,'?drone let service on'); await say(910,'?drone let breed on');
@@ -81,6 +81,7 @@ const beat=async(mn)=>{ const d=D().get(mn); if (d.job) d.job.next=0; await tick
 
   // ── 3. the milkin' drone milks the herd ──
   for (const [mn,f] of [[500,0.7],[510,0.9],[530,0.6],[600,0.2]]){ P(mn).milk=cap(mn)*f; }
+  for (const mn of [700,900]) P(mn).semen=0;   // (step 4: full balls get milked too, into a jar: drones-nugget.test.cjs. Here, the teats)
   ok(WK.milkDue(500)>0.6 && WK.milkDue(510)===0 && WK.milkDue(600)===0, 'due: Bessie at 70%; not Clover (she said no), not Moo at 20%');
   unled(); free(600); k=sent.length; await tick();
   const moo=()=>D().get(600);
@@ -120,7 +121,7 @@ const beat=async(mn)=>{ const d=D().get(mn); if (d.job) d.job.next=0; await tick
   ok(JSON.stringify(WK.sexHoles(800))==='["vulva","mouth"]', 'Sexy\'s limits say no anal: pussy and mouth');
   k=sent.length; await say(700,'?drone call ass');
   ok(/limits rule out its ass/.test(words(k,700)) && !D().get(800).job, 'Rook calls for its ass: its limits say no, and what it can offer');
-  unled(); k=sent.length; await say(700,'?drone call');
+  P(700).semen=W.__cfg.PROD.SEMEN_CAP*0.3; unled(); k=sent.length; await say(700,'?drone call');
   const sexy=()=>D().get(800);
   ok(sexy().job && sexy().job.kind==='serve' && sexy().job.t===700 && sexy().job.hole==='vulva' && /on its way/.test(words(k,700)), '?drone call: it comes to Rook and offers its pussy');
   const heldBefore=(P(800).held||{}).vulva||0;
@@ -146,7 +147,7 @@ const beat=async(mn)=>{ const d=D().get(mn); if (d.job) d.job.next=0; await tick
   const br=()=>D().get(900);
   move(700,45,21); br().begAt=0; k=sent.length; await tick();
   ok(says(k,900).some(d=>d.key==='breed.beg'&&d.vars.t==='Rook'), 'Rook walks past the breedin\' drone: it begs him for his seed');
-  move(700,12,12);
+  move(700,12,12); P(900).semen=W.__cfg.PROD.SEMEN_CAP*0.3;   // (somethin' in its own balls to breed with)
   P(910).heat={until:Date.now()+3600000}; P(920).heat={until:Date.now()+3600000};
   unled(); free(900); k=sent.length; await tick();
   ok(br().job && br().job.kind==='breed' && br().job.t===910 && /\?drone let breed off/.test(words(k,910)), 'it goes to breed Heat (in heat, said yes), not HeatNo');

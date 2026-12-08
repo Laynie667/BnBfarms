@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Conditioning
 // @namespace    bnbfarm
-// @version      2.15.0
+// @version      2.16.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -2266,6 +2266,24 @@ wake: any
   };
   var DRONE_KINDS = Object.keys(DRONE_TYPES);
   var DRONE_VISOR = ["", "mask"].concat(DRONE_KINDS);
+  var ECHO_LIMBS = "\u9690\u5F62\u836F\u6C34";
+  var KIT = {
+    labour: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemLegs", "FuturisticLegCuffs"], ["ItemFeet", "FuturisticAnkleCuffs"]],
+    pony: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemHandheld", "Crop"]],
+    kennel: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemHandheld", "HeartCrop"]],
+    sex: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "CollarCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra2"]],
+    breeding: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra"]],
+    milking: [["ItemTorso", "FuturisticHarness"], ["ItemArms", "FuturisticCuffs", true], ["ItemFeet", "FuturisticAnkleCuffs"], ["ItemBreast", "FuturisticBra2"]],
+    // (no Echo: the latex armbinder, not collar cuffs. It folds the elbows together behind the back, the nugget's pose, so
+    // the Companion's cut leaves no forearm showin' at the waist: collar cuffs box-tie them in front of the hips, Dec 8)
+    nugget: [
+      ["ItemAddon", ECHO_LIMBS, true, { TypeRecord: { a: 0, l: 0, h: 0 } }, "echo"],
+      ["ItemArms", "FuturisticArmbinder", true, null, "noEcho"],
+      ["ItemLegs", "SeamlessLegBinder", true, null, "noEcho"],
+      ["ItemHands", "FuturisticMittens", true, null, "noEcho"]
+    ]
+  };
+  var TELEPORTER = KIT.nugget[0];
   var DRONE_LINES = {
     // every kind, as the program takes them, and as it lets them go
     _: {
@@ -2528,7 +2546,7 @@ wake: any
       ],
       idle: [
         [
-          "%u's fingers curl inside the binder, like it wants to reach for somethin', then go still.",
+          "%u's shoulders twitch, like it went to reach for somethin' it hasn't got anymore, then go still.",
           '"%u is... pretty? %u is pretty. %u stays still."',
           "%u's breath catches, once, and then it remembers it's furniture."
         ],
@@ -2871,6 +2889,94 @@ wake: any
     }
   };
   for (const k of Object.keys(WORK_DRONE)) Object.assign(DRONE_LINES[k], WORK_DRONE[k]);
+  var SEED_DRONE = {
+    milking: {
+      "seed.go": [
+        `%u's mask turns toward %t and stays there. "Full sack detected. Collection due." It takes a clean jar off the shelf.`,
+        '"%t: over forty percent. Seed collection scheduled." %u sets off with an empty jar.',
+        "%u stops what it's doin', picks up a jar and a bottle of slick, and heads for %t.",
+        `"Dairy unit dispatched to %t. Cock milkin'." %u's visor glows a shade brighter.`
+      ],
+      "seed.start": [
+        '%u kneels in front of %t, slicks its gloves, and takes hold of their cock. "Hold still. %u will empty you."',
+        `"%t. Stand." %u wraps one glove round %t's shaft and cups their balls with the other, the jar waitin' underneath.`,
+        `%u weighs %t's balls in its palm, hums, and starts to stroke. "Heavy. Good. Collection begins."`,
+        `"Milkin' begins." %u works %t's cock out and gets a slow, firm rhythm goin', jar ready.`
+      ],
+      "seed.beat": [
+        "Stroke, twist, stroke. %u keeps %t right where it wants them, steady as a pump.",
+        "%u milks %t's cock root to tip, slow and slick, and a string of precum drips into the jar.",
+        `"Continue." %u's thumb works under %t's head while its other hand rolls their balls.`,
+        "%u lets %t buck against its glove and doesn't speed up. It doesn't need to.",
+        "%t's hips are jerkin' now. %u tightens its grip and keeps the jar right where it'll catch."
+      ],
+      "seed.done": [
+        '%t spills hard, and %u catches every rope of it in the jar. "%m collected. Jar %k. Thank you for your seed."',
+        '"Collection complete." %u milks the last drops out of %t, caps the jar and labels it. Jar %k, %m.',
+        '%u strokes %t through every pulse and holds the jar steady: %m, thick and warm. "Jar %k. For the farm."',
+        '%u squeezes %t dry, wipes them clean with a cloth, and holds the jar up to the light. "%m. Jar %k. Good stud."'
+      ],
+      "seed.lost": [
+        `%t walks off before %u's done. "Collection interrupted." It caps an empty jar and goes back.`,
+        '"Stock has moved." %u lets go of %t and goes back to its post, the jar still dry.'
+      ]
+    },
+    sex: {
+      "use.bottle": [
+        'At the last second %u pulls off %t, gets a jar under them, and catches every drop. "%m. Jar %k. For the farm."',
+        `"Collection." %u slips off %t just as they go and milks the load into a jar instead of keepin' it. Jar %k, %m.`,
+        `%u takes %t right to the edge, pulls free, and strokes the load into a waitin' jar. "%m collected. Jar %k."`
+      ]
+    },
+    // the nugget in its case: the lid comin' down, the drip, the pump (a jar first, then a stranger or one of the farm's
+    // creatures when the jars are dry), a litter takin', and no end to how much it holds
+    nugget: {
+      "case.in": [
+        'The glass slides shut round %u with a hiss, and the lines go into it one by one. "%u is on display."',
+        '"Displayed." The case seals over %u, the drip lines find their ports, and the pump hums awake underneath it.',
+        `%u is set down in the case and the lid comes down over it. Tubes in. Lock on. "Thank you for lookin' at %u."`
+      ],
+      "case.out": [
+        'The case unseals with a sigh, and the lines pull out of %u one at a time. "Display ended."',
+        '"Out of the case." %u is lifted out, wet and heavy, the glass fogged where it was.'
+      ],
+      "case.drip": [
+        `The drip lines tick. %u's belly gives a slow, warm clench. "Dose received. %u is ready."`,
+        '"Fertility. Heat. Need." %u reads the doses off as they go in, flat and happy.',
+        `Somethin' warm runs into %u through the line, and the visor flushes pink. "%u wants. %u waits."`,
+        'The bags over the case drip steady. "%u is kept ripe," it says, to nobody in particular.'
+      ],
+      "case.jar": [
+        `The pump under the case gurgles, and jar %k empties into %u: %m of %t's seed. "Received. Thank you, %t."`,
+        '"Jar %k. %t." The line jerks, and %m pumps into %u, slow and thick. "%u holds it."',
+        `%u shudders as the case pumps jar %k into it, %t's seed, %m of it. "Fuller. Good."`,
+        `The jar on the rack drains with a slurp, %m of %t goin' into %u, and its belly gives a little more. "More, please."`
+      ],
+      "case.stranger": [
+        "The jars are dry, so a stranger is let round to the back of the case. They don't say a word. They leave %m in %u and go.",
+        '"Jar stock empty. Visitor accepted." Somebody %u will never see uses the port at the back of the case and pumps %m into it.',
+        "A farmhand waves a stranger through to the case. They take their time with %u, and leave %m behind.",
+        '"Any donor will do." A stranger in a farm coat opens the hatch, has %u, and leaves it %m heavier.'
+      ],
+      "case.creature": [
+        "The jars are dry, so the farm brings out %t. The case's back hatch opens, and %u takes %m from it, every drop.",
+        '"Jar stock empty. Livestock sire assigned: %t." The case tips back, the hatch opens, and %t fills %u with %m.',
+        "A farmhand walks %t up to the back of the case and lets it at %u. When it's done, there's %m more in %u, and the hatch shuts.",
+        `"Sire: %t." %u can't see it, only feel it: %t mountin' the hatch, and %m pourin' in.`
+      ],
+      "case.took": [
+        `The visor flashes gold. "Conception confirmed. %u is carryin'."`,
+        `"It took." %u's voice goes soft through the speaker. "%u is bred. %u keeps it."`,
+        'A little chime from the case. "New litter logged. No cap. %u holds them all."'
+      ],
+      "case.full": [
+        `"Capacity exceeded. Still acceptin'." %u's belly strains round against the glass.`,
+        `%u's belly is tight and round as a drum, and the pump keeps goin'. "%u has no limit."`,
+        '"Full is not a word %u has." The pump hums on.'
+      ]
+    }
+  };
+  for (const k of Object.keys(SEED_DRONE)) Object.assign(DRONE_LINES[k], SEED_DRONE[k]);
 
   // shared/visor.js
   var MAX_SESSIONS = 5;
@@ -3886,7 +3992,7 @@ wake: any
   connect({
     name: "conditioning",
     label: "Conditioning",
-    version: "2.15.0",
+    version: "2.16.0",
     // (its addon.json's, put in by the build)
     guide: "Guided trance sessions in the farm's voice, put together from the farm's trance library (inductions, deepeners, suggestions, triggers, wakes). Needs ?hypno on; ?depth fun|deep|nhl sets the deepest you allow. Your herd leader runs them with ?hyp <who> [level] [session <name>] [say <their own words>], or take yourself under with ?hyp me. With LSCG (its hypnosis on, and the farm let in under LSCG settings \u2192 Extensions \u2192 B&B Farm): you go under LSCG's own trance in the farm's name, its beats play if you turned them on, and a session's triggers go into your LSCG as its own suggestions (tick Allow suggestions). Without LSCG, the farm's own trance and triggers. ?lowpose kneel|fours picks the pose a trigger puts you in. ?planted shows what the farm planted; ?planted remove <name> takes one out. With ECHS: ?hypnotize me (or ?hyp <who> [level] echs). Sessions count toward conditioning tiers (3, 7, 15, 30). ?wake or ?safe ends one at once. The farm's pull: with ?hypno on and the Companion, it builds through the day (a haze, a whisper, a blurred line); triggers, sessions and milkin's feed it, time away drains it. From 60 your words start slippin', and at 100 you drop under and the farm takes you down. Your Companion's trance settings switch it, and the slippin', off. LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked).",
     setup(a) {

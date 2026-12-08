@@ -17,6 +17,11 @@
      • A sex, breedin' or nugget drone on shift says yes to bein' bred: its own breedable switch and limits still decide.
      • ?drone let milk|service|breed on|off: what the drones may do to you unasked. Milkin' is on (if you're milkable);
        the other two are off till you say. Every line comes out of the drone's own mouth (drone {do:"say"}).
+     • SEED (step 4; Laynie: "need to have the collection from futa and studs be part of some of the drones abilities"):
+       the milkin' drone milks cocks too, studs and futas over 40% full, by hand into a jar on the farm's shelf (the same
+       "may milk me" switch, and their own ?milkable seed). A sex drone that came to a stud unasked pulls off at the end
+       and catches the load in a jar instead of keepin' it. The jars feed the nugget's case (11e-nugget.js) and staff's
+       ?inseminate as ever.
   */
   const WORK_GAP_MIN = [2, 5];        // minutes between one workin' drone's jobs
   const MILK_DUE = 0.4;               // Laynie: "livestock over 40% full"
@@ -27,7 +32,7 @@
   const WORK_SCAN_MS = 20000;         // a drone with nothin' to do looks round again this often
   const BEG_GAP_MIN = 6;              // the same passer-by is begged at most this often
   const BEG_EVERY_MIN = [3, 7];       // and a drone begs somebody at most this often
-  const WORK_KINDS = new Set(["milk", "selfmilk", "serve", "breed"]);
+  const WORK_KINDS = new Set(["milk", "selfmilk", "serve", "breed", "seed"]);
   const workTaken = () => state.droneWorkOn || (state.droneWorkOn = new Map());   // who's bein' seen to → the drone
   const workSeen = () => state.droneWorkSeen || (state.droneWorkSeen = new Map()); // "kind:who" → when
   const workRand = (a) => Math.round(a[0] + Math.random() * (a[1] - a[0]));
@@ -51,11 +56,33 @@
     const cap = milkCap(t); if (!(cap > 0)) return 0;
     const f = p.milk / cap; return f >= MILK_DUE ? f : 0;
   }
+  // how full a cock is (0 if a drone mayn't milk it now): their own ?milkable seed, the same "may milk me" switch, and not
+  // while they're denied, locked up or quiet
+  function seedDue(t){
+    const r = rec(t), p = r && prodOf(t); if (!p || !seedMilkable(t) || limitBlocks(t, "milk") || !droneLet(t, "milk")) return 0;
+    if (p.deniedUntil > Date.now() || quietNow(t) || holeBlocked(t, "penis")) return 0;
+    const cap = semenCap(t); if (!(cap > 0)) return 0;
+    const f = p.semen / cap; return f >= MILK_DUE ? f : 0;
+  }
+  // a jar on the farm's shelf (the same shelf as ?collect: staff's ?inseminate, and the nugget's case) → its number
+  function bottleSeed(stud, amt, pent){
+    L.jars = (L.jars || []).filter(j => Date.now() - j.t < CFG.JAR_DAYS * 86400000);
+    L.nextJar = (L.nextJar || 0) + 1;
+    L.jars.push({ id: L.nextJar, stud, ml: amt, t: Date.now(), pent: !!pent });
+    return L.nextJar;
+  }
+  // whoever's fullest, teats or cock
   function milkStart(d){
-    const herd = roomFolk().filter(t => workFree(t, d) && !seenLately("milk", t) && milkDue(t) > 0);
-    if (!herd.length) return false;
-    herd.sort((a, b) => milkDue(b) - milkDue(a));
-    const t = herd[0], b = spotBeside(t); if (!b) return false;
+    const jobs = [];
+    for (const t of roomFolk()){
+      if (!workFree(t, d)) continue;
+      if (!seenLately("milk", t)){ const f = milkDue(t); if (f > 0) jobs.push({ t, f, kind: "milk" }); }
+      if (!seenLately("seed", t)){ const f = seedDue(t); if (f > 0) jobs.push({ t, f, kind: "seed" }); }
+    }
+    if (!jobs.length) return false;
+    jobs.sort((a, b) => b.f - a.f);
+    const { t, kind } = jobs[0], b = spotBeside(t); if (!b) return false;
+    if (kind === "seed") return workBegin(d, { kind: "seed", t, n: workRand(WORK_BEATS) }, "seed.go", b, "to milk "+plainName(t)+"'s cock");
     return workBegin(d, { kind: "milk", t, n: workRand(WORK_BEATS) }, "milk.go", b, "to milk "+plainName(t));
   }
   function selfMilkStart(d){
@@ -142,6 +169,9 @@
           const r = rec(t);
           if (r && !r.droneMilkTold){ r.droneMilkTold = now; tell(t, "🥛 "+droneUnitName(d.unit)+" has its hands on your teats, sugar. Stand still and it'll milk you down; walk off and it stops. ?drone let milk off if you'd rather the drones left you to the stall."); }
           else tell(t, "🥛 "+droneUnitName(d.unit)+" is milkin' you, sugar. Walk off and it stops.");
+        } else if (j.kind === "seed"){
+          workSay(d, "seed.start", { t: tn }); arouse(t, 15, 95);
+          tell(t, "🧪 "+droneUnitName(d.unit)+" has its hand on your cock, sugar, and a jar under it. Stand still and it'll milk you dry for the farm; walk off and it stops. ?drone let milk off if you'd rather it didn't, or ?milkable seed off.");
         } else if (j.kind === "serve"){ workSay(d, "use.start", { t: tn }); arouse(t, 10, 100); }
         else if (j.kind === "breed"){ workSay(d, "breed.mount", { t: tn }); arouse(t, 15, 95); arouse(d.mn, 15, 95); }
         return;
@@ -151,7 +181,7 @@
     }
     // at it: they walked off, it stops
     if (!charFor(t) || !onMap(t) || droneDist(posOf(d.mn), posOf(t)) > 2){
-      workSay(d, ({ milk: "milk.lost", serve: "use.lost", breed: "breed.lost" })[j.kind], { t: tn });
+      workSay(d, ({ milk: "milk.lost", seed: "seed.lost", serve: "use.lost", breed: "breed.lost" })[j.kind], { t: tn });
       if (j.kind === "milk" && j.got >= 1) tell(t, "🥛 "+droneUnitName(d.unit)+" got "+ml(j.got)+" out of you before you walked off, sugar.");
       markSeen(j.kind, t); droneEndJob(d); return;
     }
@@ -169,12 +199,36 @@
       workSay(d, "milk.beat", { t: tn, m: ml(j.got) });
       return;
     }
+    if (j.kind === "seed"){
+      j.i++;
+      const p = prodOf(t), stop = p.deniedUntil > now || quietNow(t) || holeBlocked(t, "penis") || !seedMilkable(t);
+      if (j.i < j.n && !stop){ workSay(d, "seed.beat", { t: tn }); arouse(t, 20, 95); return; }
+      if (stop){ workSay(d, "seed.lost", { t: tn }); markSeen("seed", t); droneEndJob(d); return; }
+      const pent = !!p.pentUp, got = drainSemen(t, p.semen);   // (milked dry)
+      if (pent){ p.pentUp = false; p.semenFullSince = 0; }
+      arouse(t, 100, 100); face(t, "afterglow", 60);
+      if (got >= 1){
+        const k = bottleSeed(t, got, pent);
+        workSay(d, "seed.done", { t: tn, m: ml(got), k });
+        tell(t, "🧪 "+droneUnitName(d.unit)+" milked you dry, sugar: "+ml(got)+" bottled as jar #"+k+" on the farm's shelf.");
+        audit(CFG.BOT_MEMBER, "DRONECOLLECT", t+" jar"+k+" "+Math.round(got));
+      } else workSay(d, "seed.lost", { t: tn });
+      markSeen("seed", t); saveLedger(); droneEndJob(d); return;
+    }
     if (j.kind === "serve"){
       j.i++;
       if (j.i < j.n){ workSay(d, j.hole ? HOLE_LINE[j.hole] : "use.lick", { t: tn }); arouse(t, 20, 95); arouse(d.mn, 10, 90); return; }
       const tp = rec(t) && prodOf(t), denied = quietNow(t) || !!(tp && tp.deniedUntil > now);
       if (denied) workSay(d, "use.denied", { t: tn });
-      else {
+      else if (!j.asked && j.hole && makesSemen(t) && seedMilkable(t) && tp && tp.semen >= 1){
+        // (it came to a stud unasked: it pulls off and catches the load in a jar for the farm, step 4)
+        const pent = !!tp.pentUp, got = drainSemen(t, pent ? tp.semen : Math.max(tp.semen * CFG.PROD.LOAD_SHARE, Math.min(tp.semen, CFG.PROD.MIN_LOAD)));
+        if (pent){ tp.pentUp = false; tp.semenFullSince = 0; }
+        arouse(t, 100, 100);
+        const k = got >= 1 ? bottleSeed(t, got, pent) : 0;
+        if (k){ workSay(d, "use.bottle", { t: tn, m: ml(got), k }); tell(t, "🧪 "+droneUnitName(d.unit)+" caught your load in a jar for the farm, sugar: "+ml(got)+", jar #"+k+"."); saveLedger(); }
+        else workSay(d, "use.finish", { t: tn });
+      } else {
         workSay(d, "use.finish", { t: tn }); arouse(t, 100, 100);
         if (j.hole && makesSemen(t)) try { cumInto(t, d.mn, [j.hole], (m) => log("Drone service, "+plainName(t)+" → "+plainName(d.mn)+": "+m), true); } catch(e){ warn("drone service load:", e); }
       }
@@ -239,7 +293,7 @@
     workSay(d, d.type === "sex" ? "use.offer" : "breed.beg", { t: plainName(t) });
   }
   function workEnded(j){ if (j && j.t && workTaken().get(j.t) !== undefined) workTaken().delete(j.t); }
-  const WORK_WORDS = { milk: (j) => "milkin' "+plainName(j.t), selfmilk: () => "milkin' itself", serve: (j) => "servin' "+plainName(j.t), breed: (j) => "breedin' "+plainName(j.t) };
+  const WORK_WORDS = { milk: (j) => "milkin' "+plainName(j.t), seed: (j) => "milkin' "+plainName(j.t)+"'s cock into a jar", selfmilk: () => "milkin' itself", serve: (j) => "servin' "+plainName(j.t), breed: (j) => "breedin' "+plainName(j.t) };
 
   // ?drone let milk|service|breed on|off
   function droneLetCmd(sender, args, R){
@@ -248,7 +302,7 @@
     const on = /^(on|yes|true)$/i.test(args[1] || ""), off = /^(off|no|false)$/i.test(args[1] || "");
     const yn = (w) => droneLet(sender, w) ? "yes" : "no";
     if (!what || (!on && !off)) return R("🤖 What the drones may do to you without bein' asked:\n"+
-      "  • milk you when you're over 40% full: "+yn("milk")+" (?drone let milk "+(droneLet(sender, "milk") ? "off" : "on")+")\n"+
+      "  • milk you when you're over 40% full, teats or cock (a cock's load goes in a jar for the farm): "+yn("milk")+" (?drone let milk "+(droneLet(sender, "milk") ? "off" : "on")+")\n"+
       "  • come and service you when you're in heat or worked up: "+yn("service")+" (?drone let service "+(droneLet(sender, "service") ? "off" : "on")+")\n"+
       "  • breed you when you're in heat: "+yn("breed")+" (?drone let breed "+(droneLet(sender, "breed") ? "off" : "on")+")\n"+
       "Your limits and your own switches (milkable, breedable, Fertile) still decide. ?drone call brings a sex drone to you any time.");
@@ -257,4 +311,4 @@
               service: "The sex drones "+(on ? "may come and see to you when you're in heat or worked up" : "won't come unless you call one (?drone call)"),
               breed: "The breedin' drones "+(on ? "may breed you when you're in heat. Breedin' rights, Sire's Claim and your Fertile switch still decide" : "won't breed you unasked") })[what]+", sugar.");
   }
-  if (W.__FARMHAND_TEST__) Object.assign(W, { __work: { milkDue, milkStart, selfMilkStart, serveStart, breedStart, droneCall, droneLetCmd, sexHoles, workTaken, workSeen, workBeg, droneOpenToBreed } });
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __work: { milkDue, seedDue, bottleSeed, milkStart, selfMilkStart, serveStart, breedStart, droneCall, droneLetCmd, sexHoles, workTaken, workSeen, workBeg, droneOpenToBreed } });

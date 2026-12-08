@@ -1201,7 +1201,7 @@
         tp.throatTrain = 0; setSize(t, "throat", sizeOf(t,"throat")+1, true); trained = true;
       }
     }
-    const room = Math.max(0, capacity(t) - heldTotal(tp));
+    const room = holdRoom(t, Math.max(0, capacity(t) - heldTotal(tp)));   // (a nugget on shift holds it all: 11e-nugget.js)
     const fullBefore = heldTotal(tp) / capacity(t);
     // a knot plugs 'em up tight: not a drop spills, however full they get
     const kept = knot || sealOpen ? load - gagged : Math.min(load - gagged, room), spilt = load - gagged - kept;   // (a knot, or their own seal: not a drop spills)
@@ -1419,7 +1419,7 @@
     const err = inseminateProblem(t, jar, hole);
     if (err) return err;
     const tp = prodOf(t);
-    const room = Math.max(0, capacity(t) - heldTotal(tp)), kept = Math.min(jar.ml, room);
+    const room = holdRoom(t, Math.max(0, capacity(t) - heldTotal(tp))), kept = Math.min(jar.ml, room);
     tp.held[hole] = (tp.held[hole]||0) + kept; tp.totals.received += kept; tp.lastStud = jar.stud;
     L.jars = L.jars.filter(j => j !== jar);
     // counted now; told as a scene (10g-scenes.js), with the news at the end if it took

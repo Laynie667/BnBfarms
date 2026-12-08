@@ -31,7 +31,9 @@
 import { LS, onAccount } from "./acct.js";
 import { BOT_MEMBER } from "./config.js";
 import { makeMsg } from "../../shared/protocol.js";
-import { DRONE_TYPES, DRONE_KINDS, droneOf, droneDepth, droneLine, unitName, uniformPieces, droneColour, maskRunning, isDroneMask } from "../../shared/drone.js";
+import { DRONE_TYPES, DRONE_KINDS, droneOf, droneDepth, droneLine, unitName, uniformPieces, droneColour, maskRunning, isDroneMask, teleporterFirst, NUGGET_CASE } from "../../shared/drone.js";
+import { nuggetTell, nuggetPose } from "./nuggetcut.js";
+import { commitLook } from "./look.js";
 import { useTag, readUseTag, hasUseTag, stripUseTag } from "../../shared/usetag.js";
 import { codeIn } from "../../shared/visor.js";
 import { wearOutfit, changeBack } from "./outfits.js";
@@ -168,6 +170,8 @@ function begin(o) {
   save(true);
   dress(o.w);
   glow();
+  // a nugget: elbows folded away behind its back, and the room told, so every Companion draws it without limbs (nuggetcut.js)
+  if (D.type === "nugget") setTimeout(() => { try { if (D && D.type === "nugget") { nuggetPose(true); nuggetTell(true); } } catch (e) { /* fine */ } }, 1500);
   idleAt = now + 90000; queue = []; lastLine = 0;
   say("on");
   toBotState();
@@ -181,17 +185,19 @@ function begin(o) {
 // the uniform: a proprietor's saved one for this kind, or the farm's starter; never over a drone visor they've got on
 function uniformData(type, unit, keep) {
   let saved = ""; try { saved = (JSON.parse(LS.getItem(UNI_KEY)) || {})[type] || ""; } catch (e) { saved = ""; }
+  const fam = (W.Player && W.Player.AssetFamily) || "Female3DCG", items = [];
+  const has = (g, n) => (typeof W.AssetGet === "function" ? !!W.AssetGet(fam, g, n) : true);   // (Echo's limb device on a nugget, if this game has it)
   try {
     if (saved && W.LZString) {
       const o = JSON.parse(W.LZString.decompressFromBase64(saved) || "null");
       if (o && Array.isArray(o.items) && o.items.length) {
         o.items = o.items.filter((it) => it && it.Group !== keep && !(keep && it.Name === "DroneMask"));
+        // (a proprietor's own nugget uniform: Echo's device always, and first, Dec 8)
+        if (type === "nugget") o.items = teleporterFirst(o.items, has).map((it) => (it.Color ? it : Object.assign({}, it, { Color: droneColour(typeof W.AssetGet === "function" ? W.AssetGet(fam, it.Group, it.Name) : null, type, false) })));
         return W.LZString.compressToBase64(JSON.stringify(o));
       }
     }
   } catch (e) { /* the starter, then */ }
-  const fam = (W.Player && W.Player.AssetFamily) || "Female3DCG", items = [];
-  const has = (g, n) => (typeof W.AssetGet === "function" ? !!W.AssetGet(fam, g, n) : true);   // (Echo's limb device on a nugget, if this game has it)
   for (const p of uniformPieces(type, unit, has)) {
     if (p.mask && keep) continue;
     if (p.Group === keep) continue;
@@ -208,6 +214,41 @@ function dress(w, again) {
   let r; try { r = wearOutfit(data, D.hard ? droneKeys() : [], again ? { noBackup: true } : { backupKey: BACKUP }); } catch (e) { r = { ok: false, why: e.message }; }
   if (r && r.ok) { D.dressed = true; save(true); } else if (!again) tell("🤖 The uniform wouldn't go on: " + ((r && r.why) || "the game said no") + ". The program runs all the same.");
   fixMask();
+}
+// ── the nugget's display case (Dec 8; Laynie: "if the teleporter goes on first, that would be good"): the farm says when
+// it's at its post. The game's display case, closed over it (Echo's device is on already: the case blocks the device's spot
+// but not the other way round, so the game keeps both). Locked like the uniform in hardcore. It comes off with the uniform:
+// its spot goes on the change-back list, and whatever was there before comes back. ──
+const CASE_GROUP = "ItemDevices";
+const caseWorn = () => (W.Player && W.Player.Appearance || []).find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP && it.Asset.Name === NUGGET_CASE) || null;
+function caseOn() {
+  if (!D || D.type !== "nugget" || !W.Player || caseWorn()) return false;
+  const fam = W.Player.AssetFamily || "Female3DCG", A = typeof W.AssetGet === "function" ? W.AssetGet(fam, CASE_GROUP, NUGGET_CASE) : null;
+  if (!A) return false;
+  const there = W.Player.Appearance.find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP);
+  if (there && there.Property && there.Property.LockedBy) return false;   // (somebody else's, locked on: it stays)
+  try {
+    const bk = JSON.parse(LS.getItem(BACKUP));
+    if (bk && Array.isArray(bk.bundle)) { const gs = new Set(bk.added || []); gs.add(CASE_GROUP); bk.added = [...gs]; LS.setItem(BACKUP, JSON.stringify(bk)); }
+  } catch (e) { /* no change-back copy: it still comes off at the end, below */ }
+  const prop = {};
+  const keys = D.hard ? droneKeys() : [];
+  if (keys.length) Object.assign(prop, { Effect: ["Lock"], LockedBy: "HighSecurityPadlock", LockMemberNumber: me(), MemberNumberListKeys: keys.join(",") });
+  const next = W.ServerAppearanceBundle(W.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
+  next.push({ Group: CASE_GROUP, Name: NUGGET_CASE, Color: "Default", Property: prop });
+  try { commitLook(next); } catch (e) { console.warn("[Farmhand Companion] nugget case:", e); return false; }
+  D.cased = true; save(true);
+  return true;
+}
+function caseOff() {
+  if (!W.Player) return false;
+  const it = caseWorn(); if (!it) { if (D) D.cased = false; return false; }
+  const pr = it.Property || {};
+  if (pr.LockedBy && !(pr.LockedBy === "HighSecurityPadlock" && pr.LockMemberNumber === me())) return false;   // (locked by somebody else: theirs to open)
+  const next = W.ServerAppearanceBundle(W.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
+  try { commitLook(next); } catch (e) { console.warn("[Farmhand Companion] nugget case off:", e); return false; }
+  if (D) { D.cased = false; save(true); say("case.out", {}, true); }   // (still on shift: taken off its post. Clockin' off says its own line)
+  return true;
 }
 // a proprietor's saved uniform for a kind, from the farm (kept here for next time)
 export function droneUniform(type, data) {
@@ -333,6 +374,7 @@ function tick() {
     else if (D.seen || now - D.since > 20000) { end(D.seen ? "visor" : "nomask"); return; }
     if (queue.length && now - lastLine >= GAP_MS) post(queue.shift());
     else if (!D.busy && now >= idleAt && inRoom()) { say("idle"); idleAt = now + rand(IDLE_MIN); }
+    if (D.type === "nugget" && now - (D.posedAt || 0) > 20000) { D.posedAt = now; try { nuggetPose(true); } catch (e) { /* fine */ } }   // (no arms to put anywhere else)
     save();
     hud();
   } catch (e) { console.warn("[Farmhand Companion] drone tick:", e); }
@@ -354,6 +396,10 @@ function end(why, by) {
     const it = maskOn();
     if (was.mask && it && it.Asset.Group.Name === was.mask.group) { const r = (it.Property && it.Property.TypeRecord) || {}; setRec(it, Object.assign({}, r, { g: was.mask.g, e: was.mask.e }), it.Property && typeof it.Property.Text === "string" ? it.Property.Text : undefined); }
   } catch (e) { /* fine */ }
+  if (was.type === "nugget") {   // out of the case, arms back at their sides, and the room told it's whole again
+    try { caseOff(); } catch (e) { console.warn("[Farmhand Companion] nugget case off:", e); }
+    try { nuggetTell(false); nuggetPose(false); } catch (e) { /* fine */ }
+  }
   if (was.dressed) { try { changeBack({ backupKey: BACKUP, farmLocks: true }); } catch (e) { console.warn("[Farmhand Companion] drone uniform off:", e); } }
   last = keyOf(droneWorn());   // (a visor still on them, locked by somebody else, doesn't start it again till it's put on fresh)
   const mins = Math.max(1, Math.round((Date.now() - was.since) / 60000));
@@ -390,6 +436,7 @@ export function onDroneMsg(m) {
   if (m.do === "busy" && D) { D.busy = !!m.on; if (!m.on) idleAt = Date.now() + rand(IDLE_MIN); return; }
   if (m.do === "end" && D) { end("released", String(m.by || "the farm").slice(0, 40)); return; }
   if (m.do === "uniform") { droneUniform(String(m.kind || ""), m.data ? String(m.data) : ""); return; }
+  if (m.do === "case" && D) { if (m.on) caseOn(); else caseOff(); return; }   // the nugget at its post, or off it (step 4)
   if (m.do === "ask") { toBotState(); return; }
 }
 export function droneCommand(args) {
@@ -471,12 +518,12 @@ export function droneCards(pc) {
         muted("Your clothes come off and the uniform goes on (kept on this computer, so they come back after). The farm girl gives you work on the farm; anywhere else you stand and talk like a drone."))),
     card(title("🤖 What the drones may do to you"),
       muted("Without bein' asked. Your limits and your own switches (milkable, breedable, Fertile) still decide."),
-      letRow("milk", "Milk me when I'm over 40% full", "A milkin' drone walks over and milks you down by hand, counted to you like the stall. Walk off and it stops."),
-      letRow("service", "See to me when I'm in heat or worked up", "A sex drone comes over and services you."),
+      letRow("milk", "Milk me when I'm over 40% full", "A milkin' drone walks over and milks you down by hand, counted to you like the stall; a cock's milked dry into a jar for the farm (your ?milkable seed switch decides that). Walk off and it stops."),
+      letRow("service", "See to me when I'm in heat or worked up", "A sex drone comes over and services you; a cock's load ends up in a jar for the farm."),
       letRow("breed", "Breed me when I'm in heat", "A breedin' drone with a cock comes and breeds you, through the farm's own breedin': your rights, Sire's Claim and Fertile switch decide."),
       h("div", { style: { marginTop: "6px" } }, btn("Call a sex drone", () => pc.send && pc.send("drone call")),
         muted(" The nearest free one comes and serves you. ?drone call mouth, pussy or ass picks which.")),
-      muted("A sex, breedin' or nugget drone on shift says yes to bein' bred; its own breedable switch and limits still decide.")),
+      muted("A sex, breedin' or nugget drone on shift says yes to bein' bred; its own breedable switch and limits still decide. A nugget on display can be read: ?drone look.")),
     card(title("🤖 The kinds"), kindRows,
       muted("A drone visor picks the kind: the Visor maker's 🤖 Drone visor, or the smooth latex mask's own name, its text (\"PONY 04\": the word's the kind, the number's the unit) or its look (a padlock or big X with the total hood and blind lenses: nugget; hearts, fishnet or an open mouth: sex; a scarab or circles: breedin'; a hexagon: milkin'; anything else: chores)."),
       proprietor ? h("div", { style: { marginTop: "6px" } }, muted("Proprietors: wear a uniform the way you want it, then save it as a kind's:"),

@@ -1,7 +1,7 @@
 // THE DRONE PROGRAM ON THE DRONE'S OWN COMPUTER (Dec 8, extension/src/drone.js). Laynie: "if it is placed by a keyholder,
 // it starts as soon as its on", "a recap could be nice, but opt in and off by default", the hardcore option, the safeword
 // always; and the uniforms she picked in the studio (latex gloves, Mistress boots, the heavy corset without garters, lips
-// on the mask, each kind its own colours and eyes, the nugget in Echo's limb device or the collar cuffs without it).
+// on the mask, each kind its own colours and eyes, the nugget in Echo's limb device or an armbinder and binders without it; step 4: the case and the limb cut).
 const path = require('path'), os = require('os'), fs = require('fs');
 const { JSDOM } = require('jsdom');
 const out = (...a) => process.stdout.write(a.join(' ') + '\n');
@@ -46,12 +46,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // ── the drone module, bundled ──
   const esbuild = require('esbuild'), entry = path.join(os.tmpdir(), 'fh-drone-entry-' + process.pid + '.js'), tmp = path.join(os.tmpdir(), 'fh-drone-' + process.pid + '.cjs');
   const src = (f) => JSON.stringify(path.join(__dirname, '../', f).replace(/\\/g, '/'));
-  fs.writeFileSync(entry, 'export * from ' + src('extension/src/drone.js') + ';\nexport * as Shared from ' + src('shared/drone.js') + ';\nexport * as Tag from ' + src('shared/usetag.js') + ';\n');
+  fs.writeFileSync(entry, 'export * from ' + src('extension/src/drone.js') + ';\nexport * as Shared from ' + src('shared/drone.js') + ';\nexport * as Tag from ' + src('shared/usetag.js') + ';\nexport * as Cut from ' + src('extension/src/nuggetcut.js') + ';\n');
+  W.PoseSetActive = (C, pose) => { C.ActivePose = [pose]; };
   await esbuild.build({ entryPoints: [entry], bundle: true, format: 'cjs', outfile: tmp, logLevel: 'silent', define: { __FARMHAND_VERSION__: '"0.101.0"' } });
   const Dr = require(tmp), S = Dr.Shared, Tag = Dr.Tag, T = S.DRONE_TYPES;
   const prefs = {}; const hooks = {}; let botHere = true;
   Dr.initDrone({ toBot: (t, m) => toBot.push([t, copy(m)]), toChat: (t) => chats.push(t), add: (t) => panel.push(t), prefs: () => prefs, botHere: () => botHere,
     mod: { hookFunction: (name, pri, fn) => { hooks[name] = fn; } }, props: () => [221397] });
+  const Cut = Dr.Cut, cutHooks = {};   // (the limb cut, started as index.js does: step 4)
+  Cut.initNuggetCut({ hookFunction: (name, pri, fn) => { cutHooks[name] = fn; } }, () => !!(Dr.droneNow() && Dr.droneNow().type === 'nugget'));
   const said = (re) => chats.some((x) => re.test(x));
   const emotes = () => sent.filter(([e, d]) => e === 'ChatRoomChat' && d.Type === 'Emote');
   const worn = (g) => W.Player.Appearance.find((it) => it.Asset.Group.Name === g) || null;
@@ -230,15 +233,53 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // ── 13. the nugget: Echo's limb device if the game has it, the collar cuffs and binders if not ──
   echoHere = false; Dr.droneOn('nugget');
-  ok(worn('ItemArms') && worn('ItemArms').Asset.Name === 'CollarCuffs' && worn('ItemLegs') && worn('ItemLegs').Asset.Name === 'SeamlessLegBinder' && worn('ItemHands') && worn('ItemHands').Asset.Name === 'FuturisticMittens' && !worn('ItemAddon'),
-    'a nugget without Echo\'s add-on: collar cuffs, the leg binder, mittens');
+  ok(worn('ItemArms') && worn('ItemArms').Asset.Name === 'FuturisticArmbinder' && worn('ItemLegs') && worn('ItemLegs').Asset.Name === 'SeamlessLegBinder' && worn('ItemHands') && worn('ItemHands').Asset.Name === 'FuturisticMittens' && !worn('ItemAddon'),
+    'a nugget without Echo\'s add-on: an armbinder (step 4: the cuffs posed its forearms where they show), the leg binder, mittens');
   ok(worn('ItemHead').Property.TypeRecord.s === 0 && worn('ItemHead').Property.TypeRecord.e === 4 && worn('ItemHead').Property.TypeRecord.m === 1, '...its mask blind, dot-hole eyes, the open mouth');
   Dr.droneOff(); takeMask(); reset();
   echoHere = true; Dr.droneOn('nugget');
   const limbs = worn('ItemAddon');
   ok(limbs && limbs.Asset.Name === ECHO && limbs.Color[0] === T.nugget.trim && limbs.Color[1] === 'Default' && !worn('ItemLegs') && !worn('ItemBoots') && !worn('ItemFeet') && !worn('ItemHands') && !worn('Gloves') && !worn('Shoes') && !worn('ItemArms'),
     'with Echo\'s add-on: the limb teleporter (its rings glowin\', chains as drawn), and nothin\' on the limbs it takes away');
-  Dr.droneOff(); takeMask(); reset();
+  const order = W.Player.Appearance.map((it) => it.Asset.Group.Name);
+  ok(order.indexOf('ItemAddon') >= 0 && order.indexOf('ItemAddon') < order.indexOf('Suit') && order.indexOf('ItemAddon') < order.indexOf('ItemHead'), 'step 4: the teleporter goes on first, ahead of the rest of the uniform');
+  // the case, when the farm says it's at its post
+  Dr.onDroneMsg({ from: 999, type: 'drone', do: 'case', on: true });
+  ok(!worn('ItemDevices'), 'a stranger can\'t shut it in a case');
+  Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'case', on: true });
+  const cs = worn('ItemDevices');
+  ok(cs && cs.Asset.Name === S.NUGGET_CASE && cs.Color === 'Default' && worn('ItemAddon') && worn('ItemAddon').Asset.Name === ECHO && Dr.droneState().cased, 'the farm says it\'s at its post: the display case closes over it, the teleporter still on underneath');
+  ok(!(cs.Property && cs.Property.LockedBy), '...an ordinary shift locks nothin\'');
+  const em0 = emotes().length;
+  Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'case', on: false });
+  ok(!worn('ItemDevices') && !Dr.droneState().cased && emotes().length > em0, 'off its post: out of the case, and it says so');
+  Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'case', on: true });
+  ok(worn('ItemDevices'), 'back in the case');
+  // its own pose, and the room told it's a nugget
+  await wait(1800);
+  ok(Array.isArray(W.Player.ActivePose) && W.Player.ActivePose.includes(S.NUGGET_POSE) && sent.some(([e, d]) => e === 'ChatRoomCharacterPoseUpdate' && d.Pose.includes(S.NUGGET_POSE)), 'its elbows folded together behind it, and the room shown the pose');
+  ok(sent.some(([e, d]) => e === 'ChatRoomChat' && d.Dictionary && d.Dictionary.type === 'nug' && d.Dictionary.on === true), '...and the room\'s Companions told it\'s a nugget');
+  Dr.droneOff();
+  ok(!worn('ItemDevices') && !worn('ItemAddon') && W.Player.ActivePose.includes('BaseUpper') && sent.some(([e, d]) => e === 'ChatRoomChat' && d.Dictionary && d.Dictionary.type === 'nug' && d.Dictionary.on === false), 'clocked off: out of the case and the device, arms back at its sides, the room told');
+  takeMask(); reset();
+
+  // ── 13b. no limbs on anybody's screen (nuggetcut.js) ──
+  const nugC = { MemberNumber: 777, Appearance: [] };
+  ok(!Cut.nuggetOf(nugC), 'somebody nobody\'s said is a nugget: drawn as they are');
+  Cut.onNugMsg({ from: 777, type: 'nug', on: true });
+  ok(Cut.nuggetOf(nugC), 'their Companion says they\'re a nugget on shift: drawn without limbs here');
+  ok(!Cut.nuggetOf({ MemberNumber: 777, Appearance: [{ Asset: { Name: ECHO, Group: { Name: 'ItemAddon' } } }] }), '...unless this game draws Echo\'s device on them: Echo\'s mod takes them');
+  const lay = (g, n) => ({ Name: n, Asset: { Group: { Name: g } } });
+  nugC.AppearanceLayers = [lay('BodyUpper', 'Base'), lay('ArmsLeft', 'Base'), lay('HandsRight', 'Base'), lay('Suit', 'Base'), lay('Cloth', 'Sleeves'), lay('Shoes', 'Base'), lay('HairFront', 'Base'), lay('ItemDevices', 'Glass')];
+  let drawn = null;
+  cutHooks.CommonDrawAppearanceBuild([nugC], (args) => { drawn = args[0].AppearanceLayers.map((L) => L.Asset.Group.Name + ':' + L.Name + (L.GroupAlpha ? '/cut' : '')); });
+  ok(drawn && drawn.join() === 'BodyUpper:Base/cut,Suit:Base/cut,HairFront:Base,ItemDevices:Glass', 'drawn: no arms, hands, sleeves or shoes; the body and suit cut at the thighs; hair and the case whole (' + (drawn || []).join(' ') + ')');
+  ok(nugC.AppearanceLayers.length === 8 && !nugC.AppearanceLayers[0].GroupAlpha, '...and their real layers are left as they were');
+  Cut.onNugMsg({ from: 777, type: 'nug', on: false });
+  ok(!Cut.nuggetOf(nugC), 'off shift: drawn whole again');
+  Cut.onNugMsg({ from: 777, type: 'nug', on: true }); W.Player.MemberNumber = BOT;
+  ok(!Cut.nuggetOf(nugC), 'the farm girl\'s own screen draws nobody cut');
+  W.Player.MemberNumber = 500; Cut.onNugMsg({ from: 777, type: 'nug', on: false });
 
   // ── 14. the farm girl's own account never runs it, and Settings ──
   ok(Dr.droneHello() === undefined, 'off shift: hello says nothin\'');

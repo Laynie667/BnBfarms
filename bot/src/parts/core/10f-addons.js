@@ -42,6 +42,11 @@
     if (hook === "safe") try { dpSafe(args[0]); } catch(e){ warn("drone path safe:", e); }   // no inspection or correction goes on (11h-drone-path.js)
     for (const a of ADDONS.values()) if (a.on && typeof a.on[hook] === "function" && a.enabled !== false) addonCall(a, hook, a.on[hook], ...args);
   }
+  // ask the add-ons somethin': the first that answers (anythin' but nothin') has it (batch 4: a drone's quiet stretch)
+  function addonsAsk(hook, ...args){
+    for (const a of ADDONS.values()) if (a.on && typeof a.on[hook] === "function" && a.enabled !== false){ const r = addonCall(a, hook, a.on[hook], ...args); if (r) return r; }
+    return null;
+  }
 
   // where somebody's standin', and what's there
   function posOf(mn){ const C = charFor(mn); return C && C.MapData && C.MapData.Pos ? { X:C.MapData.Pos.X, Y:C.MapData.Pos.Y } : null; }
@@ -242,6 +247,9 @@
       // (and a drone's protocols the same way: 11h-drone-path.js, Dec 9)
       trainSecond: (mn) => trainSecondCount(mn) + dpSecondCount(mn),
       trainPlant: (mn, level) => { const a = trainPlant(mn, level); try { dpPlant(mn, level); } catch(e){ warn("drone path plant:", e); } return a; },
+      // (batch 4) a drone on shift: { kind, label, unit: "Unit 04", rank } or null · its program's session is over (11h-drone-path.js)
+      drone: (mn) => { const d = state.drones && state.drones.get(mn); return d ? { kind: d.type, label: DRONE_TYPES[d.type].label, unit: droneUnitName(d.unit), rank: dpRank(mn, d.type) } : null; },
+      droneDone: (mn) => { try { dpProgDone(mn); } catch(e){ warn("drone program done:", e); } },
       hypnoState: (mn) => { const s = state.hypnoState && state.hypnoState.get(mn); return s ? Object.assign({}, s) : null; },
       lscgPlant: (mn, list, removed, ver) => lscgCommand(mn, "set-suggestions", [{ name: "suggestions", value: list || [] }, { name: "removed", value: removed || [] }], ver),
       // part 2 (the farm's pull): minutes since they last said or did anything here, and whether somethin' has them

@@ -36,6 +36,7 @@
    Senior unit up every answer in an inspection has to be in protocol: "this unit", never I, me or my. From Model unit up,
    with Designation gone second nature, the unit number reaches it off shift on the farm: give in, or fight it.
 */
+import { freshPick } from "./drone.js";
 
 export const RANKS = ["Trainee unit", "Unit", "Senior unit", "Model unit", "Perfect unit", "Empty unit"];
 // what each rank needs (the first has nothin' to make); hours on shift as that kind, work as that kind, inspections passed
@@ -210,11 +211,12 @@ export const startDepth = (rank) => START_DEPTH[Math.max(0, Math.min(5, rank | 0
 // %n their name, %u the unit, %r the rank, %f the kind, %t whoever said the number
 export const PATH_LINES = {
   // a new rank, the farm noticin' (an emote about them)
+  // (every one names them, %n: a line about somebody goes out by their own Companion only if it says who, 07-send.js emote)
   rank: [
     "The farm logs it: %u, %n, is a %r now. The visor's glow shifts a shade deeper.",
     "%n's file gets a new line: %r, %f. Nobody asks %n what %n thinks of that.",
-    "A new rank goes on the board by %u's number: %r.",
-    "%u has been promoted to %r. The farm's ledger says so, and the farm's ledger is never wrong.",
+    "A new rank goes on the board by %u's number: %r. Under it, smaller every time, the name %n used to answer to.",
+    "%u, filed once as %n, has been promoted to %r. The farm's ledger says so, and the farm's ledger is never wrong.",
   ],
   // the unit number, off shift, givin' in: their body answers (their own emote, by their Companion)
   trigger3: [
@@ -241,11 +243,15 @@ export const PATH_LINES = {
     "%n folds into attention like a coat put back on its hook. \"This unit is %u.\" The voice is smooth, polite, and completely empty.",
   ],
 };
+// (Dec 9: the farm remembers what it said lately, like the drones do: shared/drone.js freshPick. A test's own rnd picks
+// straight from the pool, so it can walk every line.)
+const PATH_SAID = new Set();
 export function pathLine(key, vars, rnd) {
-  const pool = PATH_LINES[key] || [], r = typeof rnd === "function" ? rnd : Math.random;
+  const pool = PATH_LINES[key] || [];
   if (!pool.length) return "";
   const v = vars || {};
-  return pool[Math.floor(r() * pool.length)].replace(/%([nurftc])/g, (_, k) => String(v[k] != null ? v[k] : ""));
+  const line = typeof rnd === "function" ? pool[Math.floor(rnd() * pool.length)] : freshPick(pool, PATH_SAID);
+  return line.replace(/%([nurftc])/g, (_, k) => String(v[k] != null ? v[k] : ""));
 }
 export const triggerKey = (rank) => "trigger" + Math.max(3, Math.min(5, rank | 0));
 // a protocol's hint for the drone at the keyboard (%u their unit)

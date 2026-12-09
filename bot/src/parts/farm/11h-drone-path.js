@@ -405,8 +405,20 @@
     for (const c of (W.ChatRoomCharacter || [])){
       const mn = c && c.MemberNumber; if (!mn || mn === sender || mn === CFG.BOT_MEMBER) continue;
       const p = dpOf(mn); if (!p || !p.unit || !p.kind) continue;
-      if (DPATH.unitCalled(text, p.unit)) dpTrigger(mn, sender, p, now);
+      if (!DPATH.unitCalled(text, p.unit)) continue;
+      if (onShiftDrone(mn)) dpStandbyHeard(mn, sender, p, now);
+      else dpTrigger(mn, sender, p, now);
     }
+  }
+  // (batch 4) on shift, its number said by one of its keyholders or a proprietor: its own screen goes to STANDBY (its
+  // Companion hears that for itself, dronescene.js) and the farm counts it as Standby practice, once every ten minutes
+  function dpStandbyHeard(mn, by, p, now){
+    const d = dronesNow().get(mn); if (!d) return;
+    if (!(isProprietor(by) || canReleaseDrone(by, mn))) return;
+    if (now - (p.sbyAt || 0) < 10 * 60000) return;
+    p.sbyAt = now;
+    dpAdd(mn, d.type, ["standby", "designation"], 0.6);
+    saveLedger();
   }
   // → why not, or "" when it can
   function dpTriggerWhy(mn, p, now){
@@ -442,6 +454,37 @@
       dpRankCheck(mn, p.kind);
     }
     saveLedger();
+  }
+
+  // ── a quiet stretch: the program loads a session at its post (batch 4) ──
+  // Laynie's plan: "The farm runs one at the post on a quiet stretch of a shift". No job for a few minutes, standin' at its
+  // post (a nugget: in its case), a while into the shift, and not again for most of an hour: the farm asks the
+  // Conditioning add-on, which runs the drone set (shared/trance-drone.js) if their hypno's on, they're not restin' after
+  // the last one and their own switches let it (10uj-echs.js hypnoHold "drone"). While it runs: no new job, and its
+  // Companion's mouth stays shut (busy, "program": its screen says the program's loadin').
+  const DP_QUIET = { IDLE_MIN: 3, SHIFT_MIN: 15, EVERY_MIN: [45, 75], MAX_MS: 18 * 60000 };
+  function dpQuiet(d, now){
+    if (d.prog){
+      if (now < d.prog.until) return true;
+      dpProgDone(d.mn); return false;
+    }
+    d.quietAt = d.quietAt || now;
+    if (now - d.quietAt < DP_QUIET.IDLE_MIN * 60000 || now - (d.since || now) < DP_QUIET.SHIFT_MIN * 60000 || now < (d.progNext || 0)) return false;
+    if (!hasCompanion(d.mn) || quietNow(d.mn) || hypnoResting(d.mn) || hypnoHold(d.mn, "drone")) return false;
+    if (d.type === "nugget" ? !d.cased : !droneAtPost(d.mn, d.post || dronePostOf(d.type))) return false;
+    d.progNext = now + droneRand(DP_QUIET.EVERY_MIN);   // (taken up or not: not asked again for a while)
+    const r = addonsAsk("droneQuiet", d.mn, { kind: d.type, label: DRONE_TYPES[d.type].label, unit: droneUnitName(d.unit), rank: dpRank(d.mn, d.type) });
+    if (!r) return false;
+    d.prog = { at: now, until: now + Math.min(DP_QUIET.MAX_MS, Math.max(2 * 60000, (Number(r.ms) || 0) + 90000)) };
+    droneBusy(d.mn, true, "program");
+    audit(d.mn, "DRONE_PROGRAM", droneUnitName(d.unit)+" "+String(r.level || ""));
+    return true;
+  }
+  // its session's over (Conditioning says so, or it ran too long): back to work
+  function dpProgDone(mn){
+    const d = dronesNow().get(mn); if (!d || !d.prog) return;
+    d.prog = null; d.quietAt = Date.now();
+    droneBusy(mn, false, "program");
   }
 
   // ── hypno sinks it (Conditioning, through the add-on api: trainPlant) ──
@@ -508,4 +551,4 @@
         (s.kinds.length > 1 ? "\nOther kinds: "+s.kinds.filter(x => x.k !== s.kind).map(x => x.label+" "+x.rankName).join(", ")+"." : "")+
         (s.owed ? "\nOwed: "+s.owed+" stroke"+(s.owed === 1 ? "" : "s")+"." : "")+(s.trigger ? "\nIts number reaches it off shift." : "") : ""));
   }
-  if (W.__FARMHAND_TEST__) W.__dpath = { dpOf, dpKind, dpVal, dpSetVal, dpStats, dpRank, dpRankCheck, dpTick, dpWork, dpFind, dpArgs, inspectStart, inspectStep, inspectEnd, correctStart, correctStep, correctEnd, dpStroke, dpHeard, dpTrigger, dpTriggerWhy, dpFired, dpPlant, dpSecondCount, dpFadeTick, dpState, dpSafe };
+  if (W.__FARMHAND_TEST__) W.__dpath = { dpOf, dpKind, dpVal, dpSetVal, dpStats, dpRank, dpRankCheck, dpTick, dpWork, dpFind, dpArgs, inspectStart, inspectStep, inspectEnd, correctStart, correctStep, correctEnd, dpStroke, dpHeard, dpTrigger, dpTriggerWhy, dpFired, dpPlant, dpSecondCount, dpFadeTick, dpState, dpSafe, dpQuiet, dpProgDone, dpStandbyHeard, DP_QUIET };

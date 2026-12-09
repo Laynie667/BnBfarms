@@ -22,6 +22,8 @@
         an open mouth (onahole, fleshlight) a sex drone; a scarab or circles breeding; a hexagon milking; anything else chores
    droneOf(item, tuning, mn) → { type, unit, from } or null when it isn't a drone visor at all.
 */
+import { MORE_TEXT_A } from "./drone-more.js";    // more of their lines (Dec 9, batch 4)
+import { MORE_TEXT_B } from "./drone-more2.js";
 
 // the kinds: what they're called, the word on their mask, their latex and their glow, and where on the map they stand when
 // idle. (Laynie, Dec 8: "we can color the latex in different colors, per type with color conscious accents that
@@ -444,17 +446,39 @@ export const DRONE_LINES = {
     ],
   },
 };
-// a line for a kind: idle lines by how deep they are, everything else by its key (the kind's own, then every kind's).
-// recent: a Set of lines said lately, so the same one doesn't come twice in a row; vars fill %n %u %t %k %z
+// a line for a kind: idle lines by how deep they are (the kind's own and every drone's, shared/drone-more.js),
+// everything else by its key (the kind's own, then every kind's). recent: what's been said lately (freshPick); vars fill
+// %n %u %t %k %z %c %a %m %f %r
 export function droneLine(type, key, depth, vars, recent, rnd) {
   const T = DRONE_LINES[type] || DRONE_LINES.labour, r = typeof rnd === "function" ? rnd : Math.random;
-  let pool = key === "idle" ? (T.idle || DRONE_LINES.labour.idle)[Math.max(0, Math.min(3, depth | 0))] : T[key] || DRONE_LINES._[key] || DRONE_LINES.labour[key];
+  let pool;
+  if (key === "idle") { const d = Math.max(0, Math.min(3, depth | 0)); pool = (T.idle || DRONE_LINES.labour.idle)[d].concat((DRONE_LINES._.idle || [])[d] || []); }
+  else pool = T[key] || DRONE_LINES._[key] || DRONE_LINES.labour[key];
   if (!Array.isArray(pool) || !pool.length) return "";
-  const fresh = recent ? pool.filter((l) => !recent.has(l)) : pool;
-  const line = (fresh.length ? fresh : pool)[Math.floor(r() * (fresh.length ? fresh : pool).length)];
-  if (recent) { recent.add(line); if (recent.size > 40) recent.delete(recent.values().next().value); }
+  const line = freshPick(pool, recent, r);
   const v = vars || {};
   return line.replace(/%([nutkzcamfr])/g, (_, k) => String(v[k] != null ? v[k] : k === "u" ? "Unit 00" : k === "a" ? "animal" : ""));
+}
+// LINES THAT DON'T COME ROUND AGAIN TOO SOON (Dec 9, Laynie: "make sure the drones lines dont repeat themselves too
+// much"). recent remembers the last RECENT_MAX lines said (by a short name for each; the Companion keeps it across
+// reloads and shifts). A line not said lately first; when every line in the pool has been, one from the half said longest
+// ago, so a line never comes back till at least half the others have had their turn, and never in the same order twice.
+export const RECENT_MAX = 400;
+export const lineId = (l) => { let h = 5381; const s = String(l); for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+export function freshPick(pool, recent, rnd) {
+  const r = typeof rnd === "function" ? rnd : Math.random;
+  if (!recent || typeof recent.has !== "function") return pool[Math.floor(r() * pool.length)];
+  const ids = pool.map(lineId), fresh = pool.filter((l, i) => !recent.has(ids[i]));
+  let line;
+  if (fresh.length) line = fresh[Math.floor(r() * fresh.length)];
+  else {
+    const at = new Map(); let n = 0; for (const id of recent) at.set(id, n++);
+    const old = pool.map((l, i) => [l, at.has(ids[i]) ? at.get(ids[i]) : -1]).sort((a, b) => a[1] - b[1]).slice(0, Math.max(1, Math.ceil(pool.length / 2)));
+    line = old[Math.floor(r() * old.length)][0];
+  }
+  const id = lineId(line); recent.delete(id); recent.add(id);
+  while (recent.size > RECENT_MAX) recent.delete(recent.values().next().value);
+  return line;
 }
 
 /* ── TRAINERS AT WORK (Dec 8, step 2: shared/training.js) ──
@@ -1391,7 +1415,7 @@ const PATH_DRONE = {
     ],
     "cor.count": [
       "\"%k. This unit thanks you.\"",
-      "\"%k.\" A breath. \"Thank you.\"",
+      "\"%k.\" A breath. \"Thank you. This unit heard it.\"",
       "\"%k. Thank you. This unit is bein' corrected.\"",
       "\"%k.\" The visor flickers with it. \"This unit thanks you.\"",
     ],
@@ -1530,3 +1554,24 @@ const PATH_DRONE = {
   },
 };
 for (const k of Object.keys(PATH_DRONE)) Object.assign(DRONE_LINES[k], PATH_DRONE[k]);
+
+// ── MORE OF THEM (Dec 9, batch 4: shared/drone-more.js, drone-more2.js) ──
+// Added onto the pools above, in place (a free-use drone's use pools are the sex drone's own: one push, both have it).
+// Returns how many lines it added (tests).
+export function droneMore(text) {
+  let kind = "", key = "", depth = -1, n = 0;
+  for (const raw of String(text || "").split(/\r?\n/)) {
+    const s = raw.trim();
+    if (!s) continue;
+    const h = /^==\s+(\S+)\s+(\S+)(?:\s+(\d))?\s*$/.exec(s);
+    if (h) { kind = h[1]; key = h[2]; depth = h[3] != null ? Number(h[3]) : -1; continue; }
+    if (!kind || !key) continue;
+    const T = DRONE_LINES[kind] || (DRONE_LINES[kind] = {});
+    let pool;
+    if (key === "idle") { T.idle = T.idle || [[], [], [], []]; pool = T.idle[Math.max(0, Math.min(3, depth))]; }
+    else pool = T[key] || (T[key] = []);
+    if (!pool.includes(s)) { pool.push(s); n++; }
+  }
+  return n;
+}
+export const MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B);

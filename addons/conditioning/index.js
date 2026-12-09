@@ -54,6 +54,7 @@ import { connect, pick, between, fill, fitting, untag, bodyOf, gearOf, fits as f
 import { SPECIES_MORE, MALE, UDDER_KINDS, SCRIPT_MORE, GEAR_SUGGEST } from "./more-lines.js";
 import { parseLibrary, planSession, sessionSteps, lscgSuggestion, farmCompulsion, fillIn, slug, stepName, fits as blockFits, WHEN, KEEP_MS, HANG_CAP_S, LEVELS as LIB_LEVELS } from "../../shared/trance-script.js";
 import { STARTER } from "../../shared/trance-starter.js";
+import { droneBlocks, droneSpecies } from "../../shared/trance-drone.js";   // the drone set (Dec 9, batch 4)
 import { codeOk, normTuning, visorSugg } from "../../shared/visor.js";
 
 // words for each species; anything unknown uses "default"
@@ -247,10 +248,13 @@ const tonesOf = (mn) => { const r = api.rec(mn) || {}; return [].concat(r.praise
 const lowOf = (mn) => (me(mn).low === "fours" ? "fours" : "kneel");
 // the fill-ins a library line can use
 function wordsFor(mn) {
-  const w = words(mn), lead = api.herdLeaderOf ? api.herdLeaderOf(mn) : null;
+  const w = words(mn), lead = api.herdLeaderOf ? api.herdLeaderOf(mn) : null, dr = droneOn(mn);
   return { name: api.name(mn), animal: w.a, sound: w.s, body: w.p, pet: petName(mn), act: w.act, pose: w.pose, paws: w.paws || "paws",
-    low: lowOf(mn) === "fours" ? "on all fours" : "on your knees", herd: lead && lead !== mn ? api.name(lead) : "the farm", a: w.a, s: w.s, p: w.p };
+    low: lowOf(mn) === "fours" ? "on all fours" : "on your knees", herd: lead && lead !== mn ? api.name(lead) : "the farm", a: w.a, s: w.s, p: w.p,
+    unit: dr ? dr.unit : "unit", kind: dr ? String(dr.label || "drone").toLowerCase() : "drone" };   // ({unit} {kind}: the drone set's, batch 4)
 }
+// a drone on shift (the bot knows: its Companion's drone duty): { kind, label, unit, rank } or null
+const droneOn = (mn) => { const r = running.get(mn); if (r && r.drone) return r.drone; try { return api.drone ? api.drone(mn) : null; } catch (e) { return null; } };
 const sayLib = (mn, line) => fillIn(untag(line), wordsFor(mn)).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
 function tellOnce(mn, key, text) {
   const x = me(mn), day = new Date().toISOString().slice(0, 10); x.told = x.told || {};
@@ -537,7 +541,10 @@ if (typeof window !== "undefined" && window.__FARMHAND_TEST__) window.__condPull
 function start(by, mn, level, own, echs, opts) {
   opts = opts || {};
   if (echs) { running.set(mn, { by, level, lines: scriptFor(level, mn, own, echs), i: 0, echs: true }); step(mn); return; }   // through ECHS: as before
-  const plan = planSession(lib().blocks, { level, species: speciesKey(mn), wears: wearsOf(mn), tone: tonesOf(mn) }, { name: opts.session });
+  // a drone on shift gets the drone set and nothin' else (shared/trance-drone.js): Drone Quiet Stretch unless one's named
+  const dr = opts.drone || droneOn(mn);
+  const plan = dr ? planSession(droneBlocks(lib().blocks), { level, species: droneSpecies(dr.kind), wears: wearsOf(mn), tone: tonesOf(mn) }, { name: opts.session || "Drone Quiet Stretch" })
+    : planSession(lib().blocks, { level, species: speciesKey(mn), wears: wearsOf(mn), tone: tonesOf(mn) }, { name: opts.session });
   if (!plan.blocks.some((b) => b.lines.length)) { running.set(mn, { by, level, lines: scriptFor(level, mn, own, false), i: 0, echs: false }); step(mn); return; }
   const b = bodyOf(api, mn), steps = sessionSteps(plan, { keep: (t) => fitsBody(t, b) });
   // the handler's own words: after the first suggestion, and again just before the wake
@@ -548,7 +555,7 @@ function start(by, mn, level, own, echs, opts) {
     steps.splice(w >= 0 ? w : steps.length, 0, { kind: "suggestion", block: "own", text: own, gap: 40 });
   }
   const ms = steps.reduce((n, s) => n + (s.gap || 0) * 1000, 0);
-  const run = { by, level, steps, i: 0, lib: true, plan: plan.name, depth: 0, started: Date.now(), ms, collected: !!opts.collected };
+  const run = { by, level, steps, i: 0, lib: true, plan: plan.name, depth: 0, started: Date.now(), ms, collected: !!opts.collected, drone: dr || null };
   running.set(mn, run);
   // under: their LSCG's own trance in the farm's name if they have it (and let the farm in), the farm's own if not; their
   // Companion keeps it up till the session's done (trance.js)
@@ -593,6 +600,7 @@ function stepLib(mn, run) {
 }
 function finish(mn, run) {
   running.delete(mn);
+  if (run.drone && api.droneDone) api.droneDone(mn);   // (back to work: 11h-drone-path.js)
   restNow(mn);   // (a rest before the farm girl starts another on them by herself, above)
   if (run.echs && run.level !== "nhl" && api.echs) api.later(() => api.echs.wake(mn), 4000);   // No human left: the trance runs out on its own
   if (run.lib) {
@@ -619,7 +627,8 @@ function finish(mn, run) {
   api.save();
   // a word to both of them: how it went, and how far to the next tier
   const next = MILESTONES.find((m) => worth(mn) < m);
-  api.notice(mn, "🌀 Session over: " + LEVEL_NAME[run.level] + ", your " + x.total + (x.total === 1 ? "st" : x.total === 2 ? "nd" : x.total === 3 ? "rd" : "th") + ". " +
+  if (run.drone) api.notice(mn, "🤖 Program loaded. " + run.drone.unit + " goes back to its post a little further down (" + LEVEL_NAME[run.level] + ", session " + x.total + (next ? ", " + (next - worth(mn)) + " more to the next tier" : "") + ").");
+  else api.notice(mn, "🌀 Session over: " + LEVEL_NAME[run.level] + ", your " + x.total + (x.total === 1 ? "st" : x.total === 2 ? "nd" : x.total === 3 ? "rd" : "th") + ". " +
     (next ? (next - worth(mn)) + " more to the next tier." : "You're as deep as the farm takes anybody.") + (run.level === "nhl" ? " The haze lifts in a couple of minutes." : ""));
   if (run.by !== mn) api.notice(run.by, "🌀 " + api.name(mn) + "'s " + LEVEL_NAME[run.level] + " session is done (" + x.total + " in all, tier " + x.tier + ").");
 }
@@ -635,12 +644,25 @@ function visorDone(mn, level) {
   if (tier > x.tier) { x.tier = tier; api.notice(mn, "🌀 Conditioning tier " + tier + ". You're a " + petName(mn) + " now, deeper every time."); }
   api.save();
 }
+// a drone's session: its rank decides how deep (Trainee unit and Unit: Fun; Senior unit up: Deep; Empty unit: No human left), never
+// deeper than they allow. Their hypno on, here, a Companion, not restin', not in one already, their own switches
+const DRONE_LEVEL = (rank) => (rank >= 5 ? "nhl" : rank >= 2 ? "deep" : "fun");
+function droneQuiet(mn, info) {
+  const r = api.rec(mn);
+  if (!info || !info.kind || !r || !r.hypno || !api.char(mn) || !(api.hasCompanion && api.hasCompanion(mn))) return null;
+  if (running.has(mn) || waitingEchs.has(mn) || resting(mn) || hold(mn, "drone")) return null;
+  const want = DRONE_LEVEL(info.rank | 0), max = me(mn).max, level = LEVELS.indexOf(want) > LEVELS.indexOf(max) ? max : want;
+  start(api.cfg.BOT_MEMBER, mn, level, null, false, { drone: info, session: "Drone Quiet Stretch" });
+  const run = running.get(mn);
+  return run ? { ms: run.lib ? run.ms : (run.lines || []).length * 42000, level } : null;
+}
 function stop(mn, why) {
   waitingEchs.delete(mn);
   if (!running.has(mn)) return false;
   const run = running.get(mn);
   running.delete(mn);
   restNow(mn);
+  if (run.drone && api.droneDone) api.droneDone(mn);
   if (run.echs && api.echs) api.echs.wake(mn);
   if (run.lib) api.hypno(mn, { do: "wake", quiet: !why });
   api.trance(mn, 0); api.face(mn, "clear", 1);
@@ -767,7 +789,8 @@ connect({
     "With LSCG (its hypnosis on, and the farm let in under LSCG settings → Extensions → B&B Farm): you go under LSCG's own trance in the farm's name, its beats play if you turned them on, and a session's triggers go into your LSCG as its own suggestions (tick Allow suggestions). Without LSCG, the farm's own trance and triggers. " +
     "?lowpose kneel|fours picks the pose a trigger puts you in. ?planted shows what the farm planted; ?planted remove <name> takes one out. With ECHS: ?hypnotize me (or ?hyp <who> [level] echs). Sessions count toward conditioning tiers (3, 7, 15, 30). ?wake or ?safe ends one at once. " +
     "The farm's pull: with ?hypno on and the Companion, it builds through the day (a haze, a whisper, a blurred line); triggers, sessions and milkin's feed it, time away drains it. From 60 your words start slippin', and at 100 you drop under and the farm takes you down. Your Companion's trance settings switch it, and the slippin', off. " +
-    "LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked).",
+    "LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked). " +
+    "A drone on shift (the Companion's 🤖 Drone duty) gets the drone set instead: the program loads at its post on a quiet stretch, most of an hour apart, as deep as its rank (never deeper than you allow).",
   setup(a) {
     api = a; D();
     // the studio on the bot's PC: anything Laynie pushed, picked up every minute or so
@@ -825,6 +848,9 @@ connect({
       if (d.do === "plant" && api.rec(mn)) plantVisor(mn, d.code, d.t, d.level, all[d.code] ? all[d.code].by : 0);   // (the crafter: whoever made it, kept with its tuning)
     },
     hypnoDo: (mn, d) => { if (d && d.what === "stall") toStall(mn); },
+    // (batch 4) a drone's quiet stretch at its post (the bot asks: 11h-drone-path.js): the drone set, if the farm girl could
+    // start a session on them by herself right now. → { ms, level } when one starts
+    droneQuiet: (mn, info) => droneQuiet(mn, info),
     // part 3: farm moments a compulsion can answer to
     join: (mn) => { for (const m of herdOf(mn)) compel(m, "leader", mn); },                                   // their herd leader walks in
     roleplay: (mn, text, type) => { if (type === "Chat" && !/^\s*\(/.test(String(text))) for (const m of herdOf(mn)) compel(m, "leader talks", mn); },

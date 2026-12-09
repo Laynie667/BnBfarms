@@ -8,6 +8,7 @@
    pull through the day. And (Nov 25, "bulk up the sessions content") everything in trance-more.js on the end.
 */
 import { MORE } from "./trance-more.js";
+import { DRONE_TRANCE } from "./trance-drone.js";   // the drone set (Dec 9): only ever for a drone on shift
 const CORE = `# The farm's starter trance library. The studio's trance editor opens this when you start fresh.
 # Every block: === kind: Name, then labels, then the lines. A session is a recipe of blocks.
 
@@ -527,4 +528,4 @@ compulsion: any 2
 hangon: any 2
 wake: any
 `;
-export const STARTER = CORE + "\n" + MORE;
+export const STARTER = CORE + "\n" + MORE + "\n" + DRONE_TRANCE;

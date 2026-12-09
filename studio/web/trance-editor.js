@@ -327,7 +327,7 @@ function linesForm(b) {
       const p = T.parseLibrary("=== induction: x\n\n" + e.target.value);
       x.lines = p.blocks[0] ? p.blocks[0].lines : [];
     }) }),
-    h("p", { class: "hint" }, (b.kind === "slip" ? "One line each, said out loud as them, in place of what they meant to say." : b.kind === "nudge" ? "One line each, whispered to them alone in the farm's voice." : "One line each, said in the farm's voice.") + " Fill-ins: {name} {animal} {sound} {body} {pet} {paws} {low} {herd}. Cues: [wait 20s] [deeper +10] [beats theta 5] [look haze 60%]. A line starting {t} is only for tits, {c} a cock, {v} a pussy. Round brackets are taken out."));
+    h("p", { class: "hint" }, (b.kind === "slip" ? "One line each, said out loud as them, in place of what they meant to say." : b.kind === "nudge" ? "One line each, whispered to them alone in the farm's voice." : "One line each, said in the farm's voice.") + " Fill-ins: {name} {animal} {sound} {body} {pet} {paws} {low} {herd}, and for drones {unit} {kind}. Cues: [wait 20s] [deeper +10] [beats theta 5] [look haze 60%]. A line starting {t} is only for tits, {c} a cock, {v} a pussy. Round brackets are taken out."));
 }
 
 // ── try it: the session the bot would run, sped up ───────────
@@ -344,6 +344,9 @@ const KINDS_OF = {
   fox: { animal: "fox", sound: "yip", body: "bushy tail", act: "present and please", pose: "low on your elbows, tail high", paws: "paws", pet: "eager vixen" },
   dragon: { animal: "dragon", sound: "growl", body: "folded wings", act: "guard and obey", pose: "crouched low, wings folded", paws: "claws", pet: "tame dragon" },
 };
+// (Dec 9) the drone set: a drone on shift is "drone-<its kind>", and only "for: drone" (or "for: drone-<kind>") blocks reach it
+for (const [k, label] of [["labour", "chore drone"], ["pony", "pony trainer drone"], ["kennel", "kennel trainer drone"], ["sex", "sex drone"], ["breeding", "breeding drone"], ["milking", "milking drone"], ["nugget", "nugget drone"]])
+  KINDS_OF["drone-" + k] = { animal: "unit", sound: "a soft chime", body: "uniform", act: "obey", pose: "at attention", paws: "hands", pet: "good unit", unit: "Unit 04", kind: label };
 function pvWho() {
   const k = $("#pvSpecies").value, w = Object.assign({}, KINDS_OF[k] || KINDS_OF.cow);
   w.name = $("#pvName").value || "Bessie"; w.low = $("#pvLow").value === "fours" ? "on all fours" : "on your knees"; w.herd = "the farm";

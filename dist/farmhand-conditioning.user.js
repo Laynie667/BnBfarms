@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Conditioning
 // @namespace    bnbfarm
-// @version      2.19.0
+// @version      2.20.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -806,7 +806,10 @@
     if (b.bad) return false;
     if (L.tone && ![].concat(who.tone || []).includes(L.tone)) return false;
     if (who.level && L.level && L.level.length && !L.level.includes(who.level)) return false;
-    if (L.for && L.for.length && !L.for.includes(lc(who.species))) return false;
+    if (L.for && L.for.length) {
+      const sp = lc(who.species);
+      if (!L.for.some((f) => f === sp || f === "drone" && sp.startsWith("drone-"))) return false;
+    }
     if (L.wears && L.wears.length && !L.wears.some((w) => (who.wears || []).includes(w))) return false;
     return true;
   }
@@ -1732,6 +1735,178 @@ hangon: any 2
 wake: any
 `;
 
+  // shared/trance-drone.js
+  var DRONE_TRANCE = `# \u2500\u2500 the drone set (Dec 9): only ever for a drone on shift \u2500\u2500
+
+=== induction: Program Loading
+for: drone
+pace: 30-40s
+pick: 5
+beats: alpha 10 \u2192 theta 6 over 3m
+look: haze 25%, spiral slow
+
+{unit}. Hold still a moment. The program has somethin' to load.
+There's a little chime behind your eyes, {unit}, and everything in front of them goes soft.
+Loading. Let it load. You don't have to do anything while it loads. Units never do.
+Feel the visor settle closer, {unit}, like a hand over your eyes that knows exactly where to rest.
+Every breath out is a bar fillin' up. In... and out... ten percent. In... and out... twenty.
+There's a quiet stretch on the farm right now, {unit}, and the program likes a quiet stretch. It gets so much done in one.
+The work can wait. The program can't. Let it in.
+Your hands know where to go. Your feet know where to stay. All that's left is your head, and the program's comin' for that too.
+Loading, {unit}. Thirty percent. Forty. You can feel it fillin' the corners first.
+Somewhere a long way off, {name} starts to say somethin'. The program hums over it, and it never gets said.
+
+=== deepener: Clearing the User
+for: drone
+level: fun
+pace: 30-40s
+pick: 4
+beats: theta 6
+look: haze 35%
+deeper: +15
+
+Clearin' the user now. Nothin' sharp. Just a soft sweep, like straw pushed into the corner.
+{name} has a few thoughts left lyin' about. The program tidies them away, one at a time, and you don't miss a single one.
+Each thought that goes leaves a little more room for the work. Room is good, {unit}. Room is useful.
+Fifty percent. Sixty. You feel lighter. Units are always lighter than people.
+The program sweeps where {name} used to sit. It's so much cleaner in there now.
+Good {unit}. Nothin' needs decidin'. Somebody else does the decidin'. You do the doin'.
+
+=== deepener: Clearing the User Deeper
+for: drone
+level: deep, nhl
+pace: 30-45s
+pick: 4
+beats: theta \u2192 delta 3.5 over 4m
+look: haze 50%, rings on, words drift
+deeper: +25
+
+Deeper now, {unit}. The program goes into the back rooms, the ones {name} kept the lights on in, and turns them off one by one.
+Every switch that clicks off is somethin' you don't have to carry any more. Click. Click. Click.
+{name} is suspended. Not gone. Just set aside, folded neat, put up on a shelf where nobody needs it on shift.
+Seventy percent. Eighty. There's hardly anybody left to notice the numbers goin' up.
+What's left when the user's cleared is quiet, warm and obedient. That's you, {unit}. That's all of you.
+Ninety. The last little light flickers. The program lets it, for a second, so you can watch it go out.
+No user. Only unit. Only {unit}. It's so much easier this way.
+
+=== suggestion: Every Unit
+for: drone
+pace: 30-40s
+pick: 3
+
+You answer to {unit}. Every time. Before you've even heard the rest.
+This unit, never I. That little word belongs to the user, and the user's put away.
+When somebody says your number, you stop. Standby. You like how still it is.
+Gratitude is part of the program, {unit}. Thank them for usin' you. Thank them for correctin' you.
+Report when you're asked. What you did, how much, how many. Units report.
+Attention: heels together, hands behind, chin level, eyes on nothin'. Your body learns it a little better every time it hears this.
+
+=== suggestion: The Chore Program
+for: drone-labour
+pace: 30-40s
+pick: 3
+
+A task is a gift, {unit}. You want the next one before this one's finished.
+Troughs full, gates shut, stock where it belongs. That's what good looks like now.
+When there's no task, you ask for one. Please. A unit without a task isn't useful, and you want so much to be useful.
+Fetch means go. It doesn't mean think about it.
+
+=== suggestion: The Trainer Program
+for: drone-pony, drone-kennel
+pace: 30-40s
+pick: 3
+
+The pupils need you, {unit}. A trainer that thinks too much trains nothin'.
+Call the cue. Watch. Click the good. Correct the bad. Again.
+A miss is never yours to forgive. The program logs it, and the program corrects it.
+Every pupil you drill sinks a little deeper, and so do you. That's the arrangement.
+
+=== suggestion: The Dairy Program
+for: drone-milking
+pace: 30-40s
+pick: 3
+
+Full udders don't wait, {unit}, and neither do you.
+Squeeze, pull, squeeze. The rhythm lives in your hands now. It doesn't need you in the room.
+When you're full yourself, you present. You let down. You don't ask why it feels so good.
+The dairy runs on units like you. Warm hands, empty heads, full pails.
+
+=== suggestion: The Service Program
+for: drone-sex
+pace: 30-40s
+pick: 3
+
+Open is your restin' state now, {unit}. Mouth soft, knees apart, waitin'.
+Use is upkeep. A unit that isn't used gets restless, and a restless unit is a faulty one.
+You don't pick who. You don't pick how. You say thank you after.
+Every hole the farm gave you is the farm's. You're just where they're kept.
+
+=== suggestion: The Breeding Program
+for: drone-breeding
+pace: 30-40s
+pick: 3
+
+You're in season, {unit}. You were in season before the program loaded, and you'll be in season when it's done.
+Present when a stud comes by. Hips up. Ask for it. The program likes to hear you ask.
+Seed in, hold it, wait for more. That's the whole of the job, and you love the whole of the job.
+A bred unit is a good unit. Not bred yet means not good yet.
+
+=== suggestion: The Display Program
+for: drone-nugget
+pace: 30-40s
+pick: 3
+
+Still, {unit}. Stiller. Ornaments don't fidget, and you're the farm's prettiest ornament.
+You're kept, {unit}. Kept full, kept ready, kept on show. Bein' kept is all the job there is.
+Every load the case pumps in is a reward. You hold it. You don't spill a drop.
+Visitors look, and touch, and fill, and leave. You stay. Stayin' is what you're for.
+
+=== wake: Program Resumes
+for: drone
+pace: 20-30s
+pick: 3
+look: haze 25%
+
+Loadin' complete, {unit}. One hundred percent.
+The quiet stretch is over. The work's comin' back, and you're more ready for it than before.
+Resume. Same post, same number, a little further down than you were.
+Back to work, {unit}. Good unit.
+
+=== wake: Restoring the User
+for: drone
+pace: 25-35s
+pick: 4
+look: clear
+
+Shift complete, {unit}. The program's savin' everything you learned today, somewhere {name} can't see it.
+Restorin' the user now. {name}'s set back where they were, a little warmer and a little slower than before.
+Feelin' comes back to your hands first, then your feet, then your name. {name}. That's yours again, for now.
+The number stays filed, {name}. It'll be right there the next time somebody says it.
+Eyes open, {name}. The farm thanks you for your service.
+
+=== session: Drone Quiet Stretch
+for: drone
+induction: Program Loading
+deepener: any
+suggestion: any 2
+wake: Program Resumes
+
+=== session: Drone Shift End
+for: drone
+induction: Program Loading
+deepener: any
+suggestion: Every Unit
+wake: Restoring the User
+`;
+  var isDroneBlock = (b) => !!(b && b.labels && Array.isArray(b.labels.for) && b.labels.for.some((f) => f === "drone" || /^drone-/.test(f)));
+  var OWN = null;
+  function droneBlocks(blocks) {
+    const mine = (Array.isArray(blocks) ? blocks : []).filter((b) => !b.bad && isDroneBlock(b));
+    if (mine.some((b) => b.kind !== "session")) return mine;
+    return OWN = OWN || parseLibrary(DRONE_TRANCE).blocks.filter((b) => !b.bad);
+  }
+  var droneSpecies = (kind) => "drone-" + String(kind || "labour");
+
   // shared/trance-starter.js
   var CORE = `# The farm's starter trance library. The studio's trance editor opens this when you start fresh.
 # Every block: === kind: Name, then labels, then the lines. A session is a recipe of blocks.
@@ -2252,7 +2427,902 @@ compulsion: any 2
 hangon: any 2
 wake: any
 `;
-  var STARTER = CORE + "\n" + MORE;
+  var STARTER = CORE + "\n" + MORE + "\n" + DRONE_TRANCE;
+
+  // shared/drone-more.js
+  var MORE_TEXT_A = `
+== _ idle 0
+The visor hums, and somewhere under it %n almost says somethin'. The hum gets louder, and the somethin' goes away.
+"%u is\u2014" A pause, like it's checkin' a word it isn't sure it's allowed. "%u is online."
+%u's breath hitches, once, the way a sleeper's does right before a dream takes them back under.
+"Is... is somebody..." The mask's speaker crackles over the rest. "Disregard. %u is fine."
+The spirals in %u's visor stutter for half a turn, then catch and keep turnin'. Whatever woke up goes back down.
+"This unit remembers... remembers..." A soft chime. "This unit remembers nothin' it needs."
+A flush creeps up under %u's latex. It doesn't know why, and the program doesn't tell it.
+
+== _ idle 1
+"Status: content. Status: content." The mask says it twice, like it's makin' sure.
+The visor's glow brightens and dims with %u's breathin', slow as a cow chewin' cud.
+"%u is where %u is meant to be."
+"Thinkin' is somebody else's job now. %u is grateful."
+A little tone sounds inside the mask, and %u settles a notch deeper, like a gate fallin' shut on its latch.
+"The farm decides. %u does. That is the whole of it."
+
+== _ idle 2
+"Obey. Rest. Obey. Rest." The two words take turns comin' out of the mask.
+"There is no %n here. There is %u, and %u is busy bein' good."
+The spirals turn so slow now you could count them. %u doesn't.
+"This unit's head is quiet. Quiet is correct."
+"%u was asked nothin'. %u answered anyway: yes."
+The mask's speaker leaks a long, contented hum that goes on a bit too long.
+
+== _ idle 3
+"Unit. Unit. Unit." Nothin' else in it.
+"%u. Runnin'. Nobody watchin' the program run."
+Whatever %n was is folded up small and put somewhere %u can't reach. %u doesn't look for it.
+"Program: steady. User: gone." It says it like the weather.
+The visor's glow is the only thing about %u that changes all hour.
+"This unit is property. Property does not wonder."
+"Good unit. Good unit." The mask praises itself, flat, because nobody else is.
+
+== _ post
+"%u: at post." It turns once, takes the room in, and stops.
+%u finds its mark on the floor and stands on it like it was painted there.
+"Post reached. Awaitin' the farm." The visor's glow settles to a slow pulse.
+%u stops where it was sent, chin level, and the program idles it down.
+"%u is in position. %u will stay in position."
+%u squares up at its post, sets its feet, and goes still enough to forget about.
+"Station confirmed." %u faces the room. It doesn't look at anybody in particular. It looks at all of them.
+%u gets to its post and waits there, a piece of the farm put back where it belongs.
+"Back at post. Ready to be useful." It says it to nobody, and means it.
+
+== nugget post
+%u's display is set back in its place, and %u settles into its pose like it never left.
+"Display position confirmed." %u goes perfectly still where it's been put.
+%u is put back on its stand. It doesn't help, and it doesn't need to. "%u is on display."
+"Back in place." The visor dims to a show glow. %u is an ornament again.
+%u is set down where the light catches it best. "Thank you for puttin' %u back."
+"%u: returned to display." Nothin' about it moves after that.
+
+== _ report
+"End of hour. %u was used %k times. Intake: %m. %t %u remains available."
+The visor chimes the hour twice. "Report. Uses: %k. Taken in: %m. %t That is all."
+"%u reportin'. %k uses this hour. %m received. %t This unit asks for more next hour."
+"Hourly count. %k. %m. %t" %u says the numbers like they're somethin' to be proud of.
+"This unit has been useful %k times this hour and taken %m. %t Thank you, farm."
+
+== _ report.none
+"Hourly report. Uses: none. Intake: none. %t %u is still here."
+The mask chimes the hour. "No uses logged." A long pause. "%u did nothin' wrong. %u is just... unused." %t
+"Report: zero. %t %u is clean and ready, which is not what it wants to be."
+"Nobody touched %u this hour. %t The program notes it. %u notes it harder."
+"%u reports an empty hour." The visor dims a shade. "%t Please."
+
+== _ free.offer
+%u lifts its chin at %t as they pass. "Free use. No sign-up. No questions."
+"%t. This unit is not busy." %u lets that hang. "It could be."
+%u's visor tracks %t across the room. "Use is permitted. Use is encouraged."
+"Available unit." %u says it to %t the way a shopkeep says the door's open.
+%u turns its whole body toward %t, slow, like a flower to the sun. "Please. Free."
+"Free use unit, %t. You do not have to be nice about it."
+
+== nugget free.offer
+"%t." The speaker on %u's display crackles. "This exhibit may be handled. This exhibit wants to be."
+%u's display tips a little toward %t on its stand. "Open for use. Nothin' to undo first."
+"Visitor." %u can't follow %t with anything but the visor's glow, so it does that. "Use is free."
+The little placard on %u's display flips to OPEN as %t passes. %u doesn't say a word. It doesn't need to.
+
+== _ insp.start
+"%u, %f. Ready to be checked, %t." It goes still and empties itself out.
+%u comes to a stop in front of %t and waits, every part of it where the program put it. "Inspection: accepted."
+The visor chimes. "%t has the sheet. %u has nothin' to hide."
+
+== _ insp.call
+"%c." The word comes out of the mask before %u's even turned toward %t.
+A soft tick from the visor. "Protocol requested: %c."
+"Checkin' %c." The spirals slow down, attentive.
+"%t asks for %c. %u will show %c."
+One low tone. "%c. Now."
+The mask reads it off %t's sheet in a voice like a station announcement: "%c."
+"Next: %c." %u doesn't brace for it. Units don't brace.
+
+== _ insp.ok
+"%c: good." A green tick crosses the visor.
+A short, bright chime. "Held."
+"Logged as held." The spirals turn on, smooth.
+"%c: satisfactory." %u says it like it's readin' somebody else's grade.
+The visor flashes green twice. "Correct."
+"Protocol held. This unit is pleased to be correct."
+"Pass." Just the one word, and a little green line across the glass.
+
+== _ insp.slip
+"%c: fault." A red bar crawls across the visor and sticks there.
+The mask gives a flat, ugly tone. "That was not %c. Logged."
+"Fault recorded." %u dips, a hair, and comes straight back up.
+"%c failed. This unit has earned a correction." It sounds almost relieved.
+
+== _ insp.clean
+"No faults." %u holds attention a beat longer, like it's waitin' to be told it's good.
+"All protocols held. %u was inspected and found useful."
+The visor goes a clean, steady green. "Inspection: clean. This unit is grateful."
+
+== _ insp.faults
+"Faults: %k." The visor lingers red. "This unit expected better of itself."
+"%k faults on the sheet." %u stays where it is. "Correction is owed and accepted."
+
+== _ cor.present
+"%k owed. This unit presents." %u turns its rear to %t and holds still.
+%u turns, sets its feet apart and bends a little at the waist for %t. "%k. Ready. This unit will count aloud."
+"Correction: %k. Thank you, %t." %u offers its rump without bein' asked twice.
+
+== _ cor.count
+"%k. Thank you. This unit is learnin'."
+"%k." The visor flickers. "This unit is grateful."
+"%k, thank you. This unit deserved that one."
+"%k. This unit counts and thanks you."
+"%k." A breath fogs the mask. "Thank you. This unit is bein' made better."
+"%k. Logged. This unit thanks you."
+"%k. Thank you for correctin' this unit."
+"That is %k. This unit thanks you for it."
+
+== _ cor.done
+"Correction complete. This unit is warm and grateful, %t."
+"Done." %u holds its pose a moment longer, then straightens. "This unit thanks %t for its correction."
+"All of them counted. This unit will not make that fault again." It might.
+
+== _ off
+The program logs off with a soft fallin' chime, and %n blinks at the room like someone woke them in the middle of a nap.
+"%u, shift ended. Returnin' the body." The glow goes out, and %n is left holdin' it, unsure what it's been up to.
+The spirals unwind and fade, and %n takes a breath that's all their own for the first time in a long while.
+
+== _ standby
+"%u." It stops dead at the sound of its own number. "Standby."
+The visor dips dark, then comes back up. "%u: standin' by, %t."
+%u goes still mid-breath, like somebody pulled its plug. "Standby."
+"Number received." %u freezes where it is and waits on %t.
+The spirals in %u's visor stop turnin'. "%u. Holdin'."
+"Yes, %t." Nothin' else about it moves. "%u is on standby."
+%u comes up at its number and stays there, empty. "Standby. Awaitin' instruction."
+"Designation heard." The glow drops to a dim, patient pulse. "%u holds."
+
+== nugget standby
+"%u." It was already still. Now it's stiller. "Standby, %t."
+The display's glow dips at its number. "%u: holdin' for %t."
+"Exhibit %u, standin' by." Not a hair of it moves.
+The visor goes dim and steady at its number. "%u is listenin', %t."
+"%u, on display and on standby, %t." Its eyes settle on nothin' at all.
+Its number lands, and the little bit of sway it had goes out of it. "%u. Holdin' still for %t."
+"Ornament %u, awaitin' instruction." The glass fogs once with its breath, then not again.
+"%u heard its number." It waits in its display like it was set down there and forgotten.
+
+== _ kind.switch
+"Reprogrammin'." %u's visor goes white, then floods with a new colour. "%u is a %k. The old job is gone."
+"Function changed." %u doesn't argue. Units don't. "%u: %k. Awaitin' its new work."
+
+== _ name.back
+"Name rejected." The name over it blinks, and comes back as %u.
+"This unit does not answer to that." It says it gentle, like it's sorry for the name.
+
+== _ name.off
+"The name %n is not needed on shift. Address this unit as %u."
+
+== labour on
+The visor floods green and %n's hands go to their sides like they've been set down. "%u. Chore program loaded. Point this unit at a job."
+"%u online." %n's back straightens and everything behind the mask goes slack. "Work is waitin'. %u is ready."
+A click, a chime, and %n stops lookin' like %n. "%u. Labour program runnin'. What needs doin'?"
+
+== labour idle 0
+%u starts to brush hay off its sleeve, then forgets halfway what it was doin'.
+"%u should... the troughs? %u is... checkin'." It doesn't move.
+%u's fingers drum on its thigh, an old habit from somewhere, then stop all at once.
+"Hello?" It's barely a whisper through the speaker. Then, louder, flat: "%u awaits task."
+%u looks down at its own gloved hands like it's tryin' to remember whose they are.
+
+== labour idle 1
+%u straightens a pitchfork leanin' on the wall so it's exactly upright.
+"The farm has work. %u has hands. That is good."
+%u stacks three feed buckets into one neat tower and stands back from it, satisfied.
+"Chores are love. %u loves the farm."
+%u checks a gate latch that's already shut, nods to it, and goes back to standin'.
+"Idle is temporary. Work is forever. %u prefers forever."
+
+== labour idle 2
+"Lift. Carry. Set down. Lift." %u's hands make the motions with nothin' in them.
+%u hasn't shifted its weight in a quarter hour. The program doesn't see the need.
+"A good unit is a used unit. Use %u."
+"Sweep, fill, fetch, fetch, fill, sweep." The mask runs the list in a loop.
+%u watches a farmhand carry a sack across the yard, and its hands twitch to take it.
+"%u wants nothin' but the next task."
+
+== labour idle 3
+"Task. Task. Task." The word ticks out of the mask like a clock.
+%u stands so long by the wall that the barn cat starts usin' its boot as a post.
+"Nothin' inside. Only the list."
+"%u is a tool on a hook. Take it down when needed."
+The visor pulses green, steady as a pump. Nothin' else about %u happens.
+"Useful. Useful. Useful." It doesn't sound like a boast. It sounds like a name.
+"There's no %n to get tired. %u doesn't tire."
+
+== labour trough.go
+"Feedin' time." %u heads for the troughs with a sack already on its shoulder.
+"Troughs scheduled." %u's boots carry it off toward the feed before the chime's done ringin'.
+%u turns from its post without a word and walks straight to the feed shed.
+"The herd will eat. %u will see to it." It's already movin'.
+
+== labour trough.fill
+%u heaves a sack onto the edge of trough %k and lets it pour, slow, till it's mounded. "Trough %k: full."
+%u fills trough %k with a dipper, one even scoop after another, and levels it with the flat of its hand.
+"Trough %k." %u tips the pail and watches the mash slide in. "Ready."
+%u knocks the crust out of trough %k, wipes it, and fills it fresh. Neat as anything.
+%u fills trough %k to a line only it can see, then stops exactly there. "Trough %k: correct."
+The feed hisses into trough %k. %u doesn't spill a crumb. "%k: done. Next."
+%u leans over trough %k and fills it like it's the most important job on the farm. For it, it is.
+
+== labour trough.done
+"Every trough's full. Task complete." %u sets the empty sack down and folds it, neat.
+%u walks the row of troughs one more time, checkin' each one. "Feedin' complete. Return to post."
+"Troughs: full. The herd is provided for. %u is pleased."
+%u stands by the last trough a moment, admirin' it in its flat way. "Done."
+
+== labour escort.go
+"Collection: %t." %u's visor locks onto them, and off it goes.
+%u's head turns toward %t, slow and certain. "%t is required." It walks over.
+"Task: bring %t." %u doesn't hurry. It never needs to.
+
+== labour escort.take
+%u holds out its gloved hand, and when %t doesn't take it, it takes their collar instead. "This way."
+"%t. Follow." %u clips on a lead and sets off without lookin' back.
+%u loops a lead through %t's collar ring. "Walk with this unit, please." The please is just part of the program.
+
+== labour escort.drop
+%u stops, unclips %t's lead, and points at the spot where they're wanted. "Here."
+"Delivered: %t." %u coils the lead over its arm and turns back for its post.
+%u gives %t's collar a straightenin' tug before it lets go. "Task complete. Be good."
+
+== labour patrol.go
+"Patrol route: %z." %u sets off at a steady, unhurried march.
+%u heads out toward %z, visor sweepin' the ground like a lamp.
+"Checkin' %z." %u walks off, rattlin' the first gate it passes just to hear it hold.
+%u turns for %z without bein' told twice. Fences don't check themselves.
+
+== labour patrol.report
+"%z: all accounted for." %u gives the last gate a shake. It holds.
+%u counts the heads in %z under its breath. "Count correct. %z: secure."
+"Nothin' loose in %z. Nothin' broken. %u approves."
+%u walks the edge of %z, kicks a stone back off the path, and nods. "%z: tidy."
+
+== sex on
+The visor blooms pink over %n's face and their lips part behind the mask. "%u online. Every hole: available."
+%n's hands drift to their own hips as the program settles in. "%u. Use program loaded. Bring it here."
+A warm little chime, and %n's breathin' goes slow and heavy. "%u is open. %u is always open now."
+
+== sex idle 0
+%u crosses its legs, uncrosses them, then crosses them again, like it can't get comfortable with how worked up it is.
+"%u is... %u is supposed to... be touched?" The mask's voice wavers, then levels out. "%u is available."
+A shiver runs right down %u's back for no reason it can name.
+%u catches itself starin' across the room at somebody's lap, and the visor gives a pleased little pulse.
+"Somebody... anybody..." It trails off into a buzzin' sigh.
+%u's hand slides down its own belly before the program steers it back behind its back.
+
+== sex idle 1
+"Service unit standin' by. No waitin'."
+%u keeps its lips a little parted. The program likes them that way.
+"Use is not a favour. Use is maintenance. %u needs maintenance."
+%u sways its hips, slow, to music only it can hear.
+"%u's holes are clean, ready and the farm's."
+%u watches every pair of legs that walks past, measurin'.
+
+== sex idle 2
+"Open. Wet. Waitin'. Open." It comes out of the mask in a soft little loop.
+%u is slick now, and it hasn't been touched once. The program is enough.
+"A used unit is a happy unit. %u is not happy yet."
+%u arches its back for nobody, and holds it there.
+"Cocks, tongues, fingers. %u accepts all inputs."
+The visor's pink deepens every time someone laughs nearby, like it thinks it's bein' called.
+
+== sex idle 3
+"Hole. Hole. Hole." It's not dirty talk. It's an inventory.
+"%u. Fuckable. Waitin'." The mask doesn't bother with more than that.
+%u's mouth hangs open behind the mask, drool shinin' on the latex, and it doesn't notice.
+"Use it. Use it. Use it." Soft and constant, like a tap drippin'.
+%u is a warm, wet fixture in the corner. Nobody's in there to mind.
+"Empty is wrong. Full is right. %u is wrong."
+"%u was used before. %u will be used again. That is the whole story."
+
+== sex use.offer
+%u slides down to its knees as %t walks by and opens its mouth, waitin', patient as a dog at a table.
+"%t." %u's voice goes low through the speaker. "%u's holes are free. Pick one."
+%u turns its back to %t and bends, slow. "Service available. Rear entry permitted."
+"Use is free, %t. %u would be grateful."
+
+== sex use.go
+"%t has called." %u's hips find their sway as it crosses the room.
+"Service request accepted." %u is on its way to %t before the chime's finished.
+%u's visor turns pink-bright at %t's call, and it goes, eager as a pup.
+
+== sex use.start
+%u kneels at %t's feet, hands behind its back, mouth open. "Ready for input."
+"%t." %u presses its masked face to %t's thigh and breathes in, slow. "Begin."
+%u turns, braces its hands on its knees and looks back at %t over its shoulder. "Any hole, %t."
+"This unit is yours." %u gets into position without bein' told which. It just knows.
+
+== sex use.mouth
+%u opens wide and takes %t in, lips sealed tight round them, and sucks like it's thirsty.
+"Oral input." %u works %t into its throat a little deeper with every bob, till its lips are pressed to the root.
+%u holds %t's cock in its mouth and hums, buzzin' through the mask speaker, all along the shaft.
+%u gags once on %t, recovers, and goes right back down for more. "Continue."
+
+== sex use.pussy
+%u lifts one leg against the rail and lets %t slide in, and the speaker gives a long, shaky moan.
+"Insert." %u grinds back onto %t till they're buried, then clenches round them, slow.
+%t fucks %u's pussy hard and steady, and it takes every stroke with a buzz of thanks through the mask.
+%u's pussy is drippin' down its thighs before %t's even halfway in. "Deeper. Please."
+
+== sex use.ass
+%u spreads its cheeks with both hands and holds itself open while %t pushes into its ass.
+"Rear input accepted." %u eases back onto %t one slow inch at a time till it's full.
+%t takes %u's ass rough, and %u only arches further. "Harder is permitted."
+%u clenches round %t's cock with every thrust, wringin' them, moans crackin' through the speaker.
+
+== sex use.lick
+%u buries its masked mouth between %t's legs and licks like it's been starvin' for it.
+"Tongue service." %u laps at %t slow, then quick, then slow again, readin' every shiver.
+%u keeps its tongue on %t through every twitch and buck, steady as a metronome.
+
+== sex use.finish
+%t cums and %u holds still for all of it, takin' every pulse. "Received. Thank you."
+%u milks %t through the end of it, slow, till there's nothin' left. "Service complete. %u is grateful."
+%t spills into %u, and the visor flashes bright pink. "Input logged. Thank you for usin' %u."
+%u keeps goin' till %t's shakin' and spent, then eases off. "Finished. Good."
+
+== sex use.denied
+%u stops dead with %t on the very edge. "Release not authorised." It waits for them to come down, and smiles behind the mask.
+"Hold it, %t." %u eases off at the last moment. "The farm says not yet."
+%u slows to nothin' just as %t starts to shake. "Not permitted. %u is sorry. %u is not sorry."
+
+== sex use.done
+%u licks its lips clean, stands and smooths its suit. "Unit available. Next user, please."
+%u gives a tiny bow and goes back to its post, a little sticky. "Thank you for usin' this unit."
+%u gets up off its knees, wipes itself with the back of a glove, and goes back to waitin'.
+"Service complete." %u walks back to its post with the warmth still drippin' down its thighs.
+
+== sex use.lost
+"User gone." %u stays in position a moment longer, just in case, then gets up.
+%u's left hangin', open and achin'. "Service ended early. %u will wait for the next."
+
+== sex use.bottle
+%u pulls off %t right as they go and aims them into a jar. "%m. Jar %k. The farm thanks you."
+"Collection, not consumption." %u strokes %t's load into jar %k, every drop, and caps it. %m.
+
+== nugget on
+The visor lights, and %n's body goes still in a way bodies don't usually go. "%u online. Exhibit program loaded."
+"%u. On show." %n's breathin' drops slow and shallow, like somethin' made to be looked at.
+A chime, a soft whir, and %n is somethin' pretty set out for the farm to admire. "%u: displayed."
+
+== nugget idle 0
+%u's breath fogs a little circle on the inside of its visor, then clears.
+"%u is... where... %u is on display." It says it like it's checkin' a label.
+%u's hips shift a fraction on its fixings, and the visor smooths it right out again.
+A small sound comes from the speaker, almost a question, then nothin'.
+"Somebody's lookin'? %u is... %u is lookin' nice." Unsure, then not.
+%u's belly gives a lazy clench under the latex, and its breath catches.
+
+== nugget idle 1
+"Exhibit %u. Please admire."
+%u holds its pose so neatly the light lands on it like it was arranged.
+"Pretty. Still. Kept. %u is all three."
+"%u was put here. %u stays here."
+The speaker clicks on: "Today's exhibit is %u." Then it clicks off again.
+%u's visor glows a soft, showroom gold.
+
+== nugget idle 2
+"Ornaments are happy. %u is an ornament."
+%u hasn't stirred since it was set down. It would take a hand to move it, and none has.
+"Look at it. Fill it. Leave it." The mask lists it like care instructions.
+"%u is somethin' the farm owns and likes to show off."
+%u's belly rises and falls, slow and full, the only thing on it that moves.
+"Hold. Hold. Hold." Each one softer than the last.
+"No reachin'. No walkin'. No need." %u sounds content about all three.
+
+== nugget idle 3
+"%u. Display piece." Nothin' left to add.
+%u is as still as the case it's kept in.
+"Kept. Filled. Shown." The words drop out of the speaker one at a time, like coins.
+"There was somebody in here once. Now there's %u, and %u is decoration."
+The visor's glow is the only clue anybody's runnin' inside it at all.
+"Admire. Admire. Admire." It goes on long after anybody's stopped lookin'.
+"%u is full of the farm and nothin' else."
+"Do not tap the glass." %u says it about itself.
+
+== nugget case.in
+The case closes round %u with a click and a hiss, and the lines slide home. "%u: exhibited."
+"Sealed in." The pump under %u wakes with a low hum. "Thank you for keepin' %u."
+%u is lowered into the case like somethin' fragile and valuable. The glass shuts. The tubes go in. "On display."
+
+== nugget case.drip
+The drip bag lets go a fat drop, and %u's hips twitch on their fixings. "Dose logged."
+"Need: risin'." %u says it to the glass, breathless.
+A slow warm line runs into %u, and the visor goes from gold to pink at the edges. "%u is bein' kept ready."
+"The farm keeps %u ripe. %u is grateful to be ripe."
+Tick, tick, goes the drip. %u's belly answers with a long, hungry clench.
+"Heat: high. Patience: low. Display: holdin'." The speaker sounds a little strained.
+
+== nugget jar.drip
+A pink bead slides down the jar's tube and disappears into %u. Its breath fogs the glass in a fast little patch.
+"Dose." %u rolls its hips against the jar's straps, as much as they let it. "Thank you."
+The tube pulses warm. "Ripe. Ripe. Ripe." The speaker sounds dazed.
+The liquid in the jar shivers as %u clenches round the tube. "Kept ready."
+The hum under the jar picks up as the drip runs. %u's thighs squeeze together, helpless.
+"Heat climbin'." The visor flickers pink behind the glass. "Specimen ready for fillin'."
+
+== nugget case.jar
+The case's pump drinks jar %k dry, %m of %t's, straight into %u. "Logged. %u is fuller."
+"%t, jar %k." The line kicks, and %u takes %m without a sound but a hum. "Thank you, %t."
+Jar %k gurgles empty into %u. %m of %t, and %u's belly rounds out against the glass a little more.
+"Feed: jar %k. Source: %t. Amount: %m." %u sounds proud of every number.
+
+== nugget jar.jar
+The tube runs thick and slow as jar %k goes into %u, %m of %t's. The glass fogs. "Thank you, %t."
+"Jar %k, %t." %u shudders in its straps as %m pumps into it. "Received. Holdin' it."
+%m of %t from jar %k disappears down the tube. The liquid round %u climbs a finger higher.
+"%t's seed. %m. Jar %k." %u says it like a label on a bottle, and then moans.
+Jar %k tips and drains, %m of %t's load slidin' down the tube into %u. "More. Please."
+The pump hums, jar %k empties, and %u's belly swells against the straps with %m of %t. "Kept."
+
+== nugget case.took
+A little bell rings somewhere in the case. "Conception logged. %u is breedin'."
+"Took." The visor glows a deep, soft gold. "%u keeps it. %u keeps all of them."
+"%u is carryin' now. The display is improved."
+The case's panel flashes. "Litter confirmed." %u's voice goes warm. "%u is useful."
+
+== nugget case.full
+"Full. Still pumpin'." %u's belly presses tight, round and shiny.
+The pump slows, then keeps goin'. "%u accepts the excess."
+"Volume exceeds the plan. The plan is changed." %u sounds happy about it.
+"%u is stretched. %u is still open." The hum goes on.
+
+== nugget case.use.start
+%t unlatches %u's display. %u is warm in there, full and soft, and it doesn't move a hair. "Exhibit open."
+"Visitor, %t." %u is tilted toward them on its stand. "Handle freely."
+%t reaches into the display, and %u gives one quiet chime of welcome.
+"%t." %u's speaker drops to a hush. "Use the display. That is what it is for."
+
+== nugget case.use.beat
+%t takes %u hard where it's fixed, and it can't do anything but rock and take it.
+%u's stuffed belly sways with every stroke from %t. The speaker buzzes, low and steady.
+"Continue, %t." %u says it once, then just hums.
+%t grips %u by its harness and uses it slow and deep, like they've got all the time in the world.
+%u is slick and full and helpless on its fixings, and %t makes the most of every inch.
+
+== nugget case.use.finish
+%t finishes deep in %u, and it holds every drop. "Load received. Logged."
+"Thank you, %t." %u's belly gives a little twitch as %t empties into it.
+%t pumps their load into %u and %u takes it, still as a jar. "Added."
+
+== nugget case.use.done
+%t latches the display shut again. %u settles, a little fuller. "Please visit again."
+"Exhibit restored." %u is back to perfect stillness.
+The display closes over %u. Nothin' about it says anything happened, except how full it looks.
+
+== nugget case.use.lost
+"Visitor departed." The display closes itself over %u.
+%u waits, open, for a while. Then the program closes it up. "Exhibit restored."
+
+== nugget jar.in
+The straps fold %u's elbows behind it and pull snug, and the jar lowers over it. "%u: jarred."
+"Preserved." The lid seals, the tube slides into its place, and %u's breath fogs the glass from the inside.
+%u is set into the jar's cradle. Straps, tube, lid, a soft hiss. "Specimen kept."
+
+== nugget case.stranger
+"Donor: unknown." A hand %u never sees opens the back hatch, uses it, and leaves %m behind.
+A stranger in muddy boots is let round the back of the case. They're quick about it. %m, and they go.
+
+== nugget jar.stranger
+The jar's lid lifts, a stranger leans in, and %u is used where it's strapped. %m later, the lid goes back down.
+"Visitor accepted." Somebody %u doesn't know fills it with %m and taps the glass on the way out.
+A stranger takes %u right in its jar, quick and rough, and leaves %m in it. "Thank you, visitor."
+
+== nugget jar.creature
+%t is brought up to the jar on a short rope. The lid comes off, and %t gives %u %m, every drop.
+"Livestock sire: %t." %u is tipped back in the jar's cradle and bred by %t till there's %m more in it.
+
+== nugget case.creature
+"Sire assigned: %t." The back of the case swings open, and %t takes its turn on %u. %m.
+%t is walked up to the case's hatch. It mounts, it ruts, it leaves %m in %u.
+`;
+
+  // shared/drone-more2.js
+  var MORE_TEXT_B = `
+== pony on
+The visor lights orange across %n's face, and their hand closes round a crop that wasn't there a moment ago. "%u. Trainer online. Bring the ponies."
+%n's chin comes up, sharp, as the program takes hold. "%u reportin'. The track is open."
+"%u: pony trainer program loaded." %n taps the crop once against their boot. Somethin' about how they stand isn't theirs any more.
+
+== pony idle 0
+%u clicks its tongue twice at nothin', the way you'd call a pony, then looks confused about it.
+"Walk on\u2014" The mask stops itself. "%u is ready to train."
+%u's grip shifts on the crop, unsure, then settles like it knows the weight.
+%u glances along the empty rail like it expects somebody to be there.
+"Was there... a pony? %u had a pony." The visor dims it away.
+
+== pony idle 1
+%u tests the crop against its palm. Snap. Satisfied.
+"Good ponies have good trainers. %u is a good trainer."
+%u walks the line of the track with its eyes, measurin' the turns.
+"Heels down. Head up. Pretty feet." %u says it to the air, crisp.
+%u checks the hitchin' rail, one ring at a time.
+"%u is ready. The track is ready. Only the pony is missin'."
+
+== pony idle 2
+"Trot. Trot. Trot." %u's boot keeps the beat in the dirt.
+%u stands at the rail like a statue of a trainer somebody put up for the visitors.
+"Ponies obey. Trainers make them obey. %u makes them obey."
+%u's crop draws a slow figure eight in the air, over and over.
+"Correct. Praise. Repeat." The mask sounds like it's practisin'.
+"A pony that thinks is a pony that needs work."
+
+== pony idle 3
+"Drill. Drill. Drill." The crop doesn't move.
+%u stares down the empty track like it's waitin' for a race that never starts.
+"%u. Trainer. Nothin' else."
+"Walk on. Whoa. Walk on. Whoa." The calls come out of the mask on their own.
+%u is part of the track now, like the rail and the dust.
+"Lift your knees, pony." There's no pony.
+"Train. Correct. Train." Steady as a hoofbeat.
+
+== pony train.go
+"%t: due for drill." %u sets off toward them, crop tucked.
+%u's visor flares orange. "Pony %t. Lesson scheduled." It goes to collect.
+
+== pony train.take
+%u clips the rein on %t and turns for the track. "Walk on, %a. Pick your feet up."
+"Come, %a." A light touch of the crop on %t's flank gets them movin' toward the track.
+
+== pony train.start
+%u stands %t square at the rail and steps back to look them over. "Stand pretty, %a. Lesson begins."
+"%t. On the track." %u flicks the rein free. "Ears on %u."
+%u circles %t once, slow, crop tappin' its own palm. "Show %u what you know, %a."
+
+== pony train.cue
+"%c, %a!" %u's call cracks out over the track.
+%u points the crop down the track. "%c."
+"And... %c." %u lets the word hang a beat before it drops it.
+"%t. %c. Now."
+The crop lifts and holds. "%c, %a. Show %u."
+
+== pony train.pass
+~click~ *click* "Yes. Good %a." %u gives %t a firm pat on the flank.
+~click~ *click* "Lovely. That's how it's done, %a."
+"Correct." ~click~ *click* %u runs a gloved hand down %t's side, approvin'.
+~click~ *click* "There's my pony. Good %a."
+"Pretty. Good %a." ~click~ *click* %u makes a mark on its sheet.
+
+== pony train.miss
+"No, %a." %u's voice stays even. "That was not %c."
+"Wrong." %u makes a note. "We go again, %a."
+"Sloppy." The crop stays down. "%c means %c, %a."
+"Not good enough, %t." %u doesn't move. It just waits for better.
+
+== pony train.auto
+~click~ *click* "Before %u even finished. Trained, %a."
+%t moves on the cue like a pony on a string. ~click~ *click* "Perfect."
+
+== pony train.done
+"Lesson over. Good %a." %u unclips %t and gives them a pat on the rump to send them off.
+"That will do for today, %t." %u steps back to the rail.
+%u makes a last mark on its sheet. "%t: improved. Dismissed, %a."
+
+== pony set.stroke
+Snap. The crop lands across %t's %z and lifts away clean.
+%u brings the crop down on %t's %z, measured as a metronome.
+The crop's keeper bites into %t's %z, and %u waits.
+Another crisp line across %t's %z. "Count."
+
+== kennel on
+The visor floods blue over %n's face, and they crouch a little, like there's a pup in front of them. "%u. Kennel trainer online."
+%n's hand finds the treat pouch at their belt and pats it twice. "%u reportin'. Who's ready to learn?"
+"%u: kennel program loaded." %n's voice comes out of the mask bright and sing-song and not their own.
+
+== kennel idle 0
+%u starts to whistle for a dog, then stops halfway, puzzled.
+"Good b\u2014 good pet. %u is ready." The visor smooths it over.
+%u reaches into the treat pouch, holds a treat a moment, then puts it back.
+%u's eyes follow somethin' small across the floor, and its hand twitches toward the clicker.
+"Did... did %u forget to feed somethin'?" A chime. "No. %u is ready."
+
+== kennel idle 1
+"Sit. Good. Stay. Good." %u practises on nobody.
+%u lines the bowls up by the cages, biggest to smallest.
+"Every pet can learn. %u teaches them."
+%u checks every latch on every cage, then checks them again.
+%u rattles the treat pouch once, just to hear somethin' come runnin'. Nothin' does.
+"The kennel is clean. The kennel is ready. %u is ready."
+
+== kennel idle 2
+"Clickers click. Pets obey. %u clicks."
+%u kneels by the cages at pup height, waitin', like a statue of patience.
+"Paws. Down. Roll. Good." The list loops quietly in the mask.
+"%u loves the pets. %u loves them obedient."
+The heart crop swings slow from %u's wrist, back and forth, back and forth.
+"Treat for good. Swat for bad. Nothin' for in between."
+
+== kennel idle 3
+"Kennel. Kennel. Kennel." Soft, like a lullaby for pups.
+%u is crouched at the cages like it's waitin' for somethin' to be born.
+"%u trains. %u is trained. Same thing."
+"Good pet. Good pet." It says it to the empty bowls.
+%u hasn't blinked in a long time. The blue glow does the watchin' for it.
+"Sit. Stay. Sit. Stay." The program's put itself on the leash.
+"Nothin' in %u but the lesson."
+
+== kennel train.go
+"Pet due for lessons: %t." %u heads over, pattin' its pouch.
+%u's visor flares blue. "%t, %a. Time to learn." It walks over, crop swingin'.
+
+== kennel train.take
+%u clips a leash on %t with a little jingle. "Heel, %a. With %u."
+"Here, %a. Good." %u pats its thigh and leads %t off toward the kennel.
+
+== kennel train.start
+%u kneels to %t's level and holds up a treat. "Eyes here, %a. Lesson begins."
+"%t. Sit pretty for %u." The heart crop taps its own palm. "Good. Now we work."
+%u unclips the leash and steps back. "Show %u what a clever %a you are."
+
+== kennel train.cue
+"%c!" %u snaps its fingers with it.
+"%t, %c." Sweet as anything, and not a question.
+%u holds the treat up high. "%c, %a."
+"%c." %u waits, still as a post, watchin' the %a.
+"Can the %a %c? %c."
+
+== kennel train.pass
+~click~ *click* "Good %a! Clever %a!" A treat goes straight to %t.
+"Yes!" ~click~ *click* %u ruffles %t's hair. "That's my %a."
+~click~ *click* A treat and a scratch. "Perfect, %a."
+"Ohh, good %a." ~click~ *click* %u gives %t two pats and a treat.
+~click~ *click* "That's right. Good, good %a."
+
+== kennel train.miss
+"Nope." %u tucks the treat away. "Not %c, %a."
+"Ah-ah. Try again, %a." %u's voice doesn't change.
+"That's not it." %u waits, holdin' the treat out of reach. "Listen, %a."
+"Silly %a." %u shakes its head. "No treat for that."
+
+== kennel train.auto
+~click~ *click* "No thinkin', just doin'. Good %a!"
+%t does it before the word's out. ~click~ *click* "Ohh, trained %a."
+
+== kennel train.done
+"All done, %a!" %u gives %t a last treat and unclips the leash.
+"Good lesson. Good %a." %u scritches %t behind the ears and lets them go.
+"%t: trained, for today. Off you go, %a."
+
+== kennel set.stroke
+The heart crop smacks %t's %z, and %u waits for the count.
+Pop. A pink heart blooms on %t's %z.
+%u lands the heart crop square on %t's %z. "Count, %a."
+Smack. The heart crop on %t's %z, crisp as a clicker.
+
+== milking on
+The visor glows cream over %n's face, and their hands settle at their own chest like they're checkin' the fill. "%u. Dairy program online."
+"%u reportin' to the dairy." %n's voice drops low and patient, the voice for talkin' to cattle.
+A chime like a pail on a hook. %n's shoulders roll back and their chest comes forward. "%u: milkin' program loaded."
+
+== milking idle 0
+%u reaches for a pail that isn't there, then lowers its hand, slow.
+"%u is... leakin'? %u should... someone should milk..." It trails off.
+%u presses a gloved hand flat to its chest and frowns at how warm it is.
+%u counts the cows in the barn, gets a different number, counts again.
+"Milk... milk's important. %u knows that much."
+
+== milking idle 1
+"Every udder gets emptied. %u sees to it."
+%u rinses a pail it already rinsed, and hangs it on its hook.
+"%u is a good dairy unit. %u makes milk and takes milk."
+%u runs a hand along the stanchion rail, checkin' for splinters.
+"Squeeze gentle. Pull steady. Good."
+%u's chest gives a slow, heavy throb, and it hums like that's a good sign.
+
+== milking idle 2
+"Full means milk. Milk means good. %u is good."
+A wet patch spreads down the front of %u's suit, and it doesn't do a thing about it.
+%u's fingers work at nothin', practisin' the squeeze.
+"Stock is for milkin'. %u is stock. %u is for milkin'."
+"Pail. Teat. Squeeze. Pail." The mask hums it like a work song.
+%u watches the cows with the patient, glassy look of a farmer at the end of a long day.
+
+== milking idle 3
+"Dairy. Dairy. Dairy."
+%u stands drippin' in the stall light, perfectly still, perfectly content.
+"Milk out. Milk in. Milk out."
+%u is part of the dairy now, like the pails and the stanchions and the smell of fresh cream.
+"%u has no thoughts, only let-down."
+"Udders full. Udders empty. Udders full." It doesn't care which, as long as it's one.
+The visor glows like cream in a bucket. %u is nobody now, just a good dairy unit.
+
+== milking train.go
+"%t: due in the dairy for trainin'." %u fetches a halter and goes.
+%u's visor glows cream-bright. "Stock %t. Lesson time." It ambles over.
+
+== milking train.take
+%u slides a halter on %t and clicks its tongue. "Walk up, %a. Easy."
+"With %u, %a." A gentle tug on the lead, and %t's walked toward the stanchions.
+
+== milking train.start
+%u settles %t at the stanchion and pats their flank. "Stand easy, %a. Listen to %u."
+"%t. Square up." %u checks their stance, and nods. "Lesson begins."
+%u hangs up the lead and folds its arms. "Show %u, %a."
+
+== milking train.cue
+"%c, %a." Low and steady.
+"%c." %u's hand rests on %t's flank, waitin'.
+"%t. %c, now."
+"Easy now. %c."
+"%c." %u has the patience of a fencepost.
+
+== milking train.pass
+~click~ *click* "Good stock." %u strokes down %t's side.
+"That's the way." ~click~ *click* A slow pat on %t's rump.
+~click~ *click* "Good %a. Fine %a."
+~click~ *click* "Prize stock, this one." %u sounds pleased.
+"Correct." ~click~ *click* %u scratches %t between the shoulders.
+
+== milking train.miss
+"Wrong, %a." Even as anything. "Again later."
+"Not %c." %u writes it down.
+"No." %u leans on the rail and waits. "Listen to %u, %a."
+"That won't do, %a." No anger in it. Just a fact.
+
+== milking train.auto
+~click~ *click* "Good stock does it without thinkin'. Good %a."
+%t obeys on the word, smooth as milk. ~click~ *click*
+
+== milking train.done
+"That's enough, %a." %u takes the halter off. "Back to the herd."
+"Done. Good %a." %u gives %t a rump pat to send them off.
+"%t: trained, for today. Go on, %a."
+
+== milking set.stroke
+Crack. The strap meets %t's %z.
+%u lays the strap across %t's %z, flat and solid.
+The leather snaps against %t's %z, and %u waits for the number.
+Another stroke of the strap on %t's %z. "Count."
+
+== milking milk.go
+%u swings a clean pail off its hook. "%t is full. %u goes."
+"Milkin' due: %t." %u's boots carry it across the straw.
+%u's visor fixes on %t's chest from across the barn. "Full. %u is comin'."
+
+== milking milk.start
+%u sets the pail under %t, takes a teat in each glove, and gives a gentle tug. "Let down, %t."
+"Hold still." %u strips the first squirts onto the straw and gets to work for real.
+%u kneels at %t's side, close against their flank, hands already squeezin'. "Milkin' begins."
+%u cups %t's udders and kneads them slow to bring the milk down, then starts.
+
+== milking milk.beat
+Squirt, squirt, squirt. The pail rings, then hushes as it fills. %m.
+%u's hands never change their rhythm. %t's milk hisses into the pail: %m.
+"Good. More." %u milks on, and the foam climbs the pail. %m.
+%u switches teats with a practised little twist. %m and risin'.
+%u strokes %t's udder down between squeezes, coaxin' every drop. %m.
+The pail's heavy now, %m in it, and %u doesn't slow down.
+
+== milking milk.done
+%u gets the last strippin's out of %t and sets the pail aside. "%m. Good stock."
+"Empty. %m collected." %u pats %t's udder, gentle. "Thank you for your milk."
+%u wipes %t clean, stands, and lifts a pail with %m of warm milk in it. "Logged."
+"That's the lot." %u holds the pail up to the light. "%m from %t. Lovely."
+
+== milking self.start
+%u stands at the stall rail, opens the front of its suit and lets its full chest swing free. "Self-milkin'. Watch if you want."
+"This unit is due." %u sets a pail beneath itself and takes hold of its own teats in front of everyone.
+
+== milking self.beat
+%u pulls at itself long and slow, milk ringin' into the pail. %m. Its other hand's driftin' lower.
+"Production: good." %u squeezes, moans, and squeezes again. %m.
+%u milks itself and touches itself in the same rhythm, glazed behind the visor. %m.
+The pail's at %m, and %u is pantin' through the speaker, a hand buried between its thighs.
+
+== milking self.cum
+%u comes with a shudder, and its chest lets go in thick white streams all over the pail and the straw. "Let-down... complete."
+%u's knees buckle as it cums, milk sprayin', moans crackin' through the mask. "Thank you, farm."
+
+== milking seed.start
+%u slicks its gloves and wraps them round %t's cock, the jar ready. "Collection begins."
+"%t. Hold." %u kneels and takes hold, slow, firm strokes from root to tip.
+%u rolls %t's balls in one palm and works their shaft with the other. "Heavy. %u will empty you."
+
+== milking seed.beat
+%u milks %t's cock steady as a pump handle, never hurryin'.
+"Continue." %u's grip twists at the head, and %t's hips jump.
+%u keeps %t on the edge with slow, wet strokes, the jar waitin' right underneath.
+Precum strings into the jar. %u nods at it like it's a good sign, and keeps strokin'.
+
+== milking seed.done
+%t spills into the jar in thick ropes, and %u strokes them through it. "Jar %k. %m. Good stud."
+"%m collected." %u caps jar %k and writes on the label. "Thank you for your seed."
+
+== breeding on
+The visor floods violet over %n's face, and their hips tip back as if somebody pushed them. "%u. Breedin' program online."
+"%u: in season." %n's hand goes to their belly and rubs, slow. "Bring the studs."
+A deep chime from the mask. %n's thighs press together, slick already. "%u is fertile and ready."
+
+== breeding idle 0
+%u's hand drifts over its belly, then jerks away like it's embarrassed.
+"%u is... in heat? Is that what this is?" The visor glows a little brighter.
+%u's knees press together, then part, then press together again.
+%u sniffs the air like an animal, and doesn't know why.
+"Somethin's empty. %u feels... empty." A chime. "Correct. %u is empty."
+
+== breeding idle 1
+"%u is fertile. %u is waitin'. %u is fertile."
+%u leans on the rail with its hips cocked, presentin' to the whole barn.
+"A bred unit is a good unit. %u is not bred yet."
+%u watches the studs in the barn with its head tilted, like it's choosin'.
+"Breed. Carry. Breed again. That is the program."
+%u rubs its belly in slow circles, practisin' for when it's round.
+
+== breeding idle 2
+%u's hips roll on their own, slow and hungry.
+"Seed is good. Seed in %u is better."
+%u is slick and breathin' hard, and nothin's even touchin' it.
+"Mount %u. Mount %u. Please."
+%u bends over the rail and stays there, lookin' back, patient as a broodmare.
+"Fertile. Fertile. Fertile." Every word warmer than the last.
+
+== breeding idle 3
+"Womb. Empty. Wrong."
+%u's hips keep up a slow little rut against nothin', on and on.
+"Breed. Breed. Breed." Like a heartbeat.
+%u is a broodmare in a latex skin now, and nothin' else.
+"Fill %u. That's all. That's all there is."
+%u's belly is the only thing it thinks about, and it doesn't think about that either. It just wants.
+"Stud. Seed. Swell." The mask hums the three words over and over.
+
+== breeding breed.beg
+%u turns its hips toward %t as they pass and lifts its tail end. "Stud. Please."
+"%t." %u's voice is low and needy through the speaker. "%u is fertile. %u is open."
+%u backs up into %t's path and presents, shameless. "Breed %u."
+"Please, %t. Fill %u." %u stays bent, waitin', hopin'.
+%u's visor brightens at %t. "Seed. %u begs for seed."
+%u drops its chest to the floor as %t walks by, hips high. "Mount here."
+
+== breeding breed.go
+"Breedin' target: %t." %u walks over, already hard and drippin'.
+%u's visor locks on %t's heat from across the barn. It goes straight to them.
+"%t is in season. %u will see to it." It's on its way.
+%u leaves its post with a purpose. "%t. Breedin' scheduled."
+
+== breeding breed.mount
+%u takes %t by the hips and sinks into them in one slow push. "Breedin'."
+"Stand, %t." %u mounts them from behind and settles deep.
+%u climbs on %t like a stallion on a mare and buries itself to the hilt.
+%u pins %t to the rail with its weight and slides home. "Begin."
+"%t. Hold still for it." %u mounts them, slow and certain.
+
+== breeding breed.beat
+%u pounds into %t with long, deep strokes, grunts buzzin' through the speaker.
+%u's rhythm is steady as a pump. %t gets every inch, every time.
+"Breedin'. Breedin'." %u's hips slap against %t's.
+%u grinds deep into %t and stays there, rockin', makin' sure.
+%u holds %t still by the hips and ruts into them, mindless.
+%u breeds %t like the program wrote it a stud, and in a way it did.
+
+== breeding breed.done
+%u shoves deep and empties into %t with a long buzzin' groan. "Seed delivered."
+"Bred." %u holds itself inside %t, plugged deep, makin' sure it takes.
+%u cums in %t in long thick pulses, then pulls out and pats their belly. "Logged."
+"%t has been bred." %u slides out slow, and steps back to admire its work.
+%u fills %t till it's drippin' out round it. "Breedin' complete. Hold it in, %t."
+
+== breeding breed.refused
+"Breedin' denied." %u steps back from %t without a sound and goes back to its post.
+%u stops, frozen, then turns away from %t. "Not permitted. %u will wait."
+
+== breeding breed.lost
+%t wanders off, and %u is left mountin' air. "Breedin' interrupted."
+"Target lost." %u goes back to its post, achin' and unspent.
+`;
 
   // shared/drone.js
   var DRONE_TYPES = {
@@ -3426,7 +4496,7 @@ wake: any
       ],
       "cor.count": [
         '"%k. This unit thanks you."',
-        '"%k." A breath. "Thank you."',
+        '"%k." A breath. "Thank you. This unit heard it."',
         `"%k. Thank you. This unit is bein' corrected."`,
         '"%k." The visor flickers with it. "This unit thanks you."'
       ],
@@ -3565,6 +4635,33 @@ wake: any
     }
   };
   for (const k of Object.keys(PATH_DRONE)) Object.assign(DRONE_LINES[k], PATH_DRONE[k]);
+  function droneMore(text) {
+    let kind = "", key = "", depth = -1, n = 0;
+    for (const raw of String(text || "").split(/\r?\n/)) {
+      const s = raw.trim();
+      if (!s) continue;
+      const h = /^==\s+(\S+)\s+(\S+)(?:\s+(\d))?\s*$/.exec(s);
+      if (h) {
+        kind = h[1];
+        key = h[2];
+        depth = h[3] != null ? Number(h[3]) : -1;
+        continue;
+      }
+      if (!kind || !key) continue;
+      const T = DRONE_LINES[kind] || (DRONE_LINES[kind] = {});
+      let pool;
+      if (key === "idle") {
+        T.idle = T.idle || [[], [], [], []];
+        pool = T.idle[Math.max(0, Math.min(3, depth))];
+      } else pool = T[key] || (T[key] = []);
+      if (!pool.includes(s)) {
+        pool.push(s);
+        n++;
+      }
+    }
+    return n;
+  }
+  var MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B);
 
   // shared/visor.js
   var MAX_SESSIONS = 5;
@@ -3914,7 +5011,7 @@ wake: any
   };
   var lowOf = (mn) => me(mn).low === "fours" ? "fours" : "kneel";
   function wordsFor(mn) {
-    const w = words(mn), lead = api.herdLeaderOf ? api.herdLeaderOf(mn) : null;
+    const w = words(mn), lead = api.herdLeaderOf ? api.herdLeaderOf(mn) : null, dr = droneOn(mn);
     return {
       name: api.name(mn),
       animal: w.a,
@@ -3928,9 +5025,20 @@ wake: any
       herd: lead && lead !== mn ? api.name(lead) : "the farm",
       a: w.a,
       s: w.s,
-      p: w.p
+      p: w.p,
+      unit: dr ? dr.unit : "unit",
+      kind: dr ? String(dr.label || "drone").toLowerCase() : "drone"
     };
   }
+  var droneOn = (mn) => {
+    const r = running.get(mn);
+    if (r && r.drone) return r.drone;
+    try {
+      return api.drone ? api.drone(mn) : null;
+    } catch (e) {
+      return null;
+    }
+  };
   var sayLib = (mn, line) => fillIn(untag(line), wordsFor(mn)).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
   function tellOnce(mn, key, text) {
     const x = me(mn), day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
@@ -4298,7 +5406,8 @@ wake: any
       step(mn);
       return;
     }
-    const plan = planSession(lib().blocks, { level, species: speciesKey(mn), wears: wearsOf(mn), tone: tonesOf(mn) }, { name: opts.session });
+    const dr = opts.drone || droneOn(mn);
+    const plan = dr ? planSession(droneBlocks(lib().blocks), { level, species: droneSpecies(dr.kind), wears: wearsOf(mn), tone: tonesOf(mn) }, { name: opts.session || "Drone Quiet Stretch" }) : planSession(lib().blocks, { level, species: speciesKey(mn), wears: wearsOf(mn), tone: tonesOf(mn) }, { name: opts.session });
     if (!plan.blocks.some((b2) => b2.lines.length)) {
       running.set(mn, { by, level, lines: scriptFor(level, mn, own, false), i: 0, echs: false });
       step(mn);
@@ -4312,7 +5421,7 @@ wake: any
       steps2.splice(w >= 0 ? w : steps2.length, 0, { kind: "suggestion", block: "own", text: own, gap: 40 });
     }
     const ms = steps2.reduce((n, s) => n + (s.gap || 0) * 1e3, 0);
-    const run = { by, level, steps: steps2, i: 0, lib: true, plan: plan.name, depth: 0, started: Date.now(), ms, collected: !!opts.collected };
+    const run = { by, level, steps: steps2, i: 0, lib: true, plan: plan.name, depth: 0, started: Date.now(), ms, collected: !!opts.collected, drone: dr || null };
     running.set(mn, run);
     api.hypno(mn, { do: "under", by: api.cfg.BOT_MEMBER, ms: Math.round(ms + 3e5), level, session: plan.name });
     api.face(mn, "trance", Math.round(ms / 1e3) + 120);
@@ -4375,6 +5484,7 @@ wake: any
   }
   function finish2(mn, run) {
     running.delete(mn);
+    if (run.drone && api.droneDone) api.droneDone(mn);
     restNow(mn);
     if (run.echs && run.level !== "nhl" && api.echs) api.later(() => api.echs.wake(mn), 4e3);
     if (run.lib) {
@@ -4421,7 +5531,8 @@ wake: any
     }
     api.save();
     const next = MILESTONES.find((m) => worth(mn) < m);
-    api.notice(mn, "\u{1F300} Session over: " + LEVEL_NAME[run.level] + ", your " + x.total + (x.total === 1 ? "st" : x.total === 2 ? "nd" : x.total === 3 ? "rd" : "th") + ". " + (next ? next - worth(mn) + " more to the next tier." : "You're as deep as the farm takes anybody.") + (run.level === "nhl" ? " The haze lifts in a couple of minutes." : ""));
+    if (run.drone) api.notice(mn, "\u{1F916} Program loaded. " + run.drone.unit + " goes back to its post a little further down (" + LEVEL_NAME[run.level] + ", session " + x.total + (next ? ", " + (next - worth(mn)) + " more to the next tier" : "") + ").");
+    else api.notice(mn, "\u{1F300} Session over: " + LEVEL_NAME[run.level] + ", your " + x.total + (x.total === 1 ? "st" : x.total === 2 ? "nd" : x.total === 3 ? "rd" : "th") + ". " + (next ? next - worth(mn) + " more to the next tier." : "You're as deep as the farm takes anybody.") + (run.level === "nhl" ? " The haze lifts in a couple of minutes." : ""));
     if (run.by !== mn) api.notice(run.by, "\u{1F300} " + api.name(mn) + "'s " + LEVEL_NAME[run.level] + " session is done (" + x.total + " in all, tier " + x.tier + ").");
   }
   function visorDone(mn, level) {
@@ -4446,12 +5557,23 @@ wake: any
     }
     api.save();
   }
+  var DRONE_LEVEL = (rank) => rank >= 5 ? "nhl" : rank >= 2 ? "deep" : "fun";
+  function droneQuiet(mn, info) {
+    const r = api.rec(mn);
+    if (!info || !info.kind || !r || !r.hypno || !api.char(mn) || !(api.hasCompanion && api.hasCompanion(mn))) return null;
+    if (running.has(mn) || waitingEchs.has(mn) || resting(mn) || hold(mn, "drone")) return null;
+    const want = DRONE_LEVEL(info.rank | 0), max = me(mn).max, level = LEVELS2.indexOf(want) > LEVELS2.indexOf(max) ? max : want;
+    start(api.cfg.BOT_MEMBER, mn, level, null, false, { drone: info, session: "Drone Quiet Stretch" });
+    const run = running.get(mn);
+    return run ? { ms: run.lib ? run.ms : (run.lines || []).length * 42e3, level } : null;
+  }
   function stop(mn, why) {
     waitingEchs.delete(mn);
     if (!running.has(mn)) return false;
     const run = running.get(mn);
     running.delete(mn);
     restNow(mn);
+    if (run.drone && api.droneDone) api.droneDone(mn);
     if (run.echs && api.echs) api.echs.wake(mn);
     if (run.lib) api.hypno(mn, { do: "wake", quiet: !why });
     api.trance(mn, 0);
@@ -4580,9 +5702,9 @@ wake: any
   connect({
     name: "conditioning",
     label: "Conditioning",
-    version: "2.19.0",
+    version: "2.20.0",
     // (its addon.json's, put in by the build)
-    guide: "Guided trance sessions in the farm's voice, put together from the farm's trance library (inductions, deepeners, suggestions, triggers, wakes). Needs ?hypno on; ?depth fun|deep|nhl sets the deepest you allow. Your herd leader runs them with ?hyp <who> [level] [session <name>] [say <their own words>], or take yourself under with ?hyp me. With LSCG (its hypnosis on, and the farm let in under LSCG settings \u2192 Extensions \u2192 B&B Farm): you go under LSCG's own trance in the farm's name, its beats play if you turned them on, and a session's triggers go into your LSCG as its own suggestions (tick Allow suggestions). Without LSCG, the farm's own trance and triggers. ?lowpose kneel|fours picks the pose a trigger puts you in. ?planted shows what the farm planted; ?planted remove <name> takes one out. With ECHS: ?hypnotize me (or ?hyp <who> [level] echs). Sessions count toward conditioning tiers (3, 7, 15, 30). ?wake or ?safe ends one at once. The farm's pull: with ?hypno on and the Companion, it builds through the day (a haze, a whisper, a blurred line); triggers, sessions and milkin's feed it, time away drains it. From 60 your words start slippin', and at 100 you drop under and the farm takes you down. Your Companion's trance settings switch it, and the slippin', off. LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked).",
+    guide: "Guided trance sessions in the farm's voice, put together from the farm's trance library (inductions, deepeners, suggestions, triggers, wakes). Needs ?hypno on; ?depth fun|deep|nhl sets the deepest you allow. Your herd leader runs them with ?hyp <who> [level] [session <name>] [say <their own words>], or take yourself under with ?hyp me. With LSCG (its hypnosis on, and the farm let in under LSCG settings \u2192 Extensions \u2192 B&B Farm): you go under LSCG's own trance in the farm's name, its beats play if you turned them on, and a session's triggers go into your LSCG as its own suggestions (tick Allow suggestions). Without LSCG, the farm's own trance and triggers. ?lowpose kneel|fours picks the pose a trigger puts you in. ?planted shows what the farm planted; ?planted remove <name> takes one out. With ECHS: ?hypnotize me (or ?hyp <who> [level] echs). Sessions count toward conditioning tiers (3, 7, 15, 30). ?wake or ?safe ends one at once. The farm's pull: with ?hypno on and the Companion, it builds through the day (a haze, a whisper, a blurred line); triggers, sessions and milkin's feed it, time away drains it. From 60 your words start slippin', and at 100 you drop under and the farm takes you down. Your Companion's trance settings switch it, and the slippin', off. LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked). A drone on shift (the Companion's \u{1F916} Drone duty) gets the drone set instead: the program loads at its post on a quiet stretch, most of an hour apart, as deep as its rank (never deeper than you allow).",
     setup(a) {
       api = a;
       D();
@@ -4686,6 +5808,9 @@ wake: any
       hypnoDo: (mn, d) => {
         if (d && d.what === "stall") toStall(mn);
       },
+      // (batch 4) a drone's quiet stretch at its post (the bot asks: 11h-drone-path.js): the drone set, if the farm girl could
+      // start a session on them by herself right now. → { ms, level } when one starts
+      droneQuiet: (mn, info) => droneQuiet(mn, info),
       // part 3: farm moments a compulsion can answer to
       join: (mn) => {
         for (const m of herdOf(mn)) compel(m, "leader", mn);

@@ -462,7 +462,8 @@ export function fits(b, who) {
   if (b.bad) return false;
   if (L.tone && ![].concat(who.tone || []).includes(L.tone)) return false;
   if (who.level && L.level && L.level.length && !L.level.includes(who.level)) return false;
-  if (L.for && L.for.length && !L.for.includes(lc(who.species))) return false;
+  // ("for: drone" is any drone on shift, whatever its kind: species "drone-pony" and the like, shared/trance-drone.js)
+  if (L.for && L.for.length) { const sp = lc(who.species); if (!L.for.some((f) => f === sp || (f === "drone" && sp.startsWith("drone-")))) return false; }
   if (L.wears && L.wears.length && !L.wears.some((w) => (who.wears || []).includes(w))) return false;
   return true;
 }

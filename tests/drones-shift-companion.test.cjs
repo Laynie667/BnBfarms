@@ -83,7 +83,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(worn('Suit').Property.Text === 'CUMDUMP' && /^CUMDUMP /.test(worn('ItemHead').Property.Text), 'the stamp: CUMDUMP across its catsuit and its mask');
   ok(/CUMDUMP/.test(hud().textContent), '...and on the bar at the top');
   await flush(); await flush();
-  ok(emotes().some((t) => /not in use|filed away|has no name/.test(t)), 'it says its name is filed away');
+  ok(emotes().some((t) => /not in use|filed away|has no name|not needed on shift/.test(t)), 'it says its name is filed away');
   await wait(1500);
   ok(pose().includes('Kneel') && sent.some(([e, d]) => e === 'ChatRoomCharacterPoseUpdate' && d.Pose.includes('Kneel')), 'Kept on its knees: it kneels, and the room sees it');
   Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'busy', on: true });
@@ -130,7 +130,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'kind', kind: 'sex', by: 'Keeper' });
   ok(Dr.droneNow().type === 'sex' && emotes().slice(e1).some((t) => /Keeper/.test(t)) && said(/Keeper has made you a sex drone/), 'its keyholder reassigns it through the farm: a sex drone now, and it thanks them by name');
   W.Player.Nickname = 'Moo-moo'; Dr.droneState().nickAt = 0; const e2 = emotes().length; await wait(1150);
-  ok(W.Player.Nickname === uname && emotes().slice(e2).some((t) => /not this unit's name|Correction/.test(t)), 'hardcore: it takes its name back, and the program puts the number back on it');
+  ok(W.Player.Nickname === uname && emotes().slice(e2).some((t) => /not this unit's name|Correction|Name rejected|does not answer to that/.test(t)), 'hardcore: it takes its name back, and the program puts the number back on it');
   Dr.droneSafe();
   ok(!Dr.droneNow() && W.Player.Nickname === 'Moo-moo', 'the safeword: off shift, its own name back');
 

@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.118.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.119.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.19.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.20.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.107.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.108.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,55 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.119.0 + Companion 0.108.0 + Conditioning 2.20.0: drones, step 5: the program's own screen, the drone trance set, and lines that don't come round again too soon** Laynie, Dec 9: "I love it, please go ahead, and make sure the drones lines dont repeat themselves too much. Variety is the spice of life, after all. Please proceed with batch four". This is the fourth and last batch of what she OK'd.
+  - **Far more drone lines, and none come round again too soon.** 738 lines became 1,380. Every kind has 14 or more idle lines at every depth, and every everyday key (post, report, inspection, a correction's count, standby) has 8 or more. Idle lines shared by every kind get mixed in with each kind's own.
+    - A line waits till every other line in its pool has had a turn. After that it only picks from the half said longest ago.
+    - Its mouth remembers the last 400 lines, kept on its own computer per account, across reloads and shifts.
+    - The farm's own drone lines (a new rank, its number off shift) don't repeat too soon either.
+  - **The program's screen.** On shift, the drone sees the program over the room's half of its screen. Only it sees this, on its own computer. The chat stays where it is. Every kind gets its own scene, from the art she approved:
+    - **Chore:** gears over a grid floor, barns on the skyline.
+    - **Pony trainer:** the track's lanes, its crop swingin' like a pendulum.
+    - **Kennel trainer:** paw prints spirallin' in, the click ripplin' out, kennel bars either side.
+    - **Sex:** a heart spiral in a pink bloom, USE printed faint over everything.
+    - **Breedin':** two spirals turnin' against each other, strands twistin' up the sides.
+    - **Milkin':** a slow creamy spiral, milk drippin' past, stanchions along the bottom.
+    - **Nugget:** in a glass case under a spotlight, gold rings turnin', its placard sayin' "please do not tap the glass".
+    - Its own body stands in the middle in uniform, glowin' in its trim colour.
+    - **The frame, the same on every kind:** its unit and kind and rank, USER: FADING / SUSPENDED / NOT FOUND, the shift clock and depth on top.
+    - On the left, its protocols loadin', its own as the farm has them, LOADED once second nature.
+    - On the right, what it's doin' now and what it's done: "▸ lesson: Biscuit", "✓ bring Spark", tasks this shift. A nugget's card shows how long it's been on display, its loads and "CAPS none".
+    - One word at a time fades in and out, never flashin'. COMPLIANCE fills along the bottom.
+    - **Sinkin':** the longer the shift (twice as fast with "Sinks faster", never shallower than its rank starts it), the slower everything turns and the darker the edges get. The deeper words join in ("IT TRAINS. IT IS TRAINED.", "OBJECTS DO NOT MOVE", and "NOBODY HOME" at the bottom).
+    - **It steps aside** for a dialog with somebody, any screen but the room's, a drone visor's own hypno (the visor maker's choice plays instead), and 👁 Peek (20 seconds of the room, not in hardcore).
+    - **Settings › 🤖 Drone duty › The program's screen** switches it off. In hardcore it stays on till the shift's over. The safeword ends the shift and the screen with it.
+  - **The other drones on shift** (Laynie, Dec 9: "So the vr headset has the option so you can see other people with the vr headset, and click on them like normal. Wouldnt that be cool for the drones, so they can interact with eachother still, while on shift?")
+    - Every other drone on shift in the room stands smaller either side of its own body (two a side on a room dragged wide), their unit and kind over them in their own colours.
+    - A click opens them exactly like clickin' them in the room, the game's own dialog. The screen steps aside while that's open.
+    - The farm tells each drone who's on shift whenever that changes.
+  - **STANDBY.** Somebody says its number in the room ("Unit 04", or its kind's word and number, "PONY 04"). Its screen dips, the scene stops dead, and STANDBY comes up for five seconds: HOLD STILL, and who called it.
+    - Its own keyholders and the proprietors also get a "Standby" out of its mouth: 16 lines, at most once a minute.
+    - Said by a proprietor or its keyholder, it counts on the farm as Standby practice, once every ten minutes.
+    - Never a bare number, never somebody else's.
+  - **The drone set in the trance library**, editable in the studio's trance editor like the rest:
+    - **Program Loading:** the induction.
+    - **Clearing the User:** a Fun deepener. **Clearing the User Deeper** is for Deep and No human left.
+    - **Every Unit:** suggestions for every drone. Each kind also gets its own program: the Chore, Trainer, Dairy, Service, Breeding and Display Programs.
+    - **Program Resumes and Restoring the User:** the wakes.
+    - Two sessions: **Drone Quiet Stretch** and **Drone Shift End**.
+    - Every block is `for: drone` or `for: drone-<kind>`, so nobody but a drone on shift ever gets one, and a drone on shift gets nothin' else. `{unit}` and `{kind}` fill in. The studio's "try it" has the seven drone kinds.
+  - **The farm runs one at the post on a quiet stretch.** Conditions:
+    - no job for three minutes
+    - standin' at its post (a nugget: in its case)
+    - fifteen minutes into its shift
+    - most of an hour since the last
+    - `?hypno on`, not restin' after a session, and their own "never by itself" switch off
+    - What its mouth says on shift is the program's, so the "they just spoke" lull doesn't hold it back.
+    - How deep goes by rank: Trainee unit and Unit get Fun, Senior unit up Deep, Empty unit No human left. Never deeper than they allow with `?depth`.
+    - While it runs: no new job, its mouth stays shut, and its screen says "▸ program loading". When it's done: "🤖 Program loaded. Unit 04 goes back to its post a little further down", and it counts toward their conditioning tier.
+    - `?hyp` on a drone on shift runs the drone set too: Drone Quiet Stretch, or Drone Shift End by name.
+  - **A drone visor** on somebody on shift runs Drone Quiet Stretch in place of its own sessions. No other visor ever gets a drone block.
+  - Tests: drones-program-bot (35 checks) and drones-program-companion (76 checks), and two older checks taught about the shared idle lines.
 
 - **Bot 0.118.0 + Companion 0.107.0 + Conditioning 2.19.0: drones, step 5: ranks, protocols, inspections, counted corrections and the unit number** Laynie, Dec 9: "sounds good, knock it out dear~ fill any gaps, and dont make it too easy or short". This is the third batch of what she OK'd. The drone hypno scenes come next.
   - **Every drone has a file, and a rank for each kind it works as.** Six ranks: Trainee unit, Unit, Senior unit, Model unit, Perfect unit, Empty unit. Each kind (chore, pony, kennel, sex, breedin', milkin', nugget) climbs on its own. The six protocols every drone has go with it from kind to kind.

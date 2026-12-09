@@ -73,13 +73,15 @@ const wearCase=(mn,on)=>{ const c=chars.find(x=>x.MemberNumber===mn); c.Appearan
   await wait(800);
 
   // ── 1. on shift, into the case ──
+  const k1=sent.length;   // (from clockin' in: the farm's own five-second tick may close the case before the test's does)
   ext(950,'drone',{on:true,kind:'nugget',unit:'04'}); await wait(400); hold();
   const nug=()=>D().get(950);
   ok(nug() && nug().type==='nugget', 'Nug clocks in as a nugget drone');
   ok(W.__nugget.litterMax(950)===Infinity && W.__nugget.eggMax(950)===Infinity && W.__nugget.litterMax(500)===cfg.HYPER_MAX, 'no litter or egg ceilin\' while it\'s on shift (Bessie keeps hers)');
   let k=sent.length; await tick();
-  ok(nug().cased && cases(k,950).some(c=>c.on===true), 'at its post in the doll display: its Companion\'s asked to close the case over it');
-  ok(keys(k,950).includes('case.in'), '...and it says so, in its own voice');
+  ok(nug().cased && cases(k1,950).some(c=>c.on===true), 'at its post in the doll display: its Companion\'s asked to close the case over it');
+  for (let g=0; g<20 && !keys(k1,950).includes('case.in'); g++) await wait(100);   // (behind the farm's other news for it in the queue: who else is on shift)
+  ok(keys(k1,950).includes('case.in'), '...and it says so, in its own voice');
   k=sent.length; await tick();
   ok(!cases(k,950).length, 'asked once: not asked again straight off');
   nug().caseAsk=0; k=sent.length; await tick();

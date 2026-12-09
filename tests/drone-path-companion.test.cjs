@@ -110,13 +110,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(X.KINDS.every((k) => S.DRONE_LINES[k] && X.KIND_PROTOCOLS[k].every((p) => (S.DRONE_LINES[k]['insp.auto.' + p.id] || []).length >= 2)), 'every kind\'s own protocols have their own program answers, two or more each');
   const pbad = [];
   for (const key of Object.keys(X.PATH_LINES)) for (const l of X.PATH_LINES[key]) { const f = X.pathLine(key, { n: 'Moo', u: 'Unit 04', r: 'Model unit', f: 'kennel trainer drone', t: 'Laynie', c: 'Report' }, () => X.PATH_LINES[key].indexOf(l) / X.PATH_LINES[key].length + 0.0001); if (/%[a-z]/.test(f) || /[()]/.test(f)) pbad.push(key + ': ' + f); }
-  ok(!pbad.length && X.PATH_LINES.trigger3.every((l) => /%u/.test(l)) && X.PATH_LINES.trigger5.every((l) => /%u/.test(l)), 'the farm\'s own lines (a new rank, its body startin\' a habit, its number off shift): every %-name filled, no round brackets, the number in every trigger' + (pbad.length ? ': ' + pbad.slice(0, 2).join(' | ') : ''));
+  ok(X.PATH_LINES.rank.every((l) => /%n/.test(l)), 'every rank line names them (the farm hands a line to their own Companion only if it says who)');
+  ok(!pbad.length && X.PATH_LINES.trigger3.every((l) => /%u/.test(l)) && X.PATH_LINES.trigger5.every((l) => /%u/.test(l)),'the farm\'s own lines (a new rank, its body startin\' a habit, its number off shift): every %-name filled, no round brackets, the number in every trigger' + (pbad.length ? ': ' + pbad.slice(0, 2).join(' | ') : ''));
   ok(X.triggerKey(3) === 'trigger3' && X.triggerKey(5) === 'trigger5' && X.triggerKey(0) === 'trigger3', 'the deeper its rank, the deeper its number takes it');
 
   // ── 3. its rank, and how deep a shift starts ──
   prefs.droneX = { unit: true };
   ok(Dr.droneOn('kennel').ok, 'Moo clocks in as a kennel drone, talkin\' like a unit');
-  const idlePool = (d) => (S.DRONE_LINES.kennel.idle || S.DRONE_LINES.labour.idle)[d].map((l) => new RegExp('^\\*' + l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%[a-z]/g, '.*') + '$'));
+  // (Dec 9: every kind's idle lines come with the shared ones mixed in, shared/drone.js droneLine)
+  const idlePool = (d) => (S.DRONE_LINES.kennel.idle || S.DRONE_LINES.labour.idle)[d].concat((S.DRONE_LINES._.idle || [])[d] || []).map((l) => new RegExp('^\\*' + l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%[a-z]/g, '.*') + '$'));
   const lastEmote = () => String(emotes().pop() || '').replace(/\u2060\u2063[\u2061-\u2064]+\u2060/g, '');
   msg({ do: 'say', key: 'idle', now: true });
   ok(idlePool(0).some((re) => re.test(lastEmote())), 'a fresh shift, Trainee unit: the first, lightest lines');

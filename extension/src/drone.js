@@ -36,28 +36,36 @@
        report, sinkin' faster. And the stamp: what's printed across your catsuit and mask. In hardcore you can add one,
        never take one away.
      - THE NUGGET'S DISPLAY: the glass jar (the default), the small display case or the tall one. The jar's tube carries
-       the pump, its liquid rises while it's bein' filled, its hum picks up, and it holds you at the edge if you're denied.
+       the pump, its liquid rises while it's bein' filled, its hum picks up, and it holds you at the edge if you're denied.   • THE PROGRAM'S SCREEN (Dec 9, batch 4: dronescene.js): your body in your kind's own scene over the room's half of your
+     screen, sinkin' deeper as the shift goes on, STANDBY when somebody says your number, the other drones on shift either
+     side of you (a click opens them, like anybody in the room). Settings › 🤖 Drone duty.
+   • LINES THAT DON'T COME ROUND AGAIN TOO SOON (Dec 9): what your mouth's said lately is kept on this computer, across
+     reloads and shifts, so a line waits till most of the others have had their turn (shared/drone.js freshPick).
 */
 import { LS, onAccount } from "./acct.js";
 import { BOT_MEMBER } from "./config.js";
 import { makeMsg } from "../../shared/protocol.js";
 import { DRONE_TYPES, DRONE_KINDS, droneOf, droneDepth, droneLine, unitName, uniformPieces, droneColour, maskRunning, isDroneMask, teleporterFirst,
-  DRONE_EXTRAS, DRONE_STAMPS, normExtras, NUGGET_DISPLAYS, NUGGET_DISPLAY_KINDS, NUGGET_CASE_NAMES, displayOf, jarRec, jarKey, unitSpeech, maskText16 } from "../../shared/drone.js";
+  DRONE_EXTRAS, DRONE_STAMPS, normExtras, NUGGET_DISPLAYS, NUGGET_DISPLAY_KINDS, NUGGET_CASE_NAMES, displayOf, jarRec, jarKey, unitSpeech, maskText16, RECENT_MAX } from "../../shared/drone.js";
 import { nuggetTell, nuggetPose } from "./nuggetcut.js";
 import { RANKS as DRONE_RANKS, startDepth } from "../../shared/dronepath.js";   // its rank (step 5 batch 3)
 import { commitLook } from "./look.js";
 import { useTag, readUseTag, hasUseTag, stripUseTag } from "../../shared/usetag.js";
 import { codeIn } from "../../shared/visor.js";
 import { wearOutfit, changeBack } from "./outfits.js";
-import { visorTuning, setVisorHold, visorPetName, nameRule } from "./visor.js";
+import { visorTuning, setVisorHold, setVisorDrone, visorPetName, nameRule } from "./visor.js";
 import { wEvery, wClear, pumpHidden } from "./wtimer.js";
 import { h, card, title, muted, btn, toggle } from "./dom.js";
+import { initScene, sceneSync, sceneOff, sceneStandby, calledFor } from "./dronescene.js";   // the program's own screen (batch 4)
 
 const W = window;
 const KEY = "fhc-drone", BACKUP = "fhc-drone-backup", PROPS_KEY = "fhc-drone-props", UNI_KEY = "fhc-drone-uniforms";
 const PLACE_MS = 30000, IDLE_MIN = [4, 8], GAP_MS = 12000, RECAP_MAX = 150, HOURS = [1, 2, 4, 8, 24];
 let ctx = null, D = null, last = null, placed = [], tickH = null, pumpH = null, idleAt = 0, lastLine = 0, queue = [], saidOff = "", savedAt = 0;
-const recent = new Set();
+const recent = new Set();   // (what its mouth's said lately, kept across reloads and shifts: shared/drone.js freshPick, Dec 9)
+const SAID_KEY = "fhc-drone-said";
+function loadSaid() { recent.clear(); try { const a = JSON.parse(LS.getItem(SAID_KEY)); if (Array.isArray(a)) for (const id of a.slice(-RECENT_MAX)) recent.add(String(id)); } catch (e) { /* fresh */ } }
+function keepSaid() { try { LS.setItem(SAID_KEY, JSON.stringify([...recent])); } catch (e) { /* fine */ } }
 const me = () => (W.Player && W.Player.MemberNumber) || 0;
 const myName = () => { const P = W.Player || {}; return String(P.Nickname || P.Name || "they"); };
 const prefs = () => { try { return (ctx && ctx.prefs()) || {}; } catch (e) { return {}; } };
@@ -70,7 +78,7 @@ const rand = (a) => (a[0] + Math.random() * (a[1] - a[0])) * 60000;
 const tell = (t) => { try { if (ctx) ctx.toChat(t, "#7fd4c9", true); } catch (e) { /* fine */ } };
 const note = (t) => { try { if (ctx && ctx.add) ctx.add(t); } catch (e) { /* fine */ } };
 function load() { try { const d = JSON.parse(LS.getItem(KEY)); return d && typeof d === "object" && d.on ? d : null; } catch (e) { return null; } }
-function save(force) { if (!force && Date.now() - savedAt < 20000) return; savedAt = Date.now(); try { if (D) LS.setItem(KEY, JSON.stringify(D)); else LS.removeItem(KEY); } catch (e) { /* fine */ } }
+function save(force) { if (!force && Date.now() - savedAt < 20000) return; savedAt = Date.now(); try { if (D) LS.setItem(KEY, JSON.stringify(D)); else LS.removeItem(KEY); } catch (e) { /* fine */ } keepSaid(); }
 const kindOf = (t) => (DRONE_TYPES[t] ? t : "labour");
 
 // who may put a drone visor on you (and let you go): the farm girl, the proprietors, your owner, your lovers, your
@@ -119,9 +127,11 @@ const placedBy = (w) => { const p = placed.slice().reverse().find((x) => x.group
 // ── startin' up ──
 export function initDrone(c) {
   ctx = c;
-  D = load();
-  onAccount(() => { hudOff(); stopTicks(); D = load(); last = null; placed = []; queue = []; if (D) startTicks(); });
+  D = load(); loadSaid();
+  onAccount(() => { hudOff(); sceneOff(); stopTicks(); D = load(); loadSaid(); last = null; placed = []; queue = []; if (D) startTicks(); });
   setVisorHold(() => !!(D && D.hard));
+  setVisorDrone(() => (D ? { kind: D.type, unit: unitName(D.unit), label: (DRONE_TYPES[D.type] || DRONE_TYPES.labour).label, rank: D.rank | 0 } : null));   // (the visor's drone subroutine, batch 4)
+  initScene({ get: sceneState, s: () => (ctx && ctx.s ? ctx.s() : {}) });
   const mod = ctx.mod;
   if (mod) {
     try { mod.hookFunction("ChatRoomSyncItem", 1, (args, next) => { sawSync(args[0]); return next(args); }); } catch (e) { /* an older game */ }
@@ -190,7 +200,8 @@ function begin(o) {
   const now = Date.now();
   D = { on: true, type: kindOf(o.type), unit: String(o.unit || "00"), since: now, at: now, how: o.how, by: o.by || 0, hard: !!o.hard,
     left: o.hard ? Math.max(15, Math.min(24 * 60, Number(o.mins) || 60)) * 60000 : 0, seen: !!o.w, mask: null, dressed: false, recap: [], busy: false,
-    x: normExtras(prefs().droneX), display: displayOf(prefs().droneDisplay) };   // (step 5: their extras and the nugget's display)
+    x: normExtras(prefs().droneX), display: displayOf(prefs().droneDisplay),   // (step 5: their extras and the nugget's display)
+    screen: prefs().droneScreen !== false, task: null, log: [], done: 0, loads: 0 };   // (batch 4: the program's screen, and what goes on it)
   // a drone visor of their own that's a smooth latex mask: remember its glow and eyes, to put back after
   if (o.w && isDroneMask(o.w.it)) { const r = (o.w.it.Property && o.w.it.Property.TypeRecord) || {}; D.mask = { group: o.w.group, g: r.g | 0, e: r.e | 0 }; }
   last = keyOf(o.w);
@@ -274,7 +285,7 @@ function caseOn() {
     try { commitLook(next); } catch (e) { console.warn("[Farmhand Companion] nugget display:", e); continue; }
     const it = caseWorn(); if (!it) continue;
     if (name === JAR) jarSet(it, prop.TypeRecord);
-    D.cased = true; D.shown = name; save(true);
+    D.cased = true; D.shown = name; D.casedAt = Date.now(); save(true);
     return true;
   }
   return false;
@@ -361,6 +372,7 @@ function glow() {
 const depthNow = () => Math.max(droneDepth((Date.now() - D.since) * (D.x && D.x.deep ? 2 : 1)), startDepth(D.rank | 0));
 function say(key, vars, now) {
   if (!D) return;
+  taskNote(key, vars);
   const cw = D.type === "nugget" ? caseWorn() : null;
   if (cw && cw.Asset.Name === JAR) key = jarKey(key);   // (in the glass jar: the jar's own lines, step 5)
   const text = droneLine(D.type, key, depthNow(), Object.assign({ n: myName(), u: unitName(D.unit) }, vars || {}), recent);
@@ -374,6 +386,38 @@ function post(text) {
   lastLine = Date.now();
   // (LSCG wakes anybody it has under at "snaps": a word joiner splits it, it reads the same)
   W.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + String(text).replace(/\b(snap)(s)\b/gi, "$1⁠$2").slice(0, 900) + useTag(me(), [], "drone") });
+}
+// ── what goes on its own screen (dronescene.js, batch 4) ──
+// what it's doin' now, read off the line the farm asked for; a job's done line ticks it off
+const TASK_OF = [
+  [/^trough\.(go|fill)$/, () => "fill the troughs"], [/^escort\.(go|take)$/, (v) => "bring " + (v.t || "stock")], [/^patrol\.go$/, (v) => "patrol " + (v.z || "the farm")],
+  [/^train\.(go|take|start|cue)$/, (v) => "lesson: " + (v.t || "a pupil")], [/^(set|corr)\./, (v) => "correct " + (v.t || "a pupil")],
+  [/^milk\.(go|start|beat)$/, (v) => "milk " + (v.t || "the herd")], [/^self\.(go|start|beat)$/, () => "milk this unit"], [/^seed\.(go|start|beat)$/, (v) => "collect " + (v.t || "a stud")],
+  [/^use\.(go|start|mouth|pussy|ass|lick)$/, (v) => "service " + (v.t || "a user")], [/^case\.use\.(start|beat)$/, (v) => "be used: " + (v.t || "a visitor")],
+  [/^breed\.(go|mount|beat)$/, (v) => "breed " + (v.t || "stock")], [/^insp\.start$/, (v) => "inspection: " + (v.t || "the farm")], [/^cor\.present$/, (v) => "correction: " + (v.t || "the farm")],
+];
+const TASK_DONE = /^(trough\.done|escort\.drop|patrol\.report|train\.done|set\.done|milk\.done|self\.done|seed\.done|use\.done|breed\.done|case\.use\.done|insp\.clean|insp\.faults|cor\.done)$/;
+function taskNote(key, vars) {
+  if (!D) return;
+  const k = String(key || ""), v = vars || {};
+  if (TASK_DONE.test(k)) { if (D.task) D.log = (D.log || []).concat(D.task.s).slice(-6); D.done = (D.done | 0) + 1; D.task = null; return; }
+  if (k === "post" || /\.(lost|refused|lapse)$/.test(k)) { D.task = null; return; }
+  for (const [re, f] of TASK_OF) if (re.test(k)) { D.task = { s: String(f(v)).slice(0, 40), at: Date.now() }; return; }
+}
+function sceneState() {
+  if (!D) return null;
+  return { type: D.type, unit: D.unit, since: D.since, depth: depthNow(), rank: D.rank | 0, rankName: D.rankName || "", deep: !!(D.x && D.x.deep), hard: !!D.hard,
+    screen: D.screen !== false, task: D.task ? D.task.s : "", log: (D.log || []).slice(), done: D.done | 0, loads: D.loads | 0, casedAt: D.casedAt || 0, display: D.display || "jar",
+    mates: (D.mates || []).slice() };
+}
+// its number said in the room, on shift: its screen goes to STANDBY (anybody's sayin' it; a few seconds, not more than
+// every 12). Its own keyholders and the farm's proprietors get a "Standby" out of its mouth too, once a minute at most.
+function standbyHeard(mn) {
+  const now = Date.now();
+  if (!D || now - (D.sbyAt || 0) < 12000) return;
+  D.sbyAt = now;
+  sceneStandby(nameOf(mn));
+  if (!D.busy && droneKeys().includes(mn) && now - (D.sbySaidAt || 0) > 60000) { D.sbySaidAt = now; say("standby", { t: nameOf(mn) }, true); }
 }
 function keep(text) {
   if (!D || !prefs().droneRecap) return;
@@ -397,6 +441,7 @@ export function droneMessage(data, msg) {
   try {
     if (!D || !data || data.Type === "Hidden") return false;
     const c = typeof data.Content === "string" ? data.Content : "";
+    if (data.Type === "Chat" && data.Sender && data.Sender !== me() && !hasUseTag(c) && calledFor(c, D.unit, D.type)) standbyHeard(data.Sender);
     if (hasUseTag(c) || hasUseTag(msg)) {
       const t = readUseTag(c) || readUseTag(String(msg || ""));
       if (t && t.on === me()) { keep(stripUseTag(typeof msg === "string" ? msg : c)); return true; }
@@ -445,8 +490,12 @@ function tick() {
     if (D.type === "nugget") jarTick(now);
     if (D.x.number && now - (D.nickAt || 0) > 15000) { D.nickAt = now; nickHold(); }
     if (D.x.kneel && D.type !== "nugget" && now - (D.kneelAt || 0) > 20000) { D.kneelAt = now; kneelNow(); }
+    // the program's screen: their switch (in hardcore it goes on, never off, till the shift's over)
+    const scr = prefs().droneScreen !== false;
+    if (scr !== (D.screen !== false) && (scr || !D.hard)) D.screen = scr;
     save();
     hud();
+    sceneSync();
   } catch (e) { console.warn("[Farmhand Companion] drone tick:", e); }
 }
 
@@ -460,7 +509,7 @@ function end(why, by) {
   const was = D, quiet = why === "safeword";
   if (!quiet) { const text = droneLine(was.type, "off", 0, { n: myName(), u: unitName(was.unit) }, recent); if (text) post(text); }
   D = null; queue = []; placed = [];
-  stopTicks(); hudOff(); save(true);
+  stopTicks(); hudOff(); sceneOff(); save(true);
   // their own mask's glow and eyes as they were; the uniform off (the program opens its own padlocks); their clothes back
   try {
     const it = maskOn();
@@ -615,11 +664,22 @@ export function onDroneMsg(m) {
   if (m.type === "droneReleased") { tell("🤖 " + String(m.name || "They").slice(0, 40) + " is let go, and comin' back up."); return; }
   if (m.from !== BOT_MEMBER || m.type !== "drone") return;
   if (m.do === "say" && D) { say(String(m.key || ""), m.vars && typeof m.vars === "object" ? m.vars : {}, m.now === true); return; }
-  if (m.do === "busy" && D) { D.busy = !!m.on; if (!m.on) idleAt = Date.now() + rand(IDLE_MIN); if (D.x && D.x.kneel) kneelNow(); return; }
+  // (batch 4) the other drones on shift here: on its own screen, and a click opens them like anybody in the room
+  if (m.do === "mates" && D) {
+    D.mates = (Array.isArray(m.list) ? m.list : []).map((x) => ({ mn: Number(x && x.mn) || 0, unit: String((x && x.unit) || "").replace(/[^0-9]/g, "").slice(0, 4) || "00", kind: kindOf(x && x.kind) }))
+      .filter((x) => Number.isInteger(x.mn) && x.mn > 0 && x.mn !== me()).slice(0, 8);
+    return;
+  }
+  if (m.do === "busy" && D) {
+    D.busy = !!m.on; if (!m.on) idleAt = Date.now() + rand(IDLE_MIN); if (D.x && D.x.kneel) kneelNow();
+    // (batch 4) the farm's runnin' the program on it, a quiet stretch at its post: its screen says so
+    if (m.why === "program") { if (m.on) D.task = { s: "program loading", at: Date.now() }; else { if (D.task && D.task.s === "program loading") D.log = (D.log || []).concat("program loaded").slice(-6); D.task = null; } }
+    return;
+  }
   // a keyholder reassigned them on the farm (?drone assign: the farm girl checked they hold a key), even in hardcore
   if (m.do === "kind" && D) { droneSwitch(String(m.kind || ""), { by: String(m.by || "the farm").slice(0, 40) }); return; }
   // a load just went into the nugget: the jar's liquid rises and its hum picks up (step 5)
-  if (m.do === "fill" && D) { const now = Date.now(); D.fillUntil = now + JAR_FILL_MS; D.buzzUntil = now + JAR_BUZZ_MS; D.jarAt = 0; return; }
+  if (m.do === "fill" && D) { const now = Date.now(); D.fillUntil = now + JAR_FILL_MS; D.buzzUntil = now + JAR_BUZZ_MS; D.jarAt = 0; D.loads = (D.loads | 0) + 1; return; }
   if (m.do === "end" && D) { end("released", String(m.by || "the farm").slice(0, 40)); return; }
   if (m.do === "uniform") { droneUniform(String(m.kind || ""), m.data ? String(m.data) : ""); return; }
   if (m.do === "case" && D) { if (m.on) caseOn(); else caseOff(); return; }   // the nugget at its post, or off it (step 4)
@@ -731,6 +791,7 @@ export function droneCards(pc) {
       muted("A drone visor takes you over: you're a unit of the farm's workforce, in the kind's uniform, at your post, doin' its work, and every word out of your mouth is the drone's. Your own screen never shows what you say on shift, or what's done to you. What you type, whisper and beep still shows. Your safeword always lets you go."),
       toggle("I'll work as a drone", "Off till you switch it on. On: clock yourself in, and a drone visor put on you by you or one of your keyholders (your owner, your lovers, your Dispensary keyholders, a proprietor, the farm girl) starts the program the moment it's on. Anybody else's is only a mask.", !!P.droneOk, () => pc.setPref("droneOk", !P.droneOk)),
       toggle("Recap after", "Off unless you switch it on: once you're let go, everything kept off your screen while you were under, in your panel. Only on this computer.", !!P.droneRecap, () => pc.setPref("droneRecap", !P.droneRecap)),
+      toggle("The program's screen", "On shift, the drone program's own screen over the room's half of your screen, on your computer only: your body in your kind's scene, your protocols loadin', one word at a time fadin' in and out (never flashin'), sinkin' deeper as the shift goes on, and STANDBY when somebody says your number. The other drones on shift show up smaller either side of you: click one to see them, like anybody in the room. The chat stays. 👁 Peek shows you the room for 20 seconds (not in hardcore). Off: you see the room as ever. In hardcore it stays on till your shift's over.", P.droneScreen !== false, () => pc.setPref("droneScreen", P.droneScreen === false)),
       h("div", null, muted("When a keyholder puts a drone visor on you:"),
         pill(!Number(P.droneKeyHard), "An ordinary shift", () => pc.setPref("droneKeyHard", 0), "you can clock yourself out"),
         HOURS.map((n) => pill(Number(P.droneKeyHard) === n, "Hardcore " + n + "h", () => pc.setPref("droneKeyHard", n), "no clockin' out: " + n + " hour" + (n === 1 ? "" : "s") + " online, or till a keyholder lets you go")))),

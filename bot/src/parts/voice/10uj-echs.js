@@ -236,9 +236,10 @@
   function hypnoHold(mn, what){
     const hs = state.hypnoState && state.hypnoState.get(mn), r = rec(mn) || {}, now = Date.now();
     if (Math.max((hs && hs.snooze) || 0, r.hypSnooze || 0) > now) return "snooze";
-    if (what === "start" && ((hs && hs.often) || r.hypOften) === "never") return "never";
+    if ((what === "start" || what === "drone") && ((hs && hs.often) || r.hypOften) === "never") return "never";
     const lull = hs ? hs.lull !== false : r.hypLull !== false;
-    if (lull && now - ((state.lastSpoke && state.lastSpoke.get(mn)) || 0) < (CFG.HYPNO_LULL_MIN || 3) * 60000) return "talking";
+    // ("drone": a drone's quiet stretch, batch 4. What its mouth says on shift is the program talkin', not them: no lull)
+    if (lull && what !== "drone" && now - ((state.lastSpoke && state.lastSpoke.get(mn)) || 0) < (CFG.HYPNO_LULL_MIN || 3) * 60000) return "talking";
     return "";
   }
   if (W.__FARMHAND_TEST__) W.__hypnoHold = (mn, what) => hypnoHold(mn, what);

@@ -46,6 +46,7 @@ import { offRoom } from "./hidehyp.js";
 import { h, card, title, muted, btn } from "./dom.js";
 import { cbCss, cbNow } from "./cbmode.js";
 import { DRONE_TYPES, DRONE_KINDS } from "../../shared/drone.js";
+import { droneBlocks, droneSpecies, isDroneBlock } from "../../shared/trance-drone.js";   // the drone set (Dec 9, batch 4)
 
 const W = window;
 const CACHE_KEY = "fhc-visor-tunings", DONE_KEY = "fhc-visor-done", MAKER_KEY = "fhc-visor-maker", LINES_KEY = "fhc-visor-lines";
@@ -327,6 +328,10 @@ const linesOwed = () => { const L = V.on && lookOf(V.on.t); return !!(L && L.lin
 // (Dec 8) a hardcore drone shift holds the visor on till the shift's over, sessions or no (drone.js; their safeword still ends both)
 let holdFn = null;
 export function setVisorHold(fn) { holdFn = typeof fn === "function" ? fn : null; }
+// (batch 4) the drone on shift, if this is one: { kind, unit: "Unit 04", label, rank } or null (drone.js)
+let droneFn = null;
+export function setVisorDrone(fn) { droneFn = typeof fn === "function" ? fn : null; }
+const droneNow = () => { try { return (droneFn && droneFn()) || null; } catch (e) { return null; } };
 const heldOn = () => { try { return !!(holdFn && holdFn()); } catch (e) { return false; } };
 export const visorTuning = (code) => (code && V.cache[String(code).toLowerCase()]) || null;   // (a worn visor's tuning, for drone.js)
 export const visorLocked = () => !!(V.on && ((hardcore() && ((V.done[V.on.code] || 0) < needOf() || linesOwed()) && !V.unlocked[V.on.code]) || heldOn()));
@@ -1114,8 +1119,10 @@ function farmPatterns() {
 const animal = () => (tranceState.me && tranceState.me.animal) || "animal";
 function words() {
   const me = tranceState.me || {}, P = W.Player || {}, a = animal();
+  const dr = droneNow();
   return { name: String((V.name && V.name.pet) || P.Nickname || P.Name || "sugar"), animal: a, sound: me.sound || "mmh", body: "body", pet: "good " + a, act: "obey", pose: "still", paws: "paws",
-    low: me.low === "fours" ? "on all fours" : "on your knees", herd: "the farm", a, s: me.sound || "mmh", p: "body" };
+    low: me.low === "fours" ? "on all fours" : "on your knees", herd: "the farm", a, s: me.sound || "mmh", p: "body",
+    unit: dr ? dr.unit : "unit", kind: dr ? String(dr.label || "drone").toLowerCase() : "drone" };   // ({unit} {kind}: the drone set's)
 }
 const say = (t) => fillIn(String(t).replace(/^(\{(?:nv|nc|nt|v|c|t|f|m|fu|fb|nb|ok)\})+/, ""), words()).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
 // does a line fit them: the tags on its front against the body the farm last told us about (none known: only untagged lines)
@@ -1138,13 +1145,17 @@ function nextSession() {
   // a herd (others in the room wearin' this very visor): the one with the lowest number leads, the rest follow its lines
   const mates = herdMates();
   if (mates.length && Math.min.apply(null, mates) < myMn()) { later(nextSession, 20000); return; }
-  const lib = library(), blocks = lib.blocks.filter((b) => !b.bad && (VISOR_KINDS.includes(b.kind) || (b.kind === "session" && b.labels.visor)));
-  const all = blocks.filter((b) => b.kind === "session").map((b) => b.name), names = V.on.t.sessions.filter((n) => all.some((x) => x.toLowerCase() === n.toLowerCase()));
+  // THE DRONE SUBROUTINE (batch 4): a drone visor on somebody on shift runs the drone set's Drone Quiet Stretch, as deep as
+  // its rank (Senior unit up: Deep), in place of its own sessions. Any other visor never gets a drone block.
+  const dr = V.on.t.drone ? droneNow() : null;
+  const lib = library(), blocks = dr ? droneBlocks(lib.blocks).filter((b) => VISOR_KINDS.includes(b.kind) || b.kind === "session")
+    : lib.blocks.filter((b) => !b.bad && !isDroneBlock(b) && (VISOR_KINDS.includes(b.kind) || (b.kind === "session" && b.labels.visor)));
+  const all = blocks.filter((b) => b.kind === "session").map((b) => b.name), names = dr ? ["Drone Quiet Stretch"] : V.on.t.sessions.filter((n) => all.some((x) => x.toLowerCase() === n.toLowerCase()));
   const name = (names.length ? names : all)[Math.floor(Math.random() * Math.max(1, (names.length ? names : all).length))];
   const recipe = blocks.find((b) => b.kind === "session" && !!name && b.name.toLowerCase() === name.toLowerCase());
-  const level = recipe && recipe.labels.level && recipe.labels.level.length ? recipe.labels.level[0] : "fun";
+  const level = dr ? ((dr.rank | 0) >= 2 ? "deep" : "fun") : recipe && recipe.labels.level && recipe.labels.level.length ? recipe.labels.level[0] : "fun";
   const me = tranceState.me || {};
-  const plan = planSession(blocks, { level, species: me.species || "", wears: [], tone: me.tone || [] }, { name: recipe ? recipe.name : "" });
+  const plan = planSession(blocks, { level, species: dr ? droneSpecies(dr.kind) : me.species || "", wears: [], tone: me.tone || [] }, { name: recipe ? recipe.name : "" });
   const steps = sessionSteps(plan, { keep: (t) => fitLine(t, me.body) }).filter((s) => VISOR_KINDS.includes(s.kind));
   if (!steps.length) { later(nextSession, 120000); return; }
   // the crafter's own suggestions (Dec 1): after the session's first suggestion (or just before it wakes them), in the

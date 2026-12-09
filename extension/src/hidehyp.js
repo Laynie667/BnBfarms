@@ -8,7 +8,7 @@
    the preferences screen, so nothin' there is out of reach.) Sound and sessions carry on underneath.
 */
 const W = window;
-const IDS = ["fhc-trance", "fhc-hyp", "fhc-nudge", "fhc-visor", "fhc-visor-after", "fhc-visor-wm", "fhc-visor-on", "fhc-peek"];
+const IDS = ["fhc-trance", "fhc-hyp", "fhc-nudge", "fhc-visor", "fhc-visor-after", "fhc-visor-wm", "fhc-visor-on", "fhc-peek", "fhc-drone-scene"];   // (the drone program's screen too, Dec 9)
 // (before anything's loaded there's no screen yet: nothin' to hide either)
 export const offRoom = () => !!(W.CurrentScreen && W.CurrentScreen !== "ChatRoom");
 export function hideTick() {

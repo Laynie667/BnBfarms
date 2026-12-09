@@ -31,7 +31,7 @@
   const droneJobs = () => state.droneJobsAt || (state.droneJobsAt = new Map());
   const droneRand = (a) => (a[0] + Math.random() * (a[1] - a[0])) * 60000;
   function droneSay(mn, key, vars){ if (hasCompanion(mn)) enqueue(makeMsg("drone", { do: "say", key, vars: vars || {} }, mn)); }
-  function droneBusy(mn, on){ if (hasCompanion(mn)) enqueue(makeMsg("drone", { do: "busy", on: !!on }, mn)); }
+  function droneBusy(mn, on, why){ if (hasCompanion(mn)) enqueue(makeMsg("drone", { do: "busy", on: !!on, why: why || undefined }, mn)); }
   const droneLabel = (d) => droneUnitName(d.unit) + " (" + plainName(d.mn) + ")";
   // a breedin' nugget on shift: no pregnancy caps while that visor's on (Laynie, Dec 8: "breeding nuggets should have no
   // pregnancy caps while that drone visor is on"). No 24 to a litter, no 400 eggs, no 95% ceilin' on a load takin', and once
@@ -256,17 +256,34 @@
     return out;
   }
 
+  // ── the other drones on shift, on each drone's own screen (batch 4) ──
+  // Laynie, Dec 9: "So the vr headset has the option so you can see other people with the vr headset, and click on them like
+  // normal. Wouldnt that be cool for the drones, so they can interact with eachother still, while on shift?" Every drone's
+  // Companion is told who else is on shift here (its program's screen shows them, and a click opens them like anybody in
+  // the room): when that changes, and every two minutes anyway
+  function droneMatesTell(now){
+    const D = dronesNow(), list = [...D.values()].filter(d => charFor(d.mn)).map(d => ({ mn: d.mn, unit: d.unit, kind: d.type }));
+    const sig = list.map(x => x.mn+":"+x.unit+":"+x.kind).sort().join(",");
+    if (sig === state.droneMatesSig && now - (state.droneMatesAt || 0) < 120000) return;
+    state.droneMatesSig = sig; state.droneMatesAt = now;
+    for (const d of D.values()) if (charFor(d.mn) && hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "mates", list: list.filter(x => x.mn !== d.mn) }, d.mn));
+  }
+
   // every 5 seconds
   function droneTick(){
     const D = dronesNow(); if (!D.size) return;
     const now = Date.now();
+    try { droneMatesTell(now); } catch(e){ warn("drone mates:", e); }
     for (const d of [...D.values()]){
       if (!charFor(d.mn)){ d.away = d.away || now; if (now - d.away > DRONE_GONE_MS) droneGone(d.mn, "left", false); continue; }
       d.away = 0;
       try { droneShiftTick(d); } catch(e){ warn("drone shift:", e); }   // denied on shift, the hourly report (11f-drone-shift.js)
       try { dpTick(d); } catch(e){ warn("drone path:", e); }   // hours toward its rank, a little sinkin' in (11h-drone-path.js)
       if (!onMap(d.mn) || !inRoom()) continue;
-      if (d.job){ try { droneJobStep(d); } catch(e){ warn("drone job:", e); droneEndJob(d); } continue; }
+      if (d.job){ d.quietAt = now; try { droneJobStep(d); } catch(e){ warn("drone job:", e); droneEndJob(d); } continue; }
+      // a quiet stretch at its post: the program loads a session (batch 4, 11h-drone-path.js). No new job while it runs
+      let prog = false; try { prog = dpQuiet(d, now); } catch(e){ warn("drone quiet:", e); }
+      if (prog){ if (d.type === "nugget") try { nuggetTick(d); } catch(e){ warn("nugget:", e); } continue; }
       // a chore drone's next job
       if (d.type === "labour" && now >= (d.nextJob || 0) && hasCompanion(d.mn)){ d.nextJob = now + droneRand(DRONE_JOB_MIN); if (droneStartJob(d)) continue; }
       // a milkin', sex or breedin' drone's next job (step 3, 11d-drone-service.js): the herd first, then lessons

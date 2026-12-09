@@ -29,10 +29,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(TR.saysCue(sit, '*Biscuit sits down.') && TR.saysCue(sit, 'sat') && !TR.saysCue(sit, '*Biscuit wags.') && TR.saysCue(speak, 'woof!') && TR.saysCue(speak, 'Mrrrp', '') && TR.saysCue(speak, 'hrrnk', 'hrrnk') && !TR.saysCue(speak, 'hello'),
     'a cue heard: its word in an emote; "speak" any animal sound, or their own');
   const lines = [].concat(...Object.values(TR.TRAIN_LINES)), CLIN = /\b(lactat\w*|mammar\w*|ejaculat\w*|genital\w*|vagina\w*|penis(es)?|semen|anus|rectum|testicles?)\b/i;
-  ok(lines.length >= 15 && !lines.some((l) => /[()]/.test(l) || CLIN.test(l) || /%[^navVcsur]/.test(l)), 'their lines: no round brackets, no clinical words, only their own %-names (' + lines.length + ')');
+  ok(lines.length >= 15 && !lines.some((l) => /[()]/.test(l) || CLIN.test(l) || /%[^navVcsuro]/.test(l)), 'their lines: no round brackets, no clinical words, only their own %-names (' + lines.length + ')');
   const filled = TR.trainLine('second', Object.assign({ n: 'Biscuit', a: 'pup', s: 'woof', u: 'Unit 04' }, TR.cueVars(sit)), () => 0);
   ok(filled.startsWith('Biscuit sits on the word') && !/%/.test(filled), 'filled in: ' + filled);
-  ok(TR.PATH_KEYS.every((k) => TR.PATHS[k].cues.every((c) => c.say && c.v && c.v.length === 2 && ['word', 'move', 'stay', 'heel', 'speak'].includes(c.check) && (!['word', 'move'].includes(c.check) || (c.words && c.words.length)))), 'every cue has its call, its verbs and a way to tell it was done');
+  ok(TR.PATH_KEYS.every((k) => TR.PATHS[k].cues.every((c) => c.say && c.v && c.v.length === 2 && ['word', 'move', 'stay', 'heel', 'speak', 'hold', 'beg'].includes(c.check) && (!['word', 'move', 'hold', 'beg'].includes(c.check) || (c.words && c.words.length)))), 'every cue has its call, its verbs and a way to tell it was done');
 
   // ── the trainers' own lines ──
   const tmpD = path.join(os.tmpdir(), 'fh-train-d-' + process.pid + '.cjs');

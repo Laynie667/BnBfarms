@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.116.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.117.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.17.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.18.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.105.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.106.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,34 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.117.0 + Companion 0.106.0 + Conditioning 2.18.0: drones, step 5: trainin' corrections, the rosy rear and animal speech** Laynie, Dec 8: "yes pleas,please, fill in gaps as needed or you want to". This is the second batch of what she OK'd. Drone ranks and the drone hypno scenes come next.
+  - **Corrections, in lessons only.** A trainer drone corrects its pupil during a lesson, never at random.
+    - **Gentle** is the default for everybody on a path, and the first correction tells them what it was and how to change it. **Firm** only if they pick it. **Off** turns them off. Set it with `?path corrections off|gentle|firm`, or with the buttons on Livestock › the path card.
+    - Limits that mention spankin', paddles, crops, impact or pain switch corrections off, and they stay off.
+    - It's the game's own spank from the drone's own hands, landin' on the rump, ass, sit spot or a thigh. Never the face, head or neck. Gentle is a hand. Firm is the crop (the pony drone) or the strap (the milkin' drone's hand, for the game).
+    - **A miss** earns one, after the drone says so. The miss lines are words only now.
+    - **A sloppy pose** earns a tap on the thigh.
+    - **Fightin' off a second-nature cue** on Firm earns a counted set of three to five strokes. The pupil counts each one out loud ("one, thank you, Trainer", or just the number, in chat or an emote). Lose count and it starts over, twice at most, then the drone counts the rest itself. Three counted sets a day at most; after that it's two swats. On Gentle it's always two swats.
+    - **Chest and udders** is a tick-box, off by default (`?path chest on`). With it on, half the sloppy-pose taps land there instead: a slap on a cow's udders, a flick to anybody else's nipples. Limits that rule out the chest keep it off.
+    - The pupil's own permissions still decide whether the drone may touch them. On the map the drone steps up beside them first.
+    - `?safe` ends a lesson, and any set in it, at once.
+  - **The rosy rear.** Every swat warms the pupil's rear a little (a Firm one more), drawn by the Companion like messes, from pink to red, never welts. It sits on the round of the hips and the outer tops of the thighs, on the skin under clothes. On all fours and hogtied the game draws no hips from the front, so nothing shows then. It fades over an hour. Livestock › the path card has "Show my rosy rear" to switch it off and clear it.
+  - **Held poses and beggin'.** New cues on every path:
+    - pony: stand for inspection, bow, and nicker for a sugar cube
+    - pup: sit pretty, display, down-stay, and beg for the treat (beg is now a real beg)
+    - kitty: loaf, stretch, and ask nicely (purr, rub)
+    - cow: stand for udder inspection, and low to ask for milkin' (only if she makes milk)
+    - A held pose has to be held. Step off it before the time's up and that's a sloppy pose.
+    - A beg passes on words or the animal's own sounds, and the drone hands over the treat.
+  - **Manners**, from the middle rank up (Bridle-wise, Heeler, Lap cat, Stanchion-trained), on the farm only:
+    - Thank the drone after a correction. Forget, and that's one more, at most once every ten minutes.
+    - When your owner or a proprietor comes in, kneel or greet them within 30 seconds. Already on your knees counts, and the farm says so. A slip outside a lesson is owed, and settled at the start of your next lesson.
+    - Kept and slipped manners show on the path card.
+  - **Animal speech** at the top rank (Born to harness, Nothing but a dog, Nothing but a cat, Nothing but livestock). It has its own switch, off by default: `?path sounds on`, or the toggle on the path card. On the farm, what you say out loud comes out as your animal's sounds with a word or two leakin' through. Whispers, emotes, commands and out-of-character lines stay as typed, and any line with a safeword or a cry for help in it goes out exactly as you typed it. Not on drone duty: the drone's own speech wins there.
+  - **The rank you made stays yours.** New cues start at zero and would drag your average down, so the path card shows the best rank you ever made.
+  - Not built yet: "beg before gettin' up from a kneel" needs the farm to watch poses closely. It's on the list.
+  - New tests: training-correct-bot (68 checks) and training-correct-companion (51 checks). training-bot and training-companion updated for the new cues.
 
 - **Bot 0.116.0 + Companion 0.105.0 + Conditioning 2.17.0: drones, step 5: your shift, your way** Laynie, Dec 8: "Do what feels right, completely and fill in the gaps as you please. Remember that Alexia and I might choose to be drones too, so might be nice to choose or switch which type we are - maybe with more degrading settings and options while we are on shift", and earlier "I do like the jars and small displays". This is the first batch of what she OK'd. Trainin' corrections, drone ranks and the drone hypno scenes come next.
   - **Switch kind on shift.** Settings › 🤖 Drone duty has a "Be another kind" row while you're on shift, and `/drone switch <kind>` does the same. The old kind's uniform and restraints come off (never anybody else's lock), the new kind's go on, and the drone says it's been reassigned. It's the same shift: same clock, same counts. A nugget switched to another kind comes out of its display and gets its limbs back for everybody.

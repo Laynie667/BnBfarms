@@ -131,6 +131,7 @@
         welcomeBack(mn);   // back after hours away: what they missed (10p-lookout.js)
         later(()=>deliverMail(mn), 8000);   // anything kept for them while they were away
         addonsEmit("join", mn);
+        try { trainMannersJoin(mn); } catch(e){ warn("manners:", e); }   // an owner or a proprietor in: trained pets greet them (11g-train-correct.js)
         if (CFG.KEY_SYNC_ON_JOIN) later(()=>syncKeys(mn,true), CFG.KEY_JOIN_DELAY_MS);
         if (CFG.FRIEND_ON_JOIN && rec(mn)) later(()=>addFriend(mn,true), 6000);
       } catch(e){ warn("join:",e); }

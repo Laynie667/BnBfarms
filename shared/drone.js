@@ -492,10 +492,10 @@ const TRAIN_DRONE = {
       "~click~ *click* \"%t performs as trained. Good %a.\"",
     ],
     "train.miss": [
-      "\"Incorrect.\" The crop flicks across %t's rump, one sharp sting. \"Again later.\"",
-      "%u's crop taps %t's thigh, twice. \"That was not %c. %u notes the failure.\"",
-      "\"No.\" A quick stripe of the crop across %t's flank. \"Listen for the call, %a.\"",
-      "\"Unacceptable.\" %u doesn't raise its voice. The crop says the rest, right across %t's ass.",
+      "\"Incorrect.\" %u makes a note of it. \"Again later, %a.\"",
+      "\"That was not %c.\" The visor flickers red for a beat. \"%u notes the failure.\"",
+      "\"No.\" The crop stays tucked under its arm. \"Listen for the call, %a.\"",
+      "\"Unacceptable.\" %u doesn't raise its voice. It doesn't need to.",
     ],
     "train.auto": [
       "%t is doin' it before %u's even finished the word. ~click~ *click* \"Trained.\"",
@@ -504,7 +504,7 @@ const TRAIN_DRONE = {
     ],
     "train.fought": [
       "%t fights it, and for now it doesn't take. %u notes it without a word. \"Resistance logged.\"",
-      "\"Resistance.\" The crop taps %t's chin, gently. \"It will not last, %a.\"",
+      "\"Resistance.\" %u's visor holds steady on %t. \"It will not last, %a.\"",
       "%u waits, and %t doesn't do it. \"Noted. The program is patient.\"",
     ],
     "train.done": [
@@ -543,10 +543,10 @@ const TRAIN_DRONE = {
       "\"That's it. That's a good %a.\" ~click~ *click*",
     ],
     "train.miss": [
-      "\"No.\" The heart crop smacks %t's rump, light and stingy. \"Bad %a.\"",
-      "%u makes a sharp little \"ah-ah\" sound and taps %t's nose with the crop. \"That's not %c.\"",
+      "\"No.\" %u makes a sharp little \"ah-ah\" sound. \"Bad %a.\"",
+      "\"That's not %c.\" %u wags one finger, slow. \"Ah-ah.\"",
       "\"Bad %a.\" No treat. %u puts it back in the pouch where %t can see it go.",
-      "A quick swat of the heart crop on %t's flank. \"Listen, %a.\"",
+      "%u folds its arms and waits, the spirals turnin'. \"Listen, %a.\"",
     ],
     "train.auto": [
       "%t does it before %u has finished sayin' it. ~click~ *click* \"Ohh, good %a!\"",
@@ -591,9 +591,9 @@ const TRAIN_DRONE = {
       "~click~ *click* \"That's it.\" %u gives %t a scratch behind the ears like a prize heifer.",
     ],
     "train.miss": [
-      "\"No.\" A firm slap on %t's rump. \"Again later, %a.\"",
-      "%u tsks and gives %t a shove on the hip. \"That was not %c.\"",
-      "\"Wrong.\" %u slaps %t's flank, not hard, just enough to sting. \"Listen.\"",
+      "\"No.\" %u tsks. \"Again later, %a.\"",
+      "%u gives %t a shove on the hip. \"That was not %c.\"",
+      "\"Wrong.\" %u waits, patient as a fencepost. \"Listen.\"",
     ],
     "train.auto": [
       "%t does it on the word, no thought in it. ~click~ *click* \"Good stock.\"",
@@ -606,12 +606,253 @@ const TRAIN_DRONE = {
     ],
     "train.done": [
       "\"Lesson complete.\" %u takes the halter off %t. \"Back to the herd, %a.\"",
-      "%u gives %t's rump a slap to send them off. \"Done for today, good %a.\"",
+      "%u gives %t's rump a pat to send them off. \"Done for today, good %a.\"",
       "\"%t: trained, for today.\" %u goes back to its post.",
     ],
   },
 };
 for (const k of Object.keys(TRAIN_DRONE)) Object.assign(DRONE_LINES[k], TRAIN_DRONE[k]);
+
+/* ── CORRECTIONS (Dec 8, step 5 batch 2: shared/training.js) ──
+   Said by the trainer as it lands one: the farm's own spank goes with it, from the drone's own hands, so the pupil's
+   game feels it and their permissions decide. %t the pupil, %a their animal, %z where it lands (rump, ass, sit spot, a
+   thigh, the udders or nipples), %k a count ("three"). Gentle is the hand; firm is the crop for ponies and pets, the
+   stock strap for cows. Never the face, head or neck. */
+const CORRECT_DRONE = {
+  pony: {
+    "corr.gentle": [
+      "%u steps in and lands a flat-handed smack on %t's %z. \"Correction.\"",
+      "A brisk swat of %u's gloved hand across %t's %z. \"Again, properly.\"",
+      "%u swats %t's %z, once, crisp as a slammed gate. \"Ponies listen.\"",
+      "Smack. %u's palm on %t's %z, and then it's lookin' at the track again. \"Noted.\"",
+    ],
+    "corr.firm": [
+      "The crop flicks across %t's %z, one sharp sting. \"Correction.\"",
+      "\"No.\" A quick stripe of the crop across %t's %z. \"Listen for the call, %a.\"",
+      "%u doesn't raise its voice. The crop says it instead, right across %t's %z.",
+      "Thwap. The crop lands square on %t's %z, and %u's already lowerin' it. \"Noted.\"",
+    ],
+    "corr.tap": [
+      "%u taps %t's %z with two fingers, tap, tap, till they've got it right again. \"Hold.\"",
+      "\"Sloppy.\" A light pat on %t's %z puts the pose back where it was. \"Still, %a.\"",
+    ],
+    "corr.tap.firm": [
+      "The crop's tip taps %t's %z, tap, tap, tap, till the pose is right again. \"Hold.\"",
+      "\"Sloppy.\" A flick of the crop on %t's %z. \"Back in position, %a.\"",
+    ],
+    "corr.chest": [
+      "%u flicks one of %t's nipples with a gloved finger. \"Attention, %a.\"",
+      "A quick little flick to %t's nipple. \"Chest up. Hold it.\"",
+    ],
+    "corr.chest.firm": [
+      "The crop's tip flicks across %t's nipple, quick and stingin'. \"Hold the pose.\"",
+      "A snap of the crop's keeper across %t's nipples. \"Chest out, %a.\"",
+    ],
+    "corr.double": [
+      "Two brisk swats of %u's hand, one on each side of %t's rump. \"Resistance noted.\"",
+      "Smack, smack. %u's palm, both sides of %t's rump. \"The program does not accept resistance, %a.\"",
+    ],
+    "set.start": [
+      "\"Resistance requires correction. %k strokes. %t will count them.\" %u lifts the crop.",
+      "%u turns %t side-on with one hand on their hip. \"%k. Count them out loud, %a, and thank %u for each.\"",
+      "\"%k strokes, counted.\" The crop taps %t's rump twice, measurin'. \"Begin.\"",
+    ],
+    "set.stroke": [
+      "The crop comes down across %t's %z.",
+      "Thwap, right across %t's %z.",
+      "%u lays a neat stripe across %t's %z.",
+      "Another, across %t's %z, and %u waits for the count.",
+      "The crop whistles and lands on %t's %z.",
+    ],
+    "set.lost": [
+      "\"Incorrect count. From the top.\"",
+      "\"That is not the number.\" The crop taps %t's rump. \"Again, from one.\"",
+      "\"No count was heard.\" %u resets without a sigh. \"From the top, %a.\"",
+    ],
+    "set.done": [
+      "\"%k. Complete.\" %u tucks the crop back under its arm. \"Good %a.\"",
+      "\"Correction complete.\" The crop strokes once down %t's warm %z, almost gentle.",
+      "\"%k strokes, counted and thanked. Acceptable.\" %u steps back.",
+    ],
+    "set.mercy": [
+      "%u finishes the count itself, flat and even, and lowers the crop. \"Correction complete. Countin' will be practised.\"",
+      "\"Enough.\" %u counts out the last of it for them. \"%t will learn to count, %a. Later.\"",
+    ],
+    "manners.thanks": [
+      "\"Acknowledged. Good manners, %a.\"",
+      "%u gives one short nod. \"Thanks accepted.\"",
+      "~click~ *click* \"Grateful %a. Good.\"",
+    ],
+    "manners.forgot": [
+      "\"%t did not thank %u for its correction. That is owed.\"",
+      "\"No thanks were heard.\" %u lifts the crop. \"Manners, %a.\"",
+    ],
+    "manners.owed": [
+      "\"Before we begin: %t forgot their manners.\" %u lifts the crop. \"That is owed.\"",
+      "\"%u has a note on %t. Manners.\" It turns them side-on. \"Settle it first.\"",
+    ],
+    "train.begged": [
+      "%u holds out a sugar cube on a flat gloved palm. ~click~ *click* \"Asked nicely. Good %a.\"",
+      "~click~ *click* A sugar cube, and a rub down the nose. \"That is how a %a asks.\"",
+      "%u lets %t nuzzle the sugar off its palm. ~click~ *click* \"Good.\"",
+    ],
+  },
+  kennel: {
+    "corr.gentle": [
+      "%u swats %t's %z with the flat of its hand. \"Bad %a. Again.\"",
+      "\"Ah-ah.\" A smack on %t's %z, quick and light. \"Listen.\"",
+      "%u gives %t's %z a little pop with its palm. \"No, %a.\"",
+      "Swat. Right on the %z. \"That's not how a good %a does it.\"",
+    ],
+    "corr.firm": [
+      "The heart crop smacks %t's %z and leaves a pink little heart behind. \"Bad %a.\"",
+      "\"No.\" A crack of the heart crop across %t's %z. \"Listen, %a.\"",
+      "%u snaps the heart crop on %t's %z, light and stingy. \"Again, properly.\"",
+      "Thwap. A heart-shaped sting on %t's %z. \"Bad %a. Very bad.\"",
+    ],
+    "corr.tap": [
+      "%u pats %t's %z, pat, pat, till they're back in it. \"Stay, %a.\"",
+      "\"Wiggly.\" A tap on %t's %z puts them back in place. \"Hold it.\"",
+    ],
+    "corr.tap.firm": [
+      "The heart crop taps %t's %z, tap, tap, till the pose is right. \"Stay.\"",
+      "\"Wiggly %a.\" A flick of the heart crop on %t's %z. \"Hold.\"",
+    ],
+    "corr.chest": [
+      "%u flicks %t's nipple with one finger. \"Chest up, %a.\"",
+      "A quick little flick to %t's nipple, like ringin' a bell. \"Pay attention.\"",
+    ],
+    "corr.chest.firm": [
+      "The heart crop's tip flicks %t's nipple, sharp and quick. \"Present properly, %a.\"",
+      "Tap, tap, the heart crop on %t's nipples. \"Chest out. Good %as present.\"",
+    ],
+    "corr.double": [
+      "Swat, swat. %u's palm, both sides of %t's rump. \"Stubborn %a.\"",
+      "Two pops of %u's hand on %t's rump. \"That's for fightin' it.\"",
+    ],
+    "set.start": [
+      "\"Stubborn %as get counted swats. %k of them.\" %u lifts the heart crop. \"Count, %a.\"",
+      "%u bends %t over its knee, or near enough. \"%k. Count every one, and say thank you.\"",
+      "\"%k, counted.\" The heart crop taps %t's rump, measurin'. \"Ready, %a?\"",
+    ],
+    "set.stroke": [
+      "The heart crop lands on %t's %z.",
+      "Smack, another little heart on %t's %z.",
+      "Thwap, right on the %z.",
+      "The heart crop pops %t's %z, and %u waits for the count.",
+    ],
+    "set.lost": [
+      "\"Ah-ah. Wrong number. From the top, %a.\"",
+      "\"Silly %a lost count.\" %u sighs, fond. \"From one.\"",
+      "\"%u didn't hear a count.\" It starts over. \"From the top.\"",
+    ],
+    "set.done": [
+      "\"%k! All done. Good %a, takin' it so well.\" %u scritches behind %t's ears.",
+      "\"That's all of them.\" %u rubs %t's warm %z, slow. \"Good %a.\"",
+      "\"%k, counted. There's my good %a.\" A treat, after.",
+    ],
+    "set.mercy": [
+      "%u counts the rest itself, gently. \"There. Done. We'll practise countin', %a.\"",
+      "\"Enough, enough.\" %u finishes the count for them. \"Good %as learn their numbers.\"",
+    ],
+    "manners.thanks": [
+      "\"Good manners! Good %a.\" ~click~ *click*",
+      "%u scritches %t under the chin. \"Thank you to you too, %a.\"",
+      "\"Polite %a. That's what %u likes.\"",
+    ],
+    "manners.forgot": [
+      "\"No thank you?\" %u tuts. \"Manners, %a. That one's owed.\"",
+      "\"Bad manners, %a.\" %u lifts the heart crop. \"Say thank you next time.\"",
+    ],
+    "manners.owed": [
+      "\"Somebody forgot their manners.\" %u taps the heart crop on its palm. \"We'll sort that first.\"",
+      "\"%t. Before we start: manners.\" %u turns them round. \"That's owed.\"",
+    ],
+    "train.begged": [
+      "\"Ohh, what a good beg!\" ~click~ *click* A treat goes right into %t's mouth.",
+      "~click~ *click* \"Asked so nicely.\" %u gives %t a treat and a scritch.",
+      "%u can't say no to that face. ~click~ *click* \"Good %a. Here.\"",
+    ],
+  },
+  milking: {
+    "corr.gentle": [
+      "%u gives %t's %z a flat-handed slap, the way you'd move a heifer. \"Listen.\"",
+      "Slap. %u's palm on %t's %z. \"Again, %a.\"",
+      "%u swats %t's %z, not hard, just enough to sting. \"Wrong.\"",
+      "A smack on the %z, and %u's hand goes back to restin' on the rail. \"Pay attention.\"",
+    ],
+    "corr.firm": [
+      "%u takes the stock strap off the rail and lays it across %t's %z, one solid crack. \"Wrong.\"",
+      "The strap comes down on %t's %z. \"Stock listens, %a.\"",
+      "Crack. The leather across %t's %z, and %u hangs it back up. \"Again.\"",
+      "%u snaps the strap once across %t's %z. \"No.\"",
+    ],
+    "corr.tap": [
+      "%u pats %t's %z, firm, till they're standin' right again. \"Stand.\"",
+      "\"Shiftin'.\" A tap on %t's %z. \"Stand still for it, %a.\"",
+    ],
+    "corr.tap.firm": [
+      "The end of the strap taps %t's %z till they're square again. \"Stand.\"",
+      "\"Shiftin'.\" A flick of the strap on %t's %z. \"Hold.\"",
+    ],
+    "corr.chest": [
+      "%u gives %t's udders a light slap from underneath, enough to set them swayin'. \"Present properly.\"",
+      "A slap on the udders, quick and flat. \"Udders out, %a.\"",
+    ],
+    "corr.chest.firm": [
+      "%u slaps %t's udders, hard enough to set 'em swingin'. \"Present them properly, %a.\"",
+      "Smack, one udder, then the other. \"Stock stands for inspection.\"",
+    ],
+    "corr.double": [
+      "Two flat slaps on %t's rump, one each side. \"Stubborn stock.\"",
+      "Slap, slap. %u's palm on both sides of %t's rump. \"That's for fightin' it, %a.\"",
+    ],
+    "set.start": [
+      "\"Stubborn stock gets the strap. %k, counted.\" %u takes it off the rail.",
+      "%u bends %t over the stanchion rail. \"%k. Count 'em, %a, and thank %u.\"",
+      "\"%k with the strap.\" %u doubles it in its hand. \"Count.\"",
+    ],
+    "set.stroke": [
+      "The strap cracks across %t's %z.",
+      "Crack. Leather on %t's %z.",
+      "%u lays the strap across %t's %z, even and solid.",
+      "Another, right across the %z, and %u waits for the count.",
+    ],
+    "set.lost": [
+      "\"Wrong number. From the top.\"",
+      "\"Didn't hear it.\" %u lifts the strap again. \"From one, %a.\"",
+      "\"Lost count.\" No heat in it. \"Again.\"",
+    ],
+    "set.done": [
+      "\"%k. Done.\" %u hangs the strap back on the rail. \"Good stock.\"",
+      "\"That'll do.\" %u pats %t's red %z. \"Good %a.\"",
+      "\"Counted and thanked. Back in line, %a.\"",
+    ],
+    "set.mercy": [
+      "%u counts the rest itself, slow and even, and hangs up the strap. \"Countin' will be practised.\"",
+      "\"Enough.\" %u finishes the count for them. \"Stock learns.\"",
+    ],
+    "manners.thanks": [
+      "\"Good manners. Good stock.\"",
+      "%u gives %t a pat on the flank. \"Thanks taken.\"",
+      "~click~ *click* \"Polite %a.\"",
+    ],
+    "manners.forgot": [
+      "\"No thanks?\" %u reaches for the strap. \"Manners, %a. Owed.\"",
+      "\"Stock says thank you.\" %u notes it. \"That's owed.\"",
+    ],
+    "manners.owed": [
+      "\"Before we start, %t: you forgot your manners.\" %u takes the strap down. \"That's owed.\"",
+      "\"%u has a note on you, %a. Manners.\" It turns %t side-on.",
+    ],
+    "train.begged": [
+      "\"Asked nicely.\" ~click~ *click* %u gives %t's udders a slow pat. \"Into the stall later, %a.\"",
+      "~click~ *click* \"That's how stock asks.\" %u pats %t's flank, pleased.",
+      "%u listens to %t ask and gives a slow nod. ~click~ *click* \"Good %a. You'll be milked.\"",
+    ],
+  },
+};
+for (const k of Object.keys(CORRECT_DRONE)) Object.assign(DRONE_LINES[k], CORRECT_DRONE[k]);
 
 /* ── STEP 3, THE WORKING DRONES (Dec 8) ──
    Laynie: "Milking drones do both. They travel to livestock over 40% full and milk them. When they milk themselves, it's

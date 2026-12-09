@@ -14,6 +14,7 @@ import { storeParts } from "./store.js";
 import { mePieces } from "./extras.js";
 import { gearLore } from "../gearlore.js";
 import { settingsAvailable, openSettings } from "../settings.js";
+import { messRosyClear } from "../messes.js";   // (the rosy rear's switch, 🎓 Training)
 import { drawnBodyState, drawnBodySet, drawnBodyCup, drawnBodyPaste, drawnBodyFromStudio, drawnBodySeeOthers, drawnBodyBelly, drawnBodyUseFarm } from "../drawnbody.js";
 // the body sizes: the farm's, with your holes from your Dispensary when it's runnin' (Nov 18: it counts what happens
 // off the farm, so it's the fresher of the two): how open tonight, and trained when that's different
@@ -180,7 +181,26 @@ function trainBody(ctx) {
     t.cap < 100 ? muted("Your cues stop at habit: second nature needs ?hypno on and conditioning tier 1.") : null,
     t.rest ? muted("Restin' from lessons till " + clock(t.rest) + ".") : null,
     h("div", null, btn("My path", () => ctx.send("path")), t.rest ? btn("Lessons back on", () => ctx.send("path ready")) : btn("Rest 2 hours", () => ctx.send("path rest 2")), btn("Off the path", () => ctx.send("path off"))),
+    t.correct != null ? trainCorrections(ctx, t) : null,
   ];
+}
+// step 5 batch 2 (Dec 8): corrections, the chest tick-box, manners, animal speech, the rosy rear (bot 11g-train-correct.js)
+const CORRECT = [["off", "Off", "A miss is just a miss."], ["gentle", "Gentle", "The drone's hand, on your rump or thighs."], ["firm", "Firm", "The crop, or the stock strap for cows, and a counted set when you fight a cue (three a day at most)."]];
+function trainCorrections(ctx, t) {
+  const pick = t.locked ? "off" : t.want || t.correct;
+  return h("div", { style: { marginTop: "8px" } },
+    h("div", { class: "fhc-kv" }, h("b", null, "Corrections"), h("span", { class: "fhc-muted" }, t.locked ? "off: your limits rule them out" : (CORRECT.find((c) => c[0] === pick) || CORRECT[1])[2])),
+    t.locked ? null : h("div", null, CORRECT.map(([k, label]) => btn((pick === k ? "✓ " : "") + label, () => ctx.send("path corrections " + k), pick === k))),
+    muted("Only in a lesson, never at random. The rear and thighs, never the face, head or neck. ?safe always stops a lesson."),
+    t.correct !== "off" ? toggle("Chest and udders too", t.chestLocked ? "Your limits rule the chest out." : "A sloppy pose can earn " + (t.path === "cow" ? "a slap on the udders" : "a flick to the nipples") + " instead of the thigh, half the time.",
+      !!t.chest && !t.chestLocked, () => { if (!t.chestLocked) ctx.send("path chest " + (t.chest ? "off" : "on")); }) : null,
+    toggle("Show my rosy rear", "Each correction warms it, pink to red, and it fades over an hour. Everybody here with the Companion sees it. No welts.",
+      !ctx.prefs.noRosy, () => { const off = !ctx.prefs.noRosy; ctx.setPref("noRosy", off); if (off) { try { messRosyClear(); } catch (e) { /* fine */ } } }),
+    t.manners ? muted("Manners: kneel or greet your owner or a proprietor when they come in, and thank the drone after a correction. Kept " + t.kept + ", slipped " + t.slipped + "." + (t.owed ? " One's owed at your next lesson." : ""))
+      : muted("Manners start at " + (t.mannersFrom || "the third rank") + ": kneel or greet your owner or a proprietor when they come in, and thank the drone after a correction."),
+    toggle("Animal speech", t.speaks ? "On: what you say in the room on the farm comes out in your animal's sounds, a word or two leakin' through. Whispers stay as typed, and any line with a safeword in it goes out as typed."
+      : "Once you're " + (t.speakAt || "at the top rank") + ", what you say in the room on the farm comes out in your animal's sounds. Whispers and safewords are never touched.",
+      !!t.speech, () => ctx.send("path sounds " + (t.speech ? "off" : "on"))));
 }
 function roamBody(ctx) {
   const r = ctx.s.roam, span = r.mins === 30 ? "half an hour" : r.mins && r.mins !== 60 ? r.mins + " minutes" : "an hour";

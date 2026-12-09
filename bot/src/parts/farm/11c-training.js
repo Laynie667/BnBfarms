@@ -96,7 +96,7 @@
   }
   function trainStep(d){
     const j = d.job, t = j.t, now = Date.now(), L0 = lessonsNow().get(t);
-    if (!L0 || !charFor(t) || !onMap(t) || now - j.at > LESSON_MAX_MS){ droneEndJob(d); return; }
+    if (!L0 || !charFor(t) || !onMap(t) || now - j.at > LESSON_MAX_MS + (j.setMs || 0)){ droneEndJob(d); return; }
     const p = posOf(d.mn), tp = posOf(t), v = { t: plainName(t), a: j.a };
     if (j.step === "fetch"){
       if (droneDist(p, tp) <= 1){
@@ -116,14 +116,20 @@
       return;
     }
     // the drill
+    if (L0.set){ setStep(d, j, L0, now); return; }   // a counted set goes first (11g-train-correct.js)
+    if (thanksTick(d, j, L0, now)) return;           // a thank you that never came
     const o = L0.open;
     if (o){
       const q = posOf(t);
-      if (q && o.last){ const m = droneDist(q, o.last); if (m > 0){ o.moved += m; o.still = false; o.last = q; } }
+      if (q && o.last){ const m = droneDist(q, o.last); if (m > 0){ o.moved += m; o.still = false; o.last = q;
+        // a held pose broken: a sloppy pose, a tap on the thigh, and they can put it right
+        if (o.cue.check === "hold" && o.heard){ o.heard = false; o.sloppy = (o.sloppy || 0) + 1; o.until = Math.max(o.until, now + 10000); if (o.sloppy <= TRAIN.SLOPPY_MAX) trainCorrect(d, j, "sloppy"); } } }
       if (now >= o.until) trainResolve(t);
       return;
     }
     if (now < j.next) return;
+    // anything owed from outside a lesson (manners) is settled before the first cue
+    if (!j.owedDone){ const took = owedTick(d, j); if (took){ j.next = now + took + 3000; return; } }
     if (j.i >= j.cues.length){ trainSay(d, "train.done", v); trainFinish(d, j); return; }
     trainCue(d, j, j.cues[j.i++]);
   }
@@ -153,12 +159,19 @@
   }
   // what they said or emoted, while a cue's open (16-listeners.js)
   function trainHeard(mn, text){
-    const L0 = state.lessons && state.lessons.get(mn), o = L0 && L0.open;
-    if (!o || o.stage === "second" || !["word", "move", "speak"].includes(o.cue.check)) return;
+    mannersHeardFrom(mn, text);   // owin' their owner or a proprietor a greetin' (11g-train-correct.js)
+    const L0 = state.lessons && state.lessons.get(mn); if (!L0) return;
+    if (setCounted(mn, text)) return;   // a count, in a counted set
+    thanksHeardIn(mn, text);            // a thank you after a correction
+    const o = L0.open;
+    if (!o || o.stage === "second" || !["word", "move", "speak", "hold", "beg"].includes(o.cue.check)) return;
     const plain = (s) => String(s || "").replace(/^\*+/, "").replace(/\s+/g, " ").trim();
     if (o.habitText && plain(text) === plain(o.habitText)) return;   // (their body's own start, posted by their Companion: not them finishin' it)
+    if (o.heard && o.cue.check === "hold") return;   // (already holdin' it)
     if (!TRAIN.saysCue(o.cue, text, trainNoise(mn))) return;
     o.heard = true;
+    // a held pose: now it has to be held, from here to the window's end (a sloppy pose: trainStep)
+    if (o.cue.check === "hold"){ const now = Date.now(); o.last = posOf(mn) || o.last; o.until = Math.max(o.until, now + TRAIN.HOLD_MS); return; }
     trainResolve(mn);
   }
   // their give-in-or-fight came back (10f-addons.js hypnoEventFrom)
@@ -177,7 +190,7 @@
     const tp = posOf(mn), dp = D ? posOf(D.mn) : null, c = o.cue;
     if (tp && o.last){ const m = droneDist(tp, o.last); if (m > 0){ o.moved += m; o.still = false; } }
     let done = false;
-    if (c.check === "word" || c.check === "speak") done = o.heard;
+    if (c.check === "word" || c.check === "speak" || c.check === "beg" || c.check === "hold") done = o.heard;   // (a hold: heard, and not broken since: trainStep)
     else if (c.check === "move") done = o.heard || o.moved >= (c.tiles || 2);
     else if (c.check === "stay") done = o.still && droneDist(tp, o.from) === 0;
     else if (c.check === "heel") done = !!dp && droneDist(tp, dp) <= 1;
@@ -188,8 +201,10 @@
     pr.cues[o.id] = { v: now, at: Date.now() };
     if (j){
       const vars = { t: plainName(mn), a: j.a, c: c.say };
-      trainSay(D, how === "second" ? "train.auto" : how === "fought" ? "train.fought" : how === "pass" ? "train.pass" : "train.miss", vars);
+      trainSay(D, how === "second" ? "train.auto" : how === "fought" ? "train.fought" : how === "pass" ? (c.check === "beg" ? "train.begged" : "train.pass") : "train.miss", vars);
       j.next = Date.now() + CUE_GAP_MS; if (how === "pass" || how === "second") j.done++;
+      // a miss earns a correction, fightin' it a set (or two swats): only if they're switched on (11g-train-correct.js)
+      if (how === "miss" || how === "fought") later(() => { if (D.job !== j) return; const took = trainCorrect(D, j, how); if (took > 1) j.next = Math.max(j.next, Date.now() + took + CUE_GAP_MS - 3000); }, 1800);
     }
     // a stage crossed, a rank gained
     const s0 = TRAIN.stageOf(was), s1 = TRAIN.stageOf(now);
@@ -223,6 +238,7 @@
   function trainJobEnded(j){ if (j && j.t){ const L0 = state.lessons && state.lessons.get(j.t); if (L0 && L0.open) L0.open = null; if (state.lessons) state.lessons.delete(j.t); } }
   // ?safe: no lesson goes on
   function trainSafe(mn){
+    mannersSafe(mn);   // (and no greetin' owed right now: 11g-train-correct.js)
     const L0 = state.lessons && state.lessons.get(mn); if (!L0) return;
     const D = dronesNow().get(L0.d);
     if (D && D.job && D.job.kind === "train" && D.job.t === mn) droneEndJob(D); else lessonsNow().delete(mn);
@@ -276,10 +292,16 @@
     const T0 = trainOf(mn), r = rec(mn);
     const suggest = TRAIN.pathForSpecies(speciesKeyOf(String((r || {}).species || "")));
     if (!T0 || !T0.path || !TRAIN.PATHS[T0.path]) return { path: "", suggest, paths: TRAIN.PATH_KEYS.map(k => ({ k, label: TRAIN.PATHS[k].label, icon: TRAIN.PATHS[k].icon })) };
-    const path = T0.path, P = TRAIN.PATHS[path], pr = pathRec(T0, path), g = trainGates(mn), score = trainScore(mn, path), rank = TRAIN.rankOf(score, g);
+    // (the rank they wear: the best they've made, step 5)
+    const path = T0.path, P = TRAIN.PATHS[path], pr = pathRec(T0, path), g = trainGates(mn), score = trainScore(mn, path), rank = TRAIN.shownRank(score, g, pr.best || 0);
+    const m = T0.manners || {};
     return { path, label: P.label, icon: P.icon, rank, rankName: P.ranks[rank], next: TRAIN.nextNeed(score, g, rank), nextName: P.ranks[rank + 1] || "", score: Math.floor(score),
       cap: TRAIN.capFor(g.hypno, g.tier), lessons: pr.lessons || 0, rest: (T0.restUntil || 0) > Date.now() ? T0.restUntil : 0, by: T0.by && T0.by !== mn ? plainName(T0.by) : "",
-      cues: TRAIN.cuesFor(path, trainBody(mn)).map(c => ({ id: c.id, say: c.say, v: Math.floor(cueVal(pr, c.id)), stage: TRAIN.stageOf(cueVal(pr, c.id)) })) };
+      cues: TRAIN.cuesFor(path, trainBody(mn)).map(c => ({ id: c.id, say: c.say, v: Math.floor(cueVal(pr, c.id)), stage: TRAIN.stageOf(cueVal(pr, c.id)) })),
+      // step 5: corrections, the chest tick-box, manners, animal speech (11g-train-correct.js)
+      correct: corrMode(mn), want: corrWant(mn), locked: corrLocked(mn), chest: !!T0.chest, chestLocked: chestLocked(mn), sets: setsToday(T0), setsMax: TRAIN.SETS_PER_DAY,
+      manners: rank >= TRAIN.MANNERS_RANK, kept: m.kept || 0, slipped: m.slipped || 0, owed: !!T0.owed, mannersFrom: P.ranks[TRAIN.MANNERS_RANK],
+      speech: !!T0.speech, speaks: !!T0.speech && rank >= TRAIN.SPEAK_RANK, speakAt: P.ranks[TRAIN.SPEAK_RANK], noise: trainNoise(mn) || "" };
   }
 
   // ── ?path ──
@@ -298,7 +320,11 @@
     return "🎓 "+name+" path: "+s.icon+" "+s.label+", "+s.rankName+" (rank "+(s.rank + 1)+" of 6) · "+s.lessons+" lesson"+(s.lessons === 1 ? "" : "s")+(s.by ? " · put on it by "+s.by : "")+
       "\n"+s.cues.map(c => "  • "+c.say+": "+c.v+", "+TRAIN.STAGE_NAME[c.stage]).join("\n")+
       (s.next ? "\nNext, "+s.nextName+": "+s.next+"." : "\nThat's the top of the path.")+(s.cap < 100 ? "\nYour cues stop at habit: second nature needs ?hypno on and conditioning tier 1." : "")+
-      (s.rest ? "\nRestin' from lessons till "+new Date(s.rest).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })+"." : "");
+      (s.rest ? "\nRestin' from lessons till "+new Date(s.rest).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })+"." : "")+
+      "\nCorrections: "+TRAIN.CORRECT_NAME[s.correct]+(s.locked ? ", switched off by limits" : "")+(s.correct !== "off" && s.chest ? ", chest and udders too" : "")+(s.correct === "firm" ? " · counted sets today: "+s.sets+" of "+s.setsMax : "")+
+      (s.manners ? "\nManners: kept "+s.kept+", slipped "+s.slipped+(s.owed ? " · one's owed at the next lesson" : "") : "")+
+      (s.speech ? "\nAnimal speech: "+(s.speaks ? "on, on the farm" : "on once "+(who ? "they're " : "you're ")+s.speakAt) : "")+
+      (who ? "" : "\n?path corrections off|gentle|firm · ?path chest on|off · ?path sounds on|off");
   }
   function pathSet(mn, path, by){
     const T0 = trainOf(mn, true); if (!T0) return false;
@@ -320,6 +346,8 @@
       return R("🎓 The drones'll leave you be for "+hrs+" hour"+(hrs === 1 ? "" : "s")+". ?path ready to have 'em back sooner.");
     }
     if (w0 === "ready" || w0 === "back"){ const T0 = trainOf(sender); if (T0){ T0.restUntil = 0; saveLedger(); } return R("🎓 Back on the drones' list, sugar."); }
+    // their own settings, theirs alone (11g-train-correct.js): corrections, the chest tick-box, animal speech
+    if (/^(corrections?|correct|discipline|chest|udders?|nipples?|tits|sounds?|speech|animal|talk)$/.test(w0)) return pathSettings(sender, w0, a, R);
     const own = pathWord(w0);
     if (own){
       if (!rec(sender)) return R("🎓 You'll need to be on the farm's books first, sugar.");
@@ -331,7 +359,7 @@
     // somebody else: ?path <who> [path|off]
     const last = (a[a.length - 1] || "").toLowerCase(), setTo = a.length > 1 && (pathWord(last) || last === "off") ? last : "";
     const t = resolveTarget((setTo ? a.slice(0, -1) : a).join(" "));
-    if (!t) return R("🎓 ?path: yours · ?path pony|pup|kitty|cow: start one · ?path off · ?path rest [hours] · ?path <who> [pony|pup|kitty|cow|off]: for your pet (owners and lovers)");
+    if (!t) return R("🎓 ?path: yours · ?path pony|pup|kitty|cow: start one · ?path off · ?path rest [hours] · ?path corrections off|gentle|firm · ?path chest on|off · ?path sounds on|off · ?path <who> [pony|pup|kitty|cow|off]: for your pet (owners and lovers)");
     const may = t === sender || trainKeyholder(sender, t) || isProprietor(sender) || isStaff(sender);
     if (!setTo){ if (!may) return R("🎓 Only "+plainName(t)+", their owner or lovers, or the staff can look at their trainin', sugar."); return R(pathSay(t, t !== sender)); }
     if (t !== sender && !trainKeyholder(sender, t)) return R("🎓 Only "+plainName(t)+"'s owner or a lover can put them on a path, or take them off one.");

@@ -23,7 +23,8 @@ import { markBody, washMarks, rinseMarks, stripMe, dressMe, keptClothes, gearNoS
 import { initBelly } from "./belly.js";
 import { initDrawnBody, onBodyMsg, onFarmLook, farmLookWanted, drawnBodyFarmState, drawnBodyFillCheck, drawnBodyRedrawFor } from "./drawnbody.js";
 import { initStatue, onStatueMsg, statueCheck } from "./statue.js";
-import { initMesses, onMessMsg, messFromMark, messWash, messRinse, messBrand } from "./messes.js";
+import { initMesses, onMessMsg, messFromMark, messWash, messRinse, messBrand, messRosy } from "./messes.js";
+import { initPetTalk } from "./pettalk.js";   // animal speech at the top of a trainin' path (Dec 8, drones step 5)
 import { initMemlog } from "./memlog.js";
 import { initNetGuard } from "./netguard.js";
 import { initHomeward, homeKeep, homeLocalPass, homeWantOut, homeSafe, homeGate, homeHeld, homeStartHere } from "./homeward.js";
@@ -465,6 +466,9 @@ function onFarmMsg(m) {
     case "lead": lead(m); break;       // walk me there (cues.js)
     case "face": face(m); break;
     case "vibe": vibe(m); break;       // a scene turns the dial on a buzzin' toy you're wearin' (cues.js)
+    case "rosy":   // a trainer's correction warmed your rear (messes.js; ⚙ off with "No rosy rear" in 🎓 Training)
+      try { if (!st.panel.prefs.noRosy) messRosy(Number(m.add) || 0); } catch (e) { console.warn("[Farmhand Companion] rosy:", e); }
+      break;
     case "arouse": arouse(m); break;   // a trap or a toy stirs you up, if you let the farm do that (cues.js)
     case "sound": sound(m); try { bellHeard(m.name); } catch (e) { /* fine */ } break;   // (the farm's bell, to anybody it's taught: trance.js)
     case "trance": trance(m); break;
@@ -698,6 +702,8 @@ function start() {
   initStatue(mod);     // the Statue Serum, on you and on anybody else under it (statue.js)
   try { initNuggetCut(mod, () => { const d = droneNow(); return !!(d && d.type === "nugget"); }); } catch (e) { console.warn("[Farmhand Companion] nugget cut:", e); }   // nuggets have no limbs (nuggetcut.js)
   initMesses(mod);     // the farm's own messes on everybody (messes.js)
+  // the top of a trainin' path, with their own switch on: room chat on the farm in their animal's sounds (pettalk.js)
+  try { initPetTalk(mod, () => ((st.lastState && st.lastState.train) || null), botHere, () => { try { return !!droneNow(); } catch (e) { return false; } }); } catch (e) { console.warn("[Farmhand Companion] pet talk:", e); }
   initBotScreen(mod, () => (st.panel && st.panel.prefs) || {});   // on the bot's own account the room isn't drawn (botscreen.js)
   initAllocWatch(() => onBotAccount(), mod);   // the bot tab's flight recorder (allocwatch.js)
   // the record: what lands in your chat, your beeps and your commands, to the farm girl by the hour (chatlog.js).

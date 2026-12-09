@@ -20,8 +20,23 @@ import { makeMsg } from "../../shared/protocol.js";
 import { BOT_MEMBER } from "./config.js";
 import { LS, onAccount } from "./acct.js";   // each account its own (Nov 24)
 import { woNoMess } from "./watchover.js";
+import { rosyNow, rosyAdd } from "../../shared/training.js";
 
-const W = window, KEY = "farmhand-messes", MAX = 60;
+const W = window, KEY = "farmhand-messes", MAX = 60, ROSY_KEY = "farmhand-rosy";
+// THE ROSY REAR (Dec 8, drones step 5 batch 2): a trainer's corrections warm it, pink to red, fadin' over an hour. No welts,
+// no bruises. Drawn on the skin like a mess (under clothes), and told to the room with the messes, so everybody's Companion
+// shows it. { v: 0 to 1, at: when it was that }: it fades from there.
+let myRosy = null;
+function loadRosy() { try { const v = JSON.parse(LS.getItem(ROSY_KEY)); myRosy = v && Number(v.v) > 0 ? { v: Math.min(1, +v.v), at: +v.at || 0 } : null; } catch (e) { myRosy = null; } }
+const rosyLevel = (r) => rosyNow(r, Date.now());
+export function messRosy(add) {
+  if (!(Number(add) > 0)) return false;
+  myRosy = rosyAdd(myRosy, Math.min(0.6, Number(add)));
+  try { LS.setItem(ROSY_KEY, JSON.stringify(myRosy)); } catch (e) { /* fine */ }
+  tell(true); redrawMe(); return true;
+}
+export function messRosyClear() { if (!myRosy) return; myRosy = null; try { LS.removeItem(ROSY_KEY); } catch (e) { /* fine */ } tell(true); redrawMe(); }
+export const messRosyNow = () => rosyLevel(myRosy);
 // the bot's own account never draws anybody's messes, so it never asks for them or keeps them (Oct 27: every ask made
 // every Companion in the room send its whole list, all of it downloaded on the bot's connection)
 const onBot = () => !!(W.Player && W.Player.MemberNumber === BOT_MEMBER);
@@ -82,15 +97,22 @@ export function messRinse() { if (!mine.length) return false; mine = mine.slice(
 // ── telling the room, and hearing from it ──
 const send = (type, data) => { try { if (W.ServerSend && W.ServerPlayerIsInChatRoom && W.ServerPlayerIsInChatRoom()) W.ServerSend("ChatRoomChat", makeMsg(type, data)); } catch (e) { /* not in a room */ } };
 let toldAt = 0, askedAt = 0;
-function tell(force) { if (!force && Date.now() - toldAt < 8000) return; toldAt = Date.now(); send("mess", myBrand ? { list: mine, brand: myBrand } : { list: mine }); }
+function tell(force) {
+  if (!force && Date.now() - toldAt < 8000) return; toldAt = Date.now();
+  const o = { list: mine }, rv = rosyLevel(myRosy);
+  if (myBrand) o.brand = myBrand;
+  if (rv > 0.01) o.rosy = Math.round(rv * 1000) / 1000;   // (how warm it is now: theirs fades it from when they heard)
+  send("mess", o);
+}
 function ask() { if (onBot() || Date.now() - askedAt < 8000) return; askedAt = Date.now(); send("messAsk", {}); }
 export function onMessMsg(m) {
   const mn = m.from; if (!mn || (W.Player && mn === W.Player.MemberNumber) || onBot()) return;
-  if (m.type === "messAsk") { if (mine.length || myBrand) setTimeout(() => tell(), 300 + Math.random() * 1500); return; }
+  if (m.type === "messAsk") { if (mine.length || myBrand || rosyLevel(myRosy) > 0.01) setTimeout(() => tell(), 300 + Math.random() * 1500); return; }
   if (m.type !== "mess") return;
-  const list = clean(m.list), brand = m.brand ? cleanBrand(m.brand) : null;
-  if (!list.length && !brand) { if (others.delete(mn)) redrawMn(mn); return; }
-  others.set(mn, { list, brand, at: Date.now() }); hook(); redrawMn(mn);
+  const list = clean(m.list), brand = m.brand ? cleanBrand(m.brand) : null, rv = Math.max(0, Math.min(1, Number(m.rosy) || 0));
+  const rosy = rv > 0.01 ? { v: rv, at: Date.now() } : null;
+  if (!list.length && !brand && !rosy) { if (others.delete(mn)) redrawMn(mn); return; }
+  others.set(mn, { list, brand, rosy, at: Date.now() }); hook(); redrawMn(mn);
   if (brand && !brandReady(brand)) setTimeout(() => redrawMn(mn), 600);
 }
 
@@ -102,6 +124,10 @@ const redrawMe = () => { if (W.Player) redrawMn(W.Player.MemberNumber); };
 // (Dec 8: somebody you watch over, with "No messes drawn on them": none on your screen. watchover.js)
 const listFor = (C) => (C === W.Player ? mine : woNoMess(C.MemberNumber) ? [] : (others.get(C.MemberNumber) || {}).list || []);
 const brandFor = (C) => (C === W.Player ? myBrand : (others.get(C.MemberNumber) || {}).brand || null);
+// how warm their rear is, in 20 steps (0: none), for the drawing and its key (somebody you watch over with "No messes
+// drawn on them": none on your screen either)
+const rosyFor = (C) => { const r = C === W.Player ? myRosy : woNoMess(C.MemberNumber) ? null : (others.get(C.MemberNumber) || {}).rosy; return Math.round(rosyLevel(r) * 20) / 20; };
+const rosyStep = new Map();   // member → the step last drawn (a fresh drawing only when it's changed)
 // the body's own pictures, loaded once each (for keeping a mess on the skin)
 const imgs = new Map();
 function img(src, mn) {
@@ -169,17 +195,42 @@ function messSpots(body, names, over, seed) {
 W.__farmMessSpots = (body, names, seed) => messSpots(body, names, W.CanvasUpperOverflow || 700, seed);   // (for the tests)
 W.__farmMessPart = partOf;
 const nameOf = (b) => (typeof b[0] === "string" ? b[0] : "drawn " + b[3] + " " + b[0].width + "x" + b[0].height);
-function messPicture(C, list, body, brand) {
+// the rosy rear on the drawing (front on, the way the game draws everybody: the round of the hips, wrappin' round from
+// behind, and the outer tops of the thighs), pink when it's fresh from a swat or two, red after a set; soft at the edges,
+// kept to the skin by the mask. Placed in the studio, Dec 8: standing, kneeling, kneeling spread and suspended it sits on
+// the hips and thighs; on all fours and hogtied the game draws no hips from the front, so the mask leaves nothing at all.
+// Never without the mask (it'd float off the body).
+function paintRosy(g, mask, v, ox, oy, over) {
+  if (!(v > 0.01) || !mask) return;
+  const t = W.document.createElement("canvas"); t.width = g.canvas.width; t.height = g.canvas.height; const tg = t.getContext("2d");
+  const r = Math.round(250 - 40 * v), gr = Math.round(140 - 105 * v), b = Math.round(160 - 105 * v), a = 0.14 + 0.4 * v;
+  const X = (x) => x + ox, Y = (y) => y + over + oy;
+  const spot = (x, y, rad, k) => {
+    const grd = tg.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), rad);
+    grd.addColorStop(0, "rgba(" + r + "," + gr + "," + b + "," + (a * k).toFixed(3) + ")");
+    grd.addColorStop(0.55, "rgba(" + r + "," + gr + "," + b + "," + (a * k * 0.6).toFixed(3) + ")");
+    grd.addColorStop(1, "rgba(" + r + "," + gr + "," + b + ",0)");
+    tg.fillStyle = grd; tg.beginPath(); tg.arc(X(x), Y(y), rad, 0, Math.PI * 2); tg.fill();
+  };
+  spot(150, 515, 55, 0.9); spot(350, 515, 55, 0.9);     // the round of the hips
+  spot(175, 580, 48, 1); spot(325, 580, 48, 1);         // the outer tops of the thighs, the sit spot
+  spot(185, 630, 36, 0.55); spot(315, 630, 36, 0.55);   // fadin' a little way down
+  tg.globalCompositeOperation = "destination-in"; tg.drawImage(mask, 0, 0);
+  g.drawImage(t, 0, 0);
+}
+W.__farmRosyPaint = paintRosy;   // (the studio's render check)
+function messPicture(C, list, body, brand, rosy) {
   const over = W.CanvasUpperOverflow || 700, h = (C.Canvas && C.Canvas.height) || 1000 + over;
   const up = body.find((b) => typeof b[0] === "string" && /\/BodyUpper\//.test(b[0])), ox = up ? up[1] : 0, oy = up ? up[2] - over : 0;
   const age = (e) => Math.min(5, Math.floor((Date.now() - (e.t || 0)) / 60000));
-  const key = JSON.stringify(list) + "|" + JSON.stringify(brand) + (brand && brandReady(brand) ? "+" : "-") + "|" + list.map(age).join("") + "|" + body.map((b) => nameOf(b) + "@" + Math.round(b[1]) + "," + Math.round(b[2])).join(";");
+  const key = JSON.stringify(list) + "|" + JSON.stringify(brand) + (brand && brandReady(brand) ? "+" : "-") + "|r" + (rosy || 0) + "|" + list.map(age).join("") + "|" + body.map((b) => nameOf(b) + "@" + Math.round(b[1]) + "," + Math.round(b[2])).join(";");
   const was = made.get(C.MemberNumber); if (was && was.key === key) return was;
   let mask = null;
   if (body.length) { mask = W.document.createElement("canvas"); mask.width = 500; mask.height = h; const mg = mask.getContext("2d");
     for (const [src, x, y] of body) { const i = typeof src === "string" ? img(src, C.MemberNumber) : src; if (!i) return was || null; mg.drawImage(i, x, y); } }
   const c = W.document.createElement("canvas"); c.width = 500; c.height = h; const g = c.getContext("2d");
   const at = (names, seed) => messSpots(body, names, over, seed);
+  if (rosy) try { paintRosy(g, mask, rosy, ox, oy, over); } catch (e) { console.warn("[Farmhand Companion] rosy:", e); }   // the warmth's in the skin: under the brand and the messes
   if (brand) try { paintBrand(g, mask, brand, ox, oy, over); } catch (e) { console.warn("[Farmhand Companion] brand:", e); }   // the brand first: messes land on top of it
   for (const e of list) W.FarmMess.paintOn(g, mask, e.k, { at: at(e.a, e.s), seed: e.s, amount: e.m || 1, runX: 0.55 + 0.09 * age(e) });
   // R133 on: the drawing itself goes to the game (nothing made, nothing kept)
@@ -231,7 +282,7 @@ function hook() {
     sdk.hookFunction("CommonDrawAppearanceBuild", 3, (args, next) => {
       const C = args[0], real = args[1];
       if (!C || !real || typeof real.drawImage !== "function" || !W.FarmMess || onBot()) return next(args);
-      const list = listFor(C), brand = brandFor(C); if (C === W.Player) DIAG.got++; if (!list.length && !brand) return next(args);
+      const list = listFor(C), brand = brandFor(C), rosy = rosyFor(C); if (C === W.Player) DIAG.got++; rosyStep.set(C.MemberNumber, rosy); if (!list.length && !brand && !rosy) return next(args);
       const body = [], all = [], sample = []; let canv = 0, done = false;
       const before = skinOf.get(C.MemberNumber) || [];
       const lay = () => {
@@ -240,7 +291,7 @@ function hook() {
           // this drawing's skin so far, and the rest from the last whole drawing
           const have = new Set(body.map((b) => b[0]));
           for (const b of before) if (typeof b[0] === "string" && !have.has(b[0])) { body.push(b); have.add(b[0]); }   // (the game's pictures only: an old drawing of the belly is the old shape)
-          const p = messPicture(C, list, body, brand);
+          const p = messPicture(C, list, body, brand, rosy);
           if (C === W.Player) { DIAG.draws++; DIAG.draw = { at: Date.now(), list: list.length, body: body.map((b) => nameOf(b).replace(/^.*Assets\/[^/]+\//, "") + "@" + Math.round(b[1]) + "," + Math.round(b[2])), sample: sample.slice(), canv, pic: p ? (p.src ? (typeof p.src === "string" ? "picture" : "drawing " + p.src.width + "x" + p.src.height) : "empty") : "waiting for the body pictures" }; }
           if (p && p.src) {
             real.drawImage(p.src, p.dx, p.dy, {}); if (typeof real.drawImageBlink === "function") real.drawImageBlink(p.src, p.dx, p.dy, {});
@@ -272,15 +323,18 @@ function hook() {
   } catch (e) { DIAG.lastErr = "hook: " + String(e && e.message || e); console.warn("[Farmhand Companion] messes unavailable:", e); hooked = false; }
 }
 export function initMesses(mod) {
-  sdk = mod; load();
-  onAccount(() => load());   // (each account its own messes, Nov 24)
-  // a fresh mess keeps running for its first five minutes: drawn again once a minute while it does
+  sdk = mod; load(); loadRosy();
+  onAccount(() => { load(); loadRosy(); });   // (each account its own messes, Nov 24)
+  // a fresh mess keeps running for its first five minutes: drawn again once a minute while it does. A rosy rear is drawn
+  // again when it's faded a step (every three minutes or so), and not otherwise
   setInterval(() => {
     const fresh = (l) => l.some((e) => Date.now() - (e.t || 0) < 6 * 60000);
-    if (fresh(mine)) redrawMe();
-    for (const [mn, o] of others) if (fresh(o.list)) redrawMn(mn);
+    const cooled = (C) => C && (rosyStep.get(C.MemberNumber) || 0) !== rosyFor(C);
+    if (fresh(mine) || cooled(W.Player)) redrawMe();
+    for (const [mn, o] of others) if (fresh(o.list) || cooled(charOf(mn))) redrawMn(mn);
+    if (myRosy && rosyLevel(myRosy) <= 0) { myRosy = null; try { LS.removeItem(ROSY_KEY); } catch (e) { /* fine */ } }
   }, 60000);
-  setTimeout(() => { hook(); if (mine.length || myBrand) { tell(true); redrawMe(); } ask(); }, 3500);
+  setTimeout(() => { hook(); if (mine.length || myBrand || rosyLevel(myRosy) > 0.01) { tell(true); redrawMe(); } ask(); }, 3500);
 }
 
 // ── how much it's holding (memlog.js) ──

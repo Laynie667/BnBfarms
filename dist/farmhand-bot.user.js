@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.116.0
+// @version      0.117.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3688,10 +3688,10 @@ GOOD TO KNOW
         '~click~ *click* "%t performs as trained. Good %a."'
       ],
       "train.miss": [
-        `"Incorrect." The crop flicks across %t's rump, one sharp sting. "Again later."`,
-        `%u's crop taps %t's thigh, twice. "That was not %c. %u notes the failure."`,
-        `"No." A quick stripe of the crop across %t's flank. "Listen for the call, %a."`,
-        `"Unacceptable." %u doesn't raise its voice. The crop says the rest, right across %t's ass.`
+        '"Incorrect." %u makes a note of it. "Again later, %a."',
+        '"That was not %c." The visor flickers red for a beat. "%u notes the failure."',
+        '"No." The crop stays tucked under its arm. "Listen for the call, %a."',
+        `"Unacceptable." %u doesn't raise its voice. It doesn't need to.`
       ],
       "train.auto": [
         `%t is doin' it before %u's even finished the word. ~click~ *click* "Trained."`,
@@ -3700,7 +3700,7 @@ GOOD TO KNOW
       ],
       "train.fought": [
         `%t fights it, and for now it doesn't take. %u notes it without a word. "Resistance logged."`,
-        `"Resistance." The crop taps %t's chin, gently. "It will not last, %a."`,
+        `"Resistance." %u's visor holds steady on %t. "It will not last, %a."`,
         `%u waits, and %t doesn't do it. "Noted. The program is patient."`
       ],
       "train.done": [
@@ -3739,10 +3739,10 @@ GOOD TO KNOW
         `"That's it. That's a good %a." ~click~ *click*`
       ],
       "train.miss": [
-        `"No." The heart crop smacks %t's rump, light and stingy. "Bad %a."`,
-        `%u makes a sharp little "ah-ah" sound and taps %t's nose with the crop. "That's not %c."`,
+        '"No." %u makes a sharp little "ah-ah" sound. "Bad %a."',
+        `"That's not %c." %u wags one finger, slow. "Ah-ah."`,
         '"Bad %a." No treat. %u puts it back in the pouch where %t can see it go.',
-        `A quick swat of the heart crop on %t's flank. "Listen, %a."`
+        `%u folds its arms and waits, the spirals turnin'. "Listen, %a."`
       ],
       "train.auto": [
         `%t does it before %u has finished sayin' it. ~click~ *click* "Ohh, good %a!"`,
@@ -3787,9 +3787,9 @@ GOOD TO KNOW
         `~click~ *click* "That's it." %u gives %t a scratch behind the ears like a prize heifer.`
       ],
       "train.miss": [
-        `"No." A firm slap on %t's rump. "Again later, %a."`,
-        '%u tsks and gives %t a shove on the hip. "That was not %c."',
-        `"Wrong." %u slaps %t's flank, not hard, just enough to sting. "Listen."`
+        '"No." %u tsks. "Again later, %a."',
+        '%u gives %t a shove on the hip. "That was not %c."',
+        '"Wrong." %u waits, patient as a fencepost. "Listen."'
       ],
       "train.auto": [
         '%t does it on the word, no thought in it. ~click~ *click* "Good stock."',
@@ -3802,12 +3802,247 @@ GOOD TO KNOW
       ],
       "train.done": [
         '"Lesson complete." %u takes the halter off %t. "Back to the herd, %a."',
-        `%u gives %t's rump a slap to send them off. "Done for today, good %a."`,
+        `%u gives %t's rump a pat to send them off. "Done for today, good %a."`,
         '"%t: trained, for today." %u goes back to its post.'
       ]
     }
   };
   for (const k of Object.keys(TRAIN_DRONE)) Object.assign(DRONE_LINES[k], TRAIN_DRONE[k]);
+  var CORRECT_DRONE = {
+    pony: {
+      "corr.gentle": [
+        `%u steps in and lands a flat-handed smack on %t's %z. "Correction."`,
+        `A brisk swat of %u's gloved hand across %t's %z. "Again, properly."`,
+        `%u swats %t's %z, once, crisp as a slammed gate. "Ponies listen."`,
+        `Smack. %u's palm on %t's %z, and then it's lookin' at the track again. "Noted."`
+      ],
+      "corr.firm": [
+        `The crop flicks across %t's %z, one sharp sting. "Correction."`,
+        `"No." A quick stripe of the crop across %t's %z. "Listen for the call, %a."`,
+        "%u doesn't raise its voice. The crop says it instead, right across %t's %z.",
+        `Thwap. The crop lands square on %t's %z, and %u's already lowerin' it. "Noted."`
+      ],
+      "corr.tap": [
+        `%u taps %t's %z with two fingers, tap, tap, till they've got it right again. "Hold."`,
+        `"Sloppy." A light pat on %t's %z puts the pose back where it was. "Still, %a."`
+      ],
+      "corr.tap.firm": [
+        `The crop's tip taps %t's %z, tap, tap, tap, till the pose is right again. "Hold."`,
+        `"Sloppy." A flick of the crop on %t's %z. "Back in position, %a."`
+      ],
+      "corr.chest": [
+        `%u flicks one of %t's nipples with a gloved finger. "Attention, %a."`,
+        `A quick little flick to %t's nipple. "Chest up. Hold it."`
+      ],
+      "corr.chest.firm": [
+        `The crop's tip flicks across %t's nipple, quick and stingin'. "Hold the pose."`,
+        `A snap of the crop's keeper across %t's nipples. "Chest out, %a."`
+      ],
+      "corr.double": [
+        `Two brisk swats of %u's hand, one on each side of %t's rump. "Resistance noted."`,
+        `Smack, smack. %u's palm, both sides of %t's rump. "The program does not accept resistance, %a."`
+      ],
+      "set.start": [
+        '"Resistance requires correction. %k strokes. %t will count them." %u lifts the crop.',
+        '%u turns %t side-on with one hand on their hip. "%k. Count them out loud, %a, and thank %u for each."',
+        `"%k strokes, counted." The crop taps %t's rump twice, measurin'. "Begin."`
+      ],
+      "set.stroke": [
+        "The crop comes down across %t's %z.",
+        "Thwap, right across %t's %z.",
+        "%u lays a neat stripe across %t's %z.",
+        "Another, across %t's %z, and %u waits for the count.",
+        "The crop whistles and lands on %t's %z."
+      ],
+      "set.lost": [
+        '"Incorrect count. From the top."',
+        `"That is not the number." The crop taps %t's rump. "Again, from one."`,
+        '"No count was heard." %u resets without a sigh. "From the top, %a."'
+      ],
+      "set.done": [
+        '"%k. Complete." %u tucks the crop back under its arm. "Good %a."',
+        `"Correction complete." The crop strokes once down %t's warm %z, almost gentle.`,
+        '"%k strokes, counted and thanked. Acceptable." %u steps back.'
+      ],
+      "set.mercy": [
+        `%u finishes the count itself, flat and even, and lowers the crop. "Correction complete. Countin' will be practised."`,
+        '"Enough." %u counts out the last of it for them. "%t will learn to count, %a. Later."'
+      ],
+      "manners.thanks": [
+        '"Acknowledged. Good manners, %a."',
+        '%u gives one short nod. "Thanks accepted."',
+        '~click~ *click* "Grateful %a. Good."'
+      ],
+      "manners.forgot": [
+        '"%t did not thank %u for its correction. That is owed."',
+        '"No thanks were heard." %u lifts the crop. "Manners, %a."'
+      ],
+      "manners.owed": [
+        '"Before we begin: %t forgot their manners." %u lifts the crop. "That is owed."',
+        '"%u has a note on %t. Manners." It turns them side-on. "Settle it first."'
+      ],
+      "train.begged": [
+        '%u holds out a sugar cube on a flat gloved palm. ~click~ *click* "Asked nicely. Good %a."',
+        '~click~ *click* A sugar cube, and a rub down the nose. "That is how a %a asks."',
+        '%u lets %t nuzzle the sugar off its palm. ~click~ *click* "Good."'
+      ]
+    },
+    kennel: {
+      "corr.gentle": [
+        `%u swats %t's %z with the flat of its hand. "Bad %a. Again."`,
+        `"Ah-ah." A smack on %t's %z, quick and light. "Listen."`,
+        `%u gives %t's %z a little pop with its palm. "No, %a."`,
+        `Swat. Right on the %z. "That's not how a good %a does it."`
+      ],
+      "corr.firm": [
+        `The heart crop smacks %t's %z and leaves a pink little heart behind. "Bad %a."`,
+        `"No." A crack of the heart crop across %t's %z. "Listen, %a."`,
+        `%u snaps the heart crop on %t's %z, light and stingy. "Again, properly."`,
+        `Thwap. A heart-shaped sting on %t's %z. "Bad %a. Very bad."`
+      ],
+      "corr.tap": [
+        `%u pats %t's %z, pat, pat, till they're back in it. "Stay, %a."`,
+        `"Wiggly." A tap on %t's %z puts them back in place. "Hold it."`
+      ],
+      "corr.tap.firm": [
+        `The heart crop taps %t's %z, tap, tap, till the pose is right. "Stay."`,
+        `"Wiggly %a." A flick of the heart crop on %t's %z. "Hold."`
+      ],
+      "corr.chest": [
+        `%u flicks %t's nipple with one finger. "Chest up, %a."`,
+        `A quick little flick to %t's nipple, like ringin' a bell. "Pay attention."`
+      ],
+      "corr.chest.firm": [
+        `The heart crop's tip flicks %t's nipple, sharp and quick. "Present properly, %a."`,
+        `Tap, tap, the heart crop on %t's nipples. "Chest out. Good %as present."`
+      ],
+      "corr.double": [
+        `Swat, swat. %u's palm, both sides of %t's rump. "Stubborn %a."`,
+        `Two pops of %u's hand on %t's rump. "That's for fightin' it."`
+      ],
+      "set.start": [
+        '"Stubborn %as get counted swats. %k of them." %u lifts the heart crop. "Count, %a."',
+        '%u bends %t over its knee, or near enough. "%k. Count every one, and say thank you."',
+        `"%k, counted." The heart crop taps %t's rump, measurin'. "Ready, %a?"`
+      ],
+      "set.stroke": [
+        "The heart crop lands on %t's %z.",
+        "Smack, another little heart on %t's %z.",
+        "Thwap, right on the %z.",
+        "The heart crop pops %t's %z, and %u waits for the count."
+      ],
+      "set.lost": [
+        '"Ah-ah. Wrong number. From the top, %a."',
+        '"Silly %a lost count." %u sighs, fond. "From one."',
+        `"%u didn't hear a count." It starts over. "From the top."`
+      ],
+      "set.done": [
+        `"%k! All done. Good %a, takin' it so well." %u scritches behind %t's ears.`,
+        `"That's all of them." %u rubs %t's warm %z, slow. "Good %a."`,
+        `"%k, counted. There's my good %a." A treat, after.`
+      ],
+      "set.mercy": [
+        `%u counts the rest itself, gently. "There. Done. We'll practise countin', %a."`,
+        '"Enough, enough." %u finishes the count for them. "Good %as learn their numbers."'
+      ],
+      "manners.thanks": [
+        '"Good manners! Good %a." ~click~ *click*',
+        '%u scritches %t under the chin. "Thank you to you too, %a."',
+        `"Polite %a. That's what %u likes."`
+      ],
+      "manners.forgot": [
+        `"No thank you?" %u tuts. "Manners, %a. That one's owed."`,
+        '"Bad manners, %a." %u lifts the heart crop. "Say thank you next time."'
+      ],
+      "manners.owed": [
+        `"Somebody forgot their manners." %u taps the heart crop on its palm. "We'll sort that first."`,
+        `"%t. Before we start: manners." %u turns them round. "That's owed."`
+      ],
+      "train.begged": [
+        `"Ohh, what a good beg!" ~click~ *click* A treat goes right into %t's mouth.`,
+        '~click~ *click* "Asked so nicely." %u gives %t a treat and a scritch.',
+        `%u can't say no to that face. ~click~ *click* "Good %a. Here."`
+      ]
+    },
+    milking: {
+      "corr.gentle": [
+        `%u gives %t's %z a flat-handed slap, the way you'd move a heifer. "Listen."`,
+        `Slap. %u's palm on %t's %z. "Again, %a."`,
+        `%u swats %t's %z, not hard, just enough to sting. "Wrong."`,
+        `A smack on the %z, and %u's hand goes back to restin' on the rail. "Pay attention."`
+      ],
+      "corr.firm": [
+        `%u takes the stock strap off the rail and lays it across %t's %z, one solid crack. "Wrong."`,
+        `The strap comes down on %t's %z. "Stock listens, %a."`,
+        `Crack. The leather across %t's %z, and %u hangs it back up. "Again."`,
+        `%u snaps the strap once across %t's %z. "No."`
+      ],
+      "corr.tap": [
+        `%u pats %t's %z, firm, till they're standin' right again. "Stand."`,
+        `"Shiftin'." A tap on %t's %z. "Stand still for it, %a."`
+      ],
+      "corr.tap.firm": [
+        `The end of the strap taps %t's %z till they're square again. "Stand."`,
+        `"Shiftin'." A flick of the strap on %t's %z. "Hold."`
+      ],
+      "corr.chest": [
+        `%u gives %t's udders a light slap from underneath, enough to set them swayin'. "Present properly."`,
+        'A slap on the udders, quick and flat. "Udders out, %a."'
+      ],
+      "corr.chest.firm": [
+        `%u slaps %t's udders, hard enough to set 'em swingin'. "Present them properly, %a."`,
+        'Smack, one udder, then the other. "Stock stands for inspection."'
+      ],
+      "corr.double": [
+        `Two flat slaps on %t's rump, one each side. "Stubborn stock."`,
+        `Slap, slap. %u's palm on both sides of %t's rump. "That's for fightin' it, %a."`
+      ],
+      "set.start": [
+        '"Stubborn stock gets the strap. %k, counted." %u takes it off the rail.',
+        `%u bends %t over the stanchion rail. "%k. Count 'em, %a, and thank %u."`,
+        '"%k with the strap." %u doubles it in its hand. "Count."'
+      ],
+      "set.stroke": [
+        "The strap cracks across %t's %z.",
+        "Crack. Leather on %t's %z.",
+        "%u lays the strap across %t's %z, even and solid.",
+        "Another, right across the %z, and %u waits for the count."
+      ],
+      "set.lost": [
+        '"Wrong number. From the top."',
+        `"Didn't hear it." %u lifts the strap again. "From one, %a."`,
+        '"Lost count." No heat in it. "Again."'
+      ],
+      "set.done": [
+        '"%k. Done." %u hangs the strap back on the rail. "Good stock."',
+        `"That'll do." %u pats %t's red %z. "Good %a."`,
+        '"Counted and thanked. Back in line, %a."'
+      ],
+      "set.mercy": [
+        `%u counts the rest itself, slow and even, and hangs up the strap. "Countin' will be practised."`,
+        '"Enough." %u finishes the count for them. "Stock learns."'
+      ],
+      "manners.thanks": [
+        '"Good manners. Good stock."',
+        '%u gives %t a pat on the flank. "Thanks taken."',
+        '~click~ *click* "Polite %a."'
+      ],
+      "manners.forgot": [
+        '"No thanks?" %u reaches for the strap. "Manners, %a. Owed."',
+        `"Stock says thank you." %u notes it. "That's owed."`
+      ],
+      "manners.owed": [
+        `"Before we start, %t: you forgot your manners." %u takes the strap down. "That's owed."`,
+        '"%u has a note on you, %a. Manners." It turns %t side-on.'
+      ],
+      "train.begged": [
+        `"Asked nicely." ~click~ *click* %u gives %t's udders a slow pat. "Into the stall later, %a."`,
+        `~click~ *click* "That's how stock asks." %u pats %t's flank, pleased.`,
+        `%u listens to %t ask and gives a slow nod. ~click~ *click* "Good %a. You'll be milked."`
+      ]
+    }
+  };
+  for (const k of Object.keys(CORRECT_DRONE)) Object.assign(DRONE_LINES[k], CORRECT_DRONE[k]);
   var WORK_DRONE = {
     milking: {
       "milk.go": [
@@ -4229,7 +4464,11 @@ GOOD TO KNOW
         { id: "back", say: "Back", check: "word", words: ["back"], v: ["back up", "backs up"] },
         { id: "knees", say: "Knees up", check: "word", words: ["knee", "high", "lift", "prance", "step"], v: ["lift their knees high", "lifts their knees high"] },
         { id: "pull", say: "Lean into it", check: "word", words: ["pull", "lean", "haul", "harness", "drag", "tug", "strain"], v: ["lean into the harness", "leans into the harness"] },
-        { id: "gallop", say: "Gallop", check: "move", tiles: 5, words: ["gallop", "canter", "run", "race"], v: ["gallop", "gallops"] }
+        { id: "gallop", say: "Gallop", check: "move", tiles: 5, words: ["gallop", "canter", "run", "race"], v: ["gallop", "gallops"] },
+        // held poses and begging (step 5)
+        { id: "inspect", say: "Stand for inspection", check: "hold", words: ["stand", "still", "inspect", "square", "display", "present", "hold"], pose: STAND, v: ["stand for inspection", "stands for inspection"] },
+        { id: "bow", say: "Bow", check: "hold", words: ["bow", "dip", "lower", "kneel", "head down", "bend"], pose: KNEEL, v: ["bow", "bows"] },
+        { id: "sugar", say: "Ask for your sugar", check: "beg", words: ["nicker", "whicker", "nudge", "nuzzle", "please", "beg", "sugar"], v: ["ask for the sugar cube", "asks for the sugar cube"] }
       ]
     },
     pup: {
@@ -4243,10 +4482,13 @@ GOOD TO KNOW
         { id: "down", say: "Down", check: "word", words: ["down", "lie", "lies", "lay", "flat", "belly"], pose: FOURS, v: ["drop down flat", "drops down flat"] },
         { id: "stay", say: "Stay", check: "stay", v: ["stay", "stays"] },
         { id: "heel", say: "Heel", check: "heel", v: ["come to heel", "comes to heel"] },
-        { id: "beg", say: "Beg", check: "word", words: ["beg", "paws up", "whine"], pose: KNEEL, v: ["beg", "begs"] },
+        { id: "beg", say: "Beg", check: "beg", words: ["beg", "paws up", "whine", "please", "treat"], pose: KNEEL, v: ["beg for the treat", "begs for the treat"] },
         { id: "speak", say: "Speak", check: "speak", v: ["speak", "speaks"] },
         { id: "paw", say: "Paw", check: "word", words: ["paw", "offer", "lift"], v: ["offer a paw", "offers a paw"] },
-        { id: "roll", say: "Roll over", check: "word", words: ["roll", "belly up", "on their back", "onto their back"], pose: FOURS, v: ["roll over", "rolls over"] }
+        { id: "roll", say: "Roll over", check: "word", words: ["roll", "belly up", "on their back", "onto their back"], pose: FOURS, v: ["roll over", "rolls over"] },
+        { id: "pretty", say: "Sit pretty", check: "hold", words: ["sit", "pretty", "paws", "kneel", "beg"], pose: KNEEL, v: ["sit pretty", "sits pretty"] },
+        { id: "display", say: "Display", check: "hold", words: ["display", "kneel", "chest", "paws", "show", "present"], pose: KNEEL, v: ["kneel up on display", "kneels up on display"] },
+        { id: "downstay", say: "Down, stay", check: "hold", words: ["down", "lie", "lies", "lay", "flat", "belly", "stay"], pose: FOURS, v: ["drop and stay down", "drops and stays down"] }
       ]
     },
     kitty: {
@@ -4262,7 +4504,10 @@ GOOD TO KNOW
         { id: "groom", say: "Groom", check: "word", words: ["groom", "lick", "wash", "clean"], v: ["groom", "grooms"] },
         { id: "curl", say: "Curl up", check: "word", words: ["curl", "ball", "nest", "tuck"], pose: FOURS, v: ["curl up", "curls up"] },
         { id: "stay", say: "Stay", check: "stay", v: ["stay", "stays"] },
-        { id: "purr", say: "Purr", check: "speak", v: ["purr", "purrs"] }
+        { id: "purr", say: "Purr", check: "speak", v: ["purr", "purrs"] },
+        { id: "loaf", say: "Loaf", check: "hold", words: ["loaf", "tuck", "settle", "paws under", "curl"], pose: FOURS, v: ["loaf", "loafs"] },
+        { id: "stretch", say: "Stretch", check: "hold", words: ["stretch", "arch", "reach", "yawn", "butt up", "ass up", "rump up"], pose: FOURS, v: ["stretch out", "stretches out"] },
+        { id: "ask", say: "Ask nicely", check: "beg", words: ["purr", "rub", "nuzzle", "please", "headbutt", "head-butt", "bump", "mew", "meow"], v: ["ask nicely", "asks nicely"] }
       ]
     },
     cow: {
@@ -4278,7 +4523,9 @@ GOOD TO KNOW
         { id: "present", say: "Present", check: "word", words: ["present", "udder", "teat", "tits", "chest", "turn", "side", "rump"], v: ["present", "presents"] },
         { id: "low", say: "Low", check: "speak", v: ["low", "lows"] },
         // only for somebody who makes milk
-        { id: "letdown", say: "Let down", check: "word", words: ["let", "drip", "milk", "leak", "flow", "spurt"], only: "milk", v: ["let down their milk", "lets down their milk"] }
+        { id: "letdown", say: "Let down", check: "word", words: ["let", "drip", "milk", "leak", "flow", "spurt"], only: "milk", v: ["let down their milk", "lets down their milk"] },
+        { id: "inspect", say: "Stand for inspection", check: "hold", words: ["stand", "still", "udder", "present", "teat", "inspect", "display", "hold"], pose: STAND, v: ["stand for udder inspection", "stands for udder inspection"] },
+        { id: "askmilk", say: "Ask for it", check: "beg", words: ["moo", "low", "please", "milk", "present", "beg", "udder"], only: "milk", v: ["ask to be milked", "asks to be milked"] }
       ]
     }
   };
@@ -4352,6 +4599,7 @@ GOOD TO KNOW
     const t = String(text || "");
     if (!cue || !t) return false;
     if (cue.check === "speak") return SOUNDS2.test(t) || !!noise && new RegExp("\\b" + esc(noise), "i").test(t);
+    if (cue.check === "beg" && (SOUNDS2.test(t) || !!noise && new RegExp("\\b" + esc(noise), "i").test(t))) return true;
     if (!cue.words) return false;
     return new RegExp("\\b(" + cue.words.map(esc).join("|") + ")", "i").test(t);
   }
@@ -4380,19 +4628,64 @@ GOOD TO KNOW
       "\u{1F393} %n's trainin' sheet gets a new line at the top: %r.",
       "\u{1F393} The drones mark it down: %n, %r. It shows in how they stand now.",
       "\u{1F393} A new word on %n's tag, in the drones' neat hand: %r."
+    ],
+    // the farm, when they mind their manners as their owner or a proprietor comes in (%o who came in)
+    manners: [
+      "%n drops to their knees the moment %o walks in. Good %a.",
+      "%n is down and waitin' before %o's even through the gate. That's a well-kept %a.",
+      "%o comes in, and %n greets them the way a good %a should.",
+      "%n doesn't have to be told. %o walks in, and down they go."
     ]
   };
   function trainLine(key, vars, rnd) {
     const pool = TRAIN_LINES[key];
     if (!pool || !pool.length) return "";
     const r = typeof rnd === "function" ? rnd : Math.random, v = vars || {};
-    return pool[Math.floor(r() * pool.length)].replace(/%([navVcsur])/g, (_, k) => String(v[k] != null ? v[k] : ""));
+    return pool[Math.floor(r() * pool.length)].replace(/%([navVcsuro])/g, (_, k) => String(v[k] != null ? v[k] : ""));
   }
   var cueVars = (cue) => ({ v: cue && cue.v ? cue.v[0] : "", V: cue && cue.v ? cue.v[1] : "", c: cue ? cue.say : "" });
+  var shownRank = (score, g, best) => Math.max(Math.max(0, Math.min(5, best | 0)), rankOf(score, g));
+  var HOLD_MS = 8e3;
+  var SLOPPY_MAX = 2;
+  var CORRECT_MODES = ["off", "gentle", "firm"];
+  var CORRECT_DEFAULT = "gentle";
+  var CORRECT_NAME = { off: "Off", gentle: "Gentle", firm: "Firm" };
+  var IMPACT_WORDS = /\b(spank\w*|paddl\w*|crop(s|ped|ping)?|impact|pain\w*|whip\w*|flog\w*|canes?|caning|swat\w*|slap\w*|strapping|beat(ing|ings)?|hit|hits|hitting|corporal)\b/i;
+  var CHEST_WORDS = /\b(nipples?|breasts?|tits?|chest|udders?|boobs?)\b/i;
+  var SETS_PER_DAY = 3;
+  var SET_SIZE = [3, 5];
+  var COUNT_MS = 2e4;
+  var COUNT_RESTARTS = 2;
+  var PLACES = { rump: "ItemButt", ass: "ItemButt", "sit spot": "ItemButt", "left thigh": "ItemLegs", "right thigh": "ItemLegs", udders: "ItemBreast", nipples: "ItemNipples" };
+  var NUM2 = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  var countWord = (n) => NUM2[n | 0] || String(n | 0);
+  function countHeard(text, n) {
+    const m = /\b(one|two|three|four|five|six|seven|eight|nine|ten|10|[1-9])\b/i.exec(String(text || ""));
+    if (!m) return "";
+    const v = /^\d+$/.test(m[1]) ? Number(m[1]) : NUM2.indexOf(m[1].toLowerCase());
+    return v === (n | 0) ? "right" : "wrong";
+  }
+  var ROSY_ADD = { swat: 0.07, firm: 0.12, set: 0.1, tap: 0.03 };
+  var MANNERS_RANK = 2;
+  var MANNERS_MS = 3e4;
+  var MANNERS_GAP_MS = 10 * 6e4;
+  var MANNERS_WORDS = /\b(kneel\w*|knelt|sits?|sat|sitting|bows?|bowed|bowing|curts[e]?y\w*|curtsi\w*|drops?|dropped|lowers?|greet\w*|hello|welcome|presents?|nuzzl\w*|heels?)\b/i;
+  var THANKS_WORDS = /\b(thank\w*|thanks|ty|sorry|yes,? (trainer|unit|sir|ma'?am|mistress|master))\b/i;
+  var soundIn = (t, noise) => SOUNDS2.test(t) || !!noise && new RegExp("\\b" + esc(noise), "i").test(t);
+  var mannersHeard = (text, noise) => {
+    const t = String(text || "");
+    return !!t && (MANNERS_WORDS.test(t) || soundIn(t, noise));
+  };
+  var thanksHeard = (text, noise) => {
+    const t = String(text || "");
+    return !!t && (THANKS_WORDS.test(t) || soundIn(t, noise));
+  };
+  var kneelingPose = (pose) => (Array.isArray(pose) ? pose : []).some((p) => /Kneel|AllFours|Hogtied/.test(String(p)));
+  var SPEAK_RANK = 5;
 
   // bot/src/version.js
-  var VERSION = "0.116.0";
-  var COMPANION_VERSION = "0.105.0";
+  var VERSION = "0.117.0";
+  var COMPANION_VERSION = "0.106.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -8526,7 +8819,10 @@ GOOD TO KNOW
       heat: /\b(heat|breed\w*|pregnan\w*|impregnat\w*)\b/i,
       milk: /\b(milk\w*|lactat\w*|udders?)\b/i,
       futa: /\b(futa\w*|penis|cock)\b/i,
-      eggs: /\b(eggs?|ovipos\w*|clutch)\b/i
+      eggs: /\b(eggs?|ovipos\w*|clutch)\b/i,
+      impact: IMPACT_WORDS,
+      // a trainer's corrections (11g-train-correct.js, shared/training.js)
+      chest: CHEST_WORDS
     };
     const HOLES = ["vulva", "butt", "mouth"];
     function holeFrom(w) {
@@ -68761,7 +69057,7 @@ GOOD TO KNOW
     }
     function trainStep(d) {
       const j = d.job, t = j.t, now = Date.now(), L0 = lessonsNow().get(t);
-      if (!L0 || !charFor(t) || !onMap(t) || now - j.at > LESSON_MAX_MS) {
+      if (!L0 || !charFor(t) || !onMap(t) || now - j.at > LESSON_MAX_MS + (j.setMs || 0)) {
         droneEndJob(d);
         return;
       }
@@ -68802,6 +69098,11 @@ GOOD TO KNOW
         }
         return;
       }
+      if (L0.set) {
+        setStep(d, j, L0, now);
+        return;
+      }
+      if (thanksTick(d, j, L0, now)) return;
       const o = L0.open;
       if (o) {
         const q = posOf(t);
@@ -68811,12 +69112,25 @@ GOOD TO KNOW
             o.moved += m;
             o.still = false;
             o.last = q;
+            if (o.cue.check === "hold" && o.heard) {
+              o.heard = false;
+              o.sloppy = (o.sloppy || 0) + 1;
+              o.until = Math.max(o.until, now + 1e4);
+              if (o.sloppy <= SLOPPY_MAX) trainCorrect(d, j, "sloppy");
+            }
           }
         }
         if (now >= o.until) trainResolve(t);
         return;
       }
       if (now < j.next) return;
+      if (!j.owedDone) {
+        const took = owedTick(d, j);
+        if (took) {
+          j.next = now + took + 3e3;
+          return;
+        }
+      }
       if (j.i >= j.cues.length) {
         trainSay(d, "train.done", v);
         trainFinish(d, j);
@@ -68861,12 +69175,24 @@ GOOD TO KNOW
       }
     }
     function trainHeard(mn, text) {
-      const L0 = state.lessons && state.lessons.get(mn), o = L0 && L0.open;
-      if (!o || o.stage === "second" || !["word", "move", "speak"].includes(o.cue.check)) return;
+      mannersHeardFrom(mn, text);
+      const L0 = state.lessons && state.lessons.get(mn);
+      if (!L0) return;
+      if (setCounted(mn, text)) return;
+      thanksHeardIn(mn, text);
+      const o = L0.open;
+      if (!o || o.stage === "second" || !["word", "move", "speak", "hold", "beg"].includes(o.cue.check)) return;
       const plain = (s) => String(s || "").replace(/^\*+/, "").replace(/\s+/g, " ").trim();
       if (o.habitText && plain(text) === plain(o.habitText)) return;
+      if (o.heard && o.cue.check === "hold") return;
       if (!saysCue(o.cue, text, trainNoise(mn))) return;
       o.heard = true;
+      if (o.cue.check === "hold") {
+        const now = Date.now();
+        o.last = posOf(mn) || o.last;
+        o.until = Math.max(o.until, now + HOLD_MS);
+        return;
+      }
       trainResolve(mn);
     }
     function trainFired(mn, e) {
@@ -68890,7 +69216,7 @@ GOOD TO KNOW
         }
       }
       let done = false;
-      if (c.check === "word" || c.check === "speak") done = o.heard;
+      if (c.check === "word" || c.check === "speak" || c.check === "beg" || c.check === "hold") done = o.heard;
       else if (c.check === "move") done = o.heard || o.moved >= (c.tiles || 2);
       else if (c.check === "stay") done = o.still && droneDist(tp, o.from) === 0;
       else if (c.check === "heel") done = !!dp && droneDist(tp, dp) <= 1;
@@ -68901,9 +69227,14 @@ GOOD TO KNOW
       pr.cues[o.id] = { v: now, at: Date.now() };
       if (j) {
         const vars = { t: plainName(mn), a: j.a, c: c.say };
-        trainSay(D, how === "second" ? "train.auto" : how === "fought" ? "train.fought" : how === "pass" ? "train.pass" : "train.miss", vars);
+        trainSay(D, how === "second" ? "train.auto" : how === "fought" ? "train.fought" : how === "pass" ? c.check === "beg" ? "train.begged" : "train.pass" : "train.miss", vars);
         j.next = Date.now() + CUE_GAP_MS;
         if (how === "pass" || how === "second") j.done++;
+        if (how === "miss" || how === "fought") later(() => {
+          if (D.job !== j) return;
+          const took = trainCorrect(D, j, how);
+          if (took > 1) j.next = Math.max(j.next, Date.now() + took + CUE_GAP_MS - 3e3);
+        }, 1800);
       }
       const s0 = stageOf(was), s1 = stageOf(now);
       if (s1 !== s0 && now > was) later(() => tell(mn, '\u{1F393} "' + c.say + '" is ' + (s1 === "second" ? "second nature to you now, sugar. Your body does it on the word." : "a habit now, sugar. Your body starts it before you've thought.")), 4e3);
@@ -68951,6 +69282,7 @@ GOOD TO KNOW
       }
     }
     function trainSafe(mn) {
+      mannersSafe(mn);
       const L0 = state.lessons && state.lessons.get(mn);
       if (!L0) return;
       const D = dronesNow().get(L0.d);
@@ -69004,7 +69336,8 @@ GOOD TO KNOW
       const T0 = trainOf(mn), r = rec(mn);
       const suggest = pathForSpecies(speciesKeyOf(String((r || {}).species || "")));
       if (!T0 || !T0.path || !PATHS[T0.path]) return { path: "", suggest, paths: PATH_KEYS.map((k) => ({ k, label: PATHS[k].label, icon: PATHS[k].icon })) };
-      const path = T0.path, P = PATHS[path], pr = pathRec(T0, path), g = trainGates(mn), score = trainScore(mn, path), rank = rankOf(score, g);
+      const path = T0.path, P = PATHS[path], pr = pathRec(T0, path), g = trainGates(mn), score = trainScore(mn, path), rank = shownRank(score, g, pr.best || 0);
+      const m = T0.manners || {};
       return {
         path,
         label: P.label,
@@ -69018,7 +69351,24 @@ GOOD TO KNOW
         lessons: pr.lessons || 0,
         rest: (T0.restUntil || 0) > Date.now() ? T0.restUntil : 0,
         by: T0.by && T0.by !== mn ? plainName(T0.by) : "",
-        cues: cuesFor(path, trainBody(mn)).map((c) => ({ id: c.id, say: c.say, v: Math.floor(cueVal(pr, c.id)), stage: stageOf(cueVal(pr, c.id)) }))
+        cues: cuesFor(path, trainBody(mn)).map((c) => ({ id: c.id, say: c.say, v: Math.floor(cueVal(pr, c.id)), stage: stageOf(cueVal(pr, c.id)) })),
+        // step 5: corrections, the chest tick-box, manners, animal speech (11g-train-correct.js)
+        correct: corrMode(mn),
+        want: corrWant(mn),
+        locked: corrLocked(mn),
+        chest: !!T0.chest,
+        chestLocked: chestLocked(mn),
+        sets: setsToday(T0),
+        setsMax: SETS_PER_DAY,
+        manners: rank >= MANNERS_RANK,
+        kept: m.kept || 0,
+        slipped: m.slipped || 0,
+        owed: !!T0.owed,
+        mannersFrom: P.ranks[MANNERS_RANK],
+        speech: !!T0.speech,
+        speaks: !!T0.speech && rank >= SPEAK_RANK,
+        speakAt: P.ranks[SPEAK_RANK],
+        noise: trainNoise(mn) || ""
       };
     }
     function trainKeyholder(sender, t) {
@@ -69041,7 +69391,7 @@ GOOD TO KNOW
     function pathSay(mn, who) {
       const s = trainState(mn), name = who ? plainName(mn) + "'s" : "Your";
       if (!s.path) return (who ? plainName(mn) + " isn't on a trainin' path." : "\u{1F393} You're not on a trainin' path yet, sugar.") + " Paths: " + PATH_KEYS.map((k) => PATHS[k].icon + " " + k).join(" \xB7 ") + (s.suggest && !who ? ". For you, I'd say " + s.suggest + ": ?path " + s.suggest : ". ?path <name> to start.");
-      return "\u{1F393} " + name + " path: " + s.icon + " " + s.label + ", " + s.rankName + " (rank " + (s.rank + 1) + " of 6) \xB7 " + s.lessons + " lesson" + (s.lessons === 1 ? "" : "s") + (s.by ? " \xB7 put on it by " + s.by : "") + "\n" + s.cues.map((c) => "  \u2022 " + c.say + ": " + c.v + ", " + STAGE_NAME[c.stage]).join("\n") + (s.next ? "\nNext, " + s.nextName + ": " + s.next + "." : "\nThat's the top of the path.") + (s.cap < 100 ? "\nYour cues stop at habit: second nature needs ?hypno on and conditioning tier 1." : "") + (s.rest ? "\nRestin' from lessons till " + new Date(s.rest).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + "." : "");
+      return "\u{1F393} " + name + " path: " + s.icon + " " + s.label + ", " + s.rankName + " (rank " + (s.rank + 1) + " of 6) \xB7 " + s.lessons + " lesson" + (s.lessons === 1 ? "" : "s") + (s.by ? " \xB7 put on it by " + s.by : "") + "\n" + s.cues.map((c) => "  \u2022 " + c.say + ": " + c.v + ", " + STAGE_NAME[c.stage]).join("\n") + (s.next ? "\nNext, " + s.nextName + ": " + s.next + "." : "\nThat's the top of the path.") + (s.cap < 100 ? "\nYour cues stop at habit: second nature needs ?hypno on and conditioning tier 1." : "") + (s.rest ? "\nRestin' from lessons till " + new Date(s.rest).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + "." : "") + "\nCorrections: " + CORRECT_NAME[s.correct] + (s.locked ? ", switched off by limits" : "") + (s.correct !== "off" && s.chest ? ", chest and udders too" : "") + (s.correct === "firm" ? " \xB7 counted sets today: " + s.sets + " of " + s.setsMax : "") + (s.manners ? "\nManners: kept " + s.kept + ", slipped " + s.slipped + (s.owed ? " \xB7 one's owed at the next lesson" : "") : "") + (s.speech ? "\nAnimal speech: " + (s.speaks ? "on, on the farm" : "on once " + (who ? "they're " : "you're ") + s.speakAt) : "") + (who ? "" : "\n?path corrections off|gentle|firm \xB7 ?path chest on|off \xB7 ?path sounds on|off");
     }
     function pathSet(mn, path, by) {
       const T0 = trainOf(mn, true);
@@ -69089,6 +69439,7 @@ GOOD TO KNOW
         }
         return R("\u{1F393} Back on the drones' list, sugar.");
       }
+      if (/^(corrections?|correct|discipline|chest|udders?|nipples?|tits|sounds?|speech|animal|talk)$/.test(w0)) return pathSettings(sender, w0, a, R);
       const own = pathWord(w0);
       if (own) {
         if (!rec(sender)) return R("\u{1F393} You'll need to be on the farm's books first, sugar.");
@@ -69098,7 +69449,7 @@ GOOD TO KNOW
       }
       const last = (a[a.length - 1] || "").toLowerCase(), setTo = a.length > 1 && (pathWord(last) || last === "off") ? last : "";
       const t = resolveTarget((setTo ? a.slice(0, -1) : a).join(" "));
-      if (!t) return R("\u{1F393} ?path: yours \xB7 ?path pony|pup|kitty|cow: start one \xB7 ?path off \xB7 ?path rest [hours] \xB7 ?path <who> [pony|pup|kitty|cow|off]: for your pet (owners and lovers)");
+      if (!t) return R("\u{1F393} ?path: yours \xB7 ?path pony|pup|kitty|cow: start one \xB7 ?path off \xB7 ?path rest [hours] \xB7 ?path corrections off|gentle|firm \xB7 ?path chest on|off \xB7 ?path sounds on|off \xB7 ?path <who> [pony|pup|kitty|cow|off]: for your pet (owners and lovers)");
       const may = t === sender || trainKeyholder(sender, t) || isProprietor(sender) || isStaff(sender);
       if (!setTo) {
         if (!may) return R("\u{1F393} Only " + plainName(t) + ", their owner or lovers, or the staff can look at their trainin', sugar.");
@@ -69889,6 +70240,320 @@ GOOD TO KNOW
       R("\u{1F916} " + droneLabel(d) + " is bein' rewritten into a " + DRONE_TYPES[kind].label.toLowerCase() + ".");
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __shift: { droneShiftTick, droneDenyOff, droneCount, droneReport, droneUseCmd, droneAssignCmd, droneUsable, tallyOn, caseShownBy, CASE_USE_KEY, breedConsent, stockPlayOk, droneExtra } });
+    function corrWant(mn) {
+      const T0 = trainOf(mn);
+      const m = T0 && T0.correct;
+      return CORRECT_MODES.includes(m) ? m : CORRECT_DEFAULT;
+    }
+    const corrLocked = (mn) => limitBlocks(mn, "impact");
+    function corrMode(mn) {
+      return corrLocked(mn) ? "off" : corrWant(mn);
+    }
+    const chestLocked = (mn) => limitBlocks(mn, "chest");
+    function corrChestOn(mn) {
+      const T0 = trainOf(mn);
+      return !!(T0 && T0.chest) && corrMode(mn) !== "off" && !chestLocked(mn);
+    }
+    function setsToday(T0) {
+      return T0 && T0.sets && T0.sets.day === dayKey() ? T0.sets.n | 0 : 0;
+    }
+    function setsBump(T0) {
+      const d = dayKey();
+      if (!T0.sets || T0.sets.day !== d) T0.sets = { day: d, n: 0 };
+      T0.sets.n++;
+    }
+    function trainShownRank(mn, path) {
+      const T0 = trainOf(mn);
+      if (!T0 || !PATHS[path]) return 0;
+      return shownRank(trainScore(mn, path), trainGates(mn), pathRec(T0, path).best || 0);
+    }
+    const mannersRec = (T0) => T0.manners = T0.manners || { kept: 0, slipped: 0 };
+    function corrPlace(how, path, chest) {
+      if (chest) return path === "cow" ? "udders" : "nipples";
+      const thigh = () => Math.random() < 0.5 ? "left thigh" : "right thigh";
+      if (how === "sloppy") return thigh();
+      const r = Math.random();
+      return r < 0.45 ? "rump" : r < 0.7 ? "ass" : r < 0.85 ? "sit spot" : thigh();
+    }
+    function corrAct(d, mode, place) {
+      const group = PLACES[place] || "ItemButt", tool = mode === "firm" && d.type !== "milking";
+      if (group === "ItemBreast") return { name: "Slap", group };
+      if (group === "ItemNipples") return { name: tool ? "SpankItem" : "Pinch", group };
+      return { name: tool ? "SpankItem" : "Spank", group };
+    }
+    function corrClose(d, t) {
+      const p = posOf(d.mn), q = posOf(t);
+      if (p && q && droneDist(p, q) > 1) {
+        const b = spotBeside(t);
+        if (b) {
+          lead(d.mn, b, false, "to correct its pupil");
+          return 2400;
+        }
+      }
+      return 300;
+    }
+    function corrLand(d, j, key, place, act, n, add) {
+      const t = j.t, k = Math.max(1, Math.min(3, n | 0 || 1));
+      if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "swat", key, vars: { t: plainName(t), a: j.a, z: place }, t, act, n: k, now: true }, d.mn));
+      if (add > 0 && act.group !== "ItemBreast" && act.group !== "ItemNipples" && hasCompanion(t)) enqueue(makeMsg("rosy", { add: Math.round(add * k * 1e3) / 1e3 }, t));
+      corrFirstTell(t);
+      audit(d.mn, "TRAIN_CORRECT", t + " " + key + " " + place + (k > 1 ? " x" + k : ""));
+    }
+    function corrFirstTell(t) {
+      const T0 = trainOf(t);
+      if (!T0 || T0.corrTold) return;
+      T0.corrTold = true;
+      saveLedger();
+      const firm = corrMode(t) === "firm";
+      later(() => tell(t, "\u{1F393} That was a correction, sugar. On a path, a miss earns one. " + (firm ? "You're on Firm: the crop (the stock strap for cows), and fightin' a cue earns a counted set. Rump and thighs only, never anywhere else. ?path corrections gentle for just the hand, ?path corrections off to stop them." : "You're on Gentle: the drone's hand, on your rump or thighs, never anywhere else. ?path corrections off stops them; ?path corrections firm brings the crop and counted sets.") + " It's in your \u{1F33E} panel's \u{1F393} Training too. ?safe always stops a lesson."), 2500);
+    }
+    function trainCorrect(d, j, how) {
+      const t = j.t, mode = corrMode(t), T0 = trainOf(t), L0 = lessonsNow().get(t);
+      if (mode === "off" || !T0 || !L0 || d.job !== j) return 0;
+      const wait = corrClose(d, t), v = { t: plainName(t), a: j.a };
+      if (how === "fought") {
+        if (mode === "firm" && setsToday(T0) < SETS_PER_DAY) {
+          setStart(d, j, L0, wait);
+          return 1;
+        }
+        later(() => {
+          if (d.job === j) corrLand(d, j, "corr.double", "rump", corrAct(d, "gentle", "rump"), 2, ROSY_ADD.swat);
+        }, wait);
+        return wait + 2500;
+      }
+      if (how === "owed" || how === "forgot") trainSay(d, how === "owed" ? "manners.owed" : "manners.forgot", v);
+      const chest = how === "sloppy" && corrChestOn(t) && Math.random() < 0.5;
+      const place = corrPlace(how, j.path, chest), act = corrAct(d, mode, place);
+      const key = how === "sloppy" ? (chest ? "corr.chest" : "corr.tap") + (mode === "firm" ? ".firm" : "") : mode === "firm" ? "corr.firm" : "corr.gentle";
+      const add = how === "sloppy" ? ROSY_ADD.tap : mode === "firm" ? ROSY_ADD.firm : ROSY_ADD.swat;
+      const at = wait + (how === "owed" || how === "forgot" ? 2500 : 0);
+      later(() => {
+        if (d.job === j) corrLand(d, j, key, place, act, 1, add);
+      }, at);
+      if (how !== "forgot" && trainShownRank(t, j.path) >= MANNERS_RANK) L0.thanks = { until: Date.now() + at + MANNERS_MS };
+      return at + 1500;
+    }
+    function setStart(d, j, L0, wait) {
+      const t = j.t, T0 = trainOf(t), n = SET_SIZE[0] + Math.floor(Math.random() * (SET_SIZE[1] - SET_SIZE[0] + 1));
+      setsBump(T0);
+      saveLedger();
+      L0.set = { n, i: 0, lost: 0, wait: false, next: Date.now() + (wait || 0) + 4e3, until: 0 };
+      j.setMs = (j.setMs || 0) + 6 * 6e4;
+      later(() => {
+        if (d.job === j) trainSay(d, "set.start", { t: plainName(t), a: j.a, k: countWord(n) });
+      }, wait || 0);
+      if (!T0.setTold) {
+        T0.setTold = true;
+        later(() => tell(t, "\u{1F393} A counted set, sugar: " + n + '. Count each one out loud as it lands, like "one, thank you, Trainer". Lose count and it starts over, twice at most. ?safe stops it, always.'), 1500 + (wait || 0));
+      }
+      audit(d.mn, "TRAIN_SET", t + " " + n);
+    }
+    function setStep(d, j, L0, now) {
+      const S = L0.set;
+      if (S.wait) {
+        if (now >= S.until) setLost(d, j, L0);
+        return;
+      }
+      if (now < S.next) return;
+      const place = corrPlace("set", j.path, false);
+      corrLand(d, j, "set.stroke", place, corrAct(d, "firm", place), 1, ROSY_ADD.set);
+      S.wait = true;
+      S.until = now + COUNT_MS;
+    }
+    function setLost(d, j, L0) {
+      const S = L0.set, now = Date.now(), v = { t: plainName(j.t), a: j.a, k: countWord(S.n), z: "rump" };
+      S.lost++;
+      S.wait = false;
+      if (S.lost > COUNT_RESTARTS) {
+        trainSay(d, "set.mercy", v);
+        L0.set = null;
+        j.next = now + CUE_GAP_MS + 2e3;
+        return;
+      }
+      trainSay(d, "set.lost", v);
+      S.i = 0;
+      S.next = now + 4500;
+    }
+    function setCounted(mn, text) {
+      const L0 = state.lessons && state.lessons.get(mn), S = L0 && L0.set;
+      if (!S || !S.wait) return false;
+      const said = countHeard(text, S.i + 1);
+      if (!said) return false;
+      const D = dronesNow().get(L0.d), j = D && D.job && D.job.kind === "train" && D.job.t === mn ? D.job : null;
+      if (!j) {
+        L0.set = null;
+        return false;
+      }
+      if (said === "wrong") {
+        setLost(D, j, L0);
+        return true;
+      }
+      S.i++;
+      S.wait = false;
+      const now = Date.now();
+      if (S.i >= S.n) {
+        trainSay(D, "set.done", { t: plainName(mn), a: j.a, k: countWord(S.n), z: "rump" });
+        L0.set = null;
+        j.next = now + CUE_GAP_MS;
+        const T0 = trainOf(mn);
+        if (T0) {
+          mannersRec(T0).kept++;
+          saveLedger();
+        }
+      } else S.next = now + 2500;
+      return true;
+    }
+    function thanksHeardIn(mn, text) {
+      const L0 = state.lessons && state.lessons.get(mn);
+      if (!L0 || !L0.thanks) return;
+      if (!thanksHeard(text, trainNoise(mn))) return;
+      L0.thanks = null;
+      const D = dronesNow().get(L0.d), j = D && D.job && D.job.kind === "train" && D.job.t === mn ? D.job : null;
+      const T0 = trainOf(mn);
+      if (T0) {
+        mannersRec(T0).kept++;
+        saveLedger();
+      }
+      if (j) trainSay(D, "manners.thanks", { t: plainName(mn), a: j.a });
+    }
+    function thanksTick(d, j, L0, now) {
+      if (!L0.thanks || now < L0.thanks.until) return false;
+      L0.thanks = null;
+      const T0 = trainOf(j.t);
+      if (!T0) return false;
+      mannersRec(T0).slipped++;
+      if (corrMode(j.t) === "off" || now - (T0.mannersAt || 0) < MANNERS_GAP_MS) {
+        saveLedger();
+        return false;
+      }
+      T0.mannersAt = now;
+      saveLedger();
+      const took = trainCorrect(d, j, "forgot");
+      if (took) j.next = Math.max(j.next || 0, now + took + 3e3);
+      return !!took;
+    }
+    function owedTick(d, j) {
+      if (j.owedDone) return 0;
+      j.owedDone = true;
+      const T0 = trainOf(j.t);
+      if (!T0 || !T0.owed) return 0;
+      T0.owed = 0;
+      saveLedger();
+      return trainCorrect(d, j, "owed");
+    }
+    const mannersNow = () => state.manners || (state.manners = /* @__PURE__ */ new Map());
+    function trainOwnerOf(mn) {
+      const C2 = charFor(mn);
+      try {
+        return C2 && C2.Ownership ? Number(C2.Ownership.MemberNumber) || 0 : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+    function mannersDue(p, now) {
+      const T0 = trainOf(p), r = rec(p);
+      if (!T0 || !T0.path || !PATHS[T0.path] || !r) return false;
+      if ((T0.restUntil || 0) > now || (r.quietUntil || 0) > now) return false;
+      if (onShiftDrone(p) || farmBusy(p) || mannersNow().has(p) || lessonsNow().has(p)) return false;
+      if ((now - (state.lastSpoke && state.lastSpoke.get(p) || 0)) / 6e4 > PUPIL_IDLE_MIN) return false;
+      return trainShownRank(p, T0.path) >= MANNERS_RANK;
+    }
+    function trainMannersJoin(mn) {
+      if (!mn || mn === CFG.BOT_MEMBER) return;
+      const now = Date.now(), seen = state.mannersSeen || (state.mannersSeen = /* @__PURE__ */ new Map()), was = seen.get(mn) || 0;
+      seen.set(mn, now);
+      if (now - was < MANNERS_GAP_MS) return;
+      const prop = isProprietor(mn);
+      for (const c of W.ChatRoomCharacter || []) {
+        const p = c && c.MemberNumber;
+        if (!p || p === mn || p === CFG.BOT_MEMBER) continue;
+        if (!prop && trainOwnerOf(p) !== mn) continue;
+        if (!mannersDue(p, now)) continue;
+        mannersNow().set(p, { by: mn, until: now + MANNERS_MS });
+        later(() => mannersResolve(p), MANNERS_MS + 800);
+      }
+    }
+    function mannersHeardFrom(mn, text) {
+      const M = state.manners && state.manners.get(mn);
+      if (!M) return;
+      if (!mannersHeard(text, trainNoise(mn))) return;
+      mannersNow().delete(mn);
+      mannersKept(mn, M);
+    }
+    function mannersKept(mn, M) {
+      const T0 = trainOf(mn);
+      if (!T0) return;
+      mannersRec(T0).kept++;
+      saveLedger();
+      const now = Date.now();
+      if (now - (state.mannersPraiseAt || 0) < 6e4) return;
+      state.mannersPraiseAt = now;
+      later(() => {
+        if (charFor(mn)) emote(trainLine("manners", { n: plainName(mn), a: trainAnimal(mn, T0.path), o: plainName(M.by) }), mn);
+      }, 1500);
+    }
+    function mannersResolve(p) {
+      const M = state.manners && state.manners.get(p);
+      if (!M) return;
+      mannersNow().delete(p);
+      const C2 = charFor(p), T0 = trainOf(p);
+      if (!C2 || !T0) return;
+      if (kneelingPose(C2.ActivePose)) {
+        mannersKept(p, M);
+        return;
+      }
+      mannersRec(T0).slipped++;
+      const now = Date.now(), owe = corrMode(p) !== "off" && now - (T0.mannersAt || 0) >= MANNERS_GAP_MS;
+      if (owe) {
+        T0.mannersAt = now;
+        T0.owed = 1;
+      }
+      saveLedger();
+      audit(CFG.BOT_MEMBER, "TRAIN_MANNERS", p + " slip " + M.by);
+      tell(p, "\u{1F393} " + plainName(M.by) + " came in and you didn't kneel or greet them, sugar. That's a slip in your manners" + (owe ? ", and the drones have it in their book: it's settled at your next lesson." : ", and it's in your book."));
+    }
+    function mannersSafe(mn) {
+      if (state.manners) state.manners.delete(mn);
+    }
+    function pathSettings(sender, w0, a, R) {
+      const T0 = trainOf(sender, true);
+      if (!T0) return R("\u{1F393} You'll need to be on the farm's books first, sugar.");
+      const v = String(a[1] || "").toLowerCase();
+      if (/^(corrections?|correct|discipline)$/.test(w0)) {
+        if (!v) return R("\u{1F393} Corrections: " + CORRECT_NAME[corrMode(sender)] + (corrLocked(sender) ? ", because your limits switch them off" : "") + ". ?path corrections off \xB7 gentle (the drone's hand on your rump or thighs) \xB7 firm (the crop or the stock strap, and counted sets when you fight a cue).");
+        if (!CORRECT_MODES.includes(v)) return R("\u{1F393} ?path corrections off, gentle or firm, sugar.");
+        T0.correct = v;
+        saveLedger();
+        try {
+          syncCompanions(true);
+        } catch (e) {
+        }
+        audit(sender, "TRAIN_CORRECT_SET", v);
+        if (v !== "off" && corrLocked(sender)) return R("\u{1F393} Noted, but your limits switch corrections off, so they stay off till your limits change.");
+        return R(v === "off" ? "\u{1F393} Corrections off. A miss is just a miss now: no swats, nothin' owed." : v === "firm" ? "\u{1F393} Firm it is: the crop for ponies and pets, the stock strap for cows, and fightin' a cue earns a counted set, three a day at most. Rump and thighs only. ?safe always stops a lesson." : "\u{1F393} Gentle: the drone's hand, on your rump or thighs, and nothin' more.");
+      }
+      if (/^(chest|udders?|nipples?|tits)$/.test(w0)) {
+        const on2 = /^(on|yes|1|true)$/.test(v) ? true : /^(off|no|0|false)$/.test(v) ? false : !T0.chest;
+        if (on2 && chestLocked(sender)) return R("\u{1F393} Your limits rule out the chest, sugar, so that stays off.");
+        T0.chest = on2;
+        saveLedger();
+        try {
+          syncCompanions(true);
+        } catch (e) {
+        }
+        return R(on2 ? "\u{1F393} Chest and udders too, then: a sloppy pose can earn " + (T0.path === "cow" ? "a slap on the udders" : "a flick to the nipples") + " instead of the thigh, half the time. Never the face, head or neck." : "\u{1F393} Chest and udders off: the rump and thighs only.");
+      }
+      const on = /^(on|yes|1|true)$/.test(v) ? true : /^(off|no|0|false)$/.test(v) ? false : !T0.speech;
+      T0.speech = on;
+      saveLedger();
+      try {
+        syncCompanions(true);
+      } catch (e) {
+      }
+      const P = PATHS[T0.path], top = P ? P.ranks[SPEAK_RANK] : "the top rank";
+      return R(on ? "\u{1F393} Animal speech on. Once you're " + top + ", what you say in the room on the farm comes out in your animal's sounds, a word or two leakin' through. Whispers stay as you type them, and any line with a safeword in it goes out exactly as typed. Needs your Companion." : "\u{1F393} Animal speech off: your words are your own.");
+    }
+    if (W.__FARMHAND_TEST__) W.__trainCorr = { corrMode, corrWant, corrChestOn, trainCorrect, setStart, setStep, setCounted, setLost, thanksTick, owedTick, trainMannersJoin, mannersResolve, mannersNow, trainShownRank, setsToday, corrAct, corrPlace };
     const TEXT = {};
     TEXT.help = `\u{1F33E} THE FARM OFFICE \xB7 B&B FARM \u{1F33E}
 Well hey there, %name%! I'm the gal behind the desk. \u{1F495}
@@ -75729,6 +76394,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           welcomeBack(mn);
           later(() => deliverMail(mn), 8e3);
           addonsEmit("join", mn);
+          try {
+            trainMannersJoin(mn);
+          } catch (e) {
+            warn("manners:", e);
+          }
           if (CFG.KEY_SYNC_ON_JOIN) later(() => syncKeys(mn, true), CFG.KEY_JOIN_DELAY_MS);
           if (CFG.FRIEND_ON_JOIN && rec(mn)) later(() => addFriend(mn, true), 6e3);
         } catch (e) {

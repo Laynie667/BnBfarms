@@ -622,6 +622,35 @@ export function onDroneMsg(m) {
   if (m.do === "uniform") { droneUniform(String(m.kind || ""), m.data ? String(m.data) : ""); return; }
   if (m.do === "case" && D) { if (m.on) caseOn(); else caseOff(); return; }   // the nugget at its post, or off it (step 4)
   if (m.do === "ask") { toBotState(); return; }
+  // a trainer's correction (step 5 batch 2): its line, then the game's own touch on the pupil, from these hands
+  if (m.do === "swat" && D) {
+    say(String(m.key || ""), m.vars && typeof m.vars === "object" ? m.vars : {}, true);
+    const n = Math.max(1, Math.min(3, Number(m.n) || 1));
+    for (let i = 0; i < n; i++) setTimeout(() => swatOn(Number(m.t) || 0, m.act, 3), 900 + i * 1200);
+    return;
+  }
+}
+// THE GAME'S OWN TOUCH, run by the drone on its pupil (the pupil's game feels it, and their permissions decide what lands).
+// Only the rear, the thighs and the chest: never anything else, whatever the farm asks. On the map the game only lets you
+// touch somebody within reach, so it tries again for a few seconds while the drone steps up beside them.
+const SWAT_GROUPS = ["ItemButt", "ItemLegs", "ItemBreast", "ItemNipples"], SWAT_ACTS = ["Spank", "SpankItem", "Slap", "Pinch"];
+export function swatOn(mn, act, tries) {
+  const P = W.Player, C = charOf(mn);
+  if (!P || !C || !act || !SWAT_GROUPS.includes(act.group) || !SWAT_ACTS.includes(act.name)) return false;
+  if (typeof W.ActivityAllowedForGroup !== "function" || typeof W.ActivityRun !== "function") return false;
+  try {
+    if (typeof W.ServerChatRoomGetAllowItem === "function" && !W.ServerChatRoomGetAllowItem(P, C)) return false;
+    const group = typeof W.AssetGroupGet === "function" ? W.AssetGroupGet(P.AssetFamily, act.group) : (W.AssetGroup || []).find((g) => g && g.Name === act.group);
+    if (!group) return false;
+    const list = W.ActivityAllowedForGroup(C, act.group) || [];
+    if (!list.length && tries > 1 && typeof W.InventoryIsBlockedByDistance === "function" && W.InventoryIsBlockedByDistance(C)) { setTimeout(() => swatOn(mn, act, tries - 1), 1500); return false; }
+    // the crop if it's holdin' one, else the hand (and a slap's a slap, a pinch a pinch)
+    const want = act.name === "SpankItem" ? ["SpankItem", act.group === "ItemNipples" ? "Pinch" : "Spank"] : [act.name];
+    const it = want.map((n) => list.find((x) => x && !x.Blocked && x.Activity && x.Activity.Name === n)).find(Boolean);
+    if (!it) return false;
+    W.ActivityRun(P, C, group, { Activity: it.Activity, Group: act.group, Item: it.Item }, true);
+    return true;
+  } catch (e) { return false; }
 }
 export function droneCommand(args) {
   const a = String(args || "").trim(), lo = a.toLowerCase();

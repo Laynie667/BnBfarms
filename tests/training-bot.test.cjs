@@ -88,7 +88,7 @@ function doIt(mn, o, drone){
   await say(810,'?path pony');
   ok(T(810).path==='pony', 'Dash goes on the pony path');
   const st=W.__trainState(600);
-  ok(st.path==='pup' && st.rankName==='Stray' && st.cues.length===8 && st.cues.every(c=>c.v===0&&c.stage==='hand') && st.cap===79, 'what her Companion gets: the pup path, Stray, eight cues all by hand, cues stop at 79 (no ?hypno)');
+  ok(st.path==='pup' && st.rankName==='Stray' && st.cues.length===11 && st.cues.every(c=>c.v===0&&c.stage==='hand') && st.cap===79, 'what her Companion gets: the pup path, Stray, eleven cues all by hand (held poses and the beg, step 5), cues stop at 79 (no ?hypno)');
   ok(W.__trainState(500).path==='' && W.__trainState(500).suggest==='cow' && W.__trainState(500).paths.length===4, 'Bessie, not on a path: the four paths, the cow path suggested');
 
   // ── 2. a kennel trainer fetches her ──
@@ -124,7 +124,7 @@ function doIt(mn, o, drone){
   if (o.cue.check==='heel'){ move(600,10,5); move(900,14,1); }
   const id2=o.id, was2=(PR(600,'pup').cues[id2]||{}).v||0; k2=sent.length;
   o.until=Date.now()-1; await tick();
-  ok(says(k2,900).some(d=>d.key==='train.miss') && PR(600,'pup').cues[id2].v===Math.max(0,was2-4), 'she does nothin\' with "'+o.cue.say+'": a miss, the crop, and a little taken back');
+  ok(says(k2,900).some(d=>d.key==='train.miss') && PR(600,'pup').cues[id2].v===Math.max(0,was2-4), 'she does nothin\' with "'+o.cue.say+'": a miss, the drone\'s word on it, and a little taken back');
   // the habit text, the emote that isn't about the cue
   // the lesson ends
   kenny().job.i=kenny().job.cues.length; kenny().job.next=0; k=sent.length; await tick();
@@ -193,7 +193,7 @@ function doIt(mn, o, drone){
   ok(W.__trainState(600).rank===3 && W.__trainState(600).rankName==='Good dog', '...corruption 35 is the body way: a Good dog');
   // a rank gained in a lesson is told
   L().people['600'].corr=0;
-  for (const c of W.__trainState(600).cues) PR(600,'pup').cues[c.id]={v:11,at:Date.now()};
+  for (const c of W.__trainState(600).cues) PR(600,'pup').cues[c.id]={v:11.5,at:Date.now()};
   PR(600,'pup').best=0; PR(600,'pup').last=0; kenny().nextJob=0; unled(); await say(600,'*waits'); await tick();
   move(900,12,4); await tick(); await wait(2800); move(600,11,4); await tick();
   kenny().job.cues=['sit']; kenny().job.i=0; kenny().job.next=0; await tick(); await wait(2100);
@@ -217,7 +217,7 @@ function doIt(mn, o, drone){
   ok(PR(600,'pup').cues.paw.v===30, 'and a by-hand cue doesn\'t slip');
 
   // ── 8b. hypno does its share (Conditioning, through the add-on api) ──
-  ok(W.__trainSecond(810)===8, 'Dash has eight pony cues gone second nature: Conditioning counts each as two sessions toward a tier ('+W.__trainSecond(810)+')');
+  ok(W.__trainSecond(810)===11, 'Dash has eleven pony cues gone second nature: Conditioning counts each as two sessions toward a tier ('+W.__trainSecond(810)+')');
   const before=JSON.parse(JSON.stringify(PR(810,'pony').cues)); k=sent.length;
   const planted=W.__trainPlant(810,'nhl'); await wait(3400);
   ok(planted.length===3 && planted.includes('gallop') && planted.includes('trot') && planted.every(id=>PR(810,'pony').cues[id].v===Math.min(100,before[id].v+10)) && /sank in deeper/.test(words(k,810)),

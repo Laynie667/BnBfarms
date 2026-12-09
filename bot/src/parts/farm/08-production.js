@@ -13,7 +13,9 @@
     heat:  /\b(heat|breed\w*|pregnan\w*|impregnat\w*)\b/i,
     milk:  /\b(milk\w*|lactat\w*|udders?)\b/i,
     futa:  /\b(futa\w*|penis|cock)\b/i,
-    eggs:  /\b(eggs?|ovipos\w*|clutch)\b/i
+    eggs:  /\b(eggs?|ovipos\w*|clutch)\b/i,
+    impact: TRAIN.IMPACT_WORDS,   // a trainer's corrections (11g-train-correct.js, shared/training.js)
+    chest: TRAIN.CHEST_WORDS
   };
   const HOLES = ["vulva","butt","mouth"];
   function holeFrom(w){

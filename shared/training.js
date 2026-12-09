@@ -16,7 +16,21 @@
    a day, down to 35; second nature stays for good.
 
    RANKS: six on each path, from the cues' average. The first three come from practice alone; the top three need the mind
-   way (conditioning tier) or the body way (corruption), whichever they've got further down.
+   way (conditioning tier) or the body way (corruption), whichever they've got further down. A rank once made stays made
+   (Dec 8, step 5: new cues joined the paths, and a rusty cue shows on ?path, not as a rank taken back).
+
+   STEP 5, BATCH 2 (Dec 8: Laynie, "do what feels right, completely and fill in the gaps"):
+   • HELD POSES: a hold cue is said, then held. Movin' off it is a sloppy pose: a tap on the thigh, and they can fix it.
+   • BEGGING: in their own words or their animal's sounds (a pup begs for the treat, a kitty asks nicely with a purr and a
+     rub, a pony nickers and nudges for the sugar cube, a cow lows and presents to be milked).
+   • CORRECTIONS: Gentle unless they pick (Off, Gentle: the hand; Firm: the crop or strap, and counted sets). Spank,
+     paddle, crop, impact or pain in their limits switches them off. The rear and thighs only, the chest or udders only
+     with their tick-box, never the face, head or neck. Only in a lesson, never at random. A miss earns one; fighting a
+     second-nature cue earns a counted set on Firm (3 a day at most), two swats on Gentle.
+   • MANNERS, from the third rank up, on the farm: kneel or greet when their owner or a proprietor comes in, thank the
+     drone after a correction. A slip is owed at the next lesson, one every 10 minutes at most.
+   • ANIMAL SPEECH, at the top rank, their own switch: room chat comes out in their animal's sounds with a word or two
+     leakin' through. Whispers stay as typed, and a line with a safeword in it is never turned to sounds.
 */
 
 export const HABIT = 40, SECOND = 80, CAP_HAND = 79;
@@ -33,6 +47,8 @@ export const GATE = [null, null, null, { tier: 1, corr: 30 }, { tier: 2, corr: 6
 //         stay  not movin' a tile for the whole window
 //         heel  standin' right beside the trainer when the window closes
 //         speak their animal noise, or any chat line or emote with a sound in it
+//         hold  an emote with one of its words, then not movin' till the window closes (HOLD_MS at least)
+//         beg   one of its words, or their animal's sound
 // pose: what their body drops into at habit and second nature (BC's poses)
 // v: the verb, base and with an s ("sit", "sits"), for the lines below
 const KNEEL = { lower: "Kneel" }, FOURS = { full: "AllFours" }, STAND = { upper: "BaseUpper", lower: "BaseLower" };
@@ -49,6 +65,10 @@ export const PATHS = {
       { id: "knees", say: "Knees up", check: "word", words: ["knee", "high", "lift", "prance", "step"], v: ["lift their knees high", "lifts their knees high"] },
       { id: "pull", say: "Lean into it", check: "word", words: ["pull", "lean", "haul", "harness", "drag", "tug", "strain"], v: ["lean into the harness", "leans into the harness"] },
       { id: "gallop", say: "Gallop", check: "move", tiles: 5, words: ["gallop", "canter", "run", "race"], v: ["gallop", "gallops"] },
+      // held poses and begging (step 5)
+      { id: "inspect", say: "Stand for inspection", check: "hold", words: ["stand", "still", "inspect", "square", "display", "present", "hold"], pose: STAND, v: ["stand for inspection", "stands for inspection"] },
+      { id: "bow", say: "Bow", check: "hold", words: ["bow", "dip", "lower", "kneel", "head down", "bend"], pose: KNEEL, v: ["bow", "bows"] },
+      { id: "sugar", say: "Ask for your sugar", check: "beg", words: ["nicker", "whicker", "nudge", "nuzzle", "please", "beg", "sugar"], v: ["ask for the sugar cube", "asks for the sugar cube"] },
     ],
   },
   pup: {
@@ -59,10 +79,13 @@ export const PATHS = {
       { id: "down", say: "Down", check: "word", words: ["down", "lie", "lies", "lay", "flat", "belly"], pose: FOURS, v: ["drop down flat", "drops down flat"] },
       { id: "stay", say: "Stay", check: "stay", v: ["stay", "stays"] },
       { id: "heel", say: "Heel", check: "heel", v: ["come to heel", "comes to heel"] },
-      { id: "beg", say: "Beg", check: "word", words: ["beg", "paws up", "whine"], pose: KNEEL, v: ["beg", "begs"] },
+      { id: "beg", say: "Beg", check: "beg", words: ["beg", "paws up", "whine", "please", "treat"], pose: KNEEL, v: ["beg for the treat", "begs for the treat"] },
       { id: "speak", say: "Speak", check: "speak", v: ["speak", "speaks"] },
       { id: "paw", say: "Paw", check: "word", words: ["paw", "offer", "lift"], v: ["offer a paw", "offers a paw"] },
       { id: "roll", say: "Roll over", check: "word", words: ["roll", "belly up", "on their back", "onto their back"], pose: FOURS, v: ["roll over", "rolls over"] },
+      { id: "pretty", say: "Sit pretty", check: "hold", words: ["sit", "pretty", "paws", "kneel", "beg"], pose: KNEEL, v: ["sit pretty", "sits pretty"] },
+      { id: "display", say: "Display", check: "hold", words: ["display", "kneel", "chest", "paws", "show", "present"], pose: KNEEL, v: ["kneel up on display", "kneels up on display"] },
+      { id: "downstay", say: "Down, stay", check: "hold", words: ["down", "lie", "lies", "lay", "flat", "belly", "stay"], pose: FOURS, v: ["drop and stay down", "drops and stays down"] },
     ],
   },
   kitty: {
@@ -76,6 +99,9 @@ export const PATHS = {
       { id: "curl", say: "Curl up", check: "word", words: ["curl", "ball", "nest", "tuck"], pose: FOURS, v: ["curl up", "curls up"] },
       { id: "stay", say: "Stay", check: "stay", v: ["stay", "stays"] },
       { id: "purr", say: "Purr", check: "speak", v: ["purr", "purrs"] },
+      { id: "loaf", say: "Loaf", check: "hold", words: ["loaf", "tuck", "settle", "paws under", "curl"], pose: FOURS, v: ["loaf", "loafs"] },
+      { id: "stretch", say: "Stretch", check: "hold", words: ["stretch", "arch", "reach", "yawn", "butt up", "ass up", "rump up"], pose: FOURS, v: ["stretch out", "stretches out"] },
+      { id: "ask", say: "Ask nicely", check: "beg", words: ["purr", "rub", "nuzzle", "please", "headbutt", "head-butt", "bump", "mew", "meow"], v: ["ask nicely", "asks nicely"] },
     ],
   },
   cow: {
@@ -89,6 +115,8 @@ export const PATHS = {
       { id: "low", say: "Low", check: "speak", v: ["low", "lows"] },
       // only for somebody who makes milk
       { id: "letdown", say: "Let down", check: "word", words: ["let", "drip", "milk", "leak", "flow", "spurt"], only: "milk", v: ["let down their milk", "lets down their milk"] },
+      { id: "inspect", say: "Stand for inspection", check: "hold", words: ["stand", "still", "udder", "present", "teat", "inspect", "display", "hold"], pose: STAND, v: ["stand for udder inspection", "stands for udder inspection"] },
+      { id: "askmilk", say: "Ask for it", check: "beg", words: ["moo", "low", "please", "milk", "present", "beg", "udder"], only: "milk", v: ["ask to be milked", "asks to be milked"] },
     ],
   },
 };
@@ -155,6 +183,7 @@ export function saysCue(cue, text, noise) {
   const t = String(text || "");
   if (!cue || !t) return false;
   if (cue.check === "speak") return SOUNDS.test(t) || (!!noise && new RegExp("\\b" + esc(noise), "i").test(t));
+  if (cue.check === "beg" && (SOUNDS.test(t) || (!!noise && new RegExp("\\b" + esc(noise), "i").test(t)))) return true;   // (a beg in their own sounds)
   if (!cue.words) return false;
   return new RegExp("\\b(" + cue.words.map(esc).join("|") + ")", "i").test(t);
 }
@@ -188,11 +217,93 @@ export const TRAIN_LINES = {
     "🎓 The drones mark it down: %n, %r. It shows in how they stand now.",
     "🎓 A new word on %n's tag, in the drones' neat hand: %r.",
   ],
+  // the farm, when they mind their manners as their owner or a proprietor comes in (%o who came in)
+  manners: [
+    "%n drops to their knees the moment %o walks in. Good %a.",
+    "%n is down and waitin' before %o's even through the gate. That's a well-kept %a.",
+    "%o comes in, and %n greets them the way a good %a should.",
+    "%n doesn't have to be told. %o walks in, and down they go.",
+  ],
 };
 export function trainLine(key, vars, rnd) {
   const pool = TRAIN_LINES[key]; if (!pool || !pool.length) return "";
   const r = typeof rnd === "function" ? rnd : Math.random, v = vars || {};
-  return pool[Math.floor(r() * pool.length)].replace(/%([navVcsur])/g, (_, k) => String(v[k] != null ? v[k] : ""));
+  return pool[Math.floor(r() * pool.length)].replace(/%([navVcsuro])/g, (_, k) => String(v[k] != null ? v[k] : ""));
 }
 // a cue's own words for the lines: { v, V, c }
 export const cueVars = (cue) => ({ v: cue && cue.v ? cue.v[0] : "", V: cue && cue.v ? cue.v[1] : "", c: cue ? cue.say : "" });
+// the rank they wear: the best they've made (a rusty cue doesn't take a rank back), or better
+export const shownRank = (score, g, best) => Math.max(Math.max(0, Math.min(5, best | 0)), rankOf(score, g));
+
+/* ── HELD POSES (step 5) ── */
+export const HOLD_MS = 8000;       // a hold cue: held at least this long after the word, even if the word came late
+export const SLOPPY_MAX = 2;       // taps for a sloppy pose, in one cue
+
+/* ── CORRECTIONS (step 5) ──
+   Off · Gentle (the default: the drone's hand, a swat on the rump or a thigh) · Firm (the crop for ponies and pets, the
+   strap for cows, and counted sets). The places are the rear and thighs, and the chest or udders only with their tick-box. */
+export const CORRECT_MODES = ["off", "gentle", "firm"];
+export const CORRECT_DEFAULT = "gentle";
+export const CORRECT_NAME = { off: "Off", gentle: "Gentle", firm: "Firm" };
+// what in somebody's limits switches corrections off (spank, paddle, crop, impact, pain and their kin)
+export const IMPACT_WORDS = /\b(spank\w*|paddl\w*|crop(s|ped|ping)?|impact|pain\w*|whip\w*|flog\w*|canes?|caning|swat\w*|slap\w*|strapping|beat(ing|ings)?|hit|hits|hitting|corporal)\b/i;
+// what rules out the chest and udders
+export const CHEST_WORDS = /\b(nipples?|breasts?|tits?|chest|udders?|boobs?)\b/i;
+export const SETS_PER_DAY = 3;     // counted sets in a day, at most
+export const SET_SIZE = [3, 5];    // strokes in a counted set
+export const COUNT_MS = 20000;     // to say the count, after each stroke
+export const COUNT_RESTARTS = 2;   // losin' count starts it over, twice at most
+// where a correction lands, and which of the game's body areas that is (never the face, head or neck)
+export const PLACES = { rump: "ItemButt", ass: "ItemButt", "sit spot": "ItemButt", "left thigh": "ItemLegs", "right thigh": "ItemLegs", udders: "ItemBreast", nipples: "ItemNipples" };
+export const SAFE_GROUPS = ["ItemButt", "ItemLegs", "ItemBreast", "ItemNipples"];
+const NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+export const countWord = (n) => NUM[n | 0] || String(n | 0);
+// did they count it, in a chat line or an emote: "right" (the number that's due), "wrong" (another number), or "" (none)
+export function countHeard(text, n) {
+  const m = /\b(one|two|three|four|five|six|seven|eight|nine|ten|10|[1-9])\b/i.exec(String(text || ""));
+  if (!m) return "";
+  const v = /^\d+$/.test(m[1]) ? Number(m[1]) : NUM.indexOf(m[1].toLowerCase());
+  return v === (n | 0) ? "right" : "wrong";
+}
+
+/* ── THE ROSY REAR (step 5): pink to red with each correction, fadin' to nothin' over an hour, no welts ── */
+export const ROSY_ADD = { swat: 0.07, firm: 0.12, set: 0.1, tap: 0.03 };
+export const ROSY_FADE_MS = 3600000;
+export const rosyNow = (r, now) => (r && Number(r.v) > 0 ? Math.max(0, Math.min(1, Number(r.v) * (1 - ((now == null ? Date.now() : now) - (Number(r.at) || 0)) / ROSY_FADE_MS))) : 0);
+export const rosyAdd = (r, add, now) => { const t = now == null ? Date.now() : now; return { v: Math.round(Math.min(1, rosyNow(r, t) + Math.max(0, Number(add) || 0)) * 1000) / 1000, at: t }; };
+
+/* ── MANNERS (step 5): from the third rank up, on the farm ── */
+export const MANNERS_RANK = 2;
+export const MANNERS_MS = 30000;          // to kneel or greet when their owner or a proprietor comes in, or to say thank you
+export const MANNERS_GAP_MS = 10 * 60000; // a manners slip is owed at most this often
+const MANNERS_WORDS = /\b(kneel\w*|knelt|sits?|sat|sitting|bows?|bowed|bowing|curts[e]?y\w*|curtsi\w*|drops?|dropped|lowers?|greet\w*|hello|welcome|presents?|nuzzl\w*|heels?)\b/i;
+const THANKS_WORDS = /\b(thank\w*|thanks|ty|sorry|yes,? (trainer|unit|sir|ma'?am|mistress|master))\b/i;
+const soundIn = (t, noise) => SOUNDS.test(t) || (!!noise && new RegExp("\\b" + esc(noise), "i").test(t));
+export const mannersHeard = (text, noise) => { const t = String(text || ""); return !!t && (MANNERS_WORDS.test(t) || soundIn(t, noise)); };
+export const thanksHeard = (text, noise) => { const t = String(text || ""); return !!t && (THANKS_WORDS.test(t) || soundIn(t, noise)); };
+// a pose that counts as kneelin' for manners (the game's ActivePose names)
+export const kneelingPose = (pose) => (Array.isArray(pose) ? pose : []).some((p) => /Kneel|AllFours|Hogtied/.test(String(p)));
+
+/* ── ANIMAL SPEECH (step 5): the top rank, their own switch, on the farm ──
+   "moo... please... moooo". A line with a safeword (or a cry for help) in it stays exactly as they typed it, and so do
+   whispers, emotes, commands and out-of-character lines (the Companion only hands this room chat). */
+export const SPEAK_RANK = 5;
+export const SPEAK_KEEP = /\b(red|yellow|safe\w*|mercy|stop|help|ooc)\b/i;
+const LEAK_FIRST = /^(please|more|yes|no|need|want|owner|master|mistress|milk|cum|fill|breed|good|sorry)$/i;
+export function animalSpeech(text, noise, rnd) {
+  const r = typeof rnd === "function" ? rnd : Math.random, t = String(text || "").trim();
+  if (!t || SPEAK_KEEP.test(t)) return t;
+  const s = (String(noise || "").toLowerCase().replace(/[^a-z]/g, "") || "moo");
+  const long = () => s.replace(/([aeiouy])(?=[^aeiouy]*$)/, (v) => v.repeat(1 + Math.floor(r() * 3)));
+  const all = t.split(/\s+/), words = all.map((w) => w.replace(/[^A-Za-z'-]/g, "").toLowerCase()).filter((w) => w.length >= 2);
+  const n = Math.max(1, Math.min(4, Math.ceil(all.length / 3)));
+  const out = []; for (let i = 0; i < n; i++) out.push(long());
+  // a word or two leaks through (the beggin' ones first), not always
+  const want = words.filter((w) => LEAK_FIRST.test(w)), rest = words.filter((w) => w.length >= 4 && !LEAK_FIRST.test(w));
+  const leaks = []; const k = all.length >= 6 ? 2 : 1;
+  for (const pool of [want, rest]) while (leaks.length < k && pool.length && r() < 0.8) leaks.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+  for (const w of leaks) out.splice(1 + Math.floor(r() * out.length), 0, w);
+  const end = /[?!]$/.test(t) ? t.slice(-1) : "";
+  const line = out.join("... ") + end;
+  return line.charAt(0).toUpperCase() + line.slice(1);
+}

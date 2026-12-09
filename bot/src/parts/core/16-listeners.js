@@ -75,6 +75,8 @@
         }
 
         if (data.Sender) state.lastSpoke.set(data.Sender, Date.now());
+        // their own words (not a farm line their Companion posts for them, which carries a use tag): at the keyboard (11h-drone-path.js)
+        if (data.Sender && (data.Type === "Chat" || data.Type === "Emote" || data.Type === "Whisper") && !hasUseTag(String(data.Content || ""))) (state.ownSpoke = state.ownSpoke || new Map()).set(data.Sender, Date.now());
         // their game sayin' no to my teleport, out loud ("A teleportation attempt has been cancelled because not allowed"):
         // I stop askin' (teleportRefused, 05-map.js)
         if (data.Type === "Action" && /teleportation attempt has been cancelled/i.test(String(data.Content||"") + " " + (Array.isArray(data.Dictionary) ? data.Dictionary.map(d => d && (d.Text || d.text || "")).join(" ") : ""))){
@@ -84,7 +86,7 @@
         if (data.Type === "Activity" && data.Content === "BCPAction"){ try { onBCPAction(data); } catch(e){ warn("bc+:",e); } return; }
         if (data.Type === "Activity" && /^(Orgasm\d|OrgasmResist|OrgasmFail)/.test(String(data.Content||""))){ try { onClimax(data.Sender, String(data.Content)); } catch(e){ warn("climax:",e); } addonsEmit("climax", data.Sender, String(data.Content)); return; }
         if (data.Type === "Activity"){ try { onActivity(data); } catch(e){ warn("activity:",e); } addonsEmit("activity", data); return; }
-        if (data.Type === "Emote" || data.Type === "Chat"){ try { onRoleplay(data.Sender, String(data.Content||""), data.Type); } catch(e){ warn("rp:",e); } addonsEmit("roleplay", data.Sender, String(data.Content||""), data.Type); try { trainHeard(data.Sender, String(data.Content||"")); } catch(e){ warn("lesson heard:", e); } }
+        if (data.Type === "Emote" || data.Type === "Chat"){ try { onRoleplay(data.Sender, String(data.Content||""), data.Type); } catch(e){ warn("rp:",e); } addonsEmit("roleplay", data.Sender, String(data.Content||""), data.Type); try { trainHeard(data.Sender, String(data.Content||"")); } catch(e){ warn("lesson heard:", e); } if (!hasUseTag(String(data.Content||""))) try { dpHeard(data.Sender, String(data.Content||"")); } catch(e){ warn("drone heard:", e); } }
         // the words the farm's waitin' for, heard past a gag (the plain copy BC sends along) or in a whisper to me (10ui-say.js)
         let tookWords = false;
         if (data.Type === "Chat" || data.Type === "Whisper"){ const plain = plainWordsOf(data), said = plain || (data.Type === "Whisper" ? String(data.Content||"") : ""); if (said && !/^\s*[?!.\-\/]/.test(said)) tookWords = heardWords(data.Sender, said); }

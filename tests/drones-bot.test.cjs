@@ -116,7 +116,7 @@ const realRandom=Math.random;
   // ── 7. ?drones and ?drone release ──
   k=sent.length; await say(221397,'?drones');
   const list=words(k,221397);
-  ok(/Unit 07 \(Moo\): chore drone/.test(list) && /Unit 03 \(Spark\): pony trainer drone.*hardcore/.test(list), '?drones: who\'s on shift, which kind, hardcore: '+list.slice(0,140));
+  ok(/Unit 07 \(Moo\): Trainee unit, chore drone/.test(list) && /Unit 03 \(Spark\): Trainee unit, pony trainer drone.*hardcore/.test(list), '?drones: who\'s on shift, its rank, which kind, hardcore: '+list.slice(0,140));
   k=sent.length; await say(999,'?drone release Moo');
   ok(/Only a proprietor, or Moo's own owner or lovers/.test(words(k,999)) && !drone(k,500,'end').length, 'a stranger can\'t let Moo go');
   k=sent.length; await say(221397,'?drone release Rex');

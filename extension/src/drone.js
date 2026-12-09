@@ -44,6 +44,7 @@ import { makeMsg } from "../../shared/protocol.js";
 import { DRONE_TYPES, DRONE_KINDS, droneOf, droneDepth, droneLine, unitName, uniformPieces, droneColour, maskRunning, isDroneMask, teleporterFirst,
   DRONE_EXTRAS, DRONE_STAMPS, normExtras, NUGGET_DISPLAYS, NUGGET_DISPLAY_KINDS, NUGGET_CASE_NAMES, displayOf, jarRec, jarKey, unitSpeech, maskText16 } from "../../shared/drone.js";
 import { nuggetTell, nuggetPose } from "./nuggetcut.js";
+import { RANKS as DRONE_RANKS, startDepth } from "../../shared/dronepath.js";   // its rank (step 5 batch 3)
 import { commitLook } from "./look.js";
 import { useTag, readUseTag, hasUseTag, stripUseTag } from "../../shared/usetag.js";
 import { codeIn } from "../../shared/visor.js";
@@ -134,7 +135,7 @@ export function initDrone(c) {
       mod.hookFunction("ServerSend", 11, (args, next) => {
         try {
           const d = args[1];
-          if (D && D.x && D.x.unit && args[0] === "ChatRoomChat" && d && d.Type === "Chat" && typeof d.Content === "string" && !/^\s*[(\[?!./\-*]/.test(d.Content)) {
+          if (D && D.x && D.x.unit && !(D.ownUntil > Date.now()) && args[0] === "ChatRoomChat" && d && d.Type === "Chat" && typeof d.Content === "string" && !/^\s*[(\[?!./\-*]/.test(d.Content)) {
             const t = unitSpeech(d.Content);
             if (t !== d.Content) return next([args[0], Object.assign({}, d, { Content: t })]);
           }
@@ -355,8 +356,9 @@ function glow() {
 }
 
 // ── what comes out of their mouth ──
-// how deep it is: twice as fast with "Sinks faster" (step 5)
-const depthNow = () => droneDepth((Date.now() - D.since) * (D.x && D.x.deep ? 2 : 1));
+// how deep it is: twice as fast with "Sinks faster" (step 5), and never shallower than its rank starts it (batch 3: a Senior
+// unit starts a shift one step down, a Perfect unit two, an Empty unit all the way)
+const depthNow = () => Math.max(droneDepth((Date.now() - D.since) * (D.x && D.x.deep ? 2 : 1)), startDepth(D.rank | 0));
 function say(key, vars, now) {
   if (!D) return;
   const cw = D.type === "nugget" ? caseWorn() : null;
@@ -622,6 +624,17 @@ export function onDroneMsg(m) {
   if (m.do === "uniform") { droneUniform(String(m.kind || ""), m.data ? String(m.data) : ""); return; }
   if (m.do === "case" && D) { if (m.on) caseOn(); else caseOff(); return; }   // the nugget at its post, or off it (step 4)
   if (m.do === "ask") { toBotState(); return; }
+  // its rank as this kind (the farm says, at clock-in and when it climbs): how deep a shift starts, and the bar up top
+  if (m.do === "rank" && D) { D.rank = Math.max(0, Math.min(5, Number(m.rank) | 0)); D.rankName = DRONE_RANKS[D.rank]; save(true); hud(); return; }
+  // bein' inspected or corrected: the program stops fixin' its words, so what comes out is its own (15 minutes at most)
+  if (m.do === "own" && D) { D.ownUntil = m.on ? Date.now() + 15 * 60000 : 0; return; }
+  // stand to attention, present: the game's own pose, if its bonds let it (an inspection, a correction)
+  if (m.do === "pose" && D && m.pose && typeof m.pose === "object") {
+    if (D.type === "nugget") return;
+    if (m.pose.upper) poseTo(String(m.pose.upper).slice(0, 30), "BodyUpper");
+    if (m.pose.lower) setTimeout(() => poseTo(String(m.pose.lower).slice(0, 30), "BodyLower"), 300);
+    return;
+  }
   // a trainer's correction (step 5 batch 2): its line, then the game's own touch on the pupil, from these hands
   if (m.do === "swat" && D) {
     say(String(m.key || ""), m.vars && typeof m.vars === "object" ? m.vars : {}, true);
@@ -694,7 +707,7 @@ function hud() {
     d.body.appendChild(el);
   }
   el.style.borderBottom = "2px solid " + T.trim; el.style.boxShadow = "0 0 10px " + T.trim;
-  el.querySelector(".t").textContent = "🤖 " + unitName(D.unit).toUpperCase() + " · " + T.label.toUpperCase() + (D.x && D.x.stamp ? " · " + D.x.stamp : "") + " · " + clock(Date.now() - D.since) + (D.hard ? " · 🔒 " + clock(D.left) + " LEFT" : "");
+  el.querySelector(".t").textContent = "🤖 " + unitName(D.unit).toUpperCase() + " · " + T.label.toUpperCase() + (D.rankName ? " · " + D.rankName.toUpperCase() : "") + (D.x && D.x.stamp ? " · " + D.x.stamp : "") + " · " + clock(Date.now() - D.since) + (D.hard ? " · 🔒 " + clock(D.left) + " LEFT" : "");
   el.querySelector(".x").style.display = D.hard ? "none" : "";
   const c = d.getElementById("MainCanvas"), r = c && c.getBoundingClientRect();
   if (r) { el.style.left = (r.left + r.width / 2) + "px"; el.style.top = r.top + "px"; el.style.transform = "translateX(-50%)"; }
@@ -736,6 +749,7 @@ export function droneCards(pc) {
           hard ? HOURS.map((n) => pill(hrs === n, n + "h", () => set({ droneHrs: n }))) : null),
         h("div", { style: { marginTop: "6px" } }, btn("Clock in", () => { const r = droneOn(pickKind, hard, hrs); if (!r.ok) { if (pc.hint) pc.hint(r.why); } set({}); }, true)),
         muted("Your clothes come off and the uniform goes on (kept on this computer, so they come back after). The farm girl gives you work on the farm; anywhere else you stand and talk like a drone."))),
+    programmingCard(pc),
     card(title("🤖 Your shift, your way"),
       muted("Extras for your own shifts, each off till you switch it on." + (on && on.hard ? " Hardcore: you can add to it, but nothin' comes off till you're let go." : "")),
       DRONE_EXTRAS.map(([k, label, tip]) => toggle(label, tip, !!X[k], () => setX(Object.assign({}, X, { [k]: !X[k] })))),
@@ -758,5 +772,37 @@ export function droneCards(pc) {
       proprietor ? h("div", { style: { marginTop: "6px" } }, muted("Proprietors: wear a uniform the way you want it, then save it as a kind's:"),
         DRONE_KINDS.map((k) => btn(DRONE_TYPES[k].label, () => { if (pc.api && pc.api.save) pc.api.save("special:drone-" + k); }))) : null),
   ];
+}
+// ── 🤖 Your programming (step 5 batch 3): its rank for each kind, its protocols, what the next rank needs ──
+const STAGE_WORD = { hand: "by hand", habit: "habit", second: "second nature" };
+function programmingCard(pc) {
+  const s = pc.s && pc.s.dronePath;
+  if (!s || !s.protos) return card(title("🤖 Your programming"),
+    muted("Nothin' on file yet. Every shift you work puts somethin' on it: hours, work done, inspections passed, and the protocols sinkin' in. Six ranks for each kind, Trainee unit up to Empty unit, and the top ones take months."));
+  const T = DRONE_TYPES[s.kind] || DRONE_TYPES.labour;
+  const ladder = h("div", { style: { margin: "4px 0", display: "flex", flexWrap: "wrap", gap: "4px" } },
+    DRONE_RANKS.map((r, i) => h("span", { style: { padding: "1px 6px", borderRadius: "6px", fontSize: "11px", border: "1px solid " + (i <= s.rank ? T.trim : "#555"),
+      background: i === s.rank ? T.trim : "transparent", color: i === s.rank ? "#111" : i < s.rank ? "#ddd" : "#888" } }, r)));
+  const bar = (p) => h("div", { style: { display: "flex", alignItems: "center", gap: "6px", margin: "2px 0", fontSize: "12px" } },
+    h("span", { style: { width: "92px", flex: "0 0 auto" } }, p.say),
+    h("span", { style: { position: "relative", flex: "1 1 auto", height: "8px", background: "#2a2a2a", borderRadius: "4px", overflow: "hidden" } },
+      h("span", { style: { position: "absolute", left: 0, top: 0, bottom: 0, width: Math.max(0, Math.min(100, p.v)) + "%", background: p.stage === "second" ? T.trim : p.stage === "habit" ? "#c9a24a" : "#777" } }),
+      h("span", { style: { position: "absolute", left: "40%", top: 0, bottom: 0, width: "1px", background: "#000" } }),
+      h("span", { style: { position: "absolute", left: "80%", top: 0, bottom: 0, width: "1px", background: "#000" } })),
+    h("span", { style: { width: "96px", flex: "0 0 auto", color: p.stage === "second" ? T.trim : "#aaa" } }, p.v + " · " + (STAGE_WORD[p.stage] || p.stage)));
+  const core = s.protos.filter((p) => p.core), own = s.protos.filter((p) => !p.core);
+  const others = (s.kinds || []).filter((k) => k.k !== s.kind);
+  return card(title("🤖 Your programming" + (s.unit ? ": " + unitName(s.unit) : "")),
+    muted("As a " + T.label.toLowerCase() + " you're " + s.rankName + ". " + s.hours + " hours on shift, " + s.jobs + " jobs done, " + s.insp + " inspection" + (s.insp === 1 ? "" : "s") + " passed; protocols average " + s.score + "."),
+    ladder,
+    muted(s.nextName ? "Next, " + s.nextName + ": " + s.next.join(", ") + "." : "There's nothin' past Empty unit. It's all the program now."),
+    h("div", { style: { marginTop: "6px" } }, muted("Every drone's protocols:"), core.map(bar)),
+    h("div", { style: { marginTop: "4px" } }, muted("The " + T.label.toLowerCase() + "'s own:"), own.map(bar)),
+    s.cap < 100 ? muted("Without ?hypno on and conditioning tier 1, nothin' sinks past 79: practice alone never makes a protocol second nature.") : null,
+    s.owed ? muted("Owed: " + s.owed + " stroke" + (s.owed === 1 ? "" : "s") + " from an inspection. Whoever holds your key collects with ?drone correct.") : null,
+    muted(s.trigger ? "Your number reaches you off shift, on the farm: whoever says it, you come to attention or fight it. Never in quiet time, never while you're away from the keyboard."
+      : "From " + s.triggerAt + ", once Designation's second nature, your number reaches you off shift on the farm."),
+    others.length ? muted("Other kinds: " + others.map((k) => k.label + ", " + k.rankName + " (" + k.hours + " h)").join("; ") + ".") : null,
+    muted("How it climbs: hours on shift, the work you do, inspections passed (?drone inspect, by a proprietor or your keyholders: one every half hour counts), and the protocols sinkin' in. Practice sinks them, hypno sinks them faster, a fault sets them back. From " + s.protocolAt + " every answer has to be in protocol: \"this unit\", never I, me or my. A rank once made is kept; a protocol nobody uses for five days slips a little each day after. ?drone rank shows all this in the room."));
 }
 export const droneState = () => D;   // (tests)

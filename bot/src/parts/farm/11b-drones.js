@@ -114,6 +114,7 @@
     if (was && was !== d) droneEndJob(was, true);
     D.set(mn, d);
     if (was === d) return;
+    try { dpShiftStart(d); } catch(e){ warn("drone path:", e); }   // its rank for this kind, to its Companion (11h-drone-path.js)
     if (was){ audit(mn, "DRONE_KIND", was.type+" > "+type); log("Drone reassigned: "+droneLabel(d)+", now a "+DRONE_TYPES[type].label); }
     else { audit(mn, "DRONE_ON", type+(d.hard ? " hardcore" : "")+(m.how ? " "+String(m.how).slice(0, 10) : "")); log("Drone on shift: "+droneLabel(d)+", "+DRONE_TYPES[type].label); }
     try { if (type === "kennel") kennelZone(); } catch(e){ warn("kennel zone:", e); }
@@ -155,6 +156,7 @@
     if (WORK_KINDS.has(j.kind)) workEnded(j);   // (11d-drone-service.js)
     if (j.kind === "escort" && j.t && state.droneFetch) state.droneFetch.delete(j.t);
     if (j.kind === "train") try { trainJobEnded(j); } catch(e){ warn("lesson end:", e); }   // (11c-training.js)
+    try { dpJobEnded(d, j); } catch(e){ warn("drone path end:", e); }   // an inspection, a correction (11h-drone-path.js)
     if (!quiet) droneBusy(d.mn, false);
     else if (hasCompanion(d.mn)) droneBusy(d.mn, false);
   }
@@ -193,6 +195,9 @@
     const j = d.job, p = posOf(d.mn), now = Date.now();
     if (!j) return;
     if (j.kind === "train"){ trainStep(d); return; }   // a trainer's lesson (11c-training.js)
+    if (j.kind === "inspect"){ inspectStep(d); return; }   // bein' inspected, bein' corrected (11h-drone-path.js)
+    if (j.kind === "correct"){ correctStep(d); return; }
+    if (j.kind === "correcting"){ const t = dronesNow().get(j.t); if (!t || !t.job || t.job.kind !== "correct" || now - j.at > 15 * 60000) droneEndJob(d, true); return; }
     if (WORK_KINDS.has(j.kind)){ workStep(d); return; }   // milkin', servin', breedin' (11d-drone-service.js)
     if (j.kind === "trough"){
       const here = spotFor(j.list[j.i]);
@@ -259,6 +264,7 @@
       if (!charFor(d.mn)){ d.away = d.away || now; if (now - d.away > DRONE_GONE_MS) droneGone(d.mn, "left", false); continue; }
       d.away = 0;
       try { droneShiftTick(d); } catch(e){ warn("drone shift:", e); }   // denied on shift, the hourly report (11f-drone-shift.js)
+      try { dpTick(d); } catch(e){ warn("drone path:", e); }   // hours toward its rank, a little sinkin' in (11h-drone-path.js)
       if (!onMap(d.mn) || !inRoom()) continue;
       if (d.job){ try { droneJobStep(d); } catch(e){ warn("drone job:", e); droneEndJob(d); } continue; }
       // a chore drone's next job
@@ -280,8 +286,8 @@
   function dronesCommand(sender, R){
     const D = [...dronesNow().values()].filter(d => charFor(d.mn));
     if (!D.length) return R("🤖 No drones on shift right now. Anybody can clock in from their Companion: Settings › 🤖 Drone duty.");
-    R("🤖 On shift:\n"+D.map(d => "  • "+droneLabel(d)+": "+DRONE_TYPES[d.type].label.toLowerCase()+", "+Math.max(1, Math.round((Date.now() - d.since)/60000))+" min"+(d.hard ? ", hardcore" : "")+
-      (d.job ? ", "+({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' "+plainName(d.job.t), train: "trainin' "+plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : d.cased ? ", on display in its "+(caseShownBy(d.mn) === "jar" ? "jar" : "case")+" (?drone look)" : "")+(d.x && d.x.free ? ", free use (?drone use)" : "")).join("\n"));
+    R("🤖 On shift:\n"+D.map(d => "  • "+droneLabel(d)+": "+DPATH.RANKS[dpRank(d.mn, d.type)]+", "+DRONE_TYPES[d.type].label.toLowerCase()+", "+Math.max(1, Math.round((Date.now() - d.since)/60000))+" min"+(d.hard ? ", hardcore" : "")+
+      (d.job ? ", "+({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' "+plainName(d.job.t), train: "trainin' "+plainName(d.job.t), inspect: "bein' inspected", correct: "bein' corrected", correcting: "correctin' "+plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : d.cased ? ", on display in its "+(caseShownBy(d.mn) === "jar" ? "jar" : "case")+" (?drone look)" : "")+(d.x && d.x.free ? ", free use (?drone use)" : "")).join("\n"));
   }
   // a proprietor, or the drone's own owner or lovers
   function canReleaseDrone(sender, t){
@@ -309,7 +315,10 @@
     if (/^(look|placard|read)$/i.test(a[0] || "")) return nuggetLook(sender, a.slice(1), R);   // (11e-nugget.js)
     if (/^(assign|reassign|kind|make)$/i.test(a[0] || "")) return droneAssignCmd(sender, a.slice(1), R);   // (11f-drone-shift.js)
     if (/^use$/i.test(a[0] || "")) return droneUseCmd(sender, a.slice(1), R);
-    R("🤖 ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. Assign and release are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings › 🤖 Drone duty.");
+    if (/^inspect(ion)?$/i.test(a[0] || "")) return droneInspectCmd(sender, a.slice(1), R);   // (11h-drone-path.js)
+    if (/^correct(ion)?$/i.test(a[0] || "")) return droneCorrectCmd(sender, a.slice(1), R);
+    if (/^(rank|ranks|path|file)$/i.test(a[0] || "")) return droneRankCmd(sender, a.slice(1), R);
+    R("🤖 ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. ?drone rank [who]: a drone's rank and protocols. ?drone inspect <who or unit>: run it through its protocols. ?drone correct <who or unit> [count] [trainer]: it presents and counts every stroke. Assign, release, inspect and correct are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings › 🤖 Drone duty.");
   }
   addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
   addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });

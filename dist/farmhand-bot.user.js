@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.117.0
+// @version      0.118.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -4274,7 +4274,7 @@ GOOD TO KNOW
         `The pump under the case gurgles, and jar %k empties into %u: %m of %t's seed. "Received. Thank you, %t."`,
         '"Jar %k. %t." The line jerks, and %m pumps into %u, slow and thick. "%u holds it."',
         `%u shudders as the case pumps jar %k into it, %t's seed, %m of it. "Fuller. Good."`,
-        `The jar on the rack drains with a slurp, %m of %t goin' into %u, and its belly gives a little more. "More, please."`
+        `Jar %k on the rack drains with a slurp, %m of %t goin' into %u, and its belly gives a little more. "More, please."`
       ],
       "case.stranger": [
         "The jars are dry, so a stranger is let round to the back of the case. They don't say a word. They leave %m in %u and go.",
@@ -4433,6 +4433,235 @@ GOOD TO KNOW
   for (const k of Object.keys(SHIFT_DRONE)) Object.assign(DRONE_LINES[k], SHIFT_DRONE[k]);
   for (const k of ["use.go", "use.start", "use.mouth", "use.pussy", "use.ass", "use.lick", "use.finish", "use.denied", "use.done", "use.lost"])
     if (DRONE_LINES.sex[k] && !DRONE_LINES._[k]) DRONE_LINES._[k] = DRONE_LINES.sex[k];
+  var PATH_DRONE = {
+    _: {
+      "insp.start": [
+        '%u turns to face %t and comes to a stop. "%u presents for inspection."',
+        'The visor chimes. "Inspection request received. %u: ready." It stands square in front of %t and waits.',
+        '"Inspection. Yes." %u straightens, chin level, and holds still for %t to look it over.',
+        '%u plants its feet and lifts its chin for %t. "This unit is ready to be inspected."',
+        `The spirals in %u's visor slow to a steady turn. "%t. %u, %f, reportin' for inspection."`
+      ],
+      "insp.call": [
+        'The visor chimes once. "Protocol: %c."',
+        `A flat voice from %u's mask speaker: "%c."`,
+        `%t's sheet says %c next. The visor picks it up and the spirals tighten. "%c."`,
+        `"Next protocol: %c." The words come out of %u's own mask.`,
+        'Two short tones, then the mask: "%c. Begin."'
+      ],
+      "insp.ok": [
+        'The visor gives a soft green chime. "Protocol held."',
+        `"Accepted." A tick of light runs across %u's mask.`,
+        `"%c: held." %u doesn't move.`,
+        'A green line sweeps the visor and fades. "Logged. Good."'
+      ],
+      "insp.slip": [
+        'The visor buzzes, low and ugly. "Protocol fault: %c. Logged."',
+        '"%c: failed." The spirals stutter. "This unit will be corrected."',
+        `A red flicker crosses %u's visor. "Fault. %c. Correction owed."`,
+        '"Fault." Just the one word, and the visor stays red at the edges a while after.'
+      ],
+      "insp.unprog": [
+        `The visor hangs on it a moment. "%c: not yet programmed." Nothin' else happens.`,
+        `"%c." %u's hands twitch like they almost know, and then don't. "Protocol not loaded."`,
+        `"This unit has not learned %c yet." The spirals turn, patient, waitin' for the lesson.`
+      ],
+      "insp.clean": [
+        `"Inspection complete. Zero faults." %u stays at attention till it's dismissed.`,
+        'The visor chimes three times. "%u: all protocols held. This unit thanks you for its inspection."',
+        `"Clean." %u says it with no pride in it at all, just a fact. "Awaitin' next instruction."`,
+        '"Inspection passed." The spirals settle deeper. "%u is a good unit."'
+      ],
+      "insp.faults": [
+        '"Inspection complete. Faults: %k." The visor stays red at the edges. "This unit awaits correction."',
+        `"%k faults logged." %u's chin drops a fraction, then comes back up. "This unit will do better."`,
+        'The visor runs the tally in red. "%k. This unit is not yet good enough."',
+        '"Faults: %k. Corrections owed: %k." It says the number twice, like it wants to remember it.'
+      ],
+      "insp.away": [
+        `"Inspection complete." The program did all the answerin'; whoever's under there never stirred.`,
+        `"%u's program has answered for it." The visor pulses on. Nobody home to be proud of it.`
+      ],
+      "insp.auto.designation": [
+        `"This unit is %u." Flat and sure, like readin' a label off a crate.`,
+        '"Designation: %u. %f."',
+        `"%u." That's all it has to say about who it is.`,
+        '"This unit is designated %u. It has no other name it needs."'
+      ],
+      "insp.auto.attention": [
+        "%u's heels come together and its hands find each other behind its back. Chin level. Eyes on nothin'.",
+        "%u snaps to attention, hands clasped behind it, and stays there like it was built that way.",
+        "Feet together, back straight, hands behind. %u holds attention without a twitch."
+      ],
+      "insp.auto.report": [
+        `"%u. %f. Status: functional. Awaitin' task."`,
+        '"Report: %u is on shift, in uniform, at its post. No faults to report."',
+        `"%u reportin'. This unit works. This unit is useful. Report ends."`,
+        '"Status: on shift. Function: %f. Condition: obedient."'
+      ],
+      "insp.auto.standby": [
+        `"Standby." %u goes still between one breath and the next. Nothin' moves, not even behind the visor.`,
+        "The visor dims to a slow pulse. %u stands there like furniture till the count runs out.",
+        "%u stops. Just stops. The room goes on round it and it doesn't notice."
+      ],
+      "insp.auto.speech": [
+        `"This unit's function is to serve the farm as a %f. This unit has no other function."`,
+        `"Function: %f. This unit does not require anythin' else."`,
+        '"This unit serves. This unit is %u. There is no other answer."'
+      ],
+      "insp.auto.gratitude": [
+        '"This unit thanks you for its inspection, %t."',
+        '"Thank you, %t. This unit is grateful to be checked."',
+        '%u dips its head to %t. "Gratitude logged. Thank you."'
+      ],
+      // ?drone correct: it presents, and counts every one (%k the count word, Capitalised)
+      "cor.present": [
+        '"Correction accepted." %u turns, plants its feet and presents its rear to %t. "%k. This unit will count."',
+        '%u faces away from %t, hands behind its back, and pushes its hips back. "This unit is ready for %k."',
+        'The visor goes amber. "Correction: %k strokes. This unit presents." And it does.',
+        `"%t is correctin' %u." It turns and offers its rump without bein' told twice. "%k. Ready."`
+      ],
+      "cor.count": [
+        '"%k. This unit thanks you."',
+        '"%k." A breath. "Thank you."',
+        `"%k. Thank you. This unit is bein' corrected."`,
+        '"%k." The visor flickers with it. "This unit thanks you."'
+      ],
+      "cor.lost": [
+        '"Count fault." The visor flickers red. "One more is owed."',
+        '"Miscount. This unit adds one."',
+        'The spirals stutter. "That count was wrong. Another, please."'
+      ],
+      "cor.done": [
+        `"Correction complete. This unit thanks you, %t." Its rear's warm and it doesn't touch it.`,
+        `"Done. This unit has been corrected." It stays presented till it's told otherwise.`,
+        `%u straightens, slow. "Thank you for correctin' this unit, %t."`,
+        '"All counted. This unit is better now." It says it like it believes it.'
+      ],
+      "cor.lapse": [
+        '"Correction window closed." %u straightens and goes back to attention.',
+        `"Nothin' more's comin'." %u turns back round and stands easy. "Correction ends."`
+      ],
+      // a new rank (%r)
+      "rank.up": [
+        `The visor chimes three times. "Designation updated. %u: %r." It says it like it's readin' its own label.`,
+        '"%u has been promoted. %r." The spirals in its visor turn a little slower, a little deeper.',
+        '"%r." %u repeats it once, quiet, and stands a little straighter for it.',
+        `A new line of text scrolls across %u's mask and settles: %r. "This unit is improvin'."`
+      ],
+      "rank.empty": [
+        `"Empty unit." %u says it with nothin' behind the words at all. "There is nothin' left to promote."`,
+        'The visor goes dark for one long second, then comes back brighter. "%u: Empty unit. Nobody is here. Only the unit."',
+        `"This unit has finished becomin' a unit." Empty unit. The spirals don't stop now. They never will.`
+      ]
+    },
+    labour: {
+      "insp.auto.fetch": [
+        `%u crosses to %t's side and stops there, close enough to be handed somethin' to carry. "Fetch: ready."`,
+        `"Fetch." %u is at %t's elbow before the word's cold, hands open for whatever's next.`
+      ],
+      "insp.auto.task": [
+        '"Please. This unit requests a task." Its hands open and close at its sides, empty.',
+        '"A task. Please. This unit is not useful without one."',
+        `"Please give %u somethin' to do." It sounds like it's starvin' for it.`
+      ]
+    },
+    pony: {
+      "insp.auto.drill": [
+        `"Walk on." %u calls it the way it calls the ponies on the track, clean and carryin'. "Trot. Halt."`,
+        `%u's crop comes up. "Walk. Walk. Trot on. Whoa." Every word crisp enough to stop a pony dead.`
+      ],
+      "insp.auto.inspect": [
+        `%u runs its hands down an empty pony's legs, checks the teeth, the hooves, the set of the tail. "Inspection: complete."`,
+        `"Teeth. Hooves. Hocks. Withers." %u ticks them off on its fingers like a checklist it's done a thousand times.`
+      ],
+      "insp.auto.correct": [
+        `%u flicks its wrist, the crop's tip cuttin' the air an inch off nothin'. "Correction: ready."`,
+        '"A tap to the flank. A stripe to the rump. A word." %u shows each one on the air. "Correction protocol: held."'
+      ],
+      "insp.auto.pupil": [
+        '"This unit requests a pupil. The track is empty. Please."',
+        `"Please send %u a pony. This unit wants to train somethin'."`
+      ]
+    },
+    kennel: {
+      "insp.auto.click": [
+        '"~click~ *click*" Crisp as a clicker. "Good."',
+        "%u's tongue clicks twice, perfect and sharp. ~click~ *click*"
+      ],
+      "insp.auto.reward": [
+        `%u's hand comes up, palm open, like there's a treat in it. "Good pet. Reward."`,
+        '"Good pup." %u scritches the air where a head would be. "Reward protocol: held."'
+      ],
+      "insp.auto.correct": [
+        `%u's palm lifts and comes down on the air with a smack. "Correction: ready."`,
+        '"No." Low and firm, the way it says it in the kennel. "Correction protocol: held."'
+      ],
+      "insp.auto.pupil": [
+        '"The kennel is quiet. This unit requests a pupil. Please."',
+        `"Please. A pup, a kitten. %u needs somethin' to train."`
+      ]
+    },
+    sex: {
+      "insp.auto.open": [
+        `%u's lips part and stay parted, the mask's mouth open and waitin'. "Open."`,
+        "%u kneels, spreads its knees and opens its mouth, all without bein' asked twice."
+      ],
+      "insp.auto.offer": [
+        '"This unit is available for use. All of its holes belong to the farm."',
+        '"%u offers itself. Mouth, pussy, ass. Whichever is wanted."'
+      ],
+      "insp.auto.use": [
+        `"Please use this unit." It says it soft, like it's the only thing worth sayin'.`,
+        '"Please. Use %u. It was made for it."',
+        '"This unit begs to be used. Please." Its hips shift, hopeful.'
+      ]
+    },
+    breeding: {
+      "insp.auto.mount": [
+        `%u shifts its weight like it's settlin' over someone, hips rollin' slow. "Mount: ready."`,
+        `"Mount protocol." %u straddles nothin' and holds it, thighs tight, like it's done it every day of its life.`
+      ],
+      "insp.auto.present": [
+        `%u turns and arches, presentin' its hips and holdin' there. "Presented."`,
+        `%u drops to its knees, rump up, tail aside. "Presented for breedin'."`
+      ],
+      "insp.auto.seed": [
+        '"This unit needs seed. Please breed this unit."',
+        `"Please fill %u. It's empty, and it's for breedin'."`,
+        '"Breed this unit, please." It says it like a prayer it learned by heart.'
+      ]
+    },
+    milking: {
+      "insp.auto.udders": [
+        '%u squares its shoulders and bares its chest for the pump. "Udders presented."',
+        '"Udders." %u cups them up and holds them out, full and heavy.'
+      ],
+      "insp.auto.letdown": [
+        `A shiver goes through %u and the let-down comes, a slow drip it doesn't wipe away. "Let-down: held."`,
+        '"Let down." And it does, a bead of milk at each tip, like the word turned a tap.'
+      ],
+      "insp.auto.milk": [
+        '"This unit is full. Please milk this unit."',
+        '"Please. The udders ache. Milk %u."'
+      ]
+    },
+    nugget: {
+      "insp.auto.hold": [
+        "%u goes still in its display, every line of it posed and held. It doesn't so much as blink.",
+        "The visor dims. %u holds its pose like a piece of the furniture, perfect and pretty."
+      ],
+      "insp.auto.display": [
+        '"This unit is on display. Look. Touch. Admire."',
+        '"%u is an ornament. It is here to be looked at, and filled."'
+      ],
+      "insp.auto.fill": [
+        `"Please fill this unit." The mask's mouth stays open after.`,
+        `"Pump %u full. Please. It's what it's for."`
+      ]
+    }
+  };
+  for (const k of Object.keys(PATH_DRONE)) Object.assign(DRONE_LINES[k], PATH_DRONE[k]);
 
   // shared/training.js
   var HABIT = 40;
@@ -4552,10 +4781,10 @@ GOOD TO KNOW
   };
   var pathForSpecies = (key) => NEAREST[String(key || "").toLowerCase()] || "";
   function cuesFor(path, body) {
-    const P = PATHS[path];
-    if (!P) return [];
+    const P2 = PATHS[path];
+    if (!P2) return [];
     const b = body || {};
-    return P.cues.filter((c) => !c.only || c.only === "milk" && b.milk);
+    return P2.cues.filter((c) => !c.only || c.only === "milk" && b.milk);
   }
   var cueOf = (path, id) => PATHS[path] ? PATHS[path].cues.find((c) => c.id === id) || null : null;
   var stageOf = (v) => (Number(v) || 0) >= SECOND ? "second" : (Number(v) || 0) >= HABIT ? "habit" : "hand";
@@ -4683,9 +4912,213 @@ GOOD TO KNOW
   var kneelingPose = (pose) => (Array.isArray(pose) ? pose : []).some((p) => /Kneel|AllFours|Hogtied/.test(String(p)));
   var SPEAK_RANK = 5;
 
+  // shared/dronepath.js
+  var RANKS = ["Trainee unit", "Unit", "Senior unit", "Model unit", "Perfect unit", "Empty unit"];
+  var RANK_NEED = [
+    null,
+    { avg: 15, hours: 3, jobs: 15, insp: 0 },
+    { avg: 30, hours: 10, jobs: 60, insp: 2 },
+    { avg: 50, hours: 25, jobs: 150, insp: 5, gate: { tier: 1, corr: 30 } },
+    { avg: 70, hours: 50, jobs: 300, insp: 10, gate: { tier: 2, corr: 60 } },
+    { avg: 88, hours: 100, jobs: 600, insp: 20, gate: { tier: 3, corr: 90 }, second: true }
+  ];
+  var PROTOCOL_RANK = 2;
+  var TRIGGER_RANK = 3;
+  var HABIT2 = 40;
+  var SECOND2 = 80;
+  var CAP_HAND2 = 79;
+  var FADE_DAYS2 = 5;
+  var FADE_STEP2 = 3;
+  var FADE_FLOOR2 = 35;
+  var GAIN2 = { hand: 8, habit: 6, second: 4, slip: -4, fought: -3, auto: 1 };
+  var TICK_MS = 10 * 6e4;
+  var TICK_GAIN = { core: 0.3, kind: 0.2 };
+  var WINDOW_MS2 = 3e4;
+  var STILL_MS = 15e3;
+  var INSPECT_GAP_MS = 30 * 6e4;
+  var OWED_MS = 24 * 36e5;
+  var CORRECT_MAX = { gentle: 5, firm: 10 };
+  var TRIGGER_GAP_MS = 10 * 6e4;
+  var STROKE_ACTS = ["Spank", "SpankItem", "Slap"];
+  var STROKE_GROUPS = ["ItemButt", "ItemLegs"];
+  var ATTENTION_POSE = { upper: "BackBoxTie", lower: "BaseLower" };
+  var PRESENT_POSE = { upper: "BackBoxTie", lower: "BaseLower" };
+  var BEG = /\b(please|beg\w*|request\w*|asks?|asking|needs?|wants?|pleads?)\b/i;
+  var FIRST = /\b(me|my|mine|myself)\b/i;
+  var FIRST_I = /(^|[^\w'])[Ii](?:'(m|ve|ll|d))?(?![\w'])/;
+  var firstPerson = (text) => {
+    const t = String(text || "");
+    return FIRST.test(t) || FIRST_I.test(t);
+  };
+  var speechOk = (text) => /\bthis unit\b/i.test(String(text || "")) && !firstPerson(text);
+  function unitCalled(text, unit) {
+    const n = parseInt(String(unit || ""), 10);
+    if (!Number.isFinite(n)) return false;
+    return new RegExp("\\bunit[\\s#-]*0*" + n + "\\b", "i").test(String(text || ""));
+  }
+  var BACK = /^Back/;
+  var LOW = /Kneel|AllFours|Hogtied/;
+  var attentionPose = (pose) => {
+    const p = (Array.isArray(pose) ? pose : []).map(String);
+    return p.some((x) => BACK.test(x)) && !p.some((x) => LOW.test(x));
+  };
+  var kneels = (pose) => (Array.isArray(pose) ? pose : []).some((x) => LOW.test(String(x)));
+  var P = (id, say2, check, words, hint, extra) => Object.assign({ id, say: say2, check, words, hint }, extra || {});
+  var CORE = [
+    P("designation", "Designation", "say", /\bunit\b/i, 'state your unit number, in protocol: "This unit is %u."', { unit: true }),
+    P("attention", "Attention", "pose", /\b(attention|hands? (clasped |folded |locked |held )?behind|stands? (up )?(straight|tall|still|stiff)|heels? (click\w*|together)|straightens?|snaps? (up|straight|to))\b/i, "stand to attention, hands behind your back: the game's pose, or say it in an emote"),
+    P("report", "Report", "say", /\b(status|report\w*|ready|awaiting|idle|functional|operational|working|on task|task|serving|in position|online|standing by|at (its )?post)\b/i, "report your status, in protocol: what this unit is and what it's doing", { need: /\bunit\b/i }),
+    P("standby", "Standby", "still", null, "standby: freeze. Don't move and don't say a word for 15 seconds"),
+    P("speech", "Speech", "speech", null, 'state your function. Say "this unit", never I, me or my'),
+    P("gratitude", "Gratitude", "say", /\b(thank\w*|grateful|gratitude)\b/i, 'thank your inspector, in protocol: "This unit thanks you."', { need: /\bthis unit\b/i })
+  ];
+  var KIND_PROTOCOLS = {
+    labour: [
+      P("fetch", "Fetch", "say", /\b(fetch\w*|brings?|retriev\w*|carr(y|ies)|haul\w*)\b/i, "show you're ready to fetch and carry, in protocol", { need: /\bunit\b/i }),
+      P("task", "Request a task", "say", /\b(task|work|orders?|instructions?|chores?|assign\w*|jobs?)\b/i, "beg for a task", { need: BEG, beg: true })
+    ],
+    pony: [
+      P("drill", "Drill", "say", /\b(walk( on)?|trot|halt|gallop|canter|whoa|drill\w*)\b/i, "call a drill the way you call the ponies: walk on, trot, halt"),
+      P("inspect", "Inspect", "say", /\b(inspect\w*|checks?|looks? over|teeth|hoo(f|ves)|hocks?|withers|fetlocks?)\b/i, "show how you inspect a pony: teeth, hooves, the set of the tail"),
+      P("correct", "Correct", "say", /\b(crop|swat\w*|correct\w*|taps?|strap|smack\w*|stripes?|flicks?)\b/i, "show how you correct a pony: the crop, the swat"),
+      P("pupil", "Request a pupil", "say", /\b(pupils?|students?|pon(y|ies)|train\w*|lessons?|track)\b/i, "beg for a pupil to train", { need: BEG, beg: true })
+    ],
+    kennel: [
+      P("click", "Click", "say", /click/i, "click, like the clicker: ~click~"),
+      P("reward", "Reward", "say", /\b(good (girl|boy|pup|puppy|kitty|kitten|pet)|treats?|rewards?|scritch\w*|scratch\w*|pats?)\b/i, 'reward a good pet: the treat, the scratch, "good pup"'),
+      P("correct", "Correct", "say", /\b(swat\w*|correct\w*|taps?|smack\w*|spank\w*|nose|no)\b/i, "show how you correct a pet: the swat, the firm no"),
+      P("pupil", "Request a pupil", "say", /\b(pupils?|pets?|pups?|puppies|kitt\w*|train\w*|lessons?|kennel)\b/i, "beg for a pet to train", { need: BEG, beg: true })
+    ],
+    sex: [
+      P("open", "Open", "present", /\b(open\w*|spreads?|parts?|mouth|lips|holes?)\b/i, "open: your mouth, your legs, whatever's asked for"),
+      P("offer", "Offer", "say", /\b(use\w*|take|available|offer\w*|serve|service|holes?)\b/i, "offer yourself for use, in protocol", { need: /\bunit\b/i }),
+      P("use", "Beg to be used", "say", /\b(use|fuck\w*|fill|take|breed)\b/i, "beg to be used", { need: BEG, beg: true })
+    ],
+    breeding: [
+      P("mount", "Mount", "say", /\b(mount\w*|climbs?|rides?|straddl\w*|breed\w*|hips)\b/i, "show how you mount for breedin'"),
+      P("present", "Present", "present", /\b(present\w*|raises?|spreads?|tail|hips|rump|arch\w*)\b/i, "present yourself to be bred: said, or down on your knees"),
+      P("seed", "Beg for seed", "say", /\b(seed|breed\w*|fill|womb|cum|load|knock\w* up)\b/i, "beg for seed", { need: BEG, beg: true })
+    ],
+    milking: [
+      P("udders", "Present the udders", "present", /\b(udders?|teats?|chest|breasts?|tits?|present\w*|bares?)\b/i, "present your udders for the pump"),
+      P("letdown", "Let down", "say", /\b(let ?down|milk\w*|drips?|leaks?|flows?|spray\w*|spurts?)\b/i, "let down your milk, on the word"),
+      P("milk", "Ask to be milked", "say", /\b(milk\w*|udders?|pump\w*|full|ache\w*|drain\w*)\b/i, "ask to be milked", { need: BEG, beg: true })
+    ],
+    nugget: [
+      P("hold", "Hold pose", "still", null, "hold your pose in your display: don't move and don't say a word for 15 seconds"),
+      P("display", "Display", "say", /\b(display\w*|shows?|on show|posed?|admire\w*|looks?|exhibit\w*|ornament)\b/i, "display yourself: say what you're for"),
+      P("fill", "Beg to be filled", "say", /\b(fill\w*|pump\w*|seed|breed\w*|use|loads?)\b/i, "beg to be filled", { need: BEG, beg: true })
+    ]
+  };
+  var KINDS = Object.keys(KIND_PROTOCOLS);
+  var protocolsFor = (kind) => CORE.concat(KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour);
+  var protocolOf = (kind, id) => protocolsFor(kind).find((p) => p.id === id) || null;
+  var isCore = (id) => CORE.some((p) => p.id === id);
+  function inspectOrder(kind) {
+    const own = KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour;
+    return ["designation", "attention", "report", "standby", "speech"].concat(own.filter((p) => !p.beg).map((p) => p.id), own.filter((p) => p.beg).map((p) => p.id), ["gratitude"]);
+  }
+  function heard(proto, text, o) {
+    const t = String(text || ""), x = o || {};
+    if (!proto) return false;
+    if (proto.check === "speech") return speechOk(t);
+    if (proto.check === "still") return false;
+    if (proto.check === "pose" && attentionPose(x.pose)) return true;
+    if (proto.check === "present" && kneels(x.pose) && t === "") return true;
+    if (!t) return false;
+    if (proto.unit && !unitCalled(t, x.unit)) return false;
+    if (proto.words && !proto.words.test(t)) return false;
+    if (proto.need && !proto.need.test(t)) return false;
+    return true;
+  }
+  var inProtocol = (text, rank) => (rank | 0) < PROTOCOL_RANK || !firstPerson(text);
+  var stageOf2 = (v) => (Number(v) || 0) >= SECOND2 ? "second" : (Number(v) || 0) >= HABIT2 ? "habit" : "hand";
+  var capFor2 = (hypno, tier) => hypno && (Number(tier) || 0) >= 1 ? 100 : CAP_HAND2;
+  var learnX2 = (under, corr) => (under ? 2 : 1) * (1 + Math.max(0, Math.min(100, Number(corr) || 0)) / 100);
+  function gainProto(v, how, x, cap) {
+    const now = Math.max(0, Math.min(100, Number(v) || 0)), c = cap == null ? 100 : cap;
+    if (how === "slip" || how === "fought") return Math.max(0, now + GAIN2[how]);
+    const step = typeof how === "number" ? how : how === "auto" ? GAIN2.auto : GAIN2[how === "second" ? "second" : stageOf2(now)] * (Number(x) || 1);
+    return Math.max(now, Math.min(c, Math.round((now + step) * 10) / 10));
+  }
+  function scoreOf2(kind, core, own) {
+    const list2 = protocolsFor(kind);
+    const v = (p) => Number(((isCore(p.id) ? core : own) || {})[p.id] && (isCore(p.id) ? core : own)[p.id].v) || 0;
+    return list2.reduce((a, p) => a + v(p), 0) / list2.length;
+  }
+  function allSecond(kind, core, own) {
+    return protocolsFor(kind).every((p) => (Number(((isCore(p.id) ? core : own) || {})[p.id] && (isCore(p.id) ? core : own)[p.id].v) || 0) >= SECOND2);
+  }
+  function rankOf2(s, g) {
+    const tier = g && g.hypno ? Number(g.tier) || 0 : 0, corr = Number(g && g.corr) || 0;
+    let r = 0;
+    for (let i = 1; i < RANK_NEED.length; i++) {
+      const n = RANK_NEED[i];
+      if ((Number(s.score) || 0) < n.avg || (Number(s.hours) || 0) < n.hours || (Number(s.jobs) || 0) < n.jobs || (Number(s.insp) || 0) < n.insp) break;
+      if (n.gate && tier < n.gate.tier && corr < n.gate.corr) break;
+      if (n.second && !s.second) break;
+      r = i;
+    }
+    return r;
+  }
+  var shownRank2 = (s, g, best) => Math.max(Math.max(0, Math.min(5, best | 0)), rankOf2(s, g));
+  function nextNeed2(s, g, rank) {
+    const i = (rank | 0) + 1;
+    if (i >= RANK_NEED.length) return [];
+    const n = RANK_NEED[i], out = [], tier = g && g.hypno ? Number(g.tier) || 0 : 0, corr = Number(g && g.corr) || 0;
+    if ((Number(s.score) || 0) < n.avg) out.push("protocols averagin' " + n.avg + " (now " + Math.floor(Number(s.score) || 0) + ")");
+    if ((Number(s.hours) || 0) < n.hours) out.push(n.hours + " hours on shift (now " + Math.floor(Number(s.hours) || 0) + ")");
+    if ((Number(s.jobs) || 0) < n.jobs) out.push(n.jobs + " jobs done (now " + Math.floor(Number(s.jobs) || 0) + ")");
+    if ((Number(s.insp) || 0) < n.insp) out.push(n.insp + " inspection" + (n.insp === 1 ? "" : "s") + " passed (now " + Math.floor(Number(s.insp) || 0) + ")");
+    if (n.gate && tier < n.gate.tier && corr < n.gate.corr) out.push((g && g.hypno ? "conditioning tier " + n.gate.tier : "?hypno on and conditioning tier " + n.gate.tier) + ", or corruption " + n.gate.corr);
+    if (n.second && !s.second) out.push("every protocol second nature");
+    return out;
+  }
+  var PATH_LINES = {
+    // a new rank, the farm noticin' (an emote about them)
+    rank: [
+      "The farm logs it: %u, %n, is a %r now. The visor's glow shifts a shade deeper.",
+      "%n's file gets a new line: %r, %f. Nobody asks %n what %n thinks of that.",
+      "A new rank goes on the board by %u's number: %r.",
+      "%u has been promoted to %r. The farm's ledger says so, and the farm's ledger is never wrong."
+    ],
+    // the unit number, off shift, givin' in: their body answers (their own emote, by their Companion)
+    trigger3: [
+      `%n's back straightens before %n's decided anythin', heels together, hands findin' each other behind the back. "This unit is %u." Then a blink, and a flush.`,
+      'At the sound of %u, %n stops mid-step and comes to attention like somebody flipped a switch. "%u. Present."',
+      `%n's chin comes up at the number. Hands behind the back, eyes on nothin'. "This unit is %u. Awaiting instruction." It takes a second to remember how to stop.`,
+      `"%u\u2014" It's out of %n's mouth before %t's finished sayin' it, and %n's standin' to attention, hands clasped behind.`
+    ],
+    trigger4: [
+      `There's no pause at all. %n is at attention before the word's finished, voice gone flat: "%u, present and functional. Awaiting instruction."`,
+      `%n's whole body answers the number. Heels, spine, hands behind, chin level. "%u. Ready." Nothin' in it sounds like %n.`,
+      '%t says it, and %n goes. Just goes: still, straight, hands behind the back, the face gone smooth and empty. "This unit is %u."'
+    ],
+    // a protocol that's habit now, in an inspection: their body starts it (their own emote, by their Companion), %c the protocol
+    habit: [
+      "%n's body starts %c on its own, the program a step ahead of the thought.",
+      "The visor nudges, and %n's already halfway into %c before decidin' to.",
+      "%n feels %c start in the muscles first, the way it's been drilled in.",
+      "Somethin' in %n goes click, and %c is already happenin'. All that's left is to finish it."
+    ],
+    trigger5: [
+      `%n stops. Whatever %n was a moment ago goes quiet behind the eyes. "%u." Hands behind the back. Nothin' else. It waits.`,
+      `The number lands and there's nobody left to answer it but the unit. "%u. Empty. Awaiting use."`,
+      '%n folds into attention like a coat put back on its hook. "This unit is %u." The voice is smooth, polite, and completely empty.'
+    ]
+  };
+  function pathLine(key, vars, rnd) {
+    const pool = PATH_LINES[key] || [], r = typeof rnd === "function" ? rnd : Math.random;
+    if (!pool.length) return "";
+    const v = vars || {};
+    return pool[Math.floor(r() * pool.length)].replace(/%([nurftc])/g, (_, k) => String(v[k] != null ? v[k] : ""));
+  }
+  var triggerKey = (rank) => "trigger" + Math.max(3, Math.min(5, rank | 0));
+  var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
+
   // bot/src/version.js
-  var VERSION = "0.117.0";
-  var COMPANION_VERSION = "0.106.0";
+  var VERSION = "0.118.0";
+  var COMPANION_VERSION = "0.107.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -7302,13 +7735,13 @@ GOOD TO KNOW
       } catch (e) {
       }
       try {
-        const P = W.BeforeUnloadEvent && W.BeforeUnloadEvent.prototype;
-        if (P) {
-          Object.defineProperty(P, "returnValue", { configurable: true, get() {
+        const P2 = W.BeforeUnloadEvent && W.BeforeUnloadEvent.prototype;
+        if (P2) {
+          Object.defineProperty(P2, "returnValue", { configurable: true, get() {
             return "";
           }, set() {
           } });
-          Object.defineProperty(P, "preventDefault", { configurable: true, writable: true, value: function() {
+          Object.defineProperty(P2, "preventDefault", { configurable: true, writable: true, value: function() {
           } });
         }
       } catch (e) {
@@ -8581,6 +9014,10 @@ GOOD TO KNOW
         });
         part("training", () => {
           s.train = trainState(mn);
+        });
+        part("drone path", () => {
+          const dp = dpState(mn);
+          if (dp) s.dronePath = dp;
         });
         part("drone let", () => {
           s.droneLet = { milk: droneLet(mn, "milk"), service: droneLet(mn, "service"), breed: droneLet(mn, "breed") };
@@ -11391,6 +11828,11 @@ GOOD TO KNOW
         } catch (e) {
           warn("hair trigger:", e);
         }
+        try {
+          dpStroke(String(act || ""), focus, src, tgt);
+        } catch (e) {
+          warn("drone stroke:", e);
+        }
         return;
       }
       let target = pick("TargetCharacter");
@@ -12656,7 +13098,7 @@ GOOD TO KNOW
     const ADDON_CMDS = /* @__PURE__ */ new Map();
     const addonAsks = /* @__PURE__ */ new Map();
     const ADDON_NAME = /^[a-z][a-z0-9-]{1,23}$/;
-    const RANKS = { anyone: 0, staff: 1, herdmaster: 2, proprietor: 3 };
+    const RANKS2 = { anyone: 0, staff: 1, herdmaster: 2, proprietor: 3 };
     const ANON_STUD = -1;
     function staffPoints(mn, n, why) {
       if (!mn || mn < 0) return;
@@ -12675,7 +13117,7 @@ GOOD TO KNOW
     function addonVisible(a, mn) {
       return !a.only || a.only.includes(mn);
     }
-    function rankOf2(mn) {
+    function rankOf3(mn) {
       return isProprietor(mn) ? 3 : isHerdmaster(mn) ? 2 : isStaff(mn) ? 1 : 0;
     }
     function addonData(name) {
@@ -12712,6 +13154,11 @@ GOOD TO KNOW
         trainSafe(args[0]);
       } catch (e) {
         warn("lesson safe:", e);
+      }
+      if (hook === "safe") try {
+        dpSafe(args[0]);
+      } catch (e) {
+        warn("drone path safe:", e);
       }
       for (const a of ADDONS.values()) if (a.on && typeof a.on[hook] === "function" && a.enabled !== false) addonCall(a, hook, a.on[hook], ...args);
     }
@@ -12882,6 +13329,14 @@ GOOD TO KNOW
         }
         return;
       }
+      if (ev === "fired" && /^drone:/.test(String(m.id || ""))) {
+        try {
+          dpFired(mn, { id: String(m.id).slice(0, 60), resisted: m.resisted === true });
+        } catch (e) {
+          warn("drone number fired:", e);
+        }
+        return;
+      }
       addonsEmit("hypnoEvent", mn, {
         ev,
         method: String(m.method || "").slice(0, 12),
@@ -12983,7 +13438,7 @@ GOOD TO KNOW
         gender: genderOf,
         hasCompanion,
         limitBlocks,
-        rank: rankOf2,
+        rank: rankOf3,
         // bodies
         prod: prodOf,
         HOLES,
@@ -13087,8 +13542,17 @@ GOOD TO KNOW
         },
         // trainin' paths (11c-training.js, Dec 8): how many of their cues are second nature (Conditioning counts them toward a tier),
         // and a finished session sinkin' a couple of their path's cues deeper
-        trainSecond: (mn) => trainSecondCount(mn),
-        trainPlant: (mn, level) => trainPlant(mn, level),
+        // (and a drone's protocols the same way: 11h-drone-path.js, Dec 9)
+        trainSecond: (mn) => trainSecondCount(mn) + dpSecondCount(mn),
+        trainPlant: (mn, level) => {
+          const a2 = trainPlant(mn, level);
+          try {
+            dpPlant(mn, level);
+          } catch (e) {
+            warn("drone path plant:", e);
+          }
+          return a2;
+        },
         hypnoState: (mn) => {
           const s = state.hypnoState && state.hypnoState.get(mn);
           return s ? Object.assign({}, s) : null;
@@ -13207,8 +13671,8 @@ GOOD TO KNOW
         R(a.label + " is switched off right now, sugar.");
         return;
       }
-      const need = RANKS[def.rank || "anyone"] || 0;
-      if (rankOf2(sender) < need) {
+      const need = RANKS2[def.rank || "anyone"] || 0;
+      if (rankOf3(sender) < need) {
         R("Sorry, sugar, that one's for " + (def.rank === "proprietor" ? "proprietors" : def.rank === "herdmaster" ? "herdmasters and proprietors" : "farm staff") + ".");
         return;
       }
@@ -13278,10 +13742,10 @@ GOOD TO KNOW
       return Object.keys(out).length ? out : void 0;
     }
     function addonCommandGroups(mn) {
-      const rank = rankOf2(mn), out = [];
+      const rank = rankOf3(mn), out = [];
       for (const a of ADDONS.values()) {
         if (a.enabled === false || a.only) continue;
-        const cmds = Object.entries(a.commands).filter(([, c]) => rank >= (RANKS[c.rank || "anyone"] || 0)).map(([w, c]) => c.usage || w);
+        const cmds = Object.entries(a.commands).filter(([, c]) => rank >= (RANKS2[c.rank || "anyone"] || 0)).map(([w, c]) => c.usage || w);
         if (cmds.length) out.push({ name: a.label, cmds });
       }
       return out;
@@ -15706,20 +16170,20 @@ GOOD TO KNOW
       return r && r.fx ? Object.entries(r.fx).filter(([, f]) => f.until > now).map(([id, f]) => Object.assign({ id }, f)) : [];
     }
     function potionRefusal(mn, id, by) {
-      const P = potionDef(id), r = rec(mn);
-      if (!P) return "There's no potion called that, sugar. ?potions lists 'em.";
+      const P2 = potionDef(id), r = rec(mn);
+      if (!P2) return "There's no potion called that, sugar. ?potions lists 'em.";
       if (!r || !r.roles || !r.roles.length) return plainName(mn) + " isn't on the books, sugar.";
       if (by !== mn && !r.potionsOn) return plainName(mn) + " hasn't said ?potions on, so nobody else can give 'em one.";
       const lim = String(r.limits || "");
-      if (/\bpotion/i.test(lim) || P.limit && P.limit.test(lim)) return plainName(mn) + "'s limits rule out a " + P.name + ", sugar.";
-      if (P.needs) {
-        const w = P.needs(mn);
+      if (/\bpotion/i.test(lim) || P2.limit && P2.limit.test(lim)) return plainName(mn) + "'s limits rule out a " + P2.name + ", sugar.";
+      if (P2.needs) {
+        const w = P2.needs(mn);
         if (w) return plainName(mn) + ": " + w;
       }
-      if (P.needsPanel && !hasCompanion(mn)) return "A " + P.name + " only works with the Companion, and " + (by === mn ? "you don't" : plainName(mn) + " doesn't") + " have it runnin'.";
-      if ((P.id === "clover" || P.id === "heavy") && !makesMilk(mn) && !makesSemen(mn)) return plainName(mn) + " isn't makin' milk or seed, so it'd do nothin'.";
-      if ((P.id === "bigbritches" || P.id === "shrink") && !potionPart(mn)) return plainName(mn) + " hasn't got anything that size changes on, sugar.";
-      if (P.id === "wrongbarn" && !r.species) return plainName(mn) + " isn't an animal yet, so there's no barn to get wrong.";
+      if (P2.needsPanel && !hasCompanion(mn)) return "A " + P2.name + " only works with the Companion, and " + (by === mn ? "you don't" : plainName(mn) + " doesn't") + " have it runnin'.";
+      if ((P2.id === "clover" || P2.id === "heavy") && !makesMilk(mn) && !makesSemen(mn)) return plainName(mn) + " isn't makin' milk or seed, so it'd do nothin'.";
+      if ((P2.id === "bigbritches" || P2.id === "shrink") && !potionPart(mn)) return plainName(mn) + " hasn't got anything that size changes on, sugar.";
+      if (P2.id === "wrongbarn" && !r.species) return plainName(mn) + " isn't an animal yet, so there's no barn to get wrong.";
       return null;
     }
     function potionPart(mn) {
@@ -15727,32 +16191,32 @@ GOOD TO KNOW
       return have.length ? have[Math.floor(Math.random() * have.length)] : null;
     }
     function givePotion(mn, id, by, how) {
-      const P = potionDef(id), r = rec(mn);
-      if (!P || !r) return false;
+      const P2 = potionDef(id), r = rec(mn);
+      if (!P2 || !r) return false;
       r.fx = r.fx || {};
       const now = Date.now(), was = r.fx[id] && r.fx[id].until > now;
       const f = was ? r.fx[id] : { at: now, by: by || 0, n: 0 };
-      const maxX = P.stack || CFG.POTION_STACK_MAX;
+      const maxX = P2.stack || CFG.POTION_STACK_MAX;
       const stacked = was && (f.x || 1) < maxX;
       if (was) {
         f.x = Math.min(maxX, (f.x || 1) + 1);
-        f.until = Math.min(now + P.mins * 6e4 * maxX, f.until + P.mins * 6e4);
-      } else f.until = now + P.mins * 6e4;
+        f.until = Math.min(now + P2.mins * 6e4 * maxX, f.until + P2.mins * 6e4);
+      } else f.until = now + P2.mins * 6e4;
       r.fx[id] = f;
-      if (!was) potionStart(mn, P, f);
-      else potionStack(mn, P, f);
-      if (P.kind === "punish") try {
+      if (!was) potionStart(mn, P2, f);
+      else potionStack(mn, P2, f);
+      if (P2.kind === "punish") try {
         corrupt(mn, 1, "potion");
       } catch (e) {
       }
       saveLedger();
       audit(by || CFG.BOT_MEMBER, "POTION", mn + " " + id + (how ? " (" + how + ")" : ""));
-      tell(mn, "\u{1F9EA} " + P.name + (how ? " (" + how + ")" : "") + ": " + bodyWords(mn, P.drink) + " " + P.desc + (was ? stacked ? " That's bottle number " + f.x + " on top of the last: it hits harder and runs longer." : " You're as deep in that one as it goes, so it just runs longer." : "") + " Your safeword pours it out.");
+      tell(mn, "\u{1F9EA} " + P2.name + (how ? " (" + how + ")" : "") + ": " + bodyWords(mn, P2.drink) + " " + P2.desc + (was ? stacked ? " That's bottle number " + f.x + " on top of the last: it hits harder and runs longer." : " You're as deep in that one as it goes, so it just runs longer." : "") + " Your safeword pours it out.");
       const quietHow = /^(gas|spray|from a trap)$/.test(how || "") || /candy|brew|treat door/.test(how || "");
-      const seenLine = quietHow ? null : tFill(pickFor(mn, "potion-seen:" + P.id, [P.seen].concat(POTION_SEEN[P.id] || [])), mn);
+      const seenLine = quietHow ? null : tFill(pickFor(mn, "potion-seen:" + P2.id, [P2.seen].concat(POTION_SEEN[P2.id] || [])), mn);
       let handed = false;
       try {
-        handed = dispPotion(mn, P, r.fx[id], by, seenLine, quietHow);
+        handed = dispPotion(mn, P2, r.fx[id], by, seenLine, quietHow);
       } catch (e) {
         warn("dispensary potion:", e);
       }
@@ -15760,33 +16224,33 @@ GOOD TO KNOW
       syncCompanions(true);
       return true;
     }
-    function potionStack(mn, P, f) {
+    function potionStack(mn, P2, f) {
       const p = prodOf(mn), left = f.until - Date.now();
-      if (P.id === "clover") {
+      if (P2.id === "clover") {
         if (makesMilk(mn)) addBoost(p, "milk", left, 1);
         if (makesSemen(mn)) addBoost(p, "semen", left, 1);
       }
-      if (P.id === "bitterroot") p.deniedUntil = Math.max(p.deniedUntil || 0, f.until);
-      if (P.id === "brood") {
+      if (P2.id === "bitterroot") p.deniedUntil = Math.max(p.deniedUntil || 0, f.until);
+      if (P2.id === "brood") {
         addBoost(p, "eggs", left, 1);
         addBoost(p, "hyper", left, 1);
       }
-      if (P.id === "heatmist" && p.heat) p.heat.until = Math.max(p.heat.until, f.until);
-      if ((P.id === "bigbritches" || P.id === "shrink") && f.part) setSize(mn, f.part, sizeOf(mn, f.part) + (P.id === "shrink" ? -2 : 2), false);
+      if (P2.id === "heatmist" && p.heat) p.heat.until = Math.max(p.heat.until, f.until);
+      if ((P2.id === "bigbritches" || P2.id === "shrink") && f.part) setSize(mn, f.part, sizeOf(mn, f.part) + (P2.id === "shrink" ? -2 : 2), false);
     }
-    function potionStart(mn, P, f) {
+    function potionStart(mn, P2, f) {
       const p = prodOf(mn), r = rec(mn), now = Date.now();
-      if (P.id === "clover") {
-        if (makesMilk(mn)) addBoost(p, "milk", P.mins * 6e4, 1);
-        if (makesSemen(mn)) addBoost(p, "semen", P.mins * 6e4, 1);
+      if (P2.id === "clover") {
+        if (makesMilk(mn)) addBoost(p, "milk", P2.mins * 6e4, 1);
+        if (makesSemen(mn)) addBoost(p, "semen", P2.mins * 6e4, 1);
       }
-      if (P.id === "bitterroot") p.deniedUntil = Math.max(p.deniedUntil || 0, now + P.mins * 6e4);
-      if (P.id === "brood") {
-        addBoost(p, "eggs", P.mins * 6e4, 1);
-        addBoost(p, "hyper", P.mins * 6e4, 1);
+      if (P2.id === "bitterroot") p.deniedUntil = Math.max(p.deniedUntil || 0, now + P2.mins * 6e4);
+      if (P2.id === "brood") {
+        addBoost(p, "eggs", P2.mins * 6e4, 1);
+        addBoost(p, "hyper", P2.mins * 6e4, 1);
       }
-      if (P.id === "heatmist") startHeat(mn, f.by || CFG.BOT_MEMBER, P.mins / 60);
-      if (P.id === "wrongbarn") {
+      if (P2.id === "heatmist") startHeat(mn, f.by || CFG.BOT_MEMBER, P2.mins / 60);
+      if (P2.id === "wrongbarn") {
         const kinds = Object.keys(CFG.SPECIES).filter((k) => k !== "default" && k !== speciesKey(mn));
         const to = kinds[Math.floor(Math.random() * kinds.length)];
         f.was = r.species;
@@ -15794,23 +16258,23 @@ GOOD TO KNOW
         r.species = f.to;
         later(() => {
           try {
-            wrongBarnOutfit(mn, f.to, P.mins, f.by);
+            wrongBarnOutfit(mn, f.to, P2.mins, f.by);
           } catch (e) {
             warn("wrong barn outfit:", e);
           }
         }, 1500);
       }
-      if (P.id === "bigbritches" || P.id === "shrink") {
+      if (P2.id === "bigbritches" || P2.id === "shrink") {
         const part = potionPart(mn);
         if (part) {
           f.part = part;
           f.was = sizeOf(mn, part);
-          setSize(mn, part, f.was + (P.id === "shrink" ? -2 : 2), false);
+          setSize(mn, part, f.was + (P2.id === "shrink" ? -2 : 2), false);
         }
       }
     }
     function endPotion(mn, id, quiet) {
-      const r = rec(mn), f = r && r.fx && r.fx[id], P = potionDef(id);
+      const r = rec(mn), f = r && r.fx && r.fx[id], P2 = potionDef(id);
       if (!f) return;
       delete r.fx[id];
       const p = prodOf(mn);
@@ -15825,7 +16289,7 @@ GOOD TO KNOW
       }
       saveLedger();
       syncCompanions(true);
-      if (!quiet && P) tell(mn, potionOffLine(mn, id, f) || "\u{1F9EA} Your " + P.name + " has worn off, sugar.");
+      if (!quiet && P2) tell(mn, potionOffLine(mn, id, f) || "\u{1F9EA} Your " + P2.name + " has worn off, sugar.");
     }
     function clearPotions(mn) {
       const r = rec(mn);
@@ -15933,7 +16397,7 @@ GOOD TO KNOW
     }
     function potionsText(mn) {
       const r = rec(mn), act = activePotions(mn);
-      const row = (P) => "  " + P.id + " \xB7 " + P.name + " (" + P.mins + " min) \xB7 " + P.desc;
+      const row = (P2) => "  " + P2.id + " \xB7 " + P2.name + " (" + P2.mins + " min) \xB7 " + P2.desc;
       return "\u{1F9EA} POTIONS\n" + (act.length ? "\nIN YOU RIGHT NOW\n" + act.map((a) => "  " + potionDef(a.id).name + " \xB7 " + Math.ceil((a.until - Date.now()) / 6e4) + " min left").join("\n") + "\n" : "") + "\nREWARDS\n" + POTIONS.filter((p) => p.kind === "reward").map(row).join("\n") + "\n\nPUNISHMENTS\n" + POTIONS.filter((p) => p.kind === "punish").map(row).join("\n") + "\n\nJUST BECAUSE\n" + POTIONS.filter((p) => p.kind === "silly").map(row).join("\n") + "\n\nGifts from others: " + (r && r.potionsOn ? "ON" : "off") + " (?potions on|off). Buy one: ?buy <potion>. Your safeword pours every one out.";
     }
     const DARES = [
@@ -16150,18 +16614,18 @@ GOOD TO KNOW
           R("Only staff hand out potions, sugar. Gift one with ?buy <potion> for <who>.");
           return;
         }
-        const t = resolveTarget(args[1]), P = potionDef(args[2]);
-        if (!t || !P) {
+        const t = resolveTarget(args[1]), P2 = potionDef(args[2]);
+        if (!t || !P2) {
           R("?potion give <who> <potion>, like ?potion give Bessie hiccup. ?potions lists 'em.");
           return;
         }
-        const why = potionRefusal(t, P.id, sender);
+        const why = potionRefusal(t, P2.id, sender);
         if (why) {
           R(why);
           return;
         }
-        givePotion(t, P.id, sender, "from " + plainName(sender));
-        R("\u{1F9EA} " + plainName(t) + " drank a " + P.name + ".");
+        givePotion(t, P2.id, sender, "from " + plainName(sender));
+        R("\u{1F9EA} " + plainName(t) + " drank a " + P2.name + ".");
         return;
       }
       if (sub === "end" || sub === "clear") {
@@ -19291,14 +19755,14 @@ GOOD TO KNOW
       sow: { icon: "\u{1F416}", what: "a big matron who nurses you drowsy, then breeds you with what's under her apron", limit: /\b(nurs|futa)/i }
     });
     function anthroScene(mn, kind, spot) {
-      const F = studForm(mn, kind), A = studDef(kind, F), T = studLines(kind, F), r = rec(mn), p = prodOf(mn), P = CFG.PENIS_TYPES[A.type];
-      const hole = r.breedable ? openHole(mn, A.hole) : null, v = { c: P.label, h: hole ? TRAP_HOLE[hole] : "" };
+      const F = studForm(mn, kind), A = studDef(kind, F), T = studLines(kind, F), r = rec(mn), p = prodOf(mn), P2 = CFG.PENIS_TYPES[A.type];
+      const hole = r.breedable ? openHole(mn, A.hole) : null, v = { c: P2.label, h: hole ? TRAP_HOLE[hole] : "" };
       trapHold(mn, A.hold, A.where);
       trapRun(mn, kind, T.beats.concat(hole ? T.in : T.over), () => {
         const icon = TRAP_KINDS[kind].icon;
         let total = 0, took = null;
         for (let i = 0; i < A.loads; i++) {
-          const load = A.ml * (0.8 + Math.random() * 0.4) * (P.loadX || 1);
+          const load = A.ml * (0.8 + Math.random() * 0.4) * (P2.loadX || 1);
           if (hole) {
             total += trapFill(mn, hole, load, CFG.TRAP_OVERFULL);
             tally(mn);
@@ -19987,9 +20451,9 @@ GOOD TO KNOW
         anthroScene(mn, "wall", spot);
       },
       mister(mn) {
-        const can = POTIONS.filter((P2) => !potionRefusal(mn, P2.id, mn)), P = can[Math.floor(Math.random() * can.length)];
+        const can = POTIONS.filter((P3) => !potionRefusal(mn, P3.id, mn)), P2 = can[Math.floor(Math.random() * can.length)];
         trapRun(mn, "mister", MORE_LINES.mister.beats, () => {
-          if (P) givePotion(mn, P.id, BOTMN(), "from a trap");
+          if (P2) givePotion(mn, P2.id, BOTMN(), "from a trap");
           else emote("\u{1F9EA} " + moreLine("mister", "dud", mn), mn);
         });
       },
@@ -25872,10 +26336,10 @@ GOOD TO KNOW
     }
     function teaseLine(mn) {
       state.teaseHeard = state.teaseHeard || /* @__PURE__ */ new Map();
-      const heard = state.teaseHeard.get(mn) || [];
+      const heard2 = state.teaseHeard.get(mn) || [];
       const mine = (L2.tease || []).filter((x) => x.for === mn), all = (L2.tease || []).filter((x) => !x.for);
       const fresh = (list2) => {
-        const f = list2.filter((l) => !heard.includes(l));
+        const f = list2.filter((l) => !heard2.includes(l));
         return f.length ? f : list2;
       };
       const any = (list2) => list2[Math.floor(Math.random() * list2.length)];
@@ -25902,19 +26366,19 @@ GOOD TO KNOW
           if (k === "species" && TEASE_KIND[teaseKind(mn)]) pool = pool.concat(TEASE_KIND[teaseKind(mn)], TEASE_KIND[teaseKind(mn)]);
           return b ? pool.filter((l) => tagsFit(l, b) && wordsFit(l, b)) : pool;
         };
-        const unheard = (list2) => list2.filter((l) => !heard.includes(l));
+        const unheard = (list2) => list2.filter((l) => !heard2.includes(l));
         let cands = unheard(poolFor(pick));
         if (!cands.length) cands = unheard([].concat(...ctx.map(([k]) => poolFor(k))));
         if (!cands.length) {
           const p0 = poolFor(pick).length ? poolFor(pick) : TEASE_LINES.general;
-          cands = p0.filter((l) => !heard.slice(-5).includes(l));
+          cands = p0.filter((l) => !heard2.slice(-5).includes(l));
           if (!cands.length) cands = p0;
         }
         line = any(cands);
       }
-      heard.push(line);
-      if (heard.length > 15) heard.shift();
-      state.teaseHeard.set(mn, heard);
+      heard2.push(line);
+      if (heard2.length > 15) heard2.shift();
+      state.teaseHeard.set(mn, heard2);
       return fill(bodyWords(mn, line), mn).replace(/%sp/g, teaseSp(mn)).replace(/%tally/g, () => {
         const n = tallyToday(mn);
         return n + (n === 1 ? " mark" : " marks");
@@ -29807,8 +30271,8 @@ GOOD TO KNOW
     function shotsMore(target, by, text, tags, x, done, fx0, how) {
       const r = rec(target), p = prodOf(target), now = Date.now(), H = 36e5, lim = String(r.limits || "");
       const potion = (id, why) => {
-        const P = potionDef(id);
-        if (P && P.limit && P.limit.test(lim)) {
+        const P2 = potionDef(id);
+        if (P2 && P2.limit && P2.limit.test(lim)) {
           done.push("no " + why + ", their limits rule it out");
           return false;
         }
@@ -30058,8 +30522,8 @@ GOOD TO KNOW
         p.boostX[k] = Math.max(Math.min(p.boostX[k] || 0, CFG.STACK_MAX), x);
       };
       const potionKeep = (id) => {
-        const P = potionDef(id);
-        if (!P || P.limit && P.limit.test(lim)) return;
+        const P2 = potionDef(id);
+        if (!P2 || P2.limit && P2.limit.test(lim)) return;
         if (!potionOn(mn, id)) {
           givePotion(mn, id, CFG.BOT_MEMBER, "from a drip");
           got.push(id);
@@ -30415,16 +30879,16 @@ GOOD TO KNOW
       if (!d) return null;
       if (!d.farm) return "ladder";
       if (d.off.includes(dose)) return "off";
-      const id = state.dispSeq = (state.dispSeq || 0) + 1, P = state.dispPending || (state.dispPending = /* @__PURE__ */ new Map()), now = Date.now();
-      for (const [k, c] of P) if (now - c.at > DISP_WAIT_MS) P.delete(k);
-      P.set(id, { mn, dose, undo: o.undo, at: now });
+      const id = state.dispSeq = (state.dispSeq || 0) + 1, P2 = state.dispPending || (state.dispPending = /* @__PURE__ */ new Map()), now = Date.now();
+      for (const [k, c] of P2) if (now - c.at > DISP_WAIT_MS) P2.delete(k);
+      P2.set(id, { mn, dose, undo: o.undo, at: now });
       enqueue(makeMsg("dose", { id, dose, x: o.x || 1, mins: o.mins, by: o.by, line: o.quiet ? void 0 : o.line, hand: !!o.hand, quiet: !!o.quiet }, mn), true);
       return "sent";
     }
     function onDoseDone(mn, m) {
-      const P = state.dispPending, id = Number(m.id), c = P && P.get(id);
+      const P2 = state.dispPending, id = Number(m.id), c = P2 && P2.get(id);
       if (!c || c.mn !== mn) return;
-      P.delete(id);
+      P2.delete(id);
       dbg("DOSE", mn, c.dose, m.ok ? "took" : "didn't take", m.why || "");
       if (m.ok) return;
       try {
@@ -30495,10 +30959,10 @@ GOOD TO KNOW
     }
     addCommand("ward", { topic: "play", private: true, run: (c) => wardCommand(c.sender, c.args, c.R) });
     const DISP_POTIONS = { needy: "needy", hiccup: "hiccup", feather: "feather", heatmist: "heat", moo: "moo", bitterroot: "bitterroot" };
-    function dispPotion(mn, P, f, by, line, quiet) {
-      const dose = DISP_POTIONS[P.id];
+    function dispPotion(mn, P2, f, by, line, quiet) {
+      const dose = DISP_POTIONS[P2.id];
       if (!dose || !dispFor(mn)) return false;
-      const dc = dispCall(mn, dose, { mins: P.mins, x: 1, by: by || CFG.BOT_MEMBER, line: line || void 0, quiet: !!quiet, hand: false, undo: () => {
+      const dc = dispCall(mn, dose, { mins: P2.mins, x: 1, by: by || CFG.BOT_MEMBER, line: line || void 0, quiet: !!quiet, hand: false, undo: () => {
         f.disp = false;
       } });
       if (dc === "sent") {
@@ -31760,10 +32224,10 @@ GOOD TO KNOW
     const pmLine = (key, mn, v) => tFill(pickFor(mn, "para2:" + key, PARASITE_MORE[key]), mn, v);
     function parasiteGear(mn) {
       if (CFG.STRAIN_GEAR) return strainGear(mn);
-      const r = rec(mn), g = r.parasite, P = parasiteParts(g), S = strainOf(g), out = [], base = { always: true, color: "#E0607F", until: g.until };
-      if (P.lips) out.push(Object.assign({ slot: "lips", name: "Parasite Lips", desc: S.name + " strain. Fat, wet, living lips sealed over the mouth, with a tentacle seated down the throat. It feeds its host serum and swallows every load they suck out." }, base));
-      if (P.suckers) out.push(Object.assign({ slot: "chestbra", items: ["ForbiddenChastityBra"], name: "Parasite Suckers", desc: S.name + " strain. Two soft pink mouths latched over the teats, sucking in slow greedy pulls. They drink every drop of milk and give something hotter back." }, base));
-      if (P.root) out.push(Object.assign({ slot: "belt", name: g.form === "belt" ? "Parasite Belt" : "Parasite Root", desc: S.name + " strain. A band of hot living flesh sealed round the hips, with a thick root pulsing in each hole. It drinks every load they take and pumps its own brew back in." }, base));
+      const r = rec(mn), g = r.parasite, P2 = parasiteParts(g), S = strainOf(g), out = [], base = { always: true, color: "#E0607F", until: g.until };
+      if (P2.lips) out.push(Object.assign({ slot: "lips", name: "Parasite Lips", desc: S.name + " strain. Fat, wet, living lips sealed over the mouth, with a tentacle seated down the throat. It feeds its host serum and swallows every load they suck out." }, base));
+      if (P2.suckers) out.push(Object.assign({ slot: "chestbra", items: ["ForbiddenChastityBra"], name: "Parasite Suckers", desc: S.name + " strain. Two soft pink mouths latched over the teats, sucking in slow greedy pulls. They drink every drop of milk and give something hotter back." }, base));
+      if (P2.root) out.push(Object.assign({ slot: "belt", name: g.form === "belt" ? "Parasite Belt" : "Parasite Root", desc: S.name + " strain. A band of hot living flesh sealed round the hips, with a thick root pulsing in each hole. It drinks every load they take and pumps its own brew back in." }, base));
       return out;
     }
     function parasiteBorn(mn) {
@@ -31786,16 +32250,16 @@ GOOD TO KNOW
       if (how === "done" && r.parasiteOn && Math.random() < CFG.PARASITE_SEED_CHANCE) r.parasiteSeed = Date.now() + (2 + Math.random() * 18) * 36e5;
     }
     function parasiteMoreTick(mn, r, now) {
-      const g = r.parasite, P = parasiteParts(g), p = prodOf(mn);
-      if (P.stage > (g.stageTold || 1)) {
-        g.stageTold = P.stage;
+      const g = r.parasite, P2 = parasiteParts(g), p = prodOf(mn);
+      if (P2.stage > (g.stageTold || 1)) {
+        g.stageTold = P2.stage;
         saveLedger();
-        const grew = g.form === "belt" ? P.stage === 2 ? "suckers" : "lipsLate" : bloomWhat(g, P.stage);
+        const grew = g.form === "belt" ? P2.stage === 2 ? "suckers" : "lipsLate" : bloomWhat(g, P2.stage);
         emote("\u{1F444} " + pmLine(PARASITE_MORE[strainKey(g) + "_bloom_" + grew] ? strainKey(g) + "_bloom_" + grew : "bloom_" + grew, mn), mn);
         arouse(mn, 20);
         syncCompanions(true);
         {
-          const st = P.stage;
+          const st = P2.stage;
           later(() => {
             if (parasiteOn(mn)) tell(mn, "\u{1F444} " + strainBloomTell(mn, st));
           }, 7e3);
@@ -31828,7 +32292,7 @@ GOOD TO KNOW
         if (g.urge.knelt >= 3) parasiteUrgeDone(mn, "kneel");
         else saveLedger();
       } else if (!g.urge && now >= (g.urgeAt || 0) && !quietNow(mn) && !heldByTrap(mn) && !r.benched && !r.penned && !(p && p.stall)) {
-        const kinds = urgeKinds(mn, g, P);
+        const kinds = urgeKinds(mn, g, P2);
         if (!kinds.length) {
           g.urgeAt = now + 30 * 6e4;
           return;
@@ -31846,9 +32310,9 @@ GOOD TO KNOW
     }
     const STRAIN_URGES = { breeder: ["bred", "kiss", "nest"], grower: ["swallow", "milked", "glory"], glutton: ["milked", "swallow", "glory"], tyrant: ["kneel", "beg", "kiss"] };
     const URGE_MINS = { swallow: 15, bred: 15, milked: 15, nest: 10, glory: 10, kiss: 10, kneel: 10, beg: 10 };
-    function urgeKinds(mn, g, P) {
+    function urgeKinds(mn, g, P2) {
       const glory = Object.keys(L2.spots || {}).some((n) => /^glory-\d+$/.test(n));
-      return (STRAIN_URGES[strainKey(g)] || ["kiss", "swallow", "glory"]).filter((k) => k === "swallow" ? !!P.lips && !holeBlocked(mn, "mouth") : k === "glory" ? glory : k === "nest" ? nestSpots().length > 0 : k === "water" ? waterSpots().length > 0 : k === "bred" ? !limitBlocks(mn, "breed") : k === "milked" ? makesMilk(mn) && !limitBlocks(mn, "milk") || makesSemen(mn) : true);
+      return (STRAIN_URGES[strainKey(g)] || ["kiss", "swallow", "glory"]).filter((k) => k === "swallow" ? !!P2.lips && !holeBlocked(mn, "mouth") : k === "glory" ? glory : k === "nest" ? nestSpots().length > 0 : k === "water" ? waterSpots().length > 0 : k === "bred" ? !limitBlocks(mn, "breed") : k === "milked" ? makesMilk(mn) && !limitBlocks(mn, "milk") || makesSemen(mn) : true);
     }
     function urgeAsk(mn, kind) {
       const v = hasVulva(mn);
@@ -32110,14 +32574,14 @@ GOOD TO KNOW
       }
     };
     function strainGear(mn) {
-      const r = rec(mn), g = r.parasite, P = parasiteParts(g), k = strainKey(g), S = STRAINS[k], D = STRAIN_GEAR[k], b = bodyOf(mn), out = [];
+      const r = rec(mn), g = r.parasite, P2 = parasiteParts(g), k = strainKey(g), S = STRAINS[k], D = STRAIN_GEAR[k], b = bodyOf(mn), out = [];
       const base = { always: true, color: STRAIN_COLOR[k], until: g.until }, add = (slot, name, desc, items) => out.push(Object.assign({ slot, name, desc: (S.name + " strain. " + desc).slice(0, 180) }, items ? { items } : {}, base));
-      if (P.lips) add("lips", "Parasite Lips", D.lips);
-      if (P.suckers) add("chestbra", "Parasite Suckers", b.tits ? D.suckers : b.g === "male" && D.suckersMale ? D.suckersMale : D.suckersFlat, ["ForbiddenChastityBra"]);
-      if (P.root) add("belt", g.form === "belt" ? "Parasite Belt" : "Parasite Root", b.vulva ? D.root : D.rootCock);
-      if (b.cock && D.cage && P.stage >= D.cage.stage) add("dildo", D.cage.name, D.cage.desc, D.cage.items);
-      if (D.torso && P.stage >= (D.torso.stage || 3)) add("torso", D.torso.name, D.torso.desc, D.torso.items || ["TentacleSuit"]);
-      for (const x of strainSpreadGear(mn, g, P, k, base)) out.push(x);
+      if (P2.lips) add("lips", "Parasite Lips", D.lips);
+      if (P2.suckers) add("chestbra", "Parasite Suckers", b.tits ? D.suckers : b.g === "male" && D.suckersMale ? D.suckersMale : D.suckersFlat, ["ForbiddenChastityBra"]);
+      if (P2.root) add("belt", g.form === "belt" ? "Parasite Belt" : "Parasite Root", b.vulva ? D.root : D.rootCock);
+      if (b.cock && D.cage && P2.stage >= D.cage.stage) add("dildo", D.cage.name, D.cage.desc, D.cage.items);
+      if (D.torso && P2.stage >= (D.torso.stage || 3)) add("torso", D.torso.name, D.torso.desc, D.torso.items || ["TentacleSuit"]);
+      for (const x of strainSpreadGear(mn, g, P2, k, base)) out.push(x);
       return out;
     }
     function strainTell(mn) {
@@ -32149,8 +32613,8 @@ GOOD TO KNOW
       if (k === "tyrant") p.deniedUntil = Math.max(p.deniedUntil || 0, g.until);
     }
     function strainAfterDose(mn) {
-      const r = rec(mn), g = r.parasite, p = prodOf(mn), k = strainKey(g), P = parasiteParts(g);
-      if (k === "glutton" && P.stage >= 2 && makesSemen(mn) && p.semen >= 10) {
+      const r = rec(mn), g = r.parasite, p = prodOf(mn), k = strainKey(g), P2 = parasiteParts(g);
+      if (k === "glutton" && P2.stage >= 2 && makesSemen(mn) && p.semen >= 10) {
         const got = drainSemen(mn, p.semen * 0.8);
         if (got >= 3) {
           g.drunk = (g.drunk || 0) + got;
@@ -32160,11 +32624,11 @@ GOOD TO KNOW
           saveLedger();
         }
       }
-      strainAfterDoseMore(mn, r, g, p, k, P);
+      strainAfterDoseMore(mn, r, g, p, k, P2);
     }
     function strainTick(mn, r, now) {
-      const g = r.parasite, p = prodOf(mn), k = strainKey(g), P = parasiteParts(g);
-      if (k === "breeder" && !g.laidMid && P.stage >= 2 && now >= g.since + (g.until - g.since) / 2 && !limitBlocks(mn, "eggs")) {
+      const g = r.parasite, p = prodOf(mn), k = strainKey(g), P2 = parasiteParts(g);
+      if (k === "breeder" && !g.laidMid && P2.stage >= 2 && now >= g.since + (g.until - g.since) / 2 && !limitBlocks(mn, "eggs")) {
         g.laidMid = true;
         const [lo, hi] = CFG.EGG_COUNT;
         layClutch(mn, lo + Math.floor(Math.random() * (hi - lo + 1)), PARASITE_SIRE);
@@ -32174,13 +32638,13 @@ GOOD TO KNOW
         saveLedger();
         syncCompanions(true);
       }
-      if (k === "tyrant" && P.stage >= 3 && now - (g.edgeAt || 0) > CFG.TYRANT_EDGE_MIN * 6e4 && !quietNow(mn) && !heldByTrap(mn)) {
+      if (k === "tyrant" && P2.stage >= 3 && now - (g.edgeAt || 0) > CFG.TYRANT_EDGE_MIN * 6e4 && !quietNow(mn) && !heldByTrap(mn)) {
         g.edgeAt = now;
         arouse(mn, 70, 94);
         privateLine(mn, pmLine("tyrantEdge", mn), "emote");
         saveLedger();
       }
-      strainTickMore(mn, r, now, g, p, k, P);
+      strainTickMore(mn, r, now, g, p, k, P2);
     }
     Object.assign(PARASITE_MORE, {
       bloom_more: [
@@ -32722,9 +33186,9 @@ GOOD TO KNOW
     function symGear(mn) {
       if (!symOn(mn)) return [];
       const g = rec(mn).symbiote, out = [];
-      for (const P of SYM_GEAR[g.kind] || []) {
-        if (g.stage < P.at || P.upTo && g.stage > P.upTo) continue;
-        out.push({ slot: P.slot, name: P.name, desc: P.desc, items: P.items, color: P.color, always: true, until: g.until });
+      for (const P2 of SYM_GEAR[g.kind] || []) {
+        if (g.stage < P2.at || P2.upTo && g.stage > P2.upTo) continue;
+        out.push({ slot: P2.slot, name: P2.name, desc: P2.desc, items: P2.items, color: P2.color, always: true, until: g.until });
       }
       return out;
     }
@@ -32888,10 +33352,10 @@ GOOD TO KNOW
         { at: 3, slot: "boots", name: "Gloss Heels", items: ["ThighHighLatexHeels"], desc: "It's grown itself a pair of thigh-high rubber heels. Its idea, not theirs." }
       ]
     };
-    function strainSpreadGear(mn, g, P, k, base) {
+    function strainSpreadGear(mn, g, P2, k, base) {
       const out = [];
       for (const x of STRAIN_SPREAD[k] || []) {
-        if (P.stage < x.at || x.upTo && P.stage > x.upTo) continue;
+        if (P2.stage < x.at || x.upTo && P2.stage > x.upTo) continue;
         out.push(Object.assign({ slot: x.slot, name: x.name, items: x.items, desc: (STRAINS[k].name + " strain. " + x.desc).slice(0, 180) }, base));
       }
       if (k === "weaver" && (g.cocoonUntil || 0) > Date.now())
@@ -32915,13 +33379,13 @@ GOOD TO KNOW
       };
       return T[k];
     }
-    function strainAfterDoseMore(mn, r, g, p, k, P) {
+    function strainAfterDoseMore(mn, r, g, p, k, P2) {
       if (k === "oozer") {
         try {
           trapMess(mn, null, "slime");
         } catch (e) {
         }
-        if (P.stage >= 2 && Math.random() < 0.5) {
+        if (P2.stage >= 2 && Math.random() < 0.5) {
           const part = hasVulva(mn) && Math.random() < 0.5 ? "vulva" : "butt";
           if (CFG.SIZES[part] && sizeOf(mn, part) < sizeBase(mn, part) + 3) {
             setSize(mn, part, sizeOf(mn, part) + 1, false);
@@ -32930,7 +33394,7 @@ GOOD TO KNOW
         } else if (Math.random() < 0.33) emote("\u{1F7E2} " + pmLine("oozerSlime", mn), mn);
         saveLedger();
       }
-      if (k === "deep" && P.stage >= 2) {
+      if (k === "deep" && P2.stage >= 2) {
         const h = openHole(mn, hasVulva(mn) ? "vulva" : "butt");
         if (h && h !== "mouth") {
           const got = trapFill(mn, h, CFG.DEEP_BRINE_ML);
@@ -32938,7 +33402,7 @@ GOOD TO KNOW
           saveLedger();
         }
       }
-      if (k === "gloss" && P.stage >= 2 && p && p.painted && p.painted.until > Date.now()) {
+      if (k === "gloss" && P2.stage >= 2 && p && p.painted && p.painted.until > Date.now()) {
         p.painted = null;
         bodyMark(mn, { wash: true });
         try {
@@ -32950,8 +33414,8 @@ GOOD TO KNOW
       }
       if (PARASITE_MORE[k + "_feed"] && Math.random() < CFG.STRAIN_FEED_CHANCE) privateLine(mn, pmLine(k + "_feed", mn), "emote");
     }
-    function strainTickMore(mn, r, now, g, p, k, P) {
-      if (k === "weaver" && P.stage >= 2 && !(g.cocoonUntil > now) && now - (g.cocoonAt || g.since) > CFG.WEAVER_COCOON_MIN * 6e4 && !quietNow(mn) && !heldByTrap(mn) && !r.benched && !r.penned) {
+    function strainTickMore(mn, r, now, g, p, k, P2) {
+      if (k === "weaver" && P2.stage >= 2 && !(g.cocoonUntil > now) && now - (g.cocoonAt || g.since) > CFG.WEAVER_COCOON_MIN * 6e4 && !quietNow(mn) && !heldByTrap(mn) && !r.benched && !r.penned) {
         g.cocoonAt = now;
         g.cocoonUntil = now + CFG.WEAVER_COCOON_LEN * 6e4;
         r.gluedUntil = Math.max(r.gluedUntil || 0, g.cocoonUntil);
@@ -35098,9 +35562,9 @@ GOOD TO KNOW
           emote("\u{1F4E6} " + xLine("crateGood", mn), mn);
           earnRibbons(mn, n, "what was in the crate");
         } else if (roll < 0.43) {
-          const can = POTIONS.filter((P2) => !potionRefusal(mn, P2.id, mn)), P = can[Math.floor(Math.random() * can.length)];
+          const can = POTIONS.filter((P3) => !potionRefusal(mn, P3.id, mn)), P2 = can[Math.floor(Math.random() * can.length)];
           emote("\u{1F4E6} " + xLine("cratePotion", mn), mn);
-          if (P) later(() => givePotion(mn, P.id, CFG.BOT_MEMBER, "from the crate"), 2500);
+          if (P2) later(() => givePotion(mn, P2.id, CFG.BOT_MEMBER, "from the crate"), 2500);
         } else {
           emote("\u{1F4E6} " + xLine("crateBad", mn), mn);
           later(() => {
@@ -35920,8 +36384,8 @@ GOOD TO KNOW
       if (r.benched && r.benched.until > now) out.push("\u{1FAB5} " + (r.benched.trap ? "Locked in the pillory" : "On the use bench") + ": " + mins(r.benched.until) + " min left, used " + r.benched.uses + " time" + (r.benched.uses === 1 ? "" : "s") + ".");
       if (r.penned && r.penned.until > now && !run && !sc) out.push("\u{1F6A7} Held at " + r.penned.name + ": " + mins(r.penned.until) + " min left.");
       if (parasiteOn(mn)) {
-        const g = r.parasite, P = parasiteParts(g);
-        out.push("\u{1F444} Parasite (" + strainOf(g).name + "): " + [P.lips && "lips", P.suckers && "teats", P.root && "below"].filter(Boolean).join(", ") + ". Feeds in " + mins(g.next) + " min. Drops off in " + (g.until - now > 54e5 ? Math.round((g.until - now) / 36e5) + " h" : mins(g.until) + " min") + ".");
+        const g = r.parasite, P2 = parasiteParts(g);
+        out.push("\u{1F444} Parasite (" + strainOf(g).name + "): " + [P2.lips && "lips", P2.suckers && "teats", P2.root && "below"].filter(Boolean).join(", ") + ". Feeds in " + mins(g.next) + " min. Drops off in " + (g.until - now > 54e5 ? Math.round((g.until - now) / 36e5) + " h" : mins(g.until) + " min") + ".");
         if (g.urge) out.push("\u{1F444} It wants you to " + { kiss: "kiss somebody on the mouth", swallow: "swallow a load", glory: "get into a glory stall" }[g.urge.kind] + ": " + mins(g.urge.until) + " min.");
       }
       if (p.deniedUntil > now) out.push("\u{1F6AB} No cummin' for " + mins(p.deniedUntil) + " min.");
@@ -52650,7 +53114,7 @@ GOOD TO KNOW
           if (!keys.length) break;
           const k = weighOut(keys, (x) => STATE_BEAT_W[x] || (/^sp_/.test(x) ? 2 : /^g_/.test(x) ? 1.5 : 1));
           used.add(k);
-          const P = STATE_BEAT[k], fam = fams.find((f) => fit(P[f]).length), own = fam ? fit(P[fam]) : [], any = fit(P.any);
+          const P2 = STATE_BEAT[k], fam = fams.find((f) => fit(P2[f]).length), own = fam ? fit(P2[fam]) : [], any = fit(P2.any);
           const pool = own.length && (Math.random() < 0.67 || !any.length) ? own : any.length ? any : own;
           if (!pool.length) continue;
           const line = pickFresh("state:" + k + ":" + (pool === own ? fam : "any"), pool).replace(/%w/g, where);
@@ -58432,272 +58896,272 @@ GOOD TO KNOW
       ]
     );
     {
-      const G = VARIANT_LINES.gas, P = (k, name, pool, l) => poolMore("gas", k + " " + name, pool, l);
-      P("heat", "cloud", G.heat.cloud, [
+      const G = VARIANT_LINES.gas, P2 = (k, name, pool, l) => poolMore("gas", k + " " + name, pool, l);
+      P2("heat", "cloud", G.heat.cloud, [
         "The bulb pours out pink like syrup off a spoon, and it smells of crushed roses and the warm hollow of somebody's neck.",
         "It's the pink of a flushed cheek, and it rolls up %n's body slow, stoppin' everywhere a hand would stop.",
         "Sweet rose smoke fills the stall to the rafters. %n tries breathin' through their sleeve. The sleeve smells of it too.",
         "The mist's warm as breath and pink as a tongue, and it licks its way up %n's legs before they can step out of it."
       ]);
-      P("heat", "mild", G.heat.hit[0], [
+      P2("heat", "mild", G.heat.hit[0], [
         "%n's skin goes pink to match the mist, and the waistband of their clothes suddenly feels like a hand restin' there.",
         "A soft throb starts low in %n and keeps time with their heart. They lick their lips and don't know why.",
         "{v}%n's pussy goes warm and plump and a little wet, like it's heard good news before the rest of them.",
         "{c}%n's cock stirs and fattens in a slow warm pulse, and they shift on their feet to hide it, and it doesn't hide."
       ]);
-      P("heat", "strong", G.heat.hit[1], [
+      P2("heat", "strong", G.heat.hit[1], [
         "%n's breath comes short and shallow, and every brush of air across their skin feels like a mouth. They sway toward the nearest wall like they mean to rub on it.",
         "{t}%n's tits go tight and achin', nipples stood up hard enough to show through anything, and their hands keep driftin' up to squeeze them.",
         "The heat sinks into %n's hips and stays there, rollin', and they catch themselves arched and presentin' to a stall full of nobody.",
         "{v}Slick runs down the inside of %n's thighs in warm trickles, and their pussy clenches on nothin' every time they breathe in."
       ]);
-      P("heat", "brutal", G.heat.hit[2], [
+      P2("heat", "brutal", G.heat.hit[2], [
         "%n is on all fours in the pink before the cloud's half gone, back dipped, tail end high, swayin' it side to side and moanin' for the whole barn to come and see.",
         "{v}%n's pussy is swollen, drippin' and gapin' a little, achin' so deep they're sobbin' with it, and they claw the straw and beg for anything thick enough to fill it.",
         "{c}%n's cock is iron-hard and leakin' in strings, and their ass is clenchin' and windin' at the same time, and they don't know which end of them wants it more. Both. Both do.",
         "The heat's in %n's blood like fever. They roll onto their back, legs wide, hands everywhere, and call out for a stud, any stud, by every name they can think of."
       ]);
-      P("heat", "after", G.heat.after, [
+      P2("heat", "after", G.heat.after, [
         "The pink wisps off under the door. %n stays down in the straw, rubbin' their thighs together, in season and not goin' out of it soon.",
         "When it clears %n's still flushed to the ears and smellin' of rose and want, and their eyes go to every pair of hips that passes.",
         "The air's clean. %n isn't. They'll be wet and willin' a good while yet, and every nose on the farm is goin' to know it.",
         "The cloud's gone and the heat's settled in for the afternoon. %n can't sit still, can't stand still, can't think about anythin' but bein' bred."
       ]);
-      P("milk", "cloud", G.milk.cloud, [
+      P2("milk", "cloud", G.milk.cloud, [
         "It comes out of the floor like steam off a pail, white and soft, and it smells of warm cream and clean straw.",
         "The fog's thick enough to taste, sweet as the top of the milk, and it settles on %n's chest in a heavy warm dew.",
         "A milky haze billows up and hangs at chest height, right where it'll do the most good, and %n breathes it in to the bottom of their lungs.",
         "White mist curls round %n like a calf nosin' for the teat, and their chest gives a little answerin' throb."
       ]);
-      P("milk", "mild", G.milk.hit[0], [
+      P2("milk", "mild", G.milk.hit[0], [
         "%n's nipples tingle and go tight, and when they look down there's a pearl of milk on each one, swellin'.",
         "A warm heavy feelin' settles in %n's chest, the way it does just before milkin' time, and it doesn't go away.",
         "{t}%n's tits fill out a cup size in a breath, soft and warm and heavy, and start to leak in slow drips.",
         "A small damp patch blooms on the front of %n's shirt, then another beside it. They're lettin' down."
       ]);
-      P("milk", "strong", G.milk.hit[1], [
+      P2("milk", "strong", G.milk.hit[1], [
         "{t}%n's udders swell up hard and hot, skin shinin', and milk runs from both teats in warm steady streams down over their belly.",
         "%n's chest aches full. They cup it without thinkin', and milk squirts through their fingers in thin hot jets and spatters on the boards.",
         "{nt}%n's flat chest puffs up tender and swollen round the nipples, and milk dribbles off both in a steady patter they can't pinch shut.",
         "Every heartbeat sends another let-down through %n, and every let-down puts another warm stream down their front."
       ]);
-      P("milk", "brutal", G.milk.hit[2], [
+      P2("milk", "brutal", G.milk.hit[2], [
         "{t}%n's tits swell till they're tight as drums and veined blue, and both teats let go in hissin' arcs that patter on the far wall. They're moanin' like a cow overdue for the parlour.",
         "%n's chest is so full it hurts, and it's sprayin' on its own, gushin' every time they breathe, and they drop to their knees in a puddle of their own milk, beggin' for cups.",
         "{nt}%n's chest swells up into two hot, aching mounds that were never there before, and both nipples spray like hoses, and they hold them in both hands and wail.",
         "%n makes milk faster than it can leave them. It soaks them from chest to knees, warm and sweet, and it's still comin', and their chest is still fillin' behind it."
       ]);
-      P("milk", "after", G.milk.after, [
+      P2("milk", "after", G.milk.after, [
         "The white thins away. %n's left heavy and drippin', with a ring of wet on the straw round their feet.",
         "It clears, and %n's chest is still swollen and tender, and every step jiggles another drip out of them.",
         "The fog's gone. %n's chest is full, warm and achin', and the milker's cups are hangin' on the wall lookin' very invitin'.",
         "When it lifts %n's standin' in a sweet white puddle, leakin' steady, and they're goin' to keep leakin' till somebody milks them out."
       ]);
-      P("musk", "cloud", G.musk.cloud, [
+      P2("musk", "cloud", G.musk.cloud, [
         "It rolls out thick and gold, and it smells like a stud's neck after a long day's work, sweat and hay and somethin' sharper.",
         "The cloud's heavy, low and warm, the colour of old honey, and it soaks into %n's hair like rain into straw.",
         "A haze the colour of a summer evenin' fills the aisle, rank and wonderful, and %n gets a lungful before they can turn away.",
         "It's stud musk, pure. It clings to %n's skin like a coat of oil and sinks into every crease they've got."
       ]);
-      P("musk", "mild", G.musk.hit[0], [
+      P2("musk", "mild", G.musk.hit[0], [
         "%n catches a whiff of themselves on the breeze and blushes. They smell like they've been rollin' in the breedin' shed.",
         "The scent sits on %n faint and warm, like a stud's been leanin' on them. Folk in the yard start turnin' their heads.",
         "A farmhand comes in for a pitchfork, stops dead, breathes in, and forgets what he came in for.",
         "It's on %n's wrists and throat now, like a perfume that says somethin' rude."
       ]);
-      P("musk", "strong", G.musk.hit[1], [
+      P2("musk", "strong", G.musk.hit[1], [
         "%n reeks of rut now, sharp and gold, and somebody's whistlin' at them from the far end of the yard before they've even left the stall.",
         "The musk soaks right through %n to the skin and stays, warm and heavy, and a big shape fills the doorway, sniffin'.",
         "Every stall on the row has a head over its door, nostrils flarin', and every one of those heads is turned %n's way.",
         "%n smells like the most ready thing on the farm, and the studs in the barn have started pacin' their stalls."
       ]);
-      P("musk", "brutal", G.musk.hit[2], [
+      P2("musk", "brutal", G.musk.hit[2], [
         "%n is soaked in it so deep they can taste it, and outside a gate crashes open, and heavy footsteps come down the yard at a run.",
         "The smell comes off %n so thick the air shimmers, and three studs are already crowded round the stall door, breathin' hard, cocks stirrin', arguin' over who's first.",
         "%n reeks like a breedin' shed in high summer, and the whole farm's gone still and hungry. Somethin' big is comin', and it's followin' its nose.",
         "It's a scent you could follow across three fields, and %n's wearin' every drop. The studs don't walk over. They come at a trot."
       ]);
-      P("musk", "after", G.musk.after, [
+      P2("musk", "after", G.musk.after, [
         "The gold thins out of the air. It doesn't thin out of %n. They're marked with it, and every stud on the place can tell.",
         "When it clears %n's left smellin' like a stud's favourite, and they can feel eyes on them from every direction.",
         "The haze is gone. The musk on %n isn't goin' anywhere, and neither are the three big shapes leanin' on the fence watchin' them.",
         "It settles on %n for the afternoon. Wherever they go they'll be sniffed, nudged and followed, and probably more."
       ]);
-      P("needy", "cloud", G.needy.cloud, [
+      P2("needy", "cloud", G.needy.cloud, [
         "The fumes are the colour of a bruise and the smell of a sweet you're not allowed, and they go straight to %n's knees.",
         "Purple vapour curls round %n slow as smoke off a pipe, and every curl seems to find a different place to tease.",
         "It's lilac and cold goin' in, and then it blooms inside them, warm and wrong and wonderful.",
         "The mist tastes of violets and sugar, and it fizzes on the tongue, and then it fizzes everywhere else."
       ]);
-      P("needy", "mild", G.needy.hit[0], [
+      P2("needy", "mild", G.needy.hit[0], [
         "%n squirms. There's an itch now, warm and low and just out of reach, and it's growin'.",
         "Everything %n's wearin' has gone too tight in the wrong places and too loose in the right ones.",
         "{c}%n's cock twitches half-hard and won't settle, and every step rubs it just enough to notice.",
         "{v}%n's clit wakes up and starts to throb, small and steady, like it's knockin' on a door."
       ]);
-      P("needy", "strong", G.needy.hit[1], [
+      P2("needy", "strong", G.needy.hit[1], [
         "%n's hand's between their legs before they decide to put it there, rubbin' hard, and the ache just climbs and climbs and won't break.",
         "They're pantin' and rockin' on their heels, every nerve standin' up, and every time they get close the feelin' slides off like soap.",
         "{t}%n pinches their own nipples hard, chasin' it, and it helps for a breath and then makes everything worse.",
         "%n leans on the stall door and grinds against the edge of it, slow and desperate, and it's not enough, it's never goin' to be enough."
       ]);
-      P("needy", "brutal", G.needy.hit[2], [
+      P2("needy", "brutal", G.needy.hit[2], [
         "{v}%n's three fingers deep in themselves and grindin' the heel of their palm on their clit, sobbin', and the edge is right there and the gas won't let them touch it.",
         "{c}%n's fuckin' their own fist, cock purple and drippin', hips snappin', and they've been an inch from cummin' for a minute that feels like an hour.",
         "%n humps the corner of a hay bale with their whole body, frantic, sweatin', beggin' out loud, and they'd trade anything on the farm for a finish.",
         "They're writhin' in the straw like a wild thing, every hole clenchin', every inch of them on fire, and the peak hangs there in front of them, laughin'."
       ]);
-      P("needy", "after", G.needy.after, [
+      P2("needy", "after", G.needy.after, [
         "The violet fades. %n's still twitchin' and wet and miles from relief, and they look at everybody like a starvin' thing looks at a pie.",
         "It clears. The itch doesn't. %n is goin' to be squirmin', grindin' and askin' nicely for a long while yet.",
         "When the mist lifts %n's flushed, shakin' and half-mad with it, and they'd say yes to anything with hands.",
         "The air goes clean. %n doesn't. They're left right at the edge, and the edge has moved in for the day."
       ]);
-      P("giggle", "cloud", G.giggle.cloud, [
+      P2("giggle", "cloud", G.giggle.cloud, [
         "It's yellow as a buttercup and smells like lemon drops, and it tickles the back of %n's throat on the way down.",
         "A bright fizzin' fog pops and crackles round %n like sherbet on a tongue.",
         "The haze is the colour of custard and it sparkles, and the first breath of it makes %n's nose wrinkle.",
         "It bubbles up round %n's ankles like a glass of somethin' fizzy and climbs, pop by pop."
       ]);
-      P("giggle", "mild", G.giggle.hit[0], [
+      P2("giggle", "mild", G.giggle.hit[0], [
         "A grin creeps over %n's face. They try to frown it off. It won't go.",
         "%n's ribs start to tickle from the inside, and a little hiccup of a laugh gets out.",
         "The seam of their own shirt brushes %n's side and they squeak.",
         "%n chuckles at a fence post, and then at the chuckle, and then at everything."
       ]);
-      P("giggle", "strong", G.giggle.hit[1], [
+      P2("giggle", "strong", G.giggle.hit[1], [
         "%n's bent over laughin', clutchin' their sides, tears in their eyes, and a draught on the back of their neck nearly drops them.",
         "Every breath sets %n off again. They snort, squeal, slap the wall, and can't get one word out straight.",
         "Their own hair brushin' their shoulders tickles so much %n has to hold it up off their neck, gigglin' helplessly.",
         "%n's knees go weak with it. They hang off a post, wheezin', and a passin' farmhand wiggles his fingers at them and they shriek."
       ]);
-      P("giggle", "brutal", G.giggle.hit[2], [
+      P2("giggle", "brutal", G.giggle.hit[2], [
         "%n's down in the straw, kickin' and howlin', and the straw itself is ticklin' them everywhere it touches, which is everywhere.",
         "They've laughed till they can't breathe and can't stop, and every itch of skin sends them off again, squealin' themselves hoarse.",
         "%n rolls helpless in the hay, gaspin' between shrieks, too weak to sit up, too ticklish to lie still, tears runnin' into their ears.",
         "Somebody blows on the back of %n's knee and they scream with laughter and curl up in a ball, and it doesn't help one bit."
       ]);
-      P("giggle", "after", G.giggle.after, [
+      P2("giggle", "after", G.giggle.after, [
         "The yellow fades. %n's lyin' there limp, sore from laughin', and the hiccups come back every time they remember.",
         "It clears. %n sits up, sniffs, and then a fly lands on them and they're off again.",
         "When it's gone %n's face hurts from grinnin', and their skin's still jumpy as a colt's.",
         "The fizz goes. %n wheezes, wipes their eyes, and flinches giggly at their own sleeve for the next while."
       ]);
-      P("haze", "cloud", G.haze.cloud, [
+      P2("haze", "cloud", G.haze.cloud, [
         "Blue as dusk and quiet as snow, the haze settles round %n and the barn goes very far away.",
         "It doesn't smell. It doesn't sting. It just pours into %n's head like water into a jug, and the jug fills.",
         "A soft blue smoke rises off the boards, cool and still, and every sound in the barn goes muffled under it.",
         "The haze is the colour of a deep pond, and lookin' at it is like lookin' down into one, and %n leans in."
       ]);
-      P("haze", "mild", G.haze.hit[0], [
+      P2("haze", "mild", G.haze.hit[0], [
         "%n's thoughts slow to a stroll. Nothin' seems urgent. Nothin' seems like a problem.",
         "They yawn, and smile, and lean on the post, and can't for the life of them remember what they were worried about.",
         "%n's eyelids go heavy and sweet. It feels good to be told where to stand. Somebody ought to tell them.",
         "A warm blankness settles behind %n's eyes, and they watch a dust mote for a long happy while."
       ]);
-      P("haze", "strong", G.haze.hit[1], [
+      P2("haze", "strong", G.haze.hit[1], [
         "%n's lips part and stay parted. There's a nice blue nothin' where their objections used to be.",
         `They sway on the spot, soft and easy, and when a voice in the yard says "come here" their feet start movin' toward it.`,
         "%n's hands hang open at their sides. Their knees are loose. Their head's full of warm water, and they'd like to be touched now, please.",
         "The haze has emptied %n out and left the door open. Whatever walks in next is goin' to get a very warm welcome."
       ]);
-      P("haze", "brutal", G.haze.hit[2], [
+      P2("haze", "brutal", G.haze.hit[2], [
         "%n's gone. They kneel in the blue with their mouth open and their eyes glassy, swayin', and when a hand pats their head they push into it and sigh.",
         "There's no one behind %n's eyes but a happy, dumb, willin' thing, and it spreads its knees and waits to be told what it's for.",
         "%n drools a little and doesn't notice. They'd follow anybody anywhere by one finger hooked in their collar, and smile the whole way.",
         "They've sunk so deep they've forgotten their own name, and when somebody tells them they're a good little breeder they nod, and nod, and believe it."
       ]);
-      P("haze", "after", G.haze.after, [
+      P2("haze", "after", G.haze.after, [
         "The blue thins away to nothin'. %n comes up slow, blinkin', and leaves a few of their thoughts behind in it.",
         "It clears. %n's soft and agreeable and a bit far away, and saying no seems like an awful lot of work.",
         "When it lifts %n's still half under, smilin' at nothin', with a warm empty place in their head where somebody could leave a word.",
         "The haze is gone. Some of it stays with %n, a blue quiet behind the eyes that makes them very easy to lead."
       ]);
-      P("rut", "cloud", G.rut.cloud, [
+      P2("rut", "cloud", G.rut.cloud, [
         "The smoke's red as a stud's eye and hot as a forge, and it goes straight down %n's body and settles between their legs.",
         "{c}It smells of stud sweat and iron and somethin' in heat, and %n's balls tighten before they've finished the first breath.",
         "Rust-red fumes boil up out of the grate, thick and peppery, and %n coughs, and breathes in twice as much.",
         "A red haze rolls round %n's hips and stays there, low and hot, like it knows exactly what it's lookin' for."
       ]);
-      P("rut", "mild", G.rut.hit[0], [
+      P2("rut", "mild", G.rut.hit[0], [
         "{c}%n's cock swells in a slow hot throb and lifts, and doesn't come back down.",
         "{c}A heavy ache fills %n's balls, full and warm, and they have to shift how they're standin'.",
         "{c}%n catches themselves palmin' their own cock through their clothes, slow, and it's harder every time.",
         "{c}A bead of pre wells at %n's tip and soaks a dark spot into the front of whatever they're wearin'."
       ]);
-      P("rut", "strong", G.rut.hit[1], [
+      P2("rut", "strong", G.rut.hit[1], [
         "{c}%n's cock is standin' straight out and throbbin', balls drawn up fat and heavy, and they're breathin' through their teeth like a stallion at the fence.",
         "{c}They're lookin' round the barn at every hole on two legs, cock jumpin', and their hips have started to jerk forward on their own.",
         "{c}%n's balls are swollen tight and heavy as fruit, and their cock leaks a steady string onto the straw, and they can't think past it.",
         "{c}%n grabs the stall door and humps the air twice before they catch themselves, cock slappin' wet against their belly."
       ]);
-      P("rut", "brutal", G.rut.hit[2], [
+      P2("rut", "brutal", G.rut.hit[2], [
         "{c}%n's in full rut: snortin', sweatin', cock purple and drippin', balls hangin' heavy as a bull's, and they've got a feed sack pinned and they're fuckin' it like it's in season.",
         "{c}They bellow. Their cock's so hard it hurts and their balls are achin' full to burstin', and they'd mount the farmhouse if it stood still long enough.",
         "{c}%n is all cock and need, eyes wild, pre pourin' off them in ropes, ruttin' at anything with a curve to it, and moanin' for a hole to empty into.",
         "{c}It's turned %n into a stud in the worst way. They're pawin' the boards, cock jabbin' at the air, and the first thing that bends over in front of them is goin' to get bred."
       ]);
-      P("rut", "after", G.rut.after, [
+      P2("rut", "after", G.rut.after, [
         "{c}The red clears away. %n's cock stays standin', and their balls stay heavy, and they're goin' to be like that till somebody empties them.",
         "{c}It's gone, but %n's still pent up and achin', cock twitchin' every time they look at a backside.",
         "{c}The smoke goes. The rut doesn't. %n's walkin' funny, hard as a fence post and leakin', and lookin' for somewhere to put it.",
         "{c}When it lifts %n's balls are fuller than they've ever been, and every step makes their cock bob and drip."
       ]);
-      P("ripen", "cloud", G.ripen.cloud, [
+      P2("ripen", "cloud", G.ripen.cloud, [
         "{v}The vapour's the bright green of new shoots and it smells like a ploughed field after rain, and it settles low on %n's belly like a warm hand.",
         "{v}Green mist pools round %n's hips and won't rise past them, as if it knows exactly where it's needed.",
         "{v}It smells of spring: wet earth, cut grass, blossom. It sinks into %n through the skin, warm, and gathers somewhere deep.",
         "{v}A soft green cloud blooms round %n's thighs and slips between them like it's been invited."
       ]);
-      P("ripen", "mild", G.ripen.hit[0], [
+      P2("ripen", "mild", G.ripen.hit[0], [
         "{v}A slow heavy warmth settles in %n's womb, and they lay a hand over it without meanin' to.",
         "{v}%n's pussy goes soft and swollen and a little slick, and somethin' deeper down opens like a flower.",
         "{v}They feel it: a little tug, low on one side, like somethin' ripe's come loose and is waitin'.",
         "{v}%n's belly feels warm and hollow and hungry, in a way food won't help."
       ]);
-      P("ripen", "strong", G.ripen.hit[1], [
+      P2("ripen", "strong", G.ripen.hit[1], [
         "{v}%n's womb clenches deep and greedy, and their pussy swells plump and weepin', and every inch of them is sayin' the same word: now.",
         "{v}They're so fertile it's like a heat in the belly, steady and pulsin', and they catch themselves starin' at the stud barn.",
         "{v}%n's knees press together and their hips tip forward, and their body's decided: the next load in it takes.",
         "{v}Somethin' in %n has ripened all at once, heavy and achin', and it wants filling so badly they groan."
       ]);
-      P("ripen", "brutal", G.ripen.hit[2], [
+      P2("ripen", "brutal", G.ripen.hit[2], [
         "{v}%n's womb is wide open and achin', pussy swollen fat and drippin', and they can feel every fertile pulse like a fist knockin' on a door. They'd take a litter off anybody who asked.",
         "{v}It's so strong it hurts. %n's on their knees holdin' their belly, ripe from the inside out, and they're beggin' the empty barn to breed them full.",
         "{v}They're ripe enough to catch off a look. %n's body is doin' nothin' but gettin' ready, over and over, and every stud on the farm would leave twins in them.",
         "{v}The green's soaked so deep into %n that their belly's already warm and round with wantin', and one load's goin' to give them a houseful."
       ]);
-      P("ripen", "after", G.ripen.after, [
+      P2("ripen", "after", G.ripen.after, [
         "{v}The green fades off. %n's left ripe as an August apple, and any load that lands in them today is stayin'.",
         "{v}It clears, and %n's womb is still awake and waitin', soft and open and ready to catch.",
         "{v}When it lifts %n smells like spring and feels like a field that's been ploughed and left open for seed.",
         "{v}The mist's gone. %n walks out careful, one hand on their belly, ripe to the brim and every stud downwind knowin' it."
       ]);
-      P("moo", "cloud", G.moo.cloud, [
+      P2("moo", "cloud", G.moo.cloud, [
         "The gas is dusty gold like a hay field in August, and it smells exactly like the inside of the cow barn.",
         "A grassy, cud-sweet fog rolls up round %n, warm as a cow's breath on a cold mornin'.",
         "It tastes of clover and salt-lick and somethin' you'd find in a feed bin. %n swallows and their throat tickles.",
         "A soft straw-coloured haze billows up and hangs there, smellin' of hay, milk and the herd."
       ]);
-      P("moo", "mild", G.moo.hit[0], [
+      P2("moo", "mild", G.moo.hit[0], [
         '%n says "oh no" and it comes out "oh moo". They clap a hand over their mouth.',
         "A little moo slips out between %n's words, like a hiccup, and they go pink.",
         '%n tries to say "help" and gets "hmmmoo". The cow in the next stall moos back, sympathetic.',
         "Every third word from %n is comin' out a moo. They're tryin' to work out which third."
       ]);
-      P("moo", "strong", G.moo.hit[1], [
+      P2("moo", "strong", G.moo.hit[1], [
         "%n opens their mouth to argue and lets out a long, mournful low. Then another. Then they give up and just moo.",
         "Not a word left. %n moos, bleats, moos again, and stamps their foot, and that comes out like a hoof too.",
         "%n tries to tell the farmhand they're not a cow and moos at him so earnestly he pats them on the nose.",
         "The words have all gone barnyard. %n's mooin' in sentences now, long ones, with feelin'."
       ]);
-      P("moo", "brutal", G.moo.hit[2], [
+      P2("moo", "brutal", G.moo.hit[2], [
         "%n's down on all fours lowin' like a cow at the gate, long and loud, and their head keeps tippin' toward the trough.",
         "There's not a human sound left in %n. They moo, they snort, they nuzzle the farmhand's pocket for a treat, and they swish an imaginary tail.",
         "%n bawls for the milkin' parlour, loud enough to bring the dairymaid at a run with a halter in her hand.",
         "They've forgotten words exist. %n moos happily at the herd through the fence, and the herd moos back like they're one of them."
       ]);
-      P("moo", "after", G.moo.after, [
+      P2("moo", "after", G.moo.after, [
         'The fog lifts. %n tries a word, carefully. "Mmm..." They try again later.',
         "It clears. %n's got a lot to say about it, and it's all goin' to come out as mooin' for a while yet.",
         "When it's gone %n still lows when they mean to speak, and every time they do it the herd answers.",
@@ -58705,215 +59169,215 @@ GOOD TO KNOW
       ]);
     }
     {
-      const S = VARIANT_LINES.spray, P = (k, name, pool, l) => poolMore("spray", k + " " + name, pool, l);
-      P("seed", "cloud", S.seed.cloud, [
+      const S = VARIANT_LINES.spray, P2 = (k, name, pool, l) => poolMore("spray", k + " " + name, pool, l);
+      P2("seed", "cloud", S.seed.cloud, [
         "A gauge on the tank reads STUD BARN, MORNIN', and the needle's right up at FULL.",
         "The pipe thumps and gurgles like somethin' thick is shoulderin' its way through it, and the first spout drools a long pearly string.",
         "It smells like the collection shed on a warm day: salt, musk, and a lot of very satisfied studs.",
         "The roses on the spouts are clogged white already, and they cough, and clear, and point at %n."
       ]);
-      P("seed", "mild", S.seed.hit[0], [
+      P2("seed", "mild", S.seed.hit[0], [
         "One spout spits a warm thick dollop onto %n's cheek, and it slides down to the corner of their mouth and sits there.",
         "A lazy rope of seed lands in %n's hair and starts its slow way down the back of their neck.",
         "{t}A warm splash lands between %n's tits and runs down the valley in a slow white line.",
         "It marks %n once across the lips and once across the throat, warm and salty, like a pair of signatures."
       ]);
-      P("seed", "strong", S.seed.hit[1], [
+      P2("seed", "strong", S.seed.hit[1], [
         "The spouts take their time with %n, one after another, a long warm stripe across the face, then the chest, then the belly, till they're strung like a harp.",
         "{t}%n's tits get a fat warm load each, and it drips off their nipples in long strings to the floor.",
         "It glues one of %n's eyes shut and fills the dip of their collarbone and runs off their chin in a thick slow beard.",
         "%n turns their face away and gets it in the ear instead, and in the hair, and down the back, and they're drippin' from every edge."
       ]);
-      P("seed", "brutal", S.seed.hit[2], [
+      P2("seed", "brutal", S.seed.hit[2], [
         "The tank opens up all at once and %n's buried under it, hot and heavy and endless, coughin' it up and gulpin' it down and blinkin' through a white mask.",
         "Every spout fires and keeps firin'. It sheets off %n's hair, pools in their open mouth, fills their navel, glues their thighs, and they're still gettin' more.",
         "A fat nozzle finds %n's lips and stays there pumpin', so they're swallowin' load after load while the rest hoses them white from scalp to knees.",
         "%n's plastered so thick it hangs off them in ropes. They can't see, can't spit fast enough, and the gauge on the tank's still only halfway down."
       ]);
-      P("seed", "after", S.seed.after, [
+      P2("seed", "after", S.seed.after, [
         "The spouts dribble and stop. %n's left stood in a white pool, glazed thick, the smell of stud on every inch of them.",
         "It's over. %n drips. Long white strings stretch between their fingers when they lift their hands.",
         "The cuffs open. %n wipes their eyes with the back of a sticky wrist, licks their lips, and finds they're still swallowin'.",
         "%n is let go creamed like a cake, and every fly in the barn and every stud in the yard is very interested in them."
       ]);
-      P("piss", "cloud", S.piss.cloud, [
+      P2("piss", "cloud", S.piss.cloud, [
         "The tank's labelled GUTTER, STALL ROW, and it's warm to the touch, and it's comin' down.",
         "The pipe overhead steams, and the first drops hiss on the boards, and the smell's sharp and unmistakable.",
         "It's yellow, it's hot, and the whole barn's been fillin' it all mornin'.",
         "A drip lands on the back of %n's neck, warm, and runs down their spine, and they know exactly what it is."
       ]);
-      P("piss", "mild", S.piss.hit[0], [
+      P2("piss", "mild", S.piss.hit[0], [
         "A thin warm stream patters on %n's belly and trickles down their thighs into their socks.",
         "One spout wets %n's hair and the back of their neck, warm and steady, and runs off them in rivulets.",
         "It splashes across %n's chest and drips off their chin, hot, and the smell climbs up their nose.",
         "A lazy yellow arc lands on %n's feet and climbs, slow, to their knees."
       ]);
-      P("piss", "strong", S.piss.hit[1], [
+      P2("piss", "strong", S.piss.hit[1], [
         "Two streams cross on %n's chest and run hot between their legs, and a third finds their face when they turn to dodge.",
         "It drums on %n's head and pours down their face, and they spit, and gasp, and get a mouthful for gaspin'.",
         "%n's soaked through in a minute, clothes clingin', piss runnin' off their elbows and fingertips and nose.",
         "The spouts paint %n yellow from collar to knees, steamin', and one keeps comin' back to their open mouth."
       ]);
-      P("piss", "brutal", S.piss.hit[2], [
+      P2("piss", "brutal", S.piss.hit[2], [
         "Every pipe empties on %n at once, a hot steamin' torrent, and a spout locks onto their mouth so they drink or drown. They drink.",
         "%n's hosed from six sides, drenched and gaspin', piss pourin' out of their hair and nose and the corners of their mouth.",
         "It's like standin' under a gutter in a summer storm, if the storm was the whole stall row. %n's swallowin' without bein' asked now.",
         "They're on their knees in a hot yellow flood, face tipped up, mouth open, because the spout won't take no for an answer."
       ]);
-      P("piss", "after", S.piss.after, [
+      P2("piss", "after", S.piss.after, [
         "The pipes go quiet. %n kneels drippin' and steamin' in a warm yellow puddle, marked like a gatepost.",
         "It stops. %n's soaked to the skin and reekin', and every nose in the yard is goin' to know.",
         "The cuffs let go. %n squelches out of the rack, wet through, and leaves yellow footprints behind them.",
         "When it's done %n's still dribblin' from the hair and the fingertips, warm and pungent and thoroughly marked."
       ]);
-      P("milk", "cloud", S.milk.cloud, [
+      P2("milk", "cloud", S.milk.cloud, [
         "The tank's still warm from the parlour and smells of cream and hay, and the spouts are beaded white.",
         "Somebody's hooked the rack to the dairy line, and the first spurt is frothy and sweet as the top of the pail.",
         "A label on the pipe says HERD, MORNIN', in chalk. It's still steamin' a little.",
         "The rack hums, and the pipes swell, and warm milk starts to bead at every rose."
       ]);
-      P("milk", "mild", S.milk.hit[0], [
+      P2("milk", "mild", S.milk.hit[0], [
         "A warm gentle mist of milk settles over %n, and their skin goes soft and sweet-smellin' under it.",
         "One spout splashes milk across %n's lips, and they lick it off before they think, and it's lovely.",
         "{t}Warm milk runs over %n's tits and drips off the points like they're leakin' it themselves.",
         "It sprinkles %n like a summer shower, warm and white, and beads in their eyelashes."
       ]);
-      P("milk", "strong", S.milk.hit[1], [
+      P2("milk", "strong", S.milk.hit[1], [
         "The spouts open and %n's bathed in it, warm white sheets of it, and a nozzle at their mouth keeps them drinkin'.",
         "%n's soaked creamy to the skin, milk runnin' in rivers down their belly and thighs, and they're gulpin' between splashes.",
         "{t}A cup-shaped nozzle squirts right on %n's nipples, warm and steady, till they're tingly and swollen like they've just been milked.",
         "Milk fills %n's mouth faster than they can swallow and runs down their chin and chest, sweet and warm."
       ]);
-      P("milk", "brutal", S.milk.hit[2], [
+      P2("milk", "brutal", S.milk.hit[2], [
         "A fat hose seals over %n's mouth and pumps, and their belly rounds out sloshin' full of the herd's milk while the rest drowns them white.",
         "It comes down like a tipped churn, gallons of it, and %n's drinkin' because there's no other way to breathe.",
         "%n's force-fed so much warm milk their belly's tight as a drum and gurglin', and it's still pourin' over them from every side.",
         "They're soaked, glazed and gulpin', milk runnin' out of their nose when they cough, and the tank's barely touched."
       ]);
-      P("milk", "after", S.milk.after, [
+      P2("milk", "after", S.milk.after, [
         "The rack opens. %n waddles out of it sloshin', belly round, drippin' white and smellin' like the dairy.",
         "It's over. %n's sticky-sweet from hair to toes, and every cat on the farm is followin' them.",
         "%n's let go creamy and full, licks their lips, and burps, and blushes.",
         "When the spouts stop %n's stood in a warm milk puddle, belly swollen, and they'd be quite happy to lie down in it."
       ]);
-      P("slime", "cloud", S.slime.cloud, [
+      P2("slime", "cloud", S.slime.cloud, [
         "The nozzles bulge, and what comes out stretches and wobbles and takes its time, green as a bottle and cool as a cellar.",
         "It doesn't spray so much as reach. Long glossy ropes of green lean out of every spout toward %n.",
         "The slime gurgles in the pipes like somethin' laughin' to itself.",
         "Bright green goo drools out of the roses in thick slow strings, and the strings feel for the air like fingers."
       ]);
-      P("slime", "mild", S.slime.hit[0], [
+      P2("slime", "mild", S.slime.hit[0], [
         "A cold green rope drapes over %n's shoulder and slithers down their front, slow as treacle.",
         "It lands on %n's head with a wet slap and oozes down over their ears.",
         "A glob of slime settles in the small of %n's back and sits there, cool, wrigglin' a little.",
         "{t}Green goo lands on %n's tits and creeps over them like a cold hand, cuppin'."
       ]);
-      P("slime", "strong", S.slime.hit[1], [
+      P2("slime", "strong", S.slime.hit[1], [
         "The slime coats %n from the neck down and moves on its own, slidin' into their armpits, their navel, between their thighs.",
         "It's tacky as glue and cool as well water, and %n's arms stick to their sides and their knees stick together.",
         "{c}A rope of slime winds itself round %n's cock like it's curious, and squeezes, and doesn't let go.",
         "{v}The slime finds %n's pussy and slides in, cold and thick, and they gasp and it fills the gasp too."
       ]);
-      P("slime", "brutal", S.slime.hit[2], [
+      P2("slime", "brutal", S.slime.hit[2], [
         "It pours over %n by the bucket and their clothes melt off them in green threads, and the slime keeps comin', pushin' cool and thick into every way in.",
         "%n's packed in it like a jar of preserves, glued to the frame, and the slime is busy inside them, front and back, wrigglin'.",
         "It plugs %n everywhere at once, mouth, ears, and both holes below, and wobbles there, cool and patient, and starts to move.",
         "They're buried to the chin in thinkin' goo, bare, stuck fast, and somethin' in it is strokin' them all over from the inside out."
       ]);
-      P("slime", "after", S.slime.after, [
+      P2("slime", "after", S.slime.after, [
         "The rack lets go and %n peels off it in long green strings, gluey, stickin' to their own fingers.",
         "It's done. %n squelches with every step and leaves a green trail like a snail.",
         "When the spouts stop %n's shinin' green and cool and very slow, and bits of it still wiggle when they move.",
         "%n's turned loose slimed to the eyebrows. It'll wear off. Some of it doesn't seem to want to."
       ]);
-      P("oil", "cloud", S.oil.cloud, [
+      P2("oil", "cloud", S.oil.cloud, [
         "Gold oil mists out of the spouts, warm as bathwater, smellin' of cloves and saddle leather and somethin' sweeter.",
         "It's the oil they rub on show stock before the judgin', and it's hot, and it's comin' down.",
         "A fine warm golden fog hangs in the rack, and it makes %n's skin shine before it's even touched them.",
         "The pipes hum, and warm sweet oil starts to bead at every rose like honey off a comb."
       ]);
-      P("oil", "mild", S.oil.hit[0], [
+      P2("oil", "mild", S.oil.hit[0], [
         "A warm sheen settles over %n, and every place it touches wakes up and tingles.",
         "The oil sinks into %n's skin, warm and slow, and their own hands feel twice as soft on them.",
         "%n's lips go glossy, their shoulders go glossy, and a shiver runs down them from the top.",
         "{c}A trickle of warm oil runs down %n's belly and finds their cock, and it twitches like it's been kissed."
       ]);
-      P("oil", "strong", S.oil.hit[1], [
+      P2("oil", "strong", S.oil.hit[1], [
         "The oil runs everywhere, and everywhere it runs it burns sweet, and %n's breathin' hard and flushed from their ears down.",
         "{t}%n's tits shine like polished apples and their nipples throb, hard enough to ache, and the cuffs won't let them touch.",
         "{v}Warm oil slides between %n's legs and pools there, and their clit stands up swollen and slick and achin' for a finger.",
         "Every brush of air on %n's skin is like a tongue now. They squirm in the rack and that's worse, because squirmin' is touchin'."
       ]);
-      P("oil", "brutal", S.oil.hit[2], [
+      P2("oil", "brutal", S.oil.hit[2], [
         "%n's basted like a feast-day roast, every inch of them, and a slim nozzle works it up inside them besides, and they're keenin' at the breeze.",
         "{c}%n's cock is shinin' and stiff and leakin', and it jumps every time a drop of oil lands on it, and they're right at the edge with nothin' touchin' them at all.",
         "{v}Oil drips off %n's swollen clit in a warm string, and their pussy's clenchin' on nothin', and they'd do anything for one stroke. Anything.",
         "They're slick as an eel and burnin' up, and a fly landin' on %n's thigh makes them cry out and buck in the cuffs."
       ]);
-      P("oil", "after", S.oil.after, [
+      P2("oil", "after", S.oil.after, [
         "The rack opens. %n's gleamin' like a show winner, and so sensitive that walkin' makes them whimper.",
         "It's over. %n shines gold from head to toe, flushed and achin', and their clothes feel like sandpaper.",
         "When the spouts stop %n's slippery all over and breathin' through their mouth, and they're goin' to need somebody's hands on them soon.",
         "%n's let go oiled and achin', and every person they pass wants to run a palm down them to see if they're as slick as they look."
       ]);
-      P("ink", "cloud", S.ink.cloud, [
+      P2("ink", "cloud", S.ink.cloud, [
         "The tank's full of the blue they put on a ewe after the ram's been, and it's thick, and it stains.",
         "A tin of markin' dye's been tipped into the pipes, deep blue and smellin' of tar.",
         "The spouts are crusted blue already. They've done this before. They're goin' to do it again.",
         "Blue drips off every rose and spots the boards round %n's feet like rain on a slate roof."
       ]);
-      P("ink", "mild", S.ink.hit[0], [
+      P2("ink", "mild", S.ink.hit[0], [
         "One spout puts a neat blue thumbprint on %n's cheek, like a mark on a sale sheep.",
         "A spray of blue freckles %n's shoulder and soaks in like it's been there all along.",
         "A blue splat lands on %n's bum, one cheek, and stays. It's a tuppin' mark.",
         "The dye catches %n across the belly in a stripe. On a ewe that's a count. They've been counted."
       ]);
-      P("ink", "strong", S.ink.hit[1], [
+      P2("ink", "strong", S.ink.hit[1], [
         "Blue over the chest, blue down the thighs, and the stencil thumps a word on %n's belly and lifts away, neat as print.",
         "%n's dyed and tallied like stock at the auction ring, front and back, and the number on them means nothin' to them and everythin' to the farm.",
         "The spouts paint %n's backside blue end to end, the way you mark a ewe that's been served, and they giggle while they do it.",
         "A ring of blue goes round %n's throat like a collar, and a handprint on each hip, and the word stamped over their heart."
       ]);
-      P("ink", "brutal", S.ink.hit[2], [
+      P2("ink", "brutal", S.ink.hit[2], [
         "%n's dyed blue from throat to knees, front and back, stamped and labelled, and nobody on the farm will mistake what they are from a field away.",
         "They spray %n like a ewe after a long week with the ram: chest, belly, ass, thighs, blue on blue, and the stencil comes down twice.",
         "%n's marked so thoroughly the blue's in their hair and under their nails, and the word on their chest is big enough to read from the road.",
         "Blue handprints all over %n, as if a dozen studs have had them, and a stamp across the bum that says it plain."
       ]);
-      P("ink", "after", S.ink.after, [
+      P2("ink", "after", S.ink.after, [
         "The rack lets %n go, painted and labelled, and the blue's not comin' off without a stiff brush.",
         "It's over. %n looks down at the word on their chest and goes red under the blue.",
         "When the cuffs open %n walks out blue as a sale ewe, and the farmhands grin and read them out loud.",
         "%n's turned loose dyed like stock. Anybody passin' knows where they've been."
       ]);
-      P("hose", "cloud", S.hose.cloud, [
+      P2("hose", "cloud", S.hose.cloud, [
         "The big rubber hose wakes up and swings round, drippin', and points at %n like a finger.",
         "A brass nozzle the size of a fist clanks down, and the pipe behind it shudders with cold water.",
         "It's the mornin' wash for the milkin' stalls. Ice cold, hard as a slap.",
         "The pipe's sweatin' with cold. Whatever's in it came straight up from the bottom of the well."
       ]);
-      P("hose", "mild", S.hose.hit[0], [
+      P2("hose", "mild", S.hose.hit[0], [
         "Cold water slaps across %n's back and they yelp and dance on the spot, and it chases them.",
         "The hose rinses %n down in quick cold sweeps, head to heels, and they come up pink and squeakin'.",
         "Icy water runs off %n's chin and elbows, carryin' the day's mess down the drain in grey rivers.",
         "A cold spray takes %n in the face, then the chest, then the bum, brisk as a farmhand with a scrubbing brush.",
         "{t}The cold hits %n's tits and their nipples go hard as acorns, and they cover up with both arms, squealin'."
       ]);
-      P("hose", "strong", S.hose.hit[1], [
+      P2("hose", "strong", S.hose.hit[1], [
         "The jet's hard enough to sting. It scours every inch of %n, under the arms, behind the knees, between the legs, till they're clean and gaspin'.",
         "%n's washed down like muddy stock at show time, water hammerin' off them, and nothin' sticks: not slime, not seed, not dye.",
         "They hose %n against the wall and keep it there, cold and pummellin', till their teeth are chatterin' a tune.",
         "The water's so cold it burns. %n hops and shrieks and twists in the cuffs, and the nozzle follows every twist.",
         "Every drop of mess on %n gets blasted off and swirls away down the gutter, and %n's goosefleshed and shiny and furious."
       ]);
-      P("hose", "brutal", S.hose.hit[2], [
+      P2("hose", "brutal", S.hose.hit[2], [
         "The full jet, point blank, cold as January. %n's scrubbed raw-clean and pink, shriekin', and the hose gets into places a hose has no business goin'.",
         "It hammers %n against the frame, freezin', and turns them round by force of water, front, back and up between the legs, till there's nothin' left on them but goosebumps.",
         "%n's hosed like a stall floor after a busy night: every inch, hard and cold, and twice over the dirty bits.",
         "The nozzle's turned to STRAIGHT and it means it. %n's blasted clean, blue-lipped and hollerin', and the water swirls away clear.",
         "It doesn't stop when they're clean. It does them again, cold and thorough, till %n's sobbin' with cold and spotless as a new pail."
       ]);
-      P("hose", "after", S.hose.after, [
+      P2("hose", "after", S.hose.after, [
         "The hose goes slack. %n drips, shivers, and hugs themselves, clean as a new pin, nipples like pebbles.",
         "It's over. %n's pink, squeaky and blue at the lips, and there's nothin' on them at all now but water.",
         "When the cuffs open %n stands steamin' faintly in the cold, scrubbed clean and teeth chatterin'.",
@@ -58921,92 +59385,92 @@ GOOD TO KNOW
       ]);
     }
     {
-      const I = VARIANT_LINES.injector, P = (name, pool, l) => poolMore("injector", name, pool, l);
-      P("arm, caught", I.styles.arm[0], [
+      const I = VARIANT_LINES.injector, P2 = (name, pool, l) => poolMore("injector", name, pool, l);
+      P2("arm, caught", I.styles.arm[0], [
         "%n reaches for a bridle hangin' on a hook, and the hook folds down into a padded clamp and closes on their wrist, and a brass arm swings round from behind the post.",
         "Two jointed arms come out of the wall at hip height, quiet as cats, and hold %n by the waist, firm and polite, while a third lifts a syringe up into the lamplight.",
         "A plate in the floor clicks, and a cuff on a spring arm snaps round %n's ankle, and another round their knee, and somethin' with a needle rises out of the straw.",
         "%n leans on the stall partition and it leans back: a rubber-padded arm wraps their shoulders, snug as a hug, and the needle arm unfolds from behind it."
       ]);
-      P("arm, lined up", I.styles.arm[1], [
+      P2("arm, lined up", I.styles.arm[1], [
         "The arm presses a rubber thumb into the soft of %n's thigh, feelin' for the right spot, the way a vet feels a cow's flank before the jab.",
         "It holds the needle a hair from %n's skin and waits, ticking, till they've stopped squirmin', because it's in no hurry at all.",
         "A cold wet swab circles %n's hip, round and round, and the needle follows it in, closer every circle.",
         "%n tries to twist away and the arm just turns with them, patient as a dance partner, and the point stays exactly where it was."
       ]);
-      P("chair, caught", I.styles.chair[0], [
+      P2("chair, caught", I.styles.chair[0], [
         "A bench along the wall turns out to have arms, and the arms turn out to have buckles, and %n's sat down and strapped in before they've finished sittin'.",
         "The floor tips %n backward into a padded chair that wasn't there a second ago, and straps whip round their thighs and spread them over the leg rests.",
         "%n sits on a hay bale to rest, and the hay bale is a chair under a sack, and it has a strap for every limb they've got.",
         "A leather seat drops out of the hayloft on chains, scoops %n up behind the knees, and buckles itself round them, swingin' gently, with a tray of glass rattlin' alongside."
       ]);
-      P("chair, lined up", I.styles.chair[1], [
+      P2("chair, lined up", I.styles.chair[1], [
         "The chair's arm picks a syringe off the tray, turns it in the lamplight like a jeweller, and puts it back, and picks a bigger one.",
         "Somethin' cold dabs the crease of %n's thigh, then the soft of their belly, then their neck, tryin' each one like a taster.",
         "The leg rests swing a little wider. A rubber finger pinches up a fold of skin high inside %n's thigh and holds it there, waitin' for the needle.",
         "The lamp angles itself down onto %n, bright and warm, and the needle comes down through the light, glintin', slow as honey."
       ]);
-      P("dart, caught", I.styles.dart[0], [
+      P2("dart, caught", I.styles.dart[0], [
         "Thwip. A dart with pink feathers sticks quiverin' in %n's bum, and somewhere up in the rafters a little brass barrel swivels to watch.",
         "%n hears a soft click from the hayloft, turns, and takes the dart square in the hip instead of the back, which the trap seems fine with.",
         "A row of knotholes in the barn wall turns out to be a row of tubes, and one of them puffs, and %n's got a dart in the thigh.",
         "Somethin' stings %n in the soft of the arm, and they look down at a feathered dart and a glass barrel already drainin' into them."
       ]);
-      P("dart, lined up", I.styles.dart[1], [
+      P2("dart, lined up", I.styles.dart[1], [
         "%n's legs go heavy as wet sacks, and they sit down hard in the straw while the dart finishes its work, glug by glug.",
         "They pluck at it, but the barbs hold, and the tip's already made their fingers too lazy to pull.",
         "The first of it is somethin' to make them sleepy-soft, and %n sinks down onto their elbows, blinkin', while the rest goes in.",
         "A second dart thwips in an inch from the first, because the trap likes things even."
       ]);
-      P("collar, caught", I.styles.collar[0], [
+      P2("collar, caught", I.styles.collar[0], [
         "A heavy steel collar drops from a hook in the rafters and snaps shut round %n's throat with a click like a gate latch.",
         "Somethin' cold slides round %n's neck from behind and locks, and they can feel little glass vials sittin' snug against their pulse.",
         "A loop of leather and brass falls over %n's head and cinches, and a ring of tiny needles inside it settles against their skin, cold as dew.",
         "The collar's hangin' on a peg like a horse's, and %n only touches it, and it's round their neck and buckled before they let go."
       ]);
-      P("collar, lined up", I.styles.collar[1], [
+      P2("collar, lined up", I.styles.collar[1], [
         "The collar warms against %n's neck, hummin', and a little needle presses just hard enough to say it's there.",
         "A gauge on the buckle ticks from EMPTY toward FULL, and the vials round it start to glow, one after another.",
         "It tightens, just a notch, so %n can feel their own heartbeat against the needles, and then it chooses one.",
         "%n swallows, and the collar feels it, and ticks faster, like it's excited."
       ]);
-      P("mild dose", I.fill[0], [
+      P2("mild dose", I.fill[0], [
         "Just a sip in the barrel, pale and pearly, hardly worth the needle.",
         "It's half a thimble, no more, glintin' in the bottom of the glass.",
         "The barrel's mostly air and a little cloud of somethin' pink at the tip.",
         "A tiny dose, the kind for a first time. A taste of it. A start."
       ]);
-      P("strong dose", I.fill[1], [
+      P2("strong dose", I.fill[1], [
         "The barrel fills to the line, thick and gold and warm, and then a little past it.",
         "It's a proper dose: a full glass, slow and syrupy, with bubbles rising through it.",
         "Two barrels side by side, both full, both cloudy, both meant for %n.",
         "The syringe is as long as a hand and full to the stopper, and the plunger's already pressin'."
       ]);
-      P("brutal dose", I.fill[2], [
+      P2("brutal dose", I.fill[2], [
         "It's a drench gun, the kind for a herd bull, and it's full to the top with somethin' thick and glowin'.",
         "The glass is as big as a milk bottle and it's sloshin', and the label just says ALL OF IT.",
         "Three syringes, each one bigger than the last, lined up on the tray. The trap picks up all three.",
         "The barrel's so full it bulges, and the needle's as long as %n's finger, and the stuff inside is pulsin' slow like it's alive."
       ]);
-      P("mild shot", I.open[0], [
+      P2("mild shot", I.open[0], [
         "A quick little prick and a cool trickle, and %n hardly feels it, and then they do.",
         "The needle slips in and out like a hummingbird, and leaves a warm drop behind.",
         "It's over before %n's done flinchin': a pinch, a push, and a tiny bead of warm under the skin.",
         "The point barely kisses them, and the little dose goes in sweet and easy."
       ]);
-      P("strong shot", I.open[1], [
+      P2("strong shot", I.open[1], [
         "The needle sinks deep and the plunger drives down steady, and %n feels it go in like warm honey through a straw.",
         "It goes in to the hilt and empties slow, and a warm swollen knot rises under the skin and starts to spread.",
         "%n gasps as the dose floods in, heavy and hot, and they can feel it travellin' through them like a drink of whiskey on an empty belly.",
         "The trap leans on the plunger, all of it, and the warmth goes off through %n in waves."
       ]);
-      P("brutal shot", I.open[2], [
+      P2("brutal shot", I.open[2], [
         "The big needle punches in and the dose comes after it like a burst pipe, and %n's whole body goes hot from the inside out.",
         "It pumps and pumps. %n can feel the stuff sloshin' under their skin, a lump the size of a fist, then spreadin' everywhere at once.",
         "The trap empties all of it into %n, stroke after heavy stroke, and they sag in its grip, sweatin', as a dose for a stud bull starts to work on them.",
         "It goes in so deep and so much that %n's leg goes numb, then their belly goes hot, then their whole body hums like a struck bell."
       ]);
-      P("second needle", I.second, [
+      P2("second needle", I.second, [
         "Then it picks up another syringe, a different colour, and sticks %n again before the first one's settled.",
         "There's a click, a whir, and a second needle comes round, like the trap's decided one thing at a time is no fun.",
         "It isn't finished. A second barrel slots into place, and %n feels a fresh prick an inch from the first.",
@@ -59129,44 +59593,44 @@ GOOD TO KNOW
       );
     }
     {
-      const P = (form, part, l) => {
+      const P2 = (form, part, l) => {
         const F = WATER_FORMS[form];
         if (F && F.lines && F.lines[part]) poolMore("tentacle", form + " " + part, F.lines[part], l);
       };
-      P("bloom", "grab", [
+      P2("bloom", "grab", [
         "The pond goes the soft blue of a gas lamp, and a ring of glowin' threads rises round %n like a curtain bein' drawn, and closes.",
         "Somethin' brushes %n's ankle, feather-light, and fizzes. Then a whole veil of see-through threads drifts up their legs, tinglin' everywhere it touches.",
         "A pale lit bell the size of a wagon wheel rises under %n and lifts them off their feet, and its threads fold round them, soft as wet silk.",
         "The bloom drifts in on the current, slow and glowin', and wraps %n in its trailin' threads before they've noticed it isn't moonlight on the water."
       ]);
-      P("bloom", "take", [
+      P2("bloom", "take", [
         "A clear tendril, thick as a wrist, presses into %n's %h and keeps comin', and they can see the glow of it movin' up inside them.",
         "It slips into %n's %h cool and wobblin', warms as it goes, and every inch of it buzzes like a lip after a kiss.",
         "%n watches through the water as a see-through arm parts them and fills their %h, and it looks like glass and feels like warm honey.",
         "The bloom feeds itself into %n's %h slow, glowin' brighter the deeper it gets, until their belly's lit faint blue from the inside.",
         "A soft tendril, ridged with tiny glowin' beads, slides up into %n's %h, and each bead fizzes as it passes."
       ]);
-      P("bloom", "sig", [
+      P2("bloom", "sig", [
         "{t}The threads coil round %n's tits and sting them all over, a hundred tiny sweet bites, till their nipples are standin' red and throbbin'.",
         "{c}A glowin' thread winds up %n's cock from root to tip and stings it, gentle, over and over, till it's achin' and leakin' and lit pink.",
         "{v}Fine threads find %n's clit and sting it, tiny and sweet, and the heat blooms out through their whole pussy in a rush.",
         "Every sting leaves a warm spot, and the warm spots join up, till %n's one big glowin' blush and can't stop comin'."
       ]);
-      P("bloom", "swell", [
+      P2("bloom", "swell", [
         "The bloom flares bright, and %n sees a soft glowin' egg slide down the tendril toward them, and then another behind it, and another.",
         "Eggs like pale lanterns travel down the clear arm into %n, each one a cool stretch and then a warm glow settlin' low.",
         "It lays in time with its own pulsin', a glowin' egg on every flash, and %n's belly lights up a little brighter each time.",
         "%n can watch every egg go in through the see-through tendril, round and pale, and feel each one settle, and it makes them moan.",
         "The bloom hums, and a long string of soft glowin' eggs slips up into %n like pearls off a broken necklace."
       ]);
-      P("bloom", "end", [
+      P2("bloom", "end", [
         "The bloom lets go a thread at a time and drifts off into the deep, dimmin', and leaves %n on the bank with %x glowin' eggs in their %h and stings that keep on tinglin'.",
         "%x soft glowin' eggs, and %n's belly shines through their skin like a lamp under a quilt. The bloom fades into the dark. The heat it left doesn't.",
         "It sets %n down in the shallows, stung pink all over, %x eggs heavier, and sinks away like a moon goin' down.",
         "The pond goes dark again. %n doesn't: there's %x little lights in their %h and a warm buzz under every inch of skin.",
         "%n's left floatin' on their back with %x eggs glowin' in them, stung, tingly, and so warm they don't want to get out of the water."
       ]);
-      P("bloom", "endHyper", [
+      P2("bloom", "endHyper", [
         "It doesn't stop layin' till %n's belly's swollen huge and glowin' bright as a harvest lantern, %x eggs, and every sting on them burnin' sweet.",
         "%x eggs. %n's belly lights the whole bank up blue, round and tight, and the stings have them pantin' in heat before they can sit up.",
         "The bloom packs %n with %x glowin' eggs till they float, belly up and shinin', and leaves them bobbin' in the shallows like a lit buoy.",
@@ -59174,40 +59638,40 @@ GOOD TO KNOW
         "It fills %n till their belly's a moon, %x eggs glowin' through, and lowers them to the bank shiverin' with heat from every sting.",
         "%x eggs, and %n glows like a lantern festival from hip to ribs, and the tinglin' won't let them lie still."
       ]);
-      P("eel", "grab", [
+      P2("eel", "grab", [
         "The mud at the bottom moves, and it's not mud, it's a nest of slick black eels all tied into one creature, and it rises round %n like a coil of rope.",
         "%n feels a cold slippery length slide between their ankles, and another, and another, and then the knot pulls tight and they go down into the water.",
         "Eels pour out of a hole in the bank, dozens of them, braidin' together as they come, and they wrap %n from the shins up before they can climb out.",
         "A long black shape winds once round %n's waist and squeezes, and then a dozen more join it, and the eel-knot has them."
       ]);
-      P("eel", "take", [
+      P2("eel", "take", [
         "A slick eel-arm noses at %n's %h and slides in, and then turns, and another follows, and they knot themselves round each other inside.",
         "The eel-knot fills %n's %h with three slippery arms at once and ties them off inside like a sailor's knot, too big to slip back out.",
         "It twists its way into %n's %h, squirmin', a slick corkscrew that keeps windin' deeper and thicker every turn.",
         "One eel-arm slips into %n's %h, then doubles back on itself inside and swells, and %n's stretched round a knot in a heartbeat.",
         "The eels braid into one fat rope and push into %n's %h, and every strand of it wriggles on its own once it's in."
       ]);
-      P("eel", "sig", [
+      P2("eel", "sig", [
         "The knot inside %n gives a slow twist, and %n's whole body twists with it, and they moan into the water.",
         "{c}A slim eel ties itself round the base of %n's cock and squeezes, snug as a ring, and won't let them finish till it says so.",
         "{t}Two eels coil round %n's tits in tight spirals and squeeze in time with the knot below, and %n's chest heaves with it.",
         "%n tugs once, and the knot inside them tugs back, harder, and they learn very fast not to pull."
       ]);
-      P("eel", "swell", [
+      P2("eel", "swell", [
         "The eggs come down the braid squeezed long and slick, and pop through the knot one at a time, each one makin' %n buck.",
         "The knot loosens a hair, and an egg slips through it into %n, and it tightens again, and loosens, and another.",
         "Eggs travel down the twisted eel-arms like beads on a string, and the knot inside %n swallows every one.",
         "%n can feel every egg wrigglin' through the knot, slow and slippery, and settlin' deep behind it where it can't get back out.",
         "It lays slow and tight, the knot holdin' each egg in place before lettin' the next one by, till %n's full and locked."
       ]);
-      P("eel", "end", [
+      P2("eel", "end", [
         "The eel-knot unties itself inside %n strand by strand, slow and wriggly, and slithers off into the mud, leavin' %x eggs locked in their %h.",
         "%x eggs, tied in. When the last eel slips out of %n's %h, %n's left gapin', twitchin' and rocked to their toes.",
         "It lets go knot by knot and leaves %n in the shallows with %x eggs in them and a slick stretch that's goin' to ache all evenin'.",
         "The knot comes loose with a long wet slither, and %n's left on the bank, %x eggs heavier, still feelin' the shape of it.",
         "%x eggs, and the eels take their time leavin', each one squirmin' out on its own, and every one makes %n jump."
       ]);
-      P("eel", "endHyper", [
+      P2("eel", "endHyper", [
         "It keeps layin' behind the knot till %n's belly's huge and tight, %x eggs, and when it finally unties there's no room for them to go anywhere.",
         "%x eggs, every one held in by the knot till the very end, and %n's belly's so round and heavy the eels have to roll them up the bank.",
         "The eel-knot packs %n with %x eggs and ties off so long and so tight that they come out of the water stretched, stuffed and shakin'.",
@@ -59215,41 +59679,41 @@ GOOD TO KNOW
         "It knots and lays, knots and lays, till %n's belly's a barrel with %x eggs in it, and slithers off leavin' them too full to sit.",
         "%x eggs. %n's belly sticks out like a full grain sack and still squirms where the last of the eels was knotted."
       ]);
-      P("mother", "grab", [
+      P2("mother", "grab", [
         "The water swells up like a hill and keeps comin', and the mother rises, older than the farm, and lifts %n out of the pond like they weigh nothin'.",
         "A wave comes across the still pond with nothin' behind it but a great dark shape, and the shape opens into a hundred arms, and every one reaches for %n.",
         "%n's foot slips off the bank into somethin' warm, wide and slow-breathin'. It's the mother, and she's already wrapped round them to the shoulders.",
         "The frogs go silent. The reeds lie flat. Somethin' as big as the barn surfaces in the middle of the pond, and an arm thick as a tree trunk curls round %n's waist.",
         "The mother comes up gentle, for all her size, and folds %n into her arms the way you'd scoop up a hen to check her eggs."
       ]);
-      P("mother", "take", [
+      P2("mother", "take", [
         "She presses one vast arm to %n's %h and waits, patient as the seasons, until they open for her. Then she fills them so deep they forget to breathe.",
         "An arm thick as a fence post sinks into %n's %h, slow and steady, and %n's belly swells with the shape of her as she goes in.",
         "The mother doesn't push. She simply arrives, inch by inch, into %n's %h, wide as anything they've ever taken and warm right through.",
         "%n's %h is stretched round her so full and so tight they can feel her heartbeat in it, slow and enormous.",
         "She slides in deeper than deep, and %n's belly lifts and rounds out over her, and she rumbles, pleased, somewhere down in the water."
       ]);
-      P("mother", "sig", [
+      P2("mother", "sig", [
         "She rocks %n in the water like the tide rocks a boat, slow and endless, every arm holdin' a different part of them.",
         "{t}Her little arms find %n's tits and hold them, gentle and firm, and draw on them in slow deep pulls like she's thirsty.",
         "%n's lifted right out of the water, held up in her arms, every inch of them touched, stroked or filled, and she hums to them the whole time.",
         "The mother's in no hurry at all. She breeds %n so slow and so deep that each stroke is a whole long minute, and %n's sobbin' with it by the third."
       ]);
-      P("mother", "swell", [
+      P2("mother", "swell", [
         "Her eggs come slow and heavy, each one as big as a fist, each one a long deep stretch and a warm settlin' thud inside %n.",
         "The mother lays, and lays, and %n's belly rounds out under her arms like dough risin', egg by enormous egg.",
         "A great egg works its way up her arm toward %n, a slow bulge travellin' through the water, and when it reaches them it opens them wide and drops in.",
         "She lays in time with her own slow heartbeat, one egg a beat, and %n's belly grows with every one, round and tight and hot.",
         "Every egg she gives %n is warm as a sun-baked stone and twice as heavy, and %n moans as each one sinks home."
       ]);
-      P("mother", "end", [
+      P2("mother", "end", [
         "The mother of the pond leaves %x of her eggs in %n's %h, lays them on the bank as carefully as somethin' precious, touches their belly once, and goes down into the deep.",
         "%x eggs. She lets %n go so gently they hardly feel the arms leave, and the pond closes over her, and %n's left holdin' the biggest belly they've ever had.",
         "The mother sinks away slow, the water smoothin' over her, and %n lies on the bank with %x of her eggs warm and heavy in their %h.",
         "She strokes %n's swollen belly with the tip of one huge arm, %x eggs in it, and rumbles somethin' that sounds like approval, and goes.",
         "%x eggs from the mother herself. %n's lowered onto the grass, round as a rain barrel, and the pond goes still as glass behind them."
       ]);
-      P("mother", "endHyper", [
+      P2("mother", "endHyper", [
         "She doesn't stop at a clutch. She doesn't stop at two. %x eggs, and %n's belly's so huge and hard the mother has to carry them up the bank and set them down on their side.",
         "%x of the mother's eggs, and %n's swollen past anythin' they thought a body could hold, and she holds them a long while in the water till they stop tremblin'.",
         "The mother fills %n with %x eggs, slow and certain, till their belly's round as a hay bale, and lays them on the bank like her own.",
@@ -59257,46 +59721,46 @@ GOOD TO KNOW
         "She lays %x eggs in %n and keeps them held till every one's settled, and leaves them on the grass enormous, glowin' and too full to move.",
         "%x eggs, and %n's belly's so big it hides their knees, and the mother sinks away leavin' them lyin' in the shallows like a beached boat."
       ]);
-      P("hungry", "grab", [
+      P2("hungry", "grab", [
         "Every sucker on the thing that comes up out of the water is openin' and closin' like a mouth, and they all turn toward %n at once.",
         "A ring of soft pursed suckers breaks the surface by %n's knees, smackin' wetly, and the arms they're on come for the fullest parts of them first.",
         "It's starvin', whatever it is. The arms shoot up the bank, wrap %n round the hips and chest, and the suckers start kissin' before they're even settled.",
         "%n hears it before they see it: a wet, eager slurpin' under the water, gettin' closer. Then arms, and suckers, and it latches on everywhere.",
         "The hungry one surfaces with its arms already reachin', and every sucker on them is wet and puckered and lookin' for somethin' to drink."
       ]);
-      P("hungry", "sig", [
+      P2("hungry", "sig", [
         "{t}It drinks from %n's tits in long greedy pulls, suckers sealed tight, and every pull drags another hot spurt out of them and makes their back arch.",
         "{c}The sleeve on %n's cock ripples and sucks, and when they cum it drinks every drop and keeps pullin' for more, hungry as ever.",
         "Suckers seal over %n everywhere at once and pull in rhythm, and %n can feel themselves bein' drunk, a mouthful at a time.",
         "It drinks so hard and so long that %n goes light-headed and soft in its arms, and the hungry one shivers with every swallow."
       ]);
-      P("hungry", "end", [
+      P2("hungry", "end", [
         "The hungry one drinks the last drop out of %n, smacks every sucker, and leaves %x eggs in their %h for the trouble. %n's emptied up top and full below.",
         "It's had its fill. It lays %x eggs in %n's %h, gives them a last long suck for good measure, and slides off into the deep.",
         "%n's drunk dry and bred full: %x eggs in their %h and not a drop left to give, and the hungry one goes off satisfied.",
         "It leaves %n tingly, drained and sore from the suckers, with rings on their skin and %x eggs in their %h, and sinks away burpin' bubbles.",
         "The hungry one lets go with a dozen wet pops, %x eggs heavier on %n's side of the bargain, and every drop of them on its."
       ]);
-      P("siren", "grab", [
+      P2("siren", "grab", [
         "There's a voice on the water with no words in it, and it says %n's name anyway. They wade in to answer, smilin', and the arms come up to meet them.",
         "The singin' starts low under the reeds, so sweet %n's eyes fill, and they're walkin' into the pond before they've decided anything.",
         "%n hears hummin', and it's the most beautiful thing they've ever heard, and they don't notice the water's at their hips till the soft arms close round them.",
         "A tune floats up off the pond, slow and swayin', and %n sways with it, and the singin' one gathers them in like a partner at a barn dance."
       ]);
-      P("siren", "take", [
+      P2("siren", "take", [
         "The song dips low and so does an arm, and it slips into %n's %h on the long note, and %n sighs it in.",
         "%n's so lost in the tune they don't feel it enter their %h, only the warm fullness after, and the song swellin' to match.",
         "It hums against %n's skin as it fills their %h, and the hum goes right through them, inside and out.",
         "The singin' one takes %n's %h slow and sweet, and the song tells them that's what they wanted, and they agree.",
         "On the high note it pushes deep into %n's %h, and %n's voice joins the song in a long helpless moan."
       ]);
-      P("siren", "sig", [
+      P2("siren", "sig", [
         "The tune goes round and round in %n's head, and their hips go round with it, and they can't remember anythin' else.",
         "%n's hummin' the song with their mouth full of water and pleasure, eyes rolled up, swayin' in its arms.",
         "Every verse of the song is a little slower and a little deeper, and %n follows it down and down.",
         "It sings %n a word that isn't a word, and %n cums on it, and it sings it again, and they cum again."
       ]);
-      P("siren", "swell", [
+      P2("siren", "swell", [
         "Each egg comes on a long low note, and %n sighs as each one slides into them, hummin' along.",
         "The song goes soft and slow and sleepy, and the eggs come with it, one on every beat.",
         "%n doesn't notice the eggs until there are a lot of them. The song made sure of that.",
@@ -59304,14 +59768,14 @@ GOOD TO KNOW
         "The singin' one lays in time with its tune, and %n's belly rises with the melody, round and full.",
         "Its song swells, and the arm in %n swells, and the eggs come up it like notes up a scale."
       ]);
-      P("siren", "end", [
+      P2("siren", "end", [
         "The song fades out on a long sweet note, and %n wakes on the bank with %x eggs in their %h and the tune still goin' round in their head.",
         "%x eggs, and %n can't remember gettin' out of the water. They can remember every note of the song.",
         "The singin' one sinks away hummin', and %n sits up %x eggs heavier, dreamy-eyed, singin' quietly to themselves.",
         "When the song stops %n's lyin' in the reeds with %x eggs in them, smilin' up at the sky, still swayin' a little.",
         "It leaves %n with %x eggs and a tune they'll be hummin' at milkin' time for a week."
       ]);
-      P("siren", "endHyper", [
+      P2("siren", "endHyper", [
         "The song keeps %n smilin' and swayin' while the singin' one lays %x eggs in them, till their belly's huge, and they don't notice until they try to stand.",
         "%x eggs, every one sung into %n, and their belly's round as a rain barrel, and they're still hummin' when they're carried up the bank.",
         "It sang so long and laid so much that %n's belly's enormous, %x eggs, and they float on their back blissed out and humming.",
@@ -59320,27 +59784,27 @@ GOOD TO KNOW
         "%x eggs. %n wakes from the song with a belly so big they laugh, and then hum, and then can't stop hummin'.",
         "It sings %n so full of eggs, %x of them, that they slosh in time with the tune when they're helped up the bank."
       ]);
-      P("reeds", "grab", [
+      P2("reeds", "grab", [
         "The reeds rustle, and there's no wind, and a hundred soft feelin' tips turn toward %n like heads at a dance.",
         "%n parts the reeds to get to the water and the reeds part them back: thin feelers slidin' over their arms, their neck, their thighs, curious.",
         "A dozen slim green-brown feelers lift out of the reed bed and stroke %n's legs, gentle as fingertips, and then a hundred more join them.",
         "The reed bed sways toward %n and wraps round them, every reed a soft-tipped feeler, and they're held, and tickled, and held.",
         "%n steps into the reeds and they close like a curtain, and inside it's all soft tips, everywhere, explorin'."
       ]);
-      P("reeds", "take", [
+      P2("reeds", "take", [
         "A bundle of fine feelers twines together and slips into %n's %h, then unwinds inside them and spreads out in every direction.",
         "Thin tips find %n's %h one by one, a dozen of them, each slippin' in alongside the last, till they're full of wrigglin' reeds.",
         "The reed-thing threads itself into %n's %h like a needle through cloth, and keeps threadin', and every thread wiggles.",
         "%n feels them slip in, slim as straws, so many they lose count, and every one ticklin' a different spot inside.",
         "A sheaf of soft feelers presses into %n's %h, slow, and blossoms open inside them like a flower."
       ]);
-      P("reeds", "sig", [
+      P2("reeds", "sig", [
         "{c}A ring of feather-light tips circles the head of %n's cock, round and round, and never once grips.",
         "{v}Tiny tips flicker over %n's clit, quick and light, a hundred little touches, and stop dead just as they start to shake.",
         "The feelers tickle the soles of %n's feet while the ones inside stroke slow, and %n laughs and sobs at the same time.",
         "Every time %n's breath catches the reeds go still and wait, swayin', for it to settle. Then they start again."
       ]);
-      P("reeds", "swell", [
+      P2("reeds", "swell", [
         "Little eggs come down every feeler at once, small as peas, and patter into %n like rain into a barrel.",
         "The reed-thing seeds %n slow and thorough, tiny egg after tiny egg, till they can feel them shiftin' like beans in a bag.",
         "A trickle of tiny eggs runs down the bundle into %n, cool and round, dozens and dozens of them.",
@@ -59348,14 +59812,14 @@ GOOD TO KNOW
         "Every reed lays at once, and %n feels a hundred little eggs settle inside them like seed into a furrow.",
         "Tiny round eggs slip into %n by the handful, and the feelers tuck each one in place, careful as a gardener."
       ]);
-      P("reeds", "end", [
+      P2("reeds", "end", [
         "The feelers slip out one by one and stand back up in the bed, innocent, and %n's left in the shallows with %x tiny eggs and nowhere near done.",
         "%x little eggs planted, and %n left right on the edge, achin', twitchin', with the reeds swayin' and rustlin' like they're laughin'.",
         "It lets %n go %x eggs fuller and miles from finished, and they crawl out of the reeds beggin' the empty bank for a hand.",
         "The reed-thing withdraws, tip by tip, and leaves %n sprawled and shakin', %x eggs in their %h, on the very brink and kept there.",
         "%x tiny eggs, and %n's every nerve hummin' and denied, and the reeds go back to bein' reeds."
       ]);
-      P("reeds", "endHyper", [
+      P2("reeds", "endHyper", [
         "%x tiny eggs, so many their belly's round and rattlin', and the reed-thing leaves them right on the edge, sobbin' to be let over.",
         "It seeds %n with %x eggs till they're swollen tight, and edges them the whole time, and leaves them there: full, round and denied.",
         "%x of them. %n's belly's big and lumpy with tiny eggs and their whole body's one long ache, and the reeds just sway.",
@@ -59364,27 +59828,27 @@ GOOD TO KNOW
         "It plants %x eggs in %n and keeps them on the edge so long they've forgotten what the other side feels like.",
         "%x tiny eggs, and %n's left full, round, edged and denied, pressin' their thighs together on the bank and whimperin'."
       ]);
-      P("ink", "grab", [
+      P2("ink", "grab", [
         "Somethin' black spurts out of the water and hits %n in the chest, warm and thick, and while they're lookin' down at it the arms come up and take them.",
         "The pond goes dark round %n's legs as if a cloud's passed over, and then the cloud has arms, and they're inky, and they're everywhere.",
         "A jet of black catches %n across the eyes, and they're blind and sputterin' and wrapped up in slick dark arms before they can wipe it away.",
         "The ink-spitter rises in a bloom of its own black, and it smells of the deep and of iron, and it pulls %n into the cloud with it.",
         "%n kneels to drink and the water's black, and the black reaches up, and it has suckers."
       ]);
-      P("ink", "take", [
+      P2("ink", "take", [
         "A black arm smeared with ink slides into %n's %h, and when it moves out it leaves them stained and shinin'.",
         "It pushes into %n's %h and squirts as it goes, and they're filled with warm ink a breath before they're filled with the rest of it.",
         "The ink-spitter takes %n's %h with an arm so black it looks like a hole in the water, and it's hot inside them.",
         "Ink runs out round the arm in %n's %h with every stroke and darkens the water, and %n can't see what's fuckin' them, only feel it.",
         "It fills %n's %h with one fat inky arm and marks them inside as thoroughly as out."
       ]);
-      P("ink", "sig", [
+      P2("ink", "sig", [
         "{t}It squirts ink over %n's tits and rubs it in with its suckers, round and round, till they're glossy black and achin'.",
         "{c}An arm wraps %n's cock and coats it in ink, strokin', and when they cum it comes out black-streaked and the thing seems very pleased.",
         "It paints %n with its arms like a brush, slow black strokes up their belly and down their thighs, and signs them across the chest.",
         "Inside the black cloud %n can't see their own hand. They can only feel the arms, and the thrusts, and the warm wet squirts landin' everywhere."
       ]);
-      P("ink", "swell", [
+      P2("ink", "swell", [
         "Dark glossy eggs come out of the black, slick with ink, and squeeze into %n one after another.",
         "The eggs are black as coal and warm as bathwater, and they slide up the arm into %n leavin' an inky trail.",
         "It lays in the dark, egg after inky egg, and %n can feel each one but can't see a thing.",
@@ -59392,14 +59856,14 @@ GOOD TO KNOW
         "Black eggs travel up the black arm like knots in a rope, and every knot ends up inside %n.",
         "The ink-spitter fills %n with its dark eggs and seals each one in with a warm squirt of black."
       ]);
-      P("ink", "end", [
+      P2("ink", "end", [
         "The ink-spitter fades into its own black cloud and leaves %n on the bank stained from head to toe, %x dark eggs in their %h.",
         "%x eggs, and %n's so inked they look painted in tar. The water clears. %n doesn't.",
         "It signs %n with one last squirt across the belly and sinks, and %n's left blackened and full, %x eggs heavier.",
         "%n crawls out of the black water inky to the eyebrows, with %x eggs in them and black handprints of suckers all over.",
         "%x dark eggs, and %n's ink-streaked everywhere, inside and out, and the pond goes clear like nothin' ever happened."
       ]);
-      P("ink", "endHyper", [
+      P2("ink", "endHyper", [
         "It lays %x black eggs in %n, till their belly's huge and streaked like a thundercloud, and leaves them sat in a puddle of its ink.",
         "%x eggs, dark and heavy, and %n's belly's round and black-smeared and so tight it shines.",
         "The ink-spitter fills %n with %x eggs and paints every inch of their swollen belly black, and sinks away into the dark.",
@@ -59408,27 +59872,27 @@ GOOD TO KNOW
         "%x eggs, and %n's a round black-painted thing on the bank, drippin' ink, belly heavin'.",
         "%x inky eggs, and %n's so stuffed and so stained they look like they've been dipped, belly first."
       ]);
-      P("warm", "grab", [
+      P2("warm", "grab", [
         "The water round %n gets warmer, and warmer, till it's like a bath somebody's run for them, and soft arms slide round their waist like a lover's.",
         "Steam curls off the spring, and somethin' in it rises slow, and holds out its arms, and %n walks into them without knowin' why.",
         "A warm current wraps %n's legs, and then it isn't a current, it's arms, soft and heavy and gentle, drawin' them in.",
         "%n dips a toe in the warm spring and somethin' kisses it. Then their ankle. Then their knee. Then they're in, and held.",
         "The warm one rises like a bubble in a pot, unhurried, and folds %n into itself, and it's like bein' wrapped in a hot towel."
       ]);
-      P("warm", "take", [
+      P2("warm", "take", [
         "It eases into %n's %h a fraction at a time, waitin' every time they tense, strokin' their belly till they soften again.",
         "A warm soft arm slides into %n's %h like it was made to fit there, and %n lets out a sigh they didn't know they were holdin'.",
         "It fills %n's %h slow and full and stays still a long moment, just holdin' them open, warm as a hearth.",
         "The warm one takes %n's %h so gently it's more like bein' held from the inside than bein' fucked.",
         "%n's %h opens round it in the warm water like a flower in the sun, and it slides home and sighs."
       ]);
-      P("warm", "sig", [
+      P2("warm", "sig", [
         "{t}Soft arms cup %n's tits and hold them, warm, strokin' the nipples with a slow thumb-like tip till %n's meltin'.",
         "{c}The warm one wraps %n's cock in somethin' soft and hot and holds it, barely movin', till they spill without meanin' to.",
         "It moves so slow inside %n it's like the tide, in and out, and each wave leaves them a little looser and a little happier.",
         "The warm one kisses %n's neck with a soft tip, and their shoulder, and the back of their ear, and keeps on fuckin' them sweet and slow."
       ]);
-      P("warm", "swell", [
+      P2("warm", "swell", [
         "Its eggs are warm as fresh bread and slide into %n without a fuss, one after another.",
         "Each egg comes slow and settles soft, warm against %n's insides like a hot water bottle on a cold night.",
         "It lays gentle, waitin' for %n to breathe out before each one, and every egg's a warm little weight.",
@@ -59436,14 +59900,14 @@ GOOD TO KNOW
         "Warm eggs slip into %n like stones off a sunny wall, and %n hums, full and sleepy.",
         "%n hardly notices the eggs comin'. They're warm, they're slow, and it holds them close for every one."
       ]);
-      P("warm", "end", [
+      P2("warm", "end", [
         "The warm one lays %x eggs in %n's %h and then just holds them, warm, for a long time, before it lets them float up to the bank.",
         "%x warm eggs, and %n comes out of the spring pink, loose and smilin' like they've had the best bath of their life.",
         "It sets %n on the warm stones by the spring with %x eggs in their %h and a last soft stroke of their hair, and sinks back under the steam.",
         "%n's lifted out %x eggs heavier, glowin', every muscle gone soft, and the warm one hums them a goodbye.",
         "%x eggs, warm as hearthstones, and %n's lyin' in the shallows half asleep, smilin', with the spring lappin' at them."
       ]);
-      P("warm", "endHyper", [
+      P2("warm", "endHyper", [
         "It lays %x warm eggs in %n, slow and patient, till their belly's round as a harvest moon, then holds them in the water till their shiverin' stops.",
         "%x eggs, and %n's belly's huge and warm and heavy, and the warm one carries them up the bank like somethin' precious.",
         "The warm one fills %n so slow they barely notice, %x eggs, till they're round and tight and dozin' in its arms.",
@@ -59452,27 +59916,27 @@ GOOD TO KNOW
         "%x eggs, and the warm one kept every one of them comin' gentle, and %n's huge and pink and blissed out on the bank.",
         "It packs %n full with %x warm eggs and wraps them up in its arms after, belly and all, a long time, just holdin'."
       ]);
-      P("twins", "grab", [
+      P2("twins", "grab", [
         "Two dark shapes come up out of the pond side by side, matchin' each other move for move, and reach for %n with the same arm at the same time.",
         "%n kicks free of one tentacle and kicks straight into another off a second creature, and the two of them share a look, somehow, and close in.",
         "There's a ripple on the left and a ripple on the right, and then there's an arm on each of %n's ankles, and they're pulled in two directions and into the middle.",
         "The twins surface together, one either side of %n, and wind their arms round them and round each other like a pair of hands clasped.",
         "Two of them. They take %n between them in the water like two dancers takin' a partner, and they don't let go."
       ]);
-      P("twins", "take", [
+      P2("twins", "take", [
         "Both twins reach for %n's %h at once, jostle, and one gets there first, and the other doesn't sulk, it finds another way in.",
         "One twin slides into %n's %h and the other presses in behind it, and the two of them start a rhythm with %n between.",
         "The twins take %n's %h in turns, a stroke each, as if they've agreed it, and %n's never empty for a heartbeat.",
         "A twin fills %n's %h, slow, while the other holds them still, and then they swap, and the second's thicker.",
         "The twins push in at once, one in %n's %h and one wherever's left, and they meet in the middle and rub."
       ]);
-      P("twins", "sig", [
+      P2("twins", "sig", [
         "{t}Each twin takes one of %n's tits and pulls it in a different rhythm, and %n's chest heaves tryin' to follow both.",
         "{c}The twins wrap %n's cock together, one arm each, and stroke it in opposite directions till they're howlin'.",
         "The twins toss %n back and forth between them in the water like a ball in a game, and every catch comes with a thrust.",
         "One twin fucks %n slow and the other fast, and %n's body can't decide which one to follow and comes from both."
       ]);
-      P("twins", "swell", [
+      P2("twins", "swell", [
         "Eggs come from both sides at once, two arms layin' into %n together, and their belly swells twice as quick.",
         "The twins take turns layin', one egg each, back and forth, and %n can feel which twin gave which.",
         "Both of them lay at once and it's a race, egg after egg from two directions, and %n's the finish line.",
@@ -59480,14 +59944,14 @@ GOOD TO KNOW
         "Two strings of eggs, one from each twin, and they meet inside %n and pack in tight together.",
         "One twin holds %n open while the other lays, then they trade places and do it again."
       ]);
-      P("twins", "end", [
+      P2("twins", "end", [
         "The twins let %n go together, the way they took them, and leave %x eggs in their %h, half each, and sink away side by side.",
         "%x eggs from the pair of them, and %n's left on the bank gapin', dazed and full, unsure which twin had them last.",
         "Both twins give %n's swollen belly a pat, %x eggs in it, and slide back under the water in step.",
         "%n's set on the grass by two sets of arms at once, %x eggs heavier, and the twins vanish like they were never there.",
         "%x eggs between them, and %n's still feelin' both of them, one on each side, long after they're gone."
       ]);
-      P("twins", "endHyper", [
+      P2("twins", "endHyper", [
         "With two of them layin', %n's belly's enormous before either of them stops, %x eggs, and the twins have to carry them out together.",
         "%x eggs from the twins, and %n's swollen huge and round, and they're still bickerin' over who laid the most.",
         "The twins fill %n with %x eggs from both sides till they're round as a barrel, and lift them onto the bank between them.",
@@ -59509,45 +59973,45 @@ GOOD TO KNOW
       ]);
     }
     {
-      const P = (kind, part, i, l) => {
+      const P2 = (kind, part, i, l) => {
         const T = ANTHRO_LINES[kind], pool = T && (i == null ? T[part] : T[part] && T[part][i]);
         poolMore(kind, part + (i == null ? "" : " " + i), pool, l);
       };
-      P("wolves", "beats", 0, [
+      P2("wolves", "beats", 0, [
         "%n hears a soft chuff of breath behind them in the lane, and another to the left, and another up on the bank. The wolf-men have been walkin' alongside them for a while.",
         "The den door's ajar and there's a warm, musky dark inside, and a voice in it says %n's name like it's been practisin'."
       ]);
-      P("wolves", "beats", 1, [
+      P2("wolves", "beats", 1, [
         "Two of them take an arm each, easy, grinnin', and the big grey one walks round %n slow, lookin' them over like a buyer at the sale ring.",
         "They nose and nip and herd %n into the middle of the den, bumpin' them with their shoulders, till the back of their knees hits the straw and they go down."
       ]);
-      P("wolves", "beats", 2, [
+      P2("wolves", "beats", 2, [
         "The grey one kneels behind %n, one clawed hand flat on their spine, and the others settle round in a ring to watch and wait their turn.",
         `"Tail up," the alpha says, and a pair of hands lifts %n's hips for him while he gets himself lined up, hot and heavy against them.`,
         "There's a growl from the alpha and the rest drop back on their haunches. He takes his time gettin' comfortable over %n's back."
       ]);
-      P("wolves", "in", 0, [
+      P2("wolves", "in", 0, [
         "{v}He drives into %n's pussy to the root and ruts hard, and %n feels the knot thicken against them with every stroke till it shoves through and locks.",
         "He's quick and he's mean about it, in the best way, ruttin' into %n's %h with short hard snaps of his hips until the knot catches and ties them tight.",
         "The alpha buries himself in %n's %h and holds there, growlin' low, as the knot swells and swells inside them and they feel themselves locked fast to him."
       ]);
-      P("wolves", "in", 1, [
+      P2("wolves", "in", 1, [
         "A wolf kneels at %n's head and lifts their chin with two claws, and they open their mouth for him, and he's in, and the alpha ruts them forward onto him.",
         "Hands everywhere: one in their hair, one on each tit, a cock rubbin' hot along their cheek, and the alpha's knot holdin' them still for all of it.",
         "The pack can't keep their hands off. While %n's tied, they're stroked, licked, groped and kissed by whoever can reach."
       ]);
-      P("wolves", "in", 2, [
+      P2("wolves", "in", 2, [
         "The next wolf noses the last one's load as it runs out of %n, grins, and mounts up into the mess of it.",
         "A knot slips loose with a wet pop and the next wolf's in before %n's %h has even started to close, and his knot's bigger.",
         "They go down the pack like it's a chore list, one after the other, every one of them knottin' %n's %h and holdin' them tied.",
         "The third wolf ruts slow, takin' his time, enjoyin' how sloppy and full %n is already, and ties them so tight they whimper."
       ]);
-      P("wolves", "in", 3, [
+      P2("wolves", "in", 3, [
         "The den's hot with breath and steam, and %n's lyin' in a puddle of wolf seed with yet another weight across their back.",
         "Even the ones who've had a turn come back round for another, and the alpha lets them, because %n's takin' it so well.",
         "By the end %n's belly sticks out round and hard with knotted loads, and every new tie squeezes a hot gush out round its edges."
       ]);
-      P("wolves", "over", 0, [
+      P2("wolves", "over", 0, [
         "They take turns rubbin' off between %n's squeezed-together thighs, knots bumpin' against them, teeth in their scruff, growlin'.",
         "With no way in, the pack paints %n instead, one after another: over their back, their thighs, their bum, their hair.",
         "The alpha grinds his knot against %n's thighs till it pulses, and then pins them down while the next one does the same.",
@@ -59570,31 +60034,31 @@ GOOD TO KNOW
           "The alpha lies down nose to nose with %n while the others take their turns, and licks their face whenever they whimper."
         ]
       );
-      P("stallion", "beats", 0, [
+      P2("stallion", "beats", 0, [
         "The stallion's stall smells of saddle soap and horse and hot breath, and when %n leans in to see, the dark at the back of it stands up on two legs.",
         "%n's leadin' the black horse in from the paddock, they think, until the lead rope goes slack and the horse turns round on two hooves and smiles at them."
       ]);
-      P("stallion", "beats", 1, [
+      P2("stallion", "beats", 1, [
         "He tips %n over a saddle on its stand and buckles the girth round their waist, like he's tackin' up, and pats their rump.",
         `"Stand," he says again, softer, and runs a huge hand down the back of %n's thigh, and their knees go weak and spread on their own.`
       ]);
-      P("stallion", "beats", 2, [
+      P2("stallion", "beats", 2, [
         "He lifts it with one hand and lays it along %n's spine so they can feel the weight of it, heavy as a fence rail, and the heat.",
         "When he presses the flat of the flare against them it's wider than their palm, and %n can feel their own pulse thuddin' against it."
       ]);
-      P("stallion", "in", 0, [
+      P2("stallion", "in", 0, [
         "He nickers, low, encouragin', and keeps up the pressure, and %n's %h opens round the flare with a long helpless groan."
       ]);
-      P("stallion", "in", 1, [
+      P2("stallion", "in", 1, [
         "%n's belly swells out with the shape of him, a long hard ridge under the skin, and he lays a hand on it as if to feel himself.",
         "He bottoms out somewhere deep and still there's a hand's width of him outside, and he grinds there, slow, and %n sobs.",
         "They're stuffed so full of stallion that breathin' in makes them feel every inch, and breathin' out makes him slip deeper."
       ]);
-      P("stallion", "in", 2, [
+      P2("stallion", "in", 2, [
         "His stall shakes. Tack rattles on its hooks. He ruts %n so deep and so long that they're liftin' off the floor on every stroke and droppin' back on every draw.",
         "He snorts hot down %n's back and goes faster, and the flare swells inside them till they feel it like a fist openin'."
       ]);
-      P("stallion", "over", 0, [
+      P2("stallion", "over", 0, [
         "He ruts the whole heavy length of himself along %n's back, slow, and the flare bumps the nape of their neck on every stroke.",
         "Nothin' fits, so he lays it between %n's thighs and lets them hold it there, squeezed, while he works himself back and forth.",
         "He presses %n's thighs together round himself and ruts, and the flare pushes out past their knees on every stroke.",
@@ -59617,30 +60081,30 @@ GOOD TO KNOW
           '"Good mare," he rumbles, and pats their flank, and %n moans like one.'
         ]
       );
-      P("bull", "beats", 0, [
+      P2("bull", "beats", 0, [
         `A brass bell rings over the milk-room door when %n steps through it, and somewhere behind the stalls a deep voice says, "That'll be the new one."`,
         "%n puts their head through the gap in the fence to reach a dropped glove, and the gap closes round their neck with a clank."
       ]);
-      P("bull", "beats", 1, [
+      P2("bull", "beats", 1, [
         `He sets his stool down behind %n, sits, and spits on his palms. "Right," he says. "Let's have a look at your yield."`,
         "The bull-man is wide as a hay wagon and slow as a summer afternoon, and he scratches the curl of hair between his horns while he looks %n over."
       ]);
-      P("bull", "beats", 2, [
+      P2("bull", "beats", 2, [
         "He finds %n's rhythm before they do: a long firm pull, a pause, a long firm pull. Their whole chest throbs in time with his hands."
       ]);
-      P("bull", "in", 0, [
+      P2("bull", "in", 0, [
         "He drops his great weight over %n's back without a word and sinks into their %h, thick as his own wrist, and goes back to his milkin'."
       ]);
-      P("bull", "in", 1, [
+      P2("bull", "in", 1, [
         "He pushes in to the root and stays, his balls restin' heavy against %n, and milks them slow while they get used to the size of him.",
         "His balls are as heavy as a pair of full pails and they swing against %n on every thrust, slap, slap, while the milk hisses into the bucket.",
         `"Stand quiet," he rumbles, and pushes deep, and holds, and %n's let-down comes in a rush that rings the pail.`
       ]);
-      P("bull", "in", 2, [
+      P2("bull", "in", 2, [
         "The pail's near full and he's swappin' hands, and %n's bein' rocked against the bars in long heavy strokes, bawlin' and drippin' at both ends.",
         "His breath steams on %n's back in the cold barn, and he grunts every time he bottoms out, and every grunt squeezes a jet into the pail."
       ]);
-      P("bull", "over", 0, [
+      P2("bull", "over", 0, [
         "He grinds the whole thick length of himself along the cleft of %n's backside while he strips them, slow and patient, like it's all part of the milkin'.",
         `"Shut tight, are you?" He chuckles, and ruts between %n's thighs instead, the stanchion rattlin', the pail ringin'.`,
         "He strokes himself with one hand and strips %n with the other in the same slow rhythm, and he doesn't miss a pull either side.",
@@ -59663,43 +60127,43 @@ GOOD TO KNOW
           "The bars rattle, the stool creaks, and the bull-man's grunts get deeper and closer together."
         ]
       );
-      P("warren", "beats", 0, [
+      P2("warren", "beats", 0, [
         "%n sits down on a soft mound in the meadow for a rest, and the mound sighs, and opens, and they drop through it into a burrow full of whiskers.",
         "A hole opens in the haystack right where %n's leanin', and a dozen soft hands pull them backwards into the dark, gigglin'."
       ]);
-      P("warren", "beats", 1, [
+      P2("warren", "beats", 1, [
         "Paws tug at %n's clothes from every side, quick and nimble, and in a few seconds they're bare and bein' passed hand to hand toward the middle of the burrow.",
         "A big grey buck with a scar across his nose looks %n up and down and thumps his foot, and the whole warren cheers."
       ]);
-      P("warren", "beats", 2, [
+      P2("warren", "beats", 2, [
         `A doe pats a soft mossy spot on the burrow floor. "Here, love. Lie back. They'll come to you."`,
         "The bucks have started a tally on the earth wall with a stick, and they're already arguin' over the marks.",
         "%n's laid out on a bed of hay and clover, and the line of bucks stretches back down the tunnel further than they can see.",
         `"Line up, line up," a doe calls, clappin' her hands, and the bucks scramble into somethin' like a queue.`
       ]);
-      P("warren", "in", 0, [
+      P2("warren", "in", 0, [
         "The first buck's so quick %n hardly knows he was there till he's hopped off, squeakin', and the warm spill of him's runnin' out.",
         "A buck jumps on, ruts like a woodpecker, freezes, squeaks, and tumbles off sideways, grinnin', and the next one's already there.",
         "{v}A buck slides into %n's pussy and goes so fast it buzzes, and it's over in a heartbeat, and the next one's pushin' into his mess.",
         "{nv}A buck mounts %n's ass and ruts so fast it hums, and before %n can gasp he's done, and there's another in line."
       ]);
-      P("warren", "in", 1, [
+      P2("warren", "in", 1, [
         "Two bucks try to mount at once, tumble into a heap, and the does laugh and sort them out while a third slips in past both of them.",
         "Every buck that finishes gets a pat and a carrot from the does, and goes to the back of the queue to wait.",
         "{t}A buck nibbles %n's nipple while he ruts them, quick little nips, and another's got the other one in his mouth."
       ]);
-      P("warren", "in", 2, [
+      P2("warren", "in", 2, [
         "It's a blur of fur and squeakin' and wet little thrusts, one after another, and %n's %h is sloppy and gapin' and still bein' filled.",
         "The does change the clover under %n twice. It keeps gettin' soaked.",
         "By the twentieth buck %n can't tell where one load ends and the next begins. It's just warm, and wet, and more.",
         "Somebody's started a song down the tunnel, and the bucks are hoppin' on in time to it."
       ]);
-      P("warren", "in", 3, [
+      P2("warren", "in", 3, [
         "%n's belly is round and full and gurglin', and the does rub it and coo, and the bucks don't slow down.",
         "Some of the bucks have fallen asleep in heaps along the walls, and the ones who haven't are linin' up again.",
         "A doe props %n's hips up on a cushion of moss so it'll all stay in, and waves the next one forward."
       ]);
-      P("warren", "over", 0, [
+      P2("warren", "over", 0, [
         "They line up anyway and hump %n's thighs and belly one after another, quick as a heartbeat each, squeakin' happily.",
         "A buck at every limb and two at the hips, all ruttin' against whatever they can find, and %n's slick and sticky in a minute.",
         "The does hold %n's thighs together for the bucks to rut between, and keep count, and lose count.",
@@ -59722,41 +60186,41 @@ GOOD TO KNOW
           "A doe pats %n's swollen belly and says it'll be a big litter, and the bucks cheer."
         ]
       );
-      P("boar", "beats", 0, [
+      P2("boar", "beats", 0, [
         "There's a lovely ripe windfall apple by the sty gate. %n bends for it. The gate swings in, and so do they, face first into the warm muck.",
         "%n leans on the sty wall to watch the pigs, and the wall's mud, and it gives, and they slide on their bum right into the wallow beside somethin' enormous and bristly."
       ]);
-      P("boar", "beats", 1, [
+      P2("boar", "beats", 1, [
         `He sits up out of the muck like a hill gettin' up, mud slidin' off his shoulders, tusks yellow and grin wide. "Come to visit, have you?"`,
         `"Messy little thing," the boar-man says fondly, and rubs a big handful of mud into %n's hair like he's givin' them a wash.`
       ]);
-      P("boar", "beats", 2, [
+      P2("boar", "beats", 2, [
         "He settles his belly on %n's back like a warm sack of grain and noses their hair out of the way, snortin' happily.",
         "The boar shoves %n's knees apart with his own and sinks them deeper into the wallow, belly first, and climbs on.",
         '"Stay low," he grunts, and keeps them low, his whole weight on them, warm and heavy and bristly.'
       ]);
-      P("boar", "in", 0, [
+      P2("boar", "in", 0, [
         "It corkscrews into %n's %h slow, turn by turn, and they can feel it windin' deeper and deeper till it catches somewhere and won't come out.",
         "He screws himself into %n like a farmer augerin' a fence post, twist by twist, and grunts happy when it locks.",
         "The twisted tip of him searches about inside %n's %h, pokin', till it finds the spot it wants and locks there."
       ]);
-      P("boar", "in", 1, [
+      P2("boar", "in", 1, [
         "He settles in with a long contented groan and the mud squelches up round %n's chest, warm and thick.",
         "The lean one comes round and squats in the mud by %n's face and strokes their hair, waitin' his turn, tusks shinin'.",
         "The boar grunts in %n's ear, a low happy rumble, and the tip of him gives a twitch deep inside them and starts to pump."
       ]);
-      P("boar", "in", 2, [
+      P2("boar", "in", 2, [
         "It goes on so long the mud starts to dry on %n's back. Gush. Gush. Gush. The boar's barely breathin' hard.",
         "%n's belly swells under them, pressin' into the mud, rounder by the minute, and he doesn't move an inch.",
         `A sow-woman leans on the rail with her chin on her hands. "He'll be a while yet, love," she says. "Get comfy."`,
         "He empties into %n like a barrel tipped into a trough, steady and endless, and they groan into the wallow."
       ]);
-      P("boar", "in", 3, [
+      P2("boar", "in", 3, [
         "The lean boar takes his turn at last and screws himself in just as deep, and the whole slow fillin' starts over.",
         "%n's so full they can feel it slosh when the boar shifts, and he shifts on purpose, just to hear them moan.",
         "Mud to the eyebrows, belly draggin', locked to a hog that doesn't know the meanin' of done. %n stops countin' minutes."
       ]);
-      P("boar", "over", 0, [
+      P2("boar", "over", 0, [
         "He grinds his twisted length along %n's mud-slick backside, slow and heavy, gruntin' in their ear, pinnin' them down in the muck.",
         "He ruts between %n's thighs in the wallow, mud squelchin', and spends himself over their back in a long hot gush.",
         "The boar's twisted cock slides between %n's bum cheeks, back and forth, slick with mud, and he grunts like it's the best thing ever.",
@@ -59779,30 +60243,30 @@ GOOD TO KNOW
           "His tusks rest on %n's shoulder, cool and smooth, and his breath is hot and smells of windfall apples."
         ]
       );
-      P("toms", "beats", 0, [
+      P2("toms", "beats", 0, [
         "%n climbs the loft ladder for a bale and comes eye to eye with a tomcat-man lyin' along the top rung, chin on his arms, grinnin'.",
         "A ball of twine rolls out of the hayloft and stops at %n's feet. They pick it up. Two pairs of green eyes light up in the dark above."
       ]);
-      P("toms", "beats", 1, [
+      P2("toms", "beats", 1, [
         "The orange tom stretches long and lazy on a hay bale, claws out, then in, then out, watchin' %n with half-closed eyes.",
         "They purr, both of them, and it fills the loft, and %n's feet carry them toward the sound without askin'."
       ]);
-      P("toms", "beats", 2, [
+      P2("toms", "beats", 2, [
         "The grey tom drapes himself along %n's back, warm and heavy, and closes his teeth on the back of their neck, and they freeze.",
         `"Hips up, mouse," the orange one purrs, and taps the small of %n's back with one claw, and up they go.`
       ]);
-      P("toms", "in", 0, [
+      P2("toms", "in", 0, [
         "He slips in smooth and quick and stops, and %n holds their breath, knowin' what's comin', and he draws back slow, and every barb catches."
       ]);
-      P("toms", "in", 1, [
+      P2("toms", "in", 1, [
         "{t}The grey tom kneads %n's tits with both hands, claws pricklin', while the orange one rakes them slow from behind.",
         "%n's yowlin' like a queen on the roof now, and the toms purr louder every time they do it."
       ]);
-      P("toms", "in", 2, [
+      P2("toms", "in", 2, [
         "The heat the barbs leave behind is crawlin' all through %n now, and they're pushin' back onto each tom before he's even asked.",
         "They take %n turn and turn about, never lettin' them cool off, and every backstroke makes them scream and beg in the same breath."
       ]);
-      P("toms", "over", 0, [
+      P2("toms", "over", 0, [
         "The toms rub their cheeks on %n, then everything else, ruttin' between their thighs and purrin' like engines.",
         "No way in, so the toms settle for markin' every inch of %n with their scent and their seed, slow and thorough as cats washin'.",
         "The orange tom ruts against %n's bum while the grey one licks their face with that rasp of a tongue, and they're both purrin'.",
@@ -59825,30 +60289,30 @@ GOOD TO KNOW
           "A pigeon flaps off the beam, startled by %n's yowlin', and the toms don't even look up."
         ]
       );
-      P("drake", "beats", 0, [
+      P2("drake", "beats", 0, [
         "The hayloft's full of a warm glow like a banked fire, and when %n climbs up to see, the glow has scales and is lookin' straight at them.",
         "%n reaches for a gold coin glintin' in a crack in the barn wall, and a scaled hand closes round theirs from the other side."
       ]);
-      P("drake", "beats", 1, [
+      P2("drake", "beats", 1, [
         "The drake rises up out of his hoard with coins slidin' off his scales like water, and his eyes are molten and pleased.",
         `"You've been eyein' my hoard," the drake says, smoke curlin' from his smile. "Fair's fair. I'll be eyein' you."`
       ]);
-      P("drake", "beats", 2, [
+      P2("drake", "beats", 2, [
         "He lays %n on a bed of gold coins and silk, warm from his own body, and runs one claw from their throat to their thigh, slow.",
         "He breathes warm across %n's thighs until they fall open, and murmurs somethin' in a language like a fire cracklin'."
       ]);
-      P("drake", "in", 0, [
+      P2("drake", "in", 0, [
         "The ridges on him are smooth as polished horn and hot as stones in a fire, and each one sinks into %n's %h with a jolt and a gasp."
       ]);
-      P("drake", "in", 1, [
+      P2("drake", "in", 1, [
         "He wraps his tail round %n's thigh and lifts it, so he can go deeper, and every ridge drags in and out of their %h in a slow hot rhythm.",
         "Smoke curls from his nostrils across %n's face, warm and smellin' of cedar, and he ruts slow, enjoyin' every jolt."
       ]);
-      P("drake", "in", 2, [
+      P2("drake", "in", 2, [
         "He mantles his wings over %n like a tent of warm leather, and in the dark under them they feel the first egg start to move.",
         '"Take them," he rumbles, "and keep them warm for me," and the root of him swells as the clutch starts.'
       ]);
-      P("drake", "over", 0, [
+      P2("drake", "over", 0, [
         "He ruts his ridged length along %n's thighs, each ridge bumpin' over their skin, hot as a poker, his tail coiled tight round their waist.",
         "Nothin' opens for him, so the drake grinds against %n's belly in his nest, slow and scaldin', hummin' like a kettle.",
         "He presses %n's thighs together with his tail and ruts through them, every ridge rubbin', smoke curlin' from his grin.",
@@ -59871,30 +60335,30 @@ GOOD TO KNOW
           "The eggs are comin' one after another now, and the drake purrs like a banked fire at every one."
         ]
       );
-      P("naga", "beats", 0, [
+      P2("naga", "beats", 0, [
         "The feed room's warm and quiet and smells of grain, and somethin' long and cool is draped along the top of every sack.",
         "%n reaches into the oat bin for a scoop, and the oats shift, and a smooth cool coil rises out of them and wraps their arm."
       ]);
-      P("naga", "in", 0, [
+      P2("naga", "in", 0, [
         "She slides both of herself into %n together, smooth and cool and tapered, and gives a long pleased hiss as they stretch round her."
       ]);
-      P("naga", "beats", 1, [
+      P2("naga", "beats", 1, [
         "She's beautiful and enormous, patterned green and gold, and her eyes are kind and very, very hungry.",
         `"Shh," the naga says, windin' a coil round %n's waist and another round their chest, "you're warm, and I'm cold, and this'll fix both."`
       ]);
-      P("naga", "beats", 2, [
+      P2("naga", "beats", 2, [
         "Her tail tip slides between %n's knees and parts them, gentle, and two slick heads nudge up from between her scales.",
         "She squeezes, all over, slow, and %n's whole body goes soft in her coils, and she smiles and lines herself up."
       ]);
-      P("naga", "in", 1, [
+      P2("naga", "in", 1, [
         "{t}A coil slides up between %n's tits and squeezes them together while both of her slide in and out below.",
         "She ripples, and both of her inside %n ripple with her, a slow rollin' wave that %n feels from the inside out."
       ]);
-      P("naga", "in", 2, [
+      P2("naga", "in", 2, [
         "Her coils tighten in a slow wave from %n's ankles to their ribs, and both of her push deeper at the top of every wave.",
         "She hums against %n's neck, low and rich, and the hum goes down through her and into them, both ends."
       ]);
-      P("naga", "over", 0, [
+      P2("naga", "over", 0, [
         "She threads both her cocks between %n's thighs and squeezes the coils, so they're stroked along her whole length at once.",
         "Nothin' opens, so the naga coils %n tight and rubs both of herself along their belly, slow, slick, cool.",
         "She wraps %n up to the chin and ripples, and both of her slide back and forth in the soft crease of their thighs.",
@@ -59917,31 +60381,31 @@ GOOD TO KNOW
           '"Warm," she sighs, "so warm," and wraps another coil round them for the pleasure of it.'
         ]
       );
-      P("kennel", "beats", 0, [
+      P2("kennel", "beats", 0, [
         "%n hears a low, friendly rumble from the big kennel, and bends to look in, and a big hand with a leather collar in it comes out to meet them.",
         "The kennel's been left open with a fresh blanket inside and a biscuit on it. %n crawls in after the biscuit. The door's on a spring."
       ]);
-      P("kennel", "beats", 1, [
+      P2("kennel", "beats", 1, [
         `He leans in close and breathes %n in, long and slow, and his tail starts to thump the boards. "Oh, you'll do. You'll do fine."`,
         'He settles back on his heels and pats the blanket in front of him. "Come on. Good. Closer."'
       ]);
-      P("kennel", "beats", 2, [
+      P2("kennel", "beats", 2, [
         `He takes hold of %n's hips in two big soft hands and sets them just so, and pats their rump. "Stay."`,
         `"Easy," he rumbles, and licks the back of %n's neck, slow and warm, and they go limp.`
       ]);
-      P("kennel", "in", 0, [
+      P2("kennel", "in", 0, [
         "He rocks into %n's %h, patient, workin' the knot against them in slow circles, till they're stretched and gaspin' and it slips inside."
       ]);
-      P("kennel", "in", 1, [
+      P2("kennel", "in", 1, [
         "The knot sits snug inside %n, throbbin', and the mastiff pants softly against their neck, perfectly content to wait.",
         '"There," he rumbles, "see? Not so bad," and pulses another warm spurt deep into them.',
         "He rocks gently, testin' the tie, and %n gasps at the tug of it, and he chuckles and does it again."
       ]);
-      P("kennel", "in", 2, [
+      P2("kennel", "in", 2, [
         'When the knot slips free he waits, patient, while %n catches their breath. Then he pats the blanket. "Again."',
         "The third time %n pushes back onto the knot all by themselves, and the mastiff thumps his tail against the kennel wall, delighted."
       ]);
-      P("kennel", "over", 0, [
+      P2("kennel", "over", 0, [
         "He grinds his knot against %n's thighs, patient as anything, until it swells and throbs and he spills on the blanket.",
         "No way in, so he ruts between %n's thighs, slow and heavy, knot pressin' against them from outside like a promise.",
         "He holds %n's thighs together with one big hand and works himself through them, pantin', tongue lollin'.",
@@ -59964,31 +60428,31 @@ GOOD TO KNOW
           "He shifts, and the tie tugs, and %n gasps, and he does it again, very slowly, because he likes the sound."
         ]
       );
-      P("hive", "beats", 0, [
+      P2("hive", "beats", 0, [
         "%n stops to watch the bees in the clover, and the bees stop to watch %n, and then a big soft drone takes their hand and leads them off.",
         "A drone with a tiny gold crown on its antenna waits at the orchard gate with a cup of honey, and offers it to %n with a bow."
       ]);
-      P("hive", "beats", 1, [
+      P2("hive", "beats", 1, [
         "She rises from her throne of comb with a soft buzz of folded wings, and four arms open for %n like she's been waitin' all day.",
         `"Little guest," she hums, and two hands take %n's hands and two more take their waist, and she draws them in.`
       ]);
-      P("hive", "beats", 2, [
+      P2("hive", "beats", 2, [
         "She feeds %n a drop of royal jelly from her fingertip, and it's like swallowin' summer, and their knees fold.",
         "The drones lay %n back on a cushion of warm wax, and the queen leans over them, smilin', honey on her lips."
       ]);
-      P("hive", "in", 0, [
+      P2("hive", "in", 0, [
         "Her ovipositor slides into %n's %h slick and slow, warm with honey, and keeps goin' until they can feel it nudgin' somewhere deep."
       ]);
-      P("hive", "in", 1, [
+      P2("hive", "in", 1, [
         "Each egg's a soft round stretch and a warm little settle, and the queen hums and counts them in her own language.",
         "The drones fan their wings to keep %n cool while the queen lays, and every egg goes in with a sticky sweet sigh.",
         "{t}A drone drips honey on %n's tits and licks it off while the queen lays, slow and tidy as a bee at a flower."
       ]);
-      P("hive", "in", 2, [
+      P2("hive", "in", 2, [
         "%n's so drunk on royal jelly the eggs feel like warm honey bein' poured into them, slow and endless and lovely.",
         "The queen strokes %n's swellin' belly with two hands and holds their hands with the other two, and lays and lays."
       ]);
-      P("hive", "over", 0, [
+      P2("hive", "over", 0, [
         "She lays her eggs in a cell of warm wax beside %n instead, and has the drones paint %n with honey from head to toe while she does.",
         "No way in, so the queen kisses %n till they're dizzy and strokes them with all four hands, and the drones lick the honey off.",
         "The drones drizzle honey over %n in slow gold ribbons while the queen strokes every sticky inch of them.",
@@ -60011,32 +60475,32 @@ GOOD TO KNOW
           "Two drones hold a cup of honey to %n's lips and they drink, and it runs down their chin, and the queen kisses it off."
         ]
       );
-      P("goat", "beats", 0, [
+      P2("goat", "beats", 0, [
         "%n leans on the goat-pen fence and it bleats at them. The fence doesn't bleat. The billy leanin' on the other side of it does.",
         "There's a hand-written sign on the goat post: KNEEL HERE. %n's still readin' it when a horn hooks the back of their knee."
       ]);
-      P("goat", "beats", 1, [
+      P2("goat", "beats", 1, [
         `He chews a long stalk of hay, slow, yellow eyes on %n, and spits it out. "Right. You'll do. Knees."`,
         "The billy smells like a hot afternoon in a buck pen, and he's grinnin' like he knows exactly what that does to people."
       ]);
-      P("goat", "beats", 2, [
+      P2("goat", "beats", 2, [
         `He grabs both of %n's ears like handlebars and steers their face where he wants it. "Say aah."`,
         '"Mouth open, eyes up," he says, and slaps his thin pink cock against their cheek, twice, for luck.'
       ]);
-      P("goat", "in", 0, [
+      P2("goat", "in", 0, [
         "He's in %n's %h in a blink and humpin' like the fence is on fire, bleatin' happily with every jab.",
         "{v}He spins %n round, has a quick go at their pussy just to see, bleats, and spins them back to their mouth because he likes that better."
       ]);
-      P("goat", "in", 1, [
+      P2("goat", "in", 1, [
         "He grabs a horn-hold on %n's hair and jabs deep and quick, so the buck stink of his belly hits them every time their nose bumps it.",
         "He holds %n's head still with both hands and jabs, quick and deep, and his beard swings in their eyes every stroke.",
         "%n's nose is buried in his wiry belly fur, and the buck stink of him fills every breath, and he won't let them pull back."
       ]);
-      P("goat", "in", 2, [
+      P2("goat", "in", 2, [
         "He's bleatin' louder and louder, tail goin' like a flag, and %n can't breathe for laughin' and gaggin' at once.",
         `"Ohh, that's the stuff," he wheezes, "that's a proper nanny," and goes faster.`
       ]);
-      P("goat", "over", 0, [
+      P2("goat", "over", 0, [
         "He rubs his thin hot cock all over %n's face, cheeks and lips and eyelids, bleatin', without ever lettin' them take it.",
         "No mouth to use, so he ruts against %n's cheek and neck and hair, quick and greedy, and paints them when he's done.",
         "He grinds against %n's lips and won't let them open, laughin', till he spurts across their nose.",
@@ -60059,31 +60523,31 @@ GOOD TO KNOW
           "Two of the nannies lean on the fence to watch and shake their heads at him, and he winks at them."
         ]
       );
-      P("sow", "beats", 0, [
+      P2("sow", "beats", 0, [
         '"Come here, you." The voice is warm and huge and smells of fresh milk, and a pair of soft arms gather %n up before they can say no.',
         `The farrowin' shed door opens and a vast pink sow-woman fills it, wipin' her hands on her apron. "There you are. You look done in. Come and sit."`
       ]);
-      P("sow", "beats", 1, [
+      P2("sow", "beats", 1, [
         "She settles into her big chair and arranges %n across her soft lap, and it's like sinkin' into a feather bed in front of the stove.",
         `"Look at you, all tired out," she says, and tucks %n against her huge soft front like she's done it a hundred times.`
       ]);
-      P("sow", "beats", 2, [
+      P2("sow", "beats", 2, [
         `She unbuttons her apron bib with one hand and draws %n's head down to a fat warm teat. "There. Have a drink, love."`,
         `"Go on," she says, warm as an oven, and presses a drippin' teat to %n's lips until they open.`
       ]);
-      P("sow", "in", 0, [
+      P2("sow", "in", 0, [
         "%n drinks, and it's sweet and thick and heavy, and their limbs go warm and slow, and somethin' fat and blunt rises up hot against them from under her apron.",
         "By the time %n's belly's warm with her milk, their legs have gone soft, and she's liftin' her apron with a slow wicked smile."
       ]);
-      P("sow", "in", 1, [
+      P2("sow", "in", 1, [
         "She rocks, slow and deep, and every rock settles %n further down on her, and every swallow makes them softer round her.",
         "%n's suckin' greedy now, milk runnin' down their chin, and she's grindin' up into them slow as a churn."
       ]);
-      P("sow", "in", 2, [
+      P2("sow", "in", 2, [
         '"Take your time, love," she says, and she means the milk, and she means the rest of it too, and she rocks.',
         "She lifts %n by the hips and settles them back down on her, fat and slow and deep, and the chair creaks in time."
       ]);
-      P("sow", "over", 0, [
+      P2("sow", "over", 0, [
         "%n nurses on her, drowsy, while she rubs herself slow and fat against their thigh under the apron, sighin'.",
         "No way in, so she lets %n drink and drink, and grinds against them under her apron, slow and warm, till she spills.",
         "She rocks %n in her lap, feedin' them, and ruts slow against the back of their thighs, hummin' an old milkin' song.",
@@ -68633,6 +69097,11 @@ GOOD TO KNOW
       if (was && was !== d) droneEndJob(was, true);
       D.set(mn, d);
       if (was === d) return;
+      try {
+        dpShiftStart(d);
+      } catch (e) {
+        warn("drone path:", e);
+      }
       if (was) {
         audit(mn, "DRONE_KIND", was.type + " > " + type);
         log("Drone reassigned: " + droneLabel(d) + ", now a " + DRONE_TYPES[type].label);
@@ -68700,6 +69169,11 @@ GOOD TO KNOW
       } catch (e) {
         warn("lesson end:", e);
       }
+      try {
+        dpJobEnded(d, j);
+      } catch (e) {
+        warn("drone path end:", e);
+      }
       if (!quiet) droneBusy(d.mn, false);
       else if (hasCompanion(d.mn)) droneBusy(d.mn, false);
     }
@@ -68744,6 +69218,19 @@ GOOD TO KNOW
       if (!j) return;
       if (j.kind === "train") {
         trainStep(d);
+        return;
+      }
+      if (j.kind === "inspect") {
+        inspectStep(d);
+        return;
+      }
+      if (j.kind === "correct") {
+        correctStep(d);
+        return;
+      }
+      if (j.kind === "correcting") {
+        const t = dronesNow().get(j.t);
+        if (!t || !t.job || t.job.kind !== "correct" || now - j.at > 15 * 6e4) droneEndJob(d, true);
         return;
       }
       if (WORK_KINDS.has(j.kind)) {
@@ -68851,6 +69338,11 @@ GOOD TO KNOW
         } catch (e) {
           warn("drone shift:", e);
         }
+        try {
+          dpTick(d);
+        } catch (e) {
+          warn("drone path:", e);
+        }
         if (!onMap(d.mn) || !inRoom()) continue;
         if (d.job) {
           try {
@@ -68893,7 +69385,7 @@ GOOD TO KNOW
     function dronesCommand(sender, R) {
       const D = [...dronesNow().values()].filter((d) => charFor(d.mn));
       if (!D.length) return R("\u{1F916} No drones on shift right now. Anybody can clock in from their Companion: Settings \u203A \u{1F916} Drone duty.");
-      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : d.cased ? ", on display in its " + (caseShownBy(d.mn) === "jar" ? "jar" : "case") + " (?drone look)" : "") + (d.x && d.x.free ? ", free use (?drone use)" : "")).join("\n"));
+      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + RANKS[dpRank(d.mn, d.type)] + ", " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t), inspect: "bein' inspected", correct: "bein' corrected", correcting: "correctin' " + plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : d.cased ? ", on display in its " + (caseShownBy(d.mn) === "jar" ? "jar" : "case") + " (?drone look)" : "") + (d.x && d.x.free ? ", free use (?drone use)" : "")).join("\n"));
     }
     function canReleaseDrone(sender, t) {
       if (isProprietor(sender)) return true;
@@ -68927,7 +69419,10 @@ GOOD TO KNOW
       if (/^(look|placard|read)$/i.test(a[0] || "")) return nuggetLook(sender, a.slice(1), R);
       if (/^(assign|reassign|kind|make)$/i.test(a[0] || "")) return droneAssignCmd(sender, a.slice(1), R);
       if (/^use$/i.test(a[0] || "")) return droneUseCmd(sender, a.slice(1), R);
-      R("\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. Assign and release are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.");
+      if (/^inspect(ion)?$/i.test(a[0] || "")) return droneInspectCmd(sender, a.slice(1), R);
+      if (/^correct(ion)?$/i.test(a[0] || "")) return droneCorrectCmd(sender, a.slice(1), R);
+      if (/^(rank|ranks|path|file)$/i.test(a[0] || "")) return droneRankCmd(sender, a.slice(1), R);
+      R("\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. ?drone rank [who]: a drone's rank and protocols. ?drone inspect <who or unit>: run it through its protocols. ?drone correct <who or unit> [count] [trainer]: it presents and counts every stroke. Assign, release, inspect and correct are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.");
     }
     addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
     addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });
@@ -69336,16 +69831,16 @@ GOOD TO KNOW
       const T0 = trainOf(mn), r = rec(mn);
       const suggest = pathForSpecies(speciesKeyOf(String((r || {}).species || "")));
       if (!T0 || !T0.path || !PATHS[T0.path]) return { path: "", suggest, paths: PATH_KEYS.map((k) => ({ k, label: PATHS[k].label, icon: PATHS[k].icon })) };
-      const path = T0.path, P = PATHS[path], pr = pathRec(T0, path), g = trainGates(mn), score = trainScore(mn, path), rank = shownRank(score, g, pr.best || 0);
+      const path = T0.path, P2 = PATHS[path], pr = pathRec(T0, path), g = trainGates(mn), score = trainScore(mn, path), rank = shownRank(score, g, pr.best || 0);
       const m = T0.manners || {};
       return {
         path,
-        label: P.label,
-        icon: P.icon,
+        label: P2.label,
+        icon: P2.icon,
         rank,
-        rankName: P.ranks[rank],
+        rankName: P2.ranks[rank],
         next: nextNeed(score, g, rank),
-        nextName: P.ranks[rank + 1] || "",
+        nextName: P2.ranks[rank + 1] || "",
         score: Math.floor(score),
         cap: capFor(g.hypno, g.tier),
         lessons: pr.lessons || 0,
@@ -69364,10 +69859,10 @@ GOOD TO KNOW
         kept: m.kept || 0,
         slipped: m.slipped || 0,
         owed: !!T0.owed,
-        mannersFrom: P.ranks[MANNERS_RANK],
+        mannersFrom: P2.ranks[MANNERS_RANK],
         speech: !!T0.speech,
         speaks: !!T0.speech && rank >= SPEAK_RANK,
-        speakAt: P.ranks[SPEAK_RANK],
+        speakAt: P2.ranks[SPEAK_RANK],
         noise: trainNoise(mn) || ""
       };
     }
@@ -69966,8 +70461,8 @@ GOOD TO KNOW
           keep("hyper");
         }
         if (makesMilk(mn) && !limitBlocks(mn, "milk")) keep("milk");
-        const P = potionDef("needy");
-        if (P && !(P.limit && P.limit.test(lim))) {
+        const P2 = potionDef("needy");
+        if (P2 && !(P2.limit && P2.limit.test(lim))) {
           if (!potionOn(mn, "needy")) {
             givePotion(mn, "needy", CFG.BOT_MEMBER, "from the display case's drip");
             got.push("needy");
@@ -70131,6 +70626,11 @@ GOOD TO KNOW
       if (!d) return;
       if (!d.hr) droneHourStart(d);
       d.hr[k] = (d.hr[k] || 0) + (n == null ? 1 : n);
+      if (k === "jobs" || k === "uses") try {
+        dpWork(mn, k === "jobs" ? "job" : "use");
+      } catch (e) {
+        warn("drone path work:", e);
+      }
     }
     function droneReport(d) {
       const p = rec(d.mn) && prodOf(d.mn), h = d.hr || {};
@@ -70138,6 +70638,11 @@ GOOD TO KNOW
       const rest = d.type === "nugget" ? d.cased ? "Still on display." : "Waitin' on its display." : h.jobs ? "Jobs done: " + h.jobs + "." : "No jobs done.";
       if (!(h.uses > 0) && took < 1) droneSay(d.mn, "report.none", { t: rest });
       else droneSay(d.mn, "report", { k: String(h.uses || 0), m: ml(took), t: rest });
+      try {
+        dpWork(d.mn, "report");
+      } catch (e) {
+        warn("drone path report:", e);
+      }
     }
     function droneDenyOff(d) {
       if (!d || !d.denySet) return;
@@ -70550,10 +71055,720 @@ GOOD TO KNOW
         syncCompanions(true);
       } catch (e) {
       }
-      const P = PATHS[T0.path], top = P ? P.ranks[SPEAK_RANK] : "the top rank";
+      const P2 = PATHS[T0.path], top = P2 ? P2.ranks[SPEAK_RANK] : "the top rank";
       return R(on ? "\u{1F393} Animal speech on. Once you're " + top + ", what you say in the room on the farm comes out in your animal's sounds, a word or two leakin' through. Whispers stay as you type them, and any line with a safeword in it goes out exactly as typed. Needs your Companion." : "\u{1F393} Animal speech off: your words are your own.");
     }
     if (W.__FARMHAND_TEST__) W.__trainCorr = { corrMode, corrWant, corrChestOn, trainCorrect, setStart, setStep, setCounted, setLost, thanksTick, owedTick, trainMannersJoin, mannersResolve, mannersNow, trainShownRank, setsToday, corrAct, corrPlace };
+    const DP_LIVE_MS = 3 * 6e4;
+    const DP_INSPECT_MAX_MS = 12 * 6e4;
+    const DP_CORRECT_IDLE_MS = 2 * 6e4;
+    const DP_TRAINER_GAP_MS = 9e3;
+    const dpOf = (mn, create) => {
+      const r = rec(mn, !!create);
+      if (!r) return null;
+      if (!r.dpath && create) r.dpath = { core: {}, kinds: {} };
+      const p = r.dpath;
+      if (p) {
+        p.core = p.core || {};
+        p.kinds = p.kinds || {};
+      }
+      return p || null;
+    };
+    const dpKind = (p, k) => p.kinds[k] = p.kinds[k] || { p: {}, ms: 0, jobs: 0, insp: 0, best: 0, inspAt: 0 };
+    const dpVals = (p, k, id) => isCore(id) ? p.core : dpKind(p, k).p;
+    const dpVal = (p, k, id) => Number((dpVals(p, k, id)[id] || {}).v) || 0;
+    function dpSetVal(p, k, id, v) {
+      dpVals(p, k, id)[id] = { v: Math.round(Math.max(0, Math.min(100, v)) * 10) / 10, at: Date.now() };
+    }
+    const dpCap = (mn) => {
+      const g = trainGates(mn);
+      return capFor2(g.hypno, g.tier);
+    };
+    const dpX = (mn) => learnX2(trainUnder(mn), trainGates(mn).corr);
+    const kindLabel = (k) => (DRONE_TYPES[k] || DRONE_TYPES.labour).label.toLowerCase();
+    const countCap = (n) => {
+      const w = countWord(n);
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    };
+    const dpOwnSpoke = (mn) => state.ownSpoke && state.ownSpoke.get(mn) || 0;
+    function dpGain(mn, k, id, how) {
+      const p = dpOf(mn, true);
+      if (!p) return 0;
+      const was = dpVal(p, k, id), now = gainProto(was, how, dpX(mn), dpCap(mn));
+      dpSetVal(p, k, id, now);
+      return now - was;
+    }
+    function dpAdd(mn, k, ids, amt) {
+      const p = dpOf(mn, true);
+      if (!p) return;
+      const x = dpX(mn), cap = dpCap(mn);
+      for (const id of ids) {
+        const was = dpVal(p, k, id);
+        dpSetVal(p, k, id, Math.max(was, Math.min(cap, was + amt * x)));
+      }
+    }
+    function dpSay(d, key, vars, wait) {
+      const go = () => {
+        if (hasCompanion(d.mn) && dronesNow().get(d.mn) === d) enqueue(makeMsg("drone", { do: "say", key, vars: Object.assign({ f: kindLabel(d.type) }, vars || {}), now: true }, d.mn));
+      };
+      if (wait) later(go, wait);
+      else go();
+    }
+    function dronePose(d, pose) {
+      if (d.type !== "nugget" && hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "pose", pose }, d.mn));
+    }
+    function dpOwnWords(d, on) {
+      if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "own", on: !!on }, d.mn));
+    }
+    function dpStats(mn, k) {
+      const p = dpOf(mn);
+      if (!p) return { score: 0, hours: 0, jobs: 0, insp: 0, second: false };
+      const kp = dpKind(p, k);
+      return { score: scoreOf2(k, p.core, kp.p), hours: (kp.ms || 0) / 36e5, jobs: kp.jobs || 0, insp: kp.insp || 0, second: allSecond(k, p.core, kp.p) };
+    }
+    function dpRank(mn, k) {
+      const p = dpOf(mn);
+      if (!p) return 0;
+      return shownRank2(dpStats(mn, k), trainGates(mn), p.kinds[k] && p.kinds[k].best || 0);
+    }
+    const dpBest = (p) => Math.max(0, ...Object.values(p.kinds || {}).map((x) => x && x.best || 0));
+    function dpRankTell(d) {
+      if (hasCompanion(d.mn)) {
+        const r = dpRank(d.mn, d.type);
+        enqueue(makeMsg("drone", { do: "rank", rank: r, name: RANKS[r] }, d.mn));
+      }
+    }
+    function dpRankCheck(mn, k) {
+      const p = dpOf(mn);
+      if (!p || !DRONE_TYPES[k]) return;
+      const kp = dpKind(p, k), r = rankOf2(dpStats(mn, k), trainGates(mn));
+      if (r <= (kp.best || 0)) return;
+      kp.best = r;
+      saveLedger();
+      const name = RANKS[r], d = dronesNow().get(mn);
+      audit(CFG.BOT_MEMBER, "DRONE_RANK", mn + " " + k + " " + r);
+      log("Drone rank: " + plainName(mn) + ", " + name + " as a " + kindLabel(k));
+      if (d && d.type === k) {
+        dpSay(d, r === 5 ? "rank.empty" : "rank.up", { r: name });
+        dpRankTell(d);
+      }
+      later(() => {
+        if (charFor(mn)) emote(pathLine("rank", { n: plainName(mn), u: unitName(p.unit || "00"), r: name, f: kindLabel(k) }), mn);
+        const next = nextNeed2(dpStats(mn, k), trainGates(mn), r);
+        tell(mn, "\u{1F916} You've made " + name + " as a " + kindLabel(k) + ", sugar." + (r === PROTOCOL_RANK ? ' From here every answer in an inspection is in protocol: "this unit", never I, me or my.' : "") + (r === TRIGGER_RANK ? " From here, once Designation's second nature, your number reaches you off shift on the farm." : "") + (r >= 2 ? " Your shifts start deeper now." : "") + (next.length ? " Next is " + RANKS[r + 1] + ": " + next.join(", ") + "." : " There's nothin' past that."));
+      }, 5e3);
+      try {
+        syncCompanions(true);
+      } catch (e) {
+      }
+    }
+    function dpShiftStart(d) {
+      const p = dpOf(d.mn, true);
+      if (!p) return;
+      p.unit = d.unit;
+      p.kind = d.type;
+      dpKind(p, d.type);
+      const now = Date.now();
+      d.dpAt = now;
+      d.dpTickAt = now;
+      dpRankTell(d);
+      saveLedger();
+    }
+    function dpTick(d) {
+      const now = Date.now(), p = dpOf(d.mn, true);
+      if (!p) return;
+      if (!d.dpAt) {
+        dpShiftStart(d);
+        return;
+      }
+      if (now - d.dpAt >= 6e4) {
+        const kp = dpKind(p, d.type);
+        kp.ms = (kp.ms || 0) + Math.min(now - d.dpAt, 12e4);
+        d.dpAt = now;
+      }
+      if (now - (d.dpTickAt || now) >= TICK_MS) {
+        d.dpTickAt = now;
+        dpAdd(d.mn, d.type, ["designation", "attention", "standby", "report"], TICK_GAIN.core);
+        dpAdd(d.mn, d.type, (KIND_PROTOCOLS[d.type] || []).filter((x) => !x.beg).map((x) => x.id), TICK_GAIN.kind);
+        saveLedger();
+        dpRankCheck(d.mn, d.type);
+      }
+    }
+    function dpWork(mn, what) {
+      const d = dronesNow().get(mn);
+      if (!d) return;
+      const p = dpOf(mn, true);
+      if (!p) return;
+      const kp = dpKind(p, d.type), own = KIND_PROTOCOLS[d.type] || [];
+      if (what === "job" || what === "use") {
+        kp.jobs = (kp.jobs || 0) + 1;
+      }
+      if (what === "job") {
+        dpAdd(mn, d.type, own.filter((x) => !x.beg).map((x) => x.id), 1);
+        dpAdd(mn, d.type, ["gratitude"], 0.3);
+      } else if (what === "use") {
+        dpAdd(mn, d.type, own.filter((x) => x.beg).map((x) => x.id), 0.8);
+        dpAdd(mn, d.type, ["gratitude"], 0.5);
+        if (d.type === "sex" || d.type === "nugget") dpAdd(mn, d.type, own.filter((x) => !x.beg).map((x) => x.id), 0.5);
+      } else if (what === "report") dpAdd(mn, d.type, ["report"], 1.5);
+      dpRankCheck(mn, d.type);
+    }
+    function dpFind(arg) {
+      const a = String(arg || "").trim();
+      if (!a) return null;
+      const all = [...dronesNow().values()].filter((x) => charFor(x.mn));
+      const num = /^(?:unit\s*)?#?(\d{1,4})$/i.exec(a);
+      if (num) {
+        const n = parseInt(num[1], 10), byUnit = all.find((x) => parseInt(x.unit, 10) === n);
+        if (byUnit) return byUnit;
+      }
+      const t = resolveTarget(a);
+      return t && all.find((x) => x.mn === t) || null;
+    }
+    function dpArgs(args) {
+      const a = (args || []).map(String).filter(Boolean), who = [];
+      let i = 0, n = 0, trainer = false;
+      if (a[i] && /^unit$/i.test(a[i])) who.push(a[i++]);
+      if (a[i] && /^#?\d{1,4}$/.test(a[i])) who.push(a[i++]);
+      else while (i < a.length && !/^\d{1,2}$/.test(a[i]) && !/^(trainer|drone|hand)$/i.test(a[i])) who.push(a[i++]);
+      for (; i < a.length; i++) {
+        if (/^\d{1,2}$/.test(a[i])) n = Number(a[i]);
+        else if (/^(trainer|drone)$/i.test(a[i])) trainer = true;
+      }
+      return { who: who.join(" "), n, trainer };
+    }
+    function dpMayTouch(sender, d, R, what) {
+      if (!d) {
+        R("\u{1F916} That's not a drone on shift, sugar. ?drones shows who is.");
+        return false;
+      }
+      if (d.mn === sender) {
+        R("\u{1F916} Not your own " + what + ", sugar. Somebody who holds your key does that.");
+        return false;
+      }
+      if (!canReleaseDrone(sender, d.mn)) {
+        R("\u{1F916} Only a proprietor, or " + plainName(d.mn) + "'s own owner or lovers, can " + what + " that drone.");
+        return false;
+      }
+      if (!hasCompanion(d.mn)) {
+        R("\u{1F916} " + droneLabel(d) + "'s Companion isn't answerin' just now, sugar.");
+        return false;
+      }
+      if (!onMap(d.mn) || !inRoom()) {
+        R("\u{1F916} " + droneLabel(d) + " isn't out on the map, sugar.");
+        return false;
+      }
+      if (quietNow(d.mn)) {
+        R("\u{1F916} " + droneLabel(d) + " is bein' kept quiet right now, sugar. Leave it be a while.");
+        return false;
+      }
+      if (d.job) {
+        R("\u{1F916} " + droneLabel(d) + " is busy right now, sugar. Try again when it's done.");
+        return false;
+      }
+      return true;
+    }
+    function droneInspectCmd(sender, args, R) {
+      const x = dpArgs(args);
+      if (!x.who) return R("\u{1F916} ?drone inspect <who or unit number>: the farm runs a drone through its protocols, one by one. At the keyboard it answers each itself; away, its program answers what's sunk in. Faults are owed as strokes (?drone correct). For proprietors, and the drone's own owner and lovers.");
+      const d = dpFind(x.who);
+      if (!dpMayTouch(sender, d, R, "inspect")) return;
+      inspectStart(d, sender);
+      R("\u{1F916} Inspectin' " + droneLabel(d) + ": " + inspectOrder(d.type).length + " protocols. I'll whisper you how it does.");
+    }
+    function inspectStart(d, by) {
+      const now = Date.now(), live = now - dpOwnSpoke(d.mn) < DP_LIVE_MS, rank = dpRank(d.mn, d.type);
+      d.job = { kind: "inspect", free: true, by, list: inspectOrder(d.type), i: 0, open: null, next: now + 4e3, at: now, live, res: [], slips: 0, rank };
+      droneBusy(d.mn, true);
+      dpOwnWords(d, true);
+      const p = posOf(d.mn), q = posOf(by);
+      if (!(d.type === "nugget" && d.cased) && p && q && droneDist(p, q) > 1) {
+        const b = spotBeside(by);
+        if (b) {
+          lead(d.mn, b, false, "to be inspected");
+          d.job.next = now + 7e3;
+        }
+      }
+      dpSay(d, "insp.start", { t: plainName(by) });
+      if (live) later(() => tell(d.mn, "\u{1F916} INSPECTION, by " + plainName(by) + ". The program calls your protocols one at a time; answer each yourself, 30 seconds apiece. What's sunk in deep enough, your body starts or does for you. It stops fixin' your words while it checks you: what comes out is yours." + (rank >= PROTOCOL_RANK ? " You're a " + RANKS[rank] + ': every answer in protocol, "this unit", never I, me or my.' : "") + " Faults are owed as strokes. ?safe stops it."), 1500);
+      audit(by, "DRONE_INSPECT", String(d.mn));
+    }
+    function inspectStep(d) {
+      const j = d.job, now = Date.now();
+      if (!charFor(j.by)) {
+        inspectEnd(d, "gone");
+        return;
+      }
+      if (now - j.at > DP_INSPECT_MAX_MS) {
+        inspectEnd(d, "late");
+        return;
+      }
+      const o = j.open;
+      if (o) {
+        const C2 = charFor(d.mn), pose = C2 && C2.ActivePose;
+        if (o.proto.check === "still") {
+          const q = posOf(d.mn);
+          if (q && o.from && droneDist(q, o.from) > 0) o.broke = "moved";
+        }
+        if ((o.proto.check === "pose" || o.proto.check === "present") && heard(o.proto, "", { pose, unit: d.unit })) {
+          inspectResolve(d, "pass");
+          return;
+        }
+        if (now >= o.until) inspectResolve(d, null);
+        return;
+      }
+      if (now < j.next) return;
+      if (j.i >= j.list.length) {
+        inspectEnd(d, "done");
+        return;
+      }
+      inspectCall(d, j.list[j.i++]);
+    }
+    function inspectCall(d, id) {
+      const j = d.job, now = Date.now(), proto = protocolOf(d.type, id), p = dpOf(d.mn, true);
+      if (!proto || !p) {
+        j.next = now;
+        return;
+      }
+      const g = trainGates(d.mn);
+      let stage = stageOf2(dpVal(p, d.type, id));
+      if (stage === "second" && !(g.hypno && g.tier >= 1)) stage = "habit";
+      const vars = { c: proto.say, t: plainName(j.by) };
+      dpSay(d, "insp.call", vars);
+      if (!j.live || stage === "second") {
+        if (stage === "hand") {
+          dpSay(d, "insp.unprog", vars, 1600);
+          j.res.push({ id, how: "unprog" });
+          j.next = now + 5e3;
+          return;
+        }
+        dpSay(d, "insp.auto." + id, vars, 1600);
+        if (id === "attention") dronePose(d, ATTENTION_POSE);
+        const how = stage === "second" ? "second" : "auto";
+        dpGain(d.mn, d.type, id, how);
+        j.res.push({ id, how });
+        j.next = now + 7e3;
+        if (j.live) later(() => tell(d.mn, "\u{1F916} " + proto.say + ": your body did it before you could think about it."), 2500);
+        return;
+      }
+      j.open = { id, proto, stage, at: now, until: now + (proto.check === "still" ? STILL_MS + 2e3 : WINDOW_MS2), from: posOf(d.mn), tried: "", broke: "", why: "", habitText: "" };
+      if (stage === "habit") {
+        const text = pathLine("habit", { n: plainName(d.mn), c: proto.say });
+        j.open.habitText = text;
+        later(() => {
+          if (j.open && j.open.id === id) enqueue(makeMsg("hypno", { do: "habit", text, pose: id === "attention" ? ATTENTION_POSE : null }, d.mn));
+        }, 1500);
+      }
+      later(() => {
+        if (j.open && j.open.id === id) tell(d.mn, "\u{1F916} " + proto.say.toUpperCase() + ": " + hintFor(proto, d.unit) + "." + (stage === "habit" ? " Your body's already startin' it: finish it." : ""));
+      }, 800);
+    }
+    function inspectHeard(d, text) {
+      const j = d.job, o = j && j.open;
+      if (!o) return false;
+      const plain = (s) => String(s || "").replace(/^\*+/, "").replace(/\s+/g, " ").trim();
+      if (o.habitText && plain(text) === plain(o.habitText)) return true;
+      if (o.proto.check === "still") {
+        o.broke = "spoke";
+        return true;
+      }
+      const C2 = charFor(d.mn);
+      if (heard(o.proto, text, { unit: d.unit, pose: C2 && C2.ActivePose })) {
+        if (!inProtocol(text, j.rank)) {
+          o.tried = text;
+          o.why = 'out of protocol ("this unit", never I, me or my)';
+          inspectResolve(d, "slip");
+          return true;
+        }
+        inspectResolve(d, "pass");
+        return true;
+      }
+      o.tried = o.tried || text;
+      return true;
+    }
+    function inspectResolve(d, how) {
+      const j = d.job, o = j && j.open;
+      if (!o) return;
+      j.open = null;
+      const vars = { c: o.proto.say, t: plainName(j.by) };
+      let res = how;
+      if (!res) {
+        if (o.proto.check === "still") res = o.broke ? "slip" : "pass";
+        else if (o.tried) res = "slip";
+        else res = o.stage === "habit" ? "auto" : "unprog";
+      }
+      if (res === "pass") {
+        dpGain(d.mn, d.type, o.id, o.stage);
+        dpSay(d, "insp.ok", vars);
+      } else if (res === "slip") {
+        dpGain(d.mn, d.type, o.id, "slip");
+        j.slips++;
+        dpSay(d, "insp.slip", vars);
+        tell(d.mn, "\u{1F916} Fault: " + o.proto.say + ", " + (o.why || (o.broke ? "you " + o.broke : "that wasn't it")) + ".");
+      } else if (res === "auto") {
+        dpSay(d, "insp.auto." + o.id, vars);
+        dpGain(d.mn, d.type, o.id, "auto");
+        if (o.id === "attention") dronePose(d, ATTENTION_POSE);
+      } else dpSay(d, "insp.unprog", vars);
+      j.res.push({ id: o.id, how: res });
+      j.next = Date.now() + 6e3;
+      saveLedger();
+    }
+    const INSPECT_MARK = { pass: "\u2713", second: "\u2713 its body did it", auto: "\u2713 its program", slip: "\u2717", unprog: "\xB7 not programmed yet" };
+    function inspectEnd(d, why) {
+      const j = d.job;
+      if (!j || j.kind !== "inspect") return;
+      if (j.open) inspectResolve(d, null);
+      const by = j.by, p = dpOf(d.mn, true), kp = dpKind(p, d.type), now = Date.now(), full = why === "done";
+      const unprog = j.res.filter((r) => r.how === "unprog").length, slips = j.slips;
+      const passed = full && slips <= 1 && !unprog;
+      let counted = false;
+      if (passed && now - (kp.inspAt || 0) >= INSPECT_GAP_MS) {
+        kp.insp = (kp.insp || 0) + 1;
+        kp.inspAt = now;
+        counted = true;
+      }
+      if (full) dpSay(d, slips ? "insp.faults" : j.live ? "insp.clean" : "insp.away", { k: String(slips), t: plainName(by) });
+      const mode = corrMode(d.mn);
+      let owed = 0;
+      if (slips && mode !== "off") {
+        const was = p.owed && now - p.owed.at < OWED_MS ? p.owed.n : 0;
+        owed = Math.min(CORRECT_MAX[mode], was + slips * (mode === "firm" ? 2 : 1));
+        p.owed = { n: owed, by, at: now };
+      }
+      const sheet = j.res.map((r) => {
+        const pr = protocolOf(d.type, r.id);
+        return (pr ? pr.say : r.id) + " " + INSPECT_MARK[r.how];
+      }).join(", ");
+      if (charFor(by)) tell(by, "\u{1F916} " + droneLabel(d) + "'s inspection" + (full ? "" : " (cut short)") + ": " + (sheet || "nothin' got called") + ". " + (passed ? counted ? "Passed, and it counts toward its rank." : "Passed (one inspection every half hour counts toward a rank)." : unprog ? "Not passed: " + unprog + " protocol" + (unprog === 1 ? " it hasn't" : "s it hasn't") + " learned yet." : full ? "Not passed: " + slips + " faults." : "") + (owed ? " It owes " + owed + ": ?drone correct " + d.unit + " collects them by your own hand, ?drone correct " + d.unit + " trainer sends a trainer drone." : slips && mode === "off" ? " Its corrections are off, so nothin's owed." : ""));
+      if (j.live && full) later(() => tell(d.mn, "\u{1F916} Inspection over: " + (passed ? "passed" + (counted ? ", and it counts toward your rank" : "") : slips + " fault" + (slips === 1 ? "" : "s") + (unprog ? ", " + unprog + " not programmed yet" : "")) + "." + (owed ? " You owe " + owed + " stroke" + (owed === 1 ? "" : "s") + "." : "") + " You're " + RANKS[dpRank(d.mn, d.type)] + "."), 2500);
+      audit(by, "DRONE_INSPECTED", d.mn + " " + why + " " + slips + "/" + unprog + (counted ? " counted" : ""));
+      saveLedger();
+      droneEndJob(d, true);
+      dpRankCheck(d.mn, d.type);
+    }
+    function droneCorrectCmd(sender, args, R) {
+      const x = dpArgs(args);
+      if (!x.who) return R(`\u{1F916} ?drone correct <who or unit number> [count] [trainer]: the drone presents and counts every stroke out loud, in protocol. By your own hand (the game's spank, crop or slap on its rump or thighs), or with "trainer" a trainer drone's. The count is what it owes from an inspection, else three: up to 5 on Gentle, 10 on Firm. Its limits and its corrections setting hold; three a day. For proprietors, and the drone's own owner and lovers.`);
+      const d = dpFind(x.who);
+      if (!dpMayTouch(sender, d, R, "correct")) return;
+      if (corrLocked(d.mn)) return R("\u{1F916} " + droneLabel(d) + "'s limits rule corrections out, sugar. Nothin' lands.");
+      const mode = corrMode(d.mn);
+      if (mode === "off") return R("\u{1F916} " + droneLabel(d) + " has its corrections switched off, its own pick. Nothin' lands.");
+      const T0 = trainOf(d.mn, true);
+      if (setsToday(T0) >= SETS_PER_DAY) return R("\u{1F916} " + droneLabel(d) + "'s had its " + SETS_PER_DAY + " counted sets today, sugar. Tomorrow.");
+      const p = dpOf(d.mn, true), owed = p.owed && Date.now() - p.owed.at < OWED_MS ? p.owed.n : 0;
+      const n = Math.max(1, Math.min(CORRECT_MAX[mode], x.n || owed || 3));
+      let tr = null;
+      if (x.trainer) {
+        tr = [...dronesNow().values()].find((y) => y.mn !== d.mn && y.mn !== sender && TRAINER_PATHS[y.type] && !y.job && charFor(y.mn) && onMap(y.mn) && hasCompanion(y.mn)) || null;
+        if (!tr) return R('\u{1F916} No trainer drone free right now, sugar. Leave off "trainer" and do it by your own hand.');
+      } else if (!charFor(sender) || !onMap(sender)) return R("\u{1F916} Come out onto the map first, sugar: it's your hand.");
+      correctStart(d, sender, n, tr, mode);
+      R("\u{1F916} " + droneLabel(d) + " presents for " + n + (tr ? ", from " + droneLabel(tr) + "." : ". Land them with the game's own spank, crop or slap on its rump or thighs: its program counts every one, and anywhere else doesn't count."));
+    }
+    function correctStart(d, by, n, tr, mode) {
+      const now = Date.now(), live = now - dpOwnSpoke(d.mn) < DP_LIVE_MS;
+      d.job = { kind: "correct", free: true, by, n, i: 0, landed: 0, extra: 0, self: 0, prog: 0, faults: 0, tr: tr ? tr.mn : 0, mode, live, wait: null, at: now, last: now, next: now + 6e3 };
+      droneBusy(d.mn, true);
+      dpOwnWords(d, true);
+      dronePose(d, PRESENT_POSE);
+      dpSay(d, "cor.present", { t: tr ? unitName(tr.unit) : plainName(by), k: countCap(n) });
+      if (tr) {
+        tr.job = { kind: "correcting", free: true, t: d.mn, at: now };
+        droneBusy(tr.mn, true);
+        const b = spotBeside(d.mn);
+        if (b && droneDist(posOf(tr.mn), posOf(d.mn)) > 1) lead(tr.mn, b, false, "to correct a drone");
+      }
+      if (live) later(() => tell(d.mn, "\u{1F916} CORRECTION: " + n + " stroke" + (n === 1 ? "" : "s") + " from " + (tr ? droneLabel(tr) : plainName(by)) + '. Count each one out loud, in protocol, within 20 seconds: "One. This unit thanks you." A wrong count, or none, adds one. ?safe stops it.'), 1200);
+      audit(by, "DRONE_CORRECT", d.mn + " " + n + " " + mode + (tr ? " by " + tr.mn : ""));
+    }
+    function correctStep(d) {
+      const j = d.job, now = Date.now();
+      if (j.wait && now >= j.wait.until) {
+        correctCounted(d, "none");
+        if (!d.job || d.job !== j) return;
+      }
+      if (j.i >= j.n + j.extra && !j.wait) {
+        correctEnd(d, "done");
+        return;
+      }
+      if (j.tr) {
+        const tr = dronesNow().get(j.tr);
+        if (!tr || !charFor(tr.mn) || !tr.job || tr.job.kind !== "correcting") {
+          j.tr = 0;
+          if (!charFor(j.by)) {
+            correctEnd(d, "lapse");
+            return;
+          }
+          tell(j.by, "\u{1F916} The trainer drone's gone, sugar: the rest is your hand.");
+          j.last = now;
+          return;
+        }
+        if (!j.wait && j.landed < j.n + j.extra && now >= j.next) {
+          const place = corrPlace("miss", null, false), act = corrAct(tr, j.mode, place);
+          enqueue(makeMsg("drone", { do: "swat", key: "set.stroke", vars: { t: plainName(d.mn), a: "unit", z: place }, t: d.mn, act, n: 1, now: true }, tr.mn));
+          j.next = now + DP_TRAINER_GAP_MS;
+        }
+      } else if (!charFor(j.by)) {
+        correctEnd(d, "lapse");
+        return;
+      }
+      if (!j.wait && now - j.last > DP_CORRECT_IDLE_MS) correctEnd(d, "lapse");
+    }
+    function dpStroke(act, focus, src, tgt) {
+      const d = state.drones && state.drones.get(tgt), j = d && d.job;
+      if (!j || j.kind !== "correct" || src !== j.by && src !== j.tr) return;
+      if (!STROKE_ACTS.includes(String(act)) || !STROKE_GROUPS.includes(String(focus))) return;
+      if (j.landed >= j.n + j.extra) return;
+      if (j.wait) correctCounted(d, "quick");
+      if (d.job !== j) return;
+      const now = Date.now();
+      j.landed++;
+      j.last = now;
+      j.next = now + DP_TRAINER_GAP_MS;
+      if (hasCompanion(tgt)) enqueue(makeMsg("rosy", { add: j.mode === "firm" ? ROSY_ADD.firm : ROSY_ADD.swat }, tgt));
+      if (j.live) j.wait = { n: j.i + 1, until: now + COUNT_MS };
+      else {
+        const k = j.landed;
+        later(() => {
+          if (d.job !== j) return;
+          dpSay(d, "cor.count", { k: countCap(k) });
+          j.i = Math.max(j.i, k);
+          j.prog++;
+          if (j.i >= j.n + j.extra) correctEnd(d, "done");
+        }, 1200);
+      }
+    }
+    function correctCounted(d, how, text) {
+      const j = d.job, w = j && j.wait;
+      if (!w) return;
+      j.wait = null;
+      j.i++;
+      const more = (wait) => {
+        if (j.extra >= 3) return false;
+        j.extra++;
+        dpSay(d, "cor.lost", {}, wait);
+        return true;
+      };
+      if (how === "right") {
+        j.self++;
+        if (firstPerson(text)) {
+          j.faults++;
+          const added = dpRank(d.mn, d.type) >= PROTOCOL_RANK && more(0);
+          tell(d.mn, '\u{1F916} Counted, but out of protocol: "this unit", never I or me' + (added ? ", and one more's added." : "."));
+        } else if (/thank/i.test(String(text || ""))) dpAdd(d.mn, d.type, ["gratitude"], 0.6);
+      } else if (how === "quick") {
+        dpSay(d, "cor.count", { k: countCap(w.n) });
+        j.prog++;
+      } else {
+        if (how === "none") dpSay(d, "cor.count", { k: countCap(w.n) });
+        const added = more(how === "none" ? 1400 : 0);
+        j.faults++;
+        if (how === "none") j.prog++;
+        tell(d.mn, "\u{1F916} " + (how === "none" ? "No count: the program said it for you" : "Wrong count: that was " + countWord(w.n)) + (added ? ", and one more's added." : "."));
+      }
+      if (j.i >= j.n + j.extra) later(() => {
+        if (d.job === j) correctEnd(d, "done");
+      }, 1500);
+    }
+    function correctEnd(d, why) {
+      const j = d.job;
+      if (!j || j.kind !== "correct") return;
+      const by = j.by, p = dpOf(d.mn, true), tr = j.tr && dronesNow().get(j.tr), who = tr ? unitName(tr.unit) : plainName(by);
+      if (why === "done") {
+        dpSay(d, "cor.done", { t: who });
+        setsBump(trainOf(d.mn, true));
+        if (j.live && j.self >= j.n && !j.faults) {
+          dpGain(d.mn, d.type, "gratitude", stageOf2(dpVal(p, d.type, "gratitude")));
+          dpGain(d.mn, d.type, "speech", stageOf2(dpVal(p, d.type, "speech")));
+        } else dpGain(d.mn, d.type, "gratitude", "auto");
+        if (p.owed) {
+          p.owed.n = Math.max(0, p.owed.n - j.n);
+          if (!p.owed.n) delete p.owed;
+        }
+        if (charFor(by)) tell(by, "\u{1F916} " + droneLabel(d) + " took " + j.i + " and counted every one" + (j.prog ? " (" + j.prog + " by its program)" : "") + "." + (j.extra ? " " + j.extra + " more were added for its counts." : ""));
+        if (j.live) later(() => tell(d.mn, "\u{1F916} Correction over: " + j.i + " stroke" + (j.i === 1 ? "" : "s") + (j.self ? ", " + j.self + " counted by you" : "") + (j.faults ? ", " + j.faults + " fault" + (j.faults === 1 ? "" : "s") : ", clean") + "."), 2e3);
+      } else {
+        dpSay(d, "cor.lapse", {});
+        if (p.owed && j.i) {
+          p.owed.n = Math.max(0, p.owed.n - j.i);
+          if (!p.owed.n) delete p.owed;
+        }
+        if (charFor(by)) tell(by, "\u{1F916} " + droneLabel(d) + "'s correction lapsed after " + j.i + ".");
+      }
+      audit(by, "DRONE_CORRECTED", d.mn + " " + why + " " + j.i + "/" + j.n + (j.extra ? "+" + j.extra : ""));
+      saveLedger();
+      droneEndJob(d, true);
+    }
+    function dpJobEnded(d, j) {
+      if (!j) return;
+      if (j.kind === "inspect" || j.kind === "correct") dpOwnWords(d, false);
+      if (j.kind === "correct" && j.tr) {
+        const tr = dronesNow().get(j.tr);
+        if (tr && tr.job && tr.job.kind === "correcting" && tr.job.t === d.mn) droneEndJob(tr, true);
+      }
+      if (j.kind === "correcting") {
+        const t = dronesNow().get(j.t);
+        if (t && t.job && t.job.kind === "correct" && t.job.tr === d.mn) t.job.tr = 0;
+      }
+    }
+    function dpSafe(mn) {
+      const d = state.drones && state.drones.get(mn), j = d && d.job;
+      if (!j) return;
+      if (j.kind === "inspect" || j.kind === "correct" || j.kind === "correcting") {
+        audit(mn, "DRONE_PATH_SAFE", j.kind);
+        droneEndJob(d, true);
+      }
+    }
+    function dpHeard(mn, text) {
+      const d = state.drones && state.drones.get(mn), j = d && d.job;
+      if (j && j.kind === "inspect" && j.live) inspectHeard(d, text);
+      else if (j && j.kind === "correct" && j.wait) {
+        const r = countHeard(text, j.wait.n);
+        if (r) correctCounted(d, r, text);
+      }
+      dpTriggerHeard(mn, text);
+    }
+    function dpTriggerHeard(sender, text) {
+      if (!sender || sender === CFG.BOT_MEMBER || !/\bunit\b/i.test(String(text || ""))) return;
+      const now = Date.now();
+      for (const c of W.ChatRoomCharacter || []) {
+        const mn = c && c.MemberNumber;
+        if (!mn || mn === sender || mn === CFG.BOT_MEMBER) continue;
+        const p = dpOf(mn);
+        if (!p || !p.unit || !p.kind) continue;
+        if (unitCalled(text, p.unit)) dpTrigger(mn, sender, p, now);
+      }
+    }
+    function dpTriggerWhy(mn, p, now) {
+      if (onShiftDrone(mn)) return "on shift";
+      const g = trainGates(mn);
+      if (!g.hypno || g.tier < 1) return "hypno";
+      if (dpVal(p, p.kind, "designation") < SECOND2) return "designation";
+      if (dpBest(p) < TRIGGER_RANK) return "rank";
+      if (!hasCompanion(mn) || !charFor(mn) || !onMap(mn)) return "companion";
+      if (now - (p.trigAt || 0) < TRIGGER_GAP_MS) return "soon";
+      if (quietNow(mn) || farmBusy(mn)) return "busy";
+      try {
+        if (hypnoHold(mn, "nudge") === "snooze") return "snooze";
+      } catch (e) {
+      }
+      if (now - dpOwnSpoke(mn) > PUPIL_IDLE_MIN * 6e4) return "away";
+      return "";
+    }
+    function dpTrigger(mn, by, p, now) {
+      if (dpTriggerWhy(mn, p, now)) return false;
+      p.trigAt = now;
+      p.trigBy = by;
+      saveLedger();
+      const unit = unitName(p.unit), text = pathLine(triggerKey(dpBest(p)), { n: plainName(mn), u: unit, t: plainName(by) });
+      enqueue(makeMsg("hypno", {
+        do: "compel",
+        id: "drone:unit",
+        name: unit,
+        why: plainName(by) + ' says "' + unit + '"',
+        by,
+        byName: plainName(by),
+        instructions: [{ type: TRICK, arguments: { options: { text, pose: ATTENTION_POSE } }, delay: 0 }]
+      }, mn));
+      audit(by, "DRONE_TRIGGER", mn + " " + unit);
+      return true;
+    }
+    function dpFired(mn, e) {
+      if (!e || e.id !== "drone:unit") return;
+      const p = dpOf(mn);
+      if (!p || !p.kind) return;
+      if (e.resisted) {
+        dpGain(mn, p.kind, "designation", "fought");
+        tell(mn, "\u{1F916} You fought it off. Your number went right past you this time; it'll come again.");
+      } else {
+        dpAdd(mn, p.kind, ["designation", "attention"], 3);
+        if (p.trigBy && charFor(p.trigBy)) tell(p.trigBy, "\u{1F916} " + plainName(mn) + " came to attention at " + unitName(p.unit) + ".");
+        dpRankCheck(mn, p.kind);
+      }
+      saveLedger();
+    }
+    function dpPlant(mn, level) {
+      const p = dpOf(mn), r = rec(mn);
+      if (!p || !p.kind) return [];
+      const last = r && r.drone && r.drone.last && r.drone.last.at || 0;
+      if (!onShiftDrone(mn) && Date.now() - last > 3 * 864e5) return [];
+      const k = p.kind, cap = dpCap(mn), x = learnX2(true, trainGates(mn).corr);
+      const list2 = protocolsFor(k).filter((pr) => dpVal(p, k, pr.id) < cap).sort((a, b) => dpVal(p, k, a.id) - dpVal(p, k, b.id)).slice(0, level === "nhl" ? 3 : 2);
+      if (!list2.length) return [];
+      for (const pr of list2) {
+        const v = dpVal(p, k, pr.id);
+        dpSetVal(p, k, pr.id, gainProto(v, stageOf2(v), x, cap));
+      }
+      saveLedger();
+      later(() => tell(mn, "\u{1F916} Down in the haze, the program got some work in too: " + list2.map((pr) => '"' + pr.say + '"').join(" and ") + " sank in deeper."), 4500);
+      dpRankCheck(mn, k);
+      return list2.map((pr) => pr.id);
+    }
+    function dpSecondCount(mn) {
+      const p = dpOf(mn);
+      if (!p || !p.kind) return 0;
+      return Math.floor(protocolsFor(p.kind).filter((pr) => dpVal(p, p.kind, pr.id) >= SECOND2).length / 2);
+    }
+    function dpFadeTick() {
+      const now = Date.now(), day = 864e5;
+      let changed = false;
+      for (const k in L2.people) {
+        const r = L2.people[k], p = r && r.dpath;
+        if (!p) continue;
+        const sets = [p.core].concat(Object.values(p.kinds || {}).map((x) => x && x.p).filter(Boolean));
+        for (const vals of sets) for (const id in vals) {
+          const c = vals[id], v = Number(c && c.v) || 0;
+          if (v < HABIT2 || v >= SECOND2) continue;
+          if (now - (c.at || 0) < FADE_DAYS2 * day || now - (c.fade || 0) < day) continue;
+          c.v = Math.max(FADE_FLOOR2, v - FADE_STEP2);
+          c.fade = now;
+          changed = true;
+          if (c.v < HABIT2 && charFor(Number(k))) {
+            const pr = KINDS.map((x) => protocolOf(x, id)).find(Boolean);
+            tell(Number(k), '\u{1F916} Your "' + (pr ? pr.say : id) + `" protocol has gone rusty, sugar. No shifts in a while, so it's back to doin' it by hand.`);
+          }
+        }
+      }
+      if (changed) saveLedger();
+    }
+    function dpState(mn) {
+      const p = dpOf(mn);
+      if (!p || !p.kind || !DRONE_TYPES[p.kind]) return null;
+      const d = dronesNow().get(mn), k = d ? d.type : p.kind, s = dpStats(mn, k), g = trainGates(mn), rank = dpRank(mn, k);
+      const owed = p.owed && Date.now() - p.owed.at < OWED_MS ? p.owed.n : 0;
+      return {
+        kind: k,
+        label: DRONE_TYPES[k].label,
+        unit: p.unit || "",
+        rank,
+        rankName: RANKS[rank],
+        nextName: RANKS[rank + 1] || "",
+        next: nextNeed2(s, g, rank),
+        score: Math.floor(s.score),
+        hours: Math.floor(s.hours * 10) / 10,
+        jobs: s.jobs,
+        insp: s.insp,
+        cap: dpCap(mn),
+        owed,
+        protos: protocolsFor(k).map((pr) => ({ id: pr.id, say: pr.say, v: Math.floor(dpVal(p, k, pr.id)), stage: stageOf2(dpVal(p, k, pr.id)), core: isCore(pr.id) })),
+        kinds: Object.keys(p.kinds).filter((x) => DRONE_TYPES[x]).map((x) => ({ k: x, label: DRONE_TYPES[x].label, rank: dpRank(mn, x), rankName: RANKS[dpRank(mn, x)], hours: Math.floor((p.kinds[x].ms || 0) / 36e4) / 10 })),
+        trigger: !!(g.hypno && g.tier >= 1 && dpVal(p, p.kind, "designation") >= SECOND2 && dpBest(p) >= TRIGGER_RANK),
+        protocolAt: RANKS[PROTOCOL_RANK],
+        triggerAt: RANKS[TRIGGER_RANK]
+      };
+    }
+    function droneRankCmd(sender, args, R) {
+      const a = (args || []).map(String).filter(Boolean);
+      const t = a.length ? (dpFind(a.join(" ")) || {}).mn || resolveTarget(a.join(" ")) : sender;
+      if (!t) return R("\u{1F916} Nobody by that name about, sugar.");
+      const s = dpState(t);
+      if (!s) return R("\u{1F916} " + (t === sender ? "You've never worked a shift as a drone, sugar." : plainName(t) + " has never worked a shift as a drone."));
+      const mine = t === sender || canReleaseDrone(sender, t);
+      R("\u{1F916} " + (t === sender ? "You're" : plainName(t) + " is") + " " + s.rankName + " as a " + s.label.toLowerCase() + (s.unit ? ", " + unitName(s.unit) : "") + "." + (mine ? " Protocols average " + s.score + "; " + s.hours + " hours on shift, " + s.jobs + " jobs, " + s.insp + " inspection" + (s.insp === 1 ? "" : "s") + " passed." + (s.next.length ? " " + s.nextName + " needs " + s.next.join(", ") + "." : " That's the top.") + "\n" + s.protos.map((x) => "  \u2022 " + x.say + ": " + x.v + " (" + STAGE_NAME[x.stage] + ")").join("\n") + (s.kinds.length > 1 ? "\nOther kinds: " + s.kinds.filter((x) => x.k !== s.kind).map((x) => x.label + " " + x.rankName).join(", ") + "." : "") + (s.owed ? "\nOwed: " + s.owed + " stroke" + (s.owed === 1 ? "" : "s") + "." : "") + (s.trigger ? "\nIts number reaches it off shift." : "") : ""));
+    }
+    if (W.__FARMHAND_TEST__) W.__dpath = { dpOf, dpKind, dpVal, dpSetVal, dpStats, dpRank, dpRankCheck, dpTick, dpWork, dpFind, dpArgs, inspectStart, inspectStep, inspectEnd, correctStart, correctStep, correctEnd, dpStroke, dpHeard, dpTrigger, dpTriggerWhy, dpFired, dpPlant, dpSecondCount, dpFadeTick, dpState, dpSafe };
     const TEXT = {};
     TEXT.help = `\u{1F33E} THE FARM OFFICE \xB7 B&B FARM \u{1F33E}
 Well hey there, %name%! I'm the gal behind the desk. \u{1F495}
@@ -76295,6 +77510,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             return;
           }
           if (data.Sender) state.lastSpoke.set(data.Sender, Date.now());
+          if (data.Sender && (data.Type === "Chat" || data.Type === "Emote" || data.Type === "Whisper") && !hasUseTag(String(data.Content || ""))) (state.ownSpoke = state.ownSpoke || /* @__PURE__ */ new Map()).set(data.Sender, Date.now());
           if (data.Type === "Action" && /teleportation attempt has been cancelled/i.test(String(data.Content || "") + " " + (Array.isArray(data.Dictionary) ? data.Dictionary.map((d) => d && (d.Text || d.text || "")).join(" ") : ""))) {
             try {
               teleportRefused(data.Sender);
@@ -76340,6 +77556,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               trainHeard(data.Sender, String(data.Content || ""));
             } catch (e) {
               warn("lesson heard:", e);
+            }
+            if (!hasUseTag(String(data.Content || ""))) try {
+              dpHeard(data.Sender, String(data.Content || ""));
+            } catch (e) {
+              warn("drone heard:", e);
             }
           }
           let tookWords = false;
@@ -76812,6 +78033,13 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           trainFadeTick();
         } catch (e) {
           warn("trainin' fade:", e);
+        }
+      }, 10 * 6e4);
+      every(() => {
+        try {
+          dpFadeTick();
+        } catch (e) {
+          warn("drone path fade:", e);
         }
       }, 10 * 6e4);
       later(heartbeat, 3e3);

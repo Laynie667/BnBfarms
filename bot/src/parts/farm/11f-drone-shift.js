@@ -33,6 +33,7 @@
     const d = state.drones && state.drones.get(mn); if (!d) return;
     if (!d.hr) droneHourStart(d);
     d.hr[k] = (d.hr[k] || 0) + (n == null ? 1 : n);
+    if (k === "jobs" || k === "uses") try { dpWork(mn, k === "jobs" ? "job" : "use"); } catch(e){ warn("drone path work:", e); }   // toward its rank (11h-drone-path.js)
   }
   function droneReport(d){
     const p = rec(d.mn) && prodOf(d.mn), h = d.hr || {};
@@ -41,6 +42,7 @@
       : h.jobs ? "Jobs done: "+h.jobs+"." : "No jobs done.";
     if (!(h.uses > 0) && took < 1) droneSay(d.mn, "report.none", { t: rest });
     else droneSay(d.mn, "report", { k: String(h.uses || 0), m: ml(took), t: rest });
+    try { dpWork(d.mn, "report"); } catch(e){ warn("drone path report:", e); }
   }
 
   // ── denied on shift ──

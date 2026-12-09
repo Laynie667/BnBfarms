@@ -297,6 +297,7 @@
       const toy = dict.find(d => d && d.Tag === "ActivityAsset") || null;   // what they did it with (a strap-on, a dildo…)
       try { onBodyActivity(String(act||""), focus, src, tgt, toy); } catch(e){ warn("body activity:", e); }
       try { shotTouch(tgt, src); } catch(e){ warn("hair trigger:", e); }   // a hair-trigger shot (10ur-shots-more.js)
+      try { dpStroke(String(act||""), focus, src, tgt); } catch(e){ warn("drone stroke:", e); }   // a stroke a drone's countin' (11h-drone-path.js)
       return;
     }
     // BC puts the target in the dictionary as { TargetCharacter: <member number> }

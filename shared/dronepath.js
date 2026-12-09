@@ -1,0 +1,252 @@
+/* WHAT'S IN THIS FILE (shared/dronepath.js)
+   THE DRONES' OWN PATHS (Dec 9, drones step 5, batch 3). Shared by the bot, the Companion and the tests: a drone's ranks,
+   its protocols, how a protocol is checked, how far up it's climbed, and the lines that go with it that aren't the drone's
+   own (those are in shared/drone.js).
+
+   Laynie, Dec 8: "each drone type should also have corresponding training paths and special drone hypno", then to the
+   whole proposal "Do what feels right, completely and fill in the gaps as you please", and for this batch (Dec 9): "sounds
+   good, knock it out dear~ fill any gaps, and dont make it too easy or short".
+
+   RANKS, each kind its own: Trainee unit, Unit, Senior unit, Model unit, Perfect unit, Empty unit. A rank needs all of:
+     • its protocols sunk in (their average),
+     • hours on shift as that kind (online, AFK or not: the program counts the hours it has them),
+     • work done as that kind (jobs, lessons, milkings, and every use or load a sex, breedin' or nugget drone takes),
+     • inspections passed (?drone inspect, from a proprietor or a keyholder),
+     • from Model unit up, the mind way (conditioning tier, with ?hypno on) or the body way (corruption), like the animal
+       paths; and for Empty unit, every protocol second nature.
+   Empty unit is a long road on purpose: a hundred hours on shift, six hundred jobs, twenty clean inspections. A rank once
+   made stays made.
+
+   PROTOCOLS, 0 to 100 each, sunk the same way as an animal's cues (by hand, then habit, then second nature, which needs
+   ?hypno on and conditioning tier 1). Every drone has the six core ones (shared by every kind it works as); each kind adds
+   its own, and a beg:
+     core      Designation, Attention, Report, Standby, Speech, Gratitude
+     chores    Fetch, Request a task
+     pony      Drill, Inspect, Correct, Request a pupil
+     kennel    Click, Reward, Correct, Request a pupil
+     sex       Open, Offer, Beg to be used
+     breedin'  Mount, Present, Beg for seed
+     milkin'   Present the udders, Let down, Ask to be milked
+     nugget    Hold pose, Display, Beg to be filled
+   They sink with time on shift, with the work, with each hourly report, with inspections (the most), with corrections
+   counted properly, and with hypno (a conditioning session or the visor's sinks the two rawest). A habit nobody's used in
+   five days slips back a little a day; second nature stays.
+
+   WHAT A RANK DOES: the higher it is, the deeper a shift starts in the drone lines (Empty unit: the deepest, always). From
+   Senior unit up every answer in an inspection has to be in protocol: "this unit", never I, me or my. From Model unit up,
+   with Designation gone second nature, the unit number reaches it off shift on the farm: give in, or fight it.
+*/
+
+export const RANKS = ["Trainee unit", "Unit", "Senior unit", "Model unit", "Perfect unit", "Empty unit"];
+// what each rank needs (the first has nothin' to make); hours on shift as that kind, work as that kind, inspections passed
+export const RANK_NEED = [
+  null,
+  { avg: 15, hours: 3, jobs: 15, insp: 0 },
+  { avg: 30, hours: 10, jobs: 60, insp: 2 },
+  { avg: 50, hours: 25, jobs: 150, insp: 5, gate: { tier: 1, corr: 30 } },
+  { avg: 70, hours: 50, jobs: 300, insp: 10, gate: { tier: 2, corr: 60 } },
+  { avg: 88, hours: 100, jobs: 600, insp: 20, gate: { tier: 3, corr: 90 }, second: true },
+];
+export const START_DEPTH = [0, 0, 1, 1, 2, 3];   // how deep a shift starts in the drone lines, by rank
+export const PROTOCOL_RANK = 2;                   // Senior unit: every answer in protocol
+export const TRIGGER_RANK = 3;                    // Model unit: the unit number reaches it off shift
+export const HABIT = 40, SECOND = 80, CAP_HAND = 79;
+export const FADE_DAYS = 5, FADE_STEP = 3, FADE_FLOOR = 35;
+export const GAIN = { hand: 8, habit: 6, second: 4, slip: -4, fought: -3, auto: 1 };
+export const TICK_MS = 10 * 60000;       // a little sinks in every ten minutes on shift
+export const TICK_GAIN = { core: 0.3, kind: 0.2 };
+export const WINDOW_MS = 30000;          // to answer a protocol in an inspection
+export const STILL_MS = 15000;           // Standby, Hold pose: this long without movin' or speakin'
+export const INSPECT_GAP_MS = 30 * 60000; // one inspection every half hour counts toward a rank
+export const OWED_MS = 24 * 3600000;     // strokes owed from an inspection, kept this long
+export const CORRECT_MAX = { gentle: 5, firm: 10 };
+export const TRIGGER_GAP_MS = 10 * 60000; // the unit number reaches it at most this often
+export const STROKE_ACTS = ["Spank", "SpankItem", "Slap"];
+export const STROKE_GROUPS = ["ItemButt", "ItemLegs"];
+export const ATTENTION_POSE = { upper: "BackBoxTie", lower: "BaseLower" };
+export const PRESENT_POSE = { upper: "BackBoxTie", lower: "BaseLower" };
+
+// ── how an answer's heard ──
+const BEG = /\b(please|beg\w*|request\w*|asks?|asking|needs?|wants?|pleads?)\b/i;
+const FIRST = /\b(me|my|mine|myself)\b/i, FIRST_I = /(^|[^\w'])[Ii](?:'(m|ve|ll|d))?(?![\w'])/;
+// "this unit", never I, me, my
+export const firstPerson = (text) => { const t = String(text || ""); return FIRST.test(t) || FIRST_I.test(t); };
+export const speechOk = (text) => /\bthis unit\b/i.test(String(text || "")) && !firstPerson(text);
+// somebody sayin' this unit's number ("Unit 04", "unit 4", "Unit-04", "unit #4")
+export function unitCalled(text, unit) {
+  const n = parseInt(String(unit || ""), 10);
+  if (!Number.isFinite(n)) return false;
+  return new RegExp("\\bunit[\\s#-]*0*" + n + "\\b", "i").test(String(text || ""));
+}
+const BACK = /^Back/, LOW = /Kneel|AllFours|Hogtied/;
+export const attentionPose = (pose) => { const p = (Array.isArray(pose) ? pose : []).map(String); return p.some((x) => BACK.test(x)) && !p.some((x) => LOW.test(x)); };
+const kneels = (pose) => (Array.isArray(pose) ? pose : []).some((x) => LOW.test(String(x)));
+
+// ── the protocols ──
+// check: say (words, and need, both in it), pose (Attention: the game's pose, or said), still (no movin', no talkin'),
+// speech (in protocol), present (said, or down on their knees)
+const P = (id, say, check, words, hint, extra) => Object.assign({ id, say, check, words, hint }, extra || {});
+export const CORE = [
+  P("designation", "Designation", "say", /\bunit\b/i, "state your unit number, in protocol: \"This unit is %u.\"", { unit: true }),
+  P("attention", "Attention", "pose", /\b(attention|hands? (clasped |folded |locked |held )?behind|stands? (up )?(straight|tall|still|stiff)|heels? (click\w*|together)|straightens?|snaps? (up|straight|to))\b/i, "stand to attention, hands behind your back: the game's pose, or say it in an emote"),
+  P("report", "Report", "say", /\b(status|report\w*|ready|awaiting|idle|functional|operational|working|on task|task|serving|in position|online|standing by|at (its )?post)\b/i, "report your status, in protocol: what this unit is and what it's doing", { need: /\bunit\b/i }),
+  P("standby", "Standby", "still", null, "standby: freeze. Don't move and don't say a word for 15 seconds"),
+  P("speech", "Speech", "speech", null, "state your function. Say \"this unit\", never I, me or my"),
+  P("gratitude", "Gratitude", "say", /\b(thank\w*|grateful|gratitude)\b/i, "thank your inspector, in protocol: \"This unit thanks you.\"", { need: /\bthis unit\b/i }),
+];
+export const KIND_PROTOCOLS = {
+  labour: [
+    P("fetch", "Fetch", "say", /\b(fetch\w*|brings?|retriev\w*|carr(y|ies)|haul\w*)\b/i, "show you're ready to fetch and carry, in protocol", { need: /\bunit\b/i }),
+    P("task", "Request a task", "say", /\b(task|work|orders?|instructions?|chores?|assign\w*|jobs?)\b/i, "beg for a task", { need: BEG, beg: true }),
+  ],
+  pony: [
+    P("drill", "Drill", "say", /\b(walk( on)?|trot|halt|gallop|canter|whoa|drill\w*)\b/i, "call a drill the way you call the ponies: walk on, trot, halt"),
+    P("inspect", "Inspect", "say", /\b(inspect\w*|checks?|looks? over|teeth|hoo(f|ves)|hocks?|withers|fetlocks?)\b/i, "show how you inspect a pony: teeth, hooves, the set of the tail"),
+    P("correct", "Correct", "say", /\b(crop|swat\w*|correct\w*|taps?|strap|smack\w*|stripes?|flicks?)\b/i, "show how you correct a pony: the crop, the swat"),
+    P("pupil", "Request a pupil", "say", /\b(pupils?|students?|pon(y|ies)|train\w*|lessons?|track)\b/i, "beg for a pupil to train", { need: BEG, beg: true }),
+  ],
+  kennel: [
+    P("click", "Click", "say", /click/i, "click, like the clicker: ~click~"),
+    P("reward", "Reward", "say", /\b(good (girl|boy|pup|puppy|kitty|kitten|pet)|treats?|rewards?|scritch\w*|scratch\w*|pats?)\b/i, "reward a good pet: the treat, the scratch, \"good pup\""),
+    P("correct", "Correct", "say", /\b(swat\w*|correct\w*|taps?|smack\w*|spank\w*|nose|no)\b/i, "show how you correct a pet: the swat, the firm no"),
+    P("pupil", "Request a pupil", "say", /\b(pupils?|pets?|pups?|puppies|kitt\w*|train\w*|lessons?|kennel)\b/i, "beg for a pet to train", { need: BEG, beg: true }),
+  ],
+  sex: [
+    P("open", "Open", "present", /\b(open\w*|spreads?|parts?|mouth|lips|holes?)\b/i, "open: your mouth, your legs, whatever's asked for"),
+    P("offer", "Offer", "say", /\b(use\w*|take|available|offer\w*|serve|service|holes?)\b/i, "offer yourself for use, in protocol", { need: /\bunit\b/i }),
+    P("use", "Beg to be used", "say", /\b(use|fuck\w*|fill|take|breed)\b/i, "beg to be used", { need: BEG, beg: true }),
+  ],
+  breeding: [
+    P("mount", "Mount", "say", /\b(mount\w*|climbs?|rides?|straddl\w*|breed\w*|hips)\b/i, "show how you mount for breedin'"),
+    P("present", "Present", "present", /\b(present\w*|raises?|spreads?|tail|hips|rump|arch\w*)\b/i, "present yourself to be bred: said, or down on your knees"),
+    P("seed", "Beg for seed", "say", /\b(seed|breed\w*|fill|womb|cum|load|knock\w* up)\b/i, "beg for seed", { need: BEG, beg: true }),
+  ],
+  milking: [
+    P("udders", "Present the udders", "present", /\b(udders?|teats?|chest|breasts?|tits?|present\w*|bares?)\b/i, "present your udders for the pump"),
+    P("letdown", "Let down", "say", /\b(let ?down|milk\w*|drips?|leaks?|flows?|spray\w*|spurts?)\b/i, "let down your milk, on the word"),
+    P("milk", "Ask to be milked", "say", /\b(milk\w*|udders?|pump\w*|full|ache\w*|drain\w*)\b/i, "ask to be milked", { need: BEG, beg: true }),
+  ],
+  nugget: [
+    P("hold", "Hold pose", "still", null, "hold your pose in your display: don't move and don't say a word for 15 seconds"),
+    P("display", "Display", "say", /\b(display\w*|shows?|on show|posed?|admire\w*|looks?|exhibit\w*|ornament)\b/i, "display yourself: say what you're for"),
+    P("fill", "Beg to be filled", "say", /\b(fill\w*|pump\w*|seed|breed\w*|use|loads?)\b/i, "beg to be filled", { need: BEG, beg: true }),
+  ],
+};
+export const KINDS = Object.keys(KIND_PROTOCOLS);
+export const protocolsFor = (kind) => CORE.concat(KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour);
+export const protocolOf = (kind, id) => protocolsFor(kind).find((p) => p.id === id) || null;
+export const isCore = (id) => CORE.some((p) => p.id === id);
+// an inspection's order: who it is, how it stands, what it's doin', then its kind's own, its beg, then thanks
+export function inspectOrder(kind) {
+  const own = KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour;
+  return ["designation", "attention", "report", "standby", "speech"].concat(own.filter((p) => !p.beg).map((p) => p.id), own.filter((p) => p.beg).map((p) => p.id), ["gratitude"]);
+}
+// whether what they said (or how they're standin') does this protocol. o: { unit, pose, rank }
+export function heard(proto, text, o) {
+  const t = String(text || ""), x = o || {};
+  if (!proto) return false;
+  if (proto.check === "speech") return speechOk(t);
+  if (proto.check === "still") return false;   // (stillness is watched, not said)
+  if (proto.check === "pose" && attentionPose(x.pose)) return true;
+  if (proto.check === "present" && kneels(x.pose) && t === "") return true;
+  if (!t) return false;
+  if (proto.unit && !unitCalled(t, x.unit)) return false;
+  if (proto.words && !proto.words.test(t)) return false;
+  if (proto.need && !proto.need.test(t)) return false;
+  return true;
+}
+// from Senior unit up, every spoken answer has to be in protocol too
+export const inProtocol = (text, rank) => (rank | 0) < PROTOCOL_RANK || !firstPerson(text);
+
+// ── how far up ──
+export const stageOf = (v) => ((Number(v) || 0) >= SECOND ? "second" : (Number(v) || 0) >= HABIT ? "habit" : "hand");
+export const capFor = (hypno, tier) => (hypno && (Number(tier) || 0) >= 1 ? 100 : CAP_HAND);
+export const learnX = (under, corr) => (under ? 2 : 1) * (1 + Math.max(0, Math.min(100, Number(corr) || 0)) / 100);
+// a protocol moved: how (hand/habit/second: a pass at that depth; slip; fought; auto; or a plain number to add)
+export function gainProto(v, how, x, cap) {
+  const now = Math.max(0, Math.min(100, Number(v) || 0)), c = cap == null ? 100 : cap;
+  if (how === "slip" || how === "fought") return Math.max(0, now + GAIN[how]);
+  const step = typeof how === "number" ? how : how === "auto" ? GAIN.auto : GAIN[how === "second" ? "second" : stageOf(now)] * (Number(x) || 1);
+  return Math.max(now, Math.min(c, Math.round((now + step) * 10) / 10));
+}
+// the average of every protocol of theirs for this kind (missing ones count 0)
+export function scoreOf(kind, core, own) {
+  const list = protocolsFor(kind);
+  const v = (p) => Number(((isCore(p.id) ? core : own) || {})[p.id] && ((isCore(p.id) ? core : own)[p.id].v)) || 0;
+  return list.reduce((a, p) => a + v(p), 0) / list.length;
+}
+export function allSecond(kind, core, own) {
+  return protocolsFor(kind).every((p) => (Number(((isCore(p.id) ? core : own) || {})[p.id] && ((isCore(p.id) ? core : own)[p.id].v)) || 0) >= SECOND);
+}
+// their rank for a kind, 0 to 5. s: { score, hours, jobs, insp, second }, g: { hypno, tier, corr }
+export function rankOf(s, g) {
+  const tier = g && g.hypno ? Number(g.tier) || 0 : 0, corr = Number(g && g.corr) || 0;
+  let r = 0;
+  for (let i = 1; i < RANK_NEED.length; i++) {
+    const n = RANK_NEED[i];
+    if ((Number(s.score) || 0) < n.avg || (Number(s.hours) || 0) < n.hours || (Number(s.jobs) || 0) < n.jobs || (Number(s.insp) || 0) < n.insp) break;
+    if (n.gate && tier < n.gate.tier && corr < n.gate.corr) break;
+    if (n.second && !s.second) break;
+    r = i;
+  }
+  return r;
+}
+export const shownRank = (s, g, best) => Math.max(Math.max(0, Math.min(5, best | 0)), rankOf(s, g));
+// what stands between them and the next rank, as a list of short phrases ([] at the top)
+export function nextNeed(s, g, rank) {
+  const i = (rank | 0) + 1; if (i >= RANK_NEED.length) return [];
+  const n = RANK_NEED[i], out = [], tier = g && g.hypno ? Number(g.tier) || 0 : 0, corr = Number(g && g.corr) || 0;
+  if ((Number(s.score) || 0) < n.avg) out.push("protocols averagin' " + n.avg + " (now " + Math.floor(Number(s.score) || 0) + ")");
+  if ((Number(s.hours) || 0) < n.hours) out.push(n.hours + " hours on shift (now " + Math.floor(Number(s.hours) || 0) + ")");
+  if ((Number(s.jobs) || 0) < n.jobs) out.push(n.jobs + " jobs done (now " + Math.floor(Number(s.jobs) || 0) + ")");
+  if ((Number(s.insp) || 0) < n.insp) out.push(n.insp + " inspection" + (n.insp === 1 ? "" : "s") + " passed (now " + Math.floor(Number(s.insp) || 0) + ")");
+  if (n.gate && tier < n.gate.tier && corr < n.gate.corr) out.push((g && g.hypno ? "conditioning tier " + n.gate.tier : "?hypno on and conditioning tier " + n.gate.tier) + ", or corruption " + n.gate.corr);
+  if (n.second && !s.second) out.push("every protocol second nature");
+  return out;
+}
+export const startDepth = (rank) => START_DEPTH[Math.max(0, Math.min(5, rank | 0))];
+
+// ── the farm's own lines (the drone's are in shared/drone.js) ──
+// %n their name, %u the unit, %r the rank, %f the kind, %t whoever said the number
+export const PATH_LINES = {
+  // a new rank, the farm noticin' (an emote about them)
+  rank: [
+    "The farm logs it: %u, %n, is a %r now. The visor's glow shifts a shade deeper.",
+    "%n's file gets a new line: %r, %f. Nobody asks %n what %n thinks of that.",
+    "A new rank goes on the board by %u's number: %r.",
+    "%u has been promoted to %r. The farm's ledger says so, and the farm's ledger is never wrong.",
+  ],
+  // the unit number, off shift, givin' in: their body answers (their own emote, by their Companion)
+  trigger3: [
+    "%n's back straightens before %n's decided anythin', heels together, hands findin' each other behind the back. \"This unit is %u.\" Then a blink, and a flush.",
+    "At the sound of %u, %n stops mid-step and comes to attention like somebody flipped a switch. \"%u. Present.\"",
+    "%n's chin comes up at the number. Hands behind the back, eyes on nothin'. \"This unit is %u. Awaiting instruction.\" It takes a second to remember how to stop.",
+    "\"%u—\" It's out of %n's mouth before %t's finished sayin' it, and %n's standin' to attention, hands clasped behind.",
+  ],
+  trigger4: [
+    "There's no pause at all. %n is at attention before the word's finished, voice gone flat: \"%u, present and functional. Awaiting instruction.\"",
+    "%n's whole body answers the number. Heels, spine, hands behind, chin level. \"%u. Ready.\" Nothin' in it sounds like %n.",
+    "%t says it, and %n goes. Just goes: still, straight, hands behind the back, the face gone smooth and empty. \"This unit is %u.\"",
+  ],
+  // a protocol that's habit now, in an inspection: their body starts it (their own emote, by their Companion), %c the protocol
+  habit: [
+    "%n's body starts %c on its own, the program a step ahead of the thought.",
+    "The visor nudges, and %n's already halfway into %c before decidin' to.",
+    "%n feels %c start in the muscles first, the way it's been drilled in.",
+    "Somethin' in %n goes click, and %c is already happenin'. All that's left is to finish it.",
+  ],
+  trigger5: [
+    "%n stops. Whatever %n was a moment ago goes quiet behind the eyes. \"%u.\" Hands behind the back. Nothin' else. It waits.",
+    "The number lands and there's nobody left to answer it but the unit. \"%u. Empty. Awaiting use.\"",
+    "%n folds into attention like a coat put back on its hook. \"This unit is %u.\" The voice is smooth, polite, and completely empty.",
+  ],
+};
+export function pathLine(key, vars, rnd) {
+  const pool = PATH_LINES[key] || [], r = typeof rnd === "function" ? rnd : Math.random;
+  if (!pool.length) return "";
+  const v = vars || {};
+  return pool[Math.floor(r() * pool.length)].replace(/%([nurftc])/g, (_, k) => String(v[k] != null ? v[k] : ""));
+}
+export const triggerKey = (rank) => "trigger" + Math.max(3, Math.min(5, rank | 0));
+// a protocol's hint for the drone at the keyboard (%u their unit)
+export const hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));

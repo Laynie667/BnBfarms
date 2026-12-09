@@ -15,6 +15,7 @@ import { capAmount, capKinds, capWorn, TRAINER_WORDS } from "../../shared/capaci
 import { PUBLIC_GROUPS, STAFF_GROUPS, OWNER_GROUPS } from "../../shared/guides.js";
 import { DRONE_TYPES, unitName as droneUnitName, NUGGET_CASE_NAMES, NUGGET_DISPLAYS, displayOf as droneDisplayOf, normExtras as droneExtrasOf } from "../../shared/drone.js";   // drones (11b-drones.js, Dec 8; the nugget's display, 11e-nugget.js; the shift extras, 11f-drone-shift.js)
 import * as TRAIN from "../../shared/training.js";   // trainin' paths (11c-training.js, Dec 8)
+import * as DPATH from "../../shared/dronepath.js";   // the drones' own paths: ranks, inspections (11h-drone-path.js, Dec 9)
 import { VERSION, COMPANION_VERSION } from "./version.js";
 
 (function () {

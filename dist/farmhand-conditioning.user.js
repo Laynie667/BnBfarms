@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Conditioning
 // @namespace    bnbfarm
-// @version      2.18.0
+// @version      2.19.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3185,7 +3185,7 @@ wake: any
         `The pump under the case gurgles, and jar %k empties into %u: %m of %t's seed. "Received. Thank you, %t."`,
         '"Jar %k. %t." The line jerks, and %m pumps into %u, slow and thick. "%u holds it."',
         `%u shudders as the case pumps jar %k into it, %t's seed, %m of it. "Fuller. Good."`,
-        `The jar on the rack drains with a slurp, %m of %t goin' into %u, and its belly gives a little more. "More, please."`
+        `Jar %k on the rack drains with a slurp, %m of %t goin' into %u, and its belly gives a little more. "More, please."`
       ],
       "case.stranger": [
         "The jars are dry, so a stranger is let round to the back of the case. They don't say a word. They leave %m in %u and go.",
@@ -3336,6 +3336,235 @@ wake: any
   for (const k of Object.keys(SHIFT_DRONE)) Object.assign(DRONE_LINES[k], SHIFT_DRONE[k]);
   for (const k of ["use.go", "use.start", "use.mouth", "use.pussy", "use.ass", "use.lick", "use.finish", "use.denied", "use.done", "use.lost"])
     if (DRONE_LINES.sex[k] && !DRONE_LINES._[k]) DRONE_LINES._[k] = DRONE_LINES.sex[k];
+  var PATH_DRONE = {
+    _: {
+      "insp.start": [
+        '%u turns to face %t and comes to a stop. "%u presents for inspection."',
+        'The visor chimes. "Inspection request received. %u: ready." It stands square in front of %t and waits.',
+        '"Inspection. Yes." %u straightens, chin level, and holds still for %t to look it over.',
+        '%u plants its feet and lifts its chin for %t. "This unit is ready to be inspected."',
+        `The spirals in %u's visor slow to a steady turn. "%t. %u, %f, reportin' for inspection."`
+      ],
+      "insp.call": [
+        'The visor chimes once. "Protocol: %c."',
+        `A flat voice from %u's mask speaker: "%c."`,
+        `%t's sheet says %c next. The visor picks it up and the spirals tighten. "%c."`,
+        `"Next protocol: %c." The words come out of %u's own mask.`,
+        'Two short tones, then the mask: "%c. Begin."'
+      ],
+      "insp.ok": [
+        'The visor gives a soft green chime. "Protocol held."',
+        `"Accepted." A tick of light runs across %u's mask.`,
+        `"%c: held." %u doesn't move.`,
+        'A green line sweeps the visor and fades. "Logged. Good."'
+      ],
+      "insp.slip": [
+        'The visor buzzes, low and ugly. "Protocol fault: %c. Logged."',
+        '"%c: failed." The spirals stutter. "This unit will be corrected."',
+        `A red flicker crosses %u's visor. "Fault. %c. Correction owed."`,
+        '"Fault." Just the one word, and the visor stays red at the edges a while after.'
+      ],
+      "insp.unprog": [
+        `The visor hangs on it a moment. "%c: not yet programmed." Nothin' else happens.`,
+        `"%c." %u's hands twitch like they almost know, and then don't. "Protocol not loaded."`,
+        `"This unit has not learned %c yet." The spirals turn, patient, waitin' for the lesson.`
+      ],
+      "insp.clean": [
+        `"Inspection complete. Zero faults." %u stays at attention till it's dismissed.`,
+        'The visor chimes three times. "%u: all protocols held. This unit thanks you for its inspection."',
+        `"Clean." %u says it with no pride in it at all, just a fact. "Awaitin' next instruction."`,
+        '"Inspection passed." The spirals settle deeper. "%u is a good unit."'
+      ],
+      "insp.faults": [
+        '"Inspection complete. Faults: %k." The visor stays red at the edges. "This unit awaits correction."',
+        `"%k faults logged." %u's chin drops a fraction, then comes back up. "This unit will do better."`,
+        'The visor runs the tally in red. "%k. This unit is not yet good enough."',
+        '"Faults: %k. Corrections owed: %k." It says the number twice, like it wants to remember it.'
+      ],
+      "insp.away": [
+        `"Inspection complete." The program did all the answerin'; whoever's under there never stirred.`,
+        `"%u's program has answered for it." The visor pulses on. Nobody home to be proud of it.`
+      ],
+      "insp.auto.designation": [
+        `"This unit is %u." Flat and sure, like readin' a label off a crate.`,
+        '"Designation: %u. %f."',
+        `"%u." That's all it has to say about who it is.`,
+        '"This unit is designated %u. It has no other name it needs."'
+      ],
+      "insp.auto.attention": [
+        "%u's heels come together and its hands find each other behind its back. Chin level. Eyes on nothin'.",
+        "%u snaps to attention, hands clasped behind it, and stays there like it was built that way.",
+        "Feet together, back straight, hands behind. %u holds attention without a twitch."
+      ],
+      "insp.auto.report": [
+        `"%u. %f. Status: functional. Awaitin' task."`,
+        '"Report: %u is on shift, in uniform, at its post. No faults to report."',
+        `"%u reportin'. This unit works. This unit is useful. Report ends."`,
+        '"Status: on shift. Function: %f. Condition: obedient."'
+      ],
+      "insp.auto.standby": [
+        `"Standby." %u goes still between one breath and the next. Nothin' moves, not even behind the visor.`,
+        "The visor dims to a slow pulse. %u stands there like furniture till the count runs out.",
+        "%u stops. Just stops. The room goes on round it and it doesn't notice."
+      ],
+      "insp.auto.speech": [
+        `"This unit's function is to serve the farm as a %f. This unit has no other function."`,
+        `"Function: %f. This unit does not require anythin' else."`,
+        '"This unit serves. This unit is %u. There is no other answer."'
+      ],
+      "insp.auto.gratitude": [
+        '"This unit thanks you for its inspection, %t."',
+        '"Thank you, %t. This unit is grateful to be checked."',
+        '%u dips its head to %t. "Gratitude logged. Thank you."'
+      ],
+      // ?drone correct: it presents, and counts every one (%k the count word, Capitalised)
+      "cor.present": [
+        '"Correction accepted." %u turns, plants its feet and presents its rear to %t. "%k. This unit will count."',
+        '%u faces away from %t, hands behind its back, and pushes its hips back. "This unit is ready for %k."',
+        'The visor goes amber. "Correction: %k strokes. This unit presents." And it does.',
+        `"%t is correctin' %u." It turns and offers its rump without bein' told twice. "%k. Ready."`
+      ],
+      "cor.count": [
+        '"%k. This unit thanks you."',
+        '"%k." A breath. "Thank you."',
+        `"%k. Thank you. This unit is bein' corrected."`,
+        '"%k." The visor flickers with it. "This unit thanks you."'
+      ],
+      "cor.lost": [
+        '"Count fault." The visor flickers red. "One more is owed."',
+        '"Miscount. This unit adds one."',
+        'The spirals stutter. "That count was wrong. Another, please."'
+      ],
+      "cor.done": [
+        `"Correction complete. This unit thanks you, %t." Its rear's warm and it doesn't touch it.`,
+        `"Done. This unit has been corrected." It stays presented till it's told otherwise.`,
+        `%u straightens, slow. "Thank you for correctin' this unit, %t."`,
+        '"All counted. This unit is better now." It says it like it believes it.'
+      ],
+      "cor.lapse": [
+        '"Correction window closed." %u straightens and goes back to attention.',
+        `"Nothin' more's comin'." %u turns back round and stands easy. "Correction ends."`
+      ],
+      // a new rank (%r)
+      "rank.up": [
+        `The visor chimes three times. "Designation updated. %u: %r." It says it like it's readin' its own label.`,
+        '"%u has been promoted. %r." The spirals in its visor turn a little slower, a little deeper.',
+        '"%r." %u repeats it once, quiet, and stands a little straighter for it.',
+        `A new line of text scrolls across %u's mask and settles: %r. "This unit is improvin'."`
+      ],
+      "rank.empty": [
+        `"Empty unit." %u says it with nothin' behind the words at all. "There is nothin' left to promote."`,
+        'The visor goes dark for one long second, then comes back brighter. "%u: Empty unit. Nobody is here. Only the unit."',
+        `"This unit has finished becomin' a unit." Empty unit. The spirals don't stop now. They never will.`
+      ]
+    },
+    labour: {
+      "insp.auto.fetch": [
+        `%u crosses to %t's side and stops there, close enough to be handed somethin' to carry. "Fetch: ready."`,
+        `"Fetch." %u is at %t's elbow before the word's cold, hands open for whatever's next.`
+      ],
+      "insp.auto.task": [
+        '"Please. This unit requests a task." Its hands open and close at its sides, empty.',
+        '"A task. Please. This unit is not useful without one."',
+        `"Please give %u somethin' to do." It sounds like it's starvin' for it.`
+      ]
+    },
+    pony: {
+      "insp.auto.drill": [
+        `"Walk on." %u calls it the way it calls the ponies on the track, clean and carryin'. "Trot. Halt."`,
+        `%u's crop comes up. "Walk. Walk. Trot on. Whoa." Every word crisp enough to stop a pony dead.`
+      ],
+      "insp.auto.inspect": [
+        `%u runs its hands down an empty pony's legs, checks the teeth, the hooves, the set of the tail. "Inspection: complete."`,
+        `"Teeth. Hooves. Hocks. Withers." %u ticks them off on its fingers like a checklist it's done a thousand times.`
+      ],
+      "insp.auto.correct": [
+        `%u flicks its wrist, the crop's tip cuttin' the air an inch off nothin'. "Correction: ready."`,
+        '"A tap to the flank. A stripe to the rump. A word." %u shows each one on the air. "Correction protocol: held."'
+      ],
+      "insp.auto.pupil": [
+        '"This unit requests a pupil. The track is empty. Please."',
+        `"Please send %u a pony. This unit wants to train somethin'."`
+      ]
+    },
+    kennel: {
+      "insp.auto.click": [
+        '"~click~ *click*" Crisp as a clicker. "Good."',
+        "%u's tongue clicks twice, perfect and sharp. ~click~ *click*"
+      ],
+      "insp.auto.reward": [
+        `%u's hand comes up, palm open, like there's a treat in it. "Good pet. Reward."`,
+        '"Good pup." %u scritches the air where a head would be. "Reward protocol: held."'
+      ],
+      "insp.auto.correct": [
+        `%u's palm lifts and comes down on the air with a smack. "Correction: ready."`,
+        '"No." Low and firm, the way it says it in the kennel. "Correction protocol: held."'
+      ],
+      "insp.auto.pupil": [
+        '"The kennel is quiet. This unit requests a pupil. Please."',
+        `"Please. A pup, a kitten. %u needs somethin' to train."`
+      ]
+    },
+    sex: {
+      "insp.auto.open": [
+        `%u's lips part and stay parted, the mask's mouth open and waitin'. "Open."`,
+        "%u kneels, spreads its knees and opens its mouth, all without bein' asked twice."
+      ],
+      "insp.auto.offer": [
+        '"This unit is available for use. All of its holes belong to the farm."',
+        '"%u offers itself. Mouth, pussy, ass. Whichever is wanted."'
+      ],
+      "insp.auto.use": [
+        `"Please use this unit." It says it soft, like it's the only thing worth sayin'.`,
+        '"Please. Use %u. It was made for it."',
+        '"This unit begs to be used. Please." Its hips shift, hopeful.'
+      ]
+    },
+    breeding: {
+      "insp.auto.mount": [
+        `%u shifts its weight like it's settlin' over someone, hips rollin' slow. "Mount: ready."`,
+        `"Mount protocol." %u straddles nothin' and holds it, thighs tight, like it's done it every day of its life.`
+      ],
+      "insp.auto.present": [
+        `%u turns and arches, presentin' its hips and holdin' there. "Presented."`,
+        `%u drops to its knees, rump up, tail aside. "Presented for breedin'."`
+      ],
+      "insp.auto.seed": [
+        '"This unit needs seed. Please breed this unit."',
+        `"Please fill %u. It's empty, and it's for breedin'."`,
+        '"Breed this unit, please." It says it like a prayer it learned by heart.'
+      ]
+    },
+    milking: {
+      "insp.auto.udders": [
+        '%u squares its shoulders and bares its chest for the pump. "Udders presented."',
+        '"Udders." %u cups them up and holds them out, full and heavy.'
+      ],
+      "insp.auto.letdown": [
+        `A shiver goes through %u and the let-down comes, a slow drip it doesn't wipe away. "Let-down: held."`,
+        '"Let down." And it does, a bead of milk at each tip, like the word turned a tap.'
+      ],
+      "insp.auto.milk": [
+        '"This unit is full. Please milk this unit."',
+        '"Please. The udders ache. Milk %u."'
+      ]
+    },
+    nugget: {
+      "insp.auto.hold": [
+        "%u goes still in its display, every line of it posed and held. It doesn't so much as blink.",
+        "The visor dims. %u holds its pose like a piece of the furniture, perfect and pretty."
+      ],
+      "insp.auto.display": [
+        '"This unit is on display. Look. Touch. Admire."',
+        '"%u is an ornament. It is here to be looked at, and filled."'
+      ],
+      "insp.auto.fill": [
+        `"Please fill this unit." The mask's mouth stays open after.`,
+        `"Pump %u full. Please. It's what it's for."`
+      ]
+    }
+  };
+  for (const k of Object.keys(PATH_DRONE)) Object.assign(DRONE_LINES[k], PATH_DRONE[k]);
 
   // shared/visor.js
   var MAX_SESSIONS = 5;
@@ -4351,7 +4580,7 @@ wake: any
   connect({
     name: "conditioning",
     label: "Conditioning",
-    version: "2.18.0",
+    version: "2.19.0",
     // (its addon.json's, put in by the build)
     guide: "Guided trance sessions in the farm's voice, put together from the farm's trance library (inductions, deepeners, suggestions, triggers, wakes). Needs ?hypno on; ?depth fun|deep|nhl sets the deepest you allow. Your herd leader runs them with ?hyp <who> [level] [session <name>] [say <their own words>], or take yourself under with ?hyp me. With LSCG (its hypnosis on, and the farm let in under LSCG settings \u2192 Extensions \u2192 B&B Farm): you go under LSCG's own trance in the farm's name, its beats play if you turned them on, and a session's triggers go into your LSCG as its own suggestions (tick Allow suggestions). Without LSCG, the farm's own trance and triggers. ?lowpose kneel|fours picks the pose a trigger puts you in. ?planted shows what the farm planted; ?planted remove <name> takes one out. With ECHS: ?hypnotize me (or ?hyp <who> [level] echs). Sessions count toward conditioning tiers (3, 7, 15, 30). ?wake or ?safe ends one at once. The farm's pull: with ?hypno on and the Companion, it builds through the day (a haze, a whisper, a blurred line); triggers, sessions and milkin's feed it, time away drains it. From 60 your words start slippin', and at 100 you drop under and the farm takes you down. Your Companion's trance settings switch it, and the slippin', off. LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked).",
     setup(a) {

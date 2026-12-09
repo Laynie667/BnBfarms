@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.117.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.118.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.18.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.19.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.106.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.107.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,49 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.118.0 + Companion 0.107.0 + Conditioning 2.19.0: drones, step 5: ranks, protocols, inspections, counted corrections and the unit number** Laynie, Dec 9: "sounds good, knock it out dear~ fill any gaps, and dont make it too easy or short". This is the third batch of what she OK'd. The drone hypno scenes come next.
+  - **Every drone has a file, and a rank for each kind it works as.** Six ranks: Trainee unit, Unit, Senior unit, Model unit, Perfect unit, Empty unit. Each kind (chore, pony, kennel, sex, breedin', milkin', nugget) climbs on its own. The six protocols every drone has go with it from kind to kind.
+    - **Unit:** 3 hours on shift as that kind, 15 jobs, protocols averagin' 15.
+    - **Senior unit:** 10 hours, 60 jobs, 2 inspections passed, 30.
+    - **Model unit:** 25 hours, 150 jobs, 5 inspections, 50, and `?hypno on` with conditioning tier 1 (or corruption 30).
+    - **Perfect unit:** 50 hours, 300 jobs, 10 inspections, 70, tier 2 (or corruption 60).
+    - **Empty unit:** 100 hours, 600 jobs, 20 inspections, 88, tier 3 (or corruption 90), and every protocol second nature.
+    - Hours count only on shift, at most two minutes at a go, so a stall or a restart gives no free time. Jobs are the work it does, each time it's used, and each load into a nugget.
+    - A rank once made is kept. The drone says it out loud, the farm notes it, and it's told what the next one needs.
+  - **The protocols.** Every drone has six: Designation (its number, in protocol), Attention (hands behind its back, standin': the game's pose, or said), Report, Standby (15 seconds without movin' or a word), Speech ("this unit", never I, me or my) and Gratitude. Each kind adds its own two to four, and one of them is always a beg: a chore drone begs for a task, a trainer for a pupil, a sex drone to be used, a breedin' drone for seed, a milkin' drone to be milked, a nugget to be filled.
+    - Each protocol sinks from by hand (0) to habit (40) to second nature (80). Time on shift sinks the plain ones a little, work sinks the kind's own, the hourly report sinks Report, bein' used sinks the beggin'.
+    - A pass in an inspection sinks it 8 by hand, 6 at habit, 4 at second nature; twice that in a trance; corruption speeds it up. A fault sets it back 4.
+    - Without `?hypno on` and conditioning tier 1 nothin' sinks past 79, so practice alone never makes a protocol second nature.
+    - A conditioning session sinks the two rawest protocols of the kind they last worked as (three for No human left), if they were on shift in the last three days. Every two second-nature protocols count as one more toward a conditioning tier.
+    - A habit nobody works for five days slips 3 a day, down to 35. Second nature doesn't slip.
+  - **`?drone inspect <who or unit number>`**, for proprietors and the drone's own owner and lovers. The drone walks over, reports for inspection, and the program calls every protocol in turn.
+    - **At the keyboard** (it said somethin' of its own in the last three minutes) it answers each one itself, 30 seconds apiece. A habit protocol its body starts for it (its own emote, by its Companion); it still has to finish it. A second-nature one its body just does.
+    - **The program stops fixin' its words** while it's inspected or corrected, even with "Talks like a unit" on, so what comes out is its own, slips and all.
+    - From **Senior unit** every answer has to be in protocol. "I am Unit 04" is a fault.
+    - Faults: a wrong answer, an answer out of protocol, movin' or talkin' in Standby. Silence isn't a fault: on a habit the program answers, and on anything by hand it's "not programmed yet".
+    - **Away from the keyboard** it isn't punished for bein' away. The program answers what's sunk in to habit or deeper, in its own words, and can't answer the rest.
+    - **Passed** means every protocol answered (by it, its body or its program) with one fault at most. One passed inspection every half hour counts toward a rank.
+    - Its inspector gets the whole sheet in a whisper. The drone is told how it did and its rank.
+    - Faults are owed as strokes if its corrections are on: one each on Gentle, two on Firm, kept a day.
+  - **`?drone correct <who or unit number> [count] [trainer]`**, the same people. The drone takes the game's pose and presents, says how many it's owed, and counts every stroke out loud, in protocol: "One. This unit thanks you."
+    - By the hand of whoever asked: the game's own spank, crop or slap on its rump or thighs. Anywhere else, or anybody else's hand, doesn't count. With "trainer", a free trainer drone does it with the game's own spank from its Companion.
+    - The count is what it owes from an inspection, else three: up to 5 on Gentle, 10 on Firm.
+    - A wrong count, or none within 20 seconds, adds one, three at most. From Senior unit up a count in I-speak adds one too. Away, its program counts for it.
+    - Every stroke warms the rosy rear.
+    - Its own corrections setting (`?path corrections`) and its limits hold, three counted sets a day, two minutes with nothin' landin' and it lapses, and `?safe` ends it at once.
+  - **Its number, off shift.** Once Designation's second nature and it has made Model unit as any kind, anybody on the farm sayin' its number ("Unit 04", "unit 4") reaches it, even off shift: it comes to attention with its number in its mouth, or it fights it.
+    - Givin' in sinks Designation and Attention, and whoever said it is told. Fightin' costs Designation 3.
+    - Deeper ranks get deeper lines.
+    - At most once every ten minutes, only at the keyboard, never snoozed, never in quiet time, never when the farm already has hold of it, never on shift. It needs `?hypno on` and conditioning tier 1.
+  - **Higher ranks start deeper.** A Senior or Model unit starts a shift one step down in the drone lines, a Perfect unit two, an Empty unit all the way down from its first word.
+  - **Where to see it:**
+    - `?drone rank [who]` shows a drone's rank, protocols, hours, jobs, inspections, what the next rank needs, what it owes, and its other kinds. Anybody else sees only the rank.
+    - `?drones` shows every drone's rank.
+    - The bar at the top shows its rank on shift.
+    - Settings › 🤖 Drone duty has a new **🤖 Your programming** card: the ladder, every protocol as a bar marked at habit and second nature, what the next rank needs, the cap, what's owed, the number, and every other kind.
+  - Fixed: one of the glass jar's nugget lines didn't say how many loads it held, and the drone line check caught it now and then.
+  - New tests: drone-path-bot (98 checks) and drone-path-companion (50 checks). drones-bot and drones-shared updated for the ranks and the new %-names.
 
 - **Bot 0.117.0 + Companion 0.106.0 + Conditioning 2.18.0: drones, step 5: trainin' corrections, the rosy rear and animal speech** Laynie, Dec 8: "yes pleas,please, fill in gaps as needed or you want to". This is the second batch of what she OK'd. Drone ranks and the drone hypno scenes come next.
   - **Corrections, in lessons only.** A trainer drone corrects its pupil during a lesson, never at random.

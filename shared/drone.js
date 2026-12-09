@@ -24,6 +24,7 @@
 */
 import { MORE_TEXT_A } from "./drone-more.js";    // more of their lines (Dec 9, batch 4)
 import { MORE_TEXT_B } from "./drone-more2.js";
+import { MORE_TEXT_C } from "./drone-more3.js";   // between jobs: heat, places, poses, folk, pairs (Dec 9, routines batch 1)
 
 // the kinds: what they're called, the word on their mask, their latex and their glow, and where on the map they stand when
 // idle. (Laynie, Dec 8: "we can color the latex in different colors, per type with color conscious accents that
@@ -449,10 +450,15 @@ export const DRONE_LINES = {
 // a line for a kind: idle lines by how deep they are (the kind's own and every drone's, shared/drone-more.js),
 // everything else by its key (the kind's own, then every kind's). recent: what's been said lately (freshPick); vars fill
 // %n %u %t %k %z %c %a %m %f %r
+// Lines between jobs mix the kind's own with every drone's (extension/src/droneidle.js, routines batch 1): its heat, its
+// place, its poses, somebody walkin' up, two drones together
+// (a nugget's are only its own: it can't stand, kneel or walk anywhere)
+export const MIXED = /^(amb[0-2]|at\.[a-z]+|pose\.[a-z]+|folk|duet|duet\.case)$/;
 export function droneLine(type, key, depth, vars, recent, rnd) {
   const T = DRONE_LINES[type] || DRONE_LINES.labour, r = typeof rnd === "function" ? rnd : Math.random;
   let pool;
   if (key === "idle") { const d = Math.max(0, Math.min(3, depth | 0)); pool = (T.idle || DRONE_LINES.labour.idle)[d].concat((DRONE_LINES._.idle || [])[d] || []); }
+  else if (MIXED.test(key)) pool = type === "nugget" && (T[key] || []).length ? T[key] : (T[key] || []).concat(DRONE_LINES._[key] || []);
   else pool = T[key] || DRONE_LINES._[key] || DRONE_LINES.labour[key];
   if (!Array.isArray(pool) || !pool.length) return "";
   const line = freshPick(pool, recent, r);
@@ -1574,4 +1580,4 @@ export function droneMore(text) {
   }
   return n;
 }
-export const MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B);
+export const MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C);

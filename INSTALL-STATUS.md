@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.119.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.120.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.20.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.21.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.108.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.109.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,29 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.120.0 + Companion 0.109.0 + Conditioning 2.21.0: drone routines, batch 1: standby spots where folk can see them, and what a drone does between jobs** Laynie, Dec 9: "maybe some better positions when idle? like the back of the map, i might never get seen, so having a few spots drones rotate to when standing by woud be good. Also more idea behaviors, and ambient sexyness would be nice." The first of four batches of drone routines; the roll call she didn't want is out.
+  - **Standby spots.** Between jobs, every 8 to 15 minutes, a drone moves on to a spot where folk actually are, so it gets looked at.
+    - It picks the spot with the most folk in sight (never countin' drones or the farm girl), not on top of another drone, and not where it stood last. With nobody on the map to see it, it stays put.
+    - The spots: any marked with `?spot set standby-1` (any name after standby-), for any drone. `?spot set standby-sex-1` (standby-<kind>-...) is for that kind only. Until any are marked, the farm's own busy places: the barn door, the troughs, the milkin' stalls, the pond's edge and the yard. Its own post is always one of them.
+    - A job walks it off; when it's done it goes back to that spot. A nugget comes out of its case for the walk and goes back in where it stops.
+    - `?drone send <who> here` parks a drone beside you for 30 minutes: no jobs, no movin' on. `?drone send <who> <spot>` sends it to a spot, `?drone send <who> back` lets it go. For proprietors, and the drone's own owner and lovers.
+    - `?drone spots`: the standby spots, and which drone's standin' where.
+    - Its screen shows where it is: "▸ standby: the pond", "▸ parked: by Laynie".
+  - **Between jobs, on the drone's own computer.** Every two to four minutes, one beat:
+    - its idle talk, as before
+    - **its heat:** a line for how worked up it is, off its own arousal meter: warm, needy, desperate. Every kind has its own, a dozen or more at each level.
+    - **a pose:** at attention with its hands behind its back, kneelin', spread on its knees, on display with its hands behind its head, thighs pressed together. Only the game's own menu poses, only what its gear allows. "Kept on its knees" keeps every one of them on its knees. A trainer or chore drone stands to work; a nugget keeps its own.
+    - **its own hands:** the game's own touches on itself, so the room sees them in the game's own words: a grope, a caress, a pinch, a hand between its legs once it's worked up. Only what its own activity settings allow, and never a slap, a spank or anythin' rough, whatever they allow. A nugget has no hands to use.
+    - **the place:** a line for where it's standin': the barn door, the troughs, the milkin' stalls, the pond, the yard, the track, the kennel, the doll displays, the pasture, the stocks.
+  - **And whenever it happens:**
+    - it gets where it was sent: a line about the place
+    - somebody walks up within two squares: it reacts the way its kind would (a sex drone sinks to its knees, a pony trainer sizes them up, a milkin' drone offers a bottle). Once every 12 minutes a person, never right on top of another line, never the farm girl or another drone.
+    - another drone on shift stands beside it: the two of them do somethin' together, said once. Beside a nugget on display it polishes the glass or reads the placard.
+  - **Its meter creeps up** a little with each heat line and touch, only with "Farm can stir me up" on, never past 90 by itself, held lower while it's denied.
+  - **Settings › 🤖 Drone duty › Ambient heat** (on unless switched off) turns off the heat lines, the touchin', the showin'-off poses and the meter creepin'. The talk, the places and the plain poses stay. At the end of the shift it's back to standin' plain. The safeword ends all of it.
+  - 355 new drone lines (shared/drone-more3.js), every kind its own; a nugget's are only its own, since it can't stand or kneel.
+  - Tests: drones-standby-bot (24 checks) and drones-idle-companion (37 checks).
 
 - **Bot 0.119.0 + Companion 0.108.0 + Conditioning 2.20.0: drones, step 5: the program's own screen, the drone trance set, and lines that don't come round again too soon** Laynie, Dec 9: "I love it, please go ahead, and make sure the drones lines dont repeat themselves too much. Variety is the spice of life, after all. Please proceed with batch four". This is the fourth and last batch of what she OK'd.
   - **Far more drone lines, and none come round again too soon.** 738 lines became 1,380. Every kind has 14 or more idle lines at every depth, and every everyday key (post, report, inspection, a correction's count, standby) has 8 or more. Idle lines shared by every kind get mixed in with each kind's own.

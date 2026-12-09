@@ -86,7 +86,7 @@
     return droneDist(p, post.spot || post.pt) <= 2;
   }
   function droneToPost(d, quiet){
-    const post = dronePostOf(d.type); d.postAt = Date.now();
+    const post = d.post && d.post.stand ? d.post : dronePostOf(d.type); d.postAt = Date.now();   // (a standby spot is its post while it's there, 11i-drone-standby.js)
     if (!post || droneAtPost(d.mn, post)){ d.post = post; return false; }
     d.post = post; d.posting = true;
     lead(d.mn, post.pt, false, "to your post");
@@ -284,13 +284,16 @@
       // a quiet stretch at its post: the program loads a session (batch 4, 11h-drone-path.js). No new job while it runs
       let prog = false; try { prog = dpQuiet(d, now); } catch(e){ warn("drone quiet:", e); }
       if (prog){ if (d.type === "nugget") try { nuggetTick(d); } catch(e){ warn("nugget:", e); } continue; }
+      const parked = dsParked(d, now);   // (?drone send: parked where it was put, no jobs, 11i-drone-standby.js)
       // a chore drone's next job
-      if (d.type === "labour" && now >= (d.nextJob || 0) && hasCompanion(d.mn)){ d.nextJob = now + droneRand(DRONE_JOB_MIN); if (droneStartJob(d)) continue; }
+      if (!parked && d.type === "labour" && now >= (d.nextJob || 0) && hasCompanion(d.mn)){ d.nextJob = now + droneRand(DRONE_JOB_MIN); if (droneStartJob(d)) continue; }
       // a milkin', sex or breedin' drone's next job (step 3, 11d-drone-service.js): the herd first, then lessons
-      if ((d.type === "milking" || d.type === "sex" || d.type === "breeding") && now >= (d.nextJob || 0) && hasCompanion(d.mn) && workStart(d)) continue;
+      if (!parked && (d.type === "milking" || d.type === "sex" || d.type === "breeding") && now >= (d.nextJob || 0) && hasCompanion(d.mn) && workStart(d)) continue;
       // a trainer's next lesson (step 2: the pony and kennel trainers, and the milkin' drone with the cows; 11c-training.js)
-      if (TRAIN.TRAINER_PATHS[d.type] && now >= (d.nextJob || 0) && hasCompanion(d.mn)){ d.nextJob = now + 60000; if (trainStart(d)) continue; }
+      if (!parked && TRAIN.TRAINER_PATHS[d.type] && now >= (d.nextJob || 0) && hasCompanion(d.mn)){ d.nextJob = now + 60000; if (trainStart(d)) continue; }
       try { workBeg(d); } catch(e){ warn("drone beg:", e); }   // offerin' itself to passers-by (11d-drone-service.js)
+      // movin' on to where folk can see it (Laynie, Dec 9: "having a few spots drones rotate to when standing by", 11i-drone-standby.js)
+      try { if (dsTick(d, now)) continue; } catch(e){ warn("drone standby:", e); }
       if (d.type === "nugget"){ try { nuggetTick(d); } catch(e){ warn("nugget:", e); } if (d.cased) continue; }   // in its case, at its post (11e-nugget.js)
       // back to its post, if it's wandered (and the last walk there has had time)
       if (now - (d.postAt || 0) > DRONE_POST_MIN * 60000 && !droneAtPost(d.mn, d.post || dronePostOf(d.type))){
@@ -328,6 +331,8 @@
       return R("🤖 Lettin' "+plainName(t)+" off their shift. Their uniform comes off and their own clothes go back on.");
     }
     if (/^call$/i.test(a[0] || "")) return droneCall(sender, a.slice(1), R);   // (11d-drone-service.js)
+    if (/^(send|park|put)$/i.test(a[0] || "")) return dsSend(sender, a.slice(1), R);   // (11i-drone-standby.js)
+    if (/^(spots|standby)$/i.test(a[0] || "")) return dsList(R);
     if (/^let$/i.test(a[0] || "")) return droneLetCmd(sender, a.slice(1), R);
     if (/^(look|placard|read)$/i.test(a[0] || "")) return nuggetLook(sender, a.slice(1), R);   // (11e-nugget.js)
     if (/^(assign|reassign|kind|make)$/i.test(a[0] || "")) return droneAssignCmd(sender, a.slice(1), R);   // (11f-drone-shift.js)
@@ -335,7 +340,7 @@
     if (/^inspect(ion)?$/i.test(a[0] || "")) return droneInspectCmd(sender, a.slice(1), R);   // (11h-drone-path.js)
     if (/^correct(ion)?$/i.test(a[0] || "")) return droneCorrectCmd(sender, a.slice(1), R);
     if (/^(rank|ranks|path|file)$/i.test(a[0] || "")) return droneRankCmd(sender, a.slice(1), R);
-    R("🤖 ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. ?drone rank [who]: a drone's rank and protocols. ?drone inspect <who or unit>: run it through its protocols. ?drone correct <who or unit> [count] [trainer]: it presents and counts every stroke. Assign, release, inspect and correct are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings › 🤖 Drone duty.");
+    R("🤖 ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. ?drone rank [who]: a drone's rank and protocols. ?drone inspect <who or unit>: run it through its protocols. ?drone correct <who or unit> [count] [trainer]: it presents and counts every stroke. ?drone spots: where drones stand by between jobs. ?drone send <who> here|<spot>|back: park one where you are. Assign, release, send, inspect and correct are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings › 🤖 Drone duty.");
   }
   addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
   addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });

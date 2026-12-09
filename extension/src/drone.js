@@ -57,6 +57,7 @@ import { visorTuning, setVisorHold, setVisorDrone, visorPetName, nameRule } from
 import { wEvery, wClear, pumpHidden } from "./wtimer.js";
 import { h, card, title, muted, btn, toggle } from "./dom.js";
 import { initScene, sceneSync, sceneOff, sceneStandby, calledFor } from "./dronescene.js";   // the program's own screen (batch 4)
+import { initIdle, idleTick, idleReset, idleEnd, BEAT_MIN } from "./droneidle.js";   // between jobs: standby spots, poses, ambient heat (routines batch 1)
 
 const W = window;
 const KEY = "fhc-drone", BACKUP = "fhc-drone-backup", PROPS_KEY = "fhc-drone-props", UNI_KEY = "fhc-drone-uniforms";
@@ -132,6 +133,7 @@ export function initDrone(c) {
   setVisorHold(() => !!(D && D.hard));
   setVisorDrone(() => (D ? { kind: D.type, unit: unitName(D.unit), label: (DRONE_TYPES[D.type] || DRONE_TYPES.labour).label, rank: D.rank | 0 } : null));   // (the visor's drone subroutine, batch 4)
   initScene({ get: sceneState, s: () => (ctx && ctx.s ? ctx.s() : {}) });
+  initIdle({ get: () => D, say, pose: poseTo, depth: () => depthNow(), prefs, lastLine: () => lastLine, bot: BOT_MEMBER, unitName });
   const mod = ctx.mod;
   if (mod) {
     try { mod.hookFunction("ChatRoomSyncItem", 1, (args, next) => { sawSync(args[0]); return next(args); }); } catch (e) { /* an older game */ }
@@ -210,7 +212,7 @@ function begin(o) {
   glow();
   // a nugget: elbows folded away behind its back, and the room told, so every Companion draws it without limbs (nuggetcut.js)
   if (D.type === "nugget") setTimeout(() => { try { if (D && D.type === "nugget") { nuggetPose(true); nuggetTell(true); } } catch (e) { /* fine */ } }, 1500);
-  idleAt = now + 90000; queue = []; lastLine = 0;
+  idleAt = now + 90000; queue = []; lastLine = 0; idleReset(now);
   say("on");
   const nameWas = myName();
   if (D.x.number && nickOn()) say("name.off", { n: nameWas });
@@ -484,7 +486,10 @@ function tick() {
     else if (now - (D.switching || 0) < 15000) { /* (bein' reassigned: the uniform's mask is bein' swapped) */ }
     else if (D.seen || now - D.since > 20000) { end(D.seen ? "visor" : "nomask"); return; }
     if (queue.length && now - lastLine >= GAP_MS) post(queue.shift());
-    else if (!D.busy && now >= idleAt && inRoom()) { say("idle"); idleAt = now + rand(IDLE_MIN); }
+    else if (!D.busy && inRoom()) {   // between jobs (droneidle.js): its talk, its heat, its poses, its hands, its place, folk walkin' up
+      const r = idleTick(now, now >= idleAt);
+      if (r === "beat") idleAt = now + rand(BEAT_MIN); else if (r === "event") idleAt = Math.max(idleAt, now + 60000);
+    }
     if (D.type === "nugget" && now - (D.posedAt || 0) > 20000) { D.posedAt = now; try { nuggetPose(true); } catch (e) { /* fine */ } }   // (no arms to put anywhere else)
     // step 5: the jar, the name, the knees
     if (D.type === "nugget") jarTick(now);
@@ -510,6 +515,7 @@ function end(why, by) {
   if (!quiet) { const text = droneLine(was.type, "off", 0, { n: myName(), u: unitName(was.unit) }, recent); if (text) post(text); }
   D = null; queue = []; placed = [];
   stopTicks(); hudOff(); sceneOff(); save(true);
+  try { idleEnd(); } catch (e) { /* fine */ }   // (standin' plain again, if its idle posin' moved it)
   // their own mask's glow and eyes as they were; the uniform off (the program opens its own padlocks); their clothes back
   try {
     const it = maskOn();
@@ -633,7 +639,11 @@ function poseTo(pose, cat) {
   try { W.PoseSetActive(P, pose); W.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P.ActivePose }); if (typeof W.CharacterLoadCanvas === "function") W.CharacterLoadCanvas(P); return true; } catch (e) { return false; }
 }
 // "Kept on its knees": kneelin' between jobs, stood up for the work
-function kneelNow() { if (!D || !D.x.kneel || D.type === "nugget") return; poseTo(D.busy ? "BaseLower" : "Kneel", "BodyLower"); }
+function kneelNow() {
+  if (!D || !D.x.kneel || D.type === "nugget") return;
+  if (!D.busy && W.Player && (W.Player.ActivePose || []).includes("KneelingSpread")) return;   // (spread on its knees is still on its knees: its idle posin', droneidle.js)
+  poseTo(D.busy ? "BaseLower" : "Kneel", "BodyLower");
+}
 // the stamp, on what they're wearin' now: the catsuit's word, and the uniform's own mask (never a visor of theirs)
 function restamp() {
   const P = W.Player; if (!D || !P) return;
@@ -668,6 +678,13 @@ export function onDroneMsg(m) {
   if (m.do === "mates" && D) {
     D.mates = (Array.isArray(m.list) ? m.list : []).map((x) => ({ mn: Number(x && x.mn) || 0, unit: String((x && x.unit) || "").replace(/[^0-9]/g, "").slice(0, 4) || "00", kind: kindOf(x && x.kind) }))
       .filter((x) => Number.isInteger(x.mn) && x.mn > 0 && x.mn !== me()).slice(0, 8);
+    return;
+  }
+  // (routines batch 1) where the farm's sent it to stand by between jobs, so folk can see it (bot 11i-drone-standby.js)
+  if (m.do === "stand" && D) {
+    const X = Number(m.X), Y = Number(m.Y), place = /^[a-z]{2,12}$/.test(String(m.place || "")) ? String(m.place) : "yard", word = String(m.word || "").slice(0, 40);
+    if (Number.isInteger(X) && Number.isInteger(Y)) D.stand = { X, Y, place, word, pin: !!m.pin, key: X + "," + Y + ":" + Date.now() };
+    if (!D.busy) D.task = { s: (m.pin ? "parked: " : "standby: ") + (word || place) };
     return;
   }
   if (m.do === "busy" && D) {
@@ -791,6 +808,7 @@ export function droneCards(pc) {
       muted("A drone visor takes you over: you're a unit of the farm's workforce, in the kind's uniform, at your post, doin' its work, and every word out of your mouth is the drone's. Your own screen never shows what you say on shift, or what's done to you. What you type, whisper and beep still shows. Your safeword always lets you go."),
       toggle("I'll work as a drone", "Off till you switch it on. On: clock yourself in, and a drone visor put on you by you or one of your keyholders (your owner, your lovers, your Dispensary keyholders, a proprietor, the farm girl) starts the program the moment it's on. Anybody else's is only a mask.", !!P.droneOk, () => pc.setPref("droneOk", !P.droneOk)),
       toggle("Recap after", "Off unless you switch it on: once you're let go, everything kept off your screen while you were under, in your panel. Only on this computer.", !!P.droneRecap, () => pc.setPref("droneRecap", !P.droneRecap)),
+      toggle("Ambient heat", "On shift, between jobs: lines for how worked up you're gettin', poses for showin' off (spread on your knees, on display, thighs pressed together), and your own hands on yourself through the game's own touches, so the room sees it. Only touches your own activity settings allow, nothin' rough. With \"Farm can stir me up\" on, your meter creeps up a little as the shift goes (never past 90 by itself). Off: just the talk, the places and the plain poses.", P.droneAmbient !== false, () => pc.setPref("droneAmbient", P.droneAmbient === false)),
       toggle("The program's screen", "On shift, the drone program's own screen over the room's half of your screen, on your computer only: your body in your kind's scene, your protocols loadin', one word at a time fadin' in and out (never flashin'), sinkin' deeper as the shift goes on, and STANDBY when somebody says your number. The other drones on shift show up smaller either side of you: click one to see them, like anybody in the room. The chat stays. 👁 Peek shows you the room for 20 seconds (not in hardcore). Off: you see the room as ever. In hardcore it stays on till your shift's over.", P.droneScreen !== false, () => pc.setPref("droneScreen", P.droneScreen === false)),
       h("div", null, muted("When a keyholder puts a drone visor on you:"),
         pill(!Number(P.droneKeyHard), "An ordinary shift", () => pc.setPref("droneKeyHard", 0), "you can clock yourself out"),

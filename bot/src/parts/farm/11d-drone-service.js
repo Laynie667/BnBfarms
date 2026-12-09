@@ -38,12 +38,14 @@
   const workRand = (a) => Math.round(a[0] + Math.random() * (a[1] - a[0]));
   const seenLately = (what, t) => Date.now() - (workSeen().get(what + ":" + t) || 0) < WORK_AGAIN_MIN * 60000;
   const markSeen = (what, t) => workSeen().set(what + ":" + t, Date.now());
-  function workSay(d, key, vars){ if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "say", key, vars: vars || {}, now: true }, d.mn)); }
+  function workSay(d, key, vars){
+    if (d.job && d.job.cased && CASE_USE_KEY[key]) key = CASE_USE_KEY[key];   // (a nugget used where it's kept, 11f-drone-shift.js)
+    if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "say", key, vars: vars || {}, now: true }, d.mn)); }
   function roomFolk(){ return (W.ChatRoomCharacter || []).map(c => c && c.MemberNumber).filter(n => n && n !== CFG.BOT_MEMBER); }
   // what the drones may do to somebody unasked (milkin' is on unless they said no; the rest need a yes)
   function droneLet(mn, what){ const r = rec(mn), l = (r && r.droneLet) || {}; return what === "milk" ? l.milk !== false : l[what] === true; }
   // a sex, breedin' or nugget drone on shift: open to bein' bred (breedConsent, 08-production.js)
-  function droneOpenToBreed(mn){ const d = state.drones && state.drones.get(mn); return !!(d && (d.type === "sex" || d.type === "breeding" || d.type === "nugget")); }
+  function droneOpenToBreed(mn){ const d = state.drones && state.drones.get(mn); return !!(d && (d.type === "sex" || d.type === "breeding" || d.type === "nugget" || (d.x && d.x.free))); }   // (or any drone that picked free use, step 5)
   function workFree(t, d){ return t !== d.mn && !!charFor(t) && onMap(t) && !onShiftDrone(t) && !farmBusy(t) && !workTaken().has(t); }
   function byNear(d, list){ const p = posOf(d.mn); return list.sort((a, b) => droneDist(posOf(a), p) - droneDist(posOf(b), p)); }
 
@@ -162,7 +164,7 @@
     // walkin' over
     if (j.step === "fetch"){
       if (!charFor(t) || !onMap(t) || now - j.at > WORK_FETCH_MS){ droneEndJob(d); return; }
-      if (droneDist(posOf(d.mn), posOf(t)) <= 1){
+      if (droneDist(posOf(d.mn), posOf(t)) <= (j.cased ? 2 : 1)){   // (a nugget on display: they come to it)
         j.step = "work"; j.next = now + 5000;
         if (j.kind === "milk"){
           workSay(d, "milk.start", { t: tn });
@@ -176,7 +178,7 @@
         else if (j.kind === "breed"){ workSay(d, "breed.mount", { t: tn }); arouse(t, 15, 95); arouse(d.mn, 15, 95); }
         return;
       }
-      if (now - j.leg > 25000){ j.leg = now; const b = spotBeside(t); if (b) lead(d.mn, b, false, "after "+tn); }   // (they moved: after them)
+      if (!j.cased && now - j.leg > 25000){ j.leg = now; const b = spotBeside(t); if (b) lead(d.mn, b, false, "after "+tn); }   // (they moved: after them)
       return;
     }
     // at it: they walked off, it stops
@@ -230,9 +232,10 @@
         else workSay(d, "use.finish", { t: tn });
       } else {
         workSay(d, "use.finish", { t: tn }); arouse(t, 100, 100);
-        if (j.hole && makesSemen(t)) try { cumInto(t, d.mn, [j.hole], (m) => log("Drone service, "+plainName(t)+" → "+plainName(d.mn)+": "+m), true); } catch(e){ warn("drone service load:", e); }
+        if (j.hole && makesSemen(t)) try { cumInto(t, d.mn, [j.hole], (m) => log("Drone service, "+plainName(t)+" → "+plainName(d.mn)+": "+m), true); if (d.type === "nugget") nuggetFilled(d.mn); } catch(e){ warn("drone service load:", e); }
       }
-      later(() => workSay(d, "use.done", { t: tn }), 6000);
+      const doneKey = j.cased ? "case.use.done" : "use.done";
+      later(() => workSay(d, doneKey, { t: tn }), 6000);
       markSeen("serve", t); droneEndJob(d); return;
     }
     if (j.kind === "breed"){
@@ -282,15 +285,16 @@
   // an idle sex or breedin' drone offers itself to whoever walks by (a breedin' drone only to studs)
   function workBeg(d){
     const now = Date.now();
-    if (d.job || now < (d.begAt || 0) || (d.type !== "sex" && d.type !== "breeding")) return;
+    const free = !!(d.x && d.x.free);   // (any kind that picked free use, step 5: a nugget only once it's on display)
+    if (d.job || now < (d.begAt || 0) || (d.type !== "sex" && d.type !== "breeding" && !free) || (d.type === "nugget" && !d.cased)) return;
     const p = posOf(d.mn); if (!p) return;
     const near = roomFolk().filter(t => t !== d.mn && !onShiftDrone(t) && onMap(t) && droneDist(posOf(t), p) <= 3 && now - (workSeen().get("beg:" + d.mn + ":" + t) || 0) > BEG_GAP_MIN * 60000 &&
-      (d.type === "sex" || (rec(t) && makesSemen(t))));
+      (d.type === "sex" || free || (rec(t) && makesSemen(t))));
     if (!near.length) return;
     const t = near[Math.floor(Math.random() * near.length)];
     d.begAt = now + workRand(BEG_EVERY_MIN) * 60000;
     workSeen().set("beg:" + d.mn + ":" + t, now);
-    workSay(d, d.type === "sex" ? "use.offer" : "breed.beg", { t: plainName(t) });
+    workSay(d, d.type === "sex" ? "use.offer" : free ? "free.offer" : "breed.beg", { t: plainName(t) });
   }
   function workEnded(j){ if (j && j.t && workTaken().get(j.t) !== undefined) workTaken().delete(j.t); }
   const WORK_WORDS = { milk: (j) => "milkin' "+plainName(j.t), seed: (j) => "milkin' "+plainName(j.t)+"'s cock into a jar", selfmilk: () => "milkin' itself", serve: (j) => "servin' "+plainName(j.t), breed: (j) => "breedin' "+plainName(j.t) };

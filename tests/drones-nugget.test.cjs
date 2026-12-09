@@ -87,7 +87,7 @@ const wearCase=(mn,on)=>{ const c=chars.find(x=>x.MemberNumber===mn); c.Appearan
   wearCase(950,true); nug().caseAsk=0; k=sent.length; await tick();
   ok(!cases(k,950).length, 'the case is on: left be');
   k=sent.length; await say(221397,'?drones');
-  ok(/on display in its case/.test(words(k,221397)), '?drones: on display in its case');
+  ok(/on display in its (case|jar)/.test(words(k,221397)), '?drones: on display in its case or jar');
   // off its post: the case comes off till it's back
   move(950,40,40); k=sent.length; await tick();
   ok(!nug().cased && cases(k,950).some(c=>c.on===false), 'walked off its post: out of the case');

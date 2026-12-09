@@ -471,7 +471,7 @@
       r.freeuse ? "🔓 Free use: anybody may breed you" : "🔐 Studs ask first (?freeuse on to skip that)"
     ]);
     sec("🍑 TODAY", [
-      tallyToday(mn) && "✏️ Used "+tallyToday(mn)+" time"+(tallyToday(mn)===1?"":"s")+" today"+(r.tally ? " (on the board)" : ""),
+      tallyToday(mn) && "✏️ Used "+tallyToday(mn)+" time"+(tallyToday(mn)===1?"":"s")+" today"+(tallyOn(mn) ? " (on the board)" : ""),
       paintedText(mn) && "💦 Cum-covered: "+paintedText(mn)+" (?wash cleans up)",
       scentOf(mn) && "👃 Smellin' of "+plainName(scentOf(mn))+"'s seed",
       quotaOf(mn) && "🥛 Quota: "+ml(milkedOn(mn, dayKey()))+" of "+ml(quotaOf(mn))+" · streak "+(r.quotaStreak||0)+(r.naughtyMarks ? " · naughty marks "+r.naughtyMarks : ""),

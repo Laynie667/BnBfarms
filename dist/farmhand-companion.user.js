@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.104.0
+// @version      0.105.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.104.0";
+  var VERSION = "0.105.0";
 
   // shared/species.js
   var WORDS = {
@@ -23365,14 +23365,14 @@ wake: any
     milking: { m: 5, e: 1, p: 5, g: 3, s: 1, h: 0 },
     nugget: { m: 1, e: 4, p: 5, g: 3, s: 0, h: 0 }
   };
-  var maskText16 = (type, unit) => ((DRONE_TYPES[type] || DRONE_TYPES.labour).word + " " + String(unit || "00")).slice(0, 16);
-  function uniformPieces(type, unit, has) {
+  var maskText16 = (type, unit, stamp2) => ((stamp2 || (DRONE_TYPES[type] || DRONE_TYPES.labour).word) + " " + String(unit || "00")).slice(0, 16);
+  function uniformPieces(type, unit, has, stamp2) {
     const t = DRONE_TYPES[type] ? type : "labour", ok2 = typeof has === "function" ? has : () => true;
     const kit = KIT[t].filter((p) => p[4] === "echo").concat(COMMON, KIT[t].filter((p) => p[4] !== "echo"));
     const echo = kit.some((p) => p[4] === "echo" && ok2(p[0], p[1]));
     const out = kit.filter((p) => (p[4] === "echo" ? echo : p[4] === "noEcho" ? !echo : true) && !(echo && p[4] !== "echo" && ECHO_BLOCKS.includes(p[0]))).map(([Group, Name, locked2, Property]) => Object.assign({ Group, Name, locked: !!locked2 }, Property ? { Property: JSON.parse(JSON.stringify(Property)) } : {}, LATEX_GROUPS.includes(Group) ? { latex: true } : {}));
-    for (const p of out) if (p.Group === "Suit" && p.Name === "LatexCatsuit") p.Property = { Text: DRONE_TYPES[t].word.slice(0, 16), Text2: ("#" + String(unit || "00")).slice(0, 8), Text3: "" };
-    out.push({ Group: "ItemHead", Name: "DroneMask", locked: true, mask: true, latex: true, Property: { TypeRecord: Object.assign({}, MASK[t]), Text: maskText16(t, unit) } });
+    for (const p of out) if (p.Group === "Suit" && p.Name === "LatexCatsuit") p.Property = { Text: (stamp2 || DRONE_TYPES[t].word).slice(0, 16), Text2: ("#" + String(unit || "00")).slice(0, 8), Text3: "" };
+    out.push({ Group: "ItemHead", Name: "DroneMask", locked: true, mask: true, latex: true, Property: { TypeRecord: Object.assign({}, MASK[t]), Text: maskText16(t, unit, stamp2) } });
     return out;
   }
   function teleporterFirst(items, has) {
@@ -23385,7 +23385,6 @@ wake: any
   }
   var NUGGET_POSE = "BackElbowTouch";
   var NUGGET_HIP = 575;
-  var NUGGET_CASE = "DisplayCase";
   var NUGGET_DROP_GROUPS = /^(ArmsLeft|ArmsRight|HandsLeft|HandsRight|Gloves|Bracelet|ItemArms|ItemHands|ItemHandheld|ItemFeet|ItemBoots|ItemLegs|Shoes|Socks|SocksLeft|SocksRight|AnkletLeft|AnkletRight|HandAccessoryLeft|HandAccessoryRight|Garters)$/;
   var NUGGET_DROP_LAYERS = /sleeve|^arms?(left|right)?$|^hands?$|^gloves?$|^legs?$|^feet$|^boots?$|^shoes?$/i;
   var NUGGET_WHOLE = /^(ItemDevices|ItemAddon|Hair|Tail|Wings|Emoticon|Head|Eye|Mouth|Blush|Fluids|ItemHead|ItemHood|ItemEars|ItemNose|ItemMouth|Mask|Glasses|Hat|HairAccessory|Height|Pronouns)/;
@@ -24110,6 +24109,150 @@ wake: any
     }
   };
   for (const k of Object.keys(SEED_DRONE)) Object.assign(DRONE_LINES[k], SEED_DRONE[k]);
+  var DRONE_EXTRAS = [
+    ["number", "Number, not name", "Your name in the room is your unit for the whole shift: Unit 04. The farm calls you nothin' else. Yours comes back when you clock out."],
+    ["unit", "Talks like a unit", "What you say out loud on shift comes out in protocol: I, me and my turn into this unit and this unit's. Whispers, emotes and commands stay as you type them."],
+    ["kneel", "Kept on its knees", "Between jobs it kneels wherever it's put. It's stood up to walk and to work."],
+    ["free", "Free use", "Anybody on the farm may use it without askin': ?drone use brings it to them, any hole its limits leave open, and it begs whoever walks by. Its breedable switch and limits still decide."],
+    ["denied", "Denied on shift", "It doesn't get to cum on shift. Brought to the edge and left there, every time."],
+    ["tally", "Tally marks", "Every use is a mark on its thigh and counts on the farm's board, like ?tally on."],
+    ["report", "Hourly report", "Every hour on shift it tells the whole room, in its own voice, how many times it was used and how much it took."],
+    ["deep", "Sinks faster", "The program takes it twice as deep, twice as fast."]
+  ];
+  var DRONE_EXTRA_KEYS = DRONE_EXTRAS.map((e) => e[0]);
+  var DRONE_STAMPS = ["", "USE ME", "FREE USE", "PROPERTY", "CUMDUMP", "BREED ME", "EMPTY"];
+  function normExtras(x) {
+    const o = {}, s = x && typeof x === "object" ? x : {};
+    for (const k of DRONE_EXTRA_KEYS) if (s[k] === true) o[k] = true;
+    if (DRONE_STAMPS.includes(s.stamp) && s.stamp) o.stamp = s.stamp;
+    return o;
+  }
+  var NUGGET_DISPLAYS = {
+    jar: { Name: "GlassJar", label: "Glass jar", blurb: "strapped in a glass jar, a tube in it" },
+    small: { Name: "SmallDisplayCase", label: "Small display case", blurb: "kneelin' in the little glass case" },
+    case: { Name: "DisplayCase", label: "Display case", blurb: "standin' in the tall glass case" }
+  };
+  var NUGGET_DISPLAY_KINDS = ["jar", "small", "case"];
+  var NUGGET_CASE_NAMES = NUGGET_DISPLAY_KINDS.map((k) => NUGGET_DISPLAYS[k].Name);
+  var displayOf = (k) => NUGGET_DISPLAYS[k] ? k : "jar";
+  function jarRec(o) {
+    const s = o || {};
+    return { c: 0, t: 0, s: 1, gz: 1, yt: s.fill ? 1 : 0, k: Math.max(0, Math.min(4, s.buzz | 0)), d: 0, g: s.denied ? 2 : 0 };
+  }
+  function unitSpeech(text3) {
+    const A = "['\u2019]";
+    return String(text3 == null ? "" : text3).replace(new RegExp("\\bI am\\b", "gi"), "this unit is").replace(new RegExp("\\bI" + A + "m\\b", "gi"), "this unit is").replace(new RegExp("\\bI" + A + "ve\\b", "gi"), "this unit has").replace(new RegExp("\\bI" + A + "ll\\b", "gi"), "this unit will").replace(new RegExp("\\bI" + A + "d\\b", "gi"), "this unit would").replace(/\b[Ii]\b/g, "this unit").replace(/\bmyself\b/gi, "itself").replace(/\bmine\b/gi, "this unit's").replace(/\bmy\b/gi, "this unit's").replace(/\bme\b/gi, "this unit").replace(/(^|[.!?…]\s+)this unit/g, (all, p) => p + "This unit");
+  }
+  var SHIFT_DRONE = {
+    _: {
+      // %k the kind it is now
+      "kind.switch": [
+        'The mask flickers, and the glow bleeds over to a new colour. "Reassignment accepted. %u is a %k now."',
+        '%u goes still while the program rewrites it. "Previous function deleted. %u: %k. Ready."',
+        '"New directive." %u stands quiet while its uniform is swapped out around it, piece by piece. "%u is a %k."'
+      ],
+      // %t who reassigned it, %k the kind
+      "kind.assign": [
+        '"%t has reassigned %u." The glow changes colour. "%u is a %k now. Thank you, %t."',
+        `%u's mask chimes. "Reassigned by %t. %u does not need to know why." It's a %k now.`,
+        `"Yes, %t." That's all %u says while the program rewrites it into a %k.`
+      ],
+      // %n the name it had
+      "name.off": [
+        '"Designation: %u. The name %n is not in use."',
+        'The mask speaker clicks. "%n has been filed away. Address this unit as %u."',
+        '"%u has no name. %u has a number."'
+      ],
+      "name.back": [
+        `"That is not this unit's name." The name over it flickers back to %u.`,
+        `"Correction: this unit is %u." It says it like it's readin' off a label.`
+      ],
+      // a free-use drone at whoever walks by, %t
+      "free.offer": [
+        '%u turns its masked face to %t as they pass. "%u is free use. No need to ask."',
+        '"%t." %u spreads its knees and waits. "Any hole the program allows. Free of charge."',
+        '%u follows %t with its visor. "Use this unit. Please. It is what %u is for."',
+        '"Free use unit, available." %u says it to %t like a sign on a door.'
+      ],
+      // every hour: %k uses, %m what it took, %t the rest of what it did
+      report: [
+        '"%u, hourly report. Used %k times. %m taken in. %t This unit thanks the farm."',
+        'The mask chimes the hour. "Report: %u was used %k times and took %m. %t"',
+        '"Hourly. Uses: %k. Received: %m. %t %u requests more."'
+      ],
+      "report.none": [
+        '"%u, hourly report. Uses: zero." A pause. "%u is available. %u is... available. Please."',
+        'The mask chimes the hour. "Report: nobody used %u." It says it quieter than it says anything else. %t',
+        `"Hourly. Uses: none. %u will wait. %u is good at waitin'." %t`
+      ]
+    },
+    nugget: {
+      // a free-use nugget at whoever walks past its display, %t
+      "free.offer": [
+        '%u turns its masked face to %t through the glass. "Display open for use. No need to ask."',
+        `"%t." %u can't reach for them, so it asks. "Please use this unit. It is what %u is kept for."`,
+        "The placard on %u's display lights up as %t walks by: FREE USE. %u squirms on its fixings.",
+        `"Visitor detected." %u's speaker clicks on as %t goes past. "%u is open. %u is always open."`
+      ],
+      // somebody usin' it where it's kept, %t
+      "case.use.start": [
+        `%t opens %u's display, and the nugget inside doesn't so much as twitch. "Display open. Use freely."`,
+        '"Visitor." %u is tipped toward %t on its fixings, held up for them like an offering.',
+        `%t reaches in. %u is warm, full and waitin'. "Thank you for usin' the display."`
+      ],
+      "case.use.beat": [
+        "%t uses %u right where it's kept. It can't push back and it can't hold on. It can only take it.",
+        "%u rocks on its fixings with every thrust from %t, slick and stuffed, silent but for the speaker's hum.",
+        `"Continue." %u's voice stays flat while %t uses it hard.`,
+        "%t holds %u by the harness and fucks it like a toy, because in there that's all it is."
+      ],
+      "case.use.finish": [
+        `%t empties into %u, and it takes every drop with nothin' spillin'. "Received."`,
+        `"Load accepted." %u's belly gives a little jump as %t finishes in it.`
+      ],
+      "case.use.done": [
+        '%t closes the display. %u goes still again, a little fuller. "Thank you. Come again."',
+        'The display seals. "%u is back on display."'
+      ],
+      "case.use.lost": [
+        '"Visitor gone." %u is left open a moment, then its display seals itself shut.'
+      ],
+      // the glass jar's own lines, said in place of the case's
+      "jar.in": [
+        '"Jarred." The glass lowers over %u, the tube finds its port, and the straps draw its elbows back tight.',
+        `%u is set down in the glass jar like somethin' worth keepin', and the lid seals with a soft hiss. "%u: preserved."`,
+        `The jar's straps cinch %u's arms behind it, the tube slides home, and the glass closes in. "Specimen on display."`
+      ],
+      "jar.out": [
+        "The jar's lid hisses open, and %u is lifted out, slick and heavy, the tube slidin' free last.",
+        `"Out of the jar." The straps let %u's elbows go, and it's lifted out drippin'.`
+      ],
+      "jar.drip": [
+        `Somethin' warm and pink trickles down the jar's tube, and %u's hips give a slow roll. "Dose received."`,
+        `The hum under the jar goes up a notch with the drip. %u's breath fogs the glass. "Thank you."`,
+        'The tube pulses. "Fertility: high. Need: high. %u is ready."'
+      ],
+      "jar.jar": [
+        `Jar %k is poured down the tube into %u, %m of %t's seed, and the glass fogs from the inside. "Received. Thank you, %t."`,
+        `The tube gurgles: %m from jar %k, %t's, pumped straight into %u. The liquid in the jar rises. "Contents added."`
+      ],
+      "jar.stranger": [
+        `"Jar stock empty. Visitor accepted." A stranger lifts the lid, uses %u where it's strapped, and leaves %m in it.`,
+        'Somebody %u will never see leans over the open jar and pumps %m into it. The lid goes back on. "Thank you, visitor."'
+      ],
+      "jar.creature": [
+        '"Jar stock empty. Livestock sire assigned: %t." The jar is tipped back on its stand, and %t fills %u with %m.',
+        '%t is led up to the jar, and %u is held open for it. %m later the lid goes back on. "Bred by %t."'
+      ]
+    }
+  };
+  for (const k of Object.keys(SHIFT_DRONE)) Object.assign(DRONE_LINES[k], SHIFT_DRONE[k]);
+  for (const k of ["use.go", "use.start", "use.mouth", "use.pussy", "use.ass", "use.lick", "use.finish", "use.denied", "use.done", "use.lost"])
+    if (DRONE_LINES.sex[k] && !DRONE_LINES._[k]) DRONE_LINES._[k] = DRONE_LINES.sex[k];
+  var jarKey = (key3) => {
+    const k = "jar." + String(key3 || "").replace(/^case\./, "");
+    return /^case\./.test(String(key3 || "")) && DRONE_LINES.nugget[k] ? k : key3;
+  };
 
   // shared/visor.js
   var VISOR_RE = /farm visor:\s*#([a-z0-9]{6,12})/i;
@@ -27062,6 +27205,9 @@ wake: any
     V.fed = V.fed.slice(-6);
   }
   var NAME_FAST_MS = 2e4;
+  function visorPetName() {
+    return V.name && V.name.pet && !V.name.failed ? String(V.name.pet) : "";
+  }
   function nameRule() {
     try {
       const api3 = W19.bcx && W19.bcx.getModApi && W19.bcx.getModApi("FarmhandCompanion"), r = api3 && api3.getRuleState("alt_set_nickname");
@@ -29515,10 +29661,24 @@ wake: any
         } catch (e) {
         }
       }
+      try {
+        mod3.hookFunction("ServerSend", 11, (args, next) => {
+          try {
+            const d = args[1];
+            if (D && D.x && D.x.unit && args[0] === "ChatRoomChat" && d && d.Type === "Chat" && typeof d.Content === "string" && !/^\s*[(\[?!./\-*]/.test(d.Content)) {
+              const t = unitSpeech(d.Content);
+              if (t !== d.Content) return next([args[0], Object.assign({}, d, { Content: t })]);
+            }
+          } catch (e) {
+          }
+          return next(args);
+        });
+      } catch (e) {
+      }
     }
     if (typeof W23.CommandCombine === "function") {
       try {
-        W23.CommandCombine([{ Tag: "drone", Description: "on [kind] [hard <hours>] \xB7 off \xB7 release <name>: clock in as a drone, clock out, or let one of yours go", Action: (a) => droneCommand(String(a || "")) }]);
+        W23.CommandCombine([{ Tag: "drone", Description: "on [kind] [hard <hours>] \xB7 switch <kind> \xB7 off \xB7 release <name>: clock in as a drone, be another kind, clock out, or let one of yours go", Action: (a) => droneCommand(String(a || "")) }]);
       } catch (e) {
       }
     }
@@ -29592,7 +29752,9 @@ wake: any
       mask: null,
       dressed: false,
       recap: [],
-      busy: false
+      busy: false,
+      x: normExtras(prefs2().droneX),
+      display: displayOf(prefs2().droneDisplay)
     };
     if (o.w && isDroneMask(o.w.it)) {
       const r = o.w.it.Property && o.w.it.Property.TypeRecord || {};
@@ -29615,6 +29777,9 @@ wake: any
     queue3 = [];
     lastLine = 0;
     say3("on");
+    const nameWas = myName2();
+    if (D.x.number && nickOn()) say3("name.off", { n: nameWas });
+    if (D.x.kneel) setTimeout(() => kneelNow(), 2500);
     toBotState();
     const T3 = DRONE_TYPES[D.type];
     tell3("\u{1F916} You're " + unitName(D.unit) + " now, a " + T3.label.toLowerCase() + ". Whatever comes out of your mouth on shift, and whatever's done to you, stays off your screen" + (prefs2().droneRecap ? " (your recap shows it after)" : "") + ". What you type, whisper and beep still shows. " + (D.hard ? "Hardcore: " + Math.round(D.left / 6e4) + " minutes online before it lets you go, or a keyholder does." : "The bar at the top clocks you out.") + " Your safeword always lets you go.");
@@ -29641,7 +29806,7 @@ wake: any
       }
     } catch (e) {
     }
-    for (const p of uniformPieces(type, unit, has)) {
+    for (const p of uniformPieces(type, unit, has, D && D.x ? D.x.stamp : "")) {
       if (p.mask && keep5) continue;
       if (p.Group === keep5) continue;
       const A = typeof W23.AssetGet === "function" ? W23.AssetGet(fam, p.Group, p.Name) : null;
@@ -29667,13 +29832,14 @@ wake: any
     fixMask();
   }
   var CASE_GROUP = "ItemDevices";
-  var caseWorn = () => (W23.Player && W23.Player.Appearance || []).find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP && it.Asset.Name === NUGGET_CASE) || null;
+  var JAR = NUGGET_DISPLAYS.jar.Name;
+  var caseWorn = () => (W23.Player && W23.Player.Appearance || []).find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP && NUGGET_CASE_NAMES.includes(it.Asset.Name)) || null;
   function caseOn() {
     if (!D || D.type !== "nugget" || !W23.Player || caseWorn()) return false;
-    const fam = W23.Player.AssetFamily || "Female3DCG", A = typeof W23.AssetGet === "function" ? W23.AssetGet(fam, CASE_GROUP, NUGGET_CASE) : null;
-    if (!A) return false;
     const there = W23.Player.Appearance.find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP);
     if (there && there.Property && there.Property.LockedBy) return false;
+    const fam = W23.Player.AssetFamily || "Female3DCG";
+    const order = [displayOf(D.display)].concat(NUGGET_DISPLAY_KINDS.filter((k) => k !== displayOf(D.display)));
     try {
       const bk = JSON.parse(LS.getItem(BACKUP));
       if (bk && Array.isArray(bk.bundle)) {
@@ -29684,22 +29850,31 @@ wake: any
       }
     } catch (e) {
     }
-    const prop = {};
     const keys = D.hard ? droneKeys() : [];
-    if (keys.length) Object.assign(prop, { Effect: ["Lock"], LockedBy: "HighSecurityPadlock", LockMemberNumber: me4(), MemberNumberListKeys: keys.join(",") });
-    const next = W23.ServerAppearanceBundle(W23.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
-    next.push({ Group: CASE_GROUP, Name: NUGGET_CASE, Color: "Default", Property: prop });
-    try {
-      commitLook(next);
-    } catch (e) {
-      console.warn("[Farmhand Companion] nugget case:", e);
-      return false;
+    for (const k of order) {
+      const name = NUGGET_DISPLAYS[k].Name;
+      if (typeof W23.AssetGet === "function" && !W23.AssetGet(fam, CASE_GROUP, name)) continue;
+      const prop = name === JAR ? { TypeRecord: jarRec({ buzz: 1, denied: !!D.x.denied }) } : {};
+      if (keys.length) Object.assign(prop, { Effect: ["Lock"], LockedBy: "HighSecurityPadlock", LockMemberNumber: me4(), MemberNumberListKeys: keys.join(",") });
+      const next = W23.ServerAppearanceBundle(W23.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
+      next.push({ Group: CASE_GROUP, Name: name, Color: "Default", Property: prop });
+      try {
+        commitLook(next);
+      } catch (e) {
+        console.warn("[Farmhand Companion] nugget display:", e);
+        continue;
+      }
+      const it = caseWorn();
+      if (!it) continue;
+      if (name === JAR) jarSet(it, prop.TypeRecord);
+      D.cased = true;
+      D.shown = name;
+      save5(true);
+      return true;
     }
-    D.cased = true;
-    save5(true);
-    return true;
+    return false;
   }
-  function caseOff() {
+  function caseOff(quiet) {
     if (!W23.Player) return false;
     const it = caseWorn();
     if (!it) {
@@ -29708,6 +29883,7 @@ wake: any
     }
     const pr = it.Property || {};
     if (pr.LockedBy && !(pr.LockedBy === "HighSecurityPadlock" && pr.LockMemberNumber === me4())) return false;
+    const jar = it.Asset.Name === JAR;
     const next = W23.ServerAppearanceBundle(W23.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
     try {
       commitLook(next);
@@ -29717,10 +29893,32 @@ wake: any
     }
     if (D) {
       D.cased = false;
+      D.shown = "";
       save5(true);
-      say3("case.out", {}, true);
+      if (!quiet) say3(jar ? "jar.out" : "case.out", {}, true);
     }
     return true;
+  }
+  function jarSet(it, rec) {
+    try {
+      if (typeof W23.ExtendedItemSetOptionByRecord === "function") W23.ExtendedItemSetOptionByRecord(W23.Player, it, rec, { push: false, refresh: true, C_Source: W23.Player });
+      else it.Property = Object.assign(it.Property || {}, { TypeRecord: rec });
+      if (typeof W23.CharacterRefresh === "function") W23.CharacterRefresh(W23.Player, false);
+      if (typeof W23.ChatRoomCharacterItemUpdate === "function") W23.ChatRoomCharacterItemUpdate(W23.Player, CASE_GROUP);
+    } catch (e) {
+      console.warn("[Farmhand Companion] nugget jar:", e);
+    }
+  }
+  var JAR_FILL_MS = 10 * 6e4;
+  var JAR_BUZZ_MS = 3 * 6e4;
+  function jarTick(now2) {
+    const it = caseWorn();
+    if (!it || it.Asset.Name !== JAR || now2 - (D.jarAt || 0) < 4e3) return;
+    const want = jarRec({ fill: now2 < (D.fillUntil || 0), buzz: now2 < (D.buzzUntil || 0) ? 4 : now2 < (D.fillUntil || 0) ? 2 : 1, denied: !!D.x.denied });
+    const r = it.Property && it.Property.TypeRecord || {};
+    if (Object.keys(want).every((k) => (r[k] | 0) === want[k])) return;
+    D.jarAt = now2;
+    jarSet(it, want);
   }
   function droneUniform(type, data) {
     if (!DRONE_TYPES[type]) return;
@@ -29781,9 +29979,12 @@ wake: any
     const text3 = it.Property && it.Property.Text;
     setRec(it, maskRunning(r), typeof text3 === "string" ? text3 : void 0);
   }
+  var depthNow = () => droneDepth((Date.now() - D.since) * (D.x && D.x.deep ? 2 : 1));
   function say3(key3, vars, now2) {
     if (!D) return;
-    const text3 = droneLine(D.type, key3, droneDepth(Date.now() - D.since), Object.assign({ n: myName2(), u: unitName(D.unit) }, vars || {}), recent);
+    const cw = D.type === "nugget" ? caseWorn() : null;
+    if (cw && cw.Asset.Name === JAR) key3 = jarKey(key3);
+    const text3 = droneLine(D.type, key3, depthNow(), Object.assign({ n: myName2(), u: unitName(D.unit) }, vars || {}), recent);
     if (!text3) return;
     if (now2) {
       post(text3);
@@ -29880,6 +30081,7 @@ wake: any
       if (w) {
         D.seen = true;
         if (isDroneMask(w.it)) glow3();
+      } else if (now2 - (D.switching || 0) < 15e3) {
       } else if (D.seen || now2 - D.since > 2e4) {
         end(D.seen ? "visor" : "nomask");
         return;
@@ -29895,6 +30097,15 @@ wake: any
           nuggetPose(true);
         } catch (e) {
         }
+      }
+      if (D.type === "nugget") jarTick(now2);
+      if (D.x.number && now2 - (D.nickAt || 0) > 15e3) {
+        D.nickAt = now2;
+        nickHold();
+      }
+      if (D.x.kneel && D.type !== "nugget" && now2 - (D.kneelAt || 0) > 2e4) {
+        D.kneelAt = now2;
+        kneelNow();
       }
       save5();
       hud();
@@ -29930,6 +30141,14 @@ wake: any
         const r = it.Property && it.Property.TypeRecord || {};
         setRec(it, Object.assign({}, r, { g: was2.mask.g, e: was2.mask.e }), it.Property && typeof it.Property.Text === "string" ? it.Property.Text : void 0);
       }
+    } catch (e) {
+    }
+    try {
+      nickOff(was2);
+    } catch (e) {
+    }
+    if (was2.x && was2.x.kneel && was2.type !== "nugget") try {
+      poseTo("BaseLower", "BodyLower");
     } catch (e) {
     }
     if (was2.type === "nugget") {
@@ -29969,10 +30188,218 @@ wake: any
   function droneSafe() {
     if (D) end("safeword");
   }
-  var droneNow = () => D ? { type: D.type, unit: D.unit, since: D.since, hard: D.hard, left: D.left, how: D.how, recap: D.recap.length } : null;
+  var droneNow = () => D ? { type: D.type, unit: D.unit, since: D.since, hard: D.hard, left: D.left, how: D.how, recap: D.recap.length, x: Object.assign({}, D.x), display: D.display } : null;
+  var findKind = (w) => {
+    const s = String(w || "").toLowerCase();
+    return s ? DRONE_KINDS.find((k) => k === s || DRONE_TYPES[k].word.toLowerCase() === s || DRONE_TYPES[k].label.toLowerCase().startsWith(s)) || "" : "";
+  };
+  function droneSwitch(type, opts) {
+    const o = opts || {};
+    if (!D) return { ok: false, why: "you're not on shift" };
+    const t = DRONE_TYPES[type] ? type : findKind(type);
+    if (!t) return { ok: false, why: "there's no kind called that (" + DRONE_KINDS.join(", ") + ")" };
+    if (t === D.type) return { ok: false, why: "you're a " + DRONE_TYPES[t].label.toLowerCase() + " already" };
+    if (D.hard && !o.by) return { ok: false, why: "hardcore: only a keyholder can reassign you" };
+    const was2 = D.type, w = droneWorn(), keep5 = w && (w.visor || D.mask) ? w : null;
+    D.switching = Date.now();
+    if (was2 === "nugget") {
+      try {
+        caseOff(true);
+      } catch (e) {
+      }
+    }
+    const old = uniformGroups(was2, keep5);
+    D.type = t;
+    D.cased = false;
+    save5(true);
+    if (was2 === "nugget") {
+      try {
+        nuggetTell(false);
+        nuggetPose(false);
+      } catch (e) {
+      }
+    }
+    if (D.dressed) {
+      try {
+        restrip(old);
+      } catch (e) {
+        console.warn("[Farmhand Companion] drone switch:", e);
+      }
+      dress(keep5, true);
+    }
+    if (t === "nugget") setTimeout(() => {
+      try {
+        if (D && D.type === "nugget") {
+          nuggetPose(true);
+          nuggetTell(true);
+        }
+      } catch (e) {
+      }
+    }, 1500);
+    else if (D.x.kneel) setTimeout(() => kneelNow(), 2500);
+    idleAt = Date.now() + 6e4;
+    const k = DRONE_TYPES[t].label.toLowerCase();
+    say3(o.by ? "kind.assign" : "kind.switch", { k, t: o.by || "" }, true);
+    toBotState();
+    hud();
+    tell3("\u{1F916} " + (o.by ? o.by + " has made you" : "You're") + " a " + k + " now. The farm gives you its work.");
+    return { ok: true };
+  }
+  function uniformGroups(type, keep5) {
+    const out = /* @__PURE__ */ new Set();
+    try {
+      const o = JSON.parse(W23.LZString.decompressFromBase64(uniformData(type, D.unit, keep5 ? keep5.group : "")) || "null");
+      for (const it of o && o.items || []) if (it && it.Group) out.add(it.Group);
+    } catch (e) {
+    }
+    return out;
+  }
+  function restrip(groups2) {
+    const cur = W23.ServerAppearanceBundle(W23.Player.Appearance);
+    const ours2 = (b) => {
+      const p = b.Property || {};
+      return !p.LockedBy || p.LockedBy === "HighSecurityPadlock" && p.LockMemberNumber === me4();
+    };
+    const next = cur.filter((b) => !(groups2.has(b.Group) && ours2(b)));
+    if (next.length !== cur.length) commitLook(next);
+  }
+  function droneSetExtras(next) {
+    const x = normExtras(next);
+    if (!D) return { ok: true, x };
+    const was2 = D.x || {};
+    if (D.hard && (Object.keys(was2).some((k) => k !== "stamp" && was2[k] && !x[k]) || was2.stamp && !x.stamp)) return { ok: false, why: "hardcore: you can add to it, but nothin' comes off till you're let go" };
+    D.x = x;
+    if (x.number && !was2.number) {
+      const n = myName2();
+      if (nickOn()) say3("name.off", { n });
+    }
+    if (!x.number && was2.number) nickOff();
+    if (x.kneel && !was2.kneel) kneelNow();
+    if (!x.kneel && was2.kneel && D.type !== "nugget") poseTo("BaseLower", "BodyLower");
+    if ((x.stamp || "") !== (was2.stamp || "")) restamp();
+    save5(true);
+    toBotState();
+    hud();
+    return { ok: true, x };
+  }
+  function droneSetDisplay(k) {
+    const d = displayOf(k);
+    if (!D) return { ok: true };
+    D.display = d;
+    save5(true);
+    toBotState();
+    if (D.type === "nugget" && caseWorn() && caseWorn().Asset.Name !== NUGGET_DISPLAYS[d].Name) {
+      caseOff(true);
+      caseOn();
+    }
+    return { ok: true };
+  }
+  function nickOn() {
+    const P7 = W23.Player;
+    if (!D || !P7 || typeof W23.CharacterSetNickname !== "function") return false;
+    const want = unitName(D.unit), pet = visorPetName(), rule = nameRule();
+    if (pet && String(P7.Nickname || "") === pet) {
+      tell3("\u{1F916} Your visor's name holds, so your name in the room stays " + pet + ". The farm calls you " + want + " all the same.");
+      return false;
+    }
+    if (rule) {
+      tell3("\u{1F916} Your name in the room can't change: " + rule + ". The farm calls you " + want + " all the same.");
+      return false;
+    }
+    const was2 = String(P7.Nickname || "");
+    if (was2 === want) {
+      if (!D.nick) D.nick = { was: "", want };
+      return true;
+    }
+    let r = null;
+    try {
+      r = W23.CharacterSetNickname(P7, want);
+    } catch (e) {
+      r = "error";
+    }
+    if (r) {
+      tell3("\u{1F916} Your name in the room can't change: " + (r === "NicknameLocked" ? "your owner keeps it" : "the game won't take it") + ". The farm calls you " + want + " all the same.");
+      return false;
+    }
+    D.nick = { was: was2, want };
+    save5(true);
+    return true;
+  }
+  function nickOff(d) {
+    const x = d || D, P7 = W23.Player;
+    if (!x || !x.nick || !P7) return;
+    if (String(P7.Nickname || "") === x.nick.want && typeof W23.CharacterSetNickname === "function") {
+      try {
+        W23.CharacterSetNickname(P7, x.nick.was || "");
+      } catch (e) {
+      }
+    }
+    x.nick = null;
+  }
+  function nickHold() {
+    const P7 = W23.Player;
+    if (!D || !D.nick || !P7 || String(P7.Nickname || "") === D.nick.want) return;
+    if (D.hard) {
+      let r = null;
+      try {
+        r = W23.CharacterSetNickname(P7, D.nick.want);
+      } catch (e) {
+        r = "error";
+      }
+      if (!r) say3("name.back", {}, true);
+      else D.nick = null;
+      return;
+    }
+    D.nick = null;
+    D.x.number = false;
+    save5(true);
+    toBotState();
+    tell3("\u{1F916} You took your own name back, so the program lets go of it. Settings \u203A \u{1F916} Drone duty puts the number back on you.");
+  }
+  function poseTo(pose2, cat) {
+    const P7 = W23.Player;
+    if (!P7 || typeof W23.PoseSetActive !== "function") return false;
+    if ((Array.isArray(P7.ActivePose) ? P7.ActivePose : []).includes(pose2)) return false;
+    try {
+      if (typeof W23.PoseCategoryAvailable === "function" && !W23.PoseCategoryAvailable(P7, cat)) return false;
+    } catch (e) {
+    }
+    try {
+      W23.PoseSetActive(P7, pose2);
+      W23.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P7.ActivePose });
+      if (typeof W23.CharacterLoadCanvas === "function") W23.CharacterLoadCanvas(P7);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function kneelNow() {
+    if (!D || !D.x.kneel || D.type === "nugget") return;
+    poseTo(D.busy ? "BaseLower" : "Kneel", "BodyLower");
+  }
+  function restamp() {
+    const P7 = W23.Player;
+    if (!D || !P7) return;
+    const stamp2 = D.x.stamp || "", w = droneWorn(), own = !!(w && (w.visor || D.mask));
+    const upd = (it, text3) => {
+      it.Property = Object.assign({}, it.Property || {}, { Text: text3 });
+      try {
+        if (typeof W23.ChatRoomCharacterItemUpdate === "function") W23.ChatRoomCharacterItemUpdate(P7, it.Asset.Group.Name);
+      } catch (e) {
+      }
+    };
+    const suit = P7.Appearance.find((it) => it.Asset && it.Asset.Group.Name === "Suit" && it.Asset.Name === "LatexCatsuit");
+    if (suit) upd(suit, (stamp2 || DRONE_TYPES[D.type].word).slice(0, 16));
+    const m = maskOn();
+    if (m && !own) upd(m, maskText16(D.type, D.unit, stamp2));
+    try {
+      if (typeof W23.CharacterRefresh === "function") W23.CharacterRefresh(P7, false);
+    } catch (e) {
+    }
+  }
   function toBotState() {
     try {
-      if (D && ctx3.botHere()) ctx3.toBot("drone", { on: true, kind: D.type, unit: D.unit, hard: D.hard, left: D.left, how: D.how, by: D.by, since: D.since });
+      if (D && ctx3.botHere()) ctx3.toBot("drone", { on: true, kind: D.type, unit: D.unit, hard: D.hard, left: D.left, how: D.how, by: D.by, since: D.since, x: D.x || {}, display: D.display || "jar" });
     } catch (e) {
     }
   }
@@ -30001,6 +30428,18 @@ wake: any
     if (m.do === "busy" && D) {
       D.busy = !!m.on;
       if (!m.on) idleAt = Date.now() + rand(IDLE_MIN);
+      if (D.x && D.x.kneel) kneelNow();
+      return;
+    }
+    if (m.do === "kind" && D) {
+      droneSwitch(String(m.kind || ""), { by: String(m.by || "the farm").slice(0, 40) });
+      return;
+    }
+    if (m.do === "fill" && D) {
+      const now2 = Date.now();
+      D.fillUntil = now2 + JAR_FILL_MS;
+      D.buzzUntil = now2 + JAR_BUZZ_MS;
+      D.jarAt = 0;
       return;
     }
     if (m.do === "end" && D) {
@@ -30044,12 +30483,18 @@ wake: any
     }
     const on3 = /^on\b\s*([a-z]*)\s*(?:hard\s*(\d{1,2}))?/.exec(lo);
     if (on3) {
-      const kind = DRONE_KINDS.find((k) => k === on3[1] || DRONE_TYPES[k].word.toLowerCase() === on3[1] || on3[1] && DRONE_TYPES[k].label.toLowerCase().startsWith(on3[1])) || "labour";
+      const kind = findKind(on3[1]) || "labour";
       const r = droneOn(kind, !!on3[2], Number(on3[2]) || 1);
       if (!r.ok) tell3("\u{1F916} Can't clock in: " + r.why + ".");
       return;
     }
-    tell3("\u{1F916} /drone on [kind] [hard <hours>]: clock in (kinds: " + DRONE_KINDS.join(", ") + "; a drone visor you're wearin' picks for you). /drone off: clock out. /drone release <name>: let one of yours go, if you hold their key. Your safeword always lets you go.");
+    const sw = /^(switch|kind|be|become)\s+([a-z]+)/.exec(lo);
+    if (sw) {
+      const r = droneSwitch(sw[2]);
+      if (!r.ok) tell3("\u{1F916} Can't switch: " + r.why + ".");
+      return;
+    }
+    tell3("\u{1F916} /drone on [kind] [hard <hours>]: clock in (kinds: " + DRONE_KINDS.join(", ") + "; a drone visor you're wearin' picks for you). /drone switch <kind>: be another kind, on shift. /drone off: clock out. /drone release <name>: let one of yours go, if you hold their key. Your safeword always lets you go.");
   }
   var clock2 = (ms) => {
     const m = Math.max(0, Math.round(ms / 6e4));
@@ -30087,7 +30532,7 @@ wake: any
     }
     el2.style.borderBottom = "2px solid " + T3.trim;
     el2.style.boxShadow = "0 0 10px " + T3.trim;
-    el2.querySelector(".t").textContent = "\u{1F916} " + unitName(D.unit).toUpperCase() + " \xB7 " + T3.label.toUpperCase() + " \xB7 " + clock2(Date.now() - D.since) + (D.hard ? " \xB7 \u{1F512} " + clock2(D.left) + " LEFT" : "");
+    el2.querySelector(".t").textContent = "\u{1F916} " + unitName(D.unit).toUpperCase() + " \xB7 " + T3.label.toUpperCase() + (D.x && D.x.stamp ? " \xB7 " + D.x.stamp : "") + " \xB7 " + clock2(Date.now() - D.since) + (D.hard ? " \xB7 \u{1F512} " + clock2(D.left) + " LEFT" : "");
     el2.querySelector(".x").style.display = D.hard ? "none" : "";
     const c = d.getElementById("MainCanvas"), r = c && c.getBoundingClientRect();
     if (r) {
@@ -30116,6 +30561,16 @@ wake: any
     const pill = (now2, label, f, tip) => h("button", { type: "button", class: "fhc-pill" + (now2 ? " on" : ""), title: tip || "", onclick: f }, label);
     const lets = pc.s && pc.s.droneLet || { milk: true, service: false, breed: false };
     const letRow = (k, label, tip) => h("div", { style: { margin: "3px 0" } }, pill(!!lets[k], (lets[k] ? "\u2713 " : "") + label, () => pc.send && pc.send("drone let " + k + " " + (lets[k] ? "off" : "on")), tip));
+    const X = on3 ? on3.x : normExtras(P7.droneX), disp = on3 ? on3.display : displayOf(P7.droneDisplay);
+    const setX = (nx) => {
+      const r = droneSetExtras(nx);
+      if (!r.ok) {
+        if (pc.hint) pc.hint(r.why);
+        return;
+      }
+      pc.setPref("droneX", r.x);
+      set2({});
+    };
     const kindRows = DRONE_KINDS.map((k) => h("div", { style: { margin: "2px 0" } }, h("span", { style: { color: DRONE_TYPES[k].latex, textShadow: "0 0 4px " + DRONE_TYPES[k].trim } }, "\u25A0 "), DRONE_TYPES[k].label + ": " + DRONE_TYPES[k].blurb));
     return [
       card(
@@ -30141,7 +30596,17 @@ wake: any
             const r = droneOff();
             if (!r.ok) pc.hint && pc.hint(r.why);
             set2({});
-          }, true)
+          }, true),
+          on3.hard ? muted("Hardcore: only a keyholder can make you another kind, on the farm (?drone assign <you> <kind>).") : h(
+            "div",
+            { style: { marginTop: "6px" } },
+            muted("Be another kind:"),
+            DRONE_KINDS.filter((k) => k !== on3.type).map((k) => pill(false, DRONE_TYPES[k].label, () => {
+              const r = droneSwitch(k);
+              if (!r.ok && pc.hint) pc.hint(r.why);
+              set2({});
+            }, DRONE_TYPES[k].blurb))
+          )
         ) : !P7.droneOk ? muted(`Switch on "I'll work as a drone" first.`) : h(
           "div",
           null,
@@ -30164,6 +30629,27 @@ wake: any
         )
       ),
       card(
+        title("\u{1F916} Your shift, your way"),
+        muted("Extras for your own shifts, each off till you switch it on." + (on3 && on3.hard ? " Hardcore: you can add to it, but nothin' comes off till you're let go." : "")),
+        DRONE_EXTRAS.map(([k, label, tip]) => toggle(label, tip, !!X[k], () => setX(Object.assign({}, X, { [k]: !X[k] })))),
+        h(
+          "div",
+          { style: { marginTop: "6px" } },
+          muted("Printed across your catsuit and mask:"),
+          DRONE_STAMPS.map((s) => pill((X.stamp || "") === s, s || "The kind's own word", () => setX(Object.assign({}, X, { stamp: s })), s ? "" : "WORK, PONY, KENNEL, USE, BREED, DAIRY or DISPLAY"))
+        ),
+        h(
+          "div",
+          { style: { marginTop: "6px" } },
+          muted("A nugget is kept on display in:"),
+          NUGGET_DISPLAY_KINDS.map((k) => pill(disp === k, NUGGET_DISPLAYS[k].label, () => {
+            droneSetDisplay(k);
+            pc.setPref("droneDisplay", k);
+            set2({});
+          }, NUGGET_DISPLAYS[k].blurb))
+        )
+      ),
+      card(
         title("\u{1F916} What the drones may do to you"),
         muted("Without bein' asked. Your limits and your own switches (milkable, breedable, Fertile) still decide."),
         letRow("milk", "Milk me when I'm over 40% full", "A milkin' drone walks over and milks you down by hand, counted to you like the stall; a cock's milked dry into a jar for the farm (your ?milkable seed switch decides that). Walk off and it stops."),
@@ -30175,7 +30661,13 @@ wake: any
           btn("Call a sex drone", () => pc.send && pc.send("drone call")),
           muted(" The nearest free one comes and serves you. ?drone call mouth, pussy or ass picks which.")
         ),
-        muted("A sex, breedin' or nugget drone on shift says yes to bein' bred; its own breedable switch and limits still decide. A nugget on display can be read: ?drone look.")
+        h(
+          "div",
+          { style: { marginTop: "6px" } },
+          btn("Use a drone", () => pc.send && pc.send("drone use")),
+          muted(" The nearest free-use drone comes over to be used (a nugget on display, you walk up to). ?drone use <who> [mouth|pussy|ass] picks one.")
+        ),
+        muted("A sex, breedin' or nugget drone on shift, and any drone that picked free use, says yes to bein' bred; its own breedable switch and limits still decide. A nugget on display can be read: ?drone look.")
       ),
       card(
         title("\u{1F916} The kinds"),

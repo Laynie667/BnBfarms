@@ -1591,7 +1591,9 @@ function feed(msg) {
 // visor settin' it, with BC+ running, is BC+'s rule. And whatever else might hold a name: put back that fast three
 // times runnin' in hardcore, the visor stops tryin'.
 const NAME_FAST_MS = 20000;
-function nameRule() {
+// the pet name the visor has them under right now ("" if none): the drone program leaves their name alone then (drone.js, Dec 8)
+export function visorPetName() { return V.name && V.name.pet && !V.name.failed ? String(V.name.pet) : ""; }
+export function nameRule() {
   try { const api = W.bcx && W.bcx.getModApi && W.bcx.getModApi("FarmhandCompanion"), r = api && api.getRuleState("alt_set_nickname"); if (r && r.isEnforced) return "a BCX rule keeps your name"; } catch (e) { /* no BCX */ }
   return "";
 }

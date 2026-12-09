@@ -248,7 +248,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(!worn('ItemDevices'), 'a stranger can\'t shut it in a case');
   Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'case', on: true });
   const cs = worn('ItemDevices');
-  ok(cs && cs.Asset.Name === S.NUGGET_CASE && cs.Color === 'Default' && worn('ItemAddon') && worn('ItemAddon').Asset.Name === ECHO && Dr.droneState().cased, 'the farm says it\'s at its post: the display case closes over it, the teleporter still on underneath');
+  ok(cs && cs.Asset.Name === 'GlassJar' && cs.Color === 'Default' && cs.Property.TypeRecord && cs.Property.TypeRecord.gz === 1 && cs.Property.TypeRecord.s === 1 && worn('ItemAddon') && worn('ItemAddon').Asset.Name === ECHO && Dr.droneState().cased, 'the farm says it\'s at its post: the glass jar closes over it (step 5: the jar unless it picked a case), tube in, the teleporter still on underneath');
   ok(!(cs.Property && cs.Property.LockedBy), '...an ordinary shift locks nothin\'');
   const em0 = emotes().length;
   Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'case', on: false });

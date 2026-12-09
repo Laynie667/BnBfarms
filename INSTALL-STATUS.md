@@ -1,19 +1,19 @@
 # What to install (current versions)
 
-Updated 2026-12-08. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-09. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.115.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.116.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.16.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.17.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.104.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.105.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,29 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.116.0 + Companion 0.105.0 + Conditioning 2.17.0: drones, step 5: your shift, your way** Laynie, Dec 8: "Do what feels right, completely and fill in the gaps as you please. Remember that Alexia and I might choose to be drones too, so might be nice to choose or switch which type we are - maybe with more degrading settings and options while we are on shift", and earlier "I do like the jars and small displays". This is the first batch of what she OK'd. Trainin' corrections, drone ranks and the drone hypno scenes come next.
+  - **Switch kind on shift.** Settings › 🤖 Drone duty has a "Be another kind" row while you're on shift, and `/drone switch <kind>` does the same. The old kind's uniform and restraints come off (never anybody else's lock), the new kind's go on, and the drone says it's been reassigned. It's the same shift: same clock, same counts. A nugget switched to another kind comes out of its display and gets its limbs back for everybody.
+  - **Hardcore: only a keyholder reassigns you.** `?drone assign <who> <kind>` on the farm is for proprietors, and the drone's own owner and lovers. It works in hardcore too, and the drone thanks them by name. Nobody reassigns, or releases, their own hardcore shift.
+  - **Your shift, your way** (a new card under Drone duty). Each one is off till you switch it on:
+    - *Number, not name*: your name in the room becomes your unit (the game's own nickname), and comes back when you clock out. It never fights a visor's pet name, an owner's name lock or a BCX rule. Change it back yourself on an ordinary shift and the program lets go. In hardcore it puts the number back.
+    - *Talks like a unit*: what you say out loud on shift comes out as "this unit", not I, me or my. Never a whisper, an emote, a command or an out-of-character line.
+    - *Kept on its knees*: you kneel between jobs and stand for the work.
+    - *Free use*: any stud may breed you without askin' for the shift, and stock may ?milk, ?edge or ?drain you. You offer yourself to whoever walks by. A nugget only does once it's on display.
+    - *Denied on shift*: the farm holds you at the edge the whole shift. Whatever you were held to before comes back after, unless somebody held you longer meanwhile.
+    - *Tally marks*: your uses go up on the board, like ?tally on.
+    - *Hourly report*: every hour your drone reports how many times it was used, what it took in, and what work it did, or says nobody used it.
+    - *Sinks faster*: the drone lines go under twice as fast.
+    - *The stamp*: what's printed across your catsuit and mask in place of the kind's word: USE ME, FREE USE, PROPERTY, CUMDUMP, BREED ME or EMPTY.
+    - In hardcore you can add extras, but none come off till you're let go.
+  - **?drone use [who] [mouth|pussy|ass].** The nearest free-use drone, or the one you name, comes over to be used. Its own limits still pick the holes. Sex drones can always be used this way. So can a nugget on display, but you walk up to it, and it needs a cock or a seeded strap-on. Being used counts toward the hourly report, not as a job. The Companion card has a "Use a drone" button.
+  - **The nugget's display**, picked on the card: the glass jar (the default), the small display case (it kneels you, thighs cut clean) or the tall one. A game that won't put your pick on you uses the next one.
+    - The jar's tube carries the pump, its straps hold your elbows back, and it hums low.
+    - Each load (the pump, or somebody usin' you) clouds the jar with liquid and turns the hum up hard. The hum eases after 3 minutes and the jar drains after 10.
+    - Denied on shift holds you at the edge in there too.
+    - In the jar your lines are the jar's own.
+    - The placard (`?drone look`) says which display you're in and how to use you. `?drones` shows who's free use and who's in a jar.
+  - Under the hood: a pump into a nugget now counts as a use (tally marks, the report). Tests: drones-shift-bot (49 checks) and drones-shift-companion (46 checks). The step 4 tests now expect the jar as the default.
 
 - **Bot 0.115.0 + Companion 0.104.0 + Conditioning 2.16.0: drones, step 4: the nugget on display, and the drones collect seed** Laynie, Dec 8: "if the teleporter goes on first, that would be good ~ and I think the case could maintain a steady supply of cum from the farms strangers and creatures too if the jar stock is empty. need to have the collection from futa and studs be part of some of the drones abilities. the important part is that nuggets have no limbs", then "remember, nuggets have no cap on how many they can carry". The drone kinds' own trainin' paths and the drone hypno still wait on her answers.
   - **The teleporter goes on first.** A nugget's uniform puts Echo's Limb Teleportation Device on before anythin' else, and a proprietor's saved nugget look gets it first too, with nothin' left on the limbs it takes. Without Echo's mod, the nugget wears an armbinder now, not the collar cuffs: the cuffs posed its forearms where they showed.

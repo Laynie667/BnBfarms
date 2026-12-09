@@ -147,10 +147,11 @@ const MASK = {
   milking:  { m: 5, e: 1, p: 5, g: 3, s: 1, h: 0 },
   nugget:   { m: 1, e: 4, p: 5, g: 3, s: 0, h: 0 },
 };
-export const maskText16 = (type, unit) => ((DRONE_TYPES[type] || DRONE_TYPES.labour).word + " " + String(unit || "00")).slice(0, 16);
+export const maskText16 = (type, unit, stamp) => ((stamp || (DRONE_TYPES[type] || DRONE_TYPES.labour).word) + " " + String(unit || "00")).slice(0, 16);
 // [{ Group, Name, locked, Property? }] for a kind (no colours: droneColour paints each on the wearer's own game).
 // has(group, name): whether this game has that piece (the Companion asks the game); left out, it has everything.
-export function uniformPieces(type, unit, has) {
+// stamp: what to print instead of the kind's word (DRONE_STAMPS, step 5)
+export function uniformPieces(type, unit, has, stamp) {
   const t = DRONE_TYPES[type] ? type : "labour", ok = typeof has === "function" ? has : () => true;
   // (Echo's device first: Laynie, Dec 8, "if the teleporter goes on first, that would be good". The display case closes
   // over it after, and the game keeps both: the case blocks its spot, but it doesn't block the case's)
@@ -159,8 +160,8 @@ export function uniformPieces(type, unit, has) {
   const out = kit.filter((p) => (p[4] === "echo" ? echo : p[4] === "noEcho" ? !echo : true) && !(echo && p[4] !== "echo" && ECHO_BLOCKS.includes(p[0])))
     .map(([Group, Name, locked, Property]) => Object.assign({ Group, Name, locked: !!locked }, Property ? { Property: JSON.parse(JSON.stringify(Property)) } : {}, LATEX_GROUPS.includes(Group) ? { latex: true } : {}));
   // (the latex catsuit prints "PRISONER" across the chest and "#0000" on its own: the kind's word and the unit instead)
-  for (const p of out) if (p.Group === "Suit" && p.Name === "LatexCatsuit") p.Property = { Text: (DRONE_TYPES[t].word).slice(0, 16), Text2: ("#" + String(unit || "00")).slice(0, 8), Text3: "" };
-  out.push({ Group: "ItemHead", Name: "DroneMask", locked: true, mask: true, latex: true, Property: { TypeRecord: Object.assign({}, MASK[t]), Text: maskText16(t, unit) } });
+  for (const p of out) if (p.Group === "Suit" && p.Name === "LatexCatsuit") p.Property = { Text: (stamp || DRONE_TYPES[t].word).slice(0, 16), Text2: ("#" + String(unit || "00")).slice(0, 8), Text3: "" };
+  out.push({ Group: "ItemHead", Name: "DroneMask", locked: true, mask: true, latex: true, Property: { TypeRecord: Object.assign({}, MASK[t]), Text: maskText16(t, unit, stamp) } });
   return out;
 }
 // a proprietor's own saved nugget uniform: Echo's device always, first, and nothin' in the spots it takes (or that'd hang
@@ -880,3 +881,176 @@ const SEED_DRONE = {
   },
 };
 for (const k of Object.keys(SEED_DRONE)) Object.assign(DRONE_LINES[k], SEED_DRONE[k]);
+
+/* ── YOUR SHIFT, YOUR WAY (Dec 8, drones step 5) ─────────────────
+   Laynie: "Remember that Alexia and I might choose to be drones too, so might be nice to choose or switch which type we
+   are - maybe with more degrading settings and options while we are on shift :3", and of the nugget's display, "I do like
+   the jars and small displays".
+   • THE EXTRAS: each one the drone's own pick (Settings › 🤖 Drone duty), off till they switch it on. On a hardcore shift
+     they can add one but not take one away.
+   • THE STAMP: what's printed across the catsuit and the mask, instead of the kind's own word.
+   • THE NUGGET'S DISPLAY: the glass jar (the default), the small display case, or the tall one. */
+export const DRONE_EXTRAS = [
+  ["number", "Number, not name", "Your name in the room is your unit for the whole shift: Unit 04. The farm calls you nothin' else. Yours comes back when you clock out."],
+  ["unit", "Talks like a unit", "What you say out loud on shift comes out in protocol: I, me and my turn into this unit and this unit's. Whispers, emotes and commands stay as you type them."],
+  ["kneel", "Kept on its knees", "Between jobs it kneels wherever it's put. It's stood up to walk and to work."],
+  ["free", "Free use", "Anybody on the farm may use it without askin': ?drone use brings it to them, any hole its limits leave open, and it begs whoever walks by. Its breedable switch and limits still decide."],
+  ["denied", "Denied on shift", "It doesn't get to cum on shift. Brought to the edge and left there, every time."],
+  ["tally", "Tally marks", "Every use is a mark on its thigh and counts on the farm's board, like ?tally on."],
+  ["report", "Hourly report", "Every hour on shift it tells the whole room, in its own voice, how many times it was used and how much it took."],
+  ["deep", "Sinks faster", "The program takes it twice as deep, twice as fast."],
+];
+export const DRONE_EXTRA_KEYS = DRONE_EXTRAS.map((e) => e[0]);
+// what's printed on it ("" the kind's own word). The game's text boxes take 16 letters: the word, a space and the unit.
+export const DRONE_STAMPS = ["", "USE ME", "FREE USE", "PROPERTY", "CUMDUMP", "BREED ME", "EMPTY"];
+// a drone's extras, cleaned: { number: true, ..., stamp: "USE ME" } with only what it knows
+export function normExtras(x) {
+  const o = {}, s = x && typeof x === "object" ? x : {};
+  for (const k of DRONE_EXTRA_KEYS) if (s[k] === true) o[k] = true;
+  if (DRONE_STAMPS.includes(s.stamp) && s.stamp) o.stamp = s.stamp;
+  return o;
+}
+// the nugget's displays. The jar (BC's GlassJar) blocks nothin', so Echo's device stays on under it; its arm strap folds
+// the elbows together behind the back, the nugget's own pose. Both cases block the device's spot, but it doesn't block
+// theirs, so the game keeps both there too. The small case kneels it.
+export const NUGGET_DISPLAYS = {
+  jar:   { Name: "GlassJar",         label: "Glass jar",          blurb: "strapped in a glass jar, a tube in it" },
+  small: { Name: "SmallDisplayCase", label: "Small display case", blurb: "kneelin' in the little glass case" },
+  case:  { Name: "DisplayCase",      label: "Display case",       blurb: "standin' in the tall glass case" },
+};
+export const NUGGET_DISPLAY_KINDS = ["jar", "small", "case"];
+export const NUGGET_CASE_NAMES = NUGGET_DISPLAY_KINDS.map((k) => NUGGET_DISPLAYS[k].Name);
+export const displayOf = (k) => (NUGGET_DISPLAYS[k] ? k : "jar");
+// the jar as the farm keeps it: c 0 the glass clear (1 would blind it), t no leg strap (no legs), s 1 the arm strap, gz 1
+// the tube, yt 1 the liquid while it's bein' filled, k the hum (0 off, 1 to 4 low to max), d no shocks, g 2 denied and
+// ruined when it's denied on shift
+export function jarRec(o) {
+  const s = o || {};
+  return { c: 0, t: 0, s: 1, gz: 1, yt: s.fill ? 1 : 0, k: Math.max(0, Math.min(4, s.buzz | 0)), d: 0, g: s.denied ? 2 : 0 };
+}
+// "Talks like a unit": I, me, my, mine and myself, in protocol. Sentence starts get their capital back.
+export function unitSpeech(text) {
+  const A = "['’]";
+  return String(text == null ? "" : text)
+    .replace(new RegExp("\\bI am\\b", "gi"), "this unit is")
+    .replace(new RegExp("\\bI" + A + "m\\b", "gi"), "this unit is")
+    .replace(new RegExp("\\bI" + A + "ve\\b", "gi"), "this unit has")
+    .replace(new RegExp("\\bI" + A + "ll\\b", "gi"), "this unit will")
+    .replace(new RegExp("\\bI" + A + "d\\b", "gi"), "this unit would")
+    .replace(/\b[Ii]\b/g, "this unit")   // (a lone lowercase i too, typed quick)
+    .replace(/\bmyself\b/gi, "itself")
+    .replace(/\bmine\b/gi, "this unit's")
+    .replace(/\bmy\b/gi, "this unit's")
+    .replace(/\bme\b/gi, "this unit")
+    .replace(/(^|[.!?…]\s+)this unit/g, (all, p) => p + "This unit");
+}
+
+const SHIFT_DRONE = {
+  _: {
+    // %k the kind it is now
+    "kind.switch": [
+      "The mask flickers, and the glow bleeds over to a new colour. \"Reassignment accepted. %u is a %k now.\"",
+      "%u goes still while the program rewrites it. \"Previous function deleted. %u: %k. Ready.\"",
+      "\"New directive.\" %u stands quiet while its uniform is swapped out around it, piece by piece. \"%u is a %k.\"",
+    ],
+    // %t who reassigned it, %k the kind
+    "kind.assign": [
+      "\"%t has reassigned %u.\" The glow changes colour. \"%u is a %k now. Thank you, %t.\"",
+      "%u's mask chimes. \"Reassigned by %t. %u does not need to know why.\" It's a %k now.",
+      "\"Yes, %t.\" That's all %u says while the program rewrites it into a %k.",
+    ],
+    // %n the name it had
+    "name.off": [
+      "\"Designation: %u. The name %n is not in use.\"",
+      "The mask speaker clicks. \"%n has been filed away. Address this unit as %u.\"",
+      "\"%u has no name. %u has a number.\"",
+    ],
+    "name.back": [
+      "\"That is not this unit's name.\" The name over it flickers back to %u.",
+      "\"Correction: this unit is %u.\" It says it like it's readin' off a label.",
+    ],
+    // a free-use drone at whoever walks by, %t
+    "free.offer": [
+      "%u turns its masked face to %t as they pass. \"%u is free use. No need to ask.\"",
+      "\"%t.\" %u spreads its knees and waits. \"Any hole the program allows. Free of charge.\"",
+      "%u follows %t with its visor. \"Use this unit. Please. It is what %u is for.\"",
+      "\"Free use unit, available.\" %u says it to %t like a sign on a door.",
+    ],
+    // every hour: %k uses, %m what it took, %t the rest of what it did
+    report: [
+      "\"%u, hourly report. Used %k times. %m taken in. %t This unit thanks the farm.\"",
+      "The mask chimes the hour. \"Report: %u was used %k times and took %m. %t\"",
+      "\"Hourly. Uses: %k. Received: %m. %t %u requests more.\"",
+    ],
+    "report.none": [
+      "\"%u, hourly report. Uses: zero.\" A pause. \"%u is available. %u is... available. Please.\"",
+      "The mask chimes the hour. \"Report: nobody used %u.\" It says it quieter than it says anything else. %t",
+      "\"Hourly. Uses: none. %u will wait. %u is good at waitin'.\" %t",
+    ],
+  },
+  nugget: {
+    // a free-use nugget at whoever walks past its display, %t
+    "free.offer": [
+      "%u turns its masked face to %t through the glass. \"Display open for use. No need to ask.\"",
+      "\"%t.\" %u can't reach for them, so it asks. \"Please use this unit. It is what %u is kept for.\"",
+      "The placard on %u's display lights up as %t walks by: FREE USE. %u squirms on its fixings.",
+      "\"Visitor detected.\" %u's speaker clicks on as %t goes past. \"%u is open. %u is always open.\"",
+    ],
+    // somebody usin' it where it's kept, %t
+    "case.use.start": [
+      "%t opens %u's display, and the nugget inside doesn't so much as twitch. \"Display open. Use freely.\"",
+      "\"Visitor.\" %u is tipped toward %t on its fixings, held up for them like an offering.",
+      "%t reaches in. %u is warm, full and waitin'. \"Thank you for usin' the display.\"",
+    ],
+    "case.use.beat": [
+      "%t uses %u right where it's kept. It can't push back and it can't hold on. It can only take it.",
+      "%u rocks on its fixings with every thrust from %t, slick and stuffed, silent but for the speaker's hum.",
+      "\"Continue.\" %u's voice stays flat while %t uses it hard.",
+      "%t holds %u by the harness and fucks it like a toy, because in there that's all it is.",
+    ],
+    "case.use.finish": [
+      "%t empties into %u, and it takes every drop with nothin' spillin'. \"Received.\"",
+      "\"Load accepted.\" %u's belly gives a little jump as %t finishes in it.",
+    ],
+    "case.use.done": [
+      "%t closes the display. %u goes still again, a little fuller. \"Thank you. Come again.\"",
+      "The display seals. \"%u is back on display.\"",
+    ],
+    "case.use.lost": [
+      "\"Visitor gone.\" %u is left open a moment, then its display seals itself shut.",
+    ],
+    // the glass jar's own lines, said in place of the case's
+    "jar.in": [
+      "\"Jarred.\" The glass lowers over %u, the tube finds its port, and the straps draw its elbows back tight.",
+      "%u is set down in the glass jar like somethin' worth keepin', and the lid seals with a soft hiss. \"%u: preserved.\"",
+      "The jar's straps cinch %u's arms behind it, the tube slides home, and the glass closes in. \"Specimen on display.\"",
+    ],
+    "jar.out": [
+      "The jar's lid hisses open, and %u is lifted out, slick and heavy, the tube slidin' free last.",
+      "\"Out of the jar.\" The straps let %u's elbows go, and it's lifted out drippin'.",
+    ],
+    "jar.drip": [
+      "Somethin' warm and pink trickles down the jar's tube, and %u's hips give a slow roll. \"Dose received.\"",
+      "The hum under the jar goes up a notch with the drip. %u's breath fogs the glass. \"Thank you.\"",
+      "The tube pulses. \"Fertility: high. Need: high. %u is ready.\"",
+    ],
+    "jar.jar": [
+      "Jar %k is poured down the tube into %u, %m of %t's seed, and the glass fogs from the inside. \"Received. Thank you, %t.\"",
+      "The tube gurgles: %m from jar %k, %t's, pumped straight into %u. The liquid in the jar rises. \"Contents added.\"",
+    ],
+    "jar.stranger": [
+      "\"Jar stock empty. Visitor accepted.\" A stranger lifts the lid, uses %u where it's strapped, and leaves %m in it.",
+      "Somebody %u will never see leans over the open jar and pumps %m into it. The lid goes back on. \"Thank you, visitor.\"",
+    ],
+    "jar.creature": [
+      "\"Jar stock empty. Livestock sire assigned: %t.\" The jar is tipped back on its stand, and %t fills %u with %m.",
+      "%t is led up to the jar, and %u is held open for it. %m later the lid goes back on. \"Bred by %t.\"",
+    ],
+  },
+};
+for (const k of Object.keys(SHIFT_DRONE)) Object.assign(DRONE_LINES[k], SHIFT_DRONE[k]);
+// a free-use drone of any kind is used like a sex drone, so it says the sex drone's lines (its own kind's, if it has any)
+for (const k of ["use.go", "use.start", "use.mouth", "use.pussy", "use.ass", "use.lick", "use.finish", "use.denied", "use.done", "use.lost"])
+  if (DRONE_LINES.sex[k] && !DRONE_LINES._[k]) DRONE_LINES._[k] = DRONE_LINES.sex[k];
+// the jar's own line for a case line, when it has one ("case.in" → "jar.in")
+export const jarKey = (key) => { const k = "jar." + String(key || "").replace(/^case\./, ""); return /^case\./.test(String(key || "")) && DRONE_LINES.nugget[k] ? k : key; };

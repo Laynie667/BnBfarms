@@ -131,7 +131,7 @@
 
   // ?milk, ?edge and ?drain: stock can use them on other stock, with a yes first (stockPlay in 01b-commands.js; drain: Oct 29)
   function stockPlayOk(by, t){
-    const r = rec(t); if (r && r.freeuse) return true;
+    const r = rec(t); if ((r && r.freeuse) || droneExtra(t, "free")) return true;   // (a free-use drone on shift too, 11f-drone-shift.js)
     state.playOk = state.playOk || new Map();
     const u = state.playOk.get(t+":"+by); return !!(u && u > Date.now());
   }
@@ -210,7 +210,7 @@
       }
       o += "\n   "+(line||"The proprietors are out grazin' in the pasture. Might be a while, hon!");
     }
-    const extra = m => titleTag(m)+vanityTag(m)+(paintedText(m) ? " 💦" : "")+((rec(m)||{}).tally && tallyToday(m) ? " ✏️"+tallyToday(m) : "");
+    const extra = m => titleTag(m)+vanityTag(m)+(paintedText(m) ? " 💦" : "")+(tallyOn(m) && tallyToday(m) ? " ✏️"+tallyToday(m) : "");
     o += "\n\n🐄 Stock: "+(stockHere.length?stockHere.map(m=>plainName(m)+brandTag(m)+extra(m)).join(", "):"none about right now");
     if (guestsHere.length) o += "\n🏡 Guests: "+guestsHere.map(plainName).join(", ");
     if (otherHere.length)  o += "\n👤 Visitors: "+otherHere.map(plainName).join(", ");

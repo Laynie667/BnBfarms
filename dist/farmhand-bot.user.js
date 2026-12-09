@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.115.0
+// @version      0.116.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3373,7 +3373,6 @@ GOOD TO KNOW
     ]
   };
   var TELEPORTER = KIT2.nugget[0];
-  var NUGGET_CASE = "DisplayCase";
   var DRONE_LINES = {
     // every kind, as the program takes them, and as it lets them go
     _: {
@@ -4067,6 +4066,138 @@ GOOD TO KNOW
     }
   };
   for (const k of Object.keys(SEED_DRONE)) Object.assign(DRONE_LINES[k], SEED_DRONE[k]);
+  var DRONE_EXTRAS = [
+    ["number", "Number, not name", "Your name in the room is your unit for the whole shift: Unit 04. The farm calls you nothin' else. Yours comes back when you clock out."],
+    ["unit", "Talks like a unit", "What you say out loud on shift comes out in protocol: I, me and my turn into this unit and this unit's. Whispers, emotes and commands stay as you type them."],
+    ["kneel", "Kept on its knees", "Between jobs it kneels wherever it's put. It's stood up to walk and to work."],
+    ["free", "Free use", "Anybody on the farm may use it without askin': ?drone use brings it to them, any hole its limits leave open, and it begs whoever walks by. Its breedable switch and limits still decide."],
+    ["denied", "Denied on shift", "It doesn't get to cum on shift. Brought to the edge and left there, every time."],
+    ["tally", "Tally marks", "Every use is a mark on its thigh and counts on the farm's board, like ?tally on."],
+    ["report", "Hourly report", "Every hour on shift it tells the whole room, in its own voice, how many times it was used and how much it took."],
+    ["deep", "Sinks faster", "The program takes it twice as deep, twice as fast."]
+  ];
+  var DRONE_EXTRA_KEYS = DRONE_EXTRAS.map((e) => e[0]);
+  var DRONE_STAMPS = ["", "USE ME", "FREE USE", "PROPERTY", "CUMDUMP", "BREED ME", "EMPTY"];
+  function normExtras(x) {
+    const o = {}, s = x && typeof x === "object" ? x : {};
+    for (const k of DRONE_EXTRA_KEYS) if (s[k] === true) o[k] = true;
+    if (DRONE_STAMPS.includes(s.stamp) && s.stamp) o.stamp = s.stamp;
+    return o;
+  }
+  var NUGGET_DISPLAYS = {
+    jar: { Name: "GlassJar", label: "Glass jar", blurb: "strapped in a glass jar, a tube in it" },
+    small: { Name: "SmallDisplayCase", label: "Small display case", blurb: "kneelin' in the little glass case" },
+    case: { Name: "DisplayCase", label: "Display case", blurb: "standin' in the tall glass case" }
+  };
+  var NUGGET_DISPLAY_KINDS = ["jar", "small", "case"];
+  var NUGGET_CASE_NAMES = NUGGET_DISPLAY_KINDS.map((k) => NUGGET_DISPLAYS[k].Name);
+  var displayOf = (k) => NUGGET_DISPLAYS[k] ? k : "jar";
+  var SHIFT_DRONE = {
+    _: {
+      // %k the kind it is now
+      "kind.switch": [
+        'The mask flickers, and the glow bleeds over to a new colour. "Reassignment accepted. %u is a %k now."',
+        '%u goes still while the program rewrites it. "Previous function deleted. %u: %k. Ready."',
+        '"New directive." %u stands quiet while its uniform is swapped out around it, piece by piece. "%u is a %k."'
+      ],
+      // %t who reassigned it, %k the kind
+      "kind.assign": [
+        '"%t has reassigned %u." The glow changes colour. "%u is a %k now. Thank you, %t."',
+        `%u's mask chimes. "Reassigned by %t. %u does not need to know why." It's a %k now.`,
+        `"Yes, %t." That's all %u says while the program rewrites it into a %k.`
+      ],
+      // %n the name it had
+      "name.off": [
+        '"Designation: %u. The name %n is not in use."',
+        'The mask speaker clicks. "%n has been filed away. Address this unit as %u."',
+        '"%u has no name. %u has a number."'
+      ],
+      "name.back": [
+        `"That is not this unit's name." The name over it flickers back to %u.`,
+        `"Correction: this unit is %u." It says it like it's readin' off a label.`
+      ],
+      // a free-use drone at whoever walks by, %t
+      "free.offer": [
+        '%u turns its masked face to %t as they pass. "%u is free use. No need to ask."',
+        '"%t." %u spreads its knees and waits. "Any hole the program allows. Free of charge."',
+        '%u follows %t with its visor. "Use this unit. Please. It is what %u is for."',
+        '"Free use unit, available." %u says it to %t like a sign on a door.'
+      ],
+      // every hour: %k uses, %m what it took, %t the rest of what it did
+      report: [
+        '"%u, hourly report. Used %k times. %m taken in. %t This unit thanks the farm."',
+        'The mask chimes the hour. "Report: %u was used %k times and took %m. %t"',
+        '"Hourly. Uses: %k. Received: %m. %t %u requests more."'
+      ],
+      "report.none": [
+        '"%u, hourly report. Uses: zero." A pause. "%u is available. %u is... available. Please."',
+        'The mask chimes the hour. "Report: nobody used %u." It says it quieter than it says anything else. %t',
+        `"Hourly. Uses: none. %u will wait. %u is good at waitin'." %t`
+      ]
+    },
+    nugget: {
+      // a free-use nugget at whoever walks past its display, %t
+      "free.offer": [
+        '%u turns its masked face to %t through the glass. "Display open for use. No need to ask."',
+        `"%t." %u can't reach for them, so it asks. "Please use this unit. It is what %u is kept for."`,
+        "The placard on %u's display lights up as %t walks by: FREE USE. %u squirms on its fixings.",
+        `"Visitor detected." %u's speaker clicks on as %t goes past. "%u is open. %u is always open."`
+      ],
+      // somebody usin' it where it's kept, %t
+      "case.use.start": [
+        `%t opens %u's display, and the nugget inside doesn't so much as twitch. "Display open. Use freely."`,
+        '"Visitor." %u is tipped toward %t on its fixings, held up for them like an offering.',
+        `%t reaches in. %u is warm, full and waitin'. "Thank you for usin' the display."`
+      ],
+      "case.use.beat": [
+        "%t uses %u right where it's kept. It can't push back and it can't hold on. It can only take it.",
+        "%u rocks on its fixings with every thrust from %t, slick and stuffed, silent but for the speaker's hum.",
+        `"Continue." %u's voice stays flat while %t uses it hard.`,
+        "%t holds %u by the harness and fucks it like a toy, because in there that's all it is."
+      ],
+      "case.use.finish": [
+        `%t empties into %u, and it takes every drop with nothin' spillin'. "Received."`,
+        `"Load accepted." %u's belly gives a little jump as %t finishes in it.`
+      ],
+      "case.use.done": [
+        '%t closes the display. %u goes still again, a little fuller. "Thank you. Come again."',
+        'The display seals. "%u is back on display."'
+      ],
+      "case.use.lost": [
+        '"Visitor gone." %u is left open a moment, then its display seals itself shut.'
+      ],
+      // the glass jar's own lines, said in place of the case's
+      "jar.in": [
+        '"Jarred." The glass lowers over %u, the tube finds its port, and the straps draw its elbows back tight.',
+        `%u is set down in the glass jar like somethin' worth keepin', and the lid seals with a soft hiss. "%u: preserved."`,
+        `The jar's straps cinch %u's arms behind it, the tube slides home, and the glass closes in. "Specimen on display."`
+      ],
+      "jar.out": [
+        "The jar's lid hisses open, and %u is lifted out, slick and heavy, the tube slidin' free last.",
+        `"Out of the jar." The straps let %u's elbows go, and it's lifted out drippin'.`
+      ],
+      "jar.drip": [
+        `Somethin' warm and pink trickles down the jar's tube, and %u's hips give a slow roll. "Dose received."`,
+        `The hum under the jar goes up a notch with the drip. %u's breath fogs the glass. "Thank you."`,
+        'The tube pulses. "Fertility: high. Need: high. %u is ready."'
+      ],
+      "jar.jar": [
+        `Jar %k is poured down the tube into %u, %m of %t's seed, and the glass fogs from the inside. "Received. Thank you, %t."`,
+        `The tube gurgles: %m from jar %k, %t's, pumped straight into %u. The liquid in the jar rises. "Contents added."`
+      ],
+      "jar.stranger": [
+        `"Jar stock empty. Visitor accepted." A stranger lifts the lid, uses %u where it's strapped, and leaves %m in it.`,
+        'Somebody %u will never see leans over the open jar and pumps %m into it. The lid goes back on. "Thank you, visitor."'
+      ],
+      "jar.creature": [
+        '"Jar stock empty. Livestock sire assigned: %t." The jar is tipped back on its stand, and %t fills %u with %m.',
+        '%t is led up to the jar, and %u is held open for it. %m later the lid goes back on. "Bred by %t."'
+      ]
+    }
+  };
+  for (const k of Object.keys(SHIFT_DRONE)) Object.assign(DRONE_LINES[k], SHIFT_DRONE[k]);
+  for (const k of ["use.go", "use.start", "use.mouth", "use.pussy", "use.ass", "use.lick", "use.finish", "use.denied", "use.done", "use.lost"])
+    if (DRONE_LINES.sex[k] && !DRONE_LINES._[k]) DRONE_LINES._[k] = DRONE_LINES.sex[k];
 
   // shared/training.js
   var HABIT = 40;
@@ -4260,8 +4391,8 @@ GOOD TO KNOW
   var cueVars = (cue) => ({ v: cue && cue.v ? cue.v[0] : "", V: cue && cue.v ? cue.v[1] : "", c: cue ? cue.say : "" });
 
   // bot/src/version.js
-  var VERSION = "0.115.0";
-  var COMPANION_VERSION = "0.104.0";
+  var VERSION = "0.116.0";
+  var COMPANION_VERSION = "0.105.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -10307,8 +10438,13 @@ GOOD TO KNOW
       rollBoard();
       const Y = L2.yield;
       Y.u = Y.u || {};
-      if (r && r.tally) Y.u[t] = p.tally.n;
-      if (r && r.tally && [5, 10, 20, 30, 50, 100].includes(p.tally.n) && onMap(t))
+      try {
+        droneCount(t, "uses");
+      } catch (e) {
+      }
+      const on = tallyOn(t);
+      if (on) Y.u[t] = p.tally.n;
+      if (on && [5, 10, 20, 30, 50, 100].includes(p.tally.n) && onMap(t))
         emote("\u270F\uFE0F The farm girl adds another tally mark on " + plainName(t) + "'s thigh: " + p.tally.n + " today, and the day ain't over. Somebody's a popular little cumdump.");
     }
     function tallyToday(mn) {
@@ -11244,7 +11380,7 @@ GOOD TO KNOW
         r.freeuse ? "\u{1F513} Free use: anybody may breed you" : "\u{1F510} Studs ask first (?freeuse on to skip that)"
       ]);
       sec("\u{1F351} TODAY", [
-        tallyToday(mn) && "\u270F\uFE0F Used " + tallyToday(mn) + " time" + (tallyToday(mn) === 1 ? "" : "s") + " today" + (r.tally ? " (on the board)" : ""),
+        tallyToday(mn) && "\u270F\uFE0F Used " + tallyToday(mn) + " time" + (tallyToday(mn) === 1 ? "" : "s") + " today" + (tallyOn(mn) ? " (on the board)" : ""),
         paintedText(mn) && "\u{1F4A6} Cum-covered: " + paintedText(mn) + " (?wash cleans up)",
         scentOf(mn) && "\u{1F443} Smellin' of " + plainName(scentOf(mn)) + "'s seed",
         quotaOf(mn) && "\u{1F95B} Quota: " + ml(milkedOn(mn, dayKey())) + " of " + ml(quotaOf(mn)) + " \xB7 streak " + (r.quotaStreak || 0) + (r.naughtyMarks ? " \xB7 naughty marks " + r.naughtyMarks : ""),
@@ -68097,6 +68233,10 @@ GOOD TO KNOW
       const d = state.drones && state.drones.get(mn);
       return !!(d && d.type === "nugget");
     }
+    function droneExtra(mn, k) {
+      const d = state.drones && state.drones.get(mn);
+      return !!(d && d.x && d.x[k]);
+    }
     function litterMax(mn) {
       return nuggetNoCaps(mn) ? Infinity : CFG.HYPER_MAX;
     }
@@ -68182,16 +68322,28 @@ GOOD TO KNOW
         return;
       }
       const type = DRONE_TYPES[m.kind] ? String(m.kind) : "labour", D = dronesNow(), was = D.get(mn);
-      const d = was && was.type === type ? was : { mn, type, since: Date.now(), job: null, nextJob: Date.now() + 6e4, postAt: Date.now() };
+      const d = was && was.type === type ? was : { mn, type, since: was ? was.since : Date.now(), job: null, nextJob: Date.now() + 6e4, postAt: Date.now() };
+      if (was && was !== d) {
+        for (const k of ["hr", "tot", "reportAt", "denySet", "denyWas", "x", "display"]) if (was[k] !== void 0) d[k] = was[k];
+      }
       d.unit = String(m.unit || "").replace(/[^0-9]/g, "").slice(0, 4) || "00";
       d.hard = !!m.hard;
       d.seen = Date.now();
       d.away = 0;
+      if (m.x && typeof m.x === "object") d.x = normExtras(m.x);
+      else d.x = d.x || {};
+      if (m.display) d.display = displayOf(m.display);
+      else d.display = d.display || "jar";
       if (was && was !== d) droneEndJob(was, true);
       D.set(mn, d);
       if (was === d) return;
-      audit(mn, "DRONE_ON", type + (d.hard ? " hardcore" : "") + (m.how ? " " + String(m.how).slice(0, 10) : ""));
-      log("Drone on shift: " + droneLabel(d) + ", " + DRONE_TYPES[type].label);
+      if (was) {
+        audit(mn, "DRONE_KIND", was.type + " > " + type);
+        log("Drone reassigned: " + droneLabel(d) + ", now a " + DRONE_TYPES[type].label);
+      } else {
+        audit(mn, "DRONE_ON", type + (d.hard ? " hardcore" : "") + (m.how ? " " + String(m.how).slice(0, 10) : ""));
+        log("Drone on shift: " + droneLabel(d) + ", " + DRONE_TYPES[type].label);
+      }
       try {
         if (type === "kennel") kennelZone();
       } catch (e) {
@@ -68210,13 +68362,18 @@ GOOD TO KNOW
       }, 5e3);
     }
     function droneHelloFrom(mn, h) {
-      if (h && typeof h === "object" && h.type) droneFrom(mn, { on: true, kind: h.type, unit: h.unit, hard: h.hard, how: "hello" });
+      if (h && typeof h === "object" && h.type) droneFrom(mn, { on: true, kind: h.type, unit: h.unit, hard: h.hard, how: "hello", x: h.x, display: h.display });
       else if (onShiftDrone(mn)) droneGone(mn, "hello", true);
     }
     function droneGone(mn, why, done) {
       const d = dronesNow().get(mn);
       if (!d) return;
       droneEndJob(d, true);
+      try {
+        droneDenyOff(d);
+      } catch (e) {
+        warn("drone deny:", e);
+      }
       dronesNow().delete(mn);
       droneJobs().delete(mn);
       if (state.leads) {
@@ -68239,6 +68396,7 @@ GOOD TO KNOW
       if (!j) return;
       d.job = null;
       d.nextJob = Date.now() + droneRand(j.kind === "train" ? LESSON_GAP_MIN : WORK_KINDS.has(j.kind) ? WORK_GAP_MIN : DRONE_JOB_MIN);
+      if (!quiet && !j.free) droneCount(d.mn, "jobs");
       if (WORK_KINDS.has(j.kind)) workEnded(j);
       if (j.kind === "escort" && j.t && state.droneFetch) state.droneFetch.delete(j.t);
       if (j.kind === "train") try {
@@ -68392,6 +68550,11 @@ GOOD TO KNOW
           continue;
         }
         d.away = 0;
+        try {
+          droneShiftTick(d);
+        } catch (e) {
+          warn("drone shift:", e);
+        }
         if (!onMap(d.mn) || !inRoom()) continue;
         if (d.job) {
           try {
@@ -68434,7 +68597,7 @@ GOOD TO KNOW
     function dronesCommand(sender, R) {
       const D = [...dronesNow().values()].filter((d) => charFor(d.mn));
       if (!D.length) return R("\u{1F916} No drones on shift right now. Anybody can clock in from their Companion: Settings \u203A \u{1F916} Drone duty.");
-      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : d.cased ? ", on display in its case (?drone look)" : "")).join("\n"));
+      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : d.cased ? ", on display in its " + (caseShownBy(d.mn) === "jar" ? "jar" : "case") + " (?drone look)" : "") + (d.x && d.x.free ? ", free use (?drone use)" : "")).join("\n"));
     }
     function canReleaseDrone(sender, t) {
       if (isProprietor(sender)) return true;
@@ -68456,6 +68619,7 @@ GOOD TO KNOW
         const t = resolveTarget(a.slice(1).join(" "));
         if (!t) return R("?drone release <who>: lets a drone off its shift, uniform and all. For proprietors, and the drone's own owner and lovers.");
         if (!onShiftDrone(t)) return R(plainName(t) + " isn't on shift as a drone, sugar.");
+        if (t === sender) return R("Not your own shift, sugar: the Clock out button does that, and in hardcore a keyholder or your safeword does.");
         if (!canReleaseDrone(sender, t)) return R("Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can let that drone go.");
         if (!hasCompanion(t)) return R(plainName(t) + "'s Companion isn't talkin' to me just now, so I can't reach the program.");
         enqueue(makeMsg("drone", { do: "end", by: plainName(sender) }, t), true);
@@ -68465,7 +68629,9 @@ GOOD TO KNOW
       if (/^call$/i.test(a[0] || "")) return droneCall(sender, a.slice(1), R);
       if (/^let$/i.test(a[0] || "")) return droneLetCmd(sender, a.slice(1), R);
       if (/^(look|placard|read)$/i.test(a[0] || "")) return nuggetLook(sender, a.slice(1), R);
-      R("\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone release <who>: let one go (proprietors, and a drone's own owner and lovers). Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.");
+      if (/^(assign|reassign|kind|make)$/i.test(a[0] || "")) return droneAssignCmd(sender, a.slice(1), R);
+      if (/^use$/i.test(a[0] || "")) return droneUseCmd(sender, a.slice(1), R);
+      R("\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. Assign and release are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.");
     }
     addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
     addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });
@@ -68968,6 +69134,7 @@ GOOD TO KNOW
     const seenLately = (what, t) => Date.now() - (workSeen().get(what + ":" + t) || 0) < WORK_AGAIN_MIN * 6e4;
     const markSeen = (what, t) => workSeen().set(what + ":" + t, Date.now());
     function workSay(d, key, vars) {
+      if (d.job && d.job.cased && CASE_USE_KEY[key]) key = CASE_USE_KEY[key];
       if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "say", key, vars: vars || {}, now: true }, d.mn));
     }
     function roomFolk() {
@@ -68979,7 +69146,7 @@ GOOD TO KNOW
     }
     function droneOpenToBreed(mn) {
       const d = state.drones && state.drones.get(mn);
-      return !!(d && (d.type === "sex" || d.type === "breeding" || d.type === "nugget"));
+      return !!(d && (d.type === "sex" || d.type === "breeding" || d.type === "nugget" || d.x && d.x.free));
     }
     function workFree(t, d) {
       return t !== d.mn && !!charFor(t) && onMap(t) && !onShiftDrone(t) && !farmBusy(t) && !workTaken().has(t);
@@ -69120,7 +69287,7 @@ GOOD TO KNOW
           droneEndJob(d);
           return;
         }
-        if (droneDist(posOf(d.mn), posOf(t)) <= 1) {
+        if (droneDist(posOf(d.mn), posOf(t)) <= (j.cased ? 2 : 1)) {
           j.step = "work";
           j.next = now + 5e3;
           if (j.kind === "milk") {
@@ -69144,7 +69311,7 @@ GOOD TO KNOW
           }
           return;
         }
-        if (now - j.leg > 25e3) {
+        if (!j.cased && now - j.leg > 25e3) {
           j.leg = now;
           const b = spotBeside(t);
           if (b) lead(d.mn, b, false, "after " + tn);
@@ -69236,11 +69403,13 @@ GOOD TO KNOW
           arouse(t, 100, 100);
           if (j.hole && makesSemen(t)) try {
             cumInto(t, d.mn, [j.hole], (m) => log("Drone service, " + plainName(t) + " \u2192 " + plainName(d.mn) + ": " + m), true);
+            if (d.type === "nugget") nuggetFilled(d.mn);
           } catch (e) {
             warn("drone service load:", e);
           }
         }
-        later(() => workSay(d, "use.done", { t: tn }), 6e3);
+        const doneKey = j.cased ? "case.use.done" : "use.done";
+        later(() => workSay(d, doneKey, { t: tn }), 6e3);
         markSeen("serve", t);
         droneEndJob(d);
         return;
@@ -69317,15 +69486,16 @@ GOOD TO KNOW
     }
     function workBeg(d) {
       const now = Date.now();
-      if (d.job || now < (d.begAt || 0) || d.type !== "sex" && d.type !== "breeding") return;
+      const free = !!(d.x && d.x.free);
+      if (d.job || now < (d.begAt || 0) || d.type !== "sex" && d.type !== "breeding" && !free || d.type === "nugget" && !d.cased) return;
       const p = posOf(d.mn);
       if (!p) return;
-      const near2 = roomFolk().filter((t2) => t2 !== d.mn && !onShiftDrone(t2) && onMap(t2) && droneDist(posOf(t2), p) <= 3 && now - (workSeen().get("beg:" + d.mn + ":" + t2) || 0) > BEG_GAP_MIN * 6e4 && (d.type === "sex" || rec(t2) && makesSemen(t2)));
+      const near2 = roomFolk().filter((t2) => t2 !== d.mn && !onShiftDrone(t2) && onMap(t2) && droneDist(posOf(t2), p) <= 3 && now - (workSeen().get("beg:" + d.mn + ":" + t2) || 0) > BEG_GAP_MIN * 6e4 && (d.type === "sex" || free || rec(t2) && makesSemen(t2)));
       if (!near2.length) return;
       const t = near2[Math.floor(Math.random() * near2.length)];
       d.begAt = now + workRand(BEG_EVERY_MIN) * 6e4;
       workSeen().set("beg:" + d.mn + ":" + t, now);
-      workSay(d, d.type === "sex" ? "use.offer" : "breed.beg", { t: plainName(t) });
+      workSay(d, d.type === "sex" ? "use.offer" : free ? "free.offer" : "breed.beg", { t: plainName(t) });
     }
     function workEnded(j) {
       if (j && j.t && workTaken().get(j.t) !== void 0) workTaken().delete(j.t);
@@ -69379,7 +69549,7 @@ GOOD TO KNOW
     }
     function caseWornBy(mn) {
       const C2 = charFor(mn);
-      return !!(C2 && (C2.Appearance || []).some((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === "ItemDevices" && it.Asset.Name === NUGGET_CASE));
+      return !!(C2 && (C2.Appearance || []).some((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === "ItemDevices" && NUGGET_CASE_NAMES.includes(it.Asset.Name)));
     }
     function caseSend(d, on) {
       d.caseAsk = Date.now();
@@ -69549,7 +69719,9 @@ GOOD TO KNOW
       r.drone.loads = (r.drone.loads || 0) + 1;
       r.drone.ml = (r.drone.ml || 0) + amt;
       vars.m = ml(amt);
+      useWith(mn, stud > 0 ? stud : 0, "use", () => tally(mn));
       droneSay(mn, line, vars);
+      nuggetFilled(mn);
       if (caught) later(() => droneSay(mn, "case.took"), 4e3);
       else if (heldTotal(tp) > capacity(mn) && now - (d.fullSaid || 0) > 30 * 6e4) {
         d.fullSaid = now;
@@ -69572,15 +69744,17 @@ GOOD TO KNOW
       const mn = d.mn, p = prodOf(mn), r = rec(mn), mins = Math.max(1, Math.round((Date.now() - (d.caseSince || d.since)) / 6e4));
       const from = Object.entries(d.caseFrom || {}).map(([k, v]) => v + " from " + (k === "jar" ? "the seed jars" : k === "stranger" ? "strangers" : k)).join(", ");
       const g = p && p.preg, eggs = p && p.eggs && p.eggs.n;
+      const shown = { jar: "glass jar", small: "little display case", case: "display case" }[caseShownBy(mn)] || "case";
       const lines = [
-        "\u{1FAA7} " + unitName(d.unit).toUpperCase() + " \xB7 BREEDIN' STOCK \xB7 ON DISPLAY",
-        d.cased ? "In the case " + (mins < 90 ? mins + " minutes" : Math.round(mins / 60) + " hours") + "." : "Bein' brought to its case.",
+        "\u{1FAA7} " + unitName(d.unit).toUpperCase() + " \xB7 BREEDIN' STOCK \xB7 ON DISPLAY" + (d.x && d.x.free ? " \xB7 FREE USE" : ""),
+        d.cased ? "In the " + shown + " " + (mins < 90 ? mins + " minutes" : Math.round(mins / 60) + " hours") + "." : "Bein' brought to its " + shown + ".",
         "Loads this shift: " + (d.caseLoads || 0) + (d.caseLoads ? " (" + ml(d.caseMl || 0) + ": " + from + ")" : "") + ".",
         "Holdin' " + ml(p ? heldTotal(p) : 0) + " right now. No cap."
       ];
       if (g) lines.push("Carryin' " + (g.count > 1 ? g.count + " " + carryWord(mn) : "a " + carryWord(mn)) + ". " + dueWords(mn));
       if (eggs) lines.push("Carryin' a clutch of " + eggs + " eggs.");
       if (r && r.drone && r.drone.loads) lines.push("All told: " + r.drone.loads + " loads on display, " + ml(r.drone.ml || 0) + ".");
+      if (d.cased && charFor(sender) && sender !== mn) lines.push("?drone use " + unitName(d.unit) + ": walk up and use it yourself.");
       R(lines.join("\n"));
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __nug: { nuggetTick, nuggetDrip, nuggetPump, nuggetLook, caseSires, caseHole, caseJar, holdRoom, trapFill, doCum: (s, t, h) => {
@@ -69588,6 +69762,133 @@ GOOD TO KNOW
       const done = doCum(s, t, h, (m) => said.push(m), true);
       return { done, said };
     } } });
+    const DRONE_DENY_HOLD_MS = 10 * 6e4;
+    const DRONE_DENY_TOPUP_MS = 5 * 6e4;
+    const DRONE_REPORT_MS = 60 * 6e4;
+    const CASE_USE_KEY = { "use.start": "case.use.start", "use.mouth": "case.use.beat", "use.pussy": "case.use.beat", "use.ass": "case.use.beat", "use.finish": "case.use.finish", "use.lost": "case.use.lost" };
+    function tallyOn(mn) {
+      const r = rec(mn);
+      return !!(r && r.tally || droneExtra(mn, "tally"));
+    }
+    function droneHourStart(d, now) {
+      const p = rec(d.mn) && prodOf(d.mn);
+      d.hr = { uses: 0, jobs: 0, recv0: p && p.totals ? p.totals.received || 0 : 0 };
+      d.reportAt = (now || Date.now()) + DRONE_REPORT_MS;
+    }
+    function droneCount(mn, k, n) {
+      const d = state.drones && state.drones.get(mn);
+      if (!d) return;
+      if (!d.hr) droneHourStart(d);
+      d.hr[k] = (d.hr[k] || 0) + (n == null ? 1 : n);
+    }
+    function droneReport(d) {
+      const p = rec(d.mn) && prodOf(d.mn), h = d.hr || {};
+      const took = Math.max(0, (p && p.totals ? p.totals.received || 0 : 0) - (h.recv0 || 0));
+      const rest = d.type === "nugget" ? d.cased ? "Still on display." : "Waitin' on its display." : h.jobs ? "Jobs done: " + h.jobs + "." : "No jobs done.";
+      if (!(h.uses > 0) && took < 1) droneSay(d.mn, "report.none", { t: rest });
+      else droneSay(d.mn, "report", { k: String(h.uses || 0), m: ml(took), t: rest });
+    }
+    function droneDenyOff(d) {
+      if (!d || !d.denySet) return;
+      const p = rec(d.mn) && prodOf(d.mn);
+      if (p && p.deniedUntil === d.denyMine) p.deniedUntil = d.denyWas > Date.now() ? d.denyWas : 0;
+      d.denySet = false;
+      d.denyMine = 0;
+      d.denyWas = 0;
+      if (p) saveLedger();
+    }
+    function droneShiftTick(d) {
+      const now = Date.now(), p = rec(d.mn) && prodOf(d.mn);
+      if (d.x && d.x.denied && p) {
+        if (!d.denySet) {
+          d.denySet = true;
+          d.denyWas = p.deniedUntil > now ? p.deniedUntil : 0;
+        }
+        if (!(p.deniedUntil > now + DRONE_DENY_TOPUP_MS)) {
+          p.deniedUntil = now + DRONE_DENY_HOLD_MS;
+          d.denyMine = p.deniedUntil;
+          saveLedger();
+        }
+      } else if (d.denySet) droneDenyOff(d);
+      if (!d.hr || !d.reportAt) droneHourStart(d, now);
+      else if (now >= d.reportAt) {
+        if (d.x && d.x.report && onMap(d.mn)) droneReport(d);
+        droneHourStart(d, now);
+      }
+    }
+    function droneUsable(d) {
+      return !!(d && (d.x && d.x.free || d.type === "sex" || d.type === "nugget" && d.cased));
+    }
+    function droneUseCmd(sender, args, R) {
+      if (!charFor(sender) || !onMap(sender)) return R("Come out onto the map first, sugar.");
+      if (onShiftDrone(sender)) return R("You're on shift yourself, sugar.");
+      if (workTaken().has(sender)) return R("\u{1F916} A drone's already seein' to you, sugar.");
+      const a = (args || []).map(String).filter(Boolean);
+      const last = (a[a.length - 1] || "").toLowerCase();
+      const want = a.length && holeFrom(last) ? holeFrom(last) : null;
+      if (want) a.pop();
+      const all = [...dronesNow().values()].filter((x) => charFor(x.mn) && x.mn !== sender);
+      const ready = (x) => droneUsable(x) && !x.job && onMap(x.mn) && hasCompanion(x.mn);
+      let d = null;
+      if (a.length) {
+        const t = resolveTarget(a.join(" ")), byUnit = a.join("").replace(/[^0-9]/g, "");
+        d = all.find((x) => x.mn === t) || byUnit && all.find((x) => x.unit === byUnit) || null;
+        if (!d) return R("\u{1F916} That's not a drone on shift, sugar. ?drones shows who is.");
+        if (!droneUsable(d)) return R("\u{1F916} " + droneLabel(d) + " isn't free use, sugar." + (d.type === "nugget" ? " It's not on display yet." : " ?drone call brings a sex drone to you."));
+        if (!ready(d)) return R("\u{1F916} " + droneLabel(d) + " is busy right now, sugar. Try again in a minute.");
+      } else {
+        const pool = all.filter(ready);
+        if (!pool.length) return R("\u{1F916} No free-use drone about right now, sugar. ?drones shows who's on shift.");
+        d = byNear({ mn: sender }, pool.map((x) => x.mn)).map((mn) => dronesNow().get(mn))[0];
+      }
+      if (quietNow(d.mn)) return R("\u{1F916} " + droneLabel(d) + " is bein' kept quiet right now, sugar. Leave it be a while.");
+      const holes = sexHoles(d.mn).filter((h) => !holeBlocked(d.mn, h)), cock = makesSemen(sender), cased = d.type === "nugget";
+      const say3 = (h) => ({ vulva: "pussy", butt: "ass" })[h] || h;
+      let hole = null;
+      if (cock) {
+        if (want && !holes.includes(want)) return R("\u{1F916} " + droneLabel(d) + "'s own limits rule out its " + say3(want) + (holes.length ? ". It can offer its " + holes.map(say3).join(", ") + "." : "."));
+        hole = want || (cased ? caseHole(d.mn) : holes[0]) || null;
+        if (!hole) return R("\u{1F916} " + droneLabel(d) + "'s own limits leave nothin' open for that, sugar.");
+      } else if (cased) return R("\u{1F916} A nugget on display is for fillin', sugar: it takes a cock, or a seeded strap-on. ?drone call brings a sex drone to use its tongue on you.");
+      if (cased) {
+        const now = Date.now();
+        d.job = { kind: "serve", t: sender, hole, asked: true, n: 4, free: true, cased: true, step: "fetch", at: now, leg: now, i: 0, got: 0 };
+        workTaken().set(sender, d.mn);
+        droneBusy(d.mn, true);
+        return R("\u{1F916} " + droneLabel(d) + " is on display. Walk right up to its " + (caseShownBy(d.mn) === "jar" ? "jar" : "case") + ", sugar, and use it.");
+      }
+      const b = spotBeside(sender);
+      if (!b) return R("There's no room beside you for a drone to stand, sugar.");
+      workBegin(d, { kind: "serve", t: sender, hole, asked: true, n: 4, free: true }, "use.go", b, "to be used by " + plainName(sender));
+      R("\u{1F916} " + droneLabel(d) + " is comin' over to be used, sugar." + (cock && hole ? " It'll offer you its " + say3(hole) + "." : ""));
+    }
+    function nuggetFilled(mn) {
+      if (hasCompanion(mn)) enqueue(makeMsg("drone", { do: "fill" }, mn));
+    }
+    function caseShownBy(mn) {
+      const C2 = charFor(mn), it = C2 && (C2.Appearance || []).find((x) => x && x.Asset && x.Asset.Group && x.Asset.Group.Name === "ItemDevices" && NUGGET_CASE_NAMES.includes(x.Asset.Name));
+      if (it) return Object.keys(NUGGET_DISPLAYS).find((k) => NUGGET_DISPLAYS[k].Name === it.Asset.Name) || "case";
+      const d = state.drones && state.drones.get(mn);
+      return displayOf(d && d.display);
+    }
+    function droneKindFrom(w) {
+      const s = String(w || "").toLowerCase();
+      return s ? Object.keys(DRONE_TYPES).find((k) => k === s || DRONE_TYPES[k].word.toLowerCase() === s || DRONE_TYPES[k].label.toLowerCase().startsWith(s)) || "" : "";
+    }
+    function droneAssignCmd(sender, args, R) {
+      const a = (args || []).map(String).filter(Boolean), kind = droneKindFrom(a[a.length - 1]);
+      if (a.length < 2 || !kind) return R("?drone assign <who> <kind>: makes a drone on shift another kind, hardcore too. Kinds: " + Object.keys(DRONE_TYPES).join(", ") + ". For proprietors, and the drone's own owner and lovers.");
+      const t = resolveTarget(a.slice(0, -1).join(" ")), d = t && dronesNow().get(t);
+      if (!d || !charFor(t)) return R((t ? plainName(t) : "That one") + " isn't on shift as a drone, sugar.");
+      if (t === sender && d.hard) return R("Not on your own hardcore shift, sugar. A keyholder reassigns you.");
+      if (t !== sender && !canReleaseDrone(sender, t)) return R("Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can reassign that drone.");
+      if (d.type === kind) return R("\u{1F916} " + droneLabel(d) + " is a " + DRONE_TYPES[kind].label.toLowerCase() + " already, sugar.");
+      if (!hasCompanion(t)) return R("\u{1F916} " + droneLabel(d) + "'s Companion isn't answerin', sugar, so it can't be rewritten right now.");
+      enqueue(makeMsg("drone", { do: "kind", kind, by: plainName(sender) }, t));
+      audit(sender, "DRONE_ASSIGN", t + " " + d.type + " > " + kind);
+      R("\u{1F916} " + droneLabel(d) + " is bein' rewritten into a " + DRONE_TYPES[kind].label.toLowerCase() + ".");
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __shift: { droneShiftTick, droneDenyOff, droneCount, droneReport, droneUseCmd, droneAssignCmd, droneUsable, tallyOn, caseShownBy, CASE_USE_KEY, breedConsent, stockPlayOk, droneExtra } });
     const TEXT = {};
     TEXT.help = `\u{1F33E} THE FARM OFFICE \xB7 B&B FARM \u{1F33E}
 Well hey there, %name%! I'm the gal behind the desk. \u{1F495}
@@ -71111,7 +71412,7 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
     }
     function stockPlayOk(by, t) {
       const r = rec(t);
-      if (r && r.freeuse) return true;
+      if (r && r.freeuse || droneExtra(t, "free")) return true;
       state.playOk = state.playOk || /* @__PURE__ */ new Map();
       const u = state.playOk.get(t + ":" + by);
       return !!(u && u > Date.now());
@@ -71202,7 +71503,7 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
         }
         o += "\n   " + (line || "The proprietors are out grazin' in the pasture. Might be a while, hon!");
       }
-      const extra = (m) => titleTag(m) + vanityTag(m) + (paintedText(m) ? " \u{1F4A6}" : "") + ((rec(m) || {}).tally && tallyToday(m) ? " \u270F\uFE0F" + tallyToday(m) : "");
+      const extra = (m) => titleTag(m) + vanityTag(m) + (paintedText(m) ? " \u{1F4A6}" : "") + (tallyOn(m) && tallyToday(m) ? " \u270F\uFE0F" + tallyToday(m) : "");
       o += "\n\n\u{1F404} Stock: " + (stockHere.length ? stockHere.map((m) => plainName(m) + brandTag(m) + extra(m)).join(", ") : "none about right now");
       if (guestsHere.length) o += "\n\u{1F3E1} Guests: " + guestsHere.map(plainName).join(", ");
       if (otherHere.length) o += "\n\u{1F464} Visitors: " + otherHere.map(plainName).join(", ");

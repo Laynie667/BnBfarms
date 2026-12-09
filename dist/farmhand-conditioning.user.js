@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Conditioning
 // @namespace    bnbfarm
-// @version      2.16.0
+// @version      2.17.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -2977,6 +2977,130 @@ wake: any
     }
   };
   for (const k of Object.keys(SEED_DRONE)) Object.assign(DRONE_LINES[k], SEED_DRONE[k]);
+  var DRONE_EXTRAS = [
+    ["number", "Number, not name", "Your name in the room is your unit for the whole shift: Unit 04. The farm calls you nothin' else. Yours comes back when you clock out."],
+    ["unit", "Talks like a unit", "What you say out loud on shift comes out in protocol: I, me and my turn into this unit and this unit's. Whispers, emotes and commands stay as you type them."],
+    ["kneel", "Kept on its knees", "Between jobs it kneels wherever it's put. It's stood up to walk and to work."],
+    ["free", "Free use", "Anybody on the farm may use it without askin': ?drone use brings it to them, any hole its limits leave open, and it begs whoever walks by. Its breedable switch and limits still decide."],
+    ["denied", "Denied on shift", "It doesn't get to cum on shift. Brought to the edge and left there, every time."],
+    ["tally", "Tally marks", "Every use is a mark on its thigh and counts on the farm's board, like ?tally on."],
+    ["report", "Hourly report", "Every hour on shift it tells the whole room, in its own voice, how many times it was used and how much it took."],
+    ["deep", "Sinks faster", "The program takes it twice as deep, twice as fast."]
+  ];
+  var DRONE_EXTRA_KEYS = DRONE_EXTRAS.map((e) => e[0]);
+  var NUGGET_DISPLAYS = {
+    jar: { Name: "GlassJar", label: "Glass jar", blurb: "strapped in a glass jar, a tube in it" },
+    small: { Name: "SmallDisplayCase", label: "Small display case", blurb: "kneelin' in the little glass case" },
+    case: { Name: "DisplayCase", label: "Display case", blurb: "standin' in the tall glass case" }
+  };
+  var NUGGET_DISPLAY_KINDS = ["jar", "small", "case"];
+  var NUGGET_CASE_NAMES = NUGGET_DISPLAY_KINDS.map((k) => NUGGET_DISPLAYS[k].Name);
+  var SHIFT_DRONE = {
+    _: {
+      // %k the kind it is now
+      "kind.switch": [
+        'The mask flickers, and the glow bleeds over to a new colour. "Reassignment accepted. %u is a %k now."',
+        '%u goes still while the program rewrites it. "Previous function deleted. %u: %k. Ready."',
+        '"New directive." %u stands quiet while its uniform is swapped out around it, piece by piece. "%u is a %k."'
+      ],
+      // %t who reassigned it, %k the kind
+      "kind.assign": [
+        '"%t has reassigned %u." The glow changes colour. "%u is a %k now. Thank you, %t."',
+        `%u's mask chimes. "Reassigned by %t. %u does not need to know why." It's a %k now.`,
+        `"Yes, %t." That's all %u says while the program rewrites it into a %k.`
+      ],
+      // %n the name it had
+      "name.off": [
+        '"Designation: %u. The name %n is not in use."',
+        'The mask speaker clicks. "%n has been filed away. Address this unit as %u."',
+        '"%u has no name. %u has a number."'
+      ],
+      "name.back": [
+        `"That is not this unit's name." The name over it flickers back to %u.`,
+        `"Correction: this unit is %u." It says it like it's readin' off a label.`
+      ],
+      // a free-use drone at whoever walks by, %t
+      "free.offer": [
+        '%u turns its masked face to %t as they pass. "%u is free use. No need to ask."',
+        '"%t." %u spreads its knees and waits. "Any hole the program allows. Free of charge."',
+        '%u follows %t with its visor. "Use this unit. Please. It is what %u is for."',
+        '"Free use unit, available." %u says it to %t like a sign on a door.'
+      ],
+      // every hour: %k uses, %m what it took, %t the rest of what it did
+      report: [
+        '"%u, hourly report. Used %k times. %m taken in. %t This unit thanks the farm."',
+        'The mask chimes the hour. "Report: %u was used %k times and took %m. %t"',
+        '"Hourly. Uses: %k. Received: %m. %t %u requests more."'
+      ],
+      "report.none": [
+        '"%u, hourly report. Uses: zero." A pause. "%u is available. %u is... available. Please."',
+        'The mask chimes the hour. "Report: nobody used %u." It says it quieter than it says anything else. %t',
+        `"Hourly. Uses: none. %u will wait. %u is good at waitin'." %t`
+      ]
+    },
+    nugget: {
+      // a free-use nugget at whoever walks past its display, %t
+      "free.offer": [
+        '%u turns its masked face to %t through the glass. "Display open for use. No need to ask."',
+        `"%t." %u can't reach for them, so it asks. "Please use this unit. It is what %u is kept for."`,
+        "The placard on %u's display lights up as %t walks by: FREE USE. %u squirms on its fixings.",
+        `"Visitor detected." %u's speaker clicks on as %t goes past. "%u is open. %u is always open."`
+      ],
+      // somebody usin' it where it's kept, %t
+      "case.use.start": [
+        `%t opens %u's display, and the nugget inside doesn't so much as twitch. "Display open. Use freely."`,
+        '"Visitor." %u is tipped toward %t on its fixings, held up for them like an offering.',
+        `%t reaches in. %u is warm, full and waitin'. "Thank you for usin' the display."`
+      ],
+      "case.use.beat": [
+        "%t uses %u right where it's kept. It can't push back and it can't hold on. It can only take it.",
+        "%u rocks on its fixings with every thrust from %t, slick and stuffed, silent but for the speaker's hum.",
+        `"Continue." %u's voice stays flat while %t uses it hard.`,
+        "%t holds %u by the harness and fucks it like a toy, because in there that's all it is."
+      ],
+      "case.use.finish": [
+        `%t empties into %u, and it takes every drop with nothin' spillin'. "Received."`,
+        `"Load accepted." %u's belly gives a little jump as %t finishes in it.`
+      ],
+      "case.use.done": [
+        '%t closes the display. %u goes still again, a little fuller. "Thank you. Come again."',
+        'The display seals. "%u is back on display."'
+      ],
+      "case.use.lost": [
+        '"Visitor gone." %u is left open a moment, then its display seals itself shut.'
+      ],
+      // the glass jar's own lines, said in place of the case's
+      "jar.in": [
+        '"Jarred." The glass lowers over %u, the tube finds its port, and the straps draw its elbows back tight.',
+        `%u is set down in the glass jar like somethin' worth keepin', and the lid seals with a soft hiss. "%u: preserved."`,
+        `The jar's straps cinch %u's arms behind it, the tube slides home, and the glass closes in. "Specimen on display."`
+      ],
+      "jar.out": [
+        "The jar's lid hisses open, and %u is lifted out, slick and heavy, the tube slidin' free last.",
+        `"Out of the jar." The straps let %u's elbows go, and it's lifted out drippin'.`
+      ],
+      "jar.drip": [
+        `Somethin' warm and pink trickles down the jar's tube, and %u's hips give a slow roll. "Dose received."`,
+        `The hum under the jar goes up a notch with the drip. %u's breath fogs the glass. "Thank you."`,
+        'The tube pulses. "Fertility: high. Need: high. %u is ready."'
+      ],
+      "jar.jar": [
+        `Jar %k is poured down the tube into %u, %m of %t's seed, and the glass fogs from the inside. "Received. Thank you, %t."`,
+        `The tube gurgles: %m from jar %k, %t's, pumped straight into %u. The liquid in the jar rises. "Contents added."`
+      ],
+      "jar.stranger": [
+        `"Jar stock empty. Visitor accepted." A stranger lifts the lid, uses %u where it's strapped, and leaves %m in it.`,
+        'Somebody %u will never see leans over the open jar and pumps %m into it. The lid goes back on. "Thank you, visitor."'
+      ],
+      "jar.creature": [
+        '"Jar stock empty. Livestock sire assigned: %t." The jar is tipped back on its stand, and %t fills %u with %m.',
+        '%t is led up to the jar, and %u is held open for it. %m later the lid goes back on. "Bred by %t."'
+      ]
+    }
+  };
+  for (const k of Object.keys(SHIFT_DRONE)) Object.assign(DRONE_LINES[k], SHIFT_DRONE[k]);
+  for (const k of ["use.go", "use.start", "use.mouth", "use.pussy", "use.ass", "use.lick", "use.finish", "use.denied", "use.done", "use.lost"])
+    if (DRONE_LINES.sex[k] && !DRONE_LINES._[k]) DRONE_LINES._[k] = DRONE_LINES.sex[k];
 
   // shared/visor.js
   var MAX_SESSIONS = 5;
@@ -3992,7 +4116,7 @@ wake: any
   connect({
     name: "conditioning",
     label: "Conditioning",
-    version: "2.16.0",
+    version: "2.17.0",
     // (its addon.json's, put in by the build)
     guide: "Guided trance sessions in the farm's voice, put together from the farm's trance library (inductions, deepeners, suggestions, triggers, wakes). Needs ?hypno on; ?depth fun|deep|nhl sets the deepest you allow. Your herd leader runs them with ?hyp <who> [level] [session <name>] [say <their own words>], or take yourself under with ?hyp me. With LSCG (its hypnosis on, and the farm let in under LSCG settings \u2192 Extensions \u2192 B&B Farm): you go under LSCG's own trance in the farm's name, its beats play if you turned them on, and a session's triggers go into your LSCG as its own suggestions (tick Allow suggestions). Without LSCG, the farm's own trance and triggers. ?lowpose kneel|fours picks the pose a trigger puts you in. ?planted shows what the farm planted; ?planted remove <name> takes one out. With ECHS: ?hypnotize me (or ?hyp <who> [level] echs). Sessions count toward conditioning tiers (3, 7, 15, 30). ?wake or ?safe ends one at once. The farm's pull: with ?hypno on and the Companion, it builds through the day (a haze, a whisper, a blurred line); triggers, sessions and milkin's feed it, time away drains it. From 60 your words start slippin', and at 100 you drop under and the farm takes you down. Your Companion's trance settings switch it, and the slippin', off. LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked).",
     setup(a) {

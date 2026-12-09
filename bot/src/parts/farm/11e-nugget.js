@@ -51,7 +51,7 @@
   function holdRoom(mn, room){ return nuggetNoCaps(mn) ? Infinity : room; }
 
   // ── the case ──
-  function caseWornBy(mn){ const C = charFor(mn); return !!(C && (C.Appearance || []).some(it => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === "ItemDevices" && it.Asset.Name === NUGGET_CASE)); }
+  function caseWornBy(mn){ const C = charFor(mn); return !!(C && (C.Appearance || []).some(it => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === "ItemDevices" && NUGGET_CASE_NAMES.includes(it.Asset.Name))); }   // (the glass jar, or either case: step 5)
   function caseSend(d, on){ d.caseAsk = Date.now(); if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "case", on: !!on }, d.mn)); }
   // every 5 seconds for a nugget on the map (droneTick)
   function nuggetTick(d){
@@ -147,7 +147,9 @@
     const key = from === "creature" ? word : from; d.caseFrom[key] = (d.caseFrom[key] || 0) + 1;
     r.drone = r.drone || { ms: 0, shifts: 0 }; r.drone.loads = (r.drone.loads || 0) + 1; r.drone.ml = (r.drone.ml || 0) + amt;
     vars.m = ml(amt);
+    useWith(mn, stud > 0 ? stud : 0, "use", () => tally(mn));   // (a use like any other: tally marks, the hourly report)
     droneSay(mn, line, vars);
+    nuggetFilled(mn);   // (the jar's liquid rises and its hum picks up, step 5)
     if (caught) later(() => droneSay(mn, "case.took"), 4000);
     else if (heldTotal(tp) > capacity(mn) && now - (d.fullSaid || 0) > 30 * 60000){ d.fullSaid = now; later(() => droneSay(mn, "case.full"), 4000); }
     saveLedger(); audit(CFG.BOT_MEMBER, "CASEPUMP", mn+" "+from+" "+stud+" "+Math.round(amt)+(caught ? " took" : ""));
@@ -168,13 +170,15 @@
     const mn = d.mn, p = prodOf(mn), r = rec(mn), mins = Math.max(1, Math.round((Date.now() - (d.caseSince || d.since)) / 60000));
     const from = Object.entries(d.caseFrom || {}).map(([k, v]) => v+" from "+(k === "jar" ? "the seed jars" : k === "stranger" ? "strangers" : k)).join(", ");
     const g = p && p.preg, eggs = p && p.eggs && p.eggs.n;
-    const lines = ["🪧 "+droneUnitName(d.unit).toUpperCase()+" · BREEDIN' STOCK · ON DISPLAY",
-      d.cased ? "In the case "+(mins < 90 ? mins+" minutes" : Math.round(mins / 60)+" hours")+"." : "Bein' brought to its case.",
+    const shown = { jar: "glass jar", small: "little display case", case: "display case" }[caseShownBy(mn)] || "case";   // (step 5: the one it picked)
+    const lines = ["🪧 "+droneUnitName(d.unit).toUpperCase()+" · BREEDIN' STOCK · ON DISPLAY"+(d.x && d.x.free ? " · FREE USE" : ""),
+      d.cased ? "In the "+shown+" "+(mins < 90 ? mins+" minutes" : Math.round(mins / 60)+" hours")+"." : "Bein' brought to its "+shown+".",
       "Loads this shift: "+(d.caseLoads || 0)+(d.caseLoads ? " ("+ml(d.caseMl || 0)+": "+from+")" : "")+".",
       "Holdin' "+ml(p ? heldTotal(p) : 0)+" right now. No cap."];
     if (g) lines.push("Carryin' "+(g.count > 1 ? g.count+" "+carryWord(mn) : "a "+carryWord(mn))+". "+dueWords(mn));
     if (eggs) lines.push("Carryin' a clutch of "+eggs+" eggs.");
     if (r && r.drone && r.drone.loads) lines.push("All told: "+r.drone.loads+" loads on display, "+ml(r.drone.ml || 0)+".");
+    if (d.cased && charFor(sender) && sender !== mn) lines.push("?drone use "+droneUnitName(d.unit)+": walk up and use it yourself.");
     R(lines.join("\n"));
   }
   if (W.__FARMHAND_TEST__) Object.assign(W, { __nug: { nuggetTick, nuggetDrip, nuggetPump, nuggetLook, caseSires, caseHole, caseJar, holdRoom, trapFill, doCum: (s, t, h) => { const said = []; const done = doCum(s, t, h, (m) => said.push(m), true); return { done, said }; } } });

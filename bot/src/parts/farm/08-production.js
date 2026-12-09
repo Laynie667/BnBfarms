@@ -1563,8 +1563,10 @@
     if (!p.tally || p.tally.day !== d) p.tally = { day:d, n:0 };
     p.tally.n++;
     rollBoard(); const Y = L.yield; Y.u = Y.u || {};
-    if (r && r.tally) Y.u[t] = p.tally.n;
-    if (r && r.tally && [5,10,20,30,50,100].includes(p.tally.n) && onMap(t))
+    try { droneCount(t, "uses"); } catch(e){ /* not a drone */ }   // (a drone's hourly report, 11f-drone-shift.js)
+    const on = tallyOn(t);   // (their ?tally, or a drone's own pick for its shift)
+    if (on) Y.u[t] = p.tally.n;
+    if (on && [5,10,20,30,50,100].includes(p.tally.n) && onMap(t))
       emote("✏️ The farm girl adds another tally mark on "+plainName(t)+"'s thigh: "+p.tally.n+" today, and the day ain't over. Somebody's a popular little cumdump.");
   }
   function tallyToday(mn){ const p = prodOf(mn); return p && p.tally && p.tally.day === dayKey() ? p.tally.n : 0; }

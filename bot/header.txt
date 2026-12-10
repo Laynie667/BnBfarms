@@ -22,4 +22,5 @@
 // @grant        GM_registerMenuCommand
 // @grant        unsafeWindow
 // @run-at       document-idle
+// @noframes
 // ==/UserScript==

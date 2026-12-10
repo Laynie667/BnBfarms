@@ -87,6 +87,7 @@
     const mins = Math.round((Date.now()-state.lastHealthy)/60000);
     return "Farmhand v"+VERSION+"\n" +
       "\nGame found:   " + (typeof W.ServerSend === "function") +
+      "\nFarm office:  " + (() => { const l = lockRead(); return !l ? "nobody holds it" : l.id === INSTANCE_ID ? "this tab" : "another copy (" + (l.where || "somewhere") + ", heard " + Math.round((Date.now() - l.at) / 1000) + " s ago)"; })() +
       "\nLogged in:    " + isLoggedIn() +
       "\nIn room:      " + inRoom() +
       "\nRoom admin:   " + botIsAdmin() +
@@ -122,6 +123,7 @@
     GM_registerMenuCommand("Farmhand: set bot login", promptCreds);
     GM_registerMenuCommand("Farmhand: clear bot login", clearCreds);
     GM_registerMenuCommand("Farmhand: status", ()=>W.alert(statusText()));
+    GM_registerMenuCommand("Farmhand: run the farm from this tab", takeOffice);
     GM_registerMenuCommand("Farmhand: export ledger", exportLedger);
     GM_registerMenuCommand("Farmhand: resync all keys", ()=>W.alert("Synced "+syncAllPresent(true)+" people."));
     GM_registerMenuCommand("Farmhand: friend everyone registered", ()=>{
@@ -173,7 +175,34 @@
      its hold every heartbeat, whatever it's doin', and a copy that isn't in charge never logs in: it stands by. So a
      second tab of the game left open is a SPARE: if the first one dies (a crash, Opera puttin' it to sleep, a reload that
      lands on the browser's error page) its hold goes stale in 45 seconds and the spare logs in and runs the farm. */
+  /* (Dec 10, Laynie: "im only running one tab, but it says its the spare?") ONLY THE GAME'S OWN PAGE HOLDS THE OFFICE. The
+     script runs on every page of the game's sites, so another page there (the site's front page, the forum, a frame, a
+     window left open in another Opera GX workspace or the sidebar) held the office with no game in it, and the real tab
+     stood by as the spare with the farm shut. Now a page with no game never holds it, the script stays out of frames
+     (@noframes), the hold says where it is (the spare's badge shows it), and "Farmhand: run the farm from this tab" in the
+     userscript menu takes it over at once. */
+  function gameHere(){
+    try { if (W.self && W.top && W.self !== W.top) return false; } catch(e){ return false; }   // (a frame: never)
+    return typeof W.ServerSend === "function";
+  }
+  function placeHere(){
+    try {
+      const l = W.location, m = /^[a-z]+:\/\/([^/?#]+)([^?#]*)/i.exec(String(l && l.href || ""));   // (host and path: never the query)
+      return String(m ? m[1] + m[2] : (l && l.host || "") + (l && l.pathname || "")).slice(0, 80) || "another page";
+    } catch(e){ return "another page"; }
+  }
   function lockRead(){ try { return JSON.parse(GM_getValue(LOCK_KEY, "null")); } catch(e){ return null; } }
+  function spareWords(l){
+    const ago = l && l.at ? Math.max(0, Math.round((Date.now() - l.at) / 1000)) : 0;
+    return "spare: another copy runs the farm" + (l && l.where ? " (" + l.where + ", heard " + ago + " s ago)" : "") + ". Userscript menu › Farmhand: run the farm from this tab";
+  }
+  // the userscript menu: this tab takes the office now; the other copy sees it and stands by within a heartbeat
+  function takeOffice(){
+    if (!gameHere()){ W.alert("There's no game on this page, so the farm can't run from it. Use the tab with Bondage Club open."); return; }
+    try { GM_setValue(LOCK_KEY, JSON.stringify({ id: INSTANCE_ID, at: Date.now(), where: placeHere(), took: true })); } catch(e){}
+    log("Took the farm office by hand (the userscript menu).");
+    W.alert("This tab runs the farm now. The other copy stands by within a few seconds; if it was logged in as the bot, it gets knocked off when this one logs in.");
+  }
   function lockLetGo(){ try { const l = lockRead(); if (l && l.id === INSTANCE_ID) GM_setValue(LOCK_KEY, "null"); } catch(e){} }
   function officeCheck(){
     // wrong account: never run (and never hold the office: the spare or the real one needs it)
@@ -182,15 +211,20 @@
       if (state.dormant !== "account"){ state.dormant = "account"; lockLetGo(); warn("This is account "+me+", not the farm bot ("+CFG.BOT_MEMBER+"). The Farmhand Bot script stays off here."); }
       return false;
     }
+    // no game on this page (or a frame): never hold the office
+    if (!gameHere()){
+      if (state.dormant !== "nogame"){ state.dormant = "nogame"; lockLetGo(); warn("No game on this page: the Farmhand Bot stays off here and leaves the office to the game's tab."); }
+      return false;
+    }
     // another copy is in charge: stay quiet
     const lock = lockRead(), now = Date.now();
     if (lock && lock.id !== INSTANCE_ID && now - lock.at < LOCK_FRESH_MS){
-      if (state.dormant !== "copy"){ state.dormant = "copy"; warn("Another copy of the Farmhand Bot is already running the farm (another tab or browser). This one stands by, and takes over if that one goes quiet."); }
+      if (state.dormant !== "copy"){ state.dormant = "copy"; warn("Another copy of the Farmhand Bot is already running the farm (" + (lock.where || "another tab or browser") + "). This one stands by, and takes over if that one goes quiet, or now from the userscript menu: Farmhand: run the farm from this tab."); }
       return false;
     }
     // we're in charge (again): if we were quiet, re-read the books first so nothing newer is lost
     if (state.dormant){ const was = state.dormant; state.dormant = null; if (was === "copy"){ loadLedger(); log("Took over the farm office; re-read the books."); } }
-    try { GM_setValue(LOCK_KEY, JSON.stringify({ id: INSTANCE_ID, at: now })); } catch(e){}
+    try { GM_setValue(LOCK_KEY, JSON.stringify({ id: INSTANCE_ID, at: now, where: placeHere() })); } catch(e){}
     return true;
   }
   // leavin' (a reload, the tab closed): let go of the office so the page that comes back, or the spare, has it at once
@@ -260,7 +294,7 @@
       setBadge("saved login refused: tryin' again at "+hm+" (or log in by hand)","#ff9b9b"); return;
     }
     // a copy that isn't in charge never logs in: it would knock the one that is off (Dec 8, officeCheck)
-    { const l = lockRead(); if (l && l.id !== INSTANCE_ID && Date.now() - l.at < LOCK_FRESH_MS){ setBadge("spare: standin' by","#ffc49b"); return; } }
+    { const l = lockRead(); if (l && l.id !== INSTANCE_ID && Date.now() - l.at < LOCK_FRESH_MS){ setBadge(spareWords(l),"#ffc49b"); return; } }
     const now = Date.now();
     // the bot's account was opened somewhere else: they get a few minutes before it's taken back (06b-relog.js)
     if (state.dupUntil > now){ setBadge("the bot's account was opened somewhere else: takin' it back in "+Math.ceil((state.dupUntil-now)/60000)+" min","#ffc49b"); return; }

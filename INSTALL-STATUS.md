@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.124.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.124.1** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.25.0** |
@@ -25,6 +25,11 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.124.1: the bot tab no longer sits as the "spare" when it's the only game tab**
+  - Laynie: "im only running one tab, but it says its the spare?" The bot script runs on every page of the game's sites. Another page there (the site's front page, the forum, a frame, a window in another Opera GX workspace or the sidebar) could hold the farm office with no game in it, and the real tab stood by as the spare with the farm shut.
+  - Now only a page with the game in it holds the office, and the script stays out of frames.
+  - The spare's badge says where the other copy is and when it was last heard; Farmhand: status says it too.
+  - New in the userscript menu: **Farmhand: run the farm from this tab** takes the office at once. The other copy stands by within a few seconds.
 - **Bot 0.124.0 + Companion 0.113.0 + Conditioning 2.25.0: daisy chains: idle drones lined up nose to tail, each givin' to the one in front and takin' from the one behind**
   - **The farm girl sets one off** now and then, when three or more drones on shift have stood idle a few minutes near each other. She looks every three minutes, bothers about a third of the time, and calls no more than one chain in forty minutes. A drone sits out an hour after one.
   - **The front:** the drone called out in heat, else a nugget on display (had where it's kept, and the rest come to its case), else a sex drone. A bonded mate goes right behind its mate. Up to six drones.

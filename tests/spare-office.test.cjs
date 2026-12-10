@@ -14,7 +14,7 @@ const BOOKS = JSON.stringify({ v: 4, people: { "221397": { mn: 221397, name: "La
 
 function boot(store, opts) {
   const sent = [], handlers = {}, winL = {}, docL = {}, c = { logins: 0, reloads: 0, fetches: 0 };
-  global.GM_getValue = (k, d) => k in store ? store[k] : d; global.GM_setValue = (k, v) => store[k] = v; global.GM_registerMenuCommand = () => {};
+  global.GM_getValue = (k, d) => k in store ? store[k] : d; global.GM_setValue = (k, v) => store[k] = v; const menus = {}; global.GM_registerMenuCommand = (n, f) => { menus[n] = f; };
   const fields = { InputName: { id: 'InputName', value: '' }, InputPassword: { id: 'InputPassword', value: '' } };
   const doc = { body: { appendChild() {} }, createElement() { return { style: {}, addEventListener() {} }; }, addEventListener(t, f) { (docL[t] = docL[t] || []).push(f); },
     getElementById(id) { return fields[id] || null; }, visibilityState: 'visible', activeElement: fields.InputName };   // (the game's login page: the cursor's in the name box)
@@ -22,11 +22,12 @@ function boot(store, opts) {
     alert() {}, prompt() {}, navigator: { onLine: true },
     ServerSend: (ev, d) => sent.push([ev, d]), ServerSocket: { connected: true, active: true, on: (e, f) => handlers[e] = f, off() {}, connect() {} }, ServerIsConnected: true,
     LoginDoLogin: () => { c.logins++; }, Player: {}, CurrentScreen: 'Login', Commands: [] };
+  if (opts && opts.noGame) delete W.ServerSend;
   if (opts && opts.fetch) W.fetch = (...a) => { c.fetches++; return opts.fetch(...a); };
   global.unsafeWindow = W; global.window = W; global.Blob = class {}; global.URL = { createObjectURL() {} };
   global.console = { ...console, log: () => {}, warn: () => {} };
   W.__FARMHAND_TEST__ = true; eval(fs.readFileSync(path.join(__dirname, '../dist/farmhand-bot.user.js'), 'utf8'));
-  return { W, store, sent, handlers, c, winL };
+  return { W, store, sent, handlers, c, winL, menus };
 }
 const lockOf = (store) => { try { return JSON.parse(store.bnb_office_lock); } catch (e) { return null; } };
 
@@ -58,6 +59,28 @@ const lockOf = (store) => { try { return JSON.parse(store.bnb_office_lock); } ca
   const heldFirst = !!lockOf(own);
   b.W.Player = { MemberNumber: 221397 }; b.W.__heartbeat();
   ok(heldFirst && !lockOf(own) && b.W.__st().dormant === 'account', 'logged in as somebody else: lets go of the office');
+
+  // 5b. (Dec 10, Laynie: "im only running one tab, but it says its the spare?") a page with no game on it (the site's front
+  //     page, the forum, a window in another workspace) never holds the office, so it can't leave the real tab the spare
+  const site = { bnb_ledger_v1: BOOKS, bnb_user: 'farmbot', bnb_pass: 'pw', bnb_login_bad_fix: '0.48.1' };
+  b = boot(site, { noGame: true }); await wait(3500);
+  b.W.__heartbeat(); b.W.__heartbeat();
+  ok(!lockOf(site) && b.W.__st().dormant === 'nogame' && /no game on this page|game not found/.test(b.W.__st().badge.textContent), 'a page with no game on it never takes the office, and says it\'s off');
+  // 5c. the hold says where it is, and the spare's badge shows it
+  const two = { bnb_ledger_v1: BOOKS, bnb_user: 'farmbot', bnb_pass: 'pw', bnb_login_bad_fix: '0.48.1' };
+  const first = boot(two); await wait(3500); first.W.__heartbeat();
+  ok(lockOf(two) && lockOf(two).where === 'game.example/R134/BondageClub/', 'the copy in charge writes where it is: ' + (lockOf(two) || {}).where);
+  const second = boot(two); await wait(3500); second.W.__heartbeat();
+  ok(second.W.__st().dormant === 'copy' && /another copy runs the farm \(game\.example\/R134\/BondageClub\/, heard \d+ s ago\)/.test(second.W.__st().badge.textContent) && /run the farm from this tab/.test(second.W.__st().badge.textContent),
+    'the spare\'s badge says where the other copy is, and how to take over: ' + second.W.__st().badge.textContent);
+  // 5d. "Farmhand: run the farm from this tab" in the userscript menu: the spare takes it, the other one stands by
+  const take = second.menus['Farmhand: run the farm from this tab'];
+  ok(typeof take === 'function', 'the userscript menu has "Farmhand: run the farm from this tab"');
+  take(); second.W.__st().lastLoginAttempt = 0; second.W.__heartbeat();
+  ok(!second.W.__st().dormant && second.c.logins === 1, '...this tab takes the office and logs in');
+  first.W.__heartbeat();
+  ok(first.W.__st().dormant === 'copy', '...and the other copy stands by');
+  ok(/Farm office:  this tab/.test(second.W.__st && second.menus['Farmhand: status'] ? (() => { let t = ''; second.W.alert = (x) => { t = x; }; second.menus['Farmhand: status'](); return t; })() : ''), 'Farmhand: status says who holds the office');
 
   // 6. the watchdog looks before it reloads
   let pageUp = false;

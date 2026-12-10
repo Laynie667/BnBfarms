@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.124.0
+// @version      0.124.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -22,6 +22,7 @@
 // @grant        GM_registerMenuCommand
 // @grant        unsafeWindow
 // @run-at       document-idle
+// @noframes
 // ==/UserScript==
 
 (() => {
@@ -8971,7 +8972,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.124.0";
+  var VERSION = "0.124.1";
   var COMPANION_VERSION = "0.113.0";
 
   // bot-parts:farmhand-bot-parts
@@ -11126,7 +11127,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
       }
       const mins = Math.round((Date.now() - state.lastHealthy) / 6e4);
-      return "Farmhand v" + VERSION + "\n\nGame found:   " + (typeof W.ServerSend === "function") + "\nLogged in:    " + isLoggedIn() + "\nIn room:      " + inRoom() + "\nRoom admin:   " + botIsAdmin() + "\nTimer:        " + (state.worker ? "worker \u2705" : "setInterval \u26A0\uFE0F") + "\nLast healthy: " + mins + " min ago\nDrops:        " + dropsText() + "\nFriends:      " + fl + "\nHeard msgs:   " + state.heard + "\nCompanions:   " + companionCount() + "\nSend queue:   " + state.queue.length + (state.urgent.length ? " (+" + state.urgent.length + " urgent)" : "") + "\nMap saved:    " + (L2 && L2.roomSnapshot ? new Date(L2.roomSnapshot.at).toLocaleString() : "not yet") + "\nRegistered:   " + Object.keys(L2 ? L2.people : {}).length + "\nOn call:      " + forcedStaff().length + "\nPending apps: " + (L2 ? L2.applications.length : 0) + "\nUser saved:   " + (c.user ? "yes (" + c.user + ")" : "NO");
+      return "Farmhand v" + VERSION + "\n\nGame found:   " + (typeof W.ServerSend === "function") + "\nFarm office:  " + (() => {
+        const l = lockRead();
+        return !l ? "nobody holds it" : l.id === INSTANCE_ID ? "this tab" : "another copy (" + (l.where || "somewhere") + ", heard " + Math.round((Date.now() - l.at) / 1e3) + " s ago)";
+      })() + "\nLogged in:    " + isLoggedIn() + "\nIn room:      " + inRoom() + "\nRoom admin:   " + botIsAdmin() + "\nTimer:        " + (state.worker ? "worker \u2705" : "setInterval \u26A0\uFE0F") + "\nLast healthy: " + mins + " min ago\nDrops:        " + dropsText() + "\nFriends:      " + fl + "\nHeard msgs:   " + state.heard + "\nCompanions:   " + companionCount() + "\nSend queue:   " + state.queue.length + (state.urgent.length ? " (+" + state.urgent.length + " urgent)" : "") + "\nMap saved:    " + (L2 && L2.roomSnapshot ? new Date(L2.roomSnapshot.at).toLocaleString() : "not yet") + "\nRegistered:   " + Object.keys(L2 ? L2.people : {}).length + "\nOn call:      " + forcedStaff().length + "\nPending apps: " + (L2 ? L2.applications.length : 0) + "\nUser saved:   " + (c.user ? "yes (" + c.user + ")" : "NO");
     }
     function exportLedger() {
       const txt = JSON.stringify(L2, null, 2);
@@ -11148,6 +11152,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       GM_registerMenuCommand("Farmhand: set bot login", promptCreds);
       GM_registerMenuCommand("Farmhand: clear bot login", clearCreds);
       GM_registerMenuCommand("Farmhand: status", () => W.alert(statusText()));
+      GM_registerMenuCommand("Farmhand: run the farm from this tab", takeOffice);
       GM_registerMenuCommand("Farmhand: export ledger", exportLedger);
       GM_registerMenuCommand("Farmhand: resync all keys", () => W.alert("Synced " + syncAllPresent(true) + " people."));
       GM_registerMenuCommand("Farmhand: friend everyone registered", () => {
@@ -11211,12 +11216,44 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const INSTANCE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
     const LOCK_KEY = "bnb_office_lock", LOCK_FRESH_MS = 45e3;
+    function gameHere() {
+      try {
+        if (W.self && W.top && W.self !== W.top) return false;
+      } catch (e) {
+        return false;
+      }
+      return typeof W.ServerSend === "function";
+    }
+    function placeHere() {
+      try {
+        const l = W.location, m = /^[a-z]+:\/\/([^/?#]+)([^?#]*)/i.exec(String(l && l.href || ""));
+        return String(m ? m[1] + m[2] : (l && l.host || "") + (l && l.pathname || "")).slice(0, 80) || "another page";
+      } catch (e) {
+        return "another page";
+      }
+    }
     function lockRead() {
       try {
         return JSON.parse(GM_getValue(LOCK_KEY, "null"));
       } catch (e) {
         return null;
       }
+    }
+    function spareWords(l) {
+      const ago = l && l.at ? Math.max(0, Math.round((Date.now() - l.at) / 1e3)) : 0;
+      return "spare: another copy runs the farm" + (l && l.where ? " (" + l.where + ", heard " + ago + " s ago)" : "") + ". Userscript menu \u203A Farmhand: run the farm from this tab";
+    }
+    function takeOffice() {
+      if (!gameHere()) {
+        W.alert("There's no game on this page, so the farm can't run from it. Use the tab with Bondage Club open.");
+        return;
+      }
+      try {
+        GM_setValue(LOCK_KEY, JSON.stringify({ id: INSTANCE_ID, at: Date.now(), where: placeHere(), took: true }));
+      } catch (e) {
+      }
+      log("Took the farm office by hand (the userscript menu).");
+      W.alert("This tab runs the farm now. The other copy stands by within a few seconds; if it was logged in as the bot, it gets knocked off when this one logs in.");
     }
     function lockLetGo() {
       try {
@@ -11239,11 +11276,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
         return false;
       }
+      if (!gameHere()) {
+        if (state.dormant !== "nogame") {
+          state.dormant = "nogame";
+          lockLetGo();
+          warn("No game on this page: the Farmhand Bot stays off here and leaves the office to the game's tab.");
+        }
+        return false;
+      }
       const lock = lockRead(), now = Date.now();
       if (lock && lock.id !== INSTANCE_ID && now - lock.at < LOCK_FRESH_MS) {
         if (state.dormant !== "copy") {
           state.dormant = "copy";
-          warn("Another copy of the Farmhand Bot is already running the farm (another tab or browser). This one stands by, and takes over if that one goes quiet.");
+          warn("Another copy of the Farmhand Bot is already running the farm (" + (lock.where || "another tab or browser") + "). This one stands by, and takes over if that one goes quiet, or now from the userscript menu: Farmhand: run the farm from this tab.");
         }
         return false;
       }
@@ -11256,7 +11301,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
       try {
-        GM_setValue(LOCK_KEY, JSON.stringify({ id: INSTANCE_ID, at: now }));
+        GM_setValue(LOCK_KEY, JSON.stringify({ id: INSTANCE_ID, at: now, where: placeHere() }));
       } catch (e) {
       }
       return true;
@@ -11366,7 +11411,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       {
         const l = lockRead();
         if (l && l.id !== INSTANCE_ID && Date.now() - l.at < LOCK_FRESH_MS) {
-          setBadge("spare: standin' by", "#ffc49b");
+          setBadge(spareWords(l), "#ffc49b");
           return;
         }
       }
@@ -86250,7 +86295,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
         }
         if (!state.lastIn) state.lastIn = Date.now();
         if (!officeCheck()) {
-          setBadge(state.dormant === "account" ? "off: not the bot's account" : "spare: standin' by while another copy runs the farm", "#ffc49b");
+          setBadge(state.dormant === "account" ? "off: not the bot's account" : state.dormant === "nogame" ? "off: no game on this page" : spareWords(lockRead()), "#ffc49b");
           return;
         }
         if (!isLoggedIn()) {

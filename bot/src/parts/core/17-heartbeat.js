@@ -39,7 +39,7 @@
       // Checked before loggin' in since Dec 8: the copy in charge keeps its hold while it's reconnectin', and a spare
       // never knocks it off (06-login.js)
       if (!officeCheck()){
-        setBadge(state.dormant === "account" ? "off: not the bot's account" : "spare: standin' by while another copy runs the farm", "#ffc49b");
+        setBadge(state.dormant === "account" ? "off: not the bot's account" : state.dormant === "nogame" ? "off: no game on this page" : spareWords(lockRead()), "#ffc49b");
         return;
       }
       if (!isLoggedIn()){ setBadge("logging in…","#ffc49b"); tryLogin(); watchdog(); return; }

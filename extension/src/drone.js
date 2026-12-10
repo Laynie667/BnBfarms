@@ -41,6 +41,9 @@
      side of you (a click opens them, like anybody in the room). Settings › 🤖 Drone duty.
    • LINES THAT DON'T COME ROUND AGAIN TOO SOON (Dec 9): what your mouth's said lately is kept on this computer, across
      reloads and shifts, so a line waits till most of the others have had their turn (shared/drone.js freshPick).
+   • EVERY DRONE'S ROUTINES (Dec 9, routines batch 2: droneroutine.js): orders out loud, REBOOTING on a slip, the OUT OF
+     ORDER sign, its battery and the charger, SYNCED with another drone, the Unit of the shift's star. And what other drones
+     may do with it on shift, its pairin' and its bond: the cards below send those to the farm.
 */
 import { LS, onAccount } from "./acct.js";
 import { BOT_MEMBER } from "./config.js";
@@ -58,6 +61,7 @@ import { wEvery, wClear, pumpHidden } from "./wtimer.js";
 import { h, card, title, muted, btn, toggle } from "./dom.js";
 import { initScene, sceneSync, sceneOff, sceneStandby, calledFor } from "./dronescene.js";   // the program's own screen (batch 4)
 import { initIdle, idleTick, idleReset, idleEnd, BEAT_MIN } from "./droneidle.js";   // between jobs: standby spots, poses, ambient heat (routines batch 1)
+import { initRoutine, onRoutineMsg, routineTick, routineHolds, routineSpeech, routineStamp, routineScene, routineEnd } from "./droneroutine.js";   // orders, reboots, the sign, the charger, sync (routines batch 2)
 
 const W = window;
 const KEY = "fhc-drone", BACKUP = "fhc-drone-backup", PROPS_KEY = "fhc-drone-props", UNI_KEY = "fhc-drone-uniforms";
@@ -132,8 +136,9 @@ export function initDrone(c) {
   onAccount(() => { hudOff(); sceneOff(); stopTicks(); D = load(); loadSaid(); last = null; placed = []; queue = []; if (D) startTicks(); });
   setVisorHold(() => !!(D && D.hard));
   setVisorDrone(() => (D ? { kind: D.type, unit: unitName(D.unit), label: (DRONE_TYPES[D.type] || DRONE_TYPES.labour).label, rank: D.rank | 0 } : null));   // (the visor's drone subroutine, batch 4)
-  initScene({ get: sceneState, s: () => (ctx && ctx.s ? ctx.s() : {}) });
+  initScene({ get: sceneState, s: () => (ctx && ctx.s ? ctx.s() : {}), send: (cmd) => { try { if (ctx && ctx.ask) ctx.ask(cmd); } catch (e) { /* fine */ } } });
   initIdle({ get: () => D, say, pose: poseTo, depth: () => depthNow(), prefs, lastLine: () => lastLine, bot: BOT_MEMBER, unitName });
+  initRoutine({ get: () => D, say, pose: poseTo, prefs, tell, restamp: () => restamp(), lastLine: () => lastLine });
   const mod = ctx.mod;
   if (mod) {
     try { mod.hookFunction("ChatRoomSyncItem", 1, (args, next) => { sawSync(args[0]); return next(args); }); } catch (e) { /* an older game */ }
@@ -147,6 +152,11 @@ export function initDrone(c) {
       mod.hookFunction("ServerSend", 11, (args, next) => {
         try {
           const d = args[1];
+          // (routines batch 2) rebootin' or out of order: out loud, only the program's word for it
+          if (D && args[0] === "ChatRoomChat" && d && d.Type === "Chat" && typeof d.Content === "string" && !/^\s*[(\[?!./\-*]/.test(d.Content)) {
+            const rs = routineSpeech(d.Content);
+            if (rs) return next([args[0], Object.assign({}, d, { Content: rs })]);
+          }
           if (D && D.x && D.x.unit && !(D.ownUntil > Date.now()) && args[0] === "ChatRoomChat" && d && d.Type === "Chat" && typeof d.Content === "string" && !/^\s*[(\[?!./\-*]/.test(d.Content)) {
             const t = unitSpeech(d.Content);
             if (t !== d.Content) return next([args[0], Object.assign({}, d, { Content: t })]);
@@ -410,7 +420,7 @@ function sceneState() {
   if (!D) return null;
   return { type: D.type, unit: D.unit, since: D.since, depth: depthNow(), rank: D.rank | 0, rankName: D.rankName || "", deep: !!(D.x && D.x.deep), hard: !!D.hard,
     screen: D.screen !== false, task: D.task ? D.task.s : "", log: (D.log || []).slice(), done: D.done | 0, loads: D.loads | 0, casedAt: D.casedAt || 0, display: D.display || "jar",
-    mates: (D.mates || []).slice() };
+    mates: (D.mates || []).slice(), rt: routineScene() };
 }
 // its number said in the room, on shift: its screen goes to STANDBY (anybody's sayin' it; a few seconds, not more than
 // every 12). Its own keyholders and the farm's proprietors get a "Standby" out of its mouth too, once a minute at most.
@@ -485,8 +495,10 @@ function tick() {
     if (w) { D.seen = true; if (isDroneMask(w.it)) glow(); }
     else if (now - (D.switching || 0) < 15000) { /* (bein' reassigned: the uniform's mask is bein' swapped) */ }
     else if (D.seen || now - D.since > 20000) { end(D.seen ? "visor" : "nomask"); return; }
+    try { routineTick(now); } catch (e) { console.warn("[Farmhand Companion] drone routines:", e); }   // (routines batch 2)
+    const held = routineHolds();
     if (queue.length && now - lastLine >= GAP_MS) post(queue.shift());
-    else if (!D.busy && inRoom()) {   // between jobs (droneidle.js): its talk, its heat, its poses, its hands, its place, folk walkin' up
+    else if (!D.busy && !held && inRoom()) {   // between jobs (droneidle.js): its talk, its heat, its poses, its hands, its place, folk walkin' up
       const r = idleTick(now, now >= idleAt);
       if (r === "beat") idleAt = now + rand(BEAT_MIN); else if (r === "event") idleAt = Math.max(idleAt, now + 60000);
     }
@@ -494,7 +506,7 @@ function tick() {
     // step 5: the jar, the name, the knees
     if (D.type === "nugget") jarTick(now);
     if (D.x.number && now - (D.nickAt || 0) > 15000) { D.nickAt = now; nickHold(); }
-    if (D.x.kneel && D.type !== "nugget" && now - (D.kneelAt || 0) > 20000) { D.kneelAt = now; kneelNow(); }
+    if (D.x.kneel && D.type !== "nugget" && !held && now - (D.kneelAt || 0) > 20000) { D.kneelAt = now; kneelNow(); }
     // the program's screen: their switch (in hardcore it goes on, never off, till the shift's over)
     const scr = prefs().droneScreen !== false;
     if (scr !== (D.screen !== false) && (scr || !D.hard)) D.screen = scr;
@@ -513,6 +525,7 @@ function end(why, by) {
   if (!D) return;
   const was = D, quiet = why === "safeword";
   if (!quiet) { const text = droneLine(was.type, "off", 0, { n: myName(), u: unitName(was.unit) }, recent); if (text) post(text); }
+  routineEnd(was);
   D = null; queue = []; placed = [];
   stopTicks(); hudOff(); sceneOff(); save(true);
   try { idleEnd(); } catch (e) { /* fine */ }   // (standin' plain again, if its idle posin' moved it)
@@ -647,7 +660,7 @@ function kneelNow() {
 // the stamp, on what they're wearin' now: the catsuit's word, and the uniform's own mask (never a visor of theirs)
 function restamp() {
   const P = W.Player; if (!D || !P) return;
-  const stamp = D.x.stamp || "", w = droneWorn(), own = !!(w && (w.visor || D.mask));
+  const stamp = routineStamp() || D.x.stamp || "", w = droneWorn(), own = !!(w && (w.visor || D.mask));   // (REBOOTING, OUT OF ORDER: routines batch 2)
   const upd = (it, text) => { it.Property = Object.assign({}, it.Property || {}, { Text: text }); try { if (typeof W.ChatRoomCharacterItemUpdate === "function") W.ChatRoomCharacterItemUpdate(P, it.Asset.Group.Name); } catch (e) { /* fine */ } };
   const suit = P.Appearance.find((it) => it.Asset && it.Asset.Group.Name === "Suit" && it.Asset.Name === "LatexCatsuit");
   if (suit) upd(suit, (stamp || DRONE_TYPES[D.type].word).slice(0, 16));
@@ -673,10 +686,11 @@ export function onDroneMsg(m) {
   }
   if (m.type === "droneReleased") { tell("🤖 " + String(m.name || "They").slice(0, 40) + " is let go, and comin' back up."); return; }
   if (m.from !== BOT_MEMBER || m.type !== "drone") return;
+  if (D && onRoutineMsg(m)) { hud(); return; }   // an order, a reboot, the sign, the charger, a sync, the star (droneroutine.js)
   if (m.do === "say" && D) { say(String(m.key || ""), m.vars && typeof m.vars === "object" ? m.vars : {}, m.now === true); return; }
   // (batch 4) the other drones on shift here: on its own screen, and a click opens them like anybody in the room
   if (m.do === "mates" && D) {
-    D.mates = (Array.isArray(m.list) ? m.list : []).map((x) => ({ mn: Number(x && x.mn) || 0, unit: String((x && x.unit) || "").replace(/[^0-9]/g, "").slice(0, 4) || "00", kind: kindOf(x && x.kind) }))
+    D.mates = (Array.isArray(m.list) ? m.list : []).map((x) => ({ mn: Number(x && x.mn) || 0, unit: String((x && x.unit) || "").replace(/[^0-9]/g, "").slice(0, 4) || "00", kind: kindOf(x && x.kind), bond: !!(x && x.bond) }))
       .filter((x) => Number.isInteger(x.mn) && x.mn > 0 && x.mn !== me()).slice(0, 8);
     return;
   }
@@ -784,7 +798,8 @@ function hud() {
     d.body.appendChild(el);
   }
   el.style.borderBottom = "2px solid " + T.trim; el.style.boxShadow = "0 0 10px " + T.trim;
-  el.querySelector(".t").textContent = "🤖 " + unitName(D.unit).toUpperCase() + " · " + T.label.toUpperCase() + (D.rankName ? " · " + D.rankName.toUpperCase() : "") + (D.x && D.x.stamp ? " · " + D.x.stamp : "") + " · " + clock(Date.now() - D.since) + (D.hard ? " · 🔒 " + clock(D.left) + " LEFT" : "");
+  const rt = routineScene() || {}, rtw = rt.mode === "reboot" ? " · REBOOTING" : rt.mode === "ooo" ? " · OUT OF ORDER" : rt.sync ? " · SYNCED " + rt.sync.unit : "";
+  el.querySelector(".t").textContent = "🤖 " + unitName(D.unit).toUpperCase() + " · " + T.label.toUpperCase() + (D.rankName ? " · " + D.rankName.toUpperCase() : "") + (D.x && D.x.stamp ? " · " + D.x.stamp : "") + rtw + " · 🔋" + Math.round(rt.charge == null ? 100 : rt.charge) + "%" + (rt.charging ? "⚡" : "") + (rt.star ? " · ★" : "") + " · " + clock(Date.now() - D.since) + (D.hard ? " · 🔒 " + clock(D.left) + " LEFT" : "");
   el.querySelector(".x").style.display = D.hard ? "none" : "";
   const c = d.getElementById("MainCanvas"), r = c && c.getBoundingClientRect();
   if (r) { el.style.left = (r.left + r.width / 2) + "px"; el.style.top = r.top + "px"; el.style.transform = "translateX(-50%)"; }
@@ -846,6 +861,22 @@ export function droneCards(pc) {
       h("div", { style: { marginTop: "6px" } }, btn("Use a drone", () => pc.send && pc.send("drone use")),
         muted(" The nearest free-use drone comes over to be used (a nugget on display, you walk up to). ?drone use <who> [mouth|pussy|ass] picks one.")),
       muted("A sex, breedin' or nugget drone on shift, and any drone that picked free use, says yes to bein' bred; its own breedable switch and limits still decide. A nugget on display can be read: ?drone look.")),
+    card(title("🤖 Drones with drones"),
+      muted("While you're on shift yourself: which of the other drones may have you. Your limits, breedable and Fertile switches still decide." + (lets.drones ? "" : " (The farm says once it's seen you.)")),
+      h("div", null,
+        pill(lets.drones === "none", "Nobody", () => pc.send && pc.send("drone let drones none"), "no drone has you on shift"),
+        pill(lets.drones === "breeders", "Breeders", () => pc.send && pc.send("drone let drones breeders"), "a breedin' drone with a cock may breed you, between its jobs"),
+        pill(lets.drones === "any", "Any drone", () => pc.send && pc.send("drone let drones any"), "breedin' drones breed you, and a sex drone sees to you when you're worked up (65 or more on your meter, or in heat)")),
+      muted("Unset, it's any drone for a sex drone, a nugget, or a drone that picked free use, and nobody for the other kinds."),
+      h("div", { style: { marginTop: "6px" } }, muted("A breedin' drone with a cock (you, if you are one) goes after:"),
+        pill(lets.pair === "herd", "The herd", () => pc.send && pc.send("drone pair herd"), "the herd only, as before"),
+        pill(!lets.pair || lets.pair === "drones", "Whoever's nearest", () => pc.send && pc.send("drone pair drones"), "the herd and the drones that let it, whoever's nearest"),
+        pill(lets.pair === "first", "Drones first", () => pc.send && pc.send("drone pair first"), "the drones that let it first, then the herd"),
+        pill(lets.pair === "pick", "Its pick" + (lets.pick ? ": Unit " + lets.pick : ""), () => pc.send && pc.send("drone pair pick"), "one unit first whenever it's free: ?drone pick <unit>")),
+      muted("A bonded mate always comes first. ?drone studbook shows which unit bred which."),
+      h("div", { style: { marginTop: "6px" } }, muted(lets.bond ? "Bonded to " + lets.bond + ". You stand by together, a breedin' or sex drone of you goes to its mate first, and a fault owed by one is owed by both." : "Not bonded. ?drone bond <unit> on shift asks another drone; it has ten minutes to ask you back."),
+        lets.bond ? btn("Break the bond", () => pc.send && pc.send("drone unbond")) : null),
+      muted("On shift: ?drone sync <unit> (or the ⇄ by a workmate on your screen) puts you two in step for five minutes. ?drone charge sends you to the charger. ?drone board shows the day's board.")),
     card(title("🤖 The kinds"), kindRows,
       muted("A drone visor picks the kind: the Visor maker's 🤖 Drone visor, or the smooth latex mask's own name, its text (\"PONY 04\": the word's the kind, the number's the unit) or its look (a padlock or big X with the total hood and blind lenses: nugget; hearts, fishnet or an open mouth: sex; a scarab or circles: breedin'; a hexagon: milkin'; anything else: chores)."),
       proprietor ? h("div", { style: { marginTop: "6px" } }, muted("Proprietors: wear a uniform the way you want it, then save it as a kind's:"),

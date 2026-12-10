@@ -57,13 +57,15 @@
   const dsFolk = (mn) => roomFolk().filter(t => t !== mn && !onShiftDrone(t) && onMap(t)).map(posOf).filter(Boolean);
   function dsPick(d){
     const folk = dsFolk(d.mn); if (!folk.length) return null;   // (nobody to be seen by: it stays put)
-    const others = [...dronesNow().values()].filter(x => x !== d && charFor(x.mn)).map(x => (x.post && x.post.stand && x.post.pt) || posOf(x.mn)).filter(Boolean);
+    const mate = bondOf(d.mn), at = (x) => (x.post && x.post.stand && x.post.pt) || posOf(x.mn);
+    const others = [...dronesNow().values()].filter(x => x !== d && x.mn !== mate && charFor(x.mn)).map(at).filter(Boolean);
+    const md = mate && dronesNow().get(mate), mp = md && charFor(mate) ? at(md) : null;   // (its bonded mate, on shift: they stand by together, routines batch 2)
     let best = null;
     for (const c of dsSpots(d.type)){
       const seen = folk.filter(p => droneDist(p, c.spot) <= DS.SEEN).length;
       if (!seen) continue;
       const crowd = others.filter(p => droneDist(p, c.spot) <= DS.CROWD).length;
-      const s = seen * 3 - crowd * 5 - (d.stand && d.stand.name === c.name ? 2 : 0) + (c.mine ? 2 : 0) + Math.random() * 2;
+      const s = seen * 3 - crowd * 5 - (d.stand && d.stand.name === c.name ? 2 : 0) + (c.mine ? 2 : 0) + (mp && droneDist(mp, c.spot) <= DS.CROWD ? 8 : 0) + Math.random() * 2;
       if (!best || s > best.s) best = { s, c };
     }
     return best ? best.c : null;
@@ -82,7 +84,7 @@
   }
   // every 5 seconds, between jobs (droneTick): time to move on?
   function dsTick(d, now){
-    if (d.job || d.prog || dsParked(d, now)) return false;
+    if (d.job || d.prog || dsParked(d, now) || drHeld(d, now)) return false;
     if (!d.standNext){ d.standNext = now + DS.FIRST_MIN * 60000; return false; }
     if (now < d.standNext || now - (d.quietAt || 0) < 45000) return false;
     d.standNext = now + droneRand(DS.EVERY_MIN);

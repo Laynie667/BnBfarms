@@ -26,7 +26,7 @@
   const DP_INSPECT_MAX_MS = 12 * 60000;
   const DP_CORRECT_IDLE_MS = 2 * 60000;  // by hand: no stroke this long and it lapses
   const DP_TRAINER_GAP_MS = 9000;      // a trainer drone's strokes
-  const dpOf = (mn, create) => { const r = rec(mn, !!create); if (!r) return null; if (!r.dpath && create) r.dpath = { core: {}, kinds: {} }; const p = r.dpath; if (p){ p.core = p.core || {}; p.kinds = p.kinds || {}; } return p || null; };
+  const dpOf = (mn, create) => { const r = rec(mn, !!create); if (!r) return null; if (!r.dpath && create) r.dpath = { core: {}, kinds: {} }; const p = r.dpath; if (p){ p.core = p.core || {}; p.kinds = p.kinds || {}; if (!p.v2){ p.v2 = 1; DPATH.seedNewCore(p.core); } } return p || null; };   // (v2: Acknowledge, Kneel, Count, Dec 9)
   const dpKind = (p, k) => (p.kinds[k] = p.kinds[k] || { p: {}, ms: 0, jobs: 0, insp: 0, best: 0, inspAt: 0 });
   const dpVals = (p, k, id) => (DPATH.isCore(id) ? p.core : dpKind(p, k).p);
   const dpVal = (p, k, id) => Number((dpVals(p, k, id)[id] || {}).v) || 0;
@@ -103,6 +103,7 @@
       d.dpTickAt = now;
       dpAdd(d.mn, d.type, ["designation", "attention", "standby", "report"], DPATH.TICK_GAIN.core);
       dpAdd(d.mn, d.type, (DPATH.KIND_PROTOCOLS[d.type] || []).filter(x => !x.beg).map(x => x.id), DPATH.TICK_GAIN.kind);
+      if (d.x && d.x.kneel && d.type !== "nugget") dpAdd(d.mn, d.type, ["kneel"], DPATH.TICK_GAIN.core);   // (kept on its knees: it learns them, routines batch 2)
       saveLedger(); dpRankCheck(d.mn, d.type);
     }
   }
@@ -157,14 +158,16 @@
     inspectStart(d, sender);
     R("🤖 Inspectin' "+droneLabel(d)+": "+DPATH.inspectOrder(d.type).length+" protocols. I'll whisper you how it does.");
   }
-  function inspectStart(d, by){
-    const now = Date.now(), live = now - dpOwnSpoke(d.mn) < DP_LIVE_MS, rank = dpRank(d.mn, d.type);
-    d.job = { kind: "inspect", free: true, by, list: DPATH.inspectOrder(d.type), i: 0, open: null, next: now + 4000, at: now, live, res: [], slips: 0, rank };
+  function inspectStart(d, by, o){
+    const now = Date.now(), live = now - dpOwnSpoke(d.mn) < DP_LIVE_MS, rank = dpRank(d.mn, d.type), sd = o && o.senior;
+    d.job = { kind: "inspect", free: true, by, list: DPATH.inspectOrder(d.type), i: 0, open: null, next: now + 4000, at: now, live, res: [], slips: 0, rank,
+      senior: sd ? sd.mn : 0, byName: sd ? droneUnitName(sd.unit) : "" };
     droneBusy(d.mn, true); dpOwnWords(d, true);
     const p = posOf(d.mn), q = posOf(by);
     if (!(d.type === "nugget" && d.cased) && p && q && droneDist(p, q) > 1){ const b = spotBeside(by); if (b){ lead(d.mn, b, false, "to be inspected"); d.job.next = now + 7000; } }
-    dpSay(d, "insp.start", { t: plainName(by) });
-    if (live) later(() => tell(d.mn, "🤖 INSPECTION, by "+plainName(by)+". The program calls your protocols one at a time; answer each yourself, 30 seconds apiece. What's sunk in deep enough, your body starts or does for you. It stops fixin' your words while it checks you: what comes out is yours."+
+    dpSay(d, "insp.start", { t: d.job.byName || plainName(by) });
+    const byName = d.job.byName;   // (read now: by the time the tell goes, ?safe may have ended it)
+    if (live) later(() => tell(d.mn, "🤖 INSPECTION, by "+(byName ? byName+", a senior unit" : plainName(by))+". The program calls your protocols one at a time; answer each yourself, 30 seconds apiece. What's sunk in deep enough, your body starts or does for you. It stops fixin' your words while it checks you: what comes out is yours."+
       (rank >= DPATH.PROTOCOL_RANK ? " You're a "+DPATH.RANKS[rank]+": every answer in protocol, \"this unit\", never I, me or my." : "")+" Faults are owed as strokes. ?safe stops it."), 1500);
     audit(by, "DRONE_INSPECT", String(d.mn));
   }
@@ -176,7 +179,7 @@
     if (o){
       const C = charFor(d.mn), pose = C && C.ActivePose;
       if (o.proto.check === "still"){ const q = posOf(d.mn); if (q && o.from && droneDist(q, o.from) > 0) o.broke = "moved"; }
-      if ((o.proto.check === "pose" || o.proto.check === "present") && DPATH.heard(o.proto, "", { pose, unit: d.unit })){ inspectResolve(d, "pass"); return; }
+      if ((o.proto.check === "pose" || o.proto.check === "present" || o.proto.check === "kneel") && DPATH.heard(o.proto, "", { pose, unit: d.unit })){ inspectResolve(d, "pass"); return; }
       if (now >= o.until) inspectResolve(d, null);
       return;
     }
@@ -190,12 +193,12 @@
     const g = trainGates(d.mn);
     let stage = DPATH.stageOf(dpVal(p, d.type, id));
     if (stage === "second" && !(g.hypno && g.tier >= 1)) stage = "habit";
-    const vars = { c: proto.say, t: plainName(j.by) };
+    const vars = { c: proto.say, t: j.byName || plainName(j.by) };
     dpSay(d, "insp.call", vars);
     // away, or second nature: the program, or the body, answers by itself
     if (!j.live || stage === "second"){
       if (stage === "hand"){ dpSay(d, "insp.unprog", vars, 1600); j.res.push({ id, how: "unprog" }); j.next = now + 5000; return; }
-      dpSay(d, "insp.auto."+id, vars, 1600); if (id === "attention") dronePose(d, DPATH.ATTENTION_POSE);
+      dpSay(d, "insp.auto."+id, vars, 1600); if (id === "attention") dronePose(d, DPATH.ATTENTION_POSE); else if (id === "kneel") dronePose(d, { lower: "Kneel" });
       const how = stage === "second" ? "second" : "auto";
       dpGain(d.mn, d.type, id, how); j.res.push({ id, how }); j.next = now + 7000;
       if (j.live) later(() => tell(d.mn, "🤖 "+proto.say+": your body did it before you could think about it."), 2500);
@@ -226,7 +229,7 @@
   function inspectResolve(d, how){
     const j = d.job, o = j && j.open; if (!o) return;
     j.open = null;
-    const vars = { c: o.proto.say, t: plainName(j.by) };
+    const vars = { c: o.proto.say, t: j.byName || plainName(j.by) };
     let res = how;
     if (!res){
       if (o.proto.check === "still") res = o.broke ? "slip" : "pass";
@@ -238,7 +241,7 @@
       dpGain(d.mn, d.type, o.id, "slip"); j.slips++; dpSay(d, "insp.slip", vars);
       tell(d.mn, "🤖 Fault: "+o.proto.say+", "+(o.why || (o.broke ? "you "+o.broke : "that wasn't it"))+".");
     }
-    else if (res === "auto"){ dpSay(d, "insp.auto."+o.id, vars); dpGain(d.mn, d.type, o.id, "auto"); if (o.id === "attention") dronePose(d, DPATH.ATTENTION_POSE); }
+    else if (res === "auto"){ dpSay(d, "insp.auto."+o.id, vars); dpGain(d.mn, d.type, o.id, "auto"); if (o.id === "attention") dronePose(d, DPATH.ATTENTION_POSE); else if (o.id === "kneel") dronePose(d, { lower: "Kneel" }); }
     else dpSay(d, "insp.unprog", vars);
     j.res.push({ id: o.id, how: res });
     j.next = Date.now() + 6000;
@@ -252,24 +255,28 @@
     const unprog = j.res.filter(r => r.how === "unprog").length, slips = j.slips;
     const passed = full && slips <= 1 && !unprog;
     let counted = false;
-    if (passed && now - (kp.inspAt || 0) >= DPATH.INSPECT_GAP_MS){ kp.insp = (kp.insp || 0) + 1; kp.inspAt = now; counted = true; }
-    if (full) dpSay(d, slips ? "insp.faults" : j.live ? "insp.clean" : "insp.away", { k: String(slips), t: plainName(by) });
+    if (passed && !j.senior && now - (kp.inspAt || 0) >= DPATH.INSPECT_GAP_MS){ kp.insp = (kp.insp || 0) + 1; kp.inspAt = now; counted = true; }
+    if (full) dpSay(d, slips ? "insp.faults" : j.live ? "insp.clean" : "insp.away", { k: String(slips), t: j.byName || plainName(by) });
+    try { if (passed && !j.senior) boardAdd(d, "insp"); if (slips) boardAdd(d, "slip", slips); } catch(e){ warn("drone board:", e); }   // (11j-drone-routines.js)
     const mode = corrMode(d.mn);
     let owed = 0;
     if (slips && mode !== "off"){
       const was = p.owed && now - p.owed.at < DPATH.OWED_MS ? p.owed.n : 0;
       owed = Math.min(DPATH.CORRECT_MAX[mode], was + slips * (mode === "firm" ? 2 : 1));
       p.owed = { n: owed, by, at: now };
+      try { bondShareOwed(d, slips, by); } catch(e){ warn("drone bond:", e); }   // (a bonded mate owes it too, 11k-drone-pairs.js)
     }
     const sheet = j.res.map(r => { const pr = DPATH.protocolOf(d.type, r.id); return (pr ? pr.say : r.id)+" "+INSPECT_MARK[r.how]; }).join(", ");
-    if (charFor(by)) tell(by, "🤖 "+droneLabel(d)+"'s inspection"+(full ? "" : " (cut short)")+": "+(sheet || "nothin' got called")+". "+
+    if (charFor(by) && !j.senior) tell(by, "🤖 "+droneLabel(d)+"'s inspection"+(full ? "" : " (cut short)")+": "+(sheet || "nothin' got called")+". "+
       (passed ? (counted ? "Passed, and it counts toward its rank." : "Passed (one inspection every half hour counts toward a rank).")
         : unprog ? "Not passed: "+unprog+" protocol"+(unprog === 1 ? " it hasn't" : "s it hasn't")+" learned yet." : full ? "Not passed: "+slips+" faults." : "")+
       (owed ? " It owes "+owed+": ?drone correct "+d.unit+" collects them by your own hand, ?drone correct "+d.unit+" trainer sends a trainer drone." : slips && mode === "off" ? " Its corrections are off, so nothin's owed." : ""));
     if (j.live && full) later(() => tell(d.mn, "🤖 Inspection over: "+(passed ? "passed"+(counted ? ", and it counts toward your rank" : "") : slips + " fault"+(slips === 1 ? "" : "s")+(unprog ? ", "+unprog+" not programmed yet" : ""))+"."+(owed ? " You owe "+owed+" stroke"+(owed === 1 ? "" : "s")+"." : "")+" You're "+DPATH.RANKS[dpRank(d.mn, d.type)]+"."), 2500);
-    audit(by, "DRONE_INSPECTED", d.mn+" "+why+" "+slips+"/"+unprog+(counted ? " counted" : ""));
+    if (j.senior && charFor(by)) tell(by, "🤖 You inspected "+droneLabel(d)+": "+(sheet || "nothin' got called")+". "+(slips ? slips+" fault"+(slips === 1 ? "" : "s")+"." : "Clean.")+(owed ? " Its owed strokes are yours to land." : ""));
+    audit(by, "DRONE_INSPECTED", d.mn+" "+why+" "+slips+"/"+unprog+(counted ? " counted" : "")+(j.senior ? " senior" : ""));
     saveLedger();
     droneEndJob(d, true);
+    if (j.senior) try { seniorAfter(d, j, owed, full); } catch(e){ warn("senior after:", e); }   // the senior collects, or goes back to work (11j-drone-routines.js)
     dpRankCheck(d.mn, d.type);
   }
 
@@ -346,7 +353,7 @@
       j.self++;
       // (out of protocol: a fault, and from Senior unit up, where every word has to be in protocol, one more)
       if (DPATH.firstPerson(text)){ j.faults++; const added = dpRank(d.mn, d.type) >= DPATH.PROTOCOL_RANK && more(0); tell(d.mn, "🤖 Counted, but out of protocol: \"this unit\", never I or me"+(added ? ", and one more's added." : ".")); }
-      else if (/thank/i.test(String(text || ""))) dpAdd(d.mn, d.type, ["gratitude"], 0.6);
+      else { dpAdd(d.mn, d.type, ["count"], 0.8); if (/thank/i.test(String(text || ""))) dpAdd(d.mn, d.type, ["gratitude"], 0.6); }
     } else if (how === "quick"){ dpSay(d, "cor.count", { k: countCap(w.n) }); j.prog++; }
     else {
       if (how === "none") dpSay(d, "cor.count", { k: countCap(w.n) });
@@ -362,7 +369,7 @@
     if (why === "done"){
       dpSay(d, "cor.done", { t: who });
       setsBump(trainOf(d.mn, true));
-      if (j.live && j.self >= j.n && !j.faults){ dpGain(d.mn, d.type, "gratitude", DPATH.stageOf(dpVal(p, d.type, "gratitude"))); dpGain(d.mn, d.type, "speech", DPATH.stageOf(dpVal(p, d.type, "speech"))); }
+      if (j.live && j.self >= j.n && !j.faults){ for (const id of ["gratitude", "speech", "count"]) dpGain(d.mn, d.type, id, DPATH.stageOf(dpVal(p, d.type, id))); }
       else dpGain(d.mn, d.type, "gratitude", "auto");
       if (p.owed){ p.owed.n = Math.max(0, p.owed.n - j.n); if (!p.owed.n) delete p.owed; }
       if (charFor(by)) tell(by, "🤖 "+droneLabel(d)+" took "+j.i+" and counted every one"+(j.prog ? " ("+j.prog+" by its program)" : "")+"."+(j.extra ? " "+j.extra+" more were added for its counts." : ""));
@@ -391,10 +398,11 @@
   }
 
   // ── what it says (16-listeners.js: its own words, not its drone lines) ──
-  function dpHeard(mn, text){
+  function dpHeard(mn, text, type){
     const d = state.drones && state.drones.get(mn), j = d && d.job;
     if (j && j.kind === "inspect" && j.live) inspectHeard(d, text);
     else if (j && j.kind === "correct" && j.wait){ const r = TRAIN.countHeard(text, j.wait.n); if (r) correctCounted(d, r, text); }
+    else if (d) try { drHeard(d, String(text || ""), type || "Chat"); } catch(e){ warn("drone routines heard:", e); }   // (11j-drone-routines.js)
     dpTriggerHeard(mn, text);
   }
 
@@ -406,7 +414,7 @@
       const mn = c && c.MemberNumber; if (!mn || mn === sender || mn === CFG.BOT_MEMBER) continue;
       const p = dpOf(mn); if (!p || !p.unit || !p.kind) continue;
       if (!DPATH.unitCalled(text, p.unit)) continue;
-      if (onShiftDrone(mn)) dpStandbyHeard(mn, sender, p, now);
+      if (onShiftDrone(mn)){ let ordered = false; try { ordered = drOrderHeard(mn, sender, text); } catch(e){ warn("drone order:", e); } if (!ordered) dpStandbyHeard(mn, sender, p, now); }
       else dpTrigger(mn, sender, p, now);
     }
   }

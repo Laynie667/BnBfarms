@@ -1,19 +1,19 @@
 # What to install (current versions)
 
-Updated 2026-12-09. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-10. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.120.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.121.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.21.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.22.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.109.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.110.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,85 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.121.0 + Companion 0.110.0 + Conditioning 2.22.0: drone routines, batch 2: orders out loud, reboots, the out-of-order sign, the charger, the board, sync, seniors, handovers, and drones with drones** Laynie, Dec 9, to the routines list: "most of that looks great. the role call seems a bit much". Then: "breeding g drones that have cocks could seek out sex drones a d nuggets to breed, when not busy. could offer drone pairing modes so breeding drones can select targets too if the have cocks. any other ideas like this?", and for my extra ideas, "with batch 2". The dairy chain moved to batch 4.
+  - **Three new protocols, for every drone:**
+    - Acknowledge: "This unit acknowledges."
+    - Kneel: the game's own pose, or said in an emote. A nugget has no knees to put anywhere, so not for a nugget.
+    - Count: one to five out loud, in protocol.
+    - Drones already on file start the three at half their old core average.
+    - Inspections ask for them. An away drone's program answers them, as with the rest.
+  - **Orders out loud.** One of its keyholders (owner, lovers) or a proprietor says "Unit 07, kneel", or attention, or rise. It has 30 seconds to take the game's own pose, then "This unit acknowledges."
+    - How far it's sunk in decides who does it:
+      - By hand: up to the one at the keyboard.
+      - Habit: its body starts it if they haven't in five seconds.
+      - Second nature: its body does it before the word's finished. That only works with ?hypno on.
+    - Away from the keyboard: its program does what's sunk in, and acknowledges for it if Acknowledge has sunk in too. If the order isn't in its program yet, nobody's blamed.
+    - Done and acknowledged: Kneel and Acknowledge sink in further, and it's a point on the board. Not done while at the keyboard: a fault. The one who gave the order is told how it went.
+    - A drone on a job doesn't hear it, and a nugget is never ordered.
+  - **Rebootin'.** An I, me or my out loud on shift reboots a drone. That's from Senior unit up, or for any drone with the new extra "Reboots on a slip".
+    - What happens: REBOOTING. It's frozen 30 seconds, or a whole minute if it's the second time in ten minutes. A third time in half an hour: out of order for ten minutes instead.
+    - Below Senior unit it's only a warning, once every ten minutes. Emotes and out-of-character lines never count. On a job, it finishes the job first.
+    - While it reboots: anything it says out loud comes out as "Rebootin'." REBOOTING goes across its catsuit and mask, and a bar fills on its screen. Nothing else moves it.
+    - `?drone reboot <unit>`, for its keyholders and proprietors.
+  - **The out-of-order sign.** `?drone out <unit> [minutes]` hangs it (1 to 60 minutes, 15 unless you say). Its keyholders and proprietors can do this.
+    - No work, and it's left where it stands. OUT OF ORDER goes across its catsuit, its mask and its screen.
+    - Anything it says out loud comes out as the sign, and now and then it says a line about the sign.
+    - `?drone fix <unit>` takes it down. It also comes down by itself when the time's up.
+  - **Its battery and the charger.**
+    - A drone runs down slowly on shift (a higher rank runs down slower), and each job takes three percent more.
+    - At 20% it walks to the nearest free charging spot and charges 10% every half minute, back to work at 100. Mark the spots with `?spot set charging-1`, `charging-2` and so on. With none marked, it charges at its own post.
+    - A nugget charges in its case.
+    - While it charges, the charger's hum creeps its meter up a little. That needs "Ambient heat" and "Farm can stir me up" on, and never goes past 90 by itself.
+    - Its battery shows on its bar and its screen. `?drone charge` sends yourself; `?drone charge <unit>` sends one of yours.
+  - **The board.** Each drone's points for the day:
+    - a job or a use: 2
+    - an inspection passed: 5
+    - an order done: 1
+    - a sync: 1
+    - a fault: −2
+    - a reboot: −3
+    - `?drone board` is for anybody. Every two hours the top drone is named Unit of the shift, once two or more are on the board. It gets a gold star on its screen for two hours and a star on its file, and the farm says so in the room.
+  - **Sync.** `?drone sync <unit>`, or the ⇄ by a workmate on its screen. The pair go side by side and in step for five minutes.
+    - The follower's body takes the leader's poses as it changes them, and every minute or two one of them says something in step.
+    - If the other drone is at the keyboard, it has to ask back within two minutes: `?drone sync <unit>`, or "Sync, Unit 07" out loud.
+    - A keyholder of both drones, or a proprietor, can sync two at once: `?drone sync <one> <other>`. `?drone sync off` ends it.
+  - **Seniors inspect juniors.** A Senior unit or higher, 20 minutes into its shift and idle for 3, does rounds every 40 to 70 minutes.
+    - It walks over to a lower-ranked drone (its own kind first) and gives it a proper inspection, at most once an hour per junior.
+    - A senior's inspection never counts toward the junior's rank.
+    - If the junior faults and has corrections on, the senior collects what's owed by its own hand.
+  - **Handovers.**
+    - A drone that clocks in where one of its kind is already working gets briefed, and acknowledges.
+    - A drone going off to charge hands its post over.
+  - **Drones with drones** (Laynie's idea):
+    - **A breedin' drone with a cock breeds drones too**, between jobs. Its targets: sex drones, nuggets on display, and any drone that lets it.
+      - A nugget gets bred through the back of its case, and its placard counts loads by unit.
+      - It all goes through the farm's own breeding, so limits, breedable, Fertile and breeding rights still decide.
+    - **Pairing modes.** `?drone pair herd|drones|first|pick` sets who a breedin' drone goes after:
+      - herd: the herd only, as before
+      - drones: whoever's nearest, herd or drone. This is the default.
+      - first: drones first, then the herd
+      - pick: one drone first whenever it's free. Name it with `?drone pick <unit>`.
+      - A keyholder or proprietor sets one with `?drone pair <unit> <mode>`.
+      - A bonded mate always comes first.
+    - **Who may have you on shift:** `?drone let drones none|breeders|any`. Unset, it's any drone for a sex drone, a nugget, or a drone that picked free use, and nobody for the other kinds.
+    - **Relief rounds.** When there's nobody in the herd to see to, a sex drone sees to a drone at 65 or more on its meter, or in heat. The needy drone has to allow "any". A denied drone gets edged and left aching.
+    - **Stud book.** `?drone studbook [who]` shows which unit bred which. A litter sired by a drone on shift gets serial numbers, like 03-031, in the drones' book and the farm's.
+    - **Bonded pairs.** `?drone bond <unit>` asks, and the other drone has ten minutes to ask back. A keyholder of both, or a proprietor, can bond them outright. Once bonded:
+      - they stand by together and keep close
+      - a breedin' or sex drone of the pair goes to its mate first
+      - when one owes strokes for a fault, the other owes half (if its corrections are on)
+      - one notices when its mate reboots
+      - `?drone unbond` breaks it.
+    - **Heat spreads.** A drone beside a needy drone (65 or more) catches it: a line, and its meter creeps up, more for a bonded mate.
+  - **On the drone's own screen:**
+    - REBOOTING, OUT OF ORDER and ORDER across it when they happen
+    - CHARGING, and its POWER bar
+    - ★ UNIT OF THE SHIFT and ⇄ SYNCED
+    - ♥ and BONDED on its mates, with a ⇄ by each to sync
+  - **Settings › 🤖 Drones with drones:** who may have you, who a breedin' drone goes after, and your bond, with a button to break it.
+  - **New lines:** 593, every kind with its own, and a nugget's are only its own. I also topped up 34 thin pools so orders, acknowledgments, inspections and relief don't repeat. Three old trainer lines that said "my pony" now say "a good pony".
+  - Tests: drones-routines-bot (96 checks), drones-pairs-bot (71) and drones-routines-companion (77).
 
 - **Bot 0.120.0 + Companion 0.109.0 + Conditioning 2.21.0: drone routines, batch 1: standby spots where folk can see them, and what a drone does between jobs** Laynie, Dec 9: "maybe some better positions when idle? like the back of the map, i might never get seen, so having a few spots drones rotate to when standing by woud be good. Also more idea behaviors, and ambient sexyness would be nice." The first of four batches of drone routines; the roll call she didn't want is out.
   - **Standby spots.** Between jobs, every 8 to 15 minutes, a drone moves on to a spot where folk actually are, so it gets looked at.

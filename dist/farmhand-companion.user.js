@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.109.0
+// @version      0.110.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -5096,14 +5096,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
     g.fillStyle = fs;
   }
   function knotBulb(g, x, y, w, h2) {
-    const L = x - w, R = x + w;
+    const L = x - w, R2 = x + w;
     g.beginPath();
     g.moveTo(L, y - h2 * 0.32);
     g.lineTo(L + w * 0.35, y - h2 * 0.32);
     g.bezierCurveTo(L + w * 0.42, y - h2 * 1.1, L + w * 0.9, y - h2 * 1.1, L + w * 0.95, y - h2 * 0.4);
-    g.lineTo(R - w * 0.25, y - h2 * 0.34);
-    g.quadraticCurveTo(R, y - h2 * 0.3, R + h2 * 0.2, y);
-    g.quadraticCurveTo(R, y + h2 * 0.3, R - w * 0.25, y + h2 * 0.34);
+    g.lineTo(R2 - w * 0.25, y - h2 * 0.34);
+    g.quadraticCurveTo(R2, y - h2 * 0.3, R2 + h2 * 0.2, y);
+    g.quadraticCurveTo(R2, y + h2 * 0.3, R2 - w * 0.25, y + h2 * 0.34);
     g.lineTo(L + w * 0.95, y + h2 * 0.4);
     g.bezierCurveTo(L + w * 0.9, y + h2 * 1.1, L + w * 0.42, y + h2 * 1.1, L + w * 0.35, y + h2 * 0.32);
     g.lineTo(L, y + h2 * 0.32);
@@ -5145,16 +5145,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
       g.fill();
     }
   }
-  function arcText(g, t, cx, textY, R, font, size2) {
+  function arcText(g, t, cx, textY, R2, font, size2) {
     g.font = size2 + "px " + fontOf(font);
     g.textAlign = "center";
     g.textBaseline = "middle";
-    const span = g.measureText(t).width / R, cy = textY + R;
+    const span = g.measureText(t).width / R2, cy = textY + R2;
     let a = -Math.PI / 2 - span / 2;
     for (const ch of t) {
-      const da = g.measureText(ch).width / R, mid = a + da / 2;
+      const da = g.measureText(ch).width / R2, mid = a + da / 2;
       g.save();
-      g.translate(cx + Math.cos(mid) * R, cy + Math.sin(mid) * R);
+      g.translate(cx + Math.cos(mid) * R2, cy + Math.sin(mid) * R2);
       g.rotate(mid + Math.PI / 2);
       g.fillText(ch, 0, 0);
       g.restore();
@@ -5481,16 +5481,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
     g.drawImage(c, cx - w / 2, cy - h2 / 2);
     return w;
   }
-  function arcTextLow(g, t, cx, textY, R, font, size2) {
+  function arcTextLow(g, t, cx, textY, R2, font, size2) {
     g.font = size2 + "px " + fontOf(font);
     g.textAlign = "center";
     g.textBaseline = "middle";
-    const span = g.measureText(t).width / R, cy = textY - R;
+    const span = g.measureText(t).width / R2, cy = textY - R2;
     let a = Math.PI / 2 + span / 2;
     for (const ch of t) {
-      const da = g.measureText(ch).width / R, mid = a - da / 2;
+      const da = g.measureText(ch).width / R2, mid = a - da / 2;
       g.save();
-      g.translate(cx + Math.cos(mid) * R, cy + Math.sin(mid) * R);
+      g.translate(cx + Math.cos(mid) * R2, cy + Math.sin(mid) * R2);
       g.rotate(mid - Math.PI / 2);
       g.fillText(ch, 0, 0);
       g.restore();
@@ -5498,10 +5498,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
   }
   function boneShape(g, cx, cy, w, h2) {
-    const r = h2 * 0.36, L = cx - w / 2 + r, R = cx + w / 2 - r;
+    const r = h2 * 0.36, L = cx - w / 2 + r, R2 = cx + w / 2 - r;
     g.beginPath();
-    g.rect(L, cy - h2 * 0.3, R - L, h2 * 0.6);
-    for (const [x, y] of [[L, cy - h2 * 0.26], [L, cy + h2 * 0.26], [R, cy - h2 * 0.26], [R, cy + h2 * 0.26]]) {
+    g.rect(L, cy - h2 * 0.3, R2 - L, h2 * 0.6);
+    for (const [x, y] of [[L, cy - h2 * 0.26], [L, cy + h2 * 0.26], [R2, cy - h2 * 0.26], [R2, cy + h2 * 0.26]]) {
       g.moveTo(x + r, y);
       g.arc(x, y, r, 0, Math.PI * 2);
     }
@@ -5758,9 +5758,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var GRN = "#3f8a2e";
   var RED2 = "#d42020";
   function banner(g, cx, cy, bw, bh, col, tail, t, font, size2) {
-    const L = cx - bw / 2, R = cx + bw / 2;
+    const L = cx - bw / 2, R2 = cx + bw / 2;
     for (const d of [-1, 1]) {
-      const x0 = d < 0 ? L : R;
+      const x0 = d < 0 ? L : R2;
       g.beginPath();
       g.moveTo(x0 - d * 12, cy - bh * 0.15);
       g.lineTo(x0 + d * bh * 1.05, cy - bh * 0.15);
@@ -5777,8 +5777,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     g.beginPath();
     g.moveTo(L, cy - bh / 2);
-    g.quadraticCurveTo(cx, cy - bh / 2 - 12, R, cy - bh / 2);
-    g.lineTo(R, cy + bh / 2);
+    g.quadraticCurveTo(cx, cy - bh / 2 - 12, R2, cy - bh / 2);
+    g.lineTo(R2, cy + bh / 2);
     g.quadraticCurveTo(cx, cy + bh / 2 - 12, L, cy + bh / 2);
     g.closePath();
     g.fillStyle = col;
@@ -5879,14 +5879,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
     g.arc(x, y, s * 0.18, 0, Math.PI * 2);
     g.fill();
   }
-  function shield(g, cx, cy, W36, H2) {
-    const t = cy - H2 / 2, L = cx - W36 / 2, R = cx + W36 / 2;
+  function shield(g, cx, cy, W37, H2) {
+    const t = cy - H2 / 2, L = cx - W37 / 2, R2 = cx + W37 / 2;
     g.beginPath();
     g.moveTo(L + 14, t);
-    g.lineTo(R - 14, t);
-    g.quadraticCurveTo(R, t, R, t + 14);
-    g.lineTo(R, cy + H2 * 0.1);
-    g.quadraticCurveTo(R - 8, cy + H2 * 0.36, cx, cy + H2 / 2);
+    g.lineTo(R2 - 14, t);
+    g.quadraticCurveTo(R2, t, R2, t + 14);
+    g.lineTo(R2, cy + H2 * 0.1);
+    g.quadraticCurveTo(R2 - 8, cy + H2 * 0.36, cx, cy + H2 / 2);
     g.quadraticCurveTo(L + 8, cy + H2 * 0.36, L, cy + H2 * 0.1);
     g.lineTo(L, t + 14);
     g.quadraticCurveTo(L, t, L + 14, t);
@@ -6342,16 +6342,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
         g.font = s + "px 'Pirata One'";
         maxW = Math.max(maxW, g.measureText(t).width);
       });
-      const top = ys[0] - size2 * 0.42, bot = ys[ys.length - 1] + size2 * 0.42, L = w / 2 - maxW / 2, R = w / 2 + maxW / 2;
+      const top = ys[0] - size2 * 0.42, bot = ys[ys.length - 1] + size2 * 0.42, L = w / 2 - maxW / 2, R2 = w / 2 + maxW / 2;
       for (let i = 0; i < 11; i++) {
         const side = r();
         let x, y, a;
         if (side < 0.35) {
-          x = L + r() * (R - L);
+          x = L + r() * (R2 - L);
           y = top;
           a = -Math.PI / 2;
         } else if (side < 0.7) {
-          x = L + r() * (R - L);
+          x = L + r() * (R2 - L);
           y = bot;
           a = Math.PI / 2;
         } else if (side < 0.85) {
@@ -6359,7 +6359,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
           y = top + r() * (bot - top);
           a = Math.PI;
         } else {
-          x = R;
+          x = R2;
           y = top + r() * (bot - top);
           a = 0;
         }
@@ -6471,16 +6471,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function tallyCount(g, x, y, n, h2, w, font) {
     tally(g, x, y, Math.min(n, 25), h2);
   }
-  function smileText(g, t, cx, textY, R, font) {
+  function smileText(g, t, cx, textY, R2, font) {
     g.font = font;
     g.textAlign = "center";
     g.textBaseline = "middle";
-    const span = g.measureText(t).width / R, cy = textY - R;
+    const span = g.measureText(t).width / R2, cy = textY - R2;
     let a = Math.PI / 2 + span / 2;
     for (const ch of t) {
-      const da = g.measureText(ch).width / R, mid = a - da / 2;
+      const da = g.measureText(ch).width / R2, mid = a - da / 2;
       g.save();
-      g.translate(cx + Math.cos(mid) * R, cy + Math.sin(mid) * R);
+      g.translate(cx + Math.cos(mid) * R2, cy + Math.sin(mid) * R2);
       g.rotate(mid - Math.PI / 2);
       g.fillText(ch, 0, 0);
       g.restore();
@@ -6700,30 +6700,30 @@ One of mods you are using is using an old version of SDK. It will work for now b
       auto: "tank",
       sample: { n: 90 },
       draw: (g, w, h2, V2) => {
-        const cx = w / 2, cy = 152, R = 104;
+        const cx = w / 2, cy = 152, R2 = 104;
         g.lineCap = "butt";
         g.lineWidth = 7;
         g.beginPath();
-        g.arc(cx, cy, R, Math.PI * 1.1, Math.PI * 1.9);
+        g.arc(cx, cy, R2, Math.PI * 1.1, Math.PI * 1.9);
         g.stroke();
         for (let i = 0; i <= 8; i++) {
-          const a2 = Math.PI * (1.1 + 0.8 * i / 8), big = i % 4 === 0, r0 = big ? R - 26 : R - 15;
+          const a2 = Math.PI * (1.1 + 0.8 * i / 8), big = i % 4 === 0, r0 = big ? R2 - 26 : R2 - 15;
           g.lineWidth = big ? 6 : 3.5;
           g.beginPath();
           g.moveTo(cx + Math.cos(a2) * r0, cy + Math.sin(a2) * r0);
-          g.lineTo(cx + Math.cos(a2) * (R - 3), cy + Math.sin(a2) * (R - 3));
+          g.lineTo(cx + Math.cos(a2) * (R2 - 3), cy + Math.sin(a2) * (R2 - 3));
           g.stroke();
         }
         for (const [t, f] of [["E", 1.1], ["\xBD", 1.5], ["F", 1.9]]) {
           const a2 = Math.PI * f;
-          text2(g, t, cx + Math.cos(a2) * (R - 46), cy + Math.sin(a2) * (R - 46), "Black Ops One", 24);
+          text2(g, t, cx + Math.cos(a2) * (R2 - 46), cy + Math.sin(a2) * (R2 - 46), "Black Ops One", 24);
         }
         const a = Math.PI * (1.1 + 0.8 * pct(V2.n));
         g.lineWidth = 7;
         g.lineCap = "round";
         g.beginPath();
         g.moveTo(cx, cy);
-        g.lineTo(cx + Math.cos(a) * (R - 24), cy + Math.sin(a) * (R - 24));
+        g.lineTo(cx + Math.cos(a) * (R2 - 24), cy + Math.sin(a) * (R2 - 24));
         g.stroke();
         g.beginPath();
         g.arc(cx, cy, 11, 0, Math.PI * 2);
@@ -6742,9 +6742,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       auto: "loads",
       sample: { n: 23 },
       draw: (g, w, h2, V2) => {
-        const x0 = 94, y0 = 12, W36 = 192, H2 = 226;
+        const x0 = 94, y0 = 12, W37 = 192, H2 = 226;
         g.lineWidth = 3;
-        g.strokeRect(x0, y0, W36, H2);
+        g.strokeRect(x0, y0, W37, H2);
         const L = (t, size2, bold, yy, right) => {
           g.font = (bold ? "900 " : "") + size2 + "px Arial";
           g.textAlign = "left";
@@ -6752,20 +6752,20 @@ One of mods you are using is using an old version of SDK. It will work for now b
           g.fillText(t, x0 + 8, yy);
           if (right != null) {
             g.textAlign = "right";
-            g.fillText(right, x0 + W36 - 8, yy);
+            g.fillText(right, x0 + W37 - 8, yy);
           }
         };
         L("Breeding Facts", 21, true, y0 + 21);
-        g.fillRect(x0 + 6, y0 + 37, W36 - 12, 1.5);
+        g.fillRect(x0 + 6, y0 + 37, W37 - 12, 1.5);
         L("Serving size", 12, false, y0 + 49, "1 load");
         L("Servings per day", 12, false, y0 + 64, "as many as fit");
-        g.fillRect(x0 + 6, y0 + 75, W36 - 12, 8);
+        g.fillRect(x0 + 6, y0 + 75, W37 - 12, 8);
         L("Amount per serving", 11, true, y0 + 93);
         L("Loads taken", 21, true, y0 + 113, String(V2.n));
-        g.fillRect(x0 + 6, y0 + 126, W36 - 12, 4);
+        g.fillRect(x0 + 6, y0 + 126, W37 - 12, 4);
         [["Cum", "100%"], ["Seed that took", "100%"], ["Holes open", "3"], ["Dignity", "0%"]].forEach(([a, b], i) => {
           L(a, 12, i < 2, y0 + 142 + i * 17, b);
-          g.fillRect(x0 + 6, y0 + 151 + i * 17, W36 - 12, 1);
+          g.fillRect(x0 + 6, y0 + 151 + i * 17, W37 - 12, 1);
         });
         L("* bred fresh at B&B Farm", 10, false, y0 + 214);
       }
@@ -7377,8 +7377,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return out;
   }
-  function drawCard(W36, d, V2) {
-    doc = W36.document;
+  function drawCard(W37, d, V2) {
+    doc = W37.document;
     const c = mk(), g = c.getContext("2d");
     g.fillStyle = INK2;
     g.strokeStyle = INK2;
@@ -7406,7 +7406,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var cache = /* @__PURE__ */ new Map();
   var CACHE_MAX = 80;
-  function picture(W36, d, m, layer, V2) {
+  function picture(W37, d, m, layer, V2) {
     const key3 = d.name + "|" + JSON.stringify(V2);
     let set2 = cache.get(key3);
     if (set2) {
@@ -7415,30 +7415,30 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return set2[layer] || null;
     }
     if (d.logo && !IMG.letters) return null;
-    const base2 = drawCard(W36, d, V2), parts2 = layersOf(base2, m);
+    const base2 = drawCard(W37, d, V2), parts2 = layersOf(base2, m);
     set2 = {};
     for (const [n, c] of Object.entries(parts2)) set2[n] = shrink(c, m.box, m.s).toDataURL("image/png");
     cache.set(key3, set2);
     while (cache.size > CACHE_MAX) {
       const old = cache.keys().next().value, os = cache.get(old);
       cache.delete(old);
-      for (const u of Object.values(os)) forget(W36, u);
+      for (const u of Object.values(os)) forget(W37, u);
     }
     return set2[layer] || null;
   }
-  function forget(W36, url) {
+  function forget(W37, url) {
     try {
-      const m = W36.GLDrawImageCache;
+      const m = W37.GLDrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const m = W36.DrawImageCache;
+      const m = W37.DrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const gl = W36.GLDrawCanvas && W36.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
+      const gl = W37.GLDrawCanvas && W37.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
       if (t) {
         if (t.texture) gl.deleteTexture(t.texture);
         tc.delete(url);
@@ -7542,19 +7542,19 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function draw() {
     if (box) box.replaceChildren(...view().flat().filter(Boolean));
   }
-  function openInkPanel(W36, a) {
-    Wd = W36;
+  function openInkPanel(W37, a) {
+    Wd = W37;
     api = a;
     close();
-    if (!W36.document.getElementById("fi-style")) {
-      const s = W36.document.createElement("style");
+    if (!W37.document.getElementById("fi-style")) {
+      const s = W37.document.createElement("style");
       s.id = "fi-style";
       s.textContent = CSS;
-      W36.document.head.appendChild(s);
+      W37.document.head.appendChild(s);
     }
-    box = W36.document.createElement("div");
+    box = W37.document.createElement("div");
     box.id = "fi-panel";
-    W36.document.body.appendChild(box);
+    W37.document.body.appendChild(box);
     draw();
     return true;
   }
@@ -7667,9 +7667,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       Asset: ink_designs_default.groups[picKind(slot)].map((a) => Object.assign(assetDef(a), { Left: Math.round(cx - a.w / 2), Top: Math.round(cy - a.h / 2) }))
     };
   }
-  function describe(W36) {
+  function describe(W37) {
     for (const slot of ALL_SLOTS) {
-      const G = W36.AssetGroupMap && W36.AssetGroupMap.get(slot);
+      const G = W37.AssetGroupMap && W37.AssetGroupMap.get(slot);
       if (!G) continue;
       G.Description = SLOT_NAMES[slot];
       for (const A of G.Asset || []) {
@@ -7678,32 +7678,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }
   }
-  var gameReady = (W36) => typeof W36.AssetGroupAdd === "function" && typeof W36.AssetAdd === "function" && W36.AssetGroupMap && W36.AssetGroupMap.size > 30;
-  function addSlots(W36) {
+  var gameReady = (W37) => typeof W37.AssetGroupAdd === "function" && typeof W37.AssetAdd === "function" && W37.AssetGroupMap && W37.AssetGroupMap.size > 30;
+  function addSlots(W37) {
     let added = false;
     for (const slot of ALL_SLOTS) {
-      if (W36.AssetGroupMap.has(slot)) continue;
-      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W36.AssetGroupAdd("Female3DCG", def);
-      for (const a of def.Asset) W36.AssetAdd(G, a, W36.AssetFemale3DCGExtended || {}, def);
+      if (W37.AssetGroupMap.has(slot)) continue;
+      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W37.AssetGroupAdd("Female3DCG", def);
+      for (const a of def.Asset) W37.AssetAdd(G, a, W37.AssetFemale3DCGExtended || {}, def);
       added = true;
     }
-    describe(W36);
+    describe(W37);
     return added;
   }
   var itemIn = (C2, slot) => C2 && Array.isArray(C2.Appearance) ? C2.Appearance.find((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot) : null;
   var whoOf = (C2) => ({ num: C2 && C2.MemberNumber, owner: C2 && C2.Ownership && typeof C2.Ownership.Name === "string" ? C2.Ownership.Name : "" });
-  function liveSrc(W36, C2, slot, name, layer) {
+  function liveSrc(W37, C2, slot, name, layer) {
     const d = LIVE_BY[name], m = MANIFEST[name], it = itemIn(C2, slot);
     if (!d || !m || !it || it.Asset.Name !== name) return null;
     try {
-      return picture(W36, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C2)));
+      return picture(W37, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C2)));
     } catch (e) {
       console.warn("[Farm ink] couldn't draw " + name, e);
       return null;
     }
   }
-  function wornLive(W36) {
-    const P8 = W36.Player, out = [];
+  function wornLive(W37) {
+    const P8 = W37.Player, out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
       const it = itemIn(P8, slot);
       if (it && isLive(it.Asset.Name)) out.push({ slot, name: it.Asset.Name, item: it });
@@ -7711,8 +7711,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return out;
   }
   var lastWrite = {};
-  function write(W36, slot, values, now2) {
-    const it = itemIn(W36.Player, slot);
+  function write(W37, slot, values, now2) {
+    const it = itemIn(W37.Player, slot);
     if (!it || !kindOf(slot)) return false;
     const cur = it.Property && it.Property.FarmInk || {}, merged = Object.assign({}, cur, values);
     for (const k of Object.keys(merged)) if (merged[k] == null) delete merged[k];
@@ -7722,17 +7722,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const since2 = Date.now() - (lastWrite[slot] || 0);
     if (!now2 && since2 < 6e4) {
       clearTimeout(retry[slot]);
-      retry[slot] = setTimeout(() => refreshAuto(W36), 60500 - since2);
+      retry[slot] = setTimeout(() => refreshAuto(W37), 60500 - since2);
       return false;
     }
     lastWrite[slot] = Date.now();
     it.Property = Object.assign({}, it.Property, { FarmInk: next });
     try {
-      if (typeof W36.CharacterRefresh === "function") W36.CharacterRefresh(W36.Player);
+      if (typeof W37.CharacterRefresh === "function") W37.CharacterRefresh(W37.Player);
     } catch (e) {
     }
     try {
-      if (typeof W36.ChatRoomCharacterItemUpdate === "function") W36.ChatRoomCharacterItemUpdate(W36.Player, slot);
+      if (typeof W37.ChatRoomCharacterItemUpdate === "function") W37.ChatRoomCharacterItemUpdate(W37.Player, slot);
     } catch (e) {
     }
     return true;
@@ -7741,17 +7741,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var counts = {};
   var mine = {};
   var DAY = 864e5;
-  var cumKey = (W36) => "farmink-lastcum-" + (W36.Player && W36.Player.MemberNumber);
-  function daysDenied(W36) {
+  var cumKey = (W37) => "farmink-lastcum-" + (W37.Player && W37.Player.MemberNumber);
+  function daysDenied(W37) {
     let t = 0;
     try {
-      t = Number(W36.localStorage.getItem(cumKey(W36))) || 0;
+      t = Number(W37.localStorage.getItem(cumKey(W37))) || 0;
     } catch (e) {
     }
     return t ? Math.max(0, Math.floor((Date.now() - t) / DAY)) : 0;
   }
-  function autoOf(W36, auto) {
-    if (auto === "denied") return { n: daysDenied(W36) };
+  function autoOf(W37, auto) {
+    if (auto === "denied") return { n: daysDenied(W37) };
     const c = counts[auto];
     if (auto === "studs") return c && Array.isArray(c.list) ? { list: c.list, more: c.more || null } : null;
     if (auto === "scores") return Array.isArray(c) ? { rows: c } : null;
@@ -7764,12 +7764,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     return typeof c === "number" ? { n: c } : null;
   }
-  function refreshAuto(W36) {
-    for (const { slot, name, item } of wornLive(W36)) {
+  function refreshAuto(W37) {
+    for (const { slot, name, item } of wornLive(W37)) {
       const d = LIVE_BY[name], own = item.Property && item.Property.FarmInk;
       if (!d.auto || own && own.manual) continue;
-      const v = autoOf(W36, d.auto);
-      if (v) write(W36, slot, v);
+      const v = autoOf(W37, d.auto);
+      if (v) write(W37, slot, v);
     }
   }
   var HEALED = { BrandEdge: [150, 96, 88], Brand: [226, 184, 172], BrandShine: [246, 226, 218] };
@@ -7804,7 +7804,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.farm === "string" ? f.farm : null;
   };
-  var doneKey = (W36) => "farmink-done-" + (W36.Player && W36.Player.MemberNumber);
+  var doneKey = (W37) => "farmink-done-" + (W37.Player && W37.Player.MemberNumber);
   var KEEP_AGAIN = 20 * 36e5;
   function cleanEntry(e) {
     if (!e || typeof e !== "object" || typeof e.id !== "string" || !/^[\w:.-]{1,48}$/.test(e.id)) return null;
@@ -7817,21 +7817,21 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const color = Array.isArray(e.color) ? e.color.filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8) : null;
     return { id: e.id, slot, design: e.design, at: n(e.at, 4e12), heal: n(e.heal, 60 * DAY), fade: n(e.fade, 60 * DAY) || FADE_OF[e.design] || 0, keep: !!e.keep, color: color && color.length ? color : null, values: e.values && typeof e.values === "object" ? e.values : null };
   }
-  function farmInkSync(W36, list2, on3, now2, opts) {
+  function farmInkSync(W37, list2, on3, now2, opts) {
     const hard = !!(opts && opts.hard);
-    const P8 = W36.Player;
-    if (!P8 || !Array.isArray(P8.Appearance) || !Array.isArray(list2) || typeof W36.InventoryWear !== "function") return null;
+    const P8 = W37.Player;
+    if (!P8 || !Array.isArray(P8.Appearance) || !Array.isArray(list2) || typeof W37.InventoryWear !== "function") return null;
     now2 = now2 || Date.now();
     const want = on3 ? list2.map(cleanEntry).filter(Boolean) : [], ids = new Set(want.map((e) => e.id)), out = { put: [], off: [], full: [], taken: [], marked: [] }, changed2 = [];
     let done = {};
     try {
-      done = JSON.parse(W36.localStorage.getItem(doneKey(W36))) || {};
+      done = JSON.parse(W37.localStorage.getItem(doneKey(W37))) || {};
     } catch (e) {
       done = {};
     }
     const remove = (slot) => {
       try {
-        if (typeof W36.InventoryRemove === "function") W36.InventoryRemove(P8, slot, false);
+        if (typeof W37.InventoryRemove === "function") W37.InventoryRemove(P8, slot, false);
         else P8.Appearance = P8.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
       } catch (e) {
         return false;
@@ -7878,7 +7878,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (itemIn(P8, slot)) remove(slot);
       const kind = picKind(slot), color = e.color || LAYERS_OF[kind + ":" + e.design] || "Default";
       try {
-        W36.InventoryWear(P8, e.design, slot, color, 0, P8.MemberNumber, null, false);
+        W37.InventoryWear(P8, e.design, slot, color, 0, P8.MemberNumber, null, false);
       } catch (err) {
         continue;
       }
@@ -7893,29 +7893,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     for (const k of Object.keys(done)) if (!ids.has(k) && now2 - done[k] > 60 * DAY) delete done[k];
     try {
-      W36.localStorage.setItem(doneKey(W36), JSON.stringify(done));
+      W37.localStorage.setItem(doneKey(W37), JSON.stringify(done));
     } catch (e) {
     }
     if (changed2.length) {
       try {
-        if (typeof W36.CharacterRefresh === "function") W36.CharacterRefresh(P8);
+        if (typeof W37.CharacterRefresh === "function") W37.CharacterRefresh(P8);
       } catch (e) {
       }
       try {
-        if (typeof W36.ChatRoomCharacterUpdate === "function") W36.ChatRoomCharacterUpdate(P8);
+        if (typeof W37.ChatRoomCharacterUpdate === "function") W37.ChatRoomCharacterUpdate(P8);
       } catch (e) {
       }
     }
     return out;
   }
-  var farmBrandWorn = (W36) => {
-    const id = farmOf(itemIn(W36.Player, BRAND_SLOT));
+  var farmBrandWorn = (W37) => {
+    const id = farmOf(itemIn(W37.Player, BRAND_SLOT));
     return !!(id && /^brand:/.test(id));
   };
   var DOSED_ONLY = /* @__PURE__ */ new Set(["GlowSlutGlowInk"]);
-  var dosed = (W36, C2) => {
+  var dosed = (W37, C2) => {
     try {
-      const D2 = W36.FarmhandDispensary;
+      const D2 = W37.FarmhandDispensary;
       return !!(D2 && typeof D2.dosedOf === "function" && C2 && D2.dosedOf(C2.MemberNumber));
     } catch (e) {
       return false;
@@ -7933,29 +7933,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.trophy === "string" ? f.trophy : null;
   };
-  function trophyWorn(W36) {
+  function trophyWorn(W37) {
     const o = {};
     for (const s of INK_SLOTS) {
-      const id = trophyOf(itemIn(W36.Player, s));
+      const id = trophyOf(itemIn(W37.Player, s));
       if (id) o[id] = s;
     }
     return o;
   }
-  var roomSees = (W36, P8) => {
+  var roomSees = (W37, P8) => {
     try {
-      if (typeof W36.CharacterRefresh === "function") W36.CharacterRefresh(P8);
+      if (typeof W37.CharacterRefresh === "function") W37.CharacterRefresh(P8);
     } catch (e) {
     }
     try {
-      if (typeof W36.ChatRoomCharacterUpdate === "function") W36.ChatRoomCharacterUpdate(P8);
+      if (typeof W37.ChatRoomCharacterUpdate === "function") W37.ChatRoomCharacterUpdate(P8);
     } catch (e) {
     }
   };
-  function trophyWear(W36, t, slot) {
-    const P8 = W36.Player;
-    if (!P8 || !Array.isArray(P8.Appearance) || typeof W36.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
+  function trophyWear(W37, t, slot) {
+    const P8 = W37.Player;
+    if (!P8 || !Array.isArray(P8.Appearance) || typeof W37.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
     if (!t || typeof t.id !== "string" || !/^[a-z0-9-]{1,24}$/.test(t.id) || !LIVE_BY[t.design] || !DESIGNS.ink.has(t.design)) return { ok: false, why: "that isn't a trophy the farm gives" };
-    const worn = trophyWorn(W36);
+    const worn = trophyWorn(W37);
     if (worn[t.id]) return { ok: true, slot: worn[t.id], already: true };
     if (slot != null && !INK_SLOTS.includes(slot)) return { ok: false, why: "there's no slot by that name" };
     slot = slot || INK_SLOTS.find((s) => !itemIn(P8, s));
@@ -7965,100 +7965,100 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }) };
     if (itemIn(P8, slot)) {
       try {
-        W36.InventoryRemove(P8, slot, false);
+        W37.InventoryRemove(P8, slot, false);
       } catch (e) {
         return { ok: false, why: "what's in " + SLOT_NAMES[slot] + " wouldn't come off" };
       }
     }
     try {
-      W36.InventoryWear(P8, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P8.MemberNumber, null, false);
+      W37.InventoryWear(P8, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P8.MemberNumber, null, false);
     } catch (e) {
       return { ok: false, why: "the game wouldn't take it" };
     }
     const it = itemIn(P8, slot);
     if (!it || it.Asset.Name !== t.design) return { ok: false, why: "the game wouldn't take it" };
-    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W36, d.auto) : null;
+    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W37, d.auto) : null;
     it.Property = Object.assign({}, it.Property, { FarmInk: cleanValues(Object.assign({}, v || {}, { trophy: t.id })) });
-    roomSees(W36, P8);
+    roomSees(W37, P8);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
-  function trophyOff(W36, id) {
-    const P8 = W36.Player, slot = P8 && trophyWorn(W36)[id];
+  function trophyOff(W37, id) {
+    const P8 = W37.Player, slot = P8 && trophyWorn(W37)[id];
     if (!slot) return { ok: true, already: true };
     try {
-      if (typeof W36.InventoryRemove === "function") W36.InventoryRemove(P8, slot, false);
+      if (typeof W37.InventoryRemove === "function") W37.InventoryRemove(P8, slot, false);
       else P8.Appearance = P8.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
     } catch (e) {
       return { ok: false, why: "it wouldn't come off" };
     }
-    roomSees(W36, P8);
+    roomSees(W37, P8);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
   var SLOT_OF = { 1: "FarmInk1", 2: "FarmInk2", 3: "FarmInk3", 4: "FarmInk4", brand: BRAND_SLOT };
-  var say = (W36, t) => {
+  var say = (W37, t) => {
     try {
-      if (typeof W36.ChatRoomSendLocal === "function") {
-        const d = W36.document.createElement("div");
+      if (typeof W37.ChatRoomSendLocal === "function") {
+        const d = W37.document.createElement("div");
         d.style.cssText = "color:#c79bd8;white-space:pre-wrap";
         d.textContent = "\u{1F58B}\uFE0F " + t;
-        W36.ChatRoomSendLocal(d.outerHTML);
+        W37.ChatRoomSendLocal(d.outerHTML);
       }
     } catch (e) {
     }
   };
-  function wornAll(W36) {
+  function wornAll(W37) {
     const out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
-      const it = itemIn(W36.Player, slot);
+      const it = itemIn(W37.Player, slot);
       if (!it) continue;
       const d = LIVE_BY[it.Asset.Name];
       out.push({ slot, name: it.Asset.Name, title: TITLES[kindOf(slot) + ":" + it.Asset.Name] || it.Asset.Name, live: !!d, fields: d ? d.fields : [], auto: d ? d.auto || null : null, values: it.Property && it.Property.FarmInk || {} });
     }
     return out;
   }
-  var panelApi = (W36) => ({ worn: () => wornAll(W36), write: (slot, v) => write(W36, slot, v, true), command: (a) => inkCommand(W36, a) });
-  function inkCommand(W36, args) {
+  var panelApi = (W37) => ({ worn: () => wornAll(W37), write: (slot, v) => write(W37, slot, v, true), command: (a) => inkCommand(W37, a) });
+  function inkCommand(W37, args) {
     const a = String(args || "").trim(), m = /^(1|2|3|4|brand)\b\s*(.*)$/i.exec(a);
-    const worn = wornLive(W36);
-    if (!a && W36.document && W36.document.body) {
-      openInkPanel(W36, panelApi(W36));
+    const worn = wornLive(W37);
+    if (!a && W37.document && W37.document.body) {
+      openInkPanel(W37, panelApi(W37));
       return;
     }
-    if (/^why$/i.test(a)) return say(W36, whyText());
+    if (/^why$/i.test(a)) return say(W37, whyText());
     const sm = m && /^(size|wide|width|tall|height)\s+(\d{1,3})%?$/i.exec(m[2].trim());
     if (sm) {
       const slot2 = SLOT_OF[m[1].toLowerCase()], k = /^s/i.test(sm[1]) ? "sz" : /^w/i.test(sm[1]) ? "sw" : "sh", lim = k === "sz" ? [25, 400] : [50, 200];
       const v2 = Math.max(lim[0], Math.min(lim[1], Number(sm[2]))) / 100;
-      if (!itemIn(W36.Player, slot2)) return say(W36, "Nothin' in " + SLOT_NAMES[slot2] + ".");
-      write(W36, slot2, { [k]: v2 === 1 ? null : v2 }, true);
-      return say(W36, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
+      if (!itemIn(W37.Player, slot2)) return say(W37, "Nothin' in " + SLOT_NAMES[slot2] + ".");
+      write(W37, slot2, { [k]: v2 === 1 ? null : v2 }, true);
+      return say(W37, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
     }
     if (!m) {
-      if (!worn.length) return say(W36, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
-      return say(W36, "Your live ink:\n" + worn.map(({ slot: slot2, name, item }) => {
+      if (!worn.length) return say(W37, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
+      return say(W37, "Your live ink:\n" + worn.map(({ slot: slot2, name, item }) => {
         const d2 = LIVE_BY[name], own = item.Property && item.Property.FarmInk || {}, k = Object.keys(SLOT_OF).find((x) => SLOT_OF[x] === slot2);
         return "\u2022 " + k + ": " + d2.title + (own.t ? ' \xB7 "' + own.t + '"' : "") + (own.n != null ? " \xB7 " + own.n : "") + (own.list ? " \xB7 " + own.list.join(", ") : "") + (d2.auto ? own.manual ? " (your number, not the farm's)" : " (follows the farm)" : "");
       }).join("\n") + "\n/ink opens the ink panel \xB7 /ink <slot> <words> writes on it \xB7 /ink <slot> <number> sets a count \xB7 /ink <slot> a, b, c for a list \xB7 /ink <slot> auto follows the farm again \xB7 /ink <slot> clear \xB7 /ink <slot> size 150 (wide, tall)");
     }
-    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W36.Player, slot);
-    if (!it) return say(W36, "Nothin' in " + SLOT_NAMES[slot] + ".");
-    if (!isLive(it.Asset.Name)) return say(W36, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
+    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W37.Player, slot);
+    if (!it) return say(W37, "Nothin' in " + SLOT_NAMES[slot] + ".");
+    if (!isLive(it.Asset.Name)) return say(W37, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
     const d = LIVE_BY[it.Asset.Name];
     let v;
-    if (!rest) return inkCommand(W36, "");
+    if (!rest) return inkCommand(W37, "");
     if (/^clear$/i.test(rest)) v = { t: null, n: null, num: null, list: null, more: null, rows: null, d: null, due: null, manual: null };
     else if (/^auto$/i.test(rest)) {
       v = { manual: null, n: null, list: null, more: null, rows: null };
     } else if (/^\d{1,9}$/.test(rest) && (d.fields.includes("n") || d.fields.includes("num"))) v = d.fields.includes("num") ? { num: Number(rest) } : { n: Number(rest), manual: true };
     else if (rest.includes(",") && d.fields.includes("list")) v = { list: rest.split(",").map((x) => x.trim()).filter(Boolean), manual: true };
     else if (d.fields.includes("t")) v = { t: rest };
-    else return say(W36, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
-    write(W36, slot, v, true);
-    if (/^auto$/i.test(rest)) refreshAuto(W36);
-    say(W36, "Written on " + d.title + ".");
+    else return say(W37, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
+    write(W37, slot, v, true);
+    if (/^auto$/i.test(rest)) refreshAuto(W37);
+    say(W37, "Written on " + d.title + ".");
   }
-  function farmInkEntry(W36) {
-    const PD = W36.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W36.PropertyDataEntry;
+  function farmInkEntry(W37) {
+    const PD = W37.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W37.PropertyDataEntry;
     if (!PD || typeof PDE !== "function" || PD.FarmInk) return false;
     const same = (a, b) => {
       try {
@@ -8081,9 +8081,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return true;
   }
-  function registerInk(W36, mod3) {
-    if (W36.__farmInk) return W36.__farmInk;
-    const st3 = W36.__farmInk = {
+  function registerInk(W37, mod3) {
+    if (W37.__farmInk) return W37.__farmInk;
+    const st3 = W37.__farmInk = {
       ready: false,
       slots: [...INK_SLOTS, BRAND_SLOT],
       designs: ink_designs_default.groups.FarmInk.length + ink_designs_default.groups.FarmBrand.length,
@@ -8093,7 +8093,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           counts = c;
           try {
-            refreshAuto(W36);
+            refreshAuto(W37);
           } catch (e) {
           }
         }
@@ -8103,26 +8103,26 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           mine = c;
           try {
-            refreshAuto(W36);
+            refreshAuto(W37);
           } catch (e) {
           }
         }
       },
-      write: (slot, v) => write(W36, slot, v, true),
-      command: (a) => inkCommand(W36, a),
+      write: (slot, v) => write(W37, slot, v, true),
+      command: (a) => inkCommand(W37, a),
       // the farm's own ink (the Companion hands over the farm girl's list and the "Farm can ink me" switch)
-      farm: (list2, on3, opts) => farmInkSync(W36, list2, on3, void 0, opts),
-      farmBrandWorn: () => farmBrandWorn(W36),
+      farm: (list2, on3, opts) => farmInkSync(W37, list2, on3, void 0, opts),
+      farmBrandWorn: () => farmBrandWorn(W37),
       // trophies (the Companion's 🏆 Trophies row)
-      trophyWear: (t2, slot) => trophyWear(W36, t2, slot),
-      trophyOff: (id) => trophyOff(W36, id),
-      trophyWorn: () => trophyWorn(W36),
-      worn: () => wornLive(W36).map(({ slot, name }) => ({ slot, name }))
+      trophyWear: (t2, slot) => trophyWear(W37, t2, slot),
+      trophyOff: (id) => trophyOff(W37, id),
+      trophyWorn: () => trophyWorn(W37),
+      worn: () => wornLive(W37).map(({ slot, name }) => ({ slot, name }))
     };
     const hooks = () => {
       const hook5 = (name, pri, fn) => {
         try {
-          if (typeof W36[name] === "function") mod3.hookFunction(name, pri, fn);
+          if (typeof W37[name] === "function") mod3.hookFunction(name, pri, fn);
           else console.warn("[Farm ink] the game has no " + name);
         } catch (e) {
           console.warn("[Farm ink] couldn't hook " + name, e);
@@ -8143,7 +8143,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook5("AssetBuildDescription", 0, (args, next) => {
         const r = next(args);
         try {
-          describe(W36);
+          describe(W37);
         } catch (e) {
         }
         return r;
@@ -8161,14 +8161,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
         const seen4 = /* @__PURE__ */ new Set(), notReady = [];
         const ready2 = (u) => {
           try {
-            const c = W36.GLDrawImageCache;
+            const c = W37.GLDrawImageCache;
             if (c && typeof c.has === "function" && c.has(u) && !c.get(u).isLoaded()) return false;
           } catch (e) {
           }
           return true;
         };
         const statue = (plain2, self, u, x, y, o) => {
-          const T3 = W36.__farmInkTint;
+          const T3 = W37.__farmInkTint;
           if (typeof T3 !== "function") return false;
           let t2;
           try {
@@ -8208,7 +8208,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const lm = src.indexOf("/live/") > 0 ? LIVE_SRC.exec(src) : null;
             if (lm) {
-              const u = liveSrc(W36, C2, lm[1], lm[2], lm[3]);
+              const u = liveSrc(W37, C2, lm[1], lm[2], lm[3]);
               seen4.add(lm[2]);
               if (!u) {
                 notReady.push(lm[2] + " (not drawn yet)");
@@ -8223,7 +8223,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const sm = OURS.test(src) ? STILL_SRC.exec(src) : null;
             if (sm) {
-              if (DOSED_ONLY.has(sm[2]) && !dosed(W36, C2)) return void 0;
+              if (DOSED_ONLY.has(sm[2]) && !dosed(W37, C2)) return void 0;
               const it = stillItem(C2, sm[1], sm[2]);
               o = aged(sized(o, it), it, sm[3]);
               if (o.Alpha === 0) return void 0;
@@ -8237,7 +8237,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         };
         const out = next([args[0], Object.assign({}, cb, { drawImage: wrap(cb.drawImage, cb.drawImage), drawImageBlink: wrap(cb.drawImageBlink, cb.drawImageBlink), drawImageColorize: wrap(cb.drawImageColorize, cb.drawImage), drawImageColorizeBlink: wrap(cb.drawImageColorizeBlink, cb.drawImageBlink) }), ...args.slice(2)]);
         try {
-          note2(W36, C2, seen4, notReady);
+          note2(W37, C2, seen4, notReady);
         } catch (e) {
         }
         return out;
@@ -8253,7 +8253,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               back++;
             }
           }
-          if (back && typeof W36.CharacterLoadCanvas === "function") W36.CharacterLoadCanvas(C2);
+          if (back && typeof W37.CharacterLoadCanvas === "function") W37.CharacterLoadCanvas(C2);
         } catch (e) {
         }
         return r;
@@ -8270,8 +8270,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
             back++;
           }
           if (back) {
-            if (typeof W36.CharacterRefresh === "function") W36.CharacterRefresh(C2, false);
-            if (args[2] && typeof W36.ChatRoomCharacterUpdate === "function") W36.ChatRoomCharacterUpdate(C2);
+            if (typeof W37.CharacterRefresh === "function") W37.CharacterRefresh(C2, false);
+            if (args[2] && typeof W37.ChatRoomCharacterUpdate === "function") W37.ChatRoomCharacterUpdate(C2);
           }
         } catch (e) {
         }
@@ -8280,13 +8280,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook5("AssetLoadAll", 0, (args, next) => {
         const r = next(args);
         try {
-          addSlots(W36);
+          addSlots(W37);
         } catch (e) {
           console.warn("[Farm ink] couldn't add the slots again", e);
         }
         return r;
       });
-      if (typeof W36.ItemPropertiesGetBundleProperties === "function") hook5("ItemPropertiesGetBundleProperties", 0, (args, next) => {
+      if (typeof W37.ItemPropertiesGetBundleProperties === "function") hook5("ItemPropertiesGetBundleProperties", 0, (args, next) => {
         const r = next(args);
         try {
           const it = args[0];
@@ -8295,13 +8295,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
         }
         return r;
       });
-      farmInkEntry(W36);
+      farmInkEntry(W37);
       hook5("ActivityOrgasmStart", 0, (args, next) => {
         try {
           const C2 = args[0];
-          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && !W36.ActivityOrgasmRuined) {
-            W36.localStorage.setItem(cumKey(W36), String(Date.now()));
-            setTimeout(() => refreshAuto(W36), 1e3);
+          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && !W37.ActivityOrgasmRuined) {
+            W37.localStorage.setItem(cumKey(W37), String(Date.now()));
+            setTimeout(() => refreshAuto(W37), 1e3);
           }
         } catch (e) {
         }
@@ -8309,53 +8309,53 @@ One of mods you are using is using an old version of SDK. It will work for now b
       });
     };
     const t = setInterval(() => {
-      if (!gameReady(W36)) return;
+      if (!gameReady(W37)) return;
       clearInterval(t);
       try {
         hooks();
-        addSlots(W36);
+        addSlots(W37);
         st3.ready = true;
       } catch (e) {
         console.warn("[Farm ink] couldn't add the slots", e);
       }
       loadLiveArt().then(() => {
         try {
-          for (const C2 of W36.ChatRoomCharacter || []) if (wornByLogo(C2) && typeof W36.CharacterLoadCanvas === "function") W36.CharacterLoadCanvas(C2);
+          for (const C2 of W37.ChatRoomCharacter || []) if (wornByLogo(C2) && typeof W37.CharacterLoadCanvas === "function") W37.CharacterLoadCanvas(C2);
         } catch (e) {
         }
       });
       try {
-        if (typeof W36.CommandCombine === "function") W36.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W36, a) }]);
+        if (typeof W37.CommandCombine === "function") W37.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W37, a) }]);
       } catch (e) {
       }
     }, 50);
     setInterval(() => {
       try {
-        if (W36.Player && W36.Player.Appearance) refreshAuto(W36);
+        if (W37.Player && W37.Player.Appearance) refreshAuto(W37);
       } catch (e) {
       }
     }, 10 * 6e4);
     try {
-      W36.addEventListener("farmhand-dispensary", (e) => {
+      W37.addEventListener("farmhand-dispensary", (e) => {
         const d = e && e.detail;
         if (!d || !(d.type === "dose" || d.type === "icons")) return;
-        const mn = d.type === "icons" ? d.from : W36.Player && W36.Player.MemberNumber;
-        const C2 = (W36.Player && W36.Player.MemberNumber === mn ? W36.Player : (W36.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
-        if (C2 && wearsDosedOnly(C2) && typeof W36.CharacterLoadCanvas === "function") W36.CharacterLoadCanvas(C2);
+        const mn = d.type === "icons" ? d.from : W37.Player && W37.Player.MemberNumber;
+        const C2 = (W37.Player && W37.Player.MemberNumber === mn ? W37.Player : (W37.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
+        if (C2 && wearsDosedOnly(C2) && typeof W37.CharacterLoadCanvas === "function") W37.CharacterLoadCanvas(C2);
       });
     } catch (e) {
     }
     setInterval(() => {
       try {
         const now2 = Date.now();
-        for (const C2 of W36.ChatRoomCharacter || []) if (stillChanging(C2, now2) && typeof W36.CharacterLoadCanvas === "function") W36.CharacterLoadCanvas(C2);
+        for (const C2 of W37.ChatRoomCharacter || []) if (stillChanging(C2, now2) && typeof W37.CharacterLoadCanvas === "function") W37.CharacterLoadCanvas(C2);
       } catch (e) {
       }
     }, 30 * 6e4);
     return st3;
   }
   var DIAG = [];
-  function note2(W36, C2, seen4, notReady) {
+  function note2(W37, C2, seen4, notReady) {
     if (!C2 || !Array.isArray(C2.Appearance)) return;
     const pose2 = [].concat(C2.ActivePose || [], C2.Pose || []).join(",");
     if (/AllFours|Hogtied/.test(pose2)) return;
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.109.0";
+  var VERSION = "0.110.0";
 
   // shared/species.js
   var WORDS = {
@@ -9546,11 +9546,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }
       const MOULD = { ver: 0, lies: /* @__PURE__ */ new Set(), span: /* @__PURE__ */ new Map(), cover: /* @__PURE__ */ new Map(), items: /* @__PURE__ */ new Set(), mode: /* @__PURE__ */ new Map(), ext: /* @__PURE__ */ new Map(), img: /* @__PURE__ */ new Map(), prof: /* @__PURE__ */ new Map(), out: /* @__PURE__ */ new Map(), M: 150 };
       const mouldKey = (it) => it.Asset.Group.Name + "/" + it.Asset.Name;
-      const W36 = window;
-      const takesDrawings = () => typeof W36.GLDrawLoadTransient === "function";
+      const W37 = window;
+      const takesDrawings = () => typeof W37.GLDrawLoadTransient === "function";
       const mapSrc = host2.mapSrc || ((src) => {
-        if (typeof W36.DrawGetImage !== "function") return src;
-        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W36.DrawCacheImage, W36.DrawImageCache].filter((c) => c && typeof c.get === "function");
+        if (typeof W37.DrawGetImage !== "function") return src;
+        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W37.DrawCacheImage, W37.DrawImageCache].filter((c) => c && typeof c.get === "function");
         if (!lists.length) return src;
         let seen4 = null;
         const kept2 = lists.map((c) => [c, Object.prototype.hasOwnProperty.call(c, "get"), c.get]);
@@ -9559,7 +9559,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             if (seen4 == null) seen4 = k;
             return { isLoaded: () => false, data: void 0, complete: false };
           };
-          W36.DrawGetImage(src);
+          W37.DrawGetImage(src);
         } catch (e) {
         } finally {
           for (const [c, own, g] of kept2) {
@@ -9654,7 +9654,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         return e.ok ? e.img : null;
       }
       function edgesIn(d, w, h2) {
-        const L = new Int16Array(h2).fill(-1), R = new Int16Array(h2).fill(-1);
+        const L = new Int16Array(h2).fill(-1), R2 = new Int16Array(h2).fill(-1);
         for (let y = 0; y < h2; y++) {
           let l = -1, r = -1;
           const o = y * w * 4;
@@ -9663,9 +9663,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             r = x;
           }
           L[y] = l;
-          R[y] = r;
+          R2[y] = r;
         }
-        return { L, R, w, h: h2 };
+        return { L, R: R2, w, h: h2 };
       }
       function edges(source, w, h2) {
         const c = document.createElement("canvas");
@@ -10412,7 +10412,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         try {
           for (const [k, w] of o.cover || []) if (typeof k === "string" && !BREAST.cover.has(k)) BREAST.cover.set(k, w);
           for (const [k, w] of o.mcover || []) if (typeof k === "string" && typeof w === "number" && !MOULD.cover.has(k)) MOULD.cover.set(k, w);
-          for (const [src, L, R, w, h2] of o.prof || []) if (typeof src === "string" && !MOULD.prof.has(src) && ArrayBuffer.isView(L) && ArrayBuffer.isView(R) && L.length === h2 && R.length === h2) MOULD.prof.set(src, { L: Int16Array.from(L), R: Int16Array.from(R), w, h: h2 });
+          for (const [src, L, R2, w, h2] of o.prof || []) if (typeof src === "string" && !MOULD.prof.has(src) && ArrayBuffer.isView(L) && ArrayBuffer.isView(R2) && L.length === h2 && R2.length === h2) MOULD.prof.set(src, { L: Int16Array.from(L), R: Int16Array.from(R2), w, h: h2 });
           for (const [k, w] of o.skin || []) if (typeof k === "string" && Array.isArray(w) && !Array.isArray(BELLY.skin.get(k))) BELLY.skin.set(k, w);
           for (const [k, w] of o.halves || []) if (typeof k === "string" && !BREAST.halves.has(k)) BREAST.halves.set(k, w);
           for (const [k, y0, Ls, Rs, bottom] of o.spans || []) {
@@ -10557,18 +10557,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       function openNip(level2, rad, sk) {
         const key3 = level2 + "|" + rad.toFixed(2) + "|" + sk.join(",");
         if (BREAST.oc && BREAST.ocKey === key3) return BREAST.oc;
-        const R = rad * (1.15 + 0.2 * level2), size2 = Math.ceil(R * 2 + 4), c = document.createElement("canvas");
+        const R2 = rad * (1.15 + 0.2 * level2), size2 = Math.ceil(R2 * 2 + 4), c = document.createElement("canvas");
         c.width = c.height = size2;
         const g = c.getContext("2d"), m = size2 / 2;
         const tone = (k, a) => "rgba(" + Math.round(Math.min(255, sk[0] * k * 0.95)) + "," + Math.round(sk[1] * 0.6 * k) + "," + Math.round(sk[2] * 0.62 * k) + "," + a + ")";
-        let gr = g.createRadialGradient(m, m, 0, m, m, R);
+        let gr = g.createRadialGradient(m, m, 0, m, m, R2);
         gr.addColorStop(0, tone(0.92, 1));
         gr.addColorStop(0.55, tone(1, 0.92));
         gr.addColorStop(0.85, tone(1.04, 0.55));
         gr.addColorStop(1, tone(1.05, 0));
         g.fillStyle = gr;
         g.beginPath();
-        g.arc(m, m, R, 0, Math.PI * 2);
+        g.arc(m, m, R2, 0, Math.PI * 2);
         g.fill();
         const hole = rad * (0.2 + 0.16 * level2), rim = hole * 1.8;
         gr = g.createRadialGradient(m, m - hole * 0.1, hole * 0.75, m, m, rim);
@@ -10902,7 +10902,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 let v = BREAST.out.get(key3);
                 if (v !== void 0) return v;
                 const { d, w, h: h2 } = pixelsOf(src, im);
-                const GB = gameBreast(B), R = GB.r, sides = [];
+                const GB = gameBreast(B), R2 = GB.r, sides = [];
                 let hits = 0, all = 0, top = 0, tAll = 0;
                 const runs = [], cols2 = [];
                 for (const sd of [-1, 1]) {
@@ -10910,7 +10910,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                   for (let a = 0; a < FRAME_N; a++) {
                     const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * sd, uy = Math.sin(t);
                     let r0 = -1, r1 = -1;
-                    for (let rr2 = R * 0.8; rr2 <= R * 1.32; rr2 += 0.5) {
+                    for (let rr2 = R2 * 0.8; rr2 <= R2 * 1.32; rr2 += 0.5) {
                       const px = Math.round(cx + ux * rr2), py = Math.round(cy + uy * rr2);
                       const on3 = px >= 0 && py >= 0 && px < w && py < h2 && d[(py * w + px) * 4 + 3] > 60;
                       if (on3) {
@@ -10920,7 +10920,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                         cols2.push(d[o], d[o + 1], d[o + 2]);
                       } else if (r0 >= 0) break;
                     }
-                    const ok2 = r0 >= 0 && r1 - r0 >= 1.5 && r1 - r0 <= R * 0.35;
+                    const ok2 = r0 >= 0 && r1 - r0 >= 1.5 && r1 - r0 <= R2 * 0.35;
                     hit.push(ok2 ? [r0, r1] : null);
                     all++;
                     if (ok2) {
@@ -11061,7 +11061,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                   }
                   g.drawImage(B.mask, MX + B.mx - x, MY + B.my - y);
                   g.globalCompositeOperation = "source-over";
-                  const ho = herOutline(B), W37 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
+                  const ho = herOutline(B), W38 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
                   for (const hv of ho) {
                     const sv = fm.sides.find((q2) => q2.sd === hv.sd);
                     if (!sv) continue;
@@ -11070,7 +11070,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     for (let k = 0; k <= FRAME_N; k++) {
                       const a = k % FRAME_N, ta = a / FRAME_N * Math.PI * 2, on3 = !!sv.hit[a] && hv.edge[a] > 0 && Math.sin(ta) < 0.3 && Math.cos(ta) > -0.6;
                       if (on3) {
-                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W37 * 0.45;
+                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W38 * 0.45;
                         (cur || (cur = [])).push([MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]);
                       } else if (cur) {
                         segs.push(cur);
@@ -11089,26 +11089,26 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     g.lineCap = "round";
                     g.lineJoin = "round";
                     for (const at of sv.att || []) {
-                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W37 * 0.45;
+                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W38 * 0.45;
                       segs.push([[MX + at.x, MY + at.y], [MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]]);
                     }
                     for (const pts of segs) {
                       if (pts.length < 2) continue;
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 0.55);
-                      g.lineWidth = W37 + 1.5;
+                      g.lineWidth = W38 + 1.5;
                       g.stroke();
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 1);
-                      g.lineWidth = W37;
+                      g.lineWidth = W38;
                       g.stroke();
                       path(pts.map((p, i) => {
                         const q2 = pts[Math.min(pts.length - 1, i + 1)], pp = pts[Math.max(0, i - 1)], dx = q2[0] - pp[0], dy = q2[1] - pp[1], L = Math.hypot(dx, dy) || 1;
-                        return [p[0] - dy / L * W37 * 0.18, p[1] + dx / L * W37 * 0.18];
+                        return [p[0] - dy / L * W38 * 0.18, p[1] + dx / L * W38 * 0.18];
                       }));
                       g.globalAlpha = 0.55;
                       g.strokeStyle = rgb2(fm.hi, 1);
-                      g.lineWidth = Math.max(1, W37 * 0.22);
+                      g.lineWidth = Math.max(1, W38 * 0.22);
                       g.stroke();
                       g.globalAlpha = 1;
                     }
@@ -11176,12 +11176,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 const key3 = (wide ? "w|" : "n|") + src + "|" + Math.round(x) + "," + Math.round(y);
                 let v = BREAST.cover.get(key3);
                 if (v != null) return v;
-                const { d, w, h: h2 } = pixelsOf(src, im), GB = gameBreast(B), R = Math.round(GB.r * (wide ? 1.3 : 0.82));
+                const { d, w, h: h2 } = pixelsOf(src, im), GB = gameBreast(B), R2 = Math.round(GB.r * (wide ? 1.3 : 0.82));
                 let hit = 0, all = 0;
                 for (const sd of [-1, 1]) {
                   const cx = Math.round(B.mid + sd * GB.dx - x), cy = Math.round(B.uy + GB.y - y);
-                  for (let j = -R; j <= R; j += 2) for (let i = -R; i <= R; i += 2) {
-                    if (i * i + j * j > R * R) continue;
+                  for (let j = -R2; j <= R2; j += 2) for (let i = -R2; i <= R2; i += 2) {
+                    if (i * i + j * j > R2 * R2) continue;
                     all++;
                     const px = cx + i, py = cy + j;
                     if (px >= 0 && py >= 0 && px < w && py < h2 && d[(py * w + px) * 4 + 3] > 60) hit++;
@@ -11226,11 +11226,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 if (v != null) return v;
                 const { d: px, w, h: h2 } = pixelsOf(src, im), a = new Uint8Array(w * h2);
                 for (let i = 0; i < a.length; i++) a[i] = px[i * 4 + 3];
-                const d = distMap(a, w, h2), GB = gameBreast(B), R = GB.r + 4, ridge = [];
+                const d = distMap(a, w, h2), GB = gameBreast(B), R2 = GB.r + 4, ridge = [];
                 for (const sd of [-1, 1]) {
                   const cx = Math.round(B.mid + sd * GB.dx - x), cy = Math.round(B.uy + GB.y - y);
-                  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
-                    if (i * i + j * j > R * R) continue;
+                  for (let j = -R2; j <= R2; j++) for (let i = -R2; i <= R2; i++) {
+                    if (i * i + j * j > R2 * R2) continue;
                     const xx = cx + i, yy = cy + j;
                     if (xx < 1 || yy < 1 || xx >= w - 1 || yy >= h2 - 1) continue;
                     const k = yy * w + xx, v0 = d[k];
@@ -11296,9 +11296,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     for (let j = 0; j < r1 - r0; j++) {
                       const pj = r0 + j - uyc;
                       if (pj < 0 || pj >= fp.h || fp.L[pj] < 0) continue;
-                      const L = Math.round(fux + fp.L[pj]), R = Math.round(fux + fp.R[pj]), o2 = j * CW3 * 4;
+                      const L = Math.round(fux + fp.L[pj]), R2 = Math.round(fux + fp.R[pj]), o2 = j * CW3 * 4;
                       for (let xx = 0; xx < CW3; xx++) {
-                        if (xx >= L - 1 && xx <= R + 1) continue;
+                        if (xx >= L - 1 && xx <= R2 + 1) continue;
                         const p = o2 + xx * 4;
                         if (!d[p + 3]) continue;
                         e[p] = d[p];
@@ -11313,8 +11313,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     for (let j = 0; j < r1 - r0; j++) {
                       const pj = r0 + j - uyc;
                       if (pj < 0 || pj >= fp.h || fp.L[pj] < 0) continue;
-                      const L = Math.round(fux + fp.L[pj]), R = Math.round(fux + fp.R[pj]), o2 = j * CW3 * 4;
-                      for (const [edge, step2] of [[R, 1], [L, -1]]) {
+                      const L = Math.round(fux + fp.L[pj]), R2 = Math.round(fux + fp.R[pj]), o2 = j * CW3 * 4;
+                      for (const [edge, step2] of [[R2, 1], [L, -1]]) {
                         let src2 = -1;
                         for (let k = 6; k < 12; k++) {
                           const xx = edge - step2 * k, p = o2 + xx * 4;
@@ -11457,10 +11457,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     const nipPull = (() => {
                       if (true) return null;
                       const G0 = FarmBreasts.GAME, gx = G0.dx + 4, gy = G0.cy - 0.43 * G0.rv;
-                      const land = B.fit.ti + (gx - B.fit.gi) * (B.fit.to - B.fit.ti) / Math.max(1, B.fit.go - B.fit.gi), landY = uyc + B.fit.mapY(gy), R = S22.r * 0.95;
+                      const land = B.fit.ti + (gx - B.fit.gi) * (B.fit.to - B.fit.ti) / Math.max(1, B.fit.go - B.fit.gi), landY = uyc + B.fit.mapY(gy), R2 = S22.r * 0.95;
                       return B.nips.map((p, i) => {
                         const tx = MX + p[0] - x, ty = MY + p[1] - y;
-                        return { tx, ty, dx: midX + (i ? 1 : -1) * land - tx, dy: landY - ty, R };
+                        return { tx, ty, dx: midX + (i ? 1 : -1) * land - tx, dy: landY - ty, R: R2 };
                       });
                     })();
                     const kyAt = (yn2) => Math.max(0.2, B.fit.mapY(yn2 - uyc + 1) - B.fit.mapY(yn2 - uyc));
@@ -11624,7 +11624,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                         const ax = fx2 - ix, ay = fy - iy, p = (iy * CW3 + ix) * 4 + k;
                         return A[p] * (1 - ax) * (1 - ay) + A[p + 4] * ax * (1 - ay) + A[p + CW3 * 4] * (1 - ax) * ay + A[p + CW3 * 4 + 4] * ax * ay;
                       };
-                      const pick4 = (ci, cj) => {
+                      const pick5 = (ci, cj) => {
                         let hsh = ci * 73856093 ^ cj * 19349663 ^ srcs.length;
                         hsh = Math.imul(hsh ^ hsh >>> 13, 1540483477);
                         hsh ^= hsh >>> 15;
@@ -11651,7 +11651,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                         let sr = 0, sg2 = 0, sb = 0, sw = 0, sw2 = 0;
                         for (const [di, dj, bwt] of [[0, 0, (1 - du) * (1 - dv)], [1, 0, du * (1 - dv)], [0, 1, (1 - du) * dv], [1, 1, du * dv]]) {
                           if (bwt <= 1e-3) continue;
-                          const P8 = pick4(ci + di, cj + dj), cx = (ci + di + 0.5) * S6, cy = (cj + dj + 0.5) * S6, sx = P8[0] + (qx - cx), sy = P8[1] + (qy - cy);
+                          const P8 = pick5(ci + di, cj + dj), cx = (ci + di + 0.5) * S6, cy = (cj + dj + 0.5) * S6, sx = P8[0] + (qx - cx), sy = P8[1] + (qy - cy);
                           if (!cleanAt(sx, sy)) continue;
                           const p = (Math.round(sy) * CW3 + Math.round(sx)) * 4;
                           sr += bwt * (sp[p] - spL[p]);
@@ -11848,7 +11848,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                 const B = ctx7.breast, im = B && mouldImg(src);
                 if (!im) return false;
                 if (!strapBase[piece.key]) strapBase[piece.key] = src;
-                const base2 = strapBase[piece.key] === src, R = STRAPS[piece.name], tinted2 = !!(o && o.HexColor);
+                const base2 = strapBase[piece.key] === src, R2 = STRAPS[piece.name], tinted2 = !!(o && o.HexColor);
                 const key3 = "strap|" + src + "|" + Math.round(x) + "," + Math.round(y) + "|" + B.sig + "|" + (tinted2 ? 1 : 0);
                 let c = keptOf(BREAST.out, key3);
                 if (!c && putOff2()) return false;
@@ -11912,35 +11912,35 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                       g.restore();
                     };
                     const nipY = oy + S22.by + S22.r * (-0.15 + 0.42 * S22.k), topY = oy + S22.by - S22.r * S22.top, botY = oy + S22.by + S22.r * (1 + S22.sag);
-                    if (R.across) {
-                      const wd = S22.r * R.across;
+                    if (R2.across) {
+                      const wd = S22.r * R2.across;
                       for (const sd of [-1, 1]) side(sd, () => strap(wd, () => {
                         g.beginPath();
                         g.moveTo(ox + sd * (S22.bx + S22.r * 1.02), nipY - S22.r * 0.1);
                         g.quadraticCurveTo(ox + sd * S22.bx, nipY + S22.r * 0.22, ox, nipY - S22.r * 0.05);
                       }));
                     }
-                    if (R.over) {
-                      const wd = R.over * grow, yy = oy + S22.by - S22.r * 0.62;
+                    if (R2.over) {
+                      const wd = R2.over * grow, yy = oy + S22.by - S22.r * 0.62;
                       for (const sd of [-1, 1]) side(sd, () => strap(wd, () => {
                         g.beginPath();
                         g.moveTo(ox + sd * (S22.bx + S22.r * 0.86), yy);
                         g.quadraticCurveTo(ox + sd * S22.bx, yy + S22.r * 0.16, ox, yy - S22.r * 0.02);
                       }));
                     }
-                    if (R.under) {
-                      const wd = R.under * grow;
+                    if (R2.under) {
+                      const wd = R2.under * grow;
                       for (const sd of [-1, 1]) side(sd, () => strap(wd, () => sd > 0 ? arc(sd, -0.02 * Math.PI, Math.PI * 1.04) : arc(sd, Math.PI * 1.02, -0.04 * Math.PI)));
                     }
-                    if (R.ring) {
-                      const wd = R.ring * grow;
+                    if (R2.ring) {
+                      const wd = R2.ring * grow;
                       for (const sd of [-1, 1]) side(sd, () => strap(wd, () => {
                         arc(sd, 0, Math.PI * 2);
                         g.closePath();
                       }));
                     }
-                    if (R.cross) {
-                      const wd = R.cross * grow;
+                    if (R2.cross) {
+                      const wd = R2.cross * grow;
                       for (const sd of [-1, 1]) strap(wd, () => {
                         const a = P8(sd, -Math.PI / 2), b = P8(-sd, Math.PI * (sd > 0 ? 0.72 : 0.28));
                         g.beginPath();
@@ -11948,8 +11948,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                         g.lineTo(b[0], b[1]);
                       });
                     }
-                    if (R.centre) {
-                      const wd = R.centre * grow;
+                    if (R2.centre) {
+                      const wd = R2.centre * grow;
                       strap(wd, () => {
                         g.beginPath();
                         g.moveTo(ox, topY + S22.r * 0.25);
@@ -12516,12 +12516,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       if (st3) return stampCanvas(st3, o, o.skin || [236, 204, 196]);
       const K2 = KINDS5[o.kind] || KINDS5.human, skin = o.skin || [236, 204, 196], hard = !!o.hard;
       const full = Math.max(16, (o.inches || 6) * PX_PER_INCH), L = full * (hard ? 1.06 : 0.9 * (0.55 + 0.45 * K2.soft));
-      const W36 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
-      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W36 * 1.25 : 0;
+      const W37 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
+      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W37 * 1.25 : 0;
       const col = K2.col || [skin[0], skin[1] * 0.93, skin[2] * 0.92], sh = K2.sheath === "skin" || !K2.sheath ? [skin[0] * 0.98, skin[1] * 0.93, skin[2] * 0.91] : K2.sheath;
       const bend = (hard ? 0.11 : 0.09) * L;
-      const widest = W36 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
-      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W36 : W36 * 1.2) + 10, down = Math.max(hard ? W36 * 1.5 : L + W36, drop2 + br * 1.5) + 12;
+      const widest = W37 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
+      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W37 : W37 * 1.2) + 10, down = Math.max(hard ? W37 * 1.5 : L + W37, drop2 + br * 1.5) + 12;
       const cv = document.createElement("canvas");
       cv.width = Math.ceil(half * 2);
       cv.height = Math.ceil(up + down);
@@ -12531,14 +12531,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       g.lineJoin = "round";
       g.lineCap = "round";
       const sack = () => {
-        const top = oy + W36 * 0.2, cy = top + drop2, r = br;
+        const top = oy + W37 * 0.2, cy = top + drop2, r = br;
         const path = () => {
           g.beginPath();
-          g.moveTo(ox - W36 * 0.9, top);
+          g.moveTo(ox - W37 * 0.9, top);
           g.bezierCurveTo(ox - r * 1.1, top + drop2 * 0.35, ox - r * 2.05, cy - r * 0.5, ox - r * 1.75, cy + r * 0.45);
           g.bezierCurveTo(ox - r * 1.5, cy + r * 1.3, ox - r * 0.35, cy + r * 1.4, ox, cy + r * 0.95);
           g.bezierCurveTo(ox + r * 0.35, cy + r * 1.28, ox + r * 1.5, cy + r * 1.18, ox + r * 1.72, cy + r * 0.35);
-          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W36 * 0.9, top);
+          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W37 * 0.9, top);
           g.closePath();
         };
         const grad = g.createRadialGradient(ox - r * 0.5, cy - r * 0.2, r * 0.2, ox, cy + r * 0.1, r * 2.3);
@@ -12584,8 +12584,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       };
       const shaft = (dx, lean) => {
         const dir = hard ? -1 : 1, N2 = 56, kn = (t) => knotted && hard ? 0.85 * Math.pow(Math.max(0, 1 - Math.pow((t - 0.2) / 0.105, 2)), 0.5) : 0;
-        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W36 * 0.15)];
-        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W36;
+        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W37 * 0.15)];
+        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W37;
         const L0 = [], R0 = [];
         for (let i = 0; i <= N2; i++) {
           const t = i / N2, c = cen(t), c2 = cen(Math.min(1, t + 0.01)), c1 = cen(Math.max(0, t - 0.01));
@@ -12617,7 +12617,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         along.addColorStop(1, rgb2(K2.tipCol, 1.04));
         g.fillStyle = along;
         g.fillRect(0, 0, cv.width, cv.height);
-        const across = g.createLinearGradient(ox + dx - W36 * 1.6, 0, ox + dx + W36 * 1.6, 0);
+        const across = g.createLinearGradient(ox + dx - W37 * 1.6, 0, ox + dx + W37 * 1.6, 0);
         across.addColorStop(0.12, "rgba(110,50,48,0.34)");
         across.addColorStop(0.36, "rgba(255,255,255,0.10)");
         across.addColorStop(0.6, "rgba(0,0,0,0)");
@@ -12629,14 +12629,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.strokeStyle = line3(col);
           g.lineWidth = 1.2;
           g.beginPath();
-          g.moveTo(c[0] - W36 * 1.4, c[1]);
-          g.quadraticCurveTo(c[0], c[1] + dir * W36 * 0.5, c[0] + W36 * 1.4, c[1]);
+          g.moveTo(c[0] - W37 * 1.4, c[1]);
+          g.quadraticCurveTo(c[0], c[1] + dir * W37 * 0.5, c[0] + W37 * 1.4, c[1]);
           g.stroke();
           g.fillStyle = "rgba(222,150,152,0.45)";
           for (const [a, b2, r] of [[-0.4, 0.7, 0.3], [0.35, 0.78, 0.22], [0, 0.9, 0.3], [-0.3, 0.6, 0.16]]) {
             const c3 = cen(b2);
             g.beginPath();
-            g.ellipse(c3[0] + a * W36, c3[1], r * W36, r * W36 * 1.5, 0, 0, Math.PI * 2);
+            g.ellipse(c3[0] + a * W37, c3[1], r * W37, r * W37 * 1.5, 0, 0, Math.PI * 2);
             g.fill();
           }
         }
@@ -12661,15 +12661,15 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.stroke();
           const e = cen(0.985);
           g.beginPath();
-          g.moveTo(e[0], e[1] - dir * W36 * 0.25);
-          g.lineTo(e[0], e[1] + dir * W36 * 0.12);
+          g.moveTo(e[0], e[1] - dir * W37 * 0.25);
+          g.lineTo(e[0], e[1] + dir * W37 * 0.12);
           g.stroke();
           if (K2.cleft) {
             const a = cen(K2.headAt + 0.02), b2 = cen(0.97);
             g.globalAlpha = 0.5;
             g.beginPath();
             g.moveTo(a[0], a[1]);
-            g.quadraticCurveTo(a[0] + W36 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
+            g.quadraticCurveTo(a[0] + W37 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
             g.stroke();
             g.globalAlpha = 1;
           }
@@ -12699,8 +12699,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         if (false) {
           g.beginPath();
           const a = cen(0.2), b2 = cen(0.45), c4 = cen(0.68);
-          g.moveTo(a[0] - W36 * 0.3, a[1]);
-          g.bezierCurveTo(b2[0] - W36 * 0.8, b2[1], b2[0] + W36 * 0.4, b2[1], c4[0] - W36 * 0.1, c4[1]);
+          g.moveTo(a[0] - W37 * 0.3, a[1]);
+          g.bezierCurveTo(b2[0] - W37 * 0.8, b2[1], b2[0] + W37 * 0.4, b2[1], c4[0] - W37 * 0.1, c4[1]);
           g.stroke();
         }
         {
@@ -12720,18 +12720,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.beginPath();
             g.ellipse(c[0] - w * 0.42, c[1], w * 0.14, w * 0.3, 0.3, 0, Math.PI * 2);
             g.fill();
-            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W36 * 0.9);
+            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W37 * 0.9);
             sh2.addColorStop(0, "rgba(110,50,48,0.30)");
             sh2.addColorStop(1, "rgba(110,50,48,0)");
             g.fillStyle = sh2;
-            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W36 * 0.9), cv.width, W36 * 0.9);
+            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W37 * 0.9), cv.width, W37 * 0.9);
           }
         }
         g.restore();
         if (K2.barbs) {
           g.fillStyle = line3(col);
           for (let t = 0.45; t < 0.92; t += 0.1) for (const sd of [0, 1]) {
-            const i = Math.round(t * N2), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W36 * 0.22);
+            const i = Math.round(t * N2), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W37 * 0.22);
             g.beginPath();
             g.moveTo(p[0], p[1] - dir * s2 * 0.6);
             g.lineTo(p[0] + ux2 * s2 * 1.3, p[1] + uy2 * s2 * 1.3 - dir * s2 * 1.4);
@@ -12753,14 +12753,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           const cE = cen(M / N2);
-          g.quadraticCurveTo(cE[0], cE[1] + dir * W36 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
+          g.quadraticCurveTo(cE[0], cE[1] + dir * W37 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
           for (let i = M; i >= 0; i--) {
             const c = cen(i / N2), p = R0[i];
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           g.closePath();
         };
-        const sg = g.createLinearGradient(ox + dx - W36 * 1.6, 0, ox + dx + W36 * 1.6, 0);
+        const sg = g.createLinearGradient(ox + dx - W37 * 1.6, 0, ox + dx + W37 * 1.6, 0);
         sg.addColorStop(0, rgb2(sh, 0.97));
         sg.addColorStop(0.36, rgb2(sh, 1));
         sg.addColorStop(1, rgb2(sh, 0.96));
@@ -12786,12 +12786,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         shafts();
       }
       g.globalCompositeOperation = "destination-out";
-      const melt2 = g.createLinearGradient(0, oy - W36 * 0.5, 0, oy + W36 * 0.7);
+      const melt2 = g.createLinearGradient(0, oy - W37 * 0.5, 0, oy + W37 * 0.7);
       melt2.addColorStop(0, "rgba(0,0,0,1)");
       melt2.addColorStop(1, "rgba(0,0,0,0)");
       if (!hard) {
         g.fillStyle = melt2;
-        g.fillRect(0, oy - W36 * 1.4, cv.width, W36 * 2.1);
+        g.fillRect(0, oy - W37 * 1.4, cv.width, W37 * 2.1);
       }
       g.globalCompositeOperation = "source-over";
       return cv;
@@ -15155,7 +15155,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       grape: { style: "run", tint: "#6A2A52", stampAlpha: 0.85, narrow: [0.8, 1.1], long: 1.2, turn: 0.35, texture: "sheen", base: "#5B2245", edge: "#2E0E22", gloss: "#C88AB0", alpha: 0.7, run: 1.3, width: 0.95, beads: 0.5, droplets: 1.3, crumbs: ["#3E1430", "#4E1A3C", "#6A2A52"] }
     };
     function ribbon(ctx7, pts) {
-      const L = [], R = [];
+      const L = [], R2 = [];
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i], q2 = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)];
         let dx = q2[0] - o[0], dy = q2[1] - o[1];
@@ -15163,7 +15163,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         dx /= l;
         dy /= l;
         L.push([p[0] - dy * p[2] / 2, p[1] + dx * p[2] / 2]);
-        R.push([p[0] + dy * p[2] / 2, p[1] - dx * p[2] / 2]);
+        R2.push([p[0] + dy * p[2] / 2, p[1] - dx * p[2] / 2]);
       }
       ctx7.beginPath();
       ctx7.moveTo(L[0][0], L[0][1]);
@@ -15172,14 +15172,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         ctx7.quadraticCurveTo(L[i - 1][0], L[i - 1][1], m[0], m[1]);
       }
       ctx7.lineTo(L[L.length - 1][0], L[L.length - 1][1]);
-      ctx7.lineTo(R[R.length - 1][0], R[R.length - 1][1]);
-      for (let i = R.length - 2; i >= 0; i--) {
-        const m = [(R[i + 1][0] + R[i][0]) / 2, (R[i + 1][1] + R[i][1]) / 2];
-        ctx7.quadraticCurveTo(R[i + 1][0], R[i + 1][1], m[0], m[1]);
+      ctx7.lineTo(R2[R2.length - 1][0], R2[R2.length - 1][1]);
+      for (let i = R2.length - 2; i >= 0; i--) {
+        const m = [(R2[i + 1][0] + R2[i][0]) / 2, (R2[i + 1][1] + R2[i][1]) / 2];
+        ctx7.quadraticCurveTo(R2[i + 1][0], R2[i + 1][1], m[0], m[1]);
       }
-      ctx7.lineTo(R[0][0], R[0][1]);
+      ctx7.lineTo(R2[0][0], R2[0][1]);
       ctx7.closePath();
-      return { L, R };
+      return { L, R: R2 };
     }
     function puddle(ctx7, r, x, y, w, h2, rough) {
       const n = 14, pts = [];
@@ -15369,14 +15369,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       c.height = img2.height;
       const x = c.getContext("2d");
       x.drawImage(img2, 0, 0);
-      const W36 = c.width, H2 = c.height, d = x.getImageData(0, 0, W36, H2).data, seen4 = new Uint8Array(W36 * H2), out = [];
-      for (let i = 0; i < W36 * H2; i++) {
+      const W37 = c.width, H2 = c.height, d = x.getImageData(0, 0, W37, H2).data, seen4 = new Uint8Array(W37 * H2), out = [];
+      for (let i = 0; i < W37 * H2; i++) {
         if (seen4[i] || d[i * 4 + 3] < 16) continue;
         const q2 = [i];
         seen4[i] = 1;
-        let x0 = W36, y0 = H2, x1 = 0, y1 = 0, n = 0;
+        let x0 = W37, y0 = H2, x1 = 0, y1 = 0, n = 0;
         while (q2.length) {
-          const p = q2.pop(), px = p % W36, py = p / W36 | 0;
+          const p = q2.pop(), px = p % W37, py = p / W37 | 0;
           n++;
           if (px < x0) x0 = px;
           if (px > x1) x1 = px;
@@ -15384,8 +15384,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           if (py > y1) y1 = py;
           for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
             const nx = px + dx, ny = py + dy;
-            if (nx < 0 || ny < 0 || nx >= W36 || ny >= H2) continue;
-            const k = ny * W36 + nx;
+            if (nx < 0 || ny < 0 || nx >= W37 || ny >= H2) continue;
+            const k = ny * W37 + nx;
             if (!seen4[k] && d[k * 4 + 3] >= 16) {
               seen4[k] = 1;
               q2.push(k);
@@ -15879,8 +15879,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var MANNERS_GAP_MS = 10 * 6e4;
   var SPEAK_KEEP = /\b(red|yellow|safe\w*|mercy|stop|help|ooc)\b/i;
   var LEAK_FIRST = /^(please|more|yes|no|need|want|owner|master|mistress|milk|cum|fill|breed|good|sorry)$/i;
-  function animalSpeech(text3, noise, rnd2) {
-    const r = typeof rnd2 === "function" ? rnd2 : Math.random, t = String(text3 || "").trim();
+  function animalSpeech(text3, noise, rnd3) {
+    const r = typeof rnd3 === "function" ? rnd3 : Math.random, t = String(text3 || "").trim();
     if (!t || SPEAK_KEEP.test(t)) return t;
     const s = String(noise || "").toLowerCase().replace(/[^a-z]/g, "") || "moo";
     const long = () => s.replace(/([aeiouy])(?=[^aeiouy]*$)/, (v) => v.repeat(1 + Math.floor(r() * 3)));
@@ -19133,9 +19133,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   function summonReady(bot) {
     try {
-      const api4 = window.bcx && window.bcx.getModApi && window.bcx.getModApi("FarmhandCompanion");
-      if (!api4) return null;
-      const r = api4.getRuleState("alt_forced_summoning");
+      const api5 = window.bcx && window.bcx.getModApi && window.bcx.getModApi("FarmhandCompanion");
+      if (!api5) return null;
+      const r = api5.getRuleState("alt_forced_summoning");
       if (!r || !r.inEffect) return { ok: false, why: "BCX's Ready to be summoned rule is off" };
       const allowed = r.customData && r.customData.allowedMembers || [];
       return allowed.includes(bot) ? { ok: true, why: "ready" } : { ok: false, why: "the farm bot (" + bot + ") isn't on the rule's allowed list" };
@@ -19557,13 +19557,13 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function makeSound(kind, sr) {
     const TAU = Math.PI * 2;
     let seed = 625341585;
-    const rnd2 = () => {
+    const rnd3 = () => {
       seed ^= seed << 13;
       seed ^= seed >>> 17;
       seed ^= seed << 5;
       return (seed >>> 0) % 1e6 / 1e6;
     };
-    const white = () => rnd2() * 2 - 1;
+    const white = () => rnd3() * 2 - 1;
     const norm = (a, peak) => {
       let m = 0;
       for (let i = 0; i < a.length; i++) {
@@ -19675,12 +19675,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }
       const count2 = Math.round(L * (roof ? 1400 : 1100));
       for (let d = 0; d < count2; d++) {
-        const at = Math.floor(rnd2() * (n - 2)), near = rnd2() < (roof ? 0.1 : 0.06);
-        const fc = roof ? near ? 700 + rnd2() * 900 : 1400 + rnd2() * 2200 : near ? 1500 + rnd2() * 1800 : 3500 + rnd2() * 5e3;
-        const amp = near ? 0.25 + rnd2() * 0.35 : 0.03 + Math.pow(rnd2(), 3) * 0.15;
-        drop2(a, at, fc, amp * (roof ? 0.7 : 1), near ? 3e-3 + rnd2() * 5e-3 : 8e-4 + rnd2() * 18e-4);
+        const at = Math.floor(rnd3() * (n - 2)), near = rnd3() < (roof ? 0.1 : 0.06);
+        const fc = roof ? near ? 700 + rnd3() * 900 : 1400 + rnd3() * 2200 : near ? 1500 + rnd3() * 1800 : 3500 + rnd3() * 5e3;
+        const amp = near ? 0.25 + rnd3() * 0.35 : 0.03 + Math.pow(rnd3(), 3) * 0.15;
+        drop2(a, at, fc, amp * (roof ? 0.7 : 1), near ? 3e-3 + rnd3() * 5e-3 : 8e-4 + rnd3() * 18e-4);
       }
-      if (roof) for (let s = rnd2() * 0.6; s < L; s += 0.45 + rnd2() * 0.9) drop2(a, secs(s), 350 + rnd2() * 250, 0.5 + rnd2() * 0.3, 0.012 + rnd2() * 0.012);
+      if (roof) for (let s = rnd3() * 0.6; s < L; s += 0.45 + rnd3() * 0.9) drop2(a, secs(s), 350 + rnd3() * 250, 0.5 + rnd3() * 0.3, 0.012 + rnd3() * 0.012);
       return norm(seamless(highpass(a, 80), secs(L)), 0.5);
     }
     if (kind === "ocean") {
@@ -19714,8 +19714,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         a[i] = wind[i] * (0.5 + 0.5 * Math.sin(TAU * t / 8 + 1)) * 0.6;
       }
       for (const [hz, every2, lvl] of [[4400, 0.62, 0.05], [4900, 0.83, 0.035]]) {
-        for (let s = rnd2() * every2; s < 16; s += every2 * (0.85 + rnd2() * 0.3)) {
-          if (rnd2() < 0.15) continue;
+        for (let s = rnd3() * every2; s < 16; s += every2 * (0.85 + rnd3() * 0.3)) {
+          if (rnd3() < 0.15) continue;
           for (let p = 0; p < 3; p++) {
             const at = secs(s + p * 0.03), len = secs(0.018);
             for (let i = 0; i < len && at + i < n; i++) a[at + i] += lvl * Math.sin(TAU * hz * i / sr) * Math.sin(Math.PI * i / len);
@@ -19871,22 +19871,22 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       if (!buf || S3.want !== kind || !soundOn() || S3.bed && S3.bed.kind === kind) return;
       const ac = S3.ac;
       wake();
-      const g = ac.createGain(), m = ac.createChannelMerger(2), L = ac.createBufferSource(), R = ac.createBufferSource();
+      const g = ac.createGain(), m = ac.createChannelMerger(2), L = ac.createBufferSource(), R2 = ac.createBufferSource();
       g.gain.setValueAtTime(0, ac.currentTime);
       g.gain.linearRampToValueAtTime(BED_LVL[kind] || 0.5, ac.currentTime + 4);
       m.connect(g);
       g.connect(S3.master);
       L.buffer = buf;
-      R.buffer = buf;
+      R2.buffer = buf;
       L.loop = true;
-      R.loop = true;
+      R2.loop = true;
       L.connect(m, 0, 0);
-      R.connect(m, 0, 1);
+      R2.connect(m, 0, 1);
       const tonal = TONAL[kind] || 0;
       L.start(0);
-      R.start(0, tonal ? 0 : buf.duration / 2);
+      R2.start(0, tonal ? 0 : buf.duration / 2);
       const old = S3.bed;
-      S3.bed = { kind, g, L, R, tonal };
+      S3.bed = { kind, g, L, R: R2, tonal };
       if (old) fadeOut(old, 3);
       beatTo(S3.beat);
     });
@@ -24204,7 +24204,7 @@ The crop lifts and holds. "%c, %a. Show %u."
 ~click~ *click* "Yes. Good %a." %u gives %t a firm pat on the flank.
 ~click~ *click* "Lovely. That's how it's done, %a."
 "Correct." ~click~ *click* %u runs a gloved hand down %t's side, approvin'.
-~click~ *click* "There's my pony. Good %a."
+~click~ *click* "There's the pony. Good %a."
 "Pretty. Good %a." ~click~ *click* %u makes a mark on its sheet.
 
 == pony train.miss
@@ -24287,7 +24287,7 @@ The heart crop swings slow from %u's wrist, back and forth, back and forth.
 
 == kennel train.pass
 ~click~ *click* "Good %a! Clever %a!" A treat goes straight to %t.
-"Yes!" ~click~ *click* %u ruffles %t's hair. "That's my %a."
+"Yes!" ~click~ *click* %u ruffles %t's hair. "That's a good %a."
 ~click~ *click* A treat and a scratch. "Perfect, %a."
 "Ohh, good %a." ~click~ *click* %u gives %t two pats and a treat.
 ~click~ *click* "That's right. Good, good %a."
@@ -25038,6 +25038,934 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
 %u fogs the glass in %t's direction. It might be a kiss.
 `;
 
+  // shared/drone-more4.js
+  var MORE_TEXT_D = `
+== _ order.kneel.auto
+%u's knees fold before %t has finished the word. It's on them, hands on its thighs, lookin' up.
+"Kneel." %u is already down, the latex creakin' as it settles.
+%t says it, and %u drops like its strings were cut, neat and quiet, onto both knees.
+The order lands and %u goes down. Not fast, not slow: exactly as fast as it was programmed to.
+%u kneels. There's no gap at all between the word and the floor.
+Down it goes, %u's knees findin' the ground like they'd been waitin' for permission.
+%u sinks to its knees at %t's word, spine straight, chin up, waitin' for the next one.
+
+== pony order.kneel.auto
+%u drops to its knees, crop laid flat across its thighs, the way a good trainer puts its tools away.
+
+== kennel order.kneel.auto
+%u is down on its knees before %t can blink, the clicker still in its hand. Good unit.
+
+== sex order.kneel.auto
+%u is on its knees in an instant, knees already spreadin', mouth already a little open. Habit.
+
+== breeding order.kneel.auto
+%u kneels, and its hips tilt back on their own, presentin' to nobody in particular.
+
+== milking order.kneel.auto
+%u kneels, its heavy chest swayin' as it settles. The pail by its side doesn't spill a drop.
+
+== labour order.kneel.auto
+%u sets down whatever it was carryin' and kneels beside it, both of them put away the same way.
+
+== _ order.attention.auto
+%u's heels snap together and its hands find each other behind its back. Attention, before %t's done sayin' it.
+"Attention." %u's spine straightens like a rod went through it. Chin level. Eyes front.
+%u comes to attention with a squeak of latex, hands clasped behind, still as a fence post.
+The word reaches %u and %u is at attention. Nothin' in between.
+%u straightens, stiffens, and stays. Hands behind its back. Waitin'.
+
+== _ order.rise.auto
+%u comes up off its knees in one smooth motion and waits for whatever's next.
+"Rise." %u rises, brushes nothin' off its knees, and goes still again.
+%u gets to its feet at %t's word, smooth as a lift goin' up.
+Up it comes. %u waits, hands at its sides, eyes on %t.
+
+== _ order.unprog
+%u's visor flickers at %c and then just holds. The program hasn't got that one yet, and there's nobody home to do it by hand.
+"%c." %u repeats it in its flat voice, and nothin' else happens. Not loaded.
+%u twitches like somethin' started, and stops. %c isn't in there yet.
+The visor goes amber. "Order not recognised: %c." %u waits for one it knows.
+
+== _ order.ack
+"This unit acknowledges."
+"Order received. This unit complies."
+"Acknowledged, %t."
+"This unit acknowledges. Order executed."
+"Understood. This unit obeys."
+"Acknowledged. This unit is yours to order, %t."
+
+== _ insp.auto.acknowledge
+"This unit acknowledges."
+"Acknowledged. This unit complies."
+"Order received and understood. This unit obeys."
+"Affirmative. This unit acknowledges, %t."
+
+== _ insp.auto.kneel
+%u sinks to its knees, smooth and quiet, hands restin' on its thighs.
+%u kneels on the word, back straight, eyes forward.
+Down onto both knees, without a wobble. %u waits there.
+
+== _ insp.auto.count
+"One. Two. Three. Four. Five. This unit has counted."
+"Countin'. One. Two. Three. Four. Five. Count complete."
+"One, two, three, four, five." %u says each one the same, like beads on a string. "Counted."
+"This unit counts. One. Two. Three. Four. Five."
+
+== _ reboot.start
+%u's visor goes black, then fills with a slow white bar. "Protocol fault. Rebootin'." It locks up where it is.
+"Fault detected. This unit will now reboot." Everythin' in %u goes rigid, mid-breath.
+A tone like a dropped tray, and %u freezes. REBOOTING scrolls across its catsuit in block letters.
+%u's mouth snaps shut on whatever it was sayin'. The visor flashes red, then blank. "Rebootin'."
+"Error: first person. Purgin'." %u's eyes go flat behind the visor and its hands drop to its sides.
+The program catches the slip before %u's finished makin' it. Click, and %u is a statue with a loadin' bar.
+%u goes stiff all at once, like somebody pulled its plug. "Reboot in progress. Please wait."
+"That word is not permitted." %u's voice comes out flat and far away. "Rebootin' to correct."
+
+== _ reboot.again
+"Second fault. Extended reboot." %u locks up again, longer this time, the bar crawlin'.
+%u's visor flickers red twice before it goes dark. "Repeated fault. Full reboot." A whole minute of nothin'.
+"Fault. Again." The program sounds almost disappointed. %u freezes for a long, slow reboot.
+The bar on %u's visor starts over from zero, slower. Somebody's goin' to learn this the hard way.
+
+== _ reboot.done
+The bar on %u's visor fills and clicks. "Reboot complete. Protocols restored." It blinks, and is a unit again.
+"System restored." %u's shoulders drop a fraction as the program lets it move. "This unit is functional."
+%u shudders back to life like a fridge kickin' on. "Rebooted. This unit is %u."
+REBOOTING fades off %u's catsuit. "Online." It sounds emptier than it did before it went down.
+"Restart successful. First-person speech purged." %u flexes its fingers like they're new.
+The visor glows its normal colour again. %u blinks twice. "This unit thanks the program for the correction."
+
+== sex reboot.done
+"Reboot complete. Holes: open. Function: use." %u comes back online wet, like the reboot did somethin' to it.
+
+== breeding reboot.done
+"Restored." %u's hips give a little roll as the program hands them back. "Breedin' function: online."
+
+== milking reboot.done
+"Restored." A drip runs down %u's chest as it comes back. "Dairy function: online. Leakin'."
+
+== nugget reboot.start
+%u's display goes dim, and a loadin' bar crawls across the placard. "Fault. Exhibit rebootin'."
+"First person detected." Inside the glass, %u goes still as a doll. REBOOTING lights up on its chest.
+%u's visor blanks out behind the glass. "Exhibit offline. Please do not tap the glass."
+The case gives a soft chime and everythin' inside it freezes, %u most of all. "Rebootin'."
+
+== nugget reboot.again
+"Repeated fault." The glass fogs a little as %u locks up again, longer this time.
+The placard flickers: EXHIBIT TEMPORARILY UNAVAILABLE. %u reboots again, slower.
+
+== nugget reboot.done
+%u's case brightens and the bar clears. "Exhibit restored. Please enjoy the display."
+"Reboot complete." %u's visor comes back up behind the glass, a little dimmer, a little emptier.
+The placard stops flickerin'. %u is an ornament again.
+
+== _ ooo.on
+%u's visor turns a dull amber. "Unit out of order. Please do not use." It stays exactly where it is.
+"This unit is out of order." %u says it like an announcement on a train platform, and then doesn't say anythin' else.
+%u goes still under the sign, hands at its sides, a broken thing put up where everybody can see it.
+The program shuts %u down to a hum. OUT OF ORDER, says its catsuit. OUT OF ORDER, says its visor. It agrees.
+"Fault logged. Service suspended." %u's head tilts a little to one side, like a machine nobody's come to fix.
+
+== _ ooo.idle
+%u holds still under its sign. Somebody's hung a broken thing up where the whole farm can see.
+"Out of order." %u says it to nobody, quietly, like a reminder.
+The sign on %u turns a little in the breeze. %u doesn't.
+%u's visor blinks amber every few seconds. Waitin' for a mechanic who isn't comin'.
+A fly lands on %u's shoulder. It doesn't move. Out of order things don't.
+"This unit is not available. This unit apologises for the inconvenience."
+%u stares straight ahead, hands at its sides, as useless as the sign says.
+Every now and then %u's fingers twitch, like the program's checkin' whether it's still broken. It is.
+"Do not use." It's said flat, and there's somethin' wistful in it anyway.
+%u stays put under its sign, a little flushed. Bein' broken in public is its own kind of on display.
+
+== sex ooo.idle
+%u's thighs press together under the OUT OF ORDER sign. It still works; it's just not allowed to.
+"Holes: closed for repair." %u says it in its service voice, and you can hear how much it hates it.
+
+== breeding ooo.idle
+%u shifts under its sign, hips restless. Out of order and still in heat; the program doesn't care.
+
+== milking ooo.idle
+A slow drip runs down from %u's chest under the OUT OF ORDER sign. Nobody's allowed to milk it. It aches.
+
+== pony ooo.idle
+%u's crop hangs from its belt, unused. "Trainin' suspended." It sounds like a pony with a lame leg.
+
+== kennel ooo.idle
+%u's clicker sits silent in its hand. No clicks for a broken unit.
+
+== labour ooo.idle
+%u's work gloves hang off its belt. Somebody else is fillin' the troughs. It watches, useless.
+
+== _ ooo.off
+The sign comes off %u, and its visor goes back to its proper colour. "Repairs complete. Returnin' to service."
+"This unit is back in order." %u flexes its hands and looks round for somethin' to do.
+%u blinks as the program wakes it the rest of the way. "Service resumed. Thank you for your patience."
+OUT OF ORDER fades off %u's catsuit. "Functional." It sounds relieved, as much as a unit can.
+
+== nugget ooo.on
+The lights in %u's case go dim. "Exhibit closed. Please do not use."
+OUT OF ORDER, says the sign hung on %u's case. Inside it, %u goes as still as the glass.
+"This exhibit is temporarily out of order." %u's placard turns face down.
+
+== nugget ooo.idle
+%u sits in its dim case under the sign, an ornament nobody's allowed to touch.
+"Exhibit closed." %u's voice is muffled by the glass. Its belly sloshes when it breathes.
+The OUT OF ORDER sign hangs over %u's case. Inside, it holds perfectly still and leaks a little.
+A visitor peers in at %u through the glass. The sign says no. %u's visor flickers, wantin'.
+
+== nugget ooo.off
+The sign comes off %u's case and the lights come back up. "Exhibit open. Please enjoy the display."
+"This exhibit is back in order." %u's placard turns face up again.
+%u's case brightens. Somebody's switched the ornament back on.
+
+== _ charge.go
+"Battery: %k percent. This unit requires chargin'." %u turns and heads for the charger.
+%u's visor flashes a little red battery. "Low power. Proceedin' to charge." Its steps are slower already.
+"%k percent." %u says it like a confession, and goes to plug itself in.
+%u's movements go sluggish, a toy with its batteries wearin' down. It heads for the charger.
+A thin warnin' tone from %u's mask. "Power low. Seekin' charger." Off it goes.
+"This unit is runnin' down." %u blinks heavily behind its visor. "Chargin' now."
+
+== _ charge.start
+%u backs up to the chargin' post and a lead clicks into the port at the base of its spine. A low hum starts up.
+"Connected." %u goes still against the post, the charger's hum workin' up through its hips.
+%u plugs in and slumps into standby, the little battery on its visor startin' to fill.
+The charger takes %u with a click and a buzz, and %u's eyes go half-closed behind the visor.
+"Chargin'." %u leans pressed to the post, a warm vibration runnin' through every inch of its latex.
+The lead seats itself with a snap. %u shivers. The charge goes in slow and deep.
+
+== _ charge.beat
+"%k percent." %u's hips rock, very slightly, with the hum of the charger.
+The charger buzzes against %u's spine. "Chargin'. %k percent." Its voice wobbles on the number.
+%u's battery bar creeps up to %k. So does the flush on its neck.
+"%k." %u breathes it out. The charger hums. %u's knees go a little weak.
+The hum of the charger is the only thing %u is listenin' to. %k percent and climbin'.
+%u's fingers flex at its sides as the charge pulses through it. "%k percent. Do not disconnect."
+A little moan leaks out of %u's mask at %k percent. The charger doesn't stop for that.
+"%k percent." %u's thighs press together round the hum.
+%u leans its weight back into the post. %k percent. It's very, very quiet behind the visor.
+"Chargin' at %k. Efficiency: high. Unit: warm."
+
+== _ charge.done
+The charger clicks off and lets %u go. "One hundred percent. This unit is ready to serve."
+"Fully charged." %u steps away from the post, steadier, eyes brighter. Its thighs are damp.
+The lead pops out of %u's port with a little spark. "Charge complete. Returnin' to duty."
+%u comes off the charger buzzin'. "Full power." It shakes out its hands and goes back to work.
+"Battery full. Thank you, charger." %u says it to the post, absurdly polite.
+
+== nugget charge.go
+"Exhibit power: %k percent." %u's case dims a little to save the rest.
+"Low power." The lights round %u's display flicker. The case's own charger wakes up underneath it.
+
+== nugget charge.start
+A port in the floor of %u's case clicks into it, and the whole display starts to hum.
+"Connected." %u's case thrums, and the hum goes straight up through the seat into it.
+The case hums awake under %u. It can't get away from the charge, and it wouldn't if it could.
+
+== nugget charge.beat
+"%k percent." The hum in %u's case sends a little ripple across its round belly.
+%u's case thrums. %k percent. Its visor goes soft and unfocused behind the glass.
+"%k." The glass fogs from the inside. The charger keeps hummin' into %u.
+The base of %u's case buzzes. %k percent, and %u's breath comin' faster.
+
+== nugget charge.done
+The hum in %u's case cuts off. "Exhibit fully charged." Its glass slowly unfogs.
+"One hundred percent." %u's display brightens all the way up. It's a little wetter than before.
+The charger lets go of %u with a click. The exhibit is back at full brightness.
+
+== _ board.top
+"Unit of the shift." %u says it in the same flat voice as everythin' else, but its visor glows gold.
+%u straightens a little. "This unit is the best unit. This unit will continue to be the best unit."
+A gold star blinks onto %u's visor. "Acknowledged. This unit will remain useful."
+"Unit of the shift: %u." It says its own number like it tastes good.
+%u's chin comes up a fraction. "Thank you. This unit exists to be useful."
+"Top of the board." %u almost smiles behind the visor. Almost.
+
+== nugget board.top
+A little gold star appears on %u's placard. "Exhibit of the shift."
+"This exhibit is the best exhibit." %u glows gold behind the glass.
+The farm pins a tiny rosette to %u's case. %u can't look at it. It knows it's there.
+
+== _ sync.ask
+"%u requests sync with %t." It says it formally, hands behind its back.
+%u turns its visor towards %t. "Sync request sent. Awaitin' handshake."
+"%u to %t: request to sync." The words come out stiff and hopeful.
+%u holds out a gloved hand towards %t, palm up. "Sync?"
+
+== _ sync.on
+"Sync established." %u and %t's visors pulse once, together, the same colour.
+%u and %t line up shoulder to shoulder. "Synced." Two voices, one word.
+A soft chime from two masks at once. %u and %t are runnin' the same program now.
+"Handshake complete." %u's breathin' slows to match %t's, in, out, in.
+%u reaches back and laces its fingers through %t's. "Synchronised."
+The spirals in %u's and %t's visors turn in step. Somewhere behind them, two minds go quiet together.
+
+== _ sync.beat
+%u and %t shift their weight at the same moment, without lookin'.
+"Synced." %u says it; %t says it a heartbeat later, the same flat word.
+%u tilts its head. A second later, so does %t. Neither one decided to.
+%u and %t breathe in together and breathe out together, two bellows on one handle.
+%u's hand brushes %t's hip. %t's hand brushes %u's. Mirror images in latex.
+"Status: synced. Status: synced." Their voices overlap like an echo.
+%u straightens; %t straightens. Their shoulders touch and stay touchin'.
+%u lets out a small, shaky breath. %t lets out the same one. They're both a little flushed.
+%u looks at %t. %t looks at %u. Their visors pulse together and neither of them looks away.
+"Two units. One program." %u says it, and %t's lips move with it.
+%u leans an inch closer to %t, and %t leans an inch closer back, perfectly matched.
+The latex on %u and %t creaks at the same time, in the same places.
+%u's fingers twitch; %t's twitch too. Somethin's runnin' through both of them at once.
+"Sync holdin'." %u and %t hold like two halves of the same statue.
+
+== _ sync.off
+"Sync ended." %u and %t step apart, and for a second neither of them knows which way to go.
+The chime again, and %u's visor goes back to its own colour. "Desynchronised. Thank you, %t."
+%u's hand lets go of %t's last. "Sync complete. Returnin' to independent operation."
+%u and %t blink, out of step at last. It feels lonelier than it should.
+
+== _ hand.brief
+%u turns to %t. "Handover. The post is quiet, the troughs are full, nobody's due. Carry on."
+"Briefin' new unit." %u gives %t a once-over. "Hold straight. Say this unit. Do what you're told. That's all there is."
+%u nods to the new arrival. "%t. Welcome to the shift. This unit has been workin' a while. Follow the program."
+"New unit on shift." %u looks %t up and down. "This unit will keep an eye on you."
+%u taps %t on the shoulder. "Shift report: all quiet. The farm wants useful. Be useful."
+"Handover to %t." %u straightens %t's collar for it. "There. Presentable. Now work."
+%u steps up to %t. "Briefin'. The herd needs tendin'. The farm girl sees everythin'. Questions are not required."
+"Welcome, %t." %u's voice is a shade warmer than protocol. "It gets easier. Then it gets quiet."
+
+== sex hand.brief
+%u looks %t over the way you'd look over new stock. "Briefin': open on request, thank everyone, swallow. Welcome."
+
+== breeding hand.brief
+"Briefin'." %u leans in to %t. "Studs walk past often. Beg every one. Hold it all in. Good luck."
+
+== milking hand.brief
+"Briefin'." %u points %t at the stalls. "Anybody over forty percent, milk them. Anythin' left, milk yourself."
+
+== pony hand.brief
+%u hands %t a spare crop. "Briefin'. Ponies trot when you say trot. You'll see."
+
+== kennel hand.brief
+%u clicks its clicker once at %t. "Briefin'. Click, reward, correct. That's the whole job."
+
+== _ hand.ack
+"Briefin' received. This unit acknowledges, %t."
+"Understood, %t. This unit will follow the program."
+%t gets a stiff little nod from %u. "Handover acknowledged."
+"This unit acknowledges. Thank you, %t." It sounds like it means it.
+"Acknowledged." %u takes its place beside %t, already holdin' itself the same way.
+"Briefin' logged. This unit is ready."
+
+== _ hand.give
+"Handover to %t. This unit is goin' to charge. The post is yours."
+%u catches %t's eye. "Coverin' request: this unit is low. Post handed to %t."
+"%t: take the post. This unit will be back at full power."
+%u passes %t on its way to the charger and taps its shoulder. "Yours."
+
+== _ hand.take
+"Post received. %t can charge." %u takes the spot like it was always there.
+"Coverin' for %t." %u steps in, hands behind its back.
+"Handover acknowledged. This unit has the post."
+%u nods after %t. "Charge well. This unit has it."
+
+== _ senior.go
+%u spots %t idlin' and heads over, chin up. "Spot inspection."
+"Junior unit %t. Inspection." %u's tone leaves no room for argument.
+%u's visor narrows on %t. "Seniority check. Hold still."
+%u heads over to %t with a senior's slow, measurin' stride. "Present for inspection."
+"This unit outranks you, %t. Inspection begins now."
+%u straightens its own collar first, then goes to inspect %t.
+
+== _ senior.wait
+%u sees %t comin' and straightens up fast. "Junior unit ready for inspection."
+%u's hands find each other behind its back. A senior's comin'. "Awaitin' inspection, %t."
+"%t." %u says the senior's number with careful respect, and waits.
+%u holds very still as %t comes over. Seniors notice everythin'.
+
+== nugget senior.wait
+Behind the glass, %u holds itself as still as it can. A senior is comin' to look at the exhibit.
+"Exhibit ready for inspection, %t." %u's visor glows a careful, even colour.
+
+== _ senior.collect
+"Faults are owed. %k strokes." %u rolls its shoulders. "Present, %t."
+"%t. Faults logged. This unit will collect: %k." %u's voice is perfectly calm.
+"Correction, %k strokes, by senior hand." %u holds out an open palm. "Present."
+%u looks at %t for a long second. "%k. Count them out loud, junior."
+"A senior corrects its juniors. %k strokes. Turn round, %t."
+
+== _ senior.pass
+"Inspection clean." %u gives %t one short nod. "Satisfactory, junior."
+"%t passes." %u's visor glows a shade warmer. "Carry on."
+"No faults." %u pats %t's shoulder once, the way you'd pat a well-behaved animal. "Good unit."
+"This unit is satisfied with %t. Dismissed."
+
+== _ senior.fault
+"Faults: %k. Logged, %t. Do better."
+%u shakes its head, once. "%k faults. A senior notices, junior."
+"Not good enough, %t." %u turns away. "%k faults on your file."
+"%k." %u lets the number hang in the air over %t. "The program will hear of it."
+
+== _ bond.ask
+%u turns to %t, hands clasped tight behind its back. "Request: bond. %u and %t."
+"%t." %u's voice is very small for a unit. "Bond request sent."
+%u offers %t its unit number, formally, like a ring. "Bond?"
+
+== nugget bond.ask
+"Bond request: %t." %u's visor turns towards %t and holds there.
+
+== _ bond.made
+"Bond established." %u leans into %t for a second longer than protocol allows.
+%u's visor flickers a new colour, %t's colour. "This unit is bonded to %t."
+"Paired." %u takes %t's hand and the program doesn't stop it.
+%u touches its forehead to %t's visor. "Bonded unit: %t. Logged."
+"%t." %u says it differently now. "This unit belongs next to %t."
+
+== nugget bond.made
+Behind the glass, %u's visor glows %t's colour. "Bonded. This exhibit is %t's pair."
+"Paired with %t." %u presses one cheek to the glass on %t's side.
+
+== _ bond.broken
+"Bond severed." %u's visor dims a little, and doesn't come all the way back up.
+%u's hand twitches towards where %t used to be. "Pairin' removed."
+"This unit is no longer bonded to %t." Its voice doesn't do anythin' when it says it. That's worse.
+%u holds itself very straight. "Bond ended. This unit will function independently." It doesn't look like it wants to.
+
+== nugget bond.broken
+%u's case dims a shade. "Bond removed." The exhibit is alone again.
+"No longer bonded to %t." %u's placard updates quietly.
+
+== _ bond.reboot
+%u's head snaps round as %t locks up. It steps closer and waits by its bonded unit's side.
+"%t is rebootin'." %u keeps guard beside %t till the bar's done.
+%u puts a gloved hand on %t's frozen shoulder. "This unit will wait."
+%u murmurs %t's number like a prayer while the reboot bar crawls.
+
+== nugget bond.reboot
+%u watches %t freeze up through the glass. Its visor stays on %t till the bar clears.
+"%t is rebootin'." The exhibit can't go to it. It just watches.
+
+== _ duet.bond
+%u and %t keep close enough that their hips touch. Neither moves away.
+%u reaches over and straightens %t's collar with careful fingers. %t lets it.
+%u leans its head on %t's shoulder for a moment. Protocol doesn't say it can't.
+%u's gloved fingers find %t's and hook round them.
+%u murmurs %t's number, just loud enough for %t.
+%u tucks a loose strand of hair back under %t's hood, slow and gentle.
+%u and %t trade a look through their visors that the program doesn't have a word for.
+%u presses up against %t's back, chest to shoulder blades, and stays there.
+%u traces %t's unit number on its catsuit with one finger. %t shivers.
+"Bonded unit: present." %u says it like a little check-in. "Present," comes back from %t.
+%u nuzzles into %t's neck where the latex meets skin.
+%u's hand slides down %t's back and rests at the small of it, possessive.
+%u fixes a smudge on %t's visor with the pad of its thumb.
+%u keeps half a step behind %t, like it's guardin' its bonded unit from the whole farm.
+%u's breathin' falls in with %t's without anybody runnin' a sync.
+%u and %t press their foreheads together, visor to visor, and just stay like that a while.
+
+== sex duet.bond
+%u's hand drifts down over %t's rear and gives it a slow, appreciative squeeze.
+%u whispers somethin' filthy, in protocol, into %t's ear. %t's visor flickers.
+
+== breeding duet.bond
+%u presses its hips back against %t, slow and suggestive. "Bonded unit. Breedin' rights."
+
+== milking duet.bond
+%u cups %t's chest and gives it a gentle test squeeze. "Fullness check. Good."
+
+== nugget duet.bond
+%u presses a palm to the glass, towards %t. On the other side, %t presses back.
+%u's visor glows a little warmer whenever %t goes by its case.
+Inside the case, %u turns its head as far as it can to keep %t in sight.
+%u fogs a little heart onto the glass for %t, then watches it fade.
+
+== _ heat.near
+%u can feel the heat comin' off %t from here. Its own breathin' picks up.
+%u glances at %t's flushed, squirmin' body and its own thighs press together in sympathy.
+"%t: overheatin'." %u's own temperature starts climbin' just from bein' near it.
+%t's little whimper sets somethin' off in %u. Its hips roll before it can stop them.
+%u tries not to look at %t. It looks anyway. It gets warmer.
+The way %t is squirmin' is catchin'. %u starts doin' it too.
+%u's visor keeps driftin' over to %t, and its breath keeps catchin'.
+"Heat contagion detected." %u doesn't move away. It moves a little closer.
+%t's scent is thick in the air, and %u's latex starts to cling in places.
+%u bites its lip as %t moans. The program logs it as interference. %u logs it as somethin' else.
+
+== nugget heat.near
+Through the glass, %u can see %t squirmin', and its own belly clenches.
+%u watches %t burn up beside its case, and the glass starts to fog.
+%t's heat seeps right through the glass. %u's visor flickers, needy.
+%u presses closer to the glass on %t's side. It can't touch. It wants to.
+
+== sex relief.go
+%u's visor catches %t squirmin' across the yard. "Unit in distress. Seein' to it."
+"%t is overheatin'." %u heads over, already lickin' its lips on the way.
+%u clocks %t's flushed, squirmin' state from a distance and goes to fix it.
+"Relief duty." %u heads over to %t with the calm of a unit that knows exactly how this ends.
+"%t requires service." %u says it like a nurse with a cold cloth, and goes.
+%u spots %t pressin' its thighs together and heads straight for it. "This unit can help."
+
+== sex relief.start
+%u sinks to its knees in front of %t. "Relief protocol. Hold still, unit."
+"Hold still, %t." %u's hands go to %t's hips and pull it close.
+%u gets to work on %t without another word, slow and practised.
+"Service for %t." %u's mouth is busy before it's finished sayin' it.
+%u eases %t back against the nearest post and goes down on it.
+%u strokes %t's shakin' thigh once, soothin'. "This unit has you."
+
+== sex relief.done
+%u keeps at it until %t comes apart, then holds it through the shakin'. "Relief complete."
+%t shudders through it, and %u doesn't stop till it's done. "%t: serviced."
+%u licks its lips and sits back on its heels. "%t is cooled down. Logged."
+"There." %u wipes its chin and helps %t steady itself. "Back to work, unit."
+%u gives %t's thigh a little pat as %t sags. "Relief protocol complete."
+
+== sex relief.denied
+%u brings %t right to the edge and stops dead. "%t is denied. This unit can't finish it."
+%u pulls away just as %t starts to shake. "Denial on file. Sorry, %t."
+"Edge reached. Further relief not permitted." %u leaves %t tremblin'.
+
+== sex relief.lost
+%u watches %t wander off, half-finished. "Relief aborted."
+"%t has moved." %u gets up off its knees. "Service cancelled."
+
+== _ relief.wait
+%u spots %t comin' and its hips give a hopeful little twitch.
+"Assistance requested." %u's voice wobbles as %t heads its way.
+%u sees %t comin' and nearly sobs with relief. "Please."
+%u stays exactly where it is, tremblin', as %t comes over to see to it.
+
+== _ relief.taken
+%u's head drops back the second %t gets its mouth on it.
+%u grips %t's shoulder and holds on. "Thank you. Thank you, %t."
+%u's knees nearly go. %t holds it up and keeps goin'.
+A ragged sound escapes %u's mask. %t doesn't slow down.
+
+== _ relief.got
+%u comes hard, shakin', clingin' to %t. "This unit thanks you, %t."
+%u sags against the post as the heat finally breaks. "Relief logged. Thank you, %t."
+%u shudders and goes loose all over. "Temperature: normal." Its voice is wrecked.
+%u slumps, spent. "%t. Good unit." It means it.
+%u sighs out a long, shakin' breath once %t's done. Its visor goes soft and dim.
+
+== _ relief.left
+%u whimpers as %t pulls away right at the edge. Denied. Still burnin'.
+%u is left shakin', right on the brink. "Understood." It doesn't sound like it.
+%u's hips chase %t's mouth as it goes. The denial holds. %u aches.
+
+== nugget relief.wait
+Inside the glass, %u sees %t comin' and its whole case fogs up.
+"Exhibit in distress." %u's visor flickers as %t reaches its case.
+
+== nugget relief.taken
+%t opens the back of %u's case, and %u's head drops against the glass.
+The case rocks a little as %t gets to work. %u can't do anythin' but take it.
+
+== nugget relief.got
+%u comes inside its glass, shakin' the whole display. "Exhibit relieved. Thank you, %t."
+The fog on %u's case slowly clears. Inside, it's limp and glowin'.
+
+== nugget relief.left
+%u is left right at the edge, sealed in its case. Denied. The glass fogs and fogs.
+%t closes the case on %u, still achin'. The exhibit is to stay full and wantin'.
+
+== _ dd.wait
+%u sees %t comin' and goes still. It knows that walk.
+"Breedin' unit approachin'." %u's breath catches.
+%u straightens its back and spreads its feet a little as %t heads over.
+%u's visor flickers at the bulge in %t's latex. "Acknowledged."
+"%t." %u says it softly. Its thighs part a little.
+%u turns and braces itself against the nearest post before %t's even there.
+
+== _ dd.taken
+%u grunts as %t mounts it, hands braced, takin' it.
+%u's hips push back onto %t without bein' asked.
+"Breedin' in progress." %u's voice breaks on the last word.
+%u bites down on a moan as %t fills it.
+%u spreads wider for %t. Good unit.
+
+== _ dd.bred
+%u's hands claw at the post. %t doesn't stop.
+"Takin' it." %u's whole body rocks with %t's thrusts.
+%u lets out a sound it didn't know it could make.
+%u's head drops as %t breeds it, steady and relentless.
+%u counts the thrusts under its breath and loses count.
+"%t. %t. %t." It's all %u can say.
+
+== _ dd.filled
+%u shudders as %t empties into it. "Load received. Thank you, %t."
+%u stays bent over after %t pulls out, holdin' it in. "Bred. Logged."
+"Seed received." %u's voice has gone dreamy. Its hand goes to its belly.
+%u slumps, leakin' a little. "This unit has been bred by %t."
+%u clenches to keep it in. "Thank you for the seed, %t."
+
+== sex dd.wait
+%u is already bent over and spread before %t gets there. "Ready for breedin'."
+"Use this unit, %t." %u's voice is eager.
+
+== sex dd.taken
+%u moans happily as %t mounts it. "Yes. Use. Use."
+
+== sex dd.filled
+%u purrs as %t fills it. "Another load. This unit is grateful."
+
+== breeding dd.wait
+%u presents for %t, hips high. "Breedin' unit ready to be bred."
+
+== breeding dd.filled
+%u holds %t's load in, hands on its belly. "Seed retained. Breedin' successful."
+
+== milking dd.wait
+%u braces on its knees as %t comes over, chest swayin'. "Milk unit available for breedin'."
+
+== milking dd.filled
+%u's chest leaks with the force of it as %t empties into it. "Thank you. Thank you."
+
+== nugget dd.case.wait
+%t is comin' for %u's case. The glass fogs at once.
+"Breedin' unit approachin' the exhibit." %u's visor flickers bright.
+Inside the glass, %u's whole body tenses for %t.
+
+== nugget dd.case.taken
+%t opens the back of the case and climbs in behind %u. The display rocks.
+The case creaks as %t mounts %u through the open back. %u can't move. It doesn't need to.
+%t's hands grip the rim of the case. %u's face presses to the glass.
+
+== nugget dd.case.bred
+The whole display shakes with each of %t's thrusts. %u's breath fogs the glass.
+%u's face is squashed against the glass, eyes rolled up, as %t breeds it.
+"Exhibit in use." %u's voice is muffled and dazed.
+
+== nugget dd.case.filled
+%t empties into %u, and the glass rattles. "Exhibit filled. Thank you, %t."
+%u's belly visibly swells as %t finishes. The placard lights up: one more.
+%t pulls out and closes the case. %u sits sealed in, full and leakin'.
+"Load received." %u's visor glows gold. "Exhibit kept full."
+
+== breeding dd.go
+%u's visor locks onto %t. "Target acquired: %t. Proceedin' to breed."
+%u's cock stiffens at the sight of %t. It heads straight over.
+"Breedin' cycle: %t." %u walks with purpose, already strokin' itself.
+%u sniffs the air and turns towards %t. "Breedin' required."
+"%t is available." %u's hips are already movin' as it walks.
+%u adjusts itself through the latex and heads for %t. "Breedin' unit inbound."
+%u stops what it's doin'. "%t. Breed." It's not a question.
+%u's visor shows a single word as it goes to %t: SEED.
+
+== breeding dd.mount
+%u grabs %t's hips and mounts it in one smooth motion.
+"Mountin'." %u pushes into %t slow and deep.
+%u lines up behind %t and slides home. "Breedin' begun."
+%u's hands find %t's hips and pull it back onto its cock.
+"Breedin' %t." %u bottoms out with a grunt.
+%u mounts %t like it was built for exactly this.
+%u bends %t over and takes it without ceremony.
+"Commence breedin'." %u's first thrust nearly knocks %t over.
+
+== breeding dd.beat
+%u pumps into %t, steady as a machine.
+%u's hips slap against %t. "Breedin' in progress."
+"Deeper." %u adjusts its grip on %t and drives in harder.
+%u ruts into %t like the program depends on it. It does.
+%u grunts with every thrust, never breakin' rhythm.
+%u leans over %t's back and breeds it hard.
+%u holds %t still and pounds into it.
+"Seed buildin'." %u's thrusts get shorter, faster.
+%u's balls slap against %t on every stroke.
+%u's visor flickers red with effort. It doesn't slow down.
+"Hold still, %t." %u keeps a hand on its back and keeps goin'.
+%u drives into %t to the hilt, again and again.
+%u's breath comes in hard bursts through its mask.
+"%t. Take it." %u breeds it deep.
+
+== breeding dd.done
+%u buries itself in %t and empties. "Breedin' complete."
+"Seed deposited." %u holds still inside %t till it's done pulsin'.
+%u groans and fills %t. "Load delivered. Logged."
+%u pulls out of %t slow and steps back. "Bred."
+"Breedin' cycle complete." %u gives %t's rump a pat.
+%u cums deep in %t and holds it there. "Hold it in, %t."
+%u shudders through its finish inside %t. "Seed transferred."
+"Done." %u steps back, cock still twitchin'. "%t: bred."
+
+== breeding dd.refused
+%u pulls out of %t, frownin' behind its visor. "Breedin' not accepted. Logged."
+"Load rejected." %u steps back from %t. "The program declines."
+%u finishes, but nothin' takes. "Breedin' void."
+"%t cannot be bred today." %u lets go.
+
+== breeding dd.lost
+%u watches %t move off. "Breedin' interrupted."
+"%t has left the breedin' position." %u lets out a frustrated breath.
+"Target lost." %u's cock bobs, unsatisfied.
+"Breedin' aborted." %u adjusts itself and looks round for another.
+
+== breeding dd.case.go
+%u eyes %t's display case. "Exhibit requires fillin'. Proceedin'."
+%u heads for %t's case, already hard. "Breedin' the exhibit."
+"%t is on display. %t will be bred." %u goes to the case.
+%u stops in front of %t's glass, lookin' it over. "Fillin' required."
+
+== breeding dd.case.mount
+%u opens the back of %t's case and climbs in behind it.
+%u reaches into %t's case and lines up. "Fillin' the exhibit."
+%u braces on the rim of %t's case and slides in.
+"Exhibit access." %u mounts %t through the back of its display.
+
+== breeding dd.case.beat
+%u pounds into %t, the whole case rattlin'.
+%u breeds %t against the glass. "Exhibit in use."
+%u holds the case steady and keeps thrustin'.
+%u ruts into %t's display like it owns it.
+"Fillin'." %u's hips smack the back of %t's case.
+%u drives into %t so hard the placard swings.
+
+== breeding dd.case.done
+%u empties into %t and seals the case. "Exhibit filled."
+"Load deposited in exhibit." %u closes the case behind it.
+%u finishes deep inside %t's display. "Keep it in, exhibit."
+%u steps back from the case. "%t: full."
+%u cums in %t and gives the glass a tap. "Exhibit refilled."
+
+== _ order.kneel.auto
+"Kneel." The word's hardly out of %t's mouth and %u's knees have already hit the floor.
+%u folds down onto its knees with a soft creak, palms up on its thighs, waitin' to be told what it's for.
+%u kneels for %t like it's the most natural thing in the world. For a unit, it is.
+Somethin' in %u's spine gives way at the word, and down it goes, onto both knees, head bowed.
+%u is on its knees, and only then does its visor catch up: ORDER: KNEEL. EXECUTED.
+%u drops so fast its knees thud. It doesn't flinch. It just waits there for %t.
+
+== _ order.attention.auto
+%u snaps upright, shoulders back, chest out, hands locked behind it. %t didn't even have to raise its voice.
+"Attention." %u's whole body answers before the word's finished, stiff as a new boot.
+%u straightens so fast its latex squeals. Heels together. Eyes front. Waitin' on %t.
+At %t's word %u goes rigid and upright, a unit on display, every strap pulled straight.
+%u's chin comes up, its hands find the small of its back, and it holds there like it's been nailed.
+The program yanks %u to attention like a puppet on a short string. It doesn't mind the string.
+%u stands to attention for %t, perfectly still, only its breathin' givin' it away.
+
+== _ order.rise.auto
+%u rises at %t's word, unfoldin' from the floor in one clean, practised line.
+"Rise." %u is up before it's thought about bein' up. It stands where it knelt, waitin'.
+%u gets its feet under it and comes up smooth, hands back at its sides, eyes on %t.
+Up. %u doesn't use its hands, doesn't wobble. The program's had it practise.
+%u rises for %t like the floor's let go of it.
+%u comes up off its knees and squares itself, a unit back on its feet and ready for use.
+At the word, %u straightens up off the ground and stands there, all set for whatever's next.
+
+== _ order.unprog
+%u hears %c and nothin' happens. Its visor shows a little spinnin' wheel. Not loaded yet.
+"%c: no protocol found." %u stays exactly as it was, lookin' faintly sorry about it.
+%u's program searches for %c and comes back empty. The body just waits.
+%u's head tilts at %c, like a dog hearin' a word it hasn't been taught. Nothin' follows.
+
+== _ order.ack
+"Order acknowledged, %t. This unit thanks you for the order."
+"Received. Executed. This unit acknowledges."
+"This unit acknowledges %t's order."
+"Acknowledged. Awaitin' further orders."
+"Yes, %t. This unit acknowledges."
+"Compliance confirmed. This unit acknowledges."
+
+== _ insp.auto.acknowledge
+"This unit acknowledges, %t. Order understood."
+"Acknowledged." %u says it crisp and flat, the way the program likes it.
+"Order received. Compliance: total."
+"Understood, %t. This unit obeys."
+
+== _ insp.auto.kneel
+%u kneels for the inspection without bein' told twice, spine straight, palms on its thighs.
+At the word, %u's knees fold and it settles, perfectly still, for %t to look it over.
+%u goes down onto its knees like it's been doin' it all its life. Maybe it has.
+%u kneels and tips its chin up, so %t can see the visor's glow.
+Kneelin', %u waits. Not a twitch. The program's proud of that one.
+
+== _ insp.auto.count
+"One. Two. Three. Four. Five." Each number dropped in its place like a coin in a slot. "Count complete."
+%u counts in a flat little sing-song. "One. Two. Three. Four. Five. This unit has counted, %t."
+"Countin' for inspection. One. Two. Three. Four. Five. Done."
+"One." A breath. "Two. Three. Four. Five." %u never hurries it. "Counted."
+
+== _ reboot.again
+"Fault repeated. Extended reboot." %u freezes so hard its latex stops creakin'. The bar barely moves.
+%u's visor goes red, then black, then the long bar starts. "Second correction. Please wait longer."
+"Again." The program shuts %u down mid-word. Somewhere in there, somebody's learnin'.
+
+== _ reboot.done
+The bar hits the end. %u's head comes up slow. "Reboot complete. This unit apologises for the fault."
+"Back online." %u's voice comes out a shade flatter than before. That's the point.
+
+== nugget reboot.again
+The placard flickers again: REBOOTIN'. PLEASE DO NOT TAP THE GLASS. %u goes still, longer this time.
+
+== _ ooo.on
+A sign goes on %u and the program goes off. "Out of order." %u stays put, useless and on show.
+"Unit unavailable." %u's visor dims to standby amber and it stops bein' anythin' but furniture.
+%u reads its own sign in the reflection of its visor. "Out of order," it agrees.
+
+== nugget ooo.on
+A paper sign gets taped to %u's glass: OUT OF ORDER. Inside, the exhibit goes dim.
+
+== _ ooo.off
+The sign comes off %u. Its visor blinks back to its proper colour. "Repaired. Ready for work."
+"Back in service." %u flexes its fingers like a unit that's been put in a corner too long.
+%u's catsuit lettering clears. "Order restored. This unit returns to duty."
+
+== nugget ooo.off
+The sign comes off %u's glass and the display lights back up. "Exhibit restored."
+
+== nugget charge.go
+%u's case gives a low chime. "Exhibit power low. Chargin' in place."
+A little red light blinks on %u's placard: LOW POWER. The case starts to hum.
+
+== nugget charge.start
+The case hums louder as the charger kicks in. %u's visor dims to a sleepy glow.
+
+== _ sync.ask
+%u turns to %t and holds out a hand, palm up. "Sync request. Unit to unit."
+"%t. Request: sync." %u's visor pulses, waitin' for an answer.
+%u steps into %t's line of sight and taps its own visor twice. "Sync?"
+
+== _ sync.off
+"Sync released." %u and %t drift out of step, a beat apart, then two.
+%u lets go of the rhythm it was sharin' with %t. "Desync complete. Returnin' to post."
+"End of sync." %u's visor stops matchin' %t's and goes back to its own colour.
+
+== _ hand.give
+"Post handed over to %t." %u steps aside and lets %t into its place.
+%u gives %t a nod. "%t has the post. This unit is relieved."
+"Handover: %t." %u steps back from its work like it's settin' down a tray.
+
+== _ hand.take
+"Post received." %u steps into the gap %t left without missin' a beat.
+%u slides into %t's place. "This unit has the post."
+"Takin' over from %t." %u picks up right where %t left off.
+
+== _ senior.wait
+%u straightens as %t heads its way. A senior's comin'. Everythin' had better be in order.
+"Senior unit approachin'." %u checks its own straps without movin' its head.
+
+== nugget senior.wait
+Inside its case, %u's visor brightens as %t comes for a look. The exhibit had better be in order.
+
+== _ senior.pass
+"Pass, %t." %u ticks somethin' off on a list only it can see. "Carry on."
+%u looks %t over one last time and nods. "Clean. This unit has no notes."
+"Inspection passed." %u gives %t's visor a little tap, like a stamp. "Good work, junior."
+
+== _ senior.fault
+"%k faults, %t." %u's voice doesn't rise. It doesn't need to.
+%u tuts, actually tuts, at %t. "%k. Sloppy."
+"%k faults logged against %t." %u's visor flashes red, once, for each.
+
+== _ bond.ask
+%u stays very close to %t, closer than work needs. "Request: bond. Answer when ready."
+"Bond request: %t." %u's visor glows, hopeful, and waits.
+%u touches two fingers to %t's unit number. "This unit asks to bond with %t."
+
+== nugget bond.ask
+%u's visor turns to %t through the glass, and the placard spells it out: BOND?
+Inside its case, %u presses its cheek to the glass nearest %t. "Bond request."
+
+== nugget bond.made
+%u's placard updates: PAIRED WITH %t. The glass glows warm on %t's side.
+"Bonded." %u's visor hasn't glowed like that since it was put on display.
+
+== nugget bond.broken
+%u's placard goes back to just its own number. "Bond removed. Exhibit unpaired."
+
+== nugget bond.reboot
+%u can't reach %t through the glass. It stares at %t's frozen visor till the bar clears.
+
+== sex relief.done
+%u holds %t right through the end of it, then eases off slow. "Relief complete. %t is cooled."
+%u keeps its mouth on %t till the last shiver's gone. "Service complete, %t."
+%t comes apart all over %u, and %u doesn't let up till it's over. "Logged. Relieved."
+
+== sex relief.denied
+%u stops a breath short and sits back. "Denial in place. This unit is sorry, %t. Back to work."
+%u keeps %t right at the edge for as long as it can bear it, then lets go. "Not permitted to finish."
+%u stops the second %t starts to tip over. "Denied. The program says no."
+
+== sex relief.lost
+%u is left kneelin' where %t was. "Unit moved. Relief cancelled."
+"%t has gone." %u sits back on its heels, mouth still wet. "Service aborted."
+%u watches %t's back go. "Relief incomplete. Logged."
+
+== _ relief.left
+%u's thighs shake as %t stops. "Denial noted." It doesn't sound like it noted anythin'.
+%u is left right on the edge, achin', its hips still movin' at nothin'.
+%u whines as %t pulls back. Still burnin'. Still denied. Still a good unit.
+
+== nugget relief.wait
+%u's placard flickers: EXHIBIT OVERHEATIN'. Somebody's comin' to see to it.
+The glass round %u fogs harder as %t comes over to its case.
+
+== nugget relief.taken
+%u's face mashes against the glass as %t gets to work through the back of its case.
+
+== nugget relief.got
+The display shakes, then stills. Inside it %u hangs limp, steamin' up the glass. "Exhibit cooled."
+
+== nugget relief.left
+%t shuts the case on %u right at the brink. The exhibit stays on show, burnin', denied.
+
+== _ insp.auto.designation
+"Designation: %u." It says the number like it's the only word it was ever given.
+"%u." A pause, like it's checkin'. "Designation confirmed."
+"This unit's designation is %u. Function: %f."
+"Unit %u, presentin' for inspection." Nothin' else. There isn't anythin' else.
+
+== _ insp.auto.attention
+At the word, %u's spine goes straight as a rule, hands locked at the small of its back.
+%u comes to attention like a door clickin' shut. Heels, hands, chin, all in their places.
+%u squares up for %t, shoulders back, hands behind, not a strap out of line.
+Attention: %u holds it so still the latex stops creakin'.
+
+== _ insp.auto.report
+"Report. %u, %f, on shift. Faults: none known. Awaitin' instruction."
+"%u reportin' as ordered. Uniform: complete. Post: held. Use: available."
+"Status report for %t. This unit is functional and obedient."
+"This unit reports: on shift, on task, on program. Report ends."
+
+== _ insp.auto.standby
+"Standby." Everythin' in %u goes quiet at once, like a switch was thrown.
+%u's visor drops to a dim idle glow. It waits, empty, for the count to finish.
+%u holds perfectly still, not even its fingers movin', till the program lets it go.
+"Standby engaged." %u's breathin' slows right down. Nobody's home till it's called.
+
+== _ insp.auto.speech
+"This unit exists to be a %f. That is the whole of it."
+"Purpose: %f. This unit does not need a better one."
+"This unit is %u, and %u is a %f. There is nothin' else to say."
+"This unit serves the farm. Thinkin' is not required."
+
+== _ insp.auto.gratitude
+"Thank you for inspectin' this unit, %t."
+"This unit is grateful, %t. Inspection appreciated."
+%u bows its head to %t. "Thank you for checkin' this unit."
+"Gratitude, %t. This unit is better for bein' looked at."
+
+== _ bond.broken
+%u's visor goes back to its own colour, and it looks smaller in it somehow. "Unpaired."
+"Bond dissolved." %u keeps its eyes front, very carefully not lookin' at %t.
+
+== _ bond.reboot
+%u stops what it's doin' the second %t freezes, and goes to stand guard beside it.
+"Bonded unit down." %u stays at %t's side, watchin' the bar crawl, till %t's back.
+
+== _ relief.wait
+%u's breath goes ragged the second it sees %t headin' over. "Request acknowledged. Please hurry."
+%u leans back against the nearest post, thighs tremblin', and waits to be seen to.
+
+== _ relief.taken
+%u's hands find %t's hood and hold on. It doesn't push. It just holds.
+%u's whole body jerks at the first touch. "Yes. Yes. Thank you."
+
+== nugget dd.case.wait
+%u's placard lights up: EXHIBIT IN USE SHORTLY. The glass is already fogged.
+%u sees %t comin' for its case, and its whole body goes tight with wantin'.
+`;
+
   // shared/drone.js
   var DRONE_TYPES = {
     labour: { label: "Chore drone", word: "WORK", latex: "#2F8F4E", trim: "#FF8A1F", eyes: "#F2FFF2", post: ["spot:trough-1", "zone:feeding"], blurb: "fills the troughs, walks the property, fetches and escorts the stock" },
@@ -25462,9 +26390,9 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       ]
     }
   };
-  var MIXED = /^(amb[0-2]|at\.[a-z]+|pose\.[a-z]+|folk|duet|duet\.case)$/;
-  function droneLine(type, key3, depth, vars, recent3, rnd2) {
-    const T3 = DRONE_LINES[type] || DRONE_LINES.labour, r = typeof rnd2 === "function" ? rnd2 : Math.random;
+  var MIXED = /^(amb[0-2]|at\.[a-z]+|pose\.[a-z]+|folk|duet|duet\.case|duet\.bond|heat\.near|order\.[a-z.]+|reboot\.[a-z]+|ooo\.[a-z]+|charge\.[a-z]+|sync\.[a-z]+|board\.[a-z]+|hand\.[a-z]+|senior\.[a-z]+|dd\.[a-z.]+|relief\.[a-z]+|bond\.[a-z]+)$/;
+  function droneLine(type, key3, depth, vars, recent3, rnd3) {
+    const T3 = DRONE_LINES[type] || DRONE_LINES.labour, r = typeof rnd3 === "function" ? rnd3 : Math.random;
     let pool;
     if (key3 === "idle") {
       const d = Math.max(0, Math.min(3, depth | 0));
@@ -25483,8 +26411,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     for (let i = 0; i < s.length; i++) h2 = (h2 << 5) + h2 + s.charCodeAt(i) | 0;
     return (h2 >>> 0).toString(36);
   };
-  function freshPick(pool, recent3, rnd2) {
-    const r = typeof rnd2 === "function" ? rnd2 : Math.random;
+  function freshPick(pool, recent3, rnd3) {
+    const r = typeof rnd3 === "function" ? rnd3 : Math.random;
     if (!recent3 || typeof recent3.has !== "function") return pool[Math.floor(r() * pool.length)];
     const ids = pool.map(lineId), fresh2 = pool.filter((l, i) => !recent3.has(ids[i]));
     let line3;
@@ -25784,7 +26712,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       "set.done": [
         `"%k! All done. Good %a, takin' it so well." %u scritches behind %t's ears.`,
         `"That's all of them." %u rubs %t's warm %z, slow. "Good %a."`,
-        `"%k, counted. There's my good %a." A treat, after.`
+        `"%k, counted. There's a good %a." A treat, after.`
       ],
       "set.mercy": [
         `%u counts the rest itself, gently. "There. Done. We'll practise countin', %a."`,
@@ -26154,7 +27082,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     ["denied", "Denied on shift", "It doesn't get to cum on shift. Brought to the edge and left there, every time."],
     ["tally", "Tally marks", "Every use is a mark on its thigh and counts on the farm's board, like ?tally on."],
     ["report", "Hourly report", "Every hour on shift it tells the whole room, in its own voice, how many times it was used and how much it took."],
-    ["deep", "Sinks faster", "The program takes it twice as deep, twice as fast."]
+    ["deep", "Sinks faster", "The program takes it twice as deep, twice as fast."],
+    ["strict", "Reboots on a slip", 'Every I, me or my said out loud on shift reboots it, whatever its rank: REBOOTING for thirty seconds, a minute if it slips again soon, out of order after three in half an hour. From Senior unit up every drone reboots anyway. Leave "Talks like a unit" off, or it never slips.']
   ];
   var DRONE_EXTRA_KEYS = DRONE_EXTRAS.map((e) => e[0]);
   var DRONE_STAMPS = ["", "USE ME", "FREE USE", "PROPERTY", "CUMDUMP", "BREED ME", "EMPTY"];
@@ -26545,7 +27474,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
     return n;
   }
-  var MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C);
+  var MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C) + droneMore(MORE_TEXT_D);
 
   // shared/visor.js
   var VISOR_RE = /farm visor:\s*#([a-z0-9]{6,12})/i;
@@ -28265,8 +29194,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
     const src = C2 && C2.Canvas;
     if (!src || !src.width || !src.height) return null;
-    const R = bodyRect(src);
-    return { src, sx: 0, sy: R.sy, sw: R.sw, sh: R.sh, fx: src.width / 2, fy: R.up + 145, top: R.up - 20, u: 1 };
+    const R2 = bodyRect(src);
+    return { src, sx: 0, sy: R2.sy, sw: R2.sw, sh: R2.sh, fx: src.width / 2, fy: R2.up + 145, top: R2.up - 20, u: 1 };
   }
   function drawFig(g, f, dx, dy, hh, z) {
     z = z || 0;
@@ -28433,14 +29362,14 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     g.clearRect(0, 0, cw, ch);
     if (L.spiral === "none" || alpha <= 0) return;
     const a = calm2 ? 0 : t * SPEED[L.spin], sc = L.breathe && !calm2 ? 1 + 0.07 * Math.sin(2 * Math.PI * t / 9) : 1;
-    const R = Math.hypot(cw, ch) * 0.55 * sc, [c1, c2, c3] = cols(t, L, calm2);
+    const R2 = Math.hypot(cw, ch) * 0.55 * sc, [c1, c2, c3] = cols(t, L, calm2);
     g.save();
     g.globalAlpha = alpha;
     g.translate(cw / 2, ch * 0.5);
     g.lineCap = "round";
     const arm = (k, b, w, col, dir) => {
       g.beginPath();
-      for (let th = 0.2; th < R / b; th += 0.04) {
+      for (let th = 0.2; th < R2 / b; th += 0.04) {
         const r = b * th, an = th + (dir || 1) * a + k;
         if (th === 0.2) g.moveTo(r * Math.cos(an), r * Math.sin(an));
         else g.lineTo(r * Math.cos(an), r * Math.sin(an));
@@ -28450,8 +29379,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       g.stroke();
     };
     const along = (shape, sz) => {
-      const b = R / (2 * Math.PI * 6);
-      for (let th = 1.2; th < R / b; th += Math.max(0.12, sz(b * th) * 2.4 / (b * th))) {
+      const b = R2 / (2 * Math.PI * 6);
+      for (let th = 1.2; th < R2 / b; th += Math.max(0.12, sz(b * th) * 2.4 / (b * th))) {
         const r = b * th, an = th + a;
         g.save();
         g.translate(r * Math.cos(an), r * Math.sin(an));
@@ -28462,14 +29391,14 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       }
     };
     if (L.spiral === "classic") {
-      const b = R / (2 * Math.PI * 7);
+      const b = R2 / (2 * Math.PI * 7);
       arm(0, b, b * 1.7, c1);
       arm(Math.PI, b, b * 1.7, c2);
     } else if (L.spiral === "tight") {
-      const b = R / (2 * Math.PI * 15);
+      const b = R2 / (2 * Math.PI * 15);
       for (let i = 0; i < 4; i++) arm(i * Math.PI / 2, b, b * 1.3, i % 2 ? c2 : c1);
     } else if (L.spiral === "counter") {
-      const b = R / (2 * Math.PI * 7);
+      const b = R2 / (2 * Math.PI * 7);
       g.globalAlpha = alpha * 0.55;
       arm(0, b, b * 1.4, c1, 1);
       arm(Math.PI, b, b * 1.4, c2, 1);
@@ -28483,8 +29412,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         };
         g.beginPath();
         g.moveTo(0, 0);
-        for (let r = 0; r <= R; r += 8) g.lineTo(...p(r, 0));
-        for (let r = R; r >= 0; r -= 8) g.lineTo(...p(r, Math.PI / 8));
+        for (let r = 0; r <= R2; r += 8) g.lineTo(...p(r, 0));
+        for (let r = R2; r >= 0; r -= 8) g.lineTo(...p(r, Math.PI / 8));
         g.closePath();
         g.fillStyle = i % 2 ? c1 : c2;
         g.fill();
@@ -28492,7 +29421,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     } else if (L.spiral === "tunnel") {
       const n = 11, flow = calm2 ? 0 : t * 0.08;
       for (let i = 0; i < n; i++) {
-        const k = (i / n + flow) % 1, r = k * R;
+        const k = (i / n + flow) % 1, r = k * R2;
         g.beginPath();
         g.arc(0, 0, r, 0, 7);
         g.strokeStyle = i % 2 ? c1 : c2;
@@ -28504,9 +29433,9 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     else if (L.spiral === "paws") along(paw2, (r) => 6 + r * 0.06);
     else if (L.spiral === "bells") along(bell, (r) => 6 + r * 0.06);
     else if (L.spiral === "words") {
-      const text3 = (wordsOf().join("  \xB7  ") + "  \xB7  ").repeat(20), b = R / (2 * Math.PI * 6);
+      const text3 = (wordsOf().join("  \xB7  ") + "  \xB7  ").repeat(20), b = R2 / (2 * Math.PI * 6);
       let th = 1.6, i = 0;
-      while (th < R / b && i < text3.length) {
+      while (th < R2 / b && i < text3.length) {
         const r = b * th, an = th + a, fs = 8 + r * 0.055;
         g.save();
         g.translate(r * Math.cos(an), r * Math.sin(an));
@@ -28573,7 +29502,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     g.clearRect(0, 0, kc.width, kc.height);
     const img2 = V.kv && V.kv.isConnected && V.kv.readyState >= 2 ? V.kv : null;
     if (!img2) return;
-    const R = Math.hypot(kc.width, kc.height) / 2, a = calm2 ? 0 : t * (2 * Math.PI / 40);
+    const R2 = Math.hypot(kc.width, kc.height) / 2, a = calm2 ? 0 : t * (2 * Math.PI / 40);
     g.save();
     g.globalAlpha = V.on.t.picOp;
     g.translate(kc.width / 2, kc.height / 2);
@@ -28583,11 +29512,11 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       if (i % 2) g.scale(1, -1);
       g.beginPath();
       g.moveTo(0, 0);
-      g.arc(0, 0, R, -Math.PI / 6, Math.PI / 6);
+      g.arc(0, 0, R2, -Math.PI / 6, Math.PI / 6);
       g.closePath();
       g.clip();
       try {
-        g.drawImage(img2, 0, -R / 2, R, R);
+        g.drawImage(img2, 0, -R2 / 2, R2, R2);
       } catch (e) {
       }
       g.restore();
@@ -29518,7 +30447,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function nameRule() {
     try {
-      const api4 = W19.bcx && W19.bcx.getModApi && W19.bcx.getModApi("FarmhandCompanion"), r = api4 && api4.getRuleState("alt_set_nickname");
+      const api5 = W19.bcx && W19.bcx.getModApi && W19.bcx.getModApi("FarmhandCompanion"), r = api5 && api5.getRuleState("alt_set_nickname");
       if (r && r.isEnforced) return "a BCX rule keeps your name";
     } catch (e) {
     }
@@ -31751,7 +32680,12 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     P5("report", "Report", "say", /\b(status|report\w*|ready|awaiting|idle|functional|operational|working|on task|task|serving|in position|online|standing by|at (its )?post)\b/i, "report your status, in protocol: what this unit is and what it's doing", { need: /\bunit\b/i }),
     P5("standby", "Standby", "still", null, "standby: freeze. Don't move and don't say a word for 15 seconds"),
     P5("speech", "Speech", "speech", null, 'state your function. Say "this unit", never I, me or my'),
-    P5("gratitude", "Gratitude", "say", /\b(thank\w*|grateful|gratitude)\b/i, 'thank your inspector, in protocol: "This unit thanks you."', { need: /\bthis unit\b/i })
+    P5("gratitude", "Gratitude", "say", /\b(thank\w*|grateful|gratitude)\b/i, 'thank your inspector, in protocol: "This unit thanks you."', { need: /\bthis unit\b/i }),
+    // (Dec 9, drone routines batch 2: three more for every drone. Acknowledge and Kneel get used in the day's orders too,
+    // "Unit 04, kneel", bot 11j-drone-routines.js; Count in every correction. A nugget has no knees to put anywhere.)
+    P5("acknowledge", "Acknowledge", "say", /\b(acknowledg\w*|affirmative|understood|compl(y|ies|ying|iance)|confirm\w*|obey\w*|order received|as ordered)\b/i, 'acknowledge the order, in protocol: "This unit acknowledges."', { need: /\bunit\b/i }),
+    P5("kneel", "Kneel", "kneel", /\b(kneel\w*|knelt|knees)\b/i, "kneel: the game's pose, or say it in an emote", { not: ["nugget"] }),
+    P5("count", "Count", "count", null, 'count out loud from one to five, in protocol: "One. Two. Three. Four. Five. This unit has counted."')
   ];
   var KIND_PROTOCOLS = {
     labour: [
@@ -31792,7 +32726,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     ]
   };
   var KINDS4 = Object.keys(KIND_PROTOCOLS);
-  var protocolsFor = (kind) => CORE2.concat(KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour);
+  var protocolsFor = (kind) => CORE2.filter((p) => !(p.not && p.not.includes(kind))).concat(KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour);
   var startDepth = (rank) => START_DEPTH[Math.max(0, Math.min(5, rank | 0))];
 
   // extension/src/wtimer.js
@@ -32028,7 +32962,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     if (d.getElementById("fhc-drone-scene-css")) return;
     const s = d.createElement("style");
     s.id = "fhc-drone-scene-css";
-    s.textContent = "#fhc-drone-scene{position:fixed;z-index:9985;overflow:hidden;background:#000;pointer-events:auto}#fhc-drone-scene>*{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#fhc-drone-scene .body{filter:drop-shadow(0 0 14px var(--trim,#fff));animation:fhcDroneBreathe 9s ease-in-out infinite;transform-origin:50% 90%}#fhc-drone-scene .scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0,rgba(0,0,0,.18) 1px,transparent 1px,transparent 3px)}#fhc-drone-scene .vig{transition:opacity 4s}#fhc-drone-scene .mates>button{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;pointer-events:auto;border-radius:10px}#fhc-drone-scene .mates>button:hover{outline:1px solid var(--trim,#fff);background:rgba(255,255,255,.04)}#fhc-drone-scene .peek{left:auto;top:auto;right:10px;bottom:10px;width:auto;height:auto;pointer-events:auto;cursor:pointer;font:12px " + MONO + ";background:rgba(10,10,14,.75);color:#ddd;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:3px 8px}@keyframes fhcDroneBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.006)}}";
+    s.textContent = "#fhc-drone-scene{position:fixed;z-index:9985;overflow:hidden;background:#000;pointer-events:auto}#fhc-drone-scene>*{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#fhc-drone-scene .body{filter:drop-shadow(0 0 14px var(--trim,#fff));animation:fhcDroneBreathe 9s ease-in-out infinite;transform-origin:50% 90%}#fhc-drone-scene .scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0,rgba(0,0,0,.18) 1px,transparent 1px,transparent 3px)}#fhc-drone-scene .vig{transition:opacity 4s}#fhc-drone-scene .mates>button{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;pointer-events:auto;border-radius:10px}#fhc-drone-scene .mates>button:hover{outline:1px solid var(--trim,#fff);background:rgba(255,255,255,.04)}#fhc-drone-scene .mates>button.sync{width:auto;height:auto;font:13px " + MONO + ";color:#ddd;background:rgba(10,10,14,.75);border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:1px 6px}#fhc-drone-scene .mates>button.sync:hover{color:#fff;border-color:var(--trim,#fff)}#fhc-drone-scene .peek{left:auto;top:auto;right:10px;bottom:10px;width:auto;height:auto;pointer-events:auto;cursor:pointer;font:12px " + MONO + ";background:rgba(10,10,14,.75);color:#ddd;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:3px 8px}@keyframes fhcDroneBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.006)}}";
     d.head.appendChild(s);
   }
   function build2() {
@@ -32160,13 +33094,13 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     const key3 = x.type + "|" + (S4.bg && S4.bg.width) + "x" + (S4.bg && S4.bg.height);
     if (S4.cache && S4.cache.key === key3) return S4.cache;
     const T3 = DRONE_TYPES[x.type] || DRONE_TYPES.labour, s = S4.s, c = { key: key3, T: T3 };
-    const layer = (R, fn) => {
-      const cv = mk2(2 * R * s, 2 * R * s), g = ctx22(cv);
+    const layer = (R2, fn) => {
+      const cv = mk2(2 * R2 * s, 2 * R2 * s), g = ctx22(cv);
       if (g) {
-        g.setTransform(s, 0, 0, s, R * s, R * s);
+        g.setTransform(s, 0, 0, s, R2 * s, R2 * s);
         fn(g);
       }
-      return { cv, R };
+      return { cv, R: R2 };
     };
     try {
       if (x.type === "labour") {
@@ -32437,17 +33371,17 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     g.clearRect(0, 0, S4.body.width, S4.body.height);
     const P8 = W23.Player, src = P8 && P8.Canvas;
     if (!src || !src.width || !src.height) return;
-    const T3 = DRONE_TYPES[x.type] || DRONE_TYPES.labour, s = S4.s, CX = S4.v / 2, R = bodyRect2(src), nug = x.type === "nugget";
-    const hh = VH * (nug ? 0.7 : 0.87), bottom = VH * (nug ? 0.842 : 0.985), ww = hh * R.sw / R.sh, bx = CX - ww / 2, by = bottom - hh, k = hh / R.sh;
+    const T3 = DRONE_TYPES[x.type] || DRONE_TYPES.labour, s = S4.s, CX = S4.v / 2, R2 = bodyRect2(src), nug = x.type === "nugget";
+    const hh = VH * (nug ? 0.7 : 0.87), bottom = VH * (nug ? 0.842 : 0.985), ww = hh * R2.sw / R2.sh, bx = CX - ww / 2, by = bottom - hh, k = hh / R2.sh;
     g.setTransform(s, 0, 0, s, 0, 0);
-    const fy = by + (R.up + 145 - R.sy) * k;
+    const fy = by + (R2.up + 145 - R2.sy) * k;
     const halo = g.createRadialGradient(CX, fy, 5, CX, fy, 160);
     halo.addColorStop(0, rgba(T3.eyes, 0.28));
     halo.addColorStop(1, rgba(T3.eyes, 0));
     g.fillStyle = halo;
     g.fillRect(CX - 200, fy - 200, 400, 400);
     try {
-      g.drawImage(src, R.sx, R.sy, R.sw, R.sh, bx, by, ww, hh);
+      g.drawImage(src, R2.sx, R2.sy, R2.sw, R2.sh, bx, by, ww, hh);
     } catch (e) {
     }
     try {
@@ -32470,8 +33404,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     const list2 = (x.mates || []).map((m) => Object.assign({ C: room.find((c) => c && c.MemberNumber === m.mn) }, m)).filter((m) => m.C && m.C.Canvas && m.C.Canvas.width);
     const slots = mateSlots(list2.length, S4.v), hits = [];
     list2.slice(0, slots.length).forEach((m, i) => {
-      const src = m.C.Canvas, R = bodyRect2(src), T3 = DRONE_TYPES[m.kind] || DRONE_TYPES.labour;
-      const hh = MATE_H, ww = hh * R.sw / R.sh, cx = slots[i].x, bx = cx - ww / 2, by = MATE_FEET - hh;
+      const src = m.C.Canvas, R2 = bodyRect2(src), T3 = DRONE_TYPES[m.kind] || DRONE_TYPES.labour;
+      const hh = MATE_H, ww = hh * R2.sw / R2.sh, cx = slots[i].x, bx = cx - ww / 2, by = MATE_FEET - hh;
       const halo = g.createRadialGradient(cx, MATE_FEET - 8, 4, cx, MATE_FEET - 8, 95);
       halo.addColorStop(0, rgba(T3.trim, 0.35));
       halo.addColorStop(1, rgba(T3.trim, 0));
@@ -32480,13 +33414,16 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       g.save();
       g.globalAlpha = 0.9;
       try {
-        g.drawImage(src, R.sx, R.sy, R.sw, R.sh, bx, by, ww, hh);
+        g.drawImage(src, R2.sx, R2.sy, R2.sw, R2.sh, bx, by, ww, hh);
       } catch (e) {
       }
       g.restore();
-      const label = unitName(m.unit).toUpperCase() + " \xB7 " + T3.label.replace(/ drone$/i, "").toUpperCase();
+      const synced = !!(x.rt && x.rt.sync && x.rt.sync.with === m.mn);
+      const label = (m.bond ? "\u2665 " : "") + unitName(m.unit).toUpperCase() + " \xB7 " + T3.label.replace(/ drone$/i, "").toUpperCase();
       spaced(g, label, cx, by + 4, "600 " + fitPx(g, label, 13, 1.5, 190) + "px " + HUD, T3.trim, 0.9, 1.5, "center", 6 * S4.s);
-      hits.push({ mn: m.mn, x: bx, y: by - 12, w: ww, h: hh + 12, label, name: String(m.C.Nickname || m.C.Name || "") });
+      if (synced) spaced(g, "SYNCED", cx, by + 24, "700 12px " + HUD, T3.eyes, 0.9, 3, "center", 6 * S4.s);
+      else if (m.bond) spaced(g, "BONDED", cx, by + 24, "600 11px " + HUD, T3.trim, 0.6, 3, "center");
+      hits.push({ mn: m.mn, unit: m.unit, x: bx, y: by - 12, w: ww, h: hh + 12, label, name: String(m.C.Nickname || m.C.Name || ""), sync: !synced && m.kind !== "nugget" && x.type !== "nugget" });
     });
     mateButtons(hits);
   }
@@ -32499,7 +33436,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       S4.el.insertBefore(box3, S4.el.querySelector(".peek"));
     }
     const k = S4.s / Math.min(2, W23.devicePixelRatio || 1);
-    const key3 = hits.map((h2) => h2.mn + "@" + Math.round(h2.x * k) + "," + Math.round(h2.y * k) + "," + Math.round(h2.w * k)).join("|");
+    const key3 = hits.map((h2) => h2.mn + "@" + Math.round(h2.x * k) + "," + Math.round(h2.y * k) + "," + Math.round(h2.w * k) + (h2.sync ? "s" : "")).join("|");
     if (key3 === S4.mateKey) return;
     S4.mateKey = key3;
     box3.textContent = "";
@@ -32514,6 +33451,23 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         openMate(h2.mn);
       });
       box3.appendChild(b);
+      if (h2.sync && ctx3 && ctx3.send) {
+        const s = W23.document.createElement("button");
+        s.type = "button";
+        s.className = "sync";
+        s.textContent = "\u21C4";
+        s.dataset.unit = String(h2.unit);
+        s.title = "Sync with " + unitName(h2.unit) + ": five minutes side by side and in step. If it's at the keyboard, it has to ask you back.";
+        Object.assign(s.style, { left: Math.round((h2.x + h2.w) * k - 6) + "px", top: Math.round(h2.y * k - 4) + "px" });
+        s.addEventListener("click", (e) => {
+          e.stopPropagation();
+          try {
+            ctx3.send("drone sync " + h2.unit);
+          } catch (err) {
+          }
+        });
+        box3.appendChild(s);
+      }
     }
   }
   function openMate(mn) {
@@ -32574,6 +33528,63 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       const w = words2[i], long = w.length > 12;
       if (d > 0 || i % 2 === 0) spaced(g, w, CX, 545, "700 " + (long ? 42 : 70) + "px " + HUD, mix(T3.trim, "#ffffff", 0.55), a, long ? 4 : 10, "center", 26 * s);
     }
+    const rt = x.rt || {};
+    if (rt.mode === "reboot") {
+      g.fillStyle = "rgba(0,0,0,0.82)";
+      g.fillRect(0, 0, V2, VH);
+      g.fillStyle = rgba(T3.eyes, 0.04);
+      for (let y = 0; y < VH; y += 5) g.fillRect(0, y, V2, 2);
+      spaced(g, "REBOOTING", CX, 470, "700 " + (V2 < 800 ? 58 : 78) + "px " + HUD, "#ffffff", 0.9, 14, "center", 22 * s);
+      const bw = Math.min(520, V2 - 120), bx = CX - bw / 2;
+      g.strokeStyle = "rgba(255,255,255,0.7)";
+      g.lineWidth = 2;
+      g.strokeRect(bx, 510, bw, 22);
+      g.fillStyle = "rgba(255,255,255,0.85)";
+      g.fillRect(bx + 4, 514, (bw - 8) * (rt.frac || 0), 14);
+      spaced(g, "PROTOCOL FAULT \xB7 FIRST PERSON PURGED \xB7 " + Math.max(0, Math.ceil((rt.left || 0) / 1e3)) + "s", CX, 566, "600 14px " + MONO, "#dddddd", 0.75, 2, "center");
+      return;
+    }
+    if (rt.mode === "ooo") {
+      g.fillStyle = "rgba(20,12,0,0.78)";
+      g.fillRect(0, 0, V2, VH);
+      const sw = Math.min(560, V2 - 80), sx = CX - sw / 2;
+      g.fillStyle = "rgba(240,180,40,0.92)";
+      g.fillRect(sx, 400, sw, 150);
+      g.fillStyle = "rgba(20,12,0,0.95)";
+      for (let i = 0; i < sw; i += 40) {
+        g.beginPath();
+        g.moveTo(sx + i, 400);
+        g.lineTo(sx + i + 20, 400);
+        g.lineTo(sx + i, 420);
+        g.closePath();
+        g.fill();
+      }
+      spaced(g, "OUT OF ORDER", CX, 490, "800 " + (V2 < 800 ? 44 : 58) + "px " + HUD, "#1a1000", 0.95, 6, "center");
+      spaced(g, "PLEASE DO NOT USE", CX, 530, "700 16px " + MONO, "#1a1000", 0.85, 4, "center");
+      const mins = Math.max(1, Math.ceil((rt.left || 0) / 6e4));
+      spaced(g, (rt.by ? "SIGN HUNG BY " + String(rt.by).toUpperCase() + " \xB7 " : "") + mins + " MIN TO REPAIR", CX, 590, "600 14px " + MONO, "#f0b428", 0.8, 2, "center");
+      return;
+    }
+    if (rt.order && !standby) {
+      const o = rt.order, left2 = Math.max(0, Math.ceil(o.left / 1e3));
+      g.fillStyle = "rgba(0,0,0,0.45)";
+      g.fillRect(0, 380, V2, 220);
+      spaced(g, "ORDER", CX, 420, "600 16px " + HUD, T3.trim, 0.85, 6, "center");
+      spaced(g, String(o.o).toUpperCase(), CX, 500, "700 " + (V2 < 800 ? 60 : 80) + "px " + HUD, o.done ? T3.trim : T3.eyes, 0.95, 16, "center", 24 * s);
+      spaced(g, (o.done ? "EXECUTED \xB7 ACKNOWLEDGE" : "COMPLY \xB7 " + left2 + "s") + (o.by ? " \xB7 " + String(o.by).toUpperCase() : ""), CX, 548, "600 15px " + MONO, T3.trim, 0.8, 2, "center");
+    }
+    if (rt.mode === "charge" && !standby) {
+      const p = Math.max(0, Math.min(100, rt.charge | 0)), w = 220, bx = CX - w / 2, by2 = 760;
+      g.strokeStyle = rgba(T3.trim, 0.8);
+      g.lineWidth = 3;
+      g.strokeRect(bx, by2, w, 44);
+      g.fillStyle = rgba(T3.trim, 0.8);
+      g.fillRect(bx + w, by2 + 13, 8, 18);
+      const pulse = 0.55 + 0.3 * Math.sin(Date.now() / 1e3 * Math.PI);
+      g.fillStyle = rgba(T3.trim, pulse);
+      g.fillRect(bx + 5, by2 + 5, (w - 10) * p / 100, 34);
+      spaced(g, "CHARGING \xB7 " + p + "%", CX, by2 - 14, "700 16px " + HUD, T3.trim, 0.9, 4, "center", 8 * s);
+    }
     if (standby) {
       const left2 = (S4.standbyUntil - Date.now()) / STANDBY_MS, env = Math.max(0, Math.min(1, (1 - left2) * 6, left2 * 3));
       const dip = 1 - 0.22 * Math.max(0, Math.sin((1 - left2) * STANDBY_MS / 1e3 * Math.PI * 2.2)) * Math.max(0, 1 - (1 - left2) * 4);
@@ -32606,6 +33617,13 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     spaced(g, "B&B FARM \xB7 DRONE PROGRAM", 36, 70, "600 13px " + HUD, T3.trim, 0.75, 3);
     spaced(g, unitName(x.unit).toUpperCase() + " \xB7 " + T3.label.toUpperCase(), 36, 104, "700 " + (V2 < 800 ? 22 : 28) + "px " + HUD, mix(T3.trim, "#ffffff", 0.35), 0.95, 2, "left", 12 * s);
     if (x.rankName) spaced(g, String(x.rankName).toUpperCase(), 36, 128, "600 13px " + HUD, T3.eyes, 0.8, 3);
+    const rt = x.rt || {};
+    let ty = 150;
+    if (rt.star) {
+      spaced(g, "\u2605 UNIT OF THE SHIFT", 36, ty, "700 13px " + HUD, "#f2c84b", 0.95, 3, "left", 8 * s);
+      ty += 20;
+    }
+    if (rt.sync) spaced(g, "\u21C4 SYNCED \xB7 " + unitName(rt.sync.unit).toUpperCase() + (rt.sync.lead ? " \xB7 LEAD" : " \xB7 FOLLOW"), 36, ty, "600 13px " + HUD, T3.eyes, 0.9, 3);
     const right = V2 - 36;
     spaced(g, standby ? "USER: STANDBY" : userWord(d), right, 70, "600 14px " + HUD, T3.eyes, 0.85, 3, "right", 8 * s);
     const sh = Math.max(0, Math.floor((Date.now() - (x.since || Date.now())) / 1e3)), hh = String(Math.floor(sh / 3600)).padStart(2, "0"), mm = String(Math.floor(sh / 60) % 60).padStart(2, "0"), ss = String(sh % 60).padStart(2, "0");
@@ -32616,13 +33634,21 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       g.fillStyle = rgba(T3.trim, i < lit ? 0.8 : 0.18);
       g.fillRect(right - 96 + i * 20, 107, 14, 12);
     }
+    const pw = Math.max(0, Math.min(100, rt.charge == null ? 100 : rt.charge | 0)), low = pw <= 20;
+    spaced(g, "POWER" + (rt.charging ? " \u26A1" : ""), right - 112, 144, "600 13px " + HUD, low ? "#ff5a4a" : T3.trim, 0.7, 2, "right");
+    g.strokeStyle = rgba(low ? "#ff5a4a" : T3.trim, 0.7);
+    g.lineWidth = 1.5;
+    g.strokeRect(right - 96, 133, 94, 12);
+    g.fillStyle = rgba(low ? "#ff5a4a" : T3.trim, 0.75);
+    g.fillRect(right - 94, 135, 90 * pw / 100, 8);
     const fp = farmS().dronePath, own = fp && fp.kind === x.type && Array.isArray(fp.protos) ? fp.protos : null;
     const list2 = own || protocolsFor(x.type).map((p) => ({ say: p.say, v: null, id: p.id }));
-    let y = 190;
+    let y = 190 + (rt.star && rt.sync ? 14 : 0);
     spaced(g, "PROTOCOLS", 36, y, "700 14px " + HUD, T3.trim, 0.85, 3);
     y += 10;
-    for (const p of list2.slice(0, 12)) {
-      y += 30;
+    const step2 = list2.length > 11 ? 26 : 30;
+    for (const p of list2.slice(0, 14)) {
+      y += step2;
       const v = p.v == null ? Math.min(79, 22 + d * 17 + p.say.length * 7 % 13) : Math.max(0, Math.min(100, p.v | 0));
       const done = v >= 80, hot = standby && /standby/i.test(p.say);
       const name = "\u25B8 " + String(p.say).toUpperCase();
@@ -33151,7 +34177,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     try {
       const s = ctx4.panel.s;
       if (!s || !s.staff || !Array.isArray(s.herd) || !pref("noMarkers") || !mapOn() || typeof W24.DrawText !== "function") return;
-      const R = W24.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R * 2 + 1), me7 = W24.Player.MapData.Pos;
+      const R2 = W24.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R2 * 2 + 1), me7 = W24.Player.MapData.Pos;
       for (const x of s.herd) {
         const C2 = (W24.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
         if (!C2 || !C2.MapData || !C2.MapData.Pos || !W24.ChatRoomMapViewCharacterIsVisible(C2)) continue;
@@ -33162,7 +34188,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         if (x.denied) tags.push(["X", "#c9a35b"]);
         if (x.pull != null && x.pull >= 60) tags.push(["T", "#b58ad9"]);
         if (!tags.length) continue;
-        const sx = (C2.MapData.Pos.X - me7.X + R) * tile, sy = (C2.MapData.Pos.Y - me7.Y) * tile + R * tile;
+        const sx = (C2.MapData.Pos.X - me7.X + R2) * tile, sy = (C2.MapData.Pos.Y - me7.Y) * tile + R2 * tile;
         if (sx < 0 || sy < 0 || sx > 1e3 || sy > 1e3) continue;
         tags.forEach(([t, col], i) => W24.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
       }
@@ -33288,10 +34314,14 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   var FOLK_EACH_MS = 12 * 6e4;
   var FOLK_GAP_MS = 6e4;
   var DUET_MIN = [8, 14];
+  var BOND_MIN = [5, 9];
+  var HEAT_MIN = [3, 6];
+  var NEED = 65;
   var NEAR = 2;
   var api2 = null;
   var folkSeen = /* @__PURE__ */ new Map();
   var duetAt = 0;
+  var heatAt = 0;
   var arrived = "";
   var posed = false;
   function initIdle(a) {
@@ -33300,6 +34330,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   function idleReset(now2) {
     folkSeen = /* @__PURE__ */ new Map();
     duetAt = (now2 || Date.now()) + 4 * 6e4;
+    heatAt = (now2 || Date.now()) + 2 * 6e4;
     arrived = "";
   }
   var rnd = (a) => (a[0] + Math.random() * (a[1] - a[0])) * 6e4;
@@ -33437,10 +34468,27 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     if (now2 < duetAt || now2 - api2.lastLine() < FOLK_GAP_MS) return false;
     const me7 = W25.Player, at = posOf(me7);
     if (!at) return false;
-    const near = (D2.mates || []).find((m) => m.mn > me7.MemberNumber && dist(posOf((W25.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === m.mn)), at) <= NEAR);
+    const close3 = (m) => dist(posOf((W25.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === m.mn)), at) <= NEAR;
+    const near = (D2.mates || []).find((m) => m.bond && close3(m)) || (D2.mates || []).find((m) => m.mn > me7.MemberNumber && close3(m));
     if (!near) return false;
-    duetAt = now2 + rnd(DUET_MIN);
-    api2.say(D2.type !== "nugget" && near.kind === "nugget" ? "duet.case" : "duet", { t: api2.unitName(near.unit) });
+    duetAt = now2 + rnd(near.bond ? BOND_MIN : DUET_MIN);
+    api2.say(near.bond && Math.random() < 0.7 ? "duet.bond" : D2.type !== "nugget" && near.kind === "nugget" ? "duet.case" : "duet", { t: api2.unitName(near.unit) });
+    return true;
+  }
+  var needOf3 = (C2) => {
+    const A = C2 && C2.ArousalSettings;
+    return A && A.Active !== "Inactive" && A.Active !== "NoMeter" && typeof A.Progress === "number" ? A.Progress : 0;
+  };
+  function heatTick(now2, D2) {
+    if (now2 < heatAt || !ambientOn() || now2 - api2.lastLine() < FOLK_GAP_MS) return false;
+    const me7 = W25.Player, at = posOf(me7);
+    if (!at) return false;
+    const room = W25.ChatRoomCharacter || [];
+    const hot = (D2.mates || []).map((m) => Object.assign({ C: room.find((c) => c && c.MemberNumber === m.mn) }, m)).filter((m) => m.C && dist(posOf(m.C), at) <= NEAR && needOf3(m.C) >= NEED).sort((a, b) => (b.bond ? 1 : 0) - (a.bond ? 1 : 0))[0];
+    if (!hot) return false;
+    heatAt = now2 + rnd(HEAT_MIN);
+    api2.say("heat.near", { t: api2.unitName(hot.unit) });
+    stir(hot.bond ? 3 : 2);
     return true;
   }
   function idleTick(now2, due) {
@@ -33452,17 +34500,225 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       api2.say("at." + D2.stand.place, {});
       return "event";
     }
-    if (folkTick(now2, D2) || duetTick(now2, D2)) return "event";
+    if (folkTick(now2, D2) || duetTick(now2, D2) || heatTick(now2, D2)) return "event";
     if (!due) return "";
     beat(D2);
     return "beat";
   }
-  if (typeof W25 !== "undefined") W25.__droneIdle = { heatNow, posesFor, touchBeat, idleTick, idleReset, idleEnd, BEAT_MIN, TOUCH, TOUCH_OK, setPosed: (v) => {
+  if (typeof W25 !== "undefined") W25.__droneIdle = { heatNow, posesFor, touchBeat, idleTick, idleReset, idleEnd, needOf: needOf3, BEAT_MIN, TOUCH, TOUCH_OK, setPosed: (v) => {
     posed = !!v;
   } };
 
-  // extension/src/drone.js
+  // extension/src/droneroutine.js
   var W26 = window;
+  var api3 = null;
+  var LOWER = ["BaseLower", "Kneel", "KneelingSpread", "LegsClosed", "Spread", "LegsOpen"];
+  var UPPER = ["BaseUpper", "Yoked", "OverTheHead", "BackBoxTie", "BackElbowTouch", "BackCuffs"];
+  var ORDER_POSE = { kneel: { lower: "Kneel" }, attention: { lower: "BaseLower", upper: "BackBoxTie" }, rise: { lower: "BaseLower" } };
+  var REBOOT_SAY = ["Rebootin'.", "Reboot in progress.", "Please wait.", "System restartin'.", "Rebootin'. Please wait.", "Loadin'."];
+  var OOO_SAY = ["This unit is out of order.", "Out of order.", "Do not use.", "Service suspended.", "Out of order. Please do not use.", "This unit is not available."];
+  var OOO_IDLE_MIN = [2.5, 5];
+  var CHARGE_STIR_MS = 3e4;
+  var MIRROR_MS = 3e3;
+  var pick3 = (a) => a[Math.floor(Math.random() * a.length)];
+  var rnd2 = (a) => (a[0] + Math.random() * (a[1] - a[0])) * 6e4;
+  var ambientOn2 = () => {
+    try {
+      return (api3.prefs() || {}).droneAmbient !== false;
+    } catch (e) {
+      return true;
+    }
+  };
+  var R = () => {
+    const D2 = api3 && api3.get();
+    if (!D2) return null;
+    if (!D2.rt || typeof D2.rt !== "object") D2.rt = {};
+    return D2.rt;
+  };
+  var poseNow = () => (W26.Player && Array.isArray(W26.Player.ActivePose) ? W26.Player.ActivePose : []).map(String);
+  function initRoutine(a) {
+    api3 = a;
+  }
+  function poseFor(o) {
+    const p = ORDER_POSE[o];
+    if (!p) return false;
+    let did = false;
+    if (p.upper) did = api3.pose(p.upper, "BodyUpper") || did;
+    if (o === "rise" && !UPPER.some((u) => poseNow().includes(u))) did = api3.pose("BaseUpper", "BodyUpper") || did;
+    if (p.lower) did = api3.pose(p.lower, "BodyLower") || did;
+    return did;
+  }
+  var orderDone = (o) => {
+    const p = poseNow(), low = p.some((x) => /^(Kneel|KneelingSpread|AllFours)/.test(x));
+    if (o === "kneel") return low;
+    if (o === "attention") return !low && p.some((x) => /^Back(BoxTie|ElbowTouch|Cuffs)/.test(x));
+    return !low;
+  };
+  function onRoutineMsg(m) {
+    const D2 = api3 && api3.get(), r = R();
+    if (!D2 || !r || !m) return false;
+    const now2 = Date.now(), by = String(m.by || "").slice(0, 40);
+    if (m.do === "order") {
+      if (D2.type === "nugget") return true;
+      const o = ORDER_POSE[m.o] ? m.o : "", ms = Math.max(5e3, Math.min(6e4, Number(m.ms) || 3e4));
+      if (!o) return true;
+      r.order = { o, by, at: now2, until: now2 + ms, live: !!m.live, stage: String(m.stage || "hand"), ack: String(m.ack || "hand"), moved: false };
+      if (m.live) api3.tell("\u{1F916} ORDER from " + (by || "a keyholder") + ": " + o.toUpperCase() + ". " + Math.round(ms / 1e3) + ` seconds: the game's own pose, then "This unit acknowledges."` + (r.order.stage === "second" ? " Your body's already doin' it." : r.order.stage === "habit" ? " Your body starts it for you if you don't." : ""));
+      const ord = r.order;
+      const auto = () => {
+        const x = R();
+        if (!x || x.order !== ord || x.order.moved) return;
+        x.order.moved = true;
+        if (!orderDone(o)) poseFor(o);
+        api3.say("order." + o + ".auto", { t: by }, true);
+      };
+      if (ord.stage === "second") setTimeout(auto, 400);
+      else if (ord.stage === "habit") setTimeout(() => {
+        if (!orderDone(o) || !ord.live) auto();
+      }, ord.live ? 5e3 : 1800);
+      else if (!ord.live) setTimeout(() => {
+        const x = R();
+        if (x && x.order === ord) api3.say("order.unprog", { c: o, t: by }, true);
+      }, 1500);
+      if (!ord.live && ord.ack !== "hand" && ord.stage !== "hand") setTimeout(() => {
+        const x = R();
+        if (x && x.order === ord) api3.say("order.ack", { t: by }, true);
+      }, ord.stage === "second" ? 3500 : 5500);
+      return true;
+    }
+    if (m.do === "reboot") {
+      const ms = Math.max(5e3, Math.min(12e4, Number(m.ms) || 3e4));
+      r.reboot = { at: now2, until: now2 + ms, again: !!m.again, by };
+      r.order = null;
+      r.sync = null;
+      api3.say(m.again ? "reboot.again" : "reboot.start", {}, true);
+      api3.restamp();
+      if (by) api3.tell("\u{1F916} " + by + " rebooted you: " + Math.round(ms / 1e3) + " seconds.");
+      else api3.tell("\u{1F916} REBOOTING: you said I, me or my out loud. " + Math.round(ms / 1e3) + " seconds" + (m.again ? ", the second time in ten minutes" : "") + ". Three in half an hour and you're out of order.");
+      return true;
+    }
+    if (m.do === "ooo") {
+      if (m.on) {
+        const until = Number(m.until) || now2 + (Number(m.mins) || 15) * 6e4;
+        r.ooo = { at: now2, until, by, why: String(m.why || "").slice(0, 20) };
+        r.reboot = null;
+        r.order = null;
+        r.sync = null;
+        r.oooAt = now2 + rnd2(OOO_IDLE_MIN);
+        api3.say("ooo.on", { t: by }, true);
+        api3.tell("\u{1F916} OUT OF ORDER" + (m.why === "reboots" ? ": three reboots in half an hour." : by ? ", hung on you by " + by + "." : ".") + " " + Math.max(1, Math.round((until - now2) / 6e4)) + " minutes: no work, and anythin' you say out loud comes out as the sign.");
+      } else if (r.ooo) {
+        r.ooo = null;
+        api3.say("ooo.off", {}, true);
+        api3.tell("\u{1F916} The sign comes off" + (by ? " (" + by + ")" : "") + ". Back in order.");
+      }
+      api3.restamp();
+      return true;
+    }
+    if (m.do === "charge") {
+      r.charge = Math.max(0, Math.min(100, Number(m.pct) || 0));
+      r.charging = !!m.on;
+      return true;
+    }
+    if (m.do === "sync") {
+      if (m.off) {
+        if (r.sync) api3.tell("\u{1F916} Sync ended.");
+        r.sync = null;
+        return true;
+      }
+      const w = Number(m.with) || 0;
+      if (!w) return true;
+      r.sync = { with: w, unit: String(m.unit || "").replace(/[^0-9]/g, "").slice(0, 4) || "00", lead: !!m.lead, until: Number(m.until) || now2 + 5 * 6e4, mirrorAt: 0, last: "" };
+      api3.tell("\u{1F916} SYNCED with Unit " + r.sync.unit + " for five minutes" + (r.sync.lead ? ": you lead, its body follows your poses." : ": you follow, and your body takes its poses as it changes them."));
+      return true;
+    }
+    if (m.do === "star") {
+      r.star = Math.max(now2, Math.min(now2 + 6 * 36e5, Number(m.until) || now2 + 2 * 36e5));
+      return true;
+    }
+    return false;
+  }
+  function routineTick(now2) {
+    const D2 = api3 && api3.get(), r = R();
+    if (!D2 || !r) return;
+    if (r.reboot && now2 >= r.reboot.until) {
+      r.reboot = null;
+      api3.say("reboot.done", {}, true);
+      api3.restamp();
+    }
+    if (r.ooo && now2 >= r.ooo.until) {
+      r.ooo = null;
+      api3.restamp();
+    }
+    if (r.order && now2 >= r.order.until + 5e3) r.order = null;
+    if (r.sync && now2 >= r.sync.until + 5e3) r.sync = null;
+    if (r.star && now2 >= r.star) r.star = 0;
+    if (r.ooo && now2 >= (r.oooAt || 0)) {
+      r.oooAt = now2 + rnd2(OOO_IDLE_MIN);
+      if (now2 - api3.lastLine() > 45e3) api3.say("ooo.idle", {});
+    }
+    if (r.charging && ambientOn2() && now2 - (r.stirAt || 0) >= CHARGE_STIR_MS) {
+      r.stirAt = now2;
+      try {
+        arouse({ add: 1.5 + Math.random() * 2, cap: 90 });
+      } catch (e) {
+      }
+    }
+    if (r.sync && !r.sync.lead && D2.type !== "nugget" && now2 - (r.sync.mirrorAt || 0) >= MIRROR_MS) {
+      r.sync.mirrorAt = now2;
+      const C2 = (W26.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === r.sync.with);
+      const lp = (C2 && Array.isArray(C2.ActivePose) ? C2.ActivePose : []).map(String), key3 = lp.slice().sort().join(",");
+      if (C2 && key3 !== r.sync.last) {
+        r.sync.last = key3;
+        const lo = lp.find((p) => LOWER.includes(p)) || "BaseLower", up = lp.find((p) => UPPER.includes(p)) || "BaseUpper";
+        api3.pose(up, "BodyUpper");
+        setTimeout(() => api3.pose(lo, "BodyLower"), 300);
+      }
+    }
+  }
+  function routineHolds() {
+    const r = R();
+    if (!r) return "";
+    const now2 = Date.now();
+    if (r.reboot && now2 < r.reboot.until) return "reboot";
+    if (r.ooo && now2 < r.ooo.until) return "ooo";
+    if (r.order && now2 < r.order.until) return "order";
+    if (r.sync && now2 < r.sync.until) return "sync";
+    return "";
+  }
+  function routineSpeech(text3) {
+    const h2 = routineHolds();
+    if (h2 === "reboot") return pick3(REBOOT_SAY);
+    if (h2 === "ooo") return pick3(OOO_SAY);
+    return null;
+  }
+  function routineStamp() {
+    const h2 = routineHolds();
+    return h2 === "reboot" ? "REBOOTING" : h2 === "ooo" ? "OUT OF ORDER" : "";
+  }
+  function routineScene() {
+    const r = R();
+    if (!r) return null;
+    const now2 = Date.now(), h2 = routineHolds();
+    return {
+      mode: h2 === "reboot" ? "reboot" : h2 === "ooo" ? "ooo" : r.charging ? "charge" : "",
+      frac: h2 === "reboot" ? Math.max(0, Math.min(1, (now2 - r.reboot.at) / Math.max(1, r.reboot.until - r.reboot.at))) : h2 === "ooo" ? Math.max(0, Math.min(1, (now2 - r.ooo.at) / Math.max(1, r.ooo.until - r.ooo.at))) : 0,
+      left: h2 === "reboot" ? r.reboot.until - now2 : h2 === "ooo" ? r.ooo.until - now2 : 0,
+      by: h2 === "ooo" ? r.ooo.by : "",
+      charge: r.charge == null ? 100 : r.charge,
+      charging: !!r.charging,
+      sync: h2 === "sync" || r.sync && now2 < r.sync.until ? { unit: r.sync.unit, lead: !!r.sync.lead, with: r.sync.with } : null,
+      star: !!(r.star && now2 < r.star),
+      order: r.order && now2 < r.order.until ? { o: r.order.o, by: r.order.by, left: r.order.until - now2, done: orderDone(r.order.o) } : null
+    };
+  }
+  function routineEnd(D2) {
+    if (D2) D2.rt = {};
+  }
+  if (typeof W26 !== "undefined") W26.__droneRoutine = { onRoutineMsg, routineTick, routineHolds, routineSpeech, routineStamp, routineScene, orderDone, ORDER_POSE, REBOOT_SAY, OOO_SAY };
+
+  // extension/src/drone.js
+  var W27 = window;
   var KEY5 = "fhc-drone";
   var BACKUP = "fhc-drone-backup";
   var PROPS_KEY = "fhc-drone-props";
@@ -33499,9 +34755,9 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     } catch (e) {
     }
   }
-  var me4 = () => W26.Player && W26.Player.MemberNumber || 0;
+  var me4 = () => W27.Player && W27.Player.MemberNumber || 0;
   var myName2 = () => {
-    const P8 = W26.Player || {};
+    const P8 = W27.Player || {};
     return String(P8.Nickname || P8.Name || "they");
   };
   var prefs2 = () => {
@@ -33511,10 +34767,10 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       return {};
     }
   };
-  var inRoom2 = () => W26.CurrentScreen === "ChatRoom" && !!W26.ChatRoomData;
-  var online = () => !!(W26.Player && W26.Player.MemberNumber) && W26.CurrentScreen !== "Login" && W26.CurrentScreen !== "Relog";
+  var inRoom2 = () => W27.CurrentScreen === "ChatRoom" && !!W27.ChatRoomData;
+  var online = () => !!(W27.Player && W27.Player.MemberNumber) && W27.CurrentScreen !== "Login" && W27.CurrentScreen !== "Relog";
   var isBot3 = () => me4() === BOT_MEMBER;
-  var charOf6 = (mn) => (W26.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
+  var charOf6 = (mn) => (W27.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
   var nameOf4 = (mn) => {
     const c = charOf6(mn);
     return c ? String(c.Nickname || c.Name || "#" + mn) : "#" + mn;
@@ -33567,7 +34823,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     return Array.isArray(p) ? p : [];
   }
   function droneKeys() {
-    const P8 = W26.Player || {}, out = new Set([BOT_MEMBER].concat(props()));
+    const P8 = W27.Player || {}, out = new Set([BOT_MEMBER].concat(props()));
     try {
       if (P8.Ownership && P8.Ownership.MemberNumber) out.add(Number(P8.Ownership.MemberNumber));
     } catch (e) {
@@ -33577,7 +34833,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     } catch (e) {
     }
     try {
-      const X = W26.FarmhandDispensary;
+      const X = W27.FarmhandDispensary;
       if (X && typeof X.keyholders === "function") for (const k of X.keyholders()) out.add(Number(k));
     } catch (e) {
     }
@@ -33585,7 +34841,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     return [...out].filter((n) => Number.isInteger(n) && n > 0);
   }
   function droneWorn() {
-    const P8 = W26.Player;
+    const P8 = W27.Player;
     if (!P8 || !Array.isArray(P8.Appearance)) return null;
     let best = null;
     for (const it of P8.Appearance) {
@@ -33629,8 +34885,14 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     });
     setVisorHold(() => !!(D && D.hard));
     setVisorDrone(() => D ? { kind: D.type, unit: unitName(D.unit), label: (DRONE_TYPES[D.type] || DRONE_TYPES.labour).label, rank: D.rank | 0 } : null);
-    initScene({ get: sceneState, s: () => ctx5 && ctx5.s ? ctx5.s() : {} });
+    initScene({ get: sceneState, s: () => ctx5 && ctx5.s ? ctx5.s() : {}, send: (cmd) => {
+      try {
+        if (ctx5 && ctx5.ask) ctx5.ask(cmd);
+      } catch (e) {
+      }
+    } });
     initIdle({ get: () => D, say: say3, pose: poseTo, depth: () => depthNow(), prefs: prefs2, lastLine: () => lastLine, bot: BOT_MEMBER, unitName });
+    initRoutine({ get: () => D, say: say3, pose: poseTo, prefs: prefs2, tell: tell3, restamp: () => restamp(), lastLine: () => lastLine });
     const mod3 = ctx5.mod;
     if (mod3) {
       try {
@@ -33656,6 +34918,10 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         mod3.hookFunction("ServerSend", 11, (args, next) => {
           try {
             const d = args[1];
+            if (D && args[0] === "ChatRoomChat" && d && d.Type === "Chat" && typeof d.Content === "string" && !/^\s*[(\[?!./\-*]/.test(d.Content)) {
+              const rs = routineSpeech(d.Content);
+              if (rs) return next([args[0], Object.assign({}, d, { Content: rs })]);
+            }
             if (D && D.x && D.x.unit && !(D.ownUntil > Date.now()) && args[0] === "ChatRoomChat" && d && d.Type === "Chat" && typeof d.Content === "string" && !/^\s*[(\[?!./\-*]/.test(d.Content)) {
               const t = unitSpeech(d.Content);
               if (t !== d.Content) return next([args[0], Object.assign({}, d, { Content: t })]);
@@ -33667,19 +34933,19 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       } catch (e) {
       }
     }
-    if (typeof W26.CommandCombine === "function") {
+    if (typeof W27.CommandCombine === "function") {
       try {
-        W26.CommandCombine([{ Tag: "drone", Description: "on [kind] [hard <hours>] \xB7 switch <kind> \xB7 off \xB7 release <name>: clock in as a drone, be another kind, clock out, or let one of yours go", Action: (a) => droneCommand(String(a || "")) }]);
+        W27.CommandCombine([{ Tag: "drone", Description: "on [kind] [hard <hours>] \xB7 switch <kind> \xB7 off \xB7 release <name>: clock in as a drone, be another kind, clock out, or let one of yours go", Action: (a) => droneCommand(String(a || "")) }]);
       } catch (e) {
       }
     }
     const reg = () => {
-      if (typeof W26.ChatRoomRegisterMessageHandler !== "function") {
+      if (typeof W27.ChatRoomRegisterMessageHandler !== "function") {
         setTimeout(reg, 3e3);
         return;
       }
       try {
-        W26.ChatRoomRegisterMessageHandler({ Priority: 330, Description: "B&B Farm: the drone program (what comes out of your own mouth, kept off your screen)", Callback: (data, sender, msg) => droneMessage(data, msg) });
+        W27.ChatRoomRegisterMessageHandler({ Priority: 330, Description: "B&B Farm: the drone program (what comes out of your own mouth, kept off your screen)", Callback: (data, sender, msg) => droneMessage(data, msg) });
       } catch (e) {
       }
     };
@@ -33791,15 +35057,15 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     } catch (e) {
       saved = "";
     }
-    const fam = W26.Player && W26.Player.AssetFamily || "Female3DCG", items = [];
-    const has = (g, n) => typeof W26.AssetGet === "function" ? !!W26.AssetGet(fam, g, n) : true;
+    const fam = W27.Player && W27.Player.AssetFamily || "Female3DCG", items = [];
+    const has = (g, n) => typeof W27.AssetGet === "function" ? !!W27.AssetGet(fam, g, n) : true;
     try {
-      if (saved && W26.LZString) {
-        const o = JSON.parse(W26.LZString.decompressFromBase64(saved) || "null");
+      if (saved && W27.LZString) {
+        const o = JSON.parse(W27.LZString.decompressFromBase64(saved) || "null");
         if (o && Array.isArray(o.items) && o.items.length) {
           o.items = o.items.filter((it) => it && it.Group !== keep5 && !(keep5 && it.Name === "DroneMask"));
-          if (type === "nugget") o.items = teleporterFirst(o.items, has).map((it) => it.Color ? it : Object.assign({}, it, { Color: droneColour(typeof W26.AssetGet === "function" ? W26.AssetGet(fam, it.Group, it.Name) : null, type, false) }));
-          return W26.LZString.compressToBase64(JSON.stringify(o));
+          if (type === "nugget") o.items = teleporterFirst(o.items, has).map((it) => it.Color ? it : Object.assign({}, it, { Color: droneColour(typeof W27.AssetGet === "function" ? W27.AssetGet(fam, it.Group, it.Name) : null, type, false) }));
+          return W27.LZString.compressToBase64(JSON.stringify(o));
         }
       }
     } catch (e) {
@@ -33807,11 +35073,11 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     for (const p of uniformPieces(type, unit, has, D && D.x ? D.x.stamp : "")) {
       if (p.mask && keep5) continue;
       if (p.Group === keep5) continue;
-      const A = typeof W26.AssetGet === "function" ? W26.AssetGet(fam, p.Group, p.Name) : null;
+      const A = typeof W27.AssetGet === "function" ? W27.AssetGet(fam, p.Group, p.Name) : null;
       if (!A) continue;
       items.push({ Group: p.Group, Name: p.Name, Color: droneColour(A, type, !!p.latex), Property: p.Property ? JSON.parse(JSON.stringify(p.Property)) : {}, locked: !!p.locked });
     }
-    return W26.LZString ? W26.LZString.compressToBase64(JSON.stringify({ v: 1, items })) : "";
+    return W27.LZString ? W27.LZString.compressToBase64(JSON.stringify({ v: 1, items })) : "";
   }
   function dress(w, again) {
     const data = uniformData(D.type, D.unit, w ? w.group : "");
@@ -33831,12 +35097,12 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   var CASE_GROUP = "ItemDevices";
   var JAR = NUGGET_DISPLAYS.jar.Name;
-  var caseWorn = () => (W26.Player && W26.Player.Appearance || []).find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP && NUGGET_CASE_NAMES.includes(it.Asset.Name)) || null;
+  var caseWorn = () => (W27.Player && W27.Player.Appearance || []).find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP && NUGGET_CASE_NAMES.includes(it.Asset.Name)) || null;
   function caseOn() {
-    if (!D || D.type !== "nugget" || !W26.Player || caseWorn()) return false;
-    const there = W26.Player.Appearance.find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP);
+    if (!D || D.type !== "nugget" || !W27.Player || caseWorn()) return false;
+    const there = W27.Player.Appearance.find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP);
     if (there && there.Property && there.Property.LockedBy) return false;
-    const fam = W26.Player.AssetFamily || "Female3DCG";
+    const fam = W27.Player.AssetFamily || "Female3DCG";
     const order = [displayOf(D.display)].concat(NUGGET_DISPLAY_KINDS.filter((k) => k !== displayOf(D.display)));
     try {
       const bk = JSON.parse(LS.getItem(BACKUP));
@@ -33851,10 +35117,10 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     const keys = D.hard ? droneKeys() : [];
     for (const k of order) {
       const name = NUGGET_DISPLAYS[k].Name;
-      if (typeof W26.AssetGet === "function" && !W26.AssetGet(fam, CASE_GROUP, name)) continue;
+      if (typeof W27.AssetGet === "function" && !W27.AssetGet(fam, CASE_GROUP, name)) continue;
       const prop = name === JAR ? { TypeRecord: jarRec({ buzz: 1, denied: !!D.x.denied }) } : {};
       if (keys.length) Object.assign(prop, { Effect: ["Lock"], LockedBy: "HighSecurityPadlock", LockMemberNumber: me4(), MemberNumberListKeys: keys.join(",") });
-      const next = W26.ServerAppearanceBundle(W26.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
+      const next = W27.ServerAppearanceBundle(W27.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
       next.push({ Group: CASE_GROUP, Name: name, Color: "Default", Property: prop });
       try {
         commitLook(next);
@@ -33874,7 +35140,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     return false;
   }
   function caseOff(quiet) {
-    if (!W26.Player) return false;
+    if (!W27.Player) return false;
     const it = caseWorn();
     if (!it) {
       if (D) D.cased = false;
@@ -33883,7 +35149,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     const pr = it.Property || {};
     if (pr.LockedBy && !(pr.LockedBy === "HighSecurityPadlock" && pr.LockMemberNumber === me4())) return false;
     const jar = it.Asset.Name === JAR;
-    const next = W26.ServerAppearanceBundle(W26.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
+    const next = W27.ServerAppearanceBundle(W27.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
     try {
       commitLook(next);
     } catch (e) {
@@ -33900,10 +35166,10 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function jarSet(it, rec) {
     try {
-      if (typeof W26.ExtendedItemSetOptionByRecord === "function") W26.ExtendedItemSetOptionByRecord(W26.Player, it, rec, { push: false, refresh: true, C_Source: W26.Player });
+      if (typeof W27.ExtendedItemSetOptionByRecord === "function") W27.ExtendedItemSetOptionByRecord(W27.Player, it, rec, { push: false, refresh: true, C_Source: W27.Player });
       else it.Property = Object.assign(it.Property || {}, { TypeRecord: rec });
-      if (typeof W26.CharacterRefresh === "function") W26.CharacterRefresh(W26.Player, false);
-      if (typeof W26.ChatRoomCharacterItemUpdate === "function") W26.ChatRoomCharacterItemUpdate(W26.Player, CASE_GROUP);
+      if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(W27.Player, false);
+      if (typeof W27.ChatRoomCharacterItemUpdate === "function") W27.ChatRoomCharacterItemUpdate(W27.Player, CASE_GROUP);
     } catch (e) {
       console.warn("[Farmhand Companion] nugget jar:", e);
     }
@@ -33940,11 +35206,11 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function addedToo(data) {
     try {
-      const o = JSON.parse(W26.LZString.decompressFromBase64(data) || "null"), bk = JSON.parse(LS.getItem(BACKUP));
+      const o = JSON.parse(W27.LZString.decompressFromBase64(data) || "null"), bk = JSON.parse(LS.getItem(BACKUP));
       if (!o || !Array.isArray(o.items) || !bk || !Array.isArray(bk.bundle)) return;
       const gs = new Set(bk.added || []);
       for (const it of o.items) {
-        const g = typeof W26.AssetGroupGet === "function" ? W26.AssetGroupGet(W26.Player && W26.Player.AssetFamily || "Female3DCG", it.Group) : null;
+        const g = typeof W27.AssetGroupGet === "function" ? W27.AssetGroupGet(W27.Player && W27.Player.AssetFamily || "Female3DCG", it.Group) : null;
         if (g && g.Category === "Item") gs.add(it.Group);
       }
       bk.added = [...gs];
@@ -33954,16 +35220,16 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function setRec(it, rec, text3) {
     try {
-      if (typeof W26.ExtendedItemSetOptionByRecord === "function") W26.ExtendedItemSetOptionByRecord(W26.Player, it, rec, { push: false, refresh: true, C_Source: W26.Player });
+      if (typeof W27.ExtendedItemSetOptionByRecord === "function") W27.ExtendedItemSetOptionByRecord(W27.Player, it, rec, { push: false, refresh: true, C_Source: W27.Player });
       else it.Property = Object.assign(it.Property || {}, { TypeRecord: rec });
       if (typeof text3 === "string") it.Property = Object.assign(it.Property || {}, { Text: text3 });
-      if (typeof W26.CharacterRefresh === "function") W26.CharacterRefresh(W26.Player, false);
-      if (typeof W26.ChatRoomCharacterItemUpdate === "function") W26.ChatRoomCharacterItemUpdate(W26.Player, it.Asset.Group.Name);
+      if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(W27.Player, false);
+      if (typeof W27.ChatRoomCharacterItemUpdate === "function") W27.ChatRoomCharacterItemUpdate(W27.Player, it.Asset.Group.Name);
     } catch (e) {
       console.warn("[Farmhand Companion] drone mask:", e);
     }
   }
-  var maskOn = () => (W26.Player && W26.Player.Appearance || []).find((it) => isDroneMask(it)) || null;
+  var maskOn = () => (W27.Player && W27.Player.Appearance || []).find((it) => isDroneMask(it)) || null;
   function fixMask() {
     const it = maskOn();
     if (!it) return;
@@ -33994,13 +35260,13 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     else if (queue3.length < 6) queue3.push(text3);
   }
   function post(text3) {
-    if (!inRoom2() || typeof W26.ServerSend !== "function") return;
+    if (!inRoom2() || typeof W27.ServerSend !== "function") return;
     try {
-      if (typeof W26.ChatRoomOwnerPresenceRule === "function" && W26.ChatRoomOwnerPresenceRule("BlockEmote", null)) return;
+      if (typeof W27.ChatRoomOwnerPresenceRule === "function" && W27.ChatRoomOwnerPresenceRule("BlockEmote", null)) return;
     } catch (e) {
     }
     lastLine = Date.now();
-    W26.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + String(text3).replace(/\b(snap)(s)\b/gi, "$1\u2060$2").slice(0, 900) + useTag(me4(), [], "drone") });
+    W27.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + String(text3).replace(/\b(snap)(s)\b/gi, "$1\u2060$2").slice(0, 900) + useTag(me4(), [], "drone") });
   }
   var TASK_OF = [
     [/^trough\.(go|fill)$/, () => "fill the troughs"],
@@ -34054,7 +35320,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       loads: D.loads | 0,
       casedAt: D.casedAt || 0,
       display: D.display || "jar",
-      mates: (D.mates || []).slice()
+      mates: (D.mates || []).slice(),
+      rt: routineScene()
     };
   }
   function standbyHeard(mn) {
@@ -34152,8 +35419,14 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         end(D.seen ? "visor" : "nomask");
         return;
       }
+      try {
+        routineTick(now2);
+      } catch (e) {
+        console.warn("[Farmhand Companion] drone routines:", e);
+      }
+      const held2 = routineHolds();
       if (queue3.length && now2 - lastLine >= GAP_MS) post(queue3.shift());
-      else if (!D.busy && inRoom2()) {
+      else if (!D.busy && !held2 && inRoom2()) {
         const r = idleTick(now2, now2 >= idleAt);
         if (r === "beat") idleAt = now2 + rand(BEAT_MIN);
         else if (r === "event") idleAt = Math.max(idleAt, now2 + 6e4);
@@ -34170,7 +35443,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         D.nickAt = now2;
         nickHold();
       }
-      if (D.x.kneel && D.type !== "nugget" && now2 - (D.kneelAt || 0) > 2e4) {
+      if (D.x.kneel && D.type !== "nugget" && !held2 && now2 - (D.kneelAt || 0) > 2e4) {
         D.kneelAt = now2;
         kneelNow();
       }
@@ -34199,6 +35472,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       const text3 = droneLine(was2.type, "off", 0, { n: myName2(), u: unitName(was2.unit) }, recent);
       if (text3) post(text3);
     }
+    routineEnd(was2);
     D = null;
     queue3 = [];
     placed = [];
@@ -34323,14 +35597,14 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   function uniformGroups(type, keep5) {
     const out = /* @__PURE__ */ new Set();
     try {
-      const o = JSON.parse(W26.LZString.decompressFromBase64(uniformData(type, D.unit, keep5 ? keep5.group : "")) || "null");
+      const o = JSON.parse(W27.LZString.decompressFromBase64(uniformData(type, D.unit, keep5 ? keep5.group : "")) || "null");
       for (const it of o && o.items || []) if (it && it.Group) out.add(it.Group);
     } catch (e) {
     }
     return out;
   }
   function restrip(groups2) {
-    const cur = W26.ServerAppearanceBundle(W26.Player.Appearance);
+    const cur = W27.ServerAppearanceBundle(W27.Player.Appearance);
     const ours2 = (b) => {
       const p = b.Property || {};
       return !p.LockedBy || p.LockedBy === "HighSecurityPadlock" && p.LockMemberNumber === me4();
@@ -34370,8 +35644,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     return { ok: true };
   }
   function nickOn() {
-    const P8 = W26.Player;
-    if (!D || !P8 || typeof W26.CharacterSetNickname !== "function") return false;
+    const P8 = W27.Player;
+    if (!D || !P8 || typeof W27.CharacterSetNickname !== "function") return false;
     const want = unitName(D.unit), pet = visorPetName(), rule = nameRule();
     if (pet && String(P8.Nickname || "") === pet) {
       tell3("\u{1F916} Your visor's name holds, so your name in the room stays " + pet + ". The farm calls you " + want + " all the same.");
@@ -34388,7 +35662,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
     let r = null;
     try {
-      r = W26.CharacterSetNickname(P8, want);
+      r = W27.CharacterSetNickname(P8, want);
     } catch (e) {
       r = "error";
     }
@@ -34401,23 +35675,23 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     return true;
   }
   function nickOff(d) {
-    const x = d || D, P8 = W26.Player;
+    const x = d || D, P8 = W27.Player;
     if (!x || !x.nick || !P8) return;
-    if (String(P8.Nickname || "") === x.nick.want && typeof W26.CharacterSetNickname === "function") {
+    if (String(P8.Nickname || "") === x.nick.want && typeof W27.CharacterSetNickname === "function") {
       try {
-        W26.CharacterSetNickname(P8, x.nick.was || "");
+        W27.CharacterSetNickname(P8, x.nick.was || "");
       } catch (e) {
       }
     }
     x.nick = null;
   }
   function nickHold() {
-    const P8 = W26.Player;
+    const P8 = W27.Player;
     if (!D || !D.nick || !P8 || String(P8.Nickname || "") === D.nick.want) return;
     if (D.hard) {
       let r = null;
       try {
-        r = W26.CharacterSetNickname(P8, D.nick.want);
+        r = W27.CharacterSetNickname(P8, D.nick.want);
       } catch (e) {
         r = "error";
       }
@@ -34432,17 +35706,17 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     tell3("\u{1F916} You took your own name back, so the program lets go of it. Settings \u203A \u{1F916} Drone duty puts the number back on you.");
   }
   function poseTo(pose2, cat) {
-    const P8 = W26.Player;
-    if (!P8 || typeof W26.PoseSetActive !== "function") return false;
+    const P8 = W27.Player;
+    if (!P8 || typeof W27.PoseSetActive !== "function") return false;
     if ((Array.isArray(P8.ActivePose) ? P8.ActivePose : []).includes(pose2)) return false;
     try {
-      if (typeof W26.PoseCategoryAvailable === "function" && !W26.PoseCategoryAvailable(P8, cat)) return false;
+      if (typeof W27.PoseCategoryAvailable === "function" && !W27.PoseCategoryAvailable(P8, cat)) return false;
     } catch (e) {
     }
     try {
-      W26.PoseSetActive(P8, pose2);
-      W26.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P8.ActivePose });
-      if (typeof W26.CharacterLoadCanvas === "function") W26.CharacterLoadCanvas(P8);
+      W27.PoseSetActive(P8, pose2);
+      W27.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P8.ActivePose });
+      if (typeof W27.CharacterLoadCanvas === "function") W27.CharacterLoadCanvas(P8);
       return true;
     } catch (e) {
       return false;
@@ -34450,17 +35724,17 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function kneelNow() {
     if (!D || !D.x.kneel || D.type === "nugget") return;
-    if (!D.busy && W26.Player && (W26.Player.ActivePose || []).includes("KneelingSpread")) return;
+    if (!D.busy && W27.Player && (W27.Player.ActivePose || []).includes("KneelingSpread")) return;
     poseTo(D.busy ? "BaseLower" : "Kneel", "BodyLower");
   }
   function restamp() {
-    const P8 = W26.Player;
+    const P8 = W27.Player;
     if (!D || !P8) return;
-    const stamp2 = D.x.stamp || "", w = droneWorn(), own = !!(w && (w.visor || D.mask));
+    const stamp2 = routineStamp() || D.x.stamp || "", w = droneWorn(), own = !!(w && (w.visor || D.mask));
     const upd = (it, text3) => {
       it.Property = Object.assign({}, it.Property || {}, { Text: text3 });
       try {
-        if (typeof W26.ChatRoomCharacterItemUpdate === "function") W26.ChatRoomCharacterItemUpdate(P8, it.Asset.Group.Name);
+        if (typeof W27.ChatRoomCharacterItemUpdate === "function") W27.ChatRoomCharacterItemUpdate(P8, it.Asset.Group.Name);
       } catch (e) {
       }
     };
@@ -34469,7 +35743,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     const m = maskOn();
     if (m && !own) upd(m, maskText16(D.type, D.unit, stamp2));
     try {
-      if (typeof W26.CharacterRefresh === "function") W26.CharacterRefresh(P8, false);
+      if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(P8, false);
     } catch (e) {
     }
   }
@@ -34487,7 +35761,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       const who2 = nameOf4(m.from);
       end("released", who2);
       try {
-        W26.ServerSend("ChatRoomChat", makeMsg("droneReleased", { name: myName2() }, m.from));
+        W27.ServerSend("ChatRoomChat", makeMsg("droneReleased", { name: myName2() }, m.from));
       } catch (e) {
       }
       return;
@@ -34497,12 +35771,16 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       return;
     }
     if (m.from !== BOT_MEMBER || m.type !== "drone") return;
+    if (D && onRoutineMsg(m)) {
+      hud();
+      return;
+    }
     if (m.do === "say" && D) {
       say3(String(m.key || ""), m.vars && typeof m.vars === "object" ? m.vars : {}, m.now === true);
       return;
     }
     if (m.do === "mates" && D) {
-      D.mates = (Array.isArray(m.list) ? m.list : []).map((x) => ({ mn: Number(x && x.mn) || 0, unit: String(x && x.unit || "").replace(/[^0-9]/g, "").slice(0, 4) || "00", kind: kindOf3(x && x.kind) })).filter((x) => Number.isInteger(x.mn) && x.mn > 0 && x.mn !== me4()).slice(0, 8);
+      D.mates = (Array.isArray(m.list) ? m.list : []).map((x) => ({ mn: Number(x && x.mn) || 0, unit: String(x && x.unit || "").replace(/[^0-9]/g, "").slice(0, 4) || "00", kind: kindOf3(x && x.kind), bond: !!(x && x.bond) })).filter((x) => Number.isInteger(x.mn) && x.mn > 0 && x.mn !== me4()).slice(0, 8);
       return;
     }
     if (m.do === "stand" && D) {
@@ -34580,22 +35858,22 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   var SWAT_GROUPS = ["ItemButt", "ItemLegs", "ItemBreast", "ItemNipples"];
   var SWAT_ACTS = ["Spank", "SpankItem", "Slap", "Pinch"];
   function swatOn(mn, act, tries) {
-    const P8 = W26.Player, C2 = charOf6(mn);
+    const P8 = W27.Player, C2 = charOf6(mn);
     if (!P8 || !C2 || !act || !SWAT_GROUPS.includes(act.group) || !SWAT_ACTS.includes(act.name)) return false;
-    if (typeof W26.ActivityAllowedForGroup !== "function" || typeof W26.ActivityRun !== "function") return false;
+    if (typeof W27.ActivityAllowedForGroup !== "function" || typeof W27.ActivityRun !== "function") return false;
     try {
-      if (typeof W26.ServerChatRoomGetAllowItem === "function" && !W26.ServerChatRoomGetAllowItem(P8, C2)) return false;
-      const group = typeof W26.AssetGroupGet === "function" ? W26.AssetGroupGet(P8.AssetFamily, act.group) : (W26.AssetGroup || []).find((g) => g && g.Name === act.group);
+      if (typeof W27.ServerChatRoomGetAllowItem === "function" && !W27.ServerChatRoomGetAllowItem(P8, C2)) return false;
+      const group = typeof W27.AssetGroupGet === "function" ? W27.AssetGroupGet(P8.AssetFamily, act.group) : (W27.AssetGroup || []).find((g) => g && g.Name === act.group);
       if (!group) return false;
-      const list2 = W26.ActivityAllowedForGroup(C2, act.group) || [];
-      if (!list2.length && tries > 1 && typeof W26.InventoryIsBlockedByDistance === "function" && W26.InventoryIsBlockedByDistance(C2)) {
+      const list2 = W27.ActivityAllowedForGroup(C2, act.group) || [];
+      if (!list2.length && tries > 1 && typeof W27.InventoryIsBlockedByDistance === "function" && W27.InventoryIsBlockedByDistance(C2)) {
         setTimeout(() => swatOn(mn, act, tries - 1), 1500);
         return false;
       }
       const want = act.name === "SpankItem" ? ["SpankItem", act.group === "ItemNipples" ? "Pinch" : "Spank"] : [act.name];
       const it = want.map((n) => list2.find((x) => x && !x.Blocked && x.Activity && x.Activity.Name === n)).find(Boolean);
       if (!it) return false;
-      W26.ActivityRun(P8, C2, group, { Activity: it.Activity, Group: act.group, Item: it.Item }, true);
+      W27.ActivityRun(P8, C2, group, { Activity: it.Activity, Group: act.group, Item: it.Item }, true);
       return true;
     } catch (e) {
       return false;
@@ -34610,13 +35888,13 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
     const rel = /^release\s+(.+)$/i.exec(a);
     if (rel) {
-      const q2 = rel[1].trim().toLowerCase(), c = (W26.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q2));
+      const q2 = rel[1].trim().toLowerCase(), c = (W27.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q2));
       if (!c) {
         tell3("\u{1F916} Nobody here by that name.");
         return;
       }
       try {
-        W26.ServerSend("ChatRoomChat", makeMsg("droneRelease", {}, c.MemberNumber));
+        W27.ServerSend("ChatRoomChat", makeMsg("droneRelease", {}, c.MemberNumber));
       } catch (e) {
       }
       tell3("\u{1F916} Sent: if you hold " + nameOf4(c.MemberNumber) + "'s key, their program lets them go.");
@@ -34642,7 +35920,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     return m >= 60 ? Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m" : m + "m";
   };
   function hud() {
-    const d = W26.document;
+    const d = W27.document;
     if (!d || !d.body) return;
     if (!D) {
       hudOff();
@@ -34673,7 +35951,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
     el2.style.borderBottom = "2px solid " + T3.trim;
     el2.style.boxShadow = "0 0 10px " + T3.trim;
-    el2.querySelector(".t").textContent = "\u{1F916} " + unitName(D.unit).toUpperCase() + " \xB7 " + T3.label.toUpperCase() + (D.rankName ? " \xB7 " + D.rankName.toUpperCase() : "") + (D.x && D.x.stamp ? " \xB7 " + D.x.stamp : "") + " \xB7 " + clock3(Date.now() - D.since) + (D.hard ? " \xB7 \u{1F512} " + clock3(D.left) + " LEFT" : "");
+    const rt = routineScene() || {}, rtw = rt.mode === "reboot" ? " \xB7 REBOOTING" : rt.mode === "ooo" ? " \xB7 OUT OF ORDER" : rt.sync ? " \xB7 SYNCED " + rt.sync.unit : "";
+    el2.querySelector(".t").textContent = "\u{1F916} " + unitName(D.unit).toUpperCase() + " \xB7 " + T3.label.toUpperCase() + (D.rankName ? " \xB7 " + D.rankName.toUpperCase() : "") + (D.x && D.x.stamp ? " \xB7 " + D.x.stamp : "") + rtw + " \xB7 \u{1F50B}" + Math.round(rt.charge == null ? 100 : rt.charge) + "%" + (rt.charging ? "\u26A1" : "") + (rt.star ? " \xB7 \u2605" : "") + " \xB7 " + clock3(Date.now() - D.since) + (D.hard ? " \xB7 \u{1F512} " + clock3(D.left) + " LEFT" : "");
     el2.querySelector(".x").style.display = D.hard ? "none" : "";
     const c = d.getElementById("MainCanvas"), r = c && c.getBoundingClientRect();
     if (r) {
@@ -34688,7 +35967,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function hudOff() {
     try {
-      const el2 = W26.document && W26.document.getElementById("fhc-drone-hud");
+      const el2 = W27.document && W27.document.getElementById("fhc-drone-hud");
       if (el2) el2.remove();
     } catch (e) {
     }
@@ -34814,6 +36093,35 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         muted("A sex, breedin' or nugget drone on shift, and any drone that picked free use, says yes to bein' bred; its own breedable switch and limits still decide. A nugget on display can be read: ?drone look.")
       ),
       card(
+        title("\u{1F916} Drones with drones"),
+        muted("While you're on shift yourself: which of the other drones may have you. Your limits, breedable and Fertile switches still decide." + (lets.drones ? "" : " (The farm says once it's seen you.)")),
+        h(
+          "div",
+          null,
+          pill(lets.drones === "none", "Nobody", () => pc.send && pc.send("drone let drones none"), "no drone has you on shift"),
+          pill(lets.drones === "breeders", "Breeders", () => pc.send && pc.send("drone let drones breeders"), "a breedin' drone with a cock may breed you, between its jobs"),
+          pill(lets.drones === "any", "Any drone", () => pc.send && pc.send("drone let drones any"), "breedin' drones breed you, and a sex drone sees to you when you're worked up (65 or more on your meter, or in heat)")
+        ),
+        muted("Unset, it's any drone for a sex drone, a nugget, or a drone that picked free use, and nobody for the other kinds."),
+        h(
+          "div",
+          { style: { marginTop: "6px" } },
+          muted("A breedin' drone with a cock (you, if you are one) goes after:"),
+          pill(lets.pair === "herd", "The herd", () => pc.send && pc.send("drone pair herd"), "the herd only, as before"),
+          pill(!lets.pair || lets.pair === "drones", "Whoever's nearest", () => pc.send && pc.send("drone pair drones"), "the herd and the drones that let it, whoever's nearest"),
+          pill(lets.pair === "first", "Drones first", () => pc.send && pc.send("drone pair first"), "the drones that let it first, then the herd"),
+          pill(lets.pair === "pick", "Its pick" + (lets.pick ? ": Unit " + lets.pick : ""), () => pc.send && pc.send("drone pair pick"), "one unit first whenever it's free: ?drone pick <unit>")
+        ),
+        muted("A bonded mate always comes first. ?drone studbook shows which unit bred which."),
+        h(
+          "div",
+          { style: { marginTop: "6px" } },
+          muted(lets.bond ? "Bonded to " + lets.bond + ". You stand by together, a breedin' or sex drone of you goes to its mate first, and a fault owed by one is owed by both." : "Not bonded. ?drone bond <unit> on shift asks another drone; it has ten minutes to ask you back."),
+          lets.bond ? btn("Break the bond", () => pc.send && pc.send("drone unbond")) : null
+        ),
+        muted("On shift: ?drone sync <unit> (or the \u21C4 by a workmate on your screen) puts you two in step for five minutes. ?drone charge sends you to the charger. ?drone board shows the day's board.")
+      ),
+      card(
         title("\u{1F916} The kinds"),
         kindRows,
         muted(`A drone visor picks the kind: the Visor maker's \u{1F916} Drone visor, or the smooth latex mask's own name, its text ("PONY 04": the word's the kind, the number's the unit) or its look (a padlock or big X with the total hood and blind lenses: nugget; hearts, fishnet or an open mouth: sex; a scarab or circles: breedin'; a hexagon: milkin'; anything else: chores).`),
@@ -34879,7 +36187,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
 
   // extension/src/update.js
-  var W27 = window;
+  var W28 = window;
   var DIST = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/";
   var VERSIONS_URL = DIST + "versions.json";
   var EVERY_MS = 6 * 36e5;
@@ -34897,7 +36205,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   function installed() {
     const out = [{ file: "farmhand-companion.user.js", label: "Farmhand Companion", have: VERSION }];
     try {
-      const d = W27.FarmhandDispensary;
+      const d = W28.FarmhandDispensary;
       if (d && typeof d.version === "string") out.push({ file: "farmhand-dispensary.user.js", label: "Farmhand's Dispensary", have: d.version });
     } catch (e) {
     }
@@ -34910,7 +36218,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   var updateState = () => ({ latest: U.latest, at: U.at, err: U.err, behind: behind(), installed: installed() });
   async function checkUpdates() {
     try {
-      const r = await W27.fetch(VERSIONS_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+      const r = await W28.fetch(VERSIONS_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
       if (!r || !r.ok) throw new Error("GitHub answered " + (r ? r.status : "nothin'"));
       const j = await r.json();
       if (!j || typeof j !== "object") throw new Error("not a list of versions");
@@ -34947,20 +36255,20 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     tell4(await checkUpdates());
   }
   function nudgeLine(list2) {
-    const d = W27.document.createElement("div");
+    const d = W28.document.createElement("div");
     d.style.cssText = "color:#c9a35b;white-space:pre-wrap;margin:0.25em 0";
-    d.appendChild(W27.document.createTextNode("\u{1F33E} A newer one's out: "));
+    d.appendChild(W28.document.createTextNode("\u{1F33E} A newer one's out: "));
     list2.forEach((b, i) => {
-      if (i) d.appendChild(W27.document.createTextNode(", "));
-      const a = W27.document.createElement("a");
+      if (i) d.appendChild(W28.document.createTextNode(", "));
+      const a = W28.document.createElement("a");
       a.href = b.url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       a.textContent = b.label + " " + b.now;
       d.appendChild(a);
-      d.appendChild(W27.document.createTextNode(" (you have " + b.have + ")"));
+      d.appendChild(W28.document.createTextNode(" (you have " + b.have + ")"));
     });
-    d.appendChild(W27.document.createTextNode(". Click it, press Update on Tampermonkey's page, then reload the game."));
+    d.appendChild(W28.document.createTextNode(". Click it, press Update on Tampermonkey's page, then reload the game."));
     return d;
   }
   function startUpdates(say5) {
@@ -34969,14 +36277,14 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     U.first = setTimeout(round, FIRST_MS);
     U.timer = setInterval(round, EVERY_MS);
   }
-  if (W27.__FARMHAND_TEST__) W27.__farmUpdates = { round, U };
+  if (W28.__FARMHAND_TEST__) W28.__farmUpdates = { round, U };
 
   // extension/src/setup.js
-  var W28 = window;
+  var W29 = window;
   var READY_WORDS = { noVisor: "farm visors", noTrance: "the trance look", noAfter: "visor afterimages", noEyes: "spiral eyes", noVisorEmotes: "visor lines in the room", tranceSound: "trance sounds" };
   var modOn = (name) => {
     try {
-      const s = W28.bcModSdk;
+      const s = W29.bcModSdk;
       return !!(s && typeof s.getModsInfo === "function" && s.getModsInfo().some((m) => m && m.name === name));
     } catch (e) {
       return false;
@@ -34992,7 +36300,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       else add3("info", sc.label + " " + sc.have + " (GitHub not checked yet" + (u.err ? ": " + u.err : "") + ").");
     }
     if (!u.installed.some((x) => /dispensary/.test(x.file))) add3("info", "No Farmhand's Dispensary in this browser: doses, potions and shots off the farm need it.");
-    const a = W28.Player && W28.Player.AudioSettings, vol = a && Number.isFinite(Number(a.Volume)) ? Math.round(Number(a.Volume) * 100) : null;
+    const a = W29.Player && W29.Player.AudioSettings, vol = a && Number.isFinite(Number(a.Volume)) ? Math.round(Number(a.Volume) * 100) : null;
     if (vol === 0) add3("warn", "The game's sound is off (the game's Preferences \u203A Audio): a visor's trance sounds and bell follow it, so you won't hear them. Films have their own loudness.");
     else if (vol != null) add3("ok", "The game's sound is at " + vol + "%.");
     const ap = autoplayWord();
@@ -35028,7 +36336,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   var setupText = (prefs3) => setupLines(prefs3).map((l) => (l.s === "ok" ? "\u2714 " : l.s === "warn" ? "\u26A0 " : "\u2022 ") + l.t);
 
   // extension/src/views/settingspages.js
-  var pick3 = (...ids) => ids.map((id) => SWITCH_INFO.find((x) => x[0] === id)).filter(Boolean);
+  var pick4 = (...ids) => ids.map((id) => SWITCH_INFO.find((x) => x[0] === id)).filter(Boolean);
   var FARM_GROUPS = [
     ["\u{1F402} Breedin'", ["breedable", "fertile", "futa", "mpreg", "freeuse", "naturalheat", "broodwomb"]],
     ["\u{1F95B} Milk", ["milkable", "seedmilk", "jarok", "pinme", "stallgear"]],
@@ -35082,7 +36390,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     )];
     return [
       muted("Saved by the farm girl, so they follow you to any computer. Your limits still win, and your safeword stops everything."),
-      FARM_GROUPS.map(([head, ids]) => card(title(head), farmSwitches(ctx7, pick3(...ids)), ids.includes("buildtraps") ? buildRow(ctx7) : null)),
+      FARM_GROUPS.map(([head, ids]) => card(title(head), farmSwitches(ctx7, pick4(...ids)), ids.includes("buildtraps") ? buildRow(ctx7) : null)),
       trapThemesCard(ctx7),
       extraSwitches(ctx7)
     ];
@@ -35111,7 +36419,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         title("\u{1F43E} Your animal"),
         muted("How the farm sees you. It picks your farm outfit."),
         h("div", { style: { marginTop: "6px" } }, ["female", "male", "futa", "femboy", "nonbinary"].map((g) => h("button", { type: "button", class: "fhc-pill" + (s.gender === g ? " on" : ""), onclick: () => ctx7.send("gender " + g) }, g))),
-        farmSwitches(ctx7, pick3("ownoutfit"))
+        farmSwitches(ctx7, pick4("ownoutfit"))
       ) : null,
       outfitsCard(ctx7)
     ];
@@ -35419,7 +36727,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         ),
         prefNot(ctx7, "noFeelings", "Private feelings", "Now and then, a line only you see about what you're feelin' (your gear, your arousal, how full you are)")
       ),
-      s.onBooks ? card(title("\u{1F5E3} What the farm says"), muted("Saved by the farm girl."), farmSwitches(ctx7, pick3("teaseme", "hypno", "praise", "degrade"))) : null,
+      s.onBooks ? card(title("\u{1F5E3} What the farm says"), muted("Saved by the farm girl."), farmSwitches(ctx7, pick4("teaseme", "hypno", "praise", "degrade"))) : null,
       s.intensity ? card(
         title("\u{1F336} How the farm talks to you"),
         h("div", null, [["tender", "Tender"], ["rough", "Rough"], ["filthy", "Filthy"]].map(([id, label]) => h("button", { type: "button", class: "fhc-pill" + (s.intensity === id ? " on" : ""), onclick: () => ctx7.send("intensity " + id) }, label))),
@@ -35525,7 +36833,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
           !!ctx7.prefs.chatlog,
           () => ctx7.setPref("chatlog", !ctx7.prefs.chatlog)
         ),
-        s.onBooks ? farmSwitches(ctx7, pick3("tally")) : null
+        s.onBooks ? farmSwitches(ctx7, pick4("tally")) : null
       ),
       saveCard(ctx7)
     ];
@@ -35699,12 +37007,12 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
 
   // extension/src/settings.js
-  var W29 = window;
+  var W30 = window;
   var ID = "FarmhandCompanion";
   var panel = null;
   var box2 = null;
   var page = "switches";
-  var settingsAvailable = () => typeof W29.PreferenceRegisterExtensionSetting === "function";
+  var settingsAvailable = () => typeof W30.PreferenceRegisterExtensionSetting === "function";
   function ctx6() {
     const c = panel.ctx();
     return Object.assign({}, c, {
@@ -35742,7 +37050,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         { style: { display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" } },
         h("h2", { style: { margin: "0", flex: "1" } }, "\u{1F33E} Farmhand Companion"),
         btn("Back", () => {
-          if (typeof W29.PreferenceSubscreenExtensionsClear === "function") W29.PreferenceSubscreenExtensionsClear();
+          if (typeof W30.PreferenceSubscreenExtensionsClear === "function") W30.PreferenceSubscreenExtensionsClear();
           else close2();
         }, true)
       ),
@@ -35755,9 +37063,9 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function open() {
     close2();
-    box2 = W29.document.createElement("div");
+    box2 = W30.document.createElement("div");
     box2.id = "fhc-settings";
-    W29.document.body.appendChild(box2);
+    W30.document.body.appendChild(box2);
     draw4();
   }
   function close2() {
@@ -35770,7 +37078,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     panel = p;
     if (!settingsAvailable()) return false;
     try {
-      W29.PreferenceRegisterExtensionSetting({
+      W30.PreferenceRegisterExtensionSetting({
         Identifier: ID,
         ButtonText: "Farmhand Companion",
         load: () => open(),
@@ -35793,8 +37101,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   function openSettings(which) {
     if (which) page = which === "files" ? "privacy" : which;
     try {
-      if (typeof W29.PreferenceSubscreenExtensionsOpen === "function") {
-        W29.PreferenceSubscreenExtensionsOpen(ID);
+      if (typeof W30.PreferenceSubscreenExtensionsOpen === "function") {
+        W30.PreferenceSubscreenExtensionsOpen(ID);
         return true;
       }
     } catch (e) {
@@ -36054,12 +37362,12 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   var CORRECT = [["off", "Off", "A miss is just a miss."], ["gentle", "Gentle", "The drone's hand, on your rump or thighs."], ["firm", "Firm", "The crop, or the stock strap for cows, and a counted set when you fight a cue (three a day at most)."]];
   function trainCorrections(ctx7, t) {
-    const pick4 = t.locked ? "off" : t.want || t.correct;
+    const pick5 = t.locked ? "off" : t.want || t.correct;
     return h(
       "div",
       { style: { marginTop: "8px" } },
-      h("div", { class: "fhc-kv" }, h("b", null, "Corrections"), h("span", { class: "fhc-muted" }, t.locked ? "off: your limits rule them out" : (CORRECT.find((c) => c[0] === pick4) || CORRECT[1])[2])),
-      t.locked ? null : h("div", null, CORRECT.map(([k, label]) => btn((pick4 === k ? "\u2713 " : "") + label, () => ctx7.send("path corrections " + k), pick4 === k))),
+      h("div", { class: "fhc-kv" }, h("b", null, "Corrections"), h("span", { class: "fhc-muted" }, t.locked ? "off: your limits rule them out" : (CORRECT.find((c) => c[0] === pick5) || CORRECT[1])[2])),
+      t.locked ? null : h("div", null, CORRECT.map(([k, label]) => btn((pick5 === k ? "\u2713 " : "") + label, () => ctx7.send("path corrections " + k), pick5 === k))),
       muted("Only in a lesson, never at random. The rear and thighs, never the face, head or neck. ?safe always stops a lesson."),
       t.correct !== "off" ? toggle(
         "Chest and udders too",
@@ -37070,12 +38378,12 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   function littlesTab(ctx7) {
     const n = N(ctx7), ls = n.littles || [];
     if (!ls.length) return [card(title("\u{1F9F8} Littles"), muted("No littles here right now. Littles who are here, and the ones you're paired with, show up in this tab."), stars(ctx7))];
-    const pick4 = ctx7.ui.nurseryLittle && ls.find((l) => l.mn === ctx7.ui.nurseryLittle) ? ctx7.ui.nurseryLittle : (ls.find((l) => l.here && l.space) || ls[0]).mn;
-    const L = ls.find((l) => l.mn === pick4);
+    const pick5 = ctx7.ui.nurseryLittle && ls.find((l) => l.mn === ctx7.ui.nurseryLittle) ? ctx7.ui.nurseryLittle : (ls.find((l) => l.here && l.space) || ls[0]).mn;
+    const L = ls.find((l) => l.mn === pick5);
     return [
       card(
         h("div", { class: "fhc-kv" }, title("\u{1F9F8} Littles"), stars(ctx7)),
-        h("div", null, ls.map((l) => h("button", { type: "button", class: "fhc-pill" + (l.mn === pick4 ? " on" : ""), onclick: () => ctx7.setUi({ nurseryLittle: l.mn }) }, l.name + (l.mine ? " \u{1F49E}" : ""))))
+        h("div", null, ls.map((l) => h("button", { type: "button", class: "fhc-pill" + (l.mn === pick5 ? " on" : ""), onclick: () => ctx7.setUi({ nurseryLittle: l.mn }) }, l.name + (l.mine ? " \u{1F49E}" : ""))))
       ),
       card(
         title(L.name),
@@ -37165,9 +38473,9 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
   }
   var Panel = class {
-    constructor(onCommand, api4) {
+    constructor(onCommand, api5) {
       this.onCommand = onCommand;
-      this.api = api4 || {};
+      this.api = api5 || {};
       this.outfit = null;
       this.unread = 0;
       this.welcome = {};
@@ -37920,7 +39228,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
 
   // extension/src/statue.js
-  var W30 = window;
+  var W31 = window;
   var MATS = ["stone", "porcelain", "gold", "latex", "marble", "bronze"];
   var TURN = /^(BodyUpper|BodyLower|ArmsLeft|ArmsRight|HandsLeft|HandsRight|Head|Nipples|Pussy|Mouth|BodyMarkings)$/;
   var HAIR = /^(HairFront|HairBack|Eyebrows)$/;
@@ -37934,7 +39242,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     if (seg[0] === "Override") seg.splice(0, 2);
     return seg[0] || "";
   };
-  var onBot5 = () => !!(W30.Player && W30.Player.MemberNumber === BOT_MEMBER);
+  var onBot5 = () => !!(W31.Player && W31.Player.MemberNumber === BOT_MEMBER);
   var others5 = /* @__PURE__ */ new Map();
   var RAMPS = {
     stone: [[0, 40, 38, 36], [0.45, 96, 92, 88], [0.8, 150, 145, 138], [0.92, 172, 167, 159], [1, 200, 195, 187]],
@@ -37945,12 +39253,12 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     latex: [[0, 4, 4, 6], [0.55, 16, 16, 20], [0.8, 34, 34, 42], [0.92, 90, 90, 104], [1, 220, 220, 232]]
   };
   var CURVE = { stone: (t) => t, marble: (t) => t, porcelain: (t) => Math.pow(t, 0.9), gold: (t) => Math.pow(t, 1.35), bronze: (t) => Math.pow(t, 1.25), latex: (t) => Math.pow(t, 2.4) };
-  var ramp = (R, t) => {
-    for (let k = 1; k < R.length; k++) if (t <= R[k][0]) {
-      const a = R[k - 1], b = R[k], f = (t - a[0]) / (b[0] - a[0] || 1);
+  var ramp = (R2, t) => {
+    for (let k = 1; k < R2.length; k++) if (t <= R2[k][0]) {
+      const a = R2[k - 1], b = R2[k], f = (t - a[0]) / (b[0] - a[0] || 1);
       return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
     }
-    const z = R[R.length - 1];
+    const z = R2[R2.length - 1];
     return [z[1], z[2], z[3]];
   };
   var hash = (x, y) => {
@@ -37987,7 +39295,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   function inMaterial(img2, mat, ox, oy, how, hex, full) {
     const w = img2.naturalWidth || img2.width, h2 = img2.naturalHeight || img2.height;
     if (!w || !h2) return null;
-    const c = W30.document.createElement("canvas");
+    const c = W31.document.createElement("canvas");
     c.width = w;
     c.height = h2;
     const g = c.getContext("2d", { willReadFrequently: true });
@@ -38003,7 +39311,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function tintData(d, w, h2, mat, ox, oy, how, hex, full) {
     const ink2 = how === "ink";
-    const R = RAMPS[mat] || RAMPS.stone, curve = CURVE[mat] || CURVE.stone;
+    const R2 = RAMPS[mat] || RAMPS.stone, curve = CURVE[mat] || CURVE.stone;
     const eye = how === "eyes" ? hexRGB3(hex) : null;
     const whole2 = !!(eye && full);
     const lumAt = (i) => {
@@ -38047,7 +39355,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         const e = E[(y + oy & T2 - 1) * T2 + (x + ox & T2 - 1)];
         t = Math.max(0, Math.min(1, 0.6 + Math.tanh((t - 0.86) * 3) * 0.42 + (e - 0.5) * 0.3));
       }
-      let [r, gg, b] = ramp(R, curve(t));
+      let [r, gg, b] = ramp(R2, curve(t));
       if (eye) {
         const sum = d[i] + d[i + 1] + d[i + 2];
         if (sum >= 305 && sum <= 458) {
@@ -38083,7 +39391,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   function imgOf(src) {
     let im = imgs2.get(src);
     if (!im) {
-      im = new W30.Image();
+      im = new W31.Image();
       im.crossOrigin = "anonymous";
       im.onload = () => redrawAll(400);
       im.src = src;
@@ -38124,7 +39432,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function mineNow() {
     try {
-      const D2 = W30.FarmhandDispensary, d = D2 && typeof D2.dose === "function" ? D2.dose("statue") : null;
+      const D2 = W31.FarmhandDispensary, d = D2 && typeof D2.dose === "function" ? D2.dose("statue") : null;
       return d ? { mat: MATS.includes(d.p) ? d.p : "stone", left: d.left } : null;
     } catch (e) {
       return null;
@@ -38132,7 +39440,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function statueOf(C2) {
     if (!C2 || onBot5()) return null;
-    if (C2 === W30.Player || typeof C2.IsPlayer === "function" && C2.IsPlayer()) {
+    if (C2 === W31.Player || typeof C2.IsPlayer === "function" && C2.IsPlayer()) {
       const m = mineNow();
       return m ? m.mat : null;
     }
@@ -38144,7 +39452,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
     return o.mat;
   }
-  var charOf7 = (mn) => Array.isArray(W30.ChatRoomCharacter) ? W30.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
+  var charOf7 = (mn) => Array.isArray(W31.ChatRoomCharacter) ? W31.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
   var redrawT2 = /* @__PURE__ */ new Map();
   function redrawC2(C2, soon) {
     if (!C2) return;
@@ -38152,15 +39460,15 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     clearTimeout(redrawT2.get(key3));
     redrawT2.set(key3, setTimeout(() => {
       try {
-        if (typeof W30.CharacterLoadCanvas === "function") W30.CharacterLoadCanvas(C2);
+        if (typeof W31.CharacterLoadCanvas === "function") W31.CharacterLoadCanvas(C2);
       } catch (e) {
         warnSome("[Farmhand Companion] statue redraw:", e);
       }
     }, soon || 0));
   }
   function redrawAll(soon) {
-    for (const C2 of W30.ChatRoomCharacter || []) if (statueOf(C2)) redrawC2(C2, soon);
-    if (W30.Player && statueOf(W30.Player) && !(W30.ChatRoomCharacter || []).includes(W30.Player)) redrawC2(W30.Player, soon);
+    for (const C2 of W31.ChatRoomCharacter || []) if (statueOf(C2)) redrawC2(C2, soon);
+    if (W31.Player && statueOf(W31.Player) && !(W31.ChatRoomCharacter || []).includes(W31.Player)) redrawC2(W31.Player, soon);
   }
   function kindOf4(src) {
     if (typeof src === "string") {
@@ -38219,7 +39527,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       hooked6 = false;
     }
   }
-  W30.__farmInkTint = (C2, src, x, y) => {
+  W31.__farmInkTint = (C2, src, x, y) => {
     const mat = statueOf(C2);
     if (!mat) return void 0;
     try {
@@ -38230,7 +39538,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   };
   var send4 = (type, data) => {
     try {
-      if (W30.ServerSend && (!W30.ServerPlayerIsInChatRoom || W30.ServerPlayerIsInChatRoom())) W30.ServerSend("ChatRoomChat", makeMsg(type, data));
+      if (W31.ServerSend && (!W31.ServerPlayerIsInChatRoom || W31.ServerPlayerIsInChatRoom())) W31.ServerSend("ChatRoomChat", makeMsg(type, data));
     } catch (e) {
     }
   };
@@ -38248,13 +39556,13 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     const sig2 = (mineNow() || {}).mat || "";
     if (sig2 === told3) return false;
     tell5("change");
-    redrawC2(W30.Player, 0);
+    redrawC2(W31.Player, 0);
     if (!sig2 && !others5.size) forget3();
     return true;
   }
   function onStatueMsg(m) {
     const mn = m.from;
-    if (!mn || W30.Player && mn === W30.Player.MemberNumber || onBot5()) return;
+    if (!mn || W31.Player && mn === W31.Player.MemberNumber || onBot5()) return;
     if (m.type === "statueAsk") {
       if (mineNow()) setTimeout(() => tell5("ask"), 300 + Math.random() * 1500);
       return;
@@ -38289,10 +39597,10 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       }
     }, 5e3);
   }
-  if (W30.__FARMHAND_TEST__) W30.__statue = { inMaterial, tintData, statueOf, others: others5, kindOf: kindOf4, turnedOf };
+  if (W31.__FARMHAND_TEST__) W31.__statue = { inMaterial, tintData, statueOf, others: others5, kindOf: kindOf4, turnedOf };
 
   // extension/src/pettalk.js
-  var W31 = window;
+  var W32 = window;
   function initPetTalk(mod3, trainNow, onFarm, onShift) {
     if (!mod3 || typeof mod3.hookFunction !== "function") return;
     mod3.hookFunction("ServerSend", 10, (args, next) => {
@@ -38309,10 +39617,10 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       return next(args);
     });
   }
-  W31.__farmPetTalk = (text3, noise, rnd2) => animalSpeech(text3, noise, rnd2);
+  W32.__farmPetTalk = (text3, noise, rnd3) => animalSpeech(text3, noise, rnd3);
 
   // extension/src/homeward.js
-  var W32 = window;
+  var W33 = window;
   var KEY7 = "fhc-home";
   var WARN_S = 30;
   var SAFE_MIN = 30;
@@ -38344,9 +39652,9 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     const d = new Date(t);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   };
-  var loggedIn = () => !!(W32.Player && W32.Player.MemberNumber) && W32.CurrentScreen !== "Login" && W32.CurrentScreen !== "Relog";
-  var inRoom3 = () => W32.CurrentScreen === "ChatRoom" && !!W32.ChatRoomData;
-  var atFarm = (h2) => inRoom3() && !!h2 && String(W32.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
+  var loggedIn = () => !!(W33.Player && W33.Player.MemberNumber) && W33.CurrentScreen !== "Login" && W33.CurrentScreen !== "Relog";
+  var inRoom3 = () => W33.CurrentScreen === "ChatRoom" && !!W33.ChatRoomData;
+  var atFarm = (h2) => inRoom3() && !!h2 && String(W33.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
   function tell6(text3) {
     try {
       if (inRoom3() && deps.say) {
@@ -38356,7 +39664,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     } catch (e) {
     }
     try {
-      if (typeof W32.ServerShowBeep === "function") W32.ServerShowBeep(text3, 8e3, { silent: false });
+      if (typeof W33.ServerShowBeep === "function") W33.ServerShowBeep(text3, 8e3, { silent: false });
     } catch (e) {
     }
   }
@@ -38430,9 +39738,9 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
   }
   function homeHeld() {
-    const h2 = load6(), me7 = W32.Player && W32.Player.MemberNumber;
+    const h2 = load6(), me7 = W33.Player && W33.Player.MemberNumber;
     if (!h2 || !atFarm(h2) || !Array.isArray(h2.props) || !h2.props.length) return false;
-    return (W32.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== me7 && h2.props.includes(c.MemberNumber));
+    return (W33.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== me7 && h2.props.includes(c.MemberNumber));
   }
   function homeGate(botHere3, ro) {
     const now2 = Date.now();
@@ -38462,10 +39770,10 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     return true;
   }
   async function farmOpen(h2) {
-    if (typeof W32.ServerRoomSearch !== "function" || !h2) return null;
+    if (typeof W33.ServerRoomSearch !== "function" || !h2) return null;
     try {
       const want = String(h2.room || "").toLowerCase();
-      const r = await W32.ServerRoomSearch(String(h2.room || "").slice(0, 20), { Language: "", Space: h2.space || "X", FullRooms: true });
+      const r = await W33.ServerRoomSearch(String(h2.room || "").slice(0, 20), { Language: "", Space: h2.space || "X", FullRooms: true });
       if (!r || r.error || !Array.isArray(r.value)) return null;
       return r.value.some((x) => String(x && x.Name || "").toLowerCase() === want);
     } catch (e) {
@@ -38509,15 +39817,15 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       }
       tell6("\u{1F9ED} Home to the farm you go, sugar.");
       try {
-        if (typeof W32.ServerPlayerIsInChatRoom === "function" && W32.ServerPlayerIsInChatRoom() && typeof W32.ChatRoomLeave === "function") W32.ChatRoomLeave(true);
+        if (typeof W33.ServerPlayerIsInChatRoom === "function" && W33.ServerPlayerIsInChatRoom() && typeof W33.ChatRoomLeave === "function") W33.ChatRoomLeave(true);
       } catch (e) {
       }
-      if (typeof W32.ChatSearchStart === "function") await W32.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
-      for (let i = 0; i < 20 && W32.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
+      if (typeof W33.ChatSearchStart === "function") await W33.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      for (let i = 0; i < 20 && W33.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
       let res = null;
-      if (typeof W32.ServerRoomJoin === "function") res = await W32.ServerRoomJoin(h2.room);
+      if (typeof W33.ServerRoomJoin === "function") res = await W33.ServerRoomJoin(h2.room);
       else {
-        W32.ServerSend("ChatRoomJoin", { Name: h2.room });
+        W33.ServerSend("ChatRoomJoin", { Name: h2.room });
         res = null;
       }
       const err = res && res.error ? String(res.error.message || res.error) : "";
@@ -38544,8 +39852,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     walking = true;
     try {
       tell6("\u{1F9ED} The farm girl walks you out to the gate, sugar. Half an hour: back by " + clock5(h2.until) + ", or she whistles you home.");
-      if (typeof W32.ChatRoomLeave === "function") W32.ChatRoomLeave(true);
-      if (typeof W32.ChatSearchStart === "function") await W32.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      if (typeof W33.ChatRoomLeave === "function") W33.ChatRoomLeave(true);
+      if (typeof W33.ChatSearchStart === "function") await W33.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
     } catch (e) {
       console.warn("[Farmhand Companion] walkin' out:", e);
     } finally {
@@ -38578,7 +39886,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       return;
     }
     if (retryAt > now2) return;
-    if (BUSY.has(String(W32.CurrentScreen || ""))) {
+    if (BUSY.has(String(W33.CurrentScreen || ""))) {
       if (!busySince) busySince = now2;
       if (now2 - busySince < BUSY_MAX) return;
     } else busySince = 0;
@@ -38605,7 +39913,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       return;
     }
     if (h2.closedUntil > now2 || looking || countdown) return;
-    if (typeof W32.ServerRoomSearch === "function" && !(h2.openAt > now2 - 2 * 6e4)) {
+    if (typeof W33.ServerRoomSearch === "function" && !(h2.openAt > now2 - 2 * 6e4)) {
       looking = true;
       farmOpen(h2).then((open2) => {
         looking = false;
@@ -38693,7 +40001,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
 
   // extension/src/chatlog.js
-  var W33 = window;
+  var W34 = window;
   var KEY8 = "farmhand-chatlog";
   var MAX3 = 1500;
   var CHUNK = 6e3;
@@ -38705,7 +40013,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   var saveT = null;
   var recent2 = /* @__PURE__ */ new Map();
   try {
-    const v = JSON.parse(W33.localStorage.getItem(KEY8));
+    const v = JSON.parse(W34.localStorage.getItem(KEY8));
     if (Array.isArray(v)) rows2 = v.slice(-MAX3);
   } catch (e) {
     rows2 = [];
@@ -38714,7 +40022,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       try {
-        W33.localStorage.setItem(KEY8, JSON.stringify(rows2));
+        W34.localStorage.setItem(KEY8, JSON.stringify(rows2));
       } catch (e) {
         rows2 = rows2.slice(-300);
       }
@@ -38742,7 +40050,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
   }
   function flush2() {
-    if (!on2() || !rows2.length || !botHere() || typeof W33.ServerSend !== "function") return;
+    if (!on2() || !rows2.length || !botHere() || typeof W34.ServerSend !== "function") return;
     let sent2 = 0;
     for (let part = 0; part < 4 && rows2.length; part++) {
       const batch = [];
@@ -38754,7 +40062,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         size2 += s;
       }
       try {
-        W33.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
+        W34.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
         sent2 += batch.length;
       } catch (e) {
         rows2 = batch.concat(rows2);
@@ -38818,7 +40126,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
 
   // extension/src/keys.js
-  var W34 = window;
+  var W35 = window;
   var KEY9 = "fhc-wards";
   var wards = {};
   var loadWards = () => {
@@ -38836,14 +40144,14 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     } catch (e) {
     }
   };
-  var me6 = () => W34.Player && W34.Player.MemberNumber || 0;
-  var here = (mn) => (W34.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
+  var me6 = () => W35.Player && W35.Player.MemberNumber || 0;
+  var here = (mn) => (W35.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
   var say4 = () => {
   };
   function sendTo(mn, data) {
     try {
-      if (here(mn) && typeof W34.ServerSend === "function") {
-        W34.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
+      if (here(mn) && typeof W35.ServerSend === "function") {
+        W35.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
         return true;
       }
     } catch (e) {
@@ -38854,9 +40162,9 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   function keyDo(mn, what) {
     if (sendTo(mn, { do: what })) return "in the room";
     try {
-      if (typeof W34.ServerSend !== "function") return null;
-      const nm = W34.Player && (W34.Player.Nickname || W34.Player.Name) || "Your keyholder";
-      W34.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS4[what] + ". [fd:" + what + "]" });
+      if (typeof W35.ServerSend !== "function") return null;
+      const nm = W35.Player && (W35.Player.Nickname || W35.Player.Name) || "Your keyholder";
+      W35.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS4[what] + ". [fd:" + what + "]" });
       return "by beep";
     } catch (e) {
       return null;
@@ -38932,9 +40240,9 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function initKeys(sayLocal) {
     say4 = sayLocal;
-    if (typeof W34.CommandCombine === "function") {
+    if (typeof W35.CommandCombine === "function") {
       try {
-        W34.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
+        W35.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
       } catch (e) {
       }
     }
@@ -39079,19 +40387,19 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
 
   // extension/src/trophies.js
-  var W35 = window;
+  var W36 = window;
   var WEEK2 = 7 * 864e5;
-  var key2 = () => "farm-trophies-" + (W35.Player && W35.Player.MemberNumber || 0);
+  var key2 = () => "farm-trophies-" + (W36.Player && W36.Player.MemberNumber || 0);
   function seen3() {
     try {
-      return JSON.parse(W35.localStorage.getItem(key2())) || {};
+      return JSON.parse(W36.localStorage.getItem(key2())) || {};
     } catch (e) {
       return {};
     }
   }
   function keep4(o) {
     try {
-      W35.localStorage.setItem(key2(), JSON.stringify(o));
+      W36.localStorage.setItem(key2(), JSON.stringify(o));
     } catch (e) {
     }
   }
@@ -39117,7 +40425,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     s[String(id)] = "done";
     keep4(s);
   }
-  var ink = () => W35.__farmInk && typeof W35.__farmInk.trophyWear === "function" ? W35.__farmInk : null;
+  var ink = () => W36.__farmInk && typeof W36.__farmInk.trophyWear === "function" ? W36.__farmInk : null;
   function trophyWear2(t, slot) {
     const I2 = ink();
     if (!I2) return { ok: false, why: "the ink slots haven't loaded yet (reload the page if it stays like this)" };
@@ -39698,7 +41006,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
           break;
         }
         if (m.auto) {
-          const ok2 = api3.wear({ slot: String(m.slot || ""), label: String(m.label || "farm outfit"), data: String(m.data || ""), keys: Array.isArray(m.keys) ? m.keys.filter(Number.isInteger) : [] });
+          const ok2 = api4.wear({ slot: String(m.slot || ""), label: String(m.label || "farm outfit"), data: String(m.data || ""), keys: Array.isArray(m.keys) ? m.keys.filter(Number.isInteger) : [] });
           if (ok2) toChat("\u{1F457} You've been dressed in your " + String(m.label || "farm outfit") + " for your new contract.", "#c9a35b");
           break;
         }
@@ -39867,7 +41175,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       }
     }
   }
-  var api3 = {
+  var api4 = {
     // (Dec 8) a proprietor standin' in for the farm girl while she's away (views/staff.js standInCard): who's on a summonin'
     // contract, and a whistle home or a pass to give. Both go as a quiet beep their Companion hears (homeward.js homeBeep):
     // the game's "Leash" kind reaches anybody online, friended or not, and the game itself ignores one from anybody but
@@ -39875,8 +41183,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     standIn() {
       const s = st2.panel && st2.panel.s;
       if (!s || !s.proprietor || !Array.isArray(s.roamRoster)) return null;
-      const W36 = window, here2 = new Set((W36.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
-      const onFarm = W36.CurrentScreen === "ChatRoom" && !!W36.ChatRoomData && String(W36.ChatRoomData.Name || "").toLowerCase() === String(s.roamRoom || "B&B Farm").toLowerCase();
+      const W37 = window, here2 = new Set((W37.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
+      const onFarm = W37.CurrentScreen === "ChatRoom" && !!W37.ChatRoomData && String(W37.ChatRoomData.Name || "").toLowerCase() === String(s.roamRoom || "B&B Farm").toLowerCase();
       return { away: !botHere2(), onFarm, roster: s.roamRoster.map((x) => Object.assign({}, x, { here: onFarm && here2.has(x.mn) })) };
     },
     standBeep(mn, what) {
@@ -40116,7 +41424,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   }
   function start3() {
     loadStore();
-    st2.panel = new Panel(sendCommand, api3);
+    st2.panel = new Panel(sendCommand, api4);
     onAccount((mn, first) => {
       if (first) return;
       st2.gotState = false;
@@ -40155,7 +41463,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       console.warn("[Farmhand Companion] visor:", e);
     }
     try {
-      initDrone({ toBot, toChat, add: (t) => st2.panel.add(t, "notice"), prefs: () => st2.panel.prefs, botHere: botHere2, mod: mod2, props: () => st2.panel.s && st2.panel.s.props || [], s: () => st2.panel.s || {} });
+      initDrone({ toBot, toChat, add: (t) => st2.panel.add(t, "notice"), prefs: () => st2.panel.prefs, botHere: botHere2, mod: mod2, props: () => st2.panel.s && st2.panel.s.props || [], s: () => st2.panel.s || {}, ask: (cmd) => st2.panel.ask(cmd) });
     } catch (e) {
       console.warn("[Farmhand Companion] drone:", e);
     }
@@ -40420,7 +41728,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       console.warn("[Farmhand Companion] map clicks unavailable:", e);
     }
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && st2.pick) api3.cancelPick();
+      if (e.key === "Escape" && st2.pick) api4.cancelPick();
     });
     initKeys((t) => toChat(t, "#c79bd8"));
     window.FarmhandCompanion = Object.freeze({
@@ -40431,12 +41739,12 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         const said = setHardPrefsOn(p, want, (k, v) => {
           p[k] = v;
         }, (k) => {
-          if (k === "brandOff") api3.brandSync();
+          if (k === "brandOff") api4.brandSync();
           if (k === "ink") {
-            api3.inkSync();
-            api3.rehello();
+            api4.inkSync();
+            api4.rehello();
           }
-          if (/^no/.test(k)) api3.rehello();
+          if (/^no/.test(k)) api4.rehello();
         });
         if (said.length) {
           try {

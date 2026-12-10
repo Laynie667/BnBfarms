@@ -64,7 +64,7 @@ The crop lifts and holds. "%c, %a. Show %u."
 ~click~ *click* "Yes. Good %a." %u gives %t a firm pat on the flank.
 ~click~ *click* "Lovely. That's how it's done, %a."
 "Correct." ~click~ *click* %u runs a gloved hand down %t's side, approvin'.
-~click~ *click* "There's my pony. Good %a."
+~click~ *click* "There's the pony. Good %a."
 "Pretty. Good %a." ~click~ *click* %u makes a mark on its sheet.
 
 == pony train.miss
@@ -147,7 +147,7 @@ The heart crop swings slow from %u's wrist, back and forth, back and forth.
 
 == kennel train.pass
 ~click~ *click* "Good %a! Clever %a!" A treat goes straight to %t.
-"Yes!" ~click~ *click* %u ruffles %t's hair. "That's my %a."
+"Yes!" ~click~ *click* %u ruffles %t's hair. "That's a good %a."
 ~click~ *click* A treat and a scratch. "Perfect, %a."
 "Ohh, good %a." ~click~ *click* %u gives %t two pats and a treat.
 ~click~ *click* "That's right. Good, good %a."

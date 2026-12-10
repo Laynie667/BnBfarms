@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.120.0
+// @version      0.121.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3907,7 +3907,7 @@ The crop lifts and holds. "%c, %a. Show %u."
 ~click~ *click* "Yes. Good %a." %u gives %t a firm pat on the flank.
 ~click~ *click* "Lovely. That's how it's done, %a."
 "Correct." ~click~ *click* %u runs a gloved hand down %t's side, approvin'.
-~click~ *click* "There's my pony. Good %a."
+~click~ *click* "There's the pony. Good %a."
 "Pretty. Good %a." ~click~ *click* %u makes a mark on its sheet.
 
 == pony train.miss
@@ -3990,7 +3990,7 @@ The heart crop swings slow from %u's wrist, back and forth, back and forth.
 
 == kennel train.pass
 ~click~ *click* "Good %a! Clever %a!" A treat goes straight to %t.
-"Yes!" ~click~ *click* %u ruffles %t's hair. "That's my %a."
+"Yes!" ~click~ *click* %u ruffles %t's hair. "That's a good %a."
 ~click~ *click* A treat and a scratch. "Perfect, %a."
 "Ohh, good %a." ~click~ *click* %u gives %t two pats and a treat.
 ~click~ *click* "That's right. Good, good %a."
@@ -4741,6 +4741,934 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
 %u fogs the glass in %t's direction. It might be a kiss.
 `;
 
+  // shared/drone-more4.js
+  var MORE_TEXT_D = `
+== _ order.kneel.auto
+%u's knees fold before %t has finished the word. It's on them, hands on its thighs, lookin' up.
+"Kneel." %u is already down, the latex creakin' as it settles.
+%t says it, and %u drops like its strings were cut, neat and quiet, onto both knees.
+The order lands and %u goes down. Not fast, not slow: exactly as fast as it was programmed to.
+%u kneels. There's no gap at all between the word and the floor.
+Down it goes, %u's knees findin' the ground like they'd been waitin' for permission.
+%u sinks to its knees at %t's word, spine straight, chin up, waitin' for the next one.
+
+== pony order.kneel.auto
+%u drops to its knees, crop laid flat across its thighs, the way a good trainer puts its tools away.
+
+== kennel order.kneel.auto
+%u is down on its knees before %t can blink, the clicker still in its hand. Good unit.
+
+== sex order.kneel.auto
+%u is on its knees in an instant, knees already spreadin', mouth already a little open. Habit.
+
+== breeding order.kneel.auto
+%u kneels, and its hips tilt back on their own, presentin' to nobody in particular.
+
+== milking order.kneel.auto
+%u kneels, its heavy chest swayin' as it settles. The pail by its side doesn't spill a drop.
+
+== labour order.kneel.auto
+%u sets down whatever it was carryin' and kneels beside it, both of them put away the same way.
+
+== _ order.attention.auto
+%u's heels snap together and its hands find each other behind its back. Attention, before %t's done sayin' it.
+"Attention." %u's spine straightens like a rod went through it. Chin level. Eyes front.
+%u comes to attention with a squeak of latex, hands clasped behind, still as a fence post.
+The word reaches %u and %u is at attention. Nothin' in between.
+%u straightens, stiffens, and stays. Hands behind its back. Waitin'.
+
+== _ order.rise.auto
+%u comes up off its knees in one smooth motion and waits for whatever's next.
+"Rise." %u rises, brushes nothin' off its knees, and goes still again.
+%u gets to its feet at %t's word, smooth as a lift goin' up.
+Up it comes. %u waits, hands at its sides, eyes on %t.
+
+== _ order.unprog
+%u's visor flickers at %c and then just holds. The program hasn't got that one yet, and there's nobody home to do it by hand.
+"%c." %u repeats it in its flat voice, and nothin' else happens. Not loaded.
+%u twitches like somethin' started, and stops. %c isn't in there yet.
+The visor goes amber. "Order not recognised: %c." %u waits for one it knows.
+
+== _ order.ack
+"This unit acknowledges."
+"Order received. This unit complies."
+"Acknowledged, %t."
+"This unit acknowledges. Order executed."
+"Understood. This unit obeys."
+"Acknowledged. This unit is yours to order, %t."
+
+== _ insp.auto.acknowledge
+"This unit acknowledges."
+"Acknowledged. This unit complies."
+"Order received and understood. This unit obeys."
+"Affirmative. This unit acknowledges, %t."
+
+== _ insp.auto.kneel
+%u sinks to its knees, smooth and quiet, hands restin' on its thighs.
+%u kneels on the word, back straight, eyes forward.
+Down onto both knees, without a wobble. %u waits there.
+
+== _ insp.auto.count
+"One. Two. Three. Four. Five. This unit has counted."
+"Countin'. One. Two. Three. Four. Five. Count complete."
+"One, two, three, four, five." %u says each one the same, like beads on a string. "Counted."
+"This unit counts. One. Two. Three. Four. Five."
+
+== _ reboot.start
+%u's visor goes black, then fills with a slow white bar. "Protocol fault. Rebootin'." It locks up where it is.
+"Fault detected. This unit will now reboot." Everythin' in %u goes rigid, mid-breath.
+A tone like a dropped tray, and %u freezes. REBOOTING scrolls across its catsuit in block letters.
+%u's mouth snaps shut on whatever it was sayin'. The visor flashes red, then blank. "Rebootin'."
+"Error: first person. Purgin'." %u's eyes go flat behind the visor and its hands drop to its sides.
+The program catches the slip before %u's finished makin' it. Click, and %u is a statue with a loadin' bar.
+%u goes stiff all at once, like somebody pulled its plug. "Reboot in progress. Please wait."
+"That word is not permitted." %u's voice comes out flat and far away. "Rebootin' to correct."
+
+== _ reboot.again
+"Second fault. Extended reboot." %u locks up again, longer this time, the bar crawlin'.
+%u's visor flickers red twice before it goes dark. "Repeated fault. Full reboot." A whole minute of nothin'.
+"Fault. Again." The program sounds almost disappointed. %u freezes for a long, slow reboot.
+The bar on %u's visor starts over from zero, slower. Somebody's goin' to learn this the hard way.
+
+== _ reboot.done
+The bar on %u's visor fills and clicks. "Reboot complete. Protocols restored." It blinks, and is a unit again.
+"System restored." %u's shoulders drop a fraction as the program lets it move. "This unit is functional."
+%u shudders back to life like a fridge kickin' on. "Rebooted. This unit is %u."
+REBOOTING fades off %u's catsuit. "Online." It sounds emptier than it did before it went down.
+"Restart successful. First-person speech purged." %u flexes its fingers like they're new.
+The visor glows its normal colour again. %u blinks twice. "This unit thanks the program for the correction."
+
+== sex reboot.done
+"Reboot complete. Holes: open. Function: use." %u comes back online wet, like the reboot did somethin' to it.
+
+== breeding reboot.done
+"Restored." %u's hips give a little roll as the program hands them back. "Breedin' function: online."
+
+== milking reboot.done
+"Restored." A drip runs down %u's chest as it comes back. "Dairy function: online. Leakin'."
+
+== nugget reboot.start
+%u's display goes dim, and a loadin' bar crawls across the placard. "Fault. Exhibit rebootin'."
+"First person detected." Inside the glass, %u goes still as a doll. REBOOTING lights up on its chest.
+%u's visor blanks out behind the glass. "Exhibit offline. Please do not tap the glass."
+The case gives a soft chime and everythin' inside it freezes, %u most of all. "Rebootin'."
+
+== nugget reboot.again
+"Repeated fault." The glass fogs a little as %u locks up again, longer this time.
+The placard flickers: EXHIBIT TEMPORARILY UNAVAILABLE. %u reboots again, slower.
+
+== nugget reboot.done
+%u's case brightens and the bar clears. "Exhibit restored. Please enjoy the display."
+"Reboot complete." %u's visor comes back up behind the glass, a little dimmer, a little emptier.
+The placard stops flickerin'. %u is an ornament again.
+
+== _ ooo.on
+%u's visor turns a dull amber. "Unit out of order. Please do not use." It stays exactly where it is.
+"This unit is out of order." %u says it like an announcement on a train platform, and then doesn't say anythin' else.
+%u goes still under the sign, hands at its sides, a broken thing put up where everybody can see it.
+The program shuts %u down to a hum. OUT OF ORDER, says its catsuit. OUT OF ORDER, says its visor. It agrees.
+"Fault logged. Service suspended." %u's head tilts a little to one side, like a machine nobody's come to fix.
+
+== _ ooo.idle
+%u holds still under its sign. Somebody's hung a broken thing up where the whole farm can see.
+"Out of order." %u says it to nobody, quietly, like a reminder.
+The sign on %u turns a little in the breeze. %u doesn't.
+%u's visor blinks amber every few seconds. Waitin' for a mechanic who isn't comin'.
+A fly lands on %u's shoulder. It doesn't move. Out of order things don't.
+"This unit is not available. This unit apologises for the inconvenience."
+%u stares straight ahead, hands at its sides, as useless as the sign says.
+Every now and then %u's fingers twitch, like the program's checkin' whether it's still broken. It is.
+"Do not use." It's said flat, and there's somethin' wistful in it anyway.
+%u stays put under its sign, a little flushed. Bein' broken in public is its own kind of on display.
+
+== sex ooo.idle
+%u's thighs press together under the OUT OF ORDER sign. It still works; it's just not allowed to.
+"Holes: closed for repair." %u says it in its service voice, and you can hear how much it hates it.
+
+== breeding ooo.idle
+%u shifts under its sign, hips restless. Out of order and still in heat; the program doesn't care.
+
+== milking ooo.idle
+A slow drip runs down from %u's chest under the OUT OF ORDER sign. Nobody's allowed to milk it. It aches.
+
+== pony ooo.idle
+%u's crop hangs from its belt, unused. "Trainin' suspended." It sounds like a pony with a lame leg.
+
+== kennel ooo.idle
+%u's clicker sits silent in its hand. No clicks for a broken unit.
+
+== labour ooo.idle
+%u's work gloves hang off its belt. Somebody else is fillin' the troughs. It watches, useless.
+
+== _ ooo.off
+The sign comes off %u, and its visor goes back to its proper colour. "Repairs complete. Returnin' to service."
+"This unit is back in order." %u flexes its hands and looks round for somethin' to do.
+%u blinks as the program wakes it the rest of the way. "Service resumed. Thank you for your patience."
+OUT OF ORDER fades off %u's catsuit. "Functional." It sounds relieved, as much as a unit can.
+
+== nugget ooo.on
+The lights in %u's case go dim. "Exhibit closed. Please do not use."
+OUT OF ORDER, says the sign hung on %u's case. Inside it, %u goes as still as the glass.
+"This exhibit is temporarily out of order." %u's placard turns face down.
+
+== nugget ooo.idle
+%u sits in its dim case under the sign, an ornament nobody's allowed to touch.
+"Exhibit closed." %u's voice is muffled by the glass. Its belly sloshes when it breathes.
+The OUT OF ORDER sign hangs over %u's case. Inside, it holds perfectly still and leaks a little.
+A visitor peers in at %u through the glass. The sign says no. %u's visor flickers, wantin'.
+
+== nugget ooo.off
+The sign comes off %u's case and the lights come back up. "Exhibit open. Please enjoy the display."
+"This exhibit is back in order." %u's placard turns face up again.
+%u's case brightens. Somebody's switched the ornament back on.
+
+== _ charge.go
+"Battery: %k percent. This unit requires chargin'." %u turns and heads for the charger.
+%u's visor flashes a little red battery. "Low power. Proceedin' to charge." Its steps are slower already.
+"%k percent." %u says it like a confession, and goes to plug itself in.
+%u's movements go sluggish, a toy with its batteries wearin' down. It heads for the charger.
+A thin warnin' tone from %u's mask. "Power low. Seekin' charger." Off it goes.
+"This unit is runnin' down." %u blinks heavily behind its visor. "Chargin' now."
+
+== _ charge.start
+%u backs up to the chargin' post and a lead clicks into the port at the base of its spine. A low hum starts up.
+"Connected." %u goes still against the post, the charger's hum workin' up through its hips.
+%u plugs in and slumps into standby, the little battery on its visor startin' to fill.
+The charger takes %u with a click and a buzz, and %u's eyes go half-closed behind the visor.
+"Chargin'." %u leans pressed to the post, a warm vibration runnin' through every inch of its latex.
+The lead seats itself with a snap. %u shivers. The charge goes in slow and deep.
+
+== _ charge.beat
+"%k percent." %u's hips rock, very slightly, with the hum of the charger.
+The charger buzzes against %u's spine. "Chargin'. %k percent." Its voice wobbles on the number.
+%u's battery bar creeps up to %k. So does the flush on its neck.
+"%k." %u breathes it out. The charger hums. %u's knees go a little weak.
+The hum of the charger is the only thing %u is listenin' to. %k percent and climbin'.
+%u's fingers flex at its sides as the charge pulses through it. "%k percent. Do not disconnect."
+A little moan leaks out of %u's mask at %k percent. The charger doesn't stop for that.
+"%k percent." %u's thighs press together round the hum.
+%u leans its weight back into the post. %k percent. It's very, very quiet behind the visor.
+"Chargin' at %k. Efficiency: high. Unit: warm."
+
+== _ charge.done
+The charger clicks off and lets %u go. "One hundred percent. This unit is ready to serve."
+"Fully charged." %u steps away from the post, steadier, eyes brighter. Its thighs are damp.
+The lead pops out of %u's port with a little spark. "Charge complete. Returnin' to duty."
+%u comes off the charger buzzin'. "Full power." It shakes out its hands and goes back to work.
+"Battery full. Thank you, charger." %u says it to the post, absurdly polite.
+
+== nugget charge.go
+"Exhibit power: %k percent." %u's case dims a little to save the rest.
+"Low power." The lights round %u's display flicker. The case's own charger wakes up underneath it.
+
+== nugget charge.start
+A port in the floor of %u's case clicks into it, and the whole display starts to hum.
+"Connected." %u's case thrums, and the hum goes straight up through the seat into it.
+The case hums awake under %u. It can't get away from the charge, and it wouldn't if it could.
+
+== nugget charge.beat
+"%k percent." The hum in %u's case sends a little ripple across its round belly.
+%u's case thrums. %k percent. Its visor goes soft and unfocused behind the glass.
+"%k." The glass fogs from the inside. The charger keeps hummin' into %u.
+The base of %u's case buzzes. %k percent, and %u's breath comin' faster.
+
+== nugget charge.done
+The hum in %u's case cuts off. "Exhibit fully charged." Its glass slowly unfogs.
+"One hundred percent." %u's display brightens all the way up. It's a little wetter than before.
+The charger lets go of %u with a click. The exhibit is back at full brightness.
+
+== _ board.top
+"Unit of the shift." %u says it in the same flat voice as everythin' else, but its visor glows gold.
+%u straightens a little. "This unit is the best unit. This unit will continue to be the best unit."
+A gold star blinks onto %u's visor. "Acknowledged. This unit will remain useful."
+"Unit of the shift: %u." It says its own number like it tastes good.
+%u's chin comes up a fraction. "Thank you. This unit exists to be useful."
+"Top of the board." %u almost smiles behind the visor. Almost.
+
+== nugget board.top
+A little gold star appears on %u's placard. "Exhibit of the shift."
+"This exhibit is the best exhibit." %u glows gold behind the glass.
+The farm pins a tiny rosette to %u's case. %u can't look at it. It knows it's there.
+
+== _ sync.ask
+"%u requests sync with %t." It says it formally, hands behind its back.
+%u turns its visor towards %t. "Sync request sent. Awaitin' handshake."
+"%u to %t: request to sync." The words come out stiff and hopeful.
+%u holds out a gloved hand towards %t, palm up. "Sync?"
+
+== _ sync.on
+"Sync established." %u and %t's visors pulse once, together, the same colour.
+%u and %t line up shoulder to shoulder. "Synced." Two voices, one word.
+A soft chime from two masks at once. %u and %t are runnin' the same program now.
+"Handshake complete." %u's breathin' slows to match %t's, in, out, in.
+%u reaches back and laces its fingers through %t's. "Synchronised."
+The spirals in %u's and %t's visors turn in step. Somewhere behind them, two minds go quiet together.
+
+== _ sync.beat
+%u and %t shift their weight at the same moment, without lookin'.
+"Synced." %u says it; %t says it a heartbeat later, the same flat word.
+%u tilts its head. A second later, so does %t. Neither one decided to.
+%u and %t breathe in together and breathe out together, two bellows on one handle.
+%u's hand brushes %t's hip. %t's hand brushes %u's. Mirror images in latex.
+"Status: synced. Status: synced." Their voices overlap like an echo.
+%u straightens; %t straightens. Their shoulders touch and stay touchin'.
+%u lets out a small, shaky breath. %t lets out the same one. They're both a little flushed.
+%u looks at %t. %t looks at %u. Their visors pulse together and neither of them looks away.
+"Two units. One program." %u says it, and %t's lips move with it.
+%u leans an inch closer to %t, and %t leans an inch closer back, perfectly matched.
+The latex on %u and %t creaks at the same time, in the same places.
+%u's fingers twitch; %t's twitch too. Somethin's runnin' through both of them at once.
+"Sync holdin'." %u and %t hold like two halves of the same statue.
+
+== _ sync.off
+"Sync ended." %u and %t step apart, and for a second neither of them knows which way to go.
+The chime again, and %u's visor goes back to its own colour. "Desynchronised. Thank you, %t."
+%u's hand lets go of %t's last. "Sync complete. Returnin' to independent operation."
+%u and %t blink, out of step at last. It feels lonelier than it should.
+
+== _ hand.brief
+%u turns to %t. "Handover. The post is quiet, the troughs are full, nobody's due. Carry on."
+"Briefin' new unit." %u gives %t a once-over. "Hold straight. Say this unit. Do what you're told. That's all there is."
+%u nods to the new arrival. "%t. Welcome to the shift. This unit has been workin' a while. Follow the program."
+"New unit on shift." %u looks %t up and down. "This unit will keep an eye on you."
+%u taps %t on the shoulder. "Shift report: all quiet. The farm wants useful. Be useful."
+"Handover to %t." %u straightens %t's collar for it. "There. Presentable. Now work."
+%u steps up to %t. "Briefin'. The herd needs tendin'. The farm girl sees everythin'. Questions are not required."
+"Welcome, %t." %u's voice is a shade warmer than protocol. "It gets easier. Then it gets quiet."
+
+== sex hand.brief
+%u looks %t over the way you'd look over new stock. "Briefin': open on request, thank everyone, swallow. Welcome."
+
+== breeding hand.brief
+"Briefin'." %u leans in to %t. "Studs walk past often. Beg every one. Hold it all in. Good luck."
+
+== milking hand.brief
+"Briefin'." %u points %t at the stalls. "Anybody over forty percent, milk them. Anythin' left, milk yourself."
+
+== pony hand.brief
+%u hands %t a spare crop. "Briefin'. Ponies trot when you say trot. You'll see."
+
+== kennel hand.brief
+%u clicks its clicker once at %t. "Briefin'. Click, reward, correct. That's the whole job."
+
+== _ hand.ack
+"Briefin' received. This unit acknowledges, %t."
+"Understood, %t. This unit will follow the program."
+%t gets a stiff little nod from %u. "Handover acknowledged."
+"This unit acknowledges. Thank you, %t." It sounds like it means it.
+"Acknowledged." %u takes its place beside %t, already holdin' itself the same way.
+"Briefin' logged. This unit is ready."
+
+== _ hand.give
+"Handover to %t. This unit is goin' to charge. The post is yours."
+%u catches %t's eye. "Coverin' request: this unit is low. Post handed to %t."
+"%t: take the post. This unit will be back at full power."
+%u passes %t on its way to the charger and taps its shoulder. "Yours."
+
+== _ hand.take
+"Post received. %t can charge." %u takes the spot like it was always there.
+"Coverin' for %t." %u steps in, hands behind its back.
+"Handover acknowledged. This unit has the post."
+%u nods after %t. "Charge well. This unit has it."
+
+== _ senior.go
+%u spots %t idlin' and heads over, chin up. "Spot inspection."
+"Junior unit %t. Inspection." %u's tone leaves no room for argument.
+%u's visor narrows on %t. "Seniority check. Hold still."
+%u heads over to %t with a senior's slow, measurin' stride. "Present for inspection."
+"This unit outranks you, %t. Inspection begins now."
+%u straightens its own collar first, then goes to inspect %t.
+
+== _ senior.wait
+%u sees %t comin' and straightens up fast. "Junior unit ready for inspection."
+%u's hands find each other behind its back. A senior's comin'. "Awaitin' inspection, %t."
+"%t." %u says the senior's number with careful respect, and waits.
+%u holds very still as %t comes over. Seniors notice everythin'.
+
+== nugget senior.wait
+Behind the glass, %u holds itself as still as it can. A senior is comin' to look at the exhibit.
+"Exhibit ready for inspection, %t." %u's visor glows a careful, even colour.
+
+== _ senior.collect
+"Faults are owed. %k strokes." %u rolls its shoulders. "Present, %t."
+"%t. Faults logged. This unit will collect: %k." %u's voice is perfectly calm.
+"Correction, %k strokes, by senior hand." %u holds out an open palm. "Present."
+%u looks at %t for a long second. "%k. Count them out loud, junior."
+"A senior corrects its juniors. %k strokes. Turn round, %t."
+
+== _ senior.pass
+"Inspection clean." %u gives %t one short nod. "Satisfactory, junior."
+"%t passes." %u's visor glows a shade warmer. "Carry on."
+"No faults." %u pats %t's shoulder once, the way you'd pat a well-behaved animal. "Good unit."
+"This unit is satisfied with %t. Dismissed."
+
+== _ senior.fault
+"Faults: %k. Logged, %t. Do better."
+%u shakes its head, once. "%k faults. A senior notices, junior."
+"Not good enough, %t." %u turns away. "%k faults on your file."
+"%k." %u lets the number hang in the air over %t. "The program will hear of it."
+
+== _ bond.ask
+%u turns to %t, hands clasped tight behind its back. "Request: bond. %u and %t."
+"%t." %u's voice is very small for a unit. "Bond request sent."
+%u offers %t its unit number, formally, like a ring. "Bond?"
+
+== nugget bond.ask
+"Bond request: %t." %u's visor turns towards %t and holds there.
+
+== _ bond.made
+"Bond established." %u leans into %t for a second longer than protocol allows.
+%u's visor flickers a new colour, %t's colour. "This unit is bonded to %t."
+"Paired." %u takes %t's hand and the program doesn't stop it.
+%u touches its forehead to %t's visor. "Bonded unit: %t. Logged."
+"%t." %u says it differently now. "This unit belongs next to %t."
+
+== nugget bond.made
+Behind the glass, %u's visor glows %t's colour. "Bonded. This exhibit is %t's pair."
+"Paired with %t." %u presses one cheek to the glass on %t's side.
+
+== _ bond.broken
+"Bond severed." %u's visor dims a little, and doesn't come all the way back up.
+%u's hand twitches towards where %t used to be. "Pairin' removed."
+"This unit is no longer bonded to %t." Its voice doesn't do anythin' when it says it. That's worse.
+%u holds itself very straight. "Bond ended. This unit will function independently." It doesn't look like it wants to.
+
+== nugget bond.broken
+%u's case dims a shade. "Bond removed." The exhibit is alone again.
+"No longer bonded to %t." %u's placard updates quietly.
+
+== _ bond.reboot
+%u's head snaps round as %t locks up. It steps closer and waits by its bonded unit's side.
+"%t is rebootin'." %u keeps guard beside %t till the bar's done.
+%u puts a gloved hand on %t's frozen shoulder. "This unit will wait."
+%u murmurs %t's number like a prayer while the reboot bar crawls.
+
+== nugget bond.reboot
+%u watches %t freeze up through the glass. Its visor stays on %t till the bar clears.
+"%t is rebootin'." The exhibit can't go to it. It just watches.
+
+== _ duet.bond
+%u and %t keep close enough that their hips touch. Neither moves away.
+%u reaches over and straightens %t's collar with careful fingers. %t lets it.
+%u leans its head on %t's shoulder for a moment. Protocol doesn't say it can't.
+%u's gloved fingers find %t's and hook round them.
+%u murmurs %t's number, just loud enough for %t.
+%u tucks a loose strand of hair back under %t's hood, slow and gentle.
+%u and %t trade a look through their visors that the program doesn't have a word for.
+%u presses up against %t's back, chest to shoulder blades, and stays there.
+%u traces %t's unit number on its catsuit with one finger. %t shivers.
+"Bonded unit: present." %u says it like a little check-in. "Present," comes back from %t.
+%u nuzzles into %t's neck where the latex meets skin.
+%u's hand slides down %t's back and rests at the small of it, possessive.
+%u fixes a smudge on %t's visor with the pad of its thumb.
+%u keeps half a step behind %t, like it's guardin' its bonded unit from the whole farm.
+%u's breathin' falls in with %t's without anybody runnin' a sync.
+%u and %t press their foreheads together, visor to visor, and just stay like that a while.
+
+== sex duet.bond
+%u's hand drifts down over %t's rear and gives it a slow, appreciative squeeze.
+%u whispers somethin' filthy, in protocol, into %t's ear. %t's visor flickers.
+
+== breeding duet.bond
+%u presses its hips back against %t, slow and suggestive. "Bonded unit. Breedin' rights."
+
+== milking duet.bond
+%u cups %t's chest and gives it a gentle test squeeze. "Fullness check. Good."
+
+== nugget duet.bond
+%u presses a palm to the glass, towards %t. On the other side, %t presses back.
+%u's visor glows a little warmer whenever %t goes by its case.
+Inside the case, %u turns its head as far as it can to keep %t in sight.
+%u fogs a little heart onto the glass for %t, then watches it fade.
+
+== _ heat.near
+%u can feel the heat comin' off %t from here. Its own breathin' picks up.
+%u glances at %t's flushed, squirmin' body and its own thighs press together in sympathy.
+"%t: overheatin'." %u's own temperature starts climbin' just from bein' near it.
+%t's little whimper sets somethin' off in %u. Its hips roll before it can stop them.
+%u tries not to look at %t. It looks anyway. It gets warmer.
+The way %t is squirmin' is catchin'. %u starts doin' it too.
+%u's visor keeps driftin' over to %t, and its breath keeps catchin'.
+"Heat contagion detected." %u doesn't move away. It moves a little closer.
+%t's scent is thick in the air, and %u's latex starts to cling in places.
+%u bites its lip as %t moans. The program logs it as interference. %u logs it as somethin' else.
+
+== nugget heat.near
+Through the glass, %u can see %t squirmin', and its own belly clenches.
+%u watches %t burn up beside its case, and the glass starts to fog.
+%t's heat seeps right through the glass. %u's visor flickers, needy.
+%u presses closer to the glass on %t's side. It can't touch. It wants to.
+
+== sex relief.go
+%u's visor catches %t squirmin' across the yard. "Unit in distress. Seein' to it."
+"%t is overheatin'." %u heads over, already lickin' its lips on the way.
+%u clocks %t's flushed, squirmin' state from a distance and goes to fix it.
+"Relief duty." %u heads over to %t with the calm of a unit that knows exactly how this ends.
+"%t requires service." %u says it like a nurse with a cold cloth, and goes.
+%u spots %t pressin' its thighs together and heads straight for it. "This unit can help."
+
+== sex relief.start
+%u sinks to its knees in front of %t. "Relief protocol. Hold still, unit."
+"Hold still, %t." %u's hands go to %t's hips and pull it close.
+%u gets to work on %t without another word, slow and practised.
+"Service for %t." %u's mouth is busy before it's finished sayin' it.
+%u eases %t back against the nearest post and goes down on it.
+%u strokes %t's shakin' thigh once, soothin'. "This unit has you."
+
+== sex relief.done
+%u keeps at it until %t comes apart, then holds it through the shakin'. "Relief complete."
+%t shudders through it, and %u doesn't stop till it's done. "%t: serviced."
+%u licks its lips and sits back on its heels. "%t is cooled down. Logged."
+"There." %u wipes its chin and helps %t steady itself. "Back to work, unit."
+%u gives %t's thigh a little pat as %t sags. "Relief protocol complete."
+
+== sex relief.denied
+%u brings %t right to the edge and stops dead. "%t is denied. This unit can't finish it."
+%u pulls away just as %t starts to shake. "Denial on file. Sorry, %t."
+"Edge reached. Further relief not permitted." %u leaves %t tremblin'.
+
+== sex relief.lost
+%u watches %t wander off, half-finished. "Relief aborted."
+"%t has moved." %u gets up off its knees. "Service cancelled."
+
+== _ relief.wait
+%u spots %t comin' and its hips give a hopeful little twitch.
+"Assistance requested." %u's voice wobbles as %t heads its way.
+%u sees %t comin' and nearly sobs with relief. "Please."
+%u stays exactly where it is, tremblin', as %t comes over to see to it.
+
+== _ relief.taken
+%u's head drops back the second %t gets its mouth on it.
+%u grips %t's shoulder and holds on. "Thank you. Thank you, %t."
+%u's knees nearly go. %t holds it up and keeps goin'.
+A ragged sound escapes %u's mask. %t doesn't slow down.
+
+== _ relief.got
+%u comes hard, shakin', clingin' to %t. "This unit thanks you, %t."
+%u sags against the post as the heat finally breaks. "Relief logged. Thank you, %t."
+%u shudders and goes loose all over. "Temperature: normal." Its voice is wrecked.
+%u slumps, spent. "%t. Good unit." It means it.
+%u sighs out a long, shakin' breath once %t's done. Its visor goes soft and dim.
+
+== _ relief.left
+%u whimpers as %t pulls away right at the edge. Denied. Still burnin'.
+%u is left shakin', right on the brink. "Understood." It doesn't sound like it.
+%u's hips chase %t's mouth as it goes. The denial holds. %u aches.
+
+== nugget relief.wait
+Inside the glass, %u sees %t comin' and its whole case fogs up.
+"Exhibit in distress." %u's visor flickers as %t reaches its case.
+
+== nugget relief.taken
+%t opens the back of %u's case, and %u's head drops against the glass.
+The case rocks a little as %t gets to work. %u can't do anythin' but take it.
+
+== nugget relief.got
+%u comes inside its glass, shakin' the whole display. "Exhibit relieved. Thank you, %t."
+The fog on %u's case slowly clears. Inside, it's limp and glowin'.
+
+== nugget relief.left
+%u is left right at the edge, sealed in its case. Denied. The glass fogs and fogs.
+%t closes the case on %u, still achin'. The exhibit is to stay full and wantin'.
+
+== _ dd.wait
+%u sees %t comin' and goes still. It knows that walk.
+"Breedin' unit approachin'." %u's breath catches.
+%u straightens its back and spreads its feet a little as %t heads over.
+%u's visor flickers at the bulge in %t's latex. "Acknowledged."
+"%t." %u says it softly. Its thighs part a little.
+%u turns and braces itself against the nearest post before %t's even there.
+
+== _ dd.taken
+%u grunts as %t mounts it, hands braced, takin' it.
+%u's hips push back onto %t without bein' asked.
+"Breedin' in progress." %u's voice breaks on the last word.
+%u bites down on a moan as %t fills it.
+%u spreads wider for %t. Good unit.
+
+== _ dd.bred
+%u's hands claw at the post. %t doesn't stop.
+"Takin' it." %u's whole body rocks with %t's thrusts.
+%u lets out a sound it didn't know it could make.
+%u's head drops as %t breeds it, steady and relentless.
+%u counts the thrusts under its breath and loses count.
+"%t. %t. %t." It's all %u can say.
+
+== _ dd.filled
+%u shudders as %t empties into it. "Load received. Thank you, %t."
+%u stays bent over after %t pulls out, holdin' it in. "Bred. Logged."
+"Seed received." %u's voice has gone dreamy. Its hand goes to its belly.
+%u slumps, leakin' a little. "This unit has been bred by %t."
+%u clenches to keep it in. "Thank you for the seed, %t."
+
+== sex dd.wait
+%u is already bent over and spread before %t gets there. "Ready for breedin'."
+"Use this unit, %t." %u's voice is eager.
+
+== sex dd.taken
+%u moans happily as %t mounts it. "Yes. Use. Use."
+
+== sex dd.filled
+%u purrs as %t fills it. "Another load. This unit is grateful."
+
+== breeding dd.wait
+%u presents for %t, hips high. "Breedin' unit ready to be bred."
+
+== breeding dd.filled
+%u holds %t's load in, hands on its belly. "Seed retained. Breedin' successful."
+
+== milking dd.wait
+%u braces on its knees as %t comes over, chest swayin'. "Milk unit available for breedin'."
+
+== milking dd.filled
+%u's chest leaks with the force of it as %t empties into it. "Thank you. Thank you."
+
+== nugget dd.case.wait
+%t is comin' for %u's case. The glass fogs at once.
+"Breedin' unit approachin' the exhibit." %u's visor flickers bright.
+Inside the glass, %u's whole body tenses for %t.
+
+== nugget dd.case.taken
+%t opens the back of the case and climbs in behind %u. The display rocks.
+The case creaks as %t mounts %u through the open back. %u can't move. It doesn't need to.
+%t's hands grip the rim of the case. %u's face presses to the glass.
+
+== nugget dd.case.bred
+The whole display shakes with each of %t's thrusts. %u's breath fogs the glass.
+%u's face is squashed against the glass, eyes rolled up, as %t breeds it.
+"Exhibit in use." %u's voice is muffled and dazed.
+
+== nugget dd.case.filled
+%t empties into %u, and the glass rattles. "Exhibit filled. Thank you, %t."
+%u's belly visibly swells as %t finishes. The placard lights up: one more.
+%t pulls out and closes the case. %u sits sealed in, full and leakin'.
+"Load received." %u's visor glows gold. "Exhibit kept full."
+
+== breeding dd.go
+%u's visor locks onto %t. "Target acquired: %t. Proceedin' to breed."
+%u's cock stiffens at the sight of %t. It heads straight over.
+"Breedin' cycle: %t." %u walks with purpose, already strokin' itself.
+%u sniffs the air and turns towards %t. "Breedin' required."
+"%t is available." %u's hips are already movin' as it walks.
+%u adjusts itself through the latex and heads for %t. "Breedin' unit inbound."
+%u stops what it's doin'. "%t. Breed." It's not a question.
+%u's visor shows a single word as it goes to %t: SEED.
+
+== breeding dd.mount
+%u grabs %t's hips and mounts it in one smooth motion.
+"Mountin'." %u pushes into %t slow and deep.
+%u lines up behind %t and slides home. "Breedin' begun."
+%u's hands find %t's hips and pull it back onto its cock.
+"Breedin' %t." %u bottoms out with a grunt.
+%u mounts %t like it was built for exactly this.
+%u bends %t over and takes it without ceremony.
+"Commence breedin'." %u's first thrust nearly knocks %t over.
+
+== breeding dd.beat
+%u pumps into %t, steady as a machine.
+%u's hips slap against %t. "Breedin' in progress."
+"Deeper." %u adjusts its grip on %t and drives in harder.
+%u ruts into %t like the program depends on it. It does.
+%u grunts with every thrust, never breakin' rhythm.
+%u leans over %t's back and breeds it hard.
+%u holds %t still and pounds into it.
+"Seed buildin'." %u's thrusts get shorter, faster.
+%u's balls slap against %t on every stroke.
+%u's visor flickers red with effort. It doesn't slow down.
+"Hold still, %t." %u keeps a hand on its back and keeps goin'.
+%u drives into %t to the hilt, again and again.
+%u's breath comes in hard bursts through its mask.
+"%t. Take it." %u breeds it deep.
+
+== breeding dd.done
+%u buries itself in %t and empties. "Breedin' complete."
+"Seed deposited." %u holds still inside %t till it's done pulsin'.
+%u groans and fills %t. "Load delivered. Logged."
+%u pulls out of %t slow and steps back. "Bred."
+"Breedin' cycle complete." %u gives %t's rump a pat.
+%u cums deep in %t and holds it there. "Hold it in, %t."
+%u shudders through its finish inside %t. "Seed transferred."
+"Done." %u steps back, cock still twitchin'. "%t: bred."
+
+== breeding dd.refused
+%u pulls out of %t, frownin' behind its visor. "Breedin' not accepted. Logged."
+"Load rejected." %u steps back from %t. "The program declines."
+%u finishes, but nothin' takes. "Breedin' void."
+"%t cannot be bred today." %u lets go.
+
+== breeding dd.lost
+%u watches %t move off. "Breedin' interrupted."
+"%t has left the breedin' position." %u lets out a frustrated breath.
+"Target lost." %u's cock bobs, unsatisfied.
+"Breedin' aborted." %u adjusts itself and looks round for another.
+
+== breeding dd.case.go
+%u eyes %t's display case. "Exhibit requires fillin'. Proceedin'."
+%u heads for %t's case, already hard. "Breedin' the exhibit."
+"%t is on display. %t will be bred." %u goes to the case.
+%u stops in front of %t's glass, lookin' it over. "Fillin' required."
+
+== breeding dd.case.mount
+%u opens the back of %t's case and climbs in behind it.
+%u reaches into %t's case and lines up. "Fillin' the exhibit."
+%u braces on the rim of %t's case and slides in.
+"Exhibit access." %u mounts %t through the back of its display.
+
+== breeding dd.case.beat
+%u pounds into %t, the whole case rattlin'.
+%u breeds %t against the glass. "Exhibit in use."
+%u holds the case steady and keeps thrustin'.
+%u ruts into %t's display like it owns it.
+"Fillin'." %u's hips smack the back of %t's case.
+%u drives into %t so hard the placard swings.
+
+== breeding dd.case.done
+%u empties into %t and seals the case. "Exhibit filled."
+"Load deposited in exhibit." %u closes the case behind it.
+%u finishes deep inside %t's display. "Keep it in, exhibit."
+%u steps back from the case. "%t: full."
+%u cums in %t and gives the glass a tap. "Exhibit refilled."
+
+== _ order.kneel.auto
+"Kneel." The word's hardly out of %t's mouth and %u's knees have already hit the floor.
+%u folds down onto its knees with a soft creak, palms up on its thighs, waitin' to be told what it's for.
+%u kneels for %t like it's the most natural thing in the world. For a unit, it is.
+Somethin' in %u's spine gives way at the word, and down it goes, onto both knees, head bowed.
+%u is on its knees, and only then does its visor catch up: ORDER: KNEEL. EXECUTED.
+%u drops so fast its knees thud. It doesn't flinch. It just waits there for %t.
+
+== _ order.attention.auto
+%u snaps upright, shoulders back, chest out, hands locked behind it. %t didn't even have to raise its voice.
+"Attention." %u's whole body answers before the word's finished, stiff as a new boot.
+%u straightens so fast its latex squeals. Heels together. Eyes front. Waitin' on %t.
+At %t's word %u goes rigid and upright, a unit on display, every strap pulled straight.
+%u's chin comes up, its hands find the small of its back, and it holds there like it's been nailed.
+The program yanks %u to attention like a puppet on a short string. It doesn't mind the string.
+%u stands to attention for %t, perfectly still, only its breathin' givin' it away.
+
+== _ order.rise.auto
+%u rises at %t's word, unfoldin' from the floor in one clean, practised line.
+"Rise." %u is up before it's thought about bein' up. It stands where it knelt, waitin'.
+%u gets its feet under it and comes up smooth, hands back at its sides, eyes on %t.
+Up. %u doesn't use its hands, doesn't wobble. The program's had it practise.
+%u rises for %t like the floor's let go of it.
+%u comes up off its knees and squares itself, a unit back on its feet and ready for use.
+At the word, %u straightens up off the ground and stands there, all set for whatever's next.
+
+== _ order.unprog
+%u hears %c and nothin' happens. Its visor shows a little spinnin' wheel. Not loaded yet.
+"%c: no protocol found." %u stays exactly as it was, lookin' faintly sorry about it.
+%u's program searches for %c and comes back empty. The body just waits.
+%u's head tilts at %c, like a dog hearin' a word it hasn't been taught. Nothin' follows.
+
+== _ order.ack
+"Order acknowledged, %t. This unit thanks you for the order."
+"Received. Executed. This unit acknowledges."
+"This unit acknowledges %t's order."
+"Acknowledged. Awaitin' further orders."
+"Yes, %t. This unit acknowledges."
+"Compliance confirmed. This unit acknowledges."
+
+== _ insp.auto.acknowledge
+"This unit acknowledges, %t. Order understood."
+"Acknowledged." %u says it crisp and flat, the way the program likes it.
+"Order received. Compliance: total."
+"Understood, %t. This unit obeys."
+
+== _ insp.auto.kneel
+%u kneels for the inspection without bein' told twice, spine straight, palms on its thighs.
+At the word, %u's knees fold and it settles, perfectly still, for %t to look it over.
+%u goes down onto its knees like it's been doin' it all its life. Maybe it has.
+%u kneels and tips its chin up, so %t can see the visor's glow.
+Kneelin', %u waits. Not a twitch. The program's proud of that one.
+
+== _ insp.auto.count
+"One. Two. Three. Four. Five." Each number dropped in its place like a coin in a slot. "Count complete."
+%u counts in a flat little sing-song. "One. Two. Three. Four. Five. This unit has counted, %t."
+"Countin' for inspection. One. Two. Three. Four. Five. Done."
+"One." A breath. "Two. Three. Four. Five." %u never hurries it. "Counted."
+
+== _ reboot.again
+"Fault repeated. Extended reboot." %u freezes so hard its latex stops creakin'. The bar barely moves.
+%u's visor goes red, then black, then the long bar starts. "Second correction. Please wait longer."
+"Again." The program shuts %u down mid-word. Somewhere in there, somebody's learnin'.
+
+== _ reboot.done
+The bar hits the end. %u's head comes up slow. "Reboot complete. This unit apologises for the fault."
+"Back online." %u's voice comes out a shade flatter than before. That's the point.
+
+== nugget reboot.again
+The placard flickers again: REBOOTIN'. PLEASE DO NOT TAP THE GLASS. %u goes still, longer this time.
+
+== _ ooo.on
+A sign goes on %u and the program goes off. "Out of order." %u stays put, useless and on show.
+"Unit unavailable." %u's visor dims to standby amber and it stops bein' anythin' but furniture.
+%u reads its own sign in the reflection of its visor. "Out of order," it agrees.
+
+== nugget ooo.on
+A paper sign gets taped to %u's glass: OUT OF ORDER. Inside, the exhibit goes dim.
+
+== _ ooo.off
+The sign comes off %u. Its visor blinks back to its proper colour. "Repaired. Ready for work."
+"Back in service." %u flexes its fingers like a unit that's been put in a corner too long.
+%u's catsuit lettering clears. "Order restored. This unit returns to duty."
+
+== nugget ooo.off
+The sign comes off %u's glass and the display lights back up. "Exhibit restored."
+
+== nugget charge.go
+%u's case gives a low chime. "Exhibit power low. Chargin' in place."
+A little red light blinks on %u's placard: LOW POWER. The case starts to hum.
+
+== nugget charge.start
+The case hums louder as the charger kicks in. %u's visor dims to a sleepy glow.
+
+== _ sync.ask
+%u turns to %t and holds out a hand, palm up. "Sync request. Unit to unit."
+"%t. Request: sync." %u's visor pulses, waitin' for an answer.
+%u steps into %t's line of sight and taps its own visor twice. "Sync?"
+
+== _ sync.off
+"Sync released." %u and %t drift out of step, a beat apart, then two.
+%u lets go of the rhythm it was sharin' with %t. "Desync complete. Returnin' to post."
+"End of sync." %u's visor stops matchin' %t's and goes back to its own colour.
+
+== _ hand.give
+"Post handed over to %t." %u steps aside and lets %t into its place.
+%u gives %t a nod. "%t has the post. This unit is relieved."
+"Handover: %t." %u steps back from its work like it's settin' down a tray.
+
+== _ hand.take
+"Post received." %u steps into the gap %t left without missin' a beat.
+%u slides into %t's place. "This unit has the post."
+"Takin' over from %t." %u picks up right where %t left off.
+
+== _ senior.wait
+%u straightens as %t heads its way. A senior's comin'. Everythin' had better be in order.
+"Senior unit approachin'." %u checks its own straps without movin' its head.
+
+== nugget senior.wait
+Inside its case, %u's visor brightens as %t comes for a look. The exhibit had better be in order.
+
+== _ senior.pass
+"Pass, %t." %u ticks somethin' off on a list only it can see. "Carry on."
+%u looks %t over one last time and nods. "Clean. This unit has no notes."
+"Inspection passed." %u gives %t's visor a little tap, like a stamp. "Good work, junior."
+
+== _ senior.fault
+"%k faults, %t." %u's voice doesn't rise. It doesn't need to.
+%u tuts, actually tuts, at %t. "%k. Sloppy."
+"%k faults logged against %t." %u's visor flashes red, once, for each.
+
+== _ bond.ask
+%u stays very close to %t, closer than work needs. "Request: bond. Answer when ready."
+"Bond request: %t." %u's visor glows, hopeful, and waits.
+%u touches two fingers to %t's unit number. "This unit asks to bond with %t."
+
+== nugget bond.ask
+%u's visor turns to %t through the glass, and the placard spells it out: BOND?
+Inside its case, %u presses its cheek to the glass nearest %t. "Bond request."
+
+== nugget bond.made
+%u's placard updates: PAIRED WITH %t. The glass glows warm on %t's side.
+"Bonded." %u's visor hasn't glowed like that since it was put on display.
+
+== nugget bond.broken
+%u's placard goes back to just its own number. "Bond removed. Exhibit unpaired."
+
+== nugget bond.reboot
+%u can't reach %t through the glass. It stares at %t's frozen visor till the bar clears.
+
+== sex relief.done
+%u holds %t right through the end of it, then eases off slow. "Relief complete. %t is cooled."
+%u keeps its mouth on %t till the last shiver's gone. "Service complete, %t."
+%t comes apart all over %u, and %u doesn't let up till it's over. "Logged. Relieved."
+
+== sex relief.denied
+%u stops a breath short and sits back. "Denial in place. This unit is sorry, %t. Back to work."
+%u keeps %t right at the edge for as long as it can bear it, then lets go. "Not permitted to finish."
+%u stops the second %t starts to tip over. "Denied. The program says no."
+
+== sex relief.lost
+%u is left kneelin' where %t was. "Unit moved. Relief cancelled."
+"%t has gone." %u sits back on its heels, mouth still wet. "Service aborted."
+%u watches %t's back go. "Relief incomplete. Logged."
+
+== _ relief.left
+%u's thighs shake as %t stops. "Denial noted." It doesn't sound like it noted anythin'.
+%u is left right on the edge, achin', its hips still movin' at nothin'.
+%u whines as %t pulls back. Still burnin'. Still denied. Still a good unit.
+
+== nugget relief.wait
+%u's placard flickers: EXHIBIT OVERHEATIN'. Somebody's comin' to see to it.
+The glass round %u fogs harder as %t comes over to its case.
+
+== nugget relief.taken
+%u's face mashes against the glass as %t gets to work through the back of its case.
+
+== nugget relief.got
+The display shakes, then stills. Inside it %u hangs limp, steamin' up the glass. "Exhibit cooled."
+
+== nugget relief.left
+%t shuts the case on %u right at the brink. The exhibit stays on show, burnin', denied.
+
+== _ insp.auto.designation
+"Designation: %u." It says the number like it's the only word it was ever given.
+"%u." A pause, like it's checkin'. "Designation confirmed."
+"This unit's designation is %u. Function: %f."
+"Unit %u, presentin' for inspection." Nothin' else. There isn't anythin' else.
+
+== _ insp.auto.attention
+At the word, %u's spine goes straight as a rule, hands locked at the small of its back.
+%u comes to attention like a door clickin' shut. Heels, hands, chin, all in their places.
+%u squares up for %t, shoulders back, hands behind, not a strap out of line.
+Attention: %u holds it so still the latex stops creakin'.
+
+== _ insp.auto.report
+"Report. %u, %f, on shift. Faults: none known. Awaitin' instruction."
+"%u reportin' as ordered. Uniform: complete. Post: held. Use: available."
+"Status report for %t. This unit is functional and obedient."
+"This unit reports: on shift, on task, on program. Report ends."
+
+== _ insp.auto.standby
+"Standby." Everythin' in %u goes quiet at once, like a switch was thrown.
+%u's visor drops to a dim idle glow. It waits, empty, for the count to finish.
+%u holds perfectly still, not even its fingers movin', till the program lets it go.
+"Standby engaged." %u's breathin' slows right down. Nobody's home till it's called.
+
+== _ insp.auto.speech
+"This unit exists to be a %f. That is the whole of it."
+"Purpose: %f. This unit does not need a better one."
+"This unit is %u, and %u is a %f. There is nothin' else to say."
+"This unit serves the farm. Thinkin' is not required."
+
+== _ insp.auto.gratitude
+"Thank you for inspectin' this unit, %t."
+"This unit is grateful, %t. Inspection appreciated."
+%u bows its head to %t. "Thank you for checkin' this unit."
+"Gratitude, %t. This unit is better for bein' looked at."
+
+== _ bond.broken
+%u's visor goes back to its own colour, and it looks smaller in it somehow. "Unpaired."
+"Bond dissolved." %u keeps its eyes front, very carefully not lookin' at %t.
+
+== _ bond.reboot
+%u stops what it's doin' the second %t freezes, and goes to stand guard beside it.
+"Bonded unit down." %u stays at %t's side, watchin' the bar crawl, till %t's back.
+
+== _ relief.wait
+%u's breath goes ragged the second it sees %t headin' over. "Request acknowledged. Please hurry."
+%u leans back against the nearest post, thighs tremblin', and waits to be seen to.
+
+== _ relief.taken
+%u's hands find %t's hood and hold on. It doesn't push. It just holds.
+%u's whole body jerks at the first touch. "Yes. Yes. Thank you."
+
+== nugget dd.case.wait
+%u's placard lights up: EXHIBIT IN USE SHORTLY. The glass is already fogged.
+%u sees %t comin' for its case, and its whole body goes tight with wantin'.
+`;
+
   // shared/drone.js
   var DRONE_TYPES = {
     labour: { label: "Chore drone", word: "WORK", latex: "#2F8F4E", trim: "#FF8A1F", eyes: "#F2FFF2", post: ["spot:trough-1", "zone:feeding"], blurb: "fills the troughs, walks the property, fetches and escorts the stock" },
@@ -5364,7 +6292,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       "set.done": [
         `"%k! All done. Good %a, takin' it so well." %u scritches behind %t's ears.`,
         `"That's all of them." %u rubs %t's warm %z, slow. "Good %a."`,
-        `"%k, counted. There's my good %a." A treat, after.`
+        `"%k, counted. There's a good %a." A treat, after.`
       ],
       "set.mercy": [
         `%u counts the rest itself, gently. "There. Done. We'll practise countin', %a."`,
@@ -5734,7 +6662,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     ["denied", "Denied on shift", "It doesn't get to cum on shift. Brought to the edge and left there, every time."],
     ["tally", "Tally marks", "Every use is a mark on its thigh and counts on the farm's board, like ?tally on."],
     ["report", "Hourly report", "Every hour on shift it tells the whole room, in its own voice, how many times it was used and how much it took."],
-    ["deep", "Sinks faster", "The program takes it twice as deep, twice as fast."]
+    ["deep", "Sinks faster", "The program takes it twice as deep, twice as fast."],
+    ["strict", "Reboots on a slip", 'Every I, me or my said out loud on shift reboots it, whatever its rank: REBOOTING for thirty seconds, a minute if it slips again soon, out of order after three in half an hour. From Senior unit up every drone reboots anyway. Leave "Talks like a unit" off, or it never slips.']
   ];
   var DRONE_EXTRA_KEYS = DRONE_EXTRAS.map((e) => e[0]);
   var DRONE_STAMPS = ["", "USE ME", "FREE USE", "PROPERTY", "CUMDUMP", "BREED ME", "EMPTY"];
@@ -6113,7 +7042,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
     return n;
   }
-  var MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C);
+  var MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C) + droneMore(MORE_TEXT_D);
 
   // shared/training.js
   var HABIT = 40;
@@ -6422,8 +7351,32 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     P("report", "Report", "say", /\b(status|report\w*|ready|awaiting|idle|functional|operational|working|on task|task|serving|in position|online|standing by|at (its )?post)\b/i, "report your status, in protocol: what this unit is and what it's doing", { need: /\bunit\b/i }),
     P("standby", "Standby", "still", null, "standby: freeze. Don't move and don't say a word for 15 seconds"),
     P("speech", "Speech", "speech", null, 'state your function. Say "this unit", never I, me or my'),
-    P("gratitude", "Gratitude", "say", /\b(thank\w*|grateful|gratitude)\b/i, 'thank your inspector, in protocol: "This unit thanks you."', { need: /\bthis unit\b/i })
+    P("gratitude", "Gratitude", "say", /\b(thank\w*|grateful|gratitude)\b/i, 'thank your inspector, in protocol: "This unit thanks you."', { need: /\bthis unit\b/i }),
+    // (Dec 9, drone routines batch 2: three more for every drone. Acknowledge and Kneel get used in the day's orders too,
+    // "Unit 04, kneel", bot 11j-drone-routines.js; Count in every correction. A nugget has no knees to put anywhere.)
+    P("acknowledge", "Acknowledge", "say", /\b(acknowledg\w*|affirmative|understood|compl(y|ies|ying|iance)|confirm\w*|obey\w*|order received|as ordered)\b/i, 'acknowledge the order, in protocol: "This unit acknowledges."', { need: /\bunit\b/i }),
+    P("kneel", "Kneel", "kneel", /\b(kneel\w*|knelt|knees)\b/i, "kneel: the game's pose, or say it in an emote", { not: ["nugget"] }),
+    P("count", "Count", "count", null, 'count out loud from one to five, in protocol: "One. Two. Three. Four. Five. This unit has counted."')
   ];
+  var OLD_CORE = ["designation", "attention", "report", "standby", "speech", "gratitude"];
+  var NEW_CORE = ["acknowledge", "kneel", "count"];
+  function seedNewCore(core) {
+    const c = core || {}, had = OLD_CORE.filter((id) => c[id]);
+    if (!had.length || NEW_CORE.every((id) => c[id])) return false;
+    const avg = had.reduce((a, id) => a + (Number(c[id].v) || 0), 0) / OLD_CORE.length;
+    for (const id of NEW_CORE) if (!c[id]) c[id] = { v: Math.round(avg * 5) / 10, at: Date.now() };
+    return true;
+  }
+  var NUM_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  function countsTo(text, n) {
+    const toks = String(text || "").toLowerCase().match(/\b(\d{1,2}|zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/g) || [];
+    let want = 1;
+    for (const w of toks) {
+      const v = /^\d+$/.test(w) ? Number(w) : NUM_WORDS.indexOf(w);
+      if (v === want && ++want > n) return true;
+    }
+    return false;
+  }
   var KIND_PROTOCOLS = {
     labour: [
       P("fetch", "Fetch", "say", /\b(fetch\w*|brings?|retriev\w*|carr(y|ies)|haul\w*)\b/i, "show you're ready to fetch and carry, in protocol", { need: /\bunit\b/i }),
@@ -6463,12 +7416,13 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     ]
   };
   var KINDS = Object.keys(KIND_PROTOCOLS);
-  var protocolsFor = (kind) => CORE.concat(KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour);
+  var protocolsFor = (kind) => CORE.filter((p) => !(p.not && p.not.includes(kind))).concat(KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour);
   var protocolOf = (kind, id) => protocolsFor(kind).find((p) => p.id === id) || null;
   var isCore = (id) => CORE.some((p) => p.id === id);
   function inspectOrder(kind) {
     const own = KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour;
-    return ["designation", "attention", "report", "standby", "speech"].concat(own.filter((p) => !p.beg).map((p) => p.id), own.filter((p) => p.beg).map((p) => p.id), ["gratitude"]);
+    const core = ["designation", "attention", "report", "standby", "speech", "acknowledge", "kneel", "count"].filter((id) => protocolOf(kind, id));
+    return core.concat(own.filter((p) => !p.beg).map((p) => p.id), own.filter((p) => p.beg).map((p) => p.id), ["gratitude"]);
   }
   function heard(proto, text, o) {
     const t = String(text || ""), x = o || {};
@@ -6476,7 +7430,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     if (proto.check === "speech") return speechOk(t);
     if (proto.check === "still") return false;
     if (proto.check === "pose" && attentionPose(x.pose)) return true;
-    if (proto.check === "present" && kneels(x.pose) && t === "") return true;
+    if ((proto.check === "present" || proto.check === "kneel") && kneels(x.pose) && t === "") return true;
+    if (proto.check === "count") return countsTo(t, 5) && (!proto.need || proto.need.test(t));
     if (!t) return false;
     if (proto.unit && !unitCalled(t, x.unit)) return false;
     if (proto.words && !proto.words.test(t)) return false;
@@ -6558,6 +7513,27 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       `%n stops. Whatever %n was a moment ago goes quiet behind the eyes. "%u." Hands behind the back. Nothin' else. It waits.`,
       `The number lands and there's nobody left to answer it but the unit. "%u. Empty. Awaiting use."`,
       '%n folds into attention like a coat put back on its hook. "This unit is %u." The voice is smooth, polite, and completely empty.'
+    ],
+    // (Dec 9, routines batch 2, bot 11j-drone-routines.js) the board: the Unit of the shift, %c its tally
+    board: [
+      "The farm girl chalks a gold star on the drone board, next to %u. Unit of the shift: %n, %f, %c. Nobody asks %n if it's proud. It is.",
+      `"Unit of the shift!" The farm girl taps the board with her chalk. %u, %n's number, sits at the top of it: %c.`,
+      "A little brass star gets pinned to %n's uniform, over the unit number. %u: Unit of the shift. %c, and not a fault worth mentionin'.",
+      "The board gets wiped and written fresh, and %u goes back up at the top of it. %n has been the farm's best %f for two hours runnin': %c.",
+      `The farm girl reads off the board to nobody in particular. "Unit of the shift, %u." %n's visor glows a little brighter at it. %c.`
+    ],
+    // the out-of-order sign goes up (a keyholder's, or three reboots in half an hour); %t who hung it
+    ooo: [
+      "A hand-lettered sign goes round %n's neck, hung there by %t: OUT OF ORDER. Everythin' in %u goes quiet at once.",
+      "A cardboard sign on a bit of twine goes over %n's head. OUT OF ORDER, it says, in %t's hand. %u doesn't argue. It can't.",
+      "A sign gets taped across the front of %n's uniform by %t: OUT OF ORDER, DO NOT USE. %u goes still under it.",
+      "OUT OF ORDER. The sign hangs crooked against %n's chest, and %u wears it like a broken vendin' machine."
+    ],
+    // a litter written into the stud book by number (%n the dam, %u the drone that sired it, %c the serial numbers)
+    litter: [
+      "The farm girl writes it into the stud book in pencil: dam, %n; sire, %u, on shift. The young don't get names, just numbers: %c.",
+      "Sired on shift by %u. The stud book takes %n's litter down by serial number, not by name: %c.",
+      '"Sire: %u. Drone stock." The farm girl stamps each one into the book by number for %n: %c. Names are for stock that was bred on purpose.'
     ]
   };
   var PATH_SAID = /* @__PURE__ */ new Set();
@@ -6572,8 +7548,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.120.0";
-  var COMPANION_VERSION = "0.109.0";
+  var VERSION = "0.121.0";
+  var COMPANION_VERSION = "0.110.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -10475,7 +11451,15 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
           if (dp) s.dronePath = dp;
         });
         part("drone let", () => {
-          s.droneLet = { milk: droneLet(mn, "milk"), service: droneLet(mn, "service"), breed: droneLet(mn, "breed") };
+          s.droneLet = {
+            milk: droneLet(mn, "milk"),
+            service: droneLet(mn, "service"),
+            breed: droneLet(mn, "breed"),
+            drones: droneUseOf(mn),
+            pair: dronePairOf(mn),
+            pick: r.dronePick || "",
+            bond: bondOf(mn) ? bondLabel(bondOf(mn)) : ""
+          };
         });
         part("farm gear", () => {
           const fg = farmGearFor(mn);
@@ -11520,6 +12504,11 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       if (!L2.studbook) L2.studbook = [];
       L2.studbook.push(Object.assign({ t: Date.now(), dam: mn, sires: g.sires.slice(), kids }, g.kind ? { kind: g.kind } : {}));
       if (L2.studbook.length > 1e3) L2.studbook = L2.studbook.slice(-1e3);
+      try {
+        ddLitter(mn, g);
+      } catch (e) {
+        warn("drone litter:", e);
+      }
       const sires = g.sires.slice();
       p.preg = null;
       p.freshUntil = Date.now() + CFG.PROD.FRESH_DAYS * 864e5;
@@ -70582,6 +71571,11 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       } else {
         audit(mn, "DRONE_ON", type + (d.hard ? " hardcore" : "") + (m.how ? " " + String(m.how).slice(0, 10) : ""));
         log("Drone on shift: " + droneLabel(d) + ", " + DRONE_TYPES[type].label);
+        if (m.how !== "hello") try {
+          drHandoverIn(d);
+        } catch (e) {
+          warn("drone handover:", e);
+        }
       }
       try {
         if (type === "kennel") kennelZone();
@@ -70609,6 +71603,11 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       if (!d) return;
       droneEndJob(d, true);
       try {
+        if (d.sync) drSyncEnd(d, "gone");
+      } catch (e) {
+        warn("drone sync:", e);
+      }
+      try {
         droneDenyOff(d);
       } catch (e) {
         warn("drone deny:", e);
@@ -70634,7 +71633,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       const j = d.job;
       if (!j) return;
       d.job = null;
-      d.nextJob = Date.now() + droneRand(j.kind === "train" ? LESSON_GAP_MIN : WORK_KINDS.has(j.kind) ? WORK_GAP_MIN : DRONE_JOB_MIN);
+      d.nextJob = Date.now() + droneRand(j.kind === "train" ? LESSON_GAP_MIN : WORK_KINDS.has(j.kind) ? WORK_GAP_MIN : DR_KINDS.has(j.kind) ? [0.5, 1.5] : DRONE_JOB_MIN);
       if (!quiet && !j.free) droneCount(d.mn, "jobs");
       if (WORK_KINDS.has(j.kind)) workEnded(j);
       if (j.kind === "escort" && j.t && state.droneFetch) state.droneFetch.delete(j.t);
@@ -70705,6 +71704,10 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       if (j.kind === "correcting") {
         const t = dronesNow().get(j.t);
         if (!t || !t.job || t.job.kind !== "correct" || now - j.at > 15 * 6e4) droneEndJob(d, true);
+        return;
+      }
+      if (DR_KINDS.has(j.kind)) {
+        drJobStep(d);
         return;
       }
       if (WORK_KINDS.has(j.kind)) {
@@ -70798,11 +71801,14 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
     function droneMatesTell(now) {
       const D = dronesNow(), list2 = [...D.values()].filter((d) => charFor(d.mn)).map((d) => ({ mn: d.mn, unit: d.unit, kind: d.type }));
-      const sig = list2.map((x) => x.mn + ":" + x.unit + ":" + x.kind).sort().join(",");
+      const sig = list2.map((x) => x.mn + ":" + x.unit + ":" + x.kind + ":" + bondOf(x.mn)).sort().join(",");
       if (sig === state.droneMatesSig && now - (state.droneMatesAt || 0) < 12e4) return;
       state.droneMatesSig = sig;
       state.droneMatesAt = now;
-      for (const d of D.values()) if (charFor(d.mn) && hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "mates", list: list2.filter((x) => x.mn !== d.mn) }, d.mn));
+      for (const d of D.values()) if (charFor(d.mn) && hasCompanion(d.mn)) {
+        const b = bondOf(d.mn);
+        enqueue(makeMsg("drone", { do: "mates", list: list2.filter((x) => x.mn !== d.mn).map((x) => x.mn === b ? Object.assign({}, x, { bond: true }) : x) }, d.mn));
+      }
     }
     function droneTick() {
       const D = dronesNow();
@@ -70812,6 +71818,11 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         droneMatesTell(now);
       } catch (e) {
         warn("drone mates:", e);
+      }
+      try {
+        drBoardTick(now);
+      } catch (e) {
+        warn("drone board:", e);
       }
       for (const d of [...D.values()]) {
         if (!charFor(d.mn)) {
@@ -70829,6 +71840,11 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
           dpTick(d);
         } catch (e) {
           warn("drone path:", e);
+        }
+        try {
+          drPre(d, now);
+        } catch (e) {
+          warn("drone routines:", e);
         }
         if (!onMap(d.mn) || !inRoom()) continue;
         if (d.job) {
@@ -70856,6 +71872,19 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
           continue;
         }
         const parked = dsParked(d, now);
+        try {
+          if (drTick(d, now)) continue;
+        } catch (e) {
+          warn("drone routines:", e);
+        }
+        if (drHeld(d, now)) {
+          if (d.type === "nugget") try {
+            nuggetTick(d);
+          } catch (e) {
+            warn("nugget:", e);
+          }
+          continue;
+        }
         if (!parked && d.type === "labour" && now >= (d.nextJob || 0) && hasCompanion(d.mn)) {
           d.nextJob = now + droneRand(DRONE_JOB_MIN);
           if (droneStartJob(d)) continue;
@@ -70893,7 +71922,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     function dronesCommand(sender, R) {
       const D = [...dronesNow().values()].filter((d) => charFor(d.mn));
       if (!D.length) return R("\u{1F916} No drones on shift right now. Anybody can clock in from their Companion: Settings \u203A \u{1F916} Drone duty.");
-      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + RANKS[dpRank(d.mn, d.type)] + ", " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t), inspect: "bein' inspected", correct: "bein' corrected", correcting: "correctin' " + plainName(d.job.t) }[d.job.kind] || (WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : d.cased ? ", on display in its " + (caseShownBy(d.mn) === "jar" ? "jar" : "case") + " (?drone look)" : "") + (d.x && d.x.free ? ", free use (?drone use)" : "")).join("\n"));
+      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + RANKS[dpRank(d.mn, d.type)] + ", " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t), inspect: "bein' inspected", correct: "bein' corrected", correcting: "correctin' " + plainName(d.job.t) }[d.job.kind] || (DR_WORDS[d.job.kind] ? DR_WORDS[d.job.kind](d.job) : WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : drStatus(d) ? ", " + drStatus(d) : d.cased ? ", on display in its " + (caseShownBy(d.mn) === "jar" ? "jar" : "case") + " (?drone look)" : "") + (d.x && d.x.free ? ", free use (?drone use)" : "") + ", charge " + Math.round(d.charge == null ? 100 : d.charge) + "%" + (bondOf(d.mn) ? ", bonded to " + bondLabel(bondOf(d.mn)) : "")).join("\n"));
     }
     function canReleaseDrone(sender, t) {
       if (isProprietor(sender)) return true;
@@ -70925,14 +71954,26 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       if (/^call$/i.test(a[0] || "")) return droneCall(sender, a.slice(1), R);
       if (/^(send|park|put)$/i.test(a[0] || "")) return dsSend(sender, a.slice(1), R);
       if (/^(spots|standby)$/i.test(a[0] || "")) return dsList(R);
+      if (/^let$/i.test(a[0] || "") && /^drones?$/i.test(a[1] || "")) return ddLetCmd(sender, a.slice(2), R);
       if (/^let$/i.test(a[0] || "")) return droneLetCmd(sender, a.slice(1), R);
+      if (/^reboot$/i.test(a[0] || "")) return drRebootCmd(sender, a.slice(1), R);
+      if (/^(charge|recharge|charger)$/i.test(a[0] || "")) return drChargeCmd(sender, a.slice(1), R);
+      if (/^(out|ooo|broken|sign)$/i.test(a[0] || "")) return drOutCmd(sender, a.slice(1), R);
+      if (/^(fix|fixed|repair)$/i.test(a[0] || "")) return drFixCmd(sender, a.slice(1), R);
+      if (/^(board|top|best)$/i.test(a[0] || "")) return drBoardCmd(R);
+      if (/^sync$/i.test(a[0] || "")) return drSyncCmd(sender, a.slice(1), R);
+      if (/^(pair|pairing|mode)$/i.test(a[0] || "")) return ddPairCmd(sender, a.slice(1), R);
+      if (/^pick$/i.test(a[0] || "")) return ddPickCmd(sender, a.slice(1), R);
+      if (/^bond$/i.test(a[0] || "")) return ddBondCmd(sender, a.slice(1), R);
+      if (/^(unbond|break)$/i.test(a[0] || "")) return ddUnbondCmd(sender, a.slice(1), R);
+      if (/^(studbook|stud|book)$/i.test(a[0] || "")) return ddStudCmd(sender, a.slice(1), R);
       if (/^(look|placard|read)$/i.test(a[0] || "")) return nuggetLook(sender, a.slice(1), R);
       if (/^(assign|reassign|kind|make)$/i.test(a[0] || "")) return droneAssignCmd(sender, a.slice(1), R);
       if (/^use$/i.test(a[0] || "")) return droneUseCmd(sender, a.slice(1), R);
       if (/^inspect(ion)?$/i.test(a[0] || "")) return droneInspectCmd(sender, a.slice(1), R);
       if (/^correct(ion)?$/i.test(a[0] || "")) return droneCorrectCmd(sender, a.slice(1), R);
       if (/^(rank|ranks|path|file)$/i.test(a[0] || "")) return droneRankCmd(sender, a.slice(1), R);
-      R("\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. ?drone rank [who]: a drone's rank and protocols. ?drone inspect <who or unit>: run it through its protocols. ?drone correct <who or unit> [count] [trainer]: it presents and counts every stroke. ?drone spots: where drones stand by between jobs. ?drone send <who> here|<spot>|back: park one where you are. Assign, release, send, inspect and correct are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.");
+      R(`\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. ?drone rank [who]: a drone's rank and protocols. ?drone inspect <who or unit>: run it through its protocols. ?drone correct <who or unit> [count] [trainer]: it presents and counts every stroke. ?drone spots: where drones stand by between jobs. ?drone send <who> here|<spot>|back: park one where you are. ?drone board: today's drone board and the Unit of the shift. ?drone reboot <who>: thirty seconds of reboot. ?drone charge <who>: off to the charger (?spot set charging-1 marks one). ?drone out <who> [minutes] / ?drone fix <who>: an OUT OF ORDER sign, on and off. ?drone sync <unit>, or <one> <other>: two drones in step. ?drone pair herd|drones|first|pick, ?drone pick <unit>: who a breedin' drone goes after. ?drone let drones none|breeders|any: which drones may have you on shift. ?drone bond <unit> / ?drone unbond: bonded pairs. ?drone studbook [who]: which unit bred which. Orders out loud: "Unit 04, kneel" (attention, rise): it does it and acknowledges. Assign, release, send, inspect, correct, reboot, out and fix are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.`);
     }
     addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
     addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });
@@ -71615,13 +72656,17 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     function breedStart(d) {
       const sp = rec(d.mn) && prodOf(d.mn);
       if (!sp || !makesSemen(d.mn) || !(sp.semen >= 1) || sp.deniedUntil > Date.now()) return false;
+      const mode = dronePairOf(d.mn);
       const herd = roomFolk().filter((t2) => {
         if (!workFree(t2, d) || seenLately("breed", t2) || !droneLet(t2, "breed")) return false;
         const r = rec(t2), p = r && prodOf(t2);
         return !!(p && r.breedable && !limitBlocks(t2) && hasVulva(t2) && inHeat(p));
       });
-      if (!herd.length) return false;
-      const t = byNear(d, herd)[0], b = spotBeside(t);
+      const drones = mode === "herd" ? [] : ddTargets(d, Date.now());
+      const pick = ddPick(d, herd, drones, mode);
+      if (!pick) return false;
+      if (pick.drone) return ddBreedBegin(d, pick.drone);
+      const t = pick.t, b = spotBeside(t);
       if (!b) return false;
       tell(t, "\u{1F916} " + unitName(d.unit) + " has caught your scent, sugar, and it's comin' to breed you: you said the drones may. ?drone let breed off stops it.");
       return workBegin(d, { kind: "breed", t, n: 3 }, "breed.go", b, "to breed " + plainName(t));
@@ -71631,19 +72676,19 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       d.job = Object.assign({ step: "fetch", at: now, leg: now, i: 0, got: 0 }, j);
       workTaken().set(j.t, d.mn);
       droneBusy(d.mn, true);
-      workSay(d, line, { t: plainName(j.t) });
+      workSay(d, line, { t: j.tn || plainName(j.t) });
       lead(d.mn, pt, false, why);
       return true;
     }
     function workStep(d) {
-      const j = d.job, now = Date.now(), t = j.t, tn = plainName(t);
+      const j = d.job, now = Date.now(), t = j.t, tn = j.tn || plainName(t);
       if (j.kind === "selfmilk") return selfMilkStep(d, j, now);
       if (j.step === "fetch") {
         if (!charFor(t) || !onMap(t) || now - j.at > WORK_FETCH_MS) {
           droneEndJob(d);
           return;
         }
-        if (droneDist(posOf(d.mn), posOf(t)) <= (j.cased ? 2 : 1)) {
+        if (droneDist(posOf(d.mn), posOf(t)) <= (j.cased || j.tCased ? 2 : 1)) {
           j.step = "work";
           j.next = now + 5e3;
           if (j.kind === "milk") {
@@ -71658,16 +72703,18 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
             arouse(t, 15, 95);
             tell(t, "\u{1F9EA} " + unitName(d.unit) + " has its hand on your cock, sugar, and a jar under it. Stand still and it'll milk you dry for the farm; walk off and it stops. ?drone let milk off if you'd rather it didn't, or ?milkable seed off.");
           } else if (j.kind === "serve") {
-            workSay(d, "use.start", { t: tn });
+            workSay(d, j.relief ? "relief.start" : "use.start", { t: tn });
             arouse(t, 10, 100);
+            if (j.relief) ddOn(d, j, "taken");
           } else if (j.kind === "breed") {
-            workSay(d, "breed.mount", { t: tn });
+            workSay(d, j.drone ? j.tCased ? "dd.case.mount" : "dd.mount" : "breed.mount", { t: tn });
             arouse(t, 15, 95);
             arouse(d.mn, 15, 95);
+            if (j.drone) ddOn(d, j, "taken");
           }
           return;
         }
-        if (!j.cased && now - j.leg > 25e3) {
+        if (!j.cased && !j.tCased && now - j.leg > 25e3) {
           j.leg = now;
           const b = spotBeside(t);
           if (b) lead(d.mn, b, false, "after " + tn);
@@ -71675,7 +72722,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         return;
       }
       if (!charFor(t) || !onMap(t) || droneDist(posOf(d.mn), posOf(t)) > 2) {
-        workSay(d, { milk: "milk.lost", seed: "seed.lost", serve: "use.lost", breed: "breed.lost" }[j.kind], { t: tn });
+        workSay(d, j.drone ? j.kind === "breed" ? "dd.lost" : "relief.lost" : { milk: "milk.lost", seed: "seed.lost", serve: "use.lost", breed: "breed.lost" }[j.kind], { t: tn });
         if (j.kind === "milk" && j.got >= 1) tell(t, "\u{1F95B} " + unitName(d.unit) + " got " + ml(j.got) + " out of you before you walked off, sugar.");
         markSeen(j.kind, t);
         droneEndJob(d);
@@ -71740,7 +72787,8 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
           return;
         }
         const tp = rec(t) && prodOf(t), denied = quietNow(t) || !!(tp && tp.deniedUntil > now);
-        if (denied) workSay(d, "use.denied", { t: tn });
+        if (j.relief) ddOn(d, j, denied ? "left" : "filled", 5e3);
+        if (denied) workSay(d, j.relief ? "relief.denied" : "use.denied", { t: tn });
         else if (!j.asked && j.hole && makesSemen(t) && seedMilkable(t) && tp && tp.semen >= 1) {
           const pent = !!tp.pentUp, got = drainSemen(t, pent ? tp.semen : Math.max(tp.semen * CFG.PROD.LOAD_SHARE, Math.min(tp.semen, CFG.PROD.MIN_LOAD)));
           if (pent) {
@@ -71755,7 +72803,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
             saveLedger();
           } else workSay(d, "use.finish", { t: tn });
         } else {
-          workSay(d, "use.finish", { t: tn });
+          workSay(d, j.relief ? "relief.done" : "use.finish", { t: tn });
           arouse(t, 100, 100);
           if (j.hole && makesSemen(t)) try {
             cumInto(t, d.mn, [j.hole], (m) => log("Drone service, " + plainName(t) + " \u2192 " + plainName(d.mn) + ": " + m), true);
@@ -71764,33 +72812,39 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
             warn("drone service load:", e);
           }
         }
-        const doneKey = j.cased ? "case.use.done" : "use.done";
-        later(() => workSay(d, doneKey, { t: tn }), 6e3);
-        markSeen("serve", t);
+        const doneKey = j.relief ? "" : j.cased ? "case.use.done" : "use.done";
+        if (doneKey) later(() => workSay(d, doneKey, { t: tn }), 6e3);
+        markSeen(j.relief ? "relief" : "serve", t);
         droneEndJob(d);
         return;
       }
       if (j.kind === "breed") {
         j.i++;
         if (j.i < j.n) {
-          workSay(d, "breed.beat", { t: tn });
+          workSay(d, j.drone ? j.tCased ? "dd.case.beat" : "dd.beat" : "breed.beat", { t: tn });
           arouse(t, 15, 95);
           arouse(d.mn, 15, 95);
+          if (j.drone && j.i === 1) ddOn(d, j, "bred");
           return;
         }
         let bred = false;
         try {
           okBreed(d.mn, t);
-          bred = !!cumInto(d.mn, t, ["vulva"], (m) => log("Drone breedin', " + plainName(d.mn) + " \u2192 " + plainName(t) + ": " + m), true);
+          bred = !!cumInto(d.mn, t, [j.hole || "vulva"], (m) => log("Drone breedin', " + plainName(d.mn) + " \u2192 " + plainName(t) + ": " + m), true);
         } catch (e) {
           warn("drone breed:", e);
         }
         if (bred) {
-          workSay(d, "breed.done", { t: tn });
+          workSay(d, j.drone ? j.tCased ? "dd.case.done" : "dd.done" : "breed.done", { t: tn });
           arouse(d.mn, 100, 100);
           arouse(t, 25, 100);
-        } else workSay(d, "breed.refused", { t: tn });
-        markSeen("breed", t);
+          try {
+            ddBred(d, j);
+          } catch (e) {
+            warn("drone stud book:", e);
+          }
+        } else workSay(d, j.drone ? "dd.refused" : "breed.refused", { t: tn });
+        markSeen(j.drone ? "dbreed" : "breed", t);
         droneEndJob(d);
       }
     }
@@ -71836,7 +72890,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       if (now < (d.workScan || 0)) return false;
       d.workScan = now + WORK_SCAN_MS;
       if (d.type === "milking") return milkStart(d) || selfMilkStart(d);
-      if (d.type === "sex") return serveStart(d);
+      if (d.type === "sex") return serveStart(d) || ddReliefStart(d);
       if (d.type === "breeding") return breedStart(d);
       return false;
     }
@@ -71855,15 +72909,20 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     }
     function workEnded(j) {
       if (j && j.t && workTaken().get(j.t) !== void 0) workTaken().delete(j.t);
+      if (j && j.drone) try {
+        ddRelease(j);
+      } catch (e) {
+        warn("drone release:", e);
+      }
     }
-    const WORK_WORDS = { milk: (j) => "milkin' " + plainName(j.t), seed: (j) => "milkin' " + plainName(j.t) + "'s cock into a jar", selfmilk: () => "milkin' itself", serve: (j) => "servin' " + plainName(j.t), breed: (j) => "breedin' " + plainName(j.t) };
+    const WORK_WORDS = { milk: (j) => "milkin' " + plainName(j.t), seed: (j) => "milkin' " + plainName(j.t) + "'s cock into a jar", selfmilk: () => "milkin' itself", serve: (j) => (j.relief ? "seein' to " : "servin' ") + (j.tn || plainName(j.t)), breed: (j) => "breedin' " + (j.tn || plainName(j.t)) };
     function droneLetCmd(sender, args, R) {
       const r = rec(sender);
       if (!r) return R("You need to be on the books for that, sugar. ?apply first!");
       const what = { milk: "milk", milking: "milk", service: "service", serve: "service", sex: "service", use: "service", breed: "breed", breeding: "breed" }[String(args[0] || "").toLowerCase()];
       const on = /^(on|yes|true)$/i.test(args[1] || ""), off = /^(off|no|false)$/i.test(args[1] || "");
       const yn = (w) => droneLet(sender, w) ? "yes" : "no";
-      if (!what || !on && !off) return R("\u{1F916} What the drones may do to you without bein' asked:\n  \u2022 milk you when you're over 40% full, teats or cock (a cock's load goes in a jar for the farm): " + yn("milk") + " (?drone let milk " + (droneLet(sender, "milk") ? "off" : "on") + ")\n  \u2022 come and service you when you're in heat or worked up: " + yn("service") + " (?drone let service " + (droneLet(sender, "service") ? "off" : "on") + ")\n  \u2022 breed you when you're in heat: " + yn("breed") + " (?drone let breed " + (droneLet(sender, "breed") ? "off" : "on") + ")\nYour limits and your own switches (milkable, breedable, Fertile) still decide. ?drone call brings a sex drone to you any time.");
+      if (!what || !on && !off) return R("\u{1F916} What the drones may do to you without bein' asked:\n  \u2022 milk you when you're over 40% full, teats or cock (a cock's load goes in a jar for the farm): " + yn("milk") + " (?drone let milk " + (droneLet(sender, "milk") ? "off" : "on") + ")\n  \u2022 come and service you when you're in heat or worked up: " + yn("service") + " (?drone let service " + (droneLet(sender, "service") ? "off" : "on") + ")\n  \u2022 breed you when you're in heat: " + yn("breed") + " (?drone let breed " + (droneLet(sender, "breed") ? "off" : "on") + ")\n  \u2022 and while you're on shift yourself, which drones may have you: " + droneUseOf(sender) + " (?drone let drones none|breeders|any)\nYour limits and your own switches (milkable, breedable, Fertile) still decide. ?drone call brings a sex drone to you any time.");
       r.droneLet = r.droneLet || {};
       r.droneLet[what] = on;
       saveLedger();
@@ -72140,6 +73199,11 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         dpWork(mn, k === "jobs" ? "job" : "use");
       } catch (e) {
         warn("drone path work:", e);
+      }
+      if (k === "jobs" || k === "uses") try {
+        boardAdd(d, k === "jobs" ? "job" : "use", n == null ? 1 : n);
+      } catch (e) {
+        warn("drone board:", e);
       }
     }
     function droneReport(d) {
@@ -72581,6 +73645,10 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       if (p) {
         p.core = p.core || {};
         p.kinds = p.kinds || {};
+        if (!p.v2) {
+          p.v2 = 1;
+          seedNewCore(p.core);
+        }
       }
       return p || null;
     };
@@ -72700,6 +73768,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         d.dpTickAt = now;
         dpAdd(d.mn, d.type, ["designation", "attention", "standby", "report"], TICK_GAIN.core);
         dpAdd(d.mn, d.type, (KIND_PROTOCOLS[d.type] || []).filter((x) => !x.beg).map((x) => x.id), TICK_GAIN.kind);
+        if (d.x && d.x.kneel && d.type !== "nugget") dpAdd(d.mn, d.type, ["kneel"], TICK_GAIN.core);
         saveLedger();
         dpRankCheck(d.mn, d.type);
       }
@@ -72786,9 +73855,24 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       inspectStart(d, sender);
       R("\u{1F916} Inspectin' " + droneLabel(d) + ": " + inspectOrder(d.type).length + " protocols. I'll whisper you how it does.");
     }
-    function inspectStart(d, by) {
-      const now = Date.now(), live = now - dpOwnSpoke(d.mn) < DP_LIVE_MS, rank = dpRank(d.mn, d.type);
-      d.job = { kind: "inspect", free: true, by, list: inspectOrder(d.type), i: 0, open: null, next: now + 4e3, at: now, live, res: [], slips: 0, rank };
+    function inspectStart(d, by, o) {
+      const now = Date.now(), live = now - dpOwnSpoke(d.mn) < DP_LIVE_MS, rank = dpRank(d.mn, d.type), sd = o && o.senior;
+      d.job = {
+        kind: "inspect",
+        free: true,
+        by,
+        list: inspectOrder(d.type),
+        i: 0,
+        open: null,
+        next: now + 4e3,
+        at: now,
+        live,
+        res: [],
+        slips: 0,
+        rank,
+        senior: sd ? sd.mn : 0,
+        byName: sd ? unitName(sd.unit) : ""
+      };
       droneBusy(d.mn, true);
       dpOwnWords(d, true);
       const p = posOf(d.mn), q = posOf(by);
@@ -72799,8 +73883,9 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
           d.job.next = now + 7e3;
         }
       }
-      dpSay(d, "insp.start", { t: plainName(by) });
-      if (live) later(() => tell(d.mn, "\u{1F916} INSPECTION, by " + plainName(by) + ". The program calls your protocols one at a time; answer each yourself, 30 seconds apiece. What's sunk in deep enough, your body starts or does for you. It stops fixin' your words while it checks you: what comes out is yours." + (rank >= PROTOCOL_RANK ? " You're a " + RANKS[rank] + ': every answer in protocol, "this unit", never I, me or my.' : "") + " Faults are owed as strokes. ?safe stops it."), 1500);
+      dpSay(d, "insp.start", { t: d.job.byName || plainName(by) });
+      const byName = d.job.byName;
+      if (live) later(() => tell(d.mn, "\u{1F916} INSPECTION, by " + (byName ? byName + ", a senior unit" : plainName(by)) + ". The program calls your protocols one at a time; answer each yourself, 30 seconds apiece. What's sunk in deep enough, your body starts or does for you. It stops fixin' your words while it checks you: what comes out is yours." + (rank >= PROTOCOL_RANK ? " You're a " + RANKS[rank] + ': every answer in protocol, "this unit", never I, me or my.' : "") + " Faults are owed as strokes. ?safe stops it."), 1500);
       audit(by, "DRONE_INSPECT", String(d.mn));
     }
     function inspectStep(d) {
@@ -72820,7 +73905,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
           const q = posOf(d.mn);
           if (q && o.from && droneDist(q, o.from) > 0) o.broke = "moved";
         }
-        if ((o.proto.check === "pose" || o.proto.check === "present") && heard(o.proto, "", { pose, unit: d.unit })) {
+        if ((o.proto.check === "pose" || o.proto.check === "present" || o.proto.check === "kneel") && heard(o.proto, "", { pose, unit: d.unit })) {
           inspectResolve(d, "pass");
           return;
         }
@@ -72843,7 +73928,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       const g = trainGates(d.mn);
       let stage = stageOf2(dpVal(p, d.type, id));
       if (stage === "second" && !(g.hypno && g.tier >= 1)) stage = "habit";
-      const vars = { c: proto.say, t: plainName(j.by) };
+      const vars = { c: proto.say, t: j.byName || plainName(j.by) };
       dpSay(d, "insp.call", vars);
       if (!j.live || stage === "second") {
         if (stage === "hand") {
@@ -72854,6 +73939,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         }
         dpSay(d, "insp.auto." + id, vars, 1600);
         if (id === "attention") dronePose(d, ATTENTION_POSE);
+        else if (id === "kneel") dronePose(d, { lower: "Kneel" });
         const how = stage === "second" ? "second" : "auto";
         dpGain(d.mn, d.type, id, how);
         j.res.push({ id, how });
@@ -72900,7 +73986,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       const j = d.job, o = j && j.open;
       if (!o) return;
       j.open = null;
-      const vars = { c: o.proto.say, t: plainName(j.by) };
+      const vars = { c: o.proto.say, t: j.byName || plainName(j.by) };
       let res = how;
       if (!res) {
         if (o.proto.check === "still") res = o.broke ? "slip" : "pass";
@@ -72919,6 +74005,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         dpSay(d, "insp.auto." + o.id, vars);
         dpGain(d.mn, d.type, o.id, "auto");
         if (o.id === "attention") dronePose(d, ATTENTION_POSE);
+        else if (o.id === "kneel") dronePose(d, { lower: "Kneel" });
       } else dpSay(d, "insp.unprog", vars);
       j.res.push({ id: o.id, how: res });
       j.next = Date.now() + 6e3;
@@ -72933,28 +74020,45 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       const unprog = j.res.filter((r) => r.how === "unprog").length, slips = j.slips;
       const passed = full && slips <= 1 && !unprog;
       let counted = false;
-      if (passed && now - (kp.inspAt || 0) >= INSPECT_GAP_MS) {
+      if (passed && !j.senior && now - (kp.inspAt || 0) >= INSPECT_GAP_MS) {
         kp.insp = (kp.insp || 0) + 1;
         kp.inspAt = now;
         counted = true;
       }
-      if (full) dpSay(d, slips ? "insp.faults" : j.live ? "insp.clean" : "insp.away", { k: String(slips), t: plainName(by) });
+      if (full) dpSay(d, slips ? "insp.faults" : j.live ? "insp.clean" : "insp.away", { k: String(slips), t: j.byName || plainName(by) });
+      try {
+        if (passed && !j.senior) boardAdd(d, "insp");
+        if (slips) boardAdd(d, "slip", slips);
+      } catch (e) {
+        warn("drone board:", e);
+      }
       const mode = corrMode(d.mn);
       let owed = 0;
       if (slips && mode !== "off") {
         const was = p.owed && now - p.owed.at < OWED_MS ? p.owed.n : 0;
         owed = Math.min(CORRECT_MAX[mode], was + slips * (mode === "firm" ? 2 : 1));
         p.owed = { n: owed, by, at: now };
+        try {
+          bondShareOwed(d, slips, by);
+        } catch (e) {
+          warn("drone bond:", e);
+        }
       }
       const sheet = j.res.map((r) => {
         const pr = protocolOf(d.type, r.id);
         return (pr ? pr.say : r.id) + " " + INSPECT_MARK[r.how];
       }).join(", ");
-      if (charFor(by)) tell(by, "\u{1F916} " + droneLabel(d) + "'s inspection" + (full ? "" : " (cut short)") + ": " + (sheet || "nothin' got called") + ". " + (passed ? counted ? "Passed, and it counts toward its rank." : "Passed (one inspection every half hour counts toward a rank)." : unprog ? "Not passed: " + unprog + " protocol" + (unprog === 1 ? " it hasn't" : "s it hasn't") + " learned yet." : full ? "Not passed: " + slips + " faults." : "") + (owed ? " It owes " + owed + ": ?drone correct " + d.unit + " collects them by your own hand, ?drone correct " + d.unit + " trainer sends a trainer drone." : slips && mode === "off" ? " Its corrections are off, so nothin's owed." : ""));
+      if (charFor(by) && !j.senior) tell(by, "\u{1F916} " + droneLabel(d) + "'s inspection" + (full ? "" : " (cut short)") + ": " + (sheet || "nothin' got called") + ". " + (passed ? counted ? "Passed, and it counts toward its rank." : "Passed (one inspection every half hour counts toward a rank)." : unprog ? "Not passed: " + unprog + " protocol" + (unprog === 1 ? " it hasn't" : "s it hasn't") + " learned yet." : full ? "Not passed: " + slips + " faults." : "") + (owed ? " It owes " + owed + ": ?drone correct " + d.unit + " collects them by your own hand, ?drone correct " + d.unit + " trainer sends a trainer drone." : slips && mode === "off" ? " Its corrections are off, so nothin's owed." : ""));
       if (j.live && full) later(() => tell(d.mn, "\u{1F916} Inspection over: " + (passed ? "passed" + (counted ? ", and it counts toward your rank" : "") : slips + " fault" + (slips === 1 ? "" : "s") + (unprog ? ", " + unprog + " not programmed yet" : "")) + "." + (owed ? " You owe " + owed + " stroke" + (owed === 1 ? "" : "s") + "." : "") + " You're " + RANKS[dpRank(d.mn, d.type)] + "."), 2500);
-      audit(by, "DRONE_INSPECTED", d.mn + " " + why + " " + slips + "/" + unprog + (counted ? " counted" : ""));
+      if (j.senior && charFor(by)) tell(by, "\u{1F916} You inspected " + droneLabel(d) + ": " + (sheet || "nothin' got called") + ". " + (slips ? slips + " fault" + (slips === 1 ? "" : "s") + "." : "Clean.") + (owed ? " Its owed strokes are yours to land." : ""));
+      audit(by, "DRONE_INSPECTED", d.mn + " " + why + " " + slips + "/" + unprog + (counted ? " counted" : "") + (j.senior ? " senior" : ""));
       saveLedger();
       droneEndJob(d, true);
+      if (j.senior) try {
+        seniorAfter(d, j, owed, full);
+      } catch (e) {
+        warn("senior after:", e);
+      }
       dpRankCheck(d.mn, d.type);
     }
     function droneCorrectCmd(sender, args, R) {
@@ -73067,7 +74171,10 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
           j.faults++;
           const added = dpRank(d.mn, d.type) >= PROTOCOL_RANK && more(0);
           tell(d.mn, '\u{1F916} Counted, but out of protocol: "this unit", never I or me' + (added ? ", and one more's added." : "."));
-        } else if (/thank/i.test(String(text || ""))) dpAdd(d.mn, d.type, ["gratitude"], 0.6);
+        } else {
+          dpAdd(d.mn, d.type, ["count"], 0.8);
+          if (/thank/i.test(String(text || ""))) dpAdd(d.mn, d.type, ["gratitude"], 0.6);
+        }
       } else if (how === "quick") {
         dpSay(d, "cor.count", { k: countCap(w.n) });
         j.prog++;
@@ -73090,8 +74197,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         dpSay(d, "cor.done", { t: who });
         setsBump(trainOf(d.mn, true));
         if (j.live && j.self >= j.n && !j.faults) {
-          dpGain(d.mn, d.type, "gratitude", stageOf2(dpVal(p, d.type, "gratitude")));
-          dpGain(d.mn, d.type, "speech", stageOf2(dpVal(p, d.type, "speech")));
+          for (const id of ["gratitude", "speech", "count"]) dpGain(d.mn, d.type, id, stageOf2(dpVal(p, d.type, id)));
         } else dpGain(d.mn, d.type, "gratitude", "auto");
         if (p.owed) {
           p.owed.n = Math.max(0, p.owed.n - j.n);
@@ -73131,12 +74237,16 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         droneEndJob(d, true);
       }
     }
-    function dpHeard(mn, text) {
+    function dpHeard(mn, text, type) {
       const d = state.drones && state.drones.get(mn), j = d && d.job;
       if (j && j.kind === "inspect" && j.live) inspectHeard(d, text);
       else if (j && j.kind === "correct" && j.wait) {
         const r = countHeard(text, j.wait.n);
         if (r) correctCounted(d, r, text);
+      } else if (d) try {
+        drHeard(d, String(text || ""), type || "Chat");
+      } catch (e) {
+        warn("drone routines heard:", e);
       }
       dpTriggerHeard(mn, text);
     }
@@ -73149,8 +74259,15 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
         const p = dpOf(mn);
         if (!p || !p.unit || !p.kind) continue;
         if (!unitCalled(text, p.unit)) continue;
-        if (onShiftDrone(mn)) dpStandbyHeard(mn, sender, p, now);
-        else dpTrigger(mn, sender, p, now);
+        if (onShiftDrone(mn)) {
+          let ordered = false;
+          try {
+            ordered = drOrderHeard(mn, sender, text);
+          } catch (e) {
+            warn("drone order:", e);
+          }
+          if (!ordered) dpStandbyHeard(mn, sender, p, now);
+        } else dpTrigger(mn, sender, p, now);
       }
     }
     function dpStandbyHeard(mn, by, p, now) {
@@ -73379,13 +74496,15 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
     function dsPick(d) {
       const folk = dsFolk(d.mn);
       if (!folk.length) return null;
-      const others = [...dronesNow().values()].filter((x) => x !== d && charFor(x.mn)).map((x) => x.post && x.post.stand && x.post.pt || posOf(x.mn)).filter(Boolean);
+      const mate = bondOf(d.mn), at = (x) => x.post && x.post.stand && x.post.pt || posOf(x.mn);
+      const others = [...dronesNow().values()].filter((x) => x !== d && x.mn !== mate && charFor(x.mn)).map(at).filter(Boolean);
+      const md2 = mate && dronesNow().get(mate), mp = md2 && charFor(mate) ? at(md2) : null;
       let best = null;
       for (const c of dsSpots(d.type)) {
         const seen = folk.filter((p) => droneDist(p, c.spot) <= DS.SEEN).length;
         if (!seen) continue;
         const crowd = others.filter((p) => droneDist(p, c.spot) <= DS.CROWD).length;
-        const s = seen * 3 - crowd * 5 - (d.stand && d.stand.name === c.name ? 2 : 0) + (c.mine ? 2 : 0) + Math.random() * 2;
+        const s = seen * 3 - crowd * 5 - (d.stand && d.stand.name === c.name ? 2 : 0) + (c.mine ? 2 : 0) + (mp && droneDist(mp, c.spot) <= DS.CROWD ? 8 : 0) + Math.random() * 2;
         if (!best || s > best.s) best = { s, c };
       }
       return best ? best.c : null;
@@ -73406,7 +74525,7 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       return true;
     }
     function dsTick(d, now) {
-      if (d.job || d.prog || dsParked(d, now)) return false;
+      if (d.job || d.prog || dsParked(d, now) || drHeld(d, now)) return false;
       if (!d.standNext) {
         d.standNext = now + DS.FIRST_MIN * 6e4;
         return false;
@@ -73468,6 +74587,965 @@ The wind runs through the pasture and over %u, and it doesn't flinch.
       R("\u{1F916} Standby spots: " + (marked.length ? marked.join(", ") : "none marked, so the farm's own busy places (" + DS_DEFAULT.filter((n) => spotFor(n)).join(", ") + ")") + ", and each kind's own post.\n?spot set standby-1 marks one for any drone where you stand; standby-<kind>-1 (standby-sex-1, standby-nugget-1...) for one kind only." + (D.length ? "\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + (d.job ? "on a job" : d.stand ? (dsParked(d) ? "parked " : "standin' ") + "at " + (DS_PLACE[d.stand.place] || d.stand.name) : "at its post")).join("\n") : ""));
     }
     if (W.__FARMHAND_TEST__) W.__dstand = { DS, DS_DEFAULT, dsSpots, dsPlaceOf, dsPick, dsTick, dsGo, dsParked, dsSend };
+    const DR = {
+      ORDER_MS: 3e4,
+      REBOOT_MS: 3e4,
+      REBOOT2_MS: 6e4,
+      REBOOT_GAP: 10 * 6e4,
+      OOO_AFTER: 3,
+      OOO_WIN: 30 * 6e4,
+      OOO_AUTO_MIN: 10,
+      OOO_MIN: 15,
+      OOO_MAX: 60,
+      WARN_GAP: 10 * 6e4,
+      LOW: 20,
+      DRAIN_MIN: 1.5,
+      JOB_COST: 3,
+      STEP: 10,
+      STEP_MS: 3e4,
+      LEG_MS: 1e5,
+      BOARD_MS: 2 * 36e5,
+      SYNC_MS: 5 * 6e4,
+      SYNC_BEAT_S: [70, 110],
+      SYNC_ASK_MS: 2 * 6e4,
+      SENIOR_MIN: [40, 70],
+      SENIOR_FIRST_MIN: [12, 25],
+      SENIOR_IDLE_MIN: 3,
+      SENIOR_SHIFT_MIN: 20,
+      JUNIOR_GAP: 60 * 6e4,
+      SENIOR_WALK_MS: 2 * 6e4
+    };
+    const DR_KINDS = /* @__PURE__ */ new Set(["charge", "inspecting", "waiting", "collect", "bred", "relieved"]);
+    const DR_WORDS = {
+      charge: () => "chargin'",
+      inspecting: (j) => "inspectin' " + unitName((dronesNow().get(j.t) || {}).unit || "00"),
+      waiting: () => "waitin' to be inspected",
+      collect: () => "collectin' a junior's strokes",
+      bred: (j) => "bein' bred by " + unitName((dronesNow().get(j.by) || {}).unit || "00"),
+      relieved: (j) => "bein' seen to by " + unitName((dronesNow().get(j.by) || {}).unit || "00")
+    };
+    function drHeld(d, now) {
+      const t = now || Date.now();
+      return !!(d.reboot && d.reboot > t || d.ooo && d.ooo.until > t || d.sync && d.sync.until > t || d.order && d.order.until > t);
+    }
+    function drStatus(d) {
+      const now = Date.now();
+      if (d.reboot > now) return "rebootin'";
+      if (d.ooo && d.ooo.until > now) return "out of order";
+      if (d.sync && d.sync.until > now) {
+        const o = dronesNow().get(d.sync.with);
+        return "synced with " + unitName(o && o.unit || "00");
+      }
+      return "";
+    }
+    function drPre(d, now) {
+      if (d.charge == null) {
+        d.charge = 100;
+        d.chargeAt = now;
+        d.chargeSent = -1;
+      }
+      const dt = Math.max(0, Math.min(6e4, now - (d.chargeAt || now)));
+      d.chargeAt = now;
+      if (!(d.job && d.job.kind === "charge" && d.job.step === "on")) {
+        const r = dpRank(d.mn, d.type);
+        d.charge = Math.max(0, d.charge - dt / 6e4 / DR.DRAIN_MIN * Math.max(0.5, 1 - 0.1 * r));
+        if (d.job && d.job !== d.chargeJob && !DR_KINDS.has(d.job.kind) && !d.job.free) {
+          d.chargeJob = d.job;
+          d.charge = Math.max(0, d.charge - DR.JOB_COST);
+        }
+      }
+      drChargeTell(d);
+      if (d.reboot && now >= d.reboot) d.reboot = 0;
+      if (d.ooo && now >= d.ooo.until) {
+        d.ooo = null;
+        if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "ooo", on: false }, d.mn));
+      }
+      if (d.order) drOrderCheck(d, now);
+      if (d.sync) drSyncCheck(d, now);
+    }
+    function drTick(d, now) {
+      if (d.rebootDue && !d.job) {
+        d.rebootDue = false;
+        drReboot(d, "slip");
+        return true;
+      }
+      if (drHeld(d, now) || !hasCompanion(d.mn) || !onMap(d.mn)) return false;
+      if (d.charge <= DR.LOW && !dsParked(d, now) && drChargeStart(d, now, 0)) return true;
+      if (d.type !== "nugget" && drSeniorTick(d, now)) return true;
+      return false;
+    }
+    function drJobStep(d) {
+      const j = d.job, now = Date.now();
+      if (j.kind === "charge") {
+        if (j.step === "walk") {
+          if (!j.pt || droneDist(posOf(d.mn), j.pt) <= 1 || now - j.leg > DR.LEG_MS) drChargeOn(d, now);
+          return;
+        }
+        if (now < j.next) return;
+        j.next = now + DR.STEP_MS;
+        d.charge = Math.min(100, d.charge + DR.STEP);
+        drChargeTell(d, true);
+        if (d.charge >= 100) {
+          droneSay(d.mn, "charge.done");
+          droneEndJob(d, true);
+          drChargeTell(d, true);
+          return;
+        }
+        if (Math.random() < 0.6) droneSay(d.mn, "charge.beat", { k: String(Math.round(d.charge)) });
+        return;
+      }
+      if (j.kind === "inspecting") {
+        const t = dronesNow().get(j.t);
+        if (!t || !charFor(t.mn)) {
+          droneEndJob(d, true);
+          return;
+        }
+        if (j.step === "walk") {
+          if (droneDist(posOf(d.mn), posOf(t.mn)) <= 2) {
+            j.step = "watch";
+            j.at = now;
+            if (t.job && t.job.kind === "waiting") t.job = null;
+            if (t.job) {
+              droneEndJob(d, true);
+              return;
+            }
+            inspectStart(t, d.mn, { senior: d });
+            return;
+          }
+          if (now - j.leg > DR.SENIOR_WALK_MS) {
+            if (t.job && t.job.kind === "waiting") droneEndJob(t, true);
+            droneEndJob(d, true);
+          }
+          return;
+        }
+        if (now - j.at > 16 * 6e4 || !t.job || t.job.kind !== "inspect") droneEndJob(d, true);
+        return;
+      }
+      if (j.kind === "waiting") {
+        const s = dronesNow().get(j.by);
+        if (!s || !s.job || s.job.kind !== "inspecting" || s.job.t !== d.mn || now - j.at > 3 * 6e4) droneEndJob(d, true);
+        return;
+      }
+      if (j.kind === "collect") {
+        if (now - j.at > 3e4) droneEndJob(d, true);
+        return;
+      }
+      if (j.kind === "bred" || j.kind === "relieved") {
+        const w = dronesNow().get(j.by);
+        if (!w || !w.job || w.job.t !== d.mn || now - j.at > 6 * 6e4) droneEndJob(d, true);
+        return;
+      }
+    }
+    const DR_ORDERS = [["kneel", /\b(kneel|on (its|your) knees)\b/i], ["attention", /\b(attention|ten-?hut)\b/i], ["rise", /\b(rise|stand up|get up|on (its|your) feet)\b/i]];
+    const DR_DID = { kneel: "knelt", attention: "came to attention", rise: "got up off its knees" };
+    function drOrderHeard(mn, by, text) {
+      const d = dronesNow().get(mn), t = String(text || "");
+      if (!d || t.length > 120 || !(isProprietor(by) || canReleaseDrone(by, mn))) return false;
+      const o = (DR_ORDERS.find(([, re]) => re.test(t)) || [])[0];
+      if (!o || d.type === "nugget") return false;
+      if (d.job || drHeld(d, Date.now()) || !hasCompanion(mn)) return true;
+      drOrder(d, o, by);
+      return true;
+    }
+    function drStage(d, id) {
+      const p = dpOf(d.mn, true), g = trainGates(d.mn);
+      let st = stageOf2(dpVal(p, d.type, id));
+      if (st === "second" && !(g.hypno && g.tier >= 1)) st = "habit";
+      return st;
+    }
+    function drOrder(d, o, by) {
+      const now = Date.now(), id = o === "rise" ? "attention" : o, live = now - dpOwnSpoke(d.mn) < DP_LIVE_MS;
+      d.order = { o, id, by, at: now, until: now + DR.ORDER_MS, live, stage: drStage(d, id), ackStage: drStage(d, "acknowledge"), did: 0, ack: "" };
+      enqueue(makeMsg("drone", { do: "order", o, by: plainName(by), live, stage: d.order.stage, ack: d.order.ackStage, ms: DR.ORDER_MS }, d.mn));
+      audit(by, "DRONE_ORDER", d.mn + " " + o);
+    }
+    function drPoseDone(d, o) {
+      const C2 = charFor(d.mn), pose = C2 && C2.ActivePose || [];
+      if (o === "kneel") return kneels(pose);
+      if (o === "attention") return attentionPose(pose);
+      return !kneels(pose);
+    }
+    function drOrderCheck(d, now) {
+      const o = d.order;
+      if (!o.did && drPoseDone(d, o.o)) o.did = now;
+      if (!o.live && o.did && !o.ack && o.ackStage !== "hand") o.ack = "auto";
+      if (!(o.did && o.ack) && now < o.until) return;
+      d.order = null;
+      const by = o.by;
+      if (o.did) {
+        dpGain(d.mn, d.type, o.id, o.live ? o.stage : "auto");
+        if (o.ack === "yes") dpGain(d.mn, d.type, "acknowledge", o.ackStage);
+        else if (o.ack === "auto") dpGain(d.mn, d.type, "acknowledge", "auto");
+        else if (o.ack === "out") dpGain(d.mn, d.type, "acknowledge", "slip");
+        boardAdd(d, "order");
+        if (charFor(by)) tell(by, "\u{1F916} " + droneLabel(d) + " " + DR_DID[o.o] + (o.ack === "yes" || o.ack === "auto" ? " and acknowledged." : o.ack === "out" ? ", and acknowledged out of protocol." : ", but never acknowledged it."));
+        if (o.live && !o.ack) tell(d.mn, '\u{1F916} Done, but not acknowledged. "This unit acknowledges." next time.');
+        else if (o.ack === "out") tell(d.mn, '\u{1F916} Acknowledged out of protocol: "this unit", never I, me or my.');
+      } else if (o.live) {
+        dpGain(d.mn, d.type, o.id, "slip");
+        boardAdd(d, "slip");
+        tell(d.mn, "\u{1F916} Fault: the order was " + o.o.toUpperCase() + ", and you didn't.");
+        if (charFor(by)) tell(by, "\u{1F916} " + droneLabel(d) + " didn't " + o.o + ". Logged as a fault.");
+      } else if (charFor(by)) tell(by, "\u{1F916} " + droneLabel(d) + `'s program hasn't got "` + o.o + `" in it yet, and nobody's at the keyboard to do it.`);
+      saveLedger();
+      dpRankCheck(d.mn, d.type);
+    }
+    function drHeard(d, text, type) {
+      const now = Date.now();
+      if (d.order && !d.order.ack) {
+        const pr = protocolOf(d.type, "acknowledge");
+        if (pr && heard(pr, text, { unit: d.unit })) d.order.ack = inProtocol(text, dpRank(d.mn, d.type)) ? "yes" : "out";
+      }
+      if (/\bsync\w*\b/i.test(text)) {
+        const t = [...dronesNow().values()].find((x) => x !== d && unitCalled(text, x.unit));
+        if (t) {
+          drSyncAsk(d, t, d.mn, null);
+          return;
+        }
+      }
+      if (type !== "Chat" || /^\s*[(\[]/.test(text) || !firstPerson(text)) return;
+      if (!(d.x && d.x.strict) && dpRank(d.mn, d.type) < PROTOCOL_RANK) {
+        if (now - (d.slipWarnAt || 0) > DR.WARN_GAP) {
+          d.slipWarnAt = now;
+          tell(d.mn, '\u{1F916} Slip: "this unit", never I, me or my. From ' + RANKS[PROTOCOL_RANK] + ' up, every slip reboots you ("Reboots on a slip" in your Companion makes it so now).');
+        }
+        return;
+      }
+      if (d.reboot > now) return;
+      if (d.job) {
+        d.rebootDue = true;
+        return;
+      }
+      drReboot(d, "slip");
+    }
+    function drReboot(d, why, by) {
+      const now = Date.now();
+      d.reboots = (d.reboots || []).filter((t) => now - t < DR.OOO_WIN);
+      if (!by) {
+        d.reboots.push(now);
+        if (d.reboots.length >= DR.OOO_AFTER) {
+          d.reboots = [];
+          drOut(d, DR.OOO_AUTO_MIN, 0, "reboots");
+          return "out";
+        }
+      }
+      const again = !by && d.reboots.filter((t) => now - t < DR.REBOOT_GAP).length >= 2, ms = again ? DR.REBOOT2_MS : DR.REBOOT_MS;
+      if (d.sync) drSyncEnd(d, "reboot");
+      if (d.job) droneEndJob(d, true);
+      d.order = null;
+      d.reboot = now + ms;
+      if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "reboot", ms, again, by: by ? plainName(by) : "" }, d.mn));
+      if (!by) {
+        try {
+          dpGain(d.mn, d.type, "speech", "slip");
+          boardAdd(d, "reboot");
+        } catch (e) {
+          warn("drone reboot:", e);
+        }
+      }
+      try {
+        bondNote(d, "bond.reboot");
+      } catch (e) {
+      }
+      audit(by || d.mn, "DRONE_REBOOT", d.mn + " " + (why || "") + " " + ms / 1e3 + "s");
+      saveLedger();
+      return "reboot";
+    }
+    function drChargeTell(d, force) {
+      if (!hasCompanion(d.mn)) return;
+      const pct = Math.round(d.charge), b = Math.floor(pct / 10), on = !!(d.job && d.job.kind === "charge" && d.job.step === "on");
+      if (!force && b === d.chargeSent) return;
+      d.chargeSent = b;
+      enqueue(makeMsg("drone", { do: "charge", pct, on }, d.mn));
+    }
+    function drChargeSpot(d) {
+      const names = Object.keys(L2 && L2.spots || {}).filter((n) => /^charg/.test(n));
+      const busy = new Set([...dronesNow().values()].filter((x) => x !== d && x.job && x.job.kind === "charge").map((x) => x.job.spot));
+      const p = posOf(d.mn);
+      const free = names.filter((n) => !busy.has(n)).map((n) => ({ name: n, spot: spotFor(n) })).filter((x) => x.spot).sort((a, b) => droneDist(a.spot, p) - droneDist(b.spot, p));
+      if (free.length) return free[0];
+      const post = d.post || dronePostOf(d.type);
+      return post && post.pt ? { name: "post", spot: post.spot || post.pt } : null;
+    }
+    function drChargeStart(d, now, by) {
+      if (d.type === "nugget" && !d.cased) return false;
+      const c = d.type === "nugget" ? null : drChargeSpot(d), pt = c ? droneNear(c.spot) : null;
+      d.job = { kind: "charge", free: true, step: "walk", at: now, leg: now, next: 0, spot: c ? c.name : "", pt, by: by || 0 };
+      droneBusy(d.mn, true);
+      droneSay(d.mn, "charge.go", { k: String(Math.round(d.charge)) });
+      if (!pt || droneDist(posOf(d.mn), pt) <= 1) drChargeOn(d, now);
+      else lead(d.mn, pt, false, "to charge");
+      try {
+        drHandover(d);
+      } catch (e) {
+        warn("drone handover:", e);
+      }
+      audit(by || d.mn, "DRONE_CHARGE", d.mn + " " + Math.round(d.charge) + "%");
+      return true;
+    }
+    function drChargeOn(d, now) {
+      const j = d.job;
+      j.step = "on";
+      j.next = now + DR.STEP_MS;
+      droneSay(d.mn, "charge.start");
+      drChargeTell(d, true);
+    }
+    function drOut(d, mins, by, why) {
+      const now = Date.now(), m = Math.max(1, Math.min(DR.OOO_MAX, Math.round(Number(mins)) || DR.OOO_MIN));
+      if (d.sync) drSyncEnd(d, "out");
+      if (d.job) droneEndJob(d, true);
+      d.order = null;
+      d.reboot = 0;
+      d.ooo = { until: now + m * 6e4, by: by || 0, why: why || "" };
+      if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "ooo", on: true, until: d.ooo.until, mins: m, by: by ? plainName(by) : "the farm", why: why || "" }, d.mn));
+      later(() => {
+        if (dronesNow().get(d.mn) === d && d.ooo && charFor(d.mn) && onMap(d.mn)) emote(pathLine("ooo", { n: plainName(d.mn), u: unitName(d.unit), t: by ? plainName(by) : "the farm girl" }), d.mn);
+      }, 1500);
+      audit(by || CFG.BOT_MEMBER, "DRONE_OOO", d.mn + " " + m + "m " + (why || ""));
+      saveLedger();
+      return m;
+    }
+    function drFix(d, by) {
+      if (!d.ooo) return false;
+      d.ooo = null;
+      if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "ooo", on: false, by: by ? plainName(by) : "" }, d.mn));
+      audit(by || CFG.BOT_MEMBER, "DRONE_FIXED", String(d.mn));
+      return true;
+    }
+    const BOARD_PTS = { job: 2, use: 2, insp: 5, order: 1, sync: 1, slip: -2, reboot: -3 };
+    const boardDayKey = () => {
+      const t = /* @__PURE__ */ new Date();
+      return t.getFullYear() + "-" + (t.getMonth() + 1) + "-" + t.getDate();
+    };
+    function boardOf() {
+      const k = boardDayKey();
+      if (!L2.droneBoard || L2.droneBoard.day !== k) L2.droneBoard = { day: k, u: {}, first: 0, named: 0, top: 0 };
+      return L2.droneBoard;
+    }
+    function boardAdd(d, what, n) {
+      if (!d || !d.mn || !BOARD_PTS.hasOwnProperty(what)) return;
+      const B = boardOf(), k = n == null ? 1 : Number(n) || 0;
+      const u = B.u[d.mn] = B.u[d.mn] || { unit: d.unit, kind: d.type, pts: 0, c: {} };
+      u.unit = d.unit;
+      u.kind = d.type;
+      u.c[what] = (u.c[what] || 0) + k;
+      u.pts += BOARD_PTS[what] * k;
+      if (!B.first) B.first = Date.now();
+    }
+    const boardTally = (u) => [["job", "jobs"], ["use", "uses"], ["insp", "inspections passed"], ["order", "orders obeyed"]].filter(([k]) => u.c[k]).map(([k, w]) => u.c[k] + " " + (u.c[k] === 1 ? w.replace(/s( passed| obeyed)?$/, "$1") : w)).join(", ") || "on shift and on its best behaviour";
+    function drBoardTick(now) {
+      const B = boardOf();
+      if (!B.first || now - Math.max(B.first, B.named || 0) < DR.BOARD_MS) return false;
+      const rows = Object.entries(B.u).filter(([, u2]) => u2.pts > 0).sort((a, b) => b[1].pts - a[1].pts);
+      B.named = now;
+      if (rows.length < 2) return false;
+      const mn = Number(rows[0][0]), u = rows[0][1];
+      B.top = mn;
+      const p = dpOf(mn, true);
+      if (p) p.stars = (p.stars || 0) + 1;
+      if (charFor(mn) && onMap(mn) && inRoom()) emote(pathLine("board", { n: plainName(mn), u: unitName(u.unit), f: kindLabel(u.kind), c: boardTally(u) }), mn);
+      const d = dronesNow().get(mn);
+      if (d && hasCompanion(mn)) {
+        later(() => droneSay(mn, "board.top"), 3e3);
+        enqueue(makeMsg("drone", { do: "star", until: now + DR.BOARD_MS }, mn));
+      }
+      log("Drone board: Unit of the shift " + unitName(u.unit) + " (" + plainName(mn) + "), " + u.pts + " points");
+      audit(CFG.BOT_MEMBER, "DRONE_STAR", mn + " " + u.pts);
+      saveLedger();
+      return true;
+    }
+    function drBoardCmd(R) {
+      const B = boardOf(), rows = Object.entries(B.u).sort((a, b) => b[1].pts - a[1].pts).slice(0, 10);
+      if (!rows.length) return R("\u{1F916} The drone board's clean today. Every job, use, order obeyed and inspection passed goes on it; faults and reboots come off it. Every two hours the top one's named Unit of the shift.");
+      R("\u{1F916} The drone board, today:\n" + rows.map(([mn, u], i) => "  " + (i + 1) + ". " + unitName(u.unit) + " (" + plainName(Number(mn)) + ", " + kindLabel(u.kind) + "): " + u.pts + " \xB7 " + boardTally(u) + (u.c.slip ? ", " + u.c.slip + " fault" + (u.c.slip === 1 ? "" : "s") : "") + (u.c.reboot ? ", " + u.c.reboot + " reboot" + (u.c.reboot === 1 ? "" : "s") : "") + (Number(mn) === B.top ? " \u2605" : "")).join("\n") + "\nEvery two hours, with two or more on it, the top one's named Unit of the shift.");
+    }
+    const syncOk = (x, now) => !!(x && charFor(x.mn) && onMap(x.mn) && hasCompanion(x.mn) && !x.job && !x.prog && !drHeld(x, now) && x.type !== "nugget");
+    function drSyncAsk(d, t, by, R) {
+      R = R || (() => {
+      });
+      const now = Date.now();
+      if (!syncOk(d, now) || !syncOk(t, now)) return R("\u{1F916} Both have to be free, on the map and out of any case to sync, sugar.");
+      const asks = state.droneSyncAsks || (state.droneSyncAsks = /* @__PURE__ */ new Map()), back = asks.get(t.mn);
+      const accepted = back && back.t === d.mn && now - back.at < DR.SYNC_ASK_MS;
+      if (by === d.mn && !accepted && now - dpOwnSpoke(t.mn) < DP_LIVE_MS) {
+        if (asks.get(d.mn) && asks.get(d.mn).t === t.mn && now - asks.get(d.mn).at < DR.SYNC_ASK_MS) return R("\u{1F916} Already asked. " + unitName(t.unit) + " has till the two minutes are up.");
+        asks.set(d.mn, { t: t.mn, at: now });
+        droneSay(d.mn, "sync.ask", { t: unitName(t.unit) });
+        tell(t.mn, "\u{1F916} " + unitName(d.unit) + " asks to sync with you: ?drone sync " + d.unit + ', the \u21C4 by it on your screen, or say "sync, ' + unitName(d.unit) + '" within two minutes.');
+        return R("\u{1F916} Asked. " + unitName(t.unit) + " is at the keyboard: it has two minutes to ask you back.");
+      }
+      asks.delete(d.mn);
+      asks.delete(t.mn);
+      const a = accepted ? t : d, b = a === d ? t : d;
+      drSyncStart(a, b, by);
+      return R("\u{1F916} Synced: " + unitName(a.unit) + " leads, " + unitName(b.unit) + " follows, five minutes.");
+    }
+    function drSyncStart(a, b, by) {
+      const now = Date.now(), until = now + DR.SYNC_MS;
+      a.sync = { with: b.mn, lead: true, until, beatAt: now + 4e4, i: 0 };
+      b.sync = { with: a.mn, lead: false, until };
+      for (const [x, y] of [[a, b], [b, a]]) enqueue(makeMsg("drone", { do: "sync", with: y.mn, unit: y.unit, lead: x === a, until }, x.mn));
+      const sp = spotBeside(a.mn);
+      if (sp && droneDist(posOf(b.mn), posOf(a.mn)) > 1) lead(b.mn, sp, false, "to sync with " + unitName(a.unit));
+      later(() => {
+        if (a.sync && a.sync.with === b.mn) droneSay(a.mn, "sync.on", { t: unitName(b.unit) });
+      }, 1500);
+      boardAdd(a, "sync");
+      boardAdd(b, "sync");
+      audit(by || a.mn, "DRONE_SYNC", a.mn + " " + b.mn);
+    }
+    function drSyncCheck(d, now) {
+      const s = d.sync;
+      if (!s.lead) {
+        if (now >= s.until) d.sync = null;
+        return;
+      }
+      const o = dronesNow().get(s.with);
+      if (now >= s.until || !o || !o.sync || o.sync.with !== d.mn || !charFor(o.mn) || !charFor(d.mn)) {
+        drSyncEnd(d, "done");
+        return;
+      }
+      if (now >= s.beatAt) {
+        s.beatAt = now + droneRand([DR.SYNC_BEAT_S[0] / 60, DR.SYNC_BEAT_S[1] / 60]);
+        s.i++;
+        const w = s.i % 2 ? o : d, other = w === d ? o : d;
+        droneSay(w.mn, "sync.beat", { t: unitName(other.unit) });
+      }
+    }
+    function drSyncEnd(d, why) {
+      const s = d.sync;
+      if (!s) return;
+      const o = dronesNow().get(s.with), lead2 = s.lead ? d : o, foll = s.lead ? o : d;
+      d.sync = null;
+      if (o && o.sync && o.sync.with === d.mn) o.sync = null;
+      for (const x of [d, o]) if (x && hasCompanion(x.mn)) enqueue(makeMsg("drone", { do: "sync", off: true }, x.mn));
+      if (why === "done" && lead2 && charFor(lead2.mn)) droneSay(lead2.mn, "sync.off", { t: unitName(foll && foll.unit || "00") });
+    }
+    function drSyncCmd(sender, args, R) {
+      const a = (args || []).map(String).filter(Boolean), me = dronesNow().get(sender);
+      if (/^(off|stop|end)$/i.test(a[0] || "")) {
+        const d = a.length > 1 ? dpFind(a.slice(1).join(" ")) : me;
+        if (!d || !d.sync) return R("\u{1F916} " + (d && d !== me ? droneLabel(d) + " isn't" : "You're not") + " synced, sugar.");
+        if (d.mn !== sender && d.sync.with !== sender && !canReleaseDrone(sender, d.mn)) return R("\u{1F916} Only the pair, a proprietor, or its keyholders can end that sync.");
+        drSyncEnd(d, "off");
+        return R("\u{1F916} Sync ended.");
+      }
+      if (!a.length) return R("\u{1F916} ?drone sync <unit>: you and that drone, side by side and in step for five minutes: one leads, the other's body follows its poses. If it's at the keyboard it has to ask you back. A proprietor, or a keyholder of both: ?drone sync <one> <other>. ?drone sync off ends it.");
+      if (a.length >= 2 && (!me || /^#?\d{1,4}$/.test(a[0]) && /^#?\d{1,4}$/.test(a[1]))) {
+        const x = dpFind(a[0]), y = dpFind(a.slice(1).join(" "));
+        if (!x || !y || x === y) return R("\u{1F916} Two drones on shift, sugar: ?drone sync <one> <other> (unit numbers or names).");
+        if (!(canReleaseDrone(sender, x.mn) && canReleaseDrone(sender, y.mn))) return R("\u{1F916} Only a proprietor, or a keyholder of both, can sync two drones.");
+        return drSyncAsk(x, y, sender, R);
+      }
+      if (!me) return R("\u{1F916} You're not on shift, sugar. A keyholder of two drones: ?drone sync <one> <other>.");
+      const t = dpFind(a.join(" "));
+      if (!t || t === me) return R("\u{1F916} That's not another drone on shift, sugar. ?drones shows who is.");
+      drSyncAsk(me, t, sender, R);
+    }
+    function drSeniorTick(d, now) {
+      if (!d.seniorNext) {
+        d.seniorNext = now + droneRand(DR.SENIOR_FIRST_MIN);
+        return false;
+      }
+      if (now < d.seniorNext) return false;
+      d.seniorNext = now + droneRand(DR.SENIOR_MIN);
+      const r = dpRank(d.mn, d.type);
+      if (r < PROTOCOL_RANK || now - (d.since || now) < DR.SENIOR_SHIFT_MIN * 6e4 || now - (d.quietAt || 0) < DR.SENIOR_IDLE_MIN * 6e4) return false;
+      if (dsParked(d, now) || quietNow(d.mn)) return false;
+      const J = [...dronesNow().values()].filter((x) => x !== d && !x.job && !x.prog && charFor(x.mn) && onMap(x.mn) && hasCompanion(x.mn) && !quietNow(x.mn) && !drHeld(x, now) && !dsParked(x, now) && dpRank(x.mn, x.type) < r && now - (x.juniorAt || 0) > DR.JUNIOR_GAP);
+      if (!J.length) return false;
+      const same = J.filter((x) => x.type === d.type);
+      const t = byNear(d, (same.length ? same : J).map((x) => x.mn)).map((mn) => dronesNow().get(mn))[0], b = spotBeside(t.mn);
+      if (!b) return false;
+      t.juniorAt = now;
+      t.job = { kind: "waiting", free: true, by: d.mn, at: now };
+      droneBusy(t.mn, true);
+      d.job = { kind: "inspecting", free: true, t: t.mn, step: "walk", at: now, leg: now };
+      droneBusy(d.mn, true);
+      droneSay(d.mn, "senior.go", { t: unitName(t.unit) });
+      later(() => {
+        if (t.job && t.job.kind === "waiting") droneSay(t.mn, "senior.wait", { t: unitName(d.unit) });
+      }, 4e3);
+      lead(d.mn, b, false, "to inspect a junior");
+      audit(d.mn, "DRONE_SENIOR", String(t.mn));
+      return true;
+    }
+    function seniorAfter(t, j, owed, full) {
+      const sd = dronesNow().get(j.senior);
+      if (!sd || !sd.job || sd.job.kind !== "inspecting" || sd.job.t !== t.mn) return;
+      const mode = corrMode(t.mn);
+      let ok = owed > 0 && full && mode !== "off" && !corrLocked(t.mn) && charFor(sd.mn) && hasCompanion(sd.mn);
+      if (ok) {
+        try {
+          ok = setsToday(trainOf(t.mn, true)) < SETS_PER_DAY;
+        } catch (e) {
+          ok = false;
+        }
+      }
+      if (ok) {
+        const n = Math.min(owed, CORRECT_MAX[mode]);
+        sd.job = { kind: "collect", free: true, t: t.mn, at: Date.now() };
+        droneSay(sd.mn, "senior.collect", { t: unitName(t.unit), k: countCap(n) });
+        later(() => {
+          if (dronesNow().get(sd.mn) !== sd || !sd.job || sd.job.kind !== "collect") return;
+          if (dronesNow().get(t.mn) !== t || t.job || !charFor(t.mn)) {
+            droneEndJob(sd, true);
+            return;
+          }
+          sd.job = null;
+          correctStart(t, sd.mn, n, sd, mode);
+        }, 4e3);
+        return;
+      }
+      droneSay(sd.mn, owed ? "senior.fault" : "senior.pass", { t: unitName(t.unit), k: String(owed) });
+      droneEndJob(sd, true);
+    }
+    function drHandoverIn(d) {
+      if (d.type === "nugget") return false;
+      const now = Date.now();
+      const v = [...dronesNow().values()].filter((x) => x !== d && x.type === d.type && charFor(x.mn) && onMap(x.mn) && hasCompanion(x.mn) && !x.job && !drHeld(x, now)).sort((a, b) => (a.since || now) - (b.since || now))[0];
+      if (!v) return false;
+      later(() => {
+        if (dronesNow().get(v.mn) !== v || dronesNow().get(d.mn) !== d || v.job) return;
+        droneSay(v.mn, "hand.brief", { t: unitName(d.unit) });
+        later(() => {
+          if (dronesNow().get(d.mn) === d) {
+            droneSay(d.mn, "hand.ack", { t: unitName(v.unit) });
+            dpAdd(d.mn, d.type, ["acknowledge", "report"], 0.5);
+          }
+        }, 9e3);
+      }, 12e3);
+      return true;
+    }
+    function drHandover(d) {
+      if (d.type === "nugget") return false;
+      const now = Date.now();
+      const o = [...dronesNow().values()].find((x) => x !== d && x.type === d.type && charFor(x.mn) && onMap(x.mn) && hasCompanion(x.mn) && !x.job && !drHeld(x, now));
+      if (!o) return false;
+      later(() => droneSay(d.mn, "hand.give", { t: unitName(o.unit) }), 3e3);
+      later(() => {
+        if (dronesNow().get(o.mn) === o && !o.job) droneSay(o.mn, "hand.take", { t: unitName(d.unit) });
+      }, 9e3);
+      return true;
+    }
+    function drWho(sender, args, R, what, self, selfNo) {
+      const a = (args || []).map(String).filter(Boolean);
+      const d = a.length ? dpFind(a.join(" ")) : self ? dronesNow().get(sender) : null;
+      if (!d) {
+        R("\u{1F916} That's not a drone on shift, sugar. ?drones shows who is.");
+        return null;
+      }
+      if (d.mn === sender && !self && selfNo) {
+        R(selfNo);
+        return null;
+      }
+      if (!(d.mn === sender && self) && !canReleaseDrone(sender, d.mn)) {
+        R("\u{1F916} Only a proprietor, or " + plainName(d.mn) + "'s own owner or lovers, can " + what + " that drone.");
+        return null;
+      }
+      if (!hasCompanion(d.mn)) {
+        R("\u{1F916} " + droneLabel(d) + "'s Companion isn't answerin' just now, sugar.");
+        return null;
+      }
+      return d;
+    }
+    function drRebootCmd(sender, args, R) {
+      const d = drWho(sender, args, R, "reboot", false, "\u{1F916} Not your own, sugar: say I or me out loud on shift and you'll get one.");
+      if (!d) return;
+      if (d.job && (d.job.kind === "inspect" || d.job.kind === "correct")) return R("\u{1F916} " + droneLabel(d) + " is bein' " + (d.job.kind === "inspect" ? "inspected" : "corrected") + " right now. After.");
+      drReboot(d, "keyholder", sender);
+      R("\u{1F916} Rebootin' " + droneLabel(d) + ": thirty seconds of nothin' but the reboot bar.");
+    }
+    function drChargeCmd(sender, args, R) {
+      const d = drWho(sender, args, R, "send to charge", true);
+      if (!d) return;
+      if (d.job) {
+        if (d.job.kind === "charge") return R("\u{1F916} " + droneLabel(d) + " is already on the charger: " + Math.round(d.charge) + "%.");
+        return R("\u{1F916} " + droneLabel(d) + " is busy right now, sugar. Try again when it's done.");
+      }
+      if (drHeld(d)) return R("\u{1F916} " + droneLabel(d) + " is " + (drStatus(d) || "held") + " right now, sugar.");
+      if (d.type === "nugget" && !d.cased) return R("\u{1F916} A nugget charges in its case, sugar, and " + droneLabel(d) + " isn't in it yet.");
+      if (d.charge >= 95) return R("\u{1F916} " + droneLabel(d) + " is charged: " + Math.round(d.charge) + "%.");
+      drChargeStart(d, Date.now(), sender);
+      R("\u{1F916} " + droneLabel(d) + " goes to charge from " + Math.round(d.charge) + "%." + (Object.keys(L2 && L2.spots || {}).some((n) => /^charg/.test(n)) ? "" : " (No charging spot's marked, so it charges at its own post: ?spot set charging-1 marks one where you stand.)"));
+    }
+    function drOutCmd(sender, args, R) {
+      const a = (args || []).map(String).filter(Boolean);
+      const mins = a.length > 1 && /^\d{1,3}$/.test(a[a.length - 1]) ? Number(a.pop()) : 0;
+      if (!a.length) return R("\u{1F916} ?drone out <who> [minutes]: hangs an OUT OF ORDER sign on a drone: no work, no talkin' but to say so, left where it stands. " + DR.OOO_MIN + " minutes unless you say, " + DR.OOO_MAX + " at most. ?drone fix <who> takes it down.");
+      const d = drWho(sender, a, R, "hang a sign on", false, "\u{1F916} Not on yourself, sugar. Somebody who holds your key does that.");
+      if (!d) return;
+      const m = drOut(d, mins || DR.OOO_MIN, sender, "keyholder");
+      R("\u{1F916} " + droneLabel(d) + " is out of order for " + m + " minute" + (m === 1 ? "" : "s") + ". ?drone fix " + d.unit + " takes the sign down sooner.");
+    }
+    function drFixCmd(sender, args, R) {
+      const d = drWho(sender, args, R, "fix", false, "\u{1F916} Not your own sign, sugar. Somebody who holds your key takes it down.");
+      if (!d) return;
+      if (!d.ooo) return R("\u{1F916} " + droneLabel(d) + " isn't out of order, sugar.");
+      drFix(d, sender);
+      R("\u{1F916} The sign comes off " + droneLabel(d) + ". Back in order.");
+    }
+    if (W.__FARMHAND_TEST__) W.__droutine = {
+      DR,
+      DR_KINDS,
+      drHeld,
+      drStatus,
+      drPre,
+      drTick,
+      drJobStep,
+      drOrderHeard,
+      drOrder,
+      drOrderCheck,
+      drHeard,
+      drReboot,
+      drChargeStart,
+      drChargeSpot,
+      drOut,
+      drFix,
+      boardOf,
+      boardAdd,
+      boardTally,
+      drBoardTick,
+      drBoardCmd,
+      drSyncAsk,
+      drSyncStart,
+      drSyncCheck,
+      drSyncEnd,
+      drSyncCmd,
+      drSeniorTick,
+      seniorAfter,
+      drHandoverIn,
+      drHandover,
+      drRebootCmd,
+      drChargeCmd,
+      drOutCmd,
+      drFixCmd
+    };
+    const DD_USE = ["none", "breeders", "any"], DD_PAIR = ["herd", "drones", "first", "pick"];
+    const DD_BOND_ASK_MS = 10 * 6e4, DD_NEEDY = 65;
+    function droneUseOf(mn) {
+      const r = rec(mn), u = r && r.droneUse;
+      if (DD_USE.includes(u)) return u;
+      const d = state.drones && state.drones.get(mn);
+      return d && (d.type === "sex" || d.type === "nugget" || d.x && d.x.free) ? "any" : "none";
+    }
+    function droneUseOk(mn, what) {
+      const u = droneUseOf(mn);
+      return what === "breed" ? u === "any" || u === "breeders" : u === "any";
+    }
+    function dronePairOf(mn) {
+      const r = rec(mn), p = r && r.dronePair;
+      return DD_PAIR.includes(p) ? p : "drones";
+    }
+    function bondOf(mn) {
+      const r = rec(mn), b = r && r.droneBond;
+      return b && Number(b.mn) || 0;
+    }
+    const bondLabel = (mn) => {
+      const d = dronesNow().get(mn), p = dpOf(mn);
+      return (d ? unitName(d.unit) : p && p.unit ? unitName(p.unit) : "a drone") + " (" + plainName(mn) + ")";
+    };
+    function ddFree(x, now) {
+      return !!(x && charFor(x.mn) && onMap(x.mn) && hasCompanion(x.mn) && !x.job && !x.prog && !drHeld(x, now) && !quietNow(x.mn) && !workTaken().has(x.mn));
+    }
+    function ddHole(mn) {
+      const h = sexHoles(mn).filter((x) => x !== "mouth" && !holeBlocked(mn, x));
+      return h.includes("vulva") ? "vulva" : h[0] || null;
+    }
+    const ddStudOf = () => L2.droneStud = L2.droneStud || { pairs: {}, litters: [], serial: 0, n: 0 };
+    function ddTargets(d, now) {
+      return [...dronesNow().values()].filter((x) => x !== d && ddFree(x, now) && droneUseOk(x.mn, "breed") && !limitBlocks(x.mn) && !seenLately("dbreed", x.mn) && (x.type !== "nugget" || x.cased) && !!ddHole(x.mn));
+    }
+    function ddPick(d, herd, drones, mode) {
+      const mate = bondOf(d.mn), md2 = drones.find((x) => x.mn === mate);
+      if (md2) return { t: md2.mn, drone: md2 };
+      if (mode === "pick") {
+        const want = parseInt(String((rec(d.mn) || {}).dronePick || ""), 10);
+        const pd = Number.isFinite(want) ? drones.find((x) => parseInt(x.unit, 10) === want) : null;
+        if (pd) return { t: pd.mn, drone: pd };
+      }
+      if (mode === "first" && drones.length) {
+        const t2 = byNear(d, drones.map((x) => x.mn))[0];
+        return { t: t2, drone: dronesNow().get(t2) };
+      }
+      const all = herd.concat(mode === "herd" ? [] : drones.map((x) => x.mn));
+      if (!all.length) return null;
+      const t = byNear(d, all.slice())[0];
+      return { t, drone: drones.find((x) => x.mn === t) || null };
+    }
+    function ddBreedBegin(d, x) {
+      const t = x.mn, hole = ddHole(t), cased = x.type === "nugget" && !!x.cased, now = Date.now();
+      const b = cased ? droneNear(posOf(t)) : spotBeside(t);
+      if (!b || !hole) return false;
+      x.job = { kind: "bred", free: true, by: d.mn, at: now };
+      droneBusy(t, true);
+      dpSay(x, cased ? "dd.case.wait" : "dd.wait", { t: unitName(d.unit) });
+      workBegin(d, { kind: "breed", t, n: 3, drone: true, hole, tCased: cased, tn: unitName(x.unit) }, cased ? "dd.case.go" : "dd.go", b, "to breed " + unitName(x.unit));
+      audit(d.mn, "DRONE_BREED_DRONE", t + " " + hole);
+      return true;
+    }
+    function ddOn(d, j, what, wait) {
+      const x = dronesNow().get(j.t);
+      if (!x) return;
+      const key = j.relief ? { taken: "relief.taken", filled: "relief.got", left: "relief.left" }[what] : (j.tCased ? "dd.case." : "dd.") + what;
+      if (!key) return;
+      later(() => {
+        if (dronesNow().get(x.mn) === x) dpSay(x, key, { t: unitName(d.unit) });
+      }, wait == null ? 3500 : wait);
+    }
+    function ddBred(d, j) {
+      const t = j.t;
+      const g = prodOf(t) && prodOf(t).preg;
+      if (g && (g.sires || []).includes(d.mn)) {
+        g.droneSires = g.droneSires || {};
+        g.droneSires[d.mn] = d.unit;
+      }
+      if (!j.drone) {
+        saveLedger();
+        return;
+      }
+      const S = ddStudOf(), k = d.mn + ">" + t;
+      S.pairs[k] = (S.pairs[k] || 0) + 1;
+      S.n = (S.n || 0) + 1;
+      const x = dronesNow().get(t);
+      if (x && x.type === "nugget") {
+        x.caseLoads = (x.caseLoads || 0) + 1;
+        x.caseFrom = x.caseFrom || {};
+        const w = unitName(d.unit);
+        x.caseFrom[w] = (x.caseFrom[w] || 0) + 1;
+        const r = rec(t);
+        if (r) {
+          r.drone = r.drone || { ms: 0, shifts: 0 };
+          r.drone.loads = (r.drone.loads || 0) + 1;
+        }
+        nuggetFilled(t);
+      }
+      ddOn(d, j, "filled", 5e3);
+      saveLedger();
+    }
+    function ddLitter(mn, g) {
+      const ds = g && g.droneSires;
+      if (!ds || !Object.keys(ds).length) return null;
+      const S = ddStudOf(), units = Object.values(ds).map((u) => String(u || "00")), serials = [];
+      for (let i = 0; i < Math.max(1, g.count || 1); i++) {
+        S.serial = (S.serial || 0) + 1;
+        serials.push(units[i % units.length] + "-" + String(S.serial).padStart(3, "0"));
+      }
+      S.litters = (S.litters || []).concat({ t: Date.now(), dam: mn, sires: Object.keys(ds).map(Number), serials }).slice(-200);
+      const last = L2.studbook && L2.studbook[L2.studbook.length - 1];
+      if (last && last.dam === mn) last.serials = serials;
+      const shown = serials.length > 8 ? serials.slice(0, 8).join(", ") + " and " + (serials.length - 8) + " more" : serials.length > 1 ? serials.slice(0, -1).join(", ") + " and " + serials[serials.length - 1] : serials[0];
+      later(() => {
+        if (charFor(mn) && onMap(mn)) emote(pathLine("litter", { n: plainName(mn), u: [...new Set(units)].map((u) => unitName(u)).join(" and "), c: shown }), mn);
+      }, 9e3);
+      saveLedger();
+      return serials;
+    }
+    function ddReliefStart(d) {
+      const now = Date.now();
+      const list2 = [...dronesNow().values()].filter((x2) => x2 !== d && ddFree(x2, now) && droneUseOk(x2.mn, "use") && !seenLately("relief", x2.mn) && !limitBlocks(x2.mn) && (x2.type !== "nugget" || x2.cased) && (arousalOf(x2.mn) >= DD_NEEDY || inHeat(prodOf(x2.mn))));
+      if (!list2.length) return false;
+      const mate = bondOf(d.mn), x = list2.find((y) => y.mn === mate) || byNear(d, list2.map((y) => y.mn)).map((mn) => dronesNow().get(mn))[0];
+      const cased = x.type === "nugget" && !!x.cased, b = cased ? droneNear(posOf(x.mn)) : spotBeside(x.mn);
+      if (!b) return false;
+      const holes = sexHoles(d.mn).filter((h) => !holeBlocked(d.mn, h)), hole = makesSemen(x.mn) && !cased ? holes[0] || null : null;
+      x.job = { kind: "relieved", free: true, by: d.mn, at: now };
+      droneBusy(x.mn, true);
+      dpSay(x, "relief.wait", { t: unitName(d.unit) });
+      workBegin(d, { kind: "serve", t: x.mn, hole, asked: true, n: 4, drone: true, relief: true, tCased: cased, tn: unitName(x.unit) }, "relief.go", b, "to see to " + unitName(x.unit));
+      audit(d.mn, "DRONE_RELIEF", String(x.mn));
+      return true;
+    }
+    function ddRelease(j) {
+      const x = dronesNow().get(j.t);
+      if (x && x.job && (x.job.kind === "bred" || x.job.kind === "relieved")) droneEndJob(x, true);
+    }
+    function bondSet(a, b, by) {
+      if (!a || !b || a === b) return false;
+      for (const x of [a, b]) {
+        const old = bondOf(x);
+        if (old && old !== a && old !== b) bondBreak(x, "replaced", by);
+      }
+      const ra = rec(a, true), rb = rec(b, true);
+      if (!ra || !rb) return false;
+      const now = Date.now();
+      ra.droneBond = { mn: b, at: now, by: by || 0 };
+      rb.droneBond = { mn: a, at: now, by: by || 0 };
+      saveLedger();
+      state.droneMatesSig = "";
+      const da = dronesNow().get(a), db = dronesNow().get(b);
+      if (da && db) {
+        droneSay(a, "bond.made", { t: unitName(db.unit) });
+        later(() => {
+          if (dronesNow().get(b) === db) droneSay(b, "bond.made", { t: unitName(da.unit) });
+        }, 5e3);
+      }
+      if (charFor(a)) tell(a, "\u{1F916} Bonded to " + bondLabel(b) + ". You stand by together, a breedin' or sex drone of you goes to its mate first, and a fault owed by one is owed by both. ?drone unbond breaks it.");
+      if (charFor(b)) tell(b, "\u{1F916} Bonded to " + bondLabel(a) + ". You stand by together, a breedin' or sex drone of you goes to its mate first, and a fault owed by one is owed by both. ?drone unbond breaks it.");
+      audit(by || a, "DRONE_BOND", a + " " + b);
+      return true;
+    }
+    function bondBreak(a, why, by) {
+      const b = bondOf(a);
+      if (!b) return false;
+      for (const x of [a, b]) {
+        const r = rec(x);
+        if (r && r.droneBond && [a, b].includes(Number(r.droneBond.mn))) delete r.droneBond;
+      }
+      saveLedger();
+      state.droneMatesSig = "";
+      for (const [x, y] of [[a, b], [b, a]]) {
+        const dx = dronesNow().get(x), dy = dronesNow().get(y);
+        if (dx && charFor(x)) droneSay(x, "bond.broken", { t: dy ? unitName(dy.unit) : plainName(y) });
+      }
+      audit(by || a, "DRONE_UNBOND", a + " " + b + " " + (why || ""));
+      return true;
+    }
+    function bondShareOwed(d, slips, by) {
+      const m = bondOf(d.mn);
+      if (!m || !slips) return;
+      const mode = corrMode(m);
+      if (mode === "off" || corrLocked(m)) return;
+      const p = dpOf(m, true), now = Date.now();
+      if (!p) return;
+      const was = p.owed && now - p.owed.at < OWED_MS ? p.owed.n : 0, add = Math.max(1, Math.ceil(slips / 2));
+      p.owed = { n: Math.min(CORRECT_MAX[mode], was + add), by, at: now };
+      if (charFor(m)) tell(m, "\u{1F916} Your bonded mate " + unitName(d.unit) + " faulted in its inspection, so you owe " + add + " stroke" + (add === 1 ? "" : "s") + " for it too.");
+    }
+    function bondNote(d, key) {
+      const m = bondOf(d.mn), md2 = m && dronesNow().get(m);
+      if (md2 && charFor(m) && hasCompanion(m)) later(() => {
+        if (dronesNow().get(m) === md2) droneSay(m, key, { t: unitName(d.unit) });
+      }, 4e3);
+    }
+    function ddLetCmd(sender, args, R) {
+      const r = rec(sender);
+      if (!r) return R("You need to be on the books for that, sugar. ?apply first!");
+      const v = { none: "none", no: "none", off: "none", nobody: "none", breeders: "breeders", breeder: "breeders", breeding: "breeders", breed: "breeders", any: "any", all: "any", yes: "any", on: "any" }[String(args[0] || "").toLowerCase()];
+      if (!v) return R("\u{1F916} ?drone let drones none|breeders|any: who among the drones on shift may have you while you're on shift too. Now: " + droneUseOf(sender) + (r.droneUse ? "" : " (the default: any for a sex drone, a nugget or free use; nobody for the rest)") + ". Breeders: a breedin' drone with a cock may breed you. Any: that, and a sex drone sees to you when you're worked up.");
+      r.droneUse = v;
+      saveLedger();
+      R("\u{1F916} " + { none: "No drone has you on shift", breeders: "Breedin' drones may breed you on shift", any: "Any drone may have you on shift: breedin' drones breed you, sex drones see to you when you're worked up" }[v] + ". Your limits, breedable and Fertile switches still decide.");
+    }
+    function ddPairCmd(sender, args, R) {
+      const a = (args || []).map(String).filter(Boolean);
+      let t = sender, i = 0;
+      if (a.length >= 2 && !DD_PAIR.includes(a[0].toLowerCase())) {
+        const x = dpFind(a[0]);
+        t = x ? x.mn : resolveTarget(a[0]);
+        i = 1;
+        if (!t) return R("Nobody by that name about, sugar.");
+        if (t !== sender && !canReleaseDrone(sender, t)) return R("\u{1F916} Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can set that drone's pairin'.");
+      }
+      const m = String(a[i] || "").toLowerCase(), r = rec(t, true);
+      if (!r) return R("You need to be on the books for that, sugar. ?apply first!");
+      if (!DD_PAIR.includes(m)) return R("\u{1F916} ?drone pair herd|drones|first|pick: who a breedin' drone with a cock goes after between jobs. Herd: the herd only. Drones: the herd and the drones, whoever's nearest. First: drones first, then the herd. Pick: one unit first whenever it's free (?drone pick <unit>). A bonded mate always comes first. Now: " + dronePairOf(t) + ".");
+      r.dronePair = m;
+      if (m === "pick" && a[i + 1]) {
+        const x = dpFind(a[i + 1]);
+        r.dronePick = x ? x.unit : String(a[i + 1]).replace(/[^0-9]/g, "").slice(0, 4);
+      }
+      saveLedger();
+      R("\u{1F916} " + (t === sender ? "Your" : plainName(t) + "'s") + " pairin': " + {
+        herd: "the herd only",
+        drones: "the herd and the drones, whoever's nearest",
+        first: "drones first, then the herd",
+        pick: "its pick first" + (r.dronePick ? ", " + unitName(r.dronePick) : ", once one's named: ?drone pick <unit>")
+      }[m] + ".");
+    }
+    function ddPickCmd(sender, args, R) {
+      const a = (args || []).map(String).filter(Boolean), r = rec(sender, true);
+      if (!r) return R("You need to be on the books for that, sugar. ?apply first!");
+      if (!a.length || /^(off|none|clear)$/i.test(a[0])) {
+        delete r.dronePick;
+        if (r.dronePair === "pick") r.dronePair = "drones";
+        saveLedger();
+        return R("\u{1F916} No pick. Your pairin's back to the herd and the drones, whoever's nearest.");
+      }
+      const x = dpFind(a.join(" ")), unit = x ? x.unit : a.join("").replace(/[^0-9]/g, "").slice(0, 4);
+      if (!unit) return R("\u{1F916} ?drone pick <unit>: the drone you go after first whenever it's free and lets breedin' drones have it.");
+      r.dronePick = unit;
+      r.dronePair = "pick";
+      saveLedger();
+      R("\u{1F916} Your pick: " + unitName(unit) + (x ? " (" + plainName(x.mn) + ")" : "") + ". Whenever it's free and lets breedin' drones have it, you go to it first.");
+    }
+    function ddBondCmd(sender, args, R) {
+      const a = (args || []).map(String).filter(Boolean), now = Date.now();
+      if (!a.length) {
+        const b = bondOf(sender);
+        return R(b ? "\u{1F916} You're bonded to " + bondLabel(b) + ". ?drone unbond breaks it." : "\u{1F916} ?drone bond <unit>: you and another drone on shift, bonded, if it asks you back within ten minutes. A proprietor, or a keyholder of both: ?drone bond <one> <other>. Bonded drones stand by together, a breedin' or sex drone goes to its mate first, and a fault owed by one is owed by both.");
+      }
+      const me = dronesNow().get(sender);
+      if (a.length >= 2 && (!me || /^#?\d{1,4}$/.test(a[0]) && /^#?\d{1,4}$/.test(a[1]))) {
+        const x = dpFind(a[0]), y = dpFind(a.slice(1).join(" "));
+        if (!x || !y || x === y) return R("\u{1F916} Two drones on shift, sugar: ?drone bond <one> <other> (unit numbers or names).");
+        if (!(canReleaseDrone(sender, x.mn) && canReleaseDrone(sender, y.mn))) return R("\u{1F916} Only a proprietor, or a keyholder of both, can bond two drones.");
+        bondSet(x.mn, y.mn, sender);
+        return R("\u{1F916} " + droneLabel(x) + " and " + droneLabel(y) + " are bonded.");
+      }
+      if (!me) return R("\u{1F916} You have to be on shift to ask another drone, sugar. A keyholder of two drones: ?drone bond <one> <other>.");
+      const t = dpFind(a.join(" "));
+      if (!t || t === me) return R("\u{1F916} That's not another drone on shift, sugar. ?drones shows who is.");
+      if (bondOf(sender) === t.mn) return R("\u{1F916} You're already bonded to " + droneLabel(t) + ".");
+      const asks = state.droneBondAsks || (state.droneBondAsks = /* @__PURE__ */ new Map()), back = asks.get(t.mn);
+      if (back && back.t === sender && now - back.at < DD_BOND_ASK_MS) {
+        asks.delete(t.mn);
+        bondSet(sender, t.mn, 0);
+        return R("\u{1F916} Bonded: you and " + droneLabel(t) + ".");
+      }
+      asks.set(sender, { t: t.mn, at: now });
+      droneSay(sender, "bond.ask", { t: unitName(t.unit) });
+      if (charFor(t.mn)) tell(t.mn, "\u{1F916} " + droneLabel(me) + " asks to bond with you: ?drone bond " + me.unit + " within ten minutes to say yes. Bonded drones stand by together, a breedin' or sex drone goes to its mate first, and a fault owed by one is owed by both.");
+      R("\u{1F916} Asked. " + droneLabel(t) + " has ten minutes to ask you back.");
+    }
+    function ddUnbondCmd(sender, args, R) {
+      const a = (args || []).map(String).filter(Boolean);
+      const t = a.length ? (dpFind(a.join(" ")) || {}).mn || resolveTarget(a.join(" ")) : sender;
+      if (!t || !bondOf(t)) return R("\u{1F916} " + (t === sender ? "You're not bonded to anybody, sugar." : "They're not bonded to anybody, sugar."));
+      const b = bondOf(t);
+      if (t !== sender && b !== sender && !canReleaseDrone(sender, t) && !canReleaseDrone(sender, b)) return R("\u{1F916} Only the pair themselves, a proprietor, or one of their keyholders can break a bond.");
+      bondBreak(t, "asked", sender);
+      R("\u{1F916} " + plainName(t) + " and " + plainName(b) + " aren't bonded any more.");
+    }
+    function ddStudCmd(sender, args, R) {
+      const S = ddStudOf(), pairs = Object.entries(S.pairs || {}), who = (args || []).length ? (dpFind(args.join(" ")) || {}).mn || resolveTarget(args.join(" ")) : 0;
+      if (!pairs.length && !(S.litters || []).length) return R("\u{1F916} The drones' stud book is empty so far. A breedin' drone with a cock fills it: every drone it breeds on shift goes in by unit.");
+      const unitOf = (mn) => {
+        const p = dpOf(mn);
+        return p && p.unit ? unitName(p.unit) : "#" + mn;
+      };
+      const rows = pairs.map(([k, n]) => {
+        const [s, t] = k.split(">").map(Number);
+        return { s, t, n };
+      }).filter((x) => !who || x.s === who || x.t === who).sort((a, b) => b.n - a.n).slice(0, 12);
+      const lit = (S.litters || []).filter((l) => !who || l.dam === who || (l.sires || []).includes(who)).slice(-5);
+      R("\u{1F916} The drones' stud book" + (who ? ", " + plainName(who) : "") + ":" + (rows.length ? "\n" + rows.map((x) => "  \u2022 " + unitOf(x.s) + " (" + plainName(x.s) + ") bred " + unitOf(x.t) + " (" + plainName(x.t) + "): " + x.n + " time" + (x.n === 1 ? "" : "s")).join("\n") : " nothin' by that name.") + (lit.length ? "\nLitters by number: " + lit.map((l) => plainName(l.dam) + ": " + l.serials.slice(0, 6).join(", ") + (l.serials.length > 6 ? ", \u2026" : "")).join("; ") : ""));
+    }
+    if (W.__FARMHAND_TEST__) W.__dpairs = {
+      droneUseOf,
+      droneUseOk,
+      dronePairOf,
+      bondOf,
+      ddFree,
+      ddHole,
+      ddTargets,
+      ddPick,
+      ddBreedBegin,
+      ddBred,
+      ddLitter,
+      ddReliefStart,
+      ddRelease,
+      bondSet,
+      bondBreak,
+      bondShareOwed,
+      ddLetCmd,
+      ddPairCmd,
+      ddPickCmd,
+      ddBondCmd,
+      ddUnbondCmd,
+      ddStudCmd,
+      ddStudOf
+    };
     const TEXT = {};
     TEXT.help = `\u{1F33E} THE FARM OFFICE \xB7 B&B FARM \u{1F33E}
 Well hey there, %name%! I'm the gal behind the desk. \u{1F495}
@@ -79257,7 +81335,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               warn("lesson heard:", e);
             }
             if (!hasUseTag(String(data.Content || ""))) try {
-              dpHeard(data.Sender, String(data.Content || ""));
+              dpHeard(data.Sender, String(data.Content || ""), data.Type);
             } catch (e) {
               warn("drone heard:", e);
             }

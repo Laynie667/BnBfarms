@@ -18,9 +18,10 @@
    made stays made.
 
    PROTOCOLS, 0 to 100 each, sunk the same way as an animal's cues (by hand, then habit, then second nature, which needs
-   ?hypno on and conditioning tier 1). Every drone has the six core ones (shared by every kind it works as); each kind adds
+   ?hypno on and conditioning tier 1). Every drone has the core ones (shared by every kind it works as); each kind adds
    its own, and a beg:
-     core      Designation, Attention, Report, Standby, Speech, Gratitude
+     core      Designation, Attention, Report, Standby, Speech, Gratitude, and (Dec 9, routines batch 2) Acknowledge,
+               Kneel (not a nugget) and Count
      chores    Fetch, Request a task
      pony      Drill, Inspect, Correct, Request a pupil
      kennel    Click, Reward, Correct, Request a pupil
@@ -81,7 +82,7 @@ export function unitCalled(text, unit) {
 }
 const BACK = /^Back/, LOW = /Kneel|AllFours|Hogtied/;
 export const attentionPose = (pose) => { const p = (Array.isArray(pose) ? pose : []).map(String); return p.some((x) => BACK.test(x)) && !p.some((x) => LOW.test(x)); };
-const kneels = (pose) => (Array.isArray(pose) ? pose : []).some((x) => LOW.test(String(x)));
+export const kneels = (pose) => (Array.isArray(pose) ? pose : []).some((x) => LOW.test(String(x)));
 
 // ── the protocols ──
 // check: say (words, and need, both in it), pose (Attention: the game's pose, or said), still (no movin', no talkin'),
@@ -94,7 +95,31 @@ export const CORE = [
   P("standby", "Standby", "still", null, "standby: freeze. Don't move and don't say a word for 15 seconds"),
   P("speech", "Speech", "speech", null, "state your function. Say \"this unit\", never I, me or my"),
   P("gratitude", "Gratitude", "say", /\b(thank\w*|grateful|gratitude)\b/i, "thank your inspector, in protocol: \"This unit thanks you.\"", { need: /\bthis unit\b/i }),
+  // (Dec 9, drone routines batch 2: three more for every drone. Acknowledge and Kneel get used in the day's orders too,
+  // "Unit 04, kneel", bot 11j-drone-routines.js; Count in every correction. A nugget has no knees to put anywhere.)
+  P("acknowledge", "Acknowledge", "say", /\b(acknowledg\w*|affirmative|understood|compl(y|ies|ying|iance)|confirm\w*|obey\w*|order received|as ordered)\b/i, "acknowledge the order, in protocol: \"This unit acknowledges.\"", { need: /\bunit\b/i }),
+  P("kneel", "Kneel", "kneel", /\b(kneel\w*|knelt|knees)\b/i, "kneel: the game's pose, or say it in an emote", { not: ["nugget"] }),
+  P("count", "Count", "count", null, "count out loud from one to five, in protocol: \"One. Two. Three. Four. Five. This unit has counted.\""),
 ];
+// the three every drone got on Dec 9: a drone that already had the first six starts these at half what those average
+// (what it's learned carries over a little; it doesn't start from nothin', and it doesn't get them for free)
+export const OLD_CORE = ["designation", "attention", "report", "standby", "speech", "gratitude"];
+export const NEW_CORE = ["acknowledge", "kneel", "count"];
+export function seedNewCore(core) {
+  const c = core || {}, had = OLD_CORE.filter((id) => c[id]);
+  if (!had.length || NEW_CORE.every((id) => c[id])) return false;
+  const avg = had.reduce((a, id) => a + (Number(c[id].v) || 0), 0) / OLD_CORE.length;
+  for (const id of NEW_CORE) if (!c[id]) c[id] = { v: Math.round(avg * 5) / 10, at: Date.now() };
+  return true;
+}
+// countin' out loud: one to n, in order, words or numbers ("One. Two. Three." "1, 2, 3")
+const NUM_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+export function countsTo(text, n) {
+  const toks = String(text || "").toLowerCase().match(/\b(\d{1,2}|zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/g) || [];
+  let want = 1;
+  for (const w of toks) { const v = /^\d+$/.test(w) ? Number(w) : NUM_WORDS.indexOf(w); if (v === want && ++want > n) return true; }
+  return false;
+}
 export const KIND_PROTOCOLS = {
   labour: [
     P("fetch", "Fetch", "say", /\b(fetch\w*|brings?|retriev\w*|carr(y|ies)|haul\w*)\b/i, "show you're ready to fetch and carry, in protocol", { need: /\bunit\b/i }),
@@ -134,13 +159,14 @@ export const KIND_PROTOCOLS = {
   ],
 };
 export const KINDS = Object.keys(KIND_PROTOCOLS);
-export const protocolsFor = (kind) => CORE.concat(KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour);
+export const protocolsFor = (kind) => CORE.filter((p) => !(p.not && p.not.includes(kind))).concat(KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour);
 export const protocolOf = (kind, id) => protocolsFor(kind).find((p) => p.id === id) || null;
 export const isCore = (id) => CORE.some((p) => p.id === id);
 // an inspection's order: who it is, how it stands, what it's doin', then its kind's own, its beg, then thanks
 export function inspectOrder(kind) {
   const own = KIND_PROTOCOLS[kind] || KIND_PROTOCOLS.labour;
-  return ["designation", "attention", "report", "standby", "speech"].concat(own.filter((p) => !p.beg).map((p) => p.id), own.filter((p) => p.beg).map((p) => p.id), ["gratitude"]);
+  const core = ["designation", "attention", "report", "standby", "speech", "acknowledge", "kneel", "count"].filter((id) => protocolOf(kind, id));
+  return core.concat(own.filter((p) => !p.beg).map((p) => p.id), own.filter((p) => p.beg).map((p) => p.id), ["gratitude"]);
 }
 // whether what they said (or how they're standin') does this protocol. o: { unit, pose, rank }
 export function heard(proto, text, o) {
@@ -149,7 +175,8 @@ export function heard(proto, text, o) {
   if (proto.check === "speech") return speechOk(t);
   if (proto.check === "still") return false;   // (stillness is watched, not said)
   if (proto.check === "pose" && attentionPose(x.pose)) return true;
-  if (proto.check === "present" && kneels(x.pose) && t === "") return true;
+  if ((proto.check === "present" || proto.check === "kneel") && kneels(x.pose) && t === "") return true;
+  if (proto.check === "count") return countsTo(t, 5) && (!proto.need || proto.need.test(t));
   if (!t) return false;
   if (proto.unit && !unitCalled(t, x.unit)) return false;
   if (proto.words && !proto.words.test(t)) return false;
@@ -241,6 +268,27 @@ export const PATH_LINES = {
     "%n stops. Whatever %n was a moment ago goes quiet behind the eyes. \"%u.\" Hands behind the back. Nothin' else. It waits.",
     "The number lands and there's nobody left to answer it but the unit. \"%u. Empty. Awaiting use.\"",
     "%n folds into attention like a coat put back on its hook. \"This unit is %u.\" The voice is smooth, polite, and completely empty.",
+  ],
+  // (Dec 9, routines batch 2, bot 11j-drone-routines.js) the board: the Unit of the shift, %c its tally
+  board: [
+    "The farm girl chalks a gold star on the drone board, next to %u. Unit of the shift: %n, %f, %c. Nobody asks %n if it's proud. It is.",
+    "\"Unit of the shift!\" The farm girl taps the board with her chalk. %u, %n's number, sits at the top of it: %c.",
+    "A little brass star gets pinned to %n's uniform, over the unit number. %u: Unit of the shift. %c, and not a fault worth mentionin'.",
+    "The board gets wiped and written fresh, and %u goes back up at the top of it. %n has been the farm's best %f for two hours runnin': %c.",
+    "The farm girl reads off the board to nobody in particular. \"Unit of the shift, %u.\" %n's visor glows a little brighter at it. %c.",
+  ],
+  // the out-of-order sign goes up (a keyholder's, or three reboots in half an hour); %t who hung it
+  ooo: [
+    "A hand-lettered sign goes round %n's neck, hung there by %t: OUT OF ORDER. Everythin' in %u goes quiet at once.",
+    "A cardboard sign on a bit of twine goes over %n's head. OUT OF ORDER, it says, in %t's hand. %u doesn't argue. It can't.",
+    "A sign gets taped across the front of %n's uniform by %t: OUT OF ORDER, DO NOT USE. %u goes still under it.",
+    "OUT OF ORDER. The sign hangs crooked against %n's chest, and %u wears it like a broken vendin' machine.",
+  ],
+  // a litter written into the stud book by number (%n the dam, %u the drone that sired it, %c the serial numbers)
+  litter: [
+    "The farm girl writes it into the stud book in pencil: dam, %n; sire, %u, on shift. The young don't get names, just numbers: %c.",
+    "Sired on shift by %u. The stud book takes %n's litter down by serial number, not by name: %c.",
+    "\"Sire: %u. Drone stock.\" The farm girl stamps each one into the book by number for %n: %c. Names are for stock that was bred on purpose.",
   ],
 };
 // (Dec 9: the farm remembers what it said lately, like the drones do: shared/drone.js freshPick. A test's own rnd picks

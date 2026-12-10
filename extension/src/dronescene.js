@@ -129,6 +129,8 @@ function css() {
     "#fhc-drone-scene .vig{transition:opacity 4s}" +
     "#fhc-drone-scene .mates>button{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;pointer-events:auto;border-radius:10px}" +
     "#fhc-drone-scene .mates>button:hover{outline:1px solid var(--trim,#fff);background:rgba(255,255,255,.04)}" +
+    "#fhc-drone-scene .mates>button.sync{width:auto;height:auto;font:13px " + MONO + ";color:#ddd;background:rgba(10,10,14,.75);border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:1px 6px}" +
+    "#fhc-drone-scene .mates>button.sync:hover{color:#fff;border-color:var(--trim,#fff)}" +
     "#fhc-drone-scene .peek{left:auto;top:auto;right:10px;bottom:10px;width:auto;height:auto;pointer-events:auto;cursor:pointer;font:12px " + MONO + ";background:rgba(10,10,14,.75);color:#ddd;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:3px 8px}" +
     "@keyframes fhcDroneBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.006)}}";
   d.head.appendChild(s);
@@ -310,9 +312,12 @@ function drawMates(g, x) {
     const halo = g.createRadialGradient(cx, MATE_FEET - 8, 4, cx, MATE_FEET - 8, 95); halo.addColorStop(0, rgba(T.trim, 0.35)); halo.addColorStop(1, rgba(T.trim, 0));
     g.fillStyle = halo; g.fillRect(cx - 100, MATE_FEET - 70, 200, 90);
     g.save(); g.globalAlpha = 0.9; try { g.drawImage(src, R.sx, R.sy, R.sw, R.sh, bx, by, ww, hh); } catch (e) { /* not drawn yet */ } g.restore();
-    const label = unitName(m.unit).toUpperCase() + " · " + T.label.replace(/ drone$/i, "").toUpperCase();
+    const synced = !!(x.rt && x.rt.sync && x.rt.sync.with === m.mn);
+    const label = (m.bond ? "♥ " : "") + unitName(m.unit).toUpperCase() + " · " + T.label.replace(/ drone$/i, "").toUpperCase();
     spaced(g, label, cx, by + 4, "600 " + fitPx(g, label, 13, 1.5, 190) + "px " + HUD, T.trim, 0.9, 1.5, "center", 6 * S.s);
-    hits.push({ mn: m.mn, x: bx, y: by - 12, w: ww, h: hh + 12, label, name: String(m.C.Nickname || m.C.Name || "") });
+    if (synced) spaced(g, "SYNCED", cx, by + 24, "700 12px " + HUD, T.eyes, 0.9, 3, "center", 6 * S.s);
+    else if (m.bond) spaced(g, "BONDED", cx, by + 24, "600 11px " + HUD, T.trim, 0.6, 3, "center");
+    hits.push({ mn: m.mn, unit: m.unit, x: bx, y: by - 12, w: ww, h: hh + 12, label, name: String(m.C.Nickname || m.C.Name || ""), sync: !synced && m.kind !== "nugget" && x.type !== "nugget" });
   });
   mateButtons(hits);
 }
@@ -322,7 +327,7 @@ function mateButtons(hits) {
   let box = S.el.querySelector(".mates");
   if (!box) { box = W.document.createElement("div"); box.className = "mates"; S.el.insertBefore(box, S.el.querySelector(".peek")); }
   const k = S.s / Math.min(2, W.devicePixelRatio || 1);
-  const key = hits.map((h) => h.mn + "@" + Math.round(h.x * k) + "," + Math.round(h.y * k) + "," + Math.round(h.w * k)).join("|");
+  const key = hits.map((h) => h.mn + "@" + Math.round(h.x * k) + "," + Math.round(h.y * k) + "," + Math.round(h.w * k) + (h.sync ? "s" : "")).join("|");
   if (key === S.mateKey) return;
   S.mateKey = key; box.textContent = "";
   for (const h of hits) {
@@ -331,6 +336,14 @@ function mateButtons(hits) {
     Object.assign(b.style, { left: Math.round(h.x * k) + "px", top: Math.round(h.y * k) + "px", width: Math.round(h.w * k) + "px", height: Math.round(h.h * k) + "px" });
     b.addEventListener("click", (e) => { e.stopPropagation(); openMate(h.mn); });
     box.appendChild(b);
+    // (routines batch 2) ⇄: ask it to sync, five minutes side by side and in step (the farm asks it back if it's at the keyboard)
+    if (h.sync && ctx && ctx.send) {
+      const s = W.document.createElement("button"); s.type = "button"; s.className = "sync"; s.textContent = "⇄"; s.dataset.unit = String(h.unit);
+      s.title = "Sync with " + unitName(h.unit) + ": five minutes side by side and in step. If it's at the keyboard, it has to ask you back.";
+      Object.assign(s.style, { left: Math.round((h.x + h.w) * k - 6) + "px", top: Math.round(h.y * k - 4) + "px" });
+      s.addEventListener("click", (e) => { e.stopPropagation(); try { ctx.send("drone sync " + h.unit); } catch (err) { /* fine */ } });
+      box.appendChild(s);
+    }
   }
 }
 // the game's own: the same as clickin' them in the room (the screen steps aside while that's open, sceneSync)
@@ -366,6 +379,43 @@ function drawFx(x, t, standby) {
     const w = words[i], long = w.length > 12;
     if (d > 0 || i % 2 === 0) spaced(g, w, CX, 545, "700 " + (long ? 42 : 70) + "px " + HUD, mix(T.trim, "#ffffff", 0.55), a, long ? 4 : 10, "center", 26 * s);
   }
+  // (routines batch 2) rebootin', out of order, an order to do, plugged in at the charger
+  const rt = x.rt || {};
+  if (rt.mode === "reboot") {
+    g.fillStyle = "rgba(0,0,0,0.82)"; g.fillRect(0, 0, V, VH);
+    g.fillStyle = rgba(T.eyes, 0.04); for (let y = 0; y < VH; y += 5) g.fillRect(0, y, V, 2);
+    spaced(g, "REBOOTING", CX, 470, "700 " + (V < 800 ? 58 : 78) + "px " + HUD, "#ffffff", 0.9, 14, "center", 22 * s);
+    const bw = Math.min(520, V - 120), bx = CX - bw / 2;
+    g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = 2; g.strokeRect(bx, 510, bw, 22);
+    g.fillStyle = "rgba(255,255,255,0.85)"; g.fillRect(bx + 4, 514, (bw - 8) * (rt.frac || 0), 14);
+    spaced(g, "PROTOCOL FAULT · FIRST PERSON PURGED · " + Math.max(0, Math.ceil((rt.left || 0) / 1000)) + "s", CX, 566, "600 14px " + MONO, "#dddddd", 0.75, 2, "center");
+    return;
+  }
+  if (rt.mode === "ooo") {
+    g.fillStyle = "rgba(20,12,0,0.78)"; g.fillRect(0, 0, V, VH);
+    const sw = Math.min(560, V - 80), sx = CX - sw / 2;
+    g.fillStyle = "rgba(240,180,40,0.92)"; g.fillRect(sx, 400, sw, 150);
+    g.fillStyle = "rgba(20,12,0,0.95)"; for (let i = 0; i < sw; i += 40) { g.beginPath(); g.moveTo(sx + i, 400); g.lineTo(sx + i + 20, 400); g.lineTo(sx + i, 420); g.closePath(); g.fill(); }
+    spaced(g, "OUT OF ORDER", CX, 490, "800 " + (V < 800 ? 44 : 58) + "px " + HUD, "#1a1000", 0.95, 6, "center");
+    spaced(g, "PLEASE DO NOT USE", CX, 530, "700 16px " + MONO, "#1a1000", 0.85, 4, "center");
+    const mins = Math.max(1, Math.ceil((rt.left || 0) / 60000));
+    spaced(g, (rt.by ? "SIGN HUNG BY " + String(rt.by).toUpperCase() + " · " : "") + mins + " MIN TO REPAIR", CX, 590, "600 14px " + MONO, "#f0b428", 0.8, 2, "center");
+    return;
+  }
+  if (rt.order && !standby) {
+    const o = rt.order, left = Math.max(0, Math.ceil(o.left / 1000));
+    g.fillStyle = "rgba(0,0,0,0.45)"; g.fillRect(0, 380, V, 220);
+    spaced(g, "ORDER", CX, 420, "600 16px " + HUD, T.trim, 0.85, 6, "center");
+    spaced(g, String(o.o).toUpperCase(), CX, 500, "700 " + (V < 800 ? 60 : 80) + "px " + HUD, o.done ? T.trim : T.eyes, 0.95, 16, "center", 24 * s);
+    spaced(g, (o.done ? "EXECUTED · ACKNOWLEDGE" : "COMPLY · " + left + "s") + (o.by ? " · " + String(o.by).toUpperCase() : ""), CX, 548, "600 15px " + MONO, T.trim, 0.8, 2, "center");
+  }
+  if (rt.mode === "charge" && !standby) {
+    const p = Math.max(0, Math.min(100, rt.charge | 0)), w = 220, bx = CX - w / 2, by2 = 760;
+    g.strokeStyle = rgba(T.trim, 0.8); g.lineWidth = 3; g.strokeRect(bx, by2, w, 44); g.fillStyle = rgba(T.trim, 0.8); g.fillRect(bx + w, by2 + 13, 8, 18);
+    const pulse = 0.55 + 0.3 * Math.sin(Date.now() / 1000 * Math.PI);
+    g.fillStyle = rgba(T.trim, pulse); g.fillRect(bx + 5, by2 + 5, (w - 10) * p / 100, 34);
+    spaced(g, "CHARGING · " + p + "%", CX, by2 - 14, "700 16px " + HUD, T.trim, 0.9, 4, "center", 8 * s);
+  }
   // STANDBY: the screen dips (a soft wobble as it goes, never a strobe), the scene stops dead, the word holds
   if (standby) {
     const left = (S.standbyUntil - Date.now()) / STANDBY_MS, env = Math.max(0, Math.min(1, (1 - left) * 6, left * 3));
@@ -389,6 +439,10 @@ function drawHud(x, t, standby) {
   spaced(g, "B&B FARM · DRONE PROGRAM", 36, 70, "600 13px " + HUD, T.trim, 0.75, 3);
   spaced(g, unitName(x.unit).toUpperCase() + " · " + T.label.toUpperCase(), 36, 104, "700 " + (V < 800 ? 22 : 28) + "px " + HUD, mix(T.trim, "#ffffff", 0.35), 0.95, 2, "left", 12 * s);
   if (x.rankName) spaced(g, String(x.rankName).toUpperCase(), 36, 128, "600 13px " + HUD, T.eyes, 0.8, 3);
+  const rt = x.rt || {};
+  let ty = 150;
+  if (rt.star) { spaced(g, "★ UNIT OF THE SHIFT", 36, ty, "700 13px " + HUD, "#f2c84b", 0.95, 3, "left", 8 * s); ty += 20; }
+  if (rt.sync) spaced(g, "⇄ SYNCED · " + unitName(rt.sync.unit).toUpperCase() + (rt.sync.lead ? " · LEAD" : " · FOLLOW"), 36, ty, "600 13px " + HUD, T.eyes, 0.9, 3);
   const right = V - 36;
   spaced(g, standby ? "USER: STANDBY" : userWord(d), right, 70, "600 14px " + HUD, T.eyes, 0.85, 3, "right", 8 * s);
   const sh = Math.max(0, Math.floor((Date.now() - (x.since || Date.now())) / 1000)), hh = String(Math.floor(sh / 3600)).padStart(2, "0"), mm = String(Math.floor(sh / 60) % 60).padStart(2, "0"), ss = String(sh % 60).padStart(2, "0");
@@ -396,12 +450,17 @@ function drawHud(x, t, standby) {
   spaced(g, "DEPTH", right - 112, 118, "600 13px " + HUD, T.trim, 0.7, 2, "right");
   const lit = d + 1 + ((x.rank | 0) >= 5 ? 1 : 0);
   for (let i = 0; i < 5; i++) { g.fillStyle = rgba(T.trim, i < lit ? 0.8 : 0.18); g.fillRect(right - 96 + i * 20, 107, 14, 12); }
+  // its battery (routines batch 2): red at 20 and under, a bolt on the charger
+  const pw = Math.max(0, Math.min(100, rt.charge == null ? 100 : rt.charge | 0)), low = pw <= 20;
+  spaced(g, "POWER" + (rt.charging ? " ⚡" : ""), right - 112, 144, "600 13px " + HUD, low ? "#ff5a4a" : T.trim, 0.7, 2, "right");
+  g.strokeStyle = rgba(low ? "#ff5a4a" : T.trim, 0.7); g.lineWidth = 1.5; g.strokeRect(right - 96, 133, 94, 12); g.fillStyle = rgba(low ? "#ff5a4a" : T.trim, 0.75); g.fillRect(right - 94, 135, 90 * pw / 100, 8);
   // the left: its protocols, as the farm has them (or loadin', till the farm says)
   const fp = farmS().dronePath, own = fp && fp.kind === x.type && Array.isArray(fp.protos) ? fp.protos : null;
   const list = own || protocolsFor(x.type).map((p) => ({ say: p.say, v: null, id: p.id }));
-  let y = 190; spaced(g, "PROTOCOLS", 36, y, "700 14px " + HUD, T.trim, 0.85, 3); y += 10;
-  for (const p of list.slice(0, 12)) {   // (ten at most for any kind, Dec 9)
-    y += 30;
+  let y = 190 + (rt.star && rt.sync ? 14 : 0); spaced(g, "PROTOCOLS", 36, y, "700 14px " + HUD, T.trim, 0.85, 3); y += 10;
+  const step = list.length > 11 ? 26 : 30;
+  for (const p of list.slice(0, 14)) {   // (thirteen at most for any kind since routines batch 2: acknowledge, kneel, count)
+    y += step;
     const v = p.v == null ? Math.min(79, 22 + d * 17 + ((p.say.length * 7) % 13)) : Math.max(0, Math.min(100, p.v | 0));
     const done = v >= 80, hot = standby && /standby/i.test(p.say);
     const name = "▸ " + String(p.say).toUpperCase();

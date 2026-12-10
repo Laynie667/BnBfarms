@@ -158,7 +158,11 @@ const beat=async(mn)=>{ const d=D().get(mn); if (d.job) d.job.next=0; await tick
   ok(keys(k,900).includes('breed.done') && ((P(910).totals||{}).received||0)>recvBefore, 'and breeds her, through the farm\'s own breedin\': her tally goes up');
   // she isn't breedable any more: it's refused
   L().people[910].breedable=false; WK.workSeen().clear(); unled(); free(900); hold(); free(900);
+  L().people[900].dronePair='herd';   // (its pairin' on the herd only: the drones it may breed are drones-pairs-bot.test.cjs)
   ok(!WK.breedStart(br()), 'not breedable: the breedin\' drone leaves her be');
+  delete L().people[900].dronePair;
+  ok(WK.breedStart(br()) && br().job && br().job.drone && br().job.t===800 && D().get(800).job && D().get(800).job.kind==='bred', '...its pairin\' left as it is (the herd and the drones): it goes to breed Sexy, a sex drone on shift, instead (routines batch 2)');
+  br().job=null; D().get(800).job=null; W.__st().droneWorkOn && W.__st().droneWorkOn.clear();
 
   // ── 6. ?drones ──
   k=sent.length; free(600); P(600).milk=cap(600)*0.8; WK.workSeen().clear(); hold(); free(600); await tick(); await say(221397,'?drones');

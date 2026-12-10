@@ -141,10 +141,13 @@
   function breedStart(d){
     const sp = rec(d.mn) && prodOf(d.mn);
     if (!sp || !makesSemen(d.mn) || !(sp.semen >= 1) || sp.deniedUntil > Date.now()) return false;
+    const mode = dronePairOf(d.mn);
     const herd = roomFolk().filter(t => { if (!workFree(t, d) || seenLately("breed", t) || !droneLet(t, "breed")) return false;
       const r = rec(t), p = r && prodOf(t); return !!(p && r.breedable && !limitBlocks(t) && hasVulva(t) && inHeat(p)); });
-    if (!herd.length) return false;
-    const t = byNear(d, herd)[0], b = spotBeside(t); if (!b) return false;
+    const drones = mode === "herd" ? [] : ddTargets(d, Date.now());   // (drones that let breedin' drones have them, 11k-drone-pairs.js)
+    const pick = ddPick(d, herd, drones, mode); if (!pick) return false;
+    if (pick.drone) return ddBreedBegin(d, pick.drone);
+    const t = pick.t, b = spotBeside(t); if (!b) return false;
     tell(t, "🤖 "+droneUnitName(d.unit)+" has caught your scent, sugar, and it's comin' to breed you: you said the drones may. ?drone let breed off stops it.");
     return workBegin(d, { kind: "breed", t, n: 3 }, "breed.go", b, "to breed "+plainName(t));
   }
@@ -154,17 +157,17 @@
     const now = Date.now();
     d.job = Object.assign({ step: "fetch", at: now, leg: now, i: 0, got: 0 }, j);
     workTaken().set(j.t, d.mn);
-    droneBusy(d.mn, true); workSay(d, line, { t: plainName(j.t) });
+    droneBusy(d.mn, true); workSay(d, line, { t: j.tn || plainName(j.t) });
     lead(d.mn, pt, false, why);
     return true;
   }
   function workStep(d){
-    const j = d.job, now = Date.now(), t = j.t, tn = plainName(t);
+    const j = d.job, now = Date.now(), t = j.t, tn = j.tn || plainName(t);   // (another drone: its unit, 11k-drone-pairs.js)
     if (j.kind === "selfmilk") return selfMilkStep(d, j, now);
     // walkin' over
     if (j.step === "fetch"){
       if (!charFor(t) || !onMap(t) || now - j.at > WORK_FETCH_MS){ droneEndJob(d); return; }
-      if (droneDist(posOf(d.mn), posOf(t)) <= (j.cased ? 2 : 1)){   // (a nugget on display: they come to it)
+      if (droneDist(posOf(d.mn), posOf(t)) <= (j.cased || j.tCased ? 2 : 1)){   // (a nugget on display: they come to it, or it's gone to)
         j.step = "work"; j.next = now + 5000;
         if (j.kind === "milk"){
           workSay(d, "milk.start", { t: tn });
@@ -174,16 +177,16 @@
         } else if (j.kind === "seed"){
           workSay(d, "seed.start", { t: tn }); arouse(t, 15, 95);
           tell(t, "🧪 "+droneUnitName(d.unit)+" has its hand on your cock, sugar, and a jar under it. Stand still and it'll milk you dry for the farm; walk off and it stops. ?drone let milk off if you'd rather it didn't, or ?milkable seed off.");
-        } else if (j.kind === "serve"){ workSay(d, "use.start", { t: tn }); arouse(t, 10, 100); }
-        else if (j.kind === "breed"){ workSay(d, "breed.mount", { t: tn }); arouse(t, 15, 95); arouse(d.mn, 15, 95); }
+        } else if (j.kind === "serve"){ workSay(d, j.relief ? "relief.start" : "use.start", { t: tn }); arouse(t, 10, 100); if (j.relief) ddOn(d, j, "taken"); }
+        else if (j.kind === "breed"){ workSay(d, j.drone ? (j.tCased ? "dd.case.mount" : "dd.mount") : "breed.mount", { t: tn }); arouse(t, 15, 95); arouse(d.mn, 15, 95); if (j.drone) ddOn(d, j, "taken"); }
         return;
       }
-      if (!j.cased && now - j.leg > 25000){ j.leg = now; const b = spotBeside(t); if (b) lead(d.mn, b, false, "after "+tn); }   // (they moved: after them)
+      if (!j.cased && !j.tCased && now - j.leg > 25000){ j.leg = now; const b = spotBeside(t); if (b) lead(d.mn, b, false, "after "+tn); }   // (they moved: after them)
       return;
     }
     // at it: they walked off, it stops
     if (!charFor(t) || !onMap(t) || droneDist(posOf(d.mn), posOf(t)) > 2){
-      workSay(d, ({ milk: "milk.lost", seed: "seed.lost", serve: "use.lost", breed: "breed.lost" })[j.kind], { t: tn });
+      workSay(d, j.drone ? (j.kind === "breed" ? "dd.lost" : "relief.lost") : ({ milk: "milk.lost", seed: "seed.lost", serve: "use.lost", breed: "breed.lost" })[j.kind], { t: tn });
       if (j.kind === "milk" && j.got >= 1) tell(t, "🥛 "+droneUnitName(d.unit)+" got "+ml(j.got)+" out of you before you walked off, sugar.");
       markSeen(j.kind, t); droneEndJob(d); return;
     }
@@ -221,7 +224,8 @@
       j.i++;
       if (j.i < j.n){ workSay(d, j.hole ? HOLE_LINE[j.hole] : "use.lick", { t: tn }); arouse(t, 20, 95); arouse(d.mn, 10, 90); return; }
       const tp = rec(t) && prodOf(t), denied = quietNow(t) || !!(tp && tp.deniedUntil > now);
-      if (denied) workSay(d, "use.denied", { t: tn });
+      if (j.relief) ddOn(d, j, denied ? "left" : "filled", 5000);   // (the drone it saw to says its piece, 11k-drone-pairs.js)
+      if (denied) workSay(d, j.relief ? "relief.denied" : "use.denied", { t: tn });
       else if (!j.asked && j.hole && makesSemen(t) && seedMilkable(t) && tp && tp.semen >= 1){
         // (it came to a stud unasked: it pulls off and catches the load in a jar for the farm, step 4)
         const pent = !!tp.pentUp, got = drainSemen(t, pent ? tp.semen : Math.max(tp.semen * CFG.PROD.LOAD_SHARE, Math.min(tp.semen, CFG.PROD.MIN_LOAD)));
@@ -231,21 +235,21 @@
         if (k){ workSay(d, "use.bottle", { t: tn, m: ml(got), k }); tell(t, "🧪 "+droneUnitName(d.unit)+" caught your load in a jar for the farm, sugar: "+ml(got)+", jar #"+k+"."); saveLedger(); }
         else workSay(d, "use.finish", { t: tn });
       } else {
-        workSay(d, "use.finish", { t: tn }); arouse(t, 100, 100);
+        workSay(d, j.relief ? "relief.done" : "use.finish", { t: tn }); arouse(t, 100, 100);
         if (j.hole && makesSemen(t)) try { cumInto(t, d.mn, [j.hole], (m) => log("Drone service, "+plainName(t)+" → "+plainName(d.mn)+": "+m), true); if (d.type === "nugget") nuggetFilled(d.mn); } catch(e){ warn("drone service load:", e); }
       }
-      const doneKey = j.cased ? "case.use.done" : "use.done";
-      later(() => workSay(d, doneKey, { t: tn }), 6000);
-      markSeen("serve", t); droneEndJob(d); return;
+      const doneKey = j.relief ? "" : j.cased ? "case.use.done" : "use.done";
+      if (doneKey) later(() => workSay(d, doneKey, { t: tn }), 6000);
+      markSeen(j.relief ? "relief" : "serve", t); droneEndJob(d); return;
     }
     if (j.kind === "breed"){
       j.i++;
-      if (j.i < j.n){ workSay(d, "breed.beat", { t: tn }); arouse(t, 15, 95); arouse(d.mn, 15, 95); return; }
+      if (j.i < j.n){ workSay(d, j.drone ? (j.tCased ? "dd.case.beat" : "dd.beat") : "breed.beat", { t: tn }); arouse(t, 15, 95); arouse(d.mn, 15, 95); if (j.drone && j.i === 1) ddOn(d, j, "bred"); return; }
       let bred = false;
-      try { okBreed(d.mn, t); bred = !!cumInto(d.mn, t, ["vulva"], (m) => log("Drone breedin', "+plainName(d.mn)+" → "+plainName(t)+": "+m), true); } catch(e){ warn("drone breed:", e); }
-      if (bred){ workSay(d, "breed.done", { t: tn }); arouse(d.mn, 100, 100); arouse(t, 25, 100); }
-      else workSay(d, "breed.refused", { t: tn });
-      markSeen("breed", t); droneEndJob(d);
+      try { okBreed(d.mn, t); bred = !!cumInto(d.mn, t, [j.hole || "vulva"], (m) => log("Drone breedin', "+plainName(d.mn)+" → "+plainName(t)+": "+m), true); } catch(e){ warn("drone breed:", e); }
+      if (bred){ workSay(d, j.drone ? (j.tCased ? "dd.case.done" : "dd.done") : "breed.done", { t: tn }); arouse(d.mn, 100, 100); arouse(t, 25, 100); try { ddBred(d, j); } catch(e){ warn("drone stud book:", e); } }
+      else workSay(d, j.drone ? "dd.refused" : "breed.refused", { t: tn });
+      markSeen(j.drone ? "dbreed" : "breed", t); droneEndJob(d);
     }
   }
   // milkin' itself, at its post, where the whole room can see
@@ -278,7 +282,7 @@
     if (now < (d.workScan || 0)) return false;
     d.workScan = now + WORK_SCAN_MS;
     if (d.type === "milking") return milkStart(d) || selfMilkStart(d);
-    if (d.type === "sex") return serveStart(d);
+    if (d.type === "sex") return serveStart(d) || ddReliefStart(d);   // (nobody in the herd: a needy drone, 11k-drone-pairs.js)
     if (d.type === "breeding") return breedStart(d);
     return false;
   }
@@ -296,8 +300,11 @@
     workSeen().set("beg:" + d.mn + ":" + t, now);
     workSay(d, d.type === "sex" ? "use.offer" : free ? "free.offer" : "breed.beg", { t: plainName(t) });
   }
-  function workEnded(j){ if (j && j.t && workTaken().get(j.t) !== undefined) workTaken().delete(j.t); }
-  const WORK_WORDS = { milk: (j) => "milkin' "+plainName(j.t), seed: (j) => "milkin' "+plainName(j.t)+"'s cock into a jar", selfmilk: () => "milkin' itself", serve: (j) => "servin' "+plainName(j.t), breed: (j) => "breedin' "+plainName(j.t) };
+  function workEnded(j){
+    if (j && j.t && workTaken().get(j.t) !== undefined) workTaken().delete(j.t);
+    if (j && j.drone) try { ddRelease(j); } catch(e){ warn("drone release:", e); }   // (the drone it had is let go, 11k-drone-pairs.js)
+  }
+  const WORK_WORDS = { milk: (j) => "milkin' "+plainName(j.t), seed: (j) => "milkin' "+plainName(j.t)+"'s cock into a jar", selfmilk: () => "milkin' itself", serve: (j) => (j.relief ? "seein' to " : "servin' ")+(j.tn || plainName(j.t)), breed: (j) => "breedin' "+(j.tn || plainName(j.t)) };
 
   // ?drone let milk|service|breed on|off
   function droneLetCmd(sender, args, R){
@@ -309,6 +316,7 @@
       "  • milk you when you're over 40% full, teats or cock (a cock's load goes in a jar for the farm): "+yn("milk")+" (?drone let milk "+(droneLet(sender, "milk") ? "off" : "on")+")\n"+
       "  • come and service you when you're in heat or worked up: "+yn("service")+" (?drone let service "+(droneLet(sender, "service") ? "off" : "on")+")\n"+
       "  • breed you when you're in heat: "+yn("breed")+" (?drone let breed "+(droneLet(sender, "breed") ? "off" : "on")+")\n"+
+      "  • and while you're on shift yourself, which drones may have you: "+droneUseOf(sender)+" (?drone let drones none|breeders|any)\n"+
       "Your limits and your own switches (milkable, breedable, Fertile) still decide. ?drone call brings a sex drone to you any time.");
     r.droneLet = r.droneLet || {}; r.droneLet[what] = on; saveLedger();
     R("🤖 "+({ milk: "The milkin' drones "+(on ? "may milk you when you're over 40% full" : "will leave you to the stall"),

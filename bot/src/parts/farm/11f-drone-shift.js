@@ -34,6 +34,7 @@
     if (!d.hr) droneHourStart(d);
     d.hr[k] = (d.hr[k] || 0) + (n == null ? 1 : n);
     if (k === "jobs" || k === "uses") try { dpWork(mn, k === "jobs" ? "job" : "use"); } catch(e){ warn("drone path work:", e); }   // toward its rank (11h-drone-path.js)
+    if (k === "jobs" || k === "uses") try { boardAdd(d, k === "jobs" ? "job" : "use", n == null ? 1 : n); } catch(e){ warn("drone board:", e); }   // the day's board (11j-drone-routines.js)
   }
   function droneReport(d){
     const p = rec(d.mn) && prodOf(d.mn), h = d.hr || {};

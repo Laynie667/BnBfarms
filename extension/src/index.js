@@ -671,7 +671,7 @@ function start() {
   try { initTrance({ toBot, toChat, prefs: () => st.panel.prefs, botHere, mod, arouse: (add, cap) => arouse({ add, cap }), lead }); } catch (e) { console.warn("[Farmhand Companion] trance:", e); }
   try { initVisor({ toBot, toChat, prefs: () => st.panel.prefs, botHere, mod }); } catch (e) { console.warn("[Farmhand Companion] visor:", e); }
   // (Dec 8) drone duty (drone.js): clockin' in by button or a keyholder's drone visor, the uniform, the drone's own lines
-  try { initDrone({ toBot, toChat, add: (t) => st.panel.add(t, "notice"), prefs: () => st.panel.prefs, botHere, mod, props: () => (st.panel.s && st.panel.s.props) || [], s: () => st.panel.s || {} }); } catch (e) { console.warn("[Farmhand Companion] drone:", e); }
+  try { initDrone({ toBot, toChat, add: (t) => st.panel.add(t, "notice"), prefs: () => st.panel.prefs, botHere, mod, props: () => (st.panel.s && st.panel.s.props) || [], s: () => st.panel.s || {}, ask: (cmd) => st.panel.ask(cmd) }); } catch (e) { console.warn("[Farmhand Companion] drone:", e); }
   // (Dec 1) trance sounds (hypsound.js), and the player's own colour-blind mode on the trance screens (cbmode.js),
   // looked at again every few seconds so a change in Settings, or another account, shows straight away
   try { initSound({ prefs: () => st.panel.prefs, setPref: (k, v) => st.panel.setPrefNow(k, v) }); } catch (e) { console.warn("[Farmhand Companion] trance sounds:", e); }

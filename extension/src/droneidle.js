@@ -16,16 +16,19 @@
        every 12 minutes a person, never right on top of another line
      • another drone on shift stands beside it: the two of them do somethin' together (the lower member number says it,
        so it's said once)
-   Settings › 🤖 Drone duty › "Ambient heat" switches the heat, the touchin' and the sexy poses off (the talk, the places
-   and the plain poses stay). The safeword ends the shift and all of it. */
+     • its BONDED mate beside it (routines batch 2, ?drone bond): their own closer lines, a bit more often
+     • HEAT SPREADS (routines batch 2): another drone within two squares, desperate (65 or more on its meter): a line, and
+       its own meter creeps up a little too (a little more for its bonded mate). Every 3 to 6 minutes at most
+   Settings › 🤖 Drone duty › "Ambient heat" switches the heat, the touchin', the sexy poses and the spreadin' heat off
+   (the talk, the places and the plain poses stay). The safeword ends the shift and all of it. */
 import { arouse } from "./cues.js";
 
 const W = window;
 export const BEAT_MIN = [2, 4];
-const FOLK_EACH_MS = 12 * 60000, FOLK_GAP_MS = 60000, DUET_MIN = [8, 14], NEAR = 2;
-let api = null, folkSeen = new Map(), duetAt = 0, arrived = "", posed = false;
+const FOLK_EACH_MS = 12 * 60000, FOLK_GAP_MS = 60000, DUET_MIN = [8, 14], BOND_MIN = [5, 9], HEAT_MIN = [3, 6], NEED = 65, NEAR = 2;
+let api = null, folkSeen = new Map(), duetAt = 0, heatAt = 0, arrived = "", posed = false;
 export function initIdle(a) { api = a; }
-export function idleReset(now) { folkSeen = new Map(); duetAt = (now || Date.now()) + 4 * 60000; arrived = ""; }
+export function idleReset(now) { folkSeen = new Map(); duetAt = (now || Date.now()) + 4 * 60000; heatAt = (now || Date.now()) + 2 * 60000; arrived = ""; }
 
 const rnd = (a) => (a[0] + Math.random() * (a[1] - a[0])) * 60000;
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -136,11 +139,27 @@ function folkTick(now, D) {
 function duetTick(now, D) {
   if (now < duetAt || now - api.lastLine() < FOLK_GAP_MS) return false;
   const me = W.Player, at = posOf(me); if (!at) return false;
-  const near = (D.mates || []).find((m) => m.mn > me.MemberNumber && dist(posOf((W.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === m.mn)), at) <= NEAR);
+  const close = (m) => dist(posOf((W.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === m.mn)), at) <= NEAR;
+  // (its bonded mate: either of them says it, theirs is closer; anybody else: the lower member number says it, once)
+  const near = (D.mates || []).find((m) => m.bond && close(m)) || (D.mates || []).find((m) => m.mn > me.MemberNumber && close(m));
   if (!near) return false;
-  duetAt = now + rnd(DUET_MIN);
+  duetAt = now + rnd(near.bond ? BOND_MIN : DUET_MIN);
   // (beside a nugget on display: its glass, its placard; a nugget's own are its own)
-  api.say(D.type !== "nugget" && near.kind === "nugget" ? "duet.case" : "duet", { t: api.unitName(near.unit) });
+  api.say(near.bond && Math.random() < 0.7 ? "duet.bond" : D.type !== "nugget" && near.kind === "nugget" ? "duet.case" : "duet", { t: api.unitName(near.unit) });
+  return true;
+}
+// another drone close by and desperate: it catches (only with "Ambient heat" on; the meter only with "Farm can stir me up")
+export const needOf = (C) => { const A = C && C.ArousalSettings; return A && A.Active !== "Inactive" && A.Active !== "NoMeter" && typeof A.Progress === "number" ? A.Progress : 0; };
+function heatTick(now, D) {
+  if (now < heatAt || !ambientOn() || now - api.lastLine() < FOLK_GAP_MS) return false;
+  const me = W.Player, at = posOf(me); if (!at) return false;
+  const room = W.ChatRoomCharacter || [];
+  const hot = (D.mates || []).map((m) => Object.assign({ C: room.find((c) => c && c.MemberNumber === m.mn) }, m))
+    .filter((m) => m.C && dist(posOf(m.C), at) <= NEAR && needOf(m.C) >= NEED).sort((a, b) => (b.bond ? 1 : 0) - (a.bond ? 1 : 0))[0];
+  if (!hot) return false;
+  heatAt = now + rnd(HEAT_MIN);
+  api.say("heat.near", { t: api.unitName(hot.unit) });
+  stir(hot.bond ? 3 : 2);
   return true;
 }
 // called every second between jobs: "event" (arrived, somebody came, a duet), "beat" (a beat went), or ""
@@ -151,9 +170,9 @@ export function idleTick(now, due) {
     api.say("at." + D.stand.place, {});
     return "event";
   }
-  if (folkTick(now, D) || duetTick(now, D)) return "event";
+  if (folkTick(now, D) || duetTick(now, D) || heatTick(now, D)) return "event";
   if (!due) return "";
   beat(D);
   return "beat";
 }
-if (typeof W !== "undefined") W.__droneIdle = { heatNow, posesFor, touchBeat, idleTick, idleReset, idleEnd, BEAT_MIN, TOUCH, TOUCH_OK, setPosed: (v) => { posed = !!v; } };
+if (typeof W !== "undefined") W.__droneIdle = { heatNow, posesFor, touchBeat, idleTick, idleReset, idleEnd, needOf, BEAT_MIN, TOUCH, TOUCH_OK, setPosed: (v) => { posed = !!v; } };

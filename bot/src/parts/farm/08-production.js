@@ -655,6 +655,7 @@
     if (!L.studbook) L.studbook = [];
     L.studbook.push(Object.assign({ t:Date.now(), dam:mn, sires:g.sires.slice(), kids }, g.kind ? { kind: g.kind } : {}));
     if (L.studbook.length > 1000) L.studbook = L.studbook.slice(-1000);
+    try { ddLitter(mn, g); } catch(e){ warn("drone litter:", e); }   // conceived to a drone on shift: written in by serial number (11k-drone-pairs.js)
     const sires = g.sires.slice();
     p.preg = null; p.freshUntil = Date.now() + CFG.PROD.FRESH_DAYS*86400000; openedUp(mn);
     saveLedger(); audit(CFG.BOT_MEMBER,"BIRTH",mn+" "+JSON.stringify(kids));

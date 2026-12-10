@@ -27,7 +27,8 @@ import { MORE_TEXT_B } from "./drone-more2.js";
 import { MORE_TEXT_C } from "./drone-more3.js";
 import { MORE_TEXT_D } from "./drone-more4.js";   // orders, reboots, the sign, the charger, sync, seniors, bonds, drones with drones (Dec 9, routines batch 2)
 import { MORE_TEXT_E } from "./drone-more5.js";   // the chore drone's and the trainers' routines (Dec 9, routines batch 3)
-import { MORE_TEXT_F } from "./drone-more6.js";   // the sex, breedin', milkin' and nugget drones' routines, the dairy chain (Dec 10, routines batch 4)
+import { MORE_TEXT_F } from "./drone-more6.js";
+import { MORE_TEXT_G } from "./drone-more7.js";   // daisy chains (Dec 10)   // the sex, breedin', milkin' and nugget drones' routines, the dairy chain (Dec 10, routines batch 4)
 
 // the kinds: what they're called, the word on their mask, their latex and their glow, and where on the map they stand when
 // idle. (Laynie, Dec 8: "we can color the latex in different colors, per type with color conscious accents that
@@ -456,7 +457,7 @@ export const DRONE_LINES = {
 // Lines between jobs mix the kind's own with every drone's (extension/src/droneidle.js, routines batch 1): its heat, its
 // place, its poses, somebody walkin' up, two drones together
 // (a nugget's are only its own: it can't stand, kneel or walk anywhere)
-export const MIXED = /^(amb[0-2]|at\.[a-z]+|pose\.[a-z]+|folk|duet|duet\.case|duet\.bond|heat\.near|order\.[a-z.]+|reboot\.[a-z]+|ooo\.[a-z]+|charge\.[a-z]+|sync\.[a-z]+|board\.[a-z]+|hand\.[a-z]+|senior\.[a-z]+|dd\.[a-z.]+|relief\.[a-z]+|bond\.[a-z]+)$/;   // (routines batch 2 too: shared/drone-more4.js)
+export const MIXED = /^(chain\.[a-z.]+|amb[0-2]|at\.[a-z]+|pose\.[a-z]+|folk|duet|duet\.case|duet\.bond|heat\.near|order\.[a-z.]+|reboot\.[a-z]+|ooo\.[a-z]+|charge\.[a-z]+|sync\.[a-z]+|board\.[a-z]+|hand\.[a-z]+|senior\.[a-z]+|dd\.[a-z.]+|relief\.[a-z]+|bond\.[a-z]+)$/;   // (routines batch 2 too: shared/drone-more4.js)
 export function droneLine(type, key, depth, vars, recent, rnd) {
   const T = DRONE_LINES[type] || DRONE_LINES.labour, r = typeof rnd === "function" ? rnd : Math.random;
   let pool;
@@ -1584,4 +1585,4 @@ export function droneMore(text) {
   }
   return n;
 }
-export const MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C) + droneMore(MORE_TEXT_D) + droneMore(MORE_TEXT_E) + droneMore(MORE_TEXT_F);
+export const MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C) + droneMore(MORE_TEXT_D) + droneMore(MORE_TEXT_E) + droneMore(MORE_TEXT_F) + droneMore(MORE_TEXT_G);

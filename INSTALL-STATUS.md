@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.123.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.124.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.24.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.25.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.112.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.113.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,28 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.124.0 + Companion 0.113.0 + Conditioning 2.25.0: daisy chains: idle drones lined up nose to tail, each givin' to the one in front and takin' from the one behind**
+  - **The farm girl sets one off** now and then, when three or more drones on shift have stood idle a few minutes near each other. She looks every three minutes, bothers about a third of the time, and calls no more than one chain in forty minutes. A drone sits out an hour after one.
+  - **The front:** the drone called out in heat, else a nugget on display (had where it's kept, and the rest come to its case), else a sex drone. A bonded mate goes right behind its mate. Up to six drones.
+  - **What each link does,** by what the giver is and what both said yes to:
+    - Breed: a breedin' drone with a cock, if the one in front lets breeders have it. Any other drone with a cock needs "any drone". Goes through the farm's own breedin', so breedable, Fertile, seals and limits still decide.
+    - Ride: a sex drone sinks onto the cock in front of it. The load ends up in the sex drone.
+    - Mouth: any givin' drone's mouth. An oral limit rules it out for that drone.
+    - Milk: a milkin' drone strips the teats in front of it. Each one's own "may milk me" switch decides, and the milk's bottled with the milkin' drone's unit on the label.
+    - The givers are sex, breedin' and milkin' drones, and any drone that picked free use. Who may have a drone is still its own `?drone let drones`.
+    - Most times it closes into a ring, if the front one can give to the last.
+  - **How it goes:**
+    - The farm girl calls it in the room, and they walk over and line up. They get two and a half minutes; a late one's left out.
+    - They link up one at a time, then five to eight beats: a drone in the middle gets it both ways, the givers and takers talk, and the farm girl watches.
+    - It goes off down the line from the back. The loads are real: the stud book, a nugget's placard, a sex drone's quota, the dairy shelf and yield board. A denied drone's left right at the edge.
+    - After, a breedin' drone thanks its sire and a sex drone cleans up, if they're habit. Holdin' still under it is practice for Hold it in, Stay full, Position and Hold for the pump.
+  - **Walkin' off** breaks the chain there: the longer side carries on if it's still three, else it's over. `?safe` from anybody in it ends it for everybody at once, quietly, without sayin' who.
+  - **Commands:**
+    - `?drone chain`: the one goin' now, the week's count, the longest yet (the farm girl chalks a new record on the barn door), the last few, your own count.
+    - `?drone chain off|on`: keeps you out, or lets you back in.
+    - A proprietor, or a keyholder of every drone in it: `?drone chain go [units, front first]` calls one; `?drone chain stop` breaks one up.
+  - **Lines:** 356 new ones across 58 pools, each drone's own kind mixed in with every drone's, none repeatin' an old line; plus the farm girl's own about the whole chain.
+  - **Companion:** Settings › 🤖 Drones with drones: a Daisy chains switch (on unless you say no) and a button for the chain board. CHAIN 2/4 on a drone's bar while it's in one.
 - **Bot 0.123.0 + Companion 0.112.0 + Conditioning 2.24.0: drone routines, batch 4: the sex drone's quota, bench and stall shifts, the breedin' drone's heat call, checkups and stud handlin', the milkin' drone's pump on the hour, bottles and yield board, the nugget's visitin' hours, taps and placard, and the dairy chain**
   - **Twelve new protocols, three for each of these kinds.** Inspections ask for them, and an away drone's program answers them. Drones already on file start them at half what their kind's older ones average.
     - Sex drone: Thank the user ("This unit thanks you for its use"), Clean up (licked clean), Position (bent over or on its knees).

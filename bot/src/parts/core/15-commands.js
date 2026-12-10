@@ -1230,6 +1230,7 @@
         try { hitchLet(sender, "safe"); } catch(e){ warn("safeword hitch:", e); }
         try { stallLet(sender); } catch(e){ warn("safeword stall:", e); }   // unstrapped from the milkin' stall, gear and all (10k3-stall-gear.js)   // untied from a hitchin' post (10y9u-hitch.js)
         try { dispSafe(sender); } catch(e){ warn("safeword dispensary:", e); }
+        try { chainSafe(sender); } catch(e){ warn("safeword chain:", e); }   // out of a daisy chain, and it's over for everybody (11o-drone-chain.js)
         try { dairySafe(sender); } catch(e){ warn("safeword dairy:", e); }   // off the bench or out of a stall as a drone, a stud handler lets go (11n-drone-dairy.js)
         try { stableSafe(sender); } catch(e){ warn("safeword stable:", e); }   // the tack, a walkies lead, the lock-up kennel off, and no trainer drone has them (11m-drone-stable.js)   // every dose in their Dispensary, and its farm side (10ur2-dispensary.js)
         say("🔴 PAUSE CALLED. Everything stops, right now, everybody.", true, sender);   // I go stand by them, so everyone near them hears it

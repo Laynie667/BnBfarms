@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.123.0
+// @version      0.124.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -6615,6 +6615,424 @@ The card in its holder changes. %u reads it aloud without bein' asked: "%k."
 "Collection complete." %u steps back from %t, emptied out and shakin' a little.
 `;
 
+  // shared/drone-more7.js
+  var MORE_TEXT_G = `
+== _ chain.head
+"Front of the chain. Ready." %u plants itself and waits for %t to come up behind it.
+%u hears the farm girl call its number and gets into position at the front, rump out, waitin' on the rest.
+"%u: head of the line. Awaiting %t." The visor glow pulses, slow and patient.
+%u gets to be the front of a chain of %k, and it shivers like it's been given a ribbon.
+"This unit takes first." %u braces its hands on its thighs and looks back over its shoulder for %t.
+%u doesn't move a muscle as the others file in behind it. It's the front. The front waits.
+"A chain of %k. %u leads." It spreads its stance and lets the rest come to it.
+== nugget chain.head
+%u can't go anywhere, so the chain comes to it. The visor brightens as %t heads for the case.
+"Display unit %u: front of the chain." Behind the glass, it waits to be the first one had.
+The case hums. %u is the front of a chain of %k, and it never had to move an inch for it.
+"%u is ready to be first." Its whole body is the front of the line, propped and open behind the glass.
+%u watches the drones file toward its case through the steam on the glass. %t first.
+"Front of the chain. Front of the case. Same thing." %u's speaker crackles with somethin' like a giggle.
+== sex chain.head
+"Sex unit %u at the head. All %k may begin." It bends at the waist and waits.
+%u gets to be first, and it presents like it's been waitin' all shift for this. It has.
+"%u will take the front." It reaches back and spreads itself for %t before %t's even there.
+%u's visor flashes OPEN FOR USE and it pushes its hips back for whoever lands behind it. That's %t.
+"Front of the line is a sex unit's place." %u arches and waits, already wet.
+%u wiggles its rump once, just once, at %t. Then it remembers protocol and holds still.
+== breeding chain.head
+"Breeding unit %u, in season, at the front." It plants its knees wide and waits for %t.
+%u's heat's had it achin' for an hour. Front of a chain of %k suits it fine.
+"%u requests the first seed." It tilts its hips up for %t.
+%u takes the front with a little moan, belly first, like it's already showin'.
+"This unit is bred first." %u says it like a fact, then bites its lip, waitin'.
+%u leads the chain the way breedin' stock should: rump up, tail end ready, eyes on nothin'.
+== _ chain.join
+"%u joining the chain." It walks over and slots in behind %t.
+%u hears the call and goes, unzippin' as it walks. %t's next in front of it.
+"Position: behind %t. Acknowledged." %u takes its place.
+%u falls in behind %t like it's been doin' it all its life.
+"%u to the chain." It's hard, or wet, or both, by the time it gets behind %t.
+%u finds its place in the line: %t in front, somebody comin' up behind. Its visor ticks over to CHAIN.
+"Link %u, inbound." It walks up to %t's back and waits for the word.
+== sex chain.join
+"Sex unit %u reporting to the chain." It goes to %t already lickin' its lips.
+%u practically skips over to %t. A chain is a sex drone's favourite kind of shift.
+"%u will service %t." It drops into place behind %t, hands ready.
+%u slides in behind %t and presses close, waitin' on the word to start.
+"Use is use." %u joins the line behind %t without a second's thought.
+%u's catsuit creaks as it gets in behind %t. Its mouth's already open.
+== breeding chain.join
+"Breeding unit %u, joining the chain behind %t." Its visor's gone the pink of a unit in season.
+%u heads for %t with that slow, heavy walk breedin' stock gets when it's worked up.
+"%u will be put to use behind %t." It lines itself up close.
+%u falls in behind %t, one hand on %t's hip already. "Positioned."
+"Breeding stock is never wasted. %u joining." It gets in close behind %t.
+%u gets behind %t and breathes in, deep, like it can smell how ready %t is.
+== milking chain.join
+"Milking unit %u, joining. Hands clean." It flexes its fingers on the way to %t.
+%u comes over to %t wipin' its palms on its thighs, the way it does before a milkin'.
+"%u to the chain." It takes its place behind %t with a bucket's worth of patience.
+%u falls in behind %t and cracks its knuckles. Somebody in this chain's gettin' stripped.
+"Dairy unit %u, in position behind %t." It warms its hands together while it waits.
+%u slots in behind %t and rubs its palms. Cold hands make for a poor let-down.
+== _ chain.breed.on
+%u lines up behind %t and sinks in to the hilt, slow, till there's nothin' left outside.
+"%u mounting %t." It grips %t's hips and pushes in.
+%u nudges at %t's hole once, twice, then buries itself in %t with a grunt.
+"Breeding %t." %u slides into %t like it's comin' home.
+%u takes %t by the waist and mounts it, nice and deep, no hurry about it.
+%u's cock finds %t and it's in, all the way, with one long push. "%u: inserted."
+%u spits in its palm, slicks itself, and pushes into %t till their hips meet.
+== breeding chain.breed.on
+"Breeding unit %u: commencing breeding of %t." It mounts %t the way a stud mounts a heifer.
+%u takes %t from behind, deep and certain. This is what it's for.
+%u covers %t, belly to back, and works its cock home. "Breeding in progress."
+"%t will be bred by %u." It sinks in to the root and holds there a second, just to feel it.
+%u mounts %t without ceremony. A breedin' drone doesn't need askin' twice.
+%u ruts into %t, deep, and lets out a low noise that's half moan, half machine.
+== _ chain.breed.beat
+%u keeps a steady, heavy rhythm in %t. Every stroke rocks the whole line.
+"Breeding %t. Continuing." %u doesn't slow down.
+%u fucks %t hard and deep, hips slappin' loud enough to hear across the barn.
+%u grinds into %t, slow circles, then slams back in. Its visor's flickerin'.
+%u's balls slap against %t on every thrust. Neither of them's sayin' anything useful.
+"Depth: full. Pace: holding." %u says it through clenched teeth, fuckin' %t all the while.
+%u leans over %t's back and keeps breedin' it, breath foggin' the inside of its mask.
+== breeding chain.breed.beat
+%u breeds %t like the farm's countin' on it. It is.
+"Seed building." %u ruts into %t harder, chasin' it.
+%u holds %t down by the scruff and keeps poundin'. Good stock takes it deep.
+%u's thrusts go short and deep, the way they do when a breedin' drone means to get somethin' started.
+"%t is being bred properly." %u doesn't miss a beat.
+%u pants behind its mask, buried in %t again and again, slow and heavy as a bull.
+== _ chain.breed.done
+%u shoves in to the hilt and empties itself into %t, shakin'. "Load delivered."
+"%u: finished in %t." It stays buried while it pulses, every drop where it belongs.
+%u comes with a long groan, deep in %t, and holds %t still so none of it's wasted.
+%u pumps %t full, one hard twitch after another, then sags against %t's back.
+"Breeding complete." %u's hips stutter as it fills %t up.
+%u cums in %t so hard its visor blanks for a second. When it comes back, it's still inside.
+== breeding chain.breed.done
+"Seed delivered to %t. Breeding unit %u, spent." It doesn't pull out yet.
+%u locks in deep in %t and holds there till the last of it's in.
+%u floods %t and grunts like a bull at the gate. "Breeding of %t complete."
+%u stays pressed in after it's done, makin' sure %t keeps every drop. Good breedin' doesn't leak.
+"%t has been bred." %u says it like it's stampin' a form, still twitchin' inside %t.
+%u empties into %t with a low, long sound and rests its visor on %t's back.
+== _ chain.breed.took
+%u gasps as %t sinks into it. "Taking %t."
+"%u is being bred by %t." Its voice cracks halfway through the protocol.
+%u pushes back onto %t's cock till it's all the way in. Good units help.
+%u's mouth falls open as %t fills it from behind. No words come out for a bit.
+"Received." %u shudders around %t's cock, every inch of it.
+%u arches, takes %t to the root, and lets out a moan the program can't file anywhere.
+== nugget chain.breed.took
+%t pushes into %u through the case's openin' and the glass fogs up all at once.
+"Display unit %u: being bred by %t." The speaker shakes as it says it.
+%u can't push back, can't grip, can't do anything but take %t. It does, all the way.
+The case rocks on its base as %t mounts %u. %u's visor goes bright, bright pink.
+"%u is open. %u is being filled." %t doesn't need the invitation.
+%u is a hole on display and %t is usin' it. The little noises behind the glass say it doesn't mind.
+== sex chain.breed.took
+"Sex unit %u, in use by %t." It's already moanin' before %t's halfway in.
+%u takes %t like it's starvin' for it, pushin' back, greedy.
+%u squeezes down on %t's cock on purpose. A sex drone knows its job from both ends.
+"Thank you, %t." %u says it on the first stroke. Manners don't wait.
+%u bends lower so %t can get deeper. It doesn't have to be told.
+%u gasps "Use confirmed" as %t bottoms out in it.
+== _ chain.mouth.on
+%u gets its mouth on %t and starts suckin' like it's been starved.
+"%u servicing %t, orally." It opens wide and takes %t in.
+%u gets down to %t and goes to work with its tongue, slow and thorough.
+%u licks a long stripe up %t, then gets its whole mouth on it.
+"Mouth deployed." %u buries its face against %t and gets busy.
+%u wraps its lips around %t and hums. The hum's the program's idea of a greetin'.
+== sex chain.mouth.on
+"Oral service for %t, commencing." %u takes %t in to the back of its throat.
+%u goes down on %t like it's the only job on the farm. Right now it is.
+%u's tongue finds %t before the rest of its mouth does. Then the rest follows.
+%u slurps at %t, messy and eager, its visor tilted up to watch.
+"%u's mouth belongs to %t now." It gets to it.
+%u nuzzles at %t first, breathin' it in, then opens up and swallows %t down.
+== _ chain.mouth.beat
+%u bobs on %t, wet and noisy, and keeps goin'.
+"Suction: steady." %u says it round a mouthful, sort of.
+%u's tongue keeps workin' %t, flick and swirl, flick and swirl.
+%u slurps at %t and drools down its own chin. It doesn't wipe it.
+%u takes %t deeper and holds, throat flutterin', till its visor flashes AIR.
+%u moans around %t, and the moan goes right through %t like a buzz.
+== sex chain.mouth.beat
+%u takes %t right down its throat and stays there till the program pulls it back up.
+%u works %t with lips and tongue and the soft back of its throat, the full service.
+"Service ongoing." %u's cheeks hollow round %t.
+%u sucks %t like a sweet it's not allowed to finish.
+%u laps at %t with its whole tongue, flat and slow, then dives back in.
+%u gags once on %t, recovers, and goes deeper out of pure stubbornness.
+== _ chain.mouth.done
+%u keeps its mouth on %t till %t's done twitchin', then swallows. "Serviced."
+"%t: serviced." %u licks its lips clean afterwards.
+%u holds still and lets %t finish, mouth sealed tight, then swallows twice.
+%u pulls off %t with a wet pop and wipes its chin. "Oral service complete."
+%u doesn't stop till %t's shakin', then gives it one last long lick for luck.
+%u swallows whatever %t gives it and opens its mouth to show it's gone. Protocol.
+== _ chain.mouth.took
+%u shivers as %t's mouth closes on it. "Receiving service from %t."
+%u's legs go weak under %t's tongue. Good thing it's propped up in a chain.
+"%t's mouth is very good." %u says it flat, like a report, and then moans.
+%u's hips twitch toward %t's mouth before it can stop them.
+%u lets out a long, wobbly breath as %t starts suckin'.
+%u feels %t's tongue and forgets its own unit number for a second.
+== nugget chain.mouth.took
+%t gets its mouth on %u through the openin' in the glass, and the whole case shudders.
+"Display unit %u: being serviced by %t." The speaker crackles with every lick.
+%u can't squirm away from %t's tongue, and wouldn't if it could.
+%t licks at %u like the case is a bowl. %u's visor flickers pink, pink, pink.
+%u makes a tiny sound behind the glass as %t's mouth closes on it.
+"%u is enjoying being displayed." It definitely is. %t's tongue is very thorough.
+== _ chain.ride.on
+%u straddles %t and sinks down onto its cock, slow, till it's sat right down on it.
+"%u mounting %t." It lowers itself onto %t, inch by inch.
+%u climbs onto %t and takes the whole cock in one smooth drop.
+%u lines %t's cock up with its hole and sits. That's it. That's the whole technique.
+"Riding %t." %u settles down on it with a pleased little hum.
+%u backs onto %t's cock, takin' it all, and starts to rock.
+== sex chain.ride.on
+"Sex unit %u will ride %t." It sinks onto %t's cock like it's slippin' into a warm bath.
+%u takes %t's cock in hand, guides it in, and drops its weight down. All of it.
+%u rides %t from the very first second, no warmin' up. A sex drone doesn't need any.
+%u squats over %t and takes it slow and showy, so everybody watchin' gets a good look.
+"%t's cock: accepted." %u sits down on it and squeezes.
+%u mounts %t facin' away so it can still see the rest of the chain. Thorough.
+== _ chain.ride.beat
+%u bounces on %t's cock, thighs workin', the chain rockin' with it.
+"Riding. Continuing." %u grinds down on %t in tight little circles.
+%u lifts nearly off %t and drops back down, again and again.
+%u rides %t harder, slappin' down, its visor joltin' every time.
+%u clenches on %t on every upstroke. On purpose. It's been trained.
+%u leans back on %t and rolls its hips, slow and filthy.
+== sex chain.ride.beat
+%u rides %t like a pony trainer's watchin' with a stopwatch.
+"Pace increased." %u slams down on %t faster.
+%u squeezes %t's cock till %t whimpers, then lets go, then does it again.
+%u twerks on %t's cock. There's no protocol for that. It does it anyway.
+%u rides %t deep and dirty, moanin' "use, use, use" in time.
+%u grinds down hard on %t on every drop, chasin' its own edge as well as %t's.
+== _ chain.ride.done
+%u sits down hard on %t and stays there while %t empties into it. "Load received."
+"%t: milked." %u clenches till %t's got nothin' left.
+%u rides %t right through it, squeezin' every last drop out of %t.
+%u feels %t pulse inside it and grinds down to keep it all. "Received, %t."
+%u comes on %t's cock as %t comes in it, and for a second neither visor knows which unit it belongs to.
+%u lifts off %t slow, careful not to spill. "Retained."
+== sex chain.ride.done
+"Load extracted from %t." %u climbs off, holdin' it in.
+%u milks %t with its hole till %t's whinin', then a bit more.
+%u rides %t to the end and keeps goin' after, just to make %t twitch.
+%u's thighs shake as %t fills it. "Thank you for the load, %t."
+%u sits on %t's cock till it's gone soft, then gets off and clenches. Not a drop.
+%u takes %t's load and purrs. That purr's not a protocol either.
+== _ chain.ride.took
+%u gasps as %t sinks down onto its cock. "%t: mounted on %u."
+%u's hips buck up into %t before it can help it.
+"Being ridden by %t." %u's voice wobbles.
+%u grabs at %t's hips, then remembers it's a drone and puts its hands down.
+%u lets %t ride it and stares at nothin', visor gone hazy.
+%u moans as %t takes all of it in one go. "Full insertion confirmed."
+== milking chain.milk.on
+%u reaches round %t and takes a teat in each hand. "Milking %t." The first squeeze is slow.
+"Stripping %t." %u works from the base down, the way a good hand milker does.
+%u cups %t's udders, weighs them, nods, and starts to milk.
+%u gets its fingers round %t's teats and squeezes till the first squirt hits the floor.
+"%t will be milked dry." %u starts with a long, slow pull.
+%u warms %t's teats in its palms, then milks, steady as a pump.
+== milking chain.milk.beat
+%u milks %t in a steady rhythm, squeeze and pull, squeeze and pull.
+"Flow: good." %u's hands are drippin' to the wrist.
+%u strips %t's teats one after the other and milk sprays the ground.
+%u milks %t harder as the chain rocks, never missin' a pull.
+%u leans in and catches a squirt in its mouth, then goes back to work.
+"Output rising." %u's palms are slick and %t's leakin' between pulls.
+== milking chain.milk.done
+%u strips the last drops out of %t and shakes its hands off. "%m from %t."
+"Milking of %t: complete. %m." %u wipes its hands on its thighs.
+%u gives %t's teats a last firm squeeze, gets nothin', and nods. "%m. Dry enough."
+%u milks %t down to soft and empty. "%m for the shelf."
+"%m out of %t." %u's already thinkin' about the bottle label.
+%u takes its hands off %t's teats and they keep drippin' a bit anyway. "%m."
+== _ chain.milk.took
+%u's breath catches as %t starts on its teats. "Being milked by %t."
+%u lets its udders hang heavy into %t's hands. "Let-down: yes."
+"%t is milking %u." It says it like it's the most natural thing on the farm. It is.
+%u moos, very quietly, as %t's first pull goes through it.
+%u leaks before %t's even squeezed properly. "Apologies. Full."
+%u sways with %t's pulls, heavy and slow, like a cow at the post.
+== nugget chain.milk.took
+%t's hands reach into the case and find %u's teats. "Display unit %u: being milked."
+%u can't hold any stiller than it already is. %t milks it right there behind the glass.
+Milk runs down the inside of the glass as %t strips %u. Folk lean in to watch.
+"%u produces." It sounds proud, through the static.
+%u's teats give for %t like they've been waitin' all day. They have.
+%t milks %u where it's kept, and %u's visor glows cream-white.
+== _ chain.take.beat
+%u moans with every stroke from %t. The program's given up tryin' to make it sound like a report.
+"Still receiving." %u's voice is wrecked.
+%u rocks with %t, slack and happy, visor dimmed to a soft glow.
+%u's mask speaker lets out a long, staticky whine. %t doesn't let up.
+"%t, continue." %u's not supposed to give orders. It's not thinkin' straight.
+%u shakes, held up mostly by the chain, as %t keeps at it.
+%u drools behind its mask. "Function: impaired. Pleasure: high."
+== nugget chain.take.beat
+%u jolts in its case with every push from %t. The glass rattles.
+"Display unit %u: still in use." The static's gone soft and sweet.
+%u's little moans fog the glass from the inside, in time with %t.
+%u twitches in its harness, held right where %t wants it.
+The case creaks. %u squeals. %t keeps goin'.
+"%u is useful. %u is used." The speaker loops it, over and over.
+== sex chain.take.beat
+"More, %t." %u shouldn't ask. It asks anyway.
+%u squeezes down on whatever %t's givin' it and moans like it's paid by the moan.
+%u's whole body's one long shiver, from where %t's got it to the tips of its fingers.
+"Use rating: excellent." %u gasps it out between strokes.
+%u bites its lip behind the mask and takes everything %t's givin'.
+%u pushes back to meet %t, every time, eager as anything.
+== _ chain.mid
+%u works %t in front while %c works it from behind. It's not sure where one ends and the other starts.
+"%u: giving to %t, receiving from %c." The report comes out in pieces.
+%u's caught in the middle, %c drivin' it forward into %t on every stroke.
+Every push from %c shoves %u deeper into %t. The chain does the work for it.
+%u moans into %t as %c gets rough behind it.
+"Middle link holding." %u's voice is shakin', sandwiched between %t and %c.
+%u can feel %c and %t both, and the program can't decide which to report first.
+== sex chain.mid
+%u's in heaven: %t in front, %c behind, both of 'em at once.
+"Sex unit %u: dual service." It means it as a brag.
+%u's stuffed from behind by %c and busy on %t in front. A sex drone's dream shift.
+%u feeds %c's rhythm straight into %t. It's just a conduit now.
+"Both ends in use." %u giggles, which isn't protocol.
+%u gets shoved into %t by every one of %c's strokes and moans thanks to both.
+== breeding chain.mid
+"Breeding unit %u: giving and taking." %t in front, %c behind, and its heat's never felt better.
+%u works %t harder every time %c works into it. It's a relay.
+"Breeding unit %u: in use both ways." It sounds dazed.
+%u's caught between %t and %c like breedin' stock in a crush.
+%u gets driven into %t by %c, and that's how it likes it.
+%u pants between %t and %c, a breedin' animal doin' what breedin' animals do.
+== milking chain.mid
+%u keeps its hands busy on %t even with %c goin' at it from behind. Professional.
+"Milking unit %u: working %t, being worked by %c." Its rhythm stutters on the hard strokes.
+Every time %c hits deep, %u grips %t tighter without meanin' to.
+%u works %t in time with %c's rhythm, like a pump on a timer.
+"Output from %t: rising. Input from %c: also rising." %u's barely makin' sense.
+%u leans its visor on %t's back and keeps workin' while %c uses it.
+== _ chain.come
+%u comes apart on %t, shakin' from visor to toes. "Climax: logged."
+"%u: finished." It goes limp in the chain, held up by everyone else.
+%u's whole body clenches and lets go. Its visor whites out.
+%u cries out, short and sharp, then just sort of hums. %t did that.
+"Thank you, %t." %u says it as soon as it can talk again.
+%u comes so hard its mask speaker pops. When the static clears it's just pantin'.
+%u shudders through it, eyes rolled back behind the visor, while %t holds it steady.
+== nugget chain.come
+%u comes in its case and the glass fogs over solid. Nobody can see in for a minute.
+"Display unit %u: climax." The speaker crackles and dies, then comes back sighin'.
+%u's whole body jerks in the harness, held right where it is, and then goes slack.
+%u squeals behind the glass. Somebody will have to polish that later.
+"%u is a good display." It sounds drunk.
+%u comes, and there's nowhere for it to go and nothin' for it to do but feel it. So it feels it.
+== sex chain.come
+"Sex unit %u: satisfied." That's a lie. It'll be ready again in five minutes.
+%u comes and squeezes %t through all of it, still workin' even now.
+%u comes with a squeal that'd shame a pig. It's not ashamed.
+"Use complete. Thank you, %t." %u's legs are jelly.
+%u comes, keeps goin', and comes again. Sex drones are built for overtime.
+%u shakes through it and moans its own unit number like a dirty word.
+== _ chain.denied
+%u gets right to the edge and stops dead. Denied. It whimpers at %t like it's %t's fault.
+"Climax: not permitted." %u says it through gritted teeth, shakin'.
+%u's whole body begs for it and the program says no. It stays right on the edge, drippin'.
+%u goes stiff, gaspin', and nothin' comes of it. Not allowed. Not today.
+"%u remains denied." The words come out cracked. %t can feel it tremblin'.
+%u's visor flashes DENIED in red and it lets out a noise that's almost a sob.
+== nugget chain.denied
+%u gets to the edge in its case and the visor flashes DENIED. It can't even squirm about it.
+"Display unit %u: not permitted." The static sounds like cryin'.
+%u's held right on the edge behind the glass. The case doesn't care. Neither does the farm.
+%u jerks once in the harness and then has to just hang there, achin', for everybody to see.
+"%u stays full. %u stays wanting." The speaker's whisperin' it.
+%u fogs the glass with its pantin' and gets nothin' for it.
+== _ chain.after
+%u comes away from the chain slow, drippin', and checks its seals. "Chain complete."
+"%u: returning to shift." Its legs don't quite agree yet.
+%u peels itself off the line, wipes what it can, and leaves the rest for the chore drones.
+"Chain of %k: logged." %u sways for a second before the program steadies it.
+%u comes loose from the chain with a wet sound and a tired little hum.
+%u blinks behind its visor for a moment after the chain lets go, then remembers it has a post.
+"Link %u: decoupled." It straightens its catsuit as best it can.
+== nugget chain.after
+The chain comes away from %u's case and leaves it drippin' behind the glass. "Display restored."
+"%u: back on display." Freshly used. Freshly full.
+%u hangs in its harness, wrecked and glowin', while the others drift off.
+The glass is smeared from the inside out. %u's visor hums, satisfied.
+"Thank you for visiting, chain." %u's program got a bit muddled there.
+%u's left in its case with %k drones' worth of mess on it and around it. Exactly where it belongs.
+== sex chain.after
+"Sex unit %u: available again." It already means it.
+%u licks its fingers clean on the way back to its post. Waste not.
+%u gives the chain a little wave as it goes. Not protocol. Doesn't care.
+"Chain of %k: excellent use." %u says it like a review.
+%u peels away from the others and goes lookin' for the next one to serve.
+%u wipes its chin, sways a bit, and grins under the mask.
+== breeding chain.after
+"Breeding unit %u: chain complete." It rubs its belly on the way back to its post.
+%u goes back to its post walkin' careful, so nothin' leaks. Breedin' drones learn that early.
+%u sighs, heavy and content, like a cow after the bull's been.
+"Seed accounted for." %u pats its belly, slow and satisfied.
+%u drifts off from the chain smellin' of every unit in it.
+%u's heat's quieter now. Not gone. Quieter.
+== milking chain.after
+"Milking unit %u: hands to be washed." It shakes them off as it goes.
+%u licks the milk off its wrists on the way back to its post.
+%u counts the drips on the floor and makes a note for the chore drones.
+"Chain of %k: dairy output logged." %u sounds pleased with itself.
+%u wipes its palms down its catsuit and leaves two white handprints.
+%u flexes its tired fingers, still slick, and goes back to work.
+== _ chain.ring
+%u's not done bein' the front. It reaches back for %t and closes the ring.
+"Closing the circuit." %u gets its hands, its mouth, whatever it's got, on %t.
+%u turns its attention to %t at the far end of the line. Now nobody's left out.
+"%u will service %t." The front of the chain takes the back of it.
+%u reaches round for %t, and the chain's a circle. Every drone in it's givin' and gettin'.
+%u finds %t and the loop's closed. The program sounds smug about it.
+== _ chain.lost
+%t's gone off and the chain's broke. %u's left half done and achin'. "Link lost."
+"Chain integrity: failed. %t has left." %u sounds put out.
+%u reaches for %t and finds nothin'. The chain's come apart.
+"%t: disconnected." %u's visor dims in disappointment.
+%u's left hangin' when %t goes. It makes a frustrated little noise behind the mask.
+"Chain broken at %t." %u straightens up, sticky and unfinished, and goes back to its shift.
+== nugget chain.lost
+%t's gone, and %u's left in its case, half done, with nothin' to do about it.
+"Chain broken. Display unit %u: still waiting." The static sounds sulky.
+%u's visor dims as %t leaves the case behind.
+"%t: disconnected." %u can't even look round to see where it went.
+The glass slowly clears as %u's breathin' settles. %t's not comin' back.
+%u stays where it's kept, achin' and unfinished. That's what bein' on display means.
+== _ chain.fizzle
+"Chain incomplete. Insufficient units." %u sounds genuinely disappointed.
+%u waits at the front for drones that don't come. "Chain: cancelled."
+Not enough of them turn up. %u gives up waitin' and goes back to its shift.
+"%u: chain aborted." It looks round once more, just in case. Nobody.
+%u's all ready and nobody comes. It sighs through the speaker.
+"Unit count too low." %u stands down, worked up for nothin'.
+== nugget chain.fizzle
+"Chain incomplete." %u is left on display, ready for a chain that isn't comin'.
+Not enough drones make it to the case. %u's visor dims.
+"%u: chain cancelled." The glass is fogged anyway, from the waitin'.
+%u waited, open and ready, for nothin'. The speaker sighs.
+"Insufficient units. Display continues." %u sounds put out.
+The drones never all make it to the case. %u stays as it is, achin'.
+`;
+
   // shared/drone.js
   var DRONE_TYPES = {
     labour: { label: "Chore drone", word: "WORK", latex: "#2F8F4E", trim: "#FF8A1F", eyes: "#F2FFF2", post: ["spot:trough-1", "zone:feeding"], blurb: "fills the troughs, walks the property, fetches and escorts the stock" },
@@ -7988,7 +8406,7 @@ The card in its holder changes. %u reads it aloud without bein' asked: "%k."
     }
     return n;
   }
-  var MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C) + droneMore(MORE_TEXT_D) + droneMore(MORE_TEXT_E) + droneMore(MORE_TEXT_F);
+  var MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C) + droneMore(MORE_TEXT_D) + droneMore(MORE_TEXT_E) + droneMore(MORE_TEXT_F) + droneMore(MORE_TEXT_G);
 
   // shared/training.js
   var HABIT = 40;
@@ -8553,8 +8971,8 @@ The card in its holder changes. %u reads it aloud without bein' asked: "%k."
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.123.0";
-  var COMPANION_VERSION = "0.112.0";
+  var VERSION = "0.124.0";
+  var COMPANION_VERSION = "0.113.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -12470,7 +12888,8 @@ The card in its holder changes. %u reads it aloud without bein' asked: "%k."
             clothes: !r.noClothesBack,
             kennel: !r.noKennel,
             lap: lapBestOf(mn),
-            stud: droneLet(mn, "stud")
+            stud: droneLet(mn, "stud"),
+            chain: !r.noChain
           };
         });
         part("farm gear", () => {
@@ -72783,6 +73202,10 @@ The card in its holder changes. %u reads it aloud without bein' asked: "%k."
         stableStep(d);
         return;
       }
+      if (j.kind === "chain") {
+        chainMemberStep(d);
+        return;
+      }
       if (DAIRY_KINDS.has(j.kind)) {
         dairyStep(d);
         return;
@@ -72905,6 +73328,11 @@ The card in its holder changes. %u reads it aloud without bein' asked: "%k."
         choreTick(now);
       } catch (e) {
         warn("drone chores tick:", e);
+      }
+      try {
+        chainTick(now);
+      } catch (e) {
+        warn("daisy chain tick:", e);
       }
       for (const d of [...D.values()]) {
         if (!charFor(d.mn)) {
@@ -73029,7 +73457,7 @@ The card in its holder changes. %u reads it aloud without bein' asked: "%k."
     function dronesCommand(sender, R) {
       const D = [...dronesNow().values()].filter((d) => charFor(d.mn));
       if (!D.length) return R("\u{1F916} No drones on shift right now. Anybody can clock in from their Companion: Settings \u203A \u{1F916} Drone duty.");
-      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + RANKS[dpRank(d.mn, d.type)] + ", " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t), inspect: "bein' inspected", correct: "bein' corrected", correcting: "correctin' " + plainName(d.job.t) }[d.job.kind] || (DR_WORDS[d.job.kind] ? DR_WORDS[d.job.kind](d.job) : WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : choreWords(d.job) || stableWords(d.job) || dairyWords(d.job) || "workin'")) : drStatus(d) ? ", " + drStatus(d) : d.cased ? ", on display in its " + (caseShownBy(d.mn) === "jar" ? "jar" : "case") + " (?drone look)" : "") + (d.x && d.x.free ? ", free use (?drone use)" : "") + ", charge " + Math.round(d.charge == null ? 100 : d.charge) + "%" + (bondOf(d.mn) ? ", bonded to " + bondLabel(bondOf(d.mn)) : "")).join("\n"));
+      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + RANKS[dpRank(d.mn, d.type)] + ", " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t), inspect: "bein' inspected", correct: "bein' corrected", correcting: "correctin' " + plainName(d.job.t) }[d.job.kind] || (DR_WORDS[d.job.kind] ? DR_WORDS[d.job.kind](d.job) : WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : choreWords(d.job) || stableWords(d.job) || dairyWords(d.job) || chainJobWords(d.job) || "workin'")) : drStatus(d) ? ", " + drStatus(d) : d.cased ? ", on display in its " + (caseShownBy(d.mn) === "jar" ? "jar" : "case") + " (?drone look)" : "") + (d.x && d.x.free ? ", free use (?drone use)" : "") + ", charge " + Math.round(d.charge == null ? 100 : d.charge) + "%" + (bondOf(d.mn) ? ", bonded to " + bondLabel(bondOf(d.mn)) : "")).join("\n"));
     }
     function canReleaseDrone(sender, t) {
       if (isProprietor(sender)) return true;
@@ -73093,7 +73521,8 @@ The card in its holder changes. %u reads it aloud without bein' asked: "%k."
       if (/^yields?$/i.test(a[0] || "")) return yieldCmd(sender, R);
       if (/^(tap|knock)$/i.test(a[0] || "")) return tapCmd(sender, a.slice(1), R);
       if (/^(hours|visiting|visitin'?)$/i.test(a[0] || "")) return hoursCmd(sender, a.slice(1), R);
-      R(`\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. ?drone rank [who]: a drone's rank and protocols. ?drone inspect <who or unit>: run it through its protocols. ?drone correct <who or unit> [count] [trainer]: it presents and counts every stroke. ?drone spots: where drones stand by between jobs. ?drone send <who> here|<spot>|back: park one where you are. ?drone board: today's drone board and the Unit of the shift. ?drone reboot <who>: thirty seconds of reboot. ?drone charge <who>: off to the charger (?spot set charging-1 marks one). ?drone out <who> [minutes] / ?drone fix <who>: an OUT OF ORDER sign, on and off. ?drone sync <unit>, or <one> <other>: two drones in step. ?drone pair herd|drones|first|pick, ?drone pick <unit>: who a breedin' drone goes after. ?drone let drones none|breeders|any: which drones may have you on shift. ?drone bond <unit> / ?drone unbond: bonded pairs. ?drone studbook [who]: which unit bred which. ?drone table [unit] [minutes]: a chore drone on all fours beside you as a table. ?drone furniture on|off: footrests when you sit still. ?drone clothes on|off: a chore drone brings back what a trap stripped. ?drone mess: what's lyin' about for the chore drones to muck out. ?laps: the pony trainers' lap board. ?drone kennel on|off: walkies, supper at the bowls and lock-up from the kennel trainers. ?drone quota [unit] [uses]: a sex drone's uses a shift. ?drone checkup [unit]: a breedin' drone's belly, hour by hour. ?drone shelf, ?drone yield: the milk bottled, and the week's board. ?drone tap [unit]: tap a nugget's glass. ?drone hours [unit] [minutes]: when its case opens. ?drone placard <unit> <words>: write its placard (a keyholder). ?drone let stud on: a breedin' drone may lead you to stock in heat. Orders out loud: "Unit 04, kneel" (attention, rise; a chore drone's "footrest"): it does it and acknowledges. Assign, release, send, inspect, correct, reboot, out and fix are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.`);
+      if (/^(chains?|daisy)$/i.test(a[0] || "")) return chainCmd(sender, a.slice(1), R);
+      R(`\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. ?drone rank [who]: a drone's rank and protocols. ?drone inspect <who or unit>: run it through its protocols. ?drone correct <who or unit> [count] [trainer]: it presents and counts every stroke. ?drone spots: where drones stand by between jobs. ?drone send <who> here|<spot>|back: park one where you are. ?drone board: today's drone board and the Unit of the shift. ?drone reboot <who>: thirty seconds of reboot. ?drone charge <who>: off to the charger (?spot set charging-1 marks one). ?drone out <who> [minutes] / ?drone fix <who>: an OUT OF ORDER sign, on and off. ?drone sync <unit>, or <one> <other>: two drones in step. ?drone pair herd|drones|first|pick, ?drone pick <unit>: who a breedin' drone goes after. ?drone let drones none|breeders|any: which drones may have you on shift. ?drone bond <unit> / ?drone unbond: bonded pairs. ?drone studbook [who]: which unit bred which. ?drone table [unit] [minutes]: a chore drone on all fours beside you as a table. ?drone furniture on|off: footrests when you sit still. ?drone clothes on|off: a chore drone brings back what a trap stripped. ?drone mess: what's lyin' about for the chore drones to muck out. ?laps: the pony trainers' lap board. ?drone kennel on|off: walkies, supper at the bowls and lock-up from the kennel trainers. ?drone quota [unit] [uses]: a sex drone's uses a shift. ?drone checkup [unit]: a breedin' drone's belly, hour by hour. ?drone shelf, ?drone yield: the milk bottled, and the week's board. ?drone tap [unit]: tap a nugget's glass. ?drone hours [unit] [minutes]: when its case opens. ?drone placard <unit> <words>: write its placard (a keyholder). ?drone let stud on: a breedin' drone may lead you to stock in heat. ?drone chain: daisy chains (go, stop, on, off). Orders out loud: "Unit 04, kneel" (attention, rise; a chore drone's "footrest"): it does it and acknowledges. Assign, release, send, inspect, correct, reboot, out and fix are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.`);
     }
     addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
     addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });
@@ -79139,6 +79568,686 @@ The card in its holder changes. %u reads it aloud without bein' asked: "%k."
       dairyWords,
       tally: (mn) => tally(mn)
     } });
+    const DCH = {
+      SCAN_MS: 3 * 6e4,
+      CHANCE: 0.35,
+      GAP_MS: 40 * 6e4,
+      AGAIN_MS: 60 * 6e4,
+      IDLE_MS: 3 * 6e4,
+      RANGE: 16,
+      MIN: 3,
+      MAX: 6,
+      GATHER_MS: 15e4,
+      RELEAD_MS: 25e3,
+      LINK_MS: 4500,
+      BEAT_MS: 12e3,
+      BEATS: [5, 8],
+      FINISH_MS: 4500,
+      NEAR: 2,
+      BREAK: 3,
+      RING_CHANCE: 0.6,
+      KEEP: 12,
+      MILK_SHARE: 0.7
+    };
+    const chainNow = () => state.chain || null;
+    const chainSeen = () => state.chainSeen || (state.chainSeen = /* @__PURE__ */ new Map());
+    const chainBoard = () => L2.droneChains = L2.droneChains || { n: 0, week: { key: "", n: 0 }, best: null, last: [], lastAt: 0 };
+    const chainOff = (mn) => {
+      const r = rec(mn);
+      return !!(r && r.noChain);
+    };
+    const inChain = (mn) => {
+      const c = chainNow();
+      return !!(c && c.m.includes(mn));
+    };
+    const chainUnit = (mn) => {
+      const x = dronesNow().get(mn);
+      return x ? unitName(x.unit) : plainName(mn);
+    };
+    const NUM_WORD = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight"];
+    function chainDenied(mn) {
+      const p = prodOf(mn);
+      return quietNow(mn) || !!(p && p.deniedUntil > Date.now());
+    }
+    function chainOk(x, now, auto) {
+      if (!x || !ddFree(x, now) || chainOff(x.mn) || limitBlocks(x.mn) || dsParked(x, now)) return false;
+      if (x.type === "nugget" && !(x.cased && nuggetOpen(x))) return false;
+      if (auto && (now - (chainSeen().get(x.mn) || 0) < DCH.AGAIN_MS || !x.idle0 || now - x.idle0 < DCH.IDLE_MS)) return false;
+      return true;
+    }
+    const chainGiver = (g) => g.type === "sex" || g.type === "breeding" || g.type === "milking" || !!(g.x && g.x.free);
+    const cockFree = (mn) => makesSemen(mn) && !holeBlocked(mn, "penis");
+    const mouthFree = (mn) => sexHoles(mn).includes("mouth") && !holeBlocked(mn, "mouth");
+    function rideHole(mn) {
+      const h = sexHoles(mn).filter((x) => x !== "mouth" && !holeBlocked(mn, x));
+      return h.includes("vulva") ? "vulva" : h[0] || null;
+    }
+    function chainMilkable(mn) {
+      const p = prodOf(mn);
+      return !!(p && makesMilk(mn) && !milkDenied(mn) && droneLet(mn, "milk") && !limitBlocks(mn, "milk") && p.milk >= 50);
+    }
+    function chainActs(g, t) {
+      if (!g || !t || g === t || !chainGiver(g)) return [];
+      const useOk = droneUseOk(t.mn, "use"), cased = t.type === "nugget";
+      const can = {
+        breed: cockFree(g.mn) && !!ddHole(t.mn) && (g.type === "breeding" ? droneUseOk(t.mn, "breed") : useOk),
+        ride: g.type === "sex" && useOk && !cased && cockFree(t.mn) && !!rideHole(g.mn),
+        mouth: useOk && mouthFree(g.mn),
+        milk: g.type === "milking" && chainMilkable(t.mn)
+      };
+      const order = g.type === "breeding" ? ["breed", "mouth"] : g.type === "sex" ? ["ride", "mouth", "breed"] : g.type === "milking" ? ["milk", "mouth", "breed"] : ["mouth", "breed"];
+      return order.filter((a) => can[a]);
+    }
+    function chainLink(g, t, act) {
+      return { g: g.mn, t: t.mn, act, hole: act === "breed" ? ddHole(t.mn) : act === "ride" ? rideHole(g.mn) : act === "mouth" ? "mouth" : null };
+    }
+    function chainGrow(h, pool, range) {
+      const near2 = pool.filter((x) => x !== h && droneDist(posOf(x.mn), posOf(h.mn)) <= range);
+      const m = [h], links = [];
+      while (m.length < DCH.MAX) {
+        const t = m[m.length - 1], last = links.length ? links[links.length - 1].act : "", mate = bondOf(t.mn);
+        const cand = near2.filter((x) => !m.includes(x)).map((g) => ({ g, acts: chainActs(g, t) })).filter((c2) => c2.acts.length);
+        if (!cand.length) break;
+        for (const c2 of cand) c2.s = (c2.g.mn === mate ? 10 : 0) + (near2.some((y) => y !== c2.g && !m.includes(y) && chainActs(y, c2.g).length) ? 3 : 0) + (c2.acts[0] !== last ? 2 : 0) + Math.random() * 2;
+        const c = cand.sort((a, b) => b.s - a.s)[0];
+        const act = c.acts[0] === last && c.acts.length > 1 && Math.random() < 0.6 ? c.acts[1] : c.acts[0];
+        links.push(chainLink(c.g, t, act));
+        m.push(c.g);
+      }
+      if (m.length < DCH.MIN) return null;
+      let ring = null;
+      if (Math.random() < DCH.RING_CHANCE) {
+        const a = chainActs(h, m[m.length - 1]);
+        if (a.length) ring = chainLink(h, m[m.length - 1], a[0]);
+      }
+      return { m, links, ring };
+    }
+    function chainPlan(pool, range) {
+      const score = (x) => (heatCalled(x.mn) ? 4 : 0) + (x.type === "nugget" ? 3 : 0) + (x.type === "sex" ? 1 : 0) + (inHeat(prodOf(x.mn)) ? 1 : 0) + Math.random();
+      let best = null;
+      for (const h of pool.slice().sort((a, b) => score(b) - score(a)).slice(0, 4)) {
+        const p = chainGrow(h, pool, range);
+        if (p && (!best || p.m.length > best.m.length)) best = p;
+        if (best && best.m.length >= Math.min(DCH.MAX, pool.length)) break;
+      }
+      return best;
+    }
+    function chainFixed(list2) {
+      const links = [];
+      for (let i = 1; i < list2.length; i++) {
+        const a = chainActs(list2[i], list2[i - 1]);
+        if (!a.length) return { why: unitName(list2[i].unit) + " has nothin' it can do to " + unitName(list2[i - 1].unit) + " that they've both said yes to" };
+        links.push(chainLink(list2[i], list2[i - 1], a[0]));
+      }
+      const ra = chainActs(list2[0], list2[list2.length - 1]);
+      return { m: list2, links, ring: ra.length && Math.random() < DCH.RING_CHANCE ? chainLink(list2[0], list2[list2.length - 1], ra[0]) : null };
+    }
+    function chainSpot(p, taken) {
+      if (!p) return null;
+      const near2 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [2, 1], [-2, 1], [2, -1], [-2, -1], [1, 2], [-1, 2], [1, -2], [-1, -2]];
+      for (const [dx, dy] of near2) {
+        const x = p.X + dx, y = p.Y + dy;
+        if (x >= 0 && y >= 0 && !taken.has(x + "," + y) && !droneBlocked(x, y)) return { X: x, Y: y };
+      }
+      return { X: p.X, Y: p.Y };
+    }
+    const CH_FARM = {
+      call: [
+        `The farm girl looks over the idle drones, counts %k of them stood about doin' nothin', and snaps her fingers. "Nose to tail, the lot of you. %h's at the front."`,
+        `"Idle drones are wasted drones," the farm girl says to nobody in particular, and starts pointin'. %k of them, lined up behind %h.`,
+        `The farm girl claps twice. Every idle visor in earshot turns her way. "Daisy chain. %h, you're the front. The rest of you, fall in behind."`,
+        "A whistle from the farm girl, the one the drones all know. %k units stop what they weren't doin' and file over toward %h.",
+        `The farm girl spots %k drones loafin' about and grins. "Since you're all stood there anyway." She sends them to %h, one behind the other.`,
+        `"Daisy chain," the farm girl announces, like she's callin' a square dance. %k drones go to it, %h at the head of the line.`,
+        `The farm girl's had enough of watchin' drones stand about. "Chain up. %h first, then the rest of you, each one on the next."`,
+        'The farm girl jingles the keys on her belt. "Right. %k of you, one long line, %h at the front. Go on."'
+      ],
+      callby: [
+        "%b wants a chain, so the farm girl lines one up: %k drones, %h at the front.",
+        "On %b's say-so the farm girl whistles up %k drones and sends them to %h, nose to tail.",
+        '"You heard %b," says the farm girl. "Daisy chain. %h first." %k drones go to it.',
+        "%b calls for a chain. The farm girl points: %h at the front, the rest behind, %k in all.",
+        "The farm girl gets %b's nod and claps her hands. %k drones, one long line, startin' with %h.",
+        "%b's orderin' up a daisy chain. The farm girl's happy to oblige: %k drones, %h leadin'."
+      ],
+      start: [
+        "The chain's together: %L.",
+        "There they go, %k drones joined up nose to tail: %L.",
+        `The farm girl walks the length of it, checkin' every link: %L. She nods. "Good. Get on with it."`,
+        "Linked up and workin': %L.",
+        "%k drones and not a gap between 'em: %L.",
+        "It's a proper daisy chain now. %L.",
+        `The farm girl reads the chain off like a shoppin' list: %L. "Lovely."`
+      ],
+      ring: [
+        "And %h reaches back to %e and closes it: not a line now, a ring. No front, no back, just drones.",
+        "%h won't be left out. It takes %e, and the chain closes into a circle.",
+        "The ends meet. %h on %e, and the daisy chain's a daisy ring.",
+        '"Close it," says the farm girl, and %h does: the front of the chain takes the back, and round it goes.',
+        "The chain bites its own tail: %h on %e. Every drone in it is givin' and gettin' now.",
+        "A ring, now. %h gets %e, and there's nowhere in it to rest."
+      ],
+      beat: [
+        "The whole chain rocks together, one long wet rhythm from %e back up to %h.",
+        "Somewhere in the middle of the chain a visor flickers. The beat doesn't miss.",
+        `The farm girl leans on a post and watches the chain work like it's the weather. "Keep that pace."`,
+        "Every drone in the line is moanin' on the same beat now, %k mask speakers buzzin' in time.",
+        "The chain's slick from one end to the other. Nobody in it's stopped once.",
+        "Folk passin' slow down to look. %k drones, one long wet rhythm, and %h at the front takin' all of it.",
+        '"Steady," the farm girl says, and the chain steadies, every link at once.',
+        "The noise the chain makes carries right across the barn: slaps and gasps and %k visors chimin' out of step."
+      ],
+      finish: [
+        "It goes off down the line like a row of dominoes, %e first and %h last, and the chain sags apart in a warm, drippin' heap.",
+        "One after another the whole chain finishes, back to front, till %h's the last one shakin'.",
+        'The farm girl counts them off as they go: %k for %k. "Good drones."',
+        "And that's the chain spent. %k drones in a puddle, visors dim and blissed.",
+        "The last of them comes with a shudder that runs right back up the line. Then it's quiet, apart from the drippin'.",
+        "Done. The farm girl writes it in her book: %k drones, one chain, nothin' wasted.",
+        "The chain comes apart slow, link by sticky link, and the farm girl's already lookin' for a mop."
+      ],
+      best: [
+        "The farm girl chalks it on the barn door: %k in a chain, the longest yet.",
+        `"%k!" The farm girl's impressed. "That's a record. It's goin' on the board."`,
+        "A new best for the farm: %k drones in one chain. ?drone chain shows the board.",
+        "That's the longest chain the farm's seen: %k. The farm girl writes it down twice to be sure.",
+        "The farm girl whistles. %k in a row. Nobody's beaten that.",
+        "Record chain, %k long. The farm girl's grinnin' like she made it herself. She sort of did."
+      ],
+      stop: [
+        "%b breaks the chain up. The drones come apart, drippin' and dazed, and go back to their shifts.",
+        `"That'll do," says %b, and the chain comes apart, link by link.`,
+        "%b calls time on the chain. Every drone in it stops dead and lets go.",
+        "The chain's broken up on %b's word. The drones unhook and blink at each other.",
+        "%b claps once. The daisy chain falls apart into %k separate, very sticky drones.",
+        "On %b's say-so the chain's done. Nobody finished. The drones go back to work achin'."
+      ]
+    };
+    const ACT_WORDS = {
+      breed: (g, t) => g + " buried in " + t,
+      ride: (g, t) => g + " ridin' " + t + "'s cock",
+      mouth: (g, t, ck) => g + "'s mouth on " + t + (ck ? "'s cock" : ""),
+      milk: (g, t) => g + " strippin' " + t + "'s teats"
+    };
+    function chainWords(c) {
+      const say3 = (l) => ACT_WORDS[l.act](chainUnit(l.g), chainUnit(l.t), makesSemen(l.t));
+      const parts = c.links.map(say3);
+      if (c.ring) parts.push("and " + say3(c.ring) + " to close the ring");
+      return chainUnit(c.m[0]) + " at the front, " + parts.join(", ");
+    }
+    function chainFarm(kind, c, by) {
+      const pool = CH_FARM[kind];
+      if (!pool || !c.m.length) return;
+      const said = state.chainFarmSaid || (state.chainFarmSaid = []);
+      const fresh = pool.filter((s) => !said.includes(s)), from = fresh.length ? fresh : pool;
+      const line = from[Math.floor(Math.random() * from.length)];
+      said.push(line);
+      if (said.length > 40) said.shift();
+      const text = line.replace(/%L/g, chainWords(c)).replace(/%k/g, NUM_WORD[c.m.length] || String(c.m.length)).replace(/%h/g, chainUnit(c.m[0])).replace(/%e/g, chainUnit(c.m[c.m.length - 1])).replace(/%b/g, by ? plainName(by) : "Somebody");
+      emote("\u{1F33C} " + text.charAt(0).toUpperCase() + text.slice(1), c.m[0], c.m.slice(1));
+    }
+    function chainStart(plan, by) {
+      const now = Date.now(), D = dronesNow();
+      const c = state.chain = {
+        id: now,
+        at: now,
+        by: by || 0,
+        m: plan.m.map((x) => x.mn),
+        links: plan.links,
+        ring: plan.ring,
+        step: "gather",
+        leg: now,
+        next: 0,
+        i: 0,
+        fi: 0,
+        beats: workRand(DCH.BEATS),
+        spots: {},
+        anchor: null
+      };
+      const taken = droneTaken();
+      let prev = posOf(c.m[0]);
+      c.anchor = prev ? { X: prev.X, Y: prev.Y } : null;
+      for (let i = 1; i < c.m.length; i++) {
+        const s = chainSpot(prev, taken);
+        c.spots[c.m[i]] = s;
+        if (s) {
+          taken.add(s.X + "," + s.Y);
+          prev = s;
+        }
+      }
+      c.m.forEach((mn, i) => {
+        const x = D.get(mn);
+        if (!x) return;
+        x.job = { kind: "chain", free: true, at: now, chain: c.id, idx: i };
+        droneBusy(mn, true, "a daisy chain");
+        chainSeen().set(mn, now);
+        dyStat(x, "chain", i + 1 + "/" + c.m.length);
+      });
+      chainBoard().lastAt = now;
+      chainFarm(by ? "callby" : "call", c, by);
+      const h = D.get(c.m[0]);
+      if (h) dpSay(h, "chain.head", { k: c.m.length, t: chainUnit(c.m[1]) }, 2500);
+      c.m.slice(1).forEach((mn, j) => {
+        const x = D.get(mn);
+        if (!x) return;
+        dpSay(x, "chain.join", { t: chainUnit(c.m[j]), k: c.m.length }, 4e3 + j * 1800);
+        if (c.spots[mn]) lead(mn, c.spots[mn], false, "to a daisy chain");
+      });
+      audit(by || CFG.BOT_MEMBER, "DRONE_CHAIN", c.m.join(">"));
+      return c;
+    }
+    function chainRelease(mn, c, key, vars, wait) {
+      const x = dronesNow().get(mn);
+      if (!x) return;
+      if (x.job && x.job.kind === "chain" && x.job.chain === c.id) droneEndJob(x, true);
+      dyStat(x, "chain", "");
+      if (key) dpSay(x, key, vars || {}, wait == null ? 1500 : wait);
+    }
+    function chainEnd(c, why, by) {
+      if (!c || state.chain !== c) return;
+      state.chain = null;
+      if (why === "stop") chainFarm("stop", c, by);
+      c.m.forEach((mn, i) => {
+        const key = why === "fizzle" ? i === 0 ? "chain.fizzle" : "" : why === "lost" ? "chain.lost" : "";
+        chainRelease(mn, c, key, { t: c.goneUnit || "", k: c.m.length }, 1200 + i * 1500);
+        if (why === "safe" && charFor(mn)) tell(mn, "\u{1F33C} The chain's come apart, sugar. Back to your shift.");
+      });
+    }
+    function chainCut(c, idx, why) {
+      const goneMn = c.m[idx], front = c.m.slice(0, idx), back = c.m.slice(idx + 1);
+      const keep = front.length >= back.length ? front : back, drop = c.m.filter((mn) => mn !== goneMn && !keep.includes(mn));
+      c.goneUnit = chainUnit(goneMn);
+      chainRelease(goneMn, c, "");
+      c.m = c.m.filter((mn) => mn !== goneMn);
+      if (keep.length < DCH.MIN) {
+        chainEnd(c, c.step === "gather" ? "fizzle" : "lost");
+        return true;
+      }
+      for (const mn of drop) chainRelease(mn, c, c.step === "gather" ? "" : "chain.lost", { t: c.goneUnit }, 1500);
+      c.links = c.links.filter((l) => keep.includes(l.g) && keep.includes(l.t));
+      if (c.ring && !(c.ring.g === keep[0] && c.ring.t === keep[keep.length - 1])) c.ring = null;
+      c.m = keep;
+      c.i = Math.min(c.i, c.links.length);
+      c.m.forEach((mn, i) => {
+        const x = dronesNow().get(mn);
+        if (x && x.job && x.job.kind === "chain") {
+          x.job.idx = i;
+          dyStat(x, "chain", i + 1 + "/" + c.m.length);
+        }
+      });
+      return false;
+    }
+    function chainBroken(c) {
+      const far = (a, b) => droneDist(posOf(a), posOf(b)) > DCH.BREAK;
+      if (c.ring && far(c.ring.g, c.ring.t)) c.ring = null;
+      const bad = c.links.filter((l) => far(l.g, l.t));
+      if (!bad.length) return false;
+      const home = (mn) => c.spots[mn] || c.anchor, off = (mn) => {
+        const p = posOf(mn), h = home(mn);
+        return p && h ? droneDist(p, h) : 0;
+      };
+      const who = [...new Set(bad.flatMap((l) => [l.g, l.t]))].sort((a, b) => off(b) - off(a))[0];
+      chainCut(c, c.m.indexOf(who), "walked");
+      return true;
+    }
+    function chainTick(now) {
+      const c = chainNow();
+      if (c) {
+        try {
+          chainStep(c, now);
+        } catch (e) {
+          warn("daisy chain:", e);
+          chainEnd(c, "error");
+        }
+        return;
+      }
+      if (now < (state.chainScan || 0)) return;
+      state.chainScan = now + DCH.SCAN_MS;
+      if (W.__FARMHAND_TEST__ && !W.__chainAuto) return;
+      if (!inRoom() || now - (chainBoard().lastAt || 0) < DCH.GAP_MS || Math.random() >= DCH.CHANCE) return;
+      const pool = [...dronesNow().values()].filter((x) => chainOk(x, now, true));
+      if (pool.length < DCH.MIN) return;
+      const plan = chainPlan(pool, DCH.RANGE);
+      if (plan) chainStart(plan, 0);
+    }
+    function chainStep(c, now) {
+      const D = dronesNow();
+      const lost = c.m.findIndex((mn) => {
+        const x = D.get(mn);
+        return !x || !charFor(mn) || !onMap(mn) || !x.job || x.job.kind !== "chain" || x.job.chain !== c.id;
+      });
+      if (lost >= 0) {
+        chainCut(c, lost, "gone");
+        return;
+      }
+      if (c.step === "gather") {
+        const late = c.m.filter((mn, i) => i > 0 && droneDist(posOf(mn), posOf(c.m[i - 1])) > DCH.NEAR && !(c.spots[mn] && droneDist(posOf(mn), c.spots[mn]) <= 1));
+        if (!late.length) {
+          c.step = "link";
+          c.i = 0;
+          c.next = now + 2500;
+          chainFarm("start", c);
+          return;
+        }
+        if (now - c.at > DCH.GATHER_MS) {
+          chainCut(c, c.m.indexOf(late[0]), "late");
+          return;
+        }
+        if (now - c.leg > DCH.RELEAD_MS) {
+          c.leg = now;
+          for (const mn of late) if (c.spots[mn]) lead(mn, c.spots[mn], false, "to a daisy chain");
+        }
+        return;
+      }
+      if (now < c.next) return;
+      if (c.step === "link") {
+        if (chainBroken(c)) return;
+        const l = c.links[c.i];
+        if (l) {
+          chainLinkOn(c, l, false);
+          c.i++;
+          c.next = now + DCH.LINK_MS;
+          return;
+        }
+        if (c.ring && !c.ringOn) {
+          c.ringOn = true;
+          chainLinkOn(c, c.ring, true);
+          later(() => {
+            if (chainNow() === c && c.ring) chainFarm("ring", c);
+          }, 3500);
+          c.next = now + DCH.LINK_MS + 2e3;
+          return;
+        }
+        c.step = "beat";
+        c.i = 0;
+        c.next = now + DCH.BEAT_MS;
+        return;
+      }
+      if (c.step === "beat") {
+        if (chainBroken(c)) return;
+        c.next = now + DCH.BEAT_MS;
+        for (const mn of c.m) arouse(mn, 12, 95);
+        const all = c.links.concat(c.ring && c.ringOn ? [c.ring] : []), l = all[c.i % all.length];
+        if (l) {
+          const g = D.get(l.g), t = D.get(l.t), behind = c.m[c.m.indexOf(l.g) + 1], r = Math.random();
+          if (behind && g && r < 0.3) dpSay(g, "chain.mid", { t: chainUnit(l.t), c: chainUnit(behind), k: c.m.length });
+          else if (g && r < 0.65) dpSay(g, "chain." + l.act + ".beat", { t: chainUnit(l.t) });
+          else if (t) dpSay(t, "chain.take.beat", { t: chainUnit(l.g) });
+        }
+        if (c.i % 3 === 2) chainFarm("beat", c);
+        c.i++;
+        if (c.i >= c.beats) {
+          c.step = "finish";
+          c.fi = 0;
+          c.order = c.links.slice().reverse().concat(c.ring && c.ringOn ? [c.ring] : []);
+          c.next = now + 3e3;
+        }
+        return;
+      }
+      if (c.step === "finish") {
+        const l = c.order[c.fi++];
+        if (l) {
+          try {
+            chainFinish(c, l);
+          } catch (e) {
+            warn("daisy chain finish:", e);
+          }
+          c.next = now + DCH.FINISH_MS;
+          return;
+        }
+        c.step = "after";
+        c.next = now + 4e3;
+        chainFarm("finish", c);
+        return;
+      }
+      if (c.step === "after") {
+        chainAfter(c, now);
+        c.step = "done";
+        c.next = now + 2e3 + c.m.length * 2200;
+        return;
+      }
+      if (c.step === "done") chainEnd(c, "done");
+    }
+    function chainLinkOn(c, l, ring) {
+      const D = dronesNow(), g = D.get(l.g), t = D.get(l.t);
+      if (!g || !t) return;
+      const behind = c.m[c.m.indexOf(l.g) + 1];
+      dpSay(g, ring ? "chain.ring" : "chain." + l.act + ".on", { t: chainUnit(l.t), c: !ring && behind ? chainUnit(behind) : "", k: c.m.length });
+      dpSay(t, "chain." + l.act + ".took", { t: chainUnit(l.g) }, 2500);
+      arouse(l.g, 10, 95);
+      arouse(l.t, 15, 95);
+    }
+    function chainFinish(c, l) {
+      const D = dronesNow(), g = D.get(l.g), t = D.get(l.t);
+      if (!g || !t) return;
+      if (droneDist(posOf(l.g), posOf(l.t)) > DCH.BREAK) return;
+      const gu = chainUnit(l.g), tu = chainUnit(l.t), lg = (m) => log("Daisy chain, " + plainName(l.g) + " \u2192 " + plainName(l.t) + ": " + m);
+      if (l.act === "breed") {
+        let bred = false;
+        if (chainDenied(l.g)) {
+          dpSay(g, "chain.denied", { t: tu });
+          arouse(l.g, 30, 95);
+        } else {
+          try {
+            okBreed(l.g, l.t);
+            bred = !!cumInto(l.g, l.t, [l.hole || ddHole(l.t) || "vulva"], lg, true);
+          } catch (e) {
+            warn("chain breed:", e);
+          }
+          dpSay(g, "chain.breed.done", { t: tu });
+          arouse(l.g, 100, 100);
+          face(l.g, "afterglow", 60);
+          if (bred) chainBred(g, t);
+        }
+        if (!bred) droneCount(l.t, "uses");
+      } else if (l.act === "ride") {
+        dpSay(g, "chain.ride.done", { t: tu });
+        arouse(l.g, 100, 100);
+        face(l.g, "afterglow", 60);
+        let got = false;
+        if (!chainDenied(l.t)) try {
+          got = !!cumInto(l.t, l.g, [l.hole || rideHole(l.g) || "vulva"], lg, true);
+        } catch (e) {
+          warn("chain ride:", e);
+        }
+        if (!got) droneCount(l.g, "uses");
+      } else if (l.act === "mouth") {
+        dpSay(g, "chain.mouth.done", { t: tu });
+        let got = false;
+        if (!chainDenied(l.t) && makesSemen(l.t)) try {
+          got = !!cumInto(l.t, l.g, ["mouth"], lg, true);
+        } catch (e) {
+          warn("chain mouth:", e);
+        }
+        if (!got) droneCount(l.g, "uses");
+      } else if (l.act === "milk") {
+        const p = prodOf(l.t), keep = milkCap(l.t) * stallShare(l.t), left = p ? Math.max(0, p.milk - keep) : 0;
+        const got = left >= 1 ? drainMilk(l.t, left * DCH.MILK_SHARE) : 0;
+        dpSay(g, "chain.milk.done", { t: tu, m: ml(got) });
+        if (got >= 1) later(() => {
+          if (dronesNow().get(l.g) === g) dyBottle(g, l.t, got, "chain");
+        }, 3e3);
+        saveLedger();
+      }
+      try {
+        const prac = t.type === "breeding" && l.act === "breed" ? "holdit" : t.type === "nugget" ? "full" : t.type === "sex" ? "position" : t.type === "milking" && l.act === "milk" ? "pump" : "";
+        if (prac) dpGain(l.t, t.type, prac, "auto");
+      } catch (e) {
+      }
+      later(() => {
+        if (dronesNow().get(l.t) !== t) return;
+        if (l.act === "milk") {
+          arouse(l.t, 40, 95);
+          return;
+        }
+        if (chainDenied(l.t)) {
+          dpSay(t, "chain.denied", { t: gu });
+          arouse(l.t, 30, 95);
+        } else {
+          dpSay(t, "chain.come", { t: gu });
+          arouse(l.t, 100, 100);
+          face(l.t, "afterglow", 60);
+        }
+      }, 2200);
+    }
+    function chainBred(g, t) {
+      const S = ddStudOf(), k = g.mn + ">" + t.mn;
+      S.pairs[k] = (S.pairs[k] || 0) + 1;
+      S.n = (S.n || 0) + 1;
+      const pg = prodOf(t.mn) && prodOf(t.mn).preg;
+      if (pg && (pg.sires || []).includes(g.mn)) {
+        pg.droneSires = pg.droneSires || {};
+        pg.droneSires[g.mn] = g.unit;
+      }
+      if (t.type === "nugget") {
+        t.caseLoads = (t.caseLoads || 0) + 1;
+        t.caseFrom = t.caseFrom || {};
+        const w = unitName(g.unit);
+        t.caseFrom[w] = (t.caseFrom[w] || 0) + 1;
+        const r = rec(t.mn);
+        if (r) {
+          r.drone = r.drone || { ms: 0, shifts: 0 };
+          r.drone.loads = (r.drone.loads || 0) + 1;
+        }
+        nuggetFilled(t.mn);
+      }
+      saveLedger();
+    }
+    function chainAfter(c, now) {
+      const D = dronesNow(), all = c.links.concat(c.ring && c.ringOn ? [c.ring] : []);
+      c.m.forEach((mn, i) => {
+        const x = D.get(mn);
+        if (!x) return;
+        const sire = all.find((l) => l.t === mn && l.act === "breed"), had = all.find((l) => l.g === mn && l.act !== "milk");
+        let key = "chain.after", v = { k: c.m.length, t: "" };
+        if (x.type === "breeding" && sire && dyHabit(mn, "breeding", "thanksire") && Math.random() < 0.7) {
+          key = "insp.auto.thanksire";
+          v.t = chainUnit(sire.g);
+          try {
+            dpGain(mn, "breeding", "thanksire", "auto");
+          } catch (e) {
+          }
+        } else if (x.type === "sex" && had && dyHabit(mn, "sex", "cleanup") && Math.random() < 0.6) {
+          key = "use.clean";
+          v.t = chainUnit(had.t);
+          try {
+            dpGain(mn, "sex", "cleanup", "auto");
+          } catch (e) {
+          }
+        }
+        dpSay(x, key, v, 800 + i * 2200);
+      });
+      const B = chainBoard(), wk = weekKey();
+      B.n = (B.n || 0) + 1;
+      if (!B.week || B.week.key !== wk) B.week = { key: wk, n: 0 };
+      B.week.n++;
+      const units = c.m.map((mn) => {
+        const x = D.get(mn);
+        return x ? x.unit : "00";
+      });
+      const entry2 = { at: now, units, acts: c.links.map((l) => l.act), ring: !!(c.ring && c.ringOn), by: c.by || 0 };
+      B.last = (B.last || []).concat(entry2).slice(-DCH.KEEP);
+      const best = !B.best || units.length > B.best.len || units.length === B.best.len && entry2.ring && !B.best.ring;
+      if (best) B.best = { len: units.length, units, ring: entry2.ring, at: now };
+      for (const mn of c.m) {
+        const r = rec(mn);
+        if (r) {
+          r.drone = r.drone || { ms: 0, shifts: 0 };
+          r.drone.chains = (r.drone.chains || 0) + 1;
+        }
+      }
+      if (best && B.n > 1) later(() => chainFarm("best", { m: c.m.slice(), links: c.links, ring: c.ring }), 9e3);
+      saveLedger();
+    }
+    function chainMemberStep(d) {
+      const c = chainNow();
+      if (!c || !d.job || d.job.chain !== c.id || !c.m.includes(d.mn)) droneEndJob(d, true);
+    }
+    function chainSafe(mn) {
+      const c = chainNow();
+      if (!c || !c.m.includes(mn)) return;
+      chainRelease(mn, c, "");
+      c.m = c.m.filter((x) => x !== mn);
+      chainEnd(c, "safe");
+    }
+    function chainCmd(sender, a, R) {
+      const w = String(a[0] || "").toLowerCase(), now = Date.now(), c = chainNow();
+      if (/^(on|off|yes|no)$/.test(w)) {
+        const r2 = rec(sender);
+        if (!r2) return R("You need to be on the books for that, sugar. ?apply first!");
+        r2.noChain = /^(off|no)$/.test(w);
+        saveLedger();
+        if (r2.noChain && inChain(sender)) chainSafe(sender);
+        try {
+          syncCompanions(true);
+        } catch (e) {
+        }
+        return R(r2.noChain ? "\u{1F33C} You're out of the daisy chains, sugar: on shift, the farm girl won't line you up in one. ?drone chain on lets her." : "\u{1F33C} You're in for daisy chains, sugar. On shift and stood idle with other drones about, the farm girl may line you up nose to tail with them. Who may have you is still your ?drone let drones. ?drone chain off keeps you out.");
+      }
+      if (/^(stop|break|end)$/.test(w)) {
+        if (!c) return R("\u{1F33C} There's no chain goin' right now, sugar.");
+        if (!isProprietor(sender) && !c.m.some((mn) => canReleaseDrone(sender, mn))) return R("Only a proprietor, or a keyholder of a drone in it, can break a chain up.");
+        chainEnd(c, "stop", sender);
+        audit(sender, "DRONE_CHAIN_STOP", c.m.join(">"));
+        return R("\u{1F33C} Chain broken up. Nobody in it got to finish.");
+      }
+      if (/^(go|start|now|call|make)$/.test(w)) {
+        if (c) return R("\u{1F33C} There's a chain goin' already, sugar: " + chainWords(c) + ". ?drone chain stop breaks it up.");
+        const names = a.slice(1).map(String).filter(Boolean);
+        const mine = (x) => isProprietor(sender) || canReleaseDrone(sender, x.mn);
+        let plan;
+        if (names.length) {
+          const list2 = [];
+          for (const n of names) {
+            const x = dronesNow().get(dyWho(n));
+            if (!x) return R("\u{1F33C} " + n + " isn't a drone on shift, sugar.");
+            if (list2.includes(x)) continue;
+            if (!mine(x)) return R("Only a proprietor, or a keyholder of every drone in it, can call a chain. " + unitName(x.unit) + " isn't yours to order.");
+            if (!chainOk(x, now, false)) return R("\u{1F33C} " + unitName(x.unit) + " can't be in a chain just now: " + (chainOff(x.mn) ? "it said ?drone chain off" : x.job ? "it's busy" : x.type === "nugget" && !(x.cased && nuggetOpen(x)) ? "its case is shut" : "it's not free") + ".");
+            list2.push(x);
+          }
+          if (list2.length < DCH.MIN) return R("\u{1F33C} A chain takes three drones or more, sugar, front one first: ?drone chain go 04 07 02.");
+          plan = chainFixed(list2.slice(0, DCH.MAX));
+          if (plan.why) return R("\u{1F33C} That chain won't hold: " + plan.why + ". Try them in another order, or let the farm girl pick: ?drone chain go.");
+        } else {
+          const pool = [...dronesNow().values()].filter((x) => chainOk(x, now, false) && mine(x));
+          if (pool.length < DCH.MIN) return R("\u{1F33C} There aren't three free drones " + (isProprietor(sender) ? "" : "of yours ") + "on shift that'll make a chain, sugar.");
+          plan = chainPlan(pool, Infinity);
+          if (!plan) return R("\u{1F33C} Those drones can't make a chain between them, sugar: nobody's said yes to what the others can do. ?drone let drones decides.");
+        }
+        const s = chainStart(plan, sender);
+        return R("\u{1F33C} Chain called: " + s.m.map(chainUnit).join(", then ") + ". They're on their way.");
+      }
+      const B = chainBoard(), r = rec(sender), lines = ["\u{1F33C} Daisy chains: three or more drones on shift, idle near each other, lined up nose to tail by the farm girl. Each one gives to the one in front and takes from the one behind."];
+      lines.push(c ? "Goin' now" + (c.step === "gather" ? ", gettin' together" : "") + ": " + chainWords(c) + "." : "None goin' right now.");
+      lines.push("This week: " + (B.week && B.week.key === weekKey() ? B.week.n : 0) + ". All told: " + (B.n || 0) + ".");
+      if (B.best) lines.push("The longest: " + B.best.len + " drones, " + B.best.units.map(unitName).join(", ") + (B.best.ring ? ", closed into a ring" : "") + ".");
+      const last = (B.last || []).slice(-3).reverse();
+      if (last.length) lines.push("Lately: " + last.map((e) => Math.max(1, Math.round((now - e.at) / 6e4)) + " min ago, " + e.units.map(unitName).join(" \u2192 ") + (e.ring ? ", a ring" : "")).join("; ") + ".");
+      if (r) lines.push("You: in " + (r.drone && r.drone.chains || 0) + ". " + (r.noChain ? "You've said no to them: ?drone chain on." : "You're in for them on shift: ?drone chain off keeps you out."));
+      lines.push("A keyholder of every drone in it, or a proprietor: ?drone chain go [units, front first] calls one; ?drone chain stop breaks one up.");
+      R(lines.join("\n"));
+    }
+    const chainJobWords = (j) => j && j.kind === "chain" ? "in a daisy chain" : "";
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __dchain: {
+      DCH,
+      CH_FARM,
+      chainOk,
+      chainActs,
+      chainPlan,
+      chainFixed,
+      chainStart,
+      chainTick,
+      chainStep,
+      chainEnd,
+      chainCut,
+      chainSafe,
+      chainCmd,
+      chainWords,
+      chainBoard,
+      chainNow: () => chainNow(),
+      chainSeen
+    } });
     const TEXT = {};
     TEXT.help = `\u{1F33E} THE FARM OFFICE \xB7 B&B FARM \u{1F33E}
 Well hey there, %name%! I'm the gal behind the desk. \u{1F495}
@@ -82578,6 +83687,11 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
             dispSafe(sender);
           } catch (e) {
             warn("safeword dispensary:", e);
+          }
+          try {
+            chainSafe(sender);
+          } catch (e) {
+            warn("safeword chain:", e);
           }
           try {
             dairySafe(sender);

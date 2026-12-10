@@ -417,8 +417,10 @@ const TASK_OF = [
   // (routines batch 4)
   [/^bench\.on$/, () => "the use bench"], [/^stall\.(go|in)$/, () => "a glory stall shift"], [/^handle\.(go|lead|mount)$/, (v) => "stud: " + (v.t || "a stud") + " to " + (v.c || "stock")],
   [/^pump\.(go|on|beat)$/, () => "the pump, at the stanchion"], [/^milked\.(start|seed)$/, (v) => "milked by " + (v.t || "a milkin' drone")], [/^bottles\.(go|pick)$/, () => "milk bottles to the shelf"],
+  // (daisy chains, Dec 10)
+  [/^chain\.(head|join)$/, (v) => "daisy chain" + (v.k ? " of " + v.k : "")], [/^chain\.(breed|mouth|ride|milk)\.on$|^chain\.ring$/, (v) => "daisy chain: " + (v.t || "the one in front")],
 ];
-const TASK_DONE = /^(trough\.done|escort\.drop|patrol\.report|train\.done|set\.done|milk\.done|self\.done|seed\.done|seed\.spill|use\.done|breed\.done|case\.use\.done|insp\.clean|insp\.faults|cor\.done|muck\.done|clothes\.done|restock\.empties|restock\.jar|polish\.done|furn\.up|furn\.done|table\.up|laps\.time|laps\.led|turnout\.done|walk\.done|supper\.done|lockup\.done|bench\.off|stall\.out|handle\.done|handle\.refused|handle\.lost|pump\.done|pump\.dry|pump\.lost|milked\.done|bottles\.shelve)$/;
+const TASK_DONE = /^(chain\.after|chain\.lost|chain\.fizzle|trough\.done|escort\.drop|patrol\.report|train\.done|set\.done|milk\.done|self\.done|seed\.done|seed\.spill|use\.done|breed\.done|case\.use\.done|insp\.clean|insp\.faults|cor\.done|muck\.done|clothes\.done|restock\.empties|restock\.jar|polish\.done|furn\.up|furn\.done|table\.up|laps\.time|laps\.led|turnout\.done|walk\.done|supper\.done|lockup\.done|bench\.off|stall\.out|handle\.done|handle\.refused|handle\.lost|pump\.done|pump\.dry|pump\.lost|milked\.done|bottles\.shelve)$/;
 function taskNote(key, vars) {
   if (!D) return;
   const k = String(key || ""), v = vars || {};
@@ -794,8 +796,8 @@ export function droneCommand(args) {
 
 // ── the bar at the top ──
 const clock = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m" : m + "m"; };
-const STAT_KEYS = ["quota", "belly", "shelf", "yield", "taps", "visit"];
-const STAT_WORD = { quota: "QUOTA ", belly: "BELLY ", shelf: "SHELF ", yield: "YIELD ", taps: "TAPS ", visit: "" };
+const STAT_KEYS = ["chain", "quota", "belly", "shelf", "yield", "taps", "visit"];
+const STAT_WORD = { chain: "CHAIN ", quota: "QUOTA ", belly: "BELLY ", shelf: "SHELF ", yield: "YIELD ", taps: "TAPS ", visit: "" };
 const statLine = () => { const st = (D && D.stats) || {}; return STAT_KEYS.filter((k) => st[k]).map((k) => " · " + STAT_WORD[k] + String(st[k]).toUpperCase()).join(""); };
 function hud() {
   const d = W.document; if (!d || !d.body) return;
@@ -901,6 +903,8 @@ export function droneCards(pc) {
         pill(lets.pair === "first", "Drones first", () => pc.send && pc.send("drone pair first"), "the drones that let it first, then the herd"),
         pill(lets.pair === "pick", "Its pick" + (lets.pick ? ": Unit " + lets.pick : ""), () => pc.send && pc.send("drone pair pick"), "one unit first whenever it's free: ?drone pick <unit>")),
       muted("A bonded mate always comes first. ?drone studbook shows which unit bred which."),
+      h("div", { style: { marginTop: "6px" } }, optRow("chain", "Daisy chains", "On shift and stood idle near other drones, the farm girl may line you up nose to tail with them: you give to the drone in front and take from the one behind. Who may have you is still up to the buttons above. ?safe ends it for everybody."),
+        btn("The chain board", () => pc.send && pc.send("drone chain"))),
       h("div", { style: { marginTop: "6px" } }, muted(lets.bond ? "Bonded to " + lets.bond + ". You stand by together, a breedin' or sex drone of you goes to its mate first, and a fault owed by one is owed by both." : "Not bonded. ?drone bond <unit> on shift asks another drone; it has ten minutes to ask you back."),
         lets.bond ? btn("Break the bond", () => pc.send && pc.send("drone unbond")) : null),
       muted("On shift: ?drone sync <unit> (or the ⇄ by a workmate on your screen) puts you two in step for five minutes. ?drone charge sends you to the charger. ?drone board shows the day's board.")),

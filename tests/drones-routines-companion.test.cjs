@@ -331,6 +331,25 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(!/QUOTA/.test(hudText()) && /SHELF 12/.test(hudText()), '...one cleared, the other kept');
   msg({ do: 'stat', k: 'shelf', s: '' }); await wait(60);
 
+  // ── 11d. daisy chains (Dec 10): CHAIN on its bar, the switch, the lines ──
+  for (const [k7, L7] of [['_', 'chain.head'], ['nugget', 'chain.head'], ['breeding', 'chain.breed.on'], ['sex', 'chain.ride.on'], ['sex', 'chain.mouth.beat'], ['milking', 'chain.milk.done'], ['nugget', 'chain.breed.took'],
+    ['labour', 'chain.mid'], ['sex', 'chain.mid'], ['nugget', 'chain.come'], ['nugget', 'chain.denied'], ['pony', 'chain.after'], ['kennel', 'chain.lost'], ['nugget', 'chain.fizzle']])
+    ok((k7 === '_' ? L._[L7] || [] : poolOf(k7, L7)).length >= 6, 'a ' + k7 + ' drone\'s ' + L7 + ': six lines or more');
+  ok(!poolOf('nugget', 'chain.after').some((l) => /\b(stands?|stood|kneels?|walks?|walkin'|knees)\b/i.test(l)) && poolOf('sex', 'chain.mid').length > poolOf('labour', 'chain.mid').length, '...a nugget never stands or walks off after; a sex drone\'s own lines on top of every drone\'s');
+  msg({ do: 'stat', k: 'chain', s: '2/4' }); await wait(60);
+  ok(/CHAIN 2\/4/.test(hudText()), 'CHAIN 2/4 on its bar');
+  msg({ do: 'stat', k: 'chain', s: '' }); await wait(60);
+  ok(!/CHAIN/.test(hudText()), '...and off again');
+  box = cardsFor({ droneLet: { milk: true, drones: 'any', chain: false } });
+  const dw = [...box.children].find((x) => /🤖 Drones with drones/.test(x.textContent));
+  const dwb = (t) => [...dw.querySelectorAll('button')].find((b) => b.textContent.replace(/^✓ /, '') === t || b.textContent.startsWith(t));
+  ok(dw && dwb('Daisy chains') && !dwb('Daisy chains').className.includes('on'), 'Settings › 🤖 Drones with drones: Daisy chains, off as the farm has it');
+  asked.length = 0; dwb('Daisy chains').click(); dwb('The chain board').click();
+  ok(asked.join('|') === 'drone chain on|drone chain', '...the switch and the board ask the farm: ' + asked.join(', '));
+  box = cardsFor({ droneLet: { milk: true } });
+  const dw2 = [...box.children].find((x) => /🤖 Drones with drones/.test(x.textContent));
+  ok(dw2 && [...dw2.querySelectorAll('button')].find((b) => /Daisy chains/.test(b.textContent)).className.includes('on'), '...unset: on');
+
   // ── 11b. routines batch 3 (Dec 9): a chore drone as furniture, the game's own leash for walkies ──
   for (const L5 of ['order.furniture.auto', 'muck.go', 'furn.down', 'table.down', 'insp.auto.furniture', 'insp.auto.polish', 'insp.auto.tidy']) ok(poolOf('labour', L5).length >= 6, 'a chore drone\'s ' + L5 + ': six lines or more');
   for (const [k5, L5] of [['pony', 'tack.bridle'], ['pony', 'laps.time'], ['pony', 'insp.auto.tack'], ['kennel', 'walk.clip'], ['kennel', 'supper.eat'], ['kennel', 'lockup.in'], ['kennel', 'insp.auto.leash'], ['nugget', 'case.polished']]) ok(poolOf(k5, L5).length >= (k5 === 'nugget' ? 3 : 6), 'a ' + k5 + '\'s ' + L5 + ': plenty to pick from');

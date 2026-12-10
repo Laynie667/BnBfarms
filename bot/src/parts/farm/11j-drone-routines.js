@@ -116,13 +116,14 @@
   }
 
   // ── ORDERS ──
-  const DR_ORDERS = [["kneel", /\b(kneel|on (its|your) knees)\b/i], ["attention", /\b(attention|ten-?hut)\b/i], ["rise", /\b(rise|stand up|get up|on (its|your) feet)\b/i]];
-  const DR_DID = { kneel: "knelt", attention: "came to attention", rise: "got up off its knees" };
+  // (furniture, routines batch 3: a chore drone's only, "Unit 04, footrest": down on all fours)
+  const DR_ORDERS = [["furniture", /\b(furniture|footrest|foot ?stool|ottoman|all fours|(?:be|make) (?:a|the|my|our) table)\b/i], ["kneel", /\b(kneel|on (its|your) knees)\b/i], ["attention", /\b(attention|ten-?hut)\b/i], ["rise", /\b(rise|stand up|get up|on (its|your) feet)\b/i]];
+  const DR_DID = { kneel: "knelt", attention: "came to attention", rise: "got up off its knees", furniture: "got down on all fours as furniture" };
   // its number with an order in it, from somebody who may order it (dpTriggerHeard, 11h-drone-path.js). → true: it was an order
   function drOrderHeard(mn, by, text){
     const d = dronesNow().get(mn), t = String(text || "");
     if (!d || t.length > 120 || !(isProprietor(by) || canReleaseDrone(by, mn))) return false;
-    const o = (DR_ORDERS.find(([, re]) => re.test(t)) || [])[0];
+    const o = (DR_ORDERS.find(([k, re]) => (k !== "furniture" || d.type === "labour") && re.test(t)) || [])[0];
     if (!o || d.type === "nugget") return false;
     if (d.job || drHeld(d, Date.now()) || !hasCompanion(mn)) return true;   // (busy: it doesn't hear it)
     drOrder(d, o, by);
@@ -143,6 +144,7 @@
   function drPoseDone(d, o){
     const C = charFor(d.mn), pose = (C && C.ActivePose) || [];
     if (o === "kneel") return DPATH.kneels(pose);
+    if (o === "furniture") return DPATH.onFours(pose);
     if (o === "attention") return DPATH.attentionPose(pose);
     return !DPATH.kneels(pose);
   }

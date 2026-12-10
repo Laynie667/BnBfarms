@@ -41,8 +41,11 @@
       const stock = presentStock().filter(m => !stockedNow(m) && !onShiftDrone(m));   // (a drone on shift keeps workin': 11b-drones.js)
       for (const m of stock) sound(m, "bell");
       announce("🔔 Soo-eee! Feedin' time"+(w.indoors ? ", in the barn on account of the weather" : " at the trough")+". Come and get it, sweeties!");
-      let fetched = new Set(); try { if (pt) fetched = droneFeedFetch(stock, pt); } catch(e){ warn("drone fetch:", e); }   // (a chore drone fetches some of 'em instead)
-      if (pt) for (const m of stock) if (!fetched.has(m)) teleport(m, pt, false);
+      // (the pets go to a kennel trainer's bowls instead, if one's free: 11m-drone-stable.js)
+      let supped = new Set(); try { if (pt) supped = stableSupperCall(stock); } catch(e){ warn("drone supper:", e); }
+      const rest = stock.filter(m => !supped.has(m));
+      let fetched = new Set(); try { if (pt) fetched = droneFeedFetch(rest, pt); } catch(e){ warn("drone fetch:", e); }   // (a chore drone fetches some of 'em instead)
+      if (pt) for (const m of rest) if (!fetched.has(m)) teleport(m, pt, false);
       try { if (stock.length) subSay("feeding", stock[Math.floor(Math.random()*stock.length)]); } catch(e){ /* only a line */ }   // (now and then a line a player wrote for feedin' time: 10q2-submissions.js)
     }
     // curfew starts / ends

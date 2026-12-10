@@ -29,6 +29,7 @@
       let m = given || (what ? [what, ["face", "chest", "tummy"]] : MESS_BY_TRAP[kind]);
       if (kind === "stocks" && Math.random() < 0.5) m = ["cake", m[1]];   // some of the pies are cake
       if (!m || (!MESS[m[0]] && m[0] !== "cum")) return false;
+      try { floorFromTrap(mn, m[0]); } catch(e){ /* only the floor */ }   // (some of it's left on the floor too, for the chore drones: 11l-drone-chores.js)
       return bodyMark(mn, Object.assign({ splat: m[1], mess: m[0] }, MESS[m[0]] ? { color: MESS[m[0]] } : {}));   // (cum keeps the game's own white splatters)
     } catch(e){ return false; }
   }

@@ -212,7 +212,12 @@
       const pent = !!p.pentUp, got = drainSemen(t, p.semen);   // (milked dry)
       if (pent){ p.pentUp = false; p.semenFullSince = 0; }
       arouse(t, 100, 100); face(t, "afterglow", 60);
-      if (got >= 1){
+      // (no clean jar left: a chore drone on shift brings them, and it's run out. On the floor it goes: 11l-drone-chores.js)
+      if (got >= 1 && !choreJarTake(d)){
+        choreSpill(d, t, got);
+        workSay(d, "seed.spill", { t: tn, m: ml(got) });
+        tell(t, "🧪 "+droneUnitName(d.unit)+" milked you dry, sugar, but it had no clean jar left: "+ml(got)+" went on the floor for the chore drones to muck out.");
+      } else if (got >= 1){
         const k = bottleSeed(t, got, pent);
         workSay(d, "seed.done", { t: tn, m: ml(got), k });
         tell(t, "🧪 "+droneUnitName(d.unit)+" milked you dry, sugar: "+ml(got)+" bottled as jar #"+k+" on the farm's shelf.");
@@ -231,9 +236,11 @@
         const pent = !!tp.pentUp, got = drainSemen(t, pent ? tp.semen : Math.max(tp.semen * CFG.PROD.LOAD_SHARE, Math.min(tp.semen, CFG.PROD.MIN_LOAD)));
         if (pent){ tp.pentUp = false; tp.semenFullSince = 0; }
         arouse(t, 100, 100);
-        const k = got >= 1 ? bottleSeed(t, got, pent) : 0;
+        const jar = got >= 1 && choreJarTake(d);   // (out of clean jars: it spills, 11l-drone-chores.js)
+        if (got >= 1 && !jar){ choreSpill(d, t, got); workSay(d, "use.spill", { t: tn, m: ml(got) }); tell(t, "🧪 "+droneUnitName(d.unit)+" pulled off to catch your load, but it had no clean jar left: "+ml(got)+" went on the floor."); }
+        const k = jar ? bottleSeed(t, got, pent) : 0;
         if (k){ workSay(d, "use.bottle", { t: tn, m: ml(got), k }); tell(t, "🧪 "+droneUnitName(d.unit)+" caught your load in a jar for the farm, sugar: "+ml(got)+", jar #"+k+"."); saveLedger(); }
-        else workSay(d, "use.finish", { t: tn });
+        else if (jar || got < 1) workSay(d, "use.finish", { t: tn });
       } else {
         workSay(d, j.relief ? "relief.done" : "use.finish", { t: tn }); arouse(t, 100, 100);
         if (j.hole && makesSemen(t)) try { cumInto(t, d.mn, [j.hole], (m) => log("Drone service, "+plainName(t)+" → "+plainName(d.mn)+": "+m), true); if (d.type === "nugget") nuggetFilled(d.mn); } catch(e){ warn("drone service load:", e); }

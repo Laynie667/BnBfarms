@@ -26,6 +26,7 @@ import { MORE_TEXT_A } from "./drone-more.js";    // more of their lines (Dec 9,
 import { MORE_TEXT_B } from "./drone-more2.js";
 import { MORE_TEXT_C } from "./drone-more3.js";
 import { MORE_TEXT_D } from "./drone-more4.js";   // orders, reboots, the sign, the charger, sync, seniors, bonds, drones with drones (Dec 9, routines batch 2)
+import { MORE_TEXT_E } from "./drone-more5.js";   // the chore drone's and the trainers' routines (Dec 9, routines batch 3)
 
 // the kinds: what they're called, the word on their mask, their latex and their glow, and where on the map they stand when
 // idle. (Laynie, Dec 8: "we can color the latex in different colors, per type with color conscious accents that
@@ -1582,4 +1583,4 @@ export function droneMore(text) {
   }
   return n;
 }
-export const MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C) + droneMore(MORE_TEXT_D);
+export const MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C) + droneMore(MORE_TEXT_D) + droneMore(MORE_TEXT_E);

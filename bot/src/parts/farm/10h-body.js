@@ -61,6 +61,7 @@
     if (state.drones && state.drones.has(mn)) return "they're on shift as a drone";   // (11b-drones.js: the farm has them at work)
     if (state.lessons && state.lessons.has(mn)) return "they're in a lesson with a trainer drone";   // (11c-training.js)
     if (state.droneWorkOn && state.droneWorkOn.has(mn)) return "a drone's seein' to them";   // milkin', servin', breedin' (11d-drone-service.js)
+    if (state.stableOn && state.stableOn.has(mn)) return "a trainer drone has them out";   // laps, walkies, supper, turnout, lock-up (11m-drone-stable.js)
     return "";
   }
   function lead(mn, pt, urgent, why){

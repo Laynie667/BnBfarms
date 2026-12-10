@@ -101,10 +101,13 @@
     if (j.step === "fetch"){
       if (droneDist(p, tp) <= 1){
         trainSay(d, "train.take", v);
+        // a pony trainer tacks its pupil up first: bit, bridle, harness (routines batch 3, 11m-drone-stable.js)
+        let tk = 0; try { tk = stableTack(d, j) || 0; } catch(e){ warn("drone tack:", e); }
+        if (tk) j.setMs = (j.setMs || 0) + tk;
         if (j.place && !atPlace(t, j.place)){
-          j.step = "walk"; j.leg = now;
-          later(() => { if (d.job !== j) return; lead(t, j.place.pt, false, "by "+droneUnitName(d.unit)); lead(d.mn, droneNear(j.place.pt), false, "with its pupil"); }, 2500);
-        } else { j.step = "drill"; j.next = now + 6000; later(() => { if (d.job === j) trainSay(d, "train.start", v); }, 3000); }
+          j.step = "walk"; j.leg = now + tk;
+          later(() => { if (d.job !== j) return; lead(t, j.place.pt, false, "by "+droneUnitName(d.unit)); lead(d.mn, droneNear(j.place.pt), false, "with its pupil"); }, 2500 + tk);
+        } else { j.step = "drill"; j.next = now + 6000 + tk; later(() => { if (d.job === j) trainSay(d, "train.start", v); }, 3000 + tk); }
         return;
       }
       if (now - j.leg > 25000){ j.leg = now; const b = spotBeside(t); if (b) lead(d.mn, b, false, "to fetch a pupil"); }   // (they moved: after them)
@@ -233,6 +236,7 @@
     droneEndJob(d);
     saveLedger();
     try { syncCompanions(true); } catch(e){}
+    try { stableAfterLesson(d, j); } catch(e){ warn("drone after lesson:", e); }   // a pony's lap of the track; a pet in the session (11m-drone-stable.js)
   }
   // the lesson's over, one way or another (droneEndJob calls this)
   function trainJobEnded(j){ if (j && j.t){ const L0 = state.lessons && state.lessons.get(j.t); if (L0 && L0.open) L0.open = null; if (state.lessons) state.lessons.delete(j.t); } }

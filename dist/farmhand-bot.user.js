@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.121.0
+// @version      0.122.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -5669,6 +5669,574 @@ Attention: %u holds it so still the latex stops creakin'.
 %u sees %t comin' for its case, and its whole body goes tight with wantin'.
 `;
 
+  // shared/drone-more5.js
+  var MORE_TEXT_E = `
+== labour muck.go
+"Mess logged: %c, by %z. This unit attends." %u picks up a bucket and a stiff brush and goes.
+%u has spotted %c by %z. It fetches the mop without bein' told.
+%u's head turns toward %z like it can smell it from here. %c. It goes.
+"Cleanup required by %z." %u hooks a slop bucket over one arm and sets off.
+A bucket in one hand and a scrubbin' brush in the other, %u makes for %z. There's %c waitin'.
+%u logs %c by %z and heads straight for it. Messes don't sit long while it's on shift.
+%c by %z: reported, assigned, and %u assigned itself before anybody could.
+== labour muck.after
+%t has finished with somebody by %z and left %c behind. %u follows with the mop.
+"Cleanup after %t." %u is already on its way to %z with a bucket.
+Where %t works, %u follows. There's %c by %z, still warm.
+%u waits a polite second after %t's done, then goes to see to %c by %z.
+%t made %c of the boards by %z. Cleanin' up after the sex drone is this unit's job, and %u does it.
+The sex drone moves off and the chore drone moves in. %u heads for %z and the %c %t left there.
+%u watched every second of what %t was doin' by %z. Now it goes to mop up %c.
+== labour muck.start
+%u gets down by %c and starts scrubbin', brisk and thorough.
+%u slops a bucket of water over %c and goes at it with the brush.
+Down on its knees by %z, %u works a rag through %c, back and forth, back and forth.
+%u sprinkles sawdust over %c, lets it soak up the worst, and starts sweepin'.
+"Cleaning." %u bends to %c with the mop and doesn't look up.
+%u wrings out its cloth and sets to %c like it's the only thing on the farm.
+%u kneels in it. There's no clean way to clean %c, and it's not built to mind.
+== labour muck.scrub
+%u scrubs harder. It's comin' up, slow and stringy, and the bucket's gone cloudy.
+Bucket, brush, rinse, again. %u doesn't hurry and doesn't stop.
+%u wrings the mop out into the bucket and goes over the same patch twice more.
+%u gets right down on its hands to reach the last of it, latex squeakin' on the boards.
+"Ninety percent removed." %u keeps on at the edges where it's soaked into the grain.
+%u stops only long enough to change the water, then goes back at it.
+Somebody steps over %u while it scrubs. It doesn't look up. The floor's what matters.
+== labour muck.done
+%u sits back on its heels. %z is clean. "Task complete."
+Not a trace of %c left. %u picks up its bucket and moves on.
+%u gives the boards by %z one last wipe and inspects them. Clean enough to eat off, and somebody might have to.
+"Cleanup complete: %z." %u logs it and carries the dirty water away.
+%c is gone, and %z smells of soap and wet wood again. %u looks almost pleased with itself.
+The mess is mopped up and %u's gloves are filthy. It doesn't seem to mind.
+%u stands, sloshin' bucket in hand. %z is spotless, till the next one.
+== labour clothes.go
+%u is gatherin' %t's %c from wherever the trap flung them.
+%u picks %t's %c out of the straw, one piece at a time, and shakes each one off.
+"Retrieving property: %t." %u collects the %c and heads their way.
+%u found %t's %c hangin' off a fence rail and trodden in the mud. It brings them along.
+%t's %c ended up halfway across the barn. %u fetches every last bit.
+%u comes through the yard with an armful of %t's %c and a look of pure purpose.
+The trap had its fun with %t's %c. %u has the tidyin' up of it.
+== labour clothes.fold
+%u folds %t's %c into a neat square pile, corners lined up, and smooths it flat.
+%u brushes the straw off %t's %c and folds them crisp, the way a shop would.
+Standin' beside a still-bare %t, %u shakes out the %c and folds them one by one.
+%u folds %t's %c with precise little movements, sleeves tucked, seams straight.
+"Folding." %u squares off %t's %c and sets the pile at their feet.
+%u picks the last bits of hay out of %t's %c and folds them so neat it's a shame to wear them.
+%u takes its time foldin', and %t gets to stand there bare for every second of it.
+== labour clothes.give
+%u dresses %t piece by piece, buttonin' and smoothin' like a valet.
+%u holds the %c out for %t, then helps them into it, one limb at a time.
+"Returning property." %u puts %t's %c back on them, tugs everythin' straight, and steps back.
+%u dresses %t with quick latex hands that don't linger anywhere they shouldn't. Mostly.
+%u helps %t into their %c and does up every fastenin' for them, top to bottom.
+%t's %c goes back on, and %u straightens it with a little tug, like settin' a saddle.
+%u kneels to guide %t's feet back into the %c, then rises with it, smooth as you like.
+== labour clothes.done
+%u looks %t over, top to toe, and nods once. Presentable. For now.
+"Livestock clothed." %u logs %t and goes back to work.
+%u gives %t's outfit one last brush down and leaves them be.
+%t is dressed again, and %u has already gone to find the next mess.
+%u steps back from %t, satisfied. Somewhere out there a trap is waitin' to undo all its work.
+"Task complete." %u leaves %t lookin' like nothin' ever happened to them.
+%u flicks one last bit of straw off %t's shoulder and walks away.
+== labour restock.go
+%u hefts a crate of %k clean jars and heads for %t.
+"Supply run: %t." %u carries off %k empty jars, rattlin' in their crate.
+%t is runnin' low on jars. %u fetches a crate of %k from the scullery.
+%u balances a crate of %k jars on one hip and goes to find %t.
+Clean glass clinks in %u's arms: %k jars, washed and ready, for %t.
+%u takes %t its jars. A drone that bottles loads can't bottle without them.
+"Restock: %k units." %u lifts the crate and goes.
+== labour restock.empties
+%u sets the crate of %k jars down beside %t. "Restocked."
+%u lines up %k clean jars within %t's reach, labels facin' out.
+"%k jars delivered to %t." %u slides the crate under the bench.
+%u hands %t the crate, %k fresh jars, and takes the dirty ones away to wash.
+%u stacks %k jars by %t and taps the lid of the crate. Ready for loads.
+%t has %k more jars to fill now. %u makes sure every one's in reach.
+%u sets down %k jars by %t's station, then wipes its gloves. Delivery complete.
+== labour restock.jar.go
+%u carries %k full jars from the farm's shelf toward %t's pump, careful not to slosh.
+"Delivery: %t." %u takes %k sealed jars of seed down off the shelf.
+%u cradles %k warm jars against its chest and heads for %t's display.
+The shelf's got jars to spare and %t's pump is hungry. %u carries %k across.
+%u loads %k jars into a basket and walks them over to %t, slow and steady.
+%u lifts %k jars off the shelf, checks every seal, and takes them to %t.
+%u reads the labels as it carries them: %k jars, every one somebody's load, all for %t.
+== labour restock.jar
+%u slots jar %k into the rack beside %t's pump. "Loaded."
+%u screws jar %k onto the feed line of %t's case and checks the seal.
+"Jar %k delivered to %t." %u wipes the glass and steps back.
+%u sets jar %k by the pump, label turned so the visitors can read whose it was.
+%u hooks jar %k up to %t's pump. The line fills, thick and white.
+Jar %k is at %t's pump now. %u gives the glass a little pat.
+%u racks jar %k by %t and doesn't look at what it's in there for. It knows.
+== _ restock.got
+"Thank you, %t." %u checks the new jars over. %k on hand.
+%u counts the jars with a gloved finger. %k. Enough to work.
+%u nods to %t and slides the crate under its station. %k jars, ready.
+"Supplies received." %u lines the jars up, %k in a neat row.
+%u acknowledges %t's delivery with a dip of its head. %k jars.
+%u holds a clean jar up to the light, turns it, sets it down. %k now. Back to work.
+== nugget case.jar.brought
+%u's display hums as %t hooks jar %k into its pump. It knows exactly what that means.
+Labelled and full, jar %k is by %u's glass now. %u can't stop starin' at it.
+%t loads jar %k into %u's feed line. Inside the case, %u shivers.
+%u watches %t set jar %k beside its pump. The next fillin' is goin' to be that one.
+"Jar %k received." The words fog the inside of %u's glass.
+Jar %k, delivered by %t, and %u's whole body clenches round the thought of it.
+== labour polish.go
+%u collects a soft cloth and a bottle of polish and heads for %t's display.
+"Maintenance: %t." %u goes to polish the glass.
+%t's glass is smudged with handprints again. %u fetches the polish.
+%u notices fingerprints all over %t's display and goes to see to them.
+A rag over one shoulder, %u makes for %t. Visitors keep touchin' the glass.
+%u heads for %t with polish and a chamois. Displays are kept spotless on this farm.
+%u spots a cloudy patch on %t's case from across the room. It can't leave that be.
+== labour polish.start
+%u sprays the front of %t's glass and starts wipin' in slow circles.
+%u breathes on %t's glass and buffs the fog away.
+%u works the cloth over %t's display, top to bottom, every smudge.
+%u polishes the glass right in front of %t's face, close enough to see it blink.
+"Polishing." %u wipes away a long smear where somebody's eager hand slid down.
+%u starts at the top of %t's case and works down, rag squeakin'.
+%u kneels to get the bottom of %t's glass, where the visitors press in closest.
+== labour polish.beat
+%u rubs at a stubborn smear low on %t's glass, right where visitors lean their hips.
+%u buffs till the glass squeaks and %t's reflection looks back at it.
+%u polishes round the brass fittings on %t's case, then the glass again.
+%u wipes the last of the handprints off. There were a lot of them. %t is popular.
+%u steps back, finds one more smudge, and steps back in.
+%u's cloth goes round and round in front of %t, slow and careful and hypnotic.
+%u fogs the glass with its breath once more and buffs it clear. Nearly there.
+== labour polish.done
+%t's glass gleams. %u folds its cloth. "Display maintained."
+%u steps back from %t. You can hardly tell there's glass there at all.
+"Polished." %u leaves %t shinin' like a shop window.
+%u gives %t's glass one last buff and moves on. Fresh for the next visitor.
+Spotless. %u checks its own reflection in %t's case and goes back to work.
+%t's display sparkles. The next handprint won't be long.
+%u tucks its cloth away. Nothin' between %t and an admirin' eye but clean, clear glass.
+== nugget case.polished
+%u's glass is clear as water again, every inch of it on show.
+Behind the freshly polished glass, %u has never been easier to see.
+%u watches %t's cloth go round and round, and feels more on display than ever.
+The glass is spotless, so %u is perfectly visible: every curve, every drip.
+%t polishes the glass round %u's face, and %u stares out through it.
+%u gleams. The case gleams. The visitors are goin' to love it.
+== labour furn.go
+%u notices %t has been sat a while. It goes over.
+"Furniture required: %t." %u heads their way.
+%u catches %t lookin' settled and comes over with purpose.
+%t's been still four minutes. %u's program decides they need somewhere to put their feet.
+%u crosses to %t without a word, already lowerin' itself as it comes.
+%u heads for %t. A keyholder doesn't rest their feet on the bare floor.
+%u sees %t sit, and somethin' in its program clicks over: furniture.
+== labour furn.down
+%u drops to all fours beside %t and goes still, back flat, a footrest.
+%u gets down on its hands and knees by %t's feet and holds there, level as a bench.
+"Furniture deployed." %u lowers itself onto all fours and offers %t its back.
+%u settles on all fours beside %t, head down, back straight, waitin' to be used.
+%u gets into position at %t's side on hands and knees, and doesn't move again.
+%u kneels, then goes down on its hands, a footstool in a latex suit. "For %t's feet."
+%u sinks onto all fours by %t, arches its back just flat enough, and freezes there.
+== labour furn.beat
+%u holds perfectly still under %t's feet. Not a twitch.
+%u's arms tremble once, then lock again. Furniture doesn't shake.
+%u stays flat and level while %t gets comfortable. It's been told it's comfortable.
+A heel shifts on %u's back. %u takes the weight without a sound.
+%u's breath stays slow and even. Footrests don't sigh.
+%u keeps its back flat. If %t spills anythin' on it, it'll clean that up too.
+%u stays put, head bowed, an ottoman with a unit number.
+Somebody walks past and doesn't even notice %u is a person. That's how good it is at this.
+== labour furn.up
+%t gets up, and %u rises off all fours. "Furniture released."
+%u straightens up when %t moves off, and rolls its shoulders, once.
+%t's feet leave its back, and %u gets up, quiet, and goes back to work.
+%u feels %t go and stands. "Service complete."
+%u gets up off all fours the moment %t's gone. Next job.
+%t's done with it. %u stands, sets itself straight, and walks off.
+%u climbs to its feet behind %t, knees pink from the boards, and says nothin' about it.
+== labour furn.done
+Twenty minutes is as long as furniture's scheduled for. %u gets up from beside %t.
+%u's shift as %t's footrest is over. It rises and logs it.
+"Furniture duty complete." %u gets up off its hands and knees beside %t.
+%u's program releases it, and it straightens up from beside %t.
+Time. %u stands up from beside %t, stiff-backed and still obedient.
+%u rises off all fours, leaves %t's feet on the floor, and goes back to chores.
+%u eases %t's boots off its back onto the floor and stands. "Duty complete."
+== labour table.go
+%t wants a table. %u comes over to be one.
+"Table requested: %t." %u is on its way.
+%u heads for %t. It's been told it's a table now.
+%u gets the order and crosses the room to %t.
+%u comes to %t quick, like furniture that knows where it's needed.
+A keyholder wants a table, and %u is the nearest one.
+%u drops what it was doin'. %t needs somewhere to set things down.
+== labour table.down
+%u gets down on all fours beside %t, back flat, level as a tabletop.
+"Table." %u settles on all fours by %t and goes still as wood.
+%u lowers itself into position at %t's side. Anythin' can go on it now.
+%u gets on hands and knees beside %t and holds its back flat enough to set a drink on.
+%u is a table now. It goes on all fours by %t and stops movin'.
+%u kneels, palms flat, spine straight, and offers %t its back.
+%u squares its shoulders under it, all fours, and holds the shape of a table for %t.
+== labour table.beat
+%u holds level. Whatever's been set on it doesn't wobble.
+%u stays perfectly still beside %t, a table with a unit number.
+%u's back stays flat. A table doesn't fidget.
+%u doesn't move. Somebody sets a cup on it. It still doesn't move.
+%u's arms are locked and steady. Tables don't get tired.
+%u keeps its eyes on the floor and its back level for %t.
+A drip runs down the side of somethin' on %u's back and over its ribs. It holds still.
+== labour table.up
+%u's time as a table is up. It rises carefully, so nothin' slides off.
+"Table released." %u gets up off all fours beside %t.
+%u lifts whatever's been left on its back, sets it down, and straightens up from beside %t.
+%u gets up off its hands and knees. Its back's still flat as it rises.
+Off duty as furniture, %u stands and goes back to bein' a drone.
+%u rises from beside %t. Somewhere, a table's gone missin'.
+== labour order.furniture.auto
+"Footrest." %u is on all fours before %t has finished the word.
+%t says it, and %u's body drops to its hands and knees, back flat, without askin' it.
+%u goes down on all fours at the order, level and still, furniture again.
+The order reaches %u's body before its head: down on all fours, back flat.
+%u becomes furniture. On all fours, still, waitin' for feet.
+%t barely says it and %u is on its hands and knees, back level as a bench.
+== labour insp.auto.furniture
+%u drops to all fours and goes still as a stool. Its body knows this one.
+On all fours, back flat, %u holds for %t without a twitch.
+%u's program lowers it onto its hands and knees and holds it there: furniture.
+"Furniture." %u's body is already down, level and silent.
+%u goes on all fours for %t's inspection and stops bein' anythin' but furniture.
+%u sinks to all fours before %t can ask twice, and stays there, flat and still.
+== labour insp.auto.polish
+%u kneels at %t's boots and buffs them with a cloth till they shine.
+%u bends to %t's boots, breathes on the leather, and polishes it to a gleam.
+"Polishing boots." %u works the toe of %t's boot with its cloth, then the heel.
+%u spits on %t's boot and rubs it in, slow circles, till it shines.
+%u polishes %t's boots without bein' told how. Its hands just know.
+%u gets down by %t's feet and shines their boots, one, then the other.
+== labour insp.auto.tidy
+"This unit has mucked out the barn and tidied the stalls." %u's program reports it, flat.
+"This unit has cleaned three messes and folded one set of clothes." %u doesn't look up.
+"This unit has swept the yard and mopped the milkin' stalls." The report comes out by itself.
+"This unit has restocked the jars and polished the display." %u reports it to %t.
+"This unit has cleaned up after the sex drone." %u's voice doesn't change a bit.
+"This unit has tidied everythin' it was assigned." %u stands for %t's verdict.
+== _ seed.spill
+%u reaches for a jar and finds the crate empty. %t's %m goes on the floor.
+No clean jars. %u milks %t dry anyway, and %m splatters the boards.
+%u's hand comes up empty where a jar should be. %t's load, %m of it, spills between its knees.
+"No jar." %u watches %t's %m pool on the floor and logs the mess.
+%u is out of jars, so %t's %m goes where it lands: everywhere.
+%t empties into nothin', %m across the floor. %u flags it for the chore drones.
+== _ use.spill
+%u pulls off to catch it and there's no jar. %t's %m lands on the floor.
+No jar to catch it in: %t spurts %m all over the boards.
+%u reaches for a jar and the crate's empty. %t's %m hits the floor instead.
+%t unloads, %m of it, and %u has nowhere to put it but the floor.
+"Jar unavailable." %t's %m is a puddle now. %u logs it for cleanup.
+%u holds onto %t through it while %m slops onto the floor between them.
+== pony tack.bit
+%u works the bit between %t's teeth and buckles the cheek straps snug.
+%u eases the steel bit into %t's mouth, past the teeth, and settles it on the tongue.
+"Bit." %u holds %t's jaw, slides it in, and buckles it before %t can think about it.
+%u thumbs the corner of %t's mouth open and seats the bit there, cold and heavy.
+%u fits the bit to %t like a good %a's should be: snug, high, and buckled tight.
+%u slips the bit in, checks it with a tug, and wipes its gloved hand on %t's thigh.
+== pony tack.bridle
+%u fits the bridle over %t's head: brow band, cheek pieces, the blinkers closin' in the edges of the world.
+%u buckles the show bridle on %t and fluffs the plume. The reins hang ready.
+"Bridle." %u settles it over %t's ears and buckles the throat latch.
+%u slides the bridle on, sets every strap to %t's head, and gives the reins a test tug.
+The blinkers go on, and %t can only see straight ahead now: the track, and %u.
+%u fastens the bridle on %t, plume noddin', and steps back to look at its %a.
+== pony tack.harness
+%u buckles the harness round %t's chest and middle, strap by strap, cinched tight.
+"Harness." %u fastens it over %t's ribs and tests every ring at the back.
+%u pulls the harness tight round %t till the leather creaks, then buckles it off.
+%u lifts %t's arms, fits the harness under and round, and buckles it down the back.
+The harness goes on, snug and heavy. %t is a %a ready for the traces now.
+%u cinches the girth strap one hole tighter than %t would like and buckles it.
+== pony tack.none
+%u runs its hands over %t as if bucklin' tack on: the bit, the bridle, the harness, every strap of it in its head.
+"No tack authorised." %u tacks %t up in words instead, namin' each piece as it would put it on.
+%u mimes bucklin' a bridle on %t, slow and precise. The %a gets to imagine the rest.
+%u can't put real tack on %t, so it walks round them namin' every piece it would.
+%u holds an invisible bit to %t's mouth. "Open." It's the thought that counts.
+%u checks %t over like a %a fresh from the tack room, though there's nothin' on them.
+== pony tack.done
+%u steps back and looks %t over. Tacked up, every buckle checked. "Ready."
+"Tack complete." %u gathers up the reins.
+%u gives the harness one last tug. %t is tacked and ready to work.
+%t is all leather and buckles now. %u takes the reins.
+%u looks over its tacked-up %a: bit in, bridle on, harness tight. Good.
+"Inspection passed." %u clips a lead to the bridle and clicks its tongue at %t.
+== pony laps.go
+"Lap. Start line." %u leads %t to the corner of the track.
+%u walks %t to the start line, the reins loose in its hand.
+%u brings %t to the corner of the track. Time to see what this %a's got.
+After the lesson, a lap. %u leads %t to the start.
+"Timed lap." %u marches %t to the corner and points at the line.
+%u takes %t to the start of the track. A %a is judged by how it moves.
+%u pulls a stopwatch from somewhere on its uniform and walks %t to the line.
+== pony laps.start
+"Go." %u clicks the stopwatch and %t is off.
+%u drops its hand. "Run." The stopwatch starts.
+"Lap starts now." %u clicks its tongue, and %t goes.
+%u smacks %t's rump once. "Go on, then." The clock is runnin'.
+"Three. Two. One. Go." %u watches %t set off.
+%u starts the clock with a click. "Round the track, %a. Every corner."
+%u flicks the reins against %t's flank and lets go. "Go."
+== pony laps.mark
+"Marker %k." %u calls it out as %t rounds the corner.
+%u's head turns to follow %t. "%k."
+"Corner %k." %u notes the split.
+%t passes marker %k. %u calls it without takin' its eyes off the stopwatch.
+"%k. Keep goin'." %u's voice carries clear across the track.
+"Marker %k, %a. Faster." %u's voice is flat as a ruler.
+"%k." %u clicks its tongue twice to keep %t movin'.
+== pony laps.slow
+"Too slow." %u goes and takes %t's bridle and leads it on.
+%t's stalled. %u marches over and hauls its %a round the next corner by the reins.
+"Lap disqualified." %u leads %t on, tuggin' the reins hard.
+%u clicks its tongue twice, then walks out and leads %t by the bit.
+"Stalled, %a." %u drags %t round to the next marker itself.
+%u stops the clock in its head with a sigh of servos and leads %t on by hand.
+== pony laps.time
+"%k." %u reads it off the stopwatch for the whole track to hear.
+%t crosses the line. "Lap time: %k." %u logs it.
+%u clicks the stopwatch. "%k, %t." Its tone gives nothin' away.
+"Time: %k." %u chalks it up on the board.
+%u holds up the stopwatch so %t can see it. %k.
+"%k. Logged." %u runs a gloved hand down its %a's sweaty flank.
+%u stops the watch the instant %t's back at the line. "%k."
+== pony laps.best
+"Personal best: %k." %u pats %t's neck. "Good %a."
+%u chalks %k at the top of %t's column on the board. A new best.
+"%k. Best yet, %t." %u gives it a sugar lump off a flat palm.
+%u marks %k on the board and circles it twice. There's a good %a.
+"Record." %u looks very nearly impressed. %k.
+%u holds up the stopwatch. %k. "That's a better %a than last time."
+== pony laps.led
+"Lap not counted." %u walks %t back to the line by the bridle.
+%u stops the watch and shakes its head. "Led laps don't go on the board."
+"Disqualified, %t." %u doesn't write anythin' down.
+%u wipes the board clean. A %a that has to be led doesn't get a time.
+"No time recorded." %u leads %t off the track.
+%u clicks the stopwatch off. "Next time, without the lead."
+== pony turnout.go
+"Session over. Turnout." %u goes to fetch %t.
+%u comes for %t with the lead rope. Time for the stalls.
+%u gathers up %t's reins. "Back to the barn, %a."
+%u clips the lead to %t's bridle. The session's done.
+"Turnout, %t." %u takes the reins and turns them toward the stalls.
+%u fetches its %a from where it's been standin' about in its tack.
+%u whistles, and %t's head comes up. Time to go in.
+== pony turnout.untack
+%u unbuckles %t's harness, slides the bridle off, eases out the bit. "Untacked."
+%u strips the tack off %t piece by piece and hangs it over the stall door.
+"Turnout complete." %u takes %t's bit out and wipes the drool off their chin.
+%u unbuckles everythin' and gives %t a rub down with a handful of straw.
+%u pulls the bridle off over %t's ears and lets them shake out.
+%u untacks its %a, hangs every strap up neat, and shuts the stall door on them.
+== pony turnout.done
+"All %k turned out." %u hangs up the last bridle.
+%u latches the last stall. "Session closed."
+"Turnout complete: %k." %u wipes down the tack and leaves the barn.
+%u counts the stalls. %k ponies back in. Good.
+The tack room's full again and %k ponies are in their stalls. %u logs it.
+"%k stabled." %u wipes its gloves on a rag and goes back to its post.
+== pony insp.auto.lead
+%u takes a halter rope that isn't there and walks it on, smart and steady, for %t.
+"Lead." %u's hand closes on the lead rope and it walks the pony on.
+%u clicks its tongue and leads on, the reins in its fist.
+%u's program takes a pony by the halter and walks it in a tidy circle.
+"Walk on." %u leads by the rope, never lettin' the slack drag.
+%u shows %t the lead: halter, rope, a firm walk on.
+== pony insp.auto.tack
+"Bit. Bridle. Harness." %u names each piece and buckles it onto the air.
+%u's hands tack up a pony that isn't there: the bit, the bridle, the harness, every strap.
+"Tack: the bit, the bridle and the harness." %u's program recites it.
+%u mimes slidin' a bit in, bucklin' a bridle, cinchin' a harness. Practised.
+"The bit goes in first, then the bridle, then the harness." %u recites it like a checklist.
+%u's program runs the tack check: bit, bridle, harness. All named, all fastened.
+== pony insp.auto.praise
+"Good pony." %u pats a neck that isn't there.
+%u's hand offers a sugar lump on a flat palm. "Well done."
+"That's it. Lovely pony." %u's program praises the empty air.
+%u pats an invisible flank. "Nicely done."
+"Good pony. Clever pony." %u holds out a carrot to nobody.
+%u strokes a mane that isn't there. "There's a good pony."
+== kennel walk.go
+"Walkies." %u comes for %t with a lead in its hand.
+%u jingles a leash at %t. "Walkies, %a."
+%u calls %t over. Time for a walk round the farm.
+"Outing scheduled: %t." %u heads for its %a.
+%u comes to fetch %t. Pets need their walks.
+%u whistles for %t. "Walkies."
+%u pats its thigh twice and looks at %t. That means walkies.
+== kennel walk.clip
+%u clips the lead to %t's collar ring with a firm snap. "Heel."
+Snap. %u hooks the leash on %t's collar and wraps the loop round its glove.
+%u clips %t onto the lead and gives it a little tug. "With this unit."
+"Leash on." %u snaps the clip to %t's collar and takes up the slack.
+%u bends to %t's level, clips the lead to their collar, and straightens up.
+%u snaps the leash on, and %t walks at its side now, like a good %a.
+== kennel walk.lead
+%u has no leash for %t, so it hooks two fingers through their collar instead. "Heel."
+"No leash authorised." %u snaps its fingers. "Heel, %a." %t's to follow.
+%u pats its thigh. "Heel." %t will have to keep up without a lead.
+%u loops a finger in %t's collar. "This way."
+"Walk at heel." %u sets off, and its %a is expected to follow.
+%u clicks its tongue and walks. %t comes along, lead or no lead.
+== kennel walk.at
+%u stops by %z and lets %t have a good look round.
+"Stop: %z." %u lets the lead go slack and waits.
+%u pauses at %z. A %a needs to see the whole farm.
+%u halts by %z. %t's to sit while it looks round.
+%u stops at %z and lets %t sniff about.
+"%z." %u stands still and lets its %a explore to the end of the lead.
+== kennel walk.pasture
+%u lets %t roll in the long grass of the pasture. Pets need a good roll.
+The pasture's wide and green. %u lets %t have the whole lead to run.
+%u stops in the pasture while %t noses through the clover.
+%t sniffs at every tuft of pasture grass. %u waits.
+%u lets %t chase a butterfly to the end of the lead, then reels them back.
+"Pasture." %u stands still while %t rolls onto their back in the grass, belly up.
+== kennel walk.pond
+%u stops by the pond. %t laps at the water.
+%u lets %t wade in up to the knees and splash about.
+"No swimmin'." %u holds %t back from the deep water by the collar.
+%u lets %t look at its own reflection in the pond.
+%t sniffs along the reeds by the pond. %u waits.
+The ducks scatter as %u walks %t along the edge of the pond.
+== kennel walk.barn
+%u walks %t through the barn. Every cow in the stalls watches them pass.
+%t sniffs at the hay bales in the barn. %u lets them.
+"Barn." %u walks %t past the milkin' stalls and doesn't let them dawdle.
+%u stops by the barn door. %t sniffs out the scent of the other stock.
+%u parades %t past the stalls. The ponies stamp and snort.
+%t's nose goes to the barn floor and stays there. %u waits.
+== kennel walk.track
+%u walks %t round the edge of the track. The ponies watch them go.
+%u lets %t sniff at the hurdles on the track.
+"Track." %u keeps %t close in. The ponies are workin'.
+%u trots %t once round the outside of the track. Good exercise.
+%u stops at the rail while %t watches a pony go round.
+%t pulls toward the ponies on the track. %u gives the lead a firm tug.
+== kennel walk.sniff
+%t sniffs at a fence post. %u lets them, for a count of ten.
+%t finds somethin' interestin' in the dirt. %u waits.
+%u lets %t sniff out the scent of every other pet on the farm.
+%t marks a fence post. %u notes it and walks on.
+%t squats by a post with everybody watchin'. %u waits, lead slack.
+%t rolls in somethin' that smells. %u will be hosin' them down later.
+== kennel walk.pull
+%t's strayin'. %u gives the lead a sharp tug. "Heel."
+"Heel, %a." %u reels %t back in.
+%u stops dead and waits till %t is back at its side.
+%t's too far off. %u hauls them back by the collar.
+"Heel." %u's voice is flat and final, and %t comes back.
+%u snaps its fingers and points at its side. "Here."
+== kennel walk.home
+Back at the kennels. %u unclips %t's lead. "Walk complete."
+%u brings %t home to the kennels and unclips them.
+"Home." %u lets %t off the lead by the kennels.
+%u walks %t back to the kennels and slips the lead off.
+%t is home. %u coils up the lead.
+%u brings its %a back to the kennels, tired out and happy.
+== kennel walk.done
+%u gives %t a pat. "Good %a."
+"Walk logged: %t." %u hangs the lead on its hook.
+%u gives %t a scritch behind the ears. Good walkies.
+%u slips %t a treat from its pocket. "Good."
+%u logs the walk and every stop. %t did well.
+%u ruffles %t's hair. "Good walkies."
+== kennel supper.call
+"Supper." %u bangs the bowls together. %t, come.
+%u rattles the food bin. "Supper, %t."
+"Pets to the bowls." %u fills %k bowls.
+%u whistles sharp. "%t: supper."
+%u sets %k bowls on the floor of the kennels. "Come and eat."
+"Feedin' time, pets." %u lines up %k bowls, and %t's names are on them.
+== kennel supper.eat
+%t gets down by the bowl and eats like a good %a. %u watches, approvin'.
+%t laps at the bowl. %u gives a click.
+%t kneels to eat. "Good." %u lets them finish.
+%t is down at the bowl, face in it. %u scratches their back.
+%u watches %t eat from the bowl, no hands. Good %a.
+%t eats on all fours with their rump in the air. %u nods.
+== kennel supper.miss
+%t wouldn't get down for supper. %u picks up the bowl. "No."
+"Bowl removed." %u takes %t's food away.
+%u tips %t's supper back in the bin. Pets eat on their knees.
+%t's bowl goes back on the shelf, untouched. %u doesn't say a word.
+"No supper, %a." %u puts the bowl up out of reach.
+%u takes the bowl from in front of %t. "Down, next time."
+== kennel supper.done
+"Supper complete: %k fed." %u stacks the bowls.
+%u washes the bowls and stacks them on the shelf.
+"%k pets fed." %u logs it.
+%u collects the licked-clean bowls. Good pets.
+%u wipes the floor round the bowls and puts them away.
+"Feedin' complete." %u shuts the food bin.
+== kennel lockup.go
+"Lock-up." %u comes for %t.
+%u fetches %t. "Kennel, %a."
+%u comes with the lead. Time for the kennel.
+%u calls %t over. "Bedtime."
+"Session over." %u clips a lead on %t and walks them in.
+%u comes to collect %t for the kennel.
+== kennel lockup.in
+%u steers %t into the kennel and bolts the door. "%k minutes."
+The kennel door clanks shut behind %t. %u slides the bolt. %k minutes.
+%u nudges %t into the crate, latches the door, and checks it twice.
+"Locked in, %a." %u bolts the kennel and hangs the key on its hook.
+%u slides the bolt home. %t is crated for %k minutes.
+%u puts %t in the kennel and shuts the barred door. "Stay."
+== kennel lockup.none
+%u points %t into the kennels. "Stay." There's no door to close, just the word.
+"Stay, %a." %u leaves %t in the kennels with nothin' holdin' them but that.
+%u settles %t on the kennel's blanket. "Stay."
+%u walks %t into the kennels and points at the floor. "Stay."
+"Remain here." %u leaves %t in the kennel and doesn't look back.
+%u puts %t in the kennels and tells them to stay put.
+== kennel lockup.done
+"Lock-up complete: %k." %u hangs up the leads.
+%u checks every kennel door. %k pets put away.
+"%k pets kennelled." %u logs it.
+%u locks up the kennels for the session.
+%u counts the kennels. %k occupied.
+"All secure." %u leaves the kennels.
+== kennel insp.auto.heel
+"Heel." %u's hand pats its thigh.
+"Heel." %u calls a pet that isn't there in to its side.
+%u snaps its fingers at its side. "Heel."
+"Close." %u calls the pet in.
+%u calls "Heel" in a flat, firm voice.
+%u pats its side twice. "Heel."
+== kennel insp.auto.stay
+%u freezes in place, not a twitch: a perfect stay.
+%u goes still as a statue for %t. A pet could learn from this.
+%u holds its stay: no movement, no sound.
+%u stays. Absolutely still.
+%u's program locks it in place. Stay.
+%u doesn't move a muscle. A model stay.
+== kennel insp.auto.leash
+%u clips an invisible leash to an invisible collar ring. Snap.
+"Leash." %u snaps the clip onto the collar ring.
+%u hooks a lead to a collar with a practised snap.
+%u clips the leash on, firm and quick.
+"Clip." %u mimes clippin' a lead to the ring.
+%u hooks a leash onto a collar ring and takes up the slack.
+`;
+
   // shared/drone.js
   var DRONE_TYPES = {
     labour: { label: "Chore drone", word: "WORK", latex: "#2F8F4E", trim: "#FF8A1F", eyes: "#F2FFF2", post: ["spot:trough-1", "zone:feeding"], blurb: "fills the troughs, walks the property, fetches and escorts the stock" },
@@ -7042,7 +7610,7 @@ Attention: %u holds it so still the latex stops creakin'.
     }
     return n;
   }
-  var MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C) + droneMore(MORE_TEXT_D);
+  var MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C) + droneMore(MORE_TEXT_D) + droneMore(MORE_TEXT_E);
 
   // shared/training.js
   var HABIT = 40;
@@ -7344,6 +7912,9 @@ Attention: %u holds it so still the latex stops creakin'.
     return p.some((x) => BACK.test(x)) && !p.some((x) => LOW.test(x));
   };
   var kneels = (pose) => (Array.isArray(pose) ? pose : []).some((x) => LOW.test(String(x)));
+  var onFours = (pose) => (Array.isArray(pose) ? pose : []).some((x) => /AllFours/.test(String(x)));
+  var FOURS_MS = 3e4;
+  var FOURS_POSE = { full: "AllFours" };
   var P = (id, say2, check, words, hint, extra) => Object.assign({ id, say: say2, check, words, hint }, extra || {});
   var CORE = [
     P("designation", "Designation", "say", /\bunit\b/i, 'state your unit number, in protocol: "This unit is %u."', { unit: true }),
@@ -7367,6 +7938,17 @@ Attention: %u holds it so still the latex stops creakin'.
     for (const id of NEW_CORE) if (!c[id]) c[id] = { v: Math.round(avg * 5) / 10, at: Date.now() };
     return true;
   }
+  var OLD_KIND = { labour: ["fetch", "task"], pony: ["drill", "inspect", "correct", "pupil"], kennel: ["click", "reward", "correct", "pupil"] };
+  var NEW_KIND = { labour: ["furniture", "polish", "tidy"], pony: ["lead", "tack", "praise"], kennel: ["heel", "stay", "leash"] };
+  function seedNewKind(kind, own) {
+    const o = own || {}, old = OLD_KIND[kind], add = NEW_KIND[kind];
+    if (!old || !add) return false;
+    const had = old.filter((id) => o[id]);
+    if (!had.length || add.every((id) => o[id])) return false;
+    const avg = had.reduce((a, id) => a + (Number(o[id].v) || 0), 0) / old.length;
+    for (const id of add) if (!o[id]) o[id] = { v: Math.round(avg * 5) / 10, at: Date.now() };
+    return true;
+  }
   var NUM_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
   function countsTo(text, n) {
     const toks = String(text || "").toLowerCase().match(/\b(\d{1,2}|zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/g) || [];
@@ -7380,18 +7962,28 @@ Attention: %u holds it so still the latex stops creakin'.
   var KIND_PROTOCOLS = {
     labour: [
       P("fetch", "Fetch", "say", /\b(fetch\w*|brings?|retriev\w*|carr(y|ies)|haul\w*)\b/i, "show you're ready to fetch and carry, in protocol", { need: /\bunit\b/i }),
+      // (Dec 9, routines batch 3: Furniture, Polish, Tidy)
+      P("furniture", "Furniture", "fours", /\b(all fours|hands and knees|furniture|footrest|footstool|foot ?stool|ottoman|table|flat back|back flat)\b/i, "be furniture: down on all fours (the game's pose, or say it in an emote) and hold still, not a word, for 30 seconds"),
+      P("polish", "Polish", "say", /\b(polish\w*|shin(e|es|ed|ing)|buff\w*|wax\w*|spit\w*)\b/i, "polish your inspector's boots: say it in an emote", { need: /\b(boots?|shoes?|heels?|hooves|toes?|leather|soles?)\b/i }),
+      P("tidy", "Tidy", "say", /\b(clean\w*|tid(y|ied|ies|yin\w*)|muck\w*|swe(pt|ep\w*)|mopp?\w*|scrubb?\w*|fold\w*|restock\w*|polished|wiped)\b/i, `report what this unit's cleaned, in protocol: "This unit has mucked out the barn."`, { need: /\bunit\b/i }),
       P("task", "Request a task", "say", /\b(task|work|orders?|instructions?|chores?|assign\w*|jobs?)\b/i, "beg for a task", { need: BEG, beg: true })
     ],
     pony: [
       P("drill", "Drill", "say", /\b(walk( on)?|trot|halt|gallop|canter|whoa|drill\w*)\b/i, "call a drill the way you call the ponies: walk on, trot, halt"),
       P("inspect", "Inspect", "say", /\b(inspect\w*|checks?|looks? over|teeth|hoo(f|ves)|hocks?|withers|fetlocks?)\b/i, "show how you inspect a pony: teeth, hooves, the set of the tail"),
       P("correct", "Correct", "say", /\b(crop|swat\w*|correct\w*|taps?|strap|smack\w*|stripes?|flicks?)\b/i, "show how you correct a pony: the crop, the swat"),
+      P("lead", "Lead", "say", /\b(lead\w*|led|lead ?rope|halters?|reins?|walks? (?:it|her|him|them|the pony) (?:on|out|round|in))\b/i, "lead a pony: the halter, the lead rope, walk it on"),
+      P("tack", "Tack", "say", /\bbits?\b/i, "tack a pony up: name the bit, the bridle and the harness", { need: /\bbridle/i, all: [/\bharness/i] }),
+      P("praise", "Praise", "say", /\b(good (pony|girl|boy|mare|filly|colt|stallion|gelding|horse)|well done|nicely done|that's it|clever|sugar ?lumps?|apples?|carrots?|pats? (?:its|her|his|their|the) (?:neck|flank|rump))\b/i, "praise a good pony: the sugar lump, the pat on the neck"),
       P("pupil", "Request a pupil", "say", /\b(pupils?|students?|pon(y|ies)|train\w*|lessons?|track)\b/i, "beg for a pupil to train", { need: BEG, beg: true })
     ],
     kennel: [
       P("click", "Click", "say", /click/i, "click, like the clicker: ~click~"),
       P("reward", "Reward", "say", /\b(good (girl|boy|pup|puppy|kitty|kitten|pet)|treats?|rewards?|scritch\w*|scratch\w*|pats?)\b/i, 'reward a good pet: the treat, the scratch, "good pup"'),
       P("correct", "Correct", "say", /\b(swat\w*|correct\w*|taps?|smack\w*|spank\w*|nose|no)\b/i, "show how you correct a pet: the swat, the firm no"),
+      P("heel", "Heel", "say", /\b(heel\w*|at (?:its|your|my) side|by (?:its|your|my) side|close|with (?:it|me))\b/i, "call a pet to heel, the way you'd call one in"),
+      P("stay", "Stay", "still", null, "show the pets how a stay's held: don't move and don't say a word for 15 seconds"),
+      P("leash", "Leash", "say", /\b(leash\w*|lead|clip\w*|snap\w*|hook\w*)\b/i, "clip a leash on: say it in an emote, the clip to the collar ring", { need: /\b(collar|ring|clip\w*|snap\w*|hook\w*)\b/i }),
       P("pupil", "Request a pupil", "say", /\b(pupils?|pets?|pups?|puppies|kitt\w*|train\w*|lessons?|kennel)\b/i, "beg for a pet to train", { need: BEG, beg: true })
     ],
     sex: [
@@ -7429,6 +8021,7 @@ Attention: %u holds it so still the latex stops creakin'.
     if (!proto) return false;
     if (proto.check === "speech") return speechOk(t);
     if (proto.check === "still") return false;
+    if (proto.check === "fours") return onFours(x.pose) || !!t && !!proto.words && proto.words.test(t);
     if (proto.check === "pose" && attentionPose(x.pose)) return true;
     if ((proto.check === "present" || proto.check === "kneel") && kneels(x.pose) && t === "") return true;
     if (proto.check === "count") return countsTo(t, 5) && (!proto.need || proto.need.test(t));
@@ -7436,6 +8029,7 @@ Attention: %u holds it so still the latex stops creakin'.
     if (proto.unit && !unitCalled(t, x.unit)) return false;
     if (proto.words && !proto.words.test(t)) return false;
     if (proto.need && !proto.need.test(t)) return false;
+    if (proto.all && !proto.all.every((re) => re.test(t))) return false;
     return true;
   }
   var inProtocol = (text, rank) => (rank | 0) < PROTOCOL_RANK || !firstPerson(text);
@@ -7548,8 +8142,8 @@ Attention: %u holds it so still the latex stops creakin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.121.0";
-  var COMPANION_VERSION = "0.110.0";
+  var VERSION = "0.122.0";
+  var COMPANION_VERSION = "0.111.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -11458,7 +12052,11 @@ Attention: %u holds it so still the latex stops creakin'.
             drones: droneUseOf(mn),
             pair: dronePairOf(mn),
             pick: r.dronePick || "",
-            bond: bondOf(mn) ? bondLabel(bondOf(mn)) : ""
+            bond: bondOf(mn) ? bondLabel(bondOf(mn)) : "",
+            furniture: !r.noFurniture,
+            clothes: !r.noClothesBack,
+            kennel: !r.noKennel,
+            lap: lapBestOf(mn)
           };
         });
         part("farm gear", () => {
@@ -14626,14 +15224,21 @@ Attention: %u holds it so still the latex stops creakin'.
         const stock = presentStock().filter((m) => !stockedNow(m) && !onShiftDrone(m));
         for (const m of stock) sound(m, "bell");
         announce("\u{1F514} Soo-eee! Feedin' time" + (w.indoors ? ", in the barn on account of the weather" : " at the trough") + ". Come and get it, sweeties!");
+        let supped = /* @__PURE__ */ new Set();
+        try {
+          if (pt) supped = stableSupperCall(stock);
+        } catch (e) {
+          warn("drone supper:", e);
+        }
+        const rest = stock.filter((m) => !supped.has(m));
         let fetched = /* @__PURE__ */ new Set();
         try {
-          if (pt) fetched = droneFeedFetch(stock, pt);
+          if (pt) fetched = droneFeedFetch(rest, pt);
         } catch (e) {
           warn("drone fetch:", e);
         }
         if (pt) {
-          for (const m of stock) if (!fetched.has(m)) teleport(m, pt, false);
+          for (const m of rest) if (!fetched.has(m)) teleport(m, pt, false);
         }
         try {
           if (stock.length) subSay("feeding", stock[Math.floor(Math.random() * stock.length)]);
@@ -16444,6 +17049,7 @@ Attention: %u holds it so still the latex stops creakin'.
       if (state.drones && state.drones.has(mn)) return "they're on shift as a drone";
       if (state.lessons && state.lessons.has(mn)) return "they're in a lesson with a trainer drone";
       if (state.droneWorkOn && state.droneWorkOn.has(mn)) return "a drone's seein' to them";
+      if (state.stableOn && state.stableOn.has(mn)) return "a trainer drone has them out";
       return "";
     }
     function lead(mn, pt, urgent, why) {
@@ -24052,6 +24658,10 @@ Attention: %u holds it so still the latex stops creakin'.
         let m = given || (what ? [what, ["face", "chest", "tummy"]] : MESS_BY_TRAP[kind]);
         if (kind === "stocks" && Math.random() < 0.5) m = ["cake", m[1]];
         if (!m || !MESS[m[0]] && m[0] !== "cum") return false;
+        try {
+          floorFromTrap(mn, m[0]);
+        } catch (e) {
+        }
         return bodyMark(mn, Object.assign({ splat: m[1], mess: m[0] }, MESS[m[0]] ? { color: MESS[m[0]] } : {}));
       } catch (e) {
         return false;
@@ -71150,6 +71760,10 @@ Attention: %u holds it so still the latex stops creakin'.
         if (!worn.length) return "";
         if (!bodyMark(mn, { strip: part === "all" ? true : part })) return "";
         const names = Array.from(new Set(worn.map((it) => String(it.Asset.Description || it.Asset.Name || "").toLowerCase().replace(/[()]/g, "").trim()).filter(Boolean))).slice(0, 2);
+        try {
+          stripNoted(mn, part, names);
+        } catch (e) {
+        }
         const pool = STRIP_SAY[part], line = pool[Math.floor(Math.random() * pool.length)].replace(/%w/g, names.join(" and ") || "clothes");
         return " " + tFill(line, mn);
       } catch (e) {
@@ -71603,6 +72217,11 @@ Attention: %u holds it so still the latex stops creakin'.
       if (!d) return;
       droneEndJob(d, true);
       try {
+        stableGone(d);
+      } catch (e) {
+        warn("drone stable gone:", e);
+      }
+      try {
         if (d.sync) drSyncEnd(d, "gone");
       } catch (e) {
         warn("drone sync:", e);
@@ -71635,7 +72254,19 @@ Attention: %u holds it so still the latex stops creakin'.
       d.job = null;
       d.nextJob = Date.now() + droneRand(j.kind === "train" ? LESSON_GAP_MIN : WORK_KINDS.has(j.kind) ? WORK_GAP_MIN : DR_KINDS.has(j.kind) ? [0.5, 1.5] : DRONE_JOB_MIN);
       if (!quiet && !j.free) droneCount(d.mn, "jobs");
-      if (WORK_KINDS.has(j.kind)) workEnded(j);
+      if (WORK_KINDS.has(j.kind)) {
+        workEnded(j);
+        try {
+          choreWorkDone(d, j);
+        } catch (e) {
+          warn("drone floor:", e);
+        }
+      }
+      if (STABLE_KINDS.has(j.kind)) try {
+        stableJobEnded(d, j);
+      } catch (e) {
+        warn("drone stable end:", e);
+      }
       if (j.kind === "escort" && j.t && state.droneFetch) state.droneFetch.delete(j.t);
       if (j.kind === "train") try {
         trainJobEnded(j);
@@ -71666,6 +72297,11 @@ Attention: %u holds it so still the latex stops creakin'.
       return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
     }
     function droneStartJob(d) {
+      try {
+        if (choreStart(d)) return true;
+      } catch (e) {
+        warn("drone chores:", e);
+      }
       const troughs = droneTroughs(), roll = Math.random();
       if (troughs.length && (roll < 0.5 || !dronePatrolPlace(d))) {
         d.job = { kind: "trough", list: troughs, i: 0, at: Date.now(), leg: Date.now() };
@@ -71708,6 +72344,14 @@ Attention: %u holds it so still the latex stops creakin'.
       }
       if (DR_KINDS.has(j.kind)) {
         drJobStep(d);
+        return;
+      }
+      if (CHORE_KINDS.has(j.kind)) {
+        choreStep(d);
+        return;
+      }
+      if (STABLE_KINDS.has(j.kind)) {
+        stableStep(d);
         return;
       }
       if (WORK_KINDS.has(j.kind)) {
@@ -71824,6 +72468,11 @@ Attention: %u holds it so still the latex stops creakin'.
       } catch (e) {
         warn("drone board:", e);
       }
+      try {
+        choreTick(now);
+      } catch (e) {
+        warn("drone chores tick:", e);
+      }
       for (const d of [...D.values()]) {
         if (!charFor(d.mn)) {
           d.away = d.away || now;
@@ -71885,9 +72534,19 @@ Attention: %u holds it so still the latex stops creakin'.
           }
           continue;
         }
+        if (!parked && d.type === "labour" && hasCompanion(d.mn)) try {
+          if (choreUrgent(d, now)) continue;
+        } catch (e) {
+          warn("drone chores:", e);
+        }
         if (!parked && d.type === "labour" && now >= (d.nextJob || 0) && hasCompanion(d.mn)) {
           d.nextJob = now + droneRand(DRONE_JOB_MIN);
           if (droneStartJob(d)) continue;
+        }
+        if (!parked && (d.type === "pony" || d.type === "kennel") && now >= (d.nextJob || 0) && hasCompanion(d.mn)) try {
+          if (stableStart(d, now)) continue;
+        } catch (e) {
+          warn("drone stable:", e);
         }
         if (!parked && (d.type === "milking" || d.type === "sex" || d.type === "breeding") && now >= (d.nextJob || 0) && hasCompanion(d.mn) && workStart(d)) continue;
         if (!parked && TRAINER_PATHS[d.type] && now >= (d.nextJob || 0) && hasCompanion(d.mn)) {
@@ -71922,7 +72581,7 @@ Attention: %u holds it so still the latex stops creakin'.
     function dronesCommand(sender, R) {
       const D = [...dronesNow().values()].filter((d) => charFor(d.mn));
       if (!D.length) return R("\u{1F916} No drones on shift right now. Anybody can clock in from their Companion: Settings \u203A \u{1F916} Drone duty.");
-      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + RANKS[dpRank(d.mn, d.type)] + ", " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t), inspect: "bein' inspected", correct: "bein' corrected", correcting: "correctin' " + plainName(d.job.t) }[d.job.kind] || (DR_WORDS[d.job.kind] ? DR_WORDS[d.job.kind](d.job) : WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : "workin'")) : drStatus(d) ? ", " + drStatus(d) : d.cased ? ", on display in its " + (caseShownBy(d.mn) === "jar" ? "jar" : "case") + " (?drone look)" : "") + (d.x && d.x.free ? ", free use (?drone use)" : "") + ", charge " + Math.round(d.charge == null ? 100 : d.charge) + "%" + (bondOf(d.mn) ? ", bonded to " + bondLabel(bondOf(d.mn)) : "")).join("\n"));
+      R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + RANKS[dpRank(d.mn, d.type)] + ", " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t), inspect: "bein' inspected", correct: "bein' corrected", correcting: "correctin' " + plainName(d.job.t) }[d.job.kind] || (DR_WORDS[d.job.kind] ? DR_WORDS[d.job.kind](d.job) : WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : choreWords(d.job) || stableWords(d.job) || "workin'")) : drStatus(d) ? ", " + drStatus(d) : d.cased ? ", on display in its " + (caseShownBy(d.mn) === "jar" ? "jar" : "case") + " (?drone look)" : "") + (d.x && d.x.free ? ", free use (?drone use)" : "") + ", charge " + Math.round(d.charge == null ? 100 : d.charge) + "%" + (bondOf(d.mn) ? ", bonded to " + bondLabel(bondOf(d.mn)) : "")).join("\n"));
     }
     function canReleaseDrone(sender, t) {
       if (isProprietor(sender)) return true;
@@ -71973,7 +72632,13 @@ Attention: %u holds it so still the latex stops creakin'.
       if (/^inspect(ion)?$/i.test(a[0] || "")) return droneInspectCmd(sender, a.slice(1), R);
       if (/^correct(ion)?$/i.test(a[0] || "")) return droneCorrectCmd(sender, a.slice(1), R);
       if (/^(rank|ranks|path|file)$/i.test(a[0] || "")) return droneRankCmd(sender, a.slice(1), R);
-      R(`\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. ?drone rank [who]: a drone's rank and protocols. ?drone inspect <who or unit>: run it through its protocols. ?drone correct <who or unit> [count] [trainer]: it presents and counts every stroke. ?drone spots: where drones stand by between jobs. ?drone send <who> here|<spot>|back: park one where you are. ?drone board: today's drone board and the Unit of the shift. ?drone reboot <who>: thirty seconds of reboot. ?drone charge <who>: off to the charger (?spot set charging-1 marks one). ?drone out <who> [minutes] / ?drone fix <who>: an OUT OF ORDER sign, on and off. ?drone sync <unit>, or <one> <other>: two drones in step. ?drone pair herd|drones|first|pick, ?drone pick <unit>: who a breedin' drone goes after. ?drone let drones none|breeders|any: which drones may have you on shift. ?drone bond <unit> / ?drone unbond: bonded pairs. ?drone studbook [who]: which unit bred which. Orders out loud: "Unit 04, kneel" (attention, rise): it does it and acknowledges. Assign, release, send, inspect, correct, reboot, out and fix are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.`);
+      if (/^table$/i.test(a[0] || "")) return choreTableCmd(sender, a.slice(1), R);
+      if (/^(furniture|footrest|footrests)$/i.test(a[0] || "")) return choreFurnCmd(sender, a, R);
+      if (/^(clothes|dress)$/i.test(a[0] || "")) return choreClothesCmd(sender, a.slice(1), R);
+      if (/^(mess|messes|floor|muck)$/i.test(a[0] || "")) return choreMessCmd(sender, R);
+      if (/^laps?$/i.test(a[0] || "")) return lapsCmd(sender, a.slice(1), R);
+      if (/^(kennel|walkies|pets?)$/i.test(a[0] || "")) return kennelOptCmd(sender, a.slice(1), R);
+      R(`\u{1F916} ?drones: who's on shift. ?drone call [mouth|pussy|ass]: a sex drone comes and serves you. ?drone use [who] [mouth|pussy|ass]: a free-use drone does, any kind. ?drone let: what the drones may do to you unasked (milk you or collect from you, service you, breed you). ?drone look [who]: read a nugget's placard. ?drone assign <who> <kind>: make a drone another kind, hardcore too. ?drone release <who>: let one go. ?drone rank [who]: a drone's rank and protocols. ?drone inspect <who or unit>: run it through its protocols. ?drone correct <who or unit> [count] [trainer]: it presents and counts every stroke. ?drone spots: where drones stand by between jobs. ?drone send <who> here|<spot>|back: park one where you are. ?drone board: today's drone board and the Unit of the shift. ?drone reboot <who>: thirty seconds of reboot. ?drone charge <who>: off to the charger (?spot set charging-1 marks one). ?drone out <who> [minutes] / ?drone fix <who>: an OUT OF ORDER sign, on and off. ?drone sync <unit>, or <one> <other>: two drones in step. ?drone pair herd|drones|first|pick, ?drone pick <unit>: who a breedin' drone goes after. ?drone let drones none|breeders|any: which drones may have you on shift. ?drone bond <unit> / ?drone unbond: bonded pairs. ?drone studbook [who]: which unit bred which. ?drone table [unit] [minutes]: a chore drone on all fours beside you as a table. ?drone furniture on|off: footrests when you sit still. ?drone clothes on|off: a chore drone brings back what a trap stripped. ?drone mess: what's lyin' about for the chore drones to muck out. ?laps: the pony trainers' lap board. ?drone kennel on|off: walkies, supper at the bowls and lock-up from the kennel trainers. Orders out loud: "Unit 04, kneel" (attention, rise; a chore drone's "footrest"): it does it and acknowledges. Assign, release, send, inspect, correct, reboot, out and fix are for proprietors, and a drone's own owner and lovers. Clockin' in is on your Companion: Settings \u203A \u{1F916} Drone duty.`);
     }
     addCommand("drones", { topic: "work", run: (c) => dronesCommand(c.sender, c.R) });
     addCommand("drone", { topic: "work", run: (c) => droneCommand(c.sender, c.args, c.R) });
@@ -72111,20 +72776,27 @@ Attention: %u holds it so still the latex stops creakin'.
       if (j.step === "fetch") {
         if (droneDist(p, tp) <= 1) {
           trainSay(d, "train.take", v);
+          let tk = 0;
+          try {
+            tk = stableTack(d, j) || 0;
+          } catch (e) {
+            warn("drone tack:", e);
+          }
+          if (tk) j.setMs = (j.setMs || 0) + tk;
           if (j.place && !atPlace(t, j.place)) {
             j.step = "walk";
-            j.leg = now;
+            j.leg = now + tk;
             later(() => {
               if (d.job !== j) return;
               lead(t, j.place.pt, false, "by " + unitName(d.unit));
               lead(d.mn, droneNear(j.place.pt), false, "with its pupil");
-            }, 2500);
+            }, 2500 + tk);
           } else {
             j.step = "drill";
-            j.next = now + 6e3;
+            j.next = now + 6e3 + tk;
             later(() => {
               if (d.job === j) trainSay(d, "train.start", v);
-            }, 3e3);
+            }, 3e3 + tk);
           }
           return;
         }
@@ -72318,6 +72990,11 @@ Attention: %u holds it so still the latex stops creakin'.
       try {
         syncCompanions(true);
       } catch (e) {
+      }
+      try {
+        stableAfterLesson(d, j);
+      } catch (e) {
+        warn("drone after lesson:", e);
       }
     }
     function trainJobEnded(j) {
@@ -72767,7 +73444,11 @@ Attention: %u holds it so still the latex stops creakin'.
         }
         arouse(t, 100, 100);
         face(t, "afterglow", 60);
-        if (got >= 1) {
+        if (got >= 1 && !choreJarTake(d)) {
+          choreSpill(d, t, got);
+          workSay(d, "seed.spill", { t: tn, m: ml(got) });
+          tell(t, "\u{1F9EA} " + unitName(d.unit) + " milked you dry, sugar, but it had no clean jar left: " + ml(got) + " went on the floor for the chore drones to muck out.");
+        } else if (got >= 1) {
           const k = bottleSeed(t, got, pent);
           workSay(d, "seed.done", { t: tn, m: ml(got), k });
           tell(t, "\u{1F9EA} " + unitName(d.unit) + " milked you dry, sugar: " + ml(got) + " bottled as jar #" + k + " on the farm's shelf.");
@@ -72796,12 +73477,18 @@ Attention: %u holds it so still the latex stops creakin'.
             tp.semenFullSince = 0;
           }
           arouse(t, 100, 100);
-          const k = got >= 1 ? bottleSeed(t, got, pent) : 0;
+          const jar = got >= 1 && choreJarTake(d);
+          if (got >= 1 && !jar) {
+            choreSpill(d, t, got);
+            workSay(d, "use.spill", { t: tn, m: ml(got) });
+            tell(t, "\u{1F9EA} " + unitName(d.unit) + " pulled off to catch your load, but it had no clean jar left: " + ml(got) + " went on the floor.");
+          }
+          const k = jar ? bottleSeed(t, got, pent) : 0;
           if (k) {
             workSay(d, "use.bottle", { t: tn, m: ml(got), k });
             tell(t, "\u{1F9EA} " + unitName(d.unit) + " caught your load in a jar for the farm, sugar: " + ml(got) + ", jar #" + k + ".");
             saveLedger();
-          } else workSay(d, "use.finish", { t: tn });
+          } else if (jar || got < 1) workSay(d, "use.finish", { t: tn });
         } else {
           workSay(d, j.relief ? "relief.done" : "use.finish", { t: tn });
           arouse(t, 100, 100);
@@ -73070,7 +73757,7 @@ Attention: %u holds it so still the latex stops creakin'.
     function caseJar(mn) {
       if (!jarOk(mn)) return null;
       L2.jars = (L2.jars || []).filter((j) => Date.now() - j.t < CFG.JAR_DAYS * 864e5);
-      return L2.jars.filter((j) => j.stud !== mn && j.ml >= 1).sort((a, b) => a.t - b.t)[0] || null;
+      return L2.jars.filter((j) => j.stud !== mn && j.ml >= 1).sort((a, b) => (a.pump ? 0 : 1) - (b.pump ? 0 : 1) || a.t - b.t)[0] || null;
     }
     function nuggetPump(d) {
       const mn = d.mn, r = rec(mn), tp = r && prodOf(mn);
@@ -73209,7 +73896,7 @@ Attention: %u holds it so still the latex stops creakin'.
     function droneReport(d) {
       const p = rec(d.mn) && prodOf(d.mn), h = d.hr || {};
       const took = Math.max(0, (p && p.totals ? p.totals.received || 0 : 0) - (h.recv0 || 0));
-      const rest = d.type === "nugget" ? d.cased ? "Still on display." : "Waitin' on its display." : h.jobs ? "Jobs done: " + h.jobs + "." : "No jobs done.";
+      const rest = d.type === "nugget" ? d.cased ? "Still on display." : "Waitin' on its display." : (h.jobs ? "Jobs done: " + h.jobs + "." : "No jobs done.") + choreReportBit(d);
       if (!(h.uses > 0) && took < 1) droneSay(d.mn, "report.none", { t: rest });
       else droneSay(d.mn, "report", { k: String(h.uses || 0), m: ml(took), t: rest });
       try {
@@ -73649,6 +74336,10 @@ Attention: %u holds it so still the latex stops creakin'.
           p.v2 = 1;
           seedNewCore(p.core);
         }
+        if (!p.v3) {
+          p.v3 = 1;
+          for (const k of Object.keys(p.kinds)) if (p.kinds[k] && p.kinds[k].p) seedNewKind(k, p.kinds[k].p);
+        }
       }
       return p || null;
     };
@@ -73905,6 +74596,27 @@ Attention: %u holds it so still the latex stops creakin'.
           const q = posOf(d.mn);
           if (q && o.from && droneDist(q, o.from) > 0) o.broke = "moved";
         }
+        if (o.proto.check === "fours") {
+          const q = posOf(d.mn);
+          if (!o.down && heard(o.proto, "", { pose, unit: d.unit })) {
+            o.down = now;
+            o.from = q;
+            o.until = Math.max(o.until, now + FOURS_MS + 2e3);
+          }
+          if (o.down) {
+            if (q && o.from && droneDist(q, o.from) > 0) o.broke = "moved";
+            if (o.broke) {
+              inspectResolve(d, "slip");
+              return;
+            }
+            if (now - o.down >= FOURS_MS) {
+              inspectResolve(d, "pass");
+              return;
+            }
+          }
+          if (now >= o.until) inspectResolve(d, null);
+          return;
+        }
         if ((o.proto.check === "pose" || o.proto.check === "present" || o.proto.check === "kneel") && heard(o.proto, "", { pose, unit: d.unit })) {
           inspectResolve(d, "pass");
           return;
@@ -73918,6 +74630,11 @@ Attention: %u holds it so still the latex stops creakin'.
         return;
       }
       inspectCall(d, j.list[j.i++]);
+    }
+    function inspectAutoPose(d, id) {
+      if (id === "attention") dronePose(d, ATTENTION_POSE);
+      else if (id === "kneel") dronePose(d, { lower: "Kneel" });
+      else if (id === "furniture") dronePose(d, FOURS_POSE);
     }
     function inspectCall(d, id) {
       const j = d.job, now = Date.now(), proto = protocolOf(d.type, id), p = dpOf(d.mn, true);
@@ -73938,8 +74655,7 @@ Attention: %u holds it so still the latex stops creakin'.
           return;
         }
         dpSay(d, "insp.auto." + id, vars, 1600);
-        if (id === "attention") dronePose(d, ATTENTION_POSE);
-        else if (id === "kneel") dronePose(d, { lower: "Kneel" });
+        inspectAutoPose(d, id);
         const how = stage === "second" ? "second" : "auto";
         dpGain(d.mn, d.type, id, how);
         j.res.push({ id, how });
@@ -73947,12 +74663,12 @@ Attention: %u holds it so still the latex stops creakin'.
         if (j.live) later(() => tell(d.mn, "\u{1F916} " + proto.say + ": your body did it before you could think about it."), 2500);
         return;
       }
-      j.open = { id, proto, stage, at: now, until: now + (proto.check === "still" ? STILL_MS + 2e3 : WINDOW_MS2), from: posOf(d.mn), tried: "", broke: "", why: "", habitText: "" };
+      j.open = { id, proto, stage, at: now, until: now + (proto.check === "still" ? STILL_MS + 2e3 : proto.check === "fours" ? WINDOW_MS2 + FOURS_MS + 2e3 : WINDOW_MS2), from: posOf(d.mn), tried: "", broke: "", why: "", habitText: "", down: 0 };
       if (stage === "habit") {
         const text = pathLine("habit", { n: plainName(d.mn), c: proto.say });
         j.open.habitText = text;
         later(() => {
-          if (j.open && j.open.id === id) enqueue(makeMsg("hypno", { do: "habit", text, pose: id === "attention" ? ATTENTION_POSE : null }, d.mn));
+          if (j.open && j.open.id === id) enqueue(makeMsg("hypno", { do: "habit", text, pose: id === "attention" ? ATTENTION_POSE : id === "furniture" ? FOURS_POSE : null }, d.mn));
         }, 1500);
       }
       later(() => {
@@ -73968,12 +74684,22 @@ Attention: %u holds it so still the latex stops creakin'.
         o.broke = "spoke";
         return true;
       }
+      if (o.proto.check === "fours" && o.down) {
+        o.broke = "spoke";
+        return true;
+      }
       const C2 = charFor(d.mn);
       if (heard(o.proto, text, { unit: d.unit, pose: C2 && C2.ActivePose })) {
         if (!inProtocol(text, j.rank)) {
           o.tried = text;
           o.why = 'out of protocol ("this unit", never I, me or my)';
           inspectResolve(d, "slip");
+          return true;
+        }
+        if (o.proto.check === "fours") {
+          o.down = Date.now();
+          o.from = posOf(d.mn);
+          o.until = Math.max(o.until, o.down + FOURS_MS + 2e3);
           return true;
         }
         inspectResolve(d, "pass");
@@ -73990,6 +74716,7 @@ Attention: %u holds it so still the latex stops creakin'.
       let res = how;
       if (!res) {
         if (o.proto.check === "still") res = o.broke ? "slip" : "pass";
+        else if (o.proto.check === "fours" && o.down) res = o.broke ? "slip" : "pass";
         else if (o.tried) res = "slip";
         else res = o.stage === "habit" ? "auto" : "unprog";
       }
@@ -74004,8 +74731,7 @@ Attention: %u holds it so still the latex stops creakin'.
       } else if (res === "auto") {
         dpSay(d, "insp.auto." + o.id, vars);
         dpGain(d.mn, d.type, o.id, "auto");
-        if (o.id === "attention") dronePose(d, ATTENTION_POSE);
-        else if (o.id === "kneel") dronePose(d, { lower: "Kneel" });
+        inspectAutoPose(d, o.id);
       } else dpSay(d, "insp.unprog", vars);
       j.res.push({ id: o.id, how: res });
       j.next = Date.now() + 6e3;
@@ -74736,12 +75462,12 @@ Attention: %u holds it so still the latex stops creakin'.
         return;
       }
     }
-    const DR_ORDERS = [["kneel", /\b(kneel|on (its|your) knees)\b/i], ["attention", /\b(attention|ten-?hut)\b/i], ["rise", /\b(rise|stand up|get up|on (its|your) feet)\b/i]];
-    const DR_DID = { kneel: "knelt", attention: "came to attention", rise: "got up off its knees" };
+    const DR_ORDERS = [["furniture", /\b(furniture|footrest|foot ?stool|ottoman|all fours|(?:be|make) (?:a|the|my|our) table)\b/i], ["kneel", /\b(kneel|on (its|your) knees)\b/i], ["attention", /\b(attention|ten-?hut)\b/i], ["rise", /\b(rise|stand up|get up|on (its|your) feet)\b/i]];
+    const DR_DID = { kneel: "knelt", attention: "came to attention", rise: "got up off its knees", furniture: "got down on all fours as furniture" };
     function drOrderHeard(mn, by, text) {
       const d = dronesNow().get(mn), t = String(text || "");
       if (!d || t.length > 120 || !(isProprietor(by) || canReleaseDrone(by, mn))) return false;
-      const o = (DR_ORDERS.find(([, re]) => re.test(t)) || [])[0];
+      const o = (DR_ORDERS.find(([k, re]) => (k !== "furniture" || d.type === "labour") && re.test(t)) || [])[0];
       if (!o || d.type === "nugget") return false;
       if (d.job || drHeld(d, Date.now()) || !hasCompanion(mn)) return true;
       drOrder(d, o, by);
@@ -74762,6 +75488,7 @@ Attention: %u holds it so still the latex stops creakin'.
     function drPoseDone(d, o) {
       const C2 = charFor(d.mn), pose = C2 && C2.ActivePose || [];
       if (o === "kneel") return kneels(pose);
+      if (o === "furniture") return onFours(pose);
       if (o === "attention") return attentionPose(pose);
       return !kneels(pose);
     }
@@ -75510,7 +76237,7 @@ Attention: %u holds it so still the latex stops creakin'.
     function ddStudCmd(sender, args, R) {
       const S = ddStudOf(), pairs = Object.entries(S.pairs || {}), who = (args || []).length ? (dpFind(args.join(" ")) || {}).mn || resolveTarget(args.join(" ")) : 0;
       if (!pairs.length && !(S.litters || []).length) return R("\u{1F916} The drones' stud book is empty so far. A breedin' drone with a cock fills it: every drone it breeds on shift goes in by unit.");
-      const unitOf = (mn) => {
+      const unitOf2 = (mn) => {
         const p = dpOf(mn);
         return p && p.unit ? unitName(p.unit) : "#" + mn;
       };
@@ -75519,7 +76246,7 @@ Attention: %u holds it so still the latex stops creakin'.
         return { s, t, n };
       }).filter((x) => !who || x.s === who || x.t === who).sort((a, b) => b.n - a.n).slice(0, 12);
       const lit = (S.litters || []).filter((l) => !who || l.dam === who || (l.sires || []).includes(who)).slice(-5);
-      R("\u{1F916} The drones' stud book" + (who ? ", " + plainName(who) : "") + ":" + (rows.length ? "\n" + rows.map((x) => "  \u2022 " + unitOf(x.s) + " (" + plainName(x.s) + ") bred " + unitOf(x.t) + " (" + plainName(x.t) + "): " + x.n + " time" + (x.n === 1 ? "" : "s")).join("\n") : " nothin' by that name.") + (lit.length ? "\nLitters by number: " + lit.map((l) => plainName(l.dam) + ": " + l.serials.slice(0, 6).join(", ") + (l.serials.length > 6 ? ", \u2026" : "")).join("; ") : ""));
+      R("\u{1F916} The drones' stud book" + (who ? ", " + plainName(who) : "") + ":" + (rows.length ? "\n" + rows.map((x) => "  \u2022 " + unitOf2(x.s) + " (" + plainName(x.s) + ") bred " + unitOf2(x.t) + " (" + plainName(x.t) + "): " + x.n + " time" + (x.n === 1 ? "" : "s")).join("\n") : " nothin' by that name.") + (lit.length ? "\nLitters by number: " + lit.map((l) => plainName(l.dam) + ": " + l.serials.slice(0, 6).join(", ") + (l.serials.length > 6 ? ", \u2026" : "")).join("; ") : ""));
     }
     if (W.__FARMHAND_TEST__) W.__dpairs = {
       droneUseOf,
@@ -75545,6 +76272,1517 @@ Attention: %u holds it so still the latex stops creakin'.
       ddUnbondCmd,
       ddStudCmd,
       ddStudOf
+    };
+    const CH = {
+      FURN_IDLE_MS: 4 * 6e4,
+      FURN_MAX_MS: 20 * 6e4,
+      FURN_GAP_MS: 30 * 6e4,
+      FURN_BEAT_S: [150, 260],
+      TABLE_MIN: 20,
+      TABLE_MAX: 60,
+      FLOOR_MAX: 30,
+      FLOOR_MS: 6 * 36e5,
+      BEAT_MS: 8e3,
+      FRESH_MS: 10 * 6e4,
+      CLOTHES_WAIT_MS: 10 * 6e4,
+      CLOTHES_KEEP_MS: 3 * 36e5,
+      EMPTIES: 6,
+      EMPTIES_LOW: 2,
+      CRATE: 6,
+      EMPTIES_MAX: 10,
+      CARRY_GAP_MS: 10 * 6e4,
+      CARRY_MAX: 2,
+      POLISH_GAP_MS: 45 * 6e4,
+      LEG_MS: 1e5,
+      JOB_MAX_MS: 6 * 6e4
+    };
+    const CHORE_KINDS = /* @__PURE__ */ new Set(["furniture", "muck", "clothes", "restock", "polish"]);
+    const chRand = (a) => (a[0] + Math.random() * (a[1] - a[0])) * 1e3;
+    const FLOOR_WORD = {
+      cum: "a puddle of cum",
+      seed: "a spilled load",
+      slick: "a slick wet patch",
+      milk: "spilled milk",
+      slime: "a slick of slime",
+      mud: "tracked-in mud",
+      piss: "a puddle of piss",
+      cake: "trodden-in cake",
+      cream: "a splat of cream",
+      honey: "a sticky puddle of honey",
+      maple: "a sticky spill of syrup",
+      chocolate: "smeared chocolate",
+      strawberry: "squashed strawberry",
+      mash: "spilled mash",
+      other: "a mess"
+    };
+    const floorWord = (f) => (FLOOR_WORD[f && f.what] || FLOOR_WORD.other) + (f && f.n > 2 ? ", and plenty of it" : "");
+    const PLACE_WORD = {
+      barn: "the barn",
+      trough: "the troughs",
+      milking: "the milkin' stalls",
+      pond: "the pond",
+      yard: "the yard",
+      track: "the track",
+      kennel: "the kennels",
+      doll: "the doll displays",
+      pasture: "the pasture",
+      stocks: "the stocks"
+    };
+    const placeWord = (pt) => {
+      try {
+        return PLACE_WORD[dsPlaceOf(pt)] || PLACE_WORD.yard;
+      } catch (e) {
+        return PLACE_WORD.yard;
+      }
+    };
+    const unitOf = (mn) => {
+      const x = dronesNow().get(mn);
+      return x ? unitName(x.unit) : "the sex drone";
+    };
+    const chFree = (x) => x && !x.job && charFor(x.mn) && onMap(x.mn) && hasCompanion(x.mn) && !drHeld(x, Date.now()) && !dsParked(x);
+    function chEnd(d) {
+      const j = d.job;
+      if (j && j.f) {
+        const f = floorList().find((x) => x.id === j.f);
+        if (f && f.taken === d.mn) f.taken = 0;
+      }
+      droneEndJob(d);
+    }
+    function chCleaned(d, what) {
+      d.cleaned = (d.cleaned || []).concat(String(what)).slice(-8);
+    }
+    function choreReportBit(d) {
+      const c = d && d.cleaned;
+      if (!c || !c.length) return "";
+      d.cleaned = [];
+      return " Cleaned: " + (c.length > 1 ? c.slice(0, -1).join(", ") + " and " + c[c.length - 1] : c[0]) + ".";
+    }
+    function floorList() {
+      const now = Date.now();
+      L2.floor = (Array.isArray(L2.floor) ? L2.floor : []).filter((f) => f && now - f.t < CH.FLOOR_MS);
+      return L2.floor;
+    }
+    function floorMess(pt, what, src, by) {
+      if (!pt || !Number.isInteger(pt.X) || !Number.isInteger(pt.Y)) return null;
+      const list2 = floorList(), now = Date.now();
+      const same = list2.find((f2) => !f2.taken && droneDist(f2, pt) <= 1);
+      if (same) {
+        same.n = (same.n || 1) + 1;
+        same.t = now;
+        if (src === "sex") {
+          same.src = "sex";
+          same.by = by || same.by;
+        }
+        if (what && same.what === "other") same.what = String(what);
+        saveLedger();
+        return same;
+      }
+      L2.floorNext = (L2.floorNext || 0) + 1;
+      const f = { id: L2.floorNext, X: pt.X, Y: pt.Y, what: FLOOR_WORD[what] ? String(what) : "other", src: String(src || ""), by: by || 0, t: now, n: 1, taken: 0 };
+      list2.push(f);
+      if (list2.length > CH.FLOOR_MAX) list2.splice(0, list2.length - CH.FLOOR_MAX);
+      saveLedger();
+      return f;
+    }
+    function choreWorkDone(d, j) {
+      if (!j || !j.t || !(j.n > 0) || j.i < j.n) return;
+      const p = posOf(d.mn) || posOf(j.t);
+      if (j.kind === "serve") floorMess(p, makesSemen(j.t) ? "cum" : "slick", "sex", d.mn);
+      else if (j.kind === "breed") floorMess(p, "cum", "breed", d.mn);
+      else if (j.kind === "milk" && Math.random() < 0.3) floorMess(p, "milk", "milk", d.mn);
+    }
+    function floorFromTrap(mn, what) {
+      try {
+        if (mn && mn !== CFG.BOT_MEMBER && inRoom() && onMap(mn)) floorMess(posOf(mn), what, "trap", mn);
+      } catch (e) {
+      }
+    }
+    function choreOnShift() {
+      for (const x of dronesNow().values()) if (x.type === "labour" && charFor(x.mn) && hasCompanion(x.mn)) return true;
+      return false;
+    }
+    function choreJarTake(d) {
+      if (!d) return true;
+      if (d.empties == null) d.empties = CH.EMPTIES;
+      if (!choreOnShift()) return true;
+      if (d.empties <= 0) return false;
+      d.empties--;
+      return true;
+    }
+    function choreSpill(d, t, got) {
+      floorMess(posOf(d.mn) || posOf(t), "seed", "spill", d.mn);
+      return got;
+    }
+    function restockPick(d) {
+      const now = Date.now(), all = [...dronesNow().values()].filter((x) => x !== d && charFor(x.mn) && onMap(x.mn));
+      const low = all.filter((x) => x.type !== "labour" && x.type !== "nugget" && x.empties != null && x.empties <= CH.EMPTIES_LOW && !(x.crateBy && dronesNow().has(x.crateBy)));
+      if (low.length) {
+        const p = posOf(d.mn);
+        low.sort((a, b) => droneDist(posOf(a.mn), p) - droneDist(posOf(b.mn), p));
+        return { t: low[0], what: "empties" };
+      }
+      const nug = all.find((x) => x.type === "nugget" && x.cased && now - (x.carriedAt || 0) > CH.CARRY_GAP_MS && !(x.carryBy && dronesNow().has(x.carryBy)) && jarOk(x.mn));
+      if (!nug) return null;
+      L2.jars = (L2.jars || []).filter((j) => now - j.t < CFG.JAR_DAYS * 864e5);
+      const jars = L2.jars.filter((j) => !j.pump && j.stud !== nug.mn && j.ml >= 1).sort((a, b) => a.t - b.t).slice(0, CH.CARRY_MAX);
+      return jars.length ? { t: nug, what: "jars", ids: jars.map((j) => j.id) } : null;
+    }
+    function restockStart(d, pick) {
+      const x = pick.t, now = Date.now();
+      if (pick.what === "empties") x.crateBy = d.mn;
+      else x.carryBy = d.mn;
+      d.job = { kind: "restock", t: x.mn, what: pick.what, ids: pick.ids || [], step: "go", at: now, leg: now };
+      droneBusy(d.mn, true);
+      dpSay(d, pick.what === "empties" ? "restock.go" : "restock.jar.go", { t: unitName(x.unit), k: String(pick.what === "empties" ? CH.CRATE : (pick.ids || []).length) });
+      const b = spotBeside(x.mn);
+      if (b) lead(d.mn, b, false, "with the jars");
+      return true;
+    }
+    function restockStep(d, j, now) {
+      const x = dronesNow().get(j.t);
+      if (!x || !charFor(j.t)) {
+        chEnd(d);
+        return;
+      }
+      if (droneDist(posOf(d.mn), posOf(j.t)) > 1) {
+        if (now - j.leg > 3e4) {
+          j.leg = now;
+          const b = spotBeside(j.t);
+          if (b) lead(d.mn, b, false, "with the jars");
+        }
+        if (now - j.at > CH.JOB_MAX_MS) {
+          if (x.crateBy === d.mn) x.crateBy = 0;
+          if (x.carryBy === d.mn) x.carryBy = 0;
+          chEnd(d);
+        }
+        return;
+      }
+      if (j.what === "empties") {
+        x.empties = Math.min(CH.EMPTIES_MAX, (x.empties || 0) + CH.CRATE);
+        x.crateBy = 0;
+        dpSay(d, "restock.empties", { t: unitName(x.unit), k: String(CH.CRATE) });
+        dpSay(x, "restock.got", { t: unitName(d.unit), k: String(x.empties) }, 3500);
+        chCleaned(d, "a crate of jars to " + unitName(x.unit));
+      } else {
+        const ids = new Set(j.ids), got = (L2.jars || []).filter((jj) => ids.has(jj.id) && !jj.pump);
+        for (const jj of got) jj.pump = now;
+        x.carryBy = 0;
+        x.carriedAt = now;
+        if (got.length) {
+          dpSay(d, "restock.jar", { t: unitName(x.unit), k: got.map((jj) => "#" + jj.id).join(" and ") });
+          dpSay(x, "case.jar.brought", { t: unitName(d.unit), k: got.map((jj) => "#" + jj.id).join(" and ") }, 3500);
+          chCleaned(d, (got.length > 1 ? got.length + " jars" : "a jar") + " to the pump");
+          saveLedger();
+        }
+      }
+      droneEndJob(d);
+    }
+    function polishPick(d) {
+      const now = Date.now();
+      return [...dronesNow().values()].find((x) => x.type === "nugget" && x.cased && charFor(x.mn) && onMap(x.mn) && now - (x.polishedAt || 0) > CH.POLISH_GAP_MS && !(x.polishBy && dronesNow().has(x.polishBy))) || null;
+    }
+    function polishStart(d, x) {
+      const now = Date.now();
+      x.polishBy = d.mn;
+      d.job = { kind: "polish", t: x.mn, step: "go", at: now, leg: now, i: 0, next: 0 };
+      droneBusy(d.mn, true);
+      dpSay(d, "polish.go", { t: unitName(x.unit) });
+      const b = spotBeside(x.mn);
+      if (b) lead(d.mn, b, false, "to polish the glass");
+      return true;
+    }
+    function polishStep(d, j, now) {
+      const x = dronesNow().get(j.t);
+      if (!x || !x.cased || !charFor(j.t)) {
+        if (x && x.polishBy === d.mn) x.polishBy = 0;
+        chEnd(d);
+        return;
+      }
+      const v = { t: unitName(x.unit) };
+      if (j.step === "go") {
+        if (droneDist(posOf(d.mn), posOf(j.t)) <= 1) {
+          j.step = "rub";
+          j.next = now + CH.BEAT_MS;
+          dpSay(d, "polish.start", v);
+          return;
+        }
+        if (now - j.leg > 3e4) {
+          j.leg = now;
+          const b = spotBeside(j.t);
+          if (b) lead(d.mn, b, false, "to polish the glass");
+        }
+        if (now - j.at > CH.JOB_MAX_MS) {
+          x.polishBy = 0;
+          chEnd(d);
+        }
+        return;
+      }
+      if (now < j.next) return;
+      if (j.i++ < 1) {
+        dpSay(d, "polish.beat", v);
+        j.next = now + CH.BEAT_MS;
+        return;
+      }
+      x.polishedAt = now;
+      x.polishBy = 0;
+      dpSay(d, "polish.done", v);
+      dpSay(x, "case.polished", { t: unitName(d.unit) }, 4e3);
+      chCleaned(d, unitName(x.unit) + "'s glass");
+      droneEndJob(d);
+    }
+    function muckPick(d, freshOnly) {
+      const now = Date.now();
+      const list2 = floorList().filter((f) => (!f.taken || !dronesNow().has(f.taken)) && (!freshOnly || f.src === "sex" && now - f.t < CH.FRESH_MS));
+      if (!list2.length) return null;
+      list2.sort((a, b) => (b.src === "sex") - (a.src === "sex") || a.t - b.t);
+      return list2[0];
+    }
+    function muckStart(d, f) {
+      const now = Date.now();
+      f.taken = d.mn;
+      const v = { c: floorWord(f), z: placeWord(f) };
+      if (f.src === "sex") v.t = unitOf(f.by);
+      d.job = { kind: "muck", f: f.id, step: "go", at: now, leg: now, i: 0, next: 0, v, sex: f.src === "sex" };
+      droneBusy(d.mn, true);
+      dpSay(d, f.src === "sex" ? "muck.after" : "muck.go", v);
+      lead(d.mn, droneNear(f), false, "to muck out");
+      return true;
+    }
+    function muckStep(d, j, now) {
+      const f = floorList().find((x) => x.id === j.f);
+      if (!f) {
+        droneEndJob(d);
+        return;
+      }
+      if (j.step === "go") {
+        if (droneDist(posOf(d.mn), f) <= 1) {
+          j.step = "scrub";
+          j.next = now + CH.BEAT_MS;
+          dpSay(d, "muck.start", j.v);
+          return;
+        }
+        if (now - j.leg > CH.LEG_MS) {
+          chEnd(d);
+          return;
+        }
+        return;
+      }
+      if (now < j.next) return;
+      if (j.i++ < 1) {
+        dpSay(d, "muck.scrub", j.v);
+        j.next = now + CH.BEAT_MS;
+        return;
+      }
+      L2.floor = floorList().filter((x) => x !== f);
+      saveLedger();
+      dpSay(d, "muck.done", j.v);
+      chCleaned(d, floorWord({ what: f.what }) + " by " + j.v.z);
+      droneEndJob(d);
+    }
+    function stripNoted(mn, part, names) {
+      const r = rec(mn);
+      if (!r) return;
+      const was = r.stripped && Date.now() - r.stripped.at < CH.CLOTHES_KEEP_MS ? r.stripped : null;
+      r.stripped = { at: Date.now(), part: was && was.part === "all" ? "all" : part, what: String((names || []).join(" and ") || was && was.what || "clothes").slice(0, 60), free: 0 };
+    }
+    function clothesDue(now) {
+      const out = [];
+      for (const C2 of W.ChatRoomCharacter || []) {
+        const mn = C2 && C2.MemberNumber, r = mn && rec(mn);
+        if (!r || !r.stripped || mn === CFG.BOT_MEMBER) continue;
+        if (now - r.stripped.at > CH.CLOTHES_KEEP_MS) {
+          r.stripped = null;
+          continue;
+        }
+        if (r.noClothesBack || onShiftDrone(mn) || !hasCompanion(mn) || !onMap(mn)) continue;
+        if (stripWorn(C2, r.stripped.part === "lower" || r.stripped.part === "top" ? r.stripped.part : "all").length) {
+          r.stripped = null;
+          continue;
+        }
+        if (heldByTrap(mn) || farmBusy(mn)) {
+          r.stripped.free = 0;
+          continue;
+        }
+        if (!r.stripped.free) r.stripped.free = now;
+        if (now - r.stripped.free < CH.CLOTHES_WAIT_MS) continue;
+        if ([...dronesNow().values()].some((x) => x.job && x.job.kind === "clothes" && x.job.t === mn)) continue;
+        out.push(mn);
+      }
+      return out;
+    }
+    function clothesStart(d, t) {
+      const now = Date.now(), r = rec(t);
+      d.job = { kind: "clothes", t, step: "go", at: now, leg: now, next: 0, c: r && r.stripped && r.stripped.what || "clothes" };
+      droneBusy(d.mn, true);
+      dpSay(d, "clothes.go", { t: plainName(t), c: d.job.c });
+      const b = spotBeside(t);
+      if (b) lead(d.mn, b, false, "with somebody's clothes");
+      return true;
+    }
+    function clothesStep(d, j, now) {
+      const t = j.t, r = rec(t), v = { t: plainName(t), c: j.c };
+      if (!charFor(t) || !r || !r.stripped || heldByTrap(t)) {
+        chEnd(d);
+        return;
+      }
+      if (j.step === "go") {
+        if (droneDist(posOf(d.mn), posOf(t)) <= 1) {
+          j.step = "fold";
+          j.next = now + CH.BEAT_MS;
+          dpSay(d, "clothes.fold", v);
+          return;
+        }
+        if (now - j.leg > 25e3) {
+          j.leg = now;
+          const b = spotBeside(t);
+          if (b) lead(d.mn, b, false, "with somebody's clothes");
+        }
+        if (now - j.at > CH.JOB_MAX_MS) chEnd(d);
+        return;
+      }
+      if (now < j.next) return;
+      if (j.step === "fold") {
+        j.step = "dress";
+        j.next = now + 6e3;
+        dpSay(d, "clothes.give", v);
+        if (bodyMark(t, { dress: true })) later(() => {
+          if (charFor(t)) tell(t, "\u{1F9FA} " + unitName(d.unit) + " brought your " + j.c + " back, folded, and put them back on you. ?drone clothes off and they stay where the trap flung them till you dress yourself.");
+        }, 1500);
+        return;
+      }
+      r.stripped = null;
+      saveLedger();
+      dpSay(d, "clothes.done", v);
+      chCleaned(d, plainName(t) + "'s " + j.c + " folded and back on them");
+      droneEndJob(d);
+    }
+    function stillTrack(now) {
+      state.stillAt = state.stillAt || /* @__PURE__ */ new Map();
+      const here = /* @__PURE__ */ new Set();
+      for (const C2 of W.ChatRoomCharacter || []) {
+        const mn = C2 && C2.MemberNumber, p = mn && posOf(mn);
+        if (!p) continue;
+        here.add(mn);
+        const k = p.X + "," + p.Y, s = state.stillAt.get(mn);
+        if (!s || s.k !== k) state.stillAt.set(mn, { k, since: now });
+      }
+      for (const mn of [...state.stillAt.keys()]) if (!here.has(mn)) state.stillAt.delete(mn);
+    }
+    const stillFor = (mn, now) => {
+      const s = state.stillAt && state.stillAt.get(mn);
+      return s ? (now || Date.now()) - s.since : 0;
+    };
+    const furnTaken = (mn) => [...dronesNow().values()].some((x) => x.job && x.job.kind === "furniture" && x.job.t === mn && !x.job.table);
+    function furnPick(d, now) {
+      state.furnAt = state.furnAt || /* @__PURE__ */ new Map();
+      const p = posOf(d.mn), out = [];
+      for (const C2 of W.ChatRoomCharacter || []) {
+        const mn = C2 && C2.MemberNumber, r = mn && rec(mn);
+        if (!mn || mn === CFG.BOT_MEMBER || mn === d.mn || onShiftDrone(mn) || !onMap(mn)) continue;
+        if (!(isProprietor(mn) || canReleaseDrone(mn, d.mn))) continue;
+        if (r && r.noFurniture) continue;
+        if (stillFor(mn, now) < CH.FURN_IDLE_MS || farmBusy(mn) || heldByTrap(mn) || furnTaken(mn)) continue;
+        if (now - (state.furnAt.get(mn) || 0) < CH.FURN_GAP_MS) continue;
+        out.push(mn);
+      }
+      out.sort((a, b) => droneDist(posOf(a), p) - droneDist(posOf(b), p));
+      return out[0] || 0;
+    }
+    function furnStart(d, t, table) {
+      const now = Date.now(), b = table ? table.pt : spotBeside(t);
+      if (!b) return false;
+      d.job = {
+        kind: "furniture",
+        t,
+        table: !!table,
+        by: table ? table.by : t,
+        pt: b,
+        step: "go",
+        at: now,
+        leg: now,
+        until: now + (table ? table.mins * 6e4 : CH.FURN_MAX_MS),
+        k: (state.stillAt && state.stillAt.get(t) || {}).k || "",
+        beat: 0,
+        down: 0
+      };
+      droneBusy(d.mn, true);
+      dpSay(d, table ? "table.go" : "furn.go", { t: plainName(t) });
+      lead(d.mn, droneNear(b), false, table ? "to be a table" : "to be a footrest");
+      return true;
+    }
+    function furnUp(d, j, key) {
+      dronePose(d, { lower: "BaseLower" });
+      if (key) dpSay(d, key, { t: plainName(j.t) });
+      if (!j.table) {
+        state.furnAt = state.furnAt || /* @__PURE__ */ new Map();
+        state.furnAt.set(j.t, Date.now());
+      }
+      if (j.down && Date.now() - j.down > 6e4) try {
+        dpAdd(d.mn, d.type, ["furniture"], 1.5);
+      } catch (e) {
+        warn("drone furniture:", e);
+      }
+      droneEndJob(d);
+    }
+    function furnStep(d, j, now) {
+      const t = j.t, v = { t: plainName(t) };
+      if (j.step === "go") {
+        if (!j.table && (!charFor(t) || state.stillAt && (state.stillAt.get(t) || {}).k !== j.k)) {
+          droneEndJob(d);
+          return;
+        }
+        if (droneDist(posOf(d.mn), j.pt) <= 1) {
+          j.step = "down";
+          j.down = now;
+          j.spot = posOf(d.mn);
+          j.beat = now + chRand(CH.FURN_BEAT_S);
+          dronePose(d, FOURS_POSE);
+          dpSay(d, j.table ? "table.down" : "furn.down", v);
+          if (!j.table && charFor(t)) tell(t, "\u{1FA91} " + unitName(d.unit) + " has got down on all fours beside you as a footrest. Put your feet up, sugar: it stays till you get up and go. (?drone furniture off and the chore drones leave you be.)");
+          if (j.table && charFor(j.by)) tell(j.by, "\u{1FA91} " + unitName(d.unit) + " is on all fours beside you as a table, for " + Math.round((j.until - now) / 6e4) + " minutes. ?drone table off lets it up sooner.");
+          return;
+        }
+        if (now - j.leg > CH.LEG_MS) {
+          droneEndJob(d);
+          return;
+        }
+        return;
+      }
+      if (!j.table && (!charFor(t) || !onMap(t) || state.stillAt && (state.stillAt.get(t) || {}).k !== j.k)) {
+        furnUp(d, j, "furn.up");
+        return;
+      }
+      if (now >= j.until) {
+        furnUp(d, j, j.table ? "table.up" : "furn.done");
+        return;
+      }
+      const q = posOf(d.mn);
+      if (q && j.spot && droneDist(q, j.spot) > 0) {
+        furnUp(d, j, "");
+        return;
+      }
+      if (now >= j.beat) {
+        j.beat = now + chRand(CH.FURN_BEAT_S);
+        dpSay(d, j.table ? "table.beat" : "furn.beat", v);
+      }
+    }
+    function choreUrgent(d, now) {
+      if (d.job || !chFree(d)) return false;
+      const c = clothesDue(now);
+      if (c.length) {
+        const p = posOf(d.mn);
+        c.sort((a, b) => droneDist(posOf(a), p) - droneDist(posOf(b), p));
+        return clothesStart(d, c[0]);
+      }
+      const t = furnPick(d, now);
+      if (t) return furnStart(d, t, null);
+      const f = muckPick(d, true);
+      if (f) return muckStart(d, f);
+      return false;
+    }
+    function choreStart(d) {
+      if (!chFree(d)) return false;
+      const r = restockPick(d);
+      if (r && r.what === "empties") return restockStart(d, r);
+      const f = muckPick(d, false);
+      if (f && Math.random() < 0.75) return muckStart(d, f);
+      if (r) return restockStart(d, r);
+      const n = polishPick(d);
+      if (n && Math.random() < 0.6) return polishStart(d, n);
+      return false;
+    }
+    function choreStep(d) {
+      const j = d.job, now = Date.now();
+      if (j.kind === "furniture") return furnStep(d, j, now);
+      if (now - j.at > CH.JOB_MAX_MS + 2 * 6e4) {
+        chEnd(d);
+        return;
+      }
+      if (j.kind === "muck") return muckStep(d, j, now);
+      if (j.kind === "clothes") return clothesStep(d, j, now);
+      if (j.kind === "restock") return restockStep(d, j, now);
+      if (j.kind === "polish") return polishStep(d, j, now);
+    }
+    function choreTick(now) {
+      stillTrack(now);
+    }
+    const CHORE_WORDS = {
+      furniture: (j) => j.table ? "a table for " + plainName(j.by) : "a footrest for " + plainName(j.t),
+      muck: (j) => "muckin' out " + (j.v && j.v.z || "the farm"),
+      clothes: (j) => "bringin' " + plainName(j.t) + "'s clothes back",
+      restock: (j) => j.what === "empties" ? "carryin' jars" : "carryin' jars to the pump",
+      polish: () => "polishin' a nugget's glass"
+    };
+    const choreWords = (j) => j && CHORE_WORDS[j.kind] ? CHORE_WORDS[j.kind](j) : "";
+    function choreTableCmd(sender, args, R) {
+      const a = args.map(String);
+      if (/^(off|up|done|stop)$/i.test(a[0] || "")) {
+        const mine = [...dronesNow().values()].filter((x) => x.job && x.job.kind === "furniture" && x.job.table && (x.job.by === sender || isProprietor(sender) || canReleaseDrone(sender, x.mn)));
+        if (!mine.length) return R("\u{1FA91} There's no drone bein' a table for you right now, sugar.");
+        for (const x of mine) furnUp(x, x.job, "table.up");
+        return R("\u{1FA91} " + mine.map((x) => unitName(x.unit)).join(" and ") + " gets up off all fours.");
+      }
+      let unitTok = "";
+      const toks = a.join(" ").replace(/\bunit\s*(\d+)\b/i, (_, n) => {
+        unitTok = n;
+        return " ";
+      }).split(/\s+/).filter(Boolean);
+      const nums = toks.filter((s) => /^\d+$/.test(s));
+      let minsTok = "";
+      if (!unitTok && nums.length >= 2) {
+        unitTok = nums[0];
+        minsTok = nums[1];
+      } else if (!unitTok && nums.length === 1 && /^0\d/.test(nums[0])) unitTok = nums[0];
+      else minsTok = nums.find((s) => s !== unitTok) || "";
+      const mins = Math.max(5, Math.min(CH.TABLE_MAX, parseInt(minsTok, 10) || CH.TABLE_MIN));
+      const name = toks.filter((s) => !/^\d+$/.test(s)).join(" ").trim();
+      let d = null;
+      if (name || unitTok) {
+        const n = parseInt(unitTok, 10);
+        d = [...dronesNow().values()].find((x) => x.type === "labour" && (unitTok && parseInt(x.unit, 10) === n || name && unitCalled(name, x.unit))) || null;
+        if (!d && unitTok) d = [...dronesNow().values()].find((x) => parseInt(x.unit, 10) === n) || null;
+        if (!d && name) {
+          const t = resolveTarget(name);
+          d = t ? dronesNow().get(t) || null : null;
+        }
+        if (!d) return R("\u{1FA91} No chore drone on shift by that name or number, sugar.");
+        if (d.type !== "labour") return R("\u{1FA91} " + unitName(d.unit) + " isn't a chore drone. Only they make furniture.");
+        if (!(isProprietor(sender) || canReleaseDrone(sender, d.mn))) return R("\u{1FA91} Only a proprietor, or " + unitName(d.unit) + "'s own keyholders, can make furniture of it.");
+      } else {
+        const p = posOf(sender), ok = [...dronesNow().values()].filter((x) => x.type === "labour" && (isProprietor(sender) || canReleaseDrone(sender, x.mn)) && (chFree(x) || x.job && x.job.kind === "furniture" && !x.job.table));
+        ok.sort((a2, b) => droneDist(posOf(a2.mn), p) - droneDist(posOf(b.mn), p));
+        d = ok[0] || null;
+        if (!d) return R("\u{1FA91} No chore drone on shift that you may order and that's free, sugar. ?drones shows who's on.");
+      }
+      if (d.mn === sender) return R("\u{1FA91} You can't sit on yourself, sugar.");
+      if (d.job && !(d.job.kind === "furniture" && !d.job.table)) return R("\u{1FA91} " + unitName(d.unit) + " is busy just now (" + (choreWords(d.job) || "on a job") + "). Try again in a bit.");
+      if (drHeld(d, Date.now())) return R("\u{1FA91} " + unitName(d.unit) + " can't: " + (drStatus(d) || "it's under an order") + ".");
+      if (!hasCompanion(d.mn) || !onMap(d.mn) || !onMap(sender)) return R("\u{1FA91} That needs the both of you on the map, and its Companion talkin' to me.");
+      if (d.job) furnUp(d, d.job, "");
+      const pt = spotBeside(sender);
+      if (!pt) return R("\u{1FA91} There's no room beside you for it, sugar.");
+      furnStart(d, sender, { by: sender, mins, pt });
+      audit(sender, "DRONE_TABLE", d.mn + " " + mins);
+      return R("\u{1FA91} " + unitName(d.unit) + " is comin' to be your table, " + mins + " minutes.");
+    }
+    function choreFurnCmd(sender, args, R) {
+      const a = (args || []).map(String);
+      if (/^(table)$/i.test(a[0] || "")) return choreTableCmd(sender, a.slice(1), R);
+      const r = rec(sender);
+      if (!r) return R("You need to be on the books for that, sugar. ?apply first!");
+      if (/^(off|no|stop)$/i.test(a[1] || "")) {
+        r.noFurniture = true;
+        saveLedger();
+        syncCompanions(true);
+        for (const x of dronesNow().values()) if (x.job && x.job.kind === "furniture" && !x.job.table && x.job.t === sender) furnUp(x, x.job, "furn.up");
+        return R("\u{1FA91} The chore drones won't come and be your footrest any more. ?drone furniture on to have them back.");
+      }
+      if (/^(on|yes)$/i.test(a[1] || "")) {
+        r.noFurniture = false;
+        saveLedger();
+        syncCompanions(true);
+        return R("\u{1FA91} Sit still four minutes as a proprietor or a drone's keyholder, and a chore drone on shift comes to be your footrest.");
+      }
+      return R("\u{1FA91} Footrests: " + (r.noFurniture ? "off" : "on") + " for you (?drone furniture on|off). A proprietor, or a keyholder of a chore drone on shift, who sits still four minutes gets one on all fours beside them. ?drone table [unit] [minutes]: one comes to be your table.");
+    }
+    function choreClothesCmd(sender, args, R) {
+      const r = rec(sender);
+      if (!r) return R("You need to be on the books for that, sugar. ?apply first!");
+      const a = String(args[0] || "").toLowerCase();
+      if (/^(off|no|stop)$/.test(a)) {
+        r.noClothesBack = true;
+        saveLedger();
+        syncCompanions(true);
+        return R("\u{1F9FA} When a trap strips you, you stay bare till you dress yourself: no chore drone brings your clothes back.");
+      }
+      if (/^(on|yes)$/.test(a)) {
+        r.noClothesBack = false;
+        saveLedger();
+        syncCompanions(true);
+        return R("\u{1F9FA} When a trap strips you, a chore drone on shift brings your clothes back, folded, ten minutes after the trap's done with you, and puts them on you.");
+      }
+      return R("\u{1F9FA} Clothes back: " + (r.noClothesBack ? "off" : "on") + ' for you (?drone clothes on|off). It needs "Farm can strip me" and a chore drone on shift.');
+    }
+    function choreMessCmd(sender, R) {
+      const list2 = floorList();
+      if (!list2.length) return R("\u{1F9F9} The floor's clean. Not a drop anywhere.");
+      const now = Date.now();
+      return R("\u{1F9F9} Lyin' about the farm (" + list2.length + "):\n" + list2.slice(-12).reverse().map((f) => "  \u2022 " + floorWord(f) + " by " + placeWord(f) + ", " + Math.max(1, Math.round((now - f.t) / 6e4)) + " min" + (f.src === "sex" ? ", after " + unitOf(f.by) : "") + (f.taken && dronesNow().has(f.taken) ? " (" + unitOf(f.taken) + " is on it)" : "")).join("\n"));
+    }
+    if (W.__FARMHAND_TEST__) W.__dchores = {
+      CH,
+      CHORE_KINDS,
+      floorList,
+      floorMess,
+      floorWord,
+      choreWorkDone,
+      floorFromTrap,
+      choreOnShift,
+      choreJarTake,
+      choreSpill,
+      restockPick,
+      restockStart,
+      polishPick,
+      polishStart,
+      muckPick,
+      muckStart,
+      stripNoted,
+      clothesDue,
+      clothesStart,
+      stillTrack,
+      stillFor,
+      furnPick,
+      furnStart,
+      furnUp,
+      choreUrgent,
+      choreStart,
+      choreStep,
+      choreTick,
+      choreWords,
+      choreReportBit,
+      chCleaned,
+      choreTableCmd,
+      choreFurnCmd,
+      choreClothesCmd,
+      choreMessCmd
+    };
+    const ST = {
+      SESSION_MS: 45 * 6e4,
+      SESSION_IDLE_MS: 10 * 6e4,
+      TACK_MIN: 60,
+      LAP_STALL_MS: 4e4,
+      LAP_MAX_MS: 6 * 6e4,
+      LAP_LINE_MS: 75e3,
+      WALK_GAP_MS: 40 * 6e4,
+      WALK_STOPS: 3,
+      WALK_PAUSE_MS: 9e3,
+      WALK_MAX_MS: 9 * 6e4,
+      HEEL_NEAR: 2,
+      HEEL_PASS: 0.7,
+      PET_IDLE_MIN: 20,
+      SUPPER_GAP_MS: 90 * 6e4,
+      SUPPER_WIN_MS: 6e4,
+      SUPPER_WALK_MS: 75e3,
+      SUPPER_MAX: 4,
+      LOCK_MIN: 15,
+      BOARD_MAX: 20,
+      LEG_MS: 1e5,
+      JOB_MAX_MS: 12 * 6e4,
+      TACK_GAP_MS: 5500,
+      CLIP_MS: 4e3
+    };
+    const STABLE_KINDS = /* @__PURE__ */ new Set(["laps", "turnout", "walkies", "supper", "lockup"]);
+    const stableOn = () => state.stableOn || (state.stableOn = /* @__PURE__ */ new Map());
+    const SUPPER_CUE = { pup: "sit", kitty: "loaf" }, HEEL_CUE = { pup: "heel", kitty: "come" };
+    const EAT_RE = /\b(kneel\w*|knelt|all fours|hands and knees|on (?:their|her|his|its|my) knees|crouch\w*|eats?|eating|ate|laps?|lapp\w*|gobbl\w*|wolf\w*|munch\w*|chow\w*|nibbl\w*)\b/i;
+    function stSess(d) {
+      return d.sess || (d.sess = { at: Date.now(), ponies: {}, pets: {}, lastWork: Date.now() });
+    }
+    function stNote(d, kind, mn) {
+      const s = stSess(d);
+      s[kind][mn] = Date.now();
+      s.lastWork = Date.now();
+    }
+    function stSessionDue(d, now) {
+      const s = d.sess;
+      if (!s) return false;
+      const list2 = Object.keys(d.type === "pony" ? s.ponies : s.pets).map(Number).filter((mn) => charFor(mn) && onMap(mn));
+      if (!list2.length) {
+        if (now - s.at > ST.SESSION_MS || now - s.lastWork > ST.SESSION_IDLE_MS) d.sess = null;
+        return false;
+      }
+      return now - s.at > ST.SESSION_MS || now - s.lastWork > ST.SESSION_IDLE_MS;
+    }
+    function stCue(mn, path, id, how) {
+      try {
+        const T0 = trainOf(mn);
+        if (!T0 || T0.path !== path || !id) return false;
+        const pr = pathRec(T0, path), was = cueVal(pr, id), g = trainGates(mn);
+        const x = learnX(trainUnder(mn), g.corr) * 0.5, cap = capFor(g.hypno, g.tier);
+        pr.cues[id] = { v: gainCue(was, how, x, cap), at: Date.now() };
+        trainRankCheck(mn, path);
+        saveLedger();
+        return true;
+      } catch (e) {
+        warn("drone stable cue:", e);
+        return false;
+      }
+    }
+    const limitsSay = (mn, re) => re.test(String((rec(mn) || {}).limits || ""));
+    const TACK = [
+      {
+        id: "bit",
+        slot: "gag",
+        label: "Trainin' Bit",
+        items: ["HarnessPonyBits", "BitGag"],
+        no: /\b(gag\w*|bits?|mouth)\b/i,
+        desc: "A jointed steel bit on leather cheek straps, settled back behind the teeth and buckled snug. Somethin' for the reins to talk to."
+      },
+      {
+        id: "bridle",
+        slot: "gag2",
+        label: "Show Bridle",
+        items: ["PonyGag"],
+        rec: { g: 1, b: 1, r: 1, t: 1 },
+        no: /\b(bridles?|gag\w*)\b/i,
+        desc: "The farm's show bridle: brow band and cheek pieces, blinkers to keep the eyes front, a plume noddin' on top and the reins hangin' ready."
+      },
+      {
+        id: "harness",
+        slot: "torso",
+        label: "Pony Harness",
+        items: ["LeatherHarness", "StuddedHarness"],
+        no: /\b(harness\w*)\b/i,
+        desc: "A leather body harness buckled tight over the chest and round the middle, with rings at the back for the traces."
+      }
+    ];
+    const tackOn = (mn) => {
+      const r = rec(mn), now = Date.now();
+      return !!(r && r.gear && Object.values(r.gear).some((g) => g && g.src === "tack" && g.until > now));
+    };
+    function stableTack(d, j) {
+      const t = j.t, r = rec(t);
+      if (!r || d.type !== "pony" || stableResting(t)) return 0;
+      const v = { t: plainName(t), a: j.a };
+      stNote(d, "ponies", t);
+      if (tackOn(t)) return 0;
+      const on = gearAllowed(t) ? TACK.filter((p) => !gearBlocked(t, p.slot) && !limitsSay(t, p.no)) : [];
+      if (!on.length) {
+        dpSay(d, "tack.none", v, 1500);
+        return 7e3;
+      }
+      let at = Math.min(1500, ST.TACK_GAP_MS);
+      for (const p of on) {
+        const x = { items: p.items, only: true };
+        if (p.rec) {
+          x.rec = Object.assign({}, p.rec);
+          if (gearBlocked(t, "blind") || limitsSay(t, /\b(blind\w*|blinkers?)\b/i)) x.rec.b = 0;
+        }
+        later(() => {
+          if (d.job !== j) return;
+          if (gearOn(t, p.slot, p.label, p.desc, ST.TACK_MIN, "tack", x)) dpSay(d, "tack." + p.id, v);
+        }, at);
+        at += ST.TACK_GAP_MS;
+      }
+      later(() => {
+        if (d.job !== j) return;
+        dpSay(d, "tack.done", v);
+        if (charFor(t)) tell(t, "\u{1F434} " + unitName(d.unit) + " tacked you up: " + on.map((p) => p.label.toLowerCase()).join(", ") + `. Real gear ("Farm can put real gear on me"), and it comes off at turnout, when the session's over.`);
+      }, at);
+      return at + Math.min(3e3, ST.TACK_GAP_MS);
+    }
+    const lapTime = (ms) => {
+      const s = Math.max(0, Math.round(ms / 1e3));
+      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    };
+    function lapTile(pt, z) {
+      const ok = (x, y) => !droneBlocked(x, y) && (!z || inZone(z, { X: x, Y: y }));
+      if (ok(pt.X, pt.Y)) return { X: pt.X, Y: pt.Y };
+      for (const r of [1, 2]) for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) if (ok(pt.X + dx, pt.Y + dy)) return { X: pt.X + dx, Y: pt.Y + dy };
+      return { X: pt.X, Y: pt.Y };
+    }
+    function lapMarks() {
+      const zs = droneZones("track");
+      if (!zs.length) return null;
+      const z = zs[0], x0 = Math.min(z.a.X, z.b.X), x1 = Math.max(z.a.X, z.b.X), y0 = Math.min(z.a.Y, z.b.Y), y1 = Math.max(z.a.Y, z.b.Y);
+      if (x1 - x0 < 3 || y1 - y0 < 3) return null;
+      return [[x0 + 1, y0 + 1], [x1 - 1, y0 + 1], [x1 - 1, y1 - 1], [x0 + 1, y1 - 1]].map(([X, Y]) => lapTile({ X, Y }, z));
+    }
+    function lapsStart(d, t, a) {
+      const marks = lapMarks();
+      if (!marks || !charFor(t) || !onMap(t) || heldByTrap(t) || stableResting(t) || !hasCompanion(d.mn)) return false;
+      const now = Date.now();
+      d.job = { kind: "laps", t, a: a || trainAnimal(t, "pony"), marks, i: 0, step: "line", at: now, leg: now, start: 0, markAt: 0, led: false, splits: [] };
+      stableOn().set(t, d.mn);
+      droneBusy(d.mn, true);
+      dpSay(d, "laps.go", { t: plainName(t), a: d.job.a });
+      lead(t, marks[0], false, "to the start line, by " + unitName(d.unit));
+      lead(d.mn, droneNear(marks[0]), false, "to the start line");
+      tell(t, "\u{1F3C1} A lap of the track: round its four corners in order and back to the start, on your own feet. " + unitName(d.unit) + " calls each one and times you. Stall forty seconds and it leads you on, and that lap's not on the board.");
+      return true;
+    }
+    function lapsStep(d, j, now) {
+      const t = j.t, tp = posOf(t), v = { t: plainName(t), a: j.a };
+      if (!charFor(t) || !onMap(t) || heldByTrap(t) || now - j.at > ST.LAP_MAX_MS) {
+        droneEndJob(d);
+        return;
+      }
+      if (j.step === "line") {
+        if (droneDist(tp, j.marks[0]) <= 1 || now - j.leg > ST.LAP_LINE_MS) {
+          j.step = "run";
+          j.start = now;
+          j.markAt = now;
+          j.i = 1;
+          dpSay(d, "laps.start", v);
+          if (!W.__FARMHAND_TEST__) j.timer = setInterval(() => {
+            try {
+              if (d.job !== j || j.step !== "run") {
+                clearInterval(j.timer);
+                return;
+              }
+              lapCheck(d, j, Date.now());
+            } catch (e) {
+              clearInterval(j.timer);
+            }
+          }, 1e3);
+        }
+        return;
+      }
+      lapCheck(d, j, now);
+    }
+    function lapCheck(d, j, now) {
+      if (d.job !== j || j.step !== "run") return;
+      const t = j.t, tp = posOf(t);
+      if (!tp) return;
+      const want = j.marks[j.i % 4];
+      if (droneDist(tp, want) <= 1) {
+        j.splits.push(now - j.start);
+        j.markAt = now;
+        if (j.i >= 4) {
+          lapsFinish(d, j, now);
+          return;
+        }
+        dpSay(d, "laps.mark", { t: plainName(t), a: j.a, k: String(j.i) });
+        j.i++;
+        return;
+      }
+      if (now - j.markAt > ST.LAP_STALL_MS) {
+        j.led = true;
+        j.markAt = now;
+        dpSay(d, "laps.slow", { t: plainName(t), a: j.a });
+        lead(t, want, false, "on round the track, by " + unitName(d.unit));
+      }
+    }
+    function lapBoardAdd(mn, ms) {
+      L2.laps = Array.isArray(L2.laps) ? L2.laps : [];
+      const was = L2.laps.find((x) => x.mn === mn), prev = was ? was.ms : 0;
+      if (was && was.ms <= ms) {
+        was.runs = (was.runs || 1) + 1;
+        saveLedger();
+        return { mine: false, prev, place: 0 };
+      }
+      if (was) {
+        was.ms = ms;
+        was.at = Date.now();
+        was.runs = (was.runs || 1) + 1;
+      } else L2.laps.push({ mn, ms, at: Date.now(), runs: 1 });
+      L2.laps.sort((a, b) => a.ms - b.ms);
+      if (L2.laps.length > 60) L2.laps.length = 60;
+      const place = L2.laps.findIndex((x) => x.mn === mn) + 1;
+      saveLedger();
+      return { mine: true, prev, place: place > 0 && place <= ST.BOARD_MAX ? place : 0 };
+    }
+    function lapBestOf(mn) {
+      const x = Array.isArray(L2.laps) ? L2.laps.find((y) => y.mn === mn) : null;
+      return x ? lapTime(x.ms) : "";
+    }
+    const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+    function lapsFinish(d, j, now) {
+      const ms = now - j.start, t = j.t, v = { t: plainName(t), a: j.a, k: lapTime(ms) };
+      j.step = "done";
+      if (j.timer) clearInterval(j.timer);
+      if (j.led) {
+        dpSay(d, "laps.led", v);
+        tell(t, "\u{1F3C1} " + lapTime(ms) + ", but it had to lead you on, so it's not on the board.");
+      } else {
+        dpSay(d, "laps.time", v);
+        const b = lapBoardAdd(t, ms);
+        if (b.mine && b.prev) dpSay(d, "laps.best", v, 4500);
+        tell(t, "\u{1F3C1} " + lapTime(ms) + " round the track." + (b.mine ? (b.prev ? " Your best yet (it was " + lapTime(b.prev) + ")" : " Your first on the board") + (b.place ? ", " + ordinal(b.place) + " on the farm" : "") + "." : " Your best is still " + lapTime(b.prev) + ".") + " ?laps for the board.");
+        stCue(t, "pony", "gallop", "pass");
+        audit(d.mn, "DRONE_LAP", t + " " + ms);
+      }
+      droneEndJob(d);
+    }
+    function stallsPt() {
+      for (const n of ["stall", "stalls", "pen", "barn"]) {
+        const s = spotFor(n);
+        if (s) return droneNear(s);
+      }
+      for (const z of ["stalls", "stall", "barn"]) {
+        const zs = droneZones(z);
+        if (zs.length) {
+          const t = droneTileIn(zs);
+          if (t) return t;
+        }
+      }
+      return null;
+    }
+    function turnoutStart(d) {
+      const s = d.sess;
+      d.sess = null;
+      const list2 = Object.keys(s && s.ponies || {}).map(Number).filter((mn) => charFor(mn) && onMap(mn) && !onShiftDrone(mn));
+      if (!list2.length) return false;
+      const now = Date.now();
+      d.job = { kind: "turnout", list: list2, i: 0, dest: stallsPt(), step: "next", at: now, leg: now, next: 0 };
+      droneBusy(d.mn, true);
+      return true;
+    }
+    function turnoutStep(d, j, now) {
+      if (now - j.at > ST.JOB_MAX_MS) {
+        droneEndJob(d);
+        return;
+      }
+      if (j.step === "next") {
+        if (now < j.next) return;
+        while (j.i < j.list.length && !(charFor(j.list[j.i]) && onMap(j.list[j.i]))) j.i++;
+        if (j.i >= j.list.length) {
+          dpSay(d, "turnout.done", { k: String(j.list.length) });
+          droneEndJob(d);
+          return;
+        }
+        const t2 = j.list[j.i];
+        if (heldByTrap(t2) || farmBusy(t2) || !j.dest) {
+          turnoutUntack(d, j, t2, !j.dest ? "where they stand" : "");
+          return;
+        }
+        j.t = t2;
+        j.a = trainAnimal(t2, "pony");
+        j.step = "fetch";
+        j.leg = now;
+        dpSay(d, "turnout.go", { t: plainName(t2), a: j.a });
+        const b = spotBeside(t2);
+        if (b) lead(d.mn, b, false, "to fetch a pony in");
+        return;
+      }
+      const t = j.t;
+      if (!charFor(t) || !onMap(t)) {
+        j.i++;
+        j.step = "next";
+        return;
+      }
+      if (j.step === "fetch") {
+        if (droneDist(posOf(d.mn), posOf(t)) <= 1) {
+          j.step = "walk";
+          j.leg = now;
+          stableOn().set(t, d.mn);
+          later(() => {
+            if (d.job !== j) return;
+            lead(t, j.dest, false, "back to the stalls, by " + unitName(d.unit));
+            lead(d.mn, droneNear(j.dest), false, "to the stalls");
+          }, 2500);
+          return;
+        }
+        if (now - j.leg > 25e3) {
+          j.leg = now;
+          const b = spotBeside(t);
+          if (b) lead(d.mn, b, false, "to fetch a pony in");
+        }
+        if (now - j.leg > ST.LEG_MS) {
+          turnoutUntack(d, j, t, "where they stand");
+        }
+        return;
+      }
+      if (j.step === "walk" && (droneDist(posOf(t), j.dest) <= 1 || now - j.leg > ST.LEG_MS)) turnoutUntack(d, j, t, "");
+    }
+    function turnoutUntack(d, j, t, where) {
+      const had = tackOn(t);
+      if (had) gearOff(t, null, "tack");
+      stableOn().delete(t);
+      if (!where) {
+        dpSay(d, "turnout.untack", { t: plainName(t), a: trainAnimal(t, "pony") });
+        if (charFor(t)) tell(t, "\u{1F434} Turned out: " + unitName(d.unit) + " walked you back to the stalls" + (had ? " and took your tack off" : "") + ". Session's over.");
+      } else if (had && charFor(t)) tell(t, "\u{1F434} The session's over: a farmhand untacked you " + where + ".");
+      j.i++;
+      j.step = "next";
+      j.next = Date.now() + 5e3;
+    }
+    function petPath(mn) {
+      const t = trainOf(mn);
+      if (t && (t.path === "pup" || t.path === "kitty")) return t.path;
+      const k = speciesKeyOf(String((rec(mn) || {}).species || "")), p = k ? pathForSpecies(k) : "";
+      return p === "pup" || p === "kitty" ? p : "";
+    }
+    function petFree(mn, now) {
+      const r = rec(mn);
+      if (!r || mn === CFG.BOT_MEMBER || r.noKennel || stableResting(mn) || !hasRole(mn, ROLE.LIVESTOCK) || !petPath(mn)) return false;
+      if (!charFor(mn) || !onMap(mn) || onShiftDrone(mn) || farmBusy(mn) || heldByTrap(mn) || stableOn().has(mn) || stockedNow(mn)) return false;
+      if ((r.quietUntil || 0) > now) return false;
+      return (now - (state.lastSpoke && state.lastSpoke.get(mn) || 0)) / 6e4 <= ST.PET_IDLE_MIN;
+    }
+    function kennelPt() {
+      const zs = droneZones("kennel");
+      return zs.length ? droneTileIn(zs) : null;
+    }
+    const stFree = (d) => d && !d.job && charFor(d.mn) && onMap(d.mn) && hasCompanion(d.mn) && !drHeld(d, Date.now()) && !dsParked(d);
+    const WALK_PLACES = ["pasture", "pond", "barn", "track", "feeding", "garden", "field", "paddock", "yard"];
+    const WALK_WORD = { pasture: "the pasture", pond: "the pond", barn: "the barn", track: "the track", feeding: "the troughs", garden: "the garden", field: "the field", paddock: "the paddock", yard: "the yard" };
+    const WALK_AT = { pasture: "walk.pasture", pond: "walk.pond", barn: "walk.barn", track: "walk.track" };
+    function walkStops() {
+      const out = [];
+      for (const z of WALK_PLACES.slice().sort(() => Math.random() - 0.5)) {
+        if (out.length >= ST.WALK_STOPS) break;
+        let pt = null;
+        const zs = droneZones(z);
+        if (zs.length) pt = droneTileIn(zs);
+        if (!pt && z === "pond") {
+          const w = Object.keys(L2.spots || {}).filter((n) => /^water/.test(n));
+          if (w.length) pt = droneNear(spotFor(w[Math.floor(Math.random() * w.length)]));
+        }
+        if (!pt && z === "feeding") {
+          const s = spotFor("trough-1") || spotFor("trough");
+          if (s) pt = droneNear(s);
+        }
+        if (pt) out.push({ z, pt });
+      }
+      return out;
+    }
+    function walkPick(d, now) {
+      const p = posOf(d.mn);
+      const free = roomFolk().filter((mn) => mn !== d.mn && petFree(mn, now) && now - ((rec(mn) || {}).walkedAt || 0) > ST.WALK_GAP_MS);
+      free.sort((a, b) => ((rec(a) || {}).walkedAt || 0) - ((rec(b) || {}).walkedAt || 0) || droneDist(posOf(a), p) - droneDist(posOf(b), p));
+      return free[0] || 0;
+    }
+    function walkStart(d, t) {
+      const stops = walkStops();
+      if (!stops.length) return false;
+      const now = Date.now(), path = petPath(t), a = trainAnimal(t, path);
+      d.job = { kind: "walkies", t, a, path, stops, i: 0, step: "fetch", at: now, leg: now, next: 0, going: false, leash: false, near: 0, n: 0, far: 0 };
+      stableOn().set(t, d.mn);
+      rec(t).walkedAt = now;
+      droneBusy(d.mn, true);
+      dpSay(d, "walk.go", { t: plainName(t), a });
+      const b = spotBeside(t);
+      if (b) lead(d.mn, b, false, "to fetch a pet for walkies");
+      return true;
+    }
+    function walkClip(d, j) {
+      const t = j.t, C2 = charFor(t), v = { t: plainName(t), a: j.a };
+      if (!C2 || limitsSay(t, /\b(leash\w*|leads?)\b/i)) {
+        dpSay(d, "walk.lead", v);
+        return;
+      }
+      const worn = (g) => (C2.Appearance || []).some((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === g);
+      let on = false;
+      try {
+        on = typeof W.InventoryItemHasEffect === "function" ? (C2.Appearance || []).some((it) => it && it.Asset && W.InventoryItemHasEffect(it, "Leash", true)) : worn("ItemNeckRestraints");
+      } catch (e) {
+        on = worn("ItemNeckRestraints");
+      }
+      if (!on && gearAllowed(t) && !gearBlocked(t, "leash") && !gearBlocked(t, "collar")) {
+        if (!worn("ItemNeck")) gearOn(t, "collar", "Walkies Collar", "A plain leather collar with a stout ring at the front, buckled on for walkies.", 20, "walkies", { items: ["LeatherCollar", "SlaveCollar"], only: true });
+        if (gearOn(t, "leash", "Walkies Lead", "A leather lead clipped to the collar ring, its loop in a drone's hand.", 20, "walkies", { items: ["CollarLeash", "ChainLeash"] })) on = true;
+      }
+      if (on) {
+        j.leash = true;
+        dpSay(d, "walk.clip", v);
+        later(() => {
+          if (d.job === j) enqueue(makeMsg("drone", { do: "leash", t, on: true }, d.mn));
+        }, ST.CLIP_MS);
+      } else dpSay(d, "walk.lead", v);
+    }
+    function walkStep(d, j, now) {
+      const t = j.t, tp = posOf(t), dp = posOf(d.mn), v = { t: plainName(t), a: j.a };
+      if (!charFor(t) || !onMap(t) || heldByTrap(t) || now - j.at > ST.WALK_MAX_MS) {
+        droneEndJob(d);
+        return;
+      }
+      if (j.step === "fetch") {
+        if (droneDist(dp, tp) <= 1) {
+          walkClip(d, j);
+          j.step = "walk";
+          j.next = now + 7e3;
+          return;
+        }
+        if (now - j.leg > 25e3) {
+          j.leg = now;
+          const b = spotBeside(t);
+          if (b) lead(d.mn, b, false, "to fetch a pet for walkies");
+        }
+        if (now - j.leg > ST.LEG_MS) droneEndJob(d);
+        return;
+      }
+      if (now < j.next) return;
+      const home = j.step === "home", stop = home ? j.home : j.stops[j.i];
+      if (!stop) {
+        droneEndJob(d);
+        return;
+      }
+      if (!j.going) {
+        j.going = true;
+        j.leg = now;
+        lead(d.mn, stop.pt, false, home ? "home to the kennels" : "on walkies");
+        if (!j.leash) {
+          const b = droneNear(stop.pt);
+          later(() => {
+            if (d.job === j) lead(t, b, false, "on walkies with " + unitName(d.unit));
+          }, 1500);
+        }
+        return;
+      }
+      j.n++;
+      if (droneDist(tp, dp) <= ST.HEEL_NEAR) {
+        j.near++;
+        j.far = 0;
+      } else if (droneDist(tp, dp) > 3 && ++j.far >= 2) {
+        j.far = 0;
+        dpSay(d, "walk.pull", v);
+        lead(t, spotBeside(d.mn) || dp, false, "back to heel, by " + unitName(d.unit));
+      }
+      if (droneDist(dp, stop.pt) > 1 && now - j.leg < ST.LEG_MS) return;
+      j.going = false;
+      if (!home) {
+        dpSay(d, WALK_AT[stop.z] || "walk.at", Object.assign({ z: WALK_WORD[stop.z] || "the yard" }, v));
+        if (Math.random() < 0.6) dpSay(d, "walk.sniff", v, 4500);
+        j.i++;
+        j.next = now + ST.WALK_PAUSE_MS;
+        if (j.i >= j.stops.length) {
+          const k = kennelPt();
+          if (k) {
+            j.step = "home";
+            j.home = { z: "kennel", pt: k };
+          } else j.step = "end";
+        }
+        if (j.step !== "end") return;
+      }
+      walkFinish(d, j, now);
+    }
+    function walkFinish(d, j, now) {
+      const t = j.t, v = { t: plainName(t), a: j.a }, rate = j.n ? j.near / j.n : 0;
+      dpSay(d, "walk.home", v);
+      walkUnclip(d, j);
+      if (j.n >= 4 && rate >= ST.HEEL_PASS) {
+        const c = stCue(t, j.path, HEEL_CUE[j.path], "pass");
+        later(() => {
+          if (charFor(t)) tell(t, "\u{1F43E} Good walkies: you kept to heel the whole way" + (c ? ", and that counts toward your " + (j.path === "kitty" ? "Come" : "Heel") : "") + ".");
+        }, 1500);
+      }
+      dpSay(d, "walk.done", v, 6e3);
+      stNote(d, "pets", t);
+      droneEndJob(d);
+    }
+    function walkUnclip(d, j) {
+      if (j.unclipped) return;
+      j.unclipped = true;
+      if (j.leash && hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "leash", t: j.t, on: false }, d.mn));
+      gearOff(j.t, null, "walkies");
+    }
+    function bowlsFor(n) {
+      const named = Object.keys(L2.spots || {}).filter((k) => /^bowl/.test(k)).sort().map((k) => spotFor(k)).filter(Boolean), out = [];
+      for (let i = 0; i < n; i++) {
+        const s = named.length ? named[i % named.length] : null;
+        out.push(s ? droneNear(s) : kennelPt());
+      }
+      return out;
+    }
+    function supperPick(now, stock) {
+      return (stock || roomFolk()).filter((mn) => petFree(mn, now) && now - ((rec(mn) || {}).supperAt || 0) > ST.SUPPER_GAP_MS).slice(0, ST.SUPPER_MAX);
+    }
+    function supperStart(d, pets) {
+      const now = Date.now(), bowls = bowlsFor(pets.length);
+      if (!pets.length || bowls.some((b) => !b)) return false;
+      L2.life = L2.life || {};
+      L2.life.lastSupper = now;
+      d.job = { kind: "supper", pets: pets.map((t, i) => ({ t, bowl: bowls[i], ate: 0, said: 0, path: petPath(t), a: trainAnimal(t, petPath(t)) })), step: "eat", at: now, leg: now, until: now + ST.SUPPER_WALK_MS + ST.SUPPER_WIN_MS };
+      for (const p of d.job.pets) {
+        stableOn().set(p.t, d.mn);
+      }
+      droneBusy(d.mn, true);
+      dpSay(d, "supper.call", { k: String(pets.length), t: pets.map(plainName).join(pets.length > 2 ? ", " : " and ") });
+      lead(d.mn, droneNear(bowls[0]), false, "to the bowls");
+      for (const p of d.job.pets) {
+        later(() => {
+          if (d.job && d.job.kind === "supper" && charFor(p.t)) lead(p.t, p.bowl, false, "to supper, by " + unitName(d.unit));
+        }, 1500);
+        tell(p.t, `\u{1F963} Supper's at the kennel bowls, sugar. Down on your knees or all fours (the game's pose, or say it: "kneels and laps at the bowl") and eat. Won't, and you go without.`);
+      }
+      return true;
+    }
+    function supperStep(d, j, now) {
+      for (const p of j.pets) {
+        if (p.ate || p.gone) continue;
+        const C2 = charFor(p.t);
+        if (!C2 || !onMap(p.t)) {
+          p.gone = true;
+          continue;
+        }
+        if (droneDist(posOf(p.t), p.bowl) > 1) continue;
+        if (kneels(C2.ActivePose) || p.said) {
+          p.ate = now;
+          dpSay(d, "supper.eat", { t: plainName(p.t), a: p.a });
+          const r = rec(p.t);
+          if (r) r.supperAt = now;
+          stCue(p.t, p.path, SUPPER_CUE[p.path], "pass");
+          stNote(d, "pets", p.t);
+        }
+      }
+      if (j.pets.every((p) => p.ate || p.gone) || now >= j.until) {
+        let w = 0;
+        for (const p of j.pets) if (!p.ate && !p.gone) {
+          w += 3500;
+          const pp = p;
+          dpSay(d, "supper.miss", { t: plainName(pp.t), a: pp.a }, w);
+          later(() => {
+            if (charFor(pp.t)) tell(pp.t, "\u{1F963} You wouldn't get down for it, so your bowl's taken away. No supper for you this time.");
+          }, w + 500);
+          stNote(d, "pets", pp.t);
+        }
+        dpSay(d, "supper.done", { k: String(j.pets.filter((p) => p.ate).length) }, w + 4e3);
+        droneEndJob(d);
+      }
+    }
+    function stableSupperCall(stock) {
+      const out = /* @__PURE__ */ new Set(), now = Date.now();
+      const d = [...dronesNow().values()].find((x) => x.type === "kennel" && stFree(x));
+      if (!d) return out;
+      const pets = supperPick(now, stock);
+      if (pets.length && supperStart(d, pets)) for (const p of pets) out.add(p);
+      return out;
+    }
+    function stableHeard(mn, text) {
+      const dmn = state.stableOn && state.stableOn.get(mn);
+      if (!dmn) return;
+      const d = dronesNow().get(dmn), j = d && d.job;
+      if (!j || j.kind !== "supper") return;
+      const p = j.pets.find((x) => x.t === mn);
+      if (p && !p.ate && EAT_RE.test(String(text || ""))) p.said = Date.now();
+    }
+    function lockupStart(d) {
+      const s = d.sess;
+      d.sess = null;
+      const list2 = Object.keys(s && s.pets || {}).map(Number).filter((mn) => charFor(mn) && onMap(mn) && !onShiftDrone(mn) && !(rec(mn) || {}).noKennel);
+      if (!list2.length) return false;
+      const now = Date.now();
+      d.job = { kind: "lockup", list: list2, i: 0, step: "next", at: now, leg: now, next: 0 };
+      droneBusy(d.mn, true);
+      return true;
+    }
+    function lockupStep(d, j, now) {
+      if (now - j.at > ST.JOB_MAX_MS) {
+        droneEndJob(d);
+        return;
+      }
+      if (j.step === "next") {
+        if (now < j.next) return;
+        while (j.i < j.list.length && !(charFor(j.list[j.i]) && onMap(j.list[j.i]) && !heldByTrap(j.list[j.i]) && !farmBusy(j.list[j.i]))) j.i++;
+        if (j.i >= j.list.length) {
+          dpSay(d, "lockup.done", { k: String(j.list.length) });
+          droneEndJob(d);
+          return;
+        }
+        const t2 = j.list[j.i], pt = kennelPt();
+        if (!pt) {
+          droneEndJob(d);
+          return;
+        }
+        j.t = t2;
+        j.pt = pt;
+        j.a = trainAnimal(t2, petPath(t2));
+        j.step = "fetch";
+        j.leg = now;
+        dpSay(d, "lockup.go", { t: plainName(t2), a: j.a });
+        const b = spotBeside(t2);
+        if (b) lead(d.mn, b, false, "to fetch a pet in");
+        return;
+      }
+      const t = j.t;
+      if (!charFor(t) || !onMap(t)) {
+        j.i++;
+        j.step = "next";
+        return;
+      }
+      if (j.step === "fetch") {
+        if (droneDist(posOf(d.mn), posOf(t)) <= 1) {
+          j.step = "walk";
+          j.leg = now;
+          stableOn().set(t, d.mn);
+          later(() => {
+            if (d.job !== j) return;
+            lead(t, j.pt, false, "into the kennel, by " + unitName(d.unit));
+            lead(d.mn, droneNear(j.pt), false, "to the kennels");
+          }, 2500);
+          return;
+        }
+        if (now - j.leg > 25e3) {
+          j.leg = now;
+          const b = spotBeside(t);
+          if (b) lead(d.mn, b, false, "to fetch a pet in");
+        }
+        if (now - j.leg > ST.LEG_MS) {
+          j.i++;
+          j.step = "next";
+        }
+        return;
+      }
+      if (j.step === "walk" && (droneDist(posOf(t), j.pt) <= 1 || now - j.leg > ST.LEG_MS)) {
+        const v = { t: plainName(t), a: j.a, k: String(ST.LOCK_MIN) };
+        const can = gearAllowed(t) && !gearBlocked(t, "device") && !limitsSay(t, /\b(kennel\w*|cage\w*|caged|confine\w*|lock(?:ed)? (?:up|in))\b/i);
+        if (can && gearOn(t, "device", "Lock-up Kennel", "The kennel's own crate: a low barred box with a padded floor, the door bolted shut behind them till the farm lets them out.", ST.LOCK_MIN, "lockup", { items: ["Kennel"], only: true, rec: { d: 1, p: 1 } })) {
+          dpSay(d, "lockup.in", v);
+          tell(t, "\u{1F512} Locked in the kennel for " + ST.LOCK_MIN + " minutes, sugar. The door opens by itself when it's time (?safe opens it now).");
+        } else {
+          dpSay(d, "lockup.none", v);
+          tell(t, "\u{1F512} " + unitName(d.unit) + ' put you in the kennels and told you to stay. (No real kennel for you: "Farm can put real gear on me" is off, or devices are on your leave-off list.)');
+        }
+        stableOn().delete(t);
+        j.i++;
+        j.step = "next";
+        j.next = now + 5e3;
+      }
+    }
+    function stableStart(d, now) {
+      if (!stFree(d) || d.type !== "pony" && d.type !== "kennel") return false;
+      if (stSessionDue(d, now)) return d.type === "pony" ? turnoutStart(d) : lockupStart(d);
+      if (d.type !== "kennel" || trainPupilFor(d)) return false;
+      if (now - (L2.life && L2.life.lastSupper || 0) > ST.SUPPER_GAP_MS) {
+        const pets = supperPick(now);
+        if (pets.length && supperStart(d, pets)) return true;
+      }
+      const t = walkPick(d, now);
+      if (t && walkStart(d, t)) return true;
+      return false;
+    }
+    function stableAfterLesson(d, j) {
+      if (!j || !j.t || !dronesNow().has(d.mn)) return false;
+      if (d.type === "kennel") {
+        stNote(d, "pets", j.t);
+        return false;
+      }
+      if (d.type !== "pony") return false;
+      stNote(d, "ponies", j.t);
+      return lapsStart(d, j.t, j.a);
+    }
+    function stableStep(d) {
+      const j = d.job, now = Date.now();
+      if (j.kind === "laps") return lapsStep(d, j, now);
+      if (j.kind === "turnout") return turnoutStep(d, j, now);
+      if (j.kind === "walkies") return walkStep(d, j, now);
+      if (j.kind === "supper") return supperStep(d, j, now);
+      if (j.kind === "lockup") return lockupStep(d, j, now);
+    }
+    function stableJobEnded(d, j) {
+      if (j.timer) clearInterval(j.timer);
+      if (j.kind === "walkies") walkUnclip(d, j);
+      const S = stableOn();
+      for (const [mn, by] of [...S]) if (by === d.mn) S.delete(mn);
+    }
+    function stableGone(d) {
+      const s = d.sess;
+      d.sess = null;
+      if (d.type === "pony" && s) {
+        for (const mn of Object.keys(s.ponies).map(Number)) if (tackOn(mn)) {
+          gearOff(mn, null, "tack");
+          if (charFor(mn)) tell(mn, "\u{1F434} " + unitName(d.unit) + " clocked off, so a farmhand untacked you where you stand.");
+        }
+      }
+      const S = stableOn();
+      for (const [mn, by] of [...S]) if (by === d.mn) S.delete(mn);
+    }
+    function stableSafe(mn) {
+      const r = rec(mn);
+      for (const src of ["tack", "walkies", "lockup"]) gearOff(mn, null, src);
+      if (r) {
+        r.stableRestUntil = Date.now() + 36e5;
+        saveLedger();
+      }
+      stableOn().delete(mn);
+      for (const d of dronesNow().values()) {
+        if (d.sess) {
+          delete d.sess.ponies[mn];
+          delete d.sess.pets[mn];
+        }
+        const j = d.job;
+        if (!j || !STABLE_KINDS.has(j.kind)) continue;
+        if (j.kind === "supper") {
+          for (const p of j.pets) if (p.t === mn) p.gone = true;
+          continue;
+        }
+        if (j.list) {
+          const at = j.list.indexOf(mn);
+          if (at >= 0) {
+            j.list.splice(at, 1);
+            if (at < j.i) j.i--;
+          }
+          if (j.t === mn) {
+            j.t = 0;
+            j.step = "next";
+            j.next = 0;
+          }
+          continue;
+        }
+        if (j.t === mn) droneEndJob(d);
+      }
+    }
+    const stableResting = (mn) => ((rec(mn) || {}).stableRestUntil || 0) > Date.now();
+    const STABLE_WORDS = {
+      laps: (j) => "timin' " + plainName(j.t) + " round the track",
+      turnout: () => "turnin' the ponies out",
+      walkies: (j) => "walkin' " + plainName(j.t),
+      supper: () => "feedin' the pets",
+      lockup: () => "lockin' the pets up"
+    };
+    const stableWords = (j) => j && STABLE_WORDS[j.kind] ? STABLE_WORDS[j.kind](j) : "";
+    function lapsCmd(sender, args, R) {
+      const list2 = Array.isArray(L2.laps) ? L2.laps : [];
+      if (/^(me|mine|my)$/i.test(String(args[0] || ""))) {
+        const i = list2.findIndex((x) => x.mn === sender);
+        if (i < 0) return R("\u{1F3C1} You've no time on the board yet, sugar. A pony trainer drone times a lap after your lesson.");
+        return R("\u{1F3C1} Your best lap: " + lapTime(list2[i].ms) + ", " + ordinal(i + 1) + " on the farm, " + (list2[i].runs || 1) + " clean lap" + ((list2[i].runs || 1) === 1 ? "" : "s") + " run.");
+      }
+      if (!list2.length) return R("\u{1F3C1} Nobody's run a clean lap yet. A pony trainer drone times one after a lesson.");
+      return R("\u{1F3C1} THE LAP BOARD, best times round the track:\n" + list2.slice(0, ST.BOARD_MAX).map((x, i) => "  " + (i + 1) + ". " + plainName(x.mn) + ": " + lapTime(x.ms) + " (" + (x.runs || 1) + " run" + ((x.runs || 1) === 1 ? "" : "s") + ")").join("\n"));
+    }
+    function kennelOptCmd(sender, args, R) {
+      const r = rec(sender);
+      if (!r) return R("You need to be on the books for that, sugar. ?apply first!");
+      const a = String(args[0] || "").toLowerCase();
+      if (/^(off|no|stop)$/.test(a)) {
+        r.noKennel = true;
+        saveLedger();
+        syncCompanions(true);
+        return R("\u{1F43E} The kennel trainers leave you be now: no walkies, no supper at the bowls (the trough as usual), no lock-up. ?drone kennel on to have them back.");
+      }
+      if (/^(on|yes)$/.test(a)) {
+        r.noKennel = false;
+        saveLedger();
+        syncCompanions(true);
+        return R("\u{1F43E} As a pup or a kitty, the kennel trainers walk you, feed you at the bowls and lock you up at the end of their session.");
+      }
+      return R("\u{1F43E} The kennel trainers: " + (r.noKennel ? "off" : "on") + " for you (?drone kennel on|off). Walkies on the game's own leash, supper at the bowls, lock-up in the kennels.");
+    }
+    addCommand("laps", { topic: "work", run: (c) => lapsCmd(c.sender, c.args || [], c.R) });
+    if (W.__FARMHAND_TEST__) W.__dstable = {
+      ST,
+      STABLE_KINDS,
+      stableOn,
+      stSess,
+      stNote,
+      stSessionDue,
+      stCue,
+      TACK,
+      tackOn,
+      stableTack,
+      lapTime,
+      lapMarks,
+      lapsStart,
+      lapCheck,
+      lapBoardAdd,
+      lapsFinish,
+      stallsPt,
+      turnoutStart,
+      petPath,
+      petFree,
+      walkStops,
+      walkPick,
+      walkStart,
+      walkClip,
+      walkFinish,
+      bowlsFor,
+      supperPick,
+      supperStart,
+      stableSupperCall,
+      stableHeard,
+      lockupStart,
+      stableStart,
+      stableAfterLesson,
+      stableStep,
+      stableJobEnded,
+      stableGone,
+      stableSafe,
+      stableResting,
+      stableWords,
+      lapsCmd,
+      kennelOptCmd
     };
     const TEXT = {};
     TEXT.help = `\u{1F33E} THE FARM OFFICE \xB7 B&B FARM \u{1F33E}
@@ -78986,6 +81224,11 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
           } catch (e) {
             warn("safeword dispensary:", e);
           }
+          try {
+            stableSafe(sender);
+          } catch (e) {
+            warn("safeword stable:", e);
+          }
           say2("\u{1F534} PAUSE CALLED. Everything stops, right now, everybody.", true, sender);
           beep(sender, "I've got you, " + plainName(sender) + ". Everything's stopped and I'm fetchin' somebody for you right now. You don't owe anybody an explanation. \u{1F534}", true);
           notifyStaff("\u{1F534} SAFEWORD from " + plainName(sender) + " (" + sender + "). Please go to them now.", false);
@@ -81333,6 +83576,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               trainHeard(data.Sender, String(data.Content || ""));
             } catch (e) {
               warn("lesson heard:", e);
+            }
+            try {
+              stableHeard(data.Sender, String(data.Content || ""));
+            } catch (e) {
+              warn("supper heard:", e);
             }
             if (!hasUseTag(String(data.Content || ""))) try {
               dpHeard(data.Sender, String(data.Content || ""), data.Type);

@@ -185,7 +185,7 @@ const beat=async(mn)=>{ const d=D().get(mn); if (d.job) d.job.next=0; await tick
   ok(keys(k,800).includes('relief.start') && keys(k,810).includes('relief.taken'), 'it starts, and Labby takes it');
   n=0; while (sexy().job && n<10){ await beat(800); n++; }
   await wait(5300);
-  ok(keys(k,800).includes('relief.done') && keys(k,810).includes('relief.got') && !keys(k,800).includes('use.done') && !labby().job, 'seen to: Labby comes, thanks it, and is let go');
+  ok(keys(k,800).includes('relief.done') && keys(k,810).includes('relief.got') && !keys(k,800).includes('use.done') && (!labby().job || labby().job.kind==='muck'), 'seen to: Labby comes, thanks it, and is let go (a chore drone, it may go straight to moppin\' up after: routines batch 3)');
   reset(); P(810).deniedUntil=Date.now()+3600e3; W.__work.workSeen().clear(); charOf(810).ArousalSettings.Progress=80;
   ok(Q().ddReliefStart(sexy())===true, 'denied, and needy again');
   move(800,31,21); k=sent.length; await tick();

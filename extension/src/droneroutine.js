@@ -14,6 +14,9 @@
        (with "Ambient heat" and "Farm can stir me up" on, never past 90 by itself).
      • SYNCED with another drone: SYNCED on its screen, and a follower's body takes the leader's poses as it changes them.
      • UNIT OF THE SHIFT: a gold star on its screen for two hours.
+   And from routines batch 3 (Dec 9): a chore drone's FURNITURE order ("Unit 04, footrest": down on all fours, the game's
+   own pose), and a kennel trainer's WALKIES: the game's own leash, picked up from this unit's hand and let go after (and
+   whenever the shift ends), only where the game itself would let anybody hold it.
    The safeword ends the shift, and all of this with it. */
 import { arouse } from "./cues.js";
 
@@ -21,7 +24,8 @@ const W = window;
 let api = null;
 const LOWER = ["BaseLower", "Kneel", "KneelingSpread", "LegsClosed", "Spread", "LegsOpen"];
 const UPPER = ["BaseUpper", "Yoked", "OverTheHead", "BackBoxTie", "BackElbowTouch", "BackCuffs"];
-const ORDER_POSE = { kneel: { lower: "Kneel" }, attention: { lower: "BaseLower", upper: "BackBoxTie" }, rise: { lower: "BaseLower" } };
+// (furniture: a chore drone's, routines batch 3: "Unit 04, footrest", down on all fours)
+const ORDER_POSE = { kneel: { lower: "Kneel" }, attention: { lower: "BaseLower", upper: "BackBoxTie" }, rise: { lower: "BaseLower" }, furniture: { full: "AllFours" } };
 const REBOOT_SAY = ["Rebootin'.", "Reboot in progress.", "Please wait.", "System restartin'.", "Rebootin'. Please wait.", "Loadin'."];
 const OOO_SAY = ["This unit is out of order.", "Out of order.", "Do not use.", "Service suspended.", "Out of order. Please do not use.", "This unit is not available."];
 const OOO_IDLE_MIN = [2.5, 5], CHARGE_STIR_MS = 30000, MIRROR_MS = 3000;
@@ -36,6 +40,7 @@ export function initRoutine(a) { api = a; }
 function poseFor(o) {
   const p = ORDER_POSE[o]; if (!p) return false;
   let did = false;
+  if (p.full) return !!api.pose(p.full, "BodyFull");
   if (p.upper) did = api.pose(p.upper, "BodyUpper") || did;
   if (o === "rise" && !UPPER.some((u) => poseNow().includes(u))) did = api.pose("BaseUpper", "BodyUpper") || did;
   if (p.lower) did = api.pose(p.lower, "BodyLower") || did;
@@ -44,6 +49,7 @@ function poseFor(o) {
 const orderDone = (o) => {
   const p = poseNow(), low = p.some((x) => /^(Kneel|KneelingSpread|AllFours)/.test(x));
   if (o === "kneel") return low;
+  if (o === "furniture") return p.some((x) => /^AllFours/.test(x));
   if (o === "attention") return !low && p.some((x) => /^Back(BoxTie|ElbowTouch|Cuffs)/.test(x));
   return !low;
 };
@@ -54,6 +60,7 @@ export function onRoutineMsg(m) {
   const now = Date.now(), by = String(m.by || "").slice(0, 40);
   if (m.do === "order") {
     if (D.type === "nugget") return true;
+    if (m.o === "furniture" && D.type !== "labour") return true;   // (only a chore drone is furniture)
     const o = ORDER_POSE[m.o] ? m.o : "", ms = Math.max(5000, Math.min(60000, Number(m.ms) || 30000));
     if (!o) return true;
     r.order = { o, by, at: now, until: now + ms, live: !!m.live, stage: String(m.stage || "hand"), ack: String(m.ack || "hand"), moved: false };
@@ -100,7 +107,38 @@ export function onRoutineMsg(m) {
     return true;
   }
   if (m.do === "star") { r.star = Math.max(now, Math.min(now + 6 * 3600000, Number(m.until) || now + 2 * 3600000)); return true; }
+  // a kennel trainer's walkies (routines batch 3): the game's own leash, picked up by this unit's hand and let go after
+  if (m.do === "leash") { holdLeash(Number(m.t) || 0, !!m.on); return true; }
   return false;
+}
+// The game's own leash, held from here: their client follows this one round the map, the way it does for anybody holdin'
+// it. The game's rules decide, the same as by hand: their "Allow leashing" setting, their item permissions, a leash
+// locked so only an owner or lover may hold it, a tether. → true when it was picked up (or let go)
+const leashHeld = new Set();
+export function holdLeash(t, on) {
+  const P = W.Player, C = (W.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === t);
+  const list = Array.isArray(W.ChatRoomLeashList) ? W.ChatRoomLeashList : null;
+  if (!on) {
+    leashHeld.delete(t);
+    if (!P || typeof W.ServerSend !== "function" || (list && !list.includes(t))) return false;
+    const dict = [{ SourceCharacter: P.MemberNumber }, { TargetCharacter: t }];
+    if (C) W.ServerSend("ChatRoomChat", { Content: "StopHoldLeash", Type: "Action", Dictionary: dict });
+    W.ServerSend("ChatRoomChat", { Content: "StopHoldLeash", Type: "Hidden", Target: t });
+    if (list && list.includes(t)) list.splice(list.indexOf(t), 1);
+    return true;
+  }
+  if (!P || !C || C === P || typeof W.ServerSend !== "function") return false;
+  const dict = [{ SourceCharacter: P.MemberNumber }, { TargetCharacter: t }];
+  if (list && list.includes(t)) return true;
+  if (typeof P.CanInteract === "function" && !P.CanInteract()) return false;   // (its own hands are tied: the farm's lead does it instead)
+  const shared = C.OnlineSharedSettings || {};
+  if (shared.AllowPlayerLeashing === false || C.AllowItem === false) return false;
+  try { if (typeof W.ChatRoomCanBeLeashedBy === "function" && !W.ChatRoomCanBeLeashedBy(P.MemberNumber, C)) return false; } catch (e) { return false; }
+  W.ServerSend("ChatRoomChat", { Content: "HoldLeash", Type: "Action", Dictionary: dict });
+  W.ServerSend("ChatRoomChat", { Content: "HoldLeash", Type: "Hidden", Target: t });
+  if (list) list.push(t);
+  leashHeld.add(t);
+  return true;
 }
 
 // every second on shift
@@ -162,5 +200,6 @@ export function routineScene() {
   };
 }
 // the shift's over (or the safeword): nothin' carries on
-export function routineEnd(D) { if (D) D.rt = {}; }
-if (typeof W !== "undefined") W.__droneRoutine = { onRoutineMsg, routineTick, routineHolds, routineSpeech, routineStamp, routineScene, orderDone, ORDER_POSE, REBOOT_SAY, OOO_SAY };
+// (off shift: any leash still in its hand is let go, so nobody's dragged off to its next room)
+export function routineEnd(D) { if (D) D.rt = {}; for (const t of [...leashHeld]) { try { holdLeash(t, false); } catch (e) { /* fine */ } leashHeld.delete(t); } }
+if (typeof W !== "undefined") W.__droneRoutine = { onRoutineMsg, routineTick, routineHolds, routineSpeech, routineStamp, routineScene, orderDone, ORDER_POSE, REBOOT_SAY, OOO_SAY, holdLeash };

@@ -83,6 +83,10 @@ export function unitCalled(text, unit) {
 const BACK = /^Back/, LOW = /Kneel|AllFours|Hogtied/;
 export const attentionPose = (pose) => { const p = (Array.isArray(pose) ? pose : []).map(String); return p.some((x) => BACK.test(x)) && !p.some((x) => LOW.test(x)); };
 export const kneels = (pose) => (Array.isArray(pose) ? pose : []).some((x) => LOW.test(String(x)));
+// on all fours: the game's own pose (Furniture, routines batch 3)
+export const onFours = (pose) => (Array.isArray(pose) ? pose : []).some((x) => /AllFours/.test(String(x)));
+export const FOURS_MS = 30000;           // Furniture: this long on all fours, without movin' or speakin'
+export const FOURS_POSE = { full: "AllFours" };
 
 // ── the protocols ──
 // check: say (words, and need, both in it), pose (Attention: the game's pose, or said), still (no movin', no talkin'),
@@ -112,6 +116,19 @@ export function seedNewCore(core) {
   for (const id of NEW_CORE) if (!c[id]) c[id] = { v: Math.round(avg * 5) / 10, at: Date.now() };
   return true;
 }
+// the three each of the chore drones and the trainers got on Dec 9 (routines batch 3), seeded the same way: at half what
+// the kind's older ones average, for a drone that's worked as that kind before
+export const OLD_KIND = { labour: ["fetch", "task"], pony: ["drill", "inspect", "correct", "pupil"], kennel: ["click", "reward", "correct", "pupil"] };
+export const NEW_KIND = { labour: ["furniture", "polish", "tidy"], pony: ["lead", "tack", "praise"], kennel: ["heel", "stay", "leash"] };
+export function seedNewKind(kind, own) {
+  const o = own || {}, old = OLD_KIND[kind], add = NEW_KIND[kind];
+  if (!old || !add) return false;
+  const had = old.filter((id) => o[id]);
+  if (!had.length || add.every((id) => o[id])) return false;
+  const avg = had.reduce((a, id) => a + (Number(o[id].v) || 0), 0) / old.length;
+  for (const id of add) if (!o[id]) o[id] = { v: Math.round(avg * 5) / 10, at: Date.now() };
+  return true;
+}
 // countin' out loud: one to n, in order, words or numbers ("One. Two. Three." "1, 2, 3")
 const NUM_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 export function countsTo(text, n) {
@@ -123,18 +140,28 @@ export function countsTo(text, n) {
 export const KIND_PROTOCOLS = {
   labour: [
     P("fetch", "Fetch", "say", /\b(fetch\w*|brings?|retriev\w*|carr(y|ies)|haul\w*)\b/i, "show you're ready to fetch and carry, in protocol", { need: /\bunit\b/i }),
+    // (Dec 9, routines batch 3: Furniture, Polish, Tidy)
+    P("furniture", "Furniture", "fours", /\b(all fours|hands and knees|furniture|footrest|footstool|foot ?stool|ottoman|table|flat back|back flat)\b/i, "be furniture: down on all fours (the game's pose, or say it in an emote) and hold still, not a word, for 30 seconds"),
+    P("polish", "Polish", "say", /\b(polish\w*|shin(e|es|ed|ing)|buff\w*|wax\w*|spit\w*)\b/i, "polish your inspector's boots: say it in an emote", { need: /\b(boots?|shoes?|heels?|hooves|toes?|leather|soles?)\b/i }),
+    P("tidy", "Tidy", "say", /\b(clean\w*|tid(y|ied|ies|yin\w*)|muck\w*|swe(pt|ep\w*)|mopp?\w*|scrubb?\w*|fold\w*|restock\w*|polished|wiped)\b/i, "report what this unit's cleaned, in protocol: \"This unit has mucked out the barn.\"", { need: /\bunit\b/i }),
     P("task", "Request a task", "say", /\b(task|work|orders?|instructions?|chores?|assign\w*|jobs?)\b/i, "beg for a task", { need: BEG, beg: true }),
   ],
   pony: [
     P("drill", "Drill", "say", /\b(walk( on)?|trot|halt|gallop|canter|whoa|drill\w*)\b/i, "call a drill the way you call the ponies: walk on, trot, halt"),
     P("inspect", "Inspect", "say", /\b(inspect\w*|checks?|looks? over|teeth|hoo(f|ves)|hocks?|withers|fetlocks?)\b/i, "show how you inspect a pony: teeth, hooves, the set of the tail"),
     P("correct", "Correct", "say", /\b(crop|swat\w*|correct\w*|taps?|strap|smack\w*|stripes?|flicks?)\b/i, "show how you correct a pony: the crop, the swat"),
+    P("lead", "Lead", "say", /\b(lead\w*|led|lead ?rope|halters?|reins?|walks? (?:it|her|him|them|the pony) (?:on|out|round|in))\b/i, "lead a pony: the halter, the lead rope, walk it on"),
+    P("tack", "Tack", "say", /\bbits?\b/i, "tack a pony up: name the bit, the bridle and the harness", { need: /\bbridle/i, all: [/\bharness/i] }),
+    P("praise", "Praise", "say", /\b(good (pony|girl|boy|mare|filly|colt|stallion|gelding|horse)|well done|nicely done|that's it|clever|sugar ?lumps?|apples?|carrots?|pats? (?:its|her|his|their|the) (?:neck|flank|rump))\b/i, "praise a good pony: the sugar lump, the pat on the neck"),
     P("pupil", "Request a pupil", "say", /\b(pupils?|students?|pon(y|ies)|train\w*|lessons?|track)\b/i, "beg for a pupil to train", { need: BEG, beg: true }),
   ],
   kennel: [
     P("click", "Click", "say", /click/i, "click, like the clicker: ~click~"),
     P("reward", "Reward", "say", /\b(good (girl|boy|pup|puppy|kitty|kitten|pet)|treats?|rewards?|scritch\w*|scratch\w*|pats?)\b/i, "reward a good pet: the treat, the scratch, \"good pup\""),
     P("correct", "Correct", "say", /\b(swat\w*|correct\w*|taps?|smack\w*|spank\w*|nose|no)\b/i, "show how you correct a pet: the swat, the firm no"),
+    P("heel", "Heel", "say", /\b(heel\w*|at (?:its|your|my) side|by (?:its|your|my) side|close|with (?:it|me))\b/i, "call a pet to heel, the way you'd call one in"),
+    P("stay", "Stay", "still", null, "show the pets how a stay's held: don't move and don't say a word for 15 seconds"),
+    P("leash", "Leash", "say", /\b(leash\w*|lead|clip\w*|snap\w*|hook\w*)\b/i, "clip a leash on: say it in an emote, the clip to the collar ring", { need: /\b(collar|ring|clip\w*|snap\w*|hook\w*)\b/i }),
     P("pupil", "Request a pupil", "say", /\b(pupils?|pets?|pups?|puppies|kitt\w*|train\w*|lessons?|kennel)\b/i, "beg for a pet to train", { need: BEG, beg: true }),
   ],
   sex: [
@@ -174,6 +201,8 @@ export function heard(proto, text, o) {
   if (!proto) return false;
   if (proto.check === "speech") return speechOk(t);
   if (proto.check === "still") return false;   // (stillness is watched, not said)
+  // (Furniture: down on all fours, the game's pose or said in an emote; the holdin' still after is watched)
+  if (proto.check === "fours") return onFours(x.pose) || (!!t && !!proto.words && proto.words.test(t));
   if (proto.check === "pose" && attentionPose(x.pose)) return true;
   if ((proto.check === "present" || proto.check === "kneel") && kneels(x.pose) && t === "") return true;
   if (proto.check === "count") return countsTo(t, 5) && (!proto.need || proto.need.test(t));
@@ -181,6 +210,7 @@ export function heard(proto, text, o) {
   if (proto.unit && !unitCalled(t, x.unit)) return false;
   if (proto.words && !proto.words.test(t)) return false;
   if (proto.need && !proto.need.test(t)) return false;
+  if (proto.all && !proto.all.every((re) => re.test(t))) return false;   // (Tack: the bit, the bridle and the harness, all three)
   return true;
 }
 // from Senior unit up, every spoken answer has to be in protocol too

@@ -120,7 +120,8 @@
       part("training", () => { s.train = trainState(mn); });   // their trainin' path (11c-training.js, Dec 8)
       part("drone path", () => { const dp = dpState(mn); if (dp) s.dronePath = dp; });   // their rank and protocols as a drone (11h-drone-path.js, Dec 9)
       part("drone let", () => { s.droneLet = { milk: droneLet(mn, "milk"), service: droneLet(mn, "service"), breed: droneLet(mn, "breed"),
-        drones: droneUseOf(mn), pair: dronePairOf(mn), pick: (r.dronePick || ""), bond: bondOf(mn) ? bondLabel(bondOf(mn)) : "" }; });   // what the drones may do to them unasked (11d-drone-service.js), and on shift (11k-drone-pairs.js)
+        drones: droneUseOf(mn), pair: dronePairOf(mn), pick: (r.dronePick || ""), bond: bondOf(mn) ? bondLabel(bondOf(mn)) : "",
+        furniture: !r.noFurniture, clothes: !r.noClothesBack, kennel: !r.noKennel, lap: lapBestOf(mn) }; });   // what the drones may do to them unasked (11d-drone-service.js), and on shift (11k-drone-pairs.js)
       part("farm gear", () => { const fg = farmGearFor(mn); if (fg.length) s.farmGear = fg; });   // real gear their Companion keeps on them (10y-farm-gear.js)
       part("trap admin", () => { if (isProprietor(mn) && !downed) s.trapAdmin = trapAdminFor(); });
       part("trap ratings", () => rateStateFor(mn, s));   // how was it, the trap of the day (10y9o-trap-ratings.js)

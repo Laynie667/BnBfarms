@@ -72,6 +72,7 @@
       const worn = stripWorn(charFor(mn), part); if (!worn.length) return "";
       if (!bodyMark(mn, { strip: part === "all" ? true : part })) return "";
       const names = Array.from(new Set(worn.map((it) => String(it.Asset.Description || it.Asset.Name || "").toLowerCase().replace(/[()]/g, "").trim()).filter(Boolean))).slice(0, 2);
+      try { stripNoted(mn, part, names); } catch(e){ /* only the note */ }   // (a chore drone brings them back: 11l-drone-chores.js)
       const pool = STRIP_SAY[part], line = pool[Math.floor(Math.random() * pool.length)].replace(/%w/g, names.join(" and ") || "clothes");
       return " " + tFill(line, mn);
     } catch(e){ warn("trap strip:", e); return ""; }

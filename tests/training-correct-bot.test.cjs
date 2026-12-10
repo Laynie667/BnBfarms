@@ -71,6 +71,8 @@ async function drill(dmn, pmn, cues, others){
   await say(pmn,'*'+['waits','fidgets','looks up','shifts','sniffs','stretches','yawns','blinks','listens','perks up','settles'][Math.floor(Math.random()*11)]);
   // (an idle trainer may have fetched them already, between the test's own lessons: that one'll do)
   if (d.job && d.job.kind==='train' && d.job.t!==pmn) W.__addons('safe', d.job.t);
+  // (a pony trainer times a lap after each lesson, and a kennel trainer walks or feeds its pets: routines batch 3)
+  if (d.job && W.__dstable.STABLE_KINDS.has(d.job.kind)){ const j=d.job; d.job=null; W.__dstable.stableJobEnded(d,j); }
   const began=(d.job && d.job.kind==='train' && d.job.t===pmn) || W.__trainStart(d);
   if (process.env.DBG && !(began && d.job && d.job.t===pmn)) out('DBG drill', began, d.job && d.job.t, JSON.stringify(lesson(pmn)||null), W.__farmBusy(pmn), T(pmn).restUntil>Date.now());
   ok(began && d.job && d.job.t===pmn, '  (a lesson: '+dmn+' takes '+pmn+')');

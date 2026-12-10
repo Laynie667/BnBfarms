@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.121.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.122.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.22.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.23.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.110.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.111.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,68 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Bot 0.122.0 + Companion 0.111.0 + Conditioning 2.23.0: drone routines, batch 3: the chore drone's jobs (furniture, muckin' out, clothes back, jars, polish) and the trainers' (tack, timed laps, turnout, walkies, supper at the bowls, lock-up)** Laynie, Dec 9, to the list: "most of that looks great" (no roll call), then "start the next batch". Batch 4 (sex, breedin', milkin' and nugget routines, and the dairy chain) is next.
+  - **Nine new protocols, three for each of these kinds.** Inspections ask for them, and an away drone's program answers them like the rest. Drones already on file start them at half what their kind's old protocols average.
+    - Chore drone:
+      - Furniture: on all fours, the game's own pose, or said in an emote. Hold it still and silent for 30 seconds.
+      - Polish: its inspector's boots, said in an emote.
+      - Tidy: "This unit has mucked out the barn."
+    - Pony trainer:
+      - Lead: the halter and the lead rope.
+      - Tack: the bit, the bridle and the harness, all three named.
+      - Praise: the sugar lump, the pat on the neck.
+    - Kennel trainer:
+      - Heel: calls a pet in.
+      - Stay: held still and quiet for 15 seconds.
+      - Leash: clipped to the collar ring.
+  - **Chore drone: furniture.**
+    - A proprietor, or one of the drone's own keyholders, who sits still four minutes gets it on all fours beside them as a footrest.
+    - It stays till they get up and go, twenty minutes at most, and won't come to the same one again for half an hour.
+    - `?drone furniture off` (or on): not for you.
+    - `?drone table [unit] [minutes]`: one comes and is your table, twenty minutes by default, an hour at most. `?drone table off` lets it up.
+    - "Unit 05, footrest" works as an order out loud, for a chore drone only.
+  - **Chore drone: muckin' out.**
+    - The farm keeps a list of what's on the floor: a trap's mess where it happened, a sex drone's after a use, a breedin', a spilled load or spilled milk.
+    - A chore drone walks over, scrubs, and it's gone. The sex drone's messes get cleaned first, then the oldest.
+    - `?drone mess`: what's lyin' about, where, and who's on it.
+  - **Chore drone: clothes back.**
+    - Somebody a trap stripped who's still bare ten minutes after the trap's done with them: it gathers their things, folds them, and dresses them (their Companion kept their clothes).
+    - Never while a trap or anythin' of the farm's has them. If they dress themselves first, there's nothin' to bring.
+    - `?drone clothes off`: you stay bare till you dress yourself.
+  - **Chore drone: jars.**
+    - With a chore drone on shift, every drone that bottles loads has six clean jars. One down to two gets a crate of six carried over.
+    - One that's run out spills the load on the floor instead, and that's another mess to muck out.
+    - With no chore drone on shift, the farm's hands keep the shelf stocked as before.
+    - Full jars on the shelf get carried to a nugget on display, and its pump uses those first.
+  - **Chore drone: polish and report.** A nugget on display gets its glass polished now and then. The hourly report says what the chore drone cleaned.
+  - **Pony trainer: tack.**
+    - Before a pony's first lesson of the session: the game's pony bit, the pony bridle (blinkers, reins, a plume, its own gag off), and a leather body harness.
+    - Only for somebody with "Farm can put real gear on me" on. Never a kind of gear on their leave-off list (no blinkers if blindfolds are on it) or anythin' named in their limits.
+    - What it can't put on them, it tacks up in words.
+  - **Pony trainer: timed laps.**
+    - After the lesson: a lap of the track, round its four corners and back to the start. It calls each corner and times them to the second.
+    - Stall forty seconds and it leads them on, and that lap isn't counted.
+    - A pony's best goes on the board: `?laps`, `?laps me` (or `?drone laps`). A clean lap counts toward their Gallop.
+  - **Pony trainer: turnout.** When its session's over (45 minutes, or 10 with nobody to work), it fetches each pony it worked, walks them to the stalls (a spot named `stall`) and untacks them. If it clocks off first, a farmhand untacks them where they stand.
+  - **Kennel trainer: walkies.**
+    - A pup or a kitty (by their path or their species) gets walked round three places on the farm, then home to the kennels.
+    - It uses the game's own leash, held by the drone's own Companion. If they've none on and real gear's allowed, the farm clips a lead on (and a plain collar if they're bare-necked).
+    - The game itself decides whether this unit may hold it, by their own leashing settings. If not, the farm's lead walks them.
+    - Keepin' to heel the whole way counts toward their Heel (a kitty's Come).
+  - **Kennel trainer: supper.**
+    - At feedin' time, pets go to the kennel's bowls instead of the trough (spots named `bowl-1`, `bowl-2`…, or the kennels) if a kennel trainer's free. It calls its own pets every hour and a half or so too.
+    - Down on their knees or all fours to eat, the game's pose or said ("*laps at the bowl"). Eatin' nicely counts toward a pup's Sit, a kitty's Loaf.
+    - A pet that won't get down goes without.
+  - **Kennel trainer: lock-up.**
+    - When its session's over, the pets it walked, fed or taught are led into the kennels. With real gear on, the game's kennel closes over them for fifteen minutes, and opens by itself. `?safe` opens it now.
+    - Kennels or cages in their limits, or devices on their leave-off list: they're told to stay, and that's all.
+    - `?drone kennel off`: the kennel trainers leave you be (walkies, the bowls, lock-up).
+  - **The safeword:** `?safe` takes the tack, a walkies lead and collar, and the lock-up kennel off at once. No trainer drone has them, and none comes for them again for an hour. A drone's own safeword lets go of any leash it's holding.
+  - **Lines:** 488 new ones across 76 pools, at least six to a pool (three for a nugget's), in drone voice. They don't come round again too soon.
+  - **Companion:**
+    - Settings › 🤖 Chores and trainers: switches for footrests, clothes back after a trap, and the kennel trainers (all on unless you say no), the lap board, what's on the floor, and your best lap.
+    - The chore drone's all-fours order and pose, the game's leash held and let go (on the safeword too), the new jobs on its screen.
 
 - **Bot 0.121.0 + Companion 0.110.0 + Conditioning 2.22.0: drone routines, batch 2: orders out loud, reboots, the out-of-order sign, the charger, the board, sync, seniors, handovers, and drones with drones** Laynie, Dec 9, to the routines list: "most of that looks great. the role call seems a bit much". Then: "breeding g drones that have cocks could seek out sex drones a d nuggets to breed, when not busy. could offer drone pairing modes so breeding drones can select targets too if the have cocks. any other ideas like this?", and for my extra ideas, "with batch 2". The dairy chain moved to batch 4.
   - **Three new protocols, for every drone:**

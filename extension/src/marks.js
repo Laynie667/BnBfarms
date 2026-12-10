@@ -151,7 +151,9 @@ const FARM_NAMES = ["Parasite Lips", "Stall Milker", "Stall Sybian", "Stall Stan
   "The Wooden Horse", "Vac Milker", "Vac Plug", "Vac Plug (back)", "Breathin' Tube", "Dairy Vac Bed",
   "Rodeo Rope", "Saddle Bit", "Spur Clamps", "Vat Skin (legs)", "Vat Skin (head)", "Vat Plug", "Vat Collar", "Vat Binder", "Vat Binder (legs)", "Vat Heels",
   "Mummy Wraps (feet)", "Mummy Wraps (hands)", "Mummy Wraps (head)", "Hog Tie (knees)", "Sty Gag", "Sty Blindfold", "Snout Ring",
-  "Barn Teleporter Rings", "Fence Teleporter Rings", "Parcel Teleporter Rings", "Trophy Teleporter Rings", "Trophy Plug"];
+  "Barn Teleporter Rings", "Fence Teleporter Rings", "Parcel Teleporter Rings", "Trophy Teleporter Rings", "Trophy Plug",
+  // a pony trainer's tack, a kennel trainer's lead and lock-up (drone routines batch 3, Dec 9)
+  "Trainin' Bit", "Show Bridle", "Pony Harness", "Walkies Lead", "Walkies Collar", "Lock-up Kennel"];
 // slot → where it can go and which game item it is: the first that this game has; the pattern is a fallback
 export const GEAR_SLOTS = {
   plug:     { groups: ["ItemButt"], names: ["InflVibeButtPlug", "BlackButtPlug", "ButtPlug", "ButtPump"], re: /ButtPlug|Plug/, color: "#2B2B2B" },

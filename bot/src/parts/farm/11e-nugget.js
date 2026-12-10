@@ -111,7 +111,8 @@
   function caseJar(mn){
     if (!jarOk(mn)) return null;
     L.jars = (L.jars || []).filter(j => Date.now() - j.t < CFG.JAR_DAYS * 86400000);
-    return L.jars.filter(j => j.stud !== mn && j.ml >= 1).sort((a, b) => a.t - b.t)[0] || null;
+    // (a jar a chore drone carried to its pump goes first: routines batch 3, 11l-drone-chores.js)
+    return L.jars.filter(j => j.stud !== mn && j.ml >= 1).sort((a, b) => ((a.pump ? 0 : 1) - (b.pump ? 0 : 1)) || (a.t - b.t))[0] || null;
   }
   // one load into it → { from: "jar"|"stranger"|"creature", stud, ml, hole, caught } or null when it can't be filled now
   function nuggetPump(d){

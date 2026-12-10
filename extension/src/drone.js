@@ -407,8 +407,15 @@ const TASK_OF = [
   [/^milk\.(go|start|beat)$/, (v) => "milk " + (v.t || "the herd")], [/^self\.(go|start|beat)$/, () => "milk this unit"], [/^seed\.(go|start|beat)$/, (v) => "collect " + (v.t || "a stud")],
   [/^use\.(go|start|mouth|pussy|ass|lick)$/, (v) => "service " + (v.t || "a user")], [/^case\.use\.(start|beat)$/, (v) => "be used: " + (v.t || "a visitor")],
   [/^breed\.(go|mount|beat)$/, (v) => "breed " + (v.t || "stock")], [/^insp\.start$/, (v) => "inspection: " + (v.t || "the farm")], [/^cor\.present$/, (v) => "correction: " + (v.t || "the farm")],
+  // (routines batch 3: the chore drone's and the trainers')
+  [/^muck\.(go|after|start|scrub)$/, (v) => "muck out " + (v.z || "the farm")], [/^clothes\.(go|fold|give)$/, (v) => "clothes back: " + (v.t || "stock")],
+  [/^restock\.(go|jar\.go)$/, (v) => "jars to " + (v.t || "a unit")], [/^polish\.(go|start|beat)$/, (v) => "polish " + (v.t || "the glass")],
+  [/^furn\.(go|down)$/, (v) => "footrest: " + (v.t || "a keyholder")], [/^table\.(go|down)$/, (v) => "table: " + (v.t || "a keyholder")],
+  [/^tack\.(bit|bridle|harness|none)$/, (v) => "tack up " + (v.t || "a pony")], [/^laps\.(go|start|mark|slow)$/, (v) => "laps: " + (v.t || "a pony")],
+  [/^turnout\.go$/, (v) => "turnout: " + (v.t || "the ponies")], [/^walk\.(go|clip|lead|at|pasture|pond|barn|track)$/, (v) => "walkies: " + (v.t || "a pet")],
+  [/^supper\.call$/, () => "supper at the bowls"], [/^lockup\.go$/, (v) => "lock-up: " + (v.t || "the pets")],
 ];
-const TASK_DONE = /^(trough\.done|escort\.drop|patrol\.report|train\.done|set\.done|milk\.done|self\.done|seed\.done|use\.done|breed\.done|case\.use\.done|insp\.clean|insp\.faults|cor\.done)$/;
+const TASK_DONE = /^(trough\.done|escort\.drop|patrol\.report|train\.done|set\.done|milk\.done|self\.done|seed\.done|seed\.spill|use\.done|breed\.done|case\.use\.done|insp\.clean|insp\.faults|cor\.done|muck\.done|clothes\.done|restock\.empties|restock\.jar|polish\.done|furn\.up|furn\.done|table\.up|laps\.time|laps\.led|turnout\.done|walk\.done|supper\.done|lockup\.done)$/;
 function taskNote(key, vars) {
   if (!D) return;
   const k = String(key || ""), v = vars || {};
@@ -722,6 +729,7 @@ export function onDroneMsg(m) {
   // stand to attention, present: the game's own pose, if its bonds let it (an inspection, a correction)
   if (m.do === "pose" && D && m.pose && typeof m.pose === "object") {
     if (D.type === "nugget") return;
+    if (m.pose.full) { poseTo(String(m.pose.full).slice(0, 30), "BodyFull"); return; }   // (furniture: on all fours, routines batch 3)
     if (m.pose.upper) poseTo(String(m.pose.upper).slice(0, 30), "BodyUpper");
     if (m.pose.lower) setTimeout(() => poseTo(String(m.pose.lower).slice(0, 30), "BodyLower"), 300);
     return;
@@ -815,6 +823,7 @@ export function droneCards(pc) {
   const pill = (now, label, f, tip) => h("button", { type: "button", class: "fhc-pill" + (now ? " on" : ""), title: tip || "", onclick: f }, label);
   const lets = (pc.s && pc.s.droneLet) || { milk: true, service: false, breed: false };
   const letRow = (k, label, tip) => h("div", { style: { margin: "3px 0" } }, pill(!!lets[k], (lets[k] ? "✓ " : "") + label, () => pc.send && pc.send("drone let " + k + " " + (lets[k] ? "off" : "on")), tip));
+  const optRow = (k, label, tip) => { const on = lets[k] !== false; return h("div", { style: { margin: "3px 0" } }, pill(on, (on ? "✓ " : "") + label, () => pc.send && pc.send("drone " + k + " " + (on ? "off" : "on")), tip)); };   // (batch 3: on unless they've said no)
   const X = on ? on.x : normExtras(P.droneX), disp = on ? on.display : displayOf(P.droneDisplay);
   const setX = (nx) => { const r = droneSetExtras(nx); if (!r.ok) { if (pc.hint) pc.hint(r.why); return; } pc.setPref("droneX", r.x); set({}); };
   const kindRows = DRONE_KINDS.map((k) => h("div", { style: { margin: "2px 0" } }, h("span", { style: { color: DRONE_TYPES[k].latex, textShadow: "0 0 4px " + DRONE_TYPES[k].trim } }, "■ "), DRONE_TYPES[k].label + ": " + DRONE_TYPES[k].blurb));
@@ -861,6 +870,15 @@ export function droneCards(pc) {
       h("div", { style: { marginTop: "6px" } }, btn("Use a drone", () => pc.send && pc.send("drone use")),
         muted(" The nearest free-use drone comes over to be used (a nugget on display, you walk up to). ?drone use <who> [mouth|pussy|ass] picks one.")),
       muted("A sex, breedin' or nugget drone on shift, and any drone that picked free use, says yes to bein' bred; its own breedable switch and limits still decide. A nugget on display can be read: ?drone look.")),
+    // (routines batch 3, Dec 9: the chore drones' and the trainers' jobs that come to you; each on unless you say no)
+    card(title("🤖 Chores and trainers"),
+      muted("What the chore drones and the trainers on shift do for you, or to you. Your limits, your leave-off list and \"Farm can put real gear on me\" still decide."),
+      optRow("furniture", "Footrests", "Sit still four minutes as a proprietor or a chore drone's keyholder, and one gets down on all fours beside you till you get up and go. ?drone table [unit] [minutes] makes one your table."),
+      optRow("clothes", "Clothes back after a trap", "Ten minutes after a trap's done with you, a chore drone gathers what it stripped off you, folds it and dresses you. Off: you stay bare till you dress yourself."),
+      optRow("kennel", "Kennel trainers", "As a pup or a kitty: walkies on the game's own leash, supper at the kennel bowls (down on your knees, or no supper), and fifteen minutes locked in the kennel when their session's over. ?safe lets you out."),
+      h("div", { style: { marginTop: "6px" } }, btn("The lap board", () => pc.send && pc.send("laps")), btn("What's on the floor", () => pc.send && pc.send("drone mess")),
+        muted(lets.lap ? " Your best lap: " + lets.lap + "." : " A pony trainer times a lap of the track after your lesson.")),
+      muted("A pony trainer tacks you up before your first lesson (bit, bridle, harness) and takes it all off at turnout.")),
     card(title("🤖 Drones with drones"),
       muted("While you're on shift yourself: which of the other drones may have you. Your limits, breedable and Fertile switches still decide." + (lets.drones ? "" : " (The farm says once it's seen you.)")),
       h("div", null,

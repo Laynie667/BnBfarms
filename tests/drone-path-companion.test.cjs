@@ -85,6 +85,16 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(!X.heard(pr('kennel', 'standby'), 'standin\' by', {}), 'Standby is watched, not said');
   ok(X.heard(pr('breeding', 'present'), '', { pose: ['Kneel'] }) && X.heard(pr('breeding', 'present'), '*raises its rump', {}), 'Present: down on its knees, or said');
   ok(X.heard(pr('labour', 'task'), 'This unit requests a task.', {}) && !X.heard(pr('labour', 'task'), 'Task.', {}), 'a beg has to beg');
+  // (routines batch 3, Dec 9: the chore drone's, the pony trainer's and the kennel trainer's own three each)
+  ok(X.heard(pr('labour', 'furniture'), '', { pose: ['AllFours'] }) && X.heard(pr('labour', 'furniture'), '*drops onto all fours, a footrest', {}) && !X.heard(pr('labour', 'furniture'), '', { pose: ['Kneel'] }), 'Furniture: on all fours (the game\'s pose, or said), not just kneelin\'');
+  ok(X.heard(pr('labour', 'polish'), '*polishes Laynie\'s boots till they shine', {}) && !X.heard(pr('labour', 'polish'), '*polishes the glass', {}), 'Polish: boots, not the glass');
+  ok(X.heard(pr('labour', 'tidy'), 'This unit has mucked out the barn.', {}) && !X.heard(pr('labour', 'tidy'), 'Mucked out the barn.', {}), 'Tidy: what this unit cleaned, in protocol');
+  ok(X.heard(pr('pony', 'tack'), 'The bit, then the bridle, then the harness.', {}) && !X.heard(pr('pony', 'tack'), 'The bit and the bridle.', {}), 'Tack: all three named, the harness too');
+  ok(X.heard(pr('pony', 'lead'), '*takes the lead rope and walks the pony on', {}) && X.heard(pr('pony', 'praise'), 'Good pony. A sugar lump.', {}), 'Lead, Praise');
+  ok(X.heard(pr('kennel', 'leash'), '*clips the leash to the collar ring', {}) && !X.heard(pr('kennel', 'leash'), 'Leash.', {}) && X.heard(pr('kennel', 'heel'), 'Heel.', {}) && pr('kennel', 'stay').check === 'still', 'Leash: clipped to somethin\'; Heel; Stay is held, not said');
+  const seeded = { labour: { fetch: { v: 40 }, task: { v: 20 } }, pony: { drill: { v: 60 } } };
+  X.seedNewKind('labour', seeded.labour); X.seedNewKind('pony', seeded.pony);
+  ok(seeded.labour.furniture && seeded.labour.furniture.v === 15 && seeded.labour.tidy.v === 15 && seeded.pony.tack.v === 7.5 && !seeded.labour.lead, 'a drone with a file already: its kind\'s new three start at half what its old ones average (one never worked counts as nothin\')');
   ok(X.inProtocol('I am ready', 1) && !X.inProtocol('I am ready', 2) && X.inProtocol('This unit is ready', 5), 'from Senior unit, every answer in protocol');
   ok(X.KINDS.every((k) => { const o = X.inspectOrder(k); return o[0] === 'designation' && o[o.length - 1] === 'gratitude' && o.length === X.protocolsFor(k).length && new Set(o).size === o.length; }), 'every kind\'s inspection: Designation first, Gratitude last, every protocol once');
   ok(X.KINDS.every((k) => (X.KIND_PROTOCOLS[k] || []).some((p) => p.beg)), '...and every kind has somethin\' to beg for');

@@ -55,9 +55,10 @@ const D=()=>W.__drones(), P=()=>W.__dpath, T=(mn)=>W.__trainOf(mn);
 const file=(mn)=>P().dpOf(mn), val=(mn,k,id)=>P().dpVal(file(mn),k,id), setv=(mn,k,id,v)=>P().dpSetVal(P().dpOf(mn,true),k,id,v);
 const TAG='⁠⁣⁢⁣⁡⁠';   // (a use tag: a farm line their Companion posts for them)
 // (routines batch 2: acknowledge, kneel and count are every drone's now, after speech)
-const KENNEL=['designation','attention','report','standby','speech','acknowledge','kneel','count','click','reward','correct','pupil','gratitude'];
-const LABOUR=['designation','attention','report','standby','speech','acknowledge','kneel','count','fetch','task','gratitude'];
-const PONY=['designation','attention','report','standby','speech','acknowledge','kneel','count','drill','inspect','correct','pupil','gratitude'];
+// (routines batch 3: Furniture, Polish, Tidy for a chore drone; Lead, Tack, Praise for a pony trainer; Heel, Stay, Leash for a kennel trainer)
+const KENNEL=['designation','attention','report','standby','speech','acknowledge','kneel','count','click','reward','correct','heel','stay','leash','pupil','gratitude'];
+const LABOUR=['designation','attention','report','standby','speech','acknowledge','kneel','count','fetch','furniture','polish','tidy','task','gratitude'];
+const PONY=['designation','attention','report','standby','speech','acknowledge','kneel','count','drill','inspect','correct','lead','tack','praise','pupil','gratitude'];
 const freeze=()=>{ for (const d of D().values()) { d.nextJob=Date.now()+3600e3; d.postAt=Date.now(); } };
 // one inspection, answer by answer: ans[id] is what it says, or a function; nothin' there is silence (or stillness)
 async function inspect(dmn, by, ans, opts){
@@ -176,15 +177,17 @@ async function inspect(dmn, by, ans, opts){
     click: '~click~',
     reward: async(o)=>{ await wait(1700); const hm=toExt(k,600,'hypno').find(m=>m.do==='habit'); habitSeen=hm; if (hm) emoteBy(600,'*'+hm.text); },
     correct: 'This unit is ready.',
+    heel: 'Heel. This unit calls the pet in to its side.',
+    leash: 'This unit clips the leash to the collar ring.',
     gratitude: 'This unit thanks you.',
   });
   await wait(2600);
   let ks=says(k,600).map(m=>m.key);
-  ok(ks[0]==='insp.start' && ks.filter(x=>x==='insp.call').length===13, 'Keeper (its owner) inspects Unit 04: it reports for inspection, and the program calls all thirteen protocols');
+  ok(ks[0]==='insp.start' && ks.filter(x=>x==='insp.call').length===16, 'Keeper (its owner) inspects Unit 04: it reports for inspection, and the program calls all sixteen protocols');
   ok(toExt(k,600,'drone').some(m=>m.do==='own' && m.on===true) && toExt(k,600,'drone').some(m=>m.do==='own' && m.on===false), 'the program stops fixin\' its words while it\'s inspected (and starts again after)');
   ok(habitSeen && /Reward/.test(habitSeen.text) && !habitSeen.pose, 'Reward is a habit: its body starts it for it (its own emote, by its Companion)');
   w=words(k,700);
-  ok(/Unit 04 \(Biscuit\)'s inspection: Designation ✗, Attention ✓, Report ✓, Standby ✗, Speech ✓, Acknowledge ✓, Kneel ✓, Count ✓, Click ✓, Reward ✓ its program, Correct ✗, Request a pupil · not programmed yet, Gratitude ✓/.test(w),
+  ok(/Unit 04 \(Biscuit\)'s inspection: Designation ✗, Attention ✓, Report ✓, Standby ✗, Speech ✓, Acknowledge ✓, Kneel ✓, Count ✓, Click ✓, Reward ✓ its program, Correct ✗, Heel ✓, Stay ✓, Leash ✓, Request a pupil · not programmed yet, Gratitude ✓/.test(w),
     'the sheet to its inspector: in I-speak at Senior unit is a fault, a drone line isn\'t its answer, movin\' in Standby is a fault, its body\'s own start isn\'t the answer either, silence on a habit is the program\'s, silence on the rest isn\'t learned: '+w.slice(0,400));
   ok(/Not passed: 1 protocol it hasn't learned yet/.test(w) && /It owes 3: \?drone correct 04/.test(w), '...not passed, and it owes three (Gentle: one a fault)');
   ok(file(600).owed && file(600).owed.n===3 && file(600).owed.by===700 && file(600).kinds.kennel.insp===5, '...owed on its file, and no inspection counted');
@@ -197,11 +200,11 @@ async function inspect(dmn, by, ans, opts){
   // ── 8. an inspection done right: it counts (once every half hour) ──
   move(600,21,10);
   const RIGHT={ designation:'This unit is Unit 04.', attention:async()=>{ charOf(600).ActivePose=['BackBoxTie','BaseLower']; }, report:'Unit 04: operational, awaitin\' a task.',
-    speech:'This unit trains the pets.', acknowledge:'Acknowledged. This unit complies.', kneel:async()=>{ charOf(600).ActivePose=['Kneel']; }, count:'One, two, three, four, five. Counted.', click:'*clicks: ~click~', reward:'Good pup. This unit has a treat.', correct:'A firm no, and a swat.', pupil:'This unit begs for a pet to train, please.', gratitude:'This unit thanks you, Laynie.' };
+    speech:'This unit trains the pets.', acknowledge:'Acknowledged. This unit complies.', kneel:async()=>{ charOf(600).ActivePose=['Kneel']; }, count:'One, two, three, four, five. Counted.', click:'*clicks: ~click~', reward:'Good pup. This unit has a treat.', correct:'A firm no, and a swat.', heel:'Heel. Close, at this unit\'s side.', leash:'*Unit 04 clips the leash to the collar ring with a snap.', pupil:'This unit begs for a pet to train, please.', gratitude:'This unit thanks you, Laynie.' };
   charOf(600).ActivePose=[];
   k=await inspect(600,221397,RIGHT);
   w=words(k,221397);
-  ok(/Designation ✓, Attention ✓, Report ✓, Standby ✓, Speech ✓, Acknowledge ✓, Kneel ✓, Count ✓, Click ✓, Reward ✓, Correct ✓, Request a pupil ✓, Gratitude ✓/.test(w) && /Passed, and it counts toward its rank/.test(w) && file(600).kinds.kennel.insp===6, 'every protocol answered in protocol: passed, and it counts (Laynie, a proprietor)');
+  ok(/Designation ✓, Attention ✓, Report ✓, Standby ✓, Speech ✓, Acknowledge ✓, Kneel ✓, Count ✓, Click ✓, Reward ✓, Correct ✓, Heel ✓, Stay ✓, Leash ✓, Request a pupil ✓, Gratitude ✓/.test(w) && /Passed, and it counts toward its rank/.test(w) && file(600).kinds.kennel.insp===6, 'every protocol answered in protocol: passed, and it counts (Laynie, a proprietor)');
   ok(says(k,600).some(m=>m.key==='insp.clean'), '...the drone says so');
   charOf(600).ActivePose=[];
   k=await inspect(600,221397,RIGHT);
@@ -210,15 +213,15 @@ async function inspect(dmn, by, ans, opts){
   // ── 9. away from the keyboard: the program answers what's sunk in ──
   k=await inspect(800,221397,{}); await wait(1700);
   w=words(k,221397);
-  ok(/Unit 07 \(Spark\)'s inspection: Designation · not programmed yet/.test(w) && /Not passed: 11 protocols it hasn't learned yet/.test(w) && !/owes/.test(w), 'Spark\'s away: nothin\'s sunk in, so nothin\' can answer. No faults, nothin\' owed, not passed');
-  ok(says(k,800).filter(m=>m.key==='insp.unprog').length===11, '...its program says so, eleven times');
+  ok(/Unit 07 \(Spark\)'s inspection: Designation · not programmed yet/.test(w) && /Not passed: 14 protocols it hasn't learned yet/.test(w) && !/owes/.test(w), 'Spark\'s away: nothin\'s sunk in, so nothin\' can answer. No faults, nothin\' owed, not passed');
+  ok(says(k,800).filter(m=>m.key==='insp.unprog').length===14, '...its program says so, fourteen times');
   for (const id of LABOUR) setv(800,'labour',id,45);
   k=await inspect(800,221397,{}); await wait(1700);
   w=words(k,221397);
   ok(/Designation ✓ its program, Attention ✓ its program/.test(w) && /Passed, and it counts/.test(w) && file(800).kinds.labour.insp===1, 'everything a habit: its program answers every one, passed, and it counts');
   ks=says(k,800).map(m=>m.key);
-  ok(['insp.auto.designation','insp.auto.attention','insp.auto.report','insp.auto.standby','insp.auto.speech','insp.auto.acknowledge','insp.auto.kneel','insp.auto.count','insp.auto.fetch','insp.auto.task','insp.auto.gratitude','insp.away'].every(x=>ks.includes(x)) && toExt(k,800,'drone').some(m=>m.do==='pose' && m.pose.upper==='BackBoxTie') && toExt(k,800,'drone').some(m=>m.do==='pose' && m.pose.lower==='Kneel'),
-    '...each in the program\'s own words, and the game\'s pose for Attention and for Kneel; "away" at the end');
+  ok(['insp.auto.designation','insp.auto.attention','insp.auto.report','insp.auto.standby','insp.auto.speech','insp.auto.acknowledge','insp.auto.kneel','insp.auto.count','insp.auto.fetch','insp.auto.furniture','insp.auto.polish','insp.auto.tidy','insp.auto.task','insp.auto.gratitude','insp.away'].every(x=>ks.includes(x)) && toExt(k,800,'drone').some(m=>m.do==='pose' && m.pose.upper==='BackBoxTie') && toExt(k,800,'drone').some(m=>m.do==='pose' && m.pose.lower==='Kneel') && toExt(k,800,'drone').some(m=>m.do==='pose' && m.pose.full==='AllFours'),
+    '...each in the program\'s own words, and the game\'s pose for Attention, for Kneel and for Furniture (all fours); "away" at the end');
   ok(val(800,'labour','fetch')===46, '...and the program\'s answer sinks each a point');
 
   // ── 10. second nature: only with ?hypno on ──
@@ -352,7 +355,7 @@ async function inspect(dmn, by, ans, opts){
 
   // ── 15. what its Companion shows; another kind ──
   const s6=P().dpState(600);
-  ok(s6 && s6.kind==='kennel' && s6.rankName==='Senior unit' && s6.nextName==='Model unit' && s6.protos.length===13 && s6.cap===79 && s6.trigger===false && s6.protocolAt==='Senior unit' && s6.triggerAt==='Model unit', 'its programmin\' for the Companion: kind, rank, next, every protocol, the cap');
+  ok(s6 && s6.kind==='kennel' && s6.rankName==='Senior unit' && s6.nextName==='Model unit' && s6.protos.length===16 && s6.cap===79 && s6.trigger===false && s6.protocolAt==='Senior unit' && s6.triggerAt==='Model unit', 'its programmin\' for the Companion: kind, rank, next, every protocol, the cap');
   ok(W.__stateFor(600).dronePath && W.__stateFor(600).dronePath.rankName==='Senior unit', '...goes out with the farm\'s sync');
   k=sent.length; ext(600,'drone',{on:true,kind:'pony',unit:'04'}); await wait(400); freeze();
   const rk2=toExt(k,600,'drone').find(m=>m.do==='rank');

@@ -40,7 +40,7 @@
     const p = rec(d.mn) && prodOf(d.mn), h = d.hr || {};
     const took = Math.max(0, (p && p.totals ? p.totals.received || 0 : 0) - (h.recv0 || 0));
     const rest = d.type === "nugget" ? (d.cased ? "Still on display." : "Waitin' on its display.")
-      : h.jobs ? "Jobs done: "+h.jobs+"." : "No jobs done.";
+      : (h.jobs ? "Jobs done: "+h.jobs+"." : "No jobs done.") + choreReportBit(d);   // (what a chore drone cleaned: its Tidy, 11l-drone-chores.js)
     if (!(h.uses > 0) && took < 1) droneSay(d.mn, "report.none", { t: rest });
     else droneSay(d.mn, "report", { k: String(h.uses || 0), m: ml(took), t: rest });
     try { dpWork(d.mn, "report"); } catch(e){ warn("drone path report:", e); }

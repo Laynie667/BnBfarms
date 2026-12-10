@@ -26,7 +26,7 @@
   const DP_INSPECT_MAX_MS = 12 * 60000;
   const DP_CORRECT_IDLE_MS = 2 * 60000;  // by hand: no stroke this long and it lapses
   const DP_TRAINER_GAP_MS = 9000;      // a trainer drone's strokes
-  const dpOf = (mn, create) => { const r = rec(mn, !!create); if (!r) return null; if (!r.dpath && create) r.dpath = { core: {}, kinds: {} }; const p = r.dpath; if (p){ p.core = p.core || {}; p.kinds = p.kinds || {}; if (!p.v2){ p.v2 = 1; DPATH.seedNewCore(p.core); } } return p || null; };   // (v2: Acknowledge, Kneel, Count, Dec 9)
+  const dpOf = (mn, create) => { const r = rec(mn, !!create); if (!r) return null; if (!r.dpath && create) r.dpath = { core: {}, kinds: {} }; const p = r.dpath; if (p){ p.core = p.core || {}; p.kinds = p.kinds || {}; if (!p.v2){ p.v2 = 1; DPATH.seedNewCore(p.core); } if (!p.v3){ p.v3 = 1; for (const k of Object.keys(p.kinds)) if (p.kinds[k] && p.kinds[k].p) DPATH.seedNewKind(k, p.kinds[k].p); } } return p || null; };   // (v2: Acknowledge, Kneel, Count; v3: the chore drones' and trainers' new three each. Dec 9)
   const dpKind = (p, k) => (p.kinds[k] = p.kinds[k] || { p: {}, ms: 0, jobs: 0, insp: 0, best: 0, inspAt: 0 });
   const dpVals = (p, k, id) => (DPATH.isCore(id) ? p.core : dpKind(p, k).p);
   const dpVal = (p, k, id) => Number((dpVals(p, k, id)[id] || {}).v) || 0;
@@ -179,6 +179,18 @@
     if (o){
       const C = charFor(d.mn), pose = C && C.ActivePose;
       if (o.proto.check === "still"){ const q = posOf(d.mn); if (q && o.from && droneDist(q, o.from) > 0) o.broke = "moved"; }
+      // Furniture (routines batch 3): down on all fours, then held there without a move or a word for 30 seconds
+      if (o.proto.check === "fours"){
+        const q = posOf(d.mn);
+        if (!o.down && DPATH.heard(o.proto, "", { pose, unit: d.unit })){ o.down = now; o.from = q; o.until = Math.max(o.until, now + DPATH.FOURS_MS + 2000); }
+        if (o.down){
+          if (q && o.from && droneDist(q, o.from) > 0) o.broke = "moved";
+          if (o.broke){ inspectResolve(d, "slip"); return; }
+          if (now - o.down >= DPATH.FOURS_MS){ inspectResolve(d, "pass"); return; }
+        }
+        if (now >= o.until) inspectResolve(d, null);
+        return;
+      }
       if ((o.proto.check === "pose" || o.proto.check === "present" || o.proto.check === "kneel") && DPATH.heard(o.proto, "", { pose, unit: d.unit })){ inspectResolve(d, "pass"); return; }
       if (now >= o.until) inspectResolve(d, null);
       return;
@@ -186,6 +198,12 @@
     if (now < j.next) return;
     if (j.i >= j.list.length){ inspectEnd(d, "done"); return; }
     inspectCall(d, j.list[j.i++]);
+  }
+  // the program puts it in the pose a protocol wants when it answers by itself
+  function inspectAutoPose(d, id){
+    if (id === "attention") dronePose(d, DPATH.ATTENTION_POSE);
+    else if (id === "kneel") dronePose(d, { lower: "Kneel" });
+    else if (id === "furniture") dronePose(d, DPATH.FOURS_POSE);   // (routines batch 3)
   }
   function inspectCall(d, id){
     const j = d.job, now = Date.now(), proto = DPATH.protocolOf(d.type, id), p = dpOf(d.mn, true);
@@ -198,17 +216,17 @@
     // away, or second nature: the program, or the body, answers by itself
     if (!j.live || stage === "second"){
       if (stage === "hand"){ dpSay(d, "insp.unprog", vars, 1600); j.res.push({ id, how: "unprog" }); j.next = now + 5000; return; }
-      dpSay(d, "insp.auto."+id, vars, 1600); if (id === "attention") dronePose(d, DPATH.ATTENTION_POSE); else if (id === "kneel") dronePose(d, { lower: "Kneel" });
+      dpSay(d, "insp.auto."+id, vars, 1600); inspectAutoPose(d, id);
       const how = stage === "second" ? "second" : "auto";
       dpGain(d.mn, d.type, id, how); j.res.push({ id, how }); j.next = now + 7000;
       if (j.live) later(() => tell(d.mn, "🤖 "+proto.say+": your body did it before you could think about it."), 2500);
       return;
     }
-    j.open = { id, proto, stage, at: now, until: now + (proto.check === "still" ? DPATH.STILL_MS + 2000 : DPATH.WINDOW_MS), from: posOf(d.mn), tried: "", broke: "", why: "", habitText: "" };
+    j.open = { id, proto, stage, at: now, until: now + (proto.check === "still" ? DPATH.STILL_MS + 2000 : proto.check === "fours" ? DPATH.WINDOW_MS + DPATH.FOURS_MS + 2000 : DPATH.WINDOW_MS), from: posOf(d.mn), tried: "", broke: "", why: "", habitText: "", down: 0 };
     if (stage === "habit"){
       const text = DPATH.pathLine("habit", { n: plainName(d.mn), c: proto.say });
       j.open.habitText = text;
-      later(() => { if (j.open && j.open.id === id) enqueue(makeMsg("hypno", { do: "habit", text, pose: id === "attention" ? DPATH.ATTENTION_POSE : null }, d.mn)); }, 1500);
+      later(() => { if (j.open && j.open.id === id) enqueue(makeMsg("hypno", { do: "habit", text, pose: id === "attention" ? DPATH.ATTENTION_POSE : id === "furniture" ? DPATH.FOURS_POSE : null }, d.mn)); }, 1500);
     }
     later(() => { if (j.open && j.open.id === id) tell(d.mn, "🤖 "+proto.say.toUpperCase()+": "+DPATH.hintFor(proto, d.unit)+"."+(stage === "habit" ? " Your body's already startin' it: finish it." : "")); }, 800);
   }
@@ -218,9 +236,12 @@
     const plain = (s) => String(s || "").replace(/^\*+/, "").replace(/\s+/g, " ").trim();
     if (o.habitText && plain(text) === plain(o.habitText)) return true;   // (its body's own start, posted by its Companion)
     if (o.proto.check === "still"){ o.broke = "spoke"; return true; }
+    if (o.proto.check === "fours" && o.down){ o.broke = "spoke"; return true; }   // (furniture doesn't talk)
     const C = charFor(d.mn);
     if (DPATH.heard(o.proto, text, { unit: d.unit, pose: C && C.ActivePose })){
       if (!DPATH.inProtocol(text, j.rank)){ o.tried = text; o.why = "out of protocol (\"this unit\", never I, me or my)"; inspectResolve(d, "slip"); return true; }
+      // furniture: said it's down, now it has to stay there (inspectStep watches the 30 seconds)
+      if (o.proto.check === "fours"){ o.down = Date.now(); o.from = posOf(d.mn); o.until = Math.max(o.until, o.down + DPATH.FOURS_MS + 2000); return true; }
       inspectResolve(d, "pass"); return true;
     }
     o.tried = o.tried || text;
@@ -233,6 +254,7 @@
     let res = how;
     if (!res){
       if (o.proto.check === "still") res = o.broke ? "slip" : "pass";
+      else if (o.proto.check === "fours" && o.down) res = o.broke ? "slip" : "pass";
       else if (o.tried) res = "slip";
       else res = o.stage === "habit" ? "auto" : "unprog";   // (silence: the program answers what's sunk in, and can't what isn't)
     }
@@ -241,7 +263,7 @@
       dpGain(d.mn, d.type, o.id, "slip"); j.slips++; dpSay(d, "insp.slip", vars);
       tell(d.mn, "🤖 Fault: "+o.proto.say+", "+(o.why || (o.broke ? "you "+o.broke : "that wasn't it"))+".");
     }
-    else if (res === "auto"){ dpSay(d, "insp.auto."+o.id, vars); dpGain(d.mn, d.type, o.id, "auto"); if (o.id === "attention") dronePose(d, DPATH.ATTENTION_POSE); else if (o.id === "kneel") dronePose(d, { lower: "Kneel" }); }
+    else if (res === "auto"){ dpSay(d, "insp.auto."+o.id, vars); dpGain(d.mn, d.type, o.id, "auto"); inspectAutoPose(d, o.id); }
     else dpSay(d, "insp.unprog", vars);
     j.res.push({ id: o.id, how: res });
     j.next = Date.now() + 6000;

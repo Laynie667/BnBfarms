@@ -308,11 +308,56 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(/Not bonded\. \?drone bond <unit>/.test(card2.textContent) && ![...card2.querySelectorAll('button')].some((b) => /Break/.test(b.textContent)) && [...card2.querySelectorAll('button')].find((b) => /Whoever's nearest/.test(b.textContent)).className.includes('on'), 'not bonded: how to ask; unset, a breedin\' drone goes to whoever\'s nearest');
   ok(/Reboots on a slip/.test(box.textContent), '"Reboots on a slip" in Your shift, your way');
 
+  // ── 11a. Settings › 🤖 Chores and trainers (routines batch 3, Laynie: "yes please" to buttons for the opt-outs) ──
+  box = cardsFor({ droneLet: { milk: true, furniture: false, clothes: true, kennel: true, lap: '1:01' } });
+  const ct = [...box.children].find((x) => /🤖 Chores and trainers/.test(x.textContent));
+  const cb = (t) => [...ct.querySelectorAll('button')].find((b) => b.textContent.replace(/^✓ /, '') === t || b.textContent.startsWith(t));
+  ok(ct && !cb('Footrests').className.includes('on') && cb('Clothes back after a trap').className.includes('on') && cb('Kennel trainers').className.includes('on') && /Your best lap: 1:01/.test(ct.textContent),
+    'Settings › 🤖 Chores and trainers: footrests off (as the farm has it), clothes back and the kennel trainers on, and the best lap');
+  asked.length = 0;
+  cb('Footrests').click(); cb('Clothes back after a trap').click(); cb('Kennel trainers').click(); cb('The lap board').click(); cb('What\'s on the floor').click();
+  ok(asked.join('|') === 'drone furniture on|drone clothes off|drone kennel off|laps|drone mess', '...each one asks the farm: ' + asked.join(', '));
+  box = cardsFor({ droneLet: { milk: true } });
+  const ct2 = [...box.children].find((x) => /🤖 Chores and trainers/.test(x.textContent));
+  ok(ct2 && [...ct2.querySelectorAll('button')].filter((b) => b.className.includes('on')).length === 3 && /times a lap of the track after your lesson/.test(ct2.textContent), '...unset: all three on, and no lap yet');
+
+  // ── 11b. routines batch 3 (Dec 9): a chore drone as furniture, the game's own leash for walkies ──
+  for (const L5 of ['order.furniture.auto', 'muck.go', 'furn.down', 'table.down', 'insp.auto.furniture', 'insp.auto.polish', 'insp.auto.tidy']) ok(poolOf('labour', L5).length >= 6, 'a chore drone\'s ' + L5 + ': six lines or more');
+  for (const [k5, L5] of [['pony', 'tack.bridle'], ['pony', 'laps.time'], ['pony', 'insp.auto.tack'], ['kennel', 'walk.clip'], ['kennel', 'supper.eat'], ['kennel', 'lockup.in'], ['kennel', 'insp.auto.leash'], ['nugget', 'case.polished']]) ok(poolOf(k5, L5).length >= (k5 === 'nugget' ? 3 : 6), 'a ' + k5 + '\'s ' + L5 + ': plenty to pick from');
+  W.Player.ActivePose = ['BaseLower', 'BaseUpper']; e0 = emotes().length;
+  msg({ do: 'order', o: 'furniture', by: 'Laynie', live: false, stage: 'second', ack: 'second', ms: 30000 });
+  await wait(700);
+  ok(rt().order && rt().order.o === 'furniture' && W.Player.ActivePose.includes('AllFours') && matches(lastEmote(), 'labour', 'order.furniture.auto'), 'away, "Unit 05, footrest" second nature: down on all fours at once (the game\'s own pose): ' + lastEmote().slice(0, 90));
+  skew += 61000; await tick();
+  W.Player.ActivePose = ['BaseLower', 'BaseUpper'];
+  msg({ do: 'pose', pose: { full: 'AllFours' } }); await wait(150);
+  ok(W.Player.ActivePose.includes('AllFours'), 'the farm\'s pose for a footrest or a table: all fours');
+  W.Player.ActivePose = ['BaseLower', 'BaseUpper'];
+  const pup = Object.assign({ MemberNumber: 710, Name: 'Biscuit', OnlineSharedSettings: {} }, pos(12, 10));
+  W.ChatRoomCharacter.push(pup); W.ChatRoomLeashList = []; W.ChatRoomCanBeLeashedBy = (by, C) => C === pup && by === 500;
+  const lsh = (s, what, type) => sent.slice(s).some(([e, d]) => e === 'ChatRoomChat' && d.Content === what && d.Type === type && (type !== 'Hidden' || d.Target === 710));
+  let s0 = sent.length;
+  msg({ do: 'leash', t: 710, on: true }); await wait(60);
+  ok(W.ChatRoomLeashList.includes(710) && lsh(s0, 'HoldLeash', 'Hidden') && lsh(s0, 'HoldLeash', 'Action'), 'walkies: its own hand takes the game\'s leash on Biscuit');
+  s0 = sent.length; msg({ do: 'leash', t: 710, on: false }); await wait(60);
+  ok(!W.ChatRoomLeashList.includes(710) && lsh(s0, 'StopHoldLeash', 'Hidden'), '...and lets it go');
+  pup.OnlineSharedSettings.AllowPlayerLeashing = false; s0 = sent.length;
+  msg({ do: 'leash', t: 710, on: true }); await wait(60);
+  ok(!W.ChatRoomLeashList.includes(710) && !lsh(s0, 'HoldLeash', 'Hidden'), 'Biscuit won\'t be leashed by anybody: nothin\' sent (the farm\'s lead does it)');
+  pup.OnlineSharedSettings.AllowPlayerLeashing = true; W.ChatRoomCanBeLeashedBy = () => false;
+  msg({ do: 'leash', t: 710, on: true }); await wait(60);
+  ok(!W.ChatRoomLeashList.includes(710), '...nor when the game says this unit may not');
+  W.ChatRoomCanBeLeashedBy = (by, C) => C === pup && by === 500;
+  msg({ do: 'leash', t: 710, on: true }); await wait(60);
+  ok(W.ChatRoomLeashList.includes(710), 'held again');
+
   // ── 12. the safeword ──
   msg({ do: 'star', until: Date.now() + 2 * 3600000 }); msg({ do: 'charge', pct: 30, on: true }); msg({ do: 'ooo', on: true, mins: 30, until: Date.now() + 30 * 60000, by: 'Laynie' });
   ok(RT.routineHolds() === 'ooo', 'out of order, starred, on the charger...');
+  s0 = sent.length;
   Dr.droneSafe(); await wait(200);
   ok(!Dr.droneNow() && RT.routineHolds() === '' && !W.document.getElementById('fhc-drone-hud'), '...the safeword: all of it gone at once');
+  ok(!W.ChatRoomLeashList.includes(710) && lsh(s0, 'StopHoldLeash', 'Hidden'), '...the leash let go too');
   ok(Dr.droneOn('nugget').ok, 'clocked in again, as a nugget');
   await tick();
   const sc = RT.routineScene();

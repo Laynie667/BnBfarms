@@ -458,8 +458,8 @@ function drawHud(x, t, standby) {
   const fp = farmS().dronePath, own = fp && fp.kind === x.type && Array.isArray(fp.protos) ? fp.protos : null;
   const list = own || protocolsFor(x.type).map((p) => ({ say: p.say, v: null, id: p.id }));
   let y = 190 + (rt.star && rt.sync ? 14 : 0); spaced(g, "PROTOCOLS", 36, y, "700 14px " + HUD, T.trim, 0.85, 3); y += 10;
-  const step = list.length > 11 ? 26 : 30;
-  for (const p of list.slice(0, 14)) {   // (thirteen at most for any kind since routines batch 2: acknowledge, kneel, count)
+  const step = list.length > 14 ? 24 : list.length > 11 ? 26 : 30;
+  for (const p of list.slice(0, 18)) {   // (sixteen at most since routines batch 3: a pony or kennel trainer's seven of its own, and nine for every drone)
     y += step;
     const v = p.v == null ? Math.min(79, 22 + d * 17 + ((p.say.length * 7) % 13)) : Math.max(0, Math.min(100, p.v | 0));
     const done = v >= 80, hot = standby && /standby/i.test(p.say);

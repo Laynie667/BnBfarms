@@ -78,7 +78,7 @@ const wearCase=(mn,on)=>{ const c=chars.find(x=>x.MemberNumber===mn); c.Appearan
   const nug=()=>D().get(950);
   ok(nug() && nug().type==='nugget', 'Nug clocks in as a nugget drone');
   ok(W.__nugget.litterMax(950)===Infinity && W.__nugget.eggMax(950)===Infinity && W.__nugget.litterMax(500)===cfg.HYPER_MAX, 'no litter or egg ceilin\' while it\'s on shift (Bessie keeps hers)');
-  let k=sent.length; await tick();
+  let k=sent.length; await tick(); for (let i=0;i<20 && !cases(k1,950).length;i++) await wait(150);   // (the case message waits its turn in the send queue behind the clock-in's)
   ok(nug().cased && cases(k1,950).some(c=>c.on===true), 'at its post in the doll display: its Companion\'s asked to close the case over it');
   for (let g=0; g<20 && !keys(k1,950).includes('case.in'); g++) await wait(100);   // (behind the farm's other news for it in the queue: who else is on shift)
   ok(keys(k1,950).includes('case.in'), '...and it says so, in its own voice');

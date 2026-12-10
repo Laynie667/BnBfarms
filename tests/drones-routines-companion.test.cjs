@@ -321,6 +321,16 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ct2 = [...box.children].find((x) => /🤖 Chores and trainers/.test(x.textContent));
   ok(ct2 && [...ct2.querySelectorAll('button')].filter((b) => b.className.includes('on')).length === 3 && /times a lap of the track after your lesson/.test(ct2.textContent), '...unset: all three on, and no lap yet');
 
+  // ── 11c. routines batch 4 (Dec 10): its numbers on its bar, the lines ──
+  for (const [k6, L6] of [['sex', 'quota.beg'], ['sex', 'bench.on'], ['sex', 'stall.in'], ['sex', 'insp.auto.position'], ['breeding', 'heat.call'], ['breeding', 'check.belly'], ['breeding', 'handle.mount'],
+    ['milking', 'pump.on'], ['milking', 'pump.late'], ['milking', 'bottle.done'], ['milking', 'insp.auto.moo'], ['nugget', 'tap.react'], ['nugget', 'visit.close'], ['nugget', 'insp.auto.full'], ['labour', 'bottles.shelve'], ['sex', 'milked.start']])
+    ok(poolOf(k6, L6).length >= 6, 'a ' + k6 + ' drone\'s ' + L6 + ': six lines or more');
+  msg({ do: 'stat', k: 'quota', s: '2/5' }); msg({ do: 'stat', k: 'shelf', s: '12' }); msg({ do: 'stat', k: 'nonsense', s: 'x' }); await wait(60);
+  ok(/QUOTA 2\/5/.test(hudText()) && /SHELF 12/.test(hudText()) && !/NONSENSE/.test(hudText()), 'the farm\'s numbers on its bar: QUOTA 2/5, SHELF 12 (and nothin\' it doesn\'t know)');
+  msg({ do: 'stat', k: 'quota', s: '' }); await wait(60);
+  ok(!/QUOTA/.test(hudText()) && /SHELF 12/.test(hudText()), '...one cleared, the other kept');
+  msg({ do: 'stat', k: 'shelf', s: '' }); await wait(60);
+
   // ── 11b. routines batch 3 (Dec 9): a chore drone as furniture, the game's own leash for walkies ──
   for (const L5 of ['order.furniture.auto', 'muck.go', 'furn.down', 'table.down', 'insp.auto.furniture', 'insp.auto.polish', 'insp.auto.tidy']) ok(poolOf('labour', L5).length >= 6, 'a chore drone\'s ' + L5 + ': six lines or more');
   for (const [k5, L5] of [['pony', 'tack.bridle'], ['pony', 'laps.time'], ['pony', 'insp.auto.tack'], ['kennel', 'walk.clip'], ['kennel', 'supper.eat'], ['kennel', 'lockup.in'], ['kennel', 'insp.auto.leash'], ['nugget', 'case.polished']]) ok(poolOf(k5, L5).length >= (k5 === 'nugget' ? 3 : 6), 'a ' + k5 + '\'s ' + L5 + ': plenty to pick from');

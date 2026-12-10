@@ -46,12 +46,13 @@
   // ── a breedin' drone, between jobs (breedStart, 11d-drone-service.js) ──
   function ddTargets(d, now){
     return [...dronesNow().values()].filter(x => x !== d && ddFree(x, now) && droneUseOk(x.mn, "breed") && !limitBlocks(x.mn) && !seenLately("dbreed", x.mn) &&
-      (x.type !== "nugget" || x.cased) && !!ddHole(x.mn));
+      (x.type !== "nugget" || (x.cased && nuggetOpen(x))) && !!ddHole(x.mn));   // (a nugget only in its visitin' hours, 11n-drone-dairy.js)
   }
   // → { t, drone } (drone: the drone it's goin' to, or null for one of the herd), or null
   function ddPick(d, herd, drones, mode){
     const mate = bondOf(d.mn), md = drones.find(x => x.mn === mate);
     if (md) return { t: md.mn, drone: md };
+    if (mode !== "herd"){ const hc = drones.find(x => heatCalled(x.mn)); if (hc) return { t: hc.mn, drone: hc }; }   // (one called out in heat comes next: 11n-drone-dairy.js)
     if (mode === "pick"){
       const want = parseInt(String((rec(d.mn) || {}).dronePick || ""), 10);
       const pd = Number.isFinite(want) ? drones.find(x => parseInt(x.unit, 10) === want) : null;

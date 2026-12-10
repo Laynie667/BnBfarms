@@ -374,6 +374,7 @@
     HUNGRY_ML: 50, HUNGRY_X: 1.25,      // swallow this much and your own milk and semen fill 25% faster for an hour
     NURSE_SUPPLY_STEP: 0.05, NURSE_SUPPLY_MAX: 0.5,   // each nursin' this week adds 5% to milk made, up to +50%
     JAR_DAYS: 3,                  // bottled seed keeps this long
+    DRONE_VISIT_MIN: 30,          // a nugget's case opens this many minutes at the top of every hour (?drone hours sets one's own; routines batch 4)
     RUT_DAY: 6,                   // 0 Sunday … 6 Saturday: fertility doubles, studs pent up twice as fast
     RUT_EMOTE_MIN: 90,
     LEAKY_GAPE: 8,                // a hole this loose drips its load now and then

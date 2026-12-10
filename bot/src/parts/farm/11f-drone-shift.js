@@ -35,6 +35,7 @@
     d.hr[k] = (d.hr[k] || 0) + (n == null ? 1 : n);
     if (k === "jobs" || k === "uses") try { dpWork(mn, k === "jobs" ? "job" : "use"); } catch(e){ warn("drone path work:", e); }   // toward its rank (11h-drone-path.js)
     if (k === "jobs" || k === "uses") try { boardAdd(d, k === "jobs" ? "job" : "use", n == null ? 1 : n); } catch(e){ warn("drone board:", e); }   // the day's board (11j-drone-routines.js)
+    if (k === "uses") try { quotaUse(mn); } catch(e){ warn("drone quota:", e); }   // a sex drone's quota (11n-drone-dairy.js)
   }
   function droneReport(d){
     const p = rec(d.mn) && prodOf(d.mn), h = d.hr || {};
@@ -68,7 +69,7 @@
 
   // ── free use ──
   // who can be used with ?drone use: a free-use drone, a sex drone, or a nugget on display
-  function droneUsable(d){ return !!(d && ((d.x && d.x.free) || d.type === "sex" || (d.type === "nugget" && d.cased))); }
+  function droneUsable(d){ return !!(d && ((d.x && d.x.free) || d.type === "sex" || (d.type === "nugget" && d.cased)) && !(d.type === "nugget" && d.cased && !nuggetOpen(d))); }   // (a nugget outside its visitin' hours is glass only, 11n-drone-dairy.js)
   // ?drone use [who] [mouth|pussy|ass]
   function droneUseCmd(sender, args, R){
     if (!charFor(sender) || !onMap(sender)) return R("Come out onto the map first, sugar.");
@@ -85,6 +86,8 @@
       const t = resolveTarget(a.join(" ")), byUnit = a.join("").replace(/[^0-9]/g, "");
       d = all.find(x => x.mn === t) || (byUnit && all.find(x => x.unit === byUnit)) || null;
       if (!d) return R("🤖 That's not a drone on shift, sugar. ?drones shows who is.");
+      if (d.type === "nugget" && d.cased && !nuggetOpen(d)) return R("🪟 "+droneLabel(d)+" is glass only right now, sugar: its case opens "+visitWords(d).replace(/^open /, "")+". Look all you like, and ?drone tap the glass.");
+      if (d.job && d.job.kind === "bench") return R("🪵 "+droneLabel(d)+" is over the use bench, sugar: walk up and ?use it there.");
       if (!droneUsable(d)) return R("🤖 "+droneLabel(d)+" isn't free use, sugar."+(d.type === "nugget" ? " It's not on display yet." : " ?drone call brings a sex drone to you."));
       if (!ready(d)) return R("🤖 "+droneLabel(d)+" is busy right now, sugar. Try again in a minute.");
     } else {

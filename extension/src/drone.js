@@ -414,8 +414,11 @@ const TASK_OF = [
   [/^tack\.(bit|bridle|harness|none)$/, (v) => "tack up " + (v.t || "a pony")], [/^laps\.(go|start|mark|slow)$/, (v) => "laps: " + (v.t || "a pony")],
   [/^turnout\.go$/, (v) => "turnout: " + (v.t || "the ponies")], [/^walk\.(go|clip|lead|at|pasture|pond|barn|track)$/, (v) => "walkies: " + (v.t || "a pet")],
   [/^supper\.call$/, () => "supper at the bowls"], [/^lockup\.go$/, (v) => "lock-up: " + (v.t || "the pets")],
+  // (routines batch 4)
+  [/^bench\.on$/, () => "the use bench"], [/^stall\.(go|in)$/, () => "a glory stall shift"], [/^handle\.(go|lead|mount)$/, (v) => "stud: " + (v.t || "a stud") + " to " + (v.c || "stock")],
+  [/^pump\.(go|on|beat)$/, () => "the pump, at the stanchion"], [/^milked\.(start|seed)$/, (v) => "milked by " + (v.t || "a milkin' drone")], [/^bottles\.(go|pick)$/, () => "milk bottles to the shelf"],
 ];
-const TASK_DONE = /^(trough\.done|escort\.drop|patrol\.report|train\.done|set\.done|milk\.done|self\.done|seed\.done|seed\.spill|use\.done|breed\.done|case\.use\.done|insp\.clean|insp\.faults|cor\.done|muck\.done|clothes\.done|restock\.empties|restock\.jar|polish\.done|furn\.up|furn\.done|table\.up|laps\.time|laps\.led|turnout\.done|walk\.done|supper\.done|lockup\.done)$/;
+const TASK_DONE = /^(trough\.done|escort\.drop|patrol\.report|train\.done|set\.done|milk\.done|self\.done|seed\.done|seed\.spill|use\.done|breed\.done|case\.use\.done|insp\.clean|insp\.faults|cor\.done|muck\.done|clothes\.done|restock\.empties|restock\.jar|polish\.done|furn\.up|furn\.done|table\.up|laps\.time|laps\.led|turnout\.done|walk\.done|supper\.done|lockup\.done|bench\.off|stall\.out|handle\.done|handle\.refused|handle\.lost|pump\.done|pump\.dry|pump\.lost|milked\.done|bottles\.shelve)$/;
 function taskNote(key, vars) {
   if (!D) return;
   const k = String(key || ""), v = vars || {};
@@ -577,7 +580,7 @@ export function droneSwitch(type, opts) {
   D.switching = Date.now();
   if (was === "nugget") { try { caseOff(true); } catch (e) { /* fine */ } }
   const old = uniformGroups(was, keep);
-  D.type = t; D.cased = false; save(true);
+  D.type = t; D.cased = false; D.stats = {}; save(true);   // (its screen's numbers were the old kind's)
   if (was === "nugget") { try { nuggetTell(false); nuggetPose(false); } catch (e) { /* fine */ } }
   if (D.dressed) { try { restrip(old); } catch (e) { console.warn("[Farmhand Companion] drone switch:", e); } dress(keep, true); }
   if (t === "nugget") setTimeout(() => { try { if (D && D.type === "nugget") { nuggetPose(true); nuggetTell(true); } } catch (e) { /* fine */ } }, 1500);
@@ -717,6 +720,8 @@ export function onDroneMsg(m) {
   // a keyholder reassigned them on the farm (?drone assign: the farm girl checked they hold a key), even in hardcore
   if (m.do === "kind" && D) { droneSwitch(String(m.kind || ""), { by: String(m.by || "the farm").slice(0, 40) }); return; }
   // a load just went into the nugget: the jar's liquid rises and its hum picks up (step 5)
+  // (routines batch 4) a number for its screen: QUOTA 2/5, BELLY, SHELF, the week's yield, the taps, the case open or glass only
+  if (m.do === "stat" && D) { const k = String(m.k || ""); if (STAT_KEYS.includes(k)) { D.stats = Object.assign({}, D.stats || {}, { [k]: String(m.s || "").slice(0, 30) }); hud(); } return; }
   if (m.do === "fill" && D) { const now = Date.now(); D.fillUntil = now + JAR_FILL_MS; D.buzzUntil = now + JAR_BUZZ_MS; D.jarAt = 0; D.loads = (D.loads | 0) + 1; return; }
   if (m.do === "end" && D) { end("released", String(m.by || "the farm").slice(0, 40)); return; }
   if (m.do === "uniform") { droneUniform(String(m.kind || ""), m.data ? String(m.data) : ""); return; }
@@ -789,6 +794,9 @@ export function droneCommand(args) {
 
 // ── the bar at the top ──
 const clock = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m" : m + "m"; };
+const STAT_KEYS = ["quota", "belly", "shelf", "yield", "taps", "visit"];
+const STAT_WORD = { quota: "QUOTA ", belly: "BELLY ", shelf: "SHELF ", yield: "YIELD ", taps: "TAPS ", visit: "" };
+const statLine = () => { const st = (D && D.stats) || {}; return STAT_KEYS.filter((k) => st[k]).map((k) => " · " + STAT_WORD[k] + String(st[k]).toUpperCase()).join(""); };
 function hud() {
   const d = W.document; if (!d || !d.body) return;
   if (!D) { hudOff(); return; }
@@ -807,7 +815,7 @@ function hud() {
   }
   el.style.borderBottom = "2px solid " + T.trim; el.style.boxShadow = "0 0 10px " + T.trim;
   const rt = routineScene() || {}, rtw = rt.mode === "reboot" ? " · REBOOTING" : rt.mode === "ooo" ? " · OUT OF ORDER" : rt.sync ? " · SYNCED " + rt.sync.unit : "";
-  el.querySelector(".t").textContent = "🤖 " + unitName(D.unit).toUpperCase() + " · " + T.label.toUpperCase() + (D.rankName ? " · " + D.rankName.toUpperCase() : "") + (D.x && D.x.stamp ? " · " + D.x.stamp : "") + rtw + " · 🔋" + Math.round(rt.charge == null ? 100 : rt.charge) + "%" + (rt.charging ? "⚡" : "") + (rt.star ? " · ★" : "") + " · " + clock(Date.now() - D.since) + (D.hard ? " · 🔒 " + clock(D.left) + " LEFT" : "");
+  el.querySelector(".t").textContent = "🤖 " + unitName(D.unit).toUpperCase() + " · " + T.label.toUpperCase() + (D.rankName ? " · " + D.rankName.toUpperCase() : "") + (D.x && D.x.stamp ? " · " + D.x.stamp : "") + rtw + " · 🔋" + Math.round(rt.charge == null ? 100 : rt.charge) + "%" + (rt.charging ? "⚡" : "") + (rt.star ? " · ★" : "") + statLine() + " · " + clock(Date.now() - D.since) + (D.hard ? " · 🔒 " + clock(D.left) + " LEFT" : "");
   el.querySelector(".x").style.display = D.hard ? "none" : "";
   const c = d.getElementById("MainCanvas"), r = c && c.getBoundingClientRect();
   if (r) { el.style.left = (r.left + r.width / 2) + "px"; el.style.top = r.top + "px"; el.style.transform = "translateX(-50%)"; }
@@ -865,6 +873,7 @@ export function droneCards(pc) {
       letRow("milk", "Milk me when I'm over 40% full", "A milkin' drone walks over and milks you down by hand, counted to you like the stall; a cock's milked dry into a jar for the farm (your ?milkable seed switch decides that). Walk off and it stops."),
       letRow("service", "See to me when I'm in heat or worked up", "A sex drone comes over and services you; a cock's load ends up in a jar for the farm."),
       letRow("breed", "Breed me when I'm in heat", "A breedin' drone with a cock comes and breeds you, through the farm's own breedin': your rights, Sire's Claim and Fertile switch decide."),
+      letRow("stud", "Lead me to stock in heat", "If you've a cock: a breedin' drone fetches you and leads you to stock in heat that let the drones breed them, and you breed them, through the farm's own breedin'. You're told when a breedin' drone calls out in heat, too."),
       h("div", { style: { marginTop: "6px" } }, btn("Call a sex drone", () => pc.send && pc.send("drone call")),
         muted(" The nearest free one comes and serves you. ?drone call mouth, pussy or ass picks which.")),
       h("div", { style: { marginTop: "6px" } }, btn("Use a drone", () => pc.send && pc.send("drone use")),

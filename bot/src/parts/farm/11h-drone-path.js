@@ -26,7 +26,7 @@
   const DP_INSPECT_MAX_MS = 12 * 60000;
   const DP_CORRECT_IDLE_MS = 2 * 60000;  // by hand: no stroke this long and it lapses
   const DP_TRAINER_GAP_MS = 9000;      // a trainer drone's strokes
-  const dpOf = (mn, create) => { const r = rec(mn, !!create); if (!r) return null; if (!r.dpath && create) r.dpath = { core: {}, kinds: {} }; const p = r.dpath; if (p){ p.core = p.core || {}; p.kinds = p.kinds || {}; if (!p.v2){ p.v2 = 1; DPATH.seedNewCore(p.core); } if (!p.v3){ p.v3 = 1; for (const k of Object.keys(p.kinds)) if (p.kinds[k] && p.kinds[k].p) DPATH.seedNewKind(k, p.kinds[k].p); } } return p || null; };   // (v2: Acknowledge, Kneel, Count; v3: the chore drones' and trainers' new three each. Dec 9)
+  const dpOf = (mn, create) => { const r = rec(mn, !!create); if (!r) return null; if (!r.dpath && create) r.dpath = { core: {}, kinds: {} }; const p = r.dpath; if (p){ p.core = p.core || {}; p.kinds = p.kinds || {}; if (!p.v2){ p.v2 = 1; DPATH.seedNewCore(p.core); } if (!p.v3){ p.v3 = 1; for (const k of Object.keys(p.kinds)) if (p.kinds[k] && p.kinds[k].p) DPATH.seedNewKind(k, p.kinds[k].p); } if (!p.v4){ p.v4 = 1; for (const k of Object.keys(p.kinds)) if (p.kinds[k] && p.kinds[k].p) DPATH.seedNewKind(k, p.kinds[k].p); } } return p || null; };   // (v2: Acknowledge, Kneel, Count; v3: the chore drones' and trainers' new three each. Dec 9)
   const dpKind = (p, k) => (p.kinds[k] = p.kinds[k] || { p: {}, ms: 0, jobs: 0, insp: 0, best: 0, inspAt: 0 });
   const dpVals = (p, k, id) => (DPATH.isCore(id) ? p.core : dpKind(p, k).p);
   const dpVal = (p, k, id) => Number((dpVals(p, k, id)[id] || {}).v) || 0;
@@ -204,6 +204,7 @@
     if (id === "attention") dronePose(d, DPATH.ATTENTION_POSE);
     else if (id === "kneel") dronePose(d, { lower: "Kneel" });
     else if (id === "furniture") dronePose(d, DPATH.FOURS_POSE);   // (routines batch 3)
+    else if (id === "position") dronePose(d, { lower: "Kneel" });   // (routines batch 4: the sex drone, on its knees)
   }
   function inspectCall(d, id){
     const j = d.job, now = Date.now(), proto = DPATH.protocolOf(d.type, id), p = dpOf(d.mn, true);

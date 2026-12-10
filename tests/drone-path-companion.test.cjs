@@ -95,6 +95,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const seeded = { labour: { fetch: { v: 40 }, task: { v: 20 } }, pony: { drill: { v: 60 } } };
   X.seedNewKind('labour', seeded.labour); X.seedNewKind('pony', seeded.pony);
   ok(seeded.labour.furniture && seeded.labour.furniture.v === 15 && seeded.labour.tidy.v === 15 && seeded.pony.tack.v === 7.5 && !seeded.labour.lead, 'a drone with a file already: its kind\'s new three start at half what its old ones average (one never worked counts as nothin\')');
+  // (routines batch 4, Dec 10: the sex, breedin', milkin' and nugget drones' three each)
+  ok(X.heard(pr('sex', 'thanks'), 'This unit thanks you for its use.', {}) && !X.heard(pr('sex', 'thanks'), 'Thanks.', {}) && X.heard(pr('sex', 'cleanup'), '*licks it clean', {}) && !X.heard(pr('sex', 'cleanup'), '*licks its lips', {}), 'Thank the user: in protocol, for its use; Clean up: licked clean');
+  ok(X.heard(pr('sex', 'position'), '*bends over the bench', {}) && X.heard(pr('sex', 'position'), '', { pose: ['Kneel'] }), 'Position: bent over, or the game\'s kneel');
+  ok(X.heard(pr('breeding', 'inheat'), 'This unit is in heat, two hours in.', {}) && !X.heard(pr('breeding', 'inheat'), 'In heat.', {}) && X.heard(pr('breeding', 'thanksire'), 'This unit thanks the sire for its seed.', {}) && pr('breeding', 'holdit').check === 'still', 'In heat: how far along, in protocol; Thank the sire; Hold it in is held');
+  ok(X.heard(pr('milking', 'strip'), '*works the last drops out of its teats by hand', {}) && X.heard(pr('milking', 'moo'), 'Mooooo.', {}) && X.heard(pr('milking', 'moo'), '*lows softly', {}) && pr('milking', 'pump').check === 'still', 'Strip, Moo (a moo or a low), Hold for the pump is held');
+  ok(X.heard(pr('nugget', 'placard'), 'Unit 04. Breedin\' stock. On display.', {}) && X.heard(pr('nugget', 'visitor'), 'This unit thanks you for visiting.', {}) && pr('nugget', 'full').check === 'still', 'Placard, Thank the visitor, Stay full');
+  const seeded4 = { milking: { udders: { v: 60 }, letdown: { v: 30 }, milk: { v: 30 } }, nugget: {} };
+  X.seedNewKind('milking', seeded4.milking); X.seedNewKind('nugget', seeded4.nugget);
+  ok(seeded4.milking.strip && seeded4.milking.strip.v === 20 && seeded4.milking.moo.v === 20 && !seeded4.nugget.placard && X.protocolsFor('sex').length === 15 && X.protocolsFor('nugget').length === 14, '...seeded at half for a drone that\'s worked the kind (none for one that never has); fifteen protocols a sex drone, fourteen a nugget');
   ok(X.inProtocol('I am ready', 1) && !X.inProtocol('I am ready', 2) && X.inProtocol('This unit is ready', 5), 'from Senior unit, every answer in protocol');
   ok(X.KINDS.every((k) => { const o = X.inspectOrder(k); return o[0] === 'designation' && o[o.length - 1] === 'gratitude' && o.length === X.protocolsFor(k).length && new Set(o).size === o.length; }), 'every kind\'s inspection: Designation first, Gratitude last, every protocol once');
   ok(X.KINDS.every((k) => (X.KIND_PROTOCOLS[k] || []).some((p) => p.beg)), '...and every kind has somethin\' to beg for');

@@ -28,7 +28,7 @@ const W={document:doc,addEventListener(e,f){(evts[e]=evts[e]||[]).push(f)},dispa
   ChatRoomPlayerIsAdmin:()=>true, ChatRoomMapViewIsWall:()=>false, Commands:[]};
 global.unsafeWindow=W; global.window=W; global.Blob=class{}; global.URL={createObjectURL(){}};
 const warns=[]; global.console={...console,log:()=>{},warn:(...a)=>warns.push(a.join(' '))};
-W.__FARMHAND_TEST__=true; eval(fs.readFileSync(path.join(__dirname,'../dist/farmhand-bot.user.js'),'utf8'));
+W.__FARMHAND_TEST__=true; eval(fs.readFileSync(path.join(__dirname,'../dist/farmhand-bot.user.js'),'utf8')); if (W.__cfg) W.__cfg.DRONE_VISIT_MIN=60;   // (a nugget's case open all hours here: routines batch 4's visitin' hours are tested in drones-dairy-bot)
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const out=(...a)=>process.stdout.write(a.join(' ')+'\n');
 let fails=0; const ok=(c,msg)=>{ out(msg+' -> '+(c?'true':'false')); if(!c) fails++; };

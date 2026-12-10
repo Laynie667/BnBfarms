@@ -33,7 +33,7 @@ const W={document:doc,addEventListener(e,f){(evts[e]=evts[e]||[]).push(f)},dispa
   ChatRoomPlayerIsAdmin:()=>true, ChatRoomMapViewIsWall:()=>false, Commands:[]};
 global.unsafeWindow=W; global.window=W; global.Blob=class{}; global.URL={createObjectURL(){}};
 const warns=[]; global.console={...console,log:()=>{},warn:(...a)=>warns.push(a.join(' '))};
-W.__FARMHAND_TEST__=true; eval(fs.readFileSync(path.join(__dirname,'../dist/farmhand-bot.user.js'),'utf8'));
+W.__FARMHAND_TEST__=true; eval(fs.readFileSync(path.join(__dirname,'../dist/farmhand-bot.user.js'),'utf8')); if (W.__cfg) W.__cfg.DRONE_VISIT_MIN=60;   // (a nugget's case open all hours here: routines batch 4's visitin' hours are tested in drones-dairy-bot)
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const out=(...a)=>process.stdout.write(a.join(' ')+'\n');
 let fails=0; const ok=(c,msg)=>{ out(msg+' -> '+(c?'true':'false')); if(!c) fails++; };
@@ -219,7 +219,7 @@ const beat=async(mn)=>{ const d=D().get(mn); if (d.job) d.job.next=0; await tick
   ok(Q().ddPick(br(),[910],Q().ddTargets(br(),Date.now()),'drones').t===810, 'Breeder\'s bonded mate first, though Sexy\'s nearer');
   // a fault owed by one, owed by both
   W.__trainOf(900,true).correct='gentle';
-  k=sent.length; Q().bondShareOwed(labby(),3,221397);
+  k=sent.length; Q().bondShareOwed(labby(),3,221397); await wait(300);   // (the tell goes through the send queue)
   ok(DP().dpOf(900).owed && DP().dpOf(900).owed.n===2 && /Your bonded mate Unit 05 faulted/.test(words(k,900)), 'Labby owes three: Breeder owes two for it, and is told');
   W.__trainOf(900,true).correct='off'; DP().dpOf(900).owed=null;
   Q().bondShareOwed(labby(),3,221397);

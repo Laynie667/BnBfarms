@@ -81,11 +81,15 @@
       if (!seenLately("milk", t)){ const f = milkDue(t); if (f > 0) jobs.push({ t, f, kind: "milk" }); }
       if (!seenLately("seed", t)){ const f = seedDue(t); if (f > 0) jobs.push({ t, f, kind: "seed" }); }
     }
+    try { jobs.push(...dairyChainJobs(d)); } catch(e){ warn("dairy chain:", e); }   // (the other drones on shift too: routines batch 4, 11n-drone-dairy.js)
     if (!jobs.length) return false;
     jobs.sort((a, b) => b.f - a.f);
-    const { t, kind } = jobs[0], b = spotBeside(t); if (!b) return false;
-    if (kind === "seed") return workBegin(d, { kind: "seed", t, n: workRand(WORK_BEATS) }, "seed.go", b, "to milk "+plainName(t)+"'s cock");
-    return workBegin(d, { kind: "milk", t, n: workRand(WORK_BEATS) }, "milk.go", b, "to milk "+plainName(t));
+    const { t, kind, tn, mate } = jobs[0], b = spotBeside(t); if (!b) return false;
+    const x = mate ? { tn, mate: true } : {};
+    const ok = kind === "seed" ? workBegin(d, Object.assign({ kind: "seed", t, n: workRand(WORK_BEATS) }, x), "seed.go", b, "to milk "+(tn || plainName(t))+"'s cock")
+      : workBegin(d, Object.assign({ kind: "milk", t, n: workRand(WORK_BEATS) }, x), "milk.go", b, "to milk "+(tn || plainName(t)));
+    if (ok && mate) try { dairyMilkedBegin(d, d.job); } catch(e){ warn("dairy chain:", e); }
+    return ok;
   }
   function selfMilkStart(d){
     if (seenLately("self", d.mn) || !(milkDue(d.mn, true) > 0)) return false;
@@ -219,6 +223,7 @@
         tell(t, "🧪 "+droneUnitName(d.unit)+" milked you dry, sugar, but it had no clean jar left: "+ml(got)+" went on the floor for the chore drones to muck out.");
       } else if (got >= 1){
         const k = bottleSeed(t, got, pent);
+        if (j.mate){ const jj = (L.jars || []).find(x => x.id === k), x = dronesNow().get(t); if (jj && x) jj.unit = x.unit; }   // (a drone's seed: its unit on the jar, for the nuggets' pump)
         workSay(d, "seed.done", { t: tn, m: ml(got), k });
         tell(t, "🧪 "+droneUnitName(d.unit)+" milked you dry, sugar: "+ml(got)+" bottled as jar #"+k+" on the farm's shelf.");
         audit(CFG.BOT_MEMBER, "DRONECOLLECT", t+" jar"+k+" "+Math.round(got));
@@ -297,15 +302,17 @@
   function workBeg(d){
     const now = Date.now();
     const free = !!(d.x && d.x.free);   // (any kind that picked free use, step 5: a nugget only once it's on display)
-    if (d.job || now < (d.begAt || 0) || (d.type !== "sex" && d.type !== "breeding" && !free) || (d.type === "nugget" && !d.cased)) return;
+    if (d.job || now < (d.begAt || 0) || (d.type !== "sex" && d.type !== "breeding" && !free) || (d.type === "nugget" && (!d.cased || !nuggetOpen(d)))) return;
+    // (a sex drone behind its quota begs harder, and oftener: routines batch 4, 11n-drone-dairy.js)
+    const behind = d.type === "sex" && quotaBehind(d, now), gap = behind ? DY.BEG_GAP_HARD_MIN : BEG_GAP_MIN;
     const p = posOf(d.mn); if (!p) return;
-    const near = roomFolk().filter(t => t !== d.mn && !onShiftDrone(t) && onMap(t) && droneDist(posOf(t), p) <= 3 && now - (workSeen().get("beg:" + d.mn + ":" + t) || 0) > BEG_GAP_MIN * 60000 &&
+    const near = roomFolk().filter(t => t !== d.mn && !onShiftDrone(t) && onMap(t) && droneDist(posOf(t), p) <= 3 && now - (workSeen().get("beg:" + d.mn + ":" + t) || 0) > gap * 60000 &&
       (d.type === "sex" || free || (rec(t) && makesSemen(t))));
     if (!near.length) return;
     const t = near[Math.floor(Math.random() * near.length)];
-    d.begAt = now + workRand(BEG_EVERY_MIN) * 60000;
+    d.begAt = now + workRand(behind ? DY.BEG_HARD_MIN : BEG_EVERY_MIN) * 60000;
     workSeen().set("beg:" + d.mn + ":" + t, now);
-    workSay(d, d.type === "sex" ? "use.offer" : free ? "free.offer" : "breed.beg", { t: plainName(t) });
+    workSay(d, behind ? "quota.beg" : d.type === "sex" ? "use.offer" : free ? "free.offer" : "breed.beg", { t: plainName(t), k: quotaWords(d) });
   }
   function workEnded(j){
     if (j && j.t && workTaken().get(j.t) !== undefined) workTaken().delete(j.t);
@@ -316,18 +323,20 @@
   // ?drone let milk|service|breed on|off
   function droneLetCmd(sender, args, R){
     const r = rec(sender); if (!r) return R("You need to be on the books for that, sugar. ?apply first!");
-    const what = ({ milk: "milk", milking: "milk", service: "service", serve: "service", sex: "service", use: "service", breed: "breed", breeding: "breed" })[String(args[0] || "").toLowerCase()];
+    const what = ({ milk: "milk", milking: "milk", service: "service", serve: "service", sex: "service", use: "service", breed: "breed", breeding: "breed", stud: "stud", studs: "stud", lead: "stud" })[String(args[0] || "").toLowerCase()];
     const on = /^(on|yes|true)$/i.test(args[1] || ""), off = /^(off|no|false)$/i.test(args[1] || "");
     const yn = (w) => droneLet(sender, w) ? "yes" : "no";
     if (!what || (!on && !off)) return R("🤖 What the drones may do to you without bein' asked:\n"+
       "  • milk you when you're over 40% full, teats or cock (a cock's load goes in a jar for the farm): "+yn("milk")+" (?drone let milk "+(droneLet(sender, "milk") ? "off" : "on")+")\n"+
       "  • come and service you when you're in heat or worked up: "+yn("service")+" (?drone let service "+(droneLet(sender, "service") ? "off" : "on")+")\n"+
       "  • breed you when you're in heat: "+yn("breed")+" (?drone let breed "+(droneLet(sender, "breed") ? "off" : "on")+")\n"+
+      "  • fetch you as a stud and lead you to stock in heat (and call you when one's in heat): "+yn("stud")+" (?drone let stud "+(droneLet(sender, "stud") ? "off" : "on")+")\n"+
       "  • and while you're on shift yourself, which drones may have you: "+droneUseOf(sender)+" (?drone let drones none|breeders|any)\n"+
       "Your limits and your own switches (milkable, breedable, Fertile) still decide. ?drone call brings a sex drone to you any time.");
-    r.droneLet = r.droneLet || {}; r.droneLet[what] = on; saveLedger();
+    r.droneLet = r.droneLet || {}; r.droneLet[what] = on; saveLedger(); syncCompanions(true);
     R("🤖 "+({ milk: "The milkin' drones "+(on ? "may milk you when you're over 40% full" : "will leave you to the stall"),
               service: "The sex drones "+(on ? "may come and see to you when you're in heat or worked up" : "won't come unless you call one (?drone call)"),
-              breed: "The breedin' drones "+(on ? "may breed you when you're in heat. Breedin' rights, Sire's Claim and your Fertile switch still decide" : "won't breed you unasked") })[what]+", sugar.");
+              breed: "The breedin' drones "+(on ? "may breed you when you're in heat. Breedin' rights, Sire's Claim and your Fertile switch still decide" : "won't breed you unasked"),
+              stud: "The breedin' drones "+(on ? "may fetch you and lead you to stock in heat that said the drones may breed them, and you'll be told when one's callin' for a stud" : "won't lead you to stock, or call you over") })[what]+", sugar.");
   }
   if (W.__FARMHAND_TEST__) Object.assign(W, { __work: { milkDue, seedDue, bottleSeed, milkStart, selfMilkStart, serveStart, breedStart, droneCall, droneLetCmd, sexHoles, workTaken, workSeen, workBeg, droneOpenToBreed } });

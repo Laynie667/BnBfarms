@@ -343,6 +343,8 @@
     const f = muckPick(d, false);
     if (f && Math.random() < 0.75) return muckStart(d, f);
     if (r) return restockStart(d, r);
+    const bt = bottlesPick(d);   // (the milk bottles from the stanchion to the shelf: routines batch 4, 11n-drone-dairy.js)
+    if (bt && Math.random() < 0.8) return bottlesStart(d, bt);
     const n = polishPick(d);
     if (n && Math.random() < 0.6) return polishStart(d, n);
     return false;

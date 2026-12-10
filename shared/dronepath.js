@@ -118,8 +118,11 @@ export function seedNewCore(core) {
 }
 // the three each of the chore drones and the trainers got on Dec 9 (routines batch 3), seeded the same way: at half what
 // the kind's older ones average, for a drone that's worked as that kind before
-export const OLD_KIND = { labour: ["fetch", "task"], pony: ["drill", "inspect", "correct", "pupil"], kennel: ["click", "reward", "correct", "pupil"] };
-export const NEW_KIND = { labour: ["furniture", "polish", "tidy"], pony: ["lead", "tack", "praise"], kennel: ["heel", "stay", "leash"] };
+// (and batch 4, Dec 10: the sex, breedin', milkin' and nugget drones' three each, seeded the same way)
+export const OLD_KIND = { labour: ["fetch", "task"], pony: ["drill", "inspect", "correct", "pupil"], kennel: ["click", "reward", "correct", "pupil"],
+  sex: ["open", "offer", "use"], breeding: ["mount", "present", "seed"], milking: ["udders", "letdown", "milk"], nugget: ["hold", "display", "fill"] };
+export const NEW_KIND = { labour: ["furniture", "polish", "tidy"], pony: ["lead", "tack", "praise"], kennel: ["heel", "stay", "leash"],
+  sex: ["thanks", "cleanup", "position"], breeding: ["holdit", "inheat", "thanksire"], milking: ["strip", "pump", "moo"], nugget: ["placard", "visitor", "full"] };
 export function seedNewKind(kind, own) {
   const o = own || {}, old = OLD_KIND[kind], add = NEW_KIND[kind];
   if (!old || !add) return false;
@@ -167,21 +170,38 @@ export const KIND_PROTOCOLS = {
   sex: [
     P("open", "Open", "present", /\b(open\w*|spreads?|parts?|mouth|lips|holes?)\b/i, "open: your mouth, your legs, whatever's asked for"),
     P("offer", "Offer", "say", /\b(use\w*|take|available|offer\w*|serve|service|holes?)\b/i, "offer yourself for use, in protocol", { need: /\bunit\b/i }),
+    // (Dec 10, routines batch 4: Thank the user, Clean up, Position)
+    P("thanks", "Thank the user", "say", /\b(thank\w*|grateful|gratitude)\b/i, "thank whoever used you, in protocol: \"This unit thanks you for its use.\"", { need: /\b(us(e|ed|ing)|fill\w*|load\w*|fuck\w*|serv\w*)\b/i, all: [/\bunit\b/i] }),
+    P("cleanup", "Clean up", "say", /\b(lick\w*|tongue\w*|swallow\w*|lap\w*|suck\w*|mouth\w*)\b/i, "clean up after a use: licked clean, said in an emote", { need: /\bclean\w*/i }),
+    P("position", "Position", "present", /\b(bend\w*|bent|over|kneel\w*|knelt|knees|presents?|spread\w*|arch\w*|rump|ass up)\b/i, "get in position: bent over or on your knees, the game's pose or said in an emote"),
     P("use", "Beg to be used", "say", /\b(use|fuck\w*|fill|take|breed)\b/i, "beg to be used", { need: BEG, beg: true }),
   ],
   breeding: [
     P("mount", "Mount", "say", /\b(mount\w*|climbs?|rides?|straddl\w*|breed\w*|hips)\b/i, "show how you mount for breedin'"),
     P("present", "Present", "present", /\b(present\w*|raises?|spreads?|tail|hips|rump|arch\w*)\b/i, "present yourself to be bred: said, or down on your knees"),
+    // (Dec 10, routines batch 4: Hold it in, In heat, Thank the sire)
+    P("holdit", "Hold it in", "still", null, "hold it in after a load: hips up, don't move and don't say a word for 15 seconds"),
+    P("inheat", "In heat", "say", /\bheat\b/i, "say how far along your heat is, in protocol: \"This unit is in heat, two hours in.\"", { need: /\b(\d+|one|two|three|four|five|six|hours?|halfway|half|peak\w*|early|late|start\w*|end\w*|first|last|percent|nearly|almost|over|done)\b/i, all: [/\bunit\b/i] }),
+    P("thanksire", "Thank the sire", "say", /\b(thank\w*|grateful|gratitude)\b/i, "thank the sire, in protocol: \"This unit thanks the sire for its seed.\"", { need: /\b(sire\w*|stud\w*|seed\w*|breed\w*|bred|load\w*|stallion|bull|cock)\b/i }),
     P("seed", "Beg for seed", "say", /\b(seed|breed\w*|fill|womb|cum|load|knock\w* up)\b/i, "beg for seed", { need: BEG, beg: true }),
   ],
   milking: [
     P("udders", "Present the udders", "present", /\b(udders?|teats?|chest|breasts?|tits?|present\w*|bares?)\b/i, "present your udders for the pump"),
     P("letdown", "Let down", "say", /\b(let ?down|milk\w*|drips?|leaks?|flows?|spray\w*|spurts?)\b/i, "let down your milk, on the word"),
+    // (Dec 10, routines batch 4: Strip, Hold for the pump, Moo. Moo is a moo or a low in an emote: animal speech turns its
+    // talk to moos anyway, so it comes by itself there)
+    P("strip", "Strip", "say", /\b(strip\w*|squeez\w*|works? out|wrings?|last drops?|by hand|thumbs?|fingers?)\b/i, "strip the udder: the last drops worked out by hand, said in an emote", { need: /\b(teats?|udders?|drops?|milk\w*|nipples?)\b/i }),
+    P("pump", "Hold for the pump", "still", null, "hold for the pump: don't move and don't say a word for 15 seconds"),
+    P("moo", "Moo", "say", /\b(m+o+o+\w*|lows?|lowing|lowed|bellow\w*)\b/i, "moo for the farm: a moo, or a low in an emote"),
     P("milk", "Ask to be milked", "say", /\b(milk\w*|udders?|pump\w*|full|ache\w*|drain\w*)\b/i, "ask to be milked", { need: BEG, beg: true }),
   ],
   nugget: [
     P("hold", "Hold pose", "still", null, "hold your pose in your display: don't move and don't say a word for 15 seconds"),
     P("display", "Display", "say", /\b(display\w*|shows?|on show|posed?|admire\w*|looks?|exhibit\w*|ornament)\b/i, "display yourself: say what you're for"),
+    // (Dec 10, routines batch 4: Placard, Thank the visitor, Stay full)
+    P("placard", "Placard", "say", /\b(placard|display\w*|stock|exhibit\w*|specimen|on show|breedin'?g?|nugget)\b/i, "recite your placard, in protocol: \"Unit 04. Breedin' stock. On display.\"", { need: /\bunit\b/i }),
+    P("visitor", "Thank the visitor", "say", /\b(thank\w*|grateful|gratitude)\b/i, "thank a visitor for lookin', in protocol: \"This unit thanks you for visiting.\"", { need: /\b(visit\w*|look\w*|view\w*|stopp\w*|coming|came|tap\w*|watch\w*)\b/i }),
+    P("full", "Stay full", "still", null, "stay full after a load: don't move and don't say a word for 15 seconds, not a drop spilled"),
     P("fill", "Beg to be filled", "say", /\b(fill\w*|pump\w*|seed|breed\w*|use|loads?)\b/i, "beg to be filled", { need: BEG, beg: true }),
   ],
 };

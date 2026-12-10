@@ -124,7 +124,7 @@
     if (jar){
       from = "jar"; stud = jar.stud; amt = jar.ml; word = plainName(stud);
       L.jars = L.jars.filter(j => j !== jar);
-      line = "case.jar"; vars = { t: word, k: jar.id };
+      line = "case.jar"; vars = { t: jar.unit ? droneUnitName(jar.unit) : word, k: jar.id };   // (a drone's seed, the dairy chain: its unit on the jar)
     } else {
       const pool = caseSires(mn); if (!pool.length) return null;
       // half the time a stranger, half one of the creatures (whichever its limits leave)
@@ -179,6 +179,7 @@
     if (g) lines.push("Carryin' "+(g.count > 1 ? g.count+" "+carryWord(mn) : "a "+carryWord(mn))+". "+dueWords(mn));
     if (eggs) lines.push("Carryin' a clutch of "+eggs+" eggs.");
     if (r && r.drone && r.drone.loads) lines.push("All told: "+r.drone.loads+" loads on display, "+ml(r.drone.ml || 0)+".");
+    try { lines.push(...placardBits(d, sender)); } catch(e){ warn("placard:", e); }   // the owner's words, visitin' hours, the taps (11n-drone-dairy.js)
     if (d.cased && charFor(sender) && sender !== mn) lines.push("?drone use "+droneUnitName(d.unit)+": walk up and use it yourself.");
     R(lines.join("\n"));
   }

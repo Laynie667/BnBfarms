@@ -5,15 +5,15 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.122.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.123.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.23.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.24.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.111.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.112.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,41 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.123.0 + Companion 0.112.0 + Conditioning 2.24.0: drone routines, batch 4: the sex drone's quota, bench and stall shifts, the breedin' drone's heat call, checkups and stud handlin', the milkin' drone's pump on the hour, bottles and yield board, the nugget's visitin' hours, taps and placard, and the dairy chain**
+  - **Twelve new protocols, three for each of these kinds.** Inspections ask for them, and an away drone's program answers them. Drones already on file start them at half what their kind's older ones average.
+    - Sex drone: Thank the user ("This unit thanks you for its use"), Clean up (licked clean), Position (bent over or on its knees).
+    - Breedin' drone: Hold it in (still for fifteen seconds), In heat (how far along, in protocol), Thank the sire.
+    - Milkin' drone: Strip (the last drops by hand), Hold for the pump (still), Moo (a moo, or a low in an emote; animal speech brings it by itself).
+    - Nugget: Placard (recites it), Thank the visitor, Stay full (still, not a drop spilled).
+    - At habit or better, a sex drone thanks whoever used it, or cleans up after, without bein' told, and a nugget thanks its visitors.
+  - **The sex drone's quota:** three uses a shift unless somebody says otherwise. Every use counts: `?drone use`, a service, the use bench, a glory stall.
+    - A proprietor or one of its keyholders sets it: `?drone quota <unit> <uses>`. A drone may raise its own, never lower one it was given.
+    - Behind (fifteen minutes a use), it begs harder and oftener, with its count.
+    - Clocked off short, it owes strokes for it, half a stroke a missed use, if its corrections are on. It and the keyholder are told.
+    - Its screen shows QUOTA 2/5.
+  - **The bench:** a sex drone that said `?bench on`, idle six minutes, goes over the farm's use bench for twenty, chalked like anybody. `?drone use` on it says to go `?use` it there.
+  - **A stall shift:** with the glory stalls add-on runnin' and its own `?glory on`, a sex drone takes a free stall for twenty minutes now and then.
+  - **The heat call:** a breedin' drone in heat, a good way in, is called out to the room once a heat. Breedin' drones with cocks go to it first, and studs who said `?drone let stud on` are told where it is.
+  - **The checkup:** every hour on shift a breedin' drone's belly is measured and logged (what it's holdin', what took). `?drone checkup [unit]`; BELLY on its screen.
+  - **The stud handler:** a breedin' drone between jobs fetches a stud who said `?drone let stud on` (new, off unless you switch it on) and leads them to stock in heat who said `?drone let breed on`. The stud breeds them through the farm's own breedin'.
+  - **The milkin' schedule:** every hour on the hour, a milkin' drone that makes milk goes to the stanchion and holds for the pump. Move, and the cups come off.
+    - Spot: `?spot set stanchion`, else its post.
+    - Ten minutes late, it leaks on the floor and begs, once an hour.
+  - **Bottlin':** every milkin' it does, the herd's, its own, the pump's, is bottled with its unit number on the label and left at the stanchion.
+    - A chore drone carries them to the dairy shelf (`?spot set shelf`).
+    - `?drone shelf` shows it; SHELF on its screen.
+  - **The yield board:** the week's milk bottled, milkin' drone against milkin' drone. `?drone yield`.
+  - **The dairy chain:** a milkin' drone milks the other drones on shift too, by their own "may milk me" and `?milkable seed` switches. The drone being milked holds still for it.
+    - A drone's seed goes in a jar with its unit number, and the nuggets' pump uses it like any jar.
+  - **Visitin' hours:** a nugget's case opens for the first half of every hour. Outside them it's glass only: lookin' and tappin', no usin', and the other drones leave it be too. The farm's pump keeps on regardless.
+    - A keyholder sets them: `?drone hours <unit> <minutes|always|never>`.
+  - **Tap the glass:** `?drone tap [unit]`, close enough to touch it, once a minute. It jolts, and the placard counts the taps.
+  - **The owner's placard:** a keyholder writes it, `?drone placard <unit> <words>` (`off` takes it down). `?drone look` reads it, with its hours and its taps.
+  - **The safeword:** `?safe` takes a drone off the bench or out of a stall at once, and a stud handler lets go of whoever said it.
+  - **Lines:** 316 new ones across 52 pools, six or more each, no repeats, all in drone voice.
+  - **Companion:**
+    - Settings › 🤖 What the drones may do to you: a "Lead me to stock in heat" switch.
+    - QUOTA, BELLY, SHELF, YIELD, TAPS and CASE OPEN / GLASS ONLY on a drone's bar; the new jobs on its screen.
 - **Bot 0.122.0 + Companion 0.111.0 + Conditioning 2.23.0: drone routines, batch 3: the chore drone's jobs (furniture, muckin' out, clothes back, jars, polish) and the trainers' (tack, timed laps, turnout, walkies, supper at the bowls, lock-up)** Laynie, Dec 9, to the list: "most of that looks great" (no roll call), then "start the next batch". Batch 4 (sex, breedin', milkin' and nugget routines, and the dairy chain) is next.
   - **Nine new protocols, three for each of these kinds.** Inspections ask for them, and an away drone's program answers them like the rest. Drones already on file start them at half what their kind's old protocols average.
     - Chore drone:

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.113.0
+// @version      0.113.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.113.0";
+  var VERSION = "0.113.1";
 
   // shared/species.js
   var WORDS = {
@@ -35571,11 +35571,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       console.warn("[Farmhand Companion] feelings:", e);
     }
   }
+  var mapWidth = () => Number(W24.ChatRoomMapViewSplitPosition) || 1e3;
+  var mapCentred = () => (Number((/R(\d+)/.exec(String(W24.GameVersion || "")) || [])[1]) || 0) >= 135;
   function drawMarkers() {
     try {
       const s = ctx4.panel.s;
       if (!s || !s.staff || !Array.isArray(s.herd) || !pref("noMarkers") || !mapOn() || typeof W24.DrawText !== "function") return;
       const R2 = W24.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R2 * 2 + 1), me7 = W24.Player.MapData.Pos;
+      const MW = mapWidth(), left2 = mapCentred() ? (MW - tile) / 2 : R2 * tile;
       for (const x of s.herd) {
         const C2 = (W24.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
         if (!C2 || !C2.MapData || !C2.MapData.Pos || !W24.ChatRoomMapViewCharacterIsVisible(C2)) continue;
@@ -35586,8 +35589,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (x.denied) tags.push(["X", "#c9a35b"]);
         if (x.pull != null && x.pull >= 60) tags.push(["T", "#b58ad9"]);
         if (!tags.length) continue;
-        const sx = (C2.MapData.Pos.X - me7.X + R2) * tile, sy = (C2.MapData.Pos.Y - me7.Y) * tile + R2 * tile;
-        if (sx < 0 || sy < 0 || sx > 1e3 || sy > 1e3) continue;
+        const sx = (C2.MapData.Pos.X - me7.X) * tile + left2, sy = (C2.MapData.Pos.Y - me7.Y) * tile + R2 * tile;
+        if (sx < 0 || sy < 0 || sx > MW || sy > 1e3) continue;
         tags.forEach(([t, col], i) => W24.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
       }
     } catch (e) {
@@ -42914,7 +42917,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   };
   function pickClick() {
-    if (!st2.pick || window.MouseX > 1e3) return false;
+    if (!st2.pick || window.MouseX > mapWidth()) return false;
     if (window.MouseX >= 790 && window.MouseY >= 860) return false;
     const tile = window.ChatRoomMapViewPixelToTileCoordinates(window.MouseX, window.MouseY);
     if (!tile) return true;

@@ -311,7 +311,14 @@ export function midwifeTick() {
   const m = M(), now = Date.now();
   for (const [k, b] of Object.entries(m.born)) if (now - b.at > 2 * AFTER_MIN * 60000) delete m.born[k];
   for (const [k, at] of Object.entries(m.helpAt)) if (now - at > 3600000) delete m.helpAt[k];
-  for (const mn of Object.keys(m.labour)) { const p = api.prod(Number(mn)); if (!p || (!p.labour && !p.preg)) delete m.labour[mn]; }
+  // (Dec 19: the farm clears the belly the moment the calf comes but tells us 1.5 s later, so a tick in that gap wiped
+  // the helps before the birth could pay them out. Now a record waits 10 minutes after the last sign of labour.)
+  for (const [mn, rec] of Object.entries(m.labour)) {
+    const p = api.prod(Number(mn));
+    if (p && (p.labour || p.preg)) { rec.seen = now; continue; }
+    if (!rec.seen) { rec.seen = now; continue; }
+    if (now - rec.seen > 10 * 60000) delete m.labour[mn];
+  }
 }
 
 // ── the Expectin' card, for staff and trusted midwives ─────

@@ -1,19 +1,19 @@
 # What to install (current versions)
 
-Updated 2026-12-10. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-19. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.124.1** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.124.2** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
-| Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.0** |
+| Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.25.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.113.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.113.1** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,22 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.124.2 + Companion 0.113.1 + Breeding 1.4.1: checked against the game's R135, the map tags follow the centred map, and ?safe clears an ECHS trance right down**
+  - Laynie, Dec 19: "there was a update to BC so need to check to make sure everything is working and functional". R135 went live Dec 17. The alpha was checked Dec 2; this is everythin' that changed after it.
+  - **Every game function the farm hooks or calls** was compared, alpha against the final (about a thousand names). Nothin' the farm uses was taken out.
+  - **Worn items got stricter.** Settin' someone's whole outfit now goes through the game's own sortin': one item a slot, only items the game knows, the body put back if it's missin'. Only the farm's ink writes outfits that way, and it was tried for real in the studio on R135. It goes on, it's seen by others with its size and words kept, it stays on when you're stripped naked or change from the wardrobe, and it draws.
+  - **The map now sits in the middle of its pane**, and the pane drags 500 to 1500 wide. The staff tags over the herd (M, H, B, X, T) worked out where a cow stands the old way, so on a widened map they landed beside her. Now they follow the game, checked against the game's own maths at every width. Pickin' a spot on the map works out to the pane's real edge too.
+  - **ECHS 1.66** (and stable 1.56.9) still takes every message the farm sends, with the same depths. It has a new hypnotist's safeword, and ?safe now sends that first: the trance, every effect (the lastin' ones too) and anythin' the session put on them, all gone, even with their own ECHS safeword switched off. An older ECHS still gets the plain wake right behind it. Other wakes (?hypno off, a session left idle) stay plain wakes.
+  - **LSCG's hotfix** checks the suggestions another player puts in more strictly. The farm's planted triggers already pass it, and the farm can still change and take out its own.
+  - **No change needed:**
+    - The Dispensary's arousal, nipple and toy hooks.
+    - The bot's logins and hitchin' posts.
+    - The visor and the bot's screen.
+    - The 57 new items (hair, the Raven outfit, puppeteer strings, the CT50 mask, face paints): the farm goes by what an item does.
+    - Echo's R135 update (it renamed nothin' the farm's outfits use).
+    - BCX's update.
+  - Your drawn body's saved fits rebuild once, in the background, for the new game version.
+  - **Midwives lost their due now and then (Breeding).** The farm clears the belly the moment the calf comes and tells the breedin' add-on a breath later. If the add-on's tidy-up landed in that breath, it threw out the labour record first: the midwife got 2 points instead of 2 plus one for each help, and the mother missed her ribbon for a smooth birthin'. It happened about one birth in ten in the tests. Now a record waits 10 minutes after the last sign of labour before it's tidied.
 - **Bot 0.124.1: the bot tab no longer sits as the "spare" when it's the only game tab**
   - Laynie: "im only running one tab, but it says its the spare?" The bot script runs on every page of the game's sites. Another page there (the site's front page, the forum, a frame, a window in another Opera GX workspace or the sidebar) could hold the farm office with no game in it, and the real tab stood by as the spare with the farm shut.
   - Now only a page with the game in it holds the office, and the script stays out of frames.

@@ -38,7 +38,7 @@ import { hardPrefsOf, setHardPrefsOn } from "./hardlock.js";
 import { initSettings } from "./settings.js";
 import { nurseryWear, nurseryOff, nurseryWorn, nurseryChange, nurseryPowderTick, nurseryStatsNow } from "./nursery.js";
 import { trophyNews, trophyNext, trophyAnswered, trophyWear, trophyOff, trophyWorn } from "./trophies.js";
-import { initCues, cueOff, lead, face, sound, trance, drawMarkers, arouse, vibe, initBody, reinsState } from "./cues.js";
+import { initCues, cueOff, lead, face, sound, trance, drawMarkers, arouse, vibe, initBody, reinsState, mapWidth } from "./cues.js";
 import { LS, onAccount, initAcct } from "./acct.js";   // each account its own (Nov 24)
 import { initTrance, onHypno, tranceHello, tranceVoice, bellHeard } from "./trance.js";   // the farm's trance (Nov 25)
 import { initVisor, onVisorMsg } from "./visor.js";   // the farm's visor (Nov 25)
@@ -642,7 +642,7 @@ const api = {
 
 // a map click while pickin': grab the tile, don't move the player
 function pickClick() {
-  if (!st.pick || window.MouseX > 1000) return false;                 // the right side is chat and buttons
+  if (!st.pick || window.MouseX > mapWidth()) return false;           // the right side is chat and buttons (the map's pane drags 500-1500 wide)
   if (window.MouseX >= 790 && window.MouseY >= 860) return false;       // the game's move arrows
   const tile = window.ChatRoomMapViewPixelToTileCoordinates(window.MouseX, window.MouseY);
   if (!tile) return true;                                               // off the edge: swallow it, keep pickin'

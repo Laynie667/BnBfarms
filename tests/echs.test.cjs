@@ -104,6 +104,8 @@ const near=(mn)=>{ const a=chars[0].MapData.Pos, b=chars.find(c=>c.MemberNumber=
   // ── the safeword ──
   n=sent.length; await say(500,'?safe',1500);
   ok(hyp(n,500).some(m=>m.type==='session-wake'), '?safe wakes them in ECHS too');
+  { const h=hyp(n,500), sw=h.findIndex(m=>m.type==='session-safeword'), wk=h.findIndex(m=>m.type==='session-wake');
+    ok(sw===0 && wk>sw, '...with ECHS\'s hypnotist safeword before any wake (every effect and the session\'s restraints gone), the plain wake right behind for an older ECHS'); }
   echs(500,{phase:'Idle'}); await wait(300);
   // ── they come up on their own (their /echs safeword): the farm's session stops too ──
   W.__st().echs.delete(500); P(500).echs.askedAt=0; P(500).quietUntil=0;
@@ -145,6 +147,7 @@ const near=(mn)=>{ const a=chars[0].MapData.Pos, b=chars.find(c=>c.MemberNumber=
   E58.set(600,{phase:'Hypnotized',at:Date.now(),by:260239,underAt:Date.now()-6*60000});
   n=sent.length; W.__echsLeftUnder(); await wait(600);
   ok(hyp(n,600).some(m=>m.type==='session-wake'), 'under with the farm girl five minutes and nothin\' runnin\': woken');
+  ok(!hyp(n,600).some(m=>m.type==='session-safeword'), '...a plain wake, not the safeword (what ECHS keeps past a trance stays)');
   E58.get(600).wakeSent=Date.now()-3*60000; n=sent.length; W.__echsLeftUnder(); await wait(600);
   ok(hyp(n,600).some(m=>m.type==='session-wake'), '...a wake that went out while they were gone goes again once they\'re back and still under');
   E58.set(600,{phase:'Hypnotized',at:Date.now(),by:260239,underAt:Date.now()-20*60000,taken:'conditioning',nhl:true});

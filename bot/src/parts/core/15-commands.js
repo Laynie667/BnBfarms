@@ -1221,6 +1221,10 @@
 
       /* ── SAFETY ── */
       case "safe": case "safeword": case "red": {
+        // first of all, a trance I'm runnin' in their ECHS, and every effect it left with them (ECHS's hypnotist safeword).
+        // First, because anythin' else that wakes them (an add-on, below) ends the session, and then the safeword has
+        // nothin' to clear and the lastin' effects stay on.
+        try { echsWake(sender, true, true); } catch(e){ warn("safeword echs:", e); }
         try { unbench(sender, "safe"); } catch(e){ warn("safeword bench:", e); }   // off the use bench before anything else
         try { trapStop(sender); } catch(e){ warn("safeword trap:", e); }           // a trap lets go mid-scene, and they all stay quiet for an hour
         try { parasiteOff(sender, "safe"); } catch(e){ warn("safeword parasite:", e); }
@@ -1238,7 +1242,6 @@
         notifyStaff("🔴 SAFEWORD from "+plainName(sender)+" ("+sender+"). Please go to them now.", false);
         audit(sender,"SAFEWORD",channel);
         addonsEmit("safe", sender);
-        try { echsWake(sender, true); } catch(e){ warn("safeword echs:", e); }   // a trance I'm runnin' ends too
         { const r1 = rec(sender); if (r1){ r1.roamSafeUntil = Date.now() + CFG.ROAM_SAFE_MIN*60000; saveLedger(); } }   // and nobody fetches them home for a while (10uk-roam.js)
         stopScene(sender);            // a milkin', breedin' or edgin' scene stops mid-beat   // add-ons stop anything they're doin' to this person (scenes, sessions…)
         dropLeashes(sender); state.tours.delete(sender);

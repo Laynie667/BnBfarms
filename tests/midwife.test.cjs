@@ -127,11 +127,14 @@ const cmd=async(mn,text,ms)=>{ const k=sent.length; handlers.AccountBeep({Member
   ok(!P(500).labour.stuck && /farm girl/.test(said(k)), 'after 10 minutes the farm girl turns it herself');
   // the birth
   const pts0=L().staffScore['221397'].pts, rib0=(L().people[500].ribbons||0);
-  P(500).labour.until=Date.now()-1; k=sent.length; W.__pt(); await drain(3000);
+  P(500).labour.until=Date.now()-1; k=sent.length; W.__pt();
+  W.__addons('tick');   // (Dec 19) the add-on's tidy-up landin' in the gap before it hears of the birth: the helps must survive it
+  await drain(3000);
   ok(!P(500).preg && P(500).offspring.litters===1, 'the calf comes');
   ok(L().staffScore['221397'].pts===pts0+2+1, 'the midwife: 2 points, and one for each help ('+(L().staffScore['221397'].pts-pts0)+')');
   ok(beepsTo(k,500).length>=0 && (L().people[500].ribbons||0)>rib0, 'two helps or more: a ribbon for a smooth birthin\'');
   ok(L().mods.breeding.mw.born['500'] && L().mods.breeding.mw.born['500'].midwife===221397, 'the birth remembers its midwife');
+  ok(!L().mods.breeding.mw.labour['500'], '...and the labour record is gone once it\'s paid out');
   // aftercare
   const fr0=P(500).freshUntil; L().mods.breeding.mw.helpAt={};
   k=await cmd(221397,'midwife Moo');

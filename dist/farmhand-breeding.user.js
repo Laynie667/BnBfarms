@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Breeding
 // @namespace    bnbfarm
-// @version      1.4.0
+// @version      1.4.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-breeding.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-breeding.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -1128,9 +1128,17 @@
     const m = M(), now = Date.now();
     for (const [k, b] of Object.entries(m.born)) if (now - b.at > 2 * AFTER_MIN * 6e4) delete m.born[k];
     for (const [k, at] of Object.entries(m.helpAt)) if (now - at > 36e5) delete m.helpAt[k];
-    for (const mn of Object.keys(m.labour)) {
+    for (const [mn, rec] of Object.entries(m.labour)) {
       const p = api2.prod(Number(mn));
-      if (!p || !p.labour && !p.preg) delete m.labour[mn];
+      if (p && (p.labour || p.preg)) {
+        rec.seen = now;
+        continue;
+      }
+      if (!rec.seen) {
+        rec.seen = now;
+        continue;
+      }
+      if (now - rec.seen > 10 * 6e4) delete m.labour[mn];
     }
   }
   function ago(t) {
@@ -1511,7 +1519,7 @@
   connect({
     name: "breeding",
     label: "Breeding",
-    version: "1.4.0",
+    version: "1.4.1",
     // (its addon.json's, put in by the build)
     guide: "Pregnancy now has stages (early, showin', heavy, nestin') with a belly size 1\u20135, cravings, and kicks nearby people can see. Breedin' season is the 15th\u201321st of each month: ?season on to come into heat for it (studs fill faster and get pent up sooner). Every breedin' goes in the stud book, read out each night from 9 pm; the most-bred is crowned on the last night (10 ribbons, 5 for the busiest stud). ?season book shows it. Staff: ?book <stud> <who>, ?book, ?book done <#>." + MIDWIFE_GUIDE + PAIRS_GUIDE,
     setup(a) {

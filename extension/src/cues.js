@@ -275,11 +275,17 @@ function feelTick() {
 }
 
 // ── staff map markers ──────────────────────────────────────
+// how wide the map's pane is (the game lets you drag it), and whether the game centres the map in it (R135 on)
+export const mapWidth = () => Number(W.ChatRoomMapViewSplitPosition) || 1000;
+export const mapCentred = () => (Number((/R(\d+)/.exec(String(W.GameVersion || "")) || [])[1]) || 0) >= 135;
 export function drawMarkers() {
   try {
     const s = ctx.panel.s;
     if (!s || !s.staff || !Array.isArray(s.herd) || !pref("noMarkers") || !mapOn() || typeof W.DrawText !== "function") return;
     const R = W.ChatRoomMapViewPerceptionRange || 6, tile = 1000 / (R * 2 + 1), me = W.Player.MapData.Pos;
+    // R135 (Dec 17): the map sits centred in its own pane, and that pane drags 500 to 1500 wide. Before, the grid
+    // started from the left whatever the width, so a tag on a widened map landed off its cow.
+    const MW = mapWidth(), left = mapCentred() ? (MW - tile) / 2 : R * tile;
     for (const x of s.herd) {
       const C = (W.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
       if (!C || !C.MapData || !C.MapData.Pos || !W.ChatRoomMapViewCharacterIsVisible(C)) continue;
@@ -290,8 +296,8 @@ export function drawMarkers() {
       if (x.denied) tags.push(["X", "#c9a35b"]);
       if (x.pull != null && x.pull >= 60) tags.push(["T", "#b58ad9"]);   // the farm's pull, close to takin' them under (Conditioning)
       if (!tags.length) continue;
-      const sx = (C.MapData.Pos.X - me.X + R) * tile, sy = (C.MapData.Pos.Y - me.Y) * tile + R * tile;
-      if (sx < 0 || sy < 0 || sx > 1000 || sy > 1000) continue;
+      const sx = (C.MapData.Pos.X - me.X) * tile + left, sy = (C.MapData.Pos.Y - me.Y) * tile + R * tile;
+      if (sx < 0 || sy < 0 || sx > MW || sy > 1000) continue;
       tags.forEach(([t, col], i) => W.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
     }
   } catch (e) { /* never break the game's drawing */ }

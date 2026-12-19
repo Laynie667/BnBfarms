@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.124.1
+// @version      0.124.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8972,8 +8972,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.124.1";
-  var COMPANION_VERSION = "0.113.0";
+  var VERSION = "0.124.2";
+  var COMPANION_VERSION = "0.113.1";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -30963,11 +30963,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }, CFG.ECHS_ANSWER_S * 1e3);
       return "";
     }
-    function echsWake(mn, quiet) {
+    function echsWake(mn, quiet, safe) {
       const v = echsOf(mn);
       if (!v) return false;
       if (!quiet && v.phase === "Hypnotized") echsSay(mn, "Wake up now, sugar. Come back up, slow and easy. Wake up.");
       v.wakeSent = Date.now();
+      if (safe) echsSend(mn, { type: "session-safeword" });
       echsSend(mn, { type: "session-wake" });
       return true;
     }
@@ -83689,6 +83690,11 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
         case "safeword":
         case "red": {
           try {
+            echsWake(sender, true, true);
+          } catch (e) {
+            warn("safeword echs:", e);
+          }
+          try {
             unbench(sender, "safe");
           } catch (e) {
             warn("safeword bench:", e);
@@ -83753,11 +83759,6 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
           notifyStaff("\u{1F534} SAFEWORD from " + plainName(sender) + " (" + sender + "). Please go to them now.", false);
           audit(sender, "SAFEWORD", channel);
           addonsEmit("safe", sender);
-          try {
-            echsWake(sender, true);
-          } catch (e) {
-            warn("safeword echs:", e);
-          }
           {
             const r1 = rec(sender);
             if (r1) {

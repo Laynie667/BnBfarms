@@ -143,10 +143,14 @@
     }, CFG.ECHS_ANSWER_S * 1000);
     return "";
   }
-  function echsWake(mn, quiet){
+  // safe: their safeword. ECHS 1.51 on (Dec 2026) takes a hypnotist's safeword ("session-safeword"): the trance, every
+  // effect (the lastin' ones too) and any restraint the session put on, all gone, even with their own ECHS safeword
+  // switched off. An older ECHS doesn't know it, so the plain wake goes right behind it (to a new one it's a no-op).
+  function echsWake(mn, quiet, safe){
     const v = echsOf(mn); if (!v) return false;
     if (!quiet && v.phase === "Hypnotized") echsSay(mn, "Wake up now, sugar. Come back up, slow and easy. Wake up.");
     v.wakeSent = Date.now();
+    if (safe) echsSend(mn, { type: "session-safeword" });
     echsSend(mn, { type: "session-wake" });
     return true;
   }

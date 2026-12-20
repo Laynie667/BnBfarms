@@ -15,6 +15,11 @@
      days       a fit not used in this long is thrown away
    Plus what the engine has learned about the pieces somebody wears, by whose body it is: learnedFor(id), saveLearned(id, o).
    Nothin' here ever stops the drawing: a browser without the space, a full disk, a private window, it just doesn't save.
+   IN THE BC CLIENT (Dec 20, Laynie: "drawing out of the game page"): the client keeps the fits instead, once for every
+   account on the computer (its fitstore.js, through window.__bccAgent.fits). Three accounts in one room used to fit the
+   very same characters three times; now what one fits, the others find, even while they're all open (the client says
+   when another account kept some, and they're brought in). A fit's name never holds who wears it. What's learned about
+   somebody's pieces stays in each account's own space, as before. Anywhere else, nothin' changes.
 */
 (() => {
 "use strict";
@@ -28,42 +33,84 @@ const req = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r
 const done = (tx) => new Promise((ok, no) => { tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); tx.onabort = () => no(tx.error); });
 
 window.FarmFitStore = function (opts) {
-  const o = Object.assign({ stamp: "", maxMB: 160, preloadMB: 48, days: 21 }, opts || {});
+  const o = Object.assign({ stamp: "", maxMB: 160, preloadMB: 48, pullMB: 16, days: 21 }, opts || {});
   const S = { db: null, ready: false, off: false, mem: new Map(), learned: new Map(), queue: [], busy: false, bytes: 0, count: 0,
-    taken: 0, kept: 0, waiting: [], touched: new Set(), why: "" };
+    taken: 0, kept: 0, waiting: [], touched: new Set(), why: "", seen: 0, pulled: 0 };
+  // the client's shared store, when it's there (BC Client)
+  const C = (() => { try { const f = window.__bccAgent && window.__bccAgent.fits; return f && f.version === 1 && typeof f.list === "function" ? f : null; } catch (e) { return null; } })();
   const offWith = (why) => { S.off = true; S.why = String(why && (why.name && why.name !== "Error" ? why.name : why.message) || why || "off").slice(0, 80); S.queue.length = 0; };
   const whenReady = (f) => { if (S.ready) { try { f(); } catch (e) { /* theirs */ } } else S.waiting.push(f); };
   const nowReady = () => { S.ready = true; for (const f of S.waiting.splice(0)) { try { f(); } catch (e) { /* theirs */ } } };
 
   // ── opening it, and bringing the most recent fits in ──
+  // (newest first, up to a budget of memory; a fit that won't open is handed back to be thrown away)
+  async function bring(recs, budgetMB, blobOf, bad) {
+    let open2 = 0;
+    for (const r of recs) {
+      if (S.mem.has(r.h)) continue;
+      if (r.f) { S.mem.set(r.h, { k: r.k, f: true, born: Date.now() }); continue; }
+      if (open2 + ((r.w || 0) * (r.ht || 0) * 4) > budgetMB * 1e6) continue;
+      try {
+        const blob = await blobOf(r); if (!blob) continue;
+        const bmp = await createImageBitmap(blob); open2 += bmp.width * bmp.height * 4;
+        S.mem.set(r.h, { k: r.k, bmp, tx: r.tx, ty: r.ty, mx: r.mx, my: r.my, ww: r.ww, wh: r.wh, born: Date.now() });
+      } catch (e) { if (bad) bad(r); }
+    }
+  }
+  const fromClient = (r) => C.get(o.stamp, r.h).then((g) => (g && g.png ? new Blob([g.png], { type: "image/png" }) : null));
   (async () => {
     try {
-      const idb = window.indexedDB; if (!idb) throw new Error("no saved space in this browser");
-      const open = idb.open(DB_NAME, DB_VER);
-      open.onupgradeneeded = () => { const db = open.result;
-        if (!db.objectStoreNames.contains("fits")) db.createObjectStore("fits", { keyPath: "h" }).createIndex("at", "at");
-        if (!db.objectStoreNames.contains("learned")) db.createObjectStore("learned", { keyPath: "id" }); };
-      S.db = await req(open);
-      S.db.onversionchange = () => { try { S.db.close(); } catch (e) { /* fine */ } offWith("closed"); };
-      const tx = S.db.transaction(["fits", "learned"], "readonly"), all = await req(tx.objectStore("fits").getAll()), lr = await req(tx.objectStore("learned").getAll());
-      const cut = Date.now() - o.days * 86400000, stale = [], fresh = [];
-      for (const r of all) (r && r.stamp === o.stamp && r.at > cut ? fresh : stale).push(r);
-      for (const r of lr) if (r && r.stamp === o.stamp && r.o) S.learned.set(r.id, r.o);
-      fresh.sort((a, b) => b.at - a.at);
-      let open2 = 0;
-      for (const r of fresh) {
-        S.count++; S.bytes += r.bytes || 0;
-        if (r.f) { S.mem.set(r.h, { k: r.k, f: true }); continue; }
-        if (!r.blob || open2 + (r.w * r.ht * 4) > o.preloadMB * 1e6) continue;
-        try { const bmp = await createImageBitmap(r.blob); open2 += bmp.width * bmp.height * 4; S.mem.set(r.h, { k: r.k, bmp, tx: r.tx, ty: r.ty, mx: r.mx, my: r.my, ww: r.ww, wh: r.wh }); }
-        catch (e) { stale.push(r); }   // (one that won't open: gone)
+      const idb = window.indexedDB; if (!idb && !C) throw new Error("no saved space in this browser");
+      let all = [], lr = [];
+      if (idb) {
+        try {
+          const open = idb.open(DB_NAME, DB_VER);
+          open.onupgradeneeded = () => { const db = open.result;
+            if (!db.objectStoreNames.contains("fits")) db.createObjectStore("fits", { keyPath: "h" }).createIndex("at", "at");
+            if (!db.objectStoreNames.contains("learned")) db.createObjectStore("learned", { keyPath: "id" }); };
+          S.db = await req(open);
+          S.db.onversionchange = () => { try { S.db.close(); } catch (e) { /* fine */ } offWith("closed"); };
+          const tx = S.db.transaction(["fits", "learned"], "readonly");
+          if (!C) all = await req(tx.objectStore("fits").getAll());
+          lr = await req(tx.objectStore("learned").getAll());
+        } catch (e) { if (!C) throw e; S.db = null; }   // (in the client, the fits don't need it)
       }
-      if (stale.length) { const wt = S.db.transaction("fits", "readwrite"), st = wt.objectStore("fits"); for (const r of stale) st.delete(r.h); await done(wt).catch(() => {}); }
-      // what wasn't asked for in the first ten minutes goes back to disk only (it's memory)
-      setTimeout(() => { for (const [h, e] of S.mem) if (e.bmp) { try { e.bmp.close(); } catch (er) { /* fine */ } S.mem.delete(h); } }, 600000);
+      for (const r of lr) if (r && r.stamp === o.stamp && r.o) S.learned.set(r.id, r.o);
+      if (C) {
+        const list = await C.list(o.stamp, 0);
+        for (const r of list) { S.count++; S.bytes += r.bytes || 0; S.seen = Math.max(S.seen, r.put || 0); }
+        await bring(list, o.preloadMB, fromClient);
+        C.onNew((stamp) => { if (stamp === o.stamp) pullSoon(); });
+        // (an account's own old copies, from before the client kept them: no longer needed)
+        if (S.db) { try { const wt = S.db.transaction("fits", "readwrite"); wt.objectStore("fits").clear(); await done(wt); } catch (e) { /* fine */ } }
+      } else {
+        const cut = Date.now() - o.days * 86400000, stale = [], fresh = [];
+        for (const r of all) (r && r.stamp === o.stamp && r.at > cut ? fresh : stale).push(r);
+        fresh.sort((a, b) => b.at - a.at);
+        for (const r of fresh) { S.count++; S.bytes += r.bytes || 0; }
+        await bring(fresh, o.preloadMB, (r) => r.blob || null, (r) => stale.push(r));   // (one that won't open: gone)
+        if (stale.length) { const wt = S.db.transaction("fits", "readwrite"), st = wt.objectStore("fits"); for (const r of stale) st.delete(r.h); await done(wt).catch(() => {}); }
+      }
+      // what wasn't asked for within ten minutes of coming in goes back to disk only (it's memory)
+      setInterval(() => { const cut = Date.now() - 600000; for (const [h, e] of S.mem) if (e.bmp && e.born < cut) { try { e.bmp.close(); } catch (er) { /* fine */ } S.mem.delete(h); } }, 120000);
       nowReady();
     } catch (e) { offWith(e); nowReady(); }
   })();
+  // another account kept some fits (the client said so): bring the new ones in, a little at a time
+  let pullT = null;
+  function pullSoon() {
+    if (pullT || S.off || !C) return;
+    pullT = setTimeout(async () => {
+      pullT = null;
+      try {
+        const list = await C.list(o.stamp, S.seen);
+        for (const r of list) { S.seen = Math.max(S.seen, r.put || 0); if (!S.mem.has(r.h)) { S.count++; S.bytes += r.bytes || 0; } }
+        const before = S.mem.size;
+        await bring(list, o.pullMB, fromClient);
+        S.pulled += S.mem.size - before;
+      } catch (e) { /* next time */ }
+    }, 1500);
+  }
 
   // ── a fit, if it's saved ──
   function take(k) {
@@ -84,7 +131,8 @@ window.FarmFitStore = function (opts) {
   async function next() {
     try {
       while (S.queue.length && !S.off) {
-        if (!S.db) { if (!S.ready) { await new Promise((r) => whenReady(r)); continue; } break; }
+        if (!S.db && !C) { if (!S.ready) { await new Promise((r) => whenReady(r)); continue; } break; }
+        if (C && !S.ready) { await new Promise((r) => whenReady(r)); continue; }
         const [k, cv, w] = S.queue.shift(), h = hashKey(k), at = Date.now();
         let rec;
         if (cv === false) rec = { h, k, stamp: o.stamp, at, f: true, bytes: 0 };
@@ -92,6 +140,15 @@ window.FarmFitStore = function (opts) {
           const blob = await new Promise((ok) => { try { cv.toBlob((b) => ok(b), "image/png"); } catch (e) { ok(null); } });   // (a picture from a site that didn't give leave to read it can't be saved: fine)
           if (!blob) continue;
           rec = { h, k, stamp: o.stamp, at, f: false, tx: w.tx || 0, ty: w.ty || 0, mx: w.mx, my: w.my, ww: w.ww || cv.width, wh: w.wh || cv.height, w: cv.width, ht: cv.height, bytes: blob.size, blob };
+        }
+        if (C) {
+          const png = rec.blob ? new Uint8Array(await rec.blob.arrayBuffer()) : null;
+          delete rec.blob; delete rec.stamp;
+          if (!(await C.put(o.stamp, rec, png))) continue;
+          S.seen = Math.max(S.seen, at);
+          S.kept++; S.count++; S.bytes += rec.bytes;
+          await new Promise((r) => idle(r));
+          continue;
         }
         const tx = S.db.transaction("fits", "readwrite"); tx.objectStore("fits").put(rec); await done(tx);
         S.kept++; S.count++; S.bytes += rec.bytes;
@@ -110,7 +167,7 @@ window.FarmFitStore = function (opts) {
   }
   // the ones used again: marked used now, so they're the last to go
   let touchT = null;
-  function touchSoon() { if (touchT || S.off) return; touchT = setTimeout(async () => { touchT = null; const hs = [...S.touched]; S.touched.clear(); if (!S.db || !hs.length) return;
+  function touchSoon() { if (touchT || S.off) return; touchT = setTimeout(async () => { touchT = null; const hs = [...S.touched]; S.touched.clear(); if (C && hs.length) { try { await C.touch(o.stamp, hs); } catch (e) { /* fine */ } return; } if (!S.db || !hs.length) return;
     try { const tx = S.db.transaction("fits", "readwrite"), st = tx.objectStore("fits"); for (const h of hs) { const g = st.get(h); g.onsuccess = () => { const r = g.result; if (r) { r.at = Date.now(); st.put(r); } }; } await done(tx); } catch (e) { /* fine */ } }, 30000); }
 
   // ── what's been learned about somebody's pieces ──
@@ -121,10 +178,12 @@ window.FarmFitStore = function (opts) {
     try { const tx = S.db.transaction("learned", "readwrite"); tx.objectStore("learned").put({ id: String(id), stamp: o.stamp, at: Date.now(), o: obj }); await done(tx); } catch (e) { if (e && e.name === "QuotaExceededError") offWith(e); }
   }
   // ── for /farmmem, and for startin' over ──
-  const stats = () => ({ on: !S.off && !!S.db, ready: S.ready, why: S.why, count: S.count, mb: Math.round(S.bytes / 1e5) / 10, open: S.mem.size, taken: S.taken, kept: S.kept, waiting: S.queue.length });
+  const stats = () => ({ on: !S.off && (!!S.db || !!C), ready: S.ready, why: S.why, count: S.count, mb: Math.round(S.bytes / 1e5) / 10, open: S.mem.size, taken: S.taken, kept: S.kept, waiting: S.queue.length,
+    shared: !!C, pulled: S.pulled });
   async function clear() {
     for (const e of S.mem.values()) if (e.bmp) { try { e.bmp.close(); } catch (er) { /* fine */ } }
     S.mem.clear(); S.learned.clear(); S.queue.length = 0; S.bytes = 0; S.count = 0;
+    if (C) { try { await C.clear(o.stamp); } catch (e) { /* fine */ } }
     if (!S.db) return;
     try { const tx = S.db.transaction(["fits", "learned"], "readwrite"); tx.objectStore("fits").clear(); tx.objectStore("learned").clear(); await done(tx); } catch (e) { /* fine */ }
   }

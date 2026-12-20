@@ -26,6 +26,7 @@ import { initStatue, onStatueMsg, statueCheck } from "./statue.js";
 import { initMesses, onMessMsg, messFromMark, messWash, messRinse, messBrand, messRosy } from "./messes.js";
 import { initPetTalk } from "./pettalk.js";   // animal speech at the top of a trainin' path (Dec 8, drones step 5)
 import { initMemlog } from "./memlog.js";
+import { initClientPage } from "./clientpage.js";   // the BC Client's Farm page (Dec 20)
 import { initNetGuard } from "./netguard.js";
 import { initHomeward, homeKeep, homeLocalPass, homeWantOut, homeSafe, homeGate, homeHeld, homeStartHere } from "./homeward.js";
 import { initBotScreen, screenNapping } from "./botscreen.js";
@@ -355,7 +356,7 @@ function onFarmMsg(m) {
         const s = Object.assign({}, st.lastState, m.set); for (const k of (Array.isArray(m.del) ? m.del : [])) delete s[k];
         if (st.store) s.store = st.store;
         if (m.seq != null) st.seq = m.seq;
-        st.lastState = s; st.panel.setState(s); parasiteSync(); try { if ("drawn" in m.set) drawnBodyFarmState(s.drawn); } catch (e) { /* fine */ }
+        st.lastState = s; st.panel.setState(s); parasiteSync(); if (st.client) st.client.changed(); try { if ("drawn" in m.set) drawnBodyFarmState(s.drawn); } catch (e) { /* fine */ }
         if ("farmInk" in m.set || (m.del || []).includes("farmInk")) inkSync();   // the farm's own ink (shared/ink)
         if ("brand" in m.set || (m.del || []).includes("brand") || "farmInk" in m.set) { try { messBrand(brandShown(s.brand)); } catch (e) { console.warn("[Farmhand Companion] brand:", e); } }   // the farm's brand (messes.js)
         if ("reins" in m.set || (m.del || []).includes("reins")) { try { reinsState(s.reins); } catch (e) { console.warn("[Farmhand Companion] reins:", e); } }   // on somebody's reins (cues.js)
@@ -365,7 +366,7 @@ function onFarmMsg(m) {
       break;
     case "state":
       if (m.state && typeof m.state === "object" && !("store" in m.state) && st.store) m.state.store = st.store;
-      if (m.state && typeof m.state === "object") { st.seq = m.seq != null ? m.seq : 0; st.lastState = m.state; st.gotState = true; st.panel.setState(m.state); parasiteSync(); inkSync(); trophyTell(m.state.trophies); try { messBrand(brandShown(m.state.brand)); } catch (e) { console.warn("[Farmhand Companion] brand:", e); } try { drawnBodyFarmState(m.state.drawn); } catch (e) { console.warn("[Farmhand Companion] drawn body size:", e); } try { reinsState(m.state.reins); } catch (e) { console.warn("[Farmhand Companion] reins:", e); } inkCounts(m.state.ink);
+      if (m.state && typeof m.state === "object") { st.seq = m.seq != null ? m.seq : 0; st.lastState = m.state; st.gotState = true; st.panel.setState(m.state); parasiteSync(); if (st.client) st.client.changed(); inkSync(); trophyTell(m.state.trophies); try { messBrand(brandShown(m.state.brand)); } catch (e) { console.warn("[Farmhand Companion] brand:", e); } try { drawnBodyFarmState(m.state.drawn); } catch (e) { console.warn("[Farmhand Companion] drawn body size:", e); } try { reinsState(m.state.reins); } catch (e) { console.warn("[Farmhand Companion] reins:", e); } inkCounts(m.state.ink);
         // the farm girl's whistle (homeward.js): their roam rules, kept for when they're off the farm; and a pass it kept
         // for them while they were away, for her books now they're back
         try { homeKeep(m.state); const l = homeLocalPass(); if (l) toBot("roamSpent", l); } catch (e) { console.warn("[Farmhand Companion] whistle:", e); } }
@@ -379,6 +380,7 @@ function onFarmMsg(m) {
       if (droneHides(text)) break;   // (drone.js) about your own body, while you're on shift as a drone
       logRow("farm", BOT_MEMBER, text);   // the record (chatlog.js): the farm's answers in the panel count too
       st.panel.add(text, m.type);
+      if (m.type === "notice" && st.client) st.client.notice(text, false);   // (the BC Client: a desktop alert when you're lookin' elsewhere)
       // farm messages you didn't ask for (tease lines, heat, summons…) also land in your chat,
       // so you see them even when the panel's closed (Toggles → "Farm messages in chat too")
       if (m.type === "notice" && st.panel.prefs.chatToo !== false) toChat(text, "#c9a35b");
@@ -402,10 +404,12 @@ function onFarmMsg(m) {
     }
     case "ask":
       st.panel.addAsk({ kind: String(m.kind || ""), text: String(m.text || "") });
+      if (st.client) st.client.notice(String(m.text || ""), true);
       toChat(String(m.text || "") + "  (Yes / No in your 🌾 panel)", "#c9a35b");
       break;
     case "choose":
       st.panel.setChoose({ text: String(m.text || ""), choices: Array.isArray(m.choices) ? m.choices.map(String).slice(0, 30) : [] });
+      if (st.client) st.client.notice(String(m.text || ""), true);
       toChat(String(m.text || "") + "  (pick in your 🌾 panel)", "#c9a35b");
       break;
     case "outfit":
@@ -865,6 +869,10 @@ function start() {
       return said.map((x) => "Companion " + x);
     },
   });
+
+  // THE BC CLIENT's Farm page (clientpage.js, Dec 20): a short look at you, your switches, the farm's notices as alerts.
+  // Only in the client; nothin' private goes (no record, no logs, no staff business)
+  try { st.client = initClientPage({ version: VERSION, s: () => st.panel.s || {}, prefs: () => st.panel.prefs, setPref: (k, v) => st.panel.setPrefNow(k, v), ask: (cmd) => st.panel.ask(cmd), api }); } catch (e) { console.warn("[Farmhand Companion] client page:", e); }
 
   // THE FARMHAND'S DISPENSARY's new doses (Nov 17): Let-Down's leaks land as milk on your chest (only with "Farm can
   // mark my body" on, like any mess), and Fill-Out swells your drawn body while it lasts (drawnbody.js)

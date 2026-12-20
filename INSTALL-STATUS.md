@@ -1,6 +1,6 @@
 # What to install (current versions)
 
-Updated 2026-12-19. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-20. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
@@ -13,8 +13,8 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.113.1** |
-| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.31.1** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.114.0** |
+| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.32.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -25,6 +25,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.114.0 + Dispensary 0.32.0: Companion + Dispensary: in the BC Client they show on its Farm page (a short look at you, your switches through the same doors as in the game, hardcore locks hold, nothing private goes) and send desktop alerts; the drawn body's saved fits are kept once for every account in the client**
 - **Bot 0.124.2 + Companion 0.113.1 + Breeding 1.4.1: checked against the game's R135, the map tags follow the centred map, and ?safe clears an ECHS trance right down**
   - Laynie, Dec 19: "there was a update to BC so need to check to make sure everything is working and functional". R135 went live Dec 17. The alpha was checked Dec 2; this is everythin' that changed after it.
   - **Every game function the farm hooks or calls** was compared, alpha against the final (about a thousand names). Nothin' the farm uses was taken out.

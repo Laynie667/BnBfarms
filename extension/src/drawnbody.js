@@ -235,7 +235,8 @@ let fits = null;   // the store (null: not made yet; false: none in this browser
 function fitStore() {
   if (fits !== null) return fits || null;
   if (!W.GameVersion) return null;   // (not yet: the game's version is part of the stamp)
-  try { fits = typeof W.FarmFitStore === "function" && W.indexedDB ? W.FarmFitStore({ stamp: DRAWING_STAMP + "|" + W.GameVersion }) : false; } catch (e) { fits = false; }
+  // (in the BC Client the client keeps them, shared by every account: fit-store.js)
+  try { fits = typeof W.FarmFitStore === "function" && (W.indexedDB || (W.__bccAgent && W.__bccAgent.fits)) ? W.FarmFitStore({ stamp: DRAWING_STAMP + "|" + W.GameVersion }) : false; } catch (e) { fits = false; }
   return fits || null;
 }
 // what each body's engine has learned about its pieces, saved now and then (and brought back into a new engine)
@@ -440,7 +441,7 @@ export function drawnBodyPerfText() {
   lines.push("  waited a frame: " + p.putOff + " times" + (p.kept.length ? " · keepin': " + p.kept.map(([who, mb]) => who + " " + mb + " MB").join(", ") : ""));
   const fs = fitStoreStats();
   lines.push("  fittin' in the background: " + (bgOn ? "on" + (W.CurrentScreen === "ChatRoom" ? "" : " (not on this screen)") + " · last picture kept up " + BG.held + " times, drawn again " + BG.rounds + " times, shown part-done " + BG.part + ", let through after " + (HOLD_MS / 1000) + " s " + BG.let + (BG.gaveUp ? ", never finished so fitted all at once " + BG.gaveUp : "") : "off (/farmfits bg on)"));
-  lines.push("  saved fits: " + (fs.on ? fs.count + " saved (" + fs.mb + " MB), " + fs.taken + " used this time, " + fs.kept + " saved this time" + (fs.waiting ? ", " + fs.waiting + " waitin' to save" : "") : "off" + (fs.why ? ", " + fs.why : "")) + " · /farmfits clear starts them over");
+  lines.push("  saved fits: " + (fs.on ? fs.count + " saved (" + fs.mb + " MB), " + fs.taken + " used this time, " + fs.kept + " saved this time" + (fs.waiting ? ", " + fs.waiting + " waitin' to save" : "") + (fs.shared ? " · kept by the BC Client for all your accounts, " + (fs.pulled || 0) + " brought in from the others this time" : "") : "off" + (fs.why ? ", " + fs.why : "")) + " · /farmfits clear starts them over" + (fs.shared ? " (for every account)" : ""));
   return lines.join("\n");
 }
 // for the memory log's half-minute line: the slowest drawing since the last one, and how many

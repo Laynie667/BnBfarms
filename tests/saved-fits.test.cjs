@@ -51,6 +51,37 @@ setTimeout(() => {
   ok(C2.BREAST.holdSig === "on:Bra/Bra1", "...but a body that's already seen what's on its own breasts keeps that");
   ok(B.learn({ v: 2 }) === false && B.learn(null) === false, "somethin' it doesn't know the shape of is left alone");
 
+  // ── in the BC Client: the client keeps the fits, once for every account (Dec 20) ──
+  const dom2 = new JSDOM("<!doctype html><html><body></body></html>", { runScripts: "outside-only", url: "https://bondageprojects.elementfx.com/" });
+  const w2 = dom2.window; w2.console.warn = () => {};
+  const calls = [];
+  const kept = new Map();
+  w2.__bccAgent = { fits: { version: 1,
+    list: async (stamp, since) => { calls.push(["list", stamp, since]); return [...kept.values()].filter((r) => r.put > (since || 0)); },
+    get: async (stamp, h) => { calls.push(["get", h]); return kept.get(h) || null; },
+    put: async (stamp, rec, png) => { calls.push(["put", stamp, rec.h, !!png]); kept.set(rec.h, { ...rec, put: Date.now() }); return true; },
+    touch: async () => {}, clear: async (stamp) => { calls.push(["clear", stamp]); kept.clear(); }, onNew: (f) => { calls.push(["onNew"]); w2.__heard = f; } } };
+  const hk = st.hashKey;   // (the same short names the store makes)
+  kept.set(hk("B|gone|x"), { h: hk("B|gone|x"), k: "B|gone|x", f: true, put: 5, at: 5 });
+  w2.eval(storeSrc);
+  const st2 = w2.FarmFitStore({ stamp: "t|R135" });
+  setTimeout(async () => {
+    const s3 = st2.stats();
+    ok(s3.ready && s3.on && s3.shared, "in the BC Client the fits are kept by the client (" + JSON.stringify(s3) + ")");
+    ok(calls[0][0] === "list" && calls[0][1] === "t|R135" && calls.some((c) => c[0] === "onNew"), "...it asks the client what's kept for this drawing, and listens for what the other accounts keep");
+    ok(st2.take("B|gone|x") === false, "...and a fit another account found nothin' to draw for is known here too");
+    st2.keep("B|skirt|y", false);
+    await new Promise((r) => setTimeout(r, 600));
+    ok(calls.some((c) => c[0] === "put" && c[1] === "t|R135" && c[2] === st2.hashKey("B|skirt|y")), "...what's fitted here goes to the client, under the drawing's stamp");
+    kept.set(hk("B|new|z"), { h: hk("B|new|z"), k: "B|new|z", f: true, put: Date.now() + 5, at: Date.now() });
+    w2.__heard("t|R135");
+    await new Promise((r) => setTimeout(r, 1900));
+    ok(st2.take("B|new|z") === false, "...and what another account keeps while this one's open is brought in");
+    await st2.clear();
+    ok(calls.some((c) => c[0] === "clear" && c[1] === "t|R135"), "/farmfits clear starts the shared ones over");
+    lastPart();
+  }, 300);
+  function lastPart() {
   // ── the Companion: stamped with the drawing's own fingerprint and the game's version ──
   const comp = fs.readFileSync(path.join(ROOT, "dist/farmhand-companion.user.js"), "utf8");
   const stamp = /DRAWING_STAMP = (?:true \? )?"([0-9a-f]{12})"/.exec(comp);
@@ -59,4 +90,5 @@ setTimeout(() => {
   const build = fs.readFileSync(path.join(ROOT, "build.mjs"), "utf8");
   ok(["studio/web/body-engine.js", "studio/web/breasts-drawing.js", "studio/web/fit-store.js", "extension/src/belly.js"].every((f) => build.includes('"' + f + '"')), "the fingerprint is taken from every file that decides how a piece is fitted");
   out(fails ? "\n❌ " + fails + " failed" : "\n✅ all good"); process.exit(fails ? 1 : 0);
+  }
 }, 300);

@@ -44,6 +44,7 @@ import { initPage, openPage, pageOpen, redrawPage, timeLeft, guideNext, pageFor,
 import { GUIDES, guideFor } from "./guides.js";
 import { ladderWho, allowed } from "./ladder.js";
 import { local, nameOf } from "./say.js";
+import { initClientPage } from "./clientpage.js";
 
 const W = window;
 const bcModSdk = sdkModule.default || sdkModule;
@@ -267,6 +268,7 @@ function start() {
   onHardChange(() => { if (pageOpen()) redrawPage(true); });
   initPage();
   commands();
+  try { initClientPage(); } catch (e) { console.warn("[Dispensary] client page:", e); }   // the BC Client's Farm page (clientpage.js, Dec 20)
   tick();
   setInterval(() => { try { tick(); laterTick(); wornTick(); paraTick(); nipsTrainTick(); hornyTick(); hornyParaTick(); kitTick(); holesTick(); seedTick(); breedTick(); carryTick(Date.now(), CARRY_DEPS); wombInk(); nipsTell(false); tickHard(); screenTick(); hazeTick(); iconsTell(false); if (pageOpen()) redrawPage(); } catch (e) { console.warn("[Dispensary] clock:", e); } }, 5000);
   setTimeout(() => hello(true), 3000);

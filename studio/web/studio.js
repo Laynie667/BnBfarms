@@ -22,22 +22,65 @@
 (() => {
   "use strict";
   const S = { C: null, ready: false };
+  const STUDIO_ME = 1000000000;   // the studio's character's own member number (see where it's made, below)
   const $ = (tag, props, ...kids) => { const el = document.createElement(tag); Object.assign(el, props || {}); for (const k of kids.flat(Infinity)) if (k != null) el.append(k); return el; };
   const say = (text, bad) => { const el = document.getElementById("fh-say"); if (el) { el.textContent = text || ""; el.className = bad ? "bad" : ""; } };
 
   // ── outfit codes ──
+  // (Dec 20, Laynie: the studio "seems to have some issue with me loading from a pasted code for other peoples outfits and
+  // looks". Codes come from everywhere, so this takes what turns up: a code pasted out of Discord or chat with line breaks,
+  // quotes or a code block round it; the URL-safe packing; a plain JSON list; MBS's single piece; the Companion's own
+  // outfit and drone uniform codes ({ v, items }) and its kept looks ({ looks: [{ data }] }, the first one).)
+  const unpack = (t) => {
+    if (/^[[{]/.test(t)) return t;
+    const flat = t.replace(/\s+/g, "");
+    for (const f of ["decompressFromBase64", "decompressFromEncodedURIComponent"]) {
+      try { const j = LZString[f](flat); if (j && /^\s*[[{]/.test(j)) { JSON.parse(j); return j; } } catch (e) { /* the next packing */ }
+    }
+    return null;
+  };
+  // Somebody else's owner or lover lock only holds for their owner or lover, so the game pulls it off here. A few pieces
+  // draw their padlock when locked, so it's swapped for a plain one: it still shows, and nobody's keys come into it.
+  const KEYED = /^(Owner|Lovers|Family)/;
+  function plainLock(b) {
+    const P = b.Property;
+    if (!P || typeof P.LockedBy !== "string" || !KEYED.test(P.LockedBy)) return b;
+    const p = Object.assign({}, P, { LockedBy: "MetalPadlock" });
+    for (const k of ["LockMemberNumber", "LockMemberName", "MemberNumberListKeys", "RemoveTimer", "ShowTimer", "RemoveItem", "LockSet"]) delete p[k];
+    b.Property = p; return b;
+  }
+  // an item the game has since renamed or moved, under its new name, as the game's own wardrobe paste does it
+  function renamed(b) {
+    const F = typeof LoginInventoryFixups !== "undefined" && Array.isArray(LoginInventoryFixups) ? LoginInventoryFixups : [];
+    const f = F.find((x) => x && x.Old && x.New && x.Old.Group === b.Group && (x.Old.Name === b.Name || x.Old.Name === "*"));
+    if (f) { b.Group = f.New.Group; if (f.New.Name) b.Name = f.New.Name; }
+    return b;
+  }
   function decode(text) {
-    const t = String(text || "").trim();
+    let t = String(text || "").trim().replace(/^```[a-z]*\s*|\s*```$/gi, "").trim().replace(/^(["'`])([\s\S]*)\1$/, "$2").trim();
     if (!t) throw new Error("There's nothing in the box.");
-    let json = t.startsWith("[") ? t : LZString.decompressFromBase64(t);
-    if (!json) throw new Error("That isn't an outfit code I can read. It should be the text WCE or BCX gives you when you export a look.");
-    const list = JSON.parse(json);
+    if (/^FARMBODY1:/.test(t)) throw new Error("That's a drawn-body code (cup, sliders, belly) for the Companion's Drawn body box, not an outfit. The Companion's ⚙ Settings take it.");
+    if (/^BCP1:/.test(t)) throw new Error("That's a farm contract code, not an outfit.");
+    const json = unpack(t);
+    if (!json) throw new Error("That isn't an outfit code I can read. It should be the text WCE (/exportlooks), BCX's export or the game's wardrobe Copy gives you. If it came through chat, check none of it got cut off.");
+    let list = JSON.parse(json), note = "";
+    if (list && !Array.isArray(list) && typeof list === "object") {
+      if (Array.isArray(list.items)) list = list.items;                                  // the Companion's outfit or uniform
+      else if (Array.isArray(list.looks) && list.looks.length) {                         // the Companion's kept looks
+        note = list.looks.length > 1 ? "That held " + list.looks.length + " looks; this is the first, \"" + (list.looks[0].name || "Look 1") + "\". " : "";
+        const inner = decode(list.looks[0].data || ""); inner.note = note + (inner.note || ""); return inner;
+      }
+      else if (Array.isArray(list.Appearance)) list = list.Appearance;
+      else if (typeof list.Group === "string" || typeof list.G === "string") list = [list];   // one piece (MBS)
+    }
     if (!Array.isArray(list)) throw new Error("That code unpacked, but it isn't a list of items.");
     // Two shapes of list turn up. WCE and BCX write whole items: { Group, Name, Color, Property, Craft… }. The game's own
     // wardrobe (its copy and paste of a look) writes a short form: { G: group, A: item, C: colour }. Both are taken.
     const items = list.map((b) => (b && typeof b.G === "string" && typeof b.A === "string" ? Object.assign({ Group: b.G, Name: b.A, Color: b.C }, b.P ? { Property: b.P } : {}) : b))
-      .filter((b) => b && typeof b.Group === "string" && typeof b.Name === "string");
+      .filter((b) => b && typeof b.Group === "string" && typeof b.Name === "string")
+      .map((b) => { const c = Object.assign({}, b); delete c.locked; return plainLock(renamed(c)); });
     if (!items.length) throw new Error("That code unpacked into a list of " + list.length + " things, but none of them is an item I recognise.");
+    items.note = note;
     return items;
   }
   const encode = (C) => LZString.compressToBase64(JSON.stringify(ServerAppearanceBundle(C.Appearance)));
@@ -48,11 +91,29 @@
     // A code that names the body itself is a WHOLE look (the game's wardrobe copy is): clothes it doesn't mention come
     // off, as they would in the game. Restraints and toys are left alone either way. A code without the body only
     // replaces the slots it names.
-    const whole = named.has("BodyUpper"), isItem = (g) => { const G = AssetGroupGet(C.AssetFamily, g); return !!G && G.Category === "Item"; };
-    const keep = ServerAppearanceBundle(C.Appearance).filter((b) => !named.has(b.Group) && (!whole || isItem(b.Group)));
-    ServerAppearanceLoadFromBundle(C, C.AssetFamily, keep.concat(list), undefined);
+    // (as the game's wardrobe paste does: a whole look takes off what can come off, never a body part it doesn't name)
+    const whole = named.has("BodyUpper"), stays = (g) => { const G = AssetGroupGet(C.AssetFamily, g); return !G || G.Category === "Item" || !G.AllowNone; };
+    const keep = ServerAppearanceBundle(C.Appearance).filter((b) => !named.has(b.Group) && (!whole || stays(b.Group)));
+    ServerAppearanceLoadFromBundle(C, C.AssetFamily, keep.concat(list), C.MemberNumber);
     redraw();
     return list.length;
+  }
+  // what a code asked for that isn't on now, and why, in a line for the box (Dec 20: it used to say "8 pieces put on"
+  // whatever the game did)
+  function missed(list) {
+    const C = S.C, sce = (b) => /^Slime[A-Z]/.test(b.Name) || /_SCE$/.test(b.Group);
+    const out = { gone: [], addon: [] };
+    for (const b of list) {
+      if (C.Appearance.some((a) => a.Asset.Group.Name === b.Group && a.Asset.Name === b.Name)) continue;
+      const known = !!(AssetGroupGet(C.AssetFamily, b.Group) && AssetGet(C.AssetFamily, b.Group, b.Name));
+      (known ? out.gone : out.addon).push(b);
+    }
+    const name = (b) => { const A = AssetGet(C.AssetFamily, b.Group, b.Name); return (A && A.Description) || b.Name; };
+    const bits = [];
+    if (out.addon.length) bits.push(out.addon.length + " this game doesn't have (" + out.addon.slice(0, 4).map((b) => b.Name).join(", ") + (out.addon.length > 4 ? "…" : "") + ")"
+      + (out.addon.some(sce) ? ": they're the Slime Clothing Extension's, so press its button above, then Put it on again" : ": from an add-on (if they're Echo's, press the Echo button above, then Put it on again), or a name the game doesn't use any more"));
+    if (out.gone.length) bits.push(out.gone.length + " the game wouldn't put on with the rest (" + out.gone.slice(0, 4).map(name).join(", ") + (out.gone.length > 4 ? "…" : "") + "): usually another piece in the code blocks that spot");
+    return bits.length ? " Not on: " + bits.join("; ") + "." : "";
   }
   function redraw() { try { CharacterRefresh(S.C, false, false); } catch (e) { console.warn("[studio] refresh:", e); } syncButtons(); try { fillItems(); fillWorn(); } catch (e) { /* panel not built yet */ } }
 
@@ -60,17 +121,18 @@
   const bodyItem = (group) => S.C.Appearance.find((a) => a.Asset.Group.Name === group);
   function setBody(group, name) {
     stashFits();
-    // (Nov 18, BC R134: rebuildin' the outfit for a body change is refused now, since a body part may only be changed by
-    // its owner and the studio's character isn't anybody. So the body part is swapped straight in, its colour kept.)
+    // (Nov 18, BC R134: rebuildin' the outfit for a body change was refused, since a body part may only be changed by its
+    // owner and the studio's character wasn't anybody. So the body part is swapped straight in, its colour kept. Since
+    // Dec 20 the character is itself (STUDIO_ME), and this way still works.)
     const A = AssetGet(S.C.AssetFamily, group, name), was = S.C.Appearance.find((x) => x.Asset && x.Asset.Group && x.Asset.Group.Name === group);
     if (A && typeof CharacterAppearanceSetItem === "function") CharacterAppearanceSetItem(S.C, group, A, was && was.Color, 0, undefined, false);
-    else { const b = ServerAppearanceBundle(S.C.Appearance), it = b.find((x) => x.Group === group); if (it) it.Name = name; ServerAppearanceLoadFromBundle(S.C, S.C.AssetFamily, b, undefined); }
+    else { const b = ServerAppearanceBundle(S.C.Appearance), it = b.find((x) => x.Group === group); if (it) it.Name = name; ServerAppearanceLoadFromBundle(S.C, S.C.AssetFamily, b, S.C.MemberNumber); }
     applyAllSaved(); redraw();
   }
   function setSkin(tone) {
     const b = ServerAppearanceBundle(S.C.Appearance);
     for (const it of b) if (["BodyUpper", "BodyLower", "Head", "ArmsLeft", "ArmsRight"].includes(it.Group)) it.Color = tone;
-    ServerAppearanceLoadFromBundle(S.C, S.C.AssetFamily, b, undefined); redraw();
+    ServerAppearanceLoadFromBundle(S.C, S.C.AssetFamily, b, S.C.MemberNumber); redraw();
   }
   // ── the drawing ── (studio/web/body-engine.js: the very same code the Companion draws with)
   // With the live game's own files, our drawings are handed to it by address, the way the Companion does in the game
@@ -688,7 +750,7 @@
       $("p", { className: "note", textContent: "Offline, on this computer only. The game's own drawing, signed in to nothing." }),
       $("h2", { textContent: "Outfit code" }), box,
       $("div", { className: "row" },
-        $("button", { type: "button", className: "go", textContent: "Put it on", onclick: () => { try { const n = wear(decode(box.value)); say(n + " pieces put on."); } catch (e) { say(String(e && e.message || e), true); } } }),
+        $("button", { type: "button", className: "go", textContent: "Put it on", onclick: () => { try { const list = decode(box.value), n = wear(list), miss = missed(list); say((list.note || "") + (n === 1 ? "1 piece" : n + " pieces") + " in the code." + (miss || (n === 1 ? " It's on." : " All of them on.")), !!miss); } catch (e) { say(String(e && e.message || e), true); } } }),
         $("button", { type: "button", textContent: "Copy this look as a code", onclick: async () => { const code = encode(S.C); box.value = code; try { await navigator.clipboard.writeText(code); say("Copied. Paste it into the game with WCE's /importlooks or BCX's import."); } catch (e) { say("It's in the box above: select it and copy."); } } }),
         $("button", { type: "button", textContent: "Strip to bare", onclick: () => { CharacterNaked(S.C, false); redraw(); say("Bare."); } }),
         $("button", { type: "button", textContent: "Start over", onclick: () => { CharacterAppearanceSetDefault(S.C); redraw(); say("Back to the game's plain starting look."); } })),
@@ -805,6 +867,12 @@
     if (window.FarmBelly) hookBelly(); else console.warn("[studio] the belly drawing didn't load: no belly section");
     hookBrand();   // (around the belly's step: the brand goes on last here, to be seen while placin' it)
     S.C = CharacterLoadSimple("FarmStudio");
+    // (Dec 20: the studio's character is somebody: itself. With no member number, the game (R134 on) took every change here
+    // as made by a stranger, "by member number -1 blocked": a pasted look's body, hair and eyes stayed ours, owner-only
+    // pieces were dropped and owner and lover locks pulled off, all while the box said every piece went on. A number of its
+    // own, given as the one makin' each change, and the game lets it dress itself like any player. No real account is
+    // anywhere near this number, and the studio is signed in to nothin', so it never reaches anybody.)
+    S.C.MemberNumber = STUDIO_ME;
     // (a character made here has no arousal settings, which a signed-in one always has. A piece that reads them when it
     // draws, Echo's Portable Breast Pump, failed, and the whole character vanished with it. Laynie, Oct 14.)
     try { if (typeof PreferenceArousalUpdateValidation === "function" && !PreferenceArousalSettingsDefault.Zone) PreferenceArousalUpdateValidation(); } catch (e) { /* the plain defaults below */ }

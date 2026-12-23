@@ -110,6 +110,7 @@ function parts(ctx) {
     section("🔌 What the farm leans on", null,
       h("div", { class: "fhc-kv" }, h("span", null, "BC+"), chip(b.text, b.has ? (b.match ? "good" : "alert") : "alert")),
       muted("Contracts are checked against BC+ " + BCPLUS_VERSION + ". If the club's BC+ moves on, re-run the catalog tool and rebuild."),
+      b.has ? null : muted("Not loaded here: FUSAM doesn't list BC+ any more. Settings › 🧩 Add-ons and links puts it in with one click, for anybody."),
       h("div", { class: "fhc-kv" }, h("span", null, "BCX summoning (you)"), su === null ? muted("BCX isn't loaded here.") : chip(su.ok ? "ready · the farm bot is allowed" : su.why, su.ok ? "good" : "alert"))),
   ];
 }

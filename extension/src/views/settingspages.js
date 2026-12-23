@@ -27,6 +27,8 @@ import { submitPage } from "./submit.js";
 import { droneCards } from "../drone.js";   // drone duty (Dec 8)
 import { setupLines } from "../setup.js";
 import { checkUpdates } from "../update.js";
+import { addonCards } from "../addonload.js";   // other people's add-ons in one click (Dec 23)
+import { linkCards } from "./getlinks.js";   // the farm's scripts and the BC Client, to copy and pass on (Dec 23)
 
 // the farm switches by what they're about (the commands and words are SWITCH_INFO's, livestock.js)
 const pick = (...ids) => ids.map((id) => SWITCH_INFO.find((x) => x[0] === id)).filter(Boolean);
@@ -401,6 +403,8 @@ function setupPage(ctx) {
 export const SETTINGS_PAGES = [
   { id: "switches", label: "🐄 Farm switches", render: farmPage },
   { id: "setup", label: "🩺 Setup check", render: setupPage },
+  // BC+ in one click, since FUSAM dropped it (addonload.js), then the farm's own links and the BC Client's (views/getlinks.js), Dec 23
+  { id: "addons", label: "🧩 Add-ons and links", render: (ctx) => [addonCards(ctx), linkCards(ctx)] },
   { id: "body", label: "🪞 Body and look", render: bodyPage },
   { id: "gear", label: "⛓ Gear and marks", render: gearPage },
   { id: "visor", label: "🌀 Visor maker", render: (ctx) => visorMakerCards(ctx) },   // the farm's visor (visor.js, Nov 25)

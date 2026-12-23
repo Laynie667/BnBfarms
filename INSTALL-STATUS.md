@@ -1,6 +1,6 @@
 # What to install (current versions)
 
-Updated 2026-12-20. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-23. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.114.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.115.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.32.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -24,6 +24,22 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 - Running the watcher on more than one game at once (the bot, yours, a tester's) lets Claude line them up into one timeline.
 
 ## Latest changes (newest first)
+
+- **Companion 0.115.0: BC+ in one click, since FUSAM dropped it, and the farm's links and the BC Client's to copy and pass on (Settings › 🧩 Add-ons and links)**
+  - Laynie, Dec 23: "BC plus was removed from FUSAM loader, so it might be helpful to maybe build something that installs BC plus and the other addons as a clickable button in the farmhand companion".
+  - **What happened.** FUSAM's list dropped BC+ on Dec 16 ("Drop BC+"), with no reason given in the change or anywhere public. Zoi's DOGS and Littlish Club went the day before, and their author took the files down too, so there's nothin' left to load for those two. BC+'s own file is still up on its author's site (v0.14.0, unchanged since Sep 29), and the farm's contracts run on it.
+  - **Settings › 🧩 Add-ons and links** has an Install BC+ button. It puts BC+ on the page at once, and from then on it loads by itself a few seconds after the game opens, on that computer (in the BC Client, for that account). Take it out, and it's gone after a reload.
+  - **Careful with it:**
+    - Only a fixed list in the Companion. There's no box for typin' in a web address, so nobody can talk a player into loadin' somethin' else.
+    - BC+ loads from its author's own site, the same file BC+'s own installer loads, and only the exact copy that was checked here: the browser refuses any other file. If BC+ ever changes, it won't load till the new one's been looked at and a Companion update carries it. The page says so plainly if it didn't load.
+    - Before releasing, the file was read through: it doesn't fetch or run any other code. The one thing it sends out is its own update check, which counts players without names or member numbers. The page says that too, and BC+'s own settings switch it off.
+    - Never twice: not when BC+ is already here from a userscript, from FUSAM if it comes back, or from its own installer still on its way down.
+  - It loads even with the Companion's farm part switched off: it's the player's own pick.
+  - The 🩺 Setup check says whether BC+ is here, and where to get it. The proprietors' Dashboard says it too.
+  - **The links, on the same page** (Laynie: "we can add the repo links for the dispensary, companion, and the launchers too - for easy copy and pasting, and maybe some succint instructions for installing the launcher per system from the repo"):
+    - The Companion's and the Dispensary's install links, and the farm's page. Each sits in a box you can select, with Copy and Open buttons, and says which version you have.
+    - The BC Client: its newest download (its Releases page, always the latest) and its own page. Short steps for Windows, Mac and Linux: which file to take, and how to get past each system's "do you trust this?" question. The computer you're on comes first, and the other two fold away. A phone is told it isn't for phones yet.
+    - Where there's no clipboard to write to, Copy selects the link so you can copy it by hand.
 
 - **Companion 0.114.0 + Dispensary 0.32.0: Companion + Dispensary: in the BC Client they show on its Farm page (a short look at you, your switches through the same doors as in the game, hardcore locks hold, nothing private goes) and send desktop alerts; the drawn body's saved fits are kept once for every account in the client**
 - **Bot 0.124.2 + Companion 0.113.1 + Breeding 1.4.1: checked against the game's R135, the map tags follow the centred map, and ?safe clears an ECHS trance right down**

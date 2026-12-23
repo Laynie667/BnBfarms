@@ -51,6 +51,7 @@ import { startUpdates, nudgeLine } from "./update.js";   // "a newer one's out",
 import { setupText } from "./setup.js";   // the setup check, for a proprietor who asks (Dec 2)
 import { initDrone, onDroneMsg, droneHides, droneHello, droneSafe, droneNow } from "./drone.js";   // drone duty (Dec 8)
 import { initNuggetCut, onNugMsg } from "./nuggetcut.js";   // a nugget drone drawn without limbs, on every screen (Dec 8)
+import { initAddonLoad } from "./addonload.js";   // other people's add-ons in one click: BC+ since FUSAM dropped it (Dec 23)
 
 // the SDK ships as an old-style module; this digs the real thing out either way
 const bcModSdk = sdkModule.default || sdkModule;
@@ -667,6 +668,8 @@ function start() {
   onAccount((mn, first) => { if (first) return; st.gotState = false; st.lastState = null; st.welcomed = false; st.lastHello = 0; st.panel.s = { name: "", onBooks: false }; try { st.panel.renderSoon(); } catch (e) { /* fine */ } });
   initAcct();
   initSettings(st.panel);   // Preferences → Extensions → Farmhand Companion (settings.js)
+  // the add-ons this computer wants (Settings › 🧩 Add-ons and links): the player's own picks, so before the off switch
+  try { initAddonLoad(); } catch (e) { console.warn("[Farmhand Companion] add-ons:", e); }
   // switched off on that page: nothin' else starts (the page stays, to switch it back on)
   if (st.panel.prefs.off) { st.panel.show(false); console.log("[Farmhand Companion] v" + VERSION + " is switched off (Preferences → Extensions → Farmhand Companion)"); return; }
   st.panel.setStatus("waitin' for the farm girl");

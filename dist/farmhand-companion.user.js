@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.115.0
+// @version      0.115.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.115.0";
+  var VERSION = "0.115.1";
 
   // shared/species.js
   var WORDS = {
@@ -12905,7 +12905,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           }
         }
       }
-      const fromClient = (r) => C2.get(o.stamp, r.h).then((g) => g && g.png ? new Blob([g.png], { type: "image/png" }) : null);
+      const PLACE = ["tx", "ty", "mx", "my", "ww", "wh"];
+      const fromClient = (r) => C2.get(o.stamp, r.h).then((g) => {
+        if (!g || !g.png) return null;
+        for (const k of PLACE) if (g[k] !== void 0) r[k] = g[k];
+        return new Blob([g.png], { type: "image/png" });
+      });
       (async () => {
         try {
           const idb = window.indexedDB;
@@ -14268,7 +14273,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var redraw = (soon) => {
     if (W6.Player) redrawMn(W6.Player.MemberNumber, soon);
   };
-  var DRAWING_STAMP = true ? "a12d2059f099" : "dev";
+  var DRAWING_STAMP = true ? "2adb791b20da" : "dev";
   var fits = null;
   function fitStore() {
     if (fits !== null) return fits || null;

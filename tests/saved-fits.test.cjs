@@ -57,12 +57,18 @@ setTimeout(() => {
   const calls = [];
   const kept = new Map();
   w2.__bccAgent = { fits: { version: 1,
-    list: async (stamp, since) => { calls.push(["list", stamp, since]); return [...kept.values()].filter((r) => r.put > (since || 0)); },
+    // (as the real client's: names and sizes only; the placing comes with get. Dec 23: a stand-in that listed it all hid
+    // that fits brought back in the BC Client lost where they go)
+    list: async (stamp, since) => { calls.push(["list", stamp, since]); return [...kept.values()].filter((r) => r.put > (since || 0)).map((r) => ({ h: r.h, k: r.k, at: r.at, put: r.put, f: !!r.f, bytes: r.bytes || 0, w: r.w || 0, ht: r.ht || 0 })); },
     get: async (stamp, h) => { calls.push(["get", h]); return kept.get(h) || null; },
     put: async (stamp, rec, png) => { calls.push(["put", stamp, rec.h, !!png]); kept.set(rec.h, { ...rec, put: Date.now() }); return true; },
     touch: async () => {}, clear: async (stamp) => { calls.push(["clear", stamp]); kept.clear(); }, onNew: (f) => { calls.push(["onNew"]); w2.__heard = f; } } };
   const hk = st.hashKey;   // (the same short names the store makes)
   kept.set(hk("B|gone|x"), { h: hk("B|gone|x"), k: "B|gone|x", f: true, put: 5, at: 5 });
+  // a fitted picture another account kept, with where it goes (a picture opens here as a 4x4 stand-in)
+  kept.set(hk("B|dress|p"), { h: hk("B|dress|p"), k: "B|dress|p", f: false, tx: 37, ty: -12, mx: 5, my: 6, ww: 500, wh: 1000, w: 4, ht: 4, bytes: 16, put: 6, at: 6, png: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0, 0, 0, 0, 0]) });
+  w2.createImageBitmap = async () => ({ width: 4, height: 4, close() {} });
+  w2.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {} });
   w2.eval(storeSrc);
   const st2 = w2.FarmFitStore({ stamp: "t|R135" });
   setTimeout(async () => {
@@ -70,6 +76,9 @@ setTimeout(() => {
     ok(s3.ready && s3.on && s3.shared, "in the BC Client the fits are kept by the client (" + JSON.stringify(s3) + ")");
     ok(calls[0][0] === "list" && calls[0][1] === "t|R135" && calls.some((c) => c[0] === "onNew"), "...it asks the client what's kept for this drawing, and listens for what the other accounts keep");
     ok(st2.take("B|gone|x") === false, "...and a fit another account found nothin' to draw for is known here too");
+    const dress = st2.take("B|dress|p");
+    ok(dress && dress.cv && dress.tx === 37 && dress.ty === -12 && dress.mx === 5 && dress.my === 6 && dress.ww === 500 && dress.wh === 1000,
+      "...and a fitted piece brought back from the client keeps where it goes (Dec 23: it came back with none, and was drawn off to the left) " + JSON.stringify(dress && { tx: dress.tx, ty: dress.ty, mx: dress.mx, my: dress.my, ww: dress.ww, wh: dress.wh }));
     st2.keep("B|skirt|y", false);
     await new Promise((r) => setTimeout(r, 600));
     ok(calls.some((c) => c[0] === "put" && c[1] === "t|R135" && c[2] === st2.hashKey("B|skirt|y")), "...what's fitted here goes to the client, under the drawing's stamp");

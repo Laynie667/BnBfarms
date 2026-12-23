@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.115.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.115.1** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.32.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,11 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.115.1: in the BC Client, clothes on drawn bodies sat off to the left after a reload**
+  - Laynie, Dec 23: "The clothing is off to the left a bit it looks like, on the launcher". Her picture: on the drawn bodies (the farm's own breasts and belly), the worn pieces sat left of the body; Alexia, in a browser, didn't see it.
+  - **Why.** Since Dec 20 the BC Client keeps the fitted pieces for every account on the computer. Its list of what's kept is names and sizes only; where each piece goes comes with the piece itself. The Companion read the placing off the list, so every fit brought back after a reload, or kept by another account, was drawn with none: up and to the left. A browser keeps its fits whole, so it was only ever the client.
+  - **Now** the placing is read with the piece. The drawing's fingerprint changes with this, so what was saved before is thrown away and fitted fresh once (a short freeze on the first load, then fine).
+  - Tests: saved-fits has a stand-in client that lists like the real one, and a fitted piece that must come back with where it goes (it fails on the old code).
 - **Companion 0.115.0: BC+ in one click, since FUSAM dropped it, and the farm's links and the BC Client's to copy and pass on (Settings › 🧩 Add-ons and links)**
   - Laynie, Dec 23: "BC plus was removed from FUSAM loader, so it might be helpful to maybe build something that installs BC plus and the other addons as a clickable button in the farmhand companion".
   - **What happened.** FUSAM's list dropped BC+ on Dec 16 ("Drop BC+"), with no reason given in the change or anywhere public. Zoi's DOGS and Littlish Club went the day before, and their author took the files down too, so there's nothin' left to load for those two. BC+'s own file is still up on its author's site (v0.14.0, unchanged since Sep 29), and the farm's contracts run on it.

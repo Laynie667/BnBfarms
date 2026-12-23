@@ -57,7 +57,15 @@ window.FarmFitStore = function (opts) {
       } catch (e) { if (bad) bad(r); }
     }
   }
-  const fromClient = (r) => C.get(o.stamp, r.h).then((g) => (g && g.png ? new Blob([g.png], { type: "image/png" }) : null));
+  // (Dec 23, Laynie: "The clothing is off to the left a bit it looks like, on the launcher") the client's list is names
+  // and sizes only; where each fitted piece goes (tx, ty, mx, my, ww, wh) comes with the piece itself. Read off the list,
+  // every fit brought back after a reload was drawn with no placing at all: up and to the left of the body.
+  const PLACE = ["tx", "ty", "mx", "my", "ww", "wh"];
+  const fromClient = (r) => C.get(o.stamp, r.h).then((g) => {
+    if (!g || !g.png) return null;
+    for (const k of PLACE) if (g[k] !== undefined) r[k] = g[k];
+    return new Blob([g.png], { type: "image/png" });
+  });
   (async () => {
     try {
       const idb = window.indexedDB; if (!idb && !C) throw new Error("no saved space in this browser");

@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.115.1** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.115.2** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.32.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,9 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.115.2: the BC Client's picture guide, linked where players find the client**
+  - Laynie, Dec 23: "we should probably include a screen shotted guide of how to set up a account, or multiple accounts in the launcher, as well as how to add addons, or set them by account", then "yes please" to linking it from the Companion.
+  - The guide itself lives with the client (github.com/Laynie667/bc-client, docs/GUIDE.md): 13 pictures, from adding the first account to pasting in a script of your own. Settings › 🧩 Add-ons and links › BC Client now has **How to set it up**, with Copy and Open like the other links.
 - **Companion 0.115.1: in the BC Client, clothes on drawn bodies sat off to the left after a reload**
   - Laynie, Dec 23: "The clothing is off to the left a bit it looks like, on the launcher". Her picture: on the drawn bodies (the farm's own breasts and belly), the worn pieces sat left of the body; Alexia, in a browser, didn't see it.
   - **Why.** Since Dec 20 the BC Client keeps the fitted pieces for every account on the computer. Its list of what's kept is names and sizes only; where each piece goes comes with the piece itself. The Companion read the placing off the list, so every fit brought back after a reload, or kept by another account, was drawn with none: up and to the left. A browser keeps its fits whole, so it was only ever the client.

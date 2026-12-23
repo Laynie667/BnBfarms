@@ -118,14 +118,16 @@ const button = (w, re) => [...w.document.querySelectorAll("#fhc-panel button")].
     const RAW = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/";
     const vals = [...A.D.querySelectorAll("#fhc-panel input.fhc-link")].map((i) => i.value);
     ok(JSON.stringify(vals) === JSON.stringify([RAW + "farmhand-companion.user.js", RAW + "farmhand-dispensary.user.js", "https://github.com/Laynie667/BnBfarms#install",
-      "https://github.com/Laynie667/bc-client/releases/latest", "https://github.com/Laynie667/bc-client"]), "links: the Companion, the Dispensary, the farm's page, the BC Client's newest download and its page (" + vals.length + ")");
+      "https://github.com/Laynie667/bc-client/releases/latest", "https://github.com/Laynie667/bc-client/blob/main/docs/GUIDE.md", "https://github.com/Laynie667/bc-client"]),
+      "links: the Companion, the Dispensary, the farm's page, the BC Client's newest download, its picture guide and its page (" + vals.length + ")");
+    ok(/How to set it up/.test(text(A.w)) && /Step by step, with pictures/.test(text(A.w)), "...the guide says what it shows");
     ok([...A.D.querySelectorAll("#fhc-panel input.fhc-link")].every((i) => i.readOnly), "...each in a box you can select but not change");
     const copies = [...A.D.querySelectorAll("#fhc-panel button")].filter((b) => b.textContent.trim() === "Copy");
-    ok(copies.length === 5, "...each with Copy");
+    ok(copies.length === 6, "...each with Copy");
     copies[3].click(); await wait(30);
     ok(A.copied[0] === "https://github.com/Laynie667/bc-client/releases/latest" && copies[3].textContent === "Copied ✔", "Copy: the link goes to the clipboard, and it says so");
     const opens = [...A.D.querySelectorAll("#fhc-panel a.fhc-pill")].filter((a) => a.textContent === "Open");
-    ok(opens.length === 5 && opens.every((a) => a.target === "_blank" && /noopener/.test(a.rel)), "...and Open, in a new tab");
+    ok(opens.length === 6 && opens.every((a) => a.target === "_blank" && /noopener/.test(a.rel)), "...and Open, in a new tab");
     t = text(A.w);
     ok(/You have v\d+\.\d+\.\d+\./.test(t) && /Not in this browser\./.test(t), "the Companion's version; no Dispensary here, said so");
     ok(/In the BC Client you don't need Tampermonkey/.test(t), "...and that the BC Client doesn't need Tampermonkey");

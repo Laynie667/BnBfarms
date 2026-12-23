@@ -16,6 +16,9 @@ export const LINKS = {
   farm: "https://github.com/Laynie667/BnBfarms#install",
   client: "https://github.com/Laynie667/bc-client/releases/latest",
   clientRepo: "https://github.com/Laynie667/bc-client",
+  // (Dec 23, Laynie: "a screen shotted guide of how to set up a account, or multiple accounts in the launcher, as well as
+  // how to add addons, or set them by account")
+  clientGuide: "https://github.com/Laynie667/bc-client/blob/main/docs/GUIDE.md",
 };
 
 function copyText(t) {
@@ -81,6 +84,7 @@ export function linkCards() {
     card(title("🖥 BC Client (the desktop launcher)"),
       muted("Bondage Club in its own window, for Windows, Mac and Linux: several accounts at once, add-ons without Tampermonkey, and a game that doesn't slow down when it's hidden. It loads the real game from the club's own site." + (inClient ? " You're playin' in it right now." : "")),
       linkRow("Download (the newest)", LINKS.client, "Pick the file for your computer from the list at the bottom of that page."),
+      linkRow("How to set it up", LINKS.clientGuide, "Step by step, with pictures: your accounts (one or several), add-ons from its list or your own, and which account uses which."),
       linkRow("Its page and source", LINKS.clientRepo, null),
       muted("It isn't signed with a paid certificate, so your computer asks once whether you trust it."),
       sys === "phone" ? muted("📱 Not for phones yet: on a phone, play in the browser with the Companion.") : null,

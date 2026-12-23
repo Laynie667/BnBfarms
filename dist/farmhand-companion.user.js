@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.115.1
+// @version      0.115.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.115.1";
+  var VERSION = "0.115.2";
 
   // shared/species.js
   var WORDS = {
@@ -38157,7 +38157,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     dispensary: RAW + "farmhand-dispensary.user.js",
     farm: "https://github.com/Laynie667/BnBfarms#install",
     client: "https://github.com/Laynie667/bc-client/releases/latest",
-    clientRepo: "https://github.com/Laynie667/bc-client"
+    clientRepo: "https://github.com/Laynie667/bc-client",
+    // (Dec 23, Laynie: "a screen shotted guide of how to set up a account, or multiple accounts in the launcher, as well as
+    // how to add addons, or set them by account")
+    clientGuide: "https://github.com/Laynie667/bc-client/blob/main/docs/GUIDE.md"
   };
   function copyText(t) {
     try {
@@ -38248,6 +38251,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         title("\u{1F5A5} BC Client (the desktop launcher)"),
         muted("Bondage Club in its own window, for Windows, Mac and Linux: several accounts at once, add-ons without Tampermonkey, and a game that doesn't slow down when it's hidden. It loads the real game from the club's own site." + (inClient ? " You're playin' in it right now." : "")),
         linkRow("Download (the newest)", LINKS.client, "Pick the file for your computer from the list at the bottom of that page."),
+        linkRow("How to set it up", LINKS.clientGuide, "Step by step, with pictures: your accounts (one or several), add-ons from its list or your own, and which account uses which."),
         linkRow("Its page and source", LINKS.clientRepo, null),
         muted("It isn't signed with a paid certificate, so your computer asks once whether you trust it."),
         sys === "phone" ? muted("\u{1F4F1} Not for phones yet: on a phone, play in the browser with the Companion.") : null,

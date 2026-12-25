@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.136.0
+// @version      0.137.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8999,7 +8999,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.136.0";
+  var VERSION = "0.137.0";
   var COMPANION_VERSION = "0.121.0";
 
   // bot-parts:farmhand-bot-parts
@@ -17071,7 +17071,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       const S = shiftsNow(), was = S.get(mn);
       if (m.on === false) {
-        if (!was && !r.shiftWas) return;
+        if (!was && !r.shiftWas && !r.shiftDressed) return;
         S.delete(mn);
         if (r.shiftWas) {
           const w = r.shiftWas;
@@ -17083,6 +17083,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
           syncKeys(mn, true);
         }
         const k = was ? was.kind : "";
+        if (r.shiftDressed) {
+          r.shiftDressed = null;
+          if (hasCompanion(mn)) enqueue(makeMsg("outfitBack", { why: "shift's over", farmLocks: true }, mn));
+        }
         saveLedger();
         audit(mn, "SHIFT_OFF", k + " " + String(m.why || "").slice(0, 20));
         enqueue(makeMsg("deedShiftOk", { on: false, kind: k, said: "Shift's done, " + plainName(mn) + ". You're yourself again: " + roleString(mn) + "." }, mn));
@@ -17104,11 +17108,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
         syncKeys(mn, true);
       }
+      let dressed = "";
+      if (!was && m.dress === true && !r.shiftDressed && (kind === "stock" || kind === "hand") && hasCompanion(mn)) {
+        const slot = kind === "stock" ? outfitSlotFor(mn) : uniformSlotFor(mn) || (L2.outfits["uniform:farmhand"] ? "uniform:farmhand" : null);
+        if (slot && !offerOutfit(mn, slot, "your " + SHIFT_KINDS[kind] + " shift", true)) {
+          r.shiftDressed = slot;
+          dressed = slotLabel(slot);
+        }
+      }
       S.set(mn, { kind, since: was ? was.since : Date.now(), until: until || (was ? was.until : 0), name: String(m.name || (was ? was.name : "") || "").slice(0, 40) });
       saveLedger();
       if (!was) audit(mn, "SHIFT_ON", kind);
       const said = kind === "stock" ? staff ? "On shift as livestock, " + plainName(mn) + ". Keys are put away till it's done. Moo." : "On shift as livestock, " + plainName(mn) + ". Mind the trough." : kind === "hand" ? staff ? "On shift as a farmhand, " + plainName(mn) + ". Keys out: " + keyString(mn) + "." : "On shift as a farmhand, " + plainName(mn) + "? You're not staff, sugar, so I'll just keep you on the board." : "On shift as a drone, " + plainName(mn) + ". Your drone card has the rest.";
-      if (!was) enqueue(makeMsg("deedShiftOk", { on: true, kind, said }, mn));
+      if (!was) enqueue(makeMsg("deedShiftOk", { on: true, kind, said: said + (dressed ? " Into your " + dressed + " with you; your own clothes come back after." : "") }, mn));
     }
     function shiftsText() {
       const S = shiftsNow();

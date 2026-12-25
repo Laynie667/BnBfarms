@@ -2,6 +2,10 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.20", what: [
+    "Shifts, part two: the farm dresses you for a shift (your stock outfit, or the farmhand uniform) and gives your own clothes back after, its padlocks opened. A tick on each shift turns it off; a drone shift keeps the drone card's own uniform.",
+    "Their shifts on somebody's page: their owner and keyholders see them and the one they're on, and can let them off it. Whoever holds their \u201cSet your shifts\u201d say-so sets and takes off their shifts from their own Deed; they're told, and it's in their Ledger.",
+  ] },
   { v: "0.19", what: [
     "Shifts (/deed shifts, and /deed shift to clock in or out): time you belong to the farm as livestock, a farmhand, or a drone. On set days and hours (it clocks in by itself while you're on), for a set length, or so many hours a week. The farm girl switches your farm role for it and back after, and her office board shows who's on shift. Time only counts while you're on; pauses for real life; leavin' early while on breaks \u201cKeep your shifts\u201d if it's on you, unless a keyholder lets you off; the safeword ends it and breaks nothin'. Every tile on the menu is open now.",
     "Fixed: somebody's page said they didn't run the Deed when they did, so you couldn't offer them a Deed, and a signed Deed's updates didn't reach them. The Deed loads a moment after you land in your room, so nobody had said hi. Now it says hi when it loads, asks them straight out when you open their page (\u201cAskin' their Deed\u2026\u201d), and asks anybody it hasn't heard from. \u201cHere without the Deed\u201d is only noted after their Deed's been asked and hasn't answered.",

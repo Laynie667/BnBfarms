@@ -42,6 +42,7 @@ import { initQuotas, onQuotaMsg, quotaTick, sendFarm, _quota } from "./rules/quo
 import { initDeeds, cleanDeeds, onDealMsg, dealTick, newDraft, putDraft, dropDraft, offer, withdraw, sign, decline, endIt, endDeal, askLetOut, markBroken, takeFreedom, dealsMine, dealsWrote, dealOf, live, signCheck, askDeeds, theirDeeds, _deeds, plea, pleaded, freedomDue, brings } from "./deeds";
 import { initSpeech, initBeeps, check as speechCheck, change as speechChange, _resetSpeech } from "./rules/speech";
 import { tallyAll, count as tallyCount } from "./tally";
+import { askShifts, theirShifts } from "./shifts";
 import { initShifts, onShiftMsg, setPlan, dropPlan, plans as shiftPlans, onShift, clockIn, clockOut, pause as shiftPause, shiftTick, letOff, farmSaid } from "./shifts";
 import { onBrandMsg, offerBrand, takeBrand, refuseBrand, askWitness, witness as witnessBrand, witnessAsks, brandOn, brandOffer, brandsGiven, takeOff as unbrandThem, askBrand, theirBrand, mayBrand } from "./brand";
 import { initOrders, onOrderMsg, give as giveOrder, setOrder, orderList, pending as orderPending, orderTick, heard as orderHeard, readWhisper, askOrders, theirOrders, sendOrder } from "./orders";
@@ -110,6 +111,7 @@ if (W.__FARMHAND_TEST__) W.__deed = { breach, plea, pleaded, freedomDue, brings,
   makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, cleanPunish, punSummary, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun,
   addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo,
   ping, peerTick, openFrom: (mn: number) => openWindow({ id: "theirs", title: "#" + mn, arg: mn }, mn),
+  askShifts, theirShifts,
   setPlan, dropPlan, shiftPlans, onShift, clockIn, clockOut, shiftPause, shiftTick, letOff, farmSaid,
   offerBrand, takeBrand, refuseBrand, askWitness, witnessBrand, witnessAsks, brandOn, brandOffer, brandsGiven, unbrandThem, askBrand, theirBrand, mayBrand,
   giveOrder, setOrder, orderList, orderPending, orderTick, orderHeard, readWhisper, askOrders, theirOrders, sendOrder,

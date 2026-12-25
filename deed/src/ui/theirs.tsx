@@ -23,7 +23,7 @@ import { LedgerList } from "./ledger";
 import { TallyView } from "./tally";
 import { GiveOrders } from "./orders";
 import { TheirBrand } from "./brand";
-import { LetOff } from "./shifts";
+import { TheirShiftsCard } from "./shifts";
 import { SayRow } from "./ties";
 import { inDays, ago } from "./fmt";
 import { go } from "./nav";
@@ -145,7 +145,7 @@ export function TheirsScreen(props: { mn: number }) {
       <TheirSays mn={mn} />
       <GiveOrders mn={mn} ver={ver || ""} />
       <TheirBrand mn={mn} ver={ver || ""} holder={!!w} />
-      <LetOff mn={mn} ver={ver || ""} />
+      <TheirShiftsCard mn={mn} ver={ver || ""} />
       <div class="card">
         <h2>📏 Their Rule book</h2>
         <p class="muted">Their rules, and who may set them, are their Deed's to say.</p>

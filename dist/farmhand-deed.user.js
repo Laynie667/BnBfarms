@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.19.0
+// @version      0.20.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.19.0" : "0.0.0";
+  var VERSION = true ? "0.20.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -455,6 +455,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         auto: x2.auto !== false,
         pauses: Math.round(num(x2.pauses, 0, 5, 3)),
         early: x2.early !== false,
+        dress: x2.dress !== false,
         by: isMember(x2.by) ? x2.by : 0,
         at: num(x2.at, 0, T, 0)
       }));
@@ -472,7 +473,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
         last: num(n3.last, 0, T, 0),
         paused: num(n3.paused, 0, T, 0),
         pausesLeft: Math.round(num(n3.pausesLeft, 0, 5, 0)),
-        early: n3.early !== false
+        early: n3.early !== false,
+        dress: n3.dress === true
       };
       const wk = obj(sh.week);
       if (wk) s3.shifts.week = { start: num(wk.start, 0, T, 0), ms: num(wk.ms, 0, 1e10, 0) };
@@ -987,16 +989,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return true;
     }
     if (act === "letout") {
-      const said2 = [];
+      const said3 = [];
       try {
         const D3 = disp();
         if (D3) {
           const n3 = D3.letOut(by);
-          said2.push(n3 + " dose" + (n3 === 1 ? "" : "s") + " lifted");
+          said3.push(n3 + " dose" + (n3 === 1 ? "" : "s") + " lifted");
         }
       } catch (e3) {
       }
-      add(by, "key", "let you out" + (said2.length ? " (" + said2.join(", ") + ")" : ""), true);
+      add(by, "key", "let you out" + (said3.length ? " (" + said3.join(", ") + ")" : ""), true);
       note("\u{1F5DD}\uFE0F " + nm + " let you out: whatever was holdin' you is lifted. Hardcore itself stays on.");
       checkIn(by);
       changed();
@@ -1016,21 +1018,21 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return true;
     }
     if (act === "set") {
-      const said2 = [];
+      const said3 = [];
       try {
         const D3 = disp();
-        if (D3) said2.push(...D3.keySet(by, m3));
+        if (D3) said3.push(...D3.keySet(by, m3));
       } catch (e3) {
       }
       try {
         const C4 = companion();
         const want = m3.companion;
-        if (C4 && want && typeof want === "object") said2.push(...C4.setHardPrefs(want));
+        if (C4 && want && typeof want === "object") said3.push(...C4.setHardPrefs(want));
       } catch (e3) {
       }
-      if (!said2.length) return true;
-      add(by, "set", "changed " + said2.join(", "), true);
-      note("\u{1F5DD}\uFE0F " + nm + " changed your settings: " + said2.join("; ") + ".");
+      if (!said3.length) return true;
+      add(by, "set", "changed " + said3.join(", "), true);
+      note("\u{1F5DD}\uFE0F " + nm + " changed your settings: " + said3.join("; ") + ".");
       checkIn(by);
       answer(by, proto, "state");
       return true;
@@ -3108,18 +3110,18 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       } catch (e3) {
       }
     }
-    const said2 = spoken(msg), emote = type === "Emote";
-    if (!said2) return null;
+    const said3 = spoken(msg), emote = type === "Emote";
+    if (!said3) return null;
     const tests = [
       ["speech.banned", () => {
         if (emote && !setting("speech.banned", "emotes")) return null;
-        const w3 = (setting("speech.banned", "words") || []).find((x2) => hasWord(said2, x2));
+        const w3 = (setting("speech.banned", "words") || []).find((x2) => hasWord(said3, x2));
         return w3 ? "you may not say \u201C" + w3 + "\u201D" : null;
       }],
       ["speech.must", () => {
         if (emote && !setting("speech.must", "emotes")) return null;
         const l3 = setting("speech.must", "words") || [];
-        return l3.length && !l3.some((x2) => hasWord(said2, x2)) ? "it needs one of: " + l3.join(", ") : null;
+        return l3.length && !l3.some((x2) => hasWord(said3, x2)) ? "it needs one of: " + l3.join(", ") : null;
       }],
       ["speech.talk", () => type === "Chat" && tooMany("speech.talk") ? setting("speech.talk", "mode") === "never" ? "you may not speak out loud (whisper, or use brackets for OOC)" : "not so often: wait a bit" : null],
       ["speech.emote", () => emote && tooMany("speech.emote") ? setting("speech.emote", "mode") === "never" ? "no emotes" : "not so many emotes: wait a bit" : null],
@@ -3128,33 +3130,33 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         for (const [who3, title] of setting("speech.title", "titles") || []) {
           const mn = Number(who3);
           if (!isMember(mn) || !title) continue;
-          if (type === "Whisper" && target === mn || nameIn(said2, mn)) {
-            if (!hasWord(said2, title)) return nameOf(mn) + " is \u201C" + title + "\u201D to you";
+          if (type === "Whisper" && target === mn || nameIn(said3, mn)) {
+            if (!hasWord(said3, title)) return nameOf(mn) + " is \u201C" + title + "\u201D to you";
           }
         }
         return null;
       }],
       ["speech.doll", () => {
         if (emote) return null;
-        const w3 = wordsOf(said2), most = setting("speech.doll", "words"), len = setting("speech.doll", "len");
+        const w3 = wordsOf(said3), most = setting("speech.doll", "words"), len = setting("speech.doll", "len");
         return w3.length > most ? "too many words (" + most + " at most)" : w3.some((x2) => x2.length > len) ? "a word's too long (" + len + " letters at most)" : null;
       }],
       ["speech.least", () => {
         if (emote) return null;
         const n3 = setting("speech.least", "words");
-        return wordsOf(said2).length < n3 ? "say more: " + n3 + " words at least" : null;
+        return wordsOf(said3).length < n3 ? "say more: " + n3 + " words at least" : null;
       }],
       ["speech.phrases", () => {
         if (emote) return null;
         const l3 = setting("speech.phrases", "phrases") || [];
-        return l3.some((p3) => plain(p3) === plain(said2)) ? null : "you may only say: " + l3.join(" / ");
+        return l3.some((p3) => plain(p3) === plain(said3)) ? null : "you may only say: " + l3.join(" / ");
       }],
       ["speech.sounds", () => {
         if (emote) return null;
         const l3 = (setting("speech.sounds", "sounds") || []).map(collapse).filter((x2) => x2);
-        return wordsOf(said2).every((w3) => l3.includes(collapse(w3)) || !collapse(w3)) ? null : "only sounds: " + (setting("speech.sounds", "sounds") || []).join(", ");
+        return wordsOf(said3).every((w3) => l3.includes(collapse(w3)) || !collapse(w3)) ? null : "only sounds: " + (setting("speech.sounds", "sounds") || []).join(", ");
       }],
-      ["speech.shout", () => !emote && !enforced("speech.shout") && said2.replace(/[^\p{L}]/gu, "").length >= 4 && said2 === said2.toUpperCase() && said2 !== said2.toLowerCase() ? "no shoutin'" : null]
+      ["speech.shout", () => !emote && !enforced("speech.shout") && said3.replace(/[^\p{L}]/gu, "").length >= 4 && said3 === said3.toUpperCase() && said3 !== said3.toLowerCase() ? "no shoutin'" : null]
     ];
     for (const [id, f4] of tests) if (holds(id) && (enforced(id) || logged(id))) {
       const why = f4();
@@ -3169,8 +3171,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       for (const [from, to] of setting("speech.swap", "pairs") || []) if (from) out = onSpoken(out, (t3) => t3.replace(new RegExp("(^|[^\\p{L}\\p{N}])" + esc(from) + "(?=$|[^\\p{L}\\p{N}])", "giu"), (_m, pre) => pre + to));
     }
     if (enforced("speech.shout")) {
-      const said2 = spoken(out);
-      if (said2.replace(/[^\p{L}]/gu, "").length >= 4 && said2 === said2.toUpperCase() && said2 !== said2.toLowerCase()) {
+      const said3 = spoken(out);
+      if (said3.replace(/[^\p{L}]/gu, "").length >= 4 && said3 === said3.toUpperCase() && said3 !== said3.toLowerCase()) {
         out = onSpoken(out, (t3) => t3.toLowerCase());
         breach("speech.shout", "Your Rule book quieted that: no shoutin'.", true);
       }
@@ -5961,7 +5963,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function TheirBookAsk(props) {
-    const t3 = theirRules(props.mn), [asked3, setAsked] = d2(false);
+    const t3 = theirRules(props.mn), [asked4, setAsked] = d2(false);
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: [
         "\u{1F4CF} ",
@@ -5970,7 +5972,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       t3 && t3.no ? /* @__PURE__ */ u2("p", { children: t3.why }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed decides who may see it." }),
       /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(props.mn), onClick: () => setAsked(askRules(props.mn)), children: "Ask to see it" }),
-      asked3 && !t3 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+      asked4 && !t3 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
     ] });
   }
   var lines = (v3) => Array.isArray(v3) ? v3.join("\n") : "";
@@ -6381,7 +6383,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function TheirDeeds(props) {
-    const mn = props.mn, T4 = theirDeeds(mn), [asked3, setAsked] = d2(false);
+    const mn = props.mn, T4 = theirDeeds(mn), [asked4, setAsked] = d2(false);
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: [
         "\u{1F4DC} The Deeds bindin' ",
@@ -6405,7 +6407,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("span", { class: "chip" + (live(c3) ? " acc" : ""), children: leftOf(c3) })
       ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Nothin' they've let you see." })),
       /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn) || !runsDeed(mn), onClick: () => setAsked(askDeeds(mn)), children: T4 ? "Look again" : "Ask to see them" }),
-      asked3 && !T4 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+      asked4 && !T4 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
     ] });
   }
   function DeedScreen(props) {
@@ -7871,7 +7873,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   // deed/src/ui/orders.tsx
   var placeWord = (r3) => r3 === "off" ? "Nobody" : UP_FROM[r3] || r3;
   function OrdersScreen() {
-    const [said2, setSaid] = d2(""), mine2 = may(me(), "orders"), p3 = pending();
+    const [said3, setSaid] = d2(""), mine2 = may(me(), "orders"), p3 = pending();
     const lately = entries().filter((e3) => e3.k === "order").slice(-12).reverse();
     return /* @__PURE__ */ u2("div", { children: [
       /* @__PURE__ */ u2("div", { class: "card", children: [
@@ -7925,7 +7927,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             }
           )
         ] })) }),
-        said2 && /* @__PURE__ */ u2("div", { class: "say", children: said2 })
+        said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
       ] }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "Lately" }),
@@ -8175,7 +8177,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   // deed/src/ui/brand.tsx
   var folk = () => (W.ChatRoomCharacter || []).map((c3) => c3 && c3.MemberNumber).filter((m3) => isMember(m3) && m3 !== me()).map((mn) => ({ mn, name: nameOf(mn) }));
   function BrandScreen() {
-    const on2 = brandOn(), o3 = brandOffer(), asks2 = witnessAsks(), given = brandsGiven(), [said2, setSaid] = d2(""), [wit, setWit] = d2(0);
+    const on2 = brandOn(), o3 = brandOffer(), asks2 = witnessAsks(), given = brandsGiven(), [said3, setSaid] = d2(""), [wit, setWit] = d2(0);
     return /* @__PURE__ */ u2("div", { children: [
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("p", { children: "The brand is hardcore's own ceremony, with three people: the brander (a keyholder of yours while you're in hardcore, or the farm), you, and a witness. Sealed, it's on your Deed and theirs, the room's told, and any gear it welds on stays on: take it off and it comes back." }),
@@ -8249,7 +8251,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             " to witness it."
           ] }) : null
         ] }),
-        said2 && /* @__PURE__ */ u2("div", { class: "say", children: said2 })
+        said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
       ] }),
       asks2.length > 0 && /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "Asked to witness" }),
@@ -8411,6 +8413,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       auto: p3.auto !== void 0 ? p3.auto === true : was ? was.auto : true,
       pauses: clampN(p3.pauses, 0, 5, was ? was.pauses : 3),
       early: p3.early !== void 0 ? p3.early === true : was ? was.early : true,
+      dress: p3.dress !== void 0 ? p3.dress === true : was ? was.dress : true,
       by,
       at: now()
     };
@@ -8436,7 +8439,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var farmSaid = () => told3;
   function tellFarm(on2, why) {
     const n3 = S4().now;
-    if (on2 && n3) sendTo(BOT, "deedShift", { on: true, kind: n3.kind, until: n3.until, name: n3.name });
+    if (on2 && n3) sendTo(BOT, "deedShift", { on: true, kind: n3.kind, until: n3.until, name: n3.name, dress: n3.dress && n3.kind !== "drone" });
     else sendTo(BOT, "deedShift", { on: false, why: why || "" });
   }
   var companion2 = () => W.FarmhandCompanion;
@@ -8459,7 +8462,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       need = Math.max(0, p3.hours * 36e5 - S4().week.ms);
       if (!need) return "This week's hours are done.";
     }
-    S4().now = { id: p3.id, kind: p3.kind, dkind: p3.dkind, name: p3.name, mode: p3.mode, start: t3, until, need, worked: 0, last: t3, paused: 0, pausesLeft: p3.pauses, early: p3.early && p3.mode !== "week" };
+    S4().now = { id: p3.id, kind: p3.kind, dkind: p3.dkind, name: p3.name, mode: p3.mode, start: t3, until, need, worked: 0, last: t3, paused: 0, pausesLeft: p3.pauses, early: p3.early && p3.mode !== "week", dress: p3.dress };
     add(me(), "shift", "clocked in" + (how === "auto" ? " (by itself)" : "") + ": " + planWords(p3));
     note("\u{1F570}\uFE0F On shift as " + KIND_WORD[p3.kind] + (p3.name ? ", " + p3.name : "") + (until ? ", till " + hm(p3.to) : need ? ", " + span(need) + " of it" : "") + ". Time counts while you're on." + (p3.pauses ? " Pauses: " + p3.pauses + " of 15 minutes." : ""));
     if (p3.kind === "drone") {
@@ -8573,6 +8576,28 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       changed();
       return true;
     }
+    if (m3.type === "deedShiftsAsk") {
+      if (rankOf(m3.from) !== "blocked") sendTo(m3.from, "deedShifts", shiftsFor(m3.from));
+      return true;
+    }
+    if (m3.type === "deedShifts") {
+      onTheirShifts(m3);
+      return true;
+    }
+    if (m3.type === "deedShiftSet" || m3.type === "deedShiftDrop") {
+      const id = String(m3.id || "").slice(0, 12);
+      const w3 = m3.type === "deedShiftSet" ? setPlan(m3.from, id, m3.p && typeof m3.p === "object" ? m3.p : {}) : dropPlan(m3.from, id);
+      sendTo(m3.from, "deedShiftSaid", { ok: !w3, why: w3 });
+      if (!w3) sendTo(m3.from, "deedShifts", shiftsFor(m3.from));
+      return true;
+    }
+    if (m3.type === "deedShiftSaid") {
+      if (asked3[m3.from] && Date.now() - asked3[m3.from] < 12e4) {
+        said2 = { from: m3.from, ok: m3.ok === true, why: oneLine(m3.why, 200) };
+        changed();
+      }
+      return true;
+    }
     if (m3.type === "deedShiftOff") {
       if (S4().now && (isKey(m3.from) || rankOf(m3.from) === "owner" || rankOf(m3.from) === "farm")) finish("let", m3.from);
       return true;
@@ -8581,6 +8606,72 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function letOff(mn) {
     return sendTo(mn, "deedShiftOff", {});
+  }
+  var theirs8 = {};
+  var asked3 = {};
+  var said2 = null;
+  var theirShifts = (mn) => theirs8[mn] || null;
+  var shiftSaid = () => said2;
+  function askShifts(mn) {
+    asked3[mn] = Date.now();
+    return sendTo(mn, "deedShiftsAsk", {});
+  }
+  function sendShiftSet(mn, id, p3) {
+    asked3[mn] = Date.now();
+    said2 = null;
+    return sendTo(mn, "deedShiftSet", { id, p: p3 });
+  }
+  function sendShiftDrop(mn, id) {
+    asked3[mn] = Date.now();
+    said2 = null;
+    return sendTo(mn, "deedShiftDrop", { id });
+  }
+  var seesShifts = (mn) => may(mn, "shifts") || isKey(mn) || rankOf(mn) === "owner" || rankOf(mn) === "farm";
+  function shiftsFor(mn) {
+    if (!seesShifts(mn)) return { no: true };
+    const n3 = S4().now;
+    return {
+      plans: plans(),
+      set: may(mn, "shifts"),
+      now: n3 ? { kind: n3.kind, name: n3.name, worked: n3.worked, left: n3.mode === "days" ? Math.max(0, n3.until - now()) : Math.max(0, n3.need - n3.worked), paused: !!n3.paused } : null
+    };
+  }
+  var KINDS2 = ["stock", "hand", "drone"];
+  function cleanPlan(v3) {
+    const x2 = v3 && typeof v3 === "object" ? v3 : {};
+    const id = String(x2.id || "");
+    if (!/^s[a-z0-9]{6,10}$/.test(id)) return null;
+    const kind = KINDS2.includes(x2.kind) ? x2.kind : "stock", mode = x2.mode === "len" || x2.mode === "week" ? x2.mode : "days";
+    return {
+      id,
+      kind,
+      dkind: oneLine(x2.dkind, 20) || "labour",
+      name: oneLine(x2.name, 40),
+      mode,
+      days: (Array.isArray(x2.days) ? x2.days : []).filter((d3) => Number.isInteger(d3) && d3 >= 0 && d3 <= 6).slice(0, 7),
+      from: clampN(x2.from, 0, 1439, 540),
+      to: clampN(x2.to, 1, 1440, 600),
+      mins: clampN(x2.mins, 15, 720, 60),
+      hours: clampN(x2.hours, 1, 60, 5),
+      auto: x2.auto !== false,
+      pauses: clampN(x2.pauses, 0, 5, 3),
+      early: x2.early !== false,
+      dress: x2.dress !== false,
+      by: 0,
+      at: 0
+    };
+  }
+  function onTheirShifts(m3) {
+    if (!asked3[m3.from] || Date.now() - asked3[m3.from] > 12e4) return;
+    const n3 = m3.now && typeof m3.now === "object" ? m3.now : null;
+    theirs8[m3.from] = {
+      at: Date.now(),
+      no: m3.no === true,
+      set: m3.set === true,
+      plans: (Array.isArray(m3.plans) ? m3.plans : []).slice(0, MAX_PLANS).map(cleanPlan).filter((p3) => !!p3),
+      now: n3 ? { kind: KINDS2.includes(n3.kind) ? n3.kind : "stock", name: oneLine(n3.name, 40), worked: clampN(n3.worked, 0, 1e9, 0), left: clampN(n3.left, 0, 1e9, 0), paused: n3.paused === true } : null
+    };
+    changed();
   }
   function initShifts() {
     setInterval(shiftTick, 2e4);
@@ -8593,22 +8684,85 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   };
   var hm2 = (m3) => String(Math.floor(m3 / 60) % 24).padStart(2, "0") + ":" + String(m3 % 60).padStart(2, "0");
   var DRONES = ["labour", "pony", "kennel", "sex", "breeding", "milking", "nugget"];
-  function ShiftsScreen() {
-    const n3 = onShift(), list2 = plans(), mine2 = may(me(), "shifts"), F = farmSaid();
-    const [said2, setSaid] = d2(""), [sure, setSure] = d2(false);
+  function PlanForm(props) {
     const [kind, setKind] = d2("stock"), [dkind, setDkind] = d2("labour"), [mode, setMode] = d2("days"), [days2, setDays] = d2([1, 2, 3, 4, 5]);
     const [from, setFrom] = d2("09:00"), [to, setTo] = d2("10:00"), [mins5, setMins] = d2(60), [hours, setHours] = d2(5), [name, setName] = d2("");
-    const [auto, setAuto] = d2(true), [pauses, setPauses] = d2(3), [early, setEarly] = d2(true);
-    const left3 = n3 ? n3.mode === "days" ? Math.max(0, n3.until - now()) : Math.max(0, n3.need - n3.worked) : 0;
+    const [auto, setAuto] = d2(true), [pauses, setPauses] = d2(3), [early, setEarly] = d2(true), [dress, setDress] = d2(true), [said3, setSaid] = d2("");
     const add2 = () => {
-      const w3 = setPlan(me(), "", { kind, dkind, name, mode, days: days2, from: toMin(from), to: toMin(to), mins: mins5, hours, auto, pauses, early });
-      setSaid(w3 || "Set.");
+      setSaid(props.onSet({ kind, dkind, name, mode, days: days2, from: toMin(from), to: toMin(to), mins: mins5, hours, auto, pauses, early, dress }));
       draw();
     };
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: props.title }),
+      /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("label", { children: [
+          "As ",
+          /* @__PURE__ */ u2("select", { "aria-label": "As", value: kind, onChange: (e3) => setKind(e3.currentTarget.value), children: [
+            /* @__PURE__ */ u2("option", { value: "stock", children: "livestock" }),
+            /* @__PURE__ */ u2("option", { value: "hand", children: "a farmhand" }),
+            /* @__PURE__ */ u2("option", { value: "drone", children: "a drone" })
+          ] })
+        ] }),
+        kind === "drone" && /* @__PURE__ */ u2("select", { "aria-label": "Drone kind", value: dkind, onChange: (e3) => setDkind(e3.currentTarget.value), children: DRONES.map((d3) => /* @__PURE__ */ u2("option", { value: d3, children: d3 })) }),
+        /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: "Its name (optional)", value: name, onInput: (e3) => setName(e3.currentTarget.value) })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("label", { children: [
+        "When ",
+        /* @__PURE__ */ u2("select", { "aria-label": "When", value: mode, onChange: (e3) => setMode(e3.currentTarget.value), children: [
+          /* @__PURE__ */ u2("option", { value: "days", children: "set days and hours" }),
+          /* @__PURE__ */ u2("option", { value: "len", children: "a set length" }),
+          /* @__PURE__ */ u2("option", { value: "week", children: "hours a week" })
+        ] })
+      ] }) }),
+      mode === "days" && /* @__PURE__ */ u2("div", { class: "row", children: [
+        DAY_WORDS.map((d3, i4) => /* @__PURE__ */ u2("label", { children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: days2.includes(i4), onChange: (e3) => setDays(e3.currentTarget.checked ? [...days2, i4] : days2.filter((x2) => x2 !== i4)) }),
+          " ",
+          d3
+        ] })),
+        /* @__PURE__ */ u2("input", { type: "text", "aria-label": "From", size: 5, value: from, onInput: (e3) => setFrom(e3.currentTarget.value) }),
+        " to",
+        /* @__PURE__ */ u2("input", { type: "text", "aria-label": "To", size: 5, value: to, onInput: (e3) => setTo(e3.currentTarget.value) }),
+        /* @__PURE__ */ u2("label", { children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: auto, onChange: (e3) => setAuto(e3.currentTarget.checked) }),
+          " clocks in by itself"
+        ] })
+      ] }),
+      mode === "len" && /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("input", { type: "number", "aria-label": "Minutes", min: 15, max: 720, value: mins5, onInput: (e3) => setMins(Number(e3.currentTarget.value)) }),
+        " minutes from clockin' in"
+      ] }),
+      mode === "week" && /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("input", { type: "number", "aria-label": "Hours a week", min: 1, max: 60, value: hours, onInput: (e3) => setHours(Number(e3.currentTarget.value)) }),
+        " hours a week"
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("label", { children: [
+          "Pauses ",
+          /* @__PURE__ */ u2("input", { type: "number", min: 0, max: 5, value: pauses, onInput: (e3) => setPauses(Number(e3.currentTarget.value)) })
+        ] }),
+        mode !== "week" && /* @__PURE__ */ u2("label", { children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: early, onChange: (e3) => setEarly(e3.currentTarget.checked) }),
+          " leavin' early breaks it"
+        ] }),
+        kind !== "drone" && /* @__PURE__ */ u2("label", { title: "Your stock outfit, or the farmhand uniform, for the shift; your own clothes back after", children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: dress, onChange: (e3) => setDress(e3.currentTarget.checked) }),
+          " the farm dresses you for it"
+        ] }),
+        /* @__PURE__ */ u2("button", { class: "btn acc", onClick: add2, children: "Set it" })
+      ] }),
+      said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
+    ] });
+  }
+  var extras2 = (p3) => (p3.mode === "days" && p3.auto ? " \xB7 clocks in by itself" : "") + (p3.early && p3.mode !== "week" ? " \xB7 leavin' early breaks it" : "") + " \xB7 " + p3.pauses + " pauses" + (p3.dress && p3.kind !== "drone" ? " \xB7 dressed for it" : "");
+  function ShiftsScreen() {
+    const n3 = onShift(), list2 = plans(), mine2 = may(me(), "shifts"), F = farmSaid();
+    const [said3, setSaid] = d2(""), [sure, setSure] = d2(false);
+    const left3 = n3 ? n3.mode === "days" ? Math.max(0, n3.until - now()) : Math.max(0, n3.need - n3.worked) : 0;
     return /* @__PURE__ */ u2("div", { children: [
       /* @__PURE__ */ u2("div", { class: "card", children: [
-        /* @__PURE__ */ u2("p", { children: "A shift is time you belong to the farm as somethin': livestock, a farmhand, or a drone. On set days and hours (it clocks in by itself while you're on), for a set length, or so many hours a week. The farm girl switches your farm role for it and back after." }),
-        /* @__PURE__ */ u2("p", { class: "muted", children: `Time only counts while you're on: bein' offline is never an offence. A pause is 15 minutes. Leavin' early while you're on (clockin' out, or leavin' the farm) breaks "Keep your shifts" if it's on you, unless a keyholder lets you off; the safeword ends a shift and breaks nothin'. /deed shift clocks you in or out.` })
+        /* @__PURE__ */ u2("p", { children: "A shift is time you belong to the farm as somethin': livestock, a farmhand, or a drone. On set days and hours (it clocks in by itself while you're on), for a set length, or so many hours a week. The farm girl switches your farm role for it and back after, and dresses you for it if you like: your stock outfit or the farmhand uniform, your own clothes back after." }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: `Time only counts while you're on: bein' offline is never an offence. A pause is 15 minutes. Leavin' early while you're on (clockin' out, or leavin' the farm) breaks "Keep your shifts" if it's on you, unless a keyholder lets you off; the safeword ends a shift and breaks nothin'. Whoever holds your "Set your shifts" say-so can set them from their own Deed. /deed shift clocks you in or out.` })
       ] }),
       n3 && /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: [
@@ -8650,11 +8804,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             /* @__PURE__ */ u2("span", { class: "muted", children: [
               "\xB7 ",
               planWords(p3),
-              p3.mode === "days" && p3.auto ? " \xB7 clocks in by itself" : "",
-              p3.early && p3.mode !== "week" ? " \xB7 leavin' early breaks it" : "",
-              " \xB7 ",
-              p3.pauses,
-              " pauses"
+              extras2(p3)
             ] })
           ] }),
           !n3 && /* @__PURE__ */ u2("button", { class: "btn acc", onClick: () => {
@@ -8663,84 +8813,63 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           }, children: "Clock in" }),
           mine2 && /* @__PURE__ */ u2("button", { class: "btn", disabled: !!n3 && n3.id === p3.id, onClick: () => setSaid(dropPlan(me(), p3.id) || "Taken off."), children: "Take off" })
         ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "No shifts yet." }),
-        said2 && /* @__PURE__ */ u2("div", { class: "say", children: said2 })
+        said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
       ] }),
-      mine2 && list2.length < MAX_PLANS && /* @__PURE__ */ u2("div", { class: "card", children: [
-        /* @__PURE__ */ u2("h2", { children: "A new shift" }),
-        /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("label", { children: [
-            "As ",
-            /* @__PURE__ */ u2("select", { "aria-label": "As", value: kind, onChange: (e3) => setKind(e3.currentTarget.value), children: [
-              /* @__PURE__ */ u2("option", { value: "stock", children: "livestock" }),
-              /* @__PURE__ */ u2("option", { value: "hand", children: "a farmhand" }),
-              /* @__PURE__ */ u2("option", { value: "drone", children: "a drone" })
-            ] })
-          ] }),
-          kind === "drone" && /* @__PURE__ */ u2("select", { "aria-label": "Drone kind", value: dkind, onChange: (e3) => setDkind(e3.currentTarget.value), children: DRONES.map((d3) => /* @__PURE__ */ u2("option", { value: d3, children: d3 })) }),
-          /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: "Its name (optional)", value: name, onInput: (e3) => setName(e3.currentTarget.value) })
-        ] }),
-        /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("label", { children: [
-          "When ",
-          /* @__PURE__ */ u2("select", { "aria-label": "When", value: mode, onChange: (e3) => setMode(e3.currentTarget.value), children: [
-            /* @__PURE__ */ u2("option", { value: "days", children: "set days and hours" }),
-            /* @__PURE__ */ u2("option", { value: "len", children: "a set length" }),
-            /* @__PURE__ */ u2("option", { value: "week", children: "hours a week" })
-          ] })
-        ] }) }),
-        mode === "days" && /* @__PURE__ */ u2("div", { class: "row", children: [
-          DAY_WORDS.map((d3, i4) => /* @__PURE__ */ u2("label", { children: [
-            /* @__PURE__ */ u2("input", { type: "checkbox", checked: days2.includes(i4), onChange: (e3) => setDays(e3.currentTarget.checked ? [...days2, i4] : days2.filter((x2) => x2 !== i4)) }),
-            " ",
-            d3
-          ] })),
-          /* @__PURE__ */ u2("input", { type: "text", "aria-label": "From", size: 5, value: from, onInput: (e3) => setFrom(e3.currentTarget.value) }),
-          " to",
-          /* @__PURE__ */ u2("input", { type: "text", "aria-label": "To", size: 5, value: to, onInput: (e3) => setTo(e3.currentTarget.value) }),
-          /* @__PURE__ */ u2("label", { children: [
-            /* @__PURE__ */ u2("input", { type: "checkbox", checked: auto, onChange: (e3) => setAuto(e3.currentTarget.checked) }),
-            " clocks in by itself"
-          ] })
-        ] }),
-        mode === "len" && /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("input", { type: "number", "aria-label": "Minutes", min: 15, max: 720, value: mins5, onInput: (e3) => setMins(Number(e3.currentTarget.value)) }),
-          " minutes from clockin' in"
-        ] }),
-        mode === "week" && /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("input", { type: "number", "aria-label": "Hours a week", min: 1, max: 60, value: hours, onInput: (e3) => setHours(Number(e3.currentTarget.value)) }),
-          " hours a week"
-        ] }),
-        /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("label", { children: [
-            "Pauses ",
-            /* @__PURE__ */ u2("input", { type: "number", min: 0, max: 5, value: pauses, onInput: (e3) => setPauses(Number(e3.currentTarget.value)) })
-          ] }),
-          mode !== "week" && /* @__PURE__ */ u2("label", { children: [
-            /* @__PURE__ */ u2("input", { type: "checkbox", checked: early, onChange: (e3) => setEarly(e3.currentTarget.checked) }),
-            " leavin' early breaks it"
-          ] }),
-          /* @__PURE__ */ u2("button", { class: "btn acc", onClick: add2, children: "Set it" })
-        ] })
-      ] }),
+      mine2 && list2.length < MAX_PLANS && /* @__PURE__ */ u2(PlanForm, { title: "A new shift", onSet: (p3) => setPlan(me(), "", p3) || "Set." }),
       !mine2 && /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { class: "muted", children: `Your shifts aren't yours to change just now (your Ties: "Set your shifts").` }) })
     ] });
   }
-  function LetOff(props) {
-    const [done2, setDone] = d2(false);
-    if (!wards()[props.mn] || !props.ver) return null;
+  function TheirShiftsCard(props) {
+    const mn = props.mn, T4 = theirShifts(mn), A2 = shiftSaid(), [off, setOff] = d2(false);
+    h2(() => {
+      if (props.ver && here(mn)) askShifts(mn);
+    }, [mn, props.ver]);
+    if (!props.ver) return null;
     return /* @__PURE__ */ u2("div", { class: "card", children: [
-      /* @__PURE__ */ u2("h2", { children: "\u{1F570}\uFE0F Their shift" }),
-      /* @__PURE__ */ u2("p", { class: "muted", children: "If they're on a shift, you can let them off it: it ends, and nothin' breaks." }),
-      /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(props.mn), onClick: () => {
-        letOff(props.mn);
-        setDone(true);
-      }, children: "Let them off their shift" }),
-      done2 && /* @__PURE__ */ u2("div", { class: "say", children: "Sent: if they're on one, it's over." })
+      /* @__PURE__ */ u2("h2", { children: "\u{1F570}\uFE0F Their shifts" }),
+      !T4 && /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed decides who sees them: their owner and keyholders, and whoever they've let set them." }),
+      T4 && T4.no && /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed doesn't show you their shifts." }),
+      T4 && !T4.no && T4.now && /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("span", { class: "grow", children: [
+          "On shift now: ",
+          /* @__PURE__ */ u2("b", { children: [
+            KIND_WORD[T4.now.kind],
+            T4.now.name ? ", " + T4.now.name : ""
+          ] }),
+          ", ",
+          span(T4.now.worked),
+          " worked",
+          T4.now.left ? ", " + span(T4.now.left) + " to go" : "",
+          T4.now.paused ? " (paused)" : "",
+          "."
+        ] }),
+        /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn), onClick: () => {
+          letOff(mn);
+          setOff(true);
+        }, children: "Let them off it" })
+      ] }),
+      off && /* @__PURE__ */ u2("div", { class: "say", children: "Sent: their shift's over, and nothin' breaks." }),
+      T4 && !T4.no && (T4.plans.length ? /* @__PURE__ */ u2("ul", { class: "list", children: T4.plans.map((p3) => /* @__PURE__ */ u2("li", { children: [
+        /* @__PURE__ */ u2("span", { class: "grow", children: [
+          /* @__PURE__ */ u2("b", { children: p3.name || KIND_WORD[p3.kind] }),
+          " ",
+          /* @__PURE__ */ u2("span", { class: "muted", children: [
+            "\xB7 ",
+            planWords(p3),
+            extras2(p3)
+          ] })
+        ] }),
+        T4.set && /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn), onClick: () => sendShiftDrop(mn, p3.id), children: "Take off" })
+      ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "No shifts set." })),
+      A2 && A2.from === mn && !A2.ok && /* @__PURE__ */ u2("div", { class: "say bad", children: A2.why }),
+      /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn), onClick: () => askShifts(mn), children: T4 ? "Look again" : "Ask to see them" }),
+      T4 && !T4.no && T4.set && T4.plans.length < MAX_PLANS && /* @__PURE__ */ u2(PlanForm, { title: "Set them a shift", onSet: (p3) => sendShiftSet(mn, "", p3) ? "Sent: their Deed sets it, and tells them." : "They need to be in the room." })
     ] });
   }
 
   // deed/src/ui/theirs.tsx
   function TheirSays(props) {
-    const mn = props.mn, D3 = theirDeed(mn), [asked3, setAsked] = d2(false), [num3, setNum] = d2("");
+    const mn = props.mn, D3 = theirDeed(mn), [asked4, setAsked] = d2(false), [num3, setNum] = d2("");
     const can = here(mn) && !!deedVer(mn);
     const preset = D3 ? (PRESETS.find((p3) => p3.id === D3.preset) || { name: "their own" }).name : "";
     return /* @__PURE__ */ u2("div", { class: "card", children: [
@@ -8818,7 +8947,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           children: D3 && !D3.no ? "Look again" : "Ask to see it"
         }
       ),
-      asked3 && !D3 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+      asked4 && !D3 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
     ] });
   }
   function YouHold(props) {
@@ -8873,7 +9002,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function TheirsScreen(props) {
-    const mn = props.mn, w3 = wards()[mn], L2 = theirLedger(mn), [asked3, setAsked] = d2(false);
+    const mn = props.mn, w3 = wards()[mn], L2 = theirLedger(mn), [asked4, setAsked] = d2(false);
     const ver = deedVer(mn), name = nameOf(mn, w3 ? w3.name : ""), [checking, setChecking] = d2(false);
     const check3 = () => {
       if (here(mn) && ping(mn, true)) {
@@ -8915,7 +9044,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2(TheirSays, { mn }),
       /* @__PURE__ */ u2(GiveOrders, { mn, ver: ver || "" }),
       /* @__PURE__ */ u2(TheirBrand, { mn, ver: ver || "", holder: !!w3 }),
-      /* @__PURE__ */ u2(LetOff, { mn, ver: ver || "" }),
+      /* @__PURE__ */ u2(TheirShiftsCard, { mn, ver: ver || "" }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "\u{1F4CF} Their Rule book" }),
         /* @__PURE__ */ u2("p", { class: "muted", children: "Their rules, and who may set them, are their Deed's to say." }),
@@ -8981,7 +9110,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             children: L2 ? "Read it again" : "Ask to read it"
           }
         ),
-        asked3 && !L2 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+        asked4 && !L2 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
       ] }),
       L2 && !L2.no && L2.tally && /* @__PURE__ */ u2("div", { children: [
         /* @__PURE__ */ u2("h2", { children: "\u{1F4CA} Their Tally" }),
@@ -8992,6 +9121,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.20", what: [
+      "Shifts, part two: the farm dresses you for a shift (your stock outfit, or the farmhand uniform) and gives your own clothes back after, its padlocks opened. A tick on each shift turns it off; a drone shift keeps the drone card's own uniform.",
+      "Their shifts on somebody's page: their owner and keyholders see them and the one they're on, and can let them off it. Whoever holds their \u201CSet your shifts\u201D say-so sets and takes off their shifts from their own Deed; they're told, and it's in their Ledger."
+    ] },
     { v: "0.19", what: [
       "Shifts (/deed shifts, and /deed shift to clock in or out): time you belong to the farm as livestock, a farmhand, or a drone. On set days and hours (it clocks in by itself while you're on), for a set length, or so many hours a week. The farm girl switches your farm role for it and back after, and her office board shows who's on shift. Time only counts while you're on; pauses for real life; leavin' early while on breaks \u201CKeep your shifts\u201D if it's on you, unless a keyholder lets you off; the safeword ends it and breaks nothin'. Every tile on the menu is open now.",
       "Fixed: somebody's page said they didn't run the Deed when they did, so you couldn't offer them a Deed, and a signed Deed's updates didn't reach them. The Deed loads a moment after you land in your room, so nobody had said hi. Now it says hi when it loads, asks them straight out when you open their page (\u201CAskin' their Deed\u2026\u201D), and asks anybody it hasn't heard from. \u201CHere without the Deed\u201D is only noted after their Deed's been asked and hasn't answered.",
@@ -9254,7 +9387,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/rooms.tsx
   function RoomsScreen() {
-    const [name, setName] = d2(""), [map, setMap] = d2(false), [code, setCode] = d2(""), [said2, setSaid] = d2("");
+    const [name, setName] = d2(""), [map, setMap] = d2(false), [code, setCode] = d2(""), [said3, setSaid] = d2("");
     const [sure, setSure] = d2(""), [shown, setShown] = d2(""), [named, setNamed] = d2(""), [newName, setNewName] = d2("");
     const list2 = roomList(), inside = inRoom(), admin = inside && amAdmin(), lobby = !inside && W.CurrentScreen === "ChatSearch";
     const cur = inside ? roomNow(false) : null;
@@ -9267,7 +9400,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("p", { children: "Room setups you've kept: its name, description, background, size, who's admin, whitelisted and banned, what's blocked, who can see it and come in, and its map if you like. Put one back with a click." }),
         /* @__PURE__ */ u2("p", { class: "muted", children: inside ? admin ? "You're admin here: puttin' one back changes this room (it keeps this room's name unless you say)." : "You're not an admin here, so you can keep this room but not change it." : lobby ? "You're in the lobby: open one in the game's Create room, then press Create." : "Go to a room to keep it or put one back, or to the lobby to make one from it." })
       ] }),
-      said2 && /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { children: said2 }) }),
+      said3 && /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { children: said3 }) }),
       inside && /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: [
           "Keep this room",
@@ -9599,7 +9732,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
   }
   function takeOver() {
-    const S7 = st(), D3 = readDispensary(), said2 = [];
+    const S7 = st(), D3 = readDispensary(), said3 = [];
     const first = !S7.moved;
     if (D3 && first) {
       let n3 = 0;
@@ -9607,16 +9740,16 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         S7.keys.push(k3);
         n3++;
       }
-      if (n3) said2.push(n3 + " keyholder" + (n3 === 1 ? "" : "s"));
+      if (n3) said3.push(n3 + " keyholder" + (n3 === 1 ? "" : "s"));
       let w3 = 0;
       for (const [k3, x2] of Object.entries(D3.wards)) if (!S7.wards[k3]) {
         S7.wards[k3] = Object.assign({}, x2, { deed: false });
         w3++;
       }
-      if (w3) said2.push(w3 + " key" + (w3 === 1 ? "" : "s") + " you hold");
+      if (w3) said3.push(w3 + " key" + (w3 === 1 ? "" : "s") + " you hold");
       if (D3.stock && !S7.stock) {
         S7.stock = true;
-        said2.push("your place on the farm's books");
+        said3.push("your place on the farm's books");
       }
     }
     if (D3 && D3.hard.on && !S7.hard.on && D3.hard.since > S7.hard.ended && D3.hard.since > S7.hard.since) {
@@ -9626,13 +9759,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         S7.hard = { on: true, since: H2.since, until, checkAt: H2.checkAt || H2.since, ended: S7.hard.ended };
         for (const l3 of H2.log) S7.ledger.push({ t: l3.t, by: l3.by, k: "move", what: "(Dispensary) " + l3.what });
         S7.ledger.sort((a3, b2) => a3.t - b2.t);
-        said2.push("your hardcore" + (until ? ", endin' on the same date" : ", with no end date"));
+        said3.push("your hardcore" + (until ? ", endin' on the same date" : ", with no end date"));
       }
     }
     if (first) S7.moved = now();
-    if (said2.length) add(me(), "move", "brought over from the Dispensary: " + said2.join(", "), true);
+    if (said3.length) add(me(), "move", "brought over from the Dispensary: " + said3.join(", "), true);
     else if (first) save(true);
-    return said2;
+    return said3;
   }
 
   // deed/src/entry.ts
@@ -10653,8 +10786,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     addCheck((type, msg) => {
       if (!owed || !holds("social.greet") || setting("social.greet", "how") !== "first" || !greet()) return null;
       if (type === "Whisper" || type === "Emote" && !setting("social.greet", "emotes")) return null;
-      const g2 = greet(), said2 = type === "Emote" ? "*" + spoken(msg) : spoken(msg);
-      if (plain4(said2) === plain4(g2) && type === "Emote" === g2.startsWith("*")) {
+      const g2 = greet(), said3 = type === "Emote" ? "*" + spoken(msg) : spoken(msg);
+      if (plain4(said3) === plain4(g2) && type === "Emote" === g2.startsWith("*")) {
         owed = false;
         return null;
       }
@@ -11605,6 +11738,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ping,
     peerTick,
     openFrom: (mn) => openWindow({ id: "theirs", title: "#" + mn, arg: mn }, mn),
+    askShifts,
+    theirShifts,
     setPlan,
     dropPlan,
     shiftPlans: plans,

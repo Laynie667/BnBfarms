@@ -65,6 +65,7 @@ function page(o) {
   D.shiftTick();
   const n1 = D.onShift();
   ok(n1 && n1.id === sd.id && n1.kind === "stock" && P.to(BOT, "deedShift").pop().on === true && P.to(BOT, "deedShift").pop().kind === "stock", "inside its time, on the farm: it clocks in by itself, and the farm girl's told");
+  ok(P.to(BOT, "deedShift").pop().dress === true, "and to dress her for it (on unless the shift says not)");
   ok(/already/.test(D.clockIn(sl.id, "button")), "one shift at a time");
   n1.last = Date.now() - 30000; D.shiftTick();
   ok(D.onShift().worked >= 29000, "time counts while she's on");
@@ -110,9 +111,35 @@ function page(o) {
   // not its time
   D.setPlan(ME, "", { kind: "stock", mode: "days", days: [(day + 3) % 7], from: 60, to: 120 });
   ok(/isn't time/.test(D.clockIn(D.shiftPlans()[3].id, "button")), "a days shift, not its day: it isn't time");
+  // PART TWO: who sees and sets her shifts from their own Deed
+  P.sent.length = 0;
+  P.hid(STRANGER, "deedShiftsAsk", {}); P.hid(KEY, "deedShiftsAsk", {}); await wait(30);
+  ok(P.to(STRANGER, "deedShifts").pop().no === true, "a stranger asks to see her shifts: no");
+  const ks = P.to(KEY, "deedShifts").pop();
+  ok(ks.plans.length === 4 && ks.set === false, "her keyholder sees them (but can't set them: her owner's say, by default)");
+  P.hid(KEY, "deedShiftSet", { id: "", p: { kind: "stock" } }); await wait(30);
+  ok(P.to(KEY, "deedShiftSaid").pop().ok === false && D.shiftPlans().length === 4, "her keyholder can't set one");
+  P.local.length = 0;
+  P.hid(OWNER, "deedShiftSet", { id: "", p: { kind: "hand", mode: "len", mins: 45, name: "Evening chores", dress: false } }); await wait(30);
+  const ev = D.shiftPlans().find((x) => x.name === "Evening chores");
+  ok(P.to(OWNER, "deedShiftSaid").pop().ok === true && ev && ev.mins === 45 && ev.dress === false && ev.by === OWNER, "her owner sets her a shift from their own Deed");
+  ok(P.local.some((h) => /set a shift of yours: 45 min from clockin' in, as a farmhand/.test(h)) && D.st().ledger.some((e) => e.k === "shift" && /set a shift/.test(e.what)), "and she's told, and it's in her Ledger");
+  P.hid(OWNER, "deedShiftDrop", { id: ev.id }); await wait(30);
+  ok(!D.shiftPlans().some((x) => x.name === "Evening chores") && P.to(OWNER, "deedShifts").pop().plans.length === 4, "her owner takes it off again, and sees the list as it is");
+  // and the other way: her Deed readin' somebody else's
+  ok(D.askShifts(KEY), "she asks to see her keyholder's shifts");
+  P.hid(KEY, "deedShifts", { set: true, plans: [{ id: "sabcdefg", kind: "drone", dkind: "milking", mode: "week", hours: 4 }, { id: "bad id", kind: "stock" }], now: { kind: "hand", name: "Lock-up", worked: 600000, left: 1200000 } }); await wait(30);
+  const T = D.theirShifts(KEY);
+  ok(T && T.set && T.plans.length === 1 && T.plans[0].dkind === "milking" && T.now.name === "Lock-up", "their answer's read (a bad shift left out)");
+  P.hid(KEY, "deedHi", { ver: "0.20.0", re: 1 }); await wait(30);
+  P.w.__deed.openFrom(KEY); await wait(250);
+  ok(/Their shifts/.test(P.text()) && /On shift now: a farmhand, Lock-up/.test(P.text()) && /Set them a shift/.test(P.text()), "her page for them: their shifts, the one they're on, and settin' them one");
+  P.w.FarmhandDeed.close && P.w.FarmhandDeed.close();
   // her say over them
   D.setSay(ME, "shifts", "key", false);
   ok(/isn't yours/.test(D.setPlan(ME, "", { kind: "stock" })), "her say given away: she can't change them");
+  P.hid(KEY, "deedShiftSet", { id: "", p: { kind: "stock", mode: "len", mins: 30 } }); await wait(30);
+  ok(P.to(KEY, "deedShiftSaid").pop().ok === true, "and her keyholder can, now");
   // the screen
   P.w.FarmhandDeed.open("shifts"); await wait(200);
   ok(/Your shifts/.test(P.text()) && /Morning milk/.test(P.text()) && /hours a week, any time, as a drone \(milking\)/.test(P.text()), "/deed shifts");

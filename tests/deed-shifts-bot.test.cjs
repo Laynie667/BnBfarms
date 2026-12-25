@@ -36,7 +36,12 @@ const msgsTo=(mn,type,from)=>sent.slice(from||0).filter(([e,d])=>d&&d.Content===
 const DAY=86400000;
 (async()=>{ await wait(3500); const cfg=W.__cfg; cfg.USER_COOLDOWN_S=0; cfg.SEND_INTERVAL_MS=2;
   const R=(mn)=>W.FarmhandLedger().people[mn];
-  let n=sent.length; await hid(610,'deedShift',{on:true,kind:'stock',until:Date.now()+3600000,name:'Morning milk'});
+  for (const mn of [610,611,600]) await hid(mn,'hello',{ver:'0.121.0'},50);
+  await hid(221397,'outfitSave',{slot:'uniform:farmhand',data:'HANDDATA',items:5,locks:0},50);
+  await hid(221397,'outfitSave',{slot:'stock',data:'STOCKDATA',items:7,locks:0},50);
+  let n=sent.length; await hid(610,'deedShift',{on:true,kind:'stock',until:Date.now()+3600000,name:'Morning milk',dress:true});
+  const dressed=msgsTo(610,'outfit',n)[0]||{};
+  ok(dressed.auto===true && R(610).shiftDressed===dressed.slot && !!dressed.slot, "dressed for it: her stock outfit goes on with no askin' (she picked it on the shift)");
   ok(R(610).onDuty===false && R(610).roles.includes('LIVESTOCK') && R(610).shiftWas && R(610).shiftWas.onDuty===true, "a farmhand's livestock shift: turned out to pasture (stock, keys away), and how they were is kept");
   let a=msgsTo(610,'deedShiftOk',n);
   ok(a.length===1 && a[0].on===true && /Keys are put away/.test(a[0].said), "and told so");
@@ -44,9 +49,11 @@ const DAY=86400000;
   ok(msgsTo(610,'deedShiftOk',n).length===0 && R(610).shiftWas.onDuty===true, "said again (the farm girl reloaded, or they came back): nothin' switched twice");
   ok(/N610 \(610\): livestock · Morning milk/.test(W.__shiftsText()), "the office board shows who's on shift, as what");
   n=sent.length; await hid(610,'deedShift',{on:false,why:'done'});
+  ok((msgsTo(610,'outfitBack',n)[0]||{}).farmLocks===true && !R(610).shiftDressed, "shift's done: her own clothes back, the farm's padlocks opened");
   ok(R(610).onDuty===true && !R(610).roles.includes('LIVESTOCK') && !R(610).shiftWas && /yourself again/.test((msgsTo(610,'deedShiftOk',n)[0]||{}).said||''), "shift's done: back on duty, the livestock role gone again, and told");
   // a farmhand shift for someone out at pasture
-  await hid(611,'deedShift',{on:true,kind:'hand'});
+  n=sent.length; await hid(611,'deedShift',{on:true,kind:'hand',dress:true});
+  ok((msgsTo(611,'outfit',n)[0]||{}).slot==='uniform:farmhand', "a farmhand shift: into the farmhand uniform");
   ok(R(611).onDuty===true, "a farmhand shift: on duty for it");
   await hid(611,'deedShift',{on:false});
   ok(R(611).onDuty===false, "after: back out to pasture, as they were");
@@ -54,7 +61,8 @@ const DAY=86400000;
   n=sent.length; await hid(777,'deedShift',{on:true,kind:'stock'});
   ok(/not on the farm's books/.test((msgsTo(777,'deedShiftOk',n)[0]||{}).said||''), "somebody not on the books: told a shift needs them on them");
   // plain stock: nothin' to switch, just on the board
-  await hid(600,'deedShift',{on:true,kind:'stock'});
+  n=sent.length; await hid(600,'deedShift',{on:true,kind:'stock'});
+  ok(msgsTo(600,'outfit',n).length===0, "a shift that says not to: nobody's dressed");
   ok(R(600).onDuty===true && !R(600).shiftWas && /N600 \(600\): livestock/.test(W.__shiftsText()), "livestock who aren't staff: on the board, nothin' switched");
   out(fails?('FAIL ('+fails+')'):'ALL OK'); process.exit(fails?1:0);
 })().catch(e=>{ out('ERROR',e&&e.stack||e); process.exit(1); });

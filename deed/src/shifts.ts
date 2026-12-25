@@ -11,7 +11,12 @@
      times a shift. Leavin' early while you're on (clockin' out, or leavin' the farm) breaks "Keep your shifts" if it's
      on you, unless a keyholder lets you off; the safeword always ends a shift without breakin' anythin'.
    • Who may set your shifts: the "Set your shifts" say-so (in hardcore, your keyholders hold it).
-     deedShift { on, kind, until, name } → the farm girl → deedShiftOk { on, kind, said }      deedShiftOff {} (a keyholder lets you off)
+     deedShift { on, kind, until, name, dress } → the farm girl → deedShiftOk { on, kind, said }      deedShiftOff {} (a keyholder lets you off)
+   PART TWO (Dec 25, Laynie picked it): the farm dresses you for a shift (on unless the shift says not: your stock outfit
+   or the farmhand uniform, your own clothes back after), and whoever holds your "Set your shifts" say-so sets them from
+   their own Deed, on your page: deedShiftsAsk {} → deedShifts { plans, now, set } (or { no })
+     deedShiftSet { id, p } / deedShiftDrop { id } → deedShiftSaid { ok, why }, then deedShifts again
+   Your owner and keyholders see them too; whoever you've let set them sees and sets; nobody else.
 */
 import { W, me, here, nameOf, who, inRoom } from "./game";
 import { BOT } from "./config";
@@ -53,7 +58,7 @@ export function planWords(p: ShiftPlan): string {
 }
 
 // ── settin' them ──
-export interface PlanSet { kind?: unknown; dkind?: unknown; name?: unknown; mode?: unknown; days?: unknown; from?: unknown; to?: unknown; mins?: unknown; hours?: unknown; auto?: unknown; pauses?: unknown; early?: unknown; }
+export interface PlanSet { kind?: unknown; dkind?: unknown; name?: unknown; mode?: unknown; days?: unknown; from?: unknown; to?: unknown; mins?: unknown; hours?: unknown; auto?: unknown; pauses?: unknown; early?: unknown; dress?: unknown; }
 const clampN = (v: unknown, lo: number, hi: number, d: number): number => { const n = Number(v); return isFinite(n) ? Math.round(Math.max(lo, Math.min(hi, n))) : d; };
 export function setPlan(by: number, id: string, p: PlanSet): string {
   if (!may(by, "shifts")) return "That isn't yours to change.";
@@ -70,7 +75,8 @@ export function setPlan(by: number, id: string, p: PlanSet): string {
     dkind: oneLine(p.dkind, 20) || (was ? was.dkind : "labour"), name: p.name !== undefined ? oneLine(p.name, 40) : was ? was.name : "", mode, days, from, to,
     mins: clampN(p.mins, 15, 720, was ? was.mins : 60), hours: clampN(p.hours, 1, 60, was ? was.hours : 5),
     auto: p.auto !== undefined ? p.auto === true : was ? was.auto : true, pauses: clampN(p.pauses, 0, 5, was ? was.pauses : 3),
-    early: p.early !== undefined ? p.early === true : was ? was.early : true, by, at: now(),
+    early: p.early !== undefined ? p.early === true : was ? was.early : true,
+    dress: p.dress !== undefined ? p.dress === true : was ? was.dress : true, by, at: now(),
   };
   S().plans = was ? plans().map((x) => (x.id === n.id ? n : x)) : [...plans(), n];
   add(by, "shift", (by === me() ? "" : nameOf(by) + " ") + (was ? "changed a shift: " : "set a shift: ") + planWords(n));
@@ -94,7 +100,7 @@ let told: { on: boolean; kind: string; said: string } | null = null;
 export const farmSaid = () => told;
 function tellFarm(on: boolean, why?: string): void {
   const n = S().now;
-  if (on && n) sendTo(BOT, "deedShift", { on: true, kind: n.kind, until: n.until, name: n.name });
+  if (on && n) sendTo(BOT, "deedShift", { on: true, kind: n.kind, until: n.until, name: n.name, dress: n.dress && n.kind !== "drone" });
   else sendTo(BOT, "deedShift", { on: false, why: why || "" });
 }
 const companion = (): any => (W as any).FarmhandCompanion;
@@ -111,7 +117,7 @@ export function clockIn(id: string, how: "button" | "auto" | "command"): string 
     const d = local(t); d.setHours(0, 0, 0, 0); until = d.getTime() + p.to * 60000;
   } else if (p.mode === "len") need = p.mins * 60000;
   else { if (S().week.start !== weekStart(t)) S().week = { start: weekStart(t), ms: 0 }; need = Math.max(0, p.hours * 3600000 - S().week.ms); if (!need) return "This week's hours are done."; }
-  S().now = { id: p.id, kind: p.kind, dkind: p.dkind, name: p.name, mode: p.mode, start: t, until, need, worked: 0, last: t, paused: 0, pausesLeft: p.pauses, early: p.early && p.mode !== "week" };
+  S().now = { id: p.id, kind: p.kind, dkind: p.dkind, name: p.name, mode: p.mode, start: t, until, need, worked: 0, last: t, paused: 0, pausesLeft: p.pauses, early: p.early && p.mode !== "week", dress: p.dress };
   add(me(), "shift", "clocked in" + (how === "auto" ? " (by itself)" : "") + ": " + planWords(p));
   note("🕰️ On shift as " + KIND_WORD[p.kind] + (p.name ? ", " + p.name : "") + (until ? ", till " + hm(p.to) : need ? ", " + span(need) + " of it" : "") + ". Time counts while you're on." + (p.pauses ? " Pauses: " + p.pauses + " of 15 minutes." : ""));
   if (p.kind === "drone") { const C = companion(); const r = C && typeof C.droneShift === "function" ? C.droneShift(p.dkind, Math.ceil((until ? until - t : need) / 3600000)) : null; if (r && !r.ok) note("🤖 The drone card says: " + r.why + "."); }
@@ -191,6 +197,16 @@ export function onShiftMsg(m: Msg): boolean {
     changed();
     return true;
   }
+  if (m.type === "deedShiftsAsk") { if (rankOf(m.from) !== "blocked") sendTo(m.from, "deedShifts", shiftsFor(m.from)); return true; }
+  if (m.type === "deedShifts") { onTheirShifts(m); return true; }
+  if (m.type === "deedShiftSet" || m.type === "deedShiftDrop") {
+    const id = String(m.id || "").slice(0, 12);
+    const w = m.type === "deedShiftSet" ? setPlan(m.from, id, (m.p && typeof m.p === "object" ? m.p : {}) as PlanSet) : dropPlan(m.from, id);
+    sendTo(m.from, "deedShiftSaid", { ok: !w, why: w });
+    if (!w) sendTo(m.from, "deedShifts", shiftsFor(m.from));
+    return true;
+  }
+  if (m.type === "deedShiftSaid") { if (asked[m.from] && Date.now() - asked[m.from] < 120000) { said = { from: m.from, ok: m.ok === true, why: oneLine(m.why, 200) }; changed(); } return true; }
   if (m.type === "deedShiftOff") {
     if (S().now && (isKey(m.from) || rankOf(m.from) === "owner" || rankOf(m.from) === "farm")) finish("let", m.from);
     return true;
@@ -198,4 +214,40 @@ export function onShiftMsg(m: Msg): boolean {
   return false;
 }
 export function letOff(mn: number): boolean { return sendTo(mn, "deedShiftOff", {}); }
+
+// ── on somebody else's page ──
+export interface TheirShifts { at: number; no: boolean; plans: ShiftPlan[]; now: { kind: ShiftKind; name: string; worked: number; left: number; paused: boolean } | null; set: boolean; }
+const theirs: Record<number, TheirShifts> = {}, asked: Record<number, number> = {};
+let said: { from: number; ok: boolean; why: string } | null = null;
+export const theirShifts = (mn: number): TheirShifts | null => theirs[mn] || null;
+export const shiftSaid = () => said;
+export function askShifts(mn: number): boolean { asked[mn] = Date.now(); return sendTo(mn, "deedShiftsAsk", {}); }
+export function sendShiftSet(mn: number, id: string, p: PlanSet): boolean { asked[mn] = Date.now(); said = null; return sendTo(mn, "deedShiftSet", { id, p: p as Record<string, unknown> }); }
+export function sendShiftDrop(mn: number, id: string): boolean { asked[mn] = Date.now(); said = null; return sendTo(mn, "deedShiftDrop", { id }); }
+const seesShifts = (mn: number): boolean => may(mn, "shifts") || isKey(mn) || rankOf(mn) === "owner" || rankOf(mn) === "farm";
+function shiftsFor(mn: number): Record<string, unknown> {
+  if (!seesShifts(mn)) return { no: true };
+  const n = S().now;
+  return { plans: plans(), set: may(mn, "shifts"),
+    now: n ? { kind: n.kind, name: n.name, worked: n.worked, left: n.mode === "days" ? Math.max(0, n.until - now()) : Math.max(0, n.need - n.worked), paused: !!n.paused } : null };
+}
+const KINDS: ShiftKind[] = ["stock", "hand", "drone"];
+function cleanPlan(v: unknown): ShiftPlan | null {
+  const x = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const id = String(x.id || "");
+  if (!/^s[a-z0-9]{6,10}$/.test(id)) return null;
+  const kind = KINDS.includes(x.kind as ShiftKind) ? (x.kind as ShiftKind) : "stock", mode = x.mode === "len" || x.mode === "week" ? x.mode : "days";
+  return { id, kind, dkind: oneLine(x.dkind, 20) || "labour", name: oneLine(x.name, 40), mode,
+    days: (Array.isArray(x.days) ? x.days : []).filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6).slice(0, 7),
+    from: clampN(x.from, 0, 1439, 540), to: clampN(x.to, 1, 1440, 600), mins: clampN(x.mins, 15, 720, 60), hours: clampN(x.hours, 1, 60, 5),
+    auto: x.auto !== false, pauses: clampN(x.pauses, 0, 5, 3), early: x.early !== false, dress: x.dress !== false, by: 0, at: 0 };
+}
+function onTheirShifts(m: Msg): void {
+  if (!asked[m.from] || Date.now() - asked[m.from] > 120000) return;
+  const n = (m.now && typeof m.now === "object" ? m.now : null) as Record<string, unknown> | null;
+  theirs[m.from] = { at: Date.now(), no: m.no === true, set: m.set === true,
+    plans: (Array.isArray(m.plans) ? m.plans : []).slice(0, MAX_PLANS).map(cleanPlan).filter((p): p is ShiftPlan => !!p),
+    now: n ? { kind: KINDS.includes(n.kind as ShiftKind) ? (n.kind as ShiftKind) : "stock", name: oneLine(n.name, 40), worked: clampN(n.worked, 0, 1e9, 0), left: clampN(n.left, 0, 1e9, 0), paused: n.paused === true } : null };
+  changed();
+}
 export function initShifts(): void { setInterval(shiftTick, 20000); }

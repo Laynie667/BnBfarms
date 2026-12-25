@@ -20,8 +20,8 @@ export interface Brand { id: string; by: number; byName: string; words: string; 
 export interface BrandGiven { id: string; to: number; name: string; words: string; at: number; wName: string; }
 // a shift (shifts.ts): when you belong to the farm as somethin', and the one you're on
 export type ShiftKind = "stock" | "hand" | "drone";
-export interface ShiftPlan { id: string; kind: ShiftKind; dkind: string; name: string; mode: "days" | "len" | "week"; days: number[]; from: number; to: number; mins: number; hours: number; auto: boolean; pauses: number; early: boolean; by: number; at: number; }
-export interface ShiftNow { id: string; kind: ShiftKind; dkind: string; name: string; mode: "days" | "len" | "week"; start: number; until: number; need: number; worked: number; last: number; paused: number; pausesLeft: number; early: boolean; }
+export interface ShiftPlan { id: string; kind: ShiftKind; dkind: string; name: string; mode: "days" | "len" | "week"; days: number[]; from: number; to: number; mins: number; hours: number; auto: boolean; pauses: number; early: boolean; dress: boolean; by: number; at: number; }
+export interface ShiftNow { id: string; kind: ShiftKind; dkind: string; name: string; mode: "days" | "len" | "week"; start: number; until: number; need: number; worked: number; last: number; paused: number; pausesLeft: number; early: boolean; dress: boolean; }
 // a room setup you kept (roomsave.ts): its settings as the game's own room code (LZString, the editor's Export)
 export interface RoomSave { name: string; at: number; code: string; map: boolean; from: string; }
 export interface Store {
@@ -158,10 +158,10 @@ export function clean(raw: unknown): Store {
       id: id(x.id), kind: kind(x.kind), dkind: oneLine(x.dkind, 20) || "labour", name: oneLine(x.name, 40), mode: mode(x.mode),
       days: (Array.isArray(x.days) ? x.days : []).filter((n): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 6).slice(0, 7),
       from: Math.round(num(x.from, 0, 1439, 540)), to: Math.round(num(x.to, 1, 1440, 600)), mins: Math.round(num(x.mins, 15, 720, 60)), hours: Math.round(num(x.hours, 1, 60, 5)),
-      auto: x.auto !== false, pauses: Math.round(num(x.pauses, 0, 5, 3)), early: x.early !== false, by: isMember(x.by) ? (x.by as number) : 0, at: num(x.at, 0, T, 0) }));
+      auto: x.auto !== false, pauses: Math.round(num(x.pauses, 0, 5, 3)), early: x.early !== false, dress: x.dress !== false, by: isMember(x.by) ? (x.by as number) : 0, at: num(x.at, 0, T, 0) }));
     const n = obj(sh.now);
     if (n && id(n.id)) s.shifts.now = { id: id(n.id), kind: kind(n.kind), dkind: oneLine(n.dkind, 20) || "labour", name: oneLine(n.name, 40), mode: mode(n.mode), start: num(n.start, 0, T, 0),
-      until: num(n.until, 0, T, 0), need: num(n.need, 0, 1e10, 0), worked: num(n.worked, 0, 1e10, 0), last: num(n.last, 0, T, 0), paused: num(n.paused, 0, T, 0), pausesLeft: Math.round(num(n.pausesLeft, 0, 5, 0)), early: n.early !== false };
+      until: num(n.until, 0, T, 0), need: num(n.need, 0, 1e10, 0), worked: num(n.worked, 0, 1e10, 0), last: num(n.last, 0, T, 0), paused: num(n.paused, 0, T, 0), pausesLeft: Math.round(num(n.pausesLeft, 0, 5, 0)), early: n.early !== false, dress: n.dress === true };
     const wk = obj(sh.week);
     if (wk) s.shifts.week = { start: num(wk.start, 0, T, 0), ms: num(wk.ms, 0, 1e10, 0) };
     const dn = obj(sh.done);

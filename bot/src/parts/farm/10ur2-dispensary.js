@@ -192,7 +192,88 @@
     // owner and keyholders (Laynie, Dec 24)
     const stock = !!(r && Array.isArray(r.roles) && r.roles.length);
     const staff = stock ? dispFarmList().filter(x => x !== CFG.BOT_MEMBER && !(CFG.PROPRIETORS || []).includes(x) && x !== mn).slice(0, 150) : [];
-    enqueue(makeMsg("deedWelcome", { stock, staff }, mn));
+    // (Dec 25) their quotas as I keep them, and any they came up short on while they weren't with me
+    let miss;
+    if (r){
+      if (Date.now() - (r.deedSeen || 0) > 3600000){ r.deedSeen = Date.now(); saveLedger(); }
+      if (Array.isArray(r.deedMiss) && r.deedMiss.length){ miss = r.deedMiss.slice(-6); delete r.deedMiss; saveLedger(); }
+    }
+    enqueue(makeMsg("deedWelcome", { stock, staff, quota: stock ? deedQuotaWord(mn) : undefined, miss }, mn));
+  }
+  // QUOTAS FROM THEIR DEED (Dec 25, deed/src/rules/quota.ts): their milk quota and their quota as a sex drone, set in
+  // their Deed's Rule book. It comes from their own account, their Deed havin' checked that whoever set it has the say
+  // (by). The farm's own number stays underneath (my staff's, or the farm's default): above it, whatever their Deed
+  // says; below it, only somebody else (never the cow herself), and below what my staff or their owner set, only staff
+  // or their owner. "default": back to the farm's own.
+  const quotaStaffish = (x) => isProprietor(x) || isStaff(x);
+  function deedQuotaWord(mn){
+    const r = rec(mn); if (!r) return null;
+    const d = dyDrone(mn), q = dqOf(mn);
+    return { milk: makesMilk(mn) ? { q: Math.round(quotaOf(mn)), got: Math.round(milkedOn(mn, dayKey())) } : null,
+             drone: { n: q.n, got: d && d.type === "sex" ? (d.quotaGot || 0) : -1 } };
+  }
+  function milkFloor(mn){
+    const r = rec(mn), s = r.quotaDeed ? r.quotaStaff : r.quota;
+    return typeof s === "number" ? { n: s, by: r.quotaBy || 0, set: true } : { n: hasRole(mn, ROLE.LIVESTOCK) ? CFG.MILK_QUOTA_ML : 0, by: 0, set: false };
+  }
+  function droneFloor(mn){
+    const q = (rec(mn) || {}).droneQuota, was = q && q.deed ? q.was : q;
+    return was && Number.isFinite(was.n) ? { n: was.n, by: was.by || 0, set: true } : { n: DY.QUOTA_DEF, by: 0, set: false };
+  }
+  function quotaMayLower(mn, by, floor){
+    if (by === mn) return "self";
+    if (floor.set && floor.by !== by && !quotaStaffish(by) && !canReleaseDrone(by, mn)) return "staff";
+    return "";
+  }
+  function deedQuota(mn, m){
+    const r = rec(mn), out = {};
+    if (!r){ enqueue(makeMsg("deedQuotaOk", { why: "books" }, mn)); return; }
+    const who = (v) => Number.isInteger(v) && v > 0 && v < 1e9 ? v : mn;
+    if (m.milk !== undefined){
+      const by = who(m.byMilk || m.by);
+      if (!makesMilk(mn)) out.milk = { ok: false, why: "nomilk" };
+      else if (m.milk === "default"){
+        if (r.quotaDeed){ if (typeof r.quotaStaff === "number") r.quota = r.quotaStaff; else delete r.quota; delete r.quotaDeed; delete r.quotaStaff; audit(mn, "QUOTA", "Deed's off"); }
+        out.milk = { ok: true };
+      } else {
+        const want = Math.max(0, Math.min(20000, Math.round(Number(m.milk) || 0))), fl = milkFloor(mn);
+        const why = want < fl.n ? quotaMayLower(mn, by, fl) : "";
+        if (why) out.milk = { ok: false, why };
+        else {
+          if (!r.quotaDeed){ if (typeof r.quota === "number") r.quotaStaff = r.quota; r.quotaDeed = 1; }
+          if (r.quota !== want){ r.quota = want; audit(mn, "QUOTA", want + " (Deed, by " + by + ")"); }
+          out.milk = { ok: true };
+          try { quotaLive(mn); } catch(e){ /* fine */ }
+        }
+      }
+    }
+    if (m.drone !== undefined){
+      const by = who(m.byDrone || m.by), q = r.droneQuota;
+      if (m.drone === "default"){
+        if (q && q.deed){ if (q.was) r.droneQuota = q.was; else delete r.droneQuota; audit(mn, "DRONE_QUOTA", "Deed's off"); }
+        out.drone = { ok: true };
+      } else {
+        const want = Math.max(0, Math.min(DY.QUOTA_MAX, Math.round(Number(m.drone) || 0))), fl = droneFloor(mn);
+        const why = want < fl.n ? quotaMayLower(mn, by, fl) : "";
+        if (why) out.drone = { ok: false, why };
+        else {
+          const was = q && q.deed ? q.was : q;
+          if (!q || !q.deed || q.n !== want) audit(mn, "DRONE_QUOTA", want + " (Deed, by " + by + ")");
+          r.droneQuota = { n: want, by, at: Date.now(), deed: 1, was: was && Number.isFinite(was.n) ? { n: was.n, by: was.by || 0, at: was.at || 0 } : undefined };
+          const d = dyDrone(mn); if (d) quotaShow(d);
+          out.drone = { ok: true };
+        }
+      }
+    }
+    saveLedger();
+    enqueue(makeMsg("deedQuotaOk", Object.assign(out, { quota: deedQuotaWord(mn) }), mn));
+  }
+  // short on one: their Deed's told now if they're with me, else when they next are (only for those with a Deed)
+  function deedMiss(mn, k, got, q){
+    const r = rec(mn); if (!r || !(Date.now() - (r.deedSeen || 0) < 14 * 86400000)) return;
+    const x = { k, got: Math.round(got), q: Math.round(q), at: Date.now() };
+    if (charFor(mn)) enqueue(makeMsg("deedQuotaMiss", x, mn));
+    else { r.deedMiss = (Array.isArray(r.deedMiss) ? r.deedMiss : []).concat([x]).slice(-6); saveLedger(); }
   }
   const dispWhy = (why) => why === "ladder" ? "their Dispensary doesn't take doses from the farm" : "they've switched it off in their Dispensary";
   // a dose for their Dispensary to give. Returns "sent", null (no Dispensary: do it yourself), or why it can't take
@@ -517,6 +598,7 @@
       if (!dispSeedOn(mn) && onMap(mn)) emote("💦 Out comes " + plainName(mn) + "'s seal, and " + ml(out) + " of " + (p.lastStud ? sireName(p.lastStud) + "'s" : "somebody's") + " seed gushes out right behind it, down their thighs.", mn);
     }
   }
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __deedMiss: (mn, k, got, q) => deedMiss(mn, k, got, q), __deedQuotaWord: (mn) => deedQuotaWord(mn) });
   if (W.__FARMHAND_TEST__) Object.assign(W, { __sealsFor: (mn) => { sealCache.delete(mn); return sealsFor(mn); }, __seedBook: (mn, l) => seedBook(mn, l, Date.now()), __sealWatch: (mn) => { sealCache.delete(mn); sealWatch(mn, prodOf(mn)); } });
   function onDispensaryMsg(mn, m){
     if (m.type === "dispSeed"){ onDispSeed(mn, m); return true; }
@@ -526,7 +608,8 @@
     if (m.type === "dispNipsOpenOk") return true;
     if (m.type === "dispHello"){ onDispHello(mn, m); return true; }
     if (m.type === "deedHello"){ onDeedHello(mn, m); return true; }   // The Farmhand's Deed (Dec 24)
-    if (m.type === "deedKrypto"){ deedKrypto(mn, m); return true; }   // a punishment in their own Deed: their kryptonite (10ur-shots-more.js)
+    if (m.type === "deedKrypto"){ deedKrypto(mn, m); return true; }
+    if (m.type === "deedQuota"){ deedQuota(mn, m); return true; }   // quotas set in their Deed's Rule book   // a punishment in their own Deed: their kryptonite (10ur-shots-more.js)
     if (m.type === "doseDone"){ onDoseDone(mn, m); return true; }
     if (m.type === "dispSafeword"){ onDispSafeword(mn); return true; }
     return false;

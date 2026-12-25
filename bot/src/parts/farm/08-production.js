@@ -1733,6 +1733,7 @@
       } else {
         fineRibbons(mn, 2, "a missed milk quota", CFG.BOT_MEMBER);
         r.quotaStreak = 0; r.naughtyMarks = (r.naughtyMarks||0) + 1;
+        try { deedMiss(mn, "milk", got, q); } catch(e){ /* their Deed's quota (10ur2-dispensary.js) */ }
         tell(mn, "🥛 You only gave "+ml(got)+" of your "+ml(q)+" quota yesterday, sugar. That's a naughty mark ("+r.naughtyMarks+" now). Get yourself milked!");
         if (onMap(mn)) emote("📋 The farm girl taps her clipboard at "+plainName(mn)+": only "+ml(got)+" in the pail yesterday. A naughty mark goes on the board, and those udders get a disappointed little squeeze.");
       }

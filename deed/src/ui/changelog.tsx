@@ -2,6 +2,11 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.12", what: [
+    "Quotas, a new group in the Rule book: who may set them, your limits, hardcore and what missin' one brings are the Rule book's own.",
+    "The farm's two, your milk quota (any amount, in any unit) and your sex drone quota (uses a shift): set here, your Deed tells the farm girl, and she says how you're doin'. She takes a raise from anybody; under the farm's own number only from somebody else, never from you, and under what her staff set only from staff or your owner. Short at the farm, she tells your Deed, and it's a break.",
+    "The Deed's own, counted on your Deed: orgasms (at least, or no more than), bein' used, sayin' a line, time on your knees, time in gear, time on the farm, and loads taken (your Dispensary counts those, 0.37.0 or later). Judged at your day's end, only on days you were in a room long enough (each one says how long).",
+  ] },
   { v: "0.11", what: [
     "A load takes any amount, in mL, litres, ounces, cups, pints or gallons (up to what one hole takes).",
     "An addictive load: the one who takes it keeps thinkin' about whose seed it was, every so often, harder and oftener the more loads they take. The maker can write up to five lines of their own for those thoughts. Only they see them; deep in it, the room notices now and then. It wears off (half a day a load, a week at most); their safeword clears it, and they can switch it off in their Dispensary (\u201cAddictive seed can hook me\u201d). Needs the Dispensary 0.36.0.",

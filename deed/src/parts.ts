@@ -24,6 +24,8 @@ export interface DispPart {
   safeAt?(): number;   // when the Dispensary's own safeword last lifted every dose (Date.now)
   dose?(id: string, strength: string, by: number, also: number, how?: string, o?: { p?: string; mins?: number; hook?: string[] }): { ok: boolean; id: string; why: string; kept?: boolean };
   endDoses?(ids: string[]): number;
+  // 0.37.0 and up: loads taken, ever (the quota for loads counts a day's)
+  loads?(): number;
 }
 export const dosing = (): DispPart | null => { const d = disp(); return d && typeof d.dose === "function" && typeof d.book === "function" ? d : null; };
 export function disp(): DispPart | null {

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.36.0
+// @version      0.37.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8372,7 +8372,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.36.0";
+  var VERSION = "0.37.0";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -14749,6 +14749,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return { ok: !!(r && r.ok), id: r && r.id || "", why: r && r.why || "" };
     },
     safeAt: () => lastSafeword(),
+    // loads taken, ever (the Deed's quota for loads counts a day's: Dec 25)
+    loads: () => {
+      const s = st().seed;
+      return s && typeof s.n === "number" && isFinite(s.n) ? s.n : 0;
+    },
     endDoses: (ids) => {
       let n = 0;
       for (const id of Array.isArray(ids) ? ids : []) if (BOOK[id] && active(id) && end(String(id), "safeword")) n++;

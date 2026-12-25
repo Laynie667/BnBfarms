@@ -92,6 +92,7 @@
       p.owed = { n: owed, by: q.by || CFG.BOT_MEMBER, at: now };
     }
     saveLedger();
+    try { deedMiss(d.mn, "drone", got, q.n); } catch(e){ /* their Deed's quota (10ur2-dispensary.js) */ }
     if (charFor(d.mn)) tell(d.mn, "🤖 Clocked off " + short + " short of your quota (" + got + " of " + q.n + ")" + (owed ? ": you owe " + owed + " stroke" + (owed === 1 ? "" : "s") + " for it, sugar. ?drone correct collects them." : ", sugar."));
     if (q.by && q.by !== d.mn && charFor(q.by)) tell(q.by, "🤖 " + droneLabel(d) + " clocked off " + short + " short of the quota you set (" + got + " of " + q.n + ")" + (owed ? ". It owes " + owed + ": ?drone correct " + d.unit + "." : "."));
     audit(d.mn, "DRONE_QUOTA", got + "/" + q.n);

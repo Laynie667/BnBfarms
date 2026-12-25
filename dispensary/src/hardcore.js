@@ -222,6 +222,8 @@ export const deedPart = Object.freeze({
     return { ok: !!(r && r.ok), id: (r && r.id) || "", why: (r && r.why) || "" };
   },
   safeAt: () => lastSafeword(),
+  // loads taken, ever (the Deed's quota for loads counts a day's: Dec 25)
+  loads: () => { const s = st().seed; return s && typeof s.n === "number" && isFinite(s.n) ? s.n : 0; },
   endDoses: (ids) => { let n = 0; for (const id of Array.isArray(ids) ? ids : []) if (BOOK[id] && active(id) && end(String(id), "safeword")) n++; if ((ids || []).includes("seed")) n += unhook(true); if (n) onChange(); return n; },
 });
 // set by index.js (lscg.js's takeByName: LSCG's own drug when LSCG's loaded, the list checked)

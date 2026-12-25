@@ -2130,6 +2130,7 @@ Welcome to B&B Farm, hon. 🌾`);
           if (v === "default") delete r.quota;
           else if (v === "off") r.quota = 0;
           else { const n = parseFloat(v); if (!(n > 0)){ R("Give me mL, off, default or clear, sugar. e.g. ?quota "+plainName(t)+" 1500"); break; } r.quota = Math.round(n); }
+          delete r.quotaDeed; delete r.quotaStaff; if (v === "default") delete r.quotaBy; else r.quotaBy = sender;   // (staff's word: under whatever their Deed sets, Dec 25)
           saveLedger(); audit(sender, "QUOTA", t+" "+v);
           R("📋 "+plainName(t)+"'s daily quota: "+(quotaOf(t) ? ml(quotaOf(t)) : "none")+".");
           break;

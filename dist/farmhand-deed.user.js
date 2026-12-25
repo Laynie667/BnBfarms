@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.11.0
+// @version      0.12.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -223,8 +223,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var roomChar = (mn) => (W.ChatRoomCharacter || []).find((c3) => !!c3 && c3.MemberNumber === mn) || null;
   var here = (mn) => inRoom() && !!roomChar(mn);
   var myName = () => {
-    const P3 = W.Player || {};
-    return String(P3.Nickname || P3.Name || "Somebody").slice(0, 40);
+    const P4 = W.Player || {};
+    return String(P4.Nickname || P4.Name || "Somebody").slice(0, 40);
   };
   function nameOf(mn, fallback) {
     const c3 = roomChar(mn);
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.11.0" : "0.0.0";
+  var VERSION = true ? "0.12.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -502,16 +502,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function rankOf(mn) {
     if (!isMember(mn)) return "blocked";
     if (mn === me()) return "self";
-    const P3 = W.Player || {}, S6 = st();
-    if (list(P3.BlackList).includes(mn) || list(P3.GhostList).includes(mn)) return "blocked";
+    const P4 = W.Player || {}, S6 = st();
+    if (list(P4.BlackList).includes(mn) || list(P4.GhostList).includes(mn)) return "blocked";
     if (isFarm(mn)) return "farm";
     if (ownerOf() === mn) return "owner";
     if (S6.keys.includes(mn)) return "key";
     if (S6.stock && S6.staff.includes(mn)) return "staff";
     if (loversOf().includes(mn)) return "lover";
     if (S6.mistresses.includes(mn)) return "mistress";
-    if (list(P3.WhiteList).includes(mn)) return "white";
-    if (list(P3.FriendList).includes(mn)) return "friend";
+    if (list(P4.WhiteList).includes(mn)) return "white";
+    if (list(P4.FriendList).includes(mn)) return "friend";
     return "public";
   }
   var RANK_WORDS = {
@@ -651,8 +651,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function companion() {
     try {
-      const C2 = W.FarmhandCompanion;
-      return C2 && typeof C2.hardPrefs === "function" && typeof C2.setHardPrefs === "function" ? C2 : null;
+      const C3 = W.FarmhandCompanion;
+      return C3 && typeof C3.hardPrefs === "function" && typeof C3.setHardPrefs === "function" ? C3 : null;
     } catch (e3) {
       return null;
     }
@@ -783,8 +783,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     let comp = null;
     try {
-      const C2 = companion();
-      comp = C2 ? C2.hardPrefs() : null;
+      const C3 = companion();
+      comp = C3 ? C3.hardPrefs() : null;
     } catch (e3) {
       comp = null;
     }
@@ -846,9 +846,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       } catch (e3) {
       }
       try {
-        const C2 = companion();
+        const C3 = companion();
         const want = m3.companion;
-        if (C2 && want && typeof want === "object") said.push(...C2.setHardPrefs(want));
+        if (C3 && want && typeof want === "object") said.push(...C3.setHardPrefs(want));
       } catch (e3) {
       }
       if (!said.length) return true;
@@ -1017,21 +1017,21 @@ One of mods you are using is using an old version of SDK. It will work for now b
   ];
   var byId = (id) => PERMS.find((p3) => p3.id === id);
   var say = (id) => {
-    const P3 = byId(id), s3 = st().perms[id];
-    return s3 ? { min: s3.min, self: s3.self } : P3 ? { ...P3.def } : { min: "self", self: true };
+    const P4 = byId(id), s3 = st().perms[id];
+    return s3 ? { min: s3.min, self: s3.self } : P4 ? { ...P4.def } : { min: "self", self: true };
   };
   function may(mn, id) {
-    const P3 = byId(id);
-    if (!P3) return false;
+    const P4 = byId(id);
+    if (!P4) return false;
     const r3 = rankOf(mn);
     if (r3 === "blocked") return false;
     if (r3 === "self") {
-      if (!P3.hasSelf) return true;
+      if (!P4.hasSelf) return true;
       if (hardOn()) return false;
       return say(id).self;
     }
     if (hardOn() && isKey(mn) && (id === "view" || id === "perms" || id === "roles" || id === "rules" || id === "rules.limited" || id === "punish" || id === "curses")) return true;
-    if (P3.floor !== "self" && ix(r3) <= ix(P3.floor)) return true;
+    if (P4.floor !== "self" && ix(r3) <= ix(P4.floor)) return true;
     return ix(r3) <= ix(say(id).min);
   }
   var topFor = (by) => {
@@ -1039,9 +1039,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return r3 === "self" ? 0 : ix(r3);
   };
   var placesFor = (by, id) => {
-    const P3 = byId(id);
-    if (!P3) return [];
-    const lo = Math.max(ix(P3.floor), topFor(by));
+    const P4 = byId(id);
+    if (!P4) return [];
+    const lo = Math.max(ix(P4.floor), topFor(by));
     return RANKS.filter((r3) => r3 !== "blocked" && ix(r3) >= lo);
   };
   var hasSay = (by, id) => rankOf(by) !== "self" && may(by, "perms") && (may(by, id) || hardOn() && isKey(by));
@@ -1058,8 +1058,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     same: "It's already that."
   };
   function canSet(by, id, min, self) {
-    const P3 = byId(id);
-    if (!P3) return "nosuch";
+    const P4 = byId(id);
+    if (!P4) return "nosuch";
     if (!isRank(min) || min === "blocked" || self !== void 0 && typeof self !== "boolean") return "bad";
     const r3 = rankOf(by), cur = say(id);
     if (r3 === "blocked") return "blocked";
@@ -1067,9 +1067,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (hardOn()) return "locked";
       if (!say("perms").self) return "yours";
     } else if (!hasSay(by, id)) return "nosay";
-    if (ix(min) < ix(P3.floor)) return "floor";
+    if (ix(min) < ix(P4.floor)) return "floor";
     if (r3 !== "self" && ix(min) < ix(r3)) return "above";
-    const newSelf = P3.hasSelf && typeof self === "boolean" ? self : cur.self;
+    const newSelf = P4.hasSelf && typeof self === "boolean" ? self : cur.self;
     if (r3 === "self" && newSelf && !cur.self) return "safeword";
     if (min === cur.min && newSelf === cur.self) return "same";
     return null;
@@ -1077,14 +1077,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function setSay(by, id, min, self) {
     const why = canSet(by, id, min, self);
     if (why) return why;
-    const P3 = byId(id), cur = say(id), S6 = st();
-    const next = { min, self: P3.hasSelf && typeof self === "boolean" ? self : cur.self };
+    const P4 = byId(id), cur = say(id), S6 = st();
+    const next = { min, self: P4.hasSelf && typeof self === "boolean" ? self : cur.self };
     S6.perms[id] = next;
     S6.preset = "";
     const bits = [];
     if (next.min !== cur.min) bits.push(UP_FROM[next.min].toLowerCase());
     if (next.self !== cur.self) bits.push(next.self ? "you have it over yourself again" : "you no longer have it over yourself");
-    const what2 = "\u201C" + P3.label + "\u201D: " + bits.join("; ");
+    const what2 = "\u201C" + P4.label + "\u201D: " + bits.join("; ");
     add(by, "perm", (by === me() ? "set " : nameOf(by) + " set ") + what2, true);
     if (by !== me()) note("\u2696\uFE0F " + who(by) + " changed your Deed: " + what2 + ".");
     return null;
@@ -1169,8 +1169,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function giveBack() {
     const S6 = st();
     let n2 = 0;
-    for (const P3 of PERMS) if (P3.hasSelf && !say(P3.id).self) {
-      S6.perms[P3.id] = { ...say(P3.id), self: true };
+    for (const P4 of PERMS) if (P4.hasSelf && !say(P4.id).self) {
+      S6.perms[P4.id] = { ...say(P4.id), self: true };
       n2++;
     }
     if (n2) {
@@ -1256,9 +1256,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       keys: onlyTheirs(S6.keys.slice(), mn, (k3) => k3 === mn),
       mistresses: onlyTheirs(S6.mistresses.slice(), mn, (k3) => k3 === mn),
       // (a private Deed: private.ts)
-      perms: PERMS.map((P3) => {
-        const s3 = say(P3.id);
-        return { id: P3.id, min: s3.min, self: s3.self, may: hasSay(mn, P3.id), places: placesFor(mn, P3.id) };
+      perms: PERMS.map((P4) => {
+        const s3 = say(P4.id);
+        return { id: P4.id, min: s3.min, self: s3.self, may: hasSay(mn, P4.id), places: placesFor(mn, P4.id) };
       }),
       roles: { key: !hardOn() && may(mn, "roles") && ix("key") >= topFor(mn), mistress: may(mn, "roles") && ix("mistress") >= topFor(mn) }
     };
@@ -1402,6 +1402,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
   // deed/src/farm.ts
   var sig = "";
   var at = 0;
+  var onWelcome = () => {
+  };
+  function whenWelcome(f4) {
+    onWelcome = f4;
+  }
   function hello(force) {
     if (!here(BOT)) return false;
     const s3 = JSON.stringify([hardOn(), hardOn() ? Math.floor(dueAt() / 36e5) : 0, hardOn() ? keyholders() : []]);
@@ -1421,6 +1426,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
       note(stock ? "\u{1F33E} You're on the farm's books, so the farm's proprietors hold a key to you too." : "\u{1F33E} You're off the farm's books: the proprietors don't hold a key to you any more.");
       announce();
     } else save();
+    try {
+      onWelcome(m3);
+    } catch (e3) {
+    }
     return true;
   }
 
@@ -1433,6 +1442,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     { id: "rooms", icon: "\u{1F6AA}", name: "Rooms", about: "Where you may go, and when you may leave." },
     { id: "social", icon: "\u{1F4AC}", name: "Social", about: "Greetings, your lists, and who you belong to in the game." },
     { id: "settings", icon: "\u{1F39B}\uFE0F", name: "Game settings", about: "The game's own settings, pinned where they're set." },
+    { id: "quota", icon: "\u{1F4CA}", name: "Quotas", about: "What you owe each day (or each shift): the farm's milk and drone quotas, and the Deed's own. Short counts as a break." },
     { id: "farm", icon: "\u{1F33E}", name: "The farm", about: "The farm's own rules." }
   ];
   var freshPun = () => ({ ids: [], n: 1, win: 5, again: "stack" });
@@ -1527,8 +1537,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
       case "toggle":
         return typeof v3 === "boolean" ? v3 : s3.def;
       case "number": {
-        const n2 = Number(v3);
-        return Number.isFinite(n2) ? Math.max(s3.min ?? 0, Math.min(s3.max ?? 1e6, Math.round(n2))) : s3.def;
+        const n2 = Number(v3), k3 = Math.pow(10, s3.dec || 0);
+        return Number.isFinite(n2) ? Math.max(s3.min ?? 0, Math.min(s3.max ?? 1e6, Math.round(n2 * k3) / k3)) : s3.def;
       }
       case "choice":
         return (s3.options || []).some((o3) => o3.id === v3) ? v3 : s3.def;
@@ -2014,9 +2024,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var noisesOf = (species) => NOISES[String(species || "").toLowerCase()] || NOISES[speciesKeyOf(species)] || NOISES.cow;
   function mooify(text, species, share) {
     const say2 = noisesOf(species);
-    const keep = 1 - (typeof share === "number" ? Math.max(0, Math.min(1, share)) : 0.5);
+    const keep2 = 1 - (typeof share === "number" ? Math.max(0, Math.min(1, share)) : 0.5);
     return String(text).replace(/[A-Za-z']{3,}/g, (w3) => {
-      if (Math.random() < keep) return w3;
+      if (Math.random() < keep2) return w3;
       const n2 = say2[Math.floor(Math.random() * say2.length)];
       return w3[0] === w3[0].toUpperCase() ? n2[0].toUpperCase() + n2.slice(1) : n2;
     });
@@ -2264,9 +2274,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   var collapse = (w3) => w3.toLowerCase().replace(/[^\p{L}]/gu, "").replace(/(\p{L})\1+/gu, "$1");
   var gagged = () => {
-    const P3 = W.Player;
+    const P4 = W.Player;
     try {
-      return !!P3 && typeof P3.CanTalk === "function" && !P3.CanTalk();
+      return !!P4 && typeof P4.CanTalk === "function" && !P4.CanTalk();
     } catch (e3) {
       return false;
     }
@@ -2577,11 +2587,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return g2.filter((x2) => x2 && x2.Category === "Item" && typeof x2.Name === "string").map((x2) => ({ id: x2.Name, label: oneLine(x2.Description || x2.Name, 40) }));
   }
   var lockFits = (lock2) => {
-    const P3 = W.Player;
-    if (lock2 === "OwnerPadlock") return !!(P3 && P3.Ownership && P3.Ownership.MemberNumber);
+    const P4 = W.Player;
+    if (lock2 === "OwnerPadlock") return !!(P4 && P4.Ownership && P4.Ownership.MemberNumber);
     if (lock2 === "LoverPadlock") {
       try {
-        return P3 && typeof P3.GetLoversNumbers === "function" && P3.GetLoversNumbers().length > 0;
+        return P4 && typeof P4.GetLoversNumbers === "function" && P4.GetLoversNumbers().length > 0;
       } catch (e3) {
         return false;
       }
@@ -2942,8 +2952,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     sayAsDeed(() => W.ServerSend("ChatRoomChat", { Content: "Beep", Type: "Action", Dictionary: [{ Tag: "Beep", Text: text }] }));
   }
   var myNick = () => {
-    const P3 = W.Player;
-    return P3 && (P3.Nickname || P3.Name) || "Somebody";
+    const P4 = W.Player;
+    return P4 && (P4.Nickname || P4.Name) || "Somebody";
   };
   var forcing = (rule, but) => running().some((r3) => r3 !== but && r3.kind === "rule" && r3.rule === rule);
   function forceOn(rule) {
@@ -3216,8 +3226,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return ok;
   }
   function punTick() {
-    const P3 = W.Player;
-    if (!P3 || !P3.MemberNumber || !Array.isArray(P3.Appearance)) return;
+    const P4 = W.Player;
+    if (!P4 || !P4.MemberNumber || !Array.isArray(P4.Appearance)) return;
     let dirty = false;
     const t3 = now();
     for (const r3 of running().slice()) {
@@ -3612,8 +3622,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return false;
   }
   function curseTick() {
-    const P3 = W.Player;
-    if (!P3 || !P3.MemberNumber || !Array.isArray(P3.Appearance)) return;
+    const P4 = W.Player;
+    if (!P4 || !P4.MemberNumber || !Array.isArray(P4.Appearance)) return;
     let dirty = false;
     const t3 = now();
     for (const c3 of curseList()) {
@@ -3951,25 +3961,25 @@ One of mods you are using is using an old version of SDK. It will work for now b
     };
   }
   function q(n2, u4, t3, i4, r3, o3, e3, f4, c3, a3) {
-    var s3, h2, p3, v3, y3, d3, _2, k3, x2, M, I3, P3, A2, H2, T4, j3, F = u4.type;
+    var s3, h2, p3, v3, y3, d3, _2, k3, x2, M, I3, P4, A2, H2, T4, j3, F = u4.type;
     if (void 0 !== u4.constructor) return null;
     128 & t3.__u && (c3 = !!(32 & t3.__u), o3 = [f4 = u4.__e = t3.__e]), (s3 = l.__b) && s3(u4);
     n: if ("function" == typeof F) {
       h2 = e3.length;
       try {
-        if (x2 = u4.props, M = F.prototype && F.prototype.render, I3 = (s3 = F.contextType) && i4[s3.__c], P3 = s3 ? I3 ? I3.props.value : s3.__ : i4, t3.__c ? k3 = (p3 = u4.__c = t3.__c).__ = p3.__E : (M ? u4.__c = p3 = new F(x2, P3) : (u4.__c = p3 = new C(x2, P3), p3.constructor = F, p3.render = Q), I3 && I3.sub(p3), p3.state || (p3.state = {}), p3.__n = i4, v3 = p3.__d = true, p3.__h = [], p3._sb = []), M && null == p3.__s && (p3.__s = p3.state), M && null != F.getDerivedStateFromProps && (p3.__s == p3.state && (p3.__s = m({}, p3.__s)), m(p3.__s, F.getDerivedStateFromProps(x2, p3.__s))), y3 = p3.props, d3 = p3.state, p3.__v = u4, v3) M && null == F.getDerivedStateFromProps && null != p3.componentWillMount && p3.componentWillMount(), M && null != p3.componentDidMount && p3.__h.push(p3.componentDidMount);
+        if (x2 = u4.props, M = F.prototype && F.prototype.render, I3 = (s3 = F.contextType) && i4[s3.__c], P4 = s3 ? I3 ? I3.props.value : s3.__ : i4, t3.__c ? k3 = (p3 = u4.__c = t3.__c).__ = p3.__E : (M ? u4.__c = p3 = new F(x2, P4) : (u4.__c = p3 = new C(x2, P4), p3.constructor = F, p3.render = Q), I3 && I3.sub(p3), p3.state || (p3.state = {}), p3.__n = i4, v3 = p3.__d = true, p3.__h = [], p3._sb = []), M && null == p3.__s && (p3.__s = p3.state), M && null != F.getDerivedStateFromProps && (p3.__s == p3.state && (p3.__s = m({}, p3.__s)), m(p3.__s, F.getDerivedStateFromProps(x2, p3.__s))), y3 = p3.props, d3 = p3.state, p3.__v = u4, v3) M && null == F.getDerivedStateFromProps && null != p3.componentWillMount && p3.componentWillMount(), M && null != p3.componentDidMount && p3.__h.push(p3.componentDidMount);
         else {
-          if (M && null == F.getDerivedStateFromProps && x2 !== y3 && null != p3.componentWillReceiveProps && p3.componentWillReceiveProps(x2, P3), u4.__v == t3.__v || !p3.__e && null != p3.shouldComponentUpdate && false === p3.shouldComponentUpdate(x2, p3.__s, P3)) {
+          if (M && null == F.getDerivedStateFromProps && x2 !== y3 && null != p3.componentWillReceiveProps && p3.componentWillReceiveProps(x2, P4), u4.__v == t3.__v || !p3.__e && null != p3.shouldComponentUpdate && false === p3.shouldComponentUpdate(x2, p3.__s, P4)) {
             u4.__v != t3.__v && (p3.props = x2, p3.state = p3.__s, p3.__d = false), u4.__e = t3.__e, u4.__k = t3.__k, u4.__k.some(function(n3) {
               n3 && (n3.__ = u4);
             }), w.push.apply(p3.__h, p3._sb), p3._sb = [], p3.__h.length && e3.push(p3), f4 = $(t3);
             break n;
           }
-          null != p3.componentWillUpdate && p3.componentWillUpdate(x2, p3.__s, P3), M && null != p3.componentDidUpdate && p3.__h.push(function() {
+          null != p3.componentWillUpdate && p3.componentWillUpdate(x2, p3.__s, P4), M && null != p3.componentDidUpdate && p3.__h.push(function() {
             p3.componentDidUpdate(y3, d3, _2);
           });
         }
-        if (p3.context = P3, p3.props = x2, p3.__P = n2, p3.__e = false, A2 = l.__r, H2 = 0, M) p3.state = p3.__s, p3.__d = false, A2 && A2(u4), s3 = p3.render(p3.props, p3.state, p3.context), w.push.apply(p3.__h, p3._sb), p3._sb = [];
+        if (p3.context = P4, p3.props = x2, p3.__P = n2, p3.__e = false, A2 = l.__r, H2 = 0, M) p3.state = p3.__s, p3.__d = false, A2 && A2(u4), s3 = p3.render(p3.props, p3.state, p3.context), w.push.apply(p3.__h, p3._sb), p3._sb = [];
         else do {
           p3.__d = false, A2 && A2(u4), s3 = p3.render(p3.props, p3.state, p3.context), p3.state = p3.__s;
         } while (p3.__d && ++H2 < 25);
@@ -4694,7 +4704,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var names = (l3) => l3.map((m3) => who(m3)).join(", ");
   var count = (l3) => Array.isArray(l3) ? l3.length : 0;
   function Belong() {
-    const S6 = st(), P3 = W.Player || {}, [num3, setNum] = d2(""), [msg, setMsg] = d2(""), [bad, setBad] = d2(false);
+    const S6 = st(), P4 = W.Player || {}, [num3, setNum] = d2(""), [msg, setMsg] = d2(""), [bad, setBad] = d2(false);
     const own2 = ownerOf(), added = S6.keys, lovers = loversOf(), mine = !hardOn() && say("roles").self;
     const addM = () => {
       const why = setRole(me(), "mistress", num3.trim(), true);
@@ -4745,9 +4755,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           /* @__PURE__ */ u2("span", { style: "min-width:9em", children: /* @__PURE__ */ u2("b", { children: "\u{1F4CB} The rest" }) }),
           /* @__PURE__ */ u2("span", { class: "grow", children: [
             "Your whitelist (",
-            count(P3.WhiteList),
+            count(P4.WhiteList),
             "), then your friends (",
-            count(P3.FriendList),
+            count(P4.FriendList),
             "), then everybody else."
           ] })
         ] })
@@ -4841,22 +4851,22 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: "\u2696\uFE0F Who may do what" }),
       /* @__PURE__ */ u2("p", { class: "muted", children: locked ? "\u{1F512} You're in hardcore: your keyholders (" + keyholders().map((m3) => nameOf(m3)).join(", ") + ") hold the say over all of this till it's over." : mine ? "Each say-so goes to a place on the ladder and everybody above it. Nobody can give one a place higher than their own." : SAY_WHY.yours }),
-      /* @__PURE__ */ u2("ul", { class: "list", children: PERMS.map((P3) => {
-        const s3 = say(P3.id);
+      /* @__PURE__ */ u2("ul", { class: "list", children: PERMS.map((P4) => {
+        const s3 = say(P4.id);
         return /* @__PURE__ */ u2(
           SayRow,
           {
-            label: P3.label,
-            about: P3.about,
+            label: P4.label,
+            about: P4.about,
             min: s3.min,
             self: s3.self,
-            hasSelf: P3.hasSelf,
-            places: placesFor(me(), P3.id),
+            hasSelf: P4.hasSelf,
+            places: placesFor(me(), P4.id),
             can: mine,
             selfCan: mine && s3.self,
-            onMin: (r3) => set(P3.id, r3),
+            onMin: (r3) => set(P4.id, r3),
             onSelf: (v3) => {
-              if (!v3) setSure(P3.id);
+              if (!v3) setSure(P4.id);
             }
           }
         );
@@ -4924,17 +4934,17 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           D3.stock ? " They're farm stock." : ""
         ] }),
         /* @__PURE__ */ u2("ul", { class: "list", children: D3.perms.map((x2) => {
-          const P3 = PERMS.find((p3) => p3.id === x2.id);
-          if (!P3) return null;
+          const P4 = PERMS.find((p3) => p3.id === x2.id);
+          if (!P4) return null;
           return /* @__PURE__ */ u2(
             SayRow,
             {
               them: true,
-              label: P3.label,
-              about: P3.about,
+              label: P4.label,
+              about: P4.about,
               min: x2.min,
               self: x2.self,
-              hasSelf: P3.hasSelf,
+              hasSelf: P4.hasSelf,
               places: x2.places,
               can: x2.may,
               selfCan: x2.may,
@@ -5065,6 +5075,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.12", what: [
+      "Quotas, a new group in the Rule book: who may set them, your limits, hardcore and what missin' one brings are the Rule book's own.",
+      "The farm's two, your milk quota (any amount, in any unit) and your sex drone quota (uses a shift): set here, your Deed tells the farm girl, and she says how you're doin'. She takes a raise from anybody; under the farm's own number only from somebody else, never from you, and under what her staff set only from staff or your owner. Short at the farm, she tells your Deed, and it's a break.",
+      "The Deed's own, counted on your Deed: orgasms (at least, or no more than), bein' used, sayin' a line, time on your knees, time in gear, time on the farm, and loads taken (your Dispensary counts those, 0.37.0 or later). Judged at your day's end, only on days you were in a room long enough (each one says how long)."
+    ] },
     { v: "0.11", what: [
       "A load takes any amount, in mL, litres, ounces, cups, pints or gallons (up to what one hole takes).",
       "An addictive load: the one who takes it keeps thinkin' about whose seed it was, every so often, harder and oftener the more loads they take. The maker can write up to five lines of their own for those thoughts. Only they see them; deep in it, the room notices now and then. It wears off (half a day a load, a week at most); their safeword clears it, and they can switch it off in their Dispensary (\u201CAddictive seed can hook me\u201D). Needs the Dispensary 0.36.0.",
@@ -5837,7 +5852,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           s3.label
         ] });
       case "number":
-        f4 = /* @__PURE__ */ u2("input", { type: "number", min: s3.min, max: s3.max, value: String(v3), disabled: off, size: 6, onInput: (e3) => on2(Number(val3(e3))) });
+        f4 = /* @__PURE__ */ u2("input", { type: "number", min: s3.min, max: s3.max, step: s3.dec ? Math.pow(10, -s3.dec) : 1, value: String(v3), disabled: off, size: 6, onInput: (e3) => on2(Number(val3(e3))) });
         break;
       case "picks":
         return /* @__PURE__ */ u2("div", { class: "field", children: [
@@ -6324,7 +6339,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       mod2.hookFunction("InformationSheetMenuButtons", 5, (args, next) => {
         const list2 = next(args);
         try {
-          const C2 = args[0], mn = C2 && C2.MemberNumber, mine = !!C2 && (typeof C2.IsPlayer === "function" && C2.IsPlayer() || mn === me());
+          const C3 = args[0], mn = C3 && C3.MemberNumber, mine = !!C3 && (typeof C3.IsPlayer === "function" && C3.IsPlayer() || mn === me());
           if (Array.isArray(list2) && typeof W.InformationSheetMenuButton === "function" && isMember(mn) && (mine || runsDeed(mn))) {
             const tip = mine ? "The Farmhand's Deed" : "The Farmhand's Deed (they run v" + deedVer(mn) + ")";
             list2.push(W.InformationSheetMenuButton("farmhand-deed-button", () => {
@@ -6557,8 +6572,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const enforcedFn = enforced;
     try {
       mod2.hookFunction("PoseCanChangeUnaidedStatus", 0, (args, next) => {
-        const st2 = next(args), [C2, pose] = args;
-        if (override || !C2 || typeof C2.IsPlayer !== "function" || !C2.IsPlayer()) return st2;
+        const st2 = next(args), [C3, pose] = args;
+        if (override || !C3 || typeof C3.IsPlayer !== "function" || !C3.IsPlayer()) return st2;
         const id = poseBlocked(pose);
         return id && enforcedFn(id) ? Math.min(st2, 1) : st2;
       });
@@ -6590,20 +6605,20 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     });
     try {
       mod2.hookFunction("ActivityOrgasmPrepare", 5, (args, next) => {
-        const C2 = args[0];
-        if (!C2 || typeof C2.IsPlayer !== "function" || !C2.IsPlayer() || !holds("body.orgasm")) return next(args);
+        const C3 = args[0];
+        if (!C3 || typeof C3.IsPlayer !== "function" || !C3.IsPlayer() || !holds("body.orgasm")) return next(args);
         const mode = setting("body.orgasm", "mode");
         if (mode === "edge") {
-          if (C2.ArousalSettings) C2.ArousalSettings.Progress = 95;
+          if (C3.ArousalSettings) C3.ArousalSettings.Progress = 95;
           return;
         }
         if (mode === "ruin") {
-          const keep = W.Player.Effect;
-          W.Player.Effect = (keep || []).concat("DenialMode", "RuinOrgasms");
+          const keep2 = W.Player.Effect;
+          W.Player.Effect = (keep2 || []).concat("DenialMode", "RuinOrgasms");
           try {
             return next(args);
           } finally {
-            W.Player.Effect = keep;
+            W.Player.Effect = keep2;
           }
         }
         if (mode === "noresist") W.ActivityOrgasmGameResistCount = 496.5;
@@ -6617,10 +6632,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     try {
       mod2.hookFunction("ChatRoomCharacterViewClickCharacter", 5, (args, next) => {
-        const [C2, x2, y3, z3] = args;
-        if (C2 && C2.ID === 0 && holds("body.secret") && typeof W.MouseIn === "function") {
-          if (!C2.ArousalZoom && W.MouseIn(x2 + 60 * z3, y3 + 400 * z3, 80 * z3, 100 * z3)) return;
-          if (C2.ArousalZoom && W.MouseIn(x2 + 50 * z3, y3 + 200 * z3, 100 * z3, 500 * z3)) return;
+        const [C3, x2, y3, z3] = args;
+        if (C3 && C3.ID === 0 && holds("body.secret") && typeof W.MouseIn === "function") {
+          if (!C3.ArousalZoom && W.MouseIn(x2 + 60 * z3, y3 + 400 * z3, 80 * z3, 100 * z3)) return;
+          if (C3.ArousalZoom && W.MouseIn(x2 + 50 * z3, y3 + 200 * z3, 100 * z3, 500 * z3)) return;
         }
         return next(args);
       });
@@ -6735,8 +6750,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var hearing = 0;
   var clearDeaf = false;
   var clearBlind = false;
-  function keepWords(text, keep, chance, garble) {
-    return text.split(/(\([^)]*\)?|\s+)/).map((t3) => !t3 || /^\s+$/.test(t3) || t3.startsWith("(") ? t3 : keep.includes(plain3(t3)) || chance && Math.random() < chance ? t3 : garble(t3)).join("");
+  function keepWords(text, keep2, chance, garble) {
+    return text.split(/(\([^)]*\)?|\s+)/).map((t3) => !t3 || /^\s+$/.test(t3) || t3.startsWith("(") ? t3 : keep2.includes(plain3(t3)) || chance && Math.random() < chance ? t3 : garble(t3)).join("");
   }
   function initSenses(mod2) {
     const p3 = (name, prio, f4) => {
@@ -6791,15 +6806,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     p3("SpeechTransformGagGarble", 3, (args, next) => {
       const [text, n2, ooc] = args;
       if (!hearing || typeof text !== "string" || !text || !(n2 > 0)) return next(args);
-      const keep = [], animal = holds("senses.animal"), some = holds("senses.some");
+      const keep2 = [], animal = holds("senses.animal"), some = holds("senses.some");
       if (!animal && !some) return next(args);
       if (animal) {
-        keep.push(...FARM_WORDS, ...(setting("senses.animal", "words") || []).map(plain3));
-        const P3 = W.Player || {};
-        keep.push(plain3(String(P3.Nickname || P3.Name || "")));
+        keep2.push(...FARM_WORDS, ...(setting("senses.animal", "words") || []).map(plain3));
+        const P4 = W.Player || {};
+        keep2.push(plain3(String(P4.Nickname || P4.Name || "")));
       }
-      if (some) keep.push(...(setting("senses.some", "words") || []).map(plain3));
-      return keepWords(text, keep.filter((x2) => x2), some && setting("senses.some", "random") ? 0.25 : 0, (t3) => next([t3, n2, ooc]));
+      if (some) keep2.push(...(setting("senses.some", "words") || []).map(plain3));
+      return keepWords(text, keep2.filter((x2) => x2), some && setting("senses.some", "random") ? 0.25 : 0, (t3) => next([t3, n2, ooc]));
     });
     const seenWhile = (mn, args, next) => {
       const on2 = holds("senses.seen") && through("senses.seen", mn);
@@ -6938,12 +6953,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     p3("DialogInventoryBuild", 1, (args, next) => {
       const c3 = args[0];
       if (!c3 || isMe(c3) || !holds("items.own")) return next(args);
-      const keep = c3.Inventory;
+      const keep2 = c3.Inventory;
       try {
         c3.Inventory = [];
         return next(args);
       } finally {
-        c3.Inventory = keep;
+        c3.Inventory = keep2;
       }
     });
   }
@@ -7408,8 +7423,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
     }
     if (holds("social.voice") && inRoom()) {
-      const l3 = setting("social.voice", "lines") || [], mins3 = Number(setting("social.voice", "mins")) || 15;
-      if (l3.length && Date.now() >= voiceAt + mins3 * 6e4) {
+      const l3 = setting("social.voice", "lines") || [], mins4 = Number(setting("social.voice", "mins")) || 15;
+      if (l3.length && Date.now() >= voiceAt + mins4 * 6e4) {
         voiceAt = Date.now();
         voice(l3[Math.floor(Math.random() * l3.length)]);
       }
@@ -7579,12 +7594,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       try {
         const pl = P2();
         if (holds("social.unseen") && pl && typeof pl.GetBlindLevel === "function" && pl.GetBlindLevel() >= 3) {
-          const keep = setting("social.unseen", "members") || [];
+          const keep2 = setting("social.unseen", "members") || [];
           W.document.querySelectorAll(".friend-list-row").forEach((row) => {
             const num3 = row.querySelector(".MemberNumber"), name = row.querySelector(".MemberName");
             if (!num3) return;
             const mn = Number.parseInt(num3.textContent || "", 10);
-            if (keep.includes(mn)) return;
+            if (keep2.includes(mn)) return;
             num3.textContent = "######";
             if (name) name.textContent = "Someone";
             row.querySelectorAll("button").forEach((b2) => {
@@ -7700,24 +7715,24 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const LEVEL2 = { icons: 1, arousal: 2, names: 3 };
     p3("ChatRoomCharacterViewDraw", 1, (args, next) => {
       if (!holds("social.names")) return next(args);
-      const ww = W, keep = ww.ChatRoomHideIconState;
+      const ww = W, keep2 = ww.ChatRoomHideIconState;
       try {
-        ww.ChatRoomHideIconState = Math.max(Number(keep) || 0, LEVEL2[setting("social.names", "level")] || 1);
+        ww.ChatRoomHideIconState = Math.max(Number(keep2) || 0, LEVEL2[setting("social.names", "level")] || 1);
         return next(args);
       } finally {
-        ww.ChatRoomHideIconState = keep;
+        ww.ChatRoomHideIconState = keep2;
       }
     });
     p3("CharacterLoadCanvas", 2, (args, next) => {
       if (!holds("social.names") || !setting("social.names", "emoticons") || typeof W.InventoryGet !== "function") return next(args);
       const e3 = W.InventoryGet(args[0], "Emoticon");
       if (!e3 || !e3.Property || e3.Property.Expression === void 0) return next(args);
-      const keep = e3.Property.Expression;
+      const keep2 = e3.Property.Expression;
       try {
         e3.Property.Expression = null;
         return next(args);
       } finally {
-        e3.Property.Expression = keep;
+        e3.Property.Expression = keep2;
       }
     });
     setInterval(socialTick, 3e3);
@@ -7725,8 +7740,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/rules/settings.ts
   var TOG = (on2, off) => [{ id: "on", label: on2, v: true }, { id: "off", label: off, v: false }];
-  var at2 = (o3, k3) => ({ get: (P3) => P3[o3] ? P3[o3][k3] : void 0, set: (P3, v3) => {
-    if (P3[o3]) P3[o3][k3] = v3;
+  var at2 = (o3, k3) => ({ get: (P4) => P4[o3] ? P4[o3][k3] : void 0, set: (P4, v3) => {
+    if (P4[o3]) P4[o3][k3] = v3;
   } });
   var PINS = [
     {
@@ -7743,9 +7758,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         { id: "lovers", label: "your owner and lovers", v: 4 },
         { id: "owner", label: "your owner only", v: 5 }
       ],
-      get: (P3) => P3.AllowedInteractions,
-      set: (P3, v3) => {
-        P3.AllowedInteractions = v3;
+      get: (P4) => P4.AllowedInteractions,
+      set: (P4, v3) => {
+        P4.AllowedInteractions = v3;
       }
     },
     { id: "settings.picking", name: "Your locks can't be picked", about: "Whether locks on you can be picked.", from: "both", def: "on", opts: TOG("they can't be picked", "they can be picked"), ...at2("OnlineSharedSettings", "DisablePickingLocksOnSelf") },
@@ -7842,34 +7857,34 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   register(...defs2);
   function sync2() {
     try {
-      const P3 = W.Player, u4 = W.ServerAccountUpdate;
-      if (!P3 || !u4 || typeof u4.QueueData !== "function") return;
+      const P4 = W.Player, u4 = W.ServerAccountUpdate;
+      if (!P4 || !u4 || typeof u4.QueueData !== "function") return;
       u4.QueueData({
-        ArousalSettings: P3.ArousalSettings,
-        GameplaySettings: P3.GameplaySettings,
-        ImmersionSettings: P3.ImmersionSettings,
-        OnlineSettings: P3.OnlineSettings,
-        OnlineSharedSettings: P3.OnlineSharedSettings,
-        GraphicsSettings: P3.GraphicsSettings,
-        AllowedInteractions: P3.AllowedInteractions
+        ArousalSettings: P4.ArousalSettings,
+        GameplaySettings: P4.GameplaySettings,
+        ImmersionSettings: P4.ImmersionSettings,
+        OnlineSettings: P4.OnlineSettings,
+        OnlineSharedSettings: P4.OnlineSharedSettings,
+        GraphicsSettings: P4.GraphicsSettings,
+        AllowedInteractions: P4.AllowedInteractions
       });
     } catch (e3) {
     }
   }
   var held = /* @__PURE__ */ new Set();
   function pinTick() {
-    const P3 = W.Player;
-    if (!P3 || !P3.MemberNumber) return;
+    const P4 = W.Player;
+    if (!P4 || !P4.MemberNumber) return;
     let dirty = false;
     for (const p3 of PINS) {
       const key = p3.id + ".was";
       if (holds(p3.id)) {
-        const o3 = p3.opts.find((x2) => x2.id === setting(p3.id, "to")), cur = p3.get(P3);
+        const o3 = p3.opts.find((x2) => x2.id === setting(p3.id, "to")), cur = p3.get(P4);
         if (!o3 || cur === void 0) continue;
         if (memo(key) === void 0) remember(key, cur);
         if (cur !== o3.v) {
           if (held.has(p3.id)) breach(p3.id, "Your Rule book holds \u201C" + p3.name + "\u201D: it's put back.", true);
-          p3.set(P3, o3.v);
+          p3.set(P4, o3.v);
           dirty = true;
         }
         held.add(p3.id);
@@ -7877,8 +7892,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         held.delete(p3.id);
         const was = memo(key);
         if (was === void 0) continue;
-        if (setting(p3.id, "back") && p3.get(P3) !== void 0 && p3.get(P3) !== was) {
-          p3.set(P3, was);
+        if (setting(p3.id, "back") && p3.get(P4) !== void 0 && p3.get(P4) !== was) {
+          p3.set(P4, was);
           dirty = true;
         }
         remember(key, void 0);
@@ -7888,15 +7903,355 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function handsOff2() {
     if (!holds("settings.hands")) return false;
-    const P3 = W.Player;
-    if (setting("settings.hands", "when") === "bound" && !(P3 && typeof P3.IsRestrained === "function" && P3.IsRestrained())) return false;
+    const P4 = W.Player;
+    if (setting("settings.hands", "when") === "bound" && !(P4 && typeof P4.IsRestrained === "function" && P4.IsRestrained())) return false;
     if (say("rules").min === "self") return false;
-    return !!(P3 && P3.Ownership && P3.Ownership.MemberNumber) || keyholders().length > 0;
+    return !!(P4 && P4.Ownership && P4.Ownership.MemberNumber) || keyholders().length > 0;
   }
   function initSettings() {
     whenSelfOff(handsOff2);
     setInterval(pinTick, 2500);
   }
+
+  // deed/src/rules/quota.ts
+  var Q2 = (d3) => ({ group: "quota", canEnforce: false, canLog: true, from: "the farm", ...d3 });
+  var ON_FOR = (def) => ({ id: "minOn", kind: "number", label: "A day counts only if you're in a room at least (minutes)", def, min: 0, max: 600 });
+  var UNIT_OPTS = Object.keys(UNITS).map((k3) => ({ id: k3, label: UNITS[k3][2] }));
+  var GEAR_OPTS = [{ id: "arms", label: "arms bound" }, { id: "gag", label: "gagged" }, { id: "blind", label: "blindfolded" }, { id: "chaste", label: "in chastity" }, { id: "any", label: "in any restraint" }];
+  var MILK_MAX = 2e4;
+  var DRONE_MAX = 30;
+  var fresh3 = () => ({ orgasm: 0, used: 0, say: 0, kneel: 0, gear: {}, farm: 0, on: 0, l0: loadsNow() });
+  var dayOf = (t3) => {
+    const d3 = new Date(t3);
+    return d3.getFullYear() + "-" + (d3.getMonth() + 1) + "-" + d3.getDate();
+  };
+  var C2 = null;
+  var cDay = "";
+  function counts() {
+    if (!C2) {
+      try {
+        const o3 = JSON.parse(String(memo("qCount") || "null"));
+        if (o3 && typeof o3 === "object" && typeof o3.d === "string") {
+          C2 = Object.assign(fresh3(), o3.c || {});
+          cDay = o3.d;
+        }
+      } catch (e3) {
+      }
+      if (!C2) {
+        C2 = fresh3();
+        cDay = dayOf(now());
+      }
+    }
+    return C2;
+  }
+  var keep = (soon) => remember("qCount", JSON.stringify({ d: cDay, c: counts() }), soon);
+  function loadsNow() {
+    try {
+      const d3 = disp();
+      return d3 && typeof d3.loads === "function" ? Number(d3.loads()) || 0 : -1;
+    } catch (e3) {
+      return -1;
+    }
+  }
+  var loadsToday = (c3) => {
+    const n2 = loadsNow();
+    return n2 < 0 || c3.l0 < 0 ? 0 : Math.max(0, n2 - c3.l0);
+  };
+  var mins3 = (m3) => {
+    const h2 = Math.floor(m3 / 60), r3 = Math.round(m3 % 60);
+    return h2 ? h2 + " h" + (r3 ? " " + r3 + " min" : "") : Math.round(m3) + " min";
+  };
+  function farmWord() {
+    try {
+      const o3 = JSON.parse(String(memo("qFarm") || "null"));
+      return o3 && typeof o3 === "object" ? o3 : null;
+    } catch (e3) {
+      return null;
+    }
+  }
+  function heardFarm(q2) {
+    if (!q2 || typeof q2 !== "object") return;
+    const x2 = q2, n2 = (v3, hi2) => typeof v3 === "number" && isFinite(v3) ? Math.max(-1, Math.min(hi2, Math.round(v3))) : 0;
+    const f4 = {
+      milk: x2.milk && typeof x2.milk === "object" ? { q: n2(x2.milk.q, 1e6), got: n2(x2.milk.got, 1e6) } : null,
+      drone: x2.drone && typeof x2.drone === "object" ? { n: n2(x2.drone.n, 100), got: n2(x2.drone.got, 1e3) } : null,
+      at: now()
+    };
+    remember("qFarm", JSON.stringify(f4));
+  }
+  var milkWant = () => Math.min(MILK_MAX, Math.round(Number(setting("quota.milk", "amount")) * (UNITS[String(setting("quota.milk", "unit"))] || UNITS.ml)[0]));
+  var unitOf = () => String(setting("quota.milk", "unit") || "ml");
+  var QUOTAS = [
+    Q2({
+      id: "quota.milk",
+      name: "Milk quota",
+      about: "Your milk quota at the farm, a day. The farm girl keeps it and judges it, as she always has; short is a naughty mark there, and a break here.",
+      settings: [{ id: "amount", kind: "number", label: "How much a day", def: 1e3, min: 0, max: MILK_MAX, dec: 2 }, { id: "unit", kind: "choice", label: "Measured in", def: "ml", options: UNIT_OPTS }],
+      status: () => {
+        if (!st().stock) return "Only for the farm's stock: you're not on its books.";
+        const f4 = farmWord();
+        if (!f4) return "The farm girl hasn't said yet: she'll take it next time you're with her.";
+        if (!f4.milk) return "The farm says you don't make milk, so there's no quota to keep.";
+        return "At the farm: " + amountIn(f4.milk.got, unitOf()) + " of " + amountIn(f4.milk.q, unitOf()) + " in the pail today (her word, " + mins3((now() - f4.at) / 6e4) + " ago).";
+      }
+    }),
+    Q2({
+      id: "quota.drone",
+      name: "Sex drone quota",
+      about: "Your quota as a sex drone at the farm: uses a shift. Short when you clock off, you owe strokes there (if your corrections are on), and it's a break here.",
+      settings: [{ id: "uses", kind: "number", label: "Uses a shift", def: 3, min: 0, max: DRONE_MAX }],
+      status: () => {
+        if (!st().stock) return "Only for the farm's stock: you're not on its books.";
+        const f4 = farmWord();
+        if (!f4 || !f4.drone) return "The farm girl hasn't said yet: she'll take it next time you're with her.";
+        return "At the farm: " + f4.drone.n + " a shift" + (f4.drone.got >= 0 ? ", " + f4.drone.got + " so far this shift" : "") + ".";
+      }
+    }),
+    Q2({
+      id: "quota.orgasm",
+      name: "Orgasms",
+      about: "So many a day: at least that many (short at the day's end is a break), or no more than that many (each one over is a break). Ruined ones don't count.",
+      from: "the Deed",
+      settings: [
+        { id: "how", kind: "choice", label: "", def: "least", options: [{ id: "least", label: "at least" }, { id: "most", label: "no more than" }] },
+        { id: "n", kind: "number", label: "Orgasms a day", def: 3, min: 0, max: 50 },
+        ON_FOR(60)
+      ],
+      status: () => "Today: " + counts().orgasm + (setting("quota.orgasm", "how") === "most" ? ", no more than " : " of ") + setting("quota.orgasm", "n") + "."
+    }),
+    Q2({
+      id: "quota.used",
+      name: "Bein' used",
+      about: "Things others do to you (any activity on you by somebody else), so many a day.",
+      from: "the Deed",
+      settings: [{ id: "n", kind: "number", label: "Times a day", def: 10, min: 1, max: 500 }, ON_FOR(60)],
+      status: () => "Today: " + counts().used + " of " + setting("quota.used", "n") + "."
+    }),
+    Q2({
+      id: "quota.say",
+      name: "Say it",
+      about: "Say this so many times a day (out loud or whispered: each message with it in counts once).",
+      from: "the Deed",
+      settings: [{ id: "line", kind: "text", label: "What to say", def: "I'm a good girl.", maxLen: 120 }, { id: "n", kind: "number", label: "Times a day", def: 5, min: 1, max: 100 }, ON_FOR(30)],
+      status: () => "Today: " + counts().say + " of " + setting("quota.say", "n") + "."
+    }),
+    Q2({
+      id: "quota.kneel",
+      name: "Time on your knees",
+      about: "So long on your knees, a day.",
+      from: "the Deed",
+      settings: [{ id: "mins", kind: "number", label: "Minutes a day", def: 30, min: 1, max: 1440 }, ON_FOR(60)],
+      status: () => "Today: " + mins3(counts().kneel) + " of " + mins3(Number(setting("quota.kneel", "mins"))) + "."
+    }),
+    Q2({
+      id: "quota.gear",
+      name: "Time in gear",
+      about: "So long bound, gagged, blindfolded or locked in chastity, a day.",
+      from: "the Deed",
+      settings: [{ id: "what", kind: "choice", label: "In what", def: "arms", options: GEAR_OPTS }, { id: "mins", kind: "number", label: "Minutes a day", def: 60, min: 1, max: 1440 }, ON_FOR(60)],
+      status: () => "Today: " + mins3(counts().gear[String(setting("quota.gear", "what"))] || 0) + " of " + mins3(Number(setting("quota.gear", "mins"))) + "."
+    }),
+    Q2({
+      id: "quota.farm",
+      name: "Time on the farm",
+      about: "So long in the farm girl's room, a day.",
+      from: "the Deed",
+      settings: [{ id: "mins", kind: "number", label: "Minutes a day", def: 60, min: 1, max: 1440 }, ON_FOR(30)],
+      status: () => "Today: " + mins3(counts().farm) + " of " + mins3(Number(setting("quota.farm", "mins"))) + "."
+    }),
+    Q2({
+      id: "quota.loads",
+      name: "Loads taken",
+      about: "So many loads a day, in any hole (your Dispensary counts them, so it needs the Dispensary).",
+      from: "the Deed",
+      settings: [{ id: "n", kind: "number", label: "Loads a day", def: 3, min: 1, max: 100 }, ON_FOR(60)],
+      status: () => loadsNow() < 0 ? "Needs the Dispensary (0.37.0 or later) to count your loads." : "Today: " + loadsToday(counts()) + " of " + setting("quota.loads", "n") + "."
+    })
+  ];
+  register(...QUOTAS);
+  var OWN = ["quota.orgasm", "quota.used", "quota.say", "quota.kneel", "quota.gear", "quota.farm", "quota.loads"];
+  function shortOf(id, c3) {
+    const n2 = (k3) => Number(setting(id, k3)) || 0, x2 = (v3) => String(v3);
+    switch (id) {
+      case "quota.orgasm":
+        return setting(id, "how") === "most" ? null : [c3.orgasm, n2("n"), x2];
+      case "quota.used":
+        return [c3.used, n2("n"), x2];
+      case "quota.say":
+        return [c3.say, n2("n"), x2];
+      case "quota.kneel":
+        return [Math.floor(c3.kneel), n2("mins"), mins3];
+      case "quota.gear":
+        return [Math.floor(c3.gear[String(setting(id, "what"))] || 0), n2("mins"), mins3];
+      case "quota.farm":
+        return [Math.floor(c3.farm), n2("mins"), mins3];
+      case "quota.loads":
+        return [loadsToday(c3), n2("n"), x2];
+    }
+    return null;
+  }
+  function judge(c3, day) {
+    const out = [];
+    for (const id of OWN) {
+      if (!holds(id) || c3.on < (Number(setting(id, "minOn")) || 0)) continue;
+      const s3 = shortOf(id, c3);
+      if (!s3 || s3[0] >= s3[1]) continue;
+      const d3 = defOf(id);
+      note("\u{1F4CA} Short on your quota \u201C" + (d3 ? d3.name : id) + "\u201D " + (day === dayOf(now() - 864e5) ? "yesterday" : "on " + day) + ": " + s3[2](s3[0]) + " of " + s3[2](s3[1]) + ". That's a break.");
+      breach(id, "", false);
+      out.push(id);
+    }
+    return out;
+  }
+  function bump(k3) {
+    const c3 = counts();
+    c3[k3]++;
+    keep(true);
+    if (k3 === "orgasm" && holds("quota.orgasm") && setting("quota.orgasm", "how") === "most" && c3.orgasm > (Number(setting("quota.orgasm", "n")) || 0)) {
+      note("\u{1F4CA} That's " + c3.orgasm + " today: over your quota of " + setting("quota.orgasm", "n") + ". That's a break.");
+      breach("quota.orgasm", "", false);
+    }
+  }
+  var P3 = () => W.Player;
+  var is = (f4) => {
+    try {
+      const p3 = P3();
+      return !!p3 && typeof p3[f4] === "function" && !!p3[f4]();
+    } catch (e3) {
+      return false;
+    }
+  };
+  var geared = (k3) => k3 === "arms" ? !!P3() && typeof P3().CanInteract === "function" && !P3().CanInteract() : k3 === "gag" ? is("IsGagged") : k3 === "blind" ? is("IsBlind") : k3 === "chaste" ? is("IsVulvaChaste") : is("IsRestrained");
+  var lastTick = 0;
+  function quotaTick() {
+    if (!me()) return;
+    const t3 = now(), day = dayOf(t3), c3 = counts();
+    if (day !== cDay) {
+      if (memo("qJudged") !== cDay) {
+        judge(c3, cDay);
+        remember("qJudged", cDay);
+      }
+      C2 = fresh3();
+      cDay = day;
+      keep();
+    }
+    const dt = lastTick ? Math.min(60, Math.max(0, (Date.now() - lastTick) / 1e3)) / 60 : 0;
+    lastTick = Date.now();
+    if (dt > 0 && inRoom()) {
+      c3.on += dt;
+      if (is("IsKneeling")) c3.kneel += dt;
+      for (const g2 of GEAR_OPTS) if (geared(g2.id)) c3.gear[g2.id] = (c3.gear[g2.id] || 0) + dt;
+      if (here(BOT)) c3.farm += dt;
+      keep();
+    }
+    if (c3.l0 < 0) {
+      c3.l0 = loadsNow();
+      if (c3.l0 >= 0) keep();
+    }
+    sendFarm();
+  }
+  var askedAt3 = 0;
+  function farmSig() {
+    const m3 = state("quota.milk"), d3 = state("quota.drone"), o3 = {};
+    o3.milk = m3.on ? milkWant() : "default";
+    o3.drone = d3.on ? Math.max(0, Math.min(DRONE_MAX, Number(setting("quota.drone", "uses")) || 0)) : "default";
+    return o3;
+  }
+  function sendFarm(force) {
+    if (!st().stock || !here(BOT)) return false;
+    const o3 = farmSig(), sig2 = JSON.stringify(o3), was = memo("qSent");
+    if (!force && sig2 === was) return false;
+    if (was === void 0 && o3.milk === "default" && o3.drone === "default") return false;
+    if (!force && Date.now() - askedAt3 < 6e4) return false;
+    askedAt3 = Date.now();
+    const m3 = state("quota.milk"), d3 = state("quota.drone");
+    const by = (s3) => isMember(s3.by) ? s3.by : me();
+    return sendTo(BOT, "deedQuota", { milk: o3.milk, drone: o3.drone, byMilk: by(m3), byDrone: by(d3), by: by(m3.at >= d3.at ? m3 : d3) });
+  }
+  var REFUSE = {
+    self: "you can raise your own, never lower it",
+    staff: "the farm's staff set it, and only they (or your owner) lower it",
+    nomilk: "the farm says you don't make milk",
+    books: "you're not on the farm's books"
+  };
+  function onQuotaOk(m3) {
+    remember("qSent", JSON.stringify(farmSig()));
+    heardFarm(m3.quota);
+    const f4 = farmWord();
+    for (const k3 of ["milk", "drone"]) {
+      const r3 = m3[k3];
+      if (!r3 || r3.ok) continue;
+      const at3 = k3 === "milk" ? f4 && f4.milk ? amountIn(f4.milk.q, unitOf()) : "" : f4 && f4.drone ? f4.drone.n + " a shift" : "";
+      note("\u{1F4CA} The farm kept your " + (k3 === "milk" ? "milk" : "sex drone") + " quota" + (at3 ? " at " + at3 : "") + ": " + (REFUSE[String(r3.why)] || "it wouldn't take that") + ".");
+    }
+    if (m3.why === "books") note("\u{1F4CA} The farm girl says you're not on her books, so she keeps no quota of yours.");
+  }
+  function missed(x2) {
+    if (!x2 || typeof x2 !== "object") return;
+    const o3 = x2, at3 = Number(o3.at) || 0;
+    if (at3 && at3 <= (Number(memo("qMissAt")) || 0)) return;
+    if (at3) remember("qMissAt", at3);
+    const id = o3.k === "milk" ? "quota.milk" : o3.k === "drone" ? "quota.drone" : "";
+    if (!id || !holds(id)) return;
+    const got = Number(o3.got) || 0, q2 = Number(o3.q) || 0;
+    note("\u{1F4CA} The farm girl says you came up short on your " + (id === "quota.milk" ? "milk quota: " + amountIn(got, unitOf()) + " of " + amountIn(q2, unitOf()) : "sex drone quota: " + got + " of " + q2 + " uses that shift") + ". That's a break.");
+    breach(id, "", false);
+  }
+  function onQuotaMsg(m3) {
+    if (m3.from !== BOT) return false;
+    if (m3.type === "deedQuotaOk") {
+      onQuotaOk(m3);
+      return true;
+    }
+    if (m3.type === "deedQuotaMiss") {
+      missed(m3);
+      return true;
+    }
+    return false;
+  }
+  function initQuotas(mod2) {
+    whenWelcome((m3) => {
+      heardFarm(m3.quota);
+      if (Array.isArray(m3.miss)) for (const x2 of m3.miss.slice(0, 10)) missed(x2);
+    });
+    try {
+      mod2.hookFunction("ActivityOrgasmStart", 5, (args, next) => {
+        const c3 = args[0], ruined = !!W.ActivityOrgasmRuined;
+        const r3 = next(args);
+        try {
+          if (c3 && typeof c3.IsPlayer === "function" && c3.IsPlayer() && !ruined) bump("orgasm");
+        } catch (e3) {
+        }
+        return r3;
+      });
+    } catch (e3) {
+    }
+    mod2.hookFunction("ChatRoomMessage", 9, (args, next) => {
+      const r3 = next(args), d3 = args[0];
+      try {
+        if (d3 && me()) {
+          if (d3.Type === "Activity" && typeof d3.Sender === "number" && d3.Sender !== me() && Array.isArray(d3.Dictionary)) {
+            const e3 = d3.Dictionary.find((x2) => x2 && x2.TargetCharacter != null);
+            if (e3 && Number(e3.TargetCharacter) === me()) bump("used");
+          } else if (d3.Sender === me() && (d3.Type === "Chat" || d3.Type === "Whisper") && typeof d3.Content === "string" && holds("quota.say")) {
+            const want = plain5(String(setting("quota.say", "line") || ""));
+            if (want && plain5(spoken(d3.Content)).includes(want)) bump("say");
+          }
+        }
+      } catch (e3) {
+      }
+      return r3;
+    });
+  }
+  var plain5 = (t3) => oneLine(t3, 400).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
+  var _quota = { counts: () => counts(), day: () => cDay, setDay: (d3) => {
+    cDay = d3;
+  }, judge: () => judge(counts(), cDay), reset: () => {
+    C2 = null;
+    cDay = "";
+    lastTick = 0;
+    askedAt3 = 0;
+  }, bump };
 
   // deed/src/index.ts
   var sdk = import_bondage_club_mod_sdk.default.default || import_bondage_club_mod_sdk.default;
@@ -7917,7 +8272,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     cleanRules();
     cleanPunish();
     cleanCurses();
-    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onFarmMsg(m3));
+    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onQuotaMsg(m3) || onFarmMsg(m3));
     initSpeech(mod);
     initBeeps(mod);
     initSenses(mod);
@@ -7928,6 +8283,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     initSettings();
     initPunish();
     initCurses();
+    initQuotas(mod);
     initPeers(mod, () => {
       announce();
       hello(true);
@@ -7951,11 +8307,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           cleanRules();
           cleanPunish();
           cleanCurses();
+          _quota.reset();
           takeOver();
         }
         tick();
         tickRules();
         hello(false);
+        quotaTick();
       } catch (e3) {
         console.warn("[Deed] tick:", e3);
       }
@@ -7963,8 +8321,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     console.log("[Deed] v" + VERSION + " loaded");
   }
   var boot = setInterval(() => {
-    const P3 = W.Player;
-    if (!P3 || typeof P3.MemberNumber !== "number" || !P3.ExtensionSettings) return;
+    const P4 = W.Player;
+    if (!P4 || typeof P4.MemberNumber !== "number" || !P4.ExtensionSettings) return;
     clearInterval(boot);
     try {
       start();
@@ -7987,6 +8345,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
   });
   if (W.__FARMHAND_TEST__) W.__deed = {
+    quotaTick,
+    sendFarm,
+    _quota,
+    onQuotaMsg,
     st,
     now,
     serverKnown,

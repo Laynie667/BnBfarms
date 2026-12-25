@@ -37,7 +37,7 @@ export const allDefs = (): RuleDef[] => [...DEFS.values()];
 export function cleanSet(s: SetDef, v: unknown): unknown {
   switch (s.kind) {
     case "toggle": return typeof v === "boolean" ? v : s.def;
-    case "number": { const n = Number(v); return Number.isFinite(n) ? Math.max(s.min ?? 0, Math.min(s.max ?? 1e6, Math.round(n))) : s.def; }
+    case "number": { const n = Number(v), k = Math.pow(10, s.dec || 0); return Number.isFinite(n) ? Math.max(s.min ?? 0, Math.min(s.max ?? 1e6, Math.round(n * k) / k)) : s.def; }
     case "choice": return (s.options || []).some((o) => o.id === v) ? v : s.def;
     case "picks": return Array.isArray(v) ? [...new Set(v.filter((x) => (s.options || []).some((o) => o.id === x)))] : s.def;
     case "text": return typeof v === "string" ? clip(v, s.maxLen || 200) : s.def;

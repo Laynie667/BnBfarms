@@ -9,12 +9,13 @@ export type SetKind = "toggle" | "number" | "choice" | "picks" | "text" | "words
 export interface SetDef {
   id: string; kind: SetKind; label: string; def: unknown;
   min?: number; max?: number;                       // number
+  dec?: number;                                     // number: decimal places kept (0: whole numbers)
   options?: { id: string; label: string }[];        // choice, picks
   maxLen?: number; maxItems?: number;               // text, words, members, pairs
   memberKeys?: boolean;                             // pairs: the first of each is a member number
   hint?: string;
 }
-export type Group = "speech" | "senses" | "body" | "items" | "rooms" | "social" | "settings" | "farm";
+export type Group = "speech" | "senses" | "body" | "items" | "rooms" | "social" | "settings" | "quota" | "farm";
 export const GROUPS: { id: Group; icon: string; name: string; about: string }[] = [
   { id: "speech", icon: "🗣️", name: "Speech", about: "What you may say, and how it comes out." },
   { id: "senses", icon: "👂", name: "Senses", about: "What you hear and see." },
@@ -23,6 +24,7 @@ export const GROUPS: { id: Group; icon: string; name: string; about: string }[] 
   { id: "rooms", icon: "🚪", name: "Rooms", about: "Where you may go, and when you may leave." },
   { id: "social", icon: "💬", name: "Social", about: "Greetings, your lists, and who you belong to in the game." },
   { id: "settings", icon: "🎛️", name: "Game settings", about: "The game's own settings, pinned where they're set." },
+  { id: "quota", icon: "📊", name: "Quotas", about: "What you owe each day (or each shift): the farm's milk and drone quotas, and the Deed's own. Short counts as a break." },
   { id: "farm", icon: "🌾", name: "The farm", about: "The farm's own rules." },
 ];
 export interface RuleDef {

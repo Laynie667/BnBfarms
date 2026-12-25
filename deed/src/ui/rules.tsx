@@ -98,7 +98,7 @@ function Field(props: { s: SetDef; v: unknown; on: (v: unknown) => void; off: bo
   let f;
   switch (s.kind) {
     case "toggle": return <label class="tick"><input type="checkbox" checked={v === true} disabled={off} onChange={(e) => on((e.currentTarget as HTMLInputElement).checked)} /> {s.label}</label>;
-    case "number": f = <input type="number" min={s.min} max={s.max} value={String(v)} disabled={off} size={6} onInput={(e) => on(Number(val(e)))} />; break;
+    case "number": f = <input type="number" min={s.min} max={s.max} step={s.dec ? Math.pow(10, -s.dec) : 1} value={String(v)} disabled={off} size={6} onInput={(e) => on(Number(val(e)))} />; break;
     case "picks": return (
       <div class="field"><span>{s.label}</span><div class="row">{(s.options || []).map((o) => {
         const l = Array.isArray(v) ? (v as string[]) : [];

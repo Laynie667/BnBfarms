@@ -31,12 +31,12 @@ export function setupLines(prefs) {
     else add("info", sc.label + " " + sc.have + " (GitHub not checked yet" + (u.err ? ": " + u.err : "") + ").");
   }
   if (!u.installed.some((x) => /dispensary/.test(x.file))) add("info", "No Farmhand's Dispensary in this browser: doses, potions and shots off the farm need it.");
-  // BC+ (FUSAM's list dropped it Dec 16): the farm's contracts run on it, and Settings › 🧩 Add-ons and links puts it in (Dec 23)
-  const bcp = addonState("bcplus");
-  if (bcp && bcp.here) add("ok", "BC+" + (bcp.have ? " " + bcp.have : "") + " is loaded.");
-  else if (bcp && bcp.failed) add("warn", "BC+ didn't load: Settings › 🧩 Add-ons and links says why, and can try again.");
-  else if (bcp && bcp.want) add("info", "BC+ loads a few seconds after the game opens (Settings › 🧩 Add-ons and links).");
-  else add("info", "No BC+ here: the farm's contracts run on it. FUSAM doesn't list it any more; Settings › 🧩 Add-ons and links puts it in with one click.");
+  // The Farmhand's Deed (Dec 25: in BC+'s place on Settings › 🧩 Add-ons and links)
+  const dd = addonState("deed");
+  if (dd && dd.here) add("ok", "The Farmhand's Deed" + (dd.have ? " " + dd.have : "") + " is loaded.");
+  else if (dd && dd.failed) add("warn", "The Farmhand's Deed didn't load: Settings › 🧩 Add-ons and links says why, and can try again.");
+  else if (dd && dd.want) add("info", "The Farmhand's Deed loads a few seconds after the game opens (Settings › 🧩 Add-ons and links).");
+  else add("info", "No Farmhand's Deed here: the farm's rules and contracts run on it. Settings › 🧩 Add-ons and links puts it in with one click.");
   // sound
   const a = W.Player && W.Player.AudioSettings, vol = a && Number.isFinite(Number(a.Volume)) ? Math.round(Number(a.Volume) * 100) : null;
   if (vol === 0) add("warn", "The game's sound is off (the game's Preferences › Audio): a visor's trance sounds and bell follow it, so you won't hear them. Films have their own loudness.");

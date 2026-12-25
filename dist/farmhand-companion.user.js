@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.118.0
+// @version      0.119.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.118.0";
+  var VERSION = "0.119.0";
 
   // shared/species.js
   var WORDS = {
@@ -19537,12 +19537,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     const rn = ctx7.s.renewals || [], hrs = (t) => Math.max(1, Math.round((t - Date.now()) / 36e5)) + " h";
     const renewCard = rn.length ? card(
       title("\u{1F4DC} Renewals"),
-      muted("A day before a timed contract ends, the farm asks if they'd like another. Offer it gives them the same one again, the same length (they need to be in the room)."),
+      muted("A day before a timed contract ends, the farm asks if they'd like another, or one step deeper. Offer it gives them what they said yes to, the same length (they need to be in the room)."),
       rn.map((r) => h(
         "div",
         { class: "fhc-kv" },
         h("span", null, h("b", null, r.name), ' \xB7 "' + r.title + '"' + (r.dur ? " (" + r.dur + ")" : "") + " \xB7 " + (r.ended ? "ended" : "ends in " + hrs(r.until))),
-        r.said === "yes" && !r.offered ? r.here && ctx7.s.herdmaster ? btn("Offer it", () => ctx7.send("renew offer " + r.mn), true) : chip(r.here ? "said yes" : "said yes \xB7 not here", "acc") : chip(r.offered ? "offered again" : r.said === "no" ? "said no" : "asked", r.said === "no" ? "" : "acc")
+        r.said === "yes" && !r.offered ? r.here && ctx7.s.herdmaster ? btn(r.deeper ? "Offer it deeper (" + r.deeper + ")" : "Offer it", () => ctx7.send("renew offer " + r.mn), true) : chip((r.deeper ? "said yes, deeper" : "said yes") + (r.here ? "" : " \xB7 not here"), "acc") : chip(r.offered ? "offered again" : r.said === "no" ? "said no" : "asked", r.said === "no" ? "" : "acc")
       )),
       h("div", null, btn("All renewals", () => ctx7.send("renew")))
     ) : null;
@@ -37860,6 +37860,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (d && typeof d.version === "string") out.push({ file: "farmhand-dispensary.user.js", label: "Farmhand's Dispensary", have: d.version });
     } catch (e) {
     }
+    try {
+      const d = W28.FarmhandDeed;
+      if (d && typeof d.version === "string" && !W28.document.querySelector("script[data-fhc-addon=deed]")) out.push({ file: "farmhand-deed.user.js", label: "Farmhand's Deed", have: d.version });
+    } catch (e) {
+    }
     return out;
   }
   function behind() {
@@ -37949,28 +37954,32 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return false;
     }
   };
+  var DEED_SRC = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js";
   var ADDONS = [
     {
-      id: "bcplus",
-      name: "BC+",
-      long: "Bondage Club Plus",
-      author: "Seles",
-      version: "0.14.0",
-      src: "https://seles84.github.io/bc-plus/bcplus.js",
-      integrity: "sha384-6yKDvsu1SIzUoS4lsIXxltB2tnw1HfxqaPXdfX0NQHXSmzHYDNjSxmIB6BnJpEUZ",
-      site: "https://github.com/Seles84/bc-plus",
-      what: "Rules, curses, owner controls and contracts. The farm's contracts run on it.",
-      why: "FUSAM's add-on list dropped it on Dec 16, 2026 without sayin' why. This puts it in for you instead.",
-      extra: "It checks for its own updates and counts its players without names or member numbers. Its own settings can switch that off. While it's here the Companion reads BC+'s messages as plain text, and the farm's own add-on takes its place in time.",
-      // here already? its own global, the mod SDK's list, or its own installer's tag on the page (still on its way down)
-      present: () => !!W29.BCPlus || modListed("BC+"),
-      coming: () => tagged("seles84.github.io/bc-plus/bcplus.js"),
+      id: "deed",
+      name: "The Farmhand's Deed",
+      long: "the farm's own rules and contracts",
+      author: "B&B Farm",
+      version: "",
+      src: DEED_SRC,
+      own: true,
+      check: /@name\s+BnB Farm\s+\S+\s+The Farmhand's Deed/,
+      site: "https://github.com/Laynie667/BnBfarms",
+      what: "Rules, punishments, curses, keyholders and contracts (Deeds), all in its own window (/deed). The farm's contracts come to you as Deeds.",
+      why: "It takes BC+'s place here: the farm's own, built for the farm and the club.",
+      extra: "The newest copy comes from the farm's own page each time the game opens, the same file Tampermonkey would update to, so there's nothin' to keep up to date.",
+      // here already? its own global, the mod SDK's list, or a copy this page is still fetchin'
+      present: () => !!W29.FarmhandDeed || modListed("FarmhandDeed"),
+      coming: () => tagged("farmhand-deed.user.js"),
       have: () => {
-        const v = W29.BCPlus && W29.BCPlus.version;
-        return v && typeof v === "object" ? [v.major, v.minor, v.patch].join(".") : typeof v === "string" ? v : "";
+        const d = W29.FarmhandDeed;
+        return d && typeof d.version === "string" ? d.version : "";
       }
     }
   ];
+  var GONE = ["bcplus"];
+  var GONE_KEY = "fhc-addons-gone";
   var byId = (id) => ADDONS.find((a) => a.id === id) || null;
   function addonsWanted() {
     try {
@@ -37979,6 +37988,32 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
       return [];
     }
+  }
+  function sweepGone() {
+    try {
+      const v = JSON.parse(LS.getItem(KEY6) || "[]");
+      if (!Array.isArray(v)) return;
+      const gone2 = v.filter((id) => GONE.includes(id));
+      if (!gone2.length) return;
+      LS.setItem(GONE_KEY, JSON.stringify(gone2));
+      LS.setItem(KEY6, JSON.stringify(v.filter((id) => !GONE.includes(id))));
+    } catch (e) {
+    }
+  }
+  function addonsGone() {
+    try {
+      const v = JSON.parse(LS.getItem(GONE_KEY) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function goneSeen() {
+    try {
+      LS.removeItem(GONE_KEY);
+    } catch (e) {
+    }
+    changed2();
   }
   function setWanted(list2) {
     try {
@@ -37994,9 +38029,36 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
   };
+  function loadOwn(a) {
+    st2[a.id] = "loading";
+    const fail = (why) => {
+      st2[a.id] = "failed";
+      console.warn("[Farmhand Companion] " + a.name + " didn't load (" + why + ")");
+      changed2();
+    };
+    W29.fetch(a.src + "?t=" + Math.floor(Date.now() / 3e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).then((r) => r && r.ok ? r.text() : Promise.reject(new Error("GitHub answered " + (r ? r.status : "nothin'")))).then((code) => {
+      if (!a.check.test(String(code).slice(0, 800))) return fail("that wasn't the Deed's file");
+      if (a.present()) {
+        st2[a.id] = "loaded";
+        changed2();
+        return;
+      }
+      const s = W29.document.createElement("script");
+      s.setAttribute("data-fhc-addon", a.id);
+      s.textContent = code + "\n//# sourceURL=" + a.src;
+      (W29.document.head || W29.document.body).appendChild(s);
+      if (a.present()) {
+        st2[a.id] = "loaded";
+        console.log("[Farmhand Companion] " + a.name + " loaded");
+        changed2();
+      } else fail("it didn't start");
+    }, (e) => fail(e && e.message || "offline, or somethin' blockin' it"));
+    return true;
+  }
   function load6(a) {
     if (st2[a.id] === "loading" || st2[a.id] === "loaded") return false;
     if (a.present() || a.coming()) return false;
+    if (a.own) return loadOwn(a);
     const s = W29.document.createElement("script");
     s.src = a.src;
     s.integrity = a.integrity;
@@ -38031,6 +38093,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     changed2();
   }
   function initAddonLoad() {
+    sweepGone();
     const want = addonsWanted();
     if (!want.length) return;
     setTimeout(() => {
@@ -38078,10 +38141,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return [
       card(
         title("\u{1F9E9} Add-ons"),
-        muted("Other people's add-ons the farm works with, in one click. Each loads from its author's own site, and only the exact copy the farm checked. Remembered on this computer (in the BC Client, for this account)."),
+        muted("Add-ons for the farm, in one click. Remembered on this computer (in the BC Client, for this account)."),
+        addonsGone().includes("bcplus") ? h(
+          "div",
+          { class: "fhc-box", style: { padding: "8px", marginTop: "8px", color: "#e0a050" } },
+          "BC+ isn't put in from here any more: The Farmhand's Deed takes its place, just below. The BC+ you had from here stops loadin' from your next reload (it's still on its author's own page, if you want it).",
+          h("div", { style: { marginTop: "6px" } }, btn("Got it", () => goneSeen()))
+        ) : null,
         ADDONS.map((a) => addonRow(a))
       ),
-      muted("Zoi's DOGS and Littlish Club came off FUSAM's list on Dec 15, and their author took the files down, so there's nothin' to load.")
+      muted("BC+ isn't offered here since Dec 25: the farm's own Deed does its work. Zoi's DOGS and Littlish Club came off FUSAM's list on Dec 15, and their author took the files down, so there's nothin' to load.")
     ];
   }
   function addonRow(a) {
@@ -38097,9 +38166,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       muted(a.what),
       muted("By " + a.author + ". " + a.why),
       muted(a.extra),
-      s.failed ? h("div", { style: { margin: "4px 0", color: "#e0a050" } }, "It didn't load. Either this computer couldn't reach " + new URL(a.src).host + " (offline, or somethin' blockin' it), or " + a.name + "'s file has changed since the farm checked it. The farm only loads the copy it checked (v" + a.version + "); a Companion update brings a newer one once it's been looked at.") : null,
+      s.failed ? h("div", { style: { margin: "4px 0", color: "#e0a050" } }, a.own ? "It didn't load: this computer couldn't reach " + new URL(a.src).host + " (offline, or somethin' blockin' it). Try again in a moment." : "It didn't load. Either this computer couldn't reach " + new URL(a.src).host + " (offline, or somethin' blockin' it), or " + a.name + "'s file has changed since the farm checked it. The farm only loads the copy it checked (v" + a.version + "); a Companion update brings a newer one once it's been looked at.") : null,
       s.here && !s.ours && !s.want ? muted("Somethin' else on this computer loaded it already (a userscript, or another loader), so you don't need this.") : null,
-      s.here && s.have && s.have !== a.version ? muted("This is v" + s.have + "; the farm last checked v" + a.version + ".") : null,
+      s.here && s.have && a.version && s.have !== a.version ? muted("This is v" + s.have + "; the farm last checked v" + a.version + ".") : null,
       !s.want ? null : muted(s.here ? "Takin' it out stops it loadin' from your next reload." : "It loads on its own each time the game opens on this computer."),
       s.ours && !s.want ? muted("Taken out: it's gone after your next reload.") : null,
       buttons.length ? h("div", { style: { marginTop: "6px" } }, buttons) : null,
@@ -38128,11 +38197,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       else add3("info", sc.label + " " + sc.have + " (GitHub not checked yet" + (u.err ? ": " + u.err : "") + ").");
     }
     if (!u.installed.some((x) => /dispensary/.test(x.file))) add3("info", "No Farmhand's Dispensary in this browser: doses, potions and shots off the farm need it.");
-    const bcp = addonState("bcplus");
-    if (bcp && bcp.here) add3("ok", "BC+" + (bcp.have ? " " + bcp.have : "") + " is loaded.");
-    else if (bcp && bcp.failed) add3("warn", "BC+ didn't load: Settings \u203A \u{1F9E9} Add-ons and links says why, and can try again.");
-    else if (bcp && bcp.want) add3("info", "BC+ loads a few seconds after the game opens (Settings \u203A \u{1F9E9} Add-ons and links).");
-    else add3("info", "No BC+ here: the farm's contracts run on it. FUSAM doesn't list it any more; Settings \u203A \u{1F9E9} Add-ons and links puts it in with one click.");
+    const dd = addonState("deed");
+    if (dd && dd.here) add3("ok", "The Farmhand's Deed" + (dd.have ? " " + dd.have : "") + " is loaded.");
+    else if (dd && dd.failed) add3("warn", "The Farmhand's Deed didn't load: Settings \u203A \u{1F9E9} Add-ons and links says why, and can try again.");
+    else if (dd && dd.want) add3("info", "The Farmhand's Deed loads a few seconds after the game opens (Settings \u203A \u{1F9E9} Add-ons and links).");
+    else add3("info", "No Farmhand's Deed here: the farm's rules and contracts run on it. Settings \u203A \u{1F9E9} Add-ons and links puts it in with one click.");
     const a = W30.Player && W30.Player.AudioSettings, vol = a && Number.isFinite(Number(a.Volume)) ? Math.round(Number(a.Volume) * 100) : null;
     if (vol === 0) add3("warn", "The game's sound is off (the game's Preferences \u203A Audio): a visor's trance sounds and bell follow it, so you won't hear them. Films have their own loudness.");
     else if (vol != null) add3("ok", "The game's sound is at " + vol + "%.");
@@ -38174,6 +38243,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var LINKS = {
     companion: RAW + "farmhand-companion.user.js",
     dispensary: RAW + "farmhand-dispensary.user.js",
+    deed: RAW + "farmhand-deed.user.js",
     farm: "https://github.com/Laynie667/BnBfarms#install",
     client: "https://github.com/Laynie667/bc-client/releases/latest",
     clientRepo: "https://github.com/Laynie667/bc-client",
@@ -38256,14 +38326,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var stepList = (key3) => h("ol", { style: { margin: "4px 0 6px", paddingLeft: "20px" } }, STEPS[key3][1].map((s) => h("li", { style: { margin: "2px 0" } }, s)));
   function linkCards() {
     const sys = systemOf(), disp = W31.FarmhandDispensary && typeof W31.FarmhandDispensary.version === "string" ? W31.FarmhandDispensary.version : "";
+    const deed = W31.FarmhandDeed && typeof W31.FarmhandDeed.version === "string" ? W31.FarmhandDeed.version : "";
     const inClient = !!W31.__bccAgent;
     const others6 = Object.keys(STEPS).filter((k) => k !== sys);
     return [
       card(
         title("\u{1F33E} The farm's scripts"),
-        muted("To pass on, or to put on another browser. In a browser they need Tampermonkey: open the link, press Install, and they keep themselves up to date. In the BC Client you don't need Tampermonkey: its add-on manager has both, under B&B Farm."),
+        muted("To pass on, or to put on another browser. In a browser they need Tampermonkey: open the link, press Install, and they keep themselves up to date. In the BC Client you don't need Tampermonkey: its add-on manager has them under B&B Farm."),
         linkRow("Farmhand Companion", LINKS.companion, "The \u{1F33E} panel and everythin' on this page. You have v" + VERSION + "."),
         linkRow("The Farmhand's Dispensary", LINKS.dispensary, "Doses from crafted items anywhere in the club. " + (disp ? "You have v" + disp + "." : "Not in this browser.")),
+        linkRow("The Farmhand's Deed", LINKS.deed, "Rules, punishments, keyholders and contracts, the farm's own (/deed). The \u{1F9E9} Add-ons card above puts it in with one click; this is for Tampermonkey or another browser. " + (deed ? "You have v" + deed + "." : "Not in this browser.")),
         linkRow("The farm's page", LINKS.farm, "Every farm script, and the whole install guide.")
       ),
       card(

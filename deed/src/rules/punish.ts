@@ -465,14 +465,25 @@ export function dropDealPuns(ct: string): number {
   return n;
 }
 // a clause in your own words, marked broken (deeds.ts): counted like a rule's breaks, and what it brings
-export function onClauseBroken(key: string, cfg: { ids: string[]; n: number; win: number; again: "restart" | "stack" | "ignore" }, name: string, by: number): string[] {
+// which of its punishments come: all of them, or (climbin') the next step up, a week's breaks makin' the ladder
+const WEEK = 7 * 86400000;
+function whichPuns(key: string, cfg: { ids: string[]; climb?: boolean }, t: number): { ids: string[]; step: number } {
+  if (!cfg.climb || cfg.ids.length < 2) return { ids: cfg.ids, step: -1 };
+  const ck = "climb." + key, was = String(memo(ck) || "").split("|"), at = Number(was[1]) || 0;
+  const step = at && t - at < WEEK ? Math.min(cfg.ids.length - 1, (Number(was[0]) || 0) + 1) : 0;
+  remember(ck, step + "|" + t);
+  return { ids: [cfg.ids[step]], step };
+}
+export const climbStep = (key: string): number => { const was = String(memo("climb." + key) || "").split("|"); return Number(was[1]) && now() - Number(was[1]) < WEEK ? Number(was[0]) || 0 : -1; };
+const stepWords = (step: number, of: number): string => (step < 0 ? "" : step === 0 ? "" : step >= of - 1 ? " (the top of the ladder: broken again inside a week)" : " (a step up: broken again inside a week)");
+export function onClauseBroken(key: string, cfg: { ids: string[]; n: number; win: number; again: "restart" | "stack" | "ignore"; climb?: boolean }, name: string, by: number): string[] {
   if (!cfg.ids.length) return [];
   const t = now(), mk = "punAt." + key, since = Math.max(t - cfg.win * 60000, Number(memo(mk) || 0));
   const n = (st().breaks[key] || []).filter((x) => x > since).length;
   if (n < cfg.n) return [];
   remember(mk, t);
-  const got: string[] = [];
-  for (const id of cfg.ids) { const r = startPun(id, "", cfg.again, by); if (r) got.push(r); }
+  const got: string[] = [], w = whichPuns(key, cfg, t);
+  for (const id of w.ids) { const r = startPun(id, "", cfg.again, by); if (r) got.push(r + stepWords(w.step, cfg.ids.length)); }
   if (got.length) note("⚖️ You broke \u201c" + name + "\u201d: " + got.join("; ") + ".");
   return got;
 }
@@ -485,8 +496,8 @@ export function onBroken(rule: string): void {
   const n = (st().breaks[rule] || []).filter((x) => x > since).length;
   if (n < s.pun.n) return;
   remember(key, t);
-  const got: string[] = [];
-  for (const id of s.pun.ids) { const r = startPun(id, rule, s.pun.again, 0); if (r) got.push(r); }
+  const got: string[] = [], w = whichPuns(rule, s.pun, t);
+  for (const id of w.ids) { const r = startPun(id, rule, s.pun.again, 0); if (r) got.push(r + stepWords(w.step, s.pun.ids.length)); }
   const d = defOf(rule);
   if (got.length) note("⚖️ You broke \u201c" + (d ? d.name : rule) + "\u201d: " + got.join("; ") + ".");
 }

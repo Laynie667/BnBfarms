@@ -125,6 +125,7 @@
     enqueue(BCPLUS.offerMsg(c, t, CFG.ROOM_NAME));
     const entry = { mn: t, by: sender, tpl: String(tplName).toLowerCase(), title: c.title, depth: tpl.base || "custom",
                     durationMin: c.durationMin, policy: c.policy, rules: Object.keys(c.rules), status: "offered", at: Date.now(),
+                    nick: String((c.rules && c.rules["control.nickname"] && c.rules["control.nickname"].settings && c.rules["control.nickname"].settings.nickname) || "").slice(0, 40),
                     when: when.conditions ? BCPLUS.describeConditions(when.conditions)+(when.only ? " (for "+when.only.join(", ")+")" : "") : "" };
     const prepared = trackedContract(t, null, ["prepared"]);   // the one their application asked for
     if (prepared) Object.assign(prepared, entry); else L.contracts.push(Object.assign({ key: Date.now().toString(36) }, entry));
@@ -146,6 +147,7 @@
   function contractSignedFor(mn, x, title){
     contractSignedNow(mn);   // ?signed follows it (10t-contract-watch.js)
     if (!privateHolder(mn)) notifyStaff("📜 "+plainName(mn)+" signed the farm contract \""+title+"\".", true);
+    if (!privateHolder(mn)) later(() => { try { signingCeremony(mn, x, title); } catch(e){ console.warn("[farm] ceremony", e); } }, 1500);
     else if (x && x.by && x.by !== mn) tell(x.by, "📜 "+plainName(mn)+" signed your contract \""+title+"\". It's between the two of you: nobody else sees it.");
     // the outfit that goes with it ("auto" picks theirs by species and gender), put on ONCE: the first contract they
     // accept dresses them, and nothin' dresses them again by itself after, so whatever staff change on them stays
@@ -165,6 +167,32 @@
     }
     else if (slot && r && !r.contractDressedAt){ r.outfitOwed = { slot, at: Date.now() }; saveLedger(); later(() => contractOutfitNow(mn), 3000); }
     else if (!slot && r && !r.contractDressedAt && !r.ownOutfit) notifyStaff("👗 "+plainName(mn)+" signed a contract but I have no outfit for their kind ("+(r.species||"no species")+", "+genderOf(mn)+"). ?outfit offer "+plainName(mn)+" <slot> to dress 'em by hand.", false);
+  }
+  // the signin' (Dec 25, her pick): the farm bell to everybody who can hear it, the stamp, and the name they go by now,
+  // said to the room. Only for somebody here, and never for a contract that's private to its maker (privateHolder)
+  const SIGN_LINES = [
+    "🔔 The farm bell clangs out across the yard. {name} has put their mark to \"{title}\"{len}, and the farm's stamp comes down on it, THUNK, red and square.",
+    "🔔 Ding, ding, ding goes the bell over the barn door. {name} signed \"{title}\"{len}. The ink's still wet when the stamp lands on it, and that's that.",
+    "🔔 Somebody gives the old cowbell on the gatepost a good long shake. \"{title}\"{len}: signed by {name}, stamped by the farm, done.",
+    "🔔 The bell rings, and the whole barn knows what it means. {name}'s signed \"{title}\"{len}. One heavy THUNK of the farm's stamp and it's on the books.",
+    "🔔 Clang, clang. Heads turn all down the stalls. {name} just signed \"{title}\"{len}, and the stamp's pressed down hard enough to rattle the desk.",
+  ];
+  const SIGN_NICK = [
+    " From here on the farm calls them \"{nick}\".",
+    " Their name on the farm's books now: \"{nick}\".",
+    " Say hello to \"{nick}\", everybody.",
+    " Nobody'll be callin' them {name} round here for a while: it's \"{nick}\" now.",
+  ];
+  const SIGN_END = [" Welcome to the herd.", " Another one for the herd.", " The herd's a head bigger.", ""];
+  function signingCeremony(mn, x, title){
+    if (CFG.SIGN_CEREMONY === false || !charFor(mn) || privateHolder(mn)) return;
+    const pick = (a) => a[Math.floor(Math.random()*a.length)];
+    const d = x && BCPLUS.DURATIONS.find(y => y.min === x.durationMin && y.min > 0), depth = x && BCPLUS.DEPTHS.find(y => y.key === x.depth);
+    const len = (depth || d) ? " ("+[depth ? depth.label.toLowerCase() : "", d ? d.label : (x && x.durationMin === 0 ? "for good" : "")].filter(Boolean).join(", ")+")" : "";
+    const nick = x && x.nick && x.nick !== plainName(mn) ? x.nick : "";
+    const fillIn = (t) => t.replace(/\{name\}/g, plainName(mn)).replace(/\{title\}/g, title).replace(/\{len\}/g, len).replace(/\{nick\}/g, nick);
+    try { sound(mn, "bell"); } catch(e){}
+    emote(fillIn(pick(SIGN_LINES) + (nick ? pick(SIGN_NICK) : "") + pick(SIGN_END)), mn);
   }
   // BC+ tells the author in plain words when somebody signs, declines, or is let go
   function onBCPAction(data){

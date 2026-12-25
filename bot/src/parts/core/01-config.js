@@ -490,7 +490,8 @@
     FEEDBACK_PER_DAY: 10, FEEDBACK_MAX: 800,   // the suggestion box: how many a person can send a day, and how long each can be
     SUBMIT_PER_DAY: 5,                         // outfits, crafts, trap ideas and lines a person can send a day (10q2-submissions.js)
     AUTO_APPROVE: true,              // a whole stock application (name, species, depth; "livestock" or "both") is approved as livestock by itself, then its contract sent (Laynie, Dec 25). Taken off the books before, or blacklisted: staff decide
-    AUTO_CONTRACT: true,             // approved as stock with a whole application (name, species, length, depth): the contract they asked for goes out by itself (Laynie, Dec 25)
+    AUTO_CONTRACT: true,
+    SIGN_CEREMONY: true,             // a signed farm contract: the farm bell, the stamp, and their new name said to the room (never a private one)             // approved as stock with a whole application (name, species, length, depth): the contract they asked for goes out by itself (Laynie, Dec 25)
     CONTRACT_GRACE_H: 48,            // a new approval (stock, guests) has this long to sign a farm contract, or comes off the books
     AWAY_H: 3, LINGER_MIN: 5,        // "while you were gone" after 3 hours away · nudge lingerers after 5 minutes
     BENCH_MAX_MIN: 120, BENCH_REUSE_SEC: 60,   // the use bench: longest sentence; one person's turns at least a minute apart

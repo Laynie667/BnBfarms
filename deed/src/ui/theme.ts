@@ -44,6 +44,10 @@ p{margin:0 0 8px}
 .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--l);margin-top:16px;padding-top:12px}
 .foot .info{flex:1;min-width:180px;color:var(--m);font-size:12px}
 .card{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.card.sealed{position:relative;overflow:hidden}
+.stamp{float:right;margin:0 0 6px 10px;transform:rotate(-9deg);border:3px double #e0574e;color:#e0574e;border-radius:6px;padding:4px 10px;font:800 15px/1.1 Georgia,serif;letter-spacing:2px;text-align:center;opacity:.9;user-select:none;pointer-events:none}
+.fd.light .stamp{border-color:#b3261e;color:#b3261e}
+.stamp small{display:block;font:600 9px/1.3 system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase}
 .card.warn{border-color:var(--bad)}
 .card.gold{border-color:var(--a)}
 .btn{background:var(--c);border:1px solid var(--l);color:var(--t);border-radius:8px;padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;margin:0 6px 6px 0;min-height:34px}

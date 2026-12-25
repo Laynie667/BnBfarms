@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.14.0
+// @version      0.15.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.14.0" : "0.0.0";
+  var VERSION = true ? "0.15.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -1466,7 +1466,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const x2 = raw && typeof raw === "object" ? raw : {};
     const ids = Array.isArray(x2.ids) ? [...new Set(x2.ids.filter((i4) => typeof i4 === "string" && /^p[a-z0-9]{1,12}$/.test(i4)))].slice(0, 10) : [];
     const int3 = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
-    return { ids, n: int3(x2.n, 1, 50, 1), win: int3(x2.win, 1, 1440, 5), again: x2.again === "restart" || x2.again === "ignore" ? x2.again : "stack" };
+    const out = { ids, n: int3(x2.n, 1, 50, 1), win: int3(x2.win, 1, 1440, 5), again: x2.again === "restart" || x2.again === "ignore" ? x2.again : "stack" };
+    if (x2.climb === true) out.climb = true;
+    return out;
   }
   var freshCond = () => ({ rooms: "any", names: [], namesIn: true, who: "", whoHere: true, members: [], membersHere: true, from: -1, to: -1, until: 0 });
 
@@ -3234,16 +3236,25 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (n2) changed();
     return n2;
   }
+  var WEEK = 7 * 864e5;
+  function whichPuns(key, cfg, t3) {
+    if (!cfg.climb || cfg.ids.length < 2) return { ids: cfg.ids, step: -1 };
+    const ck = "climb." + key, was = String(memo(ck) || "").split("|"), at3 = Number(was[1]) || 0;
+    const step = at3 && t3 - at3 < WEEK ? Math.min(cfg.ids.length - 1, (Number(was[0]) || 0) + 1) : 0;
+    remember(ck, step + "|" + t3);
+    return { ids: [cfg.ids[step]], step };
+  }
+  var stepWords = (step, of) => step < 0 ? "" : step === 0 ? "" : step >= of - 1 ? " (the top of the ladder: broken again inside a week)" : " (a step up: broken again inside a week)";
   function onClauseBroken(key, cfg, name, by) {
     if (!cfg.ids.length) return [];
     const t3 = now(), mk = "punAt." + key, since2 = Math.max(t3 - cfg.win * 6e4, Number(memo(mk) || 0));
     const n2 = (st().breaks[key] || []).filter((x2) => x2 > since2).length;
     if (n2 < cfg.n) return [];
     remember(mk, t3);
-    const got = [];
-    for (const id of cfg.ids) {
+    const got = [], w3 = whichPuns(key, cfg, t3);
+    for (const id of w3.ids) {
       const r3 = startPun(id, "", cfg.again, by);
-      if (r3) got.push(r3);
+      if (r3) got.push(r3 + stepWords(w3.step, cfg.ids.length));
     }
     if (got.length) note("\u2696\uFE0F You broke \u201C" + name + "\u201D: " + got.join("; ") + ".");
     return got;
@@ -3255,10 +3266,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const n2 = (st().breaks[rule] || []).filter((x2) => x2 > since2).length;
     if (n2 < s3.pun.n) return;
     remember(key, t3);
-    const got = [];
-    for (const id of s3.pun.ids) {
+    const got = [], w3 = whichPuns(rule, s3.pun, t3);
+    for (const id of w3.ids) {
       const r3 = startPun(id, rule, s3.pun.again, 0);
-      if (r3) got.push(r3);
+      if (r3) got.push(r3 + stepWords(w3.step, s3.pun.ids.length));
     }
     const d3 = defOf(rule);
     if (got.length) note("\u2696\uFE0F You broke \u201C" + (d3 ? d3.name : rule) + "\u201D: " + got.join("; ") + ".");
@@ -3839,6 +3850,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const pc = cleanPunCfg({ ids: [], n: x2.n, win: x2.win, again: x2.again });
     const pi = Array.isArray(x2.pi) ? [...new Set(x2.pi.filter((i4) => Number.isInteger(i4) && i4 >= 0 && i4 < nPuns))].slice(0, MAX_PUNS) : [];
     const c3 = { k: x2.k === "rule" ? "rule" : "text", rule: "", set: {}, text: "", pi, n: pc.n, win: pc.win, again: pc.again };
+    if (x2.climb === true && pi.length > 1) c3.climb = true;
     if (c3.k === "rule") {
       const r3 = str(x2.rule, 40);
       if (!defOf(r3)) return null;
@@ -3954,7 +3966,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     return String(x2.kind);
   }
-  var brings = (c3, k3) => k3.pi.length ? (k3.n > 1 ? "after " + k3.n + " breaks in " + mins2(k3.win) + ": " : "") + k3.pi.map((i4) => c3.puns[i4] ? str(c3.puns[i4].name, 40) || String(c3.puns[i4].kind) : "").filter(Boolean).join(", ") + (k3.again === "restart" ? " (broken again, it starts over)" : k3.again === "ignore" ? "" : " (broken again, it stacks)") : "nothin' but a mark in your Ledger";
+  var punLabel = (c3, i4) => c3.puns[i4] ? str(c3.puns[i4].name, 40) || String(c3.puns[i4].kind) : "";
+  var brings = (c3, k3) => k3.pi.length ? (k3.n > 1 ? "after " + k3.n + " breaks in " + mins2(k3.win) + ": " : "") + (k3.climb && k3.pi.length > 1 ? "a ladder, one step at a time: first " + k3.pi.map((i4) => punLabel(c3, i4)).filter(Boolean).join(", then ") + " (broken again inside a week, it's the next step up; the top holds; a clean week starts it back at the bottom)" : k3.pi.map((i4) => punLabel(c3, i4)).filter(Boolean).join(", ") + (k3.again === "restart" ? " (broken again, it starts over)" : k3.again === "ignore" ? "" : " (broken again, it stacks)")) : "nothin' but a mark in your Ledger";
   function sealRead() {
     try {
       const raw = W.Player && W.Player.ExtensionSettings && W.Player.ExtensionSettings[SEAL];
@@ -4066,7 +4079,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         cond: freshCond(),
         by: c3.writer,
         at: now(),
-        pun: { ids: k3.pi.map((i4) => c3.pmap[i4]).filter(Boolean), n: k3.n, win: k3.win, again: k3.again },
+        pun: { ids: k3.pi.map((i4) => c3.pmap[i4]).filter(Boolean), n: k3.n, win: k3.win, again: k3.again, ...k3.climb ? { climb: true } : {} },
         ct: c3.id
       };
     }
@@ -4271,7 +4284,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (S6.breaks[key].length > 50) S6.breaks[key].splice(0, S6.breaks[key].length - 50);
     add(by, "broke", nameOf(by) + " marked \u201C" + k3.text + "\u201D broken (the Deed \u201C" + c3.title + "\u201D)", true);
     note("" + who(by) + " says you broke \u201C" + k3.text + "\u201D (your Deed \u201C" + c3.title + "\u201D).");
-    onClauseBroken(key, { ids: k3.pi.map((i4) => c3.pmap[i4]).filter(Boolean), n: k3.n, win: k3.win, again: k3.again }, k3.text, c3.writer);
+    onClauseBroken(key, { ids: k3.pi.map((i4) => c3.pmap[i4]).filter(Boolean), n: k3.n, win: k3.win, again: k3.again, climb: k3.climb }, k3.text, c3.writer);
     save();
     changed();
   }
@@ -4864,6 +4877,10 @@ p{margin:0 0 8px}
 .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--l);margin-top:16px;padding-top:12px}
 .foot .info{flex:1;min-width:180px;color:var(--m);font-size:12px}
 .card{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.card.sealed{position:relative;overflow:hidden}
+.stamp{float:right;margin:0 0 6px 10px;transform:rotate(-9deg);border:3px double #e0574e;color:#e0574e;border-radius:6px;padding:4px 10px;font:800 15px/1.1 Georgia,serif;letter-spacing:2px;text-align:center;opacity:.9;user-select:none;pointer-events:none}
+.fd.light .stamp{border-color:#b3261e;color:#b3261e}
+.stamp small{display:block;font:600 9px/1.3 system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase}
 .card.warn{border-color:var(--bad)}
 .card.gold{border-color:var(--a)}
 .btn{background:var(--c);border:1px solid var(--l);color:var(--t);border-radius:8px;padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;margin:0 6px 6px 0;min-height:34px}
@@ -6287,7 +6304,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       draw();
     };
     return /* @__PURE__ */ u2("div", { children: [
-      /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("div", { class: "card" + (c3.signedAt ? " sealed" : ""), children: [
+        c3.signedAt > 0 && /* @__PURE__ */ u2("div", { class: "stamp", title: "Signed " + new Date(c3.signedAt).toLocaleString(), children: [
+          c3.writer === BOT ? "B&B FARM" : "SIGNED",
+          /* @__PURE__ */ u2("small", { children: [
+            c3.writer === BOT ? "signed \xB7 stamped" : "and sealed",
+            /* @__PURE__ */ u2("br", {}),
+            new Date(c3.signedAt).toLocaleDateString()
+          ] })
+        ] }),
         /* @__PURE__ */ u2("h2", { children: [
           "\u{1F4DC} ",
           c3.title,
@@ -6583,6 +6608,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             /* @__PURE__ */ u2("option", { value: "ignore", children: "nothin' more" })
           ] })
         ] })
+      ] }),
+      k3.pi.length > 1 && /* @__PURE__ */ u2("label", { class: "tick", children: [
+        /* @__PURE__ */ u2("input", { type: "checkbox", checked: !!k3.climb, onChange: (e3) => put2({ climb: ticked3(e3) }) }),
+        " Climb a step each time: one punishment at a time, in the order ticked, the next one up if it's broken again inside a week (a clean week starts it over)"
       ] })
     ] });
   }
@@ -9559,6 +9588,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     plea,
     pleaded,
     freedomDue,
+    brings,
     newDraft,
     putDraft,
     dropDraft,

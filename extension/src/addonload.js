@@ -17,6 +17,12 @@
      reload.
    DOGS and Littlish Club (both Zoi's) went off FUSAM's list on Dec 15, and their author took the files down too: there's
    nothin' left to load, so they aren't offered.
+   THE DEED IN BC+'S PLACE (Dec 25; Laynie: "let's swap the bc plus install for the deeds install"). The button puts
+   in The Farmhand's Deed, the farm's own rules, punishments, keyholders and contracts. BC+ isn't offered here any more:
+   a browser that had it from here stops loadin' it, and the page says so once (it's still on its author's own page).
+   The Deed is the farm's own, so it isn't pinned to one checked copy: it's fetched fresh from the farm's repo each time
+   the game opens, the very file Tampermonkey updates from, and only run if it's the Deed (its own header says so).
+   GitHub serves that file as plain text, which a script tag won't run, so it goes on the page as the script's text.
 */
 import { h, card, title, muted, btn, chip } from "./dom.js";
 import { LS } from "./acct.js";
@@ -28,28 +34,39 @@ const WAIT_MS = 5000;   // after the page opens: an add-on's own installer waits
 const modListed = (name) => { try { const s = W.bcModSdk; return !!(s && typeof s.getModsInfo === "function" && s.getModsInfo().some((m) => m && m.name === name)); } catch (e) { return false; } };
 const tagged = (part) => { try { return [...W.document.querySelectorAll("script[src]")].some((s) => String(s.src).includes(part) && !s.hasAttribute("data-fhc-addon")); } catch (e) { return false; } };
 
+const DEED_SRC = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js";
 export const ADDONS = [
   {
-    id: "bcplus", name: "BC+", long: "Bondage Club Plus", author: "Seles", version: "0.14.0",
-    src: "https://seles84.github.io/bc-plus/bcplus.js",
-    integrity: "sha384-6yKDvsu1SIzUoS4lsIXxltB2tnw1HfxqaPXdfX0NQHXSmzHYDNjSxmIB6BnJpEUZ",
-    site: "https://github.com/Seles84/bc-plus",
-    what: "Rules, curses, owner controls and contracts. The farm's contracts run on it.",
-    why: "FUSAM's add-on list dropped it on Dec 16, 2026 without sayin' why. This puts it in for you instead.",
-    extra: "It checks for its own updates and counts its players without names or member numbers. Its own settings can switch that off. " +
-      "While it's here the Companion reads BC+'s messages as plain text, and the farm's own add-on takes its place in time.",
-    // here already? its own global, the mod SDK's list, or its own installer's tag on the page (still on its way down)
-    present: () => !!W.BCPlus || modListed("BC+"),
-    coming: () => tagged("seles84.github.io/bc-plus/bcplus.js"),
-    have: () => { const v = W.BCPlus && W.BCPlus.version; return v && typeof v === "object" ? [v.major, v.minor, v.patch].join(".") : typeof v === "string" ? v : ""; },
+    id: "deed", name: "The Farmhand's Deed", long: "the farm's own rules and contracts", author: "B&B Farm", version: "",
+    src: DEED_SRC, own: true, check: /@name\s+BnB Farm\s+\S+\s+The Farmhand's Deed/,
+    site: "https://github.com/Laynie667/BnBfarms",
+    what: "Rules, punishments, curses, keyholders and contracts (Deeds), all in its own window (/deed). The farm's contracts come to you as Deeds.",
+    why: "It takes BC+'s place here: the farm's own, built for the farm and the club.",
+    extra: "The newest copy comes from the farm's own page each time the game opens, the same file Tampermonkey would update to, so there's nothin' to keep up to date.",
+    // here already? its own global, the mod SDK's list, or a copy this page is still fetchin'
+    present: () => !!W.FarmhandDeed || modListed("FarmhandDeed"),
+    coming: () => tagged("farmhand-deed.user.js"),
+    have: () => { const d = W.FarmhandDeed; return d && typeof d.version === "string" ? d.version : ""; },
   },
 ];
+const GONE = ["bcplus"];   // (no longer offered here: Dec 25, BC+ swapped for the Deed)
+const GONE_KEY = "fhc-addons-gone";
 const byId = (id) => ADDONS.find((a) => a.id === id) || null;
 
-// what this browser wants loaded: ["bcplus", …]
+// what this browser wants loaded: ["deed", …]
 export function addonsWanted() {
   try { const v = JSON.parse(LS.getItem(KEY) || "[]"); return Array.isArray(v) ? v.filter((id) => byId(id)) : []; } catch (e) { return []; }
 }
+// one this browser had from here that isn't offered any more (BC+): taken off its list, and said once on the page
+function sweepGone() {
+  try {
+    const v = JSON.parse(LS.getItem(KEY) || "[]"); if (!Array.isArray(v)) return;
+    const gone = v.filter((id) => GONE.includes(id)); if (!gone.length) return;
+    LS.setItem(GONE_KEY, JSON.stringify(gone)); LS.setItem(KEY, JSON.stringify(v.filter((id) => !GONE.includes(id))));
+  } catch (e) { /* fine: it just isn't loaded */ }
+}
+export function addonsGone() { try { const v = JSON.parse(LS.getItem(GONE_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function goneSeen() { try { LS.removeItem(GONE_KEY); } catch (e) { /* fine */ } changed(); }
 function setWanted(list) { try { LS.setItem(KEY, JSON.stringify([...new Set(list)])); } catch (e) { /* storage full or blocked: it loads this time, not next */ } }
 
 // this page only: "loading" | "loaded" | "failed", for the ones this file put on the page
@@ -57,9 +74,28 @@ const st = {};
 let redraw = null;
 const changed = () => { try { if (redraw) redraw(); } catch (e) { /* the page will catch up next time it's drawn */ } };
 
+// the farm's own (the Deed): fetched fresh, checked it's the Deed, and put on the page as its text
+function loadOwn(a) {
+  st[a.id] = "loading";
+  const fail = (why) => { st[a.id] = "failed"; console.warn("[Farmhand Companion] " + a.name + " didn't load (" + why + ")"); changed(); };
+  W.fetch(a.src + "?t=" + Math.floor(Date.now() / 300000), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" })
+    .then((r) => (r && r.ok ? r.text() : Promise.reject(new Error("GitHub answered " + (r ? r.status : "nothin'")))))
+    .then((code) => {
+      if (!a.check.test(String(code).slice(0, 800))) return fail("that wasn't the Deed's file");
+      if (a.present()) { st[a.id] = "loaded"; changed(); return; }   // (somethin' else brought it while this was on its way)
+      const s = W.document.createElement("script");
+      s.setAttribute("data-fhc-addon", a.id);
+      s.textContent = code + "\n//# sourceURL=" + a.src;
+      (W.document.head || W.document.body).appendChild(s);
+      if (a.present()) { st[a.id] = "loaded"; console.log("[Farmhand Companion] " + a.name + " loaded"); changed(); }
+      else fail("it didn't start");
+    }, (e) => fail((e && e.message) || "offline, or somethin' blockin' it"));
+  return true;
+}
 function load(a) {
   if (st[a.id] === "loading" || st[a.id] === "loaded") return false;
   if (a.present() || a.coming()) return false;
+  if (a.own) return loadOwn(a);
   const s = W.document.createElement("script");
   s.src = a.src;
   s.integrity = a.integrity;   // only the copy checked here
@@ -86,6 +122,7 @@ export function addonRemove(id) {
 
 // on the page openin': whatever this browser wants, unless somethin' else already brought it
 export function initAddonLoad() {
+  sweepGone();
   const want = addonsWanted();
   if (!want.length) return;
   setTimeout(() => { for (const id of addonsWanted()) { const a = byId(id); if (a) try { load(a); } catch (e) { console.warn("[Farmhand Companion] add-on " + id + ":", e); } } }, WAIT_MS);
@@ -111,9 +148,12 @@ export function addonCards(ctx) {
   redraw = () => { if (ctx.setUi) ctx.setUi({}); };
   return [
     card(title("🧩 Add-ons"),
-      muted("Other people's add-ons the farm works with, in one click. Each loads from its author's own site, and only the exact copy the farm checked. Remembered on this computer (in the BC Client, for this account)."),
+      muted("Add-ons for the farm, in one click. Remembered on this computer (in the BC Client, for this account)."),
+      addonsGone().includes("bcplus") ? h("div", { class: "fhc-box", style: { padding: "8px", marginTop: "8px", color: "#e0a050" } },
+        "BC+ isn't put in from here any more: The Farmhand's Deed takes its place, just below. The BC+ you had from here stops loadin' from your next reload (it's still on its author's own page, if you want it).",
+        h("div", { style: { marginTop: "6px" } }, btn("Got it", () => goneSeen()))) : null,
       ADDONS.map((a) => addonRow(a))),
-    muted("Zoi's DOGS and Littlish Club came off FUSAM's list on Dec 15, and their author took the files down, so there's nothin' to load."),
+    muted("BC+ isn't offered here since Dec 25: the farm's own Deed does its work. Zoi's DOGS and Littlish Club came off FUSAM's list on Dec 15, and their author took the files down, so there's nothin' to load."),
   ];
 }
 function addonRow(a) {
@@ -127,9 +167,9 @@ function addonRow(a) {
     muted(a.what),
     muted("By " + a.author + ". " + a.why),
     muted(a.extra),
-    s.failed ? h("div", { style: { margin: "4px 0", color: "#e0a050" } }, "It didn't load. Either this computer couldn't reach " + new URL(a.src).host + " (offline, or somethin' blockin' it), or " + a.name + "'s file has changed since the farm checked it. The farm only loads the copy it checked (v" + a.version + "); a Companion update brings a newer one once it's been looked at.") : null,
+    s.failed ? h("div", { style: { margin: "4px 0", color: "#e0a050" } }, a.own ? "It didn't load: this computer couldn't reach " + new URL(a.src).host + " (offline, or somethin' blockin' it). Try again in a moment." : "It didn't load. Either this computer couldn't reach " + new URL(a.src).host + " (offline, or somethin' blockin' it), or " + a.name + "'s file has changed since the farm checked it. The farm only loads the copy it checked (v" + a.version + "); a Companion update brings a newer one once it's been looked at.") : null,
     s.here && !s.ours && !s.want ? muted("Somethin' else on this computer loaded it already (a userscript, or another loader), so you don't need this.") : null,
-    s.here && s.have && s.have !== a.version ? muted("This is v" + s.have + "; the farm last checked v" + a.version + ".") : null,
+    s.here && s.have && a.version && s.have !== a.version ? muted("This is v" + s.have + "; the farm last checked v" + a.version + ".") : null,
     !s.want ? null : muted(s.here ? "Takin' it out stops it loadin' from your next reload." : "It loads on its own each time the game opens on this computer."),
     s.ours && !s.want ? muted("Taken out: it's gone after your next reload.") : null,
     buttons.length ? h("div", { style: { marginTop: "6px" } }, buttons) : null,

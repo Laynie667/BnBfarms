@@ -110,7 +110,7 @@ const LEAK=/%[a-z]\b|\bundefined\b|\bNaN\b|\[object/;
     L().contracts=[C(500,'a',10080,30), C(600,'b',720,2), C(800,'c',1440,10)];
     let n=sent.length; W.__contractTick(); await wait(600);
     ok(!L().contracts[0].renewAt, 'a week-long one with 30 hours left: not asked yet');
-    ok(L().contracts[1].renewAt && /Would you like another one, the same again\?/.test(all(n)) && /\?renew yes/.test(all(n)), 'Rex\'s 12-hour one with 2 left: asked (no Companion: told how to answer)');
+    ok(L().contracts[1].renewAt && /Would you like another one, the same again\?/.test(all(n)) && /\?renew yes/.test(all(n)) && /\?renew deeper/.test(all(n)) && /no human left/.test(all(n)), 'Rex\'s 12-hour one with 2 left: asked (no Companion: told how to answer) ('+all(n).slice(0,400)+')');
     ok(/Rex's farm contract .* ends in about 2 hours\. I've asked them/.test(all(n)), '...and Hank, their herd leader, is told');
     ok(!L().contracts[2].renewAt, 'Fu\'s day-long one with 10 hours left: not yet (three hours before, for short ones)');
     L().contracts[0].until=now+20*3600000; n=sent.length; W.__contractTick(); await wait(600);
@@ -126,6 +126,15 @@ const LEAK=/%[a-z]\b|\bundefined\b|\bNaN\b|\[object/;
     ok(nx.length===1 && nx[0].durationMin===10080 && nx[0].tpl==='deep' && L().contracts[0].renewOffered, '?renew offer Moo: the same contract, the same length, offered again ('+all(n).slice(0,200)+')');
     n=sent.length; await say(600,'?renew no',1200); ok(L().contracts[1].renewSaid==='no' && /No more after this one/.test(all(n)) && /Rex said no to another/.test(all(n)), 'Rex says no: Hank hears');
     n=sent.length; await say(600,'?renew yes',1200); ok(L().contracts[1].renewSaid==='yes', '...and can change his mind');
+    // one step deeper (Dec 25)
+    n=sent.length; await say(600,'?renew deeper',1200); ok(L().contracts[1].renewDeeper==='nhl' && /Deeper it is/.test(all(n)) && /one step deeper, no human left/.test(all(n)), 'Rex asks for one step deeper: no human left, staff hear ('+all(n).slice(0,160)+')');
+    ok(W.__stateFor(221397).renewals.find(r=>r.mn===600).deeper==='No human left', '...and the Staff panel says deeper');
+    n=sent.length; await say(221397,'?renew offer Rex',1500);
+    const rx=L().contracts.filter(x=>x.mn===600&&x.status==='offered');
+    ok(rx.length===1 && rx[0].tpl==='nhl' && rx[0].durationMin===720 && /next one down/.test(all(n)), '?renew offer Rex: the deeper one, the same length ('+all(n).slice(0,160)+')');
+    L().contracts[1].depth='nhl'; delete L().contracts[1].renewDeeper;
+    n=sent.length; await say(600,'?renew deeper',1000); ok(/no deeper than no human left/.test(all(n)), 'no human left: there\'s no deeper');
+    L().contracts[1].depth='deep'; delete L().contracts[1].renewOffered; L().contracts=L().contracts.filter(x=>!(x.mn===600&&x.status==='offered'));
     // Fu isn't here when it's time: a beep, then asked in person when she comes by
     const fu=chars.findIndex(c=>c.MemberNumber===800), FU=chars.splice(fu,1)[0];
     L().contracts[2].until=now+2*3600000; n=sent.length; W.__contractTick(); await wait(600);

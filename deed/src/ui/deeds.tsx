@@ -111,7 +111,8 @@ function Read(props: { c: Deal }) {
   const say = (s: string): void => { setMsg(s); draw(); };
   return (
     <div>
-      <div class="card">
+      <div class={"card" + (c.signedAt ? " sealed" : "")}>
+        {c.signedAt > 0 && <div class="stamp" title={"Signed " + new Date(c.signedAt).toLocaleString()}>{c.writer === BOT ? "B&B FARM" : "SIGNED"}<small>{c.writer === BOT ? "signed · stamped" : "and sealed"}<br />{new Date(c.signedAt).toLocaleDateString()}</small></div>}
         <h2>📜 {c.title} <span class={"chip" + (live(c) ? " acc" : "")}>{leftOf(c)}</span></h2>
         <p>{mineSide ? "Written by " + who(c.writer) : "Written by you" + (c.signer ? ", for " + who(c.signer) : "")}.
           {" "}It holds {lengthWords(c)}{c.st === "signed" && c.until ? " (" + mins((c.until - now()) / 60000) + " left)" : ""}. Who may end it early: {END_WORDS[c.end]} (the writer can always let {mineSide ? "you" : "them"} go).
@@ -229,6 +230,7 @@ function ClauseEdit(props: { c: Deal; k: Clause; n: number; put: (p: Partial<Cla
         <label class="field"><span>Broken again while it's on</span><select value={k.again} onChange={(e) => put({ again: val(e) as Clause["again"] })}>
           <option value="stack">it's made longer</option><option value="restart">it starts over</option><option value="ignore">nothin' more</option></select></label>
       </div>}
+      {k.pi.length > 1 && <label class="tick"><input type="checkbox" checked={!!k.climb} onChange={(e) => put({ climb: ticked(e) })} /> Climb a step each time: one punishment at a time, in the order ticked, the next one up if it's broken again inside a week (a clean week starts it over)</label>}
     </div>
   );
 }

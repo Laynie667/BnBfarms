@@ -28,6 +28,8 @@ export function newer(a, b) {
 export function installed() {
   const out = [{ file: "farmhand-companion.user.js", label: "Farmhand Companion", have: VERSION }];
   try { const d = W.FarmhandDispensary; if (d && typeof d.version === "string") out.push({ file: "farmhand-dispensary.user.js", label: "Farmhand's Dispensary", have: d.version }); } catch (e) { /* not here */ }
+  // (the Deed: only a copy Tampermonkey keeps; one the Companion loads is fetched fresh every time, addonload.js)
+  try { const d = W.FarmhandDeed; if (d && typeof d.version === "string" && !W.document.querySelector("script[data-fhc-addon=deed]")) out.push({ file: "farmhand-deed.user.js", label: "Farmhand's Deed", have: d.version }); } catch (e) { /* not here */ }
   return out;
 }
 // what's behind, by what GitHub says is newest (nothin' till it's been read)

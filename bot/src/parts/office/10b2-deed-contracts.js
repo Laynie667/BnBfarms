@@ -16,7 +16,7 @@
                 them → me  deedHello { ver } · deedAnswer { id, ok, signedAt } · deedEnded { id, how } · deedGone { id }
                            deedOutAsk { id, title } · deedPlea { id, hard, title, why }
   */
-  const DEED_MIN_VER = "0.14.0";
+  const DEED_MIN_VER = "0.15.0";   // (0.15: punishment ladders; an older Deed would bring every step at once)
   const DEED_ANIMALS = ["cow", "bull", "pony", "horse", "pup", "dog", "kitty", "cat", "bunny", "rabbit", "pig", "goat", "sheep", "fox", "wolf", "deer", "goblin", "rat", "dragon"];
   const DEED_SHARE = { Sprinkle: { Low: 20, Medium: 35, High: 50, Max: 65 }, Replace: { Low: 50, Medium: 75, High: 90, Max: 100 } };
   const DEED_LEASH = { "BC Owner": "owner", "Co-Owner": "key", Lover: "lover", Mistress: "mistress", Whitelist: "white", Friend: "friend" };
@@ -74,18 +74,24 @@
   // a missed greetin' is ten lines, and "Kneel when staff come in" (marked broken by staff, ?contract broke) is fifteen
   // minutes on their knees. No human left: a missed greetin' is the farm's muzzle for half an hour, and the same kneel.
   // (No human left had no greetin' under BC+: its Deed greets the room in their own animal's voice.)
+  // They climb (Dec 25, her pick): the same clause broken again inside a week brings the next one up the ladder (lines,
+  // then kneelin', then the muzzle, then the stocks), and a clean week starts it back at the bottom.
   const KNEEL_CLAUSE = "Kneel when staff come in.";
   function farmPunish(depth, mn, clauses){
     if (depth !== "deep" && depth !== "nhl") return [];
     const animal = deedAnimal(mn), noise = ((NOISES[animal] || NOISES.cow)[0] || "moo").replace(/^./, (x) => x.toUpperCase());
-    const puns = [depth === "deep"
-      ? { kind: "lines", name: "Lines for the farm", text: "I'm a good "+animal+".", count: 10, quiet: true, mins: 30 }
-      : { kind: "item", name: "The farm's muzzle", group: "ItemMouth", from: "named", asset: "MuzzleGag", lock: "", off: true, mins: 30 },
-      { kind: "rule", name: "On your knees", rule: "body.kneel", mins: 15 }];
+    const P = {
+      lines:  { kind: "lines", name: "Ten lines for the farm", text: "I'm a good "+animal+".", count: 10, quiet: true, mins: 30 },
+      kneel:  { kind: "rule", name: "Fifteen minutes on your knees", rule: "body.kneel", mins: 15 },
+      muzzle: { kind: "item", name: "The farm's muzzle, half an hour", group: "ItemMouth", from: "named", asset: "MuzzleGag", lock: "", off: true, mins: 30 },
+      stocks: { kind: "item", name: "Half an hour in the stocks", group: "ItemDevices", from: "named", asset: "WoodenStocks", lock: "", off: true, mins: 30 } };
+    const order = depth === "deep" ? ["lines", "kneel", "muzzle", "stocks"] : ["muzzle", "kneel", "stocks"];
+    const puns = order.map((k) => P[k]), at = (k) => order.indexOf(k);
+    const ladder = (list) => ({ pi: list.map(at), n: 1, win: 60, again: "stack", climb: true });
     let g = clauses.find((k) => k.rule === "social.greet");
     if (!g){ g = { k: "rule", rule: "social.greet", set: { words: noise+"!" }, text: "", pi: [], n: 1, win: 60, again: "stack" }; clauses.push(g); }
-    Object.assign(g, { pi: [0], n: 1, win: 60, again: "stack" });
-    clauses.push({ k: "text", rule: "", set: {}, text: KNEEL_CLAUSE, pi: [1], n: 1, win: 60, again: "stack" });
+    Object.assign(g, ladder(depth === "deep" ? ["lines", "kneel", "muzzle", "stocks"] : ["muzzle", "stocks"]));
+    clauses.push(Object.assign({ k: "text", rule: "", set: {}, text: KNEEL_CLAUSE }, ladder(["kneel", "muzzle", "stocks"])));
     return puns;
   }
   // the farm's contract, as a Deed (null: it can't be one)
@@ -109,6 +115,7 @@
     enqueue(makeMsg("deedOffer", { c: deal }, t));
     const entry = { mn: t, by: sender, tpl: String(tplName).toLowerCase(), title: deal.title, depth: tpl.base || "custom",
                     durationMin: d.min, policy: c.policy, rules: Object.keys(c.rules), status: "offered", at: Date.now(), when: "",
+                    nick: String((c.rules && c.rules["control.nickname"] && c.rules["control.nickname"].settings && c.rules["control.nickname"].settings.nickname) || "").slice(0, 40),
                     deed: deal.id, deal };
     const prepared = trackedContract(t, null, ["prepared"]);
     if (prepared) Object.assign(prepared, entry); else L.contracts.push(Object.assign({ key: Date.now().toString(36) }, entry));

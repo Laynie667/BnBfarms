@@ -39,7 +39,7 @@ import { onlyTheirs } from "./private";
 export type EndBy = "either" | "writer" | "keys" | "farm";
 export const END_WORDS: Record<EndBy, string> = { either: "either of you", writer: "the writer only", keys: "the writer or your keyholders", farm: "the farm (its proprietors)" };
 export type DealSt = "draft" | "offered" | "signed" | "ended" | "declined";
-export interface Clause { k: "rule" | "text"; rule: string; set: Record<string, unknown>; text: string; pi: number[]; n: number; win: number; again: "restart" | "stack" | "ignore"; }
+export interface Clause { k: "rule" | "text"; rule: string; set: Record<string, unknown>; text: string; pi: number[]; n: number; win: number; again: "restart" | "stack" | "ignore"; climb?: boolean; }
 export interface Deal {
   id: string; title: string; note: string; writer: number; signer: number;
   clauses: Clause[]; puns: PunMake[];
@@ -74,6 +74,7 @@ function cleanClause(raw: unknown, nPuns: number): Clause | null {
   const pc = cleanPunCfg({ ids: [], n: x.n, win: x.win, again: x.again });
   const pi = Array.isArray(x.pi) ? [...new Set(x.pi.filter((i): i is number => Number.isInteger(i) && i >= 0 && i < nPuns))].slice(0, MAX_PUNS) : [];
   const c: Clause = { k: x.k === "rule" ? "rule" : "text", rule: "", set: {}, text: "", pi, n: pc.n, win: pc.win, again: pc.again };
+  if (x.climb === true && pi.length > 1) c.climb = true;   // (broken again within a week: the next of its punishments, in order)
   if (c.k === "rule") { const r = str(x.rule, 40); if (!defOf(r)) return null; c.rule = r; c.set = cleanSettings(r, x.set); }
   else { c.text = str(x.text, 300); if (!c.text) return null; }
   return c;
@@ -158,8 +159,12 @@ export function makeWords(m: PunMake): string {
   }
   return String(x.kind);
 }
+const punLabel = (c: Deal, i: number): string => (c.puns[i] ? (str(c.puns[i].name, 40) || String(c.puns[i].kind)) : "");
 export const brings = (c: Deal, k: Clause): string => (k.pi.length
-  ? (k.n > 1 ? "after " + k.n + " breaks in " + mins(k.win) + ": " : "") + k.pi.map((i) => c.puns[i] ? (str(c.puns[i].name, 40) || String(c.puns[i].kind)) : "").filter(Boolean).join(", ") + (k.again === "restart" ? " (broken again, it starts over)" : k.again === "ignore" ? "" : " (broken again, it stacks)")
+  ? (k.n > 1 ? "after " + k.n + " breaks in " + mins(k.win) + ": " : "") +
+    (k.climb && k.pi.length > 1
+      ? "a ladder, one step at a time: first " + k.pi.map((i) => punLabel(c, i)).filter(Boolean).join(", then ") + " (broken again inside a week, it's the next step up; the top holds; a clean week starts it back at the bottom)"
+      : k.pi.map((i) => punLabel(c, i)).filter(Boolean).join(", ") + (k.again === "restart" ? " (broken again, it starts over)" : k.again === "ignore" ? "" : " (broken again, it stacks)"))
   : "nothin' but a mark in your Ledger");
 
 // ── the seal: what you signed, on your account apart from the Deed's own save ──
@@ -248,7 +253,7 @@ function apply(c: Deal, fresh: boolean): void {
     if (!d) continue;
     if (fresh) c.was[k.rule] = st().rules[k.rule] ? JSON.parse(JSON.stringify(st().rules[k.rule])) : null;
     st().rules[k.rule] = { on: true, enforce: d.canEnforce, log: d.canLog, set: cleanSettings(k.rule, k.set), own: true, cond: freshCond(), by: c.writer, at: now(),
-      pun: { ids: k.pi.map((i) => c.pmap[i]).filter(Boolean), n: k.n, win: k.win, again: k.again }, ct: c.id };
+      pun: { ids: k.pi.map((i) => c.pmap[i]).filter(Boolean), n: k.n, win: k.win, again: k.again, ...(k.climb ? { climb: true } : {}) }, ct: c.id };
   }
 }
 function makePuns(c: Deal): { ok: true } | { ok: false; why: string } {
@@ -418,7 +423,7 @@ function broke(c: Deal, n: number, by: number): void {
   if (S.breaks[key].length > 50) S.breaks[key].splice(0, S.breaks[key].length - 50);
   add(by, "broke", nameOf(by) + " marked \u201c" + k.text + "\u201d broken (the Deed \u201c" + c.title + "\u201d)", true);
   note("" + who(by) + " says you broke \u201c" + k.text + "\u201d (your Deed \u201c" + c.title + "\u201d).");
-  onClauseBroken(key, { ids: k.pi.map((i) => c.pmap[i]).filter(Boolean), n: k.n, win: k.win, again: k.again }, k.text, c.writer);
+  onClauseBroken(key, { ids: k.pi.map((i) => c.pmap[i]).filter(Boolean), n: k.n, win: k.win, again: k.again, climb: k.climb }, k.text, c.writer);
   save(); changed();
 }
 const mayMark = (c: Deal, by: number): boolean => by === c.writer || isKey(by) || (c.end === "farm" && (PROPRIETORS.includes(by) || by === BOT || st().staff.includes(by)));

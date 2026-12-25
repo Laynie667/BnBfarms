@@ -13,6 +13,7 @@ const RAW = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/";
 export const LINKS = {
   companion: RAW + "farmhand-companion.user.js",
   dispensary: RAW + "farmhand-dispensary.user.js",
+  deed: RAW + "farmhand-deed.user.js",
   farm: "https://github.com/Laynie667/BnBfarms#install",
   client: "https://github.com/Laynie667/bc-client/releases/latest",
   clientRepo: "https://github.com/Laynie667/bc-client",
@@ -73,13 +74,15 @@ const stepList = (key) => h("ol", { style: { margin: "4px 0 6px", paddingLeft: "
 
 export function linkCards() {
   const sys = systemOf(), disp = W.FarmhandDispensary && typeof W.FarmhandDispensary.version === "string" ? W.FarmhandDispensary.version : "";
+  const deed = W.FarmhandDeed && typeof W.FarmhandDeed.version === "string" ? W.FarmhandDeed.version : "";
   const inClient = !!W.__bccAgent;
   const others = Object.keys(STEPS).filter((k) => k !== sys);
   return [
     card(title("🌾 The farm's scripts"),
-      muted("To pass on, or to put on another browser. In a browser they need Tampermonkey: open the link, press Install, and they keep themselves up to date. In the BC Client you don't need Tampermonkey: its add-on manager has both, under B&B Farm."),
+      muted("To pass on, or to put on another browser. In a browser they need Tampermonkey: open the link, press Install, and they keep themselves up to date. In the BC Client you don't need Tampermonkey: its add-on manager has them under B&B Farm."),
       linkRow("Farmhand Companion", LINKS.companion, "The 🌾 panel and everythin' on this page. You have v" + VERSION + "."),
       linkRow("The Farmhand's Dispensary", LINKS.dispensary, "Doses from crafted items anywhere in the club. " + (disp ? "You have v" + disp + "." : "Not in this browser.")),
+      linkRow("The Farmhand's Deed", LINKS.deed, "Rules, punishments, keyholders and contracts, the farm's own (/deed). The 🧩 Add-ons card above puts it in with one click; this is for Tampermonkey or another browser. " + (deed ? "You have v" + deed + "." : "Not in this browser.")),
       linkRow("The farm's page", LINKS.farm, "Every farm script, and the whole install guide.")),
     card(title("🖥 BC Client (the desktop launcher)"),
       muted("Bondage Club in its own window, for Windows, Mac and Linux: several accounts at once, add-ons without Tampermonkey, and a game that doesn't slow down when it's hidden. It loads the real game from the club's own site." + (inClient ? " You're playin' in it right now." : "")),

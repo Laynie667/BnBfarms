@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.131.0
+// @version      0.132.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8999,8 +8999,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.131.0";
-  var COMPANION_VERSION = "0.118.0";
+  var VERSION = "0.132.0";
+  var COMPANION_VERSION = "0.119.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -9977,7 +9977,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       AUTO_APPROVE: true,
       // a whole stock application (name, species, depth; "livestock" or "both") is approved as livestock by itself, then its contract sent (Laynie, Dec 25). Taken off the books before, or blacklisted: staff decide
       AUTO_CONTRACT: true,
-      // approved as stock with a whole application (name, species, length, depth): the contract they asked for goes out by itself (Laynie, Dec 25)
+      SIGN_CEREMONY: true,
+      // a signed farm contract: the farm bell, the stamp, and their new name said to the room (never a private one)             // approved as stock with a whole application (name, species, length, depth): the contract they asked for goes out by itself (Laynie, Dec 25)
       CONTRACT_GRACE_H: 48,
       // a new approval (stock, guests) has this long to sign a farm contract, or comes off the books
       AWAY_H: 3,
@@ -16423,6 +16424,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         rules: Object.keys(c.rules),
         status: "offered",
         at: Date.now(),
+        nick: String(c.rules && c.rules["control.nickname"] && c.rules["control.nickname"].settings && c.rules["control.nickname"].settings.nickname || "").slice(0, 40),
         when: when.conditions ? describeConditions(when.conditions) + (when.only ? " (for " + when.only.join(", ") + ")" : "") : ""
       };
       const prepared = trackedContract(t, null, ["prepared"]);
@@ -16445,6 +16447,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function contractSignedFor(mn, x, title) {
       contractSignedNow(mn);
       if (!privateHolder(mn)) notifyStaff("\u{1F4DC} " + plainName(mn) + ' signed the farm contract "' + title + '".', true);
+      if (!privateHolder(mn)) later(() => {
+        try {
+          signingCeremony(mn, x, title);
+        } catch (e) {
+          console.warn("[farm] ceremony", e);
+        }
+      }, 1500);
       else if (x && x.by && x.by !== mn) tell(x.by, "\u{1F4DC} " + plainName(mn) + ' signed your contract "' + title + `". It's between the two of you: nobody else sees it.`);
       const tpl = x && contractTemplate(x.tpl), dress = tpl ? tpl.outfit === void 0 ? "auto" : tpl.outfit : "auto";
       const slot = dress === "auto" ? outfitSlotFor(mn) : dress, r = rec(mn);
@@ -16459,6 +16468,33 @@ The drones never all make it to the case. %u stays as it is, achin'.
         saveLedger();
         later(() => contractOutfitNow(mn), 3e3);
       } else if (!slot && r && !r.contractDressedAt && !r.ownOutfit) notifyStaff("\u{1F457} " + plainName(mn) + " signed a contract but I have no outfit for their kind (" + (r.species || "no species") + ", " + genderOf(mn) + "). ?outfit offer " + plainName(mn) + " <slot> to dress 'em by hand.", false);
+    }
+    const SIGN_LINES = [
+      `\u{1F514} The farm bell clangs out across the yard. {name} has put their mark to "{title}"{len}, and the farm's stamp comes down on it, THUNK, red and square.`,
+      `\u{1F514} Ding, ding, ding goes the bell over the barn door. {name} signed "{title}"{len}. The ink's still wet when the stamp lands on it, and that's that.`,
+      '\u{1F514} Somebody gives the old cowbell on the gatepost a good long shake. "{title}"{len}: signed by {name}, stamped by the farm, done.',
+      `\u{1F514} The bell rings, and the whole barn knows what it means. {name}'s signed "{title}"{len}. One heavy THUNK of the farm's stamp and it's on the books.`,
+      `\u{1F514} Clang, clang. Heads turn all down the stalls. {name} just signed "{title}"{len}, and the stamp's pressed down hard enough to rattle the desk.`
+    ];
+    const SIGN_NICK = [
+      ' From here on the farm calls them "{nick}".',
+      ` Their name on the farm's books now: "{nick}".`,
+      ' Say hello to "{nick}", everybody.',
+      ` Nobody'll be callin' them {name} round here for a while: it's "{nick}" now.`
+    ];
+    const SIGN_END = [" Welcome to the herd.", " Another one for the herd.", " The herd's a head bigger.", ""];
+    function signingCeremony(mn, x, title) {
+      if (CFG.SIGN_CEREMONY === false || !charFor(mn) || privateHolder(mn)) return;
+      const pick = (a) => a[Math.floor(Math.random() * a.length)];
+      const d = x && DURATIONS.find((y) => y.min === x.durationMin && y.min > 0), depth = x && DEPTHS.find((y) => y.key === x.depth);
+      const len = depth || d ? " (" + [depth ? depth.label.toLowerCase() : "", d ? d.label : x && x.durationMin === 0 ? "for good" : ""].filter(Boolean).join(", ") + ")" : "";
+      const nick = x && x.nick && x.nick !== plainName(mn) ? x.nick : "";
+      const fillIn = (t) => t.replace(/\{name\}/g, plainName(mn)).replace(/\{title\}/g, title).replace(/\{len\}/g, len).replace(/\{nick\}/g, nick);
+      try {
+        sound(mn, "bell");
+      } catch (e) {
+      }
+      emote(fillIn(pick(SIGN_LINES) + (nick ? pick(SIGN_NICK) : "") + pick(SIGN_END)), mn);
     }
     function onBCPAction(data) {
       const d = Array.isArray(data.Dictionary) ? data.Dictionary.find((e) => e && typeof e.Text === "string") : null;
@@ -16562,7 +16598,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const left = x.until ? Math.max(0, Math.round((x.until - Date.now()) / 36e5)) + " h left" : x.status === "signed" ? "permanent" : "";
       return plainName(x.mn) + ' \xB7 "' + x.title + '" \xB7 ' + x.status + (left ? " \xB7 " + left : "");
     }
-    const DEED_MIN_VER = "0.14.0";
+    const DEED_MIN_VER = "0.15.0";
     const DEED_ANIMALS = ["cow", "bull", "pony", "horse", "pup", "dog", "kitty", "cat", "bunny", "rabbit", "pig", "goat", "sheep", "fox", "wolf", "deer", "goblin", "rat", "dragon"];
     const DEED_SHARE = { Sprinkle: { Low: 20, Medium: 35, High: 50, Max: 65 }, Replace: { Low: 50, Medium: 75, High: 90, Max: 100 } };
     const DEED_LEASH = { "BC Owner": "owner", "Co-Owner": "key", Lover: "lover", Mistress: "mistress", Whitelist: "white", Friend: "friend" };
@@ -16657,17 +16693,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function farmPunish(depth, mn, clauses) {
       if (depth !== "deep" && depth !== "nhl") return [];
       const animal = deedAnimal(mn), noise = ((NOISES[animal] || NOISES.cow)[0] || "moo").replace(/^./, (x) => x.toUpperCase());
-      const puns = [
-        depth === "deep" ? { kind: "lines", name: "Lines for the farm", text: "I'm a good " + animal + ".", count: 10, quiet: true, mins: 30 } : { kind: "item", name: "The farm's muzzle", group: "ItemMouth", from: "named", asset: "MuzzleGag", lock: "", off: true, mins: 30 },
-        { kind: "rule", name: "On your knees", rule: "body.kneel", mins: 15 }
-      ];
+      const P2 = {
+        lines: { kind: "lines", name: "Ten lines for the farm", text: "I'm a good " + animal + ".", count: 10, quiet: true, mins: 30 },
+        kneel: { kind: "rule", name: "Fifteen minutes on your knees", rule: "body.kneel", mins: 15 },
+        muzzle: { kind: "item", name: "The farm's muzzle, half an hour", group: "ItemMouth", from: "named", asset: "MuzzleGag", lock: "", off: true, mins: 30 },
+        stocks: { kind: "item", name: "Half an hour in the stocks", group: "ItemDevices", from: "named", asset: "WoodenStocks", lock: "", off: true, mins: 30 }
+      };
+      const order = depth === "deep" ? ["lines", "kneel", "muzzle", "stocks"] : ["muzzle", "kneel", "stocks"];
+      const puns = order.map((k) => P2[k]), at = (k) => order.indexOf(k);
+      const ladder = (list2) => ({ pi: list2.map(at), n: 1, win: 60, again: "stack", climb: true });
       let g = clauses.find((k) => k.rule === "social.greet");
       if (!g) {
         g = { k: "rule", rule: "social.greet", set: { words: noise + "!" }, text: "", pi: [], n: 1, win: 60, again: "stack" };
         clauses.push(g);
       }
-      Object.assign(g, { pi: [0], n: 1, win: 60, again: "stack" });
-      clauses.push({ k: "text", rule: "", set: {}, text: KNEEL_CLAUSE, pi: [1], n: 1, win: 60, again: "stack" });
+      Object.assign(g, ladder(depth === "deep" ? ["lines", "kneel", "muzzle", "stocks"] : ["muzzle", "stocks"]));
+      clauses.push(Object.assign({ k: "text", rule: "", set: {}, text: KNEEL_CLAUSE }, ladder(["kneel", "muzzle", "stocks"])));
       return puns;
     }
     function deedDealFrom(c, mn, mins, depth) {
@@ -16708,6 +16749,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         status: "offered",
         at: Date.now(),
         when: "",
+        nick: String(c.rules && c.rules["control.nickname"] && c.rules["control.nickname"].settings && c.rules["control.nickname"].settings.nickname || "").slice(0, 40),
         deed: deal.id,
         deal
       };
@@ -52137,6 +52179,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const d = durOfMin(x.durationMin);
       return '"' + x.title + '"' + (d ? " (" + d.label + ")" : "");
     };
+    const DEEPER = { fun: "deep", deep: "nhl" };
+    const deeperOf = (x) => x && DEEPER[x.depth] && contractTemplate(DEEPER[x.depth]) ? DEEPER[x.depth] : "";
+    const depthLabel = (k) => (DEPTHS.find((y) => y.key === k) || {}).label || k;
+    const deeperWords = (x) => {
+      const k = x.renewDeeper || "";
+      return k ? "one step deeper, " + depthLabel(k).toLowerCase() + ", " + ((durOfMin(x.durationMin) || {}).label || "the same length") : "";
+    };
     function renewable(mn) {
       contractsLedger();
       const now = Date.now();
@@ -52164,36 +52213,41 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function renewAsk(x, first) {
       const mn = x.mn, what = renewWhat(x);
-      const text = "\u{1F4DC} Your farm contract " + what + " ends in about " + renewHours(x) + " hour" + (renewHours(x) === 1 ? "" : "s") + ", " + plainName(mn) + ". Would you like another one, the same again?";
+      const deeper = deeperOf(x);
+      const text = "\u{1F4DC} Your farm contract " + what + " ends in about " + renewHours(x) + " hour" + (renewHours(x) === 1 ? "" : "s") + ", " + plainName(mn) + ". Would you like another one, the same again?" + (deeper ? " Or one step deeper this time, " + depthLabel(deeper).toLowerCase() + "? (?renew deeper)" : "");
       if (charFor(mn)) {
         x.renewAskedHere = Date.now();
         saveLedger();
-        farmAsk(mn, text + " (?renew yes or ?renew no works any time before it ends, too.)", (yes) => renewAnswer(mn, yes, x));
-      } else beep(mn, text + " Say ?renew yes or ?renew no, sugar: here, or next time you're on the farm.");
+        farmAsk(mn, text + " (?renew yes" + (deeper ? ", ?renew deeper" : "") + " or ?renew no works any time before it ends, too.)", (yes) => renewAnswer(mn, yes, x));
+      } else beep(mn, text + " Say ?renew yes" + (deeper ? ", ?renew deeper" : "") + " or ?renew no, sugar: here, or next time you're on the farm.");
       if (!first) return;
       const lead2 = herdLeaderOf(mn);
       if (lead2 && lead2 !== mn) beep(lead2, "\u{1F4DC} " + plainName(mn) + "'s farm contract " + what + " ends in about " + renewHours(x) + " hours. I've asked them if they'd like another.");
     }
-    function renewAnswer(mn, yes, x) {
+    function renewAnswer(mn, yes, x, deeper) {
       x = x || renewable(mn);
       if (!x) {
         tell(mn, "\u{1F4DC} You haven't a farm contract with an end date for me to ask about, sugar.");
         return;
       }
-      const said = yes ? "yes" : "no", what = renewWhat(x), lead2 = herdLeaderOf(mn), running = x.until > Date.now();
-      if (x.renewSaid === said) {
-        tell(mn, "\u{1F4DC} Already got it, sugar: " + (yes ? "you'd like another." : "no more after this one."));
+      const said = yes ? "yes" : "no", lead2 = herdLeaderOf(mn), running = x.until > Date.now();
+      const deep = yes && deeper ? deeperOf(x) : "";
+      if (x.renewSaid === said && (x.renewDeeper || "") === deep) {
+        tell(mn, "\u{1F4DC} Already got it, sugar: " + (yes ? deep ? "you'd like one step deeper." : "you'd like another." : "no more after this one."));
         return;
       }
       x.renewSaid = said;
       x.renewSaidAt = Date.now();
+      if (deep) x.renewDeeper = deep;
+      else delete x.renewDeeper;
       saveLedger();
-      audit(mn, "RENEW", x.title + " " + said);
+      audit(mn, "RENEW", x.title + " " + said + (deep ? " deeper " + deep : ""));
       syncCompanions();
+      const what = deep ? '"' + x.title + '", ' + deeperWords(x) : renewWhat(x);
       if (yes) {
-        tell(mn, "\u{1F4DC} Lovely. I've told staff and your herd leader you'd like " + what + " again, sugar. Somebody'll offer it to you in person, and it turns up on your BC+ Contracts page to read and sign, same as before.");
-        notifyStaff("\u{1F4DC} " + plainName(mn) + " would like their farm contract again: " + what + (running ? ", endin' in about " + renewHours(x) + " hours" : "") + ". One click: Staff panel \u2192 Contracts \u2192 Offer it, or ?renew offer " + plainName(mn) + " (they need to be in the room).", true);
-        if (lead2 && lead2 !== mn) beep(lead2, "\u{1F4DC} " + plainName(mn) + " said yes to another " + what + ". Staff can offer it with ?renew offer " + plainName(mn) + ".");
+        tell(mn, deep ? "\u{1F4DC} Ooh. Deeper it is, then. I've told staff and your herd leader you'd like " + what + ", sugar. Somebody'll offer it to you in person, and you read every line of it before you sign, same as ever." : "\u{1F4DC} Lovely. I've told staff and your herd leader you'd like " + what + " again, sugar. Somebody'll offer it to you in person, and it turns up on your BC+ Contracts page to read and sign, same as before.");
+        notifyStaff("\u{1F4DC} " + plainName(mn) + " would like their farm contract " + (deep ? "again, " + deeperWords(x) + ": " : "again: ") + renewWhat(x) + (running ? ", endin' in about " + renewHours(x) + " hours" : "") + ". One click: Staff panel \u2192 Contracts \u2192 Offer it, or ?renew offer " + plainName(mn) + " (they need to be in the room).", true);
+        if (lead2 && lead2 !== mn) beep(lead2, "\u{1F4DC} " + plainName(mn) + " said yes to " + (deep ? what : "another " + what) + ". Staff can offer it with ?renew offer " + plainName(mn) + ".");
       } else {
         tell(mn, "\u{1F4DC} No more after this one, then." + (running ? " It ends in about " + renewHours(x) + " hours, and that's that." : "") + " (Change your mind before then? ?renew yes.)");
         if (lead2 && lead2 !== mn) beep(lead2, "\u{1F4DC} " + plainName(mn) + " said no to another " + what + ".");
@@ -52216,6 +52270,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           dur: (durOfMin(x.durationMin) || {}).label || "",
           said: x.renewSaid || "",
           offered: !!x.renewOffered,
+          deeper: x.renewDeeper ? depthLabel(x.renewDeeper) : "",
           until: x.until,
           ended: !live,
           here: !!charFor(x.mn)
@@ -52235,6 +52290,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
         renewAnswer(sender, a0[0] === "y", x);
         return;
       }
+      if (["deeper", "deep", "more"].includes(a0)) {
+        const x = renewable(sender);
+        if (!x) {
+          R("\u{1F4DC} You haven't a farm contract with an end date right now, sugar. (?contract shows yours.)");
+          return;
+        }
+        if (!deeperOf(x)) {
+          R(x.depth === "nhl" ? "\u{1F4DC} There's no deeper than no human left, sugar. ?renew yes for the same again." : "\u{1F4DC} I can't tell how deep that one was, sugar, so there's no step down from it. ?renew yes for the same again.");
+          return;
+        }
+        renewAnswer(sender, true, x, true);
+        return;
+      }
       if (a0 === "offer") {
         if (!isHerdmaster(sender)) {
           R("Offerin' contracts is for herdmasters and the proprietors, sugar.");
@@ -52250,7 +52318,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R(plainName(t) + " hasn't a timed farm contract to renew, sugar. ?contract offer is the way for a new one.");
           return;
         }
-        const d = durOfMin(x.durationMin), tpl = contractTemplate(x.tpl) ? x.tpl : contractTemplate(x.depth) ? x.depth : null;
+        const d = durOfMin(x.durationMin), tpl = x.renewDeeper && contractTemplate(x.renewDeeper) ? x.renewDeeper : contractTemplate(x.tpl) ? x.tpl : contractTemplate(x.depth) ? x.depth : null;
         if (!tpl || !d) {
           R("I can't tell which contract that one was, sugar (" + x.title + "). Offer it by hand: ?contract offer <name> " + plainName(t) + " <length>.");
           return;
@@ -52263,8 +52331,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         x.renewOffered = Date.now();
         saveLedger();
         syncCompanions();
-        audit(sender, "RENEW_OFFER", t + " " + x.title);
-        R("\u{1F4DC} Offered " + plainName(t) + " " + renewWhat(x) + " again. It starts when they sign it.");
+        audit(sender, "RENEW_OFFER", t + " " + x.title + (x.renewDeeper ? " deeper " + x.renewDeeper : ""));
+        R(x.renewDeeper ? "\u{1F4DC} Offered " + plainName(t) + " the next one down: " + deeperWords(x) + ". It starts when they sign it." : "\u{1F4DC} Offered " + plainName(t) + " " + renewWhat(x) + " again. It starts when they sign it.");
         return;
       }
       if (!isStaff(sender)) {
@@ -52273,11 +52341,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("\u{1F4DC} You haven't a farm contract with an end date right now, sugar.");
           return;
         }
-        R("\u{1F4DC} Your farm contract " + renewWhat(x) + (x.until > Date.now() ? " ends in about " + renewHours(x) + " hours." : " has ended.") + (x.renewSaid === "yes" ? " You've said you'd like another: staff will offer it in person." : x.renewSaid === "no" ? " You've said no more after it." : "") + " ?renew yes or ?renew no.");
+        R("\u{1F4DC} Your farm contract " + renewWhat(x) + (x.until > Date.now() ? " ends in about " + renewHours(x) + " hours." : " has ended.") + (x.renewSaid === "yes" ? x.renewDeeper ? " You've said you'd like one step deeper (" + depthLabel(x.renewDeeper).toLowerCase() + "): staff will offer it in person." : " You've said you'd like another: staff will offer it in person." : x.renewSaid === "no" ? " You've said no more after it." : "") + " ?renew yes" + (deeperOf(x) ? ", ?renew deeper" : "") + " or ?renew no.");
         return;
       }
       const rows = renewalsList(sender);
-      const line = (r) => "  \u2022 " + r.name + ' \xB7 "' + r.title + '"' + (r.dur ? " (" + r.dur + ")" : "") + " \xB7 " + (r.ended ? "ended" : "ends in " + Math.max(1, Math.round((r.until - Date.now()) / 36e5)) + " h") + " \xB7 " + (r.said === "yes" ? r.offered ? "offered again" : "SAID YES" + (r.here ? ", here now" : ", not here") : r.said === "no" ? "said no" : "asked, no answer yet");
+      const line = (r) => "  \u2022 " + r.name + ' \xB7 "' + r.title + '"' + (r.dur ? " (" + r.dur + ")" : "") + " \xB7 " + (r.ended ? "ended" : "ends in " + Math.max(1, Math.round((r.until - Date.now()) / 36e5)) + " h") + " \xB7 " + (r.said === "yes" ? r.offered ? "offered again" : "SAID YES" + (r.deeper ? " TO DEEPER (" + r.deeper + ")" : "") + (r.here ? ", here now" : ", not here") : r.said === "no" ? "said no" : "asked, no answer yet");
       R("\u{1F4DC} CONTRACT RENEWALS\n" + (rows.length ? rows.map(line).join("\n") : "  Nobody's been asked yet. I ask a day before a timed contract ends.") + "\n\n?renew offer <who> offers the same contract again (herdmasters and up, with them here in the room).");
     }
     function renewStateFor(mn, s) {

@@ -9,6 +9,8 @@
        contract, the same length; BC+ only takes an offer in person, so they need to be in the room). It stays there for a
        week after the old one ends. Their herd leader hears too.
      • ?renew (staff): who's said what · ?renew offer <who> (herdmasters and the proprietors).
+     • ONE STEP DEEPER (Dec 25, her pick): with the ask, a fun one's offered deep and a deep one no human left.
+       ?renew deeper says yes to that; staff's Offer it then sends the deeper one, the same length.
   */
   if (CFG.RENEW_ASK_H === undefined) CFG.RENEW_ASK_H = 24;            // ask this long before a contract ends
   if (CFG.RENEW_ASK_SHORT_H === undefined) CFG.RENEW_ASK_SHORT_H = 3;  // …or this long, for one that's a day long or less
@@ -17,6 +19,10 @@
   const renewAskAt = (x) => (x.durationMin && x.durationMin <= 1440 ? CFG.RENEW_ASK_SHORT_H : CFG.RENEW_ASK_H)*3600000;
   const renewHours = (x) => Math.max(1, Math.round((x.until - Date.now())/3600000));
   const renewWhat = (x) => { const d = durOfMin(x.durationMin); return "\""+x.title+"\""+(d ? " ("+d.label+")" : ""); };
+  const DEEPER = { fun: "deep", deep: "nhl" };
+  const deeperOf = (x) => (x && DEEPER[x.depth] && contractTemplate(DEEPER[x.depth])) ? DEEPER[x.depth] : "";
+  const depthLabel = (k) => ((BCPLUS.DEPTHS.find(y => y.key === k) || {}).label || k);
+  const deeperWords = (x) => { const k = x.renewDeeper || ""; return k ? "one step deeper, "+depthLabel(k).toLowerCase()+", "+((durOfMin(x.durationMin) || {}).label || "the same length") : ""; };
   // the contract of theirs this is about: the timed one endin' soonest, or one that ended in the last week that they said yes to
   function renewable(mn){
     contractsLedger();
@@ -41,26 +47,32 @@
   }
   function renewAsk(x, first){
     const mn = x.mn, what = renewWhat(x);
-    const text = "📜 Your farm contract "+what+" ends in about "+renewHours(x)+" hour"+(renewHours(x) === 1 ? "" : "s")+", "+plainName(mn)+". Would you like another one, the same again?";
+    const deeper = deeperOf(x);
+    const text = "📜 Your farm contract "+what+" ends in about "+renewHours(x)+" hour"+(renewHours(x) === 1 ? "" : "s")+", "+plainName(mn)+". Would you like another one, the same again?"+
+      (deeper ? " Or one step deeper this time, "+depthLabel(deeper).toLowerCase()+"? (?renew deeper)" : "");
     if (charFor(mn)){
       x.renewAskedHere = Date.now(); saveLedger();
-      farmAsk(mn, text+" (?renew yes or ?renew no works any time before it ends, too.)", (yes) => renewAnswer(mn, yes, x));
-    } else beep(mn, text+" Say ?renew yes or ?renew no, sugar: here, or next time you're on the farm.");
+      farmAsk(mn, text+" (?renew yes"+(deeper ? ", ?renew deeper" : "")+" or ?renew no works any time before it ends, too.)", (yes) => renewAnswer(mn, yes, x));
+    } else beep(mn, text+" Say ?renew yes"+(deeper ? ", ?renew deeper" : "")+" or ?renew no, sugar: here, or next time you're on the farm.");
     if (!first) return;
     const lead = herdLeaderOf(mn);
     if (lead && lead !== mn) beep(lead, "📜 "+plainName(mn)+"'s farm contract "+what+" ends in about "+renewHours(x)+" hours. I've asked them if they'd like another.");
   }
-  function renewAnswer(mn, yes, x){
+  function renewAnswer(mn, yes, x, deeper){
     x = x || renewable(mn);
     if (!x){ tell(mn, "📜 You haven't a farm contract with an end date for me to ask about, sugar."); return; }
-    const said = yes ? "yes" : "no", what = renewWhat(x), lead = herdLeaderOf(mn), running = x.until > Date.now();
-    if (x.renewSaid === said){ tell(mn, "📜 Already got it, sugar: "+(yes ? "you'd like another." : "no more after this one.")); return; }
-    x.renewSaid = said; x.renewSaidAt = Date.now(); saveLedger(); audit(mn, "RENEW", x.title+" "+said); syncCompanions();
+    const said = yes ? "yes" : "no", lead = herdLeaderOf(mn), running = x.until > Date.now();
+    const deep = yes && deeper ? deeperOf(x) : "";
+    if (x.renewSaid === said && (x.renewDeeper || "") === deep){ tell(mn, "📜 Already got it, sugar: "+(yes ? (deep ? "you'd like one step deeper." : "you'd like another.") : "no more after this one.")); return; }
+    x.renewSaid = said; x.renewSaidAt = Date.now(); if (deep) x.renewDeeper = deep; else delete x.renewDeeper;
+    saveLedger(); audit(mn, "RENEW", x.title+" "+said+(deep ? " deeper "+deep : "")); syncCompanions();
+    const what = deep ? "\""+x.title+"\", "+deeperWords(x) : renewWhat(x);
     if (yes){
-      tell(mn, "📜 Lovely. I've told staff and your herd leader you'd like "+what+" again, sugar. Somebody'll offer it to you in person, and it turns up on your BC+ Contracts page to read and sign, same as before.");
-      notifyStaff("📜 "+plainName(mn)+" would like their farm contract again: "+what+(running ? ", endin' in about "+renewHours(x)+" hours" : "")+
+      tell(mn, deep ? "📜 Ooh. Deeper it is, then. I've told staff and your herd leader you'd like "+what+", sugar. Somebody'll offer it to you in person, and you read every line of it before you sign, same as ever."
+                    : "📜 Lovely. I've told staff and your herd leader you'd like "+what+" again, sugar. Somebody'll offer it to you in person, and it turns up on your BC+ Contracts page to read and sign, same as before.");
+      notifyStaff("📜 "+plainName(mn)+" would like their farm contract "+(deep ? "again, "+deeperWords(x)+": " : "again: ")+renewWhat(x)+(running ? ", endin' in about "+renewHours(x)+" hours" : "")+
         ". One click: Staff panel → Contracts → Offer it, or ?renew offer "+plainName(mn)+" (they need to be in the room).", true);
-      if (lead && lead !== mn) beep(lead, "📜 "+plainName(mn)+" said yes to another "+what+". Staff can offer it with ?renew offer "+plainName(mn)+".");
+      if (lead && lead !== mn) beep(lead, "📜 "+plainName(mn)+" said yes to "+(deep ? what : "another "+what)+". Staff can offer it with ?renew offer "+plainName(mn)+".");
     } else {
       tell(mn, "📜 No more after this one, then."+(running ? " It ends in about "+renewHours(x)+" hours, and that's that." : "")+" (Change your mind before then? ?renew yes.)");
       if (lead && lead !== mn) beep(lead, "📜 "+plainName(mn)+" said no to another "+what+".");
@@ -78,6 +90,7 @@
       if (!live && !waiting) continue;
       seen.add(x.mn);
       out.push({ mn: x.mn, name: plainName(x.mn), title: x.title, dur: (durOfMin(x.durationMin) || {}).label || "", said: x.renewSaid || "", offered: !!x.renewOffered,
+                 deeper: x.renewDeeper ? depthLabel(x.renewDeeper) : "",
                  until: x.until, ended: !live, here: !!charFor(x.mn) });
     }
     const rank = (r) => r.said === "yes" && !r.offered ? 0 : !r.said ? 1 : 2;
@@ -90,31 +103,37 @@
       if (!x){ R("📜 You haven't a farm contract with an end date right now, sugar. (?contract shows yours.)"); return; }
       renewAnswer(sender, a0[0] === "y", x); return;
     }
+    if (["deeper", "deep", "more"].includes(a0)){
+      const x = renewable(sender);
+      if (!x){ R("📜 You haven't a farm contract with an end date right now, sugar. (?contract shows yours.)"); return; }
+      if (!deeperOf(x)){ R(x.depth === "nhl" ? "📜 There's no deeper than no human left, sugar. ?renew yes for the same again." : "📜 I can't tell how deep that one was, sugar, so there's no step down from it. ?renew yes for the same again."); return; }
+      renewAnswer(sender, true, x, true); return;
+    }
     if (a0 === "offer"){
       if (!isHerdmaster(sender)){ R("Offerin' contracts is for herdmasters and the proprietors, sugar."); return; }
       const t = resolveTarget(args[1]);
       if (!t || !rec(t)){ R("?renew offer <who>: offers them the same farm contract again, the same length."); return; }
       const x = renewable(t);
       if (!x){ R(plainName(t)+" hasn't a timed farm contract to renew, sugar. ?contract offer is the way for a new one."); return; }
-      const d = durOfMin(x.durationMin), tpl = contractTemplate(x.tpl) ? x.tpl : (contractTemplate(x.depth) ? x.depth : null);
+      const d = durOfMin(x.durationMin), tpl = x.renewDeeper && contractTemplate(x.renewDeeper) ? x.renewDeeper : contractTemplate(x.tpl) ? x.tpl : (contractTemplate(x.depth) ? x.depth : null);
       if (!tpl || !d){ R("I can't tell which contract that one was, sugar ("+x.title+"). Offer it by hand: ?contract offer <name> "+plainName(t)+" <length>."); return; }
       const err = offerContract(sender, tpl, t, d.key);
       if (err){ R(err); return; }
-      x.renewOffered = Date.now(); saveLedger(); syncCompanions(); audit(sender, "RENEW_OFFER", t+" "+x.title);
-      R("📜 Offered "+plainName(t)+" "+renewWhat(x)+" again. It starts when they sign it.");
+      x.renewOffered = Date.now(); saveLedger(); syncCompanions(); audit(sender, "RENEW_OFFER", t+" "+x.title+(x.renewDeeper ? " deeper "+x.renewDeeper : ""));
+      R(x.renewDeeper ? "📜 Offered "+plainName(t)+" the next one down: "+deeperWords(x)+". It starts when they sign it." : "📜 Offered "+plainName(t)+" "+renewWhat(x)+" again. It starts when they sign it.");
       return;
     }
     if (!isStaff(sender)){
       const x = renewable(sender);
       if (!x){ R("📜 You haven't a farm contract with an end date right now, sugar."); return; }
       R("📜 Your farm contract "+renewWhat(x)+(x.until > Date.now() ? " ends in about "+renewHours(x)+" hours." : " has ended.")+
-        (x.renewSaid === "yes" ? " You've said you'd like another: staff will offer it in person." : x.renewSaid === "no" ? " You've said no more after it." : "")+
-        " ?renew yes or ?renew no.");
+        (x.renewSaid === "yes" ? (x.renewDeeper ? " You've said you'd like one step deeper ("+depthLabel(x.renewDeeper).toLowerCase()+"): staff will offer it in person." : " You've said you'd like another: staff will offer it in person.") : x.renewSaid === "no" ? " You've said no more after it." : "")+
+        " ?renew yes"+(deeperOf(x) ? ", ?renew deeper" : "")+" or ?renew no.");
       return;
     }
     const rows = renewalsList(sender);
     const line = (r) => "  • "+r.name+" · "+"\""+r.title+"\""+(r.dur ? " ("+r.dur+")" : "")+" · "+(r.ended ? "ended" : "ends in "+Math.max(1, Math.round((r.until - Date.now())/3600000))+" h")+
-      " · "+(r.said === "yes" ? (r.offered ? "offered again" : "SAID YES"+(r.here ? ", here now" : ", not here")) : r.said === "no" ? "said no" : "asked, no answer yet");
+      " · "+(r.said === "yes" ? (r.offered ? "offered again" : "SAID YES"+(r.deeper ? " TO DEEPER ("+r.deeper+")" : "")+(r.here ? ", here now" : ", not here")) : r.said === "no" ? "said no" : "asked, no answer yet");
     R("📜 CONTRACT RENEWALS\n"+(rows.length ? rows.map(line).join("\n") : "  Nobody's been asked yet. I ask a day before a timed contract ends.")+
       "\n\n?renew offer <who> offers the same contract again (herdmasters and up, with them here in the room).");
   }

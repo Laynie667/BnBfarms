@@ -160,6 +160,20 @@ const mate = (p, mn, name) => p.w.ChatRoomCharacter.push({ MemberNumber: mn, Nam
   const t = mk({ title: "Quick", mins: 5 });
   SD.dealOf(t).until = Date.now() - 1; SD.dealTick();
   ok(SD.dealOf(t).st === "ended" && SD.dealOf(t).how === "time", "its time runs out: over");
+  // a ladder (Dec 25): broken again inside a week, the next one up; the top holds; a clean week starts it over
+  const lad = mk({ title: "Ladder", clauses: [{ k: "text", text: "Kneel", pi: [0, 1], n: 1, win: 60, climb: true }],
+    puns: [{ kind: "lines", name: "Step one", text: "I kneel", count: 2 }, { kind: "rule", name: "Step two", rule: "speech.doll", mins: 30 }] });
+  const ck = "climb.deal." + lad + ".0", stepNow = () => String(SD.st().memo[ck] || "").split("|")[0];
+  ok(SD.dealOf(lad).clauses[0].climb === true && /^a ladder, one step at a time: first Step one, then Step two \(broken again inside a week/.test(SD.brings(SD.dealOf(lad), SD.dealOf(lad).clauses[0])), "a ladder reads plainly before it's signed: first this, broken again inside a week, that");
+  await wait(5); WD.markBroken(lad, 0); relay(W1, OWNER, S, ME);
+  ok(stepNow() === "0" && SD.punRunning().some((r) => r.name === "Step one") && !SD.punRunning().some((r) => r.name === "Step two"), "broken once: the bottom step only");
+  await wait(5); WD.markBroken(lad, 0); relay(W1, OWNER, S, ME);
+  ok(stepNow() === "1" && SD.punRunning().some((r) => r.name === "Step two"), "again inside a week: the next one up");
+  await wait(5); WD.markBroken(lad, 0); relay(W1, OWNER, S, ME);
+  ok(stepNow() === "1", "again: the top holds");
+  SD.st().memo[ck] = "1|" + (Date.now() - 8 * 86400000);
+  await wait(5); WD.markBroken(lad, 0); relay(W1, OWNER, S, ME);
+  ok(stepNow() === "0", "after a clean week: back to the bottom");
   // who may see them
   S.sent.length = 0; S.hid(OWNER, "deedDealsAsk", {});
   const ans = S.to(OWNER, "deedDeals").pop();

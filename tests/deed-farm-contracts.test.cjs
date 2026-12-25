@@ -46,7 +46,7 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
 (async()=>{ await wait(3500); const cfg=W.__cfg; cfg.USER_COOLDOWN_S=0; cfg.SEND_INTERVAL_MS=2;
   ['Laynie','Pip','Hal','Kit','Moo','Bess','Clover'].forEach((nm,i)=>chars[i+1].Name=nm);
   for (const mn of [221397,232922,610,620,500,501]) await say(mn,'?stats',400);
-  await hid(500,'deedHello',{ver:'0.14.0',hard:false});
+  await hid(500,'deedHello',{ver:'0.15.0',hard:false});
   // off: BC+ for everybody
   let n=sent.length; await say(610,'?contract offer fun Moo 1d',1200);
   ok(!msgsTo(500,'deedOffer',n).length && L().contracts.some(x=>x.mn===500&&x.status==='offered'&&!x.deed), "switched off: a farm contract goes through BC+, Deed or no Deed");
@@ -63,7 +63,7 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   ok(R('speech.animal')&&R('speech.animal').set.animal==='cow'&&R('speech.animal').set.share===75 && R('senses.animal').set.how==='2' && R('body.orgasm').set.mode==='edge' && R('social.leash').set.rank==='white', "its rules, turned into the Deed's: moo three words in four, hear like a cow, edged, the whitelist leashes");
   ok(R('rooms.summon')&&R('rooms.summon').set.words==='summon'&&R('rooms.summon').set.members[0]===260239 && R('settings.relog')&&R('settings.rejoin')&&R('settings.picking')&&R('items.free')&&R('social.nickname')&&R('social.greet'), "the farm's own: summoned home by me, gear kept and back to the room on relog, no pickin' or freein' yourself, a nickname and a greetin'");
   const G=c.clauses.find(k=>k.rule==='social.greet'), KN=c.clauses.find(k=>k.k==='text');
-  ok(c.puns.length===2 && c.puns[0].kind==='lines' && c.puns[0].text==="I'm a good cow." && c.puns[0].count===10 && c.puns[1].rule==='body.kneel' && c.puns[1].mins===15 && G.pi[0]===0 && KN && KN.text==='Kneel when staff come in.' && KN.pi[0]===1, "deep's punishments: a missed greetin' is ten lines, and kneelin' when staff come in (marked by staff) is fifteen minutes on her knees");
+  ok(c.puns.length===4 && c.puns[0].kind==='lines' && c.puns[0].text==="I'm a good cow." && c.puns[0].count===10 && c.puns[1].rule==='body.kneel' && c.puns[1].mins===15 && c.puns[2].asset==='MuzzleGag' && c.puns[3].asset==='WoodenStocks' && c.puns[3].group==='ItemDevices' && G.pi.join()==='0,1,2,3' && G.climb && KN && KN.text==='Kneel when staff come in.' && KN.pi.join()==='1,2,3' && KN.climb, "deep's punishments: a missed greetin' is ten lines, and kneelin' when staff come in (marked by staff) is fifteen minutes on her knees");
   const x=L().contracts.find(y=>y.mn===500&&y.deed===c.id);
   ok(x && x.status==='offered' && x.rules.includes('other.summon') && /as a Deed/.test(all(n)) && /in their Deed/.test(all(n)), "on my books as a Deed (the roam fence still sees its summon), and Moo's told where to read it");
   // an older Deed, or none: BC+
@@ -76,6 +76,10 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   ok(W.__deedClausesFrom({"some.unknown":{settings:{}}},500).skip.length===1, "a rule it can't turn: it stays a BC+ contract");
   // signed
   n=sent.length; await hid(500,'deedAnswer',{id:c.id,ok:true,signedAt:Date.now()},1500);
+  const bellLine=()=>sent.slice(n).map(([e,d])=>String(d&&(d.Content||d.Message)||'')).filter(t=>/bell/i.test(t)&&/stamp|THUNK/.test(t)).join(' | ');
+  for (let i=0;i<40&&!bellLine();i++) await wait(250);
+  const cer=bellLine();
+  ok(/Moo/.test(cer) && /deep, 1 week/.test(cer) && /BnB Cow Moo|Moo/.test(cer), "the signin': the farm bell, the stamp, said to the room ("+cer.slice(0,160)+")");
   ok(x.status==='signed' && Math.abs(x.until-Date.now()-7*DAY)<60000 && P(500).contractSigned===true && /signed the farm contract/.test(all(n)), "Moo signs in her Deed: signed on my books, a week on the clock, staff told");
   // the farm's copy, while she's here
   n=sent.length; W.__deedContractTick(true); await wait(300);
@@ -92,7 +96,7 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   ok(miss.includes(221397)&&miss.includes(610)&&!miss.includes(620)&&!miss.includes(500), "three minutes here and no Deed answers: the proprietors and the offerer are told, nobody else");
   n=sent.length; W.__deedContractTick(); await wait(200);
   ok(!toWho(n,/without their Deed/).length, "once in six hours");
-  await hid(500,'deedHello',{ver:'0.14.0'});
+  await hid(500,'deedHello',{ver:'0.15.0'});
   // staff mark the kneel broken
   n=sent.length; await say(610,'?contract broke Moo',1000);
   const br=msgsTo(500,'deedBroke',n).pop();
@@ -116,7 +120,7 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   // no human left: the muzzle, and a greetin' in her own animal's voice; fun: none
   n=sent.length; await say(610,'?contract offer nhl Moo 4h',1500);
   const cn=msgsTo(500,'deedOffer',n).pop().c;
-  ok(cn.mins===240 && cn.hard && cn.puns[0].kind==='item' && cn.puns[0].asset==='MuzzleGag' && cn.puns[0].mins===30 && cn.clauses.find(k=>k.rule==='social.greet').set.words==='Moo!', "no human left, four hours: hardcore, the farm's muzzle for a missed greetin', and the greetin' is a moo");
+  ok(cn.mins===240 && cn.hard && cn.puns.length===3 && cn.puns[0].kind==='item' && cn.puns[0].asset==='MuzzleGag' && cn.puns[0].mins===30 && cn.clauses.find(k=>k.rule==='social.greet').set.words==='Moo!' && cn.clauses.find(k=>k.rule==='social.greet').pi.join()==='0,2', "no human left, four hours: hardcore, the farm's muzzle for a missed greetin', and the greetin' is a moo");
   await hid(500,'deedAnswer',{id:cn.id,ok:false},600);
   n=sent.length; await say(610,'?contract offer fun Moo 4h',1500);
   const cf=msgsTo(500,'deedOffer',n).pop().c;
@@ -139,9 +143,10 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   n=sent.length; await say(232922,'?plea no Bess not this time',1200);
   ok(!(L().pleas||{})[501] && toWho(n,/said no to your plea/).includes(501), "a no: she's told, kindly");
   // a private holder: only the one who made it hears
-  n=sent.length; await hid(221397,'deedHello',{ver:'0.14.0'});
+  n=sent.length; await hid(221397,'deedHello',{ver:'0.15.0'});
   await say(610,'?contract offer fun Laynie 1d',1200);
-  const c4=msgsTo(221397,'deedOffer',n).pop().c; await hid(221397,'deedAnswer',{id:c4.id,ok:true},800);
+  const c4=msgsTo(221397,'deedOffer',n).pop().c; n=sent.length; await hid(221397,'deedAnswer',{id:c4.id,ok:true},2200);
+  ok(!sent.slice(n).some(([e,d])=>{ const t=String(d&&(d.Content||d.Message)||''); return /bell/i.test(t)&&/stamp|THUNK/.test(t); }), "a private holder's signin': no bell, nothin' said to the room");
   n=sent.length; await hid(221397,'deedOutAsk',{id:c4.id,title:c4.title},1200);
   const pt=toWho(n,/asks to be let out/);
   ok(pt.includes(610) && !pt.includes(232922), "a private holder asks out: only whoever made it hears");
@@ -151,7 +156,7 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   L().contracts.push({key:'auto2',mn:501,by:610,tpl:'deep',title:'B&B Farm · Deep',depth:'deep',durationMin:1440,policy:'author',rules:[],status:'prepared',at:Date.now(),auto:false});
   n=sent.length; W.__autoContractTick(); await wait(300);
   ok(!msgsTo(500,'deedOffer',n).length && L().contracts.find(y=>y.key==='auto1').status==='prepared', "away: it waits");
-  chars.push(moo); await hid(500,'deedHello',{ver:'0.14.0'});
+  chars.push(moo); await hid(500,'deedHello',{ver:'0.15.0'});
   W.__autoContractTick(); await wait(300);
   ok(!msgsTo(500,'deedOffer',n).length, "just back: a moment for her Deed to say hello first");
   W.__autoSeen()[500]=Date.now()-25000; W.__autoContractTick(); await wait(600);

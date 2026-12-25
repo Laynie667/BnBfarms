@@ -11,7 +11,7 @@ export const LOCKS: { id: string; label: string }[] = [
   { id: "", label: "no lock" }, { id: "MetalPadlock", label: "a metal padlock" }, { id: "IntricatePadlock", label: "an intricate padlock" },
   { id: "ExclusivePadlock", label: "an exclusive padlock" }, { id: "OwnerPadlock", label: "your owner's padlock" }, { id: "LoverPadlock", label: "a lover's padlock" },
 ];
-const LOCK_KEYS = ["LockedBy", "LockMemberNumber", "LockMemberName", "LockMessage", "EnableRandomInput", "RemoveItem", "ShowTimer", "CombinationNumber", "Password", "Hint",
+export const LOCK_KEYS = ["LockedBy", "LockMemberNumber", "LockMemberName", "LockMessage", "EnableRandomInput", "RemoveItem", "ShowTimer", "CombinationNumber", "Password", "Hint",
   "LockSet", "LockPickSeed", "MemberNumberList", "RemoveTimer", "MemberNumberListKeys"];
 const clone = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 export function strip(p: unknown): Record<string, unknown> | undefined {
@@ -99,4 +99,47 @@ export function push(): void {
     if (typeof W.ServerPlayerIsInChatRoom === "function" && W.ServerPlayerIsInChatRoom() && typeof W.ChatRoomCharacterUpdate === "function") W.ChatRoomCharacterUpdate(W.Player);
     else if (typeof W.ServerPlayerAppearanceSync === "function") W.ServerPlayerAppearanceSync();
   } catch (e) { /* fine */ }
+}
+
+// ── for curses: the exact look, kept ──
+const VOLATILE = ["RemoveTimer", "ShowTimer", "MemberNumber", "LockMemberNumber"];
+const canon = (v: unknown): string => {
+  const walk = (x: unknown): unknown => (Array.isArray(x) ? x.map(walk) : x && typeof x === "object" ? Object.keys(x as object).sort().reduce((o, k) => { o[k] = walk((x as Record<string, unknown>)[k]); return o; }, {} as Record<string, unknown>) : x);
+  return JSON.stringify(walk(v === undefined ? null : v));
+};
+const comparable = (p: unknown): Record<string, unknown> => { const s = strip(p) || {}; for (const k of VOLATILE) delete s[k]; return s; };
+// it's that thing (and, if strict, just as it was: colour, settings, craft)
+export function matches(group: string, s: Spec, strict: boolean): boolean {
+  const it = worn(group);
+  if (!it || it.Asset.Name !== s.asset) return false;
+  if (!strict) return true;
+  return canon(it.Color ?? null) === canon(s.color ?? null) && canon(comparable(it.Property)) === canon(comparable(s.property)) && canon(it.Craft ?? null) === canon(s.craft ?? null);
+}
+// put its look back without takin' it off (its lock stays as it is)
+export function restyle(group: string, s: Spec): boolean {
+  const it = worn(group);
+  if (!it || it.Asset.Name !== s.asset) return false;
+  const lockBits: Record<string, unknown> = {};
+  if (it.Property) for (const k of LOCK_KEYS) if (k in it.Property) lockBits[k] = it.Property[k];
+  const fx = it.Property && Array.isArray(it.Property.Effect) && (it.Property.Effect as unknown[]).includes("Lock");
+  it.Color = clone(s.color) ?? "Default";
+  if (typeof s.difficulty === "number") it.Difficulty = s.difficulty;
+  const p: Record<string, unknown> = { ...(clone(s.property) || {}), ...lockBits };
+  if (fx) p.Effect = [...(Array.isArray(p.Effect) ? (p.Effect as unknown[]) : []), "Lock"];
+  it.Property = p;
+  if (s.craft) it.Craft = clone(s.craft); else delete it.Craft;
+  return true;
+}
+// after puttin' it back, take its look again as the game left it (so the two agree, and nothin' fights forever)
+export function adopt(group: string, s: Spec): void {
+  const c = capture(group);
+  if (!c || c.asset !== s.asset) return;
+  s.color = c.color; s.difficulty = c.difficulty; s.property = c.property; s.craft = c.craft;
+}
+// the slots a curse can hold: gear, clothes, and the body's own (hair, eyes...); the body's can't be bare or locked
+export interface Slot { id: string; label: string; body: boolean; bare: boolean; }
+export function curseGroups(): Slot[] {
+  const g = Array.isArray(W.AssetGroup) ? (W.AssetGroup as any[]) : [], fam = (W.Player && W.Player.AssetFamily) || "Female3DCG";
+  return g.filter((x) => x && typeof x.Name === "string" && (!x.Family || x.Family === fam) && (x.Category === "Item" || (x.Category === "Appearance" && (x.Clothing || x.AllowCustomize))))
+    .map((x) => ({ id: x.Name, label: oneLine(x.Description || x.Name, 40), body: x.Category === "Appearance" && !x.Clothing, bare: x.AllowNone !== false }));
 }

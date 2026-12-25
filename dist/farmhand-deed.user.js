@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.7.0
+// @version      0.8.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.7.0" : "0.0.0";
+  var VERSION = true ? "0.8.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var KEY = "FarmhandDeed";
@@ -282,7 +282,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var voice = (text) => local("\u201C" + oneLine(text, 200) + "\u201D", "color:#a67fd4;font-style:italic");
 
   // deed/src/store.ts
-  var KINDS = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke", "pun"];
+  var KINDS = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke", "pun", "curse"];
   var OLD_READERS = { none: "owner", keys: "key", lovers: "lover", white: "white", friends: "friend", all: "public" };
   var PERM_ID = /^[a-z][a-z0-9.]{0,30}$/;
   var MEMO_ID = /^[a-z][a-zA-Z0-9.]{0,40}$/;
@@ -305,6 +305,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     memo: {},
     pun: {},
     running: [],
+    curses: {},
+    curseNever: [],
     themed: false,
     light: false,
     moved: 0,
@@ -375,6 +377,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
       for (const [k3, v3] of Object.entries(pun).slice(0, 30)) if (/^p[a-z0-9]{1,12}$/.test(k3) && obj(v3)) s3.pun[k3] = v3;
     }
     if (Array.isArray(d3.running)) s3.running = d3.running.filter((x2) => obj(x2)).slice(0, 20);
+    const cu = obj(d3.curses);
+    if (cu) {
+      for (const [k3, v3] of Object.entries(cu).slice(0, 60)) if (/^[A-Za-z0-9]{1,40}$/.test(k3) && obj(v3)) s3.curses[k3] = v3;
+    }
+    if (Array.isArray(d3.curseNever)) s3.curseNever = d3.curseNever.filter((x2) => typeof x2 === "string" && /^[A-Za-z0-9]{1,40}$/.test(x2)).slice(0, 200);
     const memo2 = obj(d3.memo);
     if (memo2) {
       for (const [k3, v3] of Object.entries(memo2).slice(0, 200)) if (MEMO_ID.test(k3) && (typeof v3 === "string" && v3.length <= 2e4 || typeof v3 === "number" && isFinite(v3) || typeof v3 === "boolean")) s3.memo[k3] = v3;
@@ -868,12 +875,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     save();
     note("\u{1F5DD}\uFE0F " + who2(from) + " is askin' to be let out of hardcore. Open the Deed (Key ring, Keys you hold) to let them out.");
   }
-  function keyDo(mn, what, data) {
+  function keyDo(mn, what2, data) {
     const w3 = wards()[mn], deed = runsDeed(mn) || !!(w3 && w3.deed);
-    if (sendTo(mn, deed ? "deedKey" : "dispKey", Object.assign({ do: what }, data || {}))) return "room";
+    if (sendTo(mn, deed ? "deedKey" : "dispKey", Object.assign({ do: what2 }, data || {}))) return "room";
     const words = { check: "checked in on your hardcore", letout: "let you out", end: "ended your hardcore" };
-    if (!words[what]) return null;
-    return beep(mn, "\u{1F5DD}\uFE0F " + myName() + " " + words[what] + ". [fd:" + what + "]") ? "beep" : null;
+    if (!words[what2]) return null;
+    return beep(mn, "\u{1F5DD}\uFE0F " + myName() + " " + words[what2] + ". [fd:" + what2 + "]") ? "beep" : null;
   }
   function initRing(mod2, more) {
     try {
@@ -978,6 +985,15 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hasSelf: true
     },
     {
+      id: "curses",
+      group: "Rule book",
+      label: "Curse you",
+      about: "Curse your slots (what's on them comes back), switch curses on and off, and lift them.",
+      def: { min: "owner", self: true },
+      floor: "self",
+      hasSelf: true
+    },
+    {
       id: "roles",
       group: "Your Deed",
       label: "Change your keyholders and mistresses",
@@ -1002,7 +1018,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (hardOn()) return false;
       return say(id).self;
     }
-    if (hardOn() && isKey(mn) && (id === "view" || id === "perms" || id === "roles" || id === "rules" || id === "rules.limited" || id === "punish")) return true;
+    if (hardOn() && isKey(mn) && (id === "view" || id === "perms" || id === "roles" || id === "rules" || id === "rules.limited" || id === "punish" || id === "curses")) return true;
     if (P3.floor !== "self" && ix(r3) <= ix(P3.floor)) return true;
     return ix(r3) <= ix(say(id).min);
   }
@@ -1056,9 +1072,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const bits = [];
     if (next.min !== cur.min) bits.push(UP_FROM[next.min].toLowerCase());
     if (next.self !== cur.self) bits.push(next.self ? "you have it over yourself again" : "you no longer have it over yourself");
-    const what = "\u201C" + P3.label + "\u201D: " + bits.join("; ");
-    add(by, "perm", (by === me() ? "set " : nameOf(by) + " set ") + what, true);
-    if (by !== me()) note("\u2696\uFE0F " + who(by) + " changed your Deed: " + what + ".");
+    const what2 = "\u201C" + P3.label + "\u201D: " + bits.join("; ");
+    add(by, "perm", (by === me() ? "set " : nameOf(by) + " set ") + what2, true);
+    if (by !== me()) note("\u2696\uFE0F " + who(by) + " changed your Deed: " + what2 + ".");
     return null;
   }
   var PRESETS = [
@@ -1073,7 +1089,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
         roles: { min: "self", self: true },
         rules: { min: "self", self: true },
         "rules.limited": { min: "self", self: true },
-        punish: { min: "self", self: true }
+        punish: { min: "self", self: true },
+        curses: { min: "self", self: true }
       }
     },
     {
@@ -1087,7 +1104,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
         roles: { min: "owner", self: true },
         rules: { min: "owner", self: true },
         "rules.limited": { min: "owner", self: true },
-        punish: { min: "owner", self: true }
+        punish: { min: "owner", self: true },
+        curses: { min: "owner", self: true }
       }
     },
     {
@@ -1101,7 +1119,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
         roles: { min: "key", self: true },
         rules: { min: "key", self: true },
         "rules.limited": { min: "owner", self: true },
-        punish: { min: "key", self: true }
+        punish: { min: "key", self: true },
+        curses: { min: "key", self: true }
       }
     },
     {
@@ -1115,7 +1134,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
         roles: { min: "key", self: false },
         rules: { min: "key", self: false },
         "rules.limited": { min: "key", self: false },
-        punish: { min: "key", self: false }
+        punish: { min: "key", self: false },
+        curses: { min: "key", self: false }
       }
     }
   ];
@@ -1190,9 +1210,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (on2) list2.push(mn);
     else list2.splice(list2.indexOf(mn), 1);
     const them = who(mn), word = ROLE_WORD[role];
-    const what = on2 ? "added " + them + " as " + (role === "key" ? "a keyholder" : "a mistress") : "took " + them + " off your " + word + (role === "key" ? "s" : "es");
-    add(by, role === "key" ? "key" : "perm", (by === me() ? "" : nameOf(by) + " ") + what, true);
-    if (by !== me()) note("\u2696\uFE0F " + who(by) + " " + what + ".");
+    const what2 = on2 ? "added " + them + " as " + (role === "key" ? "a keyholder" : "a mistress") : "took " + them + " off your " + word + (role === "key" ? "s" : "es");
+    add(by, role === "key" ? "key" : "perm", (by === me() ? "" : nameOf(by) + " ") + what2, true);
+    if (by !== me()) note("\u2696\uFE0F " + who(by) + " " + what2 + ".");
     if (role === "key") mirrorKeys();
     return null;
   }
@@ -1312,9 +1332,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
 
   // deed/src/ledger.ts
-  function add(by, k3, what, soon) {
+  function add(by, k3, what2, soon) {
     const S6 = st();
-    S6.ledger.push({ t: now(), by: isMember(by) ? by : 0, k: k3, what: clip(what, 200) });
+    S6.ledger.push({ t: now(), by: isMember(by) ? by : 0, k: k3, what: clip(what2, 200) });
     if (S6.ledger.length > LEDGER_MAX) S6.ledger.splice(0, S6.ledger.length - LEDGER_MAX);
     save(soon);
   }
@@ -1603,10 +1623,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function whenBroken(f4) {
     onBreak = f4;
   }
-  function breach(id, what, stopped2) {
+  function breach(id, what2, stopped2) {
     const d3 = DEFS.get(id);
     if (!d3 || !holds(id)) return;
-    if (stopped2) note("\u{1F4CF} " + what);
+    if (stopped2) note("\u{1F4CF} " + what2);
     const S6 = st(), t3 = now();
     (S6.breaks[id] = S6.breaks[id] || []).push(t3);
     if (S6.breaks[id].length > 50) S6.breaks[id].splice(0, S6.breaks[id].length - 50);
@@ -1681,9 +1701,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     next.by = by;
     next.at = now();
     st().rules[id] = next;
-    const what = !cur.on && next.on ? "put \u201C" + d3.name + "\u201D on you" : cur.on && !next.on ? "took \u201C" + d3.name + "\u201D off you" : punOnly ? "set what breakin' \u201C" + d3.name + "\u201D brings" : "changed \u201C" + d3.name + "\u201D";
-    add(by, "rule", (by === me() ? what.replace(/ you$/, " yourself") : nameOf(by) + " " + what) + (next.on ? " (" + condWords(next.own ? next.cond : bookCond()) + ")" : ""), true);
-    if (by !== me()) note("\u{1F4CF} " + who(by) + " " + what + ".");
+    const what2 = !cur.on && next.on ? "put \u201C" + d3.name + "\u201D on you" : cur.on && !next.on ? "took \u201C" + d3.name + "\u201D off you" : punOnly ? "set what breakin' \u201C" + d3.name + "\u201D brings" : "changed \u201C" + d3.name + "\u201D";
+    add(by, "rule", (by === me() ? what2.replace(/ you$/, " yourself") : nameOf(by) + " " + what2) + (next.on ? " (" + condWords(next.own ? next.cond : bookCond()) + ")" : ""), true);
+    if (by !== me()) note("\u{1F4CF} " + who(by) + " " + what2 + ".");
     return null;
   }
   function setBookCond(by, cond) {
@@ -2608,6 +2628,54 @@ One of mods you are using is using an old version of SDK. It will work for now b
     } catch (e3) {
     }
   }
+  var VOLATILE = ["RemoveTimer", "ShowTimer", "MemberNumber", "LockMemberNumber"];
+  var canon = (v3) => {
+    const walk = (x2) => Array.isArray(x2) ? x2.map(walk) : x2 && typeof x2 === "object" ? Object.keys(x2).sort().reduce((o3, k3) => {
+      o3[k3] = walk(x2[k3]);
+      return o3;
+    }, {}) : x2;
+    return JSON.stringify(walk(v3 === void 0 ? null : v3));
+  };
+  var comparable = (p3) => {
+    const s3 = strip(p3) || {};
+    for (const k3 of VOLATILE) delete s3[k3];
+    return s3;
+  };
+  function matches(group, s3, strict) {
+    const it = worn(group);
+    if (!it || it.Asset.Name !== s3.asset) return false;
+    if (!strict) return true;
+    return canon(it.Color ?? null) === canon(s3.color ?? null) && canon(comparable(it.Property)) === canon(comparable(s3.property)) && canon(it.Craft ?? null) === canon(s3.craft ?? null);
+  }
+  function restyle(group, s3) {
+    const it = worn(group);
+    if (!it || it.Asset.Name !== s3.asset) return false;
+    const lockBits = {};
+    if (it.Property) {
+      for (const k3 of LOCK_KEYS) if (k3 in it.Property) lockBits[k3] = it.Property[k3];
+    }
+    const fx = it.Property && Array.isArray(it.Property.Effect) && it.Property.Effect.includes("Lock");
+    it.Color = clone(s3.color) ?? "Default";
+    if (typeof s3.difficulty === "number") it.Difficulty = s3.difficulty;
+    const p3 = { ...clone(s3.property) || {}, ...lockBits };
+    if (fx) p3.Effect = [...Array.isArray(p3.Effect) ? p3.Effect : [], "Lock"];
+    it.Property = p3;
+    if (s3.craft) it.Craft = clone(s3.craft);
+    else delete it.Craft;
+    return true;
+  }
+  function adopt(group, s3) {
+    const c3 = capture(group);
+    if (!c3 || c3.asset !== s3.asset) return;
+    s3.color = c3.color;
+    s3.difficulty = c3.difficulty;
+    s3.property = c3.property;
+    s3.craft = c3.craft;
+  }
+  function curseGroups() {
+    const g2 = Array.isArray(W.AssetGroup) ? W.AssetGroup : [], fam = W.Player && W.Player.AssetFamily || "Female3DCG";
+    return g2.filter((x2) => x2 && typeof x2.Name === "string" && (!x2.Family || x2.Family === fam) && (x2.Category === "Item" || x2.Category === "Appearance" && (x2.Clothing || x2.AllowCustomize))).map((x2) => ({ id: x2.Name, label: oneLine(x2.Description || x2.Name, 40), body: x2.Category === "Appearance" && !x2.Clothing, bare: x2.AllowNone !== false }));
+  }
 
   // deed/src/rules/punish.ts
   var KIND_NAMES = { item: "gear put on you", rule: "a rule forced on", lines: "lines to write" };
@@ -2878,6 +2946,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var tries = {};
   var restAt = {};
   var lastTry = {};
+  var heldByPun = (group) => running().some((r3) => r3.kind === "item" && r3.group === group);
   var holder = (group) => running().filter((r3) => r3.kind === "item" && r3.group === group).sort((a3, b2) => b2.start - a3.start)[0];
   var noLock = {};
   function enforceItem(r3, first) {
@@ -3039,10 +3108,374 @@ One of mods you are using is using an old version of SDK. It will work for now b
     setInterval(punTick, 1500);
   }
 
+  // deed/src/rules/curse.ts
+  var MAX = 60;
+  var tries2 = {};
+  var restAt2 = {};
+  var lastTry2 = {};
+  var toldAt = {};
+  var noLock2 = {};
+  var GROUP = /^[A-Za-z0-9]{1,40}$/;
+  var curses = () => st().curses;
+  var curseList = () => Object.values(curses());
+  var slotOf = (g2) => curseGroups().find((x2) => x2.id === g2);
+  var slotName = (g2) => {
+    const s3 = slotOf(g2);
+    return s3 ? s3.label : g2;
+  };
+  function cleanCurse(g2, raw) {
+    const x2 = raw && typeof raw === "object" ? raw : null;
+    if (!x2 || !GROUP.test(g2)) return null;
+    const items = (Array.isArray(x2.items) ? x2.items : []).slice(0, 12).map(cleanSpec).filter((s3) => !!s3);
+    const sl = slotOf(g2), body = !!sl && sl.body;
+    return {
+      group: g2,
+      on: x2.on !== false,
+      items,
+      strict: x2.strict === true,
+      bare: (x2.bare === true || !items.length) && (!sl || sl.bare),
+      lock: !body && LOCKS.some((l3) => l3.id === x2.lock) ? String(x2.lock) : "",
+      ours: x2.ours === true,
+      cond: cleanCond(x2.cond),
+      end: x2.end === "lift" ? "lift" : "off",
+      by: isMember(x2.by) ? x2.by : 0,
+      at: typeof x2.at === "number" && isFinite(x2.at) ? x2.at : 0
+    };
+  }
+  function cleanCurses() {
+    const S6 = st(), c3 = {};
+    for (const [k3, v3] of Object.entries(S6.curses || {}).slice(0, MAX)) {
+      const x2 = cleanCurse(k3, v3);
+      if (x2) c3[k3] = x2;
+    }
+    S6.curses = c3;
+    S6.curseNever = (S6.curseNever || []).filter((g2) => typeof g2 === "string" && GROUP.test(g2)).slice(0, 200);
+  }
+  var CURSE_WHY = {
+    nosay: "You don't have the say for that.",
+    locked: "Not while you're in hardcore: your keyholders hold the say.",
+    yours: "You've given that say away.",
+    nosuch: "There's no curse there.",
+    full: "That's as many as there can be.",
+    bad: "That doesn't make a curse.",
+    never: "That slot's one of their limits: it's never cursed.",
+    had: "That slot's cursed already.",
+    body: "The body's own can't be locked or left bare."
+  };
+  function canCurse(by) {
+    const r3 = rankOf(by);
+    if (r3 === "blocked") return "nosay";
+    if (r3 === "self" && hardOn()) return "locked";
+    if (r3 === "self" && handsOff()) return "yours";
+    if (!may(by, "curses")) return r3 === "self" ? "yours" : "nosay";
+    return null;
+  }
+  var neverCursed = (g2) => st().curseNever.includes(g2);
+  function setNever(g2, never) {
+    if (hardOn()) return "locked";
+    if (!GROUP.test(g2)) return "bad";
+    const S6 = st(), has = S6.curseNever.includes(g2);
+    if (never === has) return null;
+    S6.curseNever = never ? [...S6.curseNever, g2] : S6.curseNever.filter((x2) => x2 !== g2);
+    if (never && curses()[g2]) {
+      lose(g2);
+      delete curses()[g2];
+    }
+    add(me(), "curse", "your limit: " + slotName(g2) + (never ? " is never cursed" : " may be cursed"), true);
+    changed();
+    return null;
+  }
+  var tellThem = (by, what2) => {
+    if (by !== me()) note("\u{1FA84} " + who(by) + " " + what2 + ".");
+  };
+  function addCurse(by, g2, opt) {
+    const w3 = canCurse(by);
+    if (w3) return w3;
+    const sl = slotOf(g2);
+    if (!sl) return "bad";
+    if (neverCursed(g2)) return "never";
+    if (curses()[g2]) return "had";
+    if (Object.keys(curses()).length >= MAX) return "full";
+    if (sl.body && typeof opt.lock === "string" && opt.lock) return "body";
+    const s3 = capture(g2);
+    const c3 = cleanCurse(g2, { on: true, items: s3 ? [s3] : [], strict: opt.strict !== false, bare: !s3 || opt.bare === true, lock: opt.lock, cond: opt.cond, end: opt.end, by, at: now() });
+    if (!c3) return "bad";
+    curses()[g2] = c3;
+    fresh2(g2);
+    add(by, "curse", (by === me() ? "cursed" : nameOf(by) + " cursed") + " your " + sl.label + ": " + what(c3), true);
+    tellThem(by, "cursed your " + sl.label + ": " + what(c3));
+    check2(c3, true);
+    push();
+    changed();
+    return null;
+  }
+  function allowWorn(by, g2) {
+    const w3 = canCurse(by);
+    if (w3) return w3;
+    const c3 = curses()[g2];
+    if (!c3) return "nosuch";
+    const s3 = capture(g2);
+    if (!s3) return "bad";
+    if (c3.items.some((x2) => x2.asset === s3.asset)) c3.items = c3.items.map((x2) => x2.asset === s3.asset ? s3 : x2);
+    else if (c3.items.length >= 12) return "full";
+    else c3.items.push(s3);
+    add(by, "curse", (by === me() ? "allowed" : nameOf(by) + " allowed") + " " + s3.name + " on your cursed " + slotName(g2), true);
+    tellThem(by, "allowed " + s3.name + " on your cursed " + slotName(g2));
+    changed();
+    return null;
+  }
+  function setCurse(by, g2, p3) {
+    const w3 = canCurse(by);
+    if (w3) return w3;
+    const c3 = curses()[g2];
+    if (!c3) return "nosuch";
+    const sl = slotOf(g2);
+    if (sl && sl.body && typeof p3.lock === "string" && p3.lock) return "body";
+    const was = c3.on;
+    const n2 = cleanCurse(g2, {
+      ...c3,
+      ...typeof p3.on === "boolean" ? { on: p3.on } : {},
+      ...typeof p3.strict === "boolean" ? { strict: p3.strict } : {},
+      ...typeof p3.bare === "boolean" ? { bare: p3.bare } : {},
+      ...typeof p3.lock === "string" ? { lock: p3.lock } : {},
+      ...p3.cond !== void 0 ? { cond: p3.cond } : {},
+      ...p3.end === "off" || p3.end === "lift" ? { end: p3.end } : {},
+      by,
+      at: now()
+    });
+    if (!n2) return "bad";
+    if (was && !n2.on) lose(g2);
+    if (n2.lock !== c3.lock && c3.ours && lockedWith(g2) === c3.lock) {
+      unlock2(g2);
+      n2.ours = false;
+      push();
+    }
+    curses()[g2] = n2;
+    fresh2(g2);
+    const words = was && !n2.on ? "switched off the curse on your " + slotName(g2) : !was && n2.on ? "switched on the curse on your " + slotName(g2) : "changed the curse on your " + slotName(g2);
+    add(by, "curse", by === me() ? words.replace(" your ", " your own ") : nameOf(by) + " " + words, true);
+    tellThem(by, words);
+    changed();
+    return null;
+  }
+  function liftCurse(by, g2) {
+    const w3 = canCurse(by);
+    if (w3) return w3;
+    if (!curses()[g2]) return "nosuch";
+    lose(g2);
+    delete curses()[g2];
+    add(by, "curse", (by === me() ? "lifted the curse on your own " : nameOf(by) + " lifted the curse on your ") + slotName(g2), true);
+    tellThem(by, "lifted the curse on your " + slotName(g2));
+    changed();
+    return null;
+  }
+  function fresh2(g2) {
+    delete tries2[g2];
+    delete restAt2[g2];
+    delete lastTry2[g2];
+    delete noLock2[g2];
+  }
+  function lose(g2) {
+    fresh2(g2);
+    const c3 = curses()[g2];
+    if (c3 && c3.ours && c3.lock && lockedWith(g2) === c3.lock) {
+      unlock2(g2);
+      push();
+    }
+    if (c3) c3.ours = false;
+  }
+  function what(c3) {
+    const things = c3.items.length ? c3.items.map((s3) => s3.name).join(" or ") + (c3.bare ? ", or bare" : "") : "kept bare";
+    return things + (c3.strict && c3.items.length ? ", just as it is" : "") + (c3.lock ? ", locked" : "");
+  }
+  var whenWords = (c3) => condWords(c3.cond) + (c3.cond.until ? ", then " + (c3.end === "lift" ? "lifted" : "switched off") : "");
+  function told2(g2, text) {
+    const t3 = Date.now();
+    if (t3 - (toldAt[g2] || 0) > 1e4) {
+      toldAt[g2] = t3;
+      note("\u{1FA84} " + text);
+    }
+  }
+  function check2(c3, first) {
+    const g2 = c3.group, t3 = Date.now();
+    if (t3 < (restAt2[g2] || 0)) return false;
+    if (heldByPun(g2)) return false;
+    if (!met(c3.cond)) {
+      tries2[g2] = 0;
+      return false;
+    }
+    const it = worn(g2), sl = slotOf(g2), bareOK = !sl || sl.bare;
+    let act = "";
+    let spec;
+    if (!it) {
+      if (!c3.bare && c3.items.length) {
+        act = "add";
+        spec = c3.items[0];
+      }
+    } else {
+      spec = c3.items.find((s3) => s3.asset === it.Asset.Name);
+      if (!spec) {
+        if (!c3.items.length) act = bareOK ? "remove" : "";
+        else if (!c3.bare || !bareOK) {
+          act = "swap";
+          spec = c3.items[0];
+        } else act = "remove";
+      } else if (c3.strict && !matches(g2, spec, true)) act = "update";
+      else if (c3.lock && !lockedWith(g2) && !noLock2[g2]) act = "lock";
+    }
+    if (!act) {
+      tries2[g2] = 0;
+      return false;
+    }
+    if (!first && t3 - (lastTry2[g2] || 0) < 1200) return false;
+    lastTry2[g2] = t3;
+    if (!first) tries2[g2] = (tries2[g2] || 0) + 1;
+    if (tries2[g2] > 4) {
+      restAt2[g2] = t3 + 6e4;
+      tries2[g2] = 0;
+      told2(g2, "The curse on your " + slotName(g2) + " can't hold just now, and rests a minute.");
+      return false;
+    }
+    const holder2 = c3.by || me();
+    if (act === "lock") {
+      if (lockOn(g2, c3.lock, holder2)) {
+        c3.ours = true;
+        save();
+      } else noLock2[g2] = true;
+      return !noLock2[g2];
+    }
+    if (act === "remove") {
+      takeOff(g2);
+      if (!first) told2(g2, "Your " + slotName(g2) + " is cursed: that comes off.");
+      return true;
+    }
+    if (act === "update" && spec) {
+      restyle(g2, spec);
+      adopt(g2, spec);
+      if (!first) told2(g2, "Your " + slotName(g2) + " is cursed: it's put back just as it was.");
+      save();
+      return true;
+    }
+    if (spec && wear(g2, spec, "", holder2)) {
+      delete noLock2[g2];
+      adopt(g2, spec);
+      if (c3.lock) {
+        if (lockOn(g2, c3.lock, holder2)) c3.ours = true;
+        else noLock2[g2] = true;
+      }
+      if (!first) told2(g2, "Your " + slotName(g2) + " is cursed: " + spec.name + " comes back.");
+      save();
+      return true;
+    }
+    return false;
+  }
+  function curseTick() {
+    const P3 = W.Player;
+    if (!P3 || !P3.MemberNumber || !Array.isArray(P3.Appearance)) return;
+    let dirty = false;
+    const t3 = now();
+    for (const c3 of curseList()) {
+      if (!c3.on) continue;
+      if (c3.cond.until && t3 >= c3.cond.until) {
+        lose(c3.group);
+        if (c3.end === "lift") delete curses()[c3.group];
+        else {
+          c3.on = false;
+          c3.cond = { ...c3.cond, until: 0 };
+        }
+        add(0, "curse", "the curse on your " + slotName(c3.group) + (c3.end === "lift" ? " lifted" : " ran out") + ": its time was up", true);
+        note("\u{1FA84} The curse on your " + slotName(c3.group) + (c3.end === "lift" ? " has lifted" : " has run out") + ".");
+        changed();
+        continue;
+      }
+      if (check2(c3)) dirty = true;
+    }
+    if (dirty) push();
+  }
+  function curseSafeword(hard, from) {
+    if (hard && from !== "game") return 0;
+    let n2 = 0;
+    for (const c3 of curseList()) if (c3.on) {
+      lose(c3.group);
+      c3.on = false;
+      n2++;
+    }
+    if (n2) {
+      add(me(), "curse", (from === "game" ? "the game's safeword" : "your safeword") + " switched off " + n2 + " curse" + (n2 === 1 ? "" : "s"), true);
+      changed();
+    }
+    return n2;
+  }
+  var theirs5 = {};
+  var expect4 = {};
+  var expecting4 = (mn) => !!expect4[mn] && Date.now() - expect4[mn] < 6e4;
+  var sentAt3 = {};
+  var slow4 = (mn) => {
+    const t3 = Date.now(), l3 = sentAt3[mn] = (sentAt3[mn] || []).filter((x2) => t3 - x2 < 6e4);
+    if (l3.length >= 30) return true;
+    l3.push(t3);
+    return false;
+  };
+  var theirCurses = (mn) => theirs5[mn] || null;
+  var askCurses = (mn) => {
+    expect4[mn] = Date.now();
+    return sendTo(mn, "deedCurseAsk", {});
+  };
+  var askCurseDo = (mn, op, data) => {
+    expect4[mn] = Date.now();
+    return sendTo(mn, "deedCurseDo", { op, ...data });
+  };
+  var viewFor4 = (mn) => ({ curses: curseList(), never: st().curseNever.slice(), may: !canCurse(mn) });
+  function onCurseMsg(m3) {
+    const from = m3.from;
+    if (m3.type === "deedCurseAsk") {
+      if (!may(from, "view")) {
+        sendTo(from, "deedCurseNo", { why: "view" });
+        return true;
+      }
+      sendTo(from, "deedCurse", viewFor4(from));
+      return true;
+    }
+    if (m3.type === "deedCurseDo") {
+      if (slow4(from)) {
+        sendTo(from, "deedCurseNo", { why: "slow" });
+        return true;
+      }
+      const op = String(m3.op || ""), g2 = typeof m3.group === "string" ? m3.group : "", set = m3.set && typeof m3.set === "object" ? m3.set : {};
+      const why = op === "add" ? addCurse(from, g2, set) : op === "allow" ? allowWorn(from, g2) : op === "set" ? setCurse(from, g2, set) : op === "lift" ? liftCurse(from, g2) : "bad";
+      if (why) sendTo(from, "deedCurseNo", { why });
+      if (may(from, "view")) sendTo(from, "deedCurse", viewFor4(from));
+      return true;
+    }
+    if (m3.type === "deedCurse") {
+      if (!expecting4(from)) return true;
+      const l3 = Array.isArray(m3.curses) ? m3.curses : [];
+      const cs = l3.slice(0, MAX).map((x2) => x2 && typeof x2 === "object" ? cleanCurse(String(x2.group || ""), x2) : null).filter((x2) => !!x2);
+      const nv = (Array.isArray(m3.never) ? m3.never : []).filter((g2) => typeof g2 === "string" && GROUP.test(g2)).slice(0, 200);
+      theirs5[from] = { at: now(), curses: cs, never: nv, may: m3.may === true, why: theirs5[from] ? theirs5[from].why : "" };
+      changed();
+      return true;
+    }
+    if (m3.type === "deedCurseNo") {
+      if (!expecting4(from)) return true;
+      const why = typeof m3.why === "string" ? m3.why : "";
+      const words = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : CURSE_WHY[why] || "Their Deed said no.";
+      theirs5[from] = { ...theirs5[from] || { at: now(), curses: [], never: [], may: false }, why: words };
+      changed();
+      return true;
+    }
+    return false;
+  }
+  function initCurses() {
+    setInterval(curseTick, 1500);
+  }
+
   // deed/src/safeword.ts
   function safeword(from) {
     const ended = punSafeword(hardOn(), from);
     if (ended.length) note("\u{1F54A}\uFE0F Safeword: " + (ended.length === 1 ? "your punishment's" : "your punishments are") + " over (" + ended.join(", ") + ").");
+    const cursed = curseSafeword(hardOn(), from);
+    if (cursed) note("\u{1F54A}\uFE0F Safeword: " + (cursed === 1 ? "your curse is" : "your " + cursed + " curses are") + " switched off" + (hardOn() ? ". Your keyholders can switch them back on." : "."));
     if (hardOn()) {
       const freed = liftForSafeword(true);
       if (freed.length) note("\u{1F54A}\uFE0F Safeword: you may talk again. Off: " + freed.join(", ") + ". Your keyholders can put them back.");
@@ -3863,7 +4296,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function KeysYouHold() {
     const [say2, setSay2] = d2({}), [ext, setExt] = d2({}), [sure, setSure] = d2("");
     const list2 = Object.entries(wards()).filter(([k3]) => Number(k3) !== me());
-    const tell = (mn, r3, what) => setSay2(Object.assign({}, say2, { [mn]: r3 === "room" ? what + ": sent." : r3 === "beep" ? what + ": sent by beep." : "They can't be reached just now (not here, and not your friend for a beep)." }));
+    const tell = (mn, r3, what2) => setSay2(Object.assign({}, say2, { [mn]: r3 === "room" ? what2 + ": sent." : r3 === "beep" ? what2 + ": sent by beep." : "They can't be reached just now (not here, and not your friend for a beep)." }));
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: "\u{1F5DD}\uFE0F Keys you hold" }),
       !list2.length && /* @__PURE__ */ u2("p", { class: "muted", children: "Nobody's named you a keyholder yet. You'll see them here once you've shared a room with somebody in hardcore who holds you as one." }),
@@ -3916,7 +4349,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
 
   // deed/src/ui/ledger.tsx
-  var KIND_WORDS = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so", rule: "rules", broke: "broken", pun: "punishments" };
+  var KIND_WORDS = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so", rule: "rules", broke: "broken", pun: "punishments", curse: "curses" };
   var byWord = (mn, owner) => mn === owner ? owner === me() ? "you" : "them" : mn === BOT ? "the farm" : mn ? nameOf(mn) : "the Deed";
   function LedgerList(props) {
     const [kind, setKind] = d2("");
@@ -4354,9 +4787,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             title: here(mn) && ver ? "" : "In the same room, and they need the Deed",
             onClick: () => {
               askPun(mn);
-              go({ id: "punish", title: name + "'s punishments", arg: mn });
+              askCurses(mn);
+              go({ id: "punish", title: name + "'s punishments & curses", arg: mn });
             },
-            children: "Their punishments"
+            children: "Their punishments & curses"
           }
         )
       ] }),
@@ -4388,6 +4822,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.8", what: [
+      "Curses: a slot of yours held as it is (gear, clothes, or your own hair and eyes). Taken off, it comes back; somethin' else put there is swapped back; kept just as it is, its colour and settings come back too. It can be locked (only if nothin' else has locked it), allow more than one thing, or keep the slot bare.",
+      "A curse can hold only in some rooms, while somebody is there, or at certain times, and end on a date (switched off, or lifted).",
+      "A new say-so, Curse you, for cursin', switchin' on and off, and liftin'. Your owner and keyholders can do it from their own Deed. Mark the slots that are never cursed: yours alone.",
+      "A punishment holdin' the same slot goes first. Your safeword switches curses off outside hardcore, and the game's own safeword always does, even in hardcore."
+    ] },
     { v: "0.7", what: [
       "Punishments: made once and named. Gear put on you (taken from what you're wearin' there, just as it is, or named), locked if it says; a rule forced on you; or lines to write, with no talkin' out loud till they're written (whispers and brackets still go). Each lasts so long, or till it's lifted.",
       "Each rule says what breakin' it brings: which punishments, after how many breaks in how many minutes, and what happens when it's broken again while one's runnin' (it gets longer, starts over, or nothin' more). Every break counts, logged or not.",
@@ -4446,20 +4886,171 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] })) });
   }
 
-  // deed/src/ui/punish.tsx
+  // deed/src/ui/curse.tsx
   var val = (e3) => e3.currentTarget.value;
   var ticked = (e3) => e3.currentTarget.checked;
+  function viewOf(mn) {
+    if (!mn) {
+      const w3 = canCurse(me());
+      return { mn: 0, curses: curseList(), never: st().curseNever.slice(), may: !w3, why: w3 ? CURSE_WHY[w3] : "" };
+    }
+    const t3 = theirCurses(mn);
+    return t3 ? { mn, curses: t3.curses, never: t3.never, may: t3.may, why: t3.why } : null;
+  }
+  function CurseCards(props) {
+    const { mn } = props, v3 = viewOf(mn), [msg, setMsg] = d2("");
+    if (!v3) return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: "\u{1FA84} Curses" }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed decides who may see them." }),
+      /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn), onClick: () => {
+        askCurses(mn);
+        setMsg("Asked: their Deed answers if it lets you.");
+      }, children: "See their curses" }),
+      msg && /* @__PURE__ */ u2("div", { class: "say", children: msg })
+    ] });
+    const act = (op, g2, set) => {
+      if (mn) {
+        askCurseDo(mn, op, { group: g2, set });
+        setMsg("Sent: their Deed answers.");
+        return;
+      }
+      const w3 = op === "allow" ? allowWorn(me(), g2) : op === "lift" ? liftCurse(me(), g2) : setCurse(me(), g2, set || {});
+      setMsg(w3 ? CURSE_WHY[w3] : op === "allow" ? "Allowed." : op === "lift" ? "Lifted." : "Saved.");
+      draw();
+    };
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "\u{1FA84} Curses" }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: "A cursed slot keeps what's on it: taken off, it comes back; somethin' else put there is swapped back." }),
+        v3.why && /* @__PURE__ */ u2("p", { class: "muted", children: v3.why }),
+        !v3.curses.length ? /* @__PURE__ */ u2("p", { class: "muted", children: "Nothin' cursed." }) : /* @__PURE__ */ u2("ul", { class: "list", children: v3.curses.map((c3) => /* @__PURE__ */ u2("li", { children: [
+          /* @__PURE__ */ u2("span", { class: "grow", children: [
+            /* @__PURE__ */ u2("b", { children: slotName(c3.group) }),
+            ": ",
+            what(c3),
+            ". ",
+            /* @__PURE__ */ u2("span", { class: "muted", children: [
+              c3.on ? whenWords(c3) : "switched off",
+              c3.by ? ", by " + (c3.by === (mn || me()) ? mn ? "them" : "you" : nameOf(c3.by)) : "",
+              "."
+            ] })
+          ] }),
+          v3.may && /* @__PURE__ */ u2("span", { class: "row", style: "margin:0", children: [
+            /* @__PURE__ */ u2("button", { class: "btn", onClick: () => act("set", c3.group, { on: !c3.on }), children: c3.on ? "Switch off" : "Switch on" }),
+            /* @__PURE__ */ u2("button", { class: "btn", title: "Allow what's on " + (mn ? "their" : "your") + " " + slotName(c3.group) + " now, too", onClick: () => act("allow", c3.group), children: "Allow what's on now" }),
+            /* @__PURE__ */ u2("button", { class: "btn", onClick: () => act("lift", c3.group), children: "Lift" })
+          ] })
+        ] })) }),
+        msg && /* @__PURE__ */ u2("div", { class: "say", children: msg })
+      ] }),
+      v3.may && /* @__PURE__ */ u2(CurseMake, { mn, never: v3.never, have: v3.curses.map((c3) => c3.group) }),
+      !mn && /* @__PURE__ */ u2(NeverCard, {})
+    ] });
+  }
+  function CurseMake(props) {
+    const { mn } = props, [g2, setG] = d2(""), [strict, setStrict] = d2(true), [bare, setBare] = d2(false), [lock2, setLock] = d2("");
+    const [when2, setWhen] = d2(false), [cond, setCond] = d2(freshCond()), [end, setEnd] = d2("off"), [msg, setMsg] = d2("");
+    const slots = curseGroups().filter((s3) => !props.never.includes(s3.id) && !props.have.includes(s3.id)), sl = slots.find((s3) => s3.id === g2);
+    const has = !mn && g2 ? capture(g2) : null;
+    const go2 = () => {
+      if (!g2) {
+        setMsg("Pick a slot first.");
+        return;
+      }
+      const set = { strict, bare: sl && sl.bare ? bare : false, lock: sl && sl.body ? "" : lock2, cond: when2 ? cond : freshCond(), end };
+      if (mn) {
+        askCurseDo(mn, "add", { group: g2, set });
+        setMsg("Sent: their Deed curses it, if it lets you.");
+        return;
+      }
+      const w3 = addCurse(me(), g2, set);
+      setMsg(w3 ? CURSE_WHY[w3] : "Cursed.");
+      if (!w3) setG("");
+      draw();
+    };
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: "\u{1F52E} Curse a slot" }),
+      /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Which slot" }),
+        /* @__PURE__ */ u2("select", { "aria-label": "Which slot", value: g2, onChange: (e3) => setG(val(e3)), children: [
+          /* @__PURE__ */ u2("option", { value: "", children: "(pick a slot)" }),
+          slots.map((s3) => /* @__PURE__ */ u2("option", { value: s3.id, children: s3.label }))
+        ] })
+      ] }),
+      g2 && /* @__PURE__ */ u2("p", { class: "muted", children: mn ? "It keeps what's on it now (their Deed takes it down)." : has ? "It keeps what's on it now: " + has.name + "." : "Nothin's on it now: it's kept bare." }),
+      /* @__PURE__ */ u2("label", { class: "tick", children: [
+        /* @__PURE__ */ u2("input", { type: "checkbox", checked: strict, onChange: (e3) => setStrict(ticked(e3)) }),
+        " Kept just as it is (its colour and settings come back too)"
+      ] }),
+      (!sl || sl.bare) && /* @__PURE__ */ u2("label", { class: "tick", children: [
+        /* @__PURE__ */ u2("input", { type: "checkbox", checked: bare, onChange: (e3) => setBare(ticked(e3)) }),
+        " It may be bare too (taken off is fine; only somethin' else there isn't)"
+      ] }),
+      (!sl || !sl.body) && /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Locked with" }),
+        /* @__PURE__ */ u2("select", { "aria-label": "Curse lock", value: lock2, onChange: (e3) => setLock(val(e3)), children: LOCKS.map((l3) => /* @__PURE__ */ u2("option", { value: l3.id, children: l3.label })) })
+      ] }),
+      /* @__PURE__ */ u2("label", { class: "tick", children: [
+        /* @__PURE__ */ u2("input", { type: "checkbox", checked: when2, onChange: (e3) => setWhen(ticked(e3)) }),
+        " Only at certain times or places, or till a date"
+      ] }),
+      when2 && /* @__PURE__ */ u2(CondEdit, { c: cond, off: false, on: setCond }),
+      when2 && cond.until > 0 && /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "At the end" }),
+        /* @__PURE__ */ u2("select", { "aria-label": "At the end", value: end, onChange: (e3) => setEnd(val(e3)), children: [
+          /* @__PURE__ */ u2("option", { value: "off", children: "it's switched off (and can be switched on again)" }),
+          /* @__PURE__ */ u2("option", { value: "lift", children: "it's lifted" })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("button", { class: "btn", onClick: go2, children: "Curse it" }) }),
+      msg && /* @__PURE__ */ u2("div", { class: "say", children: msg })
+    ] });
+  }
+  function NeverCard() {
+    const [g2, setG] = d2(""), [msg, setMsg] = d2(""), never = st().curseNever, slots = curseGroups();
+    const put2 = (id, nv) => {
+      const w3 = setNever(id, nv);
+      setMsg(w3 ? CURSE_WHY[w3] : "Saved.");
+      draw();
+    };
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: "\u{1F6A7} Never cursed" }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: [
+        "Yours alone: slots nobody curses.",
+        hardOn() ? " Frozen while you're in hardcore." : ""
+      ] }),
+      never.length > 0 && /* @__PURE__ */ u2("ul", { class: "list", children: never.map((id) => /* @__PURE__ */ u2("li", { children: [
+        /* @__PURE__ */ u2("span", { class: "grow", children: slotName(id) }),
+        !hardOn() && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => put2(id, false), children: "Take off" })
+      ] })) }),
+      /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("select", { "aria-label": "Never cursed", value: g2, disabled: hardOn(), onChange: (e3) => setG(val(e3)), children: [
+          /* @__PURE__ */ u2("option", { value: "", children: "(pick a slot)" }),
+          slots.filter((s3) => !neverCursed(s3.id)).map((s3) => /* @__PURE__ */ u2("option", { value: s3.id, children: s3.label }))
+        ] }),
+        /* @__PURE__ */ u2("button", { class: "btn", disabled: hardOn() || !g2, onClick: () => {
+          put2(g2, true);
+          setG("");
+        }, children: "Never curse it" })
+      ] }),
+      msg && /* @__PURE__ */ u2("div", { class: "say", children: msg })
+    ] });
+  }
+
+  // deed/src/ui/punish.tsx
+  var val2 = (e3) => e3.currentTarget.value;
+  var ticked2 = (e3) => e3.currentTarget.checked;
   var left = (r3) => {
     if (r3.kind === "lines") return (r3.count || 0) - (r3.done || 0) + " of " + (r3.count || 0) + " lines left" + (r3.until ? ", or " + mins(Math.max(1, Math.ceil((r3.until - now()) / 6e4))) : "");
     return r3.until ? mins(Math.max(1, Math.ceil((r3.until - now()) / 6e4))) + " left" : "till it's lifted";
   };
-  function viewOf(mn) {
+  function viewOf2(mn) {
     if (!mn || mn === me()) return { mn: 0, defs: punDefs(), running: punRunning(), may: !canPun(me()), why: canPun(me()) ? PUN_WHY[canPun(me())] : "" };
     const t3 = theirPun(mn);
     return t3 ? { mn, defs: t3.defs, running: t3.running, may: t3.may, why: t3.why } : null;
   }
   function PunishScreen(props) {
-    const mn = props.mn && props.mn !== me() ? props.mn : 0, v3 = viewOf(mn), [msg, setMsg] = d2("");
+    const mn = props.mn && props.mn !== me() ? props.mn : 0, v3 = viewOf2(mn), [msg, setMsg] = d2("");
     if (!v3) {
       return /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: [
@@ -4470,6 +5061,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed decides who may see them." }),
         /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn), onClick: () => {
           askPun(mn);
+          askCurses(mn);
           setMsg("Asked: their Deed answers if it lets you.");
         }, children: "Ask to see them" }),
         msg && /* @__PURE__ */ u2("div", { class: "say", children: msg })
@@ -4533,10 +5125,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       v3.may && /* @__PURE__ */ u2(MakeCard, { mn }),
       msg && /* @__PURE__ */ u2("div", { class: "say", children: msg }),
+      /* @__PURE__ */ u2(CurseCards, { mn }),
       /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { class: "muted", children: [
-        "The safeword ends them: outside hardcore every one; in hardcore the lines and those that keep ",
+        "The safeword ends punishments: outside hardcore every one; in hardcore the lines and those that keep ",
         mn ? "them" : "you",
-        " from talkin', and the game's own safeword the gear ones too. Bein' offline is never an offence: time still runs, but nothin' new comes of it."
+        " from talkin', and the game's own safeword the gear ones too. It switches curses off outside hardcore, and the game's own safeword always does. Bein' offline is never an offence: time still runs, but nothin' new comes of it."
       ] }) })
     ] });
   }
@@ -4571,7 +5164,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             "aria-label": "Your line",
             value: txt,
             maxLength: 220,
-            onInput: (e3) => setTxt(val(e3)),
+            onInput: (e3) => setTxt(val2(e3)),
             onPaste: (e3) => e3.preventDefault(),
             onDrop: (e3) => e3.preventDefault(),
             onKeyDown: (e3) => {
@@ -4603,7 +5196,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("h2", { children: "\u{1F528} Make one" }),
       /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "What it is" }),
-        /* @__PURE__ */ u2("select", { "aria-label": "What it is", value: String(m3.kind), onChange: (e3) => put2({ kind: val(e3) }), children: [
+        /* @__PURE__ */ u2("select", { "aria-label": "What it is", value: String(m3.kind), onChange: (e3) => put2({ kind: val2(e3) }), children: [
           /* @__PURE__ */ u2("option", { value: "item", children: KIND_NAMES.item }),
           /* @__PURE__ */ u2("option", { value: "rule", children: KIND_NAMES.rule }),
           /* @__PURE__ */ u2("option", { value: "lines", children: KIND_NAMES.lines })
@@ -4611,12 +5204,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "Its name" }),
-        /* @__PURE__ */ u2("input", { value: String(m3.name || ""), maxLength: 40, placeholder: KIND_NAMES[m3.kind || "item"], onInput: (e3) => put2({ name: val(e3) }) })
+        /* @__PURE__ */ u2("input", { value: String(m3.name || ""), maxLength: 40, placeholder: KIND_NAMES[m3.kind || "item"], onInput: (e3) => put2({ name: val2(e3) }) })
       ] }),
       m3.kind === "item" && /* @__PURE__ */ u2("div", { children: [
         /* @__PURE__ */ u2("label", { class: "field", children: [
           /* @__PURE__ */ u2("span", { children: "Where" }),
-          /* @__PURE__ */ u2("select", { "aria-label": "Where", value: g2, onChange: (e3) => put2({ group: val(e3) }), children: [
+          /* @__PURE__ */ u2("select", { "aria-label": "Where", value: g2, onChange: (e3) => put2({ group: val2(e3) }), children: [
             /* @__PURE__ */ u2("option", { value: "", children: "(pick a slot)" }),
             groups.map((x2) => /* @__PURE__ */ u2("option", { value: x2.id, children: x2.label }))
           ] })
@@ -4638,20 +5231,20 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         ] }),
         m3.from !== "worn" && /* @__PURE__ */ u2("label", { class: "field", children: [
           /* @__PURE__ */ u2("span", { children: "Its game name" }),
-          /* @__PURE__ */ u2("input", { value: String(m3.asset || ""), maxLength: 60, placeholder: "e.g. BallGag", onInput: (e3) => put2({ asset: val(e3) }) })
+          /* @__PURE__ */ u2("input", { value: String(m3.asset || ""), maxLength: 60, placeholder: "e.g. BallGag", onInput: (e3) => put2({ asset: val2(e3) }) })
         ] }),
         /* @__PURE__ */ u2("label", { class: "field", children: [
           /* @__PURE__ */ u2("span", { children: "Locked with" }),
-          /* @__PURE__ */ u2("select", { "aria-label": "Locked with", value: String(m3.lock || ""), onChange: (e3) => put2({ lock: val(e3) }), children: LOCKS.map((l3) => /* @__PURE__ */ u2("option", { value: l3.id, children: l3.label })) })
+          /* @__PURE__ */ u2("select", { "aria-label": "Locked with", value: String(m3.lock || ""), onChange: (e3) => put2({ lock: val2(e3) }), children: LOCKS.map((l3) => /* @__PURE__ */ u2("option", { value: l3.id, children: l3.label })) })
         ] }),
         /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.off !== false, onChange: (e3) => put2({ off: ticked(e3) }) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.off !== false, onChange: (e3) => put2({ off: ticked2(e3) }) }),
           " It comes off when it's over (unless it was on already)"
         ] })
       ] }),
       m3.kind === "rule" && /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "The rule" }),
-        /* @__PURE__ */ u2("select", { "aria-label": "The rule", value: String(m3.rule || ""), onChange: (e3) => put2({ rule: val(e3) }), children: [
+        /* @__PURE__ */ u2("select", { "aria-label": "The rule", value: String(m3.rule || ""), onChange: (e3) => put2({ rule: val2(e3) }), children: [
           /* @__PURE__ */ u2("option", { value: "", children: "(pick a rule)" }),
           rules.map((d3) => /* @__PURE__ */ u2("option", { value: d3.id, children: d3.name }))
         ] })
@@ -4659,23 +5252,23 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       m3.kind === "lines" && /* @__PURE__ */ u2("div", { children: [
         /* @__PURE__ */ u2("label", { class: "field", children: [
           /* @__PURE__ */ u2("span", { children: "The line" }),
-          /* @__PURE__ */ u2("input", { value: String(m3.text || ""), maxLength: 200, placeholder: "I will mind my manners on the farm.", onInput: (e3) => put2({ text: val(e3) }) })
+          /* @__PURE__ */ u2("input", { value: String(m3.text || ""), maxLength: 200, placeholder: "I will mind my manners on the farm.", onInput: (e3) => put2({ text: val2(e3) }) })
         ] }),
         /* @__PURE__ */ u2("label", { class: "field", children: [
           /* @__PURE__ */ u2("span", { children: "How many times" }),
-          /* @__PURE__ */ u2("input", { type: "number", min: 1, max: 100, value: String(m3.count), size: 6, onInput: (e3) => put2({ count: Number(val(e3)) }) })
+          /* @__PURE__ */ u2("input", { type: "number", min: 1, max: 100, value: String(m3.count), size: 6, onInput: (e3) => put2({ count: Number(val2(e3)) }) })
         ] }),
         /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.quiet !== false, onChange: (e3) => put2({ quiet: ticked(e3) }) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.quiet !== false, onChange: (e3) => put2({ quiet: ticked2(e3) }) }),
           " No talkin' out loud till they're written"
         ] })
       ] }),
       /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: m3.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : "For how long (minutes, 0 = till it's lifted)" }),
-        /* @__PURE__ */ u2("input", { type: "number", min: 0, max: 10080, value: String(m3.mins), size: 6, onInput: (e3) => put2({ mins: Number(val(e3)) }) })
+        /* @__PURE__ */ u2("input", { type: "number", min: 0, max: 10080, value: String(m3.mins), size: 6, onInput: (e3) => put2({ mins: Number(val2(e3)) }) })
       ] }),
       /* @__PURE__ */ u2("label", { class: "tick", children: [
-        /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.tell === true, onChange: (e3) => put2({ tell: ticked(e3) }) }),
+        /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.tell === true, onChange: (e3) => put2({ tell: ticked2(e3) }) }),
         " Tell the room when it starts and ends"
       ] }),
       /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("button", { class: "btn", onClick: make, children: "Make it" }) }),
@@ -4683,7 +5276,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function BrokenCard(props) {
-    const { mn, id } = props, v3 = viewOf(mn), [d3, setD] = d2(null);
+    const { mn, id } = props, v3 = viewOf2(mn), [d3, setD] = d2(null);
     const c3 = d3 || props.cfg || freshPun(), put2 = (x2) => setD({ ...c3, ...x2 });
     if (!v3) return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: "\u2696\uFE0F When it's broken" }),
@@ -4695,7 +5288,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       !v3.defs.length ? /* @__PURE__ */ u2("p", { class: "muted", children: "No punishments made yet: make them on the Punishments page." }) : /* @__PURE__ */ u2("div", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "What it brings" }),
         /* @__PURE__ */ u2("div", { class: "row", children: v3.defs.map((p3) => /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: c3.ids.includes(p3.id), disabled: off, onChange: (e3) => put2({ ids: ticked(e3) ? [...c3.ids, p3.id].slice(0, 10) : c3.ids.filter((x2) => x2 !== p3.id) }) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: c3.ids.includes(p3.id), disabled: off, onChange: (e3) => put2({ ids: ticked2(e3) ? [...c3.ids, p3.id].slice(0, 10) : c3.ids.filter((x2) => x2 !== p3.id) }) }),
           " ",
           p3.name
         ] })) })
@@ -4703,16 +5296,16 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("div", { class: "row", children: [
         /* @__PURE__ */ u2("label", { class: "field", children: [
           /* @__PURE__ */ u2("span", { children: "After how many breaks" }),
-          /* @__PURE__ */ u2("input", { type: "number", min: 1, max: 50, value: String(c3.n), size: 4, disabled: off, onInput: (e3) => put2({ n: Number(val(e3)) }) })
+          /* @__PURE__ */ u2("input", { type: "number", min: 1, max: 50, value: String(c3.n), size: 4, disabled: off, onInput: (e3) => put2({ n: Number(val2(e3)) }) })
         ] }),
         /* @__PURE__ */ u2("label", { class: "field", children: [
           /* @__PURE__ */ u2("span", { children: "In how many minutes" }),
-          /* @__PURE__ */ u2("input", { type: "number", min: 1, max: 1440, value: String(c3.win), size: 5, disabled: off, onInput: (e3) => put2({ win: Number(val(e3)) }) })
+          /* @__PURE__ */ u2("input", { type: "number", min: 1, max: 1440, value: String(c3.win), size: 5, disabled: off, onInput: (e3) => put2({ win: Number(val2(e3)) }) })
         ] })
       ] }),
       /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "Broken again while it's runnin'" }),
-        /* @__PURE__ */ u2("select", { "aria-label": "Broken again", value: c3.again, disabled: off, onChange: (e3) => put2({ again: val(e3) }), children: [
+        /* @__PURE__ */ u2("select", { "aria-label": "Broken again", value: c3.again, disabled: off, onChange: (e3) => put2({ again: val2(e3) }), children: [
           /* @__PURE__ */ u2("option", { value: "stack", children: "it gets longer" }),
           /* @__PURE__ */ u2("option", { value: "restart", children: "it starts over" }),
           /* @__PURE__ */ u2("option", { value: "ignore", children: "nothin' more" })
@@ -4823,7 +5416,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var lines = (v3) => Array.isArray(v3) ? v3.join("\n") : "";
   var pairLines = (v3) => Array.isArray(v3) ? v3.map((p3) => Array.isArray(p3) ? p3[0] + " = " + p3[1] : "").join("\n") : "";
   function Field(props) {
-    const { s: s3, v: v3, on: on2, off } = props, val2 = (e3) => e3.currentTarget.value;
+    const { s: s3, v: v3, on: on2, off } = props, val3 = (e3) => e3.currentTarget.value;
     let f4;
     switch (s3.kind) {
       case "toggle":
@@ -4833,7 +5426,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           s3.label
         ] });
       case "number":
-        f4 = /* @__PURE__ */ u2("input", { type: "number", min: s3.min, max: s3.max, value: String(v3), disabled: off, size: 6, onInput: (e3) => on2(Number(val2(e3))) });
+        f4 = /* @__PURE__ */ u2("input", { type: "number", min: s3.min, max: s3.max, value: String(v3), disabled: off, size: 6, onInput: (e3) => on2(Number(val3(e3))) });
         break;
       case "picks":
         return /* @__PURE__ */ u2("div", { class: "field", children: [
@@ -4854,7 +5447,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         f4 = /* @__PURE__ */ u2("select", { value: String(v3), disabled: off, onChange: (e3) => on2(e3.currentTarget.value), children: ["owner", "key", "lover", "mistress", "white", "friend", "public"].map((r3) => /* @__PURE__ */ u2("option", { value: r3, children: RANK_WORDS[r3] || r3 })) });
         break;
       case "text":
-        f4 = (s3.maxLen || 0) > 300 ? /* @__PURE__ */ u2("textarea", { rows: 5, value: String(v3 || ""), maxLength: s3.maxLen, disabled: off, onInput: (e3) => on2(val2(e3)) }) : /* @__PURE__ */ u2("input", { value: String(v3 || ""), maxLength: s3.maxLen, disabled: off, onInput: (e3) => on2(val2(e3)) });
+        f4 = (s3.maxLen || 0) > 300 ? /* @__PURE__ */ u2("textarea", { rows: 5, value: String(v3 || ""), maxLength: s3.maxLen, disabled: off, onInput: (e3) => on2(val3(e3)) }) : /* @__PURE__ */ u2("input", { value: String(v3 || ""), maxLength: s3.maxLen, disabled: off, onInput: (e3) => on2(val3(e3)) });
         break;
       case "members":
         f4 = /* @__PURE__ */ u2(
@@ -4863,12 +5456,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             value: Array.isArray(v3) ? v3.join(", ") : "",
             placeholder: "Member numbers, with commas",
             disabled: off,
-            onInput: (e3) => on2(val2(e3).split(/[\s,]+/).map(Number).filter(isMember))
+            onInput: (e3) => on2(val3(e3).split(/[\s,]+/).map(Number).filter(isMember))
           }
         );
         break;
       case "words":
-        f4 = /* @__PURE__ */ u2("textarea", { rows: 3, value: lines(v3), placeholder: "One a line", disabled: off, onInput: (e3) => on2(val2(e3).split("\n").map((x2) => x2.trim()).filter((x2) => x2)) });
+        f4 = /* @__PURE__ */ u2("textarea", { rows: 3, value: lines(v3), placeholder: "One a line", disabled: off, onInput: (e3) => on2(val3(e3).split("\n").map((x2) => x2.trim()).filter((x2) => x2)) });
         break;
       case "pairs":
         f4 = /* @__PURE__ */ u2(
@@ -4878,7 +5471,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             value: pairLines(v3),
             placeholder: s3.hint ? s3.hint.replace("\u2192", "=") : "this = that, one a line",
             disabled: off,
-            onInput: (e3) => on2(val2(e3).split("\n").map((x2) => x2.split(/\s*(?:=|→|->)\s*/)).filter((p3) => p3.length >= 2 && p3[0].trim()).map((p3) => [p3[0].trim(), p3.slice(1).join(" ").trim()]))
+            onInput: (e3) => on2(val3(e3).split("\n").map((x2) => x2.split(/\s*(?:=|→|->)\s*/)).filter((p3) => p3.length >= 2 && p3[0].trim()).map((p3) => [p3[0].trim(), p3.slice(1).join(" ").trim()]))
           }
         );
         break;
@@ -5285,8 +5878,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     permissions: { id: "ties", title: "Ties" },
     roles: { id: "ties", title: "Ties" }
   };
-  function open(what) {
-    const s3 = what ? SCREENS[String(what).toLowerCase()] : void 0;
+  function open(what2) {
+    const s3 = what2 ? SCREENS[String(what2).toLowerCase()] : void 0;
     openWindow(s3);
   }
   function initCommand() {
@@ -6912,7 +7505,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     load();
     cleanRules();
     cleanPunish();
-    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onFarmMsg(m3));
+    cleanCurses();
+    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onFarmMsg(m3));
     initSpeech(mod);
     initBeeps(mod);
     initSenses(mod);
@@ -6922,6 +7516,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     initSocial(mod);
     initSettings();
     initPunish();
+    initCurses();
     initPeers(mod, () => {
       announce();
       hello(true);
@@ -6944,6 +7539,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           load();
           cleanRules();
           cleanPunish();
+          cleanCurses();
           takeOver();
         }
         tick();
@@ -6975,8 +7571,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     may: (mn, id) => started && may(Number(mn), String(id)),
     stock: () => started && st().stock,
     askOut: () => started ? askOut() : 0,
-    open: (what) => {
-      if (started) open(what);
+    open: (what2) => {
+      if (started) open(what2);
     }
   });
   if (W.__FARMHAND_TEST__) W.__deed = {
@@ -7059,6 +7655,16 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     askPun,
     askPunDo,
     theirPun,
-    _resetPun
+    _resetPun,
+    addCurse,
+    allowWorn,
+    setCurse,
+    liftCurse,
+    curseList,
+    curseTick,
+    setNever,
+    theirCurses,
+    askCurses,
+    askCurseDo
   };
 })();

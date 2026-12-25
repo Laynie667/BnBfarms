@@ -34,6 +34,7 @@ import { initItems, hidden as itemHidden, itemWhy } from "./rules/items";
 import { initRooms, mayLeave, mayEnter, mayCall, roomTick } from "./rules/rooms";
 import { initSocial, socialTick, _voiceDue } from "./rules/social";
 import { initSettings, pinTick, handsOff } from "./rules/settings";
+import { initCurses, cleanCurses, onCurseMsg, addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo } from "./rules/curse";
 import { initPunish, cleanPunish, onPunMsg, makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun } from "./rules/punish";
 import { ruleStatus, memo } from "./rules/engine";
 import { initSpeech, initBeeps, check as speechCheck, change as speechChange, _resetSpeech } from "./rules/speech";
@@ -52,9 +53,9 @@ let started = false, account = 0;
 function start(): void {
   if (started) return;
   started = true; account = me();
-  load(); cleanRules(); cleanPunish();
-  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onFarmMsg(m));
-  initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod); initSocial(mod); initSettings(); initPunish();
+  load(); cleanRules(); cleanPunish(); cleanCurses();
+  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onCurseMsg(m) || onFarmMsg(m));
+  initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod); initSocial(mod); initSettings(); initPunish(); initCurses();
   initPeers(mod, () => { announce(); hello(true); });
   initSafeword(mod);
   initProfile(mod);
@@ -67,7 +68,7 @@ function start(): void {
   setInterval(() => {
     try {
       // a different account on this tab starts its own Deed (nothin' of the last one's)
-      if (me() && me() !== account) { account = me(); closeWindow(); load(); cleanRules(); cleanPunish(); takeOver(); }
+      if (me() && me() !== account) { account = me(); closeWindow(); load(); cleanRules(); cleanPunish(); cleanCurses(); takeOver(); }
       tick(); tickRules(); hello(false);
     } catch (e) { console.warn("[Deed] tick:", e); }
   }, 30000);
@@ -98,4 +99,5 @@ W.FarmhandDeed = Object.freeze({
 // the tests reach in (only when a test page says so)
 if (W.__FARMHAND_TEST__) W.__deed = { st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, may, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger,
   setRule, setBookCond, setLimit, holds, enforced, ruleState: state, tickRules, askRules, askRuleSet, theirRules, _resetRules, speechCheck, speechChange, _resetSpeech, poseBlocked, bodyTick, _idleFor, itemHidden, itemWhy, mayLeave, mayEnter, mayCall, roomTick, socialTick, pinTick, handsOff, ruleStatus, memo, _voiceDue,
-  makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun };
+  makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun,
+  addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo };

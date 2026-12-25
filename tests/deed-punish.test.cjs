@@ -132,7 +132,12 @@ function page() {
   mouth().Property.LockedBy = "ExclusivePadlock";
   await wait(1300); D.punTick();
   ok(mouth().Property.LockedBy === "ExclusivePadlock", "somebody else's lock on it is left be");
-  for (let i = 0; i < 6; i++) { W.InventoryRemove(P, "ItemMouth"); await wait(1250); D.punTick(); }
+  // somethin' else takes it straight off every time it's put back
+  const realWear = W.InventoryWear;
+  W.InventoryWear = (c, n, g, ...r) => { const it = realWear(c, n, g, ...r); W.InventoryRemove(c, g); return it; };
+  W.InventoryRemove(P, "ItemMouth");
+  for (let i = 0; i < 6; i++) { await wait(1250); D.punTick(); }
+  W.InventoryWear = realWear;
   ok(p.local.some((h) => /couldn't hold, and rests a minute/.test(h)), "fought over and over: it rests a minute");
   ok(D.liftPun(STRANGER, g.id) === "nosay", "a stranger can't lift it");
   W.InventoryWear(P, "BallGag", "ItemMouth"); W.InventoryLock(P, mouth(), "MetalPadlock", P);

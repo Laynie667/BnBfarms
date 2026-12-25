@@ -2,6 +2,12 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.8", what: [
+    "Curses: a slot of yours held as it is (gear, clothes, or your own hair and eyes). Taken off, it comes back; somethin' else put there is swapped back; kept just as it is, its colour and settings come back too. It can be locked (only if nothin' else has locked it), allow more than one thing, or keep the slot bare.",
+    "A curse can hold only in some rooms, while somebody is there, or at certain times, and end on a date (switched off, or lifted).",
+    "A new say-so, Curse you, for cursin', switchin' on and off, and liftin'. Your owner and keyholders can do it from their own Deed. Mark the slots that are never cursed: yours alone.",
+    "A punishment holdin' the same slot goes first. Your safeword switches curses off outside hardcore, and the game's own safeword always does, even in hardcore.",
+  ] },
   { v: "0.7", what: [
     "Punishments: made once and named. Gear put on you (taken from what you're wearin' there, just as it is, or named), locked if it says; a rule forced on you; or lines to write, with no talkin' out loud till they're written (whispers and brackets still go). Each lasts so long, or till it's lifted.",
     "Each rule says what breakin' it brings: which punishments, after how many breaks in how many minutes, and what happens when it's broken again while one's runnin' (it gets longer, starts over, or nothin' more). Every break counts, logged or not.",

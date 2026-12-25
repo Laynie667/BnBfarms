@@ -11,7 +11,7 @@ import { clip, oneLine } from "./text";
 
 export interface Hard { on: boolean; since: number; until: number; checkAt: number; ended: number; }
 export interface Ward { name: string; until: number; due: number; seen: number; checked: number; asked: number; deed: boolean; }
-export type Kind = "hard" | "key" | "ask" | "safe" | "move" | "read" | "set" | "perm" | "rule" | "broke" | "pun";
+export type Kind = "hard" | "key" | "ask" | "safe" | "move" | "read" | "set" | "perm" | "rule" | "broke" | "pun" | "curse";
 export interface Entry { t: number; by: number; k: Kind; what: string; }
 // one say-so (perms.ts): the lowest place on the ladder that has it, and whether you have it over yourself
 export interface Say { min: Rank; self: boolean; }
@@ -33,20 +33,22 @@ export interface Store {
   breaks: Record<string, number[]>; // when each rule was broken lately (for punishments)
   memo: Record<string, string | number | boolean>;
   pun: Record<string, unknown>;   // punishments made (rules/punish.ts checks them once it's loaded)
-  running: unknown[];             // punishments runnin' on you // what rules remember across a relog (your own nickname, the setting a pin replaced, time kept)
+  running: unknown[];             // punishments runnin' on you
+  curses: Record<string, unknown>; // slots cursed (rules/curse.ts checks them)
+  curseNever: string[];           // slots you've marked never cursed // what rules remember across a relog (your own nickname, the setting a pin replaced, time kept)
   themed: boolean;                // the window follows the Themed add-on's colours
   light: boolean;                 // the light version of the farm's colours
   moved: number;                  // when the Dispensary's keys and hardcore came over (0: not yet)
   win: { x: number; y: number; w: number; h: number } | null;
 }
-export const KINDS: readonly Kind[] = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke", "pun"];
+export const KINDS: readonly Kind[] = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke", "pun", "curse"];
 // the Ledger's readers as Deed 0.1 kept them, for bringin' over
 const OLD_READERS: Record<string, Rank> = { none: "owner", keys: "key", lovers: "lover", white: "white", friends: "friend", all: "public" };
 const PERM_ID = /^[a-z][a-z0-9.]{0,30}$/;
 const MEMO_ID = /^[a-z][a-zA-Z0-9.]{0,40}$/;
 
 const fresh = (): Store => ({ v: 1, keys: [], stock: false, stockAt: 0, hard: { on: false, since: 0, until: 0, checkAt: 0, ended: 0 }, wards: {}, ledger: [],
-  perms: {}, preset: "switch", mistresses: [], staff: [], rules: {}, bookCond: null, limits: {}, breaks: {}, memo: {}, pun: {}, running: [], themed: false, light: false, moved: 0, win: null });
+  perms: {}, preset: "switch", mistresses: [], staff: [], rules: {}, bookCond: null, limits: {}, breaks: {}, memo: {}, pun: {}, running: [], curses: {}, curseNever: [], themed: false, light: false, moved: 0, win: null });
 const num = (v: unknown, lo: number, hi: number, d: number): number => (typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const T = 4e12;   // no time in the Deed is later than this
@@ -100,6 +102,9 @@ export function clean(raw: unknown): Store {
   const pun = obj(d.pun);
   if (pun) for (const [k, v] of Object.entries(pun).slice(0, 30)) if (/^p[a-z0-9]{1,12}$/.test(k) && obj(v)) s.pun[k] = v;
   if (Array.isArray(d.running)) s.running = d.running.filter((x) => obj(x)).slice(0, 20);
+  const cu = obj(d.curses);
+  if (cu) for (const [k, v] of Object.entries(cu).slice(0, 60)) if (/^[A-Za-z0-9]{1,40}$/.test(k) && obj(v)) s.curses[k] = v;
+  if (Array.isArray(d.curseNever)) s.curseNever = d.curseNever.filter((x): x is string => typeof x === "string" && /^[A-Za-z0-9]{1,40}$/.test(x)).slice(0, 200);
   const memo = obj(d.memo);
   if (memo) for (const [k, v] of Object.entries(memo).slice(0, 200)) if (MEMO_ID.test(k) && ((typeof v === "string" && v.length <= 20000) || (typeof v === "number" && isFinite(v)) || typeof v === "boolean")) s.memo[k] = v;
   s.themed = d.themed === true;

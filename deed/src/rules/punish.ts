@@ -267,6 +267,7 @@ export function onBroken(rule: string): void {
 // ── keepin' them up ──
 const tries: Record<string, number> = {}, restAt: Record<string, number> = {}, lastTry: Record<string, number> = {};
 // the newest gear punishment on a slot is the one that holds it
+export const heldByPun = (group: string): boolean => running().some((r) => r.kind === "item" && r.group === group);
 const holder = (group: string): Running | undefined => running().filter((r) => r.kind === "item" && r.group === group).sort((a, b) => b.start - a.start)[0];
 // a lock this thing won't take: not tried again till it's put back on
 const noLock: Record<string, boolean> = {};

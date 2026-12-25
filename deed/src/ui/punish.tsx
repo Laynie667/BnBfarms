@@ -12,6 +12,8 @@ import { punDefs, punRunning, owedLines, writeLine, makePun, dropPun, givePun, l
   theirPun, askPun, askPunDo, type PunDef, type Running, type PunMake } from "../rules/punish";
 import { itemGroups, LOCKS, capture } from "../rules/gear";
 import { draw } from "./nav";
+import { CurseCards } from "./curse";
+import { askCurses } from "../rules/curse";
 
 const val = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
 const ticked = (e: Event): boolean => (e.currentTarget as HTMLInputElement).checked;
@@ -33,7 +35,7 @@ export function PunishScreen(props: { mn: number }) {
       <div class="card">
         <h2>⚖️ {nameOf(mn)}'s punishments</h2>
         <p class="muted">Their Deed decides who may see them.</p>
-        <button class="btn" disabled={!here(mn)} onClick={() => { askPun(mn); setMsg("Asked: their Deed answers if it lets you."); }}>Ask to see them</button>
+        <button class="btn" disabled={!here(mn)} onClick={() => { askPun(mn); askCurses(mn); setMsg("Asked: their Deed answers if it lets you."); }}>Ask to see them</button>
         {msg && <div class="say">{msg}</div>}
       </div>
     );
@@ -69,7 +71,8 @@ export function PunishScreen(props: { mn: number }) {
       </div>
       {v.may && <MakeCard mn={mn} />}
       {msg && <div class="say">{msg}</div>}
-      <div class="card"><p class="muted">The safeword ends them: outside hardcore every one; in hardcore the lines and those that keep {mn ? "them" : "you"} from talkin', and the game's own safeword the gear ones too. Bein' offline is never an offence: time still runs, but nothin' new comes of it.</p></div>
+      <CurseCards mn={mn} />
+      <div class="card"><p class="muted">The safeword ends punishments: outside hardcore every one; in hardcore the lines and those that keep {mn ? "them" : "you"} from talkin', and the game's own safeword the gear ones too. It switches curses off outside hardcore, and the game's own safeword always does. Bein' offline is never an offence: time still runs, but nothin' new comes of it.</p></div>
     </div>
   );
 }

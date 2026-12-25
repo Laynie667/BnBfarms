@@ -142,6 +142,11 @@ const near=(mn)=>{ const a=chars[0].MapData.Pos, b=chars.find(c=>c.MemberNumber=
   await say(700,'?hypnotize me',700); n=sent.length; echs(700,{phase:'AttemptMade'}); await wait(400);
   ok(!moved(n).length && near(700), 'knotted: nobody\'s pulled off a knot; the farm girl steps over to them instead');
   echs(700,{phase:'Idle',refusedReason:'Not now.'}); pr.tieUntil=0; pr.tiedTo=0; pr.pin=null; await wait(200);
+  // (Dec 25, #85, Himari: "Hypno shouldn't move character to BnB Farms while milking": left on the stall, she steps over)
+  W.__st().echs.delete(700); pr.stall={at:Date.now(),seenAt:Date.now()}; chars[4].MapData.Pos={X:20,Y:20};
+  await say(700,'?hypnotize me',700); n=sent.length; echs(700,{phase:'AttemptMade'}); await wait(400);
+  ok(!moved(n).length && near(700), 'bein\' milked at a stall: left on it, and the farm girl steps over to them');
+  echs(700,{phase:'Idle',refusedReason:'Not now.'}); pr.stall=null; await wait(200);
   // (Nov 24, #58, Crystal: "It says it will fade in a few minutes, but the trance doesn't fade": nobody left under with nothin' goin' on)
   const E58=W.__st().echs;
   E58.set(600,{phase:'Hypnotized',at:Date.now(),by:260239,underAt:Date.now()-6*60000});

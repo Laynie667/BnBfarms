@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.134.0
+// @version      0.135.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8999,8 +8999,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.134.0";
-  var COMPANION_VERSION = "0.119.0";
+  var VERSION = "0.135.0";
+  var COMPANION_VERSION = "0.120.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -11237,7 +11237,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     };
     W.FarmhandExport = exportLedger;
     W.FarmhandLedger = () => L2;
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __st: () => state, __cfg: CFG, __heartbeat: () => heartbeat(), __pt: prodTick, __qt: quotaTick, __lt: leashTick, __ms: milkingStallTick, __vt: voiceTick, __sync: syncCompanions, __gt: gearTick, __ht: homeTick, __addons: (h, ...a) => addonsEmit(h, ...a), __stateFor: (mn) => stateFor(mn), __leadTick: () => leadTick(), __ambient: () => ambientTick(), __about: (t) => aboutWhom(t), __announce: (t) => announce(t), __emote: (t, who) => emote(t, who), __wl: () => whitelistSync(true), __mutualEvery: () => roamWatching() ? 6e4 : 12e4, __reply: (mn, t, ch) => reply(mn, t, ch), __office: () => officeCheck(), __namesHere: (t) => namesHere(t), __speciesCheck: (t) => QUESTIONS.find((q) => q.key === "species").check(t), __attach: () => attachListeners(), __tryLogin: () => tryLogin(), __beepText: (m) => beepText(m), __nameOnce: (t, mn) => nameOnce(t, mn), __buildContract: (n, mn, d) => buildContract(contractTemplate(n), mn, d), __potionTick: () => potionTick(), __penTick: () => penTick(), __trapTick: () => trapTick(), __rateLetsBy: (m, k) => rateLetsBy(m, k), __corrupt: (m, n) => corrupt(m, n), __under: (m) => underOf(m), __goUnder: (m, n) => goUnder(m, n), __lend: () => state.lend, __keepTick: () => keepersTick(), __body: (m) => bodyOf(m), __drainMilk: (m, n) => drainMilk(m, n), __farmLookTick: () => farmLookTick(), __givePotion: (m, id, by) => givePotion(m, id, by), __commands: COMMANDS, __commandClash: COMMAND_CLASH, __lines: () => ({ SEASON_LINES, TRAP_LINES, TOY_LINES, ANTHRO_LINES, MORE_LINES, EXTRA_LINES, VARIANT_LINES, BENCH_LINES, BROOD_LINES, CURSE_LINES, KEEP_LINES, UDDER_LINES, CORR_LINES, RANK_LINES, PARASITE_LINES, PARASITE_MORE, GEAR_LINES, FX_LINES, SHOT_LINES, INTENSITY_BY_TRAP, STALL_TRAITS, STALL_PEAK, FX_MORE, FX_OFF, FX_BITS, MORE_KEEP, MORE_UDDER, STALL_STORY, STALL_MORE, STALL_MORE_TRAITS, SCENES, TAIL_BITS }), __prodOf: (m) => prodOf(m), __shape: (m) => shapeFor(m), __pickFor: (m, k, l) => pickFor(m, k, l), __bodyWords: (m, t) => bodyWords(m, t), __strainGear: (m) => strainGear(m), __strainSerums: (m) => strainSerums(m), __strainParts: (s, n) => strainParts(s, n), __tFill: (t, m, v) => tFill(t, m, v), __conceive: (m, s, a, b, h) => rollConception(m, s, a, b, h), __birth: (m) => giveBirth(m), __milkCapOf: (m) => milkCap(m), __udderTick: () => {
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __st: () => state, __cfg: CFG, __heartbeat: () => heartbeat(), __pt: prodTick, __qt: quotaTick, __lt: leashTick, __ms: milkingStallTick, __vt: voiceTick, __sync: syncCompanions, __gt: gearTick, __ht: homeTick, __addons: (h, ...a) => addonsEmit(h, ...a), __stateFor: (mn) => stateFor(mn), __leadTick: () => leadTick(), __ambient: () => ambientTick(), __about: (t) => aboutWhom(t), __announce: (t) => announce(t), __emote: (t, who) => emote(t, who), __wl: () => whitelistSync(true), __mutualEvery: () => roamWatching() ? 6e4 : 12e4, __reply: (mn, t, ch) => reply(mn, t, ch), __office: () => officeCheck(), __namesHere: (t) => namesHere(t), __speciesCheck: (t) => QUESTIONS.find((q) => q.key === "species").check(t), __genderCheck: (t) => QUESTIONS.find((q) => q.key === "gender").check(t), __attach: () => attachListeners(), __tryLogin: () => tryLogin(), __beepText: (m) => beepText(m), __nameOnce: (t, mn) => nameOnce(t, mn), __buildContract: (n, mn, d) => buildContract(contractTemplate(n), mn, d), __potionTick: () => potionTick(), __penTick: () => penTick(), __trapTick: () => trapTick(), __rateLetsBy: (m, k) => rateLetsBy(m, k), __corrupt: (m, n) => corrupt(m, n), __under: (m) => underOf(m), __goUnder: (m, n) => goUnder(m, n), __lend: () => state.lend, __keepTick: () => keepersTick(), __body: (m) => bodyOf(m), __drainMilk: (m, n) => drainMilk(m, n), __farmLookTick: () => farmLookTick(), __givePotion: (m, id, by) => givePotion(m, id, by), __commands: COMMANDS, __commandClash: COMMAND_CLASH, __lines: () => ({ SEASON_LINES, TRAP_LINES, TOY_LINES, ANTHRO_LINES, MORE_LINES, EXTRA_LINES, VARIANT_LINES, BENCH_LINES, BROOD_LINES, CURSE_LINES, KEEP_LINES, UDDER_LINES, CORR_LINES, RANK_LINES, PARASITE_LINES, PARASITE_MORE, GEAR_LINES, FX_LINES, SHOT_LINES, INTENSITY_BY_TRAP, STALL_TRAITS, STALL_PEAK, FX_MORE, FX_OFF, FX_BITS, MORE_KEEP, MORE_UDDER, STALL_STORY, STALL_MORE, STALL_MORE_TRAITS, SCENES, TAIL_BITS }), __prodOf: (m) => prodOf(m), __shape: (m) => shapeFor(m), __pickFor: (m, k, l) => pickFor(m, k, l), __bodyWords: (m, t) => bodyWords(m, t), __strainGear: (m) => strainGear(m), __strainSerums: (m) => strainSerums(m), __strainParts: (s, n) => strainParts(s, n), __tFill: (t, m, v) => tFill(t, m, v), __conceive: (m, s, a, b, h) => rollConception(m, s, a, b, h), __birth: (m) => giveBirth(m), __milkCapOf: (m) => milkCap(m), __udderTick: () => {
       state.udderAt = 0;
       uddersTick();
     }, __wordsFor: (m, t) => wordsFor(m, t), __overdue: (m) => overdueStage(m), __milkCum: (m) => stallClimax(m), __intSev: (m, s) => intensitySev(m, s), __intTail: (m, k) => intensityTail(m, 5, 6, k), __holes: (m) => holesFor(m), __album: (m) => albumFor(m, 60), __holeTook: (m, h, a) => holeTook(m, h, a), __dreamTheme: (m) => dreamTheme(m), __eggsWorth: (t, n) => eggsWorth(t, n), __rank: (m) => rankX(m), __broodBook: (m) => broodBook(m), __belly: (m) => bellyStage(m), __happening: (m) => happeningFor(m), __gearOn: (m, s, l, d, x) => gearOn(m, s, l, d, x), __heard: (mn, t) => trapHeard(mn, t), __parasiteTick: () => parasiteTick(), __parts: (m) => parasiteParts(rec(m).parasite), __climax: (m) => parasiteClimax(m), __nurse: (a, b) => parasiteNurse(a, b), __parasiteChance: (m) => parasiteChance(m), __kiss: (a, f, s, t) => parasiteKiss(a, f, s, t), __load: (s, m, h, x) => parasiteLoad(s, m, h, x), __shot: (t, by, text, how) => applyShot(t, by, text, how), __slow: (mn) => slowOf(mn), __milkRate: (mn) => milkRate(mn), __benchTick: () => benchTick(), __roll: (m, s, a, b) => rollConception(m, s, a, b), __contractTick: () => {
@@ -13720,7 +13720,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function seedMilkable(mn) {
       const r = rec(mn);
-      return !!r && makesSemen(mn) && r.seedMilk !== false;
+      return !!r && makesSemen(mn) && r.seedMilk !== false && !catheterShut(mn);
+    }
+    function catheterShut(mn) {
+      try {
+        const it = wornItem(mn, "ItemVulvaPiercings", "Catheter");
+        return !!it && Number(typeRec(it).o) === 1;
+      } catch (e) {
+        return false;
+      }
     }
     function seedMilkCommand(mn, r, v, R) {
       if (!makesSemen(mn)) {
@@ -16618,13 +16626,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const mine = L2.contracts.filter((x) => x.mn === mn && ["prepared", "offered", "signed", "releasing"].includes(x.status));
       const how = {
         prepared: "ready for staff to offer you",
-        offered: "waitin' on you: read it on your BC+ Contracts page, and sign only if you want it",
-        offeredDeed: "waitin' on you: read it in your Deed (/deed deeds), and sign only if you want it",
+        offered: "waitin' on you in BC+ (its menu \u203A Contracts, then Accept). The farm uses The Farmhand's Deed now: no BC+ any more? Come to the farm with the Deed on and I'll move it there for you",
+        offeredDeed: `waitin' on you: type /deed deeds, read it, and press "Sign it\u2026" if you want it`,
         signed: "signed",
         releasing: "bein' released"
       };
-      if (!mine.length) return "\u{1F4DC} You haven't got a farm contract yet, sugar. A herdmaster or the proprietors offer one in person, and it turns up on your BC+ Contracts page for you to read and sign. Nothin' in it applies till you do. Just ask one of 'em if you'd like one.";
-      return "\u{1F4DC} YOUR FARM CONTRACTS\n" + mine.map((x) => '  \u2022 "' + x.title + '" \xB7 ' + how[x.status === "offered" && x.deed ? "offeredDeed" : x.status] + (x.deed ? " (a Deed)" : "") + (x.status === "signed" && x.until ? " \xB7 " + Math.max(0, Math.round((x.until - Date.now()) / 36e5)) + " h left" : "")).join("\n") + "\n\nStaff can let you out of one any time; just ask.";
+      if (!mine.length) return "\u{1F4DC} You haven't got a farm contract yet, sugar. A herdmaster or the proprietors offer one in person, and it turns up in your Deed (type /deed deeds) for you to read and sign. Nothin' in it applies till you do. No Deed yet? The Companion's \u{1F9E9} Add-ons page installs it. Just ask staff if you'd like one.";
+      return "\u{1F4DC} YOUR FARM CONTRACTS\n" + mine.map((x) => '  \u2022 "' + x.title + '" \xB7 ' + how[x.status === "offered" && x.deed ? "offeredDeed" : x.status] + (x.deed ? " (a Deed)" : "") + (x.status === "signed" && x.until ? " \xB7 " + Math.max(0, Math.round((x.until - Date.now()) / 36e5)) + " h left" : "")).join("\n") + "\n\nStuck, or can't find it? Any of the staff can help. Staff can let you out of one any time too; just ask.";
     }
     function contractLine(x) {
       const left = x.until ? Math.max(0, Math.round((x.until - Date.now()) / 36e5)) + " h left" : x.status === "signed" ? "permanent" : "";
@@ -16964,6 +16972,23 @@ The drones never all make it to the case. %u stays as it is, achin'.
           audit(x.mn, "DEED_MISSING", x.title);
           deedTellFarm(x, "\u{1F4DC} " + plainName(x.mn) + ` is here without their Deed runnin', and they hold the farm's Deed "` + x.title + '".');
         }
+      }
+      if (deedContractsOn()) for (const x of L2.contracts.slice()) {
+        if (x.status !== "offered" || x.deed || x.when || !x.tpl || x.toDeedAt || !charFor(x.mn) || !deedRunsNow(x.mn)) continue;
+        const d = DURATIONS.find((y) => y.min === x.durationMin);
+        if (!d) continue;
+        x.toDeedAt = now;
+        x.status = "moved";
+        const err = offerContract(x.by || CFG.BOT_MEMBER, x.tpl, x.mn, d.key);
+        if (err) {
+          x.status = "offered";
+          saveLedger();
+          warn("BC+ offer to the Deed: " + err);
+          continue;
+        }
+        saveLedger();
+        audit(CFG.BOT_MEMBER, "CONTRACT_TO_DEED", x.mn + " " + x.title);
+        tell(x.mn, '\u{1F4DC} Your farm contract "' + x.title + `" was waitin' for you in BC+. The farm uses The Farmhand's Deed now, so I've moved it there: type /deed deeds to read it, and sign it if you want it.`);
       }
       for (const [k, p] of Object.entries(L2.pleas || {})) {
         const mn = +k;
@@ -18457,7 +18482,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
       enqueue(makeMsg("lead", { X: pt.X, Y: pt.Y, id, why: why || "" }, mn), urgent);
       return true;
     }
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __farmBusy: (m) => farmBusy(m), __lead: (m, pt) => lead(m, pt) });
+    function unlead(mn) {
+      let had = false;
+      if (state.leads) {
+        for (const [id, l] of state.leads) if (l.mn === mn) {
+          state.leads.delete(id);
+          had = true;
+        }
+      }
+      if (had && hasCompanion(mn)) enqueue(makeMsg("leadStop", {}, mn));
+      return had;
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __farmBusy: (m) => farmBusy(m), __lead: (m, pt) => lead(m, pt), __unlead: (m) => unlead(m) });
     function leadAnswer(mn, m) {
       const l = state.leads && state.leads.get(m.id);
       if (!l || l.mn !== mn) return;
@@ -22592,7 +22628,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           if (left <= h * 36e5 && left > 0 && !r.contractWarned[h]) {
             r.contractWarned[h] = now;
             saveLedger();
-            tell(mn, "\u{1F4DC} " + plainName(mn) + ", you've got about " + h + " hours left to sign a farm contract. Without one, I'll have to take you off the books. Ask staff, or ?contract to see what's waitin' for you.");
+            tell(mn, "\u{1F4DC} " + plainName(mn) + ", you've got about " + h + " hours left to sign a farm contract. Without one, I'll have to take you off the books. Say ?contract and I'll show you just where to sign it, or ask staff.");
             notifyStaff("\u{1F4DC} " + plainName(mn) + " (" + mn + ") has about " + h + " hours left to sign a farm contract, or they come off the books.", true);
           }
         }
@@ -24808,7 +24844,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       pillory: (mn) => limitBlocks(mn, "breed") ? "their limits rule it out" : null,
       cups: (mn) => (makesMilk(mn) || hasPart(mn, "udder")) && !limitBlocks(mn, "milk") ? null : "nothin' for the cups to work on",
       vines: (mn) => limitBlocks(mn, "eggs") || limitBlocks(mn, "heat") ? "their limits rule it out" : null,
-      weights: (mn) => !makesSemen(mn) ? "no balls to weigh down" : !seedMilkable(mn) ? "they've said ?milkable seed off" : null,
+      weights: (mn) => !makesSemen(mn) ? "no balls to weigh down" : !seedMilkable(mn) ? catheterShut(mn) ? "their catheter's shut" : "they've said ?milkable seed off" : null,
       trough: (mn) => rec(mn).watersports ? null : "they haven't said ?watersports on",
       wall: (mn) => limitBlocks(mn, "breed") ? "their limits rule it out" : null
     };
@@ -31430,6 +31466,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return false;
       }
     }
+    function echsMilking(mn) {
+      try {
+        return !!(prodOf(mn) || {}).stall;
+      } catch (e) {
+        return false;
+      }
+    }
     function hypnoAway(mn) {
       const a = state.hypnoAway && state.hypnoAway.get(mn);
       return !!(a && a.until > Date.now());
@@ -31453,7 +31496,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const v = echsOf(mn);
       if (v && v.broughtAt && Date.now() - v.broughtAt < 6e4) return;
       if (v) v.broughtAt = Date.now();
-      if (echsHeld(mn) && !echsTied(mn)) {
+      const milking = echsMilking(mn);
+      if (echsHeld(mn) && !echsTied(mn) && !milking) {
         state.hypnoAway = state.hypnoAway || /* @__PURE__ */ new Map();
         if (!state.hypnoAway.has(mn)) state.hypnoAway.set(mn, { from: { X: b.X, Y: b.Y }, until: Date.now() + (CFG.HYPNO_AWAY_MAX_MIN || 45) * 6e4 });
         const to2 = spotBeside(CFG.BOT_MEMBER);
@@ -31465,7 +31509,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
         return;
       }
-      if (echsHeld(mn)) {
+      if (echsHeld(mn) || milking) {
         const to2 = spotBeside(mn);
         if (!to2) return;
         if (!state.echsFrom) state.echsFrom = { X: a.X, Y: a.Y };
@@ -73963,6 +74007,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function droneGone(mn, why, done) {
       const d = dronesNow().get(mn);
       if (!d) return;
+      const held = /* @__PURE__ */ new Set();
+      if (d.job && d.job.t) held.add(Number(d.job.t));
+      if (state.stableOn) {
+        for (const [p, by] of state.stableOn) if (by === mn) held.add(Number(p));
+      }
       droneEndJob(d, true);
       try {
         stableGone(d);
@@ -73986,9 +74035,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       dronesNow().delete(mn);
       droneJobs().delete(mn);
-      if (state.leads) {
-        for (const [id, l] of state.leads) if (l.mn === mn) state.leads.delete(id);
-      }
+      unlead(mn);
+      for (const p of held) if (p && p !== mn) unlead(p);
       const r = rec(mn);
       if (r) {
         const ms = Math.max(0, Date.now() - d.since);
@@ -82199,10 +82247,52 @@ Say ?apply and pick 'luxury guest'.
 
 \u26A0\uFE0F Fair warnin', sugar \u2014 folks book the cabin meanin' to watch, and end up in the barn by Thursday. Happens more than you'd think! \u{1F609}`;
     const GENDERS = ["female", "male", "futa", "femboy", "nonbinary"];
-    const GENDER_WORDS = { enby: "nonbinary", nb: "nonbinary", "non-binary": "nonbinary", "non binary": "nonbinary", nonbinary: "nonbinary", "they": "nonbinary" };
+    const GENDER_WORDS = {
+      enby: "nonbinary",
+      nb: "nonbinary",
+      "non-binary": "nonbinary",
+      "non binary": "nonbinary",
+      nonbinary: "nonbinary",
+      "they": "nonbinary",
+      agender: "nonbinary",
+      genderfluid: "nonbinary",
+      genderqueer: "nonbinary",
+      woman: "female",
+      women: "female",
+      girl: "female",
+      gal: "female",
+      lady: "female",
+      feminine: "female",
+      femme: "female",
+      fem: "female",
+      transfem: "female",
+      she: "female",
+      man: "male",
+      boy: "male",
+      guy: "male",
+      dude: "male",
+      masculine: "male",
+      he: "male",
+      futanari: "futa",
+      dickgirl: "futa",
+      herm: "futa",
+      hermaphrodite: "futa",
+      femboi: "femboy"
+    };
+    const GENDER_SHORT = { f: "female", m: "male", fb: "femboy" };
     const genderWord = (t) => {
       const g = String(t || "").trim().toLowerCase();
-      return GENDER_WORDS[g] || g;
+      if (GENDERS.includes(g)) return g;
+      if (GENDER_WORDS[g]) return GENDER_WORDS[g];
+      const clean = g.replace(/['\u2019]/g, "").replace(/[^a-z/ -]+/g, " ").replace(/\s+/g, " ").trim();
+      if (GENDERS.includes(clean)) return clean;
+      if (GENDER_WORDS[clean]) return GENDER_WORDS[clean];
+      if (GENDER_SHORT[clean]) return GENDER_SHORT[clean];
+      if (/\bnon[ -]?binary\b/.test(clean)) return "nonbinary";
+      const words = clean.split(/[ ,/]+/).map((w) => w.replace(/^-+|-+$/g, ""));
+      for (const w of words) if (GENDERS.includes(w)) return w;
+      for (const w of words) if (GENDER_WORDS[w]) return GENDER_WORDS[w];
+      return g;
     };
     const SHOWN_SPECIES = { kitt: "kitty" };
     const SPECIES_ALIAS = {
@@ -82328,7 +82418,7 @@ Say ?apply and pick 'luxury guest'.
         choices: () => GENDERS,
         check: (t) => {
           const g = genderWord(t);
-          return GENDERS.includes(g) ? { value: g } : { err: "Just one of these, hon: female, male, futa, femboy or nonbinary." };
+          return GENDERS.includes(g) ? { value: g } : { err: "Just one of these, hon: female, male, futa, femboy or nonbinary. (Or say skip, and a farmhand will ask you later.)" };
         }
       },
       {
@@ -82446,7 +82536,7 @@ Chat in the room all you like; I'll only count what you send me direct.`,
       if (s.ch === "beep" && channel !== "beep" && channel !== "companion") return false;
       if (s.ch === "whisper" && channel !== "whisper" && channel !== "bot" && channel !== "companion") return false;
       const raw = String(text).trim().replace(/^[?!.\-\/]/, "");
-      const low = raw.toLowerCase();
+      const low = raw.toLowerCase().replace(/[\s.!?,~]+$/, "");
       if (low === "quit" || low === "cancel") {
         state.sessions.delete(mn);
         appSay(mn, "All torn up, " + plainName(mn) + ". No hard feelin's! Say ?apply any time you change your mind.", s);
@@ -86255,7 +86345,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             break;
           }
           if (cmd === "collect" && makesSemen(t) && !seedMilkable(t)) {
-            R("\u{1F6AB} " + plainName(t) + " has said ?milkable seed off, sugar: their seed isn't for collectin'.");
+            R(catheterShut(t) ? "\u{1F6AB} " + plainName(t) + "'s catheter is shut, sugar: not a drop's gettin' past it till somebody opens it." : "\u{1F6AB} " + plainName(t) + " has said ?milkable seed off, sugar: their seed isn't for collectin'.");
             break;
           }
           const got = cmd === "milk" ? drainMilk(t, amt) : drainSemen(t, amt);

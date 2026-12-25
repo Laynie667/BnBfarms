@@ -250,14 +250,16 @@
   function myContractsText(mn){
     contractsLedger();
     const mine = L.contracts.filter(x => x.mn === mn && ["prepared","offered","signed","releasing"].includes(x.status));
-    const how = { prepared: "ready for staff to offer you", offered: "waitin' on you: read it on your BC+ Contracts page, and sign only if you want it",
-                  offeredDeed: "waitin' on you: read it in your Deed (/deed deeds), and sign only if you want it",
+    // (Dec 25, the suggestion box's #100: "it's hard to find where I could sign contract"; and the farm moved from BC+ to
+    // its own Deed today, so an offer still sittin' in BC+ moves to their Deed once they're here with it: 10b2)
+    const how = { prepared: "ready for staff to offer you", offered: "waitin' on you in BC+ (its menu › Contracts, then Accept). The farm uses The Farmhand's Deed now: no BC+ any more? Come to the farm with the Deed on and I'll move it there for you",
+                  offeredDeed: "waitin' on you: type /deed deeds, read it, and press \"Sign it…\" if you want it",
                   signed: "signed", releasing: "bein' released" };
-    if (!mine.length) return "📜 You haven't got a farm contract yet, sugar. A herdmaster or the proprietors offer one in person, and it turns up on your BC+ Contracts page "+
-      "for you to read and sign. Nothin' in it applies till you do. Just ask one of 'em if you'd like one.";
+    if (!mine.length) return "📜 You haven't got a farm contract yet, sugar. A herdmaster or the proprietors offer one in person, and it turns up in your Deed "+
+      "(type /deed deeds) for you to read and sign. Nothin' in it applies till you do. No Deed yet? The Companion's 🧩 Add-ons page installs it. Just ask staff if you'd like one.";
     return "📜 YOUR FARM CONTRACTS\n"+mine.map(x => "  • \""+x.title+"\" · "+how[x.status === "offered" && x.deed ? "offeredDeed" : x.status]+(x.deed ? " (a Deed)" : "")+
       (x.status === "signed" && x.until ? " · "+Math.max(0, Math.round((x.until - Date.now())/3600000))+" h left" : "")).join("\n")+
-      "\n\nStaff can let you out of one any time; just ask.";
+      "\n\nStuck, or can't find it? Any of the staff can help. Staff can let you out of one any time too; just ask.";
   }
   function contractLine(x){
     const left = x.until ? Math.max(0, Math.round((x.until - Date.now())/3600000))+" h left" : (x.status === "signed" ? "permanent" : "");

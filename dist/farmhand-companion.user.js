@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.119.0
+// @version      0.120.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.119.0";
+  var VERSION = "0.120.0";
 
   // shared/species.js
   var WORDS = {
@@ -34332,14 +34332,529 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
 
-  // extension/src/dronescene.js
+  // extension/src/cues.js
   var W23 = window;
+  var ctx3 = null;
+  function initCues(c) {
+    ctx3 = c;
+    setInterval(sightTick, 4e3);
+    setInterval(feelTick, 6e4);
+    setInterval(heelTick, 500);
+  }
+  var pref = (k) => !ctx3.panel.prefs[k];
+  var cueOff = () => ({
+    face: !pref("noFace") || void 0,
+    sound: !pref("noSound") || void 0,
+    trance: !pref("noTrance") || void 0,
+    lead: !pref("noLead") || void 0,
+    slow: !pref("noSlow") || void 0,
+    stir: ctx3.panel.prefs.stir ? void 0 : true,
+    gear: ctx3.panel.prefs.gear ? void 0 : true,
+    ink: ctx3.panel.prefs.ink ? void 0 : true,
+    strip: ctx3.panel.prefs.strip ? void 0 : true
+  });
+  var mapOn = () => typeof W23.ChatRoomMapViewIsActive === "function" && W23.ChatRoomMapViewIsActive() && W23.Player && W23.Player.MapData && W23.Player.MapData.Pos;
+  var others4 = () => (W23.ChatRoomCharacter || []).filter((c) => c && c.MemberNumber !== (W23.Player && W23.Player.MemberNumber));
+  var lastSight = "";
+  function sightTick() {
+    try {
+      if (W23.CurrentScreen !== "ChatRoom" || !mapOn() || typeof W23.ChatRoomMapViewCharacterIsVisible !== "function") return;
+      const see = others4().filter((c) => W23.ChatRoomMapViewCharacterIsVisible(c)).map((c) => c.MemberNumber).sort();
+      const hear = others4().filter((c) => typeof W23.ChatRoomMapViewCharacterIsHearable === "function" && W23.ChatRoomMapViewCharacterIsHearable(c)).map((c) => c.MemberNumber).sort();
+      const LS2 = W23.Player && W23.Player.LSCG, S5 = LS2 && LS2.SplatterModule;
+      const splat = S5 ? !!(S5.enabled && S5.taker !== false && (!LS2.GlobalModule || LS2.GlobalModule.enabled !== false)) : void 0;
+      const key3 = see.join(",") + "|" + hear.join(",") + "|" + splat;
+      if (key3 === lastSight && Date.now() - (sightTick.at || 0) < 12e4) return;
+      if (Date.now() - (sightTick.at || 0) < 8e3) return;
+      lastSight = key3;
+      sightTick.at = Date.now();
+      ctx3.toBot("sight", splat === void 0 ? { see, hear } : { see, hear, splat });
+    } catch (e) {
+      console.warn("[Farmhand Companion] sight:", e);
+    }
+  }
+  var walk = null;
+  var DIRS = [["North", 0, -1], ["South", 0, 1], ["West", -1, 0], ["East", 1, 0]];
+  function canStep(x, y) {
+    try {
+      return W23.ChatRoomMapViewCanEnterTile(x, y) > 0;
+    } catch (e) {
+      return false;
+    }
+  }
+  function findPath(from, to) {
+    const wide = W23.ChatRoomMapViewWidth || 40, high = W23.ChatRoomMapViewHeight || 40, key3 = (x, y) => x + "," + y;
+    const goal = (x, y) => Math.max(Math.abs(x - to.X), Math.abs(y - to.Y)) <= (canStep(to.X, to.Y) ? 0 : 1);
+    const prev = /* @__PURE__ */ new Map([[key3(from.X, from.Y), null]]), q2 = [[from.X, from.Y]];
+    while (q2.length) {
+      const [x, y] = q2.shift();
+      if (goal(x, y)) {
+        const path = [];
+        let k = key3(x, y);
+        while (prev.get(k)) {
+          const [px, py, d] = prev.get(k);
+          path.unshift(d);
+          k = key3(px, py);
+        }
+        return path;
+      }
+      if (prev.size > 4e3) break;
+      for (const [d, dx, dy] of DIRS) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= wide || ny >= high || prev.has(key3(nx, ny)) || !canStep(nx, ny)) continue;
+        prev.set(key3(nx, ny), [x, y, d]);
+        q2.push([nx, ny]);
+      }
+    }
+    return null;
+  }
+  function leadStop() {
+    if (walk && !walk.heel) walk = null;
+  }
+  function lead(m) {
+    const no = () => {
+      if (walk && !walk.heel) walk = null;
+      ctx3.toBot("leadNo", { id: m.id });
+    };
+    if (!pref("noLead") || !mapOn() || typeof W23.ChatRoomMapViewMove !== "function") return no();
+    const from = W23.Player.MapData.Pos, to = { X: m.X, Y: m.Y };
+    const path = findPath(from, to);
+    if (!path) return no();
+    if (!path.length) {
+      ctx3.toBot("leadOk", { id: m.id });
+      return;
+    }
+    if (!(ctx3.quiet && ctx3.quiet())) ctx3.local("You're led " + (m.why ? m.why : "along") + "\u2026", "#c9a35b", true);
+    startWalk({ id: m.id, to, path, i: 0, last: { X: from.X, Y: from.Y }, stuck: Date.now(), retried: false });
+  }
+  var stepping = false;
+  function startWalk(w) {
+    walk = w;
+    if (!stepping) {
+      stepping = true;
+      stepWalk();
+    }
+  }
+  function stepWalk() {
+    const w = walk, p = W23.Player && W23.Player.MapData && W23.Player.MapData.Pos;
+    const end2 = (ok2) => {
+      if (walk === w) walk = null;
+      stepping = false;
+      if (w && !w.heel) ctx3.toBot(ok2 ? "leadOk" : "leadNo", { id: w.id });
+    };
+    if (!w) {
+      stepping = false;
+      return;
+    }
+    if (!p) {
+      walk = null;
+      stepping = false;
+      return;
+    }
+    if (p.X !== w.last.X || p.Y !== w.last.Y) {
+      w.last = { X: p.X, Y: p.Y };
+      w.stuck = Date.now();
+      w.i++;
+    }
+    if (w.i >= w.path.length || Math.max(Math.abs(p.X - w.to.X), Math.abs(p.Y - w.to.Y)) <= 0) return end2(true);
+    if (Date.now() - w.stuck > 3e3) {
+      if (w.retried) return end2(false);
+      const path = findPath(p, w.to);
+      if (!path) return end2(false);
+      Object.assign(w, { path, i: 0, stuck: Date.now(), retried: true });
+    }
+    pumpHidden();
+    if (W23.ChatRoomMapViewMovement == null) {
+      try {
+        W23.ChatRoomMapViewMove(w.path[w.i]);
+      } catch (e) {
+      }
+    }
+    wLater(stepWalk, 150);
+  }
+  var heel = null;
+  function reinsState(r) {
+    const on3 = r && Number(r.mn) && !r.hold && Number(r.until || 0) > Date.now();
+    if (!on3) {
+      if (heel && !(r && r.hold)) ctx3.local("\u{1F434} The reins come off.", "#c9a35b", true);
+      heel = r && r.hold && heel ? Object.assign(heel, { hold: true }) : null;
+      if (walk && walk.heel) walk = null;
+      return;
+    }
+    if (!heel || heel.mn !== Number(r.mn)) ctx3.local("\u{1F434} You're on " + String(r.name || "somebody") + "'s reins: you'll follow a step behind them till they let go. Your safeword frees you.", "#c9a35b", true);
+    if (!heel || heel.mn !== Number(r.mn)) heel = { mn: Number(r.mn), trail: [] };
+    heel.hold = false;
+    heel.until = Number(r.until);
+  }
+  function heelTick() {
+    try {
+      if (!heel || heel.hold || W23.CurrentScreen !== "ChatRoom" || !mapOn() || !pref("noLead") || typeof W23.ChatRoomMapViewMove !== "function") return;
+      if (heel.until && heel.until < Date.now()) {
+        heel = null;
+        return;
+      }
+      const C2 = others4().find((c) => c.MemberNumber === heel.mn), lp = C2 && C2.MapData && C2.MapData.Pos;
+      if (!lp || lp.X < 0) return;
+      const t = heel.trail, last3 = t[t.length - 1];
+      if (!last3 || last3.X !== lp.X || last3.Y !== lp.Y) {
+        t.push({ X: lp.X, Y: lp.Y });
+        if (t.length > 4) t.shift();
+      }
+      const me7 = W23.Player.MapData.Pos;
+      if (Math.max(Math.abs(me7.X - lp.X), Math.abs(me7.Y - lp.Y)) <= 1) {
+        if (walk && walk.heel) walk = null;
+        return;
+      }
+      if (walk && !walk.heel) return;
+      const from = t.length > 1 ? t[t.length - 2] : me7, dx = Math.sign(from.X - lp.X), dy = Math.sign(from.Y - lp.Y);
+      const to = (dx || dy) && canStep(lp.X + dx, lp.Y + dy) ? { X: lp.X + dx, Y: lp.Y + dy } : { X: lp.X, Y: lp.Y };
+      if (walk && walk.heel && walk.to.X === to.X && walk.to.Y === to.Y) return;
+      const path = findPath(me7, to);
+      if (!path || !path.length) return;
+      startWalk({ id: 0, heel: true, to, path, i: 0, last: { X: me7.X, Y: me7.Y }, stuck: Date.now(), retried: false });
+    } catch (e) {
+      console.warn("[Farmhand Companion] reins:", e);
+    }
+  }
+  var FACES = {
+    milkdrunk: { Eyes: "Dazed", Blush: "Medium", Mouth: "HalfOpen" },
+    heat: { Eyes: "Horny", Blush: "High", Mouth: "LipBite" },
+    trance: { Eyes: "Daydream", Blush: "Low", Mouth: "HalfOpen" },
+    afterglow: { Eyes: "Dazed", Blush: "VeryHigh", Mouth: "Open" },
+    bred: { Eyes: "Lewd", Blush: "High", Mouth: "Moan" },
+    milked: { Eyes: "Closed", Blush: "Medium", Mouth: "HalfOpen" },
+    edged: { Eyes: "Horny", Blush: "VeryHigh", Mouth: "Pained" },
+    clear: { Eyes: null, Blush: null, Mouth: null }
+  };
+  function face(m) {
+    const f = FACES[m.mood];
+    if (!f || !pref("noFace") || typeof W23.CharacterSetFacialExpression !== "function" || !W23.Player) return;
+    const secs = m.mood === "clear" ? null : Math.max(5, Math.min(1800, Number(m.secs) || 30));
+    for (const [g, e] of Object.entries(f)) {
+      try {
+        W23.CharacterSetFacialExpression(W23.Player, g, e, secs);
+        if (g === "Eyes") W23.CharacterSetFacialExpression(W23.Player, "Eyes2", e, secs);
+      } catch (e2) {
+      }
+    }
+  }
+  var SOUNDS = {
+    pump: "SciFiPump",
+    machine: "Sybian",
+    bell: "BellMedium",
+    cowbell: "BellSmall",
+    stall: "HydraulicLock",
+    gate: "CageOpen",
+    latch: "HydraulicLock",
+    unlatch: "HydraulicUnlock",
+    clip: "MetalClip",
+    hiss: "Deflation",
+    rope: "RopeShort1",
+    ropelong: "RopeLong1",
+    rip: "ClothSlip",
+    clamp: "MetalShut",
+    inflate: "Inflation",
+    chainlong: "ChainLong",
+    softgate: "SofterCageClose",
+    latex: "BalloonStretch",
+    rubber: "BalloonRubbing",
+    wood: "WoodenCuffs",
+    straw: "SoftFurniture",
+    biglock: "LockLarge",
+    unlock: "UnlockSmall",
+    buzz: "VibrationTone4ShortLoop",
+    zap: "Shocks",
+    creak: "LeatherCreak",
+    paddle: "BrushSpank1",
+    crop: "SmackCrop1",
+    scifi: "SciFiEffect",
+    beeps: "SciFiBeeps1",
+    squeak: "SqueakToy",
+    cuffs: "CuffsMetal",
+    // (the stall latchin' on used to be a cage door slammin': jarring, said Laynie, Oct 12)
+    bowl: "PlaceBowl",
+    wet: "Slime",
+    chain: "ChainShort",
+    lock: "LockSmall",
+    vibe: "VibratorShort",
+    spank: "SpankSkin1"
+  };
+  var QUIET = { stall: 0.35, latch: 0.35, unlatch: 0.35, pump: 0.4, machine: 0.4, inflate: 0.4, hiss: 0.4, buzz: 0.3, zap: 0.35, clamp: 0.45, softgate: 0.4 };
+  function sound2(m) {
+    const f = SOUNDS[m.name];
+    if (!f || !pref("noSound") || typeof W23.AudioPlayInstantSound !== "function") return;
+    const vol = W23.Player && W23.Player.AudioSettings && W23.Player.AudioSettings.Volume || 0;
+    try {
+      W23.AudioPlayInstantSound("Audio/" + f + ".mp3", vol * (QUIET[m.name] || 0.6));
+    } catch (e) {
+    }
+  }
+  function trance(m) {
+    let el2 = W23.document.getElementById("fhc-trance");
+    const lvl = pref("noTrance") ? Math.max(0, Math.min(3, Number(m.level) || 0)) : 0;
+    if (!lvl) {
+      if (el2) el2.remove();
+      return;
+    }
+    if (!el2) {
+      el2 = W23.document.createElement("div");
+      el2.id = "fhc-trance";
+      el2.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9998;transition:opacity 4s;opacity:0;animation:fhcTrance 6s ease-in-out infinite";
+      if (!W23.document.getElementById("fhc-trance-css")) {
+        const s = W23.document.createElement("style");
+        s.id = "fhc-trance-css";
+        s.textContent = "@keyframes fhcTrance{0%,100%{filter:brightness(1)}50%{filter:brightness(0.85)}}";
+        W23.document.head.appendChild(s);
+      }
+      W23.document.body.appendChild(el2);
+    }
+    const edge = [0, 0.25, 0.45, 0.65][lvl], inner = [0, 55, 42, 30][lvl];
+    el2.style.background = "radial-gradient(ellipse at center, transparent " + inner + "%, rgba(70,20,90," + edge + ") 100%)";
+    (W23.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => {
+      el2.style.opacity = "1";
+    });
+  }
+  var FEEL = {
+    plug: [
+      "The plug shifts inside you every time you move, a full, stubborn pressure you can't ignore.",
+      "You sit down carefully. The plug reminds you exactly where it is.",
+      "Every step nudges the plug a little deeper, and your breath catches each time.",
+      "The plug sits snug and heavy, stretching you just enough that you never forget it.",
+      "You clench around the plug without meaning to, and feel your face go warm."
+    ],
+    chaste: [
+      "Your chastity aches. You're throbbing against it and it doesn't give an inch.",
+      "You strain against the cage and it holds you exactly where it wants you.",
+      "A hot pulse of want hits the steel and goes nowhere. It never goes anywhere.",
+      "You shift your hips, hoping for friction. The chastity makes sure there isn't any."
+    ],
+    udders: [
+      "Your udders are tight and heavy, prickling with milk. Any squeeze at all would make them leak.",
+      "Your breasts ache with milk, swollen and warm. You're overdue for the stall.",
+      "A bead of milk slips free and runs down. You're so full it's starting to leak on its own.",
+      "Every movement makes your heavy breasts sway, and every sway reminds you how full they are.",
+      "Your nipples tingle and stiffen, begging for the cups."
+    ],
+    sloshing: [
+      "Everything they put in you sloshes when you shift your weight. You can feel how full you are.",
+      "You're warm and heavy inside, full of what the farm gave you.",
+      "A little trickles out when you move, and you squeeze your thighs together to keep the rest.",
+      "Your belly feels round and full. You put a hand on it without thinking.",
+      "You can still feel every load inside you, sitting warm and heavy."
+    ],
+    heat: [
+      "Heat rolls through you in slow waves. Every brush of fabric is almost too much.",
+      "You're in heat, and the whole farm smells like an invitation.",
+      "Your skin is flushed and sensitive, and you can't stop thinking about being bred.",
+      "You catch yourself rubbing against things. The heat isn't letting up.",
+      "A slow, aching need settles low in your belly and stays there."
+    ],
+    preg: [
+      "Something shifts low in your belly, slow and heavy. The litter is settling in.",
+      "A tiny kick, then another. Somebody in there is awake.",
+      "Your belly feels heavier today. You rest a hand on the curve of it.",
+      "A flutter low inside you, soft as a moth, then gone.",
+      "You catch yourself craving something salty, and something sweet, and then both at once.",
+      "Your back aches pleasantly under the weight you're carrying.",
+      "The little ones roll over inside you, and your whole belly shifts with them.",
+      "You feel round and full and very, very bred.",
+      "A firm little push against your palm, right where your hand was resting."
+    ],
+    drool: [
+      "Drool gathers around the gag and slips down your chin. You can't stop it.",
+      "Your jaw aches around the gag, and a string of drool finally gives way.",
+      "You try to swallow around the gag. It doesn't help. Your chin is wet again.",
+      "The gag fills your mouth, and every breath reminds you you can't say a word."
+    ],
+    edge: [
+      "You're right on the edge and everyone around you can probably tell.",
+      "One more touch, anywhere at all, and you'd tip right over.",
+      "Your breath is coming fast and shallow. You're so close it hurts.",
+      "You squirm in place, aching, hovering right at the brink.",
+      "Every little sensation is too much. You're balanced on a knife's edge."
+    ],
+    milked: [
+      "Your breasts feel light and tender after the milking, nipples still a little puffy.",
+      "There's a pleasant, empty ache in your chest where all that milk used to be.",
+      "Your nipples are still sensitive from the cups. Even your clothes feel like too much."
+    ]
+  };
+  var recentFeel = [];
+  function feelTick() {
+    try {
+      if (!pref("noFeelings") || W23.CurrentScreen !== "ChatRoom" || !W23.Player || !ctx3.panel.s || !ctx3.panel.s.onBooks) return;
+      if (Date.now() < (feelTick.next || 0)) return;
+      feelTick.next = Date.now() + (7 + Math.random() * 6) * 6e4;
+      const s = ctx3.panel.s, items = (W23.Player.Appearance || []).filter((x) => x && x.Asset && x.Asset.Group);
+      const grp = (g) => items.find((x) => x.Asset.Group.Name === g);
+      const eff2 = (x) => [].concat(x.Property && x.Property.Effect || [], x.Asset.Effect || []);
+      const arousal = W23.Player.ArousalSettings && W23.Player.ArousalSettings.Progress || 0;
+      const kinds = [];
+      if (grp("ItemButt")) kinds.push("plug");
+      if (items.some((x) => eff2(x).includes("Chaste")) && arousal > 40) kinds.push("chaste");
+      if (s.milk && s.milk.cap && s.milk.ml / s.milk.cap > 0.8) kinds.push("udders");
+      if (s.milk && s.milk.cap && s.milk.lastAt && Date.now() - s.milk.lastAt < 30 * 6e4 && s.milk.ml / s.milk.cap < 0.35) kinds.push("milked");
+      if (s.holding && s.holding.cap && s.holding.ml / s.holding.cap > 0.6) kinds.push("sloshing");
+      if (s.heatUntil && s.heatUntil > Date.now()) kinds.push("heat");
+      if (s.preg) kinds.push("preg");
+      if (grp("ItemMouth") && items.some((x) => ["ItemMouth", "ItemMouth2", "ItemMouth3"].includes(x.Asset.Group.Name) && eff2(x).includes("BlockMouth"))) kinds.push("drool");
+      if (arousal > 85) kinds.push("edge");
+      const pool = [].concat(...kinds.map((k) => FEEL[k])).filter((l) => !recentFeel.includes(l));
+      if (!pool.length) return;
+      const line3 = pool[Math.floor(Math.random() * pool.length)];
+      recentFeel.push(line3);
+      while (recentFeel.length > 8) recentFeel.shift();
+      ctx3.local(line3, "#b58ad9", true);
+    } catch (e) {
+      console.warn("[Farmhand Companion] feelings:", e);
+    }
+  }
+  var mapWidth = () => Number(W23.ChatRoomMapViewSplitPosition) || 1e3;
+  var mapCentred = () => (Number((/R(\d+)/.exec(String(W23.GameVersion || "")) || [])[1]) || 0) >= 135;
+  function drawMarkers() {
+    try {
+      const s = ctx3.panel.s;
+      if (!s || !s.staff || !Array.isArray(s.herd) || !pref("noMarkers") || !mapOn() || typeof W23.DrawText !== "function") return;
+      const R2 = W23.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R2 * 2 + 1), me7 = W23.Player.MapData.Pos;
+      const MW = mapWidth(), left2 = mapCentred() ? (MW - tile) / 2 : R2 * tile;
+      for (const x of s.herd) {
+        const C2 = (W23.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
+        if (!C2 || !C2.MapData || !C2.MapData.Pos || !W23.ChatRoomMapViewCharacterIsVisible(C2)) continue;
+        const tags = [];
+        if (x.milk !== null && x.milk >= 75) tags.push(["M", "#7fa8c9"]);
+        if (x.heat) tags.push(["H", "#d9534f"]);
+        if (x.preg) tags.push(["B", "#8fbf6a"]);
+        if (x.denied) tags.push(["X", "#c9a35b"]);
+        if (x.pull != null && x.pull >= 60) tags.push(["T", "#b58ad9"]);
+        if (!tags.length) continue;
+        const sx = (C2.MapData.Pos.X - me7.X) * tile + left2, sy = (C2.MapData.Pos.Y - me7.Y) * tile + R2 * tile;
+        if (sx < 0 || sy < 0 || sx > MW || sy > 1e3) continue;
+        tags.forEach(([t, col], i) => W23.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
+      }
+    } catch (e) {
+    }
+  }
+  var stirOn = () => !!ctx3.panel.prefs.stir;
+  var deniedNow = () => {
+    const s = ctx3.panel.s;
+    return !!(s && s.deniedUntil && s.deniedUntil > Date.now());
+  };
+  function slowFactor() {
+    const s = ctx3 && ctx3.panel && ctx3.panel.s;
+    if (!s || !pref("noSlow") || !(s.slow > 1)) return 1;
+    return Math.max(1, Math.min(3, Number(s.slow) || 1));
+  }
+  function arouse(m) {
+    try {
+      if (!stirOn() || !W23.Player || !W23.Player.ArousalSettings || typeof W23.ActivitySetArousal !== "function") return;
+      if (W23.Player.ArousalSettings.Active === "Inactive" || W23.Player.ArousalSettings.Active === "NoMeter") return;
+      const cur = Number(W23.Player.ArousalSettings.Progress) || 0, cap2 = Math.max(0, Math.min(deniedNow() ? 94 : 100, Number(m.cap) || 100));
+      const next = Math.max(0, Math.min(cap2, cur + (Number(m.add) || 0)));
+      if (next > cur || m.add < 0) W23.ActivitySetArousal(W23.Player, next);
+    } catch (e) {
+      console.warn("[Farmhand Companion] arouse:", e);
+    }
+  }
+  var VIBE_MODE = ["Low", "Medium", "High", "Maximum"];
+  var vibeWas = null;
+  var vibeTimer = null;
+  var vibeToys = () => (W23.Player && Array.isArray(W23.Player.Appearance) ? W23.Player.Appearance : []).filter((it) => it && it.Asset && it.Asset.Group && it.Property && typeof it.Property.Intensity === "number" && !(it.Property.LockedBy && typeof W23.DialogCanUnlock === "function" && !W23.DialogCanUnlock(W23.Player, it)));
+  function vibePush(toys) {
+    if (typeof W23.CharacterRefresh === "function") W23.CharacterRefresh(W23.Player, false);
+    if (typeof W23.ChatRoomCharacterItemUpdate === "function") toys.forEach((it) => W23.ChatRoomCharacterItemUpdate(W23.Player, it.Asset.Group.Name));
+    else if (typeof W23.ChatRoomCharacterUpdate === "function") W23.ChatRoomCharacterUpdate(W23.Player);
+  }
+  function vibeSet(it, level2, mode) {
+    it.Property.Intensity = level2;
+    it.Property.Mode = mode || (level2 < 0 ? "Off" : VIBE_MODE[level2]);
+    const eff2 = new Set(Array.isArray(it.Property.Effect) ? it.Property.Effect : []);
+    if (level2 < 0) eff2.delete("Vibrating");
+    else eff2.add("Vibrating");
+    it.Property.Effect = Array.from(eff2);
+  }
+  function vibeRestore() {
+    clearTimeout(vibeTimer);
+    vibeTimer = null;
+    const was2 = vibeWas;
+    vibeWas = null;
+    if (!was2) return;
+    try {
+      const toys = vibeToys().filter((it) => was2[it.Asset.Group.Name + "/" + it.Asset.Name]);
+      toys.forEach((it) => {
+        const w = was2[it.Asset.Group.Name + "/" + it.Asset.Name];
+        vibeSet(it, w.level, w.mode);
+      });
+      if (toys.length) vibePush(toys);
+    } catch (e) {
+      console.warn("[Farmhand Companion] toys back:", e);
+    }
+  }
+  function vibe(m) {
+    try {
+      if (m.level == null) return vibeRestore();
+      if (!stirOn()) return;
+      const toys = vibeToys();
+      if (!toys.length) return;
+      if (!vibeWas) {
+        vibeWas = {};
+        toys.forEach((it) => {
+          vibeWas[it.Asset.Group.Name + "/" + it.Asset.Name] = { level: it.Property.Intensity, mode: it.Property.Mode };
+        });
+      }
+      const level2 = Math.max(-1, Math.min(3, Math.round(Number(m.level)) || 0));
+      const change = toys.filter((it) => it.Property.Intensity !== level2);
+      change.forEach((it) => vibeSet(it, level2));
+      if (change.length) vibePush(change);
+      clearTimeout(vibeTimer);
+      const hold = Number(m.until) - Date.now();
+      vibeTimer = setTimeout(vibeRestore, hold > 0 ? Math.min(hold, 36e5) : 12e4);
+    } catch (e) {
+      console.warn("[Farmhand Companion] toys:", e);
+    }
+  }
+  function initBody(mod3) {
+    try {
+      mod3.hookFunction("ChatRoomMapViewCanEnterTile", 0, (args, next) => {
+        const t = next(args);
+        try {
+          const f = slowFactor();
+          return t > 0 && f > 1 && !(typeof W23.ChatRoomMapViewHasSuperPowers === "function" && W23.ChatRoomMapViewHasSuperPowers()) ? t * f : t;
+        } catch (e) {
+          return t;
+        }
+      });
+    } catch (e) {
+      console.warn("[Farmhand Companion] slowed walkin' unavailable:", e);
+    }
+    try {
+      mod3.hookFunction("ActivityOrgasmPrepare", 0, (args, next) => {
+        try {
+          const C2 = args[0];
+          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && stirOn() && deniedNow()) {
+            C2.ArousalSettings.Progress = 94;
+            if (Date.now() - (initBody.told || 0) > 6e4) {
+              initBody.told = Date.now();
+              ctx3.local("Right at the edge, and the farm won't let you over it. Not yet, sugar.", "#c9a35b", true);
+            }
+            return;
+          }
+        } catch (e) {
+        }
+        return next(args);
+      });
+    } catch (e) {
+      console.warn("[Farmhand Companion] denial unavailable:", e);
+    }
+  }
+
+  // extension/src/dronescene.js
+  var W24 = window;
   var STANDBY_MS = 5e3;
   var PEEK_MS = 2e4;
   var VH = 1e3;
   var HUD = "Bahnschrift, 'Segoe UI', sans-serif";
   var MONO = "Consolas, 'Cascadia Mono', monospace";
-  var ctx3 = null;
+  var ctx4 = null;
   var S4 = {
     el: null,
     bg: null,
@@ -34419,28 +34934,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return !!word2 && new RegExp("\\b" + word2 + "[\\s#-]*0*" + n + "\\b", "i").test(t);
   }
   function initScene(c) {
-    ctx3 = c;
+    ctx4 = c;
   }
   var st = () => {
     try {
-      return ctx3 && ctx3.get ? ctx3.get() : null;
+      return ctx4 && ctx4.get ? ctx4.get() : null;
     } catch (e) {
       return null;
     }
   };
   var farmS = () => {
     try {
-      return ctx3 && ctx3.s && ctx3.s() || {};
+      return ctx4 && ctx4.s && ctx4.s() || {};
     } catch (e) {
       return {};
     }
   };
-  var dialogOpen = () => W23.CurrentCharacter != null;
-  var visorOn = () => !!(W23.document && W23.document.getElementById("fhc-visor"));
-  var offRoomNow = () => !!(W23.CurrentScreen && W23.CurrentScreen !== "ChatRoom");
+  var dialogOpen = () => W24.CurrentCharacter != null;
+  var visorOn = () => !!(W24.document && W24.document.getElementById("fhc-visor"));
+  var offRoomNow = () => !!(W24.CurrentScreen && W24.CurrentScreen !== "ChatRoom");
   function sceneSync() {
     const x = st();
-    const want = !!(x && x.screen !== false && W23.document && W23.document.body);
+    const want = !!(x && x.screen !== false && W24.document && W24.document.body);
     if (!want) {
       sceneOff();
       return;
@@ -34462,7 +34977,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function sceneOff() {
     if (S4.raf) {
       try {
-        (W23.cancelAnimationFrame || clearTimeout)(S4.raf);
+        (W24.cancelAnimationFrame || clearTimeout)(S4.raf);
       } catch (e) {
       }
       S4.raf = 0;
@@ -34492,7 +35007,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var sceneNow = () => ({ on: !!S4.el, shown: S4.shown, kind: S4.kind, standby: Date.now() < S4.standbyUntil, by: S4.standbyBy, peek: Date.now() < S4.peekUntil });
   function css3() {
-    const d = W23.document;
+    const d = W24.document;
     if (d.getElementById("fhc-drone-scene-css")) return;
     const s = d.createElement("style");
     s.id = "fhc-drone-scene-css";
@@ -34500,7 +35015,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     d.head.appendChild(s);
   }
   function build2() {
-    const d = W23.document;
+    const d = W24.document;
     if (!d || !d.body) return;
     css3();
     const el2 = d.createElement("div");
@@ -34548,16 +35063,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (v) v.style.background = "radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 30%," + rgba(mix(T3.latex, "#000000", 0.6), 0.9) + " 100%)";
   }
   function place2() {
-    const d = W23.document, c = d.getElementById("MainCanvas");
+    const d = W24.document, c = d.getElementById("MainCanvas");
     if (!c || !S4.el) return;
     let split = 1e3;
     try {
-      if (typeof W23.ChatRoomMapViewIsActive === "function" && W23.ChatRoomMapViewIsActive() && Number(W23.ChatRoomMapViewSplitPosition) > 0) split = Math.max(500, Math.min(2e3, Number(W23.ChatRoomMapViewSplitPosition)));
+      if (typeof W24.ChatRoomMapViewIsActive === "function" && W24.ChatRoomMapViewIsActive() && Number(W24.ChatRoomMapViewSplitPosition) > 0) split = Math.max(500, Math.min(2e3, Number(W24.ChatRoomMapViewSplitPosition)));
     } catch (e) {
     }
     const r = c.getBoundingClientRect(), w = r.width * split / 2e3;
     Object.assign(S4.el.style, { left: r.left + "px", top: r.top + "px", width: w + "px", height: r.height + "px" });
-    const dpr = Math.min(2, W23.devicePixelRatio || 1), cw = Math.max(50, Math.round(w * dpr)), ch = Math.max(50, Math.round(r.height * dpr));
+    const dpr = Math.min(2, W24.devicePixelRatio || 1), cw = Math.max(50, Math.round(w * dpr)), ch = Math.max(50, Math.round(r.height * dpr));
     for (const cv of [S4.bg, S4.body, S4.fx, S4.hud]) if (cv && (cv.width !== cw || cv.height !== ch)) {
       cv.width = cw;
       cv.height = ch;
@@ -34586,7 +35101,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   };
   var mk2 = (w, h2) => {
-    const c = W23.document.createElement("canvas");
+    const c = W24.document.createElement("canvas");
     c.width = Math.max(1, Math.round(w));
     c.height = Math.max(1, Math.round(h2));
     return c;
@@ -34601,7 +35116,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       S4.raf = frame3();
     };
-    return S4.raf = typeof W23.requestAnimationFrame === "function" ? W23.requestAnimationFrame(go) : setTimeout(go, 40);
+    return S4.raf = typeof W24.requestAnimationFrame === "function" ? W24.requestAnimationFrame(go) : setTimeout(go, 40);
   }
   function draw3(now2) {
     if (!S4.shown || now2 - S4.lastF < 40) return;
@@ -34903,7 +35418,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!g) return;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, S4.body.width, S4.body.height);
-    const P8 = W23.Player, src = P8 && P8.Canvas;
+    const P8 = W24.Player, src = P8 && P8.Canvas;
     if (!src || !src.width || !src.height) return;
     const T3 = DRONE_TYPES[x.type] || DRONE_TYPES.labour, s = S4.s, CX = S4.v / 2, R2 = bodyRect2(src), nug = x.type === "nugget";
     const hh = VH * (nug ? 0.7 : 0.87), bottom = VH * (nug ? 0.842 : 0.985), ww = hh * R2.sw / R2.sh, bx = CX - ww / 2, by = bottom - hh, k = hh / R2.sh;
@@ -34934,7 +35449,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return out;
   }
   function drawMates(g, x) {
-    const room = W23.ChatRoomCharacter || [];
+    const room = W24.ChatRoomCharacter || [];
     const list2 = (x.mates || []).map((m) => Object.assign({ C: room.find((c) => c && c.MemberNumber === m.mn) }, m)).filter((m) => m.C && m.C.Canvas && m.C.Canvas.width);
     const slots = mateSlots(list2.length, S4.v), hits = [];
     list2.slice(0, slots.length).forEach((m, i) => {
@@ -34965,17 +35480,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!S4.el) return;
     let box3 = S4.el.querySelector(".mates");
     if (!box3) {
-      box3 = W23.document.createElement("div");
+      box3 = W24.document.createElement("div");
       box3.className = "mates";
       S4.el.insertBefore(box3, S4.el.querySelector(".peek"));
     }
-    const k = S4.s / Math.min(2, W23.devicePixelRatio || 1);
+    const k = S4.s / Math.min(2, W24.devicePixelRatio || 1);
     const key3 = hits.map((h2) => h2.mn + "@" + Math.round(h2.x * k) + "," + Math.round(h2.y * k) + "," + Math.round(h2.w * k) + (h2.sync ? "s" : "")).join("|");
     if (key3 === S4.mateKey) return;
     S4.mateKey = key3;
     box3.textContent = "";
     for (const h2 of hits) {
-      const b = W23.document.createElement("button");
+      const b = W24.document.createElement("button");
       b.type = "button";
       b.dataset.mn = String(h2.mn);
       b.title = h2.label + (h2.name ? " \xB7 " + h2.name : "") + ". Click to see them, like anybody in the room.";
@@ -34985,8 +35500,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         openMate(h2.mn);
       });
       box3.appendChild(b);
-      if (h2.sync && ctx3 && ctx3.send) {
-        const s = W23.document.createElement("button");
+      if (h2.sync && ctx4 && ctx4.send) {
+        const s = W24.document.createElement("button");
         s.type = "button";
         s.className = "sync";
         s.textContent = "\u21C4";
@@ -34996,7 +35511,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         s.addEventListener("click", (e) => {
           e.stopPropagation();
           try {
-            ctx3.send("drone sync " + h2.unit);
+            ctx4.send("drone sync " + h2.unit);
           } catch (err) {
           }
         });
@@ -35005,11 +35520,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function openMate(mn) {
-    const C2 = (W23.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
+    const C2 = (W24.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
     if (!C2) return;
     try {
-      if (typeof W23.ChatRoomFocusCharacter === "function") W23.ChatRoomFocusCharacter(C2);
-      else if (typeof W23.CharacterSetCurrent === "function") W23.CharacterSetCurrent(C2);
+      if (typeof W24.ChatRoomFocusCharacter === "function") W24.ChatRoomFocusCharacter(C2);
+      else if (typeof W24.CharacterSetCurrent === "function") W24.CharacterSetCurrent(C2);
     } catch (e) {
       console.warn("[Farmhand Companion] drone screen, openin' a drone:", e);
     }
@@ -35327,523 +35842,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     g.restore();
   }
-  if (typeof W23 !== "undefined" && W23.__FARMHAND_TEST__) W23.__droneScene = { S: S4, sceneSync, sceneOff, sceneStandby, sceneNow, sceneWords, compliance, scenePanel, calledFor, userWord, mateSlots, draw: (t) => {
+  if (typeof W24 !== "undefined" && W24.__FARMHAND_TEST__) W24.__droneScene = { S: S4, sceneSync, sceneOff, sceneStandby, sceneNow, sceneWords, compliance, scenePanel, calledFor, userWord, mateSlots, draw: (t) => {
     S4.shown = true;
     S4.lastF = S4.lastB = S4.lastH = 0;
     draw3(t || 1e6);
   } };
-
-  // extension/src/cues.js
-  var W24 = window;
-  var ctx4 = null;
-  function initCues(c) {
-    ctx4 = c;
-    setInterval(sightTick, 4e3);
-    setInterval(feelTick, 6e4);
-    setInterval(heelTick, 500);
-  }
-  var pref = (k) => !ctx4.panel.prefs[k];
-  var cueOff = () => ({
-    face: !pref("noFace") || void 0,
-    sound: !pref("noSound") || void 0,
-    trance: !pref("noTrance") || void 0,
-    lead: !pref("noLead") || void 0,
-    slow: !pref("noSlow") || void 0,
-    stir: ctx4.panel.prefs.stir ? void 0 : true,
-    gear: ctx4.panel.prefs.gear ? void 0 : true,
-    ink: ctx4.panel.prefs.ink ? void 0 : true,
-    strip: ctx4.panel.prefs.strip ? void 0 : true
-  });
-  var mapOn = () => typeof W24.ChatRoomMapViewIsActive === "function" && W24.ChatRoomMapViewIsActive() && W24.Player && W24.Player.MapData && W24.Player.MapData.Pos;
-  var others4 = () => (W24.ChatRoomCharacter || []).filter((c) => c && c.MemberNumber !== (W24.Player && W24.Player.MemberNumber));
-  var lastSight = "";
-  function sightTick() {
-    try {
-      if (W24.CurrentScreen !== "ChatRoom" || !mapOn() || typeof W24.ChatRoomMapViewCharacterIsVisible !== "function") return;
-      const see = others4().filter((c) => W24.ChatRoomMapViewCharacterIsVisible(c)).map((c) => c.MemberNumber).sort();
-      const hear = others4().filter((c) => typeof W24.ChatRoomMapViewCharacterIsHearable === "function" && W24.ChatRoomMapViewCharacterIsHearable(c)).map((c) => c.MemberNumber).sort();
-      const LS2 = W24.Player && W24.Player.LSCG, S5 = LS2 && LS2.SplatterModule;
-      const splat = S5 ? !!(S5.enabled && S5.taker !== false && (!LS2.GlobalModule || LS2.GlobalModule.enabled !== false)) : void 0;
-      const key3 = see.join(",") + "|" + hear.join(",") + "|" + splat;
-      if (key3 === lastSight && Date.now() - (sightTick.at || 0) < 12e4) return;
-      if (Date.now() - (sightTick.at || 0) < 8e3) return;
-      lastSight = key3;
-      sightTick.at = Date.now();
-      ctx4.toBot("sight", splat === void 0 ? { see, hear } : { see, hear, splat });
-    } catch (e) {
-      console.warn("[Farmhand Companion] sight:", e);
-    }
-  }
-  var walk = null;
-  var DIRS = [["North", 0, -1], ["South", 0, 1], ["West", -1, 0], ["East", 1, 0]];
-  function canStep(x, y) {
-    try {
-      return W24.ChatRoomMapViewCanEnterTile(x, y) > 0;
-    } catch (e) {
-      return false;
-    }
-  }
-  function findPath(from, to) {
-    const wide = W24.ChatRoomMapViewWidth || 40, high = W24.ChatRoomMapViewHeight || 40, key3 = (x, y) => x + "," + y;
-    const goal = (x, y) => Math.max(Math.abs(x - to.X), Math.abs(y - to.Y)) <= (canStep(to.X, to.Y) ? 0 : 1);
-    const prev = /* @__PURE__ */ new Map([[key3(from.X, from.Y), null]]), q2 = [[from.X, from.Y]];
-    while (q2.length) {
-      const [x, y] = q2.shift();
-      if (goal(x, y)) {
-        const path = [];
-        let k = key3(x, y);
-        while (prev.get(k)) {
-          const [px, py, d] = prev.get(k);
-          path.unshift(d);
-          k = key3(px, py);
-        }
-        return path;
-      }
-      if (prev.size > 4e3) break;
-      for (const [d, dx, dy] of DIRS) {
-        const nx = x + dx, ny = y + dy;
-        if (nx < 0 || ny < 0 || nx >= wide || ny >= high || prev.has(key3(nx, ny)) || !canStep(nx, ny)) continue;
-        prev.set(key3(nx, ny), [x, y, d]);
-        q2.push([nx, ny]);
-      }
-    }
-    return null;
-  }
-  function lead(m) {
-    const no = () => {
-      if (walk && !walk.heel) walk = null;
-      ctx4.toBot("leadNo", { id: m.id });
-    };
-    if (!pref("noLead") || !mapOn() || typeof W24.ChatRoomMapViewMove !== "function") return no();
-    const from = W24.Player.MapData.Pos, to = { X: m.X, Y: m.Y };
-    const path = findPath(from, to);
-    if (!path) return no();
-    if (!path.length) {
-      ctx4.toBot("leadOk", { id: m.id });
-      return;
-    }
-    if (!(ctx4.quiet && ctx4.quiet())) ctx4.local("You're led " + (m.why ? m.why : "along") + "\u2026", "#c9a35b", true);
-    startWalk({ id: m.id, to, path, i: 0, last: { X: from.X, Y: from.Y }, stuck: Date.now(), retried: false });
-  }
-  var stepping = false;
-  function startWalk(w) {
-    walk = w;
-    if (!stepping) {
-      stepping = true;
-      stepWalk();
-    }
-  }
-  function stepWalk() {
-    const w = walk, p = W24.Player && W24.Player.MapData && W24.Player.MapData.Pos;
-    const end2 = (ok2) => {
-      if (walk === w) walk = null;
-      stepping = false;
-      if (w && !w.heel) ctx4.toBot(ok2 ? "leadOk" : "leadNo", { id: w.id });
-    };
-    if (!w) {
-      stepping = false;
-      return;
-    }
-    if (!p) {
-      walk = null;
-      stepping = false;
-      return;
-    }
-    if (p.X !== w.last.X || p.Y !== w.last.Y) {
-      w.last = { X: p.X, Y: p.Y };
-      w.stuck = Date.now();
-      w.i++;
-    }
-    if (w.i >= w.path.length || Math.max(Math.abs(p.X - w.to.X), Math.abs(p.Y - w.to.Y)) <= 0) return end2(true);
-    if (Date.now() - w.stuck > 3e3) {
-      if (w.retried) return end2(false);
-      const path = findPath(p, w.to);
-      if (!path) return end2(false);
-      Object.assign(w, { path, i: 0, stuck: Date.now(), retried: true });
-    }
-    pumpHidden();
-    if (W24.ChatRoomMapViewMovement == null) {
-      try {
-        W24.ChatRoomMapViewMove(w.path[w.i]);
-      } catch (e) {
-      }
-    }
-    wLater(stepWalk, 150);
-  }
-  var heel = null;
-  function reinsState(r) {
-    const on3 = r && Number(r.mn) && !r.hold && Number(r.until || 0) > Date.now();
-    if (!on3) {
-      if (heel && !(r && r.hold)) ctx4.local("\u{1F434} The reins come off.", "#c9a35b", true);
-      heel = r && r.hold && heel ? Object.assign(heel, { hold: true }) : null;
-      if (walk && walk.heel) walk = null;
-      return;
-    }
-    if (!heel || heel.mn !== Number(r.mn)) ctx4.local("\u{1F434} You're on " + String(r.name || "somebody") + "'s reins: you'll follow a step behind them till they let go. Your safeword frees you.", "#c9a35b", true);
-    if (!heel || heel.mn !== Number(r.mn)) heel = { mn: Number(r.mn), trail: [] };
-    heel.hold = false;
-    heel.until = Number(r.until);
-  }
-  function heelTick() {
-    try {
-      if (!heel || heel.hold || W24.CurrentScreen !== "ChatRoom" || !mapOn() || !pref("noLead") || typeof W24.ChatRoomMapViewMove !== "function") return;
-      if (heel.until && heel.until < Date.now()) {
-        heel = null;
-        return;
-      }
-      const C2 = others4().find((c) => c.MemberNumber === heel.mn), lp = C2 && C2.MapData && C2.MapData.Pos;
-      if (!lp || lp.X < 0) return;
-      const t = heel.trail, last3 = t[t.length - 1];
-      if (!last3 || last3.X !== lp.X || last3.Y !== lp.Y) {
-        t.push({ X: lp.X, Y: lp.Y });
-        if (t.length > 4) t.shift();
-      }
-      const me7 = W24.Player.MapData.Pos;
-      if (Math.max(Math.abs(me7.X - lp.X), Math.abs(me7.Y - lp.Y)) <= 1) {
-        if (walk && walk.heel) walk = null;
-        return;
-      }
-      if (walk && !walk.heel) return;
-      const from = t.length > 1 ? t[t.length - 2] : me7, dx = Math.sign(from.X - lp.X), dy = Math.sign(from.Y - lp.Y);
-      const to = (dx || dy) && canStep(lp.X + dx, lp.Y + dy) ? { X: lp.X + dx, Y: lp.Y + dy } : { X: lp.X, Y: lp.Y };
-      if (walk && walk.heel && walk.to.X === to.X && walk.to.Y === to.Y) return;
-      const path = findPath(me7, to);
-      if (!path || !path.length) return;
-      startWalk({ id: 0, heel: true, to, path, i: 0, last: { X: me7.X, Y: me7.Y }, stuck: Date.now(), retried: false });
-    } catch (e) {
-      console.warn("[Farmhand Companion] reins:", e);
-    }
-  }
-  var FACES = {
-    milkdrunk: { Eyes: "Dazed", Blush: "Medium", Mouth: "HalfOpen" },
-    heat: { Eyes: "Horny", Blush: "High", Mouth: "LipBite" },
-    trance: { Eyes: "Daydream", Blush: "Low", Mouth: "HalfOpen" },
-    afterglow: { Eyes: "Dazed", Blush: "VeryHigh", Mouth: "Open" },
-    bred: { Eyes: "Lewd", Blush: "High", Mouth: "Moan" },
-    milked: { Eyes: "Closed", Blush: "Medium", Mouth: "HalfOpen" },
-    edged: { Eyes: "Horny", Blush: "VeryHigh", Mouth: "Pained" },
-    clear: { Eyes: null, Blush: null, Mouth: null }
-  };
-  function face(m) {
-    const f = FACES[m.mood];
-    if (!f || !pref("noFace") || typeof W24.CharacterSetFacialExpression !== "function" || !W24.Player) return;
-    const secs = m.mood === "clear" ? null : Math.max(5, Math.min(1800, Number(m.secs) || 30));
-    for (const [g, e] of Object.entries(f)) {
-      try {
-        W24.CharacterSetFacialExpression(W24.Player, g, e, secs);
-        if (g === "Eyes") W24.CharacterSetFacialExpression(W24.Player, "Eyes2", e, secs);
-      } catch (e2) {
-      }
-    }
-  }
-  var SOUNDS = {
-    pump: "SciFiPump",
-    machine: "Sybian",
-    bell: "BellMedium",
-    cowbell: "BellSmall",
-    stall: "HydraulicLock",
-    gate: "CageOpen",
-    latch: "HydraulicLock",
-    unlatch: "HydraulicUnlock",
-    clip: "MetalClip",
-    hiss: "Deflation",
-    rope: "RopeShort1",
-    ropelong: "RopeLong1",
-    rip: "ClothSlip",
-    clamp: "MetalShut",
-    inflate: "Inflation",
-    chainlong: "ChainLong",
-    softgate: "SofterCageClose",
-    latex: "BalloonStretch",
-    rubber: "BalloonRubbing",
-    wood: "WoodenCuffs",
-    straw: "SoftFurniture",
-    biglock: "LockLarge",
-    unlock: "UnlockSmall",
-    buzz: "VibrationTone4ShortLoop",
-    zap: "Shocks",
-    creak: "LeatherCreak",
-    paddle: "BrushSpank1",
-    crop: "SmackCrop1",
-    scifi: "SciFiEffect",
-    beeps: "SciFiBeeps1",
-    squeak: "SqueakToy",
-    cuffs: "CuffsMetal",
-    // (the stall latchin' on used to be a cage door slammin': jarring, said Laynie, Oct 12)
-    bowl: "PlaceBowl",
-    wet: "Slime",
-    chain: "ChainShort",
-    lock: "LockSmall",
-    vibe: "VibratorShort",
-    spank: "SpankSkin1"
-  };
-  var QUIET = { stall: 0.35, latch: 0.35, unlatch: 0.35, pump: 0.4, machine: 0.4, inflate: 0.4, hiss: 0.4, buzz: 0.3, zap: 0.35, clamp: 0.45, softgate: 0.4 };
-  function sound2(m) {
-    const f = SOUNDS[m.name];
-    if (!f || !pref("noSound") || typeof W24.AudioPlayInstantSound !== "function") return;
-    const vol = W24.Player && W24.Player.AudioSettings && W24.Player.AudioSettings.Volume || 0;
-    try {
-      W24.AudioPlayInstantSound("Audio/" + f + ".mp3", vol * (QUIET[m.name] || 0.6));
-    } catch (e) {
-    }
-  }
-  function trance(m) {
-    let el2 = W24.document.getElementById("fhc-trance");
-    const lvl = pref("noTrance") ? Math.max(0, Math.min(3, Number(m.level) || 0)) : 0;
-    if (!lvl) {
-      if (el2) el2.remove();
-      return;
-    }
-    if (!el2) {
-      el2 = W24.document.createElement("div");
-      el2.id = "fhc-trance";
-      el2.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9998;transition:opacity 4s;opacity:0;animation:fhcTrance 6s ease-in-out infinite";
-      if (!W24.document.getElementById("fhc-trance-css")) {
-        const s = W24.document.createElement("style");
-        s.id = "fhc-trance-css";
-        s.textContent = "@keyframes fhcTrance{0%,100%{filter:brightness(1)}50%{filter:brightness(0.85)}}";
-        W24.document.head.appendChild(s);
-      }
-      W24.document.body.appendChild(el2);
-    }
-    const edge = [0, 0.25, 0.45, 0.65][lvl], inner = [0, 55, 42, 30][lvl];
-    el2.style.background = "radial-gradient(ellipse at center, transparent " + inner + "%, rgba(70,20,90," + edge + ") 100%)";
-    (W24.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => {
-      el2.style.opacity = "1";
-    });
-  }
-  var FEEL = {
-    plug: [
-      "The plug shifts inside you every time you move, a full, stubborn pressure you can't ignore.",
-      "You sit down carefully. The plug reminds you exactly where it is.",
-      "Every step nudges the plug a little deeper, and your breath catches each time.",
-      "The plug sits snug and heavy, stretching you just enough that you never forget it.",
-      "You clench around the plug without meaning to, and feel your face go warm."
-    ],
-    chaste: [
-      "Your chastity aches. You're throbbing against it and it doesn't give an inch.",
-      "You strain against the cage and it holds you exactly where it wants you.",
-      "A hot pulse of want hits the steel and goes nowhere. It never goes anywhere.",
-      "You shift your hips, hoping for friction. The chastity makes sure there isn't any."
-    ],
-    udders: [
-      "Your udders are tight and heavy, prickling with milk. Any squeeze at all would make them leak.",
-      "Your breasts ache with milk, swollen and warm. You're overdue for the stall.",
-      "A bead of milk slips free and runs down. You're so full it's starting to leak on its own.",
-      "Every movement makes your heavy breasts sway, and every sway reminds you how full they are.",
-      "Your nipples tingle and stiffen, begging for the cups."
-    ],
-    sloshing: [
-      "Everything they put in you sloshes when you shift your weight. You can feel how full you are.",
-      "You're warm and heavy inside, full of what the farm gave you.",
-      "A little trickles out when you move, and you squeeze your thighs together to keep the rest.",
-      "Your belly feels round and full. You put a hand on it without thinking.",
-      "You can still feel every load inside you, sitting warm and heavy."
-    ],
-    heat: [
-      "Heat rolls through you in slow waves. Every brush of fabric is almost too much.",
-      "You're in heat, and the whole farm smells like an invitation.",
-      "Your skin is flushed and sensitive, and you can't stop thinking about being bred.",
-      "You catch yourself rubbing against things. The heat isn't letting up.",
-      "A slow, aching need settles low in your belly and stays there."
-    ],
-    preg: [
-      "Something shifts low in your belly, slow and heavy. The litter is settling in.",
-      "A tiny kick, then another. Somebody in there is awake.",
-      "Your belly feels heavier today. You rest a hand on the curve of it.",
-      "A flutter low inside you, soft as a moth, then gone.",
-      "You catch yourself craving something salty, and something sweet, and then both at once.",
-      "Your back aches pleasantly under the weight you're carrying.",
-      "The little ones roll over inside you, and your whole belly shifts with them.",
-      "You feel round and full and very, very bred.",
-      "A firm little push against your palm, right where your hand was resting."
-    ],
-    drool: [
-      "Drool gathers around the gag and slips down your chin. You can't stop it.",
-      "Your jaw aches around the gag, and a string of drool finally gives way.",
-      "You try to swallow around the gag. It doesn't help. Your chin is wet again.",
-      "The gag fills your mouth, and every breath reminds you you can't say a word."
-    ],
-    edge: [
-      "You're right on the edge and everyone around you can probably tell.",
-      "One more touch, anywhere at all, and you'd tip right over.",
-      "Your breath is coming fast and shallow. You're so close it hurts.",
-      "You squirm in place, aching, hovering right at the brink.",
-      "Every little sensation is too much. You're balanced on a knife's edge."
-    ],
-    milked: [
-      "Your breasts feel light and tender after the milking, nipples still a little puffy.",
-      "There's a pleasant, empty ache in your chest where all that milk used to be.",
-      "Your nipples are still sensitive from the cups. Even your clothes feel like too much."
-    ]
-  };
-  var recentFeel = [];
-  function feelTick() {
-    try {
-      if (!pref("noFeelings") || W24.CurrentScreen !== "ChatRoom" || !W24.Player || !ctx4.panel.s || !ctx4.panel.s.onBooks) return;
-      if (Date.now() < (feelTick.next || 0)) return;
-      feelTick.next = Date.now() + (7 + Math.random() * 6) * 6e4;
-      const s = ctx4.panel.s, items = (W24.Player.Appearance || []).filter((x) => x && x.Asset && x.Asset.Group);
-      const grp = (g) => items.find((x) => x.Asset.Group.Name === g);
-      const eff2 = (x) => [].concat(x.Property && x.Property.Effect || [], x.Asset.Effect || []);
-      const arousal = W24.Player.ArousalSettings && W24.Player.ArousalSettings.Progress || 0;
-      const kinds = [];
-      if (grp("ItemButt")) kinds.push("plug");
-      if (items.some((x) => eff2(x).includes("Chaste")) && arousal > 40) kinds.push("chaste");
-      if (s.milk && s.milk.cap && s.milk.ml / s.milk.cap > 0.8) kinds.push("udders");
-      if (s.milk && s.milk.cap && s.milk.lastAt && Date.now() - s.milk.lastAt < 30 * 6e4 && s.milk.ml / s.milk.cap < 0.35) kinds.push("milked");
-      if (s.holding && s.holding.cap && s.holding.ml / s.holding.cap > 0.6) kinds.push("sloshing");
-      if (s.heatUntil && s.heatUntil > Date.now()) kinds.push("heat");
-      if (s.preg) kinds.push("preg");
-      if (grp("ItemMouth") && items.some((x) => ["ItemMouth", "ItemMouth2", "ItemMouth3"].includes(x.Asset.Group.Name) && eff2(x).includes("BlockMouth"))) kinds.push("drool");
-      if (arousal > 85) kinds.push("edge");
-      const pool = [].concat(...kinds.map((k) => FEEL[k])).filter((l) => !recentFeel.includes(l));
-      if (!pool.length) return;
-      const line3 = pool[Math.floor(Math.random() * pool.length)];
-      recentFeel.push(line3);
-      while (recentFeel.length > 8) recentFeel.shift();
-      ctx4.local(line3, "#b58ad9", true);
-    } catch (e) {
-      console.warn("[Farmhand Companion] feelings:", e);
-    }
-  }
-  var mapWidth = () => Number(W24.ChatRoomMapViewSplitPosition) || 1e3;
-  var mapCentred = () => (Number((/R(\d+)/.exec(String(W24.GameVersion || "")) || [])[1]) || 0) >= 135;
-  function drawMarkers() {
-    try {
-      const s = ctx4.panel.s;
-      if (!s || !s.staff || !Array.isArray(s.herd) || !pref("noMarkers") || !mapOn() || typeof W24.DrawText !== "function") return;
-      const R2 = W24.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R2 * 2 + 1), me7 = W24.Player.MapData.Pos;
-      const MW = mapWidth(), left2 = mapCentred() ? (MW - tile) / 2 : R2 * tile;
-      for (const x of s.herd) {
-        const C2 = (W24.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
-        if (!C2 || !C2.MapData || !C2.MapData.Pos || !W24.ChatRoomMapViewCharacterIsVisible(C2)) continue;
-        const tags = [];
-        if (x.milk !== null && x.milk >= 75) tags.push(["M", "#7fa8c9"]);
-        if (x.heat) tags.push(["H", "#d9534f"]);
-        if (x.preg) tags.push(["B", "#8fbf6a"]);
-        if (x.denied) tags.push(["X", "#c9a35b"]);
-        if (x.pull != null && x.pull >= 60) tags.push(["T", "#b58ad9"]);
-        if (!tags.length) continue;
-        const sx = (C2.MapData.Pos.X - me7.X) * tile + left2, sy = (C2.MapData.Pos.Y - me7.Y) * tile + R2 * tile;
-        if (sx < 0 || sy < 0 || sx > MW || sy > 1e3) continue;
-        tags.forEach(([t, col], i) => W24.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
-      }
-    } catch (e) {
-    }
-  }
-  var stirOn = () => !!ctx4.panel.prefs.stir;
-  var deniedNow = () => {
-    const s = ctx4.panel.s;
-    return !!(s && s.deniedUntil && s.deniedUntil > Date.now());
-  };
-  function slowFactor() {
-    const s = ctx4 && ctx4.panel && ctx4.panel.s;
-    if (!s || !pref("noSlow") || !(s.slow > 1)) return 1;
-    return Math.max(1, Math.min(3, Number(s.slow) || 1));
-  }
-  function arouse(m) {
-    try {
-      if (!stirOn() || !W24.Player || !W24.Player.ArousalSettings || typeof W24.ActivitySetArousal !== "function") return;
-      if (W24.Player.ArousalSettings.Active === "Inactive" || W24.Player.ArousalSettings.Active === "NoMeter") return;
-      const cur = Number(W24.Player.ArousalSettings.Progress) || 0, cap2 = Math.max(0, Math.min(deniedNow() ? 94 : 100, Number(m.cap) || 100));
-      const next = Math.max(0, Math.min(cap2, cur + (Number(m.add) || 0)));
-      if (next > cur || m.add < 0) W24.ActivitySetArousal(W24.Player, next);
-    } catch (e) {
-      console.warn("[Farmhand Companion] arouse:", e);
-    }
-  }
-  var VIBE_MODE = ["Low", "Medium", "High", "Maximum"];
-  var vibeWas = null;
-  var vibeTimer = null;
-  var vibeToys = () => (W24.Player && Array.isArray(W24.Player.Appearance) ? W24.Player.Appearance : []).filter((it) => it && it.Asset && it.Asset.Group && it.Property && typeof it.Property.Intensity === "number" && !(it.Property.LockedBy && typeof W24.DialogCanUnlock === "function" && !W24.DialogCanUnlock(W24.Player, it)));
-  function vibePush(toys) {
-    if (typeof W24.CharacterRefresh === "function") W24.CharacterRefresh(W24.Player, false);
-    if (typeof W24.ChatRoomCharacterItemUpdate === "function") toys.forEach((it) => W24.ChatRoomCharacterItemUpdate(W24.Player, it.Asset.Group.Name));
-    else if (typeof W24.ChatRoomCharacterUpdate === "function") W24.ChatRoomCharacterUpdate(W24.Player);
-  }
-  function vibeSet(it, level2, mode) {
-    it.Property.Intensity = level2;
-    it.Property.Mode = mode || (level2 < 0 ? "Off" : VIBE_MODE[level2]);
-    const eff2 = new Set(Array.isArray(it.Property.Effect) ? it.Property.Effect : []);
-    if (level2 < 0) eff2.delete("Vibrating");
-    else eff2.add("Vibrating");
-    it.Property.Effect = Array.from(eff2);
-  }
-  function vibeRestore() {
-    clearTimeout(vibeTimer);
-    vibeTimer = null;
-    const was2 = vibeWas;
-    vibeWas = null;
-    if (!was2) return;
-    try {
-      const toys = vibeToys().filter((it) => was2[it.Asset.Group.Name + "/" + it.Asset.Name]);
-      toys.forEach((it) => {
-        const w = was2[it.Asset.Group.Name + "/" + it.Asset.Name];
-        vibeSet(it, w.level, w.mode);
-      });
-      if (toys.length) vibePush(toys);
-    } catch (e) {
-      console.warn("[Farmhand Companion] toys back:", e);
-    }
-  }
-  function vibe(m) {
-    try {
-      if (m.level == null) return vibeRestore();
-      if (!stirOn()) return;
-      const toys = vibeToys();
-      if (!toys.length) return;
-      if (!vibeWas) {
-        vibeWas = {};
-        toys.forEach((it) => {
-          vibeWas[it.Asset.Group.Name + "/" + it.Asset.Name] = { level: it.Property.Intensity, mode: it.Property.Mode };
-        });
-      }
-      const level2 = Math.max(-1, Math.min(3, Math.round(Number(m.level)) || 0));
-      const change = toys.filter((it) => it.Property.Intensity !== level2);
-      change.forEach((it) => vibeSet(it, level2));
-      if (change.length) vibePush(change);
-      clearTimeout(vibeTimer);
-      const hold = Number(m.until) - Date.now();
-      vibeTimer = setTimeout(vibeRestore, hold > 0 ? Math.min(hold, 36e5) : 12e4);
-    } catch (e) {
-      console.warn("[Farmhand Companion] toys:", e);
-    }
-  }
-  function initBody(mod3) {
-    try {
-      mod3.hookFunction("ChatRoomMapViewCanEnterTile", 0, (args, next) => {
-        const t = next(args);
-        try {
-          const f = slowFactor();
-          return t > 0 && f > 1 && !(typeof W24.ChatRoomMapViewHasSuperPowers === "function" && W24.ChatRoomMapViewHasSuperPowers()) ? t * f : t;
-        } catch (e) {
-          return t;
-        }
-      });
-    } catch (e) {
-      console.warn("[Farmhand Companion] slowed walkin' unavailable:", e);
-    }
-    try {
-      mod3.hookFunction("ActivityOrgasmPrepare", 0, (args, next) => {
-        try {
-          const C2 = args[0];
-          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && stirOn() && deniedNow()) {
-            C2.ArousalSettings.Progress = 94;
-            if (Date.now() - (initBody.told || 0) > 6e4) {
-              initBody.told = Date.now();
-              ctx4.local("Right at the edge, and the farm won't let you over it. Not yet, sugar.", "#c9a35b", true);
-            }
-            return;
-          }
-        } catch (e) {
-        }
-        return next(args);
-      });
-    } catch (e) {
-      console.warn("[Farmhand Companion] denial unavailable:", e);
-    }
-  }
 
   // extension/src/droneidle.js
   var W25 = window;
@@ -37085,6 +37088,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     hudOff();
     sceneOff();
     save5(true);
+    try {
+      leadStop();
+    } catch (e) {
+    }
     try {
       idleEnd();
     } catch (e) {
@@ -43339,6 +43346,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         lead(m);
         break;
       // walk me there (cues.js)
+      case "leadStop":
+        leadStop();
+        break;
+      // never mind: a trainer clocked off, or the lesson's over
       case "face":
         face(m);
         break;

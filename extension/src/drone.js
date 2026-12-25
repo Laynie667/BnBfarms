@@ -58,6 +58,7 @@ import { codeIn } from "../../shared/visor.js";
 import { wearOutfit, changeBack } from "./outfits.js";
 import { visorTuning, setVisorHold, setVisorDrone, visorPetName, nameRule } from "./visor.js";
 import { wEvery, wClear, pumpHidden } from "./wtimer.js";
+import { leadStop } from "./cues.js";
 import { h, card, title, muted, btn, toggle } from "./dom.js";
 import { initScene, sceneSync, sceneOff, sceneStandby, calledFor } from "./dronescene.js";   // the program's own screen (batch 4)
 import { initIdle, idleTick, idleReset, idleEnd, BEAT_MIN } from "./droneidle.js";   // between jobs: standby spots, poses, ambient heat (routines batch 1)
@@ -540,6 +541,7 @@ function end(why, by) {
   routineEnd(was);
   D = null; queue = []; placed = [];
   stopTicks(); hudOff(); sceneOff(); save(true);
+  try { leadStop(); } catch (e) { /* fine */ }   // (off shift: no more walkin' to a post or a job)
   try { idleEnd(); } catch (e) { /* fine */ }   // (standin' plain again, if its idle posin' moved it)
   // their own mask's glow and eyes as they were; the uniform off (the program opens its own padlocks); their clothes back
   try {

@@ -326,8 +326,10 @@ const beside=(mn)=>{ const p=charOf(mn).MapData.Pos; return {X:p.X+1,Y:p.Y}; };
   // ── 13. clockin' off ──
   ST.ST.TACK_GAP_MS=60; trot().job={kind:'train',t:701,a:'horse',path:'pony'}; ST.stableTack(trot(),trot().job); await wait(600); trot().job=null;
   ok(Object.values(P(701).gear||{}).some(x=>x.src==='tack'), 'Clip tacked up');
+  W.__st().stableOn.set(700,820); W.__lead(700,{X:3,Y:3});   // (Dash out on a lead with Trot, half way somewhere)
   k=sent.length; ext(820,'drone',{on:false,why:'off'}); await wait(400);
   ok(!Object.values(P(701).gear||{}).some(x=>x.src==='tack') && /untacked you where you stand/.test(words(k,701)), 'Trot clocks off: a farmhand untacks Clip where he stands');
+  ok(toExt(k,700,'leadStop').length===1 && ![...W.__st().leads.values()].some(l=>l.mn===700) && !W.__st().stableOn.has(700), '...and Dash, on Trot\'s lead, stops where he is: no walkin\' on, no fetchin\' back later');
   ext(810,'drone',{on:false,why:'off'}); await wait(300); sexy().empties=0;
   ok(C.choreJarTake(sexy()), 'no chore drone on shift: the farm\'s hands keep the shelf stocked, and there\'s always a jar');
 

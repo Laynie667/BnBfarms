@@ -131,14 +131,18 @@
   }
   function droneGone(mn, why, done){
     const d = dronesNow().get(mn); if (!d) return;
+    // who it had on a lead (a pupil, a pony on laps, pets on walkies): let go where they stand, after it's off
+    const held = new Set(); if (d.job && d.job.t) held.add(Number(d.job.t));
+    if (state.stableOn) for (const [p, by] of state.stableOn) if (by === mn) held.add(Number(p));
     droneEndJob(d, true);
     try { stableGone(d); } catch(e){ warn("drone stable gone:", e); }   // (its ponies untacked where they stand, 11m-drone-stable.js)
     try { if (d.sync) drSyncEnd(d, "gone"); } catch(e){ warn("drone sync:", e); }
     try { droneDenyOff(d); } catch(e){ warn("drone deny:", e); }   // (denied on shift: let off the edge, 11f-drone-shift.js)
     try { dairyGone(d); } catch(e){ warn("drone dairy gone:", e); }   // (a sex drone short of its quota owes for it, 11n-drone-dairy.js)
     dronesNow().delete(mn); droneJobs().delete(mn);
-    // (a walk the farm had them on, to their post or a job, is dropped: no teleport there 90 s after they're let go)
-    if (state.leads) for (const [id, l] of state.leads) if (l.mn === mn) state.leads.delete(id);
+    // (a walk the farm had them on, to their post or a job, is dropped: no teleport there 90 s after they're let go;
+    // the same for whoever it was leadin', and their Companions stop walkin' them)
+    unlead(mn); for (const p of held) if (p && p !== mn) unlead(p);
     const r = rec(mn);
     if (r){
       const ms = Math.max(0, Date.now() - d.since);

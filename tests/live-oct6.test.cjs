@@ -29,7 +29,7 @@ const chatIn=async(mn,msg)=>{ handlers.ChatRoomMessage({Sender:mn,Type:'Chat',Co
 (async()=>{ await wait(3500);
   W.__st().mutual={at:Date.now(),set:new Set([261343])};
   let n=sent.length; await whisperIn(8560,'contract');
-  ok(/YOUR FARM CONTRACTS/.test(toSince(8560,n)) && /BnB Dog Ella/.test(toSince(8560,n)) && /BC\+ Contracts page/.test(toSince(8560,n)), 'livestock ?contract shows their own contract');
+  ok(/YOUR FARM CONTRACTS/.test(toSince(8560,n)) && /BnB Dog Ella/.test(toSince(8560,n)) && /Contracts, then Accept/.test(toSince(8560,n)), 'livestock ?contract shows their own contract');
   n=sent.length; await whisperIn(8560,'?contract');
   ok(/YOUR FARM CONTRACTS/.test(toSince(8560,n)), 'asking again still gets an answer');
   n=sent.length; await whisperIn(261343,'?contracts');

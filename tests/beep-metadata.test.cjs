@@ -33,7 +33,8 @@ const beepsTo=(k)=>sent.slice(k).filter(([e,d])=>e==='AccountBeep'&&d.MemberNumb
   let k=sent.length; await beep('cat');
   ok(/How should the farm see you/.test(beepsTo(k)) && !/didn't catch an animal|don't know that animal/.test(beepsTo(k)), '"cat" by beep is accepted (Pawz was stuck here)');
   for (const a of ['female','1 day','deep','milking','being petted','no blood','ask first','none','cuddles','thanks']) await beep(a);
-  const app=(L().applications||[]).find(a=>a.mn===121256)||{};
+  // (a whole application is let in by itself now: what they answered stays on their record)
+  const app=(L().applications||[]).find(a=>a.mn===121256)||((L().people[121256]||{}).application)||{};
   ok(app.byKey && app.byKey.species==='cat', 'their animal is saved as cat');
   ok(app.byKey && !Object.values(app.byKey).some(v=>/messageType|\{/.test(String(v))), 'no mod data in any saved answer');
   ok(app.byKey && app.byKey.name==='Pawz, kitten please', 'their name answer is exactly what they typed');

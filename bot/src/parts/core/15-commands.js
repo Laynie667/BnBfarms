@@ -2218,7 +2218,7 @@
         if (away){ R(away === sender ? "You've gotta be here on the map to do the milkin', sugar." : plainName(t)+" isn't here on the map right now, hon. You both need to be in the room."); break; }
         prodTick();
         if (cmd === "milk" && milkDenied(t)){ R("🚫 "+plainName(t)+"'s teats are capped for another "+Math.ceil((prodOf(t).milkDeniedUntil-Date.now())/60000)+" minutes, sugar. Let 'em ache."); break; }
-        if (cmd === "collect" && makesSemen(t) && !seedMilkable(t)){ R("🚫 "+plainName(t)+" has said ?milkable seed off, sugar: their seed isn't for collectin'."); break; }
+        if (cmd === "collect" && makesSemen(t) && !seedMilkable(t)){ R(catheterShut(t) ? "🚫 "+plainName(t)+"'s catheter is shut, sugar: not a drop's gettin' past it till somebody opens it." : "🚫 "+plainName(t)+" has said ?milkable seed off, sugar: their seed isn't for collectin'."); break; }
         const got = cmd === "milk" ? drainMilk(t, amt) : drainSemen(t, amt);
         saveLedger(); audit(sender, cmd.toUpperCase(), t+" "+Math.round(got));
         if (got < 1){ R(plainName(t)+" is dry right now, sugar. Give 'em a while to fill back up."); break; }

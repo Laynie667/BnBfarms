@@ -248,6 +248,17 @@
         deedTellFarm(x, "📜 "+plainName(x.mn)+" is here without their Deed runnin', and they hold the farm's Deed \""+x.title+"\".");
       }
     }
+    // (Dec 25: the farm's contracts went through BC+ until today) an offer still waitin' in BC+ goes to their Deed
+    // instead, once they're here with it on: BC+ may not even be loaded for them any more
+    if (deedContractsOn()) for (const x of L.contracts.slice()){
+      if (x.status !== "offered" || x.deed || x.when || !x.tpl || x.toDeedAt || !charFor(x.mn) || !deedRunsNow(x.mn)) continue;
+      const d = BCPLUS.DURATIONS.find(y => y.min === x.durationMin); if (!d) continue;
+      x.toDeedAt = now; x.status = "moved";
+      const err = offerContract(x.by || CFG.BOT_MEMBER, x.tpl, x.mn, d.key);
+      if (err){ x.status = "offered"; saveLedger(); warn("BC+ offer to the Deed: "+err); continue; }
+      saveLedger(); audit(CFG.BOT_MEMBER, "CONTRACT_TO_DEED", x.mn+" "+x.title);
+      tell(x.mn, "📜 Your farm contract \""+x.title+"\" was waitin' for you in BC+. The farm uses The Farmhand's Deed now, so I've moved it there: type /deed deeds to read it, and sign it if you want it.");
+    }
     for (const [k, p] of Object.entries(L.pleas || {})){
       const mn = +k;
       if (p.ok && deedRunsNow(mn)){

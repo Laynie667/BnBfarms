@@ -414,7 +414,10 @@
   // the second milkable switch (Laynie, Oct 26: "anyone wanting to be milked up top, but not down below doesnt have
   // their seed milked if they dont want it"): ?milkable seed off keeps the stall, the milkin' traps and ?collect off
   // their cock and balls. Breedin' still spends what they make; only the milkin' of it stops.
-  function seedMilkable(mn){ const r = rec(mn); return !!r && makesSemen(mn) && r.seedMilk !== false; }
+  function seedMilkable(mn){ const r = rec(mn); return !!r && makesSemen(mn) && r.seedMilk !== false && !catheterShut(mn); }
+  // a closed catheter tube (the game's own Catheter, its end shut) keeps the seed in: nothin' for the stall, the traps or
+  // ?collect to take (the suggestion box's #89, Dec 8)
+  function catheterShut(mn){ try { const it = wornItem(mn, "ItemVulvaPiercings", "Catheter"); return !!it && Number(typeRec(it).o) === 1; } catch(e){ return false; } }
   function seedMilkCommand(mn, r, v, R){
     if (!makesSemen(mn)){ R("You've no seed to milk, sugar, so there's nothin' to switch. (?milkable is the one for milk.)"); return; }
     if (!v){ R(switchStatus("seedmilk", r.seedMilk !== false)+" On: the stall, the milkin' traps and ?collect take your seed too. Off: they leave your cock and balls be."); return; }

@@ -72,7 +72,14 @@
     enqueue(makeMsg("lead", { X: pt.X, Y: pt.Y, id, why: why || "" }, mn), urgent);
     return true;
   }
-  if (W.__FARMHAND_TEST__) Object.assign(W, { __farmBusy: (m) => farmBusy(m), __lead: (m, pt) => lead(m, pt) });
+  // the farm's done walkin' them (a trainer clocked off): no teleport later, and their Companion stops where they are
+  function unlead(mn){
+    let had = false;
+    if (state.leads) for (const [id, l] of state.leads) if (l.mn === mn){ state.leads.delete(id); had = true; }
+    if (had && hasCompanion(mn)) enqueue(makeMsg("leadStop", {}, mn));
+    return had;
+  }
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __farmBusy: (m) => farmBusy(m), __lead: (m, pt) => lead(m, pt), __unlead: (m) => unlead(m) });
   function leadAnswer(mn, m){
     const l = state.leads && state.leads.get(m.id);
     if (!l || l.mn !== mn) return;

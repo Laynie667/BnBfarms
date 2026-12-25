@@ -50,7 +50,7 @@
       for (const h of [24, 4]){
         if (left <= h*3600000 && left > 0 && !r.contractWarned[h]){
           r.contractWarned[h] = now; saveLedger();
-          tell(mn, "📜 "+plainName(mn)+", you've got about "+h+" hours left to sign a farm contract. Without one, I'll have to take you off the books. Ask staff, or ?contract to see what's waitin' for you.");
+          tell(mn, "📜 "+plainName(mn)+", you've got about "+h+" hours left to sign a farm contract. Without one, I'll have to take you off the books. Say ?contract and I'll show you just where to sign it, or ask staff.");
           notifyStaff("📜 "+plainName(mn)+" ("+mn+") has about "+h+" hours left to sign a farm contract, or they come off the books.", true);
         }
       }

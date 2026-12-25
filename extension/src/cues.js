@@ -71,6 +71,8 @@ function findPath(from, to) {
   }
   return null;
 }
+// the farm's done with you (a lesson or a shift ended): stop where you are. Reins walks aren't the farm's to stop here
+export function leadStop() { if (walk && !walk.heel) walk = null; }
 export function lead(m) {
   const no = () => { if (walk && !walk.heel) walk = null; ctx.toBot("leadNo", { id: m.id }); };
   if (!pref("noLead") || !mapOn() || typeof W.ChatRoomMapViewMove !== "function") return no();

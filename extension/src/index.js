@@ -39,7 +39,7 @@ import { hardPrefsOf, setHardPrefsOn, hardNow } from "./hardlock.js";
 import { initSettings } from "./settings.js";
 import { nurseryWear, nurseryOff, nurseryWorn, nurseryChange, nurseryPowderTick, nurseryStatsNow } from "./nursery.js";
 import { trophyNews, trophyNext, trophyAnswered, trophyWear, trophyOff, trophyWorn } from "./trophies.js";
-import { initCues, cueOff, lead, face, sound, trance, drawMarkers, arouse, vibe, initBody, reinsState, mapWidth } from "./cues.js";
+import { initCues, cueOff, lead, leadStop, face, sound, trance, drawMarkers, arouse, vibe, initBody, reinsState, mapWidth } from "./cues.js";
 import { LS, onAccount, initAcct } from "./acct.js";   // each account its own (Nov 24)
 import { initTrance, onHypno, tranceHello, tranceVoice, bellHeard } from "./trance.js";   // the farm's trance (Nov 25)
 import { initVisor, onVisorMsg } from "./visor.js";   // the farm's visor (Nov 25)
@@ -470,6 +470,7 @@ function onFarmMsg(m) {
     }
     case "relay": relay(m); break;
     case "lead": lead(m); break;       // walk me there (cues.js)
+    case "leadStop": leadStop(); break;   // never mind: a trainer clocked off, or the lesson's over
     case "face": face(m); break;
     case "vibe": vibe(m); break;       // a scene turns the dial on a buzzin' toy you're wearin' (cues.js)
     case "rosy":   // a trainer's correction warmed your rear (messes.js; ⚙ off with "No rosy rear" in 🎓 Training)

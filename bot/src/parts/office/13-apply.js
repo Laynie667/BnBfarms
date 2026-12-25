@@ -7,8 +7,28 @@
   // Each question has a key. Some take only certain answers (check), and those offer buttons in the Companion (choices).
   const GENDERS = ["female","male","futa","femboy","nonbinary"];
   // the other ways folks say it
-  const GENDER_WORDS = { enby: "nonbinary", nb: "nonbinary", "non-binary": "nonbinary", "non binary": "nonbinary", nonbinary: "nonbinary", "they": "nonbinary" };
-  const genderWord = (t) => { const g = String(t || "").trim().toLowerCase(); return GENDER_WORDS[g] || g; };
+  const GENDER_WORDS = { enby: "nonbinary", nb: "nonbinary", "non-binary": "nonbinary", "non binary": "nonbinary", nonbinary: "nonbinary", "they": "nonbinary",
+    agender: "nonbinary", genderfluid: "nonbinary", genderqueer: "nonbinary",
+    woman: "female", women: "female", girl: "female", gal: "female", lady: "female", feminine: "female", femme: "female", fem: "female", transfem: "female", she: "female",
+    man: "male", boy: "male", guy: "male", dude: "male", masculine: "male", he: "male",
+    futanari: "futa", dickgirl: "futa", herm: "futa", hermaphrodite: "futa", femboi: "femboy" };
+  // (only the whole answer: "f", "m")
+  const GENDER_SHORT = { f: "female", m: "male", fb: "femboy" };
+  // "Female.", "I'm a woman", "she/her", "trans man", "futa, she/her": the farm's own word first, then the other ways of sayin' it
+  const genderWord = (t) => {
+    const g = String(t || "").trim().toLowerCase();
+    if (GENDERS.includes(g)) return g;
+    if (GENDER_WORDS[g]) return GENDER_WORDS[g];
+    const clean = g.replace(/['\u2019]/g, "").replace(/[^a-z/ -]+/g, " ").replace(/\s+/g, " ").trim();
+    if (GENDERS.includes(clean)) return clean;
+    if (GENDER_WORDS[clean]) return GENDER_WORDS[clean];
+    if (GENDER_SHORT[clean]) return GENDER_SHORT[clean];
+    if (/\bnon[ -]?binary\b/.test(clean)) return "nonbinary";
+    const words = clean.split(/[ ,/]+/).map(w => w.replace(/^-+|-+$/g, ""));
+    for (const w of words) if (GENDERS.includes(w)) return w;
+    for (const w of words) if (GENDER_WORDS[w]) return GENDER_WORDS[w];
+    return g;
+  };
   // what a kind is called out loud and on their record ("kitt" is only the farm's own short key: "kitty" still
   // matches it everywhere; seen live, applicants saw "kitt" and thought it was a typo)
   const SHOWN_SPECIES = { kitt:"kitty" };
@@ -62,7 +82,7 @@
       // stock only: somebody who said they're just staff or a guest isn't asked
       skip: (s) => { const role = String((s.byKey||{}).role||"").toLowerCase(); return !!role && !/stock|cow|animal|both|not sure|unsure|undecided|pet/.test(role) && /staff|farmhand|guest|luxury|visit|hand/.test(role); } },
     { key:"gender", text:"How should the farm see you?  female / male / futa / femboy / nonbinary", choices: () => GENDERS,
-      check: t => { const g = genderWord(t); return GENDERS.includes(g) ? { value:g } : { err:"Just one of these, hon: female, male, futa, femboy or nonbinary." }; } },
+      check: t => { const g = genderWord(t); return GENDERS.includes(g) ? { value:g } : { err:"Just one of these, hon: female, male, futa, femboy or nonbinary. (Or say skip, and a farmhand will ask you later.)" }; } },
     { key:"stay",   text:"How long you plannin' on stayin' with us?  4 hours / 12 hours / 1 day / 1 week / 2 weeks / 1 month / permanent / not sure",
       choices: () => BCPLUS.DURATIONS.map(d => d.label).concat(["not sure"]),
       check: t => notSure(t) ? { value:"" } : (BCPLUS.durationFrom(t) ? { value: BCPLUS.durationFrom(t).key } : { err:"Pick one, sugar: 4 hours, 12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent, or not sure." }) },
@@ -167,7 +187,7 @@ Chat in the room all you like; I'll only count what you send me direct.`, state.
     if (s.ch === "whisper" && channel !== "whisper" && channel !== "bot" && channel !== "companion") return false;
 
     const raw = String(text).trim().replace(/^[?!.\-\/]/,"");
-    const low = raw.toLowerCase();
+    const low = raw.toLowerCase().replace(/[\s.!?,~]+$/, "");   // ("skip." and "quit!" count)
     if (low==="quit"||low==="cancel"){
       state.sessions.delete(mn);
       appSay(mn, "All torn up, "+plainName(mn)+". No hard feelin's! Say ?apply any time you change your mind.", s);

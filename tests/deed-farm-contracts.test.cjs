@@ -74,6 +74,13 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   await hid(501,'deedHello',{ver:'0.13.0'});
   n=sent.length; await say(610,'?contract offer fun Bess 1d',1200);
   ok(!msgsTo(501,'deedOffer',n).length && L().contracts.some(y=>y.mn===501&&y.status==='offered'&&!y.deed), "Bess's Deed is too old for farm contracts: BC+");
+  // (#100: "it's hard to find where I could sign contract": a player's own ?contract says where)
+  n=sent.length; await say(500,'?contract',1200);
+  ok(/YOUR FARM CONTRACTS/.test(all(n)) && /\/deed deeds/.test(all(n)) && /Sign it…/.test(all(n)) && !/Ready-made/.test(all(n)), "Moo's ?contract: what's waitin' for him, and just where in his Deed to sign it");
+  n=sent.length; await say(501,'?contract',1200);
+  ok(/in BC\+ .its menu › Contracts/.test(all(n)) && /move it there for you/.test(all(n)), "...Bess's, sent through BC+: where in BC+, and that it moves to her Deed once she has one that can take it "+all(n).slice(0,700).replace(/\n/g,' / '));
+  n=sent.length; await say(610,'?contract',1200);
+  ok(/Ready-made/.test(all(n)), "...and staff still get the farm's list");
   // nhl, permanent: hardcore, and no leavin'
   const nhl=W.__deedClausesFrom({"pet.speech":{settings:{mode:"Replace",intensity:"Max"}},"protect.hardcore":{settings:{}},"chat.forbidLeaving":{settings:{}},"body.secretOrgasms":{settings:{}}},500);
   ok(nhl.hard && nhl.clauses.some(k=>k.rule==='rooms.stay') && nhl.clauses.some(k=>k.rule==='body.secret') && nhl.clauses[0].set.share===100 && !nhl.skip.length, "no human left: it needs hardcore; permanent keeps them in the room; every word a moo");
@@ -185,6 +192,16 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   ok(fm && fm.no && !fm.list, "...and not to stock at all");
   n=sent.length; await hid(610,'deedFarmRelease',{mn:221397,key:c4.id},800);
   ok(msgsTo(221397,'deedEnd',n).some(d=>d.id===c4.id) && /Released/.test((msgsTo(610,'deedFarmList',n).pop()||{}).say||''), "a herdmaster releases it from her page: her Deed's told to let go");
-  ok(!warns.some(w=>/deed contracts|auto contract/.test(w)), "no errors");
+  // (Dec 25: the farm's contracts went through BC+ until today) Bess's offer still waitin' in BC+ moves to her Deed once it can take it
+  const bcpOffer=L().contracts.find(y=>y.mn===501&&y.status==='offered'&&!y.deed);
+  ok(!!bcpOffer, "Bess still has the offer that went through BC+");
+  n=sent.length; W.__deedContractTick(); await wait(300);
+  ok(!msgsTo(501,'deedOffer',n).length && bcpOffer.status==='offered', "...her Deed's still too old: it stays where it is");
+  await hid(501,'deedHello',{ver:'0.16.0'}); n=sent.length; W.__deedContractTick(); await wait(600);
+  const moved=L().contracts.find(y=>y.mn===501&&y.status==='offered'&&y.deed);
+  ok(bcpOffer.status==='moved' && moved && moved.title===bcpOffer.title && msgsTo(501,'deedOffer',n).length===1 && /moved it there/.test(all(n)), "her Deed's new enough now: the offer moves into it, and she's told where to sign");
+  n=sent.length; W.__deedContractTick(); await wait(300);
+  ok(!msgsTo(501,'deedOffer',n).length, "...once");
+  ok(!warns.some(w=>/deed contracts|auto contract|BC\+ offer/.test(w)), "no errors");
   out(fails?"FAIL ("+fails+")":"ALL OK"); process.exit(fails?1:0);
 })().catch(e=>{ out("ERROR",e&&e.stack||e); process.exit(1); });

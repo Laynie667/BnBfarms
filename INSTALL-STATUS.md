@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.134.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.135.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.25.0** |
@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.119.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.120.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.37.0** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.16.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.135.0 + Companion 0.120.0: Drones and trainers clockin' off let go of whoever they were leadin' (no more pulls or teleports after a shift); the gender question takes girl, woman, he/him, trans girl and the like, and 'skip.'; the trance leaves somebody being milked on the stall; a shut catheter keeps seed in; waiting BC+ contract offers move into the Deed, and ?contract says just where to sign**
 - **Bot 0.134.0 + Deed 0.16.0: Deed: the Deed button on everybody's profile, Deed or not: the Deeds you hold over them, and (for the farm's staff) the farm's contracts on them, released right there by herdmasters and proprietors (a private one shows only to whoever made it); the Deeds screen lists the ones you hold first, on their own. Bot: answers the Deed's ask for what the farm holds on somebody**
 - **Bot 0.133.0: Bot: the books can't go back in time on a restart (the newer of the two saved copies wins); staff ribbons for somebody off the books land and wait for them, added to their old purse when they're approved; approval starts the away clock fresh; ?rebook puts people the farm took off by itself straight back on, just as they were (?rebook recent for the lot); a contract clock that ran out unseen days ago gives another day instead of the door**
 - **Bot 0.132.2: Farm contracts go as Deeds by default: anybody here with The Farmhand's Deed 0.15 or later gets the farm's contract as a Deed, everybody else BC+, till a proprietor says ?deedcontracts off**

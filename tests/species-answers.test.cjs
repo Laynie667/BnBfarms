@@ -33,11 +33,23 @@ let fails=0; const ok=(c,msg)=>{ out(msg+' -> '+(c?'true':'false')); if(!c) fail
   for (const [a,want] of Object.entries(expect)){ const got=C(a); if (got.err || got.value!==want) bad.push(a+' → '+(got.err?'asked again':JSON.stringify(got.value))+' (wanted '+JSON.stringify(want)+')'); }
   ok(!bad.length, 'everyday answers all understood ('+Object.keys(expect).length+' tried)'+(bad.length?': '+bad.join('; '):''));
   ok(!!C('yes').err && !!C('ok').err && !!C('').err, 'answers that are not an animal are asked again');
+  // Reported Dec 16-17 (question 4 of 13 took nothing): the gender question takes everyday answers too
+  const G=W.__genderCheck;
+  const gWant={ "female":"female", "Female.":"female", "FEMALE!":"female", "woman":"female", "a girl":"female", "she/her":"female", "I'm female":"female", "Im a woman":"female",
+    "trans woman":"female", "f":"female", "male":"male", "Male.":"male", "guy":"male", "he/him":"male", "trans man":"male", "m":"male", "futa":"futa", "futa, she/her":"futa",
+    "futanari":"futa", "femboy":"femboy", "Femboy~":"femboy", "femboi":"femboy", "nonbinary":"nonbinary", "non-binary":"nonbinary", "Non binary":"nonbinary", "enby":"nonbinary", "they/them":"nonbinary" };
+  const gBad=[];
+  for (const [a,want] of Object.entries(gWant)){ const got=G(a); if (got.err || got.value!==want) gBad.push(a+' → '+(got.err?'asked again':JSON.stringify(got.value))+' (wanted '+want+')'); }
+  ok(!gBad.length, 'everyday gender answers all understood ('+Object.keys(gWant).length+' tried)'+(gBad.length?': '+gBad.join('; '):''));
+  ok(!!G('yes').err && /say skip/.test(G('banana').err), '...an answer that is none of them is asked again, sayin\' skip works');
   // staff and guests: the animal question is skipped
   const B=async(msg)=>{handlers.AccountBeep({MemberNumber:900,Message:msg});await wait(5200);};
   W.__st().mutual={at:Date.now(),set:new Set([900])};
   await B('apply'); await wait(2000); await B('Daisy'); let k=sent.length; await B('staff');
   const after=sent.slice(k).filter(([e,d])=>e==='AccountBeep'&&d.MemberNumber===900).map(([e,d])=>d.Message).join(' | ');
   ok(!/what kind of animal/i.test(after) && /How should the farm see you/.test(after), 'someone who is only staff is not asked for an animal');
+  k=sent.length; await B('skip.');
+  const after2=sent.slice(k).filter(([e,d])=>e==='AccountBeep'&&d.MemberNumber===900).map(([e,d])=>d.Message).join(' | ');
+  ok(/How long you plannin/.test(after2), '"skip." with a full stop skips the question');
   out(fails ? fails+' FAILED' : 'ALL PASSED'); process.exit(fails?1:0);
 })();

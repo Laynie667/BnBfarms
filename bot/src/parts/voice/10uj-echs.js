@@ -64,6 +64,9 @@
   // game's own tether holds them), knotted, or in a trap that's still runnin': I still step over for those.)
   function echsTied(mn){ try { return hitchedNow(mn) || ((prodOf(mn) || {}).tieUntil || 0) > Date.now() || heldByTrap(mn); } catch(e){ return true; } }
   function echsHeld(mn){ try { return heldElsewhere(mn) || !!(prodOf(mn) || {}).pin; } catch(e){ return false; } }
+  // (Dec 25, the suggestion box's #85, Himari: "Hypno shouldn't move character to BnB Farms while milking". Somebody
+  // bein' milked at a stall stays on it: I step over to them, like the knotted and the hitched.)
+  function echsMilking(mn){ try { return !!(prodOf(mn) || {}).stall; } catch(e){ return false; } }
   function hypnoAway(mn){ const a = state.hypnoAway && state.hypnoAway.get(mn); return !!(a && a.until > Date.now()); }
   function hypnoBack(mn, why){
     const a = state.hypnoAway && state.hypnoAway.get(mn); if (!a) return false;
@@ -80,14 +83,15 @@
     if (!a || !b || b.X < 0 || Math.max(Math.abs(a.X - b.X), Math.abs(a.Y - b.Y)) <= 1) return;
     const v = echsOf(mn); if (v && v.broughtAt && Date.now() - v.broughtAt < 60000) return;
     if (v) v.broughtAt = Date.now();
-    if (echsHeld(mn) && !echsTied(mn)){
+    const milking = echsMilking(mn);
+    if (echsHeld(mn) && !echsTied(mn) && !milking){
       state.hypnoAway = state.hypnoAway || new Map();
       if (!state.hypnoAway.has(mn)) state.hypnoAway.set(mn, { from: { X: b.X, Y: b.Y }, until: Date.now() + (CFG.HYPNO_AWAY_MAX_MIN || 45) * 60000 });
       const to = spotBeside(CFG.BOT_MEMBER); if (!to) return;
       try { teleport(mn, to, false, !canLead(mn)); } catch(e){ warn("echs bring:", e); }   // (led on foot by their Companion if it can, moved if not)
       return;
     }
-    if (echsHeld(mn)){
+    if (echsHeld(mn) || milking){
       const to = spotBeside(mn); if (!to) return;
       if (!state.echsFrom) state.echsFrom = { X: a.X, Y: a.Y };
       state.echsBusyUntil = Date.now() + 90000;

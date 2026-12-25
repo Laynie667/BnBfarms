@@ -72,6 +72,11 @@ const done=async(mn,ms)=>{ for(let i=0;i<60;i++){ await wait(250); if(!(W.__st()
   W.__prodOf(600).semen=80; const had=W.__prodOf(600).semen; n=sent.length; await say(221397,'?collect Rex',900); ok(/seed off/.test(all(n)) && !/collected|bottled/i.test(all(n)), '...and nobody can ?collect them ('+all(n).slice(0,300)+')');
   ok(W.__stateFor(600).switches.seedmilk===false, 'the Companion shows the switch');
   n=sent.length; await say(600,'?milkable seed on',900); ok(P(600).seedMilk===true, '?milkable seed on switches it back');
+  // (#89: a closed catheter keeps the seed in; an open one doesn't)
+  const cath=(o)=>{ chars[3].Appearance=(chars[3].Appearance||[]).filter(x=>x.Asset.Name!=='Catheter').concat([{Asset:{Name:'Catheter',Group:{Name:'ItemVulvaPiercings'}},Property:{TypeRecord:{l:0,o}}}]); };
+  cath(1); W.__prodOf(600).semen=80; n=sent.length; await say(221397,'?collect Rex',900); ok(/catheter is shut/.test(all(n)) && !/collected|bottled/i.test(all(n)), 'a closed catheter: nothin\' collected');
+  cath(0); n=sent.length; await say(221397,'?collect Rex',900); ok(!/catheter/.test(all(n)), '...an open one lets it through');
+  chars[3].Appearance=chars[3].Appearance.filter(x=>x.Asset.Name!=='Catheter');
   // ── friend the bot ──
   W.__friendTick(); W.__friendTick(); await wait(600);
   const nag=sent.slice(n).filter(([e,d])=>d&&d.Type==='Whisper'&&d.Target===900&&/haven't friended me/.test(d.Content));

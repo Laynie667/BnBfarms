@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.132.0
+// @version      0.132.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8999,7 +8999,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.132.0";
+  var VERSION = "0.132.1";
   var COMPANION_VERSION = "0.119.0";
 
   // bot-parts:farmhand-bot-parts
@@ -16474,7 +16474,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       `\u{1F514} Ding, ding, ding goes the bell over the barn door. {name} signed "{title}"{len}. The ink's still wet when the stamp lands on it, and that's that.`,
       '\u{1F514} Somebody gives the old cowbell on the gatepost a good long shake. "{title}"{len}: signed by {name}, stamped by the farm, done.',
       `\u{1F514} The bell rings, and the whole barn knows what it means. {name}'s signed "{title}"{len}. One heavy THUNK of the farm's stamp and it's on the books.`,
-      `\u{1F514} Clang, clang. Heads turn all down the stalls. {name} just signed "{title}"{len}, and the stamp's pressed down hard enough to rattle the desk.`
+      `\u{1F514} Clang, clang goes the farm bell, and heads turn all down the stalls. {name} just signed "{title}"{len}, and the stamp's pressed down hard enough to rattle the desk.`
     ];
     const SIGN_NICK = [
       ' From here on the farm calls them "{nick}".',

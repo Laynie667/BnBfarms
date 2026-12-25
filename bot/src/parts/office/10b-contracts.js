@@ -175,7 +175,7 @@
     "🔔 Ding, ding, ding goes the bell over the barn door. {name} signed \"{title}\"{len}. The ink's still wet when the stamp lands on it, and that's that.",
     "🔔 Somebody gives the old cowbell on the gatepost a good long shake. \"{title}\"{len}: signed by {name}, stamped by the farm, done.",
     "🔔 The bell rings, and the whole barn knows what it means. {name}'s signed \"{title}\"{len}. One heavy THUNK of the farm's stamp and it's on the books.",
-    "🔔 Clang, clang. Heads turn all down the stalls. {name} just signed \"{title}\"{len}, and the stamp's pressed down hard enough to rattle the desk.",
+    "🔔 Clang, clang goes the farm bell, and heads turn all down the stalls. {name} just signed \"{title}\"{len}, and the stamp's pressed down hard enough to rattle the desk.",
   ];
   const SIGN_NICK = [
     " From here on the farm calls them \"{nick}\".",

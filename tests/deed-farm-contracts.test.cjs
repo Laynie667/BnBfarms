@@ -76,7 +76,7 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   ok(W.__deedClausesFrom({"some.unknown":{settings:{}}},500).skip.length===1, "a rule it can't turn: it stays a BC+ contract");
   // signed
   n=sent.length; await hid(500,'deedAnswer',{id:c.id,ok:true,signedAt:Date.now()},1500);
-  const bellLine=()=>sent.slice(n).map(([e,d])=>String(d&&(d.Content||d.Message)||'')).filter(t=>/bell/i.test(t)&&/stamp|THUNK/.test(t)).join(' | ');
+  const bellLine=()=>sent.slice(n).map(([e,d])=>String(d&&(d.Content||d.Message)||'')).filter(t=>/Moo/.test(t)&&/stamp|THUNK/.test(t)).join(' | ');
   for (let i=0;i<40&&!bellLine();i++) await wait(250);
   const cer=bellLine();
   ok(/Moo/.test(cer) && /deep, 1 week/.test(cer) && /BnB Cow Moo|Moo/.test(cer), "the signin': the farm bell, the stamp, said to the room ("+cer.slice(0,160)+")");

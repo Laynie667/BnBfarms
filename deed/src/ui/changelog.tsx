@@ -2,6 +2,11 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.5", what: [
+    "Items and locks in the Rule book, each on yourself or on others: freein' (low-difficulty things can still come off, and swappin' can be stopped too), tyin' up (or only not those more dominant than you), remotes, keys, pickin' locks, lockin', the wardrobe, and usin' only your own gear on others.",
+    "Rooms in the Rule book: no makin' rooms, only these rooms, no leavin' (at all, or while somebody of a place is there), come when called (a beep with the words and their room), the room admin screen, admin while bound, hand over admin, and always carry a suitcase.",
+    "No leavin' never stops you bein' moved (a leash, a kick, the game's own safeword), and closin' the tab always works.",
+  ] },
   { v: "0.4", what: [
     "Senses in the Rule book: harder of hearing and harder to see (on top of what you wear), always heard and always seen (by place or by name), catch some words, hear like your animal (only farm words and your name get through), and fully blind (any blindfold, closed eyes).",
     "Body in the Rule book: kneel, held in a position (arms, legs, or all of you), forbidden poses, leave slowly, your orgasms (edged, ruined, or no resisting), secret arousal, and when you're idle (the AFK face, closed eyes, kneeling, a reply to whispers).",

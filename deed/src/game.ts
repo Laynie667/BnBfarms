@@ -17,6 +17,8 @@ export interface PlayerLike extends Char {
   BlackList?: number[];
   GhostList?: number[];
   CanTalk?: () => boolean;
+  IsBlind?: () => boolean;
+  IsRestrained?: () => boolean;
   ActivePose?: string[];
   IsKneeling?: () => boolean;
   Effect?: string[];
@@ -63,6 +65,19 @@ export interface GameWindow extends Window {
   ChatRoomCharacterDrawlist?: Char[];
   ChatRoomSenseDepBypass?: boolean;
   ChatRoomCharacterViewCharacterCount?: number;
+  DialogMenuButton?: string[];
+  DialogMenuMapping?: { items?: { clickStatusCallbacks?: Record<string, unknown> } };
+  InventoryGet?: (C: unknown, group: string) => unknown;
+  ReputationCharacterGet?: (C: unknown, kind: string) => number;
+  ReputationGet?: (kind: string) => number;
+  ChatAdminMode?: string;
+  ServerPlayerIsInChatRoom?: () => boolean;
+  ChatRoomLeave?: (clear?: boolean) => void;
+  ChatSearchStart?: (space: string, back: string[], o: Record<string, unknown>) => Promise<void> | void;
+  ServerRoomJoin?: (room: string) => Promise<unknown>;
+  ChatRoomPlayerIsAdmin?: () => boolean;
+  ChatRoomGetSettings?: (room: unknown) => unknown;
+  KidnapLeagueOnlineBountyStart?: () => void;
   ChatRoomDataIsPrivate?: (room: unknown) => boolean;
   ChatRoomTargetMemberNumber?: number;
   ChatRoomSendChatMessage?: (msg: string) => boolean;

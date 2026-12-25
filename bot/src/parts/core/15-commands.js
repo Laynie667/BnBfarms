@@ -1788,7 +1788,7 @@
         }
         if (/^logo$/i.test(args[1] || "")){ brandLogo(sender, resolveTarget(args[0]), args.slice(2).join(" "), R); break; }
         if (/^(species|animal|stud)$/i.test(args[1] || "")){ brandInk(sender, resolveTarget(args[0]), /^stud$/i.test(args[1]) ? "stud" : "species", R); break; }   // into the brand slot (10uq2-farm-ink.js)
-        if (/^keep$/i.test(args[1] || "")){ brandKeep(sender, resolveTarget(args[0]), R); break; }   // the farm's marks, on for good (10uq3-trophies.js)
+        if (/^keep$/i.test(args[1] || "")){ brandKeep(sender, resolveTarget(args[0]), R, args.slice(2).join(" ")); break; }   // the farm's marks, on for good (10uq3-trophies.js)
         const t = resolveTarget(args[0]);
         const r = t ? rec(t) : null;
         if (!r){ R("Here's how, sugar: ?brand, their name or member number, then the mark (up to 12 characters: initials, a symbol, a word). "+

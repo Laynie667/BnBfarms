@@ -1,6 +1,7 @@
 /* WHAT'S IN THIS FILE (ui/curse.tsx)
    CURSES, on the Punishments & curses page: the slots cursed (switch on and off, allow what's on now too, lift), the
-   card that curses a slot, and your own limits (slots never cursed).
+   card that curses a slot (what's on it now, a craft, or one named, put on first), cursin' many at once (everything
+   worn of some sorts, or an outfit put on and cursed), allowin' another thing on a cursed slot, and your own limits.
 */
 import { useState } from "preact/hooks";
 import { me, nameOf, here } from "../game";
@@ -9,6 +10,10 @@ import { freshCond, type Cond } from "../rules/types";
 import { curseList, addCurse, allowWorn, setCurse, liftCurse, canCurse, CURSE_WHY, what, whenWords, slotName, neverCursed, setNever, theirCurses, askCurses, askCurseDo,
   type Curse, type CurseSet } from "../rules/curse";
 import { curseGroups, capture, LOCKS } from "../rules/gear";
+import { curseMany, allowAlso, cleanKinds } from "../rules/curse";
+import { specFrom, cleanSrc, readOutfit, onlyKinds } from "../rules/outfit";
+import type { PunMake } from "../rules/punish";
+import { OneSource, OutfitSource } from "./gearpick";
 import { st } from "../store";
 import { CondEdit } from "./rules";
 import { draw } from "./nav";
@@ -52,29 +57,34 @@ export function CurseCards(props: { mn: number }) {
         {msg && <div class="say">{msg}</div>}
       </div>
       {v.may && <CurseMake mn={mn} never={v.never} have={v.curses.map((c) => c.group)} />}
+      {v.may && <CurseMany mn={mn} />}
+      {v.may && v.curses.length > 0 && <AllowMore mn={mn} cursed={v.curses.filter((c) => c.items.length || !c.bare).map((c) => c.group)} />}
       {!mn && <NeverCard />}
     </div>
   );
 }
 
 function CurseMake(props: { mn: number; never: string[]; have: string[] }) {
-  const { mn } = props, [g, setG] = useState(""), [strict, setStrict] = useState(true), [bare, setBare] = useState(false), [lock, setLock] = useState("");
+  const { mn } = props, [src, setSrc] = useState<PunMake>({ from: "worn" }), [strict, setStrict] = useState(true), [bare, setBare] = useState(false), [lock, setLock] = useState("");
   const [when, setWhen] = useState(false), [cond, setCond] = useState<Cond>(freshCond()), [end, setEnd] = useState<"off" | "lift">("off"), [msg, setMsg] = useState("");
+  const g = typeof src.group === "string" ? src.group : "";
   const slots = curseGroups().filter((s) => !props.never.includes(s.id) && !props.have.includes(s.id)), sl = slots.find((s) => s.id === g);
-  const has = !mn && g ? capture(g) : null;
+  const has = !mn && g ? capture(g) : null, worn = (src.from || "worn") === "worn";
   const go = (): void => {
     if (!g) { setMsg("Pick a slot first."); return; }
     const set: CurseSet = { strict, bare: sl && sl.bare ? bare : false, lock: sl && sl.body ? "" : lock, cond: when ? cond : freshCond(), end };
-    if (mn) { askCurseDo(mn, "add", { group: g, set }); setMsg("Sent: their Deed curses it, if it lets you."); return; }
-    const w = addCurse(me(), g, set);
-    setMsg(w ? CURSE_WHY[w] : "Cursed."); if (!w) setG(""); draw();
+    if (mn) { askCurseDo(mn, "add", worn ? { group: g, set } : { group: g, set, src: cleanSrc(src as Record<string, unknown>) }); setMsg("Sent: their Deed curses it, if it lets you."); return; }
+    let put = null;
+    if (!worn) { const f = specFrom(cleanSrc(src as Record<string, unknown>), g, me()); if (!f.spec) { setMsg(CURSE_WHY[f.why || "bad"]); return; } put = f.spec; }
+    const w = addCurse(me(), g, set, put);
+    setMsg(w ? CURSE_WHY[w] : "Cursed."); if (!w) setSrc({ from: "worn" }); draw();
   };
   return (
     <div class="card">
       <h2>🔮 Curse a slot</h2>
-      <label class="field"><span>Which slot</span>
-        <select aria-label="Which slot" value={g} onChange={(e) => setG(val(e))}><option value="">(pick a slot)</option>{slots.map((s) => <option value={s.id}>{s.label}</option>)}</select></label>
-      {g && <p class="muted">{mn ? "It keeps what's on it now (their Deed takes it down)." : has ? "It keeps what's on it now: " + has.name + "." : "Nothin's on it now: it's kept bare."}</p>}
+      <OneSource mn={mn} m={src} put={(x) => setSrc({ ...src, ...x })} groups={slots} />
+      {g && worn && <p class="muted">{mn ? "It keeps what's on it now (their Deed takes it down)." : has ? "It keeps what's on it now: " + has.name + "." : "Nothin's on it now: it's kept bare."}</p>}
+      {g && !worn && <p class="muted">That's put on first, then the slot's cursed to keep it.</p>}
       <label class="tick"><input type="checkbox" checked={strict} onChange={(e) => setStrict(ticked(e))} /> Kept just as it is (its colour and settings come back too)</label>
       {(!sl || sl.bare) && <label class="tick"><input type="checkbox" checked={bare} onChange={(e) => setBare(ticked(e))} /> It may be bare too (taken off is fine; only somethin' else there isn't)</label>}
       {(!sl || !sl.body) && <label class="field"><span>Locked with</span>
@@ -84,6 +94,59 @@ function CurseMake(props: { mn: number; never: string[]; have: string[] }) {
       {when && cond.until > 0 && <label class="field"><span>At the end</span>
         <select aria-label="At the end" value={end} onChange={(e) => setEnd(val(e) as "off" | "lift")}><option value="off">it's switched off (and can be switched on again)</option><option value="lift">it's lifted</option></select></label>}
       <div class="row"><button class="btn" onClick={go}>Curse it</button></div>
+      {msg && <div class="say">{msg}</div>}
+    </div>
+  );
+}
+
+// cursin' many at once (BCX's "curse all", and an outfit cursed whole)
+function CurseMany(props: { mn: number }) {
+  const { mn } = props, [m, setM] = useState<PunMake>({ from: "now", kinds: ["item"], empty: false }), [strict, setStrict] = useState(true), [lock, setLock] = useState(""), [msg, setMsg] = useState("");
+  const put = (x: PunMake): void => setM({ ...m, ...x }), whole = m.from === "now", kinds = cleanKinds(m.kinds);
+  const go = (): void => {
+    const set: CurseSet = { strict, lock };
+    if (!whole && !(typeof m.code === "string" && m.code)) { setMsg("Read an outfit first."); return; }
+    if (mn) { askCurseDo(mn, "many", { kinds, empty: whole && m.empty === true, set, code: whole ? "" : m.code }); setMsg("Sent: their Deed curses them, if it lets you."); return; }
+    const r = curseMany(me(), kinds, set, whole ? null : onlyKinds(readOutfit(m.code).pieces, kinds), whole && m.empty === true);
+    setMsg(r.why ? CURSE_WHY[r.why] : r.n + " slot" + (r.n === 1 ? "" : "s") + " cursed."); draw();
+  };
+  return (
+    <div class="card">
+      <h2>🔮 Curse many at once</h2>
+      <label class="tick"><input type="radio" name="curseall" checked={whole} onChange={() => put({ from: "now" })} /> Everything {mn ? "they're" : "you're"} wearin' of some sorts, as it is now</label>
+      <label class="tick"><input type="radio" name="curseall" checked={!whole} onChange={() => put({ from: "code" })} /> An outfit, put on and every piece of it cursed</label>
+      {whole ? <div>
+        <div class="field"><span>Which sorts</span><div class="row">{(["item", "cloth", "body"] as const).map((k) => (
+          <label class="tick"><input type="checkbox" checked={kinds.includes(k)} onChange={(e) => put({ kinds: ticked(e) ? [...new Set([...kinds, k])] : kinds.filter((x) => x !== k) })} /> {k === "item" ? "restraints and toys" : k === "cloth" ? "clothes" : "the body's own (hair, eyes...)"}</label>
+        ))}</div></div>
+        <label class="tick"><input type="checkbox" checked={m.empty === true} onChange={(e) => put({ empty: ticked(e) })} /> The bare slots of those sorts too: they're kept bare</label>
+      </div> : <OutfitSource mn={mn} m={m} put={put} worn={false} />}
+      <label class="tick"><input type="checkbox" checked={strict} onChange={(e) => setStrict(ticked(e))} /> Each kept just as it is (colour and settings too)</label>
+      <label class="field"><span>Locked with</span>
+        <select aria-label="Curse-many lock" value={lock} onChange={(e) => setLock(val(e))}>{LOCKS.map((l) => <option value={l.id}>{l.label}</option>)}</select></label>
+      <p class="muted">Each slot gets its own curse (lift or change them one by one above). Slots never cursed, and slots cursed already, are left be. The body's own is never locked or kept bare.</p>
+      <div class="row"><button class="btn" onClick={go}>Curse them</button></div>
+      {msg && <div class="say">{msg}</div>}
+    </div>
+  );
+}
+// another thing allowed on a cursed slot: a craft (yours or theirs), or one named
+function AllowMore(props: { mn: number; cursed: string[] }) {
+  const { mn } = props, [m, setM] = useState<PunMake>({ from: "craft" }), [msg, setMsg] = useState("");
+  const slots = curseGroups().filter((s) => props.cursed.includes(s.id)), g = typeof m.group === "string" ? m.group : "";
+  const go = (): void => {
+    if (!g) { setMsg("Pick a cursed slot first."); return; }
+    if (mn) { askCurseDo(mn, "also", { group: g, src: cleanSrc(m as Record<string, unknown>) }); setMsg("Sent: their Deed allows it, if it lets you."); return; }
+    const f = specFrom(cleanSrc(m as Record<string, unknown>), g, me());
+    const w = f.spec ? allowAlso(me(), g, f.spec) : f.why || "bad";
+    setMsg(w ? CURSE_WHY[w] : "Allowed."); draw();
+  };
+  return (
+    <div class="card">
+      <h2>➕ Allow another thing on a cursed slot</h2>
+      <OneSource mn={mn} m={m} put={(x) => setM({ ...m, ...x })} groups={slots} worn={false} />
+      <p class="muted">Up to twelve things a slot. ("Allow what's on now", up in the list, takes what's worn.)</p>
+      <div class="row"><button class="btn" onClick={go}>Allow it</button></div>
       {msg && <div class="say">{msg}</div>}
     </div>
   );

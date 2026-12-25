@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.122.1
+// @version      0.123.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.122.1";
+  var VERSION = "0.123.0";
 
   // shared/species.js
   var WORDS = {
@@ -39378,6 +39378,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
       muted("They go in your wardrobe's Farm Ink slots and keep the farm's count. The wardrobe's Layering button moves them; /ink sizes them.")
     ];
   }
+  function farmMarks(ctx7) {
+    const list2 = ctx7.s.farmMarks || [], sure = ctx7.ui.markSure;
+    return [
+      list2.map((m) => h(
+        "div",
+        { class: "fhc-kv" },
+        h("span", null, "The " + m.name + " ", h("span", { class: "fhc-muted" }, m.who + "'s")),
+        m.keep ? chip("on for good") : sure === m.d ? h("span", null, btn("Yes, for good", () => {
+          ctx7.send("marks keep " + m.d);
+          ctx7.setUi({ markSure: null });
+        }), btn("No", () => ctx7.setUi({ markSure: null }))) : btn("Keep it for good", () => ctx7.setUi({ markSure: m.d }))
+      )),
+      list2.some((m) => !m.keep) ? h("div", null, btn("\u{1F6BF} Wash the rest off", () => ctx7.send("wash"))) : null,
+      muted("Kept for good, ?wash leaves it be; only a proprietor or your herd's owner can take it off after. The rest scrub off with a wash.")
+    ];
+  }
   function me5(ctx7) {
     const s = ctx7.s, x = mePieces(ctx7), now2 = Date.now();
     const quiet = s.quietUntil && s.quietUntil > now2;
@@ -39473,6 +39489,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         },
         s.train && { id: "train", label: "\u{1F393} Training", sum: s.train.path ? s.train.icon + " " + s.train.rankName : "not on a path", body: () => trainBody(ctx7) },
         x.cards.length && { id: "extras", label: "\u{1F9E9} Farm extras", sum: x.labels.slice(0, 2).join(" \xB7 "), body: () => x.cards },
+        (s.farmMarks || []).length && { id: "farmmarks", label: "\u{1F525} The farm's marks", sum: s.farmMarks.length + " on you" + (s.farmMarks.some((m) => m.keep) ? " \xB7 " + s.farmMarks.filter((m) => m.keep).length + " for good" : ""), body: () => farmMarks(ctx7) },
         trophies.length && { id: "trophies", label: "\u{1F3C6} Trophies", sum: trophies.length + " earned" + (tWorn ? " \xB7 " + tWorn + " on you" : ""), body: () => trophyList(ctx7) }
       ]),
       quick(ctx7, "me", [

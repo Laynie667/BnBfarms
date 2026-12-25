@@ -16,6 +16,8 @@ import { dealsMine, dealsWrote, dealOf, live, newDraft, putDraft, dropDraft, off
   mayEnd, askDeeds, theirDeeds, clauseWords, brings, setWords, makeWords, lengthWords, mins, pmapName, END_WORDS, HOW_WORDS, SIGN_WHY, MAX_CLAUSES, MAX_PUNS, MAX_MINS, type Deal, type Clause, type EndBy } from "../deeds";
 import { Field } from "./rules";
 import { MakeCard } from "./punish";
+import { PlanForm } from "./shifts";
+import { planSetWords } from "../shifts";
 import { go, back, draw } from "./nav";
 
 const val = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
@@ -133,6 +135,7 @@ function Read(props: { c: Deal }) {
         <h2>The clauses</h2>
         <ul class="list">{c.clauses.map((k, n) => (
           <li><span class="grow"><b>{n + 1}. {clauseWords(c, k)}</b>{k.k === "rule" && <small class="muted"> (a rule: it notices a break itself)</small>}
+            {k.k === "shift" && <small class="muted"> (a shift: on their Shifts page while it binds; leavin' it early breaks it)</small>}
             {k.k === "rule" && setWords(k.rule, k.set) && <span><br /><small>{setWords(k.rule, k.set)}</small></span>}
             <br /><small class="muted">Breakin' it brings: {brings(c, k)}</small></span>
             {!mineSide && c.st === "signed" && k.k === "text" && <button class="btn" onClick={() => say(markBroken(c.id, n) || "Marked: their Deed counts it.")}>Mark it broken</button>}
@@ -200,7 +203,14 @@ function Desk(props: { c: Deal }) {
           <button class="btn" disabled={!pick} onClick={() => { put({ clauses: [...c.clauses, { k: "rule", rule: pick, set: {}, text: "", pi: [], n: 1, win: 60, again: "stack" }] }); setPick(""); }}>Add the rule</button>
           <label class="field"><span>Or a clause in your own words</span><input value={words} maxLength={300} placeholder="e.g. Greet me on your knees" onInput={(e) => setWords(val(e))} /></label>
           <button class="btn" disabled={!words.trim()} onClick={() => { put({ clauses: [...c.clauses, { k: "text", rule: "", set: {}, text: words.trim(), pi: [], n: 1, win: 60, again: "stack" }] }); setWords(""); }}>Add it</button>
-          <p class="muted">A rule notices a break by itself. A clause in your own words is broken when you, one of their keyholders, or (a farm Deed) the farm marks it broken.</p>
+          <p class="muted">A rule notices a break by itself. A clause in your own words is broken when you, one of their keyholders, or (a farm Deed) the farm marks it broken.
+            A shift's theirs for as long as the Deed binds (it shows on their Shifts page), and leavin' it early breaks it.</p>
+          <PlanForm title="Or a shift they're held to" btn="Add the shift" onSet={(sp) => {
+            const w = planSetWords(sp);
+            if (!w.ok) return w.words;
+            put({ clauses: [...c.clauses, { k: "shift", rule: "", set: {}, text: w.words, sp, pi: [], n: 1, win: 60, again: "stack" }] });
+            return "Added: " + w.words + ".";
+          }} />
         </div>}
       </div>
       <div class="card">
@@ -226,7 +236,8 @@ function ClauseEdit(props: { c: Deal; k: Clause; n: number; put: (p: Partial<Cla
   const { c, k, n, put } = props, d = k.k === "rule" ? defOf(k.rule) : undefined;
   return (
     <div class="dose">
-      <p><b>{n + 1}. {k.k === "rule" ? (d ? d.name : k.rule) : "In your own words"}</b> <button class="btn" onClick={props.drop}>Take it out</button></p>
+      <p><b>{n + 1}. {k.k === "rule" ? (d ? d.name : k.rule) : k.k === "shift" ? "A shift: " + k.text : "In your own words"}</b> <button class="btn" onClick={props.drop}>Take it out</button></p>
+      {k.k === "shift" && <small class="muted">Theirs for as long as the Deed binds; leavin' it early breaks this clause. (To change it, take it out and add it again.)</small>}
       {k.k === "rule" && d && <div><small class="muted">{d.about}</small>
         {d.settings.map((s: SetDef) => <Field s={s} v={s.id in k.set ? k.set[s.id] : s.def} off={false} on={(v) => put({ set: { ...k.set, [s.id]: v } })} />)}</div>}
       {k.k === "text" && <label class="field"><span>The clause</span><input value={k.text} maxLength={300} onInput={(e) => put({ text: val(e) })} /></label>}

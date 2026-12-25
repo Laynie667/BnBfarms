@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.138.1** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.139.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.0** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -13,9 +13,9 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.2.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.122.1** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.123.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.39.0** |
-| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.20.0** |
+| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.21.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.139.0 + Companion 0.123.0 + Deed 0.21.0: Deed: punishments made from a rule's page; gear from crafts (yours or theirs), outfit codes and kept outfits (LSCG, MBS, wardrobe); outfit, curse and shift punishments; forced rules set their own way; shift clauses in Deeds; curse with crafts, curse many, allow more; say orders hold other chat till typed, said for them after 5 minutes. Farm marks: a Keep button for each on the Companion's Me tab, ?marks keep <which> (#102)**
 - **Bot 0.138.1 + Companion 0.122.1: Staff panel herd list: each row shows their numbers (milk and cum against their cap, grade, today's milk quota with streak and naughty marks, a drone's shift quota and whether it's behind, belly, ribbons), the quota on the row's summary line, and Stats, Quota and Wash buttons**
 - **Bot 0.138.0 + Companion 0.122.0 + Dispensary 0.39.0 + Breeding 1.5.0 + Conditioning 2.26.0 + Dairy 1.2.0 + Glory stalls 1.11.0: Long gear descriptions (the game's 398 letters) with crafted effects; drone quotas for nuggets and breeding drones, and the farm's own visitors for drones that fall behind; breeding fixes (no heat or breeding drones while carrying, quiet holds labour, sires told, ?belly privacy, season off ends heat, bookings expire); much fuller trap, stall, glory hole and breeding line pools, they/them in every pool swept; stall lines fit the body**
 - **Bot 0.137.0 + Deed 0.20.0: Deed 0.20.0: Shifts part two: the farm dresses you for a shift (stock outfit or farmhand uniform, your own clothes back after, its padlocks opened), and owners/keyholders see, set and take off your shifts from their own Deed on your page**

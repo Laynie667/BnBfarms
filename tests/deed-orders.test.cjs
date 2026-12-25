@@ -36,6 +36,8 @@ function page(o) {
   w.ChatRoomSendWhisper = (t, m) => { whispers.push([t, m]); };
   w.InformationSheetMenuButtons = function () { return []; };
   w.confirm = () => true;
+  w.ChatRoomGenerateChatRoomChatMessage = function (type, msg) { return { Content: msg, Type: type, Dictionary: [] }; };
+  w.ChatRoomSendChat = function () {};
   w.eval(deedSrc);
   const hid = (from, type, data) => w.ChatRoomMessage({ Type: "Hidden", Sender: from, Content: "FarmhandMsg", Dictionary: Object.assign({ v: 2, type }, data || {}) });
   const to = (mn, type) => sent.filter(([e, d]) => e === "ChatRoomChat" && d.Content === "FarmhandMsg" && d.Target === mn && d.Dictionary.type === type).map(([, d]) => d.Dictionary);
@@ -46,7 +48,8 @@ function page(o) {
 }
 
 // ORDERS (Dec 25): whispered orders ("!kneel", "!say ..."), and who may give which. A pose is done for her; come here,
-// say, beg and thank are hers to do within 90 seconds, or they're missed (the Tally, and "Obey orders" if it's on).
+// beg and thank are hers to do within 90 seconds, or they're missed (the Tally, and "Obey orders" if it's on); say holds
+// everything else she says till she's typed it, and is said for her after 5 minutes.
 (async () => {
   const P = page(); await wait(1300);
   const D = P.D();
@@ -69,13 +72,34 @@ function page(o) {
   ok(pd && pd.o === "say" && pd.text === "I'm a good cow" && P.local.some((h) => /say \u201cI'm a good cow\u201d/.test(h) || /say .I'm a good cow/.test(h)), "her keyholder: say a line; she's told, with 90 seconds");
   P.w.ServerSend("ChatRoomChat", { Type: "Chat", Content: "I'm a GOOD cow!!" });
   ok(!D.orderPending() && D.tallyCount("orders") === 2, "she says it (any case, any marks): done, and counted");
+  // a say order holds everything else she says (Dec 25): OOC, whispers to her owner and keyholders, and the farm's
+  // ?commands still go; five minutes on, her Deed says it for her
+  const typed = (type, msg, target) => { P.w.ChatRoomTargetMemberNumber = target || -1; P.w.ServerSend("ChatRoomChat", P.w.ChatRoomGenerateChatRoomChatMessage(type, msg)); return P.sent.some(([e, d]) => e === "ChatRoomChat" && d.Content === msg); };
+  wh(KEY2, "!say Moo for my keeper"); await wait(50);
+  ok(D.orderPending() && D.orderPending().until - Date.now() > 290000, "a say order gives her 5 minutes, not 90 seconds");
+  P.local.length = 0;
+  ok(!typed("Chat", "hello everyone") && P.local.some((h) => /say your order first/.test(h)), "anything else she says doesn't go, and she's told why");
+  ok(!typed("Emote", "*waves at Fren"), "...nor an emote");
+  ok(!typed("Whisper", "psst", FRIEND), "...nor a whisper to a friend");
+  ok(typed("Chat", "(brb, doorbell)"), "OOC in brackets still goes");
+  ok(typed("Whisper", "please, help", KEY), "a whisper to her keyholder always goes");
+  ok(typed("Chat", "?wash"), "the farm's ?commands still go");
+  ok(D.orderPending() && typed("Chat", "Moo for my keeper.") && !D.orderPending(), "she types the line out and sends it: it goes, and the order's done");
+  ok(typed("Chat", "hello again"), "after: she talks freely");
+  await wait(10100);
+  wh(KEY, "!say I belong in the barn"); await wait(50);
+  D.orderPending().until = Date.now() - 1000; P.local.length = 0;
+  const missedBefore = D.tallyCount("ordersMissed");
+  D.orderTick();
+  ok(!D.orderPending() && P.sent.some(([e, d]) => e === "ChatRoomChat" && d.Type === "Chat" && d.Content === "I belong in the barn") && D.tallyCount("ordersMissed") === missedBefore + 1 && P.local.some((h) => /said it for you/.test(h)),
+    "five minutes and not said: her Deed says it out loud for her, and it counts as missed");
   // a missed one, with "Obey orders" on
   D.setRule(OWNER, "social.orders", { on: true });
   wh(KEY2, "!beg"); await wait(50);
   D.orderPending().until = Date.now() - 1000; P.local.length = 0;
   const brokeBefore = D.tallyCount("broke");
   D.orderTick();
-  ok(!D.orderPending() && D.tallyCount("ordersMissed") === 1 && D.tallyCount("broke") === brokeBefore + 1 && P.local.some((h) => /missed your order/.test(h)), "she doesn't beg in time: missed, counted, and it breaks \"Obey orders\"");
+  ok(!D.orderPending() && D.tallyCount("ordersMissed") === 2 && D.tallyCount("broke") === brokeBefore + 1 && P.local.some((h) => /missed your order/.test(h)), "she doesn't beg in time: missed, counted, and it breaks \"Obey orders\"");
   ok(P.whispers.some(([t, m]) => t === KEY2 && /missed your order: beg/.test(m)), "the one who gave it is told (a whisper: they've no Deed)");
   // come here: map rooms only
   await wait(10100);
@@ -89,7 +113,7 @@ function page(o) {
   D.orderTick();
   ok(D.orderPending() && D.orderPending().o === "come", "on a map: she's to come to them; still far off, it's waitin'");
   P.w.Player.MapData.Pos = { X: 5, Y: 7 }; D.orderTick();
-  ok(!D.orderPending() && D.tallyCount("orders") === 3, "she walks over beside them: done");
+  ok(!D.orderPending() && D.tallyCount("orders") === 4, "she walks over beside them: done");
   // her Rule book comes first
   D.setRule(OWNER, "body.kneel", { on: true });
   await wait(10100);

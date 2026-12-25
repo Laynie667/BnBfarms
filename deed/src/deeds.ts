@@ -34,13 +34,16 @@ import { hardOn, keyholders, isKey, lock, addKey, unlock, wards } from "./ring";
 import { defOf, limitOf, whenDealLive, heldByDeal, cleanSettings, DEAL_ID, memo, remember } from "./rules/engine";
 import { putPun, dropDealPuns, onClauseBroken, summary as punSummary, punOf, type PunMake, PUN_WHY, type PunWhy } from "./rules/punish";
 import { cleanPunCfg, freshCond, type RuleState } from "./rules/types";
+import { cleanSrc } from "./rules/outfit";
+import { bindPlan, dropBound, whenBound, planSetWords, boundCount, type PlanSet } from "./shifts";
 import { onlyTheirs } from "./private";
 import { bump } from "./tally";
 
 export type EndBy = "either" | "writer" | "keys" | "farm";
 export const END_WORDS: Record<EndBy, string> = { either: "either of you", writer: "the writer only", keys: "the writer or your keyholders", farm: "the farm (its proprietors)" };
 export type DealSt = "draft" | "offered" | "signed" | "ended" | "declined";
-export interface Clause { k: "rule" | "text"; rule: string; set: Record<string, unknown>; text: string; pi: number[]; n: number; win: number; again: "restart" | "stack" | "ignore"; climb?: boolean; }
+export interface Clause { k: "rule" | "text" | "shift"; rule: string; set: Record<string, unknown>; text: string; pi: number[]; n: number; win: number; again: "restart" | "stack" | "ignore"; climb?: boolean;
+  sp?: PlanSet; }   // (a shift clause: the shift it holds you to, Dec 25)
 export interface Deal {
   id: string; title: string; note: string; writer: number; signer: number;
   clauses: Clause[]; puns: PunMake[];
@@ -56,10 +59,14 @@ const int = (v: unknown, lo: number, hi: number, d: number): number => (typeof v
 const str = (v: unknown, n: number): string => oneLine(typeof v === "string" ? v : "", n);
 function cleanMake(raw: unknown): PunMake | null {
   const x = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
-  if (!x || !["item", "rule", "lines", "dose", "krypto"].includes(String(x.kind))) return null;
+  if (!x || !["item", "rule", "lines", "dose", "krypto", "outfit", "curse", "shift"].includes(String(x.kind))) return null;
   const m: Record<string, unknown> = { kind: x.kind, name: str(x.name, 40), mins: int(x.mins, 0, 10080, 30), tell: x.tell === true };
-  if (x.kind === "item") Object.assign(m, { group: str(x.group, 40), from: x.from === "worn" ? "worn" : "named", asset: str(x.asset, 60), lock: str(x.lock, 40), off: x.off !== false });
-  if (x.kind === "rule") m.rule = str(x.rule, 40);
+  // (gear from what's worn, one named, a craft, the signer's own craft, or an outfit code: outfit/rules/outfit.ts)
+  if (x.kind === "item") Object.assign(m, cleanSrc(x), { group: str(x.group, 40), lock: str(x.lock, 40), off: x.off !== false });
+  if (x.kind === "outfit" || x.kind === "curse") Object.assign(m, cleanSrc(x), { group: str(x.group, 40), lock: str(x.lock, 40), off: x.off !== false,
+    kinds: (Array.isArray(x.kinds) ? x.kinds : []).filter((k) => k === "item" || k === "cloth" || k === "body"), empty: x.empty === true, strict: x.strict !== false });
+  if (x.kind === "shift" && x.shift && typeof x.shift === "object") m.shift = x.shift;
+  if (x.kind === "rule") { m.rule = str(x.rule, 40); if (x.rset && typeof x.rset === "object" && defOf(String(m.rule))) m.rset = cleanSettings(String(m.rule), x.rset); }
   if (x.kind === "lines") Object.assign(m, { text: str(x.text, 200), count: int(x.count, 1, 100, 10), quiet: x.quiet !== false });
   if (x.kind === "dose") {
     const ds = Array.isArray(x.doses) ? x.doses.slice(0, 4) : [];
@@ -74,18 +81,31 @@ function cleanClause(raw: unknown, nPuns: number): Clause | null {
   if (!x) return null;
   const pc = cleanPunCfg({ ids: [], n: x.n, win: x.win, again: x.again });
   const pi = Array.isArray(x.pi) ? [...new Set(x.pi.filter((i): i is number => Number.isInteger(i) && i >= 0 && i < nPuns))].slice(0, MAX_PUNS) : [];
-  const c: Clause = { k: x.k === "rule" ? "rule" : "text", rule: "", set: {}, text: "", pi, n: pc.n, win: pc.win, again: pc.again };
+  const c: Clause = { k: x.k === "rule" ? "rule" : x.k === "shift" ? "shift" : "text", rule: "", set: {}, text: "", pi, n: pc.n, win: pc.win, again: pc.again };
   if (x.climb === true && pi.length > 1) c.climb = true;   // (broken again within a week: the next of its punishments, in order)
   if (c.k === "rule") { const r = str(x.rule, 40); if (!defOf(r)) return null; c.rule = r; c.set = cleanSettings(r, x.set); }
+  else if (c.k === "shift") { c.sp = cleanSp(x.sp); const w = planSetWords(c.sp); if (!w.ok) return null; c.text = w.words; }
   else { c.text = str(x.text, 300); if (!c.text) return null; }
   return c;
+}
+// a shift clause's shift: only what a shift is set with
+function cleanSp(v: unknown): PlanSet {
+  const x = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
+  const n = (k: string, lo: number, hi: number, d: number): number => int(x[k], lo, hi, d);
+  return { kind: x.kind === "hand" || x.kind === "drone" ? x.kind : "stock", dkind: str(x.dkind, 20) || "labour", name: str(x.name, 40), mode: x.mode === "len" || x.mode === "week" ? x.mode : "days",
+    days: Array.isArray(x.days) ? x.days.filter((d) => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6) : [1, 2, 3, 4, 5],
+    from: n("from", 0, 1439, 540), to: n("to", 1, 1440, 600), mins: n("mins", 15, 720, 60), hours: n("hours", 1, 60, 5), auto: x.auto !== false, pauses: n("pauses", 0, 5, 3),
+    early: x.early !== false, dress: x.dress !== false };
 }
 const isEnd = (v: unknown): v is EndBy => v === "either" || v === "writer" || v === "keys" || v === "farm";
 const isSt = (v: unknown): v is DealSt => v === "draft" || v === "offered" || v === "signed" || v === "ended" || v === "declined";
 export function cleanDeal(id: string, raw: unknown): Deal | null {
   const x = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
   if (!x || !DEAL_ID.test(id)) return null;
-  const puns = (Array.isArray(x.puns) ? x.puns : []).slice(0, MAX_PUNS).map(cleanMake).filter((p): p is PunMake => !!p);
+  // (outfit codes are big: a Deed carries 48,000 letters of them at most)
+  let codes = 0;
+  const puns = (Array.isArray(x.puns) ? x.puns : []).slice(0, MAX_PUNS).map(cleanMake).filter((p): p is PunMake => !!p)
+    .filter((p) => { const n = typeof p.code === "string" ? p.code.length : 0; codes += n; return codes <= 48000; });
   const clauses = (Array.isArray(x.clauses) ? x.clauses : []).slice(0, MAX_CLAUSES).map((c) => cleanClause(c, puns.length)).filter((c): c is Clause => !!c);
   const rules = clauses.filter((c) => c.k === "rule").map((c) => c.rule);
   if (new Set(rules).size !== rules.length) return null;   // (one clause a rule)
@@ -128,7 +148,7 @@ export function mins(m: number): string {
   return [d ? d + " day" + (d === 1 ? "" : "s") : "", h ? h + " h" : "", !d && r ? r + " min" : ""].filter(Boolean).join(" ") || "0 min";
 }
 export const lengthWords = (c: { mins: number }): string => (c.mins ? mins(c.mins) : "till it's released");
-export const clauseWords = (c: Deal, k: Clause): string => (k.k === "rule" ? "\u201c" + ((defOf(k.rule) || { name: k.rule }).name) + "\u201d" : "\u201c" + k.text + "\u201d");
+export const clauseWords = (c: Deal, k: Clause): string => (k.k === "rule" ? "\u201c" + ((defOf(k.rule) || { name: k.rule }).name) + "\u201d" : k.k === "shift" ? "a shift: " + k.text : "\u201c" + k.text + "\u201d");
 // how a rule's set, in words (so the one signin' reads exactly what it asks)
 export function setWords(rule: string, set: Record<string, unknown>): string {
   const d = defOf(rule);
@@ -149,12 +169,20 @@ export function setWords(rule: string, set: Record<string, unknown>): string {
   return out.join(" · ");
 }
 // a punishment a Deed carries, in words (before it's made on the signer's Deed)
+const gearWords = (x: Record<string, unknown>): string => (x.from === "worn" ? "what they're wearin' there when they sign" : x.from === "craft" ? "the writer's craft " + (x.craft && typeof x.craft === "object" ? "\u201c" + str((x.craft as Record<string, unknown>).Name, 40) + "\u201d" : "")
+  : x.from === "theirs" ? "their own craft \u201c" + str(x.cn, 40) + "\u201d" : x.from === "code" ? "that slot's piece of an outfit" : str(x.asset, 60));
+const kindWords = (v: unknown): string => { const k = Array.isArray(v) && v.length ? v : ["item"]; return k.map((y) => (y === "item" ? "restraints" : y === "cloth" ? "clothes" : "the body's own")).join(" and "); };
 export function makeWords(m: PunMake): string {
   const x = m as Record<string, unknown>, len = Number(x.mins) > 0 ? ", " + mins(Number(x.mins)) : "";
   switch (x.kind) {
     case "lines": return x.count + " lines of \u201c" + str(x.text, 200) + "\u201d" + (x.quiet !== false ? " (no talkin' out loud till they're written)" : "") + (Number(x.mins) > 0 ? ", over anyway after " + mins(Number(x.mins)) : "");
     case "rule": return "\u201c" + ((defOf(String(x.rule)) || { name: String(x.rule) }).name) + "\u201d forced on" + (Number(x.mins) > 0 ? len : ", till it's lifted");
-    case "item": return (x.from === "worn" ? "what they're wearin' on " + str(x.group, 40) + " when they sign" : str(x.asset, 60) + " on " + str(x.group, 40)) + (x.lock ? ", locked" : "") + (Number(x.mins) > 0 ? len : ", till it's lifted");
+    case "item": return gearWords(x) + " on " + str(x.group, 40) + (x.lock ? ", locked" : "") + (Number(x.mins) > 0 ? len : ", till it's lifted");
+    case "outfit": return (x.from === "worn" ? "what they're wearin' when they sign (" + kindWords(x.kinds) + "), held on" : "an outfit put on them and held (" + kindWords(x.kinds) + ")") + (x.lock ? ", locked" : "") + (Number(x.mins) > 0 ? len : ", till it's lifted");
+    case "curse": return (x.from === "code" ? "an outfit put on them and cursed" : ["craft", "theirs", "named"].includes(String(x.from)) && x.group ? gearWords(x) + " put on " + str(x.group, 40) + " and cursed"
+      : "the " + kindWords(x.kinds) + " they're wearin' cursed" + (x.empty === true ? ", the bare slots kept bare" : "")) + (x.lock ? ", locked" : "") + (Number(x.mins) > 0 ? len : ", till it's lifted");
+    case "shift": { const s = (x.shift && typeof x.shift === "object" ? x.shift : {}) as Record<string, unknown>;
+      return "a " + mins(int(s.mins, 15, 720, 60)) + " shift owed as " + (s.kind === "hand" ? "a farmhand" : s.kind === "drone" ? "a drone (" + str(s.dkind, 20) + ")" : "livestock") + (Number(x.mins) > 0 ? ", to be worked within " + mins(Number(x.mins)) : ", till it's worked"); }
     case "dose": return "a dose: " + (Array.isArray(x.doses) ? (x.doses as Record<string, unknown>[]).map((d) => str(d.id, 30) + (d.strength && d.strength !== "whole" ? " (" + str(d.strength, 10) + ")" : "")).join(", ") : "") + (x.how && x.how !== "once" ? ", " + ({ later: "time-release", drip: "on a drip", shot: "an injector" } as Record<string, string>)[String(x.how)] : "");
     case "krypto": return "their kryptonite, from the farm's books" + len;
   }
@@ -230,11 +258,12 @@ export function withdraw(id: string): boolean {
 }
 
 // ── signin' (yours) ──
-export type SignWhy = "nosuch" | "blocked" | "never" | "held" | "hardkeys" | "full" | "pun";
+export type SignWhy = "nosuch" | "blocked" | "never" | "held" | "hardkeys" | "full" | "pun" | "shifts";
 export const SIGN_WHY: Record<SignWhy, string> = {
   nosuch: "That offer isn't here any more.", blocked: "You've blocked the writer.", never: "One of its rules is a limit of yours: it can't be signed.",
   held: "Another Deed of yours holds one of its rules already.", hardkeys: "You're in hardcore and the writer doesn't hold a key: your keyholders would have to add them first.",
   full: "You've as many Deeds runnin' as the Deed holds.", pun: "One of its punishments can't be made on your Deed",
+  shifts: "You've as many shifts held by Deeds and punishments as the Deed keeps.",
 };
 export function signCheck(c: Deal): { why: SignWhy; what?: string } | null {
   if (c.st !== "offered" || c.signer !== me()) return { why: "nosuch" };
@@ -243,11 +272,15 @@ export function signCheck(c: Deal): { why: SignWhy; what?: string } | null {
     if (limitOf(k.rule) === "never") return { why: "never", what: (defOf(k.rule) || { name: k.rule }).name };
     if (heldByDeal(k.rule)) return { why: "held", what: (defOf(k.rule) || { name: k.rule }).name };
   }
+  const sh = c.clauses.filter((k) => k.k === "shift").length;
+  if (sh && boundCount() + sh > 10) return { why: "shifts" };
   if (c.hard && hardOn() && !isKey(c.writer)) return { why: "hardkeys" };
   if (dealsMine().filter(live).length >= MAX_LIVE) return { why: "full" };
   return null;
 }
 function apply(c: Deal, fresh: boolean): void {
+  // a shift clause: the shift's yours for as long as it binds (set once; applied again, it's the same one)
+  c.clauses.forEach((k, n) => { if (k.k === "shift" && k.sp) bindPlan({ ct: c.id, cn: n }, k.sp, c.writer); });
   for (const k of c.clauses) {
     if (k.k !== "rule") continue;
     const d = defOf(k.rule);
@@ -318,6 +351,7 @@ function release(c: Deal): void {
   }
   for (let n = 0; n < c.clauses.length; n++) delete st().breaks["deal." + c.id + "." + n];
   dropDealPuns(c.id);
+  dropBound({ ct: c.id }, c.writer);
 }
 export function endDeal(id: string, how: string, by: number): boolean {
   const c = mine()[id];
@@ -422,13 +456,18 @@ export function markBroken(id: string, n: number): string {
 }
 function broke(c: Deal, n: number, by: number): void {
   const k = c.clauses[n];
-  if (!k || k.k !== "text" || !live(c)) return;
+  if (!k || (k.k !== "text" && k.k !== "shift") || !live(c)) return;
   const key = "deal." + c.id + "." + n, S = st();
   (S.breaks[key] = S.breaks[key] || []).push(now());
   if (S.breaks[key].length > 50) S.breaks[key].splice(0, S.breaks[key].length - 50);
   bump("clause");
-  add(by, "broke", nameOf(by) + " marked \u201c" + k.text + "\u201d broken (the Deed \u201c" + c.title + "\u201d)", true);
-  note("" + who(by) + " says you broke \u201c" + k.text + "\u201d (your Deed \u201c" + c.title + "\u201d).");
+  if (k.k === "shift") {
+    add(me(), "broke", "left a shift early: " + k.text + " (the Deed \u201c" + c.title + "\u201d)", true);
+    note("You left a shift your Deed \u201c" + c.title + "\u201d holds you to early: that breaks it (" + k.text + ").");
+  } else {
+    add(by, "broke", nameOf(by) + " marked \u201c" + k.text + "\u201d broken (the Deed \u201c" + c.title + "\u201d)", true);
+    note("" + who(by) + " says you broke \u201c" + k.text + "\u201d (your Deed \u201c" + c.title + "\u201d).");
+  }
   onClauseBroken(key, { ids: k.pi.map((i) => c.pmap[i]).filter(Boolean), n: k.n, win: k.win, again: k.again, climb: k.climb }, k.text, c.writer);
   save(); changed();
 }
@@ -561,6 +600,8 @@ export function onDealMsg(m: Msg): boolean {
 export function initDeeds(): void {
   cleanDeeds();
   whenDealLive((ct) => live(mine()[ct]));
+  // a Deed's shift, left early: that clause is broken (its punishments come as any broken clause's)
+  whenBound((pl, how) => { if (pl.ct && how === "early") { const c = mine()[pl.ct]; if (c) broke(c, pl.cn || 0, c.writer); } });
 }
 // a peek at what it holds, for the UI
 export const pmapName = (c: Deal, i: number): string => { const id = c.pmap[i], d = id ? punOf(id) : undefined; return d ? d.name + " (" + punSummary(d) + ")" : (str(c.puns[i] && c.puns[i].name, 40) || String(c.puns[i] && c.puns[i].kind)); };

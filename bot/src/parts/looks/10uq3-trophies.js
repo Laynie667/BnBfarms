@@ -12,6 +12,8 @@
          ?wash                 scrubs the farm's marks off, unless they've been seared on for good
          ?brand <who> keep     proprietors, the herd's owner: seared on for good (?marks keep, their own)
          ?marks                what the farm's marked on you, and ?marks keep
+         ?marks keep <which>   just the one (its name, or the brand's own: "?marks keep moon paw"); (Dec 25, #102 Sumire)
+                               their Companion's Me tab lists each mark with its own Keep button (marksStateFor)
          ?brand <who> clear    (proprietors, the herd's owner) takes the brand and every mark off, kept ones too
        Only with "Farm can ink me" on and a Companion new enough (0.63.0), and never if their limits rule out a brand
        or marks (written in later, and the marks come off).
@@ -302,14 +304,18 @@
     "🔥 %t bites down and keeps still while the iron goes over %m a second time. They wanted it kept, and now it is.",
   ];
   // ?brand <who> keep: the farm's marks on them, seared on for good (proprietors, the herd's owner, or themselves)
-  function brandKeep(by, t, R){
+  // which (optional): just the mark called that (its brand's name, its own name, or who left it)
+  const markIs = (m, which) => { const w = String(which || "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); if (!w) return true;
+    return m.d.toLowerCase() === w.replace(/ /g, "") || markName(m.d) === w || markName(m.d).replace(/ brand$|'s brand$/, "") === w.replace(/ brand$/, "") || markWho(m.d).replace(/^the /, "") === w.replace(/^the /, ""); };
+  function brandKeep(by, t, R, which){
     const r = t ? rec(t) : null;
     if (!r){ R("Keep whose marks, sugar? ?brand <who> keep sears the farm's marks on for good, so ?wash leaves 'em. ?marks keep for your own."); return; }
     if (!(t === by || isProprietor(by) || membership(t, by))){ R("Only a proprietor, the herd's owner or " + plainName(t) + " themselves can sear the farm's marks on for good, hon."); return; }
     const marks = Array.isArray(r.marks) ? r.marks : [];
     if (!marks.length){ R((t === by ? "You've" : plainName(t) + " has") + " none of the farm's marks to keep, sugar. The beasts in the traps leave theirs, with \"Farm can ink me\" on."); return; }
-    const fresh = marks.filter((m) => !m.keep);
-    if (!fresh.length){ R("Everything the farm's marked on " + (t === by ? "you" : plainName(t)) + " is on for good already."); return; }
+    if (which && !marks.some((m) => markIs(m, which))){ R("There's no mark like that on " + (t === by ? "you" : plainName(t)) + ", sugar: " + marks.map((m) => "the " + markName(m.d)).join(", ") + "."); return; }
+    const fresh = marks.filter((m) => !m.keep && markIs(m, which));
+    if (!fresh.length){ R((which ? "That one's" : "Everything the farm's marked on " + (t === by ? "you" : plainName(t)) + " is") + " on for good already."); return; }
     const now = Date.now();
     for (const m of fresh){ m.keep = 1; m.at = now; }   // (seared again: fresh and red, healin' over three days)
     saveLedger(); audit(by, "MARK_KEEP", t + " " + fresh.map((m) => m.d).join(",")); syncCompanions(true);
@@ -330,11 +336,16 @@
   // ?marks: the farm's marks on you · ?marks keep: yours, on for good (?brand is staff's, so this is yours)
   function marksCommand(sender, args, R){
     const r = rec(sender), marks = r && Array.isArray(r.marks) ? r.marks : [], tats = tatsNow(r);
-    if (/^keep$/i.test(args[0] || "")){ brandKeep(sender, sender, R); return; }
+    if (/^keep$/i.test(args[0] || "")){ brandKeep(sender, sender, R, args.slice(1).join(" ")); return; }
     const inked = tats.length ? " 🖋️ The traps' ink on you: " + tats.map((x) => tatLabel(x) + " (wears off in " + tatLeft(x) + ")").join(", ") + ". ?wash scrubs it off sooner." : "";
     if (!marks.length){ R((tats.length ? "None of the farm's brands on you, sugar." : "You've none of the farm's marks on you, sugar. The beasts in the traps leave theirs, with \"Farm can ink me\" on in your Companion.") + inked); return; }
     R("🔥 The farm's marks on you: " + marks.map((m) => "the " + markName(m.d) + " (" + markWho(m.d) + "'s" + (m.keep ? ", on for good" : ", ?wash scrubs it off") + ")").join(", ") + "." +
-      (marks.some((m) => !m.keep) ? " ?marks keep sears yours on for good." : "") + inked);
+      (marks.some((m) => !m.keep) ? " ?marks keep sears yours on for good (?marks keep " + markName(marks.find((m) => !m.keep).d) + " for just the one), or keep each from your Companion's Me tab." : "") + inked);
+  }
+  // for their Companion's Me tab: each mark, with its own Keep button (Dec 25, #102)
+  function marksStateFor(mn){
+    const r = rec(mn); if (!r || !Array.isArray(r.marks) || !r.marks.length || noMarks(mn)) return null;
+    return r.marks.map((m) => ({ d: m.d, name: markName(m.d), who: markWho(m.d), keep: !!m.keep, at: m.at }));
   }
   addCommand("marks", { topic: "milk", run: (c) => marksCommand(c.sender, c.args, c.R) });
-  if (W.__FARMHAND_TEST__) Object.assign(W, { __trophies: TROPHIES, __stampOf: (s, k) => stampOf(s, k), __trapMarkAfter: (m, k) => trapMarkAfter(m, k), __trapWords: (m, w, h) => trapWords(m, w, h), __marksInk: (m) => marksInk(m), __trapMarkSets: () => ({ TRAP_MARK, TRAP_TAT, MARK_LINES, KIND_MARK_LINES, TAT_LINES }) });
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __marksState: (m) => marksStateFor(m), __trophies: TROPHIES, __stampOf: (s, k) => stampOf(s, k), __trapMarkAfter: (m, k) => trapMarkAfter(m, k), __trapWords: (m, w, h) => trapWords(m, w, h), __marksInk: (m) => marksInk(m), __trapMarkSets: () => ({ TRAP_MARK, TRAP_TAT, MARK_LINES, KIND_MARK_LINES, TAT_LINES }) });

@@ -10,7 +10,10 @@ import { defOf, allDefs } from "../rules/engine";
 import { freshPun, type PunCfg } from "../rules/types";
 import { punDefs, punRunning, owedLines, writeLine, makePun, dropPun, givePun, liftPun, canPun, PUN_WHY, KIND_NAMES, HOW_NAMES, summary, mins,
   theirPun, askPun, askPunDo, LOAD_RE, UNITS, LOAD_MAX, amountIn, type PunDef, type Running, type PunMake, type DoseHow } from "../rules/punish";
-import { itemGroups, LOCKS, capture } from "../rules/gear";
+import { itemGroups, curseGroups, LOCKS } from "../rules/gear";
+import { pinToRule } from "../rules/punish";
+import { askRules } from "../rules/engine";
+import { OneSource, OutfitSource, ShiftFields, RuleSetFields } from "./gearpick";
 import { draw } from "./nav";
 import { PROPRIETORS } from "../config";
 import { dosing, type BookDose } from "../parts";
@@ -104,43 +107,73 @@ function Lines() {
 }
 
 // (mn -1: a punishment for a Deed you're writin', made on their Deed when they sign: onMake keeps it in the draft)
-export function MakeCard(props: { mn: number; onMake?: (m: PunMake) => string; title?: string }) {
-  const { mn } = props, [m, setM] = useState<PunMake>({ kind: "item", mins: 30, from: "worn", lock: "", off: true, tell: false, count: 10, quiet: true }), [msg, setMsg] = useState("");
+// (rule: made from a rule's page, and that rule brings it)
+type CurseHow = "worn" | "outfit" | "one";
+export function MakeCard(props: { mn: number; onMake?: (m: PunMake) => string; title?: string; rule?: string }) {
+  const { mn } = props, [m, setM] = useState<PunMake>({ kind: "item", mins: 30, from: "worn", lock: "", off: true, tell: false, count: 10, quiet: true, kinds: ["item", "cloth"], strict: true }), [msg, setMsg] = useState("");
+  const [ch, setCh] = useState<CurseHow>("worn");
   const put = (x: PunMake): void => setM({ ...m, ...x });
   const groups = itemGroups(), rules = allDefs().filter((d) => d.id.indexOf("settings.") !== 0);
-  const g = typeof m.group === "string" ? m.group : "", has = !mn && g ? capture(g) : null;
+  // what goes over the wire: a curse's way picked, only what it needs
+  const out = (): PunMake => {
+    if (m.kind !== "curse") return m;
+    if (ch === "worn") return { ...m, from: "now", code: undefined, craft: undefined, group: undefined };
+    if (ch === "outfit") return { ...m, from: "code", empty: false, group: undefined };
+    return { ...m, empty: false, kinds: undefined };
+  };
   const make = (): void => {
-    if (props.onMake) { setMsg(props.onMake(m)); return; }
-    if (mn) { askPunDo(mn, "make", { def: m }); setMsg("Sent: their Deed makes it, if it lets you."); return; }
-    const r = makePun(me(), m);
-    setMsg(r.why ? PUN_WHY[r.why] : "Made."); draw();
+    const x = out();
+    if (props.onMake) { setMsg(props.onMake(x)); return; }
+    if (mn) { askPunDo(mn, "make", props.rule ? { def: x, rule: props.rule } : { def: x }); if (props.rule) askRules(mn); setMsg("Sent: their Deed makes it, if it lets you."); return; }
+    const r = makePun(me(), x);
+    if (r.why) { setMsg(PUN_WHY[r.why]); return; }
+    const pw = props.rule ? pinToRule(me(), props.rule, r.id) : null;
+    setMsg(props.rule ? (pw ? "Made, but it couldn't be pinned to this rule." : "Made: breakin' this rule brings it now.") : "Made."); draw();
   };
   return (
     <div class="card">
       <h2>{props.title || "🔨 Make one"}</h2>
       <label class="field"><span>What it is</span>
-        <select aria-label="What it is" value={String(m.kind)} onChange={(e) => put({ kind: val(e) })}>
-          <option value="item">{KIND_NAMES.item}</option><option value="rule">{KIND_NAMES.rule}</option><option value="lines">{KIND_NAMES.lines}</option><option value="dose">{KIND_NAMES.dose}</option>
+        <select aria-label="What it is" value={String(m.kind)} onChange={(e) => put({ kind: val(e), from: val(e) === "item" ? "worn" : val(e) === "outfit" ? "code" : m.from })}>
+          <option value="item">{KIND_NAMES.item}</option><option value="outfit">{KIND_NAMES.outfit}</option><option value="curse">{KIND_NAMES.curse}</option>
+          <option value="rule">{KIND_NAMES.rule}</option><option value="lines">{KIND_NAMES.lines}</option><option value="shift">{KIND_NAMES.shift}</option><option value="dose">{KIND_NAMES.dose}</option>
           {PROPRIETORS.includes(mn || me()) && <option value="krypto">{KIND_NAMES.krypto}</option>}
         </select></label>
       <label class="field"><span>Its name</span><input value={String(m.name || "")} maxLength={40} placeholder={KIND_NAMES[(m.kind as "item") || "item"]} onInput={(e) => put({ name: val(e) })} /></label>
-      {m.kind === "item" && <div>
-        <label class="field"><span>Where</span>
-          <select aria-label="Where" value={g} onChange={(e) => put({ group: val(e) })}>
-            <option value="">(pick a slot)</option>{groups.map((x) => <option value={x.id}>{x.label}</option>)}
-          </select></label>
-        <label class="tick"><input type="radio" name="punfrom" checked={m.from === "worn"} onChange={() => put({ from: "worn" })} /> What {mn ? "they're" : "you're"} wearin' there {mn === -1 ? "when they sign" : "now"}, just as it is
-          {!mn && g ? <span class="muted"> ({has ? has.name : "nothin' there"})</span> : null}</label>
-        <label class="tick"><input type="radio" name="punfrom" checked={m.from !== "worn"} onChange={() => put({ from: "named" })} /> A thing by its game name</label>
-        {m.from !== "worn" && <label class="field"><span>Its game name</span><input value={String(m.asset || "")} maxLength={60} placeholder="e.g. BallGag" onInput={(e) => put({ asset: val(e) })} /></label>}
+      {m.kind === "item" && <OneSource mn={mn} m={m} put={put} groups={groups} />}
+      {m.kind === "outfit" && <div>
+        <OutfitSource mn={mn} m={m} put={put} wornWords={"What " + (mn ? "they're" : "you're") + " wearin' " + (mn === -1 ? "when they sign" : "now") + " (of the sorts ticked below)"} />
+        <p class="muted">Each piece goes on in place of what's there, and back on if it comes off.</p>
+      </div>}
+      {m.kind === "curse" && <div>
+        <label class="tick"><input type="radio" name="cursehow" checked={ch === "worn"} onChange={() => setCh("worn")} /> Everything {mn ? "they're" : "you're"} wearin' of some sorts, when it starts (BCX's "curse all")</label>
+        <label class="tick"><input type="radio" name="cursehow" checked={ch === "outfit"} onChange={() => setCh("outfit")} /> An outfit put on, and every piece of it cursed</label>
+        <label class="tick"><input type="radio" name="cursehow" checked={ch === "one"} onChange={() => setCh("one")} /> One thing put on one slot, and cursed</label>
+        {ch === "worn" && <div>
+          <div class="field"><span>Which sorts</span><div class="row">{(["item", "cloth", "body"] as const).map((k) => {
+            const ks = (Array.isArray(m.kinds) ? m.kinds : []) as string[];
+            return <label class="tick"><input type="checkbox" checked={ks.includes(k)} onChange={(e) => put({ kinds: ticked(e) ? [...new Set([...ks, k])] : ks.filter((x) => x !== k) })} /> {k === "item" ? "restraints and toys" : k === "cloth" ? "clothes" : "the body's own (hair, eyes...)"}</label>;
+          })}</div></div>
+          <label class="tick"><input type="checkbox" checked={m.empty === true} onChange={(e) => put({ empty: ticked(e) })} /> The bare slots of those sorts too: they're kept bare</label>
+        </div>}
+        {ch === "outfit" && <OutfitSource mn={mn} m={m} put={put} worn={false} />}
+        {ch === "one" && <OneSource mn={mn} m={m} put={put} groups={curseGroups().filter((s) => !s.body)} worn={false} />}
+        <label class="tick"><input type="checkbox" checked={m.strict !== false} onChange={(e) => put({ strict: ticked(e) })} /> Kept just as it is (its colour and settings come back too)</label>
+        <p class="muted">Its curses lift when it ends. Slots {mn ? "they've" : "you've"} marked never cursed, and slots cursed already, are left be.</p>
+      </div>}
+      {(m.kind === "item" || m.kind === "outfit" || m.kind === "curse") && <div>
         <label class="field"><span>Locked with</span>
           <select aria-label="Locked with" value={String(m.lock || "")} onChange={(e) => put({ lock: val(e) })}>{LOCKS.map((l) => <option value={l.id}>{l.label}</option>)}</select></label>
-        <label class="tick"><input type="checkbox" checked={m.off !== false} onChange={(e) => put({ off: ticked(e) })} /> It comes off when it's over (unless it was on already)</label>
+        {(m.kind !== "curse" || ch !== "worn") && <label class="tick"><input type="checkbox" checked={m.off !== false} onChange={(e) => put({ off: ticked(e) })} /> It comes off when it's over (unless it was on already)</label>}
       </div>}
-      {m.kind === "rule" && <label class="field"><span>The rule</span>
-        <select aria-label="The rule" value={String(m.rule || "")} onChange={(e) => put({ rule: val(e) })}>
-          <option value="">(pick a rule)</option>{rules.map((d) => <option value={d.id}>{d.name}</option>)}
-        </select></label>}
+      {m.kind === "rule" && <div>
+        <label class="field"><span>The rule</span>
+          <select aria-label="The rule" value={String(m.rule || "")} onChange={(e) => put({ rule: val(e), rset: undefined })}>
+            <option value="">(pick a rule)</option>{rules.map((d) => <option value={d.id}>{d.name}</option>)}
+          </select></label>
+        {typeof m.rule === "string" && m.rule && <RuleSetFields rule={m.rule} mn={mn} m={m} put={put} />}
+      </div>}
+      {m.kind === "shift" && <ShiftFields m={m} put={put} />}
       {m.kind === "lines" && <div>
         <label class="field"><span>The line</span><input value={String(m.text || "")} maxLength={200} placeholder="I will mind my manners on the farm." onInput={(e) => put({ text: val(e) })} /></label>
         <label class="field"><span>How many times</span><input type="number" min={1} max={100} value={String(m.count)} size={6} onInput={(e) => put({ count: Number(val(e)) })} /></label>
@@ -148,7 +181,8 @@ export function MakeCard(props: { mn: number; onMake?: (m: PunMake) => string; t
       </div>}
       {m.kind === "dose" && <DoseFields m={m} mn={mn} put={put} />}
       {m.kind === "krypto" && <p class="muted">{mn ? "Their" : "Your"} kryptonite, from the farm's books: for that long {mn ? "they're" : "you're"} livestock on {mn ? "their" : "your"} own farm (the traps can catch {mn ? "them" : "you"}, every shot hits double, {mn ? "their" : "your"} staff panels lock). The farm girl keeps the word: nobody sees it, the Deed included. Not with her when it's given, and it waits till {mn ? "they are" : "you are"} (a day at most). {mn ? "Their" : "Your"} safeword ends it.</p>}
-      {m.kind !== "dose" && <label class="field"><span>{m.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : m.kind === "krypto" ? "For how long (minutes, 30 to 240)" : "For how long (minutes, 0 = till it's lifted)"}</span>
+      {m.kind !== "dose" && <label class="field"><span>{m.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : m.kind === "krypto" ? "For how long (minutes, 30 to 240)"
+        : m.kind === "shift" ? "To be worked within (minutes, 0 = owed till it's worked)" : "For how long (minutes, 0 = till it's lifted)"}</span>
         <input type="number" min={0} max={10080} value={String(m.mins)} size={6} onInput={(e) => put({ mins: Number(val(e)) })} /></label>}
       <label class="tick"><input type="checkbox" checked={m.tell === true} onChange={(e) => put({ tell: ticked(e) })} /> Tell the room when it starts and ends</label>
       <div class="row"><button class="btn" onClick={make}>Make it</button></div>
@@ -242,7 +276,7 @@ const CHOICE_WORD: Record<string, string> = { fillout: "Where it fills out", red
 
 // ── on a rule's page: what breakin' it brings ──
 export function BrokenCard(props: { mn: number; id: string; cfg: PunCfg; save: (pun: PunCfg) => void }) {
-  const { mn, id } = props, v = viewOf(mn), [d, setD] = useState<PunCfg | null>(null);
+  const { mn, id } = props, v = viewOf(mn), [d, setD] = useState<PunCfg | null>(null), [mk, setMk] = useState(false);
   const c = d || props.cfg || freshPun(), put = (x: Partial<PunCfg>): void => setD({ ...c, ...x });
   if (!v) return (
     <div class="card"><h2>⚖️ When it's broken</h2>
@@ -252,7 +286,7 @@ export function BrokenCard(props: { mn: number; id: string; cfg: PunCfg; save: (
   return (
     <div class="card">
       <h2>⚖️ When it's broken</h2>
-      {!v.defs.length ? <p class="muted">No punishments made yet: make them on the Punishments page.</p> : (
+      {!v.defs.length ? <p class="muted">No punishments made yet: make one just for this rule, below, or on the Punishments page.</p> : (
         <div class="field"><span>What it brings</span><div class="row">{v.defs.map((p) => (
           <label class="tick"><input type="checkbox" checked={c.ids.includes(p.id)} disabled={off} onChange={(e) => put({ ids: ticked(e) ? [...c.ids, p.id].slice(0, 10) : c.ids.filter((x) => x !== p.id) })} /> {p.name}</label>
         ))}</div></div>
@@ -269,7 +303,9 @@ export function BrokenCard(props: { mn: number; id: string; cfg: PunCfg; save: (
       <div class="row">
         <button class="btn" disabled={!d || off} onClick={() => { if (d) { props.save(d); setD(null); } }}>Save</button>
         <button class="btn" disabled={!d} onClick={() => setD(null)}>Undo</button>
+        {!off && <button class="btn" onClick={() => setMk(!mk)}>{mk ? "Never mind" : "➕ Make one just for this rule"}</button>}
       </div>
+      {mk && !off && <MakeCard mn={mn} rule={id} title={"🔨 A punishment for \u201c" + (r ? r.name : id) + "\u201d"} />}
     </div>
   );
 }

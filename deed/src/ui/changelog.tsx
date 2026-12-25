@@ -2,6 +2,17 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.21", what: [
+    "Punishments made right on a rule's page: \u201cMake one just for this rule\u201d under what breakin' it brings, and that rule brings it.",
+    "Gear from anywhere: a craft from your crafting list, one from theirs (the ones they haven't made private), what they're wearin', or one by its game name. A craft made in LSCG with \u201ccursed\u201d or \u201cenchanted\u201d in its name starts that LSCG curse from their own LSCG, if they've let its maker.",
+    "Whole outfits as punishments: paste an outfit code (the game's, BCX's, LSCG's, MBS's or WCE's), or pick one you've kept (your LSCG outfit collection, MBS wheel outfits, your wardrobe, what you've on), restraints, clothes and the body's own as you tick. Held on, piece by piece, locked as you say; off after if it wasn't on before.",
+    "Curses as punishments: everything they're wearin' of some sorts (BCX's \u201ccurse all\u201d, the bare slots too if you like), an outfit put on and cursed, or one thing put on one slot and cursed. They lift when the punishment ends.",
+    "A forced rule set its own way while the punishment lasts (doll talk at three words, say), and put back as it was after.",
+    "Shifts as punishments: a shift owed, as livestock, a farmhand or a drone, worked within a time or owed till it's worked. It clocks them in by itself on the farm; worked, the punishment's over; given again while owed, it's longer.",
+    "Shifts in Deeds: a clause that's a shift, theirs for as long as the Deed binds. Leavin' it early breaks the clause.",
+    "Curses: curse a slot with a craft (yours or theirs) or a thing by name, put on first; curse many at once (everything worn of some sorts, or an outfit); allow another thing on a cursed slot.",
+    "Orders: told to say a line, nothin' else they say, whisper or emote goes till they've typed it out and sent it (OOC in brackets does, and whispers to their owner, keyholders and the farm). Five minutes on, their Deed says it for them, and it counts as missed.",
+  ] },
   { v: "0.20", what: [
     "Shifts, part two: the farm dresses you for a shift (your stock outfit, or the farmhand uniform) and gives your own clothes back after, its padlocks opened. A tick on each shift turns it off; a drone shift keeps the drone card's own uniform.",
     "Their shifts on somebody's page: their owner and keyholders see them and the one they're on, and can let them off it. Whoever holds their \u201cSet your shifts\u201d say-so sets and takes off their shifts from their own Deed; they're told, and it's in their Ledger.",

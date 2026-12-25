@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.138.1
+// @version      0.139.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9043,8 +9043,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.138.1";
-  var COMPANION_VERSION = "0.122.1";
+  var VERSION = "0.139.0";
+  var COMPANION_VERSION = "0.123.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -13080,6 +13080,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         part("brand", () => {
           const b = brandFor(mn);
           if (b) s.brand = b;
+        });
+        part("marks", () => {
+          const fm = marksStateFor(mn);
+          if (fm) s.farmMarks = fm;
         });
         part("trophies", () => trophiesFor(mn, s));
         part("farm ink", () => {
@@ -35269,7 +35273,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       "\u{1F525} %t holds still at the brandin' post and lets the iron go over %m again, slow, till it's in for good. Their own choice, and it's stayin'.",
       "\u{1F525} %t bites down and keeps still while the iron goes over %m a second time. They wanted it kept, and now it is."
     ];
-    function brandKeep(by, t, R) {
+    const markIs = (m, which) => {
+      const w = String(which || "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+      if (!w) return true;
+      return m.d.toLowerCase() === w.replace(/ /g, "") || markName(m.d) === w || markName(m.d).replace(/ brand$|'s brand$/, "") === w.replace(/ brand$/, "") || markWho(m.d).replace(/^the /, "") === w.replace(/^the /, "");
+    };
+    function brandKeep(by, t, R, which) {
       const r = t ? rec(t) : null;
       if (!r) {
         R("Keep whose marks, sugar? ?brand <who> keep sears the farm's marks on for good, so ?wash leaves 'em. ?marks keep for your own.");
@@ -35284,9 +35293,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R((t === by ? "You've" : plainName(t) + " has") + ` none of the farm's marks to keep, sugar. The beasts in the traps leave theirs, with "Farm can ink me" on.`);
         return;
       }
-      const fresh = marks.filter((m) => !m.keep);
+      if (which && !marks.some((m) => markIs(m, which))) {
+        R("There's no mark like that on " + (t === by ? "you" : plainName(t)) + ", sugar: " + marks.map((m) => "the " + markName(m.d)).join(", ") + ".");
+        return;
+      }
+      const fresh = marks.filter((m) => !m.keep && markIs(m, which));
       if (!fresh.length) {
-        R("Everything the farm's marked on " + (t === by ? "you" : plainName(t)) + " is on for good already.");
+        R((which ? "That one's" : "Everything the farm's marked on " + (t === by ? "you" : plainName(t)) + " is") + " on for good already.");
         return;
       }
       const now = Date.now();
@@ -35324,7 +35337,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function marksCommand(sender, args, R) {
       const r = rec(sender), marks = r && Array.isArray(r.marks) ? r.marks : [], tats = tatsNow(r);
       if (/^keep$/i.test(args[0] || "")) {
-        brandKeep(sender, sender, R);
+        brandKeep(sender, sender, R, args.slice(1).join(" "));
         return;
       }
       const inked = tats.length ? " \u{1F58B}\uFE0F The traps' ink on you: " + tats.map((x) => tatLabel(x) + " (wears off in " + tatLeft(x) + ")").join(", ") + ". ?wash scrubs it off sooner." : "";
@@ -35332,10 +35345,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R((tats.length ? "None of the farm's brands on you, sugar." : `You've none of the farm's marks on you, sugar. The beasts in the traps leave theirs, with "Farm can ink me" on in your Companion.`) + inked);
         return;
       }
-      R("\u{1F525} The farm's marks on you: " + marks.map((m) => "the " + markName(m.d) + " (" + markWho(m.d) + "'s" + (m.keep ? ", on for good" : ", ?wash scrubs it off") + ")").join(", ") + "." + (marks.some((m) => !m.keep) ? " ?marks keep sears yours on for good." : "") + inked);
+      R("\u{1F525} The farm's marks on you: " + marks.map((m) => "the " + markName(m.d) + " (" + markWho(m.d) + "'s" + (m.keep ? ", on for good" : ", ?wash scrubs it off") + ")").join(", ") + "." + (marks.some((m) => !m.keep) ? " ?marks keep sears yours on for good (?marks keep " + markName(marks.find((m) => !m.keep).d) + " for just the one), or keep each from your Companion's Me tab." : "") + inked);
+    }
+    function marksStateFor(mn) {
+      const r = rec(mn);
+      if (!r || !Array.isArray(r.marks) || !r.marks.length || noMarks(mn)) return null;
+      return r.marks.map((m) => ({ d: m.d, name: markName(m.d), who: markWho(m.d), keep: !!m.keep, at: m.at }));
     }
     addCommand("marks", { topic: "milk", run: (c) => marksCommand(c.sender, c.args, c.R) });
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __trophies: TROPHIES, __stampOf: (s, k) => stampOf(s, k), __trapMarkAfter: (m, k) => trapMarkAfter(m, k), __trapWords: (m, w, h) => trapWords(m, w, h), __marksInk: (m) => marksInk(m), __trapMarkSets: () => ({ TRAP_MARK, TRAP_TAT, MARK_LINES, KIND_MARK_LINES, TAT_LINES }) });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __marksState: (m) => marksStateFor(m), __trophies: TROPHIES, __stampOf: (s, k) => stampOf(s, k), __trapMarkAfter: (m, k) => trapMarkAfter(m, k), __trapWords: (m, w, h) => trapWords(m, w, h), __marksInk: (m) => marksInk(m), __trapMarkSets: () => ({ TRAP_MARK, TRAP_TAT, MARK_LINES, KIND_MARK_LINES, TAT_LINES }) });
     CFG.SHOTS2 = CFG.SHOTS2 || { TRIGGER_MIN: 5, DRIP_MIN: 1, DRIP_HOLD_MIN: 10, KRYPTO_MIN: 30, KRYPTO_RIBBONS: 3, RUMOR_H: [2, 4], TEMP_H: 1 };
     Object.assign(CFG.TAG_WORDS, {
       aphro: ["aphrodisiac", "horny", "lust serum", "libido"],
@@ -89580,7 +89598,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             break;
           }
           if (/^keep$/i.test(args[1] || "")) {
-            brandKeep(sender, resolveTarget(args[0]), R);
+            brandKeep(sender, resolveTarget(args[0]), R, args.slice(2).join(" "));
             break;
           }
           const t = resolveTarget(args[0]);

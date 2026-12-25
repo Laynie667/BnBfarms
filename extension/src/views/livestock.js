@@ -99,6 +99,20 @@ function trophyList(ctx) {
     muted("They go in your wardrobe's Farm Ink slots and keep the farm's count. The wardrobe's Layering button moves them; /ink sizes them.")];
 }
 
+/* ── 🔥 The farm's marks (Dec 25, #102 Sumire: a button behind each, not ?marks keep for all of them) ──
+   What the traps' beasts seared into the hidden Farm Mark slots. Keep one for good (asked twice: then ?wash leaves it,
+   and only a proprietor or your herd's owner takes it off), or wash the rest off. */
+function farmMarks(ctx) {
+  const list = ctx.s.farmMarks || [], sure = ctx.ui.markSure;
+  return [list.map((m) => h("div", { class: "fhc-kv" },
+      h("span", null, "The " + m.name + " ", h("span", { class: "fhc-muted" }, m.who + "'s")),
+      m.keep ? chip("on for good")
+        : sure === m.d ? h("span", null, btn("Yes, for good", () => { ctx.send("marks keep " + m.d); ctx.setUi({ markSure: null }); }), btn("No", () => ctx.setUi({ markSure: null })))
+        : btn("Keep it for good", () => ctx.setUi({ markSure: m.d })))),
+    list.some((m) => !m.keep) ? h("div", null, btn("🚿 Wash the rest off", () => ctx.send("wash"))) : null,
+    muted("Kept for good, ?wash leaves it be; only a proprietor or your herd's owner can take it off after. The rest scrub off with a wash.")];
+}
+
 /* ── 🐄 Me ── */
 function me(ctx) {
   const s = ctx.s, x = mePieces(ctx), now = Date.now();
@@ -153,6 +167,7 @@ function me(ctx) {
           muted("Perk: " + next.perk + ", " + next.desc), h("div", null, btn("All my feats ›", () => ctx.setUi({ goTab: "ribbons", open_rib: "feats" })))] },
       s.train && { id: "train", label: "🎓 Training", sum: s.train.path ? s.train.icon + " " + s.train.rankName : "not on a path", body: () => trainBody(ctx) },
       x.cards.length && { id: "extras", label: "🧩 Farm extras", sum: x.labels.slice(0, 2).join(" · "), body: () => x.cards },
+      (s.farmMarks || []).length && { id: "farmmarks", label: "🔥 The farm's marks", sum: s.farmMarks.length + " on you" + (s.farmMarks.some((m) => m.keep) ? " · " + s.farmMarks.filter((m) => m.keep).length + " for good" : ""), body: () => farmMarks(ctx) },
       trophies.length && { id: "trophies", label: "🏆 Trophies", sum: trophies.length + " earned" + (tWorn ? " · " + tWorn + " on you" : ""), body: () => trophyList(ctx) },
     ]),
     quick(ctx, "me", [

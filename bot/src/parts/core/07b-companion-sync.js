@@ -135,6 +135,7 @@
       part("nursery", () => nurseryStateFor(mn, s));
       part("feats", () => featsStateFor(mn, s));   // the 🏅 Feats tab (10us-feats.js)
       part("brand", () => { const b = brandFor(mn); if (b) s.brand = b; });
+      part("marks", () => { const fm = marksStateFor(mn); if (fm) s.farmMarks = fm; });   // the farm's marks, each with a Keep button (10uq3-trophies.js)
       part("trophies", () => trophiesFor(mn, s));   // live ink the farm hands out, for their Companion to offer (10uq3-trophies.js)
       part("farm ink", () => { const fi = farmInkFor(mn); if (fi.length) s.farmInk = fi; });   // the farm's own ink, for their Companion to put on (10uq2-farm-ink.js)   // the farm's logo, seared on (10uq-brand.js)   // the 🧸 Nursery panel, for nursery folk only (10up2-nursery.js)
       part("roam", () => { const x = roamState(mn); if (x) s.roam = x; });   // roam passes (10uk-roam.js)

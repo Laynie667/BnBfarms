@@ -140,6 +140,13 @@ const mate = (p, mn, name) => p.w.ChatRoomCharacter.push({ MemberNumber: mn, Nam
   // the safeword, and hardcore
   SD = SD2; S = S2;
   const mk = (o) => { const d = WD.newDraft(); WD.putDraft(d.id, Object.assign({ title: "T", clauses: [{ k: "text", text: "Be good" }] }, o)); W1.sent.length = 0; WD.offer(d.id, ME); relay(W1, OWNER, S, ME); SD.sign(d.id); relay(S, ME, W1, OWNER); return d.id; };
+  // a shift clause (Dec 25): hers while the Deed binds, not hers to take off; gone when it ends
+  const shd = mk({ title: "Shifts", end: "writer", clauses: [{ k: "shift", sp: { kind: "hand", mode: "len", mins: 30 }, pi: [], n: 1, win: 60 }] });
+  const bsp = SD.shiftPlans().find((x) => x.ct === shd);
+  ok(SD.live(SD.dealOf(shd)) && bsp && bsp.cn === 0 && SD.boundWords(bsp) === "a Deed holds it" && /shift/.test(SD.clauseWords(SD.dealOf(shd), SD.dealOf(shd).clauses[0])), "a shift clause: on her Shifts page while it binds");
+  ok(SD.dropPlan(ME, bsp.id) !== "" && SD.shiftPlans().some((x) => x.ct === shd), "...not hers to take off");
+  W1.sent.length = 0; WD.endIt(shd); relay(W1, OWNER, S, ME);
+  ok(SD.dealOf(shd).st === "ended" && !SD.shiftPlans().some((x) => x.ct === shd), "the Deed ended: the shift's gone with it");
   const a = mk({ title: "Soft", end: "writer" });
   ok(SD.live(SD.dealOf(a)) && SD.endIt(a) !== "", "the writer only: she can't end it herself");
   SD.safeword("deed");

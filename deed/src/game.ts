@@ -101,6 +101,8 @@ export interface GameWindow extends Window {
   SpeechTransformStutter?: (text: string, intensity: number) => string;
   SpeechGetOOCRanges?: (text: string) => { start: number; length: number }[];
   FarmhandDispensary?: any;
+  LSCG?: any;     // (only read: your own LSCG outfit collection, rules/outfit.ts)
+  mbs?: any;      // (only read: your own MBS wheel outfits)
   FarmhandCompanion?: any;
   FarmhandDeed?: unknown;
   __FARMHAND_TEST__?: boolean;

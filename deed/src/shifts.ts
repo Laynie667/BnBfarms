@@ -17,6 +17,11 @@
    their own Deed, on your page: deedShiftsAsk {} → deedShifts { plans, now, set } (or { no })
      deedShiftSet { id, p } / deedShiftDrop { id } → deedShiftSaid { ok, why }, then deedShifts again
    Your owner and keyholders see them too; whoever you've let set them sees and sets; nobody else.
+   BOUND SHIFTS (Dec 25, Laynie: "shifts can be punishments too. Id love to be able to build shifts into punishments or
+   contracts in general"): a punishment can owe you a shift (a set length, clocked in by itself the next time you're on
+   the farm; left early, what's left of it is still owed; worked, the punishment's over), and a Deed can hold a shift
+   for as long as it binds (left early, that clause is broken). Neither is changed or taken off by hand: they go with
+   what set them. The safeword still ends any shift, and a punishment's with it.
 */
 import { W, me, here, nameOf, who, inRoom } from "./game";
 import { BOT } from "./config";
@@ -42,6 +47,14 @@ register(SHIFT_RULE);
 
 const S = () => st().shifts;
 export const plans = (): ShiftPlan[] => S().plans;
+const own = (p: ShiftPlan): boolean => !p.pun && !p.ct;
+export const boundWords = (p: ShiftPlan): string => (p.pun ? "owed: a punishment" : p.ct ? "a Deed holds it" : "");
+const BOUND_WHY = (p: ShiftPlan): string => (p.pun ? "A punishment set that one: it goes when it's worked, or the punishment's lifted." : "A Deed holds that one: it goes when the Deed ends.");
+// what a bound one does when it ends (punish.ts, deeds.ts)
+const owedRest: Record<string, number> = {};   // (left early: it doesn't clock you back in for ten minutes)
+type BoundHook = (p: ShiftPlan, how: EndHow, by: number, worked: number) => void;
+const boundHooks: BoundHook[] = [];
+export const whenBound = (f: BoundHook): void => { boundHooks.push(f); };
 export const onShift = () => S().now;
 const newId = (): string => "s" + Math.random().toString(36).slice(2, 9).padEnd(7, "0");
 const local = (t: number): Date => new Date(t);
@@ -64,8 +77,18 @@ export function setPlan(by: number, id: string, p: PlanSet): string {
   if (!may(by, "shifts")) return "That isn't yours to change.";
   const was = id ? plans().find((x) => x.id === id) : undefined;
   if (id && !was) return "There's no such shift.";
-  if (!was && plans().length >= MAX_PLANS) return "Six shifts at most.";
+  if (was && !own(was)) return BOUND_WHY(was);
+  if (!was && plans().filter(own).length >= MAX_PLANS) return "Six shifts at most.";
   if (was && S().now && S().now!.id === id) return "Not while you're on it.";
+  const n = makePlan(was, p, by);
+  if (typeof n === "string") return n;
+  S().plans = was ? plans().map((x) => (x.id === n.id ? n : x)) : [...plans(), n];
+  add(by, "shift", (by === me() ? "" : nameOf(by) + " ") + (was ? "changed a shift: " : "set a shift: ") + planWords(n));
+  if (by !== me()) note("🕰️ " + who(by) + (was ? " changed" : " set") + " a shift of yours: " + planWords(n) + ".");
+  save(); changed();
+  return "";
+}
+function makePlan(was: ShiftPlan | undefined, p: PlanSet, by: number): ShiftPlan | string {
   const mode = p.mode === "len" || p.mode === "week" ? p.mode : p.mode === "days" ? "days" : was ? was.mode : "days";
   const days = Array.isArray(p.days) ? [...new Set(p.days.filter((n): n is number => Number.isInteger(n) && n >= 0 && n <= 6))].sort() : was ? was.days : [1, 2, 3, 4, 5];
   const from = clampN(p.from, 0, 1439, was ? was.from : 540), to = clampN(p.to, 1, 1440, was ? was.to : 600);
@@ -78,16 +101,51 @@ export function setPlan(by: number, id: string, p: PlanSet): string {
     early: p.early !== undefined ? p.early === true : was ? was.early : true,
     dress: p.dress !== undefined ? p.dress === true : was ? was.dress : true, by, at: now(),
   };
-  S().plans = was ? plans().map((x) => (x.id === n.id ? n : x)) : [...plans(), n];
-  add(by, "shift", (by === me() ? "" : nameOf(by) + " ") + (was ? "changed a shift: " : "set a shift: ") + planWords(n));
-  if (by !== me()) note("🕰️ " + who(by) + (was ? " changed" : " set") + " a shift of yours: " + planWords(n) + ".");
+  return n;
+}
+// a shift as it'd be set, in words (a Deed's shift clause), or why it can't be
+export function planSetWords(p: PlanSet): { ok: boolean; words: string } {
+  const n = makePlan(undefined, p, 0);
+  return typeof n === "string" ? { ok: false, words: n } : { ok: true, words: planWords(n) };
+}
+export const boundCount = (): number => plans().filter((x) => !own(x)).length;
+// ── bound ones: a punishment's (owed once) or a Deed's (for as long as it binds). Signin' it, or the "Punish you"
+// say-so, was the say: no "Set your shifts" needed. A Deed's comes back the same if it's applied again.
+export function bindPlan(tag: { pun?: string; ct?: string; cn?: number }, p: PlanSet, by: number): string {
+  const had = plans().find((x) => (tag.pun && x.pun === tag.pun) || (tag.ct && x.ct === tag.ct && x.cn === tag.cn));
+  if (had) return "";
+  if (plans().length - plans().filter(own).length >= 10) return "That's as many bound shifts as the Deed keeps.";
+  const n = makePlan(undefined, tag.pun ? { ...p, mode: "len", auto: true } : p, by);
+  if (typeof n === "string") return n;
+  if (tag.pun) n.pun = tag.pun; else if (tag.ct) { n.ct = tag.ct; n.cn = tag.cn || 0; }
+  S().plans = [...plans(), n];
+  add(by, "shift", (tag.pun ? "owed a shift (a punishment): " : "a Deed's shift: ") + planWords(n));
   save(); changed();
   return "";
+}
+// a punishment's shift made longer (again while it's owed), or back to its length
+export function owedLonger(pun: string, mins: number, restart: boolean): boolean {
+  const p = plans().find((x) => x.pun === pun);
+  if (!p) return false;
+  p.mins = Math.max(15, Math.min(720, restart ? mins : p.mins + mins));
+  save(); changed();
+  return true;
+}
+// what set them is over: they go (off the one you're on, too, with nothin' broken)
+export function dropBound(tag: { pun?: string; ct?: string }, by: number): number {
+  const gone = plans().filter((x) => (tag.pun && x.pun === tag.pun) || (tag.ct && x.ct === tag.ct));
+  if (!gone.length) return 0;
+  const n = S().now;
+  if (n && gone.some((x) => x.id === n.id)) finish("gone", by);
+  S().plans = plans().filter((x) => !gone.includes(x));
+  save(); changed();
+  return gone.length;
 }
 export function dropPlan(by: number, id: string): string {
   if (!may(by, "shifts")) return "That isn't yours to change.";
   const p = plans().find((x) => x.id === id);
   if (!p) return "There's no such shift.";
+  if (!own(p)) return BOUND_WHY(p);
   if (S().now && S().now!.id === id) return "Not while you're on it.";
   S().plans = plans().filter((x) => x.id !== id);
   add(by, "shift", (by === me() ? "" : nameOf(by) + " ") + "took off a shift: " + planWords(p));
@@ -125,22 +183,32 @@ export function clockIn(id: string, how: "button" | "auto" | "command"): string 
   save(); changed();
   return "";
 }
-type EndHow = "done" | "early" | "let" | "safeword";
+export type EndHow = "done" | "early" | "let" | "safeword" | "gone";
 function finish(how: EndHow, by: number): void {
   const n = S().now;
   if (!n) return;
   S().now = null;
+  const pl = plans().find((x) => x.id === n.id);
   if (n.mode === "days" && how !== "early") S().done[n.id] = dayKey(n.start);
   if (n.worked > 0) bump("shiftMs", n.worked);
   if (how === "done") bump("shifts");
   if (how === "early") bump("shiftEarly");
   const what = SHIFT_WORD[n.kind] + " shift" + (n.name ? " (" + n.name + ")" : "") + ", " + span(n.worked) + " worked";
-  add(by, "shift", how === "done" ? "worked a " + what : how === "early" ? "left a " + what + " early" : how === "let" ? nameOf(by) + " let you off a " + what : "the safeword ended a " + what);
-  note("🕰️ " + (how === "done" ? "Shift's done: " : how === "early" ? "You left your shift early: " : how === "let" ? who(by) + " let you off your shift: " : "Your safeword ended your shift: ") + what + ".");
+  add(by, "shift", how === "done" ? "worked a " + what : how === "early" ? "left a " + what + " early" : how === "let" ? nameOf(by) + " let you off a " + what
+    : how === "gone" ? "a " + what + " ended with what set it" : "the safeword ended a " + what);
+  note("🕰️ " + (how === "done" ? "Shift's done: " : how === "early" ? "You left your shift early: " : how === "let" ? who(by) + " let you off your shift: "
+    : how === "gone" ? "Your shift's over, with what set it: " : "Your safeword ended your shift: ") + what + ".");
   if (how === "early" && n.early && holds(SHIFT_RULE.id)) breach(SHIFT_RULE.id, "left a " + what + " early", false);
   if (n.kind === "drone") { const C = companion(); if (C && typeof C.droneShiftEnd === "function") C.droneShiftEnd(); }
   tellFarm(false, how);
+  // a punishment's: worked, it's gone (and the punishment with it); left early, what's left is still owed; let off or
+  // safeworded, gone too. A Deed's stays while the Deed binds.
+  if (pl && pl.pun) {
+    if (how === "early") { pl.mins = Math.max(15, pl.mins - Math.floor(n.worked / 60000)); owedRest[pl.id] = now() + 10 * 60000; }
+    else if (how !== "gone") S().plans = plans().filter((x) => x !== pl);
+  }
   save(); changed();
+  if (pl && (pl.pun || pl.ct) && how !== "gone") for (const f of boundHooks) { try { f(pl, how, by, n.worked); } catch (e) { /* fine */ } }
 }
 // you clock out: before its time, that's leavin' early (week shifts: any time)
 export function clockOut(): string {
@@ -184,8 +252,10 @@ export function shiftTick(): void {
     return;
   }
   wasOnFarm = false;
-  // clockin' in by itself: a days shift, inside its time, not done today, while you're on
+  // clockin' in by itself: a days shift, inside its time, not done today, while you're on; a punishment's owed one, the
+  // next time you're on the farm
   if (!inRoom()) return;
+  if (onFarm()) for (const p of plans()) if (p.pun && p.auto && t >= (owedRest[p.id] || 0)) { clockIn(p.id, "auto"); return; }
   const m = minOfDay(t), day = local(t).getDay();
   for (const p of plans()) if (p.auto && p.mode === "days" && p.days.includes(day) && m >= p.from && m < p.to && S().done[p.id] !== dayKey(t)) { clockIn(p.id, "auto"); return; }
 }

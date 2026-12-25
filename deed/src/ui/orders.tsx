@@ -21,13 +21,14 @@ export function OrdersScreen() {
   return (
     <div>
       <div class="card">
-        <p>Orders somebody can whisper you, like <b>!kneel</b> or <b>!say I'm a good cow</b>, or give from their Deed's page for you. A pose is done for you, if you could take it yourself and your Rule book allows it. Come here, say, beg and thank are yours to do within 90 seconds.</p>
+        <p>Orders somebody can whisper you, like <b>!kneel</b> or <b>!say I'm a good cow</b>, or give from their Deed's page for you. A pose is done for you, if you could take it yourself and your Rule book allows it. Come here, beg and thank are yours to do within 90 seconds.
+          Told to say a line, nothin' else you say goes till you've typed it out and sent it (OOC in brackets does, and whispers to your owner, keyholders and the farm); after 5 minutes your Deed says it for you, and it counts as missed.</p>
         <p class="muted">A missed order counts in your Tally, and as breakin' "Obey orders" if that rule's on you. Your safeword clears an order that's waitin'. Bein' offline never misses one.</p>
       </div>
       {p && p.until > now() && (
         <div class="card">
           <h2>Waitin' on you</h2>
-          <p>{nameOf(p.by)}: {p.o === "say" ? "say \u201c" + p.text + "\u201d" : p.o === "come" ? "come here, next to them" : p.o === "beg" ? "beg (with a please)" : "thank them"}. {Math.max(0, Math.ceil((p.until - now()) / 1000))} seconds left.</p>
+          <p>{nameOf(p.by)}: {p.o === "say" ? "say \u201c" + p.text + "\u201d" : p.o === "come" ? "come here, next to them" : p.o === "beg" ? "beg (with a please)" : "thank them"}. {Math.max(0, Math.ceil((p.until - now()) / 1000))} seconds left{p.o === "say" ? ": till then, nothin' else you say goes (OOC does), and then your Deed says it for you" : ""}.</p>
         </div>
       )}
       <div class="card">

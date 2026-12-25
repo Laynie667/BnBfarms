@@ -175,6 +175,18 @@ const H = 3600000, DAY = 24 * H;
     W.__trapEnded(500, 'wolves', {});
     await sayAs(221397, '?brand Moo keep');
     ok(moo.marks.length === 1 && moo.marks[0].keep === 1, '?brand <who> keep (a proprietor): on for good');
+    // one at a time (Dec 25, #102): ?marks keep <which>, and her Companion's list with a Keep button each
+    W.__trapEnded(500, 'tentacle', {}); W.__trapEnded(500, 'boar', {}); await wait(100);
+    let ms = W.__marksState(500);
+    ok(ms.length === 3 && ms.filter((m) => m.keep).length === 1 && ms.some((m) => m.name === 'snout ring' && m.who === 'the boar' && !m.keep), 'her Companion gets each mark, who left it, and which are kept');
+    n = sent.length; await sayAs(500, '?marks keep snout ring');
+    ms = W.__marksState(500);
+    ok(ms.find((m) => m.d === 'SnoutRingBrand').keep && !ms.find((m) => m.d === 'TentacleRingBrand').keep && /for good/.test(said(n)), '?marks keep <which>: just that one on for good, the other left to wash off');
+    await sayAs(500, '?marks keep TentacleRingBrand');
+    ok(W.__marksState(500).every((m) => m.keep), '...by its own name too (what the Companion button sends)');
+    n = sent.length; await sayAs(500, '?marks keep goblin');
+    ok(/no mark like that/.test(said(n)), '...and one she hasn\'t got: told so');
+    moo.marks = moo.marks.filter((m) => m.d === 'MoonPawBrand');
 
     // when the farm doesn't mark
     moo.limits = 'no brands please'; ok(!marks(500).length, 'her limits rule out brands: no marks go on her (and ones she had come off)');

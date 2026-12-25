@@ -8,7 +8,7 @@ import { me, here } from "../game";
 import { now } from "../clock";
 import { may } from "../perms";
 import { span } from "../tally";
-import { plans, onShift, setPlan, dropPlan, clockIn, clockOut, pause, planWords, farmSaid, letOff, KIND_WORD, DAY_WORDS, MAX_PLANS,
+import { plans, onShift, setPlan, dropPlan, clockIn, clockOut, pause, planWords, farmSaid, letOff, boundWords, KIND_WORD, DAY_WORDS, MAX_PLANS,
   askShifts, theirShifts, sendShiftSet, sendShiftDrop, shiftSaid, type PlanSet } from "../shifts";
 import { draw } from "./nav";
 
@@ -16,8 +16,8 @@ const toMin = (s: string): number => { const m = /^(\d{1,2}):(\d{2})$/.exec(s.tr
 const hm = (m: number): string => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const DRONES = ["labour", "pony", "kennel", "sex", "breeding", "milking", "nugget"];
 
-// a new shift: yours, or theirs from your own Deed
-function PlanForm(props: { title: string; onSet: (p: PlanSet) => string }) {
+// a new shift: yours, theirs from your own Deed, or one a Deed you're writin' holds them to
+export function PlanForm(props: { title: string; onSet: (p: PlanSet) => string; btn?: string }) {
   const [kind, setKind] = useState("stock"), [dkind, setDkind] = useState("labour"), [mode, setMode] = useState("days"), [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [from, setFrom] = useState("09:00"), [to, setTo] = useState("10:00"), [mins, setMins] = useState(60), [hours, setHours] = useState(5), [name, setName] = useState("");
   const [auto, setAuto] = useState(true), [pauses, setPauses] = useState(3), [early, setEarly] = useState(true), [dress, setDress] = useState(true), [said, setSaid] = useState("");
@@ -49,7 +49,7 @@ function PlanForm(props: { title: string; onSet: (p: PlanSet) => string }) {
         <label>Pauses <input type="number" min={0} max={5} value={pauses} onInput={(e) => setPauses(Number((e.currentTarget as HTMLInputElement).value))} /></label>
         {mode !== "week" && <label><input type="checkbox" checked={early} onChange={(e) => setEarly((e.currentTarget as HTMLInputElement).checked)} /> leavin' early breaks it</label>}
         {kind !== "drone" && <label title="Your stock outfit, or the farmhand uniform, for the shift; your own clothes back after"><input type="checkbox" checked={dress} onChange={(e) => setDress((e.currentTarget as HTMLInputElement).checked)} /> the farm dresses you for it</label>}
-        <button class="btn acc" onClick={add}>Set it</button>
+        <button class="btn acc" onClick={add}>{props.btn || "Set it"}</button>
       </div>
       {said && <div class="say">{said}</div>}
     </div>
@@ -87,16 +87,16 @@ export function ShiftsScreen() {
           <ul class="list">
             {list.map((p) => (
               <li>
-                <span class="grow"><b>{p.name || KIND_WORD[p.kind]}</b> <span class="muted">· {planWords(p)}{extras(p)}</span></span>
+                <span class="grow"><b>{p.name || KIND_WORD[p.kind]}</b> <span class="muted">· {planWords(p)}{extras(p)}{boundWords(p) ? " · " + boundWords(p) : ""}</span></span>
                 {!n && <button class="btn acc" onClick={() => { setSaid(clockIn(p.id, "button")); draw(); }}>Clock in</button>}
-                {mine && <button class="btn" disabled={!!n && n.id === p.id} onClick={() => setSaid(dropPlan(me(), p.id) || "Taken off.")}>Take off</button>}
+                {mine && !p.pun && !p.ct && <button class="btn" disabled={!!n && n.id === p.id} onClick={() => setSaid(dropPlan(me(), p.id) || "Taken off.")}>Take off</button>}
               </li>
             ))}
           </ul>
         ) : <p class="muted">No shifts yet.</p>}
         {said && <div class="say">{said}</div>}
       </div>
-      {mine && list.length < MAX_PLANS && <PlanForm title="A new shift" onSet={(p) => setPlan(me(), "", p) || "Set."} />}
+      {mine && list.filter((p) => !p.pun && !p.ct).length < MAX_PLANS && <PlanForm title="A new shift" onSet={(p) => setPlan(me(), "", p) || "Set."} />}
       {!mine && <div class="card"><p class="muted">Your shifts aren't yours to change just now (your Ties: "Set your shifts").</p></div>}
     </div>
   );

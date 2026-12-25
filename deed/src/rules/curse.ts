@@ -6,6 +6,9 @@
    • When it holds: the Rule book's conditions (rooms, who's there, times of day), and an end, when it's switched off
      or lifted.
    • Those with the "Curse you" say-so curse, switch on and off, and lift. Slots you've marked never are never cursed.
+   • (Dec 25) A curse can put its thing on first: a craft (theirs or yours), an outfit's piece, or one named. A whole
+     outfit can be put on and cursed at once, or everything you're wearin' of a sort (BCX's "curse all"), the bare ones
+     too if it says. A punishment can curse too: its curses lift when it ends.
    • A punishment holdin' the same slot goes first. Somethin' that keeps fightin' it rests a minute.
    • Your safeword switches them off outside hardcore. The game's own safeword switches them off always, hardcore or
      not: it frees your body, and nothin' here puts it back. Bein' offline is never an offence.
@@ -24,12 +27,14 @@ import { met, cleanCond, condWords } from "./cond";
 import { onlyTheirs } from "../private";
 import type { Cond } from "./types";
 import { capture, cleanSpec, wear, takeOff, unlock, lockOn, worn, lockedWith, push, matches, restyle, adopt, curseGroups, LOCKS, type Spec } from "./gear";
+import { kindOf, readOutfit, specFrom, SRC_WHY, type PieceKind, type Piece } from "./outfit";
 import { heldByPun } from "./punish";
 import { bump } from "../tally";
 
 export interface Curse {
   group: string; on: boolean; items: Spec[]; strict: boolean; bare: boolean; lock: string; ours: boolean;
   cond: Cond; end: "off" | "lift"; by: number; at: number;
+  pun?: string;   // a punishment's: it lifts when that ends
 }
 const MAX = 60;
 const tries: Record<string, number> = {}, restAt: Record<string, number> = {}, lastTry: Record<string, number> = {}, toldAt: Record<string, number> = {}, noLock: Record<string, boolean> = {};
@@ -49,6 +54,7 @@ function cleanCurse(g: string, raw: unknown): Curse | null {
     group: g, on: x.on !== false, items, strict: x.strict === true, bare: (x.bare === true || !items.length) && (!sl || sl.bare),
     lock: !body && LOCKS.some((l) => l.id === x.lock) ? String(x.lock) : "", ours: x.ours === true,
     cond: cleanCond(x.cond), end: x.end === "lift" ? "lift" : "off", by: isMember(x.by) ? x.by : 0, at: typeof x.at === "number" && isFinite(x.at) ? x.at : 0,
+    ...(typeof x.pun === "string" && /^p[a-z0-9]{1,12}$/.test(x.pun) ? { pun: x.pun } : {}),
   };
 }
 export function cleanCurses(): void {
@@ -59,11 +65,12 @@ export function cleanCurses(): void {
 }
 
 // ── who may ──
-export type CurseWhy = "nosay" | "locked" | "yours" | "nosuch" | "full" | "bad" | "never" | "had" | "body";
+export type CurseWhy = "nosay" | "locked" | "yours" | "nosuch" | "full" | "bad" | "never" | "had" | "body" | "none" | "empty" | "unknown" | "nocraft" | "nocode" | "punning";
 export const CURSE_WHY: Record<CurseWhy, string> = {
   nosay: "You don't have the say for that.", locked: "Not while you're in hardcore: your keyholders hold the say.", yours: "You've given that say away.",
   nosuch: "There's no curse there.", full: "That's as many as there can be.", bad: "That doesn't make a curse.", never: "That slot's one of their limits: it's never cursed.",
-  had: "That slot's cursed already.", body: "The body's own can't be locked or left bare.",
+  had: "That slot's cursed already.", body: "The body's own can't be locked or left bare.", none: "There was nothin' there to curse.", punning: "A punishment laid that one: it lifts when the punishment's lifted or over.",
+  ...SRC_WHY,
 };
 export function canCurse(by: number): CurseWhy | null {
   const r = rankOf(by);
@@ -89,7 +96,8 @@ export function setNever(g: string, never: boolean): CurseWhy | null {
 // ── cursin', changin', liftin' ──
 export interface CurseSet { on?: unknown; strict?: unknown; bare?: unknown; lock?: unknown; cond?: unknown; end?: unknown; }
 const tellThem = (by: number, what: string): void => { if (by !== me()) note("🪄 " + who(by) + " " + what + "."); };
-export function addCurse(by: number, g: string, opt: CurseSet): CurseWhy | null {
+// (put: somethin' put on there first, and that's what's kept)
+export function addCurse(by: number, g: string, opt: CurseSet, put?: Spec | null): CurseWhy | null {
   const w = canCurse(by);
   if (w) return w;
   const sl = slotOf(g);
@@ -98,6 +106,7 @@ export function addCurse(by: number, g: string, opt: CurseSet): CurseWhy | null 
   if (curses()[g]) return "had";
   if (Object.keys(curses()).length >= MAX) return "full";
   if (sl.body && typeof opt.lock === "string" && opt.lock) return "body";
+  if (put) { if (!wear(g, put, "", by || me())) return "bad"; adopt(g, put); }
   const s = capture(g);
   const c = cleanCurse(g, { on: true, items: s ? [s] : [], strict: opt.strict !== false, bare: !s || opt.bare === true, lock: opt.lock, cond: opt.cond, end: opt.end, by, at: now() });
   if (!c) return "bad";
@@ -124,11 +133,63 @@ export function allowWorn(by: number, g: string): CurseWhy | null {
   changed();
   return null;
 }
+// another thing allowed on a cursed slot (a craft, one named, an outfit's piece)
+export function allowAlso(by: number, g: string, s: Spec): CurseWhy | null {
+  const w = canCurse(by);
+  if (w) return w;
+  const c = curses()[g];
+  if (!c) return "nosuch";
+  if (c.items.some((x) => x.asset === s.asset)) c.items = c.items.map((x) => (x.asset === s.asset ? s : x));
+  else if (c.items.length >= 12) return "full";
+  else c.items.push(s);
+  add(by, "curse", (by === me() ? "allowed" : nameOf(by) + " allowed") + " " + s.name + " on your cursed " + slotName(g), true);
+  tellThem(by, "allowed " + s.name + " on your cursed " + slotName(g));
+  changed();
+  return null;
+}
+// curse many at once: an outfit put on and every slot of it cursed, or (no outfit) everything you're wearin' of these
+// sorts, and the bare ones of them too if it says (never the body's own bare)
+export function curseMany(by: number, kinds: PieceKind[], opt: CurseSet, pieces: Piece[] | null, empty: boolean, pun?: string): { n: number; why: CurseWhy | null } {
+  if (!pun) { const w = canCurse(by); if (w) return { n: 0, why: w }; }
+  const slots = curseGroups().filter((s) => { const k = kindOf(s.id); return !!k && kinds.includes(k); });
+  let n = 0, full = false;
+  const names: string[] = [];
+  for (const sl of slots) {
+    const g = sl.id, piece = pieces ? pieces.find((p) => p.group === g) : undefined;
+    if (pieces && !piece) continue;
+    if (neverCursed(g) || curses()[g]) continue;
+    if (Object.keys(curses()).length >= MAX) { full = true; break; }
+    if (piece) { if (!wear(g, piece.item, "", by || me())) continue; adopt(g, piece.item); }
+    const s = capture(g);
+    if (!s && (!empty || sl.body || !sl.bare)) continue;
+    const c = cleanCurse(g, { on: true, items: s ? [s] : [], strict: opt.strict !== false, bare: !s, lock: sl.body ? "" : opt.lock, cond: pun ? undefined : opt.cond, end: opt.end, by, at: now(), pun });
+    if (!c) continue;
+    curses()[g] = c; fresh(g); check(c, true);
+    n++; names.push(sl.label);
+  }
+  if (!n) return { n: 0, why: full ? "full" : "none" };
+  if (!pun) {
+    const words = n === 1 ? "your " + names[0] : n + " slots (" + names.slice(0, 6).join(", ") + (n > 6 ? "..." : "") + ")";
+    add(by, "curse", (by === me() ? "cursed " : nameOf(by) + " cursed ") + words, true);
+    tellThem(by, "cursed " + words);
+  }
+  push(); changed();
+  return { n, why: null };
+}
+// a punishment's curses: lifted when it ends (only those it laid)
+export function liftPunCurses(pun: string): number {
+  let n = 0;
+  for (const c of curseList()) if (c.pun === pun) { lose(c.group); delete curses()[c.group]; n++; }
+  if (n) changed();
+  return n;
+}
+export const punCursed = (pun: string): string[] => curseList().filter((c) => c.pun === pun).map((c) => c.group);
 export function setCurse(by: number, g: string, p: CurseSet): CurseWhy | null {
   const w = canCurse(by);
   if (w) return w;
   const c = curses()[g];
   if (!c) return "nosuch";
+  if (c.pun && p.on === false) return "punning";
   const sl = slotOf(g);
   if (sl && sl.body && typeof p.lock === "string" && p.lock) return "body";
   const was = c.on;
@@ -150,6 +211,7 @@ export function liftCurse(by: number, g: string): CurseWhy | null {
   const w = canCurse(by);
   if (w) return w;
   if (!curses()[g]) return "nosuch";
+  if (curses()[g].pun) return "punning";
   lose(g);
   delete curses()[g];
   add(by, "curse", (by === me() ? "lifted the curse on your own " : nameOf(by) + " lifted the curse on your ") + slotName(g), true);
@@ -265,7 +327,14 @@ export function onCurseMsg(m: Msg): boolean {
   if (m.type === "deedCurseDo") {
     if (slow(from)) { sendTo(from, "deedCurseNo", { why: "slow" }); return true; }
     const op = String(m.op || ""), g = typeof m.group === "string" ? m.group : "", set = (m.set && typeof m.set === "object" ? m.set : {}) as CurseSet;
-    const why = op === "add" ? addCurse(from, g, set) : op === "allow" ? allowWorn(from, g) : op === "set" ? setCurse(from, g, set) : op === "lift" ? liftCurse(from, g) : "bad";
+    const src = m.src && typeof m.src === "object" ? (m.src as Record<string, unknown>) : null;
+    let why: CurseWhy | null = "bad";
+    if ((op === "add" || op === "also") && src && src.from !== "worn") {
+      const f = specFrom(src, g, from);
+      why = !f.spec ? (canCurse(from) || f.why || "bad") : op === "add" ? addCurse(from, g, set, f.spec) : allowAlso(from, g, f.spec);
+    }
+    else if (op === "many") why = curseMany(from, cleanKinds(m.kinds), set, typeof m.code === "string" && m.code ? readOutfit(m.code).pieces : null, m.empty === true).why;
+    else why = op === "add" ? addCurse(from, g, set) : op === "allow" ? allowWorn(from, g) : op === "set" ? setCurse(from, g, set) : op === "lift" ? liftCurse(from, g) : "bad";
     if (why) sendTo(from, "deedCurseNo", { why });
     if (may(from, "view")) sendTo(from, "deedCurse", viewFor(from));
     return true;
@@ -289,4 +358,5 @@ export function onCurseMsg(m: Msg): boolean {
   }
   return false;
 }
+export const cleanKinds = (v: unknown): PieceKind[] => { const l = (Array.isArray(v) ? v : []).filter((k): k is PieceKind => k === "item" || k === "cloth" || k === "body"); return l.length ? [...new Set(l)] : ["item"]; };
 export function initCurses(): void { setInterval(curseTick, 1500); }

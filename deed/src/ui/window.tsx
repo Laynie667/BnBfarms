@@ -16,6 +16,7 @@ import { TiesScreen } from "./ties";
 import { SoonScreen } from "./soon";
 import { TheirsScreen } from "./theirs";
 import { ChangelogScreen } from "./changelog";
+import { RuleBookScreen, RuleScreen, RuleWhenScreen } from "./rules";
 
 let host: HTMLDivElement | null = null, mount: HTMLDivElement | null = null;
 let closed: () => void = () => {};
@@ -58,6 +59,9 @@ function Body(props: { s: Screen }) {
     case "ledger": return <LedgerScreen />;
     case "settings": return <SettingsScreen />;
     case "ties": return <TiesScreen />;
+    case "rules": return <RuleBookScreen mn={Number(s.arg) || 0} />;
+    case "rule": return <RuleScreen arg={String(s.arg || "")} />;
+    case "rulewhen": return <RuleWhenScreen mn={Number(s.arg) || 0} />;
     case "soon": return <SoonScreen name={String(s.arg || "")} />;
     case "theirs": return <TheirsScreen mn={Number(s.arg) || 0} />;
     case "changelog": return <ChangelogScreen />;

@@ -1,6 +1,6 @@
 /* WHAT'S IN THIS FILE (entry.ts)
    WAYS IN to the Deed's window:
-   • /deed (and /deed keys, /deed ledger, /deed ties, /deed settings, /deed safeword)
+   • /deed (and /deed keys, /deed ledger, /deed ties, /deed rules, /deed settings, /deed safeword)
    • a button on a profile (the game's information sheet), yours or anybody's who runs the Deed. The game's R135 sheet
      is built from the game's own buttons, so the Deed's is made with the game's own helper.
    • Preferences → Extensions → The Farmhand's Deed
@@ -19,6 +19,7 @@ const SCREENS: Record<string, Screen> = {
   keys: { id: "keys", title: "Key ring" }, key: { id: "keys", title: "Key ring" }, hardcore: { id: "keys", title: "Key ring" },
   ledger: { id: "ledger", title: "Ledger" }, log: { id: "ledger", title: "Ledger" },
   settings: { id: "settings", title: "Settings" },
+  rules: { id: "rules", title: "Rule book" }, rule: { id: "rules", title: "Rule book" },
   ties: { id: "ties", title: "Ties" }, perms: { id: "ties", title: "Ties" }, permissions: { id: "ties", title: "Ties" }, roles: { id: "ties", title: "Ties" },
 };
 export function open(what?: string): void {

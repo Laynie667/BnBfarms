@@ -16,6 +16,7 @@ export interface PlayerLike extends Char {
   FriendList?: number[];
   BlackList?: number[];
   GhostList?: number[];
+  CanTalk?: () => boolean;
 }
 export interface Lz {
   compressToBase64(s: string): string;
@@ -41,6 +42,16 @@ export interface GameWindow extends Window {
   InformationSheetSelection?: Char | null;
   InformationSheetMenuButton?: (id: string, onClick: () => void, image: string, tooltip: string) => HTMLElement;
   InformationSheetExit?: () => void;
+  ChatRoomData?: any;
+  ChatRoomDataIsPrivate?: (room: unknown) => boolean;
+  ChatRoomTargetMemberNumber?: number;
+  ChatRoomSendChatMessage?: (msg: string) => boolean;
+  ChatRoomSendEmote?: (msg: string) => void;
+  ChatRoomMessage?: (data: unknown) => void;
+  ServerAccountBeep?: (data: unknown) => void;
+  SpeechTransformGagGarble?: (text: string, intensity: number, ignoreOOC?: boolean) => string;
+  SpeechTransformStutter?: (text: string, intensity: number) => string;
+  SpeechGetOOCRanges?: (text: string) => { start: number; length: number }[];
   FarmhandDispensary?: any;
   FarmhandCompanion?: any;
   FarmhandDeed?: unknown;

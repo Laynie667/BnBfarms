@@ -10,14 +10,18 @@ import { add } from "./ledger";
 import { note } from "./text";
 import { hardOn, askOut } from "./ring";
 import { giveBack } from "./perms";
+import { liftForSafeword } from "./rules/engine";
 
 export function safeword(from: "game" | "deed"): void {
   if (hardOn()) {
+    const freed = liftForSafeword(true);
+    if (freed.length) note("🕊️ Safeword: you may talk again. Off: " + freed.join(", ") + ". Your keyholders can put them back.");
     add(me(), "safe", from === "game" ? "used the game's safeword: your body's free, and hardcore asks your keyholders" : "said the safeword in the Deed: hardcore asks your keyholders");
     askOut();
     return;
   }
-  const back = giveBack();
+  const back = giveBack(), lifted = liftForSafeword(false);
+  if (lifted.length) note("🕊️ Safeword: every rule's off you (" + lifted.join(", ") + ").");
   add(me(), "safe", (from === "game" ? "used the game's safeword" : "said the safeword in the Deed") + (back ? ": your say over your own Deed came back to you" : ""), true);
   if (back) note("🕊️ Safeword: your say over your own Deed is back with you. Your keyholders and owner can see that in your Ledger.");
   else if (from === "deed") note("🕊️ Nothin' in your Deed holds you just now. The game's own safeword frees your body any time.");

@@ -2,6 +2,17 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.3", what: [
+    "The Rule book: BCX's and BC+'s rules in one book, starting with speech. Forbidden words, words you must say, doll talk, say at least, only set phrases, only sounds, speaking out loud, emotes, whispering, titles, swapped words, no shouting, speaking like your animal, faltering, garbled speech, whispers to you, and retype it.",
+    "Each rule is on or off. When it's on it can be enforced (your message stays in your box and doesn't go) and logged (the break goes in your Ledger).",
+    "When a rule holds: always, or only in public or private rooms, in rooms with a name (or never in them), while somebody of a place on your ladder is there (or isn't), while certain people are there, between two times of day, and until a date. Every rule follows the Rule book's own \"when\" unless it has its own.",
+    "Your limits, rule by rule: open, limited (only those with the say-so for limited rules), or never. They're yours alone, and frozen in hardcore.",
+    "Two new say-sos in Ties: who may put rules on you, and who may touch the ones you've marked limited.",
+    "No OOC (at all, or while gagged), beeps you send (none, or no words in them) and beeps to you. Your owner, keyholders and the farm can always be whispered and beeped, and your safeword lifts these three even in hardcore.",
+    "Your safeword, outside hardcore, takes every rule off you. The Rule book can never turn the safeword off.",
+    "Every other rule leaves OOC (in brackets) alone, and a message that's only OOC always goes.",
+    "Somebody else's Rule book, from their page: see it if they let you, and change it where you have the say. Every change is shown to them and kept in their Ledger.",
+  ] },
   { v: "0.2", what: [
     "Ties: who you belong to, top to bottom (the farm for farm stock, your owner, keyholders, farm staff, lovers, mistresses, then the rest), and mistresses added by member number.",
     "Who may do what: each say-so goes to a place on the ladder and everybody above it. Nobody can give one a place higher than their own.",

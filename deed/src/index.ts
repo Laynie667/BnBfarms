@@ -27,6 +27,8 @@ import { takeOver } from "./migrate";
 import { initCommand, initProfile, initExtPage, open } from "./entry";
 import { draw, windowOpen, closeWindow } from "./ui/window";
 import { note } from "./text";
+import { cleanRules, tickRules, onRuleMsg, setRule, setBookCond, setLimit, holds, enforced, state, askRules, askRuleSet, theirRules, _resetRules } from "./rules/engine";
+import { initSpeech, initBeeps, check as speechCheck, change as speechChange, _resetSpeech } from "./rules/speech";
 
 const sdk = ((sdkModule as unknown as { default?: unknown }).default || sdkModule) as { registerMod(info: { name: string; fullName: string; version: string }): unknown };
 
@@ -42,8 +44,9 @@ let started = false, account = 0;
 function start(): void {
   if (started) return;
   started = true; account = me();
-  load();
-  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onFarmMsg(m));
+  load(); cleanRules();
+  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onFarmMsg(m));
+  initSpeech(mod); initBeeps(mod);
   initPeers(mod, () => { announce(); hello(true); });
   initSafeword(mod);
   initProfile(mod);
@@ -56,8 +59,8 @@ function start(): void {
   setInterval(() => {
     try {
       // a different account on this tab starts its own Deed (nothin' of the last one's)
-      if (me() && me() !== account) { account = me(); closeWindow(); load(); takeOver(); }
-      tick(); hello(false);
+      if (me() && me() !== account) { account = me(); closeWindow(); load(); cleanRules(); takeOver(); }
+      tick(); tickRules(); hello(false);
     } catch (e) { console.warn("[Deed] tick:", e); }
   }, 30000);
   console.log("[Deed] v" + VERSION + " loaded");
@@ -85,4 +88,5 @@ W.FarmhandDeed = Object.freeze({
 });
 
 // the tests reach in (only when a test page says so)
-if (W.__FARMHAND_TEST__) W.__deed = { st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, may, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger };
+if (W.__FARMHAND_TEST__) W.__deed = { st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, may, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger,
+  setRule, setBookCond, setLimit, holds, enforced, ruleState: state, tickRules, askRules, askRuleSet, theirRules, _resetRules, speechCheck, speechChange, _resetSpeech };

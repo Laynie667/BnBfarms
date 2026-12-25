@@ -6,11 +6,12 @@
 import { W, me, isMember } from "./game";
 import { KEY, MAX_KEYS, MAX_MISTRESSES, MAX_STAFF, LEDGER_MAX, DAY, CHECK_DAYS } from "./config";
 import { isRank, type Rank } from "./ranks";
+import type { RuleState, Cond, Limit } from "./rules/types";
 import { clip, oneLine } from "./text";
 
 export interface Hard { on: boolean; since: number; until: number; checkAt: number; ended: number; }
 export interface Ward { name: string; until: number; due: number; seen: number; checked: number; asked: number; deed: boolean; }
-export type Kind = "hard" | "key" | "ask" | "safe" | "move" | "read" | "set" | "perm";
+export type Kind = "hard" | "key" | "ask" | "safe" | "move" | "read" | "set" | "perm" | "rule" | "broke";
 export interface Entry { t: number; by: number; k: Kind; what: string; }
 // one say-so (perms.ts): the lowest place on the ladder that has it, and whether you have it over yourself
 export interface Say { min: Rank; self: boolean; }
@@ -26,18 +27,22 @@ export interface Store {
   preset: string;                 // the preset last put on ("" when changed by hand since)
   mistresses: number[];           // mistresses you (or somebody with the say) added by member number
   staff: number[];                // the farm's staff, as the farm girl says (only counted while you're farm stock)
+  rules: Record<string, RuleState>; // the Rule book on you (rules/engine.ts checks each against its definition)
+  bookCond: Cond | null;          // the Rule book's own conditions, that rules follow unless they've their own
+  limits: Record<string, Limit>;  // your limits, rule by rule (yours alone; frozen in hardcore)
+  breaks: Record<string, number[]>; // when each rule was broken lately (for punishments)
   themed: boolean;                // the window follows the Themed add-on's colours
   light: boolean;                 // the light version of the farm's colours
   moved: number;                  // when the Dispensary's keys and hardcore came over (0: not yet)
   win: { x: number; y: number; w: number; h: number } | null;
 }
-export const KINDS: readonly Kind[] = ["hard", "key", "ask", "safe", "move", "read", "set", "perm"];
+export const KINDS: readonly Kind[] = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke"];
 // the Ledger's readers as Deed 0.1 kept them, for bringin' over
 const OLD_READERS: Record<string, Rank> = { none: "owner", keys: "key", lovers: "lover", white: "white", friends: "friend", all: "public" };
 const PERM_ID = /^[a-z][a-z0-9.]{0,30}$/;
 
 const fresh = (): Store => ({ v: 1, keys: [], stock: false, stockAt: 0, hard: { on: false, since: 0, until: 0, checkAt: 0, ended: 0 }, wards: {}, ledger: [],
-  perms: {}, preset: "switch", mistresses: [], staff: [], themed: false, light: false, moved: 0, win: null });
+  perms: {}, preset: "switch", mistresses: [], staff: [], rules: {}, bookCond: null, limits: {}, breaks: {}, themed: false, light: false, moved: 0, win: null });
 const num = (v: unknown, lo: number, hi: number, d: number): number => (typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const T = 4e12;   // no time in the Deed is later than this
@@ -80,6 +85,14 @@ export function clean(raw: unknown): Store {
   const members = (v: unknown, max: number): number[] => (Array.isArray(v) ? [...new Set(v.filter(isMember))].filter((m) => m !== me()).slice(0, max) : []);
   s.mistresses = members(d.mistresses, MAX_MISTRESSES);
   s.staff = members(d.staff, MAX_STAFF);
+  // the Rule book's pieces are checked again by the Rule book itself (rules/engine.ts cleanRules), once it's loaded
+  const rules = obj(d.rules);
+  if (rules) for (const [k, v] of Object.entries(rules).slice(0, 300)) if (PERM_ID.test(k) && obj(v)) s.rules[k] = v as RuleState;
+  if (obj(d.bookCond)) s.bookCond = d.bookCond as Cond;
+  const limits = obj(d.limits);
+  if (limits) for (const [k, v] of Object.entries(limits).slice(0, 300)) if (PERM_ID.test(k) && (v === "limited" || v === "never")) s.limits[k] = v;
+  const breaks = obj(d.breaks);
+  if (breaks) for (const [k, v] of Object.entries(breaks).slice(0, 300)) if (PERM_ID.test(k) && Array.isArray(v)) s.breaks[k] = v.filter((t) => typeof t === "number" && isFinite(t) && t > 0 && t < T).slice(-50);
   s.themed = d.themed === true;
   s.light = d.light === true;
   s.moved = num(d.moved, 0, T, 0);

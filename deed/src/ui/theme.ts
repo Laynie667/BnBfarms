@@ -63,6 +63,10 @@ input:focus,select:focus{outline:2px solid var(--a);outline-offset:1px}
 label.tick{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
 label.tick input{min-height:0;margin-top:3px}
 .say{margin:6px 0;color:var(--a);font-size:13px}
+textarea{font:inherit;color:var(--t);background:var(--well);border:1px solid var(--l);border-radius:7px;padding:6px 8px;width:100%;box-sizing:border-box;resize:vertical}
+label.field{display:flex;flex-direction:column;gap:3px;margin:8px 0}label.field>span:first-child{font-size:13px;color:var(--m)}
+.cond{border-left:3px solid var(--l);padding-left:10px;margin:6px 0}
+.chip.warn{border-color:#c9a35b}
 .say.bad{color:var(--bad)}
 .ledger li{align-items:baseline}
 .ledger .when{color:var(--m);font-size:12px;width:118px;flex:none}

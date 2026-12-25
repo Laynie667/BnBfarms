@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.2.0
+// @version      0.3.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.2.0" : "0.0.0";
+  var VERSION = true ? "0.3.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var KEY = "FarmhandDeed";
@@ -278,7 +278,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // deed/src/store.ts
-  var KINDS = ["hard", "key", "ask", "safe", "move", "read", "set", "perm"];
+  var KINDS = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke"];
   var OLD_READERS = { none: "owner", keys: "key", lovers: "lover", white: "white", friends: "friend", all: "public" };
   var PERM_ID = /^[a-z][a-z0-9.]{0,30}$/;
   var fresh = () => ({
@@ -293,6 +293,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
     preset: "switch",
     mistresses: [],
     staff: [],
+    rules: {},
+    bookCond: null,
+    limits: {},
+    breaks: {},
     themed: false,
     light: false,
     moved: 0,
@@ -345,6 +349,19 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const members2 = (v3, max) => Array.isArray(v3) ? [...new Set(v3.filter(isMember))].filter((m3) => m3 !== me()).slice(0, max) : [];
     s3.mistresses = members2(d3.mistresses, MAX_MISTRESSES);
     s3.staff = members2(d3.staff, MAX_STAFF);
+    const rules = obj(d3.rules);
+    if (rules) {
+      for (const [k3, v3] of Object.entries(rules).slice(0, 300)) if (PERM_ID.test(k3) && obj(v3)) s3.rules[k3] = v3;
+    }
+    if (obj(d3.bookCond)) s3.bookCond = d3.bookCond;
+    const limits = obj(d3.limits);
+    if (limits) {
+      for (const [k3, v3] of Object.entries(limits).slice(0, 300)) if (PERM_ID.test(k3) && (v3 === "limited" || v3 === "never")) s3.limits[k3] = v3;
+    }
+    const breaks = obj(d3.breaks);
+    if (breaks) {
+      for (const [k3, v3] of Object.entries(breaks).slice(0, 300)) if (PERM_ID.test(k3) && Array.isArray(v3)) s3.breaks[k3] = v3.filter((t3) => typeof t3 === "number" && isFinite(t3) && t3 > 0 && t3 < T).slice(-50);
+    }
     s3.themed = d3.themed === true;
     s3.light = d3.light === true;
     s3.moved = num(d3.moved, 0, T, 0);
@@ -453,14 +470,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function rankOf(mn) {
     if (!isMember(mn)) return "blocked";
     if (mn === me()) return "self";
-    const P2 = W.Player || {}, S3 = st();
+    const P2 = W.Player || {}, S4 = st();
     if (list(P2.BlackList).includes(mn) || list(P2.GhostList).includes(mn)) return "blocked";
     if (isFarm(mn)) return "farm";
     if (ownerOf() === mn) return "owner";
-    if (S3.keys.includes(mn)) return "key";
-    if (S3.stock && S3.staff.includes(mn)) return "staff";
+    if (S4.keys.includes(mn)) return "key";
+    if (S4.stock && S4.staff.includes(mn)) return "staff";
     if (loversOf().includes(mn)) return "lover";
-    if (S3.mistresses.includes(mn)) return "mistress";
+    if (S4.mistresses.includes(mn)) return "mistress";
     if (list(P2.WhiteList).includes(mn)) return "white";
     if (list(P2.FriendList).includes(mn)) return "friend";
     return "public";
@@ -662,8 +679,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function lock(d3) {
     if (hardOn()) return { ok: false, why: "on" };
     if (!keyholders().length) return { ok: false, why: "nokey" };
-    const t3 = now(), n2 = clampDays(d3), S3 = st();
-    S3.hard = { on: true, since: t3, until: n2 ? t3 + n2 * DAY : 0, checkAt: t3, ended: S3.hard.ended };
+    const t3 = now(), n2 = clampDays(d3), S4 = st();
+    S4.hard = { on: true, since: t3, until: n2 ? t3 + n2 * DAY : 0, checkAt: t3, ended: S4.hard.ended };
     add(me(), "hard", n2 ? "locked in for " + days(n2) : "locked in with no end date", true);
     note("\u{1F512} Hardcore's on. " + (n2 ? "It ends in " + days(n2) + "." : "With no end date, it lets go after " + CHECK_DAYS + " days without a keyholder checkin' in.") + " Your keyholders: " + keyholders().map(who2).join(", ") + ".");
     hardChanged();
@@ -917,6 +934,24 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hasSelf: true
     },
     {
+      id: "rules",
+      group: "Rule book",
+      label: "Put rules on you",
+      about: "Switch rules on and off, set them, and say when they hold. Your limits stay yours.",
+      def: { min: "owner", self: true },
+      floor: "self",
+      hasSelf: true
+    },
+    {
+      id: "rules.limited",
+      group: "Rule book",
+      label: "Rules you've marked limited",
+      about: "The rules you've marked limited need this say-so as well.",
+      def: { min: "owner", self: true },
+      floor: "self",
+      hasSelf: true
+    },
+    {
       id: "roles",
       group: "Your Deed",
       label: "Change your keyholders and mistresses",
@@ -941,7 +976,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (hardOn()) return false;
       return say(id).self;
     }
-    if (hardOn() && isKey(mn) && (id === "view" || id === "perms" || id === "roles")) return true;
+    if (hardOn() && isKey(mn) && (id === "view" || id === "perms" || id === "roles" || id === "rules" || id === "rules.limited")) return true;
     if (P2.floor !== "self" && ix(r3) <= ix(P2.floor)) return true;
     return ix(r3) <= ix(say(id).min);
   }
@@ -988,10 +1023,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function setSay(by, id, min, self) {
     const why = canSet(by, id, min, self);
     if (why) return why;
-    const P2 = byId(id), cur = say(id), S3 = st();
+    const P2 = byId(id), cur = say(id), S4 = st();
     const next = { min, self: P2.hasSelf && typeof self === "boolean" ? self : cur.self };
-    S3.perms[id] = next;
-    S3.preset = "";
+    S4.perms[id] = next;
+    S4.preset = "";
     const bits = [];
     if (next.min !== cur.min) bits.push(UP_FROM[next.min].toLowerCase());
     if (next.self !== cur.self) bits.push(next.self ? "you have it over yourself again" : "you no longer have it over yourself");
@@ -1005,35 +1040,63 @@ One of mods you are using is using an old version of SDK. It will work for now b
       id: "charge",
       name: "In charge",
       about: "Only you change your Deed. Your lovers can see it, and your owner reads your Ledger.",
-      set: { view: { min: "lover", self: true }, ledger: { min: "owner", self: true }, perms: { min: "self", self: true }, roles: { min: "self", self: true } }
+      set: {
+        view: { min: "lover", self: true },
+        ledger: { min: "owner", self: true },
+        perms: { min: "self", self: true },
+        roles: { min: "self", self: true },
+        rules: { min: "self", self: true },
+        "rules.limited": { min: "self", self: true }
+      }
     },
     {
       id: "switch",
       name: "Switch",
       about: "You and your owner change it. Your whitelist can see it, and your keyholders read your Ledger. (Where every Deed starts.)",
-      set: { view: { min: "white", self: true }, ledger: { min: "key", self: true }, perms: { min: "owner", self: true }, roles: { min: "owner", self: true } }
+      set: {
+        view: { min: "white", self: true },
+        ledger: { min: "key", self: true },
+        perms: { min: "owner", self: true },
+        roles: { min: "owner", self: true },
+        rules: { min: "owner", self: true },
+        "rules.limited": { min: "owner", self: true }
+      }
     },
     {
       id: "stock",
       name: "Livestock",
       about: "Your keyholders change it, and so can you. Your whitelist can see it.",
-      set: { view: { min: "white", self: true }, ledger: { min: "key", self: true }, perms: { min: "key", self: true }, roles: { min: "key", self: true } }
+      set: {
+        view: { min: "white", self: true },
+        ledger: { min: "key", self: true },
+        perms: { min: "key", self: true },
+        roles: { min: "key", self: true },
+        rules: { min: "key", self: true },
+        "rules.limited": { min: "owner", self: true }
+      }
     },
     {
       id: "property",
       name: "Property",
       about: "Your keyholders change it, and you can't: you've given your say away. Somebody with the say gives it back, or your safeword does (outside hardcore). Your lovers read your Ledger.",
-      set: { view: { min: "white", self: true }, ledger: { min: "lover", self: true }, perms: { min: "key", self: false }, roles: { min: "key", self: false } }
+      set: {
+        view: { min: "white", self: true },
+        ledger: { min: "lover", self: true },
+        perms: { min: "key", self: false },
+        roles: { min: "key", self: false },
+        rules: { min: "key", self: false },
+        "rules.limited": { min: "key", self: false }
+      }
     }
   ];
   function canPreset() {
     return hardOn() ? "locked" : !say("perms").self ? "yours" : null;
   }
   function putPreset(id) {
-    const p3 = PRESETS.find((x2) => x2.id === id), S3 = st();
+    const p3 = PRESETS.find((x2) => x2.id === id), S4 = st();
     if (!p3 || canPreset()) return false;
-    for (const [k3, v3] of Object.entries(p3.set)) S3.perms[k3] = { ...v3 };
-    S3.preset = p3.id;
+    for (const [k3, v3] of Object.entries(p3.set)) S4.perms[k3] = { ...v3 };
+    S4.preset = p3.id;
     add(me(), "perm", "put on the " + p3.name + " preset", true);
     return true;
   }
@@ -1042,14 +1105,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return p3 ? p3.name : "your own";
   };
   function giveBack() {
-    const S3 = st();
+    const S4 = st();
     let n2 = 0;
     for (const P2 of PERMS) if (P2.hasSelf && !say(P2.id).self) {
-      S3.perms[P2.id] = { ...say(P2.id), self: true };
+      S4.perms[P2.id] = { ...say(P2.id), self: true };
       n2++;
     }
     if (n2) {
-      S3.preset = "";
+      S4.preset = "";
       save(true);
     }
     return n2;
@@ -1074,7 +1137,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const mn = Math.round(Number(v3));
     if (!isMember(mn)) return "number";
     if (mn === me()) return "self";
-    const r3 = rankOf(by), S3 = st(), list2 = S3[ROLE_LIST[role]];
+    const r3 = rankOf(by), S4 = st(), list2 = S4[ROLE_LIST[role]];
     if (r3 === "blocked") return "nosay";
     if (role === "key" && hardOn()) return "locked";
     if (r3 === "self") {
@@ -1093,7 +1156,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function setRole(by, role, v3, on) {
     const why = canRole(by, role, v3, on);
     if (why) return why;
-    const mn = Math.round(Number(v3)), S3 = st(), list2 = S3[ROLE_LIST[role]];
+    const mn = Math.round(Number(v3)), S4 = st(), list2 = S4[ROLE_LIST[role]];
     if (on) list2.push(mn);
     else list2.splice(list2.indexOf(mn), 1);
     const them = who(mn), word = ROLE_WORD[role];
@@ -1120,16 +1183,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return sendTo(mn, "deedRoleSet", { role, mn: who3, on });
   };
   function viewFor(mn) {
-    const S3 = st();
+    const S4 = st();
     return {
       name: myName(),
       you: rankOf(mn),
       hard: hardOn(),
-      preset: S3.preset,
-      stock: S3.stock,
+      preset: S4.preset,
+      stock: S4.stock,
       owner: ownerOf(),
-      keys: S3.keys.slice(),
-      mistresses: S3.mistresses.slice(),
+      keys: S4.keys.slice(),
+      mistresses: S4.mistresses.slice(),
       perms: PERMS.map((P2) => {
         const s3 = say(P2.id);
         return { id: P2.id, min: s3.min, self: s3.self, may: hasSay(mn, P2.id), places: placesFor(mn, P2.id) };
@@ -1220,9 +1283,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
 
   // deed/src/ledger.ts
   function add(by, k3, what, soon) {
-    const S3 = st();
-    S3.ledger.push({ t: now(), by: isMember(by) ? by : 0, k: k3, what: clip(what, 200) });
-    if (S3.ledger.length > LEDGER_MAX) S3.ledger.splice(0, S3.ledger.length - LEDGER_MAX);
+    const S4 = st();
+    S4.ledger.push({ t: now(), by: isMember(by) ? by : 0, k: k3, what: clip(what, 200) });
+    if (S4.ledger.length > LEDGER_MAX) S4.ledger.splice(0, S4.ledger.length - LEDGER_MAX);
     save(soon);
   }
   var entries = () => st().ledger.slice();
@@ -1286,11 +1349,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function onFarmMsg(m3) {
     if (m3.from !== BOT || m3.type !== "deedWelcome") return false;
-    const S3 = st(), stock = m3.stock === true;
-    S3.stockAt = now();
-    S3.staff = stock && Array.isArray(m3.staff) ? [...new Set(m3.staff.filter(isMember))].filter((x2) => x2 !== BOT).slice(0, MAX_STAFF) : [];
-    if (stock !== S3.stock) {
-      S3.stock = stock;
+    const S4 = st(), stock = m3.stock === true;
+    S4.stockAt = now();
+    S4.staff = stock && Array.isArray(m3.staff) ? [...new Set(m3.staff.filter(isMember))].filter((x2) => x2 !== BOT).slice(0, MAX_STAFF) : [];
+    if (stock !== S4.stock) {
+      S4.stock = stock;
       add(BOT, "set", stock ? "the farm has you on its books: the proprietors hold a key to you" : "you're off the farm's books: the proprietors don't hold your key any more", true);
       note(stock ? "\u{1F33E} You're on the farm's books, so the farm's proprietors hold a key to you too." : "\u{1F33E} You're off the farm's books: the proprietors don't hold a key to you any more.");
       announce();
@@ -1298,14 +1361,376 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return true;
   }
 
+  // deed/src/rules/types.ts
+  var GROUPS = [
+    { id: "speech", icon: "\u{1F5E3}\uFE0F", name: "Speech", about: "What you may say, and how it comes out." },
+    { id: "senses", icon: "\u{1F442}", name: "Senses", about: "What you hear and see." },
+    { id: "body", icon: "\u{1F404}", name: "Body", about: "Kneelin', poses, and what you may feel." },
+    { id: "items", icon: "\u26D3\uFE0F", name: "Items and locks", about: "Freein', tyin', locks, keys and your wardrobe." },
+    { id: "rooms", icon: "\u{1F6AA}", name: "Rooms", about: "Where you may go, and when you may leave." },
+    { id: "social", icon: "\u{1F4AC}", name: "Social", about: "Greetings, your lists, and who you belong to in the game." },
+    { id: "settings", icon: "\u{1F39B}\uFE0F", name: "Game settings", about: "The game's own settings, pinned where they're set." },
+    { id: "farm", icon: "\u{1F33E}", name: "The farm", about: "The farm's own rules." }
+  ];
+  var freshCond = () => ({ rooms: "any", names: [], namesIn: true, who: "", whoHere: true, members: [], membersHere: true, from: -1, to: -1, until: 0 });
+
+  // deed/src/rules/cond.ts
+  var roomChars = () => (W.ChatRoomCharacter || []).map((c3) => c3 && c3.MemberNumber).filter((m3) => isMember(m3) && m3 !== me());
+  function roomPrivate() {
+    const R2 = W.ChatRoomData;
+    try {
+      if (typeof W.ChatRoomDataIsPrivate === "function" && R2) return !!W.ChatRoomDataIsPrivate(R2);
+    } catch (e3) {
+    }
+    return !!(R2 && (R2.Private === true || Array.isArray(R2.Visibility) && !R2.Visibility.includes("All")));
+  }
+  var roomName = () => String(W.ChatRoomData && W.ChatRoomData.Name || "");
+  var inWindow = (from, to, minute2) => from === to ? true : from < to ? minute2 >= from && minute2 < to : minute2 >= from || minute2 < to;
+  function met(c3) {
+    if (c3.until && now() >= c3.until) return false;
+    if (c3.from >= 0 && c3.to >= 0) {
+      const d3 = /* @__PURE__ */ new Date();
+      if (!inWindow(c3.from, c3.to, d3.getHours() * 60 + d3.getMinutes())) return false;
+    }
+    const room = c3.rooms !== "any" || c3.names.length > 0 || !!c3.who || c3.members.length > 0;
+    if (!room) return true;
+    if (!inRoom() || !W.ChatRoomData) return false;
+    if (c3.rooms !== "any" && c3.rooms === "private" !== roomPrivate()) return false;
+    if (c3.names.length) {
+      const n2 = roomName().toLowerCase(), hit = c3.names.some((f4) => n2.includes(f4));
+      if (hit !== c3.namesIn) return false;
+    }
+    if (c3.who) {
+      const there = roomChars().some((m3) => {
+        const r3 = rankOf(m3);
+        return r3 !== "blocked" && ix(r3) <= ix(c3.who);
+      });
+      if (there !== c3.whoHere) return false;
+    }
+    if (c3.members.length) {
+      const there = c3.members.some((m3) => roomChars().includes(m3));
+      if (there !== c3.membersHere) return false;
+    }
+    return true;
+  }
+  var minute = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 >= 0 && v3 < 1440 ? v3 : -1;
+  function cleanCond(raw) {
+    const c3 = freshCond(), d3 = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : null;
+    if (!d3) return c3;
+    if (d3.rooms === "public" || d3.rooms === "private") c3.rooms = d3.rooms;
+    if (Array.isArray(d3.names)) c3.names = d3.names.map((x2) => oneLine(x2, 40).toLowerCase()).filter((x2) => x2.length > 0).slice(0, 10);
+    c3.namesIn = d3.namesIn !== false;
+    if (isRank(d3.who) && d3.who !== "blocked" && d3.who !== "self") c3.who = d3.who;
+    c3.whoHere = d3.whoHere !== false;
+    if (Array.isArray(d3.members)) c3.members = [...new Set(d3.members.filter(isMember))].slice(0, 20);
+    c3.membersHere = d3.membersHere !== false;
+    c3.from = minute(d3.from);
+    c3.to = minute(d3.to);
+    if (c3.from < 0 || c3.to < 0) {
+      c3.from = -1;
+      c3.to = -1;
+    }
+    c3.until = typeof d3.until === "number" && isFinite(d3.until) && d3.until > 0 && d3.until < 4e12 ? d3.until : 0;
+    return c3;
+  }
+  var hhmm = (m3) => String(Math.floor(m3 / 60)).padStart(2, "0") + ":" + String(m3 % 60).padStart(2, "0");
+  function condWords(c3) {
+    const bits = [];
+    if (c3.rooms !== "any") bits.push("in " + c3.rooms + " rooms");
+    if (c3.names.length) bits.push((c3.namesIn ? "in rooms named " : "not in rooms named ") + c3.names.map((n2) => "\u201C" + n2 + "\u201D").join(" or "));
+    if (c3.who) bits.push((c3.whoHere ? "while " : "while no ") + c3.who + (c3.whoHere ? " or higher is in the room" : " or higher is in the room"));
+    if (c3.members.length) bits.push((c3.membersHere ? "while " : "while none of ") + c3.members.map((m3) => "#" + m3).join(", ") + (c3.membersHere ? " is there" : " is there"));
+    if (c3.from >= 0) bits.push("from " + hhmm(c3.from) + " to " + hhmm(c3.to));
+    if (c3.until) bits.push("until " + new Date(c3.until).toLocaleString(void 0, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+    return bits.length ? bits.join(", ") : "always";
+  }
+
+  // deed/src/rules/engine.ts
+  var DEFS = /* @__PURE__ */ new Map();
+  function register(...defs) {
+    for (const d3 of defs) DEFS.set(d3.id, d3);
+  }
+  var defOf = (id) => DEFS.get(id);
+  var allDefs = () => [...DEFS.values()];
+  function cleanSet(s3, v3) {
+    switch (s3.kind) {
+      case "toggle":
+        return typeof v3 === "boolean" ? v3 : s3.def;
+      case "number": {
+        const n2 = Number(v3);
+        return Number.isFinite(n2) ? Math.max(s3.min ?? 0, Math.min(s3.max ?? 1e6, Math.round(n2))) : s3.def;
+      }
+      case "choice":
+        return (s3.options || []).some((o3) => o3.id === v3) ? v3 : s3.def;
+      case "text":
+        return typeof v3 === "string" ? clip(v3, s3.maxLen || 200) : s3.def;
+      case "rank":
+        return isRank(v3) && v3 !== "blocked" && v3 !== "self" ? v3 : s3.def;
+      case "words":
+        return Array.isArray(v3) ? v3.map((x2) => oneLine(x2, s3.maxLen || 60)).filter((x2) => x2.length > 0).slice(0, s3.maxItems || 30) : s3.def;
+      case "members":
+        return Array.isArray(v3) ? [...new Set(v3.filter(isMember))].filter((m3) => m3 !== me()).slice(0, s3.maxItems || 20) : s3.def;
+      case "pairs":
+        return Array.isArray(v3) ? v3.filter((p3) => Array.isArray(p3) && p3.length === 2).map((p3) => [oneLine(p3[0], s3.maxLen || 40), oneLine(p3[1], s3.maxLen || 40)]).filter((p3) => p3[0].length > 0 && (!s3.memberKeys || isMember(Number(p3[0])))).slice(0, s3.maxItems || 30) : s3.def;
+    }
+    return s3.def;
+  }
+  var defaults = (d3) => Object.fromEntries(d3.settings.map((s3) => [s3.id, Array.isArray(s3.def) ? s3.def.slice() : s3.def]));
+  function cleanState(d3, raw) {
+    const x2 = raw && typeof raw === "object" ? raw : {}, set = defaults(d3), rs = x2.set && typeof x2.set === "object" ? x2.set : {};
+    for (const s3 of d3.settings) if (s3.id in rs) set[s3.id] = cleanSet(s3, rs[s3.id]);
+    return {
+      on: x2.on === true,
+      enforce: d3.canEnforce ? x2.enforce !== false : false,
+      log: d3.canLog ? x2.log !== false : false,
+      set,
+      own: x2.own === true,
+      cond: cleanCond(x2.cond),
+      by: isMember(x2.by) ? x2.by : 0,
+      at: typeof x2.at === "number" && isFinite(x2.at) ? x2.at : 0
+    };
+  }
+  function cleanRules() {
+    const S4 = st();
+    for (const k3 of Object.keys(S4.rules)) {
+      const d3 = DEFS.get(k3);
+      if (d3) S4.rules[k3] = cleanState(d3, S4.rules[k3]);
+      else delete S4.rules[k3];
+    }
+    S4.bookCond = S4.bookCond ? cleanCond(S4.bookCond) : null;
+    for (const k3 of Object.keys(S4.limits)) if (!DEFS.has(k3)) delete S4.limits[k3];
+  }
+  function state(id) {
+    const d3 = DEFS.get(id), s3 = st().rules[id];
+    if (s3) return s3;
+    return d3 ? cleanState(d3, {}) : { on: false, enforce: false, log: false, set: {}, own: false, cond: freshCond(), by: 0, at: 0 };
+  }
+  var bookCond = () => st().bookCond || freshCond();
+  var limitOf = (id) => st().limits[id] || "open";
+  var condOf = (id) => {
+    const s3 = state(id);
+    return s3.own ? s3.cond : bookCond();
+  };
+  function reachable(mn) {
+    if (!isMember(mn) || mn === me()) return false;
+    if (mn === BOT || PROPRIETORS.includes(mn)) return true;
+    const r3 = rankOf(mn);
+    return r3 === "owner" || r3 === "key" || r3 === "farm";
+  }
+  function holds(id) {
+    const s3 = st().rules[id];
+    return !!s3 && s3.on && limitOf(id) !== "never" && DEFS.has(id) && met(condOf(id));
+  }
+  var enforced = (id) => holds(id) && state(id).enforce;
+  var logged = (id) => holds(id) && state(id).log;
+  function setting(id, key) {
+    const s3 = state(id), d3 = DEFS.get(id), sd = d3 && d3.settings.find((x2) => x2.id === key);
+    return key in s3.set ? s3.set[key] : sd ? sd.def : void 0;
+  }
+  var lastBreak = {};
+  var onBreak = () => {
+  };
+  function breach(id, what, stopped2) {
+    const d3 = DEFS.get(id);
+    if (!d3 || !holds(id)) return;
+    if (stopped2) note("\u{1F4CF} " + what);
+    if (!state(id).log) return;
+    const S4 = st(), t3 = now();
+    (S4.breaks[id] = S4.breaks[id] || []).push(t3);
+    if (S4.breaks[id].length > 50) S4.breaks[id].splice(0, S4.breaks[id].length - 50);
+    if (t3 - (lastBreak[id] || 0) > 6e4) {
+      lastBreak[id] = t3;
+      add(me(), "broke", (stopped2 ? "tried to break" : "broke") + " \u201C" + d3.name + "\u201D");
+    } else save();
+    try {
+      onBreak(id);
+    } catch (e3) {
+    }
+  }
+  var RULE_WHY = {
+    nosuch: "There's no such rule.",
+    locked: "Not while you're in hardcore: your keyholders hold the say.",
+    never: "That's one of their limits: nobody puts it on them.",
+    nosay: "You don't have the say for that.",
+    limited: "They've marked that one limited: it needs the say-so for limited rules.",
+    yours: "You've given that say away: somebody with the say gives it back, or your safeword does.",
+    same: "Nothin' changed.",
+    bad: "That doesn't fit the rule."
+  };
+  function canRule(by, id, turningOn) {
+    const d3 = DEFS.get(id);
+    if (!d3) return "nosuch";
+    const r3 = rankOf(by), lim = limitOf(id);
+    if (r3 === "blocked") return "nosay";
+    if (lim === "never" && turningOn) return "never";
+    if (r3 === "self" && hardOn()) return "locked";
+    if (!may(by, "rules")) return r3 === "self" ? "yours" : "nosay";
+    if (lim === "limited" && !may(by, "rules.limited")) return r3 === "self" ? "yours" : "limited";
+    return null;
+  }
+  function setRule(by, id, patch) {
+    const d3 = DEFS.get(id);
+    if (!d3) return "nosuch";
+    const cur = state(id), next = { ...cur, set: { ...cur.set }, cond: { ...cur.cond } };
+    if (typeof patch.on === "boolean") next.on = patch.on;
+    if (typeof patch.enforce === "boolean" && d3.canEnforce) next.enforce = patch.enforce;
+    if (typeof patch.log === "boolean" && d3.canLog) next.log = patch.log;
+    if (patch.set && typeof patch.set === "object") {
+      for (const s3 of d3.settings) if (s3.id in patch.set) next.set[s3.id] = cleanSet(s3, patch.set[s3.id]);
+    }
+    if (typeof patch.own === "boolean") next.own = patch.own;
+    if (patch.cond !== void 0) next.cond = cleanCond(patch.cond);
+    const why = canRule(by, id, next.on && !cur.on);
+    if (why) return why;
+    if (JSON.stringify(next) === JSON.stringify(cur) && st().rules[id]) return "same";
+    next.by = by;
+    next.at = now();
+    st().rules[id] = next;
+    const what = !cur.on && next.on ? "put \u201C" + d3.name + "\u201D on you" : cur.on && !next.on ? "took \u201C" + d3.name + "\u201D off you" : "changed \u201C" + d3.name + "\u201D";
+    add(by, "rule", (by === me() ? what.replace(/ you$/, " yourself") : nameOf(by) + " " + what) + (next.on ? " (" + condWords(next.own ? next.cond : bookCond()) + ")" : ""), true);
+    if (by !== me()) note("\u{1F4CF} " + who(by) + " " + what + ".");
+    return null;
+  }
+  function setBookCond(by, cond) {
+    const r3 = rankOf(by);
+    if (r3 === "blocked") return "nosay";
+    if (r3 === "self" && hardOn()) return "locked";
+    if (!may(by, "rules")) return r3 === "self" ? "yours" : "nosay";
+    const c3 = cleanCond(cond);
+    st().bookCond = c3;
+    add(by, "rule", (by === me() ? "" : nameOf(by) + " ") + "set when the Rule book holds: " + condWords(c3), true);
+    if (by !== me()) note("\u{1F4CF} " + who(by) + " set when your Rule book holds: " + condWords(c3) + ".");
+    return null;
+  }
+  function setLimit(id, lim) {
+    if (!DEFS.has(id)) return "nosuch";
+    if (hardOn()) return "locked";
+    if (lim !== "open" && lim !== "limited" && lim !== "never") return "bad";
+    const S4 = st(), d3 = DEFS.get(id);
+    if (lim === "open") delete S4.limits[id];
+    else S4.limits[id] = lim;
+    if (lim === "never" && S4.rules[id] && S4.rules[id].on) S4.rules[id].on = false;
+    add(me(), "rule", "your limit on \u201C" + d3.name + "\u201D: " + lim, true);
+    return null;
+  }
+  function liftForSafeword(hard) {
+    const S4 = st(), off = [];
+    for (const [id, s3] of Object.entries(S4.rules)) {
+      const d3 = DEFS.get(id);
+      if (!s3.on || !d3 || hard && !d3.talk) continue;
+      s3.on = false;
+      s3.by = me();
+      s3.at = now();
+      off.push(d3.name);
+    }
+    if (off.length) add(me(), "rule", "the safeword took off: " + off.join(", "), true);
+    return off;
+  }
+  function tickRules() {
+    const S4 = st(), t3 = now();
+    for (const [id, s3] of Object.entries(S4.rules)) {
+      if (s3.on && s3.own && s3.cond.until && t3 >= s3.cond.until) {
+        s3.on = false;
+        s3.cond.until = 0;
+        add(0, "rule", "\u201C" + (DEFS.get(id) || { name: id }).name + "\u201D came off: its time was up", true);
+        note("\u{1F4CF} \u201C" + (DEFS.get(id) || { name: id }).name + "\u201D came off: its time was up.");
+      }
+    }
+    if (S4.bookCond && S4.bookCond.until && t3 >= S4.bookCond.until) {
+      S4.bookCond = { ...S4.bookCond, until: 0 };
+      for (const s3 of Object.values(S4.rules)) if (!s3.own) s3.on = false;
+      add(0, "rule", "the Rule book's time was up: its rules came off", true);
+      note("\u{1F4CF} Your Rule book's time was up: the rules followin' it came off.");
+    }
+  }
+  var theirs3 = {};
+  var theirRules = (mn) => theirs3[mn] || null;
+  var expect2 = {};
+  var expecting2 = (mn) => !!expect2[mn] && Date.now() - expect2[mn] < 6e4;
+  var askRules = (mn) => {
+    expect2[mn] = Date.now();
+    return sendTo(mn, "deedRulesAsk", {});
+  };
+  var askRuleSet = (mn, id, patch) => {
+    expect2[mn] = Date.now();
+    return sendTo(mn, "deedRuleSet", { id, patch });
+  };
+  var askBookSet = (mn, cond) => {
+    expect2[mn] = Date.now();
+    return sendTo(mn, "deedBookSet", { cond });
+  };
+  function viewFor2(mn) {
+    const S4 = st();
+    return { name: myName(), rules: S4.rules, limits: S4.limits, book: bookCond(), may: may(mn, "rules"), limited: may(mn, "rules.limited"), hard: hardOn() };
+  }
+  var sentAt = {};
+  var slow2 = (mn) => {
+    const t3 = Date.now(), l3 = sentAt[mn] = (sentAt[mn] || []).filter((x2) => t3 - x2 < 6e4);
+    if (l3.length >= 30) return true;
+    l3.push(t3);
+    return false;
+  };
+  function onRuleMsg(m3) {
+    const from = m3.from;
+    if (m3.type === "deedRulesAsk") {
+      if (!may(from, "view")) {
+        sendTo(from, "deedRulesNo", { why: "view" });
+        return true;
+      }
+      sendTo(from, "deedRules", viewFor2(from));
+      return true;
+    }
+    if (m3.type === "deedRuleSet" || m3.type === "deedBookSet") {
+      if (slow2(from)) {
+        sendTo(from, "deedRulesNo", { why: "slow" });
+        return true;
+      }
+      const why = m3.type === "deedRuleSet" ? setRule(from, String(m3.id || ""), m3.patch && typeof m3.patch === "object" ? m3.patch : {}) : setBookCond(from, m3.cond);
+      if (why && why !== "same") sendTo(from, "deedRulesNo", { why });
+      if (may(from, "view")) sendTo(from, "deedRules", viewFor2(from));
+      return true;
+    }
+    if (m3.type === "deedRules") {
+      if (!expecting2(from)) return true;
+      const rules = {}, limits = {};
+      const rr = m3.rules && typeof m3.rules === "object" ? m3.rules : {};
+      for (const [k3, v3] of Object.entries(rr).slice(0, 300)) {
+        const d3 = DEFS.get(k3);
+        if (d3) rules[k3] = cleanState(d3, v3);
+      }
+      const ll = m3.limits && typeof m3.limits === "object" ? m3.limits : {};
+      for (const [k3, v3] of Object.entries(ll).slice(0, 300)) if (DEFS.has(k3) && (v3 === "limited" || v3 === "never")) limits[k3] = v3;
+      theirs3[from] = { at: now(), no: false, why: "", name: oneLine(m3.name, 40), rules, limits, book: cleanCond(m3.book), may: m3.may === true, limited: m3.limited === true, hard: m3.hard === true };
+      changed();
+      return true;
+    }
+    if (m3.type === "deedRulesNo") {
+      if (!expecting2(from)) return true;
+      const why = typeof m3.why === "string" ? m3.why : "";
+      const words = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : RULE_WHY[why] || "Their Deed said no.";
+      const had = theirs3[from];
+      theirs3[from] = had && why !== "view" ? { ...had, why: words } : { at: now(), no: why === "view", why: words, name: "", rules: {}, limits: {}, book: freshCond(), may: false, limited: false, hard: false };
+      changed();
+      return true;
+    }
+    return false;
+  }
+  var _resetRules = () => {
+    for (const k3 of Object.keys(sentAt)) delete sentAt[Number(k3)];
+    for (const k3 of Object.keys(lastBreak)) delete lastBreak[k3];
+  };
+
   // deed/src/safeword.ts
   function safeword(from) {
     if (hardOn()) {
+      const freed = liftForSafeword(true);
+      if (freed.length) note("\u{1F54A}\uFE0F Safeword: you may talk again. Off: " + freed.join(", ") + ". Your keyholders can put them back.");
       add(me(), "safe", from === "game" ? "used the game's safeword: your body's free, and hardcore asks your keyholders" : "said the safeword in the Deed: hardcore asks your keyholders");
       askOut();
       return;
     }
-    const back2 = giveBack();
+    const back2 = giveBack(), lifted = liftForSafeword(false);
+    if (lifted.length) note("\u{1F54A}\uFE0F Safeword: every rule's off you (" + lifted.join(", ") + ").");
     add(me(), "safe", (from === "game" ? "used the game's safeword" : "said the safeword in the Deed") + (back2 ? ": your say over your own Deed came back to you" : ""), true);
     if (back2) note("\u{1F54A}\uFE0F Safeword: your say over your own Deed is back with you. Your keyholders and owner can see that in your Ledger.");
     else if (from === "deed") note("\u{1F54A}\uFE0F Nothin' in your Deed holds you just now. The game's own safeword frees your body any time.");
@@ -1361,37 +1786,37 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
   }
   function takeOver() {
-    const S3 = st(), D3 = readDispensary(), said = [];
-    const first = !S3.moved;
+    const S4 = st(), D3 = readDispensary(), said = [];
+    const first = !S4.moved;
     if (D3 && first) {
       let n2 = 0;
-      for (const k3 of D3.keys) if (k3 !== me() && !S3.keys.includes(k3) && S3.keys.length < MAX_KEYS) {
-        S3.keys.push(k3);
+      for (const k3 of D3.keys) if (k3 !== me() && !S4.keys.includes(k3) && S4.keys.length < MAX_KEYS) {
+        S4.keys.push(k3);
         n2++;
       }
       if (n2) said.push(n2 + " keyholder" + (n2 === 1 ? "" : "s"));
       let w3 = 0;
-      for (const [k3, x2] of Object.entries(D3.wards)) if (!S3.wards[k3]) {
-        S3.wards[k3] = Object.assign({}, x2, { deed: false });
+      for (const [k3, x2] of Object.entries(D3.wards)) if (!S4.wards[k3]) {
+        S4.wards[k3] = Object.assign({}, x2, { deed: false });
         w3++;
       }
       if (w3) said.push(w3 + " key" + (w3 === 1 ? "" : "s") + " you hold");
-      if (D3.stock && !S3.stock) {
-        S3.stock = true;
+      if (D3.stock && !S4.stock) {
+        S4.stock = true;
         said.push("your place on the farm's books");
       }
     }
-    if (D3 && D3.hard.on && !S3.hard.on && D3.hard.since > S3.hard.ended && D3.hard.since > S3.hard.since) {
+    if (D3 && D3.hard.on && !S4.hard.on && D3.hard.since > S4.hard.ended && D3.hard.since > S4.hard.since) {
       const H2 = D3.hard, t3 = now();
       const until = H2.until ? Math.min(H2.until, Math.max(H2.since, H2.checkAt) + CHECK_DAYS * DAY) : 0;
       if (!(until && until <= t3)) {
-        S3.hard = { on: true, since: H2.since, until, checkAt: H2.checkAt || H2.since, ended: S3.hard.ended };
-        for (const l3 of H2.log) S3.ledger.push({ t: l3.t, by: l3.by, k: "move", what: "(Dispensary) " + l3.what });
-        S3.ledger.sort((a3, b2) => a3.t - b2.t);
+        S4.hard = { on: true, since: H2.since, until, checkAt: H2.checkAt || H2.since, ended: S4.hard.ended };
+        for (const l3 of H2.log) S4.ledger.push({ t: l3.t, by: l3.by, k: "move", what: "(Dispensary) " + l3.what });
+        S4.ledger.sort((a3, b2) => a3.t - b2.t);
         said.push("your hardcore" + (until ? ", endin' on the same date" : ", with no end date"));
       }
     }
-    if (first) S3.moved = now();
+    if (first) S4.moved = now();
     if (said.length) add(me(), "move", "brought over from the Dispensary: " + said.join(", "), true);
     else if (first) save(true);
     return said;
@@ -1713,6 +2138,10 @@ input:focus,select:focus{outline:2px solid var(--a);outline-offset:1px}
 label.tick{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
 label.tick input{min-height:0;margin-top:3px}
 .say{margin:6px 0;color:var(--a);font-size:13px}
+textarea{font:inherit;color:var(--t);background:var(--well);border:1px solid var(--l);border-radius:7px;padding:6px 8px;width:100%;box-sizing:border-box;resize:vertical}
+label.field{display:flex;flex-direction:column;gap:3px;margin:8px 0}label.field>span:first-child{font-size:13px;color:var(--m)}
+.cond{border-left:3px solid var(--l);padding-left:10px;margin:6px 0}
+.chip.warn{border-color:#c9a35b}
 .say.bad{color:var(--bad)}
 .ledger li{align-items:baseline}
 .ledger .when{color:var(--m);font-size:12px;width:118px;flex:none}
@@ -1770,12 +2199,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       small: "Contracts binding you, and your drafts",
       what: "Contracts that hold. A Deed is a list of clauses: one of the rules, or your own words, each carryin' its own punishment. Written, offered, signed, kept on both sides, and counted on the server's clock."
     },
-    {
-      icon: "\u{1F4CF}",
-      name: "Rule book",
-      small: "Speech, senses, body, gear, farm",
-      what: "The rules a Deed can bind you to, in groups: speech, senses, body, gear, movement, rooms, and the farm's own."
-    },
+    { icon: "\u{1F4CF}", name: "Rule book", small: "Speech, senses, body, gear, farm", screen: "rules" },
     {
       icon: "\u26D3\uFE0F",
       name: "Punishments & curses",
@@ -2169,7 +2593,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
 
   // deed/src/ui/ledger.tsx
-  var KIND_WORDS = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so" };
+  var KIND_WORDS = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so", rule: "rules", broke: "broken" };
   var byWord = (mn, owner) => mn === owner ? owner === me() ? "you" : "them" : mn === BOT ? "the farm" : mn ? nameOf(mn) : "the Deed";
   function LedgerList(props) {
     const [kind, setKind] = d2("");
@@ -2223,9 +2647,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/settings.tsx
   function SettingsScreen() {
-    const S3 = st();
+    const S4 = st();
     const flip = (k3) => {
-      S3[k3] = !S3[k3];
+      S4[k3] = !S4[k3];
       save();
       draw();
     };
@@ -2238,7 +2662,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           ". Readin' your Ledger: ",
           UP_FROM[say("ledger").min].toLowerCase(),
           " (your owner",
-          S3.stock ? " and the farm" : "",
+          S4.stock ? " and the farm" : "",
           " always)."
         ] }),
         /* @__PURE__ */ u2("button", { class: "btn", onClick: () => go({ id: "ties", title: "Ties" }), children: "Open Ties" })
@@ -2246,11 +2670,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "\u{1F3A8} The window" }),
         /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: S3.light, onChange: () => flip("light") }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: S4.light, onChange: () => flip("light") }),
           /* @__PURE__ */ u2("span", { children: "The light version of the farm's colours" })
         ] }),
         /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: S3.themed, onChange: () => flip("themed") }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: S4.themed, onChange: () => flip("themed") }),
           /* @__PURE__ */ u2("span", { children: "Follow the Themed add-on's colours instead (if you run it)" })
         ] })
       ] }),
@@ -2261,7 +2685,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           VERSION,
           ". ",
           serverKnown() ? "Times run on the server's clock." : "Waitin' for the server's clock: nothin' that lets go on a date does till it's here.",
-          S3.moved ? " Your keys and hardcore came over from the Dispensary " + when(S3.moved) + "." : ""
+          S4.moved ? " Your keys and hardcore came over from the Dispensary " + when(S4.moved) + "." : ""
         ] })
       ] })
     ] });
@@ -2271,8 +2695,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var names = (l3) => l3.map((m3) => who(m3)).join(", ");
   var count = (l3) => Array.isArray(l3) ? l3.length : 0;
   function Belong() {
-    const S3 = st(), P2 = W.Player || {}, [num3, setNum] = d2(""), [msg, setMsg] = d2(""), [bad, setBad] = d2(false);
-    const own = ownerOf(), added = S3.keys, lovers = loversOf(), mine = !hardOn() && say("roles").self;
+    const S4 = st(), P2 = W.Player || {}, [num3, setNum] = d2(""), [msg, setMsg] = d2(""), [bad, setBad] = d2(false);
+    const own2 = ownerOf(), added = S4.keys, lovers = loversOf(), mine = !hardOn() && say("roles").self;
     const addM = () => {
       const why = setRole(me(), "mistress", num3.trim(), true);
       setBad(!!why);
@@ -2280,10 +2704,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       if (!why) setNum("");
     };
     const rows = [];
-    if (S3.stock) rows.push(["\u{1F33E} The farm", "The farm girl (" + BOT + ") and the proprietors, " + names(PROPRIETORS.filter((p3) => p3 !== me())) + ": you're farm stock, so the farm sits above your owner."]);
-    rows.push(["\u{1F451} Your owner", own ? who(own) : "Nobody just now (your owner in the game)."]);
+    if (S4.stock) rows.push(["\u{1F33E} The farm", "The farm girl (" + BOT + ") and the proprietors, " + names(PROPRIETORS.filter((p3) => p3 !== me())) + ": you're farm stock, so the farm sits above your owner."]);
+    rows.push(["\u{1F451} Your owner", own2 ? who(own2) : "Nobody just now (your owner in the game)."]);
     rows.push(["\u{1F511} Keyholders", added.length ? names(added) + " (your co-owners, on your Key ring)" : "Nobody added (on your Key ring)."]);
-    if (S3.stock) rows.push(["\u{1F9D1}\u200D\u{1F33E} Farm staff", S3.staff.length ? S3.staff.length + " farmhands and herdmasters, as the farm girl lists them" : "The farm girl hasn't listed them yet."]);
+    if (S4.stock) rows.push(["\u{1F9D1}\u200D\u{1F33E} Farm staff", S4.staff.length ? S4.staff.length + " farmhands and herdmasters, as the farm girl lists them" : "The farm girl hasn't listed them yet."]);
     rows.push(["\u{1F495} Lovers", lovers.length ? names(lovers) : "Nobody (your lovers in the game)."]);
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: "\u{1F49E} Who you belong to" }),
@@ -2295,7 +2719,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         ] })),
         /* @__PURE__ */ u2("li", { children: [
           /* @__PURE__ */ u2("span", { style: "min-width:9em", children: /* @__PURE__ */ u2("b", { children: "\u{1F380} Mistresses" }) }),
-          /* @__PURE__ */ u2("span", { class: "grow", children: S3.mistresses.length ? S3.mistresses.map((mn) => /* @__PURE__ */ u2("span", { class: "tag", children: [
+          /* @__PURE__ */ u2("span", { class: "grow", children: S4.mistresses.length ? S4.mistresses.map((mn) => /* @__PURE__ */ u2("span", { class: "tag", children: [
             nameOf(mn),
             " ",
             nameOf(mn) !== "#" + mn && /* @__PURE__ */ u2("span", { class: "muted", children: [
@@ -2329,7 +2753,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           ] })
         ] })
       ] }),
-      mine && S3.mistresses.length < MAX_MISTRESSES && /* @__PURE__ */ u2("div", { class: "row", children: [
+      mine && S4.mistresses.length < MAX_MISTRESSES && /* @__PURE__ */ u2("div", { class: "row", children: [
         /* @__PURE__ */ u2(
           "input",
           {
@@ -2584,6 +3008,23 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       /* @__PURE__ */ u2(TheirSays, { mn }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "\u{1F4CF} Their Rule book" }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: "Their rules, and who may set them, are their Deed's to say." }),
+        /* @__PURE__ */ u2(
+          "button",
+          {
+            class: "btn",
+            disabled: !here(mn) || !ver,
+            title: here(mn) && ver ? "" : "In the same room, and they need the Deed",
+            onClick: () => {
+              askRules(mn);
+              go({ id: "rules", title: name + "'s Rule book", arg: mn });
+            },
+            children: "Open their Rule book"
+          }
+        )
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "\u{1F4D6} Their Ledger" }),
         !L2 && /* @__PURE__ */ u2("p", { class: "muted", children: [
           "Their Deed decides who may read it: always their owner",
@@ -2611,6 +3052,17 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.3", what: [
+      "The Rule book: BCX's and BC+'s rules in one book, starting with speech. Forbidden words, words you must say, doll talk, say at least, only set phrases, only sounds, speaking out loud, emotes, whispering, titles, swapped words, no shouting, speaking like your animal, faltering, garbled speech, whispers to you, and retype it.",
+      "Each rule is on or off. When it's on it can be enforced (your message stays in your box and doesn't go) and logged (the break goes in your Ledger).",
+      `When a rule holds: always, or only in public or private rooms, in rooms with a name (or never in them), while somebody of a place on your ladder is there (or isn't), while certain people are there, between two times of day, and until a date. Every rule follows the Rule book's own "when" unless it has its own.`,
+      "Your limits, rule by rule: open, limited (only those with the say-so for limited rules), or never. They're yours alone, and frozen in hardcore.",
+      "Two new say-sos in Ties: who may put rules on you, and who may touch the ones you've marked limited.",
+      "No OOC (at all, or while gagged), beeps you send (none, or no words in them) and beeps to you. Your owner, keyholders and the farm can always be whispered and beeped, and your safeword lifts these three even in hardcore.",
+      "Your safeword, outside hardcore, takes every rule off you. The Rule book can never turn the safeword off.",
+      "Every other rule leaves OOC (in brackets) alone, and a message that's only OOC always goes.",
+      "Somebody else's Rule book, from their page: see it if they let you, and change it where you have the say. Every change is shown to them and kept in their Ledger."
+    ] },
     { v: "0.2", what: [
       "Ties: who you belong to, top to bottom (the farm for farm stock, your owner, keyholders, farm staff, lovers, mistresses, then the rest), and mistresses added by member number.",
       "Who may do what: each say-so goes to a place on the ladder and everybody above it. Nobody can give one a place higher than their own.",
@@ -2634,6 +3086,372 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       /* @__PURE__ */ u2("ul", { children: e3.what.map((w3) => /* @__PURE__ */ u2("li", { children: w3 })) })
     ] })) });
+  }
+
+  // deed/src/ui/rules.tsx
+  function bookOf(mn) {
+    if (!mn || mn === me()) return { mn: 0, rules: st().rules, limits: st().limits, book: bookCond(), may: may(me(), "rules"), limited: may(me(), "rules.limited"), hard: hardOn() };
+    const t3 = theirRules(mn);
+    return t3 && !t3.no ? { mn, rules: t3.rules, limits: t3.limits, book: t3.book, may: t3.may, limited: t3.limited, hard: t3.hard } : null;
+  }
+  var stateIn = (b2, id) => b2.mn ? b2.rules[id] || { ...state(id), on: false, by: 0, at: 0 } : state(id);
+  var limitIn = (b2, id) => b2.mn ? b2.limits[id] || "open" : limitOf(id);
+  function chips(b2, d3) {
+    const s3 = stateIn(b2, d3.id), lim = limitIn(b2, d3.id);
+    return /* @__PURE__ */ u2("span", { children: [
+      lim === "never" ? /* @__PURE__ */ u2("span", { class: "chip", children: "never" }) : !s3.on ? /* @__PURE__ */ u2("span", { class: "chip", children: "off" }) : /* @__PURE__ */ u2("span", { class: "chip " + (!b2.mn && !holds(d3.id) ? "" : "bad"), children: !b2.mn && !holds(d3.id) ? "on, not just now" : "on" }),
+      s3.on && s3.enforce && /* @__PURE__ */ u2("span", { class: "chip", children: "enforced" }),
+      s3.on && s3.log && /* @__PURE__ */ u2("span", { class: "chip", children: "logged" }),
+      lim === "limited" && /* @__PURE__ */ u2("span", { class: "chip warn", children: "limited" })
+    ] });
+  }
+  function RuleBookScreen(props) {
+    const mn = props.mn || 0, b2 = bookOf(mn), [open2, setOpen] = d2("speech");
+    if (!b2) return /* @__PURE__ */ u2(TheirBookAsk, { mn });
+    const on = allDefs().filter((d3) => stateIn(b2, d3.id).on).length;
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          "\u{1F4CF} ",
+          b2.mn ? nameOf(mn) + "'s Rule book" : "Your Rule book"
+        ] }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: [
+          on ? on + " rule" + (on === 1 ? "" : "s") + " on." : "No rules on.",
+          " The Rule book holds ",
+          /* @__PURE__ */ u2("b", { children: condWords(b2.book) }),
+          ', unless a rule has its own "when".',
+          " ",
+          "Your safeword is never the Rule book's to take: outside hardcore it lifts every rule, and in hardcore the ones that keep you from talkin'. Your owner, keyholders and the farm can always be reached."
+        ] }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => go({ id: "rulewhen", title: "When the Rule book holds", arg: mn || void 0 }), children: "When it holds" }),
+          !b2.mn && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => go({ id: "ties", title: "Ties" }), children: "Who may set your rules: Ties" }),
+          b2.mn > 0 && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => askRules(mn), children: "Read it again" })
+        ] }),
+        b2.mn > 0 && !b2.may && /* @__PURE__ */ u2("div", { class: "say", children: "You may look, not change: their Deed hasn't given you the say." }),
+        !b2.mn && b2.hard && /* @__PURE__ */ u2("div", { class: "say", children: "Hardcore: your keyholders hold your Rule book. Your limits stay as they were." })
+      ] }),
+      GROUPS.map((g2) => {
+        const defs = allDefs().filter((d3) => d3.group === g2.id);
+        if (!defs.length) return null;
+        const n2 = defs.filter((d3) => stateIn(b2, d3.id).on).length;
+        return /* @__PURE__ */ u2("div", { class: "card", children: [
+          /* @__PURE__ */ u2("h2", { style: "cursor:pointer", onClick: () => setOpen(open2 === g2.id ? "" : g2.id), children: [
+            open2 === g2.id ? "\u25BE" : "\u25B8",
+            " ",
+            g2.icon,
+            " ",
+            g2.name,
+            " ",
+            /* @__PURE__ */ u2("span", { class: "muted", children: n2 ? n2 + " on" : "" })
+          ] }),
+          open2 === g2.id && /* @__PURE__ */ u2("ul", { class: "list", children: defs.map((d3) => /* @__PURE__ */ u2("li", { style: "cursor:pointer", onClick: () => go({ id: "rule", title: d3.name, arg: (mn ? mn + ":" : "") + d3.id }), children: [
+            /* @__PURE__ */ u2("span", { class: "grow", children: [
+              /* @__PURE__ */ u2("b", { children: d3.name }),
+              /* @__PURE__ */ u2("br", {}),
+              /* @__PURE__ */ u2("small", { class: "muted", children: d3.about })
+            ] }),
+            chips(b2, d3)
+          ] })) }),
+          open2 !== g2.id && /* @__PURE__ */ u2("p", { class: "muted", children: g2.about })
+        ] });
+      })
+    ] });
+  }
+  function TheirBookAsk(props) {
+    const t3 = theirRules(props.mn), [asked, setAsked] = d2(false);
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: [
+        "\u{1F4CF} ",
+        nameOf(props.mn),
+        "'s Rule book"
+      ] }),
+      t3 && t3.no ? /* @__PURE__ */ u2("p", { children: t3.why }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed decides who may see it." }),
+      /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(props.mn), onClick: () => setAsked(askRules(props.mn)), children: "Ask to see it" }),
+      asked && !t3 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+    ] });
+  }
+  var lines = (v3) => Array.isArray(v3) ? v3.join("\n") : "";
+  var pairLines = (v3) => Array.isArray(v3) ? v3.map((p3) => Array.isArray(p3) ? p3[0] + " = " + p3[1] : "").join("\n") : "";
+  function Field(props) {
+    const { s: s3, v: v3, on, off } = props, val = (e3) => e3.currentTarget.value;
+    let f4;
+    switch (s3.kind) {
+      case "toggle":
+        return /* @__PURE__ */ u2("label", { class: "tick", children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: v3 === true, disabled: off, onChange: (e3) => on(e3.currentTarget.checked) }),
+          " ",
+          s3.label
+        ] });
+      case "number":
+        f4 = /* @__PURE__ */ u2("input", { type: "number", min: s3.min, max: s3.max, value: String(v3), disabled: off, size: 6, onInput: (e3) => on(Number(val(e3))) });
+        break;
+      case "choice":
+        f4 = /* @__PURE__ */ u2("select", { value: String(v3), disabled: off, onChange: (e3) => on(e3.currentTarget.value), children: (s3.options || []).map((o3) => /* @__PURE__ */ u2("option", { value: o3.id, children: o3.label })) });
+        break;
+      case "rank":
+        f4 = /* @__PURE__ */ u2("select", { value: String(v3), disabled: off, onChange: (e3) => on(e3.currentTarget.value), children: ["owner", "key", "lover", "mistress", "white", "friend", "public"].map((r3) => /* @__PURE__ */ u2("option", { value: r3, children: RANK_WORDS[r3] || r3 })) });
+        break;
+      case "text":
+        f4 = /* @__PURE__ */ u2("input", { value: String(v3 || ""), maxLength: s3.maxLen, disabled: off, onInput: (e3) => on(val(e3)) });
+        break;
+      case "members":
+        f4 = /* @__PURE__ */ u2(
+          "input",
+          {
+            value: Array.isArray(v3) ? v3.join(", ") : "",
+            placeholder: "Member numbers, with commas",
+            disabled: off,
+            onInput: (e3) => on(val(e3).split(/[\s,]+/).map(Number).filter(isMember))
+          }
+        );
+        break;
+      case "words":
+        f4 = /* @__PURE__ */ u2("textarea", { rows: 3, value: lines(v3), placeholder: "One a line", disabled: off, onInput: (e3) => on(val(e3).split("\n").map((x2) => x2.trim()).filter((x2) => x2)) });
+        break;
+      case "pairs":
+        f4 = /* @__PURE__ */ u2(
+          "textarea",
+          {
+            rows: 3,
+            value: pairLines(v3),
+            placeholder: s3.hint ? s3.hint.replace("\u2192", "=") : "this = that, one a line",
+            disabled: off,
+            onInput: (e3) => on(val(e3).split("\n").map((x2) => x2.split(/\s*(?:=|→|->)\s*/)).filter((p3) => p3.length >= 2 && p3[0].trim()).map((p3) => [p3[0].trim(), p3.slice(1).join(" ").trim()]))
+          }
+        );
+        break;
+    }
+    return /* @__PURE__ */ u2("label", { class: "field", children: [
+      /* @__PURE__ */ u2("span", { children: s3.label }),
+      f4
+    ] });
+  }
+  var hhmm2 = (m3) => m3 < 0 ? "" : String(Math.floor(m3 / 60)).padStart(2, "0") + ":" + String(m3 % 60).padStart(2, "0");
+  var mins = (t3) => {
+    const m3 = /^(\d\d):(\d\d)$/.exec(t3);
+    return m3 ? Number(m3[1]) * 60 + Number(m3[2]) : -1;
+  };
+  var local = (t3) => {
+    if (!t3) return "";
+    const d3 = new Date(t3 - new Date(t3).getTimezoneOffset() * 6e4);
+    return d3.toISOString().slice(0, 16);
+  };
+  function CondEdit(props) {
+    const { c: c3, on, off } = props, set = (p3) => on({ ...c3, ...p3 });
+    return /* @__PURE__ */ u2("div", { class: "cond", children: [
+      /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Rooms" }),
+        /* @__PURE__ */ u2("select", { disabled: off, value: c3.rooms, onChange: (e3) => set({ rooms: e3.currentTarget.value }), children: [
+          /* @__PURE__ */ u2("option", { value: "any", children: "any room" }),
+          /* @__PURE__ */ u2("option", { value: "public", children: "public rooms only" }),
+          /* @__PURE__ */ u2("option", { value: "private", children: "private rooms only" })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Room names" }),
+        /* @__PURE__ */ u2("span", { class: "row", children: [
+          /* @__PURE__ */ u2("select", { disabled: off, value: c3.namesIn ? "in" : "out", onChange: (e3) => set({ namesIn: e3.currentTarget.value === "in" }), children: [
+            /* @__PURE__ */ u2("option", { value: "in", children: "only in rooms named" }),
+            /* @__PURE__ */ u2("option", { value: "out", children: "never in rooms named" })
+          ] }),
+          /* @__PURE__ */ u2("input", { disabled: off, value: c3.names.join(", "), placeholder: "bits of names, with commas", onInput: (e3) => set({ names: e3.currentTarget.value.split(",").map((x2) => x2.trim().toLowerCase()).filter((x2) => x2) }) })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Somebody there" }),
+        /* @__PURE__ */ u2("span", { class: "row", children: [
+          /* @__PURE__ */ u2("select", { disabled: off, value: c3.whoHere ? "here" : "gone", onChange: (e3) => set({ whoHere: e3.currentTarget.value === "here" }), children: [
+            /* @__PURE__ */ u2("option", { value: "here", children: "while in the room:" }),
+            /* @__PURE__ */ u2("option", { value: "gone", children: "while not in the room:" })
+          ] }),
+          /* @__PURE__ */ u2("select", { disabled: off, value: c3.who, onChange: (e3) => set({ who: e3.currentTarget.value }), children: [
+            /* @__PURE__ */ u2("option", { value: "", children: "(anybody, no matter)" }),
+            ["owner", "key", "lover", "mistress", "white", "friend"].map((r3) => /* @__PURE__ */ u2("option", { value: r3, children: [
+              RANK_WORDS[r3] || r3,
+              " or higher"
+            ] }))
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "These people" }),
+        /* @__PURE__ */ u2("span", { class: "row", children: [
+          /* @__PURE__ */ u2("select", { disabled: off, value: c3.membersHere ? "here" : "gone", onChange: (e3) => set({ membersHere: e3.currentTarget.value === "here" }), children: [
+            /* @__PURE__ */ u2("option", { value: "here", children: "while one's there" }),
+            /* @__PURE__ */ u2("option", { value: "gone", children: "while none's there" })
+          ] }),
+          /* @__PURE__ */ u2("input", { disabled: off, value: c3.members.join(", "), placeholder: "member numbers", onInput: (e3) => set({ members: e3.currentTarget.value.split(/[\s,]+/).map(Number).filter(isMember) }) })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Time of day" }),
+        /* @__PURE__ */ u2("span", { class: "row", children: [
+          /* @__PURE__ */ u2("input", { type: "time", disabled: off, value: hhmm2(c3.from), onInput: (e3) => {
+            const v3 = mins(e3.currentTarget.value);
+            set({ from: v3, to: v3 < 0 ? -1 : c3.to < 0 ? v3 : c3.to });
+          } }),
+          " to",
+          /* @__PURE__ */ u2("input", { type: "time", disabled: off, value: hhmm2(c3.to), onInput: (e3) => {
+            const v3 = mins(e3.currentTarget.value);
+            set({ to: v3, from: v3 < 0 ? -1 : c3.from < 0 ? v3 : c3.from });
+          } }),
+          /* @__PURE__ */ u2("small", { class: "muted", children: "your clock; blank: any time" })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Ends" }),
+        /* @__PURE__ */ u2("span", { class: "row", children: [
+          /* @__PURE__ */ u2("input", { type: "datetime-local", disabled: off, value: local(c3.until), onInput: (e3) => {
+            const t3 = new Date(e3.currentTarget.value).getTime();
+            set({ until: isFinite(t3) && t3 > 0 ? t3 : 0 });
+          } }),
+          /* @__PURE__ */ u2("small", { class: "muted", children: "blank: no end. When it ends, it comes off." })
+        ] })
+      ] })
+    ] });
+  }
+  function RuleWhenScreen(props) {
+    const mn = props.mn || 0, b2 = bookOf(mn), [c3, setC] = d2(null), [msg, setMsg] = d2(""), [bad, setBad] = d2(false);
+    if (!b2) return /* @__PURE__ */ u2(TheirBookAsk, { mn });
+    const cur = c3 || b2.book, off = !b2.may || !b2.mn && b2.hard;
+    const save2 = () => {
+      if (b2.mn) {
+        askBookSet(mn, cur);
+        setMsg("Sent: their Deed answers.");
+        setBad(false);
+        return;
+      }
+      const why = setBookCond(me(), cur);
+      setBad(!!why);
+      setMsg(why ? RULE_WHY[why] : "Saved.");
+      if (!why) setC(null);
+    };
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: [
+        "\u{1F570}\uFE0F When ",
+        b2.mn ? nameOf(mn) + "'s" : "your",
+        " Rule book holds"
+      ] }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: [
+        "Every rule follows this, unless it's given its own. Now: ",
+        /* @__PURE__ */ u2("b", { children: condWords(b2.book) }),
+        "."
+      ] }),
+      /* @__PURE__ */ u2(CondEdit, { c: cur, on: setC, off }),
+      /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("button", { class: "btn", disabled: off || !c3, onClick: save2, children: "Save" }),
+        /* @__PURE__ */ u2("button", { class: "btn", disabled: off, onClick: () => setC(freshCond()), children: "Always" })
+      ] }),
+      msg && /* @__PURE__ */ u2("div", { class: "say" + (bad ? " bad" : ""), children: msg })
+    ] });
+  }
+  function RuleScreen(props) {
+    const m3 = /^(?:(\d+):)?(.+)$/.exec(props.arg) || [], mn = Number(m3[1]) || 0, id = m3[2] || "", d3 = defOf(id), b2 = bookOf(mn);
+    const [draft, setDraft] = d2(null), [msg, setMsg] = d2(""), [bad, setBad] = d2(false);
+    if (!d3) return /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { children: "There's no such rule." }) });
+    if (!b2) return /* @__PURE__ */ u2(TheirBookAsk, { mn });
+    const s3 = stateIn(b2, id), lim = limitIn(b2, id), p3 = draft || {};
+    const on = p3.on ?? s3.on, enforce = p3.enforce ?? s3.enforce, log = p3.log ?? s3.log, own2 = p3.own ?? s3.own, set = { ...s3.set, ...p3.set || {} }, cond = p3.cond || s3.cond;
+    const why = b2.mn ? !b2.may ? "nosay" : lim === "limited" && !b2.limited ? "limited" : lim === "never" ? "never" : null : canRule(me(), id, !s3.on);
+    const off = !!why && why !== "never" ? true : lim === "never";
+    const put = (x2) => setDraft({ ...p3, ...x2 });
+    const save2 = () => {
+      if (!draft) return;
+      if (b2.mn) {
+        askRuleSet(mn, id, draft);
+        setMsg("Sent: their Deed answers.");
+        setBad(false);
+        setDraft(null);
+        return;
+      }
+      const w3 = setRule(me(), id, draft);
+      setBad(!!w3 && w3 !== "same");
+      setMsg(w3 ? RULE_WHY[w3] : "Saved.");
+      if (!w3 || w3 === "same") setDraft(null);
+      draw();
+    };
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          d3.name,
+          " ",
+          chips(b2, d3)
+        ] }),
+        /* @__PURE__ */ u2("p", { children: d3.about }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: [
+          d3.from === "both" ? "BCX and BC+ both have it; this is the two together." : d3.from ? "From " + d3.from + "." : "",
+          s3.by ? " Last changed by " + (s3.by === (b2.mn || me()) ? b2.mn ? "them" : "you" : who(s3.by)) + ", " + when(s3.at) + "." : ""
+        ] }),
+        why && /* @__PURE__ */ u2("div", { class: "say bad", children: RULE_WHY[why] }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("label", { class: "tick", children: [
+            /* @__PURE__ */ u2("input", { type: "checkbox", checked: on, disabled: off, onChange: (e3) => put({ on: e3.currentTarget.checked }) }),
+            " ",
+            /* @__PURE__ */ u2("b", { children: "On" })
+          ] }),
+          d3.canEnforce && /* @__PURE__ */ u2("label", { class: "tick", children: [
+            /* @__PURE__ */ u2("input", { type: "checkbox", checked: enforce, disabled: off, onChange: (e3) => put({ enforce: e3.currentTarget.checked }) }),
+            " Enforced (it stops you)"
+          ] }),
+          d3.canLog && /* @__PURE__ */ u2("label", { class: "tick", children: [
+            /* @__PURE__ */ u2("input", { type: "checkbox", checked: log, disabled: off, onChange: (e3) => put({ log: e3.currentTarget.checked }) }),
+            " Logged (breaks go in the Ledger)"
+          ] })
+        ] }),
+        d3.settings.map((x2) => /* @__PURE__ */ u2(Field, { s: x2, v: set[x2.id], off, on: (v3) => put({ set: { ...p3.set || {}, [x2.id]: v3 } }) }))
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "\u{1F570}\uFE0F When it holds" }),
+        /* @__PURE__ */ u2("label", { class: "tick", children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: !own2, disabled: off, onChange: (e3) => put({ own: !e3.currentTarget.checked, cond }) }),
+          " Follow the Rule book (",
+          condWords(b2.book),
+          ")"
+        ] }),
+        own2 && /* @__PURE__ */ u2(CondEdit, { c: cond, off, on: (c3) => put({ cond: c3 }) })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("button", { class: "btn", disabled: !draft || off, onClick: save2, children: "Save" }),
+        /* @__PURE__ */ u2("button", { class: "btn", disabled: !draft, onClick: () => {
+          setDraft(null);
+          setMsg("");
+        }, children: "Undo" })
+      ] }),
+      msg && /* @__PURE__ */ u2("div", { class: "say" + (bad ? " bad" : ""), children: msg }),
+      !b2.mn && /* @__PURE__ */ u2(LimitCard, { id }),
+      b2.mn > 0 && lim !== "open" && /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { class: "muted", children: [
+        "Their limit on this one: ",
+        /* @__PURE__ */ u2("b", { children: lim }),
+        "."
+      ] }) })
+    ] });
+  }
+  function LimitCard(props) {
+    const lim = limitOf(props.id), [msg, setMsg] = d2("");
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: "\u{1F6A7} Your limit" }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: [
+        "Yours alone. ",
+        /* @__PURE__ */ u2("b", { children: "Open" }),
+        ": whoever may set your rules. ",
+        /* @__PURE__ */ u2("b", { children: "Limited" }),
+        ": only those with the say-so for limited rules. ",
+        /* @__PURE__ */ u2("b", { children: "Never" }),
+        ": nobody puts it on you.",
+        hardOn() ? " Frozen while you're in hardcore." : ""
+      ] }),
+      /* @__PURE__ */ u2("select", { "aria-label": "Your limit", value: lim, disabled: hardOn(), onChange: (e3) => {
+        const w3 = setLimit(props.id, e3.currentTarget.value);
+        setMsg(w3 ? RULE_WHY[w3] : "Saved.");
+        draw();
+      }, children: [
+        /* @__PURE__ */ u2("option", { value: "open", children: "open" }),
+        /* @__PURE__ */ u2("option", { value: "limited", children: "limited" }),
+        /* @__PURE__ */ u2("option", { value: "never", children: "never" })
+      ] }),
+      msg && /* @__PURE__ */ u2("div", { class: "say", children: msg })
+    ] });
   }
 
   // deed/src/ui/window.tsx
@@ -2690,6 +3508,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         return /* @__PURE__ */ u2(SettingsScreen, {});
       case "ties":
         return /* @__PURE__ */ u2(TiesScreen, {});
+      case "rules":
+        return /* @__PURE__ */ u2(RuleBookScreen, { mn: Number(s3.arg) || 0 });
+      case "rule":
+        return /* @__PURE__ */ u2(RuleScreen, { arg: String(s3.arg || "") });
+      case "rulewhen":
+        return /* @__PURE__ */ u2(RuleWhenScreen, { mn: Number(s3.arg) || 0 });
       case "soon":
         return /* @__PURE__ */ u2(SoonScreen, { name: String(s3.arg || "") });
       case "theirs":
@@ -2701,8 +3525,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
   }
   function App() {
-    const S3 = st(), cur = current(), deep = ui.stack.length > 1;
-    const cls = "fd" + (S3.light ? " light" : "") + (S3.themed ? " themed" : "") + (ui.max ? " max" : "") + (phone() ? " phone" : "") + (ui.min ? " min" : "");
+    const S4 = st(), cur = current(), deep = ui.stack.length > 1;
+    const cls = "fd" + (S4.light ? " light" : "") + (S4.themed ? " themed" : "") + (ui.max ? " max" : "") + (phone() ? " phone" : "") + (ui.min ? " min" : "");
     return /* @__PURE__ */ u2("div", { class: cls, style: { left: ui.x + "px", top: ui.y + "px", width: ui.w + "px", height: ui.h + "px" }, role: "dialog", "aria-label": "The Farmhand's Deed", children: [
       /* @__PURE__ */ u2("div", { class: "bar", children: [
         deep && /* @__PURE__ */ u2("button", { title: "Back (Esc)", "aria-label": "Back", onClick: back, children: "\u2190" }),
@@ -2775,6 +3599,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ledger: { id: "ledger", title: "Ledger" },
     log: { id: "ledger", title: "Ledger" },
     settings: { id: "settings", title: "Settings" },
+    rules: { id: "rules", title: "Rule book" },
+    rule: { id: "rules", title: "Rule book" },
     ties: { id: "ties", title: "Ties" },
     perms: { id: "ties", title: "Ties" },
     permissions: { id: "ties", title: "Ties" },
@@ -2873,6 +3699,639 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     });
   }
 
+  // shared/species.js
+  var WORDS = {
+    cow: "cow",
+    cows: "cow",
+    cattle: "cow",
+    heifer: "cow",
+    hucow: "cow",
+    bovine: "cow",
+    calf: "cow",
+    dairy: "cow",
+    moo: "cow",
+    cowgirl: "cow",
+    bull: "bull",
+    ox: "bull",
+    steer: "bull",
+    pony: "pony",
+    filly: "pony",
+    foal: "pony",
+    colt: "pony",
+    ponygirl: "pony",
+    ponyboy: "pony",
+    horse: "horse",
+    mare: "horse",
+    stallion: "horse",
+    equine: "horse",
+    deer: "deer",
+    doe: "deer",
+    fawn: "deer",
+    stag: "deer",
+    reindeer: "deer",
+    pig: "pig",
+    piggy: "pig",
+    piglet: "pig",
+    sow: "pig",
+    hog: "pig",
+    swine: "pig",
+    oink: "pig",
+    boar: "pig",
+    pup: "pup",
+    puppy: "pup",
+    pupper: "pup",
+    pupgirl: "pup",
+    pupboy: "pup",
+    dog: "dog",
+    doggy: "dog",
+    doggie: "dog",
+    hound: "dog",
+    canine: "dog",
+    bitch: "dog",
+    kitt: "kitt",
+    kitty: "kitt",
+    kitten: "kitt",
+    kittie: "kitt",
+    kit: "kitt",
+    kitteh: "kitt",
+    neko: "kitt",
+    catgirl: "kitt",
+    catboy: "kitt",
+    cat: "cat",
+    feline: "cat",
+    tomcat: "cat",
+    pussycat: "kitt",
+    goblin: "goblin",
+    gob: "goblin",
+    gobbo: "goblin",
+    bunny: "bunny",
+    bun: "bunny",
+    bunbun: "bunny",
+    rabbit: "rabbit",
+    hare: "rabbit",
+    fox: "fox",
+    vixen: "fox",
+    foxy: "fox",
+    kitsune: "fox",
+    wolf: "wolf",
+    lupine: "wolf",
+    wolfie: "wolf",
+    goat: "goat",
+    nanny: "goat",
+    billy: "goat",
+    kid: "goat",
+    sheep: "sheep",
+    lamb: "sheep",
+    ewe: "sheep",
+    ram: "sheep",
+    dragon: "dragon",
+    dragoness: "dragon",
+    drake: "dragon",
+    wyrm: "dragon",
+    wyvern: "dragon",
+    draconic: "dragon",
+    drakeling: "dragon",
+    kobold: "dragon",
+    dragonborn: "dragon",
+    rat: "rat",
+    ratty: "rat",
+    rattie: "rat",
+    ratgirl: "rat",
+    ratboy: "rat",
+    ratslut: "rat",
+    rodent: "rat",
+    mouse: "rat",
+    mousey: "rat",
+    mice: "rat"
+  };
+  var ENDINGS = /(girl|boy|gal|guy|kin|slut|sluts|whore|toy|pet|bimbo|s)$/;
+  var known2 = (w3) => {
+    if (WORDS[w3]) return WORDS[w3];
+    const cut = w3.replace(ENDINGS, "");
+    if (cut !== w3 && cut.length > 1) {
+      if (WORDS[cut]) return WORDS[cut];
+      const again = cut.replace(ENDINGS, "");
+      if (WORDS[again]) return WORDS[again];
+    }
+    if (/ves$/.test(w3) && WORDS[w3.replace(/ves$/, "f")]) return WORDS[w3.replace(/ves$/, "f")];
+    return null;
+  };
+  var INSIDE = Object.keys(WORDS).filter((w3) => w3.length >= 3).sort((a3, b2) => b2.length - a3.length);
+  function speciesKeyOf(text) {
+    const low = String(text || "").toLowerCase().replace(/[^a-z\s\/-]/g, " ").replace(/\s+/g, " ").trim();
+    if (!low) return null;
+    const whole = low.replace(/[\s\/-]+/g, "");
+    if (known2(whole)) return known2(whole);
+    const words = low.split(/[\s\/-]+/).filter(Boolean);
+    for (const w3 of words) {
+      const k3 = known2(w3);
+      if (k3) return k3;
+    }
+    for (const w3 of words) {
+      const hit = INSIDE.find((x2) => w3.startsWith(x2) || w3.endsWith(x2));
+      if (hit) return WORDS[hit];
+    }
+    return null;
+  }
+
+  // shared/noises.js
+  var NOISES = {
+    cow: ["moo", "mooo", "mrrrm"],
+    bull: ["moo", "hrrmph"],
+    pony: ["neigh", "nicker", "whinny"],
+    horse: ["neigh", "whinny", "nicker"],
+    pup: ["arf", "woof", "awoo", "whine"],
+    dog: ["woof", "arf", "ruff", "whine"],
+    kitty: ["mew", "nya", "mrrp", "purr"],
+    cat: ["meow", "mrrp", "purr"],
+    bunny: ["squeak", "eep"],
+    rabbit: ["squeak", "eep"],
+    pig: ["oink", "snrk"],
+    goat: ["baa", "maa"],
+    sheep: ["baa", "baaa"],
+    fox: ["yip", "ack"],
+    wolf: ["awoo", "grr", "growl", "howl"],
+    deer: ["bleat", "mweh"],
+    goblin: ["heh", "nngh"],
+    rat: ["squeak", "eek", "chitter"],
+    dragon: ["rawr", "grr", "hsss", "rumble"],
+    kitt: ["mew", "nya", "mrrp", "purr"]
+  };
+  var ANIMALS = Object.keys(NOISES).filter((k3) => k3 !== "kitt");
+  var noisesOf = (species) => NOISES[String(species || "").toLowerCase()] || NOISES[speciesKeyOf(species)] || NOISES.cow;
+  function mooify(text, species, share) {
+    const say2 = noisesOf(species);
+    const keep = 1 - (typeof share === "number" ? Math.max(0, Math.min(1, share)) : 0.5);
+    return String(text).replace(/[A-Za-z']{3,}/g, (w3) => {
+      if (Math.random() < keep) return w3;
+      const n2 = say2[Math.floor(Math.random() * say2.length)];
+      return w3[0] === w3[0].toUpperCase() ? n2[0].toUpperCase() + n2.slice(1) : n2;
+    });
+  }
+  function tongueSpeak(text, species, x2) {
+    const say2 = noisesOf(species), n2 = () => say2[Math.floor(Math.random() * say2.length)];
+    const cap = (w3, v3) => /[A-Z]/.test(w3[0]) ? v3[0].toUpperCase() + v3.slice(1) : v3;
+    x2 = Math.max(1, Math.round(Number(x2) || 1));
+    if (x2 >= 3) return String(text).replace(/[A-Za-z][A-Za-z']*/g, (w3) => cap(w3, n2()));
+    if (x2 === 2) return mooify(text, species, 0.5);
+    const words = String(text).split(" "), out = [];
+    words.forEach((w3, i4) => {
+      out.push(w3);
+      if (i4 < words.length - 1 && Math.random() < 0.25) out.push("*" + n2() + "*");
+    });
+    if (out.length === words.length) out.splice(words.length > 1 ? 1 + Math.floor(Math.random() * (words.length - 1)) : 1, 0, "*" + n2() + "*");
+    return out.join(" ");
+  }
+
+  // deed/src/rules/speech.ts
+  function parts(s3) {
+    let ranges = [];
+    try {
+      if (typeof W.SpeechGetOOCRanges === "function") ranges = [...W.SpeechGetOOCRanges(s3)];
+      else throw 0;
+    } catch (e3) {
+      ranges = [];
+      const re = /\([^)]*\)?/g;
+      let m3;
+      while (m3 = re.exec(s3)) ranges.push({ start: m3.index, length: m3[0].length });
+    }
+    ranges.sort((a3, b2) => a3.start - b2.start);
+    const out = [];
+    let pos = 0;
+    for (const r3 of ranges) {
+      if (r3.start > pos) out.push({ text: s3.slice(pos, r3.start), ooc: false });
+      out.push({ text: s3.slice(r3.start, r3.start + r3.length), ooc: true });
+      pos = r3.start + r3.length;
+    }
+    if (pos < s3.length) out.push({ text: s3.slice(pos), ooc: false });
+    return out;
+  }
+  var spoken = (s3) => parts(s3).filter((p3) => !p3.ooc).map((p3) => p3.text).join(" ").replace(/\s+/g, " ").trim();
+  var hasOOC = (s3) => parts(s3).some((p3) => p3.ooc);
+  var onlyOOC = (s3) => hasOOC(s3) && !/[\p{L}\p{N}]/u.test(spoken(s3));
+  var onSpoken = (s3, f4) => parts(s3).map((p3) => p3.ooc || !/\S/.test(p3.text) ? p3.text : f4(p3.text)).join("");
+  var esc = (t3) => t3.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  var hasWord = (text, w3) => new RegExp("(^|[^\\p{L}\\p{N}])" + esc(w3) + "($|[^\\p{L}\\p{N}])", "iu").test(text);
+  var wordsOf = (text) => text.split(/\s+/).map((w3) => w3.replace(/[^\p{L}\p{N}'-]/gu, "")).filter((w3) => w3.length > 0);
+  var plain = (t3) => t3.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
+  var animalOpts = ANIMALS.map((a3) => ({ id: a3, label: a3[0].toUpperCase() + a3.slice(1) }));
+  var RANK_OPTS = [{ id: "owner", label: "your owner" }, { id: "key", label: "keyholders" }, { id: "lover", label: "lovers" }, { id: "mistress", label: "mistresses" }, { id: "white", label: "your whitelist" }, { id: "friend", label: "friends" }];
+  var S3 = (d3) => ({ group: "speech", from: "both", ...d3 });
+  var SPEECH = [
+    S3({
+      id: "speech.banned",
+      name: "Forbidden words",
+      about: "Words you may not say.",
+      canEnforce: true,
+      canLog: true,
+      settings: [{ id: "words", kind: "words", label: "Forbidden words", def: [], maxLen: 60, maxItems: 40 }, { id: "emotes", kind: "toggle", label: "In emotes too", def: false }]
+    }),
+    S3({
+      id: "speech.must",
+      name: "Words you must say",
+      about: "Every message needs one of these words in it.",
+      canEnforce: true,
+      canLog: true,
+      settings: [{ id: "words", kind: "words", label: "Words (one of them)", def: ["Miss"], maxLen: 60, maxItems: 20 }, { id: "emotes", kind: "toggle", label: "In emotes too", def: false }]
+    }),
+    S3({
+      id: "speech.doll",
+      name: "Doll talk",
+      about: "Short words, few of them.",
+      canEnforce: true,
+      canLog: true,
+      settings: [{ id: "words", kind: "number", label: "Most words a message", def: 5, min: 1, max: 30 }, { id: "len", kind: "number", label: "Most letters a word", def: 6, min: 2, max: 20 }]
+    }),
+    S3({
+      id: "speech.least",
+      name: "Say at least",
+      about: "No one-word answers: every message has at least this many words.",
+      canEnforce: true,
+      canLog: true,
+      from: "BC+",
+      settings: [{ id: "words", kind: "number", label: "Fewest words a message", def: 5, min: 2, max: 30 }]
+    }),
+    S3({
+      id: "speech.phrases",
+      name: "Only set phrases",
+      about: "You may say these, and nothin' else.",
+      canEnforce: true,
+      canLog: true,
+      settings: [{ id: "phrases", kind: "words", label: "Phrases", def: ["Yes Miss", "No Miss", "Thank you Miss", "Please Miss"], maxLen: 120, maxItems: 30 }]
+    }),
+    S3({
+      id: "speech.sounds",
+      name: "Only sounds",
+      about: "Nothin' but these sounds, stretched as long as you like (moo, mooooo).",
+      canEnforce: true,
+      canLog: true,
+      from: "BCX",
+      settings: [{ id: "sounds", kind: "words", label: "Sounds", def: ["moo"], maxLen: 20, maxItems: 10 }]
+    }),
+    S3({
+      id: "speech.talk",
+      name: "Speakin' out loud",
+      about: "No talkin' to the room, or only now and then. Whispers and emotes aren't counted.",
+      canEnforce: true,
+      canLog: true,
+      from: "BCX",
+      settings: [
+        { id: "mode", kind: "choice", label: "Out loud", def: "never", options: [{ id: "never", label: "never" }, { id: "limit", label: "only now and then" }] },
+        { id: "per", kind: "number", label: "Messages a minute, now and then", def: 2, min: 1, max: 30 }
+      ]
+    }),
+    S3({
+      id: "speech.emote",
+      name: "Emotes",
+      about: "No emotes (*kneels*), or only now and then.",
+      canEnforce: true,
+      canLog: true,
+      settings: [
+        { id: "mode", kind: "choice", label: "Emotes", def: "never", options: [{ id: "never", label: "never" }, { id: "limit", label: "only now and then" }] },
+        { id: "per", kind: "number", label: "Emotes a minute, now and then", def: 2, min: 1, max: 30 }
+      ]
+    }),
+    S3({
+      id: "speech.whisper",
+      name: "Whisperin'",
+      about: "Whisper only to those you're allowed to.",
+      canEnforce: true,
+      canLog: true,
+      settings: [{ id: "rank", kind: "choice", label: "You may whisper to", def: "owner", options: RANK_OPTS }, { id: "members", kind: "members", label: "And these people", def: [], maxItems: 20 }]
+    }),
+    S3({
+      id: "speech.title",
+      name: "Titles",
+      about: "Talk to them, or about them, and their title comes with it.",
+      canEnforce: true,
+      canLog: true,
+      from: "BCX",
+      settings: [{ id: "titles", kind: "pairs", label: "Member number, then their title", def: [], maxLen: 30, maxItems: 20, hint: "221397 \u2192 Miss", memberKeys: true }]
+    }),
+    S3({
+      id: "speech.swap",
+      name: "Swapped words",
+      about: "Say one word, and another comes out.",
+      canEnforce: false,
+      canLog: false,
+      settings: [{ id: "pairs", kind: "pairs", label: "Word, then what comes out", def: [["I", "this one"], ["me", "this one"]], maxLen: 40, maxItems: 30 }]
+    }),
+    S3({ id: "speech.shout", name: "No shoutin'", about: "ALL CAPS comes out quiet.", canEnforce: true, canLog: true, from: "BC+", settings: [] }),
+    S3({
+      id: "speech.animal",
+      name: "Speak like your animal",
+      about: "Your words come out as your animal's noises, some or all of them.",
+      canEnforce: false,
+      canLog: false,
+      settings: [
+        { id: "animal", kind: "choice", label: "Animal", def: "cow", options: animalOpts },
+        { id: "share", kind: "number", label: "How much of it (percent)", def: 50, min: 5, max: 100 }
+      ]
+    }),
+    S3({
+      id: "speech.falter",
+      name: "Falterin' speech",
+      about: "W-words c-come out st-stutterin'.",
+      canEnforce: false,
+      canLog: false,
+      settings: [{ id: "how", kind: "choice", label: "How badly", def: "2", options: [{ id: "1", label: "a little" }, { id: "2", label: "plenty" }, { id: "4", label: "barely gets it out" }] }]
+    }),
+    S3({
+      id: "speech.garble",
+      name: "Garbled speech",
+      about: "You sound gagged, even when you're not.",
+      canEnforce: false,
+      canLog: false,
+      from: "BCX",
+      settings: [{ id: "level", kind: "number", label: "How gagged (1 to 20)", def: 5, min: 1, max: 20 }]
+    }),
+    S3({
+      id: "speech.hear",
+      name: "Whispers to you",
+      about: "Whispers from those below who you may hear are kept from you. A whisper with OOC in it always reaches you.",
+      canEnforce: false,
+      canLog: false,
+      from: "BCX",
+      settings: [{ id: "rank", kind: "choice", label: "You hear whispers from", def: "owner", options: RANK_OPTS }, { id: "members", kind: "members", label: "And these people", def: [], maxItems: 20 }]
+    }),
+    S3({
+      id: "speech.ooc",
+      name: "No OOC",
+      about: "No talkin' out of character (in brackets), or only while you're gagged. Whispers to your owner, keyholders and the farm always go, and your safeword lifts it, even in hardcore.",
+      canEnforce: true,
+      canLog: true,
+      talk: true,
+      settings: [{ id: "when", kind: "choice", label: "No OOC", def: "always", options: [{ id: "always", label: "at all" }, { id: "gagged", label: "while you're gagged" }] }]
+    }),
+    S3({
+      id: "speech.beepOut",
+      name: "Beeps you send",
+      about: "No beeps, or beeps with no words in them. Your owner, keyholders and the farm can always be beeped, and your safeword lifts it, even in hardcore.",
+      canEnforce: true,
+      canLog: true,
+      talk: true,
+      settings: [
+        { id: "mode", kind: "choice", label: "Beeps", def: "none", options: [{ id: "none", label: "none" }, { id: "plain", label: "with no words in them" }] },
+        { id: "rank", kind: "choice", label: "Except to", def: "owner", options: RANK_OPTS },
+        { id: "members", kind: "members", label: "And these people", def: [], maxItems: 20 }
+      ]
+    }),
+    S3({
+      id: "speech.beepIn",
+      name: "Beeps to you",
+      about: "Beeps from below who you may hear are kept from you. Your owner, keyholders and the farm always get through, and your safeword lifts it, even in hardcore.",
+      canEnforce: false,
+      canLog: false,
+      talk: true,
+      from: "BCX",
+      settings: [
+        { id: "rank", kind: "choice", label: "You get beeps from", def: "owner", options: RANK_OPTS },
+        { id: "members", kind: "members", label: "And these people", def: [], maxItems: 20 },
+        { id: "tell", kind: "toggle", label: "Tell them their beep didn't reach you", def: true }
+      ]
+    }),
+    S3({ id: "speech.retype", name: "Retype it", about: "When a rule stops a message, it's wiped from your box: type it again, properly.", canEnforce: false, canLog: false, from: "BCX", settings: [] })
+  ];
+  register(...SPEECH);
+  function allowed(id, mn) {
+    if (!isMember(mn)) return false;
+    if (reachable(mn)) return true;
+    if ((setting(id, "members") || []).includes(mn)) return true;
+    const r3 = rankOf(mn), min = setting(id, "rank");
+    return r3 !== "blocked" && ix(r3) <= ix(min);
+  }
+  var recent = { "speech.talk": [], "speech.emote": [] };
+  var tooMany = (id) => {
+    const t3 = Date.now(), l3 = recent[id] = recent[id].filter((x2) => t3 - x2 < 6e4);
+    return setting(id, "mode") !== "limit" || l3.length >= setting(id, "per");
+  };
+  var nameIn = (text, mn) => {
+    const n2 = nameOf(mn);
+    return n2 !== "#" + mn && n2.length > 1 && hasWord(text, n2);
+  };
+  var collapse = (w3) => w3.toLowerCase().replace(/[^\p{L}]/gu, "").replace(/(\p{L})\1+/gu, "$1");
+  var gagged = () => {
+    const P2 = W.Player;
+    try {
+      return !!P2 && typeof P2.CanTalk === "function" && !P2.CanTalk();
+    } catch (e3) {
+      return false;
+    }
+  };
+  function oocWhy(type, msg, target) {
+    if (!holds("speech.ooc") || type !== "Chat" && type !== "Whisper" || !hasOOC(msg)) return null;
+    if (setting("speech.ooc", "when") === "gagged" && !gagged()) return null;
+    if (type === "Whisper" && reachable(target)) return null;
+    return setting("speech.ooc", "when") === "gagged" ? "no OOC while you're gagged" : "no OOC";
+  }
+  function check(type, msg, target) {
+    if (type === "Chat" && (enforced("speech.ooc") || logged("speech.ooc"))) {
+      const w3 = oocWhy(type, msg, target);
+      if (w3) return { id: "speech.ooc", why: w3 };
+    }
+    if (onlyOOC(msg)) return null;
+    const said = spoken(msg), emote = type === "Emote";
+    if (!said) return null;
+    const tests = [
+      ["speech.banned", () => {
+        if (emote && !setting("speech.banned", "emotes")) return null;
+        const w3 = (setting("speech.banned", "words") || []).find((x2) => hasWord(said, x2));
+        return w3 ? "you may not say \u201C" + w3 + "\u201D" : null;
+      }],
+      ["speech.must", () => {
+        if (emote && !setting("speech.must", "emotes")) return null;
+        const l3 = setting("speech.must", "words") || [];
+        return l3.length && !l3.some((x2) => hasWord(said, x2)) ? "it needs one of: " + l3.join(", ") : null;
+      }],
+      ["speech.talk", () => type === "Chat" && tooMany("speech.talk") ? setting("speech.talk", "mode") === "never" ? "you may not speak out loud (whisper, or use brackets for OOC)" : "not so often: wait a bit" : null],
+      ["speech.emote", () => emote && tooMany("speech.emote") ? setting("speech.emote", "mode") === "never" ? "no emotes" : "not so many emotes: wait a bit" : null],
+      ["speech.whisper", () => type === "Whisper" && isMember(target) && target !== me() && !allowed("speech.whisper", target) ? "you may not whisper to " + nameOf(target) : null],
+      ["speech.title", () => {
+        for (const [who3, title] of setting("speech.title", "titles") || []) {
+          const mn = Number(who3);
+          if (!isMember(mn) || !title) continue;
+          if (type === "Whisper" && target === mn || nameIn(said, mn)) {
+            if (!hasWord(said, title)) return nameOf(mn) + " is \u201C" + title + "\u201D to you";
+          }
+        }
+        return null;
+      }],
+      ["speech.doll", () => {
+        if (emote) return null;
+        const w3 = wordsOf(said), most = setting("speech.doll", "words"), len = setting("speech.doll", "len");
+        return w3.length > most ? "too many words (" + most + " at most)" : w3.some((x2) => x2.length > len) ? "a word's too long (" + len + " letters at most)" : null;
+      }],
+      ["speech.least", () => {
+        if (emote) return null;
+        const n2 = setting("speech.least", "words");
+        return wordsOf(said).length < n2 ? "say more: " + n2 + " words at least" : null;
+      }],
+      ["speech.phrases", () => {
+        if (emote) return null;
+        const l3 = setting("speech.phrases", "phrases") || [];
+        return l3.some((p3) => plain(p3) === plain(said)) ? null : "you may only say: " + l3.join(" / ");
+      }],
+      ["speech.sounds", () => {
+        if (emote) return null;
+        const l3 = (setting("speech.sounds", "sounds") || []).map(collapse).filter((x2) => x2);
+        return wordsOf(said).every((w3) => l3.includes(collapse(w3)) || !collapse(w3)) ? null : "only sounds: " + (setting("speech.sounds", "sounds") || []).join(", ");
+      }],
+      ["speech.shout", () => !emote && !enforced("speech.shout") && said.replace(/[^\p{L}]/gu, "").length >= 4 && said === said.toUpperCase() && said !== said.toLowerCase() ? "no shoutin'" : null]
+    ];
+    for (const [id, f4] of tests) if (holds(id) && (enforced(id) || logged(id))) {
+      const why = f4();
+      if (why) return { id, why };
+    }
+    return null;
+  }
+  function change(type, msg) {
+    if (type === "Emote") return msg;
+    let out = msg;
+    if (holds("speech.swap")) {
+      for (const [from, to] of setting("speech.swap", "pairs") || []) if (from) out = onSpoken(out, (t3) => t3.replace(new RegExp("(^|[^\\p{L}\\p{N}])" + esc(from) + "(?=$|[^\\p{L}\\p{N}])", "giu"), (_m, pre) => pre + to));
+    }
+    if (enforced("speech.shout")) {
+      const said = spoken(out);
+      if (said.replace(/[^\p{L}]/gu, "").length >= 4 && said === said.toUpperCase() && said !== said.toLowerCase()) {
+        out = onSpoken(out, (t3) => t3.toLowerCase());
+        breach("speech.shout", "Your Rule book quieted that: no shoutin'.", true);
+      }
+    }
+    if (holds("speech.animal")) {
+      const a3 = setting("speech.animal", "animal"), sh = setting("speech.animal", "share");
+      out = onSpoken(out, (t3) => sh >= 100 ? tongueSpeak(t3, a3, 3) : mooify(t3, a3, sh / 100));
+    }
+    if (holds("speech.falter")) {
+      const n2 = Number(setting("speech.falter", "how")) || 2;
+      out = typeof W.SpeechTransformStutter === "function" ? W.SpeechTransformStutter(out, n2) : onSpoken(out, (t3) => t3.replace(/\b(\p{L})/gu, (m3) => Math.random() < n2 / 5 ? m3 + "-" + m3 : m3));
+    }
+    if (holds("speech.garble") && typeof W.SpeechTransformGagGarble === "function") out = W.SpeechTransformGagGarble(out, setting("speech.garble", "level"), false);
+    return out;
+  }
+  var STOP = "__deedStop";
+  var own = 0;
+  var stopped = false;
+  var mark = (o3) => {
+    try {
+      Object.defineProperty(o3, STOP, { value: true, enumerable: false });
+    } catch (e3) {
+    }
+  };
+  var isMarked = (o3) => !!o3 && typeof o3 === "object" && o3[STOP] === true;
+  function initSpeech(mod2) {
+    try {
+      mod2.hookFunction("ChatRoomSendChat", 10, (args, next) => {
+        const box = W.document.getElementById("InputChat"), before = box ? box.value : "";
+        stopped = false;
+        const r3 = next(args);
+        if (stopped && box && !holds("speech.retype")) {
+          box.value = before;
+          try {
+            box.dispatchEvent(new InputEvent("input"));
+          } catch (e3) {
+          }
+        }
+        stopped = false;
+        return r3;
+      });
+    } catch (e3) {
+    }
+    try {
+      mod2.hookFunction("ChatRoomGenerateChatRoomChatMessage", 10, (args, next) => {
+        const [type, msg] = args;
+        if (own || typeof msg !== "string" || type !== "Chat" && type !== "Whisper" && type !== "Emote") return next(args);
+        const target = type === "Whisper" ? Number(W.ChatRoomTargetMemberNumber) : -1;
+        const hit = check(type, msg, target);
+        if (hit && enforced(hit.id)) {
+          breach(hit.id, "Your Rule book stops that: " + hit.why + ".", true);
+          const out = next(args);
+          mark(out);
+          stopped = true;
+          return out;
+        }
+        if (hit) breach(hit.id, hit.why, false);
+        args[1] = change(type, msg);
+        if (onlyOOC(msg)) return next(args);
+        if (type === "Chat" && holds("speech.talk")) recent["speech.talk"].push(Date.now());
+        if (type === "Emote" && holds("speech.emote")) recent["speech.emote"].push(Date.now());
+        return next(args);
+      });
+    } catch (e3) {
+    }
+    mod2.hookFunction("ServerSend", 10, (args, next) => {
+      if (args[0] === "ChatRoomChat" && isMarked(args[1])) {
+        stopped = true;
+        return;
+      }
+      if (args[0] === "ChatRoomChat" && !own && args[1] && args[1].Type === "Whisper") {
+        const d3 = args[1], t3 = Number(d3.Target), raw = (d3.Dictionary || []).find((x2) => x2 && typeof x2.Original === "string");
+        const text = raw ? String(raw.Original) : String(d3.Content || "");
+        if (holds("speech.whisper") && enforced("speech.whisper") && t3 !== me() && !onlyOOC(text) && !allowed("speech.whisper", t3)) {
+          mark(d3);
+          breach("speech.whisper", "Your Rule book stops that: you may not whisper to " + nameOf(t3) + ".", true);
+          stopped = true;
+          return;
+        }
+        const ooc = oocWhy("Whisper", text, t3);
+        if (ooc && enforced("speech.ooc")) {
+          mark(d3);
+          breach("speech.ooc", "Your Rule book stops that: " + ooc + " (your owner, keyholders and the farm can always be whispered).", true);
+          stopped = true;
+          return;
+        }
+        if (ooc && logged("speech.ooc")) breach("speech.ooc", ooc, false);
+      }
+      return next(args);
+    });
+    mod2.hookFunction("ChatRoomMessage", 12, (args, next) => {
+      const d3 = args[0];
+      if (isMarked(d3)) return;
+      if (d3 && d3.Type === "Whisper" && isMember(d3.Sender) && d3.Sender !== me() && holds("speech.hear") && typeof d3.Content === "string" && !hasOOC(d3.Content) && !allowed("speech.hear", d3.Sender)) return;
+      return next(args);
+    });
+  }
+  var told = {};
+  function beepWhy(target, msg) {
+    if (!holds("speech.beepOut") || !isMember(target) || allowed("speech.beepOut", target)) return null;
+    if (setting("speech.beepOut", "mode") === "plain" && !String(msg || "").trim()) return null;
+    return setting("speech.beepOut", "mode") === "plain" ? "no words in your beeps to " + nameOf(target) : "no beeps to " + nameOf(target);
+  }
+  function initBeeps(mod2) {
+    try {
+      mod2.hookFunction("ServerSendBeepMessage", 10, (args, next) => {
+        const [target, msg] = args;
+        const why = own ? null : beepWhy(Number(target), msg);
+        if (why && enforced("speech.beepOut")) {
+          breach("speech.beepOut", "Your Rule book stops that: " + why + ". Your owner, keyholders and the farm can always be beeped.", true);
+          return;
+        }
+        if (why && logged("speech.beepOut")) breach("speech.beepOut", why, false);
+        return next(args);
+      });
+    } catch (e3) {
+    }
+    mod2.hookFunction("ServerAccountBeep", 5, (args, next) => {
+      const d3 = args[0];
+      try {
+        if (d3 && !d3.BeepType && isMember(d3.MemberNumber) && holds("speech.beepIn") && !allowed("speech.beepIn", d3.MemberNumber) && !/\[fd:/.test(String(d3.Message || ""))) {
+          if (setting("speech.beepIn", "tell") && Date.now() - (told[d3.MemberNumber] || 0) > 6e5 && typeof W.ServerSend === "function") {
+            told[d3.MemberNumber] = Date.now();
+            W.ServerSend("AccountBeep", { MemberNumber: d3.MemberNumber, BeepType: "", Message: "(The Farmhand's Deed: your beep didn't reach me just now.)" });
+          }
+          return;
+        }
+      } catch (e3) {
+      }
+      return next(args);
+    });
+  }
+  var _resetSpeech = () => {
+    for (const k3 of Object.keys(told)) delete told[Number(k3)];
+    recent["speech.talk"] = [];
+    recent["speech.emote"] = [];
+    stopped = false;
+  };
+
   // deed/src/index.ts
   var sdk = import_bondage_club_mod_sdk.default.default || import_bondage_club_mod_sdk.default;
   if (W.__farmDeed) {
@@ -2889,7 +4348,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     started = true;
     account = me();
     load();
-    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onFarmMsg(m3));
+    cleanRules();
+    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onFarmMsg(m3));
+    initSpeech(mod);
+    initBeeps(mod);
     initPeers(mod, () => {
       announce();
       hello(true);
@@ -2910,9 +4372,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           account = me();
           closeWindow();
           load();
+          cleanRules();
           takeOver();
         }
         tick();
+        tickRules();
         hello(false);
       } catch (e3) {
         console.warn("[Deed] tick:", e3);
@@ -2944,5 +4408,55 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       if (started) open(what);
     }
   });
-  if (W.__FARMHAND_TEST__) W.__deed = { st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, may, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger };
+  if (W.__FARMHAND_TEST__) W.__deed = {
+    st,
+    now,
+    serverKnown,
+    tick,
+    hardOn,
+    keyholders,
+    isKey,
+    askOut,
+    wards,
+    onKey,
+    lock,
+    unlock,
+    addKey,
+    removeKey,
+    keyDo,
+    rankOf,
+    may,
+    setSay,
+    setRole,
+    putPreset,
+    giveBack,
+    say,
+    askDeed,
+    askSet,
+    askRole,
+    theirDeed,
+    _resetPerms,
+    runsDeed,
+    safeword,
+    takeOver,
+    open,
+    closeWindow,
+    _resetAsk,
+    askLedger,
+    theirLedger,
+    setRule,
+    setBookCond,
+    setLimit,
+    holds,
+    enforced,
+    ruleState: state,
+    tickRules,
+    askRules,
+    askRuleSet,
+    theirRules,
+    _resetRules,
+    speechCheck: check,
+    speechChange: change,
+    _resetSpeech
+  };
 })();

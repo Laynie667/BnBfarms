@@ -1,0 +1,53 @@
+/* WHAT'S IN THIS FILE (rules/types.ts)
+   The shapes of the Rule book (Stage 3): a rule's definition (what it is, what can be set on it), its state on you
+   (on or off, enforced or only written down, its settings, when it holds), and your limit on it.
+*/
+import type { Rank } from "../ranks";
+
+// what can be set on a rule
+export type SetKind = "toggle" | "number" | "choice" | "text" | "words" | "members" | "rank" | "pairs";
+export interface SetDef {
+  id: string; kind: SetKind; label: string; def: unknown;
+  min?: number; max?: number;                       // number
+  options?: { id: string; label: string }[];        // choice
+  maxLen?: number; maxItems?: number;               // text, words, members, pairs
+  memberKeys?: boolean;                             // pairs: the first of each is a member number
+  hint?: string;
+}
+export type Group = "speech" | "senses" | "body" | "items" | "rooms" | "social" | "settings" | "farm";
+export const GROUPS: { id: Group; icon: string; name: string; about: string }[] = [
+  { id: "speech", icon: "🗣️", name: "Speech", about: "What you may say, and how it comes out." },
+  { id: "senses", icon: "👂", name: "Senses", about: "What you hear and see." },
+  { id: "body", icon: "🐄", name: "Body", about: "Kneelin', poses, and what you may feel." },
+  { id: "items", icon: "⛓️", name: "Items and locks", about: "Freein', tyin', locks, keys and your wardrobe." },
+  { id: "rooms", icon: "🚪", name: "Rooms", about: "Where you may go, and when you may leave." },
+  { id: "social", icon: "💬", name: "Social", about: "Greetings, your lists, and who you belong to in the game." },
+  { id: "settings", icon: "🎛️", name: "Game settings", about: "The game's own settings, pinned where they're set." },
+  { id: "farm", icon: "🌾", name: "The farm", about: "The farm's own rules." },
+];
+export interface RuleDef {
+  id: string; group: Group; name: string; about: string;
+  settings: SetDef[];
+  canEnforce: boolean;      // it can stop you (otherwise it only writes it down, or simply does what it does)
+  canLog: boolean;          // breakin' it can be written in your Ledger
+  from?: string;            // where the idea came from: "BCX", "BC+", "both", "the farm"
+  talk?: boolean;           // it keeps you from talkin' (OOC, beeps): your safeword lifts it even in hardcore
+}
+// when a rule holds (BC+'s and BCX's conditions, merged)
+export interface Cond {
+  rooms: "any" | "public" | "private";
+  names: string[]; namesIn: boolean;        // room names (a bit of the name): only in them, or never in them
+  who: Rank | ""; whoHere: boolean;         // somebody of this place or higher: in the room, or not in it
+  members: number[]; membersHere: boolean;  // these people: in the room, or not in it
+  from: number; to: number;                 // time of day, minutes after midnight (-1: any time)
+  until: number;                            // ends then (server clock; 0: no end), and the rule comes off
+}
+export interface RuleState {
+  on: boolean; enforce: boolean; log: boolean;
+  set: Record<string, unknown>;
+  own: boolean;   // its own conditions (else the Rule book's)
+  cond: Cond;
+  by: number; at: number;
+}
+export type Limit = "open" | "limited" | "never";
+export const freshCond = (): Cond => ({ rooms: "any", names: [], namesIn: true, who: "", whoHere: true, members: [], membersHere: true, from: -1, to: -1, until: 0 });

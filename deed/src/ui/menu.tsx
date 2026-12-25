@@ -1,6 +1,6 @@
 /* WHAT'S IN THIS FILE (ui/menu.tsx)
    THE MAIN MENU: a grid of tiles, BC+'s names where its players look for them, the farm's on top. The Key ring, the
-   Ledger, Ties and Settings work now; the rest say what they'll be, and come with the later stages of the build.
+   Ledger, Ties, the Rule book and Settings work now; the rest say what they'll be, and come with the later stages of the build.
 */
 import { VERSION } from "../config";
 import { serverKnown } from "../clock";
@@ -11,8 +11,7 @@ export interface Tile { icon: string; name: string; small: string; screen?: Scre
 export const TILES: Tile[] = [
   { icon: "📜", name: "Deeds", small: "Contracts binding you, and your drafts",
     what: "Contracts that hold. A Deed is a list of clauses: one of the rules, or your own words, each carryin' its own punishment. Written, offered, signed, kept on both sides, and counted on the server's clock." },
-  { icon: "📏", name: "Rule book", small: "Speech, senses, body, gear, farm",
-    what: "The rules a Deed can bind you to, in groups: speech, senses, body, gear, movement, rooms, and the farm's own." },
+  { icon: "📏", name: "Rule book", small: "Speech, senses, body, gear, farm", screen: "rules" },
   { icon: "⛓️", name: "Punishments & curses", small: "What's running, what's owed",
     what: "What happens when a clause is broken: a curse (gear that comes back if it's taken off), a rule forced on, a dose, or a farm punishment. What's runnin' now, and what's owed." },
   { icon: "🕰️", name: "Shifts", small: "Stock, farmhand and drone time",

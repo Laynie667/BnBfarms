@@ -25,6 +25,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Deed 0.3.0: The Farmhand's Deed 0.3.0, its third part (still being built, not offered to players yet): the Rule book, with 20 speech rules from BCX and BC+ in one book. Each rule is on or off, enforced or only logged, with its own "when" (rooms, who's there, time of day, an end date); your limits, and who may set your rules. Your owner, keyholders and the farm can always be reached, and your safeword lifts the rules.**
 - **Bot 0.126.0 + Deed 0.2.0: The Farmhand's Deed 0.2.0, its second part (still being built, not offered to players yet): Ties, with who you belong to (the farm for farm stock, owner, keyholders, farm staff, lovers, mistresses), who may do what with your Deed, four presets, and a keyholder's view of your settings from their own Deed. The farm girl tells farm stock's Deeds who her staff are.**
 - **Bot 0.125.0 + Companion 0.117.0 + Dispensary 0.33.0 + Deed 0.1.0: The Farmhand's Deed 0.1.0, its first part (still being built, not offered to players yet): its own window, one key ring and hardcore switch for the farm's add-ons, and a Ledger of what it does. With the Deed loaded, the Dispensary and the Companion use its key ring (the Dispensary keeps a copy), and the farm girl hears a Deed's hardcore and tells it who's farm stock.**
 - **Companion 0.116.0: Companion: BC+'s messages are read as plain text before BC+ sees them; /farmmem and /farmfits print as text**

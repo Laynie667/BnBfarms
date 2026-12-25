@@ -2,6 +2,11 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.4", what: [
+    "Senses in the Rule book: harder of hearing and harder to see (on top of what you wear), always heard and always seen (by place or by name), catch some words, hear like your animal (only farm words and your name get through), and fully blind (any blindfold, closed eyes).",
+    "Body in the Rule book: kneel, held in a position (arms, legs, or all of you), forbidden poses, leave slowly, your orgasms (edged, ruined, or no resisting), secret arousal, and when you're idle (the AFK face, closed eyes, kneeling, a reply to whispers).",
+    "Pose rules never fight your gear: where a restraint holds you, they leave it be. Idle only counts while you're in a room; being offline never does.",
+  ] },
   { v: "0.3", what: [
     "The Rule book: BCX's and BC+'s rules in one book, starting with speech. Forbidden words, words you must say, doll talk, say at least, only set phrases, only sounds, speaking out loud, emotes, whispering, titles, swapped words, no shouting, speaking like your animal, faltering, garbled speech, whispers to you, and retype it.",
     "Each rule is on or off. When it's on it can be enforced (your message stays in your box and doesn't go) and logged (the break goes in your Ledger).",

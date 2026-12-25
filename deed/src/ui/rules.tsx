@@ -98,6 +98,12 @@ function Field(props: { s: SetDef; v: unknown; on: (v: unknown) => void; off: bo
   switch (s.kind) {
     case "toggle": return <label class="tick"><input type="checkbox" checked={v === true} disabled={off} onChange={(e) => on((e.currentTarget as HTMLInputElement).checked)} /> {s.label}</label>;
     case "number": f = <input type="number" min={s.min} max={s.max} value={String(v)} disabled={off} size={6} onInput={(e) => on(Number(val(e)))} />; break;
+    case "picks": return (
+      <div class="field"><span>{s.label}</span><div class="row">{(s.options || []).map((o) => {
+        const l = Array.isArray(v) ? (v as string[]) : [];
+        return <label class="tick"><input type="checkbox" checked={l.includes(o.id)} disabled={off} onChange={(e) => on((e.currentTarget as HTMLInputElement).checked ? [...l, o.id] : l.filter((x) => x !== o.id))} /> {o.label}</label>;
+      })}</div></div>
+    );
     case "choice": f = <select value={String(v)} disabled={off} onChange={(e) => on((e.currentTarget as HTMLSelectElement).value)}>{(s.options || []).map((o) => <option value={o.id}>{o.label}</option>)}</select>; break;
     case "rank": f = <select value={String(v)} disabled={off} onChange={(e) => on((e.currentTarget as HTMLSelectElement).value)}>{["owner", "key", "lover", "mistress", "white", "friend", "public"].map((r) => <option value={r}>{(RANK_WORDS as Record<string, string>)[r] || r}</option>)}</select>; break;
     case "text": f = <input value={String(v || "")} maxLength={s.maxLen} disabled={off} onInput={(e) => on(val(e))} />; break;

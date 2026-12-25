@@ -38,6 +38,7 @@ export function cleanSet(s: SetDef, v: unknown): unknown {
     case "toggle": return typeof v === "boolean" ? v : s.def;
     case "number": { const n = Number(v); return Number.isFinite(n) ? Math.max(s.min ?? 0, Math.min(s.max ?? 1e6, Math.round(n))) : s.def; }
     case "choice": return (s.options || []).some((o) => o.id === v) ? v : s.def;
+    case "picks": return Array.isArray(v) ? [...new Set(v.filter((x) => (s.options || []).some((o) => o.id === x)))] : s.def;
     case "text": return typeof v === "string" ? clip(v, s.maxLen || 200) : s.def;
     case "rank": return isRank(v) && v !== "blocked" && v !== "self" ? v : s.def;
     case "words": return Array.isArray(v) ? v.map((x) => oneLine(x, s.maxLen || 60)).filter((x) => x.length > 0).slice(0, s.maxItems || 30) : s.def;

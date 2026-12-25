@@ -17,6 +17,12 @@ export interface PlayerLike extends Char {
   BlackList?: number[];
   GhostList?: number[];
   CanTalk?: () => boolean;
+  ActivePose?: string[];
+  IsKneeling?: () => boolean;
+  Effect?: string[];
+  ArousalSettings?: { Progress?: number };
+  GameplaySettings?: { SensDepChatLog?: string };
+  Nickname?: string;
 }
 export interface Lz {
   compressToBase64(s: string): string;
@@ -43,6 +49,20 @@ export interface GameWindow extends Window {
   InformationSheetMenuButton?: (id: string, onClick: () => void, image: string, tooltip: string) => HTMLElement;
   InformationSheetExit?: () => void;
   ChatRoomData?: any;
+  PoseCanChangeUnaided?: (C: unknown, pose: string) => boolean;
+  PoseSetActive?: (C: unknown, pose: string, force?: boolean) => void;
+  ChatRoomCharacterUpdate?: (C: unknown) => void;
+  CharacterSetFacialExpression?: (C: unknown, group: string, expr: string | null) => void;
+  WardrobeGetExpression?: (C: unknown) => Record<string, string | undefined>;
+  ChatRoomSlowtimer?: number;
+  CurrentTime?: number;
+  ActivityOrgasmGameResistCount?: number;
+  MouseIn?: (x: number, y: number, w: number, h: number) => boolean;
+  ChatRoomSendWhisper?: (target: number, msg: string) => unknown;
+  DialogFacialExpressionsSelectedBlindnessLevel?: number;
+  ChatRoomCharacterDrawlist?: Char[];
+  ChatRoomSenseDepBypass?: boolean;
+  ChatRoomCharacterViewCharacterCount?: number;
   ChatRoomDataIsPrivate?: (room: unknown) => boolean;
   ChatRoomTargetMemberNumber?: number;
   ChatRoomSendChatMessage?: (msg: string) => boolean;

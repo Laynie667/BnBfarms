@@ -64,6 +64,7 @@ label.tick{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:point
 label.tick input{min-height:0;margin-top:3px}
 .say{margin:6px 0;color:var(--a);font-size:13px}
 textarea{font:inherit;color:var(--t);background:var(--well);border:1px solid var(--l);border-radius:7px;padding:6px 8px;width:100%;box-sizing:border-box;resize:vertical}
+div.field>span:first-child{font-size:13px;color:var(--m)}div.field .row{gap:2px 14px}
 label.field{display:flex;flex-direction:column;gap:3px;margin:8px 0}label.field>span:first-child{font-size:13px;color:var(--m)}
 .cond{border-left:3px solid var(--l);padding-left:10px;margin:6px 0}
 .chip.warn{border-color:#c9a35b}

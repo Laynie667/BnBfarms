@@ -5,11 +5,11 @@
 import type { Rank } from "../ranks";
 
 // what can be set on a rule
-export type SetKind = "toggle" | "number" | "choice" | "text" | "words" | "members" | "rank" | "pairs";
+export type SetKind = "toggle" | "number" | "choice" | "picks" | "text" | "words" | "members" | "rank" | "pairs";
 export interface SetDef {
   id: string; kind: SetKind; label: string; def: unknown;
   min?: number; max?: number;                       // number
-  options?: { id: string; label: string }[];        // choice
+  options?: { id: string; label: string }[];        // choice, picks
   maxLen?: number; maxItems?: number;               // text, words, members, pairs
   memberKeys?: boolean;                             // pairs: the first of each is a member number
   hint?: string;

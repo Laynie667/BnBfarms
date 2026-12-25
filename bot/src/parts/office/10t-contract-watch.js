@@ -39,7 +39,13 @@
       if (!r.contractBy) continue;
       const mn = parseInt(k, 10);
       if (hasSignedContract(mn) || r.contractSigned){ delete r.contractBy; delete r.contractWarned; saveLedger(); continue; }
-      const left = r.contractBy - now;
+      let left = r.contractBy - now;
+      // (Dec 25: the books came back from a few days before, and nineteen people whose time ran out days ago were taken
+      // off in one go) run out over a day ago means I wasn't watchin' when it did: a fresh day and a reminder, not the door
+      if (left < -24*3600000){
+        r.contractBy = now + 24*3600000; r.contractWarned = {}; left = r.contractBy - now; saveLedger();
+        audit(CFG.BOT_MEMBER, "CONTRACT_CLOCK", mn+" (time ran out unseen; another day)");
+      }
       r.contractWarned = r.contractWarned || {};
       for (const h of [24, 4]){
         if (left <= h*3600000 && left > 0 && !r.contractWarned[h]){

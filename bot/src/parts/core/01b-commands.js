@@ -78,6 +78,7 @@
   addCommand("deny",                      { topic: "office", staff: true });
   addCommand("away",                      { topic: "office", staff: true });
   addCommand("unregister",                { topic: "office", staff: true });
+  addCommand("rebook",                    { topic: "office", staff: true });
   addCommand("grant",                     { topic: "office", staff: true });
   addCommand("revoke",                    { topic: "office", staff: true });
   addCommand("pasture",                   { topic: "office", staff: true });

@@ -75,6 +75,27 @@ function bootBot(store, mem, reloads) {
     ok(mem.get("ledger") === saved || JSON.parse(mem.get("ledger").json).people["501"], "...without the fresh blank books savin' over the copy first");
   }
 
+  // (Dec 25) Tampermonkey's copy is there but OLDER than the database's (five days lost on a reload): the newer wins
+  {
+    const newer = mem.get("ledger"), nb = JSON.parse(newer.json);
+    nb.savedAt = Date.now(); nb.people["503"] = Object.assign({}, people["500"], { mn: 503, name: "Daisy" });
+    mem.set("ledger", { at: Date.now(), json: JSON.stringify(nb) });
+    store.bnb_ledger_v1 = JSON.stringify({ v: 5, people: { "221397": people["221397"], "500": people["500"] }, applications: [], archive: {}, stuckLog: [], chores: [], wheel: [], spots: {},
+      log: [{ t: Date.now() - 5 * 86400000, by: 1, a: "OLD", d: "" }], savedAt: Date.now() - 5 * 86400000 });
+    reloads.n = 0;
+    bootBot(store, mem, reloads);
+    await wait(3000);
+    ok(JSON.parse(store.bnb_ledger_v1).people["503"] && reloads.n === 1, "books five days older than the database copy: the database's come back, and the bot restarts on them");
+    // and the other way: the database a minute behind, as it always is, changes nothin'
+    const cur = JSON.parse(store.bnb_ledger_v1); cur.savedAt = Date.now(); cur.people["504"] = Object.assign({}, people["500"], { mn: 504, name: "Bluebell" });
+    store.bnb_ledger_v1 = JSON.stringify(cur);
+    const behind = JSON.parse(mem.get("ledger").json); behind.savedAt = Date.now() - 60000; mem.set("ledger", { at: Date.now() - 60000, json: JSON.stringify(behind) });
+    reloads.n = 0;
+    bootBot(store, mem, reloads);
+    await wait(3000);
+    ok(JSON.parse(store.bnb_ledger_v1).people["504"] && reloads.n === 0, "...the database a minute behind changes nothin' (" + reloads.n + ")");
+  }
+
   // a backup folder: latest and hourly files, old hourly ones go (its own run: the copies above are still "in the office")
   const r = require("child_process").spawnSync(process.execPath, [__filename, "folder"], { encoding: "utf8" });
   out(r.stdout.trim()); if (r.status) fails++;

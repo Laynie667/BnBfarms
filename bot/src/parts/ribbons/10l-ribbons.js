@@ -370,12 +370,19 @@
     if (cmd === "ribbon" && (sub === "give" || sub === "fine") || cmd === "ribbons" && (sub === "give" || sub === "fine")){
       if (!isStaff(sender)){ R("Only staff hand out ribbons or take 'em, sugar."); return; }
       const t = resolveTarget(args[1]), n = parseInt(args[2], 10), why = args.slice(3).join(" ").trim() || (sub === "give" ? "bein' good" : "misbehavin'");
+      // (Dec 25, Laynie: "the ribbons say 0 even when i try to give them ribbons, when they arent actively livestock")
+      // a gift to somebody the farm knows but who isn't on the books lands all the same, and waits for them
+      if (sub === "give" && t > 0 && !rec(t) && (n >= 1) && (charFor(t) || (L.archive && L.archive[t]))) rec(t, true);
       if (!t || !rec(t) || !(n >= 1)){ R("Here's how, sugar: ?ribbon give <who> <n> [why] or ?ribbon fine <who> <n> [why]. For example: ?ribbon give Bessie 3 stood so nice for the milkin'"); return; }
       const cap = isProprietor(sender) ? 999 : isHerdmaster(sender) ? CFG.RIBBON_GRANT_MAX.herdmaster : CFG.RIBBON_GRANT_MAX.farmhand;
       if (n > cap){ R("You can "+sub+" up to "+cap+" at a time, sugar."); return; }
       if (sub === "give"){
-        earnRibbons(t, n, why+" (from "+plainName(sender)+")", sender);
-        audit(sender, "RIBBON_GIVE", t+" "+n+" "+why); R("🎀 "+plainName(t)+" gets "+n+". They've got "+ribbonsOf(t)+" now.");
+        const r = rec(t), off = !!CFG.RIBBONS_ON && (!r.roles || !r.roles.length);
+        if (off){   // (earnRibbons is for the books; staff's gift to somebody off them is kept in their purse for later)
+          r.ribbons = (r.ribbons || 0) + n; r.ribbonsEver = (r.ribbonsEver || 0) + n; ribbonLog(t, n, why+" (from "+plainName(sender)+")", sender); saveLedger();
+          tell(t, "🎀 +"+n+" ribbon"+(n === 1 ? "" : "s")+" for "+why+" (from "+plainName(sender)+"). That's "+r.ribbons+" in your purse, sugar.");
+        } else earnRibbons(t, n, why+" (from "+plainName(sender)+")", sender);
+        audit(sender, "RIBBON_GIVE", t+" "+n+" "+why); R("🎀 "+plainName(t)+" gets "+n+". They've got "+ribbonsOf(t)+" now."+(off ? " (They're not on the books, so I'm keepin' them till they are.)" : ""));
       } else {
         const took = fineRibbons(t, n, why, sender);
         audit(sender, "RIBBON_FINE", t+" "+took+" "+why);

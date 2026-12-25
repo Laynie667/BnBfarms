@@ -593,6 +593,7 @@ RECORDS
      from their Companion's setup check; they're told you looked (proprietors)
   ?addfriend <who> · friend 'em so my beeps reach 'em
   ?unregister <who> · archive (herdmasters and up)
+  ?rebook <who> | recent [hours] · back on the books just as they were (herdmasters and up)
   ?away · who's been off the farm longest. Livestock and guests
      two weeks away come off the books on their own (never staff,
      the proprietors or a permanent contract)

@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.132.2** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.133.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.25.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.133.0: Bot: the books can't go back in time on a restart (the newer of the two saved copies wins); staff ribbons for somebody off the books land and wait for them, added to their old purse when they're approved; approval starts the away clock fresh; ?rebook puts people the farm took off by itself straight back on, just as they were (?rebook recent for the lot); a contract clock that ran out unseen days ago gives another day instead of the door**
 - **Bot 0.132.2: Farm contracts go as Deeds by default: anybody here with The Farmhand's Deed 0.15 or later gets the farm's contract as a Deed, everybody else BC+, till a proprietor says ?deedcontracts off**
 - **Bot 0.132.1: Every signing-ceremony line names the farm bell**
 - **Bot 0.132.0 + Companion 0.119.0 + Deed 0.15.0: The Farmhand's Deed in BC+'s place: the Companion's Add-ons installs the Deed in one click (fetched fresh from the farm's repo), BC+ is no longer offered there (a browser that had it is told once), and the Deed joins the links page, the setup check, the README and the install table. Punishments that climb: a clause can bring one punishment at a time, the next step up if it's broken again inside a week (a clean week starts it over); the farm's Deeds climb lines, kneeling, the muzzle, the stocks. A signing ceremony for farm contracts: the farm bell, the stamp, and their new name said to the room (never a private one); signed Deeds wear a stamp. Renewing one step deeper: ?renew deeper, and staff offer the deeper contract**

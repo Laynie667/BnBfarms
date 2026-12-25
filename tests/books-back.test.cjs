@@ -46,6 +46,24 @@ const all = n => sent.slice(n).filter(([e, d]) => d && typeof d.Content === 'str
   // approvin' somebody already on the books (a second role): nothin' restored over what they have now
   P(500).ribbons = 5; await say(221397, '?approve 500 luxury', 2500);
   ok(P(500).ribbons === 5, 'a second role for somebody on the books: their books aren\'t rolled back');
+  // (Dec 25) ribbons for somebody off the books land, and wait; approval adds the old purse to them
+  L().archive[700] = { mn: 700, name: 'Bell', roles: ['LIVESTOCK'], ribbons: 50, ribbonsEver: 80, hereMin: -999999 };
+  chars.push({ MemberNumber: 700, Name: 'N700', Appearance: [], MapData: { Pos: { X: 1, Y: 1 }, PrivateState: {} } });
+  n = sent.length; await say(221397, '?ribbon give 700 200 bein good', 2000);
+  ok(P(700) && P(700).ribbons === 200 && /got 200 now/.test(all(n)), 'a gift to somebody off the books lands (' + (P(700) && P(700).ribbons) + ')');
+  await say(221397, '?approve 700 livestock', 2500);
+  ok(P(700).roles.includes('LIVESTOCK') && P(700).ribbons === 250, 'approved: the old purse comes back on top of the gift (' + P(700).ribbons + ')');
+  ok(P(700).hereMin === W.FarmhandLedger().away.min || P(700).hereMin > -999999, 'approved: their away clock starts fresh, so they don\'t come off for "two weeks away" at once');
+  // ?rebook recent: everybody the farm took off by itself lately, back just as they were
+  L().archive[800] = { mn: 800, name: 'Clover', roles: ['LIVESTOCK'], ribbons: 9, contractBy: Date.now() - 4 * 86400000, keys: [] };
+  L().archive[801] = { mn: 801, name: 'Fern', roles: ['GUEST'], ribbons: 3 };
+  L().log.push({ t: Date.now() - 3600000, by: 260239, a: 'UNREGISTER', d: '800 (no contract within 48h)' }, { t: Date.now() - 3600000, by: 221397, a: 'UNREGISTER', d: '801' });
+  n = sent.length; await say(221397, '?rebook recent', 2500);
+  ok(P(800) && P(800).roles.includes('LIVESTOCK') && P(800).ribbons === 9 && !L().archive[800], '?rebook recent: the farm\'s own take-offs come back just as they were');
+  ok(P(800).contractBy > Date.now() + 40 * 3600000, '...with a fresh 48 hours to sign');
+  ok(!P(801), '...but not somebody staff took off');
+  await say(221397, '?rebook 801', 2000);
+  ok(P(801) && P(801).roles.includes('GUEST'), '?rebook <who> puts back anybody in the archive');
   ok(!warns.some(w => /books back/i.test(w)), 'no errors');
   out(fails ? 'FAIL ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

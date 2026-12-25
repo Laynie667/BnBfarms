@@ -15,7 +15,7 @@
   function loadLedger(){
     try {
       const raw = GM_getValue(LEDGER_KEY,"");
-      try { storeRecover(!raw); } catch(e){}   // Tampermonkey lost them: the browser's database copy comes back (03b-storage.js)
+      try { storeRecover(!raw, raw); } catch(e){}   // Tampermonkey lost them, or holds older ones: the browser's database copy comes back (03b-storage.js)
       L = raw ? JSON.parse(raw) : blankLedger();
       if (!L || typeof L !== "object") L = blankLedger();
     } catch(e){ warn("Ledger load failed:",e); L = blankLedger(); }
@@ -82,6 +82,7 @@
     saveTimer = null;
     if (state.dormant || !officeCheck() || STORE.restoring) return;   // checked again at the moment of writing: a copy that just opened never saves over the one in charge
     savedAt = Date.now();
+    L.savedAt = savedAt;   // (when: at start-up the newer of the two copies wins, 03b-storage.js)
     let json = ""; try { json = JSON.stringify(L); GM_setValue(LEDGER_KEY, json); } catch(e){ warn("save:",e); }
     if (json) storeMirror(json);   // and into the browser's own database (03b-storage.js), once a minute at most
   }

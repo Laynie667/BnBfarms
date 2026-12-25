@@ -67,6 +67,10 @@ const bcpTo=(mn,n)=>sent.slice(n).filter(s=>s[0]==='ChatRoomChat'&&s[1].Content=
   out('4b warned with hours left ->', L().people[900].contractWarned && L().people[900].contractWarned[4]);
   L().people[900].contractBy = Date.now() - 1000; W.__contractTick(); await wait(1500);
   out('4b no contract in time: off the books, paperwork archived ->', !L().people[900], !!L().archive[900]);
+  // (Dec 25) a clock that ran out days ago (old books came back): another day and a reminder, not the door
+  L().people[902] = { mn: 902, name: 'Late', roles: ['LIVESTOCK'], herds: [], tempKeys: [], cover: [], contractBy: Date.now() - 3*86400000 };
+  W.__contractTick(); await wait(1500);
+  out('4b ran out days ago, unseen: still on the books, with another day ->', !!L().people[902], L().people[902] && L().people[902].contractBy > Date.now()+23*3600000, !!(L().people[902] && L().people[902].contractWarned[24]));
   // a signed one stops the clock
   L().applications.push({ mn: 901, name: 'Signer', at: Date.now(), answers: [] });
   chars.push({MemberNumber:901,Name:'Signer',MapData:{Pos:{X:3,Y:3},PrivateState:{}}});

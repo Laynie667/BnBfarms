@@ -38,14 +38,38 @@
       storePut("ledger", { at: Date.now(), json: j }).then(() => { STORE.savedAt = Date.now(); }).catch(e => { STORE.err = String(e && e.message || e); });
     }, Math.max(0, (STORE.mirrorAt || 0) + 60000 - Date.now()));
   }
-  // start-up: Tampermonkey's copy is missing but the database has one: put it back and start again
-  function storeRecover(rawWasEmpty){
-    if (!rawWasEmpty) return;
+  // start-up: Tampermonkey's copy is missing, or OLDER than the database's, so the database's goes back and we start
+  // again. (Dec 25: the bot came back from a reload with its books as they were five days before, though the database
+  // copy, saved every minute, had every one of those days. Whatever lost them, the newer copy wins now.)
+  function ledgerStamp(o){
+    if (!o || typeof o !== "object") return 0;
+    let t = Number(o.savedAt) || 0;
+    const lg = Array.isArray(o.log) && o.log.length ? o.log[o.log.length - 1] : null;
+    if (lg && Number(lg.t) > t) t = Number(lg.t);
+    const rl = Array.isArray(o.ribbonLog) && o.ribbonLog.length ? o.ribbonLog[o.ribbonLog.length - 1] : null;
+    if (rl && Number(rl.at) > t) t = Number(rl.at);
+    return t;
+  }
+  function storeRecover(rawWasEmpty, raw){
     storeGet("ledger").then(v => {
       if (!v || typeof v.json !== "string") return;
-      let n = 0; try { n = Object.keys(JSON.parse(v.json).people || {}).length; } catch(e){ return; }
-      if (n < 2 || GM_getValue(LEDGER_KEY, "")) return;
-      warn("The books were missing from Tampermonkey; putting back the copy from the browser's database ("+n+" people, saved "+new Date(v.at).toLocaleString()+").");
+      let theirs = null; try { theirs = JSON.parse(v.json); } catch(e){ return; }
+      const n = Object.keys((theirs && theirs.people) || {}).length;
+      if (n < 2) return;
+      // (the copy as it was at start-up: by now this copy may have saved itself again, with a newer stamp and old insides)
+      let why = "";
+      if (rawWasEmpty){
+        // (missin' at start-up: the blank books this copy began with don't count, real ones written since do)
+        let cur = 0; try { cur = Object.keys(JSON.parse(GM_getValue(LEDGER_KEY, "") || "{}").people || {}).length; } catch(e){}
+        if (cur > Math.max(2, CFG.PROPRIETORS.length + 1) && cur >= n / 2) return;
+        why = "The books were missing from Tampermonkey";
+      } else {
+        let ours = null; try { ours = JSON.parse(String(raw || "")); } catch(e){}
+        const a = ledgerStamp(ours), b = ledgerStamp(theirs);
+        if (!(b > a + 2*60000)) return;   // (the same books, or the database's a minute behind as usual)
+        why = "The books here were older ("+(a ? new Date(a).toLocaleString() : "no date")+") than the browser's database copy";
+      }
+      warn(why+"; putting back the database copy ("+n+" people, saved "+new Date(v.at).toLocaleString()+").");
       STORE.restoring = true;   // nothin' saves over it before the reload
       GM_setValue(LEDGER_KEY, v.json); later(() => W.location.reload(), 500);
     }).catch(()=>{});

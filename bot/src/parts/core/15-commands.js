@@ -1391,6 +1391,7 @@
       }
 
       case "away": awayCommand(sender, args, R); break;   // who's been off the farm longest (10uo-away-books.js)
+      case "rebook": rebookCommand(sender, args, R); break;   // back on the books just as they were (10uo2-books-back.js)
 
       case "unregister": {
         // ?unregister <who> · off the books entirely (and off the room whitelist)

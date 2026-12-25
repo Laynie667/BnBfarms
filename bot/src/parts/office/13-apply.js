@@ -251,8 +251,11 @@ Welcome to B&B Farm. Mind the ruts! 🌾`, s);
         && !isProprietor(sender)){
       R("Sorry, sugar, hirin' staff (farmhand, mandated, herdmaster) is just for the proprietors. You can still approve livestock, guest, luxury or gloryhole."); return;
     }
-    const fresh = !L.people[t];
+    // (a record with no role yet, from a ribbon gift or a visit, still counts as comin' back: their archive's theirs)
+    const fresh = !L.people[t] || !(L.people[t].roles || []).length;
     const r = rec(t,true);
+    // (Dec 25: approved, and off the books again 36 seconds later for "two weeks away": an old record's away clock)
+    try { r.hereMin = awayClock().min; r.hereAt = Date.now(); r.awayWarned = 0; } catch(e){}
     // back on the books after bein' taken off: what was theirs comes back from the archive first (10uo2-books-back.js)
     let back = null; if (fresh){ try { back = booksBack(t); } catch(e){ warn("books back:", e); } }
     r.name = plainName(t); r.registeredAt = Date.now();

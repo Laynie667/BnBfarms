@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.132.2
+// @version      0.133.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8999,7 +8999,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.132.2";
+  var VERSION = "0.133.0";
   var COMPANION_VERSION = "0.119.0";
 
   // bot-parts:farmhand-bot-parts
@@ -10052,6 +10052,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     addCommand("deny", { topic: "office", staff: true });
     addCommand("away", { topic: "office", staff: true });
     addCommand("unregister", { topic: "office", staff: true });
+    addCommand("rebook", { topic: "office", staff: true });
     addCommand("grant", { topic: "office", staff: true });
     addCommand("revoke", { topic: "office", staff: true });
     addCommand("pasture", { topic: "office", staff: true });
@@ -10239,7 +10240,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       try {
         const raw = GM_getValue(LEDGER_KEY, "");
         try {
-          storeRecover(!raw);
+          storeRecover(!raw, raw);
         } catch (e) {
         }
         L2 = raw ? JSON.parse(raw) : blankLedger();
@@ -10316,6 +10317,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       saveTimer = null;
       if (state.dormant || !officeCheck() || STORE.restoring) return;
       savedAt = Date.now();
+      L2.savedAt = savedAt;
       let json = "";
       try {
         json = JSON.stringify(L2);
@@ -10431,18 +10433,46 @@ The drones never all make it to the case. %u stays as it is, achin'.
         });
       }, Math.max(0, (STORE.mirrorAt || 0) + 6e4 - Date.now()));
     }
-    function storeRecover(rawWasEmpty) {
-      if (!rawWasEmpty) return;
+    function ledgerStamp(o) {
+      if (!o || typeof o !== "object") return 0;
+      let t = Number(o.savedAt) || 0;
+      const lg = Array.isArray(o.log) && o.log.length ? o.log[o.log.length - 1] : null;
+      if (lg && Number(lg.t) > t) t = Number(lg.t);
+      const rl = Array.isArray(o.ribbonLog) && o.ribbonLog.length ? o.ribbonLog[o.ribbonLog.length - 1] : null;
+      if (rl && Number(rl.at) > t) t = Number(rl.at);
+      return t;
+    }
+    function storeRecover(rawWasEmpty, raw) {
       storeGet("ledger").then((v) => {
         if (!v || typeof v.json !== "string") return;
-        let n = 0;
+        let theirs = null;
         try {
-          n = Object.keys(JSON.parse(v.json).people || {}).length;
+          theirs = JSON.parse(v.json);
         } catch (e) {
           return;
         }
-        if (n < 2 || GM_getValue(LEDGER_KEY, "")) return;
-        warn("The books were missing from Tampermonkey; putting back the copy from the browser's database (" + n + " people, saved " + new Date(v.at).toLocaleString() + ").");
+        const n = Object.keys(theirs && theirs.people || {}).length;
+        if (n < 2) return;
+        let why = "";
+        if (rawWasEmpty) {
+          let cur = 0;
+          try {
+            cur = Object.keys(JSON.parse(GM_getValue(LEDGER_KEY, "") || "{}").people || {}).length;
+          } catch (e) {
+          }
+          if (cur > Math.max(2, CFG.PROPRIETORS.length + 1) && cur >= n / 2) return;
+          why = "The books were missing from Tampermonkey";
+        } else {
+          let ours = null;
+          try {
+            ours = JSON.parse(String(raw || ""));
+          } catch (e) {
+          }
+          const a = ledgerStamp(ours), b = ledgerStamp(theirs);
+          if (!(b > a + 2 * 6e4)) return;
+          why = "The books here were older (" + (a ? new Date(a).toLocaleString() : "no date") + ") than the browser's database copy";
+        }
+        warn(why + "; putting back the database copy (" + n + " people, saved " + new Date(v.at).toLocaleString() + ").");
         STORE.restoring = true;
         GM_setValue(LEDGER_KEY, v.json);
         later(() => W.location.reload(), 500);
@@ -20052,6 +20082,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           return;
         }
         const t2 = resolveTarget(args[1]), n = parseInt(args[2], 10), why = args.slice(3).join(" ").trim() || (sub === "give" ? "bein' good" : "misbehavin'");
+        if (sub === "give" && t2 > 0 && !rec(t2) && n >= 1 && (charFor(t2) || L2.archive && L2.archive[t2])) rec(t2, true);
         if (!t2 || !rec(t2) || !(n >= 1)) {
           R("Here's how, sugar: ?ribbon give <who> <n> [why] or ?ribbon fine <who> <n> [why]. For example: ?ribbon give Bessie 3 stood so nice for the milkin'");
           return;
@@ -20062,9 +20093,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
           return;
         }
         if (sub === "give") {
-          earnRibbons(t2, n, why + " (from " + plainName(sender) + ")", sender);
+          const r2 = rec(t2), off = !!CFG.RIBBONS_ON && (!r2.roles || !r2.roles.length);
+          if (off) {
+            r2.ribbons = (r2.ribbons || 0) + n;
+            r2.ribbonsEver = (r2.ribbonsEver || 0) + n;
+            ribbonLog(t2, n, why + " (from " + plainName(sender) + ")", sender);
+            saveLedger();
+            tell(t2, "\u{1F380} +" + n + " ribbon" + (n === 1 ? "" : "s") + " for " + why + " (from " + plainName(sender) + "). That's " + r2.ribbons + " in your purse, sugar.");
+          } else earnRibbons(t2, n, why + " (from " + plainName(sender) + ")", sender);
           audit(sender, "RIBBON_GIVE", t2 + " " + n + " " + why);
-          R("\u{1F380} " + plainName(t2) + " gets " + n + ". They've got " + ribbonsOf(t2) + " now.");
+          R("\u{1F380} " + plainName(t2) + " gets " + n + ". They've got " + ribbonsOf(t2) + " now." + (off ? " (They're not on the books, so I'm keepin' them till they are.)" : ""));
         } else {
           const took = fineRibbons(t2, n, why, sender);
           audit(sender, "RIBBON_FINE", t2 + " " + took + " " + why);
@@ -22514,7 +22552,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
           saveLedger();
           continue;
         }
-        const left = r.contractBy - now;
+        let left = r.contractBy - now;
+        if (left < -24 * 36e5) {
+          r.contractBy = now + 24 * 36e5;
+          r.contractWarned = {};
+          left = r.contractBy - now;
+          saveLedger();
+          audit(CFG.BOT_MEMBER, "CONTRACT_CLOCK", mn + " (time ran out unseen; another day)");
+        }
         r.contractWarned = r.contractWarned || {};
         for (const h of [24, 4]) {
           if (left <= h * 36e5 && left > 0 && !r.contractWarned[h]) {
@@ -32893,10 +32938,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const PROD_NOW = ["eggs", "preg", "heat", "tieUntil", "tiedTo", "pin", "stall", "lastFill", "scent", "deniedUntil", "milkDeniedUntil", "pentUp", "toyAt"];
     function booksBack(t) {
       const r = rec(t), old = L2.archive && L2.archive[t];
-      if (!r || !old || old === r) return null;
+      if (!r || !old || old === r || old.backAt) return null;
       let n = 0;
       for (const k of BOOKS_BACK) {
         if (old[k] === void 0 || old[k] === null || old[k] === "") continue;
+        if ((k === "ribbons" || k === "ribbonsEver") && r[k] > 0) {
+          r[k] = (Number(old[k]) || 0) + r[k];
+          n++;
+          continue;
+        }
         r[k] = JSON.parse(JSON.stringify(old[k]));
         n++;
       }
@@ -32908,11 +32958,86 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if (old.application) r.oldApplication = JSON.parse(JSON.stringify(old.application));
       r.booksBackAt = Date.now();
+      old.backAt = Date.now();
       saveLedger();
       audit(CFG.BOT_MEMBER, "BOOKS_BACK", t + " " + n + " kept");
       return { n, ribbons: r.ribbons || 0, feats: r.feats ? Object.keys(r.feats).length : 0 };
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __booksBack: (t) => booksBack(t) });
+    function rebookOne(t, by) {
+      const old = L2.archive && L2.archive[t];
+      if (!old || typeof old !== "object") return "nothin' in the archive";
+      const now = L2.people[t];
+      if (now && now.roles && now.roles.length) return "already on the books";
+      const r = JSON.parse(JSON.stringify(old));
+      delete r.backAt;
+      if (now && now.ribbons > 0) {
+        r.ribbons = (r.ribbons || 0) + now.ribbons;
+        r.ribbonsEver = (r.ribbonsEver || 0) + now.ribbons;
+      }
+      r.mn = t;
+      r.hereMin = awayClock().min;
+      r.hereAt = Date.now();
+      r.awayWarned = 0;
+      if (r.contractBy && r.contractBy < Date.now() + 36e5) {
+        r.contractBy = Date.now() + CFG.CONTRACT_GRACE_H * 36e5;
+        r.contractWarned = {};
+      }
+      L2.people[t] = r;
+      delete L2.archive[t];
+      saveLedger();
+      audit(by, "REBOOK", String(t) + " " + (r.roles || []).join("+"));
+      try {
+        syncKeys(t, true);
+      } catch (e) {
+      }
+      return "";
+    }
+    function rebookCommand(sender, args, R) {
+      if (!isHerdmaster(sender)) {
+        R("Sorry, hon, puttin' folks back on the books is for herdmasters and proprietors.");
+        return;
+      }
+      let list2 = [];
+      if (String(args[0] || "").toLowerCase() === "recent") {
+        const h = Math.min(24 * 14, Math.max(1, parseFloat(args[1]) || 12)), since = Date.now() - h * 36e5, seen = /* @__PURE__ */ new Set();
+        for (const e of L2.log || []) {
+          if (e.a !== "UNREGISTER" || e.by !== CFG.BOT_MEMBER || e.t < since) continue;
+          const mn = parseInt(e.d, 10);
+          if (mn > 0 && !seen.has(mn)) {
+            seen.add(mn);
+            list2.push(mn);
+          }
+        }
+        if (!list2.length) {
+          R("The farm hasn't taken anybody off the books by itself in the last " + h + " hours, sugar.");
+          return;
+        }
+      } else {
+        for (const a of args) {
+          const t = resolveTarget(a);
+          if (t) list2.push(t);
+        }
+        if (!list2.length) {
+          R("Put who back, sugar? ?rebook <who> [who\u2026] puts somebody back on the books just as they were before they came off. ?rebook recent [hours] does everybody the farm took off by itself lately (12 hours if you don't say).");
+          return;
+        }
+      }
+      const ok = [], okMn = [], no = [];
+      for (const t of list2.slice(0, 40)) {
+        const why = rebookOne(t, sender);
+        if (why) no.push(plainName(t) + " (" + t + "): " + why);
+        else {
+          ok.push(plainName(t) + " (" + t + ")");
+          okMn.push(t);
+        }
+      }
+      if (ok.length) whitelistSync(true);
+      for (const t of okMn) {
+        beep(t, "\u{1F4CB} Sorry about that, sugar: you came off the farm's books by mistake. You're back on, just as you were, ribbons and all. \u{1F33E}");
+      }
+      R((ok.length ? "\u{1F4CB} Back on the books, just as they were: " + ok.join(", ") + "." : "") + (no.length ? (ok.length ? "\n" : "") + "Not these: " + no.join("; ") + "." : ""));
+    }
     const NURSERY_LINES = {
       // ── little space, on and off ──
       spaceOn: [
@@ -81581,6 +81706,7 @@ RECORDS
      from their Companion's setup check; they're told you looked (proprietors)
   ?addfriend <who> \xB7 friend 'em so my beeps reach 'em
   ?unregister <who> \xB7 archive (herdmasters and up)
+  ?rebook <who> | recent [hours] \xB7 back on the books just as they were (herdmasters and up)
   ?away \xB7 who's been off the farm longest. Livestock and guests
      two weeks away come off the books on their own (never staff,
      the proprietors or a permanent contract)
@@ -82395,8 +82521,14 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
         R("Sorry, sugar, hirin' staff (farmhand, mandated, herdmaster) is just for the proprietors. You can still approve livestock, guest, luxury or gloryhole.");
         return;
       }
-      const fresh = !L2.people[t];
+      const fresh = !L2.people[t] || !(L2.people[t].roles || []).length;
       const r = rec(t, true);
+      try {
+        r.hereMin = awayClock().min;
+        r.hereAt = Date.now();
+        r.awayWarned = 0;
+      } catch (e) {
+      }
       let back = null;
       if (fresh) {
         try {
@@ -84799,6 +84931,10 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           awayCommand(sender, args, R);
           break;
         // who's been off the farm longest (10uo-away-books.js)
+        case "rebook":
+          rebookCommand(sender, args, R);
+          break;
+        // back on the books just as they were (10uo2-books-back.js)
         case "unregister": {
           const t = resolveTarget(args[0]);
           if (!t) {

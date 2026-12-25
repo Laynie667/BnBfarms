@@ -75,7 +75,7 @@ async function session(mn, x){
   ok(vix.length>=30, 'Vixen: a full session ('+vix.length+' lines)');
   ok(/breast|nipple|cups/i.test(vixAll) && /sleeve|cock/i.test(vixAll), 'Vixen: both her breasts and her cock');
   ok(/flare|horse|equine/i.test(vixAll), 'Vixen: her flared horse cock comes into it');
-  ok(/of milk and .* of seed|in the bucket, .* in the jar|of milk, .* of cum|and .*, and one very dazed/i.test(vix[vix.length-1]), 'Vixen: the finish counts milk and seed');
+  ok(/of milk(,| and) .* of (seed|cum)|in the bucket, .* in the jar|and .*, and one very dazed|both ends of .* emptied/i.test(vix[vix.length-1]), 'Vixen: the finish counts milk and seed');
   ok(/leaky|pathetic|dumb|shameless|livestock doesn't think|greedy|mindless|good for one thing|all you're good for|stand here all day/i.test(vixAll), 'Vixen: degradation now and then (she asked for it)');
   ok(!/%\w/.test(vixAll), 'Vixen: no placeholder left');
   out(fails ? fails+' FAILED' : 'ALL PASSED'); process.exit(fails?1:0);

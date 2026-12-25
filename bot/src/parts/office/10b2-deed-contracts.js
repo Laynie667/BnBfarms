@@ -29,7 +29,8 @@
   // their Deed said hello since they came in (the map forgets anybody who leaves: deedContractTick)
   function deedHelloSeen(mn, m){ deedNowMap()[mn] = { ver: String((m && m.ver) || "").slice(0, 12), at: Date.now() }; }
   function deedRunsNow(mn){ const d = deedNowMap()[mn]; return !!(d && charFor(mn) && verAtLeast(d.ver, DEED_MIN_VER)); }
-  const deedContractsOn = () => !!(L.deedContracts && L.deedContracts.on);
+  // on unless a proprietor's switched it off (Laynie, Dec 25: "yes, turn it [on]", once the Companion installed the Deed in BC+'s place)
+  const deedContractsOn = () => (L.deedContracts && typeof L.deedContracts.on === "boolean" ? L.deedContracts.on : CFG.DEED_CONTRACTS !== false);
   const newDealId = () => { let s = ""; while (s.length < 8) s += Math.random().toString(36).slice(2); return "d" + s.slice(0, 8); };
   function deedAnimal(mn){
     const r = rec(mn) || {}, k = speciesKeyOf(r.species) || String(r.species || "").toLowerCase();

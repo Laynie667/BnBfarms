@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.132.1** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.132.2** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.25.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.132.2: Farm contracts go as Deeds by default: anybody here with The Farmhand's Deed 0.15 or later gets the farm's contract as a Deed, everybody else BC+, till a proprietor says ?deedcontracts off**
 - **Bot 0.132.1: Every signing-ceremony line names the farm bell**
 - **Bot 0.132.0 + Companion 0.119.0 + Deed 0.15.0: The Farmhand's Deed in BC+'s place: the Companion's Add-ons installs the Deed in one click (fetched fresh from the farm's repo), BC+ is no longer offered there (a browser that had it is told once), and the Deed joins the links page, the setup check, the README and the install table. Punishments that climb: a clause can bring one punishment at a time, the next step up if it's broken again inside a week (a clean week starts it over); the farm's Deeds climb lines, kneeling, the muzzle, the stocks. A signing ceremony for farm contracts: the farm bell, the stamp, and their new name said to the room (never a private one); signed Deeds wear a stamp. Renewing one step deeper: ?renew deeper, and staff offer the deeper contract**
 - **Bot 0.131.0 + Companion 0.118.0: Whole applications approve themselves: name, species and depth filled in (as livestock) and the farm approves them and sends the contract they asked for (taken off the books before, or blacklisted: staff decide). A 4-hour contract length, now the shortest, and what a blank length gets. The farm's Deeds carry punishments by depth: deep, a missed greeting is ten lines and kneeling when staff come in (?contract broke) is fifteen minutes on their knees; no human left, a missed greeting is the farm's muzzle for half an hour (with a greeting in their animal's voice); fun stays light**

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.132.1
+// @version      0.132.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8999,7 +8999,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.132.1";
+  var VERSION = "0.132.2";
   var COMPANION_VERSION = "0.119.0";
 
   // bot-parts:farmhand-bot-parts
@@ -9977,6 +9977,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       AUTO_APPROVE: true,
       // a whole stock application (name, species, depth; "livestock" or "both") is approved as livestock by itself, then its contract sent (Laynie, Dec 25). Taken off the books before, or blacklisted: staff decide
       AUTO_CONTRACT: true,
+      DEED_CONTRACTS: true,
+      // a farm contract goes as a Deed to anybody here with The Farmhand's Deed 0.15+ (BC+ for the rest), till a proprietor says ?deedcontracts off
       SIGN_CEREMONY: true,
       // a signed farm contract: the farm bell, the stamp, and their new name said to the room (never a private one)             // approved as stock with a whole application (name, species, length, depth): the contract they asked for goes out by itself (Laynie, Dec 25)
       CONTRACT_GRACE_H: 48,
@@ -16615,7 +16617,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const d = deedNowMap()[mn];
       return !!(d && charFor(mn) && verAtLeast(d.ver, DEED_MIN_VER));
     }
-    const deedContractsOn = () => !!(L2.deedContracts && L2.deedContracts.on);
+    const deedContractsOn = () => L2.deedContracts && typeof L2.deedContracts.on === "boolean" ? L2.deedContracts.on : CFG.DEED_CONTRACTS !== false;
     const newDealId = () => {
       let s = "";
       while (s.length < 8) s += Math.random().toString(36).slice(2);

@@ -1,5 +1,5 @@
-// THE FARM'S CONTRACTS AS DEEDS (Dec 25, Stage 4b): once a proprietor says ?deedcontracts on, somebody here with The
-// Farmhand's Deed 0.14+ gets a farm contract as a Deed (the farm the writer), everybody else BC+. I keep the farm's copy
+// THE FARM'S CONTRACTS AS DEEDS (Dec 25, Stage 4b): on unless a proprietor says ?deedcontracts off, somebody here with The
+// Farmhand's Deed 0.15+ gets a farm contract as a Deed (the farm the writer), everybody else BC+. I keep the farm's copy
 // and send it while they're here; their Deed tells me when it's signed or over. Asked out: proprietors and the offerer
 // hear. Pleas to the farm: the why to the proprietors only; ?plea yes frees them next time their Deed is here.
 // Here without their Deed: told once. And a private holder's contract is told only to whoever made it.
@@ -47,8 +47,12 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   ['Laynie','Pip','Hal','Kit','Moo','Bess','Clover'].forEach((nm,i)=>chars[i+1].Name=nm);
   for (const mn of [221397,232922,610,620,500,501]) await say(mn,'?stats',400);
   await hid(500,'deedHello',{ver:'0.15.0',hard:false});
-  // off: BC+ for everybody
-  let n=sent.length; await say(610,'?contract offer fun Moo 1d',1200);
+  // on by itself (Dec 25); a proprietor can switch it off: then BC+ for everybody
+  let n=sent.length; await say(221397,'?deedcontracts',800);
+  ok(/Farm contracts as Deeds: ON/.test(all(n)), "on from the start, nobody's switched it");
+  await say(221397,'?deedcontracts off',800);
+  ok(L().deedContracts.on===false, "a proprietor switches it off");
+  n=sent.length; await say(610,'?contract offer fun Moo 1d',1200);
   ok(!msgsTo(500,'deedOffer',n).length && L().contracts.some(x=>x.mn===500&&x.status==='offered'&&!x.deed), "switched off: a farm contract goes through BC+, Deed or no Deed");
   L().contracts.forEach(x=>{ if(x.mn===500) x.status='declined'; });
   await say(610,'?deedcontracts on',800);

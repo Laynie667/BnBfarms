@@ -491,6 +491,7 @@
     SUBMIT_PER_DAY: 5,                         // outfits, crafts, trap ideas and lines a person can send a day (10q2-submissions.js)
     AUTO_APPROVE: true,              // a whole stock application (name, species, depth; "livestock" or "both") is approved as livestock by itself, then its contract sent (Laynie, Dec 25). Taken off the books before, or blacklisted: staff decide
     AUTO_CONTRACT: true,
+    DEED_CONTRACTS: true,            // a farm contract goes as a Deed to anybody here with The Farmhand's Deed 0.15+ (BC+ for the rest), till a proprietor says ?deedcontracts off
     SIGN_CEREMONY: true,             // a signed farm contract: the farm bell, the stamp, and their new name said to the room (never a private one)             // approved as stock with a whole application (name, species, length, depth): the contract they asked for goes out by itself (Laynie, Dec 25)
     CONTRACT_GRACE_H: 48,            // a new approval (stock, guests) has this long to sign a farm contract, or comes off the books
     AWAY_H: 3, LINGER_MIN: 5,        // "while you were gone" after 3 hours away · nudge lingerers after 5 minutes

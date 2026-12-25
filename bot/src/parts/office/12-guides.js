@@ -114,7 +114,8 @@ THE KEYS
 GOOD TO KNOW
   • Your keys follow your standing and update all by themselves.
   • Bronze is yours to keep, day or night. Curfew never takes it.
-  • Staff: ?pasture turns you out to graze (bronze only) till ?onduty.`,
+  • Staff: ?pasture turns you out to graze (bronze only) till ?onduty.
+  • Shifts set in The Farmhand's Deed do it for you, and put you back after. ?shifts shows who's on shift.`,
 
     herds: `🐄 HERDS 🐄
 

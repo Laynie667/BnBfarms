@@ -202,7 +202,9 @@ const mate = (p, mn, name) => p.w.ChatRoomCharacter.push({ MemberNumber: mn, Nam
   W1.local.length = 0; WD.dealTick();
   ok(!W1.local.some((h) => /without the Deed/.test(h)), "she's back in the room: a moment's grace for her Deed to answer");
   const realNow = W1.w.Date.now.bind(W1.w.Date); W1.w.Date.now = () => realNow() + 4 * 60000;
-  WD.dealTick();
+  W1.sent.length = 0; WD.dealTick();
+  ok(W1.sent.some(([e, d]) => d && d.Target === ME && d.Dictionary && d.Dictionary.type === "deedHi") && !W1.local.some((h) => /without the Deed/.test(h)), "three minutes in: her Deed's asked straight out first (Dec 25), nothin' noted yet");
+  W1.w.Date.now = () => realNow() + 5.5 * 60000; WD.dealTick();
   ok(W1.local.some((h) => /^(?!.*📜 📜).*Hana \(600\) is here without the Deed runnin'/.test(h) && /binds them/.test(h)), "three minutes and no Deed answers: the writer's told");
   W1.local.length = 0; WD.dealTick();
   ok(!W1.local.some((h) => /without the Deed/.test(h)), "once in six hours");

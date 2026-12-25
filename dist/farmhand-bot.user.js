@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.135.0
+// @version      0.136.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8999,8 +8999,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.135.0";
-  var COMPANION_VERSION = "0.120.0";
+  var VERSION = "0.136.0";
+  var COMPANION_VERSION = "0.121.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -10057,6 +10057,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     addCommand("revoke", { topic: "office", staff: true });
     addCommand("pasture", { topic: "office", staff: true });
     addCommand("onduty", { topic: "office", staff: true });
+    addCommand("shifts", { topic: "office", staff: true });
     addCommand("cover", { topic: "office", staff: true, private: true });
     addCommand("staffadd", { topic: "office", staff: true });
     addCommand("staffremove", { topic: "office", staff: true });
@@ -17057,6 +17058,64 @@ The drones never all make it to the case. %u stays as it is, achin'.
       __autoSeen: () => state.autoSeen || (state.autoSeen = {}),
       __deedState: () => ({ now: deedNowMap(), present: state.deedPresent || (state.deedPresent = {}) })
     });
+    const SHIFT_KINDS = { stock: "livestock", hand: "farmhand", drone: "drone" };
+    function shiftsNow() {
+      return state.deedShifts || (state.deedShifts = /* @__PURE__ */ new Map());
+    }
+    function deedShiftFrom(mn, m) {
+      if (!mn || mn === CFG.BOT_MEMBER) return;
+      const r = L2.people[mn];
+      if (!r) {
+        enqueue(makeMsg("deedShiftOk", { on: false, said: "You're not on the farm's books, sugar: a shift needs you on them." }, mn));
+        return;
+      }
+      const S = shiftsNow(), was = S.get(mn);
+      if (m.on === false) {
+        if (!was && !r.shiftWas) return;
+        S.delete(mn);
+        if (r.shiftWas) {
+          const w = r.shiftWas;
+          r.shiftWas = null;
+          r.onDuty = w.onDuty;
+          r.pastureStock = w.pastureStock;
+          if (!w.hadStock) r.roles = r.roles.filter((x) => x !== ROLE.LIVESTOCK);
+          else if (!r.roles.includes(ROLE.LIVESTOCK)) r.roles.push(ROLE.LIVESTOCK);
+          syncKeys(mn, true);
+        }
+        const k = was ? was.kind : "";
+        saveLedger();
+        audit(mn, "SHIFT_OFF", k + " " + String(m.why || "").slice(0, 20));
+        enqueue(makeMsg("deedShiftOk", { on: false, kind: k, said: "Shift's done, " + plainName(mn) + ". You're yourself again: " + roleString(mn) + "." }, mn));
+        return;
+      }
+      const kind = SHIFT_KINDS[m.kind] ? String(m.kind) : "", until = Number(m.until) || 0;
+      if (!kind) return;
+      const staff = isStaff(mn) || r.roles.includes(ROLE.FARMHAND);
+      if (!was && !r.shiftWas && (kind === "stock" || kind === "hand") && staff) {
+        r.shiftWas = { onDuty: r.onDuty, pastureStock: r.pastureStock, hadStock: r.roles.includes(ROLE.LIVESTOCK) };
+        if (kind === "stock") {
+          if (r.onDuty !== false) r.pastureStock = !r.roles.includes(ROLE.LIVESTOCK);
+          r.onDuty = false;
+          if (!r.roles.includes(ROLE.LIVESTOCK)) r.roles.push(ROLE.LIVESTOCK);
+        } else {
+          r.onDuty = true;
+          if (r.pastureStock === true) r.roles = r.roles.filter((x) => x !== ROLE.LIVESTOCK);
+          r.pastureStock = false;
+        }
+        syncKeys(mn, true);
+      }
+      S.set(mn, { kind, since: was ? was.since : Date.now(), until: until || (was ? was.until : 0), name: String(m.name || (was ? was.name : "") || "").slice(0, 40) });
+      saveLedger();
+      if (!was) audit(mn, "SHIFT_ON", kind);
+      const said = kind === "stock" ? staff ? "On shift as livestock, " + plainName(mn) + ". Keys are put away till it's done. Moo." : "On shift as livestock, " + plainName(mn) + ". Mind the trough." : kind === "hand" ? staff ? "On shift as a farmhand, " + plainName(mn) + ". Keys out: " + keyString(mn) + "." : "On shift as a farmhand, " + plainName(mn) + "? You're not staff, sugar, so I'll just keep you on the board." : "On shift as a drone, " + plainName(mn) + ". Your drone card has the rest.";
+      if (!was) enqueue(makeMsg("deedShiftOk", { on: true, kind, said }, mn));
+    }
+    function shiftsText() {
+      const S = shiftsNow();
+      if (!S.size) return "Nobody's on a Deed shift just now.";
+      return "\u{1F570}\uFE0F ON SHIFT\n" + [...S.entries()].map(([mn, s]) => "\u2022 " + plainName(mn) + " (" + mn + "): " + SHIFT_KINDS[s.kind] + (s.name ? " \xB7 " + s.name : "") + (s.until ? ", till " + new Date(s.until).toUTCString().slice(17, 22) + " server time" : "")).join("\n");
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __deedShift: (mn, m) => deedShiftFrom(mn, m), __shiftsText: () => shiftsText() });
     const OUTFIT_MAX_CHARS = 6e4;
     function outfitsLedger() {
       L2.outfits = L2.outfits || {};
@@ -36124,6 +36183,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if (m.type === "deedHello") {
         onDeedHello(mn, m);
+        return true;
+      }
+      if (m.type === "deedShift") {
+        deedShiftFrom(mn, m);
         return true;
       }
       if (/^deed(Answer|Ended|Gone|OutAsk|Plea)$/.test(m.type)) {
@@ -81318,7 +81381,8 @@ THE KEYS
 GOOD TO KNOW
   \u2022 Your keys follow your standing and update all by themselves.
   \u2022 Bronze is yours to keep, day or night. Curfew never takes it.
-  \u2022 Staff: ?pasture turns you out to graze (bronze only) till ?onduty.`,
+  \u2022 Staff: ?pasture turns you out to graze (bronze only) till ?onduty.
+  \u2022 Shifts set in The Farmhand's Deed do it for you, and put you back after. ?shifts shows who's on shift.`,
       herds: `\u{1F404} HERDS \u{1F404}
 
 COMMANDS
@@ -85175,6 +85239,14 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           audit(sender, "PASTURE", rest);
           syncKeys(sender, true);
           R("Turned out to pasture, " + plainName(sender) + "! Go on and graze, sweetie.\n\nStanding: " + roleString(sender) + "\nKeys:     " + keyString(sender) + (wasForced ? "\n\n\u{1F513} You're off call while you're grazin'." : "") + (isMandated(sender) ? "\n\n\u26A0\uFE0F You're mandated, sugar, so you're still summonable. That's the deal." : "") + "\n\nSilver and gold are put away till you say ?onduty. Enjoy the grass! \u{1F33E}");
+          break;
+        }
+        case "shifts": {
+          if (!isStaff(sender) && !isProprietor(sender)) {
+            R("That's the office board, sugar: staff only.");
+            break;
+          }
+          R(shiftsText());
           break;
         }
         case "onduty": {

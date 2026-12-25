@@ -2,6 +2,11 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.19", what: [
+    "Shifts (/deed shifts, and /deed shift to clock in or out): time you belong to the farm as livestock, a farmhand, or a drone. On set days and hours (it clocks in by itself while you're on), for a set length, or so many hours a week. The farm girl switches your farm role for it and back after, and her office board shows who's on shift. Time only counts while you're on; pauses for real life; leavin' early while on breaks \u201cKeep your shifts\u201d if it's on you, unless a keyholder lets you off; the safeword ends it and breaks nothin'. Every tile on the menu is open now.",
+    "Fixed: somebody's page said they didn't run the Deed when they did, so you couldn't offer them a Deed, and a signed Deed's updates didn't reach them. The Deed loads a moment after you land in your room, so nobody had said hi. Now it says hi when it loads, asks them straight out when you open their page (\u201cAskin' their Deed\u2026\u201d), and asks anybody it hasn't heard from. \u201cHere without the Deed\u201d is only noted after their Deed's been asked and hasn't answered.",
+    "Fixed: back from somebody's page takes you back to their profile, not to your own Deed.",
+  ] },
   { v: "0.18", what: [
     "The Brand (/deed brand): hardcore's own ceremony, with three people. A keyholder of yours while you're in hardcore (or the farm) offers their brand, its words and any gear it welds on; you take it and ask somebody in the room to witness; they say so and it's sealed, on your Deed and theirs, and the room's told. Welded gear comes back if it's taken off. It's yours till the brander or the farm takes it off; your limits hold, and outside hardcore your safeword lifts it. Anybody can see whose brand you bear (on their page in the Deed).",
   ] },

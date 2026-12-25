@@ -27,7 +27,7 @@ import { now } from "./clock";
 import { add } from "./ledger";
 import { note, oneLine } from "./text";
 import { sendTo, beep, type Msg } from "./wire";
-import { runsDeed, sweepPeers, hereSince } from "./peers";
+import { runsDeed, sweepPeers, hereSince, ping, askedAt } from "./peers";
 import { rankOf } from "./ladder";
 import { may } from "./perms";
 import { hardOn, keyholders, isKey, lock, addKey, unlock, wards } from "./ring";
@@ -214,7 +214,7 @@ export function offer(id: string, to: number): string {
   const c = wrote()[id];
   if (!c || c.st !== "draft") return "That's not a draft of yours.";
   if (!isMember(to) || to === me()) return "Offer it to somebody else.";
-  if (!runsDeed(to)) return "They need to be in the room, with the Deed.";
+  if (!runsDeed(to)) { if (here(to)) { ping(to, true); return "Checkin' their Deed's there: try again in a few seconds."; } return "They need to be in the room, with the Deed."; }
   if (!c.clauses.length) return "A Deed needs a clause or two first.";
   c.signer = to; c.st = "offered"; c.at = now();
   if (!sendTo(to, "deedOffer", { c: terms(c) })) { c.st = "draft"; return "It didn't send: try again in a moment."; }
@@ -355,6 +355,8 @@ function missing(): void {
   for (const mn of watch) {
     const s = hereSince(mn);
     if (!s || runsDeed(mn) || t - s < 3 * 60000 || Date.now() - (missed[mn] || 0) < 6 * 3600000) continue;
+    // (asked straight out first, a minute to answer: only then is it noted)
+    if (!askedAt(mn) || Date.now() - askedAt(mn) < 60000) { if (!askedAt(mn)) ping(mn, true); continue; }
     missed[mn] = Date.now();
     const bound = dealsWrote().filter((c) => c.signer === mn && c.st === "signed").map((c) => "\u201c" + c.title + "\u201d");
     add(mn, "deed", nameOf(mn) + " was here without the Deed runnin'" + (bound.length ? " (bound by " + bound.join(", ") + ")" : " (in hardcore, with your key)"), true);

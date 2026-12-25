@@ -14,6 +14,7 @@ import { safeword } from "./safeword";
 import { openWindow, closeWindow, whenClosed } from "./ui/window";
 import { type Screen } from "./ui/nav";
 import { inDays } from "./ui/fmt";
+import { onShift, clockIn, clockOut, pause, plans } from "./shifts";
 
 const SCREENS: Record<string, Screen> = {
   keys: { id: "keys", title: "Key ring" }, key: { id: "keys", title: "Key ring" }, hardcore: { id: "keys", title: "Key ring" },
@@ -26,6 +27,7 @@ const SCREENS: Record<string, Screen> = {
   rooms: { id: "rooms", title: "Rooms" }, room: { id: "rooms", title: "Rooms" },
   orders: { id: "orders", title: "Orders" }, order: { id: "orders", title: "Orders" },
   brand: { id: "brand", title: "Brand" }, witness: { id: "brand", title: "Brand" },
+  shifts: { id: "shifts", title: "Shifts" },
   ties: { id: "ties", title: "Ties" }, perms: { id: "ties", title: "Ties" }, permissions: { id: "ties", title: "Ties" }, roles: { id: "ties", title: "Ties" },
 };
 export function open(what?: string): void {
@@ -38,10 +40,22 @@ export function initCommand(): void {
   try {
     W.CommandCombine([{
       Tag: "deed",
-      Description: "[keys | ledger | tally | orders | brand | ties | rules | punish | deeds | rooms | settings | status | safeword]: open The Farmhand's Deed",
+      Description: "[keys | ledger | tally | orders | brand | shifts | shift | ties | rules | punish | deeds | rooms | settings | status | safeword]: open The Farmhand's Deed",
       Action: (args: string) => {
         const a = String(args || "").trim().toLowerCase();
         if (a === "safeword") { safeword("deed"); return; }
+        // /deed shift (in, or out if you're on one), /deed shift pause
+        if (a === "shift" || a === "shift in" || a === "shift out" || a === "shift pause") {
+          const n = onShift();
+          if (a === "shift pause") { const w = pause(); if (w) note("🕰️ " + w); return; }
+          if (n || a === "shift out") { const w = clockOut(); if (w) note("🕰️ " + w); return; }
+          const list = plans();
+          if (!list.length) { open("shifts"); return; }
+          const why: string[] = [];
+          for (const p of list) { const w = clockIn(p.id, "command"); if (!w) return; why.push(w); }
+          note("🕰️ " + why[0]);
+          return;
+        }
         if (a === "status") {
           note(hardOn() ? "🔒 Hardcore's on: it " + (dueAt() ? "lets go " + inDays(dueAt()) : "holds") + ". Your keyholders: " + keyholders().map((k) => "#" + k).join(", ") + "."
             : "Normal mode. Your keyholders: " + (keyholders().map((k) => "#" + k).join(", ") || "none yet") + ". /deed opens the Deed.");
@@ -70,7 +84,7 @@ export function initProfile(mod: Mod): void {
           const tip = mine ? "The Farmhand's Deed" : runsDeed(mn) ? "The Farmhand's Deed (they run v" + deedVer(mn) + ")" : "The Farmhand's Deed: what holds them";
           list.push(W.InformationSheetMenuButton("farmhand-deed-button", () => {
             try { if (typeof W.InformationSheetExit === "function") W.InformationSheetExit(); } catch (e) { /* fine */ }
-            openWindow(mine ? undefined : { id: "theirs", title: "#" + mn, arg: mn });
+            openWindow(mine ? undefined : { id: "theirs", title: "#" + mn, arg: mn }, mine ? 0 : mn);
           }, ICON, tip));
         }
       } catch (e) { console.warn("[Deed] the profile button:", e); }

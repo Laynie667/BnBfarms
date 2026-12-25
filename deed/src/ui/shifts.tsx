@@ -1,0 +1,109 @@
+/* WHAT'S IN THIS FILE (ui/shifts.tsx)
+   SHIFTS: the one you're on (time worked, pause, clock out), your shifts (clock in, change, take off), and a new one.
+   And the card on somebody else's page: let them off their shift (a keyholder, their owner, or the farm).
+*/
+import { useState } from "preact/hooks";
+import { me, here } from "../game";
+import { now } from "../clock";
+import { may } from "../perms";
+import { wards } from "../ring";
+import { span } from "../tally";
+import { plans, onShift, setPlan, dropPlan, clockIn, clockOut, pause, planWords, farmSaid, letOff, KIND_WORD, DAY_WORDS, MAX_PLANS } from "../shifts";
+import { draw } from "./nav";
+
+const toMin = (s: string): number => { const m = /^(\d{1,2}):(\d{2})$/.exec(s.trim()); return m ? Math.min(1440, Number(m[1]) * 60 + Number(m[2])) : -1; };
+const hm = (m: number): string => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const DRONES = ["labour", "pony", "kennel", "sex", "breeding", "milking", "nugget"];
+
+export function ShiftsScreen() {
+  const n = onShift(), list = plans(), mine = may(me(), "shifts"), F = farmSaid();
+  const [said, setSaid] = useState(""), [sure, setSure] = useState(false);
+  const [kind, setKind] = useState("stock"), [dkind, setDkind] = useState("labour"), [mode, setMode] = useState("days"), [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
+  const [from, setFrom] = useState("09:00"), [to, setTo] = useState("10:00"), [mins, setMins] = useState(60), [hours, setHours] = useState(5), [name, setName] = useState("");
+  const [auto, setAuto] = useState(true), [pauses, setPauses] = useState(3), [early, setEarly] = useState(true);
+  const left = n ? (n.mode === "days" ? Math.max(0, n.until - now()) : Math.max(0, n.need - n.worked)) : 0;
+  const add = (): void => {
+    const w = setPlan(me(), "", { kind, dkind, name, mode, days, from: toMin(from), to: toMin(to), mins, hours, auto, pauses, early });
+    setSaid(w || "Set."); draw();
+  };
+  return (
+    <div>
+      <div class="card">
+        <p>A shift is time you belong to the farm as somethin': livestock, a farmhand, or a drone. On set days and hours (it clocks in by itself while you're on), for a set length, or so many hours a week. The farm girl switches your farm role for it and back after.</p>
+        <p class="muted">Time only counts while you're on: bein' offline is never an offence. A pause is 15 minutes. Leavin' early while you're on (clockin' out, or leavin' the farm) breaks "Keep your shifts" if it's on you, unless a keyholder lets you off; the safeword ends a shift and breaks nothin'. /deed shift clocks you in or out.</p>
+      </div>
+      {n && (
+        <div class="card">
+          <h2>🕰️ On shift: {KIND_WORD[n.kind]}{n.name ? ", " + n.name : ""}</h2>
+          <p>{span(n.worked)} worked{left ? ", " + span(left) + " to go" : ""}.{n.paused ? " Paused till " + hm(new Date(n.paused).getHours() * 60 + new Date(n.paused).getMinutes()) + "." : ""} Pauses left: {n.pausesLeft}.</p>
+          {F && F.said && <p class="muted">The farm girl: {F.said}</p>}
+          <div class="row">
+            <button class="btn" disabled={!n.paused && n.pausesLeft <= 0} onClick={() => { setSaid(pause()); draw(); }}>{n.paused ? "I'm back" : "Pause 15 minutes"}</button>
+            {sure ? <button class="btn bad" onClick={() => { setSaid(clockOut()); setSure(false); }}>{left && n.mode !== "week" ? "Yes, leave early" : "Yes, clock out"}</button>
+              : <button class="btn" onClick={() => setSure(true)}>Clock out…</button>}
+          </div>
+        </div>
+      )}
+      <div class="card">
+        <h2>Your shifts</h2>
+        {list.length ? (
+          <ul class="list">
+            {list.map((p) => (
+              <li>
+                <span class="grow"><b>{p.name || KIND_WORD[p.kind]}</b> <span class="muted">· {planWords(p)}{p.mode === "days" && p.auto ? " · clocks in by itself" : ""}{p.early && p.mode !== "week" ? " · leavin' early breaks it" : ""} · {p.pauses} pauses</span></span>
+                {!n && <button class="btn acc" onClick={() => { setSaid(clockIn(p.id, "button")); draw(); }}>Clock in</button>}
+                {mine && <button class="btn" disabled={!!n && n.id === p.id} onClick={() => setSaid(dropPlan(me(), p.id) || "Taken off.")}>Take off</button>}
+              </li>
+            ))}
+          </ul>
+        ) : <p class="muted">No shifts yet.</p>}
+        {said && <div class="say">{said}</div>}
+      </div>
+      {mine && list.length < MAX_PLANS && (
+        <div class="card">
+          <h2>A new shift</h2>
+          <div class="row">
+            <label>As <select aria-label="As" value={kind} onChange={(e) => setKind((e.currentTarget as HTMLSelectElement).value)}>
+              <option value="stock">livestock</option><option value="hand">a farmhand</option><option value="drone">a drone</option></select></label>
+            {kind === "drone" && <select aria-label="Drone kind" value={dkind} onChange={(e) => setDkind((e.currentTarget as HTMLSelectElement).value)}>{DRONES.map((d) => <option value={d}>{d}</option>)}</select>}
+            <input type="text" maxLength={40} placeholder="Its name (optional)" value={name} onInput={(e) => setName((e.currentTarget as HTMLInputElement).value)} />
+          </div>
+          <div class="row">
+            <label>When <select aria-label="When" value={mode} onChange={(e) => setMode((e.currentTarget as HTMLSelectElement).value)}>
+              <option value="days">set days and hours</option><option value="len">a set length</option><option value="week">hours a week</option></select></label>
+          </div>
+          {mode === "days" && (
+            <div class="row">
+              {DAY_WORDS.map((d, i) => <label><input type="checkbox" checked={days.includes(i)} onChange={(e) => setDays((e.currentTarget as HTMLInputElement).checked ? [...days, i] : days.filter((x) => x !== i))} /> {d}</label>)}
+              <input type="text" aria-label="From" size={5} value={from} onInput={(e) => setFrom((e.currentTarget as HTMLInputElement).value)} /> to
+              <input type="text" aria-label="To" size={5} value={to} onInput={(e) => setTo((e.currentTarget as HTMLInputElement).value)} />
+              <label><input type="checkbox" checked={auto} onChange={(e) => setAuto((e.currentTarget as HTMLInputElement).checked)} /> clocks in by itself</label>
+            </div>
+          )}
+          {mode === "len" && <div class="row"><input type="number" aria-label="Minutes" min={15} max={720} value={mins} onInput={(e) => setMins(Number((e.currentTarget as HTMLInputElement).value))} /> minutes from clockin' in</div>}
+          {mode === "week" && <div class="row"><input type="number" aria-label="Hours a week" min={1} max={60} value={hours} onInput={(e) => setHours(Number((e.currentTarget as HTMLInputElement).value))} /> hours a week</div>}
+          <div class="row">
+            <label>Pauses <input type="number" min={0} max={5} value={pauses} onInput={(e) => setPauses(Number((e.currentTarget as HTMLInputElement).value))} /></label>
+            {mode !== "week" && <label><input type="checkbox" checked={early} onChange={(e) => setEarly((e.currentTarget as HTMLInputElement).checked)} /> leavin' early breaks it</label>}
+            <button class="btn acc" onClick={add}>Set it</button>
+          </div>
+        </div>
+      )}
+      {!mine && <div class="card"><p class="muted">Your shifts aren't yours to change just now (your Ties: "Set your shifts").</p></div>}
+    </div>
+  );
+}
+
+// on somebody else's page: let them off (a keyholder of theirs; their own Deed decides)
+export function LetOff(props: { mn: number; ver: string }) {
+  const [done, setDone] = useState(false);
+  if (!wards()[props.mn] || !props.ver) return null;
+  return (
+    <div class="card">
+      <h2>🕰️ Their shift</h2>
+      <p class="muted">If they're on a shift, you can let them off it: it ends, and nothin' breaks.</p>
+      <button class="btn" disabled={!here(props.mn)} onClick={() => { letOff(props.mn); setDone(true); }}>Let them off their shift</button>
+      {done && <div class="say">Sent: if they're on one, it's over.</div>}
+    </div>
+  );
+}

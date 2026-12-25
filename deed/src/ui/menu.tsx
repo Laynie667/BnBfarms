@@ -14,7 +14,7 @@ export const TILES: Tile[] = [
   { icon: "📏", name: "Rule book", small: "Speech, senses, body, gear, farm", screen: "rules" },
   { icon: "⛓️", name: "Punishments & curses", small: "What's running, what's owed", screen: "punish",
     what: "What happens when a clause is broken: a curse (gear that comes back if it's taken off), a rule forced on, a dose, or a farm punishment. What's runnin' now, and what's owed." },
-  { icon: "🕰️", name: "Shifts", small: "Stock, farmhand and drone time",
+  { icon: "🕰️", name: "Shifts", small: "Stock, farmhand and drone time", screen: "shifts",
     what: "Time on the farm as somethin': livestock, farmhand, drone, or a swap between staff and stock. Only while you're on: bein' offline is never an offence." },
   { icon: "🔑", name: "Key ring", small: "Who holds you, hardcore", screen: "keys" },
   { icon: "🐮", name: "Orders", small: "Whispered orders, who may give them", screen: "orders",

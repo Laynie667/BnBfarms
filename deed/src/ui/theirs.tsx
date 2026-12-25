@@ -3,7 +3,7 @@
    to them, who they belong to and who may do what (if they let you see it), with what you may change, and their
    Ledger if they've let you read it. Their own Deed decides everything: this only asks.
 */
-import { useState } from "preact/hooks";
+import { useState, useEffect } from "preact/hooks";
 import { nameOf, here, who } from "../game";
 import { MAX_MISTRESSES } from "../config";
 import { type Rank } from "../ranks";
@@ -18,11 +18,12 @@ import { askDeeds, dealsWrote, live, mins } from "../deeds";
 import { askFarmContracts, releaseFarmContract, farmContracts } from "../farm";
 import { BOT } from "../config";
 import { now } from "../clock";
-import { deedVer } from "../peers";
+import { deedVer, ping } from "../peers";
 import { LedgerList } from "./ledger";
 import { TallyView } from "./tally";
 import { GiveOrders } from "./orders";
 import { TheirBrand } from "./brand";
+import { LetOff } from "./shifts";
 import { SayRow } from "./ties";
 import { inDays, ago } from "./fmt";
 import { go } from "./nav";
@@ -126,12 +127,16 @@ function FarmHolds(props: { mn: number }) {
 
 export function TheirsScreen(props: { mn: number }) {
   const mn = props.mn, w = wards()[mn], L = theirLedger(mn), [asked, setAsked] = useState(false);
-  const ver = deedVer(mn), name = nameOf(mn, w ? w.name : "");
+  const ver = deedVer(mn), name = nameOf(mn, w ? w.name : ""), [checking, setChecking] = useState(false);
+  // not heard from them yet: ask their Deed straight out, and give it a few seconds
+  const check = (): void => { if (here(mn) && ping(mn, true)) { setChecking(true); setTimeout(() => setChecking(false), 5000); } };
+  useEffect(() => { if (!deedVer(mn)) check(); }, [mn]);
   return (
     <div>
       <div class="card">
         <h2>{name} <span class="muted">#{mn}</span></h2>
-        <p class="muted">{here(mn) ? (ver ? "Runs the Deed v" + ver + "." : "Doesn't seem to run the Deed.") : "Not in your room just now."}</p>
+        <p class="muted">{here(mn) ? (ver ? "Runs the Deed v" + ver + "." : checking ? "Askin' their Deed…" : "Their Deed didn't answer: they may not run it (or it's still loadin').") : "Not in your room just now."}
+          {here(mn) && !ver && !checking && <span> <button class="btn" onClick={check}>Ask again</button></span>}</p>
         {w && <p>You hold a key to them. {w.until ? "Their hardcore ends " + inDays(w.until) + "." : "Their hardcore lets go " + inDays(w.due) + " without a check-in."} Last seen {ago(w.seen)}.</p>}
         {w && <button class="btn" onClick={() => go({ id: "keys", title: "Key ring" })}>Their key, on your Key ring</button>}
       </div>
@@ -140,6 +145,7 @@ export function TheirsScreen(props: { mn: number }) {
       <TheirSays mn={mn} />
       <GiveOrders mn={mn} ver={ver || ""} />
       <TheirBrand mn={mn} ver={ver || ""} holder={!!w} />
+      <LetOff mn={mn} ver={ver || ""} />
       <div class="card">
         <h2>📏 Their Rule book</h2>
         <p class="muted">Their rules, and who may set them, are their Deed's to say.</p>

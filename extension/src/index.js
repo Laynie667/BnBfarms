@@ -49,7 +49,7 @@ import { cbApply } from "./cbmode.js";   // colour-blind mode for the trance scr
 import { initHide } from "./hidehyp.js";   // the trance and visor step aside off the room screen (Nov 26, Sera's suggestion)
 import { startUpdates, nudgeLine } from "./update.js";   // "a newer one's out", read off GitHub every few hours (Dec 2)
 import { setupText } from "./setup.js";   // the setup check, for a proprietor who asks (Dec 2)
-import { initDrone, onDroneMsg, droneHides, droneHello, droneSafe, droneNow } from "./drone.js";   // drone duty (Dec 8)
+import { initDrone, onDroneMsg, droneHides, droneHello, droneSafe, droneNow, droneOn, droneOff } from "./drone.js";   // drone duty (Dec 8)
 import { initNuggetCut, onNugMsg } from "./nuggetcut.js";   // a nugget drone drawn without limbs, on every screen (Dec 8)
 import { initAddonLoad } from "./addonload.js";   // other people's add-ons in one click: BC+ since FUSAM dropped it (Dec 23)
 import { initPlainText } from "./plaintext.js";   // BC+'s messages read as plain text before BC+ sees them (Dec 24)
@@ -864,6 +864,10 @@ function start() {
   // your Dispensary in hardcore: the frozen switches for your keyholders' editor, and their word on them (hardlock.js)
   window.FarmhandCompanion = Object.freeze({
     version: VERSION,
+    // drone duty for a shift set in The Farmhand's Deed (Dec 25): the drone card runs it as ever
+    droneShift: (kind, hours) => { try { return droneOn(String(kind || "labour"), false, Math.max(0.25, Math.min(24, Number(hours) || 1))); } catch (e) { return { ok: false, why: "the drone card isn't ready" }; } },
+    droneShiftEnd: () => { try { return droneNow() ? droneOff() : { ok: true }; } catch (e) { return { ok: false, why: "the drone card isn't ready" }; } },
+    droneOnShift: () => { try { return !!droneNow(); } catch (e) { return false; } },
     hardPrefs: () => hardPrefsOf(st.panel.prefs),
     setHardPrefs: (want) => {
       const p = st.panel.prefs;

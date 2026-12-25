@@ -51,6 +51,7 @@ export interface GameWindow extends Window {
   InformationSheetSelection?: Char | null;
   InformationSheetMenuButton?: (id: string, onClick: () => void, image: string, tooltip: string) => HTMLElement;
   InformationSheetExit?: () => void;
+  InformationSheetLoadCharacter?: (C: unknown) => void;
   ChatRoomData?: any;
   PoseCanChangeUnaided?: (C: unknown, pose: string) => boolean;
   PoseSetActive?: (C: unknown, pose: string, force?: boolean) => void;

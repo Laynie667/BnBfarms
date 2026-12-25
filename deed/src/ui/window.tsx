@@ -7,7 +7,7 @@ import { render } from "preact";
 import { W } from "../game";
 import { st, save } from "../store";
 import { CSS } from "./theme";
-import { ui, setRedraw, back, current, MENU, type Screen } from "./nav";
+import { ui, setRedraw, back, backToProfile, current, MENU, type Screen } from "./nav";
 import { MenuScreen } from "./menu";
 import { KeysScreen } from "./keys";
 import { LedgerScreen } from "./ledger";
@@ -23,6 +23,7 @@ import { TallyScreen } from "./tally";
 import { RoomsScreen } from "./rooms";
 import { OrdersScreen } from "./orders";
 import { BrandScreen } from "./brand";
+import { ShiftsScreen } from "./shifts";
 
 let host: HTMLDivElement | null = null, mount: HTMLDivElement | null = null;
 let closed: () => void = () => {};
@@ -78,6 +79,7 @@ function Body(props: { s: Screen }) {
     case "rooms": return <RoomsScreen />;
     case "orders": return <OrdersScreen />;
     case "brand": return <BrandScreen />;
+    case "shifts": return <ShiftsScreen />;
     default: return <MenuScreen />;
   }
 }
@@ -88,7 +90,7 @@ function App() {
   return (
     <div class={cls} style={{ left: ui.x + "px", top: ui.y + "px", width: ui.w + "px", height: ui.h + "px" }} role="dialog" aria-label="The Farmhand's Deed">
       <div class="bar">
-        {deep && <button title="Back (Esc)" aria-label="Back" onClick={back}>←</button>}
+        {deep && <button title={backToProfile() ? "Back to their profile (Esc)" : "Back (Esc)"} aria-label="Back" onClick={back}>←</button>}
         <span class="brand" title="The Farmhand's Deed">{deep ? "🌾 Deed" : "🌾 The Farmhand's Deed"}</span>
         <span class="where">{cur.title}</span>
         <span class="grip" onPointerDown={drag}></span>
@@ -104,7 +106,7 @@ function App() {
 export function draw(): void { if (host && mount) render(<App />, mount); }
 export const windowOpen = (): boolean => !!host;
 
-export function openWindow(first?: Screen): void {
+export function openWindow(first?: Screen, from?: number): void {
   if (!host) {
     host = W.document.createElement("div");
     host.id = "farmhand-deed";
@@ -122,13 +124,18 @@ export function openWindow(first?: Screen): void {
     W.document.body.appendChild(host);
     place();
   }
-  ui.open = true; ui.min = false;
+  ui.open = true; ui.min = false; ui.from = from || 0;
   ui.stack = first && first.id !== "menu" ? [MENU, first] : [MENU];
   draw();
 }
 export function closeWindow(): void {
-  ui.open = false;
+  ui.open = false; ui.from = 0;
   if (host) { if (mount) render(null, mount); host.remove(); host = null; mount = null; }
   try { closed(); } catch (e) { /* fine */ }
 }
-setRedraw(draw, closeWindow);
+setRedraw(draw, closeWindow, (mn) => {
+  try {
+    const C = (W.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
+    if (C && typeof W.InformationSheetLoadCharacter === "function") W.InformationSheetLoadCharacter(C);
+  } catch (e) { /* fine: back in the room */ }
+});

@@ -1483,6 +1483,12 @@
         break;
       }
 
+      case "shifts": {
+        if (!isStaff(sender) && !isProprietor(sender)) { R("That's the office board, sugar: staff only."); break; }
+        R(shiftsText());
+        break;
+      }
+
       case "onduty": {
         const r = rec(sender,true);
         if (r.pastureLock){

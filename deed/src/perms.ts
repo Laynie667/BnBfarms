@@ -48,6 +48,8 @@ export const PERMS: Perm[] = [
     def: { min: "owner", self: true }, floor: "self", hasSelf: true },
   { id: "orders", group: "Orders", label: "Say who may give which order", about: "Your Orders page: who may whisper you which order. Nobody sets one higher than their own place.",
     def: { min: "owner", self: true }, floor: "self", hasSelf: true },
+  { id: "shifts", group: "Shifts", label: "Set your shifts", about: "Your Shifts page: when you're on shift for the farm, as what, and its pauses.",
+    def: { min: "owner", self: true }, floor: "self", hasSelf: true },
   { id: "roles", group: "Your Deed", label: "Change your keyholders and mistresses", about: "Add somebody or take them off, at their own place or below it. Keyholders stay as they are while you're in hardcore.",
     def: { min: "owner", self: true }, floor: "self", hasSelf: true },
 ];

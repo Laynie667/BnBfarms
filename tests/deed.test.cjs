@@ -205,7 +205,7 @@ function page(o) {
   R.querySelector("main").dispatchEvent(new p.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
   ok(R.querySelectorAll(".tile").length === 12 && docKeys === 0, "Esc goes back, and the game doesn't get the key");
   p.click("Shifts");
-  ok(/Comin' later/.test(p.text()), "a tile not built yet says what it'll be");
+  ok(/Your shifts/.test(p.text()) && !/Comin' later/.test(p.text()), "every tile's built now: Shifts opens its own page");
   R.querySelector("main").dispatchEvent(new p.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
   p.click("Ledger");
   ok(/read your Ledger/.test(p.text()) && /Who can read it/.test(p.text()), "the Ledger, and who can read it");

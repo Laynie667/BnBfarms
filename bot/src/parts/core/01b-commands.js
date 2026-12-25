@@ -83,6 +83,7 @@
   addCommand("revoke",                    { topic: "office", staff: true });
   addCommand("pasture",                   { topic: "office", staff: true });
   addCommand("onduty",                    { topic: "office", staff: true });
+  addCommand("shifts",                    { topic: "office", staff: true });
   addCommand("cover",                     { topic: "office", staff: true, private: true });
   addCommand("staffadd",                  { topic: "office", staff: true });
   addCommand("staffremove",               { topic: "office", staff: true });

@@ -8,6 +8,7 @@ import { me, nameOf, here } from "../game";
 import { st } from "../store";
 import { CHECK_DAYS, MAX_DAYS, MAX_KEYS } from "../config";
 import { rankOf, RANK_WORDS, ownerOf } from "../ladder";
+import { say as sayOf } from "../perms";
 import { hardOn, keyholders, dueAt, addKey, removeKey, lock, askOut, wards, keyDo, type KeyWhy } from "../ring";
 import { when, inDays, ago } from "./fmt";
 import { go, draw } from "./nav";
@@ -15,13 +16,15 @@ import { go, draw } from "./nav";
 const WHY: Record<KeyWhy, string> = {
   number: "That isn't a member number.", self: "You can't hold your own key.", already: "They already hold your key.",
   full: "That's " + MAX_KEYS + " keyholders: take one off first.", locked: "Not while you're locked in: who holds your key is locked in with you.", none: "They aren't one of yours.",
+  yours: "You've given that say away: somebody with the say gives it back, or your safeword does.", nosay: "You don't have the say for that.",
+  above: "Nobody can put somebody higher than their own place.", bad: "There's no such place.",
 };
 const DAY_CHOICES = Array.from({ length: MAX_DAYS + 1 }, (_, i) => i);
 const dayWord = (n: number): string => (n ? n + " day" + (n === 1 ? "" : "s") : "No end date");
 
 function Keyholders() {
   const [num, setNum] = useState(""), [say, setSay] = useState(""), [bad, setBad] = useState(false);
-  const keys = keyholders(), locked = hardOn(), added = st().keys;
+  const keys = keyholders(), locked = hardOn(), added = st().keys, mine = sayOf("roles").self;
   const why = (mn: number): string => (mn === ownerOf() ? "your owner" : rankOf(mn) === "farm" ? "the farm's proprietor" : "added by you");
   const doAdd = (): void => {
     const r = addKey(num.trim());
@@ -37,12 +40,13 @@ function Keyholders() {
             <li>
               <span class="grow"><b>{nameOf(mn)}</b> <span class="muted">#{mn}</span></span>
               <span class="chip acc">{why(mn)}</span>
-              {added.includes(mn) && !locked && <button class="btn" onClick={() => { removeKey(mn); setSay(""); }}>Take off</button>}
+              {added.includes(mn) && !locked && mine && <button class="btn" onClick={() => { removeKey(mn); setSay(""); }}>Take off</button>}
             </li>
           ))}
         </ul>
       ) : <p class="muted">Nobody holds a key to you yet. Your owner always does; the farm's proprietors do if you're farm stock; or add somebody by member number.</p>}
-      {!locked && (
+      {!locked && !mine && <p class="muted">You've given away your say over who holds your key: somebody with the say changes it (Ties), or your safeword gives it back.</p>}
+      {!locked && mine && (
         <div class="row">
           <input aria-label="Member number" inputMode="numeric" placeholder="Member number" value={num} size={12}
             onInput={(e) => setNum((e.currentTarget as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === "Enter") doAdd(); }} />

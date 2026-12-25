@@ -188,10 +188,10 @@ function page(o) {
   ok(p.to(FRIEND, "deedLedgerNo").length === 1 && !p.to(FRIEND, "deedLedger").length, "a friend can't, out of the box (keyholders only)");
   p.hid(LAYNIE, "deedLedgerAsk", {});
   ok(p.to(LAYNIE, "deedLedger").length === 1, "the farm's proprietors can, for farm stock");
-  D.st().readers = "all";
+  D.setSay(ME, "ledger", "public");
   p.hid(STRANGER, "deedLedgerAsk", {}); p.hid(BLACK, "deedLedgerAsk", {});
   ok(p.to(STRANGER, "deedLedger").length === 1 && p.to(BLACK, "deedLedgerNo").length === 1, "anyone, if you say so; your blacklist never");
-  D.st().readers = "keys";
+  D.setSay(ME, "ledger", "key");
 
   // ---- the window
   p.sent.length = 0;

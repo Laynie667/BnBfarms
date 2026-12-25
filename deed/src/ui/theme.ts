@@ -68,6 +68,9 @@ label.tick input{min-height:0;margin-top:3px}
 .ledger .when{color:var(--m);font-size:12px;width:118px;flex:none}
 .ledger .what{flex:1;min-width:160px}
 a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
+.saycol{width:15.5em;max-width:100%}.saycol select{width:100%}
+.tag{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--l);border-radius:12px;padding:1px 3px 1px 9px;margin:2px 4px 2px 0}
+.x{background:none;border:0;color:var(--m);cursor:pointer;font:inherit;font-size:12px;padding:2px 6px;border-radius:9px}.x:hover,.x:focus-visible{background:var(--h);color:var(--t)}
 .big{font-size:40px;line-height:1;margin-bottom:8px}
 @media (max-width:520px){main{padding:12px}.bar .where{display:none}.ledger .when{width:auto}.ledger .what{flex-basis:100%}}
 `;

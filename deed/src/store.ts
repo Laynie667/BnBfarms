@@ -4,14 +4,16 @@
    What comes back is checked piece by piece: only what's expected, in range, cut to length.
 */
 import { W, me, isMember } from "./game";
-import { KEY, MAX_KEYS, LEDGER_MAX, DAY, CHECK_DAYS } from "./config";
+import { KEY, MAX_KEYS, MAX_MISTRESSES, MAX_STAFF, LEDGER_MAX, DAY, CHECK_DAYS } from "./config";
+import { isRank, type Rank } from "./ranks";
 import { clip, oneLine } from "./text";
 
 export interface Hard { on: boolean; since: number; until: number; checkAt: number; ended: number; }
 export interface Ward { name: string; until: number; due: number; seen: number; checked: number; asked: number; deed: boolean; }
-export type Kind = "hard" | "key" | "ask" | "safe" | "move" | "read" | "set";
+export type Kind = "hard" | "key" | "ask" | "safe" | "move" | "read" | "set" | "perm";
 export interface Entry { t: number; by: number; k: Kind; what: string; }
-export type Readers = "none" | "keys" | "lovers" | "white" | "friends" | "all";
+// one say-so (perms.ts): the lowest place on the ladder that has it, and whether you have it over yourself
+export interface Say { min: Rank; self: boolean; }
 export interface Store {
   v: 1;
   keys: number[];                 // keyholders you added by member number
@@ -20,17 +22,22 @@ export interface Store {
   hard: Hard;
   wards: Record<string, Ward>;    // people whose key you hold
   ledger: Entry[];
-  readers: Readers;               // who else may read your Ledger
+  perms: Record<string, Say>;     // who may do what (perms.ts; what isn't here is the default)
+  preset: string;                 // the preset last put on ("" when changed by hand since)
+  mistresses: number[];           // mistresses you (or somebody with the say) added by member number
+  staff: number[];                // the farm's staff, as the farm girl says (only counted while you're farm stock)
   themed: boolean;                // the window follows the Themed add-on's colours
   light: boolean;                 // the light version of the farm's colours
   moved: number;                  // when the Dispensary's keys and hardcore came over (0: not yet)
   win: { x: number; y: number; w: number; h: number } | null;
 }
-export const KINDS: readonly Kind[] = ["hard", "key", "ask", "safe", "move", "read", "set"];
-export const READERS: readonly Readers[] = ["none", "keys", "lovers", "white", "friends", "all"];
+export const KINDS: readonly Kind[] = ["hard", "key", "ask", "safe", "move", "read", "set", "perm"];
+// the Ledger's readers as Deed 0.1 kept them, for bringin' over
+const OLD_READERS: Record<string, Rank> = { none: "owner", keys: "key", lovers: "lover", white: "white", friends: "friend", all: "public" };
+const PERM_ID = /^[a-z][a-z0-9.]{0,30}$/;
 
 const fresh = (): Store => ({ v: 1, keys: [], stock: false, stockAt: 0, hard: { on: false, since: 0, until: 0, checkAt: 0, ended: 0 }, wards: {}, ledger: [],
-  readers: "keys", themed: false, light: false, moved: 0, win: null });
+  perms: {}, preset: "switch", mistresses: [], staff: [], themed: false, light: false, moved: 0, win: null });
 const num = (v: unknown, lo: number, hi: number, d: number): number => (typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const T = 4e12;   // no time in the Deed is later than this
@@ -59,7 +66,20 @@ export function clean(raw: unknown): Store {
     s.ledger = d.ledger.map(obj).filter((x): x is Record<string, unknown> => !!x).slice(-LEDGER_MAX).map((x) => ({
       t: num(x.t, 0, T, 0), by: Math.round(num(x.by, 0, 1e9, 0)), k: KINDS.includes(x.k as Kind) ? (x.k as Kind) : "set", what: clip(x.what, 200) }));
   }
-  if (READERS.includes(d.readers as Readers)) s.readers = d.readers as Readers;
+  const perms = obj(d.perms);
+  if (perms) {
+    for (const [k, v] of Object.entries(perms).slice(0, 200)) {
+      const x = obj(v);
+      if (PERM_ID.test(k) && x && isRank(x.min) && x.min !== "blocked") s.perms[k] = { min: x.min, self: x.self !== false };
+    }
+  } else if (typeof d.readers === "string" && OLD_READERS[d.readers]) {
+    const min = OLD_READERS[d.readers];   // (Deed 0.1's "who reads your Ledger")
+    if (min !== "key") { s.perms.ledger = { min, self: true }; s.preset = ""; }
+  }
+  if (typeof d.preset === "string" && /^[a-z]{0,12}$/.test(d.preset)) s.preset = d.preset;
+  const members = (v: unknown, max: number): number[] => (Array.isArray(v) ? [...new Set(v.filter(isMember))].filter((m) => m !== me()).slice(0, max) : []);
+  s.mistresses = members(d.mistresses, MAX_MISTRESSES);
+  s.staff = members(d.staff, MAX_STAFF);
   s.themed = d.themed === true;
   s.light = d.light === true;
   s.moved = num(d.moved, 0, T, 0);

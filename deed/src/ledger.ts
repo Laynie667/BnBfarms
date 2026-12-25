@@ -2,14 +2,14 @@
    THE LEDGER: everythin' your Deed does, kept. Hardcore on and off, end dates set, keyholders checkin' in, lettin' you
    out, you askin' out, your safeword, keyholders added or taken off, and who's read it. Every entry is counted on the
    server's clock. The last 400 are kept.
-   Readin' somebody else's: their Deed decides (ladder.ts canRead), and the read itself goes in their Ledger, so they
+   Readin' somebody else's: their Deed decides (perms.ts, "Read your Ledger"), and the read itself goes in their Ledger, so they
    always know who's looked. At most once an hour each.
 */
 import { st, save, changed, type Kind, type Entry } from "./store";
 import { now } from "./clock";
 import { clip, oneLine } from "./text";
 import { LEDGER_MAX } from "./config";
-import { canRead } from "./ladder";
+import { may } from "./perms";
 import { sendTo, type Msg } from "./wire";
 import { me, myName, isMember } from "./game";
 
@@ -33,7 +33,7 @@ const wasAsked = (mn: number): boolean => { const t = askedAt[mn]; if (!t || Dat
 const readAt: Record<number, number> = {};
 export function onLedgerMsg(m: Msg): boolean {
   if (m.type === "deedLedgerAsk") {
-    if (!canRead(m.from)) { sendTo(m.from, "deedLedgerNo", {}); return true; }
+    if (!may(m.from, "ledger")) { sendTo(m.from, "deedLedgerNo", {}); return true; }
     sendTo(m.from, "deedLedger", { name: myName(), list: entries().slice(-150) });
     if (m.from !== me() && now() - (readAt[m.from] || 0) > 3600000) { readAt[m.from] = now(); add(m.from, "read", "read your Ledger"); }
     return true;

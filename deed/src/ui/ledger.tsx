@@ -6,12 +6,13 @@ import { useState } from "preact/hooks";
 import { me, nameOf } from "../game";
 import { BOT } from "../config";
 import { entries } from "../ledger";
-import { READER_CHOICES } from "../ladder";
+import { UP_FROM } from "../ladder";
+import { say } from "../perms";
 import { st, type Entry, type Kind } from "../store";
 import { when } from "./fmt";
 import { go } from "./nav";
 
-export const KIND_WORDS: Record<Kind, string> = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings" };
+export const KIND_WORDS: Record<Kind, string> = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so" };
 const byWord = (mn: number, owner: number): string => (mn === owner ? (owner === me() ? "you" : "them") : mn === BOT ? "the farm" : mn ? nameOf(mn) : "the Deed");
 
 export function LedgerList(props: { list: Entry[]; owner: number }) {
@@ -42,13 +43,13 @@ export function LedgerList(props: { list: Entry[]; owner: number }) {
 }
 
 export function LedgerScreen() {
-  const r = READER_CHOICES.find((x) => x.id === st().readers) || READER_CHOICES[1];
+  const min = say("ledger").min;
   return (
     <div>
       <div class="card">
         <p>Everything your Deed does is written here: hardcore, your keyholders, askin' out, your safeword, and who's read it.</p>
-        <p class="muted">Who can read it: you, your owner{st().stock ? ", the farm and its proprietors" : ""}{r.id === "none" ? "" : ", and " + r.label.replace(/^\+ /, "")}.{" "}
-          <a href="#" onClick={(e) => { e.preventDefault(); go({ id: "settings", title: "Settings" }); }}>Change it</a></p>
+        <p class="muted">Who can read it: you, your owner{st().stock ? ", the farm and its proprietors" : ""}{min === "owner" || min === "farm" || min === "self" ? "" : "; " + UP_FROM[min].toLowerCase()}.{" "}
+          <a href="#" onClick={(e) => { e.preventDefault(); go({ id: "ties", title: "Ties" }); }}>Change it</a></p>
       </div>
       <div class="card"><LedgerList list={entries()} owner={me()} /></div>
     </div>

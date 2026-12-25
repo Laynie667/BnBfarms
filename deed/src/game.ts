@@ -60,4 +60,6 @@ export function nameOf(mn: number, fallback?: string): string {
   if (c) return String(c.Nickname || c.Name || "#" + mn).slice(0, 40);
   return fallback ? String(fallback).slice(0, 40) : "#" + mn;
 }
+// a name with its number, for lists and notes: "Daisy (705)", or "#705" when they aren't in the room
+export const who = (mn: number, fallback?: string): string => { const n = nameOf(mn, fallback); return n === "#" + mn ? n : n + " (" + mn + ")"; };
 export const isMember = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v > 0 && v < 1e9;

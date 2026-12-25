@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.125.0
+// @version      0.126.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8972,7 +8972,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.125.0";
+  var VERSION = "0.126.0";
   var COMPANION_VERSION = "0.117.0";
 
   // bot-parts:farmhand-bot-parts
@@ -34841,7 +34841,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           audit(mn, "DISPHARD", m.hard === true ? "on (Deed)" : "off (Deed)");
         }
       }
-      enqueue(makeMsg("deedWelcome", { stock: !!(r && Array.isArray(r.roles) && r.roles.length) }, mn));
+      const stock = !!(r && Array.isArray(r.roles) && r.roles.length);
+      const staff = stock ? dispFarmList().filter((x) => x !== CFG.BOT_MEMBER && !(CFG.PROPRIETORS || []).includes(x) && x !== mn).slice(0, 150) : [];
+      enqueue(makeMsg("deedWelcome", { stock, staff }, mn));
     }
     const dispWhy = (why) => why === "ladder" ? "their Dispensary doesn't take doses from the farm" : "they've switched it off in their Dispensary";
     function dispCall(mn, dose, o) {

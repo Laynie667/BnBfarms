@@ -1,12 +1,15 @@
 /* WHAT'S IN THIS FILE (safeword.ts)
    THE SAFEWORD. The game's own safeword (revert or release) always frees your body: the Deed never stands in its way.
-   Outside hardcore, it's written in your Ledger. In hardcore it doesn't end hardcore: your keyholders are asked to let
-   you out (ring.ts askOut), the way the Dispensary always has. /deed safeword does the same.
+   Outside hardcore, it's written in your Ledger, and any say over your own Deed you'd given away comes back to you
+   (perms.ts giveBack: the Property preset, or a say-so somebody took off you). In hardcore it doesn't end hardcore:
+   your keyholders are asked to let you out (ring.ts askOut), the way the Dispensary always has. /deed safeword does
+   the same.
 */
 import { me, type Mod } from "./game";
 import { add } from "./ledger";
 import { note } from "./text";
 import { hardOn, askOut } from "./ring";
+import { giveBack } from "./perms";
 
 export function safeword(from: "game" | "deed"): void {
   if (hardOn()) {
@@ -14,8 +17,10 @@ export function safeword(from: "game" | "deed"): void {
     askOut();
     return;
   }
-  add(me(), "safe", from === "game" ? "used the game's safeword" : "said the safeword in the Deed");
-  if (from === "deed") note("🕊️ Nothin' in your Deed holds you just now. The game's own safeword frees your body any time.");
+  const back = giveBack();
+  add(me(), "safe", (from === "game" ? "used the game's safeword" : "said the safeword in the Deed") + (back ? ": your say over your own Deed came back to you" : ""), true);
+  if (back) note("🕊️ Safeword: your say over your own Deed is back with you. Your keyholders and owner can see that in your Ledger.");
+  else if (from === "deed") note("🕊️ Nothin' in your Deed holds you just now. The game's own safeword frees your body any time.");
 }
 export function initSafeword(mod: Mod): void {
   for (const f of ["ChatRoomSafewordRevert", "ChatRoomSafewordRelease"]) {

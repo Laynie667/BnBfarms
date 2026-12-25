@@ -177,7 +177,8 @@
   }
   // THE FARMHAND'S DEED (Dec 24, deed/src/farm.ts): one key ring for the farm's add-ons. Their Deed tells me their
   // hardcore (kept on their record like the Dispensary's, so it holds when their Deed isn't here to say), and I tell it
-  // whether they're on my books (farm stock: the proprietors hold a key to them, and the farm sits above their owner)
+  // whether they're on my books (farm stock: the proprietors hold a key to them, and the farm sits above their owner),
+  // and for farm stock who my staff are
   function onDeedHello(mn, m){
     const r = rec(mn);
     if (r){
@@ -187,7 +188,11 @@
       else if (r.dispHard && !dispMap().has(mn)) delete r.dispHard;   // (their Dispensary, if they've one here too, says the same)
       if (JSON.stringify(r.dispHard || null) !== was){ saveLedger(); audit(mn, "DISPHARD", m.hard === true ? "on (Deed)" : "off (Deed)"); }
     }
-    enqueue(makeMsg("deedWelcome", { stock: !!(r && Array.isArray(r.roles) && r.roles.length) }, mn));
+    // farm stock get the farm's staff too (the same list a Dispensary gets): "farm staff" on their ladder, below their
+    // owner and keyholders (Laynie, Dec 24)
+    const stock = !!(r && Array.isArray(r.roles) && r.roles.length);
+    const staff = stock ? dispFarmList().filter(x => x !== CFG.BOT_MEMBER && !(CFG.PROPRIETORS || []).includes(x) && x !== mn).slice(0, 150) : [];
+    enqueue(makeMsg("deedWelcome", { stock, staff }, mn));
   }
   const dispWhy = (why) => why === "ladder" ? "their Dispensary doesn't take doses from the farm" : "they've switched it off in their Dispensary";
   // a dose for their Dispensary to give. Returns "sent", null (no Dispensary: do it yourself), or why it can't take

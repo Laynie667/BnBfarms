@@ -15,7 +15,7 @@
    Dispensary's ([fd:check], [fd:letout], [fd:end]).
 */
 import { me, myName, nameOf, here, isMember, type Mod } from "./game";
-import { PROPRIETORS, CHECK_DAYS, MAX_DAYS, MAX_KEYS, DAY, ASK_GAP } from "./config";
+import { PROPRIETORS, CHECK_DAYS, MAX_DAYS, DAY, ASK_GAP } from "./config";
 import { st, save, changed, type Ward } from "./store";
 import { now, serverKnown } from "./clock";
 import { add } from "./ledger";
@@ -24,6 +24,7 @@ import { ownerOf } from "./ladder";
 import { sendTo, beep, read, type Msg } from "./wire";
 import { runsDeed } from "./peers";
 import { disp, companion } from "./parts";
+import { setRole } from "./perms";
 
 export const hardOn = (): boolean => st().hard.on;
 export function keyholders(): number[] {
@@ -43,6 +44,7 @@ const days = (n: number): string => n + " day" + (n === 1 ? "" : "s");
 const clampDays = (v: unknown): number => Math.max(0, Math.min(MAX_DAYS, Math.round(Number(v) || 0)));
 
 // the Dispensary keeps a copy, so it still holds you if the Deed's ever taken out
+export function mirrorKeys(): void { mirror(); }
 function mirror(): void {
   try { const D = disp(); if (D) { const H = st().hard; D.mirror({ on: H.on, since: H.since, until: H.until, checkAt: H.checkAt, keys: st().keys.slice() }); } } catch (e) { /* fine */ }
 }
@@ -50,30 +52,10 @@ let onHard: () => void = () => {};
 export function whenHardChanges(f: () => void): void { onHard = f; }
 function hardChanged(): void { mirror(); announce(); try { onHard(); } catch (e) { /* fine */ } }
 
-// ── your keyholders ──────────────────────────────────────
-export type KeyWhy = "locked" | "number" | "self" | "already" | "full" | "none";
-export function addKey(v: unknown): { ok: boolean; why?: KeyWhy } {
-  const mn = Math.round(Number(v));
-  if (hardOn()) return { ok: false, why: "locked" };
-  if (!isMember(mn)) return { ok: false, why: "number" };
-  if (mn === me()) return { ok: false, why: "self" };
-  const S = st();
-  if (S.keys.includes(mn) || keyholders().includes(mn)) return { ok: false, why: "already" };
-  if (S.keys.length >= MAX_KEYS) return { ok: false, why: "full" };
-  S.keys.push(mn);
-  add(me(), "key", "added " + who(mn) + " (" + mn + ") as a keyholder");
-  mirror();
-  return { ok: true };
-}
-export function removeKey(v: unknown): { ok: boolean; why?: KeyWhy } {
-  if (hardOn()) return { ok: false, why: "locked" };
-  const S = st(), mn = Number(v), i = S.keys.indexOf(mn);
-  if (i < 0) return { ok: false, why: "none" };
-  S.keys.splice(i, 1);
-  add(me(), "key", "took " + who(mn) + " (" + mn + ") off your keyholders");
-  mirror();
-  return { ok: true };
-}
+// ── your keyholders (your own Key ring: who may change them is perms.ts, "Change your keyholders and mistresses") ──
+export type KeyWhy = "locked" | "number" | "self" | "already" | "full" | "none" | "yours" | "nosay" | "above" | "bad";
+export function addKey(v: unknown): { ok: boolean; why?: KeyWhy } { const why = setRole(me(), "key", v, true); return why ? { ok: false, why } : { ok: true }; }
+export function removeKey(v: unknown): { ok: boolean; why?: KeyWhy } { const why = setRole(me(), "key", v, false); return why ? { ok: false, why } : { ok: true }; }
 
 // ── hardcore ─────────────────────────────────────────────
 export function lock(d: unknown): { ok: boolean; why?: "on" | "nokey" } {

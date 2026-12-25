@@ -4,10 +4,11 @@
    proprietors among their keyholders, and the farm above their owner on the ladder (ladder.ts).
    Only the farm girl's own account (260239) is listened to.
      you → her   deedHello { ver, hard, due, keys }
-     her → you   deedWelcome { stock }
+     her → you   deedWelcome { stock, staff }   (staff: the farm's farmhands and herdmasters, by member number, sent
+                                              only to farm stock: they're "farm staff" on your ladder)
 */
-import { here } from "./game";
-import { BOT, VERSION } from "./config";
+import { here, isMember } from "./game";
+import { BOT, VERSION, MAX_STAFF } from "./config";
 import { st, save } from "./store";
 import { now } from "./clock";
 import { add } from "./ledger";
@@ -27,6 +28,7 @@ export function onFarmMsg(m: Msg): boolean {
   if (m.from !== BOT || m.type !== "deedWelcome") return false;
   const S = st(), stock = m.stock === true;
   S.stockAt = now();
+  S.staff = stock && Array.isArray(m.staff) ? [...new Set(m.staff.filter(isMember))].filter((x) => x !== BOT).slice(0, MAX_STAFF) : [];
   if (stock !== S.stock) {
     S.stock = stock;
     add(BOT, "set", stock ? "the farm has you on its books: the proprietors hold a key to you" : "you're off the farm's books: the proprietors don't hold your key any more", true);

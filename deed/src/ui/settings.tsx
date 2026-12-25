@@ -1,36 +1,24 @@
 /* WHAT'S IN THIS FILE (ui/settings.tsx)
-   SETTINGS: who else reads your Ledger (frozen while you're in hardcore), the window's colours, and how the Deed is
-   doin' (the server's clock, what came over from the Dispensary).
+   SETTINGS: the window's colours, and how the Deed is doin' (the server's clock, what came over from the Dispensary).
+   Who may do what (readin' your Ledger among it) is on Ties now (ui/ties.tsx).
 */
-import { me } from "../game";
-import { st, save, type Readers } from "../store";
+import { st, save } from "../store";
 import { VERSION } from "../config";
 import { serverKnown } from "../clock";
-import { add } from "../ledger";
-import { READER_CHOICES } from "../ladder";
-import { hardOn } from "../ring";
+import { UP_FROM } from "../ladder";
+import { say, presetName } from "../perms";
 import { when } from "./fmt";
-import { draw } from "./nav";
+import { draw, go } from "./nav";
 
 export function SettingsScreen() {
-  const S = st(), locked = hardOn();
-  const setReaders = (v: string): void => {
-    const c = READER_CHOICES.find((x) => x.id === v);
-    if (!c || locked || c.id === S.readers) return;
-    S.readers = c.id as Readers;
-    add(me(), "set", "who reads your Ledger: " + c.label);
-  };
+  const S = st();
   const flip = (k: "themed" | "light"): void => { S[k] = !S[k]; save(); draw(); };
   return (
     <div>
       <div class="card">
-        <h2>📖 Who reads your Ledger</h2>
-        <p class="muted">Always: you, your owner{S.stock ? ", and the farm with its proprietors (you're farm stock)" : ", and the farm with its proprietors if you're ever farm stock"}.</p>
-        <select aria-label="Who else reads your Ledger" value={S.readers} disabled={locked} onChange={(e) => setReaders((e.currentTarget as HTMLSelectElement).value)}>
-          {READER_CHOICES.map((c) => <option value={c.id}>{c.label}</option>)}
-        </select>
-        {locked && <p class="muted">Locked while you're in hardcore.</p>}
-        <p class="muted">Whoever reads it is written in it too, so you always know who's looked.</p>
+        <h2>⚖️ Who may do what</h2>
+        <p class="muted">Your preset: {presetName()}. Readin' your Ledger: {UP_FROM[say("ledger").min].toLowerCase()} (your owner{S.stock ? " and the farm" : ""} always).</p>
+        <button class="btn" onClick={() => go({ id: "ties", title: "Ties" })}>Open Ties</button>
       </div>
       <div class="card">
         <h2>🎨 The window</h2>

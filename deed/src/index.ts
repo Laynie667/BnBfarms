@@ -18,7 +18,8 @@ import { load, st, onChange } from "./store";
 import { initClock, now, serverKnown } from "./clock";
 import { onLedgerMsg, askLedger, theirLedger } from "./ledger";
 import { initRing, tick, hardOn, hardState, keyholders, isKey, askOut, announce, whenHardChanges, wards, onKey, lock, unlock, addKey, removeKey, keyDo, _resetAsk } from "./ring";
-import { rankOf, canRead } from "./ladder";
+import { rankOf } from "./ladder";
+import { may, onPermMsg, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms } from "./perms";
 import { initPeers, onPeerMsg, runsDeed } from "./peers";
 import { hello, onFarmMsg } from "./farm";
 import { initSafeword, safeword } from "./safeword";
@@ -42,7 +43,7 @@ function start(): void {
   if (started) return;
   started = true; account = me();
   load();
-  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onFarmMsg(m));
+  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onFarmMsg(m));
   initPeers(mod, () => { announce(); hello(true); });
   initSafeword(mod);
   initProfile(mod);
@@ -77,10 +78,11 @@ W.FarmhandDeed = Object.freeze({
   keyholders: (): number[] => (started ? keyholders().slice() : []),
   isKey: (mn: number): boolean => started && isKey(mn),
   rank: (mn: number): string => (started ? rankOf(Number(mn)) : "public"),
+  may: (mn: number, id: string): boolean => started && may(Number(mn), String(id)),
   stock: (): boolean => started && st().stock,
   askOut: (): number => (started ? askOut() : 0),
   open: (what?: string): void => { if (started) open(what); },
 });
 
 // the tests reach in (only when a test page says so)
-if (W.__FARMHAND_TEST__) W.__deed = { st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, canRead, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger };
+if (W.__FARMHAND_TEST__) W.__deed = { st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, may, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger };

@@ -6,7 +6,8 @@ const store={}; const sent=[]; const handlers={};
 const S=(mn,name,extra)=>Object.assign({mn,name,roles:["LIVESTOCK"],species:"cow",gender:"female",onDuty:true,herds:[],tempKeys:[],cover:[],limits:""},extra||{});
 store.bnb_ledger_v1=JSON.stringify({v:4,people:{
  "221397":{mn:221397,name:"Laynie",roles:["PROPRIETOR"],onDuty:true,herds:[],tempKeys:[],cover:[],gender:"female"},
- "600":S(600,"Hana")
+ "600":S(600,"Hana"),
+ "610":{mn:610,name:"Hand",roles:["FARMHAND"],onDuty:true,herds:[],tempKeys:[],cover:[],gender:"female"}
 },applications:[],archive:{},log:[],stuckLog:[],chores:[],wheel:[],spots:{"rescue":{X:50,Y:50}}});
 global.GM_getValue=(k,d)=>k in store?store[k]:d; global.GM_setValue=(k,v)=>store[k]=v; global.GM_registerMenuCommand=()=>{};
 const doc={body:{appendChild(){}},createElement(){return {style:{},addEventListener(){}}},addEventListener(){},getElementById(){return null},visibilityState:'visible'};
@@ -36,6 +37,7 @@ const DAY=86400000;
   let n=sent.length; await hid(600,'deedHello',{ver:'0.1.0',hard:false,due:0,keys:[]});
   let w=msgsTo(600,'deedWelcome',n);
   ok(w.length===1 && w[0].stock===true, "farm stock's Deed hears she's on the books");
+  ok(Array.isArray(w[0].staff) && w[0].staff.includes(610) && !w[0].staff.includes(221397) && !w[0].staff.includes(260239), "and who the farm's staff are (not the proprietors or the farm girl: they're the farm)");
   ok(!R(600).dispHard, "no hardcore, nothin' on her record");
 
   n=sent.length; await hid(600,'deedHello',{ver:'0.1.0',hard:true,due:Date.now()+5*DAY,keys:[221397,700]});
@@ -47,7 +49,7 @@ const DAY=86400000;
 
   n=sent.length; await hid(777,'deedHello',{ver:'0.1.0',hard:false,due:0,keys:[]});
   w=msgsTo(777,'deedWelcome',n);
-  ok(w.length===1 && w[0].stock===false, "somebody who isn't on the books hears so");
+  ok(w.length===1 && w[0].stock===false && w[0].staff.length===0, "somebody who isn't on the books hears so, and no staff list");
 
   out(fails?('FAIL ('+fails+')'):'ALL OK'); process.exit(fails?1:0);
 })().catch(e=>{ out('ERROR',e&&e.stack||e); process.exit(1); });

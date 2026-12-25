@@ -1,6 +1,6 @@
 /* WHAT'S IN THIS FILE (ui/menu.tsx)
    THE MAIN MENU: a grid of tiles, BC+'s names where its players look for them, the farm's on top. The Key ring, the
-   Ledger and Settings work now; the rest say what they'll be, and come with the later stages of the build.
+   Ledger, Ties and Settings work now; the rest say what they'll be, and come with the later stages of the build.
 */
 import { VERSION } from "../config";
 import { serverKnown } from "../clock";
@@ -25,11 +25,10 @@ export const TILES: Tile[] = [
     what: "Counts: Deeds kept and broken, shifts worked, punishments served." },
   { icon: "🔥", name: "Brand", small: "The branding ceremony",
     what: "The branding ceremony: hardcore's own, with a witness, sealed on both sides." },
-  { icon: "💞", name: "Ties", small: "Names and who you belong to",
-    what: "The names you're called, and who you belong to." },
+  { icon: "💞", name: "Ties", small: "Who you belong to, who may do what", screen: "ties" },
   { icon: "🏠", name: "Rooms", small: "Saved room setups",
     what: "Room setups kept and put back with one click." },
-  { icon: "⚙️", name: "Settings", small: "Colours, who reads your Ledger", screen: "settings" },
+  { icon: "⚙️", name: "Settings", small: "Colours, and how the Deed's doin'", screen: "settings" },
 ];
 
 export function MenuScreen() {

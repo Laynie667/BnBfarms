@@ -13,5 +13,7 @@ export const DAY = 86400000;
 export const CHECK_DAYS = 30;     // hardcore with no end date lets go after this long without a keyholder checkin' in
 export const MAX_DAYS = 30;       // the longest end date
 export const MAX_KEYS = 10;       // keyholders you add yourself, by member number
+export const MAX_MISTRESSES = 20; // mistresses added by member number
+export const MAX_STAFF = 150;     // the farm's staff, as the farm girl lists them
 export const LEDGER_MAX = 400;    // entries kept in your Ledger (the oldest go first)
 export const ASK_GAP = 5 * 60000; // askin' to be let out: once every five minutes at most

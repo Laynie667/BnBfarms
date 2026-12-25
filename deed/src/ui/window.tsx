@@ -12,6 +12,7 @@ import { MenuScreen } from "./menu";
 import { KeysScreen } from "./keys";
 import { LedgerScreen } from "./ledger";
 import { SettingsScreen } from "./settings";
+import { TiesScreen } from "./ties";
 import { SoonScreen } from "./soon";
 import { TheirsScreen } from "./theirs";
 import { ChangelogScreen } from "./changelog";
@@ -56,6 +57,7 @@ function Body(props: { s: Screen }) {
     case "keys": return <KeysScreen />;
     case "ledger": return <LedgerScreen />;
     case "settings": return <SettingsScreen />;
+    case "ties": return <TiesScreen />;
     case "soon": return <SoonScreen name={String(s.arg || "")} />;
     case "theirs": return <TheirsScreen mn={Number(s.arg) || 0} />;
     case "changelog": return <ChangelogScreen />;

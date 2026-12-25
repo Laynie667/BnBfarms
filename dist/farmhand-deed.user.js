@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.16.0
+// @version      0.17.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -62,7 +62,7 @@
           throw console.error(e4), e4;
         }
         const t3 = new TextEncoder();
-        function n2(o4) {
+        function n3(o4) {
           return !!o4 && "object" == typeof o4 && !Array.isArray(o4);
         }
         function r3(o4) {
@@ -74,7 +74,7 @@
           a3.has(o4) || (a3.add(o4), console.warn(o4));
         }
         function s3(o4) {
-          const e4 = [], t4 = /* @__PURE__ */ new Map(), n3 = /* @__PURE__ */ new Set();
+          const e4 = [], t4 = /* @__PURE__ */ new Map(), n4 = /* @__PURE__ */ new Set();
           for (const r5 of f4.values()) {
             const i6 = r5.patching.get(o4.name);
             if (i6) {
@@ -85,33 +85,33 @@ ${e5}
 Patch1:
 ${t4.get(e5) || ""}
 Patch2:
-${a4}`), t4.set(e5, a4), n3.add(r5.name);
+${a4}`), t4.set(e5, a4), n4.add(r5.name);
             }
           }
           e4.sort((o5, e5) => e5.priority - o5.priority);
           const r4 = function(o5, e5) {
             if (0 === e5.size) return o5;
             let t5 = o5.toString().replaceAll("\r\n", "\n");
-            for (const [n4, r5] of e5.entries()) t5.includes(n4) || c3(`ModSDK: Patching ${o5.name}: Patch ${n4} not applied`), t5 = t5.replaceAll(n4, r5);
+            for (const [n5, r5] of e5.entries()) t5.includes(n5) || c3(`ModSDK: Patching ${o5.name}: Patch ${n5} not applied`), t5 = t5.replaceAll(n5, r5);
             return (0, eval)(`(${t5})`);
           }(o4.original, t4);
           let i5 = function(e5) {
             var t5, i6;
-            const a4 = null === (i6 = (t5 = m3.errorReporterHooks).hookChainExit) || void 0 === i6 ? void 0 : i6.call(t5, o4.name, n3), c4 = r4.apply(this, e5);
+            const a4 = null === (i6 = (t5 = m3.errorReporterHooks).hookChainExit) || void 0 === i6 ? void 0 : i6.call(t5, o4.name, n4), c4 = r4.apply(this, e5);
             return null == a4 || a4(), c4;
           };
           for (let t5 = e4.length - 1; t5 >= 0; t5--) {
-            const n4 = e4[t5], r5 = i5;
+            const n5 = e4[t5], r5 = i5;
             i5 = function(e5) {
               var t6, i6;
-              const a4 = null === (i6 = (t6 = m3.errorReporterHooks).hookEnter) || void 0 === i6 ? void 0 : i6.call(t6, o4.name, n4.mod), c4 = n4.hook.apply(this, [e5, (o5) => {
-                if (1 !== arguments.length || !Array.isArray(e5)) throw new Error(`Mod ${n4.mod} failed to call next hook: Expected args to be array, got ${typeof o5}`);
+              const a4 = null === (i6 = (t6 = m3.errorReporterHooks).hookEnter) || void 0 === i6 ? void 0 : i6.call(t6, o4.name, n5.mod), c4 = n5.hook.apply(this, [e5, (o5) => {
+                if (1 !== arguments.length || !Array.isArray(e5)) throw new Error(`Mod ${n5.mod} failed to call next hook: Expected args to be array, got ${typeof o5}`);
                 return r5.call(this, o5);
               }]);
               return null == a4 || a4(), c4;
             };
           }
-          return { hooks: e4, patches: t4, patchesSources: n3, enter: i5, final: r4 };
+          return { hooks: e4, patches: t4, patchesSources: n4, enter: i5, final: r4 };
         }
         function l3(o4, e4 = false) {
           let r4 = i4.get(o4);
@@ -119,13 +119,13 @@ ${a4}`), t4.set(e5, a4), n3.add(r5.name);
           else {
             let e5 = window;
             const a4 = o4.split(".");
-            for (let t4 = 0; t4 < a4.length - 1; t4++) if (e5 = e5[a4[t4]], !n2(e5)) throw new Error(`ModSDK: Function ${o4} to be patched not found; ${a4.slice(0, t4 + 1).join(".")} is not object`);
+            for (let t4 = 0; t4 < a4.length - 1; t4++) if (e5 = e5[a4[t4]], !n3(e5)) throw new Error(`ModSDK: Function ${o4} to be patched not found; ${a4.slice(0, t4 + 1).join(".")} is not object`);
             const c4 = e5[a4[a4.length - 1]];
             if ("function" != typeof c4) throw new Error(`ModSDK: Function ${o4} to be patched not found`);
             const l4 = function(o5) {
               let e6 = -1;
-              for (const n3 of t3.encode(o5)) {
-                let o6 = 255 & (e6 ^ n3);
+              for (const n4 of t3.encode(o5)) {
+                let o6 = 255 & (e6 ^ n4);
                 for (let e7 = 0; e7 < 8; e7++) o6 = 1 & o6 ? -306674912 ^ o6 >>> 1 : o6 >>> 1;
                 e6 = e6 >>> 8 ^ o6;
               }
@@ -162,17 +162,17 @@ Was the mod loaded multiple times?`), u4(a4));
           const c4 = (o5) => {
             let e4 = g3.patching.get(o5.name);
             return e4 || (e4 = { hooks: [], patches: /* @__PURE__ */ new Map() }, g3.patching.set(o5.name, e4)), e4;
-          }, s4 = (o5, t5) => (...n3) => {
+          }, s4 = (o5, t5) => (...n4) => {
             var i6, a5;
             const c5 = null === (a5 = (i6 = m3.errorReporterHooks).apiEndpointEnter) || void 0 === a5 ? void 0 : a5.call(i6, o5, g3.name);
             g3.loaded || e3(`Mod ${r4} attempted to call SDK function after being unloaded`);
-            const s5 = t5(...n3);
+            const s5 = t5(...n4);
             return null == c5 || c5(), s5;
-          }, p4 = { unload: s4("unload", () => u4(g3)), hookFunction: s4("hookFunction", (o5, t5, n3) => {
+          }, p4 = { unload: s4("unload", () => u4(g3)), hookFunction: s4("hookFunction", (o5, t5, n4) => {
             "string" == typeof o5 && o5 || e3(`Mod ${r4} failed to patch a function: Expected function name string, got ${typeof o5}`);
             const i6 = l3(o5), a5 = c4(i6);
-            "number" != typeof t5 && e3(`Mod ${r4} failed to hook function '${o5}': Expected priority number, got ${typeof t5}`), "function" != typeof n3 && e3(`Mod ${r4} failed to hook function '${o5}': Expected hook function, got ${typeof n3}`);
-            const s5 = { mod: g3.name, priority: t5, hook: n3 };
+            "number" != typeof t5 && e3(`Mod ${r4} failed to hook function '${o5}': Expected priority number, got ${typeof t5}`), "function" != typeof n4 && e3(`Mod ${r4} failed to hook function '${o5}': Expected hook function, got ${typeof n4}`);
+            const s5 = { mod: g3.name, priority: t5, hook: n4 };
             return a5.hooks.push(s5), d3(), () => {
               const o6 = a5.hooks.indexOf(s5);
               o6 >= 0 && (a5.hooks.splice(o6, 1), d3());
@@ -180,17 +180,17 @@ Was the mod loaded multiple times?`), u4(a4));
           }), patchFunction: s4("patchFunction", (o5, t5) => {
             "string" == typeof o5 && o5 || e3(`Mod ${r4} failed to patch a function: Expected function name string, got ${typeof o5}`);
             const i6 = l3(o5), a5 = c4(i6);
-            n2(t5) || e3(`Mod ${r4} failed to patch function '${o5}': Expected patches object, got ${typeof t5}`);
-            for (const [n3, i7] of Object.entries(t5)) "string" == typeof i7 ? a5.patches.set(n3, i7) : null === i7 ? a5.patches.delete(n3) : e3(`Mod ${r4} failed to patch function '${o5}': Invalid format of patch '${n3}'`);
+            n3(t5) || e3(`Mod ${r4} failed to patch function '${o5}': Expected patches object, got ${typeof t5}`);
+            for (const [n4, i7] of Object.entries(t5)) "string" == typeof i7 ? a5.patches.set(n4, i7) : null === i7 ? a5.patches.delete(n4) : e3(`Mod ${r4} failed to patch function '${o5}': Invalid format of patch '${n4}'`);
             d3();
           }), removePatches: s4("removePatches", (o5) => {
             "string" == typeof o5 && o5 || e3(`Mod ${r4} failed to patch a function: Expected function name string, got ${typeof o5}`);
             const t5 = l3(o5);
             c4(t5).patches.clear(), d3();
-          }), callOriginal: s4("callOriginal", (o5, t5, n3) => {
+          }), callOriginal: s4("callOriginal", (o5, t5, n4) => {
             "string" == typeof o5 && o5 || e3(`Mod ${r4} failed to call a function: Expected function name string, got ${typeof o5}`);
             const i6 = l3(o5);
-            return Array.isArray(t5) || e3(`Mod ${r4} failed to call a function: Expected args array, got ${typeof t5}`), i6.original.apply(null != n3 ? n3 : globalThis, t5);
+            return Array.isArray(t5) || e3(`Mod ${r4} failed to call a function: Expected args array, got ${typeof t5}`), i6.original.apply(null != n4 ? n4 : globalThis, t5);
           }), getOriginalHash: s4("getOriginalHash", (o5) => {
             "string" == typeof o5 && o5 || e3(`Mod ${r4} failed to get hash: Expected function name string, got ${typeof o5}`);
             return l3(o5).originalHash;
@@ -206,7 +206,7 @@ Was the mod loaded multiple times?`), u4(a4));
         const y3 = void 0 === window.bcModSdk ? window.bcModSdk = function() {
           const e4 = { version: o3, apiVersion: 1, registerMod: g2, getModsInfo: h2, getPatchingInfo: p3, errorReporterHooks: Object.seal({ apiEndpointEnter: null, hookEnter: null, hookChainExit: null }) };
           return m3 = e4, Object.freeze(e4);
-        }() : (n2(window.bcModSdk) || e3("Failed to init Mod SDK: Name already in use"), 1 !== window.bcModSdk.apiVersion && e3(`Failed to init Mod SDK: Different version already loaded ('1.2.0' vs '${window.bcModSdk.version}')`), window.bcModSdk.version !== o3 && alert(`Mod SDK warning: Loading different but compatible versions ('1.2.0' vs '${window.bcModSdk.version}')
+        }() : (n3(window.bcModSdk) || e3("Failed to init Mod SDK: Name already in use"), 1 !== window.bcModSdk.apiVersion && e3(`Failed to init Mod SDK: Different version already loaded ('1.2.0' vs '${window.bcModSdk.version}')`), window.bcModSdk.version !== o3 && alert(`Mod SDK warning: Loading different but compatible versions ('1.2.0' vs '${window.bcModSdk.version}')
 One of mods you are using is using an old version of SDK. It will work for now but please inform author to update`), window.bcModSdk);
         return "undefined" != typeof exports && (Object.defineProperty(exports, "__esModule", { value: true }), exports.default = y3), y3;
       }();
@@ -232,13 +232,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return fallback ? String(fallback).slice(0, 40) : "#" + mn;
   }
   var who = (mn, fallback) => {
-    const n2 = nameOf(mn, fallback);
-    return n2 === "#" + mn ? n2 : n2 + " (" + mn + ")";
+    const n3 = nameOf(mn, fallback);
+    return n3 === "#" + mn ? n3 : n3 + " (" + mn + ")";
   };
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.16.0" : "0.0.0";
+  var VERSION = true ? "0.17.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -259,11 +259,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isRank = (v3) => typeof v3 === "string" && RANKS.includes(v3);
 
   // deed/src/text.ts
-  function clip(s3, n2) {
-    return String(s3 == null ? "" : s3).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u2028\u2029]/g, "").slice(0, n2);
+  function clip(s3, n3) {
+    return String(s3 == null ? "" : s3).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u2028\u2029]/g, "").slice(0, n3);
   }
-  function oneLine(s3, n2) {
-    return clip(s3, n2 * 2).replace(/\s+/g, " ").trim().slice(0, n2);
+  function oneLine(s3, n3) {
+    return clip(s3, n3 * 2).replace(/\s+/g, " ").trim().slice(0, n3);
   }
   function local(text, css) {
     try {
@@ -283,7 +283,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var voice = (text) => local("\u201C" + oneLine(text, 200) + "\u201D", "color:#a67fd4;font-style:italic");
 
   // deed/src/store.ts
-  var KINDS = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke", "pun", "curse", "deed"];
+  var KINDS = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke", "pun", "curse", "deed", "order", "shift", "brand"];
   var OLD_READERS = { none: "owner", keys: "key", lovers: "lover", white: "white", friends: "friend", all: "public" };
   var PERM_ID = /^[a-z][a-z0-9.]{0,30}$/;
   var MEMO_ID = /^[a-z][a-zA-Z0-9.]{0,40}$/;
@@ -309,6 +309,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     curses: {},
     curseNever: [],
     deeds: { mine: {}, wrote: {} },
+    tally: {},
+    rooms: {},
+    orders: {},
     themed: false,
     light: false,
     moved: 0,
@@ -394,6 +397,20 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const memo2 = obj(d3.memo);
     if (memo2) {
       for (const [k3, v3] of Object.entries(memo2).slice(0, 200)) if (MEMO_ID.test(k3) && (typeof v3 === "string" && v3.length <= 2e4 || typeof v3 === "number" && isFinite(v3) || typeof v3 === "boolean")) s3.memo[k3] = v3;
+    }
+    const ta = obj(d3.tally);
+    if (ta) {
+      for (const [k3, v3] of Object.entries(ta).slice(0, 40)) if (/^[a-zA-Z]{1,16}$/.test(k3) && typeof v3 === "number" && isFinite(v3) && v3 >= 0) s3.tally[k3] = Math.min(v3, T);
+    }
+    const ro = obj(d3.rooms);
+    if (ro) for (const [k3, v3] of Object.entries(ro).slice(0, 12)) {
+      const x2 = obj(v3);
+      if (!/^r[a-z0-9]{6,10}$/.test(k3) || !x2 || typeof x2.code !== "string" || !x2.code || x2.code.length > 12e3 || !/^[A-Za-z0-9+/=$-]+$/.test(x2.code)) continue;
+      s3.rooms[k3] = { name: oneLine(x2.name, 40) || "A room", at: num(x2.at, 0, T, 0), code: x2.code, map: x2.map === true, from: oneLine(x2.from, 40) };
+    }
+    const od = obj(d3.orders);
+    if (od) {
+      for (const [k3, v3] of Object.entries(od).slice(0, 30)) if (/^[a-z]{2,10}$/.test(k3) && (v3 === "off" || isRank(v3) && v3 !== "self" && v3 !== "blocked")) s3.orders[k3] = v3;
     }
     s3.themed = d3.themed === true;
     s3.light = d3.light === true;
@@ -502,8 +519,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var list = (v3) => Array.isArray(v3) ? v3.filter(isMember) : [];
   var ownerOf = () => {
     const o3 = W.Player && W.Player.Ownership;
-    const n2 = o3 && o3.MemberNumber;
-    return isMember(n2) && n2 !== me() ? n2 : 0;
+    const n3 = o3 && o3.MemberNumber;
+    return isMember(n3) && n3 !== me() ? n3 : 0;
   };
   var isFarm = (mn) => st().stock && (mn === BOT || PROPRIETORS.includes(mn) && !privateMe()) && mn !== me();
   var loversOf = () => list((W.Player && W.Player.Lovership || []).map((l3) => l3 && l3.MemberNumber)).filter((m3) => m3 !== me());
@@ -674,6 +691,48 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
   }
 
+  // deed/src/tally.ts
+  var TALLY_KEYS = [
+    "signed",
+    "kept",
+    "early",
+    "safeworded",
+    "clause",
+    "broke",
+    "pun",
+    "punLifted",
+    "curseBack",
+    "hard",
+    "hardMs",
+    "shifts",
+    "shiftMs",
+    "shiftEarly",
+    "orders",
+    "ordersMissed",
+    "brands"
+  ];
+  function bump(k3, n3) {
+    const T4 = st().tally, by = typeof n3 === "number" && isFinite(n3) ? Math.max(0, n3) : 1;
+    if (!by) return;
+    if (!T4.since) T4.since = now();
+    T4[k3] = Math.min(4e12, (T4[k3] || 0) + by);
+    save();
+  }
+  var count = (k3) => st().tally[k3] || 0;
+  var since2 = () => st().tally.since || 0;
+  function tallyAll() {
+    const out = {};
+    for (const k3 of TALLY_KEYS) out[k3] = count(k3);
+    out.since = since2();
+    return out;
+  }
+  function span(ms) {
+    const m3 = Math.max(0, Math.round(ms / 6e4)), d3 = Math.floor(m3 / 1440), h2 = Math.floor(m3 % 1440 / 60), mm = m3 % 60;
+    if (d3) return d3 + " day" + (d3 === 1 ? "" : "s") + (h2 ? " " + h2 + " h" : "");
+    if (h2) return h2 + " h" + (mm ? " " + mm + " min" : "");
+    return mm + " min";
+  }
+
   // deed/src/ring.ts
   var hardOn = () => st().hard.on;
   function keyholders() {
@@ -692,7 +751,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var hardState = () => hardOn() ? { on: true, until: st().hard.until, due: dueAt() } : null;
   var who2 = (mn) => mn === me() ? "you" : nameOf(mn, st().wards[mn] ? st().wards[mn].name : "");
-  var days = (n2) => n2 + " day" + (n2 === 1 ? "" : "s");
+  var days = (n3) => n3 + " day" + (n3 === 1 ? "" : "s");
   var clampDays = (v3) => Math.max(0, Math.min(MAX_DAYS, Math.round(Number(v3) || 0)));
   function mirrorKeys() {
     mirror();
@@ -731,16 +790,18 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function lock(d3) {
     if (hardOn()) return { ok: false, why: "on" };
     if (!keyholders().length) return { ok: false, why: "nokey" };
-    const t3 = now(), n2 = clampDays(d3), S6 = st();
-    S6.hard = { on: true, since: t3, until: n2 ? t3 + n2 * DAY : 0, checkAt: t3, ended: S6.hard.ended };
-    add(me(), "hard", n2 ? "locked in for " + days(n2) : "locked in with no end date", true);
-    note("\u{1F512} Hardcore's on. " + (n2 ? "It ends in " + days(n2) + "." : "With no end date, it lets go after " + CHECK_DAYS + " days without a keyholder checkin' in.") + " Your keyholders: " + keyholders().map(who2).join(", ") + ".");
+    const t3 = now(), n3 = clampDays(d3), S6 = st();
+    S6.hard = { on: true, since: t3, until: n3 ? t3 + n3 * DAY : 0, checkAt: t3, ended: S6.hard.ended };
+    bump("hard");
+    add(me(), "hard", n3 ? "locked in for " + days(n3) : "locked in with no end date", true);
+    note("\u{1F512} Hardcore's on. " + (n3 ? "It ends in " + days(n3) + "." : "With no end date, it lets go after " + CHECK_DAYS + " days without a keyholder checkin' in.") + " Your keyholders: " + keyholders().map(who2).join(", ") + ".");
     hardChanged();
     return { ok: true };
   }
   function unlock(by, why) {
     if (!hardOn()) return false;
     const H2 = st().hard;
+    if (H2.since) bump("hardMs", now() - H2.since);
     H2.on = false;
     H2.until = 0;
     H2.ended = now();
@@ -751,9 +812,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function checkIn(by) {
     if (!hardOn() || !isKey(by)) return false;
-    const H2 = st().hard, t3 = now(), last = H2.checkAt;
+    const H2 = st().hard, t3 = now(), last2 = H2.checkAt;
     H2.checkAt = t3;
-    if (t3 - last > DAY) add(by, "key", "checked in");
+    if (t3 - last2 > DAY) add(by, "key", "checked in");
     else save();
     mirror();
     return true;
@@ -773,14 +834,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return 0;
     }
     askedAt = t3;
-    let n2 = 0;
+    let n3 = 0;
     for (const k3 of keys) {
-      if (sendTo(k3, runsDeed(k3) ? "deedAsk" : "dispAsk", { name })) n2++;
-      else if (beep(k3, "\u{1F5DD}\uFE0F " + name + " (" + me() + ") is askin' to be let out of hardcore. With The Farmhand's Deed: open it, Key ring. With the Dispensary: its page, Keys you hold. With the Companion: /keys letout " + me() + ".")) n2++;
+      if (sendTo(k3, runsDeed(k3) ? "deedAsk" : "dispAsk", { name })) n3++;
+      else if (beep(k3, "\u{1F5DD}\uFE0F " + name + " (" + me() + ") is askin' to be let out of hardcore. With The Farmhand's Deed: open it, Key ring. With the Dispensary: its page, Keys you hold. With the Companion: /keys letout " + me() + ".")) n3++;
     }
     add(me(), "ask", "asked to be let out");
-    note("\u{1F5DD}\uFE0F Hardcore holds. " + (n2 ? "Your keyholders have been asked to let you out: " + keys.map(who2).join(", ") + "." : "None of your keyholders could be reached just now."));
-    return n2;
+    note("\u{1F5DD}\uFE0F Hardcore holds. " + (n3 ? "Your keyholders have been asked to let you out: " + keys.map(who2).join(", ") + "." : "None of your keyholders could be reached just now."));
+    return n3;
   }
   function announce() {
     const keys = keyholders(), H2 = st().hard;
@@ -830,8 +891,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
       try {
         const D3 = disp();
         if (D3) {
-          const n2 = D3.letOut(by);
-          said.push(n2 + " dose" + (n2 === 1 ? "" : "s") + " lifted");
+          const n3 = D3.letOut(by);
+          said.push(n3 + " dose" + (n3 === 1 ? "" : "s") + " lifted");
         }
       } catch (e3) {
       }
@@ -846,11 +907,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return unlock(by, "ended by " + nm);
     }
     if (act === "extend") {
-      const n2 = clampDays(m3.days), t3 = now();
-      H2.until = n2 ? t3 + n2 * DAY : 0;
+      const n3 = clampDays(m3.days), t3 = now();
+      H2.until = n3 ? t3 + n3 * DAY : 0;
       H2.checkAt = t3;
-      add(by, "hard", n2 ? "set the end to " + days(n2) + " from now" : "took the end date away", true);
-      note("\u{1F5DD}\uFE0F " + nm + " " + (n2 ? "set your hardcore to end in " + days(n2) + "." : "took your end date away. A keyholder checks in every " + CHECK_DAYS + " days instead."));
+      add(by, "hard", n3 ? "set the end to " + days(n3) + " from now" : "took the end date away", true);
+      note("\u{1F5DD}\uFE0F " + nm + " " + (n3 ? "set your hardcore to end in " + days(n3) + "." : "took your end date away. A keyholder checks in every " + CHECK_DAYS + " days instead."));
       hardChanged();
       return true;
     }
@@ -906,9 +967,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function keyDo(mn, what2, data) {
     const w3 = wards()[mn], deed = runsDeed(mn) || !!(w3 && w3.deed);
     if (sendTo(mn, deed ? "deedKey" : "dispKey", Object.assign({ do: what2 }, data || {}))) return "room";
-    const words = { check: "checked in on your hardcore", letout: "let you out", end: "ended your hardcore" };
-    if (!words[what2]) return null;
-    return beep(mn, "\u{1F5DD}\uFE0F " + myName() + " " + words[what2] + ". [fd:" + what2 + "]") ? "beep" : null;
+    const words2 = { check: "checked in on your hardcore", letout: "let you out", end: "ended your hardcore" };
+    if (!words2[what2]) return null;
+    return beep(mn, "\u{1F5DD}\uFE0F " + myName() + " " + words2[what2] + ". [fd:" + what2 + "]") ? "beep" : null;
   }
   function initRing(mod2, more) {
     try {
@@ -1017,6 +1078,15 @@ One of mods you are using is using an old version of SDK. It will work for now b
       group: "Rule book",
       label: "Curse you",
       about: "Curse your slots (what's on them comes back), switch curses on and off, and lift them.",
+      def: { min: "owner", self: true },
+      floor: "self",
+      hasSelf: true
+    },
+    {
+      id: "orders",
+      group: "Orders",
+      label: "Say who may give which order",
+      about: "Your Orders page: who may whisper you which order. Nobody sets one higher than their own place.",
       def: { min: "owner", self: true },
       floor: "self",
       hasSelf: true
@@ -1184,16 +1254,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   function giveBack() {
     const S6 = st();
-    let n2 = 0;
+    let n3 = 0;
     for (const P4 of PERMS) if (P4.hasSelf && !say(P4.id).self) {
       S6.perms[P4.id] = { ...say(P4.id), self: true };
-      n2++;
+      n3++;
     }
-    if (n2) {
+    if (n3) {
       S6.preset = "";
       save(true);
     }
-    return n2;
+    return n3;
   }
   var ROLE_WHY = {
     number: "That isn't a member number.",
@@ -1346,9 +1416,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (m3.type === "deedPermNo") {
       if (expecting(from)) {
         const why = typeof m3.why === "string" ? m3.why : "";
-        const words = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : SAY_WHY[why] || ROLE_WHY[why] || "Their Deed said no.";
+        const words2 = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : SAY_WHY[why] || ROLE_WHY[why] || "Their Deed said no.";
         const had = theirs[from];
-        theirs[from] = had && why !== "view" ? { ...had, why: words } : { ...had || cleanView({ type: "", from }), no: why === "view", why: words };
+        theirs[from] = had && why !== "view" ? { ...had, why: words2 } : { ...had || cleanView({ type: "", from }), no: why === "view", why: words2 };
         changed();
       }
       return true;
@@ -1388,7 +1458,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         sendTo(m3.from, "deedLedgerNo", {});
         return true;
       }
-      sendTo(m3.from, "deedLedger", { name: myName(), list: onlyTheirs(entries(), m3.from, (e3) => e3.by === m3.from).slice(-150) });
+      sendTo(m3.from, "deedLedger", { name: myName(), list: onlyTheirs(entries(), m3.from, (e3) => e3.by === m3.from).slice(-150), tally: seesAll(m3.from) ? tallyAll() : void 0 });
       if (m3.from !== me() && now() - (readAt[m3.from] || 0) > 36e5) {
         readAt[m3.from] = now();
         add(m3.from, "read", "read your Ledger");
@@ -1398,7 +1468,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (m3.type === "deedLedger") {
       if (!wasAsked(m3.from)) return true;
       const list2 = Array.isArray(m3.list) ? m3.list : [];
-      theirs2[m3.from] = { at: now(), name: oneLine(m3.name, 40), no: false, list: list2.slice(-150).map((x2) => {
+      const ta = m3.tally && typeof m3.tally === "object" ? m3.tally : null, tally = {};
+      if (ta) {
+        for (const [k3, v3] of Object.entries(ta).slice(0, 40)) if (/^[a-zA-Z]{1,16}$/.test(k3) && typeof v3 === "number" && isFinite(v3) && v3 >= 0) tally[k3] = v3;
+      }
+      theirs2[m3.from] = { at: now(), name: oneLine(m3.name, 40), no: false, tally: ta ? tally : void 0, list: list2.slice(-150).map((x2) => {
         const o3 = x2 && typeof x2 === "object" ? x2 : {};
         return { t: typeof o3.t === "number" && isFinite(o3.t) ? o3.t : 0, by: isMember(o3.by) ? o3.by : 0, k: typeof o3.k === "string" ? o3.k : "set", what: clip(o3.what, 200) };
       }) };
@@ -1515,7 +1589,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!inRoom() || !W.ChatRoomData) return false;
     if (c3.rooms !== "any" && c3.rooms === "private" !== roomPrivate()) return false;
     if (c3.names.length) {
-      const n2 = roomName().toLowerCase(), hit = c3.names.some((f4) => n2.includes(f4));
+      const n3 = roomName().toLowerCase(), hit = c3.names.some((f4) => n3.includes(f4));
       if (hit !== c3.namesIn) return false;
     }
     if (c3.who) {
@@ -1555,7 +1629,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function condWords(c3) {
     const bits = [];
     if (c3.rooms !== "any") bits.push("in " + c3.rooms + " rooms");
-    if (c3.names.length) bits.push((c3.namesIn ? "in rooms named " : "not in rooms named ") + c3.names.map((n2) => "\u201C" + n2 + "\u201D").join(" or "));
+    if (c3.names.length) bits.push((c3.namesIn ? "in rooms named " : "not in rooms named ") + c3.names.map((n3) => "\u201C" + n3 + "\u201D").join(" or "));
     if (c3.who) bits.push((c3.whoHere ? "while " : "while no ") + c3.who + (c3.whoHere ? " or higher is in the room" : " or higher is in the room"));
     if (c3.members.length) bits.push((c3.membersHere ? "while " : "while none of ") + c3.members.map((m3) => "#" + m3).join(", ") + (c3.membersHere ? " is there" : " is there"));
     if (c3.from >= 0) bits.push("from " + hhmm(c3.from) + " to " + hhmm(c3.to));
@@ -1575,8 +1649,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
       case "toggle":
         return typeof v3 === "boolean" ? v3 : s3.def;
       case "number": {
-        const n2 = Number(v3), k3 = Math.pow(10, s3.dec || 0);
-        return Number.isFinite(n2) ? Math.max(s3.min ?? 0, Math.min(s3.max ?? 1e6, Math.round(n2 * k3) / k3)) : s3.def;
+        const n3 = Number(v3), k3 = Math.pow(10, s3.dec || 0);
+        return Number.isFinite(n3) ? Math.max(s3.min ?? 0, Math.min(s3.max ?? 1e6, Math.round(n3 * k3) / k3)) : s3.def;
       }
       case "choice":
         return (s3.options || []).some((o3) => o3.id === v3) ? v3 : s3.def;
@@ -1715,6 +1789,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const S6 = st(), t3 = now();
     (S6.breaks[id] = S6.breaks[id] || []).push(t3);
     if (S6.breaks[id].length > 50) S6.breaks[id].splice(0, S6.breaks[id].length - 50);
+    bump("broke");
     if (state(id).log && t3 - (lastBreak[id] || 0) > 6e4) {
       lastBreak[id] = t3;
       add(me(), "broke", (stopped2 ? "tried to break" : "broke") + " \u201C" + d3.name + "\u201D");
@@ -1915,9 +1990,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (m3.type === "deedRulesNo") {
       if (!expecting2(from)) return true;
       const why = typeof m3.why === "string" ? m3.why : "";
-      const words = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : RULE_WHY[why] || "Their Deed said no.";
+      const words2 = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : RULE_WHY[why] || "Their Deed said no.";
       const had = theirs3[from];
-      theirs3[from] = had && why !== "view" ? { ...had, why: words } : { at: now(), no: why === "view", why: words, name: "", rules: {}, limits: {}, book: freshCond(), may: false, limited: false, hard: false, status: {} };
+      theirs3[from] = had && why !== "view" ? { ...had, why: words2 } : { at: now(), no: why === "view", why: words2, name: "", rules: {}, limits: {}, book: freshCond(), may: false, limited: false, hard: false, status: {} };
       changed();
       return true;
     }
@@ -2051,12 +2126,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!low) return null;
     const whole = low.replace(/[\s\/-]+/g, "");
     if (known2(whole)) return known2(whole);
-    const words = low.split(/[\s\/-]+/).filter(Boolean);
-    for (const w3 of words) {
+    const words2 = low.split(/[\s\/-]+/).filter(Boolean);
+    for (const w3 of words2) {
       const k3 = known2(w3);
       if (k3) return k3;
     }
-    for (const w3 of words) {
+    for (const w3 of words2) {
       const hit = INSIDE.find((x2) => w3.startsWith(x2) || w3.endsWith(x2));
       if (hit) return WORDS[hit];
     }
@@ -2090,25 +2165,25 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var noisesOf = (species) => NOISES[String(species || "").toLowerCase()] || NOISES[speciesKeyOf(species)] || NOISES.cow;
   function mooify(text, species, share) {
     const say2 = noisesOf(species);
-    const keep2 = 1 - (typeof share === "number" ? Math.max(0, Math.min(1, share)) : 0.5);
+    const keep3 = 1 - (typeof share === "number" ? Math.max(0, Math.min(1, share)) : 0.5);
     return String(text).replace(/[A-Za-z']{3,}/g, (w3) => {
-      if (Math.random() < keep2) return w3;
-      const n2 = say2[Math.floor(Math.random() * say2.length)];
-      return w3[0] === w3[0].toUpperCase() ? n2[0].toUpperCase() + n2.slice(1) : n2;
+      if (Math.random() < keep3) return w3;
+      const n3 = say2[Math.floor(Math.random() * say2.length)];
+      return w3[0] === w3[0].toUpperCase() ? n3[0].toUpperCase() + n3.slice(1) : n3;
     });
   }
   function tongueSpeak(text, species, x2) {
-    const say2 = noisesOf(species), n2 = () => say2[Math.floor(Math.random() * say2.length)];
+    const say2 = noisesOf(species), n3 = () => say2[Math.floor(Math.random() * say2.length)];
     const cap = (w3, v3) => /[A-Z]/.test(w3[0]) ? v3[0].toUpperCase() + v3.slice(1) : v3;
     x2 = Math.max(1, Math.round(Number(x2) || 1));
-    if (x2 >= 3) return String(text).replace(/[A-Za-z][A-Za-z']*/g, (w3) => cap(w3, n2()));
+    if (x2 >= 3) return String(text).replace(/[A-Za-z][A-Za-z']*/g, (w3) => cap(w3, n3()));
     if (x2 === 2) return mooify(text, species, 0.5);
-    const words = String(text).split(" "), out = [];
-    words.forEach((w3, i4) => {
+    const words2 = String(text).split(" "), out = [];
+    words2.forEach((w3, i4) => {
       out.push(w3);
-      if (i4 < words.length - 1 && Math.random() < 0.25) out.push("*" + n2() + "*");
+      if (i4 < words2.length - 1 && Math.random() < 0.25) out.push("*" + n3() + "*");
     });
-    if (out.length === words.length) out.splice(words.length > 1 ? 1 + Math.floor(Math.random() * (words.length - 1)) : 1, 0, "*" + n2() + "*");
+    if (out.length === words2.length) out.splice(words2.length > 1 ? 1 + Math.floor(Math.random() * (words2.length - 1)) : 1, 0, "*" + n3() + "*");
     return out.join(" ");
   }
 
@@ -2335,8 +2410,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return setting(id, "mode") !== "limit" || l3.length >= setting(id, "per");
   };
   var nameIn = (text, mn) => {
-    const n2 = nameOf(mn);
-    return n2 !== "#" + mn && n2.length > 1 && hasWord(text, n2);
+    const n3 = nameOf(mn);
+    return n3 !== "#" + mn && n3.length > 1 && hasWord(text, n3);
   };
   var collapse = (w3) => w3.toLowerCase().replace(/[^\p{L}]/gu, "").replace(/(\p{L})\1+/gu, "$1");
   var gagged = () => {
@@ -2403,8 +2478,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }],
       ["speech.least", () => {
         if (emote) return null;
-        const n2 = setting("speech.least", "words");
-        return wordsOf(said).length < n2 ? "say more: " + n2 + " words at least" : null;
+        const n3 = setting("speech.least", "words");
+        return wordsOf(said).length < n3 ? "say more: " + n3 + " words at least" : null;
       }],
       ["speech.phrases", () => {
         if (emote) return null;
@@ -2442,8 +2517,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
       out = onSpoken(out, (t3) => sh >= 100 ? tongueSpeak(t3, a3, 3) : mooify(t3, a3, sh / 100));
     }
     if (holds("speech.falter")) {
-      const n2 = Number(setting("speech.falter", "how")) || 2;
-      out = typeof W.SpeechTransformStutter === "function" ? W.SpeechTransformStutter(out, n2) : onSpoken(out, (t3) => t3.replace(/\b(\p{L})/gu, (m3) => Math.random() < n2 / 5 ? m3 + "-" + m3 : m3));
+      const n3 = Number(setting("speech.falter", "how")) || 2;
+      out = typeof W.SpeechTransformStutter === "function" ? W.SpeechTransformStutter(out, n3) : onSpoken(out, (t3) => t3.replace(/\b(\p{L})/gu, (m3) => Math.random() < n3 / 5 ? m3 + "-" + m3 : m3));
     }
     if (holds("speech.garble") && typeof W.SpeechTransformGagGarble === "function") out = W.SpeechTransformGagGarble(out, setting("speech.garble", "level"), false);
     return out;
@@ -3008,7 +3083,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     changed();
     return null;
   }
-  var mins = (n2) => n2 <= 0 ? "till it's lifted" : n2 < 60 ? n2 + " min" : Math.floor(n2 / 60) + " h" + (n2 % 60 ? " " + n2 % 60 + " min" : "");
+  var mins = (n3) => n3 <= 0 ? "till it's lifted" : n3 < 60 ? n3 + " min" : Math.floor(n3 / 60) + " h" + (n3 % 60 ? " " + n3 % 60 + " min" : "");
   function summary(d3) {
     const len = "mins" in d3 ? d3.kind === "lines" && d3.mins <= 0 ? "" : ", " + mins(d3.mins) : "";
     if (d3.kind === "item") return (d3.item ? d3.item.name : "gear") + " on you" + (d3.lock ? ", locked" : "") + len;
@@ -3020,8 +3095,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (d3.kind === "dose") {
       const dm = "mins" in d3 ? d3.mins : -1, run = dm > 0 ? ", for " + mins(dm) : dm === 0 ? ", till it's lifted" : "";
       const x2 = d3, list2 = (x2.doses || []).map((o3) => "a " + (o3.strength !== "whole" ? o3.strength + " " : "") + "dose of " + o3.name + (o3.pl || o3.len || o3.hook ? " (" + [o3.pl, o3.len ? mins(o3.len) + " a dose" : "", o3.hook ? "addictive" + (o3.hook.length ? ", with " + o3.hook.length + " line" + (o3.hook.length === 1 ? "" : "s") + " of theirs" : "") : ""].filter(Boolean).join(", ") + ")" : ""));
-      const words = list2.length > 1 ? list2.slice(0, -1).join(", ") + " and " + list2[list2.length - 1] : list2[0] || "a dose";
-      return words + (x2.how === "later" ? ", time-release" : x2.how === "drip" ? ", on an IV drip" + run : x2.how === "shot" ? ", by an auto-injector every " + (x2.every || 30) + " min" + run : "");
+      const words2 = list2.length > 1 ? list2.slice(0, -1).join(", ") + " and " + list2[list2.length - 1] : list2[0] || "a dose";
+      return words2 + (x2.how === "later" ? ", time-release" : x2.how === "drip" ? ", on an IV drip" + run : x2.how === "shot" ? ", by an auto-injector every " + (x2.every || 30) + " min" + run : "");
     }
     return (d3.count || 0) + " lines" + (d3.quiet ? ", quiet till they're written" : "") + len;
   }
@@ -3085,6 +3160,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       enforceItem(r3, true);
       push();
     }
+    bump("pun");
     add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
     if (d3.tell) tellRoom(myNick() + (why ? " broke \u201C" + (defOf(why) || { name: why }).name + "\u201D and is punished: " : " is punished: ") + d3.name + " (" + (d3.kind === "lines" ? (d3.count || 0) + " lines" : mins(d3.mins)) + ").");
     changed();
@@ -3136,6 +3212,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!doses.length) return "";
     const got = giveEach(d3.name, doses, d3.how === "later" ? "later" : "once", giver, also, true);
     if (!got.length) return "";
+    bump("pun");
     add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
     if (d3.tell) tellRoom(myNick() + (why ? " broke \u201C" + (defOf(why) || { name: why }).name + "\u201D and is punished: " : " is punished: ") + d3.name + ".");
     changed();
@@ -3164,6 +3241,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     remember("kryptoOwed", JSON.stringify({ mins: d3.mins, by: by || d3.by || me(), at: now(), name: d3.name }));
     kryptoAsked = 0;
     const sent2 = sendKrypto();
+    bump("pun");
     add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
     if (!sent2) note("\u2696\uFE0F \u201C" + d3.name + "\u201D: your kryptonite. It finds you the next time you're with the farm girl (within a day).");
     changed();
@@ -3221,8 +3299,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
         push();
       }
     }
-    const words = how === "lifted" ? (by && by !== me() ? who(by) + " lifted" : "You lifted") + " your punishment \u201C" + r3.name + "\u201D." : how === "written" ? "Your lines are written: \u201C" + r3.name + "\u201D is over." : how === "safeword" ? "Your safeword ended \u201C" + r3.name + "\u201D." : "Your punishment \u201C" + r3.name + "\u201D is over.";
-    note("\u2696\uFE0F " + words);
+    if (how === "lifted") bump("punLifted");
+    const words2 = how === "lifted" ? (by && by !== me() ? who(by) + " lifted" : "You lifted") + " your punishment \u201C" + r3.name + "\u201D." : how === "written" ? "Your lines are written: \u201C" + r3.name + "\u201D is over." : how === "safeword" ? "Your safeword ended \u201C" + r3.name + "\u201D." : "Your punishment \u201C" + r3.name + "\u201D is over.";
+    note("\u2696\uFE0F " + words2);
     add(by || me(), "pun", how === "lifted" ? (by && by !== me() ? nameOf(by) + " lifted" : "lifted") + " \u201C" + r3.name + "\u201D" : "\u201C" + r3.name + "\u201D " + (how === "written" ? "written" : how === "safeword" ? "ended by the safeword" : "over"), true);
     const d3 = defs()[id];
     if (d3 && d3.tell && how !== "safeword") tellRoom(how === "lifted" ? (by && by !== me() ? nameOf(by) : "Somebody") + " lifts " + myNick() + "'s punishment: " + r3.name + "." : myNick() + "'s punishment is over: " + r3.name + ".");
@@ -3245,16 +3324,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return endPun(id, "lifted", by) ? null : "nosuch";
   }
   function dropDealPuns(ct) {
-    let n2 = 0;
+    let n3 = 0;
     for (const d3 of Object.values(defs())) {
       if (d3.ct !== ct) continue;
       if (running().some((r3) => r3.id === d3.id)) endPun(d3.id, "over", 0);
       delete defs()[d3.id];
-      n2++;
+      n3++;
       for (const s3 of Object.values(st().rules)) if (s3.pun && s3.pun.ids.includes(d3.id)) s3.pun.ids = s3.pun.ids.filter((x2) => x2 !== d3.id);
     }
-    if (n2) changed();
-    return n2;
+    if (n3) changed();
+    return n3;
   }
   var WEEK = 7 * 864e5;
   function whichPuns(key, cfg, t3) {
@@ -3267,9 +3346,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var stepWords = (step, of) => step < 0 ? "" : step === 0 ? "" : step >= of - 1 ? " (the top of the ladder: broken again inside a week)" : " (a step up: broken again inside a week)";
   function onClauseBroken(key, cfg, name, by) {
     if (!cfg.ids.length) return [];
-    const t3 = now(), mk = "punAt." + key, since2 = Math.max(t3 - cfg.win * 6e4, Number(memo(mk) || 0));
-    const n2 = (st().breaks[key] || []).filter((x2) => x2 > since2).length;
-    if (n2 < cfg.n) return [];
+    const t3 = now(), mk = "punAt." + key, since3 = Math.max(t3 - cfg.win * 6e4, Number(memo(mk) || 0));
+    const n3 = (st().breaks[key] || []).filter((x2) => x2 > since3).length;
+    if (n3 < cfg.n) return [];
     remember(mk, t3);
     const got = [], w3 = whichPuns(key, cfg, t3);
     for (const id of w3.ids) {
@@ -3282,9 +3361,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function onBroken(rule) {
     const s3 = st().rules[rule];
     if (!s3 || !s3.pun || !s3.pun.ids.length) return;
-    const t3 = now(), key = "punAt." + rule, since2 = Math.max(t3 - s3.pun.win * 6e4, Number(memo(key) || 0));
-    const n2 = (st().breaks[rule] || []).filter((x2) => x2 > since2).length;
-    if (n2 < s3.pun.n) return;
+    const t3 = now(), key = "punAt." + rule, since3 = Math.max(t3 - s3.pun.win * 6e4, Number(memo(key) || 0));
+    const n3 = (st().breaks[rule] || []).filter((x2) => x2 > since3).length;
+    if (n3 < s3.pun.n) return;
     remember(key, t3);
     const got = [], w3 = whichPuns(rule, s3.pun, t3);
     for (const id of w3.ids) {
@@ -3453,8 +3532,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (m3.type === "deedPunNo") {
       if (!expecting3(from)) return true;
       const why = typeof m3.why === "string" ? m3.why : "";
-      const words = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : PUN_WHY[why] || "Their Deed said no.";
-      theirs4[from] = { ...theirs4[from] || { at: now(), defs: [], running: [], may: false }, why: words };
+      const words2 = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : PUN_WHY[why] || "Their Deed said no.";
+      theirs4[from] = { ...theirs4[from] || { at: now(), defs: [], running: [], may: false }, why: words2 };
       changed();
       return true;
     }
@@ -3597,7 +3676,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const sl = slotOf(g2);
     if (sl && sl.body && typeof p3.lock === "string" && p3.lock) return "body";
     const was = c3.on;
-    const n2 = cleanCurse(g2, {
+    const n3 = cleanCurse(g2, {
       ...c3,
       ...typeof p3.on === "boolean" ? { on: p3.on } : {},
       ...typeof p3.strict === "boolean" ? { strict: p3.strict } : {},
@@ -3608,18 +3687,18 @@ One of mods you are using is using an old version of SDK. It will work for now b
       by,
       at: now()
     });
-    if (!n2) return "bad";
-    if (was && !n2.on) lose(g2);
-    if (n2.lock !== c3.lock && c3.ours && lockedWith(g2) === c3.lock) {
+    if (!n3) return "bad";
+    if (was && !n3.on) lose(g2);
+    if (n3.lock !== c3.lock && c3.ours && lockedWith(g2) === c3.lock) {
       unlock2(g2);
-      n2.ours = false;
+      n3.ours = false;
       push();
     }
-    curses()[g2] = n2;
+    curses()[g2] = n3;
     fresh2(g2);
-    const words = was && !n2.on ? "switched off the curse on your " + slotName(g2) : !was && n2.on ? "switched on the curse on your " + slotName(g2) : "changed the curse on your " + slotName(g2);
-    add(by, "curse", by === me() ? words.replace(" your ", " your own ") : nameOf(by) + " " + words, true);
-    tellThem(by, words);
+    const words2 = was && !n3.on ? "switched off the curse on your " + slotName(g2) : !was && n3.on ? "switched on the curse on your " + slotName(g2) : "changed the curse on your " + slotName(g2);
+    add(by, "curse", by === me() ? words2.replace(" your ", " your own ") : nameOf(by) + " " + words2, true);
+    tellThem(by, words2);
     changed();
     return null;
   }
@@ -3711,13 +3790,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     if (act === "remove") {
       takeOff(g2);
+      if (!first) bump("curseBack");
       if (!first) told2(g2, "Your " + slotName(g2) + " is cursed: that comes off.");
       return true;
     }
     if (act === "update" && spec) {
       restyle(g2, spec);
       adopt(g2, spec);
-      if (!first) told2(g2, "Your " + slotName(g2) + " is cursed: it's put back just as it was.");
+      if (!first) {
+        bump("curseBack");
+        told2(g2, "Your " + slotName(g2) + " is cursed: it's put back just as it was.");
+      }
       save();
       return true;
     }
@@ -3728,7 +3811,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (lockOn(g2, c3.lock, holder2)) c3.ours = true;
         else noLock2[g2] = true;
       }
-      if (!first) told2(g2, "Your " + slotName(g2) + " is cursed: " + spec.name + " comes back.");
+      if (!first) {
+        bump("curseBack");
+        told2(g2, "Your " + slotName(g2) + " is cursed: " + spec.name + " comes back.");
+      }
       save();
       return true;
     }
@@ -3759,17 +3845,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function curseSafeword(hard, from) {
     if (hard && from !== "game") return 0;
-    let n2 = 0;
+    let n3 = 0;
     for (const c3 of curseList()) if (c3.on) {
       lose(c3.group);
       c3.on = false;
-      n2++;
+      n3++;
     }
-    if (n2) {
-      add(me(), "curse", (from === "game" ? "the game's safeword" : "your safeword") + " switched off " + n2 + " curse" + (n2 === 1 ? "" : "s"), true);
+    if (n3) {
+      add(me(), "curse", (from === "game" ? "the game's safeword" : "your safeword") + " switched off " + n3 + " curse" + (n3 === 1 ? "" : "s"), true);
       changed();
     }
-    return n2;
+    return n3;
   }
   var theirs5 = {};
   var expect4 = {};
@@ -3824,8 +3910,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (m3.type === "deedCurseNo") {
       if (!expecting4(from)) return true;
       const why = typeof m3.why === "string" ? m3.why : "";
-      const words = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : CURSE_WHY[why] || "Their Deed said no.";
-      theirs5[from] = { ...theirs5[from] || { at: now(), curses: [], never: [], may: false }, why: words };
+      const words2 = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : CURSE_WHY[why] || "Their Deed said no.";
+      theirs5[from] = { ...theirs5[from] || { at: now(), curses: [], never: [], may: false }, why: words2 };
       changed();
       return true;
     }
@@ -3846,7 +3932,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var DAY2 = 864e5;
   var SEAL = "FarmhandDeedSeal";
   var int2 = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
-  var str = (v3, n2) => oneLine(typeof v3 === "string" ? v3 : "", n2);
+  var str = (v3, n3) => oneLine(typeof v3 === "string" ? v3 : "", n3);
   function cleanMake(raw) {
     const x2 = raw && typeof raw === "object" ? raw : null;
     if (!x2 || !["item", "rule", "lines", "dose", "krypto"].includes(String(x2.kind))) return null;
@@ -3933,8 +4019,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function trim() {
     for (const side of [mine(), wrote()]) {
-      const done = Object.values(side).filter((c3) => c3.st === "ended" || c3.st === "declined").sort((a3, b2) => (b2.endedAt || b2.at) - (a3.endedAt || a3.at));
-      for (const c3 of done.slice(15)) delete side[c3.id];
+      const done2 = Object.values(side).filter((c3) => c3.st === "ended" || c3.st === "declined").sort((a3, b2) => (b2.endedAt || b2.at) - (a3.endedAt || a3.at));
+      for (const c3 of done2.slice(15)) delete side[c3.id];
     }
   }
   var newId2 = () => {
@@ -4136,6 +4222,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     c3.seen = now();
     c3.told = true;
     sealOn(c3);
+    bump("signed");
     add(c3.writer, "deed", "signed the Deed \u201C" + c3.title + "\u201D written by " + nameOf(c3.writer) + " (" + lengthWords(c3) + ")", true);
     note("You signed \u201C" + c3.title + "\u201D. It holds " + (c3.until ? "for " + mins2(c3.mins) : "till it's released") + ".");
     sendTo(c3.writer, "deedAnswer", { id: c3.id, ok: true, signedAt: c3.signedAt, until: c3.until });
@@ -4183,7 +4270,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         st().rules[k3.rule] = s3;
       } else delete st().rules[k3.rule];
     }
-    for (let n2 = 0; n2 < c3.clauses.length; n2++) delete st().breaks["deal." + c3.id + "." + n2];
+    for (let n3 = 0; n3 < c3.clauses.length; n3++) delete st().breaks["deal." + c3.id + "." + n3];
     dropDealPuns(c3.id);
   }
   function endDeal(id, how, by) {
@@ -4194,6 +4281,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     c3.endedAt = now();
     c3.how = how;
     sealOff(c3.id);
+    bump(how === "time" ? "kept" : how === "safeword" ? "safeworded" : "early");
     c3.told = how === "writer" ? true : !!(here(c3.writer) && sendTo(c3.writer, "deedEnded", { id: c3.id, how }));
     add(by || me(), "deed", "\u201C" + c3.title + "\u201D (" + nameOf(c3.writer) + "'s) ended: " + (HOW_WORDS[how] || how) + (by && by !== me() && by !== c3.writer ? " (" + nameOf(by) + ")" : ""), true);
     note("\u201C" + c3.title + "\u201D is over: " + (HOW_WORDS[how] || how) + ".");
@@ -4281,27 +4369,28 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!live(c3)) return 0;
     if (Date.now() - (askedOut[id] || 0) < 5 * 6e4) return -1;
     askedOut[id] = Date.now();
-    let n2 = 0;
+    let n3 = 0;
     for (const mn of [c3.writer, ...keyholders()].filter((x2, i4, a3) => a3.indexOf(x2) === i4 && x2 !== me())) {
-      if (here(mn) && sendTo(mn, "deedOutAsk", { id, title: c3.title })) n2++;
-      else if (beep(mn, "(The Farmhand's Deed) " + nameOf(me()) + " asks to be let out of the Deed \u201C" + c3.title + "\u201D.")) n2++;
+      if (here(mn) && sendTo(mn, "deedOutAsk", { id, title: c3.title })) n3++;
+      else if (beep(mn, "(The Farmhand's Deed) " + nameOf(me()) + " asks to be let out of the Deed \u201C" + c3.title + "\u201D.")) n3++;
     }
-    add(me(), "ask", "asked to be let out of \u201C" + c3.title + "\u201D (" + n2 + " told)", true);
-    return n2;
+    add(me(), "ask", "asked to be let out of \u201C" + c3.title + "\u201D (" + n3 + " told)", true);
+    return n3;
   }
-  function markBroken(id, n2) {
+  function markBroken(id, n3) {
     const w3 = wrote()[id];
-    if (!w3 || w3.st !== "signed" || !w3.clauses[n2] || w3.clauses[n2].k !== "text") return "There's no such clause.";
+    if (!w3 || w3.st !== "signed" || !w3.clauses[n3] || w3.clauses[n3].k !== "text") return "There's no such clause.";
     if (!here(w3.signer)) return "They need to be in the room for that.";
-    sendTo(w3.signer, "deedBroke", { id, n: n2 });
+    sendTo(w3.signer, "deedBroke", { id, n: n3 });
     return "";
   }
-  function broke(c3, n2, by) {
-    const k3 = c3.clauses[n2];
+  function broke(c3, n3, by) {
+    const k3 = c3.clauses[n3];
     if (!k3 || k3.k !== "text" || !live(c3)) return;
-    const key = "deal." + c3.id + "." + n2, S6 = st();
+    const key = "deal." + c3.id + "." + n3, S6 = st();
     (S6.breaks[key] = S6.breaks[key] || []).push(now());
     if (S6.breaks[key].length > 50) S6.breaks[key].splice(0, S6.breaks[key].length - 50);
+    bump("clause");
     add(by, "broke", nameOf(by) + " marked \u201C" + k3.text + "\u201D broken (the Deed \u201C" + c3.title + "\u201D)", true);
     note("" + who(by) + " says you broke \u201C" + k3.text + "\u201D (your Deed \u201C" + c3.title + "\u201D).");
     onClauseBroken(key, { ids: k3.pi.map((i4) => c3.pmap[i4]).filter(Boolean), n: k3.n, win: k3.win, again: k3.again, climb: k3.climb }, k3.text, c3.writer);
@@ -4492,10 +4581,537 @@ One of mods you are using is using an old version of SDK. It will work for now b
     for (const k3 of Object.keys(kept)) delete kept[k3];
   } };
 
+  // deed/src/rules/body.ts
+  var UPPER = [
+    { id: "", label: "any" },
+    { id: "BaseUpper", label: "free" },
+    { id: "BackBoxTie", label: "hands behind your back" },
+    { id: "BackElbowTouch", label: "elbows behind your back" },
+    { id: "BackCuffs", label: "wrists behind your back" },
+    { id: "Yoked", label: "yoked" },
+    { id: "OverTheHead", label: "arms overhead" }
+  ];
+  var LOWER = [
+    { id: "", label: "any" },
+    { id: "BaseLower", label: "standin'" },
+    { id: "LegsClosed", label: "legs closed" },
+    { id: "Spread", label: "legs spread" },
+    { id: "Kneel", label: "kneelin'" },
+    { id: "KneelingSpread", label: "kneelin', spread" }
+  ];
+  var FULL = [{ id: "", label: "none" }, { id: "Hogtied", label: "hogtied" }, { id: "AllFours", label: "on all fours" }];
+  var POSES = ["BaseUpper", "BackBoxTie", "BackElbowTouch", "BackCuffs", "Yoked", "OverTheHead", "BaseLower", "LegsClosed", "Spread", "Kneel", "KneelingSpread", "Hogtied", "AllFours"];
+  var poseLabel = (id) => ([...UPPER, ...LOWER, ...FULL].find((o3) => o3.id === id) || { label: id }).label;
+  var STANDING = ["BaseLower", "LegsClosed", "Spread"];
+  var B = (d3) => ({ group: "body", from: "both", ...d3 });
+  var BODY = [
+    B({ id: "body.kneel", name: "Kneel", about: "You stay on your knees: you can't stand up by yourself, and you're put back down if you do.", canEnforce: true, canLog: true, from: "BC+", settings: [] }),
+    B({
+      id: "body.hold",
+      name: "Held in a position",
+      about: "Your arms, your legs, or all of you held just so, and put back when you move.",
+      canEnforce: true,
+      canLog: true,
+      from: "BC+",
+      settings: [
+        { id: "full", kind: "choice", label: "All of you", def: "", options: FULL },
+        { id: "upper", kind: "choice", label: "Arms", def: "", options: UPPER },
+        { id: "lower", kind: "choice", label: "Legs", def: "Kneel", options: LOWER }
+      ]
+    }),
+    B({
+      id: "body.poses",
+      name: "Forbidden poses",
+      about: "No changin' your pose by yourself, or not into these. Others can still pose you.",
+      canEnforce: true,
+      canLog: true,
+      settings: [
+        { id: "all", kind: "toggle", label: "No changin' your pose at all", def: false },
+        { id: "poses", kind: "picks", label: "Not into these", def: [], options: POSES.map((p3) => ({ id: p3, label: poseLabel(p3) })) }
+      ]
+    }),
+    B({
+      id: "body.slow",
+      name: "Leave slowly",
+      about: "You always leave a room slowly, whatever you wear, and it takes as long as it's set to.",
+      canEnforce: false,
+      canLog: false,
+      from: "BCX",
+      settings: [{ id: "always", kind: "toggle", label: "Always slow, even with nothin' on", def: true }, { id: "secs", kind: "number", label: "Seconds it takes to leave", def: 10, min: 1, max: 600 }]
+    }),
+    B({
+      id: "body.orgasm",
+      name: "Your orgasms",
+      about: "What happens when you peak, whatever you're wearin'.",
+      canEnforce: false,
+      canLog: false,
+      settings: [{ id: "mode", kind: "choice", label: "When you peak", def: "edge", options: [{ id: "edge", label: "edged: it never quite comes" }, { id: "ruin", label: "ruined" }, { id: "noresist", label: "you can't resist it" }] }]
+    }),
+    B({ id: "body.secret", name: "Secret arousal", about: "You don't see your own arousal meter: it comes as a surprise.", canEnforce: false, canLog: false, settings: [] }),
+    B({
+      id: "body.idle",
+      name: "When you're idle",
+      about: "Go quiet in a room too long and it shows. Bein' offline is never a break, only idle while you're here.",
+      canEnforce: false,
+      canLog: true,
+      settings: [
+        { id: "mins", kind: "number", label: "Minutes till you're idle", def: 5, min: 1, max: 120 },
+        { id: "afk", kind: "toggle", label: "The AFK face", def: true },
+        { id: "eyes", kind: "toggle", label: "Close your eyes", def: false },
+        { id: "kneel", kind: "toggle", label: "Kneel down", def: false },
+        { id: "reply", kind: "text", label: "Reply to whispers (blank: none)", def: "", maxLen: 150 }
+      ]
+    })
+  ];
+  register(...BODY);
+  var override = 0;
+  var unaided = (pose) => {
+    override++;
+    try {
+      return typeof W.PoseCanChangeUnaided === "function" && !!W.PoseCanChangeUnaided(W.Player, pose);
+    } catch (e3) {
+      return false;
+    } finally {
+      override--;
+    }
+  };
+  function put(pose) {
+    if (!W.Player || !unaided(pose)) return false;
+    try {
+      W.PoseSetActive(W.Player, pose, true);
+      if (typeof W.ChatRoomCharacterUpdate === "function" && W.CurrentScreen === "ChatRoom") W.ChatRoomCharacterUpdate(W.Player);
+      return true;
+    } catch (e3) {
+      return false;
+    }
+  }
+  var active = () => W.Player && Array.isArray(W.Player.ActivePose) ? W.Player.ActivePose : [];
+  function poseBlocked(pose) {
+    if (holds("body.kneel") && STANDING.includes(pose)) return "body.kneel";
+    if (holds("body.poses") && (setting("body.poses", "all") || (setting("body.poses", "poses") || []).includes(pose))) return "body.poses";
+    if (holds("body.hold")) {
+      const f4 = setting("body.hold", "full"), u4 = setting("body.hold", "upper"), l3 = setting("body.hold", "lower");
+      if (f4 && pose !== f4) return "body.hold";
+      if (u4 && UPPER.some((o3) => o3.id === pose) && pose !== u4) return "body.hold";
+      if (l3 && LOWER.some((o3) => o3.id === pose) && pose !== l3) return "body.hold";
+    }
+    return null;
+  }
+  var lastMove = Date.now();
+  var idle = false;
+  var saved = {};
+  var replied = {};
+  var moved = () => {
+    lastMove = Date.now();
+    if (idle) wake();
+  };
+  function wake() {
+    idle = false;
+    try {
+      if ("emo" in saved) W.CharacterSetFacialExpression(W.Player, "Emoticon", saved.emo || null);
+      if ("eyes" in saved) W.CharacterSetFacialExpression(W.Player, "Eyes", saved.eyes || null);
+    } catch (e3) {
+    }
+    saved = {};
+    replied = {};
+  }
+  function idleTick() {
+    if (!holds("body.idle") || W.CurrentScreen !== "ChatRoom") {
+      if (idle) wake();
+      return;
+    }
+    if (!idle && Date.now() - lastMove > setting("body.idle", "mins") * 6e4) {
+      idle = true;
+      const ex2 = (typeof W.WardrobeGetExpression === "function" ? W.WardrobeGetExpression(W.Player) : {}) || {};
+      if (setting("body.idle", "afk")) saved.emo = ex2.Emoticon;
+      if (setting("body.idle", "eyes")) saved.eyes = ex2.Eyes;
+      breach("body.idle", "", false);
+    }
+    if (!idle) return;
+    const ex = (typeof W.WardrobeGetExpression === "function" ? W.WardrobeGetExpression(W.Player) : {}) || {};
+    try {
+      if ("emo" in saved && ex.Emoticon !== "Afk") W.CharacterSetFacialExpression(W.Player, "Emoticon", "Afk");
+      if ("eyes" in saved && ex.Eyes !== "Closed") W.CharacterSetFacialExpression(W.Player, "Eyes", "Closed");
+    } catch (e3) {
+    }
+    if (setting("body.idle", "kneel") && W.Player && typeof W.Player.IsKneeling === "function" && !W.Player.IsKneeling()) put("Kneel");
+  }
+  function bodyTick() {
+    try {
+      if (!W.Player || W.CurrentScreen !== "ChatRoom") return;
+      if (enforced("body.kneel") && typeof W.Player.IsKneeling === "function" && !W.Player.IsKneeling() && put("Kneel")) breach("body.kneel", "Your Rule book puts you back on your knees.", true);
+      if (enforced("body.hold")) {
+        const want = [setting("body.hold", "full"), setting("body.hold", "upper"), setting("body.hold", "lower")].filter((x2) => x2);
+        const missing2 = want.filter((p3) => !active().includes(p3));
+        if (missing2.length && missing2.every((p3) => put(p3))) breach("body.hold", "Your Rule book puts you back how you're held.", true);
+      }
+      idleTick();
+    } catch (e3) {
+    }
+  }
+  var _idleFor = (ms) => {
+    lastMove = Date.now() - ms;
+  };
+  function initBody(mod2) {
+    const enforcedFn = enforced;
+    try {
+      mod2.hookFunction("PoseCanChangeUnaidedStatus", 0, (args, next) => {
+        const st2 = next(args), [C3, pose] = args;
+        if (override || !C3 || typeof C3.IsPlayer !== "function" || !C3.IsPlayer()) return st2;
+        const id = poseBlocked(pose);
+        return id && enforcedFn(id) ? Math.min(st2, 1) : st2;
+      });
+    } catch (e3) {
+    }
+    setInterval(bodyTick, 4e3);
+    try {
+      mod2.hookFunction("Player.IsSlow", 2, (args, next) => holds("body.slow") && setting("body.slow", "always") ? true : next(args));
+    } catch (e3) {
+    }
+    try {
+      mod2.hookFunction("ChatRoomMenuPerformAction", 2, (args, next) => {
+        if (!holds("body.slow") || args[0] !== "Exit") return next(args);
+        const before = Number(W.ChatRoomSlowtimer) || 0, r3 = next(args);
+        if (before === 0 && Number(W.ChatRoomSlowtimer) > 0) W.ChatRoomSlowtimer = (Number(W.CurrentTime) || Date.now()) + setting("body.slow", "secs") * 1e3;
+        return r3;
+      });
+    } catch (e3) {
+    }
+    mod2.hookFunction("ServerSend", 1, (args, next) => {
+      const d3 = args[1];
+      if (args[0] === "ChatRoomChat" && d3 && d3.Type === "Activity" && typeof d3.Content === "string" && holds("body.orgasm")) {
+        if (d3.Content.startsWith("OrgasmFailPassive")) d3.Content = "OrgasmFailPassive0";
+        else if (d3.Content.startsWith("OrgasmFailTimeout")) d3.Content = "OrgasmFailTimeout2";
+        else if (d3.Content.startsWith("OrgasmFailResist")) d3.Content = "OrgasmFailResist2";
+        else if (d3.Content.startsWith("OrgasmFailSurrender")) d3.Content = "OrgasmFailSurrender2";
+      }
+      return next(args);
+    });
+    try {
+      mod2.hookFunction("ActivityOrgasmPrepare", 5, (args, next) => {
+        const C3 = args[0];
+        if (!C3 || typeof C3.IsPlayer !== "function" || !C3.IsPlayer() || !holds("body.orgasm")) return next(args);
+        const mode = setting("body.orgasm", "mode");
+        if (mode === "edge") {
+          if (C3.ArousalSettings) C3.ArousalSettings.Progress = 95;
+          return;
+        }
+        if (mode === "ruin") {
+          const keep3 = W.Player.Effect;
+          W.Player.Effect = (keep3 || []).concat("DenialMode", "RuinOrgasms");
+          try {
+            return next(args);
+          } finally {
+            W.Player.Effect = keep3;
+          }
+        }
+        if (mode === "noresist") W.ActivityOrgasmGameResistCount = 496.5;
+        return next(args);
+      });
+    } catch (e3) {
+    }
+    try {
+      mod2.hookFunction("DrawArousalMeter", 5, (args, next) => args[0] && args[0].ID === 0 && holds("body.secret") ? void 0 : next(args));
+    } catch (e3) {
+    }
+    try {
+      mod2.hookFunction("ChatRoomCharacterViewClickCharacter", 5, (args, next) => {
+        const [C3, x2, y3, z3] = args;
+        if (C3 && C3.ID === 0 && holds("body.secret") && typeof W.MouseIn === "function") {
+          if (!C3.ArousalZoom && W.MouseIn(x2 + 60 * z3, y3 + 400 * z3, 80 * z3, 100 * z3)) return;
+          if (C3.ArousalZoom && W.MouseIn(x2 + 50 * z3, y3 + 200 * z3, 100 * z3, 500 * z3)) return;
+        }
+        return next(args);
+      });
+    } catch (e3) {
+    }
+    for (const e3 of ["mousedown", "mousemove", "keypress", "touchstart"]) W.document.addEventListener(e3, moved, true);
+    mod2.hookFunction("ChatRoomMessage", 8, (args, next) => {
+      const r3 = next(args), d3 = args[0];
+      try {
+        const txt = idle && holds("body.idle") ? oneLine(setting("body.idle", "reply") || "", 150) : "";
+        if (txt && d3 && d3.Type === "Whisper" && isMember(d3.Sender) && d3.Sender !== me() && Date.now() - (replied[d3.Sender] || 0) > 3e5 && typeof W.ChatRoomSendWhisper === "function") {
+          replied[d3.Sender] = Date.now();
+          sayAsDeed(() => W.ChatRoomSendWhisper(d3.Sender, "(" + txt + ")"));
+        }
+      } catch (e3) {
+      }
+      return r3;
+    });
+  }
+
+  // deed/src/orders.ts
+  var ORDERS = [
+    { id: "kneel", label: "Kneel", words: ["kneel", "kneel down", "knees"], pose: "Kneel", def: "lover", about: "Down on your knees." },
+    { id: "stand", label: "Stand", words: ["stand", "stand up", "up"], pose: "BaseLower", def: "lover", about: "On your feet." },
+    { id: "spread", label: "Kneel spread", words: ["spread", "kneel spread", "spread knees"], pose: "KneelingSpread", def: "key", about: "Knees apart." },
+    { id: "fours", label: "All fours", words: ["fours", "allfours", "all fours", "crawl"], pose: "AllFours", def: "key", about: "Hands and knees." },
+    { id: "back", label: "Hands behind your back", words: ["back", "hands back", "hands behind", "hands behind back"], pose: "BackBoxTie", def: "key", about: "Wrists together behind you." },
+    { id: "up", label: "Hands up", words: ["hands up", "handsup", "arms up"], pose: "OverTheHead", def: "key", about: "Hands over your head." },
+    { id: "come", label: "Come here", words: ["come", "come here", "heel"], def: "key", about: "On a map: get next to them within 90 seconds." },
+    { id: "say", label: "Say a line", words: ["say"], def: "key", about: "Say the line they give you, within 90 seconds." },
+    { id: "beg", label: "Beg", words: ["beg"], def: "key", about: `Beg them (say or do somethin' with "please" in it), within 90 seconds.` },
+    { id: "thank", label: "Thank them", words: ["thank", "thank me", "thanks"], def: "lover", about: 'Say "thank you", within 90 seconds.' }
+  ];
+  var byId2 = (id) => ORDERS.find((o3) => o3.id === id);
+  var WAIT_MS = 9e4;
+  var GAP_MS = 1e4;
+  var GIVE_FROM = ["farm", "owner", "key", "staff", "lover", "mistress", "white", "friend", "public", "off"];
+  var minOf = (id) => st().orders[id] || (byId2(id) || { def: "owner" }).def;
+  var ORDER_RULE = {
+    id: "social.orders",
+    group: "social",
+    from: "BCX",
+    name: "Obey orders",
+    canEnforce: false,
+    canLog: true,
+    settings: [],
+    about: "A whispered order you miss (somethin' you were to do within 90 seconds and didn't) counts as breakin' this. Who may give which is on your Orders page."
+  };
+  register(ORDER_RULE);
+  function mayOrder(mn, id) {
+    const m3 = minOf(id), r3 = rankOf(mn);
+    if (m3 === "off" || r3 === "blocked" || r3 === "self" || mn === me()) return false;
+    return ix(r3) <= ix(m3);
+  }
+  var pend = null;
+  var last = {};
+  var pending = () => pend;
+  function answer2(to, deed, o3, ok, why) {
+    if (deed) {
+      sendTo(to, "deedOrderSaid", { o: o3, ok, why });
+      return;
+    }
+    if (ok || !here(to) || typeof W.ChatRoomSendWhisper !== "function") return;
+    try {
+      sayAsDeed(() => {
+        W.ChatRoomSendWhisper(to, "(" + why + ")");
+      });
+    } catch (e3) {
+    }
+  }
+  var label = (o3) => (byId2(o3) || { label: o3 }).label.toLowerCase();
+  function give(from, o3, text, deed) {
+    const d3 = byId2(o3);
+    if (!d3) return "nosuch";
+    const id = d3.id, t3 = now();
+    if (!isMember(from) || !here(from)) return "away";
+    if (!mayOrder(from, id)) {
+      answer2(from, deed, id, false, myNick2() + "'s Deed: you may not give her that order.");
+      return "may";
+    }
+    if (Date.now() - (last[from] || 0) < GAP_MS) {
+      answer2(from, deed, id, false, myNick2() + "'s Deed: one order at a time, a few seconds apart.");
+      return "soon";
+    }
+    last[from] = Date.now();
+    const line = oneLine(text, 150);
+    if (id === "say" && !line) {
+      answer2(from, deed, id, false, myNick2() + `'s Deed: say what? "!say" and the line.`);
+      return "noline";
+    }
+    if (d3.pose) {
+      const rule = poseBlocked(d3.pose);
+      if (rule) {
+        answer2(from, deed, id, false, myNick2() + "'s Rule book won't let her: " + label(id) + ".");
+        return "rule";
+      }
+      if (!put(d3.pose)) {
+        answer2(from, deed, id, false, myNick2() + " can't, the way she's tied: " + label(id) + ".");
+        return "cant";
+      }
+      note("\u{1F42E} " + who(from) + " orders you: " + d3.label.toLowerCase() + ". Done.");
+      add(from, "order", nameOf(from) + " ordered: " + label(id) + " (done)");
+      bump("orders");
+      answer2(from, deed, id, true, "");
+      return "";
+    }
+    if (id === "come" && !onMap()) {
+      answer2(from, deed, id, false, myNick2() + `'s Deed: "come here" is for map rooms.`);
+      return "nomap";
+    }
+    if (pend && pend.until > t3) {
+      answer2(from, deed, id, false, myNick2() + " has an order waitin' already (" + label(pend.o) + ").");
+      return "busy";
+    }
+    pend = { o: id, by: from, text: line, until: t3 + WAIT_MS, deed };
+    note("\u{1F42E} " + who(from) + " orders you: " + (id === "say" ? "say \u201C" + line + "\u201D" : id === "come" ? "come here, to them" : id === "beg" ? "beg" : "thank them") + ". You've 90 seconds.");
+    answer2(from, deed, id, true, "");
+    changed();
+    return "";
+  }
+  function done() {
+    if (!pend) return;
+    const p3 = pend;
+    pend = null;
+    note("\u{1F42E} Order done: " + label(p3.o) + ".");
+    add(p3.by, "order", nameOf(p3.by) + " ordered: " + label(p3.o) + (p3.o === "say" ? " \u201C" + p3.text + "\u201D" : "") + " (done)");
+    bump("orders");
+    if (p3.deed) sendTo(p3.by, "deedOrderDone", { o: p3.o, ok: true });
+    changed();
+  }
+  function missed2() {
+    if (!pend) return;
+    const p3 = pend;
+    pend = null;
+    note("\u{1F42E} You missed your order from " + nameOf(p3.by) + ": " + label(p3.o) + ".");
+    add(p3.by, "order", nameOf(p3.by) + " ordered: " + label(p3.o) + (p3.o === "say" ? " \u201C" + p3.text + "\u201D" : "") + " (missed)");
+    bump("ordersMissed");
+    if (holds(ORDER_RULE.id)) breach(ORDER_RULE.id, "missed an order from " + nameOf(p3.by) + ": " + label(p3.o), false);
+    if (p3.deed) sendTo(p3.by, "deedOrderDone", { o: p3.o, ok: false });
+    else answer2(p3.by, false, p3.o, false, myNick2() + " missed your order: " + label(p3.o) + ".");
+    changed();
+  }
+  var squash = (s3) => String(s3 || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  function heard2(type, msg, target) {
+    if (!pend || pend.o === "come" || pend.until < now()) return;
+    if (type === "Whisper" && target !== pend.by) return;
+    const s3 = squash(msg);
+    if (pend.o === "say" ? s3.includes(squash(pend.text)) : pend.o === "beg" ? /\bplease\b/.test(s3) : /\bthank(s| you|ing)?\b/.test(s3)) done();
+  }
+  var posOf = (c3) => {
+    const m3 = c3 ? c3.MapData : void 0, p3 = m3 && m3.Pos;
+    return p3 && typeof p3.X === "number" && typeof p3.Y === "number" ? { X: p3.X, Y: p3.Y } : null;
+  };
+  function onMap() {
+    const m3 = W.ChatRoomData && W.ChatRoomData.MapData;
+    return !!m3 && typeof m3.Type === "string" && m3.Type !== "Never";
+  }
+  function orderTick() {
+    if (!pend) return;
+    if (!here(pend.by)) {
+      note("\u{1F42E} " + nameOf(pend.by) + " left: your order's dropped.");
+      pend = null;
+      changed();
+      return;
+    }
+    if (pend.o === "come") {
+      const a3 = posOf(W.Player), b2 = posOf(roomChar(pend.by));
+      if (a3 && b2 && Math.max(Math.abs(a3.X - b2.X), Math.abs(a3.Y - b2.Y)) <= 1) {
+        done();
+        return;
+      }
+    }
+    if (now() > pend.until) missed2();
+  }
+  function ordersSafeword() {
+    if (!pend) return false;
+    pend = null;
+    changed();
+    return true;
+  }
+  var myNick2 = () => {
+    const P4 = W.Player || {};
+    return String(P4.Nickname || P4.Name || "She").slice(0, 30);
+  };
+  function setOrder(by, o3, min) {
+    const d3 = byId2(o3);
+    if (!d3) return "There's no such order.";
+    if (min !== "off" && (!isRank(min) || min === "self" || min === "blocked")) return "That isn't a place.";
+    if (!may(by, "orders")) return "That isn't yours to change.";
+    if (by !== me() && min !== "off" && ix(min) < ix(rankOf(by))) return "Nobody sets an order higher than their own place.";
+    st().orders[d3.id] = min;
+    add(by, "order", (by === me() ? "" : nameOf(by) + " says ") + label(d3.id) + (min === "off" ? ": nobody may give it" : ": " + UP_FROM[min].toLowerCase()));
+    if (by !== me()) note("\u{1F42E} " + who(by) + " changed who may order you to " + label(d3.id) + (min === "off" ? ": nobody now." : ": " + UP_FROM[min].toLowerCase() + "."));
+    save();
+    changed();
+    return "";
+  }
+  function orderList(mn) {
+    return ORDERS.map((d3) => ({ id: d3.id, label: d3.label, min: minOf(d3.id), may: mayOrder(mn, d3.id) }));
+  }
+  var theirs7 = {};
+  var asked = {};
+  var theirOrders = (mn) => theirs7[mn] || null;
+  function askOrders(mn) {
+    asked[mn] = Date.now();
+    return sendTo(mn, "deedOrdersAsk", {});
+  }
+  function sendOrder(mn, o3, text) {
+    return sendTo(mn, "deedOrder", { o: o3, text: oneLine(text || "", 150) });
+  }
+  function sendOrderSet(mn, o3, min) {
+    return sendTo(mn, "deedOrderSet", { o: o3, min });
+  }
+  var heardBack = null;
+  var lastAnswer = () => heardBack;
+  function onOrderMsg(m3) {
+    if (m3.type === "deedOrder") {
+      give(m3.from, String(m3.o || ""), String(m3.text || ""), true);
+      return true;
+    }
+    if (m3.type === "deedOrdersAsk") {
+      if (rankOf(m3.from) === "blocked") return true;
+      sendTo(m3.from, "deedOrders", { list: orderList(m3.from).filter((x2) => x2.may || may(m3.from, "orders")), set: may(m3.from, "orders") });
+      return true;
+    }
+    if (m3.type === "deedOrderSet") {
+      const w3 = setOrder(m3.from, String(m3.o || ""), String(m3.min || ""));
+      sendTo(m3.from, "deedOrderSaid", { o: String(m3.o || ""), ok: !w3, why: w3 });
+      if (!w3) sendTo(m3.from, "deedOrders", { list: orderList(m3.from).filter((x2) => x2.may || may(m3.from, "orders")), set: may(m3.from, "orders") });
+      return true;
+    }
+    if (m3.type === "deedOrders") {
+      if (!asked[m3.from] || Date.now() - asked[m3.from] > 12e4) return true;
+      const list2 = (Array.isArray(m3.list) ? m3.list : []).slice(0, 20).map((x2) => {
+        const o3 = x2 && typeof x2 === "object" ? x2 : {};
+        return { id: oneLine(o3.id, 10), label: oneLine(o3.label, 40), may: o3.may === true, min: oneLine(o3.min, 10) };
+      }).filter((x2) => byId2(x2.id));
+      theirs7[m3.from] = { at: Date.now(), list: list2, set: m3.set === true };
+      changed();
+      return true;
+    }
+    if (m3.type === "deedOrderSaid" || m3.type === "deedOrderDone") {
+      heardBack = { from: m3.from, o: oneLine(m3.o, 10), ok: m3.ok === true, why: oneLine(m3.why, 200), done: m3.type === "deedOrderDone" };
+      changed();
+      return true;
+    }
+    return false;
+  }
+  function readWhisper(text) {
+    const t3 = String(text || "").trim();
+    if (t3[0] !== "!") return null;
+    const body = t3.slice(1).trim(), low = body.toLowerCase().replace(/\s+/g, " ");
+    if (/^say\b/.test(low)) return { o: "say", text: body.slice(3).trim() };
+    for (const d3 of ORDERS) if (d3.id !== "say" && d3.words.some((w3) => low === w3 || low === w3 + "!" || low === w3 + ".")) return { o: d3.id, text: "" };
+    return null;
+  }
+  function initOrders(mod2) {
+    try {
+      mod2.hookFunction("ChatRoomMessage", 11, (args, next) => {
+        const d3 = args[0];
+        try {
+          if (d3 && d3.Type === "Whisper" && isMember(d3.Sender) && d3.Sender !== me() && typeof d3.Content === "string") {
+            const o3 = readWhisper(d3.Content);
+            if (o3) give(d3.Sender, o3.o, o3.text, false);
+          }
+        } catch (e3) {
+        }
+        return next(args);
+      });
+    } catch (e3) {
+    }
+    try {
+      mod2.hookFunction("ServerSend", 9, (args, next) => {
+        try {
+          if (pend && args[0] === "ChatRoomChat" && args[1] && (args[1].Type === "Chat" || args[1].Type === "Emote" || args[1].Type === "Whisper")) {
+            const dd = args[1], raw = (Array.isArray(dd.Dictionary) ? dd.Dictionary : []).find((x2) => x2 && typeof x2.Original === "string");
+            heard2(dd.Type, raw ? String(raw.Original) : String(dd.Content || ""), Number(dd.Target) || 0);
+          }
+        } catch (e3) {
+        }
+        return next(args);
+      });
+    } catch (e3) {
+    }
+    setInterval(orderTick, 2e3);
+  }
+
   // deed/src/safeword.ts
   function safeword(from) {
     const deals = hardOn() ? [] : dealsSafeword();
     if (deals.length) note("\u{1F54A}\uFE0F Safeword: " + (deals.length === 1 ? "your Deed " + deals[0] + " is" : "your Deeds " + deals.join(", ") + " are") + " over. The writer's told.");
+    if (ordersSafeword()) note("\u{1F54A}\uFE0F Safeword: the order you'd been given is dropped.");
     const ended = punSafeword(hardOn(), from);
     if (ended.length) note("\u{1F54A}\uFE0F Safeword: " + (ended.length === 1 ? "your punishment's" : "your punishments are") + " over (" + ended.join(", ") + ").");
     const cursed = curseSafeword(hardOn(), from);
@@ -4567,12 +5183,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const S6 = st(), D3 = readDispensary(), said = [];
     const first = !S6.moved;
     if (D3 && first) {
-      let n2 = 0;
+      let n3 = 0;
       for (const k3 of D3.keys) if (k3 !== me() && !S6.keys.includes(k3) && S6.keys.length < MAX_KEYS) {
         S6.keys.push(k3);
-        n2++;
+        n3++;
       }
-      if (n2) said.push(n2 + " keyholder" + (n2 === 1 ? "" : "s"));
+      if (n3) said.push(n3 + " keyholder" + (n3 === 1 ? "" : "s"));
       let w3 = 0;
       for (const [k3, x2] of Object.entries(D3.wards)) if (!S6.wards[k3]) {
         S6.wards[k3] = Object.assign({}, x2, { deed: false });
@@ -4621,12 +5237,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var w = [];
   var _ = /acit|ex(?:s|g|n|p|$)|rph|grid|ows|mnc|ntw|ine[ch]|zoo|^ord|itera/i;
   var g = Array.isArray;
-  function m(n2, l3) {
-    for (var u4 in l3) n2[u4] = l3[u4];
-    return n2;
+  function m(n3, l3) {
+    for (var u4 in l3) n3[u4] = l3[u4];
+    return n3;
   }
-  function b(n2) {
-    n2 && n2.parentNode && n2.parentNode.removeChild(n2);
+  function b(n3) {
+    n3 && n3.parentNode && n3.parentNode.removeChild(n3);
   }
   function k(l3, u4, t3) {
     var i4, r3, o3, e3 = {};
@@ -4634,105 +5250,105 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (arguments.length > 2 && (e3.children = arguments.length > 3 ? n.call(arguments, 2) : t3), "function" == typeof l3 && null != l3.defaultProps) for (o3 in l3.defaultProps) void 0 === e3[o3] && (e3[o3] = l3.defaultProps[o3]);
     return x(l3, e3, i4, r3, null);
   }
-  function x(n2, t3, i4, r3, o3) {
-    var e3 = { type: n2, props: t3, key: i4, ref: r3, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: null == o3 ? ++u : o3, __i: -1, __u: 0 };
+  function x(n3, t3, i4, r3, o3) {
+    var e3 = { type: n3, props: t3, key: i4, ref: r3, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: null == o3 ? ++u : o3, __i: -1, __u: 0 };
     return null == o3 && null != l.vnode && l.vnode(e3), e3;
   }
-  function S3(n2) {
-    return n2.children;
+  function S3(n3) {
+    return n3.children;
   }
-  function C(n2, l3) {
-    this.props = n2, this.context = l3;
+  function C(n3, l3) {
+    this.props = n3, this.context = l3;
   }
-  function $(n2, l3) {
-    if (null == l3) return n2.__ ? $(n2.__, n2.__i + 1) : null;
-    for (var u4; l3 < n2.__k.length; l3++) if (null != (u4 = n2.__k[l3]) && null != u4.__e) return u4.__e;
-    return "function" == typeof n2.type ? $(n2) : null;
+  function $(n3, l3) {
+    if (null == l3) return n3.__ ? $(n3.__, n3.__i + 1) : null;
+    for (var u4; l3 < n3.__k.length; l3++) if (null != (u4 = n3.__k[l3]) && null != u4.__e) return u4.__e;
+    return "function" == typeof n3.type ? $(n3) : null;
   }
-  function I(n2) {
-    if (n2.__P && n2.__d) {
-      var u4 = n2.__v, t3 = u4.__e, i4 = [], r3 = [], o3 = m({}, u4);
-      o3.__v = u4.__v + 1, l.vnode && l.vnode(o3), q(n2.__P, o3, u4, n2.__n, n2.__P.namespaceURI, 32 & u4.__u ? [t3] : null, i4, null == t3 ? $(u4) : t3, !!(32 & u4.__u), r3), o3.__v = u4.__v, o3.__.__k[o3.__i] = o3, D(i4, o3, r3), u4.__e = u4.__ = null, o3.__e != t3 && P(o3);
+  function I(n3) {
+    if (n3.__P && n3.__d) {
+      var u4 = n3.__v, t3 = u4.__e, i4 = [], r3 = [], o3 = m({}, u4);
+      o3.__v = u4.__v + 1, l.vnode && l.vnode(o3), q(n3.__P, o3, u4, n3.__n, n3.__P.namespaceURI, 32 & u4.__u ? [t3] : null, i4, null == t3 ? $(u4) : t3, !!(32 & u4.__u), r3), o3.__v = u4.__v, o3.__.__k[o3.__i] = o3, D(i4, o3, r3), u4.__e = u4.__ = null, o3.__e != t3 && P(o3);
     }
   }
-  function P(n2) {
-    if (null != (n2 = n2.__) && null != n2.__c) return n2.__e = n2.__c.base = null, n2.__k.some(function(l3) {
-      if (null != l3 && null != l3.__e) return n2.__e = n2.__c.base = l3.__e;
-    }), P(n2);
+  function P(n3) {
+    if (null != (n3 = n3.__) && null != n3.__c) return n3.__e = n3.__c.base = null, n3.__k.some(function(l3) {
+      if (null != l3 && null != l3.__e) return n3.__e = n3.__c.base = l3.__e;
+    }), P(n3);
   }
-  function A(n2) {
-    (!n2.__d && (n2.__d = true) && i.push(n2) && !H.__r++ || r != l.debounceRendering) && ((r = l.debounceRendering) || o)(H);
+  function A(n3) {
+    (!n3.__d && (n3.__d = true) && i.push(n3) && !H.__r++ || r != l.debounceRendering) && ((r = l.debounceRendering) || o)(H);
   }
   function H() {
     try {
-      for (var n2, l3 = 1; i.length; ) i.length > l3 && i.sort(e), n2 = i.shift(), l3 = i.length, I(n2);
+      for (var n3, l3 = 1; i.length; ) i.length > l3 && i.sort(e), n3 = i.shift(), l3 = i.length, I(n3);
     } finally {
       i.length = H.__r = 0;
     }
   }
-  function L(n2, l3, u4, t3, i4, r3, o3, e3, f4, c3, a3) {
+  function L(n3, l3, u4, t3, i4, r3, o3, e3, f4, c3, a3) {
     var s3, h2, p3, v3, y3, _2, g2 = t3 && t3.__k || w, m3 = l3.length;
-    for (f4 = T3(u4, l3, g2, f4, m3), s3 = 0; s3 < m3; s3++) null != (p3 = u4.__k[s3]) && (h2 = -1 != p3.__i && g2[p3.__i] || d, p3.__i = s3, _2 = q(n2, p3, h2, i4, r3, o3, e3, f4, c3, a3), v3 = p3.__e, p3.ref && h2.ref != p3.ref && (h2.ref && J(h2.ref, null, p3), a3.push(p3.ref, p3.__c || v3, p3)), null == y3 && null != v3 && (y3 = v3), 4 & p3.__u ? (f4 = j(p3, f4, n2), h2.__e && (h2.__e = null)) : "function" == typeof p3.type && void 0 !== _2 ? f4 = _2 : v3 && (f4 = v3.nextSibling), p3.__u &= -7);
+    for (f4 = T3(u4, l3, g2, f4, m3), s3 = 0; s3 < m3; s3++) null != (p3 = u4.__k[s3]) && (h2 = -1 != p3.__i && g2[p3.__i] || d, p3.__i = s3, _2 = q(n3, p3, h2, i4, r3, o3, e3, f4, c3, a3), v3 = p3.__e, p3.ref && h2.ref != p3.ref && (h2.ref && J(h2.ref, null, p3), a3.push(p3.ref, p3.__c || v3, p3)), null == y3 && null != v3 && (y3 = v3), 4 & p3.__u ? (f4 = j(p3, f4, n3), h2.__e && (h2.__e = null)) : "function" == typeof p3.type && void 0 !== _2 ? f4 = _2 : v3 && (f4 = v3.nextSibling), p3.__u &= -7);
     return u4.__e = y3, f4;
   }
-  function T3(n2, l3, u4, t3, i4) {
+  function T3(n3, l3, u4, t3, i4) {
     var r3, o3, e3, f4, c3, a3 = u4.length, s3 = a3, h2 = 0;
-    for (n2.__k = new Array(i4), r3 = 0; r3 < i4; r3++) null != (o3 = l3[r3]) && "boolean" != typeof o3 && "function" != typeof o3 ? ("string" == typeof o3 || "number" == typeof o3 || "bigint" == typeof o3 || o3.constructor == String ? o3 = n2.__k[r3] = x(null, o3, null, null, null) : g(o3) ? o3 = n2.__k[r3] = x(S3, { children: o3 }, null, null, null) : void 0 === o3.constructor && o3.__b > 0 ? o3 = n2.__k[r3] = x(o3.type, o3.props, o3.key, o3.ref ? o3.ref : null, o3.__v) : n2.__k[r3] = o3, f4 = r3 + h2, o3.__ = n2, o3.__b = n2.__b + 1, e3 = null, -1 != (c3 = o3.__i = O(o3, u4, f4, s3)) && (s3--, (e3 = u4[c3]) && (e3.__u |= 2)), null == e3 || null == e3.__v ? (-1 == c3 && (i4 > a3 ? h2-- : i4 < a3 && h2++), "function" != typeof o3.type && (o3.__u |= 4)) : c3 != f4 && (c3 == f4 - 1 ? h2-- : c3 == f4 + 1 ? h2++ : (c3 > f4 ? h2-- : h2++, o3.__u |= 4))) : n2.__k[r3] = null;
+    for (n3.__k = new Array(i4), r3 = 0; r3 < i4; r3++) null != (o3 = l3[r3]) && "boolean" != typeof o3 && "function" != typeof o3 ? ("string" == typeof o3 || "number" == typeof o3 || "bigint" == typeof o3 || o3.constructor == String ? o3 = n3.__k[r3] = x(null, o3, null, null, null) : g(o3) ? o3 = n3.__k[r3] = x(S3, { children: o3 }, null, null, null) : void 0 === o3.constructor && o3.__b > 0 ? o3 = n3.__k[r3] = x(o3.type, o3.props, o3.key, o3.ref ? o3.ref : null, o3.__v) : n3.__k[r3] = o3, f4 = r3 + h2, o3.__ = n3, o3.__b = n3.__b + 1, e3 = null, -1 != (c3 = o3.__i = O(o3, u4, f4, s3)) && (s3--, (e3 = u4[c3]) && (e3.__u |= 2)), null == e3 || null == e3.__v ? (-1 == c3 && (i4 > a3 ? h2-- : i4 < a3 && h2++), "function" != typeof o3.type && (o3.__u |= 4)) : c3 != f4 && (c3 == f4 - 1 ? h2-- : c3 == f4 + 1 ? h2++ : (c3 > f4 ? h2-- : h2++, o3.__u |= 4))) : n3.__k[r3] = null;
     if (s3) for (r3 = 0; r3 < a3; r3++) null != (e3 = u4[r3]) && 0 == (2 & e3.__u) && (e3.__e == t3 && (t3 = $(e3)), K(e3, e3));
     return t3;
   }
-  function j(n2, l3, u4) {
+  function j(n3, l3, u4) {
     var t3, i4;
-    if ("function" == typeof n2.type) {
-      for (t3 = n2.__k, i4 = 0; t3 && i4 < t3.length; i4++) t3[i4] && (t3[i4].__ = n2, l3 = j(t3[i4], l3, u4));
+    if ("function" == typeof n3.type) {
+      for (t3 = n3.__k, i4 = 0; t3 && i4 < t3.length; i4++) t3[i4] && (t3[i4].__ = n3, l3 = j(t3[i4], l3, u4));
       return l3;
     }
-    n2.__e != l3 && (l3 && n2.type && !l3.parentNode && (l3 = $(n2)), l3 = u4.insertBefore(n2.__e, l3 || null));
+    n3.__e != l3 && (l3 && n3.type && !l3.parentNode && (l3 = $(n3)), l3 = u4.insertBefore(n3.__e, l3 || null));
     do {
       l3 = l3 && l3.nextSibling;
     } while (null != l3 && 8 == l3.nodeType);
     return l3;
   }
-  function O(n2, l3, u4, t3) {
-    var i4, r3, o3, e3 = n2.key, f4 = n2.type, c3 = l3[u4], a3 = null != c3 && 0 == (2 & c3.__u);
+  function O(n3, l3, u4, t3) {
+    var i4, r3, o3, e3 = n3.key, f4 = n3.type, c3 = l3[u4], a3 = null != c3 && 0 == (2 & c3.__u);
     if (null === c3 && null == e3 || a3 && e3 == c3.key && f4 == c3.type) return u4;
     if (t3 > (a3 ? 1 : 0)) {
       for (i4 = u4 - 1, r3 = u4 + 1; i4 >= 0 || r3 < l3.length; ) if (null != (c3 = l3[o3 = i4 >= 0 ? i4-- : r3++]) && 0 == (2 & c3.__u) && e3 == c3.key && f4 == c3.type) return o3;
     }
     return -1;
   }
-  function z(n2, l3, u4) {
-    "-" == l3[0] ? n2.setProperty(l3, null == u4 ? "" : u4) : n2[l3] = null == u4 ? "" : "number" != typeof u4 || _.test(l3) ? u4 : u4 + "px";
+  function z(n3, l3, u4) {
+    "-" == l3[0] ? n3.setProperty(l3, null == u4 ? "" : u4) : n3[l3] = null == u4 ? "" : "number" != typeof u4 || _.test(l3) ? u4 : u4 + "px";
   }
-  function N(n2, l3, u4, t3, i4) {
+  function N(n3, l3, u4, t3, i4) {
     var r3, o3;
-    n: if ("style" == l3) if ("string" == typeof u4) n2.style.cssText = u4;
+    n: if ("style" == l3) if ("string" == typeof u4) n3.style.cssText = u4;
     else {
-      if ("string" == typeof t3 && (n2.style.cssText = t3 = ""), t3) for (l3 in t3) u4 && l3 in u4 || z(n2.style, l3, "");
-      if (u4) for (l3 in u4) t3 && u4[l3] == t3[l3] || z(n2.style, l3, u4[l3]);
+      if ("string" == typeof t3 && (n3.style.cssText = t3 = ""), t3) for (l3 in t3) u4 && l3 in u4 || z(n3.style, l3, "");
+      if (u4) for (l3 in u4) t3 && u4[l3] == t3[l3] || z(n3.style, l3, u4[l3]);
     }
-    else if ("o" == l3[0] && "n" == l3[1]) r3 = l3 != (l3 = l3.replace(s, "$1")), o3 = l3.toLowerCase(), l3 = o3 in n2 || "onFocusOut" == l3 || "onFocusIn" == l3 ? o3.slice(2) : l3.slice(2), n2.l || (n2.l = {}), n2.l[l3 + r3] = u4, u4 ? t3 ? u4[a] = t3[a] : (u4[a] = h, n2.addEventListener(l3, r3 ? v : p, r3)) : n2.removeEventListener(l3, r3 ? v : p, r3);
+    else if ("o" == l3[0] && "n" == l3[1]) r3 = l3 != (l3 = l3.replace(s, "$1")), o3 = l3.toLowerCase(), l3 = o3 in n3 || "onFocusOut" == l3 || "onFocusIn" == l3 ? o3.slice(2) : l3.slice(2), n3.l || (n3.l = {}), n3.l[l3 + r3] = u4, u4 ? t3 ? u4[a] = t3[a] : (u4[a] = h, n3.addEventListener(l3, r3 ? v : p, r3)) : n3.removeEventListener(l3, r3 ? v : p, r3);
     else {
       if ("http://www.w3.org/2000/svg" == i4) l3 = l3.replace(/xlink(H|:h)/, "h").replace(/sName$/, "s");
-      else if ("width" != l3 && "height" != l3 && "href" != l3 && "list" != l3 && "form" != l3 && "tabIndex" != l3 && "download" != l3 && "rowSpan" != l3 && "colSpan" != l3 && "role" != l3 && "popover" != l3 && l3 in n2) try {
-        n2[l3] = null == u4 ? "" : u4;
+      else if ("width" != l3 && "height" != l3 && "href" != l3 && "list" != l3 && "form" != l3 && "tabIndex" != l3 && "download" != l3 && "rowSpan" != l3 && "colSpan" != l3 && "role" != l3 && "popover" != l3 && l3 in n3) try {
+        n3[l3] = null == u4 ? "" : u4;
         break n;
-      } catch (n3) {
+      } catch (n4) {
       }
-      "function" == typeof u4 || (null == u4 || false === u4 && "-" != l3[4] ? n2.removeAttribute(l3) : n2.setAttribute(l3, "popover" == l3 && 1 == u4 ? "" : u4));
+      "function" == typeof u4 || (null == u4 || false === u4 && "-" != l3[4] ? n3.removeAttribute(l3) : n3.setAttribute(l3, "popover" == l3 && 1 == u4 ? "" : u4));
     }
   }
-  function V(n2) {
+  function V(n3) {
     return function(u4) {
       if (this.l) {
-        var t3 = this.l[u4.type + n2];
+        var t3 = this.l[u4.type + n3];
         if (null == u4[c]) u4[c] = h++;
         else if (u4[c] < t3[a]) return;
         return t3(l.event ? l.event(u4) : u4);
       }
     };
   }
-  function q(n2, u4, t3, i4, r3, o3, e3, f4, c3, a3) {
+  function q(n3, u4, t3, i4, r3, o3, e3, f4, c3, a3) {
     var s3, h2, p3, v3, y3, d3, _2, k3, x2, M, I3, P4, A2, H2, T4, j3, F = u4.type;
     if (void 0 !== u4.constructor) return null;
     128 & t3.__u && (c3 = !!(32 & t3.__u), o3 = [f4 = u4.__e = t3.__e]), (s3 = l.__b) && s3(u4);
@@ -4742,8 +5358,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (x2 = u4.props, M = F.prototype && F.prototype.render, I3 = (s3 = F.contextType) && i4[s3.__c], P4 = s3 ? I3 ? I3.props.value : s3.__ : i4, t3.__c ? k3 = (p3 = u4.__c = t3.__c).__ = p3.__E : (M ? u4.__c = p3 = new F(x2, P4) : (u4.__c = p3 = new C(x2, P4), p3.constructor = F, p3.render = Q), I3 && I3.sub(p3), p3.state || (p3.state = {}), p3.__n = i4, v3 = p3.__d = true, p3.__h = [], p3._sb = []), M && null == p3.__s && (p3.__s = p3.state), M && null != F.getDerivedStateFromProps && (p3.__s == p3.state && (p3.__s = m({}, p3.__s)), m(p3.__s, F.getDerivedStateFromProps(x2, p3.__s))), y3 = p3.props, d3 = p3.state, p3.__v = u4, v3) M && null == F.getDerivedStateFromProps && null != p3.componentWillMount && p3.componentWillMount(), M && null != p3.componentDidMount && p3.__h.push(p3.componentDidMount);
         else {
           if (M && null == F.getDerivedStateFromProps && x2 !== y3 && null != p3.componentWillReceiveProps && p3.componentWillReceiveProps(x2, P4), u4.__v == t3.__v || !p3.__e && null != p3.shouldComponentUpdate && false === p3.shouldComponentUpdate(x2, p3.__s, P4)) {
-            u4.__v != t3.__v && (p3.props = x2, p3.state = p3.__s, p3.__d = false), u4.__e = t3.__e, u4.__k = t3.__k, u4.__k.some(function(n3) {
-              n3 && (n3.__ = u4);
+            u4.__v != t3.__v && (p3.props = x2, p3.state = p3.__s, p3.__d = false), u4.__e = t3.__e, u4.__k = t3.__k, u4.__k.some(function(n4) {
+              n4 && (n4.__ = u4);
             }), w.push.apply(p3.__h, p3._sb), p3._sb = [], p3.__h.length && e3.push(p3), f4 = $(t3);
             break n;
           }
@@ -4751,40 +5367,40 @@ One of mods you are using is using an old version of SDK. It will work for now b
             p3.componentDidUpdate(y3, d3, _2);
           });
         }
-        if (p3.context = P4, p3.props = x2, p3.__P = n2, p3.__e = false, A2 = l.__r, H2 = 0, M) p3.state = p3.__s, p3.__d = false, A2 && A2(u4), s3 = p3.render(p3.props, p3.state, p3.context), w.push.apply(p3.__h, p3._sb), p3._sb = [];
+        if (p3.context = P4, p3.props = x2, p3.__P = n3, p3.__e = false, A2 = l.__r, H2 = 0, M) p3.state = p3.__s, p3.__d = false, A2 && A2(u4), s3 = p3.render(p3.props, p3.state, p3.context), w.push.apply(p3.__h, p3._sb), p3._sb = [];
         else do {
           p3.__d = false, A2 && A2(u4), s3 = p3.render(p3.props, p3.state, p3.context), p3.state = p3.__s;
         } while (p3.__d && ++H2 < 25);
-        p3.state = p3.__s, null != p3.getChildContext && (i4 = m(m({}, i4), p3.getChildContext())), M && !v3 && null != p3.getSnapshotBeforeUpdate && (_2 = p3.getSnapshotBeforeUpdate(y3, d3)), T4 = null != s3 && s3.type === S3 && null == s3.key ? E(s3.props.children) : s3, f4 = L(n2, g(T4) ? T4 : [T4], u4, t3, i4, r3, o3, e3, f4, c3, a3), p3.base = u4.__e, u4.__u &= -161, p3.__h.length && e3.push(p3), k3 && (p3.__E = p3.__ = null);
-      } catch (n3) {
+        p3.state = p3.__s, null != p3.getChildContext && (i4 = m(m({}, i4), p3.getChildContext())), M && !v3 && null != p3.getSnapshotBeforeUpdate && (_2 = p3.getSnapshotBeforeUpdate(y3, d3)), T4 = null != s3 && s3.type === S3 && null == s3.key ? E(s3.props.children) : s3, f4 = L(n3, g(T4) ? T4 : [T4], u4, t3, i4, r3, o3, e3, f4, c3, a3), p3.base = u4.__e, u4.__u &= -161, p3.__h.length && e3.push(p3), k3 && (p3.__E = p3.__ = null);
+      } catch (n4) {
         if (e3.length = h2, u4.__v = null, c3 || null != o3) {
-          if (n3.then) {
+          if (n4.then) {
             for (u4.__u |= c3 ? 160 : 128; f4 && 8 == f4.nodeType && f4.nextSibling; ) f4 = f4.nextSibling;
             null != o3 && (o3[o3.indexOf(f4)] = null), u4.__e = f4;
           } else if (null != o3) for (j3 = o3.length; j3--; ) b(o3[j3]);
         } else u4.__e = t3.__e;
-        null == u4.__k && (u4.__k = t3.__k || []), n3.then || B(u4), l.__e(n3, u4, t3);
+        null == u4.__k && (u4.__k = t3.__k || []), n4.then || B2(u4), l.__e(n4, u4, t3);
       }
     } else null == o3 && u4.__v == t3.__v ? (u4.__k = t3.__k, u4.__e = t3.__e) : f4 = u4.__e = G(t3.__e, u4, t3, i4, r3, o3, e3, c3, a3);
     return (s3 = l.diffed) && s3(u4), 128 & u4.__u ? void 0 : f4;
   }
-  function B(n2) {
-    n2 && (n2.__c && (n2.__c.__e = true), n2.__k && n2.__k.some(B));
+  function B2(n3) {
+    n3 && (n3.__c && (n3.__c.__e = true), n3.__k && n3.__k.some(B2));
   }
-  function D(n2, u4, t3) {
+  function D(n3, u4, t3) {
     for (var i4 = 0; i4 < t3.length; i4++) J(t3[i4], t3[++i4], t3[++i4]);
-    l.__c && l.__c(u4, n2), n2.some(function(u5) {
+    l.__c && l.__c(u4, n3), n3.some(function(u5) {
       try {
-        n2 = u5.__h, u5.__h = [], n2.some(function(n3) {
-          n3.call(u5);
+        n3 = u5.__h, u5.__h = [], n3.some(function(n4) {
+          n4.call(u5);
         });
-      } catch (n3) {
-        l.__e(n3, u5.__v);
+      } catch (n4) {
+        l.__e(n4, u5.__v);
       }
     });
   }
-  function E(n2) {
-    return "object" != typeof n2 || null == n2 || n2.__b > 0 ? n2 : g(n2) ? n2.map(E) : void 0 !== n2.constructor ? null : m({}, n2);
+  function E(n3) {
+    return "object" != typeof n3 || null == n3 || n3.__b > 0 ? n3 : g(n3) ? n3.map(E) : void 0 !== n3.constructor ? null : m({}, n3);
   }
   function G(u4, t3, i4, r3, o3, e3, f4, c3, a3) {
     var s3, h2, p3, v3, y3, w3, _2, m3 = i4.props || d, k3 = t3.props, x2 = t3.type;
@@ -4809,52 +5425,52 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     return u4;
   }
-  function J(n2, u4, t3) {
+  function J(n3, u4, t3) {
     try {
-      if ("function" == typeof n2) {
-        var i4 = "function" == typeof n2.__u;
-        i4 && n2.__u(), i4 && null == u4 || (n2.__u = n2(u4));
-      } else n2.current = u4;
-    } catch (n3) {
-      l.__e(n3, t3);
+      if ("function" == typeof n3) {
+        var i4 = "function" == typeof n3.__u;
+        i4 && n3.__u(), i4 && null == u4 || (n3.__u = n3(u4));
+      } else n3.current = u4;
+    } catch (n4) {
+      l.__e(n4, t3);
     }
   }
-  function K(n2, u4, t3) {
+  function K(n3, u4, t3) {
     var i4, r3;
-    if (l.unmount && l.unmount(n2), (i4 = n2.ref) && (i4.current && i4.current != n2.__e || J(i4, null, u4)), null != (i4 = n2.__c)) {
+    if (l.unmount && l.unmount(n3), (i4 = n3.ref) && (i4.current && i4.current != n3.__e || J(i4, null, u4)), null != (i4 = n3.__c)) {
       if (i4.componentWillUnmount) try {
         i4.componentWillUnmount();
-      } catch (n3) {
-        l.__e(n3, u4);
+      } catch (n4) {
+        l.__e(n4, u4);
       }
       i4.base = i4.__P = i4.__n = null;
     }
-    if (i4 = n2.__k) for (r3 = 0; r3 < i4.length; r3++) i4[r3] && K(i4[r3], u4, t3 || "function" != typeof n2.type);
-    t3 || b(n2.__e), n2.__c = n2.__ = n2.__e = void 0;
+    if (i4 = n3.__k) for (r3 = 0; r3 < i4.length; r3++) i4[r3] && K(i4[r3], u4, t3 || "function" != typeof n3.type);
+    t3 || b(n3.__e), n3.__c = n3.__ = n3.__e = void 0;
   }
-  function Q(n2, l3, u4) {
-    return this.constructor(n2, u4);
+  function Q(n3, l3, u4) {
+    return this.constructor(n3, u4);
   }
   function R(u4, t3, i4) {
     var r3, o3, e3, f4;
     t3 == document && (t3 = document.documentElement), l.__ && l.__(u4, t3), o3 = (r3 = "function" == typeof i4) ? null : i4 && i4.__k || t3.__k, e3 = [], f4 = [], q(t3, u4 = (!r3 && i4 || t3).__k = k(S3, null, [u4]), o3 || d, d, t3.namespaceURI, !r3 && i4 ? [i4] : o3 ? null : t3.firstChild ? n.call(t3.childNodes) : null, e3, !r3 && i4 ? i4 : o3 ? o3.__e : t3.firstChild, r3, f4), D(e3, u4, f4), u4.props.children = null;
   }
-  n = w.slice, l = { __e: function(n2, l3, u4, t3) {
+  n = w.slice, l = { __e: function(n3, l3, u4, t3) {
     for (var i4, r3, o3; l3 = l3.__; ) if ((i4 = l3.__c) && !i4.__) try {
-      if ((r3 = i4.constructor) && null != r3.getDerivedStateFromError && (i4.setState(r3.getDerivedStateFromError(n2)), o3 = i4.__d), null != i4.componentDidCatch && (i4.componentDidCatch(n2, t3 || {}), o3 = i4.__d), o3) return i4.__E = i4;
+      if ((r3 = i4.constructor) && null != r3.getDerivedStateFromError && (i4.setState(r3.getDerivedStateFromError(n3)), o3 = i4.__d), null != i4.componentDidCatch && (i4.componentDidCatch(n3, t3 || {}), o3 = i4.__d), o3) return i4.__E = i4;
     } catch (l4) {
-      n2 = l4;
+      n3 = l4;
     }
-    throw n2;
-  } }, u = 0, t = function(n2) {
-    return null != n2 && void 0 === n2.constructor;
-  }, C.prototype.setState = function(n2, l3) {
+    throw n3;
+  } }, u = 0, t = function(n3) {
+    return null != n3 && void 0 === n3.constructor;
+  }, C.prototype.setState = function(n3, l3) {
     var u4;
-    u4 = null != this.__s && this.__s != this.state ? this.__s : this.__s = m({}, this.state), "function" == typeof n2 && (n2 = n2(m({}, u4), this.props)), n2 && m(u4, n2), null != n2 && this.__v && (l3 && this._sb.push(l3), A(this));
-  }, C.prototype.forceUpdate = function(n2) {
-    this.__v && (this.__e = true, n2 && this.__h.push(n2), A(this));
-  }, C.prototype.render = S3, i = [], o = "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, e = function(n2, l3) {
-    return n2.__v.__b - l3.__v.__b;
+    u4 = null != this.__s && this.__s != this.state ? this.__s : this.__s = m({}, this.state), "function" == typeof n3 && (n3 = n3(m({}, u4), this.props)), n3 && m(u4, n3), null != n3 && this.__v && (l3 && this._sb.push(l3), A(this));
+  }, C.prototype.forceUpdate = function(n3) {
+    this.__v && (this.__e = true, n3 && this.__h.push(n3), A(this));
+  }, C.prototype.render = S3, i = [], o = "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, e = function(n3, l3) {
+    return n3.__v.__b - l3.__v.__b;
   }, H.__r = 0, f = Math.random().toString(8), c = "__d" + f, a = "__a" + f, s = /(PointerCapture)$|Capture$/i, h = 0, p = V(false), v = V(true), y = 0;
 
   // deed/src/ui/theme.ts
@@ -4928,6 +5544,10 @@ div.dose{border-left:3px solid var(--a);padding:2px 0 2px 10px;margin:8px 0}div.
 .chip.warn{border-color:#c9a35b}
 .say.bad{color:var(--bad)}
 .ledger li{align-items:baseline}
+.tally li{justify-content:space-between}
+.tally .what{flex:1;min-width:160px}
+.tally .num{font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+.rooms .code{width:100%;font-family:monospace;font-size:11px}
 .ledger .when{color:var(--m);font-size:12px;width:118px;flex:none}
 .ledger .what{flex:1;min-width:160px}
 a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
@@ -4966,11 +5586,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   // node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
   var f2 = 0;
   var i2 = Array.isArray;
-  function u2(e3, t3, n2, o3, i4, u4) {
+  function u2(e3, t3, n3, o3, i4, u4) {
     t3 || (t3 = {});
     var a3, c3, p3 = t3;
     if ("ref" in p3) for (c3 in p3 = {}, t3) "ref" == c3 ? a3 = t3[c3] : p3[c3] = t3[c3];
-    var l3 = { type: e3, props: p3, key: n2, ref: a3, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f2, __i: -1, __u: 0, __source: i4, __self: u4 };
+    var l3 = { type: e3, props: p3, key: n3, ref: a3, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f2, __i: -1, __u: 0, __source: i4, __self: u4 };
     if ("function" == typeof e3 && (a3 = e3.defaultProps)) for (c3 in a3) void 0 === p3[c3] && (p3[c3] = a3[c3]);
     return l.vnode && l.vnode(l3), l3;
   }
@@ -5003,6 +5623,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       icon: "\u{1F42E}",
       name: "Orders",
       small: "Whispered orders, who may give them",
+      screen: "orders",
       what: "Orders somebody can whisper to you (kneel, come here, say a line), and who may give which."
     },
     { icon: "\u{1F4D6}", name: "Ledger", small: "Everything kept and broken", screen: "ledger" },
@@ -5010,6 +5631,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       icon: "\u{1F4CA}",
       name: "Tally",
       small: "Deeds kept, shifts worked",
+      screen: "tally",
       what: "Counts: Deeds kept and broken, shifts worked, punishments served."
     },
     {
@@ -5023,6 +5645,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       icon: "\u{1F3E0}",
       name: "Rooms",
       small: "Saved room setups",
+      screen: "rooms",
       what: "Room setups kept and put back with one click."
     },
     { icon: "\u2699\uFE0F", name: "Settings", small: "Colours, and how the Deed's doin'", screen: "settings" }
@@ -5071,113 +5694,113 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var l2 = c2.__c;
   var m2 = c2.unmount;
   var p2 = c2.__;
-  function s2(n2, t3) {
-    c2.__h && c2.__h(r2, n2, o2 || t3), o2 = 0;
+  function s2(n3, t3) {
+    c2.__h && c2.__h(r2, n3, o2 || t3), o2 = 0;
     var u4 = r2.__H || (r2.__H = { __: [], __h: [] });
-    return n2 >= u4.__.length && u4.__.push({}), u4.__[n2];
+    return n3 >= u4.__.length && u4.__.push({}), u4.__[n3];
   }
-  function d2(n2) {
-    return o2 = 1, y2(D2, n2);
+  function d2(n3) {
+    return o2 = 1, y2(D2, n3);
   }
-  function y2(n2, u4, i4) {
+  function y2(n3, u4, i4) {
     var o3 = s2(t2++, 2);
-    if (o3.t = n2, !o3.__c && (o3.__ = [i4 ? i4(u4) : D2(void 0, u4), function(n3) {
-      var t3 = o3.__N ? o3.__N[0] : o3.__[0], r3 = o3.t(t3, n3);
+    if (o3.t = n3, !o3.__c && (o3.__ = [i4 ? i4(u4) : D2(void 0, u4), function(n4) {
+      var t3 = o3.__N ? o3.__N[0] : o3.__[0], r3 = o3.t(t3, n4);
       t3 !== r3 && (o3.__N = [r3, o3.__[1]], o3.__c.setState({}));
     }], o3.__c = r2, !r2.__f)) {
-      var f4 = function(n3, t3, r3) {
+      var f4 = function(n4, t3, r3) {
         if (!o3.__c.__H) return true;
-        var u5 = false, i5 = o3.__c.props !== n3;
-        if (o3.__c.__H.__.some(function(n4) {
-          if (n4.__N) {
+        var u5 = false, i5 = o3.__c.props !== n4;
+        if (o3.__c.__H.__.some(function(n5) {
+          if (n5.__N) {
             u5 = true;
-            var t4 = n4.__[0];
-            n4.__ = n4.__N, n4.__N = void 0, t4 !== n4.__[0] && (i5 = true);
+            var t4 = n5.__[0];
+            n5.__ = n5.__N, n5.__N = void 0, t4 !== n5.__[0] && (i5 = true);
           }
         }), c3) {
-          var f5 = c3.call(this, n3, t3, r3);
+          var f5 = c3.call(this, n4, t3, r3);
           return u5 ? f5 || i5 : f5;
         }
         return !u5 || i5;
       };
       r2.__f = true;
       var c3 = r2.shouldComponentUpdate, e3 = r2.componentWillUpdate;
-      r2.componentWillUpdate = function(n3, t3, r3) {
+      r2.componentWillUpdate = function(n4, t3, r3) {
         if (this.__e) {
           var u5 = c3;
-          c3 = void 0, f4(n3, t3, r3), c3 = u5;
+          c3 = void 0, f4(n4, t3, r3), c3 = u5;
         }
-        e3 && e3.call(this, n3, t3, r3);
+        e3 && e3.call(this, n4, t3, r3);
       }, r2.shouldComponentUpdate = f4;
     }
     return o3.__N || o3.__;
   }
   function j2() {
-    for (var n2; n2 = f3.shift(); ) {
-      var t3 = n2.__H;
-      if (n2.__P && t3) try {
-        t3.__h.some(z2), t3.__h.some(B2), t3.__h = [];
+    for (var n3; n3 = f3.shift(); ) {
+      var t3 = n3.__H;
+      if (n3.__P && t3) try {
+        t3.__h.some(z2), t3.__h.some(B3), t3.__h = [];
       } catch (r3) {
-        t3.__h = [], c2.__e(r3, n2.__v);
+        t3.__h = [], c2.__e(r3, n3.__v);
       }
     }
   }
-  c2.__b = function(n2) {
-    r2 = null, e2 && e2(n2);
-  }, c2.__ = function(n2, t3) {
-    n2 && t3.__k && t3.__k.__m && (n2.__m = t3.__k.__m), p2 && p2(n2, t3);
-  }, c2.__r = function(n2) {
-    a2 && a2(n2), t2 = 0;
-    var i4 = (r2 = n2.__c).__H;
-    i4 && (u3 === r2 ? (i4.__h = [], r2.__h = [], i4.__.some(function(n3) {
-      n3.__N && (n3.__ = n3.__N), n3.u = n3.__N = void 0;
-    })) : (i4.__h.some(z2), i4.__h.some(B2), i4.__h = [], t2 = 0)), u3 = r2;
-  }, c2.diffed = function(n2) {
-    v2 && v2(n2);
-    var t3 = n2.__c;
-    t3 && t3.__H && (t3.__H.__h.length && (1 !== f3.push(t3) && i3 === c2.requestAnimationFrame || ((i3 = c2.requestAnimationFrame) || w2)(j2)), t3.__H.__.some(function(n3) {
-      n3.u && (n3.__H = n3.u, n3.u = void 0);
+  c2.__b = function(n3) {
+    r2 = null, e2 && e2(n3);
+  }, c2.__ = function(n3, t3) {
+    n3 && t3.__k && t3.__k.__m && (n3.__m = t3.__k.__m), p2 && p2(n3, t3);
+  }, c2.__r = function(n3) {
+    a2 && a2(n3), t2 = 0;
+    var i4 = (r2 = n3.__c).__H;
+    i4 && (u3 === r2 ? (i4.__h = [], r2.__h = [], i4.__.some(function(n4) {
+      n4.__N && (n4.__ = n4.__N), n4.u = n4.__N = void 0;
+    })) : (i4.__h.some(z2), i4.__h.some(B3), i4.__h = [], t2 = 0)), u3 = r2;
+  }, c2.diffed = function(n3) {
+    v2 && v2(n3);
+    var t3 = n3.__c;
+    t3 && t3.__H && (t3.__H.__h.length && (1 !== f3.push(t3) && i3 === c2.requestAnimationFrame || ((i3 = c2.requestAnimationFrame) || w2)(j2)), t3.__H.__.some(function(n4) {
+      n4.u && (n4.__H = n4.u, n4.u = void 0);
     })), u3 = r2 = null;
-  }, c2.__c = function(n2, t3) {
-    t3.some(function(n3) {
+  }, c2.__c = function(n3, t3) {
+    t3.some(function(n4) {
       try {
-        n3.__h.some(z2), n3.__h = n3.__h.filter(function(n4) {
-          return !n4.__ || B2(n4);
+        n4.__h.some(z2), n4.__h = n4.__h.filter(function(n5) {
+          return !n5.__ || B3(n5);
         });
       } catch (r3) {
-        t3.some(function(n4) {
-          n4.__h && (n4.__h = []);
-        }), t3 = [], c2.__e(r3, n3.__v);
+        t3.some(function(n5) {
+          n5.__h && (n5.__h = []);
+        }), t3 = [], c2.__e(r3, n4.__v);
       }
-    }), l2 && l2(n2, t3);
-  }, c2.unmount = function(n2) {
-    m2 && m2(n2);
-    var t3, r3 = n2.__c;
-    r3 && r3.__H && (r3.__H.__.some(function(n3) {
+    }), l2 && l2(n3, t3);
+  }, c2.unmount = function(n3) {
+    m2 && m2(n3);
+    var t3, r3 = n3.__c;
+    r3 && r3.__H && (r3.__H.__.some(function(n4) {
       try {
-        z2(n3);
-      } catch (n4) {
-        t3 = n4;
+        z2(n4);
+      } catch (n5) {
+        t3 = n5;
       }
     }), r3.__H = void 0, t3 && c2.__e(t3, r3.__v));
   };
   var k2 = "function" == typeof requestAnimationFrame;
-  function w2(n2) {
+  function w2(n3) {
     var t3, r3 = function() {
-      clearTimeout(u4), k2 && cancelAnimationFrame(t3), setTimeout(n2);
+      clearTimeout(u4), k2 && cancelAnimationFrame(t3), setTimeout(n3);
     }, u4 = setTimeout(r3, 35);
     k2 && (t3 = requestAnimationFrame(r3));
   }
-  function z2(n2) {
-    var t3 = r2, u4 = n2.__c;
-    "function" == typeof u4 && (n2.__c = void 0, u4()), r2 = t3;
+  function z2(n3) {
+    var t3 = r2, u4 = n3.__c;
+    "function" == typeof u4 && (n3.__c = void 0, u4()), r2 = t3;
   }
-  function B2(n2) {
+  function B3(n3) {
     var t3 = r2;
-    n2.__c = n2.__(), r2 = t3;
+    n3.__c = n3.__(), r2 = t3;
   }
-  function D2(n2, t3) {
-    return "function" == typeof t3 ? t3(n2) : t3;
+  function D2(n3, t3) {
+    return "function" == typeof t3 ? t3(n3) : t3;
   }
 
   // deed/src/ui/fmt.ts
@@ -5689,7 +6312,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function LoadFields(props) {
-    const { load: load2, r: r3, put: put2, n: n2 } = props, m3 = LOAD_RE.exec(r3.p || "") || ["", "vulva", "50", ""];
+    const { load: load2, r: r3, put: put2, n: n3 } = props, m3 = LOAD_RE.exec(r3.p || "") || ["", "vulva", "50", ""];
     const h2 = m3[1], ml = Number(m3[2]), ovi = !!m3[3], lu = r3.lu && UNITS[r3.lu] ? r3.lu : "ml";
     const lq = r3.lq ?? String(Math.round(ml / UNITS[lu][0] * 100) / 100);
     const enc = (x2) => (x2.h ?? h2) + "=" + Math.max(1, Math.min(LOAD_MAX, Math.round(x2.ml ?? ml))) + (x2.ovi ?? ovi ? ",ovi=1" : "");
@@ -5701,13 +6324,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return /* @__PURE__ */ u2("div", { children: [
       /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "Where" }),
-        /* @__PURE__ */ u2("select", { "aria-label": "Where " + n2, value: h2, onChange: (e3) => put2({ p: enc({ h: val2(e3) }) }), children: load2.holes.map((x2) => /* @__PURE__ */ u2("option", { value: x2.v, children: x2.label })) })
+        /* @__PURE__ */ u2("select", { "aria-label": "Where " + n3, value: h2, onChange: (e3) => put2({ p: enc({ h: val2(e3) }) }), children: load2.holes.map((x2) => /* @__PURE__ */ u2("option", { value: x2.v, children: x2.label })) })
       ] }),
       /* @__PURE__ */ u2("div", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "How much" }),
         /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("input", { type: "number", "aria-label": "How much " + n2, min: 0, step: "any", size: 7, value: lq, onInput: (e3) => amount(val2(e3), lu) }),
-          /* @__PURE__ */ u2("select", { "aria-label": "Measured in " + n2, value: lu, onChange: (e3) => amount(lq, val2(e3)), children: Object.keys(UNITS).map((k3) => /* @__PURE__ */ u2("option", { value: k3, children: UNITS[k3][2] })) })
+          /* @__PURE__ */ u2("input", { type: "number", "aria-label": "How much " + n3, min: 0, step: "any", size: 7, value: lq, onInput: (e3) => amount(val2(e3), lu) }),
+          /* @__PURE__ */ u2("select", { "aria-label": "Measured in " + n3, value: lu, onChange: (e3) => amount(lq, val2(e3)), children: Object.keys(UNITS).map((k3) => /* @__PURE__ */ u2("option", { value: k3, children: UNITS[k3][2] })) })
         ] })
       ] }),
       over && /* @__PURE__ */ u2("p", { class: "muted", children: [
@@ -5717,12 +6340,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       !(want > 0) && /* @__PURE__ */ u2("p", { class: "muted", children: "Put in how much." }),
       /* @__PURE__ */ u2("label", { class: "tick", children: [
-        /* @__PURE__ */ u2("input", { type: "checkbox", "aria-label": "Ovipositor " + n2, checked: ovi, onChange: (e3) => put2({ p: enc({ ovi: ticked2(e3) }) }) }),
+        /* @__PURE__ */ u2("input", { type: "checkbox", "aria-label": "Ovipositor " + n3, checked: ovi, onChange: (e3) => put2({ p: enc({ ovi: ticked2(e3) }) }) }),
         " An ovipositor's: it pumps a clutch of eggs in with it"
       ] }),
       ovi && /* @__PURE__ */ u2("p", { class: "muted", children: "Eggs only go in a pussy or an ass, and only for somebody who's said ?eggs on at the farm. The farm girl books the clutch the next time they're in her room, and they lay it a couple of days on." }),
       /* @__PURE__ */ u2("label", { class: "tick", children: [
-        /* @__PURE__ */ u2("input", { type: "checkbox", "aria-label": "Addictive " + n2, checked: !!r3.hook, onChange: (e3) => put2({ hook: ticked2(e3) ? [] : void 0 }) }),
+        /* @__PURE__ */ u2("input", { type: "checkbox", "aria-label": "Addictive " + n3, checked: !!r3.hook, onChange: (e3) => put2({ hook: ticked2(e3) ? [] : void 0 }) }),
         " Addictive: they'll keep thinkin' about whose seed it was"
       ] }),
       r3.hook && /* @__PURE__ */ u2("label", { class: "field", children: [
@@ -5730,7 +6353,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2(
           "textarea",
           {
-            "aria-label": "Addiction lines " + n2,
+            "aria-label": "Addiction lines " + n3,
             rows: 4,
             maxLength: 900,
             value: r3.hook.join("\n"),
@@ -5854,7 +6477,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       GROUPS.map((g2) => {
         const defs3 = allDefs().filter((d3) => d3.group === g2.id);
         if (!defs3.length) return null;
-        const n2 = defs3.filter((d3) => stateIn(b2, d3.id).on).length;
+        const n3 = defs3.filter((d3) => stateIn(b2, d3.id).on).length;
         return /* @__PURE__ */ u2("div", { class: "card", children: [
           /* @__PURE__ */ u2("h2", { style: "cursor:pointer", onClick: () => setOpen(open2 === g2.id ? "" : g2.id), children: [
             open2 === g2.id ? "\u25BE" : "\u25B8",
@@ -5863,7 +6486,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             " ",
             g2.name,
             " ",
-            /* @__PURE__ */ u2("span", { class: "muted", children: n2 ? n2 + " on" : "" })
+            /* @__PURE__ */ u2("span", { class: "muted", children: n3 ? n3 + " on" : "" })
           ] }),
           open2 === g2.id && /* @__PURE__ */ u2("ul", { class: "list", children: defs3.map((d3) => /* @__PURE__ */ u2("li", { style: "cursor:pointer", onClick: () => go({ id: "rule", title: d3.name, arg: (mn ? mn + ":" : "") + d3.id }), children: [
             /* @__PURE__ */ u2("span", { class: "grow", children: [
@@ -5879,7 +6502,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function TheirBookAsk(props) {
-    const t3 = theirRules(props.mn), [asked, setAsked] = d2(false);
+    const t3 = theirRules(props.mn), [asked2, setAsked] = d2(false);
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: [
         "\u{1F4CF} ",
@@ -5888,7 +6511,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       t3 && t3.no ? /* @__PURE__ */ u2("p", { children: t3.why }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed decides who may see it." }),
       /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(props.mn), onClick: () => setAsked(askRules(props.mn)), children: "Ask to see it" }),
-      asked && !t3 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+      asked2 && !t3 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
     ] });
   }
   var lines = (v3) => Array.isArray(v3) ? v3.join("\n") : "";
@@ -6299,7 +6922,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function TheirDeeds(props) {
-    const mn = props.mn, T4 = theirDeeds(mn), [asked, setAsked] = d2(false);
+    const mn = props.mn, T4 = theirDeeds(mn), [asked2, setAsked] = d2(false);
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: [
         "\u{1F4DC} The Deeds bindin' ",
@@ -6323,7 +6946,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("span", { class: "chip" + (live(c3) ? " acc" : ""), children: leftOf(c3) })
       ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Nothin' they've let you see." })),
       /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn) || !runsDeed(mn), onClick: () => setAsked(askDeeds(mn)), children: T4 ? "Look again" : "Ask to see them" }),
-      asked && !T4 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+      asked2 && !T4 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
     ] });
   }
   function DeedScreen(props) {
@@ -6378,10 +7001,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "The clauses" }),
-        /* @__PURE__ */ u2("ul", { class: "list", children: c3.clauses.map((k3, n2) => /* @__PURE__ */ u2("li", { children: [
+        /* @__PURE__ */ u2("ul", { class: "list", children: c3.clauses.map((k3, n3) => /* @__PURE__ */ u2("li", { children: [
           /* @__PURE__ */ u2("span", { class: "grow", children: [
             /* @__PURE__ */ u2("b", { children: [
-              n2 + 1,
+              n3 + 1,
               ". ",
               clauseWords(c3, k3)
             ] }),
@@ -6396,7 +7019,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
               brings(c3, k3)
             ] })
           ] }),
-          !mineSide && c3.st === "signed" && k3.k === "text" && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => say2(markBroken(c3.id, n2) || "Marked: their Deed counts it."), children: "Mark it broken" })
+          !mineSide && c3.st === "signed" && k3.k === "text" && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => say2(markBroken(c3.id, n3) || "Marked: their Deed counts it."), children: "Mark it broken" })
         ] })) }),
         c3.puns.length > 0 && /* @__PURE__ */ u2("div", { children: [
           /* @__PURE__ */ u2("h2", { children: "Its punishments" }),
@@ -6433,8 +7056,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         ] }),
         mineSide && c3.st === "signed" && /* @__PURE__ */ u2("div", { children: [
           /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
-            const n2 = askLetOut(c3.id);
-            say2(n2 > 0 ? "Asked: " + n2 + " told." : n2 < 0 ? "You asked a moment ago: give them a few minutes." : "Nobody to ask just now.");
+            const n3 = askLetOut(c3.id);
+            say2(n3 > 0 ? "Asked: " + n3 + " told." : n3 < 0 ? "You asked a moment ago: give them a few minutes." : "Nobody to ask just now.");
           }, children: "Ask to be let out" }),
           mayEnd(c3, me()) && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => say2(endIt(c3.id) || "Ended."), children: "End it (either of you may)" }),
           freedomDue(c3) && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
@@ -6463,14 +7086,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var UNIT_MINS = { min: 1, h: 60, d: 1440 };
   var RULE_DEFS = () => allDefs().map((d3) => ({ id: d3.id, name: d3.name, group: d3.group }));
   function Desk(props) {
-    const c3 = props.c, [pick, setPick] = d2(""), [words, setWords2] = d2(""), [to, setTo] = d2(0), [msg, setMsg] = d2("");
+    const c3 = props.c, [pick, setPick] = d2(""), [words2, setWords2] = d2(""), [to, setTo] = d2(0), [msg, setMsg] = d2("");
     const [unit, setUnit] = d2(c3.mins % 1440 === 0 ? "d" : c3.mins % 60 === 0 ? "h" : "min");
     const put2 = (patch) => {
       const w3 = putDraft(c3.id, patch);
       setMsg(w3);
       draw();
     };
-    const putClause = (n2, patch) => put2({ clauses: c3.clauses.map((k3, i4) => i4 === n2 ? { ...k3, ...patch } : k3) });
+    const putClause = (n3, patch) => put2({ clauses: c3.clauses.map((k3, i4) => i4 === n3 ? { ...k3, ...patch } : k3) });
     const room = (W.ChatRoomCharacter || []).map((x2) => Number(x2.MemberNumber)).filter((m3) => m3 && m3 !== me() && runsDeed(m3));
     const used = c3.clauses.filter((k3) => k3.k === "rule").map((k3) => k3.rule);
     return /* @__PURE__ */ u2("div", { children: [
@@ -6523,7 +7146,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             MAX_CLAUSES
           ] })
         ] }),
-        c3.clauses.map((k3, n2) => /* @__PURE__ */ u2(ClauseEdit, { c: c3, k: k3, n: n2, put: (p3) => putClause(n2, p3), drop: () => put2({ clauses: c3.clauses.filter((_2, i4) => i4 !== n2) }) })),
+        c3.clauses.map((k3, n3) => /* @__PURE__ */ u2(ClauseEdit, { c: c3, k: k3, n: n3, put: (p3) => putClause(n3, p3), drop: () => put2({ clauses: c3.clauses.filter((_2, i4) => i4 !== n3) }) })),
         c3.clauses.length < MAX_CLAUSES && /* @__PURE__ */ u2("div", { children: [
           /* @__PURE__ */ u2("label", { class: "field", children: [
             /* @__PURE__ */ u2("span", { children: "Add a rule" }),
@@ -6541,10 +7164,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           }, children: "Add the rule" }),
           /* @__PURE__ */ u2("label", { class: "field", children: [
             /* @__PURE__ */ u2("span", { children: "Or a clause in your own words" }),
-            /* @__PURE__ */ u2("input", { value: words, maxLength: 300, placeholder: "e.g. Greet me on your knees", onInput: (e3) => setWords2(val3(e3)) })
+            /* @__PURE__ */ u2("input", { value: words2, maxLength: 300, placeholder: "e.g. Greet me on your knees", onInput: (e3) => setWords2(val3(e3)) })
           ] }),
-          /* @__PURE__ */ u2("button", { class: "btn", disabled: !words.trim(), onClick: () => {
-            put2({ clauses: [...c3.clauses, { k: "text", rule: "", set: {}, text: words.trim(), pi: [], n: 1, win: 60, again: "stack" }] });
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: !words2.trim(), onClick: () => {
+            put2({ clauses: [...c3.clauses, { k: "text", rule: "", set: {}, text: words2.trim(), pi: [], n: 1, win: 60, again: "stack" }] });
             setWords2("");
           }, children: "Add it" }),
           /* @__PURE__ */ u2("p", { class: "muted", children: "A rule notices a break by itself. A clause in your own words is broken when you, one of their keyholders, or (a farm Deed) the farm marks it broken." })
@@ -6600,11 +7223,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function ClauseEdit(props) {
-    const { c: c3, k: k3, n: n2, put: put2 } = props, d3 = k3.k === "rule" ? defOf(k3.rule) : void 0;
+    const { c: c3, k: k3, n: n3, put: put2 } = props, d3 = k3.k === "rule" ? defOf(k3.rule) : void 0;
     return /* @__PURE__ */ u2("div", { class: "dose", children: [
       /* @__PURE__ */ u2("p", { children: [
         /* @__PURE__ */ u2("b", { children: [
-          n2 + 1,
+          n3 + 1,
           ". ",
           k3.k === "rule" ? d3 ? d3.name : k3.rule : "In your own words"
         ] }),
@@ -6666,7 +7289,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     bad: "There's no such place."
   };
   var DAY_CHOICES = Array.from({ length: MAX_DAYS + 1 }, (_2, i4) => i4);
-  var dayWord = (n2) => n2 ? n2 + " day" + (n2 === 1 ? "" : "s") : "No end date";
+  var dayWord = (n3) => n3 ? n3 + " day" + (n3 === 1 ? "" : "s") : "No end date";
   function Keyholders() {
     const [num3, setNum] = d2(""), [say2, setSay2] = d2(""), [bad, setBad] = d2(false);
     const keys = keyholders(), locked = hardOn(), added = st().keys, mine2 = say("roles").self;
@@ -6734,8 +7357,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           ". Your own settings stay as they are; your keyholders can change them, let you out, or end it. The game's safeword always frees your body; here it asks your keyholders."
         ] }),
         /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
-          const n2 = askOut();
-          setSay2(n2 ? "Asked." : "");
+          const n3 = askOut();
+          setSay2(n3 ? "Asked." : "");
           draw();
         }, children: "Ask to be let out" }),
         /* @__PURE__ */ u2(Plea, { id: "hard" }),
@@ -6805,7 +7428,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
               tell(k3, keyDo(mn, "end"), "Ended");
               setSure("");
             }, children: "Yes, end their hardcore" }) : /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSure(k3 + ":end"), children: "End\u2026" }),
-            /* @__PURE__ */ u2("select", { "aria-label": "New end date", value: String(d3), onChange: (e3) => setExt(Object.assign({}, ext, { [k3]: Number(e3.currentTarget.value) })), children: DAY_CHOICES.map((n2) => /* @__PURE__ */ u2("option", { value: String(n2), children: n2 ? "End in " + dayWord(n2) : "No end date" })) }),
+            /* @__PURE__ */ u2("select", { "aria-label": "New end date", value: String(d3), onChange: (e3) => setExt(Object.assign({}, ext, { [k3]: Number(e3.currentTarget.value) })), children: DAY_CHOICES.map((n3) => /* @__PURE__ */ u2("option", { value: String(n3), children: n3 ? "End in " + dayWord(n3) : "No end date" })) }),
             /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn), title: here(mn) ? "" : "In the same room only", onClick: () => tell(k3, keyDo(mn, "extend", { days: d3 }), "End date set"), children: "Set" }),
             /* @__PURE__ */ u2("button", { class: "btn", onClick: () => go({ id: "theirs", title: nameOf(mn, w3.name), arg: mn }), children: "Their Deed" })
           ] }),
@@ -6827,7 +7450,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
 
   // deed/src/ui/ledger.tsx
-  var KIND_WORDS = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so", rule: "rules", broke: "broken", pun: "punishments", deed: "Deeds", curse: "curses" };
+  var KIND_WORDS = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so", rule: "rules", broke: "broken", pun: "punishments", deed: "Deeds", curse: "curses", order: "orders", shift: "shifts", brand: "brands" };
   var byWord = (mn, owner) => mn === owner ? owner === me() ? "you" : "them" : mn === BOT ? "the farm" : mn ? nameOf(mn) : "the Deed";
   function LedgerList(props) {
     const [kind, setKind] = d2("");
@@ -6927,7 +7550,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/ties.tsx
   var names = (l3) => l3.map((m3) => who(m3)).join(", ");
-  var count = (l3) => Array.isArray(l3) ? l3.length : 0;
+  var count2 = (l3) => Array.isArray(l3) ? l3.length : 0;
   function Belong() {
     const S6 = st(), P4 = W.Player || {}, [num3, setNum] = d2(""), [msg, setMsg] = d2(""), [bad, setBad] = d2(false);
     const own2 = ownerOf(), added = S6.keys, lovers = loversOf(), mine2 = !hardOn() && say("roles").self;
@@ -6980,9 +7603,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           /* @__PURE__ */ u2("span", { style: "min-width:9em", children: /* @__PURE__ */ u2("b", { children: "\u{1F4CB} The rest" }) }),
           /* @__PURE__ */ u2("span", { class: "grow", children: [
             "Your whitelist (",
-            count(P4.WhiteList),
+            count2(P4.WhiteList),
             "), then your friends (",
-            count(P4.FriendList),
+            count2(P4.FriendList),
             "), then everybody else."
           ] })
         ] })
@@ -7134,9 +7757,181 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
 
+  // deed/src/ui/tally.tsx
+  var n2 = (t3, k3) => Math.round(t3[k3] || 0);
+  function Row2(props) {
+    return /* @__PURE__ */ u2("li", { children: [
+      /* @__PURE__ */ u2("span", { class: "what", children: [
+        props.label,
+        props.hint ? /* @__PURE__ */ u2("span", { class: "muted", children: [
+          " \xB7 ",
+          props.hint
+        ] }) : null
+      ] }),
+      /* @__PURE__ */ u2("b", { class: "num", children: props.v })
+    ] });
+  }
+  function TallyView(props) {
+    const t3 = props.t, x2 = props.extra;
+    const hardMs = n2(t3, "hardMs") + (x2 ? x2.hardNow : 0);
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "\u{1F4DC} Deeds" }),
+        /* @__PURE__ */ u2("ul", { class: "list tally", children: [
+          /* @__PURE__ */ u2(Row2, { label: "Signed", v: n2(t3, "signed") }),
+          x2 && /* @__PURE__ */ u2(Row2, { label: "Holdin' you now", v: x2.held }),
+          /* @__PURE__ */ u2(Row2, { label: "Kept to the very end", v: n2(t3, "kept") }),
+          /* @__PURE__ */ u2(Row2, { label: "Let out early", v: n2(t3, "early"), hint: "released, asked out, or set free" }),
+          /* @__PURE__ */ u2(Row2, { label: "Ended by the safeword", v: n2(t3, "safeworded") }),
+          /* @__PURE__ */ u2(Row2, { label: "Clauses marked broken", v: n2(t3, "clause") })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "\u{1F4CF} Rules and punishments" }),
+        /* @__PURE__ */ u2("ul", { class: "list tally", children: [
+          /* @__PURE__ */ u2(Row2, { label: "Rules broken", v: n2(t3, "broke"), hint: "every time, written in the Ledger or not" }),
+          /* @__PURE__ */ u2(Row2, { label: "Punishments", v: n2(t3, "pun") }),
+          /* @__PURE__ */ u2(Row2, { label: "...lifted early", v: n2(t3, "punLifted") }),
+          /* @__PURE__ */ u2(Row2, { label: "Cursed gear put back", v: n2(t3, "curseBack") })
+        ] }),
+        x2 && x2.top.length > 0 && /* @__PURE__ */ u2("p", { class: "muted", children: [
+          "Broken most lately: ",
+          x2.top.map((r3) => r3.name + " (" + r3.n + ")").join(", ")
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "\u{1F512} Hardcore" }),
+        /* @__PURE__ */ u2("ul", { class: "list tally", children: [
+          /* @__PURE__ */ u2(Row2, { label: "Times locked in", v: n2(t3, "hard") }),
+          /* @__PURE__ */ u2(Row2, { label: "Time spent locked in", v: hardMs ? span(hardMs) : "none yet", hint: x2 && x2.hardNow ? "and countin'" : void 0 })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "\u{1F33E} On the farm" }),
+        /* @__PURE__ */ u2("ul", { class: "list tally", children: [
+          /* @__PURE__ */ u2(Row2, { label: "Shifts worked", v: n2(t3, "shifts"), hint: n2(t3, "shiftMs") ? span(n2(t3, "shiftMs")) + " on shift" : void 0 }),
+          /* @__PURE__ */ u2(Row2, { label: "Shifts left early", v: n2(t3, "shiftEarly") }),
+          /* @__PURE__ */ u2(Row2, { label: "Orders obeyed", v: n2(t3, "orders") }),
+          /* @__PURE__ */ u2(Row2, { label: "Orders missed", v: n2(t3, "ordersMissed") }),
+          /* @__PURE__ */ u2(Row2, { label: "Brands taken", v: n2(t3, "brands") })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: n2(t3, "since") ? "Countin' since " + when(n2(t3, "since")) + "." : "Nothin' counted yet: it starts with the first thing that happens." })
+    ] });
+  }
+  function TallyScreen() {
+    const S6 = st();
+    const top = Object.entries(S6.breaks).filter(([k3]) => !k3.startsWith("deal.")).map(([k3, v3]) => ({ name: (defOf(k3) || { name: k3 }).name, n: v3.length })).filter((r3) => r3.n > 0).sort((a3, b2) => b2.n - a3.n).slice(0, 3);
+    const extra = { held: dealsMine().filter(live).length, hardNow: hardOn() && S6.hard.since ? Math.max(0, now() - S6.hard.since) : 0, top };
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { children: "What you've kept, broken and served, counted as it happens. The Ledger shows the last things that happened; the Tally never forgets a number." }) }),
+      /* @__PURE__ */ u2(TallyView, { t: tallyAll(), extra })
+    ] });
+  }
+
+  // deed/src/ui/orders.tsx
+  var placeWord = (r3) => r3 === "off" ? "Nobody" : UP_FROM[r3] || r3;
+  function OrdersScreen() {
+    const [said, setSaid] = d2(""), mine2 = may(me(), "orders"), p3 = pending();
+    const lately = entries().filter((e3) => e3.k === "order").slice(-12).reverse();
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("p", { children: [
+          "Orders somebody can whisper you, like ",
+          /* @__PURE__ */ u2("b", { children: "!kneel" }),
+          " or ",
+          /* @__PURE__ */ u2("b", { children: "!say I'm a good cow" }),
+          ", or give from their Deed's page for you. A pose is done for you, if you could take it yourself and your Rule book allows it. Come here, say, beg and thank are yours to do within 90 seconds."
+        ] }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: `A missed order counts in your Tally, and as breakin' "Obey orders" if that rule's on you. Your safeword clears an order that's waitin'. Bein' offline never misses one.` })
+      ] }),
+      p3 && p3.until > now() && /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "Waitin' on you" }),
+        /* @__PURE__ */ u2("p", { children: [
+          nameOf(p3.by),
+          ": ",
+          p3.o === "say" ? "say \u201C" + p3.text + "\u201D" : p3.o === "come" ? "come here, next to them" : p3.o === "beg" ? "beg (with a please)" : "thank them",
+          ". ",
+          Math.max(0, Math.ceil((p3.until - now()) / 1e3)),
+          " seconds left."
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "Who may give which" }),
+        !mine2 && /* @__PURE__ */ u2("p", { class: "muted", children: `That isn't yours to change just now (your Ties say who may: "Say who may give which order").` }),
+        /* @__PURE__ */ u2("ul", { class: "list", children: ORDERS.map((d3) => /* @__PURE__ */ u2("li", { children: [
+          /* @__PURE__ */ u2("span", { class: "grow", children: [
+            /* @__PURE__ */ u2("b", { children: d3.label }),
+            " ",
+            /* @__PURE__ */ u2("span", { class: "muted", children: [
+              "\xB7 !",
+              d3.words[0],
+              d3.id === "say" ? " <the line>" : "",
+              " \xB7 ",
+              d3.about
+            ] })
+          ] }),
+          /* @__PURE__ */ u2(
+            "select",
+            {
+              "aria-label": "Who may order: " + d3.label,
+              disabled: !mine2,
+              value: minOf(d3.id),
+              onChange: (e3) => {
+                const w3 = setOrder(me(), d3.id, e3.currentTarget.value);
+                setSaid(w3);
+                draw();
+              },
+              children: GIVE_FROM.map((r3) => /* @__PURE__ */ u2("option", { value: r3, children: placeWord(r3) }))
+            }
+          )
+        ] })) }),
+        said && /* @__PURE__ */ u2("div", { class: "say", children: said })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "Lately" }),
+        lately.length ? /* @__PURE__ */ u2("ul", { class: "list ledger", children: lately.map((e3) => /* @__PURE__ */ u2("li", { children: [
+          /* @__PURE__ */ u2("span", { class: "when", children: when(e3.t) }),
+          /* @__PURE__ */ u2("span", { class: "what", children: e3.what })
+        ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "No orders yet." })
+      ] })
+    ] });
+  }
+  function GiveOrders(props) {
+    const mn = props.mn, T4 = theirOrders(mn), [line, setLine] = d2(""), A2 = lastAnswer();
+    const ok = here(mn) && !!props.ver;
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: "\u{1F42E} Orders" }),
+      !T4 && /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed says which orders you may give them. Without the Deed, whisper them: !kneel, !stand, !say and the line\u2026" }),
+      T4 && !T4.list.some((x2) => x2.may) && /* @__PURE__ */ u2("p", { class: "muted", children: "They take no orders from you." }),
+      T4 && T4.list.some((x2) => x2.may) && /* @__PURE__ */ u2("div", { children: [
+        /* @__PURE__ */ u2("div", { class: "row", children: T4.list.filter((x2) => x2.may && x2.id !== "say").map((x2) => /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn) || x2.id === "come" && !onMap(), title: x2.id === "come" && !onMap() ? "Map rooms only" : "", onClick: () => {
+          sendOrder(mn, x2.id);
+          draw();
+        }, children: x2.label })) }),
+        T4.list.some((x2) => x2.may && x2.id === "say") && /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("input", { type: "text", maxLength: 150, placeholder: "A line for them to say", value: line, onInput: (e3) => setLine(e3.currentTarget.value) }),
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: !line.trim() || !here(mn), onClick: () => {
+            sendOrder(mn, "say", line.trim());
+            setLine("");
+          }, children: "Order them to say it" })
+        ] })
+      ] }),
+      T4 && T4.set && /* @__PURE__ */ u2("details", { children: [
+        /* @__PURE__ */ u2("summary", { children: "Who may give which (you may change it, up to your own place)" }),
+        /* @__PURE__ */ u2("ul", { class: "list", children: T4.list.map((x2) => /* @__PURE__ */ u2("li", { children: [
+          /* @__PURE__ */ u2("span", { class: "grow", children: x2.label }),
+          /* @__PURE__ */ u2("select", { "aria-label": "Who may order: " + x2.label, value: x2.min, onChange: (e3) => sendOrderSet(mn, x2.id, e3.currentTarget.value), children: GIVE_FROM.map((r3) => /* @__PURE__ */ u2("option", { value: r3, children: placeWord(r3) })) })
+        ] })) })
+      ] }),
+      A2 && A2.from === mn && /* @__PURE__ */ u2("div", { class: "say", children: A2.done ? (A2.ok ? "Done: " : "Missed: ") + A2.o : A2.ok ? "Order given: " + A2.o + "." : A2.why || "Not taken." }),
+      /* @__PURE__ */ u2("button", { class: "btn", disabled: !ok, title: ok ? "" : "In the same room, and they need the Deed", onClick: () => askOrders(mn), children: T4 ? "Ask again" : "See what orders they take" })
+    ] });
+  }
+
   // deed/src/ui/theirs.tsx
   function TheirSays(props) {
-    const mn = props.mn, D3 = theirDeed(mn), [asked, setAsked] = d2(false), [num3, setNum] = d2("");
+    const mn = props.mn, D3 = theirDeed(mn), [asked2, setAsked] = d2(false), [num3, setNum] = d2("");
     const can = here(mn) && !!deedVer(mn);
     const preset = D3 ? (PRESETS.find((p3) => p3.id === D3.preset) || { name: "their own" }).name : "";
     return /* @__PURE__ */ u2("div", { class: "card", children: [
@@ -7214,7 +8009,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           children: D3 && !D3.no ? "Look again" : "Ask to see it"
         }
       ),
-      asked && !D3 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+      asked2 && !D3 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
     ] });
   }
   function YouHold(props) {
@@ -7269,7 +8064,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function TheirsScreen(props) {
-    const mn = props.mn, w3 = wards()[mn], L2 = theirLedger(mn), [asked, setAsked] = d2(false);
+    const mn = props.mn, w3 = wards()[mn], L2 = theirLedger(mn), [asked2, setAsked] = d2(false);
     const ver = deedVer(mn), name = nameOf(mn, w3 ? w3.name : "");
     return /* @__PURE__ */ u2("div", { children: [
       /* @__PURE__ */ u2("div", { class: "card", children: [
@@ -7294,6 +8089,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2(YouHold, { mn }),
       /* @__PURE__ */ u2(FarmHolds, { mn }),
       /* @__PURE__ */ u2(TheirSays, { mn }),
+      /* @__PURE__ */ u2(GiveOrders, { mn, ver: ver || "" }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "\u{1F4CF} Their Rule book" }),
         /* @__PURE__ */ u2("p", { class: "muted", children: "Their rules, and who may set them, are their Deed's to say." }),
@@ -7359,13 +8155,22 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             children: L2 ? "Read it again" : "Ask to read it"
           }
         ),
-        asked && !L2 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+        asked2 && !L2 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+      ] }),
+      L2 && !L2.no && L2.tally && /* @__PURE__ */ u2("div", { children: [
+        /* @__PURE__ */ u2("h2", { children: "\u{1F4CA} Their Tally" }),
+        /* @__PURE__ */ u2(TallyView, { t: L2.tally })
       ] })
     ] });
   }
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.17", what: [
+      "The Tally (/deed tally): counts that last. Deeds signed, kept to the end, let out early, ended by the safeword; rules broken, punishments, cursed gear put back; hardcore and the time spent in it; orders obeyed and missed. Whoever may read your Ledger sees it with it.",
+      "Rooms (/deed rooms): keep the room you're in (its map too, if you like) or a code from the game's room editor. Put one back on a room you're admin of with a click, or open it in the game's Create room from the lobby.",
+      "Orders (/deed orders): whisper !kneel, !stand, !spread, !fours, !back, !hands up, !come, !say and a line, !beg or !thank, or give them from their Deed's page. Each order says who may give it. Poses are done for you if you could take them yourself; the rest are yours to do in 90 seconds. A missed order counts, and breaks \u201CObey orders\u201D if it's on you."
+    ] },
     { v: "0.14", what: [
       "The farm's contracts can come as Deeds: written by the farm, ended early only by the farm (unless either side may), and if 30 days pass without a proprietor in your room, you're offered your freedom.",
       "Ask the farm to free you, from anybody's Deed or from hardcore: say why, and only the farm's proprietors read it. If they agree, you're freed the next time you're on the farm. The writer's told it ended, never why.",
@@ -7463,6 +8268,267 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] })) });
   }
 
+  // deed/src/roomsave.ts
+  var MAX_ROOMS = 12;
+  var nums = (v3) => Array.isArray(v3) ? [...new Set(v3.filter((x2) => typeof x2 === "number" && Number.isInteger(x2) && x2 > 0))].slice(0, 1e3) : [];
+  var words = (v3, n3) => Array.isArray(v3) ? v3.filter((x2) => typeof x2 === "string").map((x2) => x2.slice(0, 40)).slice(0, n3) : [];
+  var str2 = (v3, n3) => typeof v3 === "string" ? v3.slice(0, n3) : "";
+  function tidy(raw, withMap) {
+    const r3 = raw && typeof raw === "object" ? raw : null;
+    if (!r3 || typeof r3.Name !== "string") return null;
+    const m3 = r3.MapData && typeof r3.MapData === "object" ? r3.MapData : null;
+    const MapData = { Type: m3 && typeof m3.Type === "string" ? m3.Type.slice(0, 20) : "Never" };
+    if (withMap && m3) {
+      if (typeof m3.Fog === "boolean") MapData.Fog = m3.Fog;
+      if (typeof m3.Tiles === "string" && m3.Tiles.length <= 4e4) MapData.Tiles = m3.Tiles;
+      if (typeof m3.Objects === "string" && m3.Objects.length <= 4e4) MapData.Objects = m3.Objects;
+    }
+    const c3 = r3.Custom && typeof r3.Custom === "object" && !Array.isArray(r3.Custom) ? r3.Custom : null;
+    let Custom;
+    if (c3) {
+      Custom = {};
+      for (const [k3, v3] of Object.entries(c3).slice(0, 12)) if (/^[A-Za-z]{1,30}$/.test(k3) && (typeof v3 === "string" ? v3.length <= 400 : typeof v3 === "number" || typeof v3 === "boolean")) Custom[k3] = v3;
+    }
+    return {
+      Name: str2(r3.Name, 20).trim(),
+      Language: str2(r3.Language, 4) || "EN",
+      Description: str2(r3.Description, 100),
+      Background: str2(r3.Background, 100),
+      Limit: Math.max(2, Math.min(20, Math.round(Number(r3.Limit) || 10))),
+      Admin: nums(r3.Admin),
+      Whitelist: nums(r3.Whitelist),
+      Ban: nums(r3.Ban),
+      BlockCategory: words(r3.BlockCategory, 20),
+      Game: str2(r3.Game, 30),
+      Visibility: words(r3.Visibility, 6),
+      Access: words(r3.Access, 6),
+      MapData,
+      Custom,
+      Space: typeof r3.Space === "string" ? r3.Space.slice(0, 20) : void 0
+    };
+  }
+  function roomNow(withMap) {
+    if (!inRoom() || !W.ChatRoomData) return null;
+    let r3 = null;
+    try {
+      r3 = typeof W.ChatRoomGetSettings === "function" ? W.ChatRoomGetSettings(W.ChatRoomData) : null;
+    } catch (e3) {
+      r3 = null;
+    }
+    return tidy(r3 || W.ChatRoomData, withMap);
+  }
+  var amAdmin = () => {
+    try {
+      return inRoom() && (typeof W.ChatRoomPlayerIsAdmin === "function" ? !!W.ChatRoomPlayerIsAdmin() : nums((W.ChatRoomData || {}).Admin).includes(me()));
+    } catch (e3) {
+      return false;
+    }
+  };
+  var encode = (s3) => W.LZString ? W.LZString.compressToBase64(JSON.stringify(s3)) : "";
+  function decode(code, withMap) {
+    try {
+      const t3 = W.LZString && W.LZString.decompressFromBase64(String(code || "").trim());
+      return t3 ? tidy(JSON.parse(t3), withMap !== false) : null;
+    } catch (e3) {
+      return null;
+    }
+  }
+  var rooms = () => st().rooms;
+  var roomList = () => Object.entries(st().rooms).sort((a3, b2) => b2[1].at - a3[1].at);
+  var newId3 = () => "r" + Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+  function keep(name, s3, map) {
+    if (Object.keys(rooms()).length >= MAX_ROOMS) return "You've " + MAX_ROOMS + " rooms kept already: let one go first.";
+    const code = encode(s3);
+    if (!code) return "The game's packer isn't here, so the room can't be kept.";
+    if (code.length > 12e3) return map ? "That room's map is too big to keep: keep it without the map." : "That room's too big to keep.";
+    rooms()[newId3()] = { name: oneLine(name, 40) || s3.Name || "A room", at: now(), code, map, from: s3.Name };
+    save();
+    changed();
+    return "";
+  }
+  function keepRoom(name, withMap) {
+    const s3 = roomNow(withMap);
+    if (!s3) return "You need to be in a room to keep it.";
+    return keep(name || s3.Name, s3, withMap && !!s3.MapData.Tiles);
+  }
+  function keepCode(name, code) {
+    const s3 = decode(code);
+    if (!s3) return "That isn't a room code the game gave: in the room editor, Export copies one.";
+    return keep(name || s3.Name, s3, !!s3.MapData.Tiles);
+  }
+  function dropRoom(id) {
+    if (!rooms()[id]) return false;
+    delete rooms()[id];
+    save();
+    changed();
+    return true;
+  }
+  function renameRoom(id, name) {
+    const r3 = rooms()[id], n3 = oneLine(name, 40);
+    if (!r3 || !n3) return false;
+    r3.name = n3;
+    save();
+    changed();
+    return true;
+  }
+  var codeOf = (id) => rooms()[id] ? rooms()[id].code : "";
+  function putBack(id, withName) {
+    const r3 = rooms()[id], s3 = r3 && decode(r3.code);
+    if (!s3) return "That kept room can't be read.";
+    if (!inRoom()) return "You need to be in a room: or, in the lobby, open it in Create room.";
+    if (!amAdmin()) return "You're not an admin of this room, so it isn't yours to change.";
+    const cur = roomNow(true);
+    const Room = { ...s3, Name: withName ? s3.Name : cur ? cur.Name : s3.Name, Admin: [.../* @__PURE__ */ new Set([...s3.Admin, me()])], Space: cur ? cur.Space : s3.Space };
+    if (Room.Space === void 0) delete Room.Space;
+    if (!r3.map && cur) Room.MapData = cur.MapData.Type === s3.MapData.Type ? cur.MapData : s3.MapData;
+    if (!Room.Custom) delete Room.Custom;
+    if (typeof W.ServerSend !== "function") return "The game isn't connected.";
+    const P4 = W.Player;
+    W.ServerSend("ChatRoomAdmin", { MemberNumber: P4 && typeof P4.ID === "number" ? P4.ID : 0, Room, Action: "Update" });
+    return "";
+  }
+  function openCreate(id, done2) {
+    const r3 = rooms()[id], s3 = r3 && decode(r3.code);
+    if (!s3) return "That kept room can't be read.";
+    if (inRoom()) return "You're in a room: leave it first, or put this one back on it.";
+    if (typeof W.ChatAdminStart !== "function") return "The game's Create room isn't here (you need to be in the lobby).";
+    if (W.CurrentScreen !== "ChatSearch") return "Go to the lobby (the room list) first.";
+    const fill = { ...s3, Admin: [.../* @__PURE__ */ new Set([...s3.Admin, me()])] };
+    delete fill.Space;
+    try {
+      W.ChatAdminStart("create");
+    } catch (e3) {
+      return "The game's Create room didn't open.";
+    }
+    let tries3 = 0;
+    const go2 = () => {
+      if (W.CurrentScreen !== "ChatAdmin" || typeof W.ChatEditorAdminSettingsImport !== "function") {
+        if (++tries3 < 30) setTimeout(go2, 100);
+        else if (done2) done2("The game's Create room didn't open.");
+        return;
+      }
+      try {
+        W.ChatEditorAdminSettingsImport(fill);
+        if (done2) done2("");
+      } catch (e3) {
+        if (done2) done2("The game wouldn't take all of it: check the fields before you press Create.");
+      }
+    };
+    setTimeout(go2, 50);
+    return "";
+  }
+
+  // deed/src/ui/rooms.tsx
+  function RoomsScreen() {
+    const [name, setName] = d2(""), [map, setMap] = d2(false), [code, setCode] = d2(""), [said, setSaid] = d2("");
+    const [sure, setSure] = d2(""), [shown, setShown] = d2(""), [named, setNamed] = d2(""), [newName, setNewName] = d2("");
+    const list2 = roomList(), inside = inRoom(), admin = inside && amAdmin(), lobby = !inside && W.CurrentScreen === "ChatSearch";
+    const cur = inside ? roomNow(false) : null;
+    const tell = (why, ok) => {
+      setSaid(why || ok);
+      draw();
+    };
+    return /* @__PURE__ */ u2("div", { class: "rooms", children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("p", { children: "Room setups you've kept: its name, description, background, size, who's admin, whitelisted and banned, what's blocked, who can see it and come in, and its map if you like. Put one back with a click." }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: inside ? admin ? "You're admin here: puttin' one back changes this room (it keeps this room's name unless you say)." : "You're not an admin here, so you can keep this room but not change it." : lobby ? "You're in the lobby: open one in the game's Create room, then press Create." : "Go to a room to keep it or put one back, or to the lobby to make one from it." })
+      ] }),
+      said && /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { children: said }) }),
+      inside && /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          "Keep this room",
+          cur ? ": " + cur.Name : ""
+        ] }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: cur ? cur.Name : "Its name", value: name, onInput: (e3) => setName(e3.currentTarget.value) }),
+          /* @__PURE__ */ u2("label", { children: [
+            /* @__PURE__ */ u2("input", { type: "checkbox", checked: map, onChange: (e3) => setMap(e3.currentTarget.checked) }),
+            " with its map"
+          ] }),
+          /* @__PURE__ */ u2("button", { class: "btn acc", disabled: list2.length >= MAX_ROOMS, onClick: () => {
+            const w3 = keepRoom(name.trim(), map);
+            if (!w3) setName("");
+            tell(w3, "Kept.");
+          }, children: "Keep it" })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          "Kept rooms (",
+          list2.length,
+          " of ",
+          MAX_ROOMS,
+          ")"
+        ] }),
+        list2.length ? /* @__PURE__ */ u2("ul", { class: "list", children: list2.map(([id, r3]) => {
+          const s3 = decode(r3.code);
+          return /* @__PURE__ */ u2("li", { children: [
+            /* @__PURE__ */ u2("span", { class: "grow", children: [
+              named === id ? /* @__PURE__ */ u2("span", { class: "row", children: [
+                /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, value: newName, onInput: (e3) => setNewName(e3.currentTarget.value) }),
+                /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+                  renameRoom(id, newName);
+                  setNamed("");
+                }, children: "Save" })
+              ] }) : /* @__PURE__ */ u2("b", { children: r3.name }),
+              /* @__PURE__ */ u2("span", { class: "muted", children: [
+                " \xB7 ",
+                s3 ? s3.Name + ", " + s3.Limit + " folk, " + (s3.Background || "no background") : "can't be read",
+                r3.map ? ", with its map" : "",
+                " \xB7 kept ",
+                when(r3.at)
+              ] }),
+              s3 && s3.Description ? /* @__PURE__ */ u2("span", { class: "muted", children: [
+                /* @__PURE__ */ u2("br", {}),
+                s3.Description
+              ] }) : null
+            ] }),
+            admin && (sure === id + ":back" ? /* @__PURE__ */ u2("span", { class: "row", children: [
+              /* @__PURE__ */ u2("button", { class: "btn acc", onClick: () => {
+                tell(putBack(id, false), "Sent: the room changes in a moment.");
+                setSure("");
+              }, children: "Put it back" }),
+              /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+                tell(putBack(id, true), "Sent, name and all.");
+                setSure("");
+              }, children: "With its name too" })
+            ] }) : /* @__PURE__ */ u2("button", { class: "btn acc", onClick: () => setSure(id + ":back"), children: "Put it back\u2026" })),
+            lobby && /* @__PURE__ */ u2("button", { class: "btn acc", onClick: () => {
+              const w3 = openCreate(id, (why) => tell(why, "Filled in: check it, then press Create."));
+              if (w3) tell(w3, "");
+            }, children: "Make a room from it" }),
+            /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setShown(shown === id ? "" : id), children: shown === id ? "Hide its code" : "Its code" }),
+            /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+              setNamed(named === id ? "" : id);
+              setNewName(r3.name);
+            }, children: "Rename" }),
+            sure === id + ":drop" ? /* @__PURE__ */ u2("button", { class: "btn bad", onClick: () => {
+              dropRoom(id);
+              setSure("");
+            }, children: "Yes, let it go" }) : /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSure(id + ":drop"), children: "Let go\u2026" }),
+            shown === id && /* @__PURE__ */ u2("textarea", { class: "code", rows: 3, readOnly: true, value: codeOf(id), onFocus: (e3) => e3.currentTarget.select() })
+          ] });
+        }) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "None kept yet." }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: "A kept room's code is the game's own: paste it into the room editor's Import, or keep one from its Export below." })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "Keep a room code" }),
+        /* @__PURE__ */ u2("textarea", { class: "code", rows: 3, placeholder: "Paste a code from the game's room editor (Export)", value: code, onInput: (e3) => setCode(e3.currentTarget.value) }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: "Call it (optional)", value: inside ? "" : name, onInput: (e3) => setName(e3.currentTarget.value) }),
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: !code.trim() || list2.length >= MAX_ROOMS, onClick: () => {
+            const w3 = keepCode(inside ? "" : name.trim(), code);
+            if (!w3) {
+              setCode("");
+              setName("");
+            }
+            tell(w3, "Kept.");
+          }, children: "Keep it" })
+        ] })
+      ] })
+    ] });
+  }
+
   // deed/src/ui/window.tsx
   var host = null;
   var mount = null;
@@ -7535,6 +8601,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         return /* @__PURE__ */ u2(TheirsScreen, { mn: Number(s3.arg) || 0 });
       case "changelog":
         return /* @__PURE__ */ u2(ChangelogScreen, {});
+      case "tally":
+        return /* @__PURE__ */ u2(TallyScreen, {});
+      case "rooms":
+        return /* @__PURE__ */ u2(RoomsScreen, {});
+      case "orders":
+        return /* @__PURE__ */ u2(OrdersScreen, {});
       default:
         return /* @__PURE__ */ u2(MenuScreen, {});
     }
@@ -7623,6 +8695,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     deed: { id: "deeds", title: "Deeds" },
     contracts: { id: "deeds", title: "Deeds" },
     contract: { id: "deeds", title: "Deeds" },
+    tally: { id: "tally", title: "Tally" },
+    counts: { id: "tally", title: "Tally" },
+    rooms: { id: "rooms", title: "Rooms" },
+    room: { id: "rooms", title: "Rooms" },
+    orders: { id: "orders", title: "Orders" },
+    order: { id: "orders", title: "Orders" },
     ties: { id: "ties", title: "Ties" },
     perms: { id: "ties", title: "Ties" },
     permissions: { id: "ties", title: "Ties" },
@@ -7637,7 +8715,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     try {
       W.CommandCombine([{
         Tag: "deed",
-        Description: "[keys | ledger | ties | rules | punish | deeds | settings | status | safeword]: open The Farmhand's Deed",
+        Description: "[keys | ledger | tally | orders | ties | rules | punish | deeds | rooms | settings | status | safeword]: open The Farmhand's Deed",
         Action: (args) => {
           const a3 = String(args || "").trim().toLowerCase();
           if (a3 === "safeword") {
@@ -7718,265 +8796,6 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         if (typeof W.PreferenceSubscreenExtensionsClear === "function") W.PreferenceSubscreenExtensionsClear();
       } catch (e3) {
       }
-    });
-  }
-
-  // deed/src/rules/body.ts
-  var UPPER = [
-    { id: "", label: "any" },
-    { id: "BaseUpper", label: "free" },
-    { id: "BackBoxTie", label: "hands behind your back" },
-    { id: "BackElbowTouch", label: "elbows behind your back" },
-    { id: "BackCuffs", label: "wrists behind your back" },
-    { id: "Yoked", label: "yoked" },
-    { id: "OverTheHead", label: "arms overhead" }
-  ];
-  var LOWER = [
-    { id: "", label: "any" },
-    { id: "BaseLower", label: "standin'" },
-    { id: "LegsClosed", label: "legs closed" },
-    { id: "Spread", label: "legs spread" },
-    { id: "Kneel", label: "kneelin'" },
-    { id: "KneelingSpread", label: "kneelin', spread" }
-  ];
-  var FULL = [{ id: "", label: "none" }, { id: "Hogtied", label: "hogtied" }, { id: "AllFours", label: "on all fours" }];
-  var POSES = ["BaseUpper", "BackBoxTie", "BackElbowTouch", "BackCuffs", "Yoked", "OverTheHead", "BaseLower", "LegsClosed", "Spread", "Kneel", "KneelingSpread", "Hogtied", "AllFours"];
-  var poseLabel = (id) => ([...UPPER, ...LOWER, ...FULL].find((o3) => o3.id === id) || { label: id }).label;
-  var STANDING = ["BaseLower", "LegsClosed", "Spread"];
-  var B3 = (d3) => ({ group: "body", from: "both", ...d3 });
-  var BODY = [
-    B3({ id: "body.kneel", name: "Kneel", about: "You stay on your knees: you can't stand up by yourself, and you're put back down if you do.", canEnforce: true, canLog: true, from: "BC+", settings: [] }),
-    B3({
-      id: "body.hold",
-      name: "Held in a position",
-      about: "Your arms, your legs, or all of you held just so, and put back when you move.",
-      canEnforce: true,
-      canLog: true,
-      from: "BC+",
-      settings: [
-        { id: "full", kind: "choice", label: "All of you", def: "", options: FULL },
-        { id: "upper", kind: "choice", label: "Arms", def: "", options: UPPER },
-        { id: "lower", kind: "choice", label: "Legs", def: "Kneel", options: LOWER }
-      ]
-    }),
-    B3({
-      id: "body.poses",
-      name: "Forbidden poses",
-      about: "No changin' your pose by yourself, or not into these. Others can still pose you.",
-      canEnforce: true,
-      canLog: true,
-      settings: [
-        { id: "all", kind: "toggle", label: "No changin' your pose at all", def: false },
-        { id: "poses", kind: "picks", label: "Not into these", def: [], options: POSES.map((p3) => ({ id: p3, label: poseLabel(p3) })) }
-      ]
-    }),
-    B3({
-      id: "body.slow",
-      name: "Leave slowly",
-      about: "You always leave a room slowly, whatever you wear, and it takes as long as it's set to.",
-      canEnforce: false,
-      canLog: false,
-      from: "BCX",
-      settings: [{ id: "always", kind: "toggle", label: "Always slow, even with nothin' on", def: true }, { id: "secs", kind: "number", label: "Seconds it takes to leave", def: 10, min: 1, max: 600 }]
-    }),
-    B3({
-      id: "body.orgasm",
-      name: "Your orgasms",
-      about: "What happens when you peak, whatever you're wearin'.",
-      canEnforce: false,
-      canLog: false,
-      settings: [{ id: "mode", kind: "choice", label: "When you peak", def: "edge", options: [{ id: "edge", label: "edged: it never quite comes" }, { id: "ruin", label: "ruined" }, { id: "noresist", label: "you can't resist it" }] }]
-    }),
-    B3({ id: "body.secret", name: "Secret arousal", about: "You don't see your own arousal meter: it comes as a surprise.", canEnforce: false, canLog: false, settings: [] }),
-    B3({
-      id: "body.idle",
-      name: "When you're idle",
-      about: "Go quiet in a room too long and it shows. Bein' offline is never a break, only idle while you're here.",
-      canEnforce: false,
-      canLog: true,
-      settings: [
-        { id: "mins", kind: "number", label: "Minutes till you're idle", def: 5, min: 1, max: 120 },
-        { id: "afk", kind: "toggle", label: "The AFK face", def: true },
-        { id: "eyes", kind: "toggle", label: "Close your eyes", def: false },
-        { id: "kneel", kind: "toggle", label: "Kneel down", def: false },
-        { id: "reply", kind: "text", label: "Reply to whispers (blank: none)", def: "", maxLen: 150 }
-      ]
-    })
-  ];
-  register(...BODY);
-  var override = 0;
-  var unaided = (pose) => {
-    override++;
-    try {
-      return typeof W.PoseCanChangeUnaided === "function" && !!W.PoseCanChangeUnaided(W.Player, pose);
-    } catch (e3) {
-      return false;
-    } finally {
-      override--;
-    }
-  };
-  function put(pose) {
-    if (!W.Player || !unaided(pose)) return false;
-    try {
-      W.PoseSetActive(W.Player, pose, true);
-      if (typeof W.ChatRoomCharacterUpdate === "function" && W.CurrentScreen === "ChatRoom") W.ChatRoomCharacterUpdate(W.Player);
-      return true;
-    } catch (e3) {
-      return false;
-    }
-  }
-  var active = () => W.Player && Array.isArray(W.Player.ActivePose) ? W.Player.ActivePose : [];
-  function poseBlocked(pose) {
-    if (holds("body.kneel") && STANDING.includes(pose)) return "body.kneel";
-    if (holds("body.poses") && (setting("body.poses", "all") || (setting("body.poses", "poses") || []).includes(pose))) return "body.poses";
-    if (holds("body.hold")) {
-      const f4 = setting("body.hold", "full"), u4 = setting("body.hold", "upper"), l3 = setting("body.hold", "lower");
-      if (f4 && pose !== f4) return "body.hold";
-      if (u4 && UPPER.some((o3) => o3.id === pose) && pose !== u4) return "body.hold";
-      if (l3 && LOWER.some((o3) => o3.id === pose) && pose !== l3) return "body.hold";
-    }
-    return null;
-  }
-  var lastMove = Date.now();
-  var idle = false;
-  var saved = {};
-  var replied = {};
-  var moved = () => {
-    lastMove = Date.now();
-    if (idle) wake();
-  };
-  function wake() {
-    idle = false;
-    try {
-      if ("emo" in saved) W.CharacterSetFacialExpression(W.Player, "Emoticon", saved.emo || null);
-      if ("eyes" in saved) W.CharacterSetFacialExpression(W.Player, "Eyes", saved.eyes || null);
-    } catch (e3) {
-    }
-    saved = {};
-    replied = {};
-  }
-  function idleTick() {
-    if (!holds("body.idle") || W.CurrentScreen !== "ChatRoom") {
-      if (idle) wake();
-      return;
-    }
-    if (!idle && Date.now() - lastMove > setting("body.idle", "mins") * 6e4) {
-      idle = true;
-      const ex2 = (typeof W.WardrobeGetExpression === "function" ? W.WardrobeGetExpression(W.Player) : {}) || {};
-      if (setting("body.idle", "afk")) saved.emo = ex2.Emoticon;
-      if (setting("body.idle", "eyes")) saved.eyes = ex2.Eyes;
-      breach("body.idle", "", false);
-    }
-    if (!idle) return;
-    const ex = (typeof W.WardrobeGetExpression === "function" ? W.WardrobeGetExpression(W.Player) : {}) || {};
-    try {
-      if ("emo" in saved && ex.Emoticon !== "Afk") W.CharacterSetFacialExpression(W.Player, "Emoticon", "Afk");
-      if ("eyes" in saved && ex.Eyes !== "Closed") W.CharacterSetFacialExpression(W.Player, "Eyes", "Closed");
-    } catch (e3) {
-    }
-    if (setting("body.idle", "kneel") && W.Player && typeof W.Player.IsKneeling === "function" && !W.Player.IsKneeling()) put("Kneel");
-  }
-  function bodyTick() {
-    try {
-      if (!W.Player || W.CurrentScreen !== "ChatRoom") return;
-      if (enforced("body.kneel") && typeof W.Player.IsKneeling === "function" && !W.Player.IsKneeling() && put("Kneel")) breach("body.kneel", "Your Rule book puts you back on your knees.", true);
-      if (enforced("body.hold")) {
-        const want = [setting("body.hold", "full"), setting("body.hold", "upper"), setting("body.hold", "lower")].filter((x2) => x2);
-        const missing2 = want.filter((p3) => !active().includes(p3));
-        if (missing2.length && missing2.every((p3) => put(p3))) breach("body.hold", "Your Rule book puts you back how you're held.", true);
-      }
-      idleTick();
-    } catch (e3) {
-    }
-  }
-  var _idleFor = (ms) => {
-    lastMove = Date.now() - ms;
-  };
-  function initBody(mod2) {
-    const enforcedFn = enforced;
-    try {
-      mod2.hookFunction("PoseCanChangeUnaidedStatus", 0, (args, next) => {
-        const st2 = next(args), [C3, pose] = args;
-        if (override || !C3 || typeof C3.IsPlayer !== "function" || !C3.IsPlayer()) return st2;
-        const id = poseBlocked(pose);
-        return id && enforcedFn(id) ? Math.min(st2, 1) : st2;
-      });
-    } catch (e3) {
-    }
-    setInterval(bodyTick, 4e3);
-    try {
-      mod2.hookFunction("Player.IsSlow", 2, (args, next) => holds("body.slow") && setting("body.slow", "always") ? true : next(args));
-    } catch (e3) {
-    }
-    try {
-      mod2.hookFunction("ChatRoomMenuPerformAction", 2, (args, next) => {
-        if (!holds("body.slow") || args[0] !== "Exit") return next(args);
-        const before = Number(W.ChatRoomSlowtimer) || 0, r3 = next(args);
-        if (before === 0 && Number(W.ChatRoomSlowtimer) > 0) W.ChatRoomSlowtimer = (Number(W.CurrentTime) || Date.now()) + setting("body.slow", "secs") * 1e3;
-        return r3;
-      });
-    } catch (e3) {
-    }
-    mod2.hookFunction("ServerSend", 1, (args, next) => {
-      const d3 = args[1];
-      if (args[0] === "ChatRoomChat" && d3 && d3.Type === "Activity" && typeof d3.Content === "string" && holds("body.orgasm")) {
-        if (d3.Content.startsWith("OrgasmFailPassive")) d3.Content = "OrgasmFailPassive0";
-        else if (d3.Content.startsWith("OrgasmFailTimeout")) d3.Content = "OrgasmFailTimeout2";
-        else if (d3.Content.startsWith("OrgasmFailResist")) d3.Content = "OrgasmFailResist2";
-        else if (d3.Content.startsWith("OrgasmFailSurrender")) d3.Content = "OrgasmFailSurrender2";
-      }
-      return next(args);
-    });
-    try {
-      mod2.hookFunction("ActivityOrgasmPrepare", 5, (args, next) => {
-        const C3 = args[0];
-        if (!C3 || typeof C3.IsPlayer !== "function" || !C3.IsPlayer() || !holds("body.orgasm")) return next(args);
-        const mode = setting("body.orgasm", "mode");
-        if (mode === "edge") {
-          if (C3.ArousalSettings) C3.ArousalSettings.Progress = 95;
-          return;
-        }
-        if (mode === "ruin") {
-          const keep2 = W.Player.Effect;
-          W.Player.Effect = (keep2 || []).concat("DenialMode", "RuinOrgasms");
-          try {
-            return next(args);
-          } finally {
-            W.Player.Effect = keep2;
-          }
-        }
-        if (mode === "noresist") W.ActivityOrgasmGameResistCount = 496.5;
-        return next(args);
-      });
-    } catch (e3) {
-    }
-    try {
-      mod2.hookFunction("DrawArousalMeter", 5, (args, next) => args[0] && args[0].ID === 0 && holds("body.secret") ? void 0 : next(args));
-    } catch (e3) {
-    }
-    try {
-      mod2.hookFunction("ChatRoomCharacterViewClickCharacter", 5, (args, next) => {
-        const [C3, x2, y3, z3] = args;
-        if (C3 && C3.ID === 0 && holds("body.secret") && typeof W.MouseIn === "function") {
-          if (!C3.ArousalZoom && W.MouseIn(x2 + 60 * z3, y3 + 400 * z3, 80 * z3, 100 * z3)) return;
-          if (C3.ArousalZoom && W.MouseIn(x2 + 50 * z3, y3 + 200 * z3, 100 * z3, 500 * z3)) return;
-        }
-        return next(args);
-      });
-    } catch (e3) {
-    }
-    for (const e3 of ["mousedown", "mousemove", "keypress", "touchstart"]) W.document.addEventListener(e3, moved, true);
-    mod2.hookFunction("ChatRoomMessage", 8, (args, next) => {
-      const r3 = next(args), d3 = args[0];
-      try {
-        const txt = idle && holds("body.idle") ? oneLine(setting("body.idle", "reply") || "", 150) : "";
-        if (txt && d3 && d3.Type === "Whisper" && isMember(d3.Sender) && d3.Sender !== me() && Date.now() - (replied[d3.Sender] || 0) > 3e5 && typeof W.ChatRoomSendWhisper === "function") {
-          replied[d3.Sender] = Date.now();
-          sayAsDeed(() => W.ChatRoomSendWhisper(d3.Sender, "(" + txt + ")"));
-        }
-      } catch (e3) {
-      }
-      return r3;
     });
   }
 
@@ -8074,8 +8893,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var hearing = 0;
   var clearDeaf = false;
   var clearBlind = false;
-  function keepWords(text, keep2, chance, garble) {
-    return text.split(/(\([^)]*\)?|\s+)/).map((t3) => !t3 || /^\s+$/.test(t3) || t3.startsWith("(") ? t3 : keep2.includes(plain3(t3)) || chance && Math.random() < chance ? t3 : garble(t3)).join("");
+  function keepWords(text, keep3, chance, garble) {
+    return text.split(/(\([^)]*\)?|\s+)/).map((t3) => !t3 || /^\s+$/.test(t3) || t3.startsWith("(") ? t3 : keep3.includes(plain3(t3)) || chance && Math.random() < chance ? t3 : garble(t3)).join("");
   }
   function initSenses(mod2) {
     const p3 = (name, prio, f4) => {
@@ -8107,13 +8926,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     p3("ChatRoomMessage", 9, (args, next) => {
       const d3 = args[0];
       if (!d3 || typeof d3 !== "object") return next(args);
-      const heard2 = holds("senses.heard") && through("senses.heard", d3.Sender), seen = holds("senses.seen") && through("senses.seen", d3.Sender);
-      if (heard2 && setting("senses.heard", "gagged") && Array.isArray(d3.Dictionary)) {
+      const heard3 = holds("senses.heard") && through("senses.heard", d3.Sender), seen = holds("senses.seen") && through("senses.seen", d3.Sender);
+      if (heard3 && setting("senses.heard", "gagged") && Array.isArray(d3.Dictionary)) {
         const o3 = d3.Dictionary.find((x2) => x2 && typeof x2.Original === "string");
         if (o3 && (d3.Type === "Chat" || d3.Type === "Whisper")) d3.Content = String(o3.Original);
       }
       hearing++;
-      if (heard2) clearDeaf = true;
+      if (heard3) clearDeaf = true;
       if (seen) clearBlind = true;
       try {
         return next(args);
@@ -8124,21 +8943,21 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
     });
     p3("SpeechTransformDeafenIntensity", 3, (args, next) => {
-      const n2 = next(args);
-      return hearing && holds("senses.animal") ? Math.max(n2, Number(setting("senses.animal", "how")) || 4) : n2;
+      const n3 = next(args);
+      return hearing && holds("senses.animal") ? Math.max(n3, Number(setting("senses.animal", "how")) || 4) : n3;
     });
     p3("SpeechTransformGagGarble", 3, (args, next) => {
-      const [text, n2, ooc] = args;
-      if (!hearing || typeof text !== "string" || !text || !(n2 > 0)) return next(args);
-      const keep2 = [], animal = holds("senses.animal"), some = holds("senses.some");
+      const [text, n3, ooc] = args;
+      if (!hearing || typeof text !== "string" || !text || !(n3 > 0)) return next(args);
+      const keep3 = [], animal = holds("senses.animal"), some = holds("senses.some");
       if (!animal && !some) return next(args);
       if (animal) {
-        keep2.push(...FARM_WORDS, ...(setting("senses.animal", "words") || []).map(plain3));
+        keep3.push(...FARM_WORDS, ...(setting("senses.animal", "words") || []).map(plain3));
         const P4 = W.Player || {};
-        keep2.push(plain3(String(P4.Nickname || P4.Name || "")));
+        keep3.push(plain3(String(P4.Nickname || P4.Name || "")));
       }
-      if (some) keep2.push(...(setting("senses.some", "words") || []).map(plain3));
-      return keepWords(text, keep2.filter((x2) => x2), some && setting("senses.some", "random") ? 0.25 : 0, (t3) => next([t3, n2, ooc]));
+      if (some) keep3.push(...(setting("senses.some", "words") || []).map(plain3));
+      return keepWords(text, keep3.filter((x2) => x2), some && setting("senses.some", "random") ? 0.25 : 0, (t3) => next([t3, n3, ooc]));
     });
     const seenWhile = (mn, args, next) => {
       const on2 = holds("senses.seen") && through("senses.seen", mn);
@@ -8277,12 +9096,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     p3("DialogInventoryBuild", 1, (args, next) => {
       const c3 = args[0];
       if (!c3 || isMe(c3) || !holds("items.own")) return next(args);
-      const keep2 = c3.Inventory;
+      const keep3 = c3.Inventory;
       try {
         c3.Inventory = [];
         return next(args);
       } finally {
-        c3.Inventory = keep2;
+        c3.Inventory = keep3;
       }
     });
   }
@@ -8459,8 +9278,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       const d3 = args[0], r3 = next(args);
       try {
         if (d3 && !d3.BeepType && mayCall(d3.MemberNumber) && typeof d3.Message === "string" && typeof d3.ChatRoomName === "string" && d3.ChatRoomSpace != null) {
-          const words = String(setting("rooms.summon", "words") || "").trim().toLowerCase(), msg = d3.Message.trim().toLowerCase();
-          if (msg === "summon" || words && msg.startsWith(words)) {
+          const words2 = String(setting("rooms.summon", "words") || "").trim().toLowerCase(), msg = d3.Message.trim().toLowerCase();
+          if (msg === "summon" || words2 && msg.startsWith(words2)) {
             const secs = setting("rooms.summon", "secs"), room = d3.ChatRoomName, space = d3.ChatRoomSpace, who3 = nameOf(d3.MemberNumber, d3.MemberName);
             note("\u{1F4CF} " + who3 + " calls you to \u201C" + room + "\u201D: you're taken there in " + secs + " seconds.");
             setTimeout(() => {
@@ -8502,7 +9321,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   // deed/src/rules/social.ts
   var S5 = (d3) => ({ group: "social", from: "both", ...d3 });
   var EVERY = [{ id: "", label: "everybody" }, ...RANKS2];
-  var tog = (id, label, def) => ({ id, kind: "toggle", label, def });
+  var tog = (id, label2, def) => ({ id, kind: "toggle", label: label2, def });
   var fmtTime = (ms) => {
     const m3 = Math.floor(ms / 6e4), h2 = Math.floor(m3 / 60);
     return h2 ? h2 + " h " + m3 % 60 + " min" : m3 + " min";
@@ -8742,8 +9561,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (!helloDone && W.CurrentScreen && W.CurrentScreen !== "Login") {
       helloDone = true;
       if (holds("social.hello")) {
-        const words = String(setting("social.hello", "words") || "").trim(), l3 = setting("social.hello", "members") || [];
-        for (const mn of l3) if (isMember(mn) && mn !== me()) W.ServerSend("AccountBeep", words ? { MemberNumber: mn, BeepType: "", IsSecret: true, Message: words } : { MemberNumber: mn, BeepType: "", IsSecret: true });
+        const words2 = String(setting("social.hello", "words") || "").trim(), l3 = setting("social.hello", "members") || [];
+        for (const mn of l3) if (isMember(mn) && mn !== me()) W.ServerSend("AccountBeep", words2 ? { MemberNumber: mn, BeepType: "", IsSecret: true, Message: words2 } : { MemberNumber: mn, BeepType: "", IsSecret: true });
       }
     }
     if (holds("social.voice") && inRoom()) {
@@ -8808,11 +9627,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
     }
     if (holds("social.money") && typeof p3.Money === "number" && isFinite(p3.Money)) {
-      const last = memo("money.last");
-      if (last === void 0) remember("money.last", p3.Money);
-      else if (last !== p3.Money) {
-        if (p3.Money < last) add(me(), "rule", "spent " + (last - p3.Money) + " money (" + p3.Money + " left)");
-        else if (setting("social.money", "earn")) add(me(), "rule", "earned " + (p3.Money - last) + " money (" + p3.Money + " now)");
+      const last2 = memo("money.last");
+      if (last2 === void 0) remember("money.last", p3.Money);
+      else if (last2 !== p3.Money) {
+        if (p3.Money < last2) add(me(), "rule", "spent " + (last2 - p3.Money) + " money (" + p3.Money + " left)");
+        else if (setting("social.money", "earn")) add(me(), "rule", "earned " + (p3.Money - last2) + " money (" + p3.Money + " now)");
         remember("money.last", p3.Money);
       }
     } else if (memo("money.last") !== void 0) remember("money.last", void 0);
@@ -8881,10 +9700,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     });
     p3("ChatRoomAttemptLeave", 4, (args, next) => {
       const room = W.ChatRoomData && W.ChatRoomData.Name ? String(W.ChatRoomData.Name).toLowerCase() : "";
-      const words = String(setting("social.farewell", "words") || "").trim();
-      if (holds("social.farewell") && words && room && inRoom() && !(saidBye.get(room) > Date.now())) {
+      const words2 = String(setting("social.farewell", "words") || "").trim();
+      if (holds("social.farewell") && words2 && room && inRoom() && !(saidBye.get(room) > Date.now())) {
         saidBye.set(room, Date.now() + 6e5);
-        sayLine(words);
+        sayLine(words2);
       }
       return next(args);
     });
@@ -8918,12 +9737,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       try {
         const pl = P2();
         if (holds("social.unseen") && pl && typeof pl.GetBlindLevel === "function" && pl.GetBlindLevel() >= 3) {
-          const keep2 = setting("social.unseen", "members") || [];
+          const keep3 = setting("social.unseen", "members") || [];
           W.document.querySelectorAll(".friend-list-row").forEach((row) => {
             const num3 = row.querySelector(".MemberNumber"), name = row.querySelector(".MemberName");
             if (!num3) return;
             const mn = Number.parseInt(num3.textContent || "", 10);
-            if (keep2.includes(mn)) return;
+            if (keep3.includes(mn)) return;
             num3.textContent = "######";
             if (name) name.textContent = "Someone";
             row.querySelectorAll("button").forEach((b2) => {
@@ -9039,24 +9858,24 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const LEVEL2 = { icons: 1, arousal: 2, names: 3 };
     p3("ChatRoomCharacterViewDraw", 1, (args, next) => {
       if (!holds("social.names")) return next(args);
-      const ww = W, keep2 = ww.ChatRoomHideIconState;
+      const ww = W, keep3 = ww.ChatRoomHideIconState;
       try {
-        ww.ChatRoomHideIconState = Math.max(Number(keep2) || 0, LEVEL2[setting("social.names", "level")] || 1);
+        ww.ChatRoomHideIconState = Math.max(Number(keep3) || 0, LEVEL2[setting("social.names", "level")] || 1);
         return next(args);
       } finally {
-        ww.ChatRoomHideIconState = keep2;
+        ww.ChatRoomHideIconState = keep3;
       }
     });
     p3("CharacterLoadCanvas", 2, (args, next) => {
       if (!holds("social.names") || !setting("social.names", "emoticons") || typeof W.InventoryGet !== "function") return next(args);
       const e3 = W.InventoryGet(args[0], "Emoticon");
       if (!e3 || !e3.Property || e3.Property.Expression === void 0) return next(args);
-      const keep2 = e3.Property.Expression;
+      const keep3 = e3.Property.Expression;
       try {
         e3.Property.Expression = null;
         return next(args);
       } finally {
-        e3.Property.Expression = keep2;
+        e3.Property.Expression = keep3;
       }
     });
     setInterval(socialTick, 3e3);
@@ -9268,7 +10087,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     return C2;
   }
-  var keep = (soon) => remember("qCount", JSON.stringify({ d: cDay, c: counts() }), soon);
+  var keep2 = (soon) => remember("qCount", JSON.stringify({ d: cDay, c: counts() }), soon);
   function loadsNow() {
     try {
       const d3 = disp();
@@ -9278,8 +10097,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
   }
   var loadsToday = (c3) => {
-    const n2 = loadsNow();
-    return n2 < 0 || c3.l0 < 0 ? 0 : Math.max(0, n2 - c3.l0);
+    const n3 = loadsNow();
+    return n3 < 0 || c3.l0 < 0 ? 0 : Math.max(0, n3 - c3.l0);
   };
   var mins4 = (m3) => {
     const h2 = Math.floor(m3 / 60), r3 = Math.round(m3 % 60);
@@ -9295,10 +10114,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function heardFarm(q2) {
     if (!q2 || typeof q2 !== "object") return;
-    const x2 = q2, n2 = (v3, hi2) => typeof v3 === "number" && isFinite(v3) ? Math.max(-1, Math.min(hi2, Math.round(v3))) : 0;
+    const x2 = q2, n3 = (v3, hi2) => typeof v3 === "number" && isFinite(v3) ? Math.max(-1, Math.min(hi2, Math.round(v3))) : 0;
     const f4 = {
-      milk: x2.milk && typeof x2.milk === "object" ? { q: n2(x2.milk.q, 1e6), got: n2(x2.milk.got, 1e6) } : null,
-      drone: x2.drone && typeof x2.drone === "object" ? { n: n2(x2.drone.n, 100), got: n2(x2.drone.got, 1e3) } : null,
+      milk: x2.milk && typeof x2.milk === "object" ? { q: n3(x2.milk.q, 1e6), got: n3(x2.milk.got, 1e6) } : null,
+      drone: x2.drone && typeof x2.drone === "object" ? { n: n3(x2.drone.n, 100), got: n3(x2.drone.got, 1e3) } : null,
       at: now()
     };
     remember("qFarm", JSON.stringify(f4));
@@ -9395,22 +10214,22 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   register(...QUOTAS);
   var OWN = ["quota.orgasm", "quota.used", "quota.say", "quota.kneel", "quota.gear", "quota.farm", "quota.loads"];
   function shortOf(id, c3) {
-    const n2 = (k3) => Number(setting(id, k3)) || 0, x2 = (v3) => String(v3);
+    const n3 = (k3) => Number(setting(id, k3)) || 0, x2 = (v3) => String(v3);
     switch (id) {
       case "quota.orgasm":
-        return setting(id, "how") === "most" ? null : [c3.orgasm, n2("n"), x2];
+        return setting(id, "how") === "most" ? null : [c3.orgasm, n3("n"), x2];
       case "quota.used":
-        return [c3.used, n2("n"), x2];
+        return [c3.used, n3("n"), x2];
       case "quota.say":
-        return [c3.say, n2("n"), x2];
+        return [c3.say, n3("n"), x2];
       case "quota.kneel":
-        return [Math.floor(c3.kneel), n2("mins"), mins4];
+        return [Math.floor(c3.kneel), n3("mins"), mins4];
       case "quota.gear":
-        return [Math.floor(c3.gear[String(setting(id, "what"))] || 0), n2("mins"), mins4];
+        return [Math.floor(c3.gear[String(setting(id, "what"))] || 0), n3("mins"), mins4];
       case "quota.farm":
-        return [Math.floor(c3.farm), n2("mins"), mins4];
+        return [Math.floor(c3.farm), n3("mins"), mins4];
       case "quota.loads":
-        return [loadsToday(c3), n2("n"), x2];
+        return [loadsToday(c3), n3("n"), x2];
     }
     return null;
   }
@@ -9427,10 +10246,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     return out;
   }
-  function bump(k3) {
+  function bump2(k3) {
     const c3 = counts();
     c3[k3]++;
-    keep(true);
+    keep2(true);
     if (k3 === "orgasm" && holds("quota.orgasm") && setting("quota.orgasm", "how") === "most" && c3.orgasm > (Number(setting("quota.orgasm", "n")) || 0)) {
       note("\u{1F4CA} That's " + c3.orgasm + " today: over your quota of " + setting("quota.orgasm", "n") + ". That's a break.");
       breach("quota.orgasm", "", false);
@@ -9457,7 +10276,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
       C2 = fresh3();
       cDay = day;
-      keep();
+      keep2();
     }
     const dt = lastTick ? Math.min(60, Math.max(0, (Date.now() - lastTick) / 1e3)) / 60 : 0;
     lastTick = Date.now();
@@ -9466,11 +10285,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       if (is("IsKneeling")) c3.kneel += dt;
       for (const g2 of GEAR_OPTS) if (geared(g2.id)) c3.gear[g2.id] = (c3.gear[g2.id] || 0) + dt;
       if (here(BOT)) c3.farm += dt;
-      keep();
+      keep2();
     }
     if (c3.l0 < 0) {
       c3.l0 = loadsNow();
-      if (c3.l0 >= 0) keep();
+      if (c3.l0 >= 0) keep2();
     }
     sendFarm();
   }
@@ -9510,7 +10329,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     if (m3.why === "books") note("\u{1F4CA} The farm girl says you're not on her books, so she keeps no quota of yours.");
   }
-  function missed2(x2) {
+  function missed3(x2) {
     if (!x2 || typeof x2 !== "object") return;
     const o3 = x2, at3 = Number(o3.at) || 0;
     if (at3 && at3 <= (Number(memo("qMissAt")) || 0)) return;
@@ -9528,7 +10347,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       return true;
     }
     if (m3.type === "deedQuotaMiss") {
-      missed2(m3);
+      missed3(m3);
       return true;
     }
     return false;
@@ -9536,14 +10355,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function initQuotas(mod2) {
     whenWelcome((m3) => {
       heardFarm(m3.quota);
-      if (Array.isArray(m3.miss)) for (const x2 of m3.miss.slice(0, 10)) missed2(x2);
+      if (Array.isArray(m3.miss)) for (const x2 of m3.miss.slice(0, 10)) missed3(x2);
     });
     try {
       mod2.hookFunction("ActivityOrgasmStart", 5, (args, next) => {
         const c3 = args[0], ruined = !!W.ActivityOrgasmRuined;
         const r3 = next(args);
         try {
-          if (c3 && typeof c3.IsPlayer === "function" && c3.IsPlayer() && !ruined) bump("orgasm");
+          if (c3 && typeof c3.IsPlayer === "function" && c3.IsPlayer() && !ruined) bump2("orgasm");
         } catch (e3) {
         }
         return r3;
@@ -9556,10 +10375,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         if (d3 && me()) {
           if (d3.Type === "Activity" && typeof d3.Sender === "number" && d3.Sender !== me() && Array.isArray(d3.Dictionary)) {
             const e3 = d3.Dictionary.find((x2) => x2 && x2.TargetCharacter != null);
-            if (e3 && Number(e3.TargetCharacter) === me()) bump("used");
+            if (e3 && Number(e3.TargetCharacter) === me()) bump2("used");
           } else if (d3.Sender === me() && (d3.Type === "Chat" || d3.Type === "Whisper") && typeof d3.Content === "string" && holds("quota.say")) {
             const want = plain5(String(setting("quota.say", "line") || ""));
-            if (want && plain5(spoken(d3.Content)).includes(want)) bump("say");
+            if (want && plain5(spoken(d3.Content)).includes(want)) bump2("say");
           }
         }
       } catch (e3) {
@@ -9575,7 +10394,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     cDay = "";
     lastTick = 0;
     askedAt3 = 0;
-  }, bump };
+  }, bump: bump2 };
 
   // deed/src/index.ts
   var sdk = import_bondage_club_mod_sdk.default.default || import_bondage_club_mod_sdk.default;
@@ -9597,7 +10416,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     cleanPunish();
     cleanCurses();
     initDeeds();
-    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onQuotaMsg(m3) || onDealMsg(m3) || onFarmMsg(m3));
+    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onQuotaMsg(m3) || onDealMsg(m3) || onOrderMsg(m3) || onFarmMsg(m3));
     initSpeech(mod);
     initBeeps(mod);
     initSenses(mod);
@@ -9609,6 +10428,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     initPunish();
     initCurses();
     initQuotas(mod);
+    initOrders(mod);
     initPeers(mod, () => {
       announce();
       hello(true);
@@ -9794,6 +10614,26 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     setNever,
     theirCurses,
     askCurses,
-    askCurseDo
+    askCurseDo,
+    giveOrder: give,
+    setOrder,
+    orderList,
+    orderPending: pending,
+    orderTick,
+    orderHeard: heard2,
+    readWhisper,
+    askOrders,
+    theirOrders,
+    sendOrder,
+    tallyAll,
+    tallyCount: count,
+    keepRoom,
+    keepCode,
+    putBack,
+    openCreate,
+    roomList,
+    dropRoom,
+    renameRoom,
+    roomDecode: decode
   };
 })();

@@ -40,6 +40,9 @@ import { ruleStatus, memo, breach } from "./rules/engine";
 import { initQuotas, onQuotaMsg, quotaTick, sendFarm, _quota } from "./rules/quota";
 import { initDeeds, cleanDeeds, onDealMsg, dealTick, newDraft, putDraft, dropDraft, offer, withdraw, sign, decline, endIt, endDeal, askLetOut, markBroken, takeFreedom, dealsMine, dealsWrote, dealOf, live, signCheck, askDeeds, theirDeeds, _deeds, plea, pleaded, freedomDue, brings } from "./deeds";
 import { initSpeech, initBeeps, check as speechCheck, change as speechChange, _resetSpeech } from "./rules/speech";
+import { tallyAll, count as tallyCount } from "./tally";
+import { initOrders, onOrderMsg, give as giveOrder, setOrder, orderList, pending as orderPending, orderTick, heard as orderHeard, readWhisper, askOrders, theirOrders, sendOrder } from "./orders";
+import { keepRoom, keepCode, putBack, openCreate, roomList, dropRoom, renameRoom, decode as roomDecode } from "./roomsave";
 
 const sdk = ((sdkModule as unknown as { default?: unknown }).default || sdkModule) as { registerMod(info: { name: string; fullName: string; version: string }): unknown };
 
@@ -56,8 +59,8 @@ function start(): void {
   if (started) return;
   started = true; account = me();
   load(); cleanRules(); cleanPunish(); cleanCurses(); initDeeds();
-  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onCurseMsg(m) || onQuotaMsg(m) || onDealMsg(m) || onFarmMsg(m));
-  initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod); initSocial(mod); initSettings(); initPunish(); initCurses(); initQuotas(mod);
+  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onCurseMsg(m) || onQuotaMsg(m) || onDealMsg(m) || onOrderMsg(m) || onFarmMsg(m));
+  initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod); initSocial(mod); initSettings(); initPunish(); initCurses(); initQuotas(mod); initOrders(mod);
   initPeers(mod, () => { announce(); hello(true); });
   initSafeword(mod);
   initProfile(mod);
@@ -102,4 +105,6 @@ W.FarmhandDeed = Object.freeze({
 if (W.__FARMHAND_TEST__) W.__deed = { breach, plea, pleaded, freedomDue, brings, newDraft, putDraft, dropDraft, offer, withdraw, sign, decline, endIt, endDeal, askLetOut, markBroken, takeFreedom, dealsMine, dealsWrote, dealOf, live, signCheck, askDeeds, theirDeeds, dealTick, _deeds, quotaTick, sendFarm, _quota, onQuotaMsg, st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, may, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger,
   setRule, setBookCond, setLimit, holds, enforced, ruleState: state, tickRules, askRules, askRuleSet, theirRules, _resetRules, speechCheck, speechChange, _resetSpeech, poseBlocked, bodyTick, _idleFor, itemHidden, itemWhy, mayLeave, mayEnter, mayCall, roomTick, socialTick, pinTick, handsOff, ruleStatus, memo, _voiceDue,
   makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, cleanPunish, punSummary, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun,
-  addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo };
+  addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo,
+  giveOrder, setOrder, orderList, orderPending, orderTick, orderHeard, readWhisper, askOrders, theirOrders, sendOrder,
+  tallyAll, tallyCount, keepRoom, keepCode, putBack, openCreate, roomList, dropRoom, renameRoom, roomDecode };

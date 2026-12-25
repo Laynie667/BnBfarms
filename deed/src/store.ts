@@ -11,10 +11,12 @@ import { clip, oneLine } from "./text";
 
 export interface Hard { on: boolean; since: number; until: number; checkAt: number; ended: number; }
 export interface Ward { name: string; until: number; due: number; seen: number; checked: number; asked: number; deed: boolean; }
-export type Kind = "hard" | "key" | "ask" | "safe" | "move" | "read" | "set" | "perm" | "rule" | "broke" | "pun" | "curse" | "deed";
+export type Kind = "hard" | "key" | "ask" | "safe" | "move" | "read" | "set" | "perm" | "rule" | "broke" | "pun" | "curse" | "deed" | "order" | "shift" | "brand";
 export interface Entry { t: number; by: number; k: Kind; what: string; }
 // one say-so (perms.ts): the lowest place on the ladder that has it, and whether you have it over yourself
 export interface Say { min: Rank; self: boolean; }
+// a room setup you kept (roomsave.ts): its settings as the game's own room code (LZString, the editor's Export)
+export interface RoomSave { name: string; at: number; code: string; map: boolean; from: string; }
 export interface Store {
   v: 1;
   keys: number[];                 // keyholders you added by member number
@@ -40,16 +42,19 @@ export interface Store {
   themed: boolean;                // the window follows the Themed add-on's colours
   light: boolean;                 // the light version of the farm's colours
   moved: number;                  // when the Dispensary's keys and hardcore came over (0: not yet)
+  tally: Record<string, number>;  // the Tally's counts that last (tally.ts), and "since"
+  rooms: Record<string, RoomSave>; // room setups you kept (roomsave.ts)
+  orders: Record<string, Rank | "off">; // who may give which order (orders.ts): the lowest place that may
   win: { x: number; y: number; w: number; h: number } | null;
 }
-export const KINDS: readonly Kind[] = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke", "pun", "curse", "deed"];
+export const KINDS: readonly Kind[] = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke", "pun", "curse", "deed", "order", "shift", "brand"];
 // the Ledger's readers as Deed 0.1 kept them, for bringin' over
 const OLD_READERS: Record<string, Rank> = { none: "owner", keys: "key", lovers: "lover", white: "white", friends: "friend", all: "public" };
 const PERM_ID = /^[a-z][a-z0-9.]{0,30}$/;
 const MEMO_ID = /^[a-z][a-zA-Z0-9.]{0,40}$/;
 
 const fresh = (): Store => ({ v: 1, keys: [], stock: false, stockAt: 0, hard: { on: false, since: 0, until: 0, checkAt: 0, ended: 0 }, wards: {}, ledger: [],
-  perms: {}, preset: "switch", mistresses: [], staff: [], rules: {}, bookCond: null, limits: {}, breaks: {}, memo: {}, pun: {}, running: [], curses: {}, curseNever: [], deeds: { mine: {}, wrote: {} }, themed: false, light: false, moved: 0, win: null });
+  perms: {}, preset: "switch", mistresses: [], staff: [], rules: {}, bookCond: null, limits: {}, breaks: {}, memo: {}, pun: {}, running: [], curses: {}, curseNever: [], deeds: { mine: {}, wrote: {} }, tally: {}, rooms: {}, orders: {}, themed: false, light: false, moved: 0, win: null });
 const num = (v: unknown, lo: number, hi: number, d: number): number => (typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const T = 4e12;   // no time in the Deed is later than this
@@ -113,6 +118,16 @@ export function clean(raw: unknown): Store {
   }
   const memo = obj(d.memo);
   if (memo) for (const [k, v] of Object.entries(memo).slice(0, 200)) if (MEMO_ID.test(k) && ((typeof v === "string" && v.length <= 20000) || (typeof v === "number" && isFinite(v)) || typeof v === "boolean")) s.memo[k] = v;
+  const ta = obj(d.tally);
+  if (ta) for (const [k, v] of Object.entries(ta).slice(0, 40)) if (/^[a-zA-Z]{1,16}$/.test(k) && typeof v === "number" && isFinite(v) && v >= 0) s.tally[k] = Math.min(v, T);
+  const ro = obj(d.rooms);
+  if (ro) for (const [k, v] of Object.entries(ro).slice(0, 12)) {
+    const x = obj(v);
+    if (!/^r[a-z0-9]{6,10}$/.test(k) || !x || typeof x.code !== "string" || !x.code || x.code.length > 12000 || !/^[A-Za-z0-9+/=$-]+$/.test(x.code)) continue;
+    s.rooms[k] = { name: oneLine(x.name, 40) || "A room", at: num(x.at, 0, T, 0), code: x.code, map: x.map === true, from: oneLine(x.from, 40) };
+  }
+  const od = obj(d.orders);
+  if (od) for (const [k, v] of Object.entries(od).slice(0, 30)) if (/^[a-z]{2,10}$/.test(k) && (v === "off" || (isRank(v) && v !== "self" && v !== "blocked"))) s.orders[k] = v as Rank | "off";
   s.themed = d.themed === true;
   s.light = d.light === true;
   s.moved = num(d.moved, 0, T, 0);

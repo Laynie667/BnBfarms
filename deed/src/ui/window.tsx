@@ -19,6 +19,9 @@ import { ChangelogScreen } from "./changelog";
 import { RuleBookScreen, RuleScreen, RuleWhenScreen } from "./rules";
 import { PunishScreen } from "./punish";
 import { DeedsScreen, DeedScreen } from "./deeds";
+import { TallyScreen } from "./tally";
+import { RoomsScreen } from "./rooms";
+import { OrdersScreen } from "./orders";
 
 let host: HTMLDivElement | null = null, mount: HTMLDivElement | null = null;
 let closed: () => void = () => {};
@@ -70,6 +73,9 @@ function Body(props: { s: Screen }) {
     case "soon": return <SoonScreen name={String(s.arg || "")} />;
     case "theirs": return <TheirsScreen mn={Number(s.arg) || 0} />;
     case "changelog": return <ChangelogScreen />;
+    case "tally": return <TallyScreen />;
+    case "rooms": return <RoomsScreen />;
+    case "orders": return <OrdersScreen />;
     default: return <MenuScreen />;
   }
 }

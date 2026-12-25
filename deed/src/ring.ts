@@ -26,6 +26,7 @@ import { sendTo, beep, read, type Msg } from "./wire";
 import { runsDeed } from "./peers";
 import { disp, companion } from "./parts";
 import { setRole } from "./perms";
+import { bump } from "./tally";
 
 export const hardOn = (): boolean => st().hard.on;
 export function keyholders(): number[] {
@@ -64,6 +65,7 @@ export function lock(d: unknown): { ok: boolean; why?: "on" | "nokey" } {
   if (!keyholders().length) return { ok: false, why: "nokey" };
   const t = now(), n = clampDays(d), S = st();
   S.hard = { on: true, since: t, until: n ? t + n * DAY : 0, checkAt: t, ended: S.hard.ended };
+  bump("hard");
   add(me(), "hard", n ? "locked in for " + days(n) : "locked in with no end date", true);
   note("🔒 Hardcore's on. " + (n ? "It ends in " + days(n) + "." : "With no end date, it lets go after " + CHECK_DAYS + " days without a keyholder checkin' in.") +
     " Your keyholders: " + keyholders().map(who).join(", ") + ".");
@@ -73,6 +75,7 @@ export function lock(d: unknown): { ok: boolean; why?: "on" | "nokey" } {
 export function unlock(by: number, why: string): boolean {
   if (!hardOn()) return false;
   const H = st().hard;
+  if (H.since) bump("hardMs", now() - H.since);
   H.on = false; H.until = 0; H.ended = now();
   add(by, "hard", "hardcore off: " + why, true);
   note("🔓 Hardcore's off (" + why + "). Your settings are yours again, and so is your safeword.");

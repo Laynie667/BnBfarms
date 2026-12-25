@@ -29,6 +29,7 @@ import { addCheck, sayAsDeed } from "./speech";
 import { capture, cleanSpec, known, wear, takeOff, unlock, lockOn, worn, lockedWith, push, LOCKS, type Spec } from "./gear";
 import { onlyTheirs } from "../private";
 import type { RuleState } from "./types";
+import { bump } from "../tally";
 
 export type PunKind = "item" | "rule" | "lines" | "dose" | "krypto";
 export interface PunDef {
@@ -313,6 +314,7 @@ export function startPun(id: string, why: string, again: "restart" | "stack" | "
   }
   running().push(r);
   if (d.kind === "item") { enforceItem(r, true); push(); }
+  bump("pun");
   add(by || me(), "pun", "punished: \u201c" + d.name + "\u201d (" + summary(d) + ")" + (why ? " for breakin' \u201c" + (defOf(why) || { name: why }).name + "\u201d" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
   if (d.tell) tellRoom(myNick() + (why ? " broke \u201c" + (defOf(why) || { name: why }).name + "\u201d and is punished: " : " is punished: ") + d.name + " (" + (d.kind === "lines" ? (d.count || 0) + " lines" : mins(d.mins)) + ").");
   changed();
@@ -346,6 +348,7 @@ function giveDose(d: PunDef, why: string, again: "restart" | "stack" | "ignore",
   if (!doses.length) return "";
   const got = giveEach(d.name, doses, d.how === "later" ? "later" : "once", giver, also, true);
   if (!got.length) return "";
+  bump("pun");
   add(by || me(), "pun", "punished: \u201c" + d.name + "\u201d (" + summary(d) + ")" + (why ? " for breakin' \u201c" + (defOf(why) || { name: why }).name + "\u201d" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
   if (d.tell) tellRoom(myNick() + (why ? " broke \u201c" + (defOf(why) || { name: why }).name + "\u201d and is punished: " : " is punished: ") + d.name + ".");
   changed();
@@ -371,6 +374,7 @@ function giveKrypto(d: PunDef, why: string, by: number): string {
   remember("kryptoOwed", JSON.stringify({ mins: d.mins, by: by || d.by || me(), at: now(), name: d.name }));
   kryptoAsked = 0;
   const sent = sendKrypto();
+  bump("pun");
   add(by || me(), "pun", "punished: \u201c" + d.name + "\u201d (" + summary(d) + ")" + (why ? " for breakin' \u201c" + (defOf(why) || { name: why }).name + "\u201d" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
   if (!sent) note("⚖️ \u201c" + d.name + "\u201d: your kryptonite. It finds you the next time you're with the farm girl (within a day).");
   changed();
@@ -428,6 +432,7 @@ export function endPun(id: string, how: "over" | "lifted" | "written" | "safewor
       push();
     }
   }
+  if (how === "lifted") bump("punLifted");
   const words = how === "lifted" ? (by && by !== me() ? who(by) + " lifted" : "You lifted") + " your punishment \u201c" + r.name + "\u201d."
     : how === "written" ? "Your lines are written: \u201c" + r.name + "\u201d is over." : how === "safeword" ? "Your safeword ended \u201c" + r.name + "\u201d." : "Your punishment \u201c" + r.name + "\u201d is over.";
   note("⚖️ " + words);

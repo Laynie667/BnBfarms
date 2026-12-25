@@ -14,11 +14,13 @@ import { liftForSafeword } from "./rules/engine";
 import { punSafeword } from "./rules/punish";
 import { curseSafeword } from "./rules/curse";
 import { dealsSafeword } from "./deeds";
+import { ordersSafeword } from "./orders";
 
 export function safeword(from: "game" | "deed"): void {
   // outside hardcore every Deed on you ends first (its rules go back as they were), then punishments, then the rules
   const deals = hardOn() ? [] : dealsSafeword();
   if (deals.length) note("🕊️ Safeword: " + (deals.length === 1 ? "your Deed " + deals[0] + " is" : "your Deeds " + deals.join(", ") + " are") + " over. The writer's told.");
+  if (ordersSafeword()) note("🕊️ Safeword: the order you'd been given is dropped.");
   const ended = punSafeword(hardOn(), from);
   if (ended.length) note("🕊️ Safeword: " + (ended.length === 1 ? "your punishment's" : "your punishments are") + " over (" + ended.join(", ") + ").");
   const cursed = curseSafeword(hardOn(), from);

@@ -12,7 +12,8 @@ import { LEDGER_MAX } from "./config";
 import { may } from "./perms";
 import { sendTo, type Msg } from "./wire";
 import { me, myName, isMember } from "./game";
-import { onlyTheirs } from "./private";
+import { onlyTheirs, seesAll } from "./private";
+import { tallyAll } from "./tally";
 
 export function add(by: number, k: Kind, what: string, soon?: boolean): void {
   const S = st();
@@ -23,7 +24,7 @@ export function add(by: number, k: Kind, what: string, soon?: boolean): void {
 export const entries = (): Entry[] => st().ledger.slice();
 
 // somebody else's Ledger, when they've let you read it (theirs, as their Deed sent it)
-export interface Theirs { at: number; name: string; list: Entry[]; no: boolean; }
+export interface Theirs { at: number; name: string; list: Entry[]; no: boolean; tally?: Record<string, number>; }
 const theirs: Record<number, Theirs> = {};
 export const theirLedger = (mn: number): Theirs | null => theirs[mn] || null;
 // only an answer to an ask of ours, in the last minute, is kept
@@ -35,14 +36,17 @@ const readAt: Record<number, number> = {};
 export function onLedgerMsg(m: Msg): boolean {
   if (m.type === "deedLedgerAsk") {
     if (!may(m.from, "ledger")) { sendTo(m.from, "deedLedgerNo", {}); return true; }
-    sendTo(m.from, "deedLedger", { name: myName(), list: onlyTheirs(entries(), m.from, (e) => e.by === m.from).slice(-150) });   // (a private Deed: only what they did, private.ts)
+    // (a private Deed: only what they did, and no Tally, whose totals would count the rest: private.ts)
+    sendTo(m.from, "deedLedger", { name: myName(), list: onlyTheirs(entries(), m.from, (e) => e.by === m.from).slice(-150), tally: seesAll(m.from) ? tallyAll() : undefined });
     if (m.from !== me() && now() - (readAt[m.from] || 0) > 3600000) { readAt[m.from] = now(); add(m.from, "read", "read your Ledger"); }
     return true;
   }
   if (m.type === "deedLedger") {
     if (!wasAsked(m.from)) return true;
     const list = Array.isArray(m.list) ? m.list : [];
-    theirs[m.from] = { at: now(), name: oneLine(m.name, 40), no: false, list: list.slice(-150).map((x) => {
+    const ta = m.tally && typeof m.tally === "object" ? (m.tally as Record<string, unknown>) : null, tally: Record<string, number> = {};
+    if (ta) for (const [k, v] of Object.entries(ta).slice(0, 40)) if (/^[a-zA-Z]{1,16}$/.test(k) && typeof v === "number" && isFinite(v) && v >= 0) tally[k] = v;
+    theirs[m.from] = { at: now(), name: oneLine(m.name, 40), no: false, tally: ta ? tally : undefined, list: list.slice(-150).map((x) => {
       const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
       return { t: typeof o.t === "number" && isFinite(o.t) ? o.t : 0, by: isMember(o.by) ? o.by : 0, k: (typeof o.k === "string" ? o.k : "set") as Kind, what: clip(o.what, 200) };
     }) };

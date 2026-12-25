@@ -49,7 +49,7 @@ register(...BODY);
 // a pose you couldn't take by yourself (the rules' own clamps aside) is your gear's, and left alone
 let override = 0;
 const unaided = (pose: string): boolean => { override++; try { return typeof W.PoseCanChangeUnaided === "function" && !!W.PoseCanChangeUnaided(W.Player, pose); } catch (e) { return false; } finally { override--; } };
-function put(pose: string): boolean {
+export function put(pose: string): boolean {
   if (!W.Player || !unaided(pose)) return false;
   try { W.PoseSetActive!(W.Player, pose, true); if (typeof W.ChatRoomCharacterUpdate === "function" && W.CurrentScreen === "ChatRoom") W.ChatRoomCharacterUpdate(W.Player); return true; } catch (e) { return false; }
 }

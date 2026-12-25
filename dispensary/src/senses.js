@@ -48,14 +48,15 @@ export function initSenses(mod) {
       return r;
     });
   } catch (e) { console.warn("[Dispensary] Weak Knees can't hold you down:", e); }
-  // blind and deaf: on top of whatever your gear does already
-  const wrapPlayer = () => {
-    const P = W.Player; if (!P || P.__fdSenses) return !!P;
-    const blind = P.GetBlindLevel, deaf = P.GetDeafLevel;
-    if (typeof blind === "function") P.GetBlindLevel = function (...a) { const v = blind.apply(this, a); return active("blinder") ? Math.max(v, Math.min(3, xOfDose("blinder"))) : v; };
-    if (typeof deaf === "function") P.GetDeafLevel = function (...a) { const v = deaf.apply(this, a); return active("cotton") ? Math.max(v, Math.min(4, 1 + xOfDose("cotton"))) : v; };
-    P.__fdSenses = true;
+  // blind and deaf: on top of whatever your gear does already. Hooked through ModSDK like everything else (Dec 25: they
+  // were written over by hand, and BCX warned of a mod not using ModSDK), once there's a Player to hook
+  const hookSenses = () => {
+    if (!W.Player || typeof W.Player.GetBlindLevel !== "function") return false;
+    try {
+      mod.hookFunction("Player.GetBlindLevel", 4, (args, next) => { const v = next(args); return active("blinder") ? Math.max(v, Math.min(3, xOfDose("blinder"))) : v; });
+      mod.hookFunction("Player.GetDeafLevel", 4, (args, next) => { const v = next(args); return active("cotton") ? Math.max(v, Math.min(4, 1 + xOfDose("cotton"))) : v; });
+    } catch (e) { console.warn("[Dispensary] Blinder Drops and Cotton Ears can't reach your senses:", e); }
     return true;
   };
-  if (!wrapPlayer()) { const t = setInterval(() => { if (wrapPlayer()) clearInterval(t); }, 1000); }
+  if (!hookSenses()) { const t = setInterval(() => { if (hookSenses()) clearInterval(t); }, 1000); }
 }

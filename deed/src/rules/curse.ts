@@ -25,6 +25,7 @@ import { onlyTheirs } from "../private";
 import type { Cond } from "./types";
 import { capture, cleanSpec, wear, takeOff, unlock, lockOn, worn, lockedWith, push, matches, restyle, adopt, curseGroups, LOCKS, type Spec } from "./gear";
 import { heldByPun } from "./punish";
+import { bump } from "../tally";
 
 export interface Curse {
   group: string; on: boolean; items: Spec[]; strict: boolean; bare: boolean; lock: string; ours: boolean;
@@ -196,13 +197,13 @@ function check(c: Curse, first?: boolean): boolean {
   if (tries[g] > 4) { restAt[g] = t + 60000; tries[g] = 0; told(g, "The curse on your " + slotName(g) + " can't hold just now, and rests a minute."); return false; }
   const holder = c.by || me();
   if (act === "lock") { if (lockOn(g, c.lock, holder)) { c.ours = true; save(); } else noLock[g] = true; return !noLock[g]; }
-  if (act === "remove") { takeOff(g); if (!first) told(g, "Your " + slotName(g) + " is cursed: that comes off."); return true; }
-  if (act === "update" && spec) { restyle(g, spec); adopt(g, spec); if (!first) told(g, "Your " + slotName(g) + " is cursed: it's put back just as it was."); save(); return true; }
+  if (act === "remove") { takeOff(g); if (!first) bump("curseBack"); if (!first) told(g, "Your " + slotName(g) + " is cursed: that comes off."); return true; }
+  if (act === "update" && spec) { restyle(g, spec); adopt(g, spec); if (!first) { bump("curseBack"); told(g, "Your " + slotName(g) + " is cursed: it's put back just as it was."); } save(); return true; }
   if (spec && wear(g, spec, "", holder)) {
     delete noLock[g];
     adopt(g, spec);
     if (c.lock) { if (lockOn(g, c.lock, holder)) c.ours = true; else noLock[g] = true; }
-    if (!first) told(g, "Your " + slotName(g) + " is cursed: " + spec.name + " comes back.");
+    if (!first) { bump("curseBack"); told(g, "Your " + slotName(g) + " is cursed: " + spec.name + " comes back."); }
     save();
     return true;
   }

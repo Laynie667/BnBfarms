@@ -2,6 +2,11 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.17", what: [
+    "The Tally (/deed tally): counts that last. Deeds signed, kept to the end, let out early, ended by the safeword; rules broken, punishments, cursed gear put back; hardcore and the time spent in it; orders obeyed and missed. Whoever may read your Ledger sees it with it.",
+    "Rooms (/deed rooms): keep the room you're in (its map too, if you like) or a code from the game's room editor. Put one back on a room you're admin of with a click, or open it in the game's Create room from the lobby.",
+    "Orders (/deed orders): whisper !kneel, !stand, !spread, !fours, !back, !hands up, !come, !say and a line, !beg or !thank, or give them from their Deed's page. Each order says who may give it. Poses are done for you if you could take them yourself; the rest are yours to do in 90 seconds. A missed order counts, and breaks \u201cObey orders\u201d if it's on you.",
+  ] },
   { v: "0.14", what: [
     "The farm's contracts can come as Deeds: written by the farm, ended early only by the farm (unless either side may), and if 30 days pass without a proprietor in your room, you're offered your freedom.",
     "Ask the farm to free you, from anybody's Deed or from hardcore: say why, and only the farm's proprietors read it. If they agree, you're freed the next time you're on the farm. The writer's told it ended, never why.",

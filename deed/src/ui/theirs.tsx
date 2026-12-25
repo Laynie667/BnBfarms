@@ -20,6 +20,8 @@ import { BOT } from "../config";
 import { now } from "../clock";
 import { deedVer } from "../peers";
 import { LedgerList } from "./ledger";
+import { TallyView } from "./tally";
+import { GiveOrders } from "./orders";
 import { SayRow } from "./ties";
 import { inDays, ago } from "./fmt";
 import { go } from "./nav";
@@ -135,6 +137,7 @@ export function TheirsScreen(props: { mn: number }) {
       <YouHold mn={mn} />
       <FarmHolds mn={mn} />
       <TheirSays mn={mn} />
+      <GiveOrders mn={mn} ver={ver || ""} />
       <div class="card">
         <h2>📏 Their Rule book</h2>
         <p class="muted">Their rules, and who may set them, are their Deed's to say.</p>
@@ -154,6 +157,7 @@ export function TheirsScreen(props: { mn: number }) {
           onClick={() => { setAsked(askLedger(mn)); }}>{L ? "Read it again" : "Ask to read it"}</button>
         {asked && !L && <div class="say">Asked: their Deed answers if it lets you.</div>}
       </div>
+      {L && !L.no && L.tally && <div><h2>📊 Their Tally</h2><TallyView t={L.tally} /></div>}
     </div>
   );
 }

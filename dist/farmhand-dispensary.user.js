@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.37.0
+// @version      0.38.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8372,7 +8372,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.37.0";
+  var VERSION = "0.38.0";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -9278,24 +9278,25 @@ One of mods you are using is using an old version of SDK. It will work for now b
     } catch (e) {
       console.warn("[Dispensary] Weak Knees can't hold you down:", e);
     }
-    const wrapPlayer = () => {
-      const P = W2.Player;
-      if (!P || P.__fdSenses) return !!P;
-      const blind = P.GetBlindLevel, deaf = P.GetDeafLevel;
-      if (typeof blind === "function") P.GetBlindLevel = function(...a) {
-        const v = blind.apply(this, a);
-        return active("blinder") ? Math.max(v, Math.min(3, xOfDose("blinder"))) : v;
-      };
-      if (typeof deaf === "function") P.GetDeafLevel = function(...a) {
-        const v = deaf.apply(this, a);
-        return active("cotton") ? Math.max(v, Math.min(4, 1 + xOfDose("cotton"))) : v;
-      };
-      P.__fdSenses = true;
+    const hookSenses = () => {
+      if (!W2.Player || typeof W2.Player.GetBlindLevel !== "function") return false;
+      try {
+        mod2.hookFunction("Player.GetBlindLevel", 4, (args, next2) => {
+          const v = next2(args);
+          return active("blinder") ? Math.max(v, Math.min(3, xOfDose("blinder"))) : v;
+        });
+        mod2.hookFunction("Player.GetDeafLevel", 4, (args, next2) => {
+          const v = next2(args);
+          return active("cotton") ? Math.max(v, Math.min(4, 1 + xOfDose("cotton"))) : v;
+        });
+      } catch (e) {
+        console.warn("[Dispensary] Blinder Drops and Cotton Ears can't reach your senses:", e);
+      }
       return true;
     };
-    if (!wrapPlayer()) {
+    if (!hookSenses()) {
       const t = setInterval(() => {
-        if (wrapPlayer()) clearInterval(t);
+        if (hookSenses()) clearInterval(t);
       }, 1e3);
     }
   }

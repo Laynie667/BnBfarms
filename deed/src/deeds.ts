@@ -35,6 +35,7 @@ import { defOf, limitOf, whenDealLive, heldByDeal, cleanSettings, DEAL_ID, memo,
 import { putPun, dropDealPuns, onClauseBroken, summary as punSummary, punOf, type PunMake, PUN_WHY, type PunWhy } from "./rules/punish";
 import { cleanPunCfg, freshCond, type RuleState } from "./rules/types";
 import { onlyTheirs } from "./private";
+import { bump } from "./tally";
 
 export type EndBy = "either" | "writer" | "keys" | "farm";
 export const END_WORDS: Record<EndBy, string> = { either: "either of you", writer: "the writer only", keys: "the writer or your keyholders", farm: "the farm (its proprietors)" };
@@ -280,6 +281,7 @@ export function sign(id: string): string {
   apply(c, true);
   c.st = "signed"; c.signedAt = now(); c.until = c.mins ? c.signedAt + c.mins * 60000 : 0; c.seen = now(); c.told = true;
   sealOn(c);
+  bump("signed");
   add(c.writer, "deed", "signed the Deed \u201c" + c.title + "\u201d written by " + nameOf(c.writer) + " (" + lengthWords(c) + ")", true);
   note("You signed \u201c" + c.title + "\u201d. It holds " + (c.until ? "for " + mins(c.mins) : "till it's released") + ".");
   sendTo(c.writer, "deedAnswer", { id: c.id, ok: true, signedAt: c.signedAt, until: c.until });
@@ -323,6 +325,7 @@ export function endDeal(id: string, how: string, by: number): boolean {
   release(c);
   c.st = "ended"; c.endedAt = now(); c.how = how;
   sealOff(c.id);
+  bump(how === "time" ? "kept" : how === "safeword" ? "safeworded" : "early");
   c.told = how === "writer" ? true : !!(here(c.writer) && sendTo(c.writer, "deedEnded", { id: c.id, how }));
   add(by || me(), "deed", "\u201c" + c.title + "\u201d (" + nameOf(c.writer) + "'s) ended: " + (HOW_WORDS[how] || how) + (by && by !== me() && by !== c.writer ? " (" + nameOf(by) + ")" : ""), true);
   note("\u201c" + c.title + "\u201d is over: " + (HOW_WORDS[how] || how) + ".");
@@ -421,6 +424,7 @@ function broke(c: Deal, n: number, by: number): void {
   const key = "deal." + c.id + "." + n, S = st();
   (S.breaks[key] = S.breaks[key] || []).push(now());
   if (S.breaks[key].length > 50) S.breaks[key].splice(0, S.breaks[key].length - 50);
+  bump("clause");
   add(by, "broke", nameOf(by) + " marked \u201c" + k.text + "\u201d broken (the Deed \u201c" + c.title + "\u201d)", true);
   note("" + who(by) + " says you broke \u201c" + k.text + "\u201d (your Deed \u201c" + c.title + "\u201d).");
   onClauseBroken(key, { ids: k.pi.map((i) => c.pmap[i]).filter(Boolean), n: k.n, win: k.win, again: k.again, climb: k.climb }, k.text, c.writer);

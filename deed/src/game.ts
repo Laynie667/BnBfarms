@@ -78,6 +78,8 @@ export interface GameWindow extends Window {
   ServerRoomJoin?: (room: string) => Promise<unknown>;
   ChatRoomPlayerIsAdmin?: () => boolean;
   ChatRoomGetSettings?: (room: unknown) => unknown;
+  ChatAdminStart?: (mode: string, room?: unknown) => void;
+  ChatEditorAdminSettingsImport?: (settings: unknown) => void;
   InventoryWear?: (C: unknown, asset: string, group: string, color?: unknown, difficulty?: number | null, mn?: number | null, craft?: unknown, refresh?: boolean) => unknown;
   InventoryLock?: (C: unknown, item: unknown, lock: string, by?: unknown, update?: boolean) => void;
   InventoryUnlock?: (C: unknown, item: unknown, refresh?: boolean) => void;

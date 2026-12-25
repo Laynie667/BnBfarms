@@ -75,6 +75,10 @@ div.dose{border-left:3px solid var(--a);padding:2px 0 2px 10px;margin:8px 0}div.
 .chip.warn{border-color:#c9a35b}
 .say.bad{color:var(--bad)}
 .ledger li{align-items:baseline}
+.tally li{justify-content:space-between}
+.tally .what{flex:1;min-width:160px}
+.tally .num{font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+.rooms .code{width:100%;font-family:monospace;font-size:11px}
 .ledger .when{color:var(--m);font-size:12px;width:118px;flex:none}
 .ledger .what{flex:1;min-width:160px}
 a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}

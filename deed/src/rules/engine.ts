@@ -27,6 +27,7 @@ import { sendTo, type Msg } from "../wire";
 import { met, cleanCond, condWords } from "./cond";
 import { seesAll } from "../private";
 import { freshCond, cleanPunCfg, type RuleDef, type RuleState, type SetDef, type Limit, type Cond } from "./types";
+import { bump } from "../tally";
 
 const DEFS = new Map<string, RuleDef>();
 export function register(...defs: RuleDef[]): void { for (const d of defs) DEFS.set(d.id, d); }
@@ -131,6 +132,7 @@ export function breach(id: string, what: string, stopped: boolean): void {
   const S = st(), t = now();
   (S.breaks[id] = S.breaks[id] || []).push(t);
   if (S.breaks[id].length > 50) S.breaks[id].splice(0, S.breaks[id].length - 50);
+  bump("broke");
   if (state(id).log && t - (lastBreak[id] || 0) > 60000) { lastBreak[id] = t; add(me(), "broke", (stopped ? "tried to break" : "broke") + " \u201c" + d.name + "\u201d"); } else save();
   try { onBreak(id); } catch (e) { /* fine */ }
 }

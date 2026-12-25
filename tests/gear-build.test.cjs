@@ -44,7 +44,7 @@ const BOT = 260239;
   const labels = (mn) => B.__buildPieces(mn, B.__buildKind(mn)).map((p) => p.label);
   ok(labels(500).includes("Udder Cups") && !labels(500).includes("Bull Lock") && labels(501).includes("Bull Lock") && !labels(501).includes("Udder Cups"), 'the cow gets udder cups, the bull a lock: it suits their body');
   ok(labels(502).includes("Mare's Tail") && labels(503).includes("Kennel Lock") && labels(500)[0] === "Dairy Collar" && labels(500).slice(-1)[0] === "Heifer Hood", 'a mare\'s tail, a wolf\'s kennel lock; a collar first and the hood last');
-  ok(Object.values({ 500: 1, 501: 1, 502: 1, 503: 1, 504: 1, 505: 1, 506: 1 }).length && [500, 501, 502, 503, 504, 505, 506].every((mn) => B.__buildPieces(mn, B.__buildKind(mn)).every((p) => p.label.length <= 28 && p.desc.length <= 180 && /%n/.test(p.say) && !/\(/.test(p.say))),
+  ok(Object.values({ 500: 1, 501: 1, 502: 1, 503: 1, 504: 1, 505: 1, 506: 1 }).length && [500, 501, 502, 503, 504, 505, 506].every((mn) => B.__buildPieces(mn, B.__buildKind(mn)).every((p) => p.label.length <= 28 && p.desc.length <= B.__cfg.GEAR_DESC_MAX && /%n/.test(p.say) && !/\(/.test(p.say))),
     'every piece: a name that fits the game, a description that fits, a line about them');
 
   // ── on: a piece each trap ──

@@ -305,6 +305,7 @@
     TRAP_WRITE_CHANCE: 0.6,      // how often a trap writes on them what had them (for those who let the farm mark them)
     TRAP_PILLORY_MIN: 10, TRAP_WINCH_MIN: 5, TRAP_STICKY_MIN: 20, TRAP_WAIT_MIN: 6,   // the pillory · the pen after the winch · slow feet after glue or slime · how long the tickle rack and mirror box hold out
     TRAP_OVERFULL: 1.3,          // traps can fill a belly this far past capacity (1.5 would pin them)
+    GEAR_DESC_MAX: 383,          // the longest gear description: the game keeps 398 letters, less "BnB Farm gear. " in front (Dec 25)
     TENTACLE_CHANCE: 0.04,       // each time a subject wades into a water spot (and every TENTACLE_LINGER_MIN they stay)
     TENTACLE_LINGER_MIN: 5, TENTACLE_HYPER_CHANCE: 0.25,
     SIT_MIN: 20, SIT_LINE_MIN: 4, WHISTLE_COOLDOWN_MIN: 90, ALBUM_MAX: 60, HOLE_MORE_X: 0.15, HOLE_CAP_BONUS: 40, DREAM_EVERY_MIN: 25,
@@ -431,7 +432,12 @@
       "%name% just can't keep still, rubbin' up on anything that comes close. Shameless, sugar!",
       "A low, needy little sound slips out of %name%. Oh, honey.",
       "%name% presents without even bein' asked, tail up and not one bit shy about it.",
-      "The air 'round %name% smells like heat, and y'all, everybody's noticin'."
+      "The air 'round %name% smells like heat, and y'all, everybody's noticin'.",
+      "%name% keeps pressin' their thighs together and shiftin' their weight, cheeks gone pink. That itch has come on strong.",
+      "%name%'s eyes follow every stud that walks past, breath short and hot, like they're pickin' which one gets to breed 'em first.",
+      "%name% backs up against the nearest post and grinds on it, slow and shameless, achin' for somethin' to fill that empty.",
+      "%name% is leavin' a damp spot everywhere they sit today, and they've plumb given up pretendin' not to notice.",
+      "%name% whines at the pen gate and looks back over their shoulder at anybody passin', hopeful as a hungry pup. Somebody go see to 'em."
     ],
 
     /* ── FARM LIFE ── hours are the bot machine's local clock */

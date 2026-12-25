@@ -78,7 +78,7 @@ const breed = (mother, stud, hole) => { const p = prod(mother); p.preg = null; p
   // what's said when it takes: the young and the real days
   prod(500).preg = null;
   const doc2 = fs.readFileSync(path.join(__dirname, '../bot/src/parts/farm/08-production.js'), 'utf8');
-  ok(/carryWord\(t\)/.test(doc2) && /dueWords\(t\)/.test(doc2) && !/Due in "\+CFG\.PROD\.PREG_DAYS/.test(doc2), '"It took!" says what they\'re carryin\' and when it\'s due, not a flat 5 days');
+  ok(/tookLine\("new", t, stud\)\+" "\+dueWords\(t\)/.test(doc2) && /young \|\| carryWord\(mn\)/.test(doc2) && /dueWords\(t\)/.test(doc2) && !/Due in "\+CFG\.PROD\.PREG_DAYS/.test(doc2), '"It took!" says what they\'re carryin\' and when it\'s due, not a flat 5 days');
 
   // the cross lines: no round brackets, every one fills
   const X = W.__birthCross(), lines = [].concat(...Object.values(X));

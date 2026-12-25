@@ -6,6 +6,7 @@
    farm girl's call, and the first two doses (Denial Serum, the Sedative). docs/DISPENSARY.md has the whole plan.
 */
 import { registerInk } from "../../shared/ink/ink.js";
+import { plainDesc } from "../../shared/craftdesc.js";
 import sdkModule from "bondage-club-mod-sdk";
 import { VERSION } from "./version.js";
 import { load, st, save } from "./store.js";
@@ -236,7 +237,7 @@ function initCarryTouch(mod) {
             labourTouch(data.Sender, grp);
             if (SCAN_TOUCH.test(name) && /^Item(Pelvis|Torso)$/.test(grp) && Date.now() - scanAt > 2 * 60000 && allowed(data.Sender)) {
               const C0 = (W.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === data.Sender), it = C0 && (C0.Appearance || []).find((x) => x && x.Asset && x.Asset.Group && x.Asset.Group.Name === "ItemHandheld");
-              if (it && it.Craft && /scan/i.test(String(it.Craft.Name || "") + " " + String(it.Craft.Description || "")) && dosesIn(((it.Craft.Name || "") + " | " + (it.Craft.Description || "")).toLowerCase()).some((d) => d.id === "scan") && !st().off.scan) { scanAt = Date.now(); carryScan(data.Sender); }
+              if (it && it.Craft && /scan/i.test(String(it.Craft.Name || "") + " " + plainDesc(it.Craft.Description, W)) && dosesIn(((it.Craft.Name || "") + " | " + plainDesc(it.Craft.Description, W)).toLowerCase()).some((d) => d.id === "scan") && !st().off.scan) { scanAt = Date.now(); carryScan(data.Sender); }
             }
           }
         }

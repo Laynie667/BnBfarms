@@ -45,6 +45,8 @@
   function speciesInfo(mn){ return CFG.SPECIES[speciesKey(mn)]; }
   const ml = n => n >= 1000 ? (n/1000).toFixed(1)+" L" : Math.round(n)+" mL";
 
+  // a crafted description as anybody reads it (the game packs long ones, Dec 25: shared/craftdesc.js)
+  function craftDesc(c){ return plainDesc(c && c.Description, W); }
   // crafted item text, decoded the same way LSCG does it
   function craftText(item){
     if (!item || !item.Craft) return "";
@@ -290,7 +292,14 @@
   const RUT_LINES = [
     "🔥 It's rut day on the farm, and the air's thick with it. Every stud's achin' and every belly's hungry.",
     "🔥 Somewhere in the barn a stud groans and a pen gate rattles. Rut day's got everybody worked up.",
-    "🔥 The whole farm smells like heat and hay today. Rut day, y'all. Fertile as all get out."];
+    "🔥 The whole farm smells like heat and hay today. Rut day, y'all. Fertile as all get out.",
+    "🔥 Every stud on the farm's pacin' their pen today, heavy and achin', and every breeder's gone soft-eyed and waitin'. Rut day does that.",
+    "🔥 You can hear it all over the barn: rails creakin', gates rattlin', somebody moanin' in the back stalls. Rut day's in full swing.",
+    "🔥 The studs are swollen and leakin' and short-tempered with it, and the breeders keep backin' up to every fence. Rut day, sugar.",
+    "🔥 Nobody's gettin' a lick of chores done today. It's rut day, and the whole farm's too busy breedin' to think straight.",
+    "🔥 There's a heavy musk hangin' over the pens and it gets in everybody's blood. Loads are takin' twice as easy, so put 'em where they belong.",
+    "🔥 Somebody's pinned to the barn wall and somebody else is waitin' their turn right behind. Rut day on the farm, and nobody's sorry about it.",
+    "🔥 Every belly on this farm's hungry for a load and every stud's got more than enough to give. Rut day, y'all. Make it count."];
   function rutTick(){
     if (!isRut() || !inRoom()) return;
     const now = Date.now();
@@ -584,7 +593,48 @@
   // pregnancy
   // can a load in this hole take? the pussy always (if they have one); the ass with an "mpreg" item on or an mpreg shot in
   function mpregOn(mn){ const p = prodOf(mn), r = rec(mn); return !!(r && r.mpreg) || wornTags(mn).has("mpreg") || boosted(p, "mpreg"); }   // their ?mpreg switch, an item, or a shot
+  // (Dec 25, Laynie: "improve breeding") the news, said fresh each time. %t carryin', %s the sire, %y what they're carryin'
+  const TOOK_LINES = {
+    new: [
+      "It took! A soft, warm glow settles over %t: they're carryin' %s's %y now.",
+      "Somethin' catches deep inside %t, a little flutter low in the belly, and that's that: %s's %y, settled in and growin'.",
+      "%t goes still, one hand on their belly, like they felt it land. They did. %s's seed took, and there's %y on the way.",
+      "The farm girl doesn't need a test to see it: %t has that sleepy, glowin' look. %s bred 'em proper, and %y are comin'.",
+      "%s's load didn't just fill %t, it took root. Bred, and carryin' %y, whether they planned on it or not.",
+      "A warm heaviness spreads through %t's belly and doesn't fade. %s's %y, caught and kept.",
+      "That one counted. %t is carryin' %s's %y now, and the whole barn can smell the change on 'em by evenin'.",
+      "%t lets out a long, shaky breath as it settles: bred and caught, %s's %y tucked away inside to grow.",
+    ],
+    extra: [
+      "%s got one in too! %t is carryin' for two sires now.",
+      "Another catch, right on top of the first: %s's seed found room in %t too. Two sires, one swollen belly.",
+      "%t was already carryin', and %s's load took anyway. Whatever's born will have two daddies' blood in it.",
+      "%s bred a belly that was already full, and it took. %t is carryin' a mixed litter now.",
+      "Not done yet: %s's seed caught alongside the first. %t's belly has two sires' work in it.",
+    ],
+    jar: [
+      "It took! A soft, warm glow settles over %t: they're carryin' %s's %y now, no stud required.",
+      "Bottled seed, and it still caught: %t is carryin' %s's %y, and %s wasn't even in the room.",
+      "The jar's empty and %t is bred. %s's %y, put in by hand and taken just as well.",
+      "%t didn't need a stud to stand over 'em: %s's bottled load took, and there's %y on the way.",
+      "One jar, one catch. %t carries %s's %y now, sired by seed that came out of a fridge.",
+    ],
+    show: [   // (%y with no verb after it: one calf or a whole litter, these read right)
+      "%t rests a hand on that swellin' belly. %s's %y, really showin' now.",
+      "%t's belly's round enough to rest a cup on. %s's %y, comin' along nicely.",
+      "%t waddles more than walks these days, belly first, with %s's %y growin' every hour.",
+      "Every so often %t stops and rubs slow circles on their belly, and somethin' in there kicks back. %s's %y, sure enough.",
+      "%t's belly sits heavy and taut under the farm's hands. %s's %y won't stay small for long.",
+      "%t lowers themselves onto the straw belly first, careful and slow, %s's %y makin' 'em clumsy.",
+    ],
+  };
+  // (the sire's name, the mother's, and what they carry, with "is"/"are" for the show lines)
+  function tookLine(key, mn, sire, young){
+    return pickFresh("took:" + key, TOOK_LINES[key]).replace(/%t/g, plainName(mn)).replace(/%s/g, plainName(sire)).replace(/%y/g, young || carryWord(mn));
+  }
   function canCatchIn(mn, hole){ return hole === "vulva" ? hasVulva(mn) : hole === "butt" ? mpregOn(mn) : false; }
+  // carryin' already, and nothin' more can take (a Brood Womb takes more): no natural heat, no breedin' drone or stud handler sent (Dec 25)
+  function carriedFull(mn){ const r = rec(mn), p = prodOf(mn); return !!(p && p.preg && !(r && r.broodWomb)); }
   function rollConception(mother, stud, amount, bonus, hole){
     const p = prodOf(mother), r = rec(mother);
     hole = hole === "butt" ? "butt" : "vulva";
@@ -679,6 +729,9 @@
     else beep(mn, msg);
     try { const split = revealSplit(mn, sires, g.count); if (split) L.studbook[L.studbook.length - 1].split = split; } catch(e){ warn("split:", e); }   // whose they were (10y7-udders.js)
     for (const h of herdsOf(mn)) beep(h.leader, msg);
+    // the sires hear of it wherever they are (Dec 25); one standin' on the farm watched it happen
+    for (const s of new Set(sires)) if (s > 0 && s !== mn && rec(s) && !onMap(s))
+      tell(s, "🍼 Your get's born, sugar: "+plainName(mn)+" just delivered "+what+(new Set(sires).size > 1 ? ", sired by "+siresTxt : ", every one of 'em yours")+". It's in the stud book.");
     // a birth pays, stingy: a ribbon per CFG.BIRTH_RIBBON_PER young (rounded up), CFG.BIRTH_RIBBON_MAX at most
     later(() => earnRibbons(mn, Math.min(CFG.BIRTH_RIBBON_MAX, Math.ceil(g.count / CFG.BIRTH_RIBBON_PER)), "deliverin' "+g.count+" young"), 4000);
   }
@@ -853,7 +906,8 @@
       } else if (p.semen < semenCap(mn) - 0.5) p.semenFullSince = 0;
       p.last2 = now;
       if (p.heat && p.heat.until <= now){ p.heat = null; whisper(mn, "Your heat's passed, "+plainName(mn)+". Bet you're feelin' a little calmer now, hon."); }
-      if (r.naturalHeat && !limitBlocks(mn,"heat") && !inHeat(p) && p.nextHeatAt && now >= p.nextHeatAt) startHeat(mn, 0);
+      // (Dec 25: not while they're carryin', unless a Brood Womb wants more; it comes back once they've birthed)
+      if (r.naturalHeat && !limitBlocks(mn,"heat") && !inHeat(p) && p.nextHeatAt && now >= p.nextHeatAt && !carriedFull(mn)) startHeat(mn, 0);
       if (r.naturalHeat && !p.nextHeatAt) p.nextHeatAt = now + CFG.PROD.NATURAL_HEAT_EVERY_D*86400000;
       if (charFor(mn)){
         p.seenDay = dayKey(); scentTick(mn); sloshTick(mn);
@@ -904,7 +958,7 @@
         else if (now >= p.preg.due){
           // (Nov 19) with a Dispensary that births anywhere, it gets its say first: born away, it's in their hello
           const wait = r.dispCarry && !dispFor(mn) && now - (p.dueOnMap || (p.dueOnMap = now)) < 120000;
-          if (onMap(mn) && !wait) startLabour(mn);
+          if (onMap(mn) && !wait && !quietNow(mn)) startLabour(mn);   // (?quiet: it waits till they're ready, Dec 25)
           else if (!onMap(mn) && now - p.preg.due > (r.dispCarry ? CFG.LABOUR_WAIT_DISP_H : CFG.LABOUR_WAIT_H)*3600000) giveBirth(mn);
         }
         else if (p.dueOnMap) p.dueOnMap = 0;
@@ -914,7 +968,7 @@
       // expectin' and showin': a little emote once a day from day 3
       if (p.preg && now - p.preg.since > 3*86400000 && charFor(mn) && now - (p.showSaid||0) > 86400000){
         p.showSaid = now;
-        useWith(mn, p.preg.sires, "carry", () => emote("🤰 "+plainName(mn)+" rests a hand on that swellin' belly. "+plainName(p.preg.sires[0])+"'s "+((p.preg.count || 1) === 1 ? birthWords(mn).one+" is" : birthWords(mn).many+" are")+" really showin' now."));   // (a calf, not a litter) (tagged: 10y2d-use-tags.js)
+        useWith(mn, p.preg.sires, "carry", () => emote("🤰 "+tookLine("show", mn, p.preg.sires[0], (p.preg.count || 1) === 1 ? birthWords(mn).one : birthWords(mn).many)));   // (a calf, not a litter; the lines take either) (tagged: 10y2d-use-tags.js)   // (a calf, not a litter) (tagged: 10y2d-use-tags.js)
       }
       // a loose hole drips its load now and then (not while plugged or tied)
       for (const h of ["vulva","butt"]){
@@ -1267,6 +1321,7 @@
     okBreed(stud, t);
     face(t, "bred", 40); sound(t, "wet");
     if (!opt.second){
+      try { if (stud !== t) quotaCover(stud); } catch(e){ /* not a drone */ }   // a breedin' drone that breeds: a cover on its quota (11n-drone-dairy.js)
       tally(t);
       tp.scent = { stud, until: Date.now() + CFG.SCENT_H*3600000 };
       for (const h of herdsOf(t)){
@@ -1326,10 +1381,10 @@
         : "so swollen they can barely waddle, slow and sloshin' with every step."));   // (stuck only with ?pinme on)
     else if (fullNow > 1 && fullBefore <= 1)
       emote("🎈 "+plainName(t)+"'s belly starts to round out, warm and heavy with "+plainName(stud)+"'s load.");
-    if (caught === "new") emote("🍼 It took! A soft, warm glow settles over "+plainName(t)+": they're carryin' "+plainName(stud)+"'s "+carryWord(t)+" now. "+dueWords(t));
+    if (caught === "new") emote("🍼 "+tookLine("new", t, stud)+" "+dueWords(t));
     if (caught === "new" && !makesMilk(t) && !limitBlocks(t,"milk"))
       tell(t, "🍼 You're carryin' now, sugar. Want your milk to come in with the litter? Say ?milkable on and you'll start fillin' up. Leave it, and you'll stay dry.");
-    if (caught === "extra") emote("🍼 "+plainName(stud)+" got one in too! "+plainName(t)+" is carryin' for two sires now.");
+    if (caught === "extra") emote("🍼 "+tookLine("extra", t, stud));
     if (caught === "more") emote(sureLine(t, stud));   // Sure-Catch: another one took (10ur2-dispensary.js)
     if (caught){ for (const h of herdsOf(t)) beep(h.leader, "🍼 Guess what, sugar: "+plainName(t)+" caught from "+plainName(stud)+"!"); }
     return { load, rest, pent };
@@ -1433,16 +1488,18 @@
     if (canCatchIn(t, hole)){
       tp.lastFill = { at: Date.now(), stud: jar.stud, ml: kept, hole };
       caught = rollConception(t, jar.stud, kept, onBreedingStand(t) ? CFG.BREEDING_STAND_X : 1, hole);
+      { const sp0 = rec(jar.stud) && prodOf(jar.stud); if (sp0) sp0.totals.covers = (sp0.totals.covers||0) + 1; }   // (a cover by jar: the stud's % never tops 100, Dec 25)
+      if (caught) try { sireTold(t, jar.stud, caught, "a jar of their seed"); } catch(e){ warn("sire told:", e); }
       if (caught){ const sp = prodOf(jar.stud); sp.totals.conceived = (sp.totals.conceived||0) + 1;
                    rollBoard(); const Y = L.yield; Y.s = Y.s || {}; Y.s[jar.stud] = (Y.s[jar.stud]||0) + 1; }
     }
-    const tookLine = () => caught && emote("🍼 It took! A soft, warm glow settles over "+plainName(t)+": they're carryin' "+plainName(jar.stud)+"'s young now, no stud required.", t);
+    const tookNews = () => caught && emote("🍼 "+tookLine(caught === "extra" ? "extra" : "jar", t, jar.stud), t);
     const vars = { n: plainName(t), b: plainName(sender), bMn: sender, m: machine || "", h: HOLE_WORD[hole] || hole, ml: ml(kept), stud: plainName(jar.stud), jar: jar.id, icon: machine ? "⚙️" : "💉" };
-    if (!runScene(machine ? "machine" : "syringe", t, vars, tookLine)){
+    if (!runScene(machine ? "machine" : "syringe", t, vars, tookNews)){
       emote(machine
         ? "⚙️ The "+machine+" under "+plainName(t)+" gives a wet click and empties jar #"+jar.id+" deep into their "+vars.h+": "+ml(kept)+" of "+plainName(jar.stud)+"'s seed, pumped in with every stroke."
         : "💉 "+plainName(sender)+" fills the syringe from jar #"+jar.id+" and slides it deep into "+plainName(t)+"'s "+vars.h+", pushin' "+ml(kept)+" of "+plainName(jar.stud)+"'s seed all the way in.", t);
-      tookLine();
+      tookNews();
     }
     saveLedger(); audit(sender, "INSEMINATE", t+" jar"+jar.id+" "+Math.round(kept));
     return "";

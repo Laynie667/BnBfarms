@@ -28,36 +28,36 @@
   const STALL_STORY = {
     milk: {
       open: [
-        "The stall's cups swing down and settle over %n's breasts, cool for a heartbeat before the suction takes hold and pulls their nipples deep.",
+        "{t}The stall's cups swing down and settle over %n's breasts, cool for a heartbeat before the suction takes hold and pulls their nipples deep.",
         "Soft rubber cups seal over %n's nipples with a wet little kiss, and the pump hums to life somewhere behind the boards.",
-        "The machine finds %n's breasts the way it's found a hundred others: a firm seal, a gentle tug, a quiet hiss as the lines open.",
+        "The machine finds %n's nipples the way it's found a hundred others: a firm seal, a gentle tug, a quiet hiss as the lines open.",
         "A strap cinches gently across %n's back to hold them still, and the cups latch onto both nipples at once.",
         "The stall clicks, the cups lift, and in one smooth motion they're on %n, drawing those nipples down into the warm dark of the liners.",
         "%n's breath catches as the cups latch on. The first pull is gentle, testing, like the machine is getting to know them.",
-        "The cups slide into place over %n's breasts and the vacuum takes hold, tugging their nipples long and stiff.",
+        "The cups slide into place over %n's chest and the vacuum takes hold, tugging their nipples long and stiff.",
         "There's a hiss, a click, and then that familiar, insistent pull at %n's nipples. The stall has them now."
       ],
       start: [
         "Nothing at first, just the slow pull and release. Then %n feels it: that deep, tingling ache as the milk starts to let down.",
-        "A first thin stream runs down the clear line from %n's left breast, then the right catches up.",
+        "A first thin stream runs down the clear line from %n's left nipple, then the right catches up.",
         "%n shivers. The let-down hits all at once, a warm rush that makes their knees go soft.",
         "The rhythm is slow to start, pull and rest, pull and rest, coaxing the milk out of %n instead of taking it.",
         "Their nipples swell inside the cups, dark and tender, and the first milk beads and runs.",
-        "%n lets out %s as the pressure in their breasts finally starts to ease.",
+        "%n lets out %s as the pressure in their chest finally starts to ease.",
         "Little pulses of white chase each other down the tubes. The bucket below gives its first soft patter.",
         "The cups squeeze in time with the pump, a soft rolling pressure that draws a little more out of %n every time.",
         "%n's hands curl around the rail. It always feels a bit too good when the milk starts flowing.",
         "The machine settles into its pace and %n settles with it, breathing in time with the pull.",
         "Warmth spreads through %n's chest as the milk comes, a heavy, liquid relief.",
-        "Drip, then trickle, then a steady stream. %n's breasts give it up for the stall."
+        "Drip, then trickle, then a steady stream. %n is givin' it up for the stall now."
       ],
       rhythm: [
         "Pull, hold, release. The stall works %n with patient, mechanical devotion.",
         "Milk runs in steady ribbons down the lines, and the bucket fills with a soft, foaming hiss.",
         "%n's nipples are drawn long and stiff inside the cups, every pull sending a little jolt down their spine.",
-        "The pump keeps its slow heartbeat, and %n's breasts answer it, stream after stream.",
+        "The pump keeps its slow heartbeat, and %n's nipples answer it, stream after stream.",
         "%n sways a little with the rhythm, head bowed, lost in the pull.",
-        "A bead of milk escapes the seal and runs down the curve of %n's breast. The cup tugs harder, as if to scold it.",
+        "{t}A bead of milk escapes the seal and runs down the curve of %n's breast. The cup tugs harder, as if to scold it.",
         "%n lets out %s without meaning to.",
         "Each squeeze of the liners rolls down %n's nipples like a warm mouth, patient and greedy.",
         "The bucket's note gets lower as it fills, a deep, wet drum under %n.",
@@ -66,7 +66,7 @@
         "Milk foams at the top of the bucket. %n can smell it, sweet and warm, filling the stall.",
         "Something about the steady pull makes %n's thoughts go soft and simple. Stand still. Give milk.",
         "%n shifts their weight, and the cups follow, never losing their grip.",
-        "Their breasts feel lighter and heavier at once: emptying, and still so sensitive.",
+        "Their chest feels lighter and heavier at once: emptying, and still so sensitive.",
         "The lines thrum with each pulse, warm against %n's belly where they run.",
         "%n catches themself rocking forward into the cups, chasing the pull.",
         "Pull, release. Pull, release. Time stops meaning much in the stall.",
@@ -89,7 +89,7 @@
         "%n's knees tremble. The stall isn't gentle any more. It's thorough.",
         "The suction deepens, drawing %n's nipples further into the cups than they thought they'd go.",
         "%n moans openly now, past caring who might hear.",
-        "Their breasts throb in time with the pump, hot and full and aching to give more.",
+        "{t}Their breasts throb in time with the pump, hot and full and aching to give more.",
         "The bucket's well past half. %n can hear how much of themself is in it.",
         "%n's hips start to sway with the rhythm, a slow, helpless roll.",
         "Every pull sends a hot little pulse straight down between %n's thighs.",
@@ -103,7 +103,7 @@
       ],
       heavy: [
         "The bucket is heavy now, warm milk lapping near the rim.",
-        "%n's breasts are softer, emptier, but the cups don't stop pulling.",
+        "{t}%n's breasts are softer, emptier, but the cups don't stop pulling.",
         "The streams thin from ribbons to pulses. The stall works harder for every drop.",
         "%n sags against the rail, flushed and dazed, nipples aching from the long pull.",
         "Only short spurts now, each one drawn out by a long, slow squeeze.",
@@ -130,7 +130,7 @@
       finish: [
         "The cups let go of %n with a soft, wet pop. %ml in the bucket, and they're down to a quarter. Sore, light, and very well milked.",
         "The stall releases %n and swings its cups away. %ml of warm milk sits foaming in the bucket.",
-        "Done. %n's breasts hang soft and tender, nipples still pouting from the cups. The bucket holds %ml.",
+        "{t}Done. %n's breasts hang soft and tender, nipples still pouting from the cups. The bucket holds %ml.",
         "With a last hiss the stall lets %n go. %ml milked out of them, and a quarter left to start over with.",
         "The pump falls silent. %n blinks slowly at the bucket: %ml, all of it theirs.",
         "The strap loosens and the cups lift away, leaving %n flushed and dripping. %ml in the pail.",
@@ -257,24 +257,30 @@
     },
     // somebody who makes both: lines about both at once, mixed in with the breast and cock lines
     both: [
-      "Cups on %n's breasts and a sleeve on their %c cock: the stall works both at once, and %n doesn't know which to moan about first.",
+      "Cups on %n's nipples and a sleeve on their %c cock: the stall works both at once, and %n doesn't know which to moan about first.",
       "Milk runs down one line and precum down the other, and %n is shaking between them.",
-      "The breast cups and the cock sleeve pulse together, and %n's whole body follows the rhythm.",
+      "The cups up top and the sleeve down below pulse together, and %n's whole body follows the rhythm.",
       "%n's nipples are pulled long while their cock is stroked deep, and they give %s.",
       "Both lines are full: white milk, pearly cum. The stall takes everything %n has.",
-      "When the sleeve squeezes, %n's breasts let down harder. The machine has noticed.",
+      "When the sleeve squeezes, %n lets down harder up top. The machine has noticed.",
       "%n cums, and their milk spurts harder at the same moment, both lines pulsing at once.",
       "Every part of %n that can be milked is being milked, and they're dazed with it.",
       "The cups tug and the sleeve strokes in perfect counterpoint, a slow double rhythm.",
       "%n's legs tremble. Too much, too good, from both ends of the stall's attention.",
       "The bucket and the jar fill side by side, and %n can't stop looking.",
-      "The stall drains %n's breasts and balls in lockstep, steady as a heartbeat."
+      "The stall drains %n's chest and balls in lockstep, steady as a heartbeat."
     ],
     bothFinish: [
       "The cups and the sleeve let go together. %ml of milk and %ms of seed: the stall took everything %n had.",
       "Both lines fall quiet. %n is down to a quarter top and bottom: %ml in the bucket, %ms in the jar.",
       "Done with them at last. %n sways in the strap, nipples puffy and cock spent: %ml of milk, %ms of cum.",
-      "The stall releases %n from cups and sleeve both. %ml and %ms, and one very dazed, very milked animal."
+      "The stall releases %n from cups and sleeve both. %ml and %ms, and one very dazed, very milked animal.",
+      "A farmhand chalks two numbers on the board by %n's stall, %ml of milk and %ms of seed, and gives the double milker a slap on the rump.",
+      "Cups lift, sleeve slides off, and %n just hangs there drippin' from both ends: %ml in the bucket, %ms in the jar, and not a drop left worth pullin'.",
+      "The pump sighs to a stop. A bucket with %ml of milk, a jar with %ms of cum, and %n in the middle of it all, wrung clean out.",
+      "{t}The cups pop off %n's tits and the sleeve slurps off their cock in the same breath: %ml of milk, %ms of seed, and a very wobbly animal.",
+      "The last pull and the last stroke land together, and %n shudders. %ml of milk, %ms of seed, and both ends of them tender to the touch.",
+      "That's both ends of %n emptied down to a quarter, %ml and %ms. They'll be leakin' from one or the other all the way back to the pen."
     ],
     atmos: [
       "Straw rustles somewhere down the row. Another stall hums to life.",
@@ -326,14 +332,24 @@
     st.used = st.used || {};
     const used = st.used[key] = st.used[key] || [];
     if (inOrder){ const i = used.length; if (i >= list.length) return null; used.push(i); return list[i]; }
-    let free = list.map((_, i) => i).filter(i => !used.includes(i));
-    if (!free.length){ st.used[key] = []; free = list.map((_, i) => i); }
+    // (Dec 25) the lines that fit their body, as every other farm line is picked (pickFor, 10y9d-body-fit.js): one
+    // tagged for them, else an untagged one whose words fit, else any untagged one (its words get swapped in stallFill)
+    let pool = list.map((_, i) => i);
+    try {
+      if (st.mn && rec(st.mn)){
+        const b = bodyOf(st.mn), tagged = pool.filter(i => tagsFit(list[i], b)), best = tagged.filter(i => wordsFit(list[i], b)), untagged = pool.filter(i => !BODY_TAG.test(String(list[i])));
+        pool = best.length ? best : tagged.length ? tagged : untagged.length ? untagged : pool;
+      }
+    } catch(e){ /* any line, then */ }
+    let free = pool.filter(i => !used.includes(i));
+    if (!free.length){ st.used[key] = used.filter(i => !pool.includes(i)); free = pool; }
     const i = free[Math.floor(Math.random()*free.length)];
     st.used[key].push(i);
     return list[i];
   }
   function stallFill(mn, st, line){
     const sounds = STALL_SOUNDS[speciesKey(mn)] || STALL_SOUNDS.default;
+    line = bodyWords(mn, line);   // (Dec 25) its {tags} off, and an untagged line's words fitted to their body
     // the long names first: %c would eat the start of %cup, and %s the start of %size (seen live: "up-cup chest")
     return String(line)
       .replace(/%size/g, () => CFG.SIZES.udder.names[udderLevel(mn)-1] || "full")
@@ -349,6 +365,7 @@
   // the next line of their story (finish: the last one, with how much came out)
   function stallBeat(mn, st, finish){
     const S = STALL_STORY, r = rec(mn) || {};
+    st.mn = mn;   // (whose body the lines are picked for)
     st.beats = (st.beats||0) + 1;
     let line;
     if (finish) line = st.kind === "both" ? stallPick(st, "bothFinish", S.bothFinish) : stallPick(st, st.kind+"Finish", S[st.kind].finish);
@@ -375,8 +392,8 @@
     let out = stallFill(mn, st, line);
     // a little praise or degradation for folks who asked for it, now and then
     if (!finish && st.beats > 1 && Math.random() < 0.25){
-      if (r.degradeMe) out += stallPick(st, "degrade", S.degrade);
-      else if (r.praiseMe) out += stallPick(st, "praise", S.praise);
+      if (r.degradeMe) out += bodyWords(mn, stallPick(st, "degrade", S.degrade));
+      else if (r.praiseMe) out += bodyWords(mn, stallPick(st, "praise", S.praise));
     }
     return out;
   }

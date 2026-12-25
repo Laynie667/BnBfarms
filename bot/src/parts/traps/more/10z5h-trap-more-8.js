@@ -52,7 +52,7 @@
       "Between bouts each king comes over to the post and kisses %n, hard, to remind them what they're fightin' for, and the crowd whistles.",
       "The fight goes three rounds, and the Holly King fights dirty and the Oak King fights pretty, and the end's the same as it always is.",
       "%n's tied to the post with green ribbon on one wrist and brown on the other, one for each king, and every whack of the swords makes them flinch."],
-    "Then the Oak King comes for his prize", [
+    "Then the Oak King comes to claim the", [
       "The kings take off their crowns and put them on %n, one on top of the other, wobblin', and then start on the rest of %n's clothes.",
       "They lay %n down on a bed of holly leaves and oak leaves, the prickly and the soft, and kneel either side.",
       "The Holly King's mouth is on %n's neck and the Oak King's on their belly, and their hands meet somewhere in the middle.",
@@ -64,7 +64,7 @@
       "{t}The Holly King holds %n's tits from behind while the Oak King drives into their %h, and the crowd stamps on the boards.",
       "The kings find a rhythm between them, light and dark, in and out, and it's as old as the play, and %n can't keep a thought in their head."],
     "The Oak King fills %n with a groan that rattles the barn doors", [
-      "The Holly King finishes first, groanin' into %n's hair, and the Oak King laughs and says he always was early, and follows him.",
+      "The Holly King finishes first, groanin' into %n's hair, and the Oak King laughs and says the dark always was early, and follows close behind.",
       "They fill %n from both sides and hold them there between them, breathin' hard, while the crowd throws holly and oak leaves till %n's half buried.",
       "The kings help %n up afterwards, one on each side, and stand them in front of the crowd, full and drippin', and everybody cheers the prize.",
       "They finish one after the other, the dark and then the light, and the farm girl rings a hand bell to say the year's turned.",
@@ -75,7 +75,7 @@
      "The lanterns swing in the draught from the barn door, and the kings' shadows fight on the walls.",
      "The crowd's passin' a bowl of roasted nuts round the bales, and nobody's watchin' the bowl.",
      "Holly berries crunch underfoot in the ring, red on the straw."],
-    ["{t}The Oak King kisses down %n's chest to each of their tits, and the Holly King watches, and then has his own go.",
+    ["{t}The Oak King kisses down %n's chest to each of their tits, and the Holly King watches, and then has a go of their own.",
      "{c}The Holly King strokes %n's cock with a hand that smells of holly and woodsmoke, slow and unhurried.",
      "{v}The Holly King's fingers slip into %n's pussy beside the Oak King's thumb, and the two kings grin at each other over %n.",
      "The kings take turns whisperin' their play lines into %n's ears, and they're filthier than the ones they said in the play."]);

@@ -26,7 +26,7 @@
       "He tests the pig girl's knots with a tug, grunts approval, and gives %n's rope a little lift so they rock forward on their belly in the mud.",
       "The boar-man rolls %n onto their side with one hand to have a proper look at the front, and rolls them back again, satisfied.",
       "\"Nice work,\" the boar-man rumbles to the pig girl, and the pig girl curtsies on the rail, and the boar-man kneels in the mud behind %n."],
-    "{v}He kneels in the mud and runs a thick hand", [
+    "{v}The boar-man kneels in the mud and runs", [
       "He works a big thumb slow into %n, mud and all, and holds it there while they squirm and squeal against the ropes.",
       "He hauls %n back by the rope between their wrists and ankles like a handle, settles them on his knees, and the mud drips off them in long sheets.",
       "His bristly belly presses down on %n's bound back, heavy and hot, and his breath snorts warm in their ear, and he's in no hurry at all.",

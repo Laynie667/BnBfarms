@@ -147,7 +147,7 @@
     if (!sp || !makesSemen(d.mn) || !(sp.semen >= 1) || sp.deniedUntil > Date.now()) return false;
     const mode = dronePairOf(d.mn);
     const herd = roomFolk().filter(t => { if (!workFree(t, d) || seenLately("breed", t) || !droneLet(t, "breed")) return false;
-      const r = rec(t), p = r && prodOf(t); return !!(p && r.breedable && !limitBlocks(t) && hasVulva(t) && inHeat(p)); });
+      const r = rec(t), p = r && prodOf(t); return !!(p && r.breedable && !limitBlocks(t) && hasVulva(t) && inHeat(p) && !carriedFull(t)); });   // (not one already carryin', Dec 25)
     const drones = mode === "herd" ? [] : ddTargets(d, Date.now());   // (drones that let breedin' drones have them, 11k-drone-pairs.js)
     const pick = ddPick(d, herd, drones, mode); if (!pick) return false;
     if (pick.drone) return ddBreedBegin(d, pick.drone);

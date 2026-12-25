@@ -13,21 +13,21 @@
       "The sun's low and the maze has gone gold and shadowy, and the howl comes from everywhere at once. Then a wolf-man steps into the path in front of %n, tall as the corn, tongue lollin', grinnin' like he's already won.",
       "%n finds the middle of the maze at last, a little clearing with a bench in it, and somebody's already sittin' there: a huge grey wolf-man, legs spread, waitin' for whoever got there first.",
       "A clawed hand comes out of the corn and closes round %n's ankle, and the wolf-man it belongs to rises up out of the stalks like he's been lyin' in wait all afternoon."],
-    "He has %n down in the dirt", [
+    "The thing in the corn has", [
       "%n gets three steps before he's on them, one arm round their waist, liftin' them clean off their feet and carryin' them off the path like a sack of feed.",
       "He pins %n face down between the rows, his knee in the small of their back, and buries his muzzle in their hair and breathes them in, long and slow.",
       "He shoves %n down on their hands and knees in the soft dirt and holds them there by the scruff, and his hot breath on their neck smells of meat and musk.",
       "{t}He rolls %n over in the dirt to get a look at them, growls low at their tits, and rolls them right back onto their belly where he wants them.",
       "{c}He hauls %n's hips up and his rough paw finds their cock, hard already, and he snorts like he's found somethin' funny, and doesn't let go.",
       "He strips what's left of %n's clothes off with his claws, careful and quick, shred by shred, till they're bare in the corn with dirt on their knees."],
-    "He mounts %n right there in the maze", [
+    "The wolf mounts %n right there in", [
       "He takes %n's %h in one long shove that drives them forward into the dirt, and then he doesn't stop, his hips slappin' against them, his claws dug into their sides.",
       "His %c cock fills %n's %h to the hilt and he growls right in their ear with every stroke, a low steady rumble they can feel all the way through them.",
       "He breeds %n's %h like an animal, fast and greedy and mean, and the corn rustles and sways all round them, hidin' everythin' but the noise.",
       "{t}%n's tits drag in the dirt with every thrust, and he holds them down by the back of the neck so they stay that way.",
       "{c}%n's own cock bobs and slaps their belly with every stroke he gives them, leakin' into the dirt, and he doesn't care about it one bit.",
       "%n claws at the earth for somethin' to hold onto and comes up with fistfuls of cornsilk, and he just keeps poundin' their %h, steady and deep."],
-    "He knots %n, ties them there in the corn", [
+    "The wolf knots %n, ties them there in", [
       "His knot swells fat inside %n's %h and locks them together, and he pumps load after load into them while they whimper and squirm and can't get loose.",
       "Tied in the corn, %n can feel every throb of him, every hot pulse of it fillin' them, and he licks the back of their neck, slow, while he waits.",
       "When the knot finally slips free he flips %n over and does it again, face to face this time, so he can watch.",
@@ -126,7 +126,7 @@
       "%n ducks in out of the sleet, wet through and shiverin', and the trapper takes one look at them, grunts, and starts peelin' their wet things off to dry by the fire.",
       "There's a jug on the table and two cups, like he knew somebody was comin'. The trapper pours, pushes one across to %n, and watches them drink it.",
       "A heavy hand lands on %n's shoulder from behind as they warm their hands at the fire. \"Nobody comes out this far by accident,\" says the trapper."],
-    "He's a big slow man in a fur vest", [
+    "The trapper's big and slow in", [
       "He walks round %n slow, the way he'd walk round a buck he'd just brought down, sizin' them up, and squeezes their thigh like he's checkin' the meat.",
       "He takes %n's chin in a hand like a shovel and turns their face to the firelight, then the other way. \"You'll keep me warm,\" he decides.",
       "He strips off his fur vest and the shirt under it, and he's broad and hairy and scarred all over, and he points at the rug again.",
@@ -140,14 +140,14 @@
       "{t}He rolls %n onto their back on the fur and rubs his rough beard over their tits, back and forth, till their skin's red and their nipples are stiff.",
       "He spreads %n's knees with his own and settles between them, heavy as a felled log, and the bearskin's warm and soft under their back.",
       "He takes his time unbuttonin', the way men do who've got all winter, and %n lies on the fur and watches the firelight on him, and waits."],
-    "He takes %n's %h slow and heavy", [
+    "The trapper takes %n's %h slow", [
       "He sinks into %n's %h to the root and stays there, heavy and full, and only then starts movin', long slow strokes that push them deeper into the fur.",
       "Every stroke he gives %n's %h is slow and deliberate as an axe swing, and the cabin's quiet but for the fire and the sound of it.",
       "His %c cock fills %n's %h and his beard scratches their neck and his breath smells of whiskey, and he's in no hurry at all.",
       "{t}He holds %n's tits in his big hands while he takes their %h, thumbs rubbin' slow over the nipples, like he's warmin' his hands at them.",
       "{c}%n's cock is pressed into the bearskin under them, and every stroke he gives them rubs it in the fur, and it's drippin' into the pelt before long.",
       "He grunts low with every thrust, steady as a man splittin' logs, and %n's %h takes every one."],
-    "When he finishes he stays put", [
+    "When the trapper finishes", [
       "He empties himself into %n's %h with a long, low groan, and lies on them heavy and warm, and they doze off like that, and wake to him startin' again.",
       "He finishes in %n three times before the fire's down to embers, and then he banks it, pulls a blanket over the both of them, and keeps them there till mornin'.",
       "When he's done he pours them both another cup and drinks his, and by the time %n's finished theirs, he's ready again.",
@@ -267,28 +267,28 @@
       "A crack of breakin' branches, and the stag-man crashes out of the trees right in front of %n, antlers swingin', in the full blind heat of the rut.",
       "%n's pickin' blackberries at the edge of the wood when they hear the snort right behind them, so close they feel it on their neck.",
       "It's rut season in the big wood, every stag-man on the hill has been fightin' for days, and the one who won is standin' on the path in front of %n."],
-    "He's a stag-man, eight feet with the rack", [
+    "The stag-man stands eight feet with the", [
       "He's huge, rangy and long in the leg and heavy in the shoulder, his neck swollen thick with the season, and his dark eyes never leave %n.",
       "He circles %n, slow, head low, the tips of his antlers catchin' the light, and every few steps he stops and breathes them in.",
       "He bellows right in %n's face, a deep groanin' roar that rattles their teeth, and steps closer.",
       "His hide's dark with sweat and musk, and his cock's already out of its sheath, long and tapered and drippin', and he doesn't care who sees.",
       "{t}He sniffs at %n's tits, curious, blows hot breath over them, and grunts like he approves.",
       "He scrapes his antlers on a tree beside %n, back and forth, shreddin' the bark, showin' them what they can do."],
-    "He herds %n against a fallen oak", [
+    "The stag herds %n against a fallen", [
       "He pushes %n back step by step with his chest till they're up against a tree, and then turns them round with his hands on their hips.",
       "He hooks his antlers round %n like a cage and walks them backward till they're bent over a mossy stump.",
       "There's nowhere to run in the bracken, and every time %n tries, he's there first, head low, antlers across their path.",
       "He shoves %n down onto their knees in the leaf litter and stands over them, bellowin', and then drops down behind them.",
       "He pins %n against the oak with one big hand between their shoulder blades and scents them, long and slow, from neck to thigh.",
       "{c}He grabs %n by the hips and pulls them back, and their cock swings, and he pushes it out of his way like it's nothin' to do with him."],
-    "He covers %n in one great lunge", [
+    "The stag covers %n in one great", [
       "He drives into %n's %h like a stag in the rut, short hard lunges that knock the breath out of them, his whole weight on their back.",
       "He fills %n's %h with his long tapered cock and ruts them so hard the log rocks in the moss, bellowin' between thrusts.",
       "He mounts %n's %h and holds on with both arms round their waist, his chest heavy on their back, his hips hammerin'.",
       "{t}%n's tits swing and slap with every thrust as he ruts them, and the whole wood echoes with it.",
       "{c}%n's own cock slaps their belly with every thrust he gives them, and drips onto the leaves.",
       "His %c cock goes deep in %n's %h, deeper than they thought it could, and he grinds there and bellows, and goes on."],
-    "He finishes with a roar that scatters every bird", [
+    "The stag finishes with a roar that scatters every", [
       "He floods %n's %h with a long ragged bellow that shakes the leaves off the branches, and holds them there till he's done pumpin'.",
       "He finishes in %n, steps back, blows, paws the ground, and mounts them again before they can get their legs under them.",
       "He ruts them three times before the light goes, and leaves them curled in the bracken, full and steamin' and covered in his musk.",

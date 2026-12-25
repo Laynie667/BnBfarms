@@ -27,7 +27,7 @@
   if (CFG.STRAP_IN_MIN === undefined) CFG.STRAP_IN_MIN = 4;     // it's still "in" this long after the last thrust
   const STRAP_ASSET = /strap-?on/i;
   const STRAP_WORDS = /\b(breeding|seeding|breeder)\b/i;
-  const strapText = (it) => { const c = it && it.Craft; return c ? (String(c.Name || "") + " " + String(c.Description || "")).replace(/_+/g, " ") : ""; };
+  const strapText = (it) => { const c = it && it.Craft; return c ? (String(c.Name || "") + " " + craftDesc(c)).replace(/_+/g, " ") : ""; };
   // the seeded strap-on this wearer has on, if it's the one they used: { crafter, name, text, size } or null
   function seededStrap(wearer, assetName, groupName){
     if (!assetName || !STRAP_ASSET.test(assetName)) return null;

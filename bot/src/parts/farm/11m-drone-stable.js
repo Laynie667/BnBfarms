@@ -59,11 +59,11 @@
   // ── TACK UP (trainStep, 11c-training.js, as a pony trainer reaches its pupil) ──
   const TACK = [
     { id: "bit", slot: "gag", label: "Trainin' Bit", items: ["HarnessPonyBits", "BitGag"], no: /\b(gag\w*|bits?|mouth)\b/i,
-      desc: "A jointed steel bit on leather cheek straps, settled back behind the teeth and buckled snug. Somethin' for the reins to talk to." },
+      desc: "A jointed steel bit on oiled leather cheek straps, settled back behind the teeth and buckled snug at the jaw by the pony trainer's careful hands. It tastes of metal and saddle soap and rattles faintly at every toss of the head. Somethin' for the reins to talk to, and a lesson in keepin' that mouth busy and quiet." },
     { id: "bridle", slot: "gag2", label: "Show Bridle", items: ["PonyGag"], rec: { g: 1, b: 1, r: 1, t: 1 }, no: /\b(bridles?|gag\w*)\b/i,
-      desc: "The farm's show bridle: brow band and cheek pieces, blinkers to keep the eyes front, a plume noddin' on top and the reins hangin' ready." },
+      desc: "The farm's show bridle, polished for the ring: brow band and cheek pieces stitched in red, blinkers to keep the eyes front and the mind on the lesson, a plume noddin' on top at every step, and the reins hangin' ready for a trainer's hand. Proper ponies hold their heads high in it. Proper ponies get a sugar lump." },
     { id: "harness", slot: "torso", label: "Pony Harness", items: ["LeatherHarness", "StuddedHarness"], no: /\b(harness\w*)\b/i,
-      desc: "A leather body harness buckled tight over the chest and round the middle, with rings at the back for the traces." },
+      desc: "A leather body harness buckled tight over the chest and round the middle, straps crossin' between the shoulder blades, with steel rings at the back for the traces. It creaks at every high-steppin' stride, keeps the back straight and the chest out, and tells everybody at the rail this one's in trainin'." },
   ];
   const tackOn = (mn) => { const r = rec(mn), now = Date.now(); return !!(r && r.gear && Object.values(r.gear).some(g => g && g.src === "tack" && g.until > now)); };
   // → how long it takes (ms), 0 when there's nothin' to do (already tacked this session)

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Dairy
 // @namespace    bnbfarm
-// @version      1.1.2
+// @version      1.2.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dairy.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dairy.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -225,7 +225,7 @@
       ]
     },
     PRAISE: [
-      " Good %a%. Such a good %a%.",
+      " There's a good %a%. Give it all up for the farm.",
       " Look at that yield. The farm's lucky to have you.",
       " That's a proper milker, that is.",
       " Sweet thing, giving so much.",
@@ -291,18 +291,90 @@
     ]
   };
   var GEAR_TAIL = {
-    bell: [" Their bell clanks softly with every pull.", " Their cowbell rings in time with the pump.", " The bell at their throat jingles every time they shiver."],
-    gag: [" Their moans come out muffled round the gag.", " Drool runs from round their gag, and they can't do a thing about it."],
-    arms: [" With their arms tied, all they can do is sway in it.", " Their bound arms keep them still and offered up."],
-    paws: [" Their mittened paws flex helplessly on the rail."],
-    leash: [" Their leash is looped short round the rail, keeping them right where the milker wants them."],
-    collar: [" A farmhand gives their collar a fond little tug in passing."],
-    blind: [" Blindfolded, they can only feel the pull and hear the milk drum into the bottles."],
-    hooves: [" Their hooves shift and stamp on the boards."],
-    harness: [" Their harness creaks as they lean into the pull."],
-    nipples: []
+    bell: [
+      " Their bell clanks softly with every pull.",
+      " Their cowbell rings in time with the pump.",
+      " The bell at their throat jingles every time they shiver.",
+      " The little bell on them tinkles every time their breath hitches, so everybody in earshot knows how it's goin'.",
+      " Their bell gives a bright little ding on every hard pull, like it's keepin' count for the farm.",
+      " One clumsy shift and their bell clangs loud enough to turn heads down the row."
+    ],
+    gag: [
+      " Their moans come out muffled round the gag.",
+      " Drool runs from round their gag, and they can't do a thing about it.",
+      " The gag turns every pleased little noise into a wet, helpless mumble.",
+      " Spit strings off their gag and drips into the straw in time with the pulls.",
+      " They try to say somethin' round the gag. It comes out as a long, soggy groan.",
+      " Their jaw's held wide on the gag, so all the farm hears is heavy breathin' and the odd muffled squeal."
+    ],
+    arms: [
+      " With their arms tied, all they can do is sway in it.",
+      " Their bound arms keep them still and offered up.",
+      " Their arms are strapped back tight, so they stand there pushed out and on show whether they like it or not.",
+      " They tug at the ropes on their arms now and then, more for the feel of it than any hope of gettin' loose.",
+      " Tied up as they are, they can't so much as wipe their own face, never mind stop the pull.",
+      " Their wrists are bound behind them, so they lean on the rail and take every pull as it comes."
+    ],
+    paws: [
+      " Their mittened paws flex helplessly on the rail.",
+      " Their padded paws paddle at the rail with no fingers to grip it.",
+      " They try to grab hold of somethin' and their paws just slide off, soft and useless.",
+      " Their paws curl and knead at nothin' with every pull, like a happy animal's.",
+      " With their hands bagged up in mitts, all they can do is press their paws flat to the boards and hold on."
+    ],
+    leash: [
+      " Their leash is looped short round the rail, keeping them right where the milker wants them.",
+      " Their leash is clipped to a ring in the wall, with just enough slack to fidget and not an inch more.",
+      " Every time they jerk forward, the leash snaps tight and holds them right where they belong.",
+      " Their leash hangs over the gate, ready for somebody to lead 'em off once they're done.",
+      " A tug on the leash from somebody passin' brings their head up, and they moan right into it."
+    ],
+    collar: [
+      " A farmhand gives their collar a fond little tug in passing.",
+      " The tag on their collar clinks against its buckle on every pull.",
+      " Their collar sits snug at their throat, and they feel it each time they swallow a moan.",
+      " A finger hooks their collar, turns their face up to be looked at, and lets them go back to it.",
+      " Their collar's tag catches the light, sayin' plain as day whose stock this is."
+    ],
+    blind: [
+      " Blindfolded, there's nothin' in their world but the pull and the drip.",
+      " In the dark of the blindfold every pull lands bigger than it is, and they gasp at each one.",
+      " They can't see who's watchin' through the blindfold. Somebody always is.",
+      " Blind as they are, they jump at every footstep that comes near.",
+      " Behind the blindfold their eyes have rolled half shut. They don't need to see to give."
+    ],
+    hooves: [
+      " Their hooves shift and stamp on the boards.",
+      " One hoof scrapes at the floor, slow and restless, like stock waitin' on its feed.",
+      " Their hooves clop and slip on the wet boards as they rock with the pull.",
+      " They stand square on their hooves, legs braced wide, the way a good milker learns to.",
+      " A hoof kicks back at nothin' on a sharp pull, then settles again."
+    ],
+    harness: [
+      " Their harness creaks as they lean into the pull.",
+      " The straps of their harness dig in a little each time they lurch forward.",
+      " Their harness is clipped to the frame, so they hang right where the machine wants them.",
+      " The rings on their harness jingle and the leather creaks, the sound of tack in good use.",
+      " Sweat darkens the leather of their harness where it crosses their back."
+    ],
+    nipples: [
+      " The gear on their nipples tugs and glints with every pull.",
+      " Their nipples are fitted out and tender, and every jolt of the pull goes straight to them.",
+      " The gear on their nipples pinches tighter each time they flinch.",
+      " Their nipples, all done up in the farm's gear, stand out stiff and sore.",
+      " Every sway sets whatever's hangin' off their nipples swingin', and they whimper at it."
+    ]
   };
-  var SOUND_TAIL = [" %S% slips out of them.", " They let out %s%.", " %S% escapes them with the next pull.", " Every few pulls, %s%."];
+  var SOUND_TAIL = [
+    " %S% slips out of them.",
+    " They let out %s%.",
+    " %S% escapes them with the next pull.",
+    " Every few pulls, %s%.",
+    " A hard pull squeezes %s% right out of them.",
+    " They try to swallow it, but %s% gets out anyway.",
+    " %S% rolls out of them, and somebody down the row answers it.",
+    " Between pulls they make %s%, hardly knowin' they did."
+  ];
 
   // addons/dairy/index.js
   var api = null;
@@ -477,7 +549,7 @@
   connect({
     name: "dairy",
     label: "Dairy",
-    version: "1.1.2",
+    version: "1.2.0",
     // (its addon.json's, put in by the build)
     guide: "Warmer, more varied milking lines (pumps, Echo's pump and vendor, the milking stall), with a touch of praise or degradation if you switched those on. Every week you get a milk certificate with your grade and how much you gave; the new one replaces last week's. ?cert shows yours.",
     setup(a) {

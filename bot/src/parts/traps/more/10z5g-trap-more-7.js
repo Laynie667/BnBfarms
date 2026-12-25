@@ -45,24 +45,24 @@
       "There's a trail of gumdrops across the yard, red and green, and %n follows it all the way to the bakery door, and the gingerbread man's standin' at the end of it.",
       "The gingerbread man's been leanin' against the bakery wall since mornin', fresh-iced and smilin', and when %n walks past, he winks.",
       "%n breaks a piece off the gingerbread house on the bakery counter, and somethin' big and warm behind them clears its throat."],
-    "He lifts %n onto the floury bakin' table", [
+    "The gingerbread man lifts %n onto the", [
       "He picks %n up by the waist and sets them on top of the flour sacks, and they sink in, and a cloud of white goes up round them both.",
       "He walks %n backward into the warm bakery, step by step, his big spiced body pressin' them on, till the backs of their legs bump the table.",
       "He lays %n down across the long board where the bread gets kneaded, and pushes up his sleeves, though he hasn't got any.",
       "He wraps both arms round %n from behind, and he's warm as a hearthstone, and he hums an old winter tune.",
       "He pushes the coolin' trays aside with one hand and lifts %n onto the warm bench beside the oven with the other."],
-    "He undresses %n with careful dough fingers", [
+    "The gingerbread man undresses %n with careful", [
       "He dusts %n all over with sugar from a big sifter, shoulders to knees, and then licks a long line through it to see the skin underneath.",
       "{t}He presses a little gumdrop into the soft of each of %n's tits, and then eats them back off, one, two, with a crunch.",
       "He paints a line of warm honey down %n's belly with a pastry brush and follows it all the way down with his tongue."],
-    "He pushes into %n's %h slow and warm", [
+    "The gingerbread man pushes into %n's", [
       "His cock's long and smooth and striped red and white, sweet to the smell, and he works it into %n's %h with slow warm pushes.",
       "He takes %n's %h on the bakin' table with long slow rolls of his hips, like he's kneadin' dough, and the flour sifts down round them.",
       "He lifts %n's legs over his shoulders and drives into their %h, and every thrust bumps the oven door and it clangs.",
       "{t}He holds %n's tits in his warm hands as he moves, and the icin' on them smears, and he licks it off between strokes.",
       "{c}%n's cock bounces on their belly with every stroke and drips onto the flour, and the gingerbread man catches a drop on his finger and tastes it.",
       "His %c candy-cane cock fills %n's %h, sweet and hard, and he grins his iced grin down at them every time they moan."],
-    "He fills %n twice, hot as a tray straight out of the oven", [
+    "The gingerbread man fills %n twice, hot as a tray straight", [
       "He fills %n's %h with a hot sticky flood that smells of treacle and cloves, and keeps fillin' it till it runs out over the table.",
       "He finishes with a groan like an oven door, and a couple more of his buttons pop off, and he laughs and doesn't care.",
       "Twice, and then a third time because %n's still warm, and the whole bakery smells of ginger so thick you could slice it.",
@@ -121,24 +121,24 @@
       "There's a cave up on the hill nobody goes near in winter, and %n walks right past the mouth of it, and a big furry arm comes out.",
       "Snow falls off a boulder by the path, and the boulder stands up, shakes itself, and looks down at %n with eyes like blue ice.",
       "%n hears a deep rumblin' hum comin' up the valley on the wind, and it sounds lonely, and then it sounds very close."],
-    "He scoops %n up against his chest", [
+    "The yeti scoops %n up against", [
       "He carries %n through the blizzard tucked inside his fur, against his chest, and it's so warm in there they stop shiverin' halfway up the hill.",
       "He throws %n over his shoulder and they bounce all the way up to the cave, watchin' his huge footprints fill up with snow behind them.",
       "He tucks %n into the crook of his arm like a bundle of firewood and doesn't seem to notice their kickin' at all.",
       "At the mouth of his cave he sets %n down, very carefully, and brushes the snow off their shoulders with one huge finger.",
       "The cave's lined with furs and smells of pine smoke and him, and he lays %n down right in the middle of it, like a present."],
-    "In the cave he lays %n down on a pile of furs", [
+    "In the cave the yeti lays %n down on a pile", [
       "He licks %n's cold cheeks and cold hands and cold feet, one after another, with a big rough hot tongue, till every bit of them's tinglin'.",
       "{t}He lays his big head on %n's chest, between their tits, and rumbles, and they feel it right through them.",
       "He spreads %n out on the furs and looks at them for a long time, head on one side, like he's never seen anythin' so small and so interestin'."],
-    "He eases into %n's %h a little at a time", [
+    "The yeti eases into %n's %h a little", [
       "He pushes into %n's %h with a long, low rumble, and the stretch of him goes on and on, and he waits, every time, till they breathe again.",
       "His %c cock fills %n's %h deep and hot, so hot after the snow that %n cries out, and he rumbles soft and keeps still till they're used to it.",
       "He takes %n's %h slow, his whole huge weight held up off them on his arms, so all they feel is the heat and the push of him.",
       "{t}%n's tits are pressed into the soft white fur of his chest with every thrust, and it tickles, and they can't stop squirmin'.",
       "{c}%n's cock is trapped between them in his warm belly fur, and every slow thrust strokes it.",
       "He rolls onto his back and settles %n on top of him, and lets them sink down on his %c cock as slow as they like, rumblin' the whole time."],
-    "He breeds %n slow and heavy, the way snow falls", [
+    "The yeti breeds %n slow and heavy, the way snow", [
       "He floods %n's %h with a long roarin' rumble that brings a little snow down off the cave roof, and keeps pumpin' long after.",
       "He finishes in %n and curls round them in the furs, and they lie there plugged and full while the blizzard howls past outside.",
       "Three times through the night, slow as snow, and by mornin' %n's belly is round and warm and sloshin'.",

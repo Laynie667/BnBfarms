@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Breeding
 // @namespace    bnbfarm
-// @version      1.4.1
+// @version      1.5.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-breeding.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-breeding.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -370,15 +370,24 @@
       ],
       showing: [
         "%name%'s belly's hangin' low and wide, the way a cow carries. %sire%'s calf, comin' along.",
-        "%name% has that slow, swayin' walk now, belly first. There's a calf in there and it shows."
+        "%name% has that slow, swayin' walk now, belly first. There's a calf in there and it shows.",
+        "%name%'s belly's grown deep and broad, low-slung the way a body carries a calf. Somethin' big and patient is growin' in there.",
+        "%name% has started standin' with their feet planted wide and their belly out, chewin' slow. %sire% bred 'em proper.",
+        "{t}%name%'s belly's roundin' and their tits have gone fuller with it, heavy and tender. A calf's on its way, and so's the milk."
       ],
       heavy: [
         "%name%'s belly's broad as a barrel and hangs low enough to brush the hay. A big, healthy calf in there.",
-        "{t}%name%'s udder has filled out to match their belly, tight and drippin', ready for the calf."
+        "{t}%name%'s udder has filled out to match their belly, tight and drippin', ready for the calf.",
+        "%name% lies down slow and careful, belly first, and lets out a long sigh. What %sire% put in 'em is big already, and gettin' bigger.",
+        "%name%'s belly's so low and wide they've taken to restin' it on the rail. Calves come big, and %sire%'s is no different.",
+        "You can see %litter% shift in %name%'s great round belly, a slow heavy roll, like somethin' big gettin' comfortable."
       ],
       nesting: [
         "%name% paws at the straw in the calvin' pen and lies down, gets up, lies down, lowin' soft.",
-        "%name%'s tail end's gone loose and soft and they keep lookin' back at their own flank. It's close."
+        "%name%'s tail end's gone loose and soft and they keep lookin' back at their own flank. It's close.",
+        "%name% has gone off their feed and keeps driftin' toward the calvin' pen, restless, lowin' under their breath.",
+        "%name%'s belly's dropped and their hips have gone loose and soft. They shift from foot to foot and won't settle. Calf's comin' soon.",
+        "{t}%name%'s tits are tight as drums and beadin' at every tip. Their body's ready for that calf, any hour now."
       ]
     },
     horse: {
@@ -394,37 +403,61 @@
       ],
       showing: [
         "%name%'s belly's high and deep, a mare's carry. %sire%'s foal's takin' up room.",
-        "%name% has gone careful on their feet, belly out proud. The foal in there's a long one."
+        "%name% has gone careful on their feet, belly out proud. The foal in there's a long one.",
+        "%name%'s belly's grown long and deep through the middle. A foal is a slow thing, and %sire%'s is takin' its time fillin' 'em out.",
+        "%name% carries themself careful and proud now, belly rounded high. Somethin' long-legged is growin' in there.",
+        "%name%'s belly's showin' plain, and every so often a leg pushes out along the side of it, long and bony, then folds away."
       ],
       heavy: [
         "%name%'s belly's enormous, high and round. A foal takes its time, and it's takin' all of %name%.",
-        "%name% shifts their weight hoof to hoof, belly heavy, flanks gone soft and hollow at the top."
+        "%name% shifts their weight hoof to hoof, belly heavy, flanks gone soft and hollow at the top.",
+        "%name%'s belly sways with every step now, and they stop often to blow and rest a hand on it.",
+        "%name% can't lie flat any more without groanin'. The foal in there is all legs, and it's runnin' out of room.",
+        "{t}%name%'s tits have filled out tight and gone waxy at the tips, a sure sign the foal's not far off."
       ],
       nesting: [
         "%name% paces the foalin' stall, sweat darkenin' their flanks, lookin' back at their belly.",
-        "%name% won't eat and won't settle. They walk, and stop, and walk. The foal's comin'."
+        "%name% won't eat and won't settle. They walk, and stop, and walk. The foal's comin'.",
+        "%name% has gone sweaty down the flanks and keeps liftin' their tail and lookin' round at it. Foalin's close.",
+        "%name% circles the foalin' stall, lies down, gets up again, pawin'. They want the night quiet and the stall to themselves.",
+        "%name%'s belly's sunk low and their hips have hollowed out above it. That foal has dropped and it's ready."
       ]
     },
     deer: {
       crave: [
         "You want tender leaves, %name%, the new ones off the top of the hedge.",
-        "Acorns. Clover. Anything green and soft, %name%, and quiet to eat it in."
+        "Acorns. Clover. Anything green and soft, %name%, and quiet to eat it in.",
+        "You want to strip the bark off a young sapling with your teeth, %name%. Just a little. Just a taste.",
+        "Wild strawberries, %name%, tiny and sweet, hunted out from under the leaves one at a time.",
+        "You want to slip off somewhere green and hidden, %name%, and eat in peace where nobody's watchin'."
       ],
       kick: [
         "A quick flutter of little hooves rolls across %name%'s belly and they hold very still.",
-        "%name% startles at a kick inside them, wide-eyed, then lets out a shaky breath."
+        "%name% startles at a kick inside them, wide-eyed, then lets out a shaky breath.",
+        "%name%'s belly twitches high up under their ribs, a tiny hoof pokin', and they freeze still as a statue till it passes.",
+        "A fawn in %name% stretches, and a little ripple runs clear across their belly from one side to the other.",
+        "%name% gasps at a quick flurry of kicks, light as rain on a roof, and presses a hand flat to their belly till they stop."
       ],
       showing: [
         "%name%'s belly's rounded out neat and high, and they've gone skittish with it, ears to every sound.",
-        "%name% keeps to the edges now, one hand on the small round of their belly. A fawn in there."
+        "%name% keeps to the edges now, one hand on the small round of their belly. A fawn in there.",
+        "%name% has gone soft round the middle, a neat little swell, and they flick a look at anybody who stares at it.",
+        "%name% walks light and careful, keepin' their belly clear of the crowd. %sire%'s fawn is growin' quiet in there.",
+        "%name%'s belly's showin' round and smooth, and they've started pickin' out the softest patches of grass to lie in."
       ],
       heavy: [
         "%name% moves slow and careful, belly full, and bolts at nothin' at all.",
-        "%name%'s belly is round and tight and they keep lookin' to the long grass."
+        "%name%'s belly is round and tight and they keep lookin' to the long grass.",
+        "%name%'s belly sits full and low on their slim frame, and they startle at every bang of the barn door.",
+        "%name% lies tucked in the long grass most of the day now, belly round, only their ears movin'.",
+        "%name% is carryin' heavy for their size, belly tight and high, and they step slow as if the ground might give."
       ],
       nesting: [
         "%name% has slipped off to the long grass and pressed out a hollow there, lyin' low in it.",
-        "%name% keeps tryin' to hide, belly first, lookin' for somewhere soft and out of sight."
+        "%name% keeps tryin' to hide, belly first, lookin' for somewhere soft and out of sight.",
+        "%name% keeps driftin' away from the herd toward the long grass, belly low, searchin' out the right spot to hide.",
+        "%name% presses down a little bed in the grass with their body, turns twice, and lies in it, very still and watchful.",
+        "%name% won't be walked back to the barn. They want the long grass and the quiet, and they want it now."
       ]
     },
     pig: {
@@ -441,15 +474,24 @@
       ],
       showing: [
         "%name%'s belly's gone round and wide fast. %sire% filled them with a whole litter, and it shows.",
-        "%name% is thickenin' out all over, belly first. A sow's carry."
+        "%name% is thickenin' out all over, belly first. A sow's carry.",
+        "%name%'s belly's swellin' round and fast with a whole litter crowdin' in, and %name% eats like they mean it.",
+        "%name%'s waddle has started, belly swingin' low, and they grunt contented every time somebody gives it a pat.",
+        "{t}%name%'s belly gets rounder by the day and their tits are fillin' out pink and tender with it. Piglets on the way."
       ],
       heavy: [
         "%name%'s belly is huge and lumpy with piglets, and they waddle like it.",
-        "{t}%name%'s teats have come in full down their front, ready for a whole row of mouths."
+        "{t}%name%'s teats have come in full down their front, ready for a whole row of mouths.",
+        "%name%'s belly near drags the ground and squirms all on its own, packed tight with %litter%. They flop down every chance they get.",
+        "%name% can barely see past their belly any more, and it bulges and shifts with every wriggle of the piglets inside.",
+        "%name% lies on their side in the cool mud with their great belly heaped up beside 'em, wrigglin' with %sire%'s piglets."
       ],
       nesting: [
         "%name% drags straw into a great heap with their hands and burrows into it, gruntin'.",
-        "%name% builds a nest and knocks it down and builds it again, grumblin'. The farrowin's close."
+        "%name% builds a nest and knocks it down and builds it again, grumblin'. The farrowin's close.",
+        "%name% has been haulin' straw by the armful all mornin' and stompin' it into a nest, gruntin' at anybody who touches it.",
+        "{t}%name%'s tits are beadin' milk at every tip. Farrowin' won't be long now.",
+        "%name% won't settle: up, down, round the nest, chewin' on straw and gruntin'. The piglets are comin'."
       ]
     },
     dog: {
@@ -466,15 +508,24 @@
       ],
       showing: [
         "%name%'s belly's rounded and dropped already. Pups come quick, and %sire%'s are comin'.",
-        "%name% has gone protective, belly out front, a low growl for anybody who crowds them."
+        "%name% has gone protective, belly out front, a low growl for anybody who crowds them.",
+        "%name%'s belly's roundin' out tight, and they've taken to rollin' onto their back for anybody who'll give it a rub.",
+        "%name% sticks close to their favourite people now, belly swellin' with %sire%'s pups, nudgin' hands for pats.",
+        "%name%'s belly's swellin' and swayin', and they've gone hungry as a hound, beggin' at every bowl on the farm."
       ],
       heavy: [
         "%name%'s belly's full of pups and hangin' low, and they lie on their side to take the weight.",
-        "{t}%name%'s teats have swollen pink down their front, a row of them, ready for the litter."
+        "{t}%name%'s teats have swollen pink down their front, a row of them, ready for the litter.",
+        "%name%'s belly's so full of pups it near brushes the straw, and you can see little lumps shiftin' under the skin.",
+        "%name% pants through the warm afternoons now, belly heavy, sprawled out wherever the floor is coolest.",
+        "%name%'s belly rolls and bumps with the pups inside, and they whine soft and rub slow circles over the busiest spot."
       ],
       nesting: [
         "%name% digs at the straw in the whelpin' box, round and round, pantin' hard.",
-        "%name% won't let anyone near their nest. A growl, a whine, and back to diggin'."
+        "%name% won't let anyone near their nest. A growl, a whine, and back to diggin'.",
+        "%name% has shredded a blanket and dragged the pieces into the whelpin' box, scratchin' and turnin' and scratchin' some more.",
+        "%name% has gone off their supper and won't leave the whelpin' box. They pant and shiver and dig.",
+        "%name% keeps lickin' at themselves and whinin', and won't let anybody they don't trust come near. Pups tonight, maybe."
       ]
     },
     den: {
@@ -485,19 +536,31 @@
       ],
       kick: [
         "%name%'s belly writhes with wild little bodies, pups that won't keep still.",
-        "%name% growls low as the litter in them shoves and tumbles about."
+        "%name% growls low as the litter in them shoves and tumbles about.",
+        "Somethin' in %name%'s belly nips and tumbles, and %name% bares their teeth at nothin' and rubs the spot.",
+        "%name%'s belly shudders with wrestlin' young'uns, and they press a hand hard against it like they're tellin' 'em off.",
+        "A sharp little paw scrabbles inside %name%'s belly and they flinch, then let out a soft, proud huff."
       ],
       showing: [
         "%name%'s belly's round and tight, and they've gone watchful and sharp-eyed with it.",
-        "%name% keeps to the shadows now, belly first, wary of everybody."
+        "%name% keeps to the shadows now, belly first, wary of everybody.",
+        "%name%'s belly's roundin' out lean and hard, and they've taken to sleepin' with their back to the wall.",
+        "%name% has gone quiet and quick-eyed, belly showin', and nobody gets behind them any more without a look.",
+        "%name% growls low at anybody who reaches for their belly. %sire%'s litter, and it's theirs to guard."
       ],
       heavy: [
         "%name%'s belly's heavy with a wild litter and they move like somethin' hunted, low and careful.",
-        "%name% snaps at anybody who comes too close to that big belly."
+        "%name% snaps at anybody who comes too close to that big belly.",
+        "%name% pads round the edges of the barn with their heavy belly swayin', stoppin' every few steps to sniff the air.",
+        "%name%'s belly's big with a wild litter and they've gone prickly with it, all bristle and bared teeth.",
+        "%name% lies with their chin on their hands and their heavy belly curled round, watchin' everybody through half-shut eyes."
       ],
       nesting: [
         "%name% has dug a hollow under the barn floor and curled into it, pantin', and won't come out.",
-        "%name% drags straw into a dark corner to make a den, and growls at the light."
+        "%name% drags straw into a dark corner to make a den, and growls at the light.",
+        "%name% keeps vanishin' into the dark corners of the barn, diggin' and turnin', and comes back with straw in their hair.",
+        "%name% has gone to ground in the den they dug and won't come out for supper. Only their eyes shine out of it.",
+        "%name% has started haulin' bones and scraps into their den, stockin' up. It won't be long now."
       ]
     },
     cat: {
@@ -508,19 +571,31 @@
       ],
       kick: [
         "%name%'s belly ripples with kittens kneadin' and turnin' inside, and %name% purrs through it.",
-        "Little feet push and knead against %name%'s belly from the inside, and they hum and stretch."
+        "Little feet push and knead against %name%'s belly from the inside, and they hum and stretch.",
+        "A little bump pushes out of %name%'s belly and slides away, and they purr and rub where it was.",
+        "%name%'s belly rolls as the kittens turn over all together, and %name% stretches long and lazy to give 'em room.",
+        "%name%'s belly twitches here and there with kittens squirmin', and %name% just flicks an ear and keeps right on nappin'."
       ],
       showing: [
         "%name%'s belly's gone round and soft, and they've taken to sleepin' in every warm spot on the farm.",
-        "%name% grooms and preens and purrs, belly round with kittens."
+        "%name% grooms and preens and purrs, belly round with kittens.",
+        "%name%'s belly's soft and round and swings a little when they walk, and they've gone extra cuddly with it.",
+        "%name% has started purrin' at nothin' at all, belly round with %sire%'s kittens, curlin' up in any lap that'll have 'em.",
+        "%name% keeps stretchin' out belly-up on the warm boards, showin' off the round of it, darin' somebody to rub."
       ],
       heavy: [
         "%name% sprawls in a sunbeam with their big belly up, purrin' like an engine.",
-        "{t}%name%'s nipples have gone pink and swollen down their front, ready for kittens."
+        "{t}%name%'s nipples have gone pink and swollen down their front, ready for kittens.",
+        "%name% lies flopped on their side most of the day, belly big and lumpy, and only gets up for food.",
+        "%name% waddles from sunbeam to sunbeam, belly swayin' heavy, and yowls if anybody's taken their spot.",
+        "%name%'s belly's so full of kittens it ripples when they purr."
       ],
       nesting: [
         "%name% has vanished up into a quiet corner of the loft and won't come down. Kittens soon.",
-        "%name% kneads a blanket into a nest, round and round, purrin' and pantin' together."
+        "%name% kneads a blanket into a nest, round and round, purrin' and pantin' together.",
+        "%name% keeps pokin' into cupboards and crates, sniffin' each one, huntin' the quietest, darkest corner on the farm.",
+        "%name% follows their favourite farmhand round yowlin' for company, then vanishes up to the loft all of a sudden.",
+        "%name% has gone quiet and clingy, purrin' when anybody strokes their belly and pantin' when nobody does. Kittens any hour."
       ]
     },
     bunny: {
@@ -531,63 +606,105 @@
       ],
       kick: [
         "%name%'s belly twitches and jumps all over with a litter of kits, all at once.",
-        "%name%'s belly flutters with quick little thumps and they squeak and hold it."
+        "%name%'s belly flutters with quick little thumps and they squeak and hold it.",
+        "%name%'s belly thumps from inside, a quick drumroll of tiny feet, and %name% thumps a foot right back.",
+        "%name%'s belly fizzes and flutters with kits, never still a second, and they can't stop givin' it little pats.",
+        "Quick little flutters skitter across %name%'s belly, fast as a heartbeat, and their nose twitches with every one."
       ],
       showing: [
         "%name%'s belly went from flat to round practically overnight. Bunnies don't waste time, and neither did %sire%.",
-        "%name%'s belly's swellin' quick, round and soft, kits growin' fast."
+        "%name%'s belly's swellin' quick, round and soft, kits growin' fast.",
+        "%name% sits hunched with their round belly in their lap, nibblin' clover, lookin' awful pleased with themselves.",
+        "%name%'s belly is round and growin' by the hour, and they've started hoardin' hay in a corner.",
+        "%name% hops about lopsided with the new weight up front, and every so often stops to pat their belly, surprised all over again."
       ],
       heavy: [
         "%name% is round as a ball already, and it's barely been a day.",
-        "%name%'s belly's full of kits and they flop over on their side with it, thumpin' a foot."
+        "%name%'s belly's full of kits and they flop over on their side with it, thumpin' a foot.",
+        "%name%'s belly's so round they waddle where they used to hop, and they flop down in the clover with a happy little grunt.",
+        "%name% stretches out long in the shade, belly full and twitchin' with kits.",
+        "%name%'s belly's heavy and wrigglin', and they can't stop groomin' and fussin' over it."
       ],
       nesting: [
         "%name% is tuggin' tufts out of a fur blanket to line a nest, frantic about it.",
-        "%name% digs and lines and fluffs their nest, nose twitchin'. The kits are comin'."
+        "%name% digs and lines and fluffs their nest, nose twitchin'. The kits are comin'.",
+        "%name% has dug themselves a hollow under the hay and keeps carryin' mouthfuls of straw into it, faster and faster.",
+        "%name% thumps at anybody who comes near their nest and won't stop fluffin' it. It's close now.",
+        "%name% keeps hoppin' in and out of their nest, rearrangin' every tuft, nose goin' a mile a minute."
       ]
     },
     goat: {
       crave: [
         "You'd chew on anything, %name%. Rope. A hem. The fence.",
-        "You want somethin' bitter and green, %name%, weeds off the bank."
+        "You want somethin' bitter and green, %name%, weeds off the bank.",
+        "You want to climb somethin', %name%. The hay bales, the fence, the farm girl. Anything high.",
+        "Bramble leaves and thistle tops, %name%, prickles and all. The sharper the better.",
+        "Somebody's washin' on the line looks tasty, %name%. You'd have a sleeve off it before anybody noticed."
       ],
       kick: [
         "%name%'s belly bumps with a sharp little kick, then another, a kid buttin' about.",
-        "Somethin' in %name%'s belly headbutts them right under the ribs and they bleat."
+        "Somethin' in %name%'s belly headbutts them right under the ribs and they bleat.",
+        "Little hooves dance about in %name%'s belly like it's a hay bale to climb, and %name% grumbles at 'em.",
+        "%name%'s belly jerks with one kick, then two more quick, and they stamp their foot about it.",
+        "%name%'s belly jumps and bounces like there's a game of king of the hill goin' on in there, and they holler for it to quit."
       ],
       showing: [
         "%name%'s belly's round and stubborn and out front, and so's %name%.",
-        "%name% has gone contrary with it, belly round, bleatin' at anybody who tells them to rest."
+        "%name% has gone contrary with it, belly round, bleatin' at anybody who tells them to rest.",
+        "%name%'s belly's roundin' out and they've taken to standin' up on things to show it off, chin high.",
+        "%name%'s belly's round and growin', and they eat everything in reach to keep it that way, rope included.",
+        "%name% has started grumblin' at the weight already, belly round, and buttin' anybody who laughs."
       ],
       heavy: [
         "%name%'s belly's wide with kids, and they climb on things anyway, bleatin' at being stopped.",
-        "%name% is heavy and complainin' about it, loudly, to everybody."
+        "%name% is heavy and complainin' about it, loudly, to everybody.",
+        "%name%'s belly's wide as a barrel, and they still try to squeeze through the fence gap, and get stuck, and holler.",
+        "%name% plops down heavy in the straw, belly rollin' with %litter%, and bleats for somebody to bring the hay to 'em.",
+        "%name% won't be helped up and won't stay down, belly heavy and bumpin', stubborn as the day they were bred."
       ],
       nesting: [
         "%name% paws at the kiddin' pen straw and bleats, long and indignant.",
-        "%name% lies down, gets up, lies down, and complains about all of it."
+        "%name% lies down, gets up, lies down, and complains about all of it.",
+        "%name% has gone quiet for once, standin' in a corner of the kiddin' pen, pawin' and lickin' their lips.",
+        "%name% keeps lyin' down and stretchin' their neck out long, bleatin' low. %Litter% won't be long.",
+        "%name% won't leave the kiddin' pen and won't let anybody else in it. They paw and grumble and wait."
       ]
     },
     sheep: {
       crave: [
         "Grass, %name%. Fresh, short, sweet grass. You'd graze all day.",
-        "You want to be in the middle of the flock, %name%, warm and close."
+        "You want to be in the middle of the flock, %name%, warm and close.",
+        "Clover heads and dandelions, %name%. You'd graze the meadow from one end to the other and start again.",
+        "You want salt, %name%, a lick of it, and somewhere warm in the middle of everybody to chew it.",
+        "You want to be brushed, %name%, long and slow, and to doze in the sun after."
       ],
       kick: [
         "A soft little kick nudges out against %name%'s belly and they baa, startled.",
-        "%name%'s belly shifts as a lamb turns, and they stand very still for it."
+        "%name%'s belly shifts as a lamb turns, and they stand very still for it.",
+        "%name%'s belly gives a soft bump, then a little roll, and they lean into whoever's nearest.",
+        "A lamb shifts in %name%'s belly, all knees, and they stop chewin' to feel it.",
+        "%name% startles at a kick and looks round at their own belly, mild and puzzled, then goes back to grazin'."
       ],
       showing: [
         "%name%'s belly's round under all that softness, and they've gone even gentler.",
-        "%name% keeps close to whoever's nearest, belly round with a lamb."
+        "%name% keeps close to whoever's nearest, belly round with a lamb.",
+        "%name%'s belly's rounded out wide and soft, and they've taken to followin' the farmhands about.",
+        "%name% chews slow and dreamy, belly showin' round, and won't stray more than an arm's length from the others. %sire%'s lamb, settlin' in.",
+        "%name%'s belly's showin' soft and wide, and they lean into every hand that strokes it."
       ],
       heavy: [
         "%name%'s belly's heavy and they lie down often, legs tucked, chewin' slow.",
-        "%name% is round and placid and heavy with it, a lamb ridin' low."
+        "%name% is round and placid and heavy with it, a lamb ridin' low.",
+        "%name%'s belly's broad and heavy, and when they lie down they need a hand gettin' back up.",
+        "%name% puffs a little with every step now, belly low and wide.",
+        "%name% lies in the warm straw most of the day, belly big and round, and calls soft after anybody who leaves."
       ],
       nesting: [
         "%name% has gone off by themselves in the lambin' pen, pawin', a soft baa now and then.",
-        "%name% stands with their head low and their belly lower. The lamb's comin'."
+        "%name% stands with their head low and their belly lower. The lamb's comin'.",
+        "%name% keeps lickin' their lips and lookin' round at their own flank, restless and low. Lambin's close.",
+        "%name% gets up, lies down, gets up, a soft little sound each time. %Litter% could come any hour.",
+        "%name% has gone dreamy and distant, belly sunk low, and won't touch the hay in front of 'em."
       ]
     },
     rat: {
@@ -598,19 +715,31 @@
       ],
       kick: [
         "%name%'s belly squirms all over with a dozen tiny bodies, never still.",
-        "%name%'s belly twitches and rolls, crammed full of pinkies wrigglin' over each other."
+        "%name%'s belly twitches and rolls, crammed full of pinkies wrigglin' over each other.",
+        "%name%'s belly fizzes and squirms with pinkies all wrigglin' at once, and %name% squeaks and rubs it.",
+        "%name%'s belly ripples like a sack full of mice, and they hug it tight.",
+        "Tiny shoves come from everywhere at once inside %name%'s belly, a whole crowd jostlin' for room."
       ],
       showing: [
         "%name%'s belly's ballooned already, round and tight. A rat leaves a lot behind.",
-        "%name% is swellin' fast, belly round and crammed full."
+        "%name% is swellin' fast, belly round and crammed full.",
+        "%name%'s belly's rounded out quick and lumpy, and they're nibblin' at somethin' every time anybody looks their way.",
+        "%name% keeps sittin' up to show off their round little belly, nose twitchin', proud as anything.",
+        "%name%'s belly's swellin' by the hour with a big litter packed in, and they scurry about anyway, just a bit wider."
       ],
       heavy: [
         "%name%'s belly's huge and lumpy, packed with pinkies, and they scurry anyway.",
-        "{t}%name%'s nipples have come up in a long row down their belly, ready for a crowd."
+        "{t}%name%'s nipples have come up in a long row down their belly, ready for a crowd.",
+        "%name%'s belly's so packed with %sire%'s pinkies it drags, and they waddle where they used to scurry.",
+        "%name% lies flat on their side, belly huge and squirmin', nibblin' crumbs without liftin' their head.",
+        "%name%'s belly's crammed fit to burst, and every inch of it is wrigglin'."
       ],
       nesting: [
         "%name% has shredded every scrap of paper and straw in reach into a nest and burrowed in.",
-        "%name% is tearin' up a feed sack to line their nest, chitterin' to themselves."
+        "%name% is tearin' up a feed sack to line their nest, chitterin' to themselves.",
+        "%name% is chewin' cardboard into shreds and stuffin' it into a corner, chitterin' and busy.",
+        "%name% has dragged every sock and rag they can find into one heap and burrowed under it.",
+        "%name% scurries round and round their nest, tuckin' and fluffin', too busy to look up. It's close."
       ]
     },
     goblin: {
@@ -621,19 +750,31 @@
       ],
       kick: [
         "%name%'s belly lurches with mean little kicks, goblin brats fightin' in there.",
-        "Somethin' pinches %name% from the inside, sharp, and they swear and slap their belly."
+        "Somethin' pinches %name% from the inside, sharp, and they swear and slap their belly.",
+        "%name%'s belly gets a vicious little kick, then another, and they cuss out the brats inside by name.",
+        "Somethin' in %name% bites, honest to goodness bites, and they howl and laugh about it.",
+        "%name%'s belly bulges in three places at once, brats elbowin' for room, and %name% elbows it right back."
       ],
       showing: [
         "%name%'s belly's round and lumpy and it bumps about on its own. Goblin brats.",
-        "%name% has gone sly and snappish, belly out, cacklin' at nothin'."
+        "%name% has gone sly and snappish, belly out, cacklin' at nothin'.",
+        "%name%'s belly's grown round and they've started stealin' snacks off everybody's plate to feed it.",
+        "%name% pats their round, lumpy belly and cackles. %sire%'s brats, and nasty already.",
+        "%name%'s belly's showin' and they've gone grabby with it, pocketin' anything shiny that isn't nailed down."
       ],
       heavy: [
         "%name%'s belly is huge and squirmin', full of brats that kick back when you poke it.",
-        "%name% waddles about cussin', belly heavy, a goblin litter makin' trouble inside."
+        "%name% waddles about cussin', belly heavy, a goblin litter makin' trouble inside.",
+        "%name%'s belly's huge and lumpy and they waddle about shoutin' at it to settle down. It doesn't.",
+        "%name% sprawls on a heap of stolen loot, belly heavy, snappin' at anybody who comes for their things.",
+        "%name%'s belly is so full of brats it bulges here and there with every scuffle inside, and %name% just grins wicked."
       ],
       nesting: [
         "%name% is stealin' every blanket on the farm and heapin' them up in a corner to nest in.",
-        "%name% has a hoard of stolen blankets and shiny junk, and they're buryin' themselves in it."
+        "%name% has a hoard of stolen blankets and shiny junk, and they're buryin' themselves in it.",
+        "%name% has nicked three pillows, a horse blanket and somebody's coat, and they're buildin' a nest out of all of it.",
+        "%name% has gone sneaky and quiet, which is worse than loud, and they're squirrelin' food away into their blanket heap.",
+        "%name% hisses at anybody who comes near their pile of stolen blankets. The brats are comin'."
       ]
     },
     dragon: {
@@ -649,15 +790,24 @@
       ],
       showing: [
         "%name%'s belly's round and warm as a hearthstone, and they've started hoardin' shiny things.",
-        "%name% runs hot now, belly round, breath smokin' a little on the cold air."
+        "%name% runs hot now, belly round, breath smokin' a little on the cold air.",
+        "%name%'s belly's grown round and warm enough to heat your hands on, and they've started sleepin' near the stove.",
+        "%name% has gone possessive and hot-tempered, belly round, guardin' their shiny things with a rumble.",
+        "%name%'s belly's roundin' out, and you can feel the heat off it from a step away. %sire%'s hatchlings, growin' hot."
       ],
       heavy: [
         "%name%'s belly's heavy and hot and hard, and they guard it with a low, rumblin' growl.",
-        "%name% curls round their big hot belly on a pile of shiny scraps and won't share any."
+        "%name% curls round their big hot belly on a pile of shiny scraps and won't share any.",
+        "%name%'s belly's so hot and heavy the straw under them smokes where they lie.",
+        "%name% basks in the sun with their huge belly up, rumblin' low, steam risin' off it on cool mornin's.",
+        "%name%'s belly glows faint after dark, somethin' inside burnin' warm and bright."
       ],
       nesting: [
         "%name% scorches a hollow in the straw and curls into it, belly glowin'.",
-        "%name% has heaped every shiny thing they own into a nest and lies coiled on it, rumblin'."
+        "%name% has heaped every shiny thing they own into a nest and lies coiled on it, rumblin'.",
+        "%name% won't let anybody near their scorched hollow, rumblin' and smokin' at the edges.",
+        "%name% breathes heat into the straw over and over, warmin' a nest. It's close now.",
+        "%name% has gone restless and short-tempered, pacin' with their belly sunk low and a thin trail of smoke behind 'em."
       ]
     }
   };
@@ -723,6 +873,13 @@
   CALL_STUD.push(...MORE2.CALL_STUD);
   CALLED.push(...MORE2.CALLED);
   var MATED = MATED_.concat(MORE2.MATED);
+  var MATE_CAUGHT = [
+    "\u{1F49E} Mates catch easier: a moment later somethin' settles deep in %dam%. %stud%'s seed took after all.",
+    "\u{1F49E} %dam% goes still and soft-eyed, a hand driftin' to their belly. Mates catch easier, and %stud%'s load just found its mark.",
+    "\u{1F49E} It didn't look like it took, but mates get a second chance: a warm flutter low in %dam%, and %stud%'s seed has caught.",
+    "\u{1F49E} A slow, deep warmth spreads through %dam% a breath after, and they know it. Bred by their own mate, %stud%, sure as anything.",
+    "\u{1F49E} Second time's the charm for mates: %stud%'s seed lingers in %dam%, workin' its way deep, and this time it takes hold."
+  ];
   function cmdStudcall(c) {
     const { sender, args, api: A } = c, p = P(), w = String(args[0] || "").toLowerCase();
     if (!onBooks(sender)) return c.reply("That's for folks on the farm's books, sugar.");
@@ -782,7 +939,7 @@
     if (p.mates[stud] !== dam) return;
     if (!took && (hole === "vulva" || hole === "butt") && api.rollConception) {
       const again = api.rollConception(dam, stud, mlIn, 1, hole);
-      if (again) api.later(() => api.emote("\u{1F49E} Mates catch easier: a moment later somethin' settles deep in " + api.name(dam) + ". " + api.name(stud) + "'s seed took after all.", dam), 9e3);
+      if (again) api.later(() => api.emote(fill(pick(MATE_CAUGHT), { stud: api.name(stud), dam: api.name(dam) }), dam), 9e3);
     }
     const key = stud < dam ? stud + ":" + dam : dam + ":" + stud;
     if (!p.paid[key]) {
@@ -861,13 +1018,40 @@
   ];
   var SELF_CHECK = [
     "%name% sits back in the straw with both hands on their belly, feelin' for the %brood%.",
-    "%name% rubs slow circles on their own belly, pressin' gently, tryin' to feel what's in there."
+    "%name% rubs slow circles on their own belly, pressin' gently, tryin' to feel what's in there.",
+    "%name% lies back in the straw and presses slow along their belly with their fingertips, waitin' for somethin' to push back.",
+    "%name% cups the underside of their belly in both hands and gives it a little heft, guessin' at the weight of the %brood%.",
+    "%name% sits very still with a hand spread wide on their belly, countin' kicks under their breath."
   ];
   var CARRY = {
-    early: ["carryin' small yet, hardly a swell", "barely showin', just a little firmness low down"],
-    showing: ["carryin' high and round", "belly firm and high, and growin' nicely"],
-    heavy: ["carryin' heavy and wide", "belly big and tight, and plenty movin' in there"],
-    nesting: ["dropped low and heavy, any time now", "sittin' low, belly hard, ready to come"]
+    early: [
+      "carryin' small yet, hardly a swell",
+      "barely showin', just a little firmness low down",
+      "firm and snug down low, nothin' much to see yet",
+      "a little swell you'd only find with your hands on it",
+      "settled in early and holdin' on tight"
+    ],
+    showing: [
+      "carryin' high and round",
+      "belly firm and high, and growin' nicely",
+      "round and growin', carried neat out front",
+      "fillin' out well, nice and firm under the hand",
+      "showin' proper now, round and solid"
+    ],
+    heavy: [
+      "carryin' heavy and wide",
+      "belly big and tight, and plenty movin' in there",
+      "heavy and full, kickin' back at the touch",
+      "belly stretched tight and carryin' plenty",
+      "big and low-slung, and busy in there"
+    ],
+    nesting: [
+      "dropped low and heavy, any time now",
+      "sittin' low, belly hard, ready to come",
+      "dropped and settled, hips gone soft and ready",
+      "belly sunk low and hard as a melon, nearly time",
+      "carryin' right down low, all turned and waitin'"
+    ]
   };
   var HELP = [
     '%by% gets behind %name% and holds them up under the arms. "Breathe with me. Now push, long and slow."',
@@ -900,11 +1084,17 @@
   ];
   var CALL = [
     "\u{1F37C} %name% has gone into labour in %place%. Midwives wanted: ?midwife %name%, standin' next to them.",
-    "\u{1F37C} Labour's started: %name%, in %place%. A midwife's hands would help. ?midwife %name%, right beside them."
+    "\u{1F37C} Labour's started: %name%, in %place%. A midwife's hands would help. ?midwife %name%, right beside them.",
+    "\u{1F37C} %name%'s water just broke in %place%. Any midwife on the farm: ?midwife %name%, close enough to touch.",
+    "\u{1F37C} %name% is labourin' in %place%, and a steady pair of hands would sure help. Midwives: ?midwife %name%, standin' next to them.",
+    "\u{1F37C} Midwives, you're wanted: %name% has gone into labour in %place%. Get beside them and say ?midwife %name%."
   ];
   var STUCK_CALL = [
     "\u{1F37C} %name% has one stuck, turned crossways! A midwife's hands, quick: ?midwife %name%, standin' next to them.",
-    "\u{1F37C} %name%'s labour has stalled on a stuck %young%. Anybody who can midwife: ?midwife %name%, right beside them."
+    "\u{1F37C} %name%'s labour has stalled on a stuck %young%. Anybody who can midwife: ?midwife %name%, right beside them.",
+    "\u{1F37C} Trouble in the straw: %name% has a %young% turned wrong and nothin's movin'. Midwives, ?midwife %name%, right beside them.",
+    "\u{1F37C} %name% is stuck fast with a %young% lyin' crossways. Gentle hands needed now: ?midwife %name%, standin' next to them.",
+    "\u{1F37C} Help wanted quick: %name% is pushin' and gettin' nowhere, one wedged sideways. Get beside them and say ?midwife %name%."
   ];
   function timeLeft(p) {
     const ms = p.preg.due - Date.now();
@@ -1223,7 +1413,11 @@
   ];
   var MIDWIFE = [
     "%by% kneels beside %name% in the straw, one hand on their belly and the other on their back, talking them through every push.",
-    "%by% settles in as midwife, wiping %name%'s brow and guiding them through the next contraction."
+    "%by% settles in as midwife, wiping %name%'s brow and guiding them through the next contraction.",
+    `%by% rolls up their sleeves and takes the spot at %name%'s hips, one warm hand steady on that tight belly. "Easy now. I've got you."`,
+    "%by% kneels in the straw beside %name% and pulls their head into a lap, stroking their hair and counting 'em through the next wave.",
+    "%by% claims the midwife's stool by %name% and doesn't budge: a hand to squeeze, a cool cloth, and a low, steady voice sayin' push.",
+    `%by% settles in close behind %name%, propping them up against their own chest so they can bear down proper. "That's it. Nearly there."`
   ];
   var RUTTY = [
     "The scent of somebody in heat drifts over, and %name%'s cock twitches. They breathe it in deep.",
@@ -1282,8 +1476,15 @@
     bookingsTick(here);
     breedWeekTick(here);
   }
+  var BOOK_KEEP_MS = 14 * 864e5;
+  var BOOK_MET_MS = 24 * 36e5;
   function bookingsTick(here) {
-    const d = D3(), set = new Set(here);
+    const d = D3(), set = new Set(here), now = Date.now();
+    const keep = d.bookings.filter((b) => now - (b.at || now) < BOOK_KEEP_MS && !(b.told && now - b.told > BOOK_MET_MS));
+    if (keep.length !== d.bookings.length) {
+      d.bookings = keep;
+      api3.save();
+    }
     for (const b of d.bookings) {
       if (b.told || !set.has(b.stud) || !set.has(b.dam) || !api3.onMap(b.stud) || !api3.onMap(b.dam)) continue;
       b.told = Date.now();
@@ -1476,6 +1677,13 @@
     if (w === "on" || w === "off") {
       if (w === "on") d.optIn[sender] = true;
       else delete d.optIn[sender];
+      if (w === "off") {
+        const p0 = A.prod(sender);
+        if (p0 && p0.heat && p0.heat.by === A.ANON_STUD && d.week && d.week.heated && d.week.heated[sender]) {
+          p0.heat = null;
+          delete d.week.heated[sender];
+        }
+      }
       A.save();
       const rs = A.rec(sender);
       return c.reply(w === "on" ? "\u{1F525} You're in for breedin' season (the 15th to the 21st each month). " + (A.makesSemen(sender) ? "Your balls fill faster that week and you get pent up quicker. " : "") + (rs.breedable && rs.fertile ? "You'll come into heat for it. " : rs.breedable ? "Say ?fertile on to come into heat for it. " : "Say ?breedable on (and ?fertile on) to come into heat for it. ") + "Every time you're bred goes in the stud book, read out to the farm each night." : "Breedin' season: you're out. No heat, and you're not in the stud book.");
@@ -1519,7 +1727,7 @@
   connect({
     name: "breeding",
     label: "Breeding",
-    version: "1.4.1",
+    version: "1.5.0",
     // (its addon.json's, put in by the build)
     guide: "Pregnancy now has stages (early, showin', heavy, nestin') with a belly size 1\u20135, cravings, and kicks nearby people can see. Breedin' season is the 15th\u201321st of each month: ?season on to come into heat for it (studs fill faster and get pent up sooner). Every breedin' goes in the stud book, read out each night from 9 pm; the most-bred is crowned on the last night (10 ribbons, 5 for the busiest stud). ?season book shows it. Staff: ?book <stud> <who>, ?book, ?book done <#>." + MIDWIFE_GUIDE + PAIRS_GUIDE,
     setup(a) {
@@ -1539,6 +1747,9 @@
       // the "Expectin'" card, for people without the Companion
       belly: { usage: "belly", private: true, run: (c) => {
         const t = c.args[0] ? c.api.find(c.args[0]) : c.sender, p = t && c.api.prod(t), f = along2(p);
+        const sire = !!(p && p.preg && (p.preg.sires || []).includes(c.sender));
+        if (t && t !== c.sender && ((D3().mw || {}).noCheck || {})[t] && !(c.api.rank(c.sender) >= 1) && !sire)
+          return c.reply("\u{1F930} " + c.api.name(t) + " keeps that to themselves, sugar: they've said ?checkup off.");
         if (f === null) return c.reply((t === c.sender ? "You're" : c.api.name(t) + " is") + " not expectin' right now, sugar.");
         const days = Math.max(0, Math.ceil((p.preg.due - Date.now()) / 864e5));
         c.reply("\u{1F930} " + c.api.name(t) + ": " + stageOf(f).label + " \xB7 belly size " + bellySize(f) + " of 5 \xB7 " + Math.round(f * 100) + "% along \xB7 due " + (days ? "in " + days + " day" + (days === 1 ? "" : "s") : "any time now") + " \xB7 sired by " + p.preg.sires.map(c.api.name).join(" & "));

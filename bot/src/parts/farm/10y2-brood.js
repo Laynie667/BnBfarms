@@ -165,7 +165,7 @@
   };
   MORE_TRAPS.well = function(mn, spot){ tentacleScene(mn, spot, true); };
   TRAP_GEAR.leeches = [{ when: "after", slot: "chestbra", label: "Trough Leeches", items: ["ForbiddenChastityBra"], mins: 20, color: "#3B2A2A",   // (Oct 26: the Forbidden Chastity Bra)
-    desc: "Two fat black leeches latched on swollen teats, pulsing as they feed. They drop off when they're full, and not a minute sooner." }];
+    desc: "Two fat black leeches out of the trough, latched on swollen teats and pulsin' as they feed, cool and slick and heavier by the minute. Each little suck tugs deep, the teats burn and throb, and they swell a shade darker under the glossy bodies. They drop off when they're full, and not a minute sooner." }];
 
   // ── ?quiet, ?tend ──
   function broodCommand(cmd, sender, args, R){

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Glory stalls
 // @namespace    bnbfarm
-// @version      1.10.2
+// @version      1.11.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-glory-stalls.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-glory-stalls.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -246,109 +246,168 @@
       "A hand snakes through the hatch, hooks two fingers in %n's collar and holds them there.",
       "%n's collar is gripped and twisted, just enough to remind them who's holding on.",
       "The tag on %n's collar clinks against the boards with every thrust.",
-      "Somebody reads the name on %n's collar out loud through the boards, and laughs."
+      "Somebody reads the name on %n's collar out loud through the boards, and laughs.",
+      "A finger hooks the ring on %n's collar and tugs it in time, like keeping a pup to heel.",
+      "Somebody runs a thumb round the inside of %n's collar, slow, the way you'd check the fit on a new calf's."
     ],
     leash: [
       "Somebody finds %n's leash dangling and loops it round the post, short. %n can't lean away an inch.",
       "%n's leash is pulled taut through the slats, and every tug drags them back onto the stranger.",
-      "The leash clipped to %n gets wrapped once round a fist. Now the stranger steers."
+      "The leash clipped to %n gets wrapped once round a fist. Now the stranger steers.",
+      "%n's leash gets clipped short to a ring on the wall, and they're left hitched like a horse outside the feed store.",
+      "Somebody gives %n's leash a little jerk on every thrust, just to watch them bob.",
+      "The leash is tossed over the top of the stall and tied off. Now %n is held right where the stranger wants them."
     ],
     bell: [
       "The bell at %n's throat rings with every stroke, and the whole row can hear how hard they're being used.",
       "Ding, ding, ding: %n's bell keeps time for everybody outside.",
-      "%n's bell jangles wildly, and somebody down the aisle laughs at the sound."
+      "%n's bell jangles wildly, and somebody down the aisle laughs at the sound.",
+      `%n's bell gives a frantic little jingle, and somebody outside calls, "Ring it again!"`,
+      "The bell at %n's neck chimes on every stroke like the bell on a shop door, telling the whole barn they're open.",
+      "Even when %n holds still, the bell gives them away, tinkling with every shiver."
     ],
     blind: [
       "%n can't see a thing behind the blindfold. There's only touch and heat and the breathing through the boards.",
       "Blindfolded, %n never knows what's coming until it's already happening.",
-      "Every touch lands on %n out of the dark, and they jump at each one."
+      "Every touch lands on %n out of the dark, and they jump at each one.",
+      "Behind the blindfold, %n can only guess how big the next one is by the stretch.",
+      "The blindfold is damp with sweat, and in the dark every sound through the boards is twice as loud.",
+      "Blindfolded, %n flinches at every slap on the boards, never sure which side it'll come from."
     ],
     hood: [
       "Inside the hood, %n's world has shrunk to their own breathing and whatever's using them.",
       "The hood muffles everything. %n only knows the stranger by what's being done to them.",
-      "%n's hooded head bumps the boards with every thrust, as nameless as the stranger."
+      "%n's hooded head bumps the boards with every thrust, as nameless as the stranger.",
+      "The hood is hot and close, and %n's breathing echoes in it louder than the stranger's grunts.",
+      "Hooded, %n is just a shape in the stall, a hole with a body round it, and the stranger treats them like one.",
+      "Somebody pats the top of %n's hood through the slats, the way you'd pat a sack of feed."
     ],
     gag: {
       notMouth: [
         "%n moans into their gag, a thick wet sound that goes nowhere.",
         "Drool runs out round %n's gag and strings down onto the straw.",
         "%n tries to say something. The gag turns it into a soft, useless noise, and the stranger laughs.",
-        "Whatever %n means to say, the gag says it for them: mmph."
+        "Whatever %n means to say, the gag says it for them: mmph.",
+        "%n's gag is soaked through, and every moan bubbles round it.",
+        "%n chews on the gag and whimpers, and nobody can make out a word of it."
       ]
     },
     ringGag: {
       mouthOnly: [
         "The ring holds %n's mouth wide open, and they have no say at all in what goes into it.",
-        "%n's jaw is held open by the ring, so the stranger never has to ask."
+        "%n's jaw is held open by the ring, so the stranger never has to ask.",
+        "With the ring holding %n wide, it slides in and out without ever touching their teeth.",
+        "The ring keeps %n's jaw locked open, so all they can do is drool round whatever's fed in.",
+        "The stranger runs the head round the rim of %n's ring gag before plunging through it."
       ],
       notMouth: [
         "Spit pours freely through %n's ring gag, down their chin and onto their chest.",
-        "%n's mouth hangs open round the ring, drooling, and every moan comes out wet and wide."
+        "%n's mouth hangs open round the ring, drooling, and every moan comes out wet and wide.",
+        "A puddle of drool grows on the straw under %n's ring gag, drip by drip.",
+        `Every moan leaves %n's ring gag as a wide, wet "ahh" the whole row can hear.`,
+        "Somebody passing pokes two fingers through %n's ring gag just to feel them gasp round it."
       ]
     },
     arms: [
       "%n's bound arms strain once and give up. They're not going anywhere.",
       "With their arms tied, %n can't brace, can't push back, can't do anything but take it.",
       "The ropes on %n's arms creak in time with every stroke.",
-      "%n's tied hands open and close behind them, grabbing at nothing."
+      "%n's tied hands open and close behind them, grabbing at nothing.",
+      "%n's bound arms tug at their ties on every thrust, and the knots only pull tighter.",
+      "Somebody grabs the rope between %n's bound wrists and hauls them back onto every stroke."
     ],
     paws: [
       "%n's mittened paws scrabble at the boards, useless, unable to grip a thing.",
       "%n paws at the wall with their padded hands. They can't hold on, so they just get rocked.",
-      "%n's hands are stuffed into paws. They can't even make a fist about it."
+      "%n's hands are stuffed into paws. They can't even make a fist about it.",
+      "%n's paws thump softly against the wall, a puppyish patter that makes the stranger laugh.",
+      "Somebody presses one of %n's paws flat with a thumb through the slats, like checking a pad for thorns.",
+      "The mitts keep %n's fingers balled up tight, so every clench of pleasure goes nowhere."
     ],
     legs: [
       "%n's bound legs can't spread any wider or close an inch. They stay exactly as open as they were tied.",
-      "%n's ankles are bound, so all they can do is wobble on the spot and take it."
+      "%n's ankles are bound, so all they can do is wobble on the spot and take it.",
+      "The strap between %n's knees keeps them spread, and the stranger takes full advantage.",
+      "%n's tied legs tremble and twitch, but the ropes hold them right where they were set.",
+      "Every time %n's knees try to close, the bindings yank them back open."
     ],
     nipples: [
       "The clamps on %n's nipples swing with every thrust, each swing a bright little bite.",
       "Something tugs the chain on %n's nipples through the slats and holds it taut, and %n squeals.",
-      "%n's clamped nipples throb in time with the stranger's strokes."
+      "%n's clamped nipples throb in time with the stranger's strokes.",
+      "The stranger reaches through and flicks one of %n's clamps, and the sting shoots straight down.",
+      "The chain between %n's clamps drags along the wood on every stroke, pulling both nipples at once.",
+      "%n's clamps rattle against the boards with every push, each knock a fresh little bite."
     ],
     cage: [
       "{c}%n's caged cock strains against the bars, leaking through them in a slow, helpless drip.",
       "{c}Locked in its cage, %n's cock swells and pushes and gets nowhere. It just drips.",
       "{c}Every stroke squeezes a little more out of %n's caged cock, dribbling through the bars onto the straw.",
-      "{c}%n's cage is full and aching, and the stranger never touches it once."
+      "{c}%n's cage is full and aching, and the stranger never touches it once.",
+      "{c}%n's cage swings and taps the boards with every thrust, a little tick of metal nobody's going to unlock.",
+      "{c}A strand of wet hangs from %n's cage and stretches longer with every push before it breaks."
     ],
     plugBack: {
       notButt: [
         "The plug in %n's ass shifts and grinds with every stroke from the other side.",
         "%n's plug gets nudged deeper with every thrust, and they clench round it without meaning to.",
-        "With their ass already plugged, every stroke makes %n feel twice as full."
+        "With their ass already plugged, every stroke makes %n feel twice as full.",
+        "Every shove rocks the plug in %n's ass, and its base taps the boards behind them like a knock on a door.",
+        "Somebody reaches round and gives the base of %n's plug a twist, and %n squeals round whatever's filling them.",
+        "%n's plug sits snug and heavy in their ass, a reminder that every hole here gets filled."
       ]
     },
     plugFront: {
       notVulva: [
         "Whatever's stuffed in %n's pussy grinds deeper with every stroke, and they clench round it.",
-        "%n's pussy is already plugged, so every stroke squeezes them full from both sides."
+        "%n's pussy is already plugged, so every stroke squeezes them full from both sides.",
+        "{v}The plug in %n's pussy rocks with every stroke, grinding somewhere deep that makes them clench.",
+        "{v}Somebody taps the base of the toy in %n's pussy with a knuckle, and %n jolts.",
+        "{v}The plug in %n's pussy keeps them stretched and aching, a full hole nobody's even using."
       ]
     },
     harness: [
       "Somebody grabs %n's harness through the hatch and uses it like a handle, hauling them back onto every stroke.",
-      "%n's harness creaks, gripped by a strange hand and pulled tight with each thrust."
+      "%n's harness creaks, gripped by a strange hand and pulled tight with each thrust.",
+      "The straps of %n's harness bite in as they're hauled on, and %n is drawn back onto the stranger like a pony on the reins.",
+      "Somebody hooks their fingers under %n's harness straps and holds on like a rider gripping the saddle.",
+      "The rings on %n's harness clink against the boards, and a hand catches one to hold them steady for the next stroke."
     ],
     noseRing: [
       "A finger hooks %n's nose ring through the slats and tugs. %n follows it, of course.",
-      "%n's nose ring gets a teasing flick from outside, and they snort."
+      "%n's nose ring gets a teasing flick from outside, and they snort.",
+      "A tug on %n's nose ring brings their head right where the stranger wants it, no rope needed.",
+      "%n's nose ring catches the light through the slats, and somebody gives it a fond little twist.",
+      "The stranger threads a finger through %n's nose ring and leads them about like a bull to the trough."
     ],
     ears: [
       "%n's ears are scratched through the slats, rough and fond, like a good animal's.",
-      "Somebody tugs one of %n's ears and laughs when they squeak."
+      "Somebody tugs one of %n's ears and laughs when they squeak.",
+      "One of %n's ears gets rubbed between a thumb and finger, slow and soothing, while the rest of them is used hard.",
+      "%n's ears twitch and flatten with every stroke, and the stranger laughs at how easy they are to read.",
+      "Somebody takes %n by both ears through the slats and steadies them like a goat at milking time."
     ],
     hooves: [
       "%n's hooves scrape and clatter on the boards, hunting for footing and never quite finding it.",
-      "%n's hoof boots slip in the straw, and the stranger just hauls them back into place."
+      "%n's hoof boots slip in the straw, and the stranger just hauls them back into place.",
+      "%n's hooves clop on the boards, loud and helpless, keeping time with the stranger.",
+      "Somebody taps one of %n's hoof boots with the toe of their own, like checking a horse's shoe.",
+      "Up on their hooves, %n wobbles with every stroke like a new foal on a wet floor."
     ],
     heels: [
       "%n's heels skid on the boards with every thrust, ankles wobbling.",
-      "Up on their heels, %n can't brace properly, and they're rocked off balance again and again."
+      "Up on their heels, %n can't brace properly, and they're rocked off balance again and again.",
+      "%n's heels click on the boards in a stumbling little dance every time they're shoved.",
+      "One of %n's heels slips right out from under them, and only the stranger's grip keeps them up.",
+      "Somebody kicks %n's heels further apart, and up on those spikes they can't close an inch."
     ],
     latex: [
       "%n's latex squeaks against the boards with every thrust, slick and shining.",
       "The rubber on %n is hot and tight, and every stroke makes it creak.",
-      "Sweat pools under %n's latex, and it squelches softly every time they're shoved forward."
+      "Sweat pools under %n's latex, and it squelches softly every time they're shoved forward.",
+      "%n's latex shines in the light through the slats, slick with sweat and somebody's spit.",
+      "A hand slides along %n's rubber-covered hip, squeaking all the way, and grips hard.",
+      "The latex clings and peels and clings again, every thrust sucking it tight to %n's skin."
     ]
   };
   var KIND_POOLS = {
@@ -357,70 +416,166 @@
       "{t}The stranger gives one of %n's teats a tug through the gap, like they're checkin' how full the cow is.",
       "The stranger slaps %n's flank like they're checking a heifer at market.",
       "{m}The stranger slaps %n's flank like they're checking a young bull at market.",
-      "A moo is fucked right out of %n, then another, and somebody down the row moos back."
+      "A moo is fucked right out of %n, then another, and somebody down the row moos back.",
+      "{t}%n's udders swing full and tight, and every thrust shakes a little dribble of milk down into the straw.",
+      "%n lows long and soft, the oldest song in the barn, and the stranger groans right along with it."
+    ],
+    bull: [
+      "%n snorts hard through their nose, and the hot gust of it fogs the boards.",
+      "%n paws at the straw with one foot like a bull fixing to charge, but there's nowhere to charge to.",
+      "{c}{nv}%n's heavy balls swing with every stroke, and the stranger reaches through to weigh them like a buyer at the cattle sale.",
+      "A deep bellow is pushed out of %n, so loud the next stall over goes quiet.",
+      "The stranger grabs %n by the horns through the slats and hangs on like it's rodeo day.",
+      "%n's broad back heaves and their nostrils flare, a bull penned in tight and snorting about it."
     ],
     horse: [
       "%n stamps a foot and tosses their head, snorting like a pony being broke to harness.",
       "%n's breath comes in hard snorts through their nose, a horse's breathing.",
-      "The stranger grips %n's mane through the slats and holds on like they're riding."
+      "The stranger grips %n's mane through the slats and holds on like they're riding.",
+      "%n's nostrils flare and they blow hard, like a horse at the end of a long gallop.",
+      "A shiver runs down %n's back the way a horse shakes off flies, and the stranger chuckles at it.",
+      "%n's legs brace wide like a horse under a heavy load, and every stroke lands on them anyway."
+    ],
+    pony: [
+      "%n tosses their head and whickers, a pony fighting the bit and losing.",
+      "%n stamps one foot in the straw, then the other, a pony dancing in the traces.",
+      "The stranger combs fingers through %n's hair like a mane and gives it a tug, and %n nickers.",
+      "%n's breath comes in quick, blowing huffs, the way a pony breathes after a hard trot round the paddock.",
+      "Somebody outside clicks their tongue like calling a pony in from the field, and %n shivers all over.",
+      "%n's knees buckle like a tired pony's at the end of show day, and the stranger just hauls them back up."
     ],
     dog: [
       "%n's tongue lolls out and they pant, hot and quick, like the good animal they are.",
       "%n whines high in their throat and pushes back, like they're in heat.",
-      "%n's hips twitch and wiggle, a happy, helpless wag with no tail needed."
+      "%n's hips twitch and wiggle, a happy, helpless wag with no tail needed.",
+      "%n yips, high and startled, every time it bottoms out.",
+      "%n's chest sinks to the boards and their rump tips up on its own, presenting like a dog in season.",
+      "%n's whole body quivers like a dog waiting on the word, and the stranger never says it."
+    ],
+    pup: [
+      "%n wriggles like a pup on its back for a belly rub, far too happy to hold still.",
+      "A string of happy little yips comes out of %n, one with every stroke.",
+      "%n pants in quick puppy huffs that fog the boards in front of their face.",
+      `Somebody scratches behind %n's ear through the slats, "Who's a good pup?" and %n's whole body wiggles.`,
+      "%n lets out a high, needy whine, the sound a pup makes at a shut kitchen door.",
+      "%n's hips give a helpless little wag on every stroke, puppy-quick."
+    ],
+    wolf: [
+      "A long, wavering howl rolls out of %n and up into the rafters.",
+      "%n growls low on every stroke, a warning nobody heeds, and it melts into a whine.",
+      "%n's shoulders bunch and their head drops low, a wolf brought down and pinned.",
+      "Somewhere out past the fields a farm dog howls back at %n, and the stranger laughs.",
+      "%n's teeth bare in a snarl that turns into a helpless pant halfway through.",
+      "%n's hips tip up on their own like a wolf in season, presenting for the pack."
+    ],
+    fox: [
+      "%n lets out a sharp fox's yip, then another, high and startled.",
+      "Between gasps, %n's lips curl into a sly little grin, the look of a fox that's got into the henhouse.",
+      "A rough, screaming bark tears out of %n, the kind that sets every dog on the farm barking.",
+      "%n's breath comes in quick, sharp little pants, clever eyes gone glassy.",
+      'Somebody whistles low outside, "Sly little thing," and %n whines like a fox caught in the brambles.',
+      "%n's rump quivers and their back arches, a fox caught out in the open and loving it."
     ],
     cat: [
       "%n's back dips and their hips rise, a cat presenting without being told.",
       "A rumbling purr shakes out of %n and goes on and on.",
-      "%n kneads at the boards with their fingers, slow, the way a cat does when it's being stroked just right."
+      "%n kneads at the boards with their fingers, slow, the way a cat does when it's being stroked just right.",
+      "%n yowls, long and ragged, a sound no stall should be able to hold.",
+      "A hiss escapes %n when it goes deep, then melts into a purr as it pulls back.",
+      "%n's rump twitches and lifts, the way a cat's does when it's scratched just above the tail."
+    ],
+    kitt: [
+      "A breathy little mew slips out of %n every time it pulls back.",
+      "%n's fingers knead at the straw like a kitten making biscuits, slow and dreamy.",
+      "%n's back arches and their rump lifts, a kitty asking for more without a word.",
+      "Somebody tickles under %n's chin through the slats, and a rough little purr starts up and doesn't stop.",
+      "%n's rear wiggles like a kitten about to pounce, but they're pinned and can only squirm.",
+      "%n mewls so sweetly that the stranger stops a moment just to listen, then fucks it out of them again."
     ],
     pig: [
       "%n grunts and squeals on every stroke, and the stranger laughs at the noises.",
-      "%n is shoved face first into the straw like a pig in the mud, and they don't mind one bit."
+      "%n is shoved face first into the straw like a pig in the mud, and they don't mind one bit.",
+      "%n's face is pressed down into the straw, and they snort and snuffle like a pig rooting for truffles.",
+      "A squeal is wrung out of %n, then a grunt, then a squeal again, a whole pen's worth of noise.",
+      "The stranger pats %n's rump like a farmer pleased with a fine hog, and a needy little oink gets out of %n."
     ],
     bunny: [
       "%n's foot thumps the boards, fast and helpless, the way bunnies do when it's too good.",
-      "%n's nose twitches and they squeak with every push."
+      "%n's nose twitches and they squeak with every push.",
+      "%n freezes stock-still the way bunnies do, trembling, while the stranger keeps right on going.",
+      "%n's back legs kick weakly in the straw, a bunny's frantic little scrabble.",
+      `Somebody outside laughs, "Breedin' like a bunny," and %n's whole body shivers at it.`
+    ],
+    rabbit: [
+      "%n's foot drums the boards, fast and frantic, a rabbit's warning thump turned into something else entirely.",
+      "%n trembles all over, nose twitching, the way a wild rabbit freezes in the open.",
+      "Little squeaks are bounced out of %n, quick as a rabbit's heartbeat.",
+      "%n's long ears get stroked flat against their head, and they go still and dreamy under it.",
+      "%n's back legs scrabble weakly in the straw, kicking at nothing, a rabbit held by the scruff.",
+      "The stranger's thumb rubs the soft spot at the base of %n's spine, and their whole body goes limp and twitchy."
     ],
     goat: [
       "%n bleats on every thrust, high and wavering, and can't stop.",
-      "%n butts their head against the boards, stubborn as a goat, and it only makes the stranger laugh."
+      "%n butts their head against the boards, stubborn as a goat, and it only makes the stranger laugh.",
+      "%n's bleats break into a shaky stutter as the pace picks up, meh-eh-eh-eh.",
+      "%n stamps a hoof, stubborn and needy all at once, the way goats are, and gets fucked harder for it.",
+      "The stranger scratches between %n's horns through the slats, and %n bleats like they've been given a treat."
+    ],
+    sheep: [
+      "A soft, trembling baa is pushed out of %n with every deep stroke.",
+      "The stranger rubs %n's curls like checking a fleece at shearing time.",
+      "%n goes docile and dazed, the way a sheep goes still once it's tipped over.",
+      "%n bleats, baas and bleats again, a whole flock's worth of noise out of one little stall.",
+      `Somebody outside counts, "One sheep, two sheep," in time with the strokes, and %n can't stop shivering at it.`,
+      "%n huffs and shivers like a sheep fresh from the dip, wet and bewildered and still being used."
     ],
     deer: [
       "%n trembles all over like a startled deer, but they don't bolt.",
-      "%n's breath comes high and fast, a deer's breathing, every stroke a little gasp."
+      "%n's breath comes high and fast, a deer's breathing, every stroke a little gasp.",
+      "%n's legs shake like a fawn's on its first morning, and they only just stay standing.",
+      "%n's ears swivel at every sound outside, skittish, but nothing makes them bolt.",
+      "A soft, startled bleat slips out of %n with every deep stroke, like a deer in the hedgerow."
     ],
     rat: [
       "%n squeaks on every thrust, high and helpless, whiskers twitchin' against the boards.",
       "%n's long tail curls tight round their own thigh, and they chitter and push back for more like a greedy little gutter rat.",
-      "%n's round ears flatten back, and they squeak so needy the next stall over starts laughin'."
+      "%n's round ears flatten back, and they squeak so needy the next stall over starts laughin'.",
+      "%n's whiskers quiver and a breathless chitter spills out of them, fast and squeaky.",
+      "%n's tail lashes the straw, then wraps tight round the stranger's wrist when it comes through the hole.",
+      "%n's teeth chatter softly, the happy little grind of a rat that's being well looked after."
     ],
     dragon: [
       "%n growls low through the boards on every thrust, claws scrapin' the wood, tail lashin' behind them.",
       "%n's wings press flat against the stall walls and shiver, and a hot, smoky breath fogs the hole.",
-      "%n lets out a ragged little rawr and pushes back for more like a dragon guardin' its hoard."
+      "%n lets out a ragged little rawr and pushes back for more like a dragon guardin' its hoard.",
+      "Little wisps of smoke curl out of %n's nostrils with every hard stroke, and the straw nearby starts to smell singed.",
+      "%n's scales flush and ripple along their back, shimmering in the light through the slats.",
+      "A rumble like far-off thunder rises in %n's chest, and the whole stall hums with it."
     ],
     goblin: [
       "%n cackles and moans by turns, enjoying themselves far too much for somebody stuck in a stall.",
-      "%n mutters filthy goblin encouragement through the wall, and the stranger takes it to heart."
+      "%n mutters filthy goblin encouragement through the wall, and the stranger takes it to heart.",
+      "%n's pointy ears flush dark to the tips, and they giggle helplessly into the boards.",
+      "%n's toes curl and a pleased little goblin snicker gets out on every stroke.",
+      `Somebody outside shouts, "Oi, the goblin's enjoying it!" and %n can't stop giggling long enough to argue.`
     ]
   };
   var KIND = {
     cow: KIND_POOLS.cow,
-    bull: KIND_POOLS.cow,
+    bull: KIND_POOLS.bull,
     horse: KIND_POOLS.horse,
-    pony: KIND_POOLS.horse,
+    pony: KIND_POOLS.pony.concat(KIND_POOLS.horse),
     dog: KIND_POOLS.dog,
-    pup: KIND_POOLS.dog,
-    wolf: KIND_POOLS.dog,
-    fox: KIND_POOLS.dog,
+    pup: KIND_POOLS.pup.concat(KIND_POOLS.dog),
+    wolf: KIND_POOLS.wolf,
+    fox: KIND_POOLS.fox,
     cat: KIND_POOLS.cat,
-    kitt: KIND_POOLS.cat,
+    kitt: KIND_POOLS.kitt.concat(KIND_POOLS.cat),
     pig: KIND_POOLS.pig,
     bunny: KIND_POOLS.bunny,
-    rabbit: KIND_POOLS.bunny,
+    rabbit: KIND_POOLS.rabbit.concat(KIND_POOLS.bunny),
     goat: KIND_POOLS.goat,
-    sheep: KIND_POOLS.goat,
+    sheep: KIND_POOLS.sheep,
     deer: KIND_POOLS.deer,
     goblin: KIND_POOLS.goblin,
     rat: KIND_POOLS.rat,
@@ -646,12 +801,20 @@
       "%n tugs, once, and gasps. The knot isn't going anywhere, and neither are they.",
       "The stranger sighs against the boards and settles in. They're tied, and they'll stay tied a while.",
       "Every little throb of the knot pushes a bit more into %n, and there's nothing to do but feel it.",
-      "%n is plugged tight with the knot, full and stuck and stretched, the stranger panting on the other side."
+      "%n is plugged tight with the knot, full and stuck and stretched, the stranger panting on the other side.",
+      "The knot throbs fat and hot, and every time %n clenches, the stranger groans and squirts a little more deep into them.",
+      "The stranger tries to step back and can't. %n gets dragged an inch along with them, knotted fast, and somebody down the row laughs.",
+      "Stuck, %n can only breathe slow and wait, the knot holding every warm drop inside them like a cork in a jug.",
+      'Somebody passing peeks at the pair of them stuck fast through the wall and chuckles, "Tied, are ya? Get comfy."'
     ],
     KNOT_FREE: [
       "At last the knot shrinks enough to slip free with a thick, wet sound, and a flood comes after it.",
       "The knot pulls free with a pop that makes %n yelp, and everything it was holding in comes pouring out.",
-      "It finally softens and slides out of %n, and a warm gush runs down their thighs behind it."
+      "It finally softens and slides out of %n, and a warm gush runs down their thighs behind it.",
+      "The knot shrinks bit by bit, and with one slow, slurping tug it's out, and %n is left open and leaking into the straw.",
+      "A soft pop, a gasp from %n, and the dog cock slides free, chased out by a warm, runny spill.",
+      "The stranger gives a few patient tugs until the knot finally gives, and it comes loose with a sound like a boot pulled out of mud.",
+      "When the knot slips out at last, a warm rush comes right behind it and splatters across the straw under %n."
     ],
     AFTER_IN: {
       mouth: ["%n's mouth is full of the taste of it, and it'll be there for hours.", "%n swallows and swallows, and there's still more coating their tongue.", "A thick drop escapes the corner of %n's mouth and runs down their chin."],
@@ -709,7 +872,7 @@
       `"You're wonderful, you know that?"`,
       '"Thank you. Really. Thank you."',
       `"Perfect. You're perfect."`,
-      '"Good %a. Such a good %a."',
+      '"Good %a. Best %a in the whole row."',
       `"I'm going to dream about this stall."`,
       `"You're doing so well in there."`,
       `"That's the best I've had all week."`,
@@ -868,54 +1031,159 @@
     goblin: [
       "A knobbly green cock pokes through the hole, %size, and behind it a pair of balls far too big for whoever's attached, swinging and heavy.",
       "Something short and green and very eager shoves through the hole, %size and twitching, with a cackle on the other side of the wall.",
-      "A goblin cock bobs through the hole, %size, warty and hot, its owner hopping to reach and giggling the whole time."
+      "A goblin cock bobs through the hole, %size, warty and hot, its owner hopping to reach and giggling the whole time.",
+      "A %size goblin cock juts through the hole, green and warty, twitching so eagerly it slaps against the boards.",
+      "Through the hole comes a knobbly green cock, %size, and under it a sack of balls so heavy it drags on the wood.",
+      'Something green bobs through the gap, %size and bumpy as a gherkin, while a squeaky voice outside counts "one, two, three, go!"'
     ],
     orc: [
       "A thick green cock slides through the hole, %size, veined like an oak root, and the wall groans as a big body leans on it.",
       "Through the hole comes an orc's cock, %size and heavy, dark green at the head, already dripping on the straw.",
-      "A %size green cock pushes through, so thick the hole creaks around it, and a grunt like a bear's comes through the boards."
+      "A %size green cock pushes through, so thick the hole creaks around it, and a grunt like a bear's comes through the boards.",
+      "A %size orc cock pushes through, green and dark-veined, the head thick and blunt as a fist.",
+      "The hole creaks as an orc's cock forces its way in, %size, steaming in the cool air of the stall and smelling of smoke and sweat.",
+      "Through the hole comes a %size cock, green as moss and heavy enough to sag, a fat drop of wet swinging from the tip."
     ],
     bovine: [
       "The hole splinters a little as a bull's cock pushes through, %size, long and pink with a broad blunt head, and a snort shakes the wall.",
       "A minotaur's cock slides in, %size, heavy as a fence post, and two great hooves stamp in the straw outside.",
-      "Something enormous and pink nudges through the hole, %size, with a heavy musk that fills the stall before it's halfway in."
+      "Something enormous and pink nudges through the hole, %size, with a heavy musk that fills the stall before it's halfway in.",
+      "A long pink bull cock eases through the hole, %size, and a hot gust of breath snorts through the boards above it.",
+      "The boards bow inward, and a %size bull cock pushes through, blunt and veined, dripping on the straw like a leaky trough.",
+      "Through the hole comes a minotaur's cock, %size, so long and heavy it rests on the sill, its musk as thick as hay dust."
     ],
     tentacle: [
       "Something wet slithers through the hole. Then another. Slick, searching tentacles, %size, feeling their way toward %n.",
       "A slimy tentacle-cock eases through the hole, %size and tapered, curling at the tip, and two thinner ones follow it in.",
-      "The hole fills with glistening tentacles, the thickest one %size and ridged, all of them dripping and tasting the air."
+      "The hole fills with glistening tentacles, the thickest one %size and ridged, all of them dripping and tasting the air.",
+      "A %size tentacle slithers through the hole, green and see-through at the tip, and pauses like it's sniffing for %n.",
+      "Something writhes in the gap, then pushes through: a %size ridged tentacle, with a curling bunch of thinner ones behind it.",
+      "Wet suckers kiss the edge of the hole as a %size tentacle oozes through, dripping slime that smells of rain and pondweed."
     ],
     imp: [
       "A dusky red cock slips through the hole, %size, ending in a little spade-shaped tip, and the stall gets warmer.",
       "Through the hole comes an imp's cock, %size, ridged and hot as a coal, a giggle like a kettle whistle behind it.",
-      "A %size red cock with a spaded tip wiggles through, and a pointed tail flicks the other side of the gap."
+      "A %size red cock with a spaded tip wiggles through, and a pointed tail flicks the other side of the gap.",
+      "A %size red cock pops through the hole with a little puff of smoke, the spade tip wiggling hello.",
+      "Heat ripples the air in the hole, and through it comes a %size imp cock, ridged and glossy as a candy apple.",
+      "A clawed little hand curls round the edge of the hole, and a %size spade-tipped cock follows, hot enough to make the boards smell scorched."
     ]
   };
   var ENTRY = {
     goblin: {
-      mouth: ["It jabs past %n's lips quick and greedy, small enough to bob all the way in, the goblin squealing with glee."],
-      vulva: ["It darts into %n's pussy and starts pumping at once, quick as a rabbit, those big balls slapping the wall."],
-      butt: ["It jabs into %n's ass with no patience at all and the goblin cackles as it sinks in."]
+      mouth: [
+        "It jabs past %n's lips quick and greedy, small enough to bob all the way in, the goblin squealing with glee.",
+        "The goblin shoves it straight past %n's lips and starts humping their face in tiny thrusts, giggling all the while.",
+        "It bumps %n's tongue, misses, bumps it again, and then it's in, the goblin's big balls swinging against the boards under %n's chin.",
+        "A wet slap on the cheek first, then the knobbly cock pops into %n's mouth and the goblin crows like it won a prize.",
+        "Up on its bucket, the goblin feeds it to %n all at once, warty and salty, every bump rolling over their tongue."
+      ],
+      vulva: [
+        "It darts into %n's pussy and starts pumping at once, quick as a rabbit, those big balls slapping the wall.",
+        "The goblin aims, misses, swears something squeaky, and then the knobbly cock slips into %n's pussy, bumps and all.",
+        "It pokes into %n's pussy with a wet little squelch, and the goblin cheers like it's won the pig race at the fair.",
+        "Warty and hot, it pushes into %n's pussy, every knob dragging, and a chorus of goblin giggles goes up outside.",
+        "Little green hands spread %n's pussy open through the hole, and the goblin rams in with a happy squeal."
+      ],
+      butt: [
+        "It jabs into %n's ass with no patience at all and the goblin cackles as it sinks in.",
+        "A gob of goblin spit lands on %n's ass, and the knobbly cock gets shoved in right behind it, bumps popping past the rim.",
+        "The goblin wiggles it into %n's ass a knob at a time, giggling louder with every one that pops in.",
+        `"In the back! In the back!" chant the others, and the goblin obliges, ramming into %n's ass with a squeal.`,
+        "It's in %n's ass before %n even felt it line up, quick and warty and hot, the balls bumping the boards."
+      ]
     },
     orc: {
-      mouth: ["It forces %n's jaw wide and fills their mouth to the back, the orc rumbling with satisfaction."],
-      vulva: ["It splits %n's pussy open in one heavy shove, the orc grunting like he's lifting a log."],
-      butt: ["It presses and presses at %n's ass until the ring gives with a stretch that makes %n gasp, and then it's in, deep."]
+      mouth: [
+        "It forces %n's jaw wide and fills their mouth to the back, the orc rumbling with satisfaction.",
+        "A green hand cups the back of %n's head through the hole and pulls them onto it, thick and salty, till their lips stretch tight.",
+        "The orc grunts and shoves past %n's lips, a mouthful of veined green cock that pins their tongue flat.",
+        "It smells of smoke and leather, and then %n's mouth is full of it, the orc pushing in slow as a cart up a hill.",
+        "The fat green head wedges behind %n's teeth, and the orc rocks it deeper with a rumble that buzzes in their jaw."
+      ],
+      vulva: [
+        "It splits %n's pussy open in one heavy shove, the orc grunting like somebody hoisting a log.",
+        "The orc lines up and leans, and %n's pussy is stretched round that green girth an inch at a time till it's all the way home.",
+        "It wedges into %n's pussy, thick as a fence rail, and the orc holds there a moment just to hear %n gasp.",
+        "One big hand grips %n's hip through the hole and the orc hauls them back onto it, the stretch sharp and sweet.",
+        "The orc spits on it, rubs it once against %n's pussy, and drives in with a growl that rattles the hinges."
+      ],
+      butt: [
+        "It presses and presses at %n's ass until the ring gives with a stretch that makes %n gasp, and then it's in, deep.",
+        "The orc spits, presses, and keeps on pressing like shoving a cart out of the mud, until %n's ass opens round the green head.",
+        "It forces into %n's ass thick and hot, and %n feels every swollen vein scrape its way in.",
+        "A grunt, a shove, and %n's ass is stuffed with orc, stretched round a girth like a fist.",
+        "The orc eases the head into %n's ass with surprising patience, then gives up on patience and sinks the rest in one go."
+      ]
     },
     bovine: {
-      mouth: ["The broad head fills %n's mouth to the corners and stops, all it can fit, pulsing on their tongue."],
-      vulva: ["It pushes into %n's pussy slow and enormous, stretching them till they're sure it won't fit, and then it does."],
-      butt: ["It works into %n's ass inch by straining inch, the minotaur snorting and patient as a plough horse."]
+      mouth: [
+        "The broad head fills %n's mouth to the corners and stops, all it can fit, pulsing on their tongue.",
+        "%n's jaw is cranked open round the blunt pink head, and the minotaur snorts, satisfied, as it settles on their tongue.",
+        "The minotaur nudges the head against %n's lips till they give, and %n's mouth fills with heat and the heavy taste of bull.",
+        "It's too big to go far: the head slides in, stretches %n's lips round it, and throbs there, drooling musk.",
+        "A slow push, a snort, and %n's mouth is plugged with blunt bull cock, cheeks bulging round it."
+      ],
+      vulva: [
+        "It pushes into %n's pussy slow and enormous, stretching them till they're sure it won't fit, and then it does.",
+        "The blunt head leans on %n's pussy like a gatepost leaning on a gate, until something gives and it sinks in.",
+        "The minotaur pushes, snorts, pushes again, and %n's pussy takes the broad head with a wet, stretching gulp.",
+        "Inch by heavy inch the bull cock works into %n's pussy, and the minotaur rumbles deep every time %n clenches.",
+        "A hoof stamps once outside, and %n's pussy is opened round the enormous head, stretched past anything they've taken."
+      ],
+      butt: [
+        "It works into %n's ass inch by straining inch, the minotaur snorting and patient as a plough horse.",
+        "The minotaur leans its weight on the blunt head until %n's ass gives way round it with a long, burning stretch.",
+        "%n's ass is stretched round the bull cock so slow it's almost gentle, the minotaur's breath steaming through the gaps.",
+        "It pushes, and pushes, and %n's ass gives round that broad pink head like a barn door in a gale.",
+        "The minotaur grunts and drives the first enormous inches into %n's ass, then stops to let them breathe before the rest."
+      ]
     },
     tentacle: {
-      mouth: ["One slides over %n's tongue and down, while another strokes their cheek and a third traces their throat from outside."],
-      vulva: ["The thick one slides into %n's pussy while the thinner ones curl around their thighs and hold them open."],
-      butt: ["The tapered tip coils into %n's ass, slick and searching, and the others wrap round %n's hips to pull them closer."]
+      mouth: [
+        "One slides over %n's tongue and down, while another strokes their cheek and a third traces their throat from outside.",
+        "A slick tip pries %n's lips apart and slithers in, tasting of salt and pondwater, curling round their tongue.",
+        "The tapered one fills %n's mouth, coiling once round their tongue before it pushes down toward their throat.",
+        "Slime drips onto %n's chin as a tentacle slides past their lips and starts to throb, the thin ones stroking their jaw.",
+        "Two tentacles tug %n's mouth open at the corners, gentle as a farmer checking teeth, and the thick one glides in."
+      ],
+      vulva: [
+        "The thick one slides into %n's pussy while the thinner ones curl around their thighs and hold them open.",
+        "A thin tentacle spreads %n's pussy wide while the thick one slips in, ridged and slippery, curling once it's deep.",
+        "It pours into %n's pussy like it's half water, then firms up inside, swelling to fill every inch.",
+        "The tentacle corkscrews into %n's pussy, slow and slick, twisting as it goes, until %n is full of wriggling heat.",
+        "One tentacle finds %n's clit and coils round it while the thick one sinks into their pussy."
+      ],
+      butt: [
+        "The tapered tip coils into %n's ass, slick and searching, and the others wrap round %n's hips to pull them closer.",
+        "The slimiest one presses at %n's ass, thins itself to a point, slips in, then swells back thick inside them.",
+        "Two thin tentacles hold %n's cheeks apart and the thick one wriggles into their ass, ridges rolling past the rim.",
+        "Cold slime drips down %n's crack, and the tentacle follows it into their ass, coiling deeper with every wet little twist.",
+        "It squirms into %n's ass, searching, and curls up somewhere deep like it's found a warm burrow."
+      ]
     },
     imp: {
-      mouth: ["It slips onto %n's tongue hot as a sip of tea, the spade tip flicking at the back of their throat."],
-      vulva: ["The spaded tip catches as it pushes into %n's pussy, then slides home, burning sweet."],
-      butt: ["It wiggles into %n's ass, hot and slippery, the spade tip catching on the way in."]
+      mouth: [
+        "It slips onto %n's tongue hot as a sip of tea, the spade tip flicking at the back of their throat.",
+        "The imp bops the spaded tip on %n's nose, giggles, then pops it between their lips, hot as a coal off the hearth.",
+        "It slides into %n's mouth tasting of cinnamon and smoke, and the imp coos at how good %n looks round it.",
+        "The spade tip catches on %n's lips, tugs them out, then slips in deep, warm enough to make their eyes water.",
+        `"Open wide, sweetling," the imp sings, and %n's mouth is filled with ridged red heat.`
+      ],
+      vulva: [
+        "The spaded tip catches as it pushes into %n's pussy, then slides home, burning sweet.",
+        "The imp teases %n's pussy with the spade, in and out, giggling, then slips the whole hot length inside.",
+        "It wriggles into %n's pussy hot as a bed warmer, the ridges tingling all the way in.",
+        "The spade spreads %n's pussy as it goes, catching on every bit of the way, and the imp squeals with delight.",
+        "%n's pussy is filled with a slow, fizzing heat, the imp's tail curling round the edge of the hole to hold on."
+      ],
+      butt: [
+        "It wiggles into %n's ass, hot and slippery, the spade tip catching on the way in.",
+        "The spade presses at %n's ass and pops through, and the imp giggles like it's heard the best joke in the world.",
+        "It slides into %n's ass hot as a stovepipe, ridges prickling, and the stall fills with the smell of struck matches.",
+        "The imp blows on the spaded tip like cooling soup, then pushes it into %n's ass anyway, still scorching.",
+        "Hot and slick, it twists into %n's ass a little at a time, the spade tugging at the rim with every turn."
+      ]
     }
   };
   var TYPE_RHYTHM = {
@@ -923,39 +1191,89 @@
       "The goblin humps in a frantic little blur, cackling, heavy balls smacking the boards.",
       "Little green hands grip the edge of the hole as the goblin goes at %n like a terrier.",
       '"Mine, mine, mine," the goblin chants through the wall in time with every quick thrust.',
-      "It's small and quick and absolutely tireless, and %n starts losing count of the strokes."
+      "It's small and quick and absolutely tireless, and %n starts losing count of the strokes.",
+      'Another goblin heckles from behind the first, "Faster! I want a go!" and the first one goes even faster out of spite.',
+      "Every knob and bump of the goblin cock drags in and out of %n, quick as a sewing needle through cloth.",
+      "The upturned bucket wobbles under the goblin's feet, and every wobble jolts the goblin cock deeper into %n."
     ],
     orc: [
-      "Each thrust shakes the whole stall. The orc fucks like he fights: hard, heavy and without stopping.",
+      "Each thrust shakes the whole stall. The orc fucks like it's a brawl: hard, heavy and without stopping.",
       "A big green hand slaps the wall above %n and stays there, bracing.",
-      "The orc grunts on every stroke, deep and rhythmic, like he's chopping wood.",
-      "%n feels every vein of it, thick as a wrist, dragging in and out."
+      "The orc grunts on every stroke, deep and rhythmic, like an axe biting into a stump.",
+      "%n feels every vein of it, thick as a wrist, dragging in and out.",
+      "The orc grabs the top of the stall wall and fucks %n so hard the boards start to bow.",
+      "Sweat drips through the hole from somewhere up above, and the orc's grunts sink into a low, steady growl.",
+      "There's no finesse to it at all, just green muscle and weight driving into %n stroke after stroke."
     ],
     bovine: [
       "Slow, deep, heavy strokes, the minotaur's breath steaming through the gaps in the boards.",
       "Every thrust rocks %n forward against the wall, and the bull snorts in time.",
       "The broad head starts to swell, flaring wider on every slow pull back.",
-      "Hooves stamp outside. The minotaur leans his whole weight into %n, rumbling."
+      "Hooves stamp outside. The minotaur leans the whole of that weight into %n, rumbling.",
+      "The minotaur's breathing works like a bellows, huff and draw, huff and draw, every stroke timed to it.",
+      "A horn knocks the top of the stall with a hollow clonk, and the minotaur snorts and doesn't miss a stroke.",
+      "The blunt head drags along inside %n on every slow pull, then shoves back in like a plough through wet earth."
     ],
     tentacle: [
       "The tentacles move in waves, one pushing in as another pulls back, never still.",
       "A slick tentacle curls round %n's waist from outside the hole and holds them there.",
       "The thick one swells and ripples inside %n, while the thin ones stroke everywhere they can reach.",
-      "Slime drips from every one of them, pooling on the straw under %n."
+      "Slime drips from every one of them, pooling on the straw under %n.",
+      "A thin tentacle snakes over %n's belly from outside the hole and rests there, feeling the thick one move under the skin.",
+      "The tentacle inside %n swells and shrinks, swells and shrinks, like it's breathing in there.",
+      "Little suckers kiss along %n's thighs and hips, pop, pop, pop, everywhere the thin ones can reach."
     ],
     imp: [
       "The imp giggles and fucks %n in quick, teasing little bursts, stopping just to hear them whine.",
       "Heat pours off it, so warm that %n starts to sweat.",
       "The spade tip catches and tugs inside %n on every pull back.",
-      "A pointed tail snakes through the hole and flicks %n's thigh like a riding crop."
+      "A pointed tail snakes through the hole and flicks %n's thigh like a riding crop.",
+      "The imp hums a jaunty little tune and thrusts to the beat of it, quick, quick, slow.",
+      "The imp's claws drum on the boards like somebody waiting on a kettle, and it fucks %n in time with the drumming.",
+      "Wherever the spade tip presses, a fizzing warmth spreads through %n, like a swallow of hot cider."
     ]
   };
   var FINISH = {
-    goblin: (place, amt) => "The goblin squeals and floods " + place + ": " + amt + ", far more than anything that size should hold, pumping and pumping till it runs out of %n.",
-    orc: (place, amt) => "The orc roars and buries it to the root, emptying into " + place + ": " + amt + ", thick and hot, holding %n against the wall till he's done.",
-    bovine: (place, amt) => "The head flares wide and the minotaur bellows, filling " + place + ": " + amt + ", so much it gushes back out around him.",
-    tentacle: (place, amt) => "Every tentacle shudders at once and pumps " + place + " full of warm slime: " + amt + ", and the thin ones keep stroking while it oozes out.",
-    imp: (place, amt) => "The imp shrieks with delight and spurts deep into " + place + ": " + amt + ", hot as a candle, tingling all the way through %n."
+    goblin: [
+      "The goblin squeals and floods %place: %amt, far more than anything that size should hold, pumping and pumping till it runs out of %n.",
+      "Those big swinging balls draw up tight and the goblin cackles as it empties into %place: %amt, and then a bit more, and then more again.",
+      '"Hee! Hee!" The goblin goes stiff on tiptoe and pumps %place full: %amt, so much from something so small that it gurgles back out.',
+      "The goblin grabs the edge of the hole with both little hands and unloads into %place: %amt, the balls throbbing against the wood with every spurt.",
+      "With a shriek of glee the goblin lets go and doesn't stop, gushing into %place: %amt, warm and thick, till %n feels heavy with it.",
+      "The goblin shudders all over and lets go into %place, and the load is plain rude: %amt, pulse after greedy pulse."
+    ],
+    orc: [
+      "The orc roars and buries it to the root, emptying into %place: %amt, thick and hot, holding %n against the wall till the last of it is in.",
+      "A big green fist slams the boards and the orc unloads into %place: %amt, heavy as wet clay and hot as a forge.",
+      "The orc grunts once, deep as a rockfall, and pumps %place full: %amt, every throb of that thick shaft shoving more in.",
+      "Tusks clack against the wood as the orc snarls and lets go in %place: %amt, held so deep %n forgets how to breathe.",
+      "The orc pins it as deep as it'll go and empties into %place: %amt, a load as rough and heavy as the fucking was.",
+      '"Hrrah." One last brutal shove, and the orc floods %place: %amt, the wall groaning under all that weight.'
+    ],
+    bovine: [
+      "The head flares wide and the minotaur bellows, filling %place: %amt, so much it gushes back out around the shaft.",
+      "A bellow shakes dust from the rafters, and the minotaur's cock floods %place: %amt, warm and heavy, pumping like the handle on a yard pump.",
+      "The minotaur leans in with all that weight and empties into %place: %amt, the blunt head swelling till %n is corked tight with it.",
+      "Hooves stamp, the boards bow, and the bull lets go in %place: %amt, a load so big %n can hear it slosh.",
+      "Hot breath snorts through the hole as the minotaur holds deep, pouring into %place: %amt, throb after slow, enormous throb.",
+      "It flares and floods all at once, the minotaur rumbling low as it fills %place: %amt, till %n's belly sits round and heavy."
+    ],
+    tentacle: [
+      "Every tentacle shudders at once and pumps %place full of warm slime: %amt, and the thin ones keep stroking while it oozes out.",
+      "A bulge travels all the way along the thick tentacle, and then it bursts inside %place: %amt, warm and slippery.",
+      "A wet, rising burble comes through the wall as the tentacles squeeze tight and the thick one gushes into %place: %amt, slick and clinging.",
+      "The thin tentacles hold %n still while the thick one pulses and empties into %place: %amt, oozing deep and spreading warm.",
+      "Something swells and swells inside %n, and then the tentacle lets go, flooding %place: %amt, warm slime that tingles as it spreads.",
+      "The tentacle inside %n gives three long, rolling throbs and spills into %place: %amt, while the others pat %n like a job well done."
+    ],
+    imp: [
+      "The imp shrieks with delight and spurts deep into %place: %amt, hot as a candle, tingling all the way through %n.",
+      "The imp giggles helplessly and cums into %place: %amt, fizzing like sherbet, the spade tip twitching with every spurt.",
+      "A little puff of brimstone, a squeal, and the spaded cock empties into %place: %amt, hot enough to make %n's toes curl.",
+      '"Say thank you," the imp purrs, and spills into %place before %n can manage it: %amt, warm as mulled cider.',
+      "The pointed tail lashes the wall as the imp lets go deep in %place: %amt, a hot, prickling rush that spreads like a blush.",
+      "The imp cackles and jabs in once more, the spade catching, and pumps %place full: %amt, burning sweet and slow as it settles."
+    ]
   };
   var PERSONAS = {
     goblins: {
@@ -963,26 +1281,52 @@
       arrive: [
         "A gaggle of giggling goblins crowds outside %n's stall, shoving each other for first go.",
         '"Ooh, a fresh one!" A goblin voice squeaks at the hole, and three more come running.',
-        "Something small climbs onto an upturned bucket outside %n's stall, cackling, while its friends hold the bucket steady."
+        "Something small climbs onto an upturned bucket outside %n's stall, cackling, while its friends hold the bucket steady.",
+        "Four goblins shove a fifth up to %n's hole, chanting a name none of them can agree on.",
+        "The smell arrives first, mushrooms and mischief, then a heap of goblins tumbling over each other outside %n's stall.",
+        `A goblin knocks on %n's wall with what sounds like a turnip. "Room service!" The others fall about laughing.`
       ],
-      talk: ['"Pretty, pretty, PRETTY."', '"My turn after! My turn after!"', '"Big one for a little goblin, eh? Heh heh."', `"Hold still, tall thing, I'm almost there."`],
+      talk: [
+        '"Pretty, pretty, PRETTY."',
+        '"My turn after! My turn after!"',
+        '"Big one for a little goblin, eh? Heh heh."',
+        `"Hold still, tall thing, I'm almost there."`,
+        '"Tallest one I ever got! Look at me go!"',
+        `"Oi! Count my loads! I'm winning!"`
+      ],
       leave: [
         "The goblin hops down and the next one scrambles up in its place, before the gaggle finally wanders off squabbling.",
-        "Cackling and slapping each other's backs, the goblins scamper off to tell the others."
+        "Cackling and slapping each other's backs, the goblins scamper off to tell the others.",
+        "The gaggle carries the last goblin off on their shoulders like a champion, singing something rude about %n.",
+        "A goblin pokes its head under the door to wave goodbye, then gets dragged off by the ankle.",
+        "There's a squabble over who goes again, a scuffle, a yelp, and the goblins tumble out the door still arguing."
       ],
       pace: "rough"
     },
     orc: {
       type: "orc",
       arrive: [
-        "Heavy boots. Somebody very big ducks under the stall doorframe and the wall bows as he leans on it.",
+        "Heavy boots. Somebody very big ducks under the stall doorframe, and the wall bows as all that bulk leans on it.",
         `A rumbling voice outside %n's stall: "They said this one takes it rough." It isn't a question.`,
-        "The boards creak as something enormous settles against them, smelling of leather and smoke."
+        "The boards creak as something enormous settles against them, smelling of leather and smoke.",
+        'The floor shakes. A tusked grin shows through the gap in the boards, and a deep voice says, "Mine."',
+        "A battle-axe drops against the wall outside %n's stall with a clang, big green knuckles crack, and the orc steps up.",
+        "Woodsmoke, iron and sweat roll into %n's stall, and something huge grunts at the hole."
       ],
-      talk: ['"Good. Strong. Take it."', '"Hrrm. Tight. Better."', `"You'll walk funny after. Good."`],
+      talk: [
+        '"Good. Strong. Take it."',
+        '"Hrrm. Tight. Better."',
+        `"You'll walk funny after. Good."`,
+        '"Small thing. Takes it big."',
+        '"No crying. Only taking."',
+        '"Grah. Again. Again."'
+      ],
       leave: [
         "The orc grunts, satisfied, and the floorboards complain all the way to the door.",
-        "A heavy hand pats the wall like he's patting a good horse, and the orc stomps off."
+        "A heavy hand pats the wall like a farmer patting a prize hog, and the orc stomps off.",
+        "The orc shoulders the axe again, grunts what might be thanks, and ducks out under the doorframe.",
+        "The orc stomps off whistling a war song, leaving four deep gouges in the boards where that big hand gripped.",
+        "Boots thud away down the row. Behind the orc, the stall wall slowly creaks back into shape."
       ],
       pace: "rough"
     },
@@ -991,12 +1335,18 @@
       arrive: [
         "Hooves, heavy and slow. A huge horned shadow falls across %n's stall and stops.",
         "The smell hits first: musk and hay and bull. Then the snort, right at the hole.",
-        "The minotaur has to duck his horns to fit in the aisle, and when he reaches %n's stall he paws the straw."
+        "The minotaur has to duck those horns to fit in the aisle, and at %n's stall a great hoof paws the straw.",
+        "The whole row goes quiet as something huge plods down the aisle, nose ring jingling, and stops at %n's hole.",
+        "A bellow rolls down the stall row, deep enough to rattle the tin cups, and hooves follow it to %n's door.",
+        "Hot breath fogs through the hole in two great gusts, and a horn tip scrapes along the top of %n's stall."
       ],
-      talk: ['"Mmmrrr."', '"Breed. Good."', '"Still. Hold still."'],
+      talk: ['"Mmmrrr."', '"Breed. Good."', '"Still. Hold still."', '"Mrrrh. Ripe."', '"Take. All."', '"Hhhrrmm. Good stall."'],
       leave: [
-        "The minotaur snorts, long and satisfied, and his hooves fade off toward the pasture.",
-        "He stays buried a long while, then pulls out with a snort and plods away."
+        "The minotaur snorts, long and satisfied, and the heavy hooves fade off toward the pasture.",
+        "The minotaur stays buried a long while, then pulls out with a snort and plods away.",
+        "The minotaur rubs a horn on the corner of the stall, scratching an itch, and lumbers out.",
+        "Hooves clop slow down the aisle, and a last bellow from the yard makes every stall in the row jump.",
+        "A great wet snort through the hole, warm on %n's skin, and the minotaur ambles off to graze."
       ],
       pace: "deep",
       alwaysInside: true
@@ -1006,12 +1356,25 @@
       arrive: [
         "A wet, slithering sound comes down the row, and something cold drips through the gap under %n's stall door.",
         "The light through the hole goes green and wavery. Something is pressed against the other side, and it's moving.",
-        "Nobody walks up to %n's stall. Something oozes up to it instead."
+        "Nobody walks up to %n's stall. Something oozes up to it instead.",
+        "The boards outside %n's stall go slick and shiny, and a smell of rain and riverbed creeps in.",
+        "Something taps the hole from outside, light and curious, then three somethings, then too many to count.",
+        "A trail of slime glistens under the door, leading straight to %n's stall like it followed their scent."
       ],
-      talk: ["A low gurgle comes through the boards.", "A wet, pleased sort of burble shakes the wall.", "Something on the other side hums, deep and slow, like a pond."],
+      talk: [
+        '"Glrrrb. Mmmlllp."',
+        '"Wwwarm. So wwwarm."',
+        '"Hhhhhhh," it hums, deep and slow, like a pond at night.',
+        `"Morrre. Morrre," it burbles, like it's only just learned the word.`,
+        '"Shhhlllp." The whole wall shivers with the wet, happy sound.',
+        '"Ggggood," something gurgles, close to a word and very pleased with itself.'
+      ],
       leave: [
         "The tentacles slide back through the hole one by one, leaving slime on everything, and the wet sound fades away down the row.",
-        "Whatever it was slithers off, and the stall smells of pondwater for an hour."
+        "Whatever it was slithers off, and the stall smells of pondwater for an hour.",
+        "One last tentacle lingers, pats %n's cheek almost fondly, and slurps back out through the hole.",
+        "A long wet slither, a drip, and silence. Only the slime on the boards says anything was ever there.",
+        "The thing pulls back like a tide going out, slow and sucking, and leaves %n glistening."
       ],
       pace: "steady"
     },
@@ -1020,85 +1383,176 @@
       arrive: [
         "A tiny cloud of smoke, a giggle, and an imp is hanging upside down from the stall rail, grinning at %n's hole.",
         "Something small and red and horned skips down the row tapping on stalls, and stops at %n's with a delighted squeak.",
-        "The air goes warm and smells of struck matches. Somebody's very pleased to have found %n."
+        "The air goes warm and smells of struck matches. Somebody's very pleased to have found %n.",
+        "A pebble pings off the roof of %n's stall, then another. An imp is up on the rafter, swinging both legs and grinning down.",
+        "The tin cup by %n's door starts to bubble and steam all by itself. Then a giggle, right at the hole.",
+        'A red tail curls through the hole first, waving like a flag, and a voice sings, "Yoo-hoo!"'
       ],
-      talk: [`"Ooh, you're fun. You're SO fun."`, '"Say please. Go on. Say it."', '"I could do this all century, sweetling."'],
+      talk: [
+        `"Ooh, you're fun. You're SO fun."`,
+        '"Say please. Go on. Say it."',
+        '"I could do this all century, sweetling."',
+        `"Squirm for me. Oh, that's lovely."`,
+        `"Naughty thing. I'm keeping you."`,
+        '"Hotter? I can do hotter."'
+      ],
       leave: [
         "With a pop and a puff of smoke, the imp's gone, leaving %n tingling and the stall far too warm.",
-        "The imp blows a kiss through the hole and skips off giggling."
+        "The imp blows a kiss through the hole and skips off giggling.",
+        "The imp leaves a little scorch mark shaped like a heart on the boards and skips away humming.",
+        "A whiff of brimstone, a giggle that echoes far too long, and the imp is simply not there anymore.",
+        '"Ta-ta, sweetling!" The tail flicks %n one last time, and the imp scampers off down the row.'
       ],
       pace: "steady"
     },
     oldfarmer: {
       arrive: [
         "Slow boots and a creaking back. The old farmer from down the lane settles in outside %n's stall with a groan.",
-        `"Now then," says an old voice at the hole, like he's greetin' new stock at market. "Let's have a look at you."`
+        `"Now then," says an old voice at the hole, like greetin' new stock at market. "Let's have a look at you."`,
+        "A walking stick taps along the row and stops at %n's door. Somebody old and in no hurry has picked their stall.",
+        `Pipe smoke and liniment drift in, and an old voice mutters, "Knees ain't what they were, but the rest still works."`,
+        "Slow boots, the creak of braces, and a weathered hand knocks on %n's wall like testing a fence post."
       ],
-      talk: ['"Good stock, this. Good stock."', `"Back in my day we didn't have holes. We had fences."`, '"Steady now. Steady."'],
+      talk: [
+        '"Good stock, this. Good stock."',
+        `"Back in my day we didn't have holes. We had fences."`,
+        '"Steady now. Steady."',
+        `"There's a good beast. Easy, easy."`,
+        `"Ain't nothin' like a well-kept stall."`,
+        `"My old knees'll pay for this tomorrow. Worth it."`
+      ],
       leave: [
         'The old farmer gives the boards a pat, says "Fine animal," and shuffles off toward the pub.',
-        `"That'll do," says the old farmer, buttoning up slow, and he's gone.`
+        `"That'll do," says the old farmer, buttoning up slow, and then they're gone.`,
+        "The old farmer leaves a sugar lump on the ledge by the hole, the way you would for a good horse.",
+        "Walking stick, slow boots, a contented grunt: the old farmer heads home for a nap.",
+        `"You'll do nicely," the old farmer tells the wall, and wanders off to lean on a gate somewhere.`
       ],
       pace: "slow"
     },
     tourist: {
       arrive: [
         "A camera shutter clicks outside %n's stall. Somebody's visiting the farm and very much enjoying the tour.",
-        '"Is this, is this one of the attractions?" a tourist asks nobody, and decides it is.'
+        '"Is this, is this one of the attractions?" a tourist asks nobody, and decides it is.',
+        "Somebody in brand-new boots, still shiny, picks their way down the row reading every sign out loud.",
+        `"Excuse me, is this the petting zoo?" Nobody answers. The tourist decides it's close enough and steps up to %n's hole.`,
+        `A map rustles outside %n's stall, then a delighted gasp: "Oh! This wasn't in the brochure!"`
       ],
-      talk: ['"Wait till I tell them back home."', `"Smile! Oh, right, you can't see me."`, '"Best farm holiday ever."'],
+      talk: [
+        '"Wait till I tell them back home."',
+        `"Smile! Oh, right, you can't see me."`,
+        '"Best farm holiday ever."',
+        '"Is it rude to leave a review?"',
+        '"Do you do group bookings?"',
+        `"I'm buying a postcard of this. Is there a postcard?"`
+      ],
       leave: [
         "One last camera click, and the tourist wanders off to find the gift shop.",
-        "The tourist thanks %n very politely, like a waiter, and goes."
+        "The tourist thanks %n very politely, like a waiter, and goes.",
+        "The tourist asks the stall door, very politely, where the tea room is, and wanders off to find it.",
+        'A brochure fans the air, a dazed "well!" follows it, and the tourist totters away.',
+        "The tourist drops a tip in the honesty tin, then a second one, then hurries off pink in the face."
       ],
       pace: "nervous"
     },
     overseer: {
       arrive: [
         "Clipboard footsteps. The overseer is doing the rounds, and %n's stall is next on the list.",
-        '"Quality check," says a crisp voice at the hole, and a pen clicks.'
+        '"Quality check," says a crisp voice at the hole, and a pen clicks.',
+        "Polished boots and a jangle of keys. The overseer checks the chalk on %n's door against a list and nods.",
+        '"Stall check," a crisp voice announces, and a stopwatch clicks on.',
+        "Somebody runs a gloved finger along the top of %n's stall, inspects it for dust, and steps up to the hole."
       ],
-      talk: ['"Hm. Adequate."', `"Tighter, please. I'm taking notes."`, '"Your numbers had better be up this week."'],
+      talk: [
+        '"Hm. Adequate."',
+        `"Tighter, please. I'm taking notes."`,
+        '"Your numbers had better be up this week."',
+        `"Hold that. I'm timing you."`,
+        '"Posture. Better."',
+        `"Don't make me write you up."`
+      ],
       leave: [
         "The overseer makes a note, signs it, and moves on to the next stall.",
-        '"Satisfactory," the overseer says, and the clipboard goes back under an arm.'
+        '"Satisfactory," the overseer says, and the clipboard goes back under an arm.',
+        'A stopwatch clicks off. "Within tolerance," the overseer says, and the polished boots move on.',
+        "The overseer chalks a neat tick on %n's door, underlines it twice, and leaves.",
+        `"I'll be back for the follow-up," the overseer says, and the pen scratches all the way down the row.`
       ],
       pace: "steady"
     },
     lumberjack: {
       arrive: [
         "Sawdust and sweat and big boots. A lumberjack fresh off shift stops at %n's stall, flexing sore hands.",
-        `"Long day," a deep voice says through the hole. "You'll do me right."`
+        `"Long day," a deep voice says through the hole. "You'll do me right."`,
+        "Pine sap and woodsmoke drift in, then a plaid sleeve brushes the boards as somebody huge leans close.",
+        "An axe thunks into the post outside %n's stall and stays there, quivering. Its owner steps up to the hole.",
+        'Somebody stamps the snow off their boots, blows on chapped hands and says, "Right. Warm me up."'
       ],
-      talk: ['"Timber."', `"That's a good stall, that."`, '"Mm. Better than a hot bath."'],
+      talk: [
+        '"Timber."',
+        `"That's a good stall, that."`,
+        '"Mm. Better than a hot bath."',
+        '"Steady. Like splitting oak."',
+        '"Ten hours of felling. I earned this."',
+        '"Mm. Tight as a new knot."'
+      ],
       leave: [
-        "The lumberjack stretches till his back cracks, thanks %n, and heads off to the cabin.",
-        "Heavy boots and a contented whistle fade off toward the woods."
+        "The lumberjack stretches till their back cracks, thanks %n, and heads off to the cabin.",
+        "Heavy boots and a contented whistle fade off toward the woods.",
+        "The axe gets yanked out of the post and slung over a shoulder, and off the lumberjack goes, whistling.",
+        '"Same time after the next felling," says the lumberjack, shedding sawdust all the way out.',
+        "A big calloused hand slaps the boards goodbye, and the lumberjack goes back out into the cold."
       ],
       pace: "rough"
     },
     bestman: {
       arrive: [
         "Laughter and the clink of bottles: a wedding party's spilled into the barn, and the best man's found %n's stall.",
-        `"Last night of freedom!" somebody shouts, and the groom's mates shove the best man toward %n's hole.`
+        `"Last night of freedom!" somebody shouts, and the groom's mates shove the best man toward %n's hole.`,
+        "A cork pops outside %n's stall and somebody cheers. The best man staggers up to the hole in a crooked tie.",
+        "Somebody still wearing a buttonhole flower and reeking of champagne steps up, and the whole party whoops.",
+        '"Dare you," someone giggles. "Double dare," says another. The best man takes the dare.'
       ],
-      talk: [`"Don't tell the bride!"`, '"Oi, you lot, wait your turn!"', '"Best. Wedding. Ever."'],
+      talk: [
+        `"Don't tell the bride!"`,
+        '"Oi, you lot, wait your turn!"',
+        '"Best. Wedding. Ever."',
+        `"Somebody get a photo! No, don't!"`,
+        '"This beats the speech!"',
+        '"To the happy couple! Hic."'
+      ],
       leave: [
-        "The best man staggers off to a cheer from his mates, and the next one's already pushing up to the hole.",
-        "Somebody pours champagne over the wall for %n, and the party moves on."
+        "The best man staggers off to a cheer from the rest of the party, and the next one's already pushing up to the hole.",
+        "Somebody pours champagne over the wall for %n, and the party moves on.",
+        "Confetti drifts in through the hole, and the wedding party stumbles off singing.",
+        "The best man tries to shake hands through the hole, misses, and gets hauled off by the party, laughing.",
+        "A last pop of a cork, a ragged chorus of something romantic, and the wedding party's gone."
       ],
       pace: "rough",
       short: true
     },
     stableboy: {
       arrive: [
-        "The stable boy, hay in his hair, checks nobody's looking and slips up to %n's stall.",
-        'Soft quick steps from the stables. "Just a quick one, before the horses need me."'
+        "The stablehand, hay in their hair, checks nobody's looking and slips up to %n's stall.",
+        'Soft quick steps from the stables. "Just a quick one, before the horses need me."',
+        `Horse and saddle soap, and a nervous little voice: "I'm not supposed to be in here."`,
+        "A bucket set down with a clank, and the stablehand hovers at %n's hole, blushing so hard %n can almost feel the heat.",
+        `Somebody with straw stuck to their knees creeps up to %n's hole, whispering, "Please don't tell the head groom."`
       ],
-      talk: [`"You're so much better than the horses."`, `"Shh, shh, they'll hear."`, '"I think about this all week."'],
+      talk: [
+        `"You're so much better than the horses."`,
+        `"Shh, shh, they'll hear."`,
+        '"I think about this all week."',
+        '"Oh, you smell like the hayloft."',
+        `"I'll muck out your stall too. Promise."`,
+        '"Quiet, quiet, oh, oh no, oh yes."'
+      ],
       leave: [
-        "The stable boy hurries back to the horses, red to the ears.",
-        "A whispered thank you, and he's off at a run before anyone sees."
+        "The stablehand hurries back to the horses, red to the ears.",
+        "A whispered thank you, and they're off at a run before anyone sees.",
+        "The stablehand leaves a carrot on the ledge by the hole like a thank-you for a good pony, and flees.",
+        "Somewhere a horse whinnies, impatient, and the stablehand scrambles off buttoning up all wrong.",
+        '"Same time Sunday?" the stablehand squeaks, and bolts before %n could possibly answer.'
       ],
       pace: "nervous",
       short: true
@@ -1402,34 +1856,128 @@
   ];
   var ENTRY2 = {
     human: {
-      mouth: ["It slides over %n's tongue and keeps going until %n's lips meet the wood.", "It pushes past %n's lips in one smooth stroke and settles heavy on %n's tongue."],
-      vulva: ["It sinks into %n's pussy in one long push, the stranger groaning through the boards.", "It eases into %n's pussy slow and deep, stretching %n around every inch."],
-      butt: ["It pushes past %n's ring with a slow, burning stretch and settles deep.", "It works into %n's ass inch by inch until the stranger's hips press flush to the wall."]
+      mouth: [
+        "It slides over %n's tongue and keeps going until %n's lips meet the wood.",
+        "It pushes past %n's lips in one smooth stroke and settles heavy on %n's tongue.",
+        "The stranger guides it in by hand, rubbing the head along %n's tongue before sinking it to the back of their mouth.",
+        "It nudges past %n's teeth, salty and warm, and keeps on pushing till %n's cheeks are full of it.",
+        "One slow push and %n's mouth is stuffed, the stranger sighing through the boards like somebody sitting down by the fire."
+      ],
+      vulva: [
+        "It sinks into %n's pussy in one long push, the stranger groaning through the boards.",
+        "It eases into %n's pussy slow and deep, stretching %n around every inch.",
+        "It parts %n's pussy with the head, holds there a heartbeat, then slides in to the root with a wet, easy glide.",
+        "No warning at all: the stranger thrusts hard on the very first stroke, and %n's pussy is stuffed full in one go.",
+        "It sinks into %n's pussy so slowly that %n feels every vein slide past, one at a time."
+      ],
+      butt: [
+        "It pushes past %n's ring with a slow, burning stretch and settles deep.",
+        "It works into %n's ass inch by inch until the stranger's hips press flush to the wall.",
+        "Slick and patient, it pops past %n's ring and slides on in, and the stranger groans as %n's ass opens round it.",
+        "A thumb holds %n open while the stranger feeds it into %n's ass, one greedy inch at a time.",
+        "It shoves into %n's ass in one firm stroke, the burn and the fullness landing all at once."
+      ]
     },
     canine: {
-      mouth: ["The pointed tip slips straight to the back of %n's throat, quick and eager, already spurting little warm jets."],
-      vulva: ["It plunges into %n's pussy in one quick thrust and starts at once, hot little spurts with every jab.", "It finds %n's pussy on the first try and drives in, the knot bumping against %n's lips."],
-      butt: ["It jabs into %n's ass with no warning at all and starts going, the knot bumping the rim with every push."]
+      mouth: [
+        "The pointed tip slips straight to the back of %n's throat, quick and eager, already spurting little warm jets.",
+        "It slips over %n's tongue fast and slick, a dribble of salty wet with every jab, the knot bumping at their chin.",
+        "The dog cock jabs at %n's lips, finds the way in, and starts rutting their mouth straight off, quick and hot.",
+        "It fills %n's mouth with heat and a sharp, musky taste, humping so fast %n can't tell one stroke from the next."
+      ],
+      vulva: [
+        "It plunges into %n's pussy in one quick thrust and starts at once, hot little spurts with every jab.",
+        "It finds %n's pussy on the first try and drives in, the knot bumping against %n's lips.",
+        "The dog cock scrabbles, slips, then spears into %n's pussy and goes at it like it's been waiting all season.",
+        "It slides into %n's pussy dripping and pointed, and the knot is already knocking at the door."
+      ],
+      butt: [
+        "It jabs into %n's ass with no warning at all and starts going, the knot bumping the rim with every push.",
+        "The pointed tip slips into %n's ass on the first jab, and the humping starts before %n can draw breath.",
+        "It drills into %n's ass quick and slick, spurting warm as it goes, the knot fat and waiting outside.",
+        "Hot and tapered, it pokes into %n's ass and starts rutting, every jab a little deeper than the last."
+      ]
     },
     equine: {
-      mouth: ["The flat head forces %n's jaw wide, wider, and slides in only as far as %n's mouth can possibly take."],
-      vulva: ["The broad head stretches %n's pussy wide, so slowly, a few inches at a time, until %n is stuffed and gasping."],
-      butt: ["The blunt head presses and presses until %n's ass gives around it with a gasp, stretched past anything %n is used to."]
+      mouth: [
+        "The flat head forces %n's jaw wide, wider, and slides in only as far as %n's mouth can possibly take.",
+        "The horse cock rests its broad head on %n's lips and leans, and leans, until their jaw gives and it pops inside.",
+        "It sits in %n's mouth like a bit in a pony's, broad and heavy, their tongue pinned flat under the flare.",
+        "A drip of musky wet runs down %n's chin as the horse cock shoves just the head in, all their mouth can hold."
+      ],
+      vulva: [
+        "The broad head stretches %n's pussy wide, so slowly, a few inches at a time, until %n is stuffed and gasping.",
+        "The horse cock leans its blunt head on %n's pussy until it gives, then sinks in slow, a hand's width at a time.",
+        "%n's pussy is spread round the flat horse head with a wet, stretching pop, and then the long shaft starts to follow.",
+        "It pushes into %n's pussy like a post sunk into soft ground, deep and heavy and not stopping."
+      ],
+      butt: [
+        "The blunt head presses and presses until %n's ass gives around it with a gasp, stretched past anything %n is used to.",
+        "The flat head leans on %n's ass until the ring gives all at once and swallows it, and a gasp is knocked out of %n.",
+        "It shoves into %n's ass a slow inch at a time, so thick that %n's legs tremble from the stretch alone.",
+        "The horse cock wedges into %n's ass and stops, half in, letting the burn settle before it pushes the rest."
+      ]
     },
     feline: {
-      mouth: ["It slides over %n's tongue, the barbs a soft prickling drag, strange and ticklish."],
-      vulva: ["It pushes into %n's pussy and every barb drags along the inside, a velvety rasp that makes %n twitch."],
-      butt: ["It slides into %n's ass and the barbs scrape gently on the way in, a prickling, maddening drag."]
+      mouth: [
+        "It slides over %n's tongue, the barbs a soft prickling drag, strange and ticklish.",
+        "It darts over %n's tongue, short and thick, the soft barbs rasping like a cat's tongue.",
+        "The barbed cock slips past %n's lips with a quick little thrust, spines fizzing along their tongue.",
+        "A quick push and it's in %n's mouth, and every barb bristles as it throbs against their tongue."
+      ],
+      vulva: [
+        "It pushes into %n's pussy and every barb drags along the inside, a velvety rasp that makes %n twitch.",
+        "It slips into %n's pussy in one sharp push, and the barbs flutter along the inside like a hundred tiny kisses.",
+        "The barbed cock nudges in quick and shallow, then deep, the spines tingling all the way up %n's pussy.",
+        "It darts into %n's pussy, quick as a pounce, and every little barb bristles and catches."
+      ],
+      butt: [
+        "It slides into %n's ass and the barbs scrape gently on the way in, a prickling, maddening drag.",
+        "The barbed cock nudges %n's ring, then pounces in, and the spines prickle all the way down.",
+        "It works into %n's ass in quick little pushes, every barb catching and dragging against the stretch.",
+        "%n's ass is filled in a single quick thrust, the soft spines bristling inside like a brush stroked the wrong way."
+      ]
     },
     draconic: {
-      mouth: ["Ridge after ridge pops past %n's lips, each one a little thicker than the last, until %n's mouth is full of it."],
-      vulva: ["It works into %n's pussy one ridge at a time, each ring popping in with a little jolt that %n feels to the core."],
-      butt: ["It pushes into %n's ass ridge by ridge, every ring stretching %n and then slipping in with a thick, filthy pop."]
+      mouth: [
+        "Ridge after ridge pops past %n's lips, each one a little thicker than the last, until %n's mouth is full of it.",
+        "It slides into %n's mouth hot as a kettle spout, ridges thumping over their tongue one after another.",
+        "The tapered tip slips past %n's lips easy, then the ridges come, each one wider, until their mouth is stuffed with heat.",
+        "%n's mouth fills with heat and the smoky taste of dragon as the ridged cock pushes in, ring by ring."
+      ],
+      vulva: [
+        "It works into %n's pussy one ridge at a time, each ring popping in with a little jolt that %n feels to the core.",
+        "It sinks into %n's pussy hot as a coal, and the scaled root grinds against them once it's all the way in.",
+        "Ridge by ridge %n's pussy is opened up, and the heat of it soaks into them like sun into a stone wall.",
+        "The dragon's cock pushes into %n's pussy and the ridges flare once it's inside, locking it in snug."
+      ],
+      butt: [
+        "It pushes into %n's ass ridge by ridge, every ring stretching %n and then slipping in with a thick, filthy pop.",
+        "The tapered tip finds %n's ass and slides in easy, and then the ridges start, each one a fatter, hotter stretch.",
+        "It pushes into %n's ass hot as an iron off the forge, ring after ring popping past the rim.",
+        "Heat floods %n's ass before the ridges do, and then they come, thick and slick, one after the other."
+      ]
     },
     double: {
-      vulva: ["Both press in at once, one into %n's pussy, one into %n's ass, and %n is stuffed full twice over."],
-      butt: ["Both press in at once, one into %n's pussy, one into %n's ass, and %n is stuffed full twice over."],
-      mouth: ["One slides into %n's mouth while the other slaps wetly against %n's cheek, waiting its turn."]
+      vulva: [
+        "Both press in at once, one into %n's pussy, one into %n's ass, and %n is stuffed full twice over.",
+        "One cock slides into %n's pussy while the other presses at their ass, and then both push home together.",
+        "One cock eases into %n's pussy first, and while %n's still gasping, the second sinks into their ass.",
+        "Both heads press at once, one at %n's pussy and one at their ass, and they open up together in a double stretch.",
+        "%n's pussy and ass are spread at the same moment, two cocks sliding in side by side, so full there's no room left to breathe."
+      ],
+      butt: [
+        "Both press in at once, one sinking into %n's ass, the other into their pussy, and %n is stuffed full twice over.",
+        "It's %n's ass that takes the first one, slow and deep, and then the second cock fills their pussy right behind it.",
+        "The lower cock spears into %n's ass while the upper one finds their pussy, and the stranger groans at the double grip.",
+        "Two cocks, two holes: %n's ass is stretched round one while the other glides into their pussy just above it.",
+        "The stranger works the first into %n's ass, then guides the second into their pussy, until both are buried."
+      ],
+      mouth: [
+        "One slides into %n's mouth while the other slaps wetly against %n's cheek, waiting its turn.",
+        "One cock fills %n's mouth while its twin drips on their cheek, throbbing, impatient for a turn.",
+        "%n's mouth gets one, and the other rubs hot and slick along their jaw, smearing it wet."
+      ]
     }
   };
   var STRETCH = {
@@ -1657,29 +2205,67 @@
     "%n's face is a mess of it, nose to chin, and somebody outside the stall laughs at the sight.",
     "It's still warm where it pooled in the hollow of %n's throat."
   ];
+  var FINISH_IN = {
+    human: [
+      "It buries itself to the hilt and cums deep in %place: %amt, throbbing with every spurt while %n shudders around it.",
+      "With a strangled groan it empties into %place: %amt, pulse after pulse, until %n can feel the heat of it spreading.",
+      "The stranger slams flush to the boards and holds there, jerking as it unloads into %place: %amt, each pulse a little weaker than the last.",
+      '"Take it, take it," hisses the stranger, and %place gets filled: %amt, pumped in deep while the boards rattle on their nails.',
+      "The stranger's hips stutter against the wall, once, twice, and then it's spilling into %place: %amt, warm enough that %n feels every throb of it land.",
+      "It grinds in as deep as the hole allows and lets go into %place: %amt, held there till the very last drop is out.",
+      "A long, shuddering groan comes through the boards, and %place is filled: %amt, the stranger's fingers clawing at the wood with every spurt.",
+      "It swells one last time and bursts deep in %place: %amt, and the stranger sags against the wall, spent, the last of it still pulsing out."
+    ],
+    canine: [
+      "The knot shoves in and locks, and the stranger cums deep into %place: %amt, pumped in pulse after pulse while they're tied together.",
+      "One last frantic shove forces the fat knot in, and it swells tight and stuck while the dog cock gushes into %place: %amt, hot and thin.",
+      "The humping stops dead. The knot pops in and balloons, and %place gets it all: %amt, squirted in jet after jet with nowhere to go but deeper.",
+      "With a whine through the boards the knot catches and locks, and the stranger empties into %place: %amt, the warm pressure building and building.",
+      "The knot rams home and %n is tied. The dog cock throbs and pours into %place: %amt, a steady pumping that doesn't want to stop.",
+      "Panting hard, the stranger grinds the knot in to the hilt and holds, and %place is pumped full: %amt, every spurt sealed in by the swelling.",
+      "Knotted fast to the wall, %n can only feel it as the dog cock spills into %place: %amt, warm spurts that keep coming long after the humping's done."
+    ],
+    equine: [
+      "The flare blooms wide inside %place and the horse cock floods it: %amt, so much it pushes back out around the shaft.",
+      "The horse cock rams deep, the flat head flares like a trumpet's bell, and it pours into %place: %amt, thick and hot, one heavy throb at a time.",
+      "A snort and a stamp outside, and the horse cock lets go in %place: %amt, the flare sealing it in so not a drop gets out.",
+      "The thick ring halfway along the shaft swells as it starts to pump, and %place takes the whole heavy load: %amt.",
+      "It goes still, all that length shoved as deep as it'll go, then jerks and floods %place: %amt, spurts as heavy as a bucket tipping over.",
+      "The stranger whinnies, actually whinnies, and the horse cock empties into %place: %amt, each slow, heavy pulse rocking %n against the wall.",
+      "The long shaft twitches against the hole, and then the horse cock unloads into %place: %amt, heavy and hot enough that %n feels it settle low in their belly."
+    ],
+    feline: [
+      "It cums in quick hard jerks deep in %place: %amt, and the barbs rake every inch of %n on the way out.",
+      "A yowl through the boards, a last sharp shove, and the barbed cock spurts into %place: %amt, the little spines bristling stiff as it pulses.",
+      "It buries itself and twitches, quick as a cat's tail, emptying into %place: %amt in fast little bursts.",
+      "The barbs flare as it cums, catching soft all along %n's insides while it spills into %place: %amt.",
+      "The stranger hisses and goes rigid, and %place gets it in short, sharp spurts: %amt, every one making the barbs twitch.",
+      "Quick, quick, quick, then deep and still, and the barbed cock jerks and empties into %place: %amt, %n jolting at the prickle of every spine.",
+      "It finishes fast, the way cats do, a hard shove and a few hot pulses into %place: %amt, then a slow, scraping drag back out."
+    ],
+    draconic: [
+      "Every ridge swells and throbs at once as it empties into %place: %amt, hot as bathwater.",
+      "A growl rolls through the boards like thunder in a barrel, and the ridged cock pumps %place full: %amt, hot as fresh-poured tea.",
+      "It drives in to the scaled root and lets go, the ridges rippling one after another as it spills into %place: %amt.",
+      "Heat blooms in %n before the cum does, and then it comes, pumped deep into %place: %amt, every ridge pulsing like a heartbeat.",
+      "Smoke curls through the hole as the stranger roars and empties into %place: %amt, the ridges flared stiff to keep it in.",
+      "It cums with a hiss like a kettle coming to the boil, and %place is filled: %amt, warm as a hearthstone.",
+      "The stranger's claws scrape the wood as the ridged cock throbs and empties into %place: %amt, the heat of it lingering long after."
+    ],
+    double: [
+      "Both cocks unload at once, one into %n's pussy and one into %n's ass: %amt between them, filling %n front and back.",
+      "The two cocks jerk together and empty, %n's pussy and ass flooded in the same heartbeat: %amt between them.",
+      "First the lower one, then the upper, and then both at once: %amt pumped into %n's pussy and ass till %n can't tell where one load ends and the other starts.",
+      "The stranger shoves both in to the root and groans as they pulse together in %n's pussy and ass: %amt, shared out between them.",
+      "Pussy and ass both get it at once, two cocks throbbing through the thin wall inside %n: %amt between the pair of them.",
+      "Both cocks swell and let go together, and %n is filled twice over: %amt, warm and slick in two places at once."
+    ]
+  };
   function finishLine(v, hole, ml, inside, funnel, pick2 = pickFrom) {
     const amt = AMOUNT(ml) + ", easily " + Math.round(ml) + " mL of it";
     if (hole === "mouth" && funnel) return "The stranger cums straight into the funnel: " + amt + ", pouring down the tube and into %n's throat whether %n swallows or not.";
     if (!inside) return pick2(PAINT).replace("%where", pick2(OUTSIDE[hole])).replace("%amt", amt);
-    const place = HOLE_PLACE[hole];
-    switch (v.type) {
-      case "canine":
-        return "The knot shoves in and locks, and the stranger cums deep into " + place + ": " + amt + ", pumped in pulse after pulse while they're tied together.";
-      case "equine":
-        return "The flare blooms wide inside " + place + " and the horse cock floods it: " + amt + ", so much it pushes back out around the shaft.";
-      case "feline":
-        return "It cums in quick hard jerks deep in " + place + ": " + amt + ", and the barbs rake every inch of %n on the way out.";
-      case "draconic":
-        return "Every ridge swells and throbs at once as it empties into " + place + ": " + amt + ", hot as bathwater.";
-      case "double":
-        return "Both cocks unload at once, one into %n's pussy and one into %n's ass: " + amt + " between them, filling %n from both ends.";
-      default:
-        if (FINISH[v.type]) return FINISH[v.type](place, amt);
-        return pick2([
-          "It buries itself to the hilt and cums deep in " + place + ": " + amt + ", throbbing with every spurt while %n shudders around it.",
-          "With a strangled groan it empties into " + place + ": " + amt + ", pulse after pulse, until %n can feel the heat of it spreading."
-        ]);
-    }
+    return pick2(FINISH_IN[v.type] || FINISH_IN.human).replace(/%place/g, HOLE_PLACE[hole]).replace(/%amt/g, amt);
   }
   var KNOT_TIE = [
     "The knot won't come free. %n is stuck to the wall, tied, the stranger panting on the other side, cum trapped deep inside.",
@@ -2388,6 +2974,7 @@
   Object.assign(ENTRY2, ENTRY);
   Object.assign(TYPE_RHYTHM2, TYPE_RHYTHM);
   Object.assign(PERSONAS2, PERSONAS);
+  Object.assign(FINISH_IN, FINISH);
   for (const h of ["mouth", "vulva", "butt"]) {
     into(RHYTHM[h].mid, DEEPER.RHYTHM[h]);
     into(REACT[h].mid, DEEPER.REACT[h]);
@@ -2781,7 +3368,7 @@
   connect({
     name: "glory-stalls",
     label: "Glory stalls",
-    version: "1.10.2",
+    version: "1.11.0",
     // (its addon.json's, put in by the build)
     guide: "Stand on a glory stall spot (glory-1, glory-2\u2026) after ?glory on, and strangers come by every 10\u201330 minutes. Each visit is about five minutes of private emotes only you see, and it counts on your record. A real visitor on the stall's visitor spot can ?stall use mouth|pussy|ass. ?stalls is the board. Staff: ?stall shift <who> <minutes>, ?stall punish <who> <minutes>, ?stall release <who>. Step off the spot to stop; ?safe always works.",
     setup(a) {

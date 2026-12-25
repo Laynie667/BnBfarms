@@ -272,8 +272,12 @@ HOW YOU CATCH
     allow) can take you.
 
 WHILE YOU'RE EXPECTIN'
-  • Due in 5 days. Your belly shows on ?stats and ?measure, and your
-    udder swells a cup.
+  • Due in a few days, longer or shorter by what you're carryin'
+    (?belly says when). Your belly shows on ?stats and ?measure, and
+    your udder swells a cup. No heat comes on while you're carryin',
+    and the breedin' drones leave you be, unless a Brood Womb wants more.
+  • ?quiet holds your labour still till you're ready. The sire hears
+    when it took and when the young are born, wherever they are.
   • Here on the farm when you're due? Your water breaks and you're in
     labour your kind's own way: about 45 minutes, longer for a first
     litter or a big one, shorter once you've birthed twice. Then your

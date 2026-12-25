@@ -7,6 +7,9 @@
        keyholders sets it, ?drone quota <unit> <n>; a drone may raise its own, never lower one it was given. Every use
        counts: ?drone use, a service, the use bench, a glory stall. Behind, it begs harder and oftener. Clocked off
        short, it owes strokes for it (only if its corrections are on). Its screen shows QUOTA 2/5.
+     • EVERY KIND THAT'S USED HAS ONE (Dec 25, Laynie: "improve ... the drones ability to meet quota's and such"): a nugget
+       on display counts its uses too (three), a breedin' drone its covers, bred or breedin' (two). The farm sends its own
+       to the ones fallin' behind (11p-drone-visits.js), and a drone behind goes to the bench and the stalls sooner.
      • THE BENCH: a sex drone that said ?bench on and has stood idle six minutes goes over the farm's use bench for
        twenty, chalked like anybody (10o-bench.js), and anybody standin' by can ?use it.
      • A STALL SHIFT: with the glory stalls add-on runnin' and its own ?glory on, a sex drone takes a free stall for
@@ -30,8 +33,8 @@
      • THE OWNER'S PLACARD: a keyholder writes what its placard says (?drone placard <unit> <words>); ?drone look reads it.
   */
   const DY = { QUOTA_DEF: 3, QUOTA_MAX: 30, QUOTA_PACE_MS: 15 * 60000, BEG_HARD_MIN: [1, 2.5], BEG_GAP_HARD_MIN: 3,
-    BENCH_IDLE_MS: 6 * 60000, BENCH_MIN: 20, BENCH_GAP_MS: 25 * 60000,
-    STALL_MIN: 20, STALL_GAP_MS: 45 * 60000, STALL_WALK_MS: 2 * 60000,
+    BENCH_IDLE_MS: 6 * 60000, BENCH_MIN: 20, BENCH_GAP_MS: 25 * 60000, BENCH_IDLE_BEHIND_MS: 2 * 60000, BENCH_GAP_BEHIND_MS: 10 * 60000,
+    STALL_MIN: 20, STALL_GAP_MS: 45 * 60000, STALL_WALK_MS: 2 * 60000, STALL_GAP_BEHIND_MS: 20 * 60000,
     HEAT_CALL_AT: 0.4, CHECK_MS: 60 * 60000, CHECK_KEEP: 24,
     HANDLE_GAP_MS: 15 * 60000, HANDLE_MAX_MS: 8 * 60000, HANDLE_BEAT_MS: 9000,
     PUMP_LATE_MIN: 10, PUMP_BEATS: [4, 6], PUMP_BEAT_MS: 12000, PUMP_WALK_MS: 100000,
@@ -55,23 +58,30 @@
   function dyHabit(mn, k, id){ try { const p = dpOf(mn); return !!p && DPATH.stageOf(dpVal(p, k, id)) !== "hand"; } catch(e){ return false; } }
 
   // ── THE QUOTA ──
-  function dqOf(mn){ const r = rec(mn), q = r && r.droneQuota; return q && Number.isFinite(q.n) ? q : { n: DY.QUOTA_DEF, by: 0 }; }
+  // what counts, kind by kind, and the farm's own number when nobody's set one
+  const QUOTA_WHAT = { sex: "use", nugget: "use", breeding: "cover" };
+  const QUOTA_DEFS = { sex: DY.QUOTA_DEF, nugget: DY.QUOTA_DEF, breeding: 2 };
+  const quotaKind = (d) => !!(d && QUOTA_WHAT[d.type]);
+  function dqOf(mn, kind){ const r = rec(mn), q = r && r.droneQuota; return q && Number.isFinite(q.n) ? q : { n: QUOTA_DEFS[kind || (dyDrone(mn) || {}).type] || DY.QUOTA_DEF, by: 0 }; }
+  const qWord = (d, n) => (QUOTA_WHAT[d && d.type] || "use") + (n === 1 ? "" : "s");
   function quotaBehind(d, now){
-    if (!d || d.type !== "sex") return false;
-    const q = dqOf(d.mn), got = d.quotaGot || 0;
+    if (!quotaKind(d)) return false;
+    const q = dqOf(d.mn, d.type), got = d.quotaGot || 0;
     return q.n > 0 && got < q.n && ((now || Date.now()) - d.since) > DY.QUOTA_PACE_MS * (got + 1);
   }
-  const quotaWords = (d) => { const q = dqOf(d.mn); return (d.quotaGot || 0) + " of " + q.n; };
-  function quotaShow(d){ if (d && d.type === "sex"){ const q = dqOf(d.mn); dyStat(d, "quota", q.n > 0 ? (d.quotaGot || 0) + "/" + q.n : ""); } }
-  // every use of it (droneCount "uses", 11f-drone-shift.js): ?drone use, a service, the bench, a glory stall
+  const quotaWords = (d) => { const q = dqOf(d.mn, d.type); return (d.quotaGot || 0) + " of " + q.n; };
+  function quotaShow(d){ if (quotaKind(d)){ const q = dqOf(d.mn, d.type); dyStat(d, "quota", q.n > 0 ? (d.quotaGot || 0) + "/" + q.n : ""); } }
+  // a breedin' drone that breeds somebody (doCum, 08-production.js): a cover, the same as bein' bred
+  function quotaCover(stud){ const d = dyDrone(stud); if (d && d.type === "breeding") quotaUse(stud); }
+  // every use of it (droneCount "uses", 11f-drone-shift.js): ?drone use, a service, the bench, a glory stall, the farm's own
   function quotaUse(mn){
-    const d = dyDrone(mn); if (!d || d.type !== "sex") return;
-    d.quotaGot = (d.quotaGot || 0) + 1;
-    const q = dqOf(mn);
+    const d = dyDrone(mn); if (!quotaKind(d)) return;
+    d.quotaGot = (d.quotaGot || 0) + 1; d.lastUseAt = Date.now();
+    const q = dqOf(mn, d.type);
     quotaShow(d);
     if (q.n > 0 && d.quotaGot === q.n){
       later(() => { if (dyDrone(mn) === d) dpSay(d, "quota.met", { k: String(q.n) }); }, 7000);
-      if (q.by && q.by !== mn && charFor(q.by)) tell(q.by, "🤖 " + droneLabel(d) + " has made its quota: " + q.n + " use" + (q.n === 1 ? "" : "s") + " this shift.");
+      if (q.by && q.by !== mn && charFor(q.by)) tell(q.by, "🤖 " + droneLabel(d) + " has made its quota: " + q.n + " " + qWord(d, q.n) + " this shift.");
     }
     // (its protocols at work: it thanks them, and cleans up after, without bein' told)
     if (dyHabit(mn, "sex", "thanks") && Math.random() < 0.6) later(() => { if (dyDrone(mn) === d) dpSay(d, "use.thanks"); }, 9000);
@@ -79,8 +89,8 @@
   }
   // clocked off short (droneGone): owed strokes for it, if its corrections are on
   function quotaClose(d){
-    if (d.type !== "sex") return;
-    const q = dqOf(d.mn), got = d.quotaGot || 0, r = rec(d.mn); if (!r || !(q.n > 0)) return;
+    if (!quotaKind(d)) return;
+    const q = dqOf(d.mn, d.type), got = d.quotaGot || 0, r = rec(d.mn); if (!r || !(q.n > 0)) return;
     r.drone = r.drone || { ms: 0, shifts: 0 };
     if (got >= q.n){ r.drone.quotaMet = (r.drone.quotaMet || 0) + 1; return; }
     r.drone.quotaShort = (r.drone.quotaShort || 0) + 1;
@@ -105,13 +115,13 @@
     const numAt = nums.length >= 2 ? nums[nums.length - 1] : nums.length === 1 && !/^0\d$/.test(a[nums[0]]) ? nums[0] : -1;
     const val = numAt >= 0 ? a[numAt] : null, who = a.filter((w, i) => i !== numAt).join(" ");
     const t = who ? dyWho(who) : sender;
-    if (!t) return R("🤖 Who's that, sugar? ?drone quota <unit or name> <uses> sets a sex drone's quota.");
+    if (!t) return R("🤖 Who's that, sugar? ?drone quota <unit or name> <number> sets a drone's quota (uses for a sex drone or a nugget, covers for a breedin' drone).");
     const d = dyDrone(t), q = dqOf(t), r = rec(t);
     if (val == null){
-      if (d && d.type === "sex") return R("🤖 " + droneLabel(d) + "'s quota this shift: " + quotaWords(d) + (q.by ? " (set by " + plainName(q.by) + ")" : " (the farm's three)") + ".");
-      const sx = [...dronesNow().values()].filter(x => x.type === "sex" && charFor(x.mn));
-      if (!who && sx.length) return R("🤖 The sex drones' quotas: " + sx.map(x => droneLabel(x) + " " + quotaWords(x)).join(", ") + ". ?drone quota <unit> <uses> sets one.");
-      return R("🤖 " + (t === sender ? "You've" : plainName(t) + " has") + " a quota of " + q.n + " use" + (q.n === 1 ? "" : "s") + " a shift as a sex drone" + (q.by ? " (set by " + plainName(q.by) + ")" : "") + ".");
+      if (quotaKind(d)) return R("🤖 " + droneLabel(d) + "'s quota this shift: " + quotaWords(d) + " " + qWord(d, 2) + (q.by ? " (set by " + plainName(q.by) + ")" : " (the farm's own)") + ".");
+      const sx = [...dronesNow().values()].filter(x => quotaKind(x) && charFor(x.mn));
+      if (!who && sx.length) return R("🤖 The drones' quotas: " + sx.map(x => droneLabel(x) + " " + quotaWords(x) + " " + qWord(x, 2)).join(", ") + ". ?drone quota <unit> <number> sets one.");
+      return R("🤖 " + (t === sender ? "You've" : plainName(t) + " has") + " a quota of " + q.n + " a shift as a drone (uses, or covers on a breedin' shift)" + (q.by ? " (set by " + plainName(q.by) + ")" : "") + ".");
     }
     if (!r) return R("🤖 They're not on the farm's books, sugar.");
     const n = /^(off|none)$/i.test(val) ? 0 : Math.max(0, Math.min(DY.QUOTA_MAX, parseInt(val, 10) || 0));
@@ -119,18 +129,22 @@
     if (!keyholder){
       if (t !== sender) return R("🤖 Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can set that drone's quota.");
       if (q.by && q.by !== sender && n < q.n) return R("🤖 " + plainName(q.by) + " set your quota at " + q.n + ", sugar. You can raise it, never lower it.");
-      if (!q.by && n < DY.QUOTA_DEF) return R("🤖 The farm's quota is " + DY.QUOTA_DEF + ", sugar. You can raise yours, not lower it. A keyholder can.");
+      if (!q.by && n < q.n) return R("🤖 The farm's quota is " + q.n + ", sugar. You can raise yours, not lower it. A keyholder can.");
     }
     r.droneQuota = { n, by: sender, at: Date.now() }; saveLedger();
-    if (d){ quotaShow(d); if (d.type === "sex") dpSay(d, "quota.set", { k: String(n) }, 1500); }
-    if (t !== sender && charFor(t)) tell(t, "🤖 " + plainName(sender) + " set your quota as a sex drone: " + (n ? n + " use" + (n === 1 ? "" : "s") + " a shift." : "none.") + " Short at clock-off, you owe for it.");
-    return R("🤖 " + (t === sender ? "Your" : plainName(t) + "'s") + " quota as a sex drone: " + (n ? n + " use" + (n === 1 ? "" : "s") + " a shift" : "none") + (d && d.type === "sex" ? " (" + quotaWords(d) + " so far)" : "") + ".");
+    if (d){ quotaShow(d); if (quotaKind(d)) dpSay(d, "quota.set", { k: String(n) }, 1500); }
+    // (said the way its own kind counts: a sex drone's uses, a breedin' drone's covers; off shift, both)
+    const asKind = quotaKind(d) ? (d.type === "breeding" ? "a breedin' drone" : d.type === "nugget" ? "a nugget" : "a sex drone") : "a drone";
+    const per = (x) => x ? x + " " + (quotaKind(d) ? qWord(d, x) : "uses, or covers on a breedin' shift,") + " a shift" : "none";
+    if (t !== sender && charFor(t)) tell(t, "🤖 " + plainName(sender) + " set your quota as " + asKind + ": " + per(n) + ". Short at clock-off, you owe for it.");
+    return R("🤖 " + (t === sender ? "Your" : plainName(t) + "'s") + " quota as " + asKind + ": " + per(n) + (quotaKind(d) ? " (" + quotaWords(d) + " so far)" : "") + ".");
   }
 
   // ── THE BENCH, A STALL SHIFT ──
   function benchStart(d, now){
     const r = rec(d.mn);
-    if (!r || !r.benchOn || benchedNow(d.mn) || now < (d.benchNext || 0) || !d.idle0 || now - d.idle0 < DY.BENCH_IDLE_MS) return false;
+    // (behind its quota: over the bench after two minutes idle, not six, Dec 25)
+    if (!r || !r.benchOn || benchedNow(d.mn) || now < (d.benchNext || 0) || !d.idle0 || now - d.idle0 < (quotaBehind(d, now) ? DY.BENCH_IDLE_BEHIND_MS : DY.BENCH_IDLE_MS)) return false;
     if (benchWhyNot(d.mn)) return false;
     const spot = benchIn(d.mn, DY.BENCH_MIN, CFG.BOT_MEMBER, "a sex drone between users"); if (!spot) return false;
     d.job = { kind: "bench", at: now, free: true, spot };
@@ -141,7 +155,7 @@
   function benchStep(d, j, now){
     if (benchedNow(d.mn) && now - j.at < (DY.BENCH_MIN + 2) * 60000) return;
     if (benchedNow(d.mn)) unbench(d.mn, "safe");
-    d.benchNext = now + DY.BENCH_GAP_MS; d.idle0 = 0;
+    d.benchNext = now + (quotaBehind(d, now) ? DY.BENCH_GAP_BEHIND_MS : DY.BENCH_GAP_MS); d.idle0 = 0;
     dpSay(d, "bench.off", { k: quotaWords(d) });
     droneEndJob(d, true);
   }
@@ -156,7 +170,7 @@
     const opted = (addonData("glory-stalls").optIn || {})[d.mn]; if (!opted) return false;
     const id = gloryIds().find(gloryFree); if (!id) return false;
     const pt = spotFor("glory-" + id);
-    d.stallNext = now + DY.STALL_GAP_MS;
+    d.stallNext = now + (quotaBehind(d, now) ? DY.STALL_GAP_BEHIND_MS : DY.STALL_GAP_MS);   // (behind its quota: back to the stalls sooner)
     d.job = { kind: "stall", id, pt: { X: pt.X, Y: pt.Y }, step: "walk", at: now, leg: now, until: 0 };
     droneBusy(d.mn, true); dpSay(d, "stall.go", { k: quotaWords(d) });
     lead(d.mn, pt, false, "to a glory stall");
@@ -235,7 +249,7 @@
     if (now < (d.handleAt || 0)) return null;
     d.handleAt = now + DY.HANDLE_GAP_MS;
     const stock = roomFolk().filter(t => { if (!workFree(t, d) || seenLately("breed", t) || !droneLet(t, "breed")) return false;
-      const r = rec(t), p = r && prodOf(t); return !!(p && r.breedable && !limitBlocks(t) && hasVulva(t) && inHeat(p) && !holeBlocked(t, "vulva")); });
+      const r = rec(t), p = r && prodOf(t); return !!(p && r.breedable && !limitBlocks(t) && hasVulva(t) && inHeat(p) && !holeBlocked(t, "vulva") && !carriedFull(t)); });   // (not one already carryin', Dec 25)
     if (!stock.length) return null;
     const studs = roomFolk().filter(s => { if (!workFree(s, d) || !droneLet(s, "stud") || !hasCompanion(s) || quietNow(s) || holeBlocked(s, "penis")) return false;
       const p = rec(s) && prodOf(s); return !!(p && makesSemen(s) && p.semen >= 1 && !(p.deniedUntil > now)); });
@@ -524,7 +538,9 @@
   // every 5 s for each drone on shift, job or no job (droneTick, 11b-drones.js)
   function dairyTick(d, now){
     if (d.job) d.idle0 = 0; else if (!d.idle0) d.idle0 = now;
-    if (d.type === "sex"){ if (!d.quotaShown){ d.quotaShown = 1; quotaShow(d); } return; }
+    if (quotaKind(d) && !d.quotaShown){ d.quotaShown = 1; quotaShow(d); }
+    try { farmCallTick(d, now); } catch(e){ warn("drone farm call:", e); }   // the farm's own, for a drone behind its quota (11p-drone-visits.js)
+    if (d.type === "sex") return;
     if (d.type === "breeding"){ heatCallTick(d, now); checkupTick(d, now); return; }
     if (d.type === "milking"){ pumpLateTick(d, now); return; }
     if (d.type === "nugget") visitTick(d);
@@ -559,11 +575,12 @@
   function dairySafe(mn){
     const d = dyDrone(mn);
     if (d && d.job && DAIRY_KINDS.has(d.job.kind)) droneEndJob(d, true);
+    try { farmCallSafe(mn); } catch(e){ warn("farm call safe:", e); }   // the farm's own visitor goes (11p-drone-visits.js)
     for (const x of dronesNow().values()) if (x.job && x.job.kind === "handle" && (x.job.s === mn || x.job.t === mn)){ dpSay(x, "handle.lost", { t: plainName(x.job.s), c: plainName(x.job.t) }); markSeen("breed", x.job.t); droneEndJob(x, true); }
   }
   const DAIRY_WORDS = { bench: () => "on the use bench", stall: () => "a glory stall shift", handle: (j) => "leadin' " + plainName(j.s) + " to " + plainName(j.t), pumphour: () => "on the pump at the stanchion",
     milked: (j) => "bein' milked by " + (dyDrone(j.by) ? droneUnitName(dyDrone(j.by).unit) : "a milkin' drone"), bottles: () => "carryin' milk bottles to the shelf" };
   const dairyWords = (j) => (j && DAIRY_WORDS[j.kind] ? DAIRY_WORDS[j.kind](j) : "");
-  if (W.__FARMHAND_TEST__) Object.assign(W, { __ddairy: { DY, DAIRY_KINDS, dqOf, quotaBehind, quotaUse, quotaClose, quotaCmd, benchStart, stallStart, heatAlong, heatCallTick, heatCalled, checkupTick, checkupCmd,
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __ddairy: { DY, DAIRY_KINDS, dqOf, quotaBehind, quotaUse, quotaClose, quotaCmd, quotaCover, quotaKind, benchStart, stallStart, heatAlong, heatCallTick, heatCalled, checkupTick, checkupCmd,
     handlePick, handleStart, pumpDue, pumpStart, pumpLateTick, dyBottle, shelfList, yieldWeek, shelfCmd, yieldCmd, dairyChainJobs, bottlesPick, bottlesStart, nuggetOpen, visitTick, tapCmd, placardCmd, hoursCmd,
     placardBits, dairyTick, dairyUrgent, dairyStart, dairySafe, dairyWords, tally: (mn) => tally(mn) } });

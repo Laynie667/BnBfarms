@@ -75,7 +75,7 @@
   };
   function strainGear(mn){
     const r = rec(mn), g = r.parasite, P = parasiteParts(g), k = strainKey(g), S = STRAINS[k], D = STRAIN_GEAR[k], b = bodyOf(mn), out = [];
-    const base = { always: true, color: STRAIN_COLOR[k], until: g.until }, add = (slot, name, desc, items) => out.push(Object.assign({ slot, name, desc: (S.name+" strain. "+desc).slice(0, 180) }, items ? { items } : {}, base));
+    const base = { always: true, color: STRAIN_COLOR[k], until: g.until }, add = (slot, name, desc, items) => out.push(Object.assign({ slot, name, desc: (S.name+" strain. "+desc).slice(0, CFG.GEAR_DESC_MAX) }, items ? { items } : {}, base));
     if (P.lips) add("lips", "Parasite Lips", D.lips);
     if (P.suckers) add("chestbra", "Parasite Suckers", b.tits ? D.suckers : b.g === "male" && D.suckersMale ? D.suckersMale : D.suckersFlat, ["ForbiddenChastityBra"]);   // (Oct 26: the Forbidden Chastity Bra, not milking cups)
     if (P.root) add("belt", g.form === "belt" ? "Parasite Belt" : "Parasite Root", b.vulva ? D.root : D.rootCock);
@@ -183,7 +183,7 @@
     urge_nest: [
       "A picture swims up behind your eyes: warm straw, a hollow in it shaped just for you, the smell of eggs. It wants you in the nest.",
       "Your belly feels heavy and your thighs keep pressing together. It wants to be somewhere soft and hidden. The nest. Now.",
-      "It's restless, turning over and over in you like a hen circling her box. Go to the nest, it's saying. Sit. Spread. Wait.",
+      "It's restless, turning over and over in you like a broody hen circling the nest box. Go to the nest, it's saying. Sit. Spread. Wait.",
       "You keep looking toward the nest without meaning to. Whatever's in you has decided that's where you belong for a while."],
     urge_milked: [
       "{t}Your tits throb, tight and hot, and the suckers on them pull at nothin'. It wants you emptied properly, on a machine or under somebody's hands.",

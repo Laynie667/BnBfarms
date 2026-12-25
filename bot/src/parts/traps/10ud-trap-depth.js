@@ -61,7 +61,7 @@
       "It drips off %n's chin in slow strings and lands on their chest, and nobody wipes it.",
       "{t}It pools between %n's tits and slowly overflows, a sticky trickle running down over their belly.",
       "{c}It runs down %n's cock and drips off the end, and somebody laughs at the sight of it.",
-      "{v}It finds its way between %n's legs, warm and slick, and keeps on finding it.",
+      "{v}It creeps down between %n's legs and into every fold of their pussy, warm and slick, and won't stop creepin'.",
       "%n tries to blink it out of their eyes and only smears it further. They give up and let it be.",
       "It's drying tacky in places now and still wet in others, and every move peels and sticks.",
       "%n can taste it on their lips no matter how they lick them, and they keep licking them anyway.",
@@ -78,8 +78,10 @@
       "%n can hear it: the rhythmic wheeze of the pump and the drip into the can, and their breathing falls into time with it.",
       "The milk can fills a finger's width at a time. Somebody taps it, nods, and leaves them to it.",
       "%n's whole body has gone slack and warm, the way a good milker makes a cow go, eyes half closed.",
-      "There's a hand on %n's flank, slow circles, like calming a heifer at her first milking.",
+      "There's a hand on %n's flank, slow circles, like settling a young cow at its first milking.",
       "Drained, and still it pulls, gentle now, coaxing out drops %n didn't know they had.",
+      "Somebody leans in to read the line on the side of the can, and whistles low, impressed.",
+      "{t}Warm milk beads where the cups meet %n's skin and runs down their ribs in slow, tickling drops.",
     ],
     tease: [
       "It stops just short, every time. %n's hips chase it and catch nothing.",
@@ -102,7 +104,9 @@
       "Somebody takes bets on how long %n will last. The odds are not in %n's favour.",
       "Passers-by slow down, look, and stop. Nobody moves on.",
       "%n catches someone's eye in the crowd. They wink. %n goes red to the collarbones.",
-      "A farmer leans on the fence with his arms folded, like he's watching the weather, and doesn't look away once.",
+      "A farmer leans on the fence with their arms folded, like they're watching the weather, and doesn't look away once.",
+      "Somebody at the back climbs up on an upturned bucket to see better, and gets told to get down, they're blocking the view.",
+      "%n hears a coin change hands somewhere in the crowd, and a voice saying told you so.",
     ],
   };
   // WHO'S THERE (Nov 20, Laynie: "some beats seem unconnected"). These lines are woven into every kind of trap, and some
@@ -130,7 +134,10 @@
     "{c}%n's cock bobs and twitches every time they shake with it, hard from nothin' but not bein' able to stop.",
     "{t}%n's tits jiggle with every helpless giggle, and the jiggle tickles, and round it goes again.",
     "Tears run down %n's face and they're gaspin' between squeals, flushed pink from forehead to belly.",
-    "%n tries to hold still. Holdin' still tickles worse. They break, squealin', and thrash in the straw with their legs kickin'."];
+    "%n tries to hold still. Holdin' still tickles worse. They break, squealin', and thrash in the straw with their legs kickin'.",
+    "%n snorts, mortified, and the snort sets them off again, and now they're laughin' at their own laugh.",
+    "{v}Every helpless giggle squeezes %n's pussy tight, and they're drippin' down their thighs from laughin' alone.",
+    "%n's belly aches from it and their cheeks ache from it, and the moans keep sneakin' in between the giggles."];
   // the trap and them, nobody else: for when the lines that need somebody are left out
   const DEPTH_ALONE = {
     breed: [
@@ -151,20 +158,33 @@
       "{v}Held open like this, %n can feel the air on their pussy, cool on all that wet, and it makes them clench on nothin'.",
       "{c}%n's cock bobs out in front of them, hard and drippin', and there's no hidin' it and no touchin' it.",
       "%n's arms burn and their legs shake, and the ache of bein' held turns warm and sticky the longer it goes on.",
-      "They squirm, and it's no use, and squirmin' rubs their thighs together, and that's worse."],
+      "They squirm, and it's no use, and squirmin' rubs their thighs together, and that's worse.",
+      "%n's fingers open and close on nothin'. There's nothin' in reach to grip and nothin' to push against, and that's the whole point.",
+      "Sweat runs down %n's back and pools where they're bent, and they can't so much as shrug it away.",
+      "{t}Held as they are, %n's tits hang heavy and sway every time they shiver, and they can't cover them or still them.",
+      "The quiet gets loud. %n can hear their own heart, their own breath, the creak of what's got them, and nothin' else at all."],
     mess: [
       "It's in %n's hair, behind their ears, between their toes, and pooled hot in the crease of their thighs.",
       "Every time %n moves it squelches, and every squelch makes them blush harder.",
       "{t}It runs off %n's nipples in fat slow drops, and they can feel every one let go.",
       "%n licks their lips without thinkin' and gets a mouthful, and then, after a second, licks them again.",
       "{v}It's found its way between %n's lips, warm in there, and they can't tell any more what's the mess and what's them.",
-      "%n is slick from chin to knees, and the shine on them catches the light every time they breathe."],
+      "%n is slick from chin to knees, and the shine on them catches the light every time they breathe.",
+      "It's run down into %n's ears, and everything sounds muffled and wet now, their own breathin' loudest of all.",
+      "{c}It's dripped down over %n's cock and balls and hangs off them in long sticky strings.",
+      "%n blinks through lashes gummed together with it, and gives up on seein' clearly at all.",
+      "It's tacky where it's started to dry and slick where it hasn't, and %n's skin crawls and tingles with both."],
     milk: [
       "The pull doesn't stop. Draw, squeeze, let go, draw, and %n's whole body has learned to rock with it.",
       "{t}Their nipples are drawn long and dark in the cups, swollen fat, and every pull sends a hot thread straight down between %n's legs.",
       "{c}Every pull on their chest makes %n's cock jump, and it's drippin' as steady as the cups are.",
       "The milk comes in spurts now, hard enough to rattle the glass, and %n moans with every one like it's bein' pulled out of their cunt.",
-      "%n's leakin' somewhere else too, and the mat under them is soaked through."],
+      "%n's leakin' somewhere else too, and the mat under them is soaked through.",
+      "{t}%n's udders have gone soft and loose with emptyin', and still the cups pull, slow and patient, coaxin' out more.",
+      "The glass fills in white pulses %n can see if they look down, and they can't stop lookin'.",
+      "{nt}%n's flat chest is drawn up into the cups in two sore, swollen peaks, and every pull makes them gasp.",
+      "%n's head lolls. Bein' milked this long has made them dozy and warm and stupid with it, and the machine doesn't care.",
+      "{v}%n squeezes their thighs together against the ache the cups keep pullin' down into their pussy, and it doesn't help one bit."],
     tease: [
       "It comes and goes. Every time %n gets close it eases off, and every time they slump it starts again.",
       "{v}%n's clit's swollen fat and stickin' out, and the air movin' over it is nearly enough, and nowhere near.",
@@ -172,7 +192,10 @@
       "%n rocks their hips at the empty air like somethin' might be there to meet them. Nothin' is.",
       "Every inch of %n's skin is listenin' now. A draught across their nipples nearly finishes them.",
       "%n's thighs are soaked and their breath's all whimpers, and nothin's so much as touched them where they want it.",
-      "They beg out loud, to nobody, real words, and hearin' their own voice beggin' makes them wetter."],
+      "They beg out loud, to nobody, real words, and hearin' their own voice beggin' makes them wetter.",
+      "A draught slides between %n's thighs, cool on all that wet, and they shudder like it was a tongue.",
+      "%n's nipples are stiff and achin' with nothin' to rub them on, and they arch toward the empty air anyway.",
+      "Every time it stops, %n holds still and waits, and waits, and the not-knowin' is worse than anythin' it could do."],
   };
   // two or three more beats, from what kind of trap it is, woven into the middle of its own story
   // (cast: who's there, trapCast. fams: a variant's own kinds of scene, the giggle gas or an ink spray, in place of the trap's)

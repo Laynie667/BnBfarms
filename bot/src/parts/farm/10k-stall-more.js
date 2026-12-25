@@ -5,43 +5,43 @@
   const STALL_MORE = {
     milk: {
       open: [
-        "A farmhand's gloved hands guide the cups onto %n's breasts one at a time, and the suction takes each with a soft gasp of air.",
+        "{t}A farmhand's gloved hands guide the cups onto %n's breasts one at a time, and the suction takes each with a soft gasp of air.",
         "The cups are warm from the last cow. They seal over %n's nipples and start to pull before %n has quite settled.",
         "%n leans into the padded frame and the cups find them on their own, latching with a wet, eager hiss.",
         "The liners have been oiled. They slide over %n's nipples slick and snug, and the vacuum takes hold.",
-        "A soft chime from the pump, and the cups close on %n's breasts like a promise.",
+        "{t}A soft chime from the pump, and the cups close on %n's breasts like a promise.",
         "%n feels the cups' rims press warm into their skin, then the long, slow first pull draws their nipples inside."
       ],
       start: [
-        "The first few pulls are short and teasing, waking %n's breasts up to what's coming.",
+        "{t}The first few pulls are short and teasing, waking %n's breasts up to what's coming.",
         "%n's nipples tingle and harden in the cups, and a slow warmth gathers behind them.",
         "A single bead of milk shows in the line, then another, then the stall has its stream.",
         "%n holds their breath, waiting for the let-down. When it comes, it comes all at once.",
         "The pump's hum drops to a lower note as the milk starts flowing, as if it's pleased.",
-        "%n feels the ache in their breasts turn into a pull, and the pull turn into relief.",
+        "{t}%n feels the ache in their breasts turn into a pull, and the pull turn into relief.",
         "Warm milk wets the inside of the cups, and every pull after that is slicker and deeper.",
         "The first spurt hits the bucket with a bright little ring, and %n blushes at the sound."
       ],
       rhythm: [
-        "The cups pull in long, rolling waves, and %n's breasts sway gently with each one.",
+        "{t}The cups pull in long, rolling waves, and %n's breasts sway gently with each one.",
         "Milk sprays in fine jets inside the cups before it's drawn away down the lines.",
         "%n's mind drifts. There's only the pull, the release, and the warm, heavy feeling of giving.",
         "The bucket hums with a deep, liquid note as it fills.",
         "%n's nipples are long and slick, pulsing inside the liners with every draw.",
-        "Each time the cups ease off, %n's breasts tingle in the sudden quiet, waiting for the next pull.",
+        "{t}Each time the cups ease off, %n's breasts tingle in the sudden quiet, waiting for the next pull.",
         "The stall's rhythm and %n's heartbeat have fallen in step.",
         "%n licks their lips. The air is thick with the smell of warm milk.",
         "A drop runs from the seal down %n's belly, warm and slow.",
         "The lines sway softly where they hang, heavy with milk.",
-        "%n arches a little, pushing their breasts deeper into the cups.",
+        "{t}%n arches a little, pushing their breasts deeper into the cups.",
         "The suction holds a moment longer than usual, and %n's breath catches.",
         "Pull. %n sighs. Release. %n breathes. Pull.",
-        "%n's breasts are flushed and warm, the skin around the cups glowing pink.",
+        "{t}%n's breasts are flushed and warm, the skin around the cups glowing pink.",
         "The pump ticks over, unhurried, drawing stream after stream out of %n.",
         "There's a soft gurgle in the lines as the milk comes faster.",
         "%n's thoughts have gone quiet and milky. It's easier this way.",
         "Every pull rolls through %n's whole chest, slow and deep.",
-        "%n can feel their breasts getting lighter, a little at a time.",
+        "{t}%n can feel their breasts getting lighter, a little at a time.",
         "The cups give a quick double pull, and %n squeaks."
       ],
       build: [
@@ -52,7 +52,7 @@
         "The stall's grip feels deeper than ever, like it's reaching for milk %n didn't know they had.",
         "%n whimpers as the cups give a long, unrelenting draw.",
         "The bucket sloshes as %n shifts. It's heavier than they expected.",
-        "%n's breasts ache sweetly, the fullness giving way to a raw, wonderful tenderness.",
+        "{t}%n's breasts ache sweetly, the fullness giving way to a raw, wonderful tenderness.",
         "Sweat runs down %n's spine. The stall doesn't slow.",
         "%n's moans are coming in time with the pump now, and they've stopped trying to hide them.",
         "The cups pulse in quick flutters, and %n's breath goes ragged.",
@@ -60,7 +60,7 @@
       ],
       heavy: [
         "The bucket's near full. The stall works on regardless.",
-        "%n's breasts are soft and spent, nipples pulled long and sore.",
+        "{t}%n's breasts are soft and spent, nipples pulled long and sore.",
         "Each pull now draws only a thin spurt, and the machine has to be patient for it.",
         "%n's head lolls. They're floating somewhere warm and milky and far away.",
         "The cups tug and wait, tug and wait, coaxing out the last of it.",
@@ -74,10 +74,10 @@
         "The stall gives one long, slow strip from base to tip, and holds.",
         "The lines empty with a last gurgle into the bucket.",
         "%n sighs, long and contented, as the pull fades away.",
-        "The cups loosen their seal a fraction, then another, letting %n's breasts settle."
+        "{t}The cups loosen their seal a fraction, then another, letting %n's breasts settle."
       ],
       finish: [
-        "The cups release with a soft sigh of air. %n's breasts are tender and light, and the bucket holds %ml.",
+        "{t}The cups release with a soft sigh of air. %n's breasts are tender and light, and the bucket holds %ml.",
         "Done. A farmhand wipes %n down with a warm cloth, and carries off %ml of fresh milk.",
         "The stall swings its cups back on their hooks. %ml in the pail, and %n can barely stand.",
         "%n's nipples are pink and pouting as the cups come away. %ml milked, and a quarter left to grow back.",
@@ -162,11 +162,11 @@
     },
     both: [
       "%n doesn't know whether to push their chest into the cups or their hips into the sleeve, so they do both.",
-      "The stall alternates: a pull at the breasts, a stroke on the cock, a pull, a stroke, and %n melts.",
+      "{t}The stall alternates: a pull at the breasts, a stroke on the cock, a pull, a stroke, and %n melts.",
       "Milk and precum run side by side down the two lines.",
       "%n's nipples and cock throb in the same rhythm. The machine has synchronized them.",
       "%n gives %s as both the cups and the sleeve squeeze at once.",
-      "Every time %n's cock jerks in the sleeve, their breasts spurt harder into the cups.",
+      "{t}Every time %n's cock jerks in the sleeve, their breasts spurt harder into the cups.",
       "The bucket and the jar fill together, and %n is wrung out from both ends.",
       "%n's body doesn't know which pleasure to answer first."
     ],
@@ -206,14 +206,14 @@
     ]
   };
   const STALL_MORE_TRAITS = {
-    udderSmall: ["The cups are fitted with the smallest liners, and they hug %n's little breasts tight.",
-                 "Every drop counts from breasts as small as %n's, and the stall is patient with them."],
-    udderMid: ["%n's %cup-cup breasts fill the cups snugly, warm and heavy with milk.",
-               "The cups lift %n's breasts a little with each pull, then let them bounce gently back."],
-    udderBig: ["%n's %size breasts strain against the cups, milk spraying the moment the seal takes.",
-               "The stall's frame creaks a little under the weight of %n's breasts."],
-    udderHyper: ["%n's breasts are so vast that two farmhands had to help settle them into the stall's support.",
-                 "Milk roars down the lines from %n's %size breasts. The stall had to be fitted with a second bucket."],
+    udderSmall: ["{t}The cups are fitted with the smallest liners, and they hug %n's little breasts tight.",
+                 "{t}Every drop counts from breasts as small as %n's, and the stall is patient with them."],
+    udderMid: ["{t}%n's %cup-cup breasts fill the cups snugly, warm and heavy with milk.",
+               "{t}The cups lift %n's breasts a little with each pull, then let them bounce gently back."],
+    udderBig: ["{t}%n's %size breasts strain against the cups, milk spraying the moment the seal takes.",
+               "{t}The stall's frame creaks a little under the weight of %n's breasts."],
+    udderHyper: ["{t}%n's breasts are so vast that two farmhands had to help settle them into the stall's support.",
+                 "{t}Milk roars down the lines from %n's %size breasts. The stall had to be fitted with a second bucket."],
     preg: ["The milk is thicker while %n's carrying, and the stall pulls it slow so as not to waste a drop.",
            "%n's belly sways with every pull, heavy with what's growing inside."],
     fresh: ["Freshly delivered and full to bursting, %n gives milk with hardly any coaxing at all."],

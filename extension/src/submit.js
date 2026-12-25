@@ -11,6 +11,7 @@
    the description) is never sent as theirs.
 */
 import { captureOutfit } from "./outfits.js";
+import { plainDesc } from "../../shared/craftdesc.js";
 const W = window;
 const FARM_TAG = "BnB Farm gear.";
 // where a restraint sits → the farm's gear slot for it (marks.js GEAR_SLOTS); clothes don't go in a wild kit
@@ -31,12 +32,12 @@ function settingOf(asset, record) {
   } catch (e) { /* as it comes */ }
   return out;
 }
-const farmGear = (craft) => !!(craft && String(craft.Description || "").startsWith(FARM_TAG));
+const farmGear = (craft) => !!(craft && plainDesc(craft.Description).startsWith(FARM_TAG));
 // one worn restraint → a wild kit piece (or null)
 export function pieceOf(it) {
   const g = it && it.Asset && it.Asset.Group && it.Asset.Group.Name, slot = GROUP_SLOT[g];
   if (!slot || farmGear(it.Craft)) return null;
-  const p = { slot, label: clip((it.Craft && it.Craft.Name) || it.Asset.Description || it.Asset.Name, 28), items: [it.Asset.Name], desc: clip(it.Craft && it.Craft.Description, 160) };
+  const p = { slot, label: clip((it.Craft && it.Craft.Name) || it.Asset.Description || it.Asset.Name, 28), items: [it.Asset.Name], desc: clip(it.Craft && plainDesc(it.Craft.Description), 380) };
   const col = hexOf(it.Color); if (col) p.color = col;
   return Object.assign(p, settingOf(it.Asset, it.Property && it.Property.TypeRecord));
 }

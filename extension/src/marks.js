@@ -9,6 +9,7 @@
 */
 import { commitLook } from "./look.js";
 import { LS, onAccount } from "./acct.js";   // each account its own (Nov 24)
+import { packDesc, plainDesc, gearEffects } from "../../shared/craftdesc.js";   // the game's long descriptions, and effects (Dec 25)
 const KEY = "fhc-marks";            // { splatGroup, writeGroup }: where the farm put things, so ?wash only takes those
 const STRIP_KEY = "fhc-strip-backup";
 const SPLAT_GROUPS = ["Mask", "FaceMarkings", "BodyMarkings"];     // Splatters fits any of these; the first free one is used
@@ -303,7 +304,7 @@ function gearAsset(group, slot, prefer, only) {
 const NAMES_KEY = "fhc-gear-names";
 const knownNames = () => { try { return FARM_NAMES.concat(JSON.parse(LS.getItem(NAMES_KEY)) || []); } catch (e) { return FARM_NAMES; } };
 const learnName = (n) => { try { const have = JSON.parse(LS.getItem(NAMES_KEY)) || []; if (!FARM_NAMES.includes(n) && !have.includes(n)) LS.setItem(NAMES_KEY, JSON.stringify(have.concat(n).slice(-80))); } catch (e) { /* fine */ } };
-const isFarmGear = (b) => { const c = b.Craft, d = c ? String(c.Description || "") : ""; return !!(c && (d.includes(FARM_TAG) || d.includes(OLD_TAG) || (knownNames().includes(c.Name) && (!c.MemberNumber || c.MemberNumber === P().MemberNumber)))); };
+const isFarmGear = (b) => { const c = b.Craft, d = c ? plainDesc(c.Description) : ""; return !!(c && (d.includes(FARM_TAG) || d.includes(OLD_TAG) || (knownNames().includes(c.Name) && (!c.MemberNumber || c.MemberNumber === P().MemberNumber)))); };
 // what we put where, kept on this computer too: if the game ever hands an item back without its crafted name,
 // we still know it's ours and can take it off again
 const GEAR_KEY = "fhc-gear";
@@ -399,9 +400,12 @@ export function syncFarmGear(list, allow, opts) {
     if (!item) item = gearAsset(group, slot, g.items, !!g.only);
     if (!item) { if (was) next.push(was); continue; }   // (nothing to put there after all: theirs stays)
     const color = (typeof g.color === "string" && /^#[0-9a-fA-F]{6}$/.test(g.color) ? g.color : null) || slot.color || "Default";
+    // (Dec 25: the game's long descriptions, up to 398 letters, and the effects the piece earns from what it is)
+    let fx = { Property: "Normal", Effects: {} };
+    try { fx = gearEffects(typeof window.AssetGet === "function" ? window.AssetGet(P().AssetFamily, group, item) : null, g.prop); } catch (e) { /* plain */ }
     const it = { Group: group, Name: item, Difficulty: 20, Property: {},
-      Craft: { Item: item, Name: String(g.name).slice(0, 30), Description: (FARM_TAG + " " + String(g.desc || "").slice(0, 180)).trim(),
-        Property: "Normal", Color: Array.isArray(color) ? color.join(",") : color, Lock: "", Private: true, MemberNumber: P().MemberNumber, MemberName: P().Name, ItemProperty: {}, Type: null, TypeRecord: null } };
+      Craft: { Item: item, Name: String(g.name).slice(0, 30), Description: packDesc(FARM_TAG + " " + String(g.desc || "")),
+        Property: fx.Property, Effects: fx.Effects, Color: Array.isArray(color) ? color.join(",") : color, Lock: "", Private: true, MemberNumber: P().MemberNumber, MemberName: P().Name, ItemProperty: {}, Type: null, TypeRecord: null } };
     if (color !== "Default") it.Color = color;
     next.push(it); did.on.push(g.name); mem[g.name] = was ? { group, item, was: JSON.parse(JSON.stringify(was)) } : { group, item }; learnName(String(g.name).slice(0, 30));
     putAt.set(g.name, hist.concat(now));

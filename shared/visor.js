@@ -14,6 +14,7 @@
 
 import { parseDoes } from "./trance-script.js";
 import { DRONE_VISOR } from "./drone.js";
+import { plainDesc } from "./craftdesc.js";
 
 export const VISOR_RE = /farm visor:\s*#([a-z0-9]{6,12})/i;
 export const PUBLIC_BASE = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/public/visor/";
@@ -211,4 +212,4 @@ export function descLine(code, t) {
   const n = normTuning(t).need;
   return "farm visor: #" + code + (n ? " · " + n + " session" + (n === 1 ? "" : "s") : "");
 }
-export const codeIn = (desc) => { const m = VISOR_RE.exec(String(desc || "")); return m ? m[1].toLowerCase() : ""; };
+export const codeIn = (desc) => { const m = VISOR_RE.exec(plainDesc(desc)); return m ? m[1].toLowerCase() : ""; };

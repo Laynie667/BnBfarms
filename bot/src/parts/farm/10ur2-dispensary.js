@@ -211,7 +211,7 @@
     const r = rec(mn); if (!r) return null;
     const d = dyDrone(mn), q = dqOf(mn);
     return { milk: makesMilk(mn) ? { q: Math.round(quotaOf(mn)), got: Math.round(milkedOn(mn, dayKey())) } : null,
-             drone: { n: q.n, got: d && d.type === "sex" ? (d.quotaGot || 0) : -1 } };
+             drone: { n: q.n, got: d && quotaKind(d) ? (d.quotaGot || 0) : -1 } };
   }
   function milkFloor(mn){
     const r = rec(mn), s = r.quotaDeed ? r.quotaStaff : r.quota;
@@ -539,7 +539,15 @@
     if (onMap(mn)) emote(line, mn); else tell(mn, line);
     return "eggs";
   }
+  // the sire hears their seed took, when they weren't there to see it (Dec 25): a jar, a late catch, a Dispensary load,
+  // a nugget on display. Strangers' loads have no sire to tell.
+  function sireTold(mn, sire, caught, how){
+    if (!(sire > 0) || sire === mn || !rec(sire) || onMap(sire)) return;
+    if (caught !== "new" && caught !== "extra") return;
+    tell(sire, "🍼 Your seed took, sugar: " + plainName(mn) + " is carryin' your " + carryWord(mn) + " now" + (how ? ", from " + how : "") + (caught === "extra" ? ", alongside another sire's" : "") + ".");
+  }
   function seedCaught(mn, sire, caught, late){
+    try { sireTold(mn, sire, caught, late ? "seed left in them earlier" : ""); } catch(e){ warn("sire told:", e); }
     const s = sireName(sire), t = plainName(mn);
     let line = caught === "new" ? (late ? "🍼 Somethin' took: the seed " + s + " left in " + t + " earlier has caught. They're carryin' " + s + "'s " + carryWord(mn) + " now. " + dueWords(mn)
                                         : "🍼 It took! A soft, warm glow settles over " + t + ": they're carryin' " + s + "'s " + carryWord(mn) + " now. " + dueWords(mn))

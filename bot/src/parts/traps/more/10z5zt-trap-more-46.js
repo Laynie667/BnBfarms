@@ -48,18 +48,18 @@
       "The rubber dairymaid crooks a gloved finger at %n from across the yard, and %n finds their feet goin' to her without bein' asked.",
       "{t}The rubber dairymaid looks %n up and down, slow, lingers on their tits, and says \"oh, you'll milk lovely,\" and takes them by the wrist.",
       "%n's sent to the dairy with a message, and the rubber dairymaid reads it, folds it, tucks it into her apron and says \"you'll do instead.\""],
-    "She straps round black mitts over %n's hands first", [
+    "The dairymaid straps round black mitts over %n's", [
       "She rolls a pair of long black stockings up %n's legs, slow, smoothin' every inch with her gloved palms, and snaps the tops.",
       "She ties a little latex apron round %n's waist to match her own, and steps back, and says they look a proper pair.",
       "A rubber collar with a little bell goes round %n's throat, and she rings it with a fingertip, and smiles at the sound.",
       "{t}She pulls a black latex bodice down over %n's head and laces it at the back, tight, so their tits are pushed up high and round and shiny over the top.",
       "She buckles a short lead to %n's collar and wraps the end round her wrist, twice, and gives it a little tug to see that it works."],
-    "Then her hands.", [
+    "Then the hands. Gloved, slippery", [
       "She oils her gloves till they drip, and starts at %n's shoulders, and works down slow, and nothin' gets missed.",
       "Her slick rubber palms slide down %n's back and over their rump and squeeze, and the squeak makes them both shiver.",
       "She stands close behind %n, her latex pressed all along their back, and her gloved hands wander wherever she likes.",
       "{nt}She pinches %n's nipples between slick rubber fingertips and rolls them, slow, till they're stiff and red and %n's whimperin' into the muzzle."],
-    "She bends %n over the dairy table and keeps goin'", [
+    "The dairymaid bends %n over the dairy table and", [
       "She lays %n on the cool dairy table on their back and climbs up after them, all squeakin' black, and straddles their hips.",
       "She sits %n on her lap on the milkin' stool, their back to her chest, and works them with both slick hands while she whispers in their ear.",
       "She fetches a pail and sets it under %n, matter-of-fact, and says she's not finishin' till it's got somethin' in it.",

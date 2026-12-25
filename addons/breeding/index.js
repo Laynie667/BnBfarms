@@ -13,7 +13,8 @@
    • Midwives (midwife.js, Nov 10): staff and anybody trusted with it. ?checkup <who> feels how far along and how
      many; ?midwife <who> sees them through labour, hurries it along, turns a stuck one, and tends them after;
      ?induce <who> brings it on once they're nestin', if they say yes. An Expectin' card for staff and midwives.
-   • Stud bookings, no fee: only staff add them. ?book <stud> <who>, ?book, ?book done <#>.
+   • Stud bookings, no fee: only staff add them. ?book <stud> <who>, ?book, ?book done <#>. A booking drops off two weeks
+     unmet, or a day after the pair were brought together (Dec 25).
      When both are on the farm, they're both told it's time.
    • Breeding season: the third week of each month (the 15th to the 21st). Everyone who said ?season on
      (and is breedable and fertile) comes into heat for it; studs near someone in heat get rutty.
@@ -73,6 +74,10 @@ const KICKS = [
 const MIDWIFE = [
   "%by% kneels beside %name% in the straw, one hand on their belly and the other on their back, talking them through every push.",
   "%by% settles in as midwife, wiping %name%'s brow and guiding them through the next contraction.",
+  "%by% rolls up their sleeves and takes the spot at %name%'s hips, one warm hand steady on that tight belly. \"Easy now. I've got you.\"",
+  "%by% kneels in the straw beside %name% and pulls their head into a lap, stroking their hair and counting 'em through the next wave.",
+  "%by% claims the midwife's stool by %name% and doesn't budge: a hand to squeeze, a cool cloth, and a low, steady voice sayin' push.",
+  "%by% settles in close behind %name%, propping them up against their own chest so they can bear down proper. \"That's it. Nearly there.\"",
 ];
 const RUTTY = [
   "The scent of somebody in heat drifts over, and %name%'s cock twitches. They breathe it in deep.",
@@ -129,8 +134,12 @@ function tick() {
 }
 
 // ── stud bookings ──────────────────────────────────────────
+const BOOK_KEEP_MS = 14 * 86400000, BOOK_MET_MS = 24 * 3600000;
 function bookingsTick(here) {
-  const d = D(), set = new Set(here);
+  const d = D(), set = new Set(here), now = Date.now();
+  // (Dec 25) a booking doesn't sit on the list forever: two weeks unmet, or a day after the pair were brought together
+  const keep = d.bookings.filter((b) => now - (b.at || now) < BOOK_KEEP_MS && !(b.told && now - b.told > BOOK_MET_MS));
+  if (keep.length !== d.bookings.length) { d.bookings = keep; api.save(); }
   for (const b of d.bookings) {
     if (b.told || !set.has(b.stud) || !set.has(b.dam) || !api.onMap(b.stud) || !api.onMap(b.dam)) continue;
     b.told = Date.now();
@@ -307,6 +316,8 @@ function cmdBreedweek(c) {
   if (w === "book" || w === "top" || w === "board") return c.reply(bookText() + (isBreedWeek() ? "" : "\n(Breedin' season is the 15th to the 21st.)") + champText());
   if (w === "on" || w === "off") {
     if (w === "on") d.optIn[sender] = true; else delete d.optIn[sender];
+    // (Dec 25) out of the season: the heat it gave them ends with it (their own heat, a shot's, a potion's stay)
+    if (w === "off") { const p0 = A.prod(sender); if (p0 && p0.heat && p0.heat.by === A.ANON_STUD && d.week && d.week.heated && d.week.heated[sender]) { p0.heat = null; delete d.week.heated[sender]; } }
     A.save();
     const rs = A.rec(sender);
     return c.reply(w === "on" ? "🔥 You're in for breedin' season (the 15th to the 21st each month). " +
@@ -363,6 +374,10 @@ connect({
     // the "Expectin'" card, for people without the Companion
     belly: { usage: "belly", private: true, run: (c) => {
       const t = c.args[0] ? c.api.find(c.args[0]) : c.sender, p = t && c.api.prod(t), f = along(p);
+      // (Dec 25) somebody who said ?checkup off keeps their belly to themselves: staff and the sire may still ask
+      const sire = !!(p && p.preg && (p.preg.sires || []).includes(c.sender));
+      if (t && t !== c.sender && ((D().mw || {}).noCheck || {})[t] && !(c.api.rank(c.sender) >= 1) && !sire)
+        return c.reply("🤰 " + c.api.name(t) + " keeps that to themselves, sugar: they've said ?checkup off.");
       if (f === null) return c.reply((t === c.sender ? "You're" : c.api.name(t) + " is") + " not expectin' right now, sugar.");
       const days = Math.max(0, Math.ceil((p.preg.due - Date.now()) / 86400000));
       c.reply("🤰 " + c.api.name(t) + ": " + stageOf(f).label + " · belly size " + bellySize(f) + " of 5 · " + Math.round(f * 100) + "% along · due " +

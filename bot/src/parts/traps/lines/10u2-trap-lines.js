@@ -128,7 +128,7 @@
          "The last nozzle dribbles down %n's front and clicks off. They're painted, soaked through and smellin' of every stud on the place."],
       ],
       piss: [
-        ["Cuffs snap round %n's wrists from a rack that wasn't there a second ago, and four brass nozzles swing round to point at them.",
+        ["A rack that wasn't there a second ago snaps cuffs on %n's wrists and hauls them down to their knees, and four brass nozzles swing round to stare at their upturned face.",
          "%n trips a plate and a wash rack clamps them down onto their knees, face tipped up. Somethin' gurgles in the pipes overhead.",
          "A frame swings shut on %n like a gate, holdin' them kneelin' and open, and a ring of nozzles lowers itself over their head."],
         ["The first one hisses and a hot yellow stream splashes right across %n's face. The stalls upstream have been drainin' into that tank all day.",

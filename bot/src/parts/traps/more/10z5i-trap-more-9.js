@@ -53,24 +53,24 @@
       "The farm girl says the Green Man's walkin' this mornin', and %n should stay out of the lanes. %n goes for a walk in the lanes.",
       "A posy of violets and primroses is left on %n's windowsill, tied with ivy, and when they go out to see who left it, the hedge opens and he steps through.",
       "%n's sat on the stile in the spring sun when big warm hands cover their eyes from behind, smellin' of sap and leaves, and a deep voice says \"Guess.\""],
-    "\"First bloom of the spring,\" he says from behind the leaves", [
+    "\"First bloom of the spring,\" the Green Man says from behind", [
       "He lays %n down where the bluebells are just comin' up, and they bend under them, and the smell rises up sweet and green.",
       "He weaves a crown of daisies and catkins and sets it on %n's head before he does anythin' else, and nods, satisfied.",
       "He sits with his back against an old oak and pulls %n into his lap, leaves and all, and his arms go round them like branches.",
       "He spreads his cloak of moss and leaves on the grass, and lays %n on it, and kneels over them, blockin' out the sun.",
       "He carries %n over the stream on the steppin' stones, sure-footed, and sets them down on the far bank where the grass is greenest."],
-    "He undresses %n with big careful hands that smell of sap", [
+    "The Green Man undresses %n with big careful hands that", [
       "He strokes %n's sides with leafy fingertips, ribs to hips, slow, and they shiver like a new leaf.",
       "He kisses %n's belly, low, and blows on it, and the warmth of his breath goes right through them like spring sun.",
       "{c}He takes %n's cock in his mouth through a gap in the leaves of his mask, slow and deep, and hums, and %n feels the hum all the way up."],
-    "He takes %n's %h slow and deep, the way the roots go down", [
+    "The Green Man takes %n's %h slow and deep, the way the", [
       "He moves in %n's %h slow and steady, like sap risin', and every stroke's a little deeper than the last.",
       "His %c cock fills %n's %h and he holds still a long time, just holdin' them, and then starts to move, as patient as a growin' thing.",
       "{t}He cups %n's tits in his green-painted hands as he moves, and squeezes them in time, slow and certain.",
       "{c}%n's cock is caught between their bellies, green paint smearin' over it with every slow push.",
       "He rolls them over in the moss so %n's on top, and guides them down onto him, slow, and lets them find their own pace.",
       "The leaves of his mask brush %n's face and neck with every thrust, and he whispers somethin' about roots and rain that %n can't quite catch."],
-    "He fills %n twice, deep, with a groan that sends the rooks up", [
+    "The Green Man fills %n twice, deep, with a groan that sends", [
       "He fills %n's %h with a long deep groan, and the whole copse seems to sigh with him, and the leaves shiver on every tree.",
       "He finishes in %n and stays, holdin' them, the moss soft underneath, and they lie there till the sun moves off them.",
       "Twice, slow, and then he lifts the mask just enough to kiss %n with his own mouth, and puts it back, and he's gone into the hedge.",

@@ -113,21 +113,21 @@
       "\"Turn,\" he rumbles, and his guards turn %n round for him, and he grunts his approval at the back view.",
       "{t}He reaches out and lifts one of %n's tits on the back of his huge green hand, weighs it, and laughs, and his warriors laugh with him.",
       "The warchief smells of smoke and leather and sweat, and his eyes are small and gold and very, very interested in %n."],
-    "\"Tribute,\" he rumbles", [
+    "\"Tribute,\" the warchief", [
       "He sweeps the maps off the war table with one arm, and the guards lay %n across it on their back, arms pinned above their head.",
       "He stands, and stands, and keeps standin', and when he's all the way up he drops his loincloth and the whole tent cheers.",
       "The guards hold %n bent over a war drum, and every time they squirm the drum booms, and the orcs outside cheer at the sound.",
       "He takes %n by the back of the neck, one hand all the way round it, and bends them over the arm of his throne like he's done it a hundred times.",
       "Two orc warriors hold %n's ankles apart and the warchief steps between them, takin' his time, enjoyin' the view.",
       "{c}He looks at %n's cock, snorts, says somethin' in orcish that makes his warriors howl with laughter, and then ignores it completely."],
-    "He takes %n's %h with a %c cock as thick", [
+    "The warchief takes %n's %h with a %c", [
       "The warchief pushes into %n's %h with a grunt like a battering ram meetin' a gate, and the gate gives, and he goes on, slow and huge and certain.",
       "He takes %n's %h in long heavy strokes that shove them across the war table, his big green hands holdin' their hips like a captured banner.",
       "He ruts %n's %h like he's sackin' a village, and the war drums outside pound in time, and every warrior in the camp knows exactly what's happenin'.",
       "{t}%n's tits bounce on the war table with every stroke, and the warchief watches them, grinnin' round his tusks.",
       "{c}%n's cock slaps against the war table with every thrust, leakin' on the maps, and the warchief doesn't notice or care.",
       "His %c cock stretches %n's %h so wide they cry out, and he laughs, deep, and gives them more."],
-    "He finishes with a roar that sets the war drums", [
+    "The warchief finishes with a roar that sets", [
       "He floods %n's %h with a roar that sets every war horn in the camp blowin', and pins them there, pumpin', till the horns stop.",
       "When he's finished he lifts %n up off the table and holds them up for the camp to see, drippin', and the warriors chant his name.",
       "He has %n three times before he's satisfied, and then he hands them down to his champions, and goes to sleep.",
@@ -247,28 +247,28 @@
       "%n's led into the groomin' stand and tied off short, and the farm girl sets out her brushes in a neat row on the shelf, takin' her time.",
       "\"Show's tomorrow,\" the farm girl says, though it isn't. \"Got to have you lookin' your best.\" And she ties them into the stand, snug.",
       "{t}The farm girl unbuttons %n's top before she ties them in, \"so I can do you proper,\" and the cross-ties go on with their tits bare to the barn."],
-    "She brushes them down, neck to rump", [
+    "The farm girl brushes them down", [
       "She works a curry comb in little circles all over %n's back, firm, till their skin tingles, and then follows it with her palm, slow.",
       "She brushes down %n's flanks and along their thighs and round, and lingers, and hums somethin' under her breath.",
       "She combs %n's hair out, then runs her fingers through it, then gives it a little tug, just to hear what noise they make.",
       "{t}She brushes %n's chest with the soft brush, round and round, and the bristles tease their nipples stiff, and she pretends not to notice.",
       "{c}She brushes down %n's belly and the soft bristles catch their cock, and it twitches, and she does it again on purpose.",
       "She leans in close to brush the back of %n's neck, and her breath's hot on their ear, and they can feel her pressed up against them."],
-    "Then her skirt brushes the backs of %n's thighs", [
+    "Then the farm girl's skirt brushes the backs", [
       "Her apron's tented out in front, and she presses it against %n's backside and holds it there, so they can feel exactly how big. \"Surprise.\"",
       "She drops the brush in the bucket, and %n hears her apron strings come undone, and feels her cock slap heavy across their rump.",
       "\"Hold still, now,\" she says, the same as she said all through the brushin', but her voice has gone low, and her cock's pressin' at them.",
       "She lifts her skirt and lays her cock in the small of %n's back, heavy and hot, and lets them feel it throb there while she finishes the last bit of brushin'.",
       "\"Every pony I groom gets this,\" she says, and %n hears her spit in her hand, and then she's rubbin' it on her cock right behind them.",
       "{c}She reaches round, takes hold of %n's cock with one hand, and lines her own up behind them with the other. \"There we are. Both of us, now.\""],
-    "She hitches her skirt up, lines her %c cock up", [
+    "The farm girl hitches up the skirt, lines a", [
       "She pushes into %n's %h slow and steady, like she does everythin', and doesn't stop till she's buried, and the cross-ties creak as %n jerks against them.",
       "She fucks %n's %h with long firm strokes, the same as her brushstrokes, neck to rump, and hums that tune the whole time.",
       "The farm girl takes %n's %h with her hands locked on their hips and her skirt bunched up in her fists, and the groomin' stand rocks under them.",
       "{t}She reaches round with both hands and gropes %n's tits while she takes their %h, rough and greedy, nothin' like the gentle brushin'.",
       "Her %c cock fills %n's %h right up and she grinds there, deep, and laughs low in their ear when they try to pull away and the ties won't let them.",
       "She gives %n's %h short, hard thrusts that knock the brushes off the shelf, and doesn't stop to pick them up."],
-    "She fucks them hard and steady, apron flappin'", [
+    "The farm girl fucks them hard and steady, apron", [
       "She cums deep in %n's %h with a shudder, holds them there through every pulse, and then gives them a pat on the rump like she would a pony. \"Good.\"",
       "She finishes inside %n with a long groan, pulls out, and goes right back to brushin' them, slow, while it runs down their legs.",
       "When she cums she grabs the cross-ties and pulls herself in deep, and stays, pantin', her forehead on %n's back.",
@@ -295,7 +295,7 @@
       "The farm girl hangs her bucket on the post, rolls up her sleeves, and pushes %n down over the rail with a hand flat on their back.",
       "{t}%n's bent over the rail with their tits hangin' down the far side, and the farm girl tucks their top up out of her way.",
       "\"Bend over, sugar, and hold the rail. This'll take a while.\" And she pulls %n's clothes down to their knees."],
-    "She brushes and brushes, and the strokes get shorter", [
+    "The farm girl brushes and brushes, and the strokes", [
       "She brushes all down %n's rump, then between, and then her fingers follow, slick from somethin' in her apron pocket, and slip in.",
       "She combs their tail out over her wrist and then drops it, and her thumb's circlin' right where the brush has been.",
       "She spreads %n's cheeks with one hand and brushes between them with the other, slow, thorough, very gentle.",
@@ -309,14 +309,14 @@
       "\"I'm goin' to put this in you now,\" she tells %n, plain as anythin', and does.",
       "She takes hold of %n's tail, wraps it round her hand like a rein, and pulls their rump back onto her cock.",
       "{c}She reaches under and takes hold of %n's cock as she lines up, and gives it a squeeze. \"You keep that hard for me.\""],
-    "She works her %c cock into %n's %h a little at a time", [
+    "The farm girl works a %c cock into %n's %h a little", [
       "She sinks her %c cock into %n's %h to the root and holds there, and the rail creaks, and she starts movin', slow and deep.",
       "She fucks %n's %h over the rail with her hand in their hair, and every thrust shoves them up onto their toes.",
       "She takes their %h like she brushes: long strokes, firm, all the way from one end to the other, hummin'.",
       "{t}She leans over %n's back and reaches down the far side of the rail to grab their hangin' tits, and holds on while she thrusts.",
       "{c}She milks %n's cock under the rail in time with her thrusts, slow, and lets go every time they get close.",
       "She pulls %n's tail like a handle and fucks their %h harder, and the old rail bangs against the barn wall."],
-    "She rides them hard, the rail knockin'", [
+    "The farm girl rides them hard, the", [
       "She cums deep in %n's %h with a long groan, grindin', and then lies on their back over the rail, pantin', still inside.",
       "She fills %n's ass and pulls out slow, and brushes their tail out again, very gentle, while it drips down their thighs.",
       "She cums in them and then spanks them once, sharp, and says, \"There. Tail done.\"",
@@ -343,28 +343,28 @@
       "The farm girl rolls her sleeves up past the elbow, dips both hands in the soapy water and starts in on %n's face and shoulders.",
       "{t}She strips %n to the waist and scrubs their chest with the big sponge, round and round, till their tits are pink and soapy and their nipples stiff.",
       "\"Kneel,\" she says, and %n kneels, and she starts washin' them the way she'd wash a pony after a muddy ride: brisk, thorough, and none too gentle."],
-    "She washes their face last, slow", [
+    "The farm girl washes their face", [
       "She cups %n's chin and cleans round their mouth with her thumb, very slow, and their lips part under it all on their own.",
       "She wipes %n's face with a warm cloth, and then her thumb slips into their mouth and she presses it down on their tongue, thoughtful.",
       "\"Open,\" she says, and when they do she pours a little clean water in, and watches them swallow.",
       "She tips their face up to the light and looks at it a long time, the way you'd look at somethin' you were about to put to use.",
       "She kisses %n's freshly washed forehead, quick, and then steps closer, and her apron's at their eye level.",
       "She wipes the soap off %n's lips and leaves her fingers there, pushin' gently, till they open and her fingers slide in."],
-    "Then she lifts her skirt right in front of them", [
+    "Then the farm girl lifts the skirt right in", [
       "Her skirt comes up and her cock's right there, heavy and hard and smellin' of soap, an inch from %n's freshly washed lips.",
       "She takes her cock out from under her apron and lays it on %n's tongue, heavy, and waits.",
       "\"You'll want to be clean for this,\" she says, and dips her cock in the wash bucket, and brings it up drippin' to %n's mouth.",
       "She slaps her cock on %n's wet cheek, once, twice, and then rubs the head along their lips.",
       "{t}She tucks her cock between %n's soapy tits first and slides it there a few times, and then brings it up to their mouth.",
       "She holds the back of %n's head with one hand and her cock with the other and guides the one to the other, slow."],
-    "She takes hold of %n's hair and slides her %c cock in", [
+    "The farm girl takes hold of %n's hair and slides a", [
       "She fucks %n's %h with long slow strokes, both hands in their wet hair, and watches their eyes water.",
       "She slides her %c cock in deep till %n's nose is pressed to her apron and holds them there, hummin', while they swallow round it.",
       "She takes %n's %h steady and deep, the wash bucket sloshin' beside them, and every time she pulls out a string of spit follows.",
       "{t}She reaches down and pinches %n's soapy nipples while she uses their %h, and they moan round her cock.",
       "{c}She nudges %n's knees apart with her boot and rubs their cock with the toe of it while she fucks their %h, slow and mean.",
       "She holds %n's head still and moves her hips, and the wet sound of it echoes round the wash shed."],
-    "She cums down their throat with a long groan", [
+    "The farm girl cums down their throat with", [
       "She cums deep in %n's throat, holds them there till they've swallowed it all, and then wipes their face with the sponge, very gently. \"All clean again.\"",
       "She pulls out and finishes across %n's freshly washed face, lips and cheeks and lashes, and laughs. \"Well. That's the bath ruined.\"",
       "She cums on %n's tongue and makes them hold it there, open, so she can see it, before she lets them swallow.",
@@ -404,14 +404,14 @@
       "The kennel girl checks the angle, nudges %n's knees a little wider with her boot, and nods to the hands.",
       "The champion's brought up behind %n on his lead, whinin' and dancin', and the hands steady him in place.",
       "{t}A kennel hand reaches under and lifts %n's tits so they don't drag in the straw, and holds them there."],
-    "He mounts and pumps into %n's %h fast", [
+    "The champion mounts and pumps into", [
       "The champion mounts %n and his %c cock finds their %h first try, and he's thrustin' fast and frantic before they've even caught their breath.",
       "He fills %n's %h with quick hard jabs, his arms locked round their waist, pantin' hot in their ear, and his knot swells and catches.",
       "The knot pushes in fat and hot and %n cries out, and the kennel hands hold them steady, and he's tied in them, locked tight.",
       "{t}%n's tits swing under them with every thrust, and the kennel hand holdin' them gives them a fond little squeeze.",
       "{c}%n's cock bounces with every thrust and drips into the straw, and the kennel girl makes a note of that too.",
       "He ruts %n's %h like his whole show career depends on it, and maybe it does, and the knot goes in with one last shove."],
-    "Tied, he turns and stands back to back", [
+    "Tied, the champion turns and stands", [
       "Tied, he turns, and %n's stuck rump to rump with the champion, his knot pulsin' in them, pumpin' load after load while the kennel girl times it.",
       "The tie lasts twenty minutes by the stopwatch, and every one of them he's pumpin' %n full, and the kennel girl writes \"good tie\" in the book.",
       "When the knot finally slips free a flood follows it, and the kennel girl tuts and props %n's hips up higher. \"Waste.\"",
@@ -437,7 +437,7 @@
       "A bell rings, a crowd cheers, and %n's knee-deep in the mud pit with %c, both of them slick and brown already.",
       "The mud's warm and soft and deep and smells of the barnyard, and %n and %c face off in the middle of it while the farm girl takes bets.",
       "{t}%n slides into the mud pit bare to the waist, and %c follows them in, and the crowd at the rail whistles."],
-    "The two of them grapple in the mud, slippin'", [
+    "%n grabs for %c and comes away with two fistfuls", [
       "%c lunges and %n dodges and both of them go down face first in the mud, and come up laughin' and grabbin'.",
       "They lock arms in the middle of the pit, slippin' and strainin', and neither of them can get a grip on anythin' that isn't slick.",
       "%n gets a handful of mud and slaps it right in %c's face, and %c returns the favour, and the crowd goes wild.",

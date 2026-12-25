@@ -63,7 +63,8 @@ async function session(mn, x){
   ok(rex.length>=30, 'Rex: a full session ('+rex.length+' lines)');
   ok(/sleeve|ball cup|cock/i.test(rex[0]) && !/\b(breasts?|nipples?|udders?)\b/i.test(rexAll), 'Rex: all about his cock, never breasts');
   ok(/canine|knot|tapered/i.test(rexAll), 'Rex: his canine cock and knot come into it');
-  const firstCum=rex.findIndex(t=>/first thick pulse/.test(t)), peak=rex.findIndex(t=>/knot swells to its fullest/.test(t)), second=rex.findIndex(t=>/second load/.test(t));
+  // (Dec 25: the peak is one of six canine lines now, every one of them about the knot)
+  const firstCum=rex.findIndex(t=>/first thick pulse/.test(t)), peak=firstCum>0 && /\bknot\b/i.test(rex[firstCum+1]||'') ? firstCum+1 : -1, second=rex.findIndex(t=>/second load/.test(t));
   ok(firstCum>0 && peak===firstCum+1 && (second<0 || second>peak), 'Rex: climaxes in order, his knot locking right after the first');
   ok(/tail wags|whine|ears flatten/i.test(rexAll) || rex.length<35, 'Rex: dog touches (tail, whines)');
   ok(!/%\w/.test(rexAll), 'Rex: no placeholder left');

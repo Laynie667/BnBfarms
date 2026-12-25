@@ -35,7 +35,7 @@
     d.hr[k] = (d.hr[k] || 0) + (n == null ? 1 : n);
     if (k === "jobs" || k === "uses") try { dpWork(mn, k === "jobs" ? "job" : "use"); } catch(e){ warn("drone path work:", e); }   // toward its rank (11h-drone-path.js)
     if (k === "jobs" || k === "uses") try { boardAdd(d, k === "jobs" ? "job" : "use", n == null ? 1 : n); } catch(e){ warn("drone board:", e); }   // the day's board (11j-drone-routines.js)
-    if (k === "uses") try { quotaUse(mn); } catch(e){ warn("drone quota:", e); }   // a sex drone's quota (11n-drone-dairy.js)
+    if (k === "uses") try { quotaUse(mn); } catch(e){ warn("drone quota:", e); }   // its quota: a sex drone's, a nugget's, a breedin' drone's (11n-drone-dairy.js)
   }
   function droneReport(d){
     const p = rec(d.mn) && prodOf(d.mn), h = d.hr || {};

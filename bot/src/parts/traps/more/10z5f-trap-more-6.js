@@ -11,19 +11,19 @@
       "%n hears singin' behind the cabin, high and cackly, and peeks round the corner. The cauldron's steamin', the witch is stirrin', and her black cat looks straight at %n and meows to tell on them.",
       "The witch's black cat winds round %n's ankles, purrin', and herds them, step by step, round the back of the cabin to where the cauldron's bubblin'.",
       "\"Hold this,\" says a witch, and hands %n the big wooden ladle, and while they're holdin' it she gets behind them and gives a little push toward the pot."],
-    "She tips %n into the cauldron, clothes and all", [
+    "The witch tips %n into the cauldron, clothes", [
       "The brew's thick as custard and smells of plums and cloves and somethin' sharper, and it climbs up %n's body like it's pleased to see them.",
       "%n tries to climb back out, but the brew's gone heavy and warm and clingy, and it pulls them back down, very gently, to the chin.",
       "The witch pushes %n's head under, just for a second, and they come up gaspin' with purple brew streamin' off their hair, and she pats their cheek.",
       "It's like sittin' in a hot bath full of fizzy cordial, and every bubble that pops on %n's skin leaves a little tingle behind.",
       "Their clothes float off one by one and sink out of sight, and the witch doesn't seem worried about where they've gone."],
-    "She stirs, and the ladle bumps %n here and there", [
+    "The witch stirs, and the ladle bumps %n here", [
       "The witch drops in a handful of rose petals and a pinch of pepper, and the brew goes from warm to hot round %n's thighs, and their heart starts to race.",
       "She stirs round and round %n with the big ladle, slow, and the current she makes pulls at their legs and swirls between them.",
       "\"Now the secret ingredient,\" she says, and spits in the pot, and cackles at %n's face.",
       "She reads from her book in a language that sounds like crackin' twigs, and the brew starts to glow, and so does %n's skin.",
       "She ladles the brew over %n's head and shoulders, again and again, like bastin' a roast, hummin' while she works."],
-    "{t}Her hand slips into the brew and fondles", [
+    "{t}The witch's hand slips into the brew", [
       "The brew thickens round %n's middle and squeezes, a slow warm pulse, like it's got a heartbeat and it's usin' it on them.",
       "{t}The bubbles crowd under %n's tits and lift them, and the witch leans over and sucks a drop of brew off each nipple.",
       "{c}Somethin' soft in the brew wraps round %n's cock and strokes, and the witch says it's only the pondweed, and winks."]);
@@ -127,7 +127,7 @@
       "She pinches %n's skin like testin' dough, here and there. \"Not soft enough yet,\" she says, and gives the puller a few more turns.",
       "The candy maker rolls up her sleeves, oils her hands, and starts to knead %n's stretched-out thighs.",
       "She sprinkles them with pink sugar and blows it off, and blows again, everywhere, till they're squirmin'."],
-    "She tickles %n everywhere the puller stretches them open", [
+    "The candy maker tickles %n everywhere the puller stretches", [
       "She finds the spot under %n's arm that makes them squeal loudest and keeps goin' back to it, laughin' every time.",
       "{c}She wraps a strand of warm taffy round the base of %n's cock and pulls it snug, and it stays there, pink and stretchy.",
       "{t}She twists a strand of taffy round each of %n's nipples and pulls, gently, and they stretch out after it.",
@@ -262,19 +262,19 @@
       "A farmhand reads off a clipboard as he's led in: \"Herd sire, prize stud, twelve sons on the farm. Bred to %n, today.\" He ticks a box.",
       "He snorts and stamps and the chain on his halter rattles, and the farmhand has to dig his heels in to slow him down.",
       "%n can hear him before they see him, a deep gruntin' rumble that gets louder and closer, and then they can smell him, musk and heat."],
-    "He looks %n over through the bars, nostrils flarin'", [
+    "The herd sire looks %n over through the bars, nostrils", [
       "He runs a heavy hand down %n's spine, from neck to tail, and pats their rump like he's checkin' they're ready.",
       "He leans his whole weight on the bars over %n and breathes them in, deep, from the back of their neck all the way down.",
       "The back gate's swung open, and the herd sire steps into the gap, and there's nothin' between him and %n now but air.",
       "His cock slaps down heavy on the small of %n's back, hot and drippin', and he drags it slowly down between their cheeks.",
       "{t}He reaches through the bars and takes a handful of %n's tits, weighs them, squeezes, and grunts like they'll do."],
-    "He lines his %c cock up with %n's %h", [
+    "The herd sire lines a %c cock up", [
       "He pushes his %c cock into %n's %h with one long relentless lean, and the crate's belly-bar is the only thing holdin' them up.",
       "He starts slow, workin' the flare of him into %n's %h inch by inch, and then he finds his rhythm and the whole crate starts to ring.",
       "{c}%n's cock is trapped against the padded belly-bar, and every thrust from behind grinds it down along the leather.",
       "His %c cock fills %n's %h so full their belly bulges against the padded bar, and he holds it there, deep, snortin'.",
       "He breeds %n's %h in long heavy strokes, his hands on the bars, his chest on their back, the steel creakin' under both of them."],
-    "He floods them the first time with a long shudderin' snort", [
+    "The sire floods them the first time with a long shudderin'", [
       "He floods %n's %h so full it spurts out round him with every pulse, and he snorts, and keeps pumpin'.",
       "He finishes the first time with a roar that sets every stall in the barn stampin', and then he's movin' again before it's over.",
       "Three loads before the farmhand pulls him off, and he still tries to step back up to the gate.",

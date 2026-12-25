@@ -37,9 +37,19 @@
   const TOP_ACT = "(?:milk\\w*|suck\\w*|suckl\\w*|pump\\w*|clamp\\w*|squeez\\w*|cups?|cupped|latch\\w*|pinch\\w*|tug\\w*|knead\\w*|grop\\w*|fondl\\w*|lick\\w*|strok\\w*|nurs\\w*|drain\\w*|stripp\\w*|bites?|bitten|twist\\w*)";
   const STRIP_TOP_RE = new RegExp("(?<!\\w)" + TOP_BODY + "\\b[^.!?]{0,30}\\b" + TOP_ACT + "|\\b" + TOP_ACT + "\\b[^.!?]{0,30}(?<!\\w)" + TOP_BODY + "\\b", "i");
   const STRIP_SAY = {
-    lower: ["%n's %w? Yanked off and flung into the straw.", "%n's %w? Gone, kicked off somewhere in the straw.", "%n's %w? Torn off and tossed over the rail.", "%n's %w? Dragged down and away, well out of reach."],
-    top: ["%n's %w? Pulled off over their head and dropped in the straw.", "%n's %w? Torn open and peeled away, leavin' them bare to the waist.", "%n's %w? Gone, tossed aside so nothin' covers them."],
-    all: ["Every stitch %n had on ends up scattered in the straw.", "%n's clothes are gone, every piece, strewn across the floor.", "Nothin' of %n's clothes is left on them: all of it's flung about the place."],
+    lower: ["%n's %w? Yanked off and flung into the straw.", "%n's %w? Gone, kicked off somewhere in the straw.", "%n's %w? Torn off and tossed over the rail.", "%n's %w? Dragged down and away, well out of reach.",
+            "%n's %w? Hauled down to the ankles and kicked off into the muck.", "%n loses their %w in one rough tug, and nobody bothers pickin' up after.",
+            "%n's %w? Peeled down their legs and left in a heap by the gate.", "%n's %w? Hooked off and hung on a nail like Monday's washin'."],
+    top: ["%n's %w? Pulled off over their head and dropped in the straw.", "%n's %w? Torn open and peeled away, leavin' them bare to the waist.", "%n's %w? Gone, tossed aside so nothin' covers them.",
+          "%n's %w? Shoved up, dragged off, and slung onto the hay.", "%n loses their %w in one hard yank, and they're bared from the waist up.",
+          "%n's %w? Unbuttoned, unhooked and gone, draped over the nearest rail.", "%n's %w? Hauled up over their head and left danglin' off a hook.",
+          "%n's %w? Flung over the fence, and their chest is left out in the cool air."],
+    all: ["Every stitch %n had on ends up scattered in the straw.", "%n's clothes are gone, every piece, strewn across the floor.", "Nothin' of %n's clothes is left on them: all of it's flung about the place.",
+          "%n's clothes come off a piece at a time and land in the muck, till nothin' at all is left on them.",
+          "Every last stitch of %n's ends up in a heap in the straw, and they're left bare as a peeled egg.",
+          "%n's clothes are stripped away and slung over the rail like a scarecrow's washin'.",
+          "Not a thread left on %n: their clothes are scattered from here to the gate.",
+          "%n's clothes end up trampled in the dirt, and %n's left without a scrap to cover anythin'."],
   };
   // what they've got on that the part would take: unlocked clothes, in its slots (everything for "all")
   function stripWorn(C, part){

@@ -44,13 +44,13 @@
       "%n lies down on the mossy bank by the brook in the first warm sun of the year, and when they open their eyes there's a nixie leanin' over them, drippin' cold water on their face.",
       "A silver fish leaps out of the brook and lands in %n's lap and turns into a laughin' nixie, and she's very wet and very cold and very close.",
       "The brook sings louder as %n comes down the path, and the song has words in it, and one of the words is their name."],
-    "She pulls %n into the pool, gentle and impossible to argue with", [
+    "The nixie pulls %n into the pool, gentle and impossible to argue", [
       "She tugs %n down the bank into the brook, laughin', and the shock of the cold takes their breath, and she kisses it back into them.",
       "The current wraps round %n's legs the way her arms do, and between the two of them %n's carried out into the deep pool and held there.",
       "She floats %n on their back in the brook, one cold hand under their neck, and the snowmelt runs over their chest and belly, and they shiver.",
       "{t}She cups %n's tits under the water, and the cold makes their nipples ache, and she laughs, bubbles risin'.",
       "{c}She wraps her cold fingers round %n's cock under the water, and it ought to shrink from the cold, and it doesn't."],
-    "Her hands are everywhere under the water", [
+    "The nixie's hands are everywhere under", [
       "Her waterweed hair winds round %n's wrists and ankles, gentle and strong, and holds them spread in the current.",
       "She kisses %n slow and deep, and her mouth is cold and sweet as springwater, and somethin' cool and smooth coils round their thigh under the water.",
       "The brook pushes them together and pulls them apart and pushes them together again, and every time it does, she's closer.",
@@ -62,7 +62,7 @@
       "{t}She sucks %n's cold, stiff nipples while she takes their %h, and her hair swirls round them both like weed in a flood.",
       "{c}Her cold hand strokes %n's cock in time with the current while she fills their %h, and the brook carries off what spills.",
       "%n's held in the deep pool with the snowmelt rushin' past and the nixie in their %h, and they can't feel the cold any more at all."],
-    "She fills %n twice, cold as the brook", [
+    "The nixie fills %n twice, cold as", [
       "One pearl, then another, smooth and cool and heavy, slip into %n's %h and settle, and she strokes their belly and sings to them.",
       "She lays her spawn in %n slow, pearl after pearl, a cold full weight, and kisses each one in through their skin.",
       "When she's laid the last pearl she carries %n to the bank and lays them in the moss, round-bellied, and slides back into the brook with a laugh.",

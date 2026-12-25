@@ -17,33 +17,33 @@
       "Between rounds each king comes to the maypole and kisses %n, long and hard, to remind them what they're fightin' over.",
       "The ribbons off the maypole are wound round and round %n, yellow and green, and they can only watch as the swords clack and the kings stage-fall.",
       "The fight goes on till the sun's on the hill, and then the Oak King takes a stage blow and goes down with a great groan, and the crowd cheers the year's turnin'."],
-    "Then the Holly King comes for his prize", [
-      "The kings take their crowns off and put them on %n, one on top of the other, wobblin', and then start on the rest of %n's clothes.",
+    "Then the Holly King comes to claim the", [
+      "The kings set their crowns on %n, the oak-leaf one still warm from a sweaty brow and the holly one cold as a frosty mornin', and then start on the rest of %n's clothes.",
       "They lay %n down in the long grass where the bales meet, on a bed of rose petals and oak leaves and holly.",
-      "The Oak King's mouth is on %n's neck and the Holly King's on their belly, and their hands meet somewhere in the middle.",
-      "\"Shared,\" the Holly King says, \"same as always,\" and the Oak King says, \"I'll go first, then, seein' as I lost.\" \"You will not.\""],
+      "The Holly King's kisses prickle cool down %n's neck like frost on a hedge, and the Oak King's are hot as a hay field at noon all over their belly.",
+      "\"Shared,\" says the Holly King, \"same as every year,\" and the Oak King fans themselves with a leafy branch and says, \"Then be quick, it's hot as an oven out here.\" \"I will not.\""],
     "{v}The Holly King takes %n's %h, slow and proud", [
-      "The Holly King takes %n's %h while the Oak King holds their face in both hands and kisses them, and then they swap, and the crowd counts the turn of the year.",
-      "Between the two of them %n's rocked back and forth in the gold light, the Holly King's thrusts pushin' them one way and the Oak King's the other.",
-      "{c}The Oak King strokes %n's cock while the Holly King takes them, one king's hand and the other king's hips, and the crowd claps the rhythm.",
-      "{t}The Oak King holds %n's tits from behind while the Holly King drives into their %h, and the crowd stamps on the turf.",
-      "The kings find a rhythm between them, light and dark, in and out, and it's as old as the play, and %n can't keep a thought in their head."],
+      "The Holly King takes %n's %h with a slow, cold patience, like frost creepin' over a window, while the Oak King cups their face in sun-warm hands and kisses them breathless.",
+      "%n's caught between winter and summer, the Holly King cool and steady at their back and the Oak King hot as a sun-baked stone at their front, rocked between the two till they can't tell which is which.",
+      "{c}The Oak King's palm is hot and rough as an acorn cup round %n's cock, strokin' in time while the Holly King takes them, and the crowd claps along.",
+      "{t}The Oak King cups %n's tits from behind in hands as hot as a south wall in July, while the Holly King drives into their %h with the holly crown scratchin' their cheek.",
+      "The kings find their rhythm, the cool and the warm, frost and sunshine, in and out, and %n's sweatin' and shiverin' at once and can't keep a thought in their head."],
     "The Holly King fills %n with a groan that sends the swifts screamin'", [
-      "The Oak King finishes first, groanin' into %n's hair, and the Holly King laughs and says he always was early, and follows him.",
-      "They fill %n from both sides and hold them there between them, breathin' hard, while the crowd throws roses and oak leaves till %n's half buried.",
-      "The kings help %n up afterwards, one on each side, and stand them in front of the crowd, full and drippin', and everybody cheers the prize.",
-      "They finish one after the other, the light and then the dark, just as the sun touches the hill, and the farm girl rings a hand bell to say the year's turned.",
-      "When it's done the two kings put both crowns on %n's head and bow to them, and the whole crowd bows too.",
+      "The Oak King finishes first, hot as a July noon and groanin' into %n's hair, and the Holly King laughs that summer always was in a hurry, and follows slow and deep as a long winter night.",
+      "They fill %n from both sides and hold them there between them, one king smellin' of cut hay and the other of pine and snow, while the crowd pelts all three with rose petals and green acorns.",
+      "Afterwards the kings stand %n up between them in the last of the light, full and drippin', and the Holly King tucks a sprig of red berries behind their ear while the Oak King hangs a string of acorns round their neck.",
+      "They finish one after the other, the summer and then the winter, just as the sun touches the hill, and somewhere off in the wood a cuckoo calls the year's turnin'.",
+      "When it's done the Holly King kneels in the grass and the Oak King kneels beside, and they kiss %n's hands, one mouth cold and one warm, and the whole green kneels too.",
       "%n's carried off the green on the kings' shoulders, sticky and sore and laughin', with roses in their hair and a cup of mead pushed into their hand."]);
   trapSceneMore("oakking",
-    ["Somebody's wearin' a paper crown in the crowd too, and keeps shoutin' advice to the kings.",
+    ["Somebody's fannin' the kings with a big dock leaf between rounds, and gets told off for fannin' the wrong one.",
      "Midges dance in the gold light over the ring, and the crowd waves them off.",
      "The crowd's passin' a bowl of strawberries round the bales, and nobody's watchin' the bowl.",
      "Rose petals and oak leaves crunch underfoot in the ring."],
-    ["{t}The Holly King kisses down %n's chest to each of their tits, and the Oak King watches, and then has his own go.",
-     "{c}The Oak King strokes %n's cock with a hand that smells of oak leaves and summer, slow and unhurried.",
-     "{v}The Oak King's fingers slip into %n's pussy beside the Holly King's thumb, and the two kings grin at each other over %n.",
-     "The kings take turns whisperin' their play lines into %n's ears, and they're filthier than the ones they said in the play."]);
+    ["{t}The Holly King kisses down %n's chest to each tit, lips cool as a frosted berry, and the Oak King follows after with a mouth as hot as August, and %n squirms between the two.",
+     "{c}The Oak King lazes in the leaf-shade with %n's cock in one sun-browned hand, workin' it slow as a summer afternoon.",
+     "{v}The Holly King's fingers slip into %n's pussy cold as a December brook, and %n gasps, and the Oak King laughs and warms them up with a hot thumb on their clit.",
+     "The Oak King murmurs about long hot nights and the Holly King about long cold ones, one in each of %n's ears, and both are filthier than anythin' said in the play."]);
 
   // ── the fairy ring ──
   trapMore("fairyring",
@@ -56,26 +56,26 @@
     "The fae folk dance %n round the ring", [
       "The fae spin %n from partner to partner so fast the faces blur, gold eyes and silver hair and pointed smiles, and every one of them pulls them closer.",
       "%n's feet don't touch the grass any more, and they're dancin' on air in the ring with the fae, and their heart's poundin' like the drum.",
-      "A fae with moth wings presses close and dances with %n cheek to cheek, and her cool hands slide down %n's back and stay there.",
+      "A fae with moth wings presses close and dances with %n cheek to cheek, and their cool hands slide down %n's back and stay there.",
       "Every time %n tries to stop, a fae catches their hand and whirls them on, laughin', and the ring gets smaller and the fae get closer.",
       "The fae dress %n in flowers as they dance, a garland here, a petal there, and nothin' else, and admire them every time they spin past."],
     "Then the music slows, and the fae lay %n down", [
       "They take turns kissin' %n, every one of them, a dozen kisses that taste of a dozen different flowers, and %n's lips are tinglin' from all of them.",
       "Cool fae hands stroke every inch of %n at once, slow, from their hair to their toes, and the music hums through all of them.",
-      "A fae lays her cheek on %n's belly and listens, and smiles, and says somethin' in a language like water, and all the others laugh."],
+      "A fae lays their cheek on %n's belly and listens, and smiles, and says somethin' in a language like water, and all the others laugh."],
     "The first of the fae takes %n's %h, slow, in time with the music", [
       "The fae take %n's %h one after another, quick and cool and graceful, every one of them movin' to the music like it's part of the dance.",
       "A tall fae in a crown of twisted ivy takes %n's %h, slow and deep, and the others dance round them in a ring, singin'.",
       "{t}A fae holds %n's tits while another takes their %h, and the two of them sing to each other over %n's head.",
       "{c}A fae strokes %n's cock while another fills their %h, and they keep perfect time with the music, and %n can't.",
-      "The fae's %c cock is cool goin' in and warm once it's there, and he moves in %n's %h so smooth it's like bein' rocked on water.",
+      "The fae's %c cock is cool goin' in and warm once it's there, and the fae moves in %n's %h so smooth it's like bein' rocked on water.",
       "They pass %n round the ring from lap to lap, and every lap's another fae, another slow cool push into their %h, another song."],
     "They take their turns till the sky goes grey", [
       "Every one of the fae fills %n, and their seed's cool and sweet as dew, and %n's belly gets rounder with every turn of the dance.",
       "%n wakes at dawn in the middle of the toadstool ring, full and sticky and smilin', with a crown of meadowsweet on their head and no idea what day it is.",
       "The fae finish with %n just as the sun comes up, and kiss them one by one, and melt into the mist, and the music stops mid-note.",
       "They fill %n so many times the meadowsweet under them's soaked, and they're still laughin', and still dancin', and still comin' back.",
-      "The last fae to have %n whispers his true name in %n's ear, and %n forgets it the moment the sun touches the grass.",
+      "The last fae to have %n whispers their true name in %n's ear, and %n forgets it the moment the sun touches the grass.",
       "At the end the fae lay %n down in the ring, full and dreamy, and tuck flowers into their hair, and every one of them kisses them goodnight."]);
   trapSceneMore("fairyring",
     ["The toadstools round the ring glow faintly, red and white, like little lanterns.",
@@ -138,13 +138,13 @@
     "Then the brewers taste the batch, the old way", [
       "The brewers take turns pourin' and lickin', pourin' and lickin', and every one has a different opinion on the honey.",
       "Somebody licks the mead out of the small of %n's back, slow, where it's pooled, and sighs at how good it is.",
-      "The head brewer licks a long line from %n's ankle all the way up, and smacks her lips, and says it's the best year in ten."]);
+      "The head brewer licks a long line from %n's ankle all the way up, and smacks their lips, and says it's the best year in ten."]);
   trapSceneMore("mead",
     ["Somebody's brought a fiddle and a drum, and the brewers stamp on the boards.",
      "A honeybee lands on the barrel next to %n's hand and walks about, very interested.",
      "The long table's covered in bread and honeycomb and cheese, and nobody's eatin' any of it.",
      "Lanterns swing from the beams, and the mead on %n's skin glows like gold leaf in the light."],
-    ["{t}A brewer cups mead in her hands and pours it over %n's tits, and catches it again under them, and drinks it.",
+    ["{t}A brewer cups mead in their hands and pours it over %n's tits, and catches it again under them, and drinks it.",
      "{c}A brewer dips %n's cock in a tankard of mead and sucks it clean, slow, and says the finish is long.",
      "{v}A brewer drips mead between %n's legs from a spoon, one drop at a time, and licks each one away.",
      "Somebody feeds %n a piece of honeycomb, and the wax sticks to their lips, and somebody kisses it off."]);
@@ -160,14 +160,14 @@
     "Somethin' small and quick and grinnin' creeps out of the hawthorn", [
       "Robin Goodfellow perches on %n's chest, light as a sparrow, and very carefully paints the flower's juice on their eyelids with the tip of a feather.",
       "The sprite sits cross-legged on a toadstool by %n's head, squeezes the purple flower, and drops the juice on them, one drop, two, and giggles.",
-      "He's tiny and brown and quick, with ears like leaves, and he puts the juice on %n's eyes and then on their lips, for good measure.",
-      "He leans so close his breath tickles %n's eyelashes, and squeezes, and somewhere a bee stops hummin' to watch.",
-      "Robin Goodfellow dances a little jig on %n's belly when he's done, very pleased with himself, and hops off into the hawthorn to watch the fun."],
+      "Robin's tiny and brown and quick, with ears like leaves, and puts the juice on %n's eyes and then on their lips, for good measure.",
+      "Robin leans so close their breath tickles %n's eyelashes, and squeezes, and somewhere a bee stops hummin' to watch.",
+      "Robin Goodfellow dances a little jig on %n's belly when it's done, very pleased with the work, and hops off into the hawthorn to watch the fun."],
     "%n wakes up, and the first thing they see is a farmhand", [
       "%n wakes and sees the farm girl first, carryin' lemonade out to the haymakers, and they're up and followin' her across the field without a word.",
-      "%n opens their eyes and the first thing in front of them is a big farmhand leanin' on his pitchfork, and %n can't look away, and doesn't want to.",
-      "%n wakes with their whole body hummin' like the bees, and the first one they see is a shepherd by the hedge, and they want him so badly it hurts.",
-      "{t}%n wakes with their nipples hard and achin' and the first face they see is the milkmaid's, and they're pullin' her down into the grass before she can say hello."],
+      "%n opens their eyes and the first thing in front of them is a big farmhand leanin' on a pitchfork, and %n can't look away, and doesn't want to.",
+      "%n wakes with their whole body hummin' like the bees, and the first one they see is a shepherd by the hedge, and they want that shepherd so badly it hurts.",
+      "{t}%n wakes with their nipples hard and achin' and the first face they see is the milkmaid's, and they're pullin' that milkmaid down into the grass before there's time to say hello."],
     "They're very surprised, and then very pleased", [
       "%n pulls the farmhand down into the clover and they roll, and kiss, and the clover's crushed flat round them, and the bees complain.",
       "%n climbs into the farmhand's lap and rides them in the long grass, desperate, and the farmhand just holds on and laughs.",

@@ -65,20 +65,20 @@
       "She bites the soft inside of %n's wrist first, a little taste, and licks the drop away, and smiles. \"Oh, yes. You'll do nicely.\"",
       "{t}She bites just above %n's heart and drinks, slow, one cold hand cuppin' their tit like she's holdin' a cup steady.",
       "{c}She kneels in front of %n and bites the inside of their thigh, right beside their cock, and drinks while it throbs against her cheek."],
-    "Then she lifts her skirts.", [
+    "Then the countess lifts those", [
       "She draws her red gown up over her knees, and higher, and what she's hidin' under there is long and pale and achin'-hard.",
       "\"A little somethin' for you, my dear,\" she says, and opens her gown, and her cock is a pale, heavy thing, veined blue, and it twitches at the sight of them.",
       "She lays %n back on the coffin's satin cushions and kneels over them, her gown spillin' round them both like wine, and lets them feel her cock against their thigh.",
       "She guides %n's hand under her skirts and wraps it round her cock, cool and thick and rigid, and holds it there with her own.",
       "{t}She lays her cock between %n's tits and rocks it there, slow, and watches them with red eyes while the candles flicker."],
-    "She takes %n's %h slow, an inch at a time", [
+    "The countess takes %n's %h slow, an inch", [
       "She fucks %n's %h with long, cold, endless strokes, her fangs back in their neck, and every swallow she takes they feel all the way down.",
       "She holds %n down on the coffin lid with one cold hand flat on their chest and fucks their %h with the patience of somethin' that has all of eternity.",
       "Every stroke of her %c cock into %n's %h is slow and deep, and every one comes with a sip from their throat, and %n's dizzy and burnin' and can't get enough.",
       "{t}She drinks from %n's tit while she fucks their %h, fangs either side of the nipple, and the coffin rocks on its stand.",
       "{c}Her cold hand wraps round %n's cock and strokes it slow in time with her hips, and she drinks the moan right out of their mouth with a kiss.",
       "She takes %n's %h in the coffin itself, lid propped open, the satin cushions crushed under them, and the candles all lean in to watch."],
-    "She fills %n twice", [
+    "The countess fills %n twice", [
       "She cums deep in %n's %h with a hiss and a long shiver, and for a second her skin goes warm, as if she'd borrowed some of theirs.",
       "She fills %n once, slow, and then bites them again and fills them again, and %n loses track of which is which.",
       "She cums with her fangs buried in %n's throat, and the rush of it hits them both at once, and every candle in the cellar blows out.",
@@ -106,7 +106,7 @@
       "Heat comes off the hound in waves as he mounts, and %n's sweatin' before he's even in, and the ash under them is warm as a bed.",
       "%n can see the glow of him between their own legs, a %c cock lit from inside like an ember.",
       "The hound's paws come down either side of %n, smokin', and his breath scorches their neck, and he lines up."],
-    "He drives into %n's %h and ruts like a forge bellows", [
+    "The hound drives into %n's %h and ruts like a forge", [
       "He ruts %n's %h like a hammer on an anvil, sparks flyin' off his fur with every thrust, and the knot goes in hot as a forge-nail.",
       "His %c cock fills %n's %h with heat, wave after wave of it, and when the knot swells it's like bein' plugged with a coal.",
       "He hilts in %n's %h and holds there, his knot swellin' and lockin', and pumps them full of somethin' that steams where it leaks.",
@@ -135,13 +135,13 @@
       "She lowers herself on a silk thread till she's eye to eye with %n, and smiles, and says, \"Oh, you'll keep beautifully.\"",
       "Her legs touch %n everywhere at once, light as fingertips, tastin' them, and she makes a pleased little clickin' sound.",
       "{t}Two of her long legs tap at %n's tits, curious, and she smiles and says somethin' in a soft clickin' voice that sounds very approvin'."],
-    "She spins %n round and round in silk", [
+    "The queen spins %n round and round", [
       "She spins silk round %n's wrists and ankles and pulls them taut in four directions, so they're held spread in the middle of her web like the centrepiece.",
       "Silk goes round and round %n's chest and belly, snug and warm, leavin' everythin' below their hips bare, and she checks her work with a gentle tug.",
       "She wraps %n's legs together at the ankle and then spreads them at the knee, and hangs them tipped back in the web, and every strand hums.",
       "{t}She wraps silk round %n's tits in tight spirals that lift and squeeze them, and leaves the nipples bare and stiff in the cool air.",
       "%n struggles and the whole web shivers, and she just smiles and spins another layer over the bit they moved."],
-    "Her ovipositor slides out from under her", [
+    "The queen's ovipositor slides out, long", [
       "The ovipositor slides into %n's %h slow and slick, ridge after ridge, and she sighs and settles her weight on the web over them.",
       "She pushes deeper into %n's %h a ridge at a time, slow and patient, and every strand of the web trembles with it.",
       "Her ovipositor fills %n's %h so full they can feel the shape of every ridge, and she rocks it there, gentle, gettin' them ready.",

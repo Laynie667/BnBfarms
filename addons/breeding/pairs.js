@@ -35,6 +35,14 @@ const MATED_ = [
 
 CALL_STUD.push(...MORE2.CALL_STUD); CALLED.push(...MORE2.CALLED);
 const MATED = MATED_.concat(MORE2.MATED);
+// a mate's load that didn't take, takin' on the second roll. %stud% · %dam%
+const MATE_CAUGHT = [
+  "💞 Mates catch easier: a moment later somethin' settles deep in %dam%. %stud%'s seed took after all.",
+  "💞 %dam% goes still and soft-eyed, a hand driftin' to their belly. Mates catch easier, and %stud%'s load just found its mark.",
+  "💞 It didn't look like it took, but mates get a second chance: a warm flutter low in %dam%, and %stud%'s seed has caught.",
+  "💞 A slow, deep warmth spreads through %dam% a breath after, and they know it. Bred by their own mate, %stud%, sure as anything.",
+  "💞 Second time's the charm for mates: %stud%'s seed lingers in %dam%, workin' its way deep, and this time it takes hold.",
+];
 
 function cmdStudcall(c) {
   const { sender, args, api: A } = c, p = P(), w = String(args[0] || "").toLowerCase();
@@ -90,7 +98,7 @@ export function pairsBred(stud, dam, hole, mlIn, took) {
   if (p.mates[stud] !== dam) return;
   if (!took && (hole === "vulva" || hole === "butt") && api.rollConception) {
     const again = api.rollConception(dam, stud, mlIn, 1, hole);
-    if (again) api.later(() => api.emote("💞 Mates catch easier: a moment later somethin' settles deep in " + api.name(dam) + ". " + api.name(stud) + "'s seed took after all.", dam), 9000);
+    if (again) api.later(() => api.emote(fill(pick(MATE_CAUGHT), { stud: api.name(stud), dam: api.name(dam) }), dam), 9000);
   }
   const key = stud < dam ? stud + ":" + dam : dam + ":" + stud;
   if (!p.paid[key]) { p.paid[key] = true; api.save(); if (api.ribbons) { api.ribbons(stud, 1, "breedin' your mate"); api.ribbons(dam, 1, "bein' bred by your mate"); } }

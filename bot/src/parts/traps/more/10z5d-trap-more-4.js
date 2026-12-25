@@ -10,25 +10,25 @@
       "There's a jack-o'-lantern on the fence post by the bridge, and as %n passes, its flame turns to follow them, and hooves start up somewhere behind.",
       "The old barn clock strikes twelve, slow, and on the twelfth stroke a rider comes over the hill against the moon, cloak flarin', headless as a scarecrow.",
       "The fog rolls in off the river thick as milk, and somethin' big moves in it, and then the Horseman's right there, his lantern-head held high, the flame in its eyes fixed on %n."],
-    "He reins in beside %n, swings down from the saddle", [
+    "The horseman reins in beside %n, swings down from", [
       "He swings down from the saddle without a sound, and the flame in the pumpkin under his arm flickers toward %n like it's sniffin' them out.",
       "He catches %n by the collar from horseback, lifts them clean off the road, and drops them on the bridge boards in front of him, and climbs down after.",
       "His gloved hand closes round %n's wrist, cold through the leather, and he walks them into the dark of the covered bridge as if they'd agreed to go.",
       "%n backs away into the covered bridge and the Horseman follows, slow, unhurried, his boots knockin' on the boards, the pumpkin's grin lightin' the way.",
       "He sets his lantern-head on the bridge rail, turns it to face %n, and the flame in its carved eyes burns brighter, and he starts undoin' his cloak."],
-    "He bends %n over the bridge rail and strips them by feel", [
+    "The horseman bends %n over the bridge rail and strips", [
       "He runs his gloves down %n's body in the dark of the bridge, slow, findin' every curve the way you'd learn a road by night.",
       "His hands are huge and patient and cold, and he turns %n round and round on the bridge boards, learnin' them, and the pumpkin watches every turn.",
       "He pulls his gloves off with his teeth... except he hasn't got any, so he pulls them off with his other hand, and his bare hands are warmer than %n expected.",
       "He lifts %n by the hips and sets them on the bridge rail, legs either side of him, and the river runs black and loud below."],
-    "He takes %n's %h from behind, one long push", [
+    "The horseman takes %n's %h from behind", [
       "He takes %n's %h with slow, heavy strokes, his gloves locked on their hips, and the whole covered bridge rocks on its pilings.",
       "He fucks %n's %h hard and steady as a gallop, and the boards of the bridge drum under them, and the pumpkin's flame leaps with every thrust.",
       "Every stroke of his %c cock into %n's %h is long and deep and certain, and there's no breath on their neck, no voice in their ear, only him.",
       "{t}His gloves close on %n's tits while he takes their %h, squeezin' in time with his hips, and the jack-o'-lantern grins.",
       "{c}His cold glove strokes %n's cock in time with every thrust into their %h, and there's no face to beg, so %n begs the pumpkin.",
       "He bends %n further over the rail and takes their %h deeper, and the river's roar below swallows every sound they make."],
-    "He rides %n the way he rides the road at midnight", [
+    "The horseman rides %n the way they ride the road", [
       "He fills %n's %h with a shudder that shakes the whole bridge, and the pumpkin on the rail blazes up so bright it lights the river.",
       "When he's done he picks his lantern-head up off the rail, tips it to %n like a hat, and rides off into the fog, leavin' them full and shakin' on the bridge.",
       "He fills %n twice, and the second time the jack-o'-lantern's flame turns green, and %n's still feelin' the cold of him inside when the sun comes up.",
@@ -50,19 +50,19 @@
       "He leans in close, smellin' of cinnamon and smoke, and whispers %n's name in a voice that makes their knees give.",
       "{t}He hooks a claw in %n's top and slices it open, neat as a letter, and admires what spills out, and licks his lips with a long dark tongue.",
       "{c}He looks down at %n's cock, hard already, and laughs. \"See? You want the deal. Your body's already signed.\""],
-    "His tail wraps round %n's thigh and pulls their legs apart", [
+    "The demon's tail wraps round %n's thigh and pulls their", [
       "His tail coils round %n's wrists and pins them over their head, and he spreads their knees with his own, and the chalk circle glows hotter.",
       "He lifts %n onto an apple barrel and spreads them on it, and the barrel's warm, and everythin' in the cellar's warm now.",
       "His ridged cock throbs against %n's thigh, hot as an iron, and he lets them feel every ridge of it before anythin' else.",
       "The circle under %n hums, and they find they can't lift their hands off the floor, and the demon kneels over them and smiles."],
-    "He takes %n's %h like it's his by contract", [
+    "The demon takes %n's %h like it's owed", [
       "He fucks %n's %h with deep, rollin' strokes, every ridge of him draggin' in and out, and the chalk lines blaze red with every one.",
       "Every thrust of his %c cock into %n's %h comes with a filthy little whisper about what's in the small print, and they're all true.",
       "His tail strokes %n everywhere he isn't already, and his %c cock fills their %h, and the heat of him spreads right up into their belly.",
       "{t}His claws trace slow circles round %n's nipples while he fucks their %h, never quite scratchin', and every circle makes them gasp.",
       "{c}His tail wraps round %n's cock and pumps it, slick and tight, in time with his thrusts into their %h, and won't let them finish till he says.",
       "He takes %n's %h on the cellar floor in the middle of the glowin' circle, and the jars on the shelves rattle with every stroke."],
-    "He fucks %n through every clause of the bargain", [
+    "The demon fucks %n through every clause of the", [
       "He fills %n's %h with a load so hot it steams, and the chalk circle flares and goes out, and the deal, he says, is done. For now.",
       "He cums in %n with a laugh like a furnace door openin', and stamps a little glowin' mark on their hip with his thumb: PAID IN FULL.",
       "When he's done he rolls up his scroll, tucks it behind one horn, and kisses %n on the forehead. \"Pleasure doin' business.\" And he's gone in a puff of cinnamon smoke.",
@@ -84,19 +84,19 @@
       "\"You'll do,\" the ghost says, walkin' round %n slow, his boots makin' no sound on the flagstones. \"You'll do very nicely.\"",
       "{t}He cups one of %n's tits in a hand that's cold as springwater and see-through as glass, and they can watch his fingers squeeze.",
       "{c}He reaches through %n's clothes and takes hold of their cock, and the cold of it makes them gasp, and then it's not cold at all."],
-    "His hands go right through %n's skin, a cold rush", [
+    "The ghost's hands go right through %n's skin", [
       "He sits %n on the old milkin' stool, the one with his initials carved in it, and kneels in front of them, and the lamps dim.",
       "He presses %n back against the stall boards, and they can feel the wood through him, and him through the wood.",
       "His cold mouth kisses its way down %n's neck, and every kiss leaves a little frost on their skin that melts straight away.",
       "He lays %n over the stall rail, gentle, like he's done it a thousand times, and the old pails rattle on their hooks."],
-    "He slides into %n's %h, cold as a creek at first", [
+    "The ghost slides into %n's %h, cold as a creek", [
       "He fucks %n's %h with slow, old-fashioned strokes, unhurried as a summer evenin', and every one gets a little warmer.",
       "His %c cock is cold and then warm in %n's %h, and the lamps in the parlour flicker in time with his hips.",
       "Every stroke into %n's %h, a little more of him turns solid, and by the tenth he's as real as anybody, and pressin' them hard into the rail.",
       "{t}He milks %n's tits while he takes their %h, steady and expert, and the milk rings in the old pail like it used to.",
       "{c}He strokes %n's cock with his cold hand while he fucks their %h, and their breath comes out in little clouds of frost.",
       "He takes %n's %h with the whole parlour shiverin' round them, the churns rattlin', the gates creakin', the old wireless cracklin' into a dance tune."],
-    "He fills %n twice, and each load glows faint green", [
+    "The ghost fills %n twice, and each load glows faint", [
       "When he cums, every lamp in the parlour flares and goes out, and in the dark %n can feel him fillin' them, cold and then warm, like a sigh.",
       "He finishes deep in %n's %h, and holds them, and fades, slow, till there's nothin' left but the cold of him inside them and a faint smell of hay.",
       "He fills %n twice, then tips his cap again and walks back through the wall, whistlin' the old tune, and the parlour door swings shut by itself.",

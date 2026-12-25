@@ -27,6 +27,11 @@
     "🌸 You're ripe today, sugar. That warm ache low in your belly's tellin' you so: any load in you the next two days takes twice as easy.",
     "🌸 Ripe and achin', hon. For two days every load's twice as likely to catch. Go get yourself bred.",
     "🌸 Mmh, somebody's ripe. Two days of the easiest catchin' you'll get all week, sweetie.",
+    "🌸 Feel that heavy, hungry warmth sittin' low in you, sugar? You're ripe. Two days where every load catches twice as easy, so don't waste 'em.",
+    "🌸 Your body's open and waitin', hon. For the next two days any load you take is twice as likely to leave you carryin'. Somebody ought to fill you.",
+    "🌸 Ripe as a summer peach, darlin'. Two days of double chances, and every stud that empties in you could be the one that takes.",
+    "🌸 That ache's your body askin' to be bred, sweetie. You're ripe two days, and every load takes twice as easy till it passes. Go present yourself.",
+    "🌸 Ripe days are here, sugar: you're soft and tender and achin' to catch. For two days it's twice as easy, so stay full.",
   ];
   // once a cycle, when it starts (or when they first come in durin' it)
   function ripeTick(mn, r, p, now){
@@ -55,6 +60,9 @@
     "%t doesn't move an inch: hips up, belly warm, %s load settlin' right where it belongs.",
     "%t arches and keeps their rump in the air, coaxin' %s seed deeper. Good breeder.",
     "%t stays bent over and still, holdin' %s load in like it's precious. It might be.",
+    "%t rests their cheek on the straw and keeps their hips high, %s load sittin' warm and heavy inside, givin' it every chance to catch.",
+    "Down on their elbows with their rump tipped up, %t lets %s seed pool deep and doesn't budge. That's how you get yourself bred.",
+    "%t rocks their hips slow, side to side, never lettin' 'em drop, so %s load sinks in deeper. Somebody wants to be carryin'.",
   ];
   function legsUpTick(mn, p, now){
     const f = p.lastFill;
@@ -135,6 +143,11 @@
     "%t's belly swells rounder right before everybody's eyes, the litter inside hurried along and growin'.",
     "Warmth floods %t's belly, and it grows, heavier and tighter. They're closer to due now.",
     "%t gasps and cups their belly as it tightens and swells. Whatever's in there's growin' fast.",
+    "%t's belly firms and rounds out under their own hands, a week's worth of swellin' in a minute. They let out a low, stunned moan as the new weight settles.",
+    "The draught goes down like warm honey, and %t's belly pushes out tight against whatever they're wearin'. Somethin' in there just did a whole lot of growin'.",
+    "%t sways on their feet while their belly fills out heavy and round, skin stretchin' smooth and shiny. Everybody watchin' can see it happen.",
+    "A deep, rollin' stretch runs through %t's belly and leaves it bigger and sittin' lower than it was a breath ago. Further along, and lookin' it.",
+    "%t's knees go weak and they cradle their belly as it rises and hardens, fuller by the second. Due sooner now, and they can feel every ounce of it.",
   ];
   function quickenLine(mn){ return pickFresh("quicken", QUICKEN_LINES).replace(/%t/g, plainName(mn)); }
   if (W.__FARMHAND_TEST__) Object.assign(W, { __carryWire: (mn) => carryWire(mn), __carryHello: (mn, m) => carryHello(mn, m), __quicken: (mn, x) => quickenBooks(mn, x) });

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.38.0
+// @version      0.39.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8368,11 +8368,27 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var wornByLogo = (C2) => C2 && Array.isArray(C2.Appearance) ? C2.Appearance.some((it) => it && it.Asset && LIVE_BY[it.Asset.Name] && LIVE_BY[it.Asset.Name].logo) : false;
 
+  // shared/craftdesc.js
+  var gameOf = (w) => w || (typeof window !== "undefined" ? window : globalThis);
+  function plainDesc(d, w) {
+    const s = String(d || "");
+    try {
+      const C2 = gameOf(w).CraftingDescription;
+      if (C2 && typeof C2.Decode === "function") return C2.Decode(s);
+    } catch (e) {
+    }
+    if (s.charCodeAt(0) === 0) return Array.from(s.slice(1, 200)).map((c) => {
+      const n = c.charCodeAt(0), a = Math.floor(n / 256), b = n - a * 256;
+      return (a ? String.fromCharCode(a) : "") + (b ? String.fromCharCode(b) : "");
+    }).join("");
+    return s.slice(0, 200);
+  }
+
   // dispensary/src/index.js
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.38.0";
+  var VERSION = "0.39.0";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -19816,7 +19832,7 @@ GOOD TO KNOW
               labourTouch(data.Sender, grp);
               if (SCAN_TOUCH.test(name) && /^Item(Pelvis|Torso)$/.test(grp) && Date.now() - scanAt > 2 * 6e4 && allowed(data.Sender)) {
                 const C0 = (W26.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === data.Sender), it = C0 && (C0.Appearance || []).find((x) => x && x.Asset && x.Asset.Group && x.Asset.Group.Name === "ItemHandheld");
-                if (it && it.Craft && /scan/i.test(String(it.Craft.Name || "") + " " + String(it.Craft.Description || "")) && dosesIn(((it.Craft.Name || "") + " | " + (it.Craft.Description || "")).toLowerCase()).some((d) => d.id === "scan") && !st().off.scan) {
+                if (it && it.Craft && /scan/i.test(String(it.Craft.Name || "") + " " + plainDesc(it.Craft.Description, W26)) && dosesIn(((it.Craft.Name || "") + " | " + plainDesc(it.Craft.Description, W26)).toLowerCase()).some((d) => d.id === "scan") && !st().off.scan) {
                   scanAt = Date.now();
                   scan(data.Sender);
                 }

@@ -24,7 +24,7 @@
       "A dab of somethin' glossy goes on %n's nose and lips and a little blush on their cheeks, and the kennel girl turns their face to the light to check it.",
       "A ribbon gets tied in %n's hair, a bow on their collar, and a little spritz of perfume behind each ear, and they're turned round for the hands to see.",
       "{t}The kennel girl rubs a shine cream into %n's tits till they gleam, and ties a little bow under each one, very proud."],
-    "\"Walk,\" she says, and leads %n up and down", [
+    "\"Walk,\" the kennel girl says, and leads", [
       "\"Trot,\" she says, and %n trots, up and back, while the kennel hands watch their hips and nod at each other.",
       "\"Sit. Down. Roll over.\" %n does each one, cheeks burnin', and gets a treat and a rub for every one.",
       "A kennel hand plays judge, walks round %n slow, lifts their chin, runs a hand down their back, and checks their teeth with a thumb.",
@@ -88,7 +88,7 @@
       "A cold swab, a warm squeeze, and a little glass dish held under each tip, and the dairy girl tips the dish to the light to read it.",
       "{t}The dairy girl rolls %n's teats between her thumb and two fingers, slow, feelin' for lumps, and then gives each a little tug to see how they let down.",
       "{nt}The dairy girl tugs %n's nipples out long between finger and thumb, one at a time, measures how far they stretch, and writes it down."],
-    "Then she strips them out by hand", [
+    "Then the dairy girl strips them", [
       "She strips them in long slow pulls, one hand after the other, like ringin' a bell, and the pail rings with every stream.",
       "The dairy girl hums while she strips %n out, a little work song, and her hands keep time, and %n's breathin' starts keepin' it too.",
       "She finishes each quarter with a little twist and a flick to get the last drop, and %n jumps every time.",

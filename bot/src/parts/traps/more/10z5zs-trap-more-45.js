@@ -53,7 +53,7 @@
       "A tall collar goes round %n's throat, stiff and polished, so their chin's held high and they can't look down at themselves.",
       "{t}The dollmaker fits a stiff latex bra over the catsuit that lifts %n's tits high and round, doll-perfect, and buckles it at the back.",
       "Ballet boots are laced up %n's calves, pointed toes and all, so they stand on tiptoe like a dancer on a music box."],
-    "She polishes %n all over with a soft cloth", [
+    "The dollmaker polishes %n all over with", [
       "She paints the mouth on %n's hood with a little brush, red and bow-shaped, and blows on it, and adds lashes round the eye holes.",
       "She ties a big satin bow round %n's collar, and fluffs it, and stands back to see.",
       "{v}She smooths the rubber flat between %n's legs with her thumb, slow, firm, back and forth, till it's perfect and %n's tremblin'.",

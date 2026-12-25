@@ -60,12 +60,19 @@ const CHECKUP = [
 const SELF_CHECK = [
   "%name% sits back in the straw with both hands on their belly, feelin' for the %brood%.",
   "%name% rubs slow circles on their own belly, pressin' gently, tryin' to feel what's in there.",
+  "%name% lies back in the straw and presses slow along their belly with their fingertips, waitin' for somethin' to push back.",
+  "%name% cups the underside of their belly in both hands and gives it a little heft, guessin' at the weight of the %brood%.",
+  "%name% sits very still with a hand spread wide on their belly, countin' kicks under their breath.",
 ];
 const CARRY = {
-  early: ["carryin' small yet, hardly a swell", "barely showin', just a little firmness low down"],
-  showing: ["carryin' high and round", "belly firm and high, and growin' nicely"],
-  heavy: ["carryin' heavy and wide", "belly big and tight, and plenty movin' in there"],
-  nesting: ["dropped low and heavy, any time now", "sittin' low, belly hard, ready to come"],
+  early: ["carryin' small yet, hardly a swell", "barely showin', just a little firmness low down",
+    "firm and snug down low, nothin' much to see yet", "a little swell you'd only find with your hands on it", "settled in early and holdin' on tight"],
+  showing: ["carryin' high and round", "belly firm and high, and growin' nicely",
+    "round and growin', carried neat out front", "fillin' out well, nice and firm under the hand", "showin' proper now, round and solid"],
+  heavy: ["carryin' heavy and wide", "belly big and tight, and plenty movin' in there",
+    "heavy and full, kickin' back at the touch", "belly stretched tight and carryin' plenty", "big and low-slung, and busy in there"],
+  nesting: ["dropped low and heavy, any time now", "sittin' low, belly hard, ready to come",
+    "dropped and settled, hips gone soft and ready", "belly sunk low and hard as a melon, nearly time", "carryin' right down low, all turned and waitin'"],
 };
 const HELP = [
   "%by% gets behind %name% and holds them up under the arms. \"Breathe with me. Now push, long and slow.\"",
@@ -99,10 +106,16 @@ const AFTER = [
 const CALL = [
   "🍼 %name% has gone into labour in %place%. Midwives wanted: ?midwife %name%, standin' next to them.",
   "🍼 Labour's started: %name%, in %place%. A midwife's hands would help. ?midwife %name%, right beside them.",
+  "🍼 %name%'s water just broke in %place%. Any midwife on the farm: ?midwife %name%, close enough to touch.",
+  "🍼 %name% is labourin' in %place%, and a steady pair of hands would sure help. Midwives: ?midwife %name%, standin' next to them.",
+  "🍼 Midwives, you're wanted: %name% has gone into labour in %place%. Get beside them and say ?midwife %name%.",
 ];
 const STUCK_CALL = [
   "🍼 %name% has one stuck, turned crossways! A midwife's hands, quick: ?midwife %name%, standin' next to them.",
   "🍼 %name%'s labour has stalled on a stuck %young%. Anybody who can midwife: ?midwife %name%, right beside them.",
+  "🍼 Trouble in the straw: %name% has a %young% turned wrong and nothin's movin'. Midwives, ?midwife %name%, right beside them.",
+  "🍼 %name% is stuck fast with a %young% lyin' crossways. Gentle hands needed now: ?midwife %name%, standin' next to them.",
+  "🍼 Help wanted quick: %name% is pushin' and gettin' nowhere, one wedged sideways. Get beside them and say ?midwife %name%.",
 ];
 
 // ── what a checkup finds ───────────────────────────────────

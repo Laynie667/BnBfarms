@@ -155,7 +155,7 @@
       "{c}%n's hips jerk helplessly into the sleeve and they spill, %ml, the cup rollin' their balls till there's nothin' left."]);
     more(U.dial_gentle, [
       "Slow, soft pulls, like being nursed. You could fall asleep in here.",
-      "The cups barely tug, a lazy rhythm that makes everything in you go loose and warm."]);
+      "{nc}The cups barely tug, a lazy rhythm that makes everything in you go loose and warm."]);
     more(U.dial_hard, [
       "It hauls at you, hard and quick, and every pull goes right through to your spine.",
       "No sweetness in it now. The pump drags at you like it's late for market."]);

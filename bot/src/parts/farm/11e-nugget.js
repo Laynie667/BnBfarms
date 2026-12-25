@@ -141,6 +141,8 @@
     if (hole !== "mouth" && r.fertile && canCatchIn(mn, hole)){
       tp.lastFill = { at: now, stud, ml: amt, hole };
       useWith(mn, stud > 0 ? stud : 0, "breed", () => { caught = rollConception(mn, stud, amt, 1, hole); });
+      if (stud > 0 && rec(stud)){ const sp0 = prodOf(stud); if (sp0) sp0.totals.covers = (sp0.totals.covers || 0) + 1; }   // (a cover: a stud's % never tops 100, Dec 25)
+      if (caught) try { sireTold(mn, stud, caught, "a nugget on display"); } catch(e){ warn("sire told:", e); }
       if (caught && stud > 0){ const sp = prodOf(stud); sp.totals.conceived = (sp.totals.conceived || 0) + 1; rollBoard(); const Y = L.yield; Y.s = Y.s || {}; Y.s[stud] = (Y.s[stud] || 0) + 1; }
     }
     // the tally: this shift (the placard), and for good (?drone look, their record)

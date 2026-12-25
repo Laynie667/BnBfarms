@@ -193,11 +193,14 @@
 
   // the milker's end, when they came to it milked out already and there was next to nothin' to take
   const MILKER_DRY = [
-    "The can's barely wet. %n was milked out already, and the cups suck on empty teats to the end of the cycle anyway, just to be sure, till %n's sobbin' at every pull.",
+    "The can's barely wet. %n was milked out already, and the cups suck on empty nipples to the end of the cycle anyway, just to be sure, till %n's sobbin' at every pull.",
     "A few thin drops rattle into the can and that's all there is. The machine sulks, gives each sore nipple one last long tug for luck, and lets %n go.",
     "Nothin' left in %n to give, and the cups keep pullin' at what isn't there till their nipples are swollen fat and stingin', then pop off with a wet smack.",
     "{t}%n's tits are milked soft and empty, nipples drawn out long and tender, and the gauge never moved. The trap drops them in the straw, achin' for nothin'.",
-    "{c}It drags at %n's cock long after they've nothin' left, sleeve slurpin', till they're cryin' and drippin' thin and clear, and only then does it let them go."];
+    "{c}It drags at %n's cock long after they've nothin' left, sleeve slurpin', till they're cryin' and drippin' thin and clear, and only then does it let them go.",
+    "The gauge needle never so much as twitches. The milker grumbles, sucks %n's nipples long and hard one last time like a calf that won't be weaned, and spits them out red and throbbin'.",
+    "Somebody chalks DRY on the slate over %n's stall and the cups take it personal, chewin' on their nipples a good while longer before they drop off into the straw.",
+    "{c}The sleeve keeps workin' %n's spent cock past empty, squeezin' and slurpin', till they're twitchin' and shootin' nothin' into the can and beggin' it to quit."];
   // ── what each trap does ────────────────────────────────────
   const INJECTOR_LOADS =["lactation", "virility", "fertility", "heat inducer", "egg laying", "hyper pregnancy", "udder growth", "ass growth", "lactation x2", "fertility x2"];
   function openHole(mn, want){
@@ -229,9 +232,16 @@
   const SIZE_TRAP_LINES = {
     flood: ["%n was already stuffed past full, so the first thing it does is flood them out: %ml of the last one gushes down their thighs before it starts fillin' them all over again.",
             "There's no room left in %n, so it makes some. A hot rush of what they were holdin' pours out of them, %ml of it, and then it pushes back in.",
-            "%n's too full to take more, and it doesn't care. It squeezes %ml of the old load out of them in a slick flood, then sets to fillin' the space."],
+            "%n's too full to take more, and it doesn't care. It squeezes %ml of the old load out of them in a slick flood, then sets to fillin' the space.",
+            "%n's already sloshin' full, so the first push just shoves the old load out ahead of it: %ml splatters on the floor between their feet before the new lot takes its place.",
+            "Packed tight as they are, %n can't hold another drop, so they don't: %ml of what was in them comes gushin' out the second it starts, and it fills the gap as fast as it's made.",
+            "There's a wet, rude noise as %n's flushed out from inside, %ml pourin' down their legs and puddlin' in the straw, and then it's fillin' them up again like the first lot never happened."],
     stretch: ["That was more than you were built to hold, sugar, and you held it. You've stretched a little roomier, and you'll stay that way.",
-              "Tight as you are, it fit, and it left you a little bigger inside than you were. You'll hold more next time."],
+              "Tight as you are, it fit, and it left you a little bigger inside than you were. You'll hold more next time.",
+              "Didn't think you had room for all that, did you, sugar? Neither did your body, but it made some, and it's keepin' it.",
+              "You took more than you were made for, and somethin' deep inside gave a little to fit it. You'll take that much easy next time.",
+              "That one stretched you, sugar, way down where you can't see. The farm's made a bit more room in you, and it's yours to keep.",
+              "All of that went in and none of it came back out. You're roomier now than you were this mornin', and you won't shrink back."],
   };
   // a clutch laid in them by somethin' that isn't a stud. Adds to one they're already carryin'.
   // how much bigger a clutch comes in for this body: fertility (a shot or gas, by level; a worn fertility item), bein' in heat,

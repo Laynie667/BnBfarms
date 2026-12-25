@@ -19,7 +19,8 @@
    step off the spot to stop at any time.
 
    Writing more: add a line to any pool. %n is the person in the stall; %from and %to are hole words in
-   SWITCH lines. Every line should name %n or be about the stall around them. No round brackets.
+   SWITCH lines; %place (where it goes) and %amt (how much) in FINISH_IN lines. Every line should name %n or be
+   about the stall around them. Strangers are they, never he or she. No round brackets.
 
    Fitted to them (Oct 15): every line is picked for the body in the stall, so a flat chest never hears about its
    tits and a male never about his pussy (a {tag} on the front says who a line is for; see _lib/connect.js). What
@@ -213,24 +214,78 @@ const FUNNEL = [
   "%n's throat works helplessly around the tube as the stranger's breathing gets heavier above it.",
 ];
 const ENTRY = {
-  human:    { mouth: ["It slides over %n's tongue and keeps going until %n's lips meet the wood.", "It pushes past %n's lips in one smooth stroke and settles heavy on %n's tongue."],
-              vulva: ["It sinks into %n's pussy in one long push, the stranger groaning through the boards.", "It eases into %n's pussy slow and deep, stretching %n around every inch."],
-              butt:  ["It pushes past %n's ring with a slow, burning stretch and settles deep.", "It works into %n's ass inch by inch until the stranger's hips press flush to the wall."] },
-  canine:   { mouth: ["The pointed tip slips straight to the back of %n's throat, quick and eager, already spurting little warm jets."],
-              vulva: ["It plunges into %n's pussy in one quick thrust and starts at once, hot little spurts with every jab.", "It finds %n's pussy on the first try and drives in, the knot bumping against %n's lips."],
-              butt:  ["It jabs into %n's ass with no warning at all and starts going, the knot bumping the rim with every push."] },
-  equine:   { mouth: ["The flat head forces %n's jaw wide, wider, and slides in only as far as %n's mouth can possibly take."],
-              vulva: ["The broad head stretches %n's pussy wide, so slowly, a few inches at a time, until %n is stuffed and gasping."],
-              butt:  ["The blunt head presses and presses until %n's ass gives around it with a gasp, stretched past anything %n is used to."] },
-  feline:   { mouth: ["It slides over %n's tongue, the barbs a soft prickling drag, strange and ticklish."],
-              vulva: ["It pushes into %n's pussy and every barb drags along the inside, a velvety rasp that makes %n twitch."],
-              butt:  ["It slides into %n's ass and the barbs scrape gently on the way in, a prickling, maddening drag."] },
-  draconic: { mouth: ["Ridge after ridge pops past %n's lips, each one a little thicker than the last, until %n's mouth is full of it."],
-              vulva: ["It works into %n's pussy one ridge at a time, each ring popping in with a little jolt that %n feels to the core."],
-              butt:  ["It pushes into %n's ass ridge by ridge, every ring stretching %n and then slipping in with a thick, filthy pop."] },
-  double:   { vulva: ["Both press in at once, one into %n's pussy, one into %n's ass, and %n is stuffed full twice over."],
-              butt:  ["Both press in at once, one into %n's pussy, one into %n's ass, and %n is stuffed full twice over."],
-              mouth: ["One slides into %n's mouth while the other slaps wetly against %n's cheek, waiting its turn."] },
+  human:    { mouth: ["It slides over %n's tongue and keeps going until %n's lips meet the wood.", "It pushes past %n's lips in one smooth stroke and settles heavy on %n's tongue.",
+                      "The stranger guides it in by hand, rubbing the head along %n's tongue before sinking it to the back of their mouth.",
+                      "It nudges past %n's teeth, salty and warm, and keeps on pushing till %n's cheeks are full of it.",
+                      "One slow push and %n's mouth is stuffed, the stranger sighing through the boards like somebody sitting down by the fire."],
+              vulva: ["It sinks into %n's pussy in one long push, the stranger groaning through the boards.", "It eases into %n's pussy slow and deep, stretching %n around every inch.",
+                      "It parts %n's pussy with the head, holds there a heartbeat, then slides in to the root with a wet, easy glide.",
+                      "No warning at all: the stranger thrusts hard on the very first stroke, and %n's pussy is stuffed full in one go.",
+                      "It sinks into %n's pussy so slowly that %n feels every vein slide past, one at a time."],
+              butt:  ["It pushes past %n's ring with a slow, burning stretch and settles deep.", "It works into %n's ass inch by inch until the stranger's hips press flush to the wall.",
+                      "Slick and patient, it pops past %n's ring and slides on in, and the stranger groans as %n's ass opens round it.",
+                      "A thumb holds %n open while the stranger feeds it into %n's ass, one greedy inch at a time.",
+                      "It shoves into %n's ass in one firm stroke, the burn and the fullness landing all at once."] },
+  canine:   { mouth: ["The pointed tip slips straight to the back of %n's throat, quick and eager, already spurting little warm jets.",
+                      "It slips over %n's tongue fast and slick, a dribble of salty wet with every jab, the knot bumping at their chin.",
+                      "The dog cock jabs at %n's lips, finds the way in, and starts rutting their mouth straight off, quick and hot.",
+                      "It fills %n's mouth with heat and a sharp, musky taste, humping so fast %n can't tell one stroke from the next."],
+              vulva: ["It plunges into %n's pussy in one quick thrust and starts at once, hot little spurts with every jab.", "It finds %n's pussy on the first try and drives in, the knot bumping against %n's lips.",
+                      "The dog cock scrabbles, slips, then spears into %n's pussy and goes at it like it's been waiting all season.",
+                      "It slides into %n's pussy dripping and pointed, and the knot is already knocking at the door."],
+              butt:  ["It jabs into %n's ass with no warning at all and starts going, the knot bumping the rim with every push.",
+                      "The pointed tip slips into %n's ass on the first jab, and the humping starts before %n can draw breath.",
+                      "It drills into %n's ass quick and slick, spurting warm as it goes, the knot fat and waiting outside.",
+                      "Hot and tapered, it pokes into %n's ass and starts rutting, every jab a little deeper than the last."] },
+  equine:   { mouth: ["The flat head forces %n's jaw wide, wider, and slides in only as far as %n's mouth can possibly take.",
+                      "The horse cock rests its broad head on %n's lips and leans, and leans, until their jaw gives and it pops inside.",
+                      "It sits in %n's mouth like a bit in a pony's, broad and heavy, their tongue pinned flat under the flare.",
+                      "A drip of musky wet runs down %n's chin as the horse cock shoves just the head in, all their mouth can hold."],
+              vulva: ["The broad head stretches %n's pussy wide, so slowly, a few inches at a time, until %n is stuffed and gasping.",
+                      "The horse cock leans its blunt head on %n's pussy until it gives, then sinks in slow, a hand's width at a time.",
+                      "%n's pussy is spread round the flat horse head with a wet, stretching pop, and then the long shaft starts to follow.",
+                      "It pushes into %n's pussy like a post sunk into soft ground, deep and heavy and not stopping."],
+              butt:  ["The blunt head presses and presses until %n's ass gives around it with a gasp, stretched past anything %n is used to.",
+                      "The flat head leans on %n's ass until the ring gives all at once and swallows it, and a gasp is knocked out of %n.",
+                      "It shoves into %n's ass a slow inch at a time, so thick that %n's legs tremble from the stretch alone.",
+                      "The horse cock wedges into %n's ass and stops, half in, letting the burn settle before it pushes the rest."] },
+  feline:   { mouth: ["It slides over %n's tongue, the barbs a soft prickling drag, strange and ticklish.",
+                      "It darts over %n's tongue, short and thick, the soft barbs rasping like a cat's tongue.",
+                      "The barbed cock slips past %n's lips with a quick little thrust, spines fizzing along their tongue.",
+                      "A quick push and it's in %n's mouth, and every barb bristles as it throbs against their tongue."],
+              vulva: ["It pushes into %n's pussy and every barb drags along the inside, a velvety rasp that makes %n twitch.",
+                      "It slips into %n's pussy in one sharp push, and the barbs flutter along the inside like a hundred tiny kisses.",
+                      "The barbed cock nudges in quick and shallow, then deep, the spines tingling all the way up %n's pussy.",
+                      "It darts into %n's pussy, quick as a pounce, and every little barb bristles and catches."],
+              butt:  ["It slides into %n's ass and the barbs scrape gently on the way in, a prickling, maddening drag.",
+                      "The barbed cock nudges %n's ring, then pounces in, and the spines prickle all the way down.",
+                      "It works into %n's ass in quick little pushes, every barb catching and dragging against the stretch.",
+                      "%n's ass is filled in a single quick thrust, the soft spines bristling inside like a brush stroked the wrong way."] },
+  draconic: { mouth: ["Ridge after ridge pops past %n's lips, each one a little thicker than the last, until %n's mouth is full of it.",
+                      "It slides into %n's mouth hot as a kettle spout, ridges thumping over their tongue one after another.",
+                      "The tapered tip slips past %n's lips easy, then the ridges come, each one wider, until their mouth is stuffed with heat.",
+                      "%n's mouth fills with heat and the smoky taste of dragon as the ridged cock pushes in, ring by ring."],
+              vulva: ["It works into %n's pussy one ridge at a time, each ring popping in with a little jolt that %n feels to the core.",
+                      "It sinks into %n's pussy hot as a coal, and the scaled root grinds against them once it's all the way in.",
+                      "Ridge by ridge %n's pussy is opened up, and the heat of it soaks into them like sun into a stone wall.",
+                      "The dragon's cock pushes into %n's pussy and the ridges flare once it's inside, locking it in snug."],
+              butt:  ["It pushes into %n's ass ridge by ridge, every ring stretching %n and then slipping in with a thick, filthy pop.",
+                      "The tapered tip finds %n's ass and slides in easy, and then the ridges start, each one a fatter, hotter stretch.",
+                      "It pushes into %n's ass hot as an iron off the forge, ring after ring popping past the rim.",
+                      "Heat floods %n's ass before the ridges do, and then they come, thick and slick, one after the other."] },
+  double:   { vulva: ["Both press in at once, one into %n's pussy, one into %n's ass, and %n is stuffed full twice over.",
+                      "One cock slides into %n's pussy while the other presses at their ass, and then both push home together.",
+                      "One cock eases into %n's pussy first, and while %n's still gasping, the second sinks into their ass.",
+                      "Both heads press at once, one at %n's pussy and one at their ass, and they open up together in a double stretch.",
+                      "%n's pussy and ass are spread at the same moment, two cocks sliding in side by side, so full there's no room left to breathe."],
+              butt:  ["Both press in at once, one sinking into %n's ass, the other into their pussy, and %n is stuffed full twice over.",
+                      "It's %n's ass that takes the first one, slow and deep, and then the second cock fills their pussy right behind it.",
+                      "The lower cock spears into %n's ass while the upper one finds their pussy, and the stranger groans at the double grip.",
+                      "Two cocks, two holes: %n's ass is stretched round one while the other glides into their pussy just above it.",
+                      "The stranger works the first into %n's ass, then guides the second into their pussy, until both are buried."],
+              mouth: ["One slides into %n's mouth while the other slaps wetly against %n's cheek, waiting its turn.",
+                      "One cock fills %n's mouth while its twin drips on their cheek, throbbing, impatient for a turn.",
+                      "%n's mouth gets one, and the other rubs hot and slick along their jaw, smearing it wet."] },
 };
 // only for the big ones, right after it goes in
 const STRETCH = {
@@ -406,21 +461,69 @@ const PAINT_AFTER = [
   "%n's face is a mess of it, nose to chin, and somebody outside the stall laughs at the sight.",
   "It's still warm where it pooled in the hollow of %n's throat.",
 ];
+// the finish inside, by kind of cock (it plays for every stranger who finishes inside, so each kind has a pool).
+// %place is where it goes (%n's throat, pussy or ass), %amt how much; the newer kinds come from visitors-more.js FINISH
+const FINISH_IN = {
+  human: [
+    "It buries itself to the hilt and cums deep in %place: %amt, throbbing with every spurt while %n shudders around it.",
+    "With a strangled groan it empties into %place: %amt, pulse after pulse, until %n can feel the heat of it spreading.",
+    "The stranger slams flush to the boards and holds there, jerking as it unloads into %place: %amt, each pulse a little weaker than the last.",
+    "\"Take it, take it,\" hisses the stranger, and %place gets filled: %amt, pumped in deep while the boards rattle on their nails.",
+    "The stranger's hips stutter against the wall, once, twice, and then it's spilling into %place: %amt, warm enough that %n feels every throb of it land.",
+    "It grinds in as deep as the hole allows and lets go into %place: %amt, held there till the very last drop is out.",
+    "A long, shuddering groan comes through the boards, and %place is filled: %amt, the stranger's fingers clawing at the wood with every spurt.",
+    "It swells one last time and bursts deep in %place: %amt, and the stranger sags against the wall, spent, the last of it still pulsing out.",
+  ],
+  canine: [
+    "The knot shoves in and locks, and the stranger cums deep into %place: %amt, pumped in pulse after pulse while they're tied together.",
+    "One last frantic shove forces the fat knot in, and it swells tight and stuck while the dog cock gushes into %place: %amt, hot and thin.",
+    "The humping stops dead. The knot pops in and balloons, and %place gets it all: %amt, squirted in jet after jet with nowhere to go but deeper.",
+    "With a whine through the boards the knot catches and locks, and the stranger empties into %place: %amt, the warm pressure building and building.",
+    "The knot rams home and %n is tied. The dog cock throbs and pours into %place: %amt, a steady pumping that doesn't want to stop.",
+    "Panting hard, the stranger grinds the knot in to the hilt and holds, and %place is pumped full: %amt, every spurt sealed in by the swelling.",
+    "Knotted fast to the wall, %n can only feel it as the dog cock spills into %place: %amt, warm spurts that keep coming long after the humping's done.",
+  ],
+  equine: [
+    "The flare blooms wide inside %place and the horse cock floods it: %amt, so much it pushes back out around the shaft.",
+    "The horse cock rams deep, the flat head flares like a trumpet's bell, and it pours into %place: %amt, thick and hot, one heavy throb at a time.",
+    "A snort and a stamp outside, and the horse cock lets go in %place: %amt, the flare sealing it in so not a drop gets out.",
+    "The thick ring halfway along the shaft swells as it starts to pump, and %place takes the whole heavy load: %amt.",
+    "It goes still, all that length shoved as deep as it'll go, then jerks and floods %place: %amt, spurts as heavy as a bucket tipping over.",
+    "The stranger whinnies, actually whinnies, and the horse cock empties into %place: %amt, each slow, heavy pulse rocking %n against the wall.",
+    "The long shaft twitches against the hole, and then the horse cock unloads into %place: %amt, heavy and hot enough that %n feels it settle low in their belly.",
+  ],
+  feline: [
+    "It cums in quick hard jerks deep in %place: %amt, and the barbs rake every inch of %n on the way out.",
+    "A yowl through the boards, a last sharp shove, and the barbed cock spurts into %place: %amt, the little spines bristling stiff as it pulses.",
+    "It buries itself and twitches, quick as a cat's tail, emptying into %place: %amt in fast little bursts.",
+    "The barbs flare as it cums, catching soft all along %n's insides while it spills into %place: %amt.",
+    "The stranger hisses and goes rigid, and %place gets it in short, sharp spurts: %amt, every one making the barbs twitch.",
+    "Quick, quick, quick, then deep and still, and the barbed cock jerks and empties into %place: %amt, %n jolting at the prickle of every spine.",
+    "It finishes fast, the way cats do, a hard shove and a few hot pulses into %place: %amt, then a slow, scraping drag back out.",
+  ],
+  draconic: [
+    "Every ridge swells and throbs at once as it empties into %place: %amt, hot as bathwater.",
+    "A growl rolls through the boards like thunder in a barrel, and the ridged cock pumps %place full: %amt, hot as fresh-poured tea.",
+    "It drives in to the scaled root and lets go, the ridges rippling one after another as it spills into %place: %amt.",
+    "Heat blooms in %n before the cum does, and then it comes, pumped deep into %place: %amt, every ridge pulsing like a heartbeat.",
+    "Smoke curls through the hole as the stranger roars and empties into %place: %amt, the ridges flared stiff to keep it in.",
+    "It cums with a hiss like a kettle coming to the boil, and %place is filled: %amt, warm as a hearthstone.",
+    "The stranger's claws scrape the wood as the ridged cock throbs and empties into %place: %amt, the heat of it lingering long after.",
+  ],
+  double: [
+    "Both cocks unload at once, one into %n's pussy and one into %n's ass: %amt between them, filling %n front and back.",
+    "The two cocks jerk together and empty, %n's pussy and ass flooded in the same heartbeat: %amt between them.",
+    "First the lower one, then the upper, and then both at once: %amt pumped into %n's pussy and ass till %n can't tell where one load ends and the other starts.",
+    "The stranger shoves both in to the root and groans as they pulse together in %n's pussy and ass: %amt, shared out between them.",
+    "Pussy and ass both get it at once, two cocks throbbing through the thin wall inside %n: %amt between the pair of them.",
+    "Both cocks swell and let go together, and %n is filled twice over: %amt, warm and slick in two places at once.",
+  ],
+};
 function finishLine(v, hole, ml, inside, funnel, pick = pickFrom) {
   const amt = AMOUNT(ml) + ", easily " + Math.round(ml) + " mL of it";
   if (hole === "mouth" && funnel) return "The stranger cums straight into the funnel: " + amt + ", pouring down the tube and into %n's throat whether %n swallows or not.";
   if (!inside) return pick(PAINT).replace("%where", pick(OUTSIDE[hole])).replace("%amt", amt);
-  const place = HOLE_PLACE[hole];
-  switch (v.type) {
-    case "canine": return "The knot shoves in and locks, and the stranger cums deep into " + place + ": " + amt + ", pumped in pulse after pulse while they're tied together.";
-    case "equine": return "The flare blooms wide inside " + place + " and the horse cock floods it: " + amt + ", so much it pushes back out around the shaft.";
-    case "feline": return "It cums in quick hard jerks deep in " + place + ": " + amt + ", and the barbs rake every inch of %n on the way out.";
-    case "draconic": return "Every ridge swells and throbs at once as it empties into " + place + ": " + amt + ", hot as bathwater.";
-    case "double": return "Both cocks unload at once, one into %n's pussy and one into %n's ass: " + amt + " between them, filling %n from both ends.";
-    default: if (VM.FINISH[v.type]) return VM.FINISH[v.type](place, amt);
-      return pick(["It buries itself to the hilt and cums deep in " + place + ": " + amt + ", throbbing with every spurt while %n shudders around it.",
-                              "With a strangled groan it empties into " + place + ": " + amt + ", pulse after pulse, until %n can feel the heat of it spreading."]);
-  }
+  return pick(FINISH_IN[v.type] || FINISH_IN.human).replace(/%place/g, HOLE_PLACE[hole]).replace(/%amt/g, amt);
 }
 const KNOT_TIE = ["The knot won't come free. %n is stuck to the wall, tied, the stranger panting on the other side, cum trapped deep inside.",
                   "Tied fast. Every little shift of the stranger tugs at %n from the inside, and there's nothing to do but wait for the knot to go down.",
@@ -1085,6 +1188,7 @@ Object.assign(REVEAL, VM.REVEAL);
 Object.assign(ENTRY, VM.ENTRY);
 Object.assign(TYPE_RHYTHM, VM.TYPE_RHYTHM);
 Object.assign(PERSONAS, VM.PERSONAS);
+Object.assign(FINISH_IN, VM.FINISH);
 // and fuller middles (visitors-more.js DEEPER)
 for (const h of ["mouth", "vulva", "butt"]) { into(RHYTHM[h].mid, VM.DEEPER.RHYTHM[h]); into(REACT[h].mid, VM.DEEPER.REACT[h]); }
 into(ATMOS, VM.DEEPER.ATMOS);

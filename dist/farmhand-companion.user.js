@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.121.0
+// @version      0.122.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.121.0";
+  var VERSION = "0.122.0";
 
   // shared/species.js
   var WORDS = {
@@ -21093,10 +21093,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         activity(a, p);
         break;
       case "Forget": {
-        const sel = a.selection || { all: true }, has2 = (x) => sel.all || (sel.instructions || []).includes(x);
-        if (has2("Denial")) T.denyUntil = 0;
-        if (has2("Insatiable")) T.needyUntil = 0;
-        if (has2("Speak Phrase")) T.phrase = null;
+        const sel = a.selection || { all: true }, has3 = (x) => sel.all || (sel.instructions || []).includes(x);
+        if (has3("Denial")) T.denyUntil = 0;
+        if (has3("Insatiable")) T.needyUntil = 0;
+        if (has3("Speak Phrase")) T.phrase = null;
         emote(me7 + " blinks, a little lighter, somethin' let go of.");
         break;
       }
@@ -26717,6 +26717,34 @@ The tally on %u's thigh hits %k and its visor chimes. "Quota met. Further use is
 A chime from %u's mask. "New quota logged. %k. %u is grateful for the target."
 "%u acknowledges a quota of %k uses." It turns to the room like it's already countin' who's in it.
 "%k uses per shift. Understood." %u's hand slides down its belly and stops itself just short. Work first.
+== nugget quota.met
+The little screen on %u's case lights up green. "Quota met. %k uses." The nugget inside doesn't stop squirmin' against the glass.
+"%k of %k." %u's speaker says it soft, and the jar fogs where it breathes. "This nugget has been filled enough. It will be filled more."
+A chime from the case. %u has been used %k times today and its placard says so now, in neat white letters.
+"Quota complete." %u's voice is small through the glass. Its holes are still drippin' from the last one. "Display continues."
+The light over %u's case turns from amber to green. %k uses. Somebody taps the glass like they're congratulatin' a fish.
+"This nugget is full of what it was kept for. %k." %u wriggles in its case, sloshin', and waits for the next.
+== nugget quota.set
+"New quota: %k." %u's case hums as the number scrolls across its placard. "This nugget will be filled %k times."
+The placard on %u's case clicks over to a new line: QUOTA %k. The nugget inside reads it upside down through the glass and shivers.
+"%k uses per shift. Logged." %u's speaker says it flat, and the jar fogs a little faster.
+"%u acknowledges %k." It wriggles closer to the open side of its case, holes first. Somebody will have to come to it.
+A soft chime. %k, says the glass. %u stares at it like it's a sentence handed down, and it is.
+"This nugget's quota is %k uses." %u says it to whoever is lookin' in. "Visitin' hours apply."
+== breeding quota.met
+"Covers: %k. Quota met." %u's visor goes green and its hand settles on its belly like it's checkin' the work.
+%u stands still while the board ticks over. %k covers this shift. "This unit has been bred enough. It accepts more."
+"%k of %k covers logged." %u's thighs are wet to the knee and it doesn't wipe them. "Breedin' quota complete."
+The chalk line by %u's number on the stud board gets its last stroke. %k covers. It lifts its hips anyway.
+"Quota met." %u says it to the empty barn, still drippin'. "Whether any of it took is for the checkup to say."
+%u's speaker plays its little two-note chime. %k covers. "This unit remains available for breedin'."
+== breeding quota.set
+"Breedin' quota: %k covers." %u repeats it slow and presses a hand low on its belly. "This unit will be bred %k times."
+%u's visor scrolls the number twice. "%k covers per shift. This unit will present for every one."
+"%k." %u's knees go a little wobbly. "Understood. Covers are what this unit is for."
+A chime from %u's mask. "New quota logged: %k covers. Studs may proceed."
+"%u acknowledges %k covers a shift." It turns its rump toward the stud pens, just in case.
+"%k covers." %u nods once, sharp. "This unit will be kept bred."
 == sex bench.on
 %u lies over the use bench, belly to the leather, and lets the farm girl buckle it down. "%u on the bench. %k."
 "Between users: bench." %u climbs on and spreads itself without bein' told. The straps go tight across its back.
@@ -27569,8 +27597,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     nugget: { m: 1, e: 4, p: 5, g: 3, s: 0, h: 0 }
   };
   var maskText16 = (type, unit, stamp2) => ((stamp2 || (DRONE_TYPES[type] || DRONE_TYPES.labour).word) + " " + String(unit || "00")).slice(0, 16);
-  function uniformPieces(type, unit, has2, stamp2) {
-    const t = DRONE_TYPES[type] ? type : "labour", ok2 = typeof has2 === "function" ? has2 : () => true;
+  function uniformPieces(type, unit, has3, stamp2) {
+    const t = DRONE_TYPES[type] ? type : "labour", ok2 = typeof has3 === "function" ? has3 : () => true;
     const kit = KIT[t].filter((p) => p[4] === "echo").concat(COMMON, KIT[t].filter((p) => p[4] !== "echo"));
     const echo = kit.some((p) => p[4] === "echo" && ok2(p[0], p[1]));
     const out = kit.filter((p) => (p[4] === "echo" ? echo : p[4] === "noEcho" ? !echo : true) && !(echo && p[4] !== "echo" && ECHO_BLOCKS.includes(p[0]))).map(([Group, Name, locked2, Property]) => Object.assign({ Group, Name, locked: !!locked2 }, Property ? { Property: JSON.parse(JSON.stringify(Property)) } : {}, LATEX_GROUPS.includes(Group) ? { latex: true } : {}));
@@ -27578,8 +27606,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     out.push({ Group: "ItemHead", Name: "DroneMask", locked: true, mask: true, latex: true, Property: { TypeRecord: Object.assign({}, MASK[t]), Text: maskText16(t, unit, stamp2) } });
     return out;
   }
-  function teleporterFirst(items, has2) {
-    const ok2 = typeof has2 === "function" ? has2 : () => true, list2 = Array.isArray(items) ? items.filter(Boolean) : [];
+  function teleporterFirst(items, has3) {
+    const ok2 = typeof has3 === "function" ? has3 : () => true, list2 = Array.isArray(items) ? items.filter(Boolean) : [];
     if (!ok2(TELEPORTER[0], TELEPORTER[1])) return list2;
     const [Group, Name, locked2, Property] = TELEPORTER;
     const mine5 = list2.find((it) => it.Group === Group && it.Name === Name);
@@ -28976,6 +29004,64 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var MORE_ADDED = droneMore(MORE_TEXT_A) + droneMore(MORE_TEXT_B) + droneMore(MORE_TEXT_C) + droneMore(MORE_TEXT_D) + droneMore(MORE_TEXT_E) + droneMore(MORE_TEXT_F) + droneMore(MORE_TEXT_G);
 
+  // shared/craftdesc.js
+  var SWAP = { "\u2018": "'", "\u2019": "'", "\u201C": '"', "\u201D": '"', "\u2013": "-", "\u2014": " - ", "\u2026": "...", "\xA0": " ", "\xA7": "", "\xB6": "" };
+  var gameOf = (w) => w || (typeof window !== "undefined" ? window : globalThis);
+  function plainDesc(d, w) {
+    const s = String(d || "");
+    try {
+      const C2 = gameOf(w).CraftingDescription;
+      if (C2 && typeof C2.Decode === "function") return C2.Decode(s);
+    } catch (e) {
+    }
+    if (s.charCodeAt(0) === 0) return Array.from(s.slice(1, 200)).map((c) => {
+      const n = c.charCodeAt(0), a = Math.floor(n / 256), b = n - a * 256;
+      return (a ? String.fromCharCode(a) : "") + (b ? String.fromCharCode(b) : "");
+    }).join("");
+    return s.slice(0, 200);
+  }
+  function latinDesc(text3, max) {
+    const lim = max || 398;
+    let t = String(text3 || "").replace(/[\u2018\u2019\u201c\u201d\u2013\u2014\u2026\u00a0\u00a7\u00b6]/g, (c) => SWAP[c]).replace(/[^\x20-\xa6\xa8-\xb5\xb7-\xff]/g, "").replace(/\s+/g, " ").trim();
+    if (t.length > lim) {
+      t = t.slice(0, lim);
+      const dot = t.lastIndexOf(". ");
+      t = dot > lim * 0.75 ? t.slice(0, dot + 1) : t.replace(/\s+\S*$/, "");
+    }
+    return t;
+  }
+  function packDesc(text3, w) {
+    const t = latinDesc(text3, 398);
+    if (t.length <= 200) return t;
+    try {
+      const C2 = gameOf(w).CraftingDescription;
+      if (C2 && typeof C2.Encode === "function") {
+        const e = C2.Encode(t);
+        if (e) return e;
+      }
+    } catch (e) {
+    }
+    return latinDesc(t, 200);
+  }
+  var has = (A, list2) => list2.some((e) => Array.isArray(A.Effect) && A.Effect.includes(e) || Array.isArray(A.AllowEffect) && A.AllowEffect.includes(e));
+  var GAG = ["GagVeryLight", "GagEasy", "GagLight", "GagNormal", "GagMedium", "GagHeavy", "GagVeryHeavy", "GagTotal", "GagTotal2", "GagTotal3", "GagTotal4"];
+  var BLIND = ["BlindLight", "BlindNormal", "BlindHeavy", "BlindTotal"];
+  var DEAF = ["DeafLight", "DeafNormal", "DeafHeavy", "DeafTotal"];
+  var OK_PICK = ["Large", "Small", "Thick", "Thin", "Secure", "Loose", "Decoy", "Malleable", "Rigid", "Simple", "Puzzling", "Painful", "Comfy", "Strong", "Flexible", "Nimble", "Arousing", "Dull", "Edging", "Heavy", "Light", "Deaf", "Audible"];
+  function gearEffects(A, want) {
+    const out = [];
+    if (typeof want === "string" && OK_PICK.includes(want)) out.push(want);
+    if (A) {
+      if (has(A, ["Egged", "Vibrating"])) out.push("Arousing");
+      else if (has(A, GAG)) out.push("Large");
+      else if (has(A, BLIND)) out.push("Thick");
+      else if (has(A, DEAF)) out.push("Deaf");
+      if (A.IsRestraint || A.Difficulty > 0) out.push("Secure");
+    }
+    const two2 = [...new Set(out)].slice(0, 2);
+    return { Property: two2[0] || "Normal", Effects: Object.fromEntries(two2.map((k) => [k, 1])) };
+  }
+
   // shared/visor.js
   var VISOR_RE = /farm visor:\s*#([a-z0-9]{6,12})/i;
   var PUBLIC_BASE = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/public/visor/";
@@ -29196,7 +29282,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return "farm visor: #" + code + (n ? " \xB7 " + n + " session" + (n === 1 ? "" : "s") : "");
   }
   var codeIn = (desc) => {
-    const m = VISOR_RE.exec(String(desc || ""));
+    const m = VISOR_RE.exec(plainDesc(desc));
     return m ? m[1].toLowerCase() : "";
   };
 
@@ -32659,14 +32745,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (m.wash) return washMarks();
     if (!prefs3.marks) return { ok: false, why: "off" };
     let next = bundle(), mem = load4();
-    const has2 = (g) => next.find((b) => b.Group === g);
+    const has3 = (g) => next.find((b) => b.Group === g);
     if (Array.isArray(m.splat) && m.splat.length) {
       const col = typeof m.color === "string" && /^#[0-9a-fA-F]{6}$/.test(m.color) ? m.color.toUpperCase() : null;
       const colOf = (b) => typeof b.Color === "string" && /^#/.test(b.Color) ? b.Color.toUpperCase() : null;
       const mine5 = next.filter((b) => b.Name === "Splatters" && SPLAT_GROUPS.includes(b.Group));
       let it = mine5.find((b) => colOf(b) === col);
       if (!it) {
-        const g = SPLAT_GROUPS.find((x) => !has2(x) && groupOf(x));
+        const g = SPLAT_GROUPS.find((x) => !has3(x) && groupOf(x));
         if (g) {
           it = { Group: g, Name: "Splatters", Property: { TypeRecord: {} } };
           if (col) it.Color = col;
@@ -32699,7 +32785,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (m.write && cleanText(m.write.line)) {
       let it = next.find((b) => b.Name === "BodyWritings" && WRITE_GROUPS.includes(b.Group));
       if (!it) {
-        const g = WRITE_GROUPS.find((x) => !has2(x) && groupOf(x));
+        const g = WRITE_GROUPS.find((x) => !has3(x) && groupOf(x));
         if (g) {
           it = { Group: g, Name: "BodyWritings", Property: { Text: "", Text2: "", Text3: "", TypeRecord: { p: 4, s: 0, t: 1 } } };
           next.push(it);
@@ -33235,7 +33321,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   };
   var isFarmGear = (b) => {
-    const c = b.Craft, d = c ? String(c.Description || "") : "";
+    const c = b.Craft, d = c ? plainDesc(c.Description) : "";
     return !!(c && (d.includes(FARM_TAG) || d.includes(OLD_TAG) || knownNames().includes(c.Name) && (!c.MemberNumber || c.MemberNumber === P3().MemberNumber)));
   };
   var GEAR_KEY = "fhc-gear";
@@ -33378,6 +33464,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
         continue;
       }
       const color = (typeof g.color === "string" && /^#[0-9a-fA-F]{6}$/.test(g.color) ? g.color : null) || slot.color || "Default";
+      let fx2 = { Property: "Normal", Effects: {} };
+      try {
+        fx2 = gearEffects(typeof window.AssetGet === "function" ? window.AssetGet(P3().AssetFamily, group, item) : null, g.prop);
+      } catch (e) {
+      }
       const it = {
         Group: group,
         Name: item,
@@ -33386,8 +33477,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         Craft: {
           Item: item,
           Name: String(g.name).slice(0, 30),
-          Description: (FARM_TAG + " " + String(g.desc || "").slice(0, 180)).trim(),
-          Property: "Normal",
+          Description: packDesc(FARM_TAG + " " + String(g.desc || "")),
+          Property: fx2.Property,
+          Effects: fx2.Effects,
           Color: Array.isArray(color) ? color.join(",") : color,
           Lock: "",
           Private: true,
@@ -33814,11 +33906,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     return out;
   }
-  var farmGear = (craft) => !!(craft && String(craft.Description || "").startsWith(FARM_TAG2));
+  var farmGear = (craft) => !!(craft && plainDesc(craft.Description).startsWith(FARM_TAG2));
   function pieceOf(it) {
     const g = it && it.Asset && it.Asset.Group && it.Asset.Group.Name, slot = GROUP_SLOT[g];
     if (!slot || farmGear(it.Craft)) return null;
-    const p = { slot, label: clip(it.Craft && it.Craft.Name || it.Asset.Description || it.Asset.Name, 28), items: [it.Asset.Name], desc: clip(it.Craft && it.Craft.Description, 160) };
+    const p = { slot, label: clip(it.Craft && it.Craft.Name || it.Asset.Description || it.Asset.Name, 28), items: [it.Asset.Name], desc: clip(it.Craft && plainDesc(it.Craft.Description), 380) };
     const col = hexOf(it.Color);
     if (col) p.color = col;
     return Object.assign(p, settingOf(it.Asset, it.Property && it.Property.TypeRecord));
@@ -36643,19 +36735,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
       saved = "";
     }
     const fam = W27.Player && W27.Player.AssetFamily || "Female3DCG", items = [];
-    const has2 = (g, n) => typeof W27.AssetGet === "function" ? !!W27.AssetGet(fam, g, n) : true;
+    const has3 = (g, n) => typeof W27.AssetGet === "function" ? !!W27.AssetGet(fam, g, n) : true;
     try {
       if (saved && W27.LZString) {
         const o = JSON.parse(W27.LZString.decompressFromBase64(saved) || "null");
         if (o && Array.isArray(o.items) && o.items.length) {
           o.items = o.items.filter((it) => it && it.Group !== keep5 && !(keep5 && it.Name === "DroneMask"));
-          if (type === "nugget") o.items = teleporterFirst(o.items, has2).map((it) => it.Color ? it : Object.assign({}, it, { Color: droneColour(typeof W27.AssetGet === "function" ? W27.AssetGet(fam, it.Group, it.Name) : null, type, false) }));
+          if (type === "nugget") o.items = teleporterFirst(o.items, has3).map((it) => it.Color ? it : Object.assign({}, it, { Color: droneColour(typeof W27.AssetGet === "function" ? W27.AssetGet(fam, it.Group, it.Name) : null, type, false) }));
           return W27.LZString.compressToBase64(JSON.stringify(o));
         }
       }
     } catch (e) {
     }
-    for (const p of uniformPieces(type, unit, has2, D && D.x ? D.x.stamp : "")) {
+    for (const p of uniformPieces(type, unit, has3, D && D.x ? D.x.stamp : "")) {
       if (p.mask && keep5) continue;
       if (p.Group === keep5) continue;
       const A = typeof W27.AssetGet === "function" ? W27.AssetGet(fam, p.Group, p.Name) : null;
@@ -42674,10 +42766,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var LT = "\u2039";
   var GT = "\u203A";
   var DEEPEST = 32;
-  var has = (s) => s.indexOf("<") !== -1 || s.indexOf(">") !== -1;
+  var has2 = (s) => s.indexOf("<") !== -1 || s.indexOf(">") !== -1;
   var plain2 = (s) => String(s).replace(/</g, LT).replace(/>/g, GT);
   function walk2(v, depth) {
-    if (typeof v === "string") return has(v) ? plain2(v) : v;
+    if (typeof v === "string") return has2(v) ? plain2(v) : v;
     if (!v || typeof v !== "object") return v;
     if (depth > DEEPEST) return null;
     if (Array.isArray(v)) {
@@ -42686,7 +42778,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     for (const k of Object.keys(v)) {
       const nv = walk2(v[k], depth + 1);
-      if (has(k)) {
+      if (has2(k)) {
         delete v[k];
         v[plain2(k)] = nv;
       } else v[k] = nv;
@@ -42698,7 +42790,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     try {
       if (!data || typeof data !== "object") return data;
       if (data.Type === "Hidden" && data.Content === "BCP" && data.Dictionary && typeof data.Dictionary === "object") walk2(data.Dictionary, 0);
-      else if (data.Type === "Whisper" && typeof data.Content === "string" && BCP_WHISPER.test(data.Content) && has(data.Content)) data.Content = plain2(data.Content);
+      else if (data.Type === "Whisper" && typeof data.Content === "string" && BCP_WHISPER.test(data.Content) && has2(data.Content)) data.Content = plain2(data.Content);
     } catch (e) {
     }
     return data;

@@ -159,7 +159,7 @@ const companion = (mn, d) => handlers.ChatRoomMessage({ Sender: mn, Type: 'Hidde
   const dosesOf = (t) => Object.entries(DOSE_WORDS).filter(([, re]) => re.test(t.toLowerCase())).map(([k]) => k);
   const strayDose = pieces.filter(x => { const t = W.__wildDesc(x, false); return dosesOf(t).length && HOW.test(t); });
   ok(!strayDose.length, 'unlaced, no kit piece doses anybody (' + strayDose.map(x => x.label).join(', ') + ')');
-  const badLace = pieces.filter(x => x.laced).filter(x => { const t = W.__wildDesc(x, true); return dosesOf(t).length < 1 || !HOW.test(t) || t.length > 180; });
+  const badLace = pieces.filter(x => x.laced).filter(x => { const t = W.__wildDesc(x, true); return dosesOf(t).length < 1 || !HOW.test(t) || t.length > W.__cfg.GEAR_DESC_MAX; });
   ok(pieces.filter(x => x.laced).length >= 20 && !badLace.length, 'laced: every laced piece names one dose and how it gets in, and fits in what the game keeps (' + badLace.map(x => x.label + ' ' + W.__wildDesc(x, true).length).join(', ') + ')');
   W.__companionSet(500, { limbs: true });
   let got = new Set(); for (let i = 0; i < 40; i++) { P(500).wildKit = null; got.add(W.__wildKitFor(500, 'barn').name); }

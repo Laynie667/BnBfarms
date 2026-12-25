@@ -95,7 +95,7 @@ const free = (mn) => { const r = P(mn); if (r) { r.penned = null; r.stocked = nu
   const g2 = Object.values(P(500).gear || {});
   const proto = g2.find(x => /Milker Mk II|Stimulator|Silk Gland|Obedience Collar/.test(x.label));
   ok(((P(500).trapLog || []).slice(-1)[0] || {}).kind === 'labtest' && !!proto, 'the doc fits a prototype and sends them out to field-test it (' + g2.map(x => x.label).join(', ') + ')');
-  ok(proto && /lactation|fertility|egg laying|obedience/.test(proto.desc), '...with the farm\'s own tags on it, that the farm girl reads while it\'s worn: ' + (proto && proto.desc.slice(0, 90)));
+  ok(proto && /lactation|milk-making|fertility|egg laying|obedience/.test(proto.desc), '...with the farm\'s own tags on it, that the farm girl reads while it\'s worn: ' + (proto && proto.desc.slice(0, 90)));
   ok(g2.some(x => /injector|drip|when touched|on climax|when spanked/i.test(x.desc)), '...and with wild traps laced on, the Dispensary\'s words too');
   ok(/lab|doc|prototype|trial/i.test(said(n)), '...in the lab\'s own words');
   // ── one thing has them at a time (Nov 24; Laynie: "trap suppression when being led by the farm, like to start a hypno session") ──

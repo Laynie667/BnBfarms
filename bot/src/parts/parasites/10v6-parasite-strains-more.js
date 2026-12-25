@@ -114,7 +114,7 @@
     const out = [];
     for (const x of STRAIN_SPREAD[k] || []){
       if (P.stage < x.at || (x.upTo && P.stage > x.upTo)) continue;
-      out.push(Object.assign({ slot: x.slot, name: x.name, items: x.items, desc: (STRAINS[k].name+" strain. "+x.desc).slice(0, 180) }, base));
+      out.push(Object.assign({ slot: x.slot, name: x.name, items: x.items, desc: (STRAINS[k].name+" strain. "+x.desc).slice(0, CFG.GEAR_DESC_MAX) }, base));
     }
     if (k === "weaver" && (g.cocoonUntil || 0) > Date.now())
       out.push(Object.assign({ slot: "arms", name: "Weaver's Cocoon", items: ["Web"], only: true, desc: "Weaver strain. Both arms spun up tight in silk against the body, a cocoon from shoulder to wrist. It'll let go in a few minutes. Probably." }, base));

@@ -101,7 +101,7 @@ const cmd=async(mn,text,ms)=>{ const k=sent.length; handlers.AccountBeep({Member
   ok(lb && lb.how==='induced' && lb.midwife===221397, 'a yes brings labour on, with the one who brought it as midwife');
   ok(lb && Math.round((lb.until-lb.start)/60000)===60, '...a first single: 60 minutes');
   ok(/calvin'/.test(said(k)), "the water breaks in the calvin' pen ("+said(k).slice(0,120)+")");
-  ok(beepsTo(k,221397).some(t=>/Midwives wanted|midwife's hands/.test(t)), 'staff on duty get called');
+  ok(beepsTo(k,221397).some(t=>/\?midwife \w/.test(t)), 'staff on duty get called');   // (Dec 25: five call lines now; each says ?midwife <who>)
 
   // ── helpin' it along ──
   const u0=P(500).labour.until;

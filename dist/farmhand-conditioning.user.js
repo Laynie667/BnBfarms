@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Conditioning
 // @namespace    bnbfarm
-// @version      2.25.0
+// @version      2.26.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-conditioning.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -5371,6 +5371,34 @@ The tally on %u's thigh hits %k and its visor chimes. "Quota met. Further use is
 A chime from %u's mask. "New quota logged. %k. %u is grateful for the target."
 "%u acknowledges a quota of %k uses." It turns to the room like it's already countin' who's in it.
 "%k uses per shift. Understood." %u's hand slides down its belly and stops itself just short. Work first.
+== nugget quota.met
+The little screen on %u's case lights up green. "Quota met. %k uses." The nugget inside doesn't stop squirmin' against the glass.
+"%k of %k." %u's speaker says it soft, and the jar fogs where it breathes. "This nugget has been filled enough. It will be filled more."
+A chime from the case. %u has been used %k times today and its placard says so now, in neat white letters.
+"Quota complete." %u's voice is small through the glass. Its holes are still drippin' from the last one. "Display continues."
+The light over %u's case turns from amber to green. %k uses. Somebody taps the glass like they're congratulatin' a fish.
+"This nugget is full of what it was kept for. %k." %u wriggles in its case, sloshin', and waits for the next.
+== nugget quota.set
+"New quota: %k." %u's case hums as the number scrolls across its placard. "This nugget will be filled %k times."
+The placard on %u's case clicks over to a new line: QUOTA %k. The nugget inside reads it upside down through the glass and shivers.
+"%k uses per shift. Logged." %u's speaker says it flat, and the jar fogs a little faster.
+"%u acknowledges %k." It wriggles closer to the open side of its case, holes first. Somebody will have to come to it.
+A soft chime. %k, says the glass. %u stares at it like it's a sentence handed down, and it is.
+"This nugget's quota is %k uses." %u says it to whoever is lookin' in. "Visitin' hours apply."
+== breeding quota.met
+"Covers: %k. Quota met." %u's visor goes green and its hand settles on its belly like it's checkin' the work.
+%u stands still while the board ticks over. %k covers this shift. "This unit has been bred enough. It accepts more."
+"%k of %k covers logged." %u's thighs are wet to the knee and it doesn't wipe them. "Breedin' quota complete."
+The chalk line by %u's number on the stud board gets its last stroke. %k covers. It lifts its hips anyway.
+"Quota met." %u says it to the empty barn, still drippin'. "Whether any of it took is for the checkup to say."
+%u's speaker plays its little two-note chime. %k covers. "This unit remains available for breedin'."
+== breeding quota.set
+"Breedin' quota: %k covers." %u repeats it slow and presses a hand low on its belly. "This unit will be bred %k times."
+%u's visor scrolls the number twice. "%k covers per shift. This unit will present for every one."
+"%k." %u's knees go a little wobbly. "Understood. Covers are what this unit is for."
+A chime from %u's mask. "New quota logged: %k covers. Studs may proceed."
+"%u acknowledges %k covers a shift." It turns its rump toward the stud pens, just in case.
+"%k covers." %u nods once, sharp. "This unit will be kept bred."
 == sex bench.on
 %u lies over the use bench, belly to the leather, and lets the farm girl buckle it down. "%u on the bench. %k."
 "Between users: bench." %u climbs on and spreads itself without bein' told. The straps go tight across its back.
@@ -8499,7 +8527,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   connect({
     name: "conditioning",
     label: "Conditioning",
-    version: "2.25.0",
+    version: "2.26.0",
     // (its addon.json's, put in by the build)
     guide: "Guided trance sessions in the farm's voice, put together from the farm's trance library (inductions, deepeners, suggestions, triggers, wakes). Needs ?hypno on; ?depth fun|deep|nhl sets the deepest you allow. Your herd leader runs them with ?hyp <who> [level] [session <name>] [say <their own words>], or take yourself under with ?hyp me. With LSCG (its hypnosis on, and the farm let in under LSCG settings \u2192 Extensions \u2192 B&B Farm): you go under LSCG's own trance in the farm's name, its beats play if you turned them on, and a session's triggers go into your LSCG as its own suggestions (tick Allow suggestions). Without LSCG, the farm's own trance and triggers. ?lowpose kneel|fours picks the pose a trigger puts you in. ?planted shows what the farm planted; ?planted remove <name> takes one out. With ECHS: ?hypnotize me (or ?hyp <who> [level] echs). Sessions count toward conditioning tiers (3, 7, 15, 30). ?wake or ?safe ends one at once. The farm's pull: with ?hypno on and the Companion, it builds through the day (a haze, a whisper, a blurred line); triggers, sessions and milkin's feed it, time away drains it. From 60 your words start slippin', and at 100 you drop under and the farm takes you down. Your Companion's trance settings switch it, and the slippin', off. LSCG's suggestion editor gets the farm's own instructions too (make your sound, go to a free milkin' stall, beg to be milked). A drone on shift (the Companion's \u{1F916} Drone duty) gets the drone set instead: the program loads at its post on a quiet stretch, most of an hour apart, as deep as its rank (never deeper than you allow).",
     setup(a) {

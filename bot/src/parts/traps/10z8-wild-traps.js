@@ -116,7 +116,12 @@
     "A board that was only a board gives under %n like a trapdoor, and somethin' underneath has been waitin' all day.",
     "The straw shifts under %n's feet like it's breathin', and then it isn't straw, and it has them.",
     "There was nothin' on that tile. There's somethin' on it now, and it's got %n by the ankles before they've finished the step.",
-    "%n puts their foot down, and the farm takes it, and the rest of them with it. Nobody set this one. It set itself."];
+    "%n puts their foot down, and the farm takes it, and the rest of them with it. Nobody set this one. It set itself.",
+    "A hay bale %n's walked past a dozen times rolls over on its own, and whatever was curled in the hollow underneath is a lot quicker than they are.",
+    "The pasture grass parts round %n's legs like water, and a loop of rope that's been lyin' in it all along snaps shut round their knees.",
+    "%n hears one click under the boards, just the one, and then the floor tips and they're slidin' down a chute into the dark, and somethin' at the bottom catches them.",
+    "The birds go quiet and the air goes sweet and still, and %n's only halfway to wonderin' why when the ground reaches up and grabs them.",
+    "%n's lookin' the other way. The farm isn't. Somethin' comes up out of the straw and has them before they've so much as turned their head."];
   function wildSpring(mn, w, now){
     const r = rec(mn); if (!r || !wildFor(mn)) return false;
     if (now - (r.trapAt || 0) < CFG.WILD.GRACE_S*1000 || heldByTrap(mn) || (state.trapRuns && state.trapRuns.has(mn))) return false;
@@ -149,7 +154,7 @@
   // deaf, gagged, bound, plugged, belled, chained; a hunt prize in a hunt), and whatever the trap itself leaves where the
   // kit's left room. Every piece stays till somebody else takes it off. Never the same kit twice runnin' for one of them.
   const WILD_CUFFS = { when: "after", slot: "arms", label: "Wild Trap Cuffs", items: ["LeatherCuffs", "SteelCuffs"], opt: "Wrist",
-    desc: "Cuffs a wild trap snapped on and locked behind their back. They don't come off for the one wearin' them: somebody else has to." };
+    desc: "Cuffs a wild trap snapped on out of nowhere and locked behind their back: thick worn leather, steel rings, no key anywhere in sight. They don't come off for the one wearin' them, however they twist and tug; somebody else has to. Till then the hands are useless and everything in front is on offer." };
   // a limb kit only for those who said yes to it AND whose game has Echo's teleporter (their Companion says so: limbs)
   function wildLimbsFor(mn){ const r = rec(mn), c = state.companions && state.companions.get(mn); return !!(r && r.wildLimbs && c && c.limbs); }
   function wildKitFor(mn){

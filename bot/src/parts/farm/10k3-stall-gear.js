@@ -17,10 +17,10 @@
     if (!r || !r.stallGear || !p || !p.stall || (p.stallFreeUntil || 0) > now) return [];
     const st = p.stall, until = Math.ceil(((st.until || now + 30*60000) + 5*60000) / 60000) * 60000, out = [];
     if (st.kind !== "cock") out.push({ slot: "cups", name: "Stall Milker", items: ["LactationPump"], always: true, until,
-      desc: "The milkin' stall's own cups, latched on and pullin' till you're drained to a quarter." });
+      desc: "The milkin' stall's own cups, glass and rubber worn smooth from a hundred sessions, latched on snug and pullin' in long, patient draws till they're drained down to a quarter. A gauge on the stall post shows the level fallin', the motor sighs and clicks, and the stall stays shut till the needle says they're done." });
     out.push(hasVulva(mn)
-      ? { slot: "device", name: "Stall Sybian", items: ["Sybian"], always: true, until, desc: "The stall's saddle, hummin' under you the whole time you're milked." }
-      : { slot: "device", name: "Stall Stand", items: ["LegSpreadDisplayStand"], always: true, until, desc: "The stall's stand, holdin' you spread and still for the milkin'." });
+      ? { slot: "device", name: "Stall Sybian", items: ["Sybian"], always: true, until, desc: "The stall's saddle, a padded hump straddled with knees in the stirrups, hummin' and throbbin' under them the whole time they're milked. Its rhythm follows the cups': slow pull, quick buzz, slow pull, so the milkin' and the ridin' blur into one long ache. Steppin' off only gets them set straight back on." }
+      : { slot: "device", name: "Stall Stand", items: ["LegSpreadDisplayStand"], always: true, until, desc: "The stall's stand, a steel frame with padded rests for the thighs and a bar that locks the ankles wide, holdin' them spread and still for the milkin'. No shiftin' weight, no closin' up, no wanderin' off: steppin' down only gets them strapped right back in till the session's done, every inch on show." });
     return out;
   }
   // stepped off the stall mid-session: straight back on it (milkingStallTick, 08-production.js). true: put back

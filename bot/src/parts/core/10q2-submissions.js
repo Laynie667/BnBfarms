@@ -32,7 +32,7 @@
     if (!x || typeof x !== "object" || !SUB_SLOTS.includes(x.slot)) return null;
     const items = (Array.isArray(x.items) ? x.items : []).map(String).filter(n => /^[A-Za-z0-9_]{2,40}$/.test(n)).slice(0, 3);
     if (!items.length) return null;
-    const p = { slot: x.slot, label: subStr(x.label, 28) || items[0], items, desc: subStr(x.desc, 160) };
+    const p = { slot: x.slot, label: subStr(x.label, 28) || items[0], items, desc: subStr(x.desc, 380) };
     if (typeof x.color === "string" && /^#[0-9a-fA-F]{6}$/.test(x.color)) p.color = x.color;
     if (typeof x.opt === "string" && /^[A-Za-z0-9_]{1,30}$/.test(x.opt)) p.opt = x.opt;
     if (x.rec && typeof x.rec === "object") { const rr = {}; for (const [k, v] of Object.entries(x.rec)) if (/^[a-z]{1,3}$/.test(k) && Number.isInteger(v) && v >= 0 && v < 40) rr[k] = v; if (Object.keys(rr).length) p.rec = rr; }

@@ -3,7 +3,7 @@
    Outside hardcore, it's written in your Ledger, and any say over your own Deed you'd given away comes back to you
    (perms.ts giveBack: the Property preset, or a say-so somebody took off you). In hardcore it doesn't end hardcore:
    your keyholders are asked to let you out (ring.ts askOut), the way the Dispensary always has. /deed safeword does
-   the same.
+   the same. Outside hardcore it also puts back the add-on settings a keyholder changed (addonsets.ts).
 */
 import { me, type Mod } from "./game";
 import { add } from "./ledger";
@@ -17,6 +17,7 @@ import { dealsSafeword } from "./deeds";
 import { ordersSafeword } from "./orders";
 import { brandSafeword } from "./brand";
 import { shiftSafeword } from "./shifts";
+import { setsSafeword } from "./addonsets";
 
 export function safeword(from: "game" | "deed"): void {
   // outside hardcore every Deed on you ends first (its rules go back as they were), then punishments, then the rules
@@ -36,8 +37,9 @@ export function safeword(from: "game" | "deed"): void {
     return;
   }
   if (brandSafeword(false)) note("🕊️ Safeword: the brand's off you (and its welds).");
-  const back = giveBack(), lifted = liftForSafeword(false);
+  const back = giveBack(), lifted = liftForSafeword(false), sets = setsSafeword();
   if (lifted.length) note("🕊️ Safeword: every rule's off you (" + lifted.join(", ") + ").");
+  if (sets.length) note("🕊️ Safeword: the settings your keyholders changed are back as they were (" + sets.join("; ") + ").");
   add(me(), "safe", (from === "game" ? "used the game's safeword" : "said the safeword in the Deed") + (back ? ": your say over your own Deed came back to you" : ""), true);
   if (back) note("🕊️ Safeword: your say over your own Deed is back with you. Your keyholders and owner can see that in your Ledger.");
   else if (from === "deed") note("🕊️ Nothin' in your Deed holds you just now. The game's own safeword frees your body any time.");

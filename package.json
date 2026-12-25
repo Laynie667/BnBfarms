@@ -5,10 +5,10 @@
   "type": "module",
   "versions": {
     "bot": "0.139.0",
-    "companion": "0.123.0",
+    "companion": "0.124.0",
     "watcher": "1.0.4",
-    "dispensary": "0.39.0",
-    "deed": "0.21.0"
+    "dispensary": "0.40.0",
+    "deed": "0.22.0"
   },
   "scripts": {
     "build": "node build.mjs",

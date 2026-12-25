@@ -26,6 +26,8 @@ export interface DispPart {
   endDoses?(ids: string[]): number;
   // 0.37.0 and up: loads taken, ever (the quota for loads counts a day's)
   loads?(): number;
+  // 0.40.0 and up: the words for "who can dose you"
+  ladder?(): { id: string; label: string }[];
 }
 export const dosing = (): DispPart | null => { const d = disp(); return d && typeof d.dose === "function" && typeof d.book === "function" ? d : null; };
 export function disp(): DispPart | null {
@@ -37,6 +39,9 @@ export function disp(): DispPart | null {
 export interface CompanionPart {
   hardPrefs(): Record<string, { label: string; on: boolean }>;
   setHardPrefs(want: Record<string, boolean>): string[];
+  // 0.124.0 and up: every switch a keyholder may set (addonsets.ts)
+  remotePrefs?(): { id: string; name: string; items: { id: string; label: string; on: boolean; hint?: string }[] }[];
+  setRemotePrefs?(want: Record<string, boolean>): string[];
 }
 export function companion(): CompanionPart | null {
   try {

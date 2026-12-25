@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.39.0
+// @version      0.40.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8388,7 +8388,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.39.0";
+  var VERSION = "0.40.0";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -14727,6 +14727,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
       return said5;
     },
+    // 0.40.0 and up: the words for "who can dose you", for a keyholder's settings page on the Deed (Dec 25)
+    ladder: () => LADDER.map((r) => ({ id: r.id, label: r.label })),
     keyState: () => {
       const S3 = st();
       return { who: S3.who, clock: S3.clock, off: Object.assign({}, S3.off), doses: doseIds().filter(active).map((id) => ({ id, left: leftMs(id) })) };

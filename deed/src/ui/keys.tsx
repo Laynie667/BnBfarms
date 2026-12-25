@@ -130,6 +130,7 @@ function KeysYouHold() {
                 </select>
                 <button class="btn" disabled={!here(mn)} title={here(mn) ? "" : "In the same room only"} onClick={() => tell(k, keyDo(mn, "extend", { days: d }), "End date set")}>Set</button>
                 <button class="btn" onClick={() => go({ id: "theirs", title: nameOf(mn, w.name), arg: mn })}>Their Deed</button>
+                <button class="btn" disabled={!here(mn)} title={here(mn) ? "" : "In the same room only"} onClick={() => go({ id: "sets", title: nameOf(mn, w.name) + "'s settings", arg: mn })}>Their settings</button>
               </div>
               {say[k] && <div class="say" style={{ width: "100%" }}>{say[k]}</div>}
             </li>

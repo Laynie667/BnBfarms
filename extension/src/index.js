@@ -36,6 +36,7 @@ import { initLocalSave } from "./localsave.js";
 import { initChatlog, logRow } from "./chatlog.js";
 import { initKeys, onWardMsg } from "./keys.js";
 import { hardPrefsOf, setHardPrefsOn, hardNow } from "./hardlock.js";
+import { remotePrefsOf, setRemoteOn } from "./remoteprefs.js";   // your switches, for your keyholders' Deed (Dec 25)
 import { initSettings } from "./settings.js";
 import { nurseryWear, nurseryOff, nurseryWorn, nurseryChange, nurseryPowderTick, nurseryStatsNow } from "./nursery.js";
 import { trophyNews, trophyNext, trophyAnswered, trophyWear, trophyOff, trophyWorn } from "./trophies.js";
@@ -878,6 +879,19 @@ function start() {
       });
       if (said.length) { try { LS.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) { /* fine */ } st.panel.render(); }
       return said.map((x) => "Companion " + x);
+    },
+    // your keyholders' view of your switches, and their word on them, through The Farmhand's Deed (remoteprefs.js)
+    remotePrefs: () => remotePrefsOf(st.panel.prefs, (st.panel.s || {}).switches),
+    setRemotePrefs: (want) => {
+      const p = st.panel.prefs, before = JSON.stringify(p);
+      const said = setRemoteOn(p, (st.panel.s || {}).switches, want, (k, v) => { p[k] = v; }, (k) => {
+        if (k === "brandOff") api.brandSync();
+        if (k === "ink") { api.inkSync(); api.rehello(); }
+        if (/^no/.test(k)) api.rehello();
+      }, (cmd) => st.panel.ask(cmd));
+      if (JSON.stringify(p) !== before) { try { LS.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) { /* fine */ } }
+      if (said.length) st.panel.render();
+      return said;
     },
   });
 

@@ -15,6 +15,7 @@ import { SettingsScreen } from "./settings";
 import { TiesScreen } from "./ties";
 import { SoonScreen } from "./soon";
 import { TheirsScreen } from "./theirs";
+import { TheirSetsScreen } from "./theirsets";
 import { ChangelogScreen } from "./changelog";
 import { RuleBookScreen, RuleScreen, RuleWhenScreen } from "./rules";
 import { PunishScreen } from "./punish";
@@ -74,6 +75,7 @@ function Body(props: { s: Screen }) {
     case "deed": return <DeedScreen id={String(s.arg || "")} />;
     case "soon": return <SoonScreen name={String(s.arg || "")} />;
     case "theirs": return <TheirsScreen mn={Number(s.arg) || 0} />;
+    case "sets": return <TheirSetsScreen mn={Number(s.arg) || 0} />;
     case "changelog": return <ChangelogScreen />;
     case "tally": return <TallyScreen />;
     case "rooms": return <RoomsScreen />;

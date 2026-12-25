@@ -50,6 +50,10 @@ export const PERMS: Perm[] = [
     def: { min: "owner", self: true }, floor: "self", hasSelf: true },
   { id: "shifts", group: "Shifts", label: "Set your shifts", about: "Your Shifts page: when you're on shift for the farm, as what, and its pauses.",
     def: { min: "owner", self: true }, floor: "self", hasSelf: true },
+  // (Dec 25, Laynie: "keyholders could open the farmhand companion settings, dispensary settings, and deed settings to
+  // alter them ... of the ones they hold keys for"): addonsets.ts. You change your own in the add-ons themselves.
+  { id: "settings", group: "Your add-ons", label: "Change your add-on settings", about: "Your Farmhand Companion's switches (what the farm may do to you, and the farm's own) and your Dispensary's (who can dose you, its clock, which doses can take you), from your Deed's page. Never your limits, your privacy, or how things look on your screen. You're told every change, and your safeword (outside hardcore) puts them back.",
+    def: { min: "key", self: true }, floor: "self", hasSelf: false },
   { id: "roles", group: "Your Deed", label: "Change your keyholders and mistresses", about: "Add somebody or take them off, at their own place or below it. Keyholders stay as they are while you're in hardcore.",
     def: { min: "owner", self: true }, floor: "self", hasSelf: true },
 ];
@@ -67,7 +71,7 @@ export function may(mn: number, id: string): boolean {
     if (hardOn()) return false;   // in hardcore your settings are your keyholders' to change
     return say(id).self;
   }
-  if (hardOn() && isKey(mn) && (id === "view" || id === "perms" || id === "roles" || id === "rules" || id === "rules.limited" || id === "punish" || id === "curses")) return true;
+  if (hardOn() && isKey(mn) && (id === "view" || id === "perms" || id === "roles" || id === "rules" || id === "rules.limited" || id === "punish" || id === "curses" || id === "settings")) return true;
   if (P.floor !== "self" && ix(r) <= ix(P.floor)) return true;
   return ix(r) <= ix(say(id).min);
 }
@@ -129,16 +133,16 @@ export interface Preset { id: string; name: string; about: string; set: Record<s
 export const PRESETS: Preset[] = [
   { id: "charge", name: "In charge", about: "Only you change your Deed. Your lovers can see it, and your owner reads your Ledger.",
     set: { view: { min: "lover", self: true }, ledger: { min: "owner", self: true }, perms: { min: "self", self: true }, roles: { min: "self", self: true },
-      rules: { min: "self", self: true }, "rules.limited": { min: "self", self: true }, punish: { min: "self", self: true }, curses: { min: "self", self: true } } },
+      rules: { min: "self", self: true }, "rules.limited": { min: "self", self: true }, punish: { min: "self", self: true }, curses: { min: "self", self: true }, settings: { min: "self", self: true } } },
   { id: "switch", name: "Switch", about: "You and your owner change it. Your whitelist can see it, and your keyholders read your Ledger. (Where every Deed starts.)",
     set: { view: { min: "white", self: true }, ledger: { min: "key", self: true }, perms: { min: "owner", self: true }, roles: { min: "owner", self: true },
-      rules: { min: "owner", self: true }, "rules.limited": { min: "owner", self: true }, punish: { min: "owner", self: true }, curses: { min: "owner", self: true } } },
+      rules: { min: "owner", self: true }, "rules.limited": { min: "owner", self: true }, punish: { min: "owner", self: true }, curses: { min: "owner", self: true }, settings: { min: "key", self: true } } },
   { id: "stock", name: "Livestock", about: "Your keyholders change it, and so can you. Your whitelist can see it.",
     set: { view: { min: "white", self: true }, ledger: { min: "key", self: true }, perms: { min: "key", self: true }, roles: { min: "key", self: true },
-      rules: { min: "key", self: true }, "rules.limited": { min: "owner", self: true }, punish: { min: "key", self: true }, curses: { min: "key", self: true } } },
+      rules: { min: "key", self: true }, "rules.limited": { min: "owner", self: true }, punish: { min: "key", self: true }, curses: { min: "key", self: true }, settings: { min: "key", self: true } } },
   { id: "property", name: "Property", about: "Your keyholders change it, and you can't: you've given your say away. Somebody with the say gives it back, or your safeword does (outside hardcore). Your lovers read your Ledger.",
     set: { view: { min: "white", self: true }, ledger: { min: "lover", self: true }, perms: { min: "key", self: false }, roles: { min: "key", self: false },
-      rules: { min: "key", self: false }, "rules.limited": { min: "key", self: false }, punish: { min: "key", self: false }, curses: { min: "key", self: false } } },
+      rules: { min: "key", self: false }, "rules.limited": { min: "key", self: false }, punish: { min: "key", self: false }, curses: { min: "key", self: false }, settings: { min: "key", self: true } } },
 ];
 export function canPreset(): "locked" | "yours" | null { return hardOn() ? "locked" : !say("perms").self ? "yours" : null; }
 export function putPreset(id: string): boolean {

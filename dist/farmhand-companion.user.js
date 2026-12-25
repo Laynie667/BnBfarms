@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.123.0
+// @version      0.124.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.123.0";
+  var VERSION = "0.124.0";
 
   // shared/species.js
   var WORDS = {
@@ -8497,10 +8497,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var ENDINGS = /(girl|boy|gal|guy|kin|slut|sluts|whore|toy|pet|bimbo|s)$/;
   var known = (w) => {
     if (WORDS[w]) return WORDS[w];
-    const cut2 = w.replace(ENDINGS, "");
-    if (cut2 !== w && cut2.length > 1) {
-      if (WORDS[cut2]) return WORDS[cut2];
-      const again = cut2.replace(ENDINGS, "");
+    const cut3 = w.replace(ENDINGS, "");
+    if (cut3 !== w && cut3.length > 1) {
+      if (WORDS[cut3]) return WORDS[cut3];
+      const again = cut3.replace(ENDINGS, "");
       if (WORDS[again]) return WORDS[again];
     }
     if (/ves$/.test(w) && WORDS[w.replace(/ves$/, "f")]) return WORDS[w.replace(/ves$/, "f")];
@@ -9917,8 +9917,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         for (let cx = 0; cx < cv.width; cx++) {
           const px = Math.round(cx + dx - ux);
           if (px < 0 || px >= u.length || u[px] < 0) continue;
-          const cut2 = Math.round(uy + u[px] + 1 - dy);
-          if (cut2 > 0) g.clearRect(cx, 0, 1, cut2);
+          const cut3 = Math.round(uy + u[px] + 1 - dy);
+          if (cut3 > 0) g.clearRect(cx, 0, 1, cut3);
         }
         cv.underKey = key3;
         cv.under = c;
@@ -10304,8 +10304,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         while (PERF.slow.size > 60) PERF.slow.delete(PERF.slow.keys().next().value);
       }
       function perf() {
-        const cut2 = Date.now() - 9e5, slow = [];
-        for (const [label, e] of PERF.slow) if (e.at > cut2) slow.push({ label, ms: Math.round(e.ms), made: e.made });
+        const cut3 = Date.now() - 9e5, slow = [];
+        for (const [label, e] of PERF.slow) if (e.at > cut3) slow.push({ label, ms: Math.round(e.ms), made: e.made });
         slow.sort((a, b) => b.ms - a.ms);
         return { last: PERF.last, slow: slow.slice(0, 6), keptMB: Math.round(keptBytes() / 1e6), saved: PERF.saved, stored: !!ST };
       }
@@ -10730,10 +10730,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                       const fc = document.createElement("canvas");
                       fc.width = bc.width;
                       fc.height = bc.height;
-                      const fg = fc.getContext("2d"), cut2 = Math.round(ground - (ry - bc.ay));
+                      const fg = fc.getContext("2d"), cut3 = Math.round(ground - (ry - bc.ay));
                       fg.drawImage(bc, 0, 0);
-                      fg.clearRect(0, cut2, fc.width, fc.height - cut2);
-                      const row = fg.getImageData(0, Math.max(0, cut2 - 3), fc.width, 1).data;
+                      fg.clearRect(0, cut3, fc.width, fc.height - cut3);
+                      const row = fg.getImageData(0, Math.max(0, cut3 - 3), fc.width, 1).data;
                       let x0 = -1, x1 = -1;
                       for (let i = 0; i < fc.width; i++) if (row[i * 4 + 3] > 120) {
                         if (x0 < 0) x0 = i;
@@ -10742,30 +10742,30 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                       if (x0 >= 0) {
                         const soft = 16, mid = (x0 + x1) / 2, half = (x1 - x0) / 2;
                         fg.globalCompositeOperation = "destination-out";
-                        const fade = fg.createLinearGradient(0, cut2 - soft, 0, cut2);
+                        const fade = fg.createLinearGradient(0, cut3 - soft, 0, cut3);
                         fade.addColorStop(0, "rgba(0,0,0,0)");
                         fade.addColorStop(1, "rgba(0,0,0,0.9)");
                         fg.fillStyle = fade;
-                        fg.fillRect(0, cut2 - soft, fc.width, soft);
+                        fg.fillRect(0, cut3 - soft, fc.width, soft);
                         for (const sd of [-1, 1]) {
-                          const cx = mid + sd * half, rg = fg.createRadialGradient(cx, cut2, 0, cx, cut2, soft * 1.8);
+                          const cx = mid + sd * half, rg = fg.createRadialGradient(cx, cut3, 0, cx, cut3, soft * 1.8);
                           rg.addColorStop(0, "rgba(0,0,0,1)");
                           rg.addColorStop(1, "rgba(0,0,0,0)");
                           fg.fillStyle = rg;
-                          fg.fillRect(cx - soft * 2, cut2 - soft * 2, soft * 4, soft * 2);
+                          fg.fillRect(cx - soft * 2, cut3 - soft * 2, soft * 4, soft * 2);
                         }
                         fg.globalCompositeOperation = "destination-over";
-                        const sh = fg.createRadialGradient(mid, cut2 - 3, 0, mid, cut2 - 3, half * 1.05);
+                        const sh = fg.createRadialGradient(mid, cut3 - 3, 0, mid, cut3 - 3, half * 1.05);
                         sh.addColorStop(0, "rgba(70,40,36,0.34)");
                         sh.addColorStop(0.75, "rgba(70,40,36,0.2)");
                         sh.addColorStop(1, "rgba(70,40,36,0)");
                         fg.save();
-                        fg.translate(0, cut2 - 3);
+                        fg.translate(0, cut3 - 3);
                         fg.scale(1, 0.09);
-                        fg.translate(0, -(cut2 - 3));
+                        fg.translate(0, -(cut3 - 3));
                         fg.fillStyle = sh;
                         fg.beginPath();
-                        fg.arc(mid, cut2 - 3, half * 1.05, 0, Math.PI * 2);
+                        fg.arc(mid, cut3 - 3, half * 1.05, 0, Math.PI * 2);
                         fg.fill();
                         fg.restore();
                         fg.globalCompositeOperation = "source-over";
@@ -12971,8 +12971,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
               }
             }
           } else {
-            const cut2 = Date.now() - o.days * 864e5, stale = [], fresh2 = [];
-            for (const r of all) (r && r.stamp === o.stamp && r.at > cut2 ? fresh2 : stale).push(r);
+            const cut3 = Date.now() - o.days * 864e5, stale = [], fresh2 = [];
+            for (const r of all) (r && r.stamp === o.stamp && r.at > cut3 ? fresh2 : stale).push(r);
             fresh2.sort((a, b) => b.at - a.at);
             for (const r of fresh2) {
               S5.count++;
@@ -12987,8 +12987,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             }
           }
           setInterval(() => {
-            const cut2 = Date.now() - 6e5;
-            for (const [h2, e] of S5.mem) if (e.bmp && e.born < cut2) {
+            const cut3 = Date.now() - 6e5;
+            for (const [h2, e] of S5.mem) if (e.bmp && e.born < cut3) {
               try {
                 e.bmp.close();
               } catch (er) {
@@ -13350,12 +13350,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       g.globalAlpha = 1;
     }
     if (pressed) {
-      const cut2 = Math.round(cy + S5.ry * (byHand && S0.cut > 0 ? S0.cut : 0.74));
-      g.clearRect(0, cut2, w, hgt - cut2);
+      const cut3 = Math.round(cy + S5.ry * (byHand && S0.cut > 0 ? S0.cut : 0.74));
+      g.clearRect(0, cut3, w, hgt - cut3);
       let x0 = cx, x1 = cx;
       for (let t = 0; t <= Math.PI; t += 0.01) {
         const p = bellyPoint(S5, cx, cy, t);
-        if (p[1] >= cut2) {
+        if (p[1] >= cut3) {
           x0 = Math.min(x0, p[0]);
           x1 = Math.max(x1, p[0]);
         }
@@ -13364,10 +13364,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       g.lineWidth = 2;
       g.lineCap = "round";
       g.beginPath();
-      g.moveTo(x0, cut2 - 1);
-      g.lineTo(x1, cut2 - 1);
+      g.moveTo(x0, cut3 - 1);
+      g.lineTo(x1, cut3 - 1);
       g.stroke();
-      cv.cut = cut2;
+      cv.cut = cut3;
     }
     return cv;
   }
@@ -15386,9 +15386,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       const len = size2 * (0.25 + r() * 0.55) * (0.6 + K2.run * 0.4), w = Math.max(1.6, size2 * 0.032 * K2.width * (0.7 + r() * 0.6)), ang = ang0 !== void 0 ? ang0 : (r() - 0.5) * 0.9;
       const pts = strandPts(r, x, y, len, w, ang);
       if (r() < 0.3) {
-        const cut2 = 4 + Math.floor(r() * 4);
-        strandDraw(ctx7, K2, pts.slice(0, cut2));
-        strandDraw(ctx7, K2, pts.slice(cut2 + 2));
+        const cut3 = 4 + Math.floor(r() * 4);
+        strandDraw(ctx7, K2, pts.slice(0, cut3));
+        strandDraw(ctx7, K2, pts.slice(cut3 + 2));
       } else strandDraw(ctx7, K2, pts);
       {
         const e = pts[pts.length - 1], d = w * (1.1 + r() * 0.6);
@@ -42601,6 +42601,33 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
 
+  // extension/src/remoteprefs.js
+  var cut2 = (s, n) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
+  function remotePrefsOf(prefs3, switches) {
+    const p = prefs3 || {};
+    const groups2 = [{ id: "farm", name: "What the farm may do to them", items: Object.entries(HARD_PREFS).filter(([k]) => k !== "off").map(([k, [label, inv]]) => ({ id: k, label, on: inv ? !p[k] : !!p[k] })) }];
+    if (switches && typeof switches === "object") {
+      groups2.push({ id: "switches", name: "The farm's switches", items: SWITCH_INFO.map(([cmd, label, desc]) => ({ id: "sw:" + cmd, label, on: !!switches[cmd], hint: cut2(desc, 160) })) });
+    }
+    return groups2;
+  }
+  function setRemoteOn(prefs3, switches, want, set2, after, send5) {
+    const said = [], hard = {}, sw = switches && typeof switches === "object" ? switches : null;
+    for (const [k, v] of Object.entries(want || {})) {
+      if (typeof v !== "boolean") continue;
+      if (k === "off") continue;
+      if (Object.prototype.hasOwnProperty.call(HARD_PREFS, k)) {
+        hard[k] = v;
+        continue;
+      }
+      const m = /^sw:([a-z]{2,20})$/.exec(k), info = m && SWITCH_INFO.find((x) => x[0] === m[1]);
+      if (!info || !sw || !!sw[info[0]] === v) continue;
+      send5(info[0] + " " + (v ? "on" : "off"));
+      said.push('farm switch "' + info[1] + '" ' + (v ? "on" : "off") + " (asked of the farm girl)");
+    }
+    return setHardPrefsOn(prefs3, hard, set2, after).map((x) => "Companion " + x).concat(said);
+  }
+
   // extension/src/nursery.js
   var KEY11 = "fhc-nursery";
   var P7 = () => window.Player;
@@ -44177,6 +44204,29 @@ The drones never all make it to the case. %u stays as it is, achin'.
           st3.panel.render();
         }
         return said.map((x) => "Companion " + x);
+      },
+      // your keyholders' view of your switches, and their word on them, through The Farmhand's Deed (remoteprefs.js)
+      remotePrefs: () => remotePrefsOf(st3.panel.prefs, (st3.panel.s || {}).switches),
+      setRemotePrefs: (want) => {
+        const p = st3.panel.prefs, before = JSON.stringify(p);
+        const said = setRemoteOn(p, (st3.panel.s || {}).switches, want, (k, v) => {
+          p[k] = v;
+        }, (k) => {
+          if (k === "brandOff") api4.brandSync();
+          if (k === "ink") {
+            api4.inkSync();
+            api4.rehello();
+          }
+          if (/^no/.test(k)) api4.rehello();
+        }, (cmd) => st3.panel.ask(cmd));
+        if (JSON.stringify(p) !== before) {
+          try {
+            LS.setItem(PREFS_KEY, JSON.stringify(p));
+          } catch (e) {
+          }
+        }
+        if (said.length) st3.panel.render();
+        return said;
       }
     });
     try {

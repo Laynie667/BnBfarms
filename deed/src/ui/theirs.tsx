@@ -147,6 +147,12 @@ export function TheirsScreen(props: { mn: number }) {
       <TheirBrand mn={mn} ver={ver || ""} holder={!!w} />
       <TheirShiftsCard mn={mn} ver={ver || ""} />
       <div class="card">
+        <h2>🔧 Their settings</h2>
+        <p class="muted">Their Farmhand Companion's switches and their Dispensary's, for whoever their Deed lets (their owner and keyholders, unless they've said otherwise). They're told every change.</p>
+        <button class="btn" disabled={!here(mn) || !ver} title={here(mn) && ver ? "" : "In the same room, and they need the Deed"}
+          onClick={() => go({ id: "sets", title: name + "'s settings", arg: mn })}>Open their settings</button>
+      </div>
+      <div class="card">
         <h2>📏 Their Rule book</h2>
         <p class="muted">Their rules, and who may set them, are their Deed's to say.</p>
         <button class="btn" disabled={!here(mn) || !ver} title={here(mn) && ver ? "" : "In the same room, and they need the Deed"}

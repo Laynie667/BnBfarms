@@ -2,6 +2,10 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.22", what: [
+    "Their settings: your owner and keyholders can open your Farmhand Companion's switches (what the farm may do to you, and the farm's own switches) and your Dispensary's (who can dose you, its clock, which doses can take you) from your Deed's page, and change them. It's the new \u201cChange your add-on settings\u201d say-so on Ties: narrow it, or keep it to yourself. Your limits, privacy and how things look on your screen stay yours.",
+    "You're told every change, and it's in your Ledger. Outside hardcore, your safeword puts back what they changed (unless you've changed it yourself since). In hardcore any keyholder may, and it holds.",
+  ] },
   { v: "0.21", what: [
     "Punishments made right on a rule's page: \u201cMake one just for this rule\u201d under what breakin' it brings, and that rule brings it.",
     "Gear from anywhere: a craft from your crafting list, one from theirs (the ones they haven't made private), what they're wearin', or one by its game name. A craft made in LSCG with \u201ccursed\u201d or \u201cenchanted\u201d in its name starts that LSCG curse from their own LSCG, if they've let its maker.",

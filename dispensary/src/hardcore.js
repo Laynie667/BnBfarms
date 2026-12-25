@@ -198,6 +198,8 @@ function keySet(m) {
 export const deedPart = Object.freeze({
   letOut: (by) => { const n = clearAll("keyholder"); if (n) { log(by, "let you out through the Deed (" + n + " dose" + (n === 1 ? "" : "s") + " lifted)"); save(); } onChange(); return n; },
   keySet: (by, m) => { const said = keySet(m); if (said.length) { log(by, "changed " + said.join(", ") + " (through the Deed)"); save(); onChange(); } return said; },
+  // 0.40.0 and up: the words for "who can dose you", for a keyholder's settings page on the Deed (Dec 25)
+  ladder: () => LADDER.map((r) => ({ id: r.id, label: r.label })),
   keyState: () => { const S = st(); return { who: S.who, clock: S.clock, off: Object.assign({}, S.off), doses: doseIds().filter(active).map((id) => ({ id, left: leftMs(id) })) }; },
   // a copy of the Deed's hardcore and keys, so they still hold here if the Deed's ever taken out
   mirror: (h) => {

@@ -269,7 +269,7 @@ function page(o) {
   XD.st().who = "owner";
   const dz = DD.makePun(OWNER, { kind: "dose", name: "Denied", dose: "Denial Serum", strength: "double" });
   const dzd = DD.punDefs().find((x) => x.id === dz.id);
-  ok(!dz.why && dzd && dzd.dose === "denial" && dzd.doseName === "Denial Serum" && dzd.strength === "double", "on it, they make one: a double dose of Denial Serum");
+  ok(!dz.why && dzd && dzd.doses.length === 1 && dzd.doses[0].id === "denial" && dzd.doses[0].name === "Denial Serum" && dzd.doses[0].strength === "double" && dzd.how === "once", "on it, they make one: a double dose of Denial Serum");
   ok(DD.givePun(OWNER, dz.id) === null && X.active("denial") && X.dose("denial").x === 2, "given: the Dispensary doses you");
   ok(!DD.punRunning().some((r) => r.id === dz.id), "on the Dispensary's own clock (nothin' runs in the Deed)");
   ok(DD.st().ledger.some((e) => e.k === "pun" && /dose of Denial Serum/.test(e.what)), "it's in your Ledger");
@@ -281,11 +281,85 @@ function page(o) {
   ok(DD.givePun(OWNER, dz.id) === "dosefail", "a dose you've switched off in the Dispensary isn't given");
   XD.st().off.denial = false;
   ok(DD.startPun(dz.id, "speech.banned", "ignore", 0) === "", "broken again while it's in you, and it says nothin' more: nothin' more");
+  // several at once, each set up on its own (Dec 25, Laynie: "being able to select and configure the effects")
+  X.end && X.end("denial");
+  for (const id of ["denial", "fillout", "tender", "sedative"]) if (XD.active(id)) XD.st().doses[id] = undefined, delete XD.st().doses[id];
+  const bk = X.deedPart().book(), fo = bk.find((x) => x.id === "fillout");
+  ok(fo && fo.choices.some((c) => c.v === "belly") && bk.find((x) => x.id === "tender").choices.some((c) => c.v === "clit"), "the Dispensary's book says what each dose can be set to (Fill-Out's belly, Tender's spots)");
+  const mz = DD.makePun(OWNER, { kind: "dose", name: "Swell", how: "once", doses: [{ id: "denial", strength: "triple" }, { id: "fillout", p: "belly", len: 45 }, { id: "tender", p: "nowhere" }] });
+  const mzd = DD.punDefs().find((x) => x.id === mz.id);
+  ok(!mz.why && mzd.doses.length === 3 && mzd.doses[1].p === "belly" && mzd.doses[1].pl === "belly" && mzd.doses[1].len === 45 && !mzd.doses[2].p, "three doses in one: Fill-Out on the belly for 45 minutes, and a pick it hasn't got is dropped");
+  ok(/a triple dose of Denial Serum, a dose of Fill-Out \(belly, 45 min a dose\) and a dose of /.test(DD.punSummary(mzd)), "it reads right: " + DD.punSummary(mzd));
+  ok(DD.givePun(OWNER, mz.id) === null && X.dose("denial").x === 3 && X.dose("fillout").p === "belly" && Math.abs(X.dose("fillout").left - 45 * 60000) < 90000 && X.active("tender"), "given: all three go in, each as it was set up");
+  const old = DD.st().pun;
+  old.pold1 = { id: "pold1", name: "Old", kind: "dose", mins: 0, tell: false, by: OWNER, at: 1, dose: "denial", doseName: "Denial Serum", strength: "half" };
+  DD.cleanPunish();
+  ok(DD.punDefs().some((x) => x.id === "pold1" && x.doses && x.doses[0].id === "denial" && x.doses[0].strength === "half"), "a dose punishment made by 0.9.0 still loads, as a list of one");
+  DD.dropPun(ME, "pold1");
+  for (const id of ["denial", "fillout", "tender"]) delete XD.st().doses[id];
+  // a load: where, how much, and an ovipositor's (eggs: the farm girl books them)
+  ok(bk.find((x) => x.id === "seed").load.holes.some((h) => h.v === "butt"), "the Seed dose offers where and how much");
+  const ld = DD.makePun(OWNER, { kind: "dose", name: "Bred", doses: [{ id: "seed", p: "butt=1000,ovi=1" }, { id: "seed", p: "vulva=99999" }] });
+  const ldd = DD.punDefs().find((x) => x.id === ld.id);
+  ok(!ld.why && ldd.doses.length === 1 && ldd.doses[0].p === "butt=1000,ovi=1" && /a litre in the ass, an ovipositor's/.test(ldd.doses[0].pl), "a litre in the ass, an ovipositor's (and the same dose twice is one)");
+  const pend0 = XD.st().seed ? XD.st().seed.pend.length : 0;
+  ok(DD.givePun(OWNER, ld.id) === null, "given");
+  const pd = XD.st().seed && XD.st().seed.pend.slice(pend0);
+  ok(pd && pd.length === 1 && pd[0].h === "butt" && pd[0].ml === 1000 && pd[0].ov === 1 && pd[0].by === OWNER, "the Dispensary holds it for the farm girl: a litre in the ass, marked an ovipositor's, from the owner");
+  const bz = DD.makePun(OWNER, { kind: "dose", name: "Plain", doses: [{ id: "seed", p: "nips=50" }] }), bzd = DD.punDefs().find((x) => x.id === bz.id);
+  ok(!bz.why && bzd.doses[0].p === undefined, "a where it doesn't offer is dropped");
+  const pend1 = XD.st().seed.pend.length;
+  ok(DD.givePun(OWNER, bz.id) === null && XD.st().seed.pend.length === pend1 + 1, "...and the load still goes in, where a load goes");
+  // a time-release capsule
+  const lz = DD.makePun(OWNER, { kind: "dose", name: "Later", how: "later", doses: [{ id: "needy" }] }), lw = XD.st().later.length;
+  ok(DD.givePun(OWNER, lz.id) === null && XD.st().later.length === lw + 1 && !X.active("needy"), "a time-release capsule: it waits in you, and goes off later");
+  // an IV drip: kept in you the whole time it runs
+  ok(DD.makePun(OWNER, { kind: "dose", name: "Drip", how: "drip", doses: [{ id: "growcup" }] }).why === "instant", "an all-at-once dose can't go on a drip");
+  const iv = DD.makePun(OWNER, { kind: "dose", name: "Drip", how: "drip", mins: 20, doses: [{ id: "denial" }, { id: "fillout", p: "ass" }] });
+  ok(!iv.why && DD.givePun(OWNER, iv.id) === null, "an IV drip of two doses is put in");
+  const ivr = DD.punRunning().find((r) => r.id === iv.id);
+  ok(ivr && ivr.how === "drip" && ivr.until > 0 && X.active("denial") && X.dose("fillout").p === "ass" && X.dose("denial").left <= 10 * 60000 + 5000, "it runs in the Deed for its 20 minutes; the doses are in, kept short (they wear off soon after it's out)");
+  XD.st().doses.denial.left = 60000;
+  ivr.drip = 0; DD.punTick();
+  ok(X.dose("denial").left > 5 * 60000, "runnin' low: the drip tops it up");
+  const lg = XD.st().log ? XD.st().log.length : 0;
+  ivr.drip = 0; DD.punTick();
+  ok((XD.st().log ? XD.st().log.length : 0) === lg, "and a drip already full gives nothin' more, and logs nothin'");
+  ivr.until = DD.now() - 1; DD.punTick();
+  ok(!DD.punRunning().some((r) => r.id === iv.id), "its time's up: the drip's out");
+  for (const id of ["denial", "fillout"]) delete XD.st().doses[id];
+  // an auto-injector: one now, then one every so many minutes
+  const sh = DD.makePun(OWNER, { kind: "dose", name: "Injector", how: "shot", every: 5, mins: 60, doses: [{ id: "needy", strength: "half" }] });
+  ok(!sh.why && DD.givePun(OWNER, sh.id) === null && X.active("needy"), "an auto-injector: the first goes in at once");
+  const shr = DD.punRunning().find((r) => r.id === sh.id);
+  ok(shr && shr.how === "shot" && shr.every === 5, "and it runs, every 5 minutes");
+  delete XD.st().doses.needy; d.local.length = 0;
+  DD.punTick();
+  ok(!X.active("needy"), "not again till its 5 minutes are up");
+  shr.last -= 5 * 60000 + 1000; DD.punTick();
+  ok(X.active("needy") && d.local.some((h) => /injector gives you/.test(h)), "5 minutes on: another, and you're told");
+  XD.st().who = "me";
+  shr.last -= 5 * 60000 + 1000; d.local.length = 0; DD.punTick();
+  ok(d.local.some((h) => /didn't give/.test(h)) && DD.punRunning().some((r) => r.id === sh.id), "the giver's off your list since: the injector gives nothin' (it says why once)");
+  shr.last -= 5 * 60000 + 1000; d.local.length = 0; DD.punTick();
+  ok(!d.local.some((h) => /didn't give/.test(h)), "and doesn't nag every time");
+  XD.st().who = "owner";
   const own = DD.makePun(ME, { kind: "dose", name: "Sleepy", dose: "sedative" });
   ok(!own.why, "you may make one for yourself");
   d.local.length = 0;
   DD.safeword("deed");
-  ok(!X.active("denial") && d.local.some((h) => /the doses it gave/.test(h)), "your safeword: the doses the Deed gave are lifted");
+  ok(!X.active("denial") && !X.active("needy") && d.local.some((h) => /the doses it gave/.test(h)), "your safeword: the doses the Deed gave are lifted");
+  ok(!DD.punRunning().some((r) => r.kind === "dose"), "and the drip and the injector come out");
+  // the Dispensary's own safeword (outside hardcore) takes the injector out with the doses
+  const hd = DD.st().hard.on; DD.st().hard.on = false; XD.st().hard.on = false;
+  const sh2 = DD.makePun(OWNER, { kind: "dose", name: "Injector2", how: "shot", every: 5, mins: 60, doses: [{ id: "needy" }] });
+  DD.givePun(OWNER, sh2.id);
+  const shr2 = DD.punRunning().find((r) => r.id === sh2.id);
+  shr2.last -= 1000;
+  d.cmds.find((c) => c.Tag === "dispensary").Action("safeword");
+  d.local.length = 0; DD.punTick();
+  ok(!DD.punRunning().some((r) => r.id === sh2.id) && d.local.some((h) => /Dispensary's safeword/.test(h)), "the Dispensary's own safeword: the injector comes out too");
+  DD.st().hard.on = hd;
 
   out(fails ? "FAIL (" + fails + ")" : "ALL OK");
   process.exit(fails ? 1 : 0);

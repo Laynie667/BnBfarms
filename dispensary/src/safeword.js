@@ -10,8 +10,12 @@ import { local } from "./say.js";
 import { NOTES } from "./lines.js";
 import { hardOn, askOut } from "./hardcore.js";
 
+// when it last lifted every dose (the Deed's drips and injectors come out with them: hardcore.js deedPart)
+let safeAt = 0;
+export const lastSafeword = () => safeAt;
 export function safeword(from) {
   if (hardOn()) { askOut(); return 0; }   // hardcore: your keyholders, your end date, or 30 days without a check-in
+  safeAt = Date.now();
   const n = clearAll("safeword");
   tellSafeword();
   local(NOTES.safeword, "#e0a0a0");

@@ -35,7 +35,7 @@ import { initRooms, mayLeave, mayEnter, mayCall, roomTick } from "./rules/rooms"
 import { initSocial, socialTick, _voiceDue } from "./rules/social";
 import { initSettings, pinTick, handsOff } from "./rules/settings";
 import { initCurses, cleanCurses, onCurseMsg, addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo } from "./rules/curse";
-import { initPunish, cleanPunish, onPunMsg, makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun } from "./rules/punish";
+import { initPunish, cleanPunish, onPunMsg, summary as punSummary, makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun } from "./rules/punish";
 import { ruleStatus, memo } from "./rules/engine";
 import { initSpeech, initBeeps, check as speechCheck, change as speechChange, _resetSpeech } from "./rules/speech";
 
@@ -99,5 +99,5 @@ W.FarmhandDeed = Object.freeze({
 // the tests reach in (only when a test page says so)
 if (W.__FARMHAND_TEST__) W.__deed = { st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, may, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger,
   setRule, setBookCond, setLimit, holds, enforced, ruleState: state, tickRules, askRules, askRuleSet, theirRules, _resetRules, speechCheck, speechChange, _resetSpeech, poseBlocked, bodyTick, _idleFor, itemHidden, itemWhy, mayLeave, mayEnter, mayCall, roomTick, socialTick, pinTick, handsOff, ruleStatus, memo, _voiceDue,
-  makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun,
+  makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, cleanPunish, punSummary, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun,
   addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo };

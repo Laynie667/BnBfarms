@@ -42,6 +42,17 @@ import { capWorn, capAmount, CAP_MAX, CAP_CEIL, CAP_PERM_ML, CAP_TONIC_ML, TONIC
 import { DRIP_WORDS, INJECT_WORDS, TRIGGERS } from "./worn.js";
 
 const W = window, MIN = 60000, HOUR = 3600000;
+// (Dec 25) an ovipositor's load, set up in the Deed ("ovi=1" with the amounts): eggs pumped in with it. The farm girl
+// books the clutch, only in somebody who's said ?eggs on there (bot 10ur2-dispensary.js seedBook)
+const OVI_LINES = [
+  "Thick, slick and lumpy, it swells through the shaft in slow round waves, and egg after egg pops into %h.",
+  "Somethin' heavier than seed comes with it: firm, round eggs, pushed in one by one till %h is stuffed and stretched.",
+  "It doesn't just fill %h, it lays in it. A clutch of warm eggs settles deep, packed in tight in a bath of seed.",
+  "Every pulse brings another egg, squeezed in past the last, till %h is crammed with a clutch and slick with gel.",
+  "Gel floods in ahead of them, then the eggs, one fat round bump at a time, till %h can't take another.",
+  "A clutch of eggs is pumped into %h with the load, heavy and snug, waitin' to be laid.",
+];
+export const oviIn = (p) => /(^|,)ovi=1(,|$)/.test(String(p || ""));
 const me = () => (W.Player && W.Player.MemberNumber) || 0;
 const botIn = () => (W.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === BOT);
 const BELLY = ["vulva", "butt", "mouth"];
@@ -175,7 +186,8 @@ export function seedGive(o) {
     D.n += 1; D.ml += total; f.n += 1; f.ml += total; f.at = now;
     const ks = Object.keys(D.from); if (ks.length > 40) { ks.sort((a, b) => D.from[a].at - D.from[b].at); for (const k of ks.slice(0, ks.length - 40)) delete D.from[k]; }
     const sure = sureNow() ? 1 : undefined;
-    for (const h of went) D.pend.push({ h, ml: Math.round(plan[h]), by: sire, at: now, nc: nc ? 1 : 0, here: here ? 1 : 0, nm: f.nm || undefined, via: o.via === "cock" ? "cock" : undefined, sure });
+    const ov = oviIn(o.p) ? 1 : undefined;
+    for (const h of went) D.pend.push({ h, ml: Math.round(plan[h]), by: sire, at: now, nc: nc ? 1 : 0, here: here ? 1 : 0, nm: f.nm || undefined, via: o.via === "cock" ? "cock" : undefined, sure, ov: ov && (h === "vulva" || h === "butt") ? 1 : undefined });
     if (D.pend.length > 60) D.pend = D.pend.slice(-60);
   }
   save(); tellPage({ type: "seed" });
@@ -196,6 +208,8 @@ export function seedGive(o) {
         parts.push(lineOf(h0 === "mouth" ? "spill_mouth" : h0 === "nips" ? "spill_nips" : "spill_hole", Object.assign({}, v, { x: amountSay(x), h: SEED_WORD[h0] })));
       }
       if (held.length) parts.push(lineOf("seal_hold", Object.assign({}, v, { g: seals[held[0]].g })));
+      const eh = went.filter((h) => h === "vulva" || h === "butt");
+      if (oviIn(o.p) && eh.length) parts.push(pick(OVI_LINES).replace(/%h/g, eh.length > 1 ? "pussy and ass" : "your " + SEED_WORD[eh[0]]));
     }
     if (refused.length) { const s0 = seals[refused[0]]; parts.push(lineOf("seal_refuse", Object.assign({}, v, { g: s0.g, S: nameFor(s0.by, s0.nm) }))); }
     const stage = bellyFrom(bellyHeld(), cap);

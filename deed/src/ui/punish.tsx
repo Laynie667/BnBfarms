@@ -8,11 +8,11 @@ import { me, nameOf, who, here } from "../game";
 import { now } from "../clock";
 import { defOf, allDefs } from "../rules/engine";
 import { freshPun, type PunCfg } from "../rules/types";
-import { punDefs, punRunning, owedLines, writeLine, makePun, dropPun, givePun, liftPun, canPun, PUN_WHY, KIND_NAMES, summary, mins,
-  theirPun, askPun, askPunDo, type PunDef, type Running, type PunMake } from "../rules/punish";
+import { punDefs, punRunning, owedLines, writeLine, makePun, dropPun, givePun, liftPun, canPun, PUN_WHY, KIND_NAMES, HOW_NAMES, summary, mins,
+  theirPun, askPun, askPunDo, LOAD_RE, type PunDef, type Running, type PunMake, type DoseHow } from "../rules/punish";
 import { itemGroups, LOCKS, capture } from "../rules/gear";
 import { draw } from "./nav";
-import { dosing } from "../parts";
+import { dosing, type BookDose } from "../parts";
 import { CurseCards } from "./curse";
 import { askCurses } from "../rules/curse";
 
@@ -152,24 +152,75 @@ function MakeCard(props: { mn: number }) {
   );
 }
 
-// a dose: from the Dispensary's own book (yours, if it's here; else typed by name), on its own clock
+// doses: from the Dispensary's own book (yours, if it's here; else typed by name), up to four, each set up on its own
+// (how strong, its part or spot or stuff or animal, how long it lasts), and how they're given
+type Row = { id: string; strength: string; p?: string; len?: number };
 function DoseFields(props: { m: PunMake; mn: number; put: (x: PunMake) => void }) {
   const { m, mn, put } = props, D = dosing(), book = D ? D.book!() : [];
+  const rows: Row[] = Array.isArray(m.doses) && m.doses.length ? (m.doses as Row[]) : [{ id: "", strength: "whole" }];
+  const set = (i: number, x: Partial<Row>): void => put({ doses: rows.map((r, j) => (j === i ? { ...r, ...x } : r)) });
+  const how = String(m.how || "once");
   return (
     <div>
-      {book.length ? <label class="field"><span>Which dose</span>
-        <select aria-label="Which dose" value={String(m.dose || "")} onChange={(e) => put({ dose: val(e) })}>
-          <option value="">(pick a dose)</option>{book.map((b) => <option value={b.id}>{(b.icon ? b.icon + " " : "") + b.label}</option>)}
+      {rows.map((r, i) => {
+        const b = book.find((x) => x.id === r.id), ch = b && !b.lscg ? b.choices || [] : [];
+        return (
+          <div class="dose">
+            <div class="row">
+              {book.length ? <select aria-label={"Dose " + (i + 1)} value={r.id} onChange={(e) => { const nb = book.find((x) => x.id === val(e)); set(i, { id: val(e), p: nb && nb.load ? "vulva=50" : undefined, len: undefined }); }}>
+                <option value="">(pick a dose)</option>{book.filter((x) => how !== "drip" || !x.instant).map((x) => <option value={x.id}>{(x.icon ? x.icon + " " : "") + x.label}</option>)}
+              </select>
+                : <input aria-label={"Dose " + (i + 1)} value={r.id} maxLength={40} placeholder="Denial Serum" onInput={(e) => set(i, { id: val(e) })} />}
+              <select aria-label={"How strong " + (i + 1)} value={r.strength} onChange={(e) => set(i, { strength: val(e) })}>
+                <option value="half">half</option><option value="whole">whole</option><option value="double">double</option><option value="triple">triple</option>
+              </select>
+              {rows.length > 1 && <button class="btn" aria-label={"Take dose " + (i + 1) + " off"} onClick={() => put({ doses: rows.filter((_, j) => j !== i) })}>✕</button>}
+            </div>
+            {ch.length > 0 && <label class="field"><span>{CHOICE_WORD[r.id] || "Which"}</span>
+              <select aria-label={(CHOICE_WORD[r.id] || "Which") + " " + (i + 1)} value={r.p || ""} onChange={(e) => set(i, { p: val(e) || undefined })}>
+                {!ch.some((c) => c.v === "") && <option value="">(as it comes)</option>}
+                {ch.map((c) => <option value={c.v}>{c.label}</option>)}
+              </select></label>}
+            {b && b.load && <LoadFields load={b.load} p={r.p || ""} put={(p) => set(i, { p })} n={i + 1} />}
+            {b && !b.instant && !b.lscg && how !== "drip" && <label class="field"><span>Each lasts (minutes, blank = its own {b.mins} min)</span>
+              <input type="number" aria-label={"Lasts " + (i + 1)} min={1} max={600} size={5} value={r.len ? String(r.len) : ""} onInput={(e) => set(i, { len: Number(val(e)) || undefined })} /></label>}
+            {b && b.lscg && <p class="muted">LSCG gives this one its own way: only how strong is ours to say.</p>}
+          </div>
+        );
+      })}
+      {rows.length < 4 && <button class="btn" onClick={() => put({ doses: [...rows, { id: "", strength: "whole" }] })}>Another dose with it</button>}
+      <label class="field"><span>How it's given</span>
+        <select aria-label="How it's given" value={how} onChange={(e) => put({ how: val(e) })}>
+          {(Object.keys(HOW_NAMES) as DoseHow[]).map((k) => <option value={k}>{HOW_NAMES[k]}</option>)}
         </select></label>
-        : <label class="field"><span>Which dose (its name in the Dispensary)</span><input value={String(m.dose || "")} maxLength={40} placeholder="Denial Serum" onInput={(e) => put({ dose: val(e) })} /></label>}
-      <label class="field"><span>How strong</span>
-        <select aria-label="How strong" value={String(m.strength || "whole")} onChange={(e) => put({ strength: val(e) })}>
-          <option value="whole">a whole dose</option><option value="half">half a dose</option><option value="double">a double dose</option>
-        </select></label>
-      <p class="muted">It runs on the Dispensary's own clock, and it's given only if {mn ? "you're" : "the one givin' it is"} on {mn ? "their" : "your"} Dispensary's list of who may dose {mn ? "them" : "you"}, and only if that dose isn't switched off there. The Dispensary's safeword lifts it.</p>
+      {how === "shot" && <label class="field"><span>A fresh dose every (minutes)</span>
+        <input type="number" min={5} max={240} value={String(m.every || 30)} size={5} onInput={(e) => put({ every: Number(val(e)) })} /></label>}
+      {(how === "drip" || how === "shot") && <label class="field"><span>For how long (minutes, 0 = till it's lifted)</span>
+        <input type="number" min={0} max={10080} value={String(m.mins)} size={6} onInput={(e) => put({ mins: Number(val(e)) })} /></label>}
+      <p class="muted">{how === "drip" ? "Kept in the whole time it runs, and it wears off soon after. " : how === "shot" ? "The first goes in at once, then one every so often while it runs. " : how === "later" ? "It goes off on its own a while after. " : ""}
+        Given only if {mn ? "you're" : "the one givin' it is"} on {mn ? "their" : "your"} Dispensary's list of who may dose {mn ? "them" : "you"}, and never a dose that's switched off there. The Dispensary's safeword lifts it.</p>
     </div>
   );
 }
+// a load: where it goes, how much, and whether it's an ovipositor's
+function LoadFields(props: { load: NonNullable<BookDose["load"]>; p: string; put: (p: string) => void; n: number }) {
+  const { load, put, n } = props, m = LOAD_RE.exec(props.p) || ["", "vulva", "50", ""];
+  const h = m[1], ml = m[2], ovi = !!m[3], enc = (x: { h?: string; ml?: string; ovi?: boolean }): string => (x.h ?? h) + "=" + (x.ml ?? ml) + ((x.ovi ?? ovi) ? ",ovi=1" : "");
+  return (
+    <div>
+      <div class="row">
+        <label class="field"><span>Where</span>
+          <select aria-label={"Where " + n} value={h} onChange={(e) => put(enc({ h: val(e) }))}>{load.holes.map((x) => <option value={x.v}>{x.label}</option>)}</select></label>
+        <label class="field"><span>How much</span>
+          <select aria-label={"How much " + n} value={ml} onChange={(e) => put(enc({ ml: val(e) }))}>{load.amounts.map((x) => <option value={x.v}>{x.label}</option>)}</select></label>
+      </div>
+      <label class="tick"><input type="checkbox" aria-label={"Ovipositor " + n} checked={ovi} onChange={(e) => put(enc({ ovi: ticked(e) }))} /> An ovipositor's: it pumps a clutch of eggs in with it</label>
+      {ovi && <p class="muted">Eggs only go in a pussy or an ass, and only for somebody who's said ?eggs on at the farm. The farm girl books the clutch the next time they're in her room, and they lay it a couple of days on.</p>}
+    </div>
+  );
+}
+const CHOICE_WORD: Record<string, string> = { fillout: "Where it fills out", reducing: "What it shrinks", statue: "What they turn to", tongue: "Which animal", tender: "Which spot",
+  gape: "Which hole", balm: "Where it tightens", capacity: "How much more they hold", stretch: "How much more they hold" };
 
 // ── on a rule's page: what breakin' it brings ──
 export function BrokenCard(props: { mn: number; id: string; cfg: PunCfg; save: (pun: PunCfg) => void }) {

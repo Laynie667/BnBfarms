@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.126.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.127.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.25.0** |
@@ -14,7 +14,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
 | Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.117.0** |
-| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.34.0** |
+| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.35.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -25,6 +25,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.127.0 + Dispensary 0.35.0 + Deed 0.10.0: The Farmhand's Deed 0.10.0 (still being built, not offered to players yet), the Dispensary 0.35.0 and the bot 0.127.0: dose punishments set up dose by dose. Up to four doses in one punishment, each with its own strength (half to triple), how long it lasts, and its own pick where it has one (where Fill-Out fills out, Tender's spot, the Statue Serum's stuff, the tongue's animal, which hole, how much more room). A load says where it goes and how much, and can be an ovipositor's: the farm girl books a clutch of eggs for anybody who has said ?eggs on, in a pussy or an ass, never past their limits. Doses can be given once, as a time-release capsule, on an IV drip that keeps them in the whole time the punishment runs, or by an auto-injector every so many minutes. The Dispensary's own safeword takes a drip or an injector out too. Still only from somebody on the Dispensary's own list of who may dose you.**
 - **Dispensary 0.34.0 + Deed 0.9.0: The Farmhand's Deed 0.9.0 (still being built, not offered to players yet) and the Dispensary 0.34.0: a dose as a punishment. One of the Dispensary's doses (whole, half or double), given only if the one giving it is on your Dispensary's own list of who may dose you, and only if that dose isn't switched off there; it runs on the Dispensary's clock. Your Deed safeword (outside hardcore) lifts the doses the Deed gave; the game's own safeword stays the Dispensary's to answer. The Dispensary itself works as before.**
 - **Deed 0.8.0: The Farmhand's Deed 0.8.0, its eighth part (still being built, not offered to players yet): curses. A slot held as it is (gear, clothes, or your own hair and eyes): taken off, it comes back; something else there is swapped back; kept just as it is, its colour and settings too. Locked (only if nothing else has locked it), more than one thing allowed, or kept bare. Only in some rooms, while somebody's there, at certain times, and till a date (switched off or lifted). A new say-so, Curse you, also from your owner's and keyholders' own Deed; slots you mark never cursed. A punishment on the slot goes first. Your safeword switches them off outside hardcore, and the game's own safeword always does.**
 - **Deed 0.7.0: The Farmhand's Deed 0.7.0, its seventh part (still being built, not offered to players yet): punishments. Made once and named: gear put on (taken from what's worn, or named), locked if it says; a rule forced on; lines to write, quiet till they're written. Each rule says what breaking it brings (after so many breaks in so many minutes; broken again: longer, over, or nothing more), every break counted. Gear taken off goes back on, and off after if it wasn't on before; others' locks left be. A new say-so, Punish you, also from your owner's and keyholders' own Deed. The safeword ends them (in hardcore the talking ones), and the game's own safeword the gear ones too.**

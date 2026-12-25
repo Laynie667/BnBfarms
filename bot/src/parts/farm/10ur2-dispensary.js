@@ -420,6 +420,9 @@
     const sp = rec(sire) ? prodOf(sire) : null;
     if (sp) sp.totals.given += Math.min(ml, 5000);
     audit(mn, "SEED", h + " " + Math.round(ml) + " from " + sire + (l.here ? "" : " (elsewhere)"));
+    // (Dec 25) an ovipositor's load, set up in their Deed: it lays a clutch instead of catchin' (the same as an ovipositor
+    // stud's, 08-production.js), only in somebody who's said ?eggs on, and only in a pussy or an ass
+    if (l.ov) return oviBook(mn, sire, h, now, !l.here);
     // (Dec 5) Sure-Catch in them when it landed: their Dispensary marks it on the load itself, so it counts however long
     // it took to reach me, and whether or not their hello beat it here
     const sure = !!l.sure || dispOn(mn, "surecatch");
@@ -437,6 +440,22 @@
       seedCaught(mn, sire, caught, !l.here);
     } else if (sure) sureMiss(mn, sire, h);
     return caught;
+  }
+  function oviBook(mn, sire, h, now, late){
+    const r = rec(mn), p = prodOf(mn);
+    if (!r || !r.eggs || limitBlocks(mn, "eggs") || (h !== "vulva" && h !== "butt")) return null;
+    const [lo, hi] = CFG.EGG_COUNT, [dl, dh] = CFG.EGG_DAYS;
+    let n = Math.round((lo + Math.floor(Math.random() * (hi - lo + 1))) * eggX(mn));
+    n = Math.min(eggMax(mn) - (p.eggs ? p.eggs.n : 0), n);
+    if (!(n > 0)) return null;
+    if (p.eggs) p.eggs.n += n;   // (clutches stack on what they're already carryin')
+    else p.eggs = { n, by: sire, since: now, layAt: now + (dl + Math.random() * (dh - dl)) * 86400000 * perkEggDaysX(mn) };
+    eggTypesNote(p, n, sire);
+    audit(mn, "EGGS", n + " from " + sire + "'s ovipositor load (their Dispensary)");
+    const line = "🥚 " + (late ? "Somethin' took hold: " : "") + sireName(sire) + "'s ovipositor load left " + plainName(mn) + " carryin' a clutch of " + n + " egg" + (n === 1 ? "" : "s") +
+      (p.eggs.n > n ? ", " + p.eggs.n + " in all now" : "") + ". They'll come out in a couple of days, one slick egg at a time.";
+    if (onMap(mn)) emote(line, mn); else tell(mn, line);
+    return "eggs";
   }
   function seedCaught(mn, sire, caught, late){
     const s = sireName(sire), t = plainName(mn);

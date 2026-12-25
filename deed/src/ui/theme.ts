@@ -66,6 +66,7 @@ label.tick input{min-height:0;margin-top:3px}
 textarea{font:inherit;color:var(--t);background:var(--well);border:1px solid var(--l);border-radius:7px;padding:6px 8px;width:100%;box-sizing:border-box;resize:vertical}
 div.field>span:first-child{font-size:13px;color:var(--m)}div.field .row{gap:2px 14px}
 label.field{display:flex;flex-direction:column;gap:3px;margin:8px 0}label.field>span:first-child{font-size:13px;color:var(--m)}
+div.dose{border-left:3px solid var(--a);padding:2px 0 2px 10px;margin:8px 0}div.dose label.field{margin:6px 0}
 .cond{border-left:3px solid var(--l);padding-left:10px;margin:6px 0}
 .chip.warn{border-color:#c9a35b}
 .say.bad{color:var(--bad)}

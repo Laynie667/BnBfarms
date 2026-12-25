@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.126.0
+// @version      0.127.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8972,7 +8972,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.126.0";
+  var VERSION = "0.127.0";
   var COMPANION_VERSION = "0.117.0";
 
   // bot-parts:farmhand-bot-parts
@@ -35122,6 +35122,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const sp = rec(sire) ? prodOf(sire) : null;
       if (sp) sp.totals.given += Math.min(ml2, 5e3);
       audit(mn, "SEED", h + " " + Math.round(ml2) + " from " + sire + (l.here ? "" : " (elsewhere)"));
+      if (l.ov) return oviBook(mn, sire, h, now, !l.here);
       const sure = !!l.sure || dispOn(mn, "surecatch");
       if (l.nc || !canCatchIn(mn, h)) {
         if (sure) sureMiss(mn, sire, h, !!l.nc);
@@ -35149,6 +35150,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
         seedCaught(mn, sire, caught, !l.here);
       } else if (sure) sureMiss(mn, sire, h);
       return caught;
+    }
+    function oviBook(mn, sire, h, now, late) {
+      const r = rec(mn), p = prodOf(mn);
+      if (!r || !r.eggs || limitBlocks(mn, "eggs") || h !== "vulva" && h !== "butt") return null;
+      const [lo, hi] = CFG.EGG_COUNT, [dl, dh] = CFG.EGG_DAYS;
+      let n = Math.round((lo + Math.floor(Math.random() * (hi - lo + 1))) * eggX(mn));
+      n = Math.min(eggMax(mn) - (p.eggs ? p.eggs.n : 0), n);
+      if (!(n > 0)) return null;
+      if (p.eggs) p.eggs.n += n;
+      else p.eggs = { n, by: sire, since: now, layAt: now + (dl + Math.random() * (dh - dl)) * 864e5 * perkEggDaysX(mn) };
+      eggTypesNote(p, n, sire);
+      audit(mn, "EGGS", n + " from " + sire + "'s ovipositor load (their Dispensary)");
+      const line = "\u{1F95A} " + (late ? "Somethin' took hold: " : "") + sireName(sire) + "'s ovipositor load left " + plainName(mn) + " carryin' a clutch of " + n + " egg" + (n === 1 ? "" : "s") + (p.eggs.n > n ? ", " + p.eggs.n + " in all now" : "") + ". They'll come out in a couple of days, one slick egg at a time.";
+      if (onMap(mn)) emote(line, mn);
+      else tell(mn, line);
+      return "eggs";
     }
     function seedCaught(mn, sire, caught, late) {
       const s = sireName(sire), t = plainName(mn);

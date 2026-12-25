@@ -2,6 +2,12 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.10", what: [
+    "A dose punishment can hold up to four doses, each set up on its own: how strong (half, whole, double or triple), how long each lasts, and its own pick where it has one: where Fill-Out fills you out, which spot Tender makes tender, what the Statue Serum turns you to, which animal's tongue, which hole, how much more room.",
+    "A load (the Seed dose): where it goes, how much, and whether it's an ovipositor's. An ovipositor's pumps a clutch of eggs into a pussy or an ass, for somebody who's said ?eggs on at the farm; the farm girl books the clutch.",
+    "How it's given: once, as a time-release capsule, on an IV drip (kept in you the whole time the punishment runs, and it wears off soon after), or by an auto-injector (one now, then one every so many minutes while it runs). A drip or an injector shows under Runnin' now, and Lift takes it out.",
+    "The Dispensary's own safeword takes a drip or an injector out too. Needs the Dispensary 0.35.0.",
+  ] },
   { v: "0.9", what: [
     "A dose as a punishment: one of the Dispensary's (whole, half or double), given only if the one givin' it is on your Dispensary's own list of who may dose you, and only if you haven't switched that dose off there. It runs on the Dispensary's clock. Needs the Dispensary 0.34.0.",
     "Your safeword (outside hardcore) lifts the doses the Deed gave you. The game's own safeword is the Dispensary's to answer, as always.",

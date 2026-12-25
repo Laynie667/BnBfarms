@@ -2,8 +2,9 @@
    PUNISHMENTS (Rule book, batch 5, BC+'s shape with the farm's own): what breakin' a rule brings.
    • A punishment is made once and named: gear put on you (taken from what you're wearin' there, or named), locked if
      it says, for so long; a rule forced on you for so long; lines to write (and, if it says, no talkin' out loud
-     till they're written); or a dose from the Dispensary, given only if the one givin' it is on your Dispensary's own
-     "who can dose you" list (Laynie, Dec 25), and for the dose's own time.
+     till they're written); or doses from the Dispensary (Laynie, Dec 25): one or more, given once, as a time-release
+     capsule, on an IV drip (kept in you the whole time it runs), or by an auto-injector every so many minutes. Only
+     ever if the one givin' it is on your Dispensary's own "who can dose you" list, and never a dose you've switched off.
    • Each rule says which of them breakin' it brings, after how many breaks in how many minutes, and what happens when
      it's broken again while one's runnin' (it starts over, gets longer, or nothin' more).
    • Those with the "Punish you" say-so make them, give them by hand, and lift them.
@@ -33,16 +34,37 @@ export interface PunDef {
   group?: string; item?: Spec; lock?: string; off?: boolean;   // gear: where, what, its lock, and whether it comes off when it's over
   rule?: string;                                               // a rule forced on
   text?: string; count?: number; quiet?: boolean;              // lines: what, how many, and no talkin' out loud till they're written
-  dose?: string; doseName?: string; strength?: "whole" | "half" | "double";   // a dose: the Dispensary's, by its id
+  doses?: DoseOne[]; how?: DoseHow; every?: number;           // doses: the Dispensary's, how they're given, an injector's minutes
 }
+export type DoseHow = "once" | "later" | "drip" | "shot";
+// a dose of it: how strong, its pick (p, and what that's called), and how long each lasts (len, minutes; 0 = its own)
+export interface DoseOne { id: string; name: string; strength: "whole" | "half" | "double" | "triple"; p?: string; pl?: string; len?: number; }
+export const HOW_NAMES: Record<DoseHow, string> = { once: "given once", later: "a time-release capsule (it goes off 5 to 40 minutes on)", drip: "an IV drip (kept in the whole time)", shot: "an auto-injector" };
 export interface Running {
   id: string; name: string; kind: PunKind; why: string; by: number; start: number; until: number;   // until 0: till it's lifted (or written)
   group?: string; item?: Spec; lock?: string; off?: boolean; was?: boolean; ours?: boolean;   // was: already worn when it started; ours: we locked it
   rule?: string; prior?: { on: boolean; enforce: boolean; log: boolean };
   text?: string; count?: number; done?: number; quiet?: boolean;
+  doses?: DoseOne[]; how?: DoseHow; every?: number; giver?: number; also?: number; last?: number; drip?: number; balked?: boolean;
 }
 export const KIND_NAMES: Record<PunKind, string> = { item: "gear put on you", rule: "a rule forced on", lines: "lines to write", dose: "a dose (the Dispensary's)" };
-const STRENGTHS = ["whole", "half", "double"] as const;
+const STRENGTHS = ["whole", "half", "double", "triple"] as const;
+// a load (the Seed dose): "vulva=500", and ",ovi=1" for an ovipositor's (it leaves eggs)
+export const LOAD_RE = /^(vulva|butt|mouth|both|every)=(\d{1,5})(,ovi=1)?$/;
+const cleanHow = (v: unknown): DoseHow => (v === "later" || v === "drip" || v === "shot" ? v : "once");
+function cleanDoses(list: unknown[]): DoseOne[] {
+  const out: DoseOne[] = [];
+  for (const raw of list.slice(0, 4)) {
+    const o = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
+    if (!o || typeof o.id !== "string" || !/^[a-z]{1,30}$/.test(o.id) || out.some((x) => x.id === o.id)) continue;
+    const one: DoseOne = { id: o.id, name: oneLine(o.name || o.id, 40) || o.id, strength: STRENGTHS.includes(o.strength as never) ? (o.strength as DoseOne["strength"]) : "whole" };
+    if (typeof o.p === "string" && (/^[a-z0-9]{1,12}$/.test(o.p) || LOAD_RE.test(o.p))) { one.p = o.p; one.pl = oneLine(o.pl || o.p, 60) || o.p; }
+    const len = int(o.len, 0, 600, 0);
+    if (len) one.len = len;
+    out.push(one);
+  }
+  return out;
+}
 const MAX_DEFS = 30, MAX_RUNNING = 20;
 const ID = /^p[a-z0-9]{1,12}$/;
 const int = (v: unknown, lo: number, hi: number, d: number): number => (typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d);
@@ -67,15 +89,19 @@ function cleanDef(id: string, raw: unknown): PunDef | null {
   if (kind === "rule") { if (typeof x.rule !== "string" || !defOf(x.rule)) return null; d.rule = x.rule; }
   if (kind === "lines") { d.text = oneLine(x.text, 200); if (!d.text) return null; d.count = int(x.count, 1, 100, 10); d.quiet = x.quiet !== false; }
   if (kind === "dose") {
-    if (typeof x.dose !== "string" || !/^[a-z]{1,30}$/.test(x.dose)) return null;
-    d.dose = x.dose; d.doseName = oneLine(x.doseName || x.dose, 40) || x.dose; d.strength = STRENGTHS.includes(x.strength as never) ? (x.strength as PunDef["strength"]) : "whole"; d.mins = 0;
+    // (0.9.0 kept one dose as dose/doseName/strength)
+    const list = Array.isArray(x.doses) ? x.doses : typeof x.dose === "string" ? [{ id: x.dose, name: x.doseName, strength: x.strength }] : [];
+    const doses = cleanDoses(list);
+    if (!doses.length) return null;
+    d.doses = doses; d.how = cleanHow(x.how); d.every = int(x.every, 5, 240, 30);
+    if (d.how === "once" || d.how === "later") d.mins = 0; else if (!(typeof x.mins === "number")) d.mins = 30;
   }
   return d;
 }
 function cleanRunning(raw: unknown): Running | null {
   const x = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
   if (!x || typeof x.id !== "string" || !ID.test(x.id)) return null;
-  const kind = x.kind === "item" || x.kind === "rule" || x.kind === "lines" ? x.kind : null;
+  const kind = x.kind === "item" || x.kind === "rule" || x.kind === "lines" || x.kind === "dose" ? x.kind : null;
   if (!kind) return null;
   const r: Running = { id: x.id, name: oneLine(x.name, 40) || KIND_NAMES[kind], kind, why: typeof x.why === "string" && defOf(x.why) ? x.why : "", by: isMember(x.by) ? x.by : 0, start: int(x.start, 0, 4e12, 0), until: int(x.until, 0, 4e12, 0) };
   if (kind === "item") {
@@ -90,6 +116,11 @@ function cleanRunning(raw: unknown): Running | null {
     r.prior = { on: p.on === true, enforce: p.enforce !== false, log: p.log !== false };
   }
   if (kind === "lines") { r.text = oneLine(x.text, 200); if (!r.text) return null; r.count = int(x.count, 1, 100, 10); r.done = int(x.done, 0, 100, 0); r.quiet = x.quiet !== false; }
+  if (kind === "dose") {
+    const doses = cleanDoses(Array.isArray(x.doses) ? x.doses : []), how = cleanHow(x.how);
+    if (!doses.length || (how !== "drip" && how !== "shot")) return null;
+    Object.assign(r, { doses, how, every: int(x.every, 5, 240, 30), giver: isMember(x.giver) ? x.giver : 0, also: isMember(x.also) ? x.also : 0, last: int(x.last, 0, 4e12, 0), drip: 0, balked: x.balked === true });
+  }
   return r;
 }
 export function cleanPunish(): void {
@@ -100,12 +131,13 @@ export function cleanPunish(): void {
 }
 
 // ── who may ──
-export type PunWhy = "nosay" | "locked" | "yours" | "nosuch" | "full" | "bad" | "empty" | "unknown" | "never" | "limited" | "nodisp" | "nodose" | "who" | "dosefail";
+export type PunWhy = "nosay" | "locked" | "yours" | "nosuch" | "full" | "bad" | "empty" | "unknown" | "never" | "limited" | "nodisp" | "nodose" | "who" | "dosefail" | "instant";
 export const PUN_WHY: Record<PunWhy, string> = {
   nosay: "You don't have the say for that.", locked: "Not while you're in hardcore: your keyholders hold the say.", yours: "You've given that say away.",
   nosuch: "There's no such punishment.", full: "That's as many as there can be.", bad: "That doesn't make a punishment.", empty: "There's nothin' worn there to take.",
   unknown: "The game doesn't know that thing in that slot.", nodisp: "That needs the Dispensary (0.34.0 or newer).", nodose: "The Dispensary has no dose by that name.",
-  who: "They're not on the Dispensary's list of who may dose them.", dosefail: "The Dispensary didn't give it: that dose is switched off, or wouldn't take.", never: "That rule's one of their limits: nobody puts it on them.", limited: "That rule's marked limited: it needs the say-so for limited rules.",
+  who: "They're not on the Dispensary's list of who may dose them.", dosefail: "The Dispensary didn't give it: that dose is switched off, or wouldn't take.",
+  instant: "That dose is all at once: it can't go on a drip.", never: "That rule's one of their limits: nobody puts it on them.", limited: "That rule's marked limited: it needs the say-so for limited rules.",
 };
 export function canPun(by: number): PunWhy | null {
   const r = rankOf(by);
@@ -118,7 +150,7 @@ export function canPun(by: number): PunWhy | null {
 const newId = (): string => { let id = ""; do id = "p" + Math.random().toString(36).slice(2, 9); while (defs()[id]); return id; };
 
 // ── makin', changin', droppin' ──
-export interface PunMake { kind?: unknown; name?: unknown; mins?: unknown; tell?: unknown; group?: unknown; from?: unknown; asset?: unknown; lock?: unknown; off?: unknown; rule?: unknown; text?: unknown; count?: unknown; quiet?: unknown; dose?: unknown; strength?: unknown; }
+export interface PunMake { kind?: unknown; name?: unknown; mins?: unknown; tell?: unknown; group?: unknown; from?: unknown; asset?: unknown; lock?: unknown; off?: unknown; rule?: unknown; text?: unknown; count?: unknown; quiet?: unknown; doses?: unknown; how?: unknown; every?: unknown; dose?: unknown; strength?: unknown; }
 export function makePun(by: number, m: PunMake): { why: PunWhy | null; id: string } {
   const w = canPun(by);
   if (w) return { why: w, id: "" };
@@ -145,11 +177,28 @@ export function makePun(by: number, m: PunMake): { why: PunWhy | null; id: strin
   if (kind === "dose") {
     const D = dosing();
     if (!D) return { why: "nodisp", id: "" };
-    const q = String(m.dose || "").toLowerCase().trim(), b = D.book!().find((x) => x.id === q || x.label.toLowerCase() === q);
-    if (!b) return { why: "nodose", id: "" };
+    const book = D.book!(), want = Array.isArray(m.doses) ? m.doses.slice(0, 4) : m.dose ? [{ id: m.dose, strength: m.strength }] : [];
+    const list: Record<string, unknown>[] = [];
+    for (const w of want) {
+      const o = w && typeof w === "object" ? (w as Record<string, unknown>) : {}, q = String(o.id || "").toLowerCase().trim();
+      if (!q) continue;
+      const b = book.find((x) => x.id === q || x.label.toLowerCase() === q);
+      if (!b) return { why: "nodose", id: "" };
+      // (its pick only from what the Dispensary offers for it; a length only for one that lasts)
+      let c = (b.choices || []).find((x) => x.v && x.v === String(o.p || ""));
+      const lm = b.load ? LOAD_RE.exec(String(o.p || "")) : null;
+      if (lm && b.load && Number(lm[2]) >= 1 && Number(lm[2]) <= 20000) {
+        const hw = (b.load.holes.find((x) => x.v === lm[1]) || { label: lm[1] }).label, aw = (b.load.amounts.find((x) => x.v === lm[2]) || { label: lm[2] + " mL" }).label;
+        c = { v: String(o.p), label: aw + " in " + (lm[1] === "every" ? "" : "the ") + hw + (lm[3] ? ", an ovipositor's (eggs)" : "") };
+      }
+      list.push({ id: b.id, name: b.label, strength: o.strength, p: c ? c.v : undefined, pl: c ? c.label : undefined, len: b.instant || b.lscg ? 0 : o.len });
+    }
+    if (!list.length) return { why: "nodose", id: "" };
+    const how = cleanHow(m.how);
+    if (how === "drip" && list.some((x) => (book.find((b) => b.id === x.id) || { instant: false }).instant)) return { why: "instant", id: "" };
     // the one makin' it has to be on the Dispensary's list too (you always may, for yourself)
     if (by !== me() && !D.mayDose!(by)) return { why: "who", id: "" };
-    Object.assign(raw, { dose: b.id, doseName: b.label, strength: m.strength });
+    Object.assign(raw, { doses: list, how, every: m.every });
   }
   const id = newId(), d = cleanDef(id, raw);
   if (!d) return { why: "bad", id: "" };
@@ -175,7 +224,12 @@ export function summary(d: PunDef | Running): string {
   const len = "mins" in d ? (d.kind === "lines" && d.mins <= 0 ? "" : ", " + mins(d.mins)) : "";
   if (d.kind === "item") return (d.item ? d.item.name : "gear") + " on you" + (d.lock ? ", locked" : "") + len;
   if (d.kind === "rule") { const r = d.rule ? defOf(d.rule) : undefined; return "\u201c" + (r ? r.name : "a rule") + "\u201d forced on" + len; }
-  if (d.kind === "dose") { const x = d as PunDef; return "a " + (x.strength && x.strength !== "whole" ? x.strength + " " : "") + "dose of " + (x.doseName || x.dose || "somethin'"); }
+  if (d.kind === "dose") {
+    const dm = "mins" in d ? (d as PunDef).mins : -1, run = dm > 0 ? ", for " + mins(dm) : dm === 0 ? ", till it's lifted" : "";
+    const x = d as PunDef & Running, list = (x.doses || []).map((o) => "a " + (o.strength !== "whole" ? o.strength + " " : "") + "dose of " + o.name + (o.pl || o.len ? " (" + [o.pl, o.len ? mins(o.len) + " a dose" : ""].filter(Boolean).join(", ") + ")" : ""));
+    const words = list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0] || "a dose";
+    return words + (x.how === "later" ? ", time-release" : x.how === "drip" ? ", on an IV drip" + run : x.how === "shot" ? ", by an auto-injector every " + (x.every || 30) + " min" + run : "");
+  }
   return (d.count || 0) + " lines" + (d.quiet ? ", quiet till they're written" : "") + len;
 }
 
@@ -198,7 +252,7 @@ export function startPun(id: string, why: string, again: "restart" | "stack" | "
   const d = defs()[id];
   if (!d) return "";
   const t = now(), len = d.mins > 0 ? d.mins * 60000 : 0;
-  if (d.kind === "dose") return giveDose(d, why, again, by);
+  if (d.kind === "dose" && (d.how === "once" || d.how === "later" || !d.how)) return giveDose(d, why, again, by);
   const had = running().find((r) => r.id === id);
   if (had) {
     if (again === "ignore" || !had.until || !len || had.kind === "lines") return "";
@@ -222,6 +276,12 @@ export function startPun(id: string, why: string, again: "restart" | "stack" | "
     forceOn(d.rule);
   }
   if (d.kind === "lines") Object.assign(r, { text: d.text, count: d.count, done: 0, quiet: d.quiet !== false });
+  if (d.kind === "dose") {
+    if (!dosing()) { doseWhy = "nodisp"; note("⚖️ \u201c" + d.name + "\u201d is a dose, and the Dispensary isn't here to give it."); return ""; }
+    Object.assign(r, { doses: (d.doses || []).map((o) => ({ ...o })), how: d.how, every: d.every || 30, giver: by || d.by || me(), also: why && st().rules[why] ? (st().rules[why] as RuleState).by : 0, last: 0, drip: 0, balked: false });
+    // the first of it goes in now: if none of it would, it doesn't start
+    if (!doseNow(r, true)) return "";
+  }
   running().push(r);
   if (d.kind === "item") { enforceItem(r, true); push(); }
   add(by || me(), "pun", "punished: \u201c" + d.name + "\u201d (" + summary(d) + ")" + (why ? " for breakin' \u201c" + (defOf(why) || { name: why }).name + "\u201d" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
@@ -229,25 +289,62 @@ export function startPun(id: string, why: string, again: "restart" | "stack" | "
   changed();
   return "\u201c" + d.name + "\u201d (" + summary(d) + ")";
 }
-// a dose: given at once, on the Dispensary's own clock (nothin' runs here); only if the giver's on its list
+// doses: given at once (or as a time-release capsule), on the Dispensary's own clock (nothin' runs here); only if the
+// giver's on its list. An IV drip and an auto-injector run here, and give theirs through doseNow.
 const DOSE_WHY: Record<string, string> = { who: "they're not on your list of who can dose you", off: "you've that one switched off", lscg: "LSCG's own wouldn't take",
-  nolscg: "that one needs LSCG", unknown: "it has no dose by that name", none: "no dose was named" };
+  nolscg: "that one needs LSCG", unknown: "it has no dose by that name", none: "no dose was named", instant: "that one's all at once", full: "too many capsules waitin' already" };
 let doseWhy = "";
+function rememberDose(id: string): void {
+  const t = now(), kept = String(memo("punDoses") || "").split(",").filter((x) => { const [i, at] = x.split(":"); return i && i !== id && t - Number(at) < 48 * 3600000; });
+  remember("punDoses", [...kept, id + ":" + t].join(","));
+}
+// give each dose of it once (how: once | later | drip); the names of those that went in
+function giveEach(name: string, doses: DoseOne[], how: "once" | "later" | "drip", giver: number, also: number, tellWhy: boolean): string[] {
+  const D = dosing();
+  if (!D) { doseWhy = "nodisp"; if (tellWhy) note("⚖️ \u201c" + name + "\u201d is a dose, and the Dispensary isn't here to give it."); return []; }
+  const got: string[] = [], why: string[] = [];
+  for (const o of doses) {
+    const r = D.dose!(o.id, o.strength, giver, also, how, { p: o.p, mins: how === "drip" ? 0 : o.len || 0 });
+    if (r.ok) { got.push(o.name); rememberDose(o.id); } else { doseWhy = r.why || "fail"; why.push(o.name + ": " + (DOSE_WHY[r.why] || "it didn't take")); }
+  }
+  if (why.length && tellWhy) note("⚖️ \u201c" + name + "\u201d: the Dispensary didn't give " + why.join("; ") + ".");
+  return got;
+}
 function giveDose(d: PunDef, why: string, again: "restart" | "stack" | "ignore", by: number): string {
   doseWhy = "";
-  const D = dosing(), giver = by || d.by || me(), also = why && st().rules[why] ? (st().rules[why] as RuleState).by : 0;
-  if (!D || !d.dose) { doseWhy = "nodisp"; note("⚖️ \u201c" + d.name + "\u201d is a dose, and the Dispensary isn't here to give it."); return ""; }
-  const FD = W.FarmhandDispensary;
-  if (again === "ignore" && FD && typeof FD.active === "function" && FD.active(d.dose)) return "";
-  const r = D.dose!(d.dose, d.strength || "whole", giver, also);
-  if (!r.ok) { doseWhy = r.why || "fail"; note("⚖️ \u201c" + d.name + "\u201d: the Dispensary didn't give the dose (" + (DOSE_WHY[r.why] || "it didn't take") + ")."); return ""; }
-  // the doses the Deed gave (your safeword ends them again, outside hardcore)
-  const t = now(), kept = String(memo("punDoses") || "").split(",").filter((x) => { const [i, at] = x.split(":"); return i && i !== d.dose && t - Number(at) < 48 * 3600000; });
-  remember("punDoses", [...kept, d.dose + ":" + t].join(","));
+  const giver = by || d.by || me(), also = why && st().rules[why] ? (st().rules[why] as RuleState).by : 0, FD = W.FarmhandDispensary;
+  const doses = (d.doses || []).filter((o) => !(again === "ignore" && FD && typeof FD.active === "function" && FD.active(o.id)));
+  if (!doses.length) return "";
+  const got = giveEach(d.name, doses, d.how === "later" ? "later" : "once", giver, also, true);
+  if (!got.length) return "";
   add(by || me(), "pun", "punished: \u201c" + d.name + "\u201d (" + summary(d) + ")" + (why ? " for breakin' \u201c" + (defOf(why) || { name: why }).name + "\u201d" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
   if (d.tell) tellRoom(myNick() + (why ? " broke \u201c" + (defOf(why) || { name: why }).name + "\u201d and is punished: " : " is punished: ") + d.name + ".");
   changed();
   return "\u201c" + d.name + "\u201d (" + summary(d) + ")";
+}
+// a drip or an injector that's runnin': its doses when they're due (a drip every minute, the Dispensary keeps it
+// topped up; an injector every so many minutes). True if any went in.
+function doseNow(r: Running, first?: boolean): boolean {
+  const t = Date.now(), doses = r.doses || [], D = dosing();
+  // the Dispensary's own safeword since its last dose: it comes out too
+  if (!first && D && D.safeAt && D.safeAt() > (r.how === "drip" ? r.drip || 0 : r.last || 0)) {
+    endPun(r.id, "safeword", me());
+    note("🛑 Your Dispensary's safeword: \u201c" + r.name + "\u201d is out of you.");
+    return false;
+  }
+  if (r.how === "drip") {
+    if (!first && t - (r.drip || 0) < 60000) return false;
+    r.drip = t;
+    const got = giveEach(r.name, doses, "drip", r.giver || me(), r.also || 0, first || !r.balked);
+    r.balked = !got.length;
+    return got.length > 0;
+  }
+  if (!first && t - (r.last || 0) < (r.every || 30) * 60000) return false;
+  r.last = t;
+  const got = giveEach(r.name, doses, "once", r.giver || me(), r.also || 0, first || !r.balked);
+  r.balked = !got.length;
+  if (got.length && !first) { note("💉 The injector gives you " + got.join(" and ") + " (\u201c" + r.name + "\u201d)."); save(); }
+  return got.length > 0;
 }
 export function endPun(id: string, how: "over" | "lifted" | "written" | "safeword", by: number): boolean {
   const i = running().findIndex((r) => r.id === id);
@@ -282,7 +379,7 @@ export function givePun(by: number, id: string): PunWhy | null {
   if (!defs()[id]) return "nosuch";
   const s = startPun(id, "", "stack", by);
   if (s && by !== me()) note("⚖️ " + who(by) + " punished you: " + s + ".");
-  if (!s && defs()[id].kind === "dose") return doseWhy === "who" ? "who" : doseWhy === "nodisp" ? "nodisp" : "dosefail";
+  if (!s && defs()[id].kind === "dose") return doseWhy === "who" ? "who" : doseWhy === "nodisp" ? "nodisp" : doseWhy === "instant" ? "instant" : "dosefail";
   return s ? null : "bad";
 }
 export function liftPun(by: number, id: string): PunWhy | null {
@@ -343,6 +440,7 @@ export function punTick(): void {
     if (r.until && t >= r.until) { endPun(r.id, "over", 0); continue; }
     if (r.kind === "item" && enforceItem(r)) dirty = true;
     if (r.kind === "rule" && r.rule) { if (limitOf(r.rule) === "never") endPun(r.id, "lifted", me()); else forceOn(r.rule); }
+    if (r.kind === "dose") doseNow(r);
   }
   if (dirty) push();
 }

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.34.0
+// @version      0.35.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8372,7 +8372,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.34.0";
+  var VERSION = "0.35.0";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -13186,6 +13186,15 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var W12 = window;
   var MIN8 = 6e4;
   var HOUR5 = 36e5;
+  var OVI_LINES = [
+    "Thick, slick and lumpy, it swells through the shaft in slow round waves, and egg after egg pops into %h.",
+    "Somethin' heavier than seed comes with it: firm, round eggs, pushed in one by one till %h is stuffed and stretched.",
+    "It doesn't just fill %h, it lays in it. A clutch of warm eggs settles deep, packed in tight in a bath of seed.",
+    "Every pulse brings another egg, squeezed in past the last, till %h is crammed with a clutch and slick with gel.",
+    "Gel floods in ahead of them, then the eggs, one fat round bump at a time, till %h can't take another.",
+    "A clutch of eggs is pumped into %h with the load, heavy and snug, waitin' to be laid."
+  ];
+  var oviIn = (p) => /(^|,)ovi=1(,|$)/.test(String(p || ""));
   var me7 = () => W12.Player && W12.Player.MemberNumber || 0;
   var botIn4 = () => (W12.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === BOT);
   var BELLY = ["vulva", "butt", "mouth"];
@@ -13352,7 +13361,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
         for (const k of ks.slice(0, ks.length - 40)) delete D.from[k];
       }
       const sure = sureNow() ? 1 : void 0;
-      for (const h2 of went) D.pend.push({ h: h2, ml: Math.round(plan[h2]), by: sire, at: now, nc: nc ? 1 : 0, here: here2 ? 1 : 0, nm: f.nm || void 0, via: o.via === "cock" ? "cock" : void 0, sure });
+      const ov = oviIn(o.p) ? 1 : void 0;
+      for (const h2 of went) D.pend.push({ h: h2, ml: Math.round(plan[h2]), by: sire, at: now, nc: nc ? 1 : 0, here: here2 ? 1 : 0, nm: f.nm || void 0, via: o.via === "cock" ? "cock" : void 0, sure, ov: ov && (h2 === "vulva" || h2 === "butt") ? 1 : void 0 });
       if (D.pend.length > 60) D.pend = D.pend.slice(-60);
     }
     save();
@@ -13374,6 +13384,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
           parts2.push(lineOf4(h0 === "mouth" ? "spill_mouth" : h0 === "nips" ? "spill_nips" : "spill_hole", Object.assign({}, v, { x: amountSay(x), h: SEED_WORD[h0] })));
         }
         if (held.length) parts2.push(lineOf4("seal_hold", Object.assign({}, v, { g: seals[held[0]].g })));
+        const eh = went.filter((h2) => h2 === "vulva" || h2 === "butt");
+        if (oviIn(o.p) && eh.length) parts2.push(pick(OVI_LINES).replace(/%h/g, eh.length > 1 ? "pussy and ass" : "your " + SEED_WORD[eh[0]]));
       }
       if (refused.length) {
         const s0 = seals[refused[0]];
@@ -14037,12 +14049,238 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
   }
 
-  // dispensary/src/hardcore.js
+  // dispensary/src/deeddose.js
+  var STATUE_WORDS = { stone: "stone", porcelain: "porcelain", gold: "gold", latex: "black latex", marble: "marble", bronze: "bronze" };
+  var CH3 = null;
+  var CHOICES_OF = () => CH3 || (CH3 = {
+    fillout: [["cup", "tits"], ["belly", "belly"], ["ass", "ass"]],
+    reducing: [["cup", "tits"], ["ass", "ass"], ["cock", "cock"], ["balls", "balls"]],
+    statue: Object.keys(STATUE_MATS).map((k) => [k, STATUE_WORDS[k] || k]),
+    tongue: [["", "their own animal"]].concat(Object.keys(TONGUE_NOUN).map((k) => [k, TONGUE_NOUN[k]])),
+    tender: Object.keys(TENDER_SPOTS).map((k) => [k, TENDER_SPOTS[k].word]),
+    gape: [["butt", "ass"], ["vulva", "pussy"]],
+    balm: [["holes", "every hole"], ["vulva", "pussy"], ["butt", "ass"], ["throat", "throat"], ["nholes", "every hole and the nipples"]],
+    capacity: [["100", "100 mL more"], ["250", "250 mL more"], ["500", "500 mL more"], ["1000", "a litre more"]],
+    stretch: [["250", "250 mL more"], ["500", "500 mL more"], ["1000", "a litre more"], ["2000", "two litres more"]]
+  });
+  var choicesOf = (id) => (CHOICES_OF()[id] || []).map(([v, label]) => ({ v, label }));
+  var LOAD = {
+    holes: [["vulva", "pussy"], ["butt", "ass"], ["mouth", "throat"], ["both", "pussy and ass"], ["every", "every hole"]].map(([v, label]) => ({ v, label })),
+    amounts: [[50, "a thick load (50 mL)"], [250, "250 mL"], [500, "half a litre"], [1e3, "a litre"], [2e3, "two litres"], [5e3, "five litres"]].map(([v, label]) => ({ v: String(v), label }))
+  };
+  var LOAD_RE = /^(vulva|butt|mouth|both|every)=(\d{1,5})(,ovi=1)?$/;
+  var loadOk = (p) => {
+    const m = LOAD_RE.exec(String(p || ""));
+    return !!m && Number(m[2]) >= 1 && Number(m[2]) <= 2e4;
+  };
+  var STRONG = { half: 1, whole: 1, double: 2, triple: 3 };
+  var MIN10 = 6e4;
+  var lastLscg = {};
+  function deedDose(id, strength, by, also, how, o) {
+    o = o || {};
+    const B = BOOK[id];
+    if (!B) return { ok: false, why: "unknown" };
+    const giver = [by, also].map(Number).filter((m) => m > 0).find((m) => allowed(m));
+    if (!giver) return { ok: false, why: "who" };
+    if (st().off[id]) return { ok: false, why: "off" };
+    const s = STRONG[strength] ? strength : "whole", x = STRONG[s], lscg = !!(B.lscg && lscgPresent());
+    const p = (id === "seed" ? loadOk(o.p) : choicesOf(id).some((c) => c.v && c.v === o.p)) ? String(o.p) : id === "seed" ? "any=50" : void 0;
+    const len = Number(o.mins) >= 1 ? Math.min(600, Math.round(Number(o.mins))) : 0;
+    const mins = len || (s === "half" && B.mins ? Math.max(1, Math.round(B.mins / 2)) : void 0);
+    const viaLscg = () => lscgDose(B.lscg, { by: giver, x: s === "half" ? 0.5 : x }) ? { ok: true, id } : { ok: false, why: "lscg" };
+    if (how === "later" && !lscg && !B.instant) return queue(id, { by: giver, x, p }) ? { ok: true, id } : { ok: false, why: "full" };
+    if (how === "drip") {
+      if (B.instant) return { ok: false, why: "instant" };
+      if (lscg) {
+        if (Date.now() - (lastLscg[id] || 0) < DRIP_MINS * MIN10) return { ok: true, id, kept: true };
+        lastLscg[id] = Date.now();
+        return viaLscg();
+      }
+      const was = active(id);
+      if (was && leftMs(id) > (DRIP_MINS - 2) * MIN10) return { ok: true, id, kept: true };
+      return Object.assign({ id, kept: was }, give(id, { by: giver, x, p, mins: DRIP_MINS, upto: true, quiet: was }));
+    }
+    if (lscg) return viaLscg();
+    return Object.assign({ id }, give(id, { by: giver, x, p, mins }));
+  }
+
+  // dispensary/src/farm.js
   var W15 = window;
+  function send2(type, data) {
+    try {
+      if (botHere() && typeof W15.ServerSend === "function") {
+        W15.ServerSend("ChatRoomChat", makeMsg(type, data, BOT));
+        return true;
+      }
+    } catch (e) {
+    }
+    return false;
+  }
+  var helloAt = 0;
+  var helloSig = "";
+  var onNow = () => doseIds().filter(active).sort();
+  var sigNow = () => JSON.stringify([allowed(BOT), lscgPresent(), Object.keys(st().off).sort(), hardOn(), hardOn() ? keyholders() : [], hardOn() ? Math.floor(dueAt() / 36e5) : 0, onNow(), craving(), carryHello(), nipsOpen()]);
+  function hello(force) {
+    const now = Date.now(), sig = sigNow();
+    if (!force && sig === helloSig && now - helloAt < 30 * 6e4) return false;
+    if (!send2("dispHello", {
+      ver: VERSION,
+      farm: allowed(BOT),
+      lscg: lscgPresent(),
+      off: Object.keys(st().off),
+      hard: hardOn(),
+      due: hardOn() ? dueAt() : 0,
+      keys: hardOn() ? keyholders() : [],
+      on: onNow(),
+      crave: craving(),
+      holes: 1,
+      seed: 1,
+      breed: 1,
+      belly: 1,
+      nips: nipsOpen(),
+      ...carryHello()
+    })) return false;
+    helloAt = now;
+    helloSig = sig;
+    return true;
+  }
+  var tellSafeword = () => send2("dispSafeword", {});
+  var tellNipLoad = (by) => send2("dispNipLoad", { by: Number(by) || 0 });
+  function onDoseCall(m) {
+    const id = String(m.dose || ""), B = BOOK[id];
+    const reply = (ok, why) => {
+      send2("doseDone", { id: m.id, dose: id, ok: !!ok, why: why || "" });
+      return { ok: !!ok, why: why || "" };
+    };
+    if (!B) return reply(false, "unknown");
+    if (!allowed(BOT)) return reply(false, "ladder");
+    if (st().off[id]) return reply(false, "off");
+    const by = Number(m.by) || BOT, x = Math.max(1, Math.min(5, Math.round(Number(m.x) || 1)));
+    const mins = Number(m.mins) > 0 ? Math.min(48 * 60, Number(m.mins)) : void 0, line3 = m.line ? String(m.line).slice(0, 900) : void 0;
+    if (B.lscg && lscgPresent()) {
+      if (m.hand) return reply(true, "lscg");
+      const ok = lscgDose(B.lscg, { x, by });
+      if (ok && line3 && !m.quiet) action(line3);
+      return reply(ok, ok ? "lscg" : "lscg-off");
+    }
+    const twice = lscgHas(id) && Date.now() - lastLscgDose(id) < 8e3;
+    const r = give(id, { by, x, mins, line: line3, upto: twice, quiet: twice || !!m.quiet });
+    return reply(r.ok, r.why);
+  }
+  function onFarmMsg(m) {
+    if (m.type === "ping") {
+      hello(true);
+      return;
+    }
+    if (m.type === "dose") {
+      onDoseCall(m);
+      return;
+    }
+    if (m.type === "dispLatch") {
+      if (/^nips$/.test(String(m.kind))) latch("nips", { by: BOT, name: typeof m.name === "string" ? m.name.slice(0, 30) : "The barn" });
+      return;
+    }
+    if (m.type === "dispWelcome") {
+      const S3 = st();
+      S3.farm = Array.isArray(m.farm) ? m.farm.filter((x) => Number.isInteger(x) && x > 0).slice(0, 300) : S3.farm;
+      if (typeof m.stock === "boolean") S3.stock = m.stock;
+      if (typeof m.species === "string" && /^[a-z]{2,20}$/.test(m.species)) S3.speciesFarm = m.species;
+      S3.farmAt = Date.now();
+      save();
+      try {
+        holesWelcome(m);
+      } catch (e) {
+      }
+      try {
+        seedWelcome(m);
+      } catch (e) {
+      }
+      try {
+        breedWelcome(m);
+      } catch (e) {
+      }
+      try {
+        carryWelcome(m);
+      } catch (e) {
+      }
+      return;
+    }
+    if (m.type === "dispClear") {
+      if (hardOn()) {
+        local("\u{1F512} Hardcore: your doses stay. The farm's fetchin' help, and the proprietors can let you out.");
+        return;
+      }
+      if (clearAll("safeword")) local(NOTES.safeword);
+      return;
+    }
+  }
+  function initFarm(mod2) {
+    try {
+      mod2.hookFunction("ChatRoomMessage", 11, (args, next2) => {
+        try {
+          const data = args[0];
+          if (data && data.Type === "Hidden" && data.Sender === BOT) {
+            const m = readMsg(data);
+            if (m) onFarmMsg(m);
+          }
+        } catch (e) {
+          console.warn("[Dispensary] farm:", e);
+        }
+        return next2(args);
+      });
+    } catch (e) {
+      console.warn("[Dispensary] can't hear the farm girl:", e);
+    }
+    try {
+      mod2.hookFunction("ChatRoomSync", 2, (args, next2) => {
+        const r = next2(args);
+        setTimeout(() => hello(true), 2500);
+        return r;
+      });
+    } catch (e) {
+    }
+    onSave(() => {
+      setTimeout(() => hello(false), 500);
+    });
+    setInterval(() => hello(false), 5 * 6e4);
+  }
+
+  // dispensary/src/safeword.js
+  var safeAt = 0;
+  var lastSafeword = () => safeAt;
+  function safeword(from) {
+    if (hardOn()) {
+      askOut();
+      return 0;
+    }
+    safeAt = Date.now();
+    const n = clearAll("safeword");
+    tellSafeword();
+    local(NOTES.safeword, "#e0a0a0");
+    return n;
+  }
+  function initSafeword(mod2) {
+    for (const f of ["ChatRoomSafewordRevert", "ChatRoomSafewordRelease"]) {
+      try {
+        mod2.hookFunction(f, 0, (args, next2) => {
+          const r = next2(args);
+          try {
+            safeword("game");
+          } catch (e) {
+          }
+          return r;
+        });
+      } catch (e) {
+      }
+    }
+  }
+
+  // dispensary/src/hardcore.js
+  var W16 = window;
   var DAY7 = 864e5;
   var CHECK_DAYS = 30;
-  var me9 = () => W15.Player && W15.Player.MemberNumber || 0;
-  var here = (mn) => (W15.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
+  var me9 = () => W16.Player && W16.Player.MemberNumber || 0;
+  var here = (mn) => (W16.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
   var who = (mn) => here(mn) ? nameOf(mn) : "#" + mn;
   var onChange = () => {
   };
@@ -14051,7 +14289,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function deed() {
     try {
-      const D = W15.FarmhandDeed;
+      const D = W16.FarmhandDeed;
       return D && typeof D.ready === "function" && D.ready() && typeof D.hard === "function" && typeof D.keyholders === "function" ? D : null;
     } catch (e) {
       return null;
@@ -14064,7 +14302,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function keyholders() {
     const D = deed();
     if (D) return D.keyholders().filter((m) => m !== me9());
-    const P = W15.Player, out = [];
+    const P = W16.Player, out = [];
     const own = P && P.Ownership && P.Ownership.MemberNumber;
     if (typeof own === "number" && own > 0 && own !== me9()) out.push(own);
     if (st().stock) {
@@ -14101,7 +14339,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var companion = () => {
     try {
-      const C2 = W15.FarmhandCompanion;
+      const C2 = W16.FarmhandCompanion;
       return C2 && typeof C2.hardPrefs === "function" ? C2 : null;
     } catch (e) {
       return null;
@@ -14121,8 +14359,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var hardLog = () => (st().hard && st().hard.log || []).slice();
   function sendTo(mn, type, data) {
     try {
-      if (here(mn) && typeof W15.ServerSend === "function") {
-        W15.ServerSend("ChatRoomChat", makeMsg(type, data, mn));
+      if (here(mn) && typeof W16.ServerSend === "function") {
+        W16.ServerSend("ChatRoomChat", makeMsg(type, data, mn));
         return true;
       }
     } catch (e) {
@@ -14131,8 +14369,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function beepTo(mn, text3) {
     try {
-      if (typeof W15.ServerSend === "function") {
-        W15.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: String(text3).slice(0, 900) });
+      if (typeof W16.ServerSend === "function") {
+        W16.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: String(text3).slice(0, 900) });
         return true;
       }
     } catch (e) {
@@ -14142,7 +14380,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function announce() {
     if (deed()) return;
     const H2 = st().hard || {}, keys = keyholders();
-    for (const k of keys) sendTo(k, "dispHard", { on: hardOn(), until: H2.until || 0, due: hardOn() ? dueAt() : 0, keys, name: W15.Player && (W15.Player.Nickname || W15.Player.Name) || "" });
+    for (const k of keys) sendTo(k, "dispHard", { on: hardOn(), until: H2.until || 0, due: hardOn() ? dueAt() : 0, keys, name: W16.Player && (W16.Player.Nickname || W16.Player.Name) || "" });
   }
   function lock(days) {
     if (deed()) return { ok: false, why: "deed" };
@@ -14187,7 +14425,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function askOut() {
     const D = deed();
     if (D) return D.askOut();
-    const now = Date.now(), keys = keyholders(), name = W15.Player && (W15.Player.Nickname || W15.Player.Name) || "Somebody";
+    const now = Date.now(), keys = keyholders(), name = W16.Player && (W16.Player.Nickname || W16.Player.Name) || "Somebody";
     if (now - askedAt2 < 5 * 6e4) {
       local("\u{1F5DD}\uFE0F Your keyholders have already been asked. Your doses stay till one of them lets you out.");
       return 0;
@@ -14207,7 +14445,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (deed() || !isKey(by) || !m || typeof m !== "object") return false;
     const H2 = st().hard, nm = who(by);
     if (m.do === "check") {
-      if (checkIn(by)) sendTo(by, "dispHard", { on: true, until: H2.until || 0, due: dueAt(), keys: keyholders(), name: W15.Player && (W15.Player.Nickname || W15.Player.Name) || "" });
+      if (checkIn(by)) sendTo(by, "dispHard", { on: true, until: H2.until || 0, due: dueAt(), keys: keyholders(), name: W16.Player && (W16.Player.Nickname || W16.Player.Name) || "" });
       return true;
     }
     if (!hardOn()) return false;
@@ -14314,17 +14552,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     // the Deed's dose punishments (Dec 25, Laynie: "dosing as punishment could pass its permission from the dispensary"):
     // the doses there are, whether somebody's on your "who can dose you" list, a dose given only if they are (and only
     // if you haven't switched that one off), and the Deed's doses ended again by its safeword
-    book: () => doseIds().map((id) => ({ id, label: String(BOOK[id].label || id), icon: String(BOOK[id].icon || ""), mins: Number(BOOK[id].mins) || 0 })),
+    book: () => doseIds().map((id) => ({
+      id,
+      label: String(BOOK[id].label || id),
+      icon: String(BOOK[id].icon || ""),
+      mins: Number(BOOK[id].mins) || 0,
+      instant: !!BOOK[id].instant,
+      lscg: !!(BOOK[id].lscg && lscgPresent()),
+      choices: choicesOf(id),
+      load: id === "seed" ? LOAD : void 0
+    })),
     mayDose: (mn) => allowed(Number(mn)),
-    dose: (id, strength, by, also) => {
-      const r = dosePart(String(id || ""), String(strength || "whole"), Number(by) || 0, Number(also) || 0);
-      if (r && r.ok) {
+    // how: once | later (a time-release capsule) | drip (kept in the whole time; call it every minute or two) (deeddose.js)
+    // o: { p (one of book()'s choices for it), mins (how long it lasts) }
+    dose: (id, strength, by, also, how, o) => {
+      const r = dosePart(String(id || ""), String(strength || "whole"), Number(by) || 0, Number(also) || 0, String(how || "once"), o && typeof o === "object" ? o : {});
+      if (r && r.ok && !r.kept) {
         log(Number(by) || 0, "dosed you through the Deed (a punishment): " + (BOOK[r.id] && BOOK[r.id].label || r.id));
         save();
         onChange();
       }
       return { ok: !!(r && r.ok), id: r && r.id || "", why: r && r.why || "" };
     },
+    safeAt: () => lastSafeword(),
     endDoses: (ids) => {
       let n = 0;
       for (const id of Array.isArray(ids) ? ids : []) if (BOOK[id] && active(id) && end(String(id), "safeword")) n++;
@@ -14373,7 +14623,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (sendTo(mn, "dispKey", Object.assign({ do: what2 }, data || {}))) return "room";
     const words = { check: "checked in on your hardcore", letout: "let you out: every dose lifted", end: "ended your hardcore" };
     if (!words[what2]) return null;
-    const nm = W15.Player && (W15.Player.Nickname || W15.Player.Name) || "Your keyholder";
+    const nm = W16.Player && (W16.Player.Nickname || W16.Player.Name) || "Your keyholder";
     return beepTo(mn, "\u{1F5DD}\uFE0F " + nm + " " + words[what2] + ". [fd:" + what2 + "]") ? "beep" : null;
   }
   function initHardcore(mod2) {
@@ -14432,19 +14682,19 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // dispensary/src/lscg.js
-  var W16 = window;
+  var W17 = window;
   var api2 = null;
   var caps = null;
   var syncing = null;
   var REG = {};
-  var lastLscg = {};
+  var lastLscg2 = {};
   var ours4 = (id) => LSCG_ID + "." + id;
   var minsLeft = (id) => Math.ceil(leftMs(id) / 6e4);
   var BREATH_MINS = 10;
   function lscgPresent() {
-    if (W16.LSCG) return true;
+    if (W17.LSCG) return true;
     try {
-      const sdk = W16.bcModSdk;
+      const sdk = W17.bcModSdk;
       if (sdk && typeof sdk.getModsInfo === "function") return sdk.getModsInfo().some((m) => m && m.name === "LSCG");
     } catch (e) {
     }
@@ -14452,7 +14702,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var lscgApi2 = () => !!(api2 && caps && caps.has("drugs"));
   var lscgHas = (id) => lscgApi2() && !!REG[id];
-  var lastLscgDose = (id) => lastLscg[id] || 0;
+  var lastLscgDose = (id) => lastLscg2[id] || 0;
   function lscgDose(type, o) {
     if (!lscgApi2()) return false;
     o = o || {};
@@ -14499,7 +14749,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
                 ctx.setLevel(minsLeft(id));
                 return;
               }
-              lastLscg[id] = Date.now();
+              lastLscg2[id] = Date.now();
               if (ctx.method === "breath") {
                 const r0 = give(id, { by: ctx.sender, mins: BREATH_MINS, upto: true, quiet: active(id) });
                 ctx.setLevel(r0.ok ? minsLeft(id) : 0);
@@ -14589,7 +14839,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return Object.assign({ id }, give(id, { by: giver, x: s === "double" ? 2 : 1, mins: s === "half" ? Math.max(1, Math.round(B.mins / 2)) : void 0 }));
   }
   function initLscg() {
-    const q = W16.LSCG_OnLoad = W16.LSCG_OnLoad || [];
+    const q = W17.LSCG_OnLoad = W17.LSCG_OnLoad || [];
     q.push((L) => {
       try {
         setUp(L);
@@ -14712,7 +14962,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
 
   // dispensary/src/kits.js
-  var W17 = window;
+  var W18 = window;
   var SPEEDS = { slow: 60, steady: 30, fast: 10, now: 0 };
   var SPEED_NAMES = { slow: "a piece a minute", steady: "a piece every half minute", fast: "a piece every ten seconds", now: "all at once" };
   var KIT_RE = /\bkit\s*:\s*([a-z0-9][^|,.;!?\n]{0,39})/;
@@ -14739,16 +14989,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   var what = () => ["clothes", "binds", "both"].includes(st().kitWhat) ? st().kitWhat : "both";
   var speedOf = () => SPEEDS[st().kitSpeed] != null ? SPEEDS[st().kitSpeed] : SPEEDS.steady;
-  var me10 = () => W17.Player && W17.Player.MemberNumber || 0;
-  var send2 = (type, data, to) => {
+  var me10 = () => W18.Player && W18.Player.MemberNumber || 0;
+  var send3 = (type, data, to) => {
     try {
-      if (typeof W17.ServerSend === "function") W17.ServerSend("ChatRoomChat", makeMsg(type, data, to));
+      if (typeof W18.ServerSend === "function") W18.ServerSend("ChatRoomChat", makeMsg(type, data, to));
       return true;
     } catch (e) {
       return false;
     }
   };
-  var LZ = () => W17.LZString;
+  var LZ = () => W18.LZString;
   var pack = (bundle) => {
     try {
       return LZ().compressToBase64(JSON.stringify(bundle));
@@ -14766,7 +15016,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   var groupOf = (name) => {
     try {
-      return typeof W17.AssetGroupGet === "function" && W17.AssetGroupGet("Female3DCG", name) || W17.AssetGroupMap && W17.AssetGroupMap.get(name) || null;
+      return typeof W18.AssetGroupGet === "function" && W18.AssetGroupGet("Female3DCG", name) || W18.AssetGroupMap && W18.AssetGroupMap.get(name) || null;
     } catch (e) {
       return null;
     }
@@ -14781,10 +15031,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const k = kindOfGroup(groupOf(gname));
     return !!k && (what() === "both" || what() === k);
   };
-  var itemIn2 = (group) => W17.Player && Array.isArray(W17.Player.Appearance) ? W17.Player.Appearance.find((i) => i && i.Asset && i.Asset.Group && i.Asset.Group.Name === group) : null;
+  var itemIn2 = (group) => W18.Player && Array.isArray(W18.Player.Appearance) ? W18.Player.Appearance.find((i) => i && i.Asset && i.Asset.Group && i.Asset.Group.Name === group) : null;
   var lockedOn = (it) => !!(it && it.Property && it.Property.LockedBy);
   function wornBundle() {
-    const P = W17.Player;
+    const P = W18.Player;
     if (!P || !Array.isArray(P.Appearance)) return [];
     return P.Appearance.filter((i) => i && i.Asset && i.Asset.Group && kindOfGroup(i.Asset.Group)).map((i) => {
       const b = { Group: i.Asset.Group.Name, Name: i.Asset.Name };
@@ -14793,7 +15043,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (i.Craft) b.Craft = i.Craft;
       if (i.Property) {
         try {
-          b.Property = typeof W17.ItemPropertiesCompress === "function" ? W17.ItemPropertiesCompress(i) : JSON.parse(JSON.stringify(i.Property));
+          b.Property = typeof W18.ItemPropertiesCompress === "function" ? W18.ItemPropertiesCompress(i) : JSON.parse(JSON.stringify(i.Property));
         } catch (e) {
           b.Property = JSON.parse(JSON.stringify(i.Property));
         }
@@ -14803,7 +15053,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var lscgOutfits = () => {
     try {
-      const L = W17.LSCG;
+      const L = W18.LSCG;
       return L && typeof L.Outfits === "function" ? L.Outfits() : null;
     } catch (e) {
       return null;
@@ -14858,7 +15108,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function onAsk(from, m) {
     const key2 = String(m.key || "").slice(0, 40), b = kitLookup(key2);
     const clean2 = b ? b.filter((i) => kindOfGroup(groupOf(i.Group))) : null;
-    send2("dispKit", clean2 && clean2.length ? { key: key2, code: pack(clean2) } : { key: key2, none: true }, from);
+    send3("dispKit", clean2 && clean2.length ? { key: key2, code: pack(clean2) } : { key: key2, none: true }, from);
   }
   var K2 = () => st().kit || null;
   var waiting2 = null;
@@ -14870,7 +15120,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var onePiece2 = (n) => /[^s]s$/i.test(String(n).trim()) ? "pair of " + n : n;
   var pieceName = (b) => {
     try {
-      const A = W17.AssetGet("Female3DCG", b.Group, b.Name);
+      const A = W18.AssetGet("Female3DCG", b.Group, b.Name);
       return onePiece2(String(b.Craft && b.Craft.Name || A && (A.Description || A.Name) || b.Name).toLowerCase());
     } catch (e) {
       return String(b.Name).toLowerCase();
@@ -14878,36 +15128,36 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   function update(group) {
     try {
-      if (group && typeof W17.ChatRoomCharacterItemUpdate === "function") W17.ChatRoomCharacterItemUpdate(W17.Player, group);
-      else if (typeof W17.ChatRoomCharacterUpdate === "function") W17.ChatRoomCharacterUpdate(W17.Player);
+      if (group && typeof W18.ChatRoomCharacterItemUpdate === "function") W18.ChatRoomCharacterItemUpdate(W18.Player, group);
+      else if (typeof W18.ChatRoomCharacterUpdate === "function") W18.ChatRoomCharacterUpdate(W18.Player);
     } catch (e) {
     }
   }
   function refresh() {
     try {
-      if (typeof W17.CharacterRefresh === "function") W17.CharacterRefresh(W17.Player, false);
+      if (typeof W18.CharacterRefresh === "function") W18.CharacterRefresh(W18.Player, false);
     } catch (e) {
     }
   }
   function putOn(b, by) {
-    const P = W17.Player;
-    if (!P || typeof W17.InventoryWear !== "function" || typeof W17.AssetGet !== "function") return false;
-    const A = W17.AssetGet("Female3DCG", b.Group, b.Name);
+    const P = W18.Player;
+    if (!P || typeof W18.InventoryWear !== "function" || typeof W18.AssetGet !== "function") return false;
+    const A = W18.AssetGet("Female3DCG", b.Group, b.Name);
     if (!A || !wanted(b.Group)) return false;
     const cur = itemIn2(b.Group);
     if (cur && cur.Asset.Name === b.Name) return true;
     if (cur && lockedOn(cur)) return false;
     try {
-      if (typeof W17.InventoryBlockedOrLimited === "function" && W17.InventoryBlockedOrLimited(P, { Asset: A })) return false;
+      if (typeof W18.InventoryBlockedOrLimited === "function" && W18.InventoryBlockedOrLimited(P, { Asset: A })) return false;
     } catch (e) {
     }
     try {
-      if (typeof W17.InventoryChatRoomAllow === "function" && !W17.InventoryChatRoomAllow(A.Category || [])) return false;
+      if (typeof W18.InventoryChatRoomAllow === "function" && !W18.InventoryChatRoomAllow(A.Category || [])) return false;
     } catch (e) {
     }
     let it = null;
     try {
-      it = W17.InventoryWear(P, b.Name, b.Group, b.Color, b.Difficulty, by || me10(), b.Craft, false);
+      it = W18.InventoryWear(P, b.Name, b.Group, b.Color, b.Difficulty, by || me10(), b.Craft, false);
     } catch (e) {
       return false;
     }
@@ -14915,14 +15165,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!it || it.Asset.Name !== b.Name) return false;
     if (b.Property) {
       try {
-        it.Property = typeof W17.ItemPropertiesDecompress === "function" ? W17.ItemPropertiesDecompress(Object.assign(it, { Property: {} }), b.Property) : JSON.parse(JSON.stringify(b.Property));
+        it.Property = typeof W18.ItemPropertiesDecompress === "function" ? W18.ItemPropertiesDecompress(Object.assign(it, { Property: {} }), b.Property) : JSON.parse(JSON.stringify(b.Property));
       } catch (e) {
         it.Property = JSON.parse(JSON.stringify(b.Property));
       }
     }
     if (lockedOn(it)) {
       try {
-        if (typeof W17.InventoryUnlock === "function") W17.InventoryUnlock(P, it, false);
+        if (typeof W18.InventoryUnlock === "function") W18.InventoryUnlock(P, it, false);
         else {
           for (const k of ["LockedBy", "LockMemberNumber", "RemoveTimer", "Password", "CombinationNumber", "MemberNumberList"]) delete it.Property[k];
         }
@@ -14950,7 +15200,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return dress(key2, flav, by || me10(), b);
     }
     waiting2 = { key: key2, flav, by, at: Date.now() };
-    send2("dispKitAsk", { key: key2 }, by);
+    send3("dispKitAsk", { key: key2 }, by);
     return true;
   }
   function onKit(from, m) {
@@ -15033,12 +15283,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const k = K2();
     waiting2 = null;
     if (!k) return false;
-    const P = W17.Player, S3 = st();
+    const P = W18.Player, S3 = st();
     for (const b of k.pieces) {
       const cur = itemIn2(b.Group);
       if (cur && cur.Asset.Name === b.Name && !lockedOn(cur)) {
         try {
-          W17.InventoryRemove(P, b.Group, false);
+          W18.InventoryRemove(P, b.Group, false);
         } catch (e) {
         }
       }
@@ -15059,12 +15309,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return true;
   }
   function putBack(b) {
-    const A = W17.AssetGet("Female3DCG", b.Group, b.Name);
+    const A = W18.AssetGet("Female3DCG", b.Group, b.Name);
     if (!A) return;
-    const it = W17.InventoryWear(W17.Player, b.Name, b.Group, b.Color, b.Difficulty, me10(), b.Craft, false) || itemIn2(b.Group);
+    const it = W18.InventoryWear(W18.Player, b.Name, b.Group, b.Color, b.Difficulty, me10(), b.Craft, false) || itemIn2(b.Group);
     if (it && b.Property) {
       try {
-        it.Property = typeof W17.ItemPropertiesDecompress === "function" ? W17.ItemPropertiesDecompress(Object.assign(it, { Property: {} }), b.Property) : JSON.parse(JSON.stringify(b.Property));
+        it.Property = typeof W18.ItemPropertiesDecompress === "function" ? W18.ItemPropertiesDecompress(Object.assign(it, { Property: {} }), b.Property) : JSON.parse(JSON.stringify(b.Property));
       } catch (e) {
         it.Property = JSON.parse(JSON.stringify(b.Property));
       }
@@ -15091,7 +15341,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     } catch (e) {
     }
     try {
-      W17.addEventListener("farmhand-dispensary", (e) => {
+      W18.addEventListener("farmhand-dispensary", (e) => {
         const d = e && e.detail;
         if (!d || d.type !== "dose" || d.id !== "kit") return;
         try {
@@ -15118,9 +15368,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // dispensary/src/doses.js
-  var W18 = window;
-  var MIN10 = 6e4;
-  var CAP = 48 * 60 * MIN10;
+  var W19 = window;
+  var MIN11 = 6e4;
+  var CAP = 48 * 60 * MIN11;
   var BOOK = {
     denial: {
       label: "Denial Serum",
@@ -15792,7 +16042,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function tellPage4(detail) {
     try {
-      W18.dispatchEvent(new W18.CustomEvent("farmhand-dispensary", { detail }));
+      W19.dispatchEvent(new W19.CustomEvent("farmhand-dispensary", { detail }));
     } catch (e) {
     }
   }
@@ -15826,7 +16076,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (B.lscgOnly) return { ok: false, why: "nolscg" };
     const now = Date.now(), x = Math.max(1, Math.min(5, Math.round(Number(o.x) || 1)));
     const tol = o.upto ? 1 : toleranceOf(id, now);
-    const dur = Math.max(MIN10, Math.min(CAP, (Number(o.mins) > 0 ? Number(o.mins) : B.mins * x) * MIN10 * tol));
+    const dur = Math.max(MIN11, Math.min(CAP, (Number(o.mins) > 0 ? Number(o.mins) : B.mins * x) * MIN11 * tol));
     const was = active(id), d = S3.doses[id], by = Number(o.by) || 0;
     const xNow = Math.max(x, was && d ? d.x || 1 : 1);
     const p = typeof o.p === "string" && o.p ? o.p : was && d && d.p ? d.p : "";
@@ -15925,7 +16175,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       n += Object.keys(st().para).length;
       st().para = {};
     }
-    st().wornPause = Date.now() + 15 * MIN10;
+    st().wornPause = Date.now() + 15 * MIN11;
     save();
     if (why !== "purge") {
       try {
@@ -15949,7 +16199,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (!active(id)) end(id, "done");
       else feel2(id, now);
     }
-    if (now - lastSave > MIN10) {
+    if (now - lastSave > MIN11) {
       lastSave = now;
       if (Object.keys(S3.doses).length) save();
     }
@@ -15972,12 +16222,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var face = (group, expr, secs) => {
     try {
-      if (typeof W18.CharacterSetFacialExpression === "function" && W18.Player) W18.CharacterSetFacialExpression(W18.Player, group, expr, secs);
+      if (typeof W19.CharacterSetFacialExpression === "function" && W19.Player) W19.CharacterSetFacialExpression(W19.Player, group, expr, secs);
     } catch (e) {
     }
   };
   var meter2 = () => {
-    const A = W18.Player && W18.Player.ArousalSettings;
+    const A = W19.Player && W19.Player.ArousalSettings;
     return A && A.Active !== "Inactive" && A.Active !== "NoMeter" ? A : null;
   };
   function setArousal(v) {
@@ -15985,7 +16235,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       const A = meter2();
       if (!A) return;
       const n = Math.max(0, Math.min(100, Math.round(v)));
-      if (typeof W18.ActivitySetArousal === "function") W18.ActivitySetArousal(W18.Player, n);
+      if (typeof W19.ActivitySetArousal === "function") W19.ActivitySetArousal(W19.Player, n);
       else A.Progress = n;
     } catch (e) {
     }
@@ -16014,15 +16264,15 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function feel2(id, now) {
     const B = BOOK[id];
-    const f = felt[id] || (felt[id] = { face: now, next: now + ((B.every ? B.every[0] : 3) + Math.random() * 2) * MIN10 });
-    if (id === "sedative" && now - f.face > 2 * MIN10) {
+    const f = felt[id] || (felt[id] = { face: now, next: now + ((B.every ? B.every[0] : 3) + Math.random() * 2) * MIN11 });
+    if (id === "sedative" && now - f.face > 2 * MIN11) {
       f.face = now;
       face("Eyes", "Dazed", 180);
     }
     if (id === "needy") {
       const A = meter2(), cap = Math.min(92, 60 + 10 * xOf2(id));
       if (A && (Number(A.Progress) || 0) < cap) setArousal((Number(A.Progress) || 0) + 2);
-      if (now - f.face > 2 * MIN10) {
+      if (now - f.face > 2 * MIN11) {
         f.face = now;
         face("Blush", "Medium", 120);
       }
@@ -16030,7 +16280,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (id === "heat") {
       const A = meter2(), floor = Math.min(70, 25 + 15 * xOf2(id));
       if (A && (Number(A.Progress) || 0) < floor) setArousal(floor);
-      if (now - f.face > 2 * MIN10) {
+      if (now - f.face > 2 * MIN11) {
         f.face = now;
         face("Blush", "Medium", 120);
       }
@@ -16038,17 +16288,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (id === "rut") {
       const A = meter2(), floor = Math.min(60, 20 + 10 * xOf2(id));
       if (A && (Number(A.Progress) || 0) < floor) setArousal(floor);
-      if (now - f.face > 2 * MIN10) {
+      if (now - f.face > 2 * MIN11) {
         f.face = now;
         face("Blush", "Medium", 120);
       }
     }
-    if (id === "airhead" && now - f.face > 2 * MIN10) {
+    if (id === "airhead" && now - f.face > 2 * MIN11) {
       f.face = now;
       face("Eyes", "Dazed", 120);
     }
     if (B.every && now >= f.next && inRoom()) {
-      f.next = now + (B.every[0] + Math.random() * (B.every[1] - B.every[0])) * MIN10;
+      f.next = now + (B.every[0] + Math.random() * (B.every[1] - B.every[0])) * MIN11;
       const l = nowLine(id);
       if (l) {
         if (B.room) action(l);
@@ -16056,7 +16306,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
       if (id === "letdown") leak2();
     } else if (!B.every && id === "sedative" && now >= f.next && inRoom()) {
-      f.next = now + (8 + Math.random() * 6) * MIN10;
+      f.next = now + (8 + Math.random() * 6) * MIN11;
       local(pick(LINES.sedative.drift));
     }
   }
@@ -16073,7 +16323,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const stone = (C2) => !!(C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && active("statue"));
     for (const fn of ["ActivitySetArousal", "ActivitySetArousalTimer", "ActivityTimerProgress", "ActivityOrgasmPrepare"]) {
       try {
-        if (typeof W18[fn] === "function") mod2.hookFunction(fn, 7, (args, next2) => stone(args[0]) ? void 0 : next2(args));
+        if (typeof W19[fn] === "function") mod2.hookFunction(fn, 7, (args, next2) => stone(args[0]) ? void 0 : next2(args));
       } catch (e) {
         console.warn("[Dispensary] the Statue Serum can't hold " + fn + ":", e);
       }
@@ -16085,7 +16335,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
           if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && active("denial")) {
             if (C2.ArousalSettings) C2.ArousalSettings.Progress = 94;
             face("Blush", "High", 20);
-            if (Date.now() - heldTold > MIN10) {
+            if (Date.now() - heldTold > MIN11) {
               heldTold = Date.now();
               local(pick(LINES.denial.held));
             }
@@ -16102,12 +16352,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
       mod2.hookFunction("ActivityOrgasmStart", 6, (args, next2) => {
         try {
           const C2 = args[0];
-          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && active("bitterroot")) W18.ActivityOrgasmRuined = true;
+          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && active("bitterroot")) W19.ActivityOrgasmRuined = true;
         } catch (e) {
         }
         try {
           const C2 = args[0];
-          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && active("golden") && !W18.ActivityOrgasmRuined) setTimeout(() => local(pick(LINES.goldenDote)), 2500);
+          if (C2 && typeof C2.IsPlayer === "function" && C2.IsPlayer() && active("golden") && !W19.ActivityOrgasmRuined) setTimeout(() => local(pick(LINES.goldenDote)), 2500);
         } catch (e) {
         }
         return next2(args);
@@ -16148,7 +16398,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             const back = Math.min(80, 40 + 8 * xOf2("rut"));
             if ((Number(args[1]) || 0) < back) {
               args = [args[0], back].concat(args.slice(2));
-              feltOnce("rut", "again", MIN10);
+              feltOnce("rut", "again", MIN11);
             }
           }
         } catch (e) {
@@ -16173,12 +16423,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // dispensary/src/toys.js
-  var W19 = window;
+  var W20 = window;
   var TOY_HOST = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/toys/v1/";
-  var host = () => typeof W19.__farmToyHost === "string" ? W19.__farmToyHost : TOY_HOST;
+  var host = () => typeof W20.__farmToyHost === "string" ? W20.__farmToyHost : TOY_HOST;
   var ours6 = (group, name) => group === "ItemNipples" && !!TOY_BY[name];
-  var defsAll = () => W19.AssetFemale3DCG || (typeof AssetFemale3DCG !== "undefined" ? AssetFemale3DCG : null);
-  var extAll = () => W19.AssetFemale3DCGExtended || (typeof AssetFemale3DCGExtended !== "undefined" ? AssetFemale3DCGExtended : null);
+  var defsAll = () => W20.AssetFemale3DCG || (typeof AssetFemale3DCG !== "undefined" ? AssetFemale3DCG : null);
+  var extAll = () => W20.AssetFemale3DCGExtended || (typeof AssetFemale3DCGExtended !== "undefined" ? AssetFemale3DCGExtended : null);
   function extOf(T) {
     if (T.states === "typed") return {
       Archetype: "typed",
@@ -16212,7 +16462,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return d;
   }
   function describe2() {
-    const G = W19.AssetGroupMap && W19.AssetGroupMap.get("ItemNipples");
+    const G = W20.AssetGroupMap && W20.AssetGroupMap.get("ItemNipples");
     if (!G) return;
     for (const A of G.Asset || []) {
       const T = TOY_BY[A.Name];
@@ -16220,8 +16470,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
   }
   function addToys() {
-    const G = W19.AssetGroupMap && W19.AssetGroupMap.get("ItemNipples"), defs = defsAll();
-    if (!G || typeof W19.AssetAdd !== "function" || !Array.isArray(defs)) return false;
+    const G = W20.AssetGroupMap && W20.AssetGroupMap.get("ItemNipples"), defs = defsAll();
+    if (!G || typeof W20.AssetAdd !== "function" || !Array.isArray(defs)) return false;
     const gdef = defs.find((g) => g && g.Group === "ItemNipples");
     if (!gdef) return false;
     const EXT = extAll() || {};
@@ -16235,7 +16485,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         EXT.ItemNipples[T.id] = x;
       }
       try {
-        W19.AssetAdd(G, defOf(T, orig), EXT, gdef);
+        W20.AssetAdd(G, defOf(T, orig), EXT, gdef);
         added++;
       } catch (e) {
         console.warn("[Dispensary] couldn't add the " + T.label, e);
@@ -16250,7 +16500,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function initToys(mod2, deps2) {
     const hook = (fn, pri, f) => {
       try {
-        if (typeof W19[fn] === "function") mod2.hookFunction(fn, pri, f);
+        if (typeof W20[fn] === "function") mod2.hookFunction(fn, pri, f);
       } catch (e) {
         console.warn("[Dispensary] nipple toys can't hook " + fn + ":", e);
       }
@@ -16325,10 +16575,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // dispensary/src/icons.js
-  var W20 = window;
+  var W21 = window;
   var others2 = /* @__PURE__ */ new Map();
-  var me11 = () => W20.Player && W20.Player.MemberNumber || 0;
-  var inRoom3 = () => W20.CurrentScreen === "ChatRoom" && typeof W20.ServerSend === "function";
+  var me11 = () => W21.Player && W21.Player.MemberNumber || 0;
+  var inRoom3 = () => W21.CurrentScreen === "ChatRoom" && typeof W21.ServerSend === "function";
   var mineNow = () => ({ ids: doseIds().filter(active).slice(0, 8), para: Object.keys(st().para || {}).length > 0 });
   var lastSig = "";
   var lastAt2 = 0;
@@ -16339,7 +16589,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     lastSig = sig;
     lastAt2 = Date.now();
     try {
-      W20.ServerSend("ChatRoomChat", makeMsg("dispIcons", m));
+      W21.ServerSend("ChatRoomChat", makeMsg("dispIcons", m));
       return true;
     } catch (e) {
       return false;
@@ -16352,7 +16602,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     else others2.set(from, { ids, para: !!m.para, at: Date.now() });
     if (was !== iconsDosed(from)) {
       try {
-        W20.dispatchEvent(new W20.CustomEvent("farmhand-dispensary", { detail: { type: "icons", from } }));
+        W21.dispatchEvent(new W21.CustomEvent("farmhand-dispensary", { detail: { type: "icons", from } }));
       } catch (e) {
       }
     }
@@ -16370,7 +16620,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!e) return "";
     return e.ids.slice(0, 5).map((id) => BOOK[id].icon).join("") + (e.para ? "\u{1FAB1}" : "");
   }
-  var canvas = () => typeof MainCanvas !== "undefined" && MainCanvas || W20.MainCanvas || null;
+  var canvas = () => typeof MainCanvas !== "undefined" && MainCanvas || W21.MainCanvas || null;
   var fontOf2 = (px) => {
     try {
       if (typeof CommonGetFont === "function") return CommonGetFont(px);
@@ -16401,7 +16651,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (it.icon[0] === "+") M.strokeText(it.icon, x, y);
         M.fillText(it.icon, x, y);
       });
-      if (typeof W20.MouseIn === "function" && W20.MouseIn(x0, Y, s * shown2.length, s)) {
+      if (typeof W21.MouseIn === "function" && W21.MouseIn(x0, Y, s * shown2.length, s)) {
         const px = 22, lh = px + 8;
         M.font = fontOf2(px);
         M.textAlign = "left";
@@ -16457,7 +16707,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         setTimeout(() => {
           iconsTell(true);
           try {
-            W20.ServerSend("ChatRoomChat", makeMsg("dispIconsAsk", {}));
+            W21.ServerSend("ChatRoomChat", makeMsg("dispIconsAsk", {}));
           } catch (e) {
           }
         }, 3e3);
@@ -16719,174 +16969,6 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }
   });
-
-  // dispensary/src/farm.js
-  var W21 = window;
-  function send3(type, data) {
-    try {
-      if (botHere() && typeof W21.ServerSend === "function") {
-        W21.ServerSend("ChatRoomChat", makeMsg(type, data, BOT));
-        return true;
-      }
-    } catch (e) {
-    }
-    return false;
-  }
-  var helloAt = 0;
-  var helloSig = "";
-  var onNow = () => doseIds().filter(active).sort();
-  var sigNow = () => JSON.stringify([allowed(BOT), lscgPresent(), Object.keys(st().off).sort(), hardOn(), hardOn() ? keyholders() : [], hardOn() ? Math.floor(dueAt() / 36e5) : 0, onNow(), craving(), carryHello(), nipsOpen()]);
-  function hello(force) {
-    const now = Date.now(), sig = sigNow();
-    if (!force && sig === helloSig && now - helloAt < 30 * 6e4) return false;
-    if (!send3("dispHello", {
-      ver: VERSION,
-      farm: allowed(BOT),
-      lscg: lscgPresent(),
-      off: Object.keys(st().off),
-      hard: hardOn(),
-      due: hardOn() ? dueAt() : 0,
-      keys: hardOn() ? keyholders() : [],
-      on: onNow(),
-      crave: craving(),
-      holes: 1,
-      seed: 1,
-      breed: 1,
-      belly: 1,
-      nips: nipsOpen(),
-      ...carryHello()
-    })) return false;
-    helloAt = now;
-    helloSig = sig;
-    return true;
-  }
-  var tellSafeword = () => send3("dispSafeword", {});
-  var tellNipLoad = (by) => send3("dispNipLoad", { by: Number(by) || 0 });
-  function onDoseCall(m) {
-    const id = String(m.dose || ""), B = BOOK[id];
-    const reply = (ok, why) => {
-      send3("doseDone", { id: m.id, dose: id, ok: !!ok, why: why || "" });
-      return { ok: !!ok, why: why || "" };
-    };
-    if (!B) return reply(false, "unknown");
-    if (!allowed(BOT)) return reply(false, "ladder");
-    if (st().off[id]) return reply(false, "off");
-    const by = Number(m.by) || BOT, x = Math.max(1, Math.min(5, Math.round(Number(m.x) || 1)));
-    const mins = Number(m.mins) > 0 ? Math.min(48 * 60, Number(m.mins)) : void 0, line3 = m.line ? String(m.line).slice(0, 900) : void 0;
-    if (B.lscg && lscgPresent()) {
-      if (m.hand) return reply(true, "lscg");
-      const ok = lscgDose(B.lscg, { x, by });
-      if (ok && line3 && !m.quiet) action(line3);
-      return reply(ok, ok ? "lscg" : "lscg-off");
-    }
-    const twice = lscgHas(id) && Date.now() - lastLscgDose(id) < 8e3;
-    const r = give(id, { by, x, mins, line: line3, upto: twice, quiet: twice || !!m.quiet });
-    return reply(r.ok, r.why);
-  }
-  function onFarmMsg(m) {
-    if (m.type === "ping") {
-      hello(true);
-      return;
-    }
-    if (m.type === "dose") {
-      onDoseCall(m);
-      return;
-    }
-    if (m.type === "dispLatch") {
-      if (/^nips$/.test(String(m.kind))) latch("nips", { by: BOT, name: typeof m.name === "string" ? m.name.slice(0, 30) : "The barn" });
-      return;
-    }
-    if (m.type === "dispWelcome") {
-      const S3 = st();
-      S3.farm = Array.isArray(m.farm) ? m.farm.filter((x) => Number.isInteger(x) && x > 0).slice(0, 300) : S3.farm;
-      if (typeof m.stock === "boolean") S3.stock = m.stock;
-      if (typeof m.species === "string" && /^[a-z]{2,20}$/.test(m.species)) S3.speciesFarm = m.species;
-      S3.farmAt = Date.now();
-      save();
-      try {
-        holesWelcome(m);
-      } catch (e) {
-      }
-      try {
-        seedWelcome(m);
-      } catch (e) {
-      }
-      try {
-        breedWelcome(m);
-      } catch (e) {
-      }
-      try {
-        carryWelcome(m);
-      } catch (e) {
-      }
-      return;
-    }
-    if (m.type === "dispClear") {
-      if (hardOn()) {
-        local("\u{1F512} Hardcore: your doses stay. The farm's fetchin' help, and the proprietors can let you out.");
-        return;
-      }
-      if (clearAll("safeword")) local(NOTES.safeword);
-      return;
-    }
-  }
-  function initFarm(mod2) {
-    try {
-      mod2.hookFunction("ChatRoomMessage", 11, (args, next2) => {
-        try {
-          const data = args[0];
-          if (data && data.Type === "Hidden" && data.Sender === BOT) {
-            const m = readMsg(data);
-            if (m) onFarmMsg(m);
-          }
-        } catch (e) {
-          console.warn("[Dispensary] farm:", e);
-        }
-        return next2(args);
-      });
-    } catch (e) {
-      console.warn("[Dispensary] can't hear the farm girl:", e);
-    }
-    try {
-      mod2.hookFunction("ChatRoomSync", 2, (args, next2) => {
-        const r = next2(args);
-        setTimeout(() => hello(true), 2500);
-        return r;
-      });
-    } catch (e) {
-    }
-    onSave(() => {
-      setTimeout(() => hello(false), 500);
-    });
-    setInterval(() => hello(false), 5 * 6e4);
-  }
-
-  // dispensary/src/safeword.js
-  function safeword(from) {
-    if (hardOn()) {
-      askOut();
-      return 0;
-    }
-    const n = clearAll("safeword");
-    tellSafeword();
-    local(NOTES.safeword, "#e0a0a0");
-    return n;
-  }
-  function initSafeword(mod2) {
-    for (const f of ["ChatRoomSafewordRevert", "ChatRoomSafewordRelease"]) {
-      try {
-        mod2.hookFunction(f, 0, (args, next2) => {
-          const r = next2(args);
-          try {
-            safeword("game");
-          } catch (e) {
-          }
-          return r;
-        });
-      } catch (e) {
-      }
-    }
-  }
 
   // shared/species.js
   var WORDS = {
@@ -19565,7 +19647,7 @@ GOOD TO KNOW
     initFarm(mod);
     initSafeword(mod);
     initHardcore(mod);
-    setDosePart((id, strength, by, also) => takeByName(id, strength, by, also));
+    setDosePart(deedDose);
     initSpeech(mod);
     initWorn(mod);
     initSenses(mod);

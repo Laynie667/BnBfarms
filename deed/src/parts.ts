@@ -8,6 +8,10 @@
 */
 import { W } from "./game";
 
+// a dose in the Dispensary's book: lscg (LSCG's own gives it, so no pick or length of ours), choices (its part, spot,
+// stuff or animal: what a bottle's words would pick)
+export interface BookDose { id: string; label: string; icon: string; mins: number; instant?: boolean; lscg?: boolean; choices?: { v: string; label: string }[];
+  load?: { holes: { v: string; label: string }[]; amounts: { v: string; label: string }[] }; }   // (the Seed dose: where, how much)
 export interface DispPart {
   letOut(by: number): number;
   keySet(by: number, m: Record<string, unknown>): string[];
@@ -15,9 +19,10 @@ export interface DispPart {
   mirror(h: { on: boolean; since: number; until: number; checkAt: number; keys: number[] }): void;
   stock(): boolean;
   // 0.34.0 and up: the Deed's dose punishments go through the Dispensary's own "who can dose you"
-  book?(): { id: string; label: string; icon: string; mins: number }[];
+  book?(): BookDose[];
   mayDose?(mn: number): boolean;
-  dose?(id: string, strength: string, by: number, also: number): { ok: boolean; id: string; why: string };
+  safeAt?(): number;   // when the Dispensary's own safeword last lifted every dose (Date.now)
+  dose?(id: string, strength: string, by: number, also: number, how?: string, o?: { p?: string; mins?: number }): { ok: boolean; id: string; why: string; kept?: boolean };
   endDoses?(ids: string[]): number;
 }
 export const dosing = (): DispPart | null => { const d = disp(); return d && typeof d.dose === "function" && typeof d.book === "function" ? d : null; };

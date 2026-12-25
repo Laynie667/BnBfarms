@@ -1,0 +1,91 @@
+/* WHAT'S IN THIS FILE (entry.ts)
+   WAYS IN to the Deed's window:
+   • /deed (and /deed keys, /deed ledger, /deed settings, /deed safeword)
+   • a button on a profile (the game's information sheet), yours or anybody's who runs the Deed. The game's R135 sheet
+     is built from the game's own buttons, so the Deed's is made with the game's own helper.
+   • Preferences → Extensions → The Farmhand's Deed
+*/
+import { W, me, isMember, type Mod } from "./game";
+import { MOD_NAME } from "./config";
+import { note } from "./text";
+import { runsDeed, deedVer } from "./peers";
+import { hardOn, keyholders, dueAt } from "./ring";
+import { safeword } from "./safeword";
+import { openWindow, closeWindow, whenClosed } from "./ui/window";
+import { type Screen } from "./ui/nav";
+import { inDays } from "./ui/fmt";
+
+const SCREENS: Record<string, Screen> = {
+  keys: { id: "keys", title: "Key ring" }, key: { id: "keys", title: "Key ring" }, hardcore: { id: "keys", title: "Key ring" },
+  ledger: { id: "ledger", title: "Ledger" }, log: { id: "ledger", title: "Ledger" },
+  settings: { id: "settings", title: "Settings" },
+};
+export function open(what?: string): void {
+  const s = what ? SCREENS[String(what).toLowerCase()] : undefined;
+  openWindow(s);
+}
+
+export function initCommand(): void {
+  if (typeof W.CommandCombine !== "function") return;
+  try {
+    W.CommandCombine([{
+      Tag: "deed",
+      Description: "[keys | ledger | settings | status | safeword]: open The Farmhand's Deed",
+      Action: (args: string) => {
+        const a = String(args || "").trim().toLowerCase();
+        if (a === "safeword") { safeword("deed"); return; }
+        if (a === "status") {
+          note(hardOn() ? "🔒 Hardcore's on: it " + (dueAt() ? "lets go " + inDays(dueAt()) : "holds") + ". Your keyholders: " + keyholders().map((k) => "#" + k).join(", ") + "."
+            : "Normal mode. Your keyholders: " + (keyholders().map((k) => "#" + k).join(", ") || "none yet") + ". /deed opens the Deed.");
+          return;
+        }
+        open(a);
+      },
+    }]);
+  } catch (e) { console.warn("[Deed] /deed:", e); }
+}
+
+// a small brass seal for the button
+const ICON = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#21170f" stroke="#c9a35b" stroke-width="4"/>' +
+  '<path d="M20 18h20l6 6v22H20z" fill="#efe3c8" stroke="#c9a35b" stroke-width="2"/><path d="M25 28h16M25 34h16M25 40h10" stroke="#3a2a18" stroke-width="2.5"/>' +
+  '<circle cx="43" cy="44" r="7" fill="#a33a30"/></svg>');
+
+export function initProfile(mod: Mod): void {
+  try {
+    mod.hookFunction("InformationSheetMenuButtons", 5, (args, next) => {
+      const list = next(args);
+      try {
+        const C = args[0], mn = C && C.MemberNumber, mine = !!C && ((typeof C.IsPlayer === "function" && C.IsPlayer()) || mn === me());
+        if (Array.isArray(list) && typeof W.InformationSheetMenuButton === "function" && isMember(mn) && (mine || runsDeed(mn))) {
+          const tip = mine ? "The Farmhand's Deed" : "The Farmhand's Deed (they run v" + deedVer(mn) + ")";
+          list.push(W.InformationSheetMenuButton("farmhand-deed-button", () => {
+            try { if (typeof W.InformationSheetExit === "function") W.InformationSheetExit(); } catch (e) { /* fine */ }
+            openWindow(mine ? undefined : { id: "theirs", title: "#" + mn, arg: mn });
+          }, ICON, tip));
+        }
+      } catch (e) { console.warn("[Deed] the profile button:", e); }
+      return list;
+    });
+  } catch (e) { /* an older game: /deed still opens it */ }
+}
+
+let onOurPage = false;
+export function initExtPage(): void {
+  if (typeof W.PreferenceRegisterExtensionSetting !== "function") return;
+  try {
+    W.PreferenceRegisterExtensionSetting({
+      Identifier: MOD_NAME, ButtonText: "The Farmhand's Deed", Image: ICON,
+      load: () => { onOurPage = true; openWindow(); },
+      run: () => {}, click: () => {},
+      exit: () => { onOurPage = false; closeWindow(); return true; },
+      unload: () => { onOurPage = false; closeWindow(); },
+    });
+  } catch (e) { console.warn("[Deed] its page couldn't go in the game's Extensions:", e); }
+  // closin' the window while it's open from the Extensions page goes back to the game's list
+  whenClosed(() => {
+    if (!onOurPage) return;
+    onOurPage = false;
+    try { if (typeof W.PreferenceSubscreenExtensionsClear === "function") W.PreferenceSubscreenExtensionsClear(); } catch (e) { /* fine */ }
+  });
+}

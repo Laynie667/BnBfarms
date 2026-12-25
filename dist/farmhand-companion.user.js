@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.116.0
+// @version      0.117.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.116.0";
+  var VERSION = "0.117.0";
 
   // shared/species.js
   var WORDS = {
@@ -8581,16 +8581,26 @@ One of mods you are using is using an old version of SDK. It will work for now b
     brandOff: ["Show my farm brand", true],
     off: ["Farmhand Companion on", true]
   };
+  function hardApi() {
+    try {
+      const X = W.FarmhandDeed;
+      if (X && typeof X.ready === "function" && X.ready() && typeof X.hard === "function") return X;
+      const D2 = W.FarmhandDispensary;
+      return D2 && typeof D2.hard === "function" ? D2 : null;
+    } catch (e) {
+      return null;
+    }
+  }
   function hardNow() {
     try {
-      const D2 = W.FarmhandDispensary;
-      return D2 && typeof D2.hard === "function" ? D2.hard() : null;
+      const D2 = hardApi();
+      return D2 ? D2.hard() : null;
     } catch (e) {
       return null;
     }
   }
   var prefLocked = (k) => Object.prototype.hasOwnProperty.call(HARD_PREFS, k) && !!hardNow();
-  var LOCKED_NOTE = "\u{1F512} Hardcore: that switch stays as it was when you locked in. Your keyholders can change it from their Dispensary.";
+  var LOCKED_NOTE = "\u{1F512} Hardcore: that switch stays as it was when you locked in. Your keyholders can change it from their Deed or Dispensary.";
   function hardPrefsOf(prefs3) {
     const out = {};
     for (const [k, [label, inv]] of Object.entries(HARD_PREFS)) out[k] = { label, on: inv ? !prefs3[k] : !!prefs3[k] };
@@ -29861,7 +29871,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function hardcore() {
     try {
-      const D2 = W19.FarmhandDispensary, x = D2 && typeof D2.hard === "function" ? D2.hard() : null;
+      const x = hardNow();
       return !!(x && x.on);
     } catch (e) {
       return false;
@@ -36401,10 +36411,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const l of P8.Lovership || []) if (l && l.MemberNumber) out.add(Number(l.MemberNumber));
     } catch (e) {
     }
-    try {
-      const X = W27.FarmhandDispensary;
-      if (X && typeof X.keyholders === "function") for (const k of X.keyholders()) out.add(Number(k));
-    } catch (e) {
+    for (const X of [W27.FarmhandDeed, W27.FarmhandDispensary]) {
+      try {
+        if (X && typeof X.keyholders === "function") for (const k of X.keyholders()) out.add(Number(k));
+      } catch (e) {
+      }
     }
     out.delete(me4());
     return [...out].filter((n) => Number.isInteger(n) && n > 0);
@@ -42282,8 +42293,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return null;
     }
   }
+  var deedHere = () => {
+    try {
+      const X = W38.FarmhandDeed;
+      return !!(X && typeof X.ready === "function" && X.ready());
+    } catch (e) {
+      return false;
+    }
+  };
   function onWardMsg(from, m) {
     if (!m || typeof from !== "number" || from === me6()) return false;
+    if (deedHere()) return /^disp(Hard|Ask|KeyState)$/.test(m.type);
     if (m.type === "dispHard") {
       if (!Array.isArray(m.keys) || !m.keys.includes(me6())) return true;
       if (!m.on) {
@@ -42326,6 +42346,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function keysCommand(args) {
     const [a0, ...rest] = String(args || "").trim().split(/\s+/), what = (a0 || "").toLowerCase();
     if (!what || what === "list") {
+      if (deedHere()) {
+        say4("\u{1F5DD}\uFE0F The keys you hold are in The Farmhand's Deed: /deed keys. (/keys check, letout and end still work from here.)");
+        return;
+      }
       const list2 = Object.entries(wards);
       say4(list2.length ? "\u{1F5DD}\uFE0F You hold keys for: " + list2.map(([mn2, x]) => (x.name || "#" + mn2) + " (" + mn2 + ", " + (x.until ? "ends " : "lets go without a check-in ") + when2(x.due) + (x.asked ? ", askin' to be let out" : "") + ")").join("; ") + ". /keys check|letout|end <who>." : "\u{1F5DD}\uFE0F Nobody's told your Companion you hold their key yet. It hears when you share a room with somebody in hardcore who names you.");
       return;
@@ -42658,12 +42682,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     try {
       const I2 = window.__farmInk, s = st3.lastState;
       if (!I2 || typeof I2.farm !== "function" || !s || !st3.gotState) return;
-      let hard = false;
-      try {
-        const D2 = window.FarmhandDispensary;
-        hard = !!(D2 && typeof D2.hard === "function" && D2.hard());
-      } catch (e) {
-      }
+      const hard = !!hardNow();
       const r = I2.farm(Array.isArray(s.farmInk) ? s.farmInk : [], !!(st3.panel && st3.panel.prefs.ink), { hard });
       if (!r) return;
       const name = (d) => String(d).replace(/([a-z])([A-Z])/g, "$1 $2");
@@ -42697,13 +42716,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   setInterval(() => {
     inkTicks++;
     if (!st3.gotState) return;
-    let hard = false;
-    try {
-      const D2 = window.FarmhandDispensary;
-      hard = !!(D2 && typeof D2.hard === "function" && D2.hard());
-    } catch (e) {
-    }
-    if (hard || inkTicks % 5 === 0) inkSync();
+    if (hardNow() || inkTicks % 5 === 0) inkSync();
   }, 6e4);
   function toBot(type, data) {
     if (direct() && window.Farmhand.own(Object.assign({}, data, { type }))) return;

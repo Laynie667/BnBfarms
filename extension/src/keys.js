@@ -37,9 +37,12 @@ function keyDo(mn, what) {
   } catch (e) { return null; }
 }
 
+// The Farmhand's Deed, loaded and started (Dec 24): it keeps the keys you hold, so the Companion leaves them to it
+const deedHere = () => { try { const X = W.FarmhandDeed; return !!(X && typeof X.ready === "function" && X.ready()); } catch (e) { return false; } };
 // a ward's Dispensary, in the room with you
 export function onWardMsg(from, m) {
   if (!m || typeof from !== "number" || from === me()) return false;
+  if (deedHere()) return /^disp(Hard|Ask|KeyState)$/.test(m.type);   // (the Deed checks in and tells you)
   if (m.type === "dispHard") {
     if (!Array.isArray(m.keys) || !m.keys.includes(me())) return true;
     if (!m.on) { if (wards[from]) { delete wards[from]; save(); } return true; }
@@ -69,6 +72,7 @@ const when = (t) => { if (!t) return "?"; const d = Math.ceil((t - Date.now()) /
 export function keysCommand(args) {
   const [a0, ...rest] = String(args || "").trim().split(/\s+/), what = (a0 || "").toLowerCase();
   if (!what || what === "list") {
+    if (deedHere()) { say("🗝️ The keys you hold are in The Farmhand's Deed: /deed keys. (/keys check, letout and end still work from here.)"); return; }
     const list = Object.entries(wards);
     say(list.length ? "🗝️ You hold keys for: " + list.map(([mn, x]) => (x.name || "#" + mn) + " (" + mn + ", " + (x.until ? "ends " : "lets go without a check-in ") + when(x.due) + (x.asked ? ", askin' to be let out" : "") + ")").join("; ") + ". /keys check|letout|end <who>."
       : "🗝️ Nobody's told your Companion you hold their key yet. It hears when you share a room with somebody in hardcore who names you.");

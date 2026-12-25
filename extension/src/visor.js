@@ -47,6 +47,7 @@ import { h, card, title, muted, btn } from "./dom.js";
 import { cbCss, cbNow } from "./cbmode.js";
 import { DRONE_TYPES, DRONE_KINDS } from "../../shared/drone.js";
 import { droneBlocks, droneSpecies, isDroneBlock } from "../../shared/trance-drone.js";   // the drone set (Dec 9, batch 4)
+import { hardNow } from "./hardlock.js";   // hardcore: the Deed's, or the Dispensary's (Dec 24)
 
 const W = window;
 const CACHE_KEY = "fhc-visor-tunings", DONE_KEY = "fhc-visor-done", MAKER_KEY = "fhc-visor-maker", LINES_KEY = "fhc-visor-lines";
@@ -322,7 +323,7 @@ export function onVisorMsg(m) {
 const charOf = (mn) => (W.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
 const nameOf = (mn) => { const c = charOf(mn); return c ? String(c.Nickname || c.Name || "#" + mn) : "#" + mn; };
 function keyholders() { try { const D = W.FarmhandDispensary; return D && typeof D.keyholders === "function" ? D.keyholders().map(Number) : []; } catch (e) { return []; } }
-function hardcore() { try { const D = W.FarmhandDispensary, x = D && typeof D.hard === "function" ? D.hard() : null; return !!(x && x.on); } catch (e) { return false; } }
+function hardcore() { try { const x = hardNow(); return !!(x && x.on); } catch (e) { return false; } }   // (the Deed's hardcore, or the Dispensary's)
 // locked (the Dispensary's hardcore): till its sessions are done, and its lines too if the crafter said they count
 const linesOwed = () => { const L = V.on && lookOf(V.on.t); return !!(L && L.lines && L.linesNeed && L.linesLock && (V.lines[V.on.code] || 0) < L.linesNeed); };
 // (Dec 8) a hardcore drone shift holds the visor on till the shift's over, sessions or no (drone.js; their safeword still ends both)

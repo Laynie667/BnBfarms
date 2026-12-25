@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.124.2** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.125.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.25.0** |
@@ -13,8 +13,8 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.116.0** |
-| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.32.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.117.0** |
+| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.33.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -25,6 +25,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.125.0 + Companion 0.117.0 + Dispensary 0.33.0 + Deed 0.1.0: The Farmhand's Deed 0.1.0, its first part (still being built, not offered to players yet): its own window, one key ring and hardcore switch for the farm's add-ons, and a Ledger of what it does. With the Deed loaded, the Dispensary and the Companion use its key ring (the Dispensary keeps a copy), and the farm girl hears a Deed's hardcore and tells it who's farm stock.**
 - **Companion 0.116.0: Companion: BC+'s messages are read as plain text before BC+ sees them; /farmmem and /farmfits print as text**
 - **Companion 0.115.2: the BC Client's picture guide, linked where players find the client**
   - Laynie, Dec 23: "we should probably include a screen shotted guide of how to set up a account, or multiple accounts in the launcher, as well as how to add addons, or set them by account", then "yes please" to linking it from the Companion.

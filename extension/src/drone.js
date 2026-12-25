@@ -98,7 +98,7 @@ export function droneKeys() {
   const P = W.Player || {}, out = new Set([BOT_MEMBER].concat(props()));
   try { if (P.Ownership && P.Ownership.MemberNumber) out.add(Number(P.Ownership.MemberNumber)); } catch (e) { /* fine */ }
   try { for (const l of P.Lovership || []) if (l && l.MemberNumber) out.add(Number(l.MemberNumber)); } catch (e) { /* fine */ }
-  try { const X = W.FarmhandDispensary; if (X && typeof X.keyholders === "function") for (const k of X.keyholders()) out.add(Number(k)); } catch (e) { /* fine */ }
+  for (const X of [W.FarmhandDeed, W.FarmhandDispensary]) { try { if (X && typeof X.keyholders === "function") for (const k of X.keyholders()) out.add(Number(k)); } catch (e) { /* fine */ } }   // (the Deed's key ring, Dec 24)
   out.delete(me());
   return [...out].filter((n) => Number.isInteger(n) && n > 0);
 }

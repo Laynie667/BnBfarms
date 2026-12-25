@@ -1,0 +1,24 @@
+/* WHAT'S IN THIS FILE (safeword.ts)
+   THE SAFEWORD. The game's own safeword (revert or release) always frees your body: the Deed never stands in its way.
+   Outside hardcore, it's written in your Ledger. In hardcore it doesn't end hardcore: your keyholders are asked to let
+   you out (ring.ts askOut), the way the Dispensary always has. /deed safeword does the same.
+*/
+import { me, type Mod } from "./game";
+import { add } from "./ledger";
+import { note } from "./text";
+import { hardOn, askOut } from "./ring";
+
+export function safeword(from: "game" | "deed"): void {
+  if (hardOn()) {
+    add(me(), "safe", from === "game" ? "used the game's safeword: your body's free, and hardcore asks your keyholders" : "said the safeword in the Deed: hardcore asks your keyholders");
+    askOut();
+    return;
+  }
+  add(me(), "safe", from === "game" ? "used the game's safeword" : "said the safeword in the Deed");
+  if (from === "deed") note("🕊️ Nothin' in your Deed holds you just now. The game's own safeword frees your body any time.");
+}
+export function initSafeword(mod: Mod): void {
+  for (const f of ["ChatRoomSafewordRevert", "ChatRoomSafewordRelease"]) {
+    try { mod.hookFunction(f, 0, (args, next) => { const r = next(args); try { safeword("game"); } catch (e) { /* fine */ } return r; }); } catch (e) { /* an older game */ }
+  }
+}

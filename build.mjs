@@ -46,6 +46,9 @@ const targets = [
   { name: "companion", entry: "extension/src/index.js", header: "extension/header.txt", out: "dist/farmhand-companion.user.js", version: pkg.versions.companion },
   // The Farmhand's Dispensary: doses from crafted items, anywhere in the club; stands on its own, works with the farm
   { name: "dispensary", entry: "dispensary/src/index.js", header: "dispensary/header.txt", out: "dist/farmhand-dispensary.user.js", version: pkg.versions.dispensary },
+  // The Farmhand's Deed (Dec 24): the farm's own rules, contracts and key ring, in TypeScript with Preact (deed/tsconfig.json)
+  { name: "deed", entry: "deed/src/index.ts", header: "deed/header.txt", out: "dist/farmhand-deed.user.js", version: pkg.versions.deed,
+    extra: { jsx: "automatic", jsxImportSource: "preact", tsconfig: "deed/tsconfig.json" } },
   // the Farm Watcher: a stand-alone diagnostics recorder for a player's game (not part of the bot)
   { name: "watcher",   entry: "watcher/index.js",       header: "watcher/header.txt",   out: "dist/farm-watcher.user.js",       version: pkg.versions.watcher },
 ];
@@ -83,6 +86,7 @@ for (const t of targets) {
     outfile: t.out,
     plugins: t.plugins || [],
     logLevel: "info",
+    ...(t.extra || {}),
   };
   if (watch) await (await esbuild.context(options)).watch();
   else await esbuild.build(options);
@@ -94,5 +98,5 @@ for (const t of targets) if (!t.private) newest[basename(t.out)] = t.version;
 const versionsJson = JSON.stringify(newest, null, 1) + "\n";
 if (!existsSync("dist/versions.json") || readFileSync("dist/versions.json", "utf8") !== versionsJson) writeFileSync("dist/versions.json", versionsJson);
 const addonCount = targets.filter((t) => t.name.startsWith("add-on ")).length;
-if (!watch) console.log("✅ Built bot v" + pkg.versions.bot + ", companion v" + pkg.versions.companion + ", watcher v" + pkg.versions.watcher + ", dispensary v" + pkg.versions.dispensary +
+if (!watch) console.log("✅ Built bot v" + pkg.versions.bot + ", companion v" + pkg.versions.companion + ", watcher v" + pkg.versions.watcher + ", dispensary v" + pkg.versions.dispensary + ", deed v" + pkg.versions.deed +
   (addonCount ? " and " + addonCount + " add-on(s)" : "") + " into dist/");

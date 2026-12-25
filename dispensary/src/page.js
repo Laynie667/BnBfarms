@@ -18,7 +18,7 @@ import { ladderWho } from "./ladder.js";
 import { lscgPresent, lscgApi } from "./lscg.js";
 import { safeword } from "./safeword.js";
 import { ANIMALS } from "../../shared/noises.js";
-import { hardOn, keyholders, lock, dueAt, hardLog, wards, keyDo, wardState, CHECK_DAYS, addKey, removeKey } from "./hardcore.js";
+import { hardOn, keyholders, lock, dueAt, hardLog, wards, keyDo, wardState, CHECK_DAYS, addKey, removeKey, deed } from "./hardcore.js";
 import { nipsOpen, trainedLevel, nipsClose, nipsForce, lastPopped, nipLoads, NIP_WORDS } from "./nipples.js";
 import { mineToy, toyOf, toyLocked } from "./toys-list.js";
 import { kitNow, kitNames, SPEED_NAMES } from "./kits.js";
@@ -459,7 +459,16 @@ function parasitesCards(S, locked) {
     h("div", { class: "fd-muted" }, "What each does: parasite lips feed you their crafter's strain and spread by a kiss; livin' latex drinks your climaxes; milk moss keeps you leakin'; the nestling grows your belly every time you cum; the brood mother lays little ones you pass on by a kiss; the leash vine keeps you near its crafter on a map; the mouthpiece lets its crafter put words in your mouth (/dispensary say, or nope).")));
   return kids;
 }
-function hardPage() { return [...keyholdersCard(), ...hardCard(), ...keysCard()]; }
+// with The Farmhand's Deed loaded (Dec 24) your key ring lives there: this page says so, and opens it
+function deedCard() {
+  const D = deed(), hs = D.hard(), keys = keyholders();
+  return [...head("Keyholders and hardcore", "hardcore"), h("div", { class: "fd-card" },
+    h("div", null, "🌾 Your keyholders and hardcore are in The Farmhand's Deed now: one key ring for the farm's add-ons. Your Dispensary keeps to it."),
+    h("div", { class: "fd-muted", style: { margin: "6px 0" } }, (hs ? "🔒 Hardcore's on: it " + (hs.until ? "ends " + inDays(hs.until) : "lets go " + inDays(hs.due) + " without a keyholder checkin' in") + ". " : "Hardcore's off. ") +
+      "Your keyholders: " + (keys.length ? keys.map(keyName).join(", ") : "none yet") + "."),
+    h("button", { onclick: () => { try { close(); D.open("keys"); } catch (e) { /* fine */ } } }, "Open the Deed's Key ring"))];
+}
+function hardPage() { return deed() && typeof deed().open === "function" ? deedCard() : [...keyholdersCard(), ...hardCard(), ...keysCard()]; }
 function aboutPage() {
   const kids = [];
   kids.push(h("h3", null, "ℹ The Farmhand's Dispensary v" + VERSION));

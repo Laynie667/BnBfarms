@@ -1,0 +1,56 @@
+/* WHAT'S IN THIS FILE (ui/ledger.tsx)
+   THE LEDGER, newest first: what happened, when (by the server's clock), and who did it. Somebody else's, when
+   they've let you read it, looks the same (ui/theirs.tsx).
+*/
+import { useState } from "preact/hooks";
+import { me, nameOf } from "../game";
+import { BOT } from "../config";
+import { entries } from "../ledger";
+import { READER_CHOICES } from "../ladder";
+import { st, type Entry, type Kind } from "../store";
+import { when } from "./fmt";
+import { go } from "./nav";
+
+export const KIND_WORDS: Record<Kind, string> = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings" };
+const byWord = (mn: number, owner: number): string => (mn === owner ? (owner === me() ? "you" : "them") : mn === BOT ? "the farm" : mn ? nameOf(mn) : "the Deed");
+
+export function LedgerList(props: { list: Entry[]; owner: number }) {
+  const [kind, setKind] = useState("");
+  const list = props.list.filter((e) => !kind || e.k === kind).slice().reverse();
+  return (
+    <div>
+      <div class="row">
+        <select aria-label="Show" value={kind} onChange={(e) => setKind((e.currentTarget as HTMLSelectElement).value)}>
+          <option value="">Everything</option>
+          {(Object.keys(KIND_WORDS) as Kind[]).map((k) => <option value={k}>{KIND_WORDS[k]}</option>)}
+        </select>
+        <span class="muted">{list.length} entr{list.length === 1 ? "y" : "ies"}</span>
+      </div>
+      {list.length ? (
+        <ul class="list ledger">
+          {list.map((e) => (
+            <li>
+              <span class="when">{when(e.t)}</span>
+              <span class="chip">{KIND_WORDS[e.k] || e.k}</span>
+              <span class="what">{e.what} <span class="muted">· {byWord(e.by, props.owner)}</span></span>
+            </li>
+          ))}
+        </ul>
+      ) : <p class="muted">Nothin' written yet.</p>}
+    </div>
+  );
+}
+
+export function LedgerScreen() {
+  const r = READER_CHOICES.find((x) => x.id === st().readers) || READER_CHOICES[1];
+  return (
+    <div>
+      <div class="card">
+        <p>Everything your Deed does is written here: hardcore, your keyholders, askin' out, your safeword, and who's read it.</p>
+        <p class="muted">Who can read it: you, your owner{st().stock ? ", the farm and its proprietors" : ""}{r.id === "none" ? "" : ", and " + r.label.replace(/^\+ /, "")}.{" "}
+          <a href="#" onClick={(e) => { e.preventDefault(); go({ id: "settings", title: "Settings" }); }}>Change it</a></p>
+      </div>
+      <div class="card"><LedgerList list={entries()} owner={me()} /></div>
+    </div>
+  );
+}

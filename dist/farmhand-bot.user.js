@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.124.2
+// @version      0.125.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8972,8 +8972,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.124.2";
-  var COMPANION_VERSION = "0.116.0";
+  var VERSION = "0.125.0";
+  var COMPANION_VERSION = "0.117.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -34825,6 +34825,24 @@ The drones never all make it to the case. %u stays as it is, achin'.
         carry: m.breed === 1 ? carryWire(mn) : void 0
       }, mn));
     }
+    function onDeedHello(mn, m) {
+      const r = rec(mn);
+      if (r) {
+        const was = JSON.stringify(r.dispHard || null);
+        if (m.hard === true) r.dispHard = {
+          on: true,
+          due: Math.min(Number(m.due) || 0, Date.now() + 31 * 864e5),
+          keys: Array.isArray(m.keys) ? m.keys.filter((x) => Number.isInteger(x) && x > 0).slice(0, 12) : [],
+          at: Date.now()
+        };
+        else if (r.dispHard && !dispMap().has(mn)) delete r.dispHard;
+        if (JSON.stringify(r.dispHard || null) !== was) {
+          saveLedger();
+          audit(mn, "DISPHARD", m.hard === true ? "on (Deed)" : "off (Deed)");
+        }
+      }
+      enqueue(makeMsg("deedWelcome", { stock: !!(r && Array.isArray(r.roles) && r.roles.length) }, mn));
+    }
     const dispWhy = (why) => why === "ladder" ? "their Dispensary doesn't take doses from the farm" : "they've switched it off in their Dispensary";
     function dispCall(mn, dose, o) {
       const d = dispFor(mn);
@@ -35254,6 +35272,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (m.type === "dispNipsOpenOk") return true;
       if (m.type === "dispHello") {
         onDispHello(mn, m);
+        return true;
+      }
+      if (m.type === "deedHello") {
+        onDeedHello(mn, m);
         return true;
       }
       if (m.type === "doseDone") {

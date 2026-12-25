@@ -1,0 +1,86 @@
+/* WHAT'S IN THIS FILE (index.ts)
+   THE FARMHAND'S DEED (Dec 24; Laynie: "Perhaps its time to make our own BC plus/BCX with a hardcore mode? ... I
+   really do love the contracts, and that they cant be wiggled out of just because without a full reset on the
+   add-on"). This is Stage 1, the bones:
+   • its own userscript, saved on your account with a browser backup (store.ts), every time on the server's clock
+     (clock.ts), every word set as text (text.ts)
+   • the window, BC+'s shape in the farm's colours (ui/)
+   • one key ring and one hardcore switch for the farm's add-ons, brought over from the Dispensary (ring.ts,
+     migrate.ts, parts.ts), and the ladder of who holds what (ladder.ts)
+   • the Ledger (ledger.ts)
+   It stands on its own: no farm, no Companion, no Dispensary needed. With them, they plug in.
+   Read-only for other add-ons: window.FarmhandDeed.
+*/
+import sdkModule from "bondage-club-mod-sdk";
+import { W, me, type Mod } from "./game";
+import { VERSION, MOD_NAME } from "./config";
+import { load, st, onChange } from "./store";
+import { initClock, now, serverKnown } from "./clock";
+import { onLedgerMsg, askLedger, theirLedger } from "./ledger";
+import { initRing, tick, hardOn, hardState, keyholders, isKey, askOut, announce, whenHardChanges, wards, onKey, lock, unlock, addKey, removeKey, keyDo, _resetAsk } from "./ring";
+import { rankOf, canRead } from "./ladder";
+import { initPeers, onPeerMsg, runsDeed } from "./peers";
+import { hello, onFarmMsg } from "./farm";
+import { initSafeword, safeword } from "./safeword";
+import { takeOver } from "./migrate";
+import { initCommand, initProfile, initExtPage, open } from "./entry";
+import { draw, windowOpen, closeWindow } from "./ui/window";
+import { note } from "./text";
+
+const sdk = ((sdkModule as unknown as { default?: unknown }).default || sdkModule) as { registerMod(info: { name: string; fullName: string; version: string }): unknown };
+
+if (W.__farmDeed) {
+  console.warn("[Deed] Two copies of The Farmhand's Deed are installed. Delete the older one in Tampermonkey, then reload.");
+  throw new Error("The Farmhand's Deed: another copy is already running");
+}
+const mod = sdk.registerMod({ name: MOD_NAME, fullName: "The Farmhand's Deed", version: VERSION }) as Mod;
+W.__farmDeed = VERSION;
+initClock(mod);
+
+let started = false, account = 0;
+function start(): void {
+  if (started) return;
+  started = true; account = me();
+  load();
+  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onFarmMsg(m));
+  initPeers(mod, () => { announce(); hello(true); });
+  initSafeword(mod);
+  initProfile(mod);
+  initExtPage();
+  initCommand();
+  onChange(() => { if (windowOpen()) draw(); });
+  whenHardChanges(() => hello(true));
+  const moved = takeOver();
+  if (moved.length) setTimeout(() => note("Your keys came over from the Dispensary: " + moved.join(", ") + ". The Deed holds them now; /deed opens it."), 4000);
+  setInterval(() => {
+    try {
+      // a different account on this tab starts its own Deed (nothin' of the last one's)
+      if (me() && me() !== account) { account = me(); closeWindow(); load(); takeOver(); }
+      tick(); hello(false);
+    } catch (e) { console.warn("[Deed] tick:", e); }
+  }, 30000);
+  console.log("[Deed] v" + VERSION + " loaded");
+}
+// after login: your account's settings are there to read
+const boot = setInterval(() => {
+  const P = W.Player;
+  if (!P || typeof P.MemberNumber !== "number" || !P.ExtensionSettings) return;
+  clearInterval(boot);
+  try { start(); } catch (e) { console.warn("[Deed] didn't start:", e); }
+}, 1000);
+
+// for the Dispensary, the Companion and other add-ons: read-only, plus askin' out for the Dispensary's safeword
+W.FarmhandDeed = Object.freeze({
+  version: VERSION,
+  ready: (): boolean => started,
+  hard: () => (started ? hardState() : null),
+  keyholders: (): number[] => (started ? keyholders().slice() : []),
+  isKey: (mn: number): boolean => started && isKey(mn),
+  rank: (mn: number): string => (started ? rankOf(Number(mn)) : "public"),
+  stock: (): boolean => started && st().stock,
+  askOut: (): number => (started ? askOut() : 0),
+  open: (what?: string): void => { if (started) open(what); },
+});
+
+// the tests reach in (only when a test page says so)
+if (W.__FARMHAND_TEST__) W.__deed = { st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, canRead, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger };

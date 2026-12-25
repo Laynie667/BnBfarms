@@ -23,11 +23,22 @@ export const HARD_PREFS = {
   brandOff: ["Show my farm brand", true],
   off: ["Farmhand Companion on", true],
 };
+// where hardcore lives: The Farmhand's Deed when it's loaded (Dec 24: one key ring for the farm's add-ons), else the
+// Dispensary
+export function hardApi() {
+  try {
+    const X = W.FarmhandDeed;
+    if (X && typeof X.ready === "function" && X.ready() && typeof X.hard === "function") return X;
+    const D = W.FarmhandDispensary;
+    return D && typeof D.hard === "function" ? D : null;
+  } catch (e) { return null; }
+}
+export const deedReady = () => { try { const X = W.FarmhandDeed; return !!(X && typeof X.ready === "function" && X.ready()); } catch (e) { return false; } };
 export function hardNow() {
-  try { const D = W.FarmhandDispensary; return D && typeof D.hard === "function" ? D.hard() : null; } catch (e) { return null; }
+  try { const D = hardApi(); return D ? D.hard() : null; } catch (e) { return null; }
 }
 export const prefLocked = (k) => Object.prototype.hasOwnProperty.call(HARD_PREFS, k) && !!hardNow();
-export const LOCKED_NOTE = "🔒 Hardcore: that switch stays as it was when you locked in. Your keyholders can change it from their Dispensary.";
+export const LOCKED_NOTE = "🔒 Hardcore: that switch stays as it was when you locked in. Your keyholders can change it from their Deed or Dispensary.";
 
 // for your Dispensary: the frozen switches as a keyholder sees them, and their word on them
 export function hardPrefsOf(prefs) {

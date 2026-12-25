@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.32.0
+// @version      0.33.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8372,7 +8372,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.32.0";
+  var VERSION = "0.33.0";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -14049,8 +14049,21 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function onHardChange(f) {
     onChange = f;
   }
-  var hardOn = () => !!(st().hard && st().hard.on);
+  function deed() {
+    try {
+      const D = W15.FarmhandDeed;
+      return D && typeof D.ready === "function" && D.ready() && typeof D.hard === "function" && typeof D.keyholders === "function" ? D : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  var hardOn = () => {
+    const D = deed();
+    return D ? !!D.hard() : !!(st().hard && st().hard.on);
+  };
   function keyholders() {
+    const D = deed();
+    if (D) return D.keyholders().filter((m) => m !== me9());
     const P = W15.Player, out = [];
     const own = P && P.Ownership && P.Ownership.MemberNumber;
     if (typeof own === "number" && own > 0 && own !== me9()) out.push(own);
@@ -14063,6 +14076,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var MAX_KEYS = 10;
   function addKey(mn) {
     mn = Math.round(Number(mn));
+    if (deed()) return { ok: false, why: "deed" };
     if (hardOn()) return { ok: false, why: "locked" };
     if (!Number.isInteger(mn) || mn <= 0 || mn >= 1e9) return { ok: false, why: "number" };
     if (mn === me9()) return { ok: false, why: "self" };
@@ -14076,6 +14090,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return { ok: true };
   }
   function removeKey(mn) {
+    if (deed()) return { ok: false, why: "deed" };
     if (hardOn()) return { ok: false, why: "locked" };
     const S3 = st(), i = (S3.keys || []).indexOf(Number(mn));
     if (i < 0) return { ok: false, why: "none" };
@@ -14094,6 +14109,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   var isKey = (mn) => typeof mn === "number" && keyholders().includes(mn);
   function dueAt() {
+    const D = deed(), h2 = D ? D.hard() : null;
+    if (h2) return h2.due;
     const H2 = st().hard || {};
     return H2.until ? H2.until : (H2.checkAt || H2.since || Date.now()) + CHECK_DAYS * DAY7;
   }
@@ -14123,10 +14140,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return false;
   }
   function announce() {
+    if (deed()) return;
     const H2 = st().hard || {}, keys = keyholders();
     for (const k of keys) sendTo(k, "dispHard", { on: hardOn(), until: H2.until || 0, due: hardOn() ? dueAt() : 0, keys, name: W15.Player && (W15.Player.Nickname || W15.Player.Name) || "" });
   }
   function lock(days) {
+    if (deed()) return { ok: false, why: "deed" };
     if (hardOn()) return { ok: false, why: "on" };
     if (!keyholders().length) return { ok: false, why: "nokey" };
     const now = Date.now(), d = Math.max(0, Math.min(CHECK_DAYS, Math.round(Number(days) || 0)));
@@ -14138,7 +14157,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return { ok: true };
   }
   function unlock(by, why) {
-    if (!hardOn()) return false;
+    if (deed() || !hardOn()) return false;
     const H2 = st().hard;
     H2.on = false;
     H2.until = 0;
@@ -14150,7 +14169,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return true;
   }
   function checkIn(by) {
-    if (!hardOn() || !isKey(by)) return false;
+    if (deed() || !hardOn() || !isKey(by)) return false;
     const H2 = st().hard, now = Date.now(), last = H2.checkAt || 0;
     H2.checkAt = now;
     if (now - last > DAY7) log(by, "checked in");
@@ -14159,13 +14178,15 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return true;
   }
   function tickHard() {
-    if (!hardOn()) return;
+    if (deed() || !hardOn()) return;
     const H2 = st().hard, now = Date.now();
     if (H2.until && now >= H2.until) unlock(me9(), "the end date came");
     else if (!H2.until && now - (H2.checkAt || H2.since || now) >= CHECK_DAYS * DAY7) unlock(0, CHECK_DAYS + " days without a keyholder checkin' in");
   }
   var askedAt2 = 0;
   function askOut() {
+    const D = deed();
+    if (D) return D.askOut();
     const now = Date.now(), keys = keyholders(), name = W15.Player && (W15.Player.Nickname || W15.Player.Name) || "Somebody";
     if (now - askedAt2 < 5 * 6e4) {
       local("\u{1F5DD}\uFE0F Your keyholders have already been asked. Your doses stay till one of them lets you out.");
@@ -14183,7 +14204,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return n;
   }
   function onKey(by, m) {
-    if (!isKey(by) || !m || typeof m !== "object") return false;
+    if (deed() || !isKey(by) || !m || typeof m !== "object") return false;
     const H2 = st().hard, nm = who(by);
     if (m.do === "check") {
       if (checkIn(by)) sendTo(by, "dispHard", { on: true, until: H2.until || 0, due: dueAt(), keys: keyholders(), name: W15.Player && (W15.Player.Nickname || W15.Player.Name) || "" });
@@ -14219,22 +14240,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return true;
     }
     if (m.do === "set") {
-      const S3 = st(), said5 = [];
-      if (typeof m.who === "string" && LADDER.some((r) => r.id === m.who) && m.who !== S3.who) {
-        S3.who = m.who;
-        said5.push("who can dose you: " + LADDER.find((r) => r.id === m.who).label);
-      }
-      if ((m.clock === "real" || m.clock === "online") && m.clock !== S3.clock) {
-        setClock(m.clock);
-        said5.push("the clock: " + (m.clock === "real" ? "real time" : "while online"));
-      }
-      if (m.off && typeof m.off === "object") {
-        for (const id of doseIds()) if (typeof m.off[id] === "boolean" && !!S3.off[id] !== m.off[id]) {
-          if (m.off[id]) S3.off[id] = true;
-          else delete S3.off[id];
-          said5.push(id + (m.off[id] ? " switched off" : " switched on"));
-        }
-      }
+      const said5 = keySet(m);
       if (m.companion && typeof m.companion === "object" && companion()) {
         try {
           said5.push(...companion().setHardPrefs(m.companion));
@@ -14252,6 +14258,60 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     return false;
   }
+  function keySet(m) {
+    const S3 = st(), said5 = [];
+    if (!m || typeof m !== "object") return said5;
+    if (typeof m.who === "string" && LADDER.some((r) => r.id === m.who) && m.who !== S3.who) {
+      S3.who = m.who;
+      said5.push("who can dose you: " + LADDER.find((r) => r.id === m.who).label);
+    }
+    if ((m.clock === "real" || m.clock === "online") && m.clock !== S3.clock) {
+      setClock(m.clock);
+      said5.push("the clock: " + (m.clock === "real" ? "real time" : "while online"));
+    }
+    if (m.off && typeof m.off === "object") {
+      for (const id of doseIds()) if (typeof m.off[id] === "boolean" && !!S3.off[id] !== m.off[id]) {
+        if (m.off[id]) S3.off[id] = true;
+        else delete S3.off[id];
+        said5.push(id + (m.off[id] ? " switched off" : " switched on"));
+      }
+    }
+    if (said5.length) save();
+    return said5;
+  }
+  var deedPart = Object.freeze({
+    letOut: (by) => {
+      const n = clearAll("keyholder");
+      if (n) {
+        log(by, "let you out through the Deed (" + n + " dose" + (n === 1 ? "" : "s") + " lifted)");
+        save();
+      }
+      onChange();
+      return n;
+    },
+    keySet: (by, m) => {
+      const said5 = keySet(m);
+      if (said5.length) {
+        log(by, "changed " + said5.join(", ") + " (through the Deed)");
+        save();
+        onChange();
+      }
+      return said5;
+    },
+    keyState: () => {
+      const S3 = st();
+      return { who: S3.who, clock: S3.clock, off: Object.assign({}, S3.off), doses: doseIds().filter(active).map((id) => ({ id, left: leftMs(id) })) };
+    },
+    // a copy of the Deed's hardcore and keys, so they still hold here if the Deed's ever taken out
+    mirror: (h2) => {
+      if (!h2 || typeof h2 !== "object") return;
+      const S3 = st(), n = (v) => typeof v === "number" && isFinite(v) && v >= 0 && v < 4e12 ? v : 0;
+      S3.hard = Object.assign({}, S3.hard || {}, { on: h2.on === true, since: n(h2.since), until: n(h2.until), checkAt: n(h2.checkAt), log: S3.hard && S3.hard.log || [] });
+      if (Array.isArray(h2.keys)) S3.keys = [...new Set(h2.keys.filter((m) => Number.isInteger(m) && m > 0 && m < 1e9 && m !== me9()))].slice(0, MAX_KEYS);
+      save();
+    },
+    stock: () => st().stock === true
+  });
   function stateFor() {
     const S3 = st();
     let comp = null;
@@ -14295,6 +14355,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function initHardcore(mod2) {
     try {
       mod2.hookFunction("ChatRoomMessage", 11, (args, next2) => {
+        if (deed()) return next2(args);
         try {
           const data = args[0];
           if (data && data.Type === "Hidden" && typeof data.Sender === "number" && data.Sender !== me9()) {
@@ -14321,6 +14382,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     try {
       mod2.hookFunction("ServerAccountBeep", 11, (args, next2) => {
+        if (deed()) return next2(args);
         try {
           const d = args[0], t = d && typeof d.Message === "string" ? /\s*\[fd:(check|letout|end)\]\s*$/.exec(d.Message) : null;
           if (t) {
@@ -14337,7 +14399,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       mod2.hookFunction("ChatRoomSync", 11, (args, next2) => {
         const r = next2(args);
         setTimeout(() => {
-          if (hardOn()) announce();
+          if (!deed() && hardOn()) announce();
         }, 3e3);
         return r;
       });
@@ -18722,8 +18784,24 @@ GOOD TO KNOW
     ));
     return kids;
   }
+  function deedCard() {
+    const D = deed(), hs = D.hard(), keys = keyholders();
+    return [...head("Keyholders and hardcore", "hardcore"), h(
+      "div",
+      { class: "fd-card" },
+      h("div", null, "\u{1F33E} Your keyholders and hardcore are in The Farmhand's Deed now: one key ring for the farm's add-ons. Your Dispensary keeps to it."),
+      h("div", { class: "fd-muted", style: { margin: "6px 0" } }, (hs ? "\u{1F512} Hardcore's on: it " + (hs.until ? "ends " + inDays(hs.until) : "lets go " + inDays(hs.due) + " without a keyholder checkin' in") + ". " : "Hardcore's off. ") + "Your keyholders: " + (keys.length ? keys.map(keyName).join(", ") : "none yet") + "."),
+      h("button", { onclick: () => {
+        try {
+          close2();
+          D.open("keys");
+        } catch (e) {
+        }
+      } }, "Open the Deed's Key ring")
+    )];
+  }
   function hardPage() {
-    return [...keyholdersCard(), ...hardCard(), ...keysCard()];
+    return deed() && typeof deed().open === "function" ? deedCard() : [...keyholdersCard(), ...hardCard(), ...keysCard()];
   }
   function aboutPage() {
     const kids = [];
@@ -19682,7 +19760,13 @@ GOOD TO KNOW
     grow: () => grown(),
     // the crafted parasites in you (Nov 18): [{ kind, label, by, until }]
     parasites: () => Object.entries(mine2()).map(([k, p]) => ({ kind: k, label: KINDS[k] ? KINDS[k].label : k, by: p.by, until: p.until })),
-    hard: () => hardOn() ? { on: true, until: st().hard && st().hard.until || 0, due: dueAt() } : null,
+    hard: () => {
+      const D = deed(), h2 = D ? D.hard() : null;
+      if (D) return h2 ? { on: true, until: h2.until || 0, due: h2.due } : null;
+      return hardOn() ? { on: true, until: st().hard && st().hard.until || 0, due: dueAt() } : null;
+    },
+    // the Deed (Dec 24): your key ring lives there when it's loaded, and it reaches in through this (hardcore.js)
+    deedPart: () => deedPart,
     // open nipples (Nov 18, nipples.js): 0 shut, 1 to 3 open, yours or what somebody's Dispensary told the room. The
     // Companion's drawn breasts can read it.
     nipples: (mn) => openOf(mn == null ? W25.Player && W25.Player.MemberNumber : Number(mn)),

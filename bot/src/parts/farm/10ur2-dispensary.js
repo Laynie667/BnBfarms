@@ -175,6 +175,20 @@
       holes: m.holes === 1 ? dispHoleSizes(mn) : undefined, seed: m.seed === 1 ? seedNumbers(mn) : undefined,
       ripe: m.breed === 1 ? ripeWire(mn) : undefined, cock: m.breed === 1 ? cockWire(mn) : undefined, carry: m.breed === 1 ? carryWire(mn) : undefined }, mn));   // (Nov 19: their ripe days and their cock, for breedin' anywhere)   // (seed: what's in them, and how much they hold)   // (species: their animal, for Moo Juice · holes: my numbers for their holes)
   }
+  // THE FARMHAND'S DEED (Dec 24, deed/src/farm.ts): one key ring for the farm's add-ons. Their Deed tells me their
+  // hardcore (kept on their record like the Dispensary's, so it holds when their Deed isn't here to say), and I tell it
+  // whether they're on my books (farm stock: the proprietors hold a key to them, and the farm sits above their owner)
+  function onDeedHello(mn, m){
+    const r = rec(mn);
+    if (r){
+      const was = JSON.stringify(r.dispHard || null);
+      if (m.hard === true) r.dispHard = { on: true, due: Math.min(Number(m.due) || 0, Date.now() + 31 * 86400000),
+        keys: Array.isArray(m.keys) ? m.keys.filter(x => Number.isInteger(x) && x > 0).slice(0, 12) : [], at: Date.now() };
+      else if (r.dispHard && !dispMap().has(mn)) delete r.dispHard;   // (their Dispensary, if they've one here too, says the same)
+      if (JSON.stringify(r.dispHard || null) !== was){ saveLedger(); audit(mn, "DISPHARD", m.hard === true ? "on (Deed)" : "off (Deed)"); }
+    }
+    enqueue(makeMsg("deedWelcome", { stock: !!(r && Array.isArray(r.roles) && r.roles.length) }, mn));
+  }
   const dispWhy = (why) => why === "ladder" ? "their Dispensary doesn't take doses from the farm" : "they've switched it off in their Dispensary";
   // a dose for their Dispensary to give. Returns "sent", null (no Dispensary: do it yourself), or why it can't take
   // ("ladder", "off": count it as a limit). o: { x, mins, by, line, hand (a needle in somebody's hand), quiet, undo }
@@ -487,6 +501,7 @@
     if (m.type === "dispNips"){ nipsHeard(mn, m.n); return true; }   // whose nipples are open, for the traps (10z7-nipple-traps.js)
     if (m.type === "dispNipsOpenOk") return true;
     if (m.type === "dispHello"){ onDispHello(mn, m); return true; }
+    if (m.type === "deedHello"){ onDeedHello(mn, m); return true; }   // The Farmhand's Deed (Dec 24)
     if (m.type === "doseDone"){ onDoseDone(mn, m); return true; }
     if (m.type === "dispSafeword"){ onDispSafeword(mn); return true; }
     return false;

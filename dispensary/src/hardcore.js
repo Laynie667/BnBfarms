@@ -18,6 +18,10 @@
    Out of the room: a beep. Yours to them is plain words they can read without any add-on; theirs to you carries a small
    tag ([fd:check], [fd:letout], [fd:end]) your Dispensary acts on and tidies away. (The game only lets friends beep
    each other; otherwise sharin' a room does it.)
+   THE FARMHAND'S DEED (Dec 24): with the Deed loaded, your keyholders and hardcore live there, one key ring for the
+   farm's add-ons. This file steps aside: what it says about your hardcore and keyholders is the Deed's, the Deed hears
+   your keyholders and answers them, and it reaches in through deedPart (a keyholder lettin' you out lifts your doses;
+   their word on your settings; your hardcore and keys copied here, so they still hold if the Deed's ever taken out).
 */
 import { makeMsg, readMsg } from "../../shared/protocol.js";
 import { PROPRIETORS, LADDER } from "./config.js";
@@ -33,8 +37,14 @@ const who = (mn) => (here(mn) ? nameOf(mn) : "#" + mn);
 let onChange = () => {};
 export function onHardChange(f) { onChange = f; }
 
-export const hardOn = () => !!(st().hard && st().hard.on);
+// the Deed, when it's loaded and started
+export function deed() {
+  try { const D = W.FarmhandDeed; return D && typeof D.ready === "function" && D.ready() && typeof D.hard === "function" && typeof D.keyholders === "function" ? D : null; } catch (e) { return null; }
+}
+export const hardOn = () => { const D = deed(); return D ? !!D.hard() : !!(st().hard && st().hard.on); };
 export function keyholders() {
+  const D = deed();
+  if (D) return D.keyholders().filter((m) => m !== me());
   const P = W.Player, out = [];
   const own = P && P.Ownership && P.Ownership.MemberNumber;
   if (typeof own === "number" && own > 0 && own !== me()) out.push(own);
@@ -47,6 +57,7 @@ export function keyholders() {
 export const MAX_KEYS = 10;
 export function addKey(mn) {
   mn = Math.round(Number(mn));
+  if (deed()) return { ok: false, why: "deed" };
   if (hardOn()) return { ok: false, why: "locked" };
   if (!Number.isInteger(mn) || mn <= 0 || mn >= 1e9) return { ok: false, why: "number" };
   if (mn === me()) return { ok: false, why: "self" };
@@ -57,6 +68,7 @@ export function addKey(mn) {
   return { ok: true };
 }
 export function removeKey(mn) {
+  if (deed()) return { ok: false, why: "deed" };
   if (hardOn()) return { ok: false, why: "locked" };
   const S = st(), i = (S.keys || []).indexOf(Number(mn));
   if (i < 0) return { ok: false, why: "none" };
@@ -66,7 +78,7 @@ export function removeKey(mn) {
 const companion = () => { try { const C = W.FarmhandCompanion; return C && typeof C.hardPrefs === "function" ? C : null; } catch (e) { return null; } };
 export const isKey = (mn) => typeof mn === "number" && keyholders().includes(mn);
 // when it lets go by itself: the end date, or 30 days after the last check-in
-export function dueAt() { const H = st().hard || {}; return H.until ? H.until : (H.checkAt || H.since || Date.now()) + CHECK_DAYS * DAY; }
+export function dueAt() { const D = deed(), h = D ? D.hard() : null; if (h) return h.due; const H = st().hard || {}; return H.until ? H.until : (H.checkAt || H.since || Date.now()) + CHECK_DAYS * DAY; }
 
 function log(by, what) { const H = st().hard; H.log = (H.log || []).concat({ t: Date.now(), by, what: String(what).slice(0, 200) }).slice(-50); }
 export const hardLog = () => ((st().hard && st().hard.log) || []).slice();
@@ -83,10 +95,12 @@ function beepTo(mn, text) {
 // ── you ──────────────────────────────────────────────────
 // tell the keyholders in the room about it (their add-on checks in by itself)
 export function announce() {
+  if (deed()) return;   // (the Deed tells them)
   const H = st().hard || {}, keys = keyholders();
   for (const k of keys) sendTo(k, "dispHard", { on: hardOn(), until: H.until || 0, due: hardOn() ? dueAt() : 0, keys, name: (W.Player && (W.Player.Nickname || W.Player.Name)) || "" });
 }
 export function lock(days) {
+  if (deed()) return { ok: false, why: "deed" };
   if (hardOn()) return { ok: false, why: "on" };
   if (!keyholders().length) return { ok: false, why: "nokey" };
   const now = Date.now(), d = Math.max(0, Math.min(CHECK_DAYS, Math.round(Number(days) || 0)));
@@ -96,7 +110,7 @@ export function lock(days) {
   return { ok: true };
 }
 export function unlock(by, why) {
-  if (!hardOn()) return false;
+  if (deed() || !hardOn()) return false;
   const H = st().hard; H.on = false; H.until = 0;
   log(by, "hardcore off: " + why);
   save(true); announce(); onChange();
@@ -104,7 +118,7 @@ export function unlock(by, why) {
   return true;
 }
 export function checkIn(by) {
-  if (!hardOn() || !isKey(by)) return false;
+  if (deed() || !hardOn() || !isKey(by)) return false;
   const H = st().hard, now = Date.now(), last = H.checkAt || 0;
   H.checkAt = now;
   if (now - last > DAY) log(by, "checked in");
@@ -112,7 +126,7 @@ export function checkIn(by) {
   return true;
 }
 export function tickHard() {
-  if (!hardOn()) return;
+  if (deed() || !hardOn()) return;
   const H = st().hard, now = Date.now();
   if (H.until && now >= H.until) unlock(me(), "the end date came");
   else if (!H.until && now - (H.checkAt || H.since || now) >= CHECK_DAYS * DAY) unlock(0, CHECK_DAYS + " days without a keyholder checkin' in");
@@ -120,6 +134,8 @@ export function tickHard() {
 // your safeword, in hardcore: ask, don't lift
 let askedAt = 0;
 export function askOut() {
+  const D = deed();
+  if (D) return D.askOut();   // (one ask, from the Deed)
   const now = Date.now(), keys = keyholders(), name = (W.Player && (W.Player.Nickname || W.Player.Name)) || "Somebody";
   if (now - askedAt < 5 * 60000) { local("🗝️ Your keyholders have already been asked. Your doses stay till one of them lets you out."); return 0; }
   askedAt = now;
@@ -136,7 +152,7 @@ export function askOut() {
 
 // a keyholder's word
 export function onKey(by, m) {
-  if (!isKey(by) || !m || typeof m !== "object") return false;
+  if (deed() || !isKey(by) || !m || typeof m !== "object") return false;
   const H = st().hard, nm = who(by);
   if (m.do === "check") { if (checkIn(by)) sendTo(by, "dispHard", { on: true, until: H.until || 0, due: dueAt(), keys: keyholders(), name: (W.Player && (W.Player.Nickname || W.Player.Name)) || "" }); return true; }
   if (!hardOn()) return false;   // outside hardcore your settings are yours
@@ -151,10 +167,7 @@ export function onKey(by, m) {
     return true;
   }
   if (m.do === "set") {
-    const S = st(), said = [];
-    if (typeof m.who === "string" && LADDER.some((r) => r.id === m.who) && m.who !== S.who) { S.who = m.who; said.push("who can dose you: " + LADDER.find((r) => r.id === m.who).label); }
-    if ((m.clock === "real" || m.clock === "online") && m.clock !== S.clock) { setClock(m.clock); said.push("the clock: " + (m.clock === "real" ? "real time" : "while online")); }
-    if (m.off && typeof m.off === "object") for (const id of doseIds()) if (typeof m.off[id] === "boolean" && !!S.off[id] !== m.off[id]) { if (m.off[id]) S.off[id] = true; else delete S.off[id]; said.push(id + (m.off[id] ? " switched off" : " switched on")); }
+    const said = keySet(m);
     // the Companion's frozen switches, if it's here too (only those: your privacy choices stay yours)
     if (m.companion && typeof m.companion === "object" && companion()) { try { said.push(...companion().setHardPrefs(m.companion)); } catch (e) { /* fine */ } }
     if (!said.length) return true;
@@ -166,6 +179,31 @@ export function onKey(by, m) {
   }
   return false;
 }
+// a keyholder's word on your Dispensary settings (from here, or passed on by the Deed): what changed, in words
+function keySet(m) {
+  const S = st(), said = [];
+  if (!m || typeof m !== "object") return said;
+  if (typeof m.who === "string" && LADDER.some((r) => r.id === m.who) && m.who !== S.who) { S.who = m.who; said.push("who can dose you: " + LADDER.find((r) => r.id === m.who).label); }
+  if ((m.clock === "real" || m.clock === "online") && m.clock !== S.clock) { setClock(m.clock); said.push("the clock: " + (m.clock === "real" ? "real time" : "while online")); }
+  if (m.off && typeof m.off === "object") for (const id of doseIds()) if (typeof m.off[id] === "boolean" && !!S.off[id] !== m.off[id]) { if (m.off[id]) S.off[id] = true; else delete S.off[id]; said.push(id + (m.off[id] ? " switched off" : " switched on")); }
+  if (said.length) save();
+  return said;
+}
+// the Deed reaches in here (only the Deed calls these, and only for one of your keyholders: it checks)
+export const deedPart = Object.freeze({
+  letOut: (by) => { const n = clearAll("keyholder"); if (n) { log(by, "let you out through the Deed (" + n + " dose" + (n === 1 ? "" : "s") + " lifted)"); save(); } onChange(); return n; },
+  keySet: (by, m) => { const said = keySet(m); if (said.length) { log(by, "changed " + said.join(", ") + " (through the Deed)"); save(); onChange(); } return said; },
+  keyState: () => { const S = st(); return { who: S.who, clock: S.clock, off: Object.assign({}, S.off), doses: doseIds().filter(active).map((id) => ({ id, left: leftMs(id) })) }; },
+  // a copy of the Deed's hardcore and keys, so they still hold here if the Deed's ever taken out
+  mirror: (h) => {
+    if (!h || typeof h !== "object") return;
+    const S = st(), n = (v) => (typeof v === "number" && isFinite(v) && v >= 0 && v < 4e12 ? v : 0);
+    S.hard = Object.assign({}, S.hard || {}, { on: h.on === true, since: n(h.since), until: n(h.until), checkAt: n(h.checkAt), log: (S.hard && S.hard.log) || [] });
+    if (Array.isArray(h.keys)) S.keys = [...new Set(h.keys.filter((m) => Number.isInteger(m) && m > 0 && m < 1e9 && m !== me()))].slice(0, MAX_KEYS);
+    save();
+  },
+  stock: () => st().stock === true,
+});
 function stateFor() {
   const S = st();
   let comp = null; try { comp = companion() ? companion().hardPrefs() : null; } catch (e) { comp = null; }
@@ -198,6 +236,7 @@ export function keyDo(mn, what, data) {
 export function initHardcore(mod) {
   try {
     mod.hookFunction("ChatRoomMessage", 11, (args, next) => {
+      if (deed()) return next(args);   // (the Deed hears your keyholders)
       try {
         const data = args[0];
         if (data && data.Type === "Hidden" && typeof data.Sender === "number" && data.Sender !== me()) {
@@ -214,6 +253,7 @@ export function initHardcore(mod) {
   // a keyholder's beep with our tag: do it, and tidy the tag off before the game shows it
   try {
     mod.hookFunction("ServerAccountBeep", 11, (args, next) => {
+      if (deed()) return next(args);   // (the Deed reads the tag)
       try {
         const d = args[0], t = d && typeof d.Message === "string" ? /\s*\[fd:(check|letout|end)\]\s*$/.exec(d.Message) : null;
         if (t) { if (isKey(d.MemberNumber)) onKey(d.MemberNumber, { do: t[1] }); d.Message = d.Message.slice(0, t.index); }
@@ -222,5 +262,5 @@ export function initHardcore(mod) {
     });
   } catch (e) { /* beeps can't carry it: the room still does */ }
   // walkin' into a room: your keyholders there hear about it
-  try { mod.hookFunction("ChatRoomSync", 11, (args, next) => { const r = next(args); setTimeout(() => { if (hardOn()) announce(); }, 3000); return r; }); } catch (e) { /* fine */ }
+  try { mod.hookFunction("ChatRoomSync", 11, (args, next) => { const r = next(args); setTimeout(() => { if (!deed() && hardOn()) announce(); }, 3000); return r; }); } catch (e) { /* fine */ }
 }

@@ -37,7 +37,7 @@ import { initNeedle } from "./needle.js";
 import { initFarm, hello, tellNipLoad } from "./farm.js";
 import { initLscg, takeByName } from "./lscg.js";
 import { initSafeword, safeword } from "./safeword.js";
-import { initHardcore, tickHard, hardOn, dueAt, onHardChange, lock, keyholders } from "./hardcore.js";
+import { initHardcore, tickHard, hardOn, dueAt, onHardChange, lock, keyholders, deed, deedPart } from "./hardcore.js";
 import { initSpeech, dosedSpeech } from "./speech.js";
 import { screenTick } from "./screen.js";
 import { initPage, openPage, pageOpen, redrawPage, timeLeft, guideNext, pageFor, pageNames } from "./page.js";
@@ -324,7 +324,9 @@ W.FarmhandDispensary = Object.freeze({
   grow: () => grown(),
   // the crafted parasites in you (Nov 18): [{ kind, label, by, until }]
   parasites: () => Object.entries(paraMine()).map(([k, p]) => ({ kind: k, label: KINDS[k] ? KINDS[k].label : k, by: p.by, until: p.until })),
-  hard: () => (hardOn() ? { on: true, until: (st().hard && st().hard.until) || 0, due: dueAt() } : null),
+  hard: () => { const D = deed(), h = D ? D.hard() : null; if (D) return h ? { on: true, until: h.until || 0, due: h.due } : null; return hardOn() ? { on: true, until: (st().hard && st().hard.until) || 0, due: dueAt() } : null; },
+  // the Deed (Dec 24): your key ring lives there when it's loaded, and it reaches in through this (hardcore.js)
+  deedPart: () => deedPart,
   // open nipples (Nov 18, nipples.js): 0 shut, 1 to 3 open, yours or what somebody's Dispensary told the room. The
   // Companion's drawn breasts can read it.
   nipples: (mn) => openOf(mn == null ? (W.Player && W.Player.MemberNumber) : Number(mn)),

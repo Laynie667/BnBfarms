@@ -1,0 +1,53 @@
+/* WHAT'S IN THIS FILE (ledger.ts)
+   THE LEDGER: everythin' your Deed does, kept. Hardcore on and off, end dates set, keyholders checkin' in, lettin' you
+   out, you askin' out, your safeword, keyholders added or taken off, and who's read it. Every entry is counted on the
+   server's clock. The last 400 are kept.
+   Readin' somebody else's: their Deed decides (ladder.ts canRead), and the read itself goes in their Ledger, so they
+   always know who's looked. At most once an hour each.
+*/
+import { st, save, changed, type Kind, type Entry } from "./store";
+import { now } from "./clock";
+import { clip, oneLine } from "./text";
+import { LEDGER_MAX } from "./config";
+import { canRead } from "./ladder";
+import { sendTo, type Msg } from "./wire";
+import { me, myName, isMember } from "./game";
+
+export function add(by: number, k: Kind, what: string, soon?: boolean): void {
+  const S = st();
+  S.ledger.push({ t: now(), by: isMember(by) ? by : 0, k, what: clip(what, 200) });
+  if (S.ledger.length > LEDGER_MAX) S.ledger.splice(0, S.ledger.length - LEDGER_MAX);
+  save(soon);
+}
+export const entries = (): Entry[] => st().ledger.slice();
+
+// somebody else's Ledger, when they've let you read it (theirs, as their Deed sent it)
+export interface Theirs { at: number; name: string; list: Entry[]; no: boolean; }
+const theirs: Record<number, Theirs> = {};
+export const theirLedger = (mn: number): Theirs | null => theirs[mn] || null;
+// only an answer to an ask of ours, in the last minute, is kept
+const askedAt: Record<number, number> = {};
+export const askLedger = (mn: number): boolean => { askedAt[mn] = Date.now(); return sendTo(mn, "deedLedgerAsk", {}); };
+const wasAsked = (mn: number): boolean => { const t = askedAt[mn]; if (!t || Date.now() - t > 60000) return false; delete askedAt[mn]; return true; };
+
+const readAt: Record<number, number> = {};
+export function onLedgerMsg(m: Msg): boolean {
+  if (m.type === "deedLedgerAsk") {
+    if (!canRead(m.from)) { sendTo(m.from, "deedLedgerNo", {}); return true; }
+    sendTo(m.from, "deedLedger", { name: myName(), list: entries().slice(-150) });
+    if (m.from !== me() && now() - (readAt[m.from] || 0) > 3600000) { readAt[m.from] = now(); add(m.from, "read", "read your Ledger"); }
+    return true;
+  }
+  if (m.type === "deedLedger") {
+    if (!wasAsked(m.from)) return true;
+    const list = Array.isArray(m.list) ? m.list : [];
+    theirs[m.from] = { at: now(), name: oneLine(m.name, 40), no: false, list: list.slice(-150).map((x) => {
+      const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+      return { t: typeof o.t === "number" && isFinite(o.t) ? o.t : 0, by: isMember(o.by) ? o.by : 0, k: (typeof o.k === "string" ? o.k : "set") as Kind, what: clip(o.what, 200) };
+    }) };
+    changed();
+    return true;
+  }
+  if (m.type === "deedLedgerNo") { if (wasAsked(m.from)) { theirs[m.from] = { at: now(), name: "", list: [], no: true }; changed(); } return true; }
+  return false;
+}

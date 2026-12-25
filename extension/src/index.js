@@ -35,7 +35,7 @@ import { initTrim } from "./trimpics.js";
 import { initLocalSave } from "./localsave.js";
 import { initChatlog, logRow } from "./chatlog.js";
 import { initKeys, onWardMsg } from "./keys.js";
-import { hardPrefsOf, setHardPrefsOn } from "./hardlock.js";
+import { hardPrefsOf, setHardPrefsOn, hardNow } from "./hardlock.js";
 import { initSettings } from "./settings.js";
 import { nurseryWear, nurseryOff, nurseryWorn, nurseryChange, nurseryPowderTick, nurseryStatsNow } from "./nursery.js";
 import { trophyNews, trophyNext, trophyAnswered, trophyWear, trophyOff, trophyWorn } from "./trophies.js";
@@ -110,7 +110,7 @@ const direct = () => onBotAccount() && window.Farmhand && typeof window.Farmhand
 function inkSync() {
   try {
     const I = window.__farmInk, s = st.lastState; if (!I || typeof I.farm !== "function" || !s || !st.gotState) return;
-    let hard = false; try { const D = window.FarmhandDispensary; hard = !!(D && typeof D.hard === "function" && D.hard()); } catch (e) { /* fine */ }
+    const hard = !!hardNow();   // (the Deed's hardcore, or the Dispensary's)
     const r = I.farm(Array.isArray(s.farmInk) ? s.farmInk : [], !!(st.panel && st.panel.prefs.ink), { hard });
     if (!r) return;
     const name = (d) => String(d).replace(/([a-z])([A-Z])/g, "$1 $2");
@@ -131,7 +131,7 @@ function brandShown(b) {
 }
 // (every five minutes; in hardcore every minute, so the farm's ink pulled off is back on at once)
 let inkTicks = 0;
-setInterval(() => { inkTicks++; if (!st.gotState) return; let hard = false; try { const D = window.FarmhandDispensary; hard = !!(D && typeof D.hard === "function" && D.hard()); } catch (e) { /* fine */ } if (hard || inkTicks % 5 === 0) inkSync(); }, 60000);
+setInterval(() => { inkTicks++; if (!st.gotState) return; if (hardNow() || inkTicks % 5 === 0) inkSync(); }, 60000);
 
 function toBot(type, data) {
   if (direct() && window.Farmhand.own(Object.assign({}, data, { type }))) return;

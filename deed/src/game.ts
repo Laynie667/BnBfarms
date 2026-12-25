@@ -1,0 +1,63 @@
+/* WHAT'S IN THIS FILE (game.ts)
+   The game's own pieces the Deed reads or calls, typed loosely: the game changes between releases, so every use checks
+   the piece is there first. Plus who's who: you, the room, names.
+*/
+export interface Char {
+  MemberNumber?: number;
+  Name?: string;
+  Nickname?: string;
+  IsPlayer?: () => boolean;
+}
+export interface PlayerLike extends Char {
+  ExtensionSettings?: Record<string, unknown>;
+  Ownership?: { MemberNumber?: number } | null;
+  Lovership?: { MemberNumber?: number }[];
+  WhiteList?: number[];
+  FriendList?: number[];
+  BlackList?: number[];
+  GhostList?: number[];
+}
+export interface Lz {
+  compressToBase64(s: string): string;
+  decompressFromBase64(s: string): string | null;
+}
+export type Hook = (args: any[], next: (args: any[]) => any) => any;
+export interface Mod {
+  hookFunction(name: string, priority: number, hook: Hook): () => void;
+}
+export interface GameWindow extends Window {
+  Player?: PlayerLike;
+  ChatRoomCharacter?: Char[];
+  CurrentScreen?: string;
+  ServerSend?: (event: string, data: unknown) => void;
+  ChatRoomSendLocal?: (html: string, timeout?: number) => void;
+  CommandCombine?: (list: unknown[]) => void;
+  LZString?: Lz;
+  ServerPlayerExtensionSettingsSync?: (key: string) => void;
+  PreferenceRegisterExtensionSetting?: (s: unknown) => void;
+  PreferenceSubscreenExtensionsOpen?: (id: string) => void;
+  PreferenceSubscreenExtensionsClear?: () => void;
+  PreferenceExtensionsCurrent?: { Identifier?: string } | null;
+  InformationSheetSelection?: Char | null;
+  InformationSheetMenuButton?: (id: string, onClick: () => void, image: string, tooltip: string) => HTMLElement;
+  InformationSheetExit?: () => void;
+  FarmhandDispensary?: any;
+  FarmhandCompanion?: any;
+  FarmhandDeed?: unknown;
+  __FARMHAND_TEST__?: boolean;
+  __farmDeed?: string;
+  __deed?: unknown;
+}
+export const W = window as unknown as GameWindow;
+
+export const me = (): number => (W.Player && typeof W.Player.MemberNumber === "number" ? W.Player.MemberNumber : 0);
+export const inRoom = (): boolean => W.CurrentScreen === "ChatRoom" && typeof W.ServerSend === "function";
+export const roomChar = (mn: number): Char | null => (W.ChatRoomCharacter || []).find((c) => !!c && c.MemberNumber === mn) || null;
+export const here = (mn: number): boolean => inRoom() && !!roomChar(mn);
+export const myName = (): string => { const P = W.Player || {}; return String(P.Nickname || P.Name || "Somebody").slice(0, 40); };
+export function nameOf(mn: number, fallback?: string): string {
+  const c = roomChar(mn);
+  if (c) return String(c.Nickname || c.Name || "#" + mn).slice(0, 40);
+  return fallback ? String(fallback).slice(0, 40) : "#" + mn;
+}
+export const isMember = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v > 0 && v < 1e9;

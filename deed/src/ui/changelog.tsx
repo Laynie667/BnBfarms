@@ -2,6 +2,12 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.14", what: [
+    "The farm's contracts can come as Deeds: written by the farm, ended early only by the farm (unless either side may), and if 30 days pass without a proprietor in your room, you're offered your freedom.",
+    "Ask the farm to free you, from anybody's Deed or from hardcore: say why, and only the farm's proprietors read it. If they agree, you're freed the next time you're on the farm. The writer's told it ended, never why.",
+    "Somebody bound by a Deed you wrote, or in hardcore with your key, in your room three minutes with no Deed answerin': you're told, once in six hours.",
+    "A Deed can hold the game's settings too (gear kept on relog, back to the room, locks that can't be picked...), up to 20 clauses, with a longer note.",
+  ] },
   { v: "0.13", what: [
     "Deeds: contracts that hold (/deed deeds). Write one: clauses that are the Rule book's rules (set how you want) or your own words, each with its own punishment; a length on the game server's clock (up to 30 days, or till it's released); who may end it early; and whether it needs hardcore. Offer it to somebody in the room with the Deed.",
     "Offered one, you read every line (how each rule's set, what each break brings) and sign it or turn it down. Signed, its rules and punishments are locked till it ends. The writer can always let you go; you can always ask to be let out.",

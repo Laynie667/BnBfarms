@@ -237,7 +237,7 @@ Welcome to B&B Farm. Mind the ruts! 🌾`, s);
     const stay = a.byKey ? appAnswer(a, "stay") : ((BCPLUS.durationFrom(appAnswer(a, "stay")) || {}).key || "");
     const depth = a.byKey ? appAnswer(a, "depth") : ((BCPLUS.depthFrom(appAnswer(a, "depth")) || {}).key || "");
     r.stayType = stay; r.wantDepth = depth;
-    return { stay, depth };
+    return { stay, depth, name: String(appAnswer(a, "name") || "").trim(), species: r.species || "" };
   }
 
   // routine: only staff on duty here (proprietors too if nobody is). ping: also a real beep for Companion users.

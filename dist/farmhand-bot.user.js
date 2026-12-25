@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.129.0
+// @version      0.130.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8972,7 +8972,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.129.0";
+  var VERSION = "0.130.0";
   var COMPANION_VERSION = "0.117.0";
 
   // bot-parts:farmhand-bot-parts
@@ -9947,6 +9947,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       // the suggestion box: how many a person can send a day, and how long each can be
       SUBMIT_PER_DAY: 5,
       // outfits, crafts, trap ideas and lines a person can send a day (10q2-submissions.js)
+      AUTO_CONTRACT: true,
+      // approved as stock with a whole application (name, species, length, depth): the contract they asked for goes out by itself (Laynie, Dec 25)
       CONTRACT_GRACE_H: 48,
       // a new approval (stock, guests) has this long to sign a farm contract, or comes off the books
       AWAY_H: 3,
@@ -16374,6 +16376,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!d) return "How long, hon? Say 12h, 1d, 1w, 2w, 1m or perm (twelve hours is the shortest).";
       if (!charFor(t)) return plainName(t) + " has to be here in the room for a contract offer, sugar. BC+ only takes 'em in person.";
       const c = buildContract(tpl, t, d.key, when);
+      const asDeed = offerDeedContract(sender, tpl, tplName, t, d, c, when);
+      if (asDeed !== null) return asDeed;
       const problems = checkContract(c);
       if (problems.length) return "That one wouldn't work in BC+, sugar, so I didn't send it:\n\u2022 " + problems.join("\n\u2022 ");
       const mine = L2.contracts.filter((x) => x.mn === t && (x.status === "signed" || x.status === "offered"));
@@ -16409,6 +16413,24 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       return null;
     }
+    function contractSignedFor(mn, x, title) {
+      contractSignedNow(mn);
+      if (!privateHolder(mn)) notifyStaff("\u{1F4DC} " + plainName(mn) + ' signed the farm contract "' + title + '".', true);
+      else if (x && x.by && x.by !== mn) tell(x.by, "\u{1F4DC} " + plainName(mn) + ' signed your contract "' + title + `". It's between the two of you: nobody else sees it.`);
+      const tpl = x && contractTemplate(x.tpl), dress = tpl ? tpl.outfit === void 0 ? "auto" : tpl.outfit : "auto";
+      const slot = dress === "auto" ? outfitSlotFor(mn) : dress, r = rec(mn);
+      if (slot && r && r.ownOutfit) {
+        const level = x && ["fun", "deep", "nhl"].includes(x.depth) ? x.depth : x ? "deep" : "fun";
+        r.bindOwed = { slot, level, at: Date.now() };
+        saveLedger();
+        later(() => tell(mn, "\u{1F457} You brought your own outfit, sugar, so your clothes stay yours. The farm's tack goes on over them all the same: " + (level === "fun" ? "your collar and its bell, marked as stock" : level === "nhl" ? "every restraint stock of your kind wears, gag and all" : "collar, harness, cuffs and the rest of your kind's tack") + ". Anythin' already in a spot stays put. (?ownoutfit off and the farm dresses you whole for your next contract.)"), 3e3);
+        later(() => contractBindNow(mn), 3500);
+      } else if (slot && r && !r.contractDressedAt) {
+        r.outfitOwed = { slot, at: Date.now() };
+        saveLedger();
+        later(() => contractOutfitNow(mn), 3e3);
+      } else if (!slot && r && !r.contractDressedAt && !r.ownOutfit) notifyStaff("\u{1F457} " + plainName(mn) + " signed a contract but I have no outfit for their kind (" + (r.species || "no species") + ", " + genderOf(mn) + "). ?outfit offer " + plainName(mn) + " <slot> to dress 'em by hand.", false);
+    }
     function onBCPAction(data) {
       const d = Array.isArray(data.Dictionary) ? data.Dictionary.find((e) => e && typeof e.Text === "string") : null;
       if (!d) return false;
@@ -16423,22 +16445,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           saveLedger();
           audit(mn, "CONTRACT_SIGNED", x.title);
         }
-        contractSignedNow(mn);
-        if (!privateHolder(mn)) notifyStaff("\u{1F4DC} " + plainName(mn) + ' signed the farm contract "' + m[1] + '".', true);
-        else if (x && x.by && x.by !== mn) tell(x.by, "\u{1F4DC} " + plainName(mn) + ' signed your contract "' + m[1] + `". It's between the two of you: nobody else sees it.`);
-        const tpl = x && contractTemplate(x.tpl), dress = tpl ? tpl.outfit === void 0 ? "auto" : tpl.outfit : "auto";
-        const slot = dress === "auto" ? outfitSlotFor(mn) : dress, r = rec(mn);
-        if (slot && r && r.ownOutfit) {
-          const level = x && ["fun", "deep", "nhl"].includes(x.depth) ? x.depth : x ? "deep" : "fun";
-          r.bindOwed = { slot, level, at: Date.now() };
-          saveLedger();
-          later(() => tell(mn, "\u{1F457} You brought your own outfit, sugar, so your clothes stay yours. The farm's tack goes on over them all the same: " + (level === "fun" ? "your collar and its bell, marked as stock" : level === "nhl" ? "every restraint stock of your kind wears, gag and all" : "collar, harness, cuffs and the rest of your kind's tack") + ". Anythin' already in a spot stays put. (?ownoutfit off and the farm dresses you whole for your next contract.)"), 3e3);
-          later(() => contractBindNow(mn), 3500);
-        } else if (slot && r && !r.contractDressedAt) {
-          r.outfitOwed = { slot, at: Date.now() };
-          saveLedger();
-          later(() => contractOutfitNow(mn), 3e3);
-        } else if (!slot && r && !r.contractDressedAt && !r.ownOutfit) notifyStaff("\u{1F457} " + plainName(mn) + " signed a contract but I have no outfit for their kind (" + (r.species || "no species") + ", " + genderOf(mn) + "). ?outfit offer " + plainName(mn) + " <slot> to dress 'em by hand.", false);
+        contractSignedFor(mn, x, m[1]);
         later(() => enqueue(queryMsg(mn)), 2e3);
         return true;
       }
@@ -16497,6 +16504,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function releaseContract(sender, t, title) {
       const x = trackedContract(t, title || null, ["signed", "releasing"]);
       if (!x) return plainName(t) + " doesn't hold " + (title ? 'a farm contract called "' + title + '"' : "any farm contract") + " that I know of, hon. ?contract check " + plainName(t) + " asks their BC+.";
+      if (x.deed) return releaseDeedContract(sender, t, x);
       if (!charFor(t)) return plainName(t) + " has to be here in the room, sugar. BC+ only listens in person.";
       if (!x.bcpId) {
         enqueue(queryMsg(t));
@@ -16514,16 +16522,365 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const how = {
         prepared: "ready for staff to offer you",
         offered: "waitin' on you: read it on your BC+ Contracts page, and sign only if you want it",
+        offeredDeed: "waitin' on you: read it in your Deed (/deed deeds), and sign only if you want it",
         signed: "signed",
         releasing: "bein' released"
       };
       if (!mine.length) return "\u{1F4DC} You haven't got a farm contract yet, sugar. A herdmaster or the proprietors offer one in person, and it turns up on your BC+ Contracts page for you to read and sign. Nothin' in it applies till you do. Just ask one of 'em if you'd like one.";
-      return "\u{1F4DC} YOUR FARM CONTRACTS\n" + mine.map((x) => '  \u2022 "' + x.title + '" \xB7 ' + how[x.status] + (x.status === "signed" && x.until ? " \xB7 " + Math.max(0, Math.round((x.until - Date.now()) / 36e5)) + " h left" : "")).join("\n") + "\n\nStaff can let you out of one any time; just ask.";
+      return "\u{1F4DC} YOUR FARM CONTRACTS\n" + mine.map((x) => '  \u2022 "' + x.title + '" \xB7 ' + how[x.status === "offered" && x.deed ? "offeredDeed" : x.status] + (x.deed ? " (a Deed)" : "") + (x.status === "signed" && x.until ? " \xB7 " + Math.max(0, Math.round((x.until - Date.now()) / 36e5)) + " h left" : "")).join("\n") + "\n\nStaff can let you out of one any time; just ask.";
     }
     function contractLine(x) {
       const left = x.until ? Math.max(0, Math.round((x.until - Date.now()) / 36e5)) + " h left" : x.status === "signed" ? "permanent" : "";
       return plainName(x.mn) + ' \xB7 "' + x.title + '" \xB7 ' + x.status + (left ? " \xB7 " + left : "");
     }
+    const DEED_MIN_VER = "0.14.0";
+    const DEED_ANIMALS = ["cow", "bull", "pony", "horse", "pup", "dog", "kitty", "cat", "bunny", "rabbit", "pig", "goat", "sheep", "fox", "wolf", "deer", "goblin", "rat", "dragon"];
+    const DEED_SHARE = { Sprinkle: { Low: 20, Medium: 35, High: 50, Max: 65 }, Replace: { Low: 50, Medium: 75, High: 90, Max: 100 } };
+    const DEED_LEASH = { "BC Owner": "owner", "Co-Owner": "key", Lover: "lover", Mistress: "mistress", Whitelist: "white", Friend: "friend" };
+    function verAtLeast(v, min) {
+      const a = String(v || "").split(".").map((n) => parseInt(n, 10) || 0), b = String(min).split(".").map((n) => parseInt(n, 10) || 0);
+      for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+      return true;
+    }
+    const deedNowMap = () => state.deedNow || (state.deedNow = {});
+    function deedHelloSeen(mn, m) {
+      deedNowMap()[mn] = { ver: String(m && m.ver || "").slice(0, 12), at: Date.now() };
+    }
+    function deedRunsNow(mn) {
+      const d = deedNowMap()[mn];
+      return !!(d && charFor(mn) && verAtLeast(d.ver, DEED_MIN_VER));
+    }
+    const deedContractsOn = () => !!(L2.deedContracts && L2.deedContracts.on);
+    const newDealId = () => {
+      let s = "";
+      while (s.length < 8) s += Math.random().toString(36).slice(2);
+      return "d" + s.slice(0, 8);
+    };
+    function deedAnimal(mn) {
+      const r = rec(mn) || {}, k = speciesKeyOf(r.species) || String(r.species || "").toLowerCase();
+      return DEED_ANIMALS.includes(k) ? k : k === "kitt" ? "kitty" : "cow";
+    }
+    function deedClausesFrom(rules, mn) {
+      const clauses = [], skip = [];
+      let hard = false;
+      const add = (rule, set) => clauses.push({ k: "rule", rule, set, text: "", pi: [], n: 1, win: 60, again: "stack" });
+      const f = farmInfo();
+      for (const [id, spec] of Object.entries(rules || {})) {
+        const s = spec && spec.settings || {};
+        switch (id) {
+          case "pet.speech":
+            add("speech.animal", { animal: deedAnimal(mn), share: (DEED_SHARE[s.mode] || DEED_SHARE.Sprinkle)[s.intensity] || 35 });
+            break;
+          case "pet.hearing":
+            add("senses.animal", { how: s.strength === "Heavy" ? "4" : "2", words: Array.isArray(s.words) ? s.words.slice(0, 40) : [] });
+            break;
+          case "body.controlOrgasms":
+            add("body.orgasm", { mode: s.mode === "Ruined" ? "ruin" : s.mode === "Unresistable" ? "noresist" : "edge" });
+            break;
+          case "body.secretOrgasms":
+            add("body.secret", {});
+            break;
+          case "control.leash":
+            add("social.leash", { rank: DEED_LEASH[s.minimumRole] || "white", members: [] });
+            break;
+          case "other.summon": {
+            const who = [f.bot].concat(CFG.PROPRIETORS || [], Array.isArray(s.allowedMembers) ? s.allowedMembers : [], f.staff).filter((m, i, a) => Number.isInteger(m) && m > 0 && a.indexOf(m) === i).slice(0, 20);
+            add("rooms.summon", { rank: "", members: who, words: "summon", secs: Math.min(300, Math.max(5, parseInt(s.delay, 10) || 15)) });
+            break;
+          }
+          case "control.nickname":
+            add("social.nickname", { name: String(s.nickname || "").slice(0, 20), back: true });
+            break;
+          case "control.profile":
+            add("social.profile", { how: "keep", text: "", back: true });
+            break;
+          case "social.greetRoom":
+            add("social.greet", { words: String(s.greeting || "").slice(0, 200) });
+            break;
+          case "social.farewell":
+            add("social.farewell", { words: String(s.farewell || "").slice(0, 200) });
+            break;
+          case "protect.hardcore":
+            hard = true;
+            break;
+          case "settings.relogKeepsRestraints":
+            add("settings.relog", { to: "on", back: true });
+            break;
+          case "settings.roomRejoin":
+            add("settings.rejoin", { to: "on", back: true });
+            break;
+          case "items.freeingSelf":
+            add("items.free", { self: true, others: false, easy: !!s.allowEasy, swap: false });
+            break;
+          case "settings.lockpickingSelf":
+            add("settings.picking", { to: "on", back: true });
+            break;
+          case "chat.forbidLeaving":
+            add("rooms.stay", { while: "always" });
+            break;
+          default:
+            skip.push(id);
+        }
+      }
+      return { clauses, hard, skip };
+    }
+    function deedDealFrom(c, mn, mins) {
+      const t = deedClausesFrom(c.rules, mn);
+      if (t.skip.length || !t.clauses.length || t.clauses.length > 20) return null;
+      return {
+        id: newDealId(),
+        title: String(c.title || "B&B Farm contract").slice(0, 60),
+        note: String(c.terms || "").slice(0, 1e3),
+        writer: CFG.BOT_MEMBER,
+        signer: mn,
+        clauses: t.clauses,
+        puns: [],
+        mins: Math.max(0, Math.min(43200, mins | 0)),
+        end: c.policy === "either" ? "either" : "farm",
+        hard: t.hard
+      };
+    }
+    function offerDeedContract(sender, tpl, tplName, t, d, c, when) {
+      if (!deedContractsOn() || !deedRunsNow(t) || when && when.conditions) return null;
+      const deal = deedDealFrom(c, t, d.min);
+      if (!deal) return null;
+      contractsLedger();
+      if (L2.contracts.filter((x) => x.mn === t && x.status === "signed" && (!x.until || x.until > Date.now())).length >= LIMITS.MAX_ACTIVE)
+        return plainName(t) + " already holds " + LIMITS.MAX_ACTIVE + " farm contracts, sugar.";
+      enqueue(makeMsg("deedOffer", { c: deal }, t));
+      const entry2 = {
+        mn: t,
+        by: sender,
+        tpl: String(tplName).toLowerCase(),
+        title: deal.title,
+        depth: tpl.base || "custom",
+        durationMin: d.min,
+        policy: c.policy,
+        rules: Object.keys(c.rules),
+        status: "offered",
+        at: Date.now(),
+        when: "",
+        deed: deal.id,
+        deal
+      };
+      const prepared = trackedContract(t, null, ["prepared"]);
+      if (prepared) Object.assign(prepared, entry2);
+      else L2.contracts.push(Object.assign({ key: Date.now().toString(36) }, entry2));
+      if (L2.contracts.length > 300) L2.contracts = L2.contracts.slice(-300);
+      saveLedger();
+      audit(sender, "CONTRACT_OFFER", t + " " + deal.title + " " + d.key + " (Deed)");
+      tell(t, "\u{1F4DC} " + plainName(sender) + ' offers you the farm contract "' + deal.title + '" (' + d.label + ") as a Deed. Read every line in your Deed (/deed deeds), and only sign if you want it. Nothin' applies till you do.");
+      return "";
+    }
+    const deedEntry = (mn, id, statuses) => {
+      contractsLedger();
+      return L2.contracts.find((x) => x.mn === mn && x.deed === id && (!statuses || statuses.includes(x.status))) || null;
+    };
+    function deedTellFarm(x, text) {
+      const to = privateHolder(x.mn) ? x.by && x.by !== x.mn ? [x.by] : [] : (CFG.PROPRIETORS || []).concat(x.by && x.by !== x.mn ? [x.by] : []);
+      for (const p of [...new Set(to)]) tell(p, text);
+    }
+    function onDeedContractMsg(mn, m) {
+      const id = typeof m.id === "string" && /^d[a-z0-9]{8}$/.test(m.id) ? m.id : "";
+      switch (m.type) {
+        case "deedAnswer": {
+          const x = deedEntry(mn, id, ["offered"]);
+          if (!x) return;
+          if (m.ok === true) {
+            const t = Date.now(), at = typeof m.signedAt === "number" && Math.abs(m.signedAt - t) < 36e5 ? m.signedAt : t;
+            x.status = "signed";
+            x.signedAt = at;
+            x.until = x.durationMin ? at + x.durationMin * 6e4 : null;
+            saveLedger();
+            audit(mn, "CONTRACT_SIGNED", x.title + " (Deed)");
+            contractSignedFor(mn, x, x.title);
+          } else {
+            x.status = "declined";
+            saveLedger();
+          }
+          return;
+        }
+        case "deedEnded":
+        case "deedGone": {
+          const x = deedEntry(mn, id, ["signed", "releasing", "offered"]);
+          if (!x) return;
+          const how = m.type === "deedGone" ? "gone" : String(m.how || "").slice(0, 20);
+          x.status = "ended";
+          x.endedAt = Date.now();
+          x.how = how;
+          saveLedger();
+          audit(mn, "CONTRACT_END", x.title + " (Deed: " + how + ")");
+          if (how === "gone") deedTellFarm(x, "\u{1F4DC} " + plainName(mn) + `'s Deed was wiped, seal and all, so the farm's Deed "` + x.title + `" is gone from it. Walkin' away shows.`);
+          else if (how === "safeword") deedTellFarm(x, "\u{1F4DC} " + plainName(mn) + ` used their safeword, and it ended the farm's Deed "` + x.title + `". Go see they're all right.`);
+          else if (how === "freedom") deedTellFarm(x, "\u{1F4DC} " + plainName(mn) + ` took their freedom from the farm's Deed "` + x.title + '" after 30 days without a proprietor.');
+          contractEndedNow(mn);
+          return;
+        }
+        case "deedOutAsk": {
+          const x = deedEntry(mn, id, ["signed"]);
+          if (!x) return;
+          if (Date.now() - (x.outAskAt || 0) < 5 * 6e4) return;
+          x.outAskAt = Date.now();
+          saveLedger();
+          audit(mn, "CONTRACT_OUTASK", x.title);
+          deedTellFarm(x, "\u{1F4DC} " + plainName(mn) + ` asks to be let out of the farm's Deed "` + x.title + '". ?contract release ' + plainName(mn) + " lets them go.");
+          return;
+        }
+        case "deedPlea":
+          takePlea(mn, { id, hard: m.hard === true, title: String(m.title || "").slice(0, 60), why: String(m.why || "").slice(0, 600) });
+          return;
+      }
+    }
+    function takePlea(mn, p) {
+      L2.pleas = L2.pleas || {};
+      const was = L2.pleas[mn];
+      if (was && !was.ok && Date.now() - was.at < 10 * 6e4) return;
+      if (Object.keys(L2.pleas).length > 60 && !was) return;
+      L2.pleas[mn] = { id: p.id || "", hard: !!p.hard, title: p.title || "", why: p.why || "", at: Date.now() };
+      saveLedger();
+      audit(mn, "PLEA", p.hard ? "hardcore" : p.title || p.id || "a contract");
+      const what = p.hard ? "their hardcore" : p.title ? '"' + p.title + '"' : "a contract";
+      if (privateHolder(mn)) {
+        tell(mn, "\u{1F4DC} Your contracts are private, sugar, so your plea went to nobody: the one who made it can let you go.");
+        return;
+      }
+      for (const pr of (CFG.PROPRIETORS || []).filter((x) => x !== mn)) tell(pr, "\u{1F54A}\uFE0F PLEA: " + plainName(mn) + " (" + mn + ") asks the farm to free them from " + what + "." + (p.why ? " Why: " + p.why : "") + " ?plea yes " + mn + " or ?plea no " + mn + ".");
+      tell(mn, "\u{1F54A}\uFE0F Your plea's with the proprietors, sugar. Only they read why. You'll hear when they've decided.");
+    }
+    function pleaCommand(c) {
+      const { sender, args, R } = c;
+      L2.pleas = L2.pleas || {};
+      const boss = (CFG.PROPRIETORS || []).includes(sender);
+      const sub = String(args[0] || "").toLowerCase();
+      if (boss && (sub === "yes" || sub === "no")) {
+        const t = resolveTarget(args[1]), p = t && L2.pleas[t];
+        if (!p) {
+          R("There's no plea from them waitin', sugar. ?plea lists them.");
+          return;
+        }
+        if (t === sender) {
+          R("A plea of your own is for the other proprietor to answer, sugar.");
+          return;
+        }
+        if (sub === "no") {
+          delete L2.pleas[t];
+          saveLedger();
+          audit(sender, "PLEA_NO", String(t));
+          const words = args.slice(2).join(" ").slice(0, 200);
+          beep(t, "\u{1F54A}\uFE0F The farm's said no to your plea this time, " + plainName(t) + "." + (words ? " " + words : "") + " You can always ask again.");
+          R("\u{1F54A}\uFE0F Told " + plainName(t) + " no.");
+          return;
+        }
+        p.ok = sender;
+        p.okAt = Date.now();
+        saveLedger();
+        audit(sender, "PLEA_YES", String(t));
+        const bc = !p.hard && L2.contracts && L2.contracts.find((x2) => x2.mn === t && !x2.deed && ["signed", "releasing"].includes(x2.status) && (!p.title || x2.title === p.title));
+        if (bc && charFor(t)) {
+          releaseContract(sender, t, bc.title);
+          delete L2.pleas[t];
+          saveLedger();
+          R("\u{1F54A}\uFE0F Releasin' " + plainName(t) + ' from "' + bc.title + '".');
+          return;
+        }
+        beep(t, "\u{1F54A}\uFE0F The farm's agreed to free you, " + plainName(t) + ". It happens the next time you're on the farm with your Deed.");
+        R("\u{1F54A}\uFE0F Yes. " + plainName(t) + " is freed the next time they're here with their Deed.");
+        deedContractTick(true);
+        return;
+      }
+      if (boss && (!sub || sub === "list")) {
+        const list2 = Object.entries(L2.pleas);
+        R(list2.length ? "\u{1F54A}\uFE0F PLEAS\n" + list2.map(([k, p]) => "  \u2022 " + plainName(+k) + " (" + k + "): " + (p.hard ? "hardcore" : p.title ? '"' + p.title + '"' : "a contract") + (p.ok ? " \xB7 agreed, waitin' for them" : "") + (p.why ? " \xB7 why: " + p.why : "")).join("\n") + "\n?plea yes <who> \xB7 ?plea no <who> [words]" : "\u{1F54A}\uFE0F No pleas waitin'.");
+        return;
+      }
+      let id = "", hard = false, rest = args.slice();
+      if (/^d[a-z0-9]{8}$/.test(rest[0] || "")) id = rest.shift();
+      else if (/^hard(core)?$/i.test(rest[0] || "")) {
+        hard = true;
+        rest.shift();
+      }
+      const why = rest.join(" ").trim();
+      if (!why) {
+        R("\u{1F54A}\uFE0F Tell the farm why, sugar: ?plea <why>, or ?plea hardcore <why>. Only the proprietors read it, and they can free you from a contract (anybody's, at your askin') or from hardcore.");
+        return;
+      }
+      const x = id && L2.contracts ? L2.contracts.find((y) => y.mn === sender && y.deed === id) : null;
+      takePlea(sender, { id, hard, title: x ? x.title : "", why });
+    }
+    addCommand("plea pleas", { topic: "office", private: true, words: true, interview: true, run: (c) => pleaCommand(c) });
+    addCommand("deedcontracts", { topic: "office", staff: true, private: true, run: (c) => {
+      if (!(CFG.PROPRIETORS || []).includes(c.sender)) {
+        c.R("That switch is the proprietors', sugar.");
+        return;
+      }
+      const a = String(c.args[0] || "").toLowerCase();
+      if (a === "on" || a === "off") {
+        L2.deedContracts = { on: a === "on", by: c.sender, at: Date.now() };
+        saveLedger();
+        audit(c.sender, "DEEDCONTRACTS", a);
+      }
+      c.R("\u{1F4DC} Farm contracts as Deeds: " + (deedContractsOn() ? "ON. Anybody here with The Farmhand's Deed " + DEED_MIN_VER + " or later gets the farm's contracts as Deeds (BC+ for everybody else)." : "OFF. Every farm contract goes out through BC+.") + " ?deedcontracts on|off");
+    } });
+    function deedContractTick(force) {
+      const now = Date.now(), map = deedNowMap(), seen = state.deedPresent || (state.deedPresent = {}), kept = state.deedKept || (state.deedKept = {});
+      for (const k of Object.keys(map)) if (!charFor(+k)) delete map[k];
+      for (const k of Object.keys(seen)) if (!charFor(+k)) delete seen[k];
+      contractsLedger();
+      for (const x of L2.contracts) {
+        if (!x.deed || x.status !== "signed" || !charFor(x.mn)) continue;
+        if (x.until && x.until <= now) continue;
+        if (!seen[x.mn]) seen[x.mn] = now;
+        if (map[x.mn]) {
+          if (force || now - (kept[x.deed] || 0) > 10 * 6e4) {
+            kept[x.deed] = now;
+            enqueue(makeMsg("deedKeep", { c: Object.assign({}, x.deal, { signedAt: x.signedAt, until: x.until || 0, pmap: [] }) }, x.mn));
+          }
+        } else if (now - seen[x.mn] > 3 * 6e4 && now - (x.noDeedAt || 0) > 6 * 36e5) {
+          x.noDeedAt = now;
+          saveLedger();
+          audit(x.mn, "DEED_MISSING", x.title);
+          deedTellFarm(x, "\u{1F4DC} " + plainName(x.mn) + ` is here without their Deed runnin', and they hold the farm's Deed "` + x.title + '".');
+        }
+      }
+      for (const [k, p] of Object.entries(L2.pleas || {})) {
+        const mn = +k;
+        if (p.ok && deedRunsNow(mn)) {
+          enqueue(makeMsg("deedFree", p.hard ? { hard: true } : { id: p.id }, mn));
+          audit(p.ok, "PLEA_FREED", k);
+          delete L2.pleas[k];
+          saveLedger();
+        } else if (!p.ok && now - p.at > 30 * 864e5) {
+          delete L2.pleas[k];
+          saveLedger();
+        }
+      }
+    }
+    function releaseDeedContract(sender, t, x) {
+      if (!charFor(t)) return plainName(t) + " has to be here in the room, sugar.";
+      if (!deedRunsNow(t)) return plainName(t) + "'s Deed isn't answerin' me just now, sugar. Try again in a minute.";
+      enqueue(makeMsg("deedEnd", { id: x.deed }, t));
+      x.status = "releasing";
+      saveLedger();
+      audit(sender, "CONTRACT_RELEASE", t + " " + x.title + " (Deed)");
+      return "";
+    }
+    function markDeedBroken(sender, t, n) {
+      const x = L2.contracts && L2.contracts.find((y) => y.mn === t && y.deed && y.status === "signed");
+      if (!x) return plainName(t) + " holds no farm Deed, sugar.";
+      const k = x.deal && x.deal.clauses[n - 1];
+      if (!k || k.k !== "text") return "That Deed has no written clause " + n + ", sugar.";
+      if (!deedRunsNow(t)) return plainName(t) + " needs to be here with their Deed for that.";
+      enqueue(makeMsg("deedBroke", { id: x.deed, n: n - 1 }, t));
+      audit(sender, "CONTRACT_BROKE", t + " " + x.title + " #" + n);
+      return "";
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, {
+      __deedContractTick: deedContractTick,
+      __deedClausesFrom: deedClausesFrom,
+      __autoContractTick: () => autoContractTick(),
+      __autoSeen: () => state.autoSeen || (state.autoSeen = {}),
+      __deedState: () => ({ now: deedNowMap(), present: state.deedPresent || (state.deedPresent = {}) })
+    });
     const OUTFIT_MAX_CHARS = 6e4;
     function outfitsLedger() {
       L2.outfits = L2.outfits || {};
@@ -22044,6 +22401,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
         warn("renew:", e);
       }
+      try {
+        deedContractTick();
+      } catch (e) {
+        warn("deed contracts:", e);
+      }
+      try {
+        autoContractTick();
+      } catch (e) {
+        warn("auto contract:", e);
+      }
       for (const [k, r] of Object.entries(L2.people)) {
         if (!r.contractBy) continue;
         const mn = parseInt(k, 10);
@@ -22064,6 +22431,29 @@ The drones never all make it to the case. %u stays as it is, achin'.
           }
         }
         if (left <= 0) unbookUnsigned(mn);
+      }
+    }
+    function autoContractTick() {
+      const now = Date.now(), seen = state.autoSeen || (state.autoSeen = {});
+      for (const k of Object.keys(seen)) if (!charFor(+k)) delete seen[k];
+      contractsLedger();
+      for (const x of L2.contracts) {
+        if (x.status !== "prepared" || !x.auto || !charFor(x.mn)) continue;
+        if (!seen[x.mn]) {
+          seen[x.mn] = now;
+          later(() => autoContractTick(), 21e3);
+          continue;
+        }
+        if (now - seen[x.mn] < 2e4) continue;
+        x.auto = false;
+        const d = DURATIONS.find((y) => y.min === x.durationMin);
+        const err = d ? offerContract(x.by || CFG.BOT_MEMBER, x.tpl, x.mn, d.key) : "I don't know how long it was for.";
+        saveLedger();
+        if (err) notifyStaff("\u{1F4DC} I couldn't send " + plainName(x.mn) + " the contract their application asked for (" + x.title + "): " + err, true);
+        else {
+          audit(CFG.BOT_MEMBER, "CONTRACT_AUTO", x.mn + " " + x.title);
+          if (x.by && x.by !== CFG.BOT_MEMBER && x.by !== x.mn) tell(x.by, "\u{1F4DC} Sent " + plainName(x.mn) + " the contract their application asked for (" + x.title + ").");
+        }
       }
     }
     function unbookUnsigned(mn) {
@@ -34862,6 +35252,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }, mn));
     }
     function onDeedHello(mn, m) {
+      deedHelloSeen(mn, m);
       const r = rec(mn);
       if (r) {
         const was = JSON.stringify(r.dispHard || null);
@@ -35443,6 +35834,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if (m.type === "deedHello") {
         onDeedHello(mn, m);
+        return true;
+      }
+      if (/^deed(Answer|Ended|Gone|OutAsk|Plea)$/.test(m.type)) {
+        onDeedContractMsg(mn, m);
         return true;
       }
       if (m.type === "deedKrypto") {
@@ -81870,7 +82265,7 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
       const depth = a.byKey ? appAnswer(a, "depth") : (depthFrom(appAnswer(a, "depth")) || {}).key || "";
       r.stayType = stay;
       r.wantDepth = depth;
-      return { stay, depth };
+      return { stay, depth, name: String(appAnswer(a, "name") || "").trim(), species: r.species || "" };
     }
     function notifyStaff(msg, routine, ping) {
       const present = [];
@@ -82558,7 +82953,8 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
               }
               const wi = args.findIndex((a) => /^when$/i.test(a));
               const err = offerContract(sender, name, t, (wi >= 0 ? args.slice(3, wi) : args.slice(3)).join(" "), wi >= 0 ? args.slice(wi + 1).join(" ") : "");
-              R(err || "\u{1F4DC} Offered to " + plainName(t) + "! It's on their BC+ Contracts page now. I'll tell you when they sign.");
+              const sent = !err && trackedContract(t, null, ["offered"]);
+              R(err || "\u{1F4DC} Offered to " + plainName(t) + "! It's " + (sent && sent.deed ? "in their Deed" : "on their BC+ Contracts page") + " now. I'll tell you when they sign.");
               break;
             }
             case "release":
@@ -82574,7 +82970,23 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
                 break;
               }
               const err = releaseContract(sender, t, args.slice(2).join(" ") || null);
-              R(err || "\u{1F4DC} Released! BC+ is puttin' " + plainName(t) + "'s rules back how they were.");
+              const gone = !err && trackedContract(t, null, ["releasing"]);
+              R(err || "\u{1F4DC} Released! " + (gone && gone.deed ? "Their Deed" : "BC+") + " is puttin' " + plainName(t) + "'s rules back how they were.");
+              break;
+            }
+            case "broke":
+            case "broken": {
+              if (!boss) {
+                R("Markin' a farm Deed broken is for herdmasters and proprietors, sugar.");
+                break;
+              }
+              const t = resolveTarget(args[1]), n = parseInt(args[2], 10);
+              if (!t || !(n > 0)) {
+                R("Here's how, sugar: ?contract broke <who> <clause number>. Only a clause in the farm's own words can be marked: the rules notice their own breaks.");
+                break;
+              }
+              const err = markDeedBroken(sender, t, n);
+              R(err || "\u{1F4DC} Marked: clause " + n + " of " + plainName(t) + "'s farm Deed, broken. Its punishment comes if that's enough breaks.");
               break;
             }
             case "check": {
@@ -84171,10 +84583,12 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
           audit(sender, "APPROVE", t + " " + roles.join("+"));
           syncKeys(t, true);
           if (CFG.FRIEND_ON_REGISTER) addFriend(t, true);
-          let ready = "";
+          let ready = "", autoWords = "";
+          if (wants && !wants.stay) wants.stay = DURATIONS[0].key;
           if (wants && wants.depth && wants.stay && roles.includes(ROLE.LIVESTOCK)) {
             const d = durationFrom(wants.stay), dp = depthFrom(wants.depth);
             contractsLedger();
+            const auto = CFG.AUTO_CONTRACT !== false && !!(wants.name && wants.species);
             L2.contracts.push({
               key: Date.now().toString(36),
               mn: t,
@@ -84186,10 +84600,16 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
               policy: dp.key === "fun" ? "either" : "author",
               rules: [],
               status: "prepared",
-              at: Date.now()
+              at: Date.now(),
+              auto
             });
             saveLedger();
-            ready = "\n\n\u{1F4DC} They asked for " + dp.label + ", " + d.label + ". It's ready when you are: ?contract show " + dp.key + " " + t + " to look it over, then ?contract offer " + dp.key + " " + t + " " + d.key + " to send it.";
+            if (auto) {
+              if (charFor(t)) (state.autoSeen = state.autoSeen || {})[t] = Date.now() - 6e4;
+              later(() => autoContractTick(), 2500);
+              autoWords = dp.label + ", " + d.label;
+            }
+            ready = auto ? "\n\n\u{1F4DC} They asked for " + dp.label + ", " + d.label + ", and their application's whole, so I'm sendin' it " + (charFor(t) ? "now" : "the moment they're back on the farm") + ". (?contract show " + dp.key + " " + t + " shows what's in it.)" : "\n\n\u{1F4DC} They asked for " + dp.label + ", " + d.label + ". It's ready when you are: ?contract show " + dp.key + " " + t + " to look it over, then ?contract offer " + dp.key + " " + t + " " + d.key + " to send it.";
           }
           R("\u2705 " + plainName(t) + " \u2014 " + roleString(t) + "\n\u{1F511} " + keyString(t) + (r.species ? "\n\u{1F43E} " + r.species : "") + (r.gender ? " \xB7 " + r.gender : "") + ready + (r.contractBy ? "\n\u23F3 They have " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract, or they come off the books." : "") + (back ? "\n\u{1F4E6} Back on the books: their old ribbons (" + back.ribbons + "), feats, switches and farm numbers came back from the archive." : ""));
           if (back) later(() => tell(t, "\u{1F4E6} Welcome back, sugar. The farm kept your books: your " + back.ribbons + " ribbons, your feats, your farm numbers and every switch you'd set are just how you left them."), 6e3);
@@ -84205,7 +84625,7 @@ Keys:     ` + keyString(t) + `
 Your keys are live right now, so go on and try the doors! ?doors shows what opens what, and ?record shows your file.
 
 \u{1F514} I've put myself on your friend list. Beep me from anywhere on the property, even hogtied in the far corner. Beep 'safe' and everything stops.
-` + (r.contractBy ? "\n\n\u{1F4DC} One more thing: you've got " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract. Staff will offer you one on your BC+ Contracts page. Without one, you come back off the books." : "") + `
+` + (r.contractBy ? "\n\n\u{1F4DC} One more thing: you've got " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract. " + (autoWords ? "The one you asked for (" + autoWords + ") is comin' to you" + (charFor(t) ? " now" : " the moment you're back on the farm") + ": read it on your BC+ Contracts page (or in your Deed, if you run it), and sign only if you want it." : "Staff will offer you one on your BC+ Contracts page.") + " Without one, you come back off the books." : "") + `
 
 Welcome to B&B Farm, hon. \u{1F33E}`
           );
@@ -86368,6 +86788,13 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           (state.topUp = state.topUp || /* @__PURE__ */ new Set()).add(mn);
           if (state.noMove) state.noMove.delete(mn);
           welcomeBack(mn);
+          later(() => {
+            try {
+              autoContractTick();
+            } catch (e) {
+              warn("auto contract:", e);
+            }
+          }, 1e3);
           later(() => deliverMail(mn), 8e3);
           addonsEmit("join", mn);
           try {

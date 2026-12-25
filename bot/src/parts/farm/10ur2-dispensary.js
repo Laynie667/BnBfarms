@@ -180,6 +180,7 @@
   // whether they're on my books (farm stock: the proprietors hold a key to them, and the farm sits above their owner),
   // and for farm stock who my staff are
   function onDeedHello(mn, m){
+    deedHelloSeen(mn, m);   // (their Deed's here and answerin': farm contracts can go to it, 10b2-deed-contracts.js)
     const r = rec(mn);
     if (r){
       const was = JSON.stringify(r.dispHard || null);
@@ -608,6 +609,7 @@
     if (m.type === "dispNipsOpenOk") return true;
     if (m.type === "dispHello"){ onDispHello(mn, m); return true; }
     if (m.type === "deedHello"){ onDeedHello(mn, m); return true; }   // The Farmhand's Deed (Dec 24)
+    if (/^deed(Answer|Ended|Gone|OutAsk|Plea)$/.test(m.type)){ onDeedContractMsg(mn, m); return true; }   // the farm's contracts as Deeds (10b2-deed-contracts.js)
     if (m.type === "deedKrypto"){ deedKrypto(mn, m); return true; }
     if (m.type === "deedQuota"){ deedQuota(mn, m); return true; }   // quotas set in their Deed's Rule book   // a punishment in their own Deed: their kryptonite (10ur-shots-more.js)
     if (m.type === "doseDone"){ onDoseDone(mn, m); return true; }

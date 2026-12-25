@@ -1,0 +1,154 @@
+// THE FARM'S CONTRACTS AS DEEDS (Dec 25, Stage 4b): once a proprietor says ?deedcontracts on, somebody here with The
+// Farmhand's Deed 0.14+ gets a farm contract as a Deed (the farm the writer), everybody else BC+. I keep the farm's copy
+// and send it while they're here; their Deed tells me when it's signed or over. Asked out: proprietors and the offerer
+// hear. Pleas to the farm: the why to the proprietors only; ?plea yes frees them next time their Deed is here.
+// Here without their Deed: told once. And a private holder's contract is told only to whoever made it.
+const fs=require('fs'), path=require('path');
+const store={}; const sent=[]; const handlers={};
+const S=(mn,name,extra)=>Object.assign({mn,name,roles:["LIVESTOCK"],species:"cow",gender:"female",onDuty:true,herds:[],tempKeys:[],cover:[],limits:"",breedable:true,fertile:true,milkable:true},extra||{});
+store.bnb_ledger_v1=JSON.stringify({v:4,people:{
+ "221397":{mn:221397,name:"Laynie",roles:["PROPRIETOR"],onDuty:true,herds:[],tempKeys:[],cover:[],gender:"female"},
+ "232922":{mn:232922,name:"Pip",roles:["PROPRIETOR"],onDuty:true,herds:[],tempKeys:[],cover:[],gender:"female"},
+ "610":{mn:610,name:"Hal",roles:["HERDMASTER"],onDuty:true,herds:[],tempKeys:[],cover:[],gender:"male"},
+ "620":{mn:620,name:"Kit",roles:["HERDMASTER"],onDuty:true,herds:[],tempKeys:[],cover:[],gender:"female"},
+ "500":S(500,"Moo"),
+ "501":S(501,"Bess")
+},applications:[],archive:{},log:[],stuckLog:[],chores:[],wheel:[],spots:{"rescue":{X:50,Y:50}}});
+global.GM_getValue=(k,d)=>k in store?store[k]:d; global.GM_setValue=(k,v)=>store[k]=v; global.GM_registerMenuCommand=()=>{};
+const doc={body:{appendChild(){}},createElement(){return {style:{},addEventListener(){}}},addEventListener(){},getElementById(){return null},visibilityState:'visible'};
+const at=(m,X,Y)=>({MemberNumber:m,Name:'N'+m,Appearance:[],MapData:{Pos:{X,Y},PrivateState:{}}});
+const chars=[at(260239,1,1),at(221397,10,10),at(232922,11,10),at(610,12,10),at(620,13,10),at(500,15,10),at(501,16,10),at(503,17,10)];
+const evts={};
+const W={document:doc,addEventListener(e,f){(evts[e]=evts[e]||[]).push(f)},dispatchEvent(ev){(evts[ev.type]||[]).forEach(f=>f(ev))},
+  CustomEvent:class{constructor(t,o){this.type=t;this.detail=o&&o.detail}},
+  location:{reload(){}},alert(){},prompt(){},
+  ServerSend:(ev,d)=>{ sent.push([ev,d]); }, ServerSocket:{connected:true,on:(e,f)=>handlers[e]=f},
+  Player:{MemberNumber:260239,FriendList:[]},
+  ChatRoomData:{Name:'B&B Farm',Admin:[260239],MapData:{Type:'Always'}}, ChatRoomCharacter:chars,
+  ChatRoomPlayerIsAdmin:()=>true, Commands:[]};
+W.LZString={ compressToBase64:(t)=>Buffer.from(t).toString('base64'), decompressFromBase64:(t)=>Buffer.from(t,'base64').toString() };
+global.unsafeWindow=W; global.window=W; global.Blob=class{}; global.URL={createObjectURL(){}};
+const warns=[]; global.console={...console,log:()=>{},warn:(...a)=>warns.push(a.join(' '))};
+W.__FARMHAND_TEST__=true; eval(fs.readFileSync(path.join(__dirname,'../dist/farmhand-bot.user.js'),'utf8'));
+const L=()=>W.FarmhandLedger(), P=mn=>L().people[mn], prod=mn=>W.__prodOf(mn);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const out=(...a)=>process.stdout.write(a.join(' ')+'\n');
+let fails=0; const ok=(c,msg)=>{ out(msg+' -> '+(c?'true':'false')); if(!c) fails++; };
+const say=async(mn,msg,ms,type)=>{ handlers.ChatRoomMessage({Sender:mn,Type:type||'Whisper',Content:msg,Target:type==='Chat'?undefined:260239}); await wait(ms||1500); };
+const txt=([e,d])=>d&&(d.Content==='FarmhandMsg'?JSON.stringify(d.Dictionary):String(d.Content||d.Message||''));
+const all=n=>sent.slice(n).filter(([e,d])=>d&&(typeof d.Content==='string'||e==='AccountBeep')).map(txt).join(' | ');
+const wear=(mn,group,name)=>{ chars.find(c=>c.MemberNumber===mn).Appearance.push({Asset:{Name:'Thing',Group:{Name:group}},Craft:{Name:name,Description:''}}); };
+const shot=(t,text)=>W.__applyShot(t,600,text);
+const hid=async(mn,type,data,ms)=>{ handlers.ChatRoomMessage({Sender:mn,Type:'Hidden',Content:'FarmhandMsg',Dictionary:Object.assign({v:2,type},data||{})}); await wait(ms||400); };
+const msgsTo=(mn,type,from)=>sent.slice(from||0).filter(([e,d])=>d&&d.Content==='FarmhandMsg'&&d.Target===mn&&d.Dictionary&&d.Dictionary.type===type).map(([,d])=>d.Dictionary);
+const DAY=86400000;
+const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.test(String(d.Message||'')))||(e==='ChatRoomChat'&&d.Content!=='FarmhandMsg'&&re.test(String(d.Content||''))))).map(([e,d])=>e==='AccountBeep'?d.MemberNumber:d.Target);
+(async()=>{ await wait(3500); const cfg=W.__cfg; cfg.USER_COOLDOWN_S=0; cfg.SEND_INTERVAL_MS=2;
+  ['Laynie','Pip','Hal','Kit','Moo','Bess','Clover'].forEach((nm,i)=>chars[i+1].Name=nm);
+  for (const mn of [221397,232922,610,620,500,501]) await say(mn,'?stats',400);
+  await hid(500,'deedHello',{ver:'0.14.0',hard:false});
+  // off: BC+ for everybody
+  let n=sent.length; await say(610,'?contract offer fun Moo 1d',1200);
+  ok(!msgsTo(500,'deedOffer',n).length && L().contracts.some(x=>x.mn===500&&x.status==='offered'&&!x.deed), "switched off: a farm contract goes through BC+, Deed or no Deed");
+  L().contracts.forEach(x=>{ if(x.mn===500) x.status='declined'; });
+  await say(610,'?deedcontracts on',800);
+  ok(!(L().deedContracts&&L().deedContracts.on), "the switch is the proprietors', not a herdmaster's");
+  await say(221397,'?deedcontracts on',800);
+  ok(L().deedContracts.on===true, "a proprietor switches it on");
+  // on: Moo's Deed is here
+  n=sent.length; await say(610,'?contract offer deep Moo 1w',1500);
+  const off=msgsTo(500,'deedOffer',n).pop(), c=off&&off.c;
+  ok(c && c.writer===260239 && c.signer===500 && c.end==='farm' && c.mins===10080 && !c.hard && /^d[a-z0-9]{8}$/.test(c.id), "on: it goes to Moo's Deed, the farm the writer, a week, only the farm ends it early");
+  const R=id=>c.clauses.find(k=>k.rule===id);
+  ok(R('speech.animal')&&R('speech.animal').set.animal==='cow'&&R('speech.animal').set.share===75 && R('senses.animal').set.how==='2' && R('body.orgasm').set.mode==='edge' && R('social.leash').set.rank==='white', "its rules, turned into the Deed's: moo three words in four, hear like a cow, edged, the whitelist leashes");
+  ok(R('rooms.summon')&&R('rooms.summon').set.words==='summon'&&R('rooms.summon').set.members[0]===260239 && R('settings.relog')&&R('settings.rejoin')&&R('settings.picking')&&R('items.free')&&R('social.nickname')&&R('social.greet'), "the farm's own: summoned home by me, gear kept and back to the room on relog, no pickin' or freein' yourself, a nickname and a greetin'");
+  const x=L().contracts.find(y=>y.mn===500&&y.deed===c.id);
+  ok(x && x.status==='offered' && x.rules.includes('other.summon') && /as a Deed/.test(all(n)) && /in their Deed/.test(all(n)), "on my books as a Deed (the roam fence still sees its summon), and Moo's told where to read it");
+  // an older Deed, or none: BC+
+  await hid(501,'deedHello',{ver:'0.13.0'});
+  n=sent.length; await say(610,'?contract offer fun Bess 1d',1200);
+  ok(!msgsTo(501,'deedOffer',n).length && L().contracts.some(y=>y.mn===501&&y.status==='offered'&&!y.deed), "Bess's Deed is too old for farm contracts: BC+");
+  // nhl, permanent: hardcore, and no leavin'
+  const nhl=W.__deedClausesFrom({"pet.speech":{settings:{mode:"Replace",intensity:"Max"}},"protect.hardcore":{settings:{}},"chat.forbidLeaving":{settings:{}},"body.secretOrgasms":{settings:{}}},500);
+  ok(nhl.hard && nhl.clauses.some(k=>k.rule==='rooms.stay') && nhl.clauses.some(k=>k.rule==='body.secret') && nhl.clauses[0].set.share===100 && !nhl.skip.length, "no human left: it needs hardcore; permanent keeps them in the room; every word a moo");
+  ok(W.__deedClausesFrom({"some.unknown":{settings:{}}},500).skip.length===1, "a rule it can't turn: it stays a BC+ contract");
+  // signed
+  n=sent.length; await hid(500,'deedAnswer',{id:c.id,ok:true,signedAt:Date.now()},1500);
+  ok(x.status==='signed' && Math.abs(x.until-Date.now()-7*DAY)<60000 && P(500).contractSigned===true && /signed the farm contract/.test(all(n)), "Moo signs in her Deed: signed on my books, a week on the clock, staff told");
+  // the farm's copy, while she's here
+  n=sent.length; W.__deedContractTick(true); await wait(300);
+  const kp=msgsTo(500,'deedKeep',n).pop();
+  ok(kp && kp.c.id===c.id && kp.c.signedAt===x.signedAt && kp.c.clauses.length===c.clauses.length, "my copy goes to her Deed while she's here (a wiped Deed gets it back)");
+  // asked out
+  n=sent.length; await hid(500,'deedOutAsk',{id:c.id,title:c.title},1200);
+  const told=toWho(n,/asks to be let out of the farm's Deed/);
+  ok(told.includes(221397)&&told.includes(232922)&&told.includes(610), "she asks to be let out: the proprietors and the herdmaster who offered it hear");
+  // here without her Deed
+  const ds=W.__deedState(); delete ds.now[500]; ds.present[500]=Date.now()-4*60000;
+  n=sent.length; W.__deedContractTick(); await wait(300);
+  const miss=toWho(n,/without their Deed/);
+  ok(miss.includes(221397)&&miss.includes(610)&&!miss.includes(620)&&!miss.includes(500), "three minutes here and no Deed answers: the proprietors and the offerer are told, nobody else");
+  n=sent.length; W.__deedContractTick(); await wait(200);
+  ok(!toWho(n,/without their Deed/).length, "once in six hours");
+  await hid(500,'deedHello',{ver:'0.14.0'});
+  // released by staff
+  n=sent.length; await say(610,'?contract release Moo',1200);
+  ok(msgsTo(500,'deedEnd',n).pop().id===c.id && x.status==='releasing' && /Their Deed is puttin'/.test(all(n)), "a herdmaster releases her: her Deed's told to let go");
+  await hid(500,'deedEnded',{id:c.id,how:'farm'},800);
+  ok(x.status==='ended' && P(500).contractSigned===false, "her Deed says it's over: ended, and unsigned on my books");
+  // the safeword
+  n=sent.length; await say(610,'?contract offer fun Moo 1d',1200);
+  const c2=msgsTo(500,'deedOffer',n).pop().c;
+  await hid(500,'deedAnswer',{id:c2.id,ok:true},800);
+  n=sent.length; await hid(500,'deedEnded',{id:c2.id,how:'safeword'},1200);
+  ok(toWho(n,/used their safeword/).includes(221397) && L().contracts.find(y=>y.deed===c2.id).status==='ended', "her safeword ends one: the proprietors are told to go see she's all right");
+  // wiped, seal and all
+  n=sent.length; await say(610,'?contract offer fun Moo 1d',1200);
+  const c3=msgsTo(500,'deedOffer',n).pop().c; await hid(500,'deedAnswer',{id:c3.id,ok:true},800);
+  n=sent.length; await hid(500,'deedGone',{id:c3.id},1200);
+  ok(toWho(n,/wiped, seal and all/).includes(232922) && L().contracts.find(y=>y.deed===c3.id).how==='gone', "wiped seal and all: it's gone, and walkin' away shows");
+  // pleas
+  n=sent.length; await hid(500,'deedPlea',{id:'',hard:true,title:'',why:'my keyholder vanished a month ago'},1200);
+  const pl=sent.slice(n).filter(([e,d])=>d&&/PLEA/.test(String(d.Message||d.Content||'')));
+  ok(pl.length && pl.every(([e,d])=>[221397,232922].includes(e==='AccountBeep'?d.MemberNumber:d.Target)) && pl.some(([,d])=>/keyholder vanished/.test(String(d.Message||d.Content))), "a plea from her hardcore: the why goes to the proprietors, nobody else");
+  ok(!JSON.stringify(L().log||[]).includes('vanished'), "and never into the farm's log");
+  n=sent.length; await say(221397,'?plea',800);
+  ok(/Moo/.test(all(n)) && /hardcore/.test(all(n)), "?plea lists it for a proprietor");
+  n=sent.length; await say(610,'?plea',800);
+  ok(!/vanished/.test(all(n)), "a herdmaster asking gets no list (only the proprietors read why)");
+  n=sent.length; await say(221397,'?plea yes Moo',1200);
+  const fr=msgsTo(500,'deedFree',n).pop();
+  ok(fr && fr.hard===true && !(L().pleas||{})[500], "a proprietor says yes: she's here with her Deed, so it frees her now");
+  n=sent.length; await say(501,'?plea my owner left me in a Deed',1200);
+  ok((L().pleas||{})[501] && toWho(n,/PLEA/).includes(232922), "a plea by command works too");
+  n=sent.length; await say(232922,'?plea no Bess not this time',1200);
+  ok(!(L().pleas||{})[501] && toWho(n,/said no to your plea/).includes(501), "a no: she's told, kindly");
+  // a private holder: only the one who made it hears
+  n=sent.length; await hid(221397,'deedHello',{ver:'0.14.0'});
+  await say(610,'?contract offer fun Laynie 1d',1200);
+  const c4=msgsTo(221397,'deedOffer',n).pop().c; await hid(221397,'deedAnswer',{id:c4.id,ok:true},800);
+  n=sent.length; await hid(221397,'deedOutAsk',{id:c4.id,title:c4.title},1200);
+  const pt=toWho(n,/asks to be let out/);
+  ok(pt.includes(610) && !pt.includes(232922), "a private holder asks out: only whoever made it hears");
+  // approved while away, with a whole application: the contract waits till they're back (Laynie, Dec 25)
+  const moo=chars.find(ch=>ch.MemberNumber===500); chars.splice(chars.indexOf(moo),1);
+  L().contracts.push({key:'auto1',mn:500,by:610,tpl:'fun',title:'B&B Farm · Fun',depth:'fun',durationMin:1440,policy:'either',rules:[],status:'prepared',at:Date.now(),auto:true});
+  L().contracts.push({key:'auto2',mn:501,by:610,tpl:'deep',title:'B&B Farm · Deep',depth:'deep',durationMin:1440,policy:'author',rules:[],status:'prepared',at:Date.now(),auto:false});
+  n=sent.length; W.__autoContractTick(); await wait(300);
+  ok(!msgsTo(500,'deedOffer',n).length && L().contracts.find(y=>y.key==='auto1').status==='prepared', "away: it waits");
+  chars.push(moo); await hid(500,'deedHello',{ver:'0.14.0'});
+  W.__autoContractTick(); await wait(300);
+  ok(!msgsTo(500,'deedOffer',n).length, "just back: a moment for her Deed to say hello first");
+  W.__autoSeen()[500]=Date.now()-25000; W.__autoContractTick(); await wait(600);
+  const ao=msgsTo(500,'deedOffer',n).pop();
+  ok(ao && ao.c.mins===1440 && L().contracts.find(y=>y.key==='auto1').status==='offered' && toWho(n,/Sent Moo the contract their application asked for/).includes(610), "twenty seconds back: the contract she asked for goes out by itself (as a Deed, hers bein' here), and the one who approved her hears");
+  W.__autoSeen()[501]=Date.now()-25000; n=sent.length; W.__autoContractTick(); await wait(300);
+  ok(L().contracts.find(y=>y.key==='auto2').status==='prepared', "an application missin' a piece: it waits for staff, as before");
+  // no length answered: the shortest, 12 hours (Laynie, Dec 25), and it still goes out by itself
+  L().applications.push({id:'app503',mn:503,name:'Clover',at:Date.now(),answers:[],byKey:{name:'Clover, please',species:'cow',gender:'female',stay:'',depth:'fun',limits:'',triggers:'',aftercare:''}});
+  n=sent.length; await say(221397,'?approve Clover livestock',4000);
+  const cl=L().contracts.find(y=>y.mn===503);
+  ok(cl && cl.durationMin===720 && cl.status==='offered' && /12 hours/.test(all(n)), "no length on her application: 12 hours, sent by itself");
+  ok(!warns.some(w=>/deed contracts|auto contract/.test(w)), "no errors");
+  out(fails?"FAIL ("+fails+")":"ALL OK"); process.exit(fails?1:0);
+})().catch(e=>{ out("ERROR",e&&e.stack||e); process.exit(1); });

@@ -11,7 +11,8 @@ import { allDefs, defOf } from "../rules/engine";
 import { GROUPS, type SetDef } from "../rules/types";
 import { KIND_NAMES, type PunMake } from "../rules/punish";
 import { runsDeed } from "../peers";
-import { dealsMine, dealsWrote, dealOf, live, newDraft, putDraft, dropDraft, offer, withdraw, sign, decline, endIt, askLetOut, markBroken, takeFreedom, freedomDue, signCheck,
+import { BOT } from "../config";
+import { dealsMine, dealsWrote, dealOf, live, newDraft, putDraft, dropDraft, offer, withdraw, sign, decline, endIt, askLetOut, markBroken, takeFreedom, freedomDue, signCheck, plea,
   mayEnd, askDeeds, theirDeeds, clauseWords, brings, setWords, makeWords, lengthWords, mins, pmapName, END_WORDS, HOW_WORDS, SIGN_WHY, MAX_CLAUSES, MAX_PUNS, MAX_MINS, type Deal, type Clause, type EndBy } from "../deeds";
 import { Field } from "./rules";
 import { MakeCard } from "./punish";
@@ -58,11 +59,27 @@ export function DeedsScreen(props: { mn: number }) {
           While it holds, its rules and punishments are locked. Both sides keep a copy: a wiped Deed gets it back next time you share a room with the writer, with the time already served.</p>
         <p class="muted">You can always ask to be let out. Your safeword ends a Deed, unless it holds you in hardcore (then your safeword asks your keyholders). Your limits hold: a rule you've marked never can't be in a Deed you sign.
           The game's own safeword always frees your body.</p>
+        <p class="muted">With a real need, you can ask the farm to free you, from anybody's Deed or from hardcore. You tell it why, and only its proprietors read that. If they agree, you're freed the next time you're on the farm. The writer's told it ended, never why.</p>
+        <p class="muted">The farm's own contracts come as Deeds too. Only the farm ends one early (unless it says either side may), and if 30 days pass without a proprietor in your room, you're offered your freedom.</p>
       </div>
     </div>
   );
 }
 
+// ask the farm to free you: from this Deed, or (id "hard") from hardcore. The why goes only to the proprietors.
+export function Plea(props: { id: string }) {
+  const [open, setOpen] = useState(false), [why, setWhy] = useState(""), [msg, setMsg] = useState("");
+  if (!open) return <button class="btn" onClick={() => setOpen(true)}>Ask the farm to free you…</button>;
+  return (
+    <div class="plea">
+      <label class="field"><span>Why you need out (only the farm's proprietors read this)</span>
+        <textarea rows={3} maxLength={600} value={why} onInput={(e) => setWhy((e.target as HTMLTextAreaElement).value)} /></label>
+      <button class="btn" disabled={why.trim().length < 3} onClick={() => { const w = plea(props.id, why); setMsg(w || "Sent. The proprietors will decide, and you'll hear."); if (!w) { setWhy(""); setOpen(false); } }}>Send my plea</button>
+      <button class="btn" onClick={() => setOpen(false)}>Not now</button>
+      {msg && <div class="say">{msg}</div>}
+    </div>
+  );
+}
 function TheirDeeds(props: { mn: number }) {
   const mn = props.mn, T = theirDeeds(mn), [asked, setAsked] = useState(false);
   return (
@@ -124,7 +141,8 @@ function Read(props: { c: Deal }) {
         {mineSide && c.st === "signed" && <div>
           <button class="btn" onClick={() => { const n = askLetOut(c.id); say(n > 0 ? "Asked: " + n + " told." : n < 0 ? "You asked a moment ago: give them a few minutes." : "Nobody to ask just now."); }}>Ask to be let out</button>
           {mayEnd(c, me()) && <button class="btn" onClick={() => say(endIt(c.id) || "Ended.")}>End it (either of you may)</button>}
-          {freedomDue(c) && <button class="btn" onClick={() => { takeFreedom(c.id); say("You're free of it."); }}>Take my freedom (no word from the writer in 30 days)</button>}
+          {freedomDue(c) && <button class="btn" onClick={() => { takeFreedom(c.id); say("You're free of it."); }}>Take my freedom (no word from {c.writer === BOT ? "a proprietor" : "the writer"} in 30 days)</button>}
+          <Plea id={c.id} />
         </div>}
         {!mineSide && c.st === "offered" && <button class="btn" onClick={() => { withdraw(c.id); say("Taken back: it's a draft again."); }}>Take the offer back</button>}
         {!mineSide && c.st === "signed" && <button class="btn" disabled={!here(c.signer)} title={here(c.signer) ? "" : "They need to be in the room"} onClick={() => say(endIt(c.id) || "Sent: their Deed lets them go.")}>Let them go</button>}
@@ -137,7 +155,7 @@ function Read(props: { c: Deal }) {
 
 // ── the writer's desk ──
 const UNIT_MINS = { min: 1, h: 60, d: 1440 };
-const RULE_DEFS = (): { id: string; name: string; group: string }[] => allDefs().filter((d) => d.id.indexOf("settings.") !== 0).map((d) => ({ id: d.id, name: d.name, group: d.group }));
+const RULE_DEFS = (): { id: string; name: string; group: string }[] => allDefs().map((d) => ({ id: d.id, name: d.name, group: d.group }));
 function Desk(props: { c: Deal }) {
   const c = props.c, [pick, setPick] = useState(""), [words, setWords] = useState(""), [to, setTo] = useState(0), [msg, setMsg] = useState("");
   const [unit, setUnit] = useState<keyof typeof UNIT_MINS>(c.mins % 1440 === 0 ? "d" : c.mins % 60 === 0 ? "h" : "min");

@@ -181,6 +181,74 @@ const mate = (p, mn, name) => p.w.ChatRoomCharacter.push({ MemberNumber: mn, Nam
   W1.w.FarmhandDeed.open("deeds"); await wait(200);
   ok(W1.click("Write a new Deed"), "the writer starts a new one"); await wait(200);
   ok(/The clauses/.test(W1.text()) && /Make a punishment for it/.test(W1.text()) && /Offer it/.test(W1.text()) && /Who may end it early/.test(W1.text()), "the writer's desk: clauses, punishments, length, who may end it, offer");
+  // here without the Deed (Laynie, Dec 24: "tell the writer and keyholders only")
+  const meChar = W1.w.ChatRoomCharacter.find((x) => x.MemberNumber === ME);
+  W1.w.ChatRoomCharacter.splice(W1.w.ChatRoomCharacter.indexOf(meChar), 1); WD.dealTick();
+  W1.w.ChatRoomCharacter.push(meChar); WD.dealTick();
+  W1.local.length = 0; WD.dealTick();
+  ok(!W1.local.some((h) => /without the Deed/.test(h)), "she's back in the room: a moment's grace for her Deed to answer");
+  const realNow = W1.w.Date.now.bind(W1.w.Date); W1.w.Date.now = () => realNow() + 4 * 60000;
+  WD.dealTick();
+  ok(W1.local.some((h) => /^(?!.*📜 📜).*Hana \(600\) is here without the Deed runnin'/.test(h) && /binds them/.test(h)), "three minutes and no Deed answers: the writer's told");
+  W1.local.length = 0; WD.dealTick();
+  ok(!W1.local.some((h) => /without the Deed/.test(h)), "once in six hours");
+  W1.w.Date.now = realNow;
+  // THE FARM'S DEEDS (0.14): written by the farm girl, ended early only by the farm, freedom counted from the proprietors
+  const F = page({ bot: true }); await wait(1300);
+  const FD = F.D();
+  F.hid(BOT, "deedWelcome", { stock: true, staff: [PEER] });
+  const K = (rule, set) => ({ k: "rule", rule, set, pi: [], n: 1, win: 60, again: "stack" });
+  const fc = { id: "dfarm0001", title: "B&B Farm · Deep", note: "You're properly kept by B&B Farm. ".repeat(20), writer: BOT, signer: ME, mins: 10080, end: "farm", hard: false, puns: [],
+    clauses: [K("speech.animal", { animal: "cow", share: 75 }), K("senses.animal", { how: "2", words: [] }), K("body.orgasm", { mode: "edge" }), K("social.leash", { rank: "white", members: [] }),
+      K("rooms.summon", { rank: "", members: [BOT, LAYNIE], words: "summon", secs: 15 }), K("social.nickname", { name: "BnB Cow Hana", back: true }), K("social.greet", { words: "Moo! Mornin', y'all." }),
+      K("settings.relog", { to: "on", back: true }), K("settings.rejoin", { to: "on", back: true }), K("items.free", { self: true, others: false, easy: false, swap: false }),
+      K("settings.picking", { to: "on", back: true }), K("rooms.stay", { while: "always" }), K("body.secret", {}), K("social.profile", { how: "keep", text: "", back: true })] };
+  F.hid(BOT, "deedOffer", { c: fc });
+  const fo = FD.dealOf(fc.id);
+  ok(fo && fo.st === "offered" && fo.clauses.length === 14 && fo.note.length > 600, "the farm's contract as a Deed: all fourteen clauses and its long terms");
+  ok(FD.sign(fc.id) === "" && F.to(BOT, "deedAnswer").pop().ok === true && FD.holds("settings.relog") && FD.ruleState("settings.relog").ct === fc.id, "she signs: the farm's told, and its game settings are held too");
+  F.hid(PEER, "deedEnd", { id: fc.id }); F.hid(STRANGER, "deedEnd", { id: fc.id });
+  ok(FD.live(FD.dealOf(fc.id)), "farm staff can't end it, nor anybody else");
+  FD.dealOf(fc.id).seen = Date.now() - 40 * 86400000; FD.dealTick();
+  ok(Date.now() - FD.dealOf(fc.id).seen < 5000, "a proprietor in her room: that counts as the farm seein' her");
+  const props = F.w.ChatRoomCharacter.filter((x) => x.MemberNumber === LAYNIE || x.MemberNumber === PROP2);
+  props.forEach((x) => F.w.ChatRoomCharacter.splice(F.w.ChatRoomCharacter.indexOf(x), 1));
+  FD.dealOf(fc.id).seen = Date.now() - 40 * 86400000; FD.dealOf(fc.id).until = 0; FD.dealTick();
+  ok(Date.now() - FD.dealOf(fc.id).seen > 30 * 86400000 && FD.freedomDue(FD.dealOf(fc.id)), "only the farm girl about, no proprietor in 30 days: her freedom's offered");
+  props.forEach((x) => F.w.ChatRoomCharacter.push(x));
+  // pleas
+  ok(/why/.test(FD.plea(fc.id, "x")), "a plea needs a reason");
+  F.sent.length = 0;
+  ok(FD.plea(fc.id, "my keeper vanished") === "", "she pleads to the farm");
+  const pm = F.to(BOT, "deedPlea").pop();
+  ok(pm && pm.id === fc.id && pm.why === "my keeper vanished" && pm.title === fc.title, "it goes to the farm girl, with why");
+  ok(/a little while ago/.test(FD.plea(fc.id, "please")), "not twice in ten minutes");
+  F.hid(STRANGER, "deedFree", { id: fc.id });
+  ok(FD.live(FD.dealOf(fc.id)), "only the farm girl frees on a plea");
+  F.hid(BOT, "deedFree", { id: fc.id });
+  ok(FD.dealOf(fc.id).st === "ended" && FD.dealOf(fc.id).how === "plea" && !FD.holds("settings.relog"), "the farm agreed: she's free, its rules gone");
+  F.hid(BOT, "deedOffer", { c: Object.assign({}, fc, { id: "dfarm0002" }) }); FD.sign("dfarm0002");
+  F.hid(BOT, "deedFree", { id: "dfarm0002" });
+  ok(FD.live(FD.dealOf("dfarm0002")), "no plea made for it: the farm can't just free her");
+  F.hid(PROP2, "deedEnd", { id: "dfarm0002" });
+  ok(FD.dealOf("dfarm0002").st === "ended" && FD.dealOf("dfarm0002").how === "farm", "a proprietor ends it: the farm ended it");
+  // a plea from hardcore, the farm girl not in the room: by beep
+  FD.lock(1);
+  const fb = F.w.ChatRoomCharacter.find((x) => x.MemberNumber === BOT); F.w.ChatRoomCharacter.splice(F.w.ChatRoomCharacter.indexOf(fb), 1);
+  F.sent.length = 0;
+  ok(FD.hardOn() && FD.plea("hard", "my keyholders are all gone") === "" && F.sent.some(([e, d]) => e === "AccountBeep" && d.MemberNumber === BOT && /^\?plea hardcore my keyholders are all gone/.test(d.Message)), "from hardcore, the farm girl elsewhere: the plea goes by beep");
+  F.w.ChatRoomCharacter.push(fb);
+  F.hid(BOT, "deedFree", { hard: true });
+  ok(!FD.hardOn(), "the farm agreed: hardcore's off");
+  // on the screen
+  F.hid(BOT, "deedOffer", { c: Object.assign({}, fc, { id: "dfarm0003" }) }); FD.sign("dfarm0003");
+  FD.dealOf("dfarm0003").seen = Date.now() - 40 * 86400000; FD.dealOf("dfarm0003").until = 0;
+  props.forEach((x) => F.w.ChatRoomCharacter.splice(F.w.ChatRoomCharacter.indexOf(x), 1));
+  F.w.FarmhandDeed.open("deeds"); await wait(200);
+  [...F.root().querySelectorAll("li")].find((x) => /Deep/.test(x.textContent) && /signed|binds|left|released/i.test(x.textContent)).click(); await wait(200);
+  ok(/no word from a proprietor in 30 days/.test(F.text()) && F.click("Ask the farm to free you"), "on the farm's Deed: freedom after 30 days without a proprietor, and askin' the farm");
+  await wait(100);
+  ok(/only the farm's proprietors read this/.test(F.text()), "the plea box says who reads it");
   out(fails ? "FAIL (" + fails + ")" : "ALL OK");
   process.exit(fails ? 1 : 0);
 })().catch((e) => { out("ERROR", e && e.stack || e); process.exit(1); });

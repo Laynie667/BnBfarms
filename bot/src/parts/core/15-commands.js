@@ -315,7 +315,8 @@
             if (!name || !t || !args[3]){ R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 12h, 1d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech"); break; }
             const wi = args.findIndex(a => /^when$/i.test(a));   // ?contract offer deep Bessie 1w when room=private time=20:00-06:00
             const err = offerContract(sender, name, t, (wi >= 0 ? args.slice(3, wi) : args.slice(3)).join(" "), wi >= 0 ? args.slice(wi + 1).join(" ") : "");
-            R(err || "📜 Offered to "+plainName(t)+"! It's on their BC+ Contracts page now. I'll tell you when they sign.");
+            const sent = !err && trackedContract(t, null, ["offered"]);
+            R(err || "📜 Offered to "+plainName(t)+"! It's "+(sent && sent.deed ? "in their Deed" : "on their BC+ Contracts page")+" now. I'll tell you when they sign.");
             break;
           }
           case "release": case "cancel": {
@@ -323,7 +324,16 @@
             const t = resolveTarget(args[1]);
             if (!t){ R("Release whose, sugar? ?contract release <who> [title]"); break; }
             const err = releaseContract(sender, t, args.slice(2).join(" ") || null);
-            R(err || "📜 Released! BC+ is puttin' "+plainName(t)+"'s rules back how they were.");
+            const gone = !err && trackedContract(t, null, ["releasing"]);
+            R(err || "📜 Released! "+(gone && gone.deed ? "Their Deed" : "BC+")+" is puttin' "+plainName(t)+"'s rules back how they were.");
+            break;
+          }
+          case "broke": case "broken": {
+            if (!boss){ R("Markin' a farm Deed broken is for herdmasters and proprietors, sugar."); break; }
+            const t = resolveTarget(args[1]), n = parseInt(args[2], 10);
+            if (!t || !(n > 0)){ R("Here's how, sugar: ?contract broke <who> <clause number>. Only a clause in the farm's own words can be marked: the rules notice their own breaks."); break; }
+            const err = markDeedBroken(sender, t, n);
+            R(err || "📜 Marked: clause "+n+" of "+plainName(t)+"'s farm Deed, broken. Its punishment comes if that's enough breaks.");
             break;
           }
           case "check": {
@@ -1397,15 +1407,21 @@
         saveLedger(); audit(sender,"APPROVE",t+" "+roles.join("+"));
         syncKeys(t, true);
         if (CFG.FRIEND_ON_REGISTER) addFriend(t, true);
-        // the contract they asked for, ready for staff to look over and send
-        let ready = "";
+        // the contract they asked for, ready for staff to look over and send (or sent by itself)
+        let ready = "", autoWords = "";
+        // (Laynie, Dec 25: "no time answers automatically get the lowest possible time", 12 hours)
+        if (wants && !wants.stay) wants.stay = BCPLUS.DURATIONS[0].key;
         if (wants && wants.depth && wants.stay && roles.includes(ROLE.LIVESTOCK)){
           const d = BCPLUS.durationFrom(wants.stay), dp = BCPLUS.depthFrom(wants.depth);
           contractsLedger();
+          // a whole application (their name, their kind, how long, how deep): it goes out by itself (10t-contract-watch.js autoContractTick)
+          const auto = CFG.AUTO_CONTRACT !== false && !!(wants.name && wants.species);
           L.contracts.push({ key: Date.now().toString(36), mn: t, by: sender, tpl: dp.key, title: "B&B Farm · "+dp.label, depth: dp.key,
-                             durationMin: d.min, policy: dp.key === "fun" ? "either" : "author", rules: [], status: "prepared", at: Date.now() });
+                             durationMin: d.min, policy: dp.key === "fun" ? "either" : "author", rules: [], status: "prepared", at: Date.now(), auto });
           saveLedger();
-          ready = "\n\n📜 They asked for "+dp.label+", "+d.label+". It's ready when you are: ?contract show "+dp.key+" "+t+" to look it over, then ?contract offer "+dp.key+" "+t+" "+d.key+" to send it.";
+          if (auto){ if (charFor(t)) (state.autoSeen = state.autoSeen || {})[t] = Date.now() - 60000; later(() => autoContractTick(), 2500); autoWords = dp.label+", "+d.label; }
+          ready = auto ? "\n\n📜 They asked for "+dp.label+", "+d.label+", and their application's whole, so I'm sendin' it "+(charFor(t) ? "now" : "the moment they're back on the farm")+". (?contract show "+dp.key+" "+t+" shows what's in it.)"
+                       : "\n\n📜 They asked for "+dp.label+", "+d.label+". It's ready when you are: ?contract show "+dp.key+" "+t+" to look it over, then ?contract offer "+dp.key+" "+t+" "+d.key+" to send it.";
         }
         R("✅ "+plainName(t)+" — "+roleString(t)+"\n🔑 "+keyString(t)+(r.species ? "\n🐾 "+r.species : "")+(r.gender ? " · "+r.gender : "")+ready+
           (r.contractBy ? "\n⏳ They have "+CFG.CONTRACT_GRACE_H+" hours to sign a farm contract, or they come off the books." : "")+
@@ -1422,7 +1438,7 @@ Keys:     `+keyString(t)+`
 Your keys are live right now, so go on and try the doors! ?doors shows what opens what, and ?record shows your file.
 
 🔔 I've put myself on your friend list. Beep me from anywhere on the property, even hogtied in the far corner. Beep 'safe' and everything stops.
-`+(r.contractBy ? "\n\n📜 One more thing: you've got "+CFG.CONTRACT_GRACE_H+" hours to sign a farm contract. Staff will offer you one on your BC+ Contracts page. Without one, you come back off the books." : "")+`
+`+(r.contractBy ? "\n\n📜 One more thing: you've got "+CFG.CONTRACT_GRACE_H+" hours to sign a farm contract. "+(autoWords ? "The one you asked for ("+autoWords+") is comin' to you"+(charFor(t) ? " now" : " the moment you're back on the farm")+": read it on your BC+ Contracts page (or in your Deed, if you run it), and sign only if you want it." : "Staff will offer you one on your BC+ Contracts page.")+" Without one, you come back off the books." : "")+`
 
 Welcome to B&B Farm, hon. 🌾`);
         break;

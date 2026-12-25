@@ -1,5 +1,5 @@
 // ?apply asks for real species, gender, length and depth (and asks again on a wrong answer);
-// ?approve sets them up and gets the contract they asked for ready.
+// ?approve sets them up and sends the contract they asked for (a whole application: Dec 25).
 const fs=require('fs');
 const store={}; const sent=[]; const handlers={};
 store.bnb_ledger_v1=JSON.stringify({v:4,people:{
@@ -44,10 +44,11 @@ const toSince=(mn,n)=>sent.slice(n).filter(s=>(s[0]==='AccountBeep'&&s[1].Member
   await B(221397,'approve 900 livestock');
   const r=L().people[900]||{};
   out('5 approve sets species, gender, triggers ->', r.species==='goat', r.gender==='femboy', r.triggers==='loud noises');
-  out('5 contract ready for staff ->', /contract offer deep 900 2w/.test(lastTo(221397)), (L().contracts||[]).some(x=>x.mn===900&&x.status==='prepared'));
-  await B(700,'contract offer deep 900 2w');
+  // (Dec 25, Laynie: a whole application, with name, species, length and depth, sends the contract by itself)
+  const told=beepsTo(221397).join(' | ');
+  out('5 a whole application: the contract goes out by itself ->', /sendin' it now/.test(told), /Sent Daisy the contract their application asked for/.test(told), /is comin' to you now/.test(beepsTo(900).join(' | ')));
   const mine=(L().contracts||[]).filter(x=>x.mn===900);
-  out('6 offering uses the prepared one ->', mine.length===1 && mine[0].status==='offered');
+  out('6 it was the prepared one, sent once ->', mine.length===1 && mine[0].status==='offered' && mine[0].auto===false);
   const offer=sent.filter(s=>s[1]&&s[1].Content==='BCP'&&s[1].Target===900).map(s=>s[1].Dictionary.payload)[0]||{};
   out('6 goat sounds in their contract ->', offer.rules&&offer.rules['pet.speech'].settings.animal==='Custom' && offer.rules['pet.speech'].settings.sounds.includes('maa'));
   await B(900,'gender futa'); out('7 ?gender futa ->', L().people[900].gender==='futa' && L().people[900].futa===true);

@@ -115,6 +115,9 @@
     if (!d) return "How long, hon? Say 12h, 1d, 1w, 2w, 1m or perm (twelve hours is the shortest).";
     if (!charFor(t)) return plainName(t)+" has to be here in the room for a contract offer, sugar. BC+ only takes 'em in person.";
     const c = buildContract(tpl, t, d.key, when);
+    // (Dec 25) somebody here with The Farmhand's Deed gets it as a Deed, once that's switched on (10b2-deed-contracts.js)
+    const asDeed = offerDeedContract(sender, tpl, tplName, t, d, c, when);
+    if (asDeed !== null) return asDeed;
     const problems = BCPLUS.checkContract(c);
     if (problems.length) return "That one wouldn't work in BC+, sugar, so I didn't send it:\n• "+problems.join("\n• ");
     const mine = L.contracts.filter(x => x.mn === t && (x.status === "signed" || x.status === "offered"));
@@ -139,6 +142,30 @@
     }
     return null;
   }
+  // a farm contract was signed (BC+ told me, or their Deed did: 10b2-deed-contracts.js): the record, the news, the outfit
+  function contractSignedFor(mn, x, title){
+    contractSignedNow(mn);   // ?signed follows it (10t-contract-watch.js)
+    if (!privateHolder(mn)) notifyStaff("📜 "+plainName(mn)+" signed the farm contract \""+title+"\".", true);
+    else if (x && x.by && x.by !== mn) tell(x.by, "📜 "+plainName(mn)+" signed your contract \""+title+"\". It's between the two of you: nobody else sees it.");
+    // the outfit that goes with it ("auto" picks theirs by species and gender), put on ONCE: the first contract they
+    // accept dresses them, and nothin' dresses them again by itself after, so whatever staff change on them stays
+    // changed. Somebody who brings their own outfit (?ownoutfit on) keeps the look they came in (Laynie, Oct 23).
+    // A contract I can't find on my books (signed from BC+ by hand, or a title that doesn't match) still dresses them
+    // "auto", and "dressed" is only written down once their Companion says the outfit is ON (outfitAnswer, 10c-outfits.js).
+    // No Companion here right then: the outfit is owed and goes on the moment their Companion checks in (Oct 26:
+    // "sometimes the outfit doesnt apply on contract signing").
+    const tpl = x && contractTemplate(x.tpl), dress = tpl ? (tpl.outfit === undefined ? "auto" : tpl.outfit) : "auto";
+    const slot = dress === "auto" ? outfitSlotFor(mn) : dress, r = rec(mn);
+    // (Nov 24, #66: their own clothes stay theirs, but they're bound like any stock, as deep as the contract: 10c-outfits.js contractBindNow)
+    if (slot && r && r.ownOutfit){
+      const level = (x && ["fun", "deep", "nhl"].includes(x.depth)) ? x.depth : x ? "deep" : "fun";
+      r.bindOwed = { slot, level, at: Date.now() }; saveLedger();
+      later(() => tell(mn, "👗 You brought your own outfit, sugar, so your clothes stay yours. The farm's tack goes on over them all the same: "+(level === "fun" ? "your collar and its bell, marked as stock" : level === "nhl" ? "every restraint stock of your kind wears, gag and all" : "collar, harness, cuffs and the rest of your kind's tack")+". Anythin' already in a spot stays put. (?ownoutfit off and the farm dresses you whole for your next contract.)"), 3000);
+      later(() => contractBindNow(mn), 3500);
+    }
+    else if (slot && r && !r.contractDressedAt){ r.outfitOwed = { slot, at: Date.now() }; saveLedger(); later(() => contractOutfitNow(mn), 3000); }
+    else if (!slot && r && !r.contractDressedAt && !r.ownOutfit) notifyStaff("👗 "+plainName(mn)+" signed a contract but I have no outfit for their kind ("+(r.species||"no species")+", "+genderOf(mn)+"). ?outfit offer "+plainName(mn)+" <slot> to dress 'em by hand.", false);
+  }
   // BC+ tells the author in plain words when somebody signs, declines, or is let go
   function onBCPAction(data){
     const d = Array.isArray(data.Dictionary) ? data.Dictionary.find(e => e && typeof e.Text === "string") : null;
@@ -148,27 +175,7 @@
     if ((m = text.match(/has signed your contract "(.+)"\./))){
       const x = trackedContract(mn, m[1], ["offered"]);
       if (x){ x.status = "signed"; x.signedAt = Date.now(); x.until = x.durationMin ? Date.now() + x.durationMin*60000 : null; saveLedger(); audit(mn, "CONTRACT_SIGNED", x.title); }
-      contractSignedNow(mn);   // ?signed follows it (10t-contract-watch.js)
-      if (!privateHolder(mn)) notifyStaff("📜 "+plainName(mn)+" signed the farm contract \""+m[1]+"\".", true);
-      else if (x && x.by && x.by !== mn) tell(x.by, "📜 "+plainName(mn)+" signed your contract \""+m[1]+"\". It's between the two of you: nobody else sees it.");
-      // the outfit that goes with it ("auto" picks theirs by species and gender), put on ONCE: the first contract they
-      // accept dresses them, and nothin' dresses them again by itself after, so whatever staff change on them stays
-      // changed. Somebody who brings their own outfit (?ownoutfit on) keeps the look they came in (Laynie, Oct 23).
-      // A contract I can't find on my books (signed from BC+ by hand, or a title that doesn't match) still dresses them
-      // "auto", and "dressed" is only written down once their Companion says the outfit is ON (outfitAnswer, 10c-outfits.js).
-      // No Companion here right then: the outfit is owed and goes on the moment their Companion checks in (Oct 26:
-      // "sometimes the outfit doesnt apply on contract signing").
-      const tpl = x && contractTemplate(x.tpl), dress = tpl ? (tpl.outfit === undefined ? "auto" : tpl.outfit) : "auto";
-      const slot = dress === "auto" ? outfitSlotFor(mn) : dress, r = rec(mn);
-      // (Nov 24, #66: their own clothes stay theirs, but they're bound like any stock, as deep as the contract: 10c-outfits.js contractBindNow)
-      if (slot && r && r.ownOutfit){
-        const level = (x && ["fun", "deep", "nhl"].includes(x.depth)) ? x.depth : x ? "deep" : "fun";
-        r.bindOwed = { slot, level, at: Date.now() }; saveLedger();
-        later(() => tell(mn, "👗 You brought your own outfit, sugar, so your clothes stay yours. The farm's tack goes on over them all the same: "+(level === "fun" ? "your collar and its bell, marked as stock" : level === "nhl" ? "every restraint stock of your kind wears, gag and all" : "collar, harness, cuffs and the rest of your kind's tack")+". Anythin' already in a spot stays put. (?ownoutfit off and the farm dresses you whole for your next contract.)"), 3000);
-        later(() => contractBindNow(mn), 3500);
-      }
-      else if (slot && r && !r.contractDressedAt){ r.outfitOwed = { slot, at: Date.now() }; saveLedger(); later(() => contractOutfitNow(mn), 3000); }
-      else if (!slot && r && !r.contractDressedAt && !r.ownOutfit) notifyStaff("👗 "+plainName(mn)+" signed a contract but I have no outfit for their kind ("+(r.species||"no species")+", "+genderOf(mn)+"). ?outfit offer "+plainName(mn)+" <slot> to dress 'em by hand.", false);
+      contractSignedFor(mn, x, m[1]);
       later(() => enqueue(BCPLUS.queryMsg(mn)), 2000);   // fetch BC+'s id for it, so we can release it later
       return true;
     }
@@ -204,6 +211,7 @@
   function releaseContract(sender, t, title){
     const x = trackedContract(t, title || null, ["signed", "releasing"]);
     if (!x) return plainName(t)+" doesn't hold "+(title ? "a farm contract called \""+title+"\"" : "any farm contract")+" that I know of, hon. ?contract check "+plainName(t)+" asks their BC+.";
+    if (x.deed) return releaseDeedContract(sender, t, x);
     if (!charFor(t)) return plainName(t)+" has to be here in the room, sugar. BC+ only listens in person.";
     if (!x.bcpId){ enqueue(BCPLUS.queryMsg(t)); return "I'm askin' their BC+ for that contract's number first. Try again in a few seconds, sugar."; }
     enqueue(BCPLUS.releaseMsg(t, x.bcpId));
@@ -215,10 +223,11 @@
     contractsLedger();
     const mine = L.contracts.filter(x => x.mn === mn && ["prepared","offered","signed","releasing"].includes(x.status));
     const how = { prepared: "ready for staff to offer you", offered: "waitin' on you: read it on your BC+ Contracts page, and sign only if you want it",
+                  offeredDeed: "waitin' on you: read it in your Deed (/deed deeds), and sign only if you want it",
                   signed: "signed", releasing: "bein' released" };
     if (!mine.length) return "📜 You haven't got a farm contract yet, sugar. A herdmaster or the proprietors offer one in person, and it turns up on your BC+ Contracts page "+
       "for you to read and sign. Nothin' in it applies till you do. Just ask one of 'em if you'd like one.";
-    return "📜 YOUR FARM CONTRACTS\n"+mine.map(x => "  • \""+x.title+"\" · "+how[x.status]+
+    return "📜 YOUR FARM CONTRACTS\n"+mine.map(x => "  • \""+x.title+"\" · "+how[x.status === "offered" && x.deed ? "offeredDeed" : x.status]+(x.deed ? " (a Deed)" : "")+
       (x.status === "signed" && x.until ? " · "+Math.max(0, Math.round((x.until - Date.now())/3600000))+" h left" : "")).join("\n")+
       "\n\nStaff can let you out of one any time; just ask.";
   }

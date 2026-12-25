@@ -6,6 +6,8 @@
      • Everybody approved from now on (stock and guests, not staff) has CFG.CONTRACT_GRACE_H (48) hours to sign a
        farm contract. Reminders at 24 and 4 hours left, to them and to staff. If none is signed in time they're
        taken off the books and off the room whitelist, like ?unregister. People approved before this aren't touched.
+     • (Dec 25) Approved as stock with a whole application (name, species, length, depth), the contract they asked for
+       goes out by itself: autoContractTick.
   */
   function hasSignedContract(mn){ contractsLedger(); return L.contracts.some(x => x.mn === mn && x.status === "signed" && (!x.until || x.until > Date.now())); }
   // a farm contract was signed: the record says so, and the clock stops
@@ -30,6 +32,8 @@
       if (x.status === "signed" && x.until && x.until <= now){ x.status = "ended"; x.endedAt = now; saveLedger(); contractEndedNow(x.mn); }
     }
     try { renewTick(); } catch(e){ warn("renew:", e); }   // a day left: another? (10y9t-renewals.js)
+    try { deedContractTick(); } catch(e){ warn("deed contracts:", e); }
+    try { autoContractTick(); } catch(e){ warn("auto contract:", e); }   // the farm's Deeds: copies, a missin' Deed, pleas (10b2-deed-contracts.js)
     // new approvals that haven't signed
     for (const [k, r] of Object.entries(L.people)){
       if (!r.contractBy) continue;
@@ -45,6 +49,26 @@
         }
       }
       if (left <= 0) unbookUnsigned(mn);
+    }
+  }
+  // THE CONTRACT THEIR APPLICATION ASKED FOR, SENT BY ITSELF (Laynie, Dec 25: "when a application is properly filled out,
+  // with preferred name, species, time, and depth ~ the bot auto sends the contract"). Once they're approved as stock it
+  // goes out right away if they're here, or once they've been back on the farm twenty seconds (time for their Deed to
+  // say hello, so it can go as a Deed). Staff still approve who joins. Anything that stops it, staff are told once.
+  function autoContractTick(){
+    const now = Date.now(), seen = state.autoSeen || (state.autoSeen = {});
+    for (const k of Object.keys(seen)) if (!charFor(+k)) delete seen[k];
+    contractsLedger();
+    for (const x of L.contracts){
+      if (x.status !== "prepared" || !x.auto || !charFor(x.mn)) continue;
+      if (!seen[x.mn]){ seen[x.mn] = now; later(() => autoContractTick(), 21000); continue; }
+      if (now - seen[x.mn] < 20000) continue;
+      x.auto = false;   // (once: a second go is staff's, with ?contract offer)
+      const d = BCPLUS.DURATIONS.find(y => y.min === x.durationMin);
+      const err = d ? offerContract(x.by || CFG.BOT_MEMBER, x.tpl, x.mn, d.key) : "I don't know how long it was for.";
+      saveLedger();
+      if (err) notifyStaff("📜 I couldn't send "+plainName(x.mn)+" the contract their application asked for ("+x.title+"): "+err, true);
+      else { audit(CFG.BOT_MEMBER, "CONTRACT_AUTO", x.mn+" "+x.title); if (x.by && x.by !== CFG.BOT_MEMBER && x.by !== x.mn) tell(x.by, "📜 Sent "+plainName(x.mn)+" the contract their application asked for ("+x.title+")."); }
     }
   }
   // off the books for never signing (same as ?unregister, by the bot)

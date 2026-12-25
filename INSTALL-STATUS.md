@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.129.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.130.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.25.0** |
@@ -25,6 +25,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.130.0 + Deed 0.14.0: Farm contracts as Deeds (proprietors switch it on with ?deedcontracts; off by default): the farm writes them, keeps a copy, hears when they're signed or over. Pleas to the farm (?plea or the Deed's button; the reason goes to the proprietors only; ?plea yes|no). Notice when somebody bound by a Deed is here without it. A whole application (name, species, depth) sends its contract by itself once approved; no length answered = 12 hours. Deed: game-setting rules in Deeds, 20 clauses, longer note, farm Deeds' freedom counted from the proprietors, the plea box, doubled scroll in notes fixed**
 - **Deed 0.13.0: Deeds: contracts in the Deed. Clauses (rules set how the writer wants, or written words) each with its own punishment; server-clock length up to 30 days or till released; who may end early; optional hardcore; offered, read in full, signed or turned down; locked while they hold; both sides keep a copy, a wiped Deed gets it back (account seal), a full wipe is shown to the writer; ask to be let out; safeword ends it outside hardcore; freedom after 30 days without the writer**
 - **Bot 0.129.0 + Dispensary 0.37.0 + Deed 0.12.0: Quotas in the Deed's Rule book: the farm's milk and sex drone quotas set from the Deed (raise from anybody; below the farm's own only from someone else, below staff's only staff or owner), short at the farm is a break; the Deed's own quotas (orgasms at least/at most, being used, say a line, kneeling, time in gear, time on the farm, loads taken via the Dispensary)**
 - **Bot 0.128.0 + Dispensary 0.36.0 + Deed 0.11.0: Loads take any amount in any unit; addictive loads (thoughts of the sire, maker's own lines, wears off, switch in the Dispensary); a proprietor's kryptonite as a Deed punishment; private contracts for listed players (only they and each maker read them)**

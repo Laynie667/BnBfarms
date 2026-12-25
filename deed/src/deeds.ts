@@ -27,11 +27,11 @@ import { now } from "./clock";
 import { add } from "./ledger";
 import { note, oneLine } from "./text";
 import { sendTo, beep, type Msg } from "./wire";
-import { runsDeed } from "./peers";
+import { runsDeed, sweepPeers, hereSince } from "./peers";
 import { rankOf } from "./ladder";
 import { may } from "./perms";
-import { hardOn, keyholders, isKey, lock, addKey } from "./ring";
-import { defOf, limitOf, whenDealLive, heldByDeal, cleanSettings, DEAL_ID } from "./rules/engine";
+import { hardOn, keyholders, isKey, lock, addKey, unlock, wards } from "./ring";
+import { defOf, limitOf, whenDealLive, heldByDeal, cleanSettings, DEAL_ID, memo, remember } from "./rules/engine";
 import { putPun, dropDealPuns, onClauseBroken, summary as punSummary, punOf, type PunMake, PUN_WHY, type PunWhy } from "./rules/punish";
 import { cleanPunCfg, freshCond, type RuleState } from "./rules/types";
 import { onlyTheirs } from "./private";
@@ -47,7 +47,7 @@ export interface Deal {
   st: DealSt; at: number; signedAt: number; until: number; endedAt: number; how: string; seen: number; told: boolean;
   pmap: string[]; was: Record<string, unknown>;
 }
-export const MAX_CLAUSES = 12, MAX_PUNS = 6, MAX_LIVE = 10, MAX_OFFERS = 5, MAX_MINS = 30 * 1440, FREE_DAYS = 30;
+export const MAX_CLAUSES = 20, MAX_PUNS = 6, MAX_LIVE = 10, MAX_OFFERS = 5, MAX_MINS = 30 * 1440, FREE_DAYS = 30;
 const DAY = 86400000, SEAL = "FarmhandDeedSeal";
 
 // ── checkin' one ──
@@ -74,7 +74,7 @@ function cleanClause(raw: unknown, nPuns: number): Clause | null {
   const pc = cleanPunCfg({ ids: [], n: x.n, win: x.win, again: x.again });
   const pi = Array.isArray(x.pi) ? [...new Set(x.pi.filter((i): i is number => Number.isInteger(i) && i >= 0 && i < nPuns))].slice(0, MAX_PUNS) : [];
   const c: Clause = { k: x.k === "rule" ? "rule" : "text", rule: "", set: {}, text: "", pi, n: pc.n, win: pc.win, again: pc.again };
-  if (c.k === "rule") { const r = str(x.rule, 40); if (!defOf(r) || r.indexOf("settings.") === 0) return null; c.rule = r; c.set = cleanSettings(r, x.set); }
+  if (c.k === "rule") { const r = str(x.rule, 40); if (!defOf(r)) return null; c.rule = r; c.set = cleanSettings(r, x.set); }
   else { c.text = str(x.text, 300); if (!c.text) return null; }
   return c;
 }
@@ -89,7 +89,7 @@ export function cleanDeal(id: string, raw: unknown): Deal | null {
   if (new Set(rules).size !== rules.length) return null;   // (one clause a rule)
   const T = 4e12;
   return {
-    id, title: str(x.title, 60) || "A Deed", note: str(x.note, 300), writer: isMember(x.writer) ? x.writer : 0, signer: isMember(x.signer) ? x.signer : 0,
+    id, title: str(x.title, 60) || "A Deed", note: str(x.note, 1000), writer: isMember(x.writer) ? x.writer : 0, signer: isMember(x.signer) ? x.signer : 0,
     clauses, puns, mins: int(x.mins, 0, MAX_MINS, 1440), end: isEnd(x.end) ? x.end : "writer", hard: x.hard === true,
     st: isSt(x.st) ? x.st : "draft", at: int(x.at, 0, T, 0), signedAt: int(x.signedAt, 0, T, 0), until: int(x.until, 0, T, 0), endedAt: int(x.endedAt, 0, T, 0),
     how: str(x.how, 20), seen: int(x.seen, 0, T, 0), told: x.told !== false,
@@ -276,7 +276,7 @@ export function sign(id: string): string {
   c.st = "signed"; c.signedAt = now(); c.until = c.mins ? c.signedAt + c.mins * 60000 : 0; c.seen = now(); c.told = true;
   sealOn(c);
   add(c.writer, "deed", "signed the Deed \u201c" + c.title + "\u201d written by " + nameOf(c.writer) + " (" + lengthWords(c) + ")", true);
-  note("📜 You signed \u201c" + c.title + "\u201d. It holds " + (c.until ? "for " + mins(c.mins) : "till it's released") + ".");
+  note("You signed \u201c" + c.title + "\u201d. It holds " + (c.until ? "for " + mins(c.mins) : "till it's released") + ".");
   sendTo(c.writer, "deedAnswer", { id: c.id, ok: true, signedAt: c.signedAt, until: c.until });
   save(true); changed();
   return "";
@@ -293,7 +293,7 @@ export function decline(id: string): boolean {
 
 // ── endin' ──
 export const HOW_WORDS: Record<string, string> = { time: "its time ran out", writer: "the writer let you go", signer: "you ended it", keys: "a keyholder ended it", farm: "the farm ended it",
-  safeword: "your safeword ended it", freedom: "you took your freedom", gone: "it was wiped" };
+  safeword: "your safeword ended it", freedom: "you took your freedom", gone: "it was wiped", plea: "the farm freed you, at your askin'" };
 export function mayEnd(c: Deal, by: number): boolean {
   if (!live(c)) return false;
   if (by === c.writer) return true;
@@ -320,7 +320,7 @@ export function endDeal(id: string, how: string, by: number): boolean {
   sealOff(c.id);
   c.told = how === "writer" ? true : !!(here(c.writer) && sendTo(c.writer, "deedEnded", { id: c.id, how }));
   add(by || me(), "deed", "\u201c" + c.title + "\u201d (" + nameOf(c.writer) + "'s) ended: " + (HOW_WORDS[how] || how) + (by && by !== me() && by !== c.writer ? " (" + nameOf(by) + ")" : ""), true);
-  note("📜 \u201c" + c.title + "\u201d is over: " + (HOW_WORDS[how] || how) + ".");
+  note("\u201c" + c.title + "\u201d is over: " + (HOW_WORDS[how] || how) + ".");
   save(true); changed();
   return true;
 }
@@ -333,6 +333,52 @@ export function endIt(id: string): string {
     sendTo(w.signer, "deedEnd", { id }); return "";
   }
   return "There's no such Deed.";
+}
+// ── a login without the add-on (Laynie, Dec 24: "tell the writer and keyholders only") ──
+// somebody bound by a Deed you wrote, or whose key you hold, three minutes in your room with no Deed answerin'
+const missed: Record<number, number> = {};
+const wardHard = (mn: number): boolean => { const w = wards()[mn]; return !!w && (w.until > Date.now() || w.due > Date.now()); };
+function missing(): void {
+  sweepPeers();
+  const t = Date.now();   // (the same clock hereSince keeps)
+  const watch = new Set<number>();
+  for (const c of dealsWrote()) if (c.st === "signed" && (!c.until || t < c.until)) watch.add(c.signer);
+  for (const k of Object.keys(wards())) if (wardHard(+k)) watch.add(+k);
+  for (const mn of watch) {
+    const s = hereSince(mn);
+    if (!s || runsDeed(mn) || t - s < 3 * 60000 || Date.now() - (missed[mn] || 0) < 6 * 3600000) continue;
+    missed[mn] = Date.now();
+    const bound = dealsWrote().filter((c) => c.signer === mn && c.st === "signed").map((c) => "\u201c" + c.title + "\u201d");
+    add(mn, "deed", nameOf(mn) + " was here without the Deed runnin'" + (bound.length ? " (bound by " + bound.join(", ") + ")" : " (in hardcore, with your key)"), true);
+    note("" + who(mn) + " is here without the Deed runnin'" + (bound.length ? ", and your Deed " + bound.join(", ") + " binds them." : ", and you hold a key to their hardcore."));
+  }
+}
+// ── pleas to the farm: anybody can ask the farm to free them, from a Deed or hardcore; only the proprietors read why ──
+export function plea(id: string, why: string): string {
+  const hard = id === "hard", c = hard ? undefined : mine()[id];
+  if (!hard && !live(c)) return "There's no such Deed holdin' you.";
+  if (hard && !hardOn()) return "You're not in hardcore.";
+  const w = oneLine(why, 600);
+  if (w.length < 3) return "Tell the farm why: only the proprietors read it.";
+  if (Date.now() - (Number(memo("plea." + id)) || 0) < 10 * 60000) return "You asked a little while ago: they've got it.";
+  remember("plea." + id, Date.now());
+  const title = c ? c.title : "";
+  const ok = here(BOT) ? sendTo(BOT, "deedPlea", { id: hard ? "" : id, hard, title, why: w })
+    : beep(BOT, "?plea " + (hard ? "hardcore" : id) + " " + w);
+  add(me(), "ask", "asked the farm to free you from " + (hard ? "hardcore" : "\u201c" + title + "\u201d"), true);
+  return ok ? "" : "The farm couldn't be reached just now. Try again in a little while.";
+}
+export const pleaded = (id: string): boolean => Date.now() - (Number(memo("plea." + id)) || 0) < 30 * DAY;
+function onFree(m: Msg): void {
+  if (m.hard === true) {
+    if (!pleaded("hard") || !hardOn()) return;
+    unlock(BOT, "the farm freed you, at your askin'");
+  } else {
+    const id = typeof m.id === "string" ? m.id : "", c = mine()[id];
+    if (!c || !live(c) || !pleaded(id)) return;
+    endDeal(id, "plea", BOT);
+  }
+  remember("plea." + (m.hard === true ? "hard" : String(m.id)), undefined);
 }
 export function freedomDue(c: Deal): boolean { return live(c) && !c.until && now() - (c.seen || c.signedAt) > FREE_DAYS * DAY; }
 export function takeFreedom(id: string): boolean { const c = mine()[id]; if (!c || !freedomDue(c)) return false; return endDeal(id, "freedom", me()); }
@@ -371,7 +417,7 @@ function broke(c: Deal, n: number, by: number): void {
   (S.breaks[key] = S.breaks[key] || []).push(now());
   if (S.breaks[key].length > 50) S.breaks[key].splice(0, S.breaks[key].length - 50);
   add(by, "broke", nameOf(by) + " marked \u201c" + k.text + "\u201d broken (the Deed \u201c" + c.title + "\u201d)", true);
-  note("📜 " + who(by) + " says you broke \u201c" + k.text + "\u201d (your Deed \u201c" + c.title + "\u201d).");
+  note("" + who(by) + " says you broke \u201c" + k.text + "\u201d (your Deed \u201c" + c.title + "\u201d).");
   onClauseBroken(key, { ids: k.pi.map((i) => c.pmap[i]).filter(Boolean), n: k.n, win: k.win, again: k.again }, k.text, c.writer);
   save(); changed();
 }
@@ -385,8 +431,10 @@ export function dealTick(): void {
   for (const c of dealsMine()) {
     if (c.st !== "signed") { if (c.st === "ended" && !c.told && here(c.writer) && sendTo(c.writer, "deedEnded", { id: c.id, how: c.how })) { c.told = true; save(); } continue; }
     if (c.until && t >= c.until) { endDeal(c.id, "time", 0); continue; }
-    if (here(c.writer) && t - c.seen > 60000) { c.seen = t; save(); }
+    // (the farm's Deeds count the proprietors: 30 days without one in your room, and you're offered your freedom)
+    if ((c.writer === BOT ? PROPRIETORS.some(here) : here(c.writer)) && t - c.seen > 60000) { c.seen = t; save(); }
   }
+  missing();
   for (const c of dealsWrote()) {
     if (c.st !== "signed") continue;
     if (c.until && t >= c.until) { c.st = "ended"; c.how = "time"; c.endedAt = c.until; save(); changed(); continue; }
@@ -404,11 +452,12 @@ function viewFor(mn: number): Deal[] {
 }
 export function onDealMsg(m: Msg): boolean {
   const from = m.from;
-  if (!/^deed(Offer|Answer|Keep|End|Ended|Gone|Broke|OutAsk|DealsAsk|Deals)$/.test(m.type)) return false;
+  if (!/^deed(Offer|Answer|Keep|End|Ended|Gone|Broke|OutAsk|DealsAsk|Deals|Free)$/.test(m.type)) return false;
   if (!isMember(from) || from === me()) return true;
   if (rankOf(from) === "blocked") return true;
   const id = typeof m.id === "string" && DEAL_ID.test(m.id) ? m.id : "";
   switch (m.type) {
+    case "deedFree": if (from === BOT) onFree(m); return true;
     case "deedOffer": {
       const raw = m.c && typeof m.c === "object" ? (m.c as Record<string, unknown>) : null;
       if (!raw || typeof raw.id !== "string" || dealOf(raw.id)) return true;
@@ -416,7 +465,7 @@ export function onDealMsg(m: Msg): boolean {
       if (!c || c.writer !== from || c.signer !== me() || !c.clauses.length) return true;
       if (dealsMine().filter((x) => x.st === "offered").length >= MAX_OFFERS) return true;
       mine()[c.id] = c; save(); changed();
-      note("📜 " + who(from) + " offers you a Deed: \u201c" + c.title + "\u201d. /deed deeds to read it in full, and sign it or turn it down.");
+      note("" + who(from) + " offers you a Deed: \u201c" + c.title + "\u201d. /deed deeds to read it in full, and sign it or turn it down.");
       return true;
     }
     case "deedAnswer": {
@@ -426,11 +475,11 @@ export function onDealMsg(m: Msg): boolean {
         const t = now(), at = typeof m.signedAt === "number" && Math.abs(m.signedAt - t) < 3600000 ? m.signedAt : t;
         c.st = "signed"; c.signedAt = at; c.until = c.mins ? at + c.mins * 60000 : 0;
         add(from, "deed", nameOf(from) + " signed your Deed \u201c" + c.title + "\u201d (" + lengthWords(c) + ")", true);
-        note("📜 " + who(from) + " signed your Deed \u201c" + c.title + "\u201d.");
+        note("" + who(from) + " signed your Deed \u201c" + c.title + "\u201d.");
       } else {
         c.st = "declined"; c.endedAt = now();
         add(from, "deed", nameOf(from) + " turned down your Deed \u201c" + c.title + "\u201d", true);
-        note("📜 " + who(from) + " turned down your Deed \u201c" + c.title + "\u201d.");
+        note("" + who(from) + " turned down your Deed \u201c" + c.title + "\u201d.");
       }
       save(); changed();
       return true;
@@ -452,7 +501,7 @@ export function onDealMsg(m: Msg): boolean {
       if (makePuns(c).ok) {
         apply(c, false); c.seen = now(); c.told = true; mine()[c.id] = c;
         add(from, "deed", "the Deed \u201c" + c.title + "\u201d came back from " + nameOf(from) + "'s copy, with its time served", true);
-        note("📜 Your Deed \u201c" + c.title + "\u201d with " + who(from) + " is back: a wiped Deed doesn't end one. " + left(c) + ".");
+        note("Your Deed \u201c" + c.title + "\u201d with " + who(from) + " is back: a wiped Deed doesn't end one. " + left(c) + ".");
         save(true); changed();
       }
       return true;
@@ -468,7 +517,7 @@ export function onDealMsg(m: Msg): boolean {
       if (!c || c.signer !== from || (c.st !== "signed" && c.st !== "offered")) return true;
       c.st = "ended"; c.endedAt = now(); c.how = m.type === "deedGone" ? "gone" : typeof m.how === "string" ? str(m.how, 20) : "";
       add(from, "deed", "your Deed \u201c" + c.title + "\u201d with " + nameOf(from) + " ended: " + (HOW_WORDS[c.how] || c.how).replace(/^you /, "they ").replace(/^your /, "their "), true);
-      note("📜 Your Deed \u201c" + c.title + "\u201d with " + who(from) + " is over: " + (HOW_WORDS[c.how] || c.how).replace(/^you /, "they ").replace(/^your /, "their ") + ".");
+      note("Your Deed \u201c" + c.title + "\u201d with " + who(from) + " is over: " + (HOW_WORDS[c.how] || c.how).replace(/^you /, "they ").replace(/^your /, "their ") + ".");
       save(); changed();
       return true;
     }
@@ -480,8 +529,8 @@ export function onDealMsg(m: Msg): boolean {
     }
     case "deedOutAsk": {
       const c = wrote()[id];
-      if (c && c.signer === from && c.st === "signed") { note("📜 " + who(from) + " asks to be let out of your Deed \u201c" + c.title + "\u201d. /deed deeds to let them go."); add(from, "ask", nameOf(from) + " asked to be let out of \u201c" + c.title + "\u201d", true); }
-      else if (!c) note("📜 " + who(from) + " asks to be let out of their Deed \u201c" + str(m.title, 60) + "\u201d. If you hold a key and it lets keyholders end it, their Deeds are on their page (/deed, then their name).");
+      if (c && c.signer === from && c.st === "signed") { note("" + who(from) + " asks to be let out of your Deed \u201c" + c.title + "\u201d. /deed deeds to let them go."); add(from, "ask", nameOf(from) + " asked to be let out of \u201c" + c.title + "\u201d", true); }
+      else if (!c) note("" + who(from) + " asks to be let out of their Deed \u201c" + str(m.title, 60) + "\u201d. If you hold a key and it lets keyholders end it, their Deeds are on their page (/deed, then their name).");
       return true;
     }
     case "deedDealsAsk": {

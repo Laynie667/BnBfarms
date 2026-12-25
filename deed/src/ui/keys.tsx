@@ -3,6 +3,7 @@
    number), hardcore (on with a plain warning, only with a keyholder), and the keys you hold for other people (check
    in, let them out, set their end date, end it, read their Ledger).
 */
+import { Plea } from "./deeds";
 import { useState } from "preact/hooks";
 import { me, nameOf, here } from "../game";
 import { st } from "../store";
@@ -70,6 +71,7 @@ function Hardcore() {
           "No end date: it lets go " + inDays(dueAt()) + " unless a keyholder checks in first. Bein' in a room with one counts."}</p>
         <p class="muted">Last check-in: {ago(H.checkAt)}. Your own settings stay as they are; your keyholders can change them, let you out, or end it. The game's safeword always frees your body; here it asks your keyholders.</p>
         <button class="btn" onClick={() => { const n = askOut(); setSay(n ? "Asked." : ""); draw(); }}>Ask to be let out</button>
+        <Plea id="hard" />
         {say && <div class="say">{say}</div>}
       </div>
     );

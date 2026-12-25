@@ -131,6 +131,7 @@
         (state.topUp = state.topUp || new Set()).add(mn);   // back on the farm: their farm outfit's checked when their Companion says hello (10c-outfits.js)
         if (state.noMove) state.noMove.delete(mn);   // back in the room: their game gets a fresh ask (05-map.js)
         welcomeBack(mn);   // back after hours away: what they missed (10p-lookout.js)
+        later(() => { try { autoContractTick(); } catch(e){ warn("auto contract:", e); } }, 1000);   // the contract their application asked for, if it's waitin' (10t-contract-watch.js)
         later(()=>deliverMail(mn), 8000);   // anything kept for them while they were away
         addonsEmit("join", mn);
         try { trainMannersJoin(mn); } catch(e){ warn("manners:", e); }   // an owner or a proprietor in: trained pets greet them (11g-train-correct.js)

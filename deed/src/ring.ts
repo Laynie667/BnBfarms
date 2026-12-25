@@ -16,6 +16,7 @@
 */
 import { me, myName, nameOf, here, isMember, type Mod } from "./game";
 import { PROPRIETORS, CHECK_DAYS, MAX_DAYS, DAY, ASK_GAP } from "./config";
+import { privateMe } from "./private";
 import { st, save, changed, type Ward } from "./store";
 import { now, serverKnown } from "./clock";
 import { add } from "./ledger";
@@ -30,7 +31,7 @@ export const hardOn = (): boolean => st().hard.on;
 export function keyholders(): number[] {
   const out: number[] = [], o = ownerOf();
   if (o) out.push(o);
-  if (st().stock) for (const p of PROPRIETORS) if (p !== me() && !out.includes(p)) out.push(p);
+  if (st().stock && !privateMe()) for (const p of PROPRIETORS) if (p !== me() && !out.includes(p)) out.push(p);   // (not on a private Deed: private.ts)
   for (const k of st().keys) if (k !== me() && !out.includes(k)) out.push(k);
   return out;
 }

@@ -37,6 +37,7 @@ import { initNeedle } from "./needle.js";
 import { initFarm, hello, tellNipLoad } from "./farm.js";
 import { initLscg, takeByName } from "./lscg.js";
 import { deedDose } from "./deeddose.js";
+import { hookTick, hookedOn, hookOn } from "./hooked.js";
 import { initSafeword, safeword } from "./safeword.js";
 import { initHardcore, tickHard, hardOn, dueAt, onHardChange, lock, keyholders, deed, deedPart, setDosePart } from "./hardcore.js";
 import { initSpeech, dosedSpeech } from "./speech.js";
@@ -272,7 +273,7 @@ function start() {
   commands();
   try { initClientPage(); } catch (e) { console.warn("[Dispensary] client page:", e); }   // the BC Client's Farm page (clientpage.js, Dec 20)
   tick();
-  setInterval(() => { try { tick(); laterTick(); wornTick(); paraTick(); nipsTrainTick(); hornyTick(); hornyParaTick(); kitTick(); holesTick(); seedTick(); breedTick(); carryTick(Date.now(), CARRY_DEPS); wombInk(); nipsTell(false); tickHard(); screenTick(); hazeTick(); iconsTell(false); if (pageOpen()) redrawPage(); } catch (e) { console.warn("[Dispensary] clock:", e); } }, 5000);
+  setInterval(() => { try { tick(); laterTick(); wornTick(); paraTick(); nipsTrainTick(); hornyTick(); hornyParaTick(); kitTick(); holesTick(); seedTick(); breedTick(); carryTick(Date.now(), CARRY_DEPS); wombInk(); nipsTell(false); tickHard(); screenTick(); hazeTick(); iconsTell(false); hookTick(); if (pageOpen()) redrawPage(); } catch (e) { console.warn("[Dispensary] clock:", e); } }, 5000);
   setTimeout(() => hello(true), 3000);
 }
 // after login: your account's settings are there to read
@@ -293,7 +294,7 @@ if (W.__FARMHAND_TEST__) W.__disp = { st: () => st(), dosesIn: (t) => dosesIn(t)
     gloss: (t) => GLOSS_WORDS.test(plainWords(t)), later: (t) => isLater(plainWords(t)), horny: (t) => hornyOf(plainWords(t)), room: (t) => { const k = capKinds(plainWords(t)); return k.perm || k.tonic || k.trainer; }, para: (t) => Object.keys(KINDS).filter((k) => KINDS[k].words.test(plainWords(t))) }, give: (...a) => give(...a), tick: () => { tick(); laterTick(); tickHard(); }, setClock: (m) => setClock(m), active, leftMs, allowed: (mn) => allowed(mn), started: () => started,
   lock: (d) => lock(d), hardOn: () => hardOn(), keyholders: () => keyholders(), dueAt: () => dueAt(),
   speech: (t) => dosedSpeech(t), screen: () => screenTick(),
-  end: (id) => end(id, "quiet"), moment: (id) => moment(id), craving: () => craving(), craveNow: () => { craveSoon(); laterTick(); },
+  end: (id) => end(id, "quiet"), moment: (id) => moment(id), hookTick: () => hookTick(), hookedOn: () => hookedOn(), hookOn: (s, o) => hookOn(s, o), craving: () => craving(), craveNow: () => { craveSoon(); laterTick(); },
   worn: () => wornGear(), wornTick: () => wornTick(), wornReset: () => wornReset(), trigger: (k, f) => trigger(k, f), para: () => paraMine(), paraTick: () => paraTick(), latch: (k, o) => latch(k, o), climax: () => paraClimax(), haze: () => hazeTick(), icons: (mn) => iconsFor(mn), iconsTell: (f) => iconsTell(f),
   kit: () => kitNow(), kitTick: (now) => kitTick(now), kitSave: (n) => kitSave(n), kitLookup: (k) => kitLookup(k), kitEnd: () => kitEnd(false), kitCmd: (r) => kitCommand(r),
   holes: () => holesNow(), holesTick: (now) => holesTick(now), holesUsed: (...a) => holesUsed(...a), holesClimax: (f) => holesClimaxOf(f), holesBalm: (w, x) => holesBalm(w, x), holesSet: (h, n) => holesSet(h, n),

@@ -32,6 +32,7 @@ import { allowed } from "./ladder.js";
 import { lscgPresent } from "./lscg.js";
 import { choicesOf, LOAD } from "./deeddose.js";
 import { lastSafeword } from "./safeword.js";
+import { unhook } from "./hooked.js";
 
 const W = window, DAY = 86400000;
 export const CHECK_DAYS = 30;
@@ -221,7 +222,7 @@ export const deedPart = Object.freeze({
     return { ok: !!(r && r.ok), id: (r && r.id) || "", why: (r && r.why) || "" };
   },
   safeAt: () => lastSafeword(),
-  endDoses: (ids) => { let n = 0; for (const id of Array.isArray(ids) ? ids : []) if (BOOK[id] && active(id) && end(String(id), "safeword")) n++; if (n) onChange(); return n; },
+  endDoses: (ids) => { let n = 0; for (const id of Array.isArray(ids) ? ids : []) if (BOOK[id] && active(id) && end(String(id), "safeword")) n++; if ((ids || []).includes("seed")) n += unhook(true); if (n) onChange(); return n; },
 });
 // set by index.js (lscg.js's takeByName: LSCG's own drug when LSCG's loaded, the list checked)
 let dosePart = () => ({ ok: false, why: "none" });

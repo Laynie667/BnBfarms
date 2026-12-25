@@ -301,7 +301,7 @@ function page(o) {
   ok(bk.find((x) => x.id === "seed").load.holes.some((h) => h.v === "butt"), "the Seed dose offers where and how much");
   const ld = DD.makePun(OWNER, { kind: "dose", name: "Bred", doses: [{ id: "seed", p: "butt=1000,ovi=1" }, { id: "seed", p: "vulva=99999" }] });
   const ldd = DD.punDefs().find((x) => x.id === ld.id);
-  ok(!ld.why && ldd.doses.length === 1 && ldd.doses[0].p === "butt=1000,ovi=1" && /a litre in the ass, an ovipositor's/.test(ldd.doses[0].pl), "a litre in the ass, an ovipositor's (and the same dose twice is one)");
+  ok(!ld.why && ldd.doses.length === 1 && ldd.doses[0].p === "butt=1000,ovi=1" && /1000 mL in the ass, an ovipositor's/.test(ldd.doses[0].pl), "a litre in the ass, an ovipositor's (and the same dose twice is one)");
   const pend0 = XD.st().seed ? XD.st().seed.pend.length : 0;
   ok(DD.givePun(OWNER, ld.id) === null, "given");
   const pd = XD.st().seed && XD.st().seed.pend.slice(pend0);
@@ -310,6 +310,36 @@ function page(o) {
   ok(!bz.why && bzd.doses[0].p === undefined, "a where it doesn't offer is dropped");
   const pend1 = XD.st().seed.pend.length;
   ok(DD.givePun(OWNER, bz.id) === null && XD.st().seed.pend.length === pend1 + 1, "...and the load still goes in, where a load goes");
+  // any amount, in the measure the maker picks (Dec 25), and addictive, with the maker's lines
+  const gz = DD.makePun(OWNER, { kind: "dose", name: "Gallon", doses: [{ id: "seed", p: "butt=5678", lu: "gal", hook: ["I can still taste it.", "", "Mistress made me need this."] }] });
+  const gzd = DD.punDefs().find((x) => x.id === gz.id);
+  ok(!gz.why && gzd.doses[0].p === "butt=5678" && /^1\.5 gallons in the ass$/.test(gzd.doses[0].pl) && gzd.doses[0].hook.length === 2, "a gallon and a half in the ass, addictive, with two lines of theirs: " + gzd.doses[0].pl);
+  ok(/addictive, with 2 lines of theirs/.test(DD.punSummary(gzd)), "it reads so");
+  const big = DD.makePun(OWNER, { kind: "dose", name: "Too much", doses: [{ id: "seed", p: "vulva=99999", lu: "gal" }] });
+  ok(!big.why && DD.punDefs().find((x) => x.id === big.id).doses[0].p === undefined, "more than a hole takes: refused as a pick (the form stops at 20 L)");
+  XD.st().hooked = {}; d.local.length = 0;
+  ok(DD.givePun(OWNER, gz.id) === null, "given");
+  const hk = X.deedPart && XD.hookedOn();
+  ok(hk.length === 1 && hk[0].by === OWNER && hk[0].lv === 1 && hk[0].lines === 2 && d.local.some((h) => /💭/.test(h) && /Mistress/.test(h)), "they're hooked on their owner's seed, and the first thought comes at once: " + (d.local.find((h) => /💭/.test(h)) || "").replace(/<[^>]+>/g, "").slice(0, 90));
+  const hr = XD.st().hooked[String(OWNER)];
+  let mineN = 0, farmN = 0;
+  for (let i = 0; i < 40; i++) { d.local.length = 0; hr.next = 0; XD.hookTick(); const t = d.local.join(" "); if (/I can still taste it|Mistress made me need this/.test(t)) mineN++; else if (/💭/.test(t)) farmN++; }
+  ok(mineN > 5 && farmN > 5, "their thoughts: their maker's lines and the farm's own, mixed (" + mineN + " and " + farmN + ")");
+  ok(hr.next > 10 * 60000 && hr.next < 26 * 60000, "and the next one's a while off (" + Math.round(hr.next / 60000) + " min)");
+  DD.givePun(OWNER, gz.id); DD.givePun(OWNER, gz.id); DD.givePun(OWNER, gz.id);
+  ok(XD.hookedOn()[0].lv === 4, "more loads, deeper: " + XD.hookedOn()[0].lv);
+  let room = 0; for (let i = 0; i < 40; i++) { hr.next = 0; const n0 = d.sent.length; XD.hookTick(); if (d.sent.slice(n0).some(([e, x]) => e === "ChatRoomChat" && x.Type === "Action")) room++; }
+  ok(room > 0 && room < 30, "that deep, the room notices now and then (" + room + " of 40)");
+  hr.ease = 12 * 3600000 + 1000; hr.next = 999999; XD.hookTick();
+  ok(XD.hookedOn()[0].lv === 3, "half a day without a fresh load: it eases a step");
+  hr.left = 0; d.local.length = 0; XD.hookTick();
+  ok(XD.hookedOn().length === 0 && d.local.some((h) => /💭/.test(h)), "it wears off, and they feel it go");
+  XD.st().noHook = true;
+  DD.givePun(OWNER, gz.id);
+  ok(XD.hookedOn().length === 0, "\"Addictive seed can hook me\" off: it never takes");
+  XD.st().noHook = false;
+  DD.givePun(OWNER, gz.id);
+  ok(XD.hookedOn().length === 1, "on again: it does");
   // a time-release capsule
   const lz = DD.makePun(OWNER, { kind: "dose", name: "Later", how: "later", doses: [{ id: "needy" }] }), lw = XD.st().later.length;
   ok(DD.givePun(OWNER, lz.id) === null && XD.st().later.length === lw + 1 && !X.active("needy"), "a time-release capsule: it waits in you, and goes off later");
@@ -350,6 +380,7 @@ function page(o) {
   DD.safeword("deed");
   ok(!X.active("denial") && !X.active("needy") && d.local.some((h) => /the doses it gave/.test(h)), "your safeword: the doses the Deed gave are lifted");
   ok(!DD.punRunning().some((r) => r.kind === "dose"), "and the drip and the injector come out");
+  ok(XD.hookedOn().length === 0, "and the seed they were hooked on lets go");
   // the Dispensary's own safeword (outside hardcore) takes the injector out with the doses
   const hd = DD.st().hard.on; DD.st().hard.on = false; XD.st().hard.on = false;
   const sh2 = DD.makePun(OWNER, { kind: "dose", name: "Injector2", how: "shot", every: 5, mins: 60, doses: [{ id: "needy" }] });

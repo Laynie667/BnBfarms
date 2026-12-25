@@ -14,6 +14,9 @@
     nhl:  "No human left, %name%. You belong to B&B Farm as an animal for the length of this contract, and only the farm can end it early. A safeword always reaches staff, and they'll come check on you. Animals stay on the farm: an hour off it takes a roam pass, and strays are summoned home and marked."
   };
   function contractsLedger(){ L.contractTemplates = L.contractTemplates || {}; L.contracts = L.contracts || []; }
+  // may this person read this contract? (CFG.PRIVATE_CONTRACTS: only the one holdin' it and whoever made it)
+  const privateHolder = (mn) => (CFG.PRIVATE_CONTRACTS || []).includes(mn);
+  function contractSeen(x, by){ return !privateHolder(x.mn) || by === x.mn || (!!x.by && by === x.by); }
   function farmInfo(){
     const staff = Object.keys(L.people).map(Number).filter(m => isStaff(m));
     return { bot: CFG.BOT_MEMBER, staff, rooms: (CFG.CONTRACT_ROOMS && CFG.CONTRACT_ROOMS.length) ? CFG.CONTRACT_ROOMS : [CFG.ROOM_NAME] };
@@ -146,7 +149,8 @@
       const x = trackedContract(mn, m[1], ["offered"]);
       if (x){ x.status = "signed"; x.signedAt = Date.now(); x.until = x.durationMin ? Date.now() + x.durationMin*60000 : null; saveLedger(); audit(mn, "CONTRACT_SIGNED", x.title); }
       contractSignedNow(mn);   // ?signed follows it (10t-contract-watch.js)
-      notifyStaff("📜 "+plainName(mn)+" signed the farm contract \""+m[1]+"\".", true);
+      if (!privateHolder(mn)) notifyStaff("📜 "+plainName(mn)+" signed the farm contract \""+m[1]+"\".", true);
+      else if (x && x.by && x.by !== mn) tell(x.by, "📜 "+plainName(mn)+" signed your contract \""+m[1]+"\". It's between the two of you: nobody else sees it.");
       // the outfit that goes with it ("auto" picks theirs by species and gender), put on ONCE: the first contract they
       // accept dresses them, and nothin' dresses them again by itself after, so whatever staff change on them stays
       // changed. Somebody who brings their own outfit (?ownoutfit on) keeps the look they came in (Laynie, Oct 23).

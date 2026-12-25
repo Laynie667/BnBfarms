@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.10.0
+// @version      0.11.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,9 +238,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.10.0" : "0.0.0";
+  var VERSION = true ? "0.11.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
+  var PRIVATE_SELF = [221397];
   var KEY = "FarmhandDeed";
   var MOD_NAME = "FarmhandDeed";
   var DAY = 864e5;
@@ -482,6 +483,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
   }
 
+  // deed/src/private.ts
+  var privateMe = () => PRIVATE_SELF.includes(me());
+  var seesAll = (mn) => !privateMe() || mn === me();
+  function onlyTheirs(list2, mn, made) {
+    return seesAll(mn) ? list2 : list2.filter(made);
+  }
+
   // deed/src/ladder.ts
   var list = (v3) => Array.isArray(v3) ? v3.filter(isMember) : [];
   var ownerOf = () => {
@@ -489,7 +497,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const n2 = o3 && o3.MemberNumber;
     return isMember(n2) && n2 !== me() ? n2 : 0;
   };
-  var isFarm = (mn) => st().stock && (mn === BOT || PROPRIETORS.includes(mn)) && mn !== me();
+  var isFarm = (mn) => st().stock && (mn === BOT || PROPRIETORS.includes(mn) && !privateMe()) && mn !== me();
   var loversOf = () => list((W.Player && W.Player.Lovership || []).map((l3) => l3 && l3.MemberNumber)).filter((m3) => m3 !== me());
   function rankOf(mn) {
     if (!isMember(mn)) return "blocked";
@@ -655,7 +663,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function keyholders() {
     const out = [], o3 = ownerOf();
     if (o3) out.push(o3);
-    if (st().stock) {
+    if (st().stock && !privateMe()) {
       for (const p3 of PROPRIETORS) if (p3 !== me() && !out.includes(p3)) out.push(p3);
     }
     for (const k3 of st().keys) if (k3 !== me() && !out.includes(k3)) out.push(k3);
@@ -1245,8 +1253,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       preset: S6.preset,
       stock: S6.stock,
       owner: ownerOf(),
-      keys: S6.keys.slice(),
-      mistresses: S6.mistresses.slice(),
+      keys: onlyTheirs(S6.keys.slice(), mn, (k3) => k3 === mn),
+      mistresses: onlyTheirs(S6.mistresses.slice(), mn, (k3) => k3 === mn),
+      // (a private Deed: private.ts)
       perms: PERMS.map((P3) => {
         const s3 = say(P3.id);
         return { id: P3.id, min: s3.min, self: s3.self, may: hasSay(mn, P3.id), places: placesFor(mn, P3.id) };
@@ -1363,7 +1372,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         sendTo(m3.from, "deedLedgerNo", {});
         return true;
       }
-      sendTo(m3.from, "deedLedger", { name: myName(), list: entries().slice(-150) });
+      sendTo(m3.from, "deedLedger", { name: myName(), list: onlyTheirs(entries(), m3.from, (e3) => e3.by === m3.from).slice(-150) });
       if (m3.from !== me() && now() - (readAt[m3.from] || 0) > 36e5) {
         readAt[m3.from] = now();
         add(m3.from, "read", "read your Ledger");
@@ -1781,7 +1790,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   function viewFor2(mn) {
     const S6 = st();
-    return { name: myName(), rules: S6.rules, limits: S6.limits, book: bookCond(), may: may(mn, "rules"), limited: may(mn, "rules.limited"), hard: hardOn(), status: statusOf() };
+    const rules = seesAll(mn) ? S6.rules : Object.fromEntries(Object.entries(S6.rules).filter(([, r3]) => r3 && r3.by === mn));
+    return { name: myName(), rules, limits: S6.limits, book: bookCond(), may: may(mn, "rules"), limited: may(mn, "rules.limited"), hard: hardOn(), status: statusOf() };
   }
   var sentAt = {};
   var slow2 = (mn) => {
@@ -2682,8 +2692,22 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // deed/src/rules/punish.ts
+  var UNITS = {
+    ml: [1, "mL", "mL"],
+    l: [1e3, "litre", "litres"],
+    oz: [29.5735, "ounce", "ounces"],
+    cup: [236.588, "cup", "cups"],
+    pint: [473.176, "pint", "pints"],
+    gal: [3785.41, "gallon", "gallons"]
+  };
+  var LOAD_MAX = 2e4;
+  function amountIn(ml, unit) {
+    const u4 = UNITS[unit] || UNITS.ml, q2 = Math.round(ml / u4[0] * 100) / 100;
+    return unit === "ml" || !UNITS[unit] ? Math.round(ml) + " mL" : String(q2) + " " + (q2 === 1 ? u4[1] : u4[2]);
+  }
+  var cleanHook = (v3) => v3 === true ? [] : Array.isArray(v3) ? v3.map((x2) => oneLine(x2, 160)).filter(Boolean).slice(0, 5) : void 0;
   var HOW_NAMES = { once: "given once", later: "a time-release capsule (it goes off 5 to 40 minutes on)", drip: "an IV drip (kept in the whole time)", shot: "an auto-injector" };
-  var KIND_NAMES = { item: "gear put on you", rule: "a rule forced on", lines: "lines to write", dose: "a dose (the Dispensary's)" };
+  var KIND_NAMES = { item: "gear put on you", rule: "a rule forced on", lines: "lines to write", dose: "a dose (the Dispensary's)", krypto: "their kryptonite (the farm's)" };
   var STRENGTHS = ["whole", "half", "double", "triple"];
   var LOAD_RE = /^(vulva|butt|mouth|both|every)=(\d{1,5})(,ovi=1)?$/;
   var cleanHow = (v3) => v3 === "later" || v3 === "drip" || v3 === "shot" ? v3 : "once";
@@ -2699,6 +2723,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
       const len = int(o3.len, 0, 600, 0);
       if (len) one.len = len;
+      const hook = o3.id === "seed" ? cleanHook(o3.hook) : void 0;
+      if (hook) one.hook = hook;
       out.push(one);
     }
     return out;
@@ -2714,7 +2740,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function cleanDef(id, raw) {
     const x2 = raw && typeof raw === "object" ? raw : null;
     if (!x2 || !ID.test(id)) return null;
-    const kind = x2.kind === "item" || x2.kind === "rule" || x2.kind === "lines" || x2.kind === "dose" ? x2.kind : null;
+    const kind = x2.kind === "item" || x2.kind === "rule" || x2.kind === "lines" || x2.kind === "dose" || x2.kind === "krypto" ? x2.kind : null;
     if (!kind) return null;
     const d3 = { id, name: oneLine(x2.name || KIND_NAMES[kind], 40) || KIND_NAMES[kind], kind, mins: int(x2.mins, 0, 10080, 30), tell: x2.tell === true, by: isMember(x2.by) ? x2.by : 0, at: int(x2.at, 0, 4e12, 0) };
     if (kind === "item") {
@@ -2735,6 +2761,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       d3.count = int(x2.count, 1, 100, 10);
       d3.quiet = x2.quiet !== false;
     }
+    if (kind === "krypto") d3.mins = int(x2.mins, KRYPTO_MIN, KRYPTO_MAX, KRYPTO_MIN);
     if (kind === "dose") {
       const list2 = Array.isArray(x2.doses) ? x2.doses : typeof x2.dose === "string" ? [{ id: x2.dose, name: x2.doseName, strength: x2.strength }] : [];
       const doses = cleanDoses(list2);
@@ -2801,6 +2828,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     who: "They're not on the Dispensary's list of who may dose them.",
     dosefail: "The Dispensary didn't give it: that dose is switched off, or wouldn't take.",
     instant: "That dose is all at once: it can't go on a drip.",
+    nokrypto: "Only the farm's proprietors have a kryptonite.",
     never: "That rule's one of their limits: nobody puts it on them.",
     limited: "That rule's marked limited: it needs the say-so for limited rules."
   };
@@ -2823,8 +2851,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const w3 = canPun(by);
     if (w3) return { why: w3, id: "" };
     if (Object.keys(defs()).length >= MAX_DEFS) return { why: "full", id: "" };
-    const kind = m3.kind === "item" || m3.kind === "rule" || m3.kind === "lines" || m3.kind === "dose" ? m3.kind : null;
+    const kind = m3.kind === "item" || m3.kind === "rule" || m3.kind === "lines" || m3.kind === "dose" || m3.kind === "krypto" ? m3.kind : null;
     if (!kind) return { why: "bad", id: "" };
+    if (kind === "krypto" && !PROPRIETORS.includes(me())) return { why: "nokrypto", id: "" };
     const raw = { kind, name: m3.name, mins: m3.mins, tell: m3.tell === true, by, at: now() };
     if (kind === "item") {
       const g2 = typeof m3.group === "string" ? m3.group : "";
@@ -2860,11 +2889,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (!b2) return { why: "nodose", id: "" };
         let c3 = (b2.choices || []).find((x2) => x2.v && x2.v === String(o3.p || ""));
         const lm = b2.load ? LOAD_RE.exec(String(o3.p || "")) : null;
-        if (lm && b2.load && Number(lm[2]) >= 1 && Number(lm[2]) <= 2e4) {
-          const hw = (b2.load.holes.find((x2) => x2.v === lm[1]) || { label: lm[1] }).label, aw = (b2.load.amounts.find((x2) => x2.v === lm[2]) || { label: lm[2] + " mL" }).label;
+        if (lm && b2.load && Number(lm[2]) >= 1 && Number(lm[2]) <= LOAD_MAX) {
+          const hw = (b2.load.holes.find((x2) => x2.v === lm[1]) || { label: lm[1] }).label, aw = amountIn(Number(lm[2]), String(o3.lu || "ml"));
           c3 = { v: String(o3.p), label: aw + " in " + (lm[1] === "every" ? "" : "the ") + hw + (lm[3] ? ", an ovipositor's (eggs)" : "") };
         }
-        list2.push({ id: b2.id, name: b2.label, strength: o3.strength, p: c3 ? c3.v : void 0, pl: c3 ? c3.label : void 0, len: b2.instant || b2.lscg ? 0 : o3.len });
+        list2.push({ id: b2.id, name: b2.label, strength: o3.strength, p: c3 ? c3.v : void 0, pl: c3 ? c3.label : void 0, len: b2.instant || b2.lscg ? 0 : o3.len, hook: b2.load ? o3.hook : void 0 });
       }
       if (!list2.length) return { why: "nodose", id: "" };
       const how = cleanHow(m3.how);
@@ -2899,9 +2928,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
       const r3 = d3.rule ? defOf(d3.rule) : void 0;
       return "\u201C" + (r3 ? r3.name : "a rule") + "\u201D forced on" + len;
     }
+    if (d3.kind === "krypto") return "their kryptonite, from the farm's books" + len;
     if (d3.kind === "dose") {
       const dm = "mins" in d3 ? d3.mins : -1, run = dm > 0 ? ", for " + mins(dm) : dm === 0 ? ", till it's lifted" : "";
-      const x2 = d3, list2 = (x2.doses || []).map((o3) => "a " + (o3.strength !== "whole" ? o3.strength + " " : "") + "dose of " + o3.name + (o3.pl || o3.len ? " (" + [o3.pl, o3.len ? mins(o3.len) + " a dose" : ""].filter(Boolean).join(", ") + ")" : ""));
+      const x2 = d3, list2 = (x2.doses || []).map((o3) => "a " + (o3.strength !== "whole" ? o3.strength + " " : "") + "dose of " + o3.name + (o3.pl || o3.len || o3.hook ? " (" + [o3.pl, o3.len ? mins(o3.len) + " a dose" : "", o3.hook ? "addictive" + (o3.hook.length ? ", with " + o3.hook.length + " line" + (o3.hook.length === 1 ? "" : "s") + " of theirs" : "") : ""].filter(Boolean).join(", ") + ")" : ""));
       const words = list2.length > 1 ? list2.slice(0, -1).join(", ") + " and " + list2[list2.length - 1] : list2[0] || "a dose";
       return words + (x2.how === "later" ? ", time-release" : x2.how === "drip" ? ", on an IV drip" + run : x2.how === "shot" ? ", by an auto-injector every " + (x2.every || 30) + " min" + run : "");
     }
@@ -2928,6 +2958,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!d3) return "";
     const t3 = now(), len = d3.mins > 0 ? d3.mins * 6e4 : 0;
     if (d3.kind === "dose" && (d3.how === "once" || d3.how === "later" || !d3.how)) return giveDose(d3, why, again, by);
+    if (d3.kind === "krypto") return giveKrypto(d3, why, by);
     const had = running().find((r4) => r4.id === id);
     if (had) {
       if (again === "ignore" || !had.until || !len || had.kind === "lines") return "";
@@ -2998,7 +3029,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     const got = [], why = [];
     for (const o3 of doses) {
-      const r3 = D3.dose(o3.id, o3.strength, giver, also, how, { p: o3.p, mins: how === "drip" ? 0 : o3.len || 0 });
+      const r3 = D3.dose(o3.id, o3.strength, giver, also, how, { p: o3.p, mins: how === "drip" ? 0 : o3.len || 0, hook: o3.hook });
       if (r3.ok) {
         got.push(o3.name);
         rememberDose(o3.id);
@@ -3021,6 +3052,43 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (d3.tell) tellRoom(myNick() + (why ? " broke \u201C" + (defOf(why) || { name: why }).name + "\u201D and is punished: " : " is punished: ") + d3.name + ".");
     changed();
     return "\u201C" + d3.name + "\u201D (" + summary(d3) + ")";
+  }
+  var KRYPTO_MIN = 30;
+  var KRYPTO_MAX = 240;
+  var KRYPTO_KEEP = 24 * 36e5;
+  var kryptoAsked = 0;
+  function kryptoOwed() {
+    try {
+      const o3 = JSON.parse(String(memo("kryptoOwed") || "null"));
+      return o3 && typeof o3 === "object" && now() - Number(o3.at) < KRYPTO_KEEP ? o3 : null;
+    } catch (e3) {
+      return null;
+    }
+  }
+  function sendKrypto() {
+    const o3 = kryptoOwed();
+    if (!o3 || !here(BOT) || Date.now() - kryptoAsked < 6e4) return false;
+    kryptoAsked = Date.now();
+    remember("kryptoAt", String(now()));
+    return sendTo(BOT, "deedKrypto", { id: String(o3.at).slice(-12), mins: o3.mins, by: o3.by });
+  }
+  function giveKrypto(d3, why, by) {
+    remember("kryptoOwed", JSON.stringify({ mins: d3.mins, by: by || d3.by || me(), at: now(), name: d3.name }));
+    kryptoAsked = 0;
+    const sent2 = sendKrypto();
+    add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
+    if (!sent2) note("\u2696\uFE0F \u201C" + d3.name + "\u201D: your kryptonite. It finds you the next time you're with the farm girl (within a day).");
+    changed();
+    return "\u201C" + d3.name + "\u201D (" + summary(d3) + ")";
+  }
+  function onKryptoOk(m3) {
+    if (m3.from !== BOT || m3.type !== "deedKryptoOk") return false;
+    if (m3.ended === true) return true;
+    const o3 = kryptoOwed();
+    remember("kryptoOwed", void 0);
+    if (m3.ok === true) note("\u{1F4A5} \u201C" + (o3 ? o3.name : "Your punishment") + "\u201D: your kryptonite's in you" + (o3 ? ", " + mins(o3.mins) : "") + ".");
+    else note("\u2696\uFE0F \u201C" + (o3 ? o3.name : "Your punishment") + "\u201D: " + (m3.why === "safe" ? "your safeword's holdin' your kryptonite off for now." : "the farm has no kryptonite of yours on its books, so nothin' happens."));
+    return true;
   }
   function doseNow(r3, first) {
     const t3 = Date.now(), doses = r3.doses || [], D3 = dosing();
@@ -3164,6 +3232,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
       if (r3.kind === "dose") doseNow(r3);
     }
+    if (kryptoOwed()) sendKrypto();
     if (dirty) push();
   }
   var owedLines = () => running().find((r3) => r3.kind === "lines");
@@ -3183,6 +3252,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function punSafeword(hard, from) {
     const out = [];
+    if (!hard && from === "deed" && kryptoOwed()) remember("kryptoOwed", void 0);
+    if (!hard && from === "deed" && here(BOT) && now() - Number(memo("kryptoAt") || 0) < KRYPTO_MAX * 6e4) {
+      sendTo(BOT, "deedKrypto", { end: true });
+      remember("kryptoAt", void 0);
+      out.push("your kryptonite");
+    }
     if (!hard && from === "deed") {
       const D3 = dosing(), ids = String(memo("punDoses") || "").split(",").map((x2) => x2.split(":")[0]).filter((x2) => /^[a-z]{1,30}$/.test(x2));
       if (D3 && ids.length && D3.endDoses(ids) > 0) out.push("the doses it gave");
@@ -3216,9 +3291,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
     expect3[mn] = Date.now();
     return sendTo(mn, "deedPunDo", { op, ...data });
   };
-  var viewFor3 = (mn) => ({ defs: punDefs(), running: punRunning(), may: !canPun(mn) });
+  var viewFor3 = (mn) => ({ defs: onlyTheirs(punDefs(), mn, (d3) => d3.by === mn), running: onlyTheirs(punRunning(), mn, (r3) => r3.by === mn || !!defs()[r3.id] && defs()[r3.id].by === mn), may: !canPun(mn) });
   function onPunMsg(m3) {
     const from = m3.from;
+    if (onKryptoOk(m3)) return true;
     if (m3.type === "deedPunAsk") {
       if (!may(from, "view")) {
         sendTo(from, "deedPunNo", { why: "view" });
@@ -3591,7 +3667,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     expect4[mn] = Date.now();
     return sendTo(mn, "deedCurseDo", { op, ...data });
   };
-  var viewFor4 = (mn) => ({ curses: curseList(), never: st().curseNever.slice(), may: !canCurse(mn) });
+  var viewFor4 = (mn) => ({ curses: onlyTheirs(curseList(), mn, (c3) => c3.by === mn), never: st().curseNever.slice(), may: !canCurse(mn) });
   function onCurseMsg(m3) {
     const from = m3.from;
     if (m3.type === "deedCurseAsk") {
@@ -4989,6 +5065,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.11", what: [
+      "A load takes any amount, in mL, litres, ounces, cups, pints or gallons (up to what one hole takes).",
+      "An addictive load: the one who takes it keeps thinkin' about whose seed it was, every so often, harder and oftener the more loads they take. The maker can write up to five lines of their own for those thoughts. Only they see them; deep in it, the room notices now and then. It wears off (half a day a load, a week at most); their safeword clears it, and they can switch it off in their Dispensary (\u201CAddictive seed can hook me\u201D). Needs the Dispensary 0.36.0.",
+      "On a proprietor's Deed: their kryptonite as a punishment. The farm girl keeps the word and the clock; the Deed only asks her. Not with her, and it waits till they are (a day at most). Their safeword ends it."
+    ] },
     { v: "0.10", what: [
       "A dose punishment can hold up to four doses, each set up on its own: how strong (half, whole, double or triple), how long each lasts, and its own pick where it has one: where Fill-Out fills you out, which spot Tender makes tender, what the Statue Serum turns you to, which animal's tongue, which hole, how much more room.",
       "A load (the Seed dose): where it goes, how much, and whether it's an ovipositor's. An ovipositor's pumps a clutch of eggs into a pussy or an ass, for somebody who's said ?eggs on at the farm; the farm girl books the clutch.",
@@ -5377,7 +5458,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           /* @__PURE__ */ u2("option", { value: "item", children: KIND_NAMES.item }),
           /* @__PURE__ */ u2("option", { value: "rule", children: KIND_NAMES.rule }),
           /* @__PURE__ */ u2("option", { value: "lines", children: KIND_NAMES.lines }),
-          /* @__PURE__ */ u2("option", { value: "dose", children: KIND_NAMES.dose })
+          /* @__PURE__ */ u2("option", { value: "dose", children: KIND_NAMES.dose }),
+          PROPRIETORS.includes(mn || me()) && /* @__PURE__ */ u2("option", { value: "krypto", children: KIND_NAMES.krypto })
         ] })
       ] }),
       /* @__PURE__ */ u2("label", { class: "field", children: [
@@ -5442,8 +5524,24 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         ] })
       ] }),
       m3.kind === "dose" && /* @__PURE__ */ u2(DoseFields, { m: m3, mn, put: put2 }),
+      m3.kind === "krypto" && /* @__PURE__ */ u2("p", { class: "muted", children: [
+        mn ? "Their" : "Your",
+        " kryptonite, from the farm's books: for that long ",
+        mn ? "they're" : "you're",
+        " livestock on ",
+        mn ? "their" : "your",
+        " own farm (the traps can catch ",
+        mn ? "them" : "you",
+        ", every shot hits double, ",
+        mn ? "their" : "your",
+        " staff panels lock). The farm girl keeps the word: nobody sees it, the Deed included. Not with her when it's given, and it waits till ",
+        mn ? "they are" : "you are",
+        " (a day at most). ",
+        mn ? "Their" : "Your",
+        " safeword ends it."
+      ] }),
       m3.kind !== "dose" && /* @__PURE__ */ u2("label", { class: "field", children: [
-        /* @__PURE__ */ u2("span", { children: m3.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : "For how long (minutes, 0 = till it's lifted)" }),
+        /* @__PURE__ */ u2("span", { children: m3.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : m3.kind === "krypto" ? "For how long (minutes, 30 to 240)" : "For how long (minutes, 0 = till it's lifted)" }),
         /* @__PURE__ */ u2("input", { type: "number", min: 0, max: 10080, value: String(m3.mins), size: 6, onInput: (e3) => put2({ mins: Number(val2(e3)) }) })
       ] }),
       /* @__PURE__ */ u2("label", { class: "tick", children: [
@@ -5486,7 +5584,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
               ch.map((c3) => /* @__PURE__ */ u2("option", { value: c3.v, children: c3.label }))
             ] })
           ] }),
-          b2 && b2.load && /* @__PURE__ */ u2(LoadFields, { load: b2.load, p: r3.p || "", put: (p3) => set(i4, { p: p3 }), n: i4 + 1 }),
+          b2 && b2.load && /* @__PURE__ */ u2(LoadFields, { load: b2.load, r: r3, put: (x2) => set(i4, x2), n: i4 + 1 }),
           b2 && !b2.instant && !b2.lscg && how !== "drip" && /* @__PURE__ */ u2("label", { class: "field", children: [
             /* @__PURE__ */ u2("span", { children: [
               "Each lasts (minutes, blank = its own ",
@@ -5524,24 +5622,57 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function LoadFields(props) {
-    const { load: load2, put: put2, n: n2 } = props, m3 = LOAD_RE.exec(props.p) || ["", "vulva", "50", ""];
-    const h2 = m3[1], ml = m3[2], ovi = !!m3[3], enc = (x2) => (x2.h ?? h2) + "=" + (x2.ml ?? ml) + (x2.ovi ?? ovi ? ",ovi=1" : "");
+    const { load: load2, r: r3, put: put2, n: n2 } = props, m3 = LOAD_RE.exec(r3.p || "") || ["", "vulva", "50", ""];
+    const h2 = m3[1], ml = Number(m3[2]), ovi = !!m3[3], lu = r3.lu && UNITS[r3.lu] ? r3.lu : "ml";
+    const lq = r3.lq ?? String(Math.round(ml / UNITS[lu][0] * 100) / 100);
+    const enc = (x2) => (x2.h ?? h2) + "=" + Math.max(1, Math.min(LOAD_MAX, Math.round(x2.ml ?? ml))) + (x2.ovi ?? ovi ? ",ovi=1" : "");
+    const want = Number(lq) * UNITS[lu][0], over = want > LOAD_MAX;
+    const amount = (q2, u4) => {
+      const v3 = Number(q2) * UNITS[u4][0];
+      put2({ lq: q2, lu: u4, p: v3 > 0 ? enc({ ml: v3 }) : r3.p });
+    };
     return /* @__PURE__ */ u2("div", { children: [
-      /* @__PURE__ */ u2("div", { class: "row", children: [
-        /* @__PURE__ */ u2("label", { class: "field", children: [
-          /* @__PURE__ */ u2("span", { children: "Where" }),
-          /* @__PURE__ */ u2("select", { "aria-label": "Where " + n2, value: h2, onChange: (e3) => put2(enc({ h: val2(e3) })), children: load2.holes.map((x2) => /* @__PURE__ */ u2("option", { value: x2.v, children: x2.label })) })
-        ] }),
-        /* @__PURE__ */ u2("label", { class: "field", children: [
-          /* @__PURE__ */ u2("span", { children: "How much" }),
-          /* @__PURE__ */ u2("select", { "aria-label": "How much " + n2, value: ml, onChange: (e3) => put2(enc({ ml: val2(e3) })), children: load2.amounts.map((x2) => /* @__PURE__ */ u2("option", { value: x2.v, children: x2.label })) })
+      /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Where" }),
+        /* @__PURE__ */ u2("select", { "aria-label": "Where " + n2, value: h2, onChange: (e3) => put2({ p: enc({ h: val2(e3) }) }), children: load2.holes.map((x2) => /* @__PURE__ */ u2("option", { value: x2.v, children: x2.label })) })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "How much" }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("input", { type: "number", "aria-label": "How much " + n2, min: 0, step: "any", size: 7, value: lq, onInput: (e3) => amount(val2(e3), lu) }),
+          /* @__PURE__ */ u2("select", { "aria-label": "Measured in " + n2, value: lu, onChange: (e3) => amount(lq, val2(e3)), children: Object.keys(UNITS).map((k3) => /* @__PURE__ */ u2("option", { value: k3, children: UNITS[k3][2] })) })
         ] })
       ] }),
+      over && /* @__PURE__ */ u2("p", { class: "muted", children: [
+        "That's more than one hole takes: ",
+        amountIn(LOAD_MAX, lu),
+        " is the most, so that's what goes in."
+      ] }),
+      !(want > 0) && /* @__PURE__ */ u2("p", { class: "muted", children: "Put in how much." }),
       /* @__PURE__ */ u2("label", { class: "tick", children: [
-        /* @__PURE__ */ u2("input", { type: "checkbox", "aria-label": "Ovipositor " + n2, checked: ovi, onChange: (e3) => put2(enc({ ovi: ticked2(e3) })) }),
+        /* @__PURE__ */ u2("input", { type: "checkbox", "aria-label": "Ovipositor " + n2, checked: ovi, onChange: (e3) => put2({ p: enc({ ovi: ticked2(e3) }) }) }),
         " An ovipositor's: it pumps a clutch of eggs in with it"
       ] }),
-      ovi && /* @__PURE__ */ u2("p", { class: "muted", children: "Eggs only go in a pussy or an ass, and only for somebody who's said ?eggs on at the farm. The farm girl books the clutch the next time they're in her room, and they lay it a couple of days on." })
+      ovi && /* @__PURE__ */ u2("p", { class: "muted", children: "Eggs only go in a pussy or an ass, and only for somebody who's said ?eggs on at the farm. The farm girl books the clutch the next time they're in her room, and they lay it a couple of days on." }),
+      /* @__PURE__ */ u2("label", { class: "tick", children: [
+        /* @__PURE__ */ u2("input", { type: "checkbox", "aria-label": "Addictive " + n2, checked: !!r3.hook, onChange: (e3) => put2({ hook: ticked2(e3) ? [] : void 0 }) }),
+        " Addictive: they'll keep thinkin' about whose seed it was"
+      ] }),
+      r3.hook && /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Lines they'll think, one a line (up to 5; leave it empty for the farm's own)" }),
+        /* @__PURE__ */ u2(
+          "textarea",
+          {
+            "aria-label": "Addiction lines " + n2,
+            rows: 4,
+            maxLength: 900,
+            value: r3.hook.join("\n"),
+            placeholder: "I can still taste it.\nI need to be filled again.",
+            onInput: (e3) => put2({ hook: e3.target.value.split("\n").slice(0, 5).map((x2) => x2.slice(0, 160)) })
+          }
+        )
+      ] }),
+      r3.hook && /* @__PURE__ */ u2("p", { class: "muted", children: "Every so often their mind drifts back to you and your seed, harder and oftener the more loads they take, in your lines or the farm's. Only they see their thoughts. Half a day a load, a week at most; their safeword clears it, and they can switch it off in their Dispensary." })
     ] });
   }
   var CHOICE_WORD = {

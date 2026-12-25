@@ -289,7 +289,7 @@
         switch (sub){
           case "list": {
             const saved = Object.keys(L.contractTemplates);
-            const live = L.contracts.filter(x => x.status === "signed" || x.status === "offered" || x.status === "releasing");
+            const live = L.contracts.filter(x => (x.status === "signed" || x.status === "offered" || x.status === "releasing") && contractSeen(x, sender));
             R("📜 FARM CONTRACTS\nReady-made: fun · deep · nhl"+(saved.length ? "\nYours: "+saved.join(" · ") : "")+
               "\n\nIN FORCE OR OFFERED\n"+(live.length ? live.map(contractLine).join("\n") : "  none right now")+
               "\n\n?contract show <name> [who] · ?contract offer <name> <who> <12h|1d|1w|2w|1m|perm> · ?contract release <who> · ?contract check <who> · ?renew (who'd like theirs again)"+
@@ -329,9 +329,10 @@
           case "check": {
             const t = resolveTarget(args[1]);
             if (!t || !charFor(t)){ R("They need to be here in the room for me to ask their BC+, hon."); break; }
+            if (privateHolder(t) && sender !== t && !L.contracts.some(x => x.mn === t && x.by === sender)){ R("📜 "+plainName(t)+"'s contracts are private, sugar: only they and whoever made one can read it."); break; }
             enqueue(BCPLUS.queryMsg(t));
             R("📜 Askin' "+plainName(t)+"'s BC+ what farm contracts they hold…");
-            later(() => { const mine = L.contracts.filter(x => x.mn === t && x.status !== "declined"); reply(sender, mine.length ? "📜 "+mine.map(contractLine).join("\n") : plainName(t)+" holds no farm contracts.", replyCh); }, 4000);
+            later(() => { const mine = L.contracts.filter(x => x.mn === t && x.status !== "declined" && contractSeen(x, sender)); reply(sender, mine.length ? "📜 "+mine.map(contractLine).join("\n") : plainName(t)+" holds no farm contracts.", replyCh); }, 4000);
             break;
           }
           case "rules": case "rule": {

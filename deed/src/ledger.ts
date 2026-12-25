@@ -12,6 +12,7 @@ import { LEDGER_MAX } from "./config";
 import { may } from "./perms";
 import { sendTo, type Msg } from "./wire";
 import { me, myName, isMember } from "./game";
+import { onlyTheirs } from "./private";
 
 export function add(by: number, k: Kind, what: string, soon?: boolean): void {
   const S = st();
@@ -34,7 +35,7 @@ const readAt: Record<number, number> = {};
 export function onLedgerMsg(m: Msg): boolean {
   if (m.type === "deedLedgerAsk") {
     if (!may(m.from, "ledger")) { sendTo(m.from, "deedLedgerNo", {}); return true; }
-    sendTo(m.from, "deedLedger", { name: myName(), list: entries().slice(-150) });
+    sendTo(m.from, "deedLedger", { name: myName(), list: onlyTheirs(entries(), m.from, (e) => e.by === m.from).slice(-150) });   // (a private Deed: only what they did, private.ts)
     if (m.from !== me() && now() - (readAt[m.from] || 0) > 3600000) { readAt[m.from] = now(); add(m.from, "read", "read your Ledger"); }
     return true;
   }

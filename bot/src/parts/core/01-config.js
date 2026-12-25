@@ -18,6 +18,8 @@
 
     ROOM_ADMINS: [221397, 232922, 260239],
     PROPRIETORS: [221397, 232922],
+    // (Dec 25) a contract one of these holds is read only by them and whoever made it
+    PRIVATE_CONTRACTS: [221397],
     LOG_READERS: [221397],          // who gets the Log tab: the record of what players see and send (10z9-chatlog.js)
     BOT_MEMBER: 260239,
 

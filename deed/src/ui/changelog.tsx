@@ -2,6 +2,11 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.11", what: [
+    "A load takes any amount, in mL, litres, ounces, cups, pints or gallons (up to what one hole takes).",
+    "An addictive load: the one who takes it keeps thinkin' about whose seed it was, every so often, harder and oftener the more loads they take. The maker can write up to five lines of their own for those thoughts. Only they see them; deep in it, the room notices now and then. It wears off (half a day a load, a week at most); their safeword clears it, and they can switch it off in their Dispensary (\u201cAddictive seed can hook me\u201d). Needs the Dispensary 0.36.0.",
+    "On a proprietor's Deed: their kryptonite as a punishment. The farm girl keeps the word and the clock; the Deed only asks her. Not with her, and it waits till they are (a day at most). Their safeword ends it.",
+  ] },
   { v: "0.10", what: [
     "A dose punishment can hold up to four doses, each set up on its own: how strong (half, whole, double or triple), how long each lasts, and its own pick where it has one: where Fill-Out fills you out, which spot Tender makes tender, what the Statue Serum turns you to, which animal's tongue, which hole, how much more room.",
     "A load (the Seed dose): where it goes, how much, and whether it's an ovipositor's. An ovipositor's pumps a clutch of eggs into a pussy or an ass, for somebody who's said ?eggs on at the farm; the farm girl books the clutch.",

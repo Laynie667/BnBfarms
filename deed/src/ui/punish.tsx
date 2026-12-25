@@ -9,9 +9,10 @@ import { now } from "../clock";
 import { defOf, allDefs } from "../rules/engine";
 import { freshPun, type PunCfg } from "../rules/types";
 import { punDefs, punRunning, owedLines, writeLine, makePun, dropPun, givePun, liftPun, canPun, PUN_WHY, KIND_NAMES, HOW_NAMES, summary, mins,
-  theirPun, askPun, askPunDo, LOAD_RE, type PunDef, type Running, type PunMake, type DoseHow } from "../rules/punish";
+  theirPun, askPun, askPunDo, LOAD_RE, UNITS, LOAD_MAX, amountIn, type PunDef, type Running, type PunMake, type DoseHow } from "../rules/punish";
 import { itemGroups, LOCKS, capture } from "../rules/gear";
 import { draw } from "./nav";
+import { PROPRIETORS } from "../config";
 import { dosing, type BookDose } from "../parts";
 import { CurseCards } from "./curse";
 import { askCurses } from "../rules/curse";
@@ -118,6 +119,7 @@ function MakeCard(props: { mn: number }) {
       <label class="field"><span>What it is</span>
         <select aria-label="What it is" value={String(m.kind)} onChange={(e) => put({ kind: val(e) })}>
           <option value="item">{KIND_NAMES.item}</option><option value="rule">{KIND_NAMES.rule}</option><option value="lines">{KIND_NAMES.lines}</option><option value="dose">{KIND_NAMES.dose}</option>
+          {PROPRIETORS.includes(mn || me()) && <option value="krypto">{KIND_NAMES.krypto}</option>}
         </select></label>
       <label class="field"><span>Its name</span><input value={String(m.name || "")} maxLength={40} placeholder={KIND_NAMES[(m.kind as "item") || "item"]} onInput={(e) => put({ name: val(e) })} /></label>
       {m.kind === "item" && <div>
@@ -143,7 +145,8 @@ function MakeCard(props: { mn: number }) {
         <label class="tick"><input type="checkbox" checked={m.quiet !== false} onChange={(e) => put({ quiet: ticked(e) })} /> No talkin' out loud till they're written</label>
       </div>}
       {m.kind === "dose" && <DoseFields m={m} mn={mn} put={put} />}
-      {m.kind !== "dose" && <label class="field"><span>{m.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : "For how long (minutes, 0 = till it's lifted)"}</span>
+      {m.kind === "krypto" && <p class="muted">{mn ? "Their" : "Your"} kryptonite, from the farm's books: for that long {mn ? "they're" : "you're"} livestock on {mn ? "their" : "your"} own farm (the traps can catch {mn ? "them" : "you"}, every shot hits double, {mn ? "their" : "your"} staff panels lock). The farm girl keeps the word: nobody sees it, the Deed included. Not with her when it's given, and it waits till {mn ? "they are" : "you are"} (a day at most). {mn ? "Their" : "Your"} safeword ends it.</p>}
+      {m.kind !== "dose" && <label class="field"><span>{m.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : m.kind === "krypto" ? "For how long (minutes, 30 to 240)" : "For how long (minutes, 0 = till it's lifted)"}</span>
         <input type="number" min={0} max={10080} value={String(m.mins)} size={6} onInput={(e) => put({ mins: Number(val(e)) })} /></label>}
       <label class="tick"><input type="checkbox" checked={m.tell === true} onChange={(e) => put({ tell: ticked(e) })} /> Tell the room when it starts and ends</label>
       <div class="row"><button class="btn" onClick={make}>Make it</button></div>
@@ -154,7 +157,7 @@ function MakeCard(props: { mn: number }) {
 
 // doses: from the Dispensary's own book (yours, if it's here; else typed by name), up to four, each set up on its own
 // (how strong, its part or spot or stuff or animal, how long it lasts), and how they're given
-type Row = { id: string; strength: string; p?: string; len?: number };
+type Row = { id: string; strength: string; p?: string; len?: number; lq?: string; lu?: string; hook?: string[] };
 function DoseFields(props: { m: PunMake; mn: number; put: (x: PunMake) => void }) {
   const { m, mn, put } = props, D = dosing(), book = D ? D.book!() : [];
   const rows: Row[] = Array.isArray(m.doses) && m.doses.length ? (m.doses as Row[]) : [{ id: "", strength: "whole" }];
@@ -181,7 +184,7 @@ function DoseFields(props: { m: PunMake; mn: number; put: (x: PunMake) => void }
                 {!ch.some((c) => c.v === "") && <option value="">(as it comes)</option>}
                 {ch.map((c) => <option value={c.v}>{c.label}</option>)}
               </select></label>}
-            {b && b.load && <LoadFields load={b.load} p={r.p || ""} put={(p) => set(i, { p })} n={i + 1} />}
+            {b && b.load && <LoadFields load={b.load} r={r} put={(x) => set(i, x)} n={i + 1} />}
             {b && !b.instant && !b.lscg && how !== "drip" && <label class="field"><span>Each lasts (minutes, blank = its own {b.mins} min)</span>
               <input type="number" aria-label={"Lasts " + (i + 1)} min={1} max={600} size={5} value={r.len ? String(r.len) : ""} onInput={(e) => set(i, { len: Number(val(e)) || undefined })} /></label>}
             {b && b.lscg && <p class="muted">LSCG gives this one its own way: only how strong is ours to say.</p>}
@@ -202,20 +205,33 @@ function DoseFields(props: { m: PunMake; mn: number; put: (x: PunMake) => void }
     </div>
   );
 }
-// a load: where it goes, how much, and whether it's an ovipositor's
-function LoadFields(props: { load: NonNullable<BookDose["load"]>; p: string; put: (p: string) => void; n: number }) {
-  const { load, put, n } = props, m = LOAD_RE.exec(props.p) || ["", "vulva", "50", ""];
-  const h = m[1], ml = m[2], ovi = !!m[3], enc = (x: { h?: string; ml?: string; ovi?: boolean }): string => (x.h ?? h) + "=" + (x.ml ?? ml) + ((x.ovi ?? ovi) ? ",ovi=1" : "");
+// a load: where it goes, how much (any amount, in the measure you pick), an ovipositor's, and addictive (with lines
+// of yours for what they'll think)
+function LoadFields(props: { load: NonNullable<BookDose["load"]>; r: Row; put: (x: Partial<Row>) => void; n: number }) {
+  const { load, r, put, n } = props, m = LOAD_RE.exec(r.p || "") || ["", "vulva", "50", ""];
+  const h = m[1], ml = Number(m[2]), ovi = !!m[3], lu = r.lu && UNITS[r.lu] ? r.lu : "ml";
+  const lq = r.lq ?? String(Math.round((ml / UNITS[lu][0]) * 100) / 100);
+  const enc = (x: { h?: string; ml?: number; ovi?: boolean }): string => (x.h ?? h) + "=" + Math.max(1, Math.min(LOAD_MAX, Math.round(x.ml ?? ml))) + ((x.ovi ?? ovi) ? ",ovi=1" : "");
+  const want = Number(lq) * UNITS[lu][0], over = want > LOAD_MAX;
+  const amount = (q: string, u: string): void => { const v = Number(q) * UNITS[u][0]; put({ lq: q, lu: u, p: v > 0 ? enc({ ml: v }) : r.p }); };
   return (
     <div>
-      <div class="row">
-        <label class="field"><span>Where</span>
-          <select aria-label={"Where " + n} value={h} onChange={(e) => put(enc({ h: val(e) }))}>{load.holes.map((x) => <option value={x.v}>{x.label}</option>)}</select></label>
-        <label class="field"><span>How much</span>
-          <select aria-label={"How much " + n} value={ml} onChange={(e) => put(enc({ ml: val(e) }))}>{load.amounts.map((x) => <option value={x.v}>{x.label}</option>)}</select></label>
-      </div>
-      <label class="tick"><input type="checkbox" aria-label={"Ovipositor " + n} checked={ovi} onChange={(e) => put(enc({ ovi: ticked(e) }))} /> An ovipositor's: it pumps a clutch of eggs in with it</label>
+      <label class="field"><span>Where</span>
+        <select aria-label={"Where " + n} value={h} onChange={(e) => put({ p: enc({ h: val(e) }) })}>{load.holes.map((x) => <option value={x.v}>{x.label}</option>)}</select></label>
+      <div class="field"><span>How much</span>
+        <div class="row">
+          <input type="number" aria-label={"How much " + n} min={0} step="any" size={7} value={lq} onInput={(e) => amount(val(e), lu)} />
+          <select aria-label={"Measured in " + n} value={lu} onChange={(e) => amount(lq, val(e))}>{Object.keys(UNITS).map((k) => <option value={k}>{UNITS[k][2]}</option>)}</select>
+        </div></div>
+      {over && <p class="muted">That's more than one hole takes: {amountIn(LOAD_MAX, lu)} is the most, so that's what goes in.</p>}
+      {!(want > 0) && <p class="muted">Put in how much.</p>}
+      <label class="tick"><input type="checkbox" aria-label={"Ovipositor " + n} checked={ovi} onChange={(e) => put({ p: enc({ ovi: ticked(e) }) })} /> An ovipositor's: it pumps a clutch of eggs in with it</label>
       {ovi && <p class="muted">Eggs only go in a pussy or an ass, and only for somebody who's said ?eggs on at the farm. The farm girl books the clutch the next time they're in her room, and they lay it a couple of days on.</p>}
+      <label class="tick"><input type="checkbox" aria-label={"Addictive " + n} checked={!!r.hook} onChange={(e) => put({ hook: ticked(e) ? [] : undefined })} /> Addictive: they'll keep thinkin' about whose seed it was</label>
+      {r.hook && <label class="field"><span>Lines they'll think, one a line (up to 5; leave it empty for the farm's own)</span>
+        <textarea aria-label={"Addiction lines " + n} rows={4} maxLength={900} value={r.hook.join("\n")} placeholder={"I can still taste it.\nI need to be filled again."}
+          onInput={(e) => put({ hook: (e.target as HTMLTextAreaElement).value.split("\n").slice(0, 5).map((x) => x.slice(0, 160)) })} /></label>}
+      {r.hook && <p class="muted">Every so often their mind drifts back to you and your seed, harder and oftener the more loads they take, in your lines or the farm's. Only they see their thoughts. Half a day a load, a week at most; their safeword clears it, and they can switch it off in their Dispensary.</p>}
     </div>
   );
 }

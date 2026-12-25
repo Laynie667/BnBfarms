@@ -41,7 +41,8 @@ const loadOk = (p) => { const m = LOAD_RE.exec(String(p || "")); return !!m && N
 const STRONG = { half: 1, whole: 1, double: 2, triple: 3 };
 
 const MIN = 60000, lastLscg = {};
-// o: { p (one of its choices), mins (how long it lasts, 1 to 600; not on a drip) }
+// o: { p (one of its choices), mins (how long it lasts, 1 to 600; not on a drip), hook (a load: addictive, with the
+// maker's lines, hooked.js) }
 export function deedDose(id, strength, by, also, how, o) {
   o = o || {};
   const B = BOOK[id];
@@ -55,7 +56,7 @@ export function deedDose(id, strength, by, also, how, o) {
   const len = Number(o.mins) >= 1 ? Math.min(600, Math.round(Number(o.mins))) : 0;
   const mins = len || (s === "half" && B.mins ? Math.max(1, Math.round(B.mins / 2)) : undefined);
   const viaLscg = () => (lscgDose(B.lscg, { by: giver, x: s === "half" ? 0.5 : x }) ? { ok: true, id } : { ok: false, why: "lscg" });
-  if (how === "later" && !lscg && !B.instant) return queue(id, { by: giver, x, p }) ? { ok: true, id } : { ok: false, why: "full" };
+  if (how === "later" && !lscg && !B.instant) return queue(id, { by: giver, x, p }) ? { ok: true, id } : { ok: false, why: "full" };   // (a load's all at once: never a capsule)
   if (how === "drip") {
     if (B.instant) return { ok: false, why: "instant" };
     if (lscg) {
@@ -68,5 +69,6 @@ export function deedDose(id, strength, by, also, how, o) {
     return Object.assign({ id, kept: was }, give(id, { by: giver, x, p, mins: DRIP_MINS, upto: true, quiet: was }));
   }
   if (lscg) return viaLscg();
-  return Object.assign({ id }, give(id, { by: giver, x, p, mins }));
+  const hook = id === "seed" && Array.isArray(o.hook) ? o.hook.slice(0, 5) : undefined;
+  return Object.assign({ id }, give(id, { by: giver, x, p, mins, hook, deed: true }));
 }

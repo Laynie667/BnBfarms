@@ -15,7 +15,9 @@ const fresh = () => ({ v: 1, who: DEFAULT_RUNG, clock: "online", penalty: PENALT
   tolerance: false, cravings: 0, taken: {}, later: [], tenderSpot: "",
   // (Nov 18: crafted parasites, each kind off till you switch it on; what's in you; the mouthpiece lettin' words straight
   // through; worn gear's pause after a safeword)
-  parasites: {}, para: {}, mouthAuto: false, wornPause: 0, iconsShow: true, iconsShare: true, grow: {} });
+  parasites: {}, para: {}, mouthAuto: false, wornPause: 0, iconsShow: true, iconsShare: true, grow: {},
+  // (Dec 25: hooked on somebody's seed, hooked.js; "Addictive seed can hook me" off)
+  hooked: {}, noHook: false, hookSeen: 0 });
 const num = (v, lo, hi, d) => (typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 
 // only what's expected, in range: what comes back from the server could be anything
@@ -64,6 +66,12 @@ export function clean(d) {
   if (d.nipLoads) s.nipLoads = Math.round(num(d.nipLoads, 0, 1e7, 0));
   if (d.nipLoadsBy && typeof d.nipLoadsBy === "object") { s.nipLoadsBy = {}; for (const [k, v] of Object.entries(d.nipLoadsBy).slice(-40)) if (/^\d{1,9}$/.test(k)) s.nipLoadsBy[k] = Math.round(num(v, 0, 1e7, 0)); }
   if (typeof d.hornyOn === "boolean") s.hornyOn = d.hornyOn;
+  s.noHook = d.noHook === true; s.hookSeen = num(d.hookSeen, 0, 1e14, 0);
+  if (d.hooked && typeof d.hooked === "object") for (const [k, r] of Object.entries(d.hooked).slice(0, 8)) {
+    if (!/^\d{1,9}$/.test(k) || !r || typeof r !== "object") continue;
+    s.hooked[k] = { nm: String(r.nm || "").slice(0, 40), lines: (Array.isArray(r.lines) ? r.lines : []).filter((x) => typeof x === "string").map((x) => x.slice(0, 160)).slice(0, 5),
+      lv: Math.round(num(r.lv, 1, 5, 1)), left: num(r.left, 0, 7 * 86400000, 0), ease: num(r.ease, 0, 7 * 86400000, 0), next: num(r.next, 0, 86400000, 0), deed: r.deed === true };
+  }
   s.kitsOn = d.kitsOn === true;
   if (["slow", "steady", "fast", "now"].includes(d.kitSpeed)) s.kitSpeed = d.kitSpeed;
   if (["clothes", "binds", "both"].includes(d.kitWhat)) s.kitWhat = d.kitWhat;

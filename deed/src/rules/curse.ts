@@ -21,6 +21,7 @@ import { hardOn } from "../ring";
 import { sendTo, type Msg } from "../wire";
 import { handsOff } from "./engine";
 import { met, cleanCond, condWords } from "./cond";
+import { onlyTheirs } from "../private";
 import type { Cond } from "./types";
 import { capture, cleanSpec, wear, takeOff, unlock, lockOn, worn, lockedWith, push, matches, restyle, adopt, curseGroups, LOCKS, type Spec } from "./gear";
 import { heldByPun } from "./punish";
@@ -245,7 +246,7 @@ const slow = (mn: number): boolean => { const t = Date.now(), l = (sentAt[mn] = 
 export const theirCurses = (mn: number) => theirs[mn] || null;
 export const askCurses = (mn: number): boolean => { expect[mn] = Date.now(); return sendTo(mn, "deedCurseAsk", {}); };
 export const askCurseDo = (mn: number, op: string, data: Record<string, unknown>): boolean => { expect[mn] = Date.now(); return sendTo(mn, "deedCurseDo", { op, ...data }); };
-const viewFor = (mn: number): Record<string, unknown> => ({ curses: curseList(), never: st().curseNever.slice(), may: !canCurse(mn) });
+const viewFor = (mn: number): Record<string, unknown> => ({ curses: onlyTheirs(curseList(), mn, (c) => c.by === mn), never: st().curseNever.slice(), may: !canCurse(mn) });   // (a private Deed: only the curses they laid, private.ts)
 export function onCurseMsg(m: Msg): boolean {
   const from = m.from;
   if (m.type === "deedCurseAsk") {

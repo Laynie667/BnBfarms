@@ -29,6 +29,8 @@ import { seedInfo, seedDrain } from "./seed.js";
 import { ripeNow, tied } from "./breed.js";
 import { carryInfo } from "./carry.js";
 import { amountSay } from "../../shared/seed.js";
+import { hookedOn, unhook } from "./hooked.js";
+const leftWords = (ms) => (ms >= 86400000 ? Math.round(ms / 86400000 * 10) / 10 + " days" : ms >= 3600000 ? Math.round(ms / 3600000) + " h" : Math.max(1, Math.round(ms / 60000)) + " min");
 import { BOT } from "./config.js";
 
 const W = window, ID = "FarmhandDispensary";
@@ -440,6 +442,9 @@ function breedPage() {
       h("div", { class: "fd-row", style: { marginTop: "6px" } },
         h("button", { disabled: locked || farmHere || !I.belly && !(I.held.nips.ml >= 1) ? true : undefined, onclick: () => { const n = seedDrain(); note = n ? "You let it all run out: " + amountSay(n) + ". A seal still holds what's behind it." : "Nothin' to let out but what's sealed in."; draw(); } }, "Let it all out"),
         h("span", { class: "fd-muted" }, locked ? "Hardcore: it drains on its own, or your keyholders take the seal out." : farmHere ? "On the farm, the farm girl's books say what's in you." : "Anythin' not sealed in drains away at once.")),
+      hookedOn().length ? h("div", { style: { marginTop: "6px" } }, hookedOn().map((x) => h("div", null, "💭 Hooked on " + x.nm + "'s seed: " + ["", "a taste for it", "wantin' it", "achin' for it", "needin' it", "desperate for it"][x.lv] + ", " + leftWords(x.left) + " left"))) : null,
+      h("label", { style: { marginTop: "6px" } }, h("input", { type: "checkbox", disabled: locked, checked: S.noHook ? undefined : true, onchange: (e) => { st().noHook = !e.target.checked; if (st().noHook) unhook(false); save(); draw(); } }), h("b", null, "Addictive seed can hook me")),
+      h("div", { class: "fd-muted" }, "A load set up as addictive (in somebody's Deed) leaves you hooked on whoever's seed it was: your mind keeps driftin' back to them, in the farm's words or lines they wrote, harder and oftener the more loads you take. Only you see your thoughts; deep in it, the room notices now and then. Half a day a load, a week at most; your safeword clears it. Off: it never takes."),
       h("div", { class: "fd-muted", style: { marginTop: "4px" } }, "A crafted needle, drink or bit of gear that says it carries seed (Insemination, Seed Syringe, Cum Shot, filled with my seed) puts its crafter's own seed in you, as much as it says, where it says: \"500 ml pussy, 1 L ass, 2 gallons mouth, 50 ml nipples\", or \"in every hole\". A Breeder's Seal (gear that says so) keeps every drop in the hole it's in, opens only for its maker's seed, and while it's in only its maker's loads can catch. Off the farm it drains slowly and drips; your Dispensary hands every load to the farm girl, where it can catch with its crafter as sire" + (I.no === "breedable" ? ". She isn't bookin' yours right now: ?breedable on, in her room." : I.waiting ? " (" + I.waiting + " waitin' for her)." : "."))));
   }
   return kids;

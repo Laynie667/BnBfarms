@@ -21,7 +21,8 @@ import { add } from "./ledger";
 import { note, oneLine } from "./text";
 import { RANKS, ix, isRank, type Rank } from "./ranks";
 import { rankOf, ownerOf, UP_FROM } from "./ladder";
-import { hardOn, isKey, keyholders, mirrorKeys } from "./ring";   // (ring.ts uses setRole for your Key ring)
+import { hardOn, isKey, keyholders, mirrorKeys } from "./ring";
+import { onlyTheirs } from "./private";   // (ring.ts uses setRole for your Key ring)
 import { sendTo, type Msg } from "./wire";
 
 export interface Perm {
@@ -213,7 +214,8 @@ export const askRole = (mn: number, role: RoleId, who: number, on: boolean): boo
 function viewFor(mn: number): Record<string, unknown> {
   const S = st();
   return {
-    name: myName(), you: rankOf(mn), hard: hardOn(), preset: S.preset, stock: S.stock, owner: ownerOf(), keys: S.keys.slice(), mistresses: S.mistresses.slice(),
+    name: myName(), you: rankOf(mn), hard: hardOn(), preset: S.preset, stock: S.stock, owner: ownerOf(),
+    keys: onlyTheirs(S.keys.slice(), mn, (k) => k === mn), mistresses: onlyTheirs(S.mistresses.slice(), mn, (k) => k === mn),   // (a private Deed: private.ts)
     perms: PERMS.map((P) => { const s = say(P.id); return { id: P.id, min: s.min, self: s.self, may: hasSay(mn, P.id), places: placesFor(mn, P.id) }; }),
     roles: { key: !hardOn() && may(mn, "roles") && ix("key") >= topFor(mn), mistress: may(mn, "roles") && ix("mistress") >= topFor(mn) },
   };

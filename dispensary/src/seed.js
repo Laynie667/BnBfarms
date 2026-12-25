@@ -40,6 +40,7 @@ import "./lines-seed.js";
 import { takeQuick } from "./carry.js";
 import { capWorn, capAmount, CAP_MAX, CAP_CEIL, CAP_PERM_ML, CAP_TONIC_ML, TONIC_MIN, TRAIN_H } from "../../shared/capacity.js";
 import { DRIP_WORDS, INJECT_WORDS, TRIGGERS } from "./worn.js";
+import { hookOn } from "./hooked.js";
 
 const W = window, MIN = 60000, HOUR = 3600000;
 // (Dec 25) an ovipositor's load, set up in the Deed ("ovi=1" with the amounts): eggs pumped in with it. The farm girl
@@ -192,6 +193,8 @@ export function seedGive(o) {
   }
   save(); tellPage({ type: "seed" });
   if (here) sendSoon();
+  // (Dec 25) an addictive load: you're hooked on whose seed it was (hooked.js). o.hook: the maker's lines, if any
+  if (Array.isArray(o.hook) && went.length) { try { hookOn(sire, { nm: f.nm, lines: o.hook, x: o.x, deed: !!o.deed }); } catch (e) { /* fine */ } }
   for (const h of holes) if (spilt[h] >= 5) leak(h, spilt[h]);
   if (o.via === "breed") { if (went.length && !o.silent) local("💦 It left " + amountSay(total) + " of " + poss(sire, o.nm).replace(/^their own$/, "your own") + " seed in your " + holeList(went) + "."); }
   else if (!o.quiet) {

@@ -67,12 +67,13 @@
     }
   }
   // who's been asked, who's said what (staff)
-  function renewalsList(){
+  function renewalsList(viewer){
     contractsLedger();
     const now = Date.now(), seen = new Set(), out = [];
     for (let i = L.contracts.length - 1; i >= 0; i--){
       const x = L.contracts[i];
       if (!x.until || seen.has(x.mn) || !(x.renewAt || x.renewSaid)) continue;
+      if (viewer !== undefined && !contractSeen(x, viewer)) continue;   // (Dec 25: a private holder's, only for them and its maker)
       const live = x.status === "signed" && x.until > now, waiting = x.status === "ended" && x.renewSaid === "yes" && !x.renewOffered && now - (x.endedAt || x.until) < RENEW_KEEP;
       if (!live && !waiting) continue;
       seen.add(x.mn);
@@ -111,7 +112,7 @@
         " ?renew yes or ?renew no.");
       return;
     }
-    const rows = renewalsList();
+    const rows = renewalsList(sender);
     const line = (r) => "  • "+r.name+" · "+"\""+r.title+"\""+(r.dur ? " ("+r.dur+")" : "")+" · "+(r.ended ? "ended" : "ends in "+Math.max(1, Math.round((r.until - Date.now())/3600000))+" h")+
       " · "+(r.said === "yes" ? (r.offered ? "offered again" : "SAID YES"+(r.here ? ", here now" : ", not here")) : r.said === "no" ? "said no" : "asked, no answer yet");
     R("📜 CONTRACT RENEWALS\n"+(rows.length ? rows.map(line).join("\n") : "  Nobody's been asked yet. I ask a day before a timed contract ends.")+
@@ -119,7 +120,7 @@
   }
   function renewStateFor(mn, s){
     if (!isStaff(mn)) return;
-    const rows = renewalsList(); if (rows.length) s.renewals = rows.map(r => Object.assign({}, r, { until: Math.ceil(r.until/60000)*60000 }));
+    const rows = renewalsList(mn); if (rows.length) s.renewals = rows.map(r => Object.assign({}, r, { until: Math.ceil(r.until/60000)*60000 }));
   }
   if (W.__FARMHAND_TEST__) Object.assign(W, { __renewTick: () => renewTick(), __renewable: (m) => renewable(m), __renewals: () => renewalsList() });
 

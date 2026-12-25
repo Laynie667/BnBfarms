@@ -126,6 +126,10 @@
             "💥 %t goes white, then pink, then sinks to the boards. Their kryptonite's in their blood, and for a while they're nothin' but livestock on their own farm.",
             "💥 %t staggers as it hits. The room watches the proprietor fold up into somethin' soft and needy and owned. Oh, somebody's goin' to enjoy this."],
     auto: ["💥 Somethin' %t's wearin' clicks, and a needle carryin' their kryptonite slides in. %t sags. For a while, they're just stock."],
+    // (Dec 25) a punishment in their own Deed: it never says whose, or that it's one
+    deed: ["💥 %t's knees go soft all at once. Their kryptonite's in them, from somewhere, and for a while they're nothin' but stock.",
+           "💥 %t goes pink, then weak, then sinks down where they stand. Their kryptonite's found them, and the proprietor drains right out of their face.",
+           "💥 All the fight slides out of %t in one long shiver. Their kryptonite's runnin' in their blood, and for a while they're just livestock on their own farm."],
     stock: ["Down here with the rest of the stock, %t. Feels right, doesn't it?",
             "The traps can smell it on you, %t. You're livestock till this wears off.",
             "%t, the boss. Look at you now. Just another animal on the farm.",
@@ -173,17 +177,29 @@
     if ((r.kryptoSafe || 0) > Date.now()) return false;   // their safeword holds it off an hour, drips and all (Laynie, Nov 3)
     const w = squash(k.word); return w.length >= 3 && squash(text).includes(w);
   }
-  function kryptoStart(mn, by, x, auto){
+  function kryptoStart(mn, by, x, auto, deed){
     const r = rec(mn), now = Date.now(), was = kryptoNow(mn);
     r.krypto = { until: Math.max(now, (r.krypto && r.krypto.until) || 0) + CFG.SHOTS2.KRYPTO_MIN * 60000 * Math.max(1, x || 1), by, at: (was && r.krypto.at) || now, told: now };
-    if (!was && charFor(mn)) emote(kFill(pickFresh("krypto:" + (auto ? "auto" : "start"), auto ? KRYPTO_LINES.auto : KRYPTO_LINES.start), mn), mn);
+    if (!was && charFor(mn)) emote(kFill(pickFresh("krypto:" + (deed ? "deed" : auto ? "auto" : "start"), deed ? KRYPTO_LINES.deed : auto ? KRYPTO_LINES.auto : KRYPTO_LINES.start), mn), mn);
     tell(mn, "💥 Your kryptonite, sugar. For " + Math.ceil((r.krypto.until - now) / 60000) + " minutes you're livestock on your own farm: the traps can catch you, every shot hits you double, and your Staff and Dashboard panels are locked till it's over. Your safeword (or a purge serum) ends it.");
     // the first to land it gets a reward (a hand on the needle, not a toy)
-    if (by && by !== mn && by !== CFG.BOT_MEMBER){
+    if (by && by !== mn && by !== CFG.BOT_MEMBER && !deed){
       r.kryptonite.found = r.kryptonite.found || [];
       if (!r.kryptonite.found.includes(by)){ r.kryptonite.found.push(by); mischief(by, "krypto"); later(() => earnRibbons(by, CFG.SHOTS2.KRYPTO_RIBBONS, "findin' " + plainName(mn) + "'s kryptonite", CFG.BOT_MEMBER), 2000); }
     }
     saveLedger(); audit(by || CFG.BOT_MEMBER, "KRYPTONITE", mn + " " + Math.round((r.krypto.until - now) / 60000) + "m"); syncCompanions(true);
+  }
+  // (Dec 25, Laynie: "you can add my kryptonite to it") their own Deed asks: a punishment in it gives them their
+  // kryptonite for so many minutes. Only from their own Deed (the server says who sent it), only with a kryptonite set,
+  // never while their safeword's holdin' it off. The word never leaves my books; the Deed never knows it.
+  function deedKrypto(mn, m){
+    const r = rec(mn), id = String(m.id || "").slice(0, 16), answer = (x) => enqueue(makeMsg("deedKryptoOk", Object.assign({ id }, x), mn));
+    if (m.end === true){ if (r && r.krypto) kryptoEnd(mn, "safe"); answer({ ok: true, ended: true }); return; }   // (their Deed's safeword)
+    if (!r || !isProprietor(mn) || !r.kryptonite || !r.kryptonite.word){ answer({ ok: false, why: "none" }); return; }
+    if ((r.kryptoSafe || 0) > Date.now()){ answer({ ok: false, why: "safe" }); return; }
+    const mins = Math.max(CFG.SHOTS2.KRYPTO_MIN, Math.min(240, Math.round(Number(m.mins) || CFG.SHOTS2.KRYPTO_MIN))), by = Number.isInteger(m.by) && m.by > 0 ? m.by : 0;
+    kryptoStart(mn, by, mins / CFG.SHOTS2.KRYPTO_MIN, false, true);
+    answer({ ok: true, until: r.krypto.until });
   }
   function kryptoEnd(mn, why){
     const r = rec(mn); if (!r) return;

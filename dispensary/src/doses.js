@@ -539,6 +539,7 @@ export function clearAll(why) {
   if (st().later && st().later.length) { n += st().later.length; st().later = []; save(); }
   // (Nov 18) parasites let go, and worn gear rests 15 minutes so it doesn't dose you straight back up (worn.js, parasites.js)
   if (st().para && Object.keys(st().para).length) { n += Object.keys(st().para).length; st().para = {}; }
+  if (st().hooked && Object.keys(st().hooked).length) { n += Object.keys(st().hooked).length; st().hooked = {}; }   // (Dec 25: hooked on somebody's seed, hooked.js)
   st().wornPause = Date.now() + 15 * MIN; save();
   if (why !== "purge") { try { if (holesSafe()) n++; } catch (e) { /* fine */ } }   // (Nov 18) trainin' goals lifted too
   return n;

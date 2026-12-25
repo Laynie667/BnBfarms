@@ -6,6 +6,8 @@ export const VERSION: string = typeof __FARMHAND_VERSION__ === "string" ? __FARM
 
 export const BOT = 260239;                                 // the farm girl
 export const PROPRIETORS: readonly number[] = [221397, 232922];   // Laynie and Alexia
+// (Dec 25, Laynie) a Deed whose binding is read only by its player and whoever made each thing in it (private.ts)
+export const PRIVATE_SELF: readonly number[] = [221397];
 export const KEY = "FarmhandDeed";                         // Player.ExtensionSettings key: on your account, not one browser
 export const MOD_NAME = "FarmhandDeed";
 

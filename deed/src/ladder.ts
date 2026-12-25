@@ -14,13 +14,14 @@
 */
 import { W, me, isMember } from "./game";
 import { BOT, PROPRIETORS } from "./config";
+import { privateMe } from "./private";
 import { st } from "./store";
 import { RANKS, type Rank } from "./ranks";
 
 export { RANKS, type Rank };
 const list = (v: unknown): number[] => (Array.isArray(v) ? v.filter(isMember) : []);
 export const ownerOf = (): number => { const o = W.Player && W.Player.Ownership; const n = o && o.MemberNumber; return isMember(n) && n !== me() ? n : 0; };
-export const isFarm = (mn: number): boolean => st().stock && (mn === BOT || PROPRIETORS.includes(mn)) && mn !== me();
+export const isFarm = (mn: number): boolean => st().stock && (mn === BOT || (PROPRIETORS.includes(mn) && !privateMe())) && mn !== me();   // (a private Deed: only the farm girl herself, private.ts)
 export const loversOf = (): number[] => list(((W.Player && W.Player.Lovership) || []).map((l) => l && l.MemberNumber)).filter((m) => m !== me());
 
 export function rankOf(mn: number): Rank {

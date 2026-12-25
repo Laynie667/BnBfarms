@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.127.0
+// @version      0.128.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8972,7 +8972,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.127.0";
+  var VERSION = "0.128.0";
   var COMPANION_VERSION = "0.117.0";
 
   // bot-parts:farmhand-bot-parts
@@ -8987,6 +8987,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ROOM_PRIVATE: false,
       ROOM_ADMINS: [221397, 232922, 260239],
       PROPRIETORS: [221397, 232922],
+      // (Dec 25) a contract one of these holds is read only by them and whoever made it
+      PRIVATE_CONTRACTS: [221397],
       LOG_READERS: [221397],
       // who gets the Log tab: the record of what players see and send (10z9-chatlog.js)
       BOT_MEMBER: 260239,
@@ -16253,6 +16255,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       L2.contractTemplates = L2.contractTemplates || {};
       L2.contracts = L2.contracts || [];
     }
+    const privateHolder = (mn) => (CFG.PRIVATE_CONTRACTS || []).includes(mn);
+    function contractSeen(x, by) {
+      return !privateHolder(x.mn) || by === x.mn || !!x.by && by === x.by;
+    }
     function farmInfo() {
       const staff = Object.keys(L2.people).map(Number).filter((m) => isStaff(m));
       return { bot: CFG.BOT_MEMBER, staff, rooms: CFG.CONTRACT_ROOMS && CFG.CONTRACT_ROOMS.length ? CFG.CONTRACT_ROOMS : [CFG.ROOM_NAME] };
@@ -16414,7 +16420,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           audit(mn, "CONTRACT_SIGNED", x.title);
         }
         contractSignedNow(mn);
-        notifyStaff("\u{1F4DC} " + plainName(mn) + ' signed the farm contract "' + m[1] + '".', true);
+        if (!privateHolder(mn)) notifyStaff("\u{1F4DC} " + plainName(mn) + ' signed the farm contract "' + m[1] + '".', true);
+        else if (x && x.by && x.by !== mn) tell(x.by, "\u{1F4DC} " + plainName(mn) + ' signed your contract "' + m[1] + `". It's between the two of you: nobody else sees it.`);
         const tpl = x && contractTemplate(x.tpl), dress = tpl ? tpl.outfit === void 0 ? "auto" : tpl.outfit : "auto";
         const slot = dress === "auto" ? outfitSlotFor(mn) : dress, r = rec(mn);
         if (slot && r && r.ownOutfit) {
@@ -34050,6 +34057,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "\u{1F4A5} %t staggers as it hits. The room watches the proprietor fold up into somethin' soft and needy and owned. Oh, somebody's goin' to enjoy this."
       ],
       auto: ["\u{1F4A5} Somethin' %t's wearin' clicks, and a needle carryin' their kryptonite slides in. %t sags. For a while, they're just stock."],
+      // (Dec 25) a punishment in their own Deed: it never says whose, or that it's one
+      deed: [
+        "\u{1F4A5} %t's knees go soft all at once. Their kryptonite's in them, from somewhere, and for a while they're nothin' but stock.",
+        "\u{1F4A5} %t goes pink, then weak, then sinks down where they stand. Their kryptonite's found them, and the proprietor drains right out of their face.",
+        "\u{1F4A5} All the fight slides out of %t in one long shiver. Their kryptonite's runnin' in their blood, and for a while they're just livestock on their own farm."
+      ],
       stock: [
         "Down here with the rest of the stock, %t. Feels right, doesn't it?",
         "The traps can smell it on you, %t. You're livestock till this wears off.",
@@ -34134,12 +34147,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const w = squash(k.word);
       return w.length >= 3 && squash(text).includes(w);
     }
-    function kryptoStart(mn, by, x, auto) {
+    function kryptoStart(mn, by, x, auto, deed) {
       const r = rec(mn), now = Date.now(), was = kryptoNow(mn);
       r.krypto = { until: Math.max(now, r.krypto && r.krypto.until || 0) + CFG.SHOTS2.KRYPTO_MIN * 6e4 * Math.max(1, x || 1), by, at: was && r.krypto.at || now, told: now };
-      if (!was && charFor(mn)) emote(kFill(pickFresh("krypto:" + (auto ? "auto" : "start"), auto ? KRYPTO_LINES.auto : KRYPTO_LINES.start), mn), mn);
+      if (!was && charFor(mn)) emote(kFill(pickFresh("krypto:" + (deed ? "deed" : auto ? "auto" : "start"), deed ? KRYPTO_LINES.deed : auto ? KRYPTO_LINES.auto : KRYPTO_LINES.start), mn), mn);
       tell(mn, "\u{1F4A5} Your kryptonite, sugar. For " + Math.ceil((r.krypto.until - now) / 6e4) + " minutes you're livestock on your own farm: the traps can catch you, every shot hits you double, and your Staff and Dashboard panels are locked till it's over. Your safeword (or a purge serum) ends it.");
-      if (by && by !== mn && by !== CFG.BOT_MEMBER) {
+      if (by && by !== mn && by !== CFG.BOT_MEMBER && !deed) {
         r.kryptonite.found = r.kryptonite.found || [];
         if (!r.kryptonite.found.includes(by)) {
           r.kryptonite.found.push(by);
@@ -34150,6 +34163,25 @@ The drones never all make it to the case. %u stays as it is, achin'.
       saveLedger();
       audit(by || CFG.BOT_MEMBER, "KRYPTONITE", mn + " " + Math.round((r.krypto.until - now) / 6e4) + "m");
       syncCompanions(true);
+    }
+    function deedKrypto(mn, m) {
+      const r = rec(mn), id = String(m.id || "").slice(0, 16), answer = (x) => enqueue(makeMsg("deedKryptoOk", Object.assign({ id }, x), mn));
+      if (m.end === true) {
+        if (r && r.krypto) kryptoEnd(mn, "safe");
+        answer({ ok: true, ended: true });
+        return;
+      }
+      if (!r || !isProprietor(mn) || !r.kryptonite || !r.kryptonite.word) {
+        answer({ ok: false, why: "none" });
+        return;
+      }
+      if ((r.kryptoSafe || 0) > Date.now()) {
+        answer({ ok: false, why: "safe" });
+        return;
+      }
+      const mins = Math.max(CFG.SHOTS2.KRYPTO_MIN, Math.min(240, Math.round(Number(m.mins) || CFG.SHOTS2.KRYPTO_MIN))), by = Number.isInteger(m.by) && m.by > 0 ? m.by : 0;
+      kryptoStart(mn, by, mins / CFG.SHOTS2.KRYPTO_MIN, false, true);
+      answer({ ok: true, until: r.krypto.until });
     }
     function kryptoEnd(mn, why) {
       const r = rec(mn);
@@ -35295,6 +35327,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if (m.type === "deedHello") {
         onDeedHello(mn, m);
+        return true;
+      }
+      if (m.type === "deedKrypto") {
+        deedKrypto(mn, m);
         return true;
       }
       if (m.type === "doseDone") {
@@ -51598,12 +51634,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (lead2 && lead2 !== mn) beep(lead2, "\u{1F4DC} " + plainName(mn) + " said no to another " + what + ".");
       }
     }
-    function renewalsList() {
+    function renewalsList(viewer) {
       contractsLedger();
       const now = Date.now(), seen = /* @__PURE__ */ new Set(), out = [];
       for (let i = L2.contracts.length - 1; i >= 0; i--) {
         const x = L2.contracts[i];
         if (!x.until || seen.has(x.mn) || !(x.renewAt || x.renewSaid)) continue;
+        if (viewer !== void 0 && !contractSeen(x, viewer)) continue;
         const live = x.status === "signed" && x.until > now, waiting = x.status === "ended" && x.renewSaid === "yes" && !x.renewOffered && now - (x.endedAt || x.until) < RENEW_KEEP;
         if (!live && !waiting) continue;
         seen.add(x.mn);
@@ -51674,13 +51711,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("\u{1F4DC} Your farm contract " + renewWhat(x) + (x.until > Date.now() ? " ends in about " + renewHours(x) + " hours." : " has ended.") + (x.renewSaid === "yes" ? " You've said you'd like another: staff will offer it in person." : x.renewSaid === "no" ? " You've said no more after it." : "") + " ?renew yes or ?renew no.");
         return;
       }
-      const rows = renewalsList();
+      const rows = renewalsList(sender);
       const line = (r) => "  \u2022 " + r.name + ' \xB7 "' + r.title + '"' + (r.dur ? " (" + r.dur + ")" : "") + " \xB7 " + (r.ended ? "ended" : "ends in " + Math.max(1, Math.round((r.until - Date.now()) / 36e5)) + " h") + " \xB7 " + (r.said === "yes" ? r.offered ? "offered again" : "SAID YES" + (r.here ? ", here now" : ", not here") : r.said === "no" ? "said no" : "asked, no answer yet");
       R("\u{1F4DC} CONTRACT RENEWALS\n" + (rows.length ? rows.map(line).join("\n") : "  Nobody's been asked yet. I ask a day before a timed contract ends.") + "\n\n?renew offer <who> offers the same contract again (herdmasters and up, with them here in the room).");
     }
     function renewStateFor(mn, s) {
       if (!isStaff(mn)) return;
-      const rows = renewalsList();
+      const rows = renewalsList(mn);
       if (rows.length) s.renewals = rows.map((r) => Object.assign({}, r, { until: Math.ceil(r.until / 6e4) * 6e4 }));
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __renewTick: () => renewTick(), __renewable: (m) => renewable(m), __renewals: () => renewalsList() });
@@ -82363,7 +82400,7 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
           switch (sub) {
             case "list": {
               const saved = Object.keys(L2.contractTemplates);
-              const live = L2.contracts.filter((x) => x.status === "signed" || x.status === "offered" || x.status === "releasing");
+              const live = L2.contracts.filter((x) => (x.status === "signed" || x.status === "offered" || x.status === "releasing") && contractSeen(x, sender));
               R("\u{1F4DC} FARM CONTRACTS\nReady-made: fun \xB7 deep \xB7 nhl" + (saved.length ? "\nYours: " + saved.join(" \xB7 ") : "") + "\n\nIN FORCE OR OFFERED\n" + (live.length ? live.map(contractLine).join("\n") : "  none right now") + "\n\n?contract show <name> [who] \xB7 ?contract offer <name> <who> <12h|1d|1w|2w|1m|perm> \xB7 ?contract release <who> \xB7 ?contract check <who> \xB7 ?renew (who'd like theirs again)" + (owner ? '\n?contract new <name> [from fun|deep|nhl] \xB7 add \xB7 set \xB7 remove \xB7 title \xB7 terms \xB7 policy \xB7 delete \xB7 ?contract rules\nMade for each person when offered: {name} {Species} {species} {pet} in any text, like nickname="BnB {Species} {name}" \u2192 BnB Cow Vicky' : ""));
               break;
             }
@@ -82422,10 +82459,14 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
                 R("They need to be here in the room for me to ask their BC+, hon.");
                 break;
               }
+              if (privateHolder(t) && sender !== t && !L2.contracts.some((x) => x.mn === t && x.by === sender)) {
+                R("\u{1F4DC} " + plainName(t) + "'s contracts are private, sugar: only they and whoever made one can read it.");
+                break;
+              }
               enqueue(queryMsg(t));
               R("\u{1F4DC} Askin' " + plainName(t) + "'s BC+ what farm contracts they hold\u2026");
               later(() => {
-                const mine = L2.contracts.filter((x) => x.mn === t && x.status !== "declined");
+                const mine = L2.contracts.filter((x) => x.mn === t && x.status !== "declined" && contractSeen(x, sender));
                 reply(sender, mine.length ? "\u{1F4DC} " + mine.map(contractLine).join("\n") : plainName(t) + " holds no farm contracts.", replyCh);
               }, 4e3);
               break;

@@ -25,6 +25,7 @@ import { may } from "../perms";
 import { hardOn } from "../ring";
 import { sendTo, type Msg } from "../wire";
 import { met, cleanCond, condWords } from "./cond";
+import { seesAll } from "../private";
 import { freshCond, cleanPunCfg, type RuleDef, type RuleState, type SetDef, type Limit, type Cond } from "./types";
 
 const DEFS = new Map<string, RuleDef>();
@@ -232,7 +233,9 @@ export const askRuleSet = (mn: number, id: string, patch: RulePatch): boolean =>
 export const askBookSet = (mn: number, cond: Cond): boolean => { expect[mn] = Date.now(); return sendTo(mn, "deedBookSet", { cond }); };
 function viewFor(mn: number): Record<string, unknown> {
   const S = st();
-  return { name: myName(), rules: S.rules, limits: S.limits, book: bookCond(), may: may(mn, "rules"), limited: may(mn, "rules.limited"), hard: hardOn(), status: statusOf() };
+  // (a private Deed: only the rules they set, private.ts)
+  const rules = seesAll(mn) ? S.rules : Object.fromEntries(Object.entries(S.rules).filter(([, r]) => r && (r as RuleState).by === mn));
+  return { name: myName(), rules, limits: S.limits, book: bookCond(), may: may(mn, "rules"), limited: may(mn, "rules.limited"), hard: hardOn(), status: statusOf() };
 }
 const sentAt: Record<number, number[]> = {};
 const slow = (mn: number): boolean => { const t = Date.now(), l = (sentAt[mn] = (sentAt[mn] || []).filter((x) => t - x < 60000)); if (l.length >= 30) return true; l.push(t); return false; };

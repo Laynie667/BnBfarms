@@ -13,7 +13,8 @@
    • Your safeword ends them: outside hardcore all of them; in hardcore, lines and those that keep you from talkin', and
      the game's own safeword ends the gear ones too (it frees your body, and nothin' here puts it back).
 */
-import { W, me, isMember, nameOf, who, inRoom } from "../game";
+import { W, me, isMember, nameOf, who, inRoom, here } from "../game";
+import { BOT, PROPRIETORS } from "../config";
 import { st, save, changed } from "../store";
 import { now } from "../clock";
 import { add } from "../ledger";
@@ -26,9 +27,10 @@ import { dosing } from "../parts";
 import { defOf, state, limitOf, whenBroken, memo, remember, handsOff } from "./engine";
 import { addCheck, sayAsDeed } from "./speech";
 import { capture, cleanSpec, known, wear, takeOff, unlock, lockOn, worn, lockedWith, push, LOCKS, type Spec } from "./gear";
+import { onlyTheirs } from "../private";
 import type { RuleState } from "./types";
 
-export type PunKind = "item" | "rule" | "lines" | "dose";
+export type PunKind = "item" | "rule" | "lines" | "dose" | "krypto";
 export interface PunDef {
   id: string; name: string; kind: PunKind; mins: number; tell: boolean; by: number; at: number;
   group?: string; item?: Spec; lock?: string; off?: boolean;   // gear: where, what, its lock, and whether it comes off when it's over
@@ -38,7 +40,17 @@ export interface PunDef {
 }
 export type DoseHow = "once" | "later" | "drip" | "shot";
 // a dose of it: how strong, its pick (p, and what that's called), and how long each lasts (len, minutes; 0 = its own)
-export interface DoseOne { id: string; name: string; strength: "whole" | "half" | "double" | "triple"; p?: string; pl?: string; len?: number; }
+// a load can be addictive too (hook: the maker's own lines for what they'll think, maybe none: the Dispensary's hooked.js)
+export interface DoseOne { id: string; name: string; strength: "whole" | "half" | "double" | "triple"; p?: string; pl?: string; len?: number; hook?: string[]; }
+// how a load's measured (mL in the end): what the one makin' it picked
+export const UNITS: Record<string, [number, string, string]> = { ml: [1, "mL", "mL"], l: [1000, "litre", "litres"], oz: [29.5735, "ounce", "ounces"], cup: [236.588, "cup", "cups"],
+  pint: [473.176, "pint", "pints"], gal: [3785.41, "gallon", "gallons"] };
+export const LOAD_MAX = 20000;   // (the most one hole takes, the Dispensary's own)
+export function amountIn(ml: number, unit: string): string {
+  const u = UNITS[unit] || UNITS.ml, q = Math.round((ml / u[0]) * 100) / 100;
+  return (unit === "ml" || !UNITS[unit] ? Math.round(ml) + " mL" : String(q) + " " + (q === 1 ? u[1] : u[2]));
+}
+const cleanHook = (v: unknown): string[] | undefined => (v === true ? [] : Array.isArray(v) ? v.map((x) => oneLine(x, 160)).filter(Boolean).slice(0, 5) : undefined);
 export const HOW_NAMES: Record<DoseHow, string> = { once: "given once", later: "a time-release capsule (it goes off 5 to 40 minutes on)", drip: "an IV drip (kept in the whole time)", shot: "an auto-injector" };
 export interface Running {
   id: string; name: string; kind: PunKind; why: string; by: number; start: number; until: number;   // until 0: till it's lifted (or written)
@@ -47,7 +59,7 @@ export interface Running {
   text?: string; count?: number; done?: number; quiet?: boolean;
   doses?: DoseOne[]; how?: DoseHow; every?: number; giver?: number; also?: number; last?: number; drip?: number; balked?: boolean;
 }
-export const KIND_NAMES: Record<PunKind, string> = { item: "gear put on you", rule: "a rule forced on", lines: "lines to write", dose: "a dose (the Dispensary's)" };
+export const KIND_NAMES: Record<PunKind, string> = { item: "gear put on you", rule: "a rule forced on", lines: "lines to write", dose: "a dose (the Dispensary's)", krypto: "their kryptonite (the farm's)" };
 const STRENGTHS = ["whole", "half", "double", "triple"] as const;
 // a load (the Seed dose): "vulva=500", and ",ovi=1" for an ovipositor's (it leaves eggs)
 export const LOAD_RE = /^(vulva|butt|mouth|both|every)=(\d{1,5})(,ovi=1)?$/;
@@ -61,6 +73,8 @@ function cleanDoses(list: unknown[]): DoseOne[] {
     if (typeof o.p === "string" && (/^[a-z0-9]{1,12}$/.test(o.p) || LOAD_RE.test(o.p))) { one.p = o.p; one.pl = oneLine(o.pl || o.p, 60) || o.p; }
     const len = int(o.len, 0, 600, 0);
     if (len) one.len = len;
+    const hook = o.id === "seed" ? cleanHook(o.hook) : undefined;
+    if (hook) one.hook = hook;
     out.push(one);
   }
   return out;
@@ -78,7 +92,7 @@ export const punOf = (id: string): PunDef | undefined => defs()[id];
 function cleanDef(id: string, raw: unknown): PunDef | null {
   const x = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
   if (!x || !ID.test(id)) return null;
-  const kind = x.kind === "item" || x.kind === "rule" || x.kind === "lines" || x.kind === "dose" ? x.kind : null;
+  const kind = x.kind === "item" || x.kind === "rule" || x.kind === "lines" || x.kind === "dose" || x.kind === "krypto" ? x.kind : null;
   if (!kind) return null;
   const d: PunDef = { id, name: oneLine(x.name || KIND_NAMES[kind], 40) || KIND_NAMES[kind], kind, mins: int(x.mins, 0, 10080, 30), tell: x.tell === true, by: isMember(x.by) ? x.by : 0, at: int(x.at, 0, 4e12, 0) };
   if (kind === "item") {
@@ -88,6 +102,7 @@ function cleanDef(id: string, raw: unknown): PunDef | null {
   }
   if (kind === "rule") { if (typeof x.rule !== "string" || !defOf(x.rule)) return null; d.rule = x.rule; }
   if (kind === "lines") { d.text = oneLine(x.text, 200); if (!d.text) return null; d.count = int(x.count, 1, 100, 10); d.quiet = x.quiet !== false; }
+  if (kind === "krypto") d.mins = int(x.mins, KRYPTO_MIN, KRYPTO_MAX, KRYPTO_MIN);
   if (kind === "dose") {
     // (0.9.0 kept one dose as dose/doseName/strength)
     const list = Array.isArray(x.doses) ? x.doses : typeof x.dose === "string" ? [{ id: x.dose, name: x.doseName, strength: x.strength }] : [];
@@ -131,13 +146,14 @@ export function cleanPunish(): void {
 }
 
 // ── who may ──
-export type PunWhy = "nosay" | "locked" | "yours" | "nosuch" | "full" | "bad" | "empty" | "unknown" | "never" | "limited" | "nodisp" | "nodose" | "who" | "dosefail" | "instant";
+export type PunWhy = "nosay" | "locked" | "yours" | "nosuch" | "full" | "bad" | "empty" | "unknown" | "never" | "limited" | "nodisp" | "nodose" | "who" | "dosefail" | "instant" | "nokrypto";
 export const PUN_WHY: Record<PunWhy, string> = {
   nosay: "You don't have the say for that.", locked: "Not while you're in hardcore: your keyholders hold the say.", yours: "You've given that say away.",
   nosuch: "There's no such punishment.", full: "That's as many as there can be.", bad: "That doesn't make a punishment.", empty: "There's nothin' worn there to take.",
   unknown: "The game doesn't know that thing in that slot.", nodisp: "That needs the Dispensary (0.34.0 or newer).", nodose: "The Dispensary has no dose by that name.",
   who: "They're not on the Dispensary's list of who may dose them.", dosefail: "The Dispensary didn't give it: that dose is switched off, or wouldn't take.",
-  instant: "That dose is all at once: it can't go on a drip.", never: "That rule's one of their limits: nobody puts it on them.", limited: "That rule's marked limited: it needs the say-so for limited rules.",
+  instant: "That dose is all at once: it can't go on a drip.",
+  nokrypto: "Only the farm's proprietors have a kryptonite.", never: "That rule's one of their limits: nobody puts it on them.", limited: "That rule's marked limited: it needs the say-so for limited rules.",
 };
 export function canPun(by: number): PunWhy | null {
   const r = rankOf(by);
@@ -155,8 +171,9 @@ export function makePun(by: number, m: PunMake): { why: PunWhy | null; id: strin
   const w = canPun(by);
   if (w) return { why: w, id: "" };
   if (Object.keys(defs()).length >= MAX_DEFS) return { why: "full", id: "" };
-  const kind = m.kind === "item" || m.kind === "rule" || m.kind === "lines" || m.kind === "dose" ? m.kind : null;
+  const kind = m.kind === "item" || m.kind === "rule" || m.kind === "lines" || m.kind === "dose" || m.kind === "krypto" ? m.kind : null;
   if (!kind) return { why: "bad", id: "" };
+  if (kind === "krypto" && !PROPRIETORS.includes(me())) return { why: "nokrypto", id: "" };   // (the farm keeps a kryptonite only for its proprietors)
   const raw: Record<string, unknown> = { kind, name: m.name, mins: m.mins, tell: m.tell === true, by, at: now() };
   if (kind === "item") {
     const g = typeof m.group === "string" ? m.group : "";
@@ -187,11 +204,11 @@ export function makePun(by: number, m: PunMake): { why: PunWhy | null; id: strin
       // (its pick only from what the Dispensary offers for it; a length only for one that lasts)
       let c = (b.choices || []).find((x) => x.v && x.v === String(o.p || ""));
       const lm = b.load ? LOAD_RE.exec(String(o.p || "")) : null;
-      if (lm && b.load && Number(lm[2]) >= 1 && Number(lm[2]) <= 20000) {
-        const hw = (b.load.holes.find((x) => x.v === lm[1]) || { label: lm[1] }).label, aw = (b.load.amounts.find((x) => x.v === lm[2]) || { label: lm[2] + " mL" }).label;
+      if (lm && b.load && Number(lm[2]) >= 1 && Number(lm[2]) <= LOAD_MAX) {
+        const hw = (b.load.holes.find((x) => x.v === lm[1]) || { label: lm[1] }).label, aw = amountIn(Number(lm[2]), String(o.lu || "ml"));
         c = { v: String(o.p), label: aw + " in " + (lm[1] === "every" ? "" : "the ") + hw + (lm[3] ? ", an ovipositor's (eggs)" : "") };
       }
-      list.push({ id: b.id, name: b.label, strength: o.strength, p: c ? c.v : undefined, pl: c ? c.label : undefined, len: b.instant || b.lscg ? 0 : o.len });
+      list.push({ id: b.id, name: b.label, strength: o.strength, p: c ? c.v : undefined, pl: c ? c.label : undefined, len: b.instant || b.lscg ? 0 : o.len, hook: b.load ? o.hook : undefined });
     }
     if (!list.length) return { why: "nodose", id: "" };
     const how = cleanHow(m.how);
@@ -224,9 +241,10 @@ export function summary(d: PunDef | Running): string {
   const len = "mins" in d ? (d.kind === "lines" && d.mins <= 0 ? "" : ", " + mins(d.mins)) : "";
   if (d.kind === "item") return (d.item ? d.item.name : "gear") + " on you" + (d.lock ? ", locked" : "") + len;
   if (d.kind === "rule") { const r = d.rule ? defOf(d.rule) : undefined; return "\u201c" + (r ? r.name : "a rule") + "\u201d forced on" + len; }
+  if (d.kind === "krypto") return "their kryptonite, from the farm's books" + len;
   if (d.kind === "dose") {
     const dm = "mins" in d ? (d as PunDef).mins : -1, run = dm > 0 ? ", for " + mins(dm) : dm === 0 ? ", till it's lifted" : "";
-    const x = d as PunDef & Running, list = (x.doses || []).map((o) => "a " + (o.strength !== "whole" ? o.strength + " " : "") + "dose of " + o.name + (o.pl || o.len ? " (" + [o.pl, o.len ? mins(o.len) + " a dose" : ""].filter(Boolean).join(", ") + ")" : ""));
+    const x = d as PunDef & Running, list = (x.doses || []).map((o) => "a " + (o.strength !== "whole" ? o.strength + " " : "") + "dose of " + o.name + (o.pl || o.len || o.hook ? " (" + [o.pl, o.len ? mins(o.len) + " a dose" : "", o.hook ? "addictive" + (o.hook.length ? ", with " + o.hook.length + " line" + (o.hook.length === 1 ? "" : "s") + " of theirs" : "") : ""].filter(Boolean).join(", ") + ")" : ""));
     const words = list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0] || "a dose";
     return words + (x.how === "later" ? ", time-release" : x.how === "drip" ? ", on an IV drip" + run : x.how === "shot" ? ", by an auto-injector every " + (x.every || 30) + " min" + run : "");
   }
@@ -253,6 +271,7 @@ export function startPun(id: string, why: string, again: "restart" | "stack" | "
   if (!d) return "";
   const t = now(), len = d.mins > 0 ? d.mins * 60000 : 0;
   if (d.kind === "dose" && (d.how === "once" || d.how === "later" || !d.how)) return giveDose(d, why, again, by);
+  if (d.kind === "krypto") return giveKrypto(d, why, by);
   const had = running().find((r) => r.id === id);
   if (had) {
     if (again === "ignore" || !had.until || !len || had.kind === "lines") return "";
@@ -304,7 +323,7 @@ function giveEach(name: string, doses: DoseOne[], how: "once" | "later" | "drip"
   if (!D) { doseWhy = "nodisp"; if (tellWhy) note("⚖️ \u201c" + name + "\u201d is a dose, and the Dispensary isn't here to give it."); return []; }
   const got: string[] = [], why: string[] = [];
   for (const o of doses) {
-    const r = D.dose!(o.id, o.strength, giver, also, how, { p: o.p, mins: how === "drip" ? 0 : o.len || 0 });
+    const r = D.dose!(o.id, o.strength, giver, also, how, { p: o.p, mins: how === "drip" ? 0 : o.len || 0, hook: o.hook });
     if (r.ok) { got.push(o.name); rememberDose(o.id); } else { doseWhy = r.why || "fail"; why.push(o.name + ": " + (DOSE_WHY[r.why] || "it didn't take")); }
   }
   if (why.length && tellWhy) note("⚖️ \u201c" + name + "\u201d: the Dispensary didn't give " + why.join("; ") + ".");
@@ -321,6 +340,41 @@ function giveDose(d: PunDef, why: string, again: "restart" | "stack" | "ignore",
   if (d.tell) tellRoom(myNick() + (why ? " broke \u201c" + (defOf(why) || { name: why }).name + "\u201d and is punished: " : " is punished: ") + d.name + ".");
   changed();
   return "\u201c" + d.name + "\u201d (" + summary(d) + ")";
+}
+// THEIR KRYPTONITE (Dec 25, Laynie: "you can add my kryptonite to it"): the farm girl keeps the word and the clock;
+// your Deed only asks her (deedKrypto), from your own account, so it's yours alone to ask for. Not with her: it waits
+// till you are (a day at most). She says how it went (deedKryptoOk). Your safeword (outside hardcore) ends it.
+export const KRYPTO_MIN = 30, KRYPTO_MAX = 240;
+const KRYPTO_KEEP = 24 * 3600000;
+let kryptoAsked = 0;
+function kryptoOwed(): { mins: number; by: number; at: number; name: string } | null {
+  try { const o = JSON.parse(String(memo("kryptoOwed") || "null")); return o && typeof o === "object" && now() - Number(o.at) < KRYPTO_KEEP ? o : null; } catch (e) { return null; }
+}
+function sendKrypto(): boolean {
+  const o = kryptoOwed();
+  if (!o || !here(BOT) || Date.now() - kryptoAsked < 60000) return false;
+  kryptoAsked = Date.now();
+  remember("kryptoAt", String(now()));
+  return sendTo(BOT, "deedKrypto", { id: String(o.at).slice(-12), mins: o.mins, by: o.by });
+}
+function giveKrypto(d: PunDef, why: string, by: number): string {
+  remember("kryptoOwed", JSON.stringify({ mins: d.mins, by: by || d.by || me(), at: now(), name: d.name }));
+  kryptoAsked = 0;
+  const sent = sendKrypto();
+  add(by || me(), "pun", "punished: \u201c" + d.name + "\u201d (" + summary(d) + ")" + (why ? " for breakin' \u201c" + (defOf(why) || { name: why }).name + "\u201d" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
+  if (!sent) note("⚖️ \u201c" + d.name + "\u201d: your kryptonite. It finds you the next time you're with the farm girl (within a day).");
+  changed();
+  return "\u201c" + d.name + "\u201d (" + summary(d) + ")";
+}
+// the farm girl's answer
+function onKryptoOk(m: Msg): boolean {
+  if (m.from !== BOT || m.type !== "deedKryptoOk") return false;
+  if (m.ended === true) return true;
+  const o = kryptoOwed();
+  remember("kryptoOwed", undefined);
+  if (m.ok === true) note("💥 \u201c" + (o ? o.name : "Your punishment") + "\u201d: your kryptonite's in you" + (o ? ", " + mins(o.mins) : "") + ".");
+  else note("⚖️ \u201c" + (o ? o.name : "Your punishment") + "\u201d: " + (m.why === "safe" ? "your safeword's holdin' your kryptonite off for now." : "the farm has no kryptonite of yours on its books, so nothin' happens.") );
+  return true;
 }
 // a drip or an injector that's runnin': its doses when they're due (a drip every minute, the Dispensary keeps it
 // topped up; an injector every so many minutes). True if any went in.
@@ -442,6 +496,7 @@ export function punTick(): void {
     if (r.kind === "rule" && r.rule) { if (limitOf(r.rule) === "never") endPun(r.id, "lifted", me()); else forceOn(r.rule); }
     if (r.kind === "dose") doseNow(r);
   }
+  if (kryptoOwed()) sendKrypto();
   if (dirty) push();
 }
 
@@ -462,6 +517,9 @@ export function writeLine(text: string): "ok" | "wrong" | "done" | "none" {
 export function punSafeword(hard: boolean, from: "game" | "deed"): string[] {
   const out: string[] = [];
   // the doses the Deed gave: ended again outside hardcore (the game's own safeword is the Dispensary's to answer)
+  // their kryptonite: not owed any more, and the farm girl ends it
+  if (!hard && from === "deed" && kryptoOwed()) remember("kryptoOwed", undefined);
+  if (!hard && from === "deed" && here(BOT) && now() - Number(memo("kryptoAt") || 0) < KRYPTO_MAX * 60000) { sendTo(BOT, "deedKrypto", { end: true }); remember("kryptoAt", undefined); out.push("your kryptonite"); }
   if (!hard && from === "deed") {
     const D = dosing(), ids = String(memo("punDoses") || "").split(",").map((x) => x.split(":")[0]).filter((x) => /^[a-z]{1,30}$/.test(x));
     if (D && ids.length && D.endDoses!(ids) > 0) out.push("the doses it gave");
@@ -483,9 +541,11 @@ const slow = (mn: number): boolean => { const t = Date.now(), l = (sentAt[mn] = 
 export const theirPun = (mn: number) => theirs[mn] || null;
 export const askPun = (mn: number): boolean => { expect[mn] = Date.now(); return sendTo(mn, "deedPunAsk", {}); };
 export const askPunDo = (mn: number, op: string, data: Record<string, unknown>): boolean => { expect[mn] = Date.now(); return sendTo(mn, "deedPunDo", { op, ...data }); };
-const viewFor = (mn: number): Record<string, unknown> => ({ defs: punDefs(), running: punRunning(), may: !canPun(mn) });
+// (a private Deed: only the punishments they made, and the ones of those runnin', private.ts)
+const viewFor = (mn: number): Record<string, unknown> => ({ defs: onlyTheirs(punDefs(), mn, (d) => d.by === mn), running: onlyTheirs(punRunning(), mn, (r) => r.by === mn || (!!defs()[r.id] && defs()[r.id].by === mn)), may: !canPun(mn) });
 export function onPunMsg(m: Msg): boolean {
   const from = m.from;
+  if (onKryptoOk(m)) return true;
   if (m.type === "deedPunAsk") {
     if (!may(from, "view")) { sendTo(from, "deedPunNo", { why: "view" }); return true; }
     sendTo(from, "deedPun", viewFor(from));

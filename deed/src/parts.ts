@@ -22,7 +22,7 @@ export interface DispPart {
   book?(): BookDose[];
   mayDose?(mn: number): boolean;
   safeAt?(): number;   // when the Dispensary's own safeword last lifted every dose (Date.now)
-  dose?(id: string, strength: string, by: number, also: number, how?: string, o?: { p?: string; mins?: number }): { ok: boolean; id: string; why: string; kept?: boolean };
+  dose?(id: string, strength: string, by: number, also: number, how?: string, o?: { p?: string; mins?: number; hook?: string[] }): { ok: boolean; id: string; why: string; kept?: boolean };
   endDoses?(ids: string[]): number;
 }
 export const dosing = (): DispPart | null => { const d = disp(); return d && typeof d.dose === "function" && typeof d.book === "function" ? d : null; };

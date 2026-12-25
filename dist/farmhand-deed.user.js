@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.17.0
+// @version      0.18.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.17.0" : "0.0.0";
+  var VERSION = true ? "0.18.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -312,6 +312,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     tally: {},
     rooms: {},
     orders: {},
+    brand: { on: null, offer: null, given: [] },
     themed: false,
     light: false,
     moved: 0,
@@ -411,6 +412,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const od = obj(d3.orders);
     if (od) {
       for (const [k3, v3] of Object.entries(od).slice(0, 30)) if (/^[a-z]{2,10}$/.test(k3) && (v3 === "off" || isRank(v3) && v3 !== "self" && v3 !== "blocked")) s3.orders[k3] = v3;
+    }
+    const bd = obj(d3.brand), oneBrand = (v3) => {
+      const x2 = obj(v3);
+      if (!x2 || typeof x2.id !== "string" || !/^b[a-z0-9]{6,12}$/.test(x2.id) || !isMember(x2.by)) return null;
+      const stt = x2.st === "sealed" || x2.st === "taken" ? x2.st : "offered";
+      return {
+        id: x2.id,
+        by: x2.by,
+        byName: oneLine(x2.byName, 40),
+        words: oneLine(x2.words, 100),
+        slots: (Array.isArray(x2.slots) ? x2.slots : []).filter((g2) => typeof g2 === "string" && /^[A-Za-z0-9]{1,40}$/.test(g2)).slice(0, 12),
+        at: num(x2.at, 0, T, 0),
+        witness: isMember(x2.witness) ? x2.witness : 0,
+        wName: oneLine(x2.wName, 40),
+        st: stt,
+        asked: isMember(x2.asked) ? x2.asked : 0
+      };
+    };
+    if (bd) {
+      s3.brand.on = oneBrand(bd.on);
+      s3.brand.offer = oneBrand(bd.offer);
+      if (s3.brand.on && s3.brand.on.st !== "sealed") s3.brand.on = null;
+      s3.brand.given = (Array.isArray(bd.given) ? bd.given : []).slice(-30).map((v3) => obj(v3)).filter((x2) => !!x2 && typeof x2.id === "string" && isMember(x2.to)).map((x2) => ({ id: oneLine(x2.id, 14), to: x2.to, name: oneLine(x2.name, 40), words: oneLine(x2.words, 100), at: num(x2.at, 0, T, 0), wName: oneLine(x2.wName, 40) }));
     }
     s3.themed = d3.themed === true;
     s3.light = d3.light === true;
@@ -887,16 +911,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return true;
     }
     if (act === "letout") {
-      const said = [];
+      const said2 = [];
       try {
         const D3 = disp();
         if (D3) {
           const n3 = D3.letOut(by);
-          said.push(n3 + " dose" + (n3 === 1 ? "" : "s") + " lifted");
+          said2.push(n3 + " dose" + (n3 === 1 ? "" : "s") + " lifted");
         }
       } catch (e3) {
       }
-      add(by, "key", "let you out" + (said.length ? " (" + said.join(", ") + ")" : ""), true);
+      add(by, "key", "let you out" + (said2.length ? " (" + said2.join(", ") + ")" : ""), true);
       note("\u{1F5DD}\uFE0F " + nm + " let you out: whatever was holdin' you is lifted. Hardcore itself stays on.");
       checkIn(by);
       changed();
@@ -916,21 +940,21 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return true;
     }
     if (act === "set") {
-      const said = [];
+      const said2 = [];
       try {
         const D3 = disp();
-        if (D3) said.push(...D3.keySet(by, m3));
+        if (D3) said2.push(...D3.keySet(by, m3));
       } catch (e3) {
       }
       try {
         const C3 = companion();
         const want = m3.companion;
-        if (C3 && want && typeof want === "object") said.push(...C3.setHardPrefs(want));
+        if (C3 && want && typeof want === "object") said2.push(...C3.setHardPrefs(want));
       } catch (e3) {
       }
-      if (!said.length) return true;
-      add(by, "set", "changed " + said.join(", "), true);
-      note("\u{1F5DD}\uFE0F " + nm + " changed your settings: " + said.join("; ") + ".");
+      if (!said2.length) return true;
+      add(by, "set", "changed " + said2.join(", "), true);
+      note("\u{1F5DD}\uFE0F " + nm + " changed your settings: " + said2.join("; ") + ".");
       checkIn(by);
       answer(by, proto, "state");
       return true;
@@ -2445,18 +2469,18 @@ One of mods you are using is using an old version of SDK. It will work for now b
       } catch (e3) {
       }
     }
-    const said = spoken(msg), emote = type === "Emote";
-    if (!said) return null;
+    const said2 = spoken(msg), emote = type === "Emote";
+    if (!said2) return null;
     const tests = [
       ["speech.banned", () => {
         if (emote && !setting("speech.banned", "emotes")) return null;
-        const w3 = (setting("speech.banned", "words") || []).find((x2) => hasWord(said, x2));
+        const w3 = (setting("speech.banned", "words") || []).find((x2) => hasWord(said2, x2));
         return w3 ? "you may not say \u201C" + w3 + "\u201D" : null;
       }],
       ["speech.must", () => {
         if (emote && !setting("speech.must", "emotes")) return null;
         const l3 = setting("speech.must", "words") || [];
-        return l3.length && !l3.some((x2) => hasWord(said, x2)) ? "it needs one of: " + l3.join(", ") : null;
+        return l3.length && !l3.some((x2) => hasWord(said2, x2)) ? "it needs one of: " + l3.join(", ") : null;
       }],
       ["speech.talk", () => type === "Chat" && tooMany("speech.talk") ? setting("speech.talk", "mode") === "never" ? "you may not speak out loud (whisper, or use brackets for OOC)" : "not so often: wait a bit" : null],
       ["speech.emote", () => emote && tooMany("speech.emote") ? setting("speech.emote", "mode") === "never" ? "no emotes" : "not so many emotes: wait a bit" : null],
@@ -2465,33 +2489,33 @@ One of mods you are using is using an old version of SDK. It will work for now b
         for (const [who3, title] of setting("speech.title", "titles") || []) {
           const mn = Number(who3);
           if (!isMember(mn) || !title) continue;
-          if (type === "Whisper" && target === mn || nameIn(said, mn)) {
-            if (!hasWord(said, title)) return nameOf(mn) + " is \u201C" + title + "\u201D to you";
+          if (type === "Whisper" && target === mn || nameIn(said2, mn)) {
+            if (!hasWord(said2, title)) return nameOf(mn) + " is \u201C" + title + "\u201D to you";
           }
         }
         return null;
       }],
       ["speech.doll", () => {
         if (emote) return null;
-        const w3 = wordsOf(said), most = setting("speech.doll", "words"), len = setting("speech.doll", "len");
+        const w3 = wordsOf(said2), most = setting("speech.doll", "words"), len = setting("speech.doll", "len");
         return w3.length > most ? "too many words (" + most + " at most)" : w3.some((x2) => x2.length > len) ? "a word's too long (" + len + " letters at most)" : null;
       }],
       ["speech.least", () => {
         if (emote) return null;
         const n3 = setting("speech.least", "words");
-        return wordsOf(said).length < n3 ? "say more: " + n3 + " words at least" : null;
+        return wordsOf(said2).length < n3 ? "say more: " + n3 + " words at least" : null;
       }],
       ["speech.phrases", () => {
         if (emote) return null;
         const l3 = setting("speech.phrases", "phrases") || [];
-        return l3.some((p3) => plain(p3) === plain(said)) ? null : "you may only say: " + l3.join(" / ");
+        return l3.some((p3) => plain(p3) === plain(said2)) ? null : "you may only say: " + l3.join(" / ");
       }],
       ["speech.sounds", () => {
         if (emote) return null;
         const l3 = (setting("speech.sounds", "sounds") || []).map(collapse).filter((x2) => x2);
-        return wordsOf(said).every((w3) => l3.includes(collapse(w3)) || !collapse(w3)) ? null : "only sounds: " + (setting("speech.sounds", "sounds") || []).join(", ");
+        return wordsOf(said2).every((w3) => l3.includes(collapse(w3)) || !collapse(w3)) ? null : "only sounds: " + (setting("speech.sounds", "sounds") || []).join(", ");
       }],
-      ["speech.shout", () => !emote && !enforced("speech.shout") && said.replace(/[^\p{L}]/gu, "").length >= 4 && said === said.toUpperCase() && said !== said.toLowerCase() ? "no shoutin'" : null]
+      ["speech.shout", () => !emote && !enforced("speech.shout") && said2.replace(/[^\p{L}]/gu, "").length >= 4 && said2 === said2.toUpperCase() && said2 !== said2.toLowerCase() ? "no shoutin'" : null]
     ];
     for (const [id, f4] of tests) if (holds(id) && (enforced(id) || logged(id))) {
       const why = f4();
@@ -2506,8 +2530,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
       for (const [from, to] of setting("speech.swap", "pairs") || []) if (from) out = onSpoken(out, (t3) => t3.replace(new RegExp("(^|[^\\p{L}\\p{N}])" + esc(from) + "(?=$|[^\\p{L}\\p{N}])", "giu"), (_m, pre) => pre + to));
     }
     if (enforced("speech.shout")) {
-      const said = spoken(out);
-      if (said.replace(/[^\p{L}]/gu, "").length >= 4 && said === said.toUpperCase() && said !== said.toLowerCase()) {
+      const said2 = spoken(out);
+      if (said2.replace(/[^\p{L}]/gu, "").length >= 4 && said2 === said2.toUpperCase() && said2 !== said2.toLowerCase()) {
         out = onSpoken(out, (t3) => t3.toLowerCase());
         breach("speech.shout", "Your Rule book quieted that: no shoutin'.", true);
       }
@@ -3240,10 +3264,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function giveKrypto(d3, why, by) {
     remember("kryptoOwed", JSON.stringify({ mins: d3.mins, by: by || d3.by || me(), at: now(), name: d3.name }));
     kryptoAsked = 0;
-    const sent2 = sendKrypto();
+    const sent3 = sendKrypto();
     bump("pun");
     add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
-    if (!sent2) note("\u2696\uFE0F \u201C" + d3.name + "\u201D: your kryptonite. It finds you the next time you're with the farm girl (within a day).");
+    if (!sent3) note("\u2696\uFE0F \u201C" + d3.name + "\u201D: your kryptonite. It finds you the next time you're with the farm girl (within a day).");
     changed();
     return "\u201C" + d3.name + "\u201D (" + summary(d3) + ")";
   }
@@ -3712,6 +3736,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
     tellThem(by, "lifted the curse on your " + slotName(g2));
     changed();
     return null;
+  }
+  function unweld(g2, by) {
+    const c3 = curses()[g2];
+    if (!c3 || c3.by !== by) return false;
+    lose(g2);
+    delete curses()[g2];
+    changed();
+    return true;
   }
   function fresh2(g2) {
     delete tries2[g2];
@@ -5107,6 +5139,210 @@ One of mods you are using is using an old version of SDK. It will work for now b
     setInterval(orderTick, 2e3);
   }
 
+  // deed/src/brand.ts
+  var B2 = () => st().brand;
+  var newId3 = () => "b" + Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+  var brandOn = () => B2().on;
+  var brandOffer = () => B2().offer;
+  var brandsGiven = () => B2().given;
+  function mayBrand(mn) {
+    if (!isMember(mn) || mn === me()) return "self";
+    if (rankOf(mn) === "farm") return "";
+    if (!hardOn()) return "nohard";
+    return isKey(mn) ? "" : "nokey";
+  }
+  var BRAND_WHY = {
+    self: "Nobody brands themselves.",
+    nohard: "A brand is hardcore's: they're not in hardcore.",
+    nokey: "Only a keyholder of theirs (or the farm) may brand them.",
+    had: "They bear a brand already.",
+    words: "A brand needs its words.",
+    away: "You both need to be in the room.",
+    nosuch: "There's no such brand."
+  };
+  var tellRoom2 = (text) => {
+    if (!inRoom() || typeof W.ServerSend !== "function") return;
+    sayAsDeed(() => W.ServerSend("ChatRoomChat", { Content: "Beep", Type: "Action", Dictionary: [{ Tag: "Beep", Text: text }] }));
+  };
+  function offered(from, m3) {
+    const id = typeof m3.id === "string" && /^b[a-z0-9]{6,12}$/.test(m3.id) ? m3.id : "", words2 = oneLine(m3.words, 100);
+    const why = !id ? "nosuch" : B2().on ? "had" : !words2 ? "words" : mayBrand(from);
+    if (why) {
+      sendTo(from, "deedBrandSaid", { id, ok: false, why: BRAND_WHY[why] || why });
+      return;
+    }
+    const slots = (Array.isArray(m3.slots) ? m3.slots : []).filter((g2) => typeof g2 === "string" && /^[A-Za-z0-9]{1,40}$/.test(g2)).slice(0, 12);
+    B2().offer = { id, by: from, byName: oneLine(m3.name, 40) || nameOf(from), words: words2, slots, at: now(), witness: 0, wName: "", st: "offered", asked: 0 };
+    note("\u{1F525} " + who(from) + " offers you their brand: \u201C" + words2 + "\u201D" + (slots.length ? ", weldin' on your " + slots.map(slotName).join(", ") : "") + ". /deed brand to take it or not.");
+    sendTo(from, "deedBrandSaid", { id, ok: true, why: "" });
+    save();
+    changed();
+  }
+  function takeBrand() {
+    const o3 = B2().offer;
+    if (!o3 || o3.st !== "offered") return BRAND_WHY.nosuch;
+    if (!here(o3.by)) return BRAND_WHY.away;
+    const w3 = mayBrand(o3.by);
+    if (w3) return BRAND_WHY[w3];
+    o3.st = "taken";
+    sendTo(o3.by, "deedBrandSaid", { id: o3.id, ok: true, why: "taken" });
+    save();
+    changed();
+    return "";
+  }
+  function refuseBrand() {
+    const o3 = B2().offer;
+    if (!o3) return false;
+    sendTo(o3.by, "deedBrandSaid", { id: o3.id, ok: false, why: myName() + " didn't take your brand." });
+    B2().offer = null;
+    save();
+    changed();
+    return true;
+  }
+  function askWitness(mn) {
+    const o3 = B2().offer;
+    if (!o3 || o3.st !== "taken") return "Take the brand first.";
+    if (!isMember(mn) || mn === me() || mn === o3.by) return "The witness is somebody else: not you, not the brander.";
+    if (!here(mn)) return BRAND_WHY.away;
+    o3.asked = mn;
+    sendTo(mn, "deedBrandWitnessAsk", { id: o3.id, words: o3.words, byName: o3.byName, name: myName() });
+    save();
+    changed();
+    return "";
+  }
+  function sealed2(witness2, wName) {
+    const o3 = B2().offer;
+    if (!o3) return;
+    const welded = [], not = [];
+    for (const g2 of o3.slots) {
+      const w3 = addCurse(o3.by, g2, { strict: true });
+      if (!w3 || w3 === "had") welded.push(g2);
+      else not.push(g2);
+    }
+    B2().on = { ...o3, st: "sealed", at: now(), witness: witness2, wName: wName || nameOf(witness2), slots: welded };
+    B2().offer = null;
+    bump("brands");
+    add(o3.by, "brand", "took " + nameOf(o3.by) + "'s brand \u201C" + o3.words + "\u201D, witnessed by " + nameOf(witness2) + (welded.length ? "; welded on: " + welded.map(slotName).join(", ") : ""), true);
+    note("\u{1F525} Sealed: you bear " + who(o3.by) + "'s brand, \u201C" + o3.words + "\u201D. " + who(witness2) + " witnessed it." + (not.length ? " Not welded (your limits, or nothin' there): " + not.map(slotName).join(", ") + "." : ""));
+    tellRoom2("\u{1F525} " + myName() + " bears " + nameOf(o3.by) + "'s brand: \u201C" + o3.words + "\u201D. Witnessed by " + nameOf(witness2) + ".");
+    const msg = { id: o3.id, words: o3.words, at: now(), wName: nameOf(witness2), name: myName() };
+    sendTo(o3.by, "deedBrandSealed", msg);
+    sendTo(witness2, "deedBrandSealed", { ...msg, witnessed: true });
+    save(true);
+    changed();
+  }
+  function unbrand(by, why) {
+    const b2 = B2().on;
+    if (!b2) return false;
+    for (const g2 of b2.slots) unweld(g2, b2.by);
+    B2().on = null;
+    add(by, "brand", nameOf(b2.by) + "'s brand \u201C" + b2.words + "\u201D taken off (" + why + ")", true);
+    note("\u{1F525} " + nameOf(b2.by) + "'s brand is off you (" + why + ").");
+    sendTo(b2.by, "deedBrandSaid", { id: b2.id, ok: true, why: "off" });
+    save(true);
+    changed();
+    return true;
+  }
+  function brandSafeword(hard) {
+    if (hard) return false;
+    const had = !!B2().offer;
+    if (had) {
+      B2().offer = null;
+      save();
+      changed();
+    }
+    return unbrand(me(), "your safeword") || had;
+  }
+  var sent2 = {};
+  var asks = {};
+  var witnessAsks = () => Object.entries(asks).filter(([, a3]) => here(a3.from) && Date.now() - a3.at < 36e5);
+  var said = null;
+  var brandSaid = () => said;
+  var seen = {};
+  var theirBrand = (mn) => seen[mn] || null;
+  function offerBrand(mn, words2, slots) {
+    const w3 = oneLine(words2, 100);
+    if (!w3) return BRAND_WHY.words;
+    if (!here(mn)) return BRAND_WHY.away;
+    const id = newId3();
+    sent2[mn] = id;
+    sendTo(mn, "deedBrandOffer", { id, words: w3, slots: slots.slice(0, 12), name: myName() });
+    return "";
+  }
+  function witness(id) {
+    const a3 = asks[id];
+    if (!a3 || !here(a3.from)) return false;
+    sendTo(a3.from, "deedBrandWitness", { id });
+    delete asks[id];
+    changed();
+    return true;
+  }
+  function takeOff2(mn, id) {
+    return sendTo(mn, "deedUnbrand", { id });
+  }
+  function askBrand(mn) {
+    return sendTo(mn, "deedBrandAsk", {});
+  }
+  function onBrandMsg(m3) {
+    switch (m3.type) {
+      case "deedBrandOffer":
+        offered(m3.from, m3);
+        return true;
+      case "deedBrandWitness": {
+        const o3 = B2().offer;
+        if (o3 && o3.st === "taken" && o3.id === m3.id && o3.asked === m3.from && here(o3.by)) sealed2(m3.from, nameOf(m3.from));
+        return true;
+      }
+      case "deedUnbrand": {
+        const b2 = B2().on;
+        if (b2 && b2.id === m3.id && (m3.from === b2.by || rankOf(m3.from) === "farm")) unbrand(m3.from, m3.from === b2.by ? "the brander took it off" : "the farm took it off");
+        return true;
+      }
+      case "deedBrandAsk": {
+        const b2 = B2().on;
+        if (rankOf(m3.from) === "blocked") return true;
+        sendTo(m3.from, "deedBrandIs", { on: b2 && (!privateMe() || m3.from === b2.by) ? { byName: b2.byName, words: b2.words, at: b2.at, wName: b2.wName } : null });
+        return true;
+      }
+      // (the brander's and the witness's Deeds)
+      case "deedBrandWitnessAsk":
+        if (typeof m3.id === "string" && /^b[a-z0-9]{6,12}$/.test(m3.id)) {
+          asks[m3.id] = { from: m3.from, words: oneLine(m3.words, 100), byName: oneLine(m3.byName, 40), name: oneLine(m3.name, 40) || nameOf(m3.from), at: Date.now() };
+          note("\u{1F525} " + who(m3.from) + " asks you to witness " + (asks[m3.id].byName || "somebody") + "'s brand on them: \u201C" + asks[m3.id].words + "\u201D. /deed brand to witness it.");
+          changed();
+        }
+        return true;
+      case "deedBrandSealed":
+        if (m3.witnessed) {
+          note("\u{1F525} You witnessed it: " + nameOf(m3.from) + " bears the brand \u201C" + oneLine(m3.words, 100) + "\u201D.");
+          return true;
+        }
+        if (sent2[m3.from] === m3.id) {
+          delete sent2[m3.from];
+          B2().given = [...B2().given.filter((g2) => g2.to !== m3.from), { id: String(m3.id), to: m3.from, name: oneLine(m3.name, 40) || nameOf(m3.from), words: oneLine(m3.words, 100), at: now(), wName: oneLine(m3.wName, 40) }].slice(-30);
+          note("\u{1F525} Sealed: " + who(m3.from) + " bears your brand, \u201C" + oneLine(m3.words, 100) + "\u201D, witnessed by " + oneLine(m3.wName, 40) + ".");
+          save();
+          changed();
+        }
+        return true;
+      case "deedBrandSaid":
+        said = { from: m3.from, ok: m3.ok === true, why: oneLine(m3.why, 200) };
+        if (m3.why === "off") {
+          B2().given = B2().given.filter((g2) => !(g2.to === m3.from && g2.id === m3.id));
+          save();
+        }
+        changed();
+        return true;
+      case "deedBrandIs": {
+        const o3 = m3.on && typeof m3.on === "object" ? m3.on : null;
+        seen[m3.from] = { at: Date.now(), on: o3 ? { byName: oneLine(o3.byName, 40), words: oneLine(o3.words, 100), at: typeof o3.at === "number" ? o3.at : 0, wName: oneLine(o3.wName, 40) } : null };
+        changed();
+        return true;
+      }
+    }
+    return false;
+  }
+
   // deed/src/safeword.ts
   function safeword(from) {
     const deals = hardOn() ? [] : dealsSafeword();
@@ -5123,6 +5359,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       askOut();
       return;
     }
+    if (brandSafeword(false)) note("\u{1F54A}\uFE0F Safeword: the brand's off you (and its welds).");
     const back2 = giveBack(), lifted = liftForSafeword(false);
     if (lifted.length) note("\u{1F54A}\uFE0F Safeword: every rule's off you (" + lifted.join(", ") + ").");
     add(me(), "safe", (from === "game" ? "used the game's safeword" : "said the safeword in the Deed") + (back2 ? ": your say over your own Deed came back to you" : ""), true);
@@ -5180,7 +5417,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
   }
   function takeOver() {
-    const S6 = st(), D3 = readDispensary(), said = [];
+    const S6 = st(), D3 = readDispensary(), said2 = [];
     const first = !S6.moved;
     if (D3 && first) {
       let n3 = 0;
@@ -5188,16 +5425,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
         S6.keys.push(k3);
         n3++;
       }
-      if (n3) said.push(n3 + " keyholder" + (n3 === 1 ? "" : "s"));
+      if (n3) said2.push(n3 + " keyholder" + (n3 === 1 ? "" : "s"));
       let w3 = 0;
       for (const [k3, x2] of Object.entries(D3.wards)) if (!S6.wards[k3]) {
         S6.wards[k3] = Object.assign({}, x2, { deed: false });
         w3++;
       }
-      if (w3) said.push(w3 + " key" + (w3 === 1 ? "" : "s") + " you hold");
+      if (w3) said2.push(w3 + " key" + (w3 === 1 ? "" : "s") + " you hold");
       if (D3.stock && !S6.stock) {
         S6.stock = true;
-        said.push("your place on the farm's books");
+        said2.push("your place on the farm's books");
       }
     }
     if (D3 && D3.hard.on && !S6.hard.on && D3.hard.since > S6.hard.ended && D3.hard.since > S6.hard.since) {
@@ -5207,13 +5444,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
         S6.hard = { on: true, since: H2.since, until, checkAt: H2.checkAt || H2.since, ended: S6.hard.ended };
         for (const l3 of H2.log) S6.ledger.push({ t: l3.t, by: l3.by, k: "move", what: "(Dispensary) " + l3.what });
         S6.ledger.sort((a3, b2) => a3.t - b2.t);
-        said.push("your hardcore" + (until ? ", endin' on the same date" : ", with no end date"));
+        said2.push("your hardcore" + (until ? ", endin' on the same date" : ", with no end date"));
       }
     }
     if (first) S6.moved = now();
-    if (said.length) add(me(), "move", "brought over from the Dispensary: " + said.join(", "), true);
+    if (said2.length) add(me(), "move", "brought over from the Dispensary: " + said2.join(", "), true);
     else if (first) save(true);
-    return said;
+    return said2;
   }
 
   // node_modules/preact/dist/preact.module.js
@@ -5379,13 +5616,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
             null != o3 && (o3[o3.indexOf(f4)] = null), u4.__e = f4;
           } else if (null != o3) for (j3 = o3.length; j3--; ) b(o3[j3]);
         } else u4.__e = t3.__e;
-        null == u4.__k && (u4.__k = t3.__k || []), n4.then || B2(u4), l.__e(n4, u4, t3);
+        null == u4.__k && (u4.__k = t3.__k || []), n4.then || B3(u4), l.__e(n4, u4, t3);
       }
     } else null == o3 && u4.__v == t3.__v ? (u4.__k = t3.__k, u4.__e = t3.__e) : f4 = u4.__e = G(t3.__e, u4, t3, i4, r3, o3, e3, c3, a3);
     return (s3 = l.diffed) && s3(u4), 128 & u4.__u ? void 0 : f4;
   }
-  function B2(n3) {
-    n3 && (n3.__c && (n3.__c.__e = true), n3.__k && n3.__k.some(B2));
+  function B3(n3) {
+    n3 && (n3.__c && (n3.__c.__e = true), n3.__k && n3.__k.some(B3));
   }
   function D(n3, u4, t3) {
     for (var i4 = 0; i4 < t3.length; i4++) J(t3[i4], t3[++i4], t3[++i4]);
@@ -5638,6 +5875,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       icon: "\u{1F525}",
       name: "Brand",
       small: "The branding ceremony",
+      screen: "brand",
       what: "The branding ceremony: hardcore's own, with a witness, sealed on both sides."
     },
     { icon: "\u{1F49E}", name: "Ties", small: "Who you belong to, who may do what", screen: "ties" },
@@ -5739,7 +5977,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     for (var n3; n3 = f3.shift(); ) {
       var t3 = n3.__H;
       if (n3.__P && t3) try {
-        t3.__h.some(z2), t3.__h.some(B3), t3.__h = [];
+        t3.__h.some(z2), t3.__h.some(B4), t3.__h = [];
       } catch (r3) {
         t3.__h = [], c2.__e(r3, n3.__v);
       }
@@ -5754,7 +5992,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     var i4 = (r2 = n3.__c).__H;
     i4 && (u3 === r2 ? (i4.__h = [], r2.__h = [], i4.__.some(function(n4) {
       n4.__N && (n4.__ = n4.__N), n4.u = n4.__N = void 0;
-    })) : (i4.__h.some(z2), i4.__h.some(B3), i4.__h = [], t2 = 0)), u3 = r2;
+    })) : (i4.__h.some(z2), i4.__h.some(B4), i4.__h = [], t2 = 0)), u3 = r2;
   }, c2.diffed = function(n3) {
     v2 && v2(n3);
     var t3 = n3.__c;
@@ -5765,7 +6003,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     t3.some(function(n4) {
       try {
         n4.__h.some(z2), n4.__h = n4.__h.filter(function(n5) {
-          return !n5.__ || B3(n5);
+          return !n5.__ || B4(n5);
         });
       } catch (r3) {
         t3.some(function(n5) {
@@ -5795,7 +6033,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     var t3 = r2, u4 = n3.__c;
     "function" == typeof u4 && (n3.__c = void 0, u4()), r2 = t3;
   }
-  function B3(n3) {
+  function B4(n3) {
     var t3 = r2;
     n3.__c = n3.__(), r2 = t3;
   }
@@ -7832,7 +8070,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   // deed/src/ui/orders.tsx
   var placeWord = (r3) => r3 === "off" ? "Nobody" : UP_FROM[r3] || r3;
   function OrdersScreen() {
-    const [said, setSaid] = d2(""), mine2 = may(me(), "orders"), p3 = pending();
+    const [said2, setSaid] = d2(""), mine2 = may(me(), "orders"), p3 = pending();
     const lately = entries().filter((e3) => e3.k === "order").slice(-12).reverse();
     return /* @__PURE__ */ u2("div", { children: [
       /* @__PURE__ */ u2("div", { class: "card", children: [
@@ -7886,7 +8124,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             }
           )
         ] })) }),
-        said && /* @__PURE__ */ u2("div", { class: "say", children: said })
+        said2 && /* @__PURE__ */ u2("div", { class: "say", children: said2 })
       ] }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "Lately" }),
@@ -7926,6 +8164,173 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       A2 && A2.from === mn && /* @__PURE__ */ u2("div", { class: "say", children: A2.done ? (A2.ok ? "Done: " : "Missed: ") + A2.o : A2.ok ? "Order given: " + A2.o + "." : A2.why || "Not taken." }),
       /* @__PURE__ */ u2("button", { class: "btn", disabled: !ok, title: ok ? "" : "In the same room, and they need the Deed", onClick: () => askOrders(mn), children: T4 ? "Ask again" : "See what orders they take" })
+    ] });
+  }
+
+  // deed/src/ui/brand.tsx
+  var folk = () => (W.ChatRoomCharacter || []).map((c3) => c3 && c3.MemberNumber).filter((m3) => isMember(m3) && m3 !== me()).map((mn) => ({ mn, name: nameOf(mn) }));
+  function BrandScreen() {
+    const on2 = brandOn(), o3 = brandOffer(), asks2 = witnessAsks(), given = brandsGiven(), [said2, setSaid] = d2(""), [wit, setWit] = d2(0);
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("p", { children: "The brand is hardcore's own ceremony, with three people: the brander (a keyholder of yours while you're in hardcore, or the farm), you, and a witness. Sealed, it's on your Deed and theirs, the room's told, and any gear it welds on stays on: take it off and it comes back." }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: "It's yours till the brander (or the farm) takes it off. Your limits still hold, the game's safeword still switches its welds off for now, and outside hardcore your safeword lifts it." })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "\u{1F525} Your brand" }),
+        on2 ? /* @__PURE__ */ u2("p", { children: [
+          /* @__PURE__ */ u2("b", { children: [
+            "\u201C",
+            on2.words,
+            "\u201D"
+          ] }),
+          /* @__PURE__ */ u2("br", {}),
+          /* @__PURE__ */ u2("span", { class: "muted", children: [
+            on2.byName || nameOf(on2.by),
+            "'s brand, witnessed by ",
+            on2.wName,
+            ", ",
+            when(on2.at),
+            ".",
+            on2.slots.length ? " Welded on: " + on2.slots.map(slotName).join(", ") + "." : ""
+          ] })
+        ] }) : /* @__PURE__ */ u2("p", { class: "muted", children: [
+          "You bear no brand.",
+          hardOn() ? "" : " (A keyholder may offer one while you're in hardcore; the farm any time.)"
+        ] })
+      ] }),
+      o3 && /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "Offered you" }),
+        /* @__PURE__ */ u2("p", { children: [
+          o3.byName || nameOf(o3.by),
+          " offers you their brand: ",
+          /* @__PURE__ */ u2("b", { children: [
+            "\u201C",
+            o3.words,
+            "\u201D"
+          ] }),
+          o3.slots.length ? ", weldin' on your " + o3.slots.map(slotName).join(", ") : "",
+          "."
+        ] }),
+        o3.st === "offered" ? /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("button", { class: "btn acc", disabled: !here(o3.by), onClick: () => {
+            setSaid(takeBrand());
+            draw();
+          }, children: "Take the brand" }),
+          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+            refuseBrand();
+            setSaid("");
+          }, children: "Don't" })
+        ] }) : /* @__PURE__ */ u2("div", { children: [
+          /* @__PURE__ */ u2("p", { children: "Who witnesses it? Somebody else in the room with the Deed." }),
+          /* @__PURE__ */ u2("div", { class: "row", children: [
+            /* @__PURE__ */ u2("select", { "aria-label": "Witness", value: String(wit), onChange: (e3) => setWit(Number(e3.currentTarget.value)), children: [
+              /* @__PURE__ */ u2("option", { value: "0", children: "Pick a witness" }),
+              folk().filter((f4) => f4.mn !== o3.by).map((f4) => /* @__PURE__ */ u2("option", { value: String(f4.mn), children: [
+                f4.name,
+                " (",
+                f4.mn,
+                ")"
+              ] }))
+            ] }),
+            /* @__PURE__ */ u2("button", { class: "btn acc", disabled: !wit, onClick: () => {
+              const w3 = askWitness(wit);
+              setSaid(w3 || "Asked: it's sealed when they say so.");
+            }, children: "Ask them" })
+          ] }),
+          o3.asked ? /* @__PURE__ */ u2("p", { class: "muted", children: [
+            "Waitin' on ",
+            nameOf(o3.asked),
+            " to witness it."
+          ] }) : null
+        ] }),
+        said2 && /* @__PURE__ */ u2("div", { class: "say", children: said2 })
+      ] }),
+      asks2.length > 0 && /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "Asked to witness" }),
+        /* @__PURE__ */ u2("ul", { class: "list", children: asks2.map(([id, a3]) => /* @__PURE__ */ u2("li", { children: [
+          /* @__PURE__ */ u2("span", { class: "grow", children: [
+            a3.name,
+            " takes ",
+            a3.byName,
+            "'s brand: ",
+            /* @__PURE__ */ u2("b", { children: [
+              "\u201C",
+              a3.words,
+              "\u201D"
+            ] })
+          ] }),
+          /* @__PURE__ */ u2("button", { class: "btn acc", onClick: () => witness(id), children: "I witness it" })
+        ] })) })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "Brands you've given" }),
+        given.length ? /* @__PURE__ */ u2("ul", { class: "list", children: given.slice().reverse().map((g2) => /* @__PURE__ */ u2("li", { children: [
+          /* @__PURE__ */ u2("span", { class: "grow", children: [
+            /* @__PURE__ */ u2("b", { children: g2.name }),
+            " ",
+            /* @__PURE__ */ u2("span", { class: "muted", children: [
+              "\xB7 \u201C",
+              g2.words,
+              "\u201D \xB7 witnessed by ",
+              g2.wName,
+              " \xB7 ",
+              when(g2.at)
+            ] })
+          ] }),
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(g2.to), title: here(g2.to) ? "" : "They need to be in the room", onClick: () => takeOff2(g2.to, g2.id), children: "Take it off" })
+        ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "None." })
+      ] })
+    ] });
+  }
+  function TheirBrand(props) {
+    const mn = props.mn, T4 = theirBrand(mn), S6 = brandSaid(), [words2, setWords2] = d2(""), [slots, setSlots] = d2([]), [why, setWhy] = d2("");
+    const ok = here(mn) && !!props.ver;
+    const C3 = roomChar(mn);
+    const worn2 = [...new Set((C3 && Array.isArray(C3.Appearance) ? C3.Appearance : []).map((a3) => a3 && a3.Asset && a3.Asset.Group && a3.Asset.Group.Name).filter((g2) => !!g2 && /^Item/.test(g2)))];
+    const mine2 = brandsGiven().find((g2) => g2.to === mn);
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: "\u{1F525} Brand" }),
+      T4 && (T4.on ? /* @__PURE__ */ u2("p", { children: [
+        "They bear ",
+        T4.on.byName,
+        "'s brand: ",
+        /* @__PURE__ */ u2("b", { children: [
+          "\u201C",
+          T4.on.words,
+          "\u201D"
+        ] }),
+        " ",
+        /* @__PURE__ */ u2("span", { class: "muted", children: [
+          "(witnessed by ",
+          T4.on.wName,
+          ", ",
+          when(T4.on.at),
+          ")"
+        ] })
+      ] }) : /* @__PURE__ */ u2("p", { class: "muted", children: "They bear no brand." })),
+      mine2 && /* @__PURE__ */ u2("p", { children: [
+        "You branded them: \u201C",
+        mine2.words,
+        "\u201D. ",
+        /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn), onClick: () => takeOff2(mn, mine2.id), children: "Take it off" })
+      ] }),
+      props.holder && !mine2 && /* @__PURE__ */ u2("details", { children: [
+        /* @__PURE__ */ u2("summary", { children: "Offer them your brand" }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: "They take it, a witness seals it. While they're in hardcore with your key." }),
+        /* @__PURE__ */ u2("input", { type: "text", maxLength: 100, placeholder: "Its words, like: Property of B&B Farm", value: words2, onInput: (e3) => setWords2(e3.currentTarget.value) }),
+        worn2.length > 0 && /* @__PURE__ */ u2("p", { class: "muted", children: "Weld on (it stays on them):" }),
+        /* @__PURE__ */ u2("div", { class: "row", children: worn2.map((g2) => /* @__PURE__ */ u2("label", { children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: slots.includes(g2), onChange: (e3) => setSlots(e3.currentTarget.checked ? [...slots, g2] : slots.filter((x2) => x2 !== g2)) }),
+          " ",
+          slotName(g2)
+        ] })) }),
+        /* @__PURE__ */ u2("button", { class: "btn acc", disabled: !ok || !words2.trim(), onClick: () => setWhy(offerBrand(mn, words2, slots) || "Offered: it's theirs to take."), children: "Offer your brand" })
+      ] }),
+      why && /* @__PURE__ */ u2("div", { class: "say", children: why }),
+      S6 && S6.from === mn && S6.why && S6.why !== "taken" && S6.why !== "off" && /* @__PURE__ */ u2("div", { class: "say", children: S6.why }),
+      S6 && S6.from === mn && S6.why === "taken" && /* @__PURE__ */ u2("div", { class: "say", children: "They took it: it's sealed when their witness says so." }),
+      /* @__PURE__ */ u2("button", { class: "btn", disabled: !ok, title: ok ? "" : "In the same room, and they need the Deed", onClick: () => askBrand(mn), children: T4 ? "Look again" : "Whose brand do they bear?" })
     ] });
   }
 
@@ -8090,6 +8495,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2(FarmHolds, { mn }),
       /* @__PURE__ */ u2(TheirSays, { mn }),
       /* @__PURE__ */ u2(GiveOrders, { mn, ver: ver || "" }),
+      /* @__PURE__ */ u2(TheirBrand, { mn, ver: ver || "", holder: !!w3 }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "\u{1F4CF} Their Rule book" }),
         /* @__PURE__ */ u2("p", { class: "muted", children: "Their rules, and who may set them, are their Deed's to say." }),
@@ -8166,6 +8572,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.18", what: [
+      "The Brand (/deed brand): hardcore's own ceremony, with three people. A keyholder of yours while you're in hardcore (or the farm) offers their brand, its words and any gear it welds on; you take it and ask somebody in the room to witness; they say so and it's sealed, on your Deed and theirs, and the room's told. Welded gear comes back if it's taken off. It's yours till the brander or the farm takes it off; your limits hold, and outside hardcore your safeword lifts it. Anybody can see whose brand you bear (on their page in the Deed)."
+    ] },
     { v: "0.17", what: [
       "The Tally (/deed tally): counts that last. Deeds signed, kept to the end, let out early, ended by the safeword; rules broken, punishments, cursed gear put back; hardcore and the time spent in it; orders obeyed and missed. Whoever may read your Ledger sees it with it.",
       "Rooms (/deed rooms): keep the room you're in (its map too, if you like) or a code from the game's room editor. Put one back on a room you're admin of with a click, or open it in the game's Create room from the lobby.",
@@ -8335,13 +8744,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   var rooms = () => st().rooms;
   var roomList = () => Object.entries(st().rooms).sort((a3, b2) => b2[1].at - a3[1].at);
-  var newId3 = () => "r" + Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+  var newId4 = () => "r" + Math.random().toString(36).slice(2, 10).padEnd(8, "0");
   function keep(name, s3, map) {
     if (Object.keys(rooms()).length >= MAX_ROOMS) return "You've " + MAX_ROOMS + " rooms kept already: let one go first.";
     const code = encode(s3);
     if (!code) return "The game's packer isn't here, so the room can't be kept.";
     if (code.length > 12e3) return map ? "That room's map is too big to keep: keep it without the map." : "That room's too big to keep.";
-    rooms()[newId3()] = { name: oneLine(name, 40) || s3.Name || "A room", at: now(), code, map, from: s3.Name };
+    rooms()[newId4()] = { name: oneLine(name, 40) || s3.Name || "A room", at: now(), code, map, from: s3.Name };
     save();
     changed();
     return "";
@@ -8420,7 +8829,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/rooms.tsx
   function RoomsScreen() {
-    const [name, setName] = d2(""), [map, setMap] = d2(false), [code, setCode] = d2(""), [said, setSaid] = d2("");
+    const [name, setName] = d2(""), [map, setMap] = d2(false), [code, setCode] = d2(""), [said2, setSaid] = d2("");
     const [sure, setSure] = d2(""), [shown, setShown] = d2(""), [named, setNamed] = d2(""), [newName, setNewName] = d2("");
     const list2 = roomList(), inside = inRoom(), admin = inside && amAdmin(), lobby = !inside && W.CurrentScreen === "ChatSearch";
     const cur = inside ? roomNow(false) : null;
@@ -8433,7 +8842,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("p", { children: "Room setups you've kept: its name, description, background, size, who's admin, whitelisted and banned, what's blocked, who can see it and come in, and its map if you like. Put one back with a click." }),
         /* @__PURE__ */ u2("p", { class: "muted", children: inside ? admin ? "You're admin here: puttin' one back changes this room (it keeps this room's name unless you say)." : "You're not an admin here, so you can keep this room but not change it." : lobby ? "You're in the lobby: open one in the game's Create room, then press Create." : "Go to a room to keep it or put one back, or to the lobby to make one from it." })
       ] }),
-      said && /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { children: said }) }),
+      said2 && /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { children: said2 }) }),
       inside && /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: [
           "Keep this room",
@@ -8607,6 +9016,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         return /* @__PURE__ */ u2(RoomsScreen, {});
       case "orders":
         return /* @__PURE__ */ u2(OrdersScreen, {});
+      case "brand":
+        return /* @__PURE__ */ u2(BrandScreen, {});
       default:
         return /* @__PURE__ */ u2(MenuScreen, {});
     }
@@ -8701,6 +9112,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     room: { id: "rooms", title: "Rooms" },
     orders: { id: "orders", title: "Orders" },
     order: { id: "orders", title: "Orders" },
+    brand: { id: "brand", title: "Brand" },
+    witness: { id: "brand", title: "Brand" },
     ties: { id: "ties", title: "Ties" },
     perms: { id: "ties", title: "Ties" },
     permissions: { id: "ties", title: "Ties" },
@@ -8715,7 +9128,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     try {
       W.CommandCombine([{
         Tag: "deed",
-        Description: "[keys | ledger | tally | orders | ties | rules | punish | deeds | rooms | settings | status | safeword]: open The Farmhand's Deed",
+        Description: "[keys | ledger | tally | orders | brand | ties | rules | punish | deeds | rooms | settings | status | safeword]: open The Farmhand's Deed",
         Action: (args) => {
           const a3 = String(args || "").trim().toLowerCase();
           if (a3 === "safeword") {
@@ -8926,14 +9339,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     p3("ChatRoomMessage", 9, (args, next) => {
       const d3 = args[0];
       if (!d3 || typeof d3 !== "object") return next(args);
-      const heard3 = holds("senses.heard") && through("senses.heard", d3.Sender), seen = holds("senses.seen") && through("senses.seen", d3.Sender);
+      const heard3 = holds("senses.heard") && through("senses.heard", d3.Sender), seen2 = holds("senses.seen") && through("senses.seen", d3.Sender);
       if (heard3 && setting("senses.heard", "gagged") && Array.isArray(d3.Dictionary)) {
         const o3 = d3.Dictionary.find((x2) => x2 && typeof x2.Original === "string");
         if (o3 && (d3.Type === "Chat" || d3.Type === "Whisper")) d3.Content = String(o3.Original);
       }
       hearing++;
       if (heard3) clearDeaf = true;
-      if (seen) clearBlind = true;
+      if (seen2) clearBlind = true;
       try {
         return next(args);
       } finally {
@@ -9667,8 +10080,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     addCheck((type, msg) => {
       if (!owed || !holds("social.greet") || setting("social.greet", "how") !== "first" || !greet()) return null;
       if (type === "Whisper" || type === "Emote" && !setting("social.greet", "emotes")) return null;
-      const g2 = greet(), said = type === "Emote" ? "*" + spoken(msg) : spoken(msg);
-      if (plain4(said) === plain4(g2) && type === "Emote" === g2.startsWith("*")) {
+      const g2 = greet(), said2 = type === "Emote" ? "*" + spoken(msg) : spoken(msg);
+      if (plain4(said2) === plain4(g2) && type === "Emote" === g2.startsWith("*")) {
         owed = false;
         return null;
       }
@@ -10416,7 +10829,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     cleanPunish();
     cleanCurses();
     initDeeds();
-    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onQuotaMsg(m3) || onDealMsg(m3) || onOrderMsg(m3) || onFarmMsg(m3));
+    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onQuotaMsg(m3) || onDealMsg(m3) || onOrderMsg(m3) || onBrandMsg(m3) || onFarmMsg(m3));
     initSpeech(mod);
     initBeeps(mod);
     initSenses(mod);
@@ -10615,6 +11028,19 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     theirCurses,
     askCurses,
     askCurseDo,
+    offerBrand,
+    takeBrand,
+    refuseBrand,
+    askWitness,
+    witnessBrand: witness,
+    witnessAsks,
+    brandOn,
+    brandOffer,
+    brandsGiven,
+    unbrandThem: takeOff2,
+    askBrand,
+    theirBrand,
+    mayBrand,
     giveOrder: give,
     setOrder,
     orderList,

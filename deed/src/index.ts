@@ -41,6 +41,7 @@ import { initQuotas, onQuotaMsg, quotaTick, sendFarm, _quota } from "./rules/quo
 import { initDeeds, cleanDeeds, onDealMsg, dealTick, newDraft, putDraft, dropDraft, offer, withdraw, sign, decline, endIt, endDeal, askLetOut, markBroken, takeFreedom, dealsMine, dealsWrote, dealOf, live, signCheck, askDeeds, theirDeeds, _deeds, plea, pleaded, freedomDue, brings } from "./deeds";
 import { initSpeech, initBeeps, check as speechCheck, change as speechChange, _resetSpeech } from "./rules/speech";
 import { tallyAll, count as tallyCount } from "./tally";
+import { onBrandMsg, offerBrand, takeBrand, refuseBrand, askWitness, witness as witnessBrand, witnessAsks, brandOn, brandOffer, brandsGiven, takeOff as unbrandThem, askBrand, theirBrand, mayBrand } from "./brand";
 import { initOrders, onOrderMsg, give as giveOrder, setOrder, orderList, pending as orderPending, orderTick, heard as orderHeard, readWhisper, askOrders, theirOrders, sendOrder } from "./orders";
 import { keepRoom, keepCode, putBack, openCreate, roomList, dropRoom, renameRoom, decode as roomDecode } from "./roomsave";
 
@@ -59,7 +60,7 @@ function start(): void {
   if (started) return;
   started = true; account = me();
   load(); cleanRules(); cleanPunish(); cleanCurses(); initDeeds();
-  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onCurseMsg(m) || onQuotaMsg(m) || onDealMsg(m) || onOrderMsg(m) || onFarmMsg(m));
+  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onCurseMsg(m) || onQuotaMsg(m) || onDealMsg(m) || onOrderMsg(m) || onBrandMsg(m) || onFarmMsg(m));
   initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod); initSocial(mod); initSettings(); initPunish(); initCurses(); initQuotas(mod); initOrders(mod);
   initPeers(mod, () => { announce(); hello(true); });
   initSafeword(mod);
@@ -106,5 +107,6 @@ if (W.__FARMHAND_TEST__) W.__deed = { breach, plea, pleaded, freedomDue, brings,
   setRule, setBookCond, setLimit, holds, enforced, ruleState: state, tickRules, askRules, askRuleSet, theirRules, _resetRules, speechCheck, speechChange, _resetSpeech, poseBlocked, bodyTick, _idleFor, itemHidden, itemWhy, mayLeave, mayEnter, mayCall, roomTick, socialTick, pinTick, handsOff, ruleStatus, memo, _voiceDue,
   makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, cleanPunish, punSummary, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun,
   addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo,
+  offerBrand, takeBrand, refuseBrand, askWitness, witnessBrand, witnessAsks, brandOn, brandOffer, brandsGiven, unbrandThem, askBrand, theirBrand, mayBrand,
   giveOrder, setOrder, orderList, orderPending, orderTick, orderHeard, readWhisper, askOrders, theirOrders, sendOrder,
   tallyAll, tallyCount, keepRoom, keepCode, putBack, openCreate, roomList, dropRoom, renameRoom, roomDecode };

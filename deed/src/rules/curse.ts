@@ -157,6 +157,13 @@ export function liftCurse(by: number, g: string): CurseWhy | null {
   changed();
   return null;
 }
+// a brand's weld comes off with the brand (brand.ts), whoever holds the say just now; only the brander's own weld
+export function unweld(g: string, by: number): boolean {
+  const c = curses()[g];
+  if (!c || c.by !== by) return false;
+  lose(g); delete curses()[g]; changed();
+  return true;
+}
 // a curse made, changed or lifted starts fresh (no rest left over from an old fight)
 function fresh(g: string): void { delete tries[g]; delete restAt[g]; delete lastTry[g]; delete noLock[g]; }
 // a curse lets go: the lock it put on comes off (what's worn stays)

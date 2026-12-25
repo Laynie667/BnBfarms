@@ -15,6 +15,7 @@ import { punSafeword } from "./rules/punish";
 import { curseSafeword } from "./rules/curse";
 import { dealsSafeword } from "./deeds";
 import { ordersSafeword } from "./orders";
+import { brandSafeword } from "./brand";
 
 export function safeword(from: "game" | "deed"): void {
   // outside hardcore every Deed on you ends first (its rules go back as they were), then punishments, then the rules
@@ -32,6 +33,7 @@ export function safeword(from: "game" | "deed"): void {
     askOut();
     return;
   }
+  if (brandSafeword(false)) note("🕊️ Safeword: the brand's off you (and its welds).");
   const back = giveBack(), lifted = liftForSafeword(false);
   if (lifted.length) note("🕊️ Safeword: every rule's off you (" + lifted.join(", ") + ").");
   add(me(), "safe", (from === "game" ? "used the game's safeword" : "said the safeword in the Deed") + (back ? ": your say over your own Deed came back to you" : ""), true);

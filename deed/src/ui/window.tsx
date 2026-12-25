@@ -22,6 +22,7 @@ import { DeedsScreen, DeedScreen } from "./deeds";
 import { TallyScreen } from "./tally";
 import { RoomsScreen } from "./rooms";
 import { OrdersScreen } from "./orders";
+import { BrandScreen } from "./brand";
 
 let host: HTMLDivElement | null = null, mount: HTMLDivElement | null = null;
 let closed: () => void = () => {};
@@ -76,6 +77,7 @@ function Body(props: { s: Screen }) {
     case "tally": return <TallyScreen />;
     case "rooms": return <RoomsScreen />;
     case "orders": return <OrdersScreen />;
+    case "brand": return <BrandScreen />;
     default: return <MenuScreen />;
   }
 }

@@ -15,6 +15,9 @@ export type Kind = "hard" | "key" | "ask" | "safe" | "move" | "read" | "set" | "
 export interface Entry { t: number; by: number; k: Kind; what: string; }
 // one say-so (perms.ts): the lowest place on the ladder that has it, and whether you have it over yourself
 export interface Say { min: Rank; self: boolean; }
+// a brand (brand.ts): the one you bear, one offered you, and those you've given
+export interface Brand { id: string; by: number; byName: string; words: string; slots: string[]; at: number; witness: number; wName: string; st: "offered" | "taken" | "sealed"; asked: number; }
+export interface BrandGiven { id: string; to: number; name: string; words: string; at: number; wName: string; }
 // a room setup you kept (roomsave.ts): its settings as the game's own room code (LZString, the editor's Export)
 export interface RoomSave { name: string; at: number; code: string; map: boolean; from: string; }
 export interface Store {
@@ -45,6 +48,7 @@ export interface Store {
   tally: Record<string, number>;  // the Tally's counts that last (tally.ts), and "since"
   rooms: Record<string, RoomSave>; // room setups you kept (roomsave.ts)
   orders: Record<string, Rank | "off">; // who may give which order (orders.ts): the lowest place that may
+  brand: { on: Brand | null; offer: Brand | null; given: BrandGiven[] }; // brand.ts
   win: { x: number; y: number; w: number; h: number } | null;
 }
 export const KINDS: readonly Kind[] = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke", "pun", "curse", "deed", "order", "shift", "brand"];
@@ -54,7 +58,7 @@ const PERM_ID = /^[a-z][a-z0-9.]{0,30}$/;
 const MEMO_ID = /^[a-z][a-zA-Z0-9.]{0,40}$/;
 
 const fresh = (): Store => ({ v: 1, keys: [], stock: false, stockAt: 0, hard: { on: false, since: 0, until: 0, checkAt: 0, ended: 0 }, wards: {}, ledger: [],
-  perms: {}, preset: "switch", mistresses: [], staff: [], rules: {}, bookCond: null, limits: {}, breaks: {}, memo: {}, pun: {}, running: [], curses: {}, curseNever: [], deeds: { mine: {}, wrote: {} }, tally: {}, rooms: {}, orders: {}, themed: false, light: false, moved: 0, win: null });
+  perms: {}, preset: "switch", mistresses: [], staff: [], rules: {}, bookCond: null, limits: {}, breaks: {}, memo: {}, pun: {}, running: [], curses: {}, curseNever: [], deeds: { mine: {}, wrote: {} }, tally: {}, rooms: {}, orders: {}, brand: { on: null, offer: null, given: [] }, themed: false, light: false, moved: 0, win: null });
 const num = (v: unknown, lo: number, hi: number, d: number): number => (typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const T = 4e12;   // no time in the Deed is later than this
@@ -128,6 +132,19 @@ export function clean(raw: unknown): Store {
   }
   const od = obj(d.orders);
   if (od) for (const [k, v] of Object.entries(od).slice(0, 30)) if (/^[a-z]{2,10}$/.test(k) && (v === "off" || (isRank(v) && v !== "self" && v !== "blocked"))) s.orders[k] = v as Rank | "off";
+  const bd = obj(d.brand), oneBrand = (v: unknown): Brand | null => {
+    const x = obj(v);
+    if (!x || typeof x.id !== "string" || !/^b[a-z0-9]{6,12}$/.test(x.id) || !isMember(x.by)) return null;
+    const stt = x.st === "sealed" || x.st === "taken" ? x.st : "offered";
+    return { id: x.id, by: x.by as number, byName: oneLine(x.byName, 40), words: oneLine(x.words, 100), slots: (Array.isArray(x.slots) ? x.slots : []).filter((g): g is string => typeof g === "string" && /^[A-Za-z0-9]{1,40}$/.test(g)).slice(0, 12),
+      at: num(x.at, 0, T, 0), witness: isMember(x.witness) ? (x.witness as number) : 0, wName: oneLine(x.wName, 40), st: stt, asked: isMember(x.asked) ? (x.asked as number) : 0 };
+  };
+  if (bd) {
+    s.brand.on = oneBrand(bd.on); s.brand.offer = oneBrand(bd.offer);
+    if (s.brand.on && s.brand.on.st !== "sealed") s.brand.on = null;
+    s.brand.given = (Array.isArray(bd.given) ? bd.given : []).slice(-30).map((v) => obj(v)).filter((x): x is Record<string, unknown> => !!x && typeof x.id === "string" && isMember(x.to))
+      .map((x) => ({ id: oneLine(x.id, 14), to: x.to as number, name: oneLine(x.name, 40), words: oneLine(x.words, 100), at: num(x.at, 0, T, 0), wName: oneLine(x.wName, 40) }));
+  }
   s.themed = d.themed === true;
   s.light = d.light === true;
   s.moved = num(d.moved, 0, T, 0);

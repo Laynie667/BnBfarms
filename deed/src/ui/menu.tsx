@@ -22,7 +22,7 @@ export const TILES: Tile[] = [
   { icon: "📖", name: "Ledger", small: "Everything kept and broken", screen: "ledger" },
   { icon: "📊", name: "Tally", small: "Deeds kept, shifts worked", screen: "tally",
     what: "Counts: Deeds kept and broken, shifts worked, punishments served." },
-  { icon: "🔥", name: "Brand", small: "The branding ceremony",
+  { icon: "🔥", name: "Brand", small: "The branding ceremony", screen: "brand",
     what: "The branding ceremony: hardcore's own, with a witness, sealed on both sides." },
   { icon: "💞", name: "Ties", small: "Who you belong to, who may do what", screen: "ties" },
   { icon: "🏠", name: "Rooms", small: "Saved room setups", screen: "rooms",

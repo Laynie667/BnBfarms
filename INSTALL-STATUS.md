@@ -15,7 +15,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
 | Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.120.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.38.0** |
-| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.17.0** |
+| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.18.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Deed 0.18.0: The Deed's Brand is open: hardcore's own branding ceremony (a keyholder or the farm brands, a witness seals it, gear it welds on stays on; the safeword outside hardcore lifts it)**
 - **Dispensary 0.38.0 + Deed 0.17.0: The Deed's Tally, Rooms and Orders are open (no longer 'comin' later'): counts that last; room setups kept and put back; whispered orders and who may give which. The Dispensary's Blinder Drops and Cotton Ears now hook the game through ModSDK (BCX warned they didn't)**
 - **Bot 0.135.0 + Companion 0.120.0: Drones and trainers clockin' off let go of whoever they were leadin' (no more pulls or teleports after a shift); the gender question takes girl, woman, he/him, trans girl and the like, and 'skip.'; the trance leaves somebody being milked on the stall; a shut catheter keeps seed in; waiting BC+ contract offers move into the Deed, and ?contract says just where to sign**
 - **Bot 0.134.0 + Deed 0.16.0: Deed: the Deed button on everybody's profile, Deed or not: the Deeds you hold over them, and (for the farm's staff) the farm's contracts on them, released right there by herdmasters and proprietors (a private one shows only to whoever made it); the Deeds screen lists the ones you hold first, on their own. Bot: answers the Deed's ask for what the farm holds on somebody**

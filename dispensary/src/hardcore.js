@@ -27,7 +27,8 @@ import { makeMsg, readMsg } from "../../shared/protocol.js";
 import { PROPRIETORS, LADDER } from "./config.js";
 import { st, save } from "./store.js";
 import { local, nameOf } from "./say.js";
-import { clearAll, setClock, doseIds, active, leftMs } from "./doses.js";
+import { clearAll, setClock, doseIds, active, leftMs, BOOK, end } from "./doses.js";
+import { allowed } from "./ladder.js";
 
 const W = window, DAY = 86400000;
 export const CHECK_DAYS = 30;
@@ -203,7 +204,21 @@ export const deedPart = Object.freeze({
     save();
   },
   stock: () => st().stock === true,
+  // the Deed's dose punishments (Dec 25, Laynie: "dosing as punishment could pass its permission from the dispensary"):
+  // the doses there are, whether somebody's on your "who can dose you" list, a dose given only if they are (and only
+  // if you haven't switched that one off), and the Deed's doses ended again by its safeword
+  book: () => doseIds().map((id) => ({ id, label: String(BOOK[id].label || id), icon: String(BOOK[id].icon || ""), mins: Number(BOOK[id].mins) || 0 })),
+  mayDose: (mn) => allowed(Number(mn)),
+  dose: (id, strength, by, also) => {
+    const r = dosePart(String(id || ""), String(strength || "whole"), Number(by) || 0, Number(also) || 0);
+    if (r && r.ok) { log(Number(by) || 0, "dosed you through the Deed (a punishment): " + ((BOOK[r.id] && BOOK[r.id].label) || r.id)); save(); onChange(); }
+    return { ok: !!(r && r.ok), id: (r && r.id) || "", why: (r && r.why) || "" };
+  },
+  endDoses: (ids) => { let n = 0; for (const id of Array.isArray(ids) ? ids : []) if (BOOK[id] && active(id) && end(String(id), "safeword")) n++; if (n) onChange(); return n; },
 });
+// set by index.js (lscg.js's takeByName: LSCG's own drug when LSCG's loaded, the list checked)
+let dosePart = () => ({ ok: false, why: "none" });
+export function setDosePart(f) { dosePart = f; }
 function stateFor() {
   const S = st();
   let comp = null; try { comp = companion() ? companion().hardPrefs() : null; } catch (e) { comp = null; }

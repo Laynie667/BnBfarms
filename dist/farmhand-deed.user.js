@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.8.0
+// @version      0.9.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.8.0" : "0.0.0";
+  var VERSION = true ? "0.9.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var KEY = "FarmhandDeed";
@@ -629,6 +629,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // deed/src/parts.ts
+  var dosing = () => {
+    const d3 = disp();
+    return d3 && typeof d3.dose === "function" && typeof d3.book === "function" ? d3 : null;
+  };
   function disp() {
     try {
       const D3 = W.FarmhandDispensary, p3 = D3 && typeof D3.deedPart === "function" ? D3.deedPart() : null;
@@ -2678,7 +2682,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // deed/src/rules/punish.ts
-  var KIND_NAMES = { item: "gear put on you", rule: "a rule forced on", lines: "lines to write" };
+  var KIND_NAMES = { item: "gear put on you", rule: "a rule forced on", lines: "lines to write", dose: "a dose (the Dispensary's)" };
+  var STRENGTHS = ["whole", "half", "double"];
   var MAX_DEFS = 30;
   var MAX_RUNNING = 20;
   var ID = /^p[a-z0-9]{1,12}$/;
@@ -2690,7 +2695,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function cleanDef(id, raw) {
     const x2 = raw && typeof raw === "object" ? raw : null;
     if (!x2 || !ID.test(id)) return null;
-    const kind = x2.kind === "item" || x2.kind === "rule" || x2.kind === "lines" ? x2.kind : null;
+    const kind = x2.kind === "item" || x2.kind === "rule" || x2.kind === "lines" || x2.kind === "dose" ? x2.kind : null;
     if (!kind) return null;
     const d3 = { id, name: oneLine(x2.name || KIND_NAMES[kind], 40) || KIND_NAMES[kind], kind, mins: int(x2.mins, 0, 10080, 30), tell: x2.tell === true, by: isMember(x2.by) ? x2.by : 0, at: int(x2.at, 0, 4e12, 0) };
     if (kind === "item") {
@@ -2710,6 +2715,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (!d3.text) return null;
       d3.count = int(x2.count, 1, 100, 10);
       d3.quiet = x2.quiet !== false;
+    }
+    if (kind === "dose") {
+      if (typeof x2.dose !== "string" || !/^[a-z]{1,30}$/.test(x2.dose)) return null;
+      d3.dose = x2.dose;
+      d3.doseName = oneLine(x2.doseName || x2.dose, 40) || x2.dose;
+      d3.strength = STRENGTHS.includes(x2.strength) ? x2.strength : "whole";
+      d3.mins = 0;
     }
     return d3;
   }
@@ -2757,6 +2769,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
     bad: "That doesn't make a punishment.",
     empty: "There's nothin' worn there to take.",
     unknown: "The game doesn't know that thing in that slot.",
+    nodisp: "That needs the Dispensary (0.34.0 or newer).",
+    nodose: "The Dispensary has no dose by that name.",
+    who: "They're not on the Dispensary's list of who may dose them.",
+    dosefail: "The Dispensary didn't give it: that dose is switched off, or wouldn't take.",
     never: "That rule's one of their limits: nobody puts it on them.",
     limited: "That rule's marked limited: it needs the say-so for limited rules."
   };
@@ -2779,7 +2795,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const w3 = canPun(by);
     if (w3) return { why: w3, id: "" };
     if (Object.keys(defs()).length >= MAX_DEFS) return { why: "full", id: "" };
-    const kind = m3.kind === "item" || m3.kind === "rule" || m3.kind === "lines" ? m3.kind : null;
+    const kind = m3.kind === "item" || m3.kind === "rule" || m3.kind === "lines" || m3.kind === "dose" ? m3.kind : null;
     if (!kind) return { why: "bad", id: "" };
     const raw = { kind, name: m3.name, mins: m3.mins, tell: m3.tell === true, by, at: now() };
     if (kind === "item") {
@@ -2804,6 +2820,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
       raw.rule = r3;
     }
     if (kind === "lines") Object.assign(raw, { text: m3.text, count: m3.count, quiet: m3.quiet !== false });
+    if (kind === "dose") {
+      const D3 = dosing();
+      if (!D3) return { why: "nodisp", id: "" };
+      const q2 = String(m3.dose || "").toLowerCase().trim(), b2 = D3.book().find((x2) => x2.id === q2 || x2.label.toLowerCase() === q2);
+      if (!b2) return { why: "nodose", id: "" };
+      if (by !== me() && !D3.mayDose(by)) return { why: "who", id: "" };
+      Object.assign(raw, { dose: b2.id, doseName: b2.label, strength: m3.strength });
+    }
     const id = newId(), d3 = cleanDef(id, raw);
     if (!d3) return { why: "bad", id: "" };
     defs()[id] = d3;
@@ -2831,6 +2855,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
       const r3 = d3.rule ? defOf(d3.rule) : void 0;
       return "\u201C" + (r3 ? r3.name : "a rule") + "\u201D forced on" + len;
     }
+    if (d3.kind === "dose") {
+      const x2 = d3;
+      return "a " + (x2.strength && x2.strength !== "whole" ? x2.strength + " " : "") + "dose of " + (x2.doseName || x2.dose || "somethin'");
+    }
     return (d3.count || 0) + " lines" + (d3.quiet ? ", quiet till they're written" : "") + len;
   }
   function tellRoom(text) {
@@ -2853,6 +2881,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const d3 = defs()[id];
     if (!d3) return "";
     const t3 = now(), len = d3.mins > 0 ? d3.mins * 6e4 : 0;
+    if (d3.kind === "dose") return giveDose(d3, why, again, by);
     const had = running().find((r4) => r4.id === id);
     if (had) {
       if (again === "ignore" || !had.until || !len || had.kind === "lines") return "";
@@ -2884,6 +2913,41 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
     if (d3.tell) tellRoom(myNick() + (why ? " broke \u201C" + (defOf(why) || { name: why }).name + "\u201D and is punished: " : " is punished: ") + d3.name + " (" + (d3.kind === "lines" ? (d3.count || 0) + " lines" : mins(d3.mins)) + ").");
+    changed();
+    return "\u201C" + d3.name + "\u201D (" + summary(d3) + ")";
+  }
+  var DOSE_WHY = {
+    who: "they're not on your list of who can dose you",
+    off: "you've that one switched off",
+    lscg: "LSCG's own wouldn't take",
+    nolscg: "that one needs LSCG",
+    unknown: "it has no dose by that name",
+    none: "no dose was named"
+  };
+  var doseWhy = "";
+  function giveDose(d3, why, again, by) {
+    doseWhy = "";
+    const D3 = dosing(), giver = by || d3.by || me(), also = why && st().rules[why] ? st().rules[why].by : 0;
+    if (!D3 || !d3.dose) {
+      doseWhy = "nodisp";
+      note("\u2696\uFE0F \u201C" + d3.name + "\u201D is a dose, and the Dispensary isn't here to give it.");
+      return "";
+    }
+    const FD = W.FarmhandDispensary;
+    if (again === "ignore" && FD && typeof FD.active === "function" && FD.active(d3.dose)) return "";
+    const r3 = D3.dose(d3.dose, d3.strength || "whole", giver, also);
+    if (!r3.ok) {
+      doseWhy = r3.why || "fail";
+      note("\u2696\uFE0F \u201C" + d3.name + "\u201D: the Dispensary didn't give the dose (" + (DOSE_WHY[r3.why] || "it didn't take") + ").");
+      return "";
+    }
+    const t3 = now(), kept = String(memo("punDoses") || "").split(",").filter((x2) => {
+      const [i4, at3] = x2.split(":");
+      return i4 && i4 !== d3.dose && t3 - Number(at3) < 48 * 36e5;
+    });
+    remember("punDoses", [...kept, d3.dose + ":" + t3].join(","));
+    add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
+    if (d3.tell) tellRoom(myNick() + (why ? " broke \u201C" + (defOf(why) || { name: why }).name + "\u201D and is punished: " : " is punished: ") + d3.name + ".");
     changed();
     return "\u201C" + d3.name + "\u201D (" + summary(d3) + ")";
   }
@@ -2921,6 +2985,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!defs()[id]) return "nosuch";
     const s3 = startPun(id, "", "stack", by);
     if (s3 && by !== me()) note("\u2696\uFE0F " + who(by) + " punished you: " + s3 + ".");
+    if (!s3 && defs()[id].kind === "dose") return doseWhy === "who" ? "who" : doseWhy === "nodisp" ? "nodisp" : "dosefail";
     return s3 ? null : "bad";
   }
   function liftPun(by, id) {
@@ -3022,6 +3087,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function punSafeword(hard, from) {
     const out = [];
+    if (!hard && from === "deed") {
+      const D3 = dosing(), ids = String(memo("punDoses") || "").split(",").map((x2) => x2.split(":")[0]).filter((x2) => /^[a-z]{1,30}$/.test(x2));
+      if (D3 && ids.length && D3.endDoses(ids) > 0) out.push("the doses it gave");
+      remember("punDoses", void 0);
+    }
     for (const r3 of running().slice()) {
       const talky = r3.kind === "lines" || r3.kind === "rule" && !!r3.rule && !!(defOf(r3.rule) || { talk: false }).talk;
       if (!hard || talky || from === "game" && r3.kind === "item") {
@@ -4822,6 +4892,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.9", what: [
+      "A dose as a punishment: one of the Dispensary's (whole, half or double), given only if the one givin' it is on your Dispensary's own list of who may dose you, and only if you haven't switched that dose off there. It runs on the Dispensary's clock. Needs the Dispensary 0.34.0.",
+      "Your safeword (outside hardcore) lifts the doses the Deed gave you. The game's own safeword is the Dispensary's to answer, as always."
+    ] },
     { v: "0.8", what: [
       "Curses: a slot of yours held as it is (gear, clothes, or your own hair and eyes). Taken off, it comes back; somethin' else put there is swapped back; kept just as it is, its colour and settings come back too. It can be locked (only if nothin' else has locked it), allow more than one thing, or keep the slot bare.",
       "A curse can hold only in some rooms, while somebody is there, or at certain times, and end on a date (switched off, or lifted).",
@@ -5199,7 +5273,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("select", { "aria-label": "What it is", value: String(m3.kind), onChange: (e3) => put2({ kind: val2(e3) }), children: [
           /* @__PURE__ */ u2("option", { value: "item", children: KIND_NAMES.item }),
           /* @__PURE__ */ u2("option", { value: "rule", children: KIND_NAMES.rule }),
-          /* @__PURE__ */ u2("option", { value: "lines", children: KIND_NAMES.lines })
+          /* @__PURE__ */ u2("option", { value: "lines", children: KIND_NAMES.lines }),
+          /* @__PURE__ */ u2("option", { value: "dose", children: KIND_NAMES.dose })
         ] })
       ] }),
       /* @__PURE__ */ u2("label", { class: "field", children: [
@@ -5263,7 +5338,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           " No talkin' out loud till they're written"
         ] })
       ] }),
-      /* @__PURE__ */ u2("label", { class: "field", children: [
+      m3.kind === "dose" && /* @__PURE__ */ u2(DoseFields, { m: m3, mn, put: put2 }),
+      m3.kind !== "dose" && /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: m3.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : "For how long (minutes, 0 = till it's lifted)" }),
         /* @__PURE__ */ u2("input", { type: "number", min: 0, max: 10080, value: String(m3.mins), size: 6, onInput: (e3) => put2({ mins: Number(val2(e3)) }) })
       ] }),
@@ -5273,6 +5349,38 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("button", { class: "btn", onClick: make, children: "Make it" }) }),
       msg && /* @__PURE__ */ u2("div", { class: "say", children: msg })
+    ] });
+  }
+  function DoseFields(props) {
+    const { m: m3, mn, put: put2 } = props, D3 = dosing(), book = D3 ? D3.book() : [];
+    return /* @__PURE__ */ u2("div", { children: [
+      book.length ? /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Which dose" }),
+        /* @__PURE__ */ u2("select", { "aria-label": "Which dose", value: String(m3.dose || ""), onChange: (e3) => put2({ dose: val2(e3) }), children: [
+          /* @__PURE__ */ u2("option", { value: "", children: "(pick a dose)" }),
+          book.map((b2) => /* @__PURE__ */ u2("option", { value: b2.id, children: (b2.icon ? b2.icon + " " : "") + b2.label }))
+        ] })
+      ] }) : /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Which dose (its name in the Dispensary)" }),
+        /* @__PURE__ */ u2("input", { value: String(m3.dose || ""), maxLength: 40, placeholder: "Denial Serum", onInput: (e3) => put2({ dose: val2(e3) }) })
+      ] }),
+      /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "How strong" }),
+        /* @__PURE__ */ u2("select", { "aria-label": "How strong", value: String(m3.strength || "whole"), onChange: (e3) => put2({ strength: val2(e3) }), children: [
+          /* @__PURE__ */ u2("option", { value: "whole", children: "a whole dose" }),
+          /* @__PURE__ */ u2("option", { value: "half", children: "half a dose" }),
+          /* @__PURE__ */ u2("option", { value: "double", children: "a double dose" })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: [
+        "It runs on the Dispensary's own clock, and it's given only if ",
+        mn ? "you're" : "the one givin' it is",
+        " on ",
+        mn ? "their" : "your",
+        " Dispensary's list of who may dose ",
+        mn ? "them" : "you",
+        ", and only if that dose isn't switched off there. The Dispensary's safeword lifts it."
+      ] })
     ] });
   }
   function BrokenCard(props) {

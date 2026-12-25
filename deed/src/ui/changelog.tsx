@@ -2,6 +2,10 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.9", what: [
+    "A dose as a punishment: one of the Dispensary's (whole, half or double), given only if the one givin' it is on your Dispensary's own list of who may dose you, and only if you haven't switched that dose off there. It runs on the Dispensary's clock. Needs the Dispensary 0.34.0.",
+    "Your safeword (outside hardcore) lifts the doses the Deed gave you. The game's own safeword is the Dispensary's to answer, as always.",
+  ] },
   { v: "0.8", what: [
     "Curses: a slot of yours held as it is (gear, clothes, or your own hair and eyes). Taken off, it comes back; somethin' else put there is swapped back; kept just as it is, its colour and settings come back too. It can be locked (only if nothin' else has locked it), allow more than one thing, or keep the slot bare.",
     "A curse can hold only in some rooms, while somebody is there, or at certain times, and end on a date (switched off, or lifted).",

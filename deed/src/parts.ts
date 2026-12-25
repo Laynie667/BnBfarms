@@ -14,7 +14,13 @@ export interface DispPart {
   keyState(): Record<string, unknown>;
   mirror(h: { on: boolean; since: number; until: number; checkAt: number; keys: number[] }): void;
   stock(): boolean;
+  // 0.34.0 and up: the Deed's dose punishments go through the Dispensary's own "who can dose you"
+  book?(): { id: string; label: string; icon: string; mins: number }[];
+  mayDose?(mn: number): boolean;
+  dose?(id: string, strength: string, by: number, also: number): { ok: boolean; id: string; why: string };
+  endDoses?(ids: string[]): number;
 }
+export const dosing = (): DispPart | null => { const d = disp(); return d && typeof d.dose === "function" && typeof d.book === "function" ? d : null; };
 export function disp(): DispPart | null {
   try {
     const D = W.FarmhandDispensary, p = D && typeof D.deedPart === "function" ? D.deedPart() : null;

@@ -37,7 +37,7 @@ import { initNeedle } from "./needle.js";
 import { initFarm, hello, tellNipLoad } from "./farm.js";
 import { initLscg, takeByName } from "./lscg.js";
 import { initSafeword, safeword } from "./safeword.js";
-import { initHardcore, tickHard, hardOn, dueAt, onHardChange, lock, keyholders, deed, deedPart } from "./hardcore.js";
+import { initHardcore, tickHard, hardOn, dueAt, onHardChange, lock, keyholders, deed, deedPart, setDosePart } from "./hardcore.js";
 import { initSpeech, dosedSpeech } from "./speech.js";
 import { screenTick } from "./screen.js";
 import { initPage, openPage, pageOpen, redrawPage, timeLeft, guideNext, pageFor, pageNames } from "./page.js";
@@ -253,6 +253,7 @@ function start() {
   initFarm(mod);
   initSafeword(mod);
   initHardcore(mod);
+  setDosePart((id, strength, by, also) => takeByName(id, strength, by, also));   // the Deed's dose punishments (hardcore.js)
   initSpeech(mod);
   initWorn(mod);
   initSenses(mod);

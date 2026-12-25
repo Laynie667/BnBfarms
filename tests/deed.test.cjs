@@ -261,6 +261,32 @@ function page(o) {
   d.hid(OWNER, "dispKey", { do: "end" });
   ok(!DD.hardOn() && X.hard() === null && XD.st().hard.on === false, "ended in the Deed: off in the Dispensary too");
 
+  // ---- a dose as a punishment, through the Dispensary's own "who can dose you" (Dec 25)
+  XD.st().who = "owner";
+  ok(DD.makePun(OWNER, { kind: "dose", name: "Denied", dose: "nope" }).why === "nodose", "a dose the Dispensary hasn't got: refused");
+  XD.st().who = "me";
+  ok(DD.makePun(OWNER, { kind: "dose", name: "Denied", dose: "denial" }).why === "who", "your owner isn't on your Dispensary's list: they can't make one");
+  XD.st().who = "owner";
+  const dz = DD.makePun(OWNER, { kind: "dose", name: "Denied", dose: "Denial Serum", strength: "double" });
+  const dzd = DD.punDefs().find((x) => x.id === dz.id);
+  ok(!dz.why && dzd && dzd.dose === "denial" && dzd.doseName === "Denial Serum" && dzd.strength === "double", "on it, they make one: a double dose of Denial Serum");
+  ok(DD.givePun(OWNER, dz.id) === null && X.active("denial") && X.dose("denial").x === 2, "given: the Dispensary doses you");
+  ok(!DD.punRunning().some((r) => r.id === dz.id), "on the Dispensary's own clock (nothin' runs in the Deed)");
+  ok(DD.st().ledger.some((e) => e.k === "pun" && /dose of Denial Serum/.test(e.what)), "it's in your Ledger");
+  XD.st().who = "me";
+  ok(DD.givePun(OWNER, dz.id) === "who", "off your list since: not given");
+  ok(DD.startPun(dz.id, "speech.banned", "stack", 0) === "", "nor when a broken rule brings it (the one who made it isn't on your list)");
+  XD.st().who = "owner";
+  XD.st().off.denial = true;
+  ok(DD.givePun(OWNER, dz.id) === "dosefail", "a dose you've switched off in the Dispensary isn't given");
+  XD.st().off.denial = false;
+  ok(DD.startPun(dz.id, "speech.banned", "ignore", 0) === "", "broken again while it's in you, and it says nothin' more: nothin' more");
+  const own = DD.makePun(ME, { kind: "dose", name: "Sleepy", dose: "sedative" });
+  ok(!own.why, "you may make one for yourself");
+  d.local.length = 0;
+  DD.safeword("deed");
+  ok(!X.active("denial") && d.local.some((h) => /the doses it gave/.test(h)), "your safeword: the doses the Deed gave are lifted");
+
   out(fails ? "FAIL (" + fails + ")" : "ALL OK");
   process.exit(fails ? 1 : 0);
 })().catch((e) => { out("ERROR", e && e.stack || e); process.exit(1); });

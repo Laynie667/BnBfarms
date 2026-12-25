@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.33.0
+// @version      0.34.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8372,7 +8372,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.33.0";
+  var VERSION = "0.34.0";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -14310,8 +14310,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (Array.isArray(h2.keys)) S3.keys = [...new Set(h2.keys.filter((m) => Number.isInteger(m) && m > 0 && m < 1e9 && m !== me9()))].slice(0, MAX_KEYS);
       save();
     },
-    stock: () => st().stock === true
+    stock: () => st().stock === true,
+    // the Deed's dose punishments (Dec 25, Laynie: "dosing as punishment could pass its permission from the dispensary"):
+    // the doses there are, whether somebody's on your "who can dose you" list, a dose given only if they are (and only
+    // if you haven't switched that one off), and the Deed's doses ended again by its safeword
+    book: () => doseIds().map((id) => ({ id, label: String(BOOK[id].label || id), icon: String(BOOK[id].icon || ""), mins: Number(BOOK[id].mins) || 0 })),
+    mayDose: (mn) => allowed(Number(mn)),
+    dose: (id, strength, by, also) => {
+      const r = dosePart(String(id || ""), String(strength || "whole"), Number(by) || 0, Number(also) || 0);
+      if (r && r.ok) {
+        log(Number(by) || 0, "dosed you through the Deed (a punishment): " + (BOOK[r.id] && BOOK[r.id].label || r.id));
+        save();
+        onChange();
+      }
+      return { ok: !!(r && r.ok), id: r && r.id || "", why: r && r.why || "" };
+    },
+    endDoses: (ids) => {
+      let n = 0;
+      for (const id of Array.isArray(ids) ? ids : []) if (BOOK[id] && active(id) && end(String(id), "safeword")) n++;
+      if (n) onChange();
+      return n;
+    }
   });
+  var dosePart = () => ({ ok: false, why: "none" });
+  function setDosePart(f) {
+    dosePart = f;
+  }
   function stateFor() {
     const S3 = st();
     let comp = null;
@@ -19541,6 +19565,7 @@ GOOD TO KNOW
     initFarm(mod);
     initSafeword(mod);
     initHardcore(mod);
+    setDosePart((id, strength, by, also) => takeByName(id, strength, by, also));
     initSpeech(mod);
     initWorn(mod);
     initSenses(mod);

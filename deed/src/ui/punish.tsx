@@ -12,6 +12,7 @@ import { punDefs, punRunning, owedLines, writeLine, makePun, dropPun, givePun, l
   theirPun, askPun, askPunDo, type PunDef, type Running, type PunMake } from "../rules/punish";
 import { itemGroups, LOCKS, capture } from "../rules/gear";
 import { draw } from "./nav";
+import { dosing } from "../parts";
 import { CurseCards } from "./curse";
 import { askCurses } from "../rules/curse";
 
@@ -116,7 +117,7 @@ function MakeCard(props: { mn: number }) {
       <h2>🔨 Make one</h2>
       <label class="field"><span>What it is</span>
         <select aria-label="What it is" value={String(m.kind)} onChange={(e) => put({ kind: val(e) })}>
-          <option value="item">{KIND_NAMES.item}</option><option value="rule">{KIND_NAMES.rule}</option><option value="lines">{KIND_NAMES.lines}</option>
+          <option value="item">{KIND_NAMES.item}</option><option value="rule">{KIND_NAMES.rule}</option><option value="lines">{KIND_NAMES.lines}</option><option value="dose">{KIND_NAMES.dose}</option>
         </select></label>
       <label class="field"><span>Its name</span><input value={String(m.name || "")} maxLength={40} placeholder={KIND_NAMES[(m.kind as "item") || "item"]} onInput={(e) => put({ name: val(e) })} /></label>
       {m.kind === "item" && <div>
@@ -141,11 +142,31 @@ function MakeCard(props: { mn: number }) {
         <label class="field"><span>How many times</span><input type="number" min={1} max={100} value={String(m.count)} size={6} onInput={(e) => put({ count: Number(val(e)) })} /></label>
         <label class="tick"><input type="checkbox" checked={m.quiet !== false} onChange={(e) => put({ quiet: ticked(e) })} /> No talkin' out loud till they're written</label>
       </div>}
-      <label class="field"><span>{m.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : "For how long (minutes, 0 = till it's lifted)"}</span>
-        <input type="number" min={0} max={10080} value={String(m.mins)} size={6} onInput={(e) => put({ mins: Number(val(e)) })} /></label>
+      {m.kind === "dose" && <DoseFields m={m} mn={mn} put={put} />}
+      {m.kind !== "dose" && <label class="field"><span>{m.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : "For how long (minutes, 0 = till it's lifted)"}</span>
+        <input type="number" min={0} max={10080} value={String(m.mins)} size={6} onInput={(e) => put({ mins: Number(val(e)) })} /></label>}
       <label class="tick"><input type="checkbox" checked={m.tell === true} onChange={(e) => put({ tell: ticked(e) })} /> Tell the room when it starts and ends</label>
       <div class="row"><button class="btn" onClick={make}>Make it</button></div>
       {msg && <div class="say">{msg}</div>}
+    </div>
+  );
+}
+
+// a dose: from the Dispensary's own book (yours, if it's here; else typed by name), on its own clock
+function DoseFields(props: { m: PunMake; mn: number; put: (x: PunMake) => void }) {
+  const { m, mn, put } = props, D = dosing(), book = D ? D.book!() : [];
+  return (
+    <div>
+      {book.length ? <label class="field"><span>Which dose</span>
+        <select aria-label="Which dose" value={String(m.dose || "")} onChange={(e) => put({ dose: val(e) })}>
+          <option value="">(pick a dose)</option>{book.map((b) => <option value={b.id}>{(b.icon ? b.icon + " " : "") + b.label}</option>)}
+        </select></label>
+        : <label class="field"><span>Which dose (its name in the Dispensary)</span><input value={String(m.dose || "")} maxLength={40} placeholder="Denial Serum" onInput={(e) => put({ dose: val(e) })} /></label>}
+      <label class="field"><span>How strong</span>
+        <select aria-label="How strong" value={String(m.strength || "whole")} onChange={(e) => put({ strength: val(e) })}>
+          <option value="whole">a whole dose</option><option value="half">half a dose</option><option value="double">a double dose</option>
+        </select></label>
+      <p class="muted">It runs on the Dispensary's own clock, and it's given only if {mn ? "you're" : "the one givin' it is"} on {mn ? "their" : "your"} Dispensary's list of who may dose {mn ? "them" : "you"}, and only if that dose isn't switched off there. The Dispensary's safeword lifts it.</p>
     </div>
   );
 }

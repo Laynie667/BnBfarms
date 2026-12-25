@@ -1,8 +1,9 @@
 /* WHAT'S IN THIS FILE (rules/punish.ts)
    PUNISHMENTS (Rule book, batch 5, BC+'s shape with the farm's own): what breakin' a rule brings.
    • A punishment is made once and named: gear put on you (taken from what you're wearin' there, or named), locked if
-     it says, for so long; a rule forced on you for so long; or lines to write (and, if it says, no talkin' out loud
-     till they're written).
+     it says, for so long; a rule forced on you for so long; lines to write (and, if it says, no talkin' out loud
+     till they're written); or a dose from the Dispensary, given only if the one givin' it is on your Dispensary's own
+     "who can dose you" list (Laynie, Dec 25), and for the dose's own time.
    • Each rule says which of them breakin' it brings, after how many breaks in how many minutes, and what happens when
      it's broken again while one's runnin' (it starts over, gets longer, or nothin' more).
    • Those with the "Punish you" say-so make them, give them by hand, and lift them.
@@ -20,17 +21,19 @@ import { rankOf } from "../ladder";
 import { may } from "../perms";
 import { hardOn } from "../ring";
 import { sendTo, type Msg } from "../wire";
+import { dosing } from "../parts";
 import { defOf, state, limitOf, whenBroken, memo, remember, handsOff } from "./engine";
 import { addCheck, sayAsDeed } from "./speech";
 import { capture, cleanSpec, known, wear, takeOff, unlock, lockOn, worn, lockedWith, push, LOCKS, type Spec } from "./gear";
 import type { RuleState } from "./types";
 
-export type PunKind = "item" | "rule" | "lines";
+export type PunKind = "item" | "rule" | "lines" | "dose";
 export interface PunDef {
   id: string; name: string; kind: PunKind; mins: number; tell: boolean; by: number; at: number;
   group?: string; item?: Spec; lock?: string; off?: boolean;   // gear: where, what, its lock, and whether it comes off when it's over
   rule?: string;                                               // a rule forced on
   text?: string; count?: number; quiet?: boolean;              // lines: what, how many, and no talkin' out loud till they're written
+  dose?: string; doseName?: string; strength?: "whole" | "half" | "double";   // a dose: the Dispensary's, by its id
 }
 export interface Running {
   id: string; name: string; kind: PunKind; why: string; by: number; start: number; until: number;   // until 0: till it's lifted (or written)
@@ -38,7 +41,8 @@ export interface Running {
   rule?: string; prior?: { on: boolean; enforce: boolean; log: boolean };
   text?: string; count?: number; done?: number; quiet?: boolean;
 }
-export const KIND_NAMES: Record<PunKind, string> = { item: "gear put on you", rule: "a rule forced on", lines: "lines to write" };
+export const KIND_NAMES: Record<PunKind, string> = { item: "gear put on you", rule: "a rule forced on", lines: "lines to write", dose: "a dose (the Dispensary's)" };
+const STRENGTHS = ["whole", "half", "double"] as const;
 const MAX_DEFS = 30, MAX_RUNNING = 20;
 const ID = /^p[a-z0-9]{1,12}$/;
 const int = (v: unknown, lo: number, hi: number, d: number): number => (typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d);
@@ -52,7 +56,7 @@ export const punOf = (id: string): PunDef | undefined => defs()[id];
 function cleanDef(id: string, raw: unknown): PunDef | null {
   const x = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
   if (!x || !ID.test(id)) return null;
-  const kind = x.kind === "item" || x.kind === "rule" || x.kind === "lines" ? x.kind : null;
+  const kind = x.kind === "item" || x.kind === "rule" || x.kind === "lines" || x.kind === "dose" ? x.kind : null;
   if (!kind) return null;
   const d: PunDef = { id, name: oneLine(x.name || KIND_NAMES[kind], 40) || KIND_NAMES[kind], kind, mins: int(x.mins, 0, 10080, 30), tell: x.tell === true, by: isMember(x.by) ? x.by : 0, at: int(x.at, 0, 4e12, 0) };
   if (kind === "item") {
@@ -62,6 +66,10 @@ function cleanDef(id: string, raw: unknown): PunDef | null {
   }
   if (kind === "rule") { if (typeof x.rule !== "string" || !defOf(x.rule)) return null; d.rule = x.rule; }
   if (kind === "lines") { d.text = oneLine(x.text, 200); if (!d.text) return null; d.count = int(x.count, 1, 100, 10); d.quiet = x.quiet !== false; }
+  if (kind === "dose") {
+    if (typeof x.dose !== "string" || !/^[a-z]{1,30}$/.test(x.dose)) return null;
+    d.dose = x.dose; d.doseName = oneLine(x.doseName || x.dose, 40) || x.dose; d.strength = STRENGTHS.includes(x.strength as never) ? (x.strength as PunDef["strength"]) : "whole"; d.mins = 0;
+  }
   return d;
 }
 function cleanRunning(raw: unknown): Running | null {
@@ -92,11 +100,12 @@ export function cleanPunish(): void {
 }
 
 // ── who may ──
-export type PunWhy = "nosay" | "locked" | "yours" | "nosuch" | "full" | "bad" | "empty" | "unknown" | "never" | "limited";
+export type PunWhy = "nosay" | "locked" | "yours" | "nosuch" | "full" | "bad" | "empty" | "unknown" | "never" | "limited" | "nodisp" | "nodose" | "who" | "dosefail";
 export const PUN_WHY: Record<PunWhy, string> = {
   nosay: "You don't have the say for that.", locked: "Not while you're in hardcore: your keyholders hold the say.", yours: "You've given that say away.",
   nosuch: "There's no such punishment.", full: "That's as many as there can be.", bad: "That doesn't make a punishment.", empty: "There's nothin' worn there to take.",
-  unknown: "The game doesn't know that thing in that slot.", never: "That rule's one of their limits: nobody puts it on them.", limited: "That rule's marked limited: it needs the say-so for limited rules.",
+  unknown: "The game doesn't know that thing in that slot.", nodisp: "That needs the Dispensary (0.34.0 or newer).", nodose: "The Dispensary has no dose by that name.",
+  who: "They're not on the Dispensary's list of who may dose them.", dosefail: "The Dispensary didn't give it: that dose is switched off, or wouldn't take.", never: "That rule's one of their limits: nobody puts it on them.", limited: "That rule's marked limited: it needs the say-so for limited rules.",
 };
 export function canPun(by: number): PunWhy | null {
   const r = rankOf(by);
@@ -109,12 +118,12 @@ export function canPun(by: number): PunWhy | null {
 const newId = (): string => { let id = ""; do id = "p" + Math.random().toString(36).slice(2, 9); while (defs()[id]); return id; };
 
 // ── makin', changin', droppin' ──
-export interface PunMake { kind?: unknown; name?: unknown; mins?: unknown; tell?: unknown; group?: unknown; from?: unknown; asset?: unknown; lock?: unknown; off?: unknown; rule?: unknown; text?: unknown; count?: unknown; quiet?: unknown; }
+export interface PunMake { kind?: unknown; name?: unknown; mins?: unknown; tell?: unknown; group?: unknown; from?: unknown; asset?: unknown; lock?: unknown; off?: unknown; rule?: unknown; text?: unknown; count?: unknown; quiet?: unknown; dose?: unknown; strength?: unknown; }
 export function makePun(by: number, m: PunMake): { why: PunWhy | null; id: string } {
   const w = canPun(by);
   if (w) return { why: w, id: "" };
   if (Object.keys(defs()).length >= MAX_DEFS) return { why: "full", id: "" };
-  const kind = m.kind === "item" || m.kind === "rule" || m.kind === "lines" ? m.kind : null;
+  const kind = m.kind === "item" || m.kind === "rule" || m.kind === "lines" || m.kind === "dose" ? m.kind : null;
   if (!kind) return { why: "bad", id: "" };
   const raw: Record<string, unknown> = { kind, name: m.name, mins: m.mins, tell: m.tell === true, by, at: now() };
   if (kind === "item") {
@@ -133,6 +142,15 @@ export function makePun(by: number, m: PunMake): { why: PunWhy | null; id: strin
     raw.rule = r;
   }
   if (kind === "lines") Object.assign(raw, { text: m.text, count: m.count, quiet: m.quiet !== false });
+  if (kind === "dose") {
+    const D = dosing();
+    if (!D) return { why: "nodisp", id: "" };
+    const q = String(m.dose || "").toLowerCase().trim(), b = D.book!().find((x) => x.id === q || x.label.toLowerCase() === q);
+    if (!b) return { why: "nodose", id: "" };
+    // the one makin' it has to be on the Dispensary's list too (you always may, for yourself)
+    if (by !== me() && !D.mayDose!(by)) return { why: "who", id: "" };
+    Object.assign(raw, { dose: b.id, doseName: b.label, strength: m.strength });
+  }
   const id = newId(), d = cleanDef(id, raw);
   if (!d) return { why: "bad", id: "" };
   defs()[id] = d;
@@ -157,6 +175,7 @@ export function summary(d: PunDef | Running): string {
   const len = "mins" in d ? (d.kind === "lines" && d.mins <= 0 ? "" : ", " + mins(d.mins)) : "";
   if (d.kind === "item") return (d.item ? d.item.name : "gear") + " on you" + (d.lock ? ", locked" : "") + len;
   if (d.kind === "rule") { const r = d.rule ? defOf(d.rule) : undefined; return "\u201c" + (r ? r.name : "a rule") + "\u201d forced on" + len; }
+  if (d.kind === "dose") { const x = d as PunDef; return "a " + (x.strength && x.strength !== "whole" ? x.strength + " " : "") + "dose of " + (x.doseName || x.dose || "somethin'"); }
   return (d.count || 0) + " lines" + (d.quiet ? ", quiet till they're written" : "") + len;
 }
 
@@ -179,6 +198,7 @@ export function startPun(id: string, why: string, again: "restart" | "stack" | "
   const d = defs()[id];
   if (!d) return "";
   const t = now(), len = d.mins > 0 ? d.mins * 60000 : 0;
+  if (d.kind === "dose") return giveDose(d, why, again, by);
   const had = running().find((r) => r.id === id);
   if (had) {
     if (again === "ignore" || !had.until || !len || had.kind === "lines") return "";
@@ -206,6 +226,26 @@ export function startPun(id: string, why: string, again: "restart" | "stack" | "
   if (d.kind === "item") { enforceItem(r, true); push(); }
   add(by || me(), "pun", "punished: \u201c" + d.name + "\u201d (" + summary(d) + ")" + (why ? " for breakin' \u201c" + (defOf(why) || { name: why }).name + "\u201d" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
   if (d.tell) tellRoom(myNick() + (why ? " broke \u201c" + (defOf(why) || { name: why }).name + "\u201d and is punished: " : " is punished: ") + d.name + " (" + (d.kind === "lines" ? (d.count || 0) + " lines" : mins(d.mins)) + ").");
+  changed();
+  return "\u201c" + d.name + "\u201d (" + summary(d) + ")";
+}
+// a dose: given at once, on the Dispensary's own clock (nothin' runs here); only if the giver's on its list
+const DOSE_WHY: Record<string, string> = { who: "they're not on your list of who can dose you", off: "you've that one switched off", lscg: "LSCG's own wouldn't take",
+  nolscg: "that one needs LSCG", unknown: "it has no dose by that name", none: "no dose was named" };
+let doseWhy = "";
+function giveDose(d: PunDef, why: string, again: "restart" | "stack" | "ignore", by: number): string {
+  doseWhy = "";
+  const D = dosing(), giver = by || d.by || me(), also = why && st().rules[why] ? (st().rules[why] as RuleState).by : 0;
+  if (!D || !d.dose) { doseWhy = "nodisp"; note("⚖️ \u201c" + d.name + "\u201d is a dose, and the Dispensary isn't here to give it."); return ""; }
+  const FD = W.FarmhandDispensary;
+  if (again === "ignore" && FD && typeof FD.active === "function" && FD.active(d.dose)) return "";
+  const r = D.dose!(d.dose, d.strength || "whole", giver, also);
+  if (!r.ok) { doseWhy = r.why || "fail"; note("⚖️ \u201c" + d.name + "\u201d: the Dispensary didn't give the dose (" + (DOSE_WHY[r.why] || "it didn't take") + ")."); return ""; }
+  // the doses the Deed gave (your safeword ends them again, outside hardcore)
+  const t = now(), kept = String(memo("punDoses") || "").split(",").filter((x) => { const [i, at] = x.split(":"); return i && i !== d.dose && t - Number(at) < 48 * 3600000; });
+  remember("punDoses", [...kept, d.dose + ":" + t].join(","));
+  add(by || me(), "pun", "punished: \u201c" + d.name + "\u201d (" + summary(d) + ")" + (why ? " for breakin' \u201c" + (defOf(why) || { name: why }).name + "\u201d" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
+  if (d.tell) tellRoom(myNick() + (why ? " broke \u201c" + (defOf(why) || { name: why }).name + "\u201d and is punished: " : " is punished: ") + d.name + ".");
   changed();
   return "\u201c" + d.name + "\u201d (" + summary(d) + ")";
 }
@@ -242,6 +282,7 @@ export function givePun(by: number, id: string): PunWhy | null {
   if (!defs()[id]) return "nosuch";
   const s = startPun(id, "", "stack", by);
   if (s && by !== me()) note("⚖️ " + who(by) + " punished you: " + s + ".");
+  if (!s && defs()[id].kind === "dose") return doseWhy === "who" ? "who" : doseWhy === "nodisp" ? "nodisp" : "dosefail";
   return s ? null : "bad";
 }
 export function liftPun(by: number, id: string): PunWhy | null {
@@ -322,6 +363,12 @@ export function writeLine(text: string): "ok" | "wrong" | "done" | "none" {
 // ── the safeword ──
 export function punSafeword(hard: boolean, from: "game" | "deed"): string[] {
   const out: string[] = [];
+  // the doses the Deed gave: ended again outside hardcore (the game's own safeword is the Dispensary's to answer)
+  if (!hard && from === "deed") {
+    const D = dosing(), ids = String(memo("punDoses") || "").split(",").map((x) => x.split(":")[0]).filter((x) => /^[a-z]{1,30}$/.test(x));
+    if (D && ids.length && D.endDoses!(ids) > 0) out.push("the doses it gave");
+    remember("punDoses", undefined);
+  }
   for (const r of running().slice()) {
     const talky = r.kind === "lines" || (r.kind === "rule" && !!r.rule && !!(defOf(r.rule) || { talk: false }).talk);
     if (!hard || talky || (from === "game" && r.kind === "item")) { out.push(r.name); endPun(r.id, "safeword", me()); }

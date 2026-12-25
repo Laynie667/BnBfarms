@@ -32,6 +32,9 @@ import { initBody, poseBlocked, bodyTick, _idleFor } from "./rules/body";
 import { initSenses } from "./rules/senses";
 import { initItems, hidden as itemHidden, itemWhy } from "./rules/items";
 import { initRooms, mayLeave, mayEnter, mayCall, roomTick } from "./rules/rooms";
+import { initSocial, socialTick, _voiceDue } from "./rules/social";
+import { initSettings, pinTick, handsOff } from "./rules/settings";
+import { ruleStatus, memo } from "./rules/engine";
 import { initSpeech, initBeeps, check as speechCheck, change as speechChange, _resetSpeech } from "./rules/speech";
 
 const sdk = ((sdkModule as unknown as { default?: unknown }).default || sdkModule) as { registerMod(info: { name: string; fullName: string; version: string }): unknown };
@@ -50,7 +53,7 @@ function start(): void {
   started = true; account = me();
   load(); cleanRules();
   initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onFarmMsg(m));
-  initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod);
+  initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod); initSocial(mod); initSettings();
   initPeers(mod, () => { announce(); hello(true); });
   initSafeword(mod);
   initProfile(mod);
@@ -93,4 +96,4 @@ W.FarmhandDeed = Object.freeze({
 
 // the tests reach in (only when a test page says so)
 if (W.__FARMHAND_TEST__) W.__deed = { st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, may, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger,
-  setRule, setBookCond, setLimit, holds, enforced, ruleState: state, tickRules, askRules, askRuleSet, theirRules, _resetRules, speechCheck, speechChange, _resetSpeech, poseBlocked, bodyTick, _idleFor, itemHidden, itemWhy, mayLeave, mayEnter, mayCall, roomTick };
+  setRule, setBookCond, setLimit, holds, enforced, ruleState: state, tickRules, askRules, askRuleSet, theirRules, _resetRules, speechCheck, speechChange, _resetSpeech, poseBlocked, bodyTick, _idleFor, itemHidden, itemWhy, mayLeave, mayEnter, mayCall, roomTick, socialTick, pinTick, handsOff, ruleStatus, memo, _voiceDue };

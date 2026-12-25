@@ -16,7 +16,7 @@ import { ix, type Rank } from "../ranks";
 import { note } from "../text";
 import type { RuleDef } from "./types";
 
-const RANKS = [{ id: "owner", label: "your owner" }, { id: "key", label: "keyholders and up" }, { id: "lover", label: "lovers and up" }, { id: "mistress", label: "mistresses and up" },
+export const RANKS = [{ id: "owner", label: "your owner" }, { id: "key", label: "keyholders and up" }, { id: "lover", label: "lovers and up" }, { id: "mistress", label: "mistresses and up" },
   { id: "white", label: "your whitelist and up" }, { id: "friend", label: "friends and up" }];
 const R = (d: Omit<RuleDef, "group" | "from"> & { from?: string }): RuleDef => ({ group: "rooms", from: "both", ...d });
 export const ROOMS: RuleDef[] = [
@@ -39,7 +39,7 @@ export const ROOMS: RuleDef[] = [
 ];
 register(...ROOMS);
 
-const atLeast = (mn: number, min: string): boolean => { const r = rankOf(mn); return r !== "blocked" && r !== "self" && ix(r) <= ix(min as Rank); };
+export const atLeast = (mn: number, min: string): boolean => { const r = rankOf(mn); return r !== "blocked" && r !== "self" && ix(r) <= ix(min as Rank); };
 const roomFolk = (): number[] => (W.ChatRoomCharacter || []).map((c) => c && c.MemberNumber).filter((m): m is number => isMember(m) && m !== me());
 export function mayLeave(): boolean {
   if (!enforced("rooms.stay")) return true;

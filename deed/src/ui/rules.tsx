@@ -7,7 +7,7 @@ import { useState } from "preact/hooks";
 import { me, nameOf, who, isMember, here } from "../game";
 import { hardOn } from "../ring";
 import { GROUPS, freshCond, type RuleDef, type RuleState, type SetDef, type Cond, type Limit } from "../rules/types";
-import { allDefs, defOf, state, limitOf, bookCond, holds, setRule, setBookCond, setLimit, canRule, RULE_WHY, theirRules, askRules, askRuleSet, askBookSet, type RulePatch } from "../rules/engine";
+import { allDefs, defOf, state, limitOf, bookCond, holds, setRule, setBookCond, setLimit, canRule, RULE_WHY, theirRules, askRules, askRuleSet, askBookSet, ruleStatus, type RulePatch } from "../rules/engine";
 import { condWords } from "../rules/cond";
 import { may } from "../perms";
 import { st } from "../store";
@@ -16,11 +16,11 @@ import { when } from "./fmt";
 import { go, draw } from "./nav";
 
 // whose book: yours (0) or theirs
-interface Book { mn: number; rules: Record<string, RuleState>; limits: Record<string, Limit>; book: Cond; may: boolean; limited: boolean; hard: boolean; }
+interface Book { mn: number; rules: Record<string, RuleState>; limits: Record<string, Limit>; book: Cond; may: boolean; limited: boolean; hard: boolean; status: Record<string, string>; }
 function bookOf(mn: number): Book | null {
-  if (!mn || mn === me()) return { mn: 0, rules: st().rules, limits: st().limits, book: bookCond(), may: may(me(), "rules"), limited: may(me(), "rules.limited"), hard: hardOn() };
+  if (!mn || mn === me()) return { mn: 0, rules: st().rules, limits: st().limits, book: bookCond(), may: may(me(), "rules"), limited: may(me(), "rules.limited"), hard: hardOn(), status: {} };
   const t = theirRules(mn);
-  return t && !t.no ? { mn, rules: t.rules, limits: t.limits, book: t.book, may: t.may, limited: t.limited, hard: t.hard } : null;
+  return t && !t.no ? { mn, rules: t.rules, limits: t.limits, book: t.book, may: t.may, limited: t.limited, hard: t.hard, status: t.status || {} } : null;
 }
 const stateIn = (b: Book, id: string): RuleState => (b.mn ? b.rules[id] || { ...state(id), on: false, by: 0, at: 0 } : state(id));
 const limitIn = (b: Book, id: string): Limit => (b.mn ? b.limits[id] || "open" : limitOf(id));
@@ -106,7 +106,8 @@ function Field(props: { s: SetDef; v: unknown; on: (v: unknown) => void; off: bo
     );
     case "choice": f = <select value={String(v)} disabled={off} onChange={(e) => on((e.currentTarget as HTMLSelectElement).value)}>{(s.options || []).map((o) => <option value={o.id}>{o.label}</option>)}</select>; break;
     case "rank": f = <select value={String(v)} disabled={off} onChange={(e) => on((e.currentTarget as HTMLSelectElement).value)}>{["owner", "key", "lover", "mistress", "white", "friend", "public"].map((r) => <option value={r}>{(RANK_WORDS as Record<string, string>)[r] || r}</option>)}</select>; break;
-    case "text": f = <input value={String(v || "")} maxLength={s.maxLen} disabled={off} onInput={(e) => on(val(e))} />; break;
+    case "text": f = (s.maxLen || 0) > 300 ? <textarea rows={5} value={String(v || "")} maxLength={s.maxLen} disabled={off} onInput={(e) => on(val(e))} />
+      : <input value={String(v || "")} maxLength={s.maxLen} disabled={off} onInput={(e) => on(val(e))} />; break;
     case "members": f = <input value={Array.isArray(v) ? v.join(", ") : ""} placeholder="Member numbers, with commas" disabled={off}
       onInput={(e) => on(val(e).split(/[\s,]+/).map(Number).filter(isMember))} />; break;
     case "words": f = <textarea rows={3} value={lines(v)} placeholder="One a line" disabled={off} onInput={(e) => on(val(e).split("\n").map((x) => x.trim()).filter((x) => x))} />; break;
@@ -187,6 +188,7 @@ export function RuleScreen(props: { arg: string }) {
       <div class="card">
         <h2>{d.name} {chips(b, d)}</h2>
         <p>{d.about}</p>
+        {(b.mn ? b.status[id] : ruleStatus(id)) && <p><b>{b.mn ? b.status[id] : ruleStatus(id)}</b></p>}
         <p class="muted">{d.from === "both" ? "BCX and BC+ both have it; this is the two together." : d.from ? "From " + d.from + "." : ""}
           {s.by ? " Last changed by " + (s.by === (b.mn || me()) ? (b.mn ? "them" : "you") : who(s.by)) + ", " + when(s.at) + "." : ""}</p>
         {why && <div class="say bad">{RULE_WHY[why]}</div>}

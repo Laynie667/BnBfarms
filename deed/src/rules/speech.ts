@@ -117,9 +117,14 @@ export function oocWhy(type: string, msg: string, target: number): string | null
   if (type === "Whisper" && reachable(target)) return null;
   return setting("speech.ooc", "when") === "gagged" ? "no OOC while you're gagged" : "no OOC";
 }
+// other rules' say on what you may say (greet the room first): asked after OOC, like the speech rules
+type Extra = (type: string, msg: string, target: number) => { id: string; why: string } | null;
+const extras: Extra[] = [];
+export function addCheck(f: Extra): void { extras.push(f); }
 export function check(type: string, msg: string, target: number): { id: string; why: string } | null {
   if (type === "Chat" && (enforced("speech.ooc") || logged("speech.ooc"))) { const w = oocWhy(type, msg, target); if (w) return { id: "speech.ooc", why: w }; }
   if (onlyOOC(msg)) return null;
+  for (const f of extras) { try { const r = f(type, msg, target); if (r) return r; } catch (e) { /* fine */ } }
   const said = spoken(msg), emote = type === "Emote";
   if (!said) return null;
   const tests: [string, () => string | null][] = [

@@ -32,6 +32,7 @@ export interface RuleDef {
   canLog: boolean;          // breakin' it can be written in your Ledger
   from?: string;            // where the idea came from: "BCX", "BC+", "both", "the farm"
   talk?: boolean;           // it keeps you from talkin' (OOC, beeps): your safeword lifts it even in hardcore
+  status?: () => string;    // a line about how it stands (time kept), shown on its page and to those who may look
 }
 // when a rule holds (BC+'s and BCX's conditions, merged)
 export interface Cond {

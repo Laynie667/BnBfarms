@@ -17,14 +17,20 @@ export function oneLine(s: unknown, n: number): string {
   return clip(s, n * 2).replace(/\s+/g, " ").trim().slice(0, n);
 }
 
-// a note in your chat only you see
-export function note(text: string, color?: string): boolean {
+// a line in your chat only you see: always built as a text node (the one place the Deed makes chat lines)
+function local(text: string, css: string): boolean {
   try {
     if (typeof W.ChatRoomSendLocal !== "function" || W.CurrentScreen !== "ChatRoom") return false;
     const d = W.document.createElement("div");
-    d.style.cssText = "color:" + (color && /^#[0-9a-f]{3,8}$/i.test(color) ? color : "#c9a35b") + ";white-space:pre-wrap";
-    d.textContent = "📜 " + clip(text, 2000);
+    d.style.cssText = css + ";white-space:pre-wrap";
+    d.textContent = text;
     W.ChatRoomSendLocal(d.outerHTML);
     return true;
   } catch (e) { return false; }
 }
+// a note in your chat only you see
+export function note(text: string, color?: string): boolean {
+  return local("📜 " + clip(text, 2000), "color:" + (color && /^#[0-9a-f]{3,8}$/i.test(color) ? color : "#c9a35b"));
+}
+// in a voice of its own (Listen to my voice): quoted, purple, in italics
+export const voice = (text: string): boolean => local("\u201c" + oneLine(text, 200) + "\u201d", "color:#a67fd4;font-style:italic");

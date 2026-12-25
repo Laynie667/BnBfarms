@@ -228,7 +228,9 @@ function page(o) {
   // ---- the profile button
   const mine = p.w.InformationSheetMenuButtons(p.w.Player);
   ok(mine.length === 1 && mine[0].id === "farmhand-deed-button" && /^data:image\/svg/.test(mine[0].dataset.image), "your profile has the Deed's button");
-  ok(p.w.InformationSheetMenuButtons({ MemberNumber: FRIEND, IsPlayer: () => false }).length === 0, "somebody who doesn't run it: no button");
+  // (Dec 25: on everybody's page now: the Deeds you hold over them, and the farm's contracts for staff; not the farm girl's)
+  ok(p.w.InformationSheetMenuButtons({ MemberNumber: FRIEND, IsPlayer: () => false }).length === 1, "somebody who doesn't run it: the button too (what holds them)");
+  ok(p.w.InformationSheetMenuButtons({ MemberNumber: 260239, IsPlayer: () => false }).length === 0, "...but not on the farm girl's");
   const theirs = p.w.InformationSheetMenuButtons({ MemberNumber: PEER, IsPlayer: () => false });
   ok(theirs.length === 1 && /v0\.1\.0/.test(theirs[0].title), "somebody who does: their Deed's button, with their version");
 

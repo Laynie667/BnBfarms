@@ -15,6 +15,7 @@
      Messages:  me → them  deedOffer { c } · deedKeep { c } · deedEnd { id } · deedBroke { id, n } · deedFree { id | hard }
                 them → me  deedHello { ver } · deedAnswer { id, ok, signedAt } · deedEnded { id, how } · deedGone { id }
                            deedOutAsk { id, title } · deedPlea { id, hard, title, why }
+                staff's Deed → me  deedFarmAsk { mn } · deedFarmRelease { mn, key }   →   deedFarmList { mn, list, say, no }
   */
   const DEED_MIN_VER = "0.15.0";   // (0.15: punishment ladders; an older Deed would bring every step at once)
   const DEED_ANIMALS = ["cow", "bull", "pony", "horse", "pup", "dog", "kitty", "cat", "bunny", "rabbit", "pig", "goat", "sheep", "fox", "wolf", "deer", "goblin", "rat", "dragon"];
@@ -263,6 +264,34 @@
     x.status = "releasing"; saveLedger(); audit(sender, "CONTRACT_RELEASE", t+" "+x.title+" (Deed)");
     return "";
   }
+  // FROM SOMEBODY'S PAGE (Dec 25, Laynie: "i cant see the deed icon on other peoples pages, even as proprieter, so i can
+  // release their contracts, or atleast verify they have them"): staff's Deed asks what the farm holds on somebody, and
+  // herdmasters and proprietors release one from there. A private one shows only to the one holdin' it and whoever made it.
+  const farmCid = (x) => String(x.deed || x.bcpId || x.key || x.at || "");
+  function farmContractsFor(by, t){
+    contractsLedger();
+    return L.contracts.filter(x => x.mn === t && ["prepared", "offered", "signed", "releasing"].includes(x.status) && contractSeen(x, by)).slice(-10)
+      .map(x => ({ key: farmCid(x), title: String(x.title || "").slice(0, 60), st: x.status, deed: !!x.deed, until: x.until || 0, signedAt: x.signedAt || 0 }));
+  }
+  function onFarmContractsAsk(mn, m){
+    const t = parseInt(m.mn, 10);
+    if (!(t > 0)) return;
+    if (!isStaff(mn)){ enqueue(makeMsg("deedFarmList", { mn: t, no: "Only the farm's staff see the farm's contracts." }, mn)); return; }
+    let say = "";
+    if (m.type === "deedFarmRelease"){
+      contractsLedger();
+      const x = L.contracts.find(y => y.mn === t && farmCid(y) === String(m.key || "") && ["signed", "releasing"].includes(y.status) && contractSeen(y, mn));
+      if (!isHerdmaster(mn)) say = "Only herdmasters and the proprietors release a farm contract.";
+      else if (!x) say = "That contract isn't held any more.";
+      else {
+        const err = releaseContract(mn, t, x.title);
+        say = err || "Released: "+(x.deed ? "their Deed" : "BC+")+" is puttin' their rules back how they were.";
+        if (!err) tell(t, "📜 "+plainName(mn)+" released you from the farm contract \""+x.title+"\".");
+      }
+    }
+    enqueue(makeMsg("deedFarmList", { mn: t, list: farmContractsFor(mn, t), say }, mn));
+  }
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __farmContractsAsk: (mn, m) => onFarmContractsAsk(mn, m) });
   // ?contract broke <who> [n]: a clause in the farm's own words, marked broken (no number: the first one, the kneel)
   function markDeedBroken(sender, t, n){
     const x = L.contracts && L.contracts.find(y => y.mn === t && y.deed && y.status === "signed");

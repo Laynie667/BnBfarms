@@ -36,7 +36,9 @@ function Row(props: { c: Deal; mineSide: boolean }) {
 
 export function DeedsScreen(props: { mn: number }) {
   if (props.mn) return <TheirDeeds mn={props.mn} />;
-  const M = dealsMine(), Wr = dealsWrote(), [old, setOld] = useState(false);
+  const M = dealsMine(), Wr = dealsWrote(), [old, setOld] = useState(false), [oldW, setOldW] = useState(false);
+  // (Dec 25, Laynie: "a way to see which contracts i hold on people") the ones holdin' somebody, first and on their own
+  const hold = Wr.filter((c) => live(c)), desk = Wr.filter((c) => c.st === "draft" || c.st === "offered"), pastW = Wr.filter((c) => !live(c) && c.st !== "draft" && c.st !== "offered");
   const binding = M.filter((c) => c.st === "signed"), offers = M.filter((c) => c.st === "offered"), past = M.filter((c) => c.st === "ended" || c.st === "declined");
   return (
     <div>
@@ -49,8 +51,15 @@ export function DeedsScreen(props: { mn: number }) {
         {old && <ul class="list">{past.map((c) => <Row c={c} mineSide />)}</ul>}
       </div>
       <div class="card">
+        <h2>🔗 You hold <span class="muted">{hold.length}</span></h2>
+        {hold.length ? <ul class="list">{hold.map((c) => <Row c={c} mineSide={false} />)}</ul> : <p class="muted">Your Deeds hold nobody just now.</p>}
+        <p class="muted">Open one to read it or end it. Somebody's own page (their profile's Deed button) shows the ones on them, and, for the farm's staff, the farm's.</p>
+      </div>
+      <div class="card">
         <h2>✍️ You wrote</h2>
-        {Wr.length ? <ul class="list">{Wr.map((c) => <Row c={c} mineSide={false} />)}</ul> : <p class="muted">Nothin' yet.</p>}
+        {desk.length ? <ul class="list">{desk.map((c) => <Row c={c} mineSide={false} />)}</ul> : <p class="muted">No drafts or offers waitin'.</p>}
+        {pastW.length > 0 && <p><button class="btn" onClick={() => setOldW(!oldW)}>{oldW ? "Hide" : "Show"} the ones that are over ({pastW.length})</button></p>}
+        {oldW && <ul class="list">{pastW.map((c) => <Row c={c} mineSide={false} />)}</ul>}
         <button class="btn" onClick={() => { const c = newDraft(); go({ id: "deed", title: c.title, arg: c.id }); }}>Write a new Deed</button>
       </div>
       <div class="card">

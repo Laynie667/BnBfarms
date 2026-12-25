@@ -14,7 +14,10 @@ import { askLedger, theirLedger } from "../ledger";
 import { askRules } from "../rules/engine";
 import { askPun } from "../rules/punish";
 import { askCurses } from "../rules/curse";
-import { askDeeds } from "../deeds";
+import { askDeeds, dealsWrote, live, mins } from "../deeds";
+import { askFarmContracts, releaseFarmContract, farmContracts } from "../farm";
+import { BOT } from "../config";
+import { now } from "../clock";
 import { deedVer } from "../peers";
 import { LedgerList } from "./ledger";
 import { SayRow } from "./ties";
@@ -68,6 +71,56 @@ function TheirSays(props: { mn: number }) {
   );
 }
 
+// (Dec 25, Laynie: "a way to see which contracts i hold on people") the Deeds you wrote that hold them, or wait on them
+function YouHold(props: { mn: number }) {
+  const mn = props.mn, list = dealsWrote().filter((c) => c.signer === mn && (c.st === "signed" || c.st === "offered"));
+  return (
+    <div class="card">
+      <h2>🔗 Your Deeds on them</h2>
+      {list.length ? (
+        <ul class="list">
+          {list.map((c) => (
+            <li style="cursor:pointer" onClick={() => go({ id: "deed", title: c.title, arg: c.id })}>
+              <span class="grow"><b>{c.title}</b><br /><small class="muted">{c.clauses.length} clause{c.clauses.length === 1 ? "" : "s"}</small></span>
+              <span class={"chip" + (live(c) ? " acc" : "")}>{c.st === "offered" ? "offered, not signed" : !c.until ? "till you release it" : mins((c.until - now()) / 60000) + " left"}</span>
+            </li>
+          ))}
+        </ul>
+      ) : <p class="muted">You hold no Deed on them.</p>}
+      <p class="muted">Open one to read it, or to end it.</p>
+    </div>
+  );
+}
+
+// (Dec 25, Laynie: "i cant see the deed icon on other peoples pages, even as proprieter, so i can release their contracts,
+// or atleast verify they have them") the farm's own contracts on them: staff see them, herdmasters and proprietors release
+const FARM_ST: Record<string, string> = { prepared: "ready to offer", offered: "offered, not signed", signed: "signed", releasing: "bein' released" };
+function FarmHolds(props: { mn: number }) {
+  const mn = props.mn, F = farmContracts(mn), [sure, setSure] = useState("");
+  if (!here(BOT) && !F) return null;
+  return (
+    <div class="card">
+      <h2>🌾 The farm's contracts on them</h2>
+      {!F && <p class="muted">For the farm's staff: the farm girl tells you what it holds on them (a private one only to whoever made it).</p>}
+      {F && F.no && <p class="muted">{F.no}</p>}
+      {F && !F.no && (F.list.length ? (
+        <ul class="list">
+          {F.list.map((x) => (
+            <li>
+              <span class="grow"><b>{x.title}</b><br /><small class="muted">{x.deed ? "a Deed" : "BC+"} · {FARM_ST[x.st] || x.st}{x.st === "signed" ? " · " + (x.until ? mins((x.until - now()) / 60000) + " left" : "till it's released") : ""}</small></span>
+              {x.st === "signed" && (sure === x.key
+                ? <span><button class="btn bad" onClick={() => { releaseFarmContract(mn, x.key); setSure(""); }}>Release it</button> <button class="btn" onClick={() => setSure("")}>Keep it</button></span>
+                : <button class="btn" title="Herdmasters and proprietors" onClick={() => setSure(x.key)}>Release…</button>)}
+            </li>
+          ))}
+        </ul>
+      ) : <p class="muted">The farm holds no contract on them.</p>)}
+      {F && F.say && <div class="say">{F.say}</div>}
+      <button class="btn" disabled={!here(BOT)} title={here(BOT) ? "" : "The farm girl has to be in your room"} onClick={() => askFarmContracts(mn)}>{F ? "Ask again" : "Ask the farm"}</button>
+    </div>
+  );
+}
+
 export function TheirsScreen(props: { mn: number }) {
   const mn = props.mn, w = wards()[mn], L = theirLedger(mn), [asked, setAsked] = useState(false);
   const ver = deedVer(mn), name = nameOf(mn, w ? w.name : "");
@@ -79,6 +132,8 @@ export function TheirsScreen(props: { mn: number }) {
         {w && <p>You hold a key to them. {w.until ? "Their hardcore ends " + inDays(w.until) + "." : "Their hardcore lets go " + inDays(w.due) + " without a check-in."} Last seen {ago(w.seen)}.</p>}
         {w && <button class="btn" onClick={() => go({ id: "keys", title: "Key ring" })}>Their key, on your Key ring</button>}
       </div>
+      <YouHold mn={mn} />
+      <FarmHolds mn={mn} />
       <TheirSays mn={mn} />
       <div class="card">
         <h2>📏 Their Rule book</h2>

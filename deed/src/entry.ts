@@ -6,7 +6,7 @@
    • Preferences → Extensions → The Farmhand's Deed
 */
 import { W, me, isMember, type Mod } from "./game";
-import { MOD_NAME } from "./config";
+import { MOD_NAME, BOT } from "./config";
 import { note } from "./text";
 import { runsDeed, deedVer } from "./peers";
 import { hardOn, keyholders, dueAt } from "./ring";
@@ -61,8 +61,9 @@ export function initProfile(mod: Mod): void {
       const list = next(args);
       try {
         const C = args[0], mn = C && C.MemberNumber, mine = !!C && ((typeof C.IsPlayer === "function" && C.IsPlayer()) || mn === me());
-        if (Array.isArray(list) && typeof W.InformationSheetMenuButton === "function" && isMember(mn) && (mine || runsDeed(mn))) {
-          const tip = mine ? "The Farmhand's Deed" : "The Farmhand's Deed (they run v" + deedVer(mn) + ")";
+        // (Dec 25: on everybody's page, Deed or not: the Deeds you hold over them, and the farm's contracts on them for staff)
+        if (Array.isArray(list) && typeof W.InformationSheetMenuButton === "function" && isMember(mn) && mn !== BOT) {
+          const tip = mine ? "The Farmhand's Deed" : runsDeed(mn) ? "The Farmhand's Deed (they run v" + deedVer(mn) + ")" : "The Farmhand's Deed: what holds them";
           list.push(W.InformationSheetMenuButton("farmhand-deed-button", () => {
             try { if (typeof W.InformationSheetExit === "function") W.InformationSheetExit(); } catch (e) { /* fine */ }
             openWindow(mine ? undefined : { id: "theirs", title: "#" + mn, arg: mn });

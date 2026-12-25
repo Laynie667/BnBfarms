@@ -609,7 +609,8 @@
     if (m.type === "dispNipsOpenOk") return true;
     if (m.type === "dispHello"){ onDispHello(mn, m); return true; }
     if (m.type === "deedHello"){ onDeedHello(mn, m); return true; }   // The Farmhand's Deed (Dec 24)
-    if (/^deed(Answer|Ended|Gone|OutAsk|Plea)$/.test(m.type)){ onDeedContractMsg(mn, m); return true; }   // the farm's contracts as Deeds (10b2-deed-contracts.js)
+    if (/^deed(Answer|Ended|Gone|OutAsk|Plea)$/.test(m.type)){ onDeedContractMsg(mn, m); return true; }
+    if (m.type === "deedFarmAsk" || m.type === "deedFarmRelease"){ onFarmContractsAsk(mn, m); return true; }   // staff, from somebody's page (10b2-deed-contracts.js)   // the farm's contracts as Deeds (10b2-deed-contracts.js)
     if (m.type === "deedKrypto"){ deedKrypto(mn, m); return true; }
     if (m.type === "deedQuota"){ deedQuota(mn, m); return true; }   // quotas set in their Deed's Rule book   // a punishment in their own Deed: their kryptonite (10ur-shots-more.js)
     if (m.type === "doseDone"){ onDoseDone(mn, m); return true; }

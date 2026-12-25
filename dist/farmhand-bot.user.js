@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.133.0
+// @version      0.134.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8999,7 +8999,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.133.0";
+  var VERSION = "0.134.0";
   var COMPANION_VERSION = "0.119.0";
 
   // bot-parts:farmhand-bot-parts
@@ -16987,6 +16987,33 @@ The drones never all make it to the case. %u stays as it is, achin'.
       audit(sender, "CONTRACT_RELEASE", t + " " + x.title + " (Deed)");
       return "";
     }
+    const farmCid = (x) => String(x.deed || x.bcpId || x.key || x.at || "");
+    function farmContractsFor(by, t) {
+      contractsLedger();
+      return L2.contracts.filter((x) => x.mn === t && ["prepared", "offered", "signed", "releasing"].includes(x.status) && contractSeen(x, by)).slice(-10).map((x) => ({ key: farmCid(x), title: String(x.title || "").slice(0, 60), st: x.status, deed: !!x.deed, until: x.until || 0, signedAt: x.signedAt || 0 }));
+    }
+    function onFarmContractsAsk(mn, m) {
+      const t = parseInt(m.mn, 10);
+      if (!(t > 0)) return;
+      if (!isStaff(mn)) {
+        enqueue(makeMsg("deedFarmList", { mn: t, no: "Only the farm's staff see the farm's contracts." }, mn));
+        return;
+      }
+      let say3 = "";
+      if (m.type === "deedFarmRelease") {
+        contractsLedger();
+        const x = L2.contracts.find((y) => y.mn === t && farmCid(y) === String(m.key || "") && ["signed", "releasing"].includes(y.status) && contractSeen(y, mn));
+        if (!isHerdmaster(mn)) say3 = "Only herdmasters and the proprietors release a farm contract.";
+        else if (!x) say3 = "That contract isn't held any more.";
+        else {
+          const err = releaseContract(mn, t, x.title);
+          say3 = err || "Released: " + (x.deed ? "their Deed" : "BC+") + " is puttin' their rules back how they were.";
+          if (!err) tell(t, "\u{1F4DC} " + plainName(mn) + ' released you from the farm contract "' + x.title + '".');
+        }
+      }
+      enqueue(makeMsg("deedFarmList", { mn: t, list: farmContractsFor(mn, t), say: say3 }, mn));
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __farmContractsAsk: (mn, m) => onFarmContractsAsk(mn, m) });
     function markDeedBroken(sender, t, n) {
       const x = L2.contracts && L2.contracts.find((y) => y.mn === t && y.deed && y.status === "signed");
       if (!x) return plainName(t) + " holds no farm Deed, sugar.";
@@ -36057,6 +36084,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if (/^deed(Answer|Ended|Gone|OutAsk|Plea)$/.test(m.type)) {
         onDeedContractMsg(mn, m);
+        return true;
+      }
+      if (m.type === "deedFarmAsk" || m.type === "deedFarmRelease") {
+        onFarmContractsAsk(mn, m);
         return true;
       }
       if (m.type === "deedKrypto") {

@@ -173,6 +173,18 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   n=sent.length; await say(221397,'?approve Clover livestock',4000);
   const cl=L().contracts.find(y=>y.mn===503);
   ok(cl && cl.durationMin===240 && cl.status==='offered' && /4 hours/.test(all(n)), "no length on her application: the shortest, four hours, sent by itself");
+  // (Dec 25) from somebody's page: staff's Deed asks what the farm holds on them; a herdmaster releases one there
+  n=sent.length; await hid(610,'deedFarmAsk',{mn:221397},600);
+  const fl=msgsTo(610,'deedFarmList',n).pop();
+  ok(fl && fl.mn===221397 && fl.list.some(x=>x.key===c4.id && x.st==='signed' && x.deed), "staff ask from her page: the farm lists the contracts it holds on her");
+  n=sent.length; await hid(232922,'deedFarmAsk',{mn:221397},600);
+  const fp=msgsTo(232922,'deedFarmList',n).pop();
+  ok(fp && !fp.list.some(x=>x.key===c4.id), "...a private one: not to the other proprietor");
+  n=sent.length; await hid(500,'deedFarmAsk',{mn:501},600);
+  const fm=msgsTo(500,'deedFarmList',n).pop();
+  ok(fm && fm.no && !fm.list, "...and not to stock at all");
+  n=sent.length; await hid(610,'deedFarmRelease',{mn:221397,key:c4.id},800);
+  ok(msgsTo(221397,'deedEnd',n).some(d=>d.id===c4.id) && /Released/.test((msgsTo(610,'deedFarmList',n).pop()||{}).say||''), "a herdmaster releases it from her page: her Deed's told to let go");
   ok(!warns.some(w=>/deed contracts|auto contract/.test(w)), "no errors");
   out(fails?"FAIL ("+fails+")":"ALL OK"); process.exit(fails?1:0);
 })().catch(e=>{ out("ERROR",e&&e.stack||e); process.exit(1); });

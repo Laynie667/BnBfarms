@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.15.0
+// @version      0.16.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.15.0" : "0.0.0";
+  var VERSION = true ? "0.16.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -1431,7 +1431,27 @@ One of mods you are using is using an old version of SDK. It will work for now b
     at = Date.now();
     return sendTo(BOT, "deedHello", { ver: VERSION, hard: hardOn(), due: hardOn() ? dueAt() : 0, keys: hardOn() ? keyholders() : [] });
   }
+  var farmLists = {};
+  var farmContracts = (mn) => farmLists[mn];
+  var askFarmContracts = (mn) => here(BOT) && isMember(mn) && sendTo(BOT, "deedFarmAsk", { mn });
+  var releaseFarmContract = (mn, key) => here(BOT) && isMember(mn) && sendTo(BOT, "deedFarmRelease", { mn, key: String(key).slice(0, 40) });
+  function onFarmList(m3) {
+    const mn = Number(m3.mn);
+    if (!isMember(mn)) return true;
+    const list2 = (Array.isArray(m3.list) ? m3.list : []).slice(0, 12).filter((x2) => x2 && typeof x2 === "object").map((x2) => ({
+      key: String(x2.key || "").slice(0, 40),
+      title: String(x2.title || "").slice(0, 80),
+      st: String(x2.st || "").slice(0, 12),
+      deed: x2.deed === true,
+      until: Number(x2.until) || 0,
+      signedAt: Number(x2.signedAt) || 0
+    }));
+    farmLists[mn] = { list: list2, say: String(m3.say || "").slice(0, 200), no: String(m3.no || "").slice(0, 200), at: Date.now() };
+    changed();
+    return true;
+  }
   function onFarmMsg(m3) {
+    if (m3.from === BOT && m3.type === "deedFarmList") return onFarmList(m3);
     if (m3.from !== BOT || m3.type !== "deedWelcome") return false;
     const S6 = st(), stock = m3.stock === true;
     S6.stockAt = now();
@@ -6206,7 +6226,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function DeedsScreen(props) {
     if (props.mn) return /* @__PURE__ */ u2(TheirDeeds, { mn: props.mn });
-    const M = dealsMine(), Wr = dealsWrote(), [old, setOld] = d2(false);
+    const M = dealsMine(), Wr = dealsWrote(), [old, setOld] = d2(false), [oldW, setOldW] = d2(false);
+    const hold = Wr.filter((c3) => live(c3)), desk = Wr.filter((c3) => c3.st === "draft" || c3.st === "offered"), pastW = Wr.filter((c3) => !live(c3) && c3.st !== "draft" && c3.st !== "offered");
     const binding = M.filter((c3) => c3.st === "signed"), offers = M.filter((c3) => c3.st === "offered"), past = M.filter((c3) => c3.st === "ended" || c3.st === "declined");
     return /* @__PURE__ */ u2("div", { children: [
       offers.length > 0 && /* @__PURE__ */ u2("div", { class: "card", children: [
@@ -6226,8 +6247,23 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         old && /* @__PURE__ */ u2("ul", { class: "list", children: past.map((c3) => /* @__PURE__ */ u2(Row, { c: c3, mineSide: true })) })
       ] }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          "\u{1F517} You hold ",
+          /* @__PURE__ */ u2("span", { class: "muted", children: hold.length })
+        ] }),
+        hold.length ? /* @__PURE__ */ u2("ul", { class: "list", children: hold.map((c3) => /* @__PURE__ */ u2(Row, { c: c3, mineSide: false })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Your Deeds hold nobody just now." }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: "Open one to read it or end it. Somebody's own page (their profile's Deed button) shows the ones on them, and, for the farm's staff, the farm's." })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "\u270D\uFE0F You wrote" }),
-        Wr.length ? /* @__PURE__ */ u2("ul", { class: "list", children: Wr.map((c3) => /* @__PURE__ */ u2(Row, { c: c3, mineSide: false })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Nothin' yet." }),
+        desk.length ? /* @__PURE__ */ u2("ul", { class: "list", children: desk.map((c3) => /* @__PURE__ */ u2(Row, { c: c3, mineSide: false })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "No drafts or offers waitin'." }),
+        pastW.length > 0 && /* @__PURE__ */ u2("p", { children: /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setOldW(!oldW), children: [
+          oldW ? "Hide" : "Show",
+          " the ones that are over (",
+          pastW.length,
+          ")"
+        ] }) }),
+        oldW && /* @__PURE__ */ u2("ul", { class: "list", children: pastW.map((c3) => /* @__PURE__ */ u2(Row, { c: c3, mineSide: false })) }),
         /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
           const c3 = newDraft();
           go({ id: "deed", title: c3.title, arg: c3.id });
@@ -7181,6 +7217,57 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       asked && !D3 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
     ] });
   }
+  function YouHold(props) {
+    const mn = props.mn, list2 = dealsWrote().filter((c3) => c3.signer === mn && (c3.st === "signed" || c3.st === "offered"));
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: "\u{1F517} Your Deeds on them" }),
+      list2.length ? /* @__PURE__ */ u2("ul", { class: "list", children: list2.map((c3) => /* @__PURE__ */ u2("li", { style: "cursor:pointer", onClick: () => go({ id: "deed", title: c3.title, arg: c3.id }), children: [
+        /* @__PURE__ */ u2("span", { class: "grow", children: [
+          /* @__PURE__ */ u2("b", { children: c3.title }),
+          /* @__PURE__ */ u2("br", {}),
+          /* @__PURE__ */ u2("small", { class: "muted", children: [
+            c3.clauses.length,
+            " clause",
+            c3.clauses.length === 1 ? "" : "s"
+          ] })
+        ] }),
+        /* @__PURE__ */ u2("span", { class: "chip" + (live(c3) ? " acc" : ""), children: c3.st === "offered" ? "offered, not signed" : !c3.until ? "till you release it" : mins2((c3.until - now()) / 6e4) + " left" })
+      ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "You hold no Deed on them." }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: "Open one to read it, or to end it." })
+    ] });
+  }
+  var FARM_ST = { prepared: "ready to offer", offered: "offered, not signed", signed: "signed", releasing: "bein' released" };
+  function FarmHolds(props) {
+    const mn = props.mn, F = farmContracts(mn), [sure, setSure] = d2("");
+    if (!here(BOT) && !F) return null;
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: "\u{1F33E} The farm's contracts on them" }),
+      !F && /* @__PURE__ */ u2("p", { class: "muted", children: "For the farm's staff: the farm girl tells you what it holds on them (a private one only to whoever made it)." }),
+      F && F.no && /* @__PURE__ */ u2("p", { class: "muted", children: F.no }),
+      F && !F.no && (F.list.length ? /* @__PURE__ */ u2("ul", { class: "list", children: F.list.map((x2) => /* @__PURE__ */ u2("li", { children: [
+        /* @__PURE__ */ u2("span", { class: "grow", children: [
+          /* @__PURE__ */ u2("b", { children: x2.title }),
+          /* @__PURE__ */ u2("br", {}),
+          /* @__PURE__ */ u2("small", { class: "muted", children: [
+            x2.deed ? "a Deed" : "BC+",
+            " \xB7 ",
+            FARM_ST[x2.st] || x2.st,
+            x2.st === "signed" ? " \xB7 " + (x2.until ? mins2((x2.until - now()) / 6e4) + " left" : "till it's released") : ""
+          ] })
+        ] }),
+        x2.st === "signed" && (sure === x2.key ? /* @__PURE__ */ u2("span", { children: [
+          /* @__PURE__ */ u2("button", { class: "btn bad", onClick: () => {
+            releaseFarmContract(mn, x2.key);
+            setSure("");
+          }, children: "Release it" }),
+          " ",
+          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSure(""), children: "Keep it" })
+        ] }) : /* @__PURE__ */ u2("button", { class: "btn", title: "Herdmasters and proprietors", onClick: () => setSure(x2.key), children: "Release\u2026" }))
+      ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "The farm holds no contract on them." })),
+      F && F.say && /* @__PURE__ */ u2("div", { class: "say", children: F.say }),
+      /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(BOT), title: here(BOT) ? "" : "The farm girl has to be in your room", onClick: () => askFarmContracts(mn), children: F ? "Ask again" : "Ask the farm" })
+    ] });
+  }
   function TheirsScreen(props) {
     const mn = props.mn, w3 = wards()[mn], L2 = theirLedger(mn), [asked, setAsked] = d2(false);
     const ver = deedVer(mn), name = nameOf(mn, w3 ? w3.name : "");
@@ -7204,6 +7291,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         ] }),
         w3 && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => go({ id: "keys", title: "Key ring" }), children: "Their key, on your Key ring" })
       ] }),
+      /* @__PURE__ */ u2(YouHold, { mn }),
+      /* @__PURE__ */ u2(FarmHolds, { mn }),
       /* @__PURE__ */ u2(TheirSays, { mn }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "\u{1F4CF} Their Rule book" }),
@@ -7575,8 +7664,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         const list2 = next(args);
         try {
           const C3 = args[0], mn = C3 && C3.MemberNumber, mine2 = !!C3 && (typeof C3.IsPlayer === "function" && C3.IsPlayer() || mn === me());
-          if (Array.isArray(list2) && typeof W.InformationSheetMenuButton === "function" && isMember(mn) && (mine2 || runsDeed(mn))) {
-            const tip = mine2 ? "The Farmhand's Deed" : "The Farmhand's Deed (they run v" + deedVer(mn) + ")";
+          if (Array.isArray(list2) && typeof W.InformationSheetMenuButton === "function" && isMember(mn) && mn !== BOT) {
+            const tip = mine2 ? "The Farmhand's Deed" : runsDeed(mn) ? "The Farmhand's Deed (they run v" + deedVer(mn) + ")" : "The Farmhand's Deed: what holds them";
             list2.push(W.InformationSheetMenuButton("farmhand-deed-button", () => {
               try {
                 if (typeof W.InformationSheetExit === "function") W.InformationSheetExit();

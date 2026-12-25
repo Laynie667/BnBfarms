@@ -12,7 +12,7 @@ import { st, type Entry, type Kind } from "../store";
 import { when } from "./fmt";
 import { go } from "./nav";
 
-export const KIND_WORDS: Record<Kind, string> = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so", rule: "rules", broke: "broken" };
+export const KIND_WORDS: Record<Kind, string> = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so", rule: "rules", broke: "broken", pun: "punishments" };
 const byWord = (mn: number, owner: number): string => (mn === owner ? (owner === me() ? "you" : "them") : mn === BOT ? "the farm" : mn ? nameOf(mn) : "the Deed");
 
 export function LedgerList(props: { list: Entry[]; owner: number }) {

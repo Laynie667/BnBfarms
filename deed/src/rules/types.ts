@@ -49,6 +49,17 @@ export interface RuleState {
   own: boolean;   // its own conditions (else the Rule book's)
   cond: Cond;
   by: number; at: number;
+  pun: PunCfg;    // what breakin' it brings (rules/punish.ts)
+}
+// when a rule's broken (BC+'s shape): these punishments, after so many breaks in so many minutes; broken again while
+// one's runnin', it starts over, gets longer, or nothin' more happens
+export interface PunCfg { ids: string[]; n: number; win: number; again: "restart" | "stack" | "ignore"; }
+export const freshPun = (): PunCfg => ({ ids: [], n: 1, win: 5, again: "stack" });
+export function cleanPunCfg(raw: unknown): PunCfg {
+  const x = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const ids = Array.isArray(x.ids) ? [...new Set(x.ids.filter((i): i is string => typeof i === "string" && /^p[a-z0-9]{1,12}$/.test(i)))].slice(0, 10) : [];
+  const int = (v: unknown, lo: number, hi: number, d: number): number => (typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d);
+  return { ids, n: int(x.n, 1, 50, 1), win: int(x.win, 1, 1440, 5), again: x.again === "restart" || x.again === "ignore" ? x.again : "stack" };
 }
 export type Limit = "open" | "limited" | "never";
 export const freshCond = (): Cond => ({ rooms: "any", names: [], namesIn: true, who: "", whoHere: true, members: [], membersHere: true, from: -1, to: -1, until: 0 });

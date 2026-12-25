@@ -12,6 +12,7 @@ import { PERMS, PRESETS, askDeed, askSet, askRole, theirDeed } from "../perms";
 import { wards } from "../ring";
 import { askLedger, theirLedger } from "../ledger";
 import { askRules } from "../rules/engine";
+import { askPun } from "../rules/punish";
 import { deedVer } from "../peers";
 import { LedgerList } from "./ledger";
 import { SayRow } from "./ties";
@@ -82,6 +83,8 @@ export function TheirsScreen(props: { mn: number }) {
         <p class="muted">Their rules, and who may set them, are their Deed's to say.</p>
         <button class="btn" disabled={!here(mn) || !ver} title={here(mn) && ver ? "" : "In the same room, and they need the Deed"}
           onClick={() => { askRules(mn); go({ id: "rules", title: name + "'s Rule book", arg: mn }); }}>Open their Rule book</button>
+        <button class="btn" disabled={!here(mn) || !ver} title={here(mn) && ver ? "" : "In the same room, and they need the Deed"}
+          onClick={() => { askPun(mn); go({ id: "punish", title: name + "'s punishments", arg: mn }); }}>Their punishments</button>
       </div>
       <div class="card">
         <h2>📖 Their Ledger</h2>

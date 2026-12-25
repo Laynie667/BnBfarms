@@ -17,6 +17,7 @@ import { rankOf } from "../ladder";
 import { ix } from "../ranks";
 import type { Rank } from "../ranks";
 import type { RuleDef } from "./types";
+import { note } from "../text";
 import { mooify, tongueSpeak, ANIMALS } from "../../../shared/noises.js";
 
 // ── OOC: the parts in brackets, left alone ──
@@ -118,10 +119,11 @@ export function oocWhy(type: string, msg: string, target: number): string | null
   return setting("speech.ooc", "when") === "gagged" ? "no OOC while you're gagged" : "no OOC";
 }
 // other rules' say on what you may say (greet the room first): asked after OOC, like the speech rules
-type Extra = (type: string, msg: string, target: number) => { id: string; why: string } | null;
+type Hit = { id: string; why: string; force?: boolean };   // force: it stops you whatever (a punishment's, not a rule's)
+type Extra = (type: string, msg: string, target: number) => Hit | null;
 const extras: Extra[] = [];
 export function addCheck(f: Extra): void { extras.push(f); }
-export function check(type: string, msg: string, target: number): { id: string; why: string } | null {
+export function check(type: string, msg: string, target: number): Hit | null {
   if (type === "Chat" && (enforced("speech.ooc") || logged("speech.ooc"))) { const w = oocWhy(type, msg, target); if (w) return { id: "speech.ooc", why: w }; }
   if (onlyOOC(msg)) return null;
   for (const f of extras) { try { const r = f(type, msg, target); if (r) return r; } catch (e) { /* fine */ } }
@@ -185,8 +187,8 @@ export function initSpeech(mod: Mod): void {
       if (own || typeof msg !== "string" || (type !== "Chat" && type !== "Whisper" && type !== "Emote")) return next(args);
       const target = type === "Whisper" ? Number(W.ChatRoomTargetMemberNumber) : -1;
       const hit = check(type, msg, target);
-      if (hit && enforced(hit.id)) {
-        breach(hit.id, "Your Rule book stops that: " + hit.why + ".", true);
+      if (hit && (hit.force || enforced(hit.id))) {
+        if (hit.force) note("⚖️ That doesn't go: " + hit.why + "."); else breach(hit.id, "Your Rule book stops that: " + hit.why + ".", true);
         const out = next(args);
         mark(out); stopped = true;
         return out;

@@ -11,8 +11,12 @@ import { note } from "./text";
 import { hardOn, askOut } from "./ring";
 import { giveBack } from "./perms";
 import { liftForSafeword } from "./rules/engine";
+import { punSafeword } from "./rules/punish";
 
 export function safeword(from: "game" | "deed"): void {
+  // punishments first (a rule one puts the rule back as it was), then the rules
+  const ended = punSafeword(hardOn(), from);
+  if (ended.length) note("🕊️ Safeword: " + (ended.length === 1 ? "your punishment's" : "your punishments are") + " over (" + ended.join(", ") + ").");
   if (hardOn()) {
     const freed = liftForSafeword(true);
     if (freed.length) note("🕊️ Safeword: you may talk again. Off: " + freed.join(", ") + ". Your keyholders can put them back.");

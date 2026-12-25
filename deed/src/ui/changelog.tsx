@@ -2,6 +2,13 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.7", what: [
+    "Punishments: made once and named. Gear put on you (taken from what you're wearin' there, just as it is, or named), locked if it says; a rule forced on you; or lines to write, with no talkin' out loud till they're written (whispers and brackets still go). Each lasts so long, or till it's lifted.",
+    "Each rule says what breakin' it brings: which punishments, after how many breaks in how many minutes, and what happens when it's broken again while one's runnin' (it gets longer, starts over, or nothin' more). Every break counts, logged or not.",
+    "Gear taken off goes back on, and comes off again when it's over if it wasn't on before. Somebody else's lock is left be, and somethin' fought over and over rests a minute. A rule forced on is put back as it was after.",
+    "A new say-so, Punish you: who makes punishments, gives them, lifts them, and says what breakin' a rule brings. Your owner and keyholders can do it from their own Deed.",
+    "Your safeword ends them: outside hardcore all of them, and in hardcore the lines and the ones that keep you from talkin'. The game's own safeword ends the gear ones too, even in hardcore.",
+  ] },
   { v: "0.6", what: [
     "Social in the Rule book: greet the room (said for you, or you say it first), greet newcomers, a farewell, hello to the club, listen to my voice, your friends, blacklist and whitelist, friends hidden while blind, your nickname and profile held (yours put back after), your emoticon, who may leash you (the farm always may), your owner, lovers and subs, no activities, your difficulty, no maid's rescue, no club slave work, no GGTS, names and icons hidden, time kept, and money watched.",
     "Game settings in the Rule book: twenty of the game's own settings can be held where they're set (who may use gear on you, your arousal meter, what you miss blind and deaf, lock timers and more). Yours comes back when the rule ends. The game's safeword is never one of them.",

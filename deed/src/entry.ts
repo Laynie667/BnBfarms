@@ -20,6 +20,7 @@ const SCREENS: Record<string, Screen> = {
   ledger: { id: "ledger", title: "Ledger" }, log: { id: "ledger", title: "Ledger" },
   settings: { id: "settings", title: "Settings" },
   rules: { id: "rules", title: "Rule book" }, rule: { id: "rules", title: "Rule book" },
+  punish: { id: "punish", title: "Punishments & curses" }, punishments: { id: "punish", title: "Punishments & curses" }, lines: { id: "punish", title: "Punishments & curses" },
   ties: { id: "ties", title: "Ties" }, perms: { id: "ties", title: "Ties" }, permissions: { id: "ties", title: "Ties" }, roles: { id: "ties", title: "Ties" },
 };
 export function open(what?: string): void {
@@ -32,7 +33,7 @@ export function initCommand(): void {
   try {
     W.CommandCombine([{
       Tag: "deed",
-      Description: "[keys | ledger | ties | settings | status | safeword]: open The Farmhand's Deed",
+      Description: "[keys | ledger | ties | rules | punish | settings | status | safeword]: open The Farmhand's Deed",
       Action: (args: string) => {
         const a = String(args || "").trim().toLowerCase();
         if (a === "safeword") { safeword("deed"); return; }

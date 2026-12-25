@@ -10,6 +10,7 @@ export interface Char {
 }
 export interface PlayerLike extends Char {
   ExtensionSettings?: Record<string, unknown>;
+  AssetFamily?: string;
   Ownership?: { MemberNumber?: number } | null;
   Lovership?: { MemberNumber?: number }[];
   WhiteList?: number[];
@@ -77,6 +78,15 @@ export interface GameWindow extends Window {
   ServerRoomJoin?: (room: string) => Promise<unknown>;
   ChatRoomPlayerIsAdmin?: () => boolean;
   ChatRoomGetSettings?: (room: unknown) => unknown;
+  InventoryWear?: (C: unknown, asset: string, group: string, color?: unknown, difficulty?: number | null, mn?: number | null, craft?: unknown, refresh?: boolean) => unknown;
+  InventoryLock?: (C: unknown, item: unknown, lock: string, by?: unknown, update?: boolean) => void;
+  InventoryUnlock?: (C: unknown, item: unknown, refresh?: boolean) => void;
+  InventoryRemove?: (C: unknown, group: string, refresh?: boolean) => void;
+  InventoryDoesItemAllowLock?: (item: unknown) => boolean;
+  AssetGet?: (family: string, group: string, name: string) => unknown;
+  AssetGroup?: { Name: string; Category?: string; Description?: string }[];
+  CharacterRefresh?: (C: unknown, push?: boolean, refreshDialog?: boolean) => void;
+  ServerPlayerAppearanceSync?: () => void;
   KidnapLeagueOnlineBountyStart?: () => void;
   ChatRoomDataIsPrivate?: (room: unknown) => boolean;
   ChatRoomTargetMemberNumber?: number;

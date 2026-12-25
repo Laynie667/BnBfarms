@@ -6,7 +6,7 @@
 import { useState } from "preact/hooks";
 import { me, nameOf, who, isMember, here } from "../game";
 import { hardOn } from "../ring";
-import { GROUPS, freshCond, type RuleDef, type RuleState, type SetDef, type Cond, type Limit } from "../rules/types";
+import { GROUPS, freshCond, freshPun, type RuleDef, type RuleState, type SetDef, type Cond, type Limit } from "../rules/types";
 import { allDefs, defOf, state, limitOf, bookCond, holds, setRule, setBookCond, setLimit, canRule, RULE_WHY, theirRules, askRules, askRuleSet, askBookSet, ruleStatus, type RulePatch } from "../rules/engine";
 import { condWords } from "../rules/cond";
 import { may } from "../perms";
@@ -14,6 +14,7 @@ import { st } from "../store";
 import { RANK_WORDS } from "../ladder";
 import { when } from "./fmt";
 import { go, draw } from "./nav";
+import { BrokenCard } from "./punish";
 
 // whose book: yours (0) or theirs
 interface Book { mn: number; rules: Record<string, RuleState>; limits: Record<string, Limit>; book: Cond; may: boolean; limited: boolean; hard: boolean; status: Record<string, string>; }
@@ -22,7 +23,7 @@ function bookOf(mn: number): Book | null {
   const t = theirRules(mn);
   return t && !t.no ? { mn, rules: t.rules, limits: t.limits, book: t.book, may: t.may, limited: t.limited, hard: t.hard, status: t.status || {} } : null;
 }
-const stateIn = (b: Book, id: string): RuleState => (b.mn ? b.rules[id] || { ...state(id), on: false, by: 0, at: 0 } : state(id));
+const stateIn = (b: Book, id: string): RuleState => (b.mn ? b.rules[id] || { ...state(id), on: false, by: 0, at: 0, pun: freshPun() } : state(id));
 const limitIn = (b: Book, id: string): Limit => (b.mn ? b.limits[id] || "open" : limitOf(id));
 function chips(b: Book, d: RuleDef) {
   const s = stateIn(b, d.id), lim = limitIn(b, d.id);
@@ -209,6 +210,10 @@ export function RuleScreen(props: { arg: string }) {
         <button class="btn" disabled={!draft} onClick={() => { setDraft(null); setMsg(""); }}>Undo</button>
       </div>
       {msg && <div class={"say" + (bad ? " bad" : "")}>{msg}</div>}
+      <BrokenCard mn={b.mn} id={id} cfg={s.pun} save={(pun) => {
+        if (b.mn) { askRuleSet(mn, id, { pun }); setMsg("Sent: their Deed answers."); setBad(false); return; }
+        const w = setRule(me(), id, { pun }); setBad(!!w && w !== "same"); setMsg(w ? RULE_WHY[w] : "Saved."); draw();
+      }} />
       {!b.mn && <LimitCard id={id} />}
       {b.mn > 0 && lim !== "open" && <div class="card"><p class="muted">Their limit on this one: <b>{lim}</b>.</p></div>}
     </div>

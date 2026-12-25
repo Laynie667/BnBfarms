@@ -25,7 +25,7 @@ import { may } from "../perms";
 import { hardOn } from "../ring";
 import { sendTo, type Msg } from "../wire";
 import { met, cleanCond, condWords } from "./cond";
-import { freshCond, type RuleDef, type RuleState, type SetDef, type Limit, type Cond } from "./types";
+import { freshCond, cleanPunCfg, type RuleDef, type RuleState, type SetDef, type Limit, type Cond } from "./types";
 
 const DEFS = new Map<string, RuleDef>();
 export function register(...defs: RuleDef[]): void { for (const d of defs) DEFS.set(d.id, d); }
@@ -54,7 +54,7 @@ function cleanState(d: RuleDef, raw: unknown): RuleState {
   for (const s of d.settings) if (s.id in rs) set[s.id] = cleanSet(s, rs[s.id]);
   return {
     on: x.on === true, enforce: d.canEnforce ? x.enforce !== false : false, log: d.canLog ? x.log !== false : false, set,
-    own: x.own === true, cond: cleanCond(x.cond), by: isMember(x.by) ? x.by : 0, at: typeof x.at === "number" && isFinite(x.at) ? x.at : 0,
+    own: x.own === true, cond: cleanCond(x.cond), by: isMember(x.by) ? x.by : 0, at: typeof x.at === "number" && isFinite(x.at) ? x.at : 0, pun: cleanPunCfg(x.pun),
   };
 }
 // once every rule's registered, the save's Rule book is checked against them (unknown rules dropped)
@@ -67,7 +67,7 @@ export function cleanRules(): void {
 export function state(id: string): RuleState {
   const d = DEFS.get(id), s = st().rules[id];
   if (s) return s;
-  return d ? cleanState(d, {}) : { on: false, enforce: false, log: false, set: {}, own: false, cond: freshCond(), by: 0, at: 0 };
+  return d ? cleanState(d, {}) : { on: false, enforce: false, log: false, set: {}, own: false, cond: freshCond(), by: 0, at: 0, pun: cleanPunCfg(null) };
 }
 export const bookCond = (): Cond => st().bookCond || freshCond();
 export const limitOf = (id: string): Limit => st().limits[id] || "open";
@@ -114,11 +114,11 @@ export function breach(id: string, what: string, stopped: boolean): void {
   const d = DEFS.get(id);
   if (!d || !holds(id)) return;
   if (stopped) note("📏 " + what);
-  if (!state(id).log) return;
+  // every break counts toward its punishment; only a logged rule writes it in the Ledger
   const S = st(), t = now();
   (S.breaks[id] = S.breaks[id] || []).push(t);
   if (S.breaks[id].length > 50) S.breaks[id].splice(0, S.breaks[id].length - 50);
-  if (t - (lastBreak[id] || 0) > 60000) { lastBreak[id] = t; add(me(), "broke", (stopped ? "tried to break" : "broke") + " \u201c" + d.name + "\u201d"); } else save();
+  if (state(id).log && t - (lastBreak[id] || 0) > 60000) { lastBreak[id] = t; add(me(), "broke", (stopped ? "tried to break" : "broke") + " \u201c" + d.name + "\u201d"); } else save();
   try { onBreak(id); } catch (e) { /* fine */ }
 }
 
@@ -132,7 +132,7 @@ export const RULE_WHY: Record<RuleWhy, string> = {
 // a rule that takes your own say over your Rule book for a while (Hands off your own Rule book, rules/settings.ts)
 let selfOff: () => boolean = () => false;
 export function whenSelfOff(f: () => boolean): void { selfOff = f; }
-const handsOff = (): boolean => { try { return selfOff(); } catch (e) { return false; } };
+export const handsOff = (): boolean => { try { return selfOff(); } catch (e) { return false; } };
 export function canRule(by: number, id: string, turningOn: boolean): RuleWhy | null {
   const d = DEFS.get(id);
   if (!d) return "nosuch";
@@ -145,7 +145,7 @@ export function canRule(by: number, id: string, turningOn: boolean): RuleWhy | n
   if (lim === "limited" && !may(by, "rules.limited")) return r === "self" ? "yours" : "limited";
   return null;
 }
-export interface RulePatch { on?: boolean; enforce?: boolean; log?: boolean; set?: Record<string, unknown>; own?: boolean; cond?: unknown; }
+export interface RulePatch { on?: boolean; enforce?: boolean; log?: boolean; set?: Record<string, unknown>; own?: boolean; cond?: unknown; pun?: unknown; }
 export function setRule(by: number, id: string, patch: RulePatch): RuleWhy | null {
   const d = DEFS.get(id);
   if (!d) return "nosuch";
@@ -156,12 +156,22 @@ export function setRule(by: number, id: string, patch: RulePatch): RuleWhy | nul
   if (patch.set && typeof patch.set === "object") for (const s of d.settings) if (s.id in patch.set) next.set[s.id] = cleanSet(s, patch.set[s.id]);
   if (typeof patch.own === "boolean") next.own = patch.own;
   if (patch.cond !== undefined) next.cond = cleanCond(patch.cond);
-  const why = canRule(by, id, next.on && !cur.on);
-  if (why) return why;
+  if (patch.pun !== undefined) next.pun = cleanPunCfg(patch.pun);
+  // what breakin' it brings is the "Punish you" say-so's
+  const punOnly = JSON.stringify({ ...next, pun: cur.pun }) === JSON.stringify(cur), punChanged = JSON.stringify(next.pun) !== JSON.stringify(cur.pun);
+  if (!punOnly) { const why = canRule(by, id, next.on && !cur.on); if (why) return why; }
+  if (punChanged) {
+    const r = rankOf(by);
+    if (r === "blocked") return "nosay";
+    if (r === "self" && hardOn()) return "locked";
+    if (r === "self" && handsOff()) return "yours";
+    if (!may(by, "punish")) return r === "self" ? "yours" : "nosay";
+  }
   if (JSON.stringify(next) === JSON.stringify(cur) && st().rules[id]) return "same";
   next.by = by; next.at = now();
   st().rules[id] = next;
-  const what = !cur.on && next.on ? "put \u201c" + d.name + "\u201d on you" : cur.on && !next.on ? "took \u201c" + d.name + "\u201d off you" : "changed \u201c" + d.name + "\u201d";
+  const what = !cur.on && next.on ? "put \u201c" + d.name + "\u201d on you" : cur.on && !next.on ? "took \u201c" + d.name + "\u201d off you"
+    : punOnly ? "set what breakin' \u201c" + d.name + "\u201d brings" : "changed \u201c" + d.name + "\u201d";
   add(by, "rule", (by === me() ? what.replace(/ you$/, " yourself") : nameOf(by) + " " + what) + (next.on ? " (" + condWords(next.own ? next.cond : bookCond()) + ")" : ""), true);
   if (by !== me()) note("📏 " + who(by) + " " + what + ".");
   return null;

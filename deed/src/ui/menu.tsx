@@ -12,7 +12,7 @@ export const TILES: Tile[] = [
   { icon: "📜", name: "Deeds", small: "Contracts binding you, and your drafts",
     what: "Contracts that hold. A Deed is a list of clauses: one of the rules, or your own words, each carryin' its own punishment. Written, offered, signed, kept on both sides, and counted on the server's clock." },
   { icon: "📏", name: "Rule book", small: "Speech, senses, body, gear, farm", screen: "rules" },
-  { icon: "⛓️", name: "Punishments & curses", small: "What's running, what's owed",
+  { icon: "⛓️", name: "Punishments & curses", small: "What's running, what's owed", screen: "punish",
     what: "What happens when a clause is broken: a curse (gear that comes back if it's taken off), a rule forced on, a dose, or a farm punishment. What's runnin' now, and what's owed." },
   { icon: "🕰️", name: "Shifts", small: "Stock, farmhand and drone time",
     what: "Time on the farm as somethin': livestock, farmhand, drone, or a swap between staff and stock. Only while you're on: bein' offline is never an offence." },

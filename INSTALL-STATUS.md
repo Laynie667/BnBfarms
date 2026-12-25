@@ -1,6 +1,6 @@
 # What to install (current versions)
 
-Updated 2026-12-23. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-25. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.115.2** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.116.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.32.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.116.0: Companion: BC+'s messages are read as plain text before BC+ sees them; /farmmem and /farmfits print as text**
 - **Companion 0.115.2: the BC Client's picture guide, linked where players find the client**
   - Laynie, Dec 23: "we should probably include a screen shotted guide of how to set up a account, or multiple accounts in the launcher, as well as how to add addons, or set them by account", then "yes please" to linking it from the Companion.
   - The guide itself lives with the client (github.com/Laynie667/bc-client, docs/GUIDE.md): 13 pictures, from adding the first account to pasting in a script of your own. Settings › 🧩 Add-ons and links › BC Client now has **How to set it up**, with Copy and Open like the other links.

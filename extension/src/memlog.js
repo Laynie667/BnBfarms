@@ -92,6 +92,8 @@ function quick() {
   try { W.localStorage.setItem(FAST, JSON.stringify(fast)); } catch (e) { /* fine */ }
 }
 const quickLine = (x) => new Date(x.t).toTimeString().slice(0, 8) + "  page " + (x.h ?? "?") + " MB · " + (x.p ?? "?") + " pictures · " + (x.r ?? "?") + " in the room · " + (x.s || "") + (x.a ? " · " + x.a : "");
+// a line in your own chat log, as text (never as page code), like every other notice the Companion shows (Dec 24)
+function asText(t) { const d = W.document.createElement("div"); d.style.cssText = "white-space:pre-wrap"; d.textContent = String(t); return d.outerHTML; }
 export function memlogText(n) { return log.slice(-(n || 20)).map(line).join("\n"); }
 export function initMemlog() {
   setTimeout(tick, 20000); setInterval(tick, 30000); setInterval(quick, 3000);
@@ -103,11 +105,11 @@ export function initMemlog() {
       drawing = (net ? net + "\n" : "") + drawing;
       const text = "Companion v" + VERSION + "\n" + sentLine() + (drawing ? "\n" + drawing : "") + "\n" + memlogText(24) + (lastPage.length ? "\nThe last seconds of the page before this one:\n" + lastPage.map(quickLine).join("\n") : "");
       try { W.navigator.clipboard.writeText((drawing ? drawing + "\n" : "") + JSON.stringify(log)); } catch (e) { /* no clipboard: fine */ }
-      if (typeof W.ChatRoomSendLocal === "function") W.ChatRoomSendLocal("Farmhand memory log (copied, paste it to Claude):\n" + text, 120000);
+      if (typeof W.ChatRoomSendLocal === "function") W.ChatRoomSendLocal(asText("Farmhand memory log (copied, paste it to Claude):\n" + text), 120000);
       else console.log(text);
     } }, { Tag: "farmfits", Description: ": the drawn body's saved fits on this computer (/farmfits clear starts them over, /farmfits bg on|off fits in the background)", Action: (args) => {
       // (Nov 23, #44: fitted pieces are saved in this browser so they're ready after a reload; this says how many, and clears them)
-      const say = (t) => { if (typeof W.ChatRoomSendLocal === "function") W.ChatRoomSendLocal(t, 30000); else console.log(t); };
+      const say = (t) => { if (typeof W.ChatRoomSendLocal === "function") W.ChatRoomSendLocal(asText(t), 30000); else console.log(t); };
       if (/^\s*clear\b/i.test(String(args || ""))) { fitStoreClear().then(() => say("Saved fits cleared. Everything gets fitted fresh, and saved again as it goes.")); return; }
       // (Nov 30: fittin' in the background, on or off on this computer)
       const bgm = /^\s*bg\b\s*(on|off)?/i.exec(String(args || ""));
@@ -120,7 +122,7 @@ export function initMemlog() {
       let text = ""; try { text = messDiag(); } catch (e) { text = "couldn't check: " + e.message; }
       text = "Companion v" + VERSION + "\n" + text;
       try { W.navigator.clipboard.writeText(text); } catch (e) { /* no clipboard: fine */ }
-      if (typeof W.ChatRoomSendLocal === "function") W.ChatRoomSendLocal("Farmhand messes (copied, paste it to Claude):\n" + text, 120000); else console.log(text);
+      if (typeof W.ChatRoomSendLocal === "function") W.ChatRoomSendLocal(asText("Farmhand messes (copied, paste it to Claude):\n" + text), 120000); else console.log(text);
     } }]);
   }
 }

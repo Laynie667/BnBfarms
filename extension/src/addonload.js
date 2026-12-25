@@ -36,7 +36,8 @@ export const ADDONS = [
     site: "https://github.com/Seles84/bc-plus",
     what: "Rules, curses, owner controls and contracts. The farm's contracts run on it.",
     why: "FUSAM's add-on list dropped it on Dec 16, 2026 without sayin' why. This puts it in for you instead.",
-    extra: "It checks for its own updates and counts its players without names or member numbers. Its own settings can switch that off.",
+    extra: "It checks for its own updates and counts its players without names or member numbers. Its own settings can switch that off. " +
+      "While it's here the Companion reads BC+'s messages as plain text, and the farm's own add-on takes its place in time.",
     // here already? its own global, the mod SDK's list, or its own installer's tag on the page (still on its way down)
     present: () => !!W.BCPlus || modListed("BC+"),
     coming: () => tagged("seles84.github.io/bc-plus/bcplus.js"),

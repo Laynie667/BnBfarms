@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.115.2
+// @version      0.116.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8167,7 +8167,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
           }
           return true;
         };
-        const statue = (plain2, self, u, x, y, o) => {
+        const statue = (plain3, self, u, x, y, o) => {
           const T3 = W40.__farmInkTint;
           if (typeof T3 !== "function") return false;
           let t2;
@@ -8180,7 +8180,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
           const o2 = Object.assign({}, o || {});
           delete o2.HexColor;
           delete o2.FullAlpha;
-          plain2.call(self, t2, x, y, o2);
+          plain3.call(self, t2, x, y, o2);
           return true;
         };
         const now2 = Date.now();
@@ -8192,7 +8192,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
           if (a.alpha < 1) o.Alpha = (o.Alpha == null ? 1 : o.Alpha) * a.alpha;
           return o;
         };
-        const wrap = (f, plain2) => typeof f !== "function" ? f : function(src, x, y, o) {
+        const wrap = (f, plain3) => typeof f !== "function" ? f : function(src, x, y, o) {
           if (typeof src === "string") {
             const mm = (src.indexOf("/FarmMark") > 0 || src.indexOf("/FarmTat") > 0) && src.indexOf("/live/") < 0 ? MARK_SRC.exec(src) : null;
             if (mm) {
@@ -8203,7 +8203,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               if (o3.Alpha === 0) return void 0;
               seen4.add(mm[2]);
               if (!ready2(u)) notReady.push(mm[2]);
-              if (statue(plain2, this, u, x, y, o3)) return void 0;
+              if (statue(plain3, this, u, x, y, o3)) return void 0;
               return f.call(this, u, x, y, o3);
             }
             const lm = src.indexOf("/live/") > 0 ? LIVE_SRC.exec(src) : null;
@@ -8218,7 +8218,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               const it = itemIn(C2, lm[1]), o3 = aged(sized(o, it), it, lm[3]);
               if (o3.Alpha === 0) return void 0;
               y += chestDy(C2, kindOf(lm[1]), lm[2]);
-              if (statue(plain2, this, u, x, y, o3)) return void 0;
+              if (statue(plain3, this, u, x, y, o3)) return void 0;
               return f.call(this, u, x, y, o3);
             }
             const sm = OURS.test(src) ? STILL_SRC.exec(src) : null;
@@ -8230,7 +8230,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               y += chestDy(C2, sm[1], sm[2]);
               seen4.add(sm[2]);
               if (!ready2(src)) notReady.push(sm[2]);
-              if (statue(plain2, this, src, x, y, o)) return void 0;
+              if (statue(plain3, this, src, x, y, o)) return void 0;
             }
           }
           return f.call(this, src, x, y, o);
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.115.2";
+  var VERSION = "0.116.0";
 
   // shared/species.js
   var WORDS = {
@@ -17412,6 +17412,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }
   }
   var quickLine = (x) => new Date(x.t).toTimeString().slice(0, 8) + "  page " + (x.h ?? "?") + " MB \xB7 " + (x.p ?? "?") + " pictures \xB7 " + (x.r ?? "?") + " in the room \xB7 " + (x.s || "") + (x.a ? " \xB7 " + x.a : "");
+  function asText(t) {
+    const d = W14.document.createElement("div");
+    d.style.cssText = "white-space:pre-wrap";
+    d.textContent = String(t);
+    return d.outerHTML;
+  }
   function memlogText(n) {
     return log.slice(-(n || 20)).map(line).join("\n");
   }
@@ -17438,11 +17444,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           W14.navigator.clipboard.writeText((drawing ? drawing + "\n" : "") + JSON.stringify(log));
         } catch (e) {
         }
-        if (typeof W14.ChatRoomSendLocal === "function") W14.ChatRoomSendLocal("Farmhand memory log (copied, paste it to Claude):\n" + text3, 12e4);
+        if (typeof W14.ChatRoomSendLocal === "function") W14.ChatRoomSendLocal(asText("Farmhand memory log (copied, paste it to Claude):\n" + text3), 12e4);
         else console.log(text3);
       } }, { Tag: "farmfits", Description: ": the drawn body's saved fits on this computer (/farmfits clear starts them over, /farmfits bg on|off fits in the background)", Action: (args) => {
         const say5 = (t) => {
-          if (typeof W14.ChatRoomSendLocal === "function") W14.ChatRoomSendLocal(t, 3e4);
+          if (typeof W14.ChatRoomSendLocal === "function") W14.ChatRoomSendLocal(asText(t), 3e4);
           else console.log(t);
         };
         if (/^\s*clear\b/i.test(String(args || ""))) {
@@ -17469,7 +17475,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           W14.navigator.clipboard.writeText(text3);
         } catch (e) {
         }
-        if (typeof W14.ChatRoomSendLocal === "function") W14.ChatRoomSendLocal("Farmhand messes (copied, paste it to Claude):\n" + text3, 12e4);
+        if (typeof W14.ChatRoomSendLocal === "function") W14.ChatRoomSendLocal(asText("Farmhand messes (copied, paste it to Claude):\n" + text3), 12e4);
         else console.log(text3);
       } }]);
     }
@@ -21075,10 +21081,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         activity(a, p);
         break;
       case "Forget": {
-        const sel = a.selection || { all: true }, has = (x) => sel.all || (sel.instructions || []).includes(x);
-        if (has("Denial")) T.denyUntil = 0;
-        if (has("Insatiable")) T.needyUntil = 0;
-        if (has("Speak Phrase")) T.phrase = null;
+        const sel = a.selection || { all: true }, has2 = (x) => sel.all || (sel.instructions || []).includes(x);
+        if (has2("Denial")) T.denyUntil = 0;
+        if (has2("Insatiable")) T.needyUntil = 0;
+        if (has2("Speak Phrase")) T.phrase = null;
         emote(me7 + " blinks, a little lighter, somethin' let go of.");
         break;
       }
@@ -27551,8 +27557,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     nugget: { m: 1, e: 4, p: 5, g: 3, s: 0, h: 0 }
   };
   var maskText16 = (type, unit, stamp2) => ((stamp2 || (DRONE_TYPES[type] || DRONE_TYPES.labour).word) + " " + String(unit || "00")).slice(0, 16);
-  function uniformPieces(type, unit, has, stamp2) {
-    const t = DRONE_TYPES[type] ? type : "labour", ok2 = typeof has === "function" ? has : () => true;
+  function uniformPieces(type, unit, has2, stamp2) {
+    const t = DRONE_TYPES[type] ? type : "labour", ok2 = typeof has2 === "function" ? has2 : () => true;
     const kit = KIT[t].filter((p) => p[4] === "echo").concat(COMMON, KIT[t].filter((p) => p[4] !== "echo"));
     const echo = kit.some((p) => p[4] === "echo" && ok2(p[0], p[1]));
     const out = kit.filter((p) => (p[4] === "echo" ? echo : p[4] === "noEcho" ? !echo : true) && !(echo && p[4] !== "echo" && ECHO_BLOCKS.includes(p[0]))).map(([Group, Name, locked2, Property]) => Object.assign({ Group, Name, locked: !!locked2 }, Property ? { Property: JSON.parse(JSON.stringify(Property)) } : {}, LATEX_GROUPS.includes(Group) ? { latex: true } : {}));
@@ -27560,8 +27566,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     out.push({ Group: "ItemHead", Name: "DroneMask", locked: true, mask: true, latex: true, Property: { TypeRecord: Object.assign({}, MASK[t]), Text: maskText16(t, unit, stamp2) } });
     return out;
   }
-  function teleporterFirst(items, has) {
-    const ok2 = typeof has === "function" ? has : () => true, list2 = Array.isArray(items) ? items.filter(Boolean) : [];
+  function teleporterFirst(items, has2) {
+    const ok2 = typeof has2 === "function" ? has2 : () => true, list2 = Array.isArray(items) ? items.filter(Boolean) : [];
     if (!ok2(TELEPORTER[0], TELEPORTER[1])) return list2;
     const [Group, Name, locked2, Property] = TELEPORTER;
     const mine5 = list2.find((it) => it.Group === Group && it.Name === Name);
@@ -32641,14 +32647,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (m.wash) return washMarks();
     if (!prefs3.marks) return { ok: false, why: "off" };
     let next = bundle(), mem = load4();
-    const has = (g) => next.find((b) => b.Group === g);
+    const has2 = (g) => next.find((b) => b.Group === g);
     if (Array.isArray(m.splat) && m.splat.length) {
       const col = typeof m.color === "string" && /^#[0-9a-fA-F]{6}$/.test(m.color) ? m.color.toUpperCase() : null;
       const colOf = (b) => typeof b.Color === "string" && /^#/.test(b.Color) ? b.Color.toUpperCase() : null;
       const mine5 = next.filter((b) => b.Name === "Splatters" && SPLAT_GROUPS.includes(b.Group));
       let it = mine5.find((b) => colOf(b) === col);
       if (!it) {
-        const g = SPLAT_GROUPS.find((x) => !has(x) && groupOf(x));
+        const g = SPLAT_GROUPS.find((x) => !has2(x) && groupOf(x));
         if (g) {
           it = { Group: g, Name: "Splatters", Property: { TypeRecord: {} } };
           if (col) it.Color = col;
@@ -32681,7 +32687,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (m.write && cleanText(m.write.line)) {
       let it = next.find((b) => b.Name === "BodyWritings" && WRITE_GROUPS.includes(b.Group));
       if (!it) {
-        const g = WRITE_GROUPS.find((x) => !has(x) && groupOf(x));
+        const g = WRITE_GROUPS.find((x) => !has2(x) && groupOf(x));
         if (g) {
           it = { Group: g, Name: "BodyWritings", Property: { Text: "", Text2: "", Text3: "", TypeRecord: { p: 4, s: 0, t: 1 } } };
           next.push(it);
@@ -36621,19 +36627,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
       saved = "";
     }
     const fam = W27.Player && W27.Player.AssetFamily || "Female3DCG", items = [];
-    const has = (g, n) => typeof W27.AssetGet === "function" ? !!W27.AssetGet(fam, g, n) : true;
+    const has2 = (g, n) => typeof W27.AssetGet === "function" ? !!W27.AssetGet(fam, g, n) : true;
     try {
       if (saved && W27.LZString) {
         const o = JSON.parse(W27.LZString.decompressFromBase64(saved) || "null");
         if (o && Array.isArray(o.items) && o.items.length) {
           o.items = o.items.filter((it) => it && it.Group !== keep5 && !(keep5 && it.Name === "DroneMask"));
-          if (type === "nugget") o.items = teleporterFirst(o.items, has).map((it) => it.Color ? it : Object.assign({}, it, { Color: droneColour(typeof W27.AssetGet === "function" ? W27.AssetGet(fam, it.Group, it.Name) : null, type, false) }));
+          if (type === "nugget") o.items = teleporterFirst(o.items, has2).map((it) => it.Color ? it : Object.assign({}, it, { Color: droneColour(typeof W27.AssetGet === "function" ? W27.AssetGet(fam, it.Group, it.Name) : null, type, false) }));
           return W27.LZString.compressToBase64(JSON.stringify(o));
         }
       }
     } catch (e) {
     }
-    for (const p of uniformPieces(type, unit, has, D && D.x ? D.x.stamp : "")) {
+    for (const p of uniformPieces(type, unit, has2, D && D.x ? D.x.stamp : "")) {
       if (p.mask && keep5) continue;
       if (p.Group === keep5) continue;
       const A = typeof W27.AssetGet === "function" ? W27.AssetGet(fam, p.Group, p.Name) : null;
@@ -37942,7 +37948,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       site: "https://github.com/Seles84/bc-plus",
       what: "Rules, curses, owner controls and contracts. The farm's contracts run on it.",
       why: "FUSAM's add-on list dropped it on Dec 16, 2026 without sayin' why. This puts it in for you instead.",
-      extra: "It checks for its own updates and counts its players without names or member numbers. Its own settings can switch that off.",
+      extra: "It checks for its own updates and counts its players without names or member numbers. Its own settings can switch that off. While it's here the Companion reads BC+'s messages as plain text, and the farm's own add-on takes its place in time.",
       // here already? its own global, the mod SDK's list, or its own installer's tag on the page (still on its way down)
       present: () => !!W29.BCPlus || modListed("BC+"),
       coming: () => tagged("seles84.github.io/bc-plus/bcplus.js"),
@@ -41423,7 +41429,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       sdk6.hookFunction("CommonDrawAppearanceBuild", 4, (args, next) => {
         const C2 = args[0], cb = args[1], mat = statueOf(C2);
         if (!mat || !cb || typeof cb !== "object") return next(args);
-        const wrap = (f, plain2) => typeof f !== "function" ? f : function(src, x, y, o) {
+        const wrap = (f, plain3) => typeof f !== "function" ? f : function(src, x, y, o) {
           const k = kindOf4(src);
           if (!k) return f.call(this, src, x, y, o);
           if (k === "hide") return void 0;
@@ -41437,7 +41443,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           const o2 = Object.assign({}, o || {});
           delete o2.HexColor;
           delete o2.FullAlpha;
-          return plain2.call(this, t, x, y, o2);
+          return plain3.call(this, t, x, y, o2);
         };
         args[1] = Object.assign({}, cb, {
           drawImage: wrap(cb.drawImage, cb.drawImage),
@@ -42559,6 +42565,46 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
 
+  // extension/src/plaintext.js
+  var LT = "\u2039";
+  var GT = "\u203A";
+  var DEEPEST = 32;
+  var has = (s) => s.indexOf("<") !== -1 || s.indexOf(">") !== -1;
+  var plain2 = (s) => String(s).replace(/</g, LT).replace(/>/g, GT);
+  function walk2(v, depth) {
+    if (typeof v === "string") return has(v) ? plain2(v) : v;
+    if (!v || typeof v !== "object") return v;
+    if (depth > DEEPEST) return null;
+    if (Array.isArray(v)) {
+      for (let i = 0; i < v.length; i++) v[i] = walk2(v[i], depth + 1);
+      return v;
+    }
+    for (const k of Object.keys(v)) {
+      const nv = walk2(v[k], depth + 1);
+      if (has(k)) {
+        delete v[k];
+        v[plain2(k)] = nv;
+      } else v[k] = nv;
+    }
+    return v;
+  }
+  var BCP_WHISPER = /^\s*\(*\s*!bcp\b/i;
+  function plainBCP(data) {
+    try {
+      if (!data || typeof data !== "object") return data;
+      if (data.Type === "Hidden" && data.Content === "BCP" && data.Dictionary && typeof data.Dictionary === "object") walk2(data.Dictionary, 0);
+      else if (data.Type === "Whisper" && typeof data.Content === "string" && BCP_WHISPER.test(data.Content) && has(data.Content)) data.Content = plain2(data.Content);
+    } catch (e) {
+    }
+    return data;
+  }
+  function initPlainText(mod3) {
+    mod3.hookFunction("ChatRoomMessage", 100, (args, next) => {
+      plainBCP(args[0]);
+      return next(args);
+    });
+  }
+
   // extension/src/index.js
   var inkCounts = (c) => {
     try {
@@ -43554,6 +43600,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       initAddonLoad();
     } catch (e) {
       console.warn("[Farmhand Companion] add-ons:", e);
+    }
+    try {
+      initPlainText(mod2);
+    } catch (e) {
+      console.warn("[Farmhand Companion] plain text:", e);
     }
     if (st3.panel.prefs.off) {
       st3.panel.show(false);

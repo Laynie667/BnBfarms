@@ -9,7 +9,7 @@ import { go, type ScreenId } from "./nav";
 
 export interface Tile { icon: string; name: string; small: string; screen?: ScreenId; what?: string; }
 export const TILES: Tile[] = [
-  { icon: "📜", name: "Deeds", small: "Contracts binding you, and your drafts",
+  { icon: "📜", name: "Deeds", small: "Contracts binding you, and your drafts", screen: "deeds",
     what: "Contracts that hold. A Deed is a list of clauses: one of the rules, or your own words, each carryin' its own punishment. Written, offered, signed, kept on both sides, and counted on the server's clock." },
   { icon: "📏", name: "Rule book", small: "Speech, senses, body, gear, farm", screen: "rules" },
   { icon: "⛓️", name: "Punishments & curses", small: "What's running, what's owed", screen: "punish",

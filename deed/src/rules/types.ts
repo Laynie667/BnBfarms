@@ -52,6 +52,7 @@ export interface RuleState {
   cond: Cond;
   by: number; at: number;
   pun: PunCfg;    // what breakin' it brings (rules/punish.ts)
+  ct?: string;    // held by a Deed you signed (its id: deeds.ts): nobody changes it till that Deed ends
 }
 // when a rule's broken (BC+'s shape): these punishments, after so many breaks in so many minutes; broken again while
 // one's runnin', it starts over, gets longer, or nothin' more happens

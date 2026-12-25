@@ -2,7 +2,7 @@
    Where you are in the Deed's window: a stack of screens (the back arrow and Esc go one back, like BC+'s), and the
    window's own state (open, minimised, maximised, where it sits).
 */
-export type ScreenId = "menu" | "keys" | "ledger" | "settings" | "soon" | "theirs" | "changelog" | "ties" | "rules" | "rule" | "rulewhen" | "punish";
+export type ScreenId = "menu" | "keys" | "ledger" | "settings" | "soon" | "theirs" | "changelog" | "ties" | "rules" | "rule" | "rulewhen" | "punish" | "deeds" | "deed";
 export interface Screen { id: ScreenId; title: string; arg?: number | string; }
 export const MENU: Screen = { id: "menu", title: "Main menu" };
 

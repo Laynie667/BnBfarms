@@ -56,7 +56,19 @@ function cleanState(d: RuleDef, raw: unknown): RuleState {
   return {
     on: x.on === true, enforce: d.canEnforce ? x.enforce !== false : false, log: d.canLog ? x.log !== false : false, set,
     own: x.own === true, cond: cleanCond(x.cond), by: isMember(x.by) ? x.by : 0, at: typeof x.at === "number" && isFinite(x.at) ? x.at : 0, pun: cleanPunCfg(x.pun),
+    ...(typeof x.ct === "string" && DEAL_ID.test(x.ct) ? { ct: x.ct } : {}),
   };
+}
+// ── a rule a Deed holds (deeds.ts): locked till that Deed ends ──
+export const DEAL_ID = /^d[a-z0-9]{8}$/;
+let dealLive: (ct: string) => boolean = () => false;
+export function whenDealLive(f: (ct: string) => boolean): void { dealLive = f; }
+export const dealHolds = (ct: string | undefined): boolean => { try { return !!ct && dealLive(ct); } catch (e) { return false; } };
+export const heldByDeal = (id: string): string => { const s = st().rules[id]; return s && s.ct && dealHolds(s.ct) ? s.ct : ""; };
+export function cleanSettings(id: string, raw: unknown): Record<string, unknown> {
+  const d = DEFS.get(id), out: Record<string, unknown> = d ? defaults(d) : {}, x = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  if (d) for (const s of d.settings) if (s.id in x) out[s.id] = cleanSet(s, x[s.id]);
+  return out;
 }
 // once every rule's registered, the save's Rule book is checked against them (unknown rules dropped)
 export function cleanRules(): void {
@@ -124,11 +136,12 @@ export function breach(id: string, what: string, stopped: boolean): void {
 }
 
 // ── who may change what ──
-export type RuleWhy = "nosuch" | "locked" | "never" | "nosay" | "limited" | "yours" | "same" | "bad";
+export type RuleWhy = "nosuch" | "locked" | "never" | "nosay" | "limited" | "yours" | "same" | "bad" | "contract";
 export const RULE_WHY: Record<RuleWhy, string> = {
   nosuch: "There's no such rule.", locked: "Not while you're in hardcore: your keyholders hold the say.", never: "That's one of their limits: nobody puts it on them.",
   nosay: "You don't have the say for that.", limited: "They've marked that one limited: it needs the say-so for limited rules.",
   yours: "You've given that say away: somebody with the say gives it back, or your safeword does.", same: "Nothin' changed.", bad: "That doesn't fit the rule.",
+  contract: "A Deed holds that one: it comes off when the Deed ends.",
 };
 // a rule that takes your own say over your Rule book for a while (Hands off your own Rule book, rules/settings.ts)
 let selfOff: () => boolean = () => false;
@@ -137,6 +150,7 @@ export const handsOff = (): boolean => { try { return selfOff(); } catch (e) { r
 export function canRule(by: number, id: string, turningOn: boolean): RuleWhy | null {
   const d = DEFS.get(id);
   if (!d) return "nosuch";
+  if (heldByDeal(id)) return "contract";
   const r = rankOf(by), lim = limitOf(id);
   if (r === "blocked") return "nosay";
   if (lim === "never" && turningOn) return "never";
@@ -150,6 +164,7 @@ export interface RulePatch { on?: boolean; enforce?: boolean; log?: boolean; set
 export function setRule(by: number, id: string, patch: RulePatch): RuleWhy | null {
   const d = DEFS.get(id);
   if (!d) return "nosuch";
+  if (heldByDeal(id)) return "contract";
   const cur = state(id), next: RuleState = { ...cur, set: { ...cur.set }, cond: { ...cur.cond } };
   if (typeof patch.on === "boolean") next.on = patch.on;
   if (typeof patch.enforce === "boolean" && d.canEnforce) next.enforce = patch.enforce;
@@ -193,6 +208,7 @@ export function setBookCond(by: number, cond: unknown): RuleWhy | null {
 export function setLimit(id: string, lim: Limit): RuleWhy | null {
   if (!DEFS.has(id)) return "nosuch";
   if (hardOn()) return "locked";
+  if (lim !== "open" && heldByDeal(id)) return "contract";
   if (lim !== "open" && lim !== "limited" && lim !== "never") return "bad";
   const S = st(), d = DEFS.get(id) as RuleDef;
   if (lim === "open") delete S.limits[id]; else S.limits[id] = lim;

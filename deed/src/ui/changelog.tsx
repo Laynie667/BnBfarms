@@ -2,6 +2,13 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.13", what: [
+    "Deeds: contracts that hold (/deed deeds). Write one: clauses that are the Rule book's rules (set how you want) or your own words, each with its own punishment; a length on the game server's clock (up to 30 days, or till it's released); who may end it early; and whether it needs hardcore. Offer it to somebody in the room with the Deed.",
+    "Offered one, you read every line (how each rule's set, what each break brings) and sign it or turn it down. Signed, its rules and punishments are locked till it ends. The writer can always let you go; you can always ask to be let out.",
+    "Both sides keep a copy. A wiped Deed gets it back the next time you share a room with the writer, with the time already served (a seal on your account remembers what you signed). Wipe that too and the writer's told: walkin' away shows.",
+    "Your safeword ends a Deed, unless it holds you in hardcore (then it asks your keyholders). One till it's released offers you your freedom after 30 days without the writer in your room.",
+    "On somebody's page: the Deeds bindin' them that they let you see.",
+  ] },
   { v: "0.12", what: [
     "Quotas, a new group in the Rule book: who may set them, your limits, hardcore and what missin' one brings are the Rule book's own.",
     "The farm's two, your milk quota (any amount, in any unit) and your sex drone quota (uses a shift): set here, your Deed tells the farm girl, and she says how you're doin'. She takes a raise from anybody; under the farm's own number only from somebody else, never from you, and under what her staff set only from staff or your owner. Short at the farm, she tells your Deed, and it's a break.",

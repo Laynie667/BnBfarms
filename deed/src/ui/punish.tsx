@@ -103,19 +103,21 @@ function Lines() {
   );
 }
 
-function MakeCard(props: { mn: number }) {
+// (mn -1: a punishment for a Deed you're writin', made on their Deed when they sign: onMake keeps it in the draft)
+export function MakeCard(props: { mn: number; onMake?: (m: PunMake) => string; title?: string }) {
   const { mn } = props, [m, setM] = useState<PunMake>({ kind: "item", mins: 30, from: "worn", lock: "", off: true, tell: false, count: 10, quiet: true }), [msg, setMsg] = useState("");
   const put = (x: PunMake): void => setM({ ...m, ...x });
   const groups = itemGroups(), rules = allDefs().filter((d) => d.id.indexOf("settings.") !== 0);
   const g = typeof m.group === "string" ? m.group : "", has = !mn && g ? capture(g) : null;
   const make = (): void => {
+    if (props.onMake) { setMsg(props.onMake(m)); return; }
     if (mn) { askPunDo(mn, "make", { def: m }); setMsg("Sent: their Deed makes it, if it lets you."); return; }
     const r = makePun(me(), m);
     setMsg(r.why ? PUN_WHY[r.why] : "Made."); draw();
   };
   return (
     <div class="card">
-      <h2>🔨 Make one</h2>
+      <h2>{props.title || "🔨 Make one"}</h2>
       <label class="field"><span>What it is</span>
         <select aria-label="What it is" value={String(m.kind)} onChange={(e) => put({ kind: val(e) })}>
           <option value="item">{KIND_NAMES.item}</option><option value="rule">{KIND_NAMES.rule}</option><option value="lines">{KIND_NAMES.lines}</option><option value="dose">{KIND_NAMES.dose}</option>
@@ -127,7 +129,7 @@ function MakeCard(props: { mn: number }) {
           <select aria-label="Where" value={g} onChange={(e) => put({ group: val(e) })}>
             <option value="">(pick a slot)</option>{groups.map((x) => <option value={x.id}>{x.label}</option>)}
           </select></label>
-        <label class="tick"><input type="radio" name="punfrom" checked={m.from === "worn"} onChange={() => put({ from: "worn" })} /> What {mn ? "they're" : "you're"} wearin' there now, just as it is
+        <label class="tick"><input type="radio" name="punfrom" checked={m.from === "worn"} onChange={() => put({ from: "worn" })} /> What {mn ? "they're" : "you're"} wearin' there {mn === -1 ? "when they sign" : "now"}, just as it is
           {!mn && g ? <span class="muted"> ({has ? has.name : "nothin' there"})</span> : null}</label>
         <label class="tick"><input type="radio" name="punfrom" checked={m.from !== "worn"} onChange={() => put({ from: "named" })} /> A thing by its game name</label>
         {m.from !== "worn" && <label class="field"><span>Its game name</span><input value={String(m.asset || "")} maxLength={60} placeholder="e.g. BallGag" onInput={(e) => put({ asset: val(e) })} /></label>}

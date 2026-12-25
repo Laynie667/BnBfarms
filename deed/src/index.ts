@@ -36,8 +36,9 @@ import { initSocial, socialTick, _voiceDue } from "./rules/social";
 import { initSettings, pinTick, handsOff } from "./rules/settings";
 import { initCurses, cleanCurses, onCurseMsg, addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo } from "./rules/curse";
 import { initPunish, cleanPunish, onPunMsg, summary as punSummary, makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun } from "./rules/punish";
-import { ruleStatus, memo } from "./rules/engine";
+import { ruleStatus, memo, breach } from "./rules/engine";
 import { initQuotas, onQuotaMsg, quotaTick, sendFarm, _quota } from "./rules/quota";
+import { initDeeds, cleanDeeds, onDealMsg, dealTick, newDraft, putDraft, dropDraft, offer, withdraw, sign, decline, endIt, endDeal, askLetOut, markBroken, takeFreedom, dealsMine, dealsWrote, dealOf, live, signCheck, askDeeds, theirDeeds, _deeds } from "./deeds";
 import { initSpeech, initBeeps, check as speechCheck, change as speechChange, _resetSpeech } from "./rules/speech";
 
 const sdk = ((sdkModule as unknown as { default?: unknown }).default || sdkModule) as { registerMod(info: { name: string; fullName: string; version: string }): unknown };
@@ -54,8 +55,8 @@ let started = false, account = 0;
 function start(): void {
   if (started) return;
   started = true; account = me();
-  load(); cleanRules(); cleanPunish(); cleanCurses();
-  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onCurseMsg(m) || onQuotaMsg(m) || onFarmMsg(m));
+  load(); cleanRules(); cleanPunish(); cleanCurses(); initDeeds();
+  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onCurseMsg(m) || onQuotaMsg(m) || onDealMsg(m) || onFarmMsg(m));
   initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod); initSocial(mod); initSettings(); initPunish(); initCurses(); initQuotas(mod);
   initPeers(mod, () => { announce(); hello(true); });
   initSafeword(mod);
@@ -69,8 +70,8 @@ function start(): void {
   setInterval(() => {
     try {
       // a different account on this tab starts its own Deed (nothin' of the last one's)
-      if (me() && me() !== account) { account = me(); closeWindow(); load(); cleanRules(); cleanPunish(); cleanCurses(); _quota.reset(); takeOver(); }
-      tick(); tickRules(); hello(false); quotaTick();
+      if (me() && me() !== account) { account = me(); closeWindow(); load(); cleanRules(); cleanPunish(); cleanCurses(); cleanDeeds(); _quota.reset(); _deeds.reset(); takeOver(); }
+      tick(); tickRules(); hello(false); quotaTick(); dealTick();
     } catch (e) { console.warn("[Deed] tick:", e); }
   }, 30000);
   console.log("[Deed] v" + VERSION + " loaded");
@@ -98,7 +99,7 @@ W.FarmhandDeed = Object.freeze({
 });
 
 // the tests reach in (only when a test page says so)
-if (W.__FARMHAND_TEST__) W.__deed = { quotaTick, sendFarm, _quota, onQuotaMsg, st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, may, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger,
+if (W.__FARMHAND_TEST__) W.__deed = { breach, newDraft, putDraft, dropDraft, offer, withdraw, sign, decline, endIt, endDeal, askLetOut, markBroken, takeFreedom, dealsMine, dealsWrote, dealOf, live, signCheck, askDeeds, theirDeeds, dealTick, _deeds, quotaTick, sendFarm, _quota, onQuotaMsg, st, now, serverKnown, tick, hardOn, keyholders, isKey, askOut, wards, onKey, lock, unlock, addKey, removeKey, keyDo, rankOf, may, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms, runsDeed, safeword, takeOver, open, closeWindow, _resetAsk, askLedger, theirLedger,
   setRule, setBookCond, setLimit, holds, enforced, ruleState: state, tickRules, askRules, askRuleSet, theirRules, _resetRules, speechCheck, speechChange, _resetSpeech, poseBlocked, bodyTick, _idleFor, itemHidden, itemWhy, mayLeave, mayEnter, mayCall, roomTick, socialTick, pinTick, handsOff, ruleStatus, memo, _voiceDue,
   makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, cleanPunish, punSummary, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun,
   addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo };

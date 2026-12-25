@@ -14,6 +14,7 @@ import { askLedger, theirLedger } from "../ledger";
 import { askRules } from "../rules/engine";
 import { askPun } from "../rules/punish";
 import { askCurses } from "../rules/curse";
+import { askDeeds } from "../deeds";
 import { deedVer } from "../peers";
 import { LedgerList } from "./ledger";
 import { SayRow } from "./ties";
@@ -86,6 +87,8 @@ export function TheirsScreen(props: { mn: number }) {
           onClick={() => { askRules(mn); go({ id: "rules", title: name + "'s Rule book", arg: mn }); }}>Open their Rule book</button>
         <button class="btn" disabled={!here(mn) || !ver} title={here(mn) && ver ? "" : "In the same room, and they need the Deed"}
           onClick={() => { askPun(mn); askCurses(mn); go({ id: "punish", title: name + "'s punishments & curses", arg: mn }); }}>Their punishments & curses</button>
+        <button class="btn" disabled={!here(mn) || !ver} title={here(mn) && ver ? "" : "In the same room, and they need the Deed"}
+          onClick={() => { askDeeds(mn); go({ id: "deeds", title: name + "'s Deeds", arg: mn }); }}>The Deeds bindin' them</button>
       </div>
       <div class="card">
         <h2>📖 Their Ledger</h2>

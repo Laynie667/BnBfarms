@@ -1,0 +1,186 @@
+const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
+const { JSDOM } = require("jsdom");
+const out = (...a) => process.stdout.write(a.join(" ") + "\n");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let fails = 0; const ok = (c, msg) => { out(msg + " -> " + (c ? "true" : "false")); if (!c) fails++; };
+const ROOT = path.join(__dirname, "..");
+const deedSrc = fs.readFileSync(path.join(ROOT, "dist/farmhand-deed.user.js"), "utf8");
+const dispSrc = fs.readFileSync(path.join(ROOT, "dist/farmhand-dispensary.user.js"), "utf8");
+const BOT = 260239, LAYNIE = 221397, PROP2 = 232922, ME = 600, OWNER = 700, LOVER = 701, WHITE = 702, FRIEND = 703, BLACK = 704, STRANGER = 705, PEER = 706;
+const DAY = 86400000;
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64");
+
+function page(o) {
+  o = o || {};
+  const dom = new JSDOM("<!doctype html><html><head></head><body></body></html>", { runScripts: "outside-only", url: "https://bondageprojects.elementfx.com/" });
+  const w = dom.window, sent = [], local = [], cmds = [], synced = [], pages = [], beeps = [];
+  w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder;
+  w.console.warn = () => {}; w.console.log = () => {};
+  w.__FARMHAND_TEST__ = true;
+  w.CurrentScreen = "ChatRoom";
+  w.LZString = { compressToBase64: (t) => Buffer.from(t).toString("base64"), decompressFromBase64: (t) => Buffer.from(t, "base64").toString() };
+  w.Player = { MemberNumber: o.me || ME, Name: o.me ? "Laynie" : "Hana", ExtensionSettings: o.ext || {}, Ownership: o.noOwner ? null : { MemberNumber: OWNER }, Lovership: [{ MemberNumber: LOVER }],
+    WhiteList: [WHITE], FriendList: [FRIEND], BlackList: [BLACK], ArousalSettings: { Active: "Hybrid", Progress: 0 }, IsPlayer: () => true, Appearance: [] };
+  const C = (mn, name) => ({ MemberNumber: mn, Name: name, Appearance: [], IsPlayer: () => false });
+  w.ChatRoomCharacter = [w.Player, C(OWNER, "Mistress"), C(LOVER, "Lov"), C(WHITE, "Whit"), C(FRIEND, "Fren"), C(BLACK, "Blackie"), C(STRANGER, "Stranger"), C(PEER, "Peer"), C(PROP2, "Pip")].concat(o.me ? [] : [C(LAYNIE, "Laynie")]);
+  if (o.bot) w.ChatRoomCharacter.push(C(BOT, "Farm Girl"));
+  w.ServerSend = (ev, d) => sent.push([ev, JSON.parse(JSON.stringify(d))]);
+  w.ChatRoomSendLocal = (h) => local.push(String(h));
+  w.CommandCombine = (list) => cmds.push(...list);
+  w.ServerPlayerExtensionSettingsSync = (k) => synced.push(k);
+  w.PreferenceRegisterExtensionSetting = (p) => pages.push(p);
+  w.ChatRoomMessage = function () {}; w.ServerAccountBeep = function (d) { beeps.push(d && d.Message); };
+  w.ChatRoomSync = function () {}; w.ServerInfo = function () {};
+  w.ChatRoomSafewordRevert = function () {}; w.ChatRoomSafewordRelease = function () {};
+  w.ActivityOrgasmPrepare = function () {}; w.ActivityOrgasmStart = function () {}; w.ActivitySetArousalTimer = function () {}; w.ActivitySetArousal = function () {};
+  w.CharacterSetFacialExpression = function () {}; w.ChatRoomMapViewCanEnterTile = function () { return 100; };
+  w.InformationSheetMenuButtons = function () { return []; };
+  w.InformationSheetMenuButton = (id, onClick, image, tooltip) => { const b = w.document.createElement("button"); b.id = id; b.title = tooltip; b.dataset.image = image; b.addEventListener("click", onClick); return b; };
+  w.InformationSheetExit = () => {};
+  w.confirm = () => true;
+  if (o.disp) w.eval(dispSrc);
+  w.eval(deedSrc);
+  const hid = (from, type, data) => w.ChatRoomMessage({ Type: "Hidden", Sender: from, Content: "FarmhandMsg", Dictionary: Object.assign({ v: 2, type }, data || {}) });
+  const to = (mn, type) => sent.filter(([e, d]) => e === "ChatRoomChat" && d.Content === "FarmhandMsg" && d.Target === mn && d.Dictionary.type === type).map(([, d]) => d.Dictionary);
+  const server = (t) => w.ServerInfo({ Time: t, OnlinePlayers: 1 });
+  const root = () => { const h = w.document.getElementById("farmhand-deed"); return h ? h.shadowRoot : null; };
+  const text = () => { const r = root(); return r ? r.textContent : ""; };
+  const click = (label) => { const r = root(); const b = r && [...r.querySelectorAll("button")].find((x) => x.textContent.includes(label)); if (b) b.click(); return !!b; };
+  return { w, sent, local, cmds, synced, pages, beeps, hid, to, server, root, text, click, D: () => w.__deed };
+}
+
+// DEEDS (Stage 4a, Dec 25): contracts in the Deed. Written, offered, read and signed; its rules and punishments locked
+// while it holds; a clause in the writer's words marked broken; both sides keep a copy, and a wiped Deed gets it back
+// (only if the account's seal says it was signed); asked out; ended by the writer, by time, by the safeword (not in
+// hardcore), or by takin' your freedom after 30 days without the writer.
+const SEAL = "FarmhandDeedSeal";
+function relay(a, aMn, b, bMn) {
+  const msgs = a.sent.filter(([e, d]) => e === "ChatRoomChat" && d.Content === "FarmhandMsg" && d.Target === bMn).map(([, d]) => d.Dictionary);
+  a.sent.length = 0;
+  for (const m of msgs) { const { type, v, ...rest } = m; b.hid(aMn, type, rest); }
+  return msgs.map((m) => m.type);
+}
+const mate = (p, mn, name) => p.w.ChatRoomCharacter.push({ MemberNumber: mn, Name: name, Appearance: [], IsPlayer: () => false });
+(async () => {
+  const W1 = page({ me: OWNER }); mate(W1, ME, "Hana");
+  let S = page({});
+  await wait(1300);
+  const WD = W1.D();
+  let SD = S.D();
+  W1.hid(ME, "deedHi", { ver: "0.13.0" }); S.hid(OWNER, "deedHi", { ver: "0.13.0" });
+  // the writer's desk
+  const c = WD.newDraft();
+  ok(c && c.st === "draft" && c.writer === OWNER, "a new draft, the writer's");
+  ok(WD.putDraft(c.id, { title: "Good cow", note: "Be good for me.", mins: 120, end: "keys",
+    clauses: [{ k: "rule", rule: "speech.banned", set: { words: ["no"] }, pi: [0], n: 1, win: 60 }, { k: "text", text: "Kneel when I come in", pi: [1], n: 2, win: 60 }],
+    puns: [{ kind: "lines", name: "Lines", text: "I obey", count: 3 }, { kind: "rule", name: "Doll talk", rule: "speech.doll", mins: 30 }] }) === "", "the writer sets it out: a rule, a clause in her words, a punishment each");
+  ok(WD.putDraft(c.id, { clauses: [{ k: "rule", rule: "speech.banned" }, { k: "rule", rule: "speech.banned" }] }) !== "", "(one clause a rule)");
+  ok(WD.offer(c.id, 999999) !== "", "offered to somebody not here: no");
+  ok(WD.offer(c.id, ME) === "" && WD.dealOf(c.id).st === "offered", "offered to Hana, in the room with the Deed");
+  S.local.length = 0; relay(W1, OWNER, S, ME);
+  let m = SD.dealOf(c.id);
+  ok(m && m.st === "offered" && m.clauses.length === 2 && S.local.some((h) => /offers you a Deed: \u201cGood cow\u201d/.test(h)), "it reaches her: offered, read in full");
+  SD.setLimit("speech.banned", "never");
+  ok(SD.signCheck(m) && SD.signCheck(m).why === "never", "a rule she's marked never: it can't be signed");
+  SD.setLimit("speech.banned", "open");
+  ok(SD.signCheck(m) === null, "her limit lifted: it can be");
+  const defsBefore = SD.punDefs().length;
+  ok(SD.sign(c.id) === "", "she signs");
+  m = SD.dealOf(c.id);
+  ok(m.st === "signed" && SD.live(m) && Math.abs(m.until - Date.now() - 120 * 60000) < 60000, "signed: two hours on the clock");
+  ok(SD.holds("speech.banned") && SD.ruleState("speech.banned").ct === c.id && SD.ruleState("speech.banned").by === OWNER, "its rule's on her, held by the Deed, set by the writer");
+  ok(SD.punDefs().length === defsBefore + 2 && m.pmap.length === 2, "its punishments are made on her Deed");
+  ok(JSON.parse(S.w.LZString.decompressFromBase64(S.w.Player.ExtensionSettings[SEAL])).some((x) => x.i === c.id && x.w === OWNER), "the seal on her account knows she signed it");
+  relay(S, ME, W1, OWNER);
+  ok(WD.dealOf(c.id).st === "signed" && WD.dealOf(c.id).until > Date.now(), "the writer's copy: signed");
+  // locked
+  ok(SD.setRule(ME, "speech.banned", { on: false }) === "contract" && SD.setRule(OWNER, "speech.banned", { on: false }) === "contract", "nobody changes its rule while it holds");
+  ok(SD.setLimit("speech.banned", "never") === "contract", "nor puts a limit on it");
+  ok(SD.dropPun(ME, m.pmap[0]) === "contract", "nor drops its punishments");
+  // broken
+  SD.breach("speech.banned", "", false);
+  ok(SD.punRunning().some((r) => r.name === "Lines"), "she breaks its rule: its punishment comes");
+  WD.markBroken(c.id, 1); relay(W1, OWNER, S, ME);
+  ok(!SD.punRunning().some((r) => r.name === "Doll talk") && SD.st().breaks["deal." + c.id + ".1"].length === 1, "the writer marks her words broken: one (it takes two)");
+  WD.markBroken(c.id, 1); relay(W1, OWNER, S, ME);
+  ok(SD.punRunning().some((r) => r.name === "Doll talk") && SD.holds("speech.doll"), "twice: Doll talk's on her");
+  S.hid(STRANGER, "deedBroke", { id: c.id, n: 1 });
+  ok(SD.st().breaks["deal." + c.id + ".1"].length === 2, "somebody else can't mark it");
+  S.hid(STRANGER, "deedEnd", { id: c.id });
+  ok(SD.live(SD.dealOf(c.id)), "nor end it");
+  // asked out
+  W1.local.length = 0;
+  ok(SD.askLetOut(c.id) >= 1, "she asks to be let out");
+  relay(S, ME, W1, OWNER);
+  ok(W1.local.some((h) => /asks to be let out of your Deed/.test(h)), "the writer hears it");
+  // a wiped Deed: back from the writer's copy, the seal says so
+  const sealKept = S.w.Player.ExtensionSettings[SEAL];
+  const S2 = page({ ext: { [SEAL]: sealKept } }); await wait(1300);
+  const SD2 = S2.D();
+  ok(!SD2.dealOf(c.id) && !SD2.holds("speech.banned"), "her Deed wiped (the seal left): nothin' of it there");
+  W1.hid(ME, "deedHi", { ver: "0.13.0" }); S2.hid(OWNER, "deedHi", { ver: "0.13.0" });
+  WD._deeds.reset(); W1.sent.length = 0; WD.dealTick();
+  S2.local.length = 0; relay(W1, OWNER, S2, ME);
+  const m2 = SD2.dealOf(c.id);
+  ok(m2 && SD2.live(m2) && SD2.holds("speech.banned") && Math.abs(m2.until - WD.dealOf(c.id).until) < 1000 && S2.local.some((h) => /is back/.test(h)), "the writer's in the room: it's back, with the time already served");
+  // wiped, seal and all: the writer's told it's gone
+  const S3 = page({}); await wait(1300);
+  S3.hid(OWNER, "deedHi", { ver: "0.13.0" });
+  WD._deeds.reset(); W1.sent.length = 0; WD.dealTick();
+  relay(W1, OWNER, S3, ME);
+  ok(!S3.D().dealOf(c.id), "no seal: it isn't put back on her");
+  relay(S3, ME, W1, OWNER);
+  ok(WD.dealOf(c.id).st === "ended" && WD.dealOf(c.id).how === "gone", "and the writer's told it was wiped: walkin' away shows");
+  // the writer lets her go (on the copy that came back)
+  WD.dealOf(c.id).st = "signed";
+  W1.sent.length = 0; ok(WD.endIt(c.id) === "", "the writer lets her go");
+  relay(W1, OWNER, S2, ME);
+  ok(SD2.dealOf(c.id).st === "ended" && SD2.dealOf(c.id).how === "writer" && !SD2.ruleState("speech.banned").on && !SD2.punDefs().some((d) => d.ct === c.id), "over: its rule and punishments go with it");
+  ok(!JSON.parse(S2.w.LZString.decompressFromBase64(S2.w.Player.ExtensionSettings[SEAL])).some((x) => x.i === c.id), "and the seal lets it go");
+  // the safeword, and hardcore
+  SD = SD2; S = S2;
+  const mk = (o) => { const d = WD.newDraft(); WD.putDraft(d.id, Object.assign({ title: "T", clauses: [{ k: "text", text: "Be good" }] }, o)); W1.sent.length = 0; WD.offer(d.id, ME); relay(W1, OWNER, S, ME); SD.sign(d.id); relay(S, ME, W1, OWNER); return d.id; };
+  const a = mk({ title: "Soft", end: "writer" });
+  ok(SD.live(SD.dealOf(a)) && SD.endIt(a) !== "", "the writer only: she can't end it herself");
+  SD.safeword("deed");
+  ok(SD.dealOf(a).st === "ended" && SD.dealOf(a).how === "safeword", "her safeword (not in hardcore): it's over");
+  relay(S, ME, W1, OWNER);
+  ok(WD.dealOf(a).st === "ended", "and the writer's told");
+  const h = mk({ title: "Hard", hard: true, mins: 2 * 1440 });
+  ok(SD.live(SD.dealOf(h)) && SD.hardOn() && SD.keyholders().includes(OWNER), "one that needs hardcore: she's in it, the writer holds a key");
+  SD.safeword("deed");
+  ok(SD.live(SD.dealOf(h)), "in hardcore her safeword asks her keyholders: the Deed holds");
+  // till released, and 30 days without the writer
+  const f = mk({ title: "Forever", mins: 0 });
+  ok(SD.live(SD.dealOf(f)) && SD.dealOf(f).until === 0, "till it's released");
+  ok(SD.takeFreedom(f) === false, "the writer's been about: no freedom to take");
+  SD.dealOf(f).seen = Date.now() - 31 * 86400000;
+  ok(SD.takeFreedom(f) === true && SD.dealOf(f).how === "freedom", "30 days without the writer in her room: she takes her freedom");
+  // time
+  const t = mk({ title: "Quick", mins: 5 });
+  SD.dealOf(t).until = Date.now() - 1; SD.dealTick();
+  ok(SD.dealOf(t).st === "ended" && SD.dealOf(t).how === "time", "its time runs out: over");
+  // who may see them
+  S.sent.length = 0; S.hid(OWNER, "deedDealsAsk", {});
+  const ans = S.to(OWNER, "deedDeals").pop();
+  ok(ans && Array.isArray(ans.list) && ans.list.some((x) => x.title === "Hard"), "the writer sees the Deeds she holds of theirs");
+  // on the screens
+  S.w.FarmhandDeed.open("deeds"); await wait(200);
+  ok(/Bindin' you/.test(S.text()) && /Hard/.test(S.text()) && /How a Deed holds/.test(S.text()), "her Deeds page: what binds her, and how a Deed holds");
+  [...S.root().querySelectorAll("li")].find((x) => /Hard/.test(x.textContent)).click(); await wait(200);
+  ok(/The clauses/.test(S.text()) && /Be good/.test(S.text()) && /Ask to be let out/.test(S.text()), "one read in full, with askin' out");
+  const o = WD.newDraft(); WD.putDraft(o.id, { title: "Offer me", clauses: [{ k: "rule", rule: "speech.banned", set: { words: ["no"] } }] }); W1.sent.length = 0; WD.offer(o.id, ME); relay(W1, OWNER, S, ME);
+  S.click("Main menu") || 0; S.w.FarmhandDeed.open("deeds"); await wait(200);
+  ok(/Offered to you/.test(S.text()) && /Offer me/.test(S.text()), "an offer waitin' on her");
+  [...S.root().querySelectorAll("li")].find((x) => /Offer me/.test(x.textContent)).click(); await wait(200);
+  ok(/Sign it…/.test(S.text()) && /Turn it down/.test(S.text()) && /Forbidden words/.test(S.text()), "the offer read in full: sign it or turn it down");
+  S.click("Sign it…"); await wait(100);
+  ok(S.click("Yes, sign"), "signin' takes a second click");
+  await wait(100);
+  ok(SD.live(SD.dealOf(o.id)), "signed from the screen");
+  W1.w.FarmhandDeed.open("deeds"); await wait(200);
+  ok(W1.click("Write a new Deed"), "the writer starts a new one"); await wait(200);
+  ok(/The clauses/.test(W1.text()) && /Make a punishment for it/.test(W1.text()) && /Offer it/.test(W1.text()) && /Who may end it early/.test(W1.text()), "the writer's desk: clauses, punishments, length, who may end it, offer");
+  out(fails ? "FAIL (" + fails + ")" : "ALL OK");
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { out("ERROR", e && e.stack || e); process.exit(1); });

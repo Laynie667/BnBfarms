@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.12.0
+// @version      0.13.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.12.0" : "0.0.0";
+  var VERSION = true ? "0.13.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -283,7 +283,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var voice = (text) => local("\u201C" + oneLine(text, 200) + "\u201D", "color:#a67fd4;font-style:italic");
 
   // deed/src/store.ts
-  var KINDS = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke", "pun", "curse"];
+  var KINDS = ["hard", "key", "ask", "safe", "move", "read", "set", "perm", "rule", "broke", "pun", "curse", "deed"];
   var OLD_READERS = { none: "owner", keys: "key", lovers: "lover", white: "white", friends: "friend", all: "public" };
   var PERM_ID = /^[a-z][a-z0-9.]{0,30}$/;
   var MEMO_ID = /^[a-z][a-zA-Z0-9.]{0,40}$/;
@@ -308,6 +308,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     running: [],
     curses: {},
     curseNever: [],
+    deeds: { mine: {}, wrote: {} },
     themed: false,
     light: false,
     moved: 0,
@@ -383,6 +384,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       for (const [k3, v3] of Object.entries(cu).slice(0, 60)) if (/^[A-Za-z0-9]{1,40}$/.test(k3) && obj(v3)) s3.curses[k3] = v3;
     }
     if (Array.isArray(d3.curseNever)) s3.curseNever = d3.curseNever.filter((x2) => typeof x2 === "string" && /^[A-Za-z0-9]{1,40}$/.test(x2)).slice(0, 200);
+    const dd = obj(d3.deeds);
+    if (dd) for (const side of ["mine", "wrote"]) {
+      const o3 = obj(dd[side]);
+      if (o3) {
+        for (const [k3, v3] of Object.entries(o3).slice(0, 60)) if (/^d[a-z0-9]{8}$/.test(k3) && obj(v3)) s3.deeds[side][k3] = v3;
+      }
+    }
     const memo2 = obj(d3.memo);
     if (memo2) {
       for (const [k3, v3] of Object.entries(memo2).slice(0, 200)) if (MEMO_ID.test(k3) && (typeof v3 === "string" && v3.length <= 2e4 || typeof v3 === "number" && isFinite(v3) || typeof v3 === "boolean")) s3.memo[k3] = v3;
@@ -1449,8 +1457,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function cleanPunCfg(raw) {
     const x2 = raw && typeof raw === "object" ? raw : {};
     const ids = Array.isArray(x2.ids) ? [...new Set(x2.ids.filter((i4) => typeof i4 === "string" && /^p[a-z0-9]{1,12}$/.test(i4)))].slice(0, 10) : [];
-    const int2 = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
-    return { ids, n: int2(x2.n, 1, 50, 1), win: int2(x2.win, 1, 1440, 5), again: x2.again === "restart" || x2.again === "ignore" ? x2.again : "stack" };
+    const int3 = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
+    return { ids, n: int3(x2.n, 1, 50, 1), win: int3(x2.win, 1, 1440, 5), again: x2.again === "restart" || x2.again === "ignore" ? x2.again : "stack" };
   }
   var freshCond = () => ({ rooms: "any", names: [], namesIn: true, who: "", whoHere: true, members: [], membersHere: true, from: -1, to: -1, until: 0 });
 
@@ -1570,8 +1578,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
       cond: cleanCond(x2.cond),
       by: isMember(x2.by) ? x2.by : 0,
       at: typeof x2.at === "number" && isFinite(x2.at) ? x2.at : 0,
-      pun: cleanPunCfg(x2.pun)
+      pun: cleanPunCfg(x2.pun),
+      ...typeof x2.ct === "string" && DEAL_ID.test(x2.ct) ? { ct: x2.ct } : {}
     };
+  }
+  var DEAL_ID = /^d[a-z0-9]{8}$/;
+  var dealLive = () => false;
+  function whenDealLive(f4) {
+    dealLive = f4;
+  }
+  var dealHolds = (ct) => {
+    try {
+      return !!ct && dealLive(ct);
+    } catch (e3) {
+      return false;
+    }
+  };
+  var heldByDeal = (id) => {
+    const s3 = st().rules[id];
+    return s3 && s3.ct && dealHolds(s3.ct) ? s3.ct : "";
+  };
+  function cleanSettings(id, raw) {
+    const d3 = DEFS.get(id), out = d3 ? defaults(d3) : {}, x2 = raw && typeof raw === "object" ? raw : {};
+    if (d3) {
+      for (const s3 of d3.settings) if (s3.id in x2) out[s3.id] = cleanSet(s3, x2[s3.id]);
+    }
+    return out;
   }
   function cleanRules() {
     const S6 = st();
@@ -1670,7 +1702,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     limited: "They've marked that one limited: it needs the say-so for limited rules.",
     yours: "You've given that say away: somebody with the say gives it back, or your safeword does.",
     same: "Nothin' changed.",
-    bad: "That doesn't fit the rule."
+    bad: "That doesn't fit the rule.",
+    contract: "A Deed holds that one: it comes off when the Deed ends."
   };
   var selfOff = () => false;
   function whenSelfOff(f4) {
@@ -1686,6 +1719,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function canRule(by, id, turningOn) {
     const d3 = DEFS.get(id);
     if (!d3) return "nosuch";
+    if (heldByDeal(id)) return "contract";
     const r3 = rankOf(by), lim = limitOf(id);
     if (r3 === "blocked") return "nosay";
     if (lim === "never" && turningOn) return "never";
@@ -1698,6 +1732,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function setRule(by, id, patch) {
     const d3 = DEFS.get(id);
     if (!d3) return "nosuch";
+    if (heldByDeal(id)) return "contract";
     const cur = state(id), next = { ...cur, set: { ...cur.set }, cond: { ...cur.cond } };
     if (typeof patch.on === "boolean") next.on = patch.on;
     if (typeof patch.enforce === "boolean" && d3.canEnforce) next.enforce = patch.enforce;
@@ -1744,6 +1779,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function setLimit(id, lim) {
     if (!DEFS.has(id)) return "nosuch";
     if (hardOn()) return "locked";
+    if (lim !== "open" && heldByDeal(id)) return "contract";
     if (lim !== "open" && lim !== "limited" && lim !== "never") return "bad";
     const S6 = st(), d3 = DEFS.get(id);
     if (lim === "open") delete S6.limits[id];
@@ -2747,12 +2783,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var running = () => st().running;
   var punDefs = () => Object.values(defs());
   var punRunning = () => running().slice();
+  var punOf = (id) => defs()[id];
   function cleanDef(id, raw) {
     const x2 = raw && typeof raw === "object" ? raw : null;
     if (!x2 || !ID.test(id)) return null;
     const kind = x2.kind === "item" || x2.kind === "rule" || x2.kind === "lines" || x2.kind === "dose" || x2.kind === "krypto" ? x2.kind : null;
     if (!kind) return null;
     const d3 = { id, name: oneLine(x2.name || KIND_NAMES[kind], 40) || KIND_NAMES[kind], kind, mins: int(x2.mins, 0, 10080, 30), tell: x2.tell === true, by: isMember(x2.by) ? x2.by : 0, at: int(x2.at, 0, 4e12, 0) };
+    if (typeof x2.ct === "string" && DEAL_ID.test(x2.ct)) d3.ct = x2.ct;
     if (kind === "item") {
       const s3 = cleanSpec(x2.item);
       if (!s3 || typeof x2.group !== "string" || !/^[A-Za-z0-9]{1,40}$/.test(x2.group)) return null;
@@ -2839,6 +2877,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     dosefail: "The Dispensary didn't give it: that dose is switched off, or wouldn't take.",
     instant: "That dose is all at once: it can't go on a drip.",
     nokrypto: "Only the farm's proprietors have a kryptonite.",
+    contract: "A Deed brought that one: it goes when the Deed ends.",
     never: "That rule's one of their limits: nobody puts it on them.",
     limited: "That rule's marked limited: it needs the say-so for limited rules."
   };
@@ -2860,7 +2899,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function makePun(by, m3) {
     const w3 = canPun(by);
     if (w3) return { why: w3, id: "" };
-    if (Object.keys(defs()).length >= MAX_DEFS) return { why: "full", id: "" };
+    return putPun(by, m3, "");
+  }
+  function putPun(by, m3, ct) {
+    if (Object.keys(defs()).length >= MAX_DEFS + (ct ? 12 : 0)) return { why: "full", id: "" };
     const kind = m3.kind === "item" || m3.kind === "rule" || m3.kind === "lines" || m3.kind === "dose" || m3.kind === "krypto" ? m3.kind : null;
     if (!kind) return { why: "bad", id: "" };
     if (kind === "krypto" && !PROPRIETORS.includes(me())) return { why: "nokrypto", id: "" };
@@ -2883,7 +2925,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       const r3 = typeof m3.rule === "string" ? m3.rule : "";
       if (!defOf(r3)) return { why: "bad", id: "" };
       if (limitOf(r3) === "never") return { why: "never", id: "" };
-      if (limitOf(r3) === "limited" && !may(by, "rules.limited")) return { why: "limited", id: "" };
+      if (limitOf(r3) === "limited" && !ct && !may(by, "rules.limited")) return { why: "limited", id: "" };
       raw.rule = r3;
     }
     if (kind === "lines") Object.assign(raw, { text: m3.text, count: m3.count, quiet: m3.quiet !== false });
@@ -2892,8 +2934,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (!D3) return { why: "nodisp", id: "" };
       const book = D3.book(), want = Array.isArray(m3.doses) ? m3.doses.slice(0, 4) : m3.dose ? [{ id: m3.dose, strength: m3.strength }] : [];
       const list2 = [];
-      for (const w4 of want) {
-        const o3 = w4 && typeof w4 === "object" ? w4 : {}, q2 = String(o3.id || "").toLowerCase().trim();
+      for (const w3 of want) {
+        const o3 = w3 && typeof w3 === "object" ? w3 : {}, q2 = String(o3.id || "").toLowerCase().trim();
         if (!q2) continue;
         const b2 = book.find((x2) => x2.id === q2 || x2.label.toLowerCase() === q2);
         if (!b2) return { why: "nodose", id: "" };
@@ -2911,9 +2953,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (by !== me() && !D3.mayDose(by)) return { why: "who", id: "" };
       Object.assign(raw, { doses: list2, how, every: m3.every });
     }
+    if (ct) raw.ct = ct;
     const id = newId(), d3 = cleanDef(id, raw);
     if (!d3) return { why: "bad", id: "" };
     defs()[id] = d3;
+    if (ct) {
+      changed();
+      return { why: null, id };
+    }
     add(by, "pun", (by === me() ? "made" : nameOf(by) + " made") + " the punishment \u201C" + d3.name + "\u201D (" + summary(d3) + ")", true);
     if (by !== me()) note("\u2696\uFE0F " + who(by) + " made a punishment for you: \u201C" + d3.name + "\u201D (" + summary(d3) + ").");
     changed();
@@ -2924,6 +2971,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (w3) return w3;
     const d3 = defs()[id];
     if (!d3) return "nosuch";
+    if (dealHolds(d3.ct)) return "contract";
     delete defs()[id];
     for (const s3 of Object.values(st().rules)) if (s3.pun && s3.pun.ids.includes(id)) s3.pun.ids = s3.pun.ids.filter((x2) => x2 !== id);
     add(by, "pun", (by === me() ? "dropped" : nameOf(by) + " dropped") + " the punishment \u201C" + d3.name + "\u201D", true);
@@ -3024,11 +3072,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   var doseWhy = "";
   function rememberDose(id) {
-    const t3 = now(), kept = String(memo("punDoses") || "").split(",").filter((x2) => {
+    const t3 = now(), kept2 = String(memo("punDoses") || "").split(",").filter((x2) => {
       const [i4, at3] = x2.split(":");
       return i4 && i4 !== id && t3 - Number(at3) < 48 * 36e5;
     });
-    remember("punDoses", [...kept, id + ":" + t3].join(","));
+    remember("punDoses", [...kept2, id + ":" + t3].join(","));
   }
   function giveEach(name, doses, how, giver, also, tellWhy) {
     const D3 = dosing();
@@ -3131,13 +3179,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
     delete tries[id];
     delete restAt[id];
     delete noLock[id];
-    if (r3.kind === "rule" && r3.rule && r3.prior && !forcing(r3.rule, r3) && defOf(r3.rule)) {
+    if (r3.kind === "rule" && r3.rule && r3.prior && !forcing(r3.rule, r3) && defOf(r3.rule) && !heldByDeal(r3.rule)) {
       const cur = state(r3.rule);
       st().rules[r3.rule] = { ...cur, on: r3.prior.on, enforce: r3.prior.enforce, log: r3.prior.log, set: { ...cur.set }, cond: { ...cur.cond }, pun: { ...cur.pun, ids: cur.pun.ids.slice() } };
     }
     if (r3.kind === "item" && r3.group && r3.item) {
-      const it = worn(r3.group), lk = lockedWith(r3.group), mine = !lk || r3.ours && lk === r3.lock;
-      if (it && it.Asset.Name === r3.item.asset && mine) {
+      const it = worn(r3.group), lk = lockedWith(r3.group), mine2 = !lk || r3.ours && lk === r3.lock;
+      if (it && it.Asset.Name === r3.item.asset && mine2) {
         if (r3.off !== false && !r3.was && !running().some((x2) => x2.kind === "item" && x2.group === r3.group)) takeOff(r3.group);
         else if (lk && r3.ours) unlock2(r3.group);
         push();
@@ -3165,6 +3213,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const w3 = canPun(by);
     if (w3) return w3;
     return endPun(id, "lifted", by) ? null : "nosuch";
+  }
+  function dropDealPuns(ct) {
+    let n2 = 0;
+    for (const d3 of Object.values(defs())) {
+      if (d3.ct !== ct) continue;
+      if (running().some((r3) => r3.id === d3.id)) endPun(d3.id, "over", 0);
+      delete defs()[d3.id];
+      n2++;
+      for (const s3 of Object.values(st().rules)) if (s3.pun && s3.pun.ids.includes(d3.id)) s3.pun.ids = s3.pun.ids.filter((x2) => x2 !== d3.id);
+    }
+    if (n2) changed();
+    return n2;
+  }
+  function onClauseBroken(key, cfg, name, by) {
+    if (!cfg.ids.length) return [];
+    const t3 = now(), mk = "punAt." + key, since = Math.max(t3 - cfg.win * 6e4, Number(memo(mk) || 0));
+    const n2 = (st().breaks[key] || []).filter((x2) => x2 > since).length;
+    if (n2 < cfg.n) return [];
+    remember(mk, t3);
+    const got = [];
+    for (const id of cfg.ids) {
+      const r3 = startPun(id, "", cfg.again, by);
+      if (r3) got.push(r3);
+    }
+    if (got.length) note("\u2696\uFE0F You broke \u201C" + name + "\u201D: " + got.join("; ") + ".");
+    return got;
   }
   function onBroken(rule) {
     const s3 = st().rules[rule];
@@ -3722,8 +3796,615 @@ One of mods you are using is using an old version of SDK. It will work for now b
     setInterval(curseTick, 1500);
   }
 
+  // deed/src/deeds.ts
+  var END_WORDS = { either: "either of you", writer: "the writer only", keys: "the writer or your keyholders", farm: "the farm (its proprietors)" };
+  var MAX_CLAUSES = 12;
+  var MAX_PUNS = 6;
+  var MAX_LIVE = 10;
+  var MAX_OFFERS = 5;
+  var MAX_MINS = 30 * 1440;
+  var FREE_DAYS = 30;
+  var DAY2 = 864e5;
+  var SEAL = "FarmhandDeedSeal";
+  var int2 = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
+  var str = (v3, n2) => oneLine(typeof v3 === "string" ? v3 : "", n2);
+  function cleanMake(raw) {
+    const x2 = raw && typeof raw === "object" ? raw : null;
+    if (!x2 || !["item", "rule", "lines", "dose", "krypto"].includes(String(x2.kind))) return null;
+    const m3 = { kind: x2.kind, name: str(x2.name, 40), mins: int2(x2.mins, 0, 10080, 30), tell: x2.tell === true };
+    if (x2.kind === "item") Object.assign(m3, { group: str(x2.group, 40), from: x2.from === "worn" ? "worn" : "named", asset: str(x2.asset, 60), lock: str(x2.lock, 40), off: x2.off !== false });
+    if (x2.kind === "rule") m3.rule = str(x2.rule, 40);
+    if (x2.kind === "lines") Object.assign(m3, { text: str(x2.text, 200), count: int2(x2.count, 1, 100, 10), quiet: x2.quiet !== false });
+    if (x2.kind === "dose") {
+      const ds = Array.isArray(x2.doses) ? x2.doses.slice(0, 4) : [];
+      m3.doses = ds.map((o3) => {
+        const d3 = o3 && typeof o3 === "object" ? o3 : {};
+        return { id: str(d3.id, 30), strength: str(d3.strength, 10), p: str(d3.p, 60), lu: str(d3.lu, 8), len: int2(d3.len, 0, 10080, 0), hook: Array.isArray(d3.hook) ? d3.hook.slice(0, 5).map((h2) => str(h2, 160)).filter(Boolean) : void 0 };
+      });
+      Object.assign(m3, { how: str(x2.how, 8), every: int2(x2.every, 5, 240, 30) });
+    }
+    return m3;
+  }
+  function cleanClause(raw, nPuns) {
+    const x2 = raw && typeof raw === "object" ? raw : null;
+    if (!x2) return null;
+    const pc = cleanPunCfg({ ids: [], n: x2.n, win: x2.win, again: x2.again });
+    const pi = Array.isArray(x2.pi) ? [...new Set(x2.pi.filter((i4) => Number.isInteger(i4) && i4 >= 0 && i4 < nPuns))].slice(0, MAX_PUNS) : [];
+    const c3 = { k: x2.k === "rule" ? "rule" : "text", rule: "", set: {}, text: "", pi, n: pc.n, win: pc.win, again: pc.again };
+    if (c3.k === "rule") {
+      const r3 = str(x2.rule, 40);
+      if (!defOf(r3) || r3.indexOf("settings.") === 0) return null;
+      c3.rule = r3;
+      c3.set = cleanSettings(r3, x2.set);
+    } else {
+      c3.text = str(x2.text, 300);
+      if (!c3.text) return null;
+    }
+    return c3;
+  }
+  var isEnd = (v3) => v3 === "either" || v3 === "writer" || v3 === "keys" || v3 === "farm";
+  var isSt = (v3) => v3 === "draft" || v3 === "offered" || v3 === "signed" || v3 === "ended" || v3 === "declined";
+  function cleanDeal(id, raw) {
+    const x2 = raw && typeof raw === "object" ? raw : null;
+    if (!x2 || !DEAL_ID.test(id)) return null;
+    const puns = (Array.isArray(x2.puns) ? x2.puns : []).slice(0, MAX_PUNS).map(cleanMake).filter((p3) => !!p3);
+    const clauses = (Array.isArray(x2.clauses) ? x2.clauses : []).slice(0, MAX_CLAUSES).map((c3) => cleanClause(c3, puns.length)).filter((c3) => !!c3);
+    const rules = clauses.filter((c3) => c3.k === "rule").map((c3) => c3.rule);
+    if (new Set(rules).size !== rules.length) return null;
+    const T4 = 4e12;
+    return {
+      id,
+      title: str(x2.title, 60) || "A Deed",
+      note: str(x2.note, 300),
+      writer: isMember(x2.writer) ? x2.writer : 0,
+      signer: isMember(x2.signer) ? x2.signer : 0,
+      clauses,
+      puns,
+      mins: int2(x2.mins, 0, MAX_MINS, 1440),
+      end: isEnd(x2.end) ? x2.end : "writer",
+      hard: x2.hard === true,
+      st: isSt(x2.st) ? x2.st : "draft",
+      at: int2(x2.at, 0, T4, 0),
+      signedAt: int2(x2.signedAt, 0, T4, 0),
+      until: int2(x2.until, 0, T4, 0),
+      endedAt: int2(x2.endedAt, 0, T4, 0),
+      how: str(x2.how, 20),
+      seen: int2(x2.seen, 0, T4, 0),
+      told: x2.told !== false,
+      pmap: Array.isArray(x2.pmap) ? x2.pmap.slice(0, MAX_PUNS).map((p3) => typeof p3 === "string" && /^p[a-z0-9]{1,12}$/.test(p3) ? p3 : "") : [],
+      was: x2.was && typeof x2.was === "object" ? x2.was : {}
+    };
+  }
+  var terms = (c3) => ({ id: c3.id, title: c3.title, note: c3.note, writer: c3.writer, signer: c3.signer, clauses: c3.clauses, puns: c3.puns, mins: c3.mins, end: c3.end, hard: c3.hard });
+  var mine = () => st().deeds.mine;
+  var wrote = () => st().deeds.wrote;
+  var dealsMine = () => Object.values(mine()).sort((a3, b2) => b2.at - a3.at);
+  var dealsWrote = () => Object.values(wrote()).sort((a3, b2) => b2.at - a3.at);
+  var dealOf = (id) => mine()[id] || wrote()[id];
+  var live = (c3) => !!c3 && c3.st === "signed" && (!c3.until || now() < c3.until);
+  function cleanDeeds() {
+    for (const side of [mine(), wrote()]) for (const k3 of Object.keys(side)) {
+      const c3 = cleanDeal(k3, side[k3]);
+      if (c3) side[k3] = c3;
+      else delete side[k3];
+    }
+    for (const s3 of Object.values(st().rules)) if (s3.ct && !live(mine()[s3.ct])) delete s3.ct;
+    trim();
+  }
+  function trim() {
+    for (const side of [mine(), wrote()]) {
+      const done = Object.values(side).filter((c3) => c3.st === "ended" || c3.st === "declined").sort((a3, b2) => (b2.endedAt || b2.at) - (a3.endedAt || a3.at));
+      for (const c3 of done.slice(15)) delete side[c3.id];
+    }
+  }
+  var newId2 = () => {
+    let id = "";
+    do
+      id = "d" + Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+    while (dealOf(id));
+    return id;
+  };
+  var left = (c3) => !c3.until ? "till it's released" : mins2((c3.until - now()) / 6e4) + " left";
+  function mins2(m3) {
+    m3 = Math.max(0, Math.round(m3));
+    const d3 = Math.floor(m3 / 1440), h2 = Math.floor(m3 % 1440 / 60), r3 = m3 % 60;
+    return [d3 ? d3 + " day" + (d3 === 1 ? "" : "s") : "", h2 ? h2 + " h" : "", !d3 && r3 ? r3 + " min" : ""].filter(Boolean).join(" ") || "0 min";
+  }
+  var lengthWords = (c3) => c3.mins ? mins2(c3.mins) : "till it's released";
+  var clauseWords = (c3, k3) => k3.k === "rule" ? "\u201C" + (defOf(k3.rule) || { name: k3.rule }).name + "\u201D" : "\u201C" + k3.text + "\u201D";
+  function setWords(rule, set) {
+    const d3 = defOf(rule);
+    if (!d3) return "";
+    const out = [];
+    for (const s3 of d3.settings) {
+      const v3 = s3.id in set ? set[s3.id] : s3.def;
+      let w3 = "";
+      if (s3.kind === "toggle") w3 = v3 === true ? "yes" : "no";
+      else if (s3.kind === "choice" || s3.kind === "rank") w3 = ((s3.options || []).find((o3) => o3.id === v3) || { label: String(v3) }).label;
+      else if (s3.kind === "picks") w3 = Array.isArray(v3) ? v3.map((x2) => ((s3.options || []).find((o3) => o3.id === x2) || { label: String(x2) }).label).join(", ") : "";
+      else if (s3.kind === "members") w3 = Array.isArray(v3) ? v3.map((m3) => nameOf(Number(m3))).join(", ") : "";
+      else if (s3.kind === "pairs") w3 = Array.isArray(v3) ? v3.map((p3) => Array.isArray(p3) ? p3[0] + " = " + p3[1] : "").join("; ") : "";
+      else if (Array.isArray(v3)) w3 = v3.map((x2) => "\u201C" + x2 + "\u201D").join(", ");
+      else w3 = String(v3 === void 0 || v3 === null ? "" : v3);
+      if (w3 && w3 !== "\u201C\u201D") out.push((s3.label ? s3.label.replace(/\s*\(.*\)$/, "") + ": " : "") + w3);
+    }
+    return out.join(" \xB7 ");
+  }
+  function makeWords(m3) {
+    const x2 = m3, len = Number(x2.mins) > 0 ? ", " + mins2(Number(x2.mins)) : "";
+    switch (x2.kind) {
+      case "lines":
+        return x2.count + " lines of \u201C" + str(x2.text, 200) + "\u201D" + (x2.quiet !== false ? " (no talkin' out loud till they're written)" : "") + (Number(x2.mins) > 0 ? ", over anyway after " + mins2(Number(x2.mins)) : "");
+      case "rule":
+        return "\u201C" + (defOf(String(x2.rule)) || { name: String(x2.rule) }).name + "\u201D forced on" + (Number(x2.mins) > 0 ? len : ", till it's lifted");
+      case "item":
+        return (x2.from === "worn" ? "what they're wearin' on " + str(x2.group, 40) + " when they sign" : str(x2.asset, 60) + " on " + str(x2.group, 40)) + (x2.lock ? ", locked" : "") + (Number(x2.mins) > 0 ? len : ", till it's lifted");
+      case "dose":
+        return "a dose: " + (Array.isArray(x2.doses) ? x2.doses.map((d3) => str(d3.id, 30) + (d3.strength && d3.strength !== "whole" ? " (" + str(d3.strength, 10) + ")" : "")).join(", ") : "") + (x2.how && x2.how !== "once" ? ", " + { later: "time-release", drip: "on a drip", shot: "an injector" }[String(x2.how)] : "");
+      case "krypto":
+        return "their kryptonite, from the farm's books" + len;
+    }
+    return String(x2.kind);
+  }
+  var brings = (c3, k3) => k3.pi.length ? (k3.n > 1 ? "after " + k3.n + " breaks in " + mins2(k3.win) + ": " : "") + k3.pi.map((i4) => c3.puns[i4] ? str(c3.puns[i4].name, 40) || String(c3.puns[i4].kind) : "").filter(Boolean).join(", ") + (k3.again === "restart" ? " (broken again, it starts over)" : k3.again === "ignore" ? "" : " (broken again, it stacks)") : "nothin' but a mark in your Ledger";
+  function sealRead() {
+    try {
+      const raw = W.Player && W.Player.ExtensionSettings && W.Player.ExtensionSettings[SEAL];
+      if (typeof raw !== "string" || !raw || !W.LZString) return [];
+      const o3 = JSON.parse(W.LZString.decompressFromBase64(raw) || "[]");
+      return Array.isArray(o3) ? o3.filter((x2) => x2 && DEAL_ID.test(String(x2.i)) && isMember(x2.w)).slice(0, 30) : [];
+    } catch (e3) {
+      return [];
+    }
+  }
+  function sealWrite(s3) {
+    try {
+      if (!W.Player || !W.Player.ExtensionSettings || !W.LZString) return;
+      W.Player.ExtensionSettings[SEAL] = W.LZString.compressToBase64(JSON.stringify(s3.slice(-30)));
+      if (typeof W.ServerPlayerExtensionSettingsSync === "function") W.ServerPlayerExtensionSettingsSync(SEAL);
+    } catch (e3) {
+    }
+  }
+  var sealed = (id, w3) => sealRead().some((x2) => x2.i === id && x2.w === w3 && (!x2.u || x2.u > now()));
+  var sealOn = (c3) => sealWrite(sealRead().filter((x2) => x2.i !== c3.id && (!x2.u || x2.u > now())).concat([{ i: c3.id, w: c3.writer, u: c3.until }]));
+  var sealOff = (id) => {
+    const s3 = sealRead();
+    if (s3.some((x2) => x2.i === id)) sealWrite(s3.filter((x2) => x2.i !== id));
+  };
+  function newDraft() {
+    const c3 = cleanDeal(newId2(), { writer: me(), st: "draft", at: now(), mins: 1440, end: "writer" });
+    wrote()[c3.id] = c3;
+    save();
+    changed();
+    return c3;
+  }
+  function putDraft(id, patch) {
+    const c3 = wrote()[id];
+    if (!c3 || c3.st !== "draft") return "That's not a draft of yours any more.";
+    const next = cleanDeal(id, { ...c3, ...patch, id, writer: me(), st: "draft" });
+    if (!next) return "That doesn't fit: one clause a rule.";
+    wrote()[id] = next;
+    save();
+    changed();
+    return "";
+  }
+  function dropDraft(id) {
+    const c3 = wrote()[id];
+    if (!c3 || c3.st !== "draft" && c3.st !== "ended" && c3.st !== "declined") return false;
+    delete wrote()[id];
+    save();
+    changed();
+    return true;
+  }
+  function offer(id, to) {
+    const c3 = wrote()[id];
+    if (!c3 || c3.st !== "draft") return "That's not a draft of yours.";
+    if (!isMember(to) || to === me()) return "Offer it to somebody else.";
+    if (!runsDeed(to)) return "They need to be in the room, with the Deed.";
+    if (!c3.clauses.length) return "A Deed needs a clause or two first.";
+    c3.signer = to;
+    c3.st = "offered";
+    c3.at = now();
+    if (!sendTo(to, "deedOffer", { c: terms(c3) })) {
+      c3.st = "draft";
+      return "It didn't send: try again in a moment.";
+    }
+    add(me(), "deed", "offered the Deed \u201C" + c3.title + "\u201D to " + nameOf(to), true);
+    save();
+    changed();
+    return "";
+  }
+  function withdraw(id) {
+    const c3 = wrote()[id];
+    if (!c3 || c3.st !== "offered") return false;
+    c3.st = "draft";
+    c3.signer = 0;
+    save();
+    changed();
+    return true;
+  }
+  var SIGN_WHY = {
+    nosuch: "That offer isn't here any more.",
+    blocked: "You've blocked the writer.",
+    never: "One of its rules is a limit of yours: it can't be signed.",
+    held: "Another Deed of yours holds one of its rules already.",
+    hardkeys: "You're in hardcore and the writer doesn't hold a key: your keyholders would have to add them first.",
+    full: "You've as many Deeds runnin' as the Deed holds.",
+    pun: "One of its punishments can't be made on your Deed"
+  };
+  function signCheck(c3) {
+    if (c3.st !== "offered" || c3.signer !== me()) return { why: "nosuch" };
+    if (rankOf(c3.writer) === "blocked") return { why: "blocked" };
+    for (const k3 of c3.clauses) if (k3.k === "rule") {
+      if (limitOf(k3.rule) === "never") return { why: "never", what: (defOf(k3.rule) || { name: k3.rule }).name };
+      if (heldByDeal(k3.rule)) return { why: "held", what: (defOf(k3.rule) || { name: k3.rule }).name };
+    }
+    if (c3.hard && hardOn() && !isKey(c3.writer)) return { why: "hardkeys" };
+    if (dealsMine().filter(live).length >= MAX_LIVE) return { why: "full" };
+    return null;
+  }
+  function apply(c3, fresh4) {
+    for (const k3 of c3.clauses) {
+      if (k3.k !== "rule") continue;
+      const d3 = defOf(k3.rule);
+      if (!d3) continue;
+      if (fresh4) c3.was[k3.rule] = st().rules[k3.rule] ? JSON.parse(JSON.stringify(st().rules[k3.rule])) : null;
+      st().rules[k3.rule] = {
+        on: true,
+        enforce: d3.canEnforce,
+        log: d3.canLog,
+        set: cleanSettings(k3.rule, k3.set),
+        own: true,
+        cond: freshCond(),
+        by: c3.writer,
+        at: now(),
+        pun: { ids: k3.pi.map((i4) => c3.pmap[i4]).filter(Boolean), n: k3.n, win: k3.win, again: k3.again },
+        ct: c3.id
+      };
+    }
+  }
+  function makePuns(c3) {
+    c3.pmap = [];
+    for (const m3 of c3.puns) {
+      const r3 = putPun(c3.writer, m3, c3.id);
+      if (r3.why) {
+        dropDealPuns(c3.id);
+        c3.pmap = [];
+        return { ok: false, why: "\u201C" + (str(m3.name, 40) || String(m3.kind)) + "\u201D: " + (PUN_WHY[r3.why] || r3.why) };
+      }
+      c3.pmap.push(r3.id);
+    }
+    return { ok: true };
+  }
+  function sign(id) {
+    const c3 = mine()[id];
+    if (!c3) return SIGN_WHY.nosuch;
+    const bad = signCheck(c3);
+    if (bad) return SIGN_WHY[bad.why] + (bad.what ? " (" + bad.what + ")" : "");
+    const p3 = makePuns(c3);
+    if (!p3.ok) return SIGN_WHY.pun + ": " + p3.why;
+    if (c3.hard) {
+      if (!isKey(c3.writer)) addKey(c3.writer);
+      if (!hardOn()) lock(c3.mins ? Math.min(30, Math.max(1, Math.ceil(c3.mins / 1440))) : 0);
+    }
+    c3.was = {};
+    apply(c3, true);
+    c3.st = "signed";
+    c3.signedAt = now();
+    c3.until = c3.mins ? c3.signedAt + c3.mins * 6e4 : 0;
+    c3.seen = now();
+    c3.told = true;
+    sealOn(c3);
+    add(c3.writer, "deed", "signed the Deed \u201C" + c3.title + "\u201D written by " + nameOf(c3.writer) + " (" + lengthWords(c3) + ")", true);
+    note("\u{1F4DC} You signed \u201C" + c3.title + "\u201D. It holds " + (c3.until ? "for " + mins2(c3.mins) : "till it's released") + ".");
+    sendTo(c3.writer, "deedAnswer", { id: c3.id, ok: true, signedAt: c3.signedAt, until: c3.until });
+    save(true);
+    changed();
+    return "";
+  }
+  function decline(id) {
+    const c3 = mine()[id];
+    if (!c3 || c3.st !== "offered") return false;
+    c3.st = "declined";
+    c3.endedAt = now();
+    sendTo(c3.writer, "deedAnswer", { id: c3.id, ok: false });
+    add(c3.writer, "deed", "turned down the Deed \u201C" + c3.title + "\u201D from " + nameOf(c3.writer), true);
+    save();
+    changed();
+    return true;
+  }
+  var HOW_WORDS = {
+    time: "its time ran out",
+    writer: "the writer let you go",
+    signer: "you ended it",
+    keys: "a keyholder ended it",
+    farm: "the farm ended it",
+    safeword: "your safeword ended it",
+    freedom: "you took your freedom",
+    gone: "it was wiped"
+  };
+  function mayEnd(c3, by) {
+    if (!live(c3)) return false;
+    if (by === c3.writer) return true;
+    if (by === me()) return c3.end === "either";
+    if (c3.end === "keys" && isKey(by)) return true;
+    if (c3.end === "farm" && (PROPRIETORS.includes(by) || by === BOT)) return true;
+    return false;
+  }
+  function release(c3) {
+    for (const k3 of c3.clauses) {
+      if (k3.k !== "rule" || !st().rules[k3.rule] || st().rules[k3.rule].ct !== c3.id) continue;
+      const w3 = c3.was[k3.rule];
+      if (w3 && typeof w3 === "object") {
+        const s3 = JSON.parse(JSON.stringify(w3));
+        delete s3.ct;
+        st().rules[k3.rule] = s3;
+      } else delete st().rules[k3.rule];
+    }
+    for (let n2 = 0; n2 < c3.clauses.length; n2++) delete st().breaks["deal." + c3.id + "." + n2];
+    dropDealPuns(c3.id);
+  }
+  function endDeal(id, how, by) {
+    const c3 = mine()[id];
+    if (!c3 || c3.st !== "signed") return false;
+    release(c3);
+    c3.st = "ended";
+    c3.endedAt = now();
+    c3.how = how;
+    sealOff(c3.id);
+    c3.told = how === "writer" ? true : !!(here(c3.writer) && sendTo(c3.writer, "deedEnded", { id: c3.id, how }));
+    add(by || me(), "deed", "\u201C" + c3.title + "\u201D (" + nameOf(c3.writer) + "'s) ended: " + (HOW_WORDS[how] || how) + (by && by !== me() && by !== c3.writer ? " (" + nameOf(by) + ")" : ""), true);
+    note("\u{1F4DC} \u201C" + c3.title + "\u201D is over: " + (HOW_WORDS[how] || how) + ".");
+    save(true);
+    changed();
+    return true;
+  }
+  function endIt(id) {
+    const c3 = mine()[id], w3 = wrote()[id];
+    if (c3) {
+      if (!mayEnd(c3, me())) return "This one isn't yours to end: ask to be let out.";
+      endDeal(id, "signer", me());
+      return "";
+    }
+    if (w3 && w3.st === "signed") {
+      if (!here(w3.signer)) return "They need to be in the room for that.";
+      sendTo(w3.signer, "deedEnd", { id });
+      return "";
+    }
+    return "There's no such Deed.";
+  }
+  function freedomDue(c3) {
+    return live(c3) && !c3.until && now() - (c3.seen || c3.signedAt) > FREE_DAYS * DAY2;
+  }
+  function takeFreedom(id) {
+    const c3 = mine()[id];
+    if (!c3 || !freedomDue(c3)) return false;
+    return endDeal(id, "freedom", me());
+  }
+  function dealsSafeword() {
+    const out = [];
+    for (const c3 of dealsMine()) if (live(c3)) {
+      if (endDeal(c3.id, "safeword", me())) out.push("\u201C" + c3.title + "\u201D");
+    }
+    return out;
+  }
+  var askedOut = {};
+  function askLetOut(id) {
+    const c3 = mine()[id];
+    if (!live(c3)) return 0;
+    if (Date.now() - (askedOut[id] || 0) < 5 * 6e4) return -1;
+    askedOut[id] = Date.now();
+    let n2 = 0;
+    for (const mn of [c3.writer, ...keyholders()].filter((x2, i4, a3) => a3.indexOf(x2) === i4 && x2 !== me())) {
+      if (here(mn) && sendTo(mn, "deedOutAsk", { id, title: c3.title })) n2++;
+      else if (beep(mn, "(The Farmhand's Deed) " + nameOf(me()) + " asks to be let out of the Deed \u201C" + c3.title + "\u201D.")) n2++;
+    }
+    add(me(), "ask", "asked to be let out of \u201C" + c3.title + "\u201D (" + n2 + " told)", true);
+    return n2;
+  }
+  function markBroken(id, n2) {
+    const w3 = wrote()[id];
+    if (!w3 || w3.st !== "signed" || !w3.clauses[n2] || w3.clauses[n2].k !== "text") return "There's no such clause.";
+    if (!here(w3.signer)) return "They need to be in the room for that.";
+    sendTo(w3.signer, "deedBroke", { id, n: n2 });
+    return "";
+  }
+  function broke(c3, n2, by) {
+    const k3 = c3.clauses[n2];
+    if (!k3 || k3.k !== "text" || !live(c3)) return;
+    const key = "deal." + c3.id + "." + n2, S6 = st();
+    (S6.breaks[key] = S6.breaks[key] || []).push(now());
+    if (S6.breaks[key].length > 50) S6.breaks[key].splice(0, S6.breaks[key].length - 50);
+    add(by, "broke", nameOf(by) + " marked \u201C" + k3.text + "\u201D broken (the Deed \u201C" + c3.title + "\u201D)", true);
+    note("\u{1F4DC} " + who(by) + " says you broke \u201C" + k3.text + "\u201D (your Deed \u201C" + c3.title + "\u201D).");
+    onClauseBroken(key, { ids: k3.pi.map((i4) => c3.pmap[i4]).filter(Boolean), n: k3.n, win: k3.win, again: k3.again }, k3.text, c3.writer);
+    save();
+    changed();
+  }
+  var mayMark = (c3, by) => by === c3.writer || isKey(by) || c3.end === "farm" && (PROPRIETORS.includes(by) || by === BOT || st().staff.includes(by));
+  var kept = {};
+  function dealTick() {
+    if (!me()) return;
+    const t3 = now();
+    for (const c3 of dealsMine()) {
+      if (c3.st !== "signed") {
+        if (c3.st === "ended" && !c3.told && here(c3.writer) && sendTo(c3.writer, "deedEnded", { id: c3.id, how: c3.how })) {
+          c3.told = true;
+          save();
+        }
+        continue;
+      }
+      if (c3.until && t3 >= c3.until) {
+        endDeal(c3.id, "time", 0);
+        continue;
+      }
+      if (here(c3.writer) && t3 - c3.seen > 6e4) {
+        c3.seen = t3;
+        save();
+      }
+    }
+    for (const c3 of dealsWrote()) {
+      if (c3.st !== "signed") continue;
+      if (c3.until && t3 >= c3.until) {
+        c3.st = "ended";
+        c3.how = "time";
+        c3.endedAt = c3.until;
+        save();
+        changed();
+        continue;
+      }
+      if (runsDeed(c3.signer) && Date.now() - (kept[c3.id] || 0) > 10 * 6e4) {
+        kept[c3.id] = Date.now();
+        sendTo(c3.signer, "deedKeep", { c: { ...terms(c3), signedAt: c3.signedAt, until: c3.until, pmap: [] } });
+      }
+    }
+  }
+  var theirs6 = {};
+  var theirDeeds = (mn) => theirs6[mn] || null;
+  function askDeeds(mn) {
+    return sendTo(mn, "deedDealsAsk", {});
+  }
+  function viewFor5(mn) {
+    const list2 = dealsMine().filter((c3) => c3.st === "signed" || c3.st === "ended").slice(0, 20);
+    return onlyTheirs(list2, mn, (c3) => c3.writer === mn);
+  }
+  function onDealMsg(m3) {
+    const from = m3.from;
+    if (!/^deed(Offer|Answer|Keep|End|Ended|Gone|Broke|OutAsk|DealsAsk|Deals)$/.test(m3.type)) return false;
+    if (!isMember(from) || from === me()) return true;
+    if (rankOf(from) === "blocked") return true;
+    const id = typeof m3.id === "string" && DEAL_ID.test(m3.id) ? m3.id : "";
+    switch (m3.type) {
+      case "deedOffer": {
+        const raw = m3.c && typeof m3.c === "object" ? m3.c : null;
+        if (!raw || typeof raw.id !== "string" || dealOf(raw.id)) return true;
+        const c3 = cleanDeal(raw.id, { ...raw, st: "offered", at: now(), signedAt: 0, until: 0, endedAt: 0, pmap: [], was: {} });
+        if (!c3 || c3.writer !== from || c3.signer !== me() || !c3.clauses.length) return true;
+        if (dealsMine().filter((x2) => x2.st === "offered").length >= MAX_OFFERS) return true;
+        mine()[c3.id] = c3;
+        save();
+        changed();
+        note("\u{1F4DC} " + who(from) + " offers you a Deed: \u201C" + c3.title + "\u201D. /deed deeds to read it in full, and sign it or turn it down.");
+        return true;
+      }
+      case "deedAnswer": {
+        const c3 = wrote()[id];
+        if (!c3 || c3.st !== "offered" || c3.signer !== from) return true;
+        if (m3.ok === true) {
+          const t3 = now(), at3 = typeof m3.signedAt === "number" && Math.abs(m3.signedAt - t3) < 36e5 ? m3.signedAt : t3;
+          c3.st = "signed";
+          c3.signedAt = at3;
+          c3.until = c3.mins ? at3 + c3.mins * 6e4 : 0;
+          add(from, "deed", nameOf(from) + " signed your Deed \u201C" + c3.title + "\u201D (" + lengthWords(c3) + ")", true);
+          note("\u{1F4DC} " + who(from) + " signed your Deed \u201C" + c3.title + "\u201D.");
+        } else {
+          c3.st = "declined";
+          c3.endedAt = now();
+          add(from, "deed", nameOf(from) + " turned down your Deed \u201C" + c3.title + "\u201D", true);
+          note("\u{1F4DC} " + who(from) + " turned down your Deed \u201C" + c3.title + "\u201D.");
+        }
+        save();
+        changed();
+        return true;
+      }
+      case "deedKeep": {
+        const raw = m3.c && typeof m3.c === "object" ? m3.c : null;
+        if (!raw || typeof raw.id !== "string") return true;
+        const have = mine()[raw.id];
+        if (have) {
+          if (have.writer !== from) return true;
+          if (live(have)) {
+            have.seen = now();
+            save();
+          } else if (have.st === "ended") sendTo(from, "deedEnded", { id: have.id, how: have.how });
+          return true;
+        }
+        const c3 = cleanDeal(raw.id, { ...raw, st: "signed", at: now(), endedAt: 0, pmap: [], was: {} });
+        if (!c3 || c3.writer !== from || c3.signer !== me() || !c3.signedAt) return true;
+        if (!sealed(c3.id, from) || c3.until && now() >= c3.until) {
+          sendTo(from, "deedGone", { id: c3.id });
+          return true;
+        }
+        if (makePuns(c3).ok) {
+          apply(c3, false);
+          c3.seen = now();
+          c3.told = true;
+          mine()[c3.id] = c3;
+          add(from, "deed", "the Deed \u201C" + c3.title + "\u201D came back from " + nameOf(from) + "'s copy, with its time served", true);
+          note("\u{1F4DC} Your Deed \u201C" + c3.title + "\u201D with " + who(from) + " is back: a wiped Deed doesn't end one. " + left(c3) + ".");
+          save(true);
+          changed();
+        }
+        return true;
+      }
+      case "deedEnd": {
+        const c3 = mine()[id];
+        if (!c3 || !mayEnd(c3, from)) return true;
+        endDeal(id, from === c3.writer ? "writer" : c3.end === "farm" && (PROPRIETORS.includes(from) || from === BOT) ? "farm" : "keys", from);
+        return true;
+      }
+      case "deedEnded":
+      case "deedGone": {
+        const c3 = wrote()[id];
+        if (!c3 || c3.signer !== from || c3.st !== "signed" && c3.st !== "offered") return true;
+        c3.st = "ended";
+        c3.endedAt = now();
+        c3.how = m3.type === "deedGone" ? "gone" : typeof m3.how === "string" ? str(m3.how, 20) : "";
+        add(from, "deed", "your Deed \u201C" + c3.title + "\u201D with " + nameOf(from) + " ended: " + (HOW_WORDS[c3.how] || c3.how).replace(/^you /, "they ").replace(/^your /, "their "), true);
+        note("\u{1F4DC} Your Deed \u201C" + c3.title + "\u201D with " + who(from) + " is over: " + (HOW_WORDS[c3.how] || c3.how).replace(/^you /, "they ").replace(/^your /, "their ") + ".");
+        save();
+        changed();
+        return true;
+      }
+      case "deedBroke": {
+        const c3 = mine()[id];
+        if (!c3 || !mayMark(c3, from)) return true;
+        broke(c3, int2(m3.n, 0, MAX_CLAUSES, -1), from);
+        return true;
+      }
+      case "deedOutAsk": {
+        const c3 = wrote()[id];
+        if (c3 && c3.signer === from && c3.st === "signed") {
+          note("\u{1F4DC} " + who(from) + " asks to be let out of your Deed \u201C" + c3.title + "\u201D. /deed deeds to let them go.");
+          add(from, "ask", nameOf(from) + " asked to be let out of \u201C" + c3.title + "\u201D", true);
+        } else if (!c3) note("\u{1F4DC} " + who(from) + " asks to be let out of their Deed \u201C" + str(m3.title, 60) + "\u201D. If you hold a key and it lets keyholders end it, their Deeds are on their page (/deed, then their name).");
+        return true;
+      }
+      case "deedDealsAsk": {
+        if (!may(from, "view") && !dealsMine().some((c3) => c3.writer === from)) {
+          sendTo(from, "deedDeals", { no: true, why: "Their Deed doesn't let you see that." });
+          return true;
+        }
+        sendTo(from, "deedDeals", { list: viewFor5(from).map((c3) => ({ ...terms(c3), st: c3.st, signedAt: c3.signedAt, until: c3.until, endedAt: c3.endedAt, how: c3.how })), end: viewFor5(from).filter((c3) => mayEnd(c3, from)).map((c3) => c3.id) });
+        return true;
+      }
+      case "deedDeals": {
+        const list2 = (Array.isArray(m3.list) ? m3.list : []).slice(0, 20).map((x2) => cleanDeal(String(x2.id || ""), x2)).filter((c3) => !!c3 && c3.signer === from);
+        theirs6[from] = { at: now(), list: list2, no: m3.no === true, why: typeof m3.why === "string" ? str(m3.why, 120) : "" };
+        changed();
+        return true;
+      }
+    }
+    return true;
+  }
+  function initDeeds() {
+    cleanDeeds();
+    whenDealLive((ct) => live(mine()[ct]));
+  }
+  var pmapName = (c3, i4) => {
+    const id = c3.pmap[i4], d3 = id ? punOf(id) : void 0;
+    return d3 ? d3.name + " (" + summary(d3) + ")" : str(c3.puns[i4] && c3.puns[i4].name, 40) || String(c3.puns[i4] && c3.puns[i4].kind);
+  };
+  var _deeds = { mine, wrote, sealRead, sealWrite, kept, reset: () => {
+    theirs6 = {};
+    askedOut = {};
+    for (const k3 of Object.keys(kept)) delete kept[k3];
+  } };
+
   // deed/src/safeword.ts
   function safeword(from) {
+    const deals = hardOn() ? [] : dealsSafeword();
+    if (deals.length) note("\u{1F54A}\uFE0F Safeword: " + (deals.length === 1 ? "your Deed " + deals[0] + " is" : "your Deeds " + deals.join(", ") + " are") + " over. The writer's told.");
     const ended = punSafeword(hardOn(), from);
     if (ended.length) note("\u{1F54A}\uFE0F Safeword: " + (ended.length === 1 ? "your punishment's" : "your punishments are") + " over (" + ended.join(", ") + ").");
     const cursed = curseSafeword(hardOn(), from);
@@ -4205,6 +4886,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       icon: "\u{1F4DC}",
       name: "Deeds",
       small: "Contracts binding you, and your drafts",
+      screen: "deeds",
       what: "Contracts that hold. A Deed is a list of clauses: one of the rules, or your own words, each carryin' its own punishment. Written, offered, signed, kept on both sides, and counted on the server's clock."
     },
     { icon: "\u{1F4CF}", name: "Rule book", small: "Speech, senses, body, gear, farm", screen: "rules" },
@@ -4445,7 +5127,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var dayWord = (n2) => n2 ? n2 + " day" + (n2 === 1 ? "" : "s") : "No end date";
   function Keyholders() {
     const [num3, setNum] = d2(""), [say2, setSay2] = d2(""), [bad, setBad] = d2(false);
-    const keys = keyholders(), locked = hardOn(), added = st().keys, mine = say("roles").self;
+    const keys = keyholders(), locked = hardOn(), added = st().keys, mine2 = say("roles").self;
     const why = (mn) => mn === ownerOf() ? "your owner" : rankOf(mn) === "farm" ? "the farm's proprietor" : "added by you";
     const doAdd = () => {
       const r3 = addKey(num3.trim());
@@ -4465,13 +5147,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           ] })
         ] }),
         /* @__PURE__ */ u2("span", { class: "chip acc", children: why(mn) }),
-        added.includes(mn) && !locked && mine && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+        added.includes(mn) && !locked && mine2 && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
           removeKey(mn);
           setSay2("");
         }, children: "Take off" })
       ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Nobody holds a key to you yet. Your owner always does; the farm's proprietors do if you're farm stock; or add somebody by member number." }),
-      !locked && !mine && /* @__PURE__ */ u2("p", { class: "muted", children: "You've given away your say over who holds your key: somebody with the say changes it (Ties), or your safeword gives it back." }),
-      !locked && mine && /* @__PURE__ */ u2("div", { class: "row", children: [
+      !locked && !mine2 && /* @__PURE__ */ u2("p", { class: "muted", children: "You've given away your say over who holds your key: somebody with the say changes it (Ties), or your safeword gives it back." }),
+      !locked && mine2 && /* @__PURE__ */ u2("div", { class: "row", children: [
         /* @__PURE__ */ u2(
           "input",
           {
@@ -4602,7 +5284,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
 
   // deed/src/ui/ledger.tsx
-  var KIND_WORDS = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so", rule: "rules", broke: "broken", pun: "punishments", curse: "curses" };
+  var KIND_WORDS = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so", rule: "rules", broke: "broken", pun: "punishments", deed: "Deeds", curse: "curses" };
   var byWord = (mn, owner) => mn === owner ? owner === me() ? "you" : "them" : mn === BOT ? "the farm" : mn ? nameOf(mn) : "the Deed";
   function LedgerList(props) {
     const [kind, setKind] = d2("");
@@ -4705,7 +5387,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var count = (l3) => Array.isArray(l3) ? l3.length : 0;
   function Belong() {
     const S6 = st(), P4 = W.Player || {}, [num3, setNum] = d2(""), [msg, setMsg] = d2(""), [bad, setBad] = d2(false);
-    const own2 = ownerOf(), added = S6.keys, lovers = loversOf(), mine = !hardOn() && say("roles").self;
+    const own2 = ownerOf(), added = S6.keys, lovers = loversOf(), mine2 = !hardOn() && say("roles").self;
     const addM = () => {
       const why = setRole(me(), "mistress", num3.trim(), true);
       setBad(!!why);
@@ -4735,7 +5417,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
               "#",
               mn
             ] }),
-            mine && /* @__PURE__ */ u2(
+            mine2 && /* @__PURE__ */ u2(
               "button",
               {
                 class: "x",
@@ -4762,7 +5444,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           ] })
         ] })
       ] }),
-      mine && S6.mistresses.length < MAX_MISTRESSES && /* @__PURE__ */ u2("div", { class: "row", children: [
+      mine2 && S6.mistresses.length < MAX_MISTRESSES && /* @__PURE__ */ u2("div", { class: "row", children: [
         /* @__PURE__ */ u2(
           "input",
           {
@@ -4842,7 +5524,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function SaySo() {
     const [msg, setMsg] = d2(""), [sure, setSure] = d2("");
-    const locked = hardOn(), mine = !locked && say("perms").self;
+    const locked = hardOn(), mine2 = !locked && say("perms").self;
     const set = (id, min, self) => {
       const why = setSay(me(), id, min, self);
       setMsg(why ? SAY_WHY[why] : "");
@@ -4850,7 +5532,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     };
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: "\u2696\uFE0F Who may do what" }),
-      /* @__PURE__ */ u2("p", { class: "muted", children: locked ? "\u{1F512} You're in hardcore: your keyholders (" + keyholders().map((m3) => nameOf(m3)).join(", ") + ") hold the say over all of this till it's over." : mine ? "Each say-so goes to a place on the ladder and everybody above it. Nobody can give one a place higher than their own." : SAY_WHY.yours }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: locked ? "\u{1F512} You're in hardcore: your keyholders (" + keyholders().map((m3) => nameOf(m3)).join(", ") + ") hold the say over all of this till it's over." : mine2 ? "Each say-so goes to a place on the ladder and everybody above it. Nobody can give one a place higher than their own." : SAY_WHY.yours }),
       /* @__PURE__ */ u2("ul", { class: "list", children: PERMS.map((P4) => {
         const s3 = say(P4.id);
         return /* @__PURE__ */ u2(
@@ -4862,8 +5544,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             self: s3.self,
             hasSelf: P4.hasSelf,
             places: placesFor(me(), P4.id),
-            can: mine,
-            selfCan: mine && s3.self,
+            can: mine2,
+            selfCan: mine2 && s3.self,
             onMin: (r3) => set(P4.id, r3),
             onSelf: (v3) => {
               if (!v3) setSure(P4.id);
@@ -5045,6 +5727,19 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             },
             children: "Their punishments & curses"
           }
+        ),
+        /* @__PURE__ */ u2(
+          "button",
+          {
+            class: "btn",
+            disabled: !here(mn) || !ver,
+            title: here(mn) && ver ? "" : "In the same room, and they need the Deed",
+            onClick: () => {
+              askDeeds(mn);
+              go({ id: "deeds", title: name + "'s Deeds", arg: mn });
+            },
+            children: "The Deeds bindin' them"
+          }
         )
       ] }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
@@ -5075,6 +5770,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.13", what: [
+      "Deeds: contracts that hold (/deed deeds). Write one: clauses that are the Rule book's rules (set how you want) or your own words, each with its own punishment; a length on the game server's clock (up to 30 days, or till it's released); who may end it early; and whether it needs hardcore. Offer it to somebody in the room with the Deed.",
+      "Offered one, you read every line (how each rule's set, what each break brings) and sign it or turn it down. Signed, its rules and punishments are locked till it ends. The writer can always let you go; you can always ask to be let out.",
+      "Both sides keep a copy. A wiped Deed gets it back the next time you share a room with the writer, with the time already served (a seal on your account remembers what you signed). Wipe that too and the writer's told: walkin' away shows.",
+      "Your safeword ends a Deed, unless it holds you in hardcore (then it asks your keyholders). One till it's released offers you your freedom after 30 days without the writer in your room.",
+      "On somebody's page: the Deeds bindin' them that they let you see."
+    ] },
     { v: "0.12", what: [
       "Quotas, a new group in the Rule book: who may set them, your limits, hardcore and what missin' one brings are the Rule book's own.",
       "The farm's two, your milk quota (any amount, in any unit) and your sex drone quota (uses a shift): set here, your Deed tells the farm girl, and she says how you're doin'. She takes a raise from anybody; under the farm's own number only from somebody else, never from you, and under what her staff set only from staff or your owner. Short at the farm, she tells your Deed, and it's a break.",
@@ -5313,7 +6015,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   // deed/src/ui/punish.tsx
   var val2 = (e3) => e3.currentTarget.value;
   var ticked2 = (e3) => e3.currentTarget.checked;
-  var left = (r3) => {
+  var left2 = (r3) => {
     if (r3.kind === "lines") return (r3.count || 0) - (r3.done || 0) + " of " + (r3.count || 0) + " lines left" + (r3.until ? ", or " + mins(Math.max(1, Math.ceil((r3.until - now()) / 6e4))) : "");
     return r3.until ? mins(Math.max(1, Math.ceil((r3.until - now()) / 6e4))) + " left" : "till it's lifted";
   };
@@ -5365,7 +6067,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             summary(r3),
             ". ",
             /* @__PURE__ */ u2("span", { class: "muted", children: [
-              left(r3),
+              left2(r3),
               r3.why ? ", for breakin' \u201C" + (defOf(r3.why) || { name: r3.why }).name + "\u201D" : r3.by && r3.by !== (mn || me()) ? ", given by " + who(r3.by) : "",
               "."
             ] })
@@ -5456,6 +6158,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const groups = itemGroups(), rules = allDefs().filter((d3) => d3.id.indexOf("settings.") !== 0);
     const g2 = typeof m3.group === "string" ? m3.group : "", has = !mn && g2 ? capture(g2) : null;
     const make = () => {
+      if (props.onMake) {
+        setMsg(props.onMake(m3));
+        return;
+      }
       if (mn) {
         askPunDo(mn, "make", { def: m3 });
         setMsg("Sent: their Deed makes it, if it lets you.");
@@ -5466,7 +6172,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       draw();
     };
     return /* @__PURE__ */ u2("div", { class: "card", children: [
-      /* @__PURE__ */ u2("h2", { children: "\u{1F528} Make one" }),
+      /* @__PURE__ */ u2("h2", { children: props.title || "\u{1F528} Make one" }),
       /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "What it is" }),
         /* @__PURE__ */ u2("select", { "aria-label": "What it is", value: String(m3.kind), onChange: (e3) => put2({ kind: val2(e3) }), children: [
@@ -5493,7 +6199,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           /* @__PURE__ */ u2("input", { type: "radio", name: "punfrom", checked: m3.from === "worn", onChange: () => put2({ from: "worn" }) }),
           " What ",
           mn ? "they're" : "you're",
-          " wearin' there now, just as it is",
+          " wearin' there ",
+          mn === -1 ? "when they sign" : "now",
+          ", just as it is",
           !mn && g2 ? /* @__PURE__ */ u2("span", { class: "muted", children: [
             " (",
             has ? has.name : "nothin' there",
@@ -5842,7 +6550,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var lines = (v3) => Array.isArray(v3) ? v3.join("\n") : "";
   var pairLines = (v3) => Array.isArray(v3) ? v3.map((p3) => Array.isArray(p3) ? p3[0] + " = " + p3[1] : "").join("\n") : "";
   function Field(props) {
-    const { s: s3, v: v3, on: on2, off } = props, val3 = (e3) => e3.currentTarget.value;
+    const { s: s3, v: v3, on: on2, off } = props, val4 = (e3) => e3.currentTarget.value;
     let f4;
     switch (s3.kind) {
       case "toggle":
@@ -5852,7 +6560,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           s3.label
         ] });
       case "number":
-        f4 = /* @__PURE__ */ u2("input", { type: "number", min: s3.min, max: s3.max, step: s3.dec ? Math.pow(10, -s3.dec) : 1, value: String(v3), disabled: off, size: 6, onInput: (e3) => on2(Number(val3(e3))) });
+        f4 = /* @__PURE__ */ u2("input", { type: "number", min: s3.min, max: s3.max, step: s3.dec ? Math.pow(10, -s3.dec) : 1, value: String(v3), disabled: off, size: 6, onInput: (e3) => on2(Number(val4(e3))) });
         break;
       case "picks":
         return /* @__PURE__ */ u2("div", { class: "field", children: [
@@ -5873,7 +6581,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         f4 = /* @__PURE__ */ u2("select", { value: String(v3), disabled: off, onChange: (e3) => on2(e3.currentTarget.value), children: ["owner", "key", "lover", "mistress", "white", "friend", "public"].map((r3) => /* @__PURE__ */ u2("option", { value: r3, children: RANK_WORDS[r3] || r3 })) });
         break;
       case "text":
-        f4 = (s3.maxLen || 0) > 300 ? /* @__PURE__ */ u2("textarea", { rows: 5, value: String(v3 || ""), maxLength: s3.maxLen, disabled: off, onInput: (e3) => on2(val3(e3)) }) : /* @__PURE__ */ u2("input", { value: String(v3 || ""), maxLength: s3.maxLen, disabled: off, onInput: (e3) => on2(val3(e3)) });
+        f4 = (s3.maxLen || 0) > 300 ? /* @__PURE__ */ u2("textarea", { rows: 5, value: String(v3 || ""), maxLength: s3.maxLen, disabled: off, onInput: (e3) => on2(val4(e3)) }) : /* @__PURE__ */ u2("input", { value: String(v3 || ""), maxLength: s3.maxLen, disabled: off, onInput: (e3) => on2(val4(e3)) });
         break;
       case "members":
         f4 = /* @__PURE__ */ u2(
@@ -5882,12 +6590,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             value: Array.isArray(v3) ? v3.join(", ") : "",
             placeholder: "Member numbers, with commas",
             disabled: off,
-            onInput: (e3) => on2(val3(e3).split(/[\s,]+/).map(Number).filter(isMember))
+            onInput: (e3) => on2(val4(e3).split(/[\s,]+/).map(Number).filter(isMember))
           }
         );
         break;
       case "words":
-        f4 = /* @__PURE__ */ u2("textarea", { rows: 3, value: lines(v3), placeholder: "One a line", disabled: off, onInput: (e3) => on2(val3(e3).split("\n").map((x2) => x2.trim()).filter((x2) => x2)) });
+        f4 = /* @__PURE__ */ u2("textarea", { rows: 3, value: lines(v3), placeholder: "One a line", disabled: off, onInput: (e3) => on2(val4(e3).split("\n").map((x2) => x2.trim()).filter((x2) => x2)) });
         break;
       case "pairs":
         f4 = /* @__PURE__ */ u2(
@@ -5897,7 +6605,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             value: pairLines(v3),
             placeholder: s3.hint ? s3.hint.replace("\u2192", "=") : "this = that, one a line",
             disabled: off,
-            onInput: (e3) => on2(val3(e3).split("\n").map((x2) => x2.split(/\s*(?:=|→|->)\s*/)).filter((p3) => p3.length >= 2 && p3[0].trim()).map((p3) => [p3[0].trim(), p3.slice(1).join(" ").trim()]))
+            onInput: (e3) => on2(val4(e3).split("\n").map((x2) => x2.split(/\s*(?:=|→|->)\s*/)).filter((p3) => p3.length >= 2 && p3[0].trim()).map((p3) => [p3[0].trim(), p3.slice(1).join(" ").trim()]))
           }
         );
         break;
@@ -5908,7 +6616,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   var hhmm2 = (m3) => m3 < 0 ? "" : String(Math.floor(m3 / 60)).padStart(2, "0") + ":" + String(m3 % 60).padStart(2, "0");
-  var mins2 = (t3) => {
+  var mins3 = (t3) => {
     const m3 = /^(\d\d):(\d\d)$/.exec(t3);
     return m3 ? Number(m3[1]) * 60 + Number(m3[2]) : -1;
   };
@@ -5968,12 +6676,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("span", { children: "Time of day" }),
         /* @__PURE__ */ u2("span", { class: "row", children: [
           /* @__PURE__ */ u2("input", { type: "time", disabled: off, value: hhmm2(c3.from), onInput: (e3) => {
-            const v3 = mins2(e3.currentTarget.value);
+            const v3 = mins3(e3.currentTarget.value);
             set({ from: v3, to: v3 < 0 ? -1 : c3.to < 0 ? v3 : c3.to });
           } }),
           " to",
           /* @__PURE__ */ u2("input", { type: "time", disabled: off, value: hhmm2(c3.to), onInput: (e3) => {
-            const v3 = mins2(e3.currentTarget.value);
+            const v3 = mins3(e3.currentTarget.value);
             set({ to: v3, from: v3 < 0 ? -1 : c3.from < 0 ? v3 : c3.from });
           } }),
           /* @__PURE__ */ u2("small", { class: "muted", children: "your clock; blank: any time" })
@@ -6147,6 +6855,404 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
 
+  // deed/src/ui/deeds.tsx
+  var val3 = (e3) => e3.currentTarget.value;
+  var ticked3 = (e3) => e3.currentTarget.checked;
+  var STATE = { draft: "draft", offered: "offered", signed: "signed", ended: "over", declined: "turned down" };
+  var leftOf = (c3) => c3.st !== "signed" ? STATE[c3.st] : !c3.until ? "till it's released" : mins2((c3.until - now()) / 6e4) + " left";
+  var punName = (p3) => typeof p3.name === "string" && p3.name ? p3.name : KIND_NAMES[p3.kind] || String(p3.kind);
+  function Row(props) {
+    const c3 = props.c;
+    return /* @__PURE__ */ u2("li", { style: "cursor:pointer", onClick: () => go({ id: "deed", title: c3.title, arg: c3.id }), children: [
+      /* @__PURE__ */ u2("span", { class: "grow", children: [
+        /* @__PURE__ */ u2("b", { children: c3.title }),
+        /* @__PURE__ */ u2("br", {}),
+        /* @__PURE__ */ u2("small", { class: "muted", children: [
+          props.mineSide ? "from " + who(c3.writer) : c3.signer ? "for " + who(c3.signer) : "not offered yet",
+          " \xB7 ",
+          c3.clauses.length,
+          " clause",
+          c3.clauses.length === 1 ? "" : "s",
+          " \xB7 ",
+          lengthWords(c3)
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("span", { class: "chip" + (live(c3) ? " acc" : ""), children: leftOf(c3) })
+    ] });
+  }
+  function DeedsScreen(props) {
+    if (props.mn) return /* @__PURE__ */ u2(TheirDeeds, { mn: props.mn });
+    const M = dealsMine(), Wr = dealsWrote(), [old, setOld] = d2(false);
+    const binding = M.filter((c3) => c3.st === "signed"), offers = M.filter((c3) => c3.st === "offered"), past = M.filter((c3) => c3.st === "ended" || c3.st === "declined");
+    return /* @__PURE__ */ u2("div", { children: [
+      offers.length > 0 && /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "\u2709\uFE0F Offered to you" }),
+        /* @__PURE__ */ u2("ul", { class: "list", children: offers.map((c3) => /* @__PURE__ */ u2(Row, { c: c3, mineSide: true })) }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: "Read one in full before you sign. Signin' is yours alone." })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "\u{1F4DC} Bindin' you" }),
+        binding.length ? /* @__PURE__ */ u2("ul", { class: "list", children: binding.map((c3) => /* @__PURE__ */ u2(Row, { c: c3, mineSide: true })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "No Deed holds you just now." }),
+        past.length > 0 && /* @__PURE__ */ u2("p", { children: /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setOld(!old), children: [
+          old ? "Hide" : "Show",
+          " the ones that are over (",
+          past.length,
+          ")"
+        ] }) }),
+        old && /* @__PURE__ */ u2("ul", { class: "list", children: past.map((c3) => /* @__PURE__ */ u2(Row, { c: c3, mineSide: true })) })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "\u270D\uFE0F You wrote" }),
+        Wr.length ? /* @__PURE__ */ u2("ul", { class: "list", children: Wr.map((c3) => /* @__PURE__ */ u2(Row, { c: c3, mineSide: false })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Nothin' yet." }),
+        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+          const c3 = newDraft();
+          go({ id: "deed", title: c3.title, arg: c3.id });
+        }, children: "Write a new Deed" })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "How a Deed holds" }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: "A Deed is a list of clauses: one of the Rule book's rules, or the writer's own words. Each carries its own punishment. It runs on the game server's clock, so many minutes (up to 30 days) or till it's released. While it holds, its rules and punishments are locked. Both sides keep a copy: a wiped Deed gets it back next time you share a room with the writer, with the time already served." }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: "You can always ask to be let out. Your safeword ends a Deed, unless it holds you in hardcore (then your safeword asks your keyholders). Your limits hold: a rule you've marked never can't be in a Deed you sign. The game's own safeword always frees your body." })
+      ] })
+    ] });
+  }
+  function TheirDeeds(props) {
+    const mn = props.mn, T4 = theirDeeds(mn), [asked, setAsked] = d2(false);
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: [
+        "\u{1F4DC} The Deeds bindin' ",
+        who(mn)
+      ] }),
+      !T4 && /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed decides who may see them: whoever may look at their Deed, and each writer their own." }),
+      T4 && T4.no && /* @__PURE__ */ u2("p", { class: "muted", children: T4.why }),
+      T4 && !T4.no && (T4.list.length ? /* @__PURE__ */ u2("ul", { class: "list", children: T4.list.map((c3) => /* @__PURE__ */ u2("li", { children: [
+        /* @__PURE__ */ u2("span", { class: "grow", children: [
+          /* @__PURE__ */ u2("b", { children: c3.title }),
+          /* @__PURE__ */ u2("br", {}),
+          /* @__PURE__ */ u2("small", { class: "muted", children: [
+            "from ",
+            who(c3.writer),
+            " \xB7 ",
+            c3.clauses.map((k3) => clauseWords(c3, k3)).join(", "),
+            " \xB7 ends: ",
+            END_WORDS[c3.end]
+          ] })
+        ] }),
+        /* @__PURE__ */ u2("span", { class: "chip" + (live(c3) ? " acc" : ""), children: leftOf(c3) })
+      ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Nothin' they've let you see." })),
+      /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn) || !runsDeed(mn), onClick: () => setAsked(askDeeds(mn)), children: T4 ? "Look again" : "Ask to see them" }),
+      asked && !T4 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+    ] });
+  }
+  function DeedScreen(props) {
+    const c3 = dealOf(props.id);
+    if (!c3) return /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { children: "That Deed isn't here any more." }) });
+    if (c3.writer === me() && c3.st === "draft") return /* @__PURE__ */ u2(Desk, { c: c3 });
+    return /* @__PURE__ */ u2(Read, { c: c3 });
+  }
+  function Read(props) {
+    const c3 = props.c, mineSide = c3.signer === me() && c3.writer !== me(), [msg, setMsg] = d2(""), [sure, setSure] = d2(false);
+    const bad = mineSide && c3.st === "offered" ? signCheck(c3) : null;
+    const say2 = (s3) => {
+      setMsg(s3);
+      draw();
+    };
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          "\u{1F4DC} ",
+          c3.title,
+          " ",
+          /* @__PURE__ */ u2("span", { class: "chip" + (live(c3) ? " acc" : ""), children: leftOf(c3) })
+        ] }),
+        /* @__PURE__ */ u2("p", { children: [
+          mineSide ? "Written by " + who(c3.writer) : "Written by you" + (c3.signer ? ", for " + who(c3.signer) : ""),
+          ".",
+          " ",
+          "It holds ",
+          lengthWords(c3),
+          c3.st === "signed" && c3.until ? " (" + mins2((c3.until - now()) / 6e4) + " left)" : "",
+          ". Who may end it early: ",
+          END_WORDS[c3.end],
+          " (the writer can always let ",
+          mineSide ? "you" : "them",
+          " go).",
+          c3.hard ? " It needs hardcore: signin' it puts " + (mineSide ? "you" : "them") + " in hardcore for its length, with the writer holdin' a key." : ""
+        ] }),
+        c3.note && /* @__PURE__ */ u2("p", { class: "say", children: c3.note }),
+        c3.st === "ended" && /* @__PURE__ */ u2("p", { class: "muted", children: [
+          "Over: ",
+          HOW_WORDS[c3.how] || c3.how,
+          "."
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "The clauses" }),
+        /* @__PURE__ */ u2("ul", { class: "list", children: c3.clauses.map((k3, n2) => /* @__PURE__ */ u2("li", { children: [
+          /* @__PURE__ */ u2("span", { class: "grow", children: [
+            /* @__PURE__ */ u2("b", { children: [
+              n2 + 1,
+              ". ",
+              clauseWords(c3, k3)
+            ] }),
+            k3.k === "rule" && /* @__PURE__ */ u2("small", { class: "muted", children: " (a rule: it notices a break itself)" }),
+            k3.k === "rule" && setWords(k3.rule, k3.set) && /* @__PURE__ */ u2("span", { children: [
+              /* @__PURE__ */ u2("br", {}),
+              /* @__PURE__ */ u2("small", { children: setWords(k3.rule, k3.set) })
+            ] }),
+            /* @__PURE__ */ u2("br", {}),
+            /* @__PURE__ */ u2("small", { class: "muted", children: [
+              "Breakin' it brings: ",
+              brings(c3, k3)
+            ] })
+          ] }),
+          !mineSide && c3.st === "signed" && k3.k === "text" && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => say2(markBroken(c3.id, n2) || "Marked: their Deed counts it."), children: "Mark it broken" })
+        ] })) }),
+        c3.puns.length > 0 && /* @__PURE__ */ u2("div", { children: [
+          /* @__PURE__ */ u2("h2", { children: "Its punishments" }),
+          /* @__PURE__ */ u2("ul", { class: "list", children: c3.puns.map((p3, i4) => /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("span", { class: "grow", children: [
+            /* @__PURE__ */ u2("b", { children: punName(p3) }),
+            ": ",
+            mineSide && c3.st === "signed" ? pmapName(c3, i4).replace(/^.*? \(/, "").replace(/\)$/, "") : makeWords(p3)
+          ] }) })) })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        mineSide && c3.st === "offered" && /* @__PURE__ */ u2("div", { children: [
+          bad && /* @__PURE__ */ u2("div", { class: "say", children: [
+            SIGN_WHY[bad.why],
+            bad.what ? " (" + bad.what + ")" : ""
+          ] }),
+          /* @__PURE__ */ u2("p", { class: "muted", children: [
+            "Signin' is yours alone, and it binds: while it holds, its rules and punishments are locked, and a wiped Deed gets it back. You can always ask to be let out. Your safeword ends it",
+            c3.hard ? ", except in hardcore, where it asks your keyholders" : "",
+            "."
+          ] }),
+          !sure ? /* @__PURE__ */ u2("button", { class: "btn", disabled: !!bad, onClick: () => setSure(true), children: "Sign it\u2026" }) : /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+            const w3 = sign(c3.id);
+            say2(w3 || "Signed.");
+          }, children: [
+            "Yes, sign \u201C",
+            c3.title,
+            "\u201D"
+          ] }),
+          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+            decline(c3.id);
+            back();
+          }, children: "Turn it down" })
+        ] }),
+        mineSide && c3.st === "signed" && /* @__PURE__ */ u2("div", { children: [
+          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+            const n2 = askLetOut(c3.id);
+            say2(n2 > 0 ? "Asked: " + n2 + " told." : n2 < 0 ? "You asked a moment ago: give them a few minutes." : "Nobody to ask just now.");
+          }, children: "Ask to be let out" }),
+          mayEnd(c3, me()) && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => say2(endIt(c3.id) || "Ended."), children: "End it (either of you may)" }),
+          freedomDue(c3) && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+            takeFreedom(c3.id);
+            say2("You're free of it.");
+          }, children: "Take my freedom (no word from the writer in 30 days)" })
+        ] }),
+        !mineSide && c3.st === "offered" && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+          withdraw(c3.id);
+          say2("Taken back: it's a draft again.");
+        }, children: "Take the offer back" }),
+        !mineSide && c3.st === "signed" && /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(c3.signer), title: here(c3.signer) ? "" : "They need to be in the room", onClick: () => say2(endIt(c3.id) || "Sent: their Deed lets them go."), children: "Let them go" }),
+        (c3.st === "ended" || c3.st === "declined") && !mineSide && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+          dropDraft(c3.id);
+          back();
+        }, children: "Take it off your list" }),
+        msg && /* @__PURE__ */ u2("div", { class: "say", children: msg })
+      ] })
+    ] });
+  }
+  var UNIT_MINS = { min: 1, h: 60, d: 1440 };
+  var RULE_DEFS = () => allDefs().filter((d3) => d3.id.indexOf("settings.") !== 0).map((d3) => ({ id: d3.id, name: d3.name, group: d3.group }));
+  function Desk(props) {
+    const c3 = props.c, [pick, setPick] = d2(""), [words, setWords2] = d2(""), [to, setTo] = d2(0), [msg, setMsg] = d2("");
+    const [unit, setUnit] = d2(c3.mins % 1440 === 0 ? "d" : c3.mins % 60 === 0 ? "h" : "min");
+    const put2 = (patch) => {
+      const w3 = putDraft(c3.id, patch);
+      setMsg(w3);
+      draw();
+    };
+    const putClause = (n2, patch) => put2({ clauses: c3.clauses.map((k3, i4) => i4 === n2 ? { ...k3, ...patch } : k3) });
+    const room = (W.ChatRoomCharacter || []).map((x2) => Number(x2.MemberNumber)).filter((m3) => m3 && m3 !== me() && runsDeed(m3));
+    const used = c3.clauses.filter((k3) => k3.k === "rule").map((k3) => k3.rule);
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          "\u270D\uFE0F ",
+          c3.title
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: "Its name" }),
+          /* @__PURE__ */ u2("input", { value: c3.title, maxLength: 60, onInput: (e3) => put2({ title: val3(e3) }) })
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: "A word from you (they read it first)" }),
+          /* @__PURE__ */ u2("textarea", { rows: 3, maxLength: 300, value: c3.note, onInput: (e3) => put2({ note: val3(e3) }) })
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "tick", children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: c3.mins === 0, onChange: (e3) => put2({ mins: ticked3(e3) ? 0 : 1440 }) }),
+          " Till it's released"
+        ] }),
+        c3.mins > 0 && /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("label", { class: "field", children: [
+            /* @__PURE__ */ u2("span", { children: "For how long (up to 30 days)" }),
+            /* @__PURE__ */ u2("input", { type: "number", min: 1, step: "any", value: String(Math.round(c3.mins / UNIT_MINS[unit] * 100) / 100), onInput: (e3) => put2({ mins: Math.min(MAX_MINS, Math.max(5, Math.round((Number(val3(e3)) || 0) * UNIT_MINS[unit]))) }) })
+          ] }),
+          /* @__PURE__ */ u2("label", { class: "field", children: [
+            /* @__PURE__ */ u2("span", { children: "In" }),
+            /* @__PURE__ */ u2("select", { value: unit, onChange: (e3) => setUnit(val3(e3)), children: [
+              /* @__PURE__ */ u2("option", { value: "min", children: "minutes" }),
+              /* @__PURE__ */ u2("option", { value: "h", children: "hours" }),
+              /* @__PURE__ */ u2("option", { value: "d", children: "days" })
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: "Who may end it early (you always can let them go)" }),
+          /* @__PURE__ */ u2("select", { value: c3.end, onChange: (e3) => put2({ end: val3(e3) }), children: Object.keys(END_WORDS).map((k3) => /* @__PURE__ */ u2("option", { value: k3, children: END_WORDS[k3] })) })
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "tick", children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: c3.hard, onChange: (e3) => put2({ hard: ticked3(e3) }) }),
+          " It needs hardcore: signin' puts them in it for its length, with you holdin' a key (then their safeword asks their keyholders, instead of endin' it)"
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          "The clauses ",
+          /* @__PURE__ */ u2("span", { class: "muted", children: [
+            c3.clauses.length,
+            " of ",
+            MAX_CLAUSES
+          ] })
+        ] }),
+        c3.clauses.map((k3, n2) => /* @__PURE__ */ u2(ClauseEdit, { c: c3, k: k3, n: n2, put: (p3) => putClause(n2, p3), drop: () => put2({ clauses: c3.clauses.filter((_2, i4) => i4 !== n2) }) })),
+        c3.clauses.length < MAX_CLAUSES && /* @__PURE__ */ u2("div", { children: [
+          /* @__PURE__ */ u2("label", { class: "field", children: [
+            /* @__PURE__ */ u2("span", { children: "Add a rule" }),
+            /* @__PURE__ */ u2("select", { value: pick, onChange: (e3) => setPick(val3(e3)), children: [
+              /* @__PURE__ */ u2("option", { value: "", children: "(pick one)" }),
+              GROUPS.map((g2) => {
+                const ds = RULE_DEFS().filter((d3) => d3.group === g2.id && !used.includes(d3.id));
+                return ds.length ? /* @__PURE__ */ u2("optgroup", { label: g2.name, children: ds.map((d3) => /* @__PURE__ */ u2("option", { value: d3.id, children: d3.name })) }) : null;
+              })
+            ] })
+          ] }),
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: !pick, onClick: () => {
+            put2({ clauses: [...c3.clauses, { k: "rule", rule: pick, set: {}, text: "", pi: [], n: 1, win: 60, again: "stack" }] });
+            setPick("");
+          }, children: "Add the rule" }),
+          /* @__PURE__ */ u2("label", { class: "field", children: [
+            /* @__PURE__ */ u2("span", { children: "Or a clause in your own words" }),
+            /* @__PURE__ */ u2("input", { value: words, maxLength: 300, placeholder: "e.g. Greet me on your knees", onInput: (e3) => setWords2(val3(e3)) })
+          ] }),
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: !words.trim(), onClick: () => {
+            put2({ clauses: [...c3.clauses, { k: "text", rule: "", set: {}, text: words.trim(), pi: [], n: 1, win: 60, again: "stack" }] });
+            setWords2("");
+          }, children: "Add it" }),
+          /* @__PURE__ */ u2("p", { class: "muted", children: "A rule notices a break by itself. A clause in your own words is broken when you, one of their keyholders, or (a farm Deed) the farm marks it broken." })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          "Its punishments ",
+          /* @__PURE__ */ u2("span", { class: "muted", children: [
+            c3.puns.length,
+            " of ",
+            MAX_PUNS
+          ] })
+        ] }),
+        c3.puns.length ? /* @__PURE__ */ u2("ul", { class: "list", children: c3.puns.map((p3, i4) => /* @__PURE__ */ u2("li", { children: [
+          /* @__PURE__ */ u2("span", { class: "grow", children: [
+            punName(p3),
+            " ",
+            /* @__PURE__ */ u2("small", { class: "muted", children: [
+              "(",
+              makeWords(p3),
+              ")"
+            ] })
+          ] }),
+          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => put2({ puns: c3.puns.filter((_2, j3) => j3 !== i4), clauses: c3.clauses.map((k3) => ({ ...k3, pi: k3.pi.filter((x2) => x2 !== i4).map((x2) => x2 > i4 ? x2 - 1 : x2) })) }), children: "Drop" })
+        ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "None yet: make one below, then tick it on the clauses it's for." }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: "They're made on their Deed when they sign. A dose needs you on their Dispensary's list of who may dose them." })
+      ] }),
+      c3.puns.length < MAX_PUNS && /* @__PURE__ */ u2(MakeCard, { mn: -1, title: "\u{1F528} Make a punishment for it", onMake: (m3) => {
+        put2({ puns: [...c3.puns, m3] });
+        return "Added to this Deed.";
+      } }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: "Offer it" }),
+        room.length ? /* @__PURE__ */ u2("label", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: "To" }),
+          /* @__PURE__ */ u2("select", { value: String(to), onChange: (e3) => setTo(Number(val3(e3))), children: [
+            /* @__PURE__ */ u2("option", { value: "0", children: "(somebody in the room with the Deed)" }),
+            room.map((m3) => /* @__PURE__ */ u2("option", { value: String(m3), children: who(m3) }))
+          ] })
+        ] }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Nobody in the room runs the Deed just now." }),
+        /* @__PURE__ */ u2("button", { class: "btn", disabled: !to || !c3.clauses.length, onClick: () => {
+          const w3 = offer(c3.id, to);
+          setMsg(w3 || "Offered: they read it, and sign it or turn it down.");
+          draw();
+        }, children: "Offer it" }),
+        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+          dropDraft(c3.id);
+          back();
+        }, children: "Throw this draft away" }),
+        msg && /* @__PURE__ */ u2("div", { class: "say", children: msg })
+      ] })
+    ] });
+  }
+  function ClauseEdit(props) {
+    const { c: c3, k: k3, n: n2, put: put2 } = props, d3 = k3.k === "rule" ? defOf(k3.rule) : void 0;
+    return /* @__PURE__ */ u2("div", { class: "dose", children: [
+      /* @__PURE__ */ u2("p", { children: [
+        /* @__PURE__ */ u2("b", { children: [
+          n2 + 1,
+          ". ",
+          k3.k === "rule" ? d3 ? d3.name : k3.rule : "In your own words"
+        ] }),
+        " ",
+        /* @__PURE__ */ u2("button", { class: "btn", onClick: props.drop, children: "Take it out" })
+      ] }),
+      k3.k === "rule" && d3 && /* @__PURE__ */ u2("div", { children: [
+        /* @__PURE__ */ u2("small", { class: "muted", children: d3.about }),
+        d3.settings.map((s3) => /* @__PURE__ */ u2(Field, { s: s3, v: s3.id in k3.set ? k3.set[s3.id] : s3.def, off: false, on: (v3) => put2({ set: { ...k3.set, [s3.id]: v3 } }) }))
+      ] }),
+      k3.k === "text" && /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "The clause" }),
+        /* @__PURE__ */ u2("input", { value: k3.text, maxLength: 300, onInput: (e3) => put2({ text: val3(e3) }) })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Breakin' it brings" }),
+        /* @__PURE__ */ u2("div", { class: "row", children: c3.puns.length ? c3.puns.map((p3, i4) => /* @__PURE__ */ u2("label", { class: "tick", children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: k3.pi.includes(i4), onChange: (e3) => put2({ pi: ticked3(e3) ? [...k3.pi, i4] : k3.pi.filter((x2) => x2 !== i4) }) }),
+          " ",
+          punName(p3)
+        ] })) : /* @__PURE__ */ u2("small", { class: "muted", children: "(no punishments made yet: a break's only written in their Ledger)" }) })
+      ] }),
+      k3.pi.length > 0 && /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("label", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: "After this many breaks" }),
+          /* @__PURE__ */ u2("input", { type: "number", min: 1, max: 50, value: String(k3.n), onInput: (e3) => put2({ n: Number(val3(e3)) || 1 }) })
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: "In how many minutes" }),
+          /* @__PURE__ */ u2("input", { type: "number", min: 1, max: 1440, value: String(k3.win), onInput: (e3) => put2({ win: Number(val3(e3)) || 60 }) })
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: "Broken again while it's on" }),
+          /* @__PURE__ */ u2("select", { value: k3.again, onChange: (e3) => put2({ again: val3(e3) }), children: [
+            /* @__PURE__ */ u2("option", { value: "stack", children: "it's made longer" }),
+            /* @__PURE__ */ u2("option", { value: "restart", children: "it starts over" }),
+            /* @__PURE__ */ u2("option", { value: "ignore", children: "nothin' more" })
+          ] })
+        ] })
+      ] })
+    ] });
+  }
+
   // deed/src/ui/window.tsx
   var host = null;
   var mount = null;
@@ -6209,6 +7315,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         return /* @__PURE__ */ u2(RuleWhenScreen, { mn: Number(s3.arg) || 0 });
       case "punish":
         return /* @__PURE__ */ u2(PunishScreen, { mn: Number(s3.arg) || 0 });
+      case "deeds":
+        return /* @__PURE__ */ u2(DeedsScreen, { mn: Number(s3.arg) || 0 });
+      case "deed":
+        return /* @__PURE__ */ u2(DeedScreen, { id: String(s3.arg || "") });
       case "soon":
         return /* @__PURE__ */ u2(SoonScreen, { name: String(s3.arg || "") });
       case "theirs":
@@ -6299,6 +7409,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     punish: { id: "punish", title: "Punishments & curses" },
     punishments: { id: "punish", title: "Punishments & curses" },
     lines: { id: "punish", title: "Punishments & curses" },
+    deeds: { id: "deeds", title: "Deeds" },
+    deed: { id: "deeds", title: "Deeds" },
+    contracts: { id: "deeds", title: "Deeds" },
+    contract: { id: "deeds", title: "Deeds" },
     ties: { id: "ties", title: "Ties" },
     perms: { id: "ties", title: "Ties" },
     permissions: { id: "ties", title: "Ties" },
@@ -6313,7 +7427,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     try {
       W.CommandCombine([{
         Tag: "deed",
-        Description: "[keys | ledger | ties | rules | punish | settings | status | safeword]: open The Farmhand's Deed",
+        Description: "[keys | ledger | ties | rules | punish | deeds | settings | status | safeword]: open The Farmhand's Deed",
         Action: (args) => {
           const a3 = String(args || "").trim().toLowerCase();
           if (a3 === "safeword") {
@@ -6339,15 +7453,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       mod2.hookFunction("InformationSheetMenuButtons", 5, (args, next) => {
         const list2 = next(args);
         try {
-          const C3 = args[0], mn = C3 && C3.MemberNumber, mine = !!C3 && (typeof C3.IsPlayer === "function" && C3.IsPlayer() || mn === me());
-          if (Array.isArray(list2) && typeof W.InformationSheetMenuButton === "function" && isMember(mn) && (mine || runsDeed(mn))) {
-            const tip = mine ? "The Farmhand's Deed" : "The Farmhand's Deed (they run v" + deedVer(mn) + ")";
+          const C3 = args[0], mn = C3 && C3.MemberNumber, mine2 = !!C3 && (typeof C3.IsPlayer === "function" && C3.IsPlayer() || mn === me());
+          if (Array.isArray(list2) && typeof W.InformationSheetMenuButton === "function" && isMember(mn) && (mine2 || runsDeed(mn))) {
+            const tip = mine2 ? "The Farmhand's Deed" : "The Farmhand's Deed (they run v" + deedVer(mn) + ")";
             list2.push(W.InformationSheetMenuButton("farmhand-deed-button", () => {
               try {
                 if (typeof W.InformationSheetExit === "function") W.InformationSheetExit();
               } catch (e3) {
               }
-              openWindow(mine ? void 0 : { id: "theirs", title: "#" + mn, arg: mn });
+              openWindow(mine2 ? void 0 : { id: "theirs", title: "#" + mn, arg: mn });
             }, ICON, tip));
           }
         } catch (e3) {
@@ -7423,8 +8537,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
     }
     if (holds("social.voice") && inRoom()) {
-      const l3 = setting("social.voice", "lines") || [], mins4 = Number(setting("social.voice", "mins")) || 15;
-      if (l3.length && Date.now() >= voiceAt + mins4 * 6e4) {
+      const l3 = setting("social.voice", "lines") || [], mins5 = Number(setting("social.voice", "mins")) || 15;
+      if (l3.length && Date.now() >= voiceAt + mins5 * 6e4) {
         voiceAt = Date.now();
         voice(l3[Math.floor(Math.random() * l3.length)]);
       }
@@ -7957,7 +9071,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const n2 = loadsNow();
     return n2 < 0 || c3.l0 < 0 ? 0 : Math.max(0, n2 - c3.l0);
   };
-  var mins3 = (m3) => {
+  var mins4 = (m3) => {
     const h2 = Math.floor(m3 / 60), r3 = Math.round(m3 % 60);
     return h2 ? h2 + " h" + (r3 ? " " + r3 + " min" : "") : Math.round(m3) + " min";
   };
@@ -7992,7 +9106,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         const f4 = farmWord();
         if (!f4) return "The farm girl hasn't said yet: she'll take it next time you're with her.";
         if (!f4.milk) return "The farm says you don't make milk, so there's no quota to keep.";
-        return "At the farm: " + amountIn(f4.milk.got, unitOf()) + " of " + amountIn(f4.milk.q, unitOf()) + " in the pail today (her word, " + mins3((now() - f4.at) / 6e4) + " ago).";
+        return "At the farm: " + amountIn(f4.milk.got, unitOf()) + " of " + amountIn(f4.milk.q, unitOf()) + " in the pail today (her word, " + mins4((now() - f4.at) / 6e4) + " ago).";
       }
     }),
     Q2({
@@ -8041,7 +9155,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       about: "So long on your knees, a day.",
       from: "the Deed",
       settings: [{ id: "mins", kind: "number", label: "Minutes a day", def: 30, min: 1, max: 1440 }, ON_FOR(60)],
-      status: () => "Today: " + mins3(counts().kneel) + " of " + mins3(Number(setting("quota.kneel", "mins"))) + "."
+      status: () => "Today: " + mins4(counts().kneel) + " of " + mins4(Number(setting("quota.kneel", "mins"))) + "."
     }),
     Q2({
       id: "quota.gear",
@@ -8049,7 +9163,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       about: "So long bound, gagged, blindfolded or locked in chastity, a day.",
       from: "the Deed",
       settings: [{ id: "what", kind: "choice", label: "In what", def: "arms", options: GEAR_OPTS }, { id: "mins", kind: "number", label: "Minutes a day", def: 60, min: 1, max: 1440 }, ON_FOR(60)],
-      status: () => "Today: " + mins3(counts().gear[String(setting("quota.gear", "what"))] || 0) + " of " + mins3(Number(setting("quota.gear", "mins"))) + "."
+      status: () => "Today: " + mins4(counts().gear[String(setting("quota.gear", "what"))] || 0) + " of " + mins4(Number(setting("quota.gear", "mins"))) + "."
     }),
     Q2({
       id: "quota.farm",
@@ -8057,7 +9171,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       about: "So long in the farm girl's room, a day.",
       from: "the Deed",
       settings: [{ id: "mins", kind: "number", label: "Minutes a day", def: 60, min: 1, max: 1440 }, ON_FOR(30)],
-      status: () => "Today: " + mins3(counts().farm) + " of " + mins3(Number(setting("quota.farm", "mins"))) + "."
+      status: () => "Today: " + mins4(counts().farm) + " of " + mins4(Number(setting("quota.farm", "mins"))) + "."
     }),
     Q2({
       id: "quota.loads",
@@ -8080,11 +9194,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       case "quota.say":
         return [c3.say, n2("n"), x2];
       case "quota.kneel":
-        return [Math.floor(c3.kneel), n2("mins"), mins3];
+        return [Math.floor(c3.kneel), n2("mins"), mins4];
       case "quota.gear":
-        return [Math.floor(c3.gear[String(setting(id, "what"))] || 0), n2("mins"), mins3];
+        return [Math.floor(c3.gear[String(setting(id, "what"))] || 0), n2("mins"), mins4];
       case "quota.farm":
-        return [Math.floor(c3.farm), n2("mins"), mins3];
+        return [Math.floor(c3.farm), n2("mins"), mins4];
       case "quota.loads":
         return [loadsToday(c3), n2("n"), x2];
     }
@@ -8272,7 +9386,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     cleanRules();
     cleanPunish();
     cleanCurses();
-    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onQuotaMsg(m3) || onFarmMsg(m3));
+    initDeeds();
+    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onQuotaMsg(m3) || onDealMsg(m3) || onFarmMsg(m3));
     initSpeech(mod);
     initBeeps(mod);
     initSenses(mod);
@@ -8307,13 +9422,16 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           cleanRules();
           cleanPunish();
           cleanCurses();
+          cleanDeeds();
           _quota.reset();
+          _deeds.reset();
           takeOver();
         }
         tick();
         tickRules();
         hello(false);
         quotaTick();
+        dealTick();
       } catch (e3) {
         console.warn("[Deed] tick:", e3);
       }
@@ -8345,6 +9463,28 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
   });
   if (W.__FARMHAND_TEST__) W.__deed = {
+    breach,
+    newDraft,
+    putDraft,
+    dropDraft,
+    offer,
+    withdraw,
+    sign,
+    decline,
+    endIt,
+    endDeal,
+    askLetOut,
+    markBroken,
+    takeFreedom,
+    dealsMine,
+    dealsWrote,
+    dealOf,
+    live,
+    signCheck,
+    askDeeds,
+    theirDeeds,
+    dealTick,
+    _deeds,
     quotaTick,
     sendFarm,
     _quota,

@@ -93,7 +93,7 @@ function TheirBookAsk(props: { mn: number }) {
 // ── one setting's field ──
 const lines = (v: unknown): string => (Array.isArray(v) ? v.join("\n") : "");
 const pairLines = (v: unknown): string => (Array.isArray(v) ? v.map((p) => (Array.isArray(p) ? p[0] + " = " + p[1] : "")).join("\n") : "");
-function Field(props: { s: SetDef; v: unknown; on: (v: unknown) => void; off: boolean }) {
+export function Field(props: { s: SetDef; v: unknown; on: (v: unknown) => void; off: boolean }) {
   const { s, v, on, off } = props, val = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
   let f;
   switch (s.kind) {

@@ -52,6 +52,9 @@ const C=mn=>chars.find(c=>c.MemberNumber===mn);
   const st=W.__stateFor(700)||{};
   const moo=(st.herd||[]).find(x=>x.mn===500)||{};
   out('3 herd list with where and mine ->', moo.where==='barn', moo.mine===true);
+  // (Dec 25) each row carries their numbers: ribbons always, milk/cum as they make it, the milk quota when they've one
+  out('3 herd rows carry their stats and quota ->', !!moo.stats && typeof moo.stats.ribbons==='number', 'quota' in moo && 'drone' in moo,
+    moo.stats && (moo.stats.milk===null || typeof moo.stats.milkCap==='number'), !moo.quota || (typeof moo.quota.got==='number' && moo.quota.of>0));
   out('3 zones in state ->', !!(st.zones&&st.zones['barn-1']));
   out('3 shift info ->', !!st.shift && Array.isArray(st.shift.onDuty));
   const moost=(farmTo(500,'state',n).pop()||{}).state||{};

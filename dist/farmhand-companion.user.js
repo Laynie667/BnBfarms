@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.122.0
+// @version      0.122.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.122.0";
+  var VERSION = "0.122.1";
 
   // shared/species.js
   var WORDS = {
@@ -19386,6 +19386,19 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function shiftTab(ctx7) {
     return [duty(ctx7), shift(ctx7), h("div", null, ["record", "myherd", "keys"].map((c) => btn(c === "myherd" ? "My herd" : c[0].toUpperCase() + c.slice(1), () => ctx7.send(c)))), latest(ctx7)];
   }
+  function herdStats(x) {
+    const s = x.stats || {}, q2 = x.quota, d = x.drone, line3 = (t) => h("div", { class: "fhc-muted" }, t);
+    return h(
+      "div",
+      { style: { margin: "4px 0" } },
+      s.milk != null ? line3("\u{1F37C} Milk: " + ml(s.milk) + " of " + ml(s.milkCap || 0) + (s.grade ? " \xB7 grade " + s.grade : "")) : null,
+      s.cum != null ? line3("\u{1F4A6} Cum: " + ml(s.cum) + " of " + ml(s.cumCap || 0)) : null,
+      q2 ? line3("\u{1F4CB} Quota today: " + ml(q2.got) + " of " + ml(q2.of) + (q2.got >= q2.of ? " \u2713" : "") + " \xB7 streak " + q2.streak + (q2.marks ? " \xB7 naughty marks " + q2.marks : "")) : null,
+      d ? line3("\u{1F916} " + d.unit + (d.quota ? " \xB7 quota " + d.quota + (d.behind ? " (behind)" : "") : "")) : null,
+      s.belly ? line3("\u{1F930} Belly: " + s.belly) : null,
+      line3("\u{1F380} Ribbons: " + (s.ribbons || 0))
+    );
+  }
   function herd(ctx7) {
     const f = ctx7.ui.herdF || "all", list2 = (ctx7.s.herd || []).filter((x) => f === "all" || f === "mine" && x.mine || f === "milk" && x.milk !== null && x.milk >= 75 || f === "heat" && x.heat);
     const act = (c, x) => () => ctx7.send(c + " " + x.mn);
@@ -19395,7 +19408,16 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         id: "h" + x.mn,
         label: (x.mine ? "\u2605 " : "") + x.name,
         dot: x.milk !== null && x.milk >= 75,
-        sum: [x.role, x.where, x.milk !== null ? x.milk + "%" : null, x.heat ? "\u{1F525}" : null, x.preg ? "\u{1F37C}" : null, x.denied ? "capped" : null].filter(Boolean).join(" \xB7 "),
+        sum: [
+          x.role,
+          x.where,
+          x.milk !== null ? x.milk + "%" : null,
+          x.quota ? "\u{1F4CB} " + Math.min(100, Math.round(100 * x.quota.got / Math.max(1, x.quota.of))) + "%" : null,
+          x.drone && x.drone.quota ? "\u{1F916} " + x.drone.quota : null,
+          x.heat ? "\u{1F525}" : null,
+          x.preg ? "\u{1F37C}" : null,
+          x.denied ? "capped" : null
+        ].filter(Boolean).join(" \xB7 "),
         body: () => [
           x.milk !== null ? h("div", { class: "fhc-bar-track" }, h("div", { class: "fhc-bar-fill" + (x.milk >= 75 ? " fhc-fill-alert" : ""), style: { width: Math.min(100, x.milk) + "%" } })) : null,
           h(
@@ -19405,14 +19427,19 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             x.heat && chip("in heat", "alert"),
             x.preg && chip("carryin'", "good"),
             x.denied && chip("teats capped", "alert"),
-            x.milk !== null && chip(x.milk + "% full")
+            x.milk !== null && chip(x.milk + "% full"),
+            x.drone && x.drone.behind && chip("behind on quota", "alert")
           ),
+          herdStats(x),
           h(
             "div",
             null,
             btn("Record", act("record", x), true),
+            btn("Stats", act("stats", x)),
+            btn("Quota", act("quota", x)),
             btn("Milk", act("milk", x)),
             btn("Drain", act("drain", x)),
+            btn("\u{1F6BF} Wash", act("wash", x)),
             btn("Edge", act("edge", x)),
             btn("Summon to me", act("summon", x)),
             x.mine && (x.reins ? btn("\u{1F434} Let go", act("reins off", x)) : btn("\u{1F434} Reins", act("reins", x)))

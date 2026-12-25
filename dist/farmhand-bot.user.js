@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.138.0
+// @version      0.138.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9043,8 +9043,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.138.0";
-  var COMPANION_VERSION = "0.122.0";
+  var VERSION = "0.138.1";
+  var COMPANION_VERSION = "0.122.1";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -13162,6 +13162,23 @@ The drones never all make it to the case. %u stays as it is, achin'.
       out.herd = here.slice(0, 40).map((m) => {
         const r2 = rec(m), p = prodOf(m);
         const pl = r2.hypno ? ((((L2.mods || {}).conditioning || {}).people || {})[m] || {}).pull : null;
+        let st = null, q = null, dr = null;
+        try {
+          st = {
+            milk: makesMilk(m) ? Math.round(p.milk) : null,
+            milkCap: makesMilk(m) ? Math.round(milkCap(m)) : null,
+            grade: makesMilk(m) ? milkGrade(m) : null,
+            cum: makesSemen(m) ? Math.round(p.semen) : null,
+            cumCap: makesSemen(m) ? Math.round(semenCap(m)) : null,
+            ribbons: r2.ribbons || 0,
+            belly: bellyWord(m) || ""
+          };
+          const qn = quotaOf(m);
+          if (qn > 0) q = { got: Math.round(milkedOn(m, dayKey())), of: qn, streak: r2.quotaStreak || 0, marks: r2.naughtyMarks || 0 };
+          const d = dyDrone(m);
+          if (d) dr = { unit: droneLabel(d), kind: d.type || "", quota: quotaKind(d) ? quotaWords(d) : "", behind: quotaBehind(d) };
+        } catch (e) {
+        }
         return {
           mn: m,
           name: plainName(m),
@@ -13174,7 +13191,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
           denied: milkDenied(m),
           mine: herdLeaderOf(m) === mn,
           onDuty: r2.onDuty !== false,
-          reins: !!(r2.reins && r2.reins.by === mn && r2.reins.until > Date.now())
+          reins: !!(r2.reins && r2.reins.by === mn && r2.reins.until > Date.now()),
+          stats: st,
+          quota: q,
+          drone: dr
         };
       });
       const r = rec(mn), wk = weekKey(), week = r.shift && r.shift.week && r.shift.week.key === wk ? r.shift.week.ms : 0;

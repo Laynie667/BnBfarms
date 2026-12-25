@@ -4,7 +4,7 @@
    🏚 Barn · ⏱ Shift (your duty and pasture too) · 🗺 Zones · 📒 Log (whoever may read it). On call and the ECHS card
    went to ⚙ Settings › Staff tools (settingspages.js), the guides to ⚙ Settings › Guides.
 */
-import { h, card, title, muted, btn, chip, toggle, rows } from "../dom.js";
+import { h, card, title, muted, btn, chip, toggle, rows, ml } from "../dom.js";
 import { seasonsCard } from "./livestock.js";
 import { DURATIONS } from "../../../shared/bcplus.js";
 import { summonReady } from "../addons.js";
@@ -37,7 +37,18 @@ function duty(ctx) {
 function shiftTab(ctx) {
   return [duty(ctx), shift(ctx), h("div", null, ["record", "myherd", "keys"].map((c) => btn(c === "myherd" ? "My herd" : c[0].toUpperCase() + c.slice(1), () => ctx.send(c)))), latest(ctx)];
 }
-// 🐑 who's here: one line each (milk, heat, carryin'), opens to their buttons
+// their numbers in short (Dec 25, Laynie: "their stat readouts/quota's"): what ?stats and ?quota say, on the row
+function herdStats(x) {
+  const s = x.stats || {}, q = x.quota, d = x.drone, line = (t) => h("div", { class: "fhc-muted" }, t);
+  return h("div", { style: { margin: "4px 0" } },
+    s.milk != null ? line("🍼 Milk: " + ml(s.milk) + " of " + ml(s.milkCap || 0) + (s.grade ? " · grade " + s.grade : "")) : null,
+    s.cum != null ? line("💦 Cum: " + ml(s.cum) + " of " + ml(s.cumCap || 0)) : null,
+    q ? line("📋 Quota today: " + ml(q.got) + " of " + ml(q.of) + (q.got >= q.of ? " ✓" : "") + " · streak " + q.streak + (q.marks ? " · naughty marks " + q.marks : "")) : null,
+    d ? line("🤖 " + d.unit + (d.quota ? " · quota " + d.quota + (d.behind ? " (behind)" : "") : "")) : null,
+    s.belly ? line("🤰 Belly: " + s.belly) : null,
+    line("🎀 Ribbons: " + (s.ribbons || 0)));
+}
+// 🐑 who's here: one line each (milk, heat, carryin', their quota), opens to their numbers and buttons
 function herd(ctx) {
   const f = ctx.ui.herdF || "all", list = (ctx.s.herd || []).filter((x) =>
     f === "all" || (f === "mine" && x.mine) || (f === "milk" && x.milk !== null && x.milk >= 75) || (f === "heat" && x.heat));
@@ -47,13 +58,15 @@ function herd(ctx) {
       h("button", { type: "button", class: "fhc-pill" + (f === id ? " on" : ""), onclick: () => ctx.setUi({ herdF: id }) }, l))),
     list.length ? rows(ctx, "herd", list.map((x) => ({ id: "h" + x.mn,
       label: (x.mine ? "★ " : "") + x.name, dot: x.milk !== null && x.milk >= 75,
-      sum: [x.role, x.where, x.milk !== null ? x.milk + "%" : null, x.heat ? "🔥" : null, x.preg ? "🍼" : null, x.denied ? "capped" : null].filter(Boolean).join(" · "),
+      sum: [x.role, x.where, x.milk !== null ? x.milk + "%" : null, x.quota ? "📋 " + Math.min(100, Math.round(100 * x.quota.got / Math.max(1, x.quota.of))) + "%" : null,
+        x.drone && x.drone.quota ? "🤖 " + x.drone.quota : null, x.heat ? "🔥" : null, x.preg ? "🍼" : null, x.denied ? "capped" : null].filter(Boolean).join(" · "),
       body: () => [
         x.milk !== null ? h("div", { class: "fhc-bar-track" }, h("div", { class: "fhc-bar-fill" + (x.milk >= 75 ? " fhc-fill-alert" : ""), style: { width: Math.min(100, x.milk) + "%" } })) : null,
         h("div", { class: "fhc-chips" }, x.mine && chip("my herd", "acc"), x.heat && chip("in heat", "alert"), x.preg && chip("carryin'", "good"),
-          x.denied && chip("teats capped", "alert"), x.milk !== null && chip(x.milk + "% full")),
-        h("div", null, btn("Record", act("record", x), true), btn("Milk", act("milk", x)), btn("Drain", act("drain", x)),
-          btn("Edge", act("edge", x)), btn("Summon to me", act("summon", x)),
+          x.denied && chip("teats capped", "alert"), x.milk !== null && chip(x.milk + "% full"), x.drone && x.drone.behind && chip("behind on quota", "alert")),
+        herdStats(x),
+        h("div", null, btn("Record", act("record", x), true), btn("Stats", act("stats", x)), btn("Quota", act("quota", x)), btn("Milk", act("milk", x)), btn("Drain", act("drain", x)),
+          btn("🚿 Wash", act("wash", x)), btn("Edge", act("edge", x)), btn("Summon to me", act("summon", x)),
           x.mine && (x.reins ? btn("🐴 Let go", act("reins off", x)) : btn("🐴 Reins", act("reins", x))))] }))) : muted("Nobody matches right now."),
   ];
 }

@@ -173,9 +173,20 @@
       const r = rec(m), p = prodOf(m);
       // the farm's pull in them (Conditioning's part 2): staff see a T over anyone close to droppin' under on their own
       const pl = r.hypno ? ((((L.mods || {}).conditioning || {}).people || {})[m] || {}).pull : null;
+      // (Dec 25, Laynie: "their stat readouts/quota's on the staff panel") what ?stats and ?quota say, in short, on each row
+      let st = null, q = null, dr = null;
+      try {
+        st = { milk: makesMilk(m) ? Math.round(p.milk) : null, milkCap: makesMilk(m) ? Math.round(milkCap(m)) : null, grade: makesMilk(m) ? milkGrade(m) : null,
+               cum: makesSemen(m) ? Math.round(p.semen) : null, cumCap: makesSemen(m) ? Math.round(semenCap(m)) : null, ribbons: r.ribbons || 0, belly: bellyWord(m) || "" };
+        const qn = quotaOf(m);
+        if (qn > 0) q = { got: Math.round(milkedOn(m, dayKey())), of: qn, streak: r.quotaStreak || 0, marks: r.naughtyMarks || 0 };
+        const d = dyDrone(m);
+        if (d) dr = { unit: droneLabel(d), kind: d.type || "", quota: quotaKind(d) ? quotaWords(d) : "", behind: quotaBehind(d) };
+      } catch(e){ /* the rest of the row still shows */ }
       return { mn: m, name: plainName(m), role: (r.roles[0]||"").toLowerCase(), where: whereName(m) || "", pull: pl && pl.n >= 1 ? Math.round(pl.n) : null,
                milk: makesMilk(m) ? Math.round(100*p.milk/Math.max(1, milkCap(m))) : null, heat: inHeat(p) && !p.heat.quiet, preg: !!p.preg,
-               denied: milkDenied(m), mine: herdLeaderOf(m) === mn, onDuty: r.onDuty !== false, reins: !!(r.reins && r.reins.by === mn && r.reins.until > Date.now()) };
+               denied: milkDenied(m), mine: herdLeaderOf(m) === mn, onDuty: r.onDuty !== false, reins: !!(r.reins && r.reins.by === mn && r.reins.until > Date.now()),
+               stats: st, quota: q, drone: dr };
     });
     const r = rec(mn), wk = weekKey(), week = (r.shift && r.shift.week && r.shift.week.key === wk) ? r.shift.week.ms : 0;
     out.shift = { clocked: clockedIn(mn), weekH: Math.round(10*(week + (clockedIn(mn) ? Date.now() - r.shift.in : 0))/3600000)/10,

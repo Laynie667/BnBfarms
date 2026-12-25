@@ -63,9 +63,9 @@
       skip: (s) => { const role = String((s.byKey||{}).role||"").toLowerCase(); return !!role && !/stock|cow|animal|both|not sure|unsure|undecided|pet/.test(role) && /staff|farmhand|guest|luxury|visit|hand/.test(role); } },
     { key:"gender", text:"How should the farm see you?  female / male / futa / femboy / nonbinary", choices: () => GENDERS,
       check: t => { const g = genderWord(t); return GENDERS.includes(g) ? { value:g } : { err:"Just one of these, hon: female, male, futa, femboy or nonbinary." }; } },
-    { key:"stay",   text:"How long you plannin' on stayin' with us?  12 hours / 1 day / 1 week / 2 weeks / 1 month / permanent / not sure",
+    { key:"stay",   text:"How long you plannin' on stayin' with us?  4 hours / 12 hours / 1 day / 1 week / 2 weeks / 1 month / permanent / not sure",
       choices: () => BCPLUS.DURATIONS.map(d => d.label).concat(["not sure"]),
-      check: t => notSure(t) ? { value:"" } : (BCPLUS.durationFrom(t) ? { value: BCPLUS.durationFrom(t).key } : { err:"Pick one, sugar: 12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent, or not sure." }) },
+      check: t => notSure(t) ? { value:"" } : (BCPLUS.durationFrom(t) ? { value: BCPLUS.durationFrom(t).key } : { err:"Pick one, sugar: 4 hours, 12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent, or not sure." }) },
     { key:"depth",  text:"How far under do you wanna go, sugar?  fun / deep / no human left / not sure", choices: () => BCPLUS.DEPTHS.map(d => d.label).concat(["not sure"]),
       check: t => notSure(t) ? { value:"" } : (BCPLUS.depthFrom(t) ? { value: BCPLUS.depthFrom(t).key } : { err:"Pick one, hon: fun, deep, no human left, or not sure." }) },
     { key:"likes",  text:"What sounds good to you here? Milkin', breedin', the pens, trainin', restraint, bein' displayed.\n(This is the one we read closest, sugar, so take your time.)" },
@@ -217,6 +217,15 @@ Chat in the room all you like; I'll only count what you send me direct.`, state.
     });
     const r = rec(mn,true); r.name = plainName(mn);
     saveLedger(); audit(mn,"APPLY","");
+    // (Laynie, Dec 25: "for properly filled in applications to auto approve") a whole stock application: in by itself
+    const app = L.applications[L.applications.length - 1], auto = autoApproveWhy(mn, app);
+    if (auto === ""){
+      const alsoStaff = /both|staff|farmhand/i.test(String((app.byKey || {}).role || ""));
+      appSay(mn, "That's the lot, "+plainName(mn)+"! Thank you, sweetie. It's all there, every piece of it, so I'm lettin' you in right now. Mind the ruts! 🌾", s);
+      approveCommand(CFG.BOT_MEMBER, [String(mn), "livestock"], (txt) => notifyStaff("📋 "+plainName(mn)+" ("+mn+") filled in a whole application (name, species, depth), so I approved them as livestock myself. ?app "+mn+" reads it; ?unregister "+mn+" undoes it."+
+        (alsoStaff ? " They asked to be staff as well: that part's yours." : "")+"\n"+txt, true, true), true);
+      return;
+    }
     appSay(mn,
 `That's the lot, `+plainName(mn)+`! Thank you, sweetie.
 
@@ -226,6 +235,90 @@ Welcome to B&B Farm. Mind the ruts! 🌾`, s);
     notifyStaff("📋 Ooh, a new application from "+plainName(mn)+" ("+mn+")! Say ?queue to read it.", true, true);
   }
 
+  // ?approve <who> <roles…>: on the books, keys, what their application asked for (staff, or the farm by itself for a
+  // whole stock application: autoApprove below). auto: the farm approvin' (no staff check)
+  function approveCommand(sender, args, R, auto){
+    const t = resolveTarget(args[0]);
+    if (!t){ R("Approve who, sugar? Say ?approve, their name or member number, then one or more roles separated by spaces: "+
+              "livestock (or stock), guest, luxury (or luxuryguest), gloryhole — and, for proprietors only, farmhand, mandated (or mandatedfarmhand), herdmaster. "+
+              "For example: ?approve 123456 livestock  or  ?approve Bessie livestock luxury"); return; }
+    // any staff can approve stock and guests; hiring staff stays with the proprietors
+    if (!auto && !isStaff(sender)){ R("Sorry, sugar, approvals are just for staff."); return; }
+    const roles = parseRoles(args.slice(1));
+    if (!roles.length){ R("I need a role too, hon. Pick one or more, separated by spaces: livestock (or stock), guest, luxury (or luxuryguest), gloryhole — "+
+                           "and, for proprietors only, farmhand, mandated (or mandatedfarmhand), herdmaster. For example: ?approve "+t+" livestock"); return; }
+    if ((roles.includes(ROLE.FARMHAND)||roles.includes(ROLE.MANDATED)||roles.includes(ROLE.HERDMASTER))
+        && !isProprietor(sender)){
+      R("Sorry, sugar, hirin' staff (farmhand, mandated, herdmaster) is just for the proprietors. You can still approve livestock, guest, luxury or gloryhole."); return;
+    }
+    const fresh = !L.people[t];
+    const r = rec(t,true);
+    // back on the books after bein' taken off: what was theirs comes back from the archive first (10uo2-books-back.js)
+    let back = null; if (fresh){ try { back = booksBack(t); } catch(e){ warn("books back:", e); } }
+    r.name = plainName(t); r.registeredAt = Date.now();
+    for (const role of roles) if (!r.roles.includes(role)) r.roles.push(role);
+    const idx = L.applications.findIndex(a=>a.mn===t);
+    let wants = null;
+    if (idx>=0){
+      wants = applyApplication(t, L.applications[idx]);
+      keepApplication(t, L.applications[idx]);   // the whole thing stays on their record (it used to be thrown away)
+      L.applications.splice(idx,1);
+    }
+    // from now on, stock and guests have CFG.CONTRACT_GRACE_H hours to sign a farm contract (10t-contract-watch.js)
+    if (!isStaff(t) && !r.contractSigned && !hasSignedContract(t)) r.contractBy = Date.now() + CFG.CONTRACT_GRACE_H*3600000;
+    saveLedger(); audit(sender,"APPROVE",t+" "+roles.join("+"));
+    syncKeys(t, true);
+    if (CFG.FRIEND_ON_REGISTER) addFriend(t, true);
+    // the contract they asked for, ready for staff to look over and send (or sent by itself)
+    let ready = "", autoWords = "";
+    // (Laynie, Dec 25: "no time answers automatically get the lowest possible time": the shortest there is, four hours)
+    if (wants && !wants.stay) wants.stay = BCPLUS.DURATIONS[0].key;
+    if (wants && wants.depth && wants.stay && roles.includes(ROLE.LIVESTOCK)){
+      const d = BCPLUS.durationFrom(wants.stay), dp = BCPLUS.depthFrom(wants.depth);
+      contractsLedger();
+      // a whole application (their name, their kind, how long, how deep): it goes out by itself (10t-contract-watch.js autoContractTick)
+      const auto = CFG.AUTO_CONTRACT !== false && !!(wants.name && wants.species);
+      L.contracts.push({ key: Date.now().toString(36), mn: t, by: sender, tpl: dp.key, title: "B&B Farm · "+dp.label, depth: dp.key,
+                         durationMin: d.min, policy: dp.key === "fun" ? "either" : "author", rules: [], status: "prepared", at: Date.now(), auto });
+      saveLedger();
+      if (auto){ if (charFor(t)) (state.autoSeen = state.autoSeen || {})[t] = Date.now() - 60000; later(() => autoContractTick(), 2500); autoWords = dp.label+", "+d.label; }
+      ready = auto ? "\n\n📜 They asked for "+dp.label+", "+d.label+", and their application's whole, so I'm sendin' it "+(charFor(t) ? "now" : "the moment they're back on the farm")+". (?contract show "+dp.key+" "+t+" shows what's in it.)"
+                   : "\n\n📜 They asked for "+dp.label+", "+d.label+". It's ready when you are: ?contract show "+dp.key+" "+t+" to look it over, then ?contract offer "+dp.key+" "+t+" "+d.key+" to send it.";
+    }
+    R("✅ "+plainName(t)+" — "+roleString(t)+"\n🔑 "+keyString(t)+(r.species ? "\n🐾 "+r.species : "")+(r.gender ? " · "+r.gender : "")+ready+
+      (r.contractBy ? "\n⏳ They have "+CFG.CONTRACT_GRACE_H+" hours to sign a farm contract, or they come off the books." : "")+
+      (back ? "\n📦 Back on the books: their old ribbons ("+back.ribbons+"), feats, switches and farm numbers came back from the archive." : ""));
+    if (back) later(() => tell(t, "📦 Welcome back, sugar. The farm kept your books: your "+back.ribbons+" ribbons, your feats, your farm numbers and every switch you'd set are just how you left them."), 6000);
+    outfitsLedger();
+    if (L.outfitRules.onApprove && roles.includes(ROLE.LIVESTOCK) && outfitSlotFor(t) && !/^farm:/.test(outfitSlotFor(t)) && !rec(t).ownOutfit) later(() => offerOutfit(t, outfitSlotFor(t), "Welcome to the farm"), 4000);   // (the farm's own starter outfits go on with their first contract, once: 10b-contracts.js)
+    beep(t,
+`🌾 You're in, `+plainName(t)+`! Welcome to the family, sweetie. 💕
+
+Standing: `+roleString(t)+`
+Keys:     `+keyString(t)+`
+
+Your keys are live right now, so go on and try the doors! ?doors shows what opens what, and ?record shows your file.
+
+🔔 I've put myself on your friend list. Beep me from anywhere on the property, even hogtied in the far corner. Beep 'safe' and everything stops.
+`+(r.contractBy ? "\n\n📜 One more thing: you've got "+CFG.CONTRACT_GRACE_H+" hours to sign a farm contract. "+(autoWords ? "The one you asked for ("+autoWords+") is comin' to you"+(charFor(t) ? " now" : " the moment you're back on the farm")+": read it on your BC+ Contracts page (or in your Deed, if you run it), and sign only if you want it." : "Staff will offer you one on your BC+ Contracts page.")+" Without one, you come back off the books." : "")+`
+
+Welcome to B&B Farm, hon. 🌾`);
+  }
+  // a whole application for stock: "" lets the farm approve it by itself, or why not (then staff do, as ever)
+  function autoApproveWhy(mn, a){
+    if (CFG.AUTO_APPROVE === false) return "off";
+    if (!a || a.mn !== mn || !a.byKey) return "old";
+    const k = a.byKey, role = String(k.role || "").toLowerCase();
+    if (!String(k.name || "").trim()) return "name";
+    if (!k.species) return "species";
+    if (!k.depth) return "depth";
+    if (!/stock|cow|animal|both|pet|livestock/.test(role) || /not sure|unsure|undecided/.test(role)) return "role";
+    const r = rec(mn);
+    if (r && r.roles && r.roles.length) return "booked";
+    if (L.archive && L.archive[mn]) return "before";   // (on the books before and taken off: staff have a look first)
+    try { if ((W.Player.BlackList || []).includes(mn)) return "black"; } catch(e){}
+    return "";
+  }
   // what approvin' someone sets up from their answers
   function applyApplication(t, a){
     const r = rec(t, true);

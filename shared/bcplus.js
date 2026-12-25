@@ -24,7 +24,9 @@ export const NEVER = {
 };
 
 export const DURATIONS = [
-  // (no 1 hour any more: Laynie, Oct 22, "change the minimum contract length to 12 hours, even in the applications")
+  // (no 1 hour any more: Laynie, Oct 22, "change the minimum contract length to 12 hours, even in the applications";
+  // then Dec 25, "maybe a short option of 4 hours": four hours is the shortest now)
+  { key: "4h", label: "4 hours", min: 240, words: ["4h", "4 hours", "four hours", "4 hrs"] },
   { key: "12h", label: "12 hours", min: 720, words: ["12h", "12 hours", "half a day", "a night", "night", "overnight"] },
   { key: "1d", label: "1 day", min: 1_440, words: ["1d", "day", "1 day", "a day"] },
   { key: "1w", label: "1 week", min: 10_080, words: ["1w", "week", "1 week", "a week"] },

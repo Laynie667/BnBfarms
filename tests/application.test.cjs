@@ -8,10 +8,10 @@ store.bnb_ledger_v1=JSON.stringify({v:4,people:{
 },applications:[],archive:{},log:[],stuckLog:[]});
 global.GM_getValue=(k,d)=>k in store?store[k]:d; global.GM_setValue=(k,v)=>store[k]=v; global.GM_registerMenuCommand=()=>{};
 const doc={body:{appendChild(){}},createElement(){return {style:{},addEventListener(){}}},addEventListener(){},getElementById(){return null},visibilityState:'visible'};
-const chars=[260239,221397,700,900].map(m=>({MemberNumber:m,Name:'N'+m,MapData:{Pos:{X:1,Y:1},PrivateState:{}}}));
+const chars=[260239,221397,700,900,901].map(m=>({MemberNumber:m,Name:'N'+m,MapData:{Pos:{X:1,Y:1},PrivateState:{}}}));
 const W={document:doc,addEventListener(){},location:{reload(){}},alert(){},prompt(){},
   ServerSend:(ev,d)=>{ sent.push([ev,d]); if(ev==="AccountQuery"&&d.Query==="OnlineFriends"&&handlers.AccountQueryResult) setTimeout(()=>handlers.AccountQueryResult({Query:"OnlineFriends",Result:(W.__mutual||W.Player.FriendList).map(m=>({MemberNumber:m}))}),0); }, ServerSocket:{connected:true,on:(e,f)=>handlers[e]=f},
-  Player:{MemberNumber:260239,FriendList:[221397,700,900]},
+  Player:{MemberNumber:260239,FriendList:[221397,700,900,901]},
   ChatRoomData:{Name:'B&B Farm',Admin:[260239],MapData:{Type:'Always'}}, ChatRoomCharacter:chars,
   ChatRoomPlayerIsAdmin:()=>true, Commands:[]};
 global.unsafeWindow=W; global.window=W; global.Blob=class{}; global.URL={createObjectURL(){}};
@@ -25,6 +25,7 @@ const lastTo=mn=>{const w=sent.filter(s=>(s[0]==='AccountBeep'&&s[1].MemberNumbe
 const beepsTo=mn=>sent.filter(s=>s[0]==='AccountBeep'&&s[1].MemberNumber===mn).map(s=>s[1].Message);
 const toSince=(mn,n)=>sent.slice(n).filter(s=>(s[0]==='AccountBeep'&&s[1].MemberNumber===mn)).map(s=>s[1].Message).join(' | ');
 (async()=>{ await wait(3500);
+  W.__cfg.AUTO_APPROVE=false;   // (this one goes the staff way; the whole-application one is below)
   chars.find(c=>c.MemberNumber===900).Name='Daisy';
   await B(900,'apply'); await wait(2000);
   await B(900,'Daisy, ma\'am please'); await B(900,'livestock');
@@ -62,5 +63,18 @@ const toSince=(mn,n)=>sent.slice(n).filter(s=>(s[0]==='AccountBeep'&&s[1].Member
   out('8 they see their own application ->', /Application/.test(own) && /milkin/.test(own));
   await B(221397,'app Daisy'); const appD=beepsTo(221397).slice(-3).join('\n');
   out('8 ?app by name finds a kept application ->', /approved/.test(appD) && /milkin/.test(appD) && /no blood/.test(appD));
+  // (Dec 25, Laynie: "for properly filled in applications to auto approve") a whole stock application lets itself in,
+  // and its contract goes out; no length answered is the shortest there is, four hours
+  W.__cfg.AUTO_APPROVE=true; W.__cfg.USER_COOLDOWN_S=0;
+  chars.find(c=>c.MemberNumber===901).Name='Clover';
+  const Q=async(msg)=>{handlers.AccountBeep({MemberNumber:901,Message:msg});await wait(900);};
+  await Q('apply'); await wait(1500);
+  for (const a of ['Clover, please','livestock','cow','female','not sure','fun','milkin','nothin','no blood','ask first','loud noises','cuddles','thank you']) await Q(a);
+  await wait(4000);
+  const r901=L().people[901]||{}, c901=(L().contracts||[]).find(x=>x.mn===901);
+  out('9 a whole application: approved by itself, as livestock ->', (r901.roles||[]).includes('LIVESTOCK'), !(L().applications||[]).some(a=>a.mn===901), /lettin' you in right now/.test(beepsTo(901).join(' | ')));
+  out('9 staff are told, with how to undo it ->', /approved them as livestock myself/.test(beepsTo(700).join(' | ')+beepsTo(221397).join(' | ')), /unregister 901/.test(beepsTo(700).join(' | ')+beepsTo(221397).join(' | ')));
+  out('9 its contract goes out by itself, four hours (no length answered) ->', !!c901 && c901.durationMin===240 && c901.status==='offered');
+  out('9 the record keeps the application ->', !!(r901.application && r901.application.byKey.depth==='fun'));
   process.exit(0);
 })();

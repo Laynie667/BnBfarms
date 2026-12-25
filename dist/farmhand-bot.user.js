@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.130.0
+// @version      0.131.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -1759,7 +1759,9 @@
     "speech.gaggedOOC": "stops them speakin' out of character"
   };
   var DURATIONS = [
-    // (no 1 hour any more: Laynie, Oct 22, "change the minimum contract length to 12 hours, even in the applications")
+    // (no 1 hour any more: Laynie, Oct 22, "change the minimum contract length to 12 hours, even in the applications";
+    // then Dec 25, "maybe a short option of 4 hours": four hours is the shortest now)
+    { key: "4h", label: "4 hours", min: 240, words: ["4h", "4 hours", "four hours", "4 hrs"] },
     { key: "12h", label: "12 hours", min: 720, words: ["12h", "12 hours", "half a day", "a night", "night", "overnight"] },
     { key: "1d", label: "1 day", min: 1440, words: ["1d", "day", "1 day", "a day"] },
     { key: "1w", label: "1 week", min: 10080, words: ["1w", "week", "1 week", "a week"] },
@@ -2784,6 +2786,31 @@
     if (K.barefoot) for (const g of ["Shoes", "Socks", "Garters"]) by.delete(g);
     return [...by.values()];
   }
+
+  // shared/noises.js
+  var NOISES = {
+    cow: ["moo", "mooo", "mrrrm"],
+    bull: ["moo", "hrrmph"],
+    pony: ["neigh", "nicker", "whinny"],
+    horse: ["neigh", "whinny", "nicker"],
+    pup: ["arf", "woof", "awoo", "whine"],
+    dog: ["woof", "arf", "ruff", "whine"],
+    kitty: ["mew", "nya", "mrrp", "purr"],
+    cat: ["meow", "mrrp", "purr"],
+    bunny: ["squeak", "eep"],
+    rabbit: ["squeak", "eep"],
+    pig: ["oink", "snrk"],
+    goat: ["baa", "maa"],
+    sheep: ["baa", "baaa"],
+    fox: ["yip", "ack"],
+    wolf: ["awoo", "grr", "growl", "howl"],
+    deer: ["bleat", "mweh"],
+    goblin: ["heh", "nngh"],
+    rat: ["squeak", "eek", "chitter"],
+    dragon: ["rawr", "grr", "hsss", "rumble"],
+    kitt: ["mew", "nya", "mrrp", "purr"]
+  };
+  var ANIMALS2 = Object.keys(NOISES).filter((k) => k !== "kitt");
 
   // shared/farm-shots.js
   var FARM_SHOTS = `\u{1F489} SHOTS & TAGGED ITEMS \u{1F489}
@@ -8972,8 +8999,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.130.0";
-  var COMPANION_VERSION = "0.117.0";
+  var VERSION = "0.131.0";
+  var COMPANION_VERSION = "0.118.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -9947,6 +9974,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       // the suggestion box: how many a person can send a day, and how long each can be
       SUBMIT_PER_DAY: 5,
       // outfits, crafts, trap ideas and lines a person can send a day (10q2-submissions.js)
+      AUTO_APPROVE: true,
+      // a whole stock application (name, species, depth; "livestock" or "both") is approved as livestock by itself, then its contract sent (Laynie, Dec 25). Taken off the books before, or blacklisted: staff decide
       AUTO_CONTRACT: true,
       // approved as stock with a whole application (name, species, length, depth): the contract they asked for goes out by itself (Laynie, Dec 25)
       CONTRACT_GRACE_H: 48,
@@ -16373,7 +16402,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const tpl = contractTemplate(tplName);
       if (!tpl) return "There's no contract called '" + tplName + "', sugar. ?contract list shows them (fun, deep and nhl are always there).";
       const d = durationFrom(durText);
-      if (!d) return "How long, hon? Say 12h, 1d, 1w, 2w, 1m or perm (twelve hours is the shortest).";
+      if (!d) return "How long, hon? Say 4h, 12h, 1d, 1w, 2w, 1m or perm (four hours is the shortest).";
       if (!charFor(t)) return plainName(t) + " has to be here in the room for a contract offer, sugar. BC+ only takes 'em in person.";
       const c = buildContract(tpl, t, d.key, when);
       const asDeed = offerDeedContract(sender, tpl, tplName, t, d, c, when);
@@ -16624,9 +16653,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       return { clauses, hard, skip };
     }
-    function deedDealFrom(c, mn, mins) {
+    const KNEEL_CLAUSE = "Kneel when staff come in.";
+    function farmPunish(depth, mn, clauses) {
+      if (depth !== "deep" && depth !== "nhl") return [];
+      const animal = deedAnimal(mn), noise = ((NOISES[animal] || NOISES.cow)[0] || "moo").replace(/^./, (x) => x.toUpperCase());
+      const puns = [
+        depth === "deep" ? { kind: "lines", name: "Lines for the farm", text: "I'm a good " + animal + ".", count: 10, quiet: true, mins: 30 } : { kind: "item", name: "The farm's muzzle", group: "ItemMouth", from: "named", asset: "MuzzleGag", lock: "", off: true, mins: 30 },
+        { kind: "rule", name: "On your knees", rule: "body.kneel", mins: 15 }
+      ];
+      let g = clauses.find((k) => k.rule === "social.greet");
+      if (!g) {
+        g = { k: "rule", rule: "social.greet", set: { words: noise + "!" }, text: "", pi: [], n: 1, win: 60, again: "stack" };
+        clauses.push(g);
+      }
+      Object.assign(g, { pi: [0], n: 1, win: 60, again: "stack" });
+      clauses.push({ k: "text", rule: "", set: {}, text: KNEEL_CLAUSE, pi: [1], n: 1, win: 60, again: "stack" });
+      return puns;
+    }
+    function deedDealFrom(c, mn, mins, depth) {
       const t = deedClausesFrom(c.rules, mn);
-      if (t.skip.length || !t.clauses.length || t.clauses.length > 20) return null;
+      if (t.skip.length || !t.clauses.length) return null;
+      const puns = farmPunish(depth, mn, t.clauses);
+      if (t.clauses.length > 20) return null;
       return {
         id: newDealId(),
         title: String(c.title || "B&B Farm contract").slice(0, 60),
@@ -16634,7 +16682,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         writer: CFG.BOT_MEMBER,
         signer: mn,
         clauses: t.clauses,
-        puns: [],
+        puns,
         mins: Math.max(0, Math.min(43200, mins | 0)),
         end: c.policy === "either" ? "either" : "farm",
         hard: t.hard
@@ -16642,7 +16690,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function offerDeedContract(sender, tpl, tplName, t, d, c, when) {
       if (!deedContractsOn() || !deedRunsNow(t) || when && when.conditions) return null;
-      const deal = deedDealFrom(c, t, d.min);
+      const deal = deedDealFrom(c, t, d.min, tpl.base || "");
       if (!deal) return null;
       contractsLedger();
       if (L2.contracts.filter((x) => x.mn === t && x.status === "signed" && (!x.until || x.until > Date.now())).length >= LIMITS.MAX_ACTIVE)
@@ -16677,7 +16725,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return L2.contracts.find((x) => x.mn === mn && x.deed === id && (!statuses || statuses.includes(x.status))) || null;
     };
     function deedTellFarm(x, text) {
-      const to = privateHolder(x.mn) ? x.by && x.by !== x.mn ? [x.by] : [] : (CFG.PROPRIETORS || []).concat(x.by && x.by !== x.mn ? [x.by] : []);
+      const by = x.by && x.by !== x.mn && x.by !== CFG.BOT_MEMBER ? [x.by] : [];
+      const to = privateHolder(x.mn) ? by : (CFG.PROPRIETORS || []).concat(by);
       for (const p of [...new Set(to)]) tell(p, text);
     }
     function onDeedContractMsg(mn, m) {
@@ -16867,8 +16916,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function markDeedBroken(sender, t, n) {
       const x = L2.contracts && L2.contracts.find((y) => y.mn === t && y.deed && y.status === "signed");
       if (!x) return plainName(t) + " holds no farm Deed, sugar.";
+      if (!(n > 0) && x.deal) n = x.deal.clauses.findIndex((k2) => k2.k === "text") + 1;
       const k = x.deal && x.deal.clauses[n - 1];
-      if (!k || k.k !== "text") return "That Deed has no written clause " + n + ", sugar.";
+      if (!k || k.k !== "text") return n > 0 ? "That Deed has no written clause " + n + ", sugar." : "That Deed has no clause in the farm's own words, sugar (a fun one hasn't).";
       if (!deedRunsNow(t)) return plainName(t) + " needs to be here with their Deed for that.";
       enqueue(makeMsg("deedBroke", { id: x.deed, n: n - 1 }, t));
       audit(sender, "CONTRACT_BROKE", t + " " + x.title + " #" + n);
@@ -82056,9 +82106,9 @@ Say ?apply and pick 'luxury guest'.
       },
       {
         key: "stay",
-        text: "How long you plannin' on stayin' with us?  12 hours / 1 day / 1 week / 2 weeks / 1 month / permanent / not sure",
+        text: "How long you plannin' on stayin' with us?  4 hours / 12 hours / 1 day / 1 week / 2 weeks / 1 month / permanent / not sure",
         choices: () => DURATIONS.map((d) => d.label).concat(["not sure"]),
-        check: (t) => notSure(t) ? { value: "" } : durationFrom(t) ? { value: durationFrom(t).key } : { err: "Pick one, sugar: 12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent, or not sure." }
+        check: (t) => notSure(t) ? { value: "" } : durationFrom(t) ? { value: durationFrom(t).key } : { err: "Pick one, sugar: 4 hours, 12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent, or not sure." }
       },
       {
         key: "depth",
@@ -82238,6 +82288,13 @@ Chat in the room all you like; I'll only count what you send me direct.`,
       r.name = plainName(mn);
       saveLedger();
       audit(mn, "APPLY", "");
+      const app = L2.applications[L2.applications.length - 1], auto = autoApproveWhy(mn, app);
+      if (auto === "") {
+        const alsoStaff = /both|staff|farmhand/i.test(String((app.byKey || {}).role || ""));
+        appSay(mn, "That's the lot, " + plainName(mn) + "! Thank you, sweetie. It's all there, every piece of it, so I'm lettin' you in right now. Mind the ruts! \u{1F33E}", s);
+        approveCommand(CFG.BOT_MEMBER, [String(mn), "livestock"], (txt) => notifyStaff("\u{1F4CB} " + plainName(mn) + " (" + mn + ") filled in a whole application (name, species, depth), so I approved them as livestock myself. ?app " + mn + " reads it; ?unregister " + mn + " undoes it." + (alsoStaff ? " They asked to be staff as well: that part's yours." : "") + "\n" + txt, true, true), true);
+        return;
+      }
       appSay(
         mn,
         `That's the lot, ` + plainName(mn) + `! Thank you, sweetie.
@@ -82248,6 +82305,114 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
         s
       );
       notifyStaff("\u{1F4CB} Ooh, a new application from " + plainName(mn) + " (" + mn + ")! Say ?queue to read it.", true, true);
+    }
+    function approveCommand(sender, args, R, auto) {
+      const t = resolveTarget(args[0]);
+      if (!t) {
+        R("Approve who, sugar? Say ?approve, their name or member number, then one or more roles separated by spaces: livestock (or stock), guest, luxury (or luxuryguest), gloryhole \u2014 and, for proprietors only, farmhand, mandated (or mandatedfarmhand), herdmaster. For example: ?approve 123456 livestock  or  ?approve Bessie livestock luxury");
+        return;
+      }
+      if (!auto && !isStaff(sender)) {
+        R("Sorry, sugar, approvals are just for staff.");
+        return;
+      }
+      const roles = parseRoles(args.slice(1));
+      if (!roles.length) {
+        R("I need a role too, hon. Pick one or more, separated by spaces: livestock (or stock), guest, luxury (or luxuryguest), gloryhole \u2014 and, for proprietors only, farmhand, mandated (or mandatedfarmhand), herdmaster. For example: ?approve " + t + " livestock");
+        return;
+      }
+      if ((roles.includes(ROLE.FARMHAND) || roles.includes(ROLE.MANDATED) || roles.includes(ROLE.HERDMASTER)) && !isProprietor(sender)) {
+        R("Sorry, sugar, hirin' staff (farmhand, mandated, herdmaster) is just for the proprietors. You can still approve livestock, guest, luxury or gloryhole.");
+        return;
+      }
+      const fresh = !L2.people[t];
+      const r = rec(t, true);
+      let back = null;
+      if (fresh) {
+        try {
+          back = booksBack(t);
+        } catch (e) {
+          warn("books back:", e);
+        }
+      }
+      r.name = plainName(t);
+      r.registeredAt = Date.now();
+      for (const role of roles) if (!r.roles.includes(role)) r.roles.push(role);
+      const idx = L2.applications.findIndex((a) => a.mn === t);
+      let wants = null;
+      if (idx >= 0) {
+        wants = applyApplication(t, L2.applications[idx]);
+        keepApplication(t, L2.applications[idx]);
+        L2.applications.splice(idx, 1);
+      }
+      if (!isStaff(t) && !r.contractSigned && !hasSignedContract(t)) r.contractBy = Date.now() + CFG.CONTRACT_GRACE_H * 36e5;
+      saveLedger();
+      audit(sender, "APPROVE", t + " " + roles.join("+"));
+      syncKeys(t, true);
+      if (CFG.FRIEND_ON_REGISTER) addFriend(t, true);
+      let ready = "", autoWords = "";
+      if (wants && !wants.stay) wants.stay = DURATIONS[0].key;
+      if (wants && wants.depth && wants.stay && roles.includes(ROLE.LIVESTOCK)) {
+        const d = durationFrom(wants.stay), dp = depthFrom(wants.depth);
+        contractsLedger();
+        const auto2 = CFG.AUTO_CONTRACT !== false && !!(wants.name && wants.species);
+        L2.contracts.push({
+          key: Date.now().toString(36),
+          mn: t,
+          by: sender,
+          tpl: dp.key,
+          title: "B&B Farm \xB7 " + dp.label,
+          depth: dp.key,
+          durationMin: d.min,
+          policy: dp.key === "fun" ? "either" : "author",
+          rules: [],
+          status: "prepared",
+          at: Date.now(),
+          auto: auto2
+        });
+        saveLedger();
+        if (auto2) {
+          if (charFor(t)) (state.autoSeen = state.autoSeen || {})[t] = Date.now() - 6e4;
+          later(() => autoContractTick(), 2500);
+          autoWords = dp.label + ", " + d.label;
+        }
+        ready = auto2 ? "\n\n\u{1F4DC} They asked for " + dp.label + ", " + d.label + ", and their application's whole, so I'm sendin' it " + (charFor(t) ? "now" : "the moment they're back on the farm") + ". (?contract show " + dp.key + " " + t + " shows what's in it.)" : "\n\n\u{1F4DC} They asked for " + dp.label + ", " + d.label + ". It's ready when you are: ?contract show " + dp.key + " " + t + " to look it over, then ?contract offer " + dp.key + " " + t + " " + d.key + " to send it.";
+      }
+      R("\u2705 " + plainName(t) + " \u2014 " + roleString(t) + "\n\u{1F511} " + keyString(t) + (r.species ? "\n\u{1F43E} " + r.species : "") + (r.gender ? " \xB7 " + r.gender : "") + ready + (r.contractBy ? "\n\u23F3 They have " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract, or they come off the books." : "") + (back ? "\n\u{1F4E6} Back on the books: their old ribbons (" + back.ribbons + "), feats, switches and farm numbers came back from the archive." : ""));
+      if (back) later(() => tell(t, "\u{1F4E6} Welcome back, sugar. The farm kept your books: your " + back.ribbons + " ribbons, your feats, your farm numbers and every switch you'd set are just how you left them."), 6e3);
+      outfitsLedger();
+      if (L2.outfitRules.onApprove && roles.includes(ROLE.LIVESTOCK) && outfitSlotFor(t) && !/^farm:/.test(outfitSlotFor(t)) && !rec(t).ownOutfit) later(() => offerOutfit(t, outfitSlotFor(t), "Welcome to the farm"), 4e3);
+      beep(
+        t,
+        `\u{1F33E} You're in, ` + plainName(t) + `! Welcome to the family, sweetie. \u{1F495}
+
+Standing: ` + roleString(t) + `
+Keys:     ` + keyString(t) + `
+
+Your keys are live right now, so go on and try the doors! ?doors shows what opens what, and ?record shows your file.
+
+\u{1F514} I've put myself on your friend list. Beep me from anywhere on the property, even hogtied in the far corner. Beep 'safe' and everything stops.
+` + (r.contractBy ? "\n\n\u{1F4DC} One more thing: you've got " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract. " + (autoWords ? "The one you asked for (" + autoWords + ") is comin' to you" + (charFor(t) ? " now" : " the moment you're back on the farm") + ": read it on your BC+ Contracts page (or in your Deed, if you run it), and sign only if you want it." : "Staff will offer you one on your BC+ Contracts page.") + " Without one, you come back off the books." : "") + `
+
+Welcome to B&B Farm, hon. \u{1F33E}`
+      );
+    }
+    function autoApproveWhy(mn, a) {
+      if (CFG.AUTO_APPROVE === false) return "off";
+      if (!a || a.mn !== mn || !a.byKey) return "old";
+      const k = a.byKey, role = String(k.role || "").toLowerCase();
+      if (!String(k.name || "").trim()) return "name";
+      if (!k.species) return "species";
+      if (!k.depth) return "depth";
+      if (!/stock|cow|animal|both|pet|livestock/.test(role) || /not sure|unsure|undecided/.test(role)) return "role";
+      const r = rec(mn);
+      if (r && r.roles && r.roles.length) return "booked";
+      if (L2.archive && L2.archive[mn]) return "before";
+      try {
+        if ((W.Player.BlackList || []).includes(mn)) return "black";
+      } catch (e) {
+      }
+      return "";
     }
     function applyApplication(t, a) {
       const r = rec(t, true);
@@ -82948,7 +83113,7 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
               }
               const t = resolveTarget(args[2]);
               if (!name || !t || !args[3]) {
-                R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 12h, 1d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech");
+                R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 4h, 12h, 1d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech");
                 break;
               }
               const wi = args.findIndex((a) => /^when$/i.test(a));
@@ -82981,12 +83146,12 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
                 break;
               }
               const t = resolveTarget(args[1]), n = parseInt(args[2], 10);
-              if (!t || !(n > 0)) {
-                R("Here's how, sugar: ?contract broke <who> <clause number>. Only a clause in the farm's own words can be marked: the rules notice their own breaks.");
+              if (!t) {
+                R(`Here's how, sugar: ?contract broke <who> [clause number]. Without a number it's their "Kneel when staff come in". Only a clause in the farm's own words can be marked: the rules notice their own breaks.`);
                 break;
               }
-              const err = markDeedBroken(sender, t, n);
-              R(err || "\u{1F4DC} Marked: clause " + n + " of " + plainName(t) + "'s farm Deed, broken. Its punishment comes if that's enough breaks.");
+              const err = markDeedBroken(sender, t, n > 0 ? n : 0);
+              R(err || "\u{1F4DC} Marked broken on " + plainName(t) + "'s farm Deed. Its punishment comes now.");
               break;
             }
             case "check": {
@@ -84539,98 +84704,9 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
           break;
         }
         case "approve":
-        case "register": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
-            R("Approve who, sugar? Say ?approve, their name or member number, then one or more roles separated by spaces: livestock (or stock), guest, luxury (or luxuryguest), gloryhole \u2014 and, for proprietors only, farmhand, mandated (or mandatedfarmhand), herdmaster. For example: ?approve 123456 livestock  or  ?approve Bessie livestock luxury");
-            break;
-          }
-          if (!isStaff(sender)) {
-            R("Sorry, sugar, approvals are just for staff.");
-            break;
-          }
-          const roles = parseRoles(args.slice(1));
-          if (!roles.length) {
-            R("I need a role too, hon. Pick one or more, separated by spaces: livestock (or stock), guest, luxury (or luxuryguest), gloryhole \u2014 and, for proprietors only, farmhand, mandated (or mandatedfarmhand), herdmaster. For example: ?approve " + t + " livestock");
-            break;
-          }
-          if ((roles.includes(ROLE.FARMHAND) || roles.includes(ROLE.MANDATED) || roles.includes(ROLE.HERDMASTER)) && !isProprietor(sender)) {
-            R("Sorry, sugar, hirin' staff (farmhand, mandated, herdmaster) is just for the proprietors. You can still approve livestock, guest, luxury or gloryhole.");
-            break;
-          }
-          const fresh = !L2.people[t];
-          const r = rec(t, true);
-          let back = null;
-          if (fresh) {
-            try {
-              back = booksBack(t);
-            } catch (e) {
-              warn("books back:", e);
-            }
-          }
-          r.name = plainName(t);
-          r.registeredAt = Date.now();
-          for (const role of roles) if (!r.roles.includes(role)) r.roles.push(role);
-          const idx = L2.applications.findIndex((a) => a.mn === t);
-          let wants = null;
-          if (idx >= 0) {
-            wants = applyApplication(t, L2.applications[idx]);
-            keepApplication(t, L2.applications[idx]);
-            L2.applications.splice(idx, 1);
-          }
-          if (!isStaff(t) && !r.contractSigned && !hasSignedContract(t)) r.contractBy = Date.now() + CFG.CONTRACT_GRACE_H * 36e5;
-          saveLedger();
-          audit(sender, "APPROVE", t + " " + roles.join("+"));
-          syncKeys(t, true);
-          if (CFG.FRIEND_ON_REGISTER) addFriend(t, true);
-          let ready = "", autoWords = "";
-          if (wants && !wants.stay) wants.stay = DURATIONS[0].key;
-          if (wants && wants.depth && wants.stay && roles.includes(ROLE.LIVESTOCK)) {
-            const d = durationFrom(wants.stay), dp = depthFrom(wants.depth);
-            contractsLedger();
-            const auto = CFG.AUTO_CONTRACT !== false && !!(wants.name && wants.species);
-            L2.contracts.push({
-              key: Date.now().toString(36),
-              mn: t,
-              by: sender,
-              tpl: dp.key,
-              title: "B&B Farm \xB7 " + dp.label,
-              depth: dp.key,
-              durationMin: d.min,
-              policy: dp.key === "fun" ? "either" : "author",
-              rules: [],
-              status: "prepared",
-              at: Date.now(),
-              auto
-            });
-            saveLedger();
-            if (auto) {
-              if (charFor(t)) (state.autoSeen = state.autoSeen || {})[t] = Date.now() - 6e4;
-              later(() => autoContractTick(), 2500);
-              autoWords = dp.label + ", " + d.label;
-            }
-            ready = auto ? "\n\n\u{1F4DC} They asked for " + dp.label + ", " + d.label + ", and their application's whole, so I'm sendin' it " + (charFor(t) ? "now" : "the moment they're back on the farm") + ". (?contract show " + dp.key + " " + t + " shows what's in it.)" : "\n\n\u{1F4DC} They asked for " + dp.label + ", " + d.label + ". It's ready when you are: ?contract show " + dp.key + " " + t + " to look it over, then ?contract offer " + dp.key + " " + t + " " + d.key + " to send it.";
-          }
-          R("\u2705 " + plainName(t) + " \u2014 " + roleString(t) + "\n\u{1F511} " + keyString(t) + (r.species ? "\n\u{1F43E} " + r.species : "") + (r.gender ? " \xB7 " + r.gender : "") + ready + (r.contractBy ? "\n\u23F3 They have " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract, or they come off the books." : "") + (back ? "\n\u{1F4E6} Back on the books: their old ribbons (" + back.ribbons + "), feats, switches and farm numbers came back from the archive." : ""));
-          if (back) later(() => tell(t, "\u{1F4E6} Welcome back, sugar. The farm kept your books: your " + back.ribbons + " ribbons, your feats, your farm numbers and every switch you'd set are just how you left them."), 6e3);
-          outfitsLedger();
-          if (L2.outfitRules.onApprove && roles.includes(ROLE.LIVESTOCK) && outfitSlotFor(t) && !/^farm:/.test(outfitSlotFor(t)) && !rec(t).ownOutfit) later(() => offerOutfit(t, outfitSlotFor(t), "Welcome to the farm"), 4e3);
-          beep(
-            t,
-            `\u{1F33E} You're in, ` + plainName(t) + `! Welcome to the family, sweetie. \u{1F495}
-
-Standing: ` + roleString(t) + `
-Keys:     ` + keyString(t) + `
-
-Your keys are live right now, so go on and try the doors! ?doors shows what opens what, and ?record shows your file.
-
-\u{1F514} I've put myself on your friend list. Beep me from anywhere on the property, even hogtied in the far corner. Beep 'safe' and everything stops.
-` + (r.contractBy ? "\n\n\u{1F4DC} One more thing: you've got " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract. " + (autoWords ? "The one you asked for (" + autoWords + ") is comin' to you" + (charFor(t) ? " now" : " the moment you're back on the farm") + ": read it on your BC+ Contracts page (or in your Deed, if you run it), and sign only if you want it." : "Staff will offer you one on your BC+ Contracts page.") + " Without one, you come back off the books." : "") + `
-
-Welcome to B&B Farm, hon. \u{1F33E}`
-          );
+        case "register":
+          approveCommand(sender, args, R);
           break;
-        }
         case "deny": {
           const t = resolveTarget(args[0]);
           if (!t) {
@@ -84987,7 +85063,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           } else if (key === "stay") {
             const d = !clear && durationFrom(val);
             if (!clear && !d) {
-              R("Pick one, sugar: 12 hours, 1 day, 1 week, 2 weeks, 1 month or permanent (or clear).");
+              R("Pick one, sugar: 4 hours, 12 hours, 1 day, 1 week, 2 weeks, 1 month or permanent (or clear).");
               break;
             }
             r.stayType = d ? d.key : "";

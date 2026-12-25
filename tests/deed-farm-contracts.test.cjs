@@ -62,6 +62,8 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   const R=id=>c.clauses.find(k=>k.rule===id);
   ok(R('speech.animal')&&R('speech.animal').set.animal==='cow'&&R('speech.animal').set.share===75 && R('senses.animal').set.how==='2' && R('body.orgasm').set.mode==='edge' && R('social.leash').set.rank==='white', "its rules, turned into the Deed's: moo three words in four, hear like a cow, edged, the whitelist leashes");
   ok(R('rooms.summon')&&R('rooms.summon').set.words==='summon'&&R('rooms.summon').set.members[0]===260239 && R('settings.relog')&&R('settings.rejoin')&&R('settings.picking')&&R('items.free')&&R('social.nickname')&&R('social.greet'), "the farm's own: summoned home by me, gear kept and back to the room on relog, no pickin' or freein' yourself, a nickname and a greetin'");
+  const G=c.clauses.find(k=>k.rule==='social.greet'), KN=c.clauses.find(k=>k.k==='text');
+  ok(c.puns.length===2 && c.puns[0].kind==='lines' && c.puns[0].text==="I'm a good cow." && c.puns[0].count===10 && c.puns[1].rule==='body.kneel' && c.puns[1].mins===15 && G.pi[0]===0 && KN && KN.text==='Kneel when staff come in.' && KN.pi[0]===1, "deep's punishments: a missed greetin' is ten lines, and kneelin' when staff come in (marked by staff) is fifteen minutes on her knees");
   const x=L().contracts.find(y=>y.mn===500&&y.deed===c.id);
   ok(x && x.status==='offered' && x.rules.includes('other.summon') && /as a Deed/.test(all(n)) && /in their Deed/.test(all(n)), "on my books as a Deed (the roam fence still sees its summon), and Moo's told where to read it");
   // an older Deed, or none: BC+
@@ -91,6 +93,10 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   n=sent.length; W.__deedContractTick(); await wait(200);
   ok(!toWho(n,/without their Deed/).length, "once in six hours");
   await hid(500,'deedHello',{ver:'0.14.0'});
+  // staff mark the kneel broken
+  n=sent.length; await say(610,'?contract broke Moo',1000);
+  const br=msgsTo(500,'deedBroke',n).pop();
+  ok(br && br.id===c.id && c.clauses[br.n].text==='Kneel when staff come in.', "a herdmaster marks her kneel broken: her Deed's told which clause");
   // released by staff
   n=sent.length; await say(610,'?contract release Moo',1200);
   ok(msgsTo(500,'deedEnd',n).pop().id===c.id && x.status==='releasing' && /Their Deed is puttin'/.test(all(n)), "a herdmaster releases her: her Deed's told to let go");
@@ -107,6 +113,15 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   const c3=msgsTo(500,'deedOffer',n).pop().c; await hid(500,'deedAnswer',{id:c3.id,ok:true},800);
   n=sent.length; await hid(500,'deedGone',{id:c3.id},1200);
   ok(toWho(n,/wiped, seal and all/).includes(232922) && L().contracts.find(y=>y.deed===c3.id).how==='gone', "wiped seal and all: it's gone, and walkin' away shows");
+  // no human left: the muzzle, and a greetin' in her own animal's voice; fun: none
+  n=sent.length; await say(610,'?contract offer nhl Moo 4h',1500);
+  const cn=msgsTo(500,'deedOffer',n).pop().c;
+  ok(cn.mins===240 && cn.hard && cn.puns[0].kind==='item' && cn.puns[0].asset==='MuzzleGag' && cn.puns[0].mins===30 && cn.clauses.find(k=>k.rule==='social.greet').set.words==='Moo!', "no human left, four hours: hardcore, the farm's muzzle for a missed greetin', and the greetin' is a moo");
+  await hid(500,'deedAnswer',{id:cn.id,ok:false},600);
+  n=sent.length; await say(610,'?contract offer fun Moo 4h',1500);
+  const cf=msgsTo(500,'deedOffer',n).pop().c;
+  ok(!cf.puns.length && !cf.clauses.some(k=>k.k==='text'), "fun stays light: no punishments");
+  await hid(500,'deedAnswer',{id:cf.id,ok:false},600);
   // pleas
   n=sent.length; await hid(500,'deedPlea',{id:'',hard:true,title:'',why:'my keyholder vanished a month ago'},1200);
   const pl=sent.slice(n).filter(([e,d])=>d&&/PLEA/.test(String(d.Message||d.Content||'')));
@@ -144,11 +159,11 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   ok(ao && ao.c.mins===1440 && L().contracts.find(y=>y.key==='auto1').status==='offered' && toWho(n,/Sent Moo the contract their application asked for/).includes(610), "twenty seconds back: the contract she asked for goes out by itself (as a Deed, hers bein' here), and the one who approved her hears");
   W.__autoSeen()[501]=Date.now()-25000; n=sent.length; W.__autoContractTick(); await wait(300);
   ok(L().contracts.find(y=>y.key==='auto2').status==='prepared', "an application missin' a piece: it waits for staff, as before");
-  // no length answered: the shortest, 12 hours (Laynie, Dec 25), and it still goes out by itself
+  // no length answered: the shortest there is (four hours since Dec 25), and it still goes out by itself
   L().applications.push({id:'app503',mn:503,name:'Clover',at:Date.now(),answers:[],byKey:{name:'Clover, please',species:'cow',gender:'female',stay:'',depth:'fun',limits:'',triggers:'',aftercare:''}});
   n=sent.length; await say(221397,'?approve Clover livestock',4000);
   const cl=L().contracts.find(y=>y.mn===503);
-  ok(cl && cl.durationMin===720 && cl.status==='offered' && /12 hours/.test(all(n)), "no length on her application: 12 hours, sent by itself");
+  ok(cl && cl.durationMin===240 && cl.status==='offered' && /4 hours/.test(all(n)), "no length on her application: the shortest, four hours, sent by itself");
   ok(!warns.some(w=>/deed contracts|auto contract/.test(w)), "no errors");
   out(fails?"FAIL ("+fails+")":"ALL OK"); process.exit(fails?1:0);
 })().catch(e=>{ out("ERROR",e&&e.stack||e); process.exit(1); });

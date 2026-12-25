@@ -112,7 +112,7 @@
     const tpl = contractTemplate(tplName);
     if (!tpl) return "There's no contract called '"+tplName+"', sugar. ?contract list shows them (fun, deep and nhl are always there).";
     const d = BCPLUS.durationFrom(durText);
-    if (!d) return "How long, hon? Say 12h, 1d, 1w, 2w, 1m or perm (twelve hours is the shortest).";
+    if (!d) return "How long, hon? Say 4h, 12h, 1d, 1w, 2w, 1m or perm (four hours is the shortest).";
     if (!charFor(t)) return plainName(t)+" has to be here in the room for a contract offer, sugar. BC+ only takes 'em in person.";
     const c = buildContract(tpl, t, d.key, when);
     // (Dec 25) somebody here with The Farmhand's Deed gets it as a Deed, once that's switched on (10b2-deed-contracts.js)

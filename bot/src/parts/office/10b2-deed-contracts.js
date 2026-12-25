@@ -70,18 +70,38 @@
     }
     return { clauses, hard, skip };
   }
+  // the farm's punishments, by depth (Laynie, Dec 25: "those punishment levels work"). Fun: none, it stays light. Deep:
+  // a missed greetin' is ten lines, and "Kneel when staff come in" (marked broken by staff, ?contract broke) is fifteen
+  // minutes on their knees. No human left: a missed greetin' is the farm's muzzle for half an hour, and the same kneel.
+  // (No human left had no greetin' under BC+: its Deed greets the room in their own animal's voice.)
+  const KNEEL_CLAUSE = "Kneel when staff come in.";
+  function farmPunish(depth, mn, clauses){
+    if (depth !== "deep" && depth !== "nhl") return [];
+    const animal = deedAnimal(mn), noise = ((NOISES[animal] || NOISES.cow)[0] || "moo").replace(/^./, (x) => x.toUpperCase());
+    const puns = [depth === "deep"
+      ? { kind: "lines", name: "Lines for the farm", text: "I'm a good "+animal+".", count: 10, quiet: true, mins: 30 }
+      : { kind: "item", name: "The farm's muzzle", group: "ItemMouth", from: "named", asset: "MuzzleGag", lock: "", off: true, mins: 30 },
+      { kind: "rule", name: "On your knees", rule: "body.kneel", mins: 15 }];
+    let g = clauses.find((k) => k.rule === "social.greet");
+    if (!g){ g = { k: "rule", rule: "social.greet", set: { words: noise+"!" }, text: "", pi: [], n: 1, win: 60, again: "stack" }; clauses.push(g); }
+    Object.assign(g, { pi: [0], n: 1, win: 60, again: "stack" });
+    clauses.push({ k: "text", rule: "", set: {}, text: KNEEL_CLAUSE, pi: [1], n: 1, win: 60, again: "stack" });
+    return puns;
+  }
   // the farm's contract, as a Deed (null: it can't be one)
-  function deedDealFrom(c, mn, mins){
+  function deedDealFrom(c, mn, mins, depth){
     const t = deedClausesFrom(c.rules, mn);
-    if (t.skip.length || !t.clauses.length || t.clauses.length > 20) return null;
+    if (t.skip.length || !t.clauses.length) return null;
+    const puns = farmPunish(depth, mn, t.clauses);
+    if (t.clauses.length > 20) return null;
     return { id: newDealId(), title: String(c.title || "B&B Farm contract").slice(0, 60), note: String(c.terms || "").slice(0, 1000),
-             writer: CFG.BOT_MEMBER, signer: mn, clauses: t.clauses, puns: [], mins: Math.max(0, Math.min(43200, mins | 0)),
+             writer: CFG.BOT_MEMBER, signer: mn, clauses: t.clauses, puns, mins: Math.max(0, Math.min(43200, mins | 0)),
              end: c.policy === "either" ? "either" : "farm", hard: t.hard };
   }
   // offerContract's Deed road: "" sent, a reason it can't go, or null for BC+ instead
   function offerDeedContract(sender, tpl, tplName, t, d, c, when){
     if (!deedContractsOn() || !deedRunsNow(t) || (when && when.conditions)) return null;
-    const deal = deedDealFrom(c, t, d.min);
+    const deal = deedDealFrom(c, t, d.min, tpl.base || "");
     if (!deal) return null;
     contractsLedger();
     if (L.contracts.filter(x => x.mn === t && x.status === "signed" && (!x.until || x.until > Date.now())).length >= BCPLUS.LIMITS.MAX_ACTIVE)
@@ -100,7 +120,8 @@
   const deedEntry = (mn, id, statuses) => { contractsLedger(); return L.contracts.find(x => x.mn === mn && x.deed === id && (!statuses || statuses.includes(x.status))) || null; };
   // who hears about somebody's farm Deed: the proprietors and whoever offered it (only the offerer, on a private one)
   function deedTellFarm(x, text){
-    const to = privateHolder(x.mn) ? (x.by && x.by !== x.mn ? [x.by] : []) : (CFG.PROPRIETORS || []).concat(x.by && x.by !== x.mn ? [x.by] : []);
+    const by = x.by && x.by !== x.mn && x.by !== CFG.BOT_MEMBER ? [x.by] : [];
+    const to = privateHolder(x.mn) ? by : (CFG.PROPRIETORS || []).concat(by);
     for (const p of [...new Set(to)]) tell(p, text);
   }
   function onDeedContractMsg(mn, m){
@@ -234,12 +255,13 @@
     x.status = "releasing"; saveLedger(); audit(sender, "CONTRACT_RELEASE", t+" "+x.title+" (Deed)");
     return "";
   }
-  // ?contract broke <who> <n>: a clause in the farm's own words, marked broken
+  // ?contract broke <who> [n]: a clause in the farm's own words, marked broken (no number: the first one, the kneel)
   function markDeedBroken(sender, t, n){
     const x = L.contracts && L.contracts.find(y => y.mn === t && y.deed && y.status === "signed");
     if (!x) return plainName(t)+" holds no farm Deed, sugar.";
+    if (!(n > 0) && x.deal) n = x.deal.clauses.findIndex(k => k.k === "text") + 1;
     const k = x.deal && x.deal.clauses[n - 1];
-    if (!k || k.k !== "text") return "That Deed has no written clause "+n+", sugar.";
+    if (!k || k.k !== "text") return n > 0 ? "That Deed has no written clause "+n+", sugar." : "That Deed has no clause in the farm's own words, sugar (a fun one hasn't).";
     if (!deedRunsNow(t)) return plainName(t)+" needs to be here with their Deed for that.";
     enqueue(makeMsg("deedBroke", { id: x.deed, n: n - 1 }, t));
     audit(sender, "CONTRACT_BROKE", t+" "+x.title+" #"+n);

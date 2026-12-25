@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.130.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.131.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.10.2** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.4.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.25.0** |
@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.1.2** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.117.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.118.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.37.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
@@ -25,6 +25,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.131.0 + Companion 0.118.0: Whole applications approve themselves: name, species and depth filled in (as livestock) and the farm approves them and sends the contract they asked for (taken off the books before, or blacklisted: staff decide). A 4-hour contract length, now the shortest, and what a blank length gets. The farm's Deeds carry punishments by depth: deep, a missed greeting is ten lines and kneeling when staff come in (?contract broke) is fifteen minutes on their knees; no human left, a missed greeting is the farm's muzzle for half an hour (with a greeting in their animal's voice); fun stays light**
 - **Bot 0.130.0 + Deed 0.14.0: Farm contracts as Deeds (proprietors switch it on with ?deedcontracts; off by default): the farm writes them, keeps a copy, hears when they're signed or over. Pleas to the farm (?plea or the Deed's button; the reason goes to the proprietors only; ?plea yes|no). Notice when somebody bound by a Deed is here without it. A whole application (name, species, depth) sends its contract by itself once approved; no length answered = 12 hours. Deed: game-setting rules in Deeds, 20 clauses, longer note, farm Deeds' freedom counted from the proprietors, the plea box, doubled scroll in notes fixed**
 - **Deed 0.13.0: Deeds: contracts in the Deed. Clauses (rules set how the writer wants, or written words) each with its own punishment; server-clock length up to 30 days or till released; who may end early; optional hardcore; offered, read in full, signed or turned down; locked while they hold; both sides keep a copy, a wiped Deed gets it back (account seal), a full wipe is shown to the writer; ask to be let out; safeword ends it outside hardcore; freedom after 30 days without the writer**
 - **Bot 0.129.0 + Dispensary 0.37.0 + Deed 0.12.0: Quotas in the Deed's Rule book: the farm's milk and sex drone quotas set from the Deed (raise from anybody; below the farm's own only from someone else, below staff's only staff or owner), short at the farm is a break; the Deed's own quotas (orgasms at least/at most, being used, say a line, kneeling, time in gear, time on the farm, loads taken via the Dispensary)**

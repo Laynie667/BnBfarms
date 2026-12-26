@@ -11,7 +11,7 @@ import { clip, oneLine } from "./text";
 
 export interface Hard { on: boolean; since: number; until: number; checkAt: number; ended: number; }
 export interface Ward { name: string; until: number; due: number; seen: number; checked: number; asked: number; deed: boolean; }
-export type Kind = "hard" | "key" | "ask" | "safe" | "move" | "read" | "set" | "perm" | "rule" | "broke" | "pun" | "curse" | "deed" | "order" | "shift" | "brand";
+export type Kind = "hard" | "key" | "ask" | "safe" | "move" | "read" | "set" | "perm" | "rule" | "broke" | "pun" | "curse" | "deed" | "order" | "shift" | "brand" | "note";
 export interface Entry { t: number; by: number; k: Kind; what: string; }
 // one say-so (perms.ts): the lowest place on the ladder that has it, and whether you have it over yourself
 export interface Say { min: Rank; self: boolean; }

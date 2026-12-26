@@ -2,6 +2,11 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.25", what: [
+    "Your notebook, in your Ledger: praise, a scoldin', or a note, up to 4,000 letters each. Your lovers can write in it to start with (\u201cWrite in your notebook\u201d on your Ties), and you can write your own. The newest 60 are kept on your account.",
+    "Read it out: your keyholders (\u201cMake you read a note out loud\u201d), or whoever wrote a note, can have your Deed say it to the room, who wrote it first, a long one in pieces. Your safeword stops it halfway.",
+    "On somebody's page, their notebook: write them one, read theirs (if they let you read their Ledger), and have one read out. Without the Deed: !praise, !scold, !note, and !readout (the newest, or !readout 3).",
+  ] },
   { v: "0.24", what: [
     "First come, first served: a Deed with a rule another of your Deeds holds already isn't turned away any more. You can sign it; that clause waits its turn (its page says so, and behind which Deed), and takes over the moment the first one lets you go. Whoever got there first keeps that rule, its settings and its punishments meanwhile.",
     "Some lists add up while they wait: forbidden words, titles you must use, words swapped for others, and the voice's lines. Both Deeds' count.",

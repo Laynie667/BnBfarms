@@ -15,6 +15,7 @@ import { punSafeword } from "./rules/punish";
 import { curseSafeword } from "./rules/curse";
 import { dealsSafeword } from "./deeds";
 import { ordersSafeword, locksSafeword } from "./orders";
+import { notesSafeword } from "./notes";
 import { brandSafeword } from "./brand";
 import { shiftSafeword } from "./shifts";
 import { setsSafeword } from "./addonsets";
@@ -24,6 +25,7 @@ export function safeword(from: "game" | "deed"): void {
   const deals = hardOn() ? [] : dealsSafeword();
   if (deals.length) note("🕊️ Safeword: " + (deals.length === 1 ? "your Deed " + deals[0] + " is" : "your Deeds " + deals.join(", ") + " are") + " over. The writer's told.");
   if (ordersSafeword()) note("🕊️ Safeword: the order you'd been given is dropped.");
+  if (notesSafeword()) note("🕊️ Safeword: you stop readin' that note out.");
   shiftSafeword();
   const ended = punSafeword(hardOn(), from);
   if (ended.length) note("🕊️ Safeword: " + (ended.length === 1 ? "your punishment's" : "your punishments are") + " over (" + ended.join(", ") + ").");

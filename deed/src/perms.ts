@@ -54,6 +54,11 @@ export const PERMS: Perm[] = [
   // alter them ... of the ones they hold keys for"): addonsets.ts. You change your own in the add-ons themselves.
   { id: "settings", group: "Your add-ons", label: "Change your add-on settings", about: "Your Farmhand Companion's switches (what the farm may do to you, and the farm's own) and your Dispensary's (who can dose you, its clock, which doses can take you), from your Deed's page. Never your limits, your privacy, or how things look on your screen. You're told every change, and your safeword (outside hardcore) puts them back.",
     def: { min: "key", self: true }, floor: "self", hasSelf: false },
+  // (Dec 25) the notebook in your Ledger, and readin' notes out to the room: notes.ts
+  { id: "notes", group: "Your Ledger", label: "Write in your notebook", about: "Praise, a scoldin', or a note, up to 4,000 letters, in your Ledger's notebook. With it they can take notes out too; whoever wrote one can always take theirs.",
+    def: { min: "lover", self: true }, floor: "owner", hasSelf: true },
+  { id: "readout", group: "Your Ledger", label: "Make you read a note out loud", about: "Your Deed says a note from your notebook to the room for you, who wrote it first. Whoever wrote a note can always have it read.",
+    def: { min: "key", self: true }, floor: "owner", hasSelf: false },
   { id: "roles", group: "Your Deed", label: "Change your keyholders and mistresses", about: "Add somebody or take them off, at their own place or below it. Keyholders stay as they are while you're in hardcore.",
     def: { min: "owner", self: true }, floor: "self", hasSelf: true },
 ];

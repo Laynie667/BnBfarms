@@ -56,7 +56,7 @@ p{margin:0 0 8px}
 .btn.bad{border-color:var(--bad)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .btn.pose{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:78px;font-size:12px;padding:5px 8px}.btn.pose img{width:34px;height:34px;object-fit:contain}
-details.pad{border-top:1px solid var(--l);padding-top:4px;margin-top:6px}details.pad>summary{cursor:pointer;font-weight:700;margin:6px 0}
+details.pad{border-top:1px solid var(--l);padding-top:4px;margin-top:6px}.notetext{white-space:pre-wrap;margin:4px 0 2px;max-height:220px;overflow:auto}.btn.on{outline:2px solid var(--a)}details.pad>summary{cursor:pointer;font-weight:700;margin:6px 0}
 .chip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--l);color:var(--m);margin:0 4px 2px 0;white-space:nowrap}
 .chip.good{border-color:var(--good);color:var(--good)} .chip.acc{border-color:var(--a);color:var(--a)} .chip.bad{border-color:var(--bad);color:var(--bad)}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}

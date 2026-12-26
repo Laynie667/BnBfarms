@@ -4,7 +4,7 @@
    Ledger if they've let you read it. Their own Deed decides everything: this only asks.
 */
 import { useState, useEffect } from "preact/hooks";
-import { nameOf, here, who } from "../game";
+import { nameOf, here, who, me } from "../game";
 import { MAX_MISTRESSES } from "../config";
 import { type Rank } from "../ranks";
 import { THEIR_WORDS } from "../ladder";
@@ -19,7 +19,8 @@ import { askFarmContracts, releaseFarmContract, farmContracts } from "../farm";
 import { BOT } from "../config";
 import { now } from "../clock";
 import { deedVer, ping } from "../peers";
-import { LedgerList } from "./ledger";
+import { LedgerList, NoteList, NoteWrite } from "./ledger";
+import { askNotes, theirNotes, sendNote, sendReadOut, sendDrop, noteAnswer } from "../notes";
 import { TallyView } from "./tally";
 import { GiveOrders } from "./orders";
 import { TheirBrand } from "./brand";
@@ -125,6 +126,21 @@ function FarmHolds(props: { mn: number }) {
   );
 }
 
+// their notebook (Dec 25): write them praise, a scoldin' or a note, and have one read out to the room (notes.ts)
+function TheirNotebook(props: { mn: number; ver: string; name: string }) {
+  const mn = props.mn, N = theirNotes(mn), A = noteAnswer(mn), can = here(mn) && !!props.ver;
+  return (
+    <div class="card">
+      <h2>{"\u{1F4D3}"} Their notebook</h2>
+      {!can && <p class="muted">In the same room, and they need the Deed.</p>}
+      {can && <NoteWrite who={props.name} send={(k, t) => sendNote(mn, k, t)} />}
+      {A && !A.ok && <div class="say">{A.why}</div>}
+      {N && N.no && <p class="muted">They haven't let you read it (their Ledger's say-so).</p>}
+      {N && !N.no && <NoteList list={N.list} owner={mn} read={(id) => sendReadOut(mn, id)} drop={(n) => { sendDrop(mn, n.id); }} mayDrop={(n) => n.by === me()} />}
+      <button class="btn" disabled={!can} onClick={() => askNotes(mn)}>{N ? "Look again" : "Read their notebook"}</button>
+    </div>
+  );
+}
 export function TheirsScreen(props: { mn: number }) {
   const mn = props.mn, w = wards()[mn], L = theirLedger(mn), [asked, setAsked] = useState(false);
   const ver = deedVer(mn), name = nameOf(mn, w ? w.name : ""), [checking, setChecking] = useState(false);
@@ -171,6 +187,7 @@ export function TheirsScreen(props: { mn: number }) {
           onClick={() => { setAsked(askLedger(mn)); }}>{L ? "Read it again" : "Ask to read it"}</button>
         {asked && !L && <div class="say">Asked: their Deed answers if it lets you.</div>}
       </div>
+      <TheirNotebook mn={mn} ver={ver || ""} name={name} />
       {L && !L.no && L.tally && <div><h2>📊 Their Tally</h2><TallyView t={L.tally} /></div>}
     </div>
   );

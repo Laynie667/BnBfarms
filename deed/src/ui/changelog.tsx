@@ -2,6 +2,12 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.23", what: [
+    "The orders pad: on somebody's page, every order you may give them, one tap each, in sections (body, face, speech, arousal, rooms, time-outs).",
+    "New orders: every pose the game lets you take yourself (arms down, arms spread, elbows or wrists behind, legs together); eyes, mouth and your emoticon; say it now; write lines (a sentence, up to 30 times, a minute a line: nothin' else you say goes till they're done); edge, make them come, ruin it, calm down, or set the meter; go to a room (made, private, if it isn't there), or back to the farm.",
+    "The club's own time-outs: its isolation cell (up to an hour, and nothin' gets you out early), the asylum (up to a week), your keys locked away (up to a week), how long's left, and serving drinks for the maids. The cell, the asylum and the drinks are nobody's till you say so on your Orders page. Your safeword (outside hardcore) lets you out of the asylum and gives your keys back.",
+    "Without the Deed, they're whispers, BCX's and BC+'s ways too: !eyes close, !mouth smile, !emoticon hearts, !arms elbows, !legs together, !saynow, !lines 10 I obey, !orgasm forced, !arousal 50, !goto, !goandwait, !cell 15m, !asylum 2h, !keys 1d, !timeleft, !drinks.",
+  ] },
   { v: "0.22", what: [
     "Their settings: your owner and keyholders can open your Farmhand Companion's switches (what the farm may do to you, and the farm's own switches) and your Dispensary's (who can dose you, its clock, which doses can take you) from your Deed's page, and change them. It's the new \u201cChange your add-on settings\u201d say-so on Ties: narrow it, or keep it to yourself. Your limits, privacy and how things look on your screen stay yours.",
     "You're told every change, and it's in your Ledger. Outside hardcore, your safeword puts back what they changed (unless you've changed it yourself since). In hardcore any keyholder may, and it holds.",

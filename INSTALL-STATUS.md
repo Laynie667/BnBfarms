@@ -13,9 +13,9 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.2.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.124.1** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.125.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.0** |
-| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.22.0** |
+| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.23.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.125.0 + Deed 0.23.0: The orders pad: every order you may give someone in one tap, in sections; new orders: every self-takeable pose, eyes/mouth/emoticon, say it now, write lines, edge/come/ruin/calm/set arousal, go to a room (made private if missing) or back to the farm, the club's cell, asylum, keys away, time left, serving drinks (cell/asylum/drinks off till the wearer allows); BCX/BC+ whisper forms; safeword lets them out of the asylum and gives keys back; the farm whistle waits while the club's cell or asylum holds someone**
 - **Bot 0.139.1 + Companion 0.124.1: Roam passes: the Companion's whistle now hears a pass bought or started on the farm (it only read whole panels, so it walked people home 30 seconds after they left); out the exit with a pass, its clock starts on the Companion too (no second pass charged); a computer whose clock is hours off keeps the right time**
 - **Companion 0.124.0 + Dispensary 0.40.0 + Deed 0.22.0: Their settings: owners and keyholders open the Companion's switches (what the farm may do, the farm's own) and the Dispensary's (who can dose, its clock, which doses) from someone's Deed page, behind the new 'Change your add-on settings' say-so; every change shown and written in the Ledger; outside hardcore the safeword puts them back; limits, privacy and the Companion's own on-switch stay theirs**
 - **Bot 0.139.0 + Companion 0.123.0 + Deed 0.21.0: Deed: punishments made from a rule's page; gear from crafts (yours or theirs), outfit codes and kept outfits (LSCG, MBS, wardrobe); outfit, curse and shift punishments; forced rules set their own way; shift clauses in Deeds; curse with crafts, curse many, allow more; say orders hold other chat till typed, said for them after 5 minutes. Farm marks: a Keep button for each on the Companion's Me tab, ?marks keep <which> (#102)**

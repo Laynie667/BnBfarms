@@ -9,11 +9,17 @@ import { entries } from "../ledger";
 import { may } from "../perms";
 import { UP_FROM } from "../ladder";
 import type { Rank } from "../ranks";
-import { ORDERS, GIVE_FROM, minOf, setOrder, pending, askOrders, theirOrders, sendOrder, sendOrderSet, lastAnswer, onMap } from "../orders";
+import { ORDERS, GIVE_FROM, minOf, setOrder, pending, askOrders, theirOrders, sendOrder, sendOrderSet, lastAnswer, onMap, groupOf, EYES, MOUTH, EMOTICONS, FARM_ROOM, MAX_LINES, CELL_MAX, type OrderGroup } from "../orders";
 import { when } from "./fmt";
 import { draw } from "./nav";
 
 const placeWord = (r: string): string => (r === "off" ? "Nobody" : UP_FROM[r as Rank] || r);
+const nameOfOrder = (o: string): string => ((ORDERS.find((d) => d.id === o) || { label: o }).label).toLowerCase();
+const GROUPS: Record<OrderGroup, string> = { body: "🧍 Body", face: "🙂 Face", speech: "💬 Speech", arousal: "💗 Arousal", rooms: "🚪 Rooms", timeout: "⏳ Time-outs" };
+// what comes after the whisper word
+const HOW: Record<string, string> = { say: " <the line>", saynow: " <the line>", lines: " <how many> <the sentence>", eyes: " open|close|up|down", mouth: " close|open|wide|tongue|smile",
+  emoticon: " hearts|sleep|…", arousal: " <0 to 100>", goto: " <room> (or !goandwait: made if it isn't there)", cell: " <minutes>", asylum: " <time>|cancel", keys: " <time>|cancel" };
+const TIMES: [string, number][] = [["5 minutes", 5], ["15 minutes", 15], ["30 minutes", 30], ["an hour", 60], ["3 hours", 180], ["12 hours", 720], ["a day", 1440], ["3 days", 4320], ["a week", 10080]];
 
 export function OrdersScreen() {
   const [said, setSaid] = useState(""), mine = may(me(), "orders"), p = pending();
@@ -21,7 +27,7 @@ export function OrdersScreen() {
   return (
     <div>
       <div class="card">
-        <p>Orders somebody can whisper you, like <b>!kneel</b> or <b>!say I'm a good cow</b>, or give from their Deed's page for you. A pose is done for you, if you could take it yourself and your Rule book allows it. Come here, beg and thank are yours to do within 90 seconds.
+        <p>Orders somebody can whisper you, like <b>!kneel</b>, <b>!eyes close</b> or <b>!lines 10 I obey</b>, or give from their Deed's page for you (a pad of buttons, everything they may give). A pose is done for you, if you could take it yourself and your Rule book allows it. Come here, beg and thank are yours to do within 90 seconds.
           Told to say a line, nothin' else you say goes till you've typed it out and sent it (OOC in brackets does, and whispers to your owner, keyholders and the farm); after 5 minutes your Deed says it for you, and it counts as missed.</p>
         <p class="muted">A missed order counts in your Tally, and as breakin' "Obey orders" if that rule's on you. Your safeword clears an order that's waitin'. Bein' offline never misses one.</p>
       </div>
@@ -35,15 +41,15 @@ export function OrdersScreen() {
         <h2>Who may give which</h2>
         {!mine && <p class="muted">That isn't yours to change just now (your Ties say who may: "Say who may give which order").</p>}
         <ul class="list">
-          {ORDERS.map((d) => (
+          {ORDERS.map((d, i) => [i === 0 || groupOf(ORDERS[i - 1]) !== groupOf(d) ? <li><b>{GROUPS[groupOf(d)]}</b></li> : null, (
             <li>
-              <span class="grow"><b>{d.label}</b> <span class="muted">· !{d.words[0]}{d.id === "say" ? " <the line>" : ""} · {d.about}</span></span>
+              <span class="grow"><b>{d.label}</b> <span class="muted">· !{d.words[0]}{HOW[d.id] || ""} · {d.about}</span></span>
               <select aria-label={"Who may order: " + d.label} disabled={!mine} value={minOf(d.id)}
                 onChange={(e) => { const w = setOrder(me(), d.id, (e.currentTarget as HTMLSelectElement).value); setSaid(w); draw(); }}>
                 {GIVE_FROM.map((r) => <option value={r}>{placeWord(r)}</option>)}
               </select>
             </li>
-          ))}
+          )])}
         </ul>
         {said && <div class="say">{said}</div>}
       </div>
@@ -51,6 +57,92 @@ export function OrdersScreen() {
         <h2>Lately</h2>
         {lately.length ? <ul class="list ledger">{lately.map((e) => <li><span class="when">{when(e.t)}</span><span class="what">{e.what}</span></li>)}</ul> : <p class="muted">No orders yet.</p>}
       </div>
+    </div>
+  );
+}
+
+// THE ORDERS PAD (Dec 25, Laynie: "we need to make it easy to use"): every order they may give, one tap each, in
+// sections; a line, a count, a room or a time picked first where the order needs one
+function Pad(props: { mn: number; may: (id: string) => boolean; line: string; setLine: (s: string) => void }) {
+  const { mn, may: can, line, setLine } = props, off = !here(mn);
+  const [count, setCount] = useState(5), [level, setLevel] = useState(50), [room, setRoom] = useState(""), [make, setMake] = useState(true), [mins, setMins] = useState(15), [emo, setEmo] = useState("hearts");
+  const go = (id: string, text?: string, n?: number): void => { sendOrder(mn, id, text, n); draw(); };
+  const any = (ids: string[]): boolean => ids.some(can);
+  const B = (id: string, label: string, text?: string, n?: number, cls?: string) => can(id) ? <button class={"btn" + (cls ? " " + cls : "")} disabled={off} onClick={() => go(id, text, n)}>{label}</button> : null;
+  const poses = ORDERS.filter((d) => d.pose && can(d.id));
+  return (
+    <div>
+      {(poses.length > 0 || can("come")) && (
+        <details class="pad" open><summary>{GROUPS.body}</summary>
+          <div class="row">
+            {poses.map((d) => <button class="btn pose" disabled={off} title={d.about} onClick={() => go(d.id)}><img src={"Icons/Poses/" + d.pose + ".png"} alt="" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />{d.label}</button>)}
+            {can("come") && <button class="btn" disabled={off || !onMap()} title={onMap() ? "" : "Map rooms only"} onClick={() => go("come")}>Come here</button>}
+          </div>
+        </details>
+      )}
+      {any(["eyes", "mouth", "emoticon"]) && (
+        <details class="pad" open><summary>{GROUPS.face}</summary>
+          {can("eyes") && <div class="row"><span class="muted">Eyes</span>{EYES.map((x) => B("eyes", x[1], x[0]))}</div>}
+          {can("mouth") && <div class="row"><span class="muted">Mouth</span>{MOUTH.map((x) => B("mouth", x[1], x[0]))}</div>}
+          {can("emoticon") && (
+            <div class="row"><span class="muted">Emoticon</span>
+              <select aria-label="Their emoticon" value={emo} onChange={(e) => setEmo((e.currentTarget as HTMLSelectElement).value)}>{EMOTICONS.map((x) => <option value={x[0]}>{x[1]}</option>)}</select>
+              {B("emoticon", "Set it", emo)}
+            </div>
+          )}
+        </details>
+      )}
+      {any(["say", "saynow", "lines", "beg", "thank"]) && (
+        <details class="pad" open><summary>{GROUPS.speech}</summary>
+          {any(["say", "saynow", "lines"]) && <div class="row"><input type="text" maxLength={150} placeholder="A line, or the sentence for their lines" aria-label="The line" value={line} onInput={(e) => setLine((e.currentTarget as HTMLInputElement).value)} /></div>}
+          <div class="row">
+            {can("say") && <button class="btn" disabled={off || !line.trim()} title="They type it out themselves: nothin' else goes till they have, and in 5 minutes it's said for them" onClick={() => { go("say", line.trim()); setLine(""); }}>Make them say it</button>}
+            {can("saynow") && <button class="btn" disabled={off || !line.trim()} title="Said out loud by their Deed, right now" onClick={() => { go("saynow", line.trim()); setLine(""); }}>Say it now</button>}
+            {can("lines") && (
+              <span class="row">
+                <select aria-label="How many lines" value={String(count)} onChange={(e) => setCount(parseInt((e.currentTarget as HTMLSelectElement).value, 10))}>{[1, 3, 5, 10, 15, 20, 25, MAX_LINES].map((k) => <option value={String(k)}>{k} time{k === 1 ? "" : "s"}</option>)}</select>
+                <button class="btn" disabled={off || !line.trim()} title="They type the sentence that many times, a minute a line" onClick={() => { go("lines", line.trim(), count); setLine(""); }}>Write lines</button>
+              </span>
+            )}
+            {B("beg", "Beg")}{B("thank", "Thank me")}
+          </div>
+        </details>
+      )}
+      {any(["edge", "climax", "ruin", "calm", "arousal"]) && (
+        <details class="pad"><summary>{GROUPS.arousal}</summary>
+          <div class="row">{B("edge", "Edge")}{B("climax", "Make them come")}{B("ruin", "Ruin it")}{B("calm", "Calm down")}</div>
+          {can("arousal") && (
+            <div class="row">
+              <input type="range" min={0} max={100} step={5} aria-label="Their arousal" value={level} onInput={(e) => setLevel(parseInt((e.currentTarget as HTMLInputElement).value, 10))} />
+              <span class="num">{level}</span>{B("arousal", "Set it", "", level)}
+            </div>
+          )}
+        </details>
+      )}
+      {can("goto") && (
+        <details class="pad"><summary>{GROUPS.rooms}</summary>
+          <div class="row">
+            <input type="text" maxLength={30} placeholder="Room name" aria-label="Room to send them to" value={room} onInput={(e) => setRoom((e.currentTarget as HTMLInputElement).value)} />
+            <label class="row"><input type="checkbox" checked={make} onChange={(e) => setMake((e.currentTarget as HTMLInputElement).checked)} /> make it (private) if it isn't there</label>
+          </div>
+          <div class="row">
+            <button class="btn" disabled={off || !room.trim()} onClick={() => go("goto", room.trim(), make ? 1 : 0)}>Send them there</button>
+            <button class="btn" disabled={off} onClick={() => go("goto", FARM_ROOM, 0)}>Back to the farm</button>
+          </div>
+        </details>
+      )}
+      {any(["cell", "asylum", "keys", "timeleft", "drinks"]) && (
+        <details class="pad"><summary>{GROUPS.timeout}</summary>
+          {any(["cell", "asylum", "keys"]) && (
+            <div class="row">
+              <select aria-label="For how long" value={String(mins)} onChange={(e) => setMins(parseInt((e.currentTarget as HTMLSelectElement).value, 10))}>{TIMES.map(([w, m]) => <option value={String(m)}>{w}</option>)}</select>
+              {can("cell") && <button class="btn" disabled={off || mins > CELL_MAX} title={mins > CELL_MAX ? "The cell's an hour at most" : "Nothin' gets them out before the time's up"} onClick={() => go("cell", "", mins)}>The cell</button>}
+              {B("asylum", "The asylum", "", mins)}{B("keys", "Keys away", "", mins)}
+            </div>
+          )}
+          <div class="row">{B("asylum", "Let them out of the asylum", "cancel")}{B("keys", "Keys back", "cancel")}{B("timeleft", "How long's left?")}{B("drinks", "Serve drinks")}</div>
+        </details>
+      )}
     </div>
   );
 }
@@ -64,21 +156,7 @@ export function GiveOrders(props: { mn: number; ver: string }) {
       <h2>🐮 Orders</h2>
       {!T && <p class="muted">Their Deed says which orders you may give them. Without the Deed, whisper them: !kneel, !stand, !say and the line…</p>}
       {T && !T.list.some((x) => x.may) && <p class="muted">They take no orders from you.</p>}
-      {T && T.list.some((x) => x.may) && (
-        <div>
-          <div class="row">
-            {T.list.filter((x) => x.may && x.id !== "say").map((x) => (
-              <button class="btn" disabled={!here(mn) || (x.id === "come" && !onMap())} title={x.id === "come" && !onMap() ? "Map rooms only" : ""} onClick={() => { sendOrder(mn, x.id); draw(); }}>{x.label}</button>
-            ))}
-          </div>
-          {T.list.some((x) => x.may && x.id === "say") && (
-            <div class="row">
-              <input type="text" maxLength={150} placeholder="A line for them to say" value={line} onInput={(e) => setLine((e.currentTarget as HTMLInputElement).value)} />
-              <button class="btn" disabled={!line.trim() || !here(mn)} onClick={() => { sendOrder(mn, "say", line.trim()); setLine(""); }}>Order them to say it</button>
-            </div>
-          )}
-        </div>
-      )}
+      {T && T.list.some((x) => x.may) && <Pad mn={mn} may={(id) => T.list.some((x) => x.may && x.id === id)} line={line} setLine={setLine} />}
       {T && T.set && (
         <details>
           <summary>Who may give which (you may change it, up to your own place)</summary>
@@ -94,7 +172,7 @@ export function GiveOrders(props: { mn: number; ver: string }) {
           </ul>
         </details>
       )}
-      {A && A.from === mn && <div class="say">{A.done ? (A.ok ? "Done: " : "Missed: ") + A.o : A.ok ? "Order given: " + A.o + "." : A.why || "Not taken."}</div>}
+      {A && A.from === mn && <div class="say">{A.done ? (A.ok ? "Done: " : "Missed: ") + nameOfOrder(A.o) : A.ok ? A.why || "Order given: " + nameOfOrder(A.o) + "." : A.why || "Not taken."}</div>}
       <button class="btn" disabled={!ok} title={ok ? "" : "In the same room, and they need the Deed"} onClick={() => askOrders(mn)}>{T ? "Ask again" : "See what orders they take"}</button>
     </div>
   );

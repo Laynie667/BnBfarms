@@ -185,6 +185,8 @@ async function walkOut(h) {
   finally { walking = false; }
 }
 
+const logV = (n, g) => { try { return Number(W.LogValue(n, g)) || 0; } catch (e) { return 0; } };
+export function clubHolds() { const t = Number(W.CurrentTime) || Date.now(); return logV("Locked", "Cell") > t || logV("Committed", "Asylum") > t; }
 export function homeTick() {
   const h = load(); if (!h) { cancel(); return; }
   const now = Date.now();
@@ -198,6 +200,7 @@ export function homeTick() {
   }
   if (retryAt > now) return;
   // in the middle of dressin', craftin', a profile: wait for them (a few minutes at most)
+  if (clubHolds()) return;   // (Dec 25) the club's own cell or asylum has them (a Deed order): the whistle waits for it to let go
   if (BUSY.has(String(W.CurrentScreen || ""))) { if (!busySince) busySince = now; if (now - busySince < BUSY_MAX) return; } else busySince = 0;
   if (h.until > now) {
     const mins = Math.ceil((h.until - now) / 60000);

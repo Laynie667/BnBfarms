@@ -149,5 +149,11 @@ let fails = 0; const ok = (c, msg) => { out(msg + ' -> ' + (c ? 'true' : 'false'
   hh = H.homeState().h; hh.local = { at: now(), started: true }; ls['fhc-home@500'] = JSON.stringify(hh);
   const back = H.homeLocalPass();
   ok(back && Math.abs(back.at - (now() - AHEAD)) < 61000, '...and a pass kept here goes back to her on her clock');
+  // (Dec 25) the club's own cell or asylum has them (a Deed order): the whistle waits
+  room('Somewhere Else'); H.homeKeep({}); H.homeKeep(state({ left: 0 })); H.homeReset(); said.length = 0; pops.length = 0;
+  window.LogValue = (n, g) => (n === 'Locked' && g === 'Cell' ? Date.now() + 600000 : 0);
+  H.homeTick(); await wait(50); H.homeTick();
+  ok(H.clubHolds() && !H.homeState().countdown, 'locked in the club\'s cell: no whistle till it lets go');
+  delete window.LogValue;
   out(fails ? 'FAIL ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

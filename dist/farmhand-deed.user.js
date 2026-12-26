@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.22.0
+// @version      0.23.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.22.0" : "0.0.0";
+  var VERSION = true ? "0.23.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -1925,6 +1925,8 @@ p{margin:0 0 8px}
 .btn.acc{background:var(--a);border-color:var(--a);color:var(--on-a)}
 .btn.bad{border-color:var(--bad)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.pose{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:78px;font-size:12px;padding:5px 8px}.btn.pose img{width:34px;height:34px;object-fit:contain}
+details.pad{border-top:1px solid var(--l);padding-top:4px;margin-top:6px}details.pad>summary{cursor:pointer;font-weight:700;margin:6px 0}
 .chip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--l);color:var(--m);margin:0 4px 2px 0;white-space:nowrap}
 .chip.good{border-color:var(--good);color:var(--good)} .chip.acc{border-color:var(--a);color:var(--a)} .chip.bad{border-color:var(--bad);color:var(--bad)}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
@@ -8157,7 +8159,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var UNIT_MINS = { min: 1, h: 60, d: 1440 };
   var RULE_DEFS = () => allDefs().map((d3) => ({ id: d3.id, name: d3.name, group: d3.group }));
   function Desk(props) {
-    const c3 = props.c, [pick, setPick] = d2(""), [words2, setWords2] = d2(""), [to, setTo] = d2(0), [msg, setMsg] = d2("");
+    const c3 = props.c, [pick2, setPick] = d2(""), [words2, setWords2] = d2(""), [to, setTo] = d2(0), [msg, setMsg] = d2("");
     const [unit, setUnit] = d2(c3.mins % 1440 === 0 ? "d" : c3.mins % 60 === 0 ? "h" : "min");
     const put2 = (patch) => {
       const w3 = putDraft(c3.id, patch);
@@ -8221,7 +8223,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         c3.clauses.length < MAX_CLAUSES && /* @__PURE__ */ u2("div", { children: [
           /* @__PURE__ */ u2("label", { class: "field", children: [
             /* @__PURE__ */ u2("span", { children: "Add a rule" }),
-            /* @__PURE__ */ u2("select", { value: pick, onChange: (e3) => setPick(val4(e3)), children: [
+            /* @__PURE__ */ u2("select", { value: pick2, onChange: (e3) => setPick(val4(e3)), children: [
               /* @__PURE__ */ u2("option", { value: "", children: "(pick one)" }),
               GROUPS.map((g2) => {
                 const ds = RULE_DEFS().filter((d3) => d3.group === g2.id && !used.includes(d3.id));
@@ -8229,8 +8231,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
               })
             ] })
           ] }),
-          /* @__PURE__ */ u2("button", { class: "btn", disabled: !pick, onClick: () => {
-            put2({ clauses: [...c3.clauses, { k: "rule", rule: pick, set: {}, text: "", pi: [], n: 1, win: 60, again: "stack" }] });
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: !pick2, onClick: () => {
+            put2({ clauses: [...c3.clauses, { k: "rule", rule: pick2, set: {}, text: "", pi: [], n: 1, win: 60, again: "stack" }] });
             setPick("");
           }, children: "Add the rule" }),
           /* @__PURE__ */ u2("label", { class: "field", children: [
@@ -8962,6 +8964,218 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
 
+  // deed/src/rules/rooms.ts
+  var RANKS2 = [
+    { id: "owner", label: "your owner" },
+    { id: "key", label: "keyholders and up" },
+    { id: "lover", label: "lovers and up" },
+    { id: "mistress", label: "mistresses and up" },
+    { id: "white", label: "your whitelist and up" },
+    { id: "friend", label: "friends and up" }
+  ];
+  var R2 = (d3) => ({ group: "rooms", from: "both", ...d3 });
+  var ROOMS = [
+    R2({ id: "rooms.make", name: "No makin' rooms", about: "You can't make a room of your own.", canEnforce: true, canLog: true, settings: [] }),
+    R2({
+      id: "rooms.only",
+      name: "Only these rooms",
+      about: "You may go into these rooms and no others. With nothin' on the list, it isn't in force.",
+      canEnforce: true,
+      canLog: true,
+      settings: [{ id: "names", kind: "words", label: "Room names (whole names)", def: [], maxLen: 60, maxItems: 30 }]
+    }),
+    R2({
+      id: "rooms.stay",
+      name: "No leavin'",
+      about: "You can't leave the room. Bein' moved still works, and closin' the tab always does.",
+      canEnforce: true,
+      canLog: true,
+      settings: [{ id: "while", kind: "choice", label: "When", def: "always", options: [{ id: "always", label: "at all" }, ...RANKS2.map((r3) => ({ id: r3.id, label: "while " + r3.label + " is in the room" }))] }]
+    }),
+    R2({
+      id: "rooms.summon",
+      name: "Come when called",
+      about: "A beep with the words, and their room attached, and you're taken there after a little while.",
+      canEnforce: false,
+      canLog: false,
+      settings: [
+        { id: "rank", kind: "choice", label: "Who may call you", def: "owner", options: [{ id: "", label: "only those named" }, ...RANKS2] },
+        { id: "members", kind: "members", label: "And these people", def: [], maxItems: 20 },
+        { id: "words", kind: "text", label: "The words (or just \u201Csummon\u201D)", def: "Come to me", maxLen: 80 },
+        { id: "secs", kind: "number", label: "Seconds before you're taken", def: 15, min: 5, max: 300 }
+      ]
+    }),
+    R2({
+      id: "rooms.adminScreen",
+      name: "The room admin screen",
+      about: "It shows the room's background and who its admins are: not for you.",
+      canEnforce: false,
+      canLog: false,
+      settings: [{ id: "when", kind: "choice", label: "Closed to you", def: "blind", options: [{ id: "blind", label: "while you're blind" }, { id: "always", label: "always" }] }]
+    }),
+    R2({ id: "rooms.bound", name: "Admin while bound", about: "Restrained, you may still kick and ban, but nothin' else an admin does.", canEnforce: false, canLog: false, from: "BCX", settings: [] }),
+    R2({
+      id: "rooms.handover",
+      name: "Hand over admin",
+      about: "When you're admin, those of a place and up are given admin too.",
+      canEnforce: false,
+      canLog: false,
+      from: "BCX",
+      settings: [{ id: "rank", kind: "choice", label: "Given to", def: "owner", options: RANKS2 }, { id: "drop", kind: "toggle", label: "And you give yours up after", def: false }]
+    }),
+    R2({ id: "rooms.suitcase", name: "Always carry a suitcase", about: "The kidnappers' league's delivery job: when your suitcase slot's empty, you're given another.", canEnforce: false, canLog: false, from: "BCX", settings: [] })
+  ];
+  register(...ROOMS);
+  var atLeast = (mn, min) => {
+    const r3 = rankOf(mn);
+    return r3 !== "blocked" && r3 !== "self" && ix(r3) <= ix(min);
+  };
+  var roomFolk = () => (W.ChatRoomCharacter || []).map((c3) => c3 && c3.MemberNumber).filter((m3) => isMember(m3) && m3 !== me());
+  function mayLeave() {
+    if (!enforced("rooms.stay")) return true;
+    const w3 = setting("rooms.stay", "while");
+    return w3 !== "always" && !roomFolk().some((m3) => atLeast(m3, w3));
+  }
+  function mayEnter(name) {
+    if (!holds("rooms.only")) return true;
+    const l3 = (setting("rooms.only", "names") || []).map((x2) => x2.toLowerCase().trim()).filter((x2) => x2);
+    return !l3.length || l3.includes(String(name || "").toLowerCase().trim());
+  }
+  function mayCall(mn) {
+    if (!holds("rooms.summon") || !isMember(mn) || mn === me()) return false;
+    if ((setting("rooms.summon", "members") || []).includes(mn)) return true;
+    const r3 = setting("rooms.summon", "rank");
+    return !!r3 && atLeast(mn, r3);
+  }
+  var sleep = (ms) => new Promise((r3) => setTimeout(r3, ms));
+  var moving = false;
+  async function moveTo(room, space) {
+    if (moving) return;
+    moving = true;
+    try {
+      if (inRoom() && W.ChatRoomData && W.ChatRoomData.Name === room) return;
+      try {
+        if (typeof W.ServerPlayerIsInChatRoom === "function" && W.ServerPlayerIsInChatRoom() && typeof W.ChatRoomLeave === "function") W.ChatRoomLeave(true);
+      } catch (e3) {
+      }
+      if (typeof W.ChatSearchStart === "function") await W.ChatSearchStart(space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      for (let i4 = 0; i4 < 20 && W.CurrentScreen !== "ChatSearch"; i4++) await sleep(500);
+      if (typeof W.ServerRoomJoin === "function") await W.ServerRoomJoin(room);
+      else if (typeof W.ServerSend === "function") W.ServerSend("ChatRoomJoin", { Name: room });
+    } catch (e3) {
+    } finally {
+      moving = false;
+    }
+  }
+  var promoted = /* @__PURE__ */ new Set();
+  function roomTick() {
+    try {
+      if (!inRoom() || !W.ChatRoomData || !W.Player) return;
+      if (holds("rooms.handover") && typeof W.ChatRoomPlayerIsAdmin === "function" && W.ChatRoomPlayerIsAdmin()) {
+        const admins = Array.isArray(W.ChatRoomData.Admin) ? W.ChatRoomData.Admin : [];
+        let some = false;
+        for (const m3 of roomFolk()) if (atLeast(m3, setting("rooms.handover", "rank"))) {
+          if (admins.includes(m3)) some = true;
+          else if (!promoted.has(m3)) {
+            promoted.add(m3);
+            W.ServerSend("ChatRoomAdmin", { MemberNumber: m3, Action: "Promote" });
+          }
+        }
+        if (some && setting("rooms.handover", "drop") && typeof W.ChatRoomGetSettings === "function") {
+          const room = W.ChatRoomGetSettings(W.ChatRoomData);
+          room.Admin = admins.filter((m3) => m3 !== me());
+          room.Limit = String(room.Limit);
+          W.ServerSend("ChatRoomAdmin", { MemberNumber: me(), Action: "Update", Room: room });
+        }
+      }
+      if (holds("rooms.suitcase") && typeof W.InventoryGet === "function" && !W.InventoryGet(W.Player, "ItemMisc") && typeof W.KidnapLeagueOnlineBountyStart === "function" && typeof W.ReputationGet === "function" && W.ReputationGet("Kidnap") > 0 && typeof W.Player.CanTalk === "function" && W.Player.CanTalk()) W.KidnapLeagueOnlineBountyStart();
+    } catch (e3) {
+    }
+  }
+  function initRooms(mod2) {
+    const p3 = (name, prio, f4) => {
+      try {
+        mod2.hookFunction(name, prio, f4);
+      } catch (e3) {
+      }
+    };
+    p3("CommonSetScreen", 5, (args, next) => {
+      if (args[0] === "Online" && args[1] === "ChatAdmin" && W.ChatAdminMode === "create" && holds("rooms.make")) {
+        if (enforced("rooms.make")) {
+          breach("rooms.make", "Your Rule book: you can't make a room of your own.", true);
+          return Promise.resolve();
+        }
+        if (logged("rooms.make")) breach("rooms.make", "made a room", false);
+      }
+      return next(args);
+    });
+    p3("ChatSearchJoin", 5, (args, next) => {
+      const name = String(args[0] || "");
+      if (!mayEnter(name)) {
+        if (enforced("rooms.only")) {
+          breach("rooms.only", "Your Rule book: not that room.", true);
+          return true;
+        }
+        if (logged("rooms.only")) breach("rooms.only", "went into " + name, false);
+      }
+      return next(args);
+    });
+    p3("ChatRoomCanLeave", 6, (args, next) => mayLeave() ? next(args) : false);
+    p3("ChatRoomAttemptLeave", 5, (args, next) => {
+      if (holds("rooms.stay") && !mayLeave()) {
+        breach("rooms.stay", "Your Rule book: you stay in this room.", true);
+        return;
+      }
+      if (logged("rooms.stay") && !enforced("rooms.stay")) {
+        const w3 = setting("rooms.stay", "while");
+        if (w3 === "always" || roomFolk().some((m3) => atLeast(m3, w3))) breach("rooms.stay", "left the room", false);
+      }
+      return next(args);
+    });
+    p3("ServerAccountBeep", 7, (args, next) => {
+      const d3 = args[0], r3 = next(args);
+      try {
+        if (d3 && !d3.BeepType && mayCall(d3.MemberNumber) && typeof d3.Message === "string" && typeof d3.ChatRoomName === "string" && d3.ChatRoomSpace != null) {
+          const words2 = String(setting("rooms.summon", "words") || "").trim().toLowerCase(), msg = d3.Message.trim().toLowerCase();
+          if (msg === "summon" || words2 && msg.startsWith(words2)) {
+            const secs = setting("rooms.summon", "secs"), room = d3.ChatRoomName, space = d3.ChatRoomSpace, who3 = nameOf(d3.MemberNumber, d3.MemberName);
+            note("\u{1F4CF} " + who3 + " calls you to \u201C" + room + "\u201D: you're taken there in " + secs + " seconds.");
+            setTimeout(() => {
+              if (holds("rooms.summon")) void moveTo(room, space);
+            }, secs * 1e3);
+          }
+        }
+      } catch (e3) {
+      }
+      return r3;
+    });
+    p3("ChatRoomMenuButtonVisualState", 6, (args, next) => {
+      const r3 = next(args);
+      try {
+        if (args[0] === "RoomAdmin" && holds("rooms.adminScreen") && r3 && typeof r3 === "object") {
+          const blind = W.Player && typeof W.Player.IsBlind === "function" && W.Player.IsBlind();
+          if (setting("rooms.adminScreen", "when") === "always" || blind) r3.state = "Blocked";
+        }
+      } catch (e3) {
+      }
+      return r3;
+    });
+    const bound = () => holds("rooms.bound") && !!W.Player && typeof W.Player.IsRestrained === "function" && W.Player.IsRestrained();
+    p3("ChatAdminCanEdit", 0, (args, next) => bound() ? false : next(args));
+    p3("ChatRoomAdminAction", 5, (args, next) => {
+      if (bound() && args[0] !== "Kick" && args[0] !== "Ban") {
+        note("\u{1F4CF} Your Rule book: bound, you may only kick and ban.");
+        return;
+      }
+      return next(args);
+    });
+    p3("ChatRoomClearAllElements", 3, (args, next) => {
+      promoted.clear();
+      return next(args);
+    });
+    setInterval(roomTick, 5e3);
+  }
+
   // deed/src/rules/body.ts
   var UPPER = [
     { id: "", label: "any" },
@@ -9222,6 +9436,34 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
 
   // deed/src/orders.ts
+  var EYES = [["open", "Open", null], ["close", "Closed", "Closed"], ["up", "Look up", "Lewd"], ["down", "Look down", "Shy"]];
+  var MOUTH = [["close", "Closed", null], ["open", "Open", "HalfOpen"], ["wide", "Open wide", "Moan"], ["tongue", "Tongue out", "Ahegao"], ["smile", "Smile", "Smirk"]];
+  var EMOTICONS = [
+    ["none", "None", null],
+    ["afk", "AFK", "Afk"],
+    ["whisper", "Whisper", "Whisper"],
+    ["sleep", "Asleep", "Sleep"],
+    ["hearts", "Hearts", "Hearts"],
+    ["sweat", "Sweat drop", "Tear"],
+    ["ear", "Listening", "Hearing"],
+    ["question", "Question", "Confusion"],
+    ["exclamation", "Exclamation", "Exclamation"],
+    ["angry", "Annoyed", "Annoyed"],
+    ["book", "Reading", "Read"],
+    ["hand", "Hand up", "RaisedHand"],
+    ["eye", "Watching", "Spectator"],
+    ["thumbsdown", "Thumbs down", "ThumbsDown"],
+    ["thumbsup", "Thumbs up", "ThumbsUp"],
+    ["rope", "Love rope", "LoveRope"],
+    ["gag", "Love gag", "LoveGag"],
+    ["lock", "Love lock", "LoveLock"],
+    ["wardrobe", "Wardrobe", "Wardrobe"],
+    ["game", "Gaming", "Gaming"]
+  ];
+  var FARM_ROOM = "B&B Farm";
+  var MAX_LINES = 30;
+  var CELL_MAX = 60;
+  var AWAY_MAX = 7 * 24 * 60;
   var ORDERS = [
     { id: "kneel", label: "Kneel", words: ["kneel", "kneel down", "knees"], pose: "Kneel", def: "lover", about: "Down on your knees." },
     { id: "stand", label: "Stand", words: ["stand", "stand up", "up"], pose: "BaseLower", def: "lover", about: "On your feet." },
@@ -9232,7 +9474,28 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     { id: "come", label: "Come here", words: ["come", "come here", "heel"], def: "key", about: "On a map: get next to them within 90 seconds." },
     { id: "say", label: "Say a line", words: ["say"], def: "key", about: "Type out the line they give you and send it: nothin' else you say goes till you have (OOC does), and after 5 minutes your Deed says it for you." },
     { id: "beg", label: "Beg", words: ["beg"], def: "key", about: `Beg them (say or do somethin' with "please" in it), within 90 seconds.` },
-    { id: "thank", label: "Thank them", words: ["thank", "thank me", "thanks"], def: "lover", about: 'Say "thank you", within 90 seconds.' }
+    { id: "thank", label: "Thank them", words: ["thank", "thank me", "thanks"], def: "lover", about: 'Say "thank you", within 90 seconds.' },
+    { id: "armsdown", label: "Arms down", words: ["arms down", "armsdown", "relax"], pose: "BaseUpper", def: "lover", about: "Arms relaxed at your sides." },
+    { id: "yoked", label: "Arms spread", words: ["arms spread", "yoked", "spread arms"], pose: "Yoked", def: "key", about: "Hands out to the sides." },
+    { id: "elbows", label: "Elbows behind", words: ["elbows", "arms elbows"], pose: "BackElbowTouch", def: "key", about: "Elbows together behind your back." },
+    { id: "wrists", label: "Wrists behind", words: ["wrists", "arms wrists"], pose: "BackCuffs", def: "key", about: "Wrists together behind your back." },
+    { id: "legsclosed", label: "Legs together", words: ["legs together", "legs close", "legsclosed", "legs closed"], pose: "LegsClosed", def: "key", about: "Standin' with your legs pressed together." },
+    { id: "eyes", label: "Eyes", words: ["eyes"], def: "lover", group: "face", about: "Open, closed, lookin' up or down. You can move them again yourself." },
+    { id: "mouth", label: "Mouth", words: ["mouth"], def: "lover", group: "face", about: "Closed, open, wide, tongue out, or a smile. You can change it again yourself." },
+    { id: "emoticon", label: "Emoticon", words: ["emoticon"], def: "key", group: "face", about: "The little picture over your head." },
+    { id: "saynow", label: "Say it now", words: ["saynow", "forcesay", "say now"], def: "key", group: "speech", about: "The line they give you is said out loud, right now, by your Deed." },
+    { id: "lines", label: "Write lines", words: ["lines"], def: "key", group: "speech", about: "Type their sentence so many times (up to " + MAX_LINES + "): nothin' else you say goes till you're done (OOC does). A minute a line, then it's missed." },
+    { id: "edge", label: "Edge", words: ["edge"], def: "key", group: "arousal", about: "Your arousal right up to the edge." },
+    { id: "climax", label: "Make them come", words: ["climax", "cum", "orgasm forced", "orgasm"], def: "key", group: "arousal", about: "An orgasm you can't hold back." },
+    { id: "ruin", label: "Ruin it", words: ["ruin", "orgasm ruined", "ruined"], def: "key", group: "arousal", about: "Right to the edge, and ruined." },
+    { id: "calm", label: "Calm down", words: ["calm", "calm down", "orgasm stop"], def: "key", group: "arousal", about: "Your arousal back to nothin'." },
+    { id: "arousal", label: "Set arousal", words: ["arousal"], def: "key", group: "arousal", about: "Your meter set where they say (100 is an orgasm)." },
+    { id: "goto", label: "Go to a room", words: ["goto", "go to", "goandwait"], def: "owner", group: "rooms", about: "Off to the room they name, and wait there. If it isn't there, it's made: private, with you and them as its admins." },
+    { id: "cell", label: "The cell", words: ["cell"], def: "off", group: "timeout", about: "The club's isolation cell, up to an hour. Nothin' gets you out before the time's up, not even your safeword: it's the game's own." },
+    { id: "asylum", label: "The asylum", words: ["asylum"], def: "off", group: "timeout", about: "Locked in the asylum, up to a week (its chat rooms still work, and so does your safeword there)." },
+    { id: "keys", label: "Keys away", words: ["keys", "keydeposit", "keys away"], def: "owner", group: "timeout", about: "Every key you have locked away, up to a week: you can't unlock a thing." },
+    { id: "timeleft", label: "Time left", words: ["timeleft", "time left"], def: "key", group: "timeout", about: "How long's left in the asylum, on your keys, and of GGTS." },
+    { id: "drinks", label: "Serve drinks", words: ["drinks", "servedrinks", "serve drinks"], def: "off", group: "timeout", about: "Off to the maids' quarters to serve drinks (you need to be a maid, and able to walk and talk)." }
   ];
   var byId2 = (id) => ORDERS.find((o3) => o3.id === id);
   var WAIT_MS = 9e4;
@@ -9240,6 +9503,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var GAP_MS = 1e4;
   var GIVE_FROM = ["farm", "owner", "key", "staff", "lover", "mistress", "white", "friend", "public", "off"];
   var minOf = (id) => st().orders[id] || (byId2(id) || { def: "owner" }).def;
+  var groupOf = (d3) => d3.group || (d3.pose ? "body" : d3.id === "say" || d3.id === "beg" || d3.id === "thank" ? "speech" : "body");
   var ORDER_RULE = {
     id: "social.orders",
     group: "social",
@@ -9259,12 +9523,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var pend = null;
   var last = {};
   var pending = () => pend;
-  function answer2(to, deed, o3, ok, why) {
+  function answer2(to, deed, o3, ok, why, tell) {
     if (deed) {
       sendTo(to, "deedOrderSaid", { o: o3, ok, why });
       return;
     }
-    if (ok || !here(to) || typeof W.ChatRoomSendWhisper !== "function") return;
+    if (ok && !tell || !here(to) || typeof W.ChatRoomSendWhisper !== "function") return;
     try {
       sayAsDeed(() => {
         W.ChatRoomSendWhisper(to, "(" + why + ")");
@@ -9273,7 +9537,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
   }
   var label = (o3) => (byId2(o3) || { label: o3 }).label.toLowerCase();
-  function give(from, o3, text, deed) {
+  function give(from, o3, text, deed, n3) {
     const d3 = byId2(o3);
     if (!d3) return "nosuch";
     const id = d3.id, t3 = now();
@@ -9308,6 +9572,20 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       answer2(from, deed, id, true, "");
       return "";
     }
+    const q2 = doNow(d3, from, text, n3);
+    if (q2) {
+      if (!q2.ok) {
+        answer2(from, deed, id, false, myNick2() + q2.why);
+        return q2.key;
+      }
+      note("\u{1F42E} " + who(from) + " " + q2.said);
+      add(from, "order", nameOf(from) + " ordered: " + q2.log + " (done)");
+      bump("orders");
+      answer2(from, deed, id, true, q2.reply || "", !!q2.reply);
+      if (q2.then) setTimeout(q2.then, 600);
+      changed();
+      return "";
+    }
     if (id === "come" && !onMap()) {
       answer2(from, deed, id, false, myNick2() + `'s Deed: "come here" is for map rooms.`);
       return "nomap";
@@ -9316,18 +9594,299 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       answer2(from, deed, id, false, myNick2() + " has an order waitin' already (" + label(pend.o) + ").");
       return "busy";
     }
+    if (id === "lines") {
+      const k3 = Math.round(Number(n3) || 0), s3 = oneLine(text, 120);
+      if (!s3 || k3 < 1 || k3 > MAX_LINES) {
+        answer2(from, deed, id, false, myNick2() + "'s Deed: lines take a sentence and how many times (1 to " + MAX_LINES + '): "!lines 10 I obey".');
+        return "noline";
+      }
+      pend = { o: id, by: from, text: s3, until: t3 + k3 * 6e4, deed, n: k3, of: k3 };
+      note("\u{1F42E} " + who(from) + " sets you lines: \u201C" + s3 + "\u201D, " + k3 + " time" + (k3 === 1 ? "" : "s") + ". Type it out and send it, once a line: nothin' else you say goes till you're done (OOC in brackets does). You've " + k3 + " minute" + (k3 === 1 ? "" : "s") + ".");
+      answer2(from, deed, id, true, "");
+      changed();
+      return "";
+    }
     pend = { o: id, by: from, text: line, until: t3 + (id === "say" ? SAY_MS : WAIT_MS), deed };
     note("\u{1F42E} " + who(from) + " orders you: " + (id === "say" ? "say \u201C" + line + "\u201D. Type it out and send it: nothin' else you say goes till you have (OOC in brackets does). In 5 minutes your Deed says it for you." : (id === "come" ? "come here, to them" : id === "beg" ? "beg" : "thank them") + ". You've 90 seconds."));
     answer2(from, deed, id, true, "");
     changed();
     return "";
   }
+  var G2 = () => W;
+  var pick = (list2, word) => {
+    const w3 = String(word || "").toLowerCase().trim();
+    return list2.find((x2) => x2[0] === w3 || x2[1].toLowerCase() === w3 || (x2[2] || "").toLowerCase() === w3);
+  };
+  function face(group, expr) {
+    if (!W.Player || typeof W.CharacterSetFacialExpression !== "function") return false;
+    try {
+      W.CharacterSetFacialExpression(W.Player, group, expr);
+      return true;
+    } catch (e3) {
+      return false;
+    }
+  }
+  var ar = () => W.Player && W.Player.ArousalSettings || null;
+  var meterOn = () => {
+    const a3 = ar();
+    return !!a3 && ["Manual", "Hybrid", "Automatic"].includes(String(a3.Active));
+  };
+  function setMeter(v3) {
+    if (typeof G2().ActivitySetArousal === "function") G2().ActivitySetArousal(W.Player, v3);
+    else ar().Progress = v3;
+  }
+  function comeNow(ruined) {
+    setMeter(99);
+    if (typeof G2().ActivityOrgasmPrepare !== "function") return;
+    if (!ruined) {
+      W.ActivityOrgasmGameResistCount = 496.5;
+      G2().ActivityOrgasmPrepare(W.Player);
+      return;
+    }
+    const P4 = W.Player, keep4 = P4.Effect;
+    P4.Effect = (keep4 || []).concat("DenialMode", "RuinOrgasms");
+    try {
+      G2().ActivityOrgasmPrepare(W.Player, true);
+    } finally {
+      P4.Effect = keep4;
+    }
+  }
+  function minutesIn(text, n3) {
+    if (Number(n3) > 0) return Math.round(Number(n3));
+    const s3 = String(text || "").toLowerCase().replace(/\s+/g, "");
+    if (/^\d+$/.test(s3)) return parseInt(s3, 10);
+    let m3 = 0, any = false;
+    for (const [, v3, u4] of s3.matchAll(/(\d+)(d|h|m)/g)) {
+      any = true;
+      m3 += parseInt(v3, 10) * (u4 === "d" ? 1440 : u4 === "h" ? 60 : 1);
+    }
+    return any ? m3 : 0;
+  }
+  var span2 = (mins5) => mins5 === 60 ? "an hour" : mins5 === 1440 ? "a day" : mins5 === 10080 ? "a week" : mins5 >= 1440 && mins5 % 1440 === 0 ? mins5 / 1440 + " day" + (mins5 === 1440 ? "" : "s") : mins5 >= 60 && mins5 % 60 === 0 ? mins5 / 60 + " hour" + (mins5 === 60 ? "" : "s") : mins5 + " minute" + (mins5 === 1 ? "" : "s");
+  var clockNow = () => Number(W.CurrentTime) || Date.now();
+  var logV = (name, group) => {
+    try {
+      return Number(G2().LogValue(name, group)) || 0;
+    } catch (e3) {
+      return 0;
+    }
+  };
+  function tellRoom2(text) {
+    if (!W.ChatRoomData || typeof W.ServerSend !== "function") return;
+    sayAsDeed(() => W.ServerSend("ChatRoomChat", { Content: "Beep", Type: "Action", Dictionary: [{ Tag: "Beep", Text: text }] }));
+  }
+  function outOfRoom() {
+    try {
+      if (typeof W.ChatRoomLeave === "function") W.ChatRoomLeave(true);
+    } catch (e3) {
+    }
+    try {
+      if (typeof G2().CharacterDeleteAllOnline === "function") G2().CharacterDeleteAllOnline();
+    } catch (e3) {
+    }
+  }
+  function keepLock(k3, until) {
+    let o3 = {};
+    try {
+      o3 = JSON.parse(String(st().memo.olocks || "{}")) || {};
+    } catch (e3) {
+      o3 = {};
+    }
+    o3[k3] = until;
+    st().memo.olocks = JSON.stringify(o3);
+    save();
+  }
+  var MAKE_OK = /^[A-Za-z0-9 '&.-]{1,20}$/;
+  async function goRoom(room, space, make, admin) {
+    const bg = String(W.ChatRoomData && W.ChatRoomData.Background || "MainHall"), lang = String(W.ChatRoomData && W.ChatRoomData.Language || "EN");
+    outOfRoom();
+    try {
+      if (typeof W.ChatSearchStart === "function") await W.ChatSearchStart(space, ["Room", "MainHall"], { Background: "Introduction" });
+    } catch (e3) {
+    }
+    let res = null;
+    try {
+      if (typeof W.ServerRoomJoin === "function") res = await W.ServerRoomJoin(room);
+      else W.ServerSend("ChatRoomJoin", { Name: room });
+    } catch (e3) {
+      res = null;
+    }
+    const err = res && res.error ? String(res.error.message || res.error) : "";
+    if (err && make && /cannotfind|notfound|not found|exist/i.test(err) && MAKE_OK.test(room) && typeof W.ServerSend === "function") {
+      W.ServerSend("ChatRoomCreate", { Name: room, Description: "", Background: bg, Visibility: ["Admin"], Access: ["All"], Space: space, Game: "", Admin: [me(), admin], Ban: [], Limit: 10, BlockCategory: [], Language: lang });
+      W.ServerSend("ChatRoomJoin", { Name: room });
+    }
+  }
+  function doNow(d3, from, text, n3) {
+    const id = d3.id, arg = oneLine(text, 150), no = (key, why) => ({ ok: false, key, why });
+    const P4 = W.Player;
+    if (id === "eyes" || id === "mouth" || id === "emoticon") {
+      const list2 = id === "eyes" ? EYES : id === "mouth" ? MOUTH : EMOTICONS, x2 = pick(list2, arg);
+      if (!x2) return no("noarg", "'s Deed: " + id + " takes one of " + list2.map((y3) => y3[0]).join(", ") + ".");
+      if (!face(id === "eyes" ? "Eyes" : id === "mouth" ? "Mouth" : "Emoticon", x2[2])) return no("cant", " can't, just now: " + id + ".");
+      const words2 = id === "eyes" ? x2[0] === "open" ? "opens your eyes" : x2[0] === "close" ? "closes your eyes" : "has you " + x2[1].toLowerCase() : id === "mouth" ? x2[0] === "close" ? "closes your mouth" : x2[0] === "smile" ? "makes you smile" : "has your mouth " + x2[1].toLowerCase() : "sets your emoticon: " + x2[1].toLowerCase();
+      return { ok: true, said: words2 + ".", log: id + " " + x2[1].toLowerCase() };
+    }
+    if (id === "saynow") {
+      if (!arg) return no("noline", `'s Deed: say what? "!saynow" and the line.`);
+      if (!W.ChatRoomData || typeof W.ServerSend !== "function") return no("cant", " isn't in a room to say it.");
+      return { ok: true, said: "has you say \u201C" + arg + "\u201D, out loud.", log: "say it now \u201C" + arg + "\u201D", then: () => {
+        sayAsDeed(() => W.ServerSend("ChatRoomChat", { Content: arg, Type: "Chat" }));
+      } };
+    }
+    if (d3.group === "arousal") {
+      if (!meterOn()) return no("nometer", "'s arousal meter isn't on.");
+      if ((id === "climax" || id === "ruin" || id === "arousal" && Number(n3) >= 100) && holds("body.orgasm") && setting("body.orgasm", "mode") === "edge") return no("rule", "'s Rule book keeps her on the edge.");
+      if (id !== "calm" && ar().OrgasmTimer) return no("busy", " is already comin'.");
+      if (id === "edge") {
+        setMeter(95);
+        return { ok: true, said: "takes you right to the edge.", log: "edge" };
+      }
+      if (id === "climax") {
+        comeNow(false);
+        return { ok: true, said: "makes you come.", log: "make them come" };
+      }
+      if (id === "ruin") {
+        comeNow(true);
+        return { ok: true, said: "ruins your orgasm.", log: "ruin it" };
+      }
+      if (id === "calm") {
+        if (ar().OrgasmTimer) G2().ActivityOrgasmRuined = true;
+        else setMeter(0);
+        return { ok: true, said: "calms you right down.", log: "calm down" };
+      }
+      const v3 = Math.round(Number(n3) >= 0 && String(n3) !== "" && n3 != null ? Number(n3) : parseFloat(arg));
+      if (!(v3 >= 0 && v3 <= 100)) return no("noarg", "'s Deed: arousal takes a number, 0 to 100.");
+      if (v3 >= 100) {
+        comeNow(false);
+        return { ok: true, said: "makes you come.", log: "arousal 100" };
+      }
+      setMeter(v3);
+      return { ok: true, said: "sets your arousal at " + v3 + ".", log: "arousal " + v3 };
+    }
+    if (id === "goto") {
+      const room = oneLine(arg.replace(/^\+\s*/, ""), 30), make = Number(n3) === 1 || /^\+/.test(arg);
+      if (!room) return no("noroom", `'s Deed: which room? "!goto" and its name.`);
+      if (W.ChatRoomData && String(W.ChatRoomData.Name || "").toLowerCase() === room.toLowerCase()) return no("there", " is in that room already.");
+      if (!mayEnter(room)) return no("rule", "'s Rule book won't let her into that room.");
+      const space = room.toLowerCase() === FARM_ROOM.toLowerCase() ? "X" : String((W.ChatRoomData && W.ChatRoomData.Space) ?? "X");
+      tellRoom2(myNick2() + " is sent off to \u201C" + room + "\u201D by " + nameOf(from) + ".");
+      return { ok: true, said: "sends you to \u201C" + room + "\u201D" + (make ? " (made, private, if it isn't there)" : "") + ". Off you go.", log: "go to \u201C" + room + "\u201D", then: () => {
+        void goRoom(room, space, make, from);
+      } };
+    }
+    if (id === "cell" || id === "asylum" || id === "keys") {
+      const game = id === "cell" ? "CellLock" : "LogAdd";
+      if (typeof G2()[game] !== "function" || typeof G2().LogAdd !== "function") return no("cant", "'s game can't do that.");
+      if (/^(cancel|out|back|free|stop)$/i.test(arg) && id !== "cell") {
+        try {
+          G2().LogDelete(id === "asylum" ? "Committed" : "KeyDeposit", id === "asylum" ? "Asylum" : "Cell", true);
+        } catch (e3) {
+        }
+        return { ok: true, said: id === "asylum" ? "lets you out of the asylum." : "gives your keys back.", log: id === "asylum" ? "out of the asylum" : "keys back" };
+      }
+      const max = id === "cell" ? CELL_MAX : AWAY_MAX, mins5 = minutesIn(arg, n3);
+      if (!(mins5 >= 1 && mins5 <= max)) return no("noarg", "'s Deed: how long? 1 minute to " + span2(max) + ".");
+      const until = clockNow() + mins5 * 6e4;
+      if (id === "keys") {
+        G2().LogAdd("KeyDeposit", "Cell", until, true);
+        keepLock("keys", until);
+        tellRoom2("A nurse takes every key " + myNick2() + " has, for " + span2(mins5) + ", on " + nameOf(from) + "'s word.");
+        return { ok: true, said: "has every key you hold locked away, for " + span2(mins5) + ".", log: "keys away for " + span2(mins5) };
+      }
+      if (!W.ChatRoomData) return no("cant", " isn't in a room just now.");
+      if (id === "cell") {
+        keepLock("cell", until);
+        tellRoom2("Two maids grab " + myNick2() + " and lock her in a timer cell for " + span2(mins5) + ", on " + nameOf(from) + "'s word.");
+        return { ok: true, said: "has the maids lock you in the cell, for " + span2(mins5) + ".", log: "the cell for " + span2(mins5), then: () => {
+          outOfRoom();
+          try {
+            G2().CellLock(mins5);
+          } catch (e3) {
+          }
+        } };
+      }
+      keepLock("asylum", until);
+      tellRoom2("Two nurses take " + myNick2() + " away to the asylum for " + span2(mins5) + ", on " + nameOf(from) + "'s word.");
+      return {
+        ok: true,
+        said: "has the nurses lock you in the asylum, for " + span2(mins5) + ".",
+        log: "the asylum for " + span2(mins5),
+        then: () => {
+          G2().LogAdd("Committed", "Asylum", until, true);
+          outOfRoom();
+          try {
+            G2().CommonSetScreen("Room", "AsylumEntrance");
+          } catch (e3) {
+          }
+        }
+      };
+    }
+    if (id === "timeleft") {
+      const t0 = clockNow(), bits = [];
+      const a3 = logV("Committed", "Asylum"), k3 = logV("KeyDeposit", "Cell"), g2 = logV("ForceGGTS", "Asylum");
+      if (a3 > t0) bits.push("the asylum: " + span2(Math.ceil((a3 - t0) / 6e4)));
+      if (k3 > t0) bits.push("keys back in " + span2(Math.ceil((k3 - t0) / 6e4)));
+      if (g2 > 0) bits.push("GGTS still to do: " + span2(Math.ceil(g2 / 6e4)));
+      const say2 = myNick2() + ": " + (bits.length ? bits.join("; ") : "nothin' left on any of it") + ".";
+      return { ok: true, said: "asks how long's left. They're told.", log: "time left", reply: say2 };
+    }
+    if (id === "drinks") {
+      if (typeof G2().ReputationGet !== "function" || G2().ReputationGet("Maid") < 1) return no("cant", " isn't one of the maids.");
+      if (!P4 || typeof P4.CanWalk === "function" && !P4.CanWalk() || typeof P4.CanTalk === "function" && !P4.CanTalk()) return no("cant", " can't walk and talk just now.");
+      if (!W.ChatRoomData) return no("cant", " isn't in a room just now.");
+      tellRoom2("Two maids take " + myNick2() + " off to their quarters to serve drinks, on " + nameOf(from) + "'s word.");
+      return { ok: true, said: "sends you to serve drinks for the maids.", log: "serve drinks", then: () => {
+        try {
+          if (typeof W.PoseSetActive === "function") W.PoseSetActive(W.Player, null);
+          outOfRoom();
+          G2().CommonSetScreen("Room", "MaidQuarters");
+          const M = G2().MaidQuartersMaid;
+          if (M) {
+            G2().CharacterSetCurrent(M);
+            M.CurrentDialog = "(Two maids grab you and escort you to their quarters. Another maid addresses you.) " + nameOf(from) + " sent you here to work.";
+            M.Stage = "205";
+            G2().MaidQuartersOnlineDrinkFromOwner = true;
+          }
+        } catch (e3) {
+        }
+      } };
+    }
+    return null;
+  }
+  function locksSafeword() {
+    let o3 = {};
+    try {
+      o3 = JSON.parse(String(st().memo.olocks || "{}")) || {};
+    } catch (e3) {
+      o3 = {};
+    }
+    let n3 = 0;
+    const off = (k3, name, group) => {
+      if (!o3[k3]) return;
+      if (logV(name, group) === o3[k3]) {
+        try {
+          G2().LogDelete(name, group, true);
+          n3++;
+        } catch (e3) {
+        }
+      }
+    };
+    off("asylum", "Committed", "Asylum");
+    off("keys", "KeyDeposit", "Cell");
+    off("cell", "Locked", "Cell");
+    if (st().memo.olocks) {
+      delete st().memo.olocks;
+      save();
+    }
+    return n3;
+  }
   function done() {
     if (!pend) return;
     const p3 = pend;
     pend = null;
     note("\u{1F42E} Order done: " + label(p3.o) + ".");
-    add(p3.by, "order", nameOf(p3.by) + " ordered: " + label(p3.o) + (p3.o === "say" ? " \u201C" + p3.text + "\u201D" : "") + " (done)");
+    add(p3.by, "order", nameOf(p3.by) + " ordered: " + label(p3.o) + (p3.o === "say" || p3.o === "lines" ? " \u201C" + p3.text + "\u201D" + (p3.o === "lines" ? " \xD7" + p3.of : "") : "") + " (done)");
     bump("orders");
     if (p3.deed) sendTo(p3.by, "deedOrderDone", { o: p3.o, ok: true });
     changed();
@@ -9337,8 +9896,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const p3 = pend;
     pend = null;
     const forced = p3.o === "say" && sayFor(p3.text);
-    note("\u{1F42E} " + (forced ? "Five minutes, and not said: your Deed said it for you, out loud. It counts as missed (" + nameOf(p3.by) + ")." : "You missed your order from " + nameOf(p3.by) + ": " + label(p3.o) + "."));
-    add(p3.by, "order", nameOf(p3.by) + " ordered: " + label(p3.o) + (p3.o === "say" ? " \u201C" + p3.text + "\u201D" : "") + (forced ? " (missed: said for her)" : " (missed)"));
+    note("\u{1F42E} " + (forced ? "Five minutes, and not said: your Deed said it for you, out loud. It counts as missed (" + nameOf(p3.by) + ")." : p3.o === "lines" ? "Time's up on your lines from " + nameOf(p3.by) + ": " + p3.n + " of " + p3.of + " still to write. It counts as missed." : "You missed your order from " + nameOf(p3.by) + ": " + label(p3.o) + "."));
+    add(p3.by, "order", nameOf(p3.by) + " ordered: " + label(p3.o) + (p3.o === "say" || p3.o === "lines" ? " \u201C" + p3.text + "\u201D" + (p3.o === "lines" ? " \xD7" + p3.of : "") : "") + (forced ? " (missed: said for her)" : p3.o === "lines" ? " (missed: " + p3.n + " left)" : " (missed)"));
     bump("ordersMissed");
     if (holds(ORDER_RULE.id)) breach(ORDER_RULE.id, "missed an order from " + nameOf(p3.by) + ": " + label(p3.o), false);
     if (p3.deed) sendTo(p3.by, "deedOrderDone", { o: p3.o, ok: false });
@@ -9356,18 +9915,29 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function sayHold(type, msg, target) {
     const p3 = pend;
-    if (!p3 || p3.o !== "say" || p3.until < now()) return null;
+    if (!p3 || p3.o !== "say" && p3.o !== "lines" || p3.until < now()) return null;
     if (type === "Whisper" && reachable(target)) return null;
     const said3 = spoken(msg);
     if (/^\s*\?/.test(said3)) return null;
     if ((type !== "Whisper" || target === p3.by) && squash(said3).includes(squash(p3.text))) return null;
-    return "say your order first: \u201C" + p3.text + "\u201D (OOC in brackets still goes)";
+    return p3.o === "lines" ? "your lines first: \u201C" + p3.text + "\u201D, " + p3.n + " more (OOC in brackets still goes)" : "say your order first: \u201C" + p3.text + "\u201D (OOC in brackets still goes)";
   }
   var squash = (s3) => String(s3 || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   function heard2(type, msg, target) {
     if (!pend || pend.o === "come" || pend.until < now()) return;
     if (type === "Whisper" && target !== pend.by) return;
     const s3 = squash(msg);
+    if (pend.o === "lines") {
+      if (s3 !== squash(pend.text)) return;
+      pend.n = (pend.n || 1) - 1;
+      if (pend.n <= 0) {
+        done();
+        return;
+      }
+      note("\u270D\uFE0F " + (pend.of - pend.n) + " of " + pend.of + ".");
+      changed();
+      return;
+    }
     if (pend.o === "say" ? s3.includes(squash(pend.text)) : pend.o === "beg" ? /\bplease\b/.test(s3) : /\bthank(s| you|ing)?\b/.test(s3)) done();
   }
   var posOf = (c3) => {
@@ -9394,6 +9964,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
     }
     if (now() > pend.until) missed2();
+  }
+  function resetGaps() {
+    for (const k3 of Object.keys(last)) delete last[Number(k3)];
   }
   function ordersSafeword() {
     if (!pend) return false;
@@ -9428,8 +10001,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     asked3[mn] = Date.now();
     return sendTo(mn, "deedOrdersAsk", {});
   }
-  function sendOrder(mn, o3, text) {
-    return sendTo(mn, "deedOrder", { o: o3, text: oneLine(text || "", 150) });
+  function sendOrder(mn, o3, text, n3) {
+    return sendTo(mn, "deedOrder", { o: o3, text: oneLine(text || "", 150), ...typeof n3 === "number" ? { n: n3 } : {} });
   }
   function sendOrderSet(mn, o3, min) {
     return sendTo(mn, "deedOrderSet", { o: o3, min });
@@ -9438,7 +10011,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var lastAnswer = () => heardBack;
   function onOrderMsg(m3) {
     if (m3.type === "deedOrder") {
-      give(m3.from, String(m3.o || ""), String(m3.text || ""), true);
+      give(m3.from, String(m3.o || ""), String(m3.text || ""), true, typeof m3.n === "number" && isFinite(m3.n) ? m3.n : void 0);
       return true;
     }
     if (m3.type === "deedOrdersAsk") {
@@ -9454,7 +10027,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     if (m3.type === "deedOrders") {
       if (!asked3[m3.from] || Date.now() - asked3[m3.from] > 12e4) return true;
-      const list2 = (Array.isArray(m3.list) ? m3.list : []).slice(0, 20).map((x2) => {
+      const list2 = (Array.isArray(m3.list) ? m3.list : []).slice(0, 60).map((x2) => {
         const o3 = x2 && typeof x2 === "object" ? x2 : {};
         return { id: oneLine(o3.id, 10), label: oneLine(o3.label, 40), may: o3.may === true, min: oneLine(o3.min, 10) };
       }).filter((x2) => byId2(x2.id));
@@ -9469,12 +10042,32 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     return false;
   }
+  var ARMS = { down: "armsdown", relax: "armsdown", spread: "yoked", up: "up", back: "back", elbows: "elbows", wrists: "wrists" };
+  var LEGS = { normal: "stand", stand: "stand", up: "stand", kneel: "kneel", kneelspread: "spread", spread: "spread", close: "legsclosed", closed: "legsclosed", together: "legsclosed", fours: "fours", allfours: "fours" };
   function readWhisper(text) {
     const t3 = String(text || "").trim();
     if (t3[0] !== "!") return null;
-    const body = t3.slice(1).trim(), low = body.toLowerCase().replace(/\s+/g, " ");
-    if (/^say\b/.test(low)) return { o: "say", text: body.slice(3).trim() };
-    for (const d3 of ORDERS) if (d3.id !== "say" && d3.words.some((w3) => low === w3 || low === w3 + "!" || low === w3 + ".")) return { o: d3.id, text: "" };
+    const body = t3.slice(1).trim(), low = body.toLowerCase().replace(/\s+/g, " ").replace(/[!.]+$/, "");
+    const head = low.split(" ")[0], rest = body.slice(body.toLowerCase().indexOf(head) + head.length).trim(), restLow = rest.toLowerCase();
+    if (head === "say") return { o: "say", text: rest };
+    if (head === "saynow" || head === "forcesay") return { o: "saynow", text: rest };
+    if (head === "lines") {
+      const m3 = /^(\d+)\s+([\s\S]+)$/.exec(rest);
+      return { o: "lines", text: m3 ? m3[2] : rest, n: m3 ? parseInt(m3[1], 10) : 0 };
+    }
+    if (head === "eyes" || head === "mouth" || head === "emoticon") return { o: head, text: rest };
+    if (head === "arms" && ARMS[restLow]) return { o: ARMS[restLow], text: "" };
+    if (head === "legs" && LEGS[restLow]) return { o: LEGS[restLow], text: "" };
+    if (head === "orgasm" && rest) {
+      if (/^(forced?|now|come)$/.test(restLow)) return { o: "climax", text: "" };
+      if (/^ruin(ed)?$/.test(restLow)) return { o: "ruin", text: "" };
+      if (restLow === "stop") return { o: "calm", text: "" };
+      if (/^\d+$/.test(restLow)) return { o: "arousal", text: "", n: parseInt(restLow, 10) };
+    }
+    if (head === "arousal") return { o: "arousal", text: "", n: /^\d+$/.test(restLow) ? parseInt(restLow, 10) : -1 };
+    if (head === "goto" || head === "goandwait") return { o: "goto", text: rest, n: head === "goandwait" ? 1 : 0 };
+    if (head === "cell" || head === "asylum" || head === "keys" || head === "keydeposit") return { o: head === "keydeposit" ? "keys" : head, text: rest };
+    for (const d3 of ORDERS) if (d3.id !== "say" && d3.words.some((w3) => low === w3)) return { o: d3.id, text: "" };
     return null;
   }
   function initOrders(mod2) {
@@ -9488,7 +10081,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         try {
           if (d3 && d3.Type === "Whisper" && isMember(d3.Sender) && d3.Sender !== me() && typeof d3.Content === "string") {
             const o3 = readWhisper(d3.Content);
-            if (o3) give(d3.Sender, o3.o, o3.text, false);
+            if (o3) give(d3.Sender, o3.o, o3.text, false, o3.n);
           }
         } catch (e3) {
         }
@@ -9514,6 +10107,22 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/orders.tsx
   var placeWord = (r3) => r3 === "off" ? "Nobody" : UP_FROM[r3] || r3;
+  var nameOfOrder = (o3) => (ORDERS.find((d3) => d3.id === o3) || { label: o3 }).label.toLowerCase();
+  var GROUPS2 = { body: "\u{1F9CD} Body", face: "\u{1F642} Face", speech: "\u{1F4AC} Speech", arousal: "\u{1F497} Arousal", rooms: "\u{1F6AA} Rooms", timeout: "\u23F3 Time-outs" };
+  var HOW = {
+    say: " <the line>",
+    saynow: " <the line>",
+    lines: " <how many> <the sentence>",
+    eyes: " open|close|up|down",
+    mouth: " close|open|wide|tongue|smile",
+    emoticon: " hearts|sleep|\u2026",
+    arousal: " <0 to 100>",
+    goto: " <room> (or !goandwait: made if it isn't there)",
+    cell: " <minutes>",
+    asylum: " <time>|cancel",
+    keys: " <time>|cancel"
+  };
+  var TIMES = [["5 minutes", 5], ["15 minutes", 15], ["30 minutes", 30], ["an hour", 60], ["3 hours", 180], ["12 hours", 720], ["a day", 1440], ["3 days", 4320], ["a week", 10080]];
   function OrdersScreen() {
     const [said3, setSaid] = d2(""), mine3 = may(me(), "orders"), p3 = pending();
     const lately = entries().filter((e3) => e3.k === "order").slice(-12).reverse();
@@ -9522,9 +10131,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("p", { children: [
           "Orders somebody can whisper you, like ",
           /* @__PURE__ */ u2("b", { children: "!kneel" }),
+          ", ",
+          /* @__PURE__ */ u2("b", { children: "!eyes close" }),
           " or ",
-          /* @__PURE__ */ u2("b", { children: "!say I'm a good cow" }),
-          ", or give from their Deed's page for you. A pose is done for you, if you could take it yourself and your Rule book allows it. Come here, beg and thank are yours to do within 90 seconds. Told to say a line, nothin' else you say goes till you've typed it out and sent it (OOC in brackets does, and whispers to your owner, keyholders and the farm); after 5 minutes your Deed says it for you, and it counts as missed."
+          /* @__PURE__ */ u2("b", { children: "!lines 10 I obey" }),
+          ", or give from their Deed's page for you (a pad of buttons, everything they may give). A pose is done for you, if you could take it yourself and your Rule book allows it. Come here, beg and thank are yours to do within 90 seconds. Told to say a line, nothin' else you say goes till you've typed it out and sent it (OOC in brackets does, and whispers to your owner, keyholders and the farm); after 5 minutes your Deed says it for you, and it counts as missed."
         ] }),
         /* @__PURE__ */ u2("p", { class: "muted", children: `A missed order counts in your Tally, and as breakin' "Obey orders" if that rule's on you. Your safeword clears an order that's waitin'. Bein' offline never misses one.` })
       ] }),
@@ -9544,14 +10155,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "Who may give which" }),
         !mine3 && /* @__PURE__ */ u2("p", { class: "muted", children: `That isn't yours to change just now (your Ties say who may: "Say who may give which order").` }),
-        /* @__PURE__ */ u2("ul", { class: "list", children: ORDERS.map((d3) => /* @__PURE__ */ u2("li", { children: [
+        /* @__PURE__ */ u2("ul", { class: "list", children: ORDERS.map((d3, i4) => [i4 === 0 || groupOf(ORDERS[i4 - 1]) !== groupOf(d3) ? /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("b", { children: GROUPS2[groupOf(d3)] }) }) : null, /* @__PURE__ */ u2("li", { children: [
           /* @__PURE__ */ u2("span", { class: "grow", children: [
             /* @__PURE__ */ u2("b", { children: d3.label }),
             " ",
             /* @__PURE__ */ u2("span", { class: "muted", children: [
               "\xB7 !",
               d3.words[0],
-              d3.id === "say" ? " <the line>" : "",
+              HOW[d3.id] || "",
               " \xB7 ",
               d3.about
             ] })
@@ -9570,7 +10181,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
               children: GIVE_FROM.map((r3) => /* @__PURE__ */ u2("option", { value: r3, children: placeWord(r3) }))
             }
           )
-        ] })) }),
+        ] })]) }),
         said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
       ] }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
@@ -9582,6 +10193,117 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] })
     ] });
   }
+  function Pad(props) {
+    const { mn, may: can, line, setLine } = props, off = !here(mn);
+    const [count3, setCount] = d2(5), [level, setLevel] = d2(50), [room, setRoom] = d2(""), [make, setMake] = d2(true), [mins5, setMins] = d2(15), [emo, setEmo] = d2("hearts");
+    const go2 = (id, text, n3) => {
+      sendOrder(mn, id, text, n3);
+      draw();
+    };
+    const any = (ids) => ids.some(can);
+    const B5 = (id, label2, text, n3, cls) => can(id) ? /* @__PURE__ */ u2("button", { class: "btn" + (cls ? " " + cls : ""), disabled: off, onClick: () => go2(id, text, n3), children: label2 }) : null;
+    const poses = ORDERS.filter((d3) => d3.pose && can(d3.id));
+    return /* @__PURE__ */ u2("div", { children: [
+      (poses.length > 0 || can("come")) && /* @__PURE__ */ u2("details", { class: "pad", open: true, children: [
+        /* @__PURE__ */ u2("summary", { children: GROUPS2.body }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          poses.map((d3) => /* @__PURE__ */ u2("button", { class: "btn pose", disabled: off, title: d3.about, onClick: () => go2(d3.id), children: [
+            /* @__PURE__ */ u2("img", { src: "Icons/Poses/" + d3.pose + ".png", alt: "", onError: (e3) => {
+              e3.currentTarget.style.display = "none";
+            } }),
+            d3.label
+          ] })),
+          can("come") && /* @__PURE__ */ u2("button", { class: "btn", disabled: off || !onMap(), title: onMap() ? "" : "Map rooms only", onClick: () => go2("come"), children: "Come here" })
+        ] })
+      ] }),
+      any(["eyes", "mouth", "emoticon"]) && /* @__PURE__ */ u2("details", { class: "pad", open: true, children: [
+        /* @__PURE__ */ u2("summary", { children: GROUPS2.face }),
+        can("eyes") && /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("span", { class: "muted", children: "Eyes" }),
+          EYES.map((x2) => B5("eyes", x2[1], x2[0]))
+        ] }),
+        can("mouth") && /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("span", { class: "muted", children: "Mouth" }),
+          MOUTH.map((x2) => B5("mouth", x2[1], x2[0]))
+        ] }),
+        can("emoticon") && /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("span", { class: "muted", children: "Emoticon" }),
+          /* @__PURE__ */ u2("select", { "aria-label": "Their emoticon", value: emo, onChange: (e3) => setEmo(e3.currentTarget.value), children: EMOTICONS.map((x2) => /* @__PURE__ */ u2("option", { value: x2[0], children: x2[1] })) }),
+          B5("emoticon", "Set it", emo)
+        ] })
+      ] }),
+      any(["say", "saynow", "lines", "beg", "thank"]) && /* @__PURE__ */ u2("details", { class: "pad", open: true, children: [
+        /* @__PURE__ */ u2("summary", { children: GROUPS2.speech }),
+        any(["say", "saynow", "lines"]) && /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("input", { type: "text", maxLength: 150, placeholder: "A line, or the sentence for their lines", "aria-label": "The line", value: line, onInput: (e3) => setLine(e3.currentTarget.value) }) }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          can("say") && /* @__PURE__ */ u2("button", { class: "btn", disabled: off || !line.trim(), title: "They type it out themselves: nothin' else goes till they have, and in 5 minutes it's said for them", onClick: () => {
+            go2("say", line.trim());
+            setLine("");
+          }, children: "Make them say it" }),
+          can("saynow") && /* @__PURE__ */ u2("button", { class: "btn", disabled: off || !line.trim(), title: "Said out loud by their Deed, right now", onClick: () => {
+            go2("saynow", line.trim());
+            setLine("");
+          }, children: "Say it now" }),
+          can("lines") && /* @__PURE__ */ u2("span", { class: "row", children: [
+            /* @__PURE__ */ u2("select", { "aria-label": "How many lines", value: String(count3), onChange: (e3) => setCount(parseInt(e3.currentTarget.value, 10)), children: [1, 3, 5, 10, 15, 20, 25, MAX_LINES].map((k3) => /* @__PURE__ */ u2("option", { value: String(k3), children: [
+              k3,
+              " time",
+              k3 === 1 ? "" : "s"
+            ] })) }),
+            /* @__PURE__ */ u2("button", { class: "btn", disabled: off || !line.trim(), title: "They type the sentence that many times, a minute a line", onClick: () => {
+              go2("lines", line.trim(), count3);
+              setLine("");
+            }, children: "Write lines" })
+          ] }),
+          B5("beg", "Beg"),
+          B5("thank", "Thank me")
+        ] })
+      ] }),
+      any(["edge", "climax", "ruin", "calm", "arousal"]) && /* @__PURE__ */ u2("details", { class: "pad", children: [
+        /* @__PURE__ */ u2("summary", { children: GROUPS2.arousal }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          B5("edge", "Edge"),
+          B5("climax", "Make them come"),
+          B5("ruin", "Ruin it"),
+          B5("calm", "Calm down")
+        ] }),
+        can("arousal") && /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("input", { type: "range", min: 0, max: 100, step: 5, "aria-label": "Their arousal", value: level, onInput: (e3) => setLevel(parseInt(e3.currentTarget.value, 10)) }),
+          /* @__PURE__ */ u2("span", { class: "num", children: level }),
+          B5("arousal", "Set it", "", level)
+        ] })
+      ] }),
+      can("goto") && /* @__PURE__ */ u2("details", { class: "pad", children: [
+        /* @__PURE__ */ u2("summary", { children: GROUPS2.rooms }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("input", { type: "text", maxLength: 30, placeholder: "Room name", "aria-label": "Room to send them to", value: room, onInput: (e3) => setRoom(e3.currentTarget.value) }),
+          /* @__PURE__ */ u2("label", { class: "row", children: [
+            /* @__PURE__ */ u2("input", { type: "checkbox", checked: make, onChange: (e3) => setMake(e3.currentTarget.checked) }),
+            " make it (private) if it isn't there"
+          ] })
+        ] }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: off || !room.trim(), onClick: () => go2("goto", room.trim(), make ? 1 : 0), children: "Send them there" }),
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: off, onClick: () => go2("goto", FARM_ROOM, 0), children: "Back to the farm" })
+        ] })
+      ] }),
+      any(["cell", "asylum", "keys", "timeleft", "drinks"]) && /* @__PURE__ */ u2("details", { class: "pad", children: [
+        /* @__PURE__ */ u2("summary", { children: GROUPS2.timeout }),
+        any(["cell", "asylum", "keys"]) && /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("select", { "aria-label": "For how long", value: String(mins5), onChange: (e3) => setMins(parseInt(e3.currentTarget.value, 10)), children: TIMES.map(([w3, m3]) => /* @__PURE__ */ u2("option", { value: String(m3), children: w3 })) }),
+          can("cell") && /* @__PURE__ */ u2("button", { class: "btn", disabled: off || mins5 > CELL_MAX, title: mins5 > CELL_MAX ? "The cell's an hour at most" : "Nothin' gets them out before the time's up", onClick: () => go2("cell", "", mins5), children: "The cell" }),
+          B5("asylum", "The asylum", "", mins5),
+          B5("keys", "Keys away", "", mins5)
+        ] }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          B5("asylum", "Let them out of the asylum", "cancel"),
+          B5("keys", "Keys back", "cancel"),
+          B5("timeleft", "How long's left?"),
+          B5("drinks", "Serve drinks")
+        ] })
+      ] })
+    ] });
+  }
   function GiveOrders(props) {
     const mn = props.mn, T4 = theirOrders(mn), [line, setLine] = d2(""), A2 = lastAnswer();
     const ok = here(mn) && !!props.ver;
@@ -9589,19 +10311,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("h2", { children: "\u{1F42E} Orders" }),
       !T4 && /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed says which orders you may give them. Without the Deed, whisper them: !kneel, !stand, !say and the line\u2026" }),
       T4 && !T4.list.some((x2) => x2.may) && /* @__PURE__ */ u2("p", { class: "muted", children: "They take no orders from you." }),
-      T4 && T4.list.some((x2) => x2.may) && /* @__PURE__ */ u2("div", { children: [
-        /* @__PURE__ */ u2("div", { class: "row", children: T4.list.filter((x2) => x2.may && x2.id !== "say").map((x2) => /* @__PURE__ */ u2("button", { class: "btn", disabled: !here(mn) || x2.id === "come" && !onMap(), title: x2.id === "come" && !onMap() ? "Map rooms only" : "", onClick: () => {
-          sendOrder(mn, x2.id);
-          draw();
-        }, children: x2.label })) }),
-        T4.list.some((x2) => x2.may && x2.id === "say") && /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("input", { type: "text", maxLength: 150, placeholder: "A line for them to say", value: line, onInput: (e3) => setLine(e3.currentTarget.value) }),
-          /* @__PURE__ */ u2("button", { class: "btn", disabled: !line.trim() || !here(mn), onClick: () => {
-            sendOrder(mn, "say", line.trim());
-            setLine("");
-          }, children: "Order them to say it" })
-        ] })
-      ] }),
+      T4 && T4.list.some((x2) => x2.may) && /* @__PURE__ */ u2(Pad, { mn, may: (id) => T4.list.some((x2) => x2.may && x2.id === id), line, setLine }),
       T4 && T4.set && /* @__PURE__ */ u2("details", { children: [
         /* @__PURE__ */ u2("summary", { children: "Who may give which (you may change it, up to your own place)" }),
         /* @__PURE__ */ u2("ul", { class: "list", children: T4.list.map((x2) => /* @__PURE__ */ u2("li", { children: [
@@ -9609,7 +10319,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           /* @__PURE__ */ u2("select", { "aria-label": "Who may order: " + x2.label, value: x2.min, onChange: (e3) => sendOrderSet(mn, x2.id, e3.currentTarget.value), children: GIVE_FROM.map((r3) => /* @__PURE__ */ u2("option", { value: r3, children: placeWord(r3) })) })
         ] })) })
       ] }),
-      A2 && A2.from === mn && /* @__PURE__ */ u2("div", { class: "say", children: A2.done ? (A2.ok ? "Done: " : "Missed: ") + A2.o : A2.ok ? "Order given: " + A2.o + "." : A2.why || "Not taken." }),
+      A2 && A2.from === mn && /* @__PURE__ */ u2("div", { class: "say", children: A2.done ? (A2.ok ? "Done: " : "Missed: ") + nameOfOrder(A2.o) : A2.ok ? A2.why || "Order given: " + nameOfOrder(A2.o) + "." : A2.why || "Not taken." }),
       /* @__PURE__ */ u2("button", { class: "btn", disabled: !ok, title: ok ? "" : "In the same room, and they need the Deed", onClick: () => askOrders(mn), children: T4 ? "Ask again" : "See what orders they take" })
     ] });
   }
@@ -9635,7 +10345,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     away: "You both need to be in the room.",
     nosuch: "There's no such brand."
   };
-  var tellRoom2 = (text) => {
+  var tellRoom3 = (text) => {
     if (!inRoom() || typeof W.ServerSend !== "function") return;
     sayAsDeed(() => W.ServerSend("ChatRoomChat", { Content: "Beep", Type: "Action", Dictionary: [{ Tag: "Beep", Text: text }] }));
   };
@@ -9699,7 +10409,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     bump("brands");
     add(o3.by, "brand", "took " + nameOf(o3.by) + "'s brand \u201C" + o3.words + "\u201D, witnessed by " + nameOf(witness2) + (welded.length ? "; welded on: " + welded.map(slotName).join(", ") : ""), true);
     note("\u{1F525} Sealed: you bear " + who(o3.by) + "'s brand, \u201C" + o3.words + "\u201D. " + who(witness2) + " witnessed it." + (not.length ? " Not welded (your limits, or nothin' there): " + not.map(slotName).join(", ") + "." : ""));
-    tellRoom2("\u{1F525} " + myName() + " bears " + nameOf(o3.by) + "'s brand: \u201C" + o3.words + "\u201D. Witnessed by " + nameOf(witness2) + ".");
+    tellRoom3("\u{1F525} " + myName() + " bears " + nameOf(o3.by) + "'s brand: \u201C" + o3.words + "\u201D. Witnessed by " + nameOf(witness2) + ".");
     const msg = { id: o3.id, words: o3.words, at: now(), wName: nameOf(witness2), name: myName() };
     sendTo(o3.by, "deedBrandSealed", msg);
     sendTo(witness2, "deedBrandSealed", { ...msg, witnessed: true });
@@ -10563,6 +11273,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.23", what: [
+      "The orders pad: on somebody's page, every order you may give them, one tap each, in sections (body, face, speech, arousal, rooms, time-outs).",
+      "New orders: every pose the game lets you take yourself (arms down, arms spread, elbows or wrists behind, legs together); eyes, mouth and your emoticon; say it now; write lines (a sentence, up to 30 times, a minute a line: nothin' else you say goes till they're done); edge, make them come, ruin it, calm down, or set the meter; go to a room (made, private, if it isn't there), or back to the farm.",
+      "The club's own time-outs: its isolation cell (up to an hour, and nothin' gets you out early), the asylum (up to a week), your keys locked away (up to a week), how long's left, and serving drinks for the maids. The cell, the asylum and the drinks are nobody's till you say so on your Orders page. Your safeword (outside hardcore) lets you out of the asylum and gives your keys back.",
+      "Without the Deed, they're whispers, BCX's and BC+'s ways too: !eyes close, !mouth smile, !emoticon hearts, !arms elbows, !legs together, !saynow, !lines 10 I obey, !orgasm forced, !arousal 50, !goto, !goandwait, !cell 15m, !asylum 2h, !keys 1d, !timeleft, !drinks."
+    ] },
     { v: "0.22", what: [
       "Their settings: your owner and keyholders can open your Farmhand Companion's switches (what the farm may do to you, and the farm's own switches) and your Dispensary's (who can dose you, its clock, which doses can take you) from your Deed's page, and change them. It's the new \u201CChange your add-on settings\u201D say-so on Ties: narrow it, or keep it to yourself. Your limits, privacy and how things look on your screen stay yours.",
       "You're told every change, and it's in your Ledger. Outside hardcore, your safeword puts back what they changed (unless you've changed it yourself since). In hardcore any keyholder may, and it holds."
@@ -11137,6 +11853,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const back2 = giveBack(), lifted = liftForSafeword(false), sets = setsSafeword();
     if (lifted.length) note("\u{1F54A}\uFE0F Safeword: every rule's off you (" + lifted.join(", ") + ").");
     if (sets.length) note("\u{1F54A}\uFE0F Safeword: the settings your keyholders changed are back as they were (" + sets.join("; ") + ").");
+    if (locksSafeword()) note("\u{1F54A}\uFE0F Safeword: the asylum's let you go, and your keys are back (where an order of your Deed's put them).");
     add(me(), "safe", (from === "game" ? "used the game's safeword" : "said the safeword in the Deed") + (back2 ? ": your say over your own Deed came back to you" : ""), true);
     if (back2) note("\u{1F54A}\uFE0F Safeword: your say over your own Deed is back with you. Your keyholders and owner can see that in your Ledger.");
     else if (from === "deed") note("\u{1F54A}\uFE0F Nothin' in your Deed holds you just now. The game's own safeword frees your body any time.");
@@ -11683,218 +12400,6 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         c3.Inventory = keep4;
       }
     });
-  }
-
-  // deed/src/rules/rooms.ts
-  var RANKS2 = [
-    { id: "owner", label: "your owner" },
-    { id: "key", label: "keyholders and up" },
-    { id: "lover", label: "lovers and up" },
-    { id: "mistress", label: "mistresses and up" },
-    { id: "white", label: "your whitelist and up" },
-    { id: "friend", label: "friends and up" }
-  ];
-  var R2 = (d3) => ({ group: "rooms", from: "both", ...d3 });
-  var ROOMS = [
-    R2({ id: "rooms.make", name: "No makin' rooms", about: "You can't make a room of your own.", canEnforce: true, canLog: true, settings: [] }),
-    R2({
-      id: "rooms.only",
-      name: "Only these rooms",
-      about: "You may go into these rooms and no others. With nothin' on the list, it isn't in force.",
-      canEnforce: true,
-      canLog: true,
-      settings: [{ id: "names", kind: "words", label: "Room names (whole names)", def: [], maxLen: 60, maxItems: 30 }]
-    }),
-    R2({
-      id: "rooms.stay",
-      name: "No leavin'",
-      about: "You can't leave the room. Bein' moved still works, and closin' the tab always does.",
-      canEnforce: true,
-      canLog: true,
-      settings: [{ id: "while", kind: "choice", label: "When", def: "always", options: [{ id: "always", label: "at all" }, ...RANKS2.map((r3) => ({ id: r3.id, label: "while " + r3.label + " is in the room" }))] }]
-    }),
-    R2({
-      id: "rooms.summon",
-      name: "Come when called",
-      about: "A beep with the words, and their room attached, and you're taken there after a little while.",
-      canEnforce: false,
-      canLog: false,
-      settings: [
-        { id: "rank", kind: "choice", label: "Who may call you", def: "owner", options: [{ id: "", label: "only those named" }, ...RANKS2] },
-        { id: "members", kind: "members", label: "And these people", def: [], maxItems: 20 },
-        { id: "words", kind: "text", label: "The words (or just \u201Csummon\u201D)", def: "Come to me", maxLen: 80 },
-        { id: "secs", kind: "number", label: "Seconds before you're taken", def: 15, min: 5, max: 300 }
-      ]
-    }),
-    R2({
-      id: "rooms.adminScreen",
-      name: "The room admin screen",
-      about: "It shows the room's background and who its admins are: not for you.",
-      canEnforce: false,
-      canLog: false,
-      settings: [{ id: "when", kind: "choice", label: "Closed to you", def: "blind", options: [{ id: "blind", label: "while you're blind" }, { id: "always", label: "always" }] }]
-    }),
-    R2({ id: "rooms.bound", name: "Admin while bound", about: "Restrained, you may still kick and ban, but nothin' else an admin does.", canEnforce: false, canLog: false, from: "BCX", settings: [] }),
-    R2({
-      id: "rooms.handover",
-      name: "Hand over admin",
-      about: "When you're admin, those of a place and up are given admin too.",
-      canEnforce: false,
-      canLog: false,
-      from: "BCX",
-      settings: [{ id: "rank", kind: "choice", label: "Given to", def: "owner", options: RANKS2 }, { id: "drop", kind: "toggle", label: "And you give yours up after", def: false }]
-    }),
-    R2({ id: "rooms.suitcase", name: "Always carry a suitcase", about: "The kidnappers' league's delivery job: when your suitcase slot's empty, you're given another.", canEnforce: false, canLog: false, from: "BCX", settings: [] })
-  ];
-  register(...ROOMS);
-  var atLeast = (mn, min) => {
-    const r3 = rankOf(mn);
-    return r3 !== "blocked" && r3 !== "self" && ix(r3) <= ix(min);
-  };
-  var roomFolk = () => (W.ChatRoomCharacter || []).map((c3) => c3 && c3.MemberNumber).filter((m3) => isMember(m3) && m3 !== me());
-  function mayLeave() {
-    if (!enforced("rooms.stay")) return true;
-    const w3 = setting("rooms.stay", "while");
-    return w3 !== "always" && !roomFolk().some((m3) => atLeast(m3, w3));
-  }
-  function mayEnter(name) {
-    if (!holds("rooms.only")) return true;
-    const l3 = (setting("rooms.only", "names") || []).map((x2) => x2.toLowerCase().trim()).filter((x2) => x2);
-    return !l3.length || l3.includes(String(name || "").toLowerCase().trim());
-  }
-  function mayCall(mn) {
-    if (!holds("rooms.summon") || !isMember(mn) || mn === me()) return false;
-    if ((setting("rooms.summon", "members") || []).includes(mn)) return true;
-    const r3 = setting("rooms.summon", "rank");
-    return !!r3 && atLeast(mn, r3);
-  }
-  var sleep = (ms) => new Promise((r3) => setTimeout(r3, ms));
-  var moving = false;
-  async function moveTo(room, space) {
-    if (moving) return;
-    moving = true;
-    try {
-      if (inRoom() && W.ChatRoomData && W.ChatRoomData.Name === room) return;
-      try {
-        if (typeof W.ServerPlayerIsInChatRoom === "function" && W.ServerPlayerIsInChatRoom() && typeof W.ChatRoomLeave === "function") W.ChatRoomLeave(true);
-      } catch (e3) {
-      }
-      if (typeof W.ChatSearchStart === "function") await W.ChatSearchStart(space || "X", ["Room", "MainHall"], { Background: "Introduction" });
-      for (let i4 = 0; i4 < 20 && W.CurrentScreen !== "ChatSearch"; i4++) await sleep(500);
-      if (typeof W.ServerRoomJoin === "function") await W.ServerRoomJoin(room);
-      else if (typeof W.ServerSend === "function") W.ServerSend("ChatRoomJoin", { Name: room });
-    } catch (e3) {
-    } finally {
-      moving = false;
-    }
-  }
-  var promoted = /* @__PURE__ */ new Set();
-  function roomTick() {
-    try {
-      if (!inRoom() || !W.ChatRoomData || !W.Player) return;
-      if (holds("rooms.handover") && typeof W.ChatRoomPlayerIsAdmin === "function" && W.ChatRoomPlayerIsAdmin()) {
-        const admins = Array.isArray(W.ChatRoomData.Admin) ? W.ChatRoomData.Admin : [];
-        let some = false;
-        for (const m3 of roomFolk()) if (atLeast(m3, setting("rooms.handover", "rank"))) {
-          if (admins.includes(m3)) some = true;
-          else if (!promoted.has(m3)) {
-            promoted.add(m3);
-            W.ServerSend("ChatRoomAdmin", { MemberNumber: m3, Action: "Promote" });
-          }
-        }
-        if (some && setting("rooms.handover", "drop") && typeof W.ChatRoomGetSettings === "function") {
-          const room = W.ChatRoomGetSettings(W.ChatRoomData);
-          room.Admin = admins.filter((m3) => m3 !== me());
-          room.Limit = String(room.Limit);
-          W.ServerSend("ChatRoomAdmin", { MemberNumber: me(), Action: "Update", Room: room });
-        }
-      }
-      if (holds("rooms.suitcase") && typeof W.InventoryGet === "function" && !W.InventoryGet(W.Player, "ItemMisc") && typeof W.KidnapLeagueOnlineBountyStart === "function" && typeof W.ReputationGet === "function" && W.ReputationGet("Kidnap") > 0 && typeof W.Player.CanTalk === "function" && W.Player.CanTalk()) W.KidnapLeagueOnlineBountyStart();
-    } catch (e3) {
-    }
-  }
-  function initRooms(mod2) {
-    const p3 = (name, prio, f4) => {
-      try {
-        mod2.hookFunction(name, prio, f4);
-      } catch (e3) {
-      }
-    };
-    p3("CommonSetScreen", 5, (args, next) => {
-      if (args[0] === "Online" && args[1] === "ChatAdmin" && W.ChatAdminMode === "create" && holds("rooms.make")) {
-        if (enforced("rooms.make")) {
-          breach("rooms.make", "Your Rule book: you can't make a room of your own.", true);
-          return Promise.resolve();
-        }
-        if (logged("rooms.make")) breach("rooms.make", "made a room", false);
-      }
-      return next(args);
-    });
-    p3("ChatSearchJoin", 5, (args, next) => {
-      const name = String(args[0] || "");
-      if (!mayEnter(name)) {
-        if (enforced("rooms.only")) {
-          breach("rooms.only", "Your Rule book: not that room.", true);
-          return true;
-        }
-        if (logged("rooms.only")) breach("rooms.only", "went into " + name, false);
-      }
-      return next(args);
-    });
-    p3("ChatRoomCanLeave", 6, (args, next) => mayLeave() ? next(args) : false);
-    p3("ChatRoomAttemptLeave", 5, (args, next) => {
-      if (holds("rooms.stay") && !mayLeave()) {
-        breach("rooms.stay", "Your Rule book: you stay in this room.", true);
-        return;
-      }
-      if (logged("rooms.stay") && !enforced("rooms.stay")) {
-        const w3 = setting("rooms.stay", "while");
-        if (w3 === "always" || roomFolk().some((m3) => atLeast(m3, w3))) breach("rooms.stay", "left the room", false);
-      }
-      return next(args);
-    });
-    p3("ServerAccountBeep", 7, (args, next) => {
-      const d3 = args[0], r3 = next(args);
-      try {
-        if (d3 && !d3.BeepType && mayCall(d3.MemberNumber) && typeof d3.Message === "string" && typeof d3.ChatRoomName === "string" && d3.ChatRoomSpace != null) {
-          const words2 = String(setting("rooms.summon", "words") || "").trim().toLowerCase(), msg = d3.Message.trim().toLowerCase();
-          if (msg === "summon" || words2 && msg.startsWith(words2)) {
-            const secs = setting("rooms.summon", "secs"), room = d3.ChatRoomName, space = d3.ChatRoomSpace, who3 = nameOf(d3.MemberNumber, d3.MemberName);
-            note("\u{1F4CF} " + who3 + " calls you to \u201C" + room + "\u201D: you're taken there in " + secs + " seconds.");
-            setTimeout(() => {
-              if (holds("rooms.summon")) void moveTo(room, space);
-            }, secs * 1e3);
-          }
-        }
-      } catch (e3) {
-      }
-      return r3;
-    });
-    p3("ChatRoomMenuButtonVisualState", 6, (args, next) => {
-      const r3 = next(args);
-      try {
-        if (args[0] === "RoomAdmin" && holds("rooms.adminScreen") && r3 && typeof r3 === "object") {
-          const blind = W.Player && typeof W.Player.IsBlind === "function" && W.Player.IsBlind();
-          if (setting("rooms.adminScreen", "when") === "always" || blind) r3.state = "Blocked";
-        }
-      } catch (e3) {
-      }
-      return r3;
-    });
-    const bound = () => holds("rooms.bound") && !!W.Player && typeof W.Player.IsRestrained === "function" && W.Player.IsRestrained();
-    p3("ChatAdminCanEdit", 0, (args, next) => bound() ? false : next(args));
-    p3("ChatRoomAdminAction", 5, (args, next) => {
-      if (bound() && args[0] !== "Kick" && args[0] !== "Ban") {
-        note("\u{1F4CF} Your Rule book: bound, you may only kick and ban.");
-        return;
-      }
-      return next(args);
-    });
-    p3("ChatRoomClearAllElements", 3, (args, next) => {
-      promoted.clear();
-      return next(args);
-    });
-    setInterval(roomTick, 5e3);
   }
 
   // deed/src/rules/social.ts
@@ -13254,6 +13759,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     askOrders,
     theirOrders,
     sendOrder,
+    resetGaps,
+    minutesIn,
+    locksSafeword,
     tallyAll,
     tallyCount: count,
     keepRoom,

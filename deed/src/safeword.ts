@@ -14,7 +14,7 @@ import { liftForSafeword } from "./rules/engine";
 import { punSafeword } from "./rules/punish";
 import { curseSafeword } from "./rules/curse";
 import { dealsSafeword } from "./deeds";
-import { ordersSafeword } from "./orders";
+import { ordersSafeword, locksSafeword } from "./orders";
 import { brandSafeword } from "./brand";
 import { shiftSafeword } from "./shifts";
 import { setsSafeword } from "./addonsets";
@@ -40,6 +40,7 @@ export function safeword(from: "game" | "deed"): void {
   const back = giveBack(), lifted = liftForSafeword(false), sets = setsSafeword();
   if (lifted.length) note("🕊️ Safeword: every rule's off you (" + lifted.join(", ") + ").");
   if (sets.length) note("🕊️ Safeword: the settings your keyholders changed are back as they were (" + sets.join("; ") + ").");
+  if (locksSafeword()) note("🕊️ Safeword: the asylum's let you go, and your keys are back (where an order of your Deed's put them).");
   add(me(), "safe", (from === "game" ? "used the game's safeword" : "said the safeword in the Deed") + (back ? ": your say over your own Deed came back to you" : ""), true);
   if (back) note("🕊️ Safeword: your say over your own Deed is back with you. Your keyholders and owner can see that in your Ledger.");
   else if (from === "deed") note("🕊️ Nothin' in your Deed holds you just now. The game's own safeword frees your body any time.");

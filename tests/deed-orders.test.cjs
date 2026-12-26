@@ -57,7 +57,8 @@ function page(o) {
   const wh = (from, t) => P.w.ChatRoomMessage({ Type: "Whisper", Sender: from, Content: t });
   ok(D.readWhisper("!Kneel.").o === "kneel" && D.readWhisper("!all fours").o === "fours" && D.readWhisper("!say Moo moo").text === "Moo moo" && !D.readWhisper("hello") && !D.readWhisper("!dance"), "whispers read: !kneel, !all fours, !say and its line; not plain talk or an order there isn't");
   const L0 = D.orderList(OWNER), L1 = D.orderList(STRANGER), L2 = D.orderList(LOVER);
-  ok(L0.every((x) => x.may) && L1.every((x) => !x.may) && L2.find((x) => x.id === "kneel").may && !L2.find((x) => x.id === "say").may, "at first: her owner may give any; a lover kneel, stand and thank; a stranger none");
+  const OFF = ["cell", "asylum", "drinks"];   // (Dec 25: nobody's till she says)
+  ok(L0.filter((x) => !OFF.includes(x.id)).every((x) => x.may) && L0.filter((x) => OFF.includes(x.id)).every((x) => !x.may) && L1.every((x) => !x.may) && L2.find((x) => x.id === "kneel").may && !L2.find((x) => x.id === "say").may, "at first: her owner may give any; a lover kneel, stand and thank; a stranger none");
   wh(OWNER, "!kneel"); await wait(50);
   ok(P.poses.includes("Kneel") && D.tallyCount("orders") === 1 && D.st().ledger.some((e) => e.k === "order" && /kneel \(done\)/.test(e.what)) && P.local.some((h) => /orders you: kneel/.test(h)), "her owner whispers !kneel: she kneels, it's counted and written, and she's told");
   wh(STRANGER, "!kneel"); await wait(50);
@@ -131,7 +132,7 @@ function page(o) {
   P.sent.length = 0;
   P.hid(LOVER, "deedOrdersAsk", {}); P.hid(STRANGER, "deedOrdersAsk", {}); await wait(50);
   const a1 = P.to(LOVER, "deedOrders").pop(), a2 = P.to(STRANGER, "deedOrders").pop();
-  ok(a1 && a1.set === false && a1.list.map((x) => x.id).join() === "kneel,stand,thank" && a2 && a2.list.length === 0, "askin' what orders she takes: a lover hears kneel, stand and thank; a stranger, none");
+  ok(a1 && a1.set === false && a1.list.map((x) => x.id).join() === "kneel,stand,thank,armsdown,eyes,mouth" && a2 && a2.list.length === 0, "askin' what orders she takes: a lover hears kneel, stand, thank, arms down, eyes and mouth; a stranger, none");
   // from their Deed: an order and its answer
   await wait(10100);
   P.sent.length = 0;

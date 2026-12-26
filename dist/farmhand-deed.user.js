@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.25.0
+// @version      0.26.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.25.0" : "0.0.0";
+  var VERSION = true ? "0.26.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -310,6 +310,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     curseNever: [],
     deeds: { mine: {}, wrote: {} },
     tally: {},
+    stats: { wear: {}, rules: {} },
     rooms: {},
     orders: {},
     brand: { on: null, offer: null, given: [] },
@@ -403,6 +404,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const ta = obj(d3.tally);
     if (ta) {
       for (const [k3, v3] of Object.entries(ta).slice(0, 40)) if (/^[a-zA-Z]{1,16}$/.test(k3) && typeof v3 === "number" && isFinite(v3) && v3 >= 0) s3.tally[k3] = Math.min(v3, T);
+    }
+    const sx = obj(d3.stats);
+    for (const side of ["wear", "rules"]) {
+      const o3 = sx ? obj(sx[side]) : null;
+      if (o3) {
+        for (const [k3, v3] of Object.entries(o3).slice(0, 150)) if (k3.length >= 1 && k3.length <= 50 && !/[<>]/.test(k3) && typeof v3 === "number" && isFinite(v3) && v3 > 0) s3.stats[side][k3] = Math.min(v3, T);
+      }
     }
     const ro = obj(d3.rooms);
     if (ro) for (const [k3, v3] of Object.entries(ro).slice(0, 12)) {
@@ -813,7 +821,15 @@ One of mods you are using is using an old version of SDK. It will work for now b
     "shiftEarly",
     "orders",
     "ordersMissed",
-    "brands"
+    "brands",
+    "boundMs",
+    "gaggedMs",
+    "blindMs",
+    "deafMs",
+    "chasteMs",
+    "pluggedMs",
+    "kneelMs",
+    "edgeMs"
   ];
   function bump(k3, n3) {
     const T4 = st().tally, by = typeof n3 === "number" && isFinite(n3) ? Math.max(0, n3) : 1;
@@ -835,6 +851,77 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (d3) return d3 + " day" + (d3 === 1 ? "" : "s") + (h3 ? " " + h3 + " h" : "");
     if (h3) return h3 + " h" + (mm ? " " + mm + " min" : "");
     return mm + " min";
+  }
+  var yes = (P4, f4) => {
+    try {
+      return typeof P4[f4] === "function" && !!P4[f4].call(P4);
+    } catch (e3) {
+      return false;
+    }
+  };
+  function stateNow() {
+    const P4 = W.Player;
+    if (!P4 || !Array.isArray(P4.Appearance)) return {};
+    const A2 = P4.ArousalSettings || {};
+    return {
+      boundMs: yes(P4, "IsRestrained") || typeof P4.CanInteract === "function" && !yes(P4, "CanInteract"),
+      gaggedMs: yes(P4, "IsGagged"),
+      blindMs: yes(P4, "IsBlind"),
+      deafMs: yes(P4, "IsDeaf"),
+      chasteMs: yes(P4, "IsChaste"),
+      pluggedMs: yes(P4, "IsPlugged") || yes(P4, "IsVulvaFull") || yes(P4, "IsAssFull"),
+      kneelMs: yes(P4, "IsKneeling"),
+      edgeMs: A2.Active !== "Inactive" && Number(A2.Progress) >= 90
+    };
+  }
+  function gearNow() {
+    const P4 = W.Player, out = /* @__PURE__ */ new Set();
+    for (const x2 of P4 && Array.isArray(P4.Appearance) ? P4.Appearance : []) {
+      const it = x2;
+      const g2 = it && it.Asset && it.Asset.Group;
+      if (!g2 || g2.Category !== "Item" || !String(g2.Name || "").startsWith("Item")) continue;
+      const name = String(it.Craft && it.Craft.Name || it.Asset.Description || it.Asset.Name || "").replace(/[<>]/g, "").trim().slice(0, 50);
+      if (name) out.add(name);
+    }
+    return [...out];
+  }
+  var lastTick = 0;
+  var ticks = 0;
+  function statTick(at3) {
+    const t3 = typeof at3 === "number" ? at3 : Date.now(), dt = lastTick ? Math.min(12e4, Math.max(0, t3 - lastTick)) : 0;
+    lastTick = t3;
+    if (!dt) return;
+    const T4 = st().tally, on2 = stateNow();
+    let any = false;
+    for (const [k3, v3] of Object.entries(on2)) if (v3) {
+      T4[k3] = Math.min(4e12, (T4[k3] || 0) + dt);
+      any = true;
+    }
+    const W2 = st().stats.wear;
+    for (const g2 of gearNow()) {
+      W2[g2] = Math.min(4e12, (W2[g2] || 0) + dt);
+      any = true;
+    }
+    const keys = Object.keys(W2);
+    if (keys.length > 150) for (const k3 of keys.sort((a3, b2) => W2[a3] - W2[b2]).slice(0, keys.length - 150)) delete W2[k3];
+    if (any && !T4.since) T4.since = now();
+    if (any && ++ticks % 10 === 0) save();
+  }
+  function initStats() {
+    setInterval(() => {
+      try {
+        statTick();
+      } catch (e3) {
+      }
+    }, 6e4);
+  }
+  function bumpRule(id) {
+    const R3 = st().stats.rules;
+    R3[id] = Math.min(4e12, (R3[id] || 0) + 1);
+  }
+  function statLists() {
+    const S7 = st().stats, top = (o3, n3) => Object.entries(o3).sort((a3, b2) => b2[1] - a3[1]).slice(0, n3);
+    return { wear: top(S7.wear, 12), rules: top(S7.rules, 12) };
   }
 
   // deed/src/ring.ts
@@ -1585,6 +1672,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     save(soon);
   }
   var entries = () => st().ledger.slice();
+  var pairs = (x2, ok) => (Array.isArray(x2) ? x2 : []).slice(0, 12).filter((p3) => Array.isArray(p3) && typeof p3[0] === "string" && ok(p3[0]) && typeof p3[1] === "number" && isFinite(p3[1]) && p3[1] > 0).map((p3) => [p3[0], p3[1]]);
   var theirs2 = {};
   var theirLedger = (mn) => theirs2[mn] || null;
   var askedAt3 = {};
@@ -1605,7 +1693,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         sendTo(m3.from, "deedLedgerNo", {});
         return true;
       }
-      sendTo(m3.from, "deedLedger", { name: myName(), list: onlyTheirs(entries(), m3.from, (e3) => e3.by === m3.from).slice(-150), tally: seesAll(m3.from) ? tallyAll() : void 0 });
+      sendTo(m3.from, "deedLedger", { name: myName(), list: onlyTheirs(entries(), m3.from, (e3) => e3.by === m3.from).slice(-150), tally: seesAll(m3.from) ? tallyAll() : void 0, lists: seesAll(m3.from) ? statLists() : void 0 });
       if (m3.from !== me() && now() - (readAt[m3.from] || 0) > 36e5) {
         readAt[m3.from] = now();
         add(m3.from, "read", "read your Ledger");
@@ -1619,7 +1707,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (ta) {
         for (const [k3, v3] of Object.entries(ta).slice(0, 40)) if (/^[a-zA-Z]{1,16}$/.test(k3) && typeof v3 === "number" && isFinite(v3) && v3 >= 0) tally[k3] = v3;
       }
-      theirs2[m3.from] = { at: now(), name: oneLine(m3.name, 40), no: false, tally: ta ? tally : void 0, list: list3.slice(-150).map((x2) => {
+      const li = m3.lists && typeof m3.lists === "object" ? m3.lists : null;
+      const lists = li ? { wear: pairs(li.wear, (k3) => k3.length <= 50 && !/[<>]/.test(k3)), rules: pairs(li.rules, (k3) => /^[a-z][a-zA-Z0-9.]{0,40}$/.test(k3)) } : void 0;
+      theirs2[m3.from] = { at: now(), name: oneLine(m3.name, 40), no: false, tally: ta ? tally : void 0, lists, list: list3.slice(-150).map((x2) => {
         const o3 = x2 && typeof x2 === "object" ? x2 : {};
         return { t: typeof o3.t === "number" && isFinite(o3.t) ? o3.t : 0, by: isMember(o3.by) ? o3.by : 0, k: typeof o3.k === "string" ? o3.k : "set", what: clip(o3.what, 200) };
       }) };
@@ -2515,6 +2605,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     (S7.breaks[id] = S7.breaks[id] || []).push(t3);
     if (S7.breaks[id].length > 50) S7.breaks[id].splice(0, S7.breaks[id].length - 50);
     bump("broke");
+    bumpRule(id);
     if (state(id).log && t3 - (lastBreak[id] || 0) > 6e4) {
       lastBreak[id] = t3;
       add(me(), "broke", (stopped2 ? "tried to break" : "broke") + " \u201C" + d3.name + "\u201D");
@@ -9289,7 +9380,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function TallyView(props) {
-    const t3 = props.t, x2 = props.extra;
+    const t3 = props.t, x2 = props.extra, L2 = props.lists;
+    const time = (k3) => n2(t3, k3) ? span(n2(t3, k3)) : "none yet";
     const hardMs = n2(t3, "hardMs") + (x2 ? x2.hardNow : 0);
     return /* @__PURE__ */ u2("div", { children: [
       /* @__PURE__ */ u2("div", { class: "card", children: [
@@ -9333,6 +9425,30 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           /* @__PURE__ */ u2(Row2, { label: "Brands taken", v: n2(t3, "brands") })
         ] })
       ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          "\u26D3\uFE0F",
+          " Time spent"
+        ] }),
+        /* @__PURE__ */ u2("ul", { class: "list tally", children: [
+          /* @__PURE__ */ u2(Row2, { label: "Bound", v: time("boundMs"), hint: "arms or legs held" }),
+          /* @__PURE__ */ u2(Row2, { label: "Gagged", v: time("gaggedMs") }),
+          /* @__PURE__ */ u2(Row2, { label: "Blindfolded", v: time("blindMs") }),
+          /* @__PURE__ */ u2(Row2, { label: "Deafened", v: time("deafMs") }),
+          /* @__PURE__ */ u2(Row2, { label: "Chaste", v: time("chasteMs") }),
+          /* @__PURE__ */ u2(Row2, { label: "Plugged or filled", v: time("pluggedMs") }),
+          /* @__PURE__ */ u2(Row2, { label: "Kneelin'", v: time("kneelMs") }),
+          /* @__PURE__ */ u2(Row2, { label: "On the edge", v: time("edgeMs"), hint: "90 or more on the meter" })
+        ] }),
+        L2 && L2.wear.length > 0 && /* @__PURE__ */ u2("div", { children: [
+          /* @__PURE__ */ u2("h3", { children: "Worn longest" }),
+          /* @__PURE__ */ u2("ul", { class: "list tally", children: L2.wear.map(([k3, v3]) => /* @__PURE__ */ u2(Row2, { label: k3, v: span(v3) })) })
+        ] }),
+        L2 && L2.rules.length > 0 && /* @__PURE__ */ u2("div", { children: [
+          /* @__PURE__ */ u2("h3", { children: "Rules broken most, all told" }),
+          /* @__PURE__ */ u2("ul", { class: "list tally", children: L2.rules.map(([k3, v3]) => /* @__PURE__ */ u2(Row2, { label: (defOf(k3) || { name: k3 }).name, v: v3 })) })
+        ] })
+      ] }),
       /* @__PURE__ */ u2("p", { class: "muted", children: n2(t3, "since") ? "Countin' since " + when(n2(t3, "since")) + "." : "Nothin' counted yet: it starts with the first thing that happens." })
     ] });
   }
@@ -9342,7 +9458,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const extra = { held: dealsMine().filter(live).length, hardNow: hardOn() && S7.hard.since ? Math.max(0, now() - S7.hard.since) : 0, top };
     return /* @__PURE__ */ u2("div", { children: [
       /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { children: "What you've kept, broken and served, counted as it happens. The Ledger shows the last things that happened; the Tally never forgets a number." }) }),
-      /* @__PURE__ */ u2(TallyView, { t: tallyAll(), extra })
+      /* @__PURE__ */ u2(TallyView, { t: tallyAll(), extra, lists: statLists() })
     ] });
   }
 
@@ -11365,7 +11481,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2(TheirNotebook, { mn, ver: ver || "", name }),
       L2 && !L2.no && L2.tally && /* @__PURE__ */ u2("div", { children: [
         /* @__PURE__ */ u2("h2", { children: "\u{1F4CA} Their Tally" }),
-        /* @__PURE__ */ u2(TallyView, { t: L2.tally })
+        /* @__PURE__ */ u2(TallyView, { t: L2.tally, lists: L2.lists })
       ] })
     ] });
   }
@@ -11682,6 +11798,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.26", what: [
+      "Time spent, in your Tally: how long you've been bound, gagged, blindfolded, deafened, chaste, plugged or filled, kneelin', and on the edge, counted once a minute while you're on.",
+      "Worn longest: the time in each piece of gear (a craft by its name). And every rule's breaks all told, not just the last 50.",
+      "Whoever may read your Ledger sees these on your page too (not a private Deed's writer)."
+    ] },
     { v: "0.25", what: [
       "Your notebook, in your Ledger: praise, a scoldin', or a note, up to 4,000 letters each. Your lovers can write in it to start with (\u201CWrite in your notebook\u201D on your Ties), and you can write your own. The newest 60 are kept on your account.",
       "Read it out: your keyholders (\u201CMake you read a note out loud\u201D), or whoever wrote a note, can have your Deed say it to the room, who wrote it first, a long one in pieces. Your safeword stops it halfway.",
@@ -13768,7 +13889,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
   };
   var geared = (k3) => k3 === "arms" ? !!P3() && typeof P3().CanInteract === "function" && !P3().CanInteract() : k3 === "gag" ? is("IsGagged") : k3 === "blind" ? is("IsBlind") : k3 === "chaste" ? is("IsVulvaChaste") : is("IsRestrained");
-  var lastTick = 0;
+  var lastTick2 = 0;
   function quotaTick() {
     if (!me()) return;
     const t3 = now(), day = dayOf(t3), c3 = counts();
@@ -13781,8 +13902,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       cDay = day;
       keep3();
     }
-    const dt = lastTick ? Math.min(60, Math.max(0, (Date.now() - lastTick) / 1e3)) / 60 : 0;
-    lastTick = Date.now();
+    const dt = lastTick2 ? Math.min(60, Math.max(0, (Date.now() - lastTick2) / 1e3)) / 60 : 0;
+    lastTick2 = Date.now();
     if (dt > 0 && inRoom()) {
       c3.on += dt;
       if (is("IsKneeling")) c3.kneel += dt;
@@ -13895,7 +14016,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }, judge: () => judge(counts(), cDay), reset: () => {
     C3 = null;
     cDay = "";
-    lastTick = 0;
+    lastTick2 = 0;
     askedAt5 = 0;
   }, bump: bump2 };
 
@@ -13932,6 +14053,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     initCurses();
     initQuotas(mod);
     initOrders(mod);
+    initStats();
     initShifts();
     initPeers(mod, () => {
       announce();
@@ -14191,6 +14313,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     pieces,
     resetNotes,
     readingNow,
+    statTick,
+    stateNow,
+    gearNow,
+    statLists,
     tallyAll,
     tallyCount: count,
     keepRoom,

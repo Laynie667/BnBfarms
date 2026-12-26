@@ -7,7 +7,8 @@ import { now } from "../clock";
 import { hardOn } from "../ring";
 import { dealsMine, live } from "../deeds";
 import { defOf } from "../rules/engine";
-import { tallyAll, span } from "../tally";
+import { tallyAll, span, statLists } from "../tally";
+import { type Lists } from "../ledger";
 import { when } from "./fmt";
 
 const n = (t: Record<string, number>, k: string): number => Math.round(t[k] || 0);
@@ -16,8 +17,9 @@ function Row(props: { label: string; v: string | number; hint?: string }) {
 }
 
 // the counts themselves, yours or somebody's (extra: what only your own Deed knows right now)
-export function TallyView(props: { t: Record<string, number>; extra?: { held: number; hardNow: number; top: { name: string; n: number }[] } }) {
-  const t = props.t, x = props.extra;
+export function TallyView(props: { t: Record<string, number>; lists?: Lists; extra?: { held: number; hardNow: number; top: { name: string; n: number }[] } }) {
+  const t = props.t, x = props.extra, L = props.lists;
+  const time = (k: string): string => (n(t, k) ? span(n(t, k)) : "none yet");
   const hardMs = n(t, "hardMs") + (x ? x.hardNow : 0);
   return (
     <div>
@@ -59,6 +61,21 @@ export function TallyView(props: { t: Record<string, number>; extra?: { held: nu
           <Row label="Brands taken" v={n(t, "brands")} />
         </ul>
       </div>
+      <div class="card">
+        <h2>{"\u26d3\ufe0f"} Time spent</h2>
+        <ul class="list tally">
+          <Row label="Bound" v={time("boundMs")} hint="arms or legs held" />
+          <Row label="Gagged" v={time("gaggedMs")} />
+          <Row label="Blindfolded" v={time("blindMs")} />
+          <Row label="Deafened" v={time("deafMs")} />
+          <Row label="Chaste" v={time("chasteMs")} />
+          <Row label="Plugged or filled" v={time("pluggedMs")} />
+          <Row label="Kneelin'" v={time("kneelMs")} />
+          <Row label="On the edge" v={time("edgeMs")} hint="90 or more on the meter" />
+        </ul>
+        {L && L.wear.length > 0 && <div><h3>Worn longest</h3><ul class="list tally">{L.wear.map(([k, v]) => <Row label={k} v={span(v)} />)}</ul></div>}
+        {L && L.rules.length > 0 && <div><h3>Rules broken most, all told</h3><ul class="list tally">{L.rules.map(([k, v]) => <Row label={(defOf(k) || { name: k }).name} v={v} />)}</ul></div>}
+      </div>
       <p class="muted">{n(t, "since") ? "Countin' since " + when(n(t, "since")) + "." : "Nothin' counted yet: it starts with the first thing that happens."}</p>
     </div>
   );
@@ -73,7 +90,7 @@ export function TallyScreen() {
   return (
     <div>
       <div class="card"><p>What you've kept, broken and served, counted as it happens. The Ledger shows the last things that happened; the Tally never forgets a number.</p></div>
-      <TallyView t={tallyAll()} extra={extra} />
+      <TallyView t={tallyAll()} extra={extra} lists={statLists()} />
     </div>
   );
 }

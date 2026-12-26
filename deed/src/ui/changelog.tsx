@@ -2,6 +2,11 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.26", what: [
+    "Time spent, in your Tally: how long you've been bound, gagged, blindfolded, deafened, chaste, plugged or filled, kneelin', and on the edge, counted once a minute while you're on.",
+    "Worn longest: the time in each piece of gear (a craft by its name). And every rule's breaks all told, not just the last 50.",
+    "Whoever may read your Ledger sees these on your page too (not a private Deed's writer).",
+  ] },
   { v: "0.25", what: [
     "Your notebook, in your Ledger: praise, a scoldin', or a note, up to 4,000 letters each. Your lovers can write in it to start with (\u201cWrite in your notebook\u201d on your Ties), and you can write your own. The newest 60 are kept on your account.",
     "Read it out: your keyholders (\u201cMake you read a note out loud\u201d), or whoever wrote a note, can have your Deed say it to the room, who wrote it first, a long one in pieces. Your safeword stops it halfway.",

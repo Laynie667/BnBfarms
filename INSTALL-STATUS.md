@@ -15,7 +15,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
 | Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.125.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.0** |
-| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.25.0** |
+| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.26.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Deed 0.26.0: Time spent in the Tally (bound, gagged, blind, deaf, chaste, plugged, kneeling, edged, from the game's own checks once a minute), hours per piece of gear, every rule's breaks all told; shown to whoever may read the Ledger**
 - **Deed 0.25.0: The notebook: praise, scolds and notes up to 4,000 letters in the Ledger (new say-sos: write in it, make you read one out loud); read out to the room in pieces by keyholders or the writer; whispers !praise !scold !note !readout; safeword stops a reading**
 - **Deed 0.24.0: First come, first served: a second Deed with a rule another Deed holds can be signed; its clause waits its turn (shown on its page) and takes over when the first lets go; forbidden words, titles, swapped words and voice lines add up meanwhile**
 - **Companion 0.125.0 + Deed 0.23.0: The orders pad: every order you may give someone in one tap, in sections; new orders: every self-takeable pose, eyes/mouth/emoticon, say it now, write lines, edge/come/ruin/calm/set arousal, go to a room (made private if missing) or back to the farm, the club's cell, asylum, keys away, time left, serving drinks (cell/asylum/drinks off till the wearer allows); BCX/BC+ whisper forms; safeword lets them out of the asylum and gives keys back; the farm whistle waits while the club's cell or asylum holds someone**

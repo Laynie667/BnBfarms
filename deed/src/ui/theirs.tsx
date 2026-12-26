@@ -188,7 +188,7 @@ export function TheirsScreen(props: { mn: number }) {
         {asked && !L && <div class="say">Asked: their Deed answers if it lets you.</div>}
       </div>
       <TheirNotebook mn={mn} ver={ver || ""} name={name} />
-      {L && !L.no && L.tally && <div><h2>📊 Their Tally</h2><TallyView t={L.tally} /></div>}
+      {L && !L.no && L.tally && <div><h2>📊 Their Tally</h2><TallyView t={L.tally} lists={L.lists} /></div>}
     </div>
   );
 }

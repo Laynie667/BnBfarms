@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.124.0
+// @version      0.124.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.124.0";
+  var VERSION = "0.124.1";
 
   // shared/species.js
   var WORDS = {
@@ -42008,21 +42008,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
   }
-  function homeKeep(s) {
+  function clockOff(d) {
+    d = Number(d) || 0;
+    return Math.abs(d) > 5 * 6e4 ? Math.round(d / 6e4) * 6e4 : 0;
+  }
+  var shift2 = (t, off2) => Number(t) ? Number(t) + off2 : 0;
+  function homeKeep(s, d) {
     if (!s || typeof s !== "object") return;
     const ro = s.roam, prev = load7(), now2 = Date.now();
     if (!ro) {
       if (prev) save6(null);
       return;
     }
+    const off2 = clockOff(d);
     const h2 = {
       room: String(ro.room || prev && prev.room || "B&B Farm"),
       space: String(ro.space || prev && prev.space || "X"),
-      until: Number(ro.until) || 0,
+      until: shift2(ro.until, off2),
       left: Number(ro.left) || 0,
       mins: Number(ro.mins) || 60,
       perm: !!ro.perm,
-      ends: Number(s.contract && s.contract.until || ro.ends) || 0,
+      off: off2,
+      ends: shift2(s.contract && s.contract.until || ro.ends, off2),
       by: Array.isArray(ro.by) ? ro.by.filter(Number.isInteger).slice(0, 60) : [],
       props: Array.isArray(ro.props) ? ro.props.filter(Number.isInteger).slice(0, 12) : prev && prev.props || [],
       // (Dec 8) they hold the gate while she's away
@@ -42056,17 +42063,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function homeLocalPass() {
     const h2 = load7();
     if (!h2) return null;
+    const theirs2 = (l2) => l2 && h2.off && Number(l2.at) ? Object.assign({}, l2, { at: Number(l2.at) - h2.off }) : l2;
     if (Array.isArray(h2.locals) && h2.locals.length) {
       const l2 = h2.locals.shift();
       if (!h2.locals.length) delete h2.locals;
       save6(h2);
-      return l2;
+      return theirs2(l2);
     }
     if (!h2.local) return null;
     const l = h2.local;
     delete h2.local;
     save6(h2);
-    return l;
+    return theirs2(l);
   }
   function takeGift(h2) {
     return Array.isArray(h2.giftBy) && h2.giftBy.length ? h2.giftBy.shift() : 0;
@@ -42082,16 +42090,27 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!h2 || !atFarm(h2) || !Array.isArray(h2.props) || !h2.props.length) return false;
     return (W36.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== me7 && h2.props.includes(c.MemberNumber));
   }
-  function homeGate(botHere3, ro) {
+  function homeGate(botHere3, ro, d) {
     const now2 = Date.now();
     if (botHere3) {
-      if (!ro || ro.until && ro.until > now2) return "open";
+      if (!ro || ro.until && ro.until + clockOff(d) > now2) return "open";
       return ro.left > 0 ? "start" : "shut";
     }
     const h2 = load7();
     if (!h2 || !homeHeld() || h2.safeUntil > now2 || h2.ends && h2.ends <= now2) return "open";
     if (h2.until > now2) return "open";
     return h2.left > 0 ? "start" : "shut";
+  }
+  function homeBotStart() {
+    const h2 = load7(), now2 = Date.now();
+    if (!h2 || !(h2.left > 0) || h2.until > now2) return false;
+    h2.left--;
+    h2.until = now2 + (h2.perm ? 30 : h2.mins || 60) * 6e4;
+    h2.warned = [];
+    h2.spentFor = now2;
+    h2.late = false;
+    save6(h2);
+    return true;
   }
   function homeStartHere() {
     const h2 = load7(), now2 = Date.now();
@@ -43290,6 +43309,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (st3.lastState && m.set && typeof m.set === "object" && (m.base == null || m.base === st3.seq)) {
           const s = Object.assign({}, st3.lastState, m.set);
           for (const k of Array.isArray(m.del) ? m.del : []) delete s[k];
+          if (Number(m.at)) st3.botOff = Date.now() - Number(m.at);
           if (st3.store) s.store = st3.store;
           if (m.seq != null) st3.seq = m.seq;
           st3.lastState = s;
@@ -43317,6 +43337,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
           }
           if ("ink" in m.set) inkCounts(s.ink);
           if ("trophies" in m.set) trophyTell(s.trophies);
+          if ("roam" in m.set || (m.del || []).includes("roam")) {
+            try {
+              homeKeep(s, st3.botOff);
+              const l = homeLocalPass();
+              if (l) toBot("roamSpent", l);
+            } catch (e) {
+              console.warn("[Farmhand Companion] whistle:", e);
+            }
+          }
         } else askWhole();
         break;
       case "state":
@@ -43347,7 +43376,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           }
           inkCounts(m.state.ink);
           try {
-            homeKeep(m.state);
+            if (Number(m.state.at)) st3.botOff = Date.now() - Number(m.state.at);
+            homeKeep(m.state, st3.botOff);
             const l = homeLocalPass();
             if (l) toBot("roamSpent", l);
           } catch (e) {
@@ -44014,7 +44044,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     let gateMemo = { at: 0, g: "open" };
     const roamGate = () => {
       const s = st3.panel && st3.panel.s, ro = s && s.roam;
-      if (botHere2()) return !ro ? "open" : homeGate(true, ro);
+      if (botHere2()) return !ro ? "open" : homeGate(true, ro, st3.botOff);
       const now2 = Date.now();
       if (now2 - gateMemo.at < 500) return gateMemo.g;
       const g = homeGate(false);
@@ -44035,8 +44065,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
           gateMemo.at = 0;
           const g = roamGate();
           if (g === "start") {
-            if (botHere2()) sendCommand("roam start");
-            else {
+            if (botHere2()) {
+              sendCommand("roam start");
+              homeBotStart();
+            } else {
               homeStartHere();
               gateMemo.at = 0;
             }

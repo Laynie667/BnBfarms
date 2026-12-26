@@ -28,7 +28,7 @@ import { initPetTalk } from "./pettalk.js";   // animal speech at the top of a t
 import { initMemlog } from "./memlog.js";
 import { initClientPage } from "./clientpage.js";   // the BC Client's Farm page (Dec 20)
 import { initNetGuard } from "./netguard.js";
-import { initHomeward, homeKeep, homeLocalPass, homeWantOut, homeSafe, homeGate, homeHeld, homeStartHere } from "./homeward.js";
+import { initHomeward, homeKeep, homeLocalPass, homeWantOut, homeSafe, homeGate, homeHeld, homeStartHere, homeBotStart } from "./homeward.js";
 import { initBotScreen, screenNapping } from "./botscreen.js";
 import { initAllocWatch } from "./allocwatch.js";
 import { initTrim } from "./trimpics.js";
@@ -357,6 +357,7 @@ function onFarmMsg(m) {
       // base: the panel this patch goes on. Missed one (or have none)? Ask for a whole panel instead (Oct 27)
       if (st.lastState && m.set && typeof m.set === "object" && (m.base == null || m.base === st.seq)) {
         const s = Object.assign({}, st.lastState, m.set); for (const k of (Array.isArray(m.del) ? m.del : [])) delete s[k];
+        if (Number(m.at)) st.botOff = Date.now() - Number(m.at);   // (how far this clock is from the farm girl's, Dec 25)
         if (st.store) s.store = st.store;
         if (m.seq != null) st.seq = m.seq;
         st.lastState = s; st.panel.setState(s); parasiteSync(); if (st.client) st.client.changed(); try { if ("drawn" in m.set) drawnBodyFarmState(s.drawn); } catch (e) { /* fine */ }
@@ -365,6 +366,9 @@ function onFarmMsg(m) {
         if ("reins" in m.set || (m.del || []).includes("reins")) { try { reinsState(s.reins); } catch (e) { console.warn("[Farmhand Companion] reins:", e); } }   // on somebody's reins (cues.js)
         if ("ink" in m.set) inkCounts(s.ink);   // the counts your live ink prints (shared/ink)
         if ("trophies" in m.set) trophyTell(s.trophies);   // a trophy earned (trophies.js)
+        // (Dec 25) the whistle's roam rules come in changes too: a pass bought or started on the farm used to reach it only
+        // with the next whole panel, so it whistled them home 30 seconds out of the gate (YunFag's report)
+        if ("roam" in m.set || (m.del || []).includes("roam")) { try { homeKeep(s, st.botOff); const l = homeLocalPass(); if (l) toBot("roamSpent", l); } catch (e) { console.warn("[Farmhand Companion] whistle:", e); } }
       } else askWhole();
       break;
     case "state":
@@ -372,7 +376,7 @@ function onFarmMsg(m) {
       if (m.state && typeof m.state === "object") { st.seq = m.seq != null ? m.seq : 0; st.lastState = m.state; st.gotState = true; st.panel.setState(m.state); parasiteSync(); if (st.client) st.client.changed(); inkSync(); trophyTell(m.state.trophies); try { messBrand(brandShown(m.state.brand)); } catch (e) { console.warn("[Farmhand Companion] brand:", e); } try { drawnBodyFarmState(m.state.drawn); } catch (e) { console.warn("[Farmhand Companion] drawn body size:", e); } try { reinsState(m.state.reins); } catch (e) { console.warn("[Farmhand Companion] reins:", e); } inkCounts(m.state.ink);
         // the farm girl's whistle (homeward.js): their roam rules, kept for when they're off the farm; and a pass it kept
         // for them while they were away, for her books now they're back
-        try { homeKeep(m.state); const l = homeLocalPass(); if (l) toBot("roamSpent", l); } catch (e) { console.warn("[Farmhand Companion] whistle:", e); } }
+        try { if (Number(m.state.at)) st.botOff = Date.now() - Number(m.state.at); homeKeep(m.state, st.botOff); const l = homeLocalPass(); if (l) toBot("roamSpent", l); } catch (e) { console.warn("[Farmhand Companion] whistle:", e); } }
       break;
     case "reply":
     case "notice": {
@@ -751,7 +755,7 @@ function start() {
   let gateMemo = { at: 0, g: "open" };
   const roamGate = () => {   // "open", "start" (they hold a pass: walkin' out spends it) or "shut"
     const s = st.panel && st.panel.s, ro = s && s.roam;
-    if (botHere()) return !ro ? "open" : homeGate(true, ro);
+    if (botHere()) return !ro ? "open" : homeGate(true, ro, st.botOff);
     // (a proprietor standin' in reads what's kept on this computer: asked every frame, so worked out twice a second)
     const now = Date.now(); if (now - gateMemo.at < 500) return gateMemo.g;
     const g = homeGate(false); gateMemo = { at: now, g }; return g;
@@ -763,7 +767,7 @@ function start() {
     mod.hookFunction("ChatRoomAttemptLeave", 5, (args, next) => {
       try {
         gateMemo.at = 0; const g = roamGate();
-        if (g === "start") { if (botHere()) sendCommand("roam start"); else { homeStartHere(); gateMemo.at = 0; } }
+        if (g === "start") { if (botHere()) { sendCommand("roam start"); homeBotStart(); } else { homeStartHere(); gateMemo.at = 0; } }
         if (g === "shut" && (!st.roamToldAt || Date.now() - st.roamToldAt > 15000)) {
           st.roamToldAt = Date.now();
           st.panel.add(botHere() ? "🧭 The farm gate's shut, sugar: leavin' takes a roam pass. ?buy roampass (" + (((st.panel.s || {}).roam || {}).price || 30) + " ribbons), then try the door again."

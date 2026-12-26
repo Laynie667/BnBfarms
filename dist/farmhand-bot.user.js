@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.139.0
+// @version      0.139.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9043,8 +9043,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.139.0";
-  var COMPANION_VERSION = "0.124.0";
+  var VERSION = "0.139.1";
+  var COMPANION_VERSION = "0.124.1";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -13289,7 +13289,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           for (const k of Object.keys(c.lastParts)) if (!(k in s)) del.push(k);
           c.lastState = key;
           c.lastParts = parts;
-          enqueue(makeMsg("stateDiff", { set, del, base: c.seq || 0, seq }, mn));
+          enqueue(makeMsg("stateDiff", { set, del, base: c.seq || 0, seq, at: s.at }, mn));
           c.seq = seq;
           continue;
         }

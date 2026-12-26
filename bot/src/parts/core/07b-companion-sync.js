@@ -254,7 +254,7 @@
         for (const k of Object.keys(s)){ const v = JSON.stringify(s[k]); parts[k] = v; if (k !== "at" && c.lastParts[k] !== v) set[k] = s[k]; }
         for (const k of Object.keys(c.lastParts)) if (!(k in s)) del.push(k);
         c.lastState = key; c.lastParts = parts;
-        enqueue(makeMsg("stateDiff", { set, del, base: c.seq || 0, seq }, mn));
+        enqueue(makeMsg("stateDiff", { set, del, base: c.seq || 0, seq, at: s.at }, mn));   // (at: my clock, Dec 25, for the whistle's times)
         c.seq = seq;
         continue;
       }

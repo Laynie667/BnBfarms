@@ -130,5 +130,24 @@ let fails = 0; const ok = (c, msg) => { out(msg + ' -> ' + (c ? 'true' : 'false'
   await H.walkHome(H.homeState().h);
   ok(H.homeState().h.closedUntil > now() && /The farm's shut/.test(all()), 'the join says there\'s no such room: the farm\'s shut, and it waits');
   joinAnswer = null;
+
+  // ── Dec 25 (YunFag: "i use roam to go out 30 min, but the farm keep pull me back after 30 seconds") ──
+  // out the exit holdin' a pass, the farm girl here: she's asked, and its clock starts here too, so no whistle and no second pass
+  room('B&B Farm'); H.homeKeep({}); H.homeKeep(state({ left: 1, perm: true, mins: 30 })); H.homeReset(); said.length = 0; pops.length = 0;
+  ok(H.homeBotStart() && H.homeState().h.left === 0 && H.homeState().h.until > now() + 29 * 60000 && !H.homeState().h.local, 'out the exit with a pass: its half hour starts here too (hers goes on the books, not a second one)');
+  room('Somewhere Else'); window.ServerRoomSearch = async () => ({ value: [{ Name: 'B&B Farm' }], error: null }); H.homeTick(); await wait(50); H.homeTick();
+  ok(!H.homeState().countdown && !H.homeState().h.local && !/whistle/.test(all()), '...off the farm: no whistle, and no pass of its own');
+  ok(!H.homeBotStart(), '...and only once');
+  // a computer whose clock is off from hers: her times are moved onto it
+  ok(H.clockOff(60000) === 0 && H.clockOff(-4 * 60000) === 0 && H.clockOff(3 * 3600000 + 20000) === 3 * 3600000 && H.clockOff(-16 * 3600000 - 40000) === -16 * 3600000 - 60000, 'a clock off by a few minutes is left be; hours off are counted, to the minute');
+  const AHEAD = 8 * 3600000;   // this clock eight hours ahead of hers
+  H.homeKeep({}); H.homeKeep(state({ left: 0, perm: true, mins: 30, until: now() - AHEAD + 30 * 60000 }), AHEAD); H.homeReset(); said.length = 0;
+  ok(Math.abs(H.homeState().h.until - (now() + 30 * 60000)) < 61000, 'her pass, eight hours behind on this clock: moved onto it (still half an hour)');
+  H.homeTick(); await wait(50); H.homeTick();
+  ok(!H.homeState().countdown, '...so nobody\'s whistled home the moment they step out');
+  ok(H.homeGate(true, { left: 0, until: now() - AHEAD + 30 * 60000 }, AHEAD) === 'open' && H.homeGate(true, { left: 0, until: now() - AHEAD + 30 * 60000 }) === 'shut', '...and the farm gate reads it the same way');
+  hh = H.homeState().h; hh.local = { at: now(), started: true }; ls['fhc-home@500'] = JSON.stringify(hh);
+  const back = H.homeLocalPass();
+  ok(back && Math.abs(back.at - (now() - AHEAD)) < 61000, '...and a pass kept here goes back to her on her clock');
   out(fails ? 'FAIL ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

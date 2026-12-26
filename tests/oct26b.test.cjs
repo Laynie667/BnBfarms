@@ -46,6 +46,7 @@ const done=async(mn,ms)=>{ for(let i=0;i<60;i++){ await wait(250); if(!(W.__st()
   P(500).ribbons=(P(500).ribbons||0)+5; n=sent.length; W.__sync(); await wait(800);
   const df=to(500,'stateDiff',n);
   ok(df.length===1 && df[0].set && df[0].set.ribbons===P(500).ribbons && !to(500,'state',n).length && !('store' in df[0].set), 'a change goes as a diff of just that ('+Object.keys((df[0]||{}).set||{}).join(',')+')');
+  ok(df[0] && Math.abs(df[0].at-Date.now())<5000, '...and says when (my clock, Dec 25: the whistle keeps the roam pass by it)');
   n=sent.length; handlers.ChatRoomMessage({Sender:700,Type:'Hidden',Content:'FarmhandMsg',Dictionary:{v:2,type:'hello',ver:'0.43.0'}}); await wait(2500);
   const old=to(700,'state',n); ok(old.length && old[old.length-1].state.store && !to(700,'store',n).length, 'an older Companion still gets the whole panel, shelf and all');
   // ── the water rinses a third off ──

@@ -34,15 +34,24 @@ function tell(text) {
   try { if (typeof W.ServerShowBeep === "function") W.ServerShowBeep(text, 8000, { silent: false }); } catch (e) { /* fine */ }
 }
 
+// (Dec 25) the farm girl's times are her computer's clock: on a computer whose clock is off from hers by more than five
+// minutes (d: this clock less hers, measured when her panel came), they're moved onto this one (to the minute, so the
+// notes don't repeat), and what goes back to her is moved back
+export function clockOff(d) {
+  d = Number(d) || 0;
+  return Math.abs(d) > 5 * 60000 ? Math.round(d / 60000) * 60000 : 0;
+}
+const shift = (t, off) => (Number(t) ? Number(t) + off : 0);
 // the bot's state (on the farm): their roam rules, kept here for when they're off it
-export function homeKeep(s) {
+export function homeKeep(s, d) {
   if (!s || typeof s !== "object") return;
   const ro = s.roam, prev = load(), now = Date.now();
   if (!ro) { if (prev) save(null); return; }   // no summonin' contract any more
+  const off = clockOff(d);
   const h = {
     room: String(ro.room || (prev && prev.room) || "B&B Farm"), space: String(ro.space || (prev && prev.space) || "X"),
-    until: Number(ro.until) || 0, left: Number(ro.left) || 0, mins: Number(ro.mins) || 60, perm: !!ro.perm,
-    ends: Number((s.contract && s.contract.until) || ro.ends) || 0, by: Array.isArray(ro.by) ? ro.by.filter(Number.isInteger).slice(0, 60) : [],
+    until: shift(ro.until, off), left: Number(ro.left) || 0, mins: Number(ro.mins) || 60, perm: !!ro.perm, off,
+    ends: shift((s.contract && s.contract.until) || ro.ends, off), by: Array.isArray(ro.by) ? ro.by.filter(Number.isInteger).slice(0, 60) : [],
     props: Array.isArray(ro.props) ? ro.props.filter(Number.isInteger).slice(0, 12) : ((prev && prev.props) || []),   // (Dec 8) they hold the gate while she's away
     safeUntil: Math.max(ro.safe ? now + SAFE_MIN * 60000 : 0, (prev && prev.safeUntil) || 0), warned: [], at: now,
   };
@@ -62,9 +71,10 @@ export function homeSafe() { const h = load(); if (!h) return; h.safeUntil = Dat
 // she's away there can be several: the older ones wait in line, one handed over each time she's in touch.
 export function homeLocalPass() {
   const h = load(); if (!h) return null;
-  if (Array.isArray(h.locals) && h.locals.length) { const l = h.locals.shift(); if (!h.locals.length) delete h.locals; save(h); return l; }
+  const theirs = (l) => (l && h.off && Number(l.at) ? Object.assign({}, l, { at: Number(l.at) - h.off }) : l);   // (on her clock)
+  if (Array.isArray(h.locals) && h.locals.length) { const l = h.locals.shift(); if (!h.locals.length) delete h.locals; save(h); return theirs(l); }
   if (!h.local) return null;
-  const l = h.local; delete h.local; save(h); return l;
+  const l = h.local; delete h.local; save(h); return theirs(l);
 }
 // a pass a proprietor gave is used first, and costs nothin' on the farm girl's books
 function takeGift(h) { return Array.isArray(h.giftBy) && h.giftBy.length ? h.giftBy.shift() : 0; }
@@ -80,13 +90,21 @@ export function homeHeld() {
   if (!h || !atFarm(h) || !Array.isArray(h.props) || !h.props.length) return false;
   return (W.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== me && h.props.includes(c.MemberNumber));
 }
-export function homeGate(botHere, ro) {
+export function homeGate(botHere, ro, d) {
   const now = Date.now();
-  if (botHere) { if (!ro || (ro.until && ro.until > now)) return "open"; return ro.left > 0 ? "start" : "shut"; }
+  if (botHere) { if (!ro || (ro.until && ro.until + clockOff(d) > now)) return "open"; return ro.left > 0 ? "start" : "shut"; }
   const h = load();
   if (!h || !homeHeld() || h.safeUntil > now || (h.ends && h.ends <= now)) return "open";
   if (h.until > now) return "open";
   return h.left > 0 ? "start" : "shut";
+}
+// (Dec 25) out the farm's exit holdin' a pass, with the farm girl here: she's asked to start it, but they're gone before
+// her answer comes, so its clock starts here too (hers is the one on the books: nothin' goes to her for this one)
+export function homeBotStart() {
+  const h = load(), now = Date.now();
+  if (!h || !(h.left > 0) || h.until > now) return false;
+  h.left--; h.until = now + (h.perm ? 30 : h.mins || 60) * 60000; h.warned = []; h.spentFor = now; h.late = false; save(h);
+  return true;
 }
 // the farm girl's away and a proprietor holds the gate: the pass starts here, kept on this computer, and goes to her
 // books when she's back. A permanent contract's door is shut by BC+, so the Companion walks them out for it.

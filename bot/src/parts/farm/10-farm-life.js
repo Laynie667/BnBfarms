@@ -46,6 +46,7 @@
       const rest = stock.filter(m => !supped.has(m));
       let fetched = new Set(); try { if (pt) fetched = droneFeedFetch(rest, pt); } catch(e){ warn("drone fetch:", e); }   // (a chore drone fetches some of 'em instead)
       if (pt) for (const m of rest) if (!fetched.has(m)) teleport(m, pt, false);
+      for (const m of stock) if (hasCompanion(m)) enqueue(makeMsg("needs", { do: "fed" }, m));   // (Dec 25) their Companion's food and water, filled (needs.js)
       try { if (stock.length) subSay("feeding", stock[Math.floor(Math.random()*stock.length)]); } catch(e){ /* only a line */ }   // (now and then a line a player wrote for feedin' time: 10q2-submissions.js)
     }
     // curfew starts / ends
@@ -55,9 +56,10 @@
       if (cur){
         announce("🌙 Curfew, y'all! Stock to the barn and snuggle in"+(CFG.CURFEW_TAKES_BRONZE ? ", and I'll hold onto those bronze keys till mornin'" : "")+". Sweet dreams!");
         const pt = firstSpot("barn");
-        for (const m of presentStock()) if (!stockedNow(m) && !onShiftDrone(m)) { if (pt) teleport(m, pt, false); syncKeys(m, true); }
+        for (const m of presentStock()) if (!stockedNow(m) && !onShiftDrone(m)) { if (pt) teleport(m, pt, false); syncKeys(m, true); if (hasCompanion(m)) enqueue(makeMsg("needs", { do: "bed", on: true }, m)); }   // (the barn counts as a bed for their needs: needs.js)
       } else {
         announce("🌅 Rise and shine, sweeties! Curfew's lifted.");
+        for (const m of presentStock()) if (hasCompanion(m)) enqueue(makeMsg("needs", { do: "bed", on: false }, m));
         for (const r of Object.values(L.people)) delete r.begged;
         syncAllPresent(true);
       }

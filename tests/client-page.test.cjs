@@ -58,7 +58,7 @@ const fakeClient = (w) => { const C = { prov: {}, notes: [], changed: 0 };
     // for her keyholders, through The Farmhand's Deed (Dec 25): what the farm may do to her, and the farm's switches
     const FC = w.FarmhandCompanion, rp = FC.remotePrefs();
     const items = rp.flatMap((g) => g.items);
-    ok(rp.length === 2 && items.some((x) => x.id === "gear" && x.on === true) && items.some((x) => x.id === "sw:traps" && x.on === false) && !items.some((x) => x.id === "off"), "her keyholders' view: the farm's 'may' switches and the farm switches (never whether the Companion runs)");
+    ok(rp.length === 3 && rp.some((g) => g.id === "needs") && items.some((x) => x.id === "gear" && x.on === true) && items.some((x) => x.id === "sw:traps" && x.on === false) && !items.some((x) => x.id === "off"), "her keyholders' view: the farm's 'may' switches, her needs and clicker (Dec 25), and the farm switches (never whether the Companion runs)");
     const said = FC.setRemotePrefs({ ink: true, "sw:traps": true, off: true, "sw:nope": true });
     ok(said.length === 2 && cmds().includes("traps on") && FC.remotePrefs().flatMap((g) => g.items).find((x) => x.id === "ink").on === true, "their word: ink on, and traps asked of the farm girl; the Companion's own on-switch and unknown ones left be");
     ok(FC.hardPrefs().off.on === true, "...and the Companion stays on");

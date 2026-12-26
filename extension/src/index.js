@@ -53,7 +53,10 @@ import { setupText } from "./setup.js";   // the setup check, for a proprietor w
 import { initDrone, onDroneMsg, droneHides, droneHello, droneSafe, droneNow, droneOn, droneOff } from "./drone.js";   // drone duty (Dec 8)
 import { initNuggetCut, onNugMsg } from "./nuggetcut.js";   // a nugget drone drawn without limbs, on every screen (Dec 8)
 import { initAddonLoad } from "./addonload.js";   // other people's add-ons in one click: BC+ since FUSAM dropped it (Dec 23)
-import { initPlainText } from "./plaintext.js";   // BC+'s messages read as plain text before BC+ sees them (Dec 24)
+import { initPlainText } from "./plaintext.js";
+import { initNeeds, onNeedsMsg, onNeedsFarm, needsCmd, needGive, needsSafe } from "./needs.js";   // food, water, sleep, love (Dec 25)
+import { initClicker, onClickMsg, clickCmd, clickAt, clickTakes } from "./clicker.js";   // clicker trainin' (Dec 25)
+import { routineScene } from "./droneroutine.js";   // BC+'s messages read as plain text before BC+ sees them (Dec 24)
 
 // the SDK ships as an old-style module; this digs the real thing out either way
 const bcModSdk = sdkModule.default || sdkModule;
@@ -214,6 +217,7 @@ function sendCommand(text, typed) {
   // nobody whistles them home for a while
   try { if (/^roam (start|go|now|on)$/i.test(text)) homeWantOut(); if (/^(safe|safeword|red)$/i.test(text)) homeSafe(); } catch (e) { /* fine */ }
   try { if (/^(safe|safeword|red)$/i.test(text)) droneSafe(); } catch (e) { /* fine */ }   // (drone.js) off shift at once, lock or no lock
+  try { if (/^(safe|safeword|red)$/i.test(text)) needsSafe(); } catch (e) { /* fine */ }   // (needs.js) a doze ends, the sleepy dark lifts
   // (Dec 8) the farm girl's away and a proprietor's holdin' the gate: the pass starts right here, for her books later
   try { if (/^roam (start|go|now|on)$/i.test(text) && !botHere() && homeHeld()) { if (!homeStartHere()) st.panel.add("🧭 You haven't got a roam pass, sugar, and the farm girl's away, so none can be bought right now. Ask a proprietor for a pass, or wait for her.", "notice"); return; } } catch (e) { /* fine */ }
   if (botHere()) {
@@ -324,6 +328,8 @@ function onFarmMsg(m) {
   if (/^visor(Ask|Tune|Unlock|Unlocked|Name|Reset|Ok|State|Herd|Peek|View|Feed|Fed|Under|Film)$/.test(m.type)) { try { onVisorMsg(m); } catch (e) { console.warn("[Farmhand Companion] visor:", e); } return; }   // another Companion's visor (visor.js)
   if (/^disp(Hard|Ask|KeyState)$/.test(m.type)) { try { onWardMsg(m.from, m); } catch (e) { console.warn("[Farmhand Companion] keys:", e); } return; }   // somebody's Dispensary hardcore names you a keyholder (keys.js)
   if (/^drone(Release|Released)$/.test(m.type)) { try { onDroneMsg(m); } catch (e) { console.warn("[Farmhand Companion] drone:", e); } return; }   // a keyholder lets their drone go (drone.js)
+  if (/^needs(State|Ask|Give)$/.test(m.type)) { try { onNeedsMsg(m); } catch (e) { console.warn("[Farmhand Companion] needs:", e); } return; }   // somebody's bars, or their care (needs.js)
+  if (m.type === "click") { try { onClickMsg(m); } catch (e) { console.warn("[Farmhand Companion] clicker:", e); } return; }   // a clicker clicked at you (clicker.js)
   if (m.from !== BOT_MEMBER) return;     // only the farm bot gets to talk to the panel
   if (!/^(ping|state|stateDiff|store|roomlines)$/.test(m.type)) st.lastHeard = Date.now();   // (an answer to somethin' you sent)
   switch (m.type) {
@@ -398,6 +404,7 @@ function onFarmMsg(m) {
       if (text !== null) st.panel.addDoc({ text, kind: String(m.kind || "record"), who: String(m.who || "?"), about: m.about });
       break;
     }
+    case "needs": try { onNeedsFarm(m); } catch (e) { console.warn("[Farmhand Companion] needs:", e); } break;   // feedin' time, the barn at curfew (needs.js)
     case "drone":   // the farm puts its drone to work: a job's line, busy or not, let go, a saved uniform (drone.js, Dec 8)
       try { onDroneMsg(m); } catch (e) { console.warn("[Farmhand Companion] drone:", e); }
       break;
@@ -690,6 +697,8 @@ function start() {
   try { initDrone({ toBot, toChat, add: (t) => st.panel.add(t, "notice"), prefs: () => st.panel.prefs, botHere, mod, props: () => (st.panel.s && st.panel.s.props) || [], s: () => st.panel.s || {}, ask: (cmd) => st.panel.ask(cmd) }); } catch (e) { console.warn("[Farmhand Companion] drone:", e); }
   // (Dec 1) trance sounds (hypsound.js), and the player's own colour-blind mode on the trance screens (cbmode.js),
   // looked at again every few seconds so a change in Settings, or another account, shows straight away
+  try { initNeeds({ toChat, prefs: () => st.panel.prefs, mod, droneNow, droneScene: routineScene, clickTakes, click: clickAt }); } catch (e) { console.warn("[Farmhand Companion] needs:", e); }
+  try { initClicker({ toChat, prefs: () => st.panel.prefs, mod, give: needGive, arouse: (m) => arouse(m) }); } catch (e) { console.warn("[Farmhand Companion] clicker:", e); }
   try { initSound({ prefs: () => st.panel.prefs, setPref: (k, v) => st.panel.setPrefNow(k, v) }); } catch (e) { console.warn("[Farmhand Companion] trance sounds:", e); }
   const cbNowPref = () => { try { cbApply(String(st.panel.prefs.cbMode || "")); if (bedNow() && !soundOn()) bedOff(1); else soundLevel(); } catch (e) { /* fine */ } };
   cbNowPref(); setInterval(cbNowPref, 3000);
@@ -921,6 +930,14 @@ function start() {
       Tag: "farm",
       Description: "<command>: ask the B&B Farm girl, e.g. /farm stats",
       Action: (args) => { sendCommand(args, true); st.panel.toggle(true); },
+    }, {
+      Tag: "needs",
+      Description: "[eat | drink | sleep | wake]: your food, water, sleep and love, or see to them",
+      Action: (args) => { const r = needsCmd(args); if (r) toChat(r, "#c9a35b", true); },
+    }, {
+      Tag: "click",
+      Description: "<name> [1-3]: click a clicker at somebody",
+      Action: (args) => { const r = clickCmd(args); if (r) toChat(r, "#c9a35b", true); },
     }]);
   }
 

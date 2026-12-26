@@ -12,12 +12,16 @@
 */
 import { HARD_PREFS, setHardPrefsOn } from "./hardlock.js";
 import { SWITCH_INFO } from "./views/livestock.js";
+// (Dec 25) their needs and clicker: [label, on when unset]
+export const NEEDS_REMOTE = { needsOn: ["Needs: food, water, sleep, love", false], needsLow: ["Needs: feel it when one runs low", true], needsRoom: ["Needs: the room hears it too", true],
+  needsDark: ["Needs: sleepy, the view darkens", true], needsDoze: ["Needs: out of sleep, dozin' off", true], needsShare: ["Needs: others see the bars", true], clickOn: ["Clicker trainin'", false] };
 
 const cut = (s, n) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
 // groups of { id, label, on, hint }: "sw:<cmd>" for a farm switch
 export function remotePrefsOf(prefs, switches) {
   const p = prefs || {};
   const groups = [{ id: "farm", name: "What the farm may do to them", items: Object.entries(HARD_PREFS).filter(([k]) => k !== "off").map(([k, [label, inv]]) => ({ id: k, label, on: inv ? !p[k] : !!p[k] })) }];
+  groups.push({ id: "needs", name: "Their needs and clicker", items: Object.entries(NEEDS_REMOTE).map(([k, [label, def]]) => ({ id: k, label, on: p[k] == null ? def : !!p[k] })) });
   if (switches && typeof switches === "object") {
     groups.push({ id: "switches", name: "The farm's switches", items: SWITCH_INFO.map(([cmd, label, desc]) => ({ id: "sw:" + cmd, label, on: !!switches[cmd], hint: cut(desc, 160) })) });
   }
@@ -31,6 +35,11 @@ export function setRemoteOn(prefs, switches, want, set, after, send) {
     if (typeof v !== "boolean") continue;
     if (k === "off") continue;   // (whether the Companion runs at all is theirs alone)
     if (Object.prototype.hasOwnProperty.call(HARD_PREFS, k)) { hard[k] = v; continue; }
+    if (Object.prototype.hasOwnProperty.call(NEEDS_REMOTE, k)) {
+      const [label, def] = NEEDS_REMOTE[k], now = (prefs || {})[k] == null ? def : !!prefs[k];
+      if (now !== v) { set(k, v); said.push("Companion \"" + label + "\" " + (v ? "on" : "off")); }
+      continue;
+    }
     const m = /^sw:([a-z]{2,20})$/.exec(k), info = m && SWITCH_INFO.find((x) => x[0] === m[1]);
     if (!info || !sw || !!sw[info[0]] === v) continue;
     send(info[0] + " " + (v ? "on" : "off"));

@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.139.1** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.140.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.0** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.2.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.126.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.127.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.0** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.28.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.140.0 + Companion 0.127.0: Needs and clicker: food, water, sleep and love (off till switched on; run down only while online), bars in the room's corner, bowls, beds, feeding time at the trough and the barn at curfew, care from others (owner counts more), low lines, sleepy dark and dozing off with a Wake button, everybody's bars with Feed/Water/Pat, drone fuel/coolant/charge/maintenance, keyholder switches via the Deed; clicker training with trigger words or /click, synthesized click, ranks up to conditioned**
 - **Companion 0.126.0: Visor theater: its own player for films straight from their file: pause and play (a click on the film too), a bar to drag to skip with the time shown, fill the screen, and picture-in-picture (plays on off the room screen; the little window's buttons and media keys work it). Holding and skipping go to everybody wearing the visor in the room; a locked-on visor can't be held**
 - **Deed 0.28.0: Dice: rolls out loud (/deed roll 2d6+3), and super dice against somebody with the Deed: rounds that stack, each player setting what the other pays per lost round (restraints, lines, a rule for a while, one of their punishments, or a Deed), fair commit-reveal rolls checked by both sides, back out before the first roll, safeword stops a game**
 - **Deed 0.27.0: Names like BC+ Relationships (seen in place of theirs; the only name you may use; !callme; set by the say-so holder), the Rule book as a code (copy and put on, yours or theirs), /deed who**

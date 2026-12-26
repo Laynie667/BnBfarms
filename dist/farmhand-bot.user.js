@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.139.1
+// @version      0.140.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9043,8 +9043,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.139.1";
-  var COMPANION_VERSION = "0.126.0";
+  var VERSION = "0.140.0";
+  var COMPANION_VERSION = "0.127.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -16339,6 +16339,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (pt) {
           for (const m of rest) if (!fetched.has(m)) teleport(m, pt, false);
         }
+        for (const m of stock) if (hasCompanion(m)) enqueue(makeMsg("needs", { do: "fed" }, m));
         try {
           if (stock.length) subSay("feeding", stock[Math.floor(Math.random() * stock.length)]);
         } catch (e) {
@@ -16354,9 +16355,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
           for (const m of presentStock()) if (!stockedNow(m) && !onShiftDrone(m)) {
             if (pt) teleport(m, pt, false);
             syncKeys(m, true);
+            if (hasCompanion(m)) enqueue(makeMsg("needs", { do: "bed", on: true }, m));
           }
         } else {
           announce("\u{1F305} Rise and shine, sweeties! Curfew's lifted.");
+          for (const m of presentStock()) if (hasCompanion(m)) enqueue(makeMsg("needs", { do: "bed", on: false }, m));
           for (const r of Object.values(L2.people)) delete r.begged;
           syncAllPresent(true);
         }

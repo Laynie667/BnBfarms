@@ -197,13 +197,13 @@ function page(o) {
   p.sent.length = 0;
   p.cmds.find((c) => c.Tag === "deed").Action("");
   const R = p.root();
-  ok(R && R.querySelectorAll(".tile").length === 12 && /The Farmhand's Deed/.test(p.text()), "/deed opens the window: twelve tiles, BC+'s shape");
+  ok(R && R.querySelectorAll(".tile").length === 13 && /The Farmhand's Deed/.test(p.text()), "/deed opens the window: thirteen tiles, BC+'s shape");
   ok(R.querySelector("style") && /--a:#c9a35b/.test(R.querySelector("style").textContent), "in the farm's own colours, in its own shadow DOM");
   let docKeys = 0; p.w.document.addEventListener("keydown", () => docKeys++);
   p.click("Key ring");
   ok(/Your keyholders/.test(p.text()) && /Keys you hold/.test(p.text()) && /Peer/.test(p.text()), "the Key ring: your keyholders, hardcore, and the keys you hold");
   R.querySelector("main").dispatchEvent(new p.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
-  ok(R.querySelectorAll(".tile").length === 12 && docKeys === 0, "Esc goes back, and the game doesn't get the key");
+  ok(R.querySelectorAll(".tile").length === 13 && docKeys === 0, "Esc goes back, and the game doesn't get the key");
   p.click("Shifts");
   ok(/Your shifts/.test(p.text()) && !/Comin' later/.test(p.text()), "every tile's built now: Shifts opens its own page");
   R.querySelector("main").dispatchEvent(new p.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));

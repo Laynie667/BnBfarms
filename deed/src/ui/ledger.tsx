@@ -13,7 +13,7 @@ import { when } from "./fmt";
 import { notes, write, drop, readOut, NOTE_MAX, NOTE_ICON, NOTE_WORDS, type Note, type NoteKind } from "../notes";
 import { go } from "./nav";
 
-export const KIND_WORDS: Record<Kind, string> = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so", rule: "rules", broke: "broken", pun: "punishments", deed: "Deeds", curse: "curses", order: "orders", shift: "shifts", brand: "brands", note: "notebook" };
+export const KIND_WORDS: Record<Kind, string> = { hard: "hardcore", key: "keys", ask: "askin' out", safe: "safeword", move: "brought over", read: "read", set: "settings", perm: "say-so", rule: "rules", broke: "broken", pun: "punishments", deed: "Deeds", curse: "curses", order: "orders", shift: "shifts", brand: "brands", note: "notebook", dice: "dice" };
 const byWord = (mn: number, owner: number): string => (mn === owner ? (owner === me() ? "you" : "them") : mn === BOT ? "the farm" : mn ? nameOf(mn) : "the Deed");
 
 export function LedgerList(props: { list: Entry[]; owner: number }) {

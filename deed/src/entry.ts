@@ -12,6 +12,7 @@ import { runsDeed, deedVer, ping } from "./peers";
 import { rankOf, RANK_WORDS } from "./ladder";
 import { wards } from "./ring";
 import { nameFor } from "./names";
+import { rollDice } from "./dice";
 import { hardOn, keyholders, dueAt } from "./ring";
 import { safeword } from "./safeword";
 import { openWindow, closeWindow, whenClosed } from "./ui/window";
@@ -31,6 +32,7 @@ const SCREENS: Record<string, Screen> = {
   orders: { id: "orders", title: "Orders" }, order: { id: "orders", title: "Orders" },
   brand: { id: "brand", title: "Brand" }, witness: { id: "brand", title: "Brand" },
   shifts: { id: "shifts", title: "Shifts" },
+  dice: { id: "dice", title: "Dice" },
   ties: { id: "ties", title: "Ties" }, perms: { id: "ties", title: "Ties" }, permissions: { id: "ties", title: "Ties" }, roles: { id: "ties", title: "Ties" },
 };
 export function open(what?: string): void {
@@ -65,11 +67,13 @@ export function initCommand(): void {
   try {
     W.CommandCombine([{
       Tag: "deed",
-      Description: "[keys | ledger | tally | orders | brand | shifts | shift | ties | rules | punish | deeds | rooms | settings | status | who | safeword]: open The Farmhand's Deed",
+      Description: "[keys | ledger | tally | orders | brand | shifts | shift | ties | rules | punish | deeds | rooms | settings | status | who | roll 2d6 | dice | safeword]: open The Farmhand's Deed",
       Action: (args: string) => {
         const a = String(args || "").trim().toLowerCase();
         if (a === "safeword") { safeword("deed"); return; }
         if (a === "who") { whoHere(); return; }
+        // /deed roll 2d6+3 (dice.ts)
+        if (/^roll\b/.test(a)) { const spec = a.slice(4).trim() || "1d20"; if (!rollDice(spec)) note("\u{1F3B2} Dice like 1d20, 2d6+3 or d100: up to 20 dice of up to 1000 sides."); return; }
         // /deed shift (in, or out if you're on one), /deed shift pause
         if (a === "shift" || a === "shift in" || a === "shift out" || a === "shift pause") {
           const n = onShift();

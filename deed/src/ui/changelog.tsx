@@ -2,6 +2,12 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.28", what: [
+    "Dice (a new tile): any dice rolled out loud to the room (1d20, 2d6+3, d100), or /deed roll 2d6.",
+    "Super dice against somebody with the Deed, from their page: 1d100, then each rolls as many sides as the last came up, till somebody rolls a 1 and loses the round. Pick how many rounds (up to 10): each is a whole game, and the stakes stack.",
+    "Stakes: you set what THEY pay for each round they lose, round by round: restraints (how many, how long), lines to write, a rule for a while, one of the punishments already made for them, or a Deed of yours they sign. Nothin' set, it's a restraint a round (or climbin': one more each round). They see it before sayin' yes and settin' yours; you see theirs, and may still back out before the first roll.",
+    "Fair dice: neither Deed can pick the numbers, and each checks the other's rolls. Sayin' yes is your say-so for what's at stake (your limits still hold), and your safeword stops a game.",
+  ] },
   { v: "0.27", what: [
     "What you call people (on your Ties): a name you see in place of theirs, in the room and its chat. Marked the only name, their own doesn't go when you say it (a name with it in, like \u201cMistress Lana\u201d, does; OOC does). You set them, or whoever has \u201cName the people you know\u201d (your owner, to start with); somebody without the Deed whispers !callme Mistress. Outside hardcore, your safeword lets you use their own names again.",
     "Your Rule book as a code: copy the rules that are on (each as it's set, and when it holds) as a line of text, and put a code on, yours or somebody's from their page. What may not be set stays as it is.",

@@ -15,7 +15,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
 | Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.125.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.0** |
-| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.27.0** |
+| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.28.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Deed 0.28.0: Dice: rolls out loud (/deed roll 2d6+3), and super dice against somebody with the Deed: rounds that stack, each player setting what the other pays per lost round (restraints, lines, a rule for a while, one of their punishments, or a Deed), fair commit-reveal rolls checked by both sides, back out before the first roll, safeword stops a game**
 - **Deed 0.27.0: Names like BC+ Relationships (seen in place of theirs; the only name you may use; !callme; set by the say-so holder), the Rule book as a code (copy and put on, yours or theirs), /deed who**
 - **Deed 0.26.0: Time spent in the Tally (bound, gagged, blind, deaf, chaste, plugged, kneeling, edged, from the game's own checks once a minute), hours per piece of gear, every rule's breaks all told; shown to whoever may read the Ledger**
 - **Deed 0.25.0: The notebook: praise, scolds and notes up to 4,000 letters in the Ledger (new say-sos: write in it, make you read one out loud); read out to the room in pieces by keyholders or the writer; whispers !praise !scold !note !readout; safeword stops a reading**

@@ -590,6 +590,12 @@ export function liftPun(by: number, id: string): PunWhy | null {
 }
 
 // a Deed's over (deeds.ts): what it brought ends, and goes
+// one made for a moment (a stake lost at dice: dice.ts), gone once it's over
+export function forgetPun(id: string): boolean {
+  if (!defs()[id] || running().some((r) => r.id === id)) return false;
+  delete defs()[id]; changed();
+  return true;
+}
 export function dropDealPuns(ct: string): number {
   let n = 0;
   for (const d of Object.values(defs())) {

@@ -32,6 +32,7 @@ import { rankOf } from "./ladder";
 import { may } from "./perms";
 import { hardOn, keyholders, isKey, lock, addKey, unlock, wards } from "./ring";
 import { defOf, limitOf, whenDealLive, heldByDeal, cleanSettings, DEAL_ID, memo, remember, mergeFrom, MERGE } from "./rules/engine";
+import { diceSigns } from "./dice";
 import { putPun, dropDealPuns, onClauseBroken, summary as punSummary, punOf, type PunMake, PUN_WHY, type PunWhy } from "./rules/punish";
 import { cleanPunCfg, freshCond, type RuleState } from "./rules/types";
 import { cleanSrc } from "./rules/outfit";
@@ -540,6 +541,7 @@ export function onDealMsg(m: Msg): boolean {
       if (!c || c.writer !== from || c.signer !== me() || !c.clauses.length) return true;
       if (dealsMine().filter((x) => x.st === "offered").length >= MAX_OFFERS) return true;
       mine()[c.id] = c; save(); changed();
+      if (diceSigns(c.id, from)) return true;   // (a Deed you lost at dice: dice.ts)
       note("" + who(from) + " offers you a Deed: \u201c" + c.title + "\u201d. /deed deeds to read it in full, and sign it or turn it down.");
       return true;
     }

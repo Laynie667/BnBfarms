@@ -24,6 +24,8 @@ export const TILES: Tile[] = [
     what: "Counts: Deeds kept and broken, shifts worked, punishments served." },
   { icon: "🔥", name: "Brand", small: "The branding ceremony", screen: "brand",
     what: "The branding ceremony: hardcore's own, with a witness, sealed on both sides." },
+  { icon: "\u{1F3B2}", name: "Dice", small: "Rolls, and super dice for stakes", screen: "dice",
+    what: "Any dice rolled out loud, and super dice: a game of rounds against somebody, each of you settin' what the other pays for every round they lose." },
   { icon: "💞", name: "Ties", small: "Who you belong to, who may do what", screen: "ties" },
   { icon: "🏠", name: "Rooms", small: "Saved room setups", screen: "rooms",
     what: "Room setups kept and put back with one click." },

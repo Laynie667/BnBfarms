@@ -27,6 +27,7 @@ import { TheirBrand } from "./brand";
 import { TheirShiftsCard } from "./shifts";
 import { SayRow, NameForm, NameList } from "./ties";
 import { askNames, theirNames, sendName, nameAnswer } from "../names";
+import { TheirDiceCard } from "./dice";
 import { inDays, ago } from "./fmt";
 import { go } from "./nav";
 
@@ -205,6 +206,7 @@ export function TheirsScreen(props: { mn: number }) {
       </div>
       <TheirNotebook mn={mn} ver={ver || ""} name={name} />
       <TheirNames mn={mn} ver={ver || ""} />
+      <TheirDiceCard mn={mn} ver={ver || ""} />
       {L && !L.no && L.tally && <div><h2>📊 Their Tally</h2><TallyView t={L.tally} lists={L.lists} /></div>}
     </div>
   );

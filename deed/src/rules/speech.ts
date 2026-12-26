@@ -39,7 +39,7 @@ export const hasOOC = (s: string): boolean => parts(s).some((p) => p.ooc);
 export const onlyOOC = (s: string): boolean => hasOOC(s) && !/[\p{L}\p{N}]/u.test(spoken(s));
 const onSpoken = (s: string, f: (t: string) => string): string => parts(s).map((p) => (p.ooc || !/\S/.test(p.text) ? p.text : f(p.text))).join("");
 const esc = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const hasWord = (text: string, w: string): boolean => new RegExp("(^|[^\\p{L}\\p{N}])" + esc(w) + "($|[^\\p{L}\\p{N}])", "iu").test(text);
+export const hasWord = (text: string, w: string): boolean => new RegExp("(^|[^\\p{L}\\p{N}])" + esc(w) + "($|[^\\p{L}\\p{N}])", "iu").test(text);
 const wordsOf = (text: string): string[] => text.split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}'-]/gu, "")).filter((w) => w.length > 0);
 const plain = (t: string): string => t.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
 

@@ -59,6 +59,9 @@ export const PERMS: Perm[] = [
     def: { min: "lover", self: true }, floor: "owner", hasSelf: true },
   { id: "readout", group: "Your Ledger", label: "Make you read a note out loud", about: "Your Deed says a note from your notebook to the room for you, who wrote it first. Whoever wrote a note can always have it read.",
     def: { min: "key", self: true }, floor: "owner", hasSelf: false },
+  // (Dec 25, like BC+'s Relationships) names.ts
+  { id: "names", group: "Your Deed", label: "Name the people you know", about: "What you call somebody: the name you see in place of theirs, and whether it's the only one you may use for them.",
+    def: { min: "owner", self: true }, floor: "self", hasSelf: true },
   { id: "roles", group: "Your Deed", label: "Change your keyholders and mistresses", about: "Add somebody or take them off, at their own place or below it. Keyholders stay as they are while you're in hardcore.",
     def: { min: "owner", self: true }, floor: "self", hasSelf: true },
 ];

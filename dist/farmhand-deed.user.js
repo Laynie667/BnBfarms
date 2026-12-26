@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.26.0
+// @version      0.27.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.26.0" : "0.0.0";
+  var VERSION = true ? "0.27.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -311,6 +311,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     deeds: { mine: {}, wrote: {} },
     tally: {},
     stats: { wear: {}, rules: {} },
+    names: {},
     rooms: {},
     orders: {},
     brand: { on: null, offer: null, given: [] },
@@ -411,6 +412,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (o3) {
         for (const [k3, v3] of Object.entries(o3).slice(0, 150)) if (k3.length >= 1 && k3.length <= 50 && !/[<>]/.test(k3) && typeof v3 === "number" && isFinite(v3) && v3 > 0) s3.stats[side][k3] = Math.min(v3, T);
       }
+    }
+    const nm = obj(d3.names);
+    if (nm) for (const [k3, v3] of Object.entries(nm).slice(0, 200)) {
+      const x2 = obj(v3);
+      if (/^[1-9][0-9]{0,8}$/.test(k3) && x2 && typeof x2.n === "string" && x2.n.length > 0 && x2.n.length <= 20 && !/[<>]/.test(x2.n))
+        s3.names[k3] = { n: x2.n, must: x2.must === true, by: typeof x2.by === "number" && isFinite(x2.by) ? x2.by : 0, t: typeof x2.t === "number" && isFinite(x2.t) ? Math.min(x2.t, T) : 0 };
     }
     const ro = obj(d3.rooms);
     if (ro) for (const [k3, v3] of Object.entries(ro).slice(0, 12)) {
@@ -1320,6 +1327,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
       def: { min: "key", self: true },
       floor: "owner",
       hasSelf: false
+    },
+    // (Dec 25, like BC+'s Relationships) names.ts
+    {
+      id: "names",
+      group: "Your Deed",
+      label: "Name the people you know",
+      about: "What you call somebody: the name you see in place of theirs, and whether it's the only one you may use for them.",
+      def: { min: "owner", self: true },
+      floor: "self",
+      hasSelf: true
     },
     {
       id: "roles",
@@ -5087,12 +5104,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (kind === "dose") {
       const D3 = dosing();
       if (!D3) return { why: "nodisp", id: "" };
-      const book = D3.book(), want = Array.isArray(m3.doses) ? m3.doses.slice(0, 4) : m3.dose ? [{ id: m3.dose, strength: m3.strength }] : [];
+      const book2 = D3.book(), want = Array.isArray(m3.doses) ? m3.doses.slice(0, 4) : m3.dose ? [{ id: m3.dose, strength: m3.strength }] : [];
       const list3 = [];
       for (const w3 of want) {
         const o3 = w3 && typeof w3 === "object" ? w3 : {}, q2 = String(o3.id || "").toLowerCase().trim();
         if (!q2) continue;
-        const b2 = book.find((x2) => x2.id === q2 || x2.label.toLowerCase() === q2);
+        const b2 = book2.find((x2) => x2.id === q2 || x2.label.toLowerCase() === q2);
         if (!b2) return { why: "nodose", id: "" };
         let c3 = (b2.choices || []).find((x2) => x2.v && x2.v === String(o3.p || ""));
         const lm = b2.load ? LOAD_RE.exec(String(o3.p || "")) : null;
@@ -5104,7 +5121,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
       if (!list3.length) return { why: "nodose", id: "" };
       const how = cleanHow(m3.how);
-      if (how === "drip" && list3.some((x2) => (book.find((b2) => b2.id === x2.id) || { instant: false }).instant)) return { why: "instant", id: "" };
+      if (how === "drip" && list3.some((x2) => (book2.find((b2) => b2.id === x2.id) || { instant: false }).instant)) return { why: "instant", id: "" };
       if (by !== me() && !D3.mayDose(by)) return { why: "who", id: "" };
       Object.assign(raw, { doses: list3, how, every: m3.every });
     }
@@ -6499,6 +6516,79 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     for (const k3 of Object.keys(kept)) delete kept[k3];
   } };
 
+  // deed/src/rulescode.ts
+  var CODE_HEAD = "FDR1.";
+  var CODE_MAX = 3e4;
+  var LZ = () => W.LZString || null;
+  function codeOf(rules) {
+    const out = {};
+    const ids = new Set(allDefs().map((d3) => d3.id));
+    for (const [id, s3] of Object.entries(rules)) {
+      if (!s3 || !s3.on || !ids.has(id)) continue;
+      out[id] = { on: true, enforce: !!s3.enforce, log: !!s3.log, set: s3.set, own: !!s3.own, ...s3.own ? { cond: s3.cond } : {} };
+    }
+    const z3 = LZ();
+    return z3 ? CODE_HEAD + z3.compressToBase64(JSON.stringify({ v: 1, rules: out })) : "";
+  }
+  function readCode(code) {
+    const c3 = String(code || "").replace(/\s+/g, "");
+    if (!c3.startsWith(CODE_HEAD) || c3.length > CODE_MAX) return null;
+    try {
+      const z3 = LZ(), txt = z3 && z3.decompressFromBase64(c3.slice(CODE_HEAD.length));
+      const o3 = txt ? JSON.parse(txt) : null;
+      if (!o3 || typeof o3 !== "object" || !o3.rules || typeof o3.rules !== "object") return null;
+      const ids = new Set(allDefs().map((d3) => d3.id)), out = {};
+      for (const [id, p3] of Object.entries(o3.rules).slice(0, 200)) {
+        if (!ids.has(id) || !p3 || typeof p3 !== "object") continue;
+        const x2 = p3;
+        out[id] = {
+          on: true,
+          enforce: x2.enforce === true,
+          log: x2.log === true,
+          ...x2.set && typeof x2.set === "object" ? { set: x2.set } : {},
+          own: x2.own === true,
+          ...x2.own === true && x2.cond && typeof x2.cond === "object" ? { cond: x2.cond } : {}
+        };
+      }
+      return out;
+    } catch (e3) {
+      return null;
+    }
+  }
+  function putCode(by, code) {
+    const r3 = readCode(code);
+    if (!r3) return { done: 0, same: 0, skipped: 0, why: "That isn't a Rule book code (they start " + CODE_HEAD + ")." };
+    const out = { done: 0, same: 0, skipped: 0, why: "" };
+    for (const [id, p3] of Object.entries(r3)) {
+      const why = setRule(by, id, p3);
+      if (!why) out.done++;
+      else if (why === "same") out.same++;
+      else out.skipped++;
+    }
+    return out;
+  }
+  var putWords = (p3) => p3.why || (p3.done ? p3.done + " rule" + (p3.done === 1 ? "" : "s") + " put on or changed" : "Nothin' changed") + (p3.same ? ", " + p3.same + " already so" : "") + (p3.skipped ? ", " + p3.skipped + " left as they were (a limit, a Deed holds it, or no say)" : "") + ".";
+  var answers = {};
+  var codeAnswer = (mn) => answers[mn] && Date.now() - answers[mn].at < 12e4 ? answers[mn].p : null;
+  var sendCode = (mn, code) => {
+    delete answers[mn];
+    return sendTo(mn, "deedRulesCode", { code: String(code).replace(/\s+/g, "").slice(0, CODE_MAX) });
+  };
+  function onCodeMsg(m3) {
+    if (m3.type === "deedRulesCode") {
+      sendTo(m3.from, "deedRulesCodeSaid", putCode(m3.from, String(m3.code || "")));
+      return true;
+    }
+    if (m3.type === "deedRulesCodeSaid") {
+      if (!isMember(m3.from)) return true;
+      const n3 = (v3) => typeof v3 === "number" && v3 >= 0 && v3 < 1e3 ? Math.floor(v3) : 0;
+      answers[m3.from] = { at: Date.now(), p: { done: n3(m3.done), same: n3(m3.same), skipped: n3(m3.skipped), why: oneLine(m3.why, 200) } };
+      changed();
+      return true;
+    }
+    return false;
+  }
+
   // deed/src/ui/fmt.ts
   function when(t3) {
     if (!t3) return "?";
@@ -7282,21 +7372,21 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function DoseFields(props) {
-    const { m: m3, mn, put: put2 } = props, D3 = dosing(), book = D3 ? D3.book() : [];
+    const { m: m3, mn, put: put2 } = props, D3 = dosing(), book2 = D3 ? D3.book() : [];
     const rows = Array.isArray(m3.doses) && m3.doses.length ? m3.doses : [{ id: "", strength: "whole" }];
     const set = (i4, x2) => put2({ doses: rows.map((r3, j3) => j3 === i4 ? { ...r3, ...x2 } : r3) });
     const how = String(m3.how || "once");
     return /* @__PURE__ */ u2("div", { children: [
       rows.map((r3, i4) => {
-        const b2 = book.find((x2) => x2.id === r3.id), ch = b2 && !b2.lscg ? b2.choices || [] : [];
+        const b2 = book2.find((x2) => x2.id === r3.id), ch = b2 && !b2.lscg ? b2.choices || [] : [];
         return /* @__PURE__ */ u2("div", { class: "dose", children: [
           /* @__PURE__ */ u2("div", { class: "row", children: [
-            book.length ? /* @__PURE__ */ u2("select", { "aria-label": "Dose " + (i4 + 1), value: r3.id, onChange: (e3) => {
-              const nb = book.find((x2) => x2.id === val3(e3));
+            book2.length ? /* @__PURE__ */ u2("select", { "aria-label": "Dose " + (i4 + 1), value: r3.id, onChange: (e3) => {
+              const nb = book2.find((x2) => x2.id === val3(e3));
               set(i4, { id: val3(e3), p: nb && nb.load ? "vulva=50" : void 0, len: void 0 });
             }, children: [
               /* @__PURE__ */ u2("option", { value: "", children: "(pick a dose)" }),
-              book.filter((x2) => how !== "drip" || !x2.instant).map((x2) => /* @__PURE__ */ u2("option", { value: x2.id, children: (x2.icon ? x2.icon + " " : "") + x2.label }))
+              book2.filter((x2) => how !== "drip" || !x2.instant).map((x2) => /* @__PURE__ */ u2("option", { value: x2.id, children: (x2.icon ? x2.icon + " " : "") + x2.label }))
             ] }) : /* @__PURE__ */ u2("input", { "aria-label": "Dose " + (i4 + 1), value: r3.id, maxLength: 40, placeholder: "Denial Serum", onInput: (e3) => set(i4, { id: val3(e3) }) }),
             /* @__PURE__ */ u2("select", { "aria-label": "How strong " + (i4 + 1), value: r3.strength, onChange: (e3) => set(i4, { strength: val3(e3) }), children: [
               /* @__PURE__ */ u2("option", { value: "half", children: "half" }),
@@ -7539,7 +7629,42 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           ] })) }),
           open2 !== g2.id && /* @__PURE__ */ u2("p", { class: "muted", children: g2.about })
         ] });
-      })
+      }),
+      /* @__PURE__ */ u2(CodeCard, { b: b2 })
+    ] });
+  }
+  function CodeCard(props) {
+    const b2 = props.b, [code, setCode] = d2(""), [paste, setPaste] = d2(""), [said3, setSaid] = d2("");
+    const A2 = b2.mn ? codeAnswer(b2.mn) : null;
+    const copy = () => {
+      const c3 = codeOf(b2.mn ? b2.rules : st().rules);
+      setCode(c3);
+      try {
+        const nav = W.navigator;
+        if (nav && nav.clipboard) void nav.clipboard.writeText(c3).then(() => setSaid("Copied."), () => {
+        });
+      } catch (e3) {
+      }
+    };
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: [
+        "\u{1F501}",
+        " As a code"
+      ] }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: "The rules that are on, how each is set and when it holds, in a line of text: keep it, or pass it to somebody. Put on from a code, a rule you may not set stays as it is (a limit, a Deed holdin' it, or no say). Punishments aren't in it." }),
+      /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("button", { class: "btn", onClick: copy, children: b2.mn ? "Copy theirs as a code" : "Copy yours as a code" }) }),
+      code && /* @__PURE__ */ u2("textarea", { "aria-label": "The code", rows: 3, readOnly: true, value: code }),
+      (b2.mn ? b2.may : true) && /* @__PURE__ */ u2("div", { class: "pad", children: [
+        /* @__PURE__ */ u2("textarea", { "aria-label": "Paste a code", rows: 3, placeholder: "Paste a code (it starts " + CODE_HEAD + ")", value: paste, onInput: (e3) => setPaste(e3.currentTarget.value) }),
+        /* @__PURE__ */ u2("button", { class: "btn", disabled: !paste.trim(), onClick: () => {
+          if (b2.mn) {
+            setSaid(sendCode(b2.mn, paste) ? "Sent: their Deed answers." : "It didn't go.");
+            setTimeout(() => askRules(b2.mn), 1500);
+          } else setSaid(putWords(putCode(me(), paste)));
+        }, children: b2.mn ? "Put these on them" : "Put these on" })
+      ] }),
+      A2 && /* @__PURE__ */ u2("div", { class: "say", children: putWords(A2) }),
+      said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
     ] });
   }
   function TheirBookAsk(props) {
@@ -7872,7 +7997,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var DRONES2 = ["labour", "pony", "kennel", "sex", "breeding", "milking", "nugget"];
   function PlanForm(props) {
     const [kind, setKind] = d2("stock"), [dkind, setDkind] = d2("labour"), [mode, setMode] = d2("days"), [days2, setDays] = d2([1, 2, 3, 4, 5]);
-    const [from, setFrom] = d2("09:00"), [to, setTo] = d2("10:00"), [mins5, setMins] = d2(60), [hours, setHours] = d2(5), [name, setName] = d2("");
+    const [from, setFrom] = d2("09:00"), [to, setTo] = d2("10:00"), [mins5, setMins] = d2(60), [hours, setHours] = d2(5), [name, setName2] = d2("");
     const [auto, setAuto] = d2(true), [pauses, setPauses] = d2(3), [early, setEarly] = d2(true), [dress, setDress] = d2(true), [said3, setSaid] = d2("");
     const add2 = () => {
       setSaid(props.onSet({ kind, dkind, name, mode, days: days2, from: toMin(from), to: toMin(to), mins: mins5, hours, auto, pauses, early, dress }));
@@ -7890,7 +8015,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           ] })
         ] }),
         kind === "drone" && /* @__PURE__ */ u2("select", { "aria-label": "Drone kind", value: dkind, onChange: (e3) => setDkind(e3.currentTarget.value), children: DRONES2.map((d3) => /* @__PURE__ */ u2("option", { value: d3, children: d3 })) }),
-        /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: "Its name (optional)", value: name, onInput: (e3) => setName(e3.currentTarget.value) })
+        /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: "Its name (optional)", value: name, onInput: (e3) => setName2(e3.currentTarget.value) })
       ] }),
       /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("label", { children: [
         "When ",
@@ -8841,21 +8966,21 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     askedAt4[mn] = Date.now();
     return sendTo(mn, "deedNotesAsk", {});
   };
-  var answers = {};
-  var noteAnswer = (mn) => answers[mn] || null;
+  var answers2 = {};
+  var noteAnswer = (mn) => answers2[mn] || null;
   var sendNote = (mn, k3, text) => {
     askedAt4[mn] = Date.now();
-    delete answers[mn];
+    delete answers2[mn];
     return sendTo(mn, "deedNote", { k: k3, text: String(text).slice(0, NOTE_MAX) });
   };
   var sendReadOut = (mn, id) => {
     askedAt4[mn] = Date.now();
-    delete answers[mn];
+    delete answers2[mn];
     return sendTo(mn, "deedNoteRead", { id });
   };
   var sendDrop = (mn, id) => {
     askedAt4[mn] = Date.now();
-    delete answers[mn];
+    delete answers2[mn];
     return sendTo(mn, "deedNoteDrop", { id });
   };
   function onNoteMsg(m3) {
@@ -8895,7 +9020,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         return true;
       case "deedNoteSaid":
         if (askedAt4[from]) {
-          answers[from] = { at: Date.now(), ok: m3.ok === true, why: oneLine(m3.why, 200) };
+          answers2[from] = { at: Date.now(), ok: m3.ok === true, why: oneLine(m3.why, 200) };
           changed();
         }
         return true;
@@ -9102,6 +9227,167 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
 
+  // deed/src/names.ts
+  var NAMES_MAX = 200;
+  var NAME_LEN = 20;
+  var book = () => st().names;
+  var nameFor = (mn) => book()[String(mn)] || null;
+  var allNames = () => Object.entries(book()).map(([k3, v3]) => [Number(k3), v3]).sort((a3, b2) => a3[1].n.localeCompare(b2[1].n));
+  function goodName(n3) {
+    const rx = W.ServerCharacterNicknameRegex;
+    return n3.trim() === n3 && n3.length > 0 && n3.length <= NAME_LEN && (rx instanceof RegExp ? rx.test(n3) : /^[\p{L}\p{N} '-]+$/u.test(n3));
+  }
+  function setName(by, mn, name, must) {
+    if (!isMember(mn) || mn === me()) return "Somebody else, by their member number.";
+    if (by !== me() && !may(by, "names")) return "Their Deed doesn't let you name the people they know.";
+    if (by === me() && !may(by, "names")) return "You've given away your say over what you call people.";
+    const had = nameFor(mn), n3 = oneLine(name, 40).trim();
+    if (!n3) {
+      if (!had) return "";
+      delete book()[String(mn)];
+      save(true);
+      add(by, "set", (by === me() ? "" : nameOf(by) + " ") + "took off the name for " + nameOf(mn, had.n) + " (\u201C" + had.n + "\u201D)", true);
+      if (by !== me()) note("\u{1F465} " + who(by) + " took off what you call " + nameOf(mn) + ": you see their own name again.");
+      return "";
+    }
+    if (!goodName(n3)) return "Up to 20 letters, the kind a name in the game can have.";
+    if (!had && Object.keys(book()).length >= NAMES_MAX) return "That's as many names as your Deed keeps.";
+    book()[String(mn)] = { n: n3, must: !!must, by, t: now() };
+    save(true);
+    const what2 = nameOf(mn) + " is \u201C" + n3 + "\u201D" + (must ? ", and it's the only name you may use" : "");
+    add(by, "set", (by === me() ? "named " : nameOf(by) + " named ") + what2.replace(/ is /, ": "), true);
+    if (by !== me()) note("\u{1F465} " + who(by) + " says: " + what2 + ".");
+    return "";
+  }
+  function namesSafeword() {
+    if (hardOn()) return 0;
+    let n3 = 0;
+    for (const x2 of Object.values(book())) if (x2.must && x2.by !== me()) {
+      x2.must = false;
+      n3++;
+    }
+    if (n3) save(true);
+    return n3;
+  }
+  function nameBreak(said3) {
+    const text = spoken(said3);
+    if (!text) return null;
+    const B5 = book(), customs = Object.values(B5).map((x2) => x2.n);
+    for (const c3 of Array.isArray(W.ChatRoomCharacter) ? W.ChatRoomCharacter : []) {
+      const mn = c3 && c3.MemberNumber;
+      if (!isMember(mn) || mn === me()) continue;
+      const e3 = B5[String(mn)];
+      if (!e3 || !e3.must) continue;
+      for (const real of [c3.Name, c3.Nickname]) {
+        if (typeof real !== "string" || !real || real.toLowerCase() === e3.n.toLowerCase() || !hasWord(text, real)) continue;
+        if (customs.some((x2) => hasWord(x2, real) && hasWord(text, x2))) continue;
+        return "you call them \u201C" + e3.n + "\u201D: \u201C" + real + "\u201D isn't yours to use";
+      }
+    }
+    return null;
+  }
+  var swap = 0;
+  function initNames(mod2) {
+    addCheck((type, msg) => type === "Chat" || type === "Whisper" || type === "Emote" ? (() => {
+      const why = nameBreak(msg);
+      return why ? { id: "names", why, force: true } : null;
+    })() : null);
+    const hook = (fn, prio, f4) => {
+      try {
+        mod2.hookFunction(fn, prio, f4);
+      } catch (e3) {
+      }
+    };
+    hook("CharacterNickname", 4, (args, next) => {
+      const c3 = args[0];
+      if (swap && c3 && isMember(c3.MemberNumber) && c3.MemberNumber !== me()) {
+        const e3 = nameFor(c3.MemberNumber);
+        if (e3) return e3.n;
+      }
+      return next(args);
+    });
+    const scoped = (fn, when2) => hook(fn, 0, (args, next) => {
+      const on2 = when2(args);
+      if (on2) swap++;
+      try {
+        return next(args);
+      } finally {
+        if (on2) swap--;
+      }
+    });
+    scoped("ChatRoomRun", () => true);
+    scoped("ChatRoomMessage", (args) => {
+      const d3 = args[0];
+      return !!d3 && ["Action", "Chat", "Whisper", "Emote", "Activity", "ServerMessage"].includes(String(d3.Type));
+    });
+    scoped("CommandParse", () => typeof W.ChatRoomTargetMemberNumber === "number" && W.ChatRoomTargetMemberNumber >= 0);
+  }
+  var theirs10 = {};
+  var askedAt5 = {};
+  var answers3 = {};
+  var theirNames = (mn) => theirs10[mn] || null;
+  var nameAnswer = (mn) => answers3[mn] || null;
+  var askNames = (mn) => {
+    askedAt5[mn] = Date.now();
+    return sendTo(mn, "deedNamesAsk", {});
+  };
+  var sendName = (mn, about, name, must) => {
+    askedAt5[mn] = Date.now();
+    delete answers3[mn];
+    return sendTo(mn, "deedNameSet", { about, name, must });
+  };
+  var listFor = (mn) => onlyTheirs(allNames(), mn, ([, x2]) => x2.by === mn).slice(0, 60);
+  function onNameMsg(m3) {
+    const from = m3.from;
+    switch (m3.type) {
+      case "deedNameSet": {
+        const why = setName(from, Number(m3.about), String(m3.name || ""), m3.must === true);
+        sendTo(from, "deedNameSaid", { ok: !why, why });
+        if (may(from, "view")) sendTo(from, "deedNames", { list: listFor(from) });
+        return true;
+      }
+      case "deedNamesAsk":
+        if (!may(from, "view")) {
+          sendTo(from, "deedNamesNo", {});
+          return true;
+        }
+        sendTo(from, "deedNames", { list: listFor(from) });
+        return true;
+      case "deedNames": {
+        if (!askedAt5[from] || Date.now() - askedAt5[from] > 6e4) return true;
+        const list3 = (Array.isArray(m3.list) ? m3.list : []).slice(0, 60).map((p3) => {
+          const a3 = Array.isArray(p3) ? p3 : [], x2 = a3[1] && typeof a3[1] === "object" ? a3[1] : {};
+          return [Number(a3[0]), { n: oneLine(x2.n, NAME_LEN), must: x2.must === true, by: isMember(x2.by) ? x2.by : 0, t: typeof x2.t === "number" ? x2.t : 0 }];
+        }).filter(([k3, x2]) => isMember(k3) && x2.n);
+        theirs10[from] = { at: now(), no: false, list: list3 };
+        changed();
+        return true;
+      }
+      case "deedNamesNo":
+        if (askedAt5[from]) {
+          theirs10[from] = { at: now(), no: true, list: [] };
+          changed();
+        }
+        return true;
+      case "deedNameSaid":
+        if (askedAt5[from]) {
+          answers3[from] = { ok: m3.ok === true, why: oneLine(m3.why, 200) };
+          changed();
+        }
+        return true;
+    }
+    return false;
+  }
+  function readNameWhisper(from, text) {
+    const m3 = /^\s*!callme\b\s*(.*)$/i.exec(text || "");
+    if (!m3) return null;
+    const rest = m3[1].trim();
+    if (!rest) return "Say what you're to be called: !callme Mistress (or !callme off).";
+    if (from !== me() && !may(from, "names")) return "Their Deed doesn't let you name the people they know.";
+    const off = /^(off|none|stop)$/i.test(rest);
+    return setName(from, from, off ? "" : rest, true) || (off ? "They see your own name again." : "\u{1F465} They call you \u201C" + rest + "\u201D now, and nothin' else.");
+  }
+
   // deed/src/ui/ties.tsx
   var names = (l3) => l3.map((m3) => who(m3)).join(", ");
   var count2 = (l3) => Array.isArray(l3) ? l3.length : 0;
@@ -9296,7 +9582,66 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return /* @__PURE__ */ u2("div", { children: [
       /* @__PURE__ */ u2(Belong, {}),
       /* @__PURE__ */ u2(Presets, {}),
-      /* @__PURE__ */ u2(SaySo, {})
+      /* @__PURE__ */ u2(SaySo, {}),
+      /* @__PURE__ */ u2(NamesCard, {})
+    ] });
+  }
+  function NameForm(props) {
+    const room = (Array.isArray(W.ChatRoomCharacter) ? W.ChatRoomCharacter : []).map((c3) => c3.MemberNumber).filter((m3) => typeof m3 === "number" && m3 !== me());
+    const [mn, setMn] = d2(""), [name, setName2] = d2(""), [must, setMust] = d2(false), [said3, setSaid] = d2("");
+    return /* @__PURE__ */ u2("div", { class: "pad", children: [
+      /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("input", { "aria-label": "Member number", list: "fd-names-room", placeholder: "Member number", value: mn, onInput: (e3) => setMn(e3.currentTarget.value.replace(/[^0-9]/g, "")), style: "width:9em" }),
+        /* @__PURE__ */ u2("datalist", { id: "fd-names-room", children: room.map((m3) => /* @__PURE__ */ u2("option", { value: String(m3), children: nameOf(m3) })) }),
+        /* @__PURE__ */ u2("input", { "aria-label": "Their name", placeholder: "What they're called", maxLength: 20, value: name, onInput: (e3) => setName2(e3.currentTarget.value) }),
+        /* @__PURE__ */ u2("label", { children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: must, onChange: (e3) => setMust(e3.currentTarget.checked) }),
+          " the only name"
+        ] }),
+        /* @__PURE__ */ u2("button", { class: "btn", disabled: !mn, onClick: () => {
+          const r3 = props.send(Number(mn), name.trim(), must);
+          if (r3 === "" || r3 === true) {
+            setSaid(r3 === true ? "Sent: their Deed answers." : name.trim() ? "Named." : "Taken off.");
+            setName2("");
+          } else setSaid(String(r3 || "It didn't go."));
+        }, children: name.trim() ? "Name them" : "Take it off" })
+      ] }),
+      said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
+    ] });
+  }
+  function NameList(props) {
+    if (!props.list.length) return /* @__PURE__ */ u2("p", { class: "muted", children: "Nobody named yet." });
+    return /* @__PURE__ */ u2("ul", { class: "list", children: props.list.map(([mn, x2]) => /* @__PURE__ */ u2("li", { children: [
+      /* @__PURE__ */ u2("span", { class: "grow", children: [
+        /* @__PURE__ */ u2("b", { children: x2.n }),
+        " ",
+        /* @__PURE__ */ u2("span", { class: "muted", children: [
+          "for ",
+          nameOf(mn),
+          " #",
+          mn,
+          x2.must ? " \xB7 the only name" : "",
+          x2.by && x2.by !== me() ? " \xB7 set by " + nameOf(x2.by) : ""
+        ] })
+      ] }),
+      props.drop && props.mayDrop(x2) && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => props.drop(mn), children: "Take it off" })
+    ] })) });
+  }
+  function NamesCard() {
+    const mine3 = say("names").self, [said3, setSaid] = d2("");
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: [
+        "\u{1F465}",
+        " What you call people"
+      ] }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: [
+        "A name you see in place of theirs, in the room and its chat. Marked the only name, their own doesn't go when you say it (a name with it in, like \\u201cMistress Lana\\u201d, does). Whoever has \\u201cName the people you know\\u201d sets them too; somebody without the Deed whispers you ",
+        /* @__PURE__ */ u2("b", { children: "!callme Mistress" }),
+        "."
+      ] }),
+      mine3 && /* @__PURE__ */ u2(NameForm, { send: (mn, n3, m3) => setName(me(), mn, n3, m3) }),
+      said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 }),
+      /* @__PURE__ */ u2(NameList, { list: allNames(), mayDrop: (x2) => mine3 && (x2.by === me() || !x2.must || !hardOn()), drop: (mn) => setSaid(setName(me(), mn, "", false) || "Taken off.") })
     ] });
   }
 
@@ -10492,9 +10837,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function orderList(mn) {
     return ORDERS.map((d3) => ({ id: d3.id, label: d3.label, min: minOf(d3.id), may: mayOrder(mn, d3.id) }));
   }
-  var theirs10 = {};
+  var theirs11 = {};
   var asked3 = {};
-  var theirOrders = (mn) => theirs10[mn] || null;
+  var theirOrders = (mn) => theirs11[mn] || null;
   function askOrders(mn) {
     asked3[mn] = Date.now();
     return sendTo(mn, "deedOrdersAsk", {});
@@ -10529,7 +10874,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         const o3 = x2 && typeof x2 === "object" ? x2 : {};
         return { id: oneLine(o3.id, 10), label: oneLine(o3.label, 40), may: o3.may === true, min: oneLine(o3.min, 10) };
       }).filter((x2) => byId2(x2.id));
-      theirs10[m3.from] = { at: Date.now(), list: list3, set: m3.set === true };
+      theirs11[m3.from] = { at: Date.now(), list: list3, set: m3.set === true };
       changed();
       return true;
     }
@@ -10581,7 +10926,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             const o3 = readWhisper(d3.Content);
             if (o3) give(d3.Sender, o3.o, o3.text, false, o3.n);
             else {
-              const r3 = readNoteWhisper(d3.Sender, d3.Content);
+              const r3 = readNoteWhisper(d3.Sender, d3.Content) || readNameWhisper(d3.Sender, d3.Content);
               if (r3 && typeof W.ChatRoomSendWhisper === "function") {
                 const s3 = d3.Sender;
                 sayAsDeed(() => {
@@ -11353,6 +11698,21 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("button", { class: "btn", disabled: !can, onClick: () => askNotes(mn), children: N2 ? "Look again" : "Read their notebook" })
     ] });
   }
+  function TheirNames(props) {
+    const mn = props.mn, N2 = theirNames(mn), A2 = nameAnswer(mn), can = here(mn) && !!props.ver;
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: [
+        "\u{1F465}",
+        " What they call people"
+      ] }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: "The names they see in place of others', and whether it's the only one they may use. Their Deed decides who may set them (their owner, to start with)." }),
+      can && /* @__PURE__ */ u2(NameForm, { send: (about, n3, m3) => sendName(mn, about, n3, m3) }),
+      A2 && !A2.ok && /* @__PURE__ */ u2("div", { class: "say", children: A2.why }),
+      N2 && N2.no && /* @__PURE__ */ u2("p", { class: "muted", children: "They haven't let you see their Deed." }),
+      N2 && !N2.no && /* @__PURE__ */ u2(NameList, { list: N2.list, mayDrop: (x2) => x2.by === me(), drop: (about) => sendName(mn, about, "", false) }),
+      /* @__PURE__ */ u2("button", { class: "btn", disabled: !can, onClick: () => askNames(mn), children: N2 ? "Look again" : "See what they call people" })
+    ] });
+  }
   function TheirsScreen(props) {
     const mn = props.mn, w3 = wards()[mn], L2 = theirLedger(mn), [asked5, setAsked] = d2(false);
     const ver = deedVer(mn), name = nameOf(mn, w3 ? w3.name : ""), [checking, setChecking] = d2(false);
@@ -11479,6 +11839,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         asked5 && !L2 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
       ] }),
       /* @__PURE__ */ u2(TheirNotebook, { mn, ver: ver || "", name }),
+      /* @__PURE__ */ u2(TheirNames, { mn, ver: ver || "" }),
       L2 && !L2.no && L2.tally && /* @__PURE__ */ u2("div", { children: [
         /* @__PURE__ */ u2("h2", { children: "\u{1F4CA} Their Tally" }),
         /* @__PURE__ */ u2(TallyView, { t: L2.tally, lists: L2.lists })
@@ -11504,13 +11865,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       const D3 = disp();
       if (!D3) return null;
       const s3 = D3.keyState(), off = s3.off && typeof s3.off === "object" ? s3.off : {};
-      const ladder = typeof D3.ladder === "function" ? D3.ladder() : [], book = typeof D3.book === "function" ? D3.book() : [];
+      const ladder = typeof D3.ladder === "function" ? D3.ladder() : [], book2 = typeof D3.book === "function" ? D3.book() : [];
       const whoNow = String(s3.who || "");
       return {
         who: whoNow,
         whoOpts: ladder.length ? ladder : whoNow ? [{ id: whoNow, label: whoNow }] : [],
         clock: String(s3.clock || "online"),
-        doses: book.map((b2) => ({ id: b2.id, label: (b2.icon ? b2.icon + " " : "") + b2.label, on: !off[b2.id] }))
+        doses: book2.map((b2) => ({ id: b2.id, label: (b2.icon ? b2.icon + " " : "") + b2.label, on: !off[b2.id] }))
       };
     } catch (e3) {
       return null;
@@ -11632,9 +11993,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (said3.length) add(me(), "safe", "the safeword put back your add-on settings: " + said3.join(", "), true);
     return said3;
   }
-  var theirs11 = {};
+  var theirs12 = {};
   var asked4 = {};
-  var theirSets = (mn) => theirs11[mn] || null;
+  var theirSets = (mn) => theirs12[mn] || null;
   function askSets(mn) {
     asked4[mn] = Date.now();
     return sendTo(mn, "deedSetsAsk", {});
@@ -11681,7 +12042,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     if (m3.type === "deedSets") {
       if (!asked4[m3.from] || Date.now() - asked4[m3.from] > 12e4) return true;
-      theirs11[m3.from] = { ...readView(m3), at: Date.now() };
+      theirs12[m3.from] = { ...readView(m3), at: Date.now() };
       changed();
       return true;
     }
@@ -11798,6 +12159,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.27", what: [
+      "What you call people (on your Ties): a name you see in place of theirs, in the room and its chat. Marked the only name, their own doesn't go when you say it (a name with it in, like \u201CMistress Lana\u201D, does; OOC does). You set them, or whoever has \u201CName the people you know\u201D (your owner, to start with); somebody without the Deed whispers !callme Mistress. Outside hardcore, your safeword lets you use their own names again.",
+      "Your Rule book as a code: copy the rules that are on (each as it's set, and when it holds) as a line of text, and put a code on, yours or somebody's from their page. What may not be set stays as it is.",
+      "/deed who: who in the room runs the Deed, which, and what they are to you."
+    ] },
     { v: "0.26", what: [
       "Time spent, in your Tally: how long you've been bound, gagged, blindfolded, deafened, chaste, plugged or filled, kneelin', and on the edge, counted once a minute while you're on.",
       "Worn longest: the time in each piece of gear (a craft by its name). And every rule's breaks all told, not just the last 50.",
@@ -12050,7 +12416,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     changed();
     return true;
   }
-  var codeOf = (id) => rooms()[id] ? rooms()[id].code : "";
+  var codeOf2 = (id) => rooms()[id] ? rooms()[id].code : "";
   function putBack(id, withName) {
     const r3 = rooms()[id], s3 = r3 && decode(r3.code);
     if (!s3) return "That kept room can't be read.";
@@ -12099,7 +12465,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/rooms.tsx
   function RoomsScreen() {
-    const [name, setName] = d2(""), [map, setMap] = d2(false), [code, setCode] = d2(""), [said3, setSaid] = d2("");
+    const [name, setName2] = d2(""), [map, setMap] = d2(false), [code, setCode] = d2(""), [said3, setSaid] = d2("");
     const [sure, setSure] = d2(""), [shown, setShown] = d2(""), [named, setNamed] = d2(""), [newName, setNewName] = d2("");
     const list3 = roomList(), inside = inRoom(), admin = inside && amAdmin(), lobby = !inside && W.CurrentScreen === "ChatSearch";
     const cur = inside ? roomNow(false) : null;
@@ -12119,14 +12485,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           cur ? ": " + cur.Name : ""
         ] }),
         /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: cur ? cur.Name : "Its name", value: name, onInput: (e3) => setName(e3.currentTarget.value) }),
+          /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: cur ? cur.Name : "Its name", value: name, onInput: (e3) => setName2(e3.currentTarget.value) }),
           /* @__PURE__ */ u2("label", { children: [
             /* @__PURE__ */ u2("input", { type: "checkbox", checked: map, onChange: (e3) => setMap(e3.currentTarget.checked) }),
             " with its map"
           ] }),
           /* @__PURE__ */ u2("button", { class: "btn acc", disabled: list3.length >= MAX_ROOMS, onClick: () => {
             const w3 = keepRoom(name.trim(), map);
-            if (!w3) setName("");
+            if (!w3) setName2("");
             tell(w3, "Kept.");
           }, children: "Keep it" })
         ] })
@@ -12185,7 +12551,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
               dropRoom(id);
               setSure("");
             }, children: "Yes, let it go" }) : /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSure(id + ":drop"), children: "Let go\u2026" }),
-            shown === id && /* @__PURE__ */ u2("textarea", { class: "code", rows: 3, readOnly: true, value: codeOf(id), onFocus: (e3) => e3.currentTarget.select() })
+            shown === id && /* @__PURE__ */ u2("textarea", { class: "code", rows: 3, readOnly: true, value: codeOf2(id), onFocus: (e3) => e3.currentTarget.select() })
           ] });
         }) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "None kept yet." }),
         /* @__PURE__ */ u2("p", { class: "muted", children: "A kept room's code is the game's own: paste it into the room editor's Import, or keep one from its Export below." })
@@ -12194,12 +12560,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("h2", { children: "Keep a room code" }),
         /* @__PURE__ */ u2("textarea", { class: "code", rows: 3, placeholder: "Paste a code from the game's room editor (Export)", value: code, onInput: (e3) => setCode(e3.currentTarget.value) }),
         /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: "Call it (optional)", value: inside ? "" : name, onInput: (e3) => setName(e3.currentTarget.value) }),
+          /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: "Call it (optional)", value: inside ? "" : name, onInput: (e3) => setName2(e3.currentTarget.value) }),
           /* @__PURE__ */ u2("button", { class: "btn", disabled: !code.trim() || list3.length >= MAX_ROOMS, onClick: () => {
             const w3 = keepCode(inside ? "" : name.trim(), code);
             if (!w3) {
               setCode("");
-              setName("");
+              setName2("");
             }
             tell(w3, "Kept.");
           }, children: "Keep it" })
@@ -12377,6 +12743,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (deals.length) note("\u{1F54A}\uFE0F Safeword: " + (deals.length === 1 ? "your Deed " + deals[0] + " is" : "your Deeds " + deals.join(", ") + " are") + " over. The writer's told.");
     if (ordersSafeword()) note("\u{1F54A}\uFE0F Safeword: the order you'd been given is dropped.");
     if (notesSafeword()) note("\u{1F54A}\uFE0F Safeword: you stop readin' that note out.");
+    if (namesSafeword()) note("\u{1F54A}\uFE0F Safeword: you may use everybody's own names again (the names you were given stay, as names).");
     shiftSafeword();
     const ended = punSafeword(hardOn(), from);
     if (ended.length) note("\u{1F54A}\uFE0F Safeword: " + (ended.length === 1 ? "your punishment's" : "your punishments are") + " over (" + ended.join(", ") + ").");
@@ -12520,16 +12887,41 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const s3 = what2 ? SCREENS[String(what2).toLowerCase()] : void 0;
     openWindow(s3);
   }
+  function whoHere(wait = 2500) {
+    const room = (Array.isArray(W.ChatRoomCharacter) ? W.ChatRoomCharacter : []).filter((c3) => isMember(c3.MemberNumber) && c3.MemberNumber !== me());
+    if (!room.length) {
+      note("\u{1F4DC} Nobody else is here.");
+      return 0;
+    }
+    for (const c3 of room) if (!deedVer(c3.MemberNumber)) ping(c3.MemberNumber, true);
+    setTimeout(() => {
+      const lines2 = room.map((c3) => {
+        const mn = c3.MemberNumber, v3 = deedVer(mn), r3 = rankOf(mn), n3 = nameFor(mn);
+        const bits = [v3 ? "Deed v" + v3 : "no Deed answered"];
+        if (mn === BOT) bits.push("the farm");
+        else if (r3 !== "public") bits.push(RANK_WORDS[r3]);
+        if (wards()[mn]) bits.push("you hold their key");
+        return (v3 ? "\u2705 " : "\u25AB\uFE0F ") + (c3.Nickname || c3.Name || "#" + mn) + " #" + mn + (n3 ? " (\u201C" + n3.n + "\u201D to you)" : "") + ": " + bits.join(" \xB7 ");
+      });
+      const runs = room.filter((c3) => deedVer(c3.MemberNumber)).length;
+      note("\u{1F4DC} Who's here: " + runs + " of " + room.length + " run the Deed.\n" + lines2.join("\n"));
+    }, wait);
+    return room.length;
+  }
   function initCommand() {
     if (typeof W.CommandCombine !== "function") return;
     try {
       W.CommandCombine([{
         Tag: "deed",
-        Description: "[keys | ledger | tally | orders | brand | shifts | shift | ties | rules | punish | deeds | rooms | settings | status | safeword]: open The Farmhand's Deed",
+        Description: "[keys | ledger | tally | orders | brand | shifts | shift | ties | rules | punish | deeds | rooms | settings | status | who | safeword]: open The Farmhand's Deed",
         Action: (args) => {
           const a3 = String(args || "").trim().toLowerCase();
           if (a3 === "safeword") {
             safeword("deed");
+            return;
+          }
+          if (a3 === "who") {
+            whoHere();
             return;
           }
           if (a3 === "shift" || a3 === "shift in" || a3 === "shift out" || a3 === "shift pause") {
@@ -13917,7 +14309,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     sendFarm();
   }
-  var askedAt5 = 0;
+  var askedAt6 = 0;
   function farmSig() {
     const m3 = state("quota.milk"), d3 = state("quota.drone"), o3 = {};
     o3.milk = m3.on ? milkWant() : "default";
@@ -13929,8 +14321,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const o3 = farmSig(), sig2 = JSON.stringify(o3), was = memo("qSent");
     if (!force && sig2 === was) return false;
     if (was === void 0 && o3.milk === "default" && o3.drone === "default") return false;
-    if (!force && Date.now() - askedAt5 < 6e4) return false;
-    askedAt5 = Date.now();
+    if (!force && Date.now() - askedAt6 < 6e4) return false;
+    askedAt6 = Date.now();
     const m3 = state("quota.milk"), d3 = state("quota.drone");
     const by = (s3) => isMember(s3.by) ? s3.by : me();
     return sendTo(BOT, "deedQuota", { milk: o3.milk, drone: o3.drone, byMilk: by(m3), byDrone: by(d3), by: by(m3.at >= d3.at ? m3 : d3) });
@@ -14017,7 +14409,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     C3 = null;
     cDay = "";
     lastTick2 = 0;
-    askedAt5 = 0;
+    askedAt6 = 0;
   }, bump: bump2 };
 
   // deed/src/index.ts
@@ -14040,7 +14432,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     cleanPunish();
     cleanCurses();
     initDeeds();
-    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onQuotaMsg(m3) || onDealMsg(m3) || onOrderMsg(m3) || onNoteMsg(m3) || onSetsMsg(m3) || onBrandMsg(m3) || onShiftMsg(m3) || onFarmMsg(m3));
+    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onQuotaMsg(m3) || onDealMsg(m3) || onOrderMsg(m3) || onNoteMsg(m3) || onNameMsg(m3) || onCodeMsg(m3) || onSetsMsg(m3) || onBrandMsg(m3) || onShiftMsg(m3) || onFarmMsg(m3));
     initSpeech(mod);
     initBeeps(mod);
     initSenses(mod);
@@ -14054,6 +14446,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     initQuotas(mod);
     initOrders(mod);
     initStats();
+    initNames(mod);
     initShifts();
     initPeers(mod, () => {
       announce();
@@ -14317,6 +14710,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     stateNow,
     gearNow,
     statLists,
+    setName,
+    nameFor,
+    nameBreak,
+    namesSafeword,
+    codeOf,
+    readCode,
+    putCode,
+    whoHere,
     tallyAll,
     tallyCount: count,
     keepRoom,

@@ -105,7 +105,7 @@ function page(o) {
   ok(p.last(FRIEND, "deedPermNo") && !p.last(FRIEND, "deedPerms"), "a friend can't see it (your whitelist and up)");
   p.hid(WHITE, "deedPermAsk", {}); p.hid(WHITE, "deedPermAsk", {});
   const v = p.last(WHITE, "deedPerms");
-  ok(v && v.you === "white" && v.perms.length === 13 && v.perms.every((x) => x.may === false), "your whitelist sees who you belong to and who may do what, and may change none of it");
+  ok(v && v.you === "white" && v.perms.length === 14 && v.perms.every((x) => x.may === false), "your whitelist sees who you belong to and who may do what, and may change none of it");
   ok(ledgerN() === 1, "that they looked is in your Ledger, once an hour");
   ok(!("lovers" in v) && !JSON.stringify(v).includes(String(FRIEND)), "they see your owner, keyholders and mistresses, not your friends or lovers lists");
   p.hid(OWNER, "deedPermAsk", {});
@@ -184,7 +184,7 @@ function page(o) {
   D.open("ties");
   const R = p.root();
   ok(/Who you belong to/.test(p.text()) && /Mistresses/.test(p.text()) && /Farm staff/.test(p.text()) && /Presets/.test(p.text()), "/deed ties: who you belong to, and the presets");
-  ok(R.querySelectorAll("select").length === 13 && /Property/.test(p.text()), "who may do what: one row a say-so");
+  ok(R.querySelectorAll("select").length === 14 && /Property/.test(p.text()), "who may do what: one row a say-so");
   const prop = [...R.querySelectorAll("li")].find((li) => /Property/.test(li.textContent));
   prop.querySelector("button").click();
   await wait(60);

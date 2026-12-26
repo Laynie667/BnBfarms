@@ -2,6 +2,11 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.27", what: [
+    "What you call people (on your Ties): a name you see in place of theirs, in the room and its chat. Marked the only name, their own doesn't go when you say it (a name with it in, like \u201cMistress Lana\u201d, does; OOC does). You set them, or whoever has \u201cName the people you know\u201d (your owner, to start with); somebody without the Deed whispers !callme Mistress. Outside hardcore, your safeword lets you use their own names again.",
+    "Your Rule book as a code: copy the rules that are on (each as it's set, and when it holds) as a line of text, and put a code on, yours or somebody's from their page. What may not be set stays as it is.",
+    "/deed who: who in the room runs the Deed, which, and what they are to you.",
+  ] },
   { v: "0.26", what: [
     "Time spent, in your Tally: how long you've been bound, gagged, blindfolded, deafened, chaste, plugged or filled, kneelin', and on the edge, counted once a minute while you're on.",
     "Worn longest: the time in each piece of gear (a craft by its name). And every rule's breaks all told, not just the last 50.",

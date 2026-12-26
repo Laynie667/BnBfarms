@@ -25,7 +25,8 @@ import { TallyView } from "./tally";
 import { GiveOrders } from "./orders";
 import { TheirBrand } from "./brand";
 import { TheirShiftsCard } from "./shifts";
-import { SayRow } from "./ties";
+import { SayRow, NameForm, NameList } from "./ties";
+import { askNames, theirNames, sendName, nameAnswer } from "../names";
 import { inDays, ago } from "./fmt";
 import { go } from "./nav";
 
@@ -141,6 +142,21 @@ function TheirNotebook(props: { mn: number; ver: string; name: string }) {
     </div>
   );
 }
+// what they call people (Dec 25, like BC+'s Relationships): names.ts
+function TheirNames(props: { mn: number; ver: string }) {
+  const mn = props.mn, N = theirNames(mn), A = nameAnswer(mn), can = here(mn) && !!props.ver;
+  return (
+    <div class="card">
+      <h2>{"\u{1F465}"} What they call people</h2>
+      <p class="muted">The names they see in place of others', and whether it's the only one they may use. Their Deed decides who may set them (their owner, to start with).</p>
+      {can && <NameForm send={(about, n, m) => sendName(mn, about, n, m)} />}
+      {A && !A.ok && <div class="say">{A.why}</div>}
+      {N && N.no && <p class="muted">They haven't let you see their Deed.</p>}
+      {N && !N.no && <NameList list={N.list} mayDrop={(x) => x.by === me()} drop={(about) => sendName(mn, about, "", false)} />}
+      <button class="btn" disabled={!can} onClick={() => askNames(mn)}>{N ? "Look again" : "See what they call people"}</button>
+    </div>
+  );
+}
 export function TheirsScreen(props: { mn: number }) {
   const mn = props.mn, w = wards()[mn], L = theirLedger(mn), [asked, setAsked] = useState(false);
   const ver = deedVer(mn), name = nameOf(mn, w ? w.name : ""), [checking, setChecking] = useState(false);
@@ -188,6 +204,7 @@ export function TheirsScreen(props: { mn: number }) {
         {asked && !L && <div class="say">Asked: their Deed answers if it lets you.</div>}
       </div>
       <TheirNotebook mn={mn} ver={ver || ""} name={name} />
+      <TheirNames mn={mn} ver={ver || ""} />
       {L && !L.no && L.tally && <div><h2>📊 Their Tally</h2><TallyView t={L.tally} lists={L.lists} /></div>}
     </div>
   );

@@ -50,7 +50,8 @@ export interface Store {
   light: boolean;                 // the light version of the farm's colours
   moved: number;                  // when the Dispensary's keys and hardcore came over (0: not yet)
   tally: Record<string, number>;  // the Tally's counts that last (tally.ts), and "since"
-  stats: { wear: Record<string, number>; rules: Record<string, number> }; // the Tally's time in each piece of gear, and breaks of each rule, all told
+  stats: { wear: Record<string, number>; rules: Record<string, number> };
+  names: Record<string, { n: string; must: boolean; by: number; t: number }>; // what you call people (names.ts) // the Tally's time in each piece of gear, and breaks of each rule, all told
   rooms: Record<string, RoomSave>; // room setups you kept (roomsave.ts)
   orders: Record<string, Rank | "off">; // who may give which order (orders.ts): the lowest place that may
   brand: { on: Brand | null; offer: Brand | null; given: BrandGiven[] }; // brand.ts
@@ -64,7 +65,7 @@ const PERM_ID = /^[a-z][a-z0-9.]{0,30}$/;
 const MEMO_ID = /^[a-z][a-zA-Z0-9.]{0,40}$/;
 
 const fresh = (): Store => ({ v: 1, keys: [], stock: false, stockAt: 0, hard: { on: false, since: 0, until: 0, checkAt: 0, ended: 0 }, wards: {}, ledger: [],
-  perms: {}, preset: "switch", mistresses: [], staff: [], rules: {}, bookCond: null, limits: {}, breaks: {}, memo: {}, pun: {}, running: [], curses: {}, curseNever: [], deeds: { mine: {}, wrote: {} }, tally: {}, stats: { wear: {}, rules: {} }, rooms: {}, orders: {}, brand: { on: null, offer: null, given: [] }, shifts: { plans: [], now: null, week: { start: 0, ms: 0 }, done: {} }, themed: false, light: false, moved: 0, win: null });
+  perms: {}, preset: "switch", mistresses: [], staff: [], rules: {}, bookCond: null, limits: {}, breaks: {}, memo: {}, pun: {}, running: [], curses: {}, curseNever: [], deeds: { mine: {}, wrote: {} }, tally: {}, stats: { wear: {}, rules: {} }, names: {}, rooms: {}, orders: {}, brand: { on: null, offer: null, given: [] }, shifts: { plans: [], now: null, week: { start: 0, ms: 0 }, done: {} }, themed: false, light: false, moved: 0, win: null });
 const num = (v: unknown, lo: number, hi: number, d: number): number => (typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const T = 4e12;   // no time in the Deed is later than this
@@ -134,6 +135,12 @@ export function clean(raw: unknown): Store {
   for (const side of ["wear", "rules"] as const) {
     const o = sx ? obj(sx[side]) : null;
     if (o) for (const [k, v] of Object.entries(o).slice(0, 150)) if (k.length >= 1 && k.length <= 50 && !/[<>]/.test(k) && typeof v === "number" && isFinite(v) && v > 0) s.stats[side][k] = Math.min(v, T);
+  }
+  const nm = obj(d.names);
+  if (nm) for (const [k, v] of Object.entries(nm).slice(0, 200)) {
+    const x = obj(v);
+    if (/^[1-9][0-9]{0,8}$/.test(k) && x && typeof x.n === "string" && x.n.length > 0 && x.n.length <= 20 && !/[<>]/.test(x.n))
+      s.names[k] = { n: x.n, must: x.must === true, by: typeof x.by === "number" && isFinite(x.by) ? x.by : 0, t: typeof x.t === "number" && isFinite(x.t) ? Math.min(x.t, T) : 0 };
   }
   const ro = obj(d.rooms);
   if (ro) for (const [k, v] of Object.entries(ro).slice(0, 12)) {

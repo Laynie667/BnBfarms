@@ -25,7 +25,7 @@ import { openWindow } from "./ui/window";
 import { hello, onFarmMsg } from "./farm";
 import { initSafeword, safeword } from "./safeword";
 import { takeOver } from "./migrate";
-import { initCommand, initProfile, initExtPage, open } from "./entry";
+import { initCommand, initProfile, initExtPage, open, whoHere } from "./entry";
 import { draw, windowOpen, closeWindow } from "./ui/window";
 import { note } from "./text";
 import { cleanRules, tickRules, onRuleMsg, setRule, setBookCond, setLimit, holds, enforced, state, askRules, askRuleSet, theirRules, _resetRules } from "./rules/engine";
@@ -48,6 +48,8 @@ import { bindPlan, dropBound, boundWords } from "./shifts";
 import { initShifts, onShiftMsg, setPlan, dropPlan, plans as shiftPlans, onShift, clockIn, clockOut, pause as shiftPause, shiftTick, letOff, farmSaid } from "./shifts";
 import { onBrandMsg, offerBrand, takeBrand, refuseBrand, askWitness, witness as witnessBrand, witnessAsks, brandOn, brandOffer, brandsGiven, takeOff as unbrandThem, askBrand, theirBrand, mayBrand } from "./brand";
 import { onSetsMsg, applySets, setsView, setsSafeword, askSets, theirSets } from "./addonsets";
+import { onCodeMsg, codeOf, readCode, putCode } from "./rulescode";
+import { initNames, onNameMsg, setName, nameFor, nameBreak, namesSafeword } from "./names";
 import { initStats, statTick, stateNow, gearNow, statLists } from "./tally";
 import { onNoteMsg, notes, write as writeNote, drop as dropNote, readOut, pieces, resetNotes, readingNow } from "./notes";
 import { initOrders, onOrderMsg, give as giveOrder, setOrder, orderList, pending as orderPending, orderTick, heard as orderHeard, readWhisper, askOrders, theirOrders, sendOrder, resetGaps, minutesIn, locksSafeword } from "./orders";
@@ -68,8 +70,8 @@ function start(): void {
   if (started) return;
   started = true; account = me();
   load(); cleanRules(); cleanPunish(); cleanCurses(); initDeeds();
-  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onCurseMsg(m) || onQuotaMsg(m) || onDealMsg(m) || onOrderMsg(m) || onNoteMsg(m) || onSetsMsg(m) || onBrandMsg(m) || onShiftMsg(m) || onFarmMsg(m));
-  initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod); initSocial(mod); initSettings(); initPunish(); initCurses(); initQuotas(mod); initOrders(mod); initStats(); initShifts();
+  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onCurseMsg(m) || onQuotaMsg(m) || onDealMsg(m) || onOrderMsg(m) || onNoteMsg(m) || onNameMsg(m) || onCodeMsg(m) || onSetsMsg(m) || onBrandMsg(m) || onShiftMsg(m) || onFarmMsg(m));
+  initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod); initSocial(mod); initSettings(); initPunish(); initCurses(); initQuotas(mod); initOrders(mod); initStats(); initNames(mod); initShifts();
   initPeers(mod, () => { announce(); hello(true); });
   initSafeword(mod);
   initProfile(mod);
@@ -115,9 +117,9 @@ if (W.__FARMHAND_TEST__) W.__deed = { breach, plea, pleaded, freedomDue, brings,
   setRule, setBookCond, setLimit, holds, enforced, ruleState: state, tickRules, askRules, askRuleSet, theirRules, _resetRules, speechCheck, speechChange, _resetSpeech, poseBlocked, bodyTick, _idleFor, itemHidden, itemWhy, mayLeave, mayEnter, mayCall, roomTick, socialTick, pinTick, handsOff, ruleStatus, memo, _voiceDue,
   curseMany, allowAlso, punCursed, readOutfit, packOutfit, keptOutfits, keptOutfit, myCrafts, specFrom, cleanCraft, pinToRule, punViewFor, bindPlan, dropBound, boundWords, clauseWords, applySets, setsView, setsSafeword, askSets, theirSets, makePun, dropPun, givePun, liftPun, startPun, endPun, punTick, cleanPunish, punSummary, writeLine, owedLines, punDefs, punRunning, punSafeword, askPun, askPunDo, theirPun, _resetPun,
   addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo,
-  ping, peerTick, openFrom: (mn: number) => openWindow({ id: "theirs", title: "#" + mn, arg: mn }, mn), openDeedPage: (id: string) => openWindow({ id: "deed", title: "Deed", arg: id }), openScreen: (id: "ledger" | "tally") => openWindow({ id, title: id }),
+  ping, peerTick, openFrom: (mn: number) => openWindow({ id: "theirs", title: "#" + mn, arg: mn }, mn), openDeedPage: (id: string) => openWindow({ id: "deed", title: "Deed", arg: id }), openScreen: (id: "ledger" | "tally" | "ties" | "rules") => openWindow({ id, title: id }),
   askShifts, theirShifts,
   setPlan, dropPlan, shiftPlans, onShift, clockIn, clockOut, shiftPause, shiftTick, letOff, farmSaid,
   offerBrand, takeBrand, refuseBrand, askWitness, witnessBrand, witnessAsks, brandOn, brandOffer, brandsGiven, unbrandThem, askBrand, theirBrand, mayBrand,
-  giveOrder, setOrder, orderList, orderPending, orderTick, orderHeard, readWhisper, askOrders, theirOrders, sendOrder, resetGaps, minutesIn, locksSafeword, notes, writeNote, dropNote, readOut, pieces, resetNotes, readingNow, statTick, stateNow, gearNow, statLists,
+  giveOrder, setOrder, orderList, orderPending, orderTick, orderHeard, readWhisper, askOrders, theirOrders, sendOrder, resetGaps, minutesIn, locksSafeword, notes, writeNote, dropNote, readOut, pieces, resetNotes, readingNow, statTick, stateNow, gearNow, statLists, setName, nameFor, nameBreak, namesSafeword, codeOf, readCode, putCode, whoHere,
   tallyAll, tallyCount, keepRoom, keepCode, putBack, openCreate, roomList, dropRoom, renameRoom, roomDecode };

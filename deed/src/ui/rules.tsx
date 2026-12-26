@@ -4,7 +4,8 @@
    somebody else's Rule book when their Deed lets you (arg "mn" on the screen), and change it where you've the say.
 */
 import { useState } from "preact/hooks";
-import { me, nameOf, who, isMember, here } from "../game";
+import { W, me, nameOf, who, isMember, here } from "../game";
+import { codeOf, putCode, putWords, sendCode, codeAnswer, CODE_HEAD } from "../rulescode";
 import { hardOn } from "../ring";
 import { GROUPS, freshCond, freshPun, type RuleDef, type RuleState, type SetDef, type Cond, type Limit } from "../rules/types";
 import { allDefs, defOf, state, limitOf, bookCond, holds, setRule, setBookCond, setLimit, canRule, RULE_WHY, theirRules, askRules, askRuleSet, askBookSet, ruleStatus, type RulePatch } from "../rules/engine";
@@ -74,6 +75,35 @@ export function RuleBookScreen(props: { mn?: number }) {
           </div>
         );
       })}
+      <CodeCard b={b} />
+    </div>
+  );
+}
+
+// the Rule book as a code (Dec 25, like BCX's export and import): rulescode.ts
+function CodeCard(props: { b: Book }) {
+  const b = props.b, [code, setCode] = useState(""), [paste, setPaste] = useState(""), [said, setSaid] = useState("");
+  const A = b.mn ? codeAnswer(b.mn) : null;
+  const copy = (): void => {
+    const c = codeOf(b.mn ? b.rules : st().rules);
+    setCode(c);
+    try { const nav = W.navigator as Navigator | undefined; if (nav && nav.clipboard) void nav.clipboard.writeText(c).then(() => setSaid("Copied."), () => {}); } catch (e) { /* it's in the box to copy */ }
+  };
+  return (
+    <div class="card">
+      <h2>{"\u{1F501}"} As a code</h2>
+      <p class="muted">The rules that are on, how each is set and when it holds, in a line of text: keep it, or pass it to somebody. Put on from a code, a rule you may not set stays as it is (a limit, a Deed holdin' it, or no say). Punishments aren't in it.</p>
+      <div class="row"><button class="btn" onClick={copy}>{b.mn ? "Copy theirs as a code" : "Copy yours as a code"}</button></div>
+      {code && <textarea aria-label="The code" rows={3} readOnly value={code} />}
+      {(b.mn ? b.may : true) && <div class="pad">
+        <textarea aria-label="Paste a code" rows={3} placeholder={"Paste a code (it starts " + CODE_HEAD + ")"} value={paste} onInput={(e) => setPaste((e.currentTarget as HTMLTextAreaElement).value)} />
+        <button class="btn" disabled={!paste.trim()} onClick={() => {
+          if (b.mn) { setSaid(sendCode(b.mn, paste) ? "Sent: their Deed answers." : "It didn't go."); setTimeout(() => askRules(b.mn), 1500); }
+          else setSaid(putWords(putCode(me(), paste)));
+        }}>{b.mn ? "Put these on them" : "Put these on"}</button>
+      </div>}
+      {A && <div class="say">{putWords(A)}</div>}
+      {said && <div class="say">{said}</div>}
     </div>
   );
 }

@@ -36,6 +36,7 @@ import { bump } from "./tally";
 import { register, holds, breach, setting } from "./rules/engine";
 import { mayEnter } from "./rules/rooms";
 import { readNoteWhisper } from "./notes";
+import { readNameWhisper } from "./names";
 import { poseBlocked, put } from "./rules/body";
 import { sayAsDeed, addCheck, spoken } from "./rules/speech";
 import { reachable } from "./rules/engine";
@@ -500,7 +501,7 @@ export function initOrders(mod: Mod): void {
         if (d && d.Type === "Whisper" && isMember(d.Sender) && d.Sender !== me() && typeof d.Content === "string") {
           const o = readWhisper(d.Content);
           if (o) give(d.Sender, o.o, o.text, false, o.n);
-          else { const r = readNoteWhisper(d.Sender, d.Content); if (r && typeof W.ChatRoomSendWhisper === "function") { const s = d.Sender as number; sayAsDeed(() => { W.ChatRoomSendWhisper!(s, "(" + r + ")"); }); } }   // (the notebook: notes.ts)
+          else { const r = readNoteWhisper(d.Sender, d.Content) || readNameWhisper(d.Sender, d.Content); if (r && typeof W.ChatRoomSendWhisper === "function") { const s = d.Sender as number; sayAsDeed(() => { W.ChatRoomSendWhisper!(s, "(" + r + ")"); }); } }   // (the notebook: notes.ts)
         }
       } catch (e) { /* fine */ }
       return next(args);

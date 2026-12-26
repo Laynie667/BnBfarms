@@ -11,6 +11,7 @@ import { type Rank } from "../ranks";
 import { ownerOf, loversOf, UP_FROM } from "../ladder";
 import { PERMS, PRESETS, say, placesFor, canSet, setSay, canPreset, putPreset, setRole, SAY_WHY, ROLE_WHY, presetName } from "../perms";
 import { hardOn, keyholders } from "../ring";
+import { allNames, setName, type Named } from "../names";
 import { go, draw } from "./nav";
 
 const names = (l: number[]): string => l.map((m) => who(m)).join(", ");
@@ -135,6 +136,46 @@ export function TiesScreen() {
       <Belong />
       <Presets />
       <SaySo />
+      <NamesCard />
+    </div>
+  );
+}
+
+// NAMES (Dec 25, like BC+'s Relationships): names.ts. Also used on somebody's page, for theirs.
+export function NameForm(props: { send: (mn: number, name: string, must: boolean) => string | boolean }) {
+  const room = ((Array.isArray(W.ChatRoomCharacter) ? W.ChatRoomCharacter : []) as { MemberNumber?: number }[]).map((c) => c.MemberNumber).filter((m): m is number => typeof m === "number" && m !== me());
+  const [mn, setMn] = useState(""), [name, setName2] = useState(""), [must, setMust] = useState(false), [said, setSaid] = useState("");
+  return (
+    <div class="pad">
+      <div class="row">
+        <input aria-label="Member number" list="fd-names-room" placeholder="Member number" value={mn} onInput={(e) => setMn((e.currentTarget as HTMLInputElement).value.replace(/[^0-9]/g, ""))} style="width:9em" />
+        <datalist id="fd-names-room">{room.map((m) => <option value={String(m)}>{nameOf(m)}</option>)}</datalist>
+        <input aria-label="Their name" placeholder="What they're called" maxLength={20} value={name} onInput={(e) => setName2((e.currentTarget as HTMLInputElement).value)} />
+        <label><input type="checkbox" checked={must} onChange={(e) => setMust((e.currentTarget as HTMLInputElement).checked)} /> the only name</label>
+        <button class="btn" disabled={!mn} onClick={() => { const r = props.send(Number(mn), name.trim(), must); if (r === "" || r === true) { setSaid(r === true ? "Sent: their Deed answers." : name.trim() ? "Named." : "Taken off."); setName2(""); } else setSaid(String(r || "It didn't go.")); }}>{name.trim() ? "Name them" : "Take it off"}</button>
+      </div>
+      {said && <div class="say">{said}</div>}
+    </div>
+  );
+}
+export function NameList(props: { list: [number, Named][]; drop?: (mn: number) => void; mayDrop: (x: Named) => boolean }) {
+  if (!props.list.length) return <p class="muted">Nobody named yet.</p>;
+  return (
+    <ul class="list">{props.list.map(([mn, x]) => (
+      <li><span class="grow"><b>{x.n}</b> <span class="muted">for {nameOf(mn)} #{mn}{x.must ? " · the only name" : ""}{x.by && x.by !== me() ? " · set by " + nameOf(x.by) : ""}</span></span>
+        {props.drop && props.mayDrop(x) && <button class="btn" onClick={() => props.drop!(mn)}>Take it off</button>}</li>
+    ))}</ul>
+  );
+}
+function NamesCard() {
+  const mine = say("names").self, [said, setSaid] = useState("");
+  return (
+    <div class="card">
+      <h2>{"\u{1F465}"} What you call people</h2>
+      <p class="muted">A name you see in place of theirs, in the room and its chat. Marked the only name, their own doesn't go when you say it (a name with it in, like \u201cMistress Lana\u201d, does). Whoever has \u201cName the people you know\u201d sets them too; somebody without the Deed whispers you <b>!callme Mistress</b>.</p>
+      {mine && <NameForm send={(mn, n, m) => setName(me(), mn, n, m)} />}
+      {said && <div class="say">{said}</div>}
+      <NameList list={allNames()} mayDrop={(x) => mine && (x.by === me() || !x.must || !hardOn())} drop={(mn) => setSaid(setName(me(), mn, "", false) || "Taken off.")} />
     </div>
   );
 }

@@ -8,7 +8,10 @@
 import { W, me, isMember, type Mod } from "./game";
 import { MOD_NAME, BOT } from "./config";
 import { note } from "./text";
-import { runsDeed, deedVer } from "./peers";
+import { runsDeed, deedVer, ping } from "./peers";
+import { rankOf, RANK_WORDS } from "./ladder";
+import { wards } from "./ring";
+import { nameFor } from "./names";
 import { hardOn, keyholders, dueAt } from "./ring";
 import { safeword } from "./safeword";
 import { openWindow, closeWindow, whenClosed } from "./ui/window";
@@ -35,15 +38,38 @@ export function open(what?: string): void {
   openWindow(s);
 }
 
+// /deed who (Dec 25, like BC+'s /bcp who): who here runs the Deed, which, and what they are to you. Those not heard
+// from yet are asked first, and given a couple of seconds.
+export function whoHere(wait = 2500): number {
+  const room = ((Array.isArray(W.ChatRoomCharacter) ? W.ChatRoomCharacter : []) as { MemberNumber?: number; Name?: string; Nickname?: string }[])
+    .filter((c) => isMember(c.MemberNumber) && c.MemberNumber !== me());
+  if (!room.length) { note("\u{1F4DC} Nobody else is here."); return 0; }
+  for (const c of room) if (!deedVer(c.MemberNumber!)) ping(c.MemberNumber!, true);
+  setTimeout(() => {
+    const lines = room.map((c) => {
+      const mn = c.MemberNumber!, v = deedVer(mn), r = rankOf(mn), n = nameFor(mn);
+      const bits = [v ? "Deed v" + v : "no Deed answered"];
+      if (mn === BOT) bits.push("the farm");
+      else if (r !== "public") bits.push(RANK_WORDS[r]);
+      if (wards()[mn]) bits.push("you hold their key");
+      return (v ? "\u2705 " : "\u25ab\ufe0f ") + (c.Nickname || c.Name || "#" + mn) + " #" + mn + (n ? " (\u201c" + n.n + "\u201d to you)" : "") + ": " + bits.join(" \u00b7 ");
+    });
+    const runs = room.filter((c) => deedVer(c.MemberNumber!)).length;
+    note("\u{1F4DC} Who's here: " + runs + " of " + room.length + " run the Deed.\n" + lines.join("\n"));
+  }, wait);
+  return room.length;
+}
+
 export function initCommand(): void {
   if (typeof W.CommandCombine !== "function") return;
   try {
     W.CommandCombine([{
       Tag: "deed",
-      Description: "[keys | ledger | tally | orders | brand | shifts | shift | ties | rules | punish | deeds | rooms | settings | status | safeword]: open The Farmhand's Deed",
+      Description: "[keys | ledger | tally | orders | brand | shifts | shift | ties | rules | punish | deeds | rooms | settings | status | who | safeword]: open The Farmhand's Deed",
       Action: (args: string) => {
         const a = String(args || "").trim().toLowerCase();
         if (a === "safeword") { safeword("deed"); return; }
+        if (a === "who") { whoHere(); return; }
         // /deed shift (in, or out if you're on one), /deed shift pause
         if (a === "shift" || a === "shift in" || a === "shift out" || a === "shift pause") {
           const n = onShift();

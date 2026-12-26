@@ -13,7 +13,7 @@
 */
 import { W, me, isMember, nameOf, inRoom, type Mod } from "../game";
 import { BOT, PROPRIETORS } from "../config";
-import { register, holds, enforced, setting, breach, memo, remember, state } from "./engine";
+import { register, holds, enforced, setting, settingAll, breach, memo, remember, state } from "./engine";
 import { addCheck, sayAsDeed, spoken } from "./speech";
 import { RANKS, atLeast } from "./rooms";
 import { add } from "../ledger";
@@ -136,7 +136,7 @@ export function socialTick(): void {
   }
   // listen to my voice
   if (holds("social.voice") && inRoom()) {
-    const l = setting<string[]>("social.voice", "lines") || [], mins = Number(setting("social.voice", "mins")) || 15;
+    const l = settingAll<string[]>("social.voice", "lines") || [], mins = Number(setting("social.voice", "mins")) || 15;
     if (l.length && Date.now() >= voiceAt + mins * 60000) { voiceAt = Date.now(); voice(l[Math.floor(Math.random() * l.length)]); }
   } else voiceAt = Date.now();
   // your nickname

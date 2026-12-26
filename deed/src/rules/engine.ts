@@ -66,6 +66,22 @@ let dealLive: (ct: string) => boolean = () => false;
 export function whenDealLive(f: (ct: string) => boolean): void { dealLive = f; }
 export const dealHolds = (ct: string | undefined): boolean => { try { return !!ct && dealLive(ct); } catch (e) { return false; } };
 export const heldByDeal = (id: string): string => { const s = st().rules[id]; return s && s.ct && dealHolds(s.ct) ? s.ct : ""; };
+// (Dec 25, Laynie: "first come, first serve") two Deeds with the same rule: the first holds it, the other's clause waits
+// its turn. These lists take the waitin' ones' too meanwhile (the first one's word wins where they differ).
+export const MERGE: Record<string, string> = { "speech.banned": "words", "speech.title": "titles", "speech.swap": "pairs", "social.voice": "lines" };
+let waiting: ((id: string) => Record<string, unknown>[]) | null = null;
+export function mergeFrom(f: (id: string) => Record<string, unknown>[]): void { waiting = f; }
+export function settingAll<T>(id: string, key: string): T {
+  const base = setting<unknown>(id, key);
+  if (MERGE[id] !== key || !waiting || !Array.isArray(base)) return base as T;
+  const keyOf = (x: unknown): string => String(Array.isArray(x) ? x[0] : x).toLowerCase().trim();
+  const out = [...base], seen = new Set(out.map(keyOf));
+  for (const s of waiting(id)) {
+    const l = s && s[key];
+    if (Array.isArray(l)) for (const x of l) { const k = keyOf(x); if (k && !seen.has(k)) { seen.add(k); out.push(x); } }
+  }
+  return out as T;
+}
 export function cleanSettings(id: string, raw: unknown): Record<string, unknown> {
   const d = DEFS.get(id), out: Record<string, unknown> = d ? defaults(d) : {}, x = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   if (d) for (const s of d.settings) if (s.id in x) out[s.id] = cleanSet(s, x[s.id]);

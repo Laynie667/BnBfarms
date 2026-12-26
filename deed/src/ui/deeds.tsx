@@ -13,7 +13,7 @@ import { KIND_NAMES, type PunMake } from "../rules/punish";
 import { runsDeed } from "../peers";
 import { BOT } from "../config";
 import { dealsMine, dealsWrote, dealOf, live, newDraft, putDraft, dropDraft, offer, withdraw, sign, decline, endIt, askLetOut, markBroken, takeFreedom, freedomDue, signCheck, plea,
-  mayEnd, askDeeds, theirDeeds, clauseWords, brings, setWords, makeWords, lengthWords, mins, pmapName, END_WORDS, HOW_WORDS, SIGN_WHY, MAX_CLAUSES, MAX_PUNS, MAX_MINS, type Deal, type Clause, type EndBy } from "../deeds";
+  mayEnd, askDeeds, theirDeeds, waitsBehind, adds, clauseWords, brings, setWords, makeWords, lengthWords, mins, pmapName, END_WORDS, HOW_WORDS, SIGN_WHY, MAX_CLAUSES, MAX_PUNS, MAX_MINS, type Deal, type Clause, type EndBy } from "../deeds";
 import { Field } from "./rules";
 import { MakeCard } from "./punish";
 import { PlanForm } from "./shifts";
@@ -26,6 +26,14 @@ const STATE: Record<string, string> = { draft: "draft", offered: "offered", sign
 const leftOf = (c: Deal): string => (c.st !== "signed" ? STATE[c.st] : !c.until ? "till it's released" : mins((c.until - now()) / 60000) + " left");
 const punName = (p: PunMake): string => (typeof p.name === "string" && p.name ? p.name : KIND_NAMES[p.kind as "item"] || String(p.kind));
 
+// first come, first served (Dec 25): a clause whose rule another Deed of yours holds waits its turn
+function waitNote(c: Deal, k: Clause): string {
+  const h = waitsBehind(c, k);
+  if (!h) return "";
+  const r = k.k === "rule" ? k.rule : "";
+  return (c.st === "offered" ? "Signed, this one waits its turn" : "Waitin' its turn") + ": \u201c" + h.title + "\u201d (" + who(h.writer) + "'s) holds this rule first, and this takes over when that lets go."
+    + (adds(r) ? " Meanwhile its list adds to that one's." : "");
+}
 function Row(props: { c: Deal; mineSide: boolean }) {
   const c = props.c;
   return (
@@ -137,6 +145,7 @@ function Read(props: { c: Deal }) {
           <li><span class="grow"><b>{n + 1}. {clauseWords(c, k)}</b>{k.k === "rule" && <small class="muted"> (a rule: it notices a break itself)</small>}
             {k.k === "shift" && <small class="muted"> (a shift: on their Shifts page while it binds; leavin' it early breaks it)</small>}
             {k.k === "rule" && setWords(k.rule, k.set) && <span><br /><small>{setWords(k.rule, k.set)}</small></span>}
+            {mineSide && c.st !== "ended" && waitNote(c, k) && <span><br /><small class="muted">{"\u23f3 "}{waitNote(c, k)}</small></span>}
             <br /><small class="muted">Breakin' it brings: {brings(c, k)}</small></span>
             {!mineSide && c.st === "signed" && k.k === "text" && <button class="btn" onClick={() => say(markBroken(c.id, n) || "Marked: their Deed counts it.")}>Mark it broken</button>}
           </li>

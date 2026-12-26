@@ -2,6 +2,10 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.24", what: [
+    "First come, first served: a Deed with a rule another of your Deeds holds already isn't turned away any more. You can sign it; that clause waits its turn (its page says so, and behind which Deed), and takes over the moment the first one lets you go. Whoever got there first keeps that rule, its settings and its punishments meanwhile.",
+    "Some lists add up while they wait: forbidden words, titles you must use, words swapped for others, and the voice's lines. Both Deeds' count.",
+  ] },
   { v: "0.23", what: [
     "The orders pad: on somebody's page, every order you may give them, one tap each, in sections (body, face, speech, arousal, rooms, time-outs).",
     "New orders: every pose the game lets you take yourself (arms down, arms spread, elbows or wrists behind, legs together); eyes, mouth and your emoticon; say it now; write lines (a sentence, up to 30 times, a minute a line: nothin' else you say goes till they're done); edge, make them come, ruin it, calm down, or set the meter; go to a room (made, private, if it isn't there), or back to the farm.",

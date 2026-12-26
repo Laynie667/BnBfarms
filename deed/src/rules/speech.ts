@@ -12,7 +12,7 @@
    ServerSend, and its local copy (a whisper's) isn't shown.
 */
 import { W, me, nameOf, isMember, type Mod } from "../game";
-import { register, holds, enforced, logged, setting, breach, reachable } from "./engine";
+import { register, holds, enforced, logged, setting, settingAll, breach, reachable } from "./engine";
 import { rankOf } from "../ladder";
 import { ix } from "../ranks";
 import type { Rank } from "../ranks";
@@ -130,13 +130,13 @@ export function check(type: string, msg: string, target: number): Hit | null {
   const said = spoken(msg), emote = type === "Emote";
   if (!said) return null;
   const tests: [string, () => string | null][] = [
-    ["speech.banned", () => { if (emote && !setting("speech.banned", "emotes")) return null; const w = (setting<string[]>("speech.banned", "words") || []).find((x) => hasWord(said, x)); return w ? "you may not say \u201c" + w + "\u201d" : null; }],
+    ["speech.banned", () => { if (emote && !setting("speech.banned", "emotes")) return null; const w = (settingAll<string[]>("speech.banned", "words") || []).find((x) => hasWord(said, x)); return w ? "you may not say \u201c" + w + "\u201d" : null; }],
     ["speech.must", () => { if (emote && !setting("speech.must", "emotes")) return null; const l = setting<string[]>("speech.must", "words") || []; return l.length && !l.some((x) => hasWord(said, x)) ? "it needs one of: " + l.join(", ") : null; }],
     ["speech.talk", () => (type === "Chat" && tooMany("speech.talk") ? (setting("speech.talk", "mode") === "never" ? "you may not speak out loud (whisper, or use brackets for OOC)" : "not so often: wait a bit") : null)],
     ["speech.emote", () => (emote && tooMany("speech.emote") ? (setting("speech.emote", "mode") === "never" ? "no emotes" : "not so many emotes: wait a bit") : null)],
     ["speech.whisper", () => (type === "Whisper" && isMember(target) && target !== me() && !allowed("speech.whisper", target) ? "you may not whisper to " + nameOf(target) : null)],
     ["speech.title", () => {
-      for (const [who, title] of setting<string[][]>("speech.title", "titles") || []) {
+      for (const [who, title] of settingAll<string[][]>("speech.title", "titles") || []) {
         const mn = Number(who); if (!isMember(mn) || !title) continue;
         if ((type === "Whisper" && target === mn) || nameIn(said, mn)) if (!hasWord(said, title)) return nameOf(mn) + " is \u201c" + title + "\u201d to you";
       }
@@ -155,7 +155,7 @@ export function check(type: string, msg: string, target: number): Hit | null {
 export function change(type: string, msg: string): string {
   if (type === "Emote") return msg;
   let out = msg;
-  if (holds("speech.swap")) for (const [from, to] of setting<string[][]>("speech.swap", "pairs") || []) if (from) out = onSpoken(out, (t) => t.replace(new RegExp("(^|[^\\p{L}\\p{N}])" + esc(from) + "(?=$|[^\\p{L}\\p{N}])", "giu"), (_m, pre) => pre + to));
+  if (holds("speech.swap")) for (const [from, to] of settingAll<string[][]>("speech.swap", "pairs") || []) if (from) out = onSpoken(out, (t) => t.replace(new RegExp("(^|[^\\p{L}\\p{N}])" + esc(from) + "(?=$|[^\\p{L}\\p{N}])", "giu"), (_m, pre) => pre + to));
   if (enforced("speech.shout")) { const said = spoken(out); if (said.replace(/[^\p{L}]/gu, "").length >= 4 && said === said.toUpperCase() && said !== said.toLowerCase()) { out = onSpoken(out, (t) => t.toLowerCase()); breach("speech.shout", "Your Rule book quieted that: no shoutin'.", true); } }
   if (holds("speech.animal")) { const a = setting<string>("speech.animal", "animal"), sh = setting<number>("speech.animal", "share"); out = onSpoken(out, (t) => (sh >= 100 ? tongueSpeak(t, a, 3) : mooify(t, a, sh / 100))); }
   if (holds("speech.falter")) { const n = Number(setting("speech.falter", "how")) || 2; out = typeof W.SpeechTransformStutter === "function" ? W.SpeechTransformStutter(out, n) : onSpoken(out, (t) => t.replace(/\b(\p{L})/gu, (m) => (Math.random() < n / 5 ? m + "-" + m : m))); }

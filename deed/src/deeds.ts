@@ -31,7 +31,7 @@ import { runsDeed, sweepPeers, hereSince, ping, askedAt } from "./peers";
 import { rankOf } from "./ladder";
 import { may } from "./perms";
 import { hardOn, keyholders, isKey, lock, addKey, unlock, wards } from "./ring";
-import { defOf, limitOf, whenDealLive, heldByDeal, cleanSettings, DEAL_ID, memo, remember } from "./rules/engine";
+import { defOf, limitOf, whenDealLive, heldByDeal, cleanSettings, DEAL_ID, memo, remember, mergeFrom, MERGE } from "./rules/engine";
 import { putPun, dropDealPuns, onClauseBroken, summary as punSummary, punOf, type PunMake, PUN_WHY, type PunWhy } from "./rules/punish";
 import { cleanPunCfg, freshCond, type RuleState } from "./rules/types";
 import { cleanSrc } from "./rules/outfit";
@@ -270,7 +270,6 @@ export function signCheck(c: Deal): { why: SignWhy; what?: string } | null {
   if (rankOf(c.writer) === "blocked") return { why: "blocked" };
   for (const k of c.clauses) if (k.k === "rule") {
     if (limitOf(k.rule) === "never") return { why: "never", what: (defOf(k.rule) || { name: k.rule }).name };
-    if (heldByDeal(k.rule)) return { why: "held", what: (defOf(k.rule) || { name: k.rule }).name };
   }
   const sh = c.clauses.filter((k) => k.k === "shift").length;
   if (sh && boundCount() + sh > 10) return { why: "shifts" };
@@ -281,15 +280,36 @@ export function signCheck(c: Deal): { why: SignWhy; what?: string } | null {
 function apply(c: Deal, fresh: boolean): void {
   // a shift clause: the shift's yours for as long as it binds (set once; applied again, it's the same one)
   c.clauses.forEach((k, n) => { if (k.k === "shift" && k.sp) bindPlan({ ct: c.id, cn: n }, k.sp, c.writer); });
-  for (const k of c.clauses) {
-    if (k.k !== "rule") continue;
-    const d = defOf(k.rule);
-    if (!d) continue;
-    if (fresh) c.was[k.rule] = st().rules[k.rule] ? JSON.parse(JSON.stringify(st().rules[k.rule])) : null;
-    st().rules[k.rule] = { on: true, enforce: d.canEnforce, log: d.canLog, set: cleanSettings(k.rule, k.set), own: true, cond: freshCond(), by: c.writer, at: now(),
-      pun: { ids: k.pi.map((i) => c.pmap[i]).filter(Boolean), n: k.n, win: k.win, again: k.again, ...(k.climb ? { climb: true } : {}) }, ct: c.id };
-  }
+  for (const k of c.clauses) if (k.k === "rule" && !heldByOther(k.rule, c.id)) applyRule(c, k, fresh);
 }
+function applyRule(c: Deal, k: Clause, fresh: boolean): void {
+  const d = defOf(k.rule);
+  if (!d) return;
+  if (fresh) c.was[k.rule] = st().rules[k.rule] ? JSON.parse(JSON.stringify(st().rules[k.rule])) : null;
+  st().rules[k.rule] = { on: true, enforce: d.canEnforce, log: d.canLog, set: cleanSettings(k.rule, k.set), own: true, cond: freshCond(), by: c.writer, at: now(),
+    pun: { ids: k.pi.map((i) => c.pmap[i]).filter(Boolean), n: k.n, win: k.win, again: k.again, ...(k.climb ? { climb: true } : {}) }, ct: c.id };
+}
+// FIRST COME, FIRST SERVED (Dec 25, Laynie: "first come, first serve maybe? instead of denying contracts because a
+// duplicate rule exist"). A rule another of your Deeds holds already: this Deed's clause waits its turn, and takes over
+// the moment the first lets go (the oldest waitin' first). Meanwhile a few lists add up (forbidden words, titles,
+// swapped words, the voice's lines: engine.ts MERGE); everything else is the first one's, and its punishments.
+const heldByOther = (rule: string, id: string): boolean => { const h = heldByDeal(rule); return !!h && h !== id; };
+export function waitsBehind(c: Deal, k: Clause): Deal | null {
+  if (k.k !== "rule") return null;
+  const h = heldByDeal(k.rule);
+  return h && h !== c.id ? mine()[h] || null : null;
+}
+export const adds = (rule: string): boolean => !!MERGE[rule];
+let quiet = false;   // (the safeword endin' them all: nobody takes a turn)
+function takeOver(rule: string, from: string): Deal | null {
+  if (quiet) return null;
+  const next = dealsMine().filter((d) => d.id !== from && live(d) && d.clauses.some((k) => k.k === "rule" && k.rule === rule)).sort((a, b) => (a.signedAt || 0) - (b.signedAt || 0))[0];
+  if (!next) return null;
+  const k = next.clauses.find((x) => x.k === "rule" && x.rule === rule)!;
+  applyRule(next, k, true);
+  return next;
+}
+mergeFrom((rule) => dealsMine().filter((c) => live(c) && heldByOther(rule, c.id)).flatMap((c) => c.clauses.filter((k) => k.k === "rule" && k.rule === rule).map((k) => cleanSettings(rule, k.set) as Record<string, unknown>)));
 function makePuns(c: Deal): { ok: true } | { ok: false; why: string } {
   c.pmap = [];
   for (const m of c.puns) {
@@ -343,12 +363,16 @@ export function mayEnd(c: Deal, by: number): boolean {
   return false;
 }
 function release(c: Deal): void {
+  const took: Record<string, { d: Deal; rules: string[] }> = {};
   for (const k of c.clauses) {
     if (k.k !== "rule" || !st().rules[k.rule] || st().rules[k.rule].ct !== c.id) continue;
     const w = c.was[k.rule];
     if (w && typeof w === "object") { const s = JSON.parse(JSON.stringify(w)) as RuleState; delete s.ct; st().rules[k.rule] = s; }
     else delete st().rules[k.rule];
+    const next = takeOver(k.rule, c.id);   // (a Deed waitin' its turn for it)
+    if (next) (took[next.id] = took[next.id] || { d: next, rules: [] }).rules.push((defOf(k.rule) || { name: k.rule }).name);
   }
+  for (const t of Object.values(took)) note("\u23f3 \u201c" + t.d.title + "\u201d (" + nameOf(t.d.writer) + "'s) takes its turn: " + t.rules.join(", ") + (t.rules.length > 1 ? " are" : " is") + " its now.");
   for (let n = 0; n < c.clauses.length; n++) delete st().breaks["deal." + c.id + "." + n];
   dropDealPuns(c.id);
   dropBound({ ct: c.id }, c.writer);
@@ -429,7 +453,8 @@ export function takeFreedom(id: string): boolean { const c = mine()[id]; if (!c 
 // outside hardcore your safeword ends every Deed on you
 export function dealsSafeword(): string[] {
   const out: string[] = [];
-  for (const c of dealsMine()) if (live(c)) { if (endDeal(c.id, "safeword", me())) out.push("\u201c" + c.title + "\u201d"); }
+  quiet = true;
+  try { for (const c of dealsMine()) if (live(c)) { if (endDeal(c.id, "safeword", me())) out.push("\u201c" + c.title + "\u201d"); } } finally { quiet = false; }
   return out;
 }
 let askedOut: Record<string, number> = {};

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.23.0
+// @version      0.24.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.23.0" : "0.0.0";
+  var VERSION = true ? "0.24.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -2386,6 +2386,28 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const s3 = st().rules[id];
     return s3 && s3.ct && dealHolds(s3.ct) ? s3.ct : "";
   };
+  var MERGE = { "speech.banned": "words", "speech.title": "titles", "speech.swap": "pairs", "social.voice": "lines" };
+  var waiting = null;
+  function mergeFrom(f4) {
+    waiting = f4;
+  }
+  function settingAll(id, key) {
+    const base = setting(id, key);
+    if (MERGE[id] !== key || !waiting || !Array.isArray(base)) return base;
+    const keyOf = (x2) => String(Array.isArray(x2) ? x2[0] : x2).toLowerCase().trim();
+    const out = [...base], seen2 = new Set(out.map(keyOf));
+    for (const s3 of waiting(id)) {
+      const l3 = s3 && s3[key];
+      if (Array.isArray(l3)) for (const x2 of l3) {
+        const k3 = keyOf(x2);
+        if (k3 && !seen2.has(k3)) {
+          seen2.add(k3);
+          out.push(x2);
+        }
+      }
+    }
+    return out;
+  }
   function cleanSettings(id, raw) {
     const d3 = DEFS.get(id), out = d3 ? defaults(d3) : {}, x2 = raw && typeof raw === "object" ? raw : {};
     if (d3) {
@@ -3134,7 +3156,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const tests = [
       ["speech.banned", () => {
         if (emote && !setting("speech.banned", "emotes")) return null;
-        const w3 = (setting("speech.banned", "words") || []).find((x2) => hasWord(said3, x2));
+        const w3 = (settingAll("speech.banned", "words") || []).find((x2) => hasWord(said3, x2));
         return w3 ? "you may not say \u201C" + w3 + "\u201D" : null;
       }],
       ["speech.must", () => {
@@ -3146,7 +3168,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ["speech.emote", () => emote && tooMany("speech.emote") ? setting("speech.emote", "mode") === "never" ? "no emotes" : "not so many emotes: wait a bit" : null],
       ["speech.whisper", () => type === "Whisper" && isMember(target) && target !== me() && !allowed("speech.whisper", target) ? "you may not whisper to " + nameOf(target) : null],
       ["speech.title", () => {
-        for (const [who3, title] of setting("speech.title", "titles") || []) {
+        for (const [who3, title] of settingAll("speech.title", "titles") || []) {
           const mn = Number(who3);
           if (!isMember(mn) || !title) continue;
           if (type === "Whisper" && target === mn || nameIn(said3, mn)) {
@@ -3187,7 +3209,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (type === "Emote") return msg;
     let out = msg;
     if (holds("speech.swap")) {
-      for (const [from, to] of setting("speech.swap", "pairs") || []) if (from) out = onSpoken(out, (t3) => t3.replace(new RegExp("(^|[^\\p{L}\\p{N}])" + esc(from) + "(?=$|[^\\p{L}\\p{N}])", "giu"), (_m, pre) => pre + to));
+      for (const [from, to] of settingAll("speech.swap", "pairs") || []) if (from) out = onSpoken(out, (t3) => t3.replace(new RegExp("(^|[^\\p{L}\\p{N}])" + esc(from) + "(?=$|[^\\p{L}\\p{N}])", "giu"), (_m, pre) => pre + to));
     }
     if (enforced("speech.shout")) {
       const said3 = spoken(out);
@@ -5901,7 +5923,6 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (rankOf(c3.writer) === "blocked") return { why: "blocked" };
     for (const k3 of c3.clauses) if (k3.k === "rule") {
       if (limitOf(k3.rule) === "never") return { why: "never", what: (defOf(k3.rule) || { name: k3.rule }).name };
-      if (heldByDeal(k3.rule)) return { why: "held", what: (defOf(k3.rule) || { name: k3.rule }).name };
     }
     const sh = c3.clauses.filter((k3) => k3.k === "shift").length;
     if (sh && boundCount() + sh > 10) return { why: "shifts" };
@@ -5913,25 +5934,45 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     c3.clauses.forEach((k3, n3) => {
       if (k3.k === "shift" && k3.sp) bindPlan({ ct: c3.id, cn: n3 }, k3.sp, c3.writer);
     });
-    for (const k3 of c3.clauses) {
-      if (k3.k !== "rule") continue;
-      const d3 = defOf(k3.rule);
-      if (!d3) continue;
-      if (fresh4) c3.was[k3.rule] = st().rules[k3.rule] ? JSON.parse(JSON.stringify(st().rules[k3.rule])) : null;
-      st().rules[k3.rule] = {
-        on: true,
-        enforce: d3.canEnforce,
-        log: d3.canLog,
-        set: cleanSettings(k3.rule, k3.set),
-        own: true,
-        cond: freshCond(),
-        by: c3.writer,
-        at: now(),
-        pun: { ids: k3.pi.map((i4) => c3.pmap[i4]).filter(Boolean), n: k3.n, win: k3.win, again: k3.again, ...k3.climb ? { climb: true } : {} },
-        ct: c3.id
-      };
-    }
+    for (const k3 of c3.clauses) if (k3.k === "rule" && !heldByOther(k3.rule, c3.id)) applyRule(c3, k3, fresh4);
   }
+  function applyRule(c3, k3, fresh4) {
+    const d3 = defOf(k3.rule);
+    if (!d3) return;
+    if (fresh4) c3.was[k3.rule] = st().rules[k3.rule] ? JSON.parse(JSON.stringify(st().rules[k3.rule])) : null;
+    st().rules[k3.rule] = {
+      on: true,
+      enforce: d3.canEnforce,
+      log: d3.canLog,
+      set: cleanSettings(k3.rule, k3.set),
+      own: true,
+      cond: freshCond(),
+      by: c3.writer,
+      at: now(),
+      pun: { ids: k3.pi.map((i4) => c3.pmap[i4]).filter(Boolean), n: k3.n, win: k3.win, again: k3.again, ...k3.climb ? { climb: true } : {} },
+      ct: c3.id
+    };
+  }
+  var heldByOther = (rule, id) => {
+    const h3 = heldByDeal(rule);
+    return !!h3 && h3 !== id;
+  };
+  function waitsBehind(c3, k3) {
+    if (k3.k !== "rule") return null;
+    const h3 = heldByDeal(k3.rule);
+    return h3 && h3 !== c3.id ? mine()[h3] || null : null;
+  }
+  var adds = (rule) => !!MERGE[rule];
+  var quiet = false;
+  function takeOver(rule, from) {
+    if (quiet) return null;
+    const next = dealsMine().filter((d3) => d3.id !== from && live(d3) && d3.clauses.some((k4) => k4.k === "rule" && k4.rule === rule)).sort((a3, b2) => (a3.signedAt || 0) - (b2.signedAt || 0))[0];
+    if (!next) return null;
+    const k3 = next.clauses.find((x2) => x2.k === "rule" && x2.rule === rule);
+    applyRule(next, k3, true);
+    return next;
+  }
+  mergeFrom((rule) => dealsMine().filter((c3) => live(c3) && heldByOther(rule, c3.id)).flatMap((c3) => c3.clauses.filter((k3) => k3.k === "rule" && k3.rule === rule).map((k3) => cleanSettings(rule, k3.set))));
   function makePuns(c3) {
     c3.pmap = [];
     for (const m3 of c3.puns) {
@@ -6003,6 +6044,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return false;
   }
   function release(c3) {
+    const took = {};
     for (const k3 of c3.clauses) {
       if (k3.k !== "rule" || !st().rules[k3.rule] || st().rules[k3.rule].ct !== c3.id) continue;
       const w3 = c3.was[k3.rule];
@@ -6011,7 +6053,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         delete s3.ct;
         st().rules[k3.rule] = s3;
       } else delete st().rules[k3.rule];
+      const next = takeOver(k3.rule, c3.id);
+      if (next) (took[next.id] = took[next.id] || { d: next, rules: [] }).rules.push((defOf(k3.rule) || { name: k3.rule }).name);
     }
+    for (const t3 of Object.values(took)) note("\u23F3 \u201C" + t3.d.title + "\u201D (" + nameOf(t3.d.writer) + "'s) takes its turn: " + t3.rules.join(", ") + (t3.rules.length > 1 ? " are" : " is") + " its now.");
     for (let n3 = 0; n3 < c3.clauses.length; n3++) delete st().breaks["deal." + c3.id + "." + n3];
     dropDealPuns(c3.id);
     dropBound({ ct: c3.id }, c3.writer);
@@ -6105,8 +6150,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function dealsSafeword() {
     const out = [];
-    for (const c3 of dealsMine()) if (live(c3)) {
-      if (endDeal(c3.id, "safeword", me())) out.push("\u201C" + c3.title + "\u201D");
+    quiet = true;
+    try {
+      for (const c3 of dealsMine()) if (live(c3)) {
+        if (endDeal(c3.id, "safeword", me())) out.push("\u201C" + c3.title + "\u201D");
+      }
+    } finally {
+      quiet = false;
     }
     return out;
   }
@@ -7900,6 +7950,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var STATE = { draft: "draft", offered: "offered", signed: "signed", ended: "over", declined: "turned down" };
   var leftOf = (c3) => c3.st !== "signed" ? STATE[c3.st] : !c3.until ? "till it's released" : mins2((c3.until - now()) / 6e4) + " left";
   var punName = (p3) => typeof p3.name === "string" && p3.name ? p3.name : KIND_NAMES[p3.kind] || String(p3.kind);
+  function waitNote(c3, k3) {
+    const h3 = waitsBehind(c3, k3);
+    if (!h3) return "";
+    const r3 = k3.k === "rule" ? k3.rule : "";
+    return (c3.st === "offered" ? "Signed, this one waits its turn" : "Waitin' its turn") + ": \u201C" + h3.title + "\u201D (" + who(h3.writer) + "'s) holds this rule first, and this takes over when that lets go." + (adds(r3) ? " Meanwhile its list adds to that one's." : "");
+  }
   function Row(props) {
     const c3 = props.c;
     return /* @__PURE__ */ u2("li", { style: "cursor:pointer", onClick: () => go({ id: "deed", title: c3.title, arg: c3.id }), children: [
@@ -8085,6 +8141,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             k3.k === "rule" && setWords(k3.rule, k3.set) && /* @__PURE__ */ u2("span", { children: [
               /* @__PURE__ */ u2("br", {}),
               /* @__PURE__ */ u2("small", { children: setWords(k3.rule, k3.set) })
+            ] }),
+            mineSide && c3.st !== "ended" && waitNote(c3, k3) && /* @__PURE__ */ u2("span", { children: [
+              /* @__PURE__ */ u2("br", {}),
+              /* @__PURE__ */ u2("small", { class: "muted", children: [
+                "\u23F3 ",
+                waitNote(c3, k3)
+              ] })
             ] }),
             /* @__PURE__ */ u2("br", {}),
             /* @__PURE__ */ u2("small", { class: "muted", children: [
@@ -11165,7 +11228,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/theirsets.tsx
   function TheirSetsScreen(props) {
-    const mn = props.mn, v3 = theirSets(mn), name = nameOf(mn), [open2, setOpen] = d2(""), [waiting, setWaiting] = d2(false);
+    const mn = props.mn, v3 = theirSets(mn), name = nameOf(mn), [open2, setOpen] = d2(""), [waiting2, setWaiting] = d2(false);
     h2(() => {
       if (here(mn)) {
         askSets(mn);
@@ -11181,8 +11244,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       " isn't in your room: their settings open only in the same room."
     ] }) });
     if (!v3) return /* @__PURE__ */ u2("div", { class: "card", children: [
-      /* @__PURE__ */ u2("p", { class: "muted", children: waiting ? "Askin' their Deed\u2026" : "Their Deed didn't answer: they may not run it (or an older one)." }),
-      !waiting && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+      /* @__PURE__ */ u2("p", { class: "muted", children: waiting2 ? "Askin' their Deed\u2026" : "Their Deed didn't answer: they may not run it (or an older one)." }),
+      !waiting2 && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
         askSets(mn);
         setWaiting(true);
         setTimeout(() => setWaiting(false), 5e3);
@@ -11273,6 +11336,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.24", what: [
+      "First come, first served: a Deed with a rule another of your Deeds holds already isn't turned away any more. You can sign it; that clause waits its turn (its page says so, and behind which Deed), and takes over the moment the first one lets you go. Whoever got there first keeps that rule, its settings and its punishments meanwhile.",
+      "Some lists add up while they wait: forbidden words, titles you must use, words swapped for others, and the voice's lines. Both Deeds' count."
+    ] },
     { v: "0.23", what: [
       "The orders pad: on somebody's page, every order you may give them, one tap each, in sections (body, face, speech, arousal, rooms, time-outs).",
       "New orders: every pose the game lets you take yourself (arms down, arms spread, elbows or wrists behind, legs together); eyes, mouth and your emoticon; say it now; write lines (a sentence, up to 30 times, a minute a line: nothin' else you say goes till they're done); edge, make them come, ruin it, calm down, or set the meter; go to a room (made, private, if it isn't there), or back to the farm.",
@@ -11908,7 +11975,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       return null;
     }
   }
-  function takeOver() {
+  function takeOver2() {
     const S7 = st(), D3 = readDispensary(), said3 = [];
     const first = !S7.moved;
     if (D3 && first) {
@@ -12650,7 +12717,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
     }
     if (holds("social.voice") && inRoom()) {
-      const l3 = setting("social.voice", "lines") || [], mins5 = Number(setting("social.voice", "mins")) || 15;
+      const l3 = settingAll("social.voice", "lines") || [], mins5 = Number(setting("social.voice", "mins")) || 15;
       if (l3.length && Date.now() >= voiceAt + mins5 * 6e4) {
         voiceAt = Date.now();
         voice(l3[Math.floor(Math.random() * l3.length)]);
@@ -13526,7 +13593,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       if (windowOpen()) draw2();
     });
     whenHardChanges(() => hello(true));
-    const moved2 = takeOver();
+    const moved2 = takeOver2();
     if (moved2.length) setTimeout(() => note("Your keys came over from the Dispensary: " + moved2.join(", ") + ". The Deed holds them now; /deed opens it."), 4e3);
     setInterval(() => {
       try {
@@ -13540,7 +13607,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           cleanDeeds();
           _quota.reset();
           _deeds.reset();
-          takeOver();
+          takeOver2();
         }
         tick();
         tickRules();
@@ -13637,7 +13704,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     _resetPerms,
     runsDeed,
     safeword,
-    takeOver,
+    takeOver: takeOver2,
     open,
     closeWindow,
     _resetAsk,
@@ -13724,6 +13791,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ping,
     peerTick,
     openFrom: (mn) => openWindow({ id: "theirs", title: "#" + mn, arg: mn }, mn),
+    openDeedPage: (id) => openWindow({ id: "deed", title: "Deed", arg: id }),
     askShifts,
     theirShifts,
     setPlan,

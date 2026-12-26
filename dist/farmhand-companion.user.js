@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.125.0
+// @version      0.126.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.125.0";
+  var VERSION = "0.126.0";
 
   // shared/species.js
   var WORDS = {
@@ -30178,9 +30178,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
     if (V.filmV) {
+      filmMediaOff();
+      try {
+        const fd = V.filmV.ownerDocument;
+        if (fd && fd.pictureInPictureElement) fd.exitPictureInPicture();
+      } catch (e) {
+      }
       letGo2(V.filmV);
       V.filmV = null;
     }
+    V.filmHeld = false;
+    V.filmPip = false;
+    V.filmDrag = false;
     if (V.el) {
       for (const v of V.el.querySelectorAll("video")) letGo2(v);
       V.el.remove();
@@ -30226,19 +30235,49 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const st4 = doc2.createElement("style");
     st4.textContent = "html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:contain;display:block}";
     head.appendChild(st4);
+    st4.textContent += "video{cursor:pointer}";
     const v = doc2.createElement("video");
     v.playsInline = true;
     v.setAttribute("playsinline", "");
     v.preload = "auto";
-    v.disablePictureInPicture = true;
     body2.appendChild(v);
     V.filmV = v;
     V.filmBlocked = false;
     V.filmBad = {};
     V.filmHeard = {};
     V.filmHear = null;
-    v.addEventListener("ended", () => filmLoad((V.film ? V.film.i : 0) + 1, 0));
+    V.filmHeld = false;
+    V.filmPip = false;
+    V.filmDrag = false;
+    v.addEventListener("ended", () => {
+      V.filmHeld = false;
+      filmLoad((V.film ? V.film.i : 0) + 1, 0);
+    });
     v.addEventListener("error", filmErr);
+    for (const k of ["timeupdate", "durationchange", "loadedmetadata"]) v.addEventListener(k, filmBarSync);
+    v.addEventListener("click", (e) => {
+      e.stopPropagation();
+      filmHold(!V.filmHeld);
+    });
+    v.addEventListener("dblclick", (e) => {
+      e.stopPropagation();
+      filmFull();
+    });
+    v.addEventListener("pause", () => {
+      if (v.ended || V.filmV !== v || Date.now() - (V.filmQuiet || 0) < 1500 || !v.getAttribute("src")) return;
+      if (!V.filmHeld) filmHold(true);
+    });
+    v.addEventListener("play", () => {
+      if (V.filmV === v && V.filmHeld) filmHold(false);
+    });
+    v.addEventListener("enterpictureinpicture", () => {
+      V.filmPip = true;
+      filmBarSync();
+    });
+    v.addEventListener("leavepictureinpicture", () => {
+      V.filmPip = false;
+      filmBarSync();
+    });
     filmLoad(0, 0);
     every(4e3, filmTick);
   }
@@ -30249,10 +30288,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     V.film = { i: k, embed: emb };
     filmEmbed(emb ? url : "");
     if (emb) {
-      try {
-        v.pause();
-      } catch (e) {
-      }
+      quietPause(v);
       if (v.hasAttribute("src")) {
         v.removeAttribute("src");
         try {
@@ -30260,7 +30296,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
         } catch (e) {
         }
       }
+      if (V.filmPip) {
+        try {
+          v.ownerDocument.exitPictureInPicture();
+        } catch (e) {
+        }
+      }
       filmBtn();
+      filmBarSync();
       return;
     }
     if (v.getAttribute("src") !== url) v.setAttribute("src", url);
@@ -30271,7 +30314,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     filmSound();
-    filmPlay();
+    filmMedia();
+    if (V.filmHeld) {
+      try {
+        v.pause();
+      } catch (e) {
+      }
+    } else filmPlay();
+    filmBarSync();
+  }
+  function quietPause(v) {
+    if (!v || v.paused) return;
+    V.filmQuiet = Date.now();
+    try {
+      v.pause();
+    } catch (e) {
+    }
   }
   function filmPlay() {
     const v = V.filmV;
@@ -30285,6 +30343,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (p && typeof p.catch === "function") p.catch(() => {
       if (v.muted || V.filmV !== v) return;
       V.filmBlocked = true;
+      V.filmQuiet = Date.now();
       v.muted = true;
       filmBtn();
       try {
@@ -30333,6 +30392,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function filmNext(e) {
     if (e) e.stopPropagation();
     if (!V.filmV || !V.on) return;
+    V.filmHeld = false;
     filmLoad((V.film ? V.film.i : 0) + 1, 0);
     if (herdMates().length && V.film) roomSend("visorFilm", { code: V.on.code, i: V.film.i, t: 0, go: 1 });
   }
@@ -30346,6 +30406,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     b.textContent = m ? "\u{1F507}" : "\u{1F50A}";
     b.classList.toggle("ask", !!V.filmBlocked);
     b.title = V.filmBlocked ? "Your browser kept the sound off: click for sound" : m ? "Sound off: click to turn it on" : "Sound on: click to mute (just for you)";
+    filmBarSync();
   }
   function filmSndClick(e) {
     e.stopPropagation();
@@ -30372,16 +30433,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const v = V.filmV;
     if (!v || !V.on) return;
     const emb = !!(V.film && V.film.embed);
-    if (!emb && offRoom()) {
-      if (!v.paused) {
-        try {
-          v.pause();
-        } catch (e) {
-        }
-      }
+    if (!emb && offRoom() && !V.filmPip) {
+      quietPause(v);
       return;
     }
-    if (!emb && v.paused && !v.ended) filmPlay();
+    if (!emb && v.paused && !v.ended && !V.filmHeld) filmPlay();
+    filmBarSync();
     if (!emb) {
       try {
         const fv = filmVol();
@@ -30501,24 +30558,220 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function filmTell() {
     const v = V.filmV;
     if (!v || !V.film || !V.on) return;
-    roomSend("visorFilm", { code: V.on.code, i: V.film.i, t: V.film.embed ? 0 : Math.round((Number(v.currentTime) || 0) * 10) / 10 });
+    roomSend("visorFilm", Object.assign({ code: V.on.code, i: V.film.i, t: V.film.embed ? 0 : Math.round((Number(v.currentTime) || 0) * 10) / 10 }, V.filmHeld ? { p: 1 } : {}));
   }
   function filmFollow(m) {
     const v = V.filmV;
     if (!v || !V.on || m.code !== V.on.code || m.from === myMn() || m.from !== leaderOf() && !m.go) return;
     const list2 = look2().films || [], i = Math.max(0, Math.min(list2.length - 1, Number(m.i) || 0)), t = Math.max(0, Number(m.t) || 0) + 0.3;
+    const held2 = !!m.p;
     if (!V.film || V.film.i !== i) {
-      filmLoad(i, embedSite(list2[i]) ? 0 : t);
+      V.filmHeld = held2;
+      filmLoad(i, embedSite(list2[i]) ? 0 : held2 ? t - 0.3 : t);
       return;
     }
     if (V.film.embed) return;
-    if (Math.abs((Number(v.currentTime) || 0) - t) > FILM_DRIFT_S) {
+    const at = held2 ? t - 0.3 : t;
+    if (Math.abs((Number(v.currentTime) || 0) - at) > (m.go || held2 ? 0.25 : FILM_DRIFT_S)) {
       try {
-        v.currentTime = t;
+        v.currentTime = at;
       } catch (e) {
       }
     }
-    if (v.paused && !offRoom()) filmPlay();
+    V.filmHeld = held2;
+    if (held2 && !v.paused) {
+      try {
+        v.pause();
+      } catch (e) {
+      }
+    } else if (v.paused && (!offRoom() || V.filmPip)) filmPlay();
+    filmBarSync();
+  }
+  var clock2 = (s) => {
+    s = Math.max(0, Math.floor(Number(s) || 0));
+    const h2 = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, "0");
+    return h2 ? h2 + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x;
+  };
+  var filmLen = () => {
+    const v = V.filmV, d = v ? Number(v.duration) : NaN;
+    return Number.isFinite(d) && d > 0 ? d : 0;
+  };
+  var pipCan = () => {
+    const v = V.filmV, d = v && v.ownerDocument;
+    return !!(v && typeof v.requestPictureInPicture === "function" && d && d.pictureInPictureEnabled !== false);
+  };
+  var filmToRoom = (extra) => {
+    const v = V.filmV;
+    if (!v || !V.on || !V.film || !herdMates().length) return;
+    roomSend("visorFilm", Object.assign({ code: V.on.code, i: V.film.i, t: Math.round((Number(v.currentTime) || 0) * 10) / 10, go: 1 }, V.filmHeld ? { p: 1 } : {}, extra || {}));
+  };
+  function filmBar(add3) {
+    const bar2 = add3("div", "bar");
+    bar2.innerHTML = "<button type='button' class='pp'>\u23F8</button><span class='tm'>0:00</span><input type='range' class='sk' min='0' max='0' step='0.1' value='0' aria-label='How far in'><button type='button' class='fs' title='Fill the screen with it (Esc, or a double click, to come back)'>\u26F6</button><button type='button' class='pip'>\u29C9</button>";
+    bar2.querySelector(".pp").addEventListener("click", (e) => {
+      e.stopPropagation();
+      filmHold(!V.filmHeld);
+    });
+    const sk = bar2.querySelector(".sk"), tm = bar2.querySelector(".tm");
+    sk.addEventListener("input", (e) => {
+      e.stopPropagation();
+      V.filmDrag = true;
+      tm.textContent = clock2(sk.value) + " / " + clock2(filmLen());
+    });
+    sk.addEventListener("change", (e) => {
+      e.stopPropagation();
+      V.filmDrag = false;
+      filmSeek(Number(sk.value));
+    });
+    bar2.querySelector(".fs").addEventListener("click", filmFull);
+    bar2.querySelector(".pip").addEventListener("click", filmPip);
+    for (const k of ["mousedown", "keydown", "keyup", "wheel"]) bar2.addEventListener(k, (e) => e.stopPropagation());
+  }
+  function filmBarSync() {
+    const bar2 = V.el && V.el.querySelector(".bar"), v = V.filmV;
+    if (!bar2 || !v) return;
+    bar2.style.display = V.film && V.film.embed ? "none" : "";
+    const pp = bar2.querySelector(".pp"), lk = !V.filmHeld && visorLocked(), herd2 = herdMates().length ? " (everybody wearin' this visor here too)" : "";
+    pp.textContent = V.filmHeld ? "\u25B6" : "\u23F8";
+    pp.classList.toggle("locked", lk);
+    pp.title = V.filmHeld ? "Play" + herd2 : lk ? "Locked on: the film plays on" : "Pause" + herd2;
+    const len = filmLen(), sk = bar2.querySelector(".sk"), tm = bar2.querySelector(".tm");
+    if (!V.filmDrag) {
+      sk.max = String(len);
+      sk.value = String(Math.min(len, Number(v.currentTime) || 0));
+      sk.disabled = !len;
+      tm.textContent = clock2(v.currentTime) + (len ? " / " + clock2(len) : "");
+    }
+    sk.title = len ? "Drag to skip" + herd2 : "";
+    const pip = bar2.querySelector(".pip");
+    pip.classList.toggle("on", !!V.filmPip);
+    pip.title = V.filmPip ? "Back into the visor" : pipCan() ? "Pop it out: a little window of its own, floatin' over everything (it plays on off the room screen too)" : "Picture-in-picture: your browser's own";
+  }
+  function filmHold(h2, fromHerd) {
+    const v = V.filmV;
+    if (!v || !V.on || V.film && V.film.embed) return;
+    if (h2 && !fromHerd && visorLocked()) {
+      ctx2.toChat("\u{1F512} The visor's locked on: the film plays on (" + owedText() + "). Your safeword always ends it.", "#a67fd4", true);
+      if (v.paused) filmPlay();
+      return;
+    }
+    V.filmHeld = !!h2;
+    if (h2) {
+      try {
+        v.pause();
+      } catch (e) {
+      }
+    } else filmPlay();
+    filmBarSync();
+    if (!fromHerd) filmToRoom(h2 ? { p: 1 } : null);
+  }
+  function filmSeek(t) {
+    const v = V.filmV;
+    if (!v || !V.on || !V.film || V.film.embed) return;
+    const len = filmLen();
+    t = Math.max(0, len ? Math.min(len - 0.5, Number(t) || 0) : Number(t) || 0);
+    try {
+      v.currentTime = t;
+    } catch (e) {
+    }
+    filmBarSync();
+    filmToRoom();
+  }
+  function filmFull(e) {
+    if (e) e.stopPropagation();
+    const d = W19.document, el2 = V.el;
+    if (!el2) return;
+    try {
+      if (d.fullscreenElement === el2) {
+        const p2 = d.exitFullscreen();
+        if (p2 && p2.catch) p2.catch(() => {
+        });
+        return;
+      }
+      if (typeof el2.requestFullscreen !== "function") {
+        ctx2.toChat("\u{1F3AC} This browser won't fill the screen with it.", "#a67fd4", true);
+        return;
+      }
+      const p = el2.requestFullscreen();
+      if (p && p.catch) p.catch(() => {
+      });
+    } catch (er) {
+    }
+  }
+  function filmPip(e) {
+    if (e) e.stopPropagation();
+    const v = V.filmV;
+    if (!v || V.film && V.film.embed) return;
+    const d = v.ownerDocument;
+    if (V.filmPip || d && d.pictureInPictureElement === v) {
+      try {
+        const p = d.exitPictureInPicture();
+        if (p && p.catch) p.catch(() => {
+        });
+      } catch (er) {
+      }
+      return;
+    }
+    if (!pipCan()) {
+      ctx2.toChat("\u{1F3AC} This browser pops films out its own way: hover the film for its little pop-out button (in Firefox, or press Ctrl+Shift+] there).", "#a67fd4", true);
+      return;
+    }
+    try {
+      const p = v.requestPictureInPicture();
+      if (p && p.catch) p.catch(() => ctx2.toChat("\u{1F3AC} The browser wouldn't pop the film out just then: try again once it's playin'.", "#a67fd4", true));
+    } catch (er) {
+    }
+  }
+  function filmMedia() {
+    const v = V.filmV;
+    if (!v || !V.film) return;
+    const list2 = look2().films || [], wv = wornVisor(), src = String(list2[V.film.i] || "");
+    let name = "";
+    try {
+      name = decodeURIComponent(src.split(/[?#]/)[0].split("/").pop() || "").replace(/\.(mp4|webm|m4v|mov)$/i, "").replace(/[_+]/g, " ").slice(0, 60);
+    } catch (e) {
+      name = "";
+    }
+    const title2 = (name && !/^play_\d+p$/i.test(name) ? name : "Film " + (V.film.i + 1)) + (list2.length > 1 ? " (" + (V.film.i + 1) + " of " + list2.length + ")" : "");
+    V.filmMS = [];
+    for (const w of [v.ownerDocument && v.ownerDocument.defaultView, W19]) {
+      const ms = w && w.navigator && w.navigator.mediaSession;
+      if (!ms || typeof ms.setActionHandler !== "function" || V.filmMS.includes(ms)) continue;
+      V.filmMS.push(ms);
+      const set2 = (a, f) => {
+        try {
+          ms.setActionHandler(a, f);
+        } catch (e) {
+        }
+      };
+      set2("play", () => filmHold(false));
+      set2("pause", () => filmHold(true));
+      set2("seekbackward", (x) => filmSeek((Number(V.filmV && V.filmV.currentTime) || 0) - (x && x.seekOffset || 10)));
+      set2("seekforward", (x) => filmSeek((Number(V.filmV && V.filmV.currentTime) || 0) + (x && x.seekOffset || 10)));
+      set2("seekto", (x) => {
+        if (x && Number.isFinite(x.seekTime)) filmSeek(x.seekTime);
+      });
+      set2("nexttrack", list2.length > 1 ? () => filmNext() : null);
+      try {
+        if (typeof w.MediaMetadata === "function") ms.metadata = new w.MediaMetadata({ title: title2, artist: wv ? wv.item : "The visor's theater" });
+      } catch (e) {
+      }
+    }
+  }
+  function filmMediaOff() {
+    for (const ms of V.filmMS || []) {
+      for (const a of ["play", "pause", "seekbackward", "seekforward", "seekto", "nexttrack"]) {
+        try {
+          ms.setActionHandler(a, null);
+        } catch (e) {
+        }
+      }
+      try {
+        ms.metadata = null;
+      } catch (e) {
+      }
+    }
+    V.filmMS = [];
   }
   var later2 = (f, ms) => {
     V.timers.push(setTimeout(() => {
@@ -30542,7 +30795,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (d.getElementById("fhc-visor-css")) return;
     const s = d.createElement("style");
     s.id = "fhc-visor-css";
-    s.textContent = "#fhc-visor{position:fixed;z-index:9995;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%);pointer-events:auto}#fhc-visor>*{position:absolute;pointer-events:none}#fhc-visor .pic{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 5s ease-in-out;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%);mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%)}#fhc-visor .body,#fhc-visor .spin,#fhc-visor .spinO,#fhc-visor .kalei,#fhc-visor .eyes{left:0;top:0;width:100%;height:100%}#fhc-peek{position:fixed;z-index:9993;width:280px;background:#120a19;border:1px solid rgba(198,139,230,.55);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6);color:#ecd9f6;font:13px system-ui,sans-serif;overflow:hidden}#fhc-peek .hd{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(60,30,80,.6)}#fhc-peek .hd button{background:none;border:0;color:#ecd9f6;cursor:pointer;font-size:14px}#fhc-peek .st{position:relative;height:300px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%)}#fhc-peek .st>*{position:absolute}#fhc-peek .pic{left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.35}#fhc-peek canvas{left:0;top:0;width:100%;height:100%}#fhc-peek .w{left:0;right:0;top:40%;text-align:center;font:600 1.1rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;animation:fhcSub 900ms ease-in-out forwards}#fhc-peek .ln{left:6px;right:6px;bottom:6px;font:italic 12px Georgia,serif;color:rgba(232,200,250,.9);text-shadow:0 0 4px #000}#fhc-peek .dp{right:6px;top:6px;font:600 11px system-ui,sans-serif;color:#f2c6ea}#fhc-peek .fd{display:flex;gap:4px;padding:6px}#fhc-peek .fd input{flex:1;min-width:0;background:#0d0812;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;padding:3px 6px}#fhc-peek .fd button{background:#2b1d38;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;cursor:pointer}#fhc-peek .nt{padding:0 8px 6px;color:#a993b6;font-size:11px}#fhc-visor .body.aura{animation:fhcAura 5s ease-in-out infinite}#fhc-visor.warp>.pic,#fhc-visor.warp>.spin,#fhc-visor.warp>.kalei,#fhc-visor.warp>.kaleiC{filter:url(#fhc-warpf)}#fhc-visor .kaleiC{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 3s;animation:fhcSpin 40s linear infinite}#fhc-visor.calm .kaleiC{animation:none}#fhc-visor .kaleiC .wedge{position:absolute;left:50%;top:calc(50% - var(--R,700px) / 2);width:var(--R,700px);height:var(--R,700px);transform-origin:0 50%;overflow:hidden;clip-path:polygon(0 50%,86.6% 0,100% 0,100% 100%,86.6% 100%)}#fhc-visor .kaleiC .wedge img{display:block;width:100%;height:100%;object-fit:cover}#fhc-visor .sub{font:600 1.7rem Georgia,serif;color:#f6e2ff;letter-spacing:.06em;text-shadow:0 0 12px rgba(200,140,240,.7);opacity:0;white-space:nowrap;animation:fhcSub var(--ms,800ms) ease-in-out forwards}#fhc-visor.calm .sub{animation:fhcSubCalm 9s linear forwards}#fhc-visor .face{right:4%;top:4%;border-radius:50%;border:2px solid rgba(240,190,240,.55);box-shadow:0 0 24px rgba(220,140,240,.55),inset 0 0 18px rgba(20,8,30,.8);background:#120818;animation:fhcFace 9s ease-in-out infinite}#fhc-visor .crowd{left:0;right:0;bottom:0;height:30%;opacity:.95}#fhc-visor .crowd svg{width:100%;height:100%}#fhc-visor .vig{left:0;top:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 50%,transparent var(--in,45%),rgba(5,2,8,.92) 100%);transition:background 3s;animation:fhcVig 10s ease-in-out infinite}#fhc-visor .bloom{left:0;top:0;width:100%;height:100%;opacity:0;background:radial-gradient(ellipse at center,rgba(255,180,225,.38),rgba(240,140,210,.18) 60%,transparent 85%);transition:opacity 2.5s ease-in-out}#fhc-visor .pend{left:50%;top:0;width:0;height:44%;transform-origin:50% 0;animation:fhcSwing 3s ease-in-out infinite alternate}#fhc-visor .pend i{position:absolute;left:-1px;top:0;width:2px;height:calc(100% - 44px);background:linear-gradient(rgba(202,165,106,.2),rgba(240,217,160,.85))}#fhc-visor .pend b{position:absolute;left:-22px;bottom:0;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#e0b45a 45%,#8a6424 100%);box-shadow:0 0 18px rgba(255,210,140,.55),inset 0 0 6px rgba(80,50,10,.6)}#fhc-visor .pend b::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(110,70,20,.55);background:conic-gradient(from 0deg,rgba(255,240,200,.1),rgba(120,80,30,.25),rgba(255,240,200,.1))}#fhc-visor.calm .pend{animation:fhcSwingCalm 5s ease-in-out infinite alternate}#fhc-visor .guide{left:50%;top:50%;width:min(38%,300px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.55);border-radius:50%;border:2px solid rgba(220,170,245,.55);box-shadow:inset 0 0 40px rgba(200,140,240,.22),0 0 30px rgba(200,140,240,.22);animation:fhcBreathe 10s ease-in-out infinite}#fhc-visor .guideW{left:50%;top:50%;width:min(70%,460px);height:0;transform:translateX(-50%)}#fhc-visor .guideW span{position:absolute;left:0;right:0;top:0;transform:translateY(-50%);text-align:center;font:italic 600 clamp(20px,4.4vmin,40px) Georgia,serif;color:rgba(244,222,255,.92);text-shadow:0 0 12px rgba(120,60,160,.95),0 0 3px rgba(40,10,60,.9);opacity:0}#fhc-visor .guideW .in{animation:fhcBreatheIn 10s ease-in-out infinite}#fhc-visor .guideW .out{animation:fhcBreatheOut 10s ease-in-out infinite}#fhc-visor .sugg{left:8%;right:8%;top:67%;text-align:center;font:italic 600 clamp(20px,4vmin,38px) Georgia,serif;color:#fbeaff;text-shadow:0 0 16px rgba(200,120,240,.95),0 0 4px rgba(60,20,80,.95);opacity:0;animation:fhcSugg 11s ease-in-out forwards}#fhc-visor.calm .sugg{animation-name:fhcSuggCalm}@keyframes fhcSugg{0%{opacity:0;transform:translateY(0)}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0;transform:translateY(-9vh)}}@keyframes fhcSuggCalm{0%{opacity:0}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0}}@keyframes fhcSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes fhcSwingCalm{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes fhcBreathe{0%{transform:translate(-50%,-50%) scale(.55)}40%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(.55)}}@keyframes fhcBreatheIn{0%{opacity:0}8%{opacity:1}34%{opacity:1}42%{opacity:0}100%{opacity:0}}@keyframes fhcBreatheOut{0%,46%{opacity:0}54%{opacity:1}90%{opacity:1}98%,100%{opacity:0}}#fhc-visor .meter{right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(198,139,230,.6);overflow:hidden;background:rgba(20,10,28,.6)}#fhc-visor .meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f2aad6,#9b5bd0);transition:height 2s}#fhc-visor .meter b{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:600 11px system-ui,sans-serif;color:#fff}#fhc-visor .float{white-space:nowrap;font:italic 15px Georgia,serif;color:rgba(225,200,240,.55);animation:fhcFloat var(--dur,15s) linear forwards}#fhc-visor .wave{transform:translateX(-50%);font:600 1.15rem Georgia,serif;color:#f4dcff;text-shadow:0 0 10px rgba(200,140,240,.8);white-space:nowrap;opacity:0;animation:fhcWaveIn 7s ease-in-out forwards}#fhc-visor .wave span{display:inline-block;animation:fhcBob 2.4s ease-in-out infinite}#fhc-visor .puff{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,235,250,.55),rgba(255,200,240,0) 70%);animation:fhcPuff 2.4s ease-out forwards}#fhc-visor .ripple{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(220,170,245,.4);animation:fhcRipple 7s ease-out forwards}#fhc-visor .mote{font-size:14px;color:rgba(250,190,230,.6);animation:fhcRise var(--dur,14s) linear forwards}#fhc-visor.calm .float,#fhc-visor.calm .mote,#fhc-visor.calm .ripple{animation-duration:30s}#fhc-visor.calm .face,#fhc-visor.calm .vig,#fhc-visor.calm .body.aura{animation:none}#fhc-visor .icon{left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .icon:hover{opacity:1}#fhc-visor .icon.locked{border-color:#7a5b33;cursor:not-allowed}#fhc-visor .film{left:0;top:0;width:100%;height:100%;border:0;background:#000}#fhc-visor.calm .film{opacity:.75}#fhc-visor .embed{left:0;top:0;width:100%;height:100%;border:0;background:#000;pointer-events:auto}#fhc-visor.calm .embed{opacity:.75}#fhc-visor .nxt{left:82px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:13px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .nxt:hover{opacity:1}#fhc-visor .snd{left:46px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:14px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .snd:hover{opacity:1}#fhc-visor .snd.ask{opacity:1;border-color:#e8b86a;animation:fhcSndAsk 2s ease-in-out infinite}@keyframes fhcSndAsk{50%{box-shadow:0 0 10px rgba(232,184,106,.8)}}#fhc-visor-on{position:fixed;z-index:9995;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}#fhc-visor-on:hover{opacity:.95}#fhc-visor-wm{position:fixed;z-index:9994;pointer-events:none;opacity:.07;animation:fhcSpin 80s linear infinite}#fhc-visor-wm.calm{animation:none}#TextAreaChatLog .fhc-vfade{opacity:.28;transition:opacity 3s}#fhc-visor-after{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9990;pointer-events:none;overflow:hidden;transition:opacity 4s;-webkit-mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%);mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%)}#fhc-visor-after img{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:.16;animation:fhcSpin 120s linear infinite}#fhc-visor-after.calm img{animation:none}#fhc-visor-after .aw{position:absolute;font:600 1.2rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;max-width:40vw;animation:fhcAfterWord 7s ease-in-out forwards}#fhc-visor-after.calm .aw{animation-name:fhcAfterWordCalm}@keyframes fhcAfterWord{0%{opacity:0;transform:translateY(0)}30%{opacity:.35}70%{opacity:.25}100%{opacity:0;transform:translateY(-6vh)}}@keyframes fhcAfterWordCalm{0%{opacity:0}30%{opacity:.3}70%{opacity:.25}100%{opacity:0}}@keyframes fhcSub{0%{opacity:0}45%{opacity:var(--op,.45)}100%{opacity:0}}@keyframes fhcSubCalm{0%{opacity:0;transform:translateY(0)}20%{opacity:.35}80%{opacity:.25}100%{opacity:0;transform:translateY(-10vh)}}@keyframes fhcSpin{to{transform:rotate(360deg)}}@keyframes fhcAura{0%,100%{filter:drop-shadow(0 0 14px rgba(255,150,220,.5)) drop-shadow(0 0 30px rgba(200,120,240,.3))}50%{filter:drop-shadow(0 0 26px rgba(255,150,220,.85)) drop-shadow(0 0 56px rgba(200,120,240,.55))}}@keyframes fhcFace{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}@keyframes fhcVig{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}@keyframes fhcFloat{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:.8}100%{transform:translateX(calc(-1 * var(--dx)));opacity:0}}@keyframes fhcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes fhcWaveIn{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes fhcPuff{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:.8}100%{transform:translate(-40px,-50px) scale(2.2);opacity:0}}@keyframes fhcRipple{0%{transform:scale(.3);opacity:0}15%{opacity:.6}100%{transform:scale(18);opacity:0}}@keyframes fhcRise{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-70vh) translateX(var(--sway,20px));opacity:0}}";
+    s.textContent = "#fhc-visor{position:fixed;z-index:9995;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%);pointer-events:auto}#fhc-visor>*{position:absolute;pointer-events:none}#fhc-visor .pic{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 5s ease-in-out;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%);mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%)}#fhc-visor .body,#fhc-visor .spin,#fhc-visor .spinO,#fhc-visor .kalei,#fhc-visor .eyes{left:0;top:0;width:100%;height:100%}#fhc-peek{position:fixed;z-index:9993;width:280px;background:#120a19;border:1px solid rgba(198,139,230,.55);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6);color:#ecd9f6;font:13px system-ui,sans-serif;overflow:hidden}#fhc-peek .hd{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(60,30,80,.6)}#fhc-peek .hd button{background:none;border:0;color:#ecd9f6;cursor:pointer;font-size:14px}#fhc-peek .st{position:relative;height:300px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%)}#fhc-peek .st>*{position:absolute}#fhc-peek .pic{left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.35}#fhc-peek canvas{left:0;top:0;width:100%;height:100%}#fhc-peek .w{left:0;right:0;top:40%;text-align:center;font:600 1.1rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;animation:fhcSub 900ms ease-in-out forwards}#fhc-peek .ln{left:6px;right:6px;bottom:6px;font:italic 12px Georgia,serif;color:rgba(232,200,250,.9);text-shadow:0 0 4px #000}#fhc-peek .dp{right:6px;top:6px;font:600 11px system-ui,sans-serif;color:#f2c6ea}#fhc-peek .fd{display:flex;gap:4px;padding:6px}#fhc-peek .fd input{flex:1;min-width:0;background:#0d0812;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;padding:3px 6px}#fhc-peek .fd button{background:#2b1d38;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;cursor:pointer}#fhc-peek .nt{padding:0 8px 6px;color:#a993b6;font-size:11px}#fhc-visor .body.aura{animation:fhcAura 5s ease-in-out infinite}#fhc-visor.warp>.pic,#fhc-visor.warp>.spin,#fhc-visor.warp>.kalei,#fhc-visor.warp>.kaleiC{filter:url(#fhc-warpf)}#fhc-visor .kaleiC{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 3s;animation:fhcSpin 40s linear infinite}#fhc-visor.calm .kaleiC{animation:none}#fhc-visor .kaleiC .wedge{position:absolute;left:50%;top:calc(50% - var(--R,700px) / 2);width:var(--R,700px);height:var(--R,700px);transform-origin:0 50%;overflow:hidden;clip-path:polygon(0 50%,86.6% 0,100% 0,100% 100%,86.6% 100%)}#fhc-visor .kaleiC .wedge img{display:block;width:100%;height:100%;object-fit:cover}#fhc-visor .sub{font:600 1.7rem Georgia,serif;color:#f6e2ff;letter-spacing:.06em;text-shadow:0 0 12px rgba(200,140,240,.7);opacity:0;white-space:nowrap;animation:fhcSub var(--ms,800ms) ease-in-out forwards}#fhc-visor.calm .sub{animation:fhcSubCalm 9s linear forwards}#fhc-visor .face{right:4%;top:4%;border-radius:50%;border:2px solid rgba(240,190,240,.55);box-shadow:0 0 24px rgba(220,140,240,.55),inset 0 0 18px rgba(20,8,30,.8);background:#120818;animation:fhcFace 9s ease-in-out infinite}#fhc-visor .crowd{left:0;right:0;bottom:0;height:30%;opacity:.95}#fhc-visor .crowd svg{width:100%;height:100%}#fhc-visor .vig{left:0;top:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 50%,transparent var(--in,45%),rgba(5,2,8,.92) 100%);transition:background 3s;animation:fhcVig 10s ease-in-out infinite}#fhc-visor .bloom{left:0;top:0;width:100%;height:100%;opacity:0;background:radial-gradient(ellipse at center,rgba(255,180,225,.38),rgba(240,140,210,.18) 60%,transparent 85%);transition:opacity 2.5s ease-in-out}#fhc-visor .pend{left:50%;top:0;width:0;height:44%;transform-origin:50% 0;animation:fhcSwing 3s ease-in-out infinite alternate}#fhc-visor .pend i{position:absolute;left:-1px;top:0;width:2px;height:calc(100% - 44px);background:linear-gradient(rgba(202,165,106,.2),rgba(240,217,160,.85))}#fhc-visor .pend b{position:absolute;left:-22px;bottom:0;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#e0b45a 45%,#8a6424 100%);box-shadow:0 0 18px rgba(255,210,140,.55),inset 0 0 6px rgba(80,50,10,.6)}#fhc-visor .pend b::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(110,70,20,.55);background:conic-gradient(from 0deg,rgba(255,240,200,.1),rgba(120,80,30,.25),rgba(255,240,200,.1))}#fhc-visor.calm .pend{animation:fhcSwingCalm 5s ease-in-out infinite alternate}#fhc-visor .guide{left:50%;top:50%;width:min(38%,300px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.55);border-radius:50%;border:2px solid rgba(220,170,245,.55);box-shadow:inset 0 0 40px rgba(200,140,240,.22),0 0 30px rgba(200,140,240,.22);animation:fhcBreathe 10s ease-in-out infinite}#fhc-visor .guideW{left:50%;top:50%;width:min(70%,460px);height:0;transform:translateX(-50%)}#fhc-visor .guideW span{position:absolute;left:0;right:0;top:0;transform:translateY(-50%);text-align:center;font:italic 600 clamp(20px,4.4vmin,40px) Georgia,serif;color:rgba(244,222,255,.92);text-shadow:0 0 12px rgba(120,60,160,.95),0 0 3px rgba(40,10,60,.9);opacity:0}#fhc-visor .guideW .in{animation:fhcBreatheIn 10s ease-in-out infinite}#fhc-visor .guideW .out{animation:fhcBreatheOut 10s ease-in-out infinite}#fhc-visor .sugg{left:8%;right:8%;top:67%;text-align:center;font:italic 600 clamp(20px,4vmin,38px) Georgia,serif;color:#fbeaff;text-shadow:0 0 16px rgba(200,120,240,.95),0 0 4px rgba(60,20,80,.95);opacity:0;animation:fhcSugg 11s ease-in-out forwards}#fhc-visor.calm .sugg{animation-name:fhcSuggCalm}@keyframes fhcSugg{0%{opacity:0;transform:translateY(0)}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0;transform:translateY(-9vh)}}@keyframes fhcSuggCalm{0%{opacity:0}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0}}@keyframes fhcSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes fhcSwingCalm{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes fhcBreathe{0%{transform:translate(-50%,-50%) scale(.55)}40%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(.55)}}@keyframes fhcBreatheIn{0%{opacity:0}8%{opacity:1}34%{opacity:1}42%{opacity:0}100%{opacity:0}}@keyframes fhcBreatheOut{0%,46%{opacity:0}54%{opacity:1}90%{opacity:1}98%,100%{opacity:0}}#fhc-visor .meter{right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(198,139,230,.6);overflow:hidden;background:rgba(20,10,28,.6)}#fhc-visor .meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f2aad6,#9b5bd0);transition:height 2s}#fhc-visor .meter b{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:600 11px system-ui,sans-serif;color:#fff}#fhc-visor .float{white-space:nowrap;font:italic 15px Georgia,serif;color:rgba(225,200,240,.55);animation:fhcFloat var(--dur,15s) linear forwards}#fhc-visor .wave{transform:translateX(-50%);font:600 1.15rem Georgia,serif;color:#f4dcff;text-shadow:0 0 10px rgba(200,140,240,.8);white-space:nowrap;opacity:0;animation:fhcWaveIn 7s ease-in-out forwards}#fhc-visor .wave span{display:inline-block;animation:fhcBob 2.4s ease-in-out infinite}#fhc-visor .puff{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,235,250,.55),rgba(255,200,240,0) 70%);animation:fhcPuff 2.4s ease-out forwards}#fhc-visor .ripple{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(220,170,245,.4);animation:fhcRipple 7s ease-out forwards}#fhc-visor .mote{font-size:14px;color:rgba(250,190,230,.6);animation:fhcRise var(--dur,14s) linear forwards}#fhc-visor.calm .float,#fhc-visor.calm .mote,#fhc-visor.calm .ripple{animation-duration:30s}#fhc-visor.calm .face,#fhc-visor.calm .vig,#fhc-visor.calm .body.aura{animation:none}#fhc-visor .icon{left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .icon:hover{opacity:1}#fhc-visor .icon.locked{border-color:#7a5b33;cursor:not-allowed}#fhc-visor .film{left:0;top:0;width:100%;height:100%;border:0;background:#000;pointer-events:auto}#fhc-visor.calm .film{opacity:.75}#fhc-visor .bar{left:118px;right:10px;bottom:10px;height:30px;display:flex;align-items:center;gap:6px;padding:0 8px;box-sizing:border-box;border-radius:15px;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font:12px system-ui,sans-serif;opacity:.45;transition:opacity .4s;pointer-events:auto;z-index:5}#fhc-visor .bar:hover,#fhc-visor .bar:focus-within{opacity:1}#fhc-visor .bar button{background:none;border:0;color:#ecd9f6;font-size:14px;cursor:pointer;padding:0 2px;line-height:28px}#fhc-visor .bar button.locked{opacity:.4;cursor:not-allowed}#fhc-visor .bar button.on{color:#f2c6ea;text-shadow:0 0 6px rgba(240,170,220,.9)}#fhc-visor .bar .tm{white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.85}#fhc-visor .bar .sk{flex:1;min-width:40px;accent-color:#c68be6;cursor:pointer;margin:0}#fhc-visor:fullscreen .bar{left:118px;bottom:14px}#fhc-visor:fullscreen{background:#000}#fhc-visor .embed{left:0;top:0;width:100%;height:100%;border:0;background:#000;pointer-events:auto}#fhc-visor.calm .embed{opacity:.75}#fhc-visor .nxt{left:82px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:13px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .nxt:hover{opacity:1}#fhc-visor .snd{left:46px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:14px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .snd:hover{opacity:1}#fhc-visor .snd.ask{opacity:1;border-color:#e8b86a;animation:fhcSndAsk 2s ease-in-out infinite}@keyframes fhcSndAsk{50%{box-shadow:0 0 10px rgba(232,184,106,.8)}}#fhc-visor-on{position:fixed;z-index:9995;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}#fhc-visor-on:hover{opacity:.95}#fhc-visor-wm{position:fixed;z-index:9994;pointer-events:none;opacity:.07;animation:fhcSpin 80s linear infinite}#fhc-visor-wm.calm{animation:none}#TextAreaChatLog .fhc-vfade{opacity:.28;transition:opacity 3s}#fhc-visor-after{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9990;pointer-events:none;overflow:hidden;transition:opacity 4s;-webkit-mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%);mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%)}#fhc-visor-after img{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:.16;animation:fhcSpin 120s linear infinite}#fhc-visor-after.calm img{animation:none}#fhc-visor-after .aw{position:absolute;font:600 1.2rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;max-width:40vw;animation:fhcAfterWord 7s ease-in-out forwards}#fhc-visor-after.calm .aw{animation-name:fhcAfterWordCalm}@keyframes fhcAfterWord{0%{opacity:0;transform:translateY(0)}30%{opacity:.35}70%{opacity:.25}100%{opacity:0;transform:translateY(-6vh)}}@keyframes fhcAfterWordCalm{0%{opacity:0}30%{opacity:.3}70%{opacity:.25}100%{opacity:0}}@keyframes fhcSub{0%{opacity:0}45%{opacity:var(--op,.45)}100%{opacity:0}}@keyframes fhcSubCalm{0%{opacity:0;transform:translateY(0)}20%{opacity:.35}80%{opacity:.25}100%{opacity:0;transform:translateY(-10vh)}}@keyframes fhcSpin{to{transform:rotate(360deg)}}@keyframes fhcAura{0%,100%{filter:drop-shadow(0 0 14px rgba(255,150,220,.5)) drop-shadow(0 0 30px rgba(200,120,240,.3))}50%{filter:drop-shadow(0 0 26px rgba(255,150,220,.85)) drop-shadow(0 0 56px rgba(200,120,240,.55))}}@keyframes fhcFace{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}@keyframes fhcVig{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}@keyframes fhcFloat{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:.8}100%{transform:translateX(calc(-1 * var(--dx)));opacity:0}}@keyframes fhcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes fhcWaveIn{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes fhcPuff{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:.8}100%{transform:translate(-40px,-50px) scale(2.2);opacity:0}}@keyframes fhcRipple{0%{transform:scale(.3);opacity:0}15%{opacity:.6}100%{transform:scale(18);opacity:0}}@keyframes fhcRise{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-70vh) translateX(var(--sway,20px));opacity:0}}";
     d.head.appendChild(s);
   }
   var WARP_SVG = "<svg width='0' height='0' style='position:absolute'><filter id='fhc-warpf'><feTurbulence type='fractalNoise' baseFrequency='0.008 0.012' numOctaves='2' seed='3'><animate attributeName='baseFrequency' dur='24s' values='0.008 0.012;0.012 0.008;0.008 0.012' repeatCount='indefinite'/></feTurbulence><feDisplacementMap in='SourceGraphic' scale='14'/></filter></svg>";
@@ -30563,7 +30816,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return x;
     };
     if (L.fx.includes("warp")) el2.insertAdjacentHTML("beforeend", WARP_SVG);
-    if (L.theater) add3("iframe", "film");
+    if (L.theater) add3("iframe", "film").setAttribute("allow", "autoplay; fullscreen; picture-in-picture");
     if (L.theater && !L.theaterFx) {
       const b0 = add3("button", "icon");
       b0.type = "button";
@@ -30576,6 +30829,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       n0.textContent = "\u23ED";
       n0.title = "The next film (for everybody wearin' this visor here)";
       n0.addEventListener("click", filmNext);
+      filmBar(add3);
       el2.addEventListener("mousedown", (e) => e.stopPropagation());
       el2.addEventListener("click", (e) => {
         if (e.target === el2) e.stopPropagation();
@@ -30637,6 +30891,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       n0.textContent = "\u23ED";
       n0.title = "The next film (for everybody wearin' this visor here)";
       n0.addEventListener("click", filmNext);
+      filmBar(add3);
+      if (L.fx.includes("meter")) el2.querySelector(".bar").style.right = "62px";
     }
     el2.addEventListener("mousedown", (e) => e.stopPropagation());
     el2.addEventListener("click", (e) => {
@@ -35027,7 +35283,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     milking: ["DAIRY", "DONE"],
     nugget: ["EXHIBIT", "LOADS"]
   };
-  var clock2 = (ms) => {
+  var clock3 = (ms) => {
     const m = Math.max(0, Math.floor(ms / 6e4));
     return m >= 60 ? Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m" : m + "m";
   };
@@ -35039,7 +35295,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     for (const d of (st4.log || []).slice(-3).reverse()) out.push("\u2713 " + d);
     out.push("");
     if (nug) {
-      out.push("ON DISPLAY  " + clock2(Date.now() - (st4.casedAt || st4.since || Date.now())));
+      out.push("ON DISPLAY  " + clock3(Date.now() - (st4.casedAt || st4.since || Date.now())));
       out.push("LOADS       " + (st4.loads | 0));
       out.push("CAPS        none");
     } else out.push(p[1] + " THIS SHIFT  " + (st4.done | 0));
@@ -37659,7 +37915,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     tell3("\u{1F916} /drone on [kind] [hard <hours>]: clock in (kinds: " + DRONE_KINDS.join(", ") + "; a drone visor you're wearin' picks for you). /drone switch <kind>: be another kind, on shift. /drone off: clock out. /drone release <name>: let one of yours go, if you hold their key. Your safeword always lets you go.");
   }
-  var clock3 = (ms) => {
+  var clock4 = (ms) => {
     const m = Math.max(0, Math.round(ms / 6e4));
     return m >= 60 ? Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m" : m + "m";
   };
@@ -37702,7 +37958,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     el2.style.borderBottom = "2px solid " + T3.trim;
     el2.style.boxShadow = "0 0 10px " + T3.trim;
     const rt = routineScene() || {}, rtw = rt.mode === "reboot" ? " \xB7 REBOOTING" : rt.mode === "ooo" ? " \xB7 OUT OF ORDER" : rt.sync ? " \xB7 SYNCED " + rt.sync.unit : "";
-    el2.querySelector(".t").textContent = "\u{1F916} " + unitName(D.unit).toUpperCase() + " \xB7 " + T3.label.toUpperCase() + (D.rankName ? " \xB7 " + D.rankName.toUpperCase() : "") + (D.x && D.x.stamp ? " \xB7 " + D.x.stamp : "") + rtw + " \xB7 \u{1F50B}" + Math.round(rt.charge == null ? 100 : rt.charge) + "%" + (rt.charging ? "\u26A1" : "") + (rt.star ? " \xB7 \u2605" : "") + statLine() + " \xB7 " + clock3(Date.now() - D.since) + (D.hard ? " \xB7 \u{1F512} " + clock3(D.left) + " LEFT" : "");
+    el2.querySelector(".t").textContent = "\u{1F916} " + unitName(D.unit).toUpperCase() + " \xB7 " + T3.label.toUpperCase() + (D.rankName ? " \xB7 " + D.rankName.toUpperCase() : "") + (D.x && D.x.stamp ? " \xB7 " + D.x.stamp : "") + rtw + " \xB7 \u{1F50B}" + Math.round(rt.charge == null ? 100 : rt.charge) + "%" + (rt.charging ? "\u26A1" : "") + (rt.star ? " \xB7 \u2605" : "") + statLine() + " \xB7 " + clock4(Date.now() - D.since) + (D.hard ? " \xB7 \u{1F512} " + clock4(D.left) + " LEFT" : "");
     el2.querySelector(".x").style.display = D.hard ? "none" : "";
     const c = d.getElementById("MainCanvas"), r = c && c.getBoundingClientRect();
     if (r) {
@@ -37767,7 +38023,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         on3 ? h(
           "div",
           null,
-          muted("You're a " + DRONE_TYPES[on3.type].label.toLowerCase() + ", " + clock3(Date.now() - on3.since) + " under" + (on3.hard ? ", hardcore: " + clock3(on3.left) + " online to go." : ".")),
+          muted("You're a " + DRONE_TYPES[on3.type].label.toLowerCase() + ", " + clock4(Date.now() - on3.since) + " under" + (on3.hard ? ", hardcore: " + clock4(on3.left) + " online to go." : ".")),
           on3.hard ? muted("A keyholder can let you go (/drone release <your name> in their Companion). Your safeword always does.") : btn("Clock out", () => {
             const r = droneOff();
             if (!r.ok) pc.hint && pc.hint(r.why);
@@ -39295,7 +39551,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const m = minsLeft2(t);
     return m >= 1440 ? Math.floor(m / 1440) + " d " + Math.floor(m % 1440 / 60) + " h" : m >= 60 ? Math.floor(m / 60) + " h" : m + " m";
   };
-  var clock4 = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  var clock5 = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   var of = (a, b) => b >= 1e3 ? (a / 1e3).toFixed(1) + " / " + (b / 1e3).toFixed(1) + " L" : Math.round(a) + " / " + Math.round(b) + " mL";
   var plain = (label) => String(label || "").replace(/^[^\p{L}\p{N}]+/u, "");
   function goSettings(ctx7, page2) {
@@ -39476,7 +39732,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
             h("div", null, btn("What that means", () => ctx7.send("kept")), btn("End it", () => ctx7.send("kept off")))
           ]
         },
-        s.roam && { id: "roam", label: "\u{1F9ED} Roam", sum: s.roam.until ? "out till " + clock4(s.roam.until) : s.roam.left + " pass" + (s.roam.left === 1 ? "" : "es"), body: () => roamBody(ctx7) },
+        s.roam && { id: "roam", label: "\u{1F9ED} Roam", sum: s.roam.until ? "out till " + clock5(s.roam.until) : s.roam.left + " pass" + (s.roam.left === 1 ? "" : "es"), body: () => roamBody(ctx7) },
         next && {
           id: "feat",
           label: "\u{1F3C5} Next feat",
@@ -39522,7 +39778,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       (t.cues || []).map((c) => bar(c.say, c.v + " \xB7 " + STAGE[c.stage], c.v, c.stage === "second" ? "good" : c.stage === "habit" ? "acc" : "")),
       t.next ? muted("Next, " + t.nextName + ": " + t.next + ".") : muted("That's the top of the path."),
       t.cap < 100 ? muted("Your cues stop at habit: second nature needs ?hypno on and conditioning tier 1.") : null,
-      t.rest ? muted("Restin' from lessons till " + clock4(t.rest) + ".") : null,
+      t.rest ? muted("Restin' from lessons till " + clock5(t.rest) + ".") : null,
       h("div", null, btn("My path", () => ctx7.send("path")), t.rest ? btn("Lessons back on", () => ctx7.send("path ready")) : btn("Rest 2 hours", () => ctx7.send("path rest 2")), btn("Off the path", () => ctx7.send("path off"))),
       t.correct != null ? trainCorrections(ctx7, t) : null
     ];
@@ -39571,7 +39827,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function roamBody(ctx7) {
     const r = ctx7.s.roam, span = r.mins === 30 ? "half an hour" : r.mins && r.mins !== 60 ? r.mins + " minutes" : "an hour";
     return [
-      r.until ? muted("Roamin' now: back on the farm by " + clock4(r.until) + ", or the farm girl whistles you home, wherever you are.") : muted(r.left ? span[0].toUpperCase() + span.slice(1) + " off the farm each; the whole map is yours either way. " + (r.perm ? "Your contract keeps the door shut, so the Companion walks you out." : "Walk out the door and a pass starts.") + " Late back costs you." : "The farm gate's shut till you have a pass. The whole map is still yours to wander."),
+      r.until ? muted("Roamin' now: back on the farm by " + clock5(r.until) + ", or the farm girl whistles you home, wherever you are.") : muted(r.left ? span[0].toUpperCase() + span.slice(1) + " off the farm each; the whole map is yours either way. " + (r.perm ? "Your contract keeps the door shut, so the Companion walks you out." : "Walk out the door and a pass starts.") + " Late back costs you." : "The farm gate's shut till you have a pass. The whole map is still yours to wander."),
       h(
         "div",
         null,
@@ -41988,7 +42244,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   };
   var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  var clock5 = (t) => {
+  var clock6 = (t) => {
     const d = new Date(t);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   };
@@ -42124,7 +42380,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     h2.late = false;
     h2.local = gift ? { at: now2, started: true, gift } : { at: now2, started: true };
     save6(h2);
-    tell6("\u{1F9ED} The farm girl's away, so a proprietor's holdin' the gate for her: that's a roam pass spent. Back by " + clock5(h2.until) + ". " + h2.left + " left.");
+    tell6("\u{1F9ED} The farm girl's away, so a proprietor's holdin' the gate for her: that's a roam pass spent. Back by " + clock6(h2.until) + ". " + h2.left + " left.");
     if (h2.perm && atFarm(h2)) walkOut(h2);
     return true;
   }
@@ -42210,7 +42466,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (walking) return;
     walking = true;
     try {
-      tell6("\u{1F9ED} The farm girl walks you out to the gate, sugar. Half an hour: back by " + clock5(h2.until) + ", or she whistles you home.");
+      tell6("\u{1F9ED} The farm girl walks you out to the gate, sugar. Half an hour: back by " + clock6(h2.until) + ", or she whistles you home.");
       if (typeof W36.ChatRoomLeave === "function") W36.ChatRoomLeave(true);
       if (typeof W36.ChatSearchStart === "function") await W36.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
     } catch (e) {
@@ -42280,7 +42536,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       h2.local = gift ? { at: now2, started: true, gift } : { at: now2, started: true };
       h2.spentFor = now2;
       save6(h2);
-      tell6("\u{1F9ED} You're off the farm, sugar, so that's a roam pass spent: back by " + clock5(h2.until) + ". " + h2.left + " left.");
+      tell6("\u{1F9ED} You're off the farm, sugar, so that's a roam pass spent: back by " + clock6(h2.until) + ". " + h2.left + " left.");
       return;
     }
     if (h2.closedUntil > now2 || looking || countdown) return;

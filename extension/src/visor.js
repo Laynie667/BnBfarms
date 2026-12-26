@@ -426,7 +426,8 @@ function unbuild() {
   if (V.obs) { try { V.obs.disconnect(); } catch (e) { /* fine */ } V.obs = null; V.obsOn = null; }
   if (V.wm) { V.wm.remove(); V.wm = null; }
   try { for (const x of W.document.querySelectorAll(".fhc-vfade")) x.classList.remove("fhc-vfade"); } catch (e) { /* fine */ }
-  if (V.filmV) { letGo(V.filmV); V.filmV = null; }   // (the theater's film, in its own frame)
+  if (V.filmV) { filmMediaOff(); try { const fd = V.filmV.ownerDocument; if (fd && fd.pictureInPictureElement) fd.exitPictureInPicture(); } catch (e) { /* fine */ } letGo(V.filmV); V.filmV = null; }   // (the theater's film, in its own frame)
+  V.filmHeld = false; V.filmPip = false; V.filmDrag = false;
   if (V.el) { for (const v of V.el.querySelectorAll("video")) letGo(v); V.el.remove(); V.el = null; }
   V.slots = []; V.kv = null;
 }
@@ -454,10 +455,21 @@ function filmStart() {
   const head = doc.head || doc.documentElement, body = doc.body || doc.documentElement;
   const meta = doc.createElement("meta"); meta.setAttribute("name", "referrer"); meta.setAttribute("content", "no-referrer"); head.appendChild(meta);
   const st = doc.createElement("style"); st.textContent = "html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:contain;display:block}"; head.appendChild(st);
-  const v = doc.createElement("video"); v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.disablePictureInPicture = true;
-  body.appendChild(v); V.filmV = v; V.filmBlocked = false; V.filmBad = {}; V.filmHeard = {}; V.filmHear = null;
-  v.addEventListener("ended", () => filmLoad((V.film ? V.film.i : 0) + 1, 0));
+  st.textContent += "video{cursor:pointer}";
+  const v = doc.createElement("video"); v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+  body.appendChild(v); V.filmV = v; V.filmBlocked = false; V.filmBad = {}; V.filmHeard = {}; V.filmHear = null; V.filmHeld = false; V.filmPip = false; V.filmDrag = false;
+  v.addEventListener("ended", () => { V.filmHeld = false; filmLoad((V.film ? V.film.i : 0) + 1, 0); });
   v.addEventListener("error", filmErr);
+  // (Dec 25) its own controls: the bar kept up to date, a click on the film holds it or lets it go on, a double click fills
+  // the screen; held or let go from outside (the little floatin' window's own buttons, the keyboard's media keys) is the
+  // same as the ⏯
+  for (const k of ["timeupdate", "durationchange", "loadedmetadata"]) v.addEventListener(k, filmBarSync);
+  v.addEventListener("click", (e) => { e.stopPropagation(); filmHold(!V.filmHeld); });
+  v.addEventListener("dblclick", (e) => { e.stopPropagation(); filmFull(); });
+  v.addEventListener("pause", () => { if (v.ended || V.filmV !== v || Date.now() - (V.filmQuiet || 0) < 1500 || !v.getAttribute("src")) return; if (!V.filmHeld) filmHold(true); });
+  v.addEventListener("play", () => { if (V.filmV === v && V.filmHeld) filmHold(false); });
+  v.addEventListener("enterpictureinpicture", () => { V.filmPip = true; filmBarSync(); });
+  v.addEventListener("leavepictureinpicture", () => { V.filmPip = false; filmBarSync(); });
   filmLoad(0, 0);
   every(4000, filmTick);
 }
@@ -467,20 +479,25 @@ function filmLoad(i, at) {
   V.film = { i: k, embed: emb };
   filmEmbed(emb ? url : "");
   if (emb) {   // (a tube site's own player: the film frame waits, empty)
-    try { v.pause(); } catch (e) { /* fine */ }
+    quietPause(v);
     if (v.hasAttribute("src")) { v.removeAttribute("src"); try { v.load(); } catch (e) { /* fine */ } }
-    filmBtn(); return;
+    if (V.filmPip) { try { v.ownerDocument.exitPictureInPicture(); } catch (e) { /* fine */ } }
+    filmBtn(); filmBarSync(); return;
   }
   if (v.getAttribute("src") !== url) v.setAttribute("src", url);
   if (at != null) { try { v.currentTime = at; } catch (e) { /* once it's loaded */ } }
-  filmSound(); filmPlay();
+  filmSound(); filmMedia();
+  if (V.filmHeld) { try { v.pause(); } catch (e) { /* fine */ } } else filmPlay();
+  filmBarSync();
 }
+// (a pause of the farm's own: off the room screen, a tube player taken over. Not a hold, so the ⏯ isn't told)
+function quietPause(v) { if (!v || v.paused) return; V.filmQuiet = Date.now(); try { v.pause(); } catch (e) { /* fine */ } }
 function filmPlay() {
   const v = V.filmV; if (!v) return;
   let p = null; try { p = v.play(); } catch (e) { p = null; }
   if (p && typeof p.catch === "function") p.catch(() => {
     if (v.muted || V.filmV !== v) return;
-    V.filmBlocked = true; v.muted = true; filmBtn();   // (the browser wants a click first: silent till then)
+    V.filmBlocked = true; V.filmQuiet = Date.now(); v.muted = true; filmBtn();   // (the browser wants a click first: silent till then)
     try { const q = v.play(); if (q && q.catch) q.catch(() => { /* it'll play on the click */ }); } catch (e) { /* fine */ }
   });
 }
@@ -505,6 +522,7 @@ function filmEmbed(url) {
 function filmNext(e) {
   if (e) e.stopPropagation();
   if (!V.filmV || !V.on) return;
+  V.filmHeld = false;
   filmLoad((V.film ? V.film.i : 0) + 1, 0);
   if (herdMates().length && V.film) roomSend("visorFilm", { code: V.on.code, i: V.film.i, t: 0, go: 1 });
 }
@@ -515,6 +533,7 @@ function filmBtn() {
   const m = !v || v.muted;
   b.textContent = m ? "🔇" : "🔊"; b.classList.toggle("ask", !!V.filmBlocked);
   b.title = V.filmBlocked ? "Your browser kept the sound off: click for sound" : m ? "Sound off: click to turn it on" : "Sound on: click to mute (just for you)";
+  filmBarSync();
 }
 function filmSndClick(e) {
   e.stopPropagation();
@@ -531,8 +550,9 @@ function filmErr() {
 function filmTick() {
   const v = V.filmV; if (!v || !V.on) return;
   const emb = !!(V.film && V.film.embed);   // (a tube site's player runs itself: nothin' here to start or stop)
-  if (!emb && offRoom()) { if (!v.paused) { try { v.pause(); } catch (e) { /* fine */ } } return; }   // (off the room screen: it waits)
-  if (!emb && v.paused && !v.ended) filmPlay();
+  if (!emb && offRoom() && !V.filmPip) { quietPause(v); return; }   // (off the room screen: it waits; popped out, it plays on)
+  if (!emb && v.paused && !v.ended && !V.filmHeld) filmPlay();
+  filmBarSync();
   if (!emb) { try { const fv = filmVol(); if (Math.abs((Number(v.volume) || 0) - fv) > 0.001) v.volume = fv; } catch (e) { /* fine */ } filmListen(); }
   if (herdMates().length && leaderOf() === myMn()) filmTell();
 }
@@ -611,16 +631,118 @@ export function autoplayWord() {
     return "Your browser holds a film's sound back here till you click its 🔊. To skip that: click the icon left of the address bar › Autoplay › Allow Audio and Video.";
   } catch (e) { return null; }
 }
-function filmTell() { const v = V.filmV; if (!v || !V.film || !V.on) return; roomSend("visorFilm", { code: V.on.code, i: V.film.i, t: V.film.embed ? 0 : Math.round((Number(v.currentTime) || 0) * 10) / 10 }); }
+function filmTell() { const v = V.filmV; if (!v || !V.film || !V.on) return; roomSend("visorFilm", Object.assign({ code: V.on.code, i: V.film.i, t: V.film.embed ? 0 : Math.round((Number(v.currentTime) || 0) * 10) / 10 }, V.filmHeld ? { p: 1 } : {})); }
 // the herd's leader says where the film is: this one follows (only the leader's word, only for this very visor; and
 // anybody's ⏭ in it, go)
 function filmFollow(m) {
   const v = V.filmV; if (!v || !V.on || m.code !== V.on.code || m.from === myMn() || (m.from !== leaderOf() && !m.go)) return;
   const list = look().films || [], i = Math.max(0, Math.min(list.length - 1, Number(m.i) || 0)), t = Math.max(0, Number(m.t) || 0) + 0.3;   // (+ the moment it took to get here)
-  if (!V.film || V.film.i !== i) { filmLoad(i, embedSite(list[i]) ? 0 : t); return; }
+  const held = !!m.p;   // (held, Dec 25: everybody wearin' it here is held together)
+  if (!V.film || V.film.i !== i) { V.filmHeld = held; filmLoad(i, embedSite(list[i]) ? 0 : (held ? t - 0.3 : t)); return; }
   if (V.film.embed) return;   // (a tube site's player: only which film is kept in step)
-  if (Math.abs((Number(v.currentTime) || 0) - t) > FILM_DRIFT_S) { try { v.currentTime = t; } catch (e) { /* fine */ } }
-  if (v.paused && !offRoom()) filmPlay();
+  const at = held ? t - 0.3 : t;   // (held, it isn't movin' on while the word comes)
+  if (Math.abs((Number(v.currentTime) || 0) - at) > (m.go || held ? 0.25 : FILM_DRIFT_S)) { try { v.currentTime = at; } catch (e) { /* fine */ } }
+  V.filmHeld = held;
+  if (held && !v.paused) { try { v.pause(); } catch (e) { /* fine */ } }
+  else if (v.paused && (!offRoom() || V.filmPip)) filmPlay();
+  filmBarSync();
+}
+// ── THE FILM'S OWN CONTROLS (Dec 25, Laynie: "is there a way we can improve the players for the videos without them? pause
+// and play, drag to skip? more support for picture in picture modes?") ──
+// A film straight from its file has no player of its own: these are its. ⏯ holds it or lets it go on (a click on the film
+// too), the bar shows how far in and takes a drag to skip, ⛶ fills the screen with it (a double click too), ⧉ pops it out
+// into a little window of its own floatin' over everything, which plays on off the room screen. The floatin' window's own
+// buttons and the keyboard's media keys work it as well. Holdin' and skippin' are the herd's, like ⏭: everybody wearin'
+// this visor here is held, let go and moved together. A visor that's locked on (hardcore's sessions owed, a drone's shift)
+// can't be held: the film plays on. A tube site's player has all this of its own: the bar steps aside for it.
+const clock = (s) => { s = Math.max(0, Math.floor(Number(s) || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x; };
+const filmLen = () => { const v = V.filmV, d = v ? Number(v.duration) : NaN; return Number.isFinite(d) && d > 0 ? d : 0; };
+const pipCan = () => { const v = V.filmV, d = v && v.ownerDocument; return !!(v && typeof v.requestPictureInPicture === "function" && d && d.pictureInPictureEnabled !== false); };
+const filmToRoom = (extra) => { const v = V.filmV; if (!v || !V.on || !V.film || !herdMates().length) return; roomSend("visorFilm", Object.assign({ code: V.on.code, i: V.film.i, t: Math.round((Number(v.currentTime) || 0) * 10) / 10, go: 1 }, V.filmHeld ? { p: 1 } : {}, extra || {})); };
+function filmBar(add) {
+  const bar = add("div", "bar");
+  bar.innerHTML = "<button type='button' class='pp'>⏸</button><span class='tm'>0:00</span><input type='range' class='sk' min='0' max='0' step='0.1' value='0' aria-label='How far in'>" +
+    "<button type='button' class='fs' title='Fill the screen with it (Esc, or a double click, to come back)'>⛶</button><button type='button' class='pip'>⧉</button>";
+  bar.querySelector(".pp").addEventListener("click", (e) => { e.stopPropagation(); filmHold(!V.filmHeld); });
+  const sk = bar.querySelector(".sk"), tm = bar.querySelector(".tm");
+  sk.addEventListener("input", (e) => { e.stopPropagation(); V.filmDrag = true; tm.textContent = clock(sk.value) + " / " + clock(filmLen()); });
+  sk.addEventListener("change", (e) => { e.stopPropagation(); V.filmDrag = false; filmSeek(Number(sk.value)); });
+  bar.querySelector(".fs").addEventListener("click", filmFull);
+  bar.querySelector(".pip").addEventListener("click", filmPip);
+  for (const k of ["mousedown", "keydown", "keyup", "wheel"]) bar.addEventListener(k, (e) => e.stopPropagation());   // (the game never gets these)
+}
+function filmBarSync() {
+  const bar = V.el && V.el.querySelector(".bar"), v = V.filmV; if (!bar || !v) return;
+  bar.style.display = V.film && V.film.embed ? "none" : "";
+  const pp = bar.querySelector(".pp"), lk = !V.filmHeld && visorLocked(), herd = herdMates().length ? " (everybody wearin' this visor here too)" : "";
+  pp.textContent = V.filmHeld ? "▶" : "⏸"; pp.classList.toggle("locked", lk);
+  pp.title = V.filmHeld ? "Play" + herd : lk ? "Locked on: the film plays on" : "Pause" + herd;
+  const len = filmLen(), sk = bar.querySelector(".sk"), tm = bar.querySelector(".tm");
+  if (!V.filmDrag) { sk.max = String(len); sk.value = String(Math.min(len, Number(v.currentTime) || 0)); sk.disabled = !len; tm.textContent = clock(v.currentTime) + (len ? " / " + clock(len) : ""); }
+  sk.title = len ? "Drag to skip" + herd : "";
+  const pip = bar.querySelector(".pip"); pip.classList.toggle("on", !!V.filmPip);
+  pip.title = V.filmPip ? "Back into the visor" : pipCan() ? "Pop it out: a little window of its own, floatin' over everything (it plays on off the room screen too)" : "Picture-in-picture: your browser's own";
+}
+function filmHold(h, fromHerd) {
+  const v = V.filmV; if (!v || !V.on || (V.film && V.film.embed)) return;
+  if (h && !fromHerd && visorLocked()) {
+    ctx.toChat("🔒 The visor's locked on: the film plays on (" + owedText() + "). Your safeword always ends it.", "#a67fd4", true);
+    if (v.paused) filmPlay();
+    return;
+  }
+  V.filmHeld = !!h;
+  if (h) { try { v.pause(); } catch (e) { /* fine */ } } else filmPlay();
+  filmBarSync();
+  if (!fromHerd) filmToRoom(h ? { p: 1 } : null);
+}
+function filmSeek(t) {
+  const v = V.filmV; if (!v || !V.on || !V.film || V.film.embed) return;
+  const len = filmLen(); t = Math.max(0, len ? Math.min(len - 0.5, Number(t) || 0) : Number(t) || 0);
+  try { v.currentTime = t; } catch (e) { /* once it's loaded */ }
+  filmBarSync(); filmToRoom();
+}
+function filmFull(e) {
+  if (e) e.stopPropagation();
+  const d = W.document, el = V.el; if (!el) return;
+  try {
+    if (d.fullscreenElement === el) { const p = d.exitFullscreen(); if (p && p.catch) p.catch(() => { /* fine */ }); return; }
+    if (typeof el.requestFullscreen !== "function") { ctx.toChat("🎬 This browser won't fill the screen with it.", "#a67fd4", true); return; }
+    const p = el.requestFullscreen(); if (p && p.catch) p.catch(() => { /* fine */ });
+  } catch (er) { /* fine */ }
+}
+function filmPip(e) {
+  if (e) e.stopPropagation();
+  const v = V.filmV; if (!v || (V.film && V.film.embed)) return;
+  const d = v.ownerDocument;
+  if (V.filmPip || (d && d.pictureInPictureElement === v)) { try { const p = d.exitPictureInPicture(); if (p && p.catch) p.catch(() => { /* fine */ }); } catch (er) { /* fine */ } return; }
+  if (!pipCan()) { ctx.toChat("🎬 This browser pops films out its own way: hover the film for its little pop-out button (in Firefox, or press Ctrl+Shift+] there).", "#a67fd4", true); return; }
+  try { const p = v.requestPictureInPicture(); if (p && p.catch) p.catch(() => ctx.toChat("🎬 The browser wouldn't pop the film out just then: try again once it's playin'.", "#a67fd4", true)); } catch (er) { /* fine */ }
+}
+// the browser's own media controls (the floatin' window's buttons, the keyboard's media keys, the phone's lock screen)
+function filmMedia() {
+  const v = V.filmV; if (!v || !V.film) return;
+  const list = look().films || [], wv = wornVisor(), src = String(list[V.film.i] || "");
+  let name = ""; try { name = decodeURIComponent(src.split(/[?#]/)[0].split("/").pop() || "").replace(/\.(mp4|webm|m4v|mov)$/i, "").replace(/[_+]/g, " ").slice(0, 60); } catch (e) { name = ""; }
+  const title = (name && !/^play_\d+p$/i.test(name) ? name : "Film " + (V.film.i + 1)) + (list.length > 1 ? " (" + (V.film.i + 1) + " of " + list.length + ")" : "");
+  V.filmMS = [];
+  for (const w of [v.ownerDocument && v.ownerDocument.defaultView, W]) {
+    const ms = w && w.navigator && w.navigator.mediaSession; if (!ms || typeof ms.setActionHandler !== "function" || V.filmMS.includes(ms)) continue;
+    V.filmMS.push(ms);
+    const set = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) { /* not in this browser */ } };
+    set("play", () => filmHold(false)); set("pause", () => filmHold(true));
+    set("seekbackward", (x) => filmSeek((Number(V.filmV && V.filmV.currentTime) || 0) - ((x && x.seekOffset) || 10)));
+    set("seekforward", (x) => filmSeek((Number(V.filmV && V.filmV.currentTime) || 0) + ((x && x.seekOffset) || 10)));
+    set("seekto", (x) => { if (x && Number.isFinite(x.seekTime)) filmSeek(x.seekTime); });
+    set("nexttrack", list.length > 1 ? () => filmNext() : null);
+    try { if (typeof w.MediaMetadata === "function") ms.metadata = new w.MediaMetadata({ title, artist: wv ? wv.item : "The visor's theater" }); } catch (e) { /* fine */ }
+  }
+}
+function filmMediaOff() {
+  for (const ms of V.filmMS || []) {
+    for (const a of ["play", "pause", "seekbackward", "seekforward", "seekto", "nexttrack"]) { try { ms.setActionHandler(a, null); } catch (e) { /* fine */ } }
+    try { ms.metadata = null; } catch (e) { /* fine */ }
+  }
+  V.filmMS = [];
 }
 const later = (f, ms) => { V.timers.push(setTimeout(() => { try { f(); } catch (e) { console.warn("[Farmhand Companion] visor:", e); } }, ms)); };
 const every = (ms, f) => { V.ivs.push(setInterval(() => { try { if (V.el) f(); } catch (e) { /* fine */ } }, ms)); };
@@ -686,7 +808,13 @@ function css() {
     "#fhc-visor .icon{left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}" +
     "#fhc-visor .icon:hover{opacity:1}#fhc-visor .icon.locked{border-color:#7a5b33;cursor:not-allowed}" +
     // (Dec 2) the theater: the film filling it, and its sound button beside the 👁
-    "#fhc-visor .film{left:0;top:0;width:100%;height:100%;border:0;background:#000}#fhc-visor.calm .film{opacity:.75}" +
+    "#fhc-visor .film{left:0;top:0;width:100%;height:100%;border:0;background:#000;pointer-events:auto}#fhc-visor.calm .film{opacity:.75}" +
+    // (Dec 25) the film's own controls along the bottom: faint till the mouse comes near
+    "#fhc-visor .bar{left:118px;right:10px;bottom:10px;height:30px;display:flex;align-items:center;gap:6px;padding:0 8px;box-sizing:border-box;border-radius:15px;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font:12px system-ui,sans-serif;opacity:.45;transition:opacity .4s;pointer-events:auto;z-index:5}" +
+    "#fhc-visor .bar:hover,#fhc-visor .bar:focus-within{opacity:1}#fhc-visor .bar button{background:none;border:0;color:#ecd9f6;font-size:14px;cursor:pointer;padding:0 2px;line-height:28px}" +
+    "#fhc-visor .bar button.locked{opacity:.4;cursor:not-allowed}#fhc-visor .bar button.on{color:#f2c6ea;text-shadow:0 0 6px rgba(240,170,220,.9)}" +
+    "#fhc-visor .bar .tm{white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.85}#fhc-visor .bar .sk{flex:1;min-width:40px;accent-color:#c68be6;cursor:pointer;margin:0}" +
+    "#fhc-visor:fullscreen .bar{left:118px;bottom:14px}#fhc-visor:fullscreen{background:#000}" +
     // (a tube site's own player: it takes clicks, for its play button)
     "#fhc-visor .embed{left:0;top:0;width:100%;height:100%;border:0;background:#000;pointer-events:auto}#fhc-visor.calm .embed{opacity:.75}" +
     "#fhc-visor .nxt{left:82px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:13px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .nxt:hover{opacity:1}" +
@@ -730,11 +858,12 @@ function build() {
   if (L.fx.includes("warp")) el.insertAdjacentHTML("beforeend", WARP_SVG);
   // THE THEATER (Dec 2): the film at the back of everything (in a frame of its own: filmStart). With no trance over it,
   // that and the two buttons are all there is: no spiral, no pictures, no body, no words, no sessions.
-  if (L.theater) add("iframe", "film");
+  if (L.theater) add("iframe", "film").setAttribute("allow", "autoplay; fullscreen; picture-in-picture");
   if (L.theater && !L.theaterFx) {
     const b0 = add("button", "icon"); b0.type = "button"; b0.addEventListener("click", iconClick);
     const s0 = add("button", "snd"); s0.type = "button"; s0.addEventListener("click", filmSndClick);
     const n0 = add("button", "nxt"); n0.type = "button"; n0.textContent = "⏭"; n0.title = "The next film (for everybody wearin' this visor here)"; n0.addEventListener("click", filmNext);
+    filmBar(add);
     el.addEventListener("mousedown", (e) => e.stopPropagation()); el.addEventListener("click", (e) => { if (e.target === el) e.stopPropagation(); });
     d.body.appendChild(el); V.el = el; place(); icon(); filmStart();
     return;
@@ -763,6 +892,8 @@ function build() {
   if (L.theater) {
     const s0 = add("button", "snd"); s0.type = "button"; s0.addEventListener("click", filmSndClick);
     const n0 = add("button", "nxt"); n0.type = "button"; n0.textContent = "⏭"; n0.title = "The next film (for everybody wearin' this visor here)"; n0.addEventListener("click", filmNext);
+    filmBar(add);
+    if (L.fx.includes("meter")) el.querySelector(".bar").style.right = "62px";   // (clear of the meter in the corner)
   }
   // (the room under it can't be clicked: no walkin' about the map you can't see)
   el.addEventListener("mousedown", (e) => e.stopPropagation()); el.addEventListener("click", (e) => { if (e.target === el) e.stopPropagation(); });

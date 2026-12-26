@@ -56,6 +56,7 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
     win.HTMLMediaElement.prototype.load = function () {};
     Object.defineProperty(win.HTMLMediaElement.prototype, 'currentTime', { get() { return this._t || 0; }, set(v) { this._t = v; }, configurable: true });
     Object.defineProperty(win.HTMLMediaElement.prototype, 'paused', { get() { return this._paused !== false; }, configurable: true });
+    Object.defineProperty(win.HTMLMediaElement.prototype, 'duration', { get() { return this._d == null ? NaN : this._d; }, configurable: true });
     // (Chrome's count of the sound it's made of a film: some, unless a check says none)
     Object.defineProperty(win.HTMLMediaElement.prototype, 'webkitAudioDecodedByteCount', { get() { return this._abytes == null ? 4096 : this._abytes; }, configurable: true });
   };
@@ -106,6 +107,46 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   prefs.filmVol = 40; await wait(4100);
   ok(Math.abs(film().volume - 0.4) < 0.01, 'how loud films play, set to 40% on the Gear and marks page: the film playin\' follows');
   delete prefs.filmVol;
+  // ── its own controls (Dec 25, Laynie: "pause and play, drag to skip? more support for picture in picture modes?") ──
+  const bar = () => el().querySelector('.bar'), pp = () => bar().querySelector('.pp'), sk = () => bar().querySelector('.sk'), tm = () => bar().querySelector('.tm');
+  const FV = film().ownerDocument.defaultView, fire = (k) => film().dispatchEvent(new FV.Event(k));
+  film()._d = 600; film().currentTime = 30; fire('timeupdate');
+  ok(bar() && pp() && sk() && bar().querySelector('.fs') && bar().querySelector('.pip') && tm().textContent === '0:30 / 10:00' && Number(sk().max) === 600 && Number(sk().value) === 30, 'a film straight from its file gets a player: \u23ef, how far in (0:30 / 10:00), a bar to drag, fill the screen, pop it out');
+  pp().click();
+  ok(film().paused && Vis.visorState.filmHeld && pp().textContent === '\u25b6', '\u23f8: held');
+  await wait(4100);
+  ok(film().paused, '...and it stays held (never started again by itself)');
+  pp().click();
+  ok(!film().paused && !Vis.visorState.filmHeld && pp().textContent === '\u23f8', '\u25b6: on it goes');
+  film().dispatchEvent(new FV.MouseEvent('click', { bubbles: true }));
+  ok(film().paused && Vis.visorState.filmHeld, 'a click on the film holds it too');
+  film().dispatchEvent(new FV.MouseEvent('click', { bubbles: true }));
+  ok(!film().paused, '...and another lets it go on');
+  sk().value = '120'; sk().dispatchEvent(new W.Event('input', { bubbles: true }));
+  ok(tm().textContent === '2:00 / 10:00' && film().currentTime === 30, 'dragged: the time follows the drag');
+  sk().dispatchEvent(new W.Event('change', { bubbles: true }));
+  ok(film().currentTime === 120, '...let go: skipped there');
+  film()._paused = true; fire('pause');
+  ok(Vis.visorState.filmHeld && pp().textContent === '\u25b6', 'paused from the little floatin\' window\'s own button: held the same');
+  film()._paused = false; fire('play');
+  ok(!Vis.visorState.filmHeld, '...played from it: on it goes');
+  chats.length = 0; bar().querySelector('.pip').click();
+  ok(chats.some((t) => /pops films out its own way/.test(t)), 'a browser the farm can\'t ask for a pop-out (Firefox): how to use its own');
+  let pipAsked = 0; FV.HTMLVideoElement.prototype.requestPictureInPicture = function () { pipAsked++; return Promise.resolve({}); };
+  bar().querySelector('.pip').click();
+  ok(pipAsked === 1, '\u29c9: popped out into its own little window');
+  fire('enterpictureinpicture');
+  ok(bar().querySelector('.pip').classList.contains('on'), '...and the \u29c9 shows it is');
+  W.CurrentScreen = 'Wardrobe'; await wait(4100);
+  ok(!film().paused, 'popped out, off the room screen: it plays on');
+  fire('leavepictureinpicture'); await wait(4100);
+  ok(film().paused && !Vis.visorState.filmHeld, '...back in, off the room screen: it waits (not held)');
+  W.CurrentScreen = 'ChatRoom';
+  delete FV.HTMLVideoElement.prototype.requestPictureInPicture;
+  let full = 0; el().requestFullscreen = () => { full++; return Promise.resolve(); };
+  bar().querySelector('.fs').click();
+  film().dispatchEvent(new FV.MouseEvent('dblclick', { bubbles: true }));
+  ok(full === 2, '\u26f6 (or a double click on the film): the screen filled with it');
   // one ends: the next
   ended();
   ok(film().getAttribute('src') === F2, 'a film ends: the next one');
@@ -121,6 +162,21 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   ok(Math.abs(film().currentTime - 60.3) < 0.01, '...drifted off: pulled back in step');
   Vis.onVisorMsg({ type: 'visorFilm', from: 700, code, i: 0, t: 5 });
   ok(film().getAttribute('src') === F2, '...only the leader\'s word counts');
+  Vis.onVisorMsg({ type: 'visorFilm', from: 300, code, i: 1, t: 61, p: 1 });
+  ok(film().paused && Vis.visorState.filmHeld && Math.abs(film().currentTime - 61) < 0.01, 'the leader holds the film: so are they, at the very spot');
+  Vis.onVisorMsg({ type: 'visorFilm', from: 300, code, i: 1, t: 61 });
+  ok(!film().paused && !Vis.visorState.filmHeld, '...and lets it go on: so do they');
+  sent.length = 0; pp().click();
+  const heldMsg = room('visorFilm').pop();
+  ok(film().paused && heldMsg && heldMsg.go === 1 && heldMsg.p === 1 && heldMsg.i === 1, 'they hold it: everybody wearin\' it here is held too');
+  pp().click(); sent.length = 0;
+  sk().value = '200'; sk().dispatchEvent(new W.Event('change', { bubbles: true }));
+  const skipMsg = room('visorFilm').pop();
+  ok(film().currentTime === 200 && skipMsg && skipMsg.go === 1 && skipMsg.t === 200 && !skipMsg.p, '...and they skip: everybody skips with them');
+  Vis.onVisorMsg({ type: 'visorFilm', from: 700, code, i: 1, t: 250, go: 1, p: 1 });
+  ok(film().paused && Math.abs(film().currentTime - 250) < 0.01, 'anybody in the herd holds it or skips: they go with it');
+  Vis.onVisorMsg({ type: 'visorFilm', from: 700, code, i: 1, t: 250, go: 1 });
+  ok(!film().paused, '...and lets it go on');
   // they lead (the only one): they tell the room
   delete Vis.visorState.rv[300]; Vis.onVisorMsg({ type: 'visorState', from: 700, on: 1, code, crafter: 221397, d: 10 });
   sent.length = 0; await wait(4300);
@@ -146,6 +202,7 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   const sb = emb() ? emb().getAttribute('sandbox') : '';
   ok(emb() && emb().getAttribute('src') === YT && /allow-scripts/.test(sb) && !/allow-top-navigation|allow-popups|allow-forms/.test(sb) && /autoplay/.test(emb().getAttribute('allow')), '⏭: the YouTube film, in YouTube\'s own player, fenced in (no windows, never takin\' the game\'s page anywhere)');
   ok(frame().style.visibility === 'hidden' && !film().hasAttribute('src') && el().querySelector('button.snd').style.display === 'none', '...the film frame emptied and hidden, the 🔊 stepped aside (the player has its own)');
+  ok(el().querySelector('.bar').style.display === 'none', '...and the film\'s controls too (the tube player has its own)');
   const go = room('visorFilm').pop();
   ok(go && go.i === 1 && go.go === 1 && go.code === code2, '...and everybody wearin\' it here is moved on too');
   sent.length = 0; await wait(4300);
@@ -218,6 +275,10 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   ok(film() && el().querySelector('canvas.spin') && !el().querySelector('img.pic'), 'the crafter kept the trance: the film under the spiral, no pictures over it');
   for (let i = 0; i < 30 && !Tr.tranceState.session; i++) await wait(250);
   ok(!!Tr.tranceState.session, '...and its sessions run over the film');
+  Vis.setVisorHold(() => true); chats.length = 0;
+  el().querySelector('.bar .pp').click();
+  ok(!film().paused && !Vis.visorState.filmHeld && chats.some((t) => /locked on: the film plays on/.test(t)), 'locked on (a drone\'s shift): it can\'t be held, the film plays on');
+  Vis.setVisorHold(null);
   takeOff();
 
   // ── the visor maker ──

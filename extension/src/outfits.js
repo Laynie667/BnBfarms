@@ -150,6 +150,13 @@ export function topUpOutfit(data, keys, groups) {
   return { ok: true, worn, locks };
 }
 
+// pieces never brought back as "your own", and taken off with the rest (Dec 26: a drone's uniform once it's clocked out, so a
+// change-back copy saved with the uniform on, or a drone shift lost on another computer, never leaves it on them: drone.js
+// sets this). Somebody else's lock on one: it stays.
+let noRestore = null;
+export function setNoRestore(f) { noRestore = typeof f === "function" ? f : null; }
+const skipIt = (b) => { try { return !!(noRestore && b && noRestore(b)); } catch (e) { return false; } };
+
 // back into what they wore before the farm dressed them (locked farm pieces stay till a keyholder opens 'em).
 // farmLocks: the farm itself is the keyholder openin' them (the outfit wheel's timer ran out, Oct 26): the pieces the
 // farm put on, under the farm's own padlock, come off too. Nothin' anybody else locked is ever touched.
@@ -158,14 +165,15 @@ export function changeBack(opts) {
   const KEY = (opts && opts.backupKey) || BACKUP_KEY;
   try { bk = JSON.parse(LS.getItem(KEY)); } catch (e) { /* none */ }
   if (!bk || !Array.isArray(bk.bundle)) return { ok: false, why: "I don't have your own clothes saved on this computer" };
-  const stuck = lockedGroups();
+  const stuck = lockedGroups(), cur = window.ServerAppearanceBundle(P().Appearance);
   if (opts && opts.farmLocks) for (const it of P().Appearance) {
     const pr = it.Property || {}, g = it.Asset.Group.Name, keys = String(pr.MemberNumberListKeys || "").split(",").map(Number);
     if (pr.LockedBy === "HighSecurityPadlock" && pr.LockMemberNumber === P().MemberNumber && keys.includes(BOT_MEMBER) &&
-        ((bk.added || []).includes(g) || isClothes(groupOf(g)))) stuck.delete(g);
+        ((bk.added || []).includes(g) || isClothes(groupOf(g)) || skipIt(cur.find((b) => b.Group === g)))) stuck.delete(g);
   }
-  const next = window.ServerAppearanceBundle(P().Appearance).filter((b) => {
+  const next = cur.filter((b) => {
     if (stuck.has(b.Group)) return true;
+    if (skipIt(b)) return false;
     const g = groupOf(b.Group);
     if (isClothes(g)) return false;
     return !(bk.added || []).includes(b.Group);
@@ -173,7 +181,7 @@ export function changeBack(opts) {
   const have = new Set(next.map((b) => b.Group));
   for (const b of bk.bundle) {
     const g = groupOf(b.Group);
-    if (have.has(b.Group) || stuck.has(b.Group)) continue;
+    if (have.has(b.Group) || stuck.has(b.Group) || skipIt(b)) continue;
     if (isClothes(g) || (isItem(g) && (bk.added || []).includes(b.Group))) next.push(b);
   }
   commit(next);

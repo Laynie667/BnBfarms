@@ -55,7 +55,7 @@ import { RANKS as DRONE_RANKS, startDepth } from "../../shared/dronepath.js";   
 import { commitLook } from "./look.js";
 import { useTag, readUseTag, hasUseTag, stripUseTag } from "../../shared/usetag.js";
 import { codeIn } from "../../shared/visor.js";
-import { wearOutfit, changeBack } from "./outfits.js";
+import { wearOutfit, changeBack, setNoRestore } from "./outfits.js";
 import { visorTuning, setVisorHold, setVisorDrone, visorPetName, nameRule } from "./visor.js";
 import { wEvery, wClear, pumpHidden } from "./wtimer.js";
 import { leadStop } from "./cues.js";
@@ -134,7 +134,8 @@ const placedBy = (w) => { const p = placed.slice().reverse().find((x) => x.group
 export function initDrone(c) {
   ctx = c;
   D = load(); loadSaid();
-  onAccount(() => { hudOff(); sceneOff(); stopTicks(); D = load(); loadSaid(); last = null; placed = []; queue = []; if (D) startTicks(); });
+  onAccount(() => { hudOff(); sceneOff(); stopTicks(); D = load(); loadSaid(); last = null; placed = []; queue = []; sigs = null; if (D) startTicks(); });
+  setNoRestore((b) => !D && isUniformPiece(b));   // (off shift, the uniform's never "your own clothes": Dec 26)
   setVisorHold(() => !!(D && D.hard));
   setVisorDrone(() => (D ? { kind: D.type, unit: unitName(D.unit), label: (DRONE_TYPES[D.type] || DRONE_TYPES.labour).label, rank: D.rank | 0 } : null));   // (the visor's drone subroutine, batch 4)
   initScene({ get: sceneState, s: () => (ctx && ctx.s ? ctx.s() : {}), send: (cmd) => { try { if (ctx && ctx.ask) ctx.ask(cmd); } catch (e) { /* fine */ } } });
@@ -261,12 +262,60 @@ function uniformData(type, unit, keep) {
   }
   return W.LZString ? W.LZString.compressToBase64(JSON.stringify({ v: 1, items })) : "";
 }
+// ── the uniform by its look (Dec 26; a pig's report: "the drone gear not disappear when i clock out") ──
+// every kind's uniform as this computer would dress it (the starter, or a proprietor's saved one): each piece and its
+// colours. Pieces in the game's plain colours never count (a pair of boots they own could look the same), nor masks (a drone
+// visor of their own may well be in the farm's colours). Off shift, a piece like that is never put back on as "their own".
+const sigOf = (b) => b.Group + "|" + b.Name + "|" + JSON.stringify(b.Color == null ? "Default" : b.Color);
+const plainColour = (c) => c == null || c === "Default" || (Array.isArray(c) && c.every((x) => !x || x === "Default"));
+let sigs = null, sigsAt = 0;
+function uniformSigs() {
+  const now = Date.now();
+  if (sigs && now - sigsAt < 60000) return sigs;
+  const out = new Set();
+  for (const k of DRONE_KINDS) {
+    try {
+      const o = JSON.parse(W.LZString.decompressFromBase64(uniformData(k, "00", "")) || "null");
+      for (const it of (o && o.items) || []) if (it && it.Group && it.Name && !/^Item(Head|Hood)$/.test(it.Group) && !plainColour(it.Color)) out.add(sigOf(it));
+    } catch (e) { /* that kind's not known here */ }
+  }
+  sigs = out; sigsAt = now; return out;
+}
+export const isUniformPiece = (b) => !!(b && b.Group && b.Name && !plainColour(b.Color) && uniformSigs().has(sigOf(b)));
+const ownLock = (p) => p.LockedBy === "HighSecurityPadlock" && p.LockMemberNumber === me() && String(p.MemberNumberListKeys || "").split(",").map(Number).includes(BOT_MEMBER);
+// the uniform off, whatever happened to the change-back copy: every piece in a drone's colours, and the pieces this shift put
+// on (o.wore; those only if they weren't theirs before, o.keep). Their own drone mask (o.mask) stays. Somebody else's lock:
+// it stays. The program's own padlock: opened when o.locks says so (a shift that ended, or the farm lettin' them go).
+function uniformOff(o) {
+  const opt = o || {};
+  if (!W.Player || typeof W.ServerAppearanceBundle !== "function") return { off: 0, locked: 0 };
+  const wore = new Set((opt.wore || []).map(sigOf)), keepS = opt.keep || new Set(), cur = W.ServerAppearanceBundle(W.Player.Appearance);
+  let off = 0, locked = 0;
+  const next = cur.filter((b) => {
+    if (opt.mask && b.Group === opt.mask) return true;
+    if (!isUniformPiece(b) && !(wore.has(sigOf(b)) && !keepS.has(sigOf(b)))) return true;
+    const p = b.Property || {};
+    if (p.LockedBy && !(opt.locks && ownLock(p))) { locked++; return true; }
+    off++; return false;
+  });
+  if (off) commitLook(next);
+  return { off, locked };
+}
+// what of the uniform's still on them off shift (the Drone duty page offers to take it off)
+export function uniformLeft() {
+  if (D || !W.Player || typeof W.ServerAppearanceBundle !== "function") return 0;
+  try { return W.ServerAppearanceBundle(W.Player.Appearance).filter(isUniformPiece).length; } catch (e) { return 0; }
+}
 function dress(w, again) {
   const data = uniformData(D.type, D.unit, w ? w.group : "");
   if (!data) return;
   if (again) addedToo(data);
   let r; try { r = wearOutfit(data, D.hard ? droneKeys() : [], again ? { noBackup: true } : { backupKey: BACKUP }); } catch (e) { r = { ok: false, why: e.message }; }
-  if (r && r.ok) { D.dressed = true; save(true); } else if (!again) tell("🤖 The uniform wouldn't go on: " + ((r && r.why) || "the game said no") + ". The program runs all the same.");
+  if (r && r.ok) {
+    // (what this shift put on, so it comes off by name at the end too)
+    try { const o = JSON.parse(W.LZString.decompressFromBase64(data) || "null"); const ws = (D.wore || []).concat(((o && o.items) || []).filter((it) => it && it.Group && it.Name).map((it) => ({ Group: it.Group, Name: it.Name, Color: it.Color == null ? "Default" : it.Color }))); D.wore = ws.slice(-40); } catch (e) { /* fine */ }
+    D.dressed = true; save(true);
+  } else if (!again) tell("🤖 The uniform wouldn't go on: " + ((r && r.why) || "the game said no") + ". The program runs all the same.");
   fixMask();
 }
 // ── the nugget's display case (Dec 8; Laynie: "if the teleporter goes on first, that would be good"): the farm says when
@@ -341,6 +390,7 @@ export function droneUniform(type, data) {
   if (data) all[type] = String(data); else delete all[type];
   try { LS.setItem(UNI_KEY, JSON.stringify(all)); } catch (e) { /* fine */ }
   // on shift in the starter: the saved one goes on now (over a drone visor that's theirs, never)
+  sigs = null;   // (the look to know it by changed)
   if (D && D.type === type && data && D.dressed) { const w = droneWorn(); dress(w && (w.visor || D.mask) ? w : null, true); }
 }
 // (a second dressin' keeps the first change-back copy: the new uniform's own spots go on its list, so they come off too)
@@ -554,15 +604,27 @@ function end(why, by) {
     try { caseOff(); } catch (e) { console.warn("[Farmhand Companion] nugget case off:", e); }
     try { nuggetTell(false); nuggetPose(false); } catch (e) { /* fine */ }
   }
-  if (was.dressed) { try { changeBack({ backupKey: BACKUP, farmLocks: true }); } catch (e) { console.warn("[Farmhand Companion] drone uniform off:", e); } }
+  let before = []; try { const bk = JSON.parse(LS.getItem(BACKUP)); if (bk && Array.isArray(bk.bundle)) before = bk.bundle; } catch (e) { /* none */ }
+  let back = null, swept = { off: 0, locked: 0 };
+  if (was.dressed) { try { back = changeBack({ backupKey: BACKUP, farmLocks: true }); } catch (e) { console.warn("[Farmhand Companion] drone uniform off:", e); } }
+  // (and whatever of the uniform's still on them after, by its look: Dec 26)
+  try { swept = uniformOff({ locks: true, wore: was.wore, keep: new Set(before.map(sigOf)), mask: was.mask ? was.mask.group : "" }); } catch (e) { console.warn("[Farmhand Companion] drone uniform off:", e); }
   last = keyOf(droneWorn());   // (a visor still on them, locked by somebody else, doesn't start it again till it's put on fresh)
   const mins = Math.max(1, Math.round((Date.now() - was.since) / 60000));
-  tell("🤖 " + (WHY[why] || "The program lets you go.") + (by ? " (" + by + ")" : "") + " " + unitName(was.unit) + " is offline, and you're you again, after " + mins + " minute" + (mins === 1 ? "" : "s") + " under." + (was.dressed ? " Your own clothes are back on." : ""));
+  tell("🤖 " + (WHY[why] || "The program lets you go.") + (by ? " (" + by + ")" : "") + " " + unitName(was.unit) + " is offline, and you're you again, after " + mins + " minute" + (mins === 1 ? "" : "s") + " under." +
+    (was.dressed && back && back.ok ? " Your own clothes are back on." : was.dressed || swept.off ? " The uniform's off" + (was.dressed ? " (your own clothes weren't saved on this computer, so put them back on from your wardrobe)" : "") + "." : "") +
+    (swept.locked ? " " + swept.locked + " piece" + (swept.locked === 1 ? " of it is" : "s of it are") + " locked on by somebody else: theirs to open." : ""));
   if (was.recap && was.recap.length) note("🤖 While you were " + unitName(was.unit) + " (" + mins + " min):\n" + was.recap.slice(-60).map((r) => "• " + r.s).join("\n") + (was.recap.length > 60 ? "\n…and " + (was.recap.length - 60) + " more before that." : ""));
   try { if (ctx.botHere()) ctx.toBot("drone", { on: false, why: String(why), mins }); } catch (e) { /* fine */ }
 }
 export function droneOff() {
-  if (!D) return { ok: false, why: "you're not on shift" };
+  if (!D) {
+    // (not on shift here, but the uniform's still on: a shift lost on another computer, or one that never let go. Its own
+    // padlocks stay shut: that's a hardcore shift's, for a keyholder to open)
+    const r = uniformOff({});
+    if (r.off) { tell("🤖 You weren't on shift here, but you still had " + r.off + " piece" + (r.off === 1 ? "" : "s") + " of the drone uniform on. " + (r.off === 1 ? "It's" : "They're") + " off now." + (r.locked ? " " + r.locked + " more " + (r.locked === 1 ? "is" : "are") + " locked on: a keyholder can open " + (r.locked === 1 ? "it" : "them") + "." : "")); return { ok: true }; }
+    return { ok: false, why: r.locked ? "you're not on shift, and the drone uniform left on you is locked: a keyholder can open it" : "you're not on shift" };
+  }
   if (D.hard) return { ok: false, why: "hardcore: " + Math.ceil(D.left / 60000) + " minutes online to go, or a keyholder lets you go. Your safeword always does" };
   end("exit"); return { ok: true };
 }
@@ -727,7 +789,11 @@ export function onDroneMsg(m) {
   // (routines batch 4) a number for its screen: QUOTA 2/5, BELLY, SHELF, the week's yield, the taps, the case open or glass only
   if (m.do === "stat" && D) { const k = String(m.k || ""); if (STAT_KEYS.includes(k)) { D.stats = Object.assign({}, D.stats || {}, { [k]: String(m.s || "").slice(0, 30) }); hud(); } return; }
   if (m.do === "fill" && D) { const now = Date.now(); D.fillUntil = now + JAR_FILL_MS; D.buzzUntil = now + JAR_BUZZ_MS; D.jarAt = 0; D.loads = (D.loads | 0) + 1; return; }
-  if (m.do === "end" && D) { end("released", String(m.by || "the farm").slice(0, 40)); return; }
+  if (m.do === "end") {
+    if (D) end("released", String(m.by || "the farm").slice(0, 40));
+    else { const r = uniformOff({ locks: true }); if (r.off) tell("🤖 " + String(m.by || "The farm").slice(0, 40) + " clocked you out. The drone uniform you still had on is off now."); }
+    return;
+  }
   if (m.do === "uniform") { droneUniform(String(m.kind || ""), m.data ? String(m.data) : ""); return; }
   if (m.do === "case" && D) { if (m.on) caseOn(); else caseOff(); return; }   // the nugget at its post, or off it (step 4)
   if (m.do === "ask") { toBotState(); return; }
@@ -862,7 +928,8 @@ export function droneCards(pc) {
           : h("div", null, muted("Which kind:"), DRONE_KINDS.map((k) => pill(pickKind === k, DRONE_TYPES[k].label, () => set({ droneKind: k }), DRONE_TYPES[k].blurb))),
         h("div", null, pill(!hard, "Ordinary shift", () => set({ droneHard: false })), pill(hard, "Hardcore", () => set({ droneHard: true }), "no clockin' out till the time's served online, or a keyholder lets you go"),
           hard ? HOURS.map((n) => pill(hrs === n, n + "h", () => set({ droneHrs: n }))) : null),
-        h("div", { style: { marginTop: "6px" } }, btn("Clock in", () => { const r = droneOn(pickKind, hard, hrs); if (!r.ok) { if (pc.hint) pc.hint(r.why); } set({}); }, true)),
+        h("div", { style: { marginTop: "6px" } }, btn("Clock in", () => { const r = droneOn(pickKind, hard, hrs); if (!r.ok) { if (pc.hint) pc.hint(r.why); } set({}); }, true),
+          uniformLeft() ? btn("Take the drone uniform off", () => { const r = droneOff(); if (!r.ok && pc.hint) pc.hint(r.why); set({}); }) : null),
         muted("Your clothes come off and the uniform goes on (kept on this computer, so they come back after). The farm girl gives you work on the farm; anywhere else you stand and talk like a drone."))),
     programmingCard(pc),
     card(title("🤖 Your shift, your way"),

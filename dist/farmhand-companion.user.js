@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.127.1
+// @version      0.127.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.127.1";
+  var VERSION = "0.127.2";
 
   // shared/species.js
   var WORDS = {
@@ -34176,6 +34176,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (worn2) commit2(next);
     return { ok: true, worn: worn2, locks };
   }
+  var noRestore = null;
+  function setNoRestore(f) {
+    noRestore = typeof f === "function" ? f : null;
+  }
+  var skipIt = (b) => {
+    try {
+      return !!(noRestore && b && noRestore(b));
+    } catch (e) {
+      return false;
+    }
+  };
   function changeBack(opts) {
     let bk = null;
     const KEY14 = opts && opts.backupKey || BACKUP_KEY;
@@ -34184,13 +34195,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
     if (!bk || !Array.isArray(bk.bundle)) return { ok: false, why: "I don't have your own clothes saved on this computer" };
-    const stuck = lockedGroups2();
+    const stuck = lockedGroups2(), cur = window.ServerAppearanceBundle(P4().Appearance);
     if (opts && opts.farmLocks) for (const it of P4().Appearance) {
       const pr = it.Property || {}, g = it.Asset.Group.Name, keys = String(pr.MemberNumberListKeys || "").split(",").map(Number);
-      if (pr.LockedBy === "HighSecurityPadlock" && pr.LockMemberNumber === P4().MemberNumber && keys.includes(BOT_MEMBER) && ((bk.added || []).includes(g) || isClothes(groupOf2(g)))) stuck.delete(g);
+      if (pr.LockedBy === "HighSecurityPadlock" && pr.LockMemberNumber === P4().MemberNumber && keys.includes(BOT_MEMBER) && ((bk.added || []).includes(g) || isClothes(groupOf2(g)) || skipIt(cur.find((b) => b.Group === g)))) stuck.delete(g);
     }
-    const next = window.ServerAppearanceBundle(P4().Appearance).filter((b) => {
+    const next = cur.filter((b) => {
       if (stuck.has(b.Group)) return true;
+      if (skipIt(b)) return false;
       const g = groupOf2(b.Group);
       if (isClothes(g)) return false;
       return !(bk.added || []).includes(b.Group);
@@ -34198,7 +34210,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const have = new Set(next.map((b) => b.Group));
     for (const b of bk.bundle) {
       const g = groupOf2(b.Group);
-      if (have.has(b.Group) || stuck.has(b.Group)) continue;
+      if (have.has(b.Group) || stuck.has(b.Group) || skipIt(b)) continue;
       if (isClothes(g) || isItem(g) && (bk.added || []).includes(b.Group)) next.push(b);
     }
     commit2(next);
@@ -36920,8 +36932,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       last2 = null;
       placed = [];
       queue3 = [];
+      sigs = null;
       if (D) startTicks();
     });
+    setNoRestore((b) => !D && isUniformPiece(b));
     setVisorHold(() => !!(D && D.hard));
     setVisorDrone(() => D ? { kind: D.type, unit: unitName(D.unit), label: (DRONE_TYPES[D.type] || DRONE_TYPES.labour).label, rank: D.rank | 0 } : null);
     initScene({ get: sceneState, s: () => ctx5 && ctx5.s ? ctx5.s() : {}, send: (cmd) => {
@@ -37118,6 +37132,54 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     return W28.LZString ? W28.LZString.compressToBase64(JSON.stringify({ v: 1, items })) : "";
   }
+  var sigOf = (b) => b.Group + "|" + b.Name + "|" + JSON.stringify(b.Color == null ? "Default" : b.Color);
+  var plainColour = (c) => c == null || c === "Default" || Array.isArray(c) && c.every((x) => !x || x === "Default");
+  var sigs = null;
+  var sigsAt = 0;
+  function uniformSigs() {
+    const now2 = Date.now();
+    if (sigs && now2 - sigsAt < 6e4) return sigs;
+    const out = /* @__PURE__ */ new Set();
+    for (const k of DRONE_KINDS) {
+      try {
+        const o = JSON.parse(W28.LZString.decompressFromBase64(uniformData(k, "00", "")) || "null");
+        for (const it of o && o.items || []) if (it && it.Group && it.Name && !/^Item(Head|Hood)$/.test(it.Group) && !plainColour(it.Color)) out.add(sigOf(it));
+      } catch (e) {
+      }
+    }
+    sigs = out;
+    sigsAt = now2;
+    return out;
+  }
+  var isUniformPiece = (b) => !!(b && b.Group && b.Name && !plainColour(b.Color) && uniformSigs().has(sigOf(b)));
+  var ownLock = (p) => p.LockedBy === "HighSecurityPadlock" && p.LockMemberNumber === me4() && String(p.MemberNumberListKeys || "").split(",").map(Number).includes(BOT_MEMBER);
+  function uniformOff(o) {
+    const opt2 = o || {};
+    if (!W28.Player || typeof W28.ServerAppearanceBundle !== "function") return { off: 0, locked: 0 };
+    const wore = new Set((opt2.wore || []).map(sigOf)), keepS = opt2.keep || /* @__PURE__ */ new Set(), cur = W28.ServerAppearanceBundle(W28.Player.Appearance);
+    let off2 = 0, locked2 = 0;
+    const next = cur.filter((b) => {
+      if (opt2.mask && b.Group === opt2.mask) return true;
+      if (!isUniformPiece(b) && !(wore.has(sigOf(b)) && !keepS.has(sigOf(b)))) return true;
+      const p = b.Property || {};
+      if (p.LockedBy && !(opt2.locks && ownLock(p))) {
+        locked2++;
+        return true;
+      }
+      off2++;
+      return false;
+    });
+    if (off2) commitLook(next);
+    return { off: off2, locked: locked2 };
+  }
+  function uniformLeft() {
+    if (D || !W28.Player || typeof W28.ServerAppearanceBundle !== "function") return 0;
+    try {
+      return W28.ServerAppearanceBundle(W28.Player.Appearance).filter(isUniformPiece).length;
+    } catch (e) {
+      return 0;
+    }
+  }
   function dress(w, again) {
     const data = uniformData(D.type, D.unit, w ? w.group : "");
     if (!data) return;
@@ -37129,6 +37191,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       r = { ok: false, why: e.message };
     }
     if (r && r.ok) {
+      try {
+        const o = JSON.parse(W28.LZString.decompressFromBase64(data) || "null");
+        const ws = (D.wore || []).concat((o && o.items || []).filter((it) => it && it.Group && it.Name).map((it) => ({ Group: it.Group, Name: it.Name, Color: it.Color == null ? "Default" : it.Color })));
+        D.wore = ws.slice(-40);
+      } catch (e) {
+      }
       D.dressed = true;
       save5(true);
     } else if (!again) tell3("\u{1F916} The uniform wouldn't go on: " + (r && r.why || "the game said no") + ". The program runs all the same.");
@@ -37238,6 +37306,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       LS.setItem(UNI_KEY, JSON.stringify(all));
     } catch (e) {
     }
+    sigs = null;
     if (D && D.type === type && data && D.dressed) {
       const w = droneWorn();
       dress(w && (w.visor || D.mask) ? w : null, true);
@@ -37578,16 +37647,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
       }
     }
+    let before = [];
+    try {
+      const bk = JSON.parse(LS.getItem(BACKUP));
+      if (bk && Array.isArray(bk.bundle)) before = bk.bundle;
+    } catch (e) {
+    }
+    let back = null, swept = { off: 0, locked: 0 };
     if (was2.dressed) {
       try {
-        changeBack({ backupKey: BACKUP, farmLocks: true });
+        back = changeBack({ backupKey: BACKUP, farmLocks: true });
       } catch (e) {
         console.warn("[Farmhand Companion] drone uniform off:", e);
       }
     }
+    try {
+      swept = uniformOff({ locks: true, wore: was2.wore, keep: new Set(before.map(sigOf)), mask: was2.mask ? was2.mask.group : "" });
+    } catch (e) {
+      console.warn("[Farmhand Companion] drone uniform off:", e);
+    }
     last2 = keyOf(droneWorn());
     const mins = Math.max(1, Math.round((Date.now() - was2.since) / 6e4));
-    tell3("\u{1F916} " + (WHY2[why] || "The program lets you go.") + (by ? " (" + by + ")" : "") + " " + unitName(was2.unit) + " is offline, and you're you again, after " + mins + " minute" + (mins === 1 ? "" : "s") + " under." + (was2.dressed ? " Your own clothes are back on." : ""));
+    tell3("\u{1F916} " + (WHY2[why] || "The program lets you go.") + (by ? " (" + by + ")" : "") + " " + unitName(was2.unit) + " is offline, and you're you again, after " + mins + " minute" + (mins === 1 ? "" : "s") + " under." + (was2.dressed && back && back.ok ? " Your own clothes are back on." : was2.dressed || swept.off ? " The uniform's off" + (was2.dressed ? " (your own clothes weren't saved on this computer, so put them back on from your wardrobe)" : "") + "." : "") + (swept.locked ? " " + swept.locked + " piece" + (swept.locked === 1 ? " of it is" : "s of it are") + " locked on by somebody else: theirs to open." : ""));
     if (was2.recap && was2.recap.length) note3("\u{1F916} While you were " + unitName(was2.unit) + " (" + mins + " min):\n" + was2.recap.slice(-60).map((r) => "\u2022 " + r.s).join("\n") + (was2.recap.length > 60 ? "\n\u2026and " + (was2.recap.length - 60) + " more before that." : ""));
     try {
       if (ctx5.botHere()) ctx5.toBot("drone", { on: false, why: String(why), mins });
@@ -37595,7 +37676,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function droneOff() {
-    if (!D) return { ok: false, why: "you're not on shift" };
+    if (!D) {
+      const r = uniformOff({});
+      if (r.off) {
+        tell3("\u{1F916} You weren't on shift here, but you still had " + r.off + " piece" + (r.off === 1 ? "" : "s") + " of the drone uniform on. " + (r.off === 1 ? "It's" : "They're") + " off now." + (r.locked ? " " + r.locked + " more " + (r.locked === 1 ? "is" : "are") + " locked on: a keyholder can open " + (r.locked === 1 ? "it" : "them") + "." : ""));
+        return { ok: true };
+      }
+      return { ok: false, why: r.locked ? "you're not on shift, and the drone uniform left on you is locked: a keyholder can open it" : "you're not on shift" };
+    }
     if (D.hard) return { ok: false, why: "hardcore: " + Math.ceil(D.left / 6e4) + " minutes online to go, or a keyholder lets you go. Your safeword always does" };
     end("exit");
     return { ok: true };
@@ -37889,8 +37977,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       D.loads = (D.loads | 0) + 1;
       return;
     }
-    if (m.do === "end" && D) {
-      end("released", String(m.by || "the farm").slice(0, 40));
+    if (m.do === "end") {
+      if (D) end("released", String(m.by || "the farm").slice(0, 40));
+      else {
+        const r = uniformOff({ locks: true });
+        if (r.off) tell3("\u{1F916} " + String(m.by || "The farm").slice(0, 40) + " clocked you out. The drone uniform you still had on is off now.");
+      }
       return;
     }
     if (m.do === "uniform") {
@@ -38129,13 +38221,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
             pill(hard, "Hardcore", () => set2({ droneHard: true }), "no clockin' out till the time's served online, or a keyholder lets you go"),
             hard ? HOURS.map((n) => pill(hrs === n, n + "h", () => set2({ droneHrs: n }))) : null
           ),
-          h("div", { style: { marginTop: "6px" } }, btn("Clock in", () => {
-            const r = droneOn(pickKind, hard, hrs);
-            if (!r.ok) {
-              if (pc.hint) pc.hint(r.why);
-            }
-            set2({});
-          }, true)),
+          h(
+            "div",
+            { style: { marginTop: "6px" } },
+            btn("Clock in", () => {
+              const r = droneOn(pickKind, hard, hrs);
+              if (!r.ok) {
+                if (pc.hint) pc.hint(r.why);
+              }
+              set2({});
+            }, true),
+            uniformLeft() ? btn("Take the drone uniform off", () => {
+              const r = droneOff();
+              if (!r.ok && pc.hint) pc.hint(r.why);
+              set2({});
+            }) : null
+          ),
           muted("Your clothes come off and the uniform goes on (kept on this computer, so they come back after). The farm girl gives you work on the farm; anywhere else you stand and talk like a drone.")
         )
       ),

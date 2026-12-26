@@ -303,6 +303,43 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   W.Player.MemberNumber = BOT; ok(Dr.droneOn('labour').ok === false, 'the farm girl\'s own account can\'t clock in');
   W.Player.MemberNumber = 500;
 
+  // ── 14b. the uniform always comes off (Dec 26: a pig's report, "the drone gear not disappear when i clock out") ──
+  reset(); prefs.droneOk = true;
+  const BK = 'fhc-drone-backup@500';
+  ok(Dr.droneOn('labour').ok && worn('Suit') && worn('ItemTorso') && worn('ItemHead'), 'clocked in: the uniform on, the farm\'s mask too');
+  const dressed = W.ServerAppearanceBundle(W.Player.Appearance);
+  // (the change-back copy saved with an older uniform still on it: a shift that never let go, then a fresh clock-in)
+  const bk = JSON.parse(W.localStorage.getItem(BK)); bk.bundle = dressed.filter((b) => b.Group !== 'ItemHead'); bk.added = []; W.localStorage.setItem(BK, JSON.stringify(bk));
+  ok(Dr.droneOff().ok && !worn('Suit') && !worn('Corset') && !worn('Gloves') && !worn('Shoes') && !worn('ItemTorso') && !worn('ItemArms') && !worn('ItemNeck') && !worn('ItemHead'),
+    'a change-back copy saved with the uniform on: clockin\' out still takes every piece off, the mask too (never put back as "their own")');
+  reset(); Dr.droneOn('labour'); W.localStorage.removeItem(BK); chats.length = 0;
+  ok(Dr.droneOff().ok && !worn('Suit') && !worn('ItemTorso') && !worn('ItemArms') && !worn('ItemHead') && !worn('Corset'), 'no change-back copy on this computer at all: the uniform comes off all the same, by its look');
+  ok(said(/your own clothes weren't saved on this computer/) && !said(/Your own clothes are back on/), '...and they\'re told their own clothes weren\'t saved, not that they\'re back');
+  // (a shift lost on another computer: the uniform still on, no shift here)
+  reset();
+  W.ServerAppearanceLoadFromBundle(W.Player, 'Female3DCG', dressed.filter((b) => b.Group !== 'ItemHead').concat([{ Group: 'Cloth', Name: 'Shirt', Color: '#FFFFFF' }]));
+  const left = Dr.uniformLeft();
+  ok(!Dr.droneNow() && left >= 8, 'off shift with the uniform still on: the Drone duty page sees it (' + left + ' pieces)');
+  ok(Dr.isUniformPiece({ Group: 'Shoes', Name: 'MistressBoots', Color: dressed.find((b) => b.Group === 'Shoes').Color }) && !Dr.isUniformPiece({ Group: 'Shoes', Name: 'MistressBoots', Color: 'Default' }) && !Dr.isUniformPiece({ Group: 'Shoes', Name: 'MistressBoots', Color: ['#000000', '#000000'] }),
+    '...known by its look: the same boots in plain colours or their own aren\'t the uniform\'s');
+  const box4 = W.document.createElement('div'); for (const c of [].concat(Dr.droneCards({ prefs, setPref: () => {}, s: { proprietor: false }, ui: {}, setUi: () => {}, send: () => {} }))) if (c) box4.appendChild(c);
+  const offBtn = [...box4.querySelectorAll('button')].find((b) => /Take the drone uniform off/.test(b.textContent));
+  chats.length = 0;
+  ok(!!offBtn, '...a "Take the drone uniform off" button on it');
+  if (offBtn) offBtn.click();
+  ok(!worn('Suit') && !worn('ItemTorso') && !worn('Shoes') && worn('Cloth') && worn('Cloth').Asset.Name === 'Shirt' && Dr.uniformLeft() === 0, '...which takes it off, and leaves their own things');
+  ok(said(/weren't on shift here, but you still had \d+ pieces of the drone uniform on/), '...and says so');
+  ok(Dr.droneOff().ok === false && /not on shift/.test(Dr.droneOff().why), '...nothin\' left: just not on shift');
+  // (locked: somebody else's lock stays; the program's own, off shift, is a hardcore shift's: a keyholder's, or the farm's)
+  const lockB = (b, by, keys) => Object.assign({}, b, { Property: { LockedBy: 'HighSecurityPadlock', LockMemberNumber: by, MemberNumberListKeys: keys, Effect: ['Lock'] } });
+  W.ServerAppearanceLoadFromBundle(W.Player, 'Female3DCG', dressed.filter((b) => b.Group !== 'ItemHead').map((b) => (b.Group === 'ItemArms' ? lockB(b, 700, '700') : b.Group === 'ItemNeck' ? lockB(b, 500, BOT + ',700') : b)));
+  ok(Dr.droneOff().ok && worn('ItemArms') && worn('ItemNeck') && !worn('Suit') && !worn('ItemTorso'), '/drone off with locked pieces: the rest comes off, the locked stay (somebody else\'s, and the program\'s own)');
+  Dr.onDroneMsg({ from: 999, type: 'drone', do: 'end', by: 'Stranger' });
+  ok(worn('ItemNeck'), '...a stranger can\'t clock them out');
+  Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'end', by: 'Keeper' });
+  ok(worn('ItemArms') && !worn('ItemNeck'), '...the farm clockin\' them out opens the program\'s own padlock, never somebody else\'s');
+  reset();
+
   // ── 15. the Companion's wiring (index.js) ──
   const idx = fs.readFileSync(path.join(__dirname, '../extension/src/index.js'), 'utf8');
   ok(/droneHides\(text\)/.test(idx) && /droneHides\(line\)/.test(idx) && /ServerAccountBeep[\s\S]{0,200}droneHides\(b\.Message\)/.test(idx), 'the Companion hides tagged farm lines about them: panel replies, notices, roomlines, the farm girl\'s beeps');

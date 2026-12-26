@@ -43,6 +43,7 @@ import { normTuning, tuningCode, codeOk, codeIn, descLine, okLink, PUBLIC_BASE, 
   VISOR_SOUNDS, VISOR_BELLS, MAX_SUGG, MAX_FILMS, isFilm, embedOf, embedSite } from "../../shared/visor.js";
 import { onHypno, tranceVoice, tranceState, onTranceEnd, oocOf, tranceBed, tranceBell } from "./trance.js";
 import { offRoom } from "./hidehyp.js";
+import { keepAbove, ROOM_Z } from "./lift.js";   // other add-ons' windows stay on top of it (Dec 25)
 import { h, card, title, muted, btn } from "./dom.js";
 import { cbCss, cbNow } from "./cbmode.js";
 import { DRONE_TYPES, DRONE_KINDS } from "../../shared/drone.js";
@@ -749,7 +750,7 @@ const every = (ms, f) => { V.ivs.push(setInterval(() => { try { if (V.el) f(); }
 function css() {
   const d = W.document; if (d.getElementById("fhc-visor-css")) return;
   const s = d.createElement("style"); s.id = "fhc-visor-css";
-  s.textContent = "#fhc-visor{position:fixed;z-index:9995;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%);pointer-events:auto}" +
+  s.textContent = "#fhc-visor{position:fixed;z-index:" + ROOM_Z + ";overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%);pointer-events:auto}" +
     "#fhc-visor>*{position:absolute;pointer-events:none}" +
     "#fhc-visor .pic{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 5s ease-in-out;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%);mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%)}" +
     "#fhc-visor .body,#fhc-visor .spin,#fhc-visor .spinO,#fhc-visor .kalei,#fhc-visor .eyes{left:0;top:0;width:100%;height:100%}" +
@@ -820,7 +821,7 @@ function css() {
     "#fhc-visor .nxt{left:82px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:13px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .nxt:hover{opacity:1}" +
     "#fhc-visor .snd{left:46px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:14px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}" +
     "#fhc-visor .snd:hover{opacity:1}#fhc-visor .snd.ask{opacity:1;border-color:#e8b86a;animation:fhcSndAsk 2s ease-in-out infinite}@keyframes fhcSndAsk{50%{box-shadow:0 0 10px rgba(232,184,106,.8)}}" +
-    "#fhc-visor-on{position:fixed;z-index:9995;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}" +
+    "#fhc-visor-on{position:fixed;z-index:" + (ROOM_Z + 1) + ";width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}" +
     "#fhc-visor-on:hover{opacity:.95}" +
     "#fhc-visor-wm{position:fixed;z-index:9994;pointer-events:none;opacity:.07;animation:fhcSpin 80s linear infinite}#fhc-visor-wm.calm{animation:none}" +
     "#TextAreaChatLog .fhc-vfade{opacity:.28;transition:opacity 3s}" +
@@ -865,7 +866,7 @@ function build() {
     const n0 = add("button", "nxt"); n0.type = "button"; n0.textContent = "⏭"; n0.title = "The next film (for everybody wearin' this visor here)"; n0.addEventListener("click", filmNext);
     filmBar(add);
     el.addEventListener("mousedown", (e) => e.stopPropagation()); el.addEventListener("click", (e) => { if (e.target === el) e.stopPropagation(); });
-    d.body.appendChild(el); V.el = el; place(); icon(); filmStart();
+    d.body.appendChild(el); V.el = el; keepAbove(el); place(); icon(); filmStart();
     return;
   }
   if (L.theater) V.slots = [];
@@ -897,7 +898,7 @@ function build() {
   }
   // (the room under it can't be clicked: no walkin' about the map you can't see)
   el.addEventListener("mousedown", (e) => e.stopPropagation()); el.addEventListener("click", (e) => { if (e.target === el) e.stopPropagation(); });
-  d.body.appendChild(el); V.el = el;
+  d.body.appendChild(el); V.el = el; keepAbove(el);
   // the spiral turnin' faint over the chat
   if (L.chat.includes("watermark")) { const wm = d.createElement("img"); wm.id = "fhc-visor-wm"; wm.alt = ""; wm.src = spiralMark(); wm.classList.toggle("calm", calm); d.body.appendChild(wm); V.wm = wm; }
   place(); icon();

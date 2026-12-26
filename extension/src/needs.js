@@ -20,6 +20,7 @@
 import { LS, onAccount } from "./acct.js";
 import { makeMsg } from "../../shared/protocol.js";
 import { offRoom } from "./hidehyp.js";
+import { keepAbove } from "./lift.js";
 
 const W = window;
 export const NEEDS = ["food", "water", "sleep", "love"];
@@ -220,7 +221,7 @@ function dozeOff() {
     el.innerHTML = "<div class='zz'>💤</div><div class='tx'>You've dozed off…</div><button type='button'>Wake up</button>";
     el.querySelector("button").addEventListener("click", (e) => { e.stopPropagation(); needsWake(true); });
     el.addEventListener("mousedown", (e) => e.stopPropagation());
-    d.body.appendChild(el); N.doze = el; place(el);
+    d.body.appendChild(el); N.doze = el; place(el); keepAbove(el);
   }
   N.dozeT = setTimeout(() => needsWake(false), DOZE_MS);
 }
@@ -368,7 +369,7 @@ export function onNeedsFarm(m) {
 function css() {
   const d = W.document; if (!d || d.getElementById("fhc-needs-css")) return;
   const s = d.createElement("style"); s.id = "fhc-needs-css";
-  s.textContent = "#fhc-needs{position:fixed;z-index:9993;font:11px system-ui,sans-serif;color:#f3e6cf;user-select:none}" +
+  s.textContent = "#fhc-needs{position:fixed;z-index:64;font:11px system-ui,sans-serif;color:#f3e6cf;user-select:none}" +
     "#fhc-needs .bars{display:inline-flex;flex-direction:column;gap:3px;padding:5px 6px;border-radius:8px;background:rgba(28,20,12,.55);border:1px solid rgba(201,163,91,.35);cursor:pointer;opacity:.8}" +
     "#fhc-needs .bars:hover{opacity:1}#fhc-needs .row{display:flex;align-items:center;gap:4px}#fhc-needs .row i{font-style:normal;width:14px;text-align:center}" +
     "#fhc-needs .row b{display:block;width:64px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#fhc-needs .row b s{display:block;height:100%;text-decoration:none}" +
@@ -376,8 +377,8 @@ function css() {
     "#fhc-needs .more h4{margin:6px 0 3px;font:600 11px system-ui,sans-serif;color:#c9a35b}#fhc-needs .more .ln{display:flex;justify-content:space-between;gap:6px;margin:2px 0}" +
     "#fhc-needs .more button{background:#3a2a16;border:1px solid #6b5330;border-radius:5px;color:#f3e6cf;font:11px system-ui,sans-serif;padding:2px 6px;margin:2px 3px 2px 0;cursor:pointer}" +
     "#fhc-needs .more button:disabled{opacity:.45;cursor:default}#fhc-needs .more .who{margin:4px 0;padding-top:4px;border-top:1px solid rgba(201,163,91,.2)}#fhc-needs .more .hint{color:#bfae8f;font-size:10px}" +
-    "#fhc-needs-dark{position:fixed;z-index:9992;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 25%,#000 95%);transition:opacity 8s}" +
-    "#fhc-needs-doze{position:fixed;z-index:9996;background:rgba(4,3,8,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#d8cbe6;font:italic 18px Georgia,serif}" +
+    "#fhc-needs-dark{position:fixed;z-index:58;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 25%,#000 95%);transition:opacity 8s}" +
+    "#fhc-needs-doze{position:fixed;z-index:60;background:rgba(4,3,8,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#d8cbe6;font:italic 18px Georgia,serif}" +
     "#fhc-needs-doze .zz{font-size:40px;animation:fhcZz 3s ease-in-out infinite}#fhc-needs-doze button{font:14px system-ui,sans-serif;padding:6px 16px;border-radius:8px;border:1px solid #7a6a92;background:#2a2238;color:#eee;cursor:pointer}" +
     "@keyframes fhcZz{50%{transform:translateY(-8px);opacity:.6}}";
   d.head.appendChild(s);

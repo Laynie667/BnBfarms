@@ -26,6 +26,7 @@
      screen but the room's, and a peek (👁, 20 seconds, not in hardcore). Settings › 🤖 Drone duty switches it off
      (in hardcore, not till the shift's over). The safeword ends the shift, and this with it.
 */
+import { keepAbove } from "./lift.js";
 import { DRONE_TYPES, unitName } from "../../shared/drone.js";
 import { protocolsFor, unitCalled } from "../../shared/dronepath.js";
 
@@ -122,7 +123,7 @@ export const sceneNow = () => ({ on: !!S.el, shown: S.shown, kind: S.kind, stand
 function css() {
   const d = W.document; if (d.getElementById("fhc-drone-scene-css")) return;
   const s = d.createElement("style"); s.id = "fhc-drone-scene-css";
-  s.textContent = "#fhc-drone-scene{position:fixed;z-index:9985;overflow:hidden;background:#000;pointer-events:auto}" +
+  s.textContent = "#fhc-drone-scene{position:fixed;z-index:59;overflow:hidden;background:#000;pointer-events:auto}" +
     "#fhc-drone-scene>*{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}" +
     "#fhc-drone-scene .body{filter:drop-shadow(0 0 14px var(--trim,#fff));animation:fhcDroneBreathe 9s ease-in-out infinite;transform-origin:50% 90%}" +
     "#fhc-drone-scene .scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0,rgba(0,0,0,.18) 1px,transparent 1px,transparent 3px)}" +
@@ -145,7 +146,7 @@ function build() {
   pk.addEventListener("click", (e) => { e.stopPropagation(); S.peekUntil = Date.now() + PEEK_MS; sceneSync(); });
   // (the room under it can't be clicked: no walkin' about the map it can't see. The bar up top, with Clock out, is over it)
   el.addEventListener("mousedown", (e) => e.stopPropagation()); el.addEventListener("click", (e) => { if (e.target === el) e.stopPropagation(); });
-  d.body.appendChild(el); S.el = el; S.clock = 0; S.lastT = 0;
+  d.body.appendChild(el); S.el = el; S.clock = 0; S.lastT = 0; keepAbove(el);   // (other add-ons' windows stay on top of it: lift.js)
   const x = st(); S.kind = x ? x.type : "labour"; colours();
   place(); frame();
 }

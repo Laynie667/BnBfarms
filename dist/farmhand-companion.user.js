@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.127.0
+// @version      0.127.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -5879,8 +5879,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     g.arc(x, y, s * 0.18, 0, Math.PI * 2);
     g.fill();
   }
-  function shield(g, cx, cy, W42, H2) {
-    const t = cy - H2 / 2, L = cx - W42 / 2, R2 = cx + W42 / 2;
+  function shield(g, cx, cy, W43, H2) {
+    const t = cy - H2 / 2, L = cx - W43 / 2, R2 = cx + W43 / 2;
     g.beginPath();
     g.moveTo(L + 14, t);
     g.lineTo(R2 - 14, t);
@@ -6742,9 +6742,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       auto: "loads",
       sample: { n: 23 },
       draw: (g, w, h2, V2) => {
-        const x0 = 94, y0 = 12, W42 = 192, H2 = 226;
+        const x0 = 94, y0 = 12, W43 = 192, H2 = 226;
         g.lineWidth = 3;
-        g.strokeRect(x0, y0, W42, H2);
+        g.strokeRect(x0, y0, W43, H2);
         const L = (t, size2, bold, yy, right) => {
           g.font = (bold ? "900 " : "") + size2 + "px Arial";
           g.textAlign = "left";
@@ -6752,20 +6752,20 @@ One of mods you are using is using an old version of SDK. It will work for now b
           g.fillText(t, x0 + 8, yy);
           if (right != null) {
             g.textAlign = "right";
-            g.fillText(right, x0 + W42 - 8, yy);
+            g.fillText(right, x0 + W43 - 8, yy);
           }
         };
         L("Breeding Facts", 21, true, y0 + 21);
-        g.fillRect(x0 + 6, y0 + 37, W42 - 12, 1.5);
+        g.fillRect(x0 + 6, y0 + 37, W43 - 12, 1.5);
         L("Serving size", 12, false, y0 + 49, "1 load");
         L("Servings per day", 12, false, y0 + 64, "as many as fit");
-        g.fillRect(x0 + 6, y0 + 75, W42 - 12, 8);
+        g.fillRect(x0 + 6, y0 + 75, W43 - 12, 8);
         L("Amount per serving", 11, true, y0 + 93);
         L("Loads taken", 21, true, y0 + 113, String(V2.n));
-        g.fillRect(x0 + 6, y0 + 126, W42 - 12, 4);
+        g.fillRect(x0 + 6, y0 + 126, W43 - 12, 4);
         [["Cum", "100%"], ["Seed that took", "100%"], ["Holes open", "3"], ["Dignity", "0%"]].forEach(([a, b], i) => {
           L(a, 12, i < 2, y0 + 142 + i * 17, b);
-          g.fillRect(x0 + 6, y0 + 151 + i * 17, W42 - 12, 1);
+          g.fillRect(x0 + 6, y0 + 151 + i * 17, W43 - 12, 1);
         });
         L("* bred fresh at B&B Farm", 10, false, y0 + 214);
       }
@@ -7377,8 +7377,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return out;
   }
-  function drawCard(W42, d, V2) {
-    doc = W42.document;
+  function drawCard(W43, d, V2) {
+    doc = W43.document;
     const c = mk(), g = c.getContext("2d");
     g.fillStyle = INK2;
     g.strokeStyle = INK2;
@@ -7406,7 +7406,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var cache = /* @__PURE__ */ new Map();
   var CACHE_MAX = 80;
-  function picture(W42, d, m, layer, V2) {
+  function picture(W43, d, m, layer, V2) {
     const key3 = d.name + "|" + JSON.stringify(V2);
     let set2 = cache.get(key3);
     if (set2) {
@@ -7415,30 +7415,30 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return set2[layer] || null;
     }
     if (d.logo && !IMG.letters) return null;
-    const base2 = drawCard(W42, d, V2), parts2 = layersOf(base2, m);
+    const base2 = drawCard(W43, d, V2), parts2 = layersOf(base2, m);
     set2 = {};
     for (const [n, c] of Object.entries(parts2)) set2[n] = shrink(c, m.box, m.s).toDataURL("image/png");
     cache.set(key3, set2);
     while (cache.size > CACHE_MAX) {
       const old = cache.keys().next().value, os = cache.get(old);
       cache.delete(old);
-      for (const u of Object.values(os)) forget(W42, u);
+      for (const u of Object.values(os)) forget(W43, u);
     }
     return set2[layer] || null;
   }
-  function forget(W42, url) {
+  function forget(W43, url) {
     try {
-      const m = W42.GLDrawImageCache;
+      const m = W43.GLDrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const m = W42.DrawImageCache;
+      const m = W43.DrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const gl = W42.GLDrawCanvas && W42.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
+      const gl = W43.GLDrawCanvas && W43.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
       if (t) {
         if (t.texture) gl.deleteTexture(t.texture);
         tc.delete(url);
@@ -7542,19 +7542,19 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function draw() {
     if (box) box.replaceChildren(...view().flat().filter(Boolean));
   }
-  function openInkPanel(W42, a) {
-    Wd = W42;
+  function openInkPanel(W43, a) {
+    Wd = W43;
     api = a;
     close();
-    if (!W42.document.getElementById("fi-style")) {
-      const s = W42.document.createElement("style");
+    if (!W43.document.getElementById("fi-style")) {
+      const s = W43.document.createElement("style");
       s.id = "fi-style";
       s.textContent = CSS;
-      W42.document.head.appendChild(s);
+      W43.document.head.appendChild(s);
     }
-    box = W42.document.createElement("div");
+    box = W43.document.createElement("div");
     box.id = "fi-panel";
-    W42.document.body.appendChild(box);
+    W43.document.body.appendChild(box);
     draw();
     return true;
   }
@@ -7667,9 +7667,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       Asset: ink_designs_default.groups[picKind(slot)].map((a) => Object.assign(assetDef(a), { Left: Math.round(cx - a.w / 2), Top: Math.round(cy - a.h / 2) }))
     };
   }
-  function describe(W42) {
+  function describe(W43) {
     for (const slot of ALL_SLOTS) {
-      const G = W42.AssetGroupMap && W42.AssetGroupMap.get(slot);
+      const G = W43.AssetGroupMap && W43.AssetGroupMap.get(slot);
       if (!G) continue;
       G.Description = SLOT_NAMES[slot];
       for (const A of G.Asset || []) {
@@ -7678,32 +7678,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }
   }
-  var gameReady = (W42) => typeof W42.AssetGroupAdd === "function" && typeof W42.AssetAdd === "function" && W42.AssetGroupMap && W42.AssetGroupMap.size > 30;
-  function addSlots(W42) {
+  var gameReady = (W43) => typeof W43.AssetGroupAdd === "function" && typeof W43.AssetAdd === "function" && W43.AssetGroupMap && W43.AssetGroupMap.size > 30;
+  function addSlots(W43) {
     let added = false;
     for (const slot of ALL_SLOTS) {
-      if (W42.AssetGroupMap.has(slot)) continue;
-      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W42.AssetGroupAdd("Female3DCG", def);
-      for (const a of def.Asset) W42.AssetAdd(G, a, W42.AssetFemale3DCGExtended || {}, def);
+      if (W43.AssetGroupMap.has(slot)) continue;
+      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W43.AssetGroupAdd("Female3DCG", def);
+      for (const a of def.Asset) W43.AssetAdd(G, a, W43.AssetFemale3DCGExtended || {}, def);
       added = true;
     }
-    describe(W42);
+    describe(W43);
     return added;
   }
   var itemIn = (C3, slot) => C3 && Array.isArray(C3.Appearance) ? C3.Appearance.find((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot) : null;
   var whoOf = (C3) => ({ num: C3 && C3.MemberNumber, owner: C3 && C3.Ownership && typeof C3.Ownership.Name === "string" ? C3.Ownership.Name : "" });
-  function liveSrc(W42, C3, slot, name, layer) {
+  function liveSrc(W43, C3, slot, name, layer) {
     const d = LIVE_BY[name], m = MANIFEST[name], it = itemIn(C3, slot);
     if (!d || !m || !it || it.Asset.Name !== name) return null;
     try {
-      return picture(W42, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C3)));
+      return picture(W43, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C3)));
     } catch (e) {
       console.warn("[Farm ink] couldn't draw " + name, e);
       return null;
     }
   }
-  function wornLive(W42) {
-    const P10 = W42.Player, out = [];
+  function wornLive(W43) {
+    const P10 = W43.Player, out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
       const it = itemIn(P10, slot);
       if (it && isLive(it.Asset.Name)) out.push({ slot, name: it.Asset.Name, item: it });
@@ -7711,8 +7711,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return out;
   }
   var lastWrite = {};
-  function write(W42, slot, values, now2) {
-    const it = itemIn(W42.Player, slot);
+  function write(W43, slot, values, now2) {
+    const it = itemIn(W43.Player, slot);
     if (!it || !kindOf(slot)) return false;
     const cur = it.Property && it.Property.FarmInk || {}, merged = Object.assign({}, cur, values);
     for (const k of Object.keys(merged)) if (merged[k] == null) delete merged[k];
@@ -7722,17 +7722,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const since2 = Date.now() - (lastWrite[slot] || 0);
     if (!now2 && since2 < 6e4) {
       clearTimeout(retry[slot]);
-      retry[slot] = setTimeout(() => refreshAuto(W42), 60500 - since2);
+      retry[slot] = setTimeout(() => refreshAuto(W43), 60500 - since2);
       return false;
     }
     lastWrite[slot] = Date.now();
     it.Property = Object.assign({}, it.Property, { FarmInk: next });
     try {
-      if (typeof W42.CharacterRefresh === "function") W42.CharacterRefresh(W42.Player);
+      if (typeof W43.CharacterRefresh === "function") W43.CharacterRefresh(W43.Player);
     } catch (e) {
     }
     try {
-      if (typeof W42.ChatRoomCharacterItemUpdate === "function") W42.ChatRoomCharacterItemUpdate(W42.Player, slot);
+      if (typeof W43.ChatRoomCharacterItemUpdate === "function") W43.ChatRoomCharacterItemUpdate(W43.Player, slot);
     } catch (e) {
     }
     return true;
@@ -7741,17 +7741,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var counts = {};
   var mine = {};
   var DAY = 864e5;
-  var cumKey = (W42) => "farmink-lastcum-" + (W42.Player && W42.Player.MemberNumber);
-  function daysDenied(W42) {
+  var cumKey = (W43) => "farmink-lastcum-" + (W43.Player && W43.Player.MemberNumber);
+  function daysDenied(W43) {
     let t = 0;
     try {
-      t = Number(W42.localStorage.getItem(cumKey(W42))) || 0;
+      t = Number(W43.localStorage.getItem(cumKey(W43))) || 0;
     } catch (e) {
     }
     return t ? Math.max(0, Math.floor((Date.now() - t) / DAY)) : 0;
   }
-  function autoOf(W42, auto) {
-    if (auto === "denied") return { n: daysDenied(W42) };
+  function autoOf(W43, auto) {
+    if (auto === "denied") return { n: daysDenied(W43) };
     const c = counts[auto];
     if (auto === "studs") return c && Array.isArray(c.list) ? { list: c.list, more: c.more || null } : null;
     if (auto === "scores") return Array.isArray(c) ? { rows: c } : null;
@@ -7764,12 +7764,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     return typeof c === "number" ? { n: c } : null;
   }
-  function refreshAuto(W42) {
-    for (const { slot, name, item } of wornLive(W42)) {
+  function refreshAuto(W43) {
+    for (const { slot, name, item } of wornLive(W43)) {
       const d = LIVE_BY[name], own = item.Property && item.Property.FarmInk;
       if (!d.auto || own && own.manual) continue;
-      const v = autoOf(W42, d.auto);
-      if (v) write(W42, slot, v);
+      const v = autoOf(W43, d.auto);
+      if (v) write(W43, slot, v);
     }
   }
   var HEALED = { BrandEdge: [150, 96, 88], Brand: [226, 184, 172], BrandShine: [246, 226, 218] };
@@ -7804,7 +7804,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.farm === "string" ? f.farm : null;
   };
-  var doneKey = (W42) => "farmink-done-" + (W42.Player && W42.Player.MemberNumber);
+  var doneKey = (W43) => "farmink-done-" + (W43.Player && W43.Player.MemberNumber);
   var KEEP_AGAIN = 20 * 36e5;
   function cleanEntry(e) {
     if (!e || typeof e !== "object" || typeof e.id !== "string" || !/^[\w:.-]{1,48}$/.test(e.id)) return null;
@@ -7817,21 +7817,21 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const color = Array.isArray(e.color) ? e.color.filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8) : null;
     return { id: e.id, slot, design: e.design, at: n(e.at, 4e12), heal: n(e.heal, 60 * DAY), fade: n(e.fade, 60 * DAY) || FADE_OF[e.design] || 0, keep: !!e.keep, color: color && color.length ? color : null, values: e.values && typeof e.values === "object" ? e.values : null };
   }
-  function farmInkSync(W42, list2, on4, now2, opts) {
+  function farmInkSync(W43, list2, on4, now2, opts) {
     const hard = !!(opts && opts.hard);
-    const P10 = W42.Player;
-    if (!P10 || !Array.isArray(P10.Appearance) || !Array.isArray(list2) || typeof W42.InventoryWear !== "function") return null;
+    const P10 = W43.Player;
+    if (!P10 || !Array.isArray(P10.Appearance) || !Array.isArray(list2) || typeof W43.InventoryWear !== "function") return null;
     now2 = now2 || Date.now();
     const want = on4 ? list2.map(cleanEntry).filter(Boolean) : [], ids = new Set(want.map((e) => e.id)), out = { put: [], off: [], full: [], taken: [], marked: [] }, changed3 = [];
     let done = {};
     try {
-      done = JSON.parse(W42.localStorage.getItem(doneKey(W42))) || {};
+      done = JSON.parse(W43.localStorage.getItem(doneKey(W43))) || {};
     } catch (e) {
       done = {};
     }
     const remove = (slot) => {
       try {
-        if (typeof W42.InventoryRemove === "function") W42.InventoryRemove(P10, slot, false);
+        if (typeof W43.InventoryRemove === "function") W43.InventoryRemove(P10, slot, false);
         else P10.Appearance = P10.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
       } catch (e) {
         return false;
@@ -7878,7 +7878,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (itemIn(P10, slot)) remove(slot);
       const kind = picKind(slot), color = e.color || LAYERS_OF[kind + ":" + e.design] || "Default";
       try {
-        W42.InventoryWear(P10, e.design, slot, color, 0, P10.MemberNumber, null, false);
+        W43.InventoryWear(P10, e.design, slot, color, 0, P10.MemberNumber, null, false);
       } catch (err) {
         continue;
       }
@@ -7893,29 +7893,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     for (const k of Object.keys(done)) if (!ids.has(k) && now2 - done[k] > 60 * DAY) delete done[k];
     try {
-      W42.localStorage.setItem(doneKey(W42), JSON.stringify(done));
+      W43.localStorage.setItem(doneKey(W43), JSON.stringify(done));
     } catch (e) {
     }
     if (changed3.length) {
       try {
-        if (typeof W42.CharacterRefresh === "function") W42.CharacterRefresh(P10);
+        if (typeof W43.CharacterRefresh === "function") W43.CharacterRefresh(P10);
       } catch (e) {
       }
       try {
-        if (typeof W42.ChatRoomCharacterUpdate === "function") W42.ChatRoomCharacterUpdate(P10);
+        if (typeof W43.ChatRoomCharacterUpdate === "function") W43.ChatRoomCharacterUpdate(P10);
       } catch (e) {
       }
     }
     return out;
   }
-  var farmBrandWorn = (W42) => {
-    const id = farmOf(itemIn(W42.Player, BRAND_SLOT));
+  var farmBrandWorn = (W43) => {
+    const id = farmOf(itemIn(W43.Player, BRAND_SLOT));
     return !!(id && /^brand:/.test(id));
   };
   var DOSED_ONLY = /* @__PURE__ */ new Set(["GlowSlutGlowInk"]);
-  var dosed = (W42, C3) => {
+  var dosed = (W43, C3) => {
     try {
-      const D2 = W42.FarmhandDispensary;
+      const D2 = W43.FarmhandDispensary;
       return !!(D2 && typeof D2.dosedOf === "function" && C3 && D2.dosedOf(C3.MemberNumber));
     } catch (e) {
       return false;
@@ -7933,29 +7933,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.trophy === "string" ? f.trophy : null;
   };
-  function trophyWorn(W42) {
+  function trophyWorn(W43) {
     const o = {};
     for (const s of INK_SLOTS) {
-      const id = trophyOf(itemIn(W42.Player, s));
+      const id = trophyOf(itemIn(W43.Player, s));
       if (id) o[id] = s;
     }
     return o;
   }
-  var roomSees = (W42, P10) => {
+  var roomSees = (W43, P10) => {
     try {
-      if (typeof W42.CharacterRefresh === "function") W42.CharacterRefresh(P10);
+      if (typeof W43.CharacterRefresh === "function") W43.CharacterRefresh(P10);
     } catch (e) {
     }
     try {
-      if (typeof W42.ChatRoomCharacterUpdate === "function") W42.ChatRoomCharacterUpdate(P10);
+      if (typeof W43.ChatRoomCharacterUpdate === "function") W43.ChatRoomCharacterUpdate(P10);
     } catch (e) {
     }
   };
-  function trophyWear(W42, t, slot) {
-    const P10 = W42.Player;
-    if (!P10 || !Array.isArray(P10.Appearance) || typeof W42.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
+  function trophyWear(W43, t, slot) {
+    const P10 = W43.Player;
+    if (!P10 || !Array.isArray(P10.Appearance) || typeof W43.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
     if (!t || typeof t.id !== "string" || !/^[a-z0-9-]{1,24}$/.test(t.id) || !LIVE_BY[t.design] || !DESIGNS.ink.has(t.design)) return { ok: false, why: "that isn't a trophy the farm gives" };
-    const worn2 = trophyWorn(W42);
+    const worn2 = trophyWorn(W43);
     if (worn2[t.id]) return { ok: true, slot: worn2[t.id], already: true };
     if (slot != null && !INK_SLOTS.includes(slot)) return { ok: false, why: "there's no slot by that name" };
     slot = slot || INK_SLOTS.find((s) => !itemIn(P10, s));
@@ -7965,100 +7965,100 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }) };
     if (itemIn(P10, slot)) {
       try {
-        W42.InventoryRemove(P10, slot, false);
+        W43.InventoryRemove(P10, slot, false);
       } catch (e) {
         return { ok: false, why: "what's in " + SLOT_NAMES[slot] + " wouldn't come off" };
       }
     }
     try {
-      W42.InventoryWear(P10, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P10.MemberNumber, null, false);
+      W43.InventoryWear(P10, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P10.MemberNumber, null, false);
     } catch (e) {
       return { ok: false, why: "the game wouldn't take it" };
     }
     const it = itemIn(P10, slot);
     if (!it || it.Asset.Name !== t.design) return { ok: false, why: "the game wouldn't take it" };
-    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W42, d.auto) : null;
+    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W43, d.auto) : null;
     it.Property = Object.assign({}, it.Property, { FarmInk: cleanValues(Object.assign({}, v || {}, { trophy: t.id })) });
-    roomSees(W42, P10);
+    roomSees(W43, P10);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
-  function trophyOff(W42, id) {
-    const P10 = W42.Player, slot = P10 && trophyWorn(W42)[id];
+  function trophyOff(W43, id) {
+    const P10 = W43.Player, slot = P10 && trophyWorn(W43)[id];
     if (!slot) return { ok: true, already: true };
     try {
-      if (typeof W42.InventoryRemove === "function") W42.InventoryRemove(P10, slot, false);
+      if (typeof W43.InventoryRemove === "function") W43.InventoryRemove(P10, slot, false);
       else P10.Appearance = P10.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
     } catch (e) {
       return { ok: false, why: "it wouldn't come off" };
     }
-    roomSees(W42, P10);
+    roomSees(W43, P10);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
   var SLOT_OF = { 1: "FarmInk1", 2: "FarmInk2", 3: "FarmInk3", 4: "FarmInk4", brand: BRAND_SLOT };
-  var say = (W42, t) => {
+  var say = (W43, t) => {
     try {
-      if (typeof W42.ChatRoomSendLocal === "function") {
-        const d = W42.document.createElement("div");
+      if (typeof W43.ChatRoomSendLocal === "function") {
+        const d = W43.document.createElement("div");
         d.style.cssText = "color:#c79bd8;white-space:pre-wrap";
         d.textContent = "\u{1F58B}\uFE0F " + t;
-        W42.ChatRoomSendLocal(d.outerHTML);
+        W43.ChatRoomSendLocal(d.outerHTML);
       }
     } catch (e) {
     }
   };
-  function wornAll(W42) {
+  function wornAll(W43) {
     const out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
-      const it = itemIn(W42.Player, slot);
+      const it = itemIn(W43.Player, slot);
       if (!it) continue;
       const d = LIVE_BY[it.Asset.Name];
       out.push({ slot, name: it.Asset.Name, title: TITLES[kindOf(slot) + ":" + it.Asset.Name] || it.Asset.Name, live: !!d, fields: d ? d.fields : [], auto: d ? d.auto || null : null, values: it.Property && it.Property.FarmInk || {} });
     }
     return out;
   }
-  var panelApi = (W42) => ({ worn: () => wornAll(W42), write: (slot, v) => write(W42, slot, v, true), command: (a) => inkCommand(W42, a) });
-  function inkCommand(W42, args) {
+  var panelApi = (W43) => ({ worn: () => wornAll(W43), write: (slot, v) => write(W43, slot, v, true), command: (a) => inkCommand(W43, a) });
+  function inkCommand(W43, args) {
     const a = String(args || "").trim(), m = /^(1|2|3|4|brand)\b\s*(.*)$/i.exec(a);
-    const worn2 = wornLive(W42);
-    if (!a && W42.document && W42.document.body) {
-      openInkPanel(W42, panelApi(W42));
+    const worn2 = wornLive(W43);
+    if (!a && W43.document && W43.document.body) {
+      openInkPanel(W43, panelApi(W43));
       return;
     }
-    if (/^why$/i.test(a)) return say(W42, whyText());
+    if (/^why$/i.test(a)) return say(W43, whyText());
     const sm = m && /^(size|wide|width|tall|height)\s+(\d{1,3})%?$/i.exec(m[2].trim());
     if (sm) {
       const slot2 = SLOT_OF[m[1].toLowerCase()], k = /^s/i.test(sm[1]) ? "sz" : /^w/i.test(sm[1]) ? "sw" : "sh", lim = k === "sz" ? [25, 400] : [50, 200];
       const v2 = Math.max(lim[0], Math.min(lim[1], Number(sm[2]))) / 100;
-      if (!itemIn(W42.Player, slot2)) return say(W42, "Nothin' in " + SLOT_NAMES[slot2] + ".");
-      write(W42, slot2, { [k]: v2 === 1 ? null : v2 }, true);
-      return say(W42, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
+      if (!itemIn(W43.Player, slot2)) return say(W43, "Nothin' in " + SLOT_NAMES[slot2] + ".");
+      write(W43, slot2, { [k]: v2 === 1 ? null : v2 }, true);
+      return say(W43, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
     }
     if (!m) {
-      if (!worn2.length) return say(W42, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
-      return say(W42, "Your live ink:\n" + worn2.map(({ slot: slot2, name, item }) => {
+      if (!worn2.length) return say(W43, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
+      return say(W43, "Your live ink:\n" + worn2.map(({ slot: slot2, name, item }) => {
         const d2 = LIVE_BY[name], own = item.Property && item.Property.FarmInk || {}, k = Object.keys(SLOT_OF).find((x) => SLOT_OF[x] === slot2);
         return "\u2022 " + k + ": " + d2.title + (own.t ? ' \xB7 "' + own.t + '"' : "") + (own.n != null ? " \xB7 " + own.n : "") + (own.list ? " \xB7 " + own.list.join(", ") : "") + (d2.auto ? own.manual ? " (your number, not the farm's)" : " (follows the farm)" : "");
       }).join("\n") + "\n/ink opens the ink panel \xB7 /ink <slot> <words> writes on it \xB7 /ink <slot> <number> sets a count \xB7 /ink <slot> a, b, c for a list \xB7 /ink <slot> auto follows the farm again \xB7 /ink <slot> clear \xB7 /ink <slot> size 150 (wide, tall)");
     }
-    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W42.Player, slot);
-    if (!it) return say(W42, "Nothin' in " + SLOT_NAMES[slot] + ".");
-    if (!isLive(it.Asset.Name)) return say(W42, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
+    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W43.Player, slot);
+    if (!it) return say(W43, "Nothin' in " + SLOT_NAMES[slot] + ".");
+    if (!isLive(it.Asset.Name)) return say(W43, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
     const d = LIVE_BY[it.Asset.Name];
     let v;
-    if (!rest) return inkCommand(W42, "");
+    if (!rest) return inkCommand(W43, "");
     if (/^clear$/i.test(rest)) v = { t: null, n: null, num: null, list: null, more: null, rows: null, d: null, due: null, manual: null };
     else if (/^auto$/i.test(rest)) {
       v = { manual: null, n: null, list: null, more: null, rows: null };
     } else if (/^\d{1,9}$/.test(rest) && (d.fields.includes("n") || d.fields.includes("num"))) v = d.fields.includes("num") ? { num: Number(rest) } : { n: Number(rest), manual: true };
     else if (rest.includes(",") && d.fields.includes("list")) v = { list: rest.split(",").map((x) => x.trim()).filter(Boolean), manual: true };
     else if (d.fields.includes("t")) v = { t: rest };
-    else return say(W42, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
-    write(W42, slot, v, true);
-    if (/^auto$/i.test(rest)) refreshAuto(W42);
-    say(W42, "Written on " + d.title + ".");
+    else return say(W43, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
+    write(W43, slot, v, true);
+    if (/^auto$/i.test(rest)) refreshAuto(W43);
+    say(W43, "Written on " + d.title + ".");
   }
-  function farmInkEntry(W42) {
-    const PD = W42.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W42.PropertyDataEntry;
+  function farmInkEntry(W43) {
+    const PD = W43.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W43.PropertyDataEntry;
     if (!PD || typeof PDE !== "function" || PD.FarmInk) return false;
     const same = (a, b) => {
       try {
@@ -8081,9 +8081,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return true;
   }
-  function registerInk(W42, mod3) {
-    if (W42.__farmInk) return W42.__farmInk;
-    const st4 = W42.__farmInk = {
+  function registerInk(W43, mod3) {
+    if (W43.__farmInk) return W43.__farmInk;
+    const st4 = W43.__farmInk = {
       ready: false,
       slots: [...INK_SLOTS, BRAND_SLOT],
       designs: ink_designs_default.groups.FarmInk.length + ink_designs_default.groups.FarmBrand.length,
@@ -8093,7 +8093,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           counts = c;
           try {
-            refreshAuto(W42);
+            refreshAuto(W43);
           } catch (e) {
           }
         }
@@ -8103,26 +8103,26 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           mine = c;
           try {
-            refreshAuto(W42);
+            refreshAuto(W43);
           } catch (e) {
           }
         }
       },
-      write: (slot, v) => write(W42, slot, v, true),
-      command: (a) => inkCommand(W42, a),
+      write: (slot, v) => write(W43, slot, v, true),
+      command: (a) => inkCommand(W43, a),
       // the farm's own ink (the Companion hands over the farm girl's list and the "Farm can ink me" switch)
-      farm: (list2, on4, opts) => farmInkSync(W42, list2, on4, void 0, opts),
-      farmBrandWorn: () => farmBrandWorn(W42),
+      farm: (list2, on4, opts) => farmInkSync(W43, list2, on4, void 0, opts),
+      farmBrandWorn: () => farmBrandWorn(W43),
       // trophies (the Companion's 🏆 Trophies row)
-      trophyWear: (t2, slot) => trophyWear(W42, t2, slot),
-      trophyOff: (id) => trophyOff(W42, id),
-      trophyWorn: () => trophyWorn(W42),
-      worn: () => wornLive(W42).map(({ slot, name }) => ({ slot, name }))
+      trophyWear: (t2, slot) => trophyWear(W43, t2, slot),
+      trophyOff: (id) => trophyOff(W43, id),
+      trophyWorn: () => trophyWorn(W43),
+      worn: () => wornLive(W43).map(({ slot, name }) => ({ slot, name }))
     };
     const hooks = () => {
       const hook5 = (name, pri, fn) => {
         try {
-          if (typeof W42[name] === "function") mod3.hookFunction(name, pri, fn);
+          if (typeof W43[name] === "function") mod3.hookFunction(name, pri, fn);
           else console.warn("[Farm ink] the game has no " + name);
         } catch (e) {
           console.warn("[Farm ink] couldn't hook " + name, e);
@@ -8143,7 +8143,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook5("AssetBuildDescription", 0, (args, next) => {
         const r = next(args);
         try {
-          describe(W42);
+          describe(W43);
         } catch (e) {
         }
         return r;
@@ -8161,14 +8161,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
         const seen4 = /* @__PURE__ */ new Set(), notReady = [];
         const ready2 = (u) => {
           try {
-            const c = W42.GLDrawImageCache;
+            const c = W43.GLDrawImageCache;
             if (c && typeof c.has === "function" && c.has(u) && !c.get(u).isLoaded()) return false;
           } catch (e) {
           }
           return true;
         };
         const statue = (plain3, self, u, x, y, o) => {
-          const T3 = W42.__farmInkTint;
+          const T3 = W43.__farmInkTint;
           if (typeof T3 !== "function") return false;
           let t2;
           try {
@@ -8208,7 +8208,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const lm = src.indexOf("/live/") > 0 ? LIVE_SRC.exec(src) : null;
             if (lm) {
-              const u = liveSrc(W42, C3, lm[1], lm[2], lm[3]);
+              const u = liveSrc(W43, C3, lm[1], lm[2], lm[3]);
               seen4.add(lm[2]);
               if (!u) {
                 notReady.push(lm[2] + " (not drawn yet)");
@@ -8223,7 +8223,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const sm = OURS.test(src) ? STILL_SRC.exec(src) : null;
             if (sm) {
-              if (DOSED_ONLY.has(sm[2]) && !dosed(W42, C3)) return void 0;
+              if (DOSED_ONLY.has(sm[2]) && !dosed(W43, C3)) return void 0;
               const it = stillItem(C3, sm[1], sm[2]);
               o = aged(sized(o, it), it, sm[3]);
               if (o.Alpha === 0) return void 0;
@@ -8237,7 +8237,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         };
         const out = next([args[0], Object.assign({}, cb, { drawImage: wrap(cb.drawImage, cb.drawImage), drawImageBlink: wrap(cb.drawImageBlink, cb.drawImageBlink), drawImageColorize: wrap(cb.drawImageColorize, cb.drawImage), drawImageColorizeBlink: wrap(cb.drawImageColorizeBlink, cb.drawImageBlink) }), ...args.slice(2)]);
         try {
-          note2(W42, C3, seen4, notReady);
+          note2(W43, C3, seen4, notReady);
         } catch (e) {
         }
         return out;
@@ -8253,7 +8253,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               back++;
             }
           }
-          if (back && typeof W42.CharacterLoadCanvas === "function") W42.CharacterLoadCanvas(C3);
+          if (back && typeof W43.CharacterLoadCanvas === "function") W43.CharacterLoadCanvas(C3);
         } catch (e) {
         }
         return r;
@@ -8270,8 +8270,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
             back++;
           }
           if (back) {
-            if (typeof W42.CharacterRefresh === "function") W42.CharacterRefresh(C3, false);
-            if (args[2] && typeof W42.ChatRoomCharacterUpdate === "function") W42.ChatRoomCharacterUpdate(C3);
+            if (typeof W43.CharacterRefresh === "function") W43.CharacterRefresh(C3, false);
+            if (args[2] && typeof W43.ChatRoomCharacterUpdate === "function") W43.ChatRoomCharacterUpdate(C3);
           }
         } catch (e) {
         }
@@ -8280,13 +8280,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook5("AssetLoadAll", 0, (args, next) => {
         const r = next(args);
         try {
-          addSlots(W42);
+          addSlots(W43);
         } catch (e) {
           console.warn("[Farm ink] couldn't add the slots again", e);
         }
         return r;
       });
-      if (typeof W42.ItemPropertiesGetBundleProperties === "function") hook5("ItemPropertiesGetBundleProperties", 0, (args, next) => {
+      if (typeof W43.ItemPropertiesGetBundleProperties === "function") hook5("ItemPropertiesGetBundleProperties", 0, (args, next) => {
         const r = next(args);
         try {
           const it = args[0];
@@ -8295,13 +8295,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
         }
         return r;
       });
-      farmInkEntry(W42);
+      farmInkEntry(W43);
       hook5("ActivityOrgasmStart", 0, (args, next) => {
         try {
           const C3 = args[0];
-          if (C3 && typeof C3.IsPlayer === "function" && C3.IsPlayer() && !W42.ActivityOrgasmRuined) {
-            W42.localStorage.setItem(cumKey(W42), String(Date.now()));
-            setTimeout(() => refreshAuto(W42), 1e3);
+          if (C3 && typeof C3.IsPlayer === "function" && C3.IsPlayer() && !W43.ActivityOrgasmRuined) {
+            W43.localStorage.setItem(cumKey(W43), String(Date.now()));
+            setTimeout(() => refreshAuto(W43), 1e3);
           }
         } catch (e) {
         }
@@ -8309,53 +8309,53 @@ One of mods you are using is using an old version of SDK. It will work for now b
       });
     };
     const t = setInterval(() => {
-      if (!gameReady(W42)) return;
+      if (!gameReady(W43)) return;
       clearInterval(t);
       try {
         hooks();
-        addSlots(W42);
+        addSlots(W43);
         st4.ready = true;
       } catch (e) {
         console.warn("[Farm ink] couldn't add the slots", e);
       }
       loadLiveArt().then(() => {
         try {
-          for (const C3 of W42.ChatRoomCharacter || []) if (wornByLogo(C3) && typeof W42.CharacterLoadCanvas === "function") W42.CharacterLoadCanvas(C3);
+          for (const C3 of W43.ChatRoomCharacter || []) if (wornByLogo(C3) && typeof W43.CharacterLoadCanvas === "function") W43.CharacterLoadCanvas(C3);
         } catch (e) {
         }
       });
       try {
-        if (typeof W42.CommandCombine === "function") W42.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W42, a) }]);
+        if (typeof W43.CommandCombine === "function") W43.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W43, a) }]);
       } catch (e) {
       }
     }, 50);
     setInterval(() => {
       try {
-        if (W42.Player && W42.Player.Appearance) refreshAuto(W42);
+        if (W43.Player && W43.Player.Appearance) refreshAuto(W43);
       } catch (e) {
       }
     }, 10 * 6e4);
     try {
-      W42.addEventListener("farmhand-dispensary", (e) => {
+      W43.addEventListener("farmhand-dispensary", (e) => {
         const d = e && e.detail;
         if (!d || !(d.type === "dose" || d.type === "icons")) return;
-        const mn = d.type === "icons" ? d.from : W42.Player && W42.Player.MemberNumber;
-        const C3 = (W42.Player && W42.Player.MemberNumber === mn ? W42.Player : (W42.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
-        if (C3 && wearsDosedOnly(C3) && typeof W42.CharacterLoadCanvas === "function") W42.CharacterLoadCanvas(C3);
+        const mn = d.type === "icons" ? d.from : W43.Player && W43.Player.MemberNumber;
+        const C3 = (W43.Player && W43.Player.MemberNumber === mn ? W43.Player : (W43.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
+        if (C3 && wearsDosedOnly(C3) && typeof W43.CharacterLoadCanvas === "function") W43.CharacterLoadCanvas(C3);
       });
     } catch (e) {
     }
     setInterval(() => {
       try {
         const now2 = Date.now();
-        for (const C3 of W42.ChatRoomCharacter || []) if (stillChanging(C3, now2) && typeof W42.CharacterLoadCanvas === "function") W42.CharacterLoadCanvas(C3);
+        for (const C3 of W43.ChatRoomCharacter || []) if (stillChanging(C3, now2) && typeof W43.CharacterLoadCanvas === "function") W43.CharacterLoadCanvas(C3);
       } catch (e) {
       }
     }, 30 * 6e4);
     return st4;
   }
   var DIAG = [];
-  function note2(W42, C3, seen4, notReady) {
+  function note2(W43, C3, seen4, notReady) {
     if (!C3 || !Array.isArray(C3.Appearance)) return;
     const pose2 = [].concat(C3.ActivePose || [], C3.Pose || []).join(",");
     if (/AllFours|Hogtied/.test(pose2)) return;
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.127.0";
+  var VERSION = "0.127.1";
 
   // shared/species.js
   var WORDS = {
@@ -9556,11 +9556,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }
       const MOULD = { ver: 0, lies: /* @__PURE__ */ new Set(), span: /* @__PURE__ */ new Map(), cover: /* @__PURE__ */ new Map(), items: /* @__PURE__ */ new Set(), mode: /* @__PURE__ */ new Map(), ext: /* @__PURE__ */ new Map(), img: /* @__PURE__ */ new Map(), prof: /* @__PURE__ */ new Map(), out: /* @__PURE__ */ new Map(), M: 150 };
       const mouldKey = (it) => it.Asset.Group.Name + "/" + it.Asset.Name;
-      const W42 = window;
-      const takesDrawings = () => typeof W42.GLDrawLoadTransient === "function";
+      const W43 = window;
+      const takesDrawings = () => typeof W43.GLDrawLoadTransient === "function";
       const mapSrc = host2.mapSrc || ((src) => {
-        if (typeof W42.DrawGetImage !== "function") return src;
-        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W42.DrawCacheImage, W42.DrawImageCache].filter((c) => c && typeof c.get === "function");
+        if (typeof W43.DrawGetImage !== "function") return src;
+        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W43.DrawCacheImage, W43.DrawImageCache].filter((c) => c && typeof c.get === "function");
         if (!lists.length) return src;
         let seen4 = null;
         const kept2 = lists.map((c) => [c, Object.prototype.hasOwnProperty.call(c, "get"), c.get]);
@@ -9569,7 +9569,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             if (seen4 == null) seen4 = k;
             return { isLoaded: () => false, data: void 0, complete: false };
           };
-          W42.DrawGetImage(src);
+          W43.DrawGetImage(src);
         } catch (e) {
         } finally {
           for (const [c, own, g] of kept2) {
@@ -11071,7 +11071,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                   }
                   g.drawImage(B.mask, MX + B.mx - x, MY + B.my - y);
                   g.globalCompositeOperation = "source-over";
-                  const ho = herOutline(B), W43 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
+                  const ho = herOutline(B), W44 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
                   for (const hv of ho) {
                     const sv = fm.sides.find((q2) => q2.sd === hv.sd);
                     if (!sv) continue;
@@ -11080,7 +11080,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     for (let k = 0; k <= FRAME_N; k++) {
                       const a = k % FRAME_N, ta = a / FRAME_N * Math.PI * 2, on4 = !!sv.hit[a] && hv.edge[a] > 0 && Math.sin(ta) < 0.3 && Math.cos(ta) > -0.6;
                       if (on4) {
-                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W43 * 0.45;
+                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W44 * 0.45;
                         (cur || (cur = [])).push([MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]);
                       } else if (cur) {
                         segs.push(cur);
@@ -11099,26 +11099,26 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     g.lineCap = "round";
                     g.lineJoin = "round";
                     for (const at of sv.att || []) {
-                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W43 * 0.45;
+                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W44 * 0.45;
                       segs.push([[MX + at.x, MY + at.y], [MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]]);
                     }
                     for (const pts of segs) {
                       if (pts.length < 2) continue;
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 0.55);
-                      g.lineWidth = W43 + 1.5;
+                      g.lineWidth = W44 + 1.5;
                       g.stroke();
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 1);
-                      g.lineWidth = W43;
+                      g.lineWidth = W44;
                       g.stroke();
                       path(pts.map((p, i) => {
                         const q2 = pts[Math.min(pts.length - 1, i + 1)], pp = pts[Math.max(0, i - 1)], dx = q2[0] - pp[0], dy = q2[1] - pp[1], L = Math.hypot(dx, dy) || 1;
-                        return [p[0] - dy / L * W43 * 0.18, p[1] + dx / L * W43 * 0.18];
+                        return [p[0] - dy / L * W44 * 0.18, p[1] + dx / L * W44 * 0.18];
                       }));
                       g.globalAlpha = 0.55;
                       g.strokeStyle = rgb2(fm.hi, 1);
-                      g.lineWidth = Math.max(1, W43 * 0.22);
+                      g.lineWidth = Math.max(1, W44 * 0.22);
                       g.stroke();
                       g.globalAlpha = 1;
                     }
@@ -12526,12 +12526,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       if (st4) return stampCanvas(st4, o, o.skin || [236, 204, 196]);
       const K2 = KINDS5[o.kind] || KINDS5.human, skin = o.skin || [236, 204, 196], hard = !!o.hard;
       const full = Math.max(16, (o.inches || 6) * PX_PER_INCH), L = full * (hard ? 1.06 : 0.9 * (0.55 + 0.45 * K2.soft));
-      const W42 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
-      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W42 * 1.25 : 0;
+      const W43 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
+      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W43 * 1.25 : 0;
       const col = K2.col || [skin[0], skin[1] * 0.93, skin[2] * 0.92], sh = K2.sheath === "skin" || !K2.sheath ? [skin[0] * 0.98, skin[1] * 0.93, skin[2] * 0.91] : K2.sheath;
       const bend = (hard ? 0.11 : 0.09) * L;
-      const widest = W42 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
-      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W42 : W42 * 1.2) + 10, down = Math.max(hard ? W42 * 1.5 : L + W42, drop2 + br * 1.5) + 12;
+      const widest = W43 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
+      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W43 : W43 * 1.2) + 10, down = Math.max(hard ? W43 * 1.5 : L + W43, drop2 + br * 1.5) + 12;
       const cv = document.createElement("canvas");
       cv.width = Math.ceil(half * 2);
       cv.height = Math.ceil(up + down);
@@ -12541,14 +12541,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       g.lineJoin = "round";
       g.lineCap = "round";
       const sack = () => {
-        const top = oy + W42 * 0.2, cy = top + drop2, r = br;
+        const top = oy + W43 * 0.2, cy = top + drop2, r = br;
         const path = () => {
           g.beginPath();
-          g.moveTo(ox - W42 * 0.9, top);
+          g.moveTo(ox - W43 * 0.9, top);
           g.bezierCurveTo(ox - r * 1.1, top + drop2 * 0.35, ox - r * 2.05, cy - r * 0.5, ox - r * 1.75, cy + r * 0.45);
           g.bezierCurveTo(ox - r * 1.5, cy + r * 1.3, ox - r * 0.35, cy + r * 1.4, ox, cy + r * 0.95);
           g.bezierCurveTo(ox + r * 0.35, cy + r * 1.28, ox + r * 1.5, cy + r * 1.18, ox + r * 1.72, cy + r * 0.35);
-          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W42 * 0.9, top);
+          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W43 * 0.9, top);
           g.closePath();
         };
         const grad = g.createRadialGradient(ox - r * 0.5, cy - r * 0.2, r * 0.2, ox, cy + r * 0.1, r * 2.3);
@@ -12594,8 +12594,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       };
       const shaft = (dx, lean) => {
         const dir = hard ? -1 : 1, N3 = 56, kn = (t) => knotted && hard ? 0.85 * Math.pow(Math.max(0, 1 - Math.pow((t - 0.2) / 0.105, 2)), 0.5) : 0;
-        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W42 * 0.15)];
-        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W42;
+        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W43 * 0.15)];
+        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W43;
         const L0 = [], R0 = [];
         for (let i = 0; i <= N3; i++) {
           const t = i / N3, c = cen(t), c2 = cen(Math.min(1, t + 0.01)), c1 = cen(Math.max(0, t - 0.01));
@@ -12627,7 +12627,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         along.addColorStop(1, rgb2(K2.tipCol, 1.04));
         g.fillStyle = along;
         g.fillRect(0, 0, cv.width, cv.height);
-        const across = g.createLinearGradient(ox + dx - W42 * 1.6, 0, ox + dx + W42 * 1.6, 0);
+        const across = g.createLinearGradient(ox + dx - W43 * 1.6, 0, ox + dx + W43 * 1.6, 0);
         across.addColorStop(0.12, "rgba(110,50,48,0.34)");
         across.addColorStop(0.36, "rgba(255,255,255,0.10)");
         across.addColorStop(0.6, "rgba(0,0,0,0)");
@@ -12639,14 +12639,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.strokeStyle = line3(col);
           g.lineWidth = 1.2;
           g.beginPath();
-          g.moveTo(c[0] - W42 * 1.4, c[1]);
-          g.quadraticCurveTo(c[0], c[1] + dir * W42 * 0.5, c[0] + W42 * 1.4, c[1]);
+          g.moveTo(c[0] - W43 * 1.4, c[1]);
+          g.quadraticCurveTo(c[0], c[1] + dir * W43 * 0.5, c[0] + W43 * 1.4, c[1]);
           g.stroke();
           g.fillStyle = "rgba(222,150,152,0.45)";
           for (const [a, b2, r] of [[-0.4, 0.7, 0.3], [0.35, 0.78, 0.22], [0, 0.9, 0.3], [-0.3, 0.6, 0.16]]) {
             const c3 = cen(b2);
             g.beginPath();
-            g.ellipse(c3[0] + a * W42, c3[1], r * W42, r * W42 * 1.5, 0, 0, Math.PI * 2);
+            g.ellipse(c3[0] + a * W43, c3[1], r * W43, r * W43 * 1.5, 0, 0, Math.PI * 2);
             g.fill();
           }
         }
@@ -12671,15 +12671,15 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.stroke();
           const e = cen(0.985);
           g.beginPath();
-          g.moveTo(e[0], e[1] - dir * W42 * 0.25);
-          g.lineTo(e[0], e[1] + dir * W42 * 0.12);
+          g.moveTo(e[0], e[1] - dir * W43 * 0.25);
+          g.lineTo(e[0], e[1] + dir * W43 * 0.12);
           g.stroke();
           if (K2.cleft) {
             const a = cen(K2.headAt + 0.02), b2 = cen(0.97);
             g.globalAlpha = 0.5;
             g.beginPath();
             g.moveTo(a[0], a[1]);
-            g.quadraticCurveTo(a[0] + W42 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
+            g.quadraticCurveTo(a[0] + W43 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
             g.stroke();
             g.globalAlpha = 1;
           }
@@ -12709,8 +12709,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         if (false) {
           g.beginPath();
           const a = cen(0.2), b2 = cen(0.45), c4 = cen(0.68);
-          g.moveTo(a[0] - W42 * 0.3, a[1]);
-          g.bezierCurveTo(b2[0] - W42 * 0.8, b2[1], b2[0] + W42 * 0.4, b2[1], c4[0] - W42 * 0.1, c4[1]);
+          g.moveTo(a[0] - W43 * 0.3, a[1]);
+          g.bezierCurveTo(b2[0] - W43 * 0.8, b2[1], b2[0] + W43 * 0.4, b2[1], c4[0] - W43 * 0.1, c4[1]);
           g.stroke();
         }
         {
@@ -12730,18 +12730,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.beginPath();
             g.ellipse(c[0] - w * 0.42, c[1], w * 0.14, w * 0.3, 0.3, 0, Math.PI * 2);
             g.fill();
-            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W42 * 0.9);
+            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W43 * 0.9);
             sh2.addColorStop(0, "rgba(110,50,48,0.30)");
             sh2.addColorStop(1, "rgba(110,50,48,0)");
             g.fillStyle = sh2;
-            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W42 * 0.9), cv.width, W42 * 0.9);
+            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W43 * 0.9), cv.width, W43 * 0.9);
           }
         }
         g.restore();
         if (K2.barbs) {
           g.fillStyle = line3(col);
           for (let t = 0.45; t < 0.92; t += 0.1) for (const sd of [0, 1]) {
-            const i = Math.round(t * N3), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W42 * 0.22);
+            const i = Math.round(t * N3), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W43 * 0.22);
             g.beginPath();
             g.moveTo(p[0], p[1] - dir * s2 * 0.6);
             g.lineTo(p[0] + ux2 * s2 * 1.3, p[1] + uy2 * s2 * 1.3 - dir * s2 * 1.4);
@@ -12763,14 +12763,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           const cE = cen(M / N3);
-          g.quadraticCurveTo(cE[0], cE[1] + dir * W42 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
+          g.quadraticCurveTo(cE[0], cE[1] + dir * W43 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
           for (let i = M; i >= 0; i--) {
             const c = cen(i / N3), p = R0[i];
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           g.closePath();
         };
-        const sg = g.createLinearGradient(ox + dx - W42 * 1.6, 0, ox + dx + W42 * 1.6, 0);
+        const sg = g.createLinearGradient(ox + dx - W43 * 1.6, 0, ox + dx + W43 * 1.6, 0);
         sg.addColorStop(0, rgb2(sh, 0.97));
         sg.addColorStop(0.36, rgb2(sh, 1));
         sg.addColorStop(1, rgb2(sh, 0.96));
@@ -12796,12 +12796,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         shafts();
       }
       g.globalCompositeOperation = "destination-out";
-      const melt2 = g.createLinearGradient(0, oy - W42 * 0.5, 0, oy + W42 * 0.7);
+      const melt2 = g.createLinearGradient(0, oy - W43 * 0.5, 0, oy + W43 * 0.7);
       melt2.addColorStop(0, "rgba(0,0,0,1)");
       melt2.addColorStop(1, "rgba(0,0,0,0)");
       if (!hard) {
         g.fillStyle = melt2;
-        g.fillRect(0, oy - W42 * 1.4, cv.width, W42 * 2.1);
+        g.fillRect(0, oy - W43 * 1.4, cv.width, W43 * 2.1);
       }
       g.globalCompositeOperation = "source-over";
       return cv;
@@ -13189,7 +13189,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         shared: !!C3,
         pulled: S5.pulled
       });
-      async function clear() {
+      async function clear2() {
         for (const e of S5.mem.values()) if (e.bmp) {
           try {
             e.bmp.close();
@@ -13216,7 +13216,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         } catch (e) {
         }
       }
-      return { take: take2, keep: keep5, learnedFor, saveLearned: saveLearned2, whenReady, ready: () => S5.ready, stats, clear, hashKey };
+      return { take: take2, keep: keep5, learnedFor, saveLearned: saveLearned2, whenReady, ready: () => S5.ready, stats, clear: clear2, hashKey };
     };
   })();
 
@@ -15497,14 +15497,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       c.height = img2.height;
       const x = c.getContext("2d");
       x.drawImage(img2, 0, 0);
-      const W42 = c.width, H2 = c.height, d = x.getImageData(0, 0, W42, H2).data, seen4 = new Uint8Array(W42 * H2), out = [];
-      for (let i = 0; i < W42 * H2; i++) {
+      const W43 = c.width, H2 = c.height, d = x.getImageData(0, 0, W43, H2).data, seen4 = new Uint8Array(W43 * H2), out = [];
+      for (let i = 0; i < W43 * H2; i++) {
         if (seen4[i] || d[i * 4 + 3] < 16) continue;
         const q2 = [i];
         seen4[i] = 1;
-        let x0 = W42, y0 = H2, x1 = 0, y1 = 0, n = 0;
+        let x0 = W43, y0 = H2, x1 = 0, y1 = 0, n = 0;
         while (q2.length) {
-          const p = q2.pop(), px = p % W42, py = p / W42 | 0;
+          const p = q2.pop(), px = p % W43, py = p / W43 | 0;
           n++;
           if (px < x0) x0 = px;
           if (px > x1) x1 = px;
@@ -15512,8 +15512,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           if (py > y1) y1 = py;
           for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
             const nx = px + dx, ny = py + dy;
-            if (nx < 0 || ny < 0 || nx >= W42 || ny >= H2) continue;
-            const k = ny * W42 + nx;
+            if (nx < 0 || ny < 0 || nx >= W43 || ny >= H2) continue;
+            const k = ny * W43 + nx;
             if (!seen4[k] && d[k * 4 + 3] >= 16) {
               seen4[k] = 1;
               q2.push(k);
@@ -29348,8 +29348,84 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
 
-  // extension/src/cbmode.js
+  // extension/src/lift.js
   var W18 = window;
+  var ROOM_Z = 60;
+  var watched2 = /* @__PURE__ */ new Set();
+  var lifted = /* @__PURE__ */ new Map();
+  var timer2 = 0;
+  var ours2 = (e) => !!(e.id && /^(fhc-|farmhand-)/.test(e.id)) || !!(e.closest && e.closest("[id^='fhc-'],[id^='farmhand-']"));
+  var area = (r) => Math.max(0, r.width) * Math.max(0, r.height);
+  function overlap(a, b) {
+    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h2 = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    return w > 0 && h2 > 0 ? w * h2 : 0;
+  }
+  var zOf = (cs) => {
+    const z = parseInt(cs.zIndex, 10);
+    return Number.isFinite(z) ? z : 0;
+  };
+  var clear = (bg) => !bg || bg === "transparent" || /rgba\([^)]*,\s*0\)$/.test(bg);
+  function coveredBy(el2) {
+    const d = W18.document;
+    if (!el2 || !el2.isConnected || !d || !d.body) return [];
+    const R2 = el2.getBoundingClientRect(), RA = area(R2);
+    if (RA < 100) return [];
+    const myZ = zOf(W18.getComputedStyle(el2)), out = [];
+    for (const e of d.querySelectorAll("body > *, body > * > *, body > * > * > *")) {
+      if (e === el2 || ours2(e) || e.id === "MainCanvas" || e.id === "chat-room-wrapper" || e.id === "chat-room-content" || /^(SCRIPT|STYLE|LINK|META|CANVAS)$/.test(e.tagName)) continue;
+      const r = e.getBoundingClientRect(), a = area(r);
+      if (a < 900) continue;
+      const o = overlap(r, R2);
+      if (o < a * 0.3 || o > RA * 0.85) continue;
+      const cs = W18.getComputedStyle(e);
+      if (!/^(fixed|absolute)$/.test(cs.position) || cs.display === "none" || cs.visibility === "hidden" || cs.opacity !== "" && Number(cs.opacity) < 0.05) continue;
+      if (cs.pointerEvents === "none" && clear(cs.backgroundColor)) continue;
+      if (zOf(cs) <= myZ) out.push(e);
+    }
+    return out;
+  }
+  function sweep() {
+    for (const el2 of [...watched2]) {
+      if (!el2.isConnected) {
+        watched2.delete(el2);
+        continue;
+      }
+      if (W18.getComputedStyle(el2).display === "none") continue;
+      const z = zOf(W18.getComputedStyle(el2)) + 1;
+      for (const e of coveredBy(el2)) {
+        if (!lifted.has(e)) lifted.set(e, e.style.zIndex || "");
+        e.style.zIndex = String(z);
+      }
+    }
+    if (!watched2.size) {
+      for (const [e, z] of lifted) {
+        try {
+          e.style.zIndex = z;
+        } catch (er) {
+        }
+      }
+      lifted.clear();
+      clearInterval(timer2);
+      timer2 = 0;
+    }
+  }
+  function keepAbove(el2) {
+    if (!el2) return;
+    watched2.add(el2);
+    try {
+      sweep();
+    } catch (e) {
+    }
+    if (!timer2) timer2 = setInterval(() => {
+      try {
+        sweep();
+      } catch (e) {
+      }
+    }, 1500);
+  }
+
+  // extension/src/cbmode.js
+  var W19 = window;
   var CB_MODES = ["", "protan", "deutan", "tritan", "mono"];
   var CB_NAMES = { "": "Off", protan: "Red-blind", deutan: "Green-blind", tritan: "Blue-yellow", mono: "No colour" };
   var CB_LONG = {
@@ -29392,7 +29468,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var now = "";
   function cbApply(mode) {
     mode = CB_MODES.includes(mode) ? mode : "";
-    const d = W18.document;
+    const d = W19.document;
     if (!d || !d.body) return;
     let svg = d.getElementById("fhc-cb-svg"), st4 = d.getElementById("fhc-cb-css");
     if (!mode) {
@@ -29424,7 +29500,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var cbNow = () => now;
 
   // extension/src/visor.js
-  var W19 = window;
+  var W20 = window;
   var CACHE_KEY = "fhc-visor-tunings";
   var DONE_KEY = "fhc-visor-done";
   var MAKER_KEY = "fhc-visor-maker";
@@ -29524,9 +29600,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
       }
     }
-    if (typeof W19.CommandCombine === "function") {
+    if (typeof W20.CommandCombine === "function") {
       try {
-        W19.CommandCombine([{ Tag: "visor", Description: "on \xB7 peek <name> \xB7 unlock <name> \xB7 name <name> \xB7 reset <name>: your visor back on, look into somebody's, or open a farm visor early, give its wearer their own name back, or start its sinkin' over (you crafted it, or you hold their key)", Action: (args) => command(String(args || "")) }]);
+        W20.CommandCombine([{ Tag: "visor", Description: "on \xB7 peek <name> \xB7 unlock <name> \xB7 name <name> \xB7 reset <name>: your visor back on, look into somebody's, or open a farm visor early, give its wearer their own name back, or start its sinkin' over (you crafted it, or you hold their key)", Action: (args) => command(String(args || "")) }]);
       } catch (e) {
       }
     }
@@ -29551,15 +29627,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     const reg = () => {
-      if (typeof W19.ChatRoomRegisterMessageHandler !== "function") {
+      if (typeof W20.ChatRoomRegisterMessageHandler !== "function") {
         setTimeout(reg, 3e3);
         return;
       }
       try {
-        W19.ChatRoomRegisterMessageHandler({ Priority: 225, Description: "B&B Farm visor voices", Callback: (data, sender, msg) => {
+        W20.ChatRoomRegisterMessageHandler({ Priority: 225, Description: "B&B Farm visor voices", Callback: (data, sender, msg) => {
           try {
             if (!data || !sender || typeof msg !== "string") return false;
-            const me9 = W19.Player && W19.Player.MemberNumber, ty = data.Type;
+            const me9 = W20.Player && W20.Player.MemberNumber, ty = data.Type;
             if (sender.MemberNumber === me9 || sender.MemberNumber === BOT_MEMBER || msg.includes("(")) return false;
             if ((ty === "Chat" || ty === "Whisper" || ty === "Emote") && nameHeard(msg)) dropName(sender);
             if (!V.on || ty !== "Chat" && ty !== "Whisper" || filmOnly()) return false;
@@ -29581,7 +29657,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         mod3.hookFunction("DrawCharacter", 0, (args, next) => {
           const r = next(args);
           try {
-            if (overNow(args) && W19.CurrentScreen === "ChatRoom" && W19.CurrentCharacter == null) drawOver(realOf(args[0]), args[1], args[2], args[3]);
+            if (overNow(args) && W20.CurrentScreen === "ChatRoom" && W20.CurrentCharacter == null) drawOver(realOf(args[0]), args[1], args[2], args[3]);
           } catch (e) {
           }
           return r;
@@ -29601,7 +29677,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       try {
         mod3.hookFunction("ChatRoomMapViewClick", 0, (args, next) => {
           try {
-            if (clickEye(W19.MouseX, W19.MouseY)) return;
+            if (clickEye(W20.MouseX, W20.MouseY)) return;
           } catch (e) {
           }
           return next(args);
@@ -29695,8 +29771,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!force && V.lib && Date.now() - V.listAt < 36e5) return V.lib;
     V.listAt = Date.now();
     try {
-      if (typeof W19.fetch !== "function") throw new Error("no fetch");
-      const [t, s] = await Promise.all([W19.fetch(PUBLIC_BASE + "library.txt", { cache: "no-store" }), W19.fetch(PUBLIC_BASE + "sets.json", { cache: "no-store" })]);
+      if (typeof W20.fetch !== "function") throw new Error("no fetch");
+      const [t, s] = await Promise.all([W20.fetch(PUBLIC_BASE + "library.txt", { cache: "no-store" }), W20.fetch(PUBLIC_BASE + "sets.json", { cache: "no-store" })]);
       if (!t.ok) throw new Error("no list yet");
       const lib = parseLibrary(await t.text());
       if (!lib.blocks.some((b) => b.kind === "session" && b.labels.visor && !b.bad)) throw new Error("no visor sessions");
@@ -29723,7 +29799,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var library = () => V.lib || (V.lib = parseLibrary(STARTER), V.listFrom = "the starter library", V.lib);
   var visorSessions = () => library().blocks.filter((b) => b.kind === "session" && !b.bad && b.labels.visor).map((b) => ({ name: b.name, level: b.labels.level && b.labels.level.length ? b.labels.level : LEVELS }));
   function wornVisor() {
-    const P10 = W19.Player;
+    const P10 = W20.Player;
     if (!P10 || !Array.isArray(P10.Appearance)) return null;
     for (const it of P10.Appearance) {
       const c = it && it.Craft, code = c && codeIn(c.Description);
@@ -29731,11 +29807,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     return null;
   }
-  var isBot2 = () => !!(W19.Player && W19.Player.MemberNumber === BOT_MEMBER);
+  var isBot2 = () => !!(W20.Player && W20.Player.MemberNumber === BOT_MEMBER);
   function check2() {
     try {
-      if (!ctx2 || isBot2() || !W19.Player || !W19.Player.MemberNumber) return;
-      const room = W19.ChatRoomData && W19.ChatRoomData.Name || "";
+      if (!ctx2 || isBot2() || !W20.Player || !W20.Player.MemberNumber) return;
+      const room = W20.ChatRoomData && W20.ChatRoomData.Name || "";
       if (room && room !== V.room) V.joins++;
       V.room = room;
       if ((ctx2.prefs() || {}).noVisor) {
@@ -29816,7 +29892,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     keepOff();
   };
   function onIcon(w) {
-    const d = W19.document;
+    const d = W20.document;
     if (!d || !d.body) return;
     let b = d.getElementById("fhc-visor-on");
     if (!w) {
@@ -29872,7 +29948,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (Date.now() - (V.asked[code] || 0) < 2e4) return;
     V.asked[code] = Date.now();
     try {
-      if (W19.ServerSend && (!W19.ServerPlayerIsInChatRoom || W19.ServerPlayerIsInChatRoom())) W19.ServerSend("ChatRoomChat", makeMsg("visorAsk", { code }));
+      if (W20.ServerSend && (!W20.ServerPlayerIsInChatRoom || W20.ServerPlayerIsInChatRoom())) W20.ServerSend("ChatRoomChat", makeMsg("visorAsk", { code }));
     } catch (e) {
     }
     try {
@@ -29882,7 +29958,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function onVisorMsg(m) {
     if (!m || !m.from) return;
-    const me9 = W19.Player && W19.Player.MemberNumber;
+    const me9 = W20.Player && W20.Player.MemberNumber;
     if (m.from === me9) return;
     if (/^visor(State|Herd|Peek|View|Feed|Fed)$/.test(m.type)) {
       try {
@@ -29912,7 +29988,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (m.type === "visorAsk") {
       if (V.cache[code] && !isBot2()) setTimeout(() => {
         try {
-          W19.ServerSend("ChatRoomChat", makeMsg("visorTune", { code, t: V.cache[code] }, m.from));
+          W20.ServerSend("ChatRoomChat", makeMsg("visorTune", { code, t: V.cache[code] }, m.from));
         } catch (e) {
         }
       }, 300 + Math.random() * 1200);
@@ -29926,7 +30002,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       icon();
       ctx2.toChat("\u{1F513} " + nameOf3(m.from) + " opened your visor: you can take it off now.", "#a67fd4", true);
       try {
-        W19.ServerSend("ChatRoomChat", makeMsg("visorUnlocked", { name: nameOf3(me9) }, m.from));
+        W20.ServerSend("ChatRoomChat", makeMsg("visorUnlocked", { name: nameOf3(me9) }, m.from));
       } catch (e) {
       }
       return;
@@ -29940,7 +30016,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!n || !(m.from === n.crafter || keyholders().includes(m.from))) return;
       giveName("\u{1F300} " + nameOf3(m.from) + " gives you your own name back.");
       try {
-        W19.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "name", name: nameOf3(me9) }, m.from));
+        W20.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "name", name: nameOf3(me9) }, m.from));
       } catch (e) {
       }
       return;
@@ -29964,21 +30040,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       ctx2.toChat("\u{1F300} " + nameOf3(m.from) + " starts your visor's sinkin' over.", "#a67fd4", true);
       try {
-        W19.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "reset", name: nameOf3(me9) }, m.from));
+        W20.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "reset", name: nameOf3(me9) }, m.from));
       } catch (e) {
       }
       return;
     }
     if (m.type === "visorOk") ctx2.toChat("\u{1F300} " + String(m.name || "They").slice(0, 40) + (m.what === "name" ? " has their own name back." : "'s visor starts its sinkin' over."), "#a67fd4", true);
   }
-  var charOf4 = (mn) => (W19.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
+  var charOf4 = (mn) => (W20.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
   var nameOf3 = (mn) => {
     const c = charOf4(mn);
     return c ? String(c.Nickname || c.Name || "#" + mn) : "#" + mn;
   };
   function keyholders() {
     try {
-      const D2 = W19.FarmhandDispensary;
+      const D2 = W20.FarmhandDispensary;
       return D2 && typeof D2.keyholders === "function" ? D2.keyholders().map(Number) : [];
     } catch (e) {
       return [];
@@ -30042,7 +30118,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const pk = /^\s*peek\s+(.+)$/i.exec(args);
     if (pk) {
-      const q3 = pk[1].trim().toLowerCase(), c2 = (W19.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q3));
+      const q3 = pk[1].trim().toLowerCase(), c2 = (W20.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q3));
       if (!c2) {
         ctx2.toChat("\u{1F300} Nobody here by that name.", "#a67fd4", true);
         return;
@@ -30059,14 +30135,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ctx2.toChat("\u{1F300} /visor on: let your switched-off farm visor take hold of you again. /visor peek <name>: look in through somebody's farm visor. /visor unlock <name>: open somebody's farm visor early. /visor name <name>: give them their own name back. /visor reset <name>: start its sinkin' over (those three: for a visor you crafted, or somebody whose key you hold).", "#a67fd4", true);
       return;
     }
-    const q2 = m[2].trim().toLowerCase(), c = (W19.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q2));
+    const q2 = m[2].trim().toLowerCase(), c = (W20.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q2));
     if (!c) {
       ctx2.toChat("\u{1F300} Nobody here by that name.", "#a67fd4", true);
       return;
     }
     const [type, then] = ASKS[m[1].toLowerCase()];
     try {
-      W19.ServerSend("ChatRoomChat", makeMsg(type, {}, c.MemberNumber));
+      W20.ServerSend("ChatRoomChat", makeMsg(type, {}, c.MemberNumber));
     } catch (e) {
     }
     ctx2.toChat("\u{1F300} Sent: if you crafted their visor or hold their key, " + then + ".", "#a67fd4", true);
@@ -30155,7 +30231,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     clearInterval(V.drawT);
     if (V.raf) {
       try {
-        if (typeof W19.cancelAnimationFrame === "function") W19.cancelAnimationFrame(V.raf);
+        if (typeof W20.cancelAnimationFrame === "function") W20.cancelAnimationFrame(V.raf);
         clearTimeout(V.raf);
       } catch (e) {
       }
@@ -30174,7 +30250,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       V.wm = null;
     }
     try {
-      for (const x of W19.document.querySelectorAll(".fhc-vfade")) x.classList.remove("fhc-vfade");
+      for (const x of W20.document.querySelectorAll(".fhc-vfade")) x.classList.remove("fhc-vfade");
     } catch (e) {
     }
     if (V.filmV) {
@@ -30378,7 +30454,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return;
     }
     if (!f) {
-      f = W19.document.createElement("iframe");
+      f = W20.document.createElement("iframe");
       f.className = "embed";
       f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
       f.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture");
@@ -30546,7 +30622,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function autoplayWord() {
     try {
-      const n = W19.navigator;
+      const n = W20.navigator;
       if (!n || typeof n.getAutoplayPolicy !== "function") return null;
       const p = n.getAutoplayPolicy("mediaelement");
       if (p === "allowed") return "";
@@ -30679,7 +30755,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function filmFull(e) {
     if (e) e.stopPropagation();
-    const d = W19.document, el2 = V.el;
+    const d = W20.document, el2 = V.el;
     if (!el2) return;
     try {
       if (d.fullscreenElement === el2) {
@@ -30734,7 +30810,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const title2 = (name && !/^play_\d+p$/i.test(name) ? name : "Film " + (V.film.i + 1)) + (list2.length > 1 ? " (" + (V.film.i + 1) + " of " + list2.length + ")" : "");
     V.filmMS = [];
-    for (const w of [v.ownerDocument && v.ownerDocument.defaultView, W19]) {
+    for (const w of [v.ownerDocument && v.ownerDocument.defaultView, W20]) {
       const ms = w && w.navigator && w.navigator.mediaSession;
       if (!ms || typeof ms.setActionHandler !== "function" || V.filmMS.includes(ms)) continue;
       V.filmMS.push(ms);
@@ -30791,16 +30867,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }, ms));
   };
   function css2() {
-    const d = W19.document;
+    const d = W20.document;
     if (d.getElementById("fhc-visor-css")) return;
     const s = d.createElement("style");
     s.id = "fhc-visor-css";
-    s.textContent = "#fhc-visor{position:fixed;z-index:9995;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%);pointer-events:auto}#fhc-visor>*{position:absolute;pointer-events:none}#fhc-visor .pic{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 5s ease-in-out;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%);mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%)}#fhc-visor .body,#fhc-visor .spin,#fhc-visor .spinO,#fhc-visor .kalei,#fhc-visor .eyes{left:0;top:0;width:100%;height:100%}#fhc-peek{position:fixed;z-index:9993;width:280px;background:#120a19;border:1px solid rgba(198,139,230,.55);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6);color:#ecd9f6;font:13px system-ui,sans-serif;overflow:hidden}#fhc-peek .hd{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(60,30,80,.6)}#fhc-peek .hd button{background:none;border:0;color:#ecd9f6;cursor:pointer;font-size:14px}#fhc-peek .st{position:relative;height:300px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%)}#fhc-peek .st>*{position:absolute}#fhc-peek .pic{left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.35}#fhc-peek canvas{left:0;top:0;width:100%;height:100%}#fhc-peek .w{left:0;right:0;top:40%;text-align:center;font:600 1.1rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;animation:fhcSub 900ms ease-in-out forwards}#fhc-peek .ln{left:6px;right:6px;bottom:6px;font:italic 12px Georgia,serif;color:rgba(232,200,250,.9);text-shadow:0 0 4px #000}#fhc-peek .dp{right:6px;top:6px;font:600 11px system-ui,sans-serif;color:#f2c6ea}#fhc-peek .fd{display:flex;gap:4px;padding:6px}#fhc-peek .fd input{flex:1;min-width:0;background:#0d0812;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;padding:3px 6px}#fhc-peek .fd button{background:#2b1d38;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;cursor:pointer}#fhc-peek .nt{padding:0 8px 6px;color:#a993b6;font-size:11px}#fhc-visor .body.aura{animation:fhcAura 5s ease-in-out infinite}#fhc-visor.warp>.pic,#fhc-visor.warp>.spin,#fhc-visor.warp>.kalei,#fhc-visor.warp>.kaleiC{filter:url(#fhc-warpf)}#fhc-visor .kaleiC{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 3s;animation:fhcSpin 40s linear infinite}#fhc-visor.calm .kaleiC{animation:none}#fhc-visor .kaleiC .wedge{position:absolute;left:50%;top:calc(50% - var(--R,700px) / 2);width:var(--R,700px);height:var(--R,700px);transform-origin:0 50%;overflow:hidden;clip-path:polygon(0 50%,86.6% 0,100% 0,100% 100%,86.6% 100%)}#fhc-visor .kaleiC .wedge img{display:block;width:100%;height:100%;object-fit:cover}#fhc-visor .sub{font:600 1.7rem Georgia,serif;color:#f6e2ff;letter-spacing:.06em;text-shadow:0 0 12px rgba(200,140,240,.7);opacity:0;white-space:nowrap;animation:fhcSub var(--ms,800ms) ease-in-out forwards}#fhc-visor.calm .sub{animation:fhcSubCalm 9s linear forwards}#fhc-visor .face{right:4%;top:4%;border-radius:50%;border:2px solid rgba(240,190,240,.55);box-shadow:0 0 24px rgba(220,140,240,.55),inset 0 0 18px rgba(20,8,30,.8);background:#120818;animation:fhcFace 9s ease-in-out infinite}#fhc-visor .crowd{left:0;right:0;bottom:0;height:30%;opacity:.95}#fhc-visor .crowd svg{width:100%;height:100%}#fhc-visor .vig{left:0;top:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 50%,transparent var(--in,45%),rgba(5,2,8,.92) 100%);transition:background 3s;animation:fhcVig 10s ease-in-out infinite}#fhc-visor .bloom{left:0;top:0;width:100%;height:100%;opacity:0;background:radial-gradient(ellipse at center,rgba(255,180,225,.38),rgba(240,140,210,.18) 60%,transparent 85%);transition:opacity 2.5s ease-in-out}#fhc-visor .pend{left:50%;top:0;width:0;height:44%;transform-origin:50% 0;animation:fhcSwing 3s ease-in-out infinite alternate}#fhc-visor .pend i{position:absolute;left:-1px;top:0;width:2px;height:calc(100% - 44px);background:linear-gradient(rgba(202,165,106,.2),rgba(240,217,160,.85))}#fhc-visor .pend b{position:absolute;left:-22px;bottom:0;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#e0b45a 45%,#8a6424 100%);box-shadow:0 0 18px rgba(255,210,140,.55),inset 0 0 6px rgba(80,50,10,.6)}#fhc-visor .pend b::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(110,70,20,.55);background:conic-gradient(from 0deg,rgba(255,240,200,.1),rgba(120,80,30,.25),rgba(255,240,200,.1))}#fhc-visor.calm .pend{animation:fhcSwingCalm 5s ease-in-out infinite alternate}#fhc-visor .guide{left:50%;top:50%;width:min(38%,300px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.55);border-radius:50%;border:2px solid rgba(220,170,245,.55);box-shadow:inset 0 0 40px rgba(200,140,240,.22),0 0 30px rgba(200,140,240,.22);animation:fhcBreathe 10s ease-in-out infinite}#fhc-visor .guideW{left:50%;top:50%;width:min(70%,460px);height:0;transform:translateX(-50%)}#fhc-visor .guideW span{position:absolute;left:0;right:0;top:0;transform:translateY(-50%);text-align:center;font:italic 600 clamp(20px,4.4vmin,40px) Georgia,serif;color:rgba(244,222,255,.92);text-shadow:0 0 12px rgba(120,60,160,.95),0 0 3px rgba(40,10,60,.9);opacity:0}#fhc-visor .guideW .in{animation:fhcBreatheIn 10s ease-in-out infinite}#fhc-visor .guideW .out{animation:fhcBreatheOut 10s ease-in-out infinite}#fhc-visor .sugg{left:8%;right:8%;top:67%;text-align:center;font:italic 600 clamp(20px,4vmin,38px) Georgia,serif;color:#fbeaff;text-shadow:0 0 16px rgba(200,120,240,.95),0 0 4px rgba(60,20,80,.95);opacity:0;animation:fhcSugg 11s ease-in-out forwards}#fhc-visor.calm .sugg{animation-name:fhcSuggCalm}@keyframes fhcSugg{0%{opacity:0;transform:translateY(0)}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0;transform:translateY(-9vh)}}@keyframes fhcSuggCalm{0%{opacity:0}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0}}@keyframes fhcSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes fhcSwingCalm{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes fhcBreathe{0%{transform:translate(-50%,-50%) scale(.55)}40%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(.55)}}@keyframes fhcBreatheIn{0%{opacity:0}8%{opacity:1}34%{opacity:1}42%{opacity:0}100%{opacity:0}}@keyframes fhcBreatheOut{0%,46%{opacity:0}54%{opacity:1}90%{opacity:1}98%,100%{opacity:0}}#fhc-visor .meter{right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(198,139,230,.6);overflow:hidden;background:rgba(20,10,28,.6)}#fhc-visor .meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f2aad6,#9b5bd0);transition:height 2s}#fhc-visor .meter b{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:600 11px system-ui,sans-serif;color:#fff}#fhc-visor .float{white-space:nowrap;font:italic 15px Georgia,serif;color:rgba(225,200,240,.55);animation:fhcFloat var(--dur,15s) linear forwards}#fhc-visor .wave{transform:translateX(-50%);font:600 1.15rem Georgia,serif;color:#f4dcff;text-shadow:0 0 10px rgba(200,140,240,.8);white-space:nowrap;opacity:0;animation:fhcWaveIn 7s ease-in-out forwards}#fhc-visor .wave span{display:inline-block;animation:fhcBob 2.4s ease-in-out infinite}#fhc-visor .puff{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,235,250,.55),rgba(255,200,240,0) 70%);animation:fhcPuff 2.4s ease-out forwards}#fhc-visor .ripple{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(220,170,245,.4);animation:fhcRipple 7s ease-out forwards}#fhc-visor .mote{font-size:14px;color:rgba(250,190,230,.6);animation:fhcRise var(--dur,14s) linear forwards}#fhc-visor.calm .float,#fhc-visor.calm .mote,#fhc-visor.calm .ripple{animation-duration:30s}#fhc-visor.calm .face,#fhc-visor.calm .vig,#fhc-visor.calm .body.aura{animation:none}#fhc-visor .icon{left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .icon:hover{opacity:1}#fhc-visor .icon.locked{border-color:#7a5b33;cursor:not-allowed}#fhc-visor .film{left:0;top:0;width:100%;height:100%;border:0;background:#000;pointer-events:auto}#fhc-visor.calm .film{opacity:.75}#fhc-visor .bar{left:118px;right:10px;bottom:10px;height:30px;display:flex;align-items:center;gap:6px;padding:0 8px;box-sizing:border-box;border-radius:15px;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font:12px system-ui,sans-serif;opacity:.45;transition:opacity .4s;pointer-events:auto;z-index:5}#fhc-visor .bar:hover,#fhc-visor .bar:focus-within{opacity:1}#fhc-visor .bar button{background:none;border:0;color:#ecd9f6;font-size:14px;cursor:pointer;padding:0 2px;line-height:28px}#fhc-visor .bar button.locked{opacity:.4;cursor:not-allowed}#fhc-visor .bar button.on{color:#f2c6ea;text-shadow:0 0 6px rgba(240,170,220,.9)}#fhc-visor .bar .tm{white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.85}#fhc-visor .bar .sk{flex:1;min-width:40px;accent-color:#c68be6;cursor:pointer;margin:0}#fhc-visor:fullscreen .bar{left:118px;bottom:14px}#fhc-visor:fullscreen{background:#000}#fhc-visor .embed{left:0;top:0;width:100%;height:100%;border:0;background:#000;pointer-events:auto}#fhc-visor.calm .embed{opacity:.75}#fhc-visor .nxt{left:82px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:13px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .nxt:hover{opacity:1}#fhc-visor .snd{left:46px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:14px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .snd:hover{opacity:1}#fhc-visor .snd.ask{opacity:1;border-color:#e8b86a;animation:fhcSndAsk 2s ease-in-out infinite}@keyframes fhcSndAsk{50%{box-shadow:0 0 10px rgba(232,184,106,.8)}}#fhc-visor-on{position:fixed;z-index:9995;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}#fhc-visor-on:hover{opacity:.95}#fhc-visor-wm{position:fixed;z-index:9994;pointer-events:none;opacity:.07;animation:fhcSpin 80s linear infinite}#fhc-visor-wm.calm{animation:none}#TextAreaChatLog .fhc-vfade{opacity:.28;transition:opacity 3s}#fhc-visor-after{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9990;pointer-events:none;overflow:hidden;transition:opacity 4s;-webkit-mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%);mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%)}#fhc-visor-after img{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:.16;animation:fhcSpin 120s linear infinite}#fhc-visor-after.calm img{animation:none}#fhc-visor-after .aw{position:absolute;font:600 1.2rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;max-width:40vw;animation:fhcAfterWord 7s ease-in-out forwards}#fhc-visor-after.calm .aw{animation-name:fhcAfterWordCalm}@keyframes fhcAfterWord{0%{opacity:0;transform:translateY(0)}30%{opacity:.35}70%{opacity:.25}100%{opacity:0;transform:translateY(-6vh)}}@keyframes fhcAfterWordCalm{0%{opacity:0}30%{opacity:.3}70%{opacity:.25}100%{opacity:0}}@keyframes fhcSub{0%{opacity:0}45%{opacity:var(--op,.45)}100%{opacity:0}}@keyframes fhcSubCalm{0%{opacity:0;transform:translateY(0)}20%{opacity:.35}80%{opacity:.25}100%{opacity:0;transform:translateY(-10vh)}}@keyframes fhcSpin{to{transform:rotate(360deg)}}@keyframes fhcAura{0%,100%{filter:drop-shadow(0 0 14px rgba(255,150,220,.5)) drop-shadow(0 0 30px rgba(200,120,240,.3))}50%{filter:drop-shadow(0 0 26px rgba(255,150,220,.85)) drop-shadow(0 0 56px rgba(200,120,240,.55))}}@keyframes fhcFace{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}@keyframes fhcVig{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}@keyframes fhcFloat{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:.8}100%{transform:translateX(calc(-1 * var(--dx)));opacity:0}}@keyframes fhcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes fhcWaveIn{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes fhcPuff{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:.8}100%{transform:translate(-40px,-50px) scale(2.2);opacity:0}}@keyframes fhcRipple{0%{transform:scale(.3);opacity:0}15%{opacity:.6}100%{transform:scale(18);opacity:0}}@keyframes fhcRise{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-70vh) translateX(var(--sway,20px));opacity:0}}";
+    s.textContent = "#fhc-visor{position:fixed;z-index:" + ROOM_Z + ";overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%);pointer-events:auto}#fhc-visor>*{position:absolute;pointer-events:none}#fhc-visor .pic{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 5s ease-in-out;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%);mask-image:radial-gradient(ellipse at center,#000 35%,rgba(0,0,0,.15) 100%)}#fhc-visor .body,#fhc-visor .spin,#fhc-visor .spinO,#fhc-visor .kalei,#fhc-visor .eyes{left:0;top:0;width:100%;height:100%}#fhc-peek{position:fixed;z-index:9993;width:280px;background:#120a19;border:1px solid rgba(198,139,230,.55);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6);color:#ecd9f6;font:13px system-ui,sans-serif;overflow:hidden}#fhc-peek .hd{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(60,30,80,.6)}#fhc-peek .hd button{background:none;border:0;color:#ecd9f6;cursor:pointer;font-size:14px}#fhc-peek .st{position:relative;height:300px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%)}#fhc-peek .st>*{position:absolute}#fhc-peek .pic{left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.35}#fhc-peek canvas{left:0;top:0;width:100%;height:100%}#fhc-peek .w{left:0;right:0;top:40%;text-align:center;font:600 1.1rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;animation:fhcSub 900ms ease-in-out forwards}#fhc-peek .ln{left:6px;right:6px;bottom:6px;font:italic 12px Georgia,serif;color:rgba(232,200,250,.9);text-shadow:0 0 4px #000}#fhc-peek .dp{right:6px;top:6px;font:600 11px system-ui,sans-serif;color:#f2c6ea}#fhc-peek .fd{display:flex;gap:4px;padding:6px}#fhc-peek .fd input{flex:1;min-width:0;background:#0d0812;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;padding:3px 6px}#fhc-peek .fd button{background:#2b1d38;border:1px solid #45354f;border-radius:5px;color:#ecd9f6;cursor:pointer}#fhc-peek .nt{padding:0 8px 6px;color:#a993b6;font-size:11px}#fhc-visor .body.aura{animation:fhcAura 5s ease-in-out infinite}#fhc-visor.warp>.pic,#fhc-visor.warp>.spin,#fhc-visor.warp>.kalei,#fhc-visor.warp>.kaleiC{filter:url(#fhc-warpf)}#fhc-visor .kaleiC{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 3s;animation:fhcSpin 40s linear infinite}#fhc-visor.calm .kaleiC{animation:none}#fhc-visor .kaleiC .wedge{position:absolute;left:50%;top:calc(50% - var(--R,700px) / 2);width:var(--R,700px);height:var(--R,700px);transform-origin:0 50%;overflow:hidden;clip-path:polygon(0 50%,86.6% 0,100% 0,100% 100%,86.6% 100%)}#fhc-visor .kaleiC .wedge img{display:block;width:100%;height:100%;object-fit:cover}#fhc-visor .sub{font:600 1.7rem Georgia,serif;color:#f6e2ff;letter-spacing:.06em;text-shadow:0 0 12px rgba(200,140,240,.7);opacity:0;white-space:nowrap;animation:fhcSub var(--ms,800ms) ease-in-out forwards}#fhc-visor.calm .sub{animation:fhcSubCalm 9s linear forwards}#fhc-visor .face{right:4%;top:4%;border-radius:50%;border:2px solid rgba(240,190,240,.55);box-shadow:0 0 24px rgba(220,140,240,.55),inset 0 0 18px rgba(20,8,30,.8);background:#120818;animation:fhcFace 9s ease-in-out infinite}#fhc-visor .crowd{left:0;right:0;bottom:0;height:30%;opacity:.95}#fhc-visor .crowd svg{width:100%;height:100%}#fhc-visor .vig{left:0;top:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 50%,transparent var(--in,45%),rgba(5,2,8,.92) 100%);transition:background 3s;animation:fhcVig 10s ease-in-out infinite}#fhc-visor .bloom{left:0;top:0;width:100%;height:100%;opacity:0;background:radial-gradient(ellipse at center,rgba(255,180,225,.38),rgba(240,140,210,.18) 60%,transparent 85%);transition:opacity 2.5s ease-in-out}#fhc-visor .pend{left:50%;top:0;width:0;height:44%;transform-origin:50% 0;animation:fhcSwing 3s ease-in-out infinite alternate}#fhc-visor .pend i{position:absolute;left:-1px;top:0;width:2px;height:calc(100% - 44px);background:linear-gradient(rgba(202,165,106,.2),rgba(240,217,160,.85))}#fhc-visor .pend b{position:absolute;left:-22px;bottom:0;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#e0b45a 45%,#8a6424 100%);box-shadow:0 0 18px rgba(255,210,140,.55),inset 0 0 6px rgba(80,50,10,.6)}#fhc-visor .pend b::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(110,70,20,.55);background:conic-gradient(from 0deg,rgba(255,240,200,.1),rgba(120,80,30,.25),rgba(255,240,200,.1))}#fhc-visor.calm .pend{animation:fhcSwingCalm 5s ease-in-out infinite alternate}#fhc-visor .guide{left:50%;top:50%;width:min(38%,300px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.55);border-radius:50%;border:2px solid rgba(220,170,245,.55);box-shadow:inset 0 0 40px rgba(200,140,240,.22),0 0 30px rgba(200,140,240,.22);animation:fhcBreathe 10s ease-in-out infinite}#fhc-visor .guideW{left:50%;top:50%;width:min(70%,460px);height:0;transform:translateX(-50%)}#fhc-visor .guideW span{position:absolute;left:0;right:0;top:0;transform:translateY(-50%);text-align:center;font:italic 600 clamp(20px,4.4vmin,40px) Georgia,serif;color:rgba(244,222,255,.92);text-shadow:0 0 12px rgba(120,60,160,.95),0 0 3px rgba(40,10,60,.9);opacity:0}#fhc-visor .guideW .in{animation:fhcBreatheIn 10s ease-in-out infinite}#fhc-visor .guideW .out{animation:fhcBreatheOut 10s ease-in-out infinite}#fhc-visor .sugg{left:8%;right:8%;top:67%;text-align:center;font:italic 600 clamp(20px,4vmin,38px) Georgia,serif;color:#fbeaff;text-shadow:0 0 16px rgba(200,120,240,.95),0 0 4px rgba(60,20,80,.95);opacity:0;animation:fhcSugg 11s ease-in-out forwards}#fhc-visor.calm .sugg{animation-name:fhcSuggCalm}@keyframes fhcSugg{0%{opacity:0;transform:translateY(0)}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0;transform:translateY(-9vh)}}@keyframes fhcSuggCalm{0%{opacity:0}15%{opacity:var(--so,.92)}72%{opacity:var(--so,.92)}100%{opacity:0}}@keyframes fhcSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}@keyframes fhcSwingCalm{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes fhcBreathe{0%{transform:translate(-50%,-50%) scale(.55)}40%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(.55)}}@keyframes fhcBreatheIn{0%{opacity:0}8%{opacity:1}34%{opacity:1}42%{opacity:0}100%{opacity:0}}@keyframes fhcBreatheOut{0%,46%{opacity:0}54%{opacity:1}90%{opacity:1}98%,100%{opacity:0}}#fhc-visor .meter{right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(198,139,230,.6);overflow:hidden;background:rgba(20,10,28,.6)}#fhc-visor .meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f2aad6,#9b5bd0);transition:height 2s}#fhc-visor .meter b{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:600 11px system-ui,sans-serif;color:#fff}#fhc-visor .float{white-space:nowrap;font:italic 15px Georgia,serif;color:rgba(225,200,240,.55);animation:fhcFloat var(--dur,15s) linear forwards}#fhc-visor .wave{transform:translateX(-50%);font:600 1.15rem Georgia,serif;color:#f4dcff;text-shadow:0 0 10px rgba(200,140,240,.8);white-space:nowrap;opacity:0;animation:fhcWaveIn 7s ease-in-out forwards}#fhc-visor .wave span{display:inline-block;animation:fhcBob 2.4s ease-in-out infinite}#fhc-visor .puff{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,235,250,.55),rgba(255,200,240,0) 70%);animation:fhcPuff 2.4s ease-out forwards}#fhc-visor .ripple{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(220,170,245,.4);animation:fhcRipple 7s ease-out forwards}#fhc-visor .mote{font-size:14px;color:rgba(250,190,230,.6);animation:fhcRise var(--dur,14s) linear forwards}#fhc-visor.calm .float,#fhc-visor.calm .mote,#fhc-visor.calm .ripple{animation-duration:30s}#fhc-visor.calm .face,#fhc-visor.calm .vig,#fhc-visor.calm .body.aura{animation:none}#fhc-visor .icon{left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .icon:hover{opacity:1}#fhc-visor .icon.locked{border-color:#7a5b33;cursor:not-allowed}#fhc-visor .film{left:0;top:0;width:100%;height:100%;border:0;background:#000;pointer-events:auto}#fhc-visor.calm .film{opacity:.75}#fhc-visor .bar{left:118px;right:10px;bottom:10px;height:30px;display:flex;align-items:center;gap:6px;padding:0 8px;box-sizing:border-box;border-radius:15px;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font:12px system-ui,sans-serif;opacity:.45;transition:opacity .4s;pointer-events:auto;z-index:5}#fhc-visor .bar:hover,#fhc-visor .bar:focus-within{opacity:1}#fhc-visor .bar button{background:none;border:0;color:#ecd9f6;font-size:14px;cursor:pointer;padding:0 2px;line-height:28px}#fhc-visor .bar button.locked{opacity:.4;cursor:not-allowed}#fhc-visor .bar button.on{color:#f2c6ea;text-shadow:0 0 6px rgba(240,170,220,.9)}#fhc-visor .bar .tm{white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.85}#fhc-visor .bar .sk{flex:1;min-width:40px;accent-color:#c68be6;cursor:pointer;margin:0}#fhc-visor:fullscreen .bar{left:118px;bottom:14px}#fhc-visor:fullscreen{background:#000}#fhc-visor .embed{left:0;top:0;width:100%;height:100%;border:0;background:#000;pointer-events:auto}#fhc-visor.calm .embed{opacity:.75}#fhc-visor .nxt{left:82px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:13px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .nxt:hover{opacity:1}#fhc-visor .snd{left:46px;bottom:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.55);background:rgba(30,16,40,.75);color:#ecd9f6;font-size:14px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.7;pointer-events:auto;z-index:5}#fhc-visor .snd:hover{opacity:1}#fhc-visor .snd.ask{opacity:1;border-color:#e8b86a;animation:fhcSndAsk 2s ease-in-out infinite}@keyframes fhcSndAsk{50%{box-shadow:0 0 10px rgba(232,184,106,.8)}}#fhc-visor-on{position:fixed;z-index:" + (ROOM_Z + 1) + ";width:30px;height:30px;border-radius:50%;border:1px solid rgba(198,139,230,.4);background:rgba(30,16,40,.55);color:#ecd9f6;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0;opacity:.45}#fhc-visor-on:hover{opacity:.95}#fhc-visor-wm{position:fixed;z-index:9994;pointer-events:none;opacity:.07;animation:fhcSpin 80s linear infinite}#fhc-visor-wm.calm{animation:none}#TextAreaChatLog .fhc-vfade{opacity:.28;transition:opacity 3s}#fhc-visor-after{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9990;pointer-events:none;overflow:hidden;transition:opacity 4s;-webkit-mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%);mask-image:radial-gradient(ellipse at center,transparent 50%,#000 95%)}#fhc-visor-after img{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:.16;animation:fhcSpin 120s linear infinite}#fhc-visor-after.calm img{animation:none}#fhc-visor-after .aw{position:absolute;font:600 1.2rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;max-width:40vw;animation:fhcAfterWord 7s ease-in-out forwards}#fhc-visor-after.calm .aw{animation-name:fhcAfterWordCalm}@keyframes fhcAfterWord{0%{opacity:0;transform:translateY(0)}30%{opacity:.35}70%{opacity:.25}100%{opacity:0;transform:translateY(-6vh)}}@keyframes fhcAfterWordCalm{0%{opacity:0}30%{opacity:.3}70%{opacity:.25}100%{opacity:0}}@keyframes fhcSub{0%{opacity:0}45%{opacity:var(--op,.45)}100%{opacity:0}}@keyframes fhcSubCalm{0%{opacity:0;transform:translateY(0)}20%{opacity:.35}80%{opacity:.25}100%{opacity:0;transform:translateY(-10vh)}}@keyframes fhcSpin{to{transform:rotate(360deg)}}@keyframes fhcAura{0%,100%{filter:drop-shadow(0 0 14px rgba(255,150,220,.5)) drop-shadow(0 0 30px rgba(200,120,240,.3))}50%{filter:drop-shadow(0 0 26px rgba(255,150,220,.85)) drop-shadow(0 0 56px rgba(200,120,240,.55))}}@keyframes fhcFace{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}@keyframes fhcVig{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}@keyframes fhcFloat{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:.8}100%{transform:translateX(calc(-1 * var(--dx)));opacity:0}}@keyframes fhcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes fhcWaveIn{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes fhcPuff{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:.8}100%{transform:translate(-40px,-50px) scale(2.2);opacity:0}}@keyframes fhcRipple{0%{transform:scale(.3);opacity:0}15%{opacity:.6}100%{transform:scale(18);opacity:0}}@keyframes fhcRise{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-70vh) translateX(var(--sway,20px));opacity:0}}";
     d.head.appendChild(s);
   }
   var WARP_SVG = "<svg width='0' height='0' style='position:absolute'><filter id='fhc-warpf'><feTurbulence type='fractalNoise' baseFrequency='0.008 0.012' numOctaves='2' seed='3'><animate attributeName='baseFrequency' dur='24s' values='0.008 0.012;0.012 0.008;0.008 0.012' repeatCount='indefinite'/></feTurbulence><feDisplacementMap in='SourceGraphic' scale='14'/></filter></svg>";
   function build() {
-    const d = W19.document;
+    const d = W20.document;
     if (!d || !d.body) return;
     css2();
     const t = V.on.t, L = look2(), calm2 = calmNow(), el2 = d.createElement("div");
@@ -30836,6 +30912,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       });
       d.body.appendChild(el2);
       V.el = el2;
+      keepAbove(el2);
       place();
       icon();
       filmStart();
@@ -30900,6 +30977,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     });
     d.body.appendChild(el2);
     V.el = el2;
+    keepAbove(el2);
     if (L.chat.includes("watermark")) {
       const wm = d.createElement("img");
       wm.id = "fhc-visor-wm";
@@ -30989,11 +31067,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function place() {
-    const d = W19.document, c = d.getElementById("MainCanvas");
+    const d = W20.document, c = d.getElementById("MainCanvas");
     if (!c || !V.el) return;
     let split = 1e3;
     try {
-      if (typeof W19.ChatRoomMapViewIsActive === "function" && W19.ChatRoomMapViewIsActive() && Number(W19.ChatRoomMapViewSplitPosition) > 0) split = Math.max(500, Math.min(2e3, Number(W19.ChatRoomMapViewSplitPosition)));
+      if (typeof W20.ChatRoomMapViewIsActive === "function" && W20.ChatRoomMapViewIsActive() && Number(W20.ChatRoomMapViewSplitPosition) > 0) split = Math.max(500, Math.min(2e3, Number(W20.ChatRoomMapViewSplitPosition)));
     } catch (e) {
     }
     const r = c.getBoundingClientRect(), w = r.width * split / 2e3;
@@ -31031,7 +31109,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       V.raf = frame2();
     };
-    return V.raf = typeof W19.requestAnimationFrame === "function" ? W19.requestAnimationFrame(go) : setTimeout(() => go(Date.now()), 40);
+    return V.raf = typeof W20.requestAnimationFrame === "function" ? W20.requestAnimationFrame(go) : setTimeout(() => go(Date.now()), 40);
   }
   function draw2(now2) {
     if (now2 - V.lastF < 33 || offRoom()) return;
@@ -31055,9 +31133,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return { up, sx: 0, sy, sw: src.width, sh: Math.min(src.height - sy, up + 1e3 - sy) };
   }
   function figOf(C3) {
-    if (C3 && !C3.Canvas && typeof W19.CharacterLoadCanvas === "function") {
+    if (C3 && !C3.Canvas && typeof W20.CharacterLoadCanvas === "function") {
       try {
-        W19.CharacterLoadCanvas(C3);
+        W20.CharacterLoadCanvas(C3);
       } catch (e) {
       }
     }
@@ -31083,13 +31161,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
   };
-  var myMn = () => Number(W19.Player && W19.Player.MemberNumber) || 0;
+  var myMn = () => Number(W20.Player && W20.Player.MemberNumber) || 0;
   function drawBody(t) {
     if (!V.el || !V.on) return;
     const cv = V.el.querySelector("canvas.body"), g = cv && cv.getContext ? cv.getContext("2d") : null;
     if (!g) return;
     g.clearRect(0, 0, cv.width, cv.height);
-    const L = look2(), show2 = V.on.t.show, me9 = figOf(W19.Player), H2 = cv.height, mates = herdMates();
+    const L = look2(), show2 = V.on.t.show, me9 = figOf(W20.Player), H2 = cv.height, mates = herdMates();
     let main = null, geo = null;
     if (mates.length) {
       const figs = [myMn()].concat(mates).sort((a, b) => a - b).map((mn) => ({ mn, f: mn === myMn() ? me9 : figOf(charOf4(mn)) })).filter((x) => x.f).slice(0, 5);
@@ -31158,7 +31236,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (now2 - (V.likeAt[mn] || 0) < 12e4) return;
     V.likeAt[mn] = now2;
     try {
-      const k = 0.5, c = W19.document.createElement("canvas");
+      const k = 0.5, c = W20.document.createElement("canvas");
       c.width = Math.round(f.sw * k);
       c.height = Math.round(f.sh * k);
       const g = c.getContext("2d");
@@ -31187,7 +31265,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!e || !e.data) return null;
     let img2 = V.likeImg[mn];
     if (!img2) {
-      img2 = V.likeImg[mn] = W19.document.createElement("img");
+      img2 = V.likeImg[mn] = W20.document.createElement("img");
       img2.src = e.data;
     }
     if (!img2.complete || !img2.naturalWidth) return null;
@@ -31320,7 +31398,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     g.restore();
   }
   function mediaFor(url, t, hidden) {
-    const vid = isVideo(url), m = W19.document.createElement(vid ? "video" : "img");
+    const vid = isVideo(url), m = W20.document.createElement(vid ? "video" : "img");
     m.className = "pic";
     m.style.objectFit = t.fit;
     if (hidden) m.style.visibility = "hidden";
@@ -31393,14 +31471,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     g.restore();
   }
   function fadeWatch() {
-    const d = W19.document;
-    if (typeof W19.MutationObserver !== "function") return;
+    const d = W20.document;
+    if (typeof W20.MutationObserver !== "function") return;
     const hook5 = () => {
       const l = d.getElementById("TextAreaChatLog");
       if (!l || l === V.obsOn) return;
       if (V.obs) V.obs.disconnect();
       V.obsOn = l;
-      V.obs = new W19.MutationObserver((ms) => {
+      V.obs = new W20.MutationObserver((ms) => {
         for (const m of ms) for (const n of m.addedNodes) fadeOne(n);
       });
       V.obs.observe(l, { childList: true });
@@ -31411,7 +31489,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function fadeOne(n) {
     try {
       if (!V.on || !n || !n.classList || !/\bChatMessage(Chat|Whisper)\b/.test(n.className)) return;
-      const s = Number(n.getAttribute("data-sender")), me9 = W19.Player && W19.Player.MemberNumber;
+      const s = Number(n.getAttribute("data-sender")), me9 = W20.Player && W20.Player.MemberNumber;
       if (!s || s === me9 || s === BOT_MEMBER || s === V.on.crafter || oocOf(n)) return;
       setTimeout(() => {
         if (V.on) n.classList.add("fhc-vfade");
@@ -31422,7 +31500,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var size = () => ({ w: V.el && (V.el.clientWidth || parseFloat(V.el.style.width)) || 500, h: V.el && (V.el.clientHeight || parseFloat(V.el.style.height)) || 1e3 });
   var fx = (cls, ms, set2) => {
     if (!V.el) return;
-    const x = W19.document.createElement("div");
+    const x = W20.document.createElement("div");
     x.className = cls;
     set2(x);
     V.el.appendChild(x);
@@ -31444,7 +31522,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       x.style.left = (g ? g.faceX : w / 2) + "px";
       x.style.top = Math.max(8, (g ? g.top : 80) - 40) + "px";
       Array.from(String(text3).slice(0, 70)).forEach((c, i) => {
-        const s = W19.document.createElement("span");
+        const s = W20.document.createElement("span");
         s.textContent = c === " " ? "\xA0" : c;
         s.style.animationDelay = i * 0.08 + "s";
         x.appendChild(s);
@@ -31522,7 +31600,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function word() {
     if (!V.el) return;
-    const w = W19.document.createElement("div");
+    const w = W20.document.createElement("div");
     w.className = "sub";
     w.textContent = V.given.length ? V.given.shift() : V.fed.length && Math.random() < 0.5 ? V.fed.shift() : pick(wordsOf());
     V.wordNow = w.textContent;
@@ -31569,7 +31647,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var animal = () => tranceState.me && tranceState.me.animal || "animal";
   function words() {
-    const me9 = tranceState.me || {}, P10 = W19.Player || {}, a = animal();
+    const me9 = tranceState.me || {}, P10 = W20.Player || {}, a = animal();
     const dr = droneNow();
     return {
       name: String(V.name && V.name.pet || P10.Nickname || P10.Name || "sugar"),
@@ -31699,7 +31777,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!V.el || !text3) return;
     const old = V.el.querySelectorAll(".sugg");
     if (old.length > 1) old[0].remove();
-    const d = W19.document.createElement("div");
+    const d = W20.document.createElement("div");
     d.className = "sugg";
     d.textContent = String(text3).slice(0, 200);
     if (faint) d.style.setProperty("--so", ".6");
@@ -31753,20 +31831,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var inRoom = () => {
     try {
-      return typeof W19.ServerPlayerIsInChatRoom !== "function" || W19.ServerPlayerIsInChatRoom();
+      return typeof W20.ServerPlayerIsInChatRoom !== "function" || W20.ServerPlayerIsInChatRoom();
     } catch (e) {
       return false;
     }
   };
   var roomSend = (type, data, to) => {
     try {
-      W19.ServerSend("ChatRoomChat", makeMsg(type, data, to));
+      W20.ServerSend("ChatRoomChat", makeMsg(type, data, to));
     } catch (e) {
     }
   };
   function herdMates() {
     if (!V.on) return [];
-    const now2 = Date.now(), here2 = new Set((W19.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
+    const now2 = Date.now(), here2 = new Set((W20.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
     return Object.keys(V.rv).map(Number).filter((mn) => {
       const x = V.rv[mn];
       return x && x.on && x.code === V.on.code && now2 - x.at < 75e3 && here2.has(mn) && mn !== myMn();
@@ -31842,7 +31920,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function roomTick() {
     if (!ctx2 || isBot2()) return;
-    const now2 = Date.now(), here2 = new Set((W19.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
+    const now2 = Date.now(), here2 = new Set((W20.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
     for (const mn of Object.keys(V.rv)) if (now2 - V.rv[mn].at > 75e3 || !here2.has(Number(mn))) {
       delete V.rv[mn];
       if (V.peek && V.peek.mn === Number(mn)) closePeek("\u{1F300} Their visor's gone quiet.");
@@ -31904,16 +31982,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
   ];
   var EMOTE_HERD = ["{n} and the others in the same visors sway together, breathin' as one.", "{n} stands with the rest of their visored herd, all of them slack and quiet, all of them glowin' pink."];
   function roomEmote() {
-    const P10 = W19.Player || {}, n = String(P10.Nickname || P10.Name || "Somebody");
+    const P10 = W20.Player || {}, n = String(P10.Nickname || P10.Name || "Somebody");
     const pool = herdMates().length && leaderOf() === myMn() ? EMOTE_HERD : V.depth >= 0.4 ? EMOTE_DEEP : EMOTE_LIGHT;
     const line3 = pick(pool).replace(/\{n\}/g, n).replace(/\b(snap)(s)\b/gi, "$1\u2060$2");
     try {
-      W19.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + line3 });
+      W20.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + line3 });
     } catch (e) {
     }
   }
   function tint() {
-    const d = W19.document;
+    const d = W20.document;
     if (!d || !d.head) return;
     const mns = Object.keys(V.rv).filter((mn) => V.rv[mn].on && /^\d+$/.test(mn)), key3 = mns.join(",");
     let s = d.getElementById("fhc-visor-room");
@@ -31934,8 +32012,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function headAt(C3, X, Y, Z) {
     const HR = Number(C3.HeightRatio) || 1;
-    const xo = typeof W19.CharacterAppearanceXOffset === "function" ? W19.CharacterAppearanceXOffset(C3, HR) : 500 * (1 - HR) / 2;
-    const yo = typeof W19.CharacterAppearanceYOffset === "function" ? W19.CharacterAppearanceYOffset(C3, HR) : 1e3 * (1 - HR);
+    const xo = typeof W20.CharacterAppearanceXOffset === "function" ? W20.CharacterAppearanceXOffset(C3, HR) : 500 * (1 - HR) / 2;
+    const yo = typeof W20.CharacterAppearanceYOffset === "function" ? W20.CharacterAppearanceYOffset(C3, HR) : 1e3 * (1 - HR);
     return { HR, xo, yo, hx: X + (xo + 250 * HR) * Z, hy: Y + (yo + 138 * HR) * Z };
   }
   var EYE_AT = [[222.5, 159], [277, 159]];
@@ -31947,12 +32025,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return !!(a && a.on || b && b.on);
   }
   function eyesOver(C3, X, Y, Z) {
-    if ((ctx2.prefs() || {}).noEyes || !underOf(C3) || !W19.MainCanvas || !W19.MainCanvas.getContext) return;
+    if ((ctx2.prefs() || {}).noEyes || !underOf(C3) || !W20.MainCanvas || !W20.MainCanvas.getContext) return;
     try {
       if (typeof C3.IsInverted === "function" && C3.IsInverted()) return;
     } catch (e) {
     }
-    const g = W19.MainCanvas.getContext("2d"), p = headAt(C3, X, Y, Z), spin = calmNow() ? 0 : Date.now() / 1e3 * 1.4, mode = cbNow();
+    const g = W20.MainCanvas.getContext("2d"), p = headAt(C3, X, Y, Z), spin = calmNow() ? 0 : Date.now() / 1e3 * 1.4, mode = cbNow();
     const col = cbCss("rgba(255,120,220,.92)", mode), glow5 = cbCss("rgba(190,110,240,.4)", mode), r = Math.max(2.5, 12.5 * p.HR * Z);
     g.save();
     for (const [ex, ey] of EYE_AT) {
@@ -31973,7 +32051,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     g.restore();
   }
-  var realOf = (C3) => C3 && C3.CharacterID === "HypnosisAddonIllusion" && W19.Player ? W19.Player : C3;
+  var realOf = (C3) => C3 && C3.CharacterID === "HypnosisAddonIllusion" && W20.Player ? W20.Player : C3;
   function overNow(a) {
     const o = a[4];
     if (o && typeof o === "object") return !o.destCanvas && !(o.drawAvatar !== false && o.drawStatusBubble === false && o.drawOverlay === false);
@@ -31985,8 +32063,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
     const x = C3 && V.rv[C3.MemberNumber];
-    if (!x || !x.on || C3.MemberNumber === myMn() || !W19.MainCanvas || !W19.MainCanvas.getContext) return;
-    const g = W19.MainCanvas.getContext("2d"), p = headAt(C3, X, Y, Z), t = Date.now() / 1e3, a = calmNow() ? 0.45 : 0.38 + 0.14 * Math.sin(2 * Math.PI * t / 4);
+    if (!x || !x.on || C3.MemberNumber === myMn() || !W20.MainCanvas || !W20.MainCanvas.getContext) return;
+    const g = W20.MainCanvas.getContext("2d"), p = headAt(C3, X, Y, Z), t = Date.now() / 1e3, a = calmNow() ? 0.45 : 0.38 + 0.14 * Math.sin(2 * Math.PI * t / 4);
     g.save();
     const rx = 78 * p.HR * Z, ry = 26 * p.HR * Z, gr = g.createRadialGradient(p.hx, p.hy, 0, p.hx, p.hy, rx);
     const cb = cbNow();
@@ -32047,7 +32125,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!x || !x.on) return;
     closePeek();
     if (!V.cache[x.code]) ask3(x.code);
-    const d = W19.document;
+    const d = W20.document;
     css2();
     const box3 = d.createElement("div");
     box3.id = "fhc-peek";
@@ -32182,7 +32260,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     if (m.w) {
-      const w = W19.document.createElement("div");
+      const w = W20.document.createElement("div");
       w.className = "w";
       w.textContent = String(m.w).slice(0, 24);
       p.st.appendChild(w);
@@ -32316,18 +32394,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function nameRule() {
     try {
-      const api5 = W19.bcx && W19.bcx.getModApi && W19.bcx.getModApi("FarmhandCompanion"), r = api5 && api5.getRuleState("alt_set_nickname");
+      const api5 = W20.bcx && W20.bcx.getModApi && W20.bcx.getModApi("FarmhandCompanion"), r = api5 && api5.getRuleState("alt_set_nickname");
       if (r && r.isEnforced) return "a BCX rule keeps your name";
     } catch (e) {
     }
     return "";
   }
-  var bcpOn = () => !!(W19.BCPlus && W19.BCPlus.loaded);
+  var bcpOn = () => !!(W20.BCPlus && W20.BCPlus.loaded);
   var LEVELS_IN = ["", "fun", "deep", "nhl"];
   var deeper = (a, b) => LEVELS_IN.indexOf(b) > LEVELS_IN.indexOf(a || "") ? b : a || "";
   var HOLD_H = { "": 1, fun: 1, deep: 24 };
   function nameOn() {
-    const L = look2(), P10 = W19.Player;
+    const L = look2(), P10 = W20.Player;
     if (!L.pet || !P10 || V.nameBack === V.on.code) return;
     if (!V.name || V.name.pet !== L.pet) V.name = { pet: L.pet, old: V.name ? V.name.old : String(P10.Nickname || ""), level: "" };
     Object.assign(V.name, { code: V.on.code, crafter: V.on.crafter, until: 0, perm: false });
@@ -32336,7 +32414,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (setNick(L.pet)) ctx2.toChat("\u{1F300} Your name's " + L.pet + " now. Anybody who says it takes you down.", "#a67fd4", true);
   }
   function setNick(n) {
-    const P10 = W19.Player;
+    const P10 = W20.Player;
     if (!P10) return false;
     if (String(P10.Nickname || "") === n) return true;
     const pet = !!(V.name && n === V.name.pet);
@@ -32347,13 +32425,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return false;
       }
     }
-    if (typeof W19.CharacterSetNickname !== "function") {
+    if (typeof W20.CharacterSetNickname !== "function") {
       failName("the game won't take it");
       return false;
     }
     let r = null;
     try {
-      r = W19.CharacterSetNickname(P10, n);
+      r = W20.CharacterSetNickname(P10, n);
     } catch (e) {
       r = "error";
     }
@@ -32390,7 +32468,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     keepName();
   }
   function nameTick() {
-    const n = V.name, P10 = W19.Player;
+    const n = V.name, P10 = W20.Player;
     if (!n || !P10) return;
     const now2 = Date.now(), wearing = !!(V.on && V.on.code === n.code);
     if (!wearing && !n.perm && !n.until) {
@@ -32429,7 +32507,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     V.name = null;
     keepName();
     if (V.on && V.on.code === n.code) V.nameBack = n.code;
-    if (!n.failed && String((W19.Player || {}).Nickname || "") === n.pet) setNick(n.old || "");
+    if (!n.failed && String((W20.Player || {}).Nickname || "") === n.pet) setNick(n.old || "");
     if (say5) ctx2.toChat(say5, "#a67fd4", true);
   }
   function nameHeard(msg) {
@@ -32482,7 +32560,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var noAfter = () => !!(ctx2 && (ctx2.prefs() || {}).noAfter);
   function afterDraw() {
-    const d = W19.document;
+    const d = W20.document;
     if (!d || !d.body) return;
     if (!(V.after && !V.on && ctx2 && !(ctx2.prefs() || {}).noVisor)) {
       if (V.afterEl) {
@@ -32515,7 +32593,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     V.afterEl.classList.toggle("calm", calmNow());
   }
   function afterWord() {
-    const w = W19.document.createElement("div");
+    const w = W20.document.createElement("div");
     w.className = "aw";
     w.textContent = pick(V.after.words);
     w.style.left = (Math.random() < 0.5 ? 2 + Math.random() * 10 : 78 + Math.random() * 12) + "%";
@@ -32586,9 +32664,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (m = /^https:\/\/(?:www\.)?archive\.org\/(?:details|embed)\/([A-Za-z0-9._-]{2,100})(?:[/?#].*)?$/i.exec(s)) return archiveOf(m[1]);
     const f = fixLink(s);
     if (f.url && isVideo(f.url)) return { url: f.url, note: f.note || "" };
-    if (f.bunny && typeof W19.fetch === "function") {
+    if (f.bunny && typeof W20.fetch === "function") {
       try {
-        const r = await W19.fetch(String(raw).trim(), { referrerPolicy: "no-referrer", credentials: "omit" });
+        const r = await W20.fetch(String(raw).trim(), { referrerPolicy: "no-referrer", credentials: "omit" });
         const html = r && r.ok ? await r.text() : "";
         const got = [...String(html).matchAll(/(?:https:)?\/\/([a-z0-9.-]+)\/([0-9a-f-]{36})\/play_(\d+)p\.mp4/gi)].sort((a, b) => Number(b[3]) - Number(a[3]))[0];
         if (got) return { url: "https://" + got[1] + "/" + got[2] + "/play_" + got[3] + "p.mp4", note: "a Bunny Stream page, made into its film (" + got[3] + "p)" };
@@ -32600,7 +32678,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return { url: "", note: f.url ? "not a film (it has to end in .mp4 or .webm, or be from a site the theater knows)" : f.note || "not a film's own address" };
   }
   async function getJson(url, opt2) {
-    const r = await W19.fetch(url, Object.assign({ credentials: "omit" }, opt2 || {}));
+    const r = await W20.fetch(url, Object.assign({ credentials: "omit" }, opt2 || {}));
     if (!r || !r.ok) {
       const e = new Error("not ok");
       e.status = r ? r.status : 0;
@@ -32693,7 +32771,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function tryLink(url) {
     return new Promise((done) => {
-      const vid = isVideo(url), m = W19.document.createElement(vid ? "video" : "img");
+      const vid = isVideo(url), m = W20.document.createElement(vid ? "video" : "img");
       let over = false;
       const finish3 = (r) => {
         if (over) return;
@@ -32721,11 +32799,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   async function movesOf(url) {
     try {
-      if (typeof W19.fetch !== "function") return null;
-      const ac = typeof W19.AbortController === "function" ? new W19.AbortController() : null, t = setTimeout(() => {
+      if (typeof W20.fetch !== "function") return null;
+      const ac = typeof W20.AbortController === "function" ? new W20.AbortController() : null, t = setTimeout(() => {
         if (ac) ac.abort();
       }, 1e4);
-      const r = await W19.fetch(url, { mode: "cors", referrerPolicy: "no-referrer", signal: ac ? ac.signal : void 0 });
+      const r = await W20.fetch(url, { mode: "cors", referrerPolicy: "no-referrer", signal: ac ? ac.signal : void 0 });
       clearTimeout(t);
       if (!r || !r.ok || typeof r.arrayBuffer !== "function") return null;
       return framesOf(new Uint8Array(await r.arrayBuffer()));
@@ -32866,7 +32944,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       result.appendChild(h("div", { style: { margin: "6px 0", padding: "6px 8px", border: "1px dashed #8a6aa0", borderRadius: "6px", userSelect: "all", fontFamily: "monospace" } }, line3));
       result.appendChild(btn("Copy it", () => {
         try {
-          W19.navigator.clipboard.writeText(line3);
+          W20.navigator.clipboard.writeText(line3);
         } catch (e) {
         }
       }, true));
@@ -33046,19 +33124,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (it) {
         it.Property = Object.assign({}, it.Property || {});
         const tr = it.Property.TypeRecord = Object.assign({}, it.Property.TypeRecord || {});
-        for (const area of m.splat) {
-          const want = (AREAS2[area] || []).filter((k2) => !tr[k2]);
+        for (const area2 of m.splat) {
+          const want = (AREAS2[area2] || []).filter((k2) => !tr[k2]);
           const any = Object.values(AREAS2).flat().filter((k2) => !tr[k2]);
           const k = (want.length ? want : any)[Math.floor(Math.random() * (want.length ? want : any).length)];
           if (k) {
             tr[k] = 1;
-            did.push(area);
+            did.push(area2);
           }
-          if (k && SPILL[area] && Math.random() < SPILL_CHANCE) {
-            const down = AREAS2[SPILL[area]].filter((x) => !tr[x]);
+          if (k && SPILL[area2] && Math.random() < SPILL_CHANCE) {
+            const down = AREAS2[SPILL[area2]].filter((x) => !tr[x]);
             if (down.length) {
               tr[down[Math.floor(Math.random() * down.length)]] = 1;
-              did.push(SPILL[area]);
+              did.push(SPILL[area2]);
             }
           }
         }
@@ -34139,7 +34217,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
 
   // extension/src/submit.js
-  var W20 = window;
+  var W21 = window;
   var FARM_TAG2 = "BnB Farm gear.";
   var GROUP_SLOT = {
     ItemButt: "plug",
@@ -34177,8 +34255,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function settingOf(asset, record) {
     const out = {};
     try {
-      if (!asset || !record || typeof record !== "object" || typeof W20.ExtendedItemGetData !== "function") return out;
-      const data = W20.ExtendedItemGetData(asset, asset.Archetype);
+      if (!asset || !record || typeof record !== "object" || typeof W21.ExtendedItemGetData !== "function") return out;
+      const data = W21.ExtendedItemGetData(asset, asset.Archetype);
       if (data && data.archetype === "typed" && Array.isArray(data.options) && Number.isInteger(record.typed) && data.options[record.typed]) out.opt = String(data.options[record.typed].Name).slice(0, 30);
       else if (data && data.archetype === "modular") {
         const rec = {};
@@ -34199,7 +34277,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return Object.assign(p, settingOf(it.Asset, it.Property && it.Property.TypeRecord));
   }
   function outfitKit() {
-    const P10 = W20.Player, out = [], seen4 = /* @__PURE__ */ new Set();
+    const P10 = W21.Player, out = [], seen4 = /* @__PURE__ */ new Set();
     for (const it of P10 && Array.isArray(P10.Appearance) ? P10.Appearance : []) {
       const p = pieceOf(it);
       if (!p || seen4.has(p.slot)) continue;
@@ -34209,10 +34287,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return out.slice(0, 18);
   }
   function myCrafts() {
-    const list2 = W20.Player && Array.isArray(W20.Player.Crafting) ? W20.Player.Crafting : [], out = [];
+    const list2 = W21.Player && Array.isArray(W21.Player.Crafting) ? W21.Player.Crafting : [], out = [];
     list2.forEach((c, i) => {
       if (!c || !c.Item || farmGear(c)) return;
-      const all = Array.isArray(W20.Asset) ? W20.Asset : [], fam = W20.Player && W20.Player.AssetFamily || "Female3DCG";
+      const all = Array.isArray(W21.Asset) ? W21.Asset : [], fam = W21.Player && W21.Player.AssetFamily || "Female3DCG";
       const a = all.find((x) => x && x.Name === c.Item && x.Group && x.Group.Family === fam && GROUP_SLOT[x.Group.Name]);
       if (!a) return;
       out.push({
@@ -34279,7 +34357,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const u = ctx9.ui, kind = KINDS3.some(([k]) => k === u.sbKind) ? u.sbKind : "idea", set2 = (k, v) => ctx9.setUi({ [k]: v }, true);
     const pill = (id, label) => h("button", { type: "button", class: "fhc-pill" + (kind === id ? " on" : ""), onclick: () => ctx9.setUi({ sbKind: id }) }, label);
     const field4 = (k, label, ph, max) => h("label", { class: "fhc-label" }, label, h("input", { class: "fhc-in", value: u[k] || "", maxlength: max || 60, placeholder: ph || "", oninput: (e) => set2(k, e.target.value) }));
-    const area = (k, label, ph, rows3, max) => h("label", { class: "fhc-label" }, label, h("textarea", { class: "fhc-in", rows: rows3 || 3, maxlength: max || 400, placeholder: ph || "", oninput: (e) => set2(k, e.target.value) }, u[k] || ""));
+    const area2 = (k, label, ph, rows3, max) => h("label", { class: "fhc-label" }, label, h("textarea", { class: "fhc-in", rows: rows3 || 3, maxlength: max || 400, placeholder: ph || "", oninput: (e) => set2(k, e.target.value) }, u[k] || ""));
     const sel = (k, label, opts, now2) => h("label", { class: "fhc-label" }, label, h(
       "select",
       { class: "fhc-sel", onchange: (e) => ctx9.setUi({ [k]: e.target.value }) },
@@ -34302,9 +34380,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ctx9.setUi({ sbTitle: "", sbNote: "", sbLines: "", sbCatches: "", sbPuts: "", sbOut: "" });
     };
     let form = [];
-    if (kind === "idea") form = [area("sbText", "Your idea", "A hayride on Sundays, with a trap hidden in the hay\u2026", 4, 800)];
-    else if (kind === "bug") form = [area("sbText", "What went wrong", "I went in the milkin' stall and it never let me go, even after the timer ran out\u2026", 4, 800)];
-    else if (kind === "feedback") form = [area("sbText", "What you'd like to say", "", 4, 800)];
+    if (kind === "idea") form = [area2("sbText", "Your idea", "A hayride on Sundays, with a trap hidden in the hay\u2026", 4, 800)];
+    else if (kind === "bug") form = [area2("sbText", "What went wrong", "I went in the milkin' stall and it never let me go, even after the timer ran out\u2026", 4, 800)];
+    else if (kind === "feedback") form = [area2("sbText", "What you'd like to say", "", 4, 800)];
     else if (kind === "outfit") {
       const kit = (() => {
         try {
@@ -34331,16 +34409,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
       form = [
         field4("sbTitle", "The trap's name", "The Hayloft Swing"),
         sel("sbWhere", "Where it hides", [["anywhere", "anywhere"], ["barn", "the barn"], ["pasture", "the pasture"], ["receiving", "receiving"]], u.sbWhere || "anywhere"),
-        area("sbCatches", "How it catches them", "A rope swing that snaps tight round the ankles\u2026", 2),
-        area("sbPuts", "What it does to them, and puts on them", "Hung upside down, milked, plugged\u2026", 2),
-        area("sbOut", "How they get out", "Somebody has to cut the rope, or 20 minutes", 2, 300),
-        area("sbLines", "Some of its lines, one to a line (%n is their name)", "%n swings up into the rafters, legs kickin'.", 4, 2400)
+        area2("sbCatches", "How it catches them", "A rope swing that snaps tight round the ankles\u2026", 2),
+        area2("sbPuts", "What it does to them, and puts on them", "Hung upside down, milked, plugged\u2026", 2),
+        area2("sbOut", "How they get out", "Somebody has to cut the rope, or 20 minutes", 2, 300),
+        area2("sbLines", "Some of its lines, one to a line (%n is their name)", "%n swings up into the rafters, legs kickin'.", 4, 2400)
       ];
     } else {
       form = [
         sel("sbPool", "Where they're said", LINE_POOLS, u.sbPool || "trap:any"),
         muted("%n is the name of whoever it's about. Farm voice, frank. No round brackets."),
-        area("sbLines", "Your lines, one to a line (up to 6)", "%n moans round the gag as the cups latch on.", 5, 1800),
+        area2("sbLines", "Your lines, one to a line (up to 6)", "%n moans round the gag as the cups latch on.", 5, 1800),
         field4("sbTitle", "A name for them (if you like)", "lines for the stalls")
       ];
     }
@@ -34355,7 +34433,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       card(
         muted(EXPLAIN[kind]),
         ...form,
-        sub ? area("sbNote", "A note for the proprietors (optional)", "", 2) : null,
+        sub ? area2("sbNote", "A note for the proprietors (optional)", "", 2) : null,
         sub ? credit : null,
         h("div", { style: { marginTop: "6px" } }, btn("Send it", send5, true)),
         sub ? muted("Five submissions a day.") : null
@@ -34370,15 +34448,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/nuggetcut.js
-  var W21 = window;
+  var W22 = window;
   var others3 = /* @__PURE__ */ new Map();
   var KEEP_MS2 = 30 * 6e4;
   var sdk5 = null;
   var hooked5 = false;
   var mine4 = () => false;
-  var onBot4 = () => !!(W21.Player && W21.Player.MemberNumber === BOT_MEMBER);
-  var charOf5 = (mn) => Array.isArray(W21.ChatRoomCharacter) ? W21.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
-  var isPlayer = (C3) => C3 === W21.Player || typeof C3.IsPlayer === "function" && C3.IsPlayer();
+  var onBot4 = () => !!(W22.Player && W22.Player.MemberNumber === BOT_MEMBER);
+  var charOf5 = (mn) => Array.isArray(W22.ChatRoomCharacter) ? W22.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
+  var isPlayer = (C3) => C3 === W22.Player || typeof C3.IsPlayer === "function" && C3.IsPlayer();
   function nuggetOf(C3) {
     if (!C3 || onBot4()) return false;
     let on4 = false;
@@ -34418,7 +34496,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     clearTimeout(redrawT.get(key3));
     redrawT.set(key3, setTimeout(() => {
       try {
-        if (typeof W21.CharacterLoadCanvas === "function") W21.CharacterLoadCanvas(C3);
+        if (typeof W22.CharacterLoadCanvas === "function") W22.CharacterLoadCanvas(C3);
       } catch (e) {
         warnSome("[Farmhand Companion] nugget redraw:", e);
       }
@@ -34460,7 +34538,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var send3 = (type, data) => {
     try {
-      if (W21.ServerSend && (!W21.ServerPlayerIsInChatRoom || W21.ServerPlayerIsInChatRoom())) W21.ServerSend("ChatRoomChat", makeMsg(type, data));
+      if (W22.ServerSend && (!W22.ServerPlayerIsInChatRoom || W22.ServerPlayerIsInChatRoom())) W22.ServerSend("ChatRoomChat", makeMsg(type, data));
     } catch (e) {
     }
   };
@@ -34481,11 +34559,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       toldAt3 = Date.now();
       send3("nug", { on: true });
     } else if (was2) send3("nug", { on: false });
-    if (on4 !== was2) redrawC(W21.Player, 0);
+    if (on4 !== was2) redrawC(W22.Player, 0);
   }
   function onNugMsg(m) {
     const mn = m.from;
-    if (!mn || W21.Player && mn === W21.Player.MemberNumber || onBot4()) return;
+    if (!mn || W22.Player && mn === W22.Player.MemberNumber || onBot4()) return;
     if (m.type === "nugAsk") {
       let on4 = false;
       try {
@@ -34507,18 +34585,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } else if (others3.delete(mn)) redrawC(charOf5(mn), 0);
   }
   function nuggetPose(on4) {
-    const P10 = W21.Player;
-    if (!P10 || typeof W21.PoseSetActive !== "function") return false;
+    const P10 = W22.Player;
+    if (!P10 || typeof W22.PoseSetActive !== "function") return false;
     const want = on4 ? NUGGET_POSE : "BaseUpper", now2 = Array.isArray(P10.ActivePose) ? P10.ActivePose : [];
     if (now2.includes(want) || !on4 && !now2.includes(NUGGET_POSE)) return false;
     try {
-      if (typeof W21.PoseCategoryAvailable === "function" && !W21.PoseCategoryAvailable(P10, "BodyUpper")) return false;
+      if (typeof W22.PoseCategoryAvailable === "function" && !W22.PoseCategoryAvailable(P10, "BodyUpper")) return false;
     } catch (e) {
     }
     try {
-      W21.PoseSetActive(P10, want);
-      W21.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P10.ActivePose });
-      if (typeof W21.CharacterLoadCanvas === "function") W21.CharacterLoadCanvas(P10);
+      W22.PoseSetActive(P10, want);
+      W22.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P10.ActivePose });
+      if (typeof W22.CharacterLoadCanvas === "function") W22.CharacterLoadCanvas(P10);
       return true;
     } catch (e) {
       warnSome("[Farmhand Companion] nugget pose:", e);
@@ -34540,7 +34618,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }, 5e3);
   }
-  if (W21.__FARMHAND_TEST__) W21.__nuggetCut = { nuggetOf, nuggetLayers, others: others3, onNugMsg, nuggetTell, nuggetPose };
+  if (W22.__FARMHAND_TEST__) W22.__nuggetCut = { nuggetOf, nuggetLayers, others: others3, onNugMsg, nuggetTell, nuggetPose };
 
   // shared/dronepath.js
   var RANKS = ["Trainee unit", "Unit", "Senior unit", "Model unit", "Perfect unit", "Empty unit"];
@@ -34639,7 +34717,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var startDepth = (rank) => START_DEPTH[Math.max(0, Math.min(5, rank | 0))];
 
   // extension/src/wtimer.js
-  var W22 = window;
+  var W23 = window;
   var worker2 = null;
   var seq = 0;
   var tried = false;
@@ -34648,9 +34726,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (tried) return worker2;
     tried = true;
     try {
-      if (typeof W22.Worker !== "function" || typeof W22.Blob !== "function" || !W22.URL || typeof W22.URL.createObjectURL !== "function") return null;
+      if (typeof W23.Worker !== "function" || typeof W23.Blob !== "function" || !W23.URL || typeof W23.URL.createObjectURL !== "function") return null;
       const src = "const T={};onmessage=function(e){var d=e.data;if(d&&d.clear){clearTimeout(T[d.clear]);clearInterval(T[d.clear]);delete T[d.clear];return;}if(d&&d.set){T[d.set]=(d.every?setInterval:setTimeout)(function(){if(!d.every)delete T[d.set];postMessage(d.set);},d.ms);}};";
-      const w = new W22.Worker(W22.URL.createObjectURL(new W22.Blob([src], { type: "application/javascript" })));
+      const w = new W23.Worker(W23.URL.createObjectURL(new W23.Blob([src], { type: "application/javascript" })));
       w.onmessage = (e) => {
         const j = jobs.get(e.data);
         if (!j) return;
@@ -34697,10 +34775,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function pumpHidden() {
     try {
-      if (!W22.document || !W22.document.hidden || W22.CurrentScreen !== "ChatRoom") return false;
-      if (W22.ChatRoomMapViewMovement && typeof W22.ChatRoomMapViewMovementProcess === "function") W22.ChatRoomMapViewMovementProcess();
-      if (typeof W22.ChatRoomMapViewUpdatePlayerSync === "function") W22.ChatRoomMapViewUpdatePlayerSync();
-      if (typeof W22.ServerSendQueueProcess === "function") W22.ServerSendQueueProcess();
+      if (!W23.document || !W23.document.hidden || W23.CurrentScreen !== "ChatRoom") return false;
+      if (W23.ChatRoomMapViewMovement && typeof W23.ChatRoomMapViewMovementProcess === "function") W23.ChatRoomMapViewMovementProcess();
+      if (typeof W23.ChatRoomMapViewUpdatePlayerSync === "function") W23.ChatRoomMapViewUpdatePlayerSync();
+      if (typeof W23.ServerSendQueueProcess === "function") W23.ServerSendQueueProcess();
       return true;
     } catch (e) {
       return false;
@@ -34708,7 +34786,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/cues.js
-  var W23 = window;
+  var W24 = window;
   var ctx3 = null;
   function initCues(c) {
     ctx3 = c;
@@ -34728,15 +34806,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     ink: ctx3.panel.prefs.ink ? void 0 : true,
     strip: ctx3.panel.prefs.strip ? void 0 : true
   });
-  var mapOn = () => typeof W23.ChatRoomMapViewIsActive === "function" && W23.ChatRoomMapViewIsActive() && W23.Player && W23.Player.MapData && W23.Player.MapData.Pos;
-  var others4 = () => (W23.ChatRoomCharacter || []).filter((c) => c && c.MemberNumber !== (W23.Player && W23.Player.MemberNumber));
+  var mapOn = () => typeof W24.ChatRoomMapViewIsActive === "function" && W24.ChatRoomMapViewIsActive() && W24.Player && W24.Player.MapData && W24.Player.MapData.Pos;
+  var others4 = () => (W24.ChatRoomCharacter || []).filter((c) => c && c.MemberNumber !== (W24.Player && W24.Player.MemberNumber));
   var lastSight = "";
   function sightTick() {
     try {
-      if (W23.CurrentScreen !== "ChatRoom" || !mapOn() || typeof W23.ChatRoomMapViewCharacterIsVisible !== "function") return;
-      const see = others4().filter((c) => W23.ChatRoomMapViewCharacterIsVisible(c)).map((c) => c.MemberNumber).sort();
-      const hear = others4().filter((c) => typeof W23.ChatRoomMapViewCharacterIsHearable === "function" && W23.ChatRoomMapViewCharacterIsHearable(c)).map((c) => c.MemberNumber).sort();
-      const LS2 = W23.Player && W23.Player.LSCG, S5 = LS2 && LS2.SplatterModule;
+      if (W24.CurrentScreen !== "ChatRoom" || !mapOn() || typeof W24.ChatRoomMapViewCharacterIsVisible !== "function") return;
+      const see = others4().filter((c) => W24.ChatRoomMapViewCharacterIsVisible(c)).map((c) => c.MemberNumber).sort();
+      const hear = others4().filter((c) => typeof W24.ChatRoomMapViewCharacterIsHearable === "function" && W24.ChatRoomMapViewCharacterIsHearable(c)).map((c) => c.MemberNumber).sort();
+      const LS2 = W24.Player && W24.Player.LSCG, S5 = LS2 && LS2.SplatterModule;
       const splat = S5 ? !!(S5.enabled && S5.taker !== false && (!LS2.GlobalModule || LS2.GlobalModule.enabled !== false)) : void 0;
       const key3 = see.join(",") + "|" + hear.join(",") + "|" + splat;
       if (key3 === lastSight && Date.now() - (sightTick.at || 0) < 12e4) return;
@@ -34752,13 +34830,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var DIRS = [["North", 0, -1], ["South", 0, 1], ["West", -1, 0], ["East", 1, 0]];
   function canStep(x, y) {
     try {
-      return W23.ChatRoomMapViewCanEnterTile(x, y) > 0;
+      return W24.ChatRoomMapViewCanEnterTile(x, y) > 0;
     } catch (e) {
       return false;
     }
   }
   function findPath(from, to) {
-    const wide = W23.ChatRoomMapViewWidth || 40, high = W23.ChatRoomMapViewHeight || 40, key3 = (x, y) => x + "," + y;
+    const wide = W24.ChatRoomMapViewWidth || 40, high = W24.ChatRoomMapViewHeight || 40, key3 = (x, y) => x + "," + y;
     const goal = (x, y) => Math.max(Math.abs(x - to.X), Math.abs(y - to.Y)) <= (canStep(to.X, to.Y) ? 0 : 1);
     const prev = /* @__PURE__ */ new Map([[key3(from.X, from.Y), null]]), q2 = [[from.X, from.Y]];
     while (q2.length) {
@@ -34791,8 +34869,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (walk && !walk.heel) walk = null;
       ctx3.toBot("leadNo", { id: m.id });
     };
-    if (!pref("noLead") || !mapOn() || typeof W23.ChatRoomMapViewMove !== "function") return no();
-    const from = W23.Player.MapData.Pos, to = { X: m.X, Y: m.Y };
+    if (!pref("noLead") || !mapOn() || typeof W24.ChatRoomMapViewMove !== "function") return no();
+    const from = W24.Player.MapData.Pos, to = { X: m.X, Y: m.Y };
     const path = findPath(from, to);
     if (!path) return no();
     if (!path.length) {
@@ -34811,7 +34889,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function stepWalk() {
-    const w = walk, p = W23.Player && W23.Player.MapData && W23.Player.MapData.Pos;
+    const w = walk, p = W24.Player && W24.Player.MapData && W24.Player.MapData.Pos;
     const end2 = (ok2) => {
       if (walk === w) walk = null;
       stepping = false;
@@ -34839,9 +34917,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       Object.assign(w, { path, i: 0, stuck: Date.now(), retried: true });
     }
     pumpHidden();
-    if (W23.ChatRoomMapViewMovement == null) {
+    if (W24.ChatRoomMapViewMovement == null) {
       try {
-        W23.ChatRoomMapViewMove(w.path[w.i]);
+        W24.ChatRoomMapViewMove(w.path[w.i]);
       } catch (e) {
       }
     }
@@ -34863,7 +34941,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function heelTick() {
     try {
-      if (!heel || heel.hold || W23.CurrentScreen !== "ChatRoom" || !mapOn() || !pref("noLead") || typeof W23.ChatRoomMapViewMove !== "function") return;
+      if (!heel || heel.hold || W24.CurrentScreen !== "ChatRoom" || !mapOn() || !pref("noLead") || typeof W24.ChatRoomMapViewMove !== "function") return;
       if (heel.until && heel.until < Date.now()) {
         heel = null;
         return;
@@ -34875,7 +34953,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         t.push({ X: lp.X, Y: lp.Y });
         if (t.length > 4) t.shift();
       }
-      const me9 = W23.Player.MapData.Pos;
+      const me9 = W24.Player.MapData.Pos;
       if (Math.max(Math.abs(me9.X - lp.X), Math.abs(me9.Y - lp.Y)) <= 1) {
         if (walk && walk.heel) walk = null;
         return;
@@ -34903,12 +34981,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   function face(m) {
     const f = FACES[m.mood];
-    if (!f || !pref("noFace") || typeof W23.CharacterSetFacialExpression !== "function" || !W23.Player) return;
+    if (!f || !pref("noFace") || typeof W24.CharacterSetFacialExpression !== "function" || !W24.Player) return;
     const secs = m.mood === "clear" ? null : Math.max(5, Math.min(1800, Number(m.secs) || 30));
     for (const [g, e] of Object.entries(f)) {
       try {
-        W23.CharacterSetFacialExpression(W23.Player, g, e, secs);
-        if (g === "Eyes") W23.CharacterSetFacialExpression(W23.Player, "Eyes2", e, secs);
+        W24.CharacterSetFacialExpression(W24.Player, g, e, secs);
+        if (g === "Eyes") W24.CharacterSetFacialExpression(W24.Player, "Eyes2", e, secs);
       } catch (e2) {
       }
     }
@@ -34957,35 +35035,35 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var QUIET = { stall: 0.35, latch: 0.35, unlatch: 0.35, pump: 0.4, machine: 0.4, inflate: 0.4, hiss: 0.4, buzz: 0.3, zap: 0.35, clamp: 0.45, softgate: 0.4 };
   function sound2(m) {
     const f = SOUNDS[m.name];
-    if (!f || !pref("noSound") || typeof W23.AudioPlayInstantSound !== "function") return;
-    const vol = W23.Player && W23.Player.AudioSettings && W23.Player.AudioSettings.Volume || 0;
+    if (!f || !pref("noSound") || typeof W24.AudioPlayInstantSound !== "function") return;
+    const vol = W24.Player && W24.Player.AudioSettings && W24.Player.AudioSettings.Volume || 0;
     try {
-      W23.AudioPlayInstantSound("Audio/" + f + ".mp3", vol * (QUIET[m.name] || 0.6));
+      W24.AudioPlayInstantSound("Audio/" + f + ".mp3", vol * (QUIET[m.name] || 0.6));
     } catch (e) {
     }
   }
   function trance(m) {
-    let el2 = W23.document.getElementById("fhc-trance");
+    let el2 = W24.document.getElementById("fhc-trance");
     const lvl = pref("noTrance") ? Math.max(0, Math.min(3, Number(m.level) || 0)) : 0;
     if (!lvl) {
       if (el2) el2.remove();
       return;
     }
     if (!el2) {
-      el2 = W23.document.createElement("div");
+      el2 = W24.document.createElement("div");
       el2.id = "fhc-trance";
       el2.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9998;transition:opacity 4s;opacity:0;animation:fhcTrance 6s ease-in-out infinite";
-      if (!W23.document.getElementById("fhc-trance-css")) {
-        const s = W23.document.createElement("style");
+      if (!W24.document.getElementById("fhc-trance-css")) {
+        const s = W24.document.createElement("style");
         s.id = "fhc-trance-css";
         s.textContent = "@keyframes fhcTrance{0%,100%{filter:brightness(1)}50%{filter:brightness(0.85)}}";
-        W23.document.head.appendChild(s);
+        W24.document.head.appendChild(s);
       }
-      W23.document.body.appendChild(el2);
+      W24.document.body.appendChild(el2);
     }
     const edge = [0, 0.25, 0.45, 0.65][lvl], inner = [0, 55, 42, 30][lvl];
     el2.style.background = "radial-gradient(ellipse at center, transparent " + inner + "%, rgba(70,20,90," + edge + ") 100%)";
-    (W23.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => {
+    (W24.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => {
       el2.style.opacity = "1";
     });
   }
@@ -35057,13 +35135,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var recentFeel = [];
   function feelTick() {
     try {
-      if (!pref("noFeelings") || W23.CurrentScreen !== "ChatRoom" || !W23.Player || !ctx3.panel.s || !ctx3.panel.s.onBooks) return;
+      if (!pref("noFeelings") || W24.CurrentScreen !== "ChatRoom" || !W24.Player || !ctx3.panel.s || !ctx3.panel.s.onBooks) return;
       if (Date.now() < (feelTick.next || 0)) return;
       feelTick.next = Date.now() + (7 + Math.random() * 6) * 6e4;
-      const s = ctx3.panel.s, items = (W23.Player.Appearance || []).filter((x) => x && x.Asset && x.Asset.Group);
+      const s = ctx3.panel.s, items = (W24.Player.Appearance || []).filter((x) => x && x.Asset && x.Asset.Group);
       const grp = (g) => items.find((x) => x.Asset.Group.Name === g);
       const eff2 = (x) => [].concat(x.Property && x.Property.Effect || [], x.Asset.Effect || []);
-      const arousal = W23.Player.ArousalSettings && W23.Player.ArousalSettings.Progress || 0;
+      const arousal = W24.Player.ArousalSettings && W24.Player.ArousalSettings.Progress || 0;
       const kinds = [];
       if (grp("ItemButt")) kinds.push("plug");
       if (items.some((x) => eff2(x).includes("Chaste")) && arousal > 40) kinds.push("chaste");
@@ -35084,17 +35162,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       console.warn("[Farmhand Companion] feelings:", e);
     }
   }
-  var mapWidth = () => Number(W23.ChatRoomMapViewSplitPosition) || 1e3;
-  var mapCentred = () => (Number((/R(\d+)/.exec(String(W23.GameVersion || "")) || [])[1]) || 0) >= 135;
+  var mapWidth = () => Number(W24.ChatRoomMapViewSplitPosition) || 1e3;
+  var mapCentred = () => (Number((/R(\d+)/.exec(String(W24.GameVersion || "")) || [])[1]) || 0) >= 135;
   function drawMarkers() {
     try {
       const s = ctx3.panel.s;
-      if (!s || !s.staff || !Array.isArray(s.herd) || !pref("noMarkers") || !mapOn() || typeof W23.DrawText !== "function") return;
-      const R2 = W23.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R2 * 2 + 1), me9 = W23.Player.MapData.Pos;
+      if (!s || !s.staff || !Array.isArray(s.herd) || !pref("noMarkers") || !mapOn() || typeof W24.DrawText !== "function") return;
+      const R2 = W24.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R2 * 2 + 1), me9 = W24.Player.MapData.Pos;
       const MW = mapWidth(), left2 = mapCentred() ? (MW - tile) / 2 : R2 * tile;
       for (const x of s.herd) {
-        const C3 = (W23.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
-        if (!C3 || !C3.MapData || !C3.MapData.Pos || !W23.ChatRoomMapViewCharacterIsVisible(C3)) continue;
+        const C3 = (W24.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
+        if (!C3 || !C3.MapData || !C3.MapData.Pos || !W24.ChatRoomMapViewCharacterIsVisible(C3)) continue;
         const tags = [];
         if (x.milk !== null && x.milk >= 75) tags.push(["M", "#7fa8c9"]);
         if (x.heat) tags.push(["H", "#d9534f"]);
@@ -35104,7 +35182,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (!tags.length) continue;
         const sx = (C3.MapData.Pos.X - me9.X) * tile + left2, sy = (C3.MapData.Pos.Y - me9.Y) * tile + R2 * tile;
         if (sx < 0 || sy < 0 || sx > MW || sy > 1e3) continue;
-        tags.forEach(([t, col], i) => W23.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
+        tags.forEach(([t, col], i) => W24.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
       }
     } catch (e) {
     }
@@ -35121,11 +35199,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function arouse(m) {
     try {
-      if (!stirOn() || !W23.Player || !W23.Player.ArousalSettings || typeof W23.ActivitySetArousal !== "function") return;
-      if (W23.Player.ArousalSettings.Active === "Inactive" || W23.Player.ArousalSettings.Active === "NoMeter") return;
-      const cur = Number(W23.Player.ArousalSettings.Progress) || 0, cap2 = Math.max(0, Math.min(deniedNow() ? 94 : 100, Number(m.cap) || 100));
+      if (!stirOn() || !W24.Player || !W24.Player.ArousalSettings || typeof W24.ActivitySetArousal !== "function") return;
+      if (W24.Player.ArousalSettings.Active === "Inactive" || W24.Player.ArousalSettings.Active === "NoMeter") return;
+      const cur = Number(W24.Player.ArousalSettings.Progress) || 0, cap2 = Math.max(0, Math.min(deniedNow() ? 94 : 100, Number(m.cap) || 100));
       const next = Math.max(0, Math.min(cap2, cur + (Number(m.add) || 0)));
-      if (next > cur || m.add < 0) W23.ActivitySetArousal(W23.Player, next);
+      if (next > cur || m.add < 0) W24.ActivitySetArousal(W24.Player, next);
     } catch (e) {
       console.warn("[Farmhand Companion] arouse:", e);
     }
@@ -35133,11 +35211,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var VIBE_MODE = ["Low", "Medium", "High", "Maximum"];
   var vibeWas = null;
   var vibeTimer = null;
-  var vibeToys = () => (W23.Player && Array.isArray(W23.Player.Appearance) ? W23.Player.Appearance : []).filter((it) => it && it.Asset && it.Asset.Group && it.Property && typeof it.Property.Intensity === "number" && !(it.Property.LockedBy && typeof W23.DialogCanUnlock === "function" && !W23.DialogCanUnlock(W23.Player, it)));
+  var vibeToys = () => (W24.Player && Array.isArray(W24.Player.Appearance) ? W24.Player.Appearance : []).filter((it) => it && it.Asset && it.Asset.Group && it.Property && typeof it.Property.Intensity === "number" && !(it.Property.LockedBy && typeof W24.DialogCanUnlock === "function" && !W24.DialogCanUnlock(W24.Player, it)));
   function vibePush(toys) {
-    if (typeof W23.CharacterRefresh === "function") W23.CharacterRefresh(W23.Player, false);
-    if (typeof W23.ChatRoomCharacterItemUpdate === "function") toys.forEach((it) => W23.ChatRoomCharacterItemUpdate(W23.Player, it.Asset.Group.Name));
-    else if (typeof W23.ChatRoomCharacterUpdate === "function") W23.ChatRoomCharacterUpdate(W23.Player);
+    if (typeof W24.CharacterRefresh === "function") W24.CharacterRefresh(W24.Player, false);
+    if (typeof W24.ChatRoomCharacterItemUpdate === "function") toys.forEach((it) => W24.ChatRoomCharacterItemUpdate(W24.Player, it.Asset.Group.Name));
+    else if (typeof W24.ChatRoomCharacterUpdate === "function") W24.ChatRoomCharacterUpdate(W24.Player);
   }
   function vibeSet(it, level2, mode) {
     it.Property.Intensity = level2;
@@ -35193,7 +35271,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const t = next(args);
         try {
           const f = slowFactor();
-          return t > 0 && f > 1 && !(typeof W23.ChatRoomMapViewHasSuperPowers === "function" && W23.ChatRoomMapViewHasSuperPowers()) ? t * f : t;
+          return t > 0 && f > 1 && !(typeof W24.ChatRoomMapViewHasSuperPowers === "function" && W24.ChatRoomMapViewHasSuperPowers()) ? t * f : t;
         } catch (e) {
           return t;
         }
@@ -35223,7 +35301,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/dronescene.js
-  var W24 = window;
+  var W25 = window;
   var STANDBY_MS = 5e3;
   var PEEK_MS = 2e4;
   var VH = 1e3;
@@ -35325,12 +35403,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return {};
     }
   };
-  var dialogOpen = () => W24.CurrentCharacter != null;
-  var visorOn = () => !!(W24.document && W24.document.getElementById("fhc-visor"));
-  var offRoomNow = () => !!(W24.CurrentScreen && W24.CurrentScreen !== "ChatRoom");
+  var dialogOpen = () => W25.CurrentCharacter != null;
+  var visorOn = () => !!(W25.document && W25.document.getElementById("fhc-visor"));
+  var offRoomNow = () => !!(W25.CurrentScreen && W25.CurrentScreen !== "ChatRoom");
   function sceneSync() {
     const x = st();
-    const want = !!(x && x.screen !== false && W24.document && W24.document.body);
+    const want = !!(x && x.screen !== false && W25.document && W25.document.body);
     if (!want) {
       sceneOff();
       return;
@@ -35352,7 +35430,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function sceneOff() {
     if (S4.raf) {
       try {
-        (W24.cancelAnimationFrame || clearTimeout)(S4.raf);
+        (W25.cancelAnimationFrame || clearTimeout)(S4.raf);
       } catch (e) {
       }
       S4.raf = 0;
@@ -35382,15 +35460,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var sceneNow = () => ({ on: !!S4.el, shown: S4.shown, kind: S4.kind, standby: Date.now() < S4.standbyUntil, by: S4.standbyBy, peek: Date.now() < S4.peekUntil });
   function css3() {
-    const d = W24.document;
+    const d = W25.document;
     if (d.getElementById("fhc-drone-scene-css")) return;
     const s = d.createElement("style");
     s.id = "fhc-drone-scene-css";
-    s.textContent = "#fhc-drone-scene{position:fixed;z-index:9985;overflow:hidden;background:#000;pointer-events:auto}#fhc-drone-scene>*{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#fhc-drone-scene .body{filter:drop-shadow(0 0 14px var(--trim,#fff));animation:fhcDroneBreathe 9s ease-in-out infinite;transform-origin:50% 90%}#fhc-drone-scene .scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0,rgba(0,0,0,.18) 1px,transparent 1px,transparent 3px)}#fhc-drone-scene .vig{transition:opacity 4s}#fhc-drone-scene .mates>button{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;pointer-events:auto;border-radius:10px}#fhc-drone-scene .mates>button:hover{outline:1px solid var(--trim,#fff);background:rgba(255,255,255,.04)}#fhc-drone-scene .mates>button.sync{width:auto;height:auto;font:13px " + MONO + ";color:#ddd;background:rgba(10,10,14,.75);border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:1px 6px}#fhc-drone-scene .mates>button.sync:hover{color:#fff;border-color:var(--trim,#fff)}#fhc-drone-scene .peek{left:auto;top:auto;right:10px;bottom:10px;width:auto;height:auto;pointer-events:auto;cursor:pointer;font:12px " + MONO + ";background:rgba(10,10,14,.75);color:#ddd;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:3px 8px}@keyframes fhcDroneBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.006)}}";
+    s.textContent = "#fhc-drone-scene{position:fixed;z-index:59;overflow:hidden;background:#000;pointer-events:auto}#fhc-drone-scene>*{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#fhc-drone-scene .body{filter:drop-shadow(0 0 14px var(--trim,#fff));animation:fhcDroneBreathe 9s ease-in-out infinite;transform-origin:50% 90%}#fhc-drone-scene .scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0,rgba(0,0,0,.18) 1px,transparent 1px,transparent 3px)}#fhc-drone-scene .vig{transition:opacity 4s}#fhc-drone-scene .mates>button{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;pointer-events:auto;border-radius:10px}#fhc-drone-scene .mates>button:hover{outline:1px solid var(--trim,#fff);background:rgba(255,255,255,.04)}#fhc-drone-scene .mates>button.sync{width:auto;height:auto;font:13px " + MONO + ";color:#ddd;background:rgba(10,10,14,.75);border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:1px 6px}#fhc-drone-scene .mates>button.sync:hover{color:#fff;border-color:var(--trim,#fff)}#fhc-drone-scene .peek{left:auto;top:auto;right:10px;bottom:10px;width:auto;height:auto;pointer-events:auto;cursor:pointer;font:12px " + MONO + ";background:rgba(10,10,14,.75);color:#ddd;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:3px 8px}@keyframes fhcDroneBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.006)}}";
     d.head.appendChild(s);
   }
   function build2() {
-    const d = W24.document;
+    const d = W25.document;
     if (!d || !d.body) return;
     css3();
     const el2 = d.createElement("div");
@@ -35424,6 +35502,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     S4.el = el2;
     S4.clock = 0;
     S4.lastT = 0;
+    keepAbove(el2);
     const x = st();
     S4.kind = x ? x.type : "labour";
     colours();
@@ -35438,16 +35517,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (v) v.style.background = "radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 30%," + rgba(mix(T3.latex, "#000000", 0.6), 0.9) + " 100%)";
   }
   function place2() {
-    const d = W24.document, c = d.getElementById("MainCanvas");
+    const d = W25.document, c = d.getElementById("MainCanvas");
     if (!c || !S4.el) return;
     let split = 1e3;
     try {
-      if (typeof W24.ChatRoomMapViewIsActive === "function" && W24.ChatRoomMapViewIsActive() && Number(W24.ChatRoomMapViewSplitPosition) > 0) split = Math.max(500, Math.min(2e3, Number(W24.ChatRoomMapViewSplitPosition)));
+      if (typeof W25.ChatRoomMapViewIsActive === "function" && W25.ChatRoomMapViewIsActive() && Number(W25.ChatRoomMapViewSplitPosition) > 0) split = Math.max(500, Math.min(2e3, Number(W25.ChatRoomMapViewSplitPosition)));
     } catch (e) {
     }
     const r = c.getBoundingClientRect(), w = r.width * split / 2e3;
     Object.assign(S4.el.style, { left: r.left + "px", top: r.top + "px", width: w + "px", height: r.height + "px" });
-    const dpr = Math.min(2, W24.devicePixelRatio || 1), cw = Math.max(50, Math.round(w * dpr)), ch = Math.max(50, Math.round(r.height * dpr));
+    const dpr = Math.min(2, W25.devicePixelRatio || 1), cw = Math.max(50, Math.round(w * dpr)), ch = Math.max(50, Math.round(r.height * dpr));
     for (const cv of [S4.bg, S4.body, S4.fx, S4.hud]) if (cv && (cv.width !== cw || cv.height !== ch)) {
       cv.width = cw;
       cv.height = ch;
@@ -35476,7 +35555,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   };
   var mk2 = (w, h2) => {
-    const c = W24.document.createElement("canvas");
+    const c = W25.document.createElement("canvas");
     c.width = Math.max(1, Math.round(w));
     c.height = Math.max(1, Math.round(h2));
     return c;
@@ -35491,7 +35570,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       S4.raf = frame3();
     };
-    return S4.raf = typeof W24.requestAnimationFrame === "function" ? W24.requestAnimationFrame(go) : setTimeout(go, 40);
+    return S4.raf = typeof W25.requestAnimationFrame === "function" ? W25.requestAnimationFrame(go) : setTimeout(go, 40);
   }
   function draw3(now2) {
     if (!S4.shown || now2 - S4.lastF < 40) return;
@@ -35793,7 +35872,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!g) return;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, S4.body.width, S4.body.height);
-    const P10 = W24.Player, src = P10 && P10.Canvas;
+    const P10 = W25.Player, src = P10 && P10.Canvas;
     if (!src || !src.width || !src.height) return;
     const T3 = DRONE_TYPES[x.type] || DRONE_TYPES.labour, s = S4.s, CX = S4.v / 2, R2 = bodyRect2(src), nug = x.type === "nugget";
     const hh = VH * (nug ? 0.7 : 0.87), bottom = VH * (nug ? 0.842 : 0.985), ww = hh * R2.sw / R2.sh, bx = CX - ww / 2, by = bottom - hh, k = hh / R2.sh;
@@ -35824,7 +35903,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return out;
   }
   function drawMates(g, x) {
-    const room = W24.ChatRoomCharacter || [];
+    const room = W25.ChatRoomCharacter || [];
     const list2 = (x.mates || []).map((m) => Object.assign({ C: room.find((c) => c && c.MemberNumber === m.mn) }, m)).filter((m) => m.C && m.C.Canvas && m.C.Canvas.width);
     const slots = mateSlots(list2.length, S4.v), hits = [];
     list2.slice(0, slots.length).forEach((m, i) => {
@@ -35855,17 +35934,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!S4.el) return;
     let box3 = S4.el.querySelector(".mates");
     if (!box3) {
-      box3 = W24.document.createElement("div");
+      box3 = W25.document.createElement("div");
       box3.className = "mates";
       S4.el.insertBefore(box3, S4.el.querySelector(".peek"));
     }
-    const k = S4.s / Math.min(2, W24.devicePixelRatio || 1);
+    const k = S4.s / Math.min(2, W25.devicePixelRatio || 1);
     const key3 = hits.map((h2) => h2.mn + "@" + Math.round(h2.x * k) + "," + Math.round(h2.y * k) + "," + Math.round(h2.w * k) + (h2.sync ? "s" : "")).join("|");
     if (key3 === S4.mateKey) return;
     S4.mateKey = key3;
     box3.textContent = "";
     for (const h2 of hits) {
-      const b = W24.document.createElement("button");
+      const b = W25.document.createElement("button");
       b.type = "button";
       b.dataset.mn = String(h2.mn);
       b.title = h2.label + (h2.name ? " \xB7 " + h2.name : "") + ". Click to see them, like anybody in the room.";
@@ -35876,7 +35955,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       });
       box3.appendChild(b);
       if (h2.sync && ctx4 && ctx4.send) {
-        const s = W24.document.createElement("button");
+        const s = W25.document.createElement("button");
         s.type = "button";
         s.className = "sync";
         s.textContent = "\u21C4";
@@ -35895,11 +35974,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function openMate(mn) {
-    const C3 = (W24.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
+    const C3 = (W25.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
     if (!C3) return;
     try {
-      if (typeof W24.ChatRoomFocusCharacter === "function") W24.ChatRoomFocusCharacter(C3);
-      else if (typeof W24.CharacterSetCurrent === "function") W24.CharacterSetCurrent(C3);
+      if (typeof W25.ChatRoomFocusCharacter === "function") W25.ChatRoomFocusCharacter(C3);
+      else if (typeof W25.CharacterSetCurrent === "function") W25.CharacterSetCurrent(C3);
     } catch (e) {
       console.warn("[Farmhand Companion] drone screen, openin' a drone:", e);
     }
@@ -36217,14 +36296,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     g.restore();
   }
-  if (typeof W24 !== "undefined" && W24.__FARMHAND_TEST__) W24.__droneScene = { S: S4, sceneSync, sceneOff, sceneStandby, sceneNow, sceneWords, compliance, scenePanel, calledFor, userWord, mateSlots, draw: (t) => {
+  if (typeof W25 !== "undefined" && W25.__FARMHAND_TEST__) W25.__droneScene = { S: S4, sceneSync, sceneOff, sceneStandby, sceneNow, sceneWords, compliance, scenePanel, calledFor, userWord, mateSlots, draw: (t) => {
     S4.shown = true;
     S4.lastF = S4.lastB = S4.lastH = 0;
     draw3(t || 1e6);
   } };
 
   // extension/src/droneidle.js
-  var W25 = window;
+  var W26 = window;
   var BEAT_MIN = [2, 4];
   var FOLK_EACH_MS = 12 * 6e4;
   var FOLK_GAP_MS = 6e4;
@@ -36260,7 +36339,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   };
   function heatNow(depth) {
-    const A = W25.Player && W25.Player.ArousalSettings;
+    const A = W26.Player && W26.Player.ArousalSettings;
     if (A && A.Active !== "Inactive" && A.Active !== "NoMeter" && typeof A.Progress === "number") return A.Progress < 30 ? 0 : A.Progress < 65 ? 1 : 2;
     return Math.max(0, Math.min(2, (depth | 0) - 1));
   }
@@ -36276,7 +36355,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function poseBeat(D2) {
     if (D2.type === "nugget") return false;
     const P10 = posesFor(D2.type, ambientOn() && heatNow(api2.depth()) >= 1, D2.x && D2.x.kneel);
-    const now2 = W25.Player && Array.isArray(W25.Player.ActivePose) ? W25.Player.ActivePose : [];
+    const now2 = W26.Player && Array.isArray(W26.Player.ActivePose) ? W26.Player.ActivePose : [];
     const fresh2 = P10.filter((p2) => !(now2.includes(p2[0]) && now2.includes(p2[1])));
     if (!fresh2.length) return false;
     const p = pick2(fresh2);
@@ -36306,18 +36385,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   var TOUCH_OK = /* @__PURE__ */ new Set(["Grope", "Caress", "MasturbateHand", "Pinch"]);
   function touchBeat(kind) {
-    const P10 = W25.Player;
-    if (!P10 || typeof W25.ActivityAllowedForGroup !== "function" || typeof W25.ActivityRun !== "function") return false;
+    const P10 = W26.Player;
+    if (!P10 || typeof W26.ActivityAllowedForGroup !== "function" || typeof W26.ActivityRun !== "function") return false;
     const heat = heatNow(api2.depth());
     const list2 = (TOUCH[kind] || []).filter((t) => TOUCH_OK.has(t[0]) && (heat >= 1 || t[0] !== "MasturbateHand"));
     for (const [act2, grp] of list2.sort(() => Math.random() - 0.5)) {
       try {
-        const allowed = W25.ActivityAllowedForGroup(P10, grp) || [];
+        const allowed = W26.ActivityAllowedForGroup(P10, grp) || [];
         const it = allowed.find((x) => x && !x.Blocked && x.Activity && x.Activity.Name === act2);
         if (!it) continue;
-        const group = typeof W25.AssetGroupGet === "function" ? W25.AssetGroupGet(P10.AssetFamily, grp) : null;
+        const group = typeof W26.AssetGroupGet === "function" ? W26.AssetGroupGet(P10.AssetFamily, grp) : null;
         if (!group) continue;
-        W25.ActivityRun(P10, P10, group, { Activity: it.Activity, Group: grp, Item: it.Item }, true);
+        W26.ActivityRun(P10, P10, group, { Activity: it.Activity, Group: grp, Item: it.Item }, true);
         return true;
       } catch (e) {
       }
@@ -36366,10 +36445,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function folkTick(now2, D2) {
     if (now2 - api2.lastLine() < FOLK_GAP_MS) return false;
-    const me9 = W25.Player, at = posOf(me9);
+    const me9 = W26.Player, at = posOf(me9);
     if (!at) return false;
     const drones = new Set((D2.mates || []).map((m) => m.mn));
-    for (const C3 of W25.ChatRoomCharacter || []) {
+    for (const C3 of W26.ChatRoomCharacter || []) {
       const mn = C3 && C3.MemberNumber;
       if (!mn || mn === me9.MemberNumber || mn === api2.bot || drones.has(mn)) continue;
       if (dist(posOf(C3), at) > NEAR || now2 - (folkSeen.get(mn) || 0) < FOLK_EACH_MS) continue;
@@ -36381,9 +36460,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function duetTick(now2, D2) {
     if (now2 < duetAt || now2 - api2.lastLine() < FOLK_GAP_MS) return false;
-    const me9 = W25.Player, at = posOf(me9);
+    const me9 = W26.Player, at = posOf(me9);
     if (!at) return false;
-    const close3 = (m) => dist(posOf((W25.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === m.mn)), at) <= NEAR;
+    const close3 = (m) => dist(posOf((W26.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === m.mn)), at) <= NEAR;
     const near = (D2.mates || []).find((m) => m.bond && close3(m)) || (D2.mates || []).find((m) => m.mn > me9.MemberNumber && close3(m));
     if (!near) return false;
     duetAt = now2 + rnd(near.bond ? BOND_MIN : DUET_MIN);
@@ -36396,9 +36475,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   function heatTick(now2, D2) {
     if (now2 < heatAt || !ambientOn() || now2 - api2.lastLine() < FOLK_GAP_MS) return false;
-    const me9 = W25.Player, at = posOf(me9);
+    const me9 = W26.Player, at = posOf(me9);
     if (!at) return false;
-    const room = W25.ChatRoomCharacter || [];
+    const room = W26.ChatRoomCharacter || [];
     const hot = (D2.mates || []).map((m) => Object.assign({ C: room.find((c) => c && c.MemberNumber === m.mn) }, m)).filter((m) => m.C && dist(posOf(m.C), at) <= NEAR && needOf3(m.C) >= NEED).sort((a, b) => (b.bond ? 1 : 0) - (a.bond ? 1 : 0))[0];
     if (!hot) return false;
     heatAt = now2 + rnd(HEAT_MIN);
@@ -36409,7 +36488,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function idleTick(now2, due) {
     const D2 = api2 && api2.get();
     if (!D2 || D2.busy) return "";
-    if (D2.stand && D2.stand.key !== arrived && dist(posOf(W25.Player), D2.stand) <= 1) {
+    if (D2.stand && D2.stand.key !== arrived && dist(posOf(W26.Player), D2.stand) <= 1) {
       arrived = D2.stand.key;
       D2.place = D2.stand.place;
       api2.say("at." + D2.stand.place, {});
@@ -36420,12 +36499,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     beat(D2);
     return "beat";
   }
-  if (typeof W25 !== "undefined") W25.__droneIdle = { heatNow, posesFor, touchBeat, idleTick, idleReset, idleEnd, needOf: needOf3, BEAT_MIN, TOUCH, TOUCH_OK, setPosed: (v) => {
+  if (typeof W26 !== "undefined") W26.__droneIdle = { heatNow, posesFor, touchBeat, idleTick, idleReset, idleEnd, needOf: needOf3, BEAT_MIN, TOUCH, TOUCH_OK, setPosed: (v) => {
     posed = !!v;
   } };
 
   // extension/src/droneroutine.js
-  var W26 = window;
+  var W27 = window;
   var api3 = null;
   var LOWER = ["BaseLower", "Kneel", "KneelingSpread", "LegsClosed", "Spread", "LegsOpen"];
   var UPPER = ["BaseUpper", "Yoked", "OverTheHead", "BackBoxTie", "BackElbowTouch", "BackCuffs"];
@@ -36450,7 +36529,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!D2.rt || typeof D2.rt !== "object") D2.rt = {};
     return D2.rt;
   };
-  var poseNow = () => (W26.Player && Array.isArray(W26.Player.ActivePose) ? W26.Player.ActivePose : []).map(String);
+  var poseNow = () => (W27.Player && Array.isArray(W27.Player.ActivePose) ? W27.Player.ActivePose : []).map(String);
   function initRoutine(a) {
     api3 = a;
   }
@@ -36562,30 +36641,30 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var leashHeld = /* @__PURE__ */ new Set();
   function holdLeash(t, on4) {
-    const P10 = W26.Player, C3 = (W26.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === t);
-    const list2 = Array.isArray(W26.ChatRoomLeashList) ? W26.ChatRoomLeashList : null;
+    const P10 = W27.Player, C3 = (W27.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === t);
+    const list2 = Array.isArray(W27.ChatRoomLeashList) ? W27.ChatRoomLeashList : null;
     if (!on4) {
       leashHeld.delete(t);
-      if (!P10 || typeof W26.ServerSend !== "function" || list2 && !list2.includes(t)) return false;
+      if (!P10 || typeof W27.ServerSend !== "function" || list2 && !list2.includes(t)) return false;
       const dict2 = [{ SourceCharacter: P10.MemberNumber }, { TargetCharacter: t }];
-      if (C3) W26.ServerSend("ChatRoomChat", { Content: "StopHoldLeash", Type: "Action", Dictionary: dict2 });
-      W26.ServerSend("ChatRoomChat", { Content: "StopHoldLeash", Type: "Hidden", Target: t });
+      if (C3) W27.ServerSend("ChatRoomChat", { Content: "StopHoldLeash", Type: "Action", Dictionary: dict2 });
+      W27.ServerSend("ChatRoomChat", { Content: "StopHoldLeash", Type: "Hidden", Target: t });
       if (list2 && list2.includes(t)) list2.splice(list2.indexOf(t), 1);
       return true;
     }
-    if (!P10 || !C3 || C3 === P10 || typeof W26.ServerSend !== "function") return false;
+    if (!P10 || !C3 || C3 === P10 || typeof W27.ServerSend !== "function") return false;
     const dict = [{ SourceCharacter: P10.MemberNumber }, { TargetCharacter: t }];
     if (list2 && list2.includes(t)) return true;
     if (typeof P10.CanInteract === "function" && !P10.CanInteract()) return false;
     const shared = C3.OnlineSharedSettings || {};
     if (shared.AllowPlayerLeashing === false || C3.AllowItem === false) return false;
     try {
-      if (typeof W26.ChatRoomCanBeLeashedBy === "function" && !W26.ChatRoomCanBeLeashedBy(P10.MemberNumber, C3)) return false;
+      if (typeof W27.ChatRoomCanBeLeashedBy === "function" && !W27.ChatRoomCanBeLeashedBy(P10.MemberNumber, C3)) return false;
     } catch (e) {
       return false;
     }
-    W26.ServerSend("ChatRoomChat", { Content: "HoldLeash", Type: "Action", Dictionary: dict });
-    W26.ServerSend("ChatRoomChat", { Content: "HoldLeash", Type: "Hidden", Target: t });
+    W27.ServerSend("ChatRoomChat", { Content: "HoldLeash", Type: "Action", Dictionary: dict });
+    W27.ServerSend("ChatRoomChat", { Content: "HoldLeash", Type: "Hidden", Target: t });
     if (list2) list2.push(t);
     leashHeld.add(t);
     return true;
@@ -36618,7 +36697,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     if (r.sync && !r.sync.lead && D2.type !== "nugget" && now2 - (r.sync.mirrorAt || 0) >= MIRROR_MS) {
       r.sync.mirrorAt = now2;
-      const C3 = (W26.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === r.sync.with);
+      const C3 = (W27.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === r.sync.with);
       const lp = (C3 && Array.isArray(C3.ActivePose) ? C3.ActivePose : []).map(String), key3 = lp.slice().sort().join(",");
       if (C3 && key3 !== r.sync.last) {
         r.sync.last = key3;
@@ -36674,10 +36753,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       leashHeld.delete(t);
     }
   }
-  if (typeof W26 !== "undefined") W26.__droneRoutine = { onRoutineMsg, routineTick, routineHolds, routineSpeech, routineStamp, routineScene, orderDone, ORDER_POSE, REBOOT_SAY, OOO_SAY, holdLeash };
+  if (typeof W27 !== "undefined") W27.__droneRoutine = { onRoutineMsg, routineTick, routineHolds, routineSpeech, routineStamp, routineScene, orderDone, ORDER_POSE, REBOOT_SAY, OOO_SAY, holdLeash };
 
   // extension/src/drone.js
-  var W27 = window;
+  var W28 = window;
   var KEY5 = "fhc-drone";
   var BACKUP = "fhc-drone-backup";
   var PROPS_KEY = "fhc-drone-props";
@@ -36714,9 +36793,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
   }
-  var me4 = () => W27.Player && W27.Player.MemberNumber || 0;
+  var me4 = () => W28.Player && W28.Player.MemberNumber || 0;
   var myName2 = () => {
-    const P10 = W27.Player || {};
+    const P10 = W28.Player || {};
     return String(P10.Nickname || P10.Name || "they");
   };
   var prefs2 = () => {
@@ -36726,10 +36805,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return {};
     }
   };
-  var inRoom2 = () => W27.CurrentScreen === "ChatRoom" && !!W27.ChatRoomData;
-  var online = () => !!(W27.Player && W27.Player.MemberNumber) && W27.CurrentScreen !== "Login" && W27.CurrentScreen !== "Relog";
+  var inRoom2 = () => W28.CurrentScreen === "ChatRoom" && !!W28.ChatRoomData;
+  var online = () => !!(W28.Player && W28.Player.MemberNumber) && W28.CurrentScreen !== "Login" && W28.CurrentScreen !== "Relog";
   var isBot3 = () => me4() === BOT_MEMBER;
-  var charOf6 = (mn) => (W27.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
+  var charOf6 = (mn) => (W28.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
   var nameOf4 = (mn) => {
     const c = charOf6(mn);
     return c ? String(c.Nickname || c.Name || "#" + mn) : "#" + mn;
@@ -36782,7 +36861,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return Array.isArray(p) ? p : [];
   }
   function droneKeys() {
-    const P10 = W27.Player || {}, out = new Set([BOT_MEMBER].concat(props()));
+    const P10 = W28.Player || {}, out = new Set([BOT_MEMBER].concat(props()));
     try {
       if (P10.Ownership && P10.Ownership.MemberNumber) out.add(Number(P10.Ownership.MemberNumber));
     } catch (e) {
@@ -36791,7 +36870,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const l of P10.Lovership || []) if (l && l.MemberNumber) out.add(Number(l.MemberNumber));
     } catch (e) {
     }
-    for (const X of [W27.FarmhandDeed, W27.FarmhandDispensary]) {
+    for (const X of [W28.FarmhandDeed, W28.FarmhandDispensary]) {
       try {
         if (X && typeof X.keyholders === "function") for (const k of X.keyholders()) out.add(Number(k));
       } catch (e) {
@@ -36801,7 +36880,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return [...out].filter((n) => Number.isInteger(n) && n > 0);
   }
   function droneWorn() {
-    const P10 = W27.Player;
+    const P10 = W28.Player;
     if (!P10 || !Array.isArray(P10.Appearance)) return null;
     let best = null;
     for (const it of P10.Appearance) {
@@ -36893,19 +36972,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
       }
     }
-    if (typeof W27.CommandCombine === "function") {
+    if (typeof W28.CommandCombine === "function") {
       try {
-        W27.CommandCombine([{ Tag: "drone", Description: "on [kind] [hard <hours>] \xB7 switch <kind> \xB7 off \xB7 release <name>: clock in as a drone, be another kind, clock out, or let one of yours go", Action: (a) => droneCommand(String(a || "")) }]);
+        W28.CommandCombine([{ Tag: "drone", Description: "on [kind] [hard <hours>] \xB7 switch <kind> \xB7 off \xB7 release <name>: clock in as a drone, be another kind, clock out, or let one of yours go", Action: (a) => droneCommand(String(a || "")) }]);
       } catch (e) {
       }
     }
     const reg = () => {
-      if (typeof W27.ChatRoomRegisterMessageHandler !== "function") {
+      if (typeof W28.ChatRoomRegisterMessageHandler !== "function") {
         setTimeout(reg, 3e3);
         return;
       }
       try {
-        W27.ChatRoomRegisterMessageHandler({ Priority: 330, Description: "B&B Farm: the drone program (what comes out of your own mouth, kept off your screen)", Callback: (data, sender, msg) => droneMessage(data, msg) });
+        W28.ChatRoomRegisterMessageHandler({ Priority: 330, Description: "B&B Farm: the drone program (what comes out of your own mouth, kept off your screen)", Callback: (data, sender, msg) => droneMessage(data, msg) });
       } catch (e) {
       }
     };
@@ -37017,15 +37096,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
       saved = "";
     }
-    const fam = W27.Player && W27.Player.AssetFamily || "Female3DCG", items = [];
-    const has3 = (g, n) => typeof W27.AssetGet === "function" ? !!W27.AssetGet(fam, g, n) : true;
+    const fam = W28.Player && W28.Player.AssetFamily || "Female3DCG", items = [];
+    const has3 = (g, n) => typeof W28.AssetGet === "function" ? !!W28.AssetGet(fam, g, n) : true;
     try {
-      if (saved && W27.LZString) {
-        const o = JSON.parse(W27.LZString.decompressFromBase64(saved) || "null");
+      if (saved && W28.LZString) {
+        const o = JSON.parse(W28.LZString.decompressFromBase64(saved) || "null");
         if (o && Array.isArray(o.items) && o.items.length) {
           o.items = o.items.filter((it) => it && it.Group !== keep5 && !(keep5 && it.Name === "DroneMask"));
-          if (type === "nugget") o.items = teleporterFirst(o.items, has3).map((it) => it.Color ? it : Object.assign({}, it, { Color: droneColour(typeof W27.AssetGet === "function" ? W27.AssetGet(fam, it.Group, it.Name) : null, type, false) }));
-          return W27.LZString.compressToBase64(JSON.stringify(o));
+          if (type === "nugget") o.items = teleporterFirst(o.items, has3).map((it) => it.Color ? it : Object.assign({}, it, { Color: droneColour(typeof W28.AssetGet === "function" ? W28.AssetGet(fam, it.Group, it.Name) : null, type, false) }));
+          return W28.LZString.compressToBase64(JSON.stringify(o));
         }
       }
     } catch (e) {
@@ -37033,11 +37112,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     for (const p of uniformPieces(type, unit, has3, D && D.x ? D.x.stamp : "")) {
       if (p.mask && keep5) continue;
       if (p.Group === keep5) continue;
-      const A = typeof W27.AssetGet === "function" ? W27.AssetGet(fam, p.Group, p.Name) : null;
+      const A = typeof W28.AssetGet === "function" ? W28.AssetGet(fam, p.Group, p.Name) : null;
       if (!A) continue;
       items.push({ Group: p.Group, Name: p.Name, Color: droneColour(A, type, !!p.latex), Property: p.Property ? JSON.parse(JSON.stringify(p.Property)) : {}, locked: !!p.locked });
     }
-    return W27.LZString ? W27.LZString.compressToBase64(JSON.stringify({ v: 1, items })) : "";
+    return W28.LZString ? W28.LZString.compressToBase64(JSON.stringify({ v: 1, items })) : "";
   }
   function dress(w, again) {
     const data = uniformData(D.type, D.unit, w ? w.group : "");
@@ -37057,12 +37136,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var CASE_GROUP = "ItemDevices";
   var JAR = NUGGET_DISPLAYS.jar.Name;
-  var caseWorn = () => (W27.Player && W27.Player.Appearance || []).find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP && NUGGET_CASE_NAMES.includes(it.Asset.Name)) || null;
+  var caseWorn = () => (W28.Player && W28.Player.Appearance || []).find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP && NUGGET_CASE_NAMES.includes(it.Asset.Name)) || null;
   function caseOn() {
-    if (!D || D.type !== "nugget" || !W27.Player || caseWorn()) return false;
-    const there = W27.Player.Appearance.find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP);
+    if (!D || D.type !== "nugget" || !W28.Player || caseWorn()) return false;
+    const there = W28.Player.Appearance.find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP);
     if (there && there.Property && there.Property.LockedBy) return false;
-    const fam = W27.Player.AssetFamily || "Female3DCG";
+    const fam = W28.Player.AssetFamily || "Female3DCG";
     const order = [displayOf(D.display)].concat(NUGGET_DISPLAY_KINDS.filter((k) => k !== displayOf(D.display)));
     try {
       const bk = JSON.parse(LS.getItem(BACKUP));
@@ -37077,10 +37156,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const keys = D.hard ? droneKeys() : [];
     for (const k of order) {
       const name = NUGGET_DISPLAYS[k].Name;
-      if (typeof W27.AssetGet === "function" && !W27.AssetGet(fam, CASE_GROUP, name)) continue;
+      if (typeof W28.AssetGet === "function" && !W28.AssetGet(fam, CASE_GROUP, name)) continue;
       const prop = name === JAR ? { TypeRecord: jarRec({ buzz: 1, denied: !!D.x.denied }) } : {};
       if (keys.length) Object.assign(prop, { Effect: ["Lock"], LockedBy: "HighSecurityPadlock", LockMemberNumber: me4(), MemberNumberListKeys: keys.join(",") });
-      const next = W27.ServerAppearanceBundle(W27.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
+      const next = W28.ServerAppearanceBundle(W28.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
       next.push({ Group: CASE_GROUP, Name: name, Color: "Default", Property: prop });
       try {
         commitLook(next);
@@ -37100,7 +37179,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return false;
   }
   function caseOff(quiet) {
-    if (!W27.Player) return false;
+    if (!W28.Player) return false;
     const it = caseWorn();
     if (!it) {
       if (D) D.cased = false;
@@ -37109,7 +37188,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const pr = it.Property || {};
     if (pr.LockedBy && !(pr.LockedBy === "HighSecurityPadlock" && pr.LockMemberNumber === me4())) return false;
     const jar = it.Asset.Name === JAR;
-    const next = W27.ServerAppearanceBundle(W27.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
+    const next = W28.ServerAppearanceBundle(W28.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
     try {
       commitLook(next);
     } catch (e) {
@@ -37126,10 +37205,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function jarSet(it, rec) {
     try {
-      if (typeof W27.ExtendedItemSetOptionByRecord === "function") W27.ExtendedItemSetOptionByRecord(W27.Player, it, rec, { push: false, refresh: true, C_Source: W27.Player });
+      if (typeof W28.ExtendedItemSetOptionByRecord === "function") W28.ExtendedItemSetOptionByRecord(W28.Player, it, rec, { push: false, refresh: true, C_Source: W28.Player });
       else it.Property = Object.assign(it.Property || {}, { TypeRecord: rec });
-      if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(W27.Player, false);
-      if (typeof W27.ChatRoomCharacterItemUpdate === "function") W27.ChatRoomCharacterItemUpdate(W27.Player, CASE_GROUP);
+      if (typeof W28.CharacterRefresh === "function") W28.CharacterRefresh(W28.Player, false);
+      if (typeof W28.ChatRoomCharacterItemUpdate === "function") W28.ChatRoomCharacterItemUpdate(W28.Player, CASE_GROUP);
     } catch (e) {
       console.warn("[Farmhand Companion] nugget jar:", e);
     }
@@ -37166,11 +37245,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function addedToo(data) {
     try {
-      const o = JSON.parse(W27.LZString.decompressFromBase64(data) || "null"), bk = JSON.parse(LS.getItem(BACKUP));
+      const o = JSON.parse(W28.LZString.decompressFromBase64(data) || "null"), bk = JSON.parse(LS.getItem(BACKUP));
       if (!o || !Array.isArray(o.items) || !bk || !Array.isArray(bk.bundle)) return;
       const gs = new Set(bk.added || []);
       for (const it of o.items) {
-        const g = typeof W27.AssetGroupGet === "function" ? W27.AssetGroupGet(W27.Player && W27.Player.AssetFamily || "Female3DCG", it.Group) : null;
+        const g = typeof W28.AssetGroupGet === "function" ? W28.AssetGroupGet(W28.Player && W28.Player.AssetFamily || "Female3DCG", it.Group) : null;
         if (g && g.Category === "Item") gs.add(it.Group);
       }
       bk.added = [...gs];
@@ -37180,16 +37259,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function setRec(it, rec, text3) {
     try {
-      if (typeof W27.ExtendedItemSetOptionByRecord === "function") W27.ExtendedItemSetOptionByRecord(W27.Player, it, rec, { push: false, refresh: true, C_Source: W27.Player });
+      if (typeof W28.ExtendedItemSetOptionByRecord === "function") W28.ExtendedItemSetOptionByRecord(W28.Player, it, rec, { push: false, refresh: true, C_Source: W28.Player });
       else it.Property = Object.assign(it.Property || {}, { TypeRecord: rec });
       if (typeof text3 === "string") it.Property = Object.assign(it.Property || {}, { Text: text3 });
-      if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(W27.Player, false);
-      if (typeof W27.ChatRoomCharacterItemUpdate === "function") W27.ChatRoomCharacterItemUpdate(W27.Player, it.Asset.Group.Name);
+      if (typeof W28.CharacterRefresh === "function") W28.CharacterRefresh(W28.Player, false);
+      if (typeof W28.ChatRoomCharacterItemUpdate === "function") W28.ChatRoomCharacterItemUpdate(W28.Player, it.Asset.Group.Name);
     } catch (e) {
       console.warn("[Farmhand Companion] drone mask:", e);
     }
   }
-  var maskOn = () => (W27.Player && W27.Player.Appearance || []).find((it) => isDroneMask(it)) || null;
+  var maskOn = () => (W28.Player && W28.Player.Appearance || []).find((it) => isDroneMask(it)) || null;
   function fixMask() {
     const it = maskOn();
     if (!it) return;
@@ -37220,13 +37299,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     else if (queue3.length < 6) queue3.push(text3);
   }
   function post(text3) {
-    if (!inRoom2() || typeof W27.ServerSend !== "function") return;
+    if (!inRoom2() || typeof W28.ServerSend !== "function") return;
     try {
-      if (typeof W27.ChatRoomOwnerPresenceRule === "function" && W27.ChatRoomOwnerPresenceRule("BlockEmote", null)) return;
+      if (typeof W28.ChatRoomOwnerPresenceRule === "function" && W28.ChatRoomOwnerPresenceRule("BlockEmote", null)) return;
     } catch (e) {
     }
     lastLine = Date.now();
-    W27.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + String(text3).replace(/\b(snap)(s)\b/gi, "$1\u2060$2").slice(0, 900) + useTag(me4(), [], "drone") });
+    W28.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + String(text3).replace(/\b(snap)(s)\b/gi, "$1\u2060$2").slice(0, 900) + useTag(me4(), [], "drone") });
   }
   var TASK_OF = [
     [/^trough\.(go|fill)$/, () => "fill the troughs"],
@@ -37585,19 +37664,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function uniformGroups(type, keep5) {
     const out = /* @__PURE__ */ new Set();
     try {
-      const o = JSON.parse(W27.LZString.decompressFromBase64(uniformData(type, D.unit, keep5 ? keep5.group : "")) || "null");
+      const o = JSON.parse(W28.LZString.decompressFromBase64(uniformData(type, D.unit, keep5 ? keep5.group : "")) || "null");
       for (const it of o && o.items || []) if (it && it.Group) out.add(it.Group);
     } catch (e) {
     }
     return out;
   }
   function restrip(groups2) {
-    const cur = W27.ServerAppearanceBundle(W27.Player.Appearance);
-    const ours2 = (b) => {
+    const cur = W28.ServerAppearanceBundle(W28.Player.Appearance);
+    const ours3 = (b) => {
       const p = b.Property || {};
       return !p.LockedBy || p.LockedBy === "HighSecurityPadlock" && p.LockMemberNumber === me4();
     };
-    const next = cur.filter((b) => !(groups2.has(b.Group) && ours2(b)));
+    const next = cur.filter((b) => !(groups2.has(b.Group) && ours3(b)));
     if (next.length !== cur.length) commitLook(next);
   }
   function droneSetExtras(next) {
@@ -37632,8 +37711,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return { ok: true };
   }
   function nickOn() {
-    const P10 = W27.Player;
-    if (!D || !P10 || typeof W27.CharacterSetNickname !== "function") return false;
+    const P10 = W28.Player;
+    if (!D || !P10 || typeof W28.CharacterSetNickname !== "function") return false;
     const want = unitName(D.unit), pet = visorPetName(), rule = nameRule();
     if (pet && String(P10.Nickname || "") === pet) {
       tell3("\u{1F916} Your visor's name holds, so your name in the room stays " + pet + ". The farm calls you " + want + " all the same.");
@@ -37650,7 +37729,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     let r = null;
     try {
-      r = W27.CharacterSetNickname(P10, want);
+      r = W28.CharacterSetNickname(P10, want);
     } catch (e) {
       r = "error";
     }
@@ -37663,23 +37742,23 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return true;
   }
   function nickOff(d) {
-    const x = d || D, P10 = W27.Player;
+    const x = d || D, P10 = W28.Player;
     if (!x || !x.nick || !P10) return;
-    if (String(P10.Nickname || "") === x.nick.want && typeof W27.CharacterSetNickname === "function") {
+    if (String(P10.Nickname || "") === x.nick.want && typeof W28.CharacterSetNickname === "function") {
       try {
-        W27.CharacterSetNickname(P10, x.nick.was || "");
+        W28.CharacterSetNickname(P10, x.nick.was || "");
       } catch (e) {
       }
     }
     x.nick = null;
   }
   function nickHold() {
-    const P10 = W27.Player;
+    const P10 = W28.Player;
     if (!D || !D.nick || !P10 || String(P10.Nickname || "") === D.nick.want) return;
     if (D.hard) {
       let r = null;
       try {
-        r = W27.CharacterSetNickname(P10, D.nick.want);
+        r = W28.CharacterSetNickname(P10, D.nick.want);
       } catch (e) {
         r = "error";
       }
@@ -37694,17 +37773,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
     tell3("\u{1F916} You took your own name back, so the program lets go of it. Settings \u203A \u{1F916} Drone duty puts the number back on you.");
   }
   function poseTo(pose2, cat) {
-    const P10 = W27.Player;
-    if (!P10 || typeof W27.PoseSetActive !== "function") return false;
+    const P10 = W28.Player;
+    if (!P10 || typeof W28.PoseSetActive !== "function") return false;
     if ((Array.isArray(P10.ActivePose) ? P10.ActivePose : []).includes(pose2)) return false;
     try {
-      if (typeof W27.PoseCategoryAvailable === "function" && !W27.PoseCategoryAvailable(P10, cat)) return false;
+      if (typeof W28.PoseCategoryAvailable === "function" && !W28.PoseCategoryAvailable(P10, cat)) return false;
     } catch (e) {
     }
     try {
-      W27.PoseSetActive(P10, pose2);
-      W27.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P10.ActivePose });
-      if (typeof W27.CharacterLoadCanvas === "function") W27.CharacterLoadCanvas(P10);
+      W28.PoseSetActive(P10, pose2);
+      W28.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P10.ActivePose });
+      if (typeof W28.CharacterLoadCanvas === "function") W28.CharacterLoadCanvas(P10);
       return true;
     } catch (e) {
       return false;
@@ -37712,17 +37791,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function kneelNow() {
     if (!D || !D.x.kneel || D.type === "nugget") return;
-    if (!D.busy && W27.Player && (W27.Player.ActivePose || []).includes("KneelingSpread")) return;
+    if (!D.busy && W28.Player && (W28.Player.ActivePose || []).includes("KneelingSpread")) return;
     poseTo(D.busy ? "BaseLower" : "Kneel", "BodyLower");
   }
   function restamp() {
-    const P10 = W27.Player;
+    const P10 = W28.Player;
     if (!D || !P10) return;
     const stamp2 = routineStamp() || D.x.stamp || "", w = droneWorn(), own = !!(w && (w.visor || D.mask));
     const upd = (it, text3) => {
       it.Property = Object.assign({}, it.Property || {}, { Text: text3 });
       try {
-        if (typeof W27.ChatRoomCharacterItemUpdate === "function") W27.ChatRoomCharacterItemUpdate(P10, it.Asset.Group.Name);
+        if (typeof W28.ChatRoomCharacterItemUpdate === "function") W28.ChatRoomCharacterItemUpdate(P10, it.Asset.Group.Name);
       } catch (e) {
       }
     };
@@ -37731,7 +37810,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const m = maskOn();
     if (m && !own) upd(m, maskText16(D.type, D.unit, stamp2));
     try {
-      if (typeof W27.CharacterRefresh === "function") W27.CharacterRefresh(P10, false);
+      if (typeof W28.CharacterRefresh === "function") W28.CharacterRefresh(P10, false);
     } catch (e) {
     }
   }
@@ -37749,7 +37828,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const who2 = nameOf4(m.from);
       end("released", who2);
       try {
-        W27.ServerSend("ChatRoomChat", makeMsg("droneReleased", { name: myName2() }, m.from));
+        W28.ServerSend("ChatRoomChat", makeMsg("droneReleased", { name: myName2() }, m.from));
       } catch (e) {
       }
       return;
@@ -37858,22 +37937,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var SWAT_GROUPS = ["ItemButt", "ItemLegs", "ItemBreast", "ItemNipples"];
   var SWAT_ACTS = ["Spank", "SpankItem", "Slap", "Pinch"];
   function swatOn(mn, act2, tries) {
-    const P10 = W27.Player, C3 = charOf6(mn);
+    const P10 = W28.Player, C3 = charOf6(mn);
     if (!P10 || !C3 || !act2 || !SWAT_GROUPS.includes(act2.group) || !SWAT_ACTS.includes(act2.name)) return false;
-    if (typeof W27.ActivityAllowedForGroup !== "function" || typeof W27.ActivityRun !== "function") return false;
+    if (typeof W28.ActivityAllowedForGroup !== "function" || typeof W28.ActivityRun !== "function") return false;
     try {
-      if (typeof W27.ServerChatRoomGetAllowItem === "function" && !W27.ServerChatRoomGetAllowItem(P10, C3)) return false;
-      const group = typeof W27.AssetGroupGet === "function" ? W27.AssetGroupGet(P10.AssetFamily, act2.group) : (W27.AssetGroup || []).find((g) => g && g.Name === act2.group);
+      if (typeof W28.ServerChatRoomGetAllowItem === "function" && !W28.ServerChatRoomGetAllowItem(P10, C3)) return false;
+      const group = typeof W28.AssetGroupGet === "function" ? W28.AssetGroupGet(P10.AssetFamily, act2.group) : (W28.AssetGroup || []).find((g) => g && g.Name === act2.group);
       if (!group) return false;
-      const list2 = W27.ActivityAllowedForGroup(C3, act2.group) || [];
-      if (!list2.length && tries > 1 && typeof W27.InventoryIsBlockedByDistance === "function" && W27.InventoryIsBlockedByDistance(C3)) {
+      const list2 = W28.ActivityAllowedForGroup(C3, act2.group) || [];
+      if (!list2.length && tries > 1 && typeof W28.InventoryIsBlockedByDistance === "function" && W28.InventoryIsBlockedByDistance(C3)) {
         setTimeout(() => swatOn(mn, act2, tries - 1), 1500);
         return false;
       }
       const want = act2.name === "SpankItem" ? ["SpankItem", act2.group === "ItemNipples" ? "Pinch" : "Spank"] : [act2.name];
       const it = want.map((n) => list2.find((x) => x && !x.Blocked && x.Activity && x.Activity.Name === n)).find(Boolean);
       if (!it) return false;
-      W27.ActivityRun(P10, C3, group, { Activity: it.Activity, Group: act2.group, Item: it.Item }, true);
+      W28.ActivityRun(P10, C3, group, { Activity: it.Activity, Group: act2.group, Item: it.Item }, true);
       return true;
     } catch (e) {
       return false;
@@ -37888,13 +37967,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const rel = /^release\s+(.+)$/i.exec(a);
     if (rel) {
-      const q2 = rel[1].trim().toLowerCase(), c = (W27.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q2));
+      const q2 = rel[1].trim().toLowerCase(), c = (W28.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q2));
       if (!c) {
         tell3("\u{1F916} Nobody here by that name.");
         return;
       }
       try {
-        W27.ServerSend("ChatRoomChat", makeMsg("droneRelease", {}, c.MemberNumber));
+        W28.ServerSend("ChatRoomChat", makeMsg("droneRelease", {}, c.MemberNumber));
       } catch (e) {
       }
       tell3("\u{1F916} Sent: if you hold " + nameOf4(c.MemberNumber) + "'s key, their program lets them go.");
@@ -37926,7 +38005,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return STAT_KEYS.filter((k) => st4[k]).map((k) => " \xB7 " + STAT_WORD[k] + String(st4[k]).toUpperCase()).join("");
   };
   function hud() {
-    const d = W27.document;
+    const d = W28.document;
     if (!d || !d.body) return;
     if (!D) {
       hudOff();
@@ -37973,7 +38052,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function hudOff() {
     try {
-      const el2 = W27.document && W27.document.getElementById("fhc-drone-hud");
+      const el2 = W28.document && W28.document.getElementById("fhc-drone-hud");
       if (el2) el2.remove();
     } catch (e) {
     }
@@ -38220,7 +38299,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/needs.js
-  var W28 = window;
+  var W29 = window;
   var NEEDS = ["food", "water", "sleep", "love"];
   var WORDS4 = {
     pet: { food: ["\u{1F963}", "Food"], water: ["\u{1F4A7}", "Water"], sleep: ["\u{1F4A4}", "Sleep"], love: ["\u{1F497}", "Love"] },
@@ -38249,25 +38328,25 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var pick4 = (a) => a[Math.floor(Math.random() * a.length)];
   var P6 = () => ctx6 && ctx6.prefs && ctx6.prefs() || {};
   var opt = (k, def) => P6()[k] == null ? def : !!P6()[k];
-  var me5 = () => W28.Player && Number(W28.Player.MemberNumber) || 0;
-  var inRoom3 = () => W28.CurrentScreen === "ChatRoom" && !!W28.ChatRoomData;
+  var me5 = () => W29.Player && Number(W29.Player.MemberNumber) || 0;
+  var inRoom3 = () => W29.CurrentScreen === "ChatRoom" && !!W29.ChatRoomData;
   var nameOf5 = (C3) => {
     try {
-      return String((typeof W28.CharacterNickname === "function" ? W28.CharacterNickname(C3) : "") || C3.Nickname || C3.Name || "somebody");
+      return String((typeof W29.CharacterNickname === "function" ? W29.CharacterNickname(C3) : "") || C3.Nickname || C3.Name || "somebody");
     } catch (e) {
       return String(C3 && (C3.Nickname || C3.Name) || "somebody");
     }
   };
-  var charOf7 = (mn) => (W28.ChatRoomCharacter || []).find((c) => c && Number(c.MemberNumber) === Number(mn)) || null;
+  var charOf7 = (mn) => (W29.ChatRoomCharacter || []).find((c) => c && Number(c.MemberNumber) === Number(mn)) || null;
   var roomSend2 = (type, data, to) => {
     try {
-      W28.ServerSend("ChatRoomChat", makeMsg(type, data, to));
+      W29.ServerSend("ChatRoomChat", makeMsg(type, data, to));
     } catch (e) {
     }
   };
   var roomLine = (text3) => {
     try {
-      W28.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + String(text3).replace(/\b(snap)(s)\b/gi, "$1\u2060$2").slice(0, 900) });
+      W29.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + String(text3).replace(/\b(snap)(s)\b/gi, "$1\u2060$2").slice(0, 900) });
     } catch (e) {
     }
   };
@@ -38329,7 +38408,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     hud2();
     share(true);
   }
-  var worn = (g) => (W28.Player && W28.Player.Appearance || []).find((x) => x && x.Asset && x.Asset.Group && x.Asset.Group.Name === g) || null;
+  var worn = (g) => (W29.Player && W29.Player.Appearance || []).find((x) => x && x.Asset && x.Asset.Group && x.Asset.Group.Name === g) || null;
   function asleepFace() {
     const emo = worn("Emoticon"), ex = emo && emo.Property && emo.Property.Expression;
     if (ex === "Sleep") return true;
@@ -38353,7 +38432,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return a || b > 1 ? b * (a ? 5 : 1) : 0;
   };
   function boost(k, from) {
-    const Pl = W28.Player || {};
+    const Pl = W29.Player || {};
     let m = 1;
     if (from && Pl.Ownership && Number(Pl.Ownership.MemberNumber) === from) m += 0.5;
     else if (from && (Pl.Lovership || []).some((l) => l && Number(l.MemberNumber) === from)) m += 0.35;
@@ -38496,7 +38575,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ctx6.toChat(pick4(LINES[mode][k]), "#c9a35b", true);
       if (opt("needsRoom", true) && inRoom3() && now2 - N.lastRoom > 20 * 6e4) {
         N.lastRoom = now2;
-        roomLine(fill(pick4(ROOM[mode][k]), nameOf5(W28.Player)));
+        roomLine(fill(pick4(ROOM[mode][k]), nameOf5(W29.Player)));
       }
       break;
     }
@@ -38504,28 +38583,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var DOZE_ROOM = ["%n's eyes slide shut, and they nod off right where they are.", "%n sways, slumps, and is fast asleep before they hit the floor.", "%n gives up fightin' it and drops off to sleep on the spot.", "%n curls up where they stand and is out like a light."];
   function setFace(asleep) {
     try {
-      if (typeof W28.CharacterSetFacialExpression !== "function" || !W28.Player) return;
+      if (typeof W29.CharacterSetFacialExpression !== "function" || !W29.Player) return;
       if (asleep) {
-        W28.CharacterSetFacialExpression(W28.Player, "Eyes", "Closed");
-        W28.CharacterSetFacialExpression(W28.Player, "Emoticon", "Sleep");
+        W29.CharacterSetFacialExpression(W29.Player, "Eyes", "Closed");
+        W29.CharacterSetFacialExpression(W29.Player, "Emoticon", "Sleep");
         N.faceSet = true;
         return;
       }
       if (!N.faceSet) return;
       N.faceSet = false;
       const emo = worn("Emoticon");
-      if (emo && emo.Property && emo.Property.Expression === "Sleep") W28.CharacterSetFacialExpression(W28.Player, "Emoticon", null);
-      W28.CharacterSetFacialExpression(W28.Player, "Eyes", null);
+      if (emo && emo.Property && emo.Property.Expression === "Sleep") W29.CharacterSetFacialExpression(W29.Player, "Emoticon", null);
+      W29.CharacterSetFacialExpression(W29.Player, "Eyes", null);
     } catch (e) {
     }
   }
   function dozeOff() {
     N.dozing = Date.now();
     N.lastDoze = N.dozing;
-    roomLine(fill(pick4(DOZE_ROOM), nameOf5(W28.Player)));
+    roomLine(fill(pick4(DOZE_ROOM), nameOf5(W29.Player)));
     ctx6.toChat("\u{1F4A4} You're so tired you nod off where you are. A couple of minutes, and you'll wake.", "#c9a35b", true);
     setFace(true);
-    const d = W28.document;
+    const d = W29.document;
     if (d && d.body) {
       css4();
       const el2 = d.createElement("div");
@@ -38539,6 +38618,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       d.body.appendChild(el2);
       N.doze = el2;
       place3(el2);
+      keepAbove(el2);
     }
     N.dozeT = setTimeout(() => needsWake(false), DOZE_MS);
   }
@@ -38568,8 +38648,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       setFace(false);
       try {
         const emo = worn("Emoticon");
-        if (emo && emo.Property && emo.Property.Expression === "Sleep") W28.CharacterSetFacialExpression(W28.Player, "Emoticon", null);
-        W28.CharacterSetFacialExpression(W28.Player, "Eyes", null);
+        if (emo && emo.Property && emo.Property.Expression === "Sleep") W29.CharacterSetFacialExpression(W29.Player, "Emoticon", null);
+        W29.CharacterSetFacialExpression(W29.Player, "Eyes", null);
       } catch (e) {
       }
     }
@@ -38589,7 +38669,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const w = needWords()[k][1].toLowerCase();
     if (!on2(k)) return "Your " + w + " isn't one of your needs.";
     if (!bowlHere()) return "There's no bowl in front of you: the game's pet bowl, or a craft set on the floor named a bowl, trough, feeder or dish.";
-    const Pl = W28.Player;
+    const Pl = W29.Player;
     if (typeof Pl.IsMouthBlocked === "function" && Pl.IsMouthBlocked()) return "Your mouth's stopped up: nothin' gets past it.";
     if (Date.now() - (N.bowlAt[k] || 0) < 6e4) return "Give it a minute: you just had some.";
     N.bowlAt[k] = Date.now();
@@ -38654,7 +38734,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var roomKey = "";
   function roomCheck() {
-    const k = inRoom3() ? String(W28.ChatRoomData.Name || "") : "";
+    const k = inRoom3() ? String(W29.ChatRoomData.Name || "") : "";
     if (k === roomKey) return;
     roomKey = k;
     N.others = {};
@@ -38676,13 +38756,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     N.gave[key3] = Date.now();
     const o = N.others[mn] || {}, dr = !!o.d;
     const line3 = dr && k === "food" ? "%n refuels %t." : dr && k === "water" ? "%n tops up %t's coolant." : dr && k === "love" ? "%n gives %t a quick maintenance check, and a pat on the casing." : pick4(GIVE_LINES[k]);
-    roomLine(fill(line3, nameOf5(W28.Player), nameOf5(C3)));
+    roomLine(fill(line3, nameOf5(W29.Player), nameOf5(C3)));
     roomSend2("needsGive", { k }, mn);
     return "";
   }
   function onNeedsMsg(m) {
     if (!m || !m.from || m.from === me5()) return;
-    if ((W28.Player && W28.Player.BlackList || []).includes(m.from)) return;
+    if ((W29.Player && W29.Player.BlackList || []).includes(m.from)) return;
     if (m.type === "needsState") {
       const n = (x) => Number.isFinite(Number(x)) ? Math.max(-1, Math.min(100, Math.round(Number(x)))) : -1;
       N.others[m.from] = { f: n(m.f), w: n(m.w), s: n(m.s), l: n(m.l), d: !!m.d, c: !!m.c, at: Date.now() };
@@ -38717,15 +38797,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function css4() {
-    const d = W28.document;
+    const d = W29.document;
     if (!d || d.getElementById("fhc-needs-css")) return;
     const s = d.createElement("style");
     s.id = "fhc-needs-css";
-    s.textContent = "#fhc-needs{position:fixed;z-index:9993;font:11px system-ui,sans-serif;color:#f3e6cf;user-select:none}#fhc-needs .bars{display:inline-flex;flex-direction:column;gap:3px;padding:5px 6px;border-radius:8px;background:rgba(28,20,12,.55);border:1px solid rgba(201,163,91,.35);cursor:pointer;opacity:.8}#fhc-needs .bars:hover{opacity:1}#fhc-needs .row{display:flex;align-items:center;gap:4px}#fhc-needs .row i{font-style:normal;width:14px;text-align:center}#fhc-needs .row b{display:block;width:64px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#fhc-needs .row b s{display:block;height:100%;text-decoration:none}#fhc-needs .more{margin-top:4px;width:250px;max-height:60vh;overflow:auto;padding:8px;border-radius:8px;background:rgba(28,20,12,.94);border:1px solid rgba(201,163,91,.5)}#fhc-needs .more h4{margin:6px 0 3px;font:600 11px system-ui,sans-serif;color:#c9a35b}#fhc-needs .more .ln{display:flex;justify-content:space-between;gap:6px;margin:2px 0}#fhc-needs .more button{background:#3a2a16;border:1px solid #6b5330;border-radius:5px;color:#f3e6cf;font:11px system-ui,sans-serif;padding:2px 6px;margin:2px 3px 2px 0;cursor:pointer}#fhc-needs .more button:disabled{opacity:.45;cursor:default}#fhc-needs .more .who{margin:4px 0;padding-top:4px;border-top:1px solid rgba(201,163,91,.2)}#fhc-needs .more .hint{color:#bfae8f;font-size:10px}#fhc-needs-dark{position:fixed;z-index:9992;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 25%,#000 95%);transition:opacity 8s}#fhc-needs-doze{position:fixed;z-index:9996;background:rgba(4,3,8,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#d8cbe6;font:italic 18px Georgia,serif}#fhc-needs-doze .zz{font-size:40px;animation:fhcZz 3s ease-in-out infinite}#fhc-needs-doze button{font:14px system-ui,sans-serif;padding:6px 16px;border-radius:8px;border:1px solid #7a6a92;background:#2a2238;color:#eee;cursor:pointer}@keyframes fhcZz{50%{transform:translateY(-8px);opacity:.6}}";
+    s.textContent = "#fhc-needs{position:fixed;z-index:64;font:11px system-ui,sans-serif;color:#f3e6cf;user-select:none}#fhc-needs .bars{display:inline-flex;flex-direction:column;gap:3px;padding:5px 6px;border-radius:8px;background:rgba(28,20,12,.55);border:1px solid rgba(201,163,91,.35);cursor:pointer;opacity:.8}#fhc-needs .bars:hover{opacity:1}#fhc-needs .row{display:flex;align-items:center;gap:4px}#fhc-needs .row i{font-style:normal;width:14px;text-align:center}#fhc-needs .row b{display:block;width:64px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#fhc-needs .row b s{display:block;height:100%;text-decoration:none}#fhc-needs .more{margin-top:4px;width:250px;max-height:60vh;overflow:auto;padding:8px;border-radius:8px;background:rgba(28,20,12,.94);border:1px solid rgba(201,163,91,.5)}#fhc-needs .more h4{margin:6px 0 3px;font:600 11px system-ui,sans-serif;color:#c9a35b}#fhc-needs .more .ln{display:flex;justify-content:space-between;gap:6px;margin:2px 0}#fhc-needs .more button{background:#3a2a16;border:1px solid #6b5330;border-radius:5px;color:#f3e6cf;font:11px system-ui,sans-serif;padding:2px 6px;margin:2px 3px 2px 0;cursor:pointer}#fhc-needs .more button:disabled{opacity:.45;cursor:default}#fhc-needs .more .who{margin:4px 0;padding-top:4px;border-top:1px solid rgba(201,163,91,.2)}#fhc-needs .more .hint{color:#bfae8f;font-size:10px}#fhc-needs-dark{position:fixed;z-index:58;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 25%,#000 95%);transition:opacity 8s}#fhc-needs-doze{position:fixed;z-index:60;background:rgba(4,3,8,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#d8cbe6;font:italic 18px Georgia,serif}#fhc-needs-doze .zz{font-size:40px;animation:fhcZz 3s ease-in-out infinite}#fhc-needs-doze button{font:14px system-ui,sans-serif;padding:6px 16px;border-radius:8px;border:1px solid #7a6a92;background:#2a2238;color:#eee;cursor:pointer}@keyframes fhcZz{50%{transform:translateY(-8px);opacity:.6}}";
     d.head.appendChild(s);
   }
   function place3(el2, corner) {
-    const c = W28.document.getElementById("MainCanvas");
+    const c = W29.document.getElementById("MainCanvas");
     if (!c || !el2) return;
     const r = c.getBoundingClientRect(), w = r.width / 2;
     if (corner) Object.assign(el2.style, { left: r.left + 8 + "px", top: r.top + 8 + "px" });
@@ -38742,9 +38822,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     if (!N.dark) {
       css4();
-      N.dark = W28.document.createElement("div");
+      N.dark = W29.document.createElement("div");
       N.dark.id = "fhc-needs-dark";
-      W28.document.body.appendChild(N.dark);
+      W29.document.body.appendChild(N.dark);
     }
     place3(N.dark);
     N.dark.style.opacity = want.toFixed(2);
@@ -38754,7 +38834,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return list2.map(([icon2, label, v]) => "<div class='row' title='" + label + ": " + Math.round(v * 100) + "%'><i>" + icon2 + "</i><b><s style='width:" + Math.round(v * 100) + "%;background:" + colour(v) + "'></s></b></div>").join("");
   }
   function hud2(rebuild) {
-    const d = W28.document;
+    const d = W29.document;
     if (!d || !d.body) return;
     const show2 = !!ctx6 && needsOn() && opt("needsHud", true) && inRoom3() && !!me5();
     if (!show2) {
@@ -38803,7 +38883,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (on2("water")) h2 += "<button type='button' data-do='drink'" + (bowl ? "" : " disabled") + " title='" + (bowl ? "From your bowl" : "No bowl in front of you") + "'>\u{1F4A7} Drink</button>";
     if (on2("sleep") && !D2) h2 += asleep ? "<button type='button' data-do='wake'>\u2600\uFE0F Wake up</button>" : "<button type='button' data-do='sleep'>\u{1F634} Curl up and sleep</button>";
     h2 += "</div>";
-    const here2 = new Set((W28.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
+    const here2 = new Set((W29.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
     const others6 = Object.entries(N.others).filter(([mn]) => here2.has(Number(mn)));
     if (others6.length) {
       h2 += "<h4>Others here</h4>";
@@ -38908,7 +38988,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/clicker.js
-  var W29 = window;
+  var W30 = window;
   var KEY7 = "fhc-clicker";
   var CLICK_WORDS_DEFAULT = "*click*, *clicks*";
   var CLICK_RANKS = [[0, "new to the click"], [10, "learnin' the click"], [50, "trained to the click"], [150, "conditioned to the click"]];
@@ -38917,12 +38997,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var C2 = { n: 0, by: {}, sentAt: {}, heardAt: 0, ac: null };
   var clickState = C2;
   var P7 = () => ctx7 && ctx7.prefs && ctx7.prefs() || {};
-  var me6 = () => W29.Player && Number(W29.Player.MemberNumber) || 0;
+  var me6 = () => W30.Player && Number(W30.Player.MemberNumber) || 0;
   var clickOn = () => !!P7().clickOn;
-  var charOf8 = (mn) => (W29.ChatRoomCharacter || []).find((c) => c && Number(c.MemberNumber) === Number(mn)) || null;
+  var charOf8 = (mn) => (W30.ChatRoomCharacter || []).find((c) => c && Number(c.MemberNumber) === Number(mn)) || null;
   var nameOf6 = (Ch) => {
     try {
-      return String((typeof W29.CharacterNickname === "function" ? W29.CharacterNickname(Ch) : "") || Ch.Nickname || Ch.Name || "somebody");
+      return String((typeof W30.CharacterNickname === "function" ? W30.CharacterNickname(Ch) : "") || Ch.Nickname || Ch.Name || "somebody");
     } catch (e) {
       return String(Ch && (Ch.Nickname || Ch.Name) || "somebody");
     }
@@ -38949,7 +39029,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return r;
   };
   function mayClick(mn) {
-    const Pl = W29.Player;
+    const Pl = W30.Player;
     mn = Number(mn);
     if (!Pl || !mn) return false;
     if (mn === me6()) return !!P7().clickSelf;
@@ -38980,7 +39060,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const vol = Math.max(0, Math.min(100, P7().clickVol == null ? 70 : Number(P7().clickVol))) / 100;
     if (!vol || !n) return false;
     try {
-      const AC = W29.AudioContext || W29.webkitAudioContext;
+      const AC = W30.AudioContext || W30.webkitAudioContext;
       if (!AC) return false;
       C2.ac = C2.ac || new AC();
       if (C2.ac.state === "suspended" && C2.ac.resume) C2.ac.resume();
@@ -39053,10 +39133,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (Date.now() - (C2.sentAt[mn] || 0) < 4e3) return "Give 'em a moment between clicks.";
     C2.sentAt[mn] = Date.now();
     n = Math.min(3, Math.max(1, Math.floor(Number(n) || 1)));
-    const line3 = CLICK_LINES[Math.floor(Math.random() * CLICK_LINES.length)].replace("%n", nameOf6(W29.Player)).replace("%t", nameOf6(Ch)) + (n === 2 ? ", twice." : n === 3 ? ", three times." : ".");
+    const line3 = CLICK_LINES[Math.floor(Math.random() * CLICK_LINES.length)].replace("%n", nameOf6(W30.Player)).replace("%t", nameOf6(Ch)) + (n === 2 ? ", twice." : n === 3 ? ", three times." : ".");
     try {
-      W29.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + line3 });
-      W29.ServerSend("ChatRoomChat", makeMsg("click", { n }, Number(mn)));
+      W30.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + line3 });
+      W30.ServerSend("ChatRoomChat", makeMsg("click", { n }, Number(mn)));
     } catch (e) {
       return "Not in a room.";
     }
@@ -39070,7 +39150,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!a.length) return "\u{1F518} /click <name or number> [1-3]: click a clicker at somebody. " + (clickOn() ? "You've heard " + C2.n + " click" + (C2.n === 1 ? "" : "s") + ": " + clickRank() + "." : "Your own clicker trainin' is off (\u2699 Settings \u203A \u{1F37D} Needs and clicker).");
     let n = 1;
     if (/^[1-3]$/.test(a[a.length - 1]) && a.length > 1) n = Number(a.pop());
-    const q2 = a.join(" ").toLowerCase(), list2 = W29.ChatRoomCharacter || [];
+    const q2 = a.join(" ").toLowerCase(), list2 = W30.ChatRoomCharacter || [];
     const Ch = list2.find((c) => c && String(c.MemberNumber) === q2) || list2.find((c) => c && nameOf6(c).toLowerCase() === q2) || list2.find((c) => c && String(c.Name || "").toLowerCase() === q2) || list2.find((c) => c && nameOf6(c).toLowerCase().startsWith(q2));
     if (!Ch) return "\u{1F518} Nobody here called that.";
     return clickAt(Ch.MemberNumber, n);
@@ -39198,7 +39278,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/update.js
-  var W30 = window;
+  var W31 = window;
   var DIST = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/";
   var VERSIONS_URL = DIST + "versions.json";
   var EVERY_MS = 6 * 36e5;
@@ -39216,13 +39296,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function installed() {
     const out = [{ file: "farmhand-companion.user.js", label: "Farmhand Companion", have: VERSION }];
     try {
-      const d = W30.FarmhandDispensary;
+      const d = W31.FarmhandDispensary;
       if (d && typeof d.version === "string") out.push({ file: "farmhand-dispensary.user.js", label: "Farmhand's Dispensary", have: d.version });
     } catch (e) {
     }
     try {
-      const d = W30.FarmhandDeed;
-      if (d && typeof d.version === "string" && !W30.document.querySelector("script[data-fhc-addon=deed]")) out.push({ file: "farmhand-deed.user.js", label: "Farmhand's Deed", have: d.version });
+      const d = W31.FarmhandDeed;
+      if (d && typeof d.version === "string" && !W31.document.querySelector("script[data-fhc-addon=deed]")) out.push({ file: "farmhand-deed.user.js", label: "Farmhand's Deed", have: d.version });
     } catch (e) {
     }
     return out;
@@ -39234,7 +39314,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var updateState = () => ({ latest: U.latest, at: U.at, err: U.err, behind: behind(), installed: installed() });
   async function checkUpdates() {
     try {
-      const r = await W30.fetch(VERSIONS_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+      const r = await W31.fetch(VERSIONS_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
       if (!r || !r.ok) throw new Error("GitHub answered " + (r ? r.status : "nothin'"));
       const j = await r.json();
       if (!j || typeof j !== "object") throw new Error("not a list of versions");
@@ -39271,20 +39351,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
     tell4(await checkUpdates());
   }
   function nudgeLine(list2) {
-    const d = W30.document.createElement("div");
+    const d = W31.document.createElement("div");
     d.style.cssText = "color:#c9a35b;white-space:pre-wrap;margin:0.25em 0";
-    d.appendChild(W30.document.createTextNode("\u{1F33E} A newer one's out: "));
+    d.appendChild(W31.document.createTextNode("\u{1F33E} A newer one's out: "));
     list2.forEach((b, i) => {
-      if (i) d.appendChild(W30.document.createTextNode(", "));
-      const a = W30.document.createElement("a");
+      if (i) d.appendChild(W31.document.createTextNode(", "));
+      const a = W31.document.createElement("a");
       a.href = b.url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       a.textContent = b.label + " " + b.now;
       d.appendChild(a);
-      d.appendChild(W30.document.createTextNode(" (you have " + b.have + ")"));
+      d.appendChild(W31.document.createTextNode(" (you have " + b.have + ")"));
     });
-    d.appendChild(W30.document.createTextNode(". Click it, press Update on Tampermonkey's page, then reload the game."));
+    d.appendChild(W31.document.createTextNode(". Click it, press Update on Tampermonkey's page, then reload the game."));
     return d;
   }
   function startUpdates(say5) {
@@ -39293,15 +39373,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     U.first = setTimeout(round, FIRST_MS);
     U.timer = setInterval(round, EVERY_MS);
   }
-  if (W30.__FARMHAND_TEST__) W30.__farmUpdates = { round, U };
+  if (W31.__FARMHAND_TEST__) W31.__farmUpdates = { round, U };
 
   // extension/src/addonload.js
-  var W31 = window;
+  var W32 = window;
   var KEY8 = "fhc-addons";
   var WAIT_MS2 = 5e3;
   var modListed = (name) => {
     try {
-      const s = W31.bcModSdk;
+      const s = W32.bcModSdk;
       return !!(s && typeof s.getModsInfo === "function" && s.getModsInfo().some((m) => m && m.name === name));
     } catch (e) {
       return false;
@@ -39309,7 +39389,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   var tagged = (part) => {
     try {
-      return [...W31.document.querySelectorAll("script[src]")].some((s) => String(s.src).includes(part) && !s.hasAttribute("data-fhc-addon"));
+      return [...W32.document.querySelectorAll("script[src]")].some((s) => String(s.src).includes(part) && !s.hasAttribute("data-fhc-addon"));
     } catch (e) {
       return false;
     }
@@ -39330,10 +39410,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       why: "It takes BC+'s place here: the farm's own, built for the farm and the club.",
       extra: "The newest copy comes from the farm's own page each time the game opens, the same file Tampermonkey would update to, so there's nothin' to keep up to date.",
       // here already? its own global, the mod SDK's list, or a copy this page is still fetchin'
-      present: () => !!W31.FarmhandDeed || modListed("FarmhandDeed"),
+      present: () => !!W32.FarmhandDeed || modListed("FarmhandDeed"),
       coming: () => tagged("farmhand-deed.user.js"),
       have: () => {
-        const d = W31.FarmhandDeed;
+        const d = W32.FarmhandDeed;
         return d && typeof d.version === "string" ? d.version : "";
       }
     }
@@ -39396,17 +39476,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       console.warn("[Farmhand Companion] " + a.name + " didn't load (" + why + ")");
       changed2();
     };
-    W31.fetch(a.src + "?t=" + Math.floor(Date.now() / 3e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).then((r) => r && r.ok ? r.text() : Promise.reject(new Error("GitHub answered " + (r ? r.status : "nothin'")))).then((code) => {
+    W32.fetch(a.src + "?t=" + Math.floor(Date.now() / 3e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).then((r) => r && r.ok ? r.text() : Promise.reject(new Error("GitHub answered " + (r ? r.status : "nothin'")))).then((code) => {
       if (!a.check.test(String(code).slice(0, 800))) return fail("that wasn't the Deed's file");
       if (a.present()) {
         st2[a.id] = "loaded";
         changed2();
         return;
       }
-      const s = W31.document.createElement("script");
+      const s = W32.document.createElement("script");
       s.setAttribute("data-fhc-addon", a.id);
       s.textContent = code + "\n//# sourceURL=" + a.src;
-      (W31.document.head || W31.document.body).appendChild(s);
+      (W32.document.head || W32.document.body).appendChild(s);
       if (a.present()) {
         st2[a.id] = "loaded";
         console.log("[Farmhand Companion] " + a.name + " loaded");
@@ -39419,7 +39499,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (st2[a.id] === "loading" || st2[a.id] === "loaded") return false;
     if (a.present() || a.coming()) return false;
     if (a.own) return loadOwn(a);
-    const s = W31.document.createElement("script");
+    const s = W32.document.createElement("script");
     s.src = a.src;
     s.integrity = a.integrity;
     s.crossOrigin = "anonymous";
@@ -39436,7 +39516,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       changed2();
     };
     st2[a.id] = "loading";
-    (W31.document.head || W31.document.body).appendChild(s);
+    (W32.document.head || W32.document.body).appendChild(s);
     return true;
   }
   function addonInstall(id) {
@@ -39470,10 +39550,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function addonState(id) {
     const a = byId(id);
     if (!a) return null;
-    const want = addonsWanted().includes(id), here2 = a.present(), ours2 = st2[id] === "loaded" || here2 && st2[id] === "loading";
+    const want = addonsWanted().includes(id), here2 = a.present(), ours3 = st2[id] === "loaded" || here2 && st2[id] === "loading";
     const have = here2 ? a.have() : "";
     let kind, text3;
-    if (here2 && ours2) {
+    if (here2 && ours3) {
       kind = "good";
       text3 = "on" + (have ? " \xB7 v" + have : "");
     } else if (here2) {
@@ -39492,7 +39572,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       kind = null;
       text3 = "not installed";
     }
-    return { id, want, here: here2, ours: ours2, have, kind, text: text3, failed: st2[id] === "failed" };
+    return { id, want, here: here2, ours: ours3, have, kind, text: text3, failed: st2[id] === "failed" };
   }
   function addonCards(ctx9) {
     redraw3 = () => {
@@ -39537,11 +39617,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/setup.js
-  var W32 = window;
+  var W33 = window;
   var READY_WORDS = { noVisor: "farm visors", noTrance: "the trance look", noAfter: "visor afterimages", noEyes: "spiral eyes", noVisorEmotes: "visor lines in the room", tranceSound: "trance sounds" };
   var modOn = (name) => {
     try {
-      const s = W32.bcModSdk;
+      const s = W33.bcModSdk;
       return !!(s && typeof s.getModsInfo === "function" && s.getModsInfo().some((m) => m && m.name === name));
     } catch (e) {
       return false;
@@ -39562,7 +39642,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     else if (dd && dd.failed) add3("warn", "The Farmhand's Deed didn't load: Settings \u203A \u{1F9E9} Add-ons and links says why, and can try again.");
     else if (dd && dd.want) add3("info", "The Farmhand's Deed loads a few seconds after the game opens (Settings \u203A \u{1F9E9} Add-ons and links).");
     else add3("info", "No Farmhand's Deed here: the farm's rules and contracts run on it. Settings \u203A \u{1F9E9} Add-ons and links puts it in with one click.");
-    const a = W32.Player && W32.Player.AudioSettings, vol = a && Number.isFinite(Number(a.Volume)) ? Math.round(Number(a.Volume) * 100) : null;
+    const a = W33.Player && W33.Player.AudioSettings, vol = a && Number.isFinite(Number(a.Volume)) ? Math.round(Number(a.Volume) * 100) : null;
     if (vol === 0) add3("warn", "The game's sound is off (the game's Preferences \u203A Audio): a visor's trance sounds and bell follow it, so you won't hear them. Films have their own loudness.");
     else if (vol != null) add3("ok", "The game's sound is at " + vol + "%.");
     const ap = autoplayWord();
@@ -39598,7 +39678,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var setupText = (prefs3) => setupLines(prefs3).map((l) => (l.s === "ok" ? "\u2714 " : l.s === "warn" ? "\u26A0 " : "\u2022 ") + l.t);
 
   // extension/src/views/getlinks.js
-  var W33 = window;
+  var W34 = window;
   var RAW = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/";
   var LINKS = {
     companion: RAW + "farmhand-companion.user.js",
@@ -39613,7 +39693,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   function copyText(t) {
     try {
-      const c = W33.navigator.clipboard;
+      const c = W34.navigator.clipboard;
       if (c && typeof c.writeText === "function") return c.writeText(t).then(() => true, () => false);
     } catch (e) {
     }
@@ -39658,7 +39738,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     );
   }
   function systemOf(nav) {
-    const n = nav || W33.navigator || {}, ua = String(n.userAgent || ""), pf = String(n.userAgentData && n.userAgentData.platform || n.platform || "");
+    const n = nav || W34.navigator || {}, ua = String(n.userAgent || ""), pf = String(n.userAgentData && n.userAgentData.platform || n.platform || "");
     if (/android/i.test(ua)) return "phone";
     if (/iphone|ipad|ipod/i.test(ua) || /Macintosh/.test(ua) && Number(n.maxTouchPoints) > 1) return "phone";
     if (/mac/i.test(pf) || /Macintosh|Mac OS X/.test(ua)) return "mac";
@@ -39685,9 +39765,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   var stepList = (key3) => h("ol", { style: { margin: "4px 0 6px", paddingLeft: "20px" } }, STEPS[key3][1].map((s) => h("li", { style: { margin: "2px 0" } }, s)));
   function linkCards() {
-    const sys = systemOf(), disp = W33.FarmhandDispensary && typeof W33.FarmhandDispensary.version === "string" ? W33.FarmhandDispensary.version : "";
-    const deed = W33.FarmhandDeed && typeof W33.FarmhandDeed.version === "string" ? W33.FarmhandDeed.version : "";
-    const inClient = !!W33.__bccAgent;
+    const sys = systemOf(), disp = W34.FarmhandDispensary && typeof W34.FarmhandDispensary.version === "string" ? W34.FarmhandDispensary.version : "";
+    const deed = W34.FarmhandDeed && typeof W34.FarmhandDeed.version === "string" ? W34.FarmhandDeed.version : "";
+    const inClient = !!W34.__bccAgent;
     const others6 = Object.keys(STEPS).filter((k) => k !== sys);
     return [
       card(
@@ -39995,7 +40075,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const P10 = ctx9.prefs, now2 = Date.now(), snooze = Number(P10.hypSnooze) || 0, often = OFTEN.some((o) => o[0] === P10.hypOften) ? P10.hypOften : "often";
     const pill = (on4, label, set2, tip) => h("button", { type: "button", class: "fhc-pill" + (on4 ? " on" : ""), title: tip || null, onclick: set2 }, label);
     const mode = P10.hearMode === "faint" || P10.hearMode === "off" ? P10.hearMode : "blur";
-    const clear = Array.isArray(P10.hearClear) ? P10.hearClear.map(Number).filter((x) => Number.isInteger(x) && x > 0) : [];
+    const clear2 = Array.isArray(P10.hearClear) ? P10.hearClear.map(Number).filter((x) => Number.isInteger(x) && x > 0) : [];
     const nameOf7 = (mn) => {
       const c = (window.ChatRoomCharacter || []).find((x) => x && x.MemberNumber === mn);
       return c ? String(c.Nickname || c.Name) + " (" + mn + ")" : String(mn);
@@ -40012,7 +40092,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ctx9.setUi({ hearAddBad: true });
         return;
       }
-      ctx9.setPref("hearClear", Array.from(new Set(clear.concat(mn))).slice(0, 30));
+      ctx9.setPref("hearClear", Array.from(new Set(clear2.concat(mn))).slice(0, 30));
       ctx9.setUi({ hearAdd: "", hearAddBad: false });
     };
     return h(
@@ -40045,7 +40125,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "div",
         null,
         muted("Always clear, whoever's talkin' (the farm, your herd leader and whoever set you off always are):"),
-        clear.length ? h("div", { class: "fhc-chips" }, clear.map((mn) => h("button", { type: "button", class: "fhc-pill on", title: "take them off the list", onclick: () => ctx9.setPref("hearClear", clear.filter((x) => x !== mn)) }, nameOf7(mn) + " \u2715"))) : null,
+        clear2.length ? h("div", { class: "fhc-chips" }, clear2.map((mn) => h("button", { type: "button", class: "fhc-pill on", title: "take them off the list", onclick: () => ctx9.setPref("hearClear", clear2.filter((x) => x !== mn)) }, nameOf7(mn) + " \u2715"))) : null,
         h("div", null, h("input", { class: "fhc-in", style: { width: "180px" }, placeholder: "a name here, or a member number", value: ctx9.ui.hearAdd || "", oninput: (e) => ctx9.setUi({ hearAdd: e.target.value, hearAddBad: false }, true), onkeydown: (e) => {
           if (e.key === "Enter") addClear();
         } }), btn("Add", addClear)),
@@ -40392,12 +40472,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/settings.js
-  var W34 = window;
+  var W35 = window;
   var ID = "FarmhandCompanion";
   var panel = null;
   var box2 = null;
   var page = "switches";
-  var settingsAvailable = () => typeof W34.PreferenceRegisterExtensionSetting === "function";
+  var settingsAvailable = () => typeof W35.PreferenceRegisterExtensionSetting === "function";
   function ctx8() {
     const c = panel.ctx();
     return Object.assign({}, c, {
@@ -40435,7 +40515,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         { style: { display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" } },
         h("h2", { style: { margin: "0", flex: "1" } }, "\u{1F33E} Farmhand Companion"),
         btn("Back", () => {
-          if (typeof W34.PreferenceSubscreenExtensionsClear === "function") W34.PreferenceSubscreenExtensionsClear();
+          if (typeof W35.PreferenceSubscreenExtensionsClear === "function") W35.PreferenceSubscreenExtensionsClear();
           else close2();
         }, true)
       ),
@@ -40448,9 +40528,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function open() {
     close2();
-    box2 = W34.document.createElement("div");
+    box2 = W35.document.createElement("div");
     box2.id = "fhc-settings";
-    W34.document.body.appendChild(box2);
+    W35.document.body.appendChild(box2);
     draw4();
   }
   function close2() {
@@ -40463,7 +40543,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     panel = p;
     if (!settingsAvailable()) return false;
     try {
-      W34.PreferenceRegisterExtensionSetting({
+      W35.PreferenceRegisterExtensionSetting({
         Identifier: ID,
         ButtonText: "Farmhand Companion",
         load: () => open(),
@@ -40486,8 +40566,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function openSettings(which) {
     if (which) page = which === "files" ? "privacy" : which;
     try {
-      if (typeof W34.PreferenceSubscreenExtensionsOpen === "function") {
-        W34.PreferenceSubscreenExtensionsOpen(ID);
+      if (typeof W35.PreferenceSubscreenExtensionsOpen === "function") {
+        W35.PreferenceSubscreenExtensionsOpen(ID);
         return true;
       }
     } catch (e) {
@@ -42631,7 +42711,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/statue.js
-  var W35 = window;
+  var W36 = window;
   var MATS = ["stone", "porcelain", "gold", "latex", "marble", "bronze"];
   var TURN = /^(BodyUpper|BodyLower|ArmsLeft|ArmsRight|HandsLeft|HandsRight|Head|Nipples|Pussy|Mouth|BodyMarkings)$/;
   var HAIR = /^(HairFront|HairBack|Eyebrows)$/;
@@ -42645,7 +42725,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (seg[0] === "Override") seg.splice(0, 2);
     return seg[0] || "";
   };
-  var onBot5 = () => !!(W35.Player && W35.Player.MemberNumber === BOT_MEMBER);
+  var onBot5 = () => !!(W36.Player && W36.Player.MemberNumber === BOT_MEMBER);
   var others5 = /* @__PURE__ */ new Map();
   var RAMPS = {
     stone: [[0, 40, 38, 36], [0.45, 96, 92, 88], [0.8, 150, 145, 138], [0.92, 172, 167, 159], [1, 200, 195, 187]],
@@ -42698,7 +42778,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function inMaterial(img2, mat, ox, oy, how, hex, full) {
     const w = img2.naturalWidth || img2.width, h2 = img2.naturalHeight || img2.height;
     if (!w || !h2) return null;
-    const c = W35.document.createElement("canvas");
+    const c = W36.document.createElement("canvas");
     c.width = w;
     c.height = h2;
     const g = c.getContext("2d", { willReadFrequently: true });
@@ -42794,7 +42874,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function imgOf(src) {
     let im = imgs2.get(src);
     if (!im) {
-      im = new W35.Image();
+      im = new W36.Image();
       im.crossOrigin = "anonymous";
       im.onload = () => redrawAll(400);
       im.src = src;
@@ -42835,7 +42915,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function mineNow() {
     try {
-      const D2 = W35.FarmhandDispensary, d = D2 && typeof D2.dose === "function" ? D2.dose("statue") : null;
+      const D2 = W36.FarmhandDispensary, d = D2 && typeof D2.dose === "function" ? D2.dose("statue") : null;
       return d ? { mat: MATS.includes(d.p) ? d.p : "stone", left: d.left } : null;
     } catch (e) {
       return null;
@@ -42843,7 +42923,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function statueOf(C3) {
     if (!C3 || onBot5()) return null;
-    if (C3 === W35.Player || typeof C3.IsPlayer === "function" && C3.IsPlayer()) {
+    if (C3 === W36.Player || typeof C3.IsPlayer === "function" && C3.IsPlayer()) {
       const m = mineNow();
       return m ? m.mat : null;
     }
@@ -42855,7 +42935,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     return o.mat;
   }
-  var charOf9 = (mn) => Array.isArray(W35.ChatRoomCharacter) ? W35.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
+  var charOf9 = (mn) => Array.isArray(W36.ChatRoomCharacter) ? W36.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
   var redrawT2 = /* @__PURE__ */ new Map();
   function redrawC2(C3, soon) {
     if (!C3) return;
@@ -42863,15 +42943,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     clearTimeout(redrawT2.get(key3));
     redrawT2.set(key3, setTimeout(() => {
       try {
-        if (typeof W35.CharacterLoadCanvas === "function") W35.CharacterLoadCanvas(C3);
+        if (typeof W36.CharacterLoadCanvas === "function") W36.CharacterLoadCanvas(C3);
       } catch (e) {
         warnSome("[Farmhand Companion] statue redraw:", e);
       }
     }, soon || 0));
   }
   function redrawAll(soon) {
-    for (const C3 of W35.ChatRoomCharacter || []) if (statueOf(C3)) redrawC2(C3, soon);
-    if (W35.Player && statueOf(W35.Player) && !(W35.ChatRoomCharacter || []).includes(W35.Player)) redrawC2(W35.Player, soon);
+    for (const C3 of W36.ChatRoomCharacter || []) if (statueOf(C3)) redrawC2(C3, soon);
+    if (W36.Player && statueOf(W36.Player) && !(W36.ChatRoomCharacter || []).includes(W36.Player)) redrawC2(W36.Player, soon);
   }
   function kindOf4(src) {
     if (typeof src === "string") {
@@ -42930,7 +43010,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       hooked6 = false;
     }
   }
-  W35.__farmInkTint = (C3, src, x, y) => {
+  W36.__farmInkTint = (C3, src, x, y) => {
     const mat = statueOf(C3);
     if (!mat) return void 0;
     try {
@@ -42941,7 +43021,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   var send4 = (type, data) => {
     try {
-      if (W35.ServerSend && (!W35.ServerPlayerIsInChatRoom || W35.ServerPlayerIsInChatRoom())) W35.ServerSend("ChatRoomChat", makeMsg(type, data));
+      if (W36.ServerSend && (!W36.ServerPlayerIsInChatRoom || W36.ServerPlayerIsInChatRoom())) W36.ServerSend("ChatRoomChat", makeMsg(type, data));
     } catch (e) {
     }
   };
@@ -42959,13 +43039,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const sig2 = (mineNow() || {}).mat || "";
     if (sig2 === told3) return false;
     tell5("change");
-    redrawC2(W35.Player, 0);
+    redrawC2(W36.Player, 0);
     if (!sig2 && !others5.size) forget3();
     return true;
   }
   function onStatueMsg(m) {
     const mn = m.from;
-    if (!mn || W35.Player && mn === W35.Player.MemberNumber || onBot5()) return;
+    if (!mn || W36.Player && mn === W36.Player.MemberNumber || onBot5()) return;
     if (m.type === "statueAsk") {
       if (mineNow()) setTimeout(() => tell5("ask"), 300 + Math.random() * 1500);
       return;
@@ -43000,10 +43080,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }, 5e3);
   }
-  if (W35.__FARMHAND_TEST__) W35.__statue = { inMaterial, tintData, statueOf, others: others5, kindOf: kindOf4, turnedOf };
+  if (W36.__FARMHAND_TEST__) W36.__statue = { inMaterial, tintData, statueOf, others: others5, kindOf: kindOf4, turnedOf };
 
   // extension/src/pettalk.js
-  var W36 = window;
+  var W37 = window;
   function initPetTalk(mod3, trainNow, onFarm, onShift) {
     if (!mod3 || typeof mod3.hookFunction !== "function") return;
     mod3.hookFunction("ServerSend", 10, (args, next) => {
@@ -43020,14 +43100,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return next(args);
     });
   }
-  W36.__farmPetTalk = (text3, noise, rnd3) => animalSpeech(text3, noise, rnd3);
+  W37.__farmPetTalk = (text3, noise, rnd3) => animalSpeech(text3, noise, rnd3);
 
   // extension/src/clientpage.js
-  var W37 = window;
+  var W38 = window;
   var ID2 = "FarmhandCompanion";
   var agent = () => {
     try {
-      const A = W37.__bccAgent;
+      const A = W38.__bccAgent;
       return A && typeof A.provide === "function" ? A : null;
     } catch (e) {
       return null;
@@ -43195,7 +43275,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/homeward.js
-  var W38 = window;
+  var W39 = window;
   var KEY10 = "fhc-home";
   var WARN_S = 30;
   var SAFE_MIN = 30;
@@ -43227,9 +43307,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const d = new Date(t);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   };
-  var loggedIn = () => !!(W38.Player && W38.Player.MemberNumber) && W38.CurrentScreen !== "Login" && W38.CurrentScreen !== "Relog";
-  var inRoom4 = () => W38.CurrentScreen === "ChatRoom" && !!W38.ChatRoomData;
-  var atFarm = (h2) => inRoom4() && !!h2 && String(W38.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
+  var loggedIn = () => !!(W39.Player && W39.Player.MemberNumber) && W39.CurrentScreen !== "Login" && W39.CurrentScreen !== "Relog";
+  var inRoom4 = () => W39.CurrentScreen === "ChatRoom" && !!W39.ChatRoomData;
+  var atFarm = (h2) => inRoom4() && !!h2 && String(W39.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
   function tell6(text3) {
     try {
       if (inRoom4() && deps.say) {
@@ -43239,7 +43319,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
     try {
-      if (typeof W38.ServerShowBeep === "function") W38.ServerShowBeep(text3, 8e3, { silent: false });
+      if (typeof W39.ServerShowBeep === "function") W39.ServerShowBeep(text3, 8e3, { silent: false });
     } catch (e) {
     }
   }
@@ -43321,9 +43401,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function homeHeld() {
-    const h2 = load9(), me9 = W38.Player && W38.Player.MemberNumber;
+    const h2 = load9(), me9 = W39.Player && W39.Player.MemberNumber;
     if (!h2 || !atFarm(h2) || !Array.isArray(h2.props) || !h2.props.length) return false;
-    return (W38.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== me9 && h2.props.includes(c.MemberNumber));
+    return (W39.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== me9 && h2.props.includes(c.MemberNumber));
   }
   function homeGate(botHere3, ro, d) {
     const now2 = Date.now();
@@ -43364,10 +43444,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return true;
   }
   async function farmOpen(h2) {
-    if (typeof W38.ServerRoomSearch !== "function" || !h2) return null;
+    if (typeof W39.ServerRoomSearch !== "function" || !h2) return null;
     try {
       const want = String(h2.room || "").toLowerCase();
-      const r = await W38.ServerRoomSearch(String(h2.room || "").slice(0, 20), { Language: "", Space: h2.space || "X", FullRooms: true });
+      const r = await W39.ServerRoomSearch(String(h2.room || "").slice(0, 20), { Language: "", Space: h2.space || "X", FullRooms: true });
       if (!r || r.error || !Array.isArray(r.value)) return null;
       return r.value.some((x) => String(x && x.Name || "").toLowerCase() === want);
     } catch (e) {
@@ -43411,15 +43491,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       tell6("\u{1F9ED} Home to the farm you go, sugar.");
       try {
-        if (typeof W38.ServerPlayerIsInChatRoom === "function" && W38.ServerPlayerIsInChatRoom() && typeof W38.ChatRoomLeave === "function") W38.ChatRoomLeave(true);
+        if (typeof W39.ServerPlayerIsInChatRoom === "function" && W39.ServerPlayerIsInChatRoom() && typeof W39.ChatRoomLeave === "function") W39.ChatRoomLeave(true);
       } catch (e) {
       }
-      if (typeof W38.ChatSearchStart === "function") await W38.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
-      for (let i = 0; i < 20 && W38.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
+      if (typeof W39.ChatSearchStart === "function") await W39.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      for (let i = 0; i < 20 && W39.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
       let res = null;
-      if (typeof W38.ServerRoomJoin === "function") res = await W38.ServerRoomJoin(h2.room);
+      if (typeof W39.ServerRoomJoin === "function") res = await W39.ServerRoomJoin(h2.room);
       else {
-        W38.ServerSend("ChatRoomJoin", { Name: h2.room });
+        W39.ServerSend("ChatRoomJoin", { Name: h2.room });
         res = null;
       }
       const err = res && res.error ? String(res.error.message || res.error) : "";
@@ -43446,8 +43526,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     walking = true;
     try {
       tell6("\u{1F9ED} The farm girl walks you out to the gate, sugar. Half an hour: back by " + clock6(h2.until) + ", or she whistles you home.");
-      if (typeof W38.ChatRoomLeave === "function") W38.ChatRoomLeave(true);
-      if (typeof W38.ChatSearchStart === "function") await W38.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      if (typeof W39.ChatRoomLeave === "function") W39.ChatRoomLeave(true);
+      if (typeof W39.ChatSearchStart === "function") await W39.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
     } catch (e) {
       console.warn("[Farmhand Companion] walkin' out:", e);
     } finally {
@@ -43456,13 +43536,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var logV = (n, g) => {
     try {
-      return Number(W38.LogValue(n, g)) || 0;
+      return Number(W39.LogValue(n, g)) || 0;
     } catch (e) {
       return 0;
     }
   };
   function clubHolds() {
-    const t = Number(W38.CurrentTime) || Date.now();
+    const t = Number(W39.CurrentTime) || Date.now();
     return logV("Locked", "Cell") > t || logV("Committed", "Asylum") > t;
   }
   function homeTick() {
@@ -43492,7 +43572,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     if (retryAt > now2) return;
     if (clubHolds()) return;
-    if (BUSY.has(String(W38.CurrentScreen || ""))) {
+    if (BUSY.has(String(W39.CurrentScreen || ""))) {
       if (!busySince) busySince = now2;
       if (now2 - busySince < BUSY_MAX) return;
     } else busySince = 0;
@@ -43519,7 +43599,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return;
     }
     if (h2.closedUntil > now2 || looking || countdown) return;
-    if (typeof W38.ServerRoomSearch === "function" && !(h2.openAt > now2 - 2 * 6e4)) {
+    if (typeof W39.ServerRoomSearch === "function" && !(h2.openAt > now2 - 2 * 6e4)) {
       looking = true;
       farmOpen(h2).then((open2) => {
         looking = false;
@@ -43607,7 +43687,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/chatlog.js
-  var W39 = window;
+  var W40 = window;
   var KEY11 = "farmhand-chatlog";
   var MAX3 = 1500;
   var CHUNK = 6e3;
@@ -43619,7 +43699,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var saveT = null;
   var recent2 = /* @__PURE__ */ new Map();
   try {
-    const v = JSON.parse(W39.localStorage.getItem(KEY11));
+    const v = JSON.parse(W40.localStorage.getItem(KEY11));
     if (Array.isArray(v)) rows2 = v.slice(-MAX3);
   } catch (e) {
     rows2 = [];
@@ -43628,7 +43708,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       try {
-        W39.localStorage.setItem(KEY11, JSON.stringify(rows2));
+        W40.localStorage.setItem(KEY11, JSON.stringify(rows2));
       } catch (e) {
         rows2 = rows2.slice(-300);
       }
@@ -43656,7 +43736,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function flush2() {
-    if (!on3() || !rows2.length || !botHere() || typeof W39.ServerSend !== "function") return;
+    if (!on3() || !rows2.length || !botHere() || typeof W40.ServerSend !== "function") return;
     let sent2 = 0;
     for (let part = 0; part < 4 && rows2.length; part++) {
       const batch = [];
@@ -43668,7 +43748,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         size2 += s;
       }
       try {
-        W39.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
+        W40.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
         sent2 += batch.length;
       } catch (e) {
         rows2 = batch.concat(rows2);
@@ -43732,7 +43812,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/keys.js
-  var W40 = window;
+  var W41 = window;
   var KEY12 = "fhc-wards";
   var wards = {};
   var loadWards = () => {
@@ -43750,14 +43830,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
   };
-  var me8 = () => W40.Player && W40.Player.MemberNumber || 0;
-  var here = (mn) => (W40.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
+  var me8 = () => W41.Player && W41.Player.MemberNumber || 0;
+  var here = (mn) => (W41.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
   var say4 = () => {
   };
   function sendTo(mn, data) {
     try {
-      if (here(mn) && typeof W40.ServerSend === "function") {
-        W40.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
+      if (here(mn) && typeof W41.ServerSend === "function") {
+        W41.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
         return true;
       }
     } catch (e) {
@@ -43768,9 +43848,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function keyDo(mn, what) {
     if (sendTo(mn, { do: what })) return "in the room";
     try {
-      if (typeof W40.ServerSend !== "function") return null;
-      const nm = W40.Player && (W40.Player.Nickname || W40.Player.Name) || "Your keyholder";
-      W40.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS5[what] + ". [fd:" + what + "]" });
+      if (typeof W41.ServerSend !== "function") return null;
+      const nm = W41.Player && (W41.Player.Nickname || W41.Player.Name) || "Your keyholder";
+      W41.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS5[what] + ". [fd:" + what + "]" });
       return "by beep";
     } catch (e) {
       return null;
@@ -43778,7 +43858,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var deedHere = () => {
     try {
-      const X = W40.FarmhandDeed;
+      const X = W41.FarmhandDeed;
       return !!(X && typeof X.ready === "function" && X.ready());
     } catch (e) {
       return false;
@@ -43859,9 +43939,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function initKeys(sayLocal) {
     say4 = sayLocal;
-    if (typeof W40.CommandCombine === "function") {
+    if (typeof W41.CommandCombine === "function") {
       try {
-        W40.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
+        W41.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
       } catch (e) {
       }
     }
@@ -44051,19 +44131,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/trophies.js
-  var W41 = window;
+  var W42 = window;
   var WEEK2 = 7 * 864e5;
-  var key2 = () => "farm-trophies-" + (W41.Player && W41.Player.MemberNumber || 0);
+  var key2 = () => "farm-trophies-" + (W42.Player && W42.Player.MemberNumber || 0);
   function seen3() {
     try {
-      return JSON.parse(W41.localStorage.getItem(key2())) || {};
+      return JSON.parse(W42.localStorage.getItem(key2())) || {};
     } catch (e) {
       return {};
     }
   }
   function keep4(o) {
     try {
-      W41.localStorage.setItem(key2(), JSON.stringify(o));
+      W42.localStorage.setItem(key2(), JSON.stringify(o));
     } catch (e) {
     }
   }
@@ -44089,7 +44169,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     s[String(id)] = "done";
     keep4(s);
   }
-  var ink = () => W41.__farmInk && typeof W41.__farmInk.trophyWear === "function" ? W41.__farmInk : null;
+  var ink = () => W42.__farmInk && typeof W42.__farmInk.trophyWear === "function" ? W42.__farmInk : null;
   function trophyWear2(t, slot) {
     const I2 = ink();
     if (!I2) return { ok: false, why: "the ink slots haven't loaded yet (reload the page if it stays like this)" };
@@ -44924,8 +45004,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     standIn() {
       const s = st3.panel && st3.panel.s;
       if (!s || !s.proprietor || !Array.isArray(s.roamRoster)) return null;
-      const W42 = window, here2 = new Set((W42.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
-      const onFarm = W42.CurrentScreen === "ChatRoom" && !!W42.ChatRoomData && String(W42.ChatRoomData.Name || "").toLowerCase() === String(s.roamRoom || "B&B Farm").toLowerCase();
+      const W43 = window, here2 = new Set((W43.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
+      const onFarm = W43.CurrentScreen === "ChatRoom" && !!W43.ChatRoomData && String(W43.ChatRoomData.Name || "").toLowerCase() === String(s.roamRoom || "B&B Farm").toLowerCase();
       return { away: !botHere2(), onFarm, roster: s.roamRoster.map((x) => Object.assign({}, x, { here: onFarm && here2.has(x.mn) })) };
     },
     standBeep(mn, what) {

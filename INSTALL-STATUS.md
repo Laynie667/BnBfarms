@@ -15,7 +15,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
 | Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.127.2** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.0** |
-| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.28.0** |
+| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.29.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Deed 0.29.0: Super dice: each player rolls when ready (Roll button, /deed roll, or 'Roll for me'; a roll left 10 minutes goes by itself); a duel on screen with nerve bars, hearts, a tumbling die and banners, shown to watchers with the Deed too; stakes made in the punishment maker (pieces, crafts, outfit codes, outfits, curses, doses, rule sets, lines, shifts); super dice against the house as a punishment kind, played by the player's own Deed**
 - **Companion 0.127.2: Drone uniform always comes off at clock-out: pieces are known by their drone colours, so a change-back copy saved with the uniform on, or no copy on this computer, no longer leaves it on; off shift a drone uniform is never put back as your own clothes; Clock out, /drone off and a 'Take the drone uniform off' button clear a uniform left from a shift lost on another computer (locked pieces stay for a keyholder); the clock-out message says plainly when your own clothes weren't saved**
 - **Companion 0.127.1: Other add-ons' windows stay on top of the farm's room screens: the visor, the drone program's screen and a doze now sit just above the game's room (under the game's own pop-ups and toasts), and any other add-on's floating window over one (Better Maps' floating chat) is lifted above it while it's up, then put back**
 - **Bot 0.140.0 + Companion 0.127.0: Needs and clicker: food, water, sleep and love (off till switched on; run down only while online), bars in the room's corner, bowls, beds, feeding time at the trough and the barn at curfew, care from others (owner counts more), low lines, sleepy dark and dozing off with a Wake button, everybody's bars with Feed/Water/Pat, drone fuel/coolant/charge/maintenance, keyholder switches via the Deed; clicker training with trigger words or /click, synthesized click, ranks up to conditioned**

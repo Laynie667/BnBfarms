@@ -12,7 +12,7 @@ import { runsDeed, deedVer, ping } from "./peers";
 import { rankOf, RANK_WORDS } from "./ladder";
 import { wards } from "./ring";
 import { nameFor } from "./names";
-import { rollDice } from "./dice";
+import { rollDice, rollTurn } from "./dice";
 import { hardOn, keyholders, dueAt } from "./ring";
 import { safeword } from "./safeword";
 import { openWindow, closeWindow, whenClosed } from "./ui/window";
@@ -73,7 +73,8 @@ export function initCommand(): void {
         if (a === "safeword") { safeword("deed"); return; }
         if (a === "who") { whoHere(); return; }
         // /deed roll 2d6+3 (dice.ts)
-        if (/^roll\b/.test(a)) { const spec = a.slice(4).trim() || "1d20"; if (!rollDice(spec)) note("\u{1F3B2} Dice like 1d20, 2d6+3 or d100: up to 20 dice of up to 1000 sides."); return; }
+        // (on its own, your turn in super dice, if it's yours: Dec 26)
+        if (/^roll\b/.test(a)) { const said = a.slice(4).trim(); if (!said && rollTurn()) return; const spec = said || "1d20"; if (!rollDice(spec)) note("\u{1F3B2} Dice like 1d20, 2d6+3 or d100: up to 20 dice of up to 1000 sides."); return; }
         // /deed shift (in, or out if you're on one), /deed shift pause
         if (a === "shift" || a === "shift in" || a === "shift out" || a === "shift pause") {
           const n = onShift();

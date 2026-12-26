@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.28.0
+// @version      0.29.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -197,14 +197,14 @@ Was the mod loaded multiple times?`), u4(a4));
           }) }, g3 = { name: o4.name, fullName: o4.fullName, version: o4.version, repository: o4.repository, allowReplace: i5, api: p4, loaded: true, patching: /* @__PURE__ */ new Map() };
           return f4.set(o4.name, g3), Object.freeze(p4);
         }
-        function h3() {
+        function h4() {
           const o4 = [];
           for (const e4 of f4.values()) o4.push({ name: e4.name, fullName: e4.fullName, version: e4.version, repository: e4.repository });
           return o4;
         }
         let m3;
         const y3 = void 0 === window.bcModSdk ? window.bcModSdk = function() {
-          const e4 = { version: o3, apiVersion: 1, registerMod: g2, getModsInfo: h3, getPatchingInfo: p3, errorReporterHooks: Object.seal({ apiEndpointEnter: null, hookEnter: null, hookChainExit: null }) };
+          const e4 = { version: o3, apiVersion: 1, registerMod: g2, getModsInfo: h4, getPatchingInfo: p3, errorReporterHooks: Object.seal({ apiEndpointEnter: null, hookEnter: null, hookChainExit: null }) };
           return m3 = e4, Object.freeze(e4);
         }() : (n3(window.bcModSdk) || e3("Failed to init Mod SDK: Name already in use"), 1 !== window.bcModSdk.apiVersion && e3(`Failed to init Mod SDK: Different version already loaded ('1.2.0' vs '${window.bcModSdk.version}')`), window.bcModSdk.version !== o3 && alert(`Mod SDK warning: Loading different but compatible versions ('1.2.0' vs '${window.bcModSdk.version}')
 One of mods you are using is using an old version of SDK. It will work for now but please inform author to update`), window.bcModSdk);
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.28.0" : "0.0.0";
+  var VERSION = true ? "0.29.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -795,7 +795,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   function disp() {
     try {
-      const D3 = W.FarmhandDispensary, p3 = D3 && typeof D3.deedPart === "function" ? D3.deedPart() : null;
+      const D4 = W.FarmhandDispensary, p3 = D4 && typeof D4.deedPart === "function" ? D4.deedPart() : null;
       return p3 && typeof p3.letOut === "function" && typeof p3.mirror === "function" ? p3 : null;
     } catch (e3) {
       return null;
@@ -854,9 +854,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return out;
   }
   function span(ms) {
-    const m3 = Math.max(0, Math.round(ms / 6e4)), d3 = Math.floor(m3 / 1440), h3 = Math.floor(m3 % 1440 / 60), mm = m3 % 60;
-    if (d3) return d3 + " day" + (d3 === 1 ? "" : "s") + (h3 ? " " + h3 + " h" : "");
-    if (h3) return h3 + " h" + (mm ? " " + mm + " min" : "");
+    const m3 = Math.max(0, Math.round(ms / 6e4)), d3 = Math.floor(m3 / 1440), h4 = Math.floor(m3 % 1440 / 60), mm = m3 % 60;
+    if (d3) return d3 + " day" + (d3 === 1 ? "" : "s") + (h4 ? " " + h4 + " h" : "");
+    if (h4) return h4 + " h" + (mm ? " " + mm + " min" : "");
     return mm + " min";
   }
   var yes = (P4, f4) => {
@@ -956,10 +956,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   function mirror() {
     try {
-      const D3 = disp();
-      if (D3) {
+      const D4 = disp();
+      if (D4) {
         const H2 = st().hard;
-        D3.mirror({ on: H2.on, since: H2.since, until: H2.until, checkAt: H2.checkAt, keys: st().keys.slice() });
+        D4.mirror({ on: H2.on, since: H2.since, until: H2.until, checkAt: H2.checkAt, keys: st().keys.slice() });
       }
     } catch (e3) {
     }
@@ -1051,8 +1051,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function stateFor() {
     let extra = {};
     try {
-      const D3 = disp();
-      if (D3) extra = D3.keyState() || {};
+      const D4 = disp();
+      if (D4) extra = D4.keyState() || {};
     } catch (e3) {
       extra = {};
     }
@@ -1087,9 +1087,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (act === "letout") {
       const said3 = [];
       try {
-        const D3 = disp();
-        if (D3) {
-          const n3 = D3.letOut(by);
+        const D4 = disp();
+        if (D4) {
+          const n3 = D4.letOut(by);
           said3.push(n3 + " dose" + (n3 === 1 ? "" : "s") + " lifted");
         }
       } catch (e3) {
@@ -1116,8 +1116,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (act === "set") {
       const said3 = [];
       try {
-        const D3 = disp();
-        if (D3) said3.push(...D3.keySet(by, m3));
+        const D4 = disp();
+        if (D4) said3.push(...D4.keySet(by, m3));
       } catch (e3) {
       }
       try {
@@ -1394,7 +1394,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const P4 = byId(id);
     if (!P4) return "nosuch";
     if (!isRank(min) || min === "blocked" || self !== void 0 && typeof self !== "boolean") return "bad";
-    const r3 = rankOf(by), cur = say(id);
+    const r3 = rankOf(by), cur2 = say(id);
     if (r3 === "blocked") return "blocked";
     if (r3 === "self") {
       if (hardOn()) return "locked";
@@ -1402,21 +1402,21 @@ One of mods you are using is using an old version of SDK. It will work for now b
     } else if (!hasSay(by, id)) return "nosay";
     if (ix(min) < ix(P4.floor)) return "floor";
     if (r3 !== "self" && ix(min) < ix(r3)) return "above";
-    const newSelf = P4.hasSelf && typeof self === "boolean" ? self : cur.self;
-    if (r3 === "self" && newSelf && !cur.self) return "safeword";
-    if (min === cur.min && newSelf === cur.self) return "same";
+    const newSelf = P4.hasSelf && typeof self === "boolean" ? self : cur2.self;
+    if (r3 === "self" && newSelf && !cur2.self) return "safeword";
+    if (min === cur2.min && newSelf === cur2.self) return "same";
     return null;
   }
   function setSay(by, id, min, self) {
     const why = canSet(by, id, min, self);
     if (why) return why;
-    const P4 = byId(id), cur = say(id), S7 = st();
-    const next2 = { min, self: P4.hasSelf && typeof self === "boolean" ? self : cur.self };
+    const P4 = byId(id), cur2 = say(id), S7 = st();
+    const next2 = { min, self: P4.hasSelf && typeof self === "boolean" ? self : cur2.self };
     S7.perms[id] = next2;
     S7.preset = "";
     const bits = [];
-    if (next2.min !== cur.min) bits.push(UP_FROM[next2.min].toLowerCase());
-    if (next2.self !== cur.self) bits.push(next2.self ? "you have it over yourself again" : "you no longer have it over yourself");
+    if (next2.min !== cur2.min) bits.push(UP_FROM[next2.min].toLowerCase());
+    if (next2.self !== cur2.self) bits.push(next2.self ? "you have it over yourself again" : "you no longer have it over yourself");
     const what2 = "\u201C" + P4.label + "\u201D: " + bits.join("; ");
     add(by, "perm", (by === me() ? "set " : nameOf(by) + " set ") + what2, true);
     if (by !== me()) note("\u2696\uFE0F " + who(by) + " changed your Deed: " + what2 + ".");
@@ -1814,13 +1814,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
   }
   function L(n3, l3, u4, t3, i4, r3, o3, e3, f4, c3, a3) {
-    var s3, h3, p3, v3, y3, _2, g2 = t3 && t3.__k || w, m3 = l3.length;
-    for (f4 = T2(u4, l3, g2, f4, m3), s3 = 0; s3 < m3; s3++) null != (p3 = u4.__k[s3]) && (h3 = -1 != p3.__i && g2[p3.__i] || d, p3.__i = s3, _2 = q(n3, p3, h3, i4, r3, o3, e3, f4, c3, a3), v3 = p3.__e, p3.ref && h3.ref != p3.ref && (h3.ref && J(h3.ref, null, p3), a3.push(p3.ref, p3.__c || v3, p3)), null == y3 && null != v3 && (y3 = v3), 4 & p3.__u ? (f4 = j(p3, f4, n3), h3.__e && (h3.__e = null)) : "function" == typeof p3.type && void 0 !== _2 ? f4 = _2 : v3 && (f4 = v3.nextSibling), p3.__u &= -7);
+    var s3, h4, p3, v3, y3, _2, g2 = t3 && t3.__k || w, m3 = l3.length;
+    for (f4 = T2(u4, l3, g2, f4, m3), s3 = 0; s3 < m3; s3++) null != (p3 = u4.__k[s3]) && (h4 = -1 != p3.__i && g2[p3.__i] || d, p3.__i = s3, _2 = q(n3, p3, h4, i4, r3, o3, e3, f4, c3, a3), v3 = p3.__e, p3.ref && h4.ref != p3.ref && (h4.ref && J(h4.ref, null, p3), a3.push(p3.ref, p3.__c || v3, p3)), null == y3 && null != v3 && (y3 = v3), 4 & p3.__u ? (f4 = j(p3, f4, n3), h4.__e && (h4.__e = null)) : "function" == typeof p3.type && void 0 !== _2 ? f4 = _2 : v3 && (f4 = v3.nextSibling), p3.__u &= -7);
     return u4.__e = y3, f4;
   }
   function T2(n3, l3, u4, t3, i4) {
-    var r3, o3, e3, f4, c3, a3 = u4.length, s3 = a3, h3 = 0;
-    for (n3.__k = new Array(i4), r3 = 0; r3 < i4; r3++) null != (o3 = l3[r3]) && "boolean" != typeof o3 && "function" != typeof o3 ? ("string" == typeof o3 || "number" == typeof o3 || "bigint" == typeof o3 || o3.constructor == String ? o3 = n3.__k[r3] = x(null, o3, null, null, null) : g(o3) ? o3 = n3.__k[r3] = x(S2, { children: o3 }, null, null, null) : void 0 === o3.constructor && o3.__b > 0 ? o3 = n3.__k[r3] = x(o3.type, o3.props, o3.key, o3.ref ? o3.ref : null, o3.__v) : n3.__k[r3] = o3, f4 = r3 + h3, o3.__ = n3, o3.__b = n3.__b + 1, e3 = null, -1 != (c3 = o3.__i = O(o3, u4, f4, s3)) && (s3--, (e3 = u4[c3]) && (e3.__u |= 2)), null == e3 || null == e3.__v ? (-1 == c3 && (i4 > a3 ? h3-- : i4 < a3 && h3++), "function" != typeof o3.type && (o3.__u |= 4)) : c3 != f4 && (c3 == f4 - 1 ? h3-- : c3 == f4 + 1 ? h3++ : (c3 > f4 ? h3-- : h3++, o3.__u |= 4))) : n3.__k[r3] = null;
+    var r3, o3, e3, f4, c3, a3 = u4.length, s3 = a3, h4 = 0;
+    for (n3.__k = new Array(i4), r3 = 0; r3 < i4; r3++) null != (o3 = l3[r3]) && "boolean" != typeof o3 && "function" != typeof o3 ? ("string" == typeof o3 || "number" == typeof o3 || "bigint" == typeof o3 || o3.constructor == String ? o3 = n3.__k[r3] = x(null, o3, null, null, null) : g(o3) ? o3 = n3.__k[r3] = x(S2, { children: o3 }, null, null, null) : void 0 === o3.constructor && o3.__b > 0 ? o3 = n3.__k[r3] = x(o3.type, o3.props, o3.key, o3.ref ? o3.ref : null, o3.__v) : n3.__k[r3] = o3, f4 = r3 + h4, o3.__ = n3, o3.__b = n3.__b + 1, e3 = null, -1 != (c3 = o3.__i = O(o3, u4, f4, s3)) && (s3--, (e3 = u4[c3]) && (e3.__u |= 2)), null == e3 || null == e3.__v ? (-1 == c3 && (i4 > a3 ? h4-- : i4 < a3 && h4++), "function" != typeof o3.type && (o3.__u |= 4)) : c3 != f4 && (c3 == f4 - 1 ? h4-- : c3 == f4 + 1 ? h4++ : (c3 > f4 ? h4-- : h4++, o3.__u |= 4))) : n3.__k[r3] = null;
     if (s3) for (r3 = 0; r3 < a3; r3++) null != (e3 = u4[r3]) && 0 == (2 & e3.__u) && (e3.__e == t3 && (t3 = $(e3)), K(e3, e3));
     return t3;
   }
@@ -1876,11 +1876,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
     };
   }
   function q(n3, u4, t3, i4, r3, o3, e3, f4, c3, a3) {
-    var s3, h3, p3, v3, y3, d3, _2, k3, x2, M, I3, P4, A2, H2, T4, j3, F = u4.type;
+    var s3, h4, p3, v3, y3, d3, _2, k3, x2, M, I3, P4, A2, H2, T4, j3, F = u4.type;
     if (void 0 !== u4.constructor) return null;
     128 & t3.__u && (c3 = !!(32 & t3.__u), o3 = [f4 = u4.__e = t3.__e]), (s3 = l.__b) && s3(u4);
     n: if ("function" == typeof F) {
-      h3 = e3.length;
+      h4 = e3.length;
       try {
         if (x2 = u4.props, M = F.prototype && F.prototype.render, I3 = (s3 = F.contextType) && i4[s3.__c], P4 = s3 ? I3 ? I3.props.value : s3.__ : i4, t3.__c ? k3 = (p3 = u4.__c = t3.__c).__ = p3.__E : (M ? u4.__c = p3 = new F(x2, P4) : (u4.__c = p3 = new C(x2, P4), p3.constructor = F, p3.render = Q), I3 && I3.sub(p3), p3.state || (p3.state = {}), p3.__n = i4, v3 = p3.__d = true, p3.__h = [], p3._sb = []), M && null == p3.__s && (p3.__s = p3.state), M && null != F.getDerivedStateFromProps && (p3.__s == p3.state && (p3.__s = m({}, p3.__s)), m(p3.__s, F.getDerivedStateFromProps(x2, p3.__s))), y3 = p3.props, d3 = p3.state, p3.__v = u4, v3) M && null == F.getDerivedStateFromProps && null != p3.componentWillMount && p3.componentWillMount(), M && null != p3.componentDidMount && p3.__h.push(p3.componentDidMount);
         else {
@@ -1900,7 +1900,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         } while (p3.__d && ++H2 < 25);
         p3.state = p3.__s, null != p3.getChildContext && (i4 = m(m({}, i4), p3.getChildContext())), M && !v3 && null != p3.getSnapshotBeforeUpdate && (_2 = p3.getSnapshotBeforeUpdate(y3, d3)), T4 = null != s3 && s3.type === S2 && null == s3.key ? E(s3.props.children) : s3, f4 = L(n3, g(T4) ? T4 : [T4], u4, t3, i4, r3, o3, e3, f4, c3, a3), p3.base = u4.__e, u4.__u &= -161, p3.__h.length && e3.push(p3), k3 && (p3.__E = p3.__ = null);
       } catch (n4) {
-        if (e3.length = h3, u4.__v = null, c3 || null != o3) {
+        if (e3.length = h4, u4.__v = null, c3 || null != o3) {
           if (n4.then) {
             for (u4.__u |= c3 ? 160 : 128; f4 && 8 == f4.nodeType && f4.nextSibling; ) f4 = f4.nextSibling;
             null != o3 && (o3[o3.indexOf(f4)] = null), u4.__e = f4;
@@ -1930,7 +1930,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return "object" != typeof n3 || null == n3 || n3.__b > 0 ? n3 : g(n3) ? n3.map(E) : void 0 !== n3.constructor ? null : m({}, n3);
   }
   function G(u4, t3, i4, r3, o3, e3, f4, c3, a3) {
-    var s3, h3, p3, v3, y3, w3, _2, m3 = i4.props || d, k3 = t3.props, x2 = t3.type;
+    var s3, h4, p3, v3, y3, w3, _2, m3 = i4.props || d, k3 = t3.props, x2 = t3.type;
     if ("svg" == x2 ? o3 = "http://www.w3.org/2000/svg" : "math" == x2 ? o3 = "http://www.w3.org/1998/Math/MathML" : o3 || (o3 = "http://www.w3.org/1999/xhtml"), null != e3) {
       for (s3 = 0; s3 < e3.length; s3++) if ((y3 = e3[s3]) && "setAttribute" in y3 == !!x2 && (x2 ? y3.localName == x2 : 3 == y3.nodeType)) {
         u4 = y3, e3[s3] = null;
@@ -1945,8 +1945,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     else {
       if (e3 = "textarea" == x2 && null != k3.defaultValue ? null : e3 && n.call(u4.childNodes), !c3 && null != e3) for (m3 = {}, s3 = 0; s3 < u4.attributes.length; s3++) m3[(y3 = u4.attributes[s3]).name] = y3.value;
       for (s3 in m3) y3 = m3[s3], "dangerouslySetInnerHTML" == s3 ? p3 = y3 : "children" == s3 || s3 in k3 || "value" == s3 && "defaultValue" in k3 || "checked" == s3 && "defaultChecked" in k3 || N(u4, s3, null, y3, o3);
-      for (s3 in k3) y3 = k3[s3], "children" == s3 ? v3 = y3 : "dangerouslySetInnerHTML" == s3 ? h3 = y3 : "value" == s3 ? w3 = y3 : "checked" == s3 ? _2 = y3 : c3 && "function" != typeof y3 || m3[s3] === y3 || N(u4, s3, y3, m3[s3], o3);
-      if (h3) c3 || p3 && (h3.__html == p3.__html || h3.__html == u4.innerHTML) || (u4.innerHTML = h3.__html), t3.__k = [];
+      for (s3 in k3) y3 = k3[s3], "children" == s3 ? v3 = y3 : "dangerouslySetInnerHTML" == s3 ? h4 = y3 : "value" == s3 ? w3 = y3 : "checked" == s3 ? _2 = y3 : c3 && "function" != typeof y3 || m3[s3] === y3 || N(u4, s3, y3, m3[s3], o3);
+      if (h4) c3 || p3 && (h4.__html == p3.__html || h4.__html == u4.innerHTML) || (u4.innerHTML = h4.__html), t3.__k = [];
       else if (p3 && (u4.innerHTML = ""), L("template" == t3.type ? u4.content : u4, g(v3) ? v3 : [v3], t3, i4, r3, "foreignObject" == x2 ? "http://www.w3.org/1999/xhtml" : o3, e3, f4, e3 ? e3[0] : i4.__k && $(i4, 0), c3, a3), null != e3) for (s3 = e3.length; s3--; ) b(e3[s3]);
       c3 && "textarea" != x2 || (s3 = "value", "progress" == x2 && null == w3 ? u4.removeAttribute("value") : null != w3 && (w3 !== u4[s3] || "progress" == x2 && !w3 || "option" == x2 && w3 != m3[s3]) && N(u4, s3, w3, m3[s3], o3), s3 = "checked", null != _2 && _2 != u4[s3] && N(u4, s3, _2, m3[s3], o3));
     }
@@ -2678,7 +2678,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const d3 = DEFS.get(id);
     if (!d3) return "nosuch";
     if (heldByDeal(id)) return "contract";
-    const cur = state(id), next2 = { ...cur, set: { ...cur.set }, cond: { ...cur.cond } };
+    const cur2 = state(id), next2 = { ...cur2, set: { ...cur2.set }, cond: { ...cur2.cond } };
     if (typeof patch.on === "boolean") next2.on = patch.on;
     if (typeof patch.enforce === "boolean" && d3.canEnforce) next2.enforce = patch.enforce;
     if (typeof patch.log === "boolean" && d3.canLog) next2.log = patch.log;
@@ -2688,9 +2688,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (typeof patch.own === "boolean") next2.own = patch.own;
     if (patch.cond !== void 0) next2.cond = cleanCond(patch.cond);
     if (patch.pun !== void 0) next2.pun = cleanPunCfg(patch.pun);
-    const punOnly = JSON.stringify({ ...next2, pun: cur.pun }) === JSON.stringify(cur), punChanged = JSON.stringify(next2.pun) !== JSON.stringify(cur.pun);
+    const punOnly = JSON.stringify({ ...next2, pun: cur2.pun }) === JSON.stringify(cur2), punChanged = JSON.stringify(next2.pun) !== JSON.stringify(cur2.pun);
     if (!punOnly) {
-      const why = canRule(by, id, next2.on && !cur.on);
+      const why = canRule(by, id, next2.on && !cur2.on);
       if (why) return why;
     }
     if (punChanged) {
@@ -2700,11 +2700,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       if (r3 === "self" && handsOff()) return "yours";
       if (!may(by, "punish")) return r3 === "self" ? "yours" : "nosay";
     }
-    if (JSON.stringify(next2) === JSON.stringify(cur) && st().rules[id]) return "same";
+    if (JSON.stringify(next2) === JSON.stringify(cur2) && st().rules[id]) return "same";
     next2.by = by;
     next2.at = now();
     st().rules[id] = next2;
-    const what2 = !cur.on && next2.on ? "put \u201C" + d3.name + "\u201D on you" : cur.on && !next2.on ? "took \u201C" + d3.name + "\u201D off you" : punOnly ? "set what breakin' \u201C" + d3.name + "\u201D brings" : "changed \u201C" + d3.name + "\u201D";
+    const what2 = !cur2.on && next2.on ? "put \u201C" + d3.name + "\u201D on you" : cur2.on && !next2.on ? "took \u201C" + d3.name + "\u201D off you" : punOnly ? "set what breakin' \u201C" + d3.name + "\u201D brings" : "changed \u201C" + d3.name + "\u201D";
     add(by, "rule", (by === me() ? what2.replace(/ you$/, " yourself") : nameOf(by) + " " + what2) + (next2.on ? " (" + condWords(next2.own ? next2.cond : bookCond()) + ")" : ""), true);
     if (by !== me()) note("\u{1F4CF} " + who(by) + " " + what2 + ".");
     return null;
@@ -4836,1428 +4836,159 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     setInterval(shiftTick, 2e4);
   }
 
-  // deed/src/rules/punish.ts
-  var KINDS3 = ["item", "rule", "lines", "dose", "krypto", "outfit", "curse", "shift"];
-  var DRONE_KINDS = ["labour", "pony", "kennel", "sex", "breeding", "milking", "nugget"];
-  function cleanShift(v3) {
-    const x2 = v3 && typeof v3 === "object" ? v3 : null;
-    if (!x2) return null;
-    return {
-      kind: x2.kind === "hand" || x2.kind === "drone" ? x2.kind : "stock",
-      dkind: DRONE_KINDS.includes(String(x2.dkind)) ? String(x2.dkind) : "labour",
-      mins: int(x2.mins, 15, 720, 60),
-      dress: x2.dress !== false,
-      pauses: int(x2.pauses, 0, 5, 1),
-      early: x2.early !== false
-    };
+  // deed/src/duel.ts
+  var D3 = () => W.document;
+  var el = null;
+  var cur = null;
+  var mineG = "";
+  var spin = null;
+  var fade = null;
+  var rollCb = null;
+  var watchCb = () => true;
+  var closed = /* @__PURE__ */ new Set();
+  function initDuel(onRoll, watching) {
+    rollCb = onRoll;
+    watchCb = watching;
   }
-  var UNITS = {
-    ml: [1, "mL", "mL"],
-    l: [1e3, "litre", "litres"],
-    oz: [29.5735, "ounce", "ounces"],
-    cup: [236.588, "cup", "cups"],
-    pint: [473.176, "pint", "pints"],
-    gal: [3785.41, "gallon", "gallons"]
+  var CSS2 = "#deed-duel{position:fixed;z-index:62;font:13px/1.3 sans-serif;color:#f6e9ff;background:linear-gradient(160deg,rgba(40,10,48,.94),rgba(12,4,22,.94));border:2px solid #c45ad6;border-radius:12px;box-shadow:0 0 24px rgba(196,90,214,.55);padding:10px 12px 12px;user-select:none}#deed-duel .top{display:flex;align-items:center;gap:8px}#deed-duel .rd{flex:1;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#e6b3ef}#deed-duel .x{background:none;border:0;color:#e6b3ef;cursor:pointer;font-size:15px}#deed-duel .ring{display:flex;align-items:stretch;gap:8px;margin-top:6px}#deed-duel .vs{align-self:center;font:italic 900 22px sans-serif;color:#ff7ad9;text-shadow:0 0 8px #ff2fb4}#deed-duel .pl{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(230,179,239,.35);border-radius:8px;padding:6px 8px;transition:box-shadow .3s}#deed-duel .pl.turn{box-shadow:0 0 0 2px #ffd36e,0 0 12px #ffd36e}#deed-duel .pl.down{animation:deedDuelShake .5s;background:rgba(255,40,90,.25)}#deed-duel .pl.champ{box-shadow:0 0 0 2px #ffd36e,0 0 18px #ffb43c;background:rgba(255,200,80,.16)}#deed-duel .pl.beat{opacity:.55;filter:saturate(.5)}#deed-duel .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#deed-duel .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.5);margin:5px 0 3px;overflow:hidden}#deed-duel .bar i{display:block;height:100%;border-radius:4px;transition:width .6s ease;background:linear-gradient(90deg,#ff3d7f,#ffb347)}#deed-duel .bar i.hi{background:linear-gradient(90deg,#4fe08a,#b6f36a)}#deed-duel .bar i.mid{background:linear-gradient(90deg,#ffd36e,#ffb347)}#deed-duel .ner{font-size:11px;color:#e6b3ef}#deed-duel .pips{font-size:12px;letter-spacing:2px;color:#ff7ad9}#deed-duel .mid{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}#deed-duel .die{min-width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:900 30px sans-serif;color:#2a0a33;background:#fff4fb;box-shadow:inset 0 -4px 0 #e2b6ea,0 0 14px rgba(255,122,217,.6)}#deed-duel .die.spin{animation:deedDuelSpin .18s linear infinite}#deed-duel .die.land{animation:deedDuelLand .35s ease-out}#deed-duel .die.one{background:#ff3d7f;color:#fff;box-shadow:0 0 24px #ff2fb4}#deed-duel .dn{font-size:11px;color:#e6b3ef;text-align:center}#deed-duel .ban{margin-top:8px;text-align:center;font:900 17px sans-serif;letter-spacing:.04em;color:#ffd36e;text-shadow:0 0 8px rgba(255,180,60,.7)}#deed-duel .ban.pop{animation:deedDuelPop .45s ease-out}#deed-duel .sub{text-align:center;font-size:12px;color:#f6e9ff;margin-top:2px;min-height:15px}#deed-duel .go{margin-top:8px;width:100%;padding:7px;border-radius:8px;border:0;cursor:pointer;font:700 14px sans-serif;color:#2a0a33;background:linear-gradient(90deg,#ffd36e,#ff7ad9);box-shadow:0 0 12px rgba(255,122,217,.7)}@keyframes deedDuelSpin{0%{transform:rotate(-8deg) scale(.96)}50%{transform:rotate(8deg) scale(1.04)}100%{transform:rotate(-8deg) scale(.96)}}@keyframes deedDuelLand{0%{transform:scale(1.5)}70%{transform:scale(.92)}100%{transform:scale(1)}}@keyframes deedDuelPop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}@keyframes deedDuelShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}";
+  var h3 = (tag, cls, text) => {
+    const e3 = D3().createElement(tag);
+    if (cls) e3.className = cls;
+    if (text !== void 0) e3.textContent = text;
+    return e3;
   };
-  var LOAD_MAX = 2e4;
-  function amountIn(ml, unit) {
-    const u4 = UNITS[unit] || UNITS.ml, q2 = Math.round(ml / u4[0] * 100) / 100;
-    return unit === "ml" || !UNITS[unit] ? Math.round(ml) + " mL" : String(q2) + " " + (q2 === 1 ? u4[1] : u4[2]);
+  function style() {
+    if (D3().getElementById("deed-duel-css")) return;
+    const s3 = D3().createElement("style");
+    s3.id = "deed-duel-css";
+    s3.textContent = CSS2;
+    (D3().head || D3().body).appendChild(s3);
   }
-  var cleanHook = (v3) => v3 === true ? [] : Array.isArray(v3) ? v3.map((x2) => oneLine(x2, 160)).filter(Boolean).slice(0, 5) : void 0;
-  var HOW_NAMES = { once: "given once", later: "a time-release capsule (it goes off 5 to 40 minutes on)", drip: "an IV drip (kept in the whole time)", shot: "an auto-injector" };
-  var KIND_NAMES = {
-    item: "gear put on you",
-    rule: "a rule forced on",
-    lines: "lines to write",
-    dose: "a dose (the Dispensary's)",
-    krypto: "their kryptonite (the farm's)",
-    outfit: "an outfit put on you",
-    curse: "a curse laid on you",
-    shift: "a shift owed"
-  };
-  var STRENGTHS = ["whole", "half", "double", "triple"];
-  var LOAD_RE = /^(vulva|butt|mouth|both|every)=(\d{1,5})(,ovi=1)?$/;
-  var cleanHow = (v3) => v3 === "later" || v3 === "drip" || v3 === "shot" ? v3 : "once";
-  function cleanDoses(list3) {
-    const out = [];
-    for (const raw of list3.slice(0, 4)) {
-      const o3 = raw && typeof raw === "object" ? raw : null;
-      if (!o3 || typeof o3.id !== "string" || !/^[a-z]{1,30}$/.test(o3.id) || out.some((x2) => x2.id === o3.id)) continue;
-      const one = { id: o3.id, name: oneLine(o3.name || o3.id, 40) || o3.id, strength: STRENGTHS.includes(o3.strength) ? o3.strength : "whole" };
-      if (typeof o3.p === "string" && (/^[a-z0-9]{1,12}$/.test(o3.p) || LOAD_RE.test(o3.p))) {
-        one.p = o3.p;
-        one.pl = oneLine(o3.pl || o3.p, 60) || o3.p;
-      }
-      const len = int(o3.len, 0, 600, 0);
-      if (len) one.len = len;
-      const hook = o3.id === "seed" ? cleanHook(o3.hook) : void 0;
-      if (hook) one.hook = hook;
-      out.push(one);
-    }
-    return out;
+  function place() {
+    if (!el) return;
+    const c3 = D3().getElementById("MainCanvas");
+    const r3 = c3 ? c3.getBoundingClientRect() : { left: 0, top: 0, width: W.innerWidth || 1200, height: 600 };
+    const w3 = Math.max(280, Math.min(440, r3.width * 0.42));
+    el.style.width = w3 + "px";
+    el.style.left = Math.round(r3.left + r3.width / 4 - w3 / 2) + "px";
+    el.style.top = Math.round(r3.top + 10) + "px";
   }
-  var MAX_DEFS = 30;
-  var MAX_RUNNING = 20;
-  var MAX_HEAVY = 10;
-  var GROUP_RE = /^[A-Za-z0-9]{1,40}$/;
-  var strs = (v3) => Array.isArray(v3) ? v3.filter((g2) => typeof g2 === "string" && GROUP_RE.test(g2)).slice(0, MAX_PIECES) : [];
-  function cleanPieces(v3) {
-    const out = [], seen2 = /* @__PURE__ */ new Set();
-    let size = 0;
-    for (const raw of (Array.isArray(v3) ? v3 : []).slice(0, MAX_PIECES)) {
-      const x2 = raw && typeof raw === "object" ? raw : null, s3 = x2 ? cleanSpec(x2.item) : null;
-      if (!x2 || !s3 || typeof x2.group !== "string" || !GROUP_RE.test(x2.group) || seen2.has(x2.group) || !["item", "cloth", "body"].includes(String(x2.kind))) continue;
-      size += JSON.stringify(s3).length;
-      if (size > MAX_OUTFIT) break;
-      seen2.add(x2.group);
-      out.push({ group: x2.group, kind: x2.kind, item: s3 });
-    }
-    return out;
+  function plate(s3, turn, down, end = "") {
+    const p3 = h3("div", "pl" + (turn ? " turn" : "") + (down ? " down" : "") + (end ? " " + end : ""));
+    p3.appendChild(h3("div", "nm", s3.name));
+    const bar = h3("div", "bar"), fill2 = h3("i", s3.nerve > 60 ? "hi" : s3.nerve > 25 ? "mid" : "");
+    fill2.style.width = Math.max(2, Math.min(100, s3.nerve)) + "%";
+    bar.appendChild(fill2);
+    p3.appendChild(bar);
+    p3.appendChild(h3("div", "ner", "nerve " + s3.nerve + "/100"));
+    p3.appendChild(h3("div", "pips", s3.won ? "\u2665".repeat(Math.min(10, s3.won)) : "\xA0"));
+    return p3;
   }
-  var ID = /^p[a-z0-9]{1,12}$/;
-  var int = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
-  var defs = () => st().pun;
-  var running = () => st().running;
-  var punDefs = () => Object.values(defs());
-  var punRunning = () => running().slice();
-  var punOf = (id) => defs()[id];
-  function cleanDef(id, raw) {
-    const x2 = raw && typeof raw === "object" ? raw : null;
-    if (!x2 || !ID.test(id)) return null;
-    const kind = KINDS3.includes(x2.kind) ? x2.kind : null;
-    if (!kind) return null;
-    const d3 = { id, name: oneLine(x2.name || KIND_NAMES[kind], 40) || KIND_NAMES[kind], kind, mins: int(x2.mins, 0, 10080, 30), tell: x2.tell === true, by: isMember(x2.by) ? x2.by : 0, at: int(x2.at, 0, 4e12, 0) };
-    if (typeof x2.ct === "string" && DEAL_ID.test(x2.ct)) d3.ct = x2.ct;
-    if (kind === "item") {
-      const s3 = cleanSpec(x2.item);
-      if (!s3 || typeof x2.group !== "string" || !/^[A-Za-z0-9]{1,40}$/.test(x2.group)) return null;
-      d3.group = x2.group;
-      d3.item = s3;
-      d3.lock = LOCKS.some((l3) => l3.id === x2.lock) ? String(x2.lock) : "";
-      d3.off = x2.off !== false;
+  function duelHide(g2) {
+    if (g2 && cur && cur.g !== g2) return;
+    if (spin) {
+      clearInterval(spin);
+      spin = null;
     }
-    if (kind === "rule") {
-      if (typeof x2.rule !== "string" || !defOf(x2.rule)) return null;
-      d3.rule = x2.rule;
-      if (x2.rset && typeof x2.rset === "object") d3.rset = cleanSettings(x2.rule, x2.rset);
+    if (fade) {
+      clearTimeout(fade);
+      fade = null;
     }
-    if (kind === "lines") {
-      d3.text = oneLine(x2.text, 200);
-      if (!d3.text) return null;
-      d3.count = int(x2.count, 1, 100, 10);
-      d3.quiet = x2.quiet !== false;
-    }
-    if (kind === "outfit" || kind === "curse") {
-      const pieces2 = cleanPieces(x2.pieces);
-      if (kind === "outfit" && !pieces2.length) return null;
-      if (pieces2.length) d3.pieces = pieces2;
-      d3.lock = LOCKS.some((l3) => l3.id === x2.lock) ? String(x2.lock) : "";
-      d3.off = x2.off !== false;
-      if (kind === "curse") {
-        d3.kinds = cleanKinds(x2.kinds);
-        d3.empty = x2.empty === true && !pieces2.length;
-        d3.strict = x2.strict !== false;
+    if (el) {
+      try {
+        el.remove();
+      } catch (e3) {
       }
     }
-    if (kind === "shift") {
-      const s3 = cleanShift(x2.shift);
-      if (!s3) return null;
-      d3.shift = s3;
-    }
-    if (kind === "krypto") d3.mins = int(x2.mins, KRYPTO_MIN, KRYPTO_MAX, KRYPTO_MIN);
-    if (kind === "dose") {
-      const list3 = Array.isArray(x2.doses) ? x2.doses : typeof x2.dose === "string" ? [{ id: x2.dose, name: x2.doseName, strength: x2.strength }] : [];
-      const doses = cleanDoses(list3);
-      if (!doses.length) return null;
-      d3.doses = doses;
-      d3.how = cleanHow(x2.how);
-      d3.every = int(x2.every, 5, 240, 30);
-      if (d3.how === "once" || d3.how === "later") d3.mins = 0;
-      else if (!(typeof x2.mins === "number")) d3.mins = 30;
-    }
-    return d3;
+    el = null;
+    cur = null;
   }
-  function cleanRunning(raw) {
-    const x2 = raw && typeof raw === "object" ? raw : null;
-    if (!x2 || typeof x2.id !== "string" || !ID.test(x2.id)) return null;
-    const kind = KINDS3.includes(x2.kind) && x2.kind !== "krypto" ? x2.kind : null;
-    if (!kind) return null;
-    const r3 = { id: x2.id, name: oneLine(x2.name, 40) || KIND_NAMES[kind], kind, why: typeof x2.why === "string" && defOf(x2.why) ? x2.why : "", by: isMember(x2.by) ? x2.by : 0, start: int(x2.start, 0, 4e12, 0), until: int(x2.until, 0, 4e12, 0) };
-    if (kind === "item") {
-      const s3 = cleanSpec(x2.item);
-      if (!s3 || typeof x2.group !== "string" || !/^[A-Za-z0-9]{1,40}$/.test(x2.group)) return null;
-      Object.assign(r3, { group: x2.group, item: s3, lock: LOCKS.some((l3) => l3.id === x2.lock) ? String(x2.lock) : "", off: x2.off !== false, was: x2.was === true, ours: x2.ours === true });
-    }
-    if (kind === "rule") {
-      if (typeof x2.rule !== "string" || !defOf(x2.rule)) return null;
-      r3.rule = x2.rule;
-      if (x2.rset && typeof x2.rset === "object") r3.rset = cleanSettings(x2.rule, x2.rset);
-      const p3 = x2.prior && typeof x2.prior === "object" ? x2.prior : {};
-      r3.prior = { on: p3.on === true, enforce: p3.enforce !== false, log: p3.log !== false };
-      if (p3.set && typeof p3.set === "object") r3.prior.set = cleanSettings(x2.rule, p3.set);
-    }
-    if (kind === "lines") {
-      r3.text = oneLine(x2.text, 200);
-      if (!r3.text) return null;
-      r3.count = int(x2.count, 1, 100, 10);
-      r3.done = int(x2.done, 0, 100, 0);
-      r3.quiet = x2.quiet !== false;
-    }
-    if (kind === "outfit" || kind === "curse") Object.assign(r3, { lock: LOCKS.some((l3) => l3.id === x2.lock) ? String(x2.lock) : "", off: x2.off !== false, had: strs(x2.had), locked: strs(x2.locked) });
-    if (kind === "dose") {
-      const doses = cleanDoses(Array.isArray(x2.doses) ? x2.doses : []), how = cleanHow(x2.how);
-      if (!doses.length || how !== "drip" && how !== "shot") return null;
-      Object.assign(r3, { doses, how, every: int(x2.every, 5, 240, 30), giver: isMember(x2.giver) ? x2.giver : 0, also: isMember(x2.also) ? x2.also : 0, last: int(x2.last, 0, 4e12, 0), drip: 0, balked: x2.balked === true });
-    }
-    return r3;
+  var duelNow = () => cur;
+  function duelClose(g2) {
+    closed.add(g2);
+    duelHide(g2);
   }
-  function cleanPunish() {
-    const S7 = st(), d3 = {};
-    for (const [k3, v3] of Object.entries(S7.pun)) {
-      const c3 = cleanDef(k3, v3);
-      if (c3) d3[k3] = c3;
-    }
-    S7.pun = d3;
-    S7.running = (S7.running || []).map(cleanRunning).filter((x2) => !!x2);
+  function duelOpen(g2) {
+    closed.delete(g2);
   }
-  var PUN_WHY = {
-    nosay: "You don't have the say for that.",
-    locked: "Not while you're in hardcore: your keyholders hold the say.",
-    yours: "You've given that say away.",
-    nosuch: "There's no such punishment.",
-    full: "That's as many as there can be.",
-    bad: "That doesn't make a punishment.",
-    empty: "There's nothin' worn there to take.",
-    unknown: "The game doesn't know that thing in that slot.",
-    nodisp: "That needs the Dispensary (0.34.0 or newer).",
-    nodose: "The Dispensary has no dose by that name.",
-    who: "They're not on the Dispensary's list of who may dose them.",
-    dosefail: "The Dispensary didn't give it: that dose is switched off, or wouldn't take.",
-    instant: "That dose is all at once: it can't go on a drip.",
-    nokrypto: "Only the farm's proprietors have a kryptonite.",
-    contract: "A Deed brought that one: it goes when the Deed ends.",
-    nocraft: SRC_WHY.nocraft,
-    nocode: SRC_WHY.nocode,
-    heavy: "That's as many whole outfits as a Deed keeps: drop one first.",
-    never: "That rule's one of their limits: nobody puts it on them.",
-    limited: "That rule's marked limited: it needs the say-so for limited rules."
-  };
-  function canPun(by) {
-    const r3 = rankOf(by);
-    if (r3 === "blocked") return "nosay";
-    if (r3 === "self" && hardOn()) return "locked";
-    if (r3 === "self" && handsOff()) return "yours";
-    if (!may(by, "punish")) return r3 === "self" ? "yours" : "nosay";
-    return null;
-  }
-  var newId2 = () => {
-    let id = "";
-    do
-      id = "p" + Math.random().toString(36).slice(2, 9);
-    while (defs()[id]);
-    return id;
-  };
-  function makePun(by, m3) {
-    const w3 = canPun(by);
-    if (w3) return { why: w3, id: "" };
-    return putPun(by, m3, "");
-  }
-  function putPun(by, m3, ct) {
-    if (Object.keys(defs()).length >= MAX_DEFS + (ct ? 12 : 0)) return { why: "full", id: "" };
-    const kind = KINDS3.includes(m3.kind) ? m3.kind : null;
-    if (!kind) return { why: "bad", id: "" };
-    if (kind === "krypto" && !PROPRIETORS.includes(me())) return { why: "nokrypto", id: "" };
-    const raw = { kind, name: m3.name, mins: m3.mins, tell: m3.tell === true, by, at: now() };
-    const src = { from: m3.from, asset: m3.asset, craft: m3.craft, ci: m3.ci, cn: m3.cn, code: m3.code };
-    if (kind === "item") {
-      const g2 = typeof m3.group === "string" ? m3.group : "";
-      if (!GROUP_RE.test(g2)) return { why: "bad", id: "" };
-      const f4 = specFrom(src, g2, by);
-      if (!f4.spec) return { why: f4.why || "bad", id: "" };
-      Object.assign(raw, { group: g2, item: f4.spec, lock: m3.lock, off: m3.off !== false });
+  function duelShow(ev, mine3) {
+    if (closed.has(ev.g) || W.CurrentScreen !== "ChatRoom" || !D3().body) return;
+    if (!mine3 && !watchCb()) return;
+    if (!mine3 && cur && mineG && cur.g === mineG && ev.g !== mineG) return;
+    style();
+    if (mine3) mineG = ev.g;
+    cur = ev;
+    if (fade) {
+      clearTimeout(fade);
+      fade = null;
     }
-    if (kind === "outfit" || kind === "curse") {
-      const kinds = cleanKinds(m3.kinds), g2 = typeof m3.group === "string" ? m3.group : "";
-      let pieces2 = [];
-      if (m3.from === "code") {
-        pieces2 = onlyKinds(readOutfit(m3.code).pieces, kinds);
-        if (!pieces2.length) return { why: "nocode", id: "" };
-      } else if (m3.from === "worn" && kind === "outfit") {
-        pieces2 = wornOutfit(kinds);
-        if (!pieces2.length) return { why: "empty", id: "" };
-      } else if (kind === "curse" && (m3.from === "craft" || m3.from === "theirs" || m3.from === "named") && GROUP_RE.test(g2)) {
-        const f4 = specFrom(src, g2, by), k3 = kindOf(g2);
-        if (!f4.spec || !k3) return { why: f4.why || "bad", id: "" };
-        pieces2 = [{ group: g2, kind: k3, item: f4.spec }];
-      } else if (kind === "outfit") return { why: "bad", id: "" };
-      if (pieces2.length > 1 && punDefs().filter((d4) => d4.pieces && d4.pieces.length > 1).length >= MAX_HEAVY) return { why: "heavy", id: "" };
-      Object.assign(raw, { pieces: pieces2, kinds: kind === "curse" ? pieces2.length ? [...new Set(pieces2.map((p3) => p3.kind))] : kinds : void 0, empty: m3.empty === true, strict: m3.strict !== false, lock: m3.lock, off: m3.off !== false });
+    if (!el) {
+      el = D3().createElement("div");
+      el.id = "deed-duel";
+      D3().body.appendChild(el);
     }
-    if (kind === "rule") {
-      const r3 = typeof m3.rule === "string" ? m3.rule : "";
-      if (!defOf(r3)) return { why: "bad", id: "" };
-      if (limitOf(r3) === "never") return { why: "never", id: "" };
-      if (limitOf(r3) === "limited" && !ct && !may(by, "rules.limited")) return { why: "limited", id: "" };
-      raw.rule = r3;
-      if (m3.rset && typeof m3.rset === "object") raw.rset = m3.rset;
+    place();
+    el.textContent = "";
+    const over = ev.kind === "over", top = h3("div", "top"), x2 = h3("button", "x", "\u2715");
+    const rd = h3("div", "rd", "\u{1F3B2} Super dice \xB7 " + (over ? "match over" : "round " + Math.min(ev.r, ev.rounds) + " of " + ev.rounds));
+    x2.title = "Close";
+    x2.onclick = () => duelClose(ev.g);
+    top.appendChild(rd);
+    top.appendChild(x2);
+    el.appendChild(top);
+    const ring = h3("div", "ring"), fell = ev.kind === "down" ? ev.by : 0;
+    const endA = over && ev.a.won !== ev.b.won ? ev.a.won > ev.b.won ? "champ" : "beat" : "", endB = endA === "champ" ? "beat" : endA === "beat" ? "champ" : "";
+    ring.appendChild(plate(ev.a, ev.next === ev.a.mn && !over, fell === ev.a.mn, endA));
+    ring.appendChild(h3("div", "vs", "VS"));
+    ring.appendChild(plate(ev.b, ev.next === ev.b.mn && !over, fell === ev.b.mn, endB));
+    el.appendChild(ring);
+    const mid = h3("div", "mid"), dieBox = h3("div", ""), die = h3("div", "die", over ? "\u{1F3C6}" : ev.by ? "" : "?");
+    dieBox.appendChild(die);
+    dieBox.appendChild(h3("div", "dn", over ? "" : ev.by ? "1d" + ev.sides : ev.nextSides ? "next: 1d" + ev.nextSides : ""));
+    mid.appendChild(dieBox);
+    el.appendChild(mid);
+    const ban = h3("div", "ban", ev.banner), sub = h3("div", "sub", ev.sub);
+    el.appendChild(ban);
+    el.appendChild(sub);
+    if (mine3 && ev.next === me() && !over && rollCb) {
+      const b2 = h3("button", "go", "\u{1F3B2} Roll 1d" + ev.nextSides);
+      b2.onclick = () => {
+        b2.disabled = true;
+        if (rollCb) rollCb(ev.g);
+      };
+      el.appendChild(b2);
     }
-    if (kind === "lines") Object.assign(raw, { text: m3.text, count: m3.count, quiet: m3.quiet !== false });
-    if (kind === "shift") {
-      const s3 = cleanShift(m3.shift);
-      if (!s3) return { why: "bad", id: "" };
-      raw.shift = s3;
+    if (spin) {
+      clearInterval(spin);
+      spin = null;
     }
-    if (kind === "dose") {
-      const D3 = dosing();
-      if (!D3) return { why: "nodisp", id: "" };
-      const book2 = D3.book(), want = Array.isArray(m3.doses) ? m3.doses.slice(0, 4) : m3.dose ? [{ id: m3.dose, strength: m3.strength }] : [];
-      const list3 = [];
-      for (const w3 of want) {
-        const o3 = w3 && typeof w3 === "object" ? w3 : {}, q2 = String(o3.id || "").toLowerCase().trim();
-        if (!q2) continue;
-        const b2 = book2.find((x2) => x2.id === q2 || x2.label.toLowerCase() === q2);
-        if (!b2) return { why: "nodose", id: "" };
-        let c3 = (b2.choices || []).find((x2) => x2.v && x2.v === String(o3.p || ""));
-        const lm = b2.load ? LOAD_RE.exec(String(o3.p || "")) : null;
-        if (lm && b2.load && Number(lm[2]) >= 1 && Number(lm[2]) <= LOAD_MAX) {
-          const hw = (b2.load.holes.find((x2) => x2.v === lm[1]) || { label: lm[1] }).label, aw = amountIn(Number(lm[2]), String(o3.lu || "ml"));
-          c3 = { v: String(o3.p), label: aw + " in " + (lm[1] === "every" ? "" : "the ") + hw + (lm[3] ? ", an ovipositor's (eggs)" : "") };
+    if (ev.by && ev.n) {
+      const t0 = Date.now(), s3 = Math.max(2, ev.sides);
+      die.classList.add("spin");
+      ban.style.visibility = "hidden";
+      sub.style.visibility = "hidden";
+      spin = setInterval(() => {
+        if (Date.now() - t0 < 850) {
+          die.textContent = String(1 + Math.floor(Math.random() * s3));
+          return;
         }
-        list3.push({ id: b2.id, name: b2.label, strength: o3.strength, p: c3 ? c3.v : void 0, pl: c3 ? c3.label : void 0, len: b2.instant || b2.lscg ? 0 : o3.len, hook: b2.load ? o3.hook : void 0 });
-      }
-      if (!list3.length) return { why: "nodose", id: "" };
-      const how = cleanHow(m3.how);
-      if (how === "drip" && list3.some((x2) => (book2.find((b2) => b2.id === x2.id) || { instant: false }).instant)) return { why: "instant", id: "" };
-      if (by !== me() && !D3.mayDose(by)) return { why: "who", id: "" };
-      Object.assign(raw, { doses: list3, how, every: m3.every });
-    }
-    if (ct) raw.ct = ct;
-    const id = newId2(), d3 = cleanDef(id, raw);
-    if (!d3) return { why: "bad", id: "" };
-    defs()[id] = d3;
-    if (ct) {
-      changed();
-      return { why: null, id };
-    }
-    add(by, "pun", (by === me() ? "made" : nameOf(by) + " made") + " the punishment \u201C" + d3.name + "\u201D (" + summary(d3) + ")", true);
-    if (by !== me()) note("\u2696\uFE0F " + who(by) + " made a punishment for you: \u201C" + d3.name + "\u201D (" + summary(d3) + ").");
-    changed();
-    return { why: null, id };
+        if (spin) clearInterval(spin);
+        spin = null;
+        die.textContent = String(ev.n);
+        die.classList.remove("spin");
+        die.classList.add("land");
+        if (ev.n === 1) die.classList.add("one");
+        ban.style.visibility = "";
+        sub.style.visibility = "";
+        ban.classList.add("pop");
+      }, 60);
+    } else ban.classList.add("pop");
+    if (over) fade = setTimeout(() => duelHide(ev.g), 3e4);
   }
-  function dropPun(by, id) {
-    const w3 = canPun(by);
-    if (w3) return w3;
-    const d3 = defs()[id];
-    if (!d3) return "nosuch";
-    if (dealHolds(d3.ct)) return "contract";
-    if ((d3.kind === "outfit" || d3.kind === "curse" || d3.kind === "shift") && running().some((r3) => r3.id === id)) endPun(id, "lifted", by);
-    delete defs()[id];
-    for (const s3 of Object.values(st().rules)) if (s3.pun && s3.pun.ids.includes(id)) s3.pun.ids = s3.pun.ids.filter((x2) => x2 !== id);
-    add(by, "pun", (by === me() ? "dropped" : nameOf(by) + " dropped") + " the punishment \u201C" + d3.name + "\u201D", true);
-    changed();
-    return null;
+  function duelTick() {
+    if (el && W.CurrentScreen !== "ChatRoom") duelHide();
+    else if (el) place();
   }
-  var mins = (n3) => n3 <= 0 ? "till it's lifted" : n3 < 60 ? n3 + " min" : Math.floor(n3 / 60) + " h" + (n3 % 60 ? " " + n3 % 60 + " min" : "");
-  function summary(d3) {
-    const len = "mins" in d3 ? d3.kind === "lines" && d3.mins <= 0 ? "" : ", " + mins(d3.mins) : "";
-    if (d3.kind === "item") return (d3.item ? d3.item.name : "gear") + " on you" + (d3.lock ? ", locked" : "") + len;
-    if (d3.kind === "rule") {
-      const r3 = d3.rule ? defOf(d3.rule) : void 0;
-      return "\u201C" + (r3 ? r3.name : "a rule") + "\u201D forced on" + (d3.rset && Object.keys(d3.rset).length ? ", set its own way" : "") + len;
-    }
-    if (d3.kind === "krypto") return "their kryptonite, from the farm's books" + len;
-    if (d3.kind === "shift") {
-      const own3 = defs()[d3.id], sh = d3.shift || own3 && own3.shift, dm = "mins" in d3 ? d3.mins : 0;
-      return "a " + (sh ? mins(sh.mins) : "") + " shift as " + (sh ? KIND_WORD[sh.kind] + (sh.kind === "drone" ? " (" + sh.dkind + ")" : "") : "livestock") + " owed" + (sh && sh.dress && sh.kind !== "drone" ? ", dressed for it" : "") + (dm > 0 ? ", to be worked within " + mins(dm) : ", till it's worked");
-    }
-    if (d3.kind === "outfit" || d3.kind === "curse") {
-      const own3 = defs()[d3.id], pd = d3.pieces || own3 && own3.pieces || [], dd = d3.kinds ? d3 : own3 || d3;
-      const lk = d3.lock ? ", locked" : "";
-      if (d3.kind === "outfit") return "an outfit on you (" + outfitWords(pd) + ")" + lk + len;
-      if (pd.length === 1) return pd[0].item.name + " put on you and cursed" + lk + len;
-      if (pd.length) return "an outfit put on you and cursed (" + outfitWords(pd) + ")" + lk + len;
-      const ks = (dd.kinds || ["item"]).map((k3) => k3 === "item" ? "restraints" : k3 === "cloth" ? "clothes" : "the body's own").join(" and ");
-      return "the " + ks + " you're wearin' cursed" + (dd.empty ? ", the bare slots kept bare" : "") + lk + len;
-    }
-    if (d3.kind === "dose") {
-      const dm = "mins" in d3 ? d3.mins : -1, run = dm > 0 ? ", for " + mins(dm) : dm === 0 ? ", till it's lifted" : "";
-      const x2 = d3, list3 = (x2.doses || []).map((o3) => "a " + (o3.strength !== "whole" ? o3.strength + " " : "") + "dose of " + o3.name + (o3.pl || o3.len || o3.hook ? " (" + [o3.pl, o3.len ? mins(o3.len) + " a dose" : "", o3.hook ? "addictive" + (o3.hook.length ? ", with " + o3.hook.length + " line" + (o3.hook.length === 1 ? "" : "s") + " of theirs" : "") : ""].filter(Boolean).join(", ") + ")" : ""));
-      const words2 = list3.length > 1 ? list3.slice(0, -1).join(", ") + " and " + list3[list3.length - 1] : list3[0] || "a dose";
-      return words2 + (x2.how === "later" ? ", time-release" : x2.how === "drip" ? ", on an IV drip" + run : x2.how === "shot" ? ", by an auto-injector every " + (x2.every || 30) + " min" + run : "");
-    }
-    return (d3.count || 0) + " lines" + (d3.quiet ? ", quiet till they're written" : "") + len;
-  }
-  function tellRoom(text) {
-    if (!inRoom() || typeof W.ServerSend !== "function") return;
-    sayAsDeed(() => W.ServerSend("ChatRoomChat", { Content: "Beep", Type: "Action", Dictionary: [{ Tag: "Beep", Text: text }] }));
-  }
-  var myNick = () => {
-    const P4 = W.Player;
-    return P4 && (P4.Nickname || P4.Name) || "Somebody";
-  };
-  var forcing = (rule, but) => running().some((r3) => r3 !== but && r3.kind === "rule" && r3.rule === rule);
-  function forceOn(rule, rset) {
-    const d3 = defOf(rule), cur = state(rule);
-    if (!d3 || limitOf(rule) === "never") return;
-    const set = rset ? { ...cur.set, ...rset } : cur.set;
-    if (cur.on && (cur.enforce || !d3.canEnforce) && (cur.log || !d3.canLog) && JSON.stringify(set) === JSON.stringify(cur.set)) return;
-    st().rules[rule] = { ...cur, on: true, enforce: d3.canEnforce ? true : cur.enforce, log: d3.canLog ? true : cur.log, set: { ...set }, cond: { ...cur.cond }, pun: { ...cur.pun, ids: cur.pun.ids.slice() } };
-    save();
-  }
-  function startPun(id, why, again, by) {
-    const d3 = defs()[id];
-    if (!d3) return "";
-    const t3 = now(), len = d3.mins > 0 ? d3.mins * 6e4 : 0;
-    if (d3.kind === "dose" && (d3.how === "once" || d3.how === "later" || !d3.how)) return giveDose(d3, why, again, by);
-    if (d3.kind === "krypto") return giveKrypto(d3, why, by);
-    const had = running().find((r4) => r4.id === id);
-    if (had) {
-      if (had.kind === "shift" && d3.shift && again !== "ignore") {
-        owedLonger(id, d3.shift.mins, again === "restart");
-        if (had.until && len) had.until = again === "restart" ? t3 + len : had.until + len;
-        had.why = why || had.why;
-        save();
-        changed();
-        return "\u201C" + d3.name + "\u201D " + (again === "restart" ? "owed over again: " + mins(d3.shift.mins) : "owed longer: " + mins(d3.shift.mins) + " more");
-      }
-      if (again === "ignore" || !had.until || !len || had.kind === "lines") return "";
-      had.until = again === "restart" ? t3 + len : had.until + len;
-      had.why = why || had.why;
-      save();
-      changed();
-      return "\u201C" + d3.name + "\u201D " + (again === "restart" ? "started over: " + mins(d3.mins) : "made longer by " + mins(d3.mins));
-    }
-    if (running().length >= MAX_RUNNING) return "";
-    const r3 = { id, name: d3.name, kind: d3.kind, why, by, start: t3, until: len ? t3 + len : 0 };
-    if (d3.kind === "item") {
-      if (!d3.group || !d3.item) return "";
-      const it = worn(d3.group);
-      Object.assign(r3, { group: d3.group, item: JSON.parse(JSON.stringify(d3.item)), lock: d3.lock || "", off: d3.off !== false, was: !!it && it.Asset.Name === d3.item.asset, ours: false });
-    }
-    if (d3.kind === "rule") {
-      if (!d3.rule || limitOf(d3.rule) === "never") return "";
-      const other2 = running().find((x2) => x2.kind === "rule" && x2.rule === d3.rule), cur = state(d3.rule);
-      r3.rule = d3.rule;
-      if (d3.rset) r3.rset = { ...d3.rset };
-      r3.prior = other2 && other2.prior ? { ...other2.prior } : { on: !!st().rules[d3.rule] && cur.on, enforce: cur.enforce, log: cur.log, set: { ...cur.set } };
-      forceOn(d3.rule, r3.rset);
-    }
-    if (d3.kind === "lines") Object.assign(r3, { text: d3.text, count: d3.count, done: 0, quiet: d3.quiet !== false });
-    if (d3.kind === "outfit") {
-      if (!d3.pieces || !d3.pieces.length) return "";
-      Object.assign(r3, { lock: d3.lock || "", off: d3.off !== false, had: d3.pieces.filter((p3) => {
-        const it = worn(p3.group);
-        return !!it && it.Asset.Name === p3.item.asset;
-      }).map((p3) => p3.group), locked: [] });
-    }
-    if (d3.kind === "curse") {
-      const ps = d3.pieces && d3.pieces.length ? d3.pieces : null;
-      Object.assign(r3, { lock: d3.lock || "", off: d3.off !== false, had: (ps || []).filter((p3) => {
-        const it = worn(p3.group);
-        return !!it && it.Asset.Name === p3.item.asset;
-      }).map((p3) => p3.group), locked: [] });
-      const c3 = curseMany(by || d3.by || me(), d3.kinds || ["item"], { strict: d3.strict !== false, lock: d3.lock || "", end: "lift" }, ps, !!d3.empty, id);
-      if (!c3.n) {
-        note("\u2696\uFE0F \u201C" + d3.name + "\u201D: there was nothin' to curse.");
-        return "";
-      }
-    }
-    if (d3.kind === "shift") {
-      if (!d3.shift) return "";
-      const w3 = bindPlan({ pun: id }, { kind: d3.shift.kind, dkind: d3.shift.dkind, name: d3.name, mins: d3.shift.mins, pauses: d3.shift.pauses, early: d3.shift.early, dress: d3.shift.dress }, by || d3.by || me());
-      if (w3) {
-        note("\u2696\uFE0F \u201C" + d3.name + "\u201D: " + w3);
-        return "";
-      }
-    }
-    if (d3.kind === "dose") {
-      if (!dosing()) {
-        doseWhy = "nodisp";
-        note("\u2696\uFE0F \u201C" + d3.name + "\u201D is a dose, and the Dispensary isn't here to give it.");
-        return "";
-      }
-      Object.assign(r3, { doses: (d3.doses || []).map((o3) => ({ ...o3 })), how: d3.how, every: d3.every || 30, giver: by || d3.by || me(), also: why && st().rules[why] ? st().rules[why].by : 0, last: 0, drip: 0, balked: false });
-      if (!doseNow(r3, true)) return "";
-    }
-    running().push(r3);
-    if (d3.kind === "item") {
-      enforceItem(r3, true);
-      push();
-    }
-    if (d3.kind === "outfit") {
-      holdOutfit(r3, true);
-      push();
-    }
-    bump("pun");
-    add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
-    if (d3.tell) tellRoom(myNick() + (why ? " broke \u201C" + (defOf(why) || { name: why }).name + "\u201D and is punished: " : " is punished: ") + d3.name + " (" + (d3.kind === "lines" ? (d3.count || 0) + " lines" : d3.kind === "shift" && d3.shift ? "a " + mins(d3.shift.mins) + " shift" : mins(d3.mins)) + ").");
-    if (d3.kind === "shift" && !onShift()) note("\u{1F570}\uFE0F You owe a shift: it clocks you in by itself the next time you're on the farm (or clock in on your Shifts page).");
-    changed();
-    return "\u201C" + d3.name + "\u201D (" + summary(d3) + ")";
-  }
-  var DOSE_WHY = {
-    who: "they're not on your list of who can dose you",
-    off: "you've that one switched off",
-    lscg: "LSCG's own wouldn't take",
-    nolscg: "that one needs LSCG",
-    unknown: "it has no dose by that name",
-    none: "no dose was named",
-    instant: "that one's all at once",
-    full: "too many capsules waitin' already"
-  };
-  var doseWhy = "";
-  function rememberDose(id) {
-    const t3 = now(), kept2 = String(memo("punDoses") || "").split(",").filter((x2) => {
-      const [i4, at3] = x2.split(":");
-      return i4 && i4 !== id && t3 - Number(at3) < 48 * 36e5;
-    });
-    remember("punDoses", [...kept2, id + ":" + t3].join(","));
-  }
-  function giveEach(name, doses, how, giver, also, tellWhy) {
-    const D3 = dosing();
-    if (!D3) {
-      doseWhy = "nodisp";
-      if (tellWhy) note("\u2696\uFE0F \u201C" + name + "\u201D is a dose, and the Dispensary isn't here to give it.");
-      return [];
-    }
-    const got = [], why = [];
-    for (const o3 of doses) {
-      const r3 = D3.dose(o3.id, o3.strength, giver, also, how, { p: o3.p, mins: how === "drip" ? 0 : o3.len || 0, hook: o3.hook });
-      if (r3.ok) {
-        got.push(o3.name);
-        rememberDose(o3.id);
-      } else {
-        doseWhy = r3.why || "fail";
-        why.push(o3.name + ": " + (DOSE_WHY[r3.why] || "it didn't take"));
-      }
-    }
-    if (why.length && tellWhy) note("\u2696\uFE0F \u201C" + name + "\u201D: the Dispensary didn't give " + why.join("; ") + ".");
-    return got;
-  }
-  function giveDose(d3, why, again, by) {
-    doseWhy = "";
-    const giver = by || d3.by || me(), also = why && st().rules[why] ? st().rules[why].by : 0, FD = W.FarmhandDispensary;
-    const doses = (d3.doses || []).filter((o3) => !(again === "ignore" && FD && typeof FD.active === "function" && FD.active(o3.id)));
-    if (!doses.length) return "";
-    const got = giveEach(d3.name, doses, d3.how === "later" ? "later" : "once", giver, also, true);
-    if (!got.length) return "";
-    bump("pun");
-    add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
-    if (d3.tell) tellRoom(myNick() + (why ? " broke \u201C" + (defOf(why) || { name: why }).name + "\u201D and is punished: " : " is punished: ") + d3.name + ".");
-    changed();
-    return "\u201C" + d3.name + "\u201D (" + summary(d3) + ")";
-  }
-  var KRYPTO_MIN = 30;
-  var KRYPTO_MAX = 240;
-  var KRYPTO_KEEP = 24 * 36e5;
-  var kryptoAsked = 0;
-  function kryptoOwed() {
-    try {
-      const o3 = JSON.parse(String(memo("kryptoOwed") || "null"));
-      return o3 && typeof o3 === "object" && now() - Number(o3.at) < KRYPTO_KEEP ? o3 : null;
-    } catch (e3) {
-      return null;
-    }
-  }
-  function sendKrypto() {
-    const o3 = kryptoOwed();
-    if (!o3 || !here(BOT) || Date.now() - kryptoAsked < 6e4) return false;
-    kryptoAsked = Date.now();
-    remember("kryptoAt", String(now()));
-    return sendTo(BOT, "deedKrypto", { id: String(o3.at).slice(-12), mins: o3.mins, by: o3.by });
-  }
-  function giveKrypto(d3, why, by) {
-    remember("kryptoOwed", JSON.stringify({ mins: d3.mins, by: by || d3.by || me(), at: now(), name: d3.name }));
-    kryptoAsked = 0;
-    const sent3 = sendKrypto();
-    bump("pun");
-    add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
-    if (!sent3) note("\u2696\uFE0F \u201C" + d3.name + "\u201D: your kryptonite. It finds you the next time you're with the farm girl (within a day).");
-    changed();
-    return "\u201C" + d3.name + "\u201D (" + summary(d3) + ")";
-  }
-  function onKryptoOk(m3) {
-    if (m3.from !== BOT || m3.type !== "deedKryptoOk") return false;
-    if (m3.ended === true) return true;
-    const o3 = kryptoOwed();
-    remember("kryptoOwed", void 0);
-    if (m3.ok === true) note("\u{1F4A5} \u201C" + (o3 ? o3.name : "Your punishment") + "\u201D: your kryptonite's in you" + (o3 ? ", " + mins(o3.mins) : "") + ".");
-    else note("\u2696\uFE0F \u201C" + (o3 ? o3.name : "Your punishment") + "\u201D: " + (m3.why === "safe" ? "your safeword's holdin' your kryptonite off for now." : "the farm has no kryptonite of yours on its books, so nothin' happens."));
-    return true;
-  }
-  function doseNow(r3, first) {
-    const t3 = Date.now(), doses = r3.doses || [], D3 = dosing();
-    if (!first && D3 && D3.safeAt && D3.safeAt() > (r3.how === "drip" ? r3.drip || 0 : r3.last || 0)) {
-      endPun(r3.id, "safeword", me());
-      note("\u{1F6D1} Your Dispensary's safeword: \u201C" + r3.name + "\u201D is out of you.");
-      return false;
-    }
-    if (r3.how === "drip") {
-      if (!first && t3 - (r3.drip || 0) < 6e4) return false;
-      r3.drip = t3;
-      const got2 = giveEach(r3.name, doses, "drip", r3.giver || me(), r3.also || 0, first || !r3.balked);
-      r3.balked = !got2.length;
-      return got2.length > 0;
-    }
-    if (!first && t3 - (r3.last || 0) < (r3.every || 30) * 6e4) return false;
-    r3.last = t3;
-    const got = giveEach(r3.name, doses, "once", r3.giver || me(), r3.also || 0, first || !r3.balked);
-    r3.balked = !got.length;
-    if (got.length && !first) {
-      note("\u{1F489} The injector gives you " + got.join(" and ") + " (\u201C" + r3.name + "\u201D).");
-      save();
-    }
-    return got.length > 0;
-  }
-  function endPun(id, how, by) {
-    const i4 = running().findIndex((r4) => r4.id === id);
-    if (i4 < 0) return false;
-    const r3 = running().splice(i4, 1)[0];
-    for (const k3 of Object.keys(tries2)) if (k3 === id || k3.startsWith(id + "|")) delete tries2[k3];
-    for (const k3 of Object.keys(restAt2)) if (k3 === id || k3.startsWith(id + "|")) delete restAt2[k3];
-    for (const k3 of Object.keys(noLock2)) if (k3 === id || k3.startsWith(id + "|")) delete noLock2[k3];
-    if (r3.kind === "rule" && r3.rule && r3.prior && !forcing(r3.rule, r3) && defOf(r3.rule) && !heldByDeal(r3.rule)) {
-      const cur = state(r3.rule);
-      st().rules[r3.rule] = { ...cur, on: r3.prior.on, enforce: r3.prior.enforce, log: r3.prior.log, set: { ...r3.prior.set || cur.set }, cond: { ...cur.cond }, pun: { ...cur.pun, ids: cur.pun.ids.slice() } };
-    }
-    if (r3.kind === "item" && r3.group && r3.item) {
-      const it = worn(r3.group), lk = lockedWith(r3.group), mine3 = !lk || r3.ours && lk === r3.lock;
-      if (it && it.Asset.Name === r3.item.asset && mine3) {
-        if (r3.off !== false && !r3.was && !running().some((x2) => x2.kind === "item" && x2.group === r3.group)) takeOff(r3.group);
-        else if (lk && r3.ours) unlock2(r3.group);
-        push();
-      }
-    }
-    if (r3.kind === "outfit" || r3.kind === "curse") {
-      if (r3.kind === "curse") liftPunCurses(r3.id);
-      let any = false;
-      for (const pc of piecesOf(r3)) {
-        const g2 = pc.group, it = worn(g2), lk = lockedWith(g2), ours = (r3.locked || []).includes(g2);
-        if (!it || it.Asset.Name !== pc.item.asset || lk && !(ours && lk === r3.lock)) continue;
-        if (r3.off !== false && !(r3.had || []).includes(g2) && !running().some((x2) => holds2(x2, g2))) takeOff(g2);
-        else if (lk && ours) unlock2(g2);
-        any = true;
-      }
-      if (any || r3.kind === "curse") push();
-    }
-    if (r3.kind === "shift" && how !== "worked") dropBound({ pun: r3.id }, by || me());
-    if (how === "lifted") bump("punLifted");
-    const words2 = how === "lifted" ? (by && by !== me() ? who(by) + " lifted" : "You lifted") + " your punishment \u201C" + r3.name + "\u201D." : how === "written" ? "Your lines are written: \u201C" + r3.name + "\u201D is over." : how === "safeword" ? "Your safeword ended \u201C" + r3.name + "\u201D." : how === "worked" ? "Your shift's worked: \u201C" + r3.name + "\u201D is over." : how === "missed" ? "\u201C" + r3.name + "\u201D went unworked: its time ran out." : "Your punishment \u201C" + r3.name + "\u201D is over.";
-    note("\u2696\uFE0F " + words2);
-    add(by || me(), "pun", how === "lifted" ? (by && by !== me() ? nameOf(by) + " lifted" : "lifted") + " \u201C" + r3.name + "\u201D" : "\u201C" + r3.name + "\u201D " + (how === "written" ? "written" : how === "safeword" ? "ended by the safeword" : how === "worked" ? "worked" : how === "missed" ? "went unworked, its time ran out" : "over"), true);
-    const d3 = defs()[id];
-    if (d3 && d3.tell && how !== "safeword") tellRoom(how === "lifted" ? (by && by !== me() ? nameOf(by) : "Somebody") + " lifts " + myNick() + "'s punishment: " + r3.name + "." : myNick() + "'s punishment is over: " + r3.name + ".");
-    save();
-    changed();
-    return true;
-  }
-  function givePun(by, id) {
-    const w3 = canPun(by);
-    if (w3) return w3;
-    if (!defs()[id]) return "nosuch";
-    const s3 = startPun(id, "", "stack", by);
-    if (s3 && by !== me()) note("\u2696\uFE0F " + who(by) + " punished you: " + s3 + ".");
-    if (!s3 && defs()[id].kind === "dose") return doseWhy === "who" ? "who" : doseWhy === "nodisp" ? "nodisp" : doseWhy === "instant" ? "instant" : "dosefail";
-    return s3 ? null : "bad";
-  }
-  function liftPun(by, id) {
-    const w3 = canPun(by);
-    if (w3) return w3;
-    return endPun(id, "lifted", by) ? null : "nosuch";
-  }
-  function forgetPun(id) {
-    if (!defs()[id] || running().some((r3) => r3.id === id)) return false;
-    delete defs()[id];
-    changed();
-    return true;
-  }
-  function dropDealPuns(ct) {
-    let n3 = 0;
-    for (const d3 of Object.values(defs())) {
-      if (d3.ct !== ct) continue;
-      if (running().some((r3) => r3.id === d3.id)) endPun(d3.id, "over", 0);
-      delete defs()[d3.id];
-      n3++;
-      for (const s3 of Object.values(st().rules)) if (s3.pun && s3.pun.ids.includes(d3.id)) s3.pun.ids = s3.pun.ids.filter((x2) => x2 !== d3.id);
-    }
-    if (n3) changed();
-    return n3;
-  }
-  var WEEK = 7 * 864e5;
-  function whichPuns(key, cfg, t3) {
-    if (!cfg.climb || cfg.ids.length < 2) return { ids: cfg.ids, step: -1 };
-    const ck = "climb." + key, was = String(memo(ck) || "").split("|"), at3 = Number(was[1]) || 0;
-    const step = at3 && t3 - at3 < WEEK ? Math.min(cfg.ids.length - 1, (Number(was[0]) || 0) + 1) : 0;
-    remember(ck, step + "|" + t3);
-    return { ids: [cfg.ids[step]], step };
-  }
-  var stepWords = (step, of) => step < 0 ? "" : step === 0 ? "" : step >= of - 1 ? " (the top of the ladder: broken again inside a week)" : " (a step up: broken again inside a week)";
-  function onClauseBroken(key, cfg, name, by) {
-    if (!cfg.ids.length) return [];
-    const t3 = now(), mk = "punAt." + key, since3 = Math.max(t3 - cfg.win * 6e4, Number(memo(mk) || 0));
-    const n3 = (st().breaks[key] || []).filter((x2) => x2 > since3).length;
-    if (n3 < cfg.n) return [];
-    remember(mk, t3);
-    const got = [], w3 = whichPuns(key, cfg, t3);
-    for (const id of w3.ids) {
-      const r3 = startPun(id, "", cfg.again, by);
-      if (r3) got.push(r3 + stepWords(w3.step, cfg.ids.length));
-    }
-    if (got.length) note("\u2696\uFE0F You broke \u201C" + name + "\u201D: " + got.join("; ") + ".");
-    return got;
-  }
-  function onBroken(rule) {
-    const s3 = st().rules[rule];
-    if (!s3 || !s3.pun || !s3.pun.ids.length) return;
-    const t3 = now(), key = "punAt." + rule, since3 = Math.max(t3 - s3.pun.win * 6e4, Number(memo(key) || 0));
-    const n3 = (st().breaks[rule] || []).filter((x2) => x2 > since3).length;
-    if (n3 < s3.pun.n) return;
-    remember(key, t3);
-    const got = [], w3 = whichPuns(rule, s3.pun, t3);
-    for (const id of w3.ids) {
-      const r3 = startPun(id, rule, s3.pun.again, 0);
-      if (r3) got.push(r3 + stepWords(w3.step, s3.pun.ids.length));
-    }
-    const d3 = defOf(rule);
-    if (got.length) note("\u2696\uFE0F You broke \u201C" + (d3 ? d3.name : rule) + "\u201D: " + got.join("; ") + ".");
-  }
-  var tries2 = {};
-  var restAt2 = {};
-  var lastTry2 = {};
-  var piecesOf = (r3) => {
-    const d3 = defs()[r3.id];
-    return d3 && d3.pieces || [];
-  };
-  var holds2 = (r3, g2) => r3.kind === "item" && r3.group === g2 || r3.kind === "outfit" && piecesOf(r3).some((p3) => p3.group === g2);
-  var heldByPun = (group) => running().some((r3) => holds2(r3, group));
-  var holder = (group) => running().filter((r3) => holds2(r3, group)).sort((a3, b2) => b2.start - a3.start)[0];
-  var noLock2 = {};
-  var toldAt2 = {};
-  function holdOne(r3, g2, s3, key, first) {
-    if (holder(g2) !== r3) return false;
-    const t3 = Date.now();
-    if (t3 < (restAt2[key] || 0)) return false;
-    if (!first && t3 - (lastTry2[key] || 0) < 1200) return false;
-    const it = worn(g2), on2 = !!it && it.Asset.Name === s3.asset;
-    const needLock = !!r3.lock && !lockedWith(g2) && !noLock2[key];
-    if (on2 && !needLock) {
-      tries2[key] = 0;
-      return false;
-    }
-    lastTry2[key] = t3;
-    if (!first) tries2[key] = (tries2[key] || 0) + 1;
-    if (tries2[key] > 4) {
-      restAt2[key] = t3 + 6e4;
-      tries2[key] = 0;
-      note("\u2696\uFE0F Your punishment \u201C" + r3.name + "\u201D couldn't hold" + (r3.kind === "outfit" ? " (" + s3.name + ")" : "") + ", and rests a minute.");
-      return false;
-    }
-    const mine3 = () => {
-      if (r3.kind === "item") r3.ours = true;
-      else r3.locked = [.../* @__PURE__ */ new Set([...r3.locked || [], g2])];
-      save();
-    };
-    if (on2) {
-      const ok2 = lockOn(g2, r3.lock || "", r3.by || me());
-      if (ok2) mine3();
-      else noLock2[key] = true;
-      return ok2;
-    }
-    delete noLock2[key];
-    const ok = wear(g2, s3, "", r3.by || me());
-    if (ok && r3.lock) {
-      if (lockOn(g2, r3.lock, r3.by || me())) mine3();
-      else noLock2[key] = true;
-    }
-    if (ok && !first) {
-      if (r3.kind === "item") note("\u2696\uFE0F \u201C" + r3.name + "\u201D goes back on.");
-      else if (t3 - (toldAt2[r3.id] || 0) > 1e4) {
-        toldAt2[r3.id] = t3;
-        note("\u2696\uFE0F " + s3.name + " goes back on (\u201C" + r3.name + "\u201D).");
-      }
-    }
-    return ok;
-  }
-  function enforceItem(r3, first) {
-    return !!r3.group && !!r3.item && holdOne(r3, r3.group, r3.item, r3.id, first);
-  }
-  function holdOutfit(r3, first) {
-    let any = false;
-    for (const pc of piecesOf(r3)) if (holdOne(r3, pc.group, pc.item, r3.id + "|" + pc.group, first)) any = true;
-    return any;
-  }
-  function punTick() {
-    const P4 = W.Player;
-    if (!P4 || !P4.MemberNumber || !Array.isArray(P4.Appearance)) return;
-    let dirty = false;
-    const t3 = now();
-    for (const r3 of running().slice()) {
-      if (r3.until && t3 >= r3.until) {
-        if (r3.kind === "shift") {
-          const n3 = onShift(), pl = plans().find((x2) => x2.pun === r3.id);
-          if (n3 && pl && n3.id === pl.id) continue;
-          endPun(r3.id, "missed", 0);
-          continue;
-        }
-        endPun(r3.id, "over", 0);
-        continue;
-      }
-      if ((r3.kind === "outfit" || r3.kind === "curse") && !defs()[r3.id]) {
-        endPun(r3.id, "over", 0);
-        continue;
-      }
-      if (r3.kind === "item" && enforceItem(r3)) dirty = true;
-      if (r3.kind === "outfit" && holdOutfit(r3)) dirty = true;
-      if (r3.kind === "rule" && r3.rule) {
-        if (limitOf(r3.rule) === "never") endPun(r3.id, "lifted", me());
-        else forceOn(r3.rule, r3.rset);
-      }
-      if (r3.kind === "dose") doseNow(r3);
-    }
-    if (kryptoOwed()) sendKrypto();
-    if (dirty) push();
-  }
-  var owedLines = () => running().find((r3) => r3.kind === "lines");
-  var plain2 = (t3) => t3.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
-  function writeLine(text) {
-    const r3 = owedLines();
-    if (!r3 || !r3.text) return "none";
-    if (plain2(text) !== plain2(r3.text)) return "wrong";
-    r3.done = (r3.done || 0) + 1;
-    if (r3.done >= (r3.count || 1)) {
-      endPun(r3.id, "written", me());
-      return "done";
-    }
-    save();
-    changed();
-    return "ok";
-  }
-  function punSafeword(hard, from) {
-    const out = [];
-    if (!hard && from === "deed" && kryptoOwed()) remember("kryptoOwed", void 0);
-    if (!hard && from === "deed" && here(BOT) && now() - Number(memo("kryptoAt") || 0) < KRYPTO_MAX * 6e4) {
-      sendTo(BOT, "deedKrypto", { end: true });
-      remember("kryptoAt", void 0);
-      out.push("your kryptonite");
-    }
-    if (!hard && from === "deed") {
-      const D3 = dosing(), ids = String(memo("punDoses") || "").split(",").map((x2) => x2.split(":")[0]).filter((x2) => /^[a-z]{1,30}$/.test(x2));
-      if (D3 && ids.length && D3.endDoses(ids) > 0) out.push("the doses it gave");
-      remember("punDoses", void 0);
-    }
-    for (const r3 of running().slice()) {
-      const talky = r3.kind === "lines" || r3.kind === "rule" && !!r3.rule && !!(defOf(r3.rule) || { talk: false }).talk;
-      if (!hard || talky || from === "game" && (r3.kind === "item" || r3.kind === "outfit" || r3.kind === "curse")) {
-        out.push(r3.name);
-        endPun(r3.id, "safeword", me());
-      }
-    }
-    return out;
-  }
-  var theirs6 = {};
-  var expect4 = {};
-  var expecting4 = (mn) => !!expect4[mn] && Date.now() - expect4[mn] < 6e4;
-  var sentAt3 = {};
-  var slow4 = (mn) => {
-    const t3 = Date.now(), l3 = sentAt3[mn] = (sentAt3[mn] || []).filter((x2) => t3 - x2 < 6e4);
-    if (l3.length >= 30) return true;
-    l3.push(t3);
-    return false;
-  };
-  var theirPun = (mn) => theirs6[mn] || null;
-  var askPun = (mn) => {
-    expect4[mn] = Date.now();
-    return sendTo(mn, "deedPunAsk", {});
-  };
-  var askPunDo = (mn, op, data) => {
-    expect4[mn] = Date.now();
-    return sendTo(mn, "deedPunDo", { op, ...data });
-  };
-  var slimSpec = (s3) => s3 ? { asset: s3.asset, name: s3.name } : void 0;
-  var slimDef = (d3) => ({ ...d3, item: slimSpec(d3.item), pieces: d3.pieces ? d3.pieces.map((p3) => ({ group: p3.group, kind: p3.kind, item: slimSpec(p3.item) })) : void 0 });
-  var slimRun = (r3) => ({ ...r3, item: slimSpec(r3.item) });
-  var viewFor4 = (mn) => ({
-    defs: onlyTheirs(punDefs(), mn, (d3) => d3.by === mn).map(slimDef),
-    running: onlyTheirs(punRunning(), mn, (r3) => r3.by === mn || !!defs()[r3.id] && defs()[r3.id].by === mn).map(slimRun),
-    may: !canPun(mn),
-    crafts: may(mn, "punish") || may(mn, "curses") ? myCrafts(false).slice(0, 60).map((c3) => ({ i: c3.i, name: c3.name, item: c3.item, groups: c3.groups })) : []
-  });
-  function cleanCrafts(v3) {
-    return (Array.isArray(v3) ? v3 : []).slice(0, 60).map((x2) => x2 && typeof x2 === "object" ? x2 : null).filter((x2) => !!x2 && Number.isInteger(x2.i) && typeof x2.item === "string" && /^[A-Za-z0-9_]{1,60}$/.test(x2.item)).map((x2) => ({ i: x2.i, name: oneLine(x2.name, 40) || String(x2.item), item: String(x2.item), groups: strs(x2.groups) }));
-  }
-  function onPunMsg(m3) {
-    const from = m3.from;
-    if (onKryptoOk(m3)) return true;
-    if (m3.type === "deedPunAsk") {
-      if (!may(from, "view")) {
-        sendTo(from, "deedPunNo", { why: "view" });
-        return true;
-      }
-      sendTo(from, "deedPun", viewFor4(from));
-      return true;
-    }
-    if (m3.type === "deedPunDo") {
-      if (slow4(from)) {
-        sendTo(from, "deedPunNo", { why: "slow" });
-        return true;
-      }
-      const op = String(m3.op || ""), id = typeof m3.id === "string" ? m3.id : "";
-      let why = "bad";
-      if (op === "make") {
-        const r3 = makePun(from, m3.def && typeof m3.def === "object" ? m3.def : {});
-        why = r3.why;
-        if (!why && typeof m3.rule === "string") pinToRule(from, m3.rule, r3.id);
-      } else if (op === "drop") why = dropPun(from, id);
-      else if (op === "give") why = givePun(from, id);
-      else if (op === "lift") why = liftPun(from, id);
-      if (why) sendTo(from, "deedPunNo", { why });
-      if (may(from, "view")) sendTo(from, "deedPun", viewFor4(from));
-      return true;
-    }
-    if (m3.type === "deedPun") {
-      if (!expecting4(from)) return true;
-      const dl = Array.isArray(m3.defs) ? m3.defs : [], rl = Array.isArray(m3.running) ? m3.running : [];
-      const ds = dl.slice(0, MAX_DEFS).map((x2) => x2 && typeof x2 === "object" ? cleanDef(String(x2.id || ""), x2) : null).filter((x2) => !!x2);
-      const rs = rl.slice(0, MAX_RUNNING).map(cleanRunning).filter((x2) => !!x2);
-      theirs6[from] = { at: now(), defs: ds, running: rs, may: m3.may === true, why: theirs6[from] ? theirs6[from].why : "", crafts: cleanCrafts(m3.crafts) };
-      changed();
-      return true;
-    }
-    if (m3.type === "deedPunNo") {
-      if (!expecting4(from)) return true;
-      const why = typeof m3.why === "string" ? m3.why : "";
-      const words2 = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : PUN_WHY[why] || "Their Deed said no.";
-      theirs6[from] = { ...theirs6[from] || { at: now(), defs: [], running: [], may: false, crafts: [] }, why: words2 };
-      changed();
-      return true;
-    }
-    return false;
-  }
-  function pinToRule(by, rule, id) {
-    if (!defOf(rule) || !defs()[id]) return "nosuch";
-    const cur = state(rule).pun;
-    if (cur.ids.includes(id)) return null;
-    return setRule(by, rule, { pun: { ...cur, ids: [...cur.ids, id].slice(-10) } });
-  }
-  var _resetPun = () => {
-    for (const k3 of Object.keys(sentAt3)) delete sentAt3[Number(k3)];
-  };
-  function initPunish() {
-    whenBroken(onBroken);
-    whenBound((pl, how, by) => {
-      if (!pl.pun || !running().some((r3) => r3.id === pl.pun)) return;
-      if (how === "done") endPun(pl.pun, "worked", me());
-      else if (how === "safeword") endPun(pl.pun, "safeword", me());
-      else if (how === "let") endPun(pl.pun, "lifted", by);
-    });
-    addCheck((type) => {
-      const r3 = owedLines();
-      if (!r3 || !r3.quiet || type !== "Chat") return null;
-      return { id: "punish.lines", why: "you've lines to write first (" + ((r3.count || 0) - (r3.done || 0)) + " left): open your Deed", force: true };
-    });
-    setInterval(punTick, 1500);
-  }
-
-  // deed/src/dice.ts
-  var K2 = [
-    1116352408,
-    1899447441,
-    3049323471,
-    3921009573,
-    961987163,
-    1508970993,
-    2453635748,
-    2870763221,
-    3624381080,
-    310598401,
-    607225278,
-    1426881987,
-    1925078388,
-    2162078206,
-    2614888103,
-    3248222580,
-    3835390401,
-    4022224774,
-    264347078,
-    604807628,
-    770255983,
-    1249150122,
-    1555081692,
-    1996064986,
-    2554220882,
-    2821834349,
-    2952996808,
-    3210313671,
-    3336571891,
-    3584528711,
-    113926993,
-    338241895,
-    666307205,
-    773529912,
-    1294757372,
-    1396182291,
-    1695183700,
-    1986661051,
-    2177026350,
-    2456956037,
-    2730485921,
-    2820302411,
-    3259730800,
-    3345764771,
-    3516065817,
-    3600352804,
-    4094571909,
-    275423344,
-    430227734,
-    506948616,
-    659060556,
-    883997877,
-    958139571,
-    1322822218,
-    1537002063,
-    1747873779,
-    1955562222,
-    2024104815,
-    2227730452,
-    2361852424,
-    2428436474,
-    2756734187,
-    3204031479,
-    3329325298
-  ];
-  function sha256(text) {
-    const bytes = Array.from(new TextEncoder().encode(text)), len = bytes.length * 8;
-    bytes.push(128);
-    while (bytes.length % 64 !== 56) bytes.push(0);
-    for (let i4 = 7; i4 >= 0; i4--) bytes.push(i4 >= 4 ? 0 : len >>> i4 * 8 & 255);
-    const H2 = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225], w3 = new Array(64);
-    const r3 = (x2, n3) => x2 >>> n3 | x2 << 32 - n3;
-    for (let o3 = 0; o3 < bytes.length; o3 += 64) {
-      for (let i4 = 0; i4 < 16; i4++) w3[i4] = bytes[o3 + i4 * 4] << 24 | bytes[o3 + i4 * 4 + 1] << 16 | bytes[o3 + i4 * 4 + 2] << 8 | bytes[o3 + i4 * 4 + 3];
-      for (let i4 = 16; i4 < 64; i4++) {
-        const s0 = r3(w3[i4 - 15], 7) ^ r3(w3[i4 - 15], 18) ^ w3[i4 - 15] >>> 3, s1 = r3(w3[i4 - 2], 17) ^ r3(w3[i4 - 2], 19) ^ w3[i4 - 2] >>> 10;
-        w3[i4] = w3[i4 - 16] + s0 + w3[i4 - 7] + s1 | 0;
-      }
-      let [a3, b2, c3, d3, e3, f4, g2, h3] = H2;
-      for (let i4 = 0; i4 < 64; i4++) {
-        const t1 = h3 + (r3(e3, 6) ^ r3(e3, 11) ^ r3(e3, 25)) + (e3 & f4 ^ ~e3 & g2) + K2[i4] + w3[i4] | 0, t22 = (r3(a3, 2) ^ r3(a3, 13) ^ r3(a3, 22)) + (a3 & b2 ^ a3 & c3 ^ b2 & c3) | 0;
-        h3 = g2;
-        g2 = f4;
-        f4 = e3;
-        e3 = d3 + t1 | 0;
-        d3 = c3;
-        c3 = b2;
-        b2 = a3;
-        a3 = t1 + t22 | 0;
-      }
-      H2[0] = H2[0] + a3 | 0;
-      H2[1] = H2[1] + b2 | 0;
-      H2[2] = H2[2] + c3 | 0;
-      H2[3] = H2[3] + d3 | 0;
-      H2[4] = H2[4] + e3 | 0;
-      H2[5] = H2[5] + f4 | 0;
-      H2[6] = H2[6] + g2 | 0;
-      H2[7] = H2[7] + h3 | 0;
-    }
-    return H2.map((x2) => (x2 >>> 0).toString(16).padStart(8, "0")).join("");
-  }
-  function rnd(n3) {
-    try {
-      const c3 = W.crypto;
-      if (c3 && c3.getRandomValues) {
-        const a3 = new Uint32Array(1);
-        c3.getRandomValues(a3);
-        return a3[0] % n3;
-      }
-    } catch (e3) {
-    }
-    return Math.floor(Math.random() * n3);
-  }
-  var secret = () => Array.from({ length: 8 }, () => rnd(65536).toString(16).padStart(4, "0")).join("");
-  var room = (text) => {
-    if (W.ChatRoomData && typeof W.ServerSend === "function") sayAsDeed(() => W.ServerSend("ChatRoomChat", { Content: "Beep", Type: "Action", Dictionary: [{ Tag: "Beep", Text: text }] }));
-  };
-  function readDice(spec) {
-    const m3 = /^\s*(\d{0,2})\s*d\s*(\d{1,4})\s*(?:([+-])\s*(\d{1,4}))?\s*$/i.exec(spec || "");
-    if (!m3) return null;
-    const n3 = m3[1] ? Number(m3[1]) : 1, s3 = Number(m3[2]), plus = m3[3] ? (m3[3] === "-" ? -1 : 1) * Number(m3[4]) : 0;
-    return n3 >= 1 && n3 <= 20 && s3 >= 2 && s3 <= 1e3 ? { n: n3, s: s3, plus } : null;
-  }
-  function rollDice(spec, out = true) {
-    const d3 = readDice(spec);
-    if (!d3) return null;
-    const dice = Array.from({ length: d3.n }, () => 1 + rnd(d3.s)), total = dice.reduce((a3, b2) => a3 + b2, 0) + d3.plus;
-    const name = d3.n + "d" + d3.s + (d3.plus ? (d3.plus > 0 ? "+" : "") + d3.plus : "");
-    if (out) room("\u{1F3B2} " + myName() + " rolls " + name + ": " + (dice.length > 1 || d3.plus ? dice.join(" + ") + (d3.plus ? (d3.plus > 0 ? " + " : " \u2212 ") + Math.abs(d3.plus) : "") + " = " : "") + total);
-    return { spec: name, dice, plus: d3.plus, total };
-  }
-  var STOCK = [
-    ["ItemArms", "LeatherCuffs", "leather cuffs"],
-    ["ItemMouth", "BallGag", "a ball gag"],
-    ["ItemHead", "LeatherBlindfold", "a blindfold"],
-    ["ItemFeet", "LeatherAnkleCuffs", "ankle cuffs"],
-    ["ItemLegs", "LeatherLegCuffs", "leg cuffs"],
-    ["ItemHands", "LeatherMittens", "mittens"],
-    ["ItemNeck", "LeatherCollar", "a collar"],
-    ["ItemBoots", "BalletHeels", "ballet heels"],
-    ["ItemTorso", "LeatherHarness", "a harness"]
-  ];
-  var MAX_ROUNDS = 10;
-  var START = 100;
-  var clamp = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
-  function cleanStake(x2) {
-    const o3 = x2 && typeof x2 === "object" ? x2 : {};
-    const k3 = ["slots", "lines", "rule", "pun", "deed"].includes(o3.k) ? o3.k : "slots";
-    if (k3 === "lines") return { k: k3, text: oneLine(o3.text, 120) || "I lost at dice", n: clamp(o3.n, 1, 30, 5) };
-    if (k3 === "rule" && typeof o3.rule === "string" && defOf(o3.rule)) return { k: k3, rule: o3.rule, mins: clamp(o3.mins, 5, 240, 30) };
-    if (k3 === "pun" && typeof o3.pid === "string" && /^[a-z0-9]{4,16}$/.test(o3.pid)) return { k: k3, pid: o3.pid, label: oneLine(o3.label, 60) };
-    if (k3 === "deed" && typeof o3.did === "string" && /^d[a-z0-9]{8}$/.test(o3.did)) return { k: k3, did: o3.did, label: oneLine(o3.label, 80) };
-    return { k: "slots", n: clamp(o3.n, 1, 5, 1), mins: clamp(o3.mins, 5, 240, 15) };
-  }
-  var ladder = (rounds, list3, climb) => Array.from({ length: rounds }, (_2, i4) => Array.isArray(list3) && list3[i4] ? cleanStake(list3[i4]) : { k: "slots", n: climb ? Math.min(5, i4 + 1) : 1, mins: 15 });
-  function stakeWords(s3) {
-    switch (s3.k) {
-      case "slots":
-        return (s3.n === 1 ? "a restraint" : s3.n + " restraints") + " for " + s3.mins + " min";
-      case "lines":
-        return "write \u201C" + s3.text + "\u201D \xD7" + s3.n;
-      case "rule":
-        return "\u201C" + (defOf(s3.rule) || { name: s3.rule }).name + "\u201D for " + s3.mins + " min";
-      case "pun":
-        return "\u201C" + (s3.label || "a punishment") + "\u201D";
-      case "deed":
-        return "sign the Deed \u201C" + (s3.label || "a Deed") + "\u201D";
-    }
-  }
-  var games = {};
-  var allGames = () => Object.values(games).sort((a3, b2) => b2.at - a3.at);
-  var gameWith = (mn) => allGames().find((g2) => g2.them === mn && g2.st !== "done" && g2.st !== "off");
-  var other = (s3) => s3 === "a" ? "b" : "a";
-  var starter = (r3) => r3 % 2 === 1 ? "a" : "b";
-  var rollAt = (seed, r3, i4, sides) => 1 + parseInt(sha256(seed + ":" + r3 + ":" + i4).slice(0, 8), 16) % sides;
-  var turnOf = (g2) => g2.i % 2 === 0 ? starter(g2.r) : other(starter(g2.r));
-  var newG = () => "g" + secret().slice(0, 10);
-  function challenge(mn, rounds, take, climb) {
-    if (!isMember(mn) || mn === me()) return "Somebody else.";
-    if (!here(mn) || !runsDeed(mn)) return "They need to be here, with the Deed.";
-    if (rankOf(mn) === "blocked") return "Not somebody on your blacklist.";
-    if (gameWith(mn)) return "You've a game with them already.";
-    const n3 = clamp(rounds, 1, MAX_ROUNDS, 1), sec = secret();
-    const g2 = {
-      g: newG(),
-      side: "a",
-      them: mn,
-      rounds: n3,
-      pay: [],
-      take: ladder(n3, take, climb),
-      st: "asked",
-      sec,
-      com: sha256(sec),
-      tcom: "",
-      tsec: "",
-      seed: "",
-      r: 1,
-      i: 0,
-      sides: START,
-      won: 0,
-      lost: 0,
-      rolls: [],
-      at: now(),
-      why: "",
-      wait: 0
-    };
-    if (!sendTo(mn, "deedDiceAsk", { g: g2.g, rounds: n3, stakes: g2.take, com: g2.com })) return "It didn't send.";
-    games[g2.g] = g2;
-    changed();
-    return "";
-  }
-  function accept(id, take, climb) {
-    const g2 = games[id];
-    if (!g2 || g2.side !== "b" || g2.st !== "offered") return "There's no such game waitin'.";
-    g2.take = ladder(g2.rounds, take, climb);
-    g2.sec = secret();
-    g2.com = sha256(g2.sec);
-    g2.st = "ready";
-    g2.at = now();
-    g2.wait = Date.now();
-    sendTo(g2.them, "deedDiceYes", { g: g2.g, stakes: g2.take, com: g2.com });
-    changed();
-    return "";
-  }
-  function go2(id) {
-    const g2 = games[id];
-    if (!g2 || g2.side !== "a" || g2.st !== "ready") return "There's nothin' to roll yet.";
-    g2.st = "go";
-    g2.wait = Date.now();
-    sendTo(g2.them, "deedDiceGo", { g: g2.g, sec: g2.sec });
-    add(g2.them, "dice", "cast the dice with " + nameOf(g2.them) + ": " + g2.rounds + " round" + (g2.rounds === 1 ? "" : "s") + " of super dice", true);
-    changed();
-    return "";
-  }
-  function backOut(id, why = "backed out") {
-    const g2 = games[id];
-    if (!g2 || g2.st === "done" || g2.st === "off") return false;
-    const cast = g2.st === "go" || g2.st === "playing";
-    g2.st = "off";
-    g2.why = why;
-    sendTo(g2.them, "deedDiceNo", { g: g2.g, why });
-    if (cast) add(g2.them, "dice", "walked away from the dice with " + nameOf(g2.them) + " (" + why + ")", true);
-    changed();
-    return true;
-  }
-  function begin(g2) {
-    g2.seed = sha256(g2.side === "a" ? g2.sec + g2.tsec : g2.tsec + g2.sec);
-    g2.st = "playing";
-    g2.r = 1;
-    g2.i = 0;
-    g2.sides = START;
-    g2.wait = Date.now();
-    if (g2.side === "a") room("\u{1F3B2} Super dice: " + myName() + " and " + nameOf(g2.them) + ", " + g2.rounds + " round" + (g2.rounds === 1 ? "" : "s") + ". The dice are cast.");
-    next(g2);
-  }
-  var timers = {};
-  function next(g2) {
-    if (g2.st !== "playing") return;
-    if (turnOf(g2) !== g2.side) {
-      g2.wait = Date.now();
-      return;
-    }
-    clearTimeout(timers[g2.g]);
-    timers[g2.g] = setTimeout(() => {
-      if (g2.st !== "playing" || turnOf(g2) !== g2.side) return;
-      const v3 = rollAt(g2.seed, g2.r, g2.i, g2.sides);
-      room("\u{1F3B2} " + myName() + " rolls 1d" + g2.sides + ": " + v3 + (v3 === 1 ? "!" : ""));
-      sendTo(g2.them, "deedDiceRoll", { g: g2.g, r: g2.r, i: g2.i, n: v3 });
-      rolled(g2, g2.side, v3);
-    }, ROLL_GAP);
-  }
-  var ROLL_GAP = 2200;
-  function _gap(ms) {
-    ROLL_GAP = ms;
-  }
-  function rolled(g2, by, v3) {
-    g2.rolls.push({ r: g2.r, i: g2.i, by, sides: g2.sides, v: v3 });
-    if (g2.rolls.length > 400) g2.rolls.splice(0, g2.rolls.length - 400);
-    if (v3 !== 1) {
-      g2.sides = v3;
-      g2.i++;
-      changed();
-      next(g2);
-      return;
-    }
-    const r3 = g2.r, iLost = by === g2.side;
-    if (iLost) {
-      g2.lost++;
-      pay(g2, r3);
-    } else {
-      g2.won++;
-      collect(g2, r3);
-    }
-    if (r3 >= g2.rounds) {
-      finish2(g2);
-      return;
-    }
-    g2.r++;
-    g2.i = 0;
-    g2.sides = START;
-    changed();
-    next(g2);
-  }
-  function finish2(g2) {
-    g2.st = "done";
-    g2.at = now();
-    const line = myName() + " won " + g2.won + " of " + g2.rounds + " against " + nameOf(g2.them);
-    add(g2.them, "dice", "super dice with " + nameOf(g2.them) + ": you won " + g2.won + ", lost " + g2.lost, true);
-    note("\u{1F3B2} Super dice over: you won " + g2.won + " round" + (g2.won === 1 ? "" : "s") + " and lost " + g2.lost + ".");
-    if (g2.side === "a") room("\u{1F3B2} Super dice over: " + line + ".");
-    changed();
-  }
-  function pay(g2, r3) {
-    const s3 = g2.pay[r3 - 1] || { k: "slots", n: 1, mins: 15 }, by = g2.them, why = "lost round " + r3 + " of super dice to " + nameOf(by);
-    room("\u{1F3B2} " + nameOf(by) + " wins round " + r3 + ": " + myName() + " pays: " + stakeWords(s3) + ".");
-    const got = applyStake(s3, by, why);
-    note("\u{1F3B2} You lost round " + r3 + ": " + (got || "you pay " + stakeWords(s3)) + ".");
-    add(by, "dice", "lost round " + r3 + " of super dice to " + nameOf(by) + ": " + stakeWords(s3), true);
-  }
-  function collect(g2, r3) {
-    const s3 = g2.take[r3 - 1];
-    note("\u{1F3B2} You won round " + r3 + ": " + nameOf(g2.them) + " pays " + (s3 ? stakeWords(s3) : "a restraint") + ".");
-    if (s3 && s3.k === "deed" && s3.did) {
-      const w3 = offer(s3.did, g2.them);
-      if (w3) note("\u{1F3B2} Your Deed didn't go to them: " + w3);
-    }
-  }
-  function applyStake(s3, by, why) {
-    const made = (m3) => {
-      const r3 = putPun(by, m3, "");
-      if (r3.why || !r3.id) return "it couldn't be put on (" + (r3.why || "?") + ")";
-      remember("dice.made", [String(memo("dice.made") || ""), r3.id].filter((x2) => x2).join(",").slice(-2e3));
-      return startPun(r3.id, why, "stack", by) || "";
-    };
-    switch (s3.k) {
-      case "slots": {
-        const P4 = W.Player, out = [];
-        const free = STOCK.filter(([gname]) => {
-          try {
-            return !(typeof W.InventoryGet === "function" && P4 && W.InventoryGet(P4, gname));
-          } catch (e3) {
-            return true;
-          }
-        });
-        for (const [group, asset, word] of free.slice(0, s3.n || 1)) {
-          const w3 = made({ kind: "item", name: "\u{1F3B2} " + word, group, from: "named", asset, mins: s3.mins, off: true, lock: "ExclusivePadlock" });
-          if (!/couldn't/.test(w3)) out.push(word);
-        }
-        return out.length ? out.join(", ") + " for " + s3.mins + " min" : "no free slots for restraints";
-      }
-      case "lines":
-        made({ kind: "lines", name: "\u{1F3B2} lines", text: s3.text, count: s3.n, mins: 0, quiet: true });
-        return "write \u201C" + s3.text + "\u201D \xD7" + s3.n;
-      case "rule": {
-        if (limitOf(s3.rule) === "never") return "that rule's one you never allow";
-        made({ kind: "rule", name: "\u{1F3B2} " + (defOf(s3.rule) || { name: s3.rule }).name, rule: s3.rule, mins: s3.mins });
-        return stakeWords(s3);
-      }
-      case "pun":
-        return punOf(s3.pid) ? startPun(s3.pid, why, "stack", by) || stakeWords(s3) : "that punishment's gone";
-      case "deed":
-        expectDeed(s3.did, by);
-        return "you sign their Deed \u201C" + (s3.label || "") + "\u201D when it comes";
-    }
-  }
-  var expected = {};
-  function expectDeed(did, from) {
-    expected[did] = from;
-  }
-  function diceSigns(id, from) {
-    if (expected[id] !== from) return false;
-    delete expected[id];
-    const w3 = sign(id);
-    if (w3) note("\u{1F3B2} The Deed you lost at dice couldn't be signed: " + w3);
-    return !w3;
-  }
-  function diceTick() {
-    const ids = String(memo("dice.made") || "").split(",").filter((x2) => x2), keep4 = [];
-    const run = new Set(punRunning().map((r3) => r3.id));
-    for (const id of ids) {
-      if (run.has(id) || !forgetPun(id)) {
-        if (punOf(id)) keep4.push(id);
-      }
-    }
-    if (keep4.join(",") !== ids.join(",")) remember("dice.made", keep4.join(","));
-    const t3 = Date.now();
-    for (const g2 of Object.values(games)) {
-      if ((g2.st === "asked" || g2.st === "offered" || g2.st === "ready") && now() - g2.at > 15 * 6e4) {
-        g2.st = "off";
-        g2.why = "nobody answered";
-        changed();
-      }
-      if ((g2.st === "go" || g2.st === "playing" && turnOf(g2) !== g2.side) && g2.wait && t3 - g2.wait > 12e4) {
-        backOut(g2.g, nameOf(g2.them) + " stopped answerin'");
-        note("\u{1F3B2} The dice with " + nameOf(g2.them) + " stopped: they stopped answerin'.");
-      }
-    }
-  }
-  function diceSafeword() {
-    let n3 = 0;
-    for (const g2 of Object.values(games)) if (g2.st !== "done" && g2.st !== "off") {
-      backOut(g2.g, "a safeword");
-      n3++;
-    }
-    return n3;
-  }
-  function onDiceMsg(m3) {
-    const from = m3.from, id = typeof m3.g === "string" && /^g[a-f0-9]{10}$/.test(m3.g) ? m3.g : "";
-    if (!m3.type.startsWith("deedDice")) return false;
-    if (!id) return true;
-    const g2 = games[id];
-    switch (m3.type) {
-      case "deedDiceAsk": {
-        if (g2 || rankOf(from) === "blocked" || gameWith(from)) {
-          sendTo(from, "deedDiceNo", { g: id, why: g2 ? "a mix-up" : rankOf(from) === "blocked" ? "not to you" : "a game's on already" });
-          return true;
-        }
-        if (typeof m3.com !== "string" || !/^[a-f0-9]{64}$/.test(m3.com)) return true;
-        const rounds = clamp(m3.rounds, 1, MAX_ROUNDS, 1);
-        games[id] = {
-          g: id,
-          side: "b",
-          them: from,
-          rounds,
-          pay: ladder(rounds, m3.stakes, false),
-          take: [],
-          st: "offered",
-          sec: "",
-          com: "",
-          tcom: m3.com,
-          tsec: "",
-          seed: "",
-          r: 1,
-          i: 0,
-          sides: START,
-          won: 0,
-          lost: 0,
-          rolls: [],
-          at: now(),
-          why: "",
-          wait: 0
-        };
-        note("\u{1F3B2} " + who(from) + " challenges you to super dice, " + rounds + " round" + (rounds === 1 ? "" : "s") + ". Lose one and you pay: " + games[id].pay.map((s3, i4) => (rounds > 1 ? "round " + (i4 + 1) + ", " : "") + stakeWords(s3)).join("; ") + ". /deed dice to say yes (and set what they pay) or no.");
-        changed();
-        return true;
-      }
-      case "deedDiceYes": {
-        if (!g2 || g2.side !== "a" || g2.them !== from || g2.st !== "asked" || typeof m3.com !== "string" || !/^[a-f0-9]{64}$/.test(m3.com)) return true;
-        g2.pay = ladder(g2.rounds, m3.stakes, false);
-        g2.tcom = m3.com;
-        g2.st = "ready";
-        g2.at = now();
-        note("\u{1F3B2} " + who(from) + " will play. Lose a round and you pay: " + g2.pay.map((s3, i4) => (g2.rounds > 1 ? "round " + (i4 + 1) + ", " : "") + stakeWords(s3)).join("; ") + ". /deed dice to roll, or back out.");
-        changed();
-        return true;
-      }
-      case "deedDiceGo": {
-        if (!g2 || g2.side !== "b" || g2.them !== from || g2.st !== "ready" || typeof m3.sec !== "string" || sha256(m3.sec) !== g2.tcom) return true;
-        g2.tsec = m3.sec;
-        sendTo(from, "deedDiceSeed", { g: id, sec: g2.sec });
-        begin(g2);
-        return true;
-      }
-      case "deedDiceSeed": {
-        if (!g2 || g2.side !== "a" || g2.them !== from || g2.st !== "go" || typeof m3.sec !== "string" || sha256(m3.sec) !== g2.tcom) {
-          if (g2 && g2.st === "go") backOut(id, "their dice didn't match");
-          return true;
-        }
-        g2.tsec = m3.sec;
-        begin(g2);
-        return true;
-      }
-      case "deedDiceRoll": {
-        if (!g2 || g2.them !== from || g2.st !== "playing" || turnOf(g2) === g2.side) return true;
-        const want = rollAt(g2.seed, g2.r, g2.i, g2.sides);
-        if (m3.r !== g2.r || m3.i !== g2.i || m3.n !== want) {
-          backOut(id, "their roll didn't match the dice");
-          note("\u{1F3B2} " + who(from) + "'s roll didn't match the dice: the game's off.");
-          return true;
-        }
-        rolled(g2, other(g2.side), want);
-        return true;
-      }
-      case "deedDiceNo": {
-        if (!g2 || g2.them !== from || g2.st === "done" || g2.st === "off") return true;
-        const cast = g2.st === "go" || g2.st === "playing";
-        g2.st = "off";
-        g2.why = oneLine(m3.why, 80) || "they backed out";
-        note("\u{1F3B2} " + who(from) + (cast ? " walked away from the dice" : " said no to the dice") + (m3.why ? " (" + g2.why + ")" : "") + ".");
-        if (cast) add(from, "dice", nameOf(from) + " walked away from the dice (" + g2.why + ")", true);
-        changed();
-        return true;
-      }
-    }
-    return true;
-  }
-  var _games = games;
 
   // deed/src/deeds.ts
   var END_WORDS = { either: "either of you", writer: "the writer only", keys: "the writer or your keyholders", farm: "the farm (its proprietors)" };
@@ -6269,12 +5000,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var FREE_DAYS = 30;
   var DAY2 = 864e5;
   var SEAL = "FarmhandDeedSeal";
-  var int2 = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
+  var int = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
   var str = (v3, n3) => oneLine(typeof v3 === "string" ? v3 : "", n3);
   function cleanMake(raw) {
     const x2 = raw && typeof raw === "object" ? raw : null;
     if (!x2 || !["item", "rule", "lines", "dose", "krypto", "outfit", "curse", "shift"].includes(String(x2.kind))) return null;
-    const m3 = { kind: x2.kind, name: str(x2.name, 40), mins: int2(x2.mins, 0, 10080, 30), tell: x2.tell === true };
+    const m3 = { kind: x2.kind, name: str(x2.name, 40), mins: int(x2.mins, 0, 10080, 30), tell: x2.tell === true };
     if (x2.kind === "item") Object.assign(m3, cleanSrc(x2), { group: str(x2.group, 40), lock: str(x2.lock, 40), off: x2.off !== false });
     if (x2.kind === "outfit" || x2.kind === "curse") Object.assign(m3, cleanSrc(x2), {
       group: str(x2.group, 40),
@@ -6289,14 +5020,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       m3.rule = str(x2.rule, 40);
       if (x2.rset && typeof x2.rset === "object" && defOf(String(m3.rule))) m3.rset = cleanSettings(String(m3.rule), x2.rset);
     }
-    if (x2.kind === "lines") Object.assign(m3, { text: str(x2.text, 200), count: int2(x2.count, 1, 100, 10), quiet: x2.quiet !== false });
+    if (x2.kind === "lines") Object.assign(m3, { text: str(x2.text, 200), count: int(x2.count, 1, 100, 10), quiet: x2.quiet !== false });
     if (x2.kind === "dose") {
       const ds = Array.isArray(x2.doses) ? x2.doses.slice(0, 4) : [];
       m3.doses = ds.map((o3) => {
         const d3 = o3 && typeof o3 === "object" ? o3 : {};
-        return { id: str(d3.id, 30), strength: str(d3.strength, 10), p: str(d3.p, 60), lu: str(d3.lu, 8), len: int2(d3.len, 0, 10080, 0), hook: Array.isArray(d3.hook) ? d3.hook.slice(0, 5).map((h3) => str(h3, 160)).filter(Boolean) : void 0 };
+        return { id: str(d3.id, 30), strength: str(d3.strength, 10), p: str(d3.p, 60), lu: str(d3.lu, 8), len: int(d3.len, 0, 10080, 0), hook: Array.isArray(d3.hook) ? d3.hook.slice(0, 5).map((h4) => str(h4, 160)).filter(Boolean) : void 0 };
       });
-      Object.assign(m3, { how: str(x2.how, 8), every: int2(x2.every, 5, 240, 30) });
+      Object.assign(m3, { how: str(x2.how, 8), every: int(x2.every, 5, 240, 30) });
     }
     return m3;
   }
@@ -6325,7 +5056,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function cleanSp(v3) {
     const x2 = v3 && typeof v3 === "object" ? v3 : {};
-    const n3 = (k3, lo, hi2, d3) => int2(x2[k3], lo, hi2, d3);
+    const n3 = (k3, lo, hi2, d3) => int(x2[k3], lo, hi2, d3);
     return {
       kind: x2.kind === "hand" || x2.kind === "drone" ? x2.kind : "stock",
       dkind: str(x2.dkind, 20) || "labour",
@@ -6365,16 +5096,16 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       signer: isMember(x2.signer) ? x2.signer : 0,
       clauses,
       puns,
-      mins: int2(x2.mins, 0, MAX_MINS, 1440),
+      mins: int(x2.mins, 0, MAX_MINS, 1440),
       end: isEnd(x2.end) ? x2.end : "writer",
       hard: x2.hard === true,
       st: isSt(x2.st) ? x2.st : "draft",
-      at: int2(x2.at, 0, T4, 0),
-      signedAt: int2(x2.signedAt, 0, T4, 0),
-      until: int2(x2.until, 0, T4, 0),
-      endedAt: int2(x2.endedAt, 0, T4, 0),
+      at: int(x2.at, 0, T4, 0),
+      signedAt: int(x2.signedAt, 0, T4, 0),
+      until: int(x2.until, 0, T4, 0),
+      endedAt: int(x2.endedAt, 0, T4, 0),
       how: str(x2.how, 20),
-      seen: int2(x2.seen, 0, T4, 0),
+      seen: int(x2.seen, 0, T4, 0),
       told: x2.told !== false,
       pmap: Array.isArray(x2.pmap) ? x2.pmap.slice(0, MAX_PUNS).map((p3) => typeof p3 === "string" && /^p[a-z0-9]{1,12}$/.test(p3) ? p3 : "") : [],
       was: x2.was && typeof x2.was === "object" ? x2.was : {}
@@ -6402,20 +5133,20 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       for (const c3 of done2.slice(15)) delete side[c3.id];
     }
   }
-  var newId3 = () => {
+  var newId2 = () => {
     let id = "";
     do
       id = "d" + Math.random().toString(36).slice(2, 10).padEnd(8, "0");
     while (dealOf(id));
     return id;
   };
-  var left = (c3) => !c3.until ? "till it's released" : mins2((c3.until - now()) / 6e4) + " left";
-  function mins2(m3) {
+  var left = (c3) => !c3.until ? "till it's released" : mins((c3.until - now()) / 6e4) + " left";
+  function mins(m3) {
     m3 = Math.max(0, Math.round(m3));
-    const d3 = Math.floor(m3 / 1440), h3 = Math.floor(m3 % 1440 / 60), r3 = m3 % 60;
-    return [d3 ? d3 + " day" + (d3 === 1 ? "" : "s") : "", h3 ? h3 + " h" : "", !d3 && r3 ? r3 + " min" : ""].filter(Boolean).join(" ") || "0 min";
+    const d3 = Math.floor(m3 / 1440), h4 = Math.floor(m3 % 1440 / 60), r3 = m3 % 60;
+    return [d3 ? d3 + " day" + (d3 === 1 ? "" : "s") : "", h4 ? h4 + " h" : "", !d3 && r3 ? r3 + " min" : ""].filter(Boolean).join(" ") || "0 min";
   }
-  var lengthWords = (c3) => c3.mins ? mins2(c3.mins) : "till it's released";
+  var lengthWords = (c3) => c3.mins ? mins(c3.mins) : "till it's released";
   var clauseWords = (c3, k3) => k3.k === "rule" ? "\u201C" + (defOf(k3.rule) || { name: k3.rule }).name + "\u201D" : k3.k === "shift" ? "a shift: " + k3.text : "\u201C" + k3.text + "\u201D";
   function setWords(rule, set) {
     const d3 = defOf(rule);
@@ -6441,10 +5172,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return k3.map((y3) => y3 === "item" ? "restraints" : y3 === "cloth" ? "clothes" : "the body's own").join(" and ");
   };
   function makeWords(m3) {
-    const x2 = m3, len = Number(x2.mins) > 0 ? ", " + mins2(Number(x2.mins)) : "";
+    const x2 = m3, len = Number(x2.mins) > 0 ? ", " + mins(Number(x2.mins)) : "";
     switch (x2.kind) {
       case "lines":
-        return x2.count + " lines of \u201C" + str(x2.text, 200) + "\u201D" + (x2.quiet !== false ? " (no talkin' out loud till they're written)" : "") + (Number(x2.mins) > 0 ? ", over anyway after " + mins2(Number(x2.mins)) : "");
+        return x2.count + " lines of \u201C" + str(x2.text, 200) + "\u201D" + (x2.quiet !== false ? " (no talkin' out loud till they're written)" : "") + (Number(x2.mins) > 0 ? ", over anyway after " + mins(Number(x2.mins)) : "");
       case "rule":
         return "\u201C" + (defOf(String(x2.rule)) || { name: String(x2.rule) }).name + "\u201D forced on" + (Number(x2.mins) > 0 ? len : ", till it's lifted");
       case "item":
@@ -6455,7 +5186,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         return (x2.from === "code" ? "an outfit put on them and cursed" : ["craft", "theirs", "named"].includes(String(x2.from)) && x2.group ? gearWords(x2) + " put on " + str(x2.group, 40) + " and cursed" : "the " + kindWords(x2.kinds) + " they're wearin' cursed" + (x2.empty === true ? ", the bare slots kept bare" : "")) + (x2.lock ? ", locked" : "") + (Number(x2.mins) > 0 ? len : ", till it's lifted");
       case "shift": {
         const s3 = x2.shift && typeof x2.shift === "object" ? x2.shift : {};
-        return "a " + mins2(int2(s3.mins, 15, 720, 60)) + " shift owed as " + (s3.kind === "hand" ? "a farmhand" : s3.kind === "drone" ? "a drone (" + str(s3.dkind, 20) + ")" : "livestock") + (Number(x2.mins) > 0 ? ", to be worked within " + mins2(Number(x2.mins)) : ", till it's worked");
+        return "a " + mins(int(s3.mins, 15, 720, 60)) + " shift owed as " + (s3.kind === "hand" ? "a farmhand" : s3.kind === "drone" ? "a drone (" + str(s3.dkind, 20) + ")" : "livestock") + (Number(x2.mins) > 0 ? ", to be worked within " + mins(Number(x2.mins)) : ", till it's worked");
       }
       case "dose":
         return "a dose: " + (Array.isArray(x2.doses) ? x2.doses.map((d3) => str(d3.id, 30) + (d3.strength && d3.strength !== "whole" ? " (" + str(d3.strength, 10) + ")" : "")).join(", ") : "") + (x2.how && x2.how !== "once" ? ", " + { later: "time-release", drip: "on a drip", shot: "an injector" }[String(x2.how)] : "");
@@ -6465,7 +5196,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return String(x2.kind);
   }
   var punLabel = (c3, i4) => c3.puns[i4] ? str(c3.puns[i4].name, 40) || String(c3.puns[i4].kind) : "";
-  var brings = (c3, k3) => k3.pi.length ? (k3.n > 1 ? "after " + k3.n + " breaks in " + mins2(k3.win) + ": " : "") + (k3.climb && k3.pi.length > 1 ? "a ladder, one step at a time: first " + k3.pi.map((i4) => punLabel(c3, i4)).filter(Boolean).join(", then ") + " (broken again inside a week, it's the next step up; the top holds; a clean week starts it back at the bottom)" : k3.pi.map((i4) => punLabel(c3, i4)).filter(Boolean).join(", ") + (k3.again === "restart" ? " (broken again, it starts over)" : k3.again === "ignore" ? "" : " (broken again, it stacks)")) : "nothin' but a mark in your Ledger";
+  var brings = (c3, k3) => k3.pi.length ? (k3.n > 1 ? "after " + k3.n + " breaks in " + mins(k3.win) + ": " : "") + (k3.climb && k3.pi.length > 1 ? "a ladder, one step at a time: first " + k3.pi.map((i4) => punLabel(c3, i4)).filter(Boolean).join(", then ") + " (broken again inside a week, it's the next step up; the top holds; a clean week starts it back at the bottom)" : k3.pi.map((i4) => punLabel(c3, i4)).filter(Boolean).join(", ") + (k3.again === "restart" ? " (broken again, it starts over)" : k3.again === "ignore" ? "" : " (broken again, it stacks)")) : "nothin' but a mark in your Ledger";
   function sealRead() {
     try {
       const raw = W.Player && W.Player.ExtensionSettings && W.Player.ExtensionSettings[SEAL];
@@ -6491,7 +5222,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (s3.some((x2) => x2.i === id)) sealWrite(s3.filter((x2) => x2.i !== id));
   };
   function newDraft() {
-    const c3 = cleanDeal(newId3(), { writer: me(), st: "draft", at: now(), mins: 1440, end: "writer" });
+    const c3 = cleanDeal(newId2(), { writer: me(), st: "draft", at: now(), mins: 1440, end: "writer" });
     wrote()[c3.id] = c3;
     save();
     changed();
@@ -6594,13 +5325,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     };
   }
   var heldByOther = (rule, id) => {
-    const h3 = heldByDeal(rule);
-    return !!h3 && h3 !== id;
+    const h4 = heldByDeal(rule);
+    return !!h4 && h4 !== id;
   };
   function waitsBehind(c3, k3) {
     if (k3.k !== "rule") return null;
-    const h3 = heldByDeal(k3.rule);
-    return h3 && h3 !== c3.id ? mine()[h3] || null : null;
+    const h4 = heldByDeal(k3.rule);
+    return h4 && h4 !== c3.id ? mine()[h4] || null : null;
   }
   var adds = (rule) => !!MERGE[rule];
   var quiet = false;
@@ -6647,7 +5378,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     sealOn(c3);
     bump("signed");
     add(c3.writer, "deed", "signed the Deed \u201C" + c3.title + "\u201D written by " + nameOf(c3.writer) + " (" + lengthWords(c3) + ")", true);
-    note("You signed \u201C" + c3.title + "\u201D. It holds " + (c3.until ? "for " + mins2(c3.mins) : "till it's released") + ".");
+    note("You signed \u201C" + c3.title + "\u201D. It holds " + (c3.until ? "for " + mins(c3.mins) : "till it's released") + ".");
     sendTo(c3.writer, "deedAnswer", { id: c3.id, ok: true, signedAt: c3.signedAt, until: c3.until });
     save(true);
     changed();
@@ -6878,12 +5609,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
     }
   }
-  var theirs7 = {};
-  var theirDeeds = (mn) => theirs7[mn] || null;
+  var theirs6 = {};
+  var theirDeeds = (mn) => theirs6[mn] || null;
   function askDeeds(mn) {
     return sendTo(mn, "deedDealsAsk", {});
   }
-  function viewFor5(mn) {
+  function viewFor4(mn) {
     const list3 = dealsMine().filter((c3) => c3.st === "signed" || c3.st === "ended").slice(0, 20);
     return onlyTheirs(list3, mn, (c3) => c3.writer === mn);
   }
@@ -6982,7 +5713,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       case "deedBroke": {
         const c3 = mine()[id];
         if (!c3 || !mayMark(c3, from)) return true;
-        broke(c3, int2(m3.n, 0, MAX_CLAUSES, -1), from);
+        broke(c3, int(m3.n, 0, MAX_CLAUSES, -1), from);
         return true;
       }
       case "deedOutAsk": {
@@ -6998,12 +5729,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           sendTo(from, "deedDeals", { no: true, why: "Their Deed doesn't let you see that." });
           return true;
         }
-        sendTo(from, "deedDeals", { list: viewFor5(from).map((c3) => ({ ...terms(c3), st: c3.st, signedAt: c3.signedAt, until: c3.until, endedAt: c3.endedAt, how: c3.how })), end: viewFor5(from).filter((c3) => mayEnd(c3, from)).map((c3) => c3.id) });
+        sendTo(from, "deedDeals", { list: viewFor4(from).map((c3) => ({ ...terms(c3), st: c3.st, signedAt: c3.signedAt, until: c3.until, endedAt: c3.endedAt, how: c3.how })), end: viewFor4(from).filter((c3) => mayEnd(c3, from)).map((c3) => c3.id) });
         return true;
       }
       case "deedDeals": {
         const list3 = (Array.isArray(m3.list) ? m3.list : []).slice(0, 20).map((x2) => cleanDeal(String(x2.id || ""), x2)).filter((c3) => !!c3 && c3.signer === from);
-        theirs7[from] = { at: now(), list: list3, no: m3.no === true, why: typeof m3.why === "string" ? str(m3.why, 120) : "" };
+        theirs6[from] = { at: now(), list: list3, no: m3.no === true, why: typeof m3.why === "string" ? str(m3.why, 120) : "" };
         changed();
         return true;
       }
@@ -7025,10 +5756,1909 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return d3 ? d3.name + " (" + summary(d3) + ")" : str(c3.puns[i4] && c3.puns[i4].name, 40) || String(c3.puns[i4] && c3.puns[i4].kind);
   };
   var _deeds = { mine, wrote, sealRead, sealWrite, kept, reset: () => {
-    theirs7 = {};
+    theirs6 = {};
     askedOut = {};
     for (const k3 of Object.keys(kept)) delete kept[k3];
   } };
+
+  // deed/src/dice.ts
+  var K2 = [
+    1116352408,
+    1899447441,
+    3049323471,
+    3921009573,
+    961987163,
+    1508970993,
+    2453635748,
+    2870763221,
+    3624381080,
+    310598401,
+    607225278,
+    1426881987,
+    1925078388,
+    2162078206,
+    2614888103,
+    3248222580,
+    3835390401,
+    4022224774,
+    264347078,
+    604807628,
+    770255983,
+    1249150122,
+    1555081692,
+    1996064986,
+    2554220882,
+    2821834349,
+    2952996808,
+    3210313671,
+    3336571891,
+    3584528711,
+    113926993,
+    338241895,
+    666307205,
+    773529912,
+    1294757372,
+    1396182291,
+    1695183700,
+    1986661051,
+    2177026350,
+    2456956037,
+    2730485921,
+    2820302411,
+    3259730800,
+    3345764771,
+    3516065817,
+    3600352804,
+    4094571909,
+    275423344,
+    430227734,
+    506948616,
+    659060556,
+    883997877,
+    958139571,
+    1322822218,
+    1537002063,
+    1747873779,
+    1955562222,
+    2024104815,
+    2227730452,
+    2361852424,
+    2428436474,
+    2756734187,
+    3204031479,
+    3329325298
+  ];
+  function sha256(text) {
+    const bytes = Array.from(new TextEncoder().encode(text)), len = bytes.length * 8;
+    bytes.push(128);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    for (let i4 = 7; i4 >= 0; i4--) bytes.push(i4 >= 4 ? 0 : len >>> i4 * 8 & 255);
+    const H2 = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225], w3 = new Array(64);
+    const r3 = (x2, n3) => x2 >>> n3 | x2 << 32 - n3;
+    for (let o3 = 0; o3 < bytes.length; o3 += 64) {
+      for (let i4 = 0; i4 < 16; i4++) w3[i4] = bytes[o3 + i4 * 4] << 24 | bytes[o3 + i4 * 4 + 1] << 16 | bytes[o3 + i4 * 4 + 2] << 8 | bytes[o3 + i4 * 4 + 3];
+      for (let i4 = 16; i4 < 64; i4++) {
+        const s0 = r3(w3[i4 - 15], 7) ^ r3(w3[i4 - 15], 18) ^ w3[i4 - 15] >>> 3, s1 = r3(w3[i4 - 2], 17) ^ r3(w3[i4 - 2], 19) ^ w3[i4 - 2] >>> 10;
+        w3[i4] = w3[i4 - 16] + s0 + w3[i4 - 7] + s1 | 0;
+      }
+      let [a3, b2, c3, d3, e3, f4, g2, h4] = H2;
+      for (let i4 = 0; i4 < 64; i4++) {
+        const t1 = h4 + (r3(e3, 6) ^ r3(e3, 11) ^ r3(e3, 25)) + (e3 & f4 ^ ~e3 & g2) + K2[i4] + w3[i4] | 0, t22 = (r3(a3, 2) ^ r3(a3, 13) ^ r3(a3, 22)) + (a3 & b2 ^ a3 & c3 ^ b2 & c3) | 0;
+        h4 = g2;
+        g2 = f4;
+        f4 = e3;
+        e3 = d3 + t1 | 0;
+        d3 = c3;
+        c3 = b2;
+        b2 = a3;
+        a3 = t1 + t22 | 0;
+      }
+      H2[0] = H2[0] + a3 | 0;
+      H2[1] = H2[1] + b2 | 0;
+      H2[2] = H2[2] + c3 | 0;
+      H2[3] = H2[3] + d3 | 0;
+      H2[4] = H2[4] + e3 | 0;
+      H2[5] = H2[5] + f4 | 0;
+      H2[6] = H2[6] + g2 | 0;
+      H2[7] = H2[7] + h4 | 0;
+    }
+    return H2.map((x2) => (x2 >>> 0).toString(16).padStart(8, "0")).join("");
+  }
+  function rnd(n3) {
+    try {
+      const c3 = W.crypto;
+      if (c3 && c3.getRandomValues) {
+        const a3 = new Uint32Array(1);
+        c3.getRandomValues(a3);
+        return a3[0] % n3;
+      }
+    } catch (e3) {
+    }
+    return Math.floor(Math.random() * n3);
+  }
+  var secret = () => Array.from({ length: 8 }, () => rnd(65536).toString(16).padStart(4, "0")).join("");
+  var room = (text) => {
+    if (W.ChatRoomData && typeof W.ServerSend === "function") sayAsDeed(() => W.ServerSend("ChatRoomChat", { Content: "Beep", Type: "Action", Dictionary: [{ Tag: "Beep", Text: text }] }));
+  };
+  function readDice(spec) {
+    const m3 = /^\s*(\d{0,2})\s*d\s*(\d{1,4})\s*(?:([+-])\s*(\d{1,4}))?\s*$/i.exec(spec || "");
+    if (!m3) return null;
+    const n3 = m3[1] ? Number(m3[1]) : 1, s3 = Number(m3[2]), plus = m3[3] ? (m3[3] === "-" ? -1 : 1) * Number(m3[4]) : 0;
+    return n3 >= 1 && n3 <= 20 && s3 >= 2 && s3 <= 1e3 ? { n: n3, s: s3, plus } : null;
+  }
+  function rollDice(spec, out = true) {
+    const d3 = readDice(spec);
+    if (!d3) return null;
+    const dice = Array.from({ length: d3.n }, () => 1 + rnd(d3.s)), total = dice.reduce((a3, b2) => a3 + b2, 0) + d3.plus;
+    const name = d3.n + "d" + d3.s + (d3.plus ? (d3.plus > 0 ? "+" : "") + d3.plus : "");
+    if (out) room("\u{1F3B2} " + myName() + " rolls " + name + ": " + (dice.length > 1 || d3.plus ? dice.join(" + ") + (d3.plus ? (d3.plus > 0 ? " + " : " \u2212 ") + Math.abs(d3.plus) : "") + " = " : "") + total);
+    return { spec: name, dice, plus: d3.plus, total };
+  }
+  var STOCK = [
+    ["ItemArms", "LeatherCuffs", "leather cuffs"],
+    ["ItemMouth", "BallGag", "a ball gag"],
+    ["ItemHead", "LeatherBlindfold", "a blindfold"],
+    ["ItemFeet", "LeatherAnkleCuffs", "ankle cuffs"],
+    ["ItemLegs", "LeatherLegCuffs", "leg cuffs"],
+    ["ItemHands", "LeatherMittens", "mittens"],
+    ["ItemNeck", "LeatherCollar", "a collar"],
+    ["ItemBoots", "BalletHeels", "ballet heels"],
+    ["ItemTorso", "LeatherHarness", "a harness"]
+  ];
+  var MAX_ROUNDS = 10;
+  var START = 100;
+  var clamp = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
+  var MAKE_KINDS = ["item", "rule", "lines", "dose", "outfit", "curse", "shift"];
+  var MAKE_KEYS = ["kind", "name", "mins", "tell", "group", "from", "asset", "craft", "ci", "cn", "code", "lock", "off", "rule", "rset", "text", "count", "quiet", "doses", "how", "every", "kinds", "empty", "strict", "shift"];
+  var MAKE_MAX = 4e4;
+  function cleanMake2(x2) {
+    const o3 = x2 && typeof x2 === "object" ? x2 : null;
+    if (!o3 || !MAKE_KINDS.includes(String(o3.kind))) return null;
+    const out = {};
+    for (const k3 of MAKE_KEYS) if (o3[k3] !== void 0 && o3[k3] !== null) out[k3] = o3[k3];
+    if (typeof out.name === "string") out.name = oneLine(out.name, 40);
+    try {
+      const s3 = JSON.stringify(out);
+      return s3.length > MAKE_MAX ? null : JSON.parse(s3);
+    } catch (e3) {
+      return null;
+    }
+  }
+  function cleanStake(x2, house = false) {
+    const o3 = x2 && typeof x2 === "object" ? x2 : {};
+    const k3 = ["slots", "lines", "rule", "pun", "deed", "make"].includes(o3.k) ? o3.k : "slots";
+    if (k3 === "lines") return { k: k3, text: oneLine(o3.text, 120) || "I lost at dice", n: clamp(o3.n, 1, 30, 5) };
+    if (k3 === "rule" && typeof o3.rule === "string" && defOf(o3.rule)) return { k: k3, rule: o3.rule, mins: clamp(o3.mins, 5, 240, 30) };
+    if (k3 === "pun" && typeof o3.pid === "string" && /^[a-z0-9]{4,16}$/.test(o3.pid)) return { k: k3, pid: o3.pid, label: oneLine(o3.label, 60) };
+    if (k3 === "deed" && !house && typeof o3.did === "string" && /^d[a-z0-9]{8}$/.test(o3.did)) return { k: k3, did: o3.did, label: oneLine(o3.label, 80) };
+    if (k3 === "make") {
+      const m3 = cleanMake2(o3.m);
+      if (m3) return { k: k3, m: m3, label: oneLine(o3.label || m3.name, 60) };
+    }
+    return { k: "slots", n: clamp(o3.n, 1, 5, 1), mins: clamp(o3.mins, 5, 240, 15) };
+  }
+  var ladder = (rounds, list3, climb, house = false) => Array.from({ length: rounds }, (_2, i4) => Array.isArray(list3) && list3[i4] ? cleanStake(list3[i4], house) : { k: "slots", n: climb ? Math.min(5, i4 + 1) : 1, mins: 15 });
+  function makeWords2(m3) {
+    if (!m3) return "somethin' made for it";
+    const k3 = String(m3.kind), nm = typeof m3.name === "string" && m3.name && m3.name !== KIND_NAMES[k3] ? "\u201C" + m3.name + "\u201D: " : "", mm = Number(m3.mins) || 0;
+    const len = k3 === "lines" || k3 === "dose" || k3 === "shift" ? "" : ", " + mins2(mm);
+    const slot = typeof m3.group === "string" ? " (" + m3.group.replace(/^Item/, "").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase() + ")" : "";
+    const craft = m3.craft && typeof m3.craft === "object" ? String(m3.craft.Name || "") : "";
+    const piece = m3.from === "craft" ? craft || "a craft" : m3.from === "theirs" ? String(m3.cn || "") || "one of their own crafts" : m3.from === "worn" ? "what's on there now" : m3.from === "code" ? "a piece from an outfit code" : String(m3.asset || "a piece");
+    let what2 = KIND_NAMES[k3] || "a punishment";
+    if (k3 === "item") what2 = piece + slot + (m3.lock ? ", locked" : "");
+    if (k3 === "outfit") what2 = "an outfit put on" + (m3.lock ? ", locked" : "");
+    if (k3 === "curse") what2 = "a curse laid on" + (m3.from === "code" ? " an outfit" : m3.from === "now" || !m3.from ? " what's worn" : " " + piece + slot);
+    if (k3 === "rule") what2 = "\u201C" + (defOf(String(m3.rule || "")) || { name: "a rule" }).name + "\u201D forced on" + (m3.rset ? ", set its own way" : "");
+    if (k3 === "lines") what2 = "write \u201C" + oneLine(m3.text, 80) + "\u201D \xD7" + clamp(m3.count, 1, 100, 10);
+    if (k3 === "shift") {
+      const s3 = m3.shift || {};
+      what2 = "a " + mins2(clamp(s3.mins, 15, 720, 60)) + " shift owed" + (s3.kind === "drone" ? " as a drone" : s3.kind === "hand" ? " as a farmhand" : "");
+    }
+    if (k3 === "dose") {
+      const d3 = Array.isArray(m3.doses) ? m3.doses.map((x2) => String(x2 && (x2.name || x2.id) || "")).filter(Boolean) : [];
+      what2 = "a dose: " + (d3.join(", ") || "the Dispensary's");
+    }
+    return nm + what2 + len;
+  }
+  function stakeWords(s3) {
+    switch (s3.k) {
+      case "slots":
+        return (s3.n === 1 ? "a restraint" : s3.n + " restraints") + " for " + s3.mins + " min";
+      case "lines":
+        return "write \u201C" + s3.text + "\u201D \xD7" + s3.n;
+      case "rule":
+        return "\u201C" + (defOf(s3.rule) || { name: s3.rule }).name + "\u201D for " + s3.mins + " min";
+      case "pun":
+        return "\u201C" + (s3.label || "a punishment") + "\u201D";
+      case "deed":
+        return "sign the Deed \u201C" + (s3.label || "a Deed") + "\u201D";
+      case "make":
+        return "\u{1F528} " + makeWords2(s3.m);
+    }
+  }
+  var DEFAULT = { k: "slots", n: 1, mins: 15 };
+  var pick = (a3) => a3[rnd(a3.length)];
+  var fill = (s3, v3) => s3.replace(/\{(\w+)\}/g, (_2, k3) => String(v3[k3] !== void 0 ? v3[k3] : ""));
+  var roundsWord = (n3) => n3 === 1 ? "one round" : n3 + " rounds";
+  var OPEN = [
+    "\u{1F3B2}\u2694\uFE0F SUPER DICE! {a} squares up to {b}: {rounds}, 1d100 to open. Whoever rolls a 1 goes down and pays. {f} rolls first.",
+    "\u{1F3B2}\u2694\uFE0F The ring's open! {a} and {b} face off over the dice, {rounds}. {f} shakes the die first, and the loser pays up.",
+    "\u{1F3B2}\u2694\uFE0F {a} versus {b}, {rounds} of super dice. Somebody's endin' this on their knees. {f} rolls first.",
+    "\u{1F3B2}\u2694\uFE0F Stakes are set and nobody's backin' down: {a} against {b}, {rounds}. {f} rolls first."
+  ];
+  var LOW = [
+    "{n} rolls 1d{s}: {v}! That's a mean little die for {o}: one bad roll from goin' down.",
+    "{n} rolls 1d{s}: {v}, and grins. {o} has to roll a d{v} now, and it shows.",
+    "{n} rolls 1d{s}: {v}! {o}'s knees go weak at the sight of that d{v}.",
+    "{n} rolls 1d{s}: {v}, and blows {o} a kiss. Good luck with that d{v}, pet."
+  ];
+  var SMALL = [
+    "{n} rolls 1d{s}: {v}. The screws turn: {o} rolls a d{v} next.",
+    "{n} rolls 1d{s}: {v}, and licks their lips. {o}'s up: d{v}.",
+    "{n} rolls 1d{s}: {v}. {o} swallows hard: d{v} next.",
+    "{n} rolls 1d{s}: {v}, and leans in close. Your d{v}, {o}."
+  ];
+  var MID = [
+    "{n} rolls 1d{s}: {v}. {o}'s up: d{v}.",
+    "{n} rolls 1d{s}: {v}. The die goes to {o}: d{v}.",
+    "{n} rolls 1d{s}: {v}. Over to {o}, d{v}, and no pressure.",
+    "{n} rolls 1d{s}: {v}. {o} gets a d{v}, and a long look."
+  ];
+  var BIG = [
+    "{n} rolls 1d{s}: {v}. Barely a scratch: {o} gets a roomy d{v}.",
+    "{n} rolls 1d{s}: {v}, and pouts. {o} gets off easy with a d{v}.",
+    "{n} rolls 1d{s}: {v}. Plenty of slack for {o}: d{v} next."
+  ];
+  var DOWN = [
+    "\u{1F4A5} {n} rolls 1d{s}: ONE! Down they go. {w} takes round {r}, and {n} pays: {f}.",
+    "\u{1F4A5} A one! {n} crumples, and {w} takes round {r}. {n}'s forfeit: {f}.",
+    "\u{1F4A5} {n} rolls 1d{s}: 1. Caught! {w} takes round {r}, and {n} pays up: {f}.",
+    "\u{1F4A5} {n} rolls a 1 off a d{s} and goes weak at the knees. Round {r} to {w}. Forfeit: {f}."
+  ];
+  var WIN = [
+    "\u{1F3C6} Match! {w} beats {l}, {x} to {y}. {l} pays up, every forfeit.",
+    "\u{1F3C6} {w} takes the match, {x} to {y}. {l} can thank the dice later.",
+    "\u{1F3C6} It's over: {w} wins, {x} rounds to {y}. {l}'s got some payin' to do."
+  ];
+  var DRAW = ["\u{1F3B2} A draw, {x} all. Everybody pays somethin'."];
+  var LATE = "\u23F3 {n} took their sweet time, so the dice rolled themselves. ";
+  var START_SUB = ["Dice in hand. Nobody wants to be the one on their knees.", "Whoever rolls a 1 pays.", "Stakes are set. Ready those knees.", "One die, two nerves, and somebody's payin'."];
+  var HOUSE_OPEN = [
+    "\u{1F3B2}\u2694\uFE0F {n} sits down to super dice against the house for their punishment, \u201C{p}\u201D: {rounds}. Every round they lose costs them. {n} rolls first.",
+    "\u{1F3B2}\u2694\uFE0F The house deals {n} in: {rounds} of super dice for \u201C{p}\u201D. A 1 and they pay; beat the house and they slip free. {n} rolls first."
+  ];
+  var HOUSE_ROLL = [
+    "The house rolls 1d{s}: {v}. {o} gets a d{v}.",
+    "The house rolls 1d{s}: {v}, cold as you like. {o}'s up: d{v}.",
+    "The house rolls 1d{s}: {v}. A d{v} for {o}, and the house waits."
+  ];
+  var HOUSE_LOW = [
+    "The house rolls 1d{s}: {v}. A nasty little d{v} for {o}.",
+    "The house rolls 1d{s}: {v}, and {o} goes pale: d{v}."
+  ];
+  var HOUSE_ME = [
+    "{n} rolls 1d{s} against the house: {v}. The house rolls a d{v} next.",
+    "{n} rolls 1d{s}: {v}. Over to the house: d{v}."
+  ];
+  var HOUSE_DOWN_ME = [
+    "\u{1F4A5} {n} rolls a 1 against the house! Round {r} lost, and they pay: {f}.",
+    "\u{1F4A5} A one! The house takes round {r} off {n}. Forfeit: {f}."
+  ];
+  var HOUSE_DOWN_IT = [
+    "\u{1F4A5} The house rolls a 1! {n} slips free of round {r}.",
+    "\u{1F4A5} The house goes bust on a d{s}: round {r} to {n}, no forfeit."
+  ];
+  function rollLine(n3, o3, s3, v3) {
+    return fill(pick(v3 <= 3 ? LOW : v3 <= Math.max(10, s3 / 4) ? SMALL : v3 > s3 * 0.75 ? BIG : MID), { n: n3, o: o3, s: s3, v: v3 });
+  }
+  var games = {};
+  var allGames = () => Object.values(games).sort((a3, b2) => b2.at - a3.at);
+  var gameWith = (mn) => allGames().find((g2) => g2.them === mn && g2.st !== "done" && g2.st !== "off");
+  var other = (s3) => s3 === "a" ? "b" : "a";
+  var starter = (r3) => r3 % 2 === 1 ? "a" : "b";
+  var rollAt = (seed, r3, i4, sides) => 1 + parseInt(sha256(seed + ":" + r3 + ":" + i4).slice(0, 8), 16) % sides;
+  var turnOf = (g2) => g2.i % 2 === 0 ? starter(g2.r) : other(starter(g2.r));
+  var newG = () => "g" + secret().slice(0, 10);
+  var autoDefault = () => memo("dice.auto") === true;
+  var watchDuels = () => memo("dice.watch") !== false;
+  function setWatch(on2) {
+    remember("dice.watch", on2);
+    if (!on2) {
+      const c3 = duelNow();
+      if (c3 && !games[c3.g] && !houses[c3.g]) duelHide();
+    }
+    changed();
+  }
+  var AUTO_AFTER = 10 * 6e4;
+  function _autoAfter(ms) {
+    AUTO_AFTER = ms;
+  }
+  function challenge(mn, rounds, take, climb, auto = autoDefault()) {
+    if (!isMember(mn) || mn === me()) return "Somebody else.";
+    if (!here(mn) || !runsDeed(mn)) return "They need to be here, with the Deed.";
+    if (rankOf(mn) === "blocked") return "Not somebody on your blacklist.";
+    if (gameWith(mn)) return "You've a game with them already.";
+    const n3 = clamp(rounds, 1, MAX_ROUNDS, 1), sec = secret(), stakes = ladder(n3, take, climb);
+    if (JSON.stringify(stakes).length > MAKE_MAX) return "That's too much to send: fewer outfit codes in the stakes.";
+    const g2 = {
+      g: newG(),
+      side: "a",
+      them: mn,
+      rounds: n3,
+      pay: [],
+      take: stakes,
+      st: "asked",
+      sec,
+      com: sha256(sec),
+      tcom: "",
+      tsec: "",
+      seed: "",
+      r: 1,
+      i: 0,
+      sides: START,
+      won: 0,
+      lost: 0,
+      rolls: [],
+      at: now(),
+      why: "",
+      wait: 0,
+      auto: !!auto
+    };
+    if (!sendTo(mn, "deedDiceAsk", { g: g2.g, rounds: n3, stakes: g2.take, com: g2.com })) return "It didn't send.";
+    games[g2.g] = g2;
+    remember("dice.auto", !!auto);
+    changed();
+    return "";
+  }
+  function accept(id, take, climb, auto = autoDefault()) {
+    const g2 = games[id];
+    if (!g2 || g2.side !== "b" || g2.st !== "offered") return "There's no such game waitin'.";
+    const stakes = ladder(g2.rounds, take, climb);
+    if (JSON.stringify(stakes).length > MAKE_MAX) return "That's too much to send: fewer outfit codes in the stakes.";
+    g2.take = stakes;
+    g2.sec = secret();
+    g2.com = sha256(g2.sec);
+    g2.st = "ready";
+    g2.at = now();
+    g2.wait = Date.now();
+    g2.auto = !!auto;
+    sendTo(g2.them, "deedDiceYes", { g: g2.g, stakes: g2.take, com: g2.com });
+    remember("dice.auto", !!auto);
+    changed();
+    return "";
+  }
+  function go2(id) {
+    const g2 = games[id];
+    if (!g2 || g2.side !== "a" || g2.st !== "ready") return "There's nothin' to roll yet.";
+    g2.st = "go";
+    g2.wait = Date.now();
+    sendTo(g2.them, "deedDiceGo", { g: g2.g, sec: g2.sec });
+    add(g2.them, "dice", "cast the dice with " + nameOf(g2.them) + ": " + g2.rounds + " round" + (g2.rounds === 1 ? "" : "s") + " of super dice", true);
+    changed();
+    return "";
+  }
+  function backOut(id, why = "backed out") {
+    const g2 = games[id];
+    if (!g2 || g2.st === "done" || g2.st === "off") return false;
+    const cast = g2.st === "go" || g2.st === "playing";
+    g2.st = "off";
+    g2.why = why;
+    clearTimeout(timers[g2.g]);
+    sendTo(g2.them, "deedDiceNo", { g: g2.g, why });
+    if (cast) add(g2.them, "dice", "walked away from the dice with " + nameOf(g2.them) + " (" + why + ")", true);
+    duelHide(g2.g);
+    changed();
+    return true;
+  }
+  function setAuto(on2, id) {
+    remember("dice.auto", on2);
+    for (const g2 of allGames()) if ((!id || g2.g === id) && g2.st !== "done" && g2.st !== "off") {
+      g2.auto = on2;
+      if (g2.st === "playing") next(g2);
+    }
+    for (const x2 of allHouses()) if ((!id || x2.id === id) && x2.st === "playing") {
+      x2.auto = on2;
+      hNext(x2);
+    }
+    changed();
+  }
+  function sidesOf(g2) {
+    const inRound = g2.rolls.filter((x2) => x2.r === g2.r);
+    const dieOf = (s3) => {
+      for (let k3 = inRound.length - 1; k3 >= 0; k3--) if (inRound[k3].by !== s3) return inRound[k3].v;
+      return START;
+    };
+    const mk = (s3) => ({ mn: s3 === g2.side ? me() : g2.them, name: s3 === g2.side ? myName() : nameOf(g2.them), nerve: dieOf(s3), won: s3 === g2.side ? g2.won : g2.lost });
+    return { a: mk("a"), b: mk("b") };
+  }
+  function emit(g2, kind, by, sides, n3, banner, sub, out, nx, nxs) {
+    const s3 = sidesOf(g2);
+    if (kind === "down") {
+      if (by === s3.a.mn) s3.a.nerve = 0;
+      else s3.b.nerve = 0;
+    }
+    const ev = {
+      g: g2.g,
+      kind,
+      a: s3.a,
+      b: s3.b,
+      r: g2.r,
+      rounds: g2.rounds,
+      by,
+      sides,
+      n: n3,
+      next: nx !== void 0 ? nx : g2.st === "playing" ? turnOf(g2) === g2.side ? me() : g2.them : 0,
+      nextSides: nxs !== void 0 ? nxs : g2.sides,
+      banner: oneLine(banner, 120),
+      sub: oneLine(sub, 160)
+    };
+    try {
+      duelShow(ev, true);
+    } catch (e3) {
+    }
+    if (out) sendRoom("deedDiceShow", { ev });
+  }
+  function reshow(id) {
+    duelOpen(id);
+    const g2 = games[id];
+    if (g2 && (g2.st === "playing" || g2.st === "done")) emit(g2, g2.st === "done" ? "over" : "start", 0, 0, 0, g2.st === "done" ? "Over" : "Round " + g2.r, "You " + g2.won + ", them " + g2.lost + ".", false);
+    const x2 = houses[id];
+    if (x2 && (x2.st === "playing" || x2.st === "done")) hEmit(x2, x2.st === "done" ? "over" : "start", 0, 0, 0, x2.st === "done" ? "Over" : "Round " + x2.r, "You " + x2.won + ", the house " + x2.lost + ".", false);
+  }
+  function begin(g2) {
+    g2.seed = sha256(g2.side === "a" ? g2.sec + g2.tsec : g2.tsec + g2.sec);
+    g2.st = "playing";
+    g2.r = 1;
+    g2.i = 0;
+    g2.sides = START;
+    g2.wait = Date.now();
+    const first = starter(1) === g2.side ? myName() : nameOf(g2.them), a3 = g2.side === "a" ? myName() : nameOf(g2.them), b2 = g2.side === "a" ? nameOf(g2.them) : myName();
+    if (g2.side === "a") room(fill(pick(OPEN), { a: a3, b: b2, rounds: roundsWord(g2.rounds), f: first }));
+    emit(g2, "start", 0, 0, 0, "ROUND 1", pick(START_SUB) + " " + first + " rolls first.", g2.side === "a");
+    next(g2);
+  }
+  var timers = {};
+  function next(g2) {
+    if (g2.st !== "playing") return;
+    if (turnOf(g2) !== g2.side) {
+      g2.wait = Date.now();
+      return;
+    }
+    clearTimeout(timers[g2.g]);
+    const gap = g2.i === 0 && g2.r > 1 ? ROLL_GAP * 2 : ROLL_GAP;
+    timers[g2.g] = setTimeout(() => rollMine(g2, !g2.auto), g2.auto ? gap : AUTO_AFTER);
+    if (!g2.auto && !g2.told) {
+      g2.told = true;
+      note("\u{1F3B2} Your roll. Roll when you're ready, and tease them all you like meanwhile: the Roll button on the duel, /deed roll, or the \u{1F3B2} Dice page. Left 10 minutes, the dice roll themselves.");
+    }
+  }
+  var ROLL_GAP = 2200;
+  function _gap(ms) {
+    ROLL_GAP = ms;
+  }
+  function rollMine(g2, late = false) {
+    if (g2.st !== "playing" || turnOf(g2) !== g2.side) return false;
+    clearTimeout(timers[g2.g]);
+    const v3 = rollAt(g2.seed, g2.r, g2.i, g2.sides);
+    sendTo(g2.them, "deedDiceRoll", { g: g2.g, r: g2.r, i: g2.i, n: v3 });
+    rolled(g2, g2.side, v3, late);
+    return true;
+  }
+  function rolled(g2, by, v3, late = false) {
+    const sides = g2.sides, mine3 = by === g2.side;
+    g2.rolls.push({ r: g2.r, i: g2.i, by, sides, v: v3 });
+    if (g2.rolls.length > 400) g2.rolls.splice(0, g2.rolls.length - 400);
+    const rn = mine3 ? myName() : nameOf(g2.them), on2 = mine3 ? nameOf(g2.them) : myName(), rmn = mine3 ? me() : g2.them;
+    if (v3 !== 1) {
+      g2.sides = v3;
+      g2.i++;
+      if (mine3) room((late ? fill(LATE, { n: rn }) : "") + rollLine(rn, on2, sides, v3));
+      emit(g2, "roll", rmn, sides, v3, rn + " rolls " + v3 + "!", on2 + "'s turn: 1d" + v3, mine3);
+      changed();
+      next(g2);
+      return;
+    }
+    const r3 = g2.r, stake = (mine3 ? g2.pay[r3 - 1] : g2.take[r3 - 1]) || DEFAULT, more = r3 < g2.rounds;
+    if (mine3) g2.lost++;
+    else g2.won++;
+    const f22 = more ? starter(r3 + 1) === g2.side ? myName() : nameOf(g2.them) : "", f2mn = more ? starter(r3 + 1) === g2.side ? me() : g2.them : 0;
+    if (mine3) room((late ? fill(LATE, { n: rn }) : "") + fill(pick(DOWN), { n: rn, w: on2, s: sides, r: r3, f: stakeWords(stake) }) + (more ? " Round " + (r3 + 1) + ": " + f22 + " rolls first." : ""));
+    emit(g2, "down", rmn, sides, 1, "\u{1F4A5} " + rn + " goes down!", "Forfeit: " + stakeWords(stake) + (more ? " \xB7 round " + (r3 + 1) + ", " + f22 + " rolls first" : ""), mine3, f2mn, more ? START : 0);
+    if (mine3) pay(g2, r3);
+    else collect(g2, r3);
+    if (!more) {
+      finish2(g2);
+      return;
+    }
+    g2.r++;
+    g2.i = 0;
+    g2.sides = START;
+    changed();
+    next(g2);
+  }
+  function finish2(g2) {
+    g2.st = "done";
+    g2.at = now();
+    clearTimeout(timers[g2.g]);
+    const iWon = g2.won > g2.lost, draw3 = g2.won === g2.lost, w3 = iWon ? myName() : nameOf(g2.them), l3 = iWon ? nameOf(g2.them) : myName(), x2 = Math.max(g2.won, g2.lost), y3 = Math.min(g2.won, g2.lost);
+    add(g2.them, "dice", "super dice with " + nameOf(g2.them) + ": you won " + g2.won + ", lost " + g2.lost, true);
+    note("\u{1F3B2} Super dice over: you won " + g2.won + " round" + (g2.won === 1 ? "" : "s") + " and lost " + g2.lost + ".");
+    if (g2.side === "a") room(fill(pick(draw3 ? DRAW : WIN), { w: w3, l: l3, x: x2, y: y3 }));
+    setTimeout(() => emit(g2, "over", 0, 0, 0, draw3 ? "A DRAW!" : "\u{1F3C6} " + w3 + " WINS!", x2 + " rounds to " + y3 + (draw3 ? "" : ": " + l3 + " pays up"), g2.side === "a", 0, 0), 3500);
+    changed();
+  }
+  function pay(g2, r3) {
+    const s3 = g2.pay[r3 - 1] || DEFAULT, by = g2.them, why = "lost round " + r3 + " of super dice to " + nameOf(by);
+    const got = applyStake(s3, by, why);
+    note("\u{1F3B2} You lost round " + r3 + ": " + (got || "you pay " + stakeWords(s3)) + ".");
+    add(by, "dice", "lost round " + r3 + " of super dice to " + nameOf(by) + ": " + stakeWords(s3), true);
+  }
+  function collect(g2, r3) {
+    const s3 = g2.take[r3 - 1];
+    note("\u{1F3B2} You won round " + r3 + ": " + nameOf(g2.them) + " pays " + (s3 ? stakeWords(s3) : "a restraint") + ".");
+    if (s3 && s3.k === "deed" && s3.did) {
+      const w3 = offer(s3.did, g2.them);
+      if (w3) note("\u{1F3B2} Your Deed didn't go to them: " + w3);
+    }
+  }
+  var PUN_WORDS = {
+    never: "that's one of your limits",
+    limited: "a rule you've limited, and they haven't the say-so for those",
+    nodisp: "the Dispensary isn't here",
+    nodose: "the Dispensary has no dose like that",
+    who: "they're not on your Dispensary's list of who can dose you",
+    instant: "that dose can't drip",
+    nocraft: "that craft didn't come through",
+    nocode: "that outfit code didn't read",
+    unknown: "this game hasn't that piece",
+    empty: "there was nothin' there",
+    full: "you've too many punishments already",
+    heavy: "too many big outfits already"
+  };
+  function applyStake(s3, by, why) {
+    const made = (m3) => {
+      const r3 = putPun(by, m3, "");
+      if (r3.why || !r3.id) return "it couldn't be put on (" + (PUN_WORDS[r3.why || ""] || r3.why || "?") + ")";
+      remember("dice.made", [String(memo("dice.made") || ""), r3.id].filter((x2) => x2).join(",").slice(-2e3));
+      return startPun(r3.id, why, "stack", by) || "";
+    };
+    switch (s3.k) {
+      case "slots": {
+        const P4 = W.Player, out = [];
+        const free = STOCK.filter(([gname]) => {
+          try {
+            return !(typeof W.InventoryGet === "function" && P4 && W.InventoryGet(P4, gname));
+          } catch (e3) {
+            return true;
+          }
+        });
+        for (const [group, asset, word] of free.slice(0, s3.n || 1)) {
+          const w3 = made({ kind: "item", name: "\u{1F3B2} " + word, group, from: "named", asset, mins: s3.mins, off: true, lock: "ExclusivePadlock" });
+          if (!/couldn't/.test(w3)) out.push(word);
+        }
+        return out.length ? out.join(", ") + " for " + s3.mins + " min" : "no free slots for restraints";
+      }
+      case "lines":
+        made({ kind: "lines", name: "\u{1F3B2} lines", text: s3.text, count: s3.n, mins: 0, quiet: true });
+        return "write \u201C" + s3.text + "\u201D \xD7" + s3.n;
+      case "rule": {
+        if (limitOf(s3.rule) === "never") return "that rule's one you never allow";
+        made({ kind: "rule", name: "\u{1F3B2} " + (defOf(s3.rule) || { name: s3.rule }).name, rule: s3.rule, mins: s3.mins });
+        return stakeWords(s3);
+      }
+      case "pun":
+        return punOf(s3.pid) ? startPun(s3.pid, why, "stack", by) || stakeWords(s3) : "that punishment's gone";
+      case "deed":
+        expectDeed(s3.did, by);
+        return "you sign their Deed \u201C" + (s3.label || "") + "\u201D when it comes";
+      case "make": {
+        const m3 = cleanMake2(s3.m);
+        if (!m3) return "it didn't come through";
+        const name = typeof m3.name === "string" && m3.name ? m3.name : KIND_NAMES[m3.kind] || "a forfeit";
+        const w3 = made({ ...m3, name: "\u{1F3B2} " + oneLine(name, 36) });
+        return /couldn't/.test(w3) ? w3 : makeWords2(m3);
+      }
+    }
+  }
+  var expected = {};
+  function expectDeed(did, from) {
+    expected[did] = from;
+  }
+  function diceSigns(id, from) {
+    if (expected[id] !== from) return false;
+    delete expected[id];
+    const w3 = sign(id);
+    if (w3) note("\u{1F3B2} The Deed you lost at dice couldn't be signed: " + w3);
+    return !w3;
+  }
+  var houses = {};
+  var allHouses = () => Object.values(houses).sort((a3, b2) => b2.at - a3.at);
+  var hTimers = {};
+  var HOUSE = "The House";
+  var houseMine = (x2) => x2.i % 2 === 0 === (x2.r % 2 === 1);
+  function houseStart(pid, by, name, rounds, stakes, from) {
+    const n3 = clamp(rounds, 1, MAX_ROUNDS, 1), id = "h" + pid;
+    if (houses[id] && houses[id].st === "playing") return;
+    const x2 = {
+      id,
+      pid,
+      by,
+      name: oneLine(name, 40) || "super dice",
+      rounds: n3,
+      stakes: ladder(n3, stakes, true, true),
+      r: clamp(from && from.r, 1, n3, 1),
+      i: 0,
+      sides: START,
+      won: clamp(from && from.won, 0, n3, 0),
+      lost: clamp(from && from.lost, 0, n3, 0),
+      rolls: [],
+      auto: autoDefault(),
+      st: "playing",
+      at: now()
+    };
+    houses[id] = x2;
+    if (from) note("\u{1F3B2} Your dice against the house for \u201C" + x2.name + "\u201D carry on: round " + x2.r + " of " + n3 + ".");
+    else room(fill(pick(HOUSE_OPEN), { n: myName(), p: x2.name, rounds: roundsWord(n3) }));
+    hEmit(x2, "start", 0, 0, 0, "ROUND " + x2.r, "Against the house, for \u201C" + x2.name + "\u201D. " + (houseMine(x2) ? "You roll first." : "The house rolls first."), !from);
+    hNext(x2);
+    changed();
+  }
+  function houseStop(pid) {
+    const x2 = houses["h" + pid];
+    if (!x2 || x2.st !== "playing") return;
+    x2.st = "off";
+    clearTimeout(hTimers[x2.id]);
+    duelHide(x2.id);
+    changed();
+  }
+  function hSides(x2) {
+    const inRound = x2.rolls.filter((q2) => q2.r === x2.r);
+    const dieOf = (meSide) => {
+      for (let k3 = inRound.length - 1; k3 >= 0; k3--) if (inRound[k3].me !== meSide) return inRound[k3].v;
+      return START;
+    };
+    return { a: { mn: me(), name: myName(), nerve: dieOf(true), won: x2.won }, b: { mn: 0, name: HOUSE, nerve: dieOf(false), won: x2.lost } };
+  }
+  function hEmit(x2, kind, by, sides, n3, banner, sub, out, nx, nxs) {
+    const s3 = hSides(x2);
+    if (kind === "down") {
+      if (by === me()) s3.a.nerve = 0;
+      else s3.b.nerve = 0;
+    }
+    const ev = {
+      g: x2.id,
+      kind,
+      a: s3.a,
+      b: s3.b,
+      r: x2.r,
+      rounds: x2.rounds,
+      by,
+      sides,
+      n: n3,
+      next: nx !== void 0 ? nx : x2.st === "playing" ? houseMine(x2) ? me() : 0 : -1,
+      nextSides: nxs !== void 0 ? nxs : x2.sides,
+      banner: oneLine(banner, 120),
+      sub: oneLine(sub, 160)
+    };
+    try {
+      duelShow(ev, true);
+    } catch (e3) {
+    }
+    if (out) sendRoom("deedDiceShow", { ev });
+  }
+  function hNext(x2) {
+    if (x2.st !== "playing") return;
+    clearTimeout(hTimers[x2.id]);
+    const gap = x2.i === 0 && x2.r > 1 ? ROLL_GAP * 2 : ROLL_GAP;
+    if (!houseMine(x2)) {
+      hTimers[x2.id] = setTimeout(() => hRoll(x2, false, false), gap);
+      return;
+    }
+    hTimers[x2.id] = setTimeout(() => hRoll(x2, true, !x2.auto), x2.auto ? gap : AUTO_AFTER);
+    if (!x2.auto && !x2.told) {
+      x2.told = true;
+      note("\u{1F3B2} Your roll against the house. Roll when you're ready: the Roll button on the duel, /deed roll, or the \u{1F3B2} Dice page. Left 10 minutes, the dice roll themselves.");
+    }
+  }
+  function hRoll(x2, mineRoll, late) {
+    if (x2.st !== "playing" || houseMine(x2) !== mineRoll) return false;
+    clearTimeout(hTimers[x2.id]);
+    const sides = x2.sides, v3 = 1 + rnd(sides), n3 = myName();
+    x2.rolls.push({ r: x2.r, i: x2.i, me: mineRoll, sides, v: v3 });
+    if (x2.rolls.length > 200) x2.rolls.splice(0, x2.rolls.length - 200);
+    if (v3 !== 1) {
+      x2.sides = v3;
+      x2.i++;
+      room((late ? fill(LATE, { n: n3 }) : "") + (mineRoll ? fill(pick(HOUSE_ME), { n: n3, s: sides, v: v3 }) : fill(pick(v3 <= 3 ? HOUSE_LOW : HOUSE_ROLL), { o: n3, s: sides, v: v3 })));
+      hEmit(x2, "roll", mineRoll ? me() : 0, sides, v3, (mineRoll ? n3 : HOUSE) + " rolls " + v3 + "!", (mineRoll ? HOUSE + "'s" : "Your") + " turn: 1d" + v3, true);
+      changed();
+      hNext(x2);
+      return true;
+    }
+    const r3 = x2.r, stake = x2.stakes[r3 - 1] || DEFAULT, more = r3 < x2.rounds;
+    const firstNext = more ? (r3 + 1) % 2 === 1 ? me() : 0 : -1;
+    if (mineRoll) {
+      x2.lost++;
+      room((late ? fill(LATE, { n: n3 }) : "") + fill(pick(HOUSE_DOWN_ME), { n: n3, r: r3, f: stakeWords(stake) }));
+      hEmit(x2, "down", me(), sides, 1, "\u{1F4A5} " + n3 + " goes down!", "Forfeit: " + stakeWords(stake) + (more ? " \xB7 round " + (r3 + 1) + " next" : ""), true, firstNext, more ? START : 0);
+      const why = "lost round " + r3 + " of super dice against the house (\u201C" + x2.name + "\u201D)", got = applyStake(stake, x2.by, why);
+      note("\u{1F3B2} You lost round " + r3 + " to the house: " + (got || "you pay " + stakeWords(stake)) + ".");
+      add(x2.by || me(), "dice", why + ": " + stakeWords(stake), true);
+    } else {
+      x2.won++;
+      room(fill(pick(HOUSE_DOWN_IT), { n: n3, r: r3, s: sides }));
+      hEmit(x2, "down", 0, sides, 1, "\u{1F4A5} The house goes down!", n3 + " slips free of round " + r3 + (more ? " \xB7 round " + (r3 + 1) + " next" : ""), true, firstNext, more ? START : 0);
+      note("\u{1F3B2} The house rolled a 1: you slip free of round " + r3 + ".");
+    }
+    diceProgress(x2.pid, { r: Math.min(x2.rounds, r3 + 1), won: x2.won, lost: x2.lost });
+    if (!more) {
+      x2.st = "done";
+      x2.at = now();
+      room("\u{1F3B2} " + n3 + " is done with the house: " + x2.won + " round" + (x2.won === 1 ? "" : "s") + " slipped, " + x2.lost + " paid for.");
+      setTimeout(() => hEmit(x2, "over", 0, 0, 0, x2.lost ? "\u{1F3C6} THE HOUSE WINS " + x2.lost + "!" : "\u{1F3C6} " + n3 + " BEATS THE HOUSE!", x2.won + " slipped, " + x2.lost + " paid for", true, -1, 0), 3500);
+      endPun(x2.pid, "over", x2.by);
+      changed();
+      return true;
+    }
+    x2.r++;
+    x2.i = 0;
+    x2.sides = START;
+    changed();
+    hNext(x2);
+    return true;
+  }
+  function myTurn() {
+    for (const g2 of allGames()) if (g2.st === "playing" && turnOf(g2) === g2.side) return { id: g2.g, sides: g2.sides, house: false };
+    for (const x2 of allHouses()) if (x2.st === "playing" && houseMine(x2)) return { id: x2.id, sides: x2.sides, house: true };
+    return null;
+  }
+  function rollTurn(id) {
+    for (const g2 of allGames()) if ((!id || g2.g === id) && g2.st === "playing" && turnOf(g2) === g2.side) return rollMine(g2);
+    for (const x2 of allHouses()) if ((!id || x2.id === id) && x2.st === "playing" && houseMine(x2)) return hRoll(x2, true, false);
+    return false;
+  }
+  function diceTick() {
+    const ids = String(memo("dice.made") || "").split(",").filter((x2) => x2), keep4 = [];
+    const run = punRunning(), runIds = new Set(run.map((r3) => r3.id));
+    for (const id of ids) {
+      if (runIds.has(id) || !forgetPun(id)) {
+        if (punOf(id)) keep4.push(id);
+      }
+    }
+    if (keep4.join(",") !== ids.join(",")) remember("dice.made", keep4.join(","));
+    const t3 = Date.now();
+    for (const g2 of Object.values(games)) {
+      if ((g2.st === "asked" || g2.st === "offered" || g2.st === "ready") && now() - g2.at > 15 * 6e4) {
+        g2.st = "off";
+        g2.why = "nobody answered";
+        changed();
+      }
+      const gone = g2.st === "go" ? 12e4 : AUTO_AFTER + 12e4;
+      if ((g2.st === "go" || g2.st === "playing" && turnOf(g2) !== g2.side) && g2.wait && t3 - g2.wait > gone) {
+        backOut(g2.g, nameOf(g2.them) + " stopped answerin'");
+        note("\u{1F3B2} The dice with " + nameOf(g2.them) + " stopped: they stopped answerin'.");
+      }
+    }
+    for (const r3 of run) if (r3.kind === "dice" && r3.dice && !(houses["h" + r3.id] && houses["h" + r3.id].st === "playing")) houseStart(r3.id, r3.by, r3.name, r3.dice.rounds, r3.dice.stakes, r3.dice);
+    for (const x2 of Object.values(houses)) if (x2.st === "playing" && !runIds.has(x2.pid)) houseStop(x2.pid);
+    duelTick();
+  }
+  function diceSafeword() {
+    let n3 = 0;
+    for (const g2 of Object.values(games)) if (g2.st !== "done" && g2.st !== "off") {
+      backOut(g2.g, "a safeword");
+      n3++;
+    }
+    return n3;
+  }
+  function cleanSide(v3) {
+    const o3 = v3 && typeof v3 === "object" ? v3 : null;
+    if (!o3) return null;
+    return { mn: o3.mn === 0 ? 0 : isMember(o3.mn) ? o3.mn : -1, name: oneLine(o3.name, 40) || "?", nerve: clamp(o3.nerve, 0, START, START), won: clamp(o3.won, 0, MAX_ROUNDS, 0) };
+  }
+  function spectate(m3) {
+    const e3 = m3.ev && typeof m3.ev === "object" ? m3.ev : null;
+    if (!e3 || typeof e3.g !== "string" || !/^[gh][a-z0-9]{1,17}$/.test(e3.g) || games[e3.g] || houses[e3.g]) return;
+    const a3 = cleanSide(e3.a), b2 = cleanSide(e3.b), kind = ["start", "roll", "down", "over"].includes(String(e3.kind)) ? e3.kind : null;
+    if (!a3 || !b2 || !kind || a3.mn !== m3.from && b2.mn !== m3.from || a3.mn === me() || b2.mn === me()) return;
+    duelShow({
+      g: e3.g,
+      kind,
+      a: a3,
+      b: b2,
+      r: clamp(e3.r, 1, MAX_ROUNDS, 1),
+      rounds: clamp(e3.rounds, 1, MAX_ROUNDS, 1),
+      by: clamp(e3.by, -1, 1e8, 0),
+      sides: clamp(e3.sides, 0, START, 0),
+      n: clamp(e3.n, 0, START, 0),
+      next: clamp(e3.next, -1, 1e8, 0),
+      nextSides: clamp(e3.nextSides, 0, START, 0),
+      banner: oneLine(e3.banner, 120),
+      sub: oneLine(e3.sub, 160)
+    }, false);
+  }
+  function onDiceMsg(m3) {
+    if (!m3.type.startsWith("deedDice")) return false;
+    if (m3.type === "deedDiceShow") {
+      try {
+        spectate(m3);
+      } catch (e3) {
+      }
+      return true;
+    }
+    const from = m3.from, id = typeof m3.g === "string" && /^g[a-f0-9]{10}$/.test(m3.g) ? m3.g : "";
+    if (!id) return true;
+    const g2 = games[id];
+    switch (m3.type) {
+      case "deedDiceAsk": {
+        if (g2 || rankOf(from) === "blocked" || gameWith(from)) {
+          sendTo(from, "deedDiceNo", { g: id, why: g2 ? "a mix-up" : rankOf(from) === "blocked" ? "not to you" : "a game's on already" });
+          return true;
+        }
+        if (typeof m3.com !== "string" || !/^[a-f0-9]{64}$/.test(m3.com)) return true;
+        const rounds = clamp(m3.rounds, 1, MAX_ROUNDS, 1);
+        games[id] = {
+          g: id,
+          side: "b",
+          them: from,
+          rounds,
+          pay: ladder(rounds, m3.stakes, false),
+          take: [],
+          st: "offered",
+          sec: "",
+          com: "",
+          tcom: m3.com,
+          tsec: "",
+          seed: "",
+          r: 1,
+          i: 0,
+          sides: START,
+          won: 0,
+          lost: 0,
+          rolls: [],
+          at: now(),
+          why: "",
+          wait: 0,
+          auto: autoDefault()
+        };
+        note("\u{1F3B2} " + who(from) + " challenges you to super dice, " + rounds + " round" + (rounds === 1 ? "" : "s") + ". Lose one and you pay: " + games[id].pay.map((s3, i4) => (rounds > 1 ? "round " + (i4 + 1) + ", " : "") + stakeWords(s3)).join("; ") + ". /deed dice to say yes (and set what they pay) or no.");
+        changed();
+        return true;
+      }
+      case "deedDiceYes": {
+        if (!g2 || g2.side !== "a" || g2.them !== from || g2.st !== "asked" || typeof m3.com !== "string" || !/^[a-f0-9]{64}$/.test(m3.com)) return true;
+        g2.pay = ladder(g2.rounds, m3.stakes, false);
+        g2.tcom = m3.com;
+        g2.st = "ready";
+        g2.at = now();
+        note("\u{1F3B2} " + who(from) + " will play. Lose a round and you pay: " + g2.pay.map((s3, i4) => (g2.rounds > 1 ? "round " + (i4 + 1) + ", " : "") + stakeWords(s3)).join("; ") + ". /deed dice to cast the dice, or back out.");
+        changed();
+        return true;
+      }
+      case "deedDiceGo": {
+        if (!g2 || g2.side !== "b" || g2.them !== from || g2.st !== "ready" || typeof m3.sec !== "string" || sha256(m3.sec) !== g2.tcom) return true;
+        g2.tsec = m3.sec;
+        sendTo(from, "deedDiceSeed", { g: id, sec: g2.sec });
+        begin(g2);
+        return true;
+      }
+      case "deedDiceSeed": {
+        if (!g2 || g2.side !== "a" || g2.them !== from || g2.st !== "go" || typeof m3.sec !== "string" || sha256(m3.sec) !== g2.tcom) {
+          if (g2 && g2.st === "go") backOut(id, "their dice didn't match");
+          return true;
+        }
+        g2.tsec = m3.sec;
+        begin(g2);
+        return true;
+      }
+      case "deedDiceRoll": {
+        if (!g2 || g2.them !== from || g2.st !== "playing" || turnOf(g2) === g2.side) return true;
+        const want = rollAt(g2.seed, g2.r, g2.i, g2.sides);
+        if (m3.r !== g2.r || m3.i !== g2.i || m3.n !== want) {
+          backOut(id, "their roll didn't match the dice");
+          note("\u{1F3B2} " + who(from) + "'s roll didn't match the dice: the game's off.");
+          return true;
+        }
+        rolled(g2, other(g2.side), want);
+        return true;
+      }
+      case "deedDiceNo": {
+        if (!g2 || g2.them !== from || g2.st === "done" || g2.st === "off") return true;
+        const cast = g2.st === "go" || g2.st === "playing";
+        g2.st = "off";
+        g2.why = oneLine(m3.why, 80) || "they backed out";
+        clearTimeout(timers[g2.g]);
+        duelHide(g2.g);
+        note("\u{1F3B2} " + who(from) + (cast ? " walked away from the dice" : " said no to the dice") + (m3.why ? " (" + g2.why + ")" : "") + ".");
+        if (cast) add(from, "dice", nameOf(from) + " walked away from the dice (" + g2.why + ")", true);
+        changed();
+        return true;
+      }
+    }
+    return true;
+  }
+  var _games = games;
+  var _houses = houses;
+  initDuel((id) => {
+    rollTurn(id);
+  }, watchDuels);
+
+  // deed/src/rules/punish.ts
+  var KINDS3 = ["item", "rule", "lines", "dose", "krypto", "outfit", "curse", "shift", "dice"];
+  function cleanDice(v3) {
+    const x2 = v3 && typeof v3 === "object" ? v3 : null;
+    if (!x2) return null;
+    const rounds = int2(x2.rounds, 1, MAX_ROUNDS, 3);
+    return { rounds, stakes: ladder(rounds, x2.stakes, true, true) };
+  }
+  var DRONE_KINDS = ["labour", "pony", "kennel", "sex", "breeding", "milking", "nugget"];
+  function cleanShift(v3) {
+    const x2 = v3 && typeof v3 === "object" ? v3 : null;
+    if (!x2) return null;
+    return {
+      kind: x2.kind === "hand" || x2.kind === "drone" ? x2.kind : "stock",
+      dkind: DRONE_KINDS.includes(String(x2.dkind)) ? String(x2.dkind) : "labour",
+      mins: int2(x2.mins, 15, 720, 60),
+      dress: x2.dress !== false,
+      pauses: int2(x2.pauses, 0, 5, 1),
+      early: x2.early !== false
+    };
+  }
+  var UNITS = {
+    ml: [1, "mL", "mL"],
+    l: [1e3, "litre", "litres"],
+    oz: [29.5735, "ounce", "ounces"],
+    cup: [236.588, "cup", "cups"],
+    pint: [473.176, "pint", "pints"],
+    gal: [3785.41, "gallon", "gallons"]
+  };
+  var LOAD_MAX = 2e4;
+  function amountIn(ml, unit) {
+    const u4 = UNITS[unit] || UNITS.ml, q2 = Math.round(ml / u4[0] * 100) / 100;
+    return unit === "ml" || !UNITS[unit] ? Math.round(ml) + " mL" : String(q2) + " " + (q2 === 1 ? u4[1] : u4[2]);
+  }
+  var cleanHook = (v3) => v3 === true ? [] : Array.isArray(v3) ? v3.map((x2) => oneLine(x2, 160)).filter(Boolean).slice(0, 5) : void 0;
+  var HOW_NAMES = { once: "given once", later: "a time-release capsule (it goes off 5 to 40 minutes on)", drip: "an IV drip (kept in the whole time)", shot: "an auto-injector" };
+  var KIND_NAMES = {
+    item: "gear put on you",
+    rule: "a rule forced on",
+    lines: "lines to write",
+    dose: "a dose (the Dispensary's)",
+    krypto: "their kryptonite (the farm's)",
+    outfit: "an outfit put on you",
+    curse: "a curse laid on you",
+    shift: "a shift owed",
+    dice: "super dice against the house"
+  };
+  var STRENGTHS = ["whole", "half", "double", "triple"];
+  var LOAD_RE = /^(vulva|butt|mouth|both|every)=(\d{1,5})(,ovi=1)?$/;
+  var cleanHow = (v3) => v3 === "later" || v3 === "drip" || v3 === "shot" ? v3 : "once";
+  function cleanDoses(list3) {
+    const out = [];
+    for (const raw of list3.slice(0, 4)) {
+      const o3 = raw && typeof raw === "object" ? raw : null;
+      if (!o3 || typeof o3.id !== "string" || !/^[a-z]{1,30}$/.test(o3.id) || out.some((x2) => x2.id === o3.id)) continue;
+      const one = { id: o3.id, name: oneLine(o3.name || o3.id, 40) || o3.id, strength: STRENGTHS.includes(o3.strength) ? o3.strength : "whole" };
+      if (typeof o3.p === "string" && (/^[a-z0-9]{1,12}$/.test(o3.p) || LOAD_RE.test(o3.p))) {
+        one.p = o3.p;
+        one.pl = oneLine(o3.pl || o3.p, 60) || o3.p;
+      }
+      const len = int2(o3.len, 0, 600, 0);
+      if (len) one.len = len;
+      const hook = o3.id === "seed" ? cleanHook(o3.hook) : void 0;
+      if (hook) one.hook = hook;
+      out.push(one);
+    }
+    return out;
+  }
+  var MAX_DEFS = 30;
+  var MAX_RUNNING = 20;
+  var MAX_HEAVY = 10;
+  var GROUP_RE = /^[A-Za-z0-9]{1,40}$/;
+  var strs = (v3) => Array.isArray(v3) ? v3.filter((g2) => typeof g2 === "string" && GROUP_RE.test(g2)).slice(0, MAX_PIECES) : [];
+  function cleanPieces(v3) {
+    const out = [], seen2 = /* @__PURE__ */ new Set();
+    let size = 0;
+    for (const raw of (Array.isArray(v3) ? v3 : []).slice(0, MAX_PIECES)) {
+      const x2 = raw && typeof raw === "object" ? raw : null, s3 = x2 ? cleanSpec(x2.item) : null;
+      if (!x2 || !s3 || typeof x2.group !== "string" || !GROUP_RE.test(x2.group) || seen2.has(x2.group) || !["item", "cloth", "body"].includes(String(x2.kind))) continue;
+      size += JSON.stringify(s3).length;
+      if (size > MAX_OUTFIT) break;
+      seen2.add(x2.group);
+      out.push({ group: x2.group, kind: x2.kind, item: s3 });
+    }
+    return out;
+  }
+  var ID = /^p[a-z0-9]{1,12}$/;
+  var int2 = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
+  var defs = () => st().pun;
+  var running = () => st().running;
+  var punDefs = () => Object.values(defs());
+  var punRunning = () => running().slice();
+  var punOf = (id) => defs()[id];
+  function cleanDef(id, raw) {
+    const x2 = raw && typeof raw === "object" ? raw : null;
+    if (!x2 || !ID.test(id)) return null;
+    const kind = KINDS3.includes(x2.kind) ? x2.kind : null;
+    if (!kind) return null;
+    const d3 = { id, name: oneLine(x2.name || KIND_NAMES[kind], 40) || KIND_NAMES[kind], kind, mins: int2(x2.mins, 0, 10080, 30), tell: x2.tell === true, by: isMember(x2.by) ? x2.by : 0, at: int2(x2.at, 0, 4e12, 0) };
+    if (typeof x2.ct === "string" && DEAL_ID.test(x2.ct)) d3.ct = x2.ct;
+    if (kind === "item") {
+      const s3 = cleanSpec(x2.item);
+      if (!s3 || typeof x2.group !== "string" || !/^[A-Za-z0-9]{1,40}$/.test(x2.group)) return null;
+      d3.group = x2.group;
+      d3.item = s3;
+      d3.lock = LOCKS.some((l3) => l3.id === x2.lock) ? String(x2.lock) : "";
+      d3.off = x2.off !== false;
+    }
+    if (kind === "rule") {
+      if (typeof x2.rule !== "string" || !defOf(x2.rule)) return null;
+      d3.rule = x2.rule;
+      if (x2.rset && typeof x2.rset === "object") d3.rset = cleanSettings(x2.rule, x2.rset);
+    }
+    if (kind === "lines") {
+      d3.text = oneLine(x2.text, 200);
+      if (!d3.text) return null;
+      d3.count = int2(x2.count, 1, 100, 10);
+      d3.quiet = x2.quiet !== false;
+    }
+    if (kind === "outfit" || kind === "curse") {
+      const pieces2 = cleanPieces(x2.pieces);
+      if (kind === "outfit" && !pieces2.length) return null;
+      if (pieces2.length) d3.pieces = pieces2;
+      d3.lock = LOCKS.some((l3) => l3.id === x2.lock) ? String(x2.lock) : "";
+      d3.off = x2.off !== false;
+      if (kind === "curse") {
+        d3.kinds = cleanKinds(x2.kinds);
+        d3.empty = x2.empty === true && !pieces2.length;
+        d3.strict = x2.strict !== false;
+      }
+    }
+    if (kind === "shift") {
+      const s3 = cleanShift(x2.shift);
+      if (!s3) return null;
+      d3.shift = s3;
+    }
+    if (kind === "dice") {
+      const dc = cleanDice(x2.dice);
+      if (!dc) return null;
+      d3.dice = dc;
+      d3.mins = 0;
+    }
+    if (kind === "krypto") d3.mins = int2(x2.mins, KRYPTO_MIN, KRYPTO_MAX, KRYPTO_MIN);
+    if (kind === "dose") {
+      const list3 = Array.isArray(x2.doses) ? x2.doses : typeof x2.dose === "string" ? [{ id: x2.dose, name: x2.doseName, strength: x2.strength }] : [];
+      const doses = cleanDoses(list3);
+      if (!doses.length) return null;
+      d3.doses = doses;
+      d3.how = cleanHow(x2.how);
+      d3.every = int2(x2.every, 5, 240, 30);
+      if (d3.how === "once" || d3.how === "later") d3.mins = 0;
+      else if (!(typeof x2.mins === "number")) d3.mins = 30;
+    }
+    return d3;
+  }
+  function cleanRunning(raw) {
+    const x2 = raw && typeof raw === "object" ? raw : null;
+    if (!x2 || typeof x2.id !== "string" || !ID.test(x2.id)) return null;
+    const kind = KINDS3.includes(x2.kind) && x2.kind !== "krypto" ? x2.kind : null;
+    if (!kind) return null;
+    const r3 = { id: x2.id, name: oneLine(x2.name, 40) || KIND_NAMES[kind], kind, why: typeof x2.why === "string" && defOf(x2.why) ? x2.why : "", by: isMember(x2.by) ? x2.by : 0, start: int2(x2.start, 0, 4e12, 0), until: int2(x2.until, 0, 4e12, 0) };
+    if (kind === "item") {
+      const s3 = cleanSpec(x2.item);
+      if (!s3 || typeof x2.group !== "string" || !/^[A-Za-z0-9]{1,40}$/.test(x2.group)) return null;
+      Object.assign(r3, { group: x2.group, item: s3, lock: LOCKS.some((l3) => l3.id === x2.lock) ? String(x2.lock) : "", off: x2.off !== false, was: x2.was === true, ours: x2.ours === true });
+    }
+    if (kind === "rule") {
+      if (typeof x2.rule !== "string" || !defOf(x2.rule)) return null;
+      r3.rule = x2.rule;
+      if (x2.rset && typeof x2.rset === "object") r3.rset = cleanSettings(x2.rule, x2.rset);
+      const p3 = x2.prior && typeof x2.prior === "object" ? x2.prior : {};
+      r3.prior = { on: p3.on === true, enforce: p3.enforce !== false, log: p3.log !== false };
+      if (p3.set && typeof p3.set === "object") r3.prior.set = cleanSettings(x2.rule, p3.set);
+    }
+    if (kind === "lines") {
+      r3.text = oneLine(x2.text, 200);
+      if (!r3.text) return null;
+      r3.count = int2(x2.count, 1, 100, 10);
+      r3.done = int2(x2.done, 0, 100, 0);
+      r3.quiet = x2.quiet !== false;
+    }
+    if (kind === "outfit" || kind === "curse") Object.assign(r3, { lock: LOCKS.some((l3) => l3.id === x2.lock) ? String(x2.lock) : "", off: x2.off !== false, had: strs(x2.had), locked: strs(x2.locked) });
+    if (kind === "dose") {
+      const doses = cleanDoses(Array.isArray(x2.doses) ? x2.doses : []), how = cleanHow(x2.how);
+      if (!doses.length || how !== "drip" && how !== "shot") return null;
+      Object.assign(r3, { doses, how, every: int2(x2.every, 5, 240, 30), giver: isMember(x2.giver) ? x2.giver : 0, also: isMember(x2.also) ? x2.also : 0, last: int2(x2.last, 0, 4e12, 0), drip: 0, balked: x2.balked === true });
+    }
+    if (kind === "dice") {
+      const dc = cleanDice(x2.dice), p3 = x2.dice && typeof x2.dice === "object" ? x2.dice : {};
+      if (!dc) return null;
+      r3.dice = { ...dc, r: int2(p3.r, 1, dc.rounds, 1), won: int2(p3.won, 0, dc.rounds, 0), lost: int2(p3.lost, 0, dc.rounds, 0) };
+    }
+    return r3;
+  }
+  function cleanPunish() {
+    const S7 = st(), d3 = {};
+    for (const [k3, v3] of Object.entries(S7.pun)) {
+      const c3 = cleanDef(k3, v3);
+      if (c3) d3[k3] = c3;
+    }
+    S7.pun = d3;
+    S7.running = (S7.running || []).map(cleanRunning).filter((x2) => !!x2);
+  }
+  var PUN_WHY = {
+    nosay: "You don't have the say for that.",
+    locked: "Not while you're in hardcore: your keyholders hold the say.",
+    yours: "You've given that say away.",
+    nosuch: "There's no such punishment.",
+    full: "That's as many as there can be.",
+    bad: "That doesn't make a punishment.",
+    empty: "There's nothin' worn there to take.",
+    unknown: "The game doesn't know that thing in that slot.",
+    nodisp: "That needs the Dispensary (0.34.0 or newer).",
+    nodose: "The Dispensary has no dose by that name.",
+    who: "They're not on the Dispensary's list of who may dose them.",
+    dosefail: "The Dispensary didn't give it: that dose is switched off, or wouldn't take.",
+    instant: "That dose is all at once: it can't go on a drip.",
+    nokrypto: "Only the farm's proprietors have a kryptonite.",
+    contract: "A Deed brought that one: it goes when the Deed ends.",
+    nocraft: SRC_WHY.nocraft,
+    nocode: SRC_WHY.nocode,
+    heavy: "That's as many whole outfits as a Deed keeps: drop one first.",
+    never: "That rule's one of their limits: nobody puts it on them.",
+    limited: "That rule's marked limited: it needs the say-so for limited rules."
+  };
+  function canPun(by) {
+    const r3 = rankOf(by);
+    if (r3 === "blocked") return "nosay";
+    if (r3 === "self" && hardOn()) return "locked";
+    if (r3 === "self" && handsOff()) return "yours";
+    if (!may(by, "punish")) return r3 === "self" ? "yours" : "nosay";
+    return null;
+  }
+  var newId3 = () => {
+    let id = "";
+    do
+      id = "p" + Math.random().toString(36).slice(2, 9);
+    while (defs()[id]);
+    return id;
+  };
+  function makePun(by, m3) {
+    const w3 = canPun(by);
+    if (w3) return { why: w3, id: "" };
+    return putPun(by, m3, "");
+  }
+  function putPun(by, m3, ct) {
+    if (Object.keys(defs()).length >= MAX_DEFS + (ct ? 12 : 0)) return { why: "full", id: "" };
+    const kind = KINDS3.includes(m3.kind) ? m3.kind : null;
+    if (!kind) return { why: "bad", id: "" };
+    if (kind === "krypto" && !PROPRIETORS.includes(me())) return { why: "nokrypto", id: "" };
+    const raw = { kind, name: m3.name, mins: m3.mins, tell: m3.tell === true, by, at: now() };
+    const src = { from: m3.from, asset: m3.asset, craft: m3.craft, ci: m3.ci, cn: m3.cn, code: m3.code };
+    if (kind === "item") {
+      const g2 = typeof m3.group === "string" ? m3.group : "";
+      if (!GROUP_RE.test(g2)) return { why: "bad", id: "" };
+      const f4 = specFrom(src, g2, by);
+      if (!f4.spec) return { why: f4.why || "bad", id: "" };
+      Object.assign(raw, { group: g2, item: f4.spec, lock: m3.lock, off: m3.off !== false });
+    }
+    if (kind === "outfit" || kind === "curse") {
+      const kinds = cleanKinds(m3.kinds), g2 = typeof m3.group === "string" ? m3.group : "";
+      let pieces2 = [];
+      if (m3.from === "code") {
+        pieces2 = onlyKinds(readOutfit(m3.code).pieces, kinds);
+        if (!pieces2.length) return { why: "nocode", id: "" };
+      } else if (m3.from === "worn" && kind === "outfit") {
+        pieces2 = wornOutfit(kinds);
+        if (!pieces2.length) return { why: "empty", id: "" };
+      } else if (kind === "curse" && (m3.from === "craft" || m3.from === "theirs" || m3.from === "named") && GROUP_RE.test(g2)) {
+        const f4 = specFrom(src, g2, by), k3 = kindOf(g2);
+        if (!f4.spec || !k3) return { why: f4.why || "bad", id: "" };
+        pieces2 = [{ group: g2, kind: k3, item: f4.spec }];
+      } else if (kind === "outfit") return { why: "bad", id: "" };
+      if (pieces2.length > 1 && punDefs().filter((d4) => d4.pieces && d4.pieces.length > 1).length >= MAX_HEAVY) return { why: "heavy", id: "" };
+      Object.assign(raw, { pieces: pieces2, kinds: kind === "curse" ? pieces2.length ? [...new Set(pieces2.map((p3) => p3.kind))] : kinds : void 0, empty: m3.empty === true, strict: m3.strict !== false, lock: m3.lock, off: m3.off !== false });
+    }
+    if (kind === "rule") {
+      const r3 = typeof m3.rule === "string" ? m3.rule : "";
+      if (!defOf(r3)) return { why: "bad", id: "" };
+      if (limitOf(r3) === "never") return { why: "never", id: "" };
+      if (limitOf(r3) === "limited" && !ct && !may(by, "rules.limited")) return { why: "limited", id: "" };
+      raw.rule = r3;
+      if (m3.rset && typeof m3.rset === "object") raw.rset = m3.rset;
+    }
+    if (kind === "lines") Object.assign(raw, { text: m3.text, count: m3.count, quiet: m3.quiet !== false });
+    if (kind === "shift") {
+      const s3 = cleanShift(m3.shift);
+      if (!s3) return { why: "bad", id: "" };
+      raw.shift = s3;
+    }
+    if (kind === "dice") {
+      const dc = cleanDice(m3.dice);
+      if (!dc) return { why: "bad", id: "" };
+      raw.dice = dc;
+    }
+    if (kind === "dose") {
+      const D4 = dosing();
+      if (!D4) return { why: "nodisp", id: "" };
+      const book2 = D4.book(), want = Array.isArray(m3.doses) ? m3.doses.slice(0, 4) : m3.dose ? [{ id: m3.dose, strength: m3.strength }] : [];
+      const list3 = [];
+      for (const w3 of want) {
+        const o3 = w3 && typeof w3 === "object" ? w3 : {}, q2 = String(o3.id || "").toLowerCase().trim();
+        if (!q2) continue;
+        const b2 = book2.find((x2) => x2.id === q2 || x2.label.toLowerCase() === q2);
+        if (!b2) return { why: "nodose", id: "" };
+        let c3 = (b2.choices || []).find((x2) => x2.v && x2.v === String(o3.p || ""));
+        const lm = b2.load ? LOAD_RE.exec(String(o3.p || "")) : null;
+        if (lm && b2.load && Number(lm[2]) >= 1 && Number(lm[2]) <= LOAD_MAX) {
+          const hw = (b2.load.holes.find((x2) => x2.v === lm[1]) || { label: lm[1] }).label, aw = amountIn(Number(lm[2]), String(o3.lu || "ml"));
+          c3 = { v: String(o3.p), label: aw + " in " + (lm[1] === "every" ? "" : "the ") + hw + (lm[3] ? ", an ovipositor's (eggs)" : "") };
+        }
+        list3.push({ id: b2.id, name: b2.label, strength: o3.strength, p: c3 ? c3.v : void 0, pl: c3 ? c3.label : void 0, len: b2.instant || b2.lscg ? 0 : o3.len, hook: b2.load ? o3.hook : void 0 });
+      }
+      if (!list3.length) return { why: "nodose", id: "" };
+      const how = cleanHow(m3.how);
+      if (how === "drip" && list3.some((x2) => (book2.find((b2) => b2.id === x2.id) || { instant: false }).instant)) return { why: "instant", id: "" };
+      if (by !== me() && !D4.mayDose(by)) return { why: "who", id: "" };
+      Object.assign(raw, { doses: list3, how, every: m3.every });
+    }
+    if (ct) raw.ct = ct;
+    const id = newId3(), d3 = cleanDef(id, raw);
+    if (!d3) return { why: "bad", id: "" };
+    defs()[id] = d3;
+    if (ct) {
+      changed();
+      return { why: null, id };
+    }
+    add(by, "pun", (by === me() ? "made" : nameOf(by) + " made") + " the punishment \u201C" + d3.name + "\u201D (" + summary(d3) + ")", true);
+    if (by !== me()) note("\u2696\uFE0F " + who(by) + " made a punishment for you: \u201C" + d3.name + "\u201D (" + summary(d3) + ").");
+    changed();
+    return { why: null, id };
+  }
+  function dropPun(by, id) {
+    const w3 = canPun(by);
+    if (w3) return w3;
+    const d3 = defs()[id];
+    if (!d3) return "nosuch";
+    if (dealHolds(d3.ct)) return "contract";
+    if ((d3.kind === "outfit" || d3.kind === "curse" || d3.kind === "shift") && running().some((r3) => r3.id === id)) endPun(id, "lifted", by);
+    delete defs()[id];
+    for (const s3 of Object.values(st().rules)) if (s3.pun && s3.pun.ids.includes(id)) s3.pun.ids = s3.pun.ids.filter((x2) => x2 !== id);
+    add(by, "pun", (by === me() ? "dropped" : nameOf(by) + " dropped") + " the punishment \u201C" + d3.name + "\u201D", true);
+    changed();
+    return null;
+  }
+  var mins2 = (n3) => n3 <= 0 ? "till it's lifted" : n3 < 60 ? n3 + " min" : Math.floor(n3 / 60) + " h" + (n3 % 60 ? " " + n3 % 60 + " min" : "");
+  function summary(d3) {
+    const len = "mins" in d3 ? d3.kind === "lines" && d3.mins <= 0 ? "" : ", " + mins2(d3.mins) : "";
+    if (d3.kind === "item") return (d3.item ? d3.item.name : "gear") + " on you" + (d3.lock ? ", locked" : "") + len;
+    if (d3.kind === "rule") {
+      const r3 = d3.rule ? defOf(d3.rule) : void 0;
+      return "\u201C" + (r3 ? r3.name : "a rule") + "\u201D forced on" + (d3.rset && Object.keys(d3.rset).length ? ", set its own way" : "") + len;
+    }
+    if (d3.kind === "krypto") return "their kryptonite, from the farm's books" + len;
+    if (d3.kind === "shift") {
+      const own3 = defs()[d3.id], sh = d3.shift || own3 && own3.shift, dm = "mins" in d3 ? d3.mins : 0;
+      return "a " + (sh ? mins2(sh.mins) : "") + " shift as " + (sh ? KIND_WORD[sh.kind] + (sh.kind === "drone" ? " (" + sh.dkind + ")" : "") : "livestock") + " owed" + (sh && sh.dress && sh.kind !== "drone" ? ", dressed for it" : "") + (dm > 0 ? ", to be worked within " + mins2(dm) : ", till it's worked");
+    }
+    if (d3.kind === "dice") {
+      const dc = d3.dice || (defs()[d3.id] || {}).dice;
+      if (!dc) return "super dice against the house";
+      const all = dc.stakes.map(stakeWords), same = all.every((w3) => w3 === all[0]);
+      return dc.rounds + " round" + (dc.rounds === 1 ? "" : "s") + " of super dice against the house; a round lost costs " + (same ? all[0] : all.map((w3, i4) => "round " + (i4 + 1) + ": " + w3).join("; "));
+    }
+    if (d3.kind === "outfit" || d3.kind === "curse") {
+      const own3 = defs()[d3.id], pd = d3.pieces || own3 && own3.pieces || [], dd = d3.kinds ? d3 : own3 || d3;
+      const lk = d3.lock ? ", locked" : "";
+      if (d3.kind === "outfit") return "an outfit on you (" + outfitWords(pd) + ")" + lk + len;
+      if (pd.length === 1) return pd[0].item.name + " put on you and cursed" + lk + len;
+      if (pd.length) return "an outfit put on you and cursed (" + outfitWords(pd) + ")" + lk + len;
+      const ks = (dd.kinds || ["item"]).map((k3) => k3 === "item" ? "restraints" : k3 === "cloth" ? "clothes" : "the body's own").join(" and ");
+      return "the " + ks + " you're wearin' cursed" + (dd.empty ? ", the bare slots kept bare" : "") + lk + len;
+    }
+    if (d3.kind === "dose") {
+      const dm = "mins" in d3 ? d3.mins : -1, run = dm > 0 ? ", for " + mins2(dm) : dm === 0 ? ", till it's lifted" : "";
+      const x2 = d3, list3 = (x2.doses || []).map((o3) => "a " + (o3.strength !== "whole" ? o3.strength + " " : "") + "dose of " + o3.name + (o3.pl || o3.len || o3.hook ? " (" + [o3.pl, o3.len ? mins2(o3.len) + " a dose" : "", o3.hook ? "addictive" + (o3.hook.length ? ", with " + o3.hook.length + " line" + (o3.hook.length === 1 ? "" : "s") + " of theirs" : "") : ""].filter(Boolean).join(", ") + ")" : ""));
+      const words2 = list3.length > 1 ? list3.slice(0, -1).join(", ") + " and " + list3[list3.length - 1] : list3[0] || "a dose";
+      return words2 + (x2.how === "later" ? ", time-release" : x2.how === "drip" ? ", on an IV drip" + run : x2.how === "shot" ? ", by an auto-injector every " + (x2.every || 30) + " min" + run : "");
+    }
+    return (d3.count || 0) + " lines" + (d3.quiet ? ", quiet till they're written" : "") + len;
+  }
+  function tellRoom(text) {
+    if (!inRoom() || typeof W.ServerSend !== "function") return;
+    sayAsDeed(() => W.ServerSend("ChatRoomChat", { Content: "Beep", Type: "Action", Dictionary: [{ Tag: "Beep", Text: text }] }));
+  }
+  var myNick = () => {
+    const P4 = W.Player;
+    return P4 && (P4.Nickname || P4.Name) || "Somebody";
+  };
+  var forcing = (rule, but) => running().some((r3) => r3 !== but && r3.kind === "rule" && r3.rule === rule);
+  function forceOn(rule, rset) {
+    const d3 = defOf(rule), cur2 = state(rule);
+    if (!d3 || limitOf(rule) === "never") return;
+    const set = rset ? { ...cur2.set, ...rset } : cur2.set;
+    if (cur2.on && (cur2.enforce || !d3.canEnforce) && (cur2.log || !d3.canLog) && JSON.stringify(set) === JSON.stringify(cur2.set)) return;
+    st().rules[rule] = { ...cur2, on: true, enforce: d3.canEnforce ? true : cur2.enforce, log: d3.canLog ? true : cur2.log, set: { ...set }, cond: { ...cur2.cond }, pun: { ...cur2.pun, ids: cur2.pun.ids.slice() } };
+    save();
+  }
+  function startPun(id, why, again, by) {
+    const d3 = defs()[id];
+    if (!d3) return "";
+    const t3 = now(), len = d3.mins > 0 ? d3.mins * 6e4 : 0;
+    if (d3.kind === "dose" && (d3.how === "once" || d3.how === "later" || !d3.how)) return giveDose(d3, why, again, by);
+    if (d3.kind === "krypto") return giveKrypto(d3, why, by);
+    const had = running().find((r4) => r4.id === id);
+    if (had) {
+      if (had.kind === "shift" && d3.shift && again !== "ignore") {
+        owedLonger(id, d3.shift.mins, again === "restart");
+        if (had.until && len) had.until = again === "restart" ? t3 + len : had.until + len;
+        had.why = why || had.why;
+        save();
+        changed();
+        return "\u201C" + d3.name + "\u201D " + (again === "restart" ? "owed over again: " + mins2(d3.shift.mins) : "owed longer: " + mins2(d3.shift.mins) + " more");
+      }
+      if (again === "ignore" || !had.until || !len || had.kind === "lines") return "";
+      had.until = again === "restart" ? t3 + len : had.until + len;
+      had.why = why || had.why;
+      save();
+      changed();
+      return "\u201C" + d3.name + "\u201D " + (again === "restart" ? "started over: " + mins2(d3.mins) : "made longer by " + mins2(d3.mins));
+    }
+    if (running().length >= MAX_RUNNING) return "";
+    const r3 = { id, name: d3.name, kind: d3.kind, why, by, start: t3, until: len ? t3 + len : 0 };
+    if (d3.kind === "item") {
+      if (!d3.group || !d3.item) return "";
+      const it = worn(d3.group);
+      Object.assign(r3, { group: d3.group, item: JSON.parse(JSON.stringify(d3.item)), lock: d3.lock || "", off: d3.off !== false, was: !!it && it.Asset.Name === d3.item.asset, ours: false });
+    }
+    if (d3.kind === "rule") {
+      if (!d3.rule || limitOf(d3.rule) === "never") return "";
+      const other2 = running().find((x2) => x2.kind === "rule" && x2.rule === d3.rule), cur2 = state(d3.rule);
+      r3.rule = d3.rule;
+      if (d3.rset) r3.rset = { ...d3.rset };
+      r3.prior = other2 && other2.prior ? { ...other2.prior } : { on: !!st().rules[d3.rule] && cur2.on, enforce: cur2.enforce, log: cur2.log, set: { ...cur2.set } };
+      forceOn(d3.rule, r3.rset);
+    }
+    if (d3.kind === "lines") Object.assign(r3, { text: d3.text, count: d3.count, done: 0, quiet: d3.quiet !== false });
+    if (d3.kind === "outfit") {
+      if (!d3.pieces || !d3.pieces.length) return "";
+      Object.assign(r3, { lock: d3.lock || "", off: d3.off !== false, had: d3.pieces.filter((p3) => {
+        const it = worn(p3.group);
+        return !!it && it.Asset.Name === p3.item.asset;
+      }).map((p3) => p3.group), locked: [] });
+    }
+    if (d3.kind === "curse") {
+      const ps = d3.pieces && d3.pieces.length ? d3.pieces : null;
+      Object.assign(r3, { lock: d3.lock || "", off: d3.off !== false, had: (ps || []).filter((p3) => {
+        const it = worn(p3.group);
+        return !!it && it.Asset.Name === p3.item.asset;
+      }).map((p3) => p3.group), locked: [] });
+      const c3 = curseMany(by || d3.by || me(), d3.kinds || ["item"], { strict: d3.strict !== false, lock: d3.lock || "", end: "lift" }, ps, !!d3.empty, id);
+      if (!c3.n) {
+        note("\u2696\uFE0F \u201C" + d3.name + "\u201D: there was nothin' to curse.");
+        return "";
+      }
+    }
+    if (d3.kind === "shift") {
+      if (!d3.shift) return "";
+      const w3 = bindPlan({ pun: id }, { kind: d3.shift.kind, dkind: d3.shift.dkind, name: d3.name, mins: d3.shift.mins, pauses: d3.shift.pauses, early: d3.shift.early, dress: d3.shift.dress }, by || d3.by || me());
+      if (w3) {
+        note("\u2696\uFE0F \u201C" + d3.name + "\u201D: " + w3);
+        return "";
+      }
+    }
+    if (d3.kind === "dose") {
+      if (!dosing()) {
+        doseWhy = "nodisp";
+        note("\u2696\uFE0F \u201C" + d3.name + "\u201D is a dose, and the Dispensary isn't here to give it.");
+        return "";
+      }
+      Object.assign(r3, { doses: (d3.doses || []).map((o3) => ({ ...o3 })), how: d3.how, every: d3.every || 30, giver: by || d3.by || me(), also: why && st().rules[why] ? st().rules[why].by : 0, last: 0, drip: 0, balked: false });
+      if (!doseNow(r3, true)) return "";
+    }
+    if (d3.kind === "dice") {
+      if (!d3.dice) return "";
+      r3.dice = { ...d3.dice, r: 1, won: 0, lost: 0 };
+    }
+    running().push(r3);
+    if (d3.kind === "item") {
+      enforceItem(r3, true);
+      push();
+    }
+    if (d3.kind === "outfit") {
+      holdOutfit(r3, true);
+      push();
+    }
+    bump("pun");
+    add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
+    if (d3.tell) tellRoom(myNick() + (why ? " broke \u201C" + (defOf(why) || { name: why }).name + "\u201D and is punished: " : " is punished: ") + d3.name + " (" + (d3.kind === "lines" ? (d3.count || 0) + " lines" : d3.kind === "shift" && d3.shift ? "a " + mins2(d3.shift.mins) + " shift" : d3.kind === "dice" && d3.dice ? d3.dice.rounds + " rounds of super dice against the house" : mins2(d3.mins)) + ").");
+    if (d3.kind === "dice" && r3.dice) {
+      try {
+        houseStart(id, by || d3.by || me(), d3.name, r3.dice.rounds, r3.dice.stakes);
+      } catch (e3) {
+        console.warn("[Deed] dice:", e3);
+      }
+    }
+    if (d3.kind === "shift" && !onShift()) note("\u{1F570}\uFE0F You owe a shift: it clocks you in by itself the next time you're on the farm (or clock in on your Shifts page).");
+    changed();
+    return "\u201C" + d3.name + "\u201D (" + summary(d3) + ")";
+  }
+  var DOSE_WHY = {
+    who: "they're not on your list of who can dose you",
+    off: "you've that one switched off",
+    lscg: "LSCG's own wouldn't take",
+    nolscg: "that one needs LSCG",
+    unknown: "it has no dose by that name",
+    none: "no dose was named",
+    instant: "that one's all at once",
+    full: "too many capsules waitin' already"
+  };
+  var doseWhy = "";
+  function rememberDose(id) {
+    const t3 = now(), kept2 = String(memo("punDoses") || "").split(",").filter((x2) => {
+      const [i4, at3] = x2.split(":");
+      return i4 && i4 !== id && t3 - Number(at3) < 48 * 36e5;
+    });
+    remember("punDoses", [...kept2, id + ":" + t3].join(","));
+  }
+  function giveEach(name, doses, how, giver, also, tellWhy) {
+    const D4 = dosing();
+    if (!D4) {
+      doseWhy = "nodisp";
+      if (tellWhy) note("\u2696\uFE0F \u201C" + name + "\u201D is a dose, and the Dispensary isn't here to give it.");
+      return [];
+    }
+    const got = [], why = [];
+    for (const o3 of doses) {
+      const r3 = D4.dose(o3.id, o3.strength, giver, also, how, { p: o3.p, mins: how === "drip" ? 0 : o3.len || 0, hook: o3.hook });
+      if (r3.ok) {
+        got.push(o3.name);
+        rememberDose(o3.id);
+      } else {
+        doseWhy = r3.why || "fail";
+        why.push(o3.name + ": " + (DOSE_WHY[r3.why] || "it didn't take"));
+      }
+    }
+    if (why.length && tellWhy) note("\u2696\uFE0F \u201C" + name + "\u201D: the Dispensary didn't give " + why.join("; ") + ".");
+    return got;
+  }
+  function giveDose(d3, why, again, by) {
+    doseWhy = "";
+    const giver = by || d3.by || me(), also = why && st().rules[why] ? st().rules[why].by : 0, FD = W.FarmhandDispensary;
+    const doses = (d3.doses || []).filter((o3) => !(again === "ignore" && FD && typeof FD.active === "function" && FD.active(o3.id)));
+    if (!doses.length) return "";
+    const got = giveEach(d3.name, doses, d3.how === "later" ? "later" : "once", giver, also, true);
+    if (!got.length) return "";
+    bump("pun");
+    add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
+    if (d3.tell) tellRoom(myNick() + (why ? " broke \u201C" + (defOf(why) || { name: why }).name + "\u201D and is punished: " : " is punished: ") + d3.name + ".");
+    changed();
+    return "\u201C" + d3.name + "\u201D (" + summary(d3) + ")";
+  }
+  var KRYPTO_MIN = 30;
+  var KRYPTO_MAX = 240;
+  var KRYPTO_KEEP = 24 * 36e5;
+  var kryptoAsked = 0;
+  function kryptoOwed() {
+    try {
+      const o3 = JSON.parse(String(memo("kryptoOwed") || "null"));
+      return o3 && typeof o3 === "object" && now() - Number(o3.at) < KRYPTO_KEEP ? o3 : null;
+    } catch (e3) {
+      return null;
+    }
+  }
+  function sendKrypto() {
+    const o3 = kryptoOwed();
+    if (!o3 || !here(BOT) || Date.now() - kryptoAsked < 6e4) return false;
+    kryptoAsked = Date.now();
+    remember("kryptoAt", String(now()));
+    return sendTo(BOT, "deedKrypto", { id: String(o3.at).slice(-12), mins: o3.mins, by: o3.by });
+  }
+  function giveKrypto(d3, why, by) {
+    remember("kryptoOwed", JSON.stringify({ mins: d3.mins, by: by || d3.by || me(), at: now(), name: d3.name }));
+    kryptoAsked = 0;
+    const sent3 = sendKrypto();
+    bump("pun");
+    add(by || me(), "pun", "punished: \u201C" + d3.name + "\u201D (" + summary(d3) + ")" + (why ? " for breakin' \u201C" + (defOf(why) || { name: why }).name + "\u201D" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
+    if (!sent3) note("\u2696\uFE0F \u201C" + d3.name + "\u201D: your kryptonite. It finds you the next time you're with the farm girl (within a day).");
+    changed();
+    return "\u201C" + d3.name + "\u201D (" + summary(d3) + ")";
+  }
+  function onKryptoOk(m3) {
+    if (m3.from !== BOT || m3.type !== "deedKryptoOk") return false;
+    if (m3.ended === true) return true;
+    const o3 = kryptoOwed();
+    remember("kryptoOwed", void 0);
+    if (m3.ok === true) note("\u{1F4A5} \u201C" + (o3 ? o3.name : "Your punishment") + "\u201D: your kryptonite's in you" + (o3 ? ", " + mins2(o3.mins) : "") + ".");
+    else note("\u2696\uFE0F \u201C" + (o3 ? o3.name : "Your punishment") + "\u201D: " + (m3.why === "safe" ? "your safeword's holdin' your kryptonite off for now." : "the farm has no kryptonite of yours on its books, so nothin' happens."));
+    return true;
+  }
+  function doseNow(r3, first) {
+    const t3 = Date.now(), doses = r3.doses || [], D4 = dosing();
+    if (!first && D4 && D4.safeAt && D4.safeAt() > (r3.how === "drip" ? r3.drip || 0 : r3.last || 0)) {
+      endPun(r3.id, "safeword", me());
+      note("\u{1F6D1} Your Dispensary's safeword: \u201C" + r3.name + "\u201D is out of you.");
+      return false;
+    }
+    if (r3.how === "drip") {
+      if (!first && t3 - (r3.drip || 0) < 6e4) return false;
+      r3.drip = t3;
+      const got2 = giveEach(r3.name, doses, "drip", r3.giver || me(), r3.also || 0, first || !r3.balked);
+      r3.balked = !got2.length;
+      return got2.length > 0;
+    }
+    if (!first && t3 - (r3.last || 0) < (r3.every || 30) * 6e4) return false;
+    r3.last = t3;
+    const got = giveEach(r3.name, doses, "once", r3.giver || me(), r3.also || 0, first || !r3.balked);
+    r3.balked = !got.length;
+    if (got.length && !first) {
+      note("\u{1F489} The injector gives you " + got.join(" and ") + " (\u201C" + r3.name + "\u201D).");
+      save();
+    }
+    return got.length > 0;
+  }
+  function endPun(id, how, by) {
+    const i4 = running().findIndex((r4) => r4.id === id);
+    if (i4 < 0) return false;
+    const r3 = running().splice(i4, 1)[0];
+    for (const k3 of Object.keys(tries2)) if (k3 === id || k3.startsWith(id + "|")) delete tries2[k3];
+    for (const k3 of Object.keys(restAt2)) if (k3 === id || k3.startsWith(id + "|")) delete restAt2[k3];
+    for (const k3 of Object.keys(noLock2)) if (k3 === id || k3.startsWith(id + "|")) delete noLock2[k3];
+    if (r3.kind === "rule" && r3.rule && r3.prior && !forcing(r3.rule, r3) && defOf(r3.rule) && !heldByDeal(r3.rule)) {
+      const cur2 = state(r3.rule);
+      st().rules[r3.rule] = { ...cur2, on: r3.prior.on, enforce: r3.prior.enforce, log: r3.prior.log, set: { ...r3.prior.set || cur2.set }, cond: { ...cur2.cond }, pun: { ...cur2.pun, ids: cur2.pun.ids.slice() } };
+    }
+    if (r3.kind === "item" && r3.group && r3.item) {
+      const it = worn(r3.group), lk = lockedWith(r3.group), mine3 = !lk || r3.ours && lk === r3.lock;
+      if (it && it.Asset.Name === r3.item.asset && mine3) {
+        if (r3.off !== false && !r3.was && !running().some((x2) => x2.kind === "item" && x2.group === r3.group)) takeOff(r3.group);
+        else if (lk && r3.ours) unlock2(r3.group);
+        push();
+      }
+    }
+    if (r3.kind === "outfit" || r3.kind === "curse") {
+      if (r3.kind === "curse") liftPunCurses(r3.id);
+      let any = false;
+      for (const pc of piecesOf(r3)) {
+        const g2 = pc.group, it = worn(g2), lk = lockedWith(g2), ours = (r3.locked || []).includes(g2);
+        if (!it || it.Asset.Name !== pc.item.asset || lk && !(ours && lk === r3.lock)) continue;
+        if (r3.off !== false && !(r3.had || []).includes(g2) && !running().some((x2) => holds2(x2, g2))) takeOff(g2);
+        else if (lk && ours) unlock2(g2);
+        any = true;
+      }
+      if (any || r3.kind === "curse") push();
+    }
+    if (r3.kind === "shift" && how !== "worked") dropBound({ pun: r3.id }, by || me());
+    if (r3.kind === "dice") {
+      try {
+        houseStop(r3.id);
+      } catch (e3) {
+      }
+    }
+    if (how === "lifted") bump("punLifted");
+    const words2 = how === "lifted" ? (by && by !== me() ? who(by) + " lifted" : "You lifted") + " your punishment \u201C" + r3.name + "\u201D." : how === "written" ? "Your lines are written: \u201C" + r3.name + "\u201D is over." : how === "safeword" ? "Your safeword ended \u201C" + r3.name + "\u201D." : how === "worked" ? "Your shift's worked: \u201C" + r3.name + "\u201D is over." : how === "missed" ? "\u201C" + r3.name + "\u201D went unworked: its time ran out." : "Your punishment \u201C" + r3.name + "\u201D is over.";
+    note("\u2696\uFE0F " + words2);
+    add(by || me(), "pun", how === "lifted" ? (by && by !== me() ? nameOf(by) + " lifted" : "lifted") + " \u201C" + r3.name + "\u201D" : "\u201C" + r3.name + "\u201D " + (how === "written" ? "written" : how === "safeword" ? "ended by the safeword" : how === "worked" ? "worked" : how === "missed" ? "went unworked, its time ran out" : "over"), true);
+    const d3 = defs()[id];
+    if (d3 && d3.tell && how !== "safeword") tellRoom(how === "lifted" ? (by && by !== me() ? nameOf(by) : "Somebody") + " lifts " + myNick() + "'s punishment: " + r3.name + "." : myNick() + "'s punishment is over: " + r3.name + ".");
+    save();
+    changed();
+    return true;
+  }
+  function diceProgress(id, p3) {
+    const r3 = running().find((x2) => x2.id === id);
+    if (r3 && r3.dice) {
+      Object.assign(r3.dice, p3);
+      save();
+    }
+  }
+  function givePun(by, id) {
+    const w3 = canPun(by);
+    if (w3) return w3;
+    if (!defs()[id]) return "nosuch";
+    const s3 = startPun(id, "", "stack", by);
+    if (s3 && by !== me()) note("\u2696\uFE0F " + who(by) + " punished you: " + s3 + ".");
+    if (!s3 && defs()[id].kind === "dose") return doseWhy === "who" ? "who" : doseWhy === "nodisp" ? "nodisp" : doseWhy === "instant" ? "instant" : "dosefail";
+    return s3 ? null : "bad";
+  }
+  function liftPun(by, id) {
+    const w3 = canPun(by);
+    if (w3) return w3;
+    return endPun(id, "lifted", by) ? null : "nosuch";
+  }
+  function forgetPun(id) {
+    if (!defs()[id] || running().some((r3) => r3.id === id)) return false;
+    delete defs()[id];
+    changed();
+    return true;
+  }
+  function dropDealPuns(ct) {
+    let n3 = 0;
+    for (const d3 of Object.values(defs())) {
+      if (d3.ct !== ct) continue;
+      if (running().some((r3) => r3.id === d3.id)) endPun(d3.id, "over", 0);
+      delete defs()[d3.id];
+      n3++;
+      for (const s3 of Object.values(st().rules)) if (s3.pun && s3.pun.ids.includes(d3.id)) s3.pun.ids = s3.pun.ids.filter((x2) => x2 !== d3.id);
+    }
+    if (n3) changed();
+    return n3;
+  }
+  var WEEK = 7 * 864e5;
+  function whichPuns(key, cfg, t3) {
+    if (!cfg.climb || cfg.ids.length < 2) return { ids: cfg.ids, step: -1 };
+    const ck = "climb." + key, was = String(memo(ck) || "").split("|"), at3 = Number(was[1]) || 0;
+    const step = at3 && t3 - at3 < WEEK ? Math.min(cfg.ids.length - 1, (Number(was[0]) || 0) + 1) : 0;
+    remember(ck, step + "|" + t3);
+    return { ids: [cfg.ids[step]], step };
+  }
+  var stepWords = (step, of) => step < 0 ? "" : step === 0 ? "" : step >= of - 1 ? " (the top of the ladder: broken again inside a week)" : " (a step up: broken again inside a week)";
+  function onClauseBroken(key, cfg, name, by) {
+    if (!cfg.ids.length) return [];
+    const t3 = now(), mk = "punAt." + key, since3 = Math.max(t3 - cfg.win * 6e4, Number(memo(mk) || 0));
+    const n3 = (st().breaks[key] || []).filter((x2) => x2 > since3).length;
+    if (n3 < cfg.n) return [];
+    remember(mk, t3);
+    const got = [], w3 = whichPuns(key, cfg, t3);
+    for (const id of w3.ids) {
+      const r3 = startPun(id, "", cfg.again, by);
+      if (r3) got.push(r3 + stepWords(w3.step, cfg.ids.length));
+    }
+    if (got.length) note("\u2696\uFE0F You broke \u201C" + name + "\u201D: " + got.join("; ") + ".");
+    return got;
+  }
+  function onBroken(rule) {
+    const s3 = st().rules[rule];
+    if (!s3 || !s3.pun || !s3.pun.ids.length) return;
+    const t3 = now(), key = "punAt." + rule, since3 = Math.max(t3 - s3.pun.win * 6e4, Number(memo(key) || 0));
+    const n3 = (st().breaks[rule] || []).filter((x2) => x2 > since3).length;
+    if (n3 < s3.pun.n) return;
+    remember(key, t3);
+    const got = [], w3 = whichPuns(rule, s3.pun, t3);
+    for (const id of w3.ids) {
+      const r3 = startPun(id, rule, s3.pun.again, 0);
+      if (r3) got.push(r3 + stepWords(w3.step, s3.pun.ids.length));
+    }
+    const d3 = defOf(rule);
+    if (got.length) note("\u2696\uFE0F You broke \u201C" + (d3 ? d3.name : rule) + "\u201D: " + got.join("; ") + ".");
+  }
+  var tries2 = {};
+  var restAt2 = {};
+  var lastTry2 = {};
+  var piecesOf = (r3) => {
+    const d3 = defs()[r3.id];
+    return d3 && d3.pieces || [];
+  };
+  var holds2 = (r3, g2) => r3.kind === "item" && r3.group === g2 || r3.kind === "outfit" && piecesOf(r3).some((p3) => p3.group === g2);
+  var heldByPun = (group) => running().some((r3) => holds2(r3, group));
+  var holder = (group) => running().filter((r3) => holds2(r3, group)).sort((a3, b2) => b2.start - a3.start)[0];
+  var noLock2 = {};
+  var toldAt2 = {};
+  function holdOne(r3, g2, s3, key, first) {
+    if (holder(g2) !== r3) return false;
+    const t3 = Date.now();
+    if (t3 < (restAt2[key] || 0)) return false;
+    if (!first && t3 - (lastTry2[key] || 0) < 1200) return false;
+    const it = worn(g2), on2 = !!it && it.Asset.Name === s3.asset;
+    const needLock = !!r3.lock && !lockedWith(g2) && !noLock2[key];
+    if (on2 && !needLock) {
+      tries2[key] = 0;
+      return false;
+    }
+    lastTry2[key] = t3;
+    if (!first) tries2[key] = (tries2[key] || 0) + 1;
+    if (tries2[key] > 4) {
+      restAt2[key] = t3 + 6e4;
+      tries2[key] = 0;
+      note("\u2696\uFE0F Your punishment \u201C" + r3.name + "\u201D couldn't hold" + (r3.kind === "outfit" ? " (" + s3.name + ")" : "") + ", and rests a minute.");
+      return false;
+    }
+    const mine3 = () => {
+      if (r3.kind === "item") r3.ours = true;
+      else r3.locked = [.../* @__PURE__ */ new Set([...r3.locked || [], g2])];
+      save();
+    };
+    if (on2) {
+      const ok2 = lockOn(g2, r3.lock || "", r3.by || me());
+      if (ok2) mine3();
+      else noLock2[key] = true;
+      return ok2;
+    }
+    delete noLock2[key];
+    const ok = wear(g2, s3, "", r3.by || me());
+    if (ok && r3.lock) {
+      if (lockOn(g2, r3.lock, r3.by || me())) mine3();
+      else noLock2[key] = true;
+    }
+    if (ok && !first) {
+      if (r3.kind === "item") note("\u2696\uFE0F \u201C" + r3.name + "\u201D goes back on.");
+      else if (t3 - (toldAt2[r3.id] || 0) > 1e4) {
+        toldAt2[r3.id] = t3;
+        note("\u2696\uFE0F " + s3.name + " goes back on (\u201C" + r3.name + "\u201D).");
+      }
+    }
+    return ok;
+  }
+  function enforceItem(r3, first) {
+    return !!r3.group && !!r3.item && holdOne(r3, r3.group, r3.item, r3.id, first);
+  }
+  function holdOutfit(r3, first) {
+    let any = false;
+    for (const pc of piecesOf(r3)) if (holdOne(r3, pc.group, pc.item, r3.id + "|" + pc.group, first)) any = true;
+    return any;
+  }
+  function punTick() {
+    const P4 = W.Player;
+    if (!P4 || !P4.MemberNumber || !Array.isArray(P4.Appearance)) return;
+    let dirty = false;
+    const t3 = now();
+    for (const r3 of running().slice()) {
+      if (r3.until && t3 >= r3.until) {
+        if (r3.kind === "shift") {
+          const n3 = onShift(), pl = plans().find((x2) => x2.pun === r3.id);
+          if (n3 && pl && n3.id === pl.id) continue;
+          endPun(r3.id, "missed", 0);
+          continue;
+        }
+        endPun(r3.id, "over", 0);
+        continue;
+      }
+      if ((r3.kind === "outfit" || r3.kind === "curse") && !defs()[r3.id]) {
+        endPun(r3.id, "over", 0);
+        continue;
+      }
+      if (r3.kind === "item" && enforceItem(r3)) dirty = true;
+      if (r3.kind === "outfit" && holdOutfit(r3)) dirty = true;
+      if (r3.kind === "rule" && r3.rule) {
+        if (limitOf(r3.rule) === "never") endPun(r3.id, "lifted", me());
+        else forceOn(r3.rule, r3.rset);
+      }
+      if (r3.kind === "dose") doseNow(r3);
+    }
+    if (kryptoOwed()) sendKrypto();
+    if (dirty) push();
+  }
+  var owedLines = () => running().find((r3) => r3.kind === "lines");
+  var plain2 = (t3) => t3.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
+  function writeLine(text) {
+    const r3 = owedLines();
+    if (!r3 || !r3.text) return "none";
+    if (plain2(text) !== plain2(r3.text)) return "wrong";
+    r3.done = (r3.done || 0) + 1;
+    if (r3.done >= (r3.count || 1)) {
+      endPun(r3.id, "written", me());
+      return "done";
+    }
+    save();
+    changed();
+    return "ok";
+  }
+  function punSafeword(hard, from) {
+    const out = [];
+    if (!hard && from === "deed" && kryptoOwed()) remember("kryptoOwed", void 0);
+    if (!hard && from === "deed" && here(BOT) && now() - Number(memo("kryptoAt") || 0) < KRYPTO_MAX * 6e4) {
+      sendTo(BOT, "deedKrypto", { end: true });
+      remember("kryptoAt", void 0);
+      out.push("your kryptonite");
+    }
+    if (!hard && from === "deed") {
+      const D4 = dosing(), ids = String(memo("punDoses") || "").split(",").map((x2) => x2.split(":")[0]).filter((x2) => /^[a-z]{1,30}$/.test(x2));
+      if (D4 && ids.length && D4.endDoses(ids) > 0) out.push("the doses it gave");
+      remember("punDoses", void 0);
+    }
+    for (const r3 of running().slice()) {
+      const talky = r3.kind === "lines" || r3.kind === "rule" && !!r3.rule && !!(defOf(r3.rule) || { talk: false }).talk;
+      if (!hard || talky || from === "game" && (r3.kind === "item" || r3.kind === "outfit" || r3.kind === "curse")) {
+        out.push(r3.name);
+        endPun(r3.id, "safeword", me());
+      }
+    }
+    return out;
+  }
+  var theirs7 = {};
+  var expect4 = {};
+  var expecting4 = (mn) => !!expect4[mn] && Date.now() - expect4[mn] < 6e4;
+  var sentAt3 = {};
+  var slow4 = (mn) => {
+    const t3 = Date.now(), l3 = sentAt3[mn] = (sentAt3[mn] || []).filter((x2) => t3 - x2 < 6e4);
+    if (l3.length >= 30) return true;
+    l3.push(t3);
+    return false;
+  };
+  var theirPun = (mn) => theirs7[mn] || null;
+  var askPun = (mn) => {
+    expect4[mn] = Date.now();
+    return sendTo(mn, "deedPunAsk", {});
+  };
+  var askPunDo = (mn, op, data) => {
+    expect4[mn] = Date.now();
+    return sendTo(mn, "deedPunDo", { op, ...data });
+  };
+  var slimSpec = (s3) => s3 ? { asset: s3.asset, name: s3.name } : void 0;
+  var slimDef = (d3) => ({ ...d3, item: slimSpec(d3.item), pieces: d3.pieces ? d3.pieces.map((p3) => ({ group: p3.group, kind: p3.kind, item: slimSpec(p3.item) })) : void 0 });
+  var slimRun = (r3) => ({ ...r3, item: slimSpec(r3.item) });
+  var viewFor5 = (mn) => ({
+    defs: onlyTheirs(punDefs(), mn, (d3) => d3.by === mn).map(slimDef),
+    running: onlyTheirs(punRunning(), mn, (r3) => r3.by === mn || !!defs()[r3.id] && defs()[r3.id].by === mn).map(slimRun),
+    may: !canPun(mn),
+    crafts: may(mn, "punish") || may(mn, "curses") ? myCrafts(false).slice(0, 60).map((c3) => ({ i: c3.i, name: c3.name, item: c3.item, groups: c3.groups })) : []
+  });
+  function cleanCrafts(v3) {
+    return (Array.isArray(v3) ? v3 : []).slice(0, 60).map((x2) => x2 && typeof x2 === "object" ? x2 : null).filter((x2) => !!x2 && Number.isInteger(x2.i) && typeof x2.item === "string" && /^[A-Za-z0-9_]{1,60}$/.test(x2.item)).map((x2) => ({ i: x2.i, name: oneLine(x2.name, 40) || String(x2.item), item: String(x2.item), groups: strs(x2.groups) }));
+  }
+  function onPunMsg(m3) {
+    const from = m3.from;
+    if (onKryptoOk(m3)) return true;
+    if (m3.type === "deedPunAsk") {
+      if (!may(from, "view")) {
+        sendTo(from, "deedPunNo", { why: "view" });
+        return true;
+      }
+      sendTo(from, "deedPun", viewFor5(from));
+      return true;
+    }
+    if (m3.type === "deedPunDo") {
+      if (slow4(from)) {
+        sendTo(from, "deedPunNo", { why: "slow" });
+        return true;
+      }
+      const op = String(m3.op || ""), id = typeof m3.id === "string" ? m3.id : "";
+      let why = "bad";
+      if (op === "make") {
+        const r3 = makePun(from, m3.def && typeof m3.def === "object" ? m3.def : {});
+        why = r3.why;
+        if (!why && typeof m3.rule === "string") pinToRule(from, m3.rule, r3.id);
+      } else if (op === "drop") why = dropPun(from, id);
+      else if (op === "give") why = givePun(from, id);
+      else if (op === "lift") why = liftPun(from, id);
+      if (why) sendTo(from, "deedPunNo", { why });
+      if (may(from, "view")) sendTo(from, "deedPun", viewFor5(from));
+      return true;
+    }
+    if (m3.type === "deedPun") {
+      if (!expecting4(from)) return true;
+      const dl = Array.isArray(m3.defs) ? m3.defs : [], rl = Array.isArray(m3.running) ? m3.running : [];
+      const ds = dl.slice(0, MAX_DEFS).map((x2) => x2 && typeof x2 === "object" ? cleanDef(String(x2.id || ""), x2) : null).filter((x2) => !!x2);
+      const rs = rl.slice(0, MAX_RUNNING).map(cleanRunning).filter((x2) => !!x2);
+      theirs7[from] = { at: now(), defs: ds, running: rs, may: m3.may === true, why: theirs7[from] ? theirs7[from].why : "", crafts: cleanCrafts(m3.crafts) };
+      changed();
+      return true;
+    }
+    if (m3.type === "deedPunNo") {
+      if (!expecting4(from)) return true;
+      const why = typeof m3.why === "string" ? m3.why : "";
+      const words2 = why === "view" ? "They haven't let you see their Deed." : why === "slow" ? "Too many changes at once: wait a minute." : PUN_WHY[why] || "Their Deed said no.";
+      theirs7[from] = { ...theirs7[from] || { at: now(), defs: [], running: [], may: false, crafts: [] }, why: words2 };
+      changed();
+      return true;
+    }
+    return false;
+  }
+  function pinToRule(by, rule, id) {
+    if (!defOf(rule) || !defs()[id]) return "nosuch";
+    const cur2 = state(rule).pun;
+    if (cur2.ids.includes(id)) return null;
+    return setRule(by, rule, { pun: { ...cur2, ids: [...cur2.ids, id].slice(-10) } });
+  }
+  var _resetPun = () => {
+    for (const k3 of Object.keys(sentAt3)) delete sentAt3[Number(k3)];
+  };
+  function initPunish() {
+    whenBroken(onBroken);
+    whenBound((pl, how, by) => {
+      if (!pl.pun || !running().some((r3) => r3.id === pl.pun)) return;
+      if (how === "done") endPun(pl.pun, "worked", me());
+      else if (how === "safeword") endPun(pl.pun, "safeword", me());
+      else if (how === "let") endPun(pl.pun, "lifted", by);
+    });
+    addCheck((type) => {
+      const r3 = owedLines();
+      if (!r3 || !r3.quiet || type !== "Chat") return null;
+      return { id: "punish.lines", why: "you've lines to write first (" + ((r3.count || 0) - (r3.done || 0)) + " left): open your Deed", force: true };
+    });
+    setInterval(punTick, 1500);
+  }
 
   // deed/src/rulescode.ts
   var CODE_HEAD = "FDR1.";
@@ -7122,9 +7752,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const m3 = Math.floor((now() - t3) / 6e4);
     if (m3 < 1) return "just now";
     if (m3 < 60) return m3 + " min ago";
-    const h3 = Math.floor(m3 / 60);
-    if (h3 < 24) return h3 + " hour" + (h3 === 1 ? "" : "s") + " ago";
-    const d3 = Math.floor(h3 / 24);
+    const h4 = Math.floor(m3 / 60);
+    if (h4 < 24) return h4 + " hour" + (h4 === 1 ? "" : "s") + " ago";
+    const d3 = Math.floor(h4 / 24);
     return d3 + " day" + (d3 === 1 ? "" : "s") + " ago";
   }
 
@@ -7581,12 +8211,328 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
 
+  // deed/src/ui/dice.tsx
+  var MINS = [5, 10, 15, 30, 60, 120, 240];
+  var sel = (e3) => e3.currentTarget.value;
+  var ticked3 = (e3) => e3.currentTarget.checked;
+  function optsFor(mn) {
+    const own3 = !mn || mn === me(), P4 = own3 ? null : theirPun(mn);
+    return {
+      puns: own3 ? punDefs().filter((d3) => d3.kind !== "dice").map((d3) => ({ id: d3.id, name: d3.name })) : P4 && Array.isArray(P4.defs) ? P4.defs.map((d3) => ({ id: d3.id, name: d3.name })) : [],
+      drafts: dealsWrote().filter((d3) => d3.st === "draft" && d3.clauses.length).map((d3) => ({ id: d3.id, title: d3.title }))
+    };
+  }
+  function StakeEdit(props) {
+    const s3 = props.s, o3 = props.o, put2 = (p3) => props.set({ ...s3, ...p3 }), [open2, setOpen] = d2(false);
+    const kind = (k3) => {
+      if (k3 === "make") {
+        props.set({ k: "make", m: s3.k === "make" ? s3.m : void 0, label: "" });
+        setOpen(true);
+        return;
+      }
+      setOpen(false);
+      props.set(k3 === "lines" ? { k: k3, text: "I lost at dice", n: 5 } : k3 === "rule" ? { k: k3, rule: "speech.talk", mins: 30 } : k3 === "pun" && o3.puns[0] ? { k: k3, pid: o3.puns[0].id, label: o3.puns[0].name } : k3 === "deed" && o3.drafts[0] ? { k: k3, did: o3.drafts[0].id, label: o3.drafts[0].title } : { k: "slots", n: 1, mins: 15 });
+    };
+    return /* @__PURE__ */ u2("span", { class: "row", style: "flex-wrap:wrap", children: [
+      /* @__PURE__ */ u2("select", { "aria-label": "What's at stake", value: s3.k, onChange: (e3) => kind(sel(e3)), children: [
+        /* @__PURE__ */ u2("option", { value: "slots", children: "Restraints" }),
+        /* @__PURE__ */ u2("option", { value: "lines", children: "Lines to write" }),
+        /* @__PURE__ */ u2("option", { value: "rule", children: "A rule for a while" }),
+        /* @__PURE__ */ u2("option", { value: "make", children: "Somethin' made for it (a piece, a craft, an outfit, a curse, a dose...)" }),
+        o3.puns.length > 0 && /* @__PURE__ */ u2("option", { value: "pun", children: props.mn && props.mn !== me() ? "One of their punishments" : "One of your punishments" }),
+        !props.house && o3.drafts.length > 0 && /* @__PURE__ */ u2("option", { value: "deed", children: "A Deed of yours" })
+      ] }),
+      s3.k === "slots" && /* @__PURE__ */ u2("span", { children: [
+        /* @__PURE__ */ u2("select", { "aria-label": "How many", value: String(s3.n), onChange: (e3) => put2({ n: Number(sel(e3)) }), children: [1, 2, 3, 4, 5].map((n3) => /* @__PURE__ */ u2("option", { value: String(n3), children: n3 })) }),
+        " for ",
+        /* @__PURE__ */ u2("select", { "aria-label": "How long", value: String(s3.mins), onChange: (e3) => put2({ mins: Number(sel(e3)) }), children: MINS.map((m3) => /* @__PURE__ */ u2("option", { value: String(m3), children: [
+          m3,
+          " min"
+        ] })) })
+      ] }),
+      s3.k === "lines" && /* @__PURE__ */ u2("span", { children: [
+        /* @__PURE__ */ u2("input", { "aria-label": "The line", maxLength: 120, value: s3.text, onInput: (e3) => put2({ text: e3.currentTarget.value }) }),
+        " \xD7",
+        /* @__PURE__ */ u2("select", { "aria-label": "How many lines", value: String(s3.n), onChange: (e3) => put2({ n: Number(sel(e3)) }), children: [1, 3, 5, 10, 20, 30].map((n3) => /* @__PURE__ */ u2("option", { value: String(n3), children: n3 })) })
+      ] }),
+      s3.k === "rule" && /* @__PURE__ */ u2("span", { children: [
+        /* @__PURE__ */ u2("select", { "aria-label": "Which rule", value: s3.rule, onChange: (e3) => put2({ rule: sel(e3) }), children: allDefs().map((d3) => /* @__PURE__ */ u2("option", { value: d3.id, children: d3.name })) }),
+        " for ",
+        /* @__PURE__ */ u2("select", { "aria-label": "How long", value: String(s3.mins), onChange: (e3) => put2({ mins: Number(sel(e3)) }), children: MINS.map((m3) => /* @__PURE__ */ u2("option", { value: String(m3), children: [
+          m3,
+          " min"
+        ] })) })
+      ] }),
+      s3.k === "pun" && /* @__PURE__ */ u2("select", { "aria-label": "Which punishment", value: s3.pid, onChange: (e3) => {
+        const p3 = o3.puns.find((x2) => x2.id === sel(e3));
+        if (p3) put2({ pid: p3.id, label: p3.name });
+      }, children: o3.puns.map((p3) => /* @__PURE__ */ u2("option", { value: p3.id, children: p3.name })) }),
+      s3.k === "deed" && /* @__PURE__ */ u2("select", { "aria-label": "Which Deed", value: s3.did, onChange: (e3) => {
+        const d3 = o3.drafts.find((x2) => x2.id === sel(e3));
+        if (d3) put2({ did: d3.id, label: d3.title });
+      }, children: o3.drafts.map((d3) => /* @__PURE__ */ u2("option", { value: d3.id, children: d3.title })) }),
+      s3.k === "make" && /* @__PURE__ */ u2("span", { children: [
+        s3.m ? /* @__PURE__ */ u2("b", { children: stakeWords(s3) }) : /* @__PURE__ */ u2("span", { class: "muted", children: "Not made yet: till it is, it's a restraint." }),
+        " ",
+        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setOpen(!open2), children: open2 ? "Never mind" : s3.m ? "Change it" : "Make it" })
+      ] }),
+      s3.k === "make" && open2 && /* @__PURE__ */ u2("div", { style: "flex-basis:100%", children: /* @__PURE__ */ u2(
+        MakeCard,
+        {
+          mn: props.mn,
+          title: "\u{1F528} The forfeit",
+          hide: ["dice", "krypto"],
+          start: s3.m,
+          go: "Use this",
+          onMake: (m3) => {
+            const c3 = cleanMake2(m3);
+            if (!c3) return "That's too big to send (an outfit code?), or it's not finished.";
+            props.set({ k: "make", m: c3, label: String(c3.name || "") });
+            setOpen(false);
+            return "";
+          }
+        }
+      ) })
+    ] });
+  }
+  function Ladder(props) {
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("ul", { class: "list", children: props.list.map((s3, i4) => /* @__PURE__ */ u2("li", { children: [
+        /* @__PURE__ */ u2("span", { class: "grow", children: /* @__PURE__ */ u2("b", { children: props.list.length > 1 ? "Round " + (i4 + 1) : props.house ? "A round lost" : "If they lose" }) }),
+        /* @__PURE__ */ u2(StakeEdit, { s: s3, o: props.o, mn: props.mn, house: props.house, set: (x2) => props.set(props.list.map((y3, j3) => j3 === i4 ? x2 : y3)) })
+      ] })) }),
+      props.list.length > 1 && /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => props.set(props.list.map(() => ({ ...props.list[0] }))), children: "The same every round" }),
+        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => props.set(ladder(props.list.length, [], true, props.house)), children: "Climbin' restraints (one more each round)" })
+      ] })
+    ] });
+  }
+  var payWords = (l3) => l3.map((s3, i4) => (l3.length > 1 ? "round " + (i4 + 1) + ": " : "") + stakeWords(s3)).join("; ");
+  function AutoTick(props) {
+    return /* @__PURE__ */ u2("label", { class: "tick", children: [
+      /* @__PURE__ */ u2("input", { type: "checkbox", checked: props.on, onChange: (e3) => props.set(ticked3(e3)) }),
+      " Roll for me (my dice roll themselves, a couple of seconds apart)"
+    ] });
+  }
+  function RollRow(props) {
+    const t3 = myTurn();
+    if (!t3 || t3.id !== props.id) return null;
+    return /* @__PURE__ */ u2("div", { class: "row", children: [
+      /* @__PURE__ */ u2("button", { class: "btn", onClick: () => rollTurn(props.id), children: [
+        "\u{1F3B2}",
+        " Roll 1d",
+        t3.sides
+      ] }),
+      /* @__PURE__ */ u2("span", { class: "muted", children: "Your roll, whenever you're ready. Left 10 minutes, it rolls itself." })
+    ] });
+  }
+  function GameView(props) {
+    const g2 = props.g, [take, setTake] = d2(() => ladder(g2.rounds, [], false)), [said3, setSaid] = d2(""), [auto, setAutoUi] = d2(autoDefault());
+    const o3 = optsFor(g2.them), mine3 = g2.rolls.filter((r3) => r3.by === g2.side).length;
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: [
+        "\u{1F3B2}",
+        " Super dice with ",
+        who(g2.them)
+      ] }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: [
+        g2.rounds,
+        " round",
+        g2.rounds === 1 ? "" : "s",
+        ", each startin' at 1d100; a 1 loses the round."
+      ] }),
+      g2.pay.length > 0 && /* @__PURE__ */ u2("p", { children: [
+        "If you lose: ",
+        /* @__PURE__ */ u2("b", { children: payWords(g2.pay) })
+      ] }),
+      g2.take.length > 0 && /* @__PURE__ */ u2("p", { children: [
+        "If they lose: ",
+        /* @__PURE__ */ u2("b", { children: payWords(g2.take) })
+      ] }),
+      g2.st === "asked" && /* @__PURE__ */ u2("p", { class: "muted", children: "Asked: waitin' on them to say yes, and set what you'd pay." }),
+      g2.st === "offered" && /* @__PURE__ */ u2("div", { children: [
+        /* @__PURE__ */ u2("p", { children: [
+          "Set what ",
+          /* @__PURE__ */ u2("b", { children: "they" }),
+          " pay for each round they lose (nothin' changed: a restraint a round). Sayin' yes is your say-so for what you'd pay above: your limits still hold, and your safeword stops it all."
+        ] }),
+        /* @__PURE__ */ u2(Ladder, { list: take, set: setTake, o: o3, mn: g2.them }),
+        o3.puns.length === 0 && here(g2.them) && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => askPun(g2.them), children: "Look at their punishments too" }),
+        /* @__PURE__ */ u2(AutoTick, { on: auto, set: setAutoUi }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSaid(accept(g2.g, take, false, auto) || "Said yes: they see what they'd pay, and cast the dice (or back out)."), children: "Say yes" }),
+          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+            backOut(g2.g, "no thank you");
+            setSaid("Said no.");
+          }, children: "Say no" })
+        ] })
+      ] }),
+      g2.st === "ready" && g2.side === "a" && /* @__PURE__ */ u2("div", { children: [
+        /* @__PURE__ */ u2("p", { children: "They said yes. That's what you'd pay. Cast the dice, and there's no backin' out." }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSaid(go2(g2.g) || "The dice are cast."), children: "Cast the dice" }),
+          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+            backOut(g2.g, "changed their mind");
+            setSaid("Backed out.");
+          }, children: "Back out" })
+        ] })
+      ] }),
+      g2.st === "ready" && g2.side === "b" && /* @__PURE__ */ u2("p", { class: "muted", children: "Waitin' on them to cast the dice, or back out." }),
+      (g2.st === "go" || g2.st === "playing" || g2.st === "done") && /* @__PURE__ */ u2("div", { children: [
+        /* @__PURE__ */ u2("p", { children: [
+          "Round ",
+          Math.min(g2.r, g2.rounds),
+          " of ",
+          g2.rounds,
+          ". You've won ",
+          g2.won,
+          ", lost ",
+          g2.lost,
+          ".",
+          g2.st === "done" ? " Over." : ""
+        ] }),
+        /* @__PURE__ */ u2(RollRow, { id: g2.g }),
+        /* @__PURE__ */ u2("ul", { class: "list", children: g2.rolls.slice(-12).map((r3) => /* @__PURE__ */ u2("li", { children: [
+          /* @__PURE__ */ u2("span", { class: "grow", children: [
+            "Round ",
+            r3.r,
+            ": ",
+            r3.by === g2.side ? "you" : nameOf(g2.them),
+            " rolled 1d",
+            r3.sides
+          ] }),
+          /* @__PURE__ */ u2("b", { children: r3.v })
+        ] })) }),
+        g2.st !== "done" && /* @__PURE__ */ u2(AutoTick, { on: g2.auto, set: (on2) => setAuto(on2, g2.g) }),
+        /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("button", { class: "btn", onClick: () => reshow(g2.g), children: "Show the duel" }) }),
+        g2.st !== "done" && /* @__PURE__ */ u2("p", { class: "muted", children: [
+          mine3 ? "" : "Tease them all you like before you roll. ",
+          "Your safeword stops it."
+        ] })
+      ] }),
+      g2.st === "off" && /* @__PURE__ */ u2("p", { class: "muted", children: [
+        "Off: ",
+        g2.why,
+        "."
+      ] }),
+      said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
+    ] });
+  }
+  function HouseView(props) {
+    const x2 = props.x;
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: [
+        "\u{1F3B2}",
+        " Super dice against the house: ",
+        "\u201C",
+        x2.name,
+        "\u201D"
+      ] }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: [
+        x2.rounds,
+        " round",
+        x2.rounds === 1 ? "" : "s",
+        ", each startin' at 1d100; a 1 loses the round. Every round you lose costs you; every one the house loses, you slip free."
+      ] }),
+      /* @__PURE__ */ u2("p", { children: [
+        "A round lost: ",
+        /* @__PURE__ */ u2("b", { children: payWords(x2.stakes) })
+      ] }),
+      /* @__PURE__ */ u2("p", { children: [
+        "Round ",
+        Math.min(x2.r, x2.rounds),
+        " of ",
+        x2.rounds,
+        ". Slipped ",
+        x2.won,
+        ", paid for ",
+        x2.lost,
+        ".",
+        x2.st === "done" ? " Over." : x2.st === "off" ? " Stopped." : ""
+      ] }),
+      /* @__PURE__ */ u2(RollRow, { id: x2.id }),
+      /* @__PURE__ */ u2("ul", { class: "list", children: x2.rolls.slice(-12).map((r3) => /* @__PURE__ */ u2("li", { children: [
+        /* @__PURE__ */ u2("span", { class: "grow", children: [
+          "Round ",
+          r3.r,
+          ": ",
+          r3.me ? "you" : HOUSE,
+          " rolled 1d",
+          r3.sides
+        ] }),
+        /* @__PURE__ */ u2("b", { children: r3.v })
+      ] })) }),
+      x2.st === "playing" && /* @__PURE__ */ u2(AutoTick, { on: x2.auto, set: (on2) => setAuto(on2, x2.id) }),
+      /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("button", { class: "btn", onClick: () => reshow(x2.id), children: "Show the duel" }) })
+    ] });
+  }
+  function TheirDiceCard(props) {
+    const mn = props.mn, g2 = gameWith(mn), [rounds, setRounds] = d2(1), [take, setTake] = d2(() => ladder(1, [], false)), [said3, setSaid] = d2(""), [auto, setAutoUi] = d2(autoDefault());
+    if (g2) return /* @__PURE__ */ u2(GameView, { g: g2 });
+    const can = here(mn) && !!props.ver && runsDeed(mn), o3 = optsFor(mn);
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: [
+        "\u{1F3B2}",
+        " Super dice"
+      ] }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: "Roll against them: 1d100, then each rolls as many sides as the last came up, till a 1 loses. So many rounds, and you set what they pay for each one they lose; they set yours. Both see it all before the first roll. Each of you rolls when you're ready, and the room watches." }),
+      !can && /* @__PURE__ */ u2("p", { class: "muted", children: "In the same room, and they need the Deed." }),
+      can && /* @__PURE__ */ u2("div", { children: [
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("label", { children: [
+            "Rounds ",
+            /* @__PURE__ */ u2("select", { "aria-label": "Rounds", value: String(rounds), onChange: (e3) => {
+              const n3 = Number(sel(e3));
+              setRounds(n3);
+              setTake(ladder(n3, take, false));
+            }, children: Array.from({ length: MAX_ROUNDS }, (_2, i4) => /* @__PURE__ */ u2("option", { value: String(i4 + 1), children: i4 + 1 })) })
+          ] }),
+          o3.puns.length === 0 && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => askPun(mn), children: "Look at their punishments too" })
+        ] }),
+        /* @__PURE__ */ u2(Ladder, { list: take, set: setTake, o: o3, mn }),
+        /* @__PURE__ */ u2(AutoTick, { on: auto, set: setAutoUi }),
+        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSaid(challenge(mn, rounds, take, false, auto) || "Asked: they see what they'd pay, and set yours."), children: "Challenge them" })
+      ] }),
+      said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
+    ] });
+  }
+  function DiceScreen() {
+    const [spec, setSpec] = d2("1d20"), [said3, setSaid] = d2(""), [watch, setW] = d2(watchDuels());
+    const list3 = allGames().filter((g2) => g2.st !== "off" || Date.now() - g2.at < 6e5).slice(0, 6), hs = allHouses().filter((x2) => x2.st === "playing" || Date.now() - x2.at < 6e5).slice(0, 3);
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          "\u{1F3B2}",
+          " Roll"
+        ] }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: "Rolled out loud to the room. 1d20, 2d6+3, d100: up to 20 dice of up to 1000 sides. Or /deed roll 2d6 (and /deed roll on its own rolls your turn in super dice)." }),
+        /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("input", { "aria-label": "Dice", value: spec, onInput: (e3) => setSpec(e3.currentTarget.value), style: "width:8em" }),
+          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+            const r3 = rollDice(spec);
+            setSaid(r3 ? "You rolled " + r3.total + "." : "Dice like 1d20 or 2d6+3.");
+          }, children: "Roll" })
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "tick", children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: watch, onChange: (e3) => {
+            setWatch(ticked3(e3));
+            setW(ticked3(e3));
+          } }),
+          " Show other people's super dice duels on my screen"
+        ] }),
+        said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
+      ] }),
+      hs.map((x2) => /* @__PURE__ */ u2(HouseView, { x: x2 })),
+      list3.length ? list3.map((g2) => /* @__PURE__ */ u2(GameView, { g: g2 })) : !hs.length ? /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { class: "muted", children: "No super dice yet. Challenge somebody from their page (their profile's Deed button)." }) }) : null
+    ] });
+  }
+
   // deed/src/ui/punish.tsx
   var val3 = (e3) => e3.currentTarget.value;
-  var ticked3 = (e3) => e3.currentTarget.checked;
+  var ticked4 = (e3) => e3.currentTarget.checked;
   var left2 = (r3) => {
-    if (r3.kind === "lines") return (r3.count || 0) - (r3.done || 0) + " of " + (r3.count || 0) + " lines left" + (r3.until ? ", or " + mins(Math.max(1, Math.ceil((r3.until - now()) / 6e4))) : "");
-    return r3.until ? mins(Math.max(1, Math.ceil((r3.until - now()) / 6e4))) + " left" : "till it's lifted";
+    if (r3.kind === "lines") return (r3.count || 0) - (r3.done || 0) + " of " + (r3.count || 0) + " lines left" + (r3.until ? ", or " + mins2(Math.max(1, Math.ceil((r3.until - now()) / 6e4))) : "");
+    return r3.until ? mins2(Math.max(1, Math.ceil((r3.until - now()) / 6e4))) + " left" : "till it's lifted";
   };
   function viewOf2(mn) {
     if (!mn || mn === me()) return { mn: 0, defs: punDefs(), running: punRunning(), may: !canPun(me()), why: canPun(me()) ? PUN_WHY[canPun(me())] : "" };
@@ -7722,7 +8668,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function MakeCard(props) {
-    const { mn } = props, [m3, setM] = d2({ kind: "item", mins: 30, from: "worn", lock: "", off: true, tell: false, count: 10, quiet: true, kinds: ["item", "cloth"], strict: true }), [msg, setMsg] = d2("");
+    const { mn } = props, [m3, setM] = d2(() => ({ kind: "item", mins: 30, from: "worn", lock: "", off: true, tell: false, count: 10, quiet: true, kinds: ["item", "cloth"], strict: true, ...props.start || {} })), [msg, setMsg] = d2("");
+    const show = (k3) => !(props.hide || []).includes(k3);
     const [ch, setCh] = d2("worn");
     const put2 = (x2) => setM({ ...m3, ...x2 });
     const groups = itemGroups(), rules = allDefs().filter((d3) => d3.id.indexOf("settings.") !== 0);
@@ -7765,7 +8712,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           /* @__PURE__ */ u2("option", { value: "lines", children: KIND_NAMES.lines }),
           /* @__PURE__ */ u2("option", { value: "shift", children: KIND_NAMES.shift }),
           /* @__PURE__ */ u2("option", { value: "dose", children: KIND_NAMES.dose }),
-          PROPRIETORS.includes(mn || me()) && /* @__PURE__ */ u2("option", { value: "krypto", children: KIND_NAMES.krypto })
+          show("dice") && /* @__PURE__ */ u2("option", { value: "dice", children: [
+            "\u{1F3B2} ",
+            KIND_NAMES.dice
+          ] }),
+          show("krypto") && PROPRIETORS.includes(mn || me()) && /* @__PURE__ */ u2("option", { value: "krypto", children: KIND_NAMES.krypto })
         ] })
       ] }),
       /* @__PURE__ */ u2("label", { class: "field", children: [
@@ -7798,21 +8749,21 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             /* @__PURE__ */ u2("div", { class: "row", children: ["item", "cloth", "body"].map((k3) => {
               const ks = Array.isArray(m3.kinds) ? m3.kinds : [];
               return /* @__PURE__ */ u2("label", { class: "tick", children: [
-                /* @__PURE__ */ u2("input", { type: "checkbox", checked: ks.includes(k3), onChange: (e3) => put2({ kinds: ticked3(e3) ? [.../* @__PURE__ */ new Set([...ks, k3])] : ks.filter((x2) => x2 !== k3) }) }),
+                /* @__PURE__ */ u2("input", { type: "checkbox", checked: ks.includes(k3), onChange: (e3) => put2({ kinds: ticked4(e3) ? [.../* @__PURE__ */ new Set([...ks, k3])] : ks.filter((x2) => x2 !== k3) }) }),
                 " ",
                 k3 === "item" ? "restraints and toys" : k3 === "cloth" ? "clothes" : "the body's own (hair, eyes...)"
               ] });
             }) })
           ] }),
           /* @__PURE__ */ u2("label", { class: "tick", children: [
-            /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.empty === true, onChange: (e3) => put2({ empty: ticked3(e3) }) }),
+            /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.empty === true, onChange: (e3) => put2({ empty: ticked4(e3) }) }),
             " The bare slots of those sorts too: they're kept bare"
           ] })
         ] }),
         ch === "outfit" && /* @__PURE__ */ u2(OutfitSource, { mn, m: m3, put: put2, worn: false }),
         ch === "one" && /* @__PURE__ */ u2(OneSource, { mn, m: m3, put: put2, groups: curseGroups().filter((s3) => !s3.body), worn: false }),
         /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.strict !== false, onChange: (e3) => put2({ strict: ticked3(e3) }) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.strict !== false, onChange: (e3) => put2({ strict: ticked4(e3) }) }),
           " Kept just as it is (its colour and settings come back too)"
         ] }),
         /* @__PURE__ */ u2("p", { class: "muted", children: [
@@ -7827,7 +8778,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           /* @__PURE__ */ u2("select", { "aria-label": "Locked with", value: String(m3.lock || ""), onChange: (e3) => put2({ lock: val3(e3) }), children: LOCKS.map((l3) => /* @__PURE__ */ u2("option", { value: l3.id, children: l3.label })) })
         ] }),
         (m3.kind !== "curse" || ch !== "worn") && /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.off !== false, onChange: (e3) => put2({ off: ticked3(e3) }) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.off !== false, onChange: (e3) => put2({ off: ticked4(e3) }) }),
           " It comes off when it's over (unless it was on already)"
         ] })
       ] }),
@@ -7852,11 +8803,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           /* @__PURE__ */ u2("input", { type: "number", min: 1, max: 100, value: String(m3.count), size: 6, onInput: (e3) => put2({ count: Number(val3(e3)) }) })
         ] }),
         /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.quiet !== false, onChange: (e3) => put2({ quiet: ticked3(e3) }) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.quiet !== false, onChange: (e3) => put2({ quiet: ticked4(e3) }) }),
           " No talkin' out loud till they're written"
         ] })
       ] }),
       m3.kind === "dose" && /* @__PURE__ */ u2(DoseFields, { m: m3, mn, put: put2 }),
+      m3.kind === "dice" && /* @__PURE__ */ u2(DiceFields, { m: m3, mn, put: put2 }),
       m3.kind === "krypto" && /* @__PURE__ */ u2("p", { class: "muted", children: [
         mn ? "Their" : "Your",
         " kryptonite, from the farm's books: for that long ",
@@ -7873,20 +8825,35 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         mn ? "Their" : "Your",
         " safeword ends it."
       ] }),
-      m3.kind !== "dose" && /* @__PURE__ */ u2("label", { class: "field", children: [
+      m3.kind !== "dose" && m3.kind !== "dice" && /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: m3.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : m3.kind === "krypto" ? "For how long (minutes, 30 to 240)" : m3.kind === "shift" ? "To be worked within (minutes, 0 = owed till it's worked)" : "For how long (minutes, 0 = till it's lifted)" }),
         /* @__PURE__ */ u2("input", { type: "number", min: 0, max: 10080, value: String(m3.mins), size: 6, onInput: (e3) => put2({ mins: Number(val3(e3)) }) })
       ] }),
       /* @__PURE__ */ u2("label", { class: "tick", children: [
-        /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.tell === true, onChange: (e3) => put2({ tell: ticked3(e3) }) }),
+        /* @__PURE__ */ u2("input", { type: "checkbox", checked: m3.tell === true, onChange: (e3) => put2({ tell: ticked4(e3) }) }),
         " Tell the room when it starts and ends"
       ] }),
-      /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("button", { class: "btn", onClick: make, children: "Make it" }) }),
+      /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("button", { class: "btn", onClick: make, children: props.go || "Make it" }) }),
       msg && /* @__PURE__ */ u2("div", { class: "say", children: msg })
     ] });
   }
+  function DiceFields(props) {
+    const { m: m3, mn, put: put2 } = props, dc = m3.dice && typeof m3.dice === "object" ? m3.dice : {};
+    const rounds = Math.max(1, Math.min(MAX_ROUNDS, Number(dc.rounds) || 3)), stakes = ladder(rounds, dc.stakes, true, true);
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("p", { class: "muted", children: "They play super dice against the house (their own Deed rolls for it, so nobody else need be there): 1d100, then each die as big as the last roll, till a 1. Every round they lose costs them what's set below, as from you; every round the house loses, they slip free. Over when the last round's played. They roll their own die when they're ready, and the room watches." }),
+      /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "Rounds" }),
+        /* @__PURE__ */ u2("select", { "aria-label": "Rounds", value: String(rounds), onChange: (e3) => {
+          const n3 = Number(val3(e3));
+          put2({ dice: { rounds: n3, stakes: ladder(n3, stakes, true, true) } });
+        }, children: Array.from({ length: MAX_ROUNDS }, (_2, i4) => /* @__PURE__ */ u2("option", { value: String(i4 + 1), children: i4 + 1 })) })
+      ] }),
+      /* @__PURE__ */ u2(Ladder, { list: stakes, set: (l3) => put2({ dice: { rounds, stakes: l3 } }), o: optsFor(mn), mn, house: true })
+    ] });
+  }
   function DoseFields(props) {
-    const { m: m3, mn, put: put2 } = props, D3 = dosing(), book2 = D3 ? D3.book() : [];
+    const { m: m3, mn, put: put2 } = props, D4 = dosing(), book2 = D4 ? D4.book() : [];
     const rows = Array.isArray(m3.doses) && m3.doses.length ? m3.doses : [{ id: "", strength: "whole" }];
     const set = (i4, x2) => put2({ doses: rows.map((r3, j3) => j3 === i4 ? { ...r3, ...x2 } : r3) });
     const how = String(m3.how || "once");
@@ -7956,9 +8923,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function LoadFields(props) {
     const { load: load2, r: r3, put: put2, n: n3 } = props, m3 = LOAD_RE.exec(r3.p || "") || ["", "vulva", "50", ""];
-    const h3 = m3[1], ml = Number(m3[2]), ovi = !!m3[3], lu = r3.lu && UNITS[r3.lu] ? r3.lu : "ml";
+    const h4 = m3[1], ml = Number(m3[2]), ovi = !!m3[3], lu = r3.lu && UNITS[r3.lu] ? r3.lu : "ml";
     const lq = r3.lq ?? String(Math.round(ml / UNITS[lu][0] * 100) / 100);
-    const enc = (x2) => (x2.h ?? h3) + "=" + Math.max(1, Math.min(LOAD_MAX, Math.round(x2.ml ?? ml))) + (x2.ovi ?? ovi ? ",ovi=1" : "");
+    const enc = (x2) => (x2.h ?? h4) + "=" + Math.max(1, Math.min(LOAD_MAX, Math.round(x2.ml ?? ml))) + (x2.ovi ?? ovi ? ",ovi=1" : "");
     const want = Number(lq) * UNITS[lu][0], over = want > LOAD_MAX;
     const amount = (q2, u4) => {
       const v3 = Number(q2) * UNITS[u4][0];
@@ -7967,7 +8934,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return /* @__PURE__ */ u2("div", { children: [
       /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "Where" }),
-        /* @__PURE__ */ u2("select", { "aria-label": "Where " + n3, value: h3, onChange: (e3) => put2({ p: enc({ h: val3(e3) }) }), children: load2.holes.map((x2) => /* @__PURE__ */ u2("option", { value: x2.v, children: x2.label })) })
+        /* @__PURE__ */ u2("select", { "aria-label": "Where " + n3, value: h4, onChange: (e3) => put2({ p: enc({ h: val3(e3) }) }), children: load2.holes.map((x2) => /* @__PURE__ */ u2("option", { value: x2.v, children: x2.label })) })
       ] }),
       /* @__PURE__ */ u2("div", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "How much" }),
@@ -7983,12 +8950,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       !(want > 0) && /* @__PURE__ */ u2("p", { class: "muted", children: "Put in how much." }),
       /* @__PURE__ */ u2("label", { class: "tick", children: [
-        /* @__PURE__ */ u2("input", { type: "checkbox", "aria-label": "Ovipositor " + n3, checked: ovi, onChange: (e3) => put2({ p: enc({ ovi: ticked3(e3) }) }) }),
+        /* @__PURE__ */ u2("input", { type: "checkbox", "aria-label": "Ovipositor " + n3, checked: ovi, onChange: (e3) => put2({ p: enc({ ovi: ticked4(e3) }) }) }),
         " An ovipositor's: it pumps a clutch of eggs in with it"
       ] }),
       ovi && /* @__PURE__ */ u2("p", { class: "muted", children: "Eggs only go in a pussy or an ass, and only for somebody who's said ?eggs on at the farm. The farm girl books the clutch the next time they're in her room, and they lay it a couple of days on." }),
       /* @__PURE__ */ u2("label", { class: "tick", children: [
-        /* @__PURE__ */ u2("input", { type: "checkbox", "aria-label": "Addictive " + n3, checked: !!r3.hook, onChange: (e3) => put2({ hook: ticked3(e3) ? [] : void 0 }) }),
+        /* @__PURE__ */ u2("input", { type: "checkbox", "aria-label": "Addictive " + n3, checked: !!r3.hook, onChange: (e3) => put2({ hook: ticked4(e3) ? [] : void 0 }) }),
         " Addictive: they'll keep thinkin' about whose seed it was"
       ] }),
       r3.hook && /* @__PURE__ */ u2("label", { class: "field", children: [
@@ -8032,7 +8999,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       !v3.defs.length ? /* @__PURE__ */ u2("p", { class: "muted", children: "No punishments made yet: make one just for this rule, below, or on the Punishments page." }) : /* @__PURE__ */ u2("div", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "What it brings" }),
         /* @__PURE__ */ u2("div", { class: "row", children: v3.defs.map((p3) => /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: c3.ids.includes(p3.id), disabled: off, onChange: (e3) => put2({ ids: ticked3(e3) ? [...c3.ids, p3.id].slice(0, 10) : c3.ids.filter((x2) => x2 !== p3.id) }) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: c3.ids.includes(p3.id), disabled: off, onChange: (e3) => put2({ ids: ticked4(e3) ? [...c3.ids, p3.id].slice(0, 10) : c3.ids.filter((x2) => x2 !== p3.id) }) }),
           " ",
           p3.name
         ] })) })
@@ -8349,15 +9316,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function RuleWhenScreen(props) {
     const mn = props.mn || 0, b2 = bookOf(mn), [c3, setC] = d2(null), [msg, setMsg] = d2(""), [bad, setBad] = d2(false);
     if (!b2) return /* @__PURE__ */ u2(TheirBookAsk, { mn });
-    const cur = c3 || b2.book, off = !b2.may || !b2.mn && b2.hard;
+    const cur2 = c3 || b2.book, off = !b2.may || !b2.mn && b2.hard;
     const save2 = () => {
       if (b2.mn) {
-        askBookSet(mn, cur);
+        askBookSet(mn, cur2);
         setMsg("Sent: their Deed answers.");
         setBad(false);
         return;
       }
-      const why = setBookCond(me(), cur);
+      const why = setBookCond(me(), cur2);
       setBad(!!why);
       setMsg(why ? RULE_WHY[why] : "Saved.");
       if (!why) setC(null);
@@ -8373,7 +9340,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("b", { children: condWords(b2.book) }),
         "."
       ] }),
-      /* @__PURE__ */ u2(CondEdit, { c: cur, on: setC, off }),
+      /* @__PURE__ */ u2(CondEdit, { c: cur2, on: setC, off }),
       /* @__PURE__ */ u2("div", { class: "row", children: [
         /* @__PURE__ */ u2("button", { class: "btn", disabled: off || !c3, onClick: save2, children: "Save" }),
         /* @__PURE__ */ u2("button", { class: "btn", disabled: off, onClick: () => setC(freshCond()), children: "Always" })
@@ -8512,7 +9479,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function PlanForm(props) {
     const [kind, setKind] = d2("stock"), [dkind, setDkind] = d2("labour"), [mode, setMode] = d2("days"), [days2, setDays] = d2([1, 2, 3, 4, 5]);
     const [from, setFrom] = d2("09:00"), [to, setTo] = d2("10:00"), [mins5, setMins] = d2(60), [hours, setHours] = d2(5), [name, setName2] = d2("");
-    const [auto, setAuto] = d2(true), [pauses, setPauses] = d2(3), [early, setEarly] = d2(true), [dress, setDress] = d2(true), [said3, setSaid] = d2("");
+    const [auto, setAuto2] = d2(true), [pauses, setPauses] = d2(3), [early, setEarly] = d2(true), [dress, setDress] = d2(true), [said3, setSaid] = d2("");
     const add2 = () => {
       setSaid(props.onSet({ kind, dkind, name, mode, days: days2, from: toMin(from), to: toMin(to), mins: mins5, hours, auto, pauses, early, dress }));
       draw();
@@ -8549,7 +9516,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         " to",
         /* @__PURE__ */ u2("input", { type: "text", "aria-label": "To", size: 5, value: to, onInput: (e3) => setTo(e3.currentTarget.value) }),
         /* @__PURE__ */ u2("label", { children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: auto, onChange: (e3) => setAuto(e3.currentTarget.checked) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: auto, onChange: (e3) => setAuto2(e3.currentTarget.checked) }),
           " clocks in by itself"
         ] })
       ] }),
@@ -8695,15 +9662,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/deeds.tsx
   var val4 = (e3) => e3.currentTarget.value;
-  var ticked4 = (e3) => e3.currentTarget.checked;
+  var ticked5 = (e3) => e3.currentTarget.checked;
   var STATE = { draft: "draft", offered: "offered", signed: "signed", ended: "over", declined: "turned down" };
-  var leftOf = (c3) => c3.st !== "signed" ? STATE[c3.st] : !c3.until ? "till it's released" : mins2((c3.until - now()) / 6e4) + " left";
+  var leftOf = (c3) => c3.st !== "signed" ? STATE[c3.st] : !c3.until ? "till it's released" : mins((c3.until - now()) / 6e4) + " left";
   var punName = (p3) => typeof p3.name === "string" && p3.name ? p3.name : KIND_NAMES[p3.kind] || String(p3.kind);
   function waitNote(c3, k3) {
-    const h3 = waitsBehind(c3, k3);
-    if (!h3) return "";
+    const h4 = waitsBehind(c3, k3);
+    if (!h4) return "";
     const r3 = k3.k === "rule" ? k3.rule : "";
-    return (c3.st === "offered" ? "Signed, this one waits its turn" : "Waitin' its turn") + ": \u201C" + h3.title + "\u201D (" + who(h3.writer) + "'s) holds this rule first, and this takes over when that lets go." + (adds(r3) ? " Meanwhile its list adds to that one's." : "");
+    return (c3.st === "offered" ? "Signed, this one waits its turn" : "Waitin' its turn") + ": \u201C" + h4.title + "\u201D (" + who(h4.writer) + "'s) holds this rule first, and this takes over when that lets go." + (adds(r3) ? " Meanwhile its list adds to that one's." : "");
   }
   function Row(props) {
     const c3 = props.c;
@@ -8861,7 +9828,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           " ",
           "It holds ",
           lengthWords(c3),
-          c3.st === "signed" && c3.until ? " (" + mins2((c3.until - now()) / 6e4) + " left)" : "",
+          c3.st === "signed" && c3.until ? " (" + mins((c3.until - now()) / 6e4) + " left)" : "",
           ". Who may end it early: ",
           END_WORDS[c3.end],
           " (the writer can always let ",
@@ -8971,7 +9938,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var UNIT_MINS = { min: 1, h: 60, d: 1440 };
   var RULE_DEFS = () => allDefs().map((d3) => ({ id: d3.id, name: d3.name, group: d3.group }));
   function Desk(props) {
-    const c3 = props.c, [pick2, setPick] = d2(""), [words2, setWords2] = d2(""), [to, setTo] = d2(0), [msg, setMsg] = d2("");
+    const c3 = props.c, [pick3, setPick] = d2(""), [words2, setWords2] = d2(""), [to, setTo] = d2(0), [msg, setMsg] = d2("");
     const [unit, setUnit] = d2(c3.mins % 1440 === 0 ? "d" : c3.mins % 60 === 0 ? "h" : "min");
     const put2 = (patch) => {
       const w3 = putDraft(c3.id, patch);
@@ -8996,7 +9963,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           /* @__PURE__ */ u2("textarea", { rows: 3, maxLength: 300, value: c3.note, onInput: (e3) => put2({ note: val4(e3) }) })
         ] }),
         /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: c3.mins === 0, onChange: (e3) => put2({ mins: ticked4(e3) ? 0 : 1440 }) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: c3.mins === 0, onChange: (e3) => put2({ mins: ticked5(e3) ? 0 : 1440 }) }),
           " Till it's released"
         ] }),
         c3.mins > 0 && /* @__PURE__ */ u2("div", { class: "row", children: [
@@ -9018,7 +9985,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           /* @__PURE__ */ u2("select", { value: c3.end, onChange: (e3) => put2({ end: val4(e3) }), children: Object.keys(END_WORDS).map((k3) => /* @__PURE__ */ u2("option", { value: k3, children: END_WORDS[k3] })) })
         ] }),
         /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: c3.hard, onChange: (e3) => put2({ hard: ticked4(e3) }) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: c3.hard, onChange: (e3) => put2({ hard: ticked5(e3) }) }),
           " It needs hardcore: signin' puts them in it for its length, with you holdin' a key (then their safeword asks their keyholders, instead of endin' it)"
         ] })
       ] }),
@@ -9035,7 +10002,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         c3.clauses.length < MAX_CLAUSES && /* @__PURE__ */ u2("div", { children: [
           /* @__PURE__ */ u2("label", { class: "field", children: [
             /* @__PURE__ */ u2("span", { children: "Add a rule" }),
-            /* @__PURE__ */ u2("select", { value: pick2, onChange: (e3) => setPick(val4(e3)), children: [
+            /* @__PURE__ */ u2("select", { value: pick3, onChange: (e3) => setPick(val4(e3)), children: [
               /* @__PURE__ */ u2("option", { value: "", children: "(pick one)" }),
               GROUPS.map((g2) => {
                 const ds = RULE_DEFS().filter((d3) => d3.group === g2.id && !used.includes(d3.id));
@@ -9043,8 +10010,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
               })
             ] })
           ] }),
-          /* @__PURE__ */ u2("button", { class: "btn", disabled: !pick2, onClick: () => {
-            put2({ clauses: [...c3.clauses, { k: "rule", rule: pick2, set: {}, text: "", pi: [], n: 1, win: 60, again: "stack" }] });
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: !pick3, onClick: () => {
+            put2({ clauses: [...c3.clauses, { k: "rule", rule: pick3, set: {}, text: "", pi: [], n: 1, win: 60, again: "stack" }] });
             setPick("");
           }, children: "Add the rule" }),
           /* @__PURE__ */ u2("label", { class: "field", children: [
@@ -9137,7 +10104,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("div", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "Breakin' it brings" }),
         /* @__PURE__ */ u2("div", { class: "row", children: c3.puns.length ? c3.puns.map((p3, i4) => /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: k3.pi.includes(i4), onChange: (e3) => put2({ pi: ticked4(e3) ? [...k3.pi, i4] : k3.pi.filter((x2) => x2 !== i4) }) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: k3.pi.includes(i4), onChange: (e3) => put2({ pi: ticked5(e3) ? [...k3.pi, i4] : k3.pi.filter((x2) => x2 !== i4) }) }),
           " ",
           punName(p3)
         ] })) : /* @__PURE__ */ u2("small", { class: "muted", children: "(no punishments made yet: a break's only written in their Ledger)" }) })
@@ -9161,7 +10128,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         ] })
       ] }),
       k3.pi.length > 1 && /* @__PURE__ */ u2("label", { class: "tick", children: [
-        /* @__PURE__ */ u2("input", { type: "checkbox", checked: !!k3.climb, onChange: (e3) => put2({ climb: ticked4(e3) }) }),
+        /* @__PURE__ */ u2("input", { type: "checkbox", checked: !!k3.climb, onChange: (e3) => put2({ climb: ticked5(e3) }) }),
         " Climb a step each time: one punishment at a time, in the order ticked, the next one up if it's broken again inside a week (a clean week starts it over)"
       ] })
     ] });
@@ -9986,7 +10953,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function Presets() {
-    const [sure, setSure] = d2(""), why = canPreset(), cur = st().preset;
+    const [sure, setSure] = d2(""), why = canPreset(), cur2 = st().preset;
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: "\u{1F4DC} Presets" }),
       /* @__PURE__ */ u2("p", { class: "muted", children: [
@@ -10000,7 +10967,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         return /* @__PURE__ */ u2("li", { children: [
           /* @__PURE__ */ u2("span", { class: "grow", children: [
             /* @__PURE__ */ u2("b", { children: p3.name }),
-            cur === p3.id && /* @__PURE__ */ u2("span", { class: "chip acc", style: "margin-left:6px", children: "on" }),
+            cur2 === p3.id && /* @__PURE__ */ u2("span", { class: "chip acc", style: "margin-left:6px", children: "on" }),
             /* @__PURE__ */ u2("br", {}),
             /* @__PURE__ */ u2("span", { class: "muted", children: p3.about }),
             lock2 && sure === p3.id && /* @__PURE__ */ u2("label", { class: "tick", children: [
@@ -10014,7 +10981,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
               /* @__PURE__ */ u2("span", { children: "I understand: I can't take it off myself. Somebody with the say, or my safeword, gives it back." })
             ] })
           ] }),
-          /* @__PURE__ */ u2("button", { class: "btn" + (lock2 ? " bad" : ""), disabled: !!why || cur === p3.id, onClick: () => {
+          /* @__PURE__ */ u2("button", { class: "btn" + (lock2 ? " bad" : ""), disabled: !!why || cur2 === p3.id, onClick: () => {
             if (lock2) setSure(p3.id);
             else {
               putPreset(p3.id);
@@ -10970,7 +11937,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return "";
   }
   var G2 = () => W;
-  var pick = (list3, word) => {
+  var pick2 = (list3, word) => {
     const w3 = String(word || "").toLowerCase().trim();
     return list3.find((x2) => x2[0] === w3 || x2[1].toLowerCase() === w3 || (x2[2] || "").toLowerCase() === w3);
   };
@@ -11078,7 +12045,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const id = d3.id, arg = oneLine(text, 150), no = (key, why) => ({ ok: false, key, why });
     const P4 = W.Player;
     if (id === "eyes" || id === "mouth" || id === "emoticon") {
-      const list3 = id === "eyes" ? EYES : id === "mouth" ? MOUTH : EMOTICONS, x2 = pick(list3, arg);
+      const list3 = id === "eyes" ? EYES : id === "mouth" ? MOUTH : EMOTICONS, x2 = pick2(list3, arg);
       if (!x2) return no("noarg", "'s Deed: " + id + " takes one of " + list3.map((y3) => y3[0]).join(", ") + ".");
       if (!face(id === "eyes" ? "Eyes" : id === "mouth" ? "Mouth" : "Emoticon", x2[2])) return no("cant", " can't, just now: " + id + ".");
       const words2 = id === "eyes" ? x2[0] === "open" ? "opens your eyes" : x2[0] === "close" ? "closes your eyes" : "has you " + x2[1].toLowerCase() : id === "mouth" ? x2[0] === "close" ? "closes your mouth" : x2[0] === "smile" ? "makes you smile" : "has your mouth " + x2[1].toLowerCase() : "sets your emoticon: " + x2[1].toLowerCase();
@@ -12061,233 +13028,31 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
 
-  // deed/src/ui/dice.tsx
-  var MINS = [5, 10, 15, 30, 60, 120, 240];
-  var sel = (e3) => e3.currentTarget.value;
-  function optsFor(mn) {
-    const P4 = theirPun(mn);
-    return { puns: P4 && Array.isArray(P4.defs) ? P4.defs.map((d3) => ({ id: d3.id, name: d3.name })) : [], drafts: dealsWrote().filter((d3) => d3.st === "draft" && d3.clauses.length).map((d3) => ({ id: d3.id, title: d3.title })) };
-  }
-  function StakeEdit(props) {
-    const s3 = props.s, o3 = props.o, put2 = (p3) => props.set({ ...s3, ...p3 });
-    const kind = (k3) => props.set(k3 === "lines" ? { k: k3, text: "I lost at dice", n: 5 } : k3 === "rule" ? { k: k3, rule: "speech.talk", mins: 30 } : k3 === "pun" && o3.puns[0] ? { k: k3, pid: o3.puns[0].id, label: o3.puns[0].name } : k3 === "deed" && o3.drafts[0] ? { k: k3, did: o3.drafts[0].id, label: o3.drafts[0].title } : { k: "slots", n: 1, mins: 15 });
-    return /* @__PURE__ */ u2("span", { class: "row", children: [
-      /* @__PURE__ */ u2("select", { "aria-label": "What's at stake", value: s3.k, onChange: (e3) => kind(sel(e3)), children: [
-        /* @__PURE__ */ u2("option", { value: "slots", children: "Restraints" }),
-        /* @__PURE__ */ u2("option", { value: "lines", children: "Lines to write" }),
-        /* @__PURE__ */ u2("option", { value: "rule", children: "A rule for a while" }),
-        o3.puns.length > 0 && /* @__PURE__ */ u2("option", { value: "pun", children: "One of their punishments" }),
-        o3.drafts.length > 0 && /* @__PURE__ */ u2("option", { value: "deed", children: "A Deed of yours" })
-      ] }),
-      s3.k === "slots" && /* @__PURE__ */ u2("span", { children: [
-        /* @__PURE__ */ u2("select", { "aria-label": "How many", value: String(s3.n), onChange: (e3) => put2({ n: Number(sel(e3)) }), children: [1, 2, 3, 4, 5].map((n3) => /* @__PURE__ */ u2("option", { value: String(n3), children: n3 })) }),
-        " for ",
-        /* @__PURE__ */ u2("select", { "aria-label": "How long", value: String(s3.mins), onChange: (e3) => put2({ mins: Number(sel(e3)) }), children: MINS.map((m3) => /* @__PURE__ */ u2("option", { value: String(m3), children: [
-          m3,
-          " min"
-        ] })) })
-      ] }),
-      s3.k === "lines" && /* @__PURE__ */ u2("span", { children: [
-        /* @__PURE__ */ u2("input", { "aria-label": "The line", maxLength: 120, value: s3.text, onInput: (e3) => put2({ text: e3.currentTarget.value }) }),
-        " \xD7",
-        /* @__PURE__ */ u2("select", { "aria-label": "How many lines", value: String(s3.n), onChange: (e3) => put2({ n: Number(sel(e3)) }), children: [1, 3, 5, 10, 20, 30].map((n3) => /* @__PURE__ */ u2("option", { value: String(n3), children: n3 })) })
-      ] }),
-      s3.k === "rule" && /* @__PURE__ */ u2("span", { children: [
-        /* @__PURE__ */ u2("select", { "aria-label": "Which rule", value: s3.rule, onChange: (e3) => put2({ rule: sel(e3) }), children: allDefs().map((d3) => /* @__PURE__ */ u2("option", { value: d3.id, children: d3.name })) }),
-        " for ",
-        /* @__PURE__ */ u2("select", { "aria-label": "How long", value: String(s3.mins), onChange: (e3) => put2({ mins: Number(sel(e3)) }), children: MINS.map((m3) => /* @__PURE__ */ u2("option", { value: String(m3), children: [
-          m3,
-          " min"
-        ] })) })
-      ] }),
-      s3.k === "pun" && /* @__PURE__ */ u2("select", { "aria-label": "Which punishment", value: s3.pid, onChange: (e3) => {
-        const p3 = o3.puns.find((x2) => x2.id === sel(e3));
-        if (p3) put2({ pid: p3.id, label: p3.name });
-      }, children: o3.puns.map((p3) => /* @__PURE__ */ u2("option", { value: p3.id, children: p3.name })) }),
-      s3.k === "deed" && /* @__PURE__ */ u2("select", { "aria-label": "Which Deed", value: s3.did, onChange: (e3) => {
-        const d3 = o3.drafts.find((x2) => x2.id === sel(e3));
-        if (d3) put2({ did: d3.id, label: d3.title });
-      }, children: o3.drafts.map((d3) => /* @__PURE__ */ u2("option", { value: d3.id, children: d3.title })) })
-    ] });
-  }
-  function Ladder(props) {
-    return /* @__PURE__ */ u2("div", { children: [
-      /* @__PURE__ */ u2("ul", { class: "list", children: props.list.map((s3, i4) => /* @__PURE__ */ u2("li", { children: [
-        /* @__PURE__ */ u2("span", { class: "grow", children: /* @__PURE__ */ u2("b", { children: props.list.length > 1 ? "Round " + (i4 + 1) : "If they lose" }) }),
-        /* @__PURE__ */ u2(StakeEdit, { s: s3, o: props.o, set: (x2) => props.set(props.list.map((y3, j3) => j3 === i4 ? x2 : y3)) })
-      ] })) }),
-      props.list.length > 1 && /* @__PURE__ */ u2("div", { class: "row", children: [
-        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => props.set(props.list.map(() => ({ ...props.list[0] }))), children: "The same every round" }),
-        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => props.set(ladder(props.list.length, [], true)), children: "Climbin' restraints (one more each round)" })
-      ] })
-    ] });
-  }
-  var payWords = (l3) => l3.map((s3, i4) => (l3.length > 1 ? "round " + (i4 + 1) + ": " : "") + stakeWords(s3)).join("; ");
-  function GameView(props) {
-    const g2 = props.g, [take, setTake] = d2(() => ladder(g2.rounds, [], false)), [said3, setSaid] = d2("");
-    const o3 = optsFor(g2.them), mine3 = g2.rolls.filter((r3) => r3.by === g2.side).length;
-    return /* @__PURE__ */ u2("div", { class: "card", children: [
-      /* @__PURE__ */ u2("h2", { children: [
-        "\u{1F3B2}",
-        " Super dice with ",
-        who(g2.them)
-      ] }),
-      /* @__PURE__ */ u2("p", { class: "muted", children: [
-        g2.rounds,
-        " round",
-        g2.rounds === 1 ? "" : "s",
-        ", each startin' at 1d100; a 1 loses the round."
-      ] }),
-      g2.pay.length > 0 && /* @__PURE__ */ u2("p", { children: [
-        "If you lose: ",
-        /* @__PURE__ */ u2("b", { children: payWords(g2.pay) })
-      ] }),
-      g2.take.length > 0 && /* @__PURE__ */ u2("p", { children: [
-        "If they lose: ",
-        /* @__PURE__ */ u2("b", { children: payWords(g2.take) })
-      ] }),
-      g2.st === "asked" && /* @__PURE__ */ u2("p", { class: "muted", children: "Asked: waitin' on them to say yes, and set what you'd pay." }),
-      g2.st === "offered" && /* @__PURE__ */ u2("div", { children: [
-        /* @__PURE__ */ u2("p", { children: [
-          "Set what ",
-          /* @__PURE__ */ u2("b", { children: "they" }),
-          " pay for each round they lose (nothin' changed: a restraint a round). Sayin' yes is your say-so for what you'd pay above: your limits still hold, and your safeword stops it all."
-        ] }),
-        /* @__PURE__ */ u2(Ladder, { list: take, set: setTake, o: o3 }),
-        o3.puns.length === 0 && here(g2.them) && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => askPun(g2.them), children: "Look at their punishments too" }),
-        /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSaid(accept(g2.g, take, false) || "Said yes: they see what they'd pay, and roll (or back out)."), children: "Say yes" }),
-          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
-            backOut(g2.g, "no thank you");
-            setSaid("Said no.");
-          }, children: "Say no" })
-        ] })
-      ] }),
-      g2.st === "ready" && g2.side === "a" && /* @__PURE__ */ u2("div", { children: [
-        /* @__PURE__ */ u2("p", { children: "They said yes. That's what you'd pay. Roll, and there's no backin' out." }),
-        /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSaid(go2(g2.g) || "The dice are cast."), children: "Roll the dice" }),
-          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
-            backOut(g2.g, "changed their mind");
-            setSaid("Backed out.");
-          }, children: "Back out" })
-        ] })
-      ] }),
-      g2.st === "ready" && g2.side === "b" && /* @__PURE__ */ u2("p", { class: "muted", children: "Waitin' on them to roll, or back out." }),
-      (g2.st === "go" || g2.st === "playing" || g2.st === "done") && /* @__PURE__ */ u2("div", { children: [
-        /* @__PURE__ */ u2("p", { children: [
-          "Round ",
-          Math.min(g2.r, g2.rounds),
-          " of ",
-          g2.rounds,
-          ". You've won ",
-          g2.won,
-          ", lost ",
-          g2.lost,
-          ".",
-          g2.st === "done" ? " Over." : ""
-        ] }),
-        /* @__PURE__ */ u2("ul", { class: "list", children: g2.rolls.slice(-12).map((r3) => /* @__PURE__ */ u2("li", { children: [
-          /* @__PURE__ */ u2("span", { class: "grow", children: [
-            "Round ",
-            r3.r,
-            ": ",
-            r3.by === g2.side ? "you" : nameOf(g2.them),
-            " rolled 1d",
-            r3.sides
-          ] }),
-          /* @__PURE__ */ u2("b", { children: r3.v })
-        ] })) }),
-        g2.st !== "done" && /* @__PURE__ */ u2("p", { class: "muted", children: [
-          mine3 ? "" : "The dice roll themselves, a couple of seconds apart. ",
-          "Your safeword stops it."
-        ] })
-      ] }),
-      g2.st === "off" && /* @__PURE__ */ u2("p", { class: "muted", children: [
-        "Off: ",
-        g2.why,
-        "."
-      ] }),
-      said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
-    ] });
-  }
-  function TheirDiceCard(props) {
-    const mn = props.mn, g2 = gameWith(mn), [rounds, setRounds] = d2(1), [take, setTake] = d2(() => ladder(1, [], false)), [said3, setSaid] = d2("");
-    if (g2) return /* @__PURE__ */ u2(GameView, { g: g2 });
-    const can = here(mn) && !!props.ver && runsDeed(mn), o3 = optsFor(mn);
-    return /* @__PURE__ */ u2("div", { class: "card", children: [
-      /* @__PURE__ */ u2("h2", { children: [
-        "\u{1F3B2}",
-        " Super dice"
-      ] }),
-      /* @__PURE__ */ u2("p", { class: "muted", children: "Roll against them: 1d100, then each rolls as many sides as the last came up, till a 1 loses. So many rounds, and you set what they pay for each one they lose; they set yours. Both see it all before the first roll." }),
-      !can && /* @__PURE__ */ u2("p", { class: "muted", children: "In the same room, and they need the Deed." }),
-      can && /* @__PURE__ */ u2("div", { children: [
-        /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("label", { children: [
-            "Rounds ",
-            /* @__PURE__ */ u2("select", { "aria-label": "Rounds", value: String(rounds), onChange: (e3) => {
-              const n3 = Number(sel(e3));
-              setRounds(n3);
-              setTake(ladder(n3, take, false));
-            }, children: Array.from({ length: MAX_ROUNDS }, (_2, i4) => /* @__PURE__ */ u2("option", { value: String(i4 + 1), children: i4 + 1 })) })
-          ] }),
-          o3.puns.length === 0 && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => askPun(mn), children: "Look at their punishments too" })
-        ] }),
-        /* @__PURE__ */ u2(Ladder, { list: take, set: setTake, o: o3 }),
-        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSaid(challenge(mn, rounds, take, false) || "Asked: they see what they'd pay, and set yours."), children: "Challenge them" })
-      ] }),
-      said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
-    ] });
-  }
-  function DiceScreen() {
-    const [spec, setSpec] = d2("1d20"), [said3, setSaid] = d2("");
-    const list3 = allGames().filter((g2) => g2.st !== "off" || Date.now() - g2.at < 6e5).slice(0, 6);
-    return /* @__PURE__ */ u2("div", { children: [
-      /* @__PURE__ */ u2("div", { class: "card", children: [
-        /* @__PURE__ */ u2("h2", { children: [
-          "\u{1F3B2}",
-          " Roll"
-        ] }),
-        /* @__PURE__ */ u2("p", { class: "muted", children: "Rolled out loud to the room. 1d20, 2d6+3, d100: up to 20 dice of up to 1000 sides. Or /deed roll 2d6." }),
-        /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("input", { "aria-label": "Dice", value: spec, onInput: (e3) => setSpec(e3.currentTarget.value), style: "width:8em" }),
-          /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
-            const r3 = rollDice(spec);
-            setSaid(r3 ? "You rolled " + r3.total + "." : "Dice like 1d20 or 2d6+3.");
-          }, children: "Roll" })
-        ] }),
-        said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
-      ] }),
-      list3.length ? list3.map((g2) => /* @__PURE__ */ u2(GameView, { g: g2 })) : /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { class: "muted", children: "No super dice yet. Challenge somebody from their page (their profile's Deed button)." }) })
-    ] });
-  }
-
   // deed/src/ui/theirs.tsx
   function TheirSays(props) {
-    const mn = props.mn, D3 = theirDeed(mn), [asked5, setAsked] = d2(false), [num3, setNum] = d2("");
+    const mn = props.mn, D4 = theirDeed(mn), [asked5, setAsked] = d2(false), [num3, setNum] = d2("");
     const can = here(mn) && !!deedVer(mn);
-    const preset = D3 ? (PRESETS.find((p3) => p3.id === D3.preset) || { name: "their own" }).name : "";
+    const preset = D4 ? (PRESETS.find((p3) => p3.id === D4.preset) || { name: "their own" }).name : "";
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: "\u2696\uFE0F Who they belong to, who may do what" }),
-      !D3 && /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed decides who may see it: always their owner, and the farm if they're farm stock, then whoever they let in. In hardcore, their keyholders always." }),
-      D3 && D3.no && /* @__PURE__ */ u2("p", { class: "muted", children: D3.why || "They haven't let you see their Deed." }),
-      D3 && !D3.no && /* @__PURE__ */ u2("div", { children: [
+      !D4 && /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed decides who may see it: always their owner, and the farm if they're farm stock, then whoever they let in. In hardcore, their keyholders always." }),
+      D4 && D4.no && /* @__PURE__ */ u2("p", { class: "muted", children: D4.why || "They haven't let you see their Deed." }),
+      D4 && !D4.no && /* @__PURE__ */ u2("div", { children: [
         /* @__PURE__ */ u2("p", { children: [
           "You're ",
-          /* @__PURE__ */ u2("b", { children: THEIR_WORDS[D3.you] || "nobody special to them" }),
+          /* @__PURE__ */ u2("b", { children: THEIR_WORDS[D4.you] || "nobody special to them" }),
           ". ",
-          D3.hard ? "\u{1F512} They're in hardcore: their keyholders hold the say." : "Their preset: " + preset + "."
+          D4.hard ? "\u{1F512} They're in hardcore: their keyholders hold the say." : "Their preset: " + preset + "."
         ] }),
         /* @__PURE__ */ u2("p", { class: "muted", children: [
           "Owner: ",
-          D3.owner ? who(D3.owner) : "none",
+          D4.owner ? who(D4.owner) : "none",
           ". Keyholders: ",
-          D3.keys.length ? D3.keys.map((m3) => who(m3)).join(", ") : "none added",
+          D4.keys.length ? D4.keys.map((m3) => who(m3)).join(", ") : "none added",
           ".",
-          D3.stock ? " They're farm stock." : ""
+          D4.stock ? " They're farm stock." : ""
         ] }),
-        /* @__PURE__ */ u2("ul", { class: "list", children: D3.perms.map((x2) => {
+        /* @__PURE__ */ u2("ul", { class: "list", children: D4.perms.map((x2) => {
           const P4 = PERMS.find((p3) => p3.id === x2.id);
           if (!P4) return null;
           return /* @__PURE__ */ u2(
@@ -12308,7 +13073,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           );
         }) }),
         /* @__PURE__ */ u2("h3", { children: "\u{1F380} Their mistresses" }),
-        /* @__PURE__ */ u2("ul", { class: "list", children: D3.mistresses.length ? D3.mistresses.map((m3) => /* @__PURE__ */ u2("li", { children: [
+        /* @__PURE__ */ u2("ul", { class: "list", children: D4.mistresses.length ? D4.mistresses.map((m3) => /* @__PURE__ */ u2("li", { children: [
           /* @__PURE__ */ u2("span", { class: "grow", children: [
             nameOf(m3),
             " ",
@@ -12317,20 +13082,20 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
               m3
             ] })
           ] }),
-          D3.roles.mistress && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => askRole(mn, "mistress", m3, false), children: "Take off" })
+          D4.roles.mistress && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => askRole(mn, "mistress", m3, false), children: "Take off" })
         ] })) : /* @__PURE__ */ u2("li", { class: "muted", children: "None added." }) }),
-        (D3.roles.mistress || D3.roles.key) && D3.mistresses.length < MAX_MISTRESSES && /* @__PURE__ */ u2("div", { class: "row", children: [
+        (D4.roles.mistress || D4.roles.key) && D4.mistresses.length < MAX_MISTRESSES && /* @__PURE__ */ u2("div", { class: "row", children: [
           /* @__PURE__ */ u2("input", { "aria-label": "Member number", inputMode: "numeric", placeholder: "Member number", value: num3, size: 12, onInput: (e3) => setNum(e3.currentTarget.value) }),
-          D3.roles.mistress && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+          D4.roles.mistress && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
             askRole(mn, "mistress", Number(num3.trim()), true);
             setNum("");
           }, children: "Add a mistress" }),
-          D3.roles.key && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
+          D4.roles.key && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => {
             askRole(mn, "key", Number(num3.trim()), true);
             setNum("");
           }, children: "Add a keyholder" })
         ] }),
-        D3.why && /* @__PURE__ */ u2("div", { class: "say bad", children: D3.why }),
+        D4.why && /* @__PURE__ */ u2("div", { class: "say bad", children: D4.why }),
         /* @__PURE__ */ u2("p", { class: "muted", children: "Every change you make is shown to them and kept in their Ledger." })
       ] }),
       /* @__PURE__ */ u2(
@@ -12340,10 +13105,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           disabled: !can,
           title: can ? "" : "In the same room, and they need the Deed",
           onClick: () => setAsked(askDeed(mn)),
-          children: D3 && !D3.no ? "Look again" : "Ask to see it"
+          children: D4 && !D4.no ? "Look again" : "Ask to see it"
         }
       ),
-      asked5 && !D3 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
+      asked5 && !D4 && /* @__PURE__ */ u2("div", { class: "say", children: "Asked: their Deed answers if it lets you." })
     ] });
   }
   function YouHold(props) {
@@ -12360,7 +13125,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             c3.clauses.length === 1 ? "" : "s"
           ] })
         ] }),
-        /* @__PURE__ */ u2("span", { class: "chip" + (live(c3) ? " acc" : ""), children: c3.st === "offered" ? "offered, not signed" : !c3.until ? "till you release it" : mins2((c3.until - now()) / 6e4) + " left" })
+        /* @__PURE__ */ u2("span", { class: "chip" + (live(c3) ? " acc" : ""), children: c3.st === "offered" ? "offered, not signed" : !c3.until ? "till you release it" : mins((c3.until - now()) / 6e4) + " left" })
       ] })) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "You hold no Deed on them." }),
       /* @__PURE__ */ u2("p", { class: "muted", children: "Open one to read it, or to end it." })
     ] });
@@ -12381,7 +13146,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             x2.deed ? "a Deed" : "BC+",
             " \xB7 ",
             FARM_ST[x2.st] || x2.st,
-            x2.st === "signed" ? " \xB7 " + (x2.until ? mins2((x2.until - now()) / 6e4) + " left" : "till it's released") : ""
+            x2.st === "signed" ? " \xB7 " + (x2.until ? mins((x2.until - now()) / 6e4) + " left" : "till it's released") : ""
           ] })
         ] }),
         x2.st === "signed" && (sure === x2.key ? /* @__PURE__ */ u2("span", { children: [
@@ -12571,18 +13336,18 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       const C4 = companion();
       if (!C4) return null;
       if (typeof C4.remotePrefs === "function") return C4.remotePrefs();
-      const h3 = C4.hardPrefs();
-      return [{ id: "farm", name: "What the farm may do to them", items: Object.entries(h3 || {}).filter(([id]) => id !== "off").map(([id, x2]) => ({ id, label: String(x2.label), on: !!x2.on })) }];
+      const h4 = C4.hardPrefs();
+      return [{ id: "farm", name: "What the farm may do to them", items: Object.entries(h4 || {}).filter(([id]) => id !== "off").map(([id, x2]) => ({ id, label: String(x2.label), on: !!x2.on })) }];
     } catch (e3) {
       return null;
     }
   }
   function dispView() {
     try {
-      const D3 = disp();
-      if (!D3) return null;
-      const s3 = D3.keyState(), off = s3.off && typeof s3.off === "object" ? s3.off : {};
-      const ladder2 = typeof D3.ladder === "function" ? D3.ladder() : [], book2 = typeof D3.book === "function" ? D3.book() : [];
+      const D4 = disp();
+      if (!D4) return null;
+      const s3 = D4.keyState(), off = s3.off && typeof s3.off === "object" ? s3.off : {};
+      const ladder2 = typeof D4.ladder === "function" ? D4.ladder() : [], book2 = typeof D4.book === "function" ? D4.book() : [];
       const whoNow = String(s3.who || "");
       return {
         who: whoNow,
@@ -12662,8 +13427,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     } catch (e3) {
     }
     try {
-      const D3 = disp();
-      if (D3 && (dw.who || dw.clock || dw.off)) said3.push(...D3.keySet(by, dw));
+      const D4 = disp();
+      if (D4 && (dw.who || dw.clock || dw.off)) said3.push(...D4.keySet(by, dw));
     } catch (e3) {
     }
     if (said3.length) {
@@ -12703,8 +13468,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     } catch (e3) {
     }
     try {
-      const D3 = disp();
-      if (D3 && (dw.who || dw.clock || dw.off)) said3.push(...D3.keySet(me(), dw));
+      const D4 = disp();
+      if (D4 && (dw.who || dw.clock || dw.off)) said3.push(...D4.keySet(me(), dw));
     } catch (e3) {
     }
     if (said3.length) add(me(), "safe", "the safeword put back your add-on settings: " + said3.join(", "), true);
@@ -12876,6 +13641,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.29", what: [
+      `Super dice: each of you rolls when you're ready, so there's time to tease about who's goin' to lose. A Roll button on the duel and the Dice screen, or /deed roll on its own. Tick "Roll for me" to have your dice roll themselves; left 10 minutes, a roll goes by itself.`,
+      "The duel on screen: the two of you face to face over the room, nerve bars drainin' as the dice shrink, hearts for rounds won, the die tumblin' before it lands, and banners for each roll, each fall and the forfeit paid. The room gets the fanfare too. People watchin' with the Deed see the duel as well (switch that off on the Dice screen).",
+      "Stakes made in the punishment maker: a piece (worn, named, your craft, their craft or an outfit code), an outfit, a curse, a dose, a rule set, lines or a shift. They see just what it'd be before sayin' yes.",
+      "Super dice against the house, as a punishment: so many rounds, each lost one costin' what you set. Their own Deed plays the house, so nobody else need be there. It carries on after a reload, and the safeword stops it outside hardcore."
+    ] },
     { v: "0.28", what: [
       "Dice (a new tile): any dice rolled out loud to the room (1d20, 2d6+3, d100), or /deed roll 2d6.",
       "Super dice against somebody with the Deed, from their page: 1d100, then each rolls as many sides as the last came up, till somebody rolls a 1 and loses the round. Pick how many rounds (up to 10): each is a whole game, and the stakes stack.",
@@ -13145,10 +13916,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (!s3) return "That kept room can't be read.";
     if (!inRoom()) return "You need to be in a room: or, in the lobby, open it in Create room.";
     if (!amAdmin()) return "You're not an admin of this room, so it isn't yours to change.";
-    const cur = roomNow(true);
-    const Room = { ...s3, Name: withName ? s3.Name : cur ? cur.Name : s3.Name, Admin: [.../* @__PURE__ */ new Set([...s3.Admin, me()])], Space: cur ? cur.Space : s3.Space };
+    const cur2 = roomNow(true);
+    const Room = { ...s3, Name: withName ? s3.Name : cur2 ? cur2.Name : s3.Name, Admin: [.../* @__PURE__ */ new Set([...s3.Admin, me()])], Space: cur2 ? cur2.Space : s3.Space };
     if (Room.Space === void 0) delete Room.Space;
-    if (!r3.map && cur) Room.MapData = cur.MapData.Type === s3.MapData.Type ? cur.MapData : s3.MapData;
+    if (!r3.map && cur2) Room.MapData = cur2.MapData.Type === s3.MapData.Type ? cur2.MapData : s3.MapData;
     if (!Room.Custom) delete Room.Custom;
     if (typeof W.ServerSend !== "function") return "The game isn't connected.";
     const P4 = W.Player;
@@ -13161,8 +13932,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (inRoom()) return "You're in a room: leave it first, or put this one back on it.";
     if (typeof W.ChatAdminStart !== "function") return "The game's Create room isn't here (you need to be in the lobby).";
     if (W.CurrentScreen !== "ChatSearch") return "Go to the lobby (the room list) first.";
-    const fill = { ...s3, Admin: [.../* @__PURE__ */ new Set([...s3.Admin, me()])] };
-    delete fill.Space;
+    const fill2 = { ...s3, Admin: [.../* @__PURE__ */ new Set([...s3.Admin, me()])] };
+    delete fill2.Space;
     try {
       W.ChatAdminStart("create");
     } catch (e3) {
@@ -13176,7 +13947,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         return;
       }
       try {
-        W.ChatEditorAdminSettingsImport(fill);
+        W.ChatEditorAdminSettingsImport(fill2);
         if (done2) done2("");
       } catch (e3) {
         if (done2) done2("The game wouldn't take all of it: check the fields before you press Create.");
@@ -13191,7 +13962,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const [name, setName2] = d2(""), [map, setMap] = d2(false), [code, setCode] = d2(""), [said3, setSaid] = d2("");
     const [sure, setSure] = d2(""), [shown, setShown] = d2(""), [named, setNamed] = d2(""), [newName, setNewName] = d2("");
     const list3 = roomList(), inside = inRoom(), admin = inside && amAdmin(), lobby = !inside && W.CurrentScreen === "ChatSearch";
-    const cur = inside ? roomNow(false) : null;
+    const cur2 = inside ? roomNow(false) : null;
     const tell = (why, ok) => {
       setSaid(why || ok);
       draw();
@@ -13205,10 +13976,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       inside && /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: [
           "Keep this room",
-          cur ? ": " + cur.Name : ""
+          cur2 ? ": " + cur2.Name : ""
         ] }),
         /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: cur ? cur.Name : "Its name", value: name, onInput: (e3) => setName2(e3.currentTarget.value) }),
+          /* @__PURE__ */ u2("input", { type: "text", maxLength: 40, placeholder: cur2 ? cur2.Name : "Its name", value: name, onInput: (e3) => setName2(e3.currentTarget.value) }),
           /* @__PURE__ */ u2("label", { children: [
             /* @__PURE__ */ u2("input", { type: "checkbox", checked: map, onChange: (e3) => setMap(e3.currentTarget.checked) }),
             " with its map"
@@ -13300,10 +14071,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   // deed/src/ui/window.tsx
   var host = null;
   var mount = null;
-  var closed = () => {
+  var closed2 = () => {
   };
   function whenClosed(f4) {
-    closed = f4;
+    closed2 = f4;
   }
   var phone = () => {
     const w3 = W.innerWidth || 1024;
@@ -13315,7 +14086,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     return w3 < 700 || coarse && w3 < 1e3;
   };
-  function place() {
+  function place2() {
     const vw = W.innerWidth || 1024, vh = W.innerHeight || 768, saved2 = st().win;
     ui.w = Math.min(saved2 ? saved2.w : 760, vw * 0.96);
     ui.h = Math.min(saved2 ? saved2.h : 620, vh * 0.92);
@@ -13388,13 +14159,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
   }
   function App() {
-    const S7 = st(), cur = current(), deep = ui.stack.length > 1;
+    const S7 = st(), cur2 = current(), deep = ui.stack.length > 1;
     const cls = "fd" + (S7.light ? " light" : "") + (S7.themed ? " themed" : "") + (ui.max ? " max" : "") + (phone() ? " phone" : "") + (ui.min ? " min" : "");
     return /* @__PURE__ */ u2("div", { class: cls, style: { left: ui.x + "px", top: ui.y + "px", width: ui.w + "px", height: ui.h + "px" }, role: "dialog", "aria-label": "The Farmhand's Deed", children: [
       /* @__PURE__ */ u2("div", { class: "bar", children: [
         deep && /* @__PURE__ */ u2("button", { title: backToProfile() ? "Back to their profile (Esc)" : "Back (Esc)", "aria-label": "Back", onClick: back, children: "\u2190" }),
         /* @__PURE__ */ u2("span", { class: "brand", title: "The Farmhand's Deed", children: deep ? "\u{1F33E} Deed" : "\u{1F33E} The Farmhand's Deed" }),
-        /* @__PURE__ */ u2("span", { class: "where", children: cur.title }),
+        /* @__PURE__ */ u2("span", { class: "where", children: cur2.title }),
         /* @__PURE__ */ u2("span", { class: "grip", onPointerDown: drag }),
         /* @__PURE__ */ u2("button", { title: ui.min ? "Restore" : "Minimise", "aria-label": "Minimise", onClick: () => {
           ui.min = !ui.min;
@@ -13407,7 +14178,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         }, children: "\u25A1" }),
         /* @__PURE__ */ u2("button", { title: "Close", "aria-label": "Close", onClick: closeWindow, children: "\u2715" })
       ] }),
-      /* @__PURE__ */ u2("main", { children: /* @__PURE__ */ u2(Body, { s: cur }, ui.stack.length + ":" + cur.id + ":" + String(cur.arg || "")) })
+      /* @__PURE__ */ u2("main", { children: /* @__PURE__ */ u2(Body, { s: cur2 }, ui.stack.length + ":" + cur2.id + ":" + String(cur2.arg || "")) })
     ] });
   }
   function draw2() {
@@ -13419,9 +14190,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       host = W.document.createElement("div");
       host.id = "farmhand-deed";
       const root = host.attachShadow({ mode: "open" });
-      const style = W.document.createElement("style");
-      style.textContent = CSS;
-      root.appendChild(style);
+      const style2 = W.document.createElement("style");
+      style2.textContent = CSS;
+      root.appendChild(style2);
       mount = W.document.createElement("div");
       root.appendChild(mount);
       for (const ev of ["keydown", "keyup", "keypress"]) host.addEventListener(ev, (e3) => {
@@ -13432,7 +14203,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         }
       });
       W.document.body.appendChild(host);
-      place();
+      place2();
     }
     ui.open = true;
     ui.min = false;
@@ -13450,7 +14221,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       mount = null;
     }
     try {
-      closed();
+      closed2();
     } catch (e3) {
     }
   }
@@ -13542,28 +14313,28 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
   }
   function takeOver2() {
-    const S7 = st(), D3 = readDispensary(), said3 = [];
+    const S7 = st(), D4 = readDispensary(), said3 = [];
     const first = !S7.moved;
-    if (D3 && first) {
+    if (D4 && first) {
       let n3 = 0;
-      for (const k3 of D3.keys) if (k3 !== me() && !S7.keys.includes(k3) && S7.keys.length < MAX_KEYS) {
+      for (const k3 of D4.keys) if (k3 !== me() && !S7.keys.includes(k3) && S7.keys.length < MAX_KEYS) {
         S7.keys.push(k3);
         n3++;
       }
       if (n3) said3.push(n3 + " keyholder" + (n3 === 1 ? "" : "s"));
       let w3 = 0;
-      for (const [k3, x2] of Object.entries(D3.wards)) if (!S7.wards[k3]) {
+      for (const [k3, x2] of Object.entries(D4.wards)) if (!S7.wards[k3]) {
         S7.wards[k3] = Object.assign({}, x2, { deed: false });
         w3++;
       }
       if (w3) said3.push(w3 + " key" + (w3 === 1 ? "" : "s") + " you hold");
-      if (D3.stock && !S7.stock) {
+      if (D4.stock && !S7.stock) {
         S7.stock = true;
         said3.push("your place on the farm's books");
       }
     }
-    if (D3 && D3.hard.on && !S7.hard.on && D3.hard.since > S7.hard.ended && D3.hard.since > S7.hard.since) {
-      const H2 = D3.hard, t3 = now();
+    if (D4 && D4.hard.on && !S7.hard.on && D4.hard.since > S7.hard.ended && D4.hard.since > S7.hard.since) {
+      const H2 = D4.hard, t3 = now();
       const until = H2.until ? Math.min(H2.until, Math.max(H2.since, H2.checkAt) + CHECK_DAYS * DAY) : 0;
       if (!(until && until <= t3)) {
         S7.hard = { on: true, since: H2.since, until, checkAt: H2.checkAt || H2.since, ended: S7.hard.ended };
@@ -13652,7 +14423,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             return;
           }
           if (/^roll\b/.test(a3)) {
-            const spec = a3.slice(4).trim() || "1d20";
+            const said3 = a3.slice(4).trim();
+            if (!said3 && rollTurn()) return;
+            const spec = said3 || "1d20";
             if (!rollDice(spec)) note("\u{1F3B2} Dice like 1d20, 2d6+3 or d100: up to 20 dice of up to 1000 sides.");
             return;
           }
@@ -14071,8 +14844,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var EVERY = [{ id: "", label: "everybody" }, ...RANKS2];
   var tog = (id, label2, def) => ({ id, kind: "toggle", label: label2, def });
   var fmtTime = (ms) => {
-    const m3 = Math.floor(ms / 6e4), h3 = Math.floor(m3 / 60);
-    return h3 ? h3 + " h " + m3 % 60 + " min" : m3 + " min";
+    const m3 = Math.floor(ms / 6e4), h4 = Math.floor(m3 / 60);
+    return h4 ? h4 + " h " + m3 % 60 + " min" : m3 + " min";
   };
   var SOCIAL = [
     S6({
@@ -14770,10 +15543,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     for (const p3 of PINS) {
       const key = p3.id + ".was";
       if (holds(p3.id)) {
-        const o3 = p3.opts.find((x2) => x2.id === setting(p3.id, "to")), cur = p3.get(P4);
-        if (!o3 || cur === void 0) continue;
-        if (memo(key) === void 0) remember(key, cur);
-        if (cur !== o3.v) {
+        const o3 = p3.opts.find((x2) => x2.id === setting(p3.id, "to")), cur2 = p3.get(P4);
+        if (!o3 || cur2 === void 0) continue;
+        if (memo(key) === void 0) remember(key, cur2);
+        if (cur2 !== o3.v) {
           if (held.has(p3.id)) breach(p3.id, "Your Rule book holds \u201C" + p3.name + "\u201D: it's put back.", true);
           p3.set(P4, o3.v);
           dirty = true;
@@ -14849,8 +15622,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return n3 < 0 || c3.l0 < 0 ? 0 : Math.max(0, n3 - c3.l0);
   };
   var mins4 = (m3) => {
-    const h3 = Math.floor(m3 / 60), r3 = Math.round(m3 % 60);
-    return h3 ? h3 + " h" + (r3 ? " " + r3 + " min" : "") : Math.round(m3) + " min";
+    const h4 = Math.floor(m3 / 60), r3 = Math.round(m3 % 60);
+    return h4 ? h4 + " h" + (r3 ? " " + r3 + " min" : "") : Math.round(m3) + " min";
   };
   function farmWord() {
     try {
@@ -15356,7 +16129,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     specFrom,
     cleanCraft,
     pinToRule,
-    punViewFor: viewFor4,
+    punViewFor: viewFor5,
     bindPlan,
     dropBound,
     boundWords,
@@ -15470,6 +16243,19 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     applyStake,
     _games,
     _gap,
+    rollTurn,
+    myTurn,
+    setAuto,
+    allHouses,
+    _houses,
+    _autoAfter,
+    cleanMake: cleanMake2,
+    makeWords: makeWords2,
+    stakeWords,
+    watchDuels,
+    setWatch,
+    reshow,
+    duelNow,
     tallyAll,
     tallyCount: count,
     keepRoom,

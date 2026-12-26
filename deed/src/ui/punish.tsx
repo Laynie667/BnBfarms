@@ -19,6 +19,8 @@ import { PROPRIETORS } from "../config";
 import { dosing, type BookDose } from "../parts";
 import { CurseCards } from "./curse";
 import { askCurses } from "../rules/curse";
+import { ladder, MAX_ROUNDS, type Stake } from "../dice";
+import { Ladder, optsFor } from "./dice";
 
 const val = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
 const ticked = (e: Event): boolean => (e.currentTarget as HTMLInputElement).checked;
@@ -109,8 +111,10 @@ function Lines() {
 // (mn -1: a punishment for a Deed you're writin', made on their Deed when they sign: onMake keeps it in the draft)
 // (rule: made from a rule's page, and that rule brings it)
 type CurseHow = "worn" | "outfit" | "one";
-export function MakeCard(props: { mn: number; onMake?: (m: PunMake) => string; title?: string; rule?: string }) {
-  const { mn } = props, [m, setM] = useState<PunMake>({ kind: "item", mins: 30, from: "worn", lock: "", off: true, tell: false, count: 10, quiet: true, kinds: ["item", "cloth"], strict: true }), [msg, setMsg] = useState("");
+// (hide: sorts not offered here, as a dice forfeit can't be dice; start: what it starts as; go: the button's words)
+export function MakeCard(props: { mn: number; onMake?: (m: PunMake) => string; title?: string; rule?: string; hide?: string[]; start?: PunMake; go?: string }) {
+  const { mn } = props, [m, setM] = useState<PunMake>(() => ({ kind: "item", mins: 30, from: "worn", lock: "", off: true, tell: false, count: 10, quiet: true, kinds: ["item", "cloth"], strict: true, ...(props.start || {}) })), [msg, setMsg] = useState("");
+  const show = (k: string): boolean => !(props.hide || []).includes(k);
   const [ch, setCh] = useState<CurseHow>("worn");
   const put = (x: PunMake): void => setM({ ...m, ...x });
   const groups = itemGroups(), rules = allDefs().filter((d) => d.id.indexOf("settings.") !== 0);
@@ -137,7 +141,8 @@ export function MakeCard(props: { mn: number; onMake?: (m: PunMake) => string; t
         <select aria-label="What it is" value={String(m.kind)} onChange={(e) => put({ kind: val(e), from: val(e) === "item" ? "worn" : val(e) === "outfit" ? "code" : m.from })}>
           <option value="item">{KIND_NAMES.item}</option><option value="outfit">{KIND_NAMES.outfit}</option><option value="curse">{KIND_NAMES.curse}</option>
           <option value="rule">{KIND_NAMES.rule}</option><option value="lines">{KIND_NAMES.lines}</option><option value="shift">{KIND_NAMES.shift}</option><option value="dose">{KIND_NAMES.dose}</option>
-          {PROPRIETORS.includes(mn || me()) && <option value="krypto">{KIND_NAMES.krypto}</option>}
+          {show("dice") && <option value="dice">{"\u{1F3B2} "}{KIND_NAMES.dice}</option>}
+          {show("krypto") && PROPRIETORS.includes(mn || me()) && <option value="krypto">{KIND_NAMES.krypto}</option>}
         </select></label>
       <label class="field"><span>Its name</span><input value={String(m.name || "")} maxLength={40} placeholder={KIND_NAMES[(m.kind as "item") || "item"]} onInput={(e) => put({ name: val(e) })} /></label>
       {m.kind === "item" && <OneSource mn={mn} m={m} put={put} groups={groups} />}
@@ -180,17 +185,32 @@ export function MakeCard(props: { mn: number; onMake?: (m: PunMake) => string; t
         <label class="tick"><input type="checkbox" checked={m.quiet !== false} onChange={(e) => put({ quiet: ticked(e) })} /> No talkin' out loud till they're written</label>
       </div>}
       {m.kind === "dose" && <DoseFields m={m} mn={mn} put={put} />}
+      {m.kind === "dice" && <DiceFields m={m} mn={mn} put={put} />}
       {m.kind === "krypto" && <p class="muted">{mn ? "Their" : "Your"} kryptonite, from the farm's books: for that long {mn ? "they're" : "you're"} livestock on {mn ? "their" : "your"} own farm (the traps can catch {mn ? "them" : "you"}, every shot hits double, {mn ? "their" : "your"} staff panels lock). The farm girl keeps the word: nobody sees it, the Deed included. Not with her when it's given, and it waits till {mn ? "they are" : "you are"} (a day at most). {mn ? "Their" : "Your"} safeword ends it.</p>}
-      {m.kind !== "dose" && <label class="field"><span>{m.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : m.kind === "krypto" ? "For how long (minutes, 30 to 240)"
+      {m.kind !== "dose" && m.kind !== "dice" && <label class="field"><span>{m.kind === "lines" ? "And it ends anyway after (minutes, 0 = only once written)" : m.kind === "krypto" ? "For how long (minutes, 30 to 240)"
         : m.kind === "shift" ? "To be worked within (minutes, 0 = owed till it's worked)" : "For how long (minutes, 0 = till it's lifted)"}</span>
         <input type="number" min={0} max={10080} value={String(m.mins)} size={6} onInput={(e) => put({ mins: Number(val(e)) })} /></label>}
       <label class="tick"><input type="checkbox" checked={m.tell === true} onChange={(e) => put({ tell: ticked(e) })} /> Tell the room when it starts and ends</label>
-      <div class="row"><button class="btn" onClick={make}>Make it</button></div>
+      <div class="row"><button class="btn" onClick={make}>{props.go || "Make it"}</button></div>
       {msg && <div class="say">{msg}</div>}
     </div>
   );
 }
 
+// SUPER DICE AGAINST THE HOUSE (Dec 26): how many rounds, and what each one lost costs (dice.ts plays it)
+function DiceFields(props: { m: PunMake; mn: number; put: (x: PunMake) => void }) {
+  const { m, mn, put } = props, dc = (m.dice && typeof m.dice === "object" ? m.dice : {}) as { rounds?: number; stakes?: Stake[] };
+  const rounds = Math.max(1, Math.min(MAX_ROUNDS, Number(dc.rounds) || 3)), stakes = ladder(rounds, dc.stakes, true, true);
+  return (
+    <div>
+      <p class="muted">They play super dice against the house (their own Deed rolls for it, so nobody else need be there): 1d100, then each die as big as the last roll, till a 1. Every round they lose costs them what's set below, as from you; every round the house loses, they slip free. Over when the last round's played. They roll their own die when they're ready, and the room watches.</p>
+      <label class="field"><span>Rounds</span>
+        <select aria-label="Rounds" value={String(rounds)} onChange={(e) => { const n = Number(val(e)); put({ dice: { rounds: n, stakes: ladder(n, stakes, true, true) } }); }}>
+          {Array.from({ length: MAX_ROUNDS }, (_, i) => <option value={String(i + 1)}>{i + 1}</option>)}</select></label>
+      <Ladder list={stakes} set={(l) => put({ dice: { rounds, stakes: l } })} o={optsFor(mn)} mn={mn} house />
+    </div>
+  );
+}
 // doses: from the Dispensary's own book (yours, if it's here; else typed by name), up to four, each set up on its own
 // (how strong, its part or spot or stuff or animal, how long it lasts), and how they're given
 type Row = { id: string; strength: string; p?: string; len?: number; lq?: string; lu?: string; hook?: string[] };

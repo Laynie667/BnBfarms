@@ -39,9 +39,19 @@ import type { ShiftKind } from "../store";
 import { onlyTheirs } from "../private";
 import type { RuleState } from "./types";
 import { bump } from "../tally";
+import { ladder, stakeWords, houseStart, houseStop, MAX_ROUNDS, type Stake } from "../dice";   // a punishment's dice (Dec 26)
 
-export type PunKind = "item" | "rule" | "lines" | "dose" | "krypto" | "outfit" | "curse" | "shift";
-const KINDS: PunKind[] = ["item", "rule", "lines", "dose", "krypto", "outfit", "curse", "shift"];
+export type PunKind = "item" | "rule" | "lines" | "dose" | "krypto" | "outfit" | "curse" | "shift" | "dice";
+const KINDS: PunKind[] = ["item", "rule", "lines", "dose", "krypto", "outfit", "curse", "shift", "dice"];
+// SUPER DICE AS A PUNISHMENT (Dec 26; Laynie: "super dice as a variable punishment might be fun"): so many rounds against
+// the house (dice.ts), each with what a round lost costs; over when the last round's played
+export interface PunDice { rounds: number; stakes: Stake[]; }
+function cleanDice(v: unknown): PunDice | null {
+  const x = v && typeof v === "object" ? (v as Record<string, unknown>) : null;
+  if (!x) return null;
+  const rounds = int(x.rounds, 1, MAX_ROUNDS, 3);
+  return { rounds, stakes: ladder(rounds, x.stakes, true, true) };
+}
 // a shift owed (shifts.ts): as what, how long worked, dressed for it, its pauses, and whether leavin' early breaks "Keep your shifts"
 export interface PunShift { kind: ShiftKind; dkind: string; mins: number; dress: boolean; pauses: number; early: boolean; }
 const DRONE_KINDS = ["labour", "pony", "kennel", "sex", "breeding", "milking", "nugget"];
@@ -60,6 +70,7 @@ export interface PunDef {
   pieces?: Piece[];                                            // an outfit: what goes on (held, with lock and off as gear's)
   kinds?: PieceKind[]; empty?: boolean; strict?: boolean;      // a curse: which sorts of slot, bare ones too, kept just as they are
   shift?: PunShift;                                            // a shift owed (mins: how long they've to work it; 0: till it's worked)
+  dice?: PunDice;                                              // super dice against the house: its rounds, and what each one lost costs
   ct?: string;                                                 // one a Deed brought (deeds.ts): it goes when that Deed ends
 }
 export type DoseHow = "once" | "later" | "drip" | "shot";
@@ -83,9 +94,10 @@ export interface Running {
   text?: string; count?: number; done?: number; quiet?: boolean;
   doses?: DoseOne[]; how?: DoseHow; every?: number; giver?: number; also?: number; last?: number; drip?: number; balked?: boolean;
   had?: string[]; locked?: string[];   // an outfit or a curse's: slots that had its piece on already, and those we locked
+  dice?: PunDice & { r: number; won: number; lost: number };   // a punishment's dice: where the game stands
 }
 export const KIND_NAMES: Record<PunKind, string> = { item: "gear put on you", rule: "a rule forced on", lines: "lines to write", dose: "a dose (the Dispensary's)", krypto: "their kryptonite (the farm's)",
-  outfit: "an outfit put on you", curse: "a curse laid on you", shift: "a shift owed" };
+  outfit: "an outfit put on you", curse: "a curse laid on you", shift: "a shift owed", dice: "super dice against the house" };
 const STRENGTHS = ["whole", "half", "double", "triple"] as const;
 // a load (the Seed dose): "vulva=500", and ",ovi=1" for an ovipositor's (it leaves eggs)
 export const LOAD_RE = /^(vulva|butt|mouth|both|every)=(\d{1,5})(,ovi=1)?$/;
@@ -152,6 +164,7 @@ function cleanDef(id: string, raw: unknown): PunDef | null {
     if (kind === "curse") { d.kinds = cleanKinds(x.kinds); d.empty = x.empty === true && !pieces.length; d.strict = x.strict !== false; }
   }
   if (kind === "shift") { const s = cleanShift(x.shift); if (!s) return null; d.shift = s; }
+  if (kind === "dice") { const dc = cleanDice(x.dice); if (!dc) return null; d.dice = dc; d.mins = 0; }
   if (kind === "krypto") d.mins = int(x.mins, KRYPTO_MIN, KRYPTO_MAX, KRYPTO_MIN);
   if (kind === "dose") {
     // (0.9.0 kept one dose as dose/doseName/strength)
@@ -189,6 +202,11 @@ function cleanRunning(raw: unknown): Running | null {
     if (!doses.length || (how !== "drip" && how !== "shot")) return null;
     Object.assign(r, { doses, how, every: int(x.every, 5, 240, 30), giver: isMember(x.giver) ? x.giver : 0, also: isMember(x.also) ? x.also : 0, last: int(x.last, 0, 4e12, 0), drip: 0, balked: x.balked === true });
   }
+  if (kind === "dice") {
+    const dc = cleanDice(x.dice), p = x.dice && typeof x.dice === "object" ? (x.dice as Record<string, unknown>) : {};
+    if (!dc) return null;
+    r.dice = { ...dc, r: int(p.r, 1, dc.rounds, 1), won: int(p.won, 0, dc.rounds, 0), lost: int(p.lost, 0, dc.rounds, 0) };
+  }
   return r;
 }
 export function cleanPunish(): void {
@@ -222,7 +240,7 @@ export function canPun(by: number): PunWhy | null {
 const newId = (): string => { let id = ""; do id = "p" + Math.random().toString(36).slice(2, 9); while (defs()[id]); return id; };
 
 // ── makin', changin', droppin' ──
-export interface PunMake { shift?: unknown; craft?: unknown; ci?: unknown; cn?: unknown; code?: unknown; kinds?: unknown; empty?: unknown; strict?: unknown;
+export interface PunMake { dice?: unknown; shift?: unknown; craft?: unknown; ci?: unknown; cn?: unknown; code?: unknown; kinds?: unknown; empty?: unknown; strict?: unknown;
   kind?: unknown; name?: unknown; mins?: unknown; tell?: unknown; group?: unknown; from?: unknown; asset?: unknown; lock?: unknown; off?: unknown; rule?: unknown; rset?: unknown; text?: unknown; count?: unknown; quiet?: unknown; doses?: unknown; how?: unknown; every?: unknown; dose?: unknown; strength?: unknown; }
 export function makePun(by: number, m: PunMake): { why: PunWhy | null; id: string } {
   const w = canPun(by);
@@ -268,6 +286,7 @@ export function putPun(by: number, m: PunMake, ct: string): { why: PunWhy | null
   }
   if (kind === "lines") Object.assign(raw, { text: m.text, count: m.count, quiet: m.quiet !== false });
   if (kind === "shift") { const s = cleanShift(m.shift); if (!s) return { why: "bad", id: "" }; raw.shift = s; }
+  if (kind === "dice") { const dc = cleanDice(m.dice); if (!dc) return { why: "bad", id: "" }; raw.dice = dc; }
   if (kind === "dose") {
     const D = dosing();
     if (!D) return { why: "nodisp", id: "" };
@@ -328,6 +347,12 @@ export function summary(d: PunDef | Running): string {
     const own = defs()[d.id], sh = (d as PunDef).shift || (own && own.shift), dm = "mins" in d ? (d as PunDef).mins : 0;
     return "a " + (sh ? mins(sh.mins) : "") + " shift as " + (sh ? KIND_WORD[sh.kind] + (sh.kind === "drone" ? " (" + sh.dkind + ")" : "") : "livestock") + " owed"
       + (sh && sh.dress && sh.kind !== "drone" ? ", dressed for it" : "") + (dm > 0 ? ", to be worked within " + mins(dm) : ", till it's worked");
+  }
+  if (d.kind === "dice") {
+    const dc = (d as PunDef).dice || (defs()[d.id] || {}).dice;
+    if (!dc) return "super dice against the house";
+    const all = dc.stakes.map(stakeWords), same = all.every((w) => w === all[0]);
+    return dc.rounds + " round" + (dc.rounds === 1 ? "" : "s") + " of super dice against the house; a round lost costs " + (same ? all[0] : all.map((w, i) => "round " + (i + 1) + ": " + w).join("; "));
   }
   if (d.kind === "outfit" || d.kind === "curse") {
     const own = defs()[d.id], pd = (d as PunDef).pieces || (own && own.pieces) || [], dd = (d as PunDef).kinds ? (d as PunDef) : own || (d as PunDef);
@@ -422,13 +447,15 @@ export function startPun(id: string, why: string, again: "restart" | "stack" | "
     // the first of it goes in now: if none of it would, it doesn't start
     if (!doseNow(r, true)) return "";
   }
+  if (d.kind === "dice") { if (!d.dice) return ""; r.dice = { ...d.dice, r: 1, won: 0, lost: 0 }; }
   running().push(r);
   if (d.kind === "item") { enforceItem(r, true); push(); }
   if (d.kind === "outfit") { holdOutfit(r, true); push(); }
   bump("pun");
   add(by || me(), "pun", "punished: \u201c" + d.name + "\u201d (" + summary(d) + ")" + (why ? " for breakin' \u201c" + (defOf(why) || { name: why }).name + "\u201d" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
   if (d.tell) tellRoom(myNick() + (why ? " broke \u201c" + (defOf(why) || { name: why }).name + "\u201d and is punished: " : " is punished: ") + d.name + " ("
-    + (d.kind === "lines" ? (d.count || 0) + " lines" : d.kind === "shift" && d.shift ? "a " + mins(d.shift.mins) + " shift" : mins(d.mins)) + ").");
+    + (d.kind === "lines" ? (d.count || 0) + " lines" : d.kind === "shift" && d.shift ? "a " + mins(d.shift.mins) + " shift" : d.kind === "dice" && d.dice ? d.dice.rounds + " rounds of super dice against the house" : mins(d.mins)) + ").");
+  if (d.kind === "dice" && r.dice) { try { houseStart(id, by || d.by || me(), d.name, r.dice.rounds, r.dice.stakes); } catch (e) { console.warn("[Deed] dice:", e); } }
   if (d.kind === "shift" && !onShift()) note("\ud83d\udd70\ufe0f You owe a shift: it clocks you in by itself the next time you're on the farm (or clock in on your Shifts page).");
   changed();
   return "\u201c" + d.name + "\u201d (" + summary(d) + ")";
@@ -562,6 +589,7 @@ export function endPun(id: string, how: "over" | "lifted" | "written" | "safewor
   }
   // a shift owed: off your shifts (and off the one you're on), unless it's just been worked
   if (r.kind === "shift" && how !== "worked") dropBound({ pun: r.id }, by || me());
+  if (r.kind === "dice") { try { houseStop(r.id); } catch (e) { /* fine */ } }
   if (how === "lifted") bump("punLifted");
   const words = how === "lifted" ? (by && by !== me() ? who(by) + " lifted" : "You lifted") + " your punishment \u201c" + r.name + "\u201d."
     : how === "written" ? "Your lines are written: \u201c" + r.name + "\u201d is over." : how === "safeword" ? "Your safeword ended \u201c" + r.name + "\u201d."
@@ -573,6 +601,11 @@ export function endPun(id: string, how: "over" | "lifted" | "written" | "safewor
   if (d && d.tell && how !== "safeword") tellRoom(how === "lifted" ? (by && by !== me() ? nameOf(by) : "Somebody") + " lifts " + myNick() + "'s punishment: " + r.name + "." : myNick() + "'s punishment is over: " + r.name + ".");
   save(); changed();
   return true;
+}
+// where a punishment's dice stand (dice.ts): kept, so a reload carries on from there
+export function diceProgress(id: string, p: { r: number; won: number; lost: number }): void {
+  const r = running().find((x) => x.id === id);
+  if (r && r.dice) { Object.assign(r.dice, p); save(); }
 }
 export function givePun(by: number, id: string): PunWhy | null {
   const w = canPun(by);

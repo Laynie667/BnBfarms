@@ -2,6 +2,12 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.29", what: [
+    "Super dice: each of you rolls when you're ready, so there's time to tease about who's goin' to lose. A Roll button on the duel and the Dice screen, or /deed roll on its own. Tick \"Roll for me\" to have your dice roll themselves; left 10 minutes, a roll goes by itself.",
+    "The duel on screen: the two of you face to face over the room, nerve bars drainin' as the dice shrink, hearts for rounds won, the die tumblin' before it lands, and banners for each roll, each fall and the forfeit paid. The room gets the fanfare too. People watchin' with the Deed see the duel as well (switch that off on the Dice screen).",
+    "Stakes made in the punishment maker: a piece (worn, named, your craft, their craft or an outfit code), an outfit, a curse, a dose, a rule set, lines or a shift. They see just what it'd be before sayin' yes.",
+    "Super dice against the house, as a punishment: so many rounds, each lost one costin' what you set. Their own Deed plays the house, so nobody else need be there. It carries on after a reload, and the safeword stops it outside hardcore.",
+  ] },
   { v: "0.28", what: [
     "Dice (a new tile): any dice rolled out loud to the room (1d20, 2d6+3, d100), or /deed roll 2d6.",
     "Super dice against somebody with the Deed, from their page: 1d100, then each rolls as many sides as the last came up, till somebody rolls a 1 and loses the round. Pick how many rounds (up to 10): each is a whole game, and the stakes stack.",

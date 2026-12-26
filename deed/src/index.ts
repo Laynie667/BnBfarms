@@ -48,7 +48,9 @@ import { bindPlan, dropBound, boundWords } from "./shifts";
 import { initShifts, onShiftMsg, setPlan, dropPlan, plans as shiftPlans, onShift, clockIn, clockOut, pause as shiftPause, shiftTick, letOff, farmSaid } from "./shifts";
 import { onBrandMsg, offerBrand, takeBrand, refuseBrand, askWitness, witness as witnessBrand, witnessAsks, brandOn, brandOffer, brandsGiven, takeOff as unbrandThem, askBrand, theirBrand, mayBrand } from "./brand";
 import { onSetsMsg, applySets, setsView, setsSafeword, askSets, theirSets } from "./addonsets";
-import { onDiceMsg, diceTick, challenge, accept as diceAccept, go as diceGo, backOut as diceBackOut, rollDice, readDice, sha256, rollAt, allGames, gameWith, applyStake, _games, _gap } from "./dice";
+import { onDiceMsg, diceTick, challenge, accept as diceAccept, go as diceGo, backOut as diceBackOut, rollDice, readDice, sha256, rollAt, allGames, gameWith, applyStake, _games, _gap,
+  rollTurn, myTurn, setAuto, allHouses, _houses, _autoAfter, cleanMake, makeWords, stakeWords, watchDuels, setWatch, reshow } from "./dice";
+import { duelNow } from "./duel";
 import { onCodeMsg, codeOf, readCode, putCode } from "./rulescode";
 import { initNames, onNameMsg, setName, nameFor, nameBreak, namesSafeword } from "./names";
 import { initStats, statTick, stateNow, gearNow, statLists } from "./tally";
@@ -123,4 +125,5 @@ if (W.__FARMHAND_TEST__) W.__deed = { breach, plea, pleaded, freedomDue, brings,
   setPlan, dropPlan, shiftPlans, onShift, clockIn, clockOut, shiftPause, shiftTick, letOff, farmSaid,
   offerBrand, takeBrand, refuseBrand, askWitness, witnessBrand, witnessAsks, brandOn, brandOffer, brandsGiven, unbrandThem, askBrand, theirBrand, mayBrand,
   giveOrder, setOrder, orderList, orderPending, orderTick, orderHeard, readWhisper, askOrders, theirOrders, sendOrder, resetGaps, minutesIn, locksSafeword, notes, writeNote, dropNote, readOut, pieces, resetNotes, readingNow, statTick, stateNow, gearNow, statLists, setName, nameFor, nameBreak, namesSafeword, codeOf, readCode, putCode, whoHere, diceTick, challenge, diceAccept, diceGo, diceBackOut, rollDice, readDice, sha256, rollAt, allGames, gameWith, applyStake, _games, _gap,
+  rollTurn, myTurn, setAuto, allHouses, _houses, _autoAfter, cleanMake, makeWords, stakeWords, watchDuels, setWatch, reshow, duelNow,
   tallyAll, tallyCount, keepRoom, keepCode, putBack, openCreate, roomList, dropRoom, renameRoom, roomDecode };

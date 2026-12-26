@@ -49,7 +49,8 @@ import { initShifts, onShiftMsg, setPlan, dropPlan, plans as shiftPlans, onShift
 import { onBrandMsg, offerBrand, takeBrand, refuseBrand, askWitness, witness as witnessBrand, witnessAsks, brandOn, brandOffer, brandsGiven, takeOff as unbrandThem, askBrand, theirBrand, mayBrand } from "./brand";
 import { onSetsMsg, applySets, setsView, setsSafeword, askSets, theirSets } from "./addonsets";
 import { onDiceMsg, diceTick, challenge, accept as diceAccept, go as diceGo, backOut as diceBackOut, rollDice, readDice, sha256, rollAt, allGames, gameWith, applyStake, _games, _gap,
-  rollTurn, myTurn, setAuto, allHouses, _houses, _autoAfter, cleanMake, makeWords, stakeWords, watchDuels, setWatch, reshow } from "./dice";
+  rollTurn, myTurn, setAuto, allHouses, _houses, _autoAfter, cleanMake, makeWords, stakeWords, watchDuels, setWatch, reshow, useKit, kitFor, _useWait } from "./dice";
+import { ownKit, buyKit, farmKit, work as kitWork, money } from "./dicekit";
 import { duelNow } from "./duel";
 import { onCodeMsg, codeOf, readCode, putCode } from "./rulescode";
 import { initNames, onNameMsg, setName, nameFor, nameBreak, namesSafeword } from "./names";
@@ -126,4 +127,5 @@ if (W.__FARMHAND_TEST__) W.__deed = { breach, plea, pleaded, freedomDue, brings,
   offerBrand, takeBrand, refuseBrand, askWitness, witnessBrand, witnessAsks, brandOn, brandOffer, brandsGiven, unbrandThem, askBrand, theirBrand, mayBrand,
   giveOrder, setOrder, orderList, orderPending, orderTick, orderHeard, readWhisper, askOrders, theirOrders, sendOrder, resetGaps, minutesIn, locksSafeword, notes, writeNote, dropNote, readOut, pieces, resetNotes, readingNow, statTick, stateNow, gearNow, statLists, setName, nameFor, nameBreak, namesSafeword, codeOf, readCode, putCode, whoHere, diceTick, challenge, diceAccept, diceGo, diceBackOut, rollDice, readDice, sha256, rollAt, allGames, gameWith, applyStake, _games, _gap,
   rollTurn, myTurn, setAuto, allHouses, _houses, _autoAfter, cleanMake, makeWords, stakeWords, watchDuels, setWatch, reshow, duelNow,
+  useKit, kitFor, _useWait, ownKit, buyKit, farmKit, kitWork, money,
   tallyAll, tallyCount, keepRoom, keepCode, putBack, openCreate, roomList, dropRoom, renameRoom, roomDecode };

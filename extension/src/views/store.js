@@ -31,7 +31,7 @@ export function storeParts(ctx) {
           btn("Buy", () => ctx.send("buy " + it.id), true),
           s.vat && (it.kind || /^shot-/.test(it.id)) ? btn("Pay with milk", () => ctx.send("buy " + it.id + " with milk")) : null,
           it.gift ? btn("Gift it", () => (who() ? ctx.send("buy " + it.id + " for " + who()) : ctx.hint("Type who it's for in the box above the potions first."))) : null));
-  const potions = items.filter((it) => it.kind), shots = items.filter((it) => /^shot-/.test(it.id) && it.shelf !== "shrink"), shrink = items.filter((it) => it.shelf === "shrink"), messes = items.filter((it) => it.shelf === "mess"), treats = items.filter((it) => !it.kind && !/^shot-/.test(it.id) && it.shelf !== "mess" && it.shelf !== "shrink");
+  const potions = items.filter((it) => it.kind), shots = items.filter((it) => /^shot-/.test(it.id) && it.shelf !== "shrink"), shrink = items.filter((it) => it.shelf === "shrink"), messes = items.filter((it) => it.shelf === "mess"), treats = items.filter((it) => !it.kind && !/^shot-/.test(it.id) && it.shelf !== "mess" && it.shelf !== "shrink" && it.shelf !== "dice"), dice = items.filter((it) => it.shelf === "dice");
   // the mess shelf (Laynie, Oct 19: "I didnt see the options to buy... to gift messes to people"): on you, or on somebody
   const messWho = () => String(ctx.ui.messWho || "").trim();
   const messRow = (it) => h("div", { class: "fhc-box", style: { padding: "8px", marginTop: "6px" } },
@@ -44,6 +44,8 @@ export function storeParts(ctx) {
   const shelves = [
     treats.length && { id: "treats", label: "🛍️ Treats and favors", n: treats.length, body: () => treats.map(row) },
     shots.length && { id: "shots", label: "💉 Shots", n: shots.length, body: () => shots.map(row) },
+    // super dice's kit (Dec 26): used on your turn in the Deed's super dice, here on the farm
+    dice.length && { id: "dice", label: "🎲 Dice kit", n: dice.length, body: () => [muted("For super dice in the Deed, played on the farm: use them on your turn, from the duel. ?dicekit shows what you hold."), dice.map(row)] },
     shrink.length && { id: "shrink", label: "🔻 Shrinkin' shots", n: shrink.length, body: () => shrink.map(row) },   // a size back down, for good (Oct 27)
     potions.length && { id: "potions", label: "🧪 Potions", n: potions.length, body: () => [
       muted("Gifts always ask them first, and you only pay if they say yes. They need Potions switched on in their farm switches."),

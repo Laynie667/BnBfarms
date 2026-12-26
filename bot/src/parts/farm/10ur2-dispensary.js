@@ -621,7 +621,8 @@
     if (/^deed(Answer|Ended|Gone|OutAsk|Plea)$/.test(m.type)){ onDeedContractMsg(mn, m); return true; }
     if (m.type === "deedFarmAsk" || m.type === "deedFarmRelease"){ onFarmContractsAsk(mn, m); return true; }   // staff, from somebody's page (10b2-deed-contracts.js)   // the farm's contracts as Deeds (10b2-deed-contracts.js)
     if (m.type === "deedKrypto"){ deedKrypto(mn, m); return true; }
-    if (m.type === "deedQuota"){ deedQuota(mn, m); return true; }   // quotas set in their Deed's Rule book   // a punishment in their own Deed: their kryptonite (10ur-shots-more.js)
+    if (m.type === "deedQuota"){ deedQuota(mn, m); return true; }
+    if (/^deedDice(KitAsk|Buy|Use|Result)$/.test(m.type)) return onDiceKitMsg(mn, m);   // super dice's kit and the winner's tenth (10l5-dice-kit.js)   // quotas set in their Deed's Rule book   // a punishment in their own Deed: their kryptonite (10ur-shots-more.js)
     if (m.type === "doseDone"){ onDoseDone(mn, m); return true; }
     if (m.type === "dispSafeword"){ onDispSafeword(mn); return true; }
     return false;

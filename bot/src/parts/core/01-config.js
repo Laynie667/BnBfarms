@@ -489,6 +489,7 @@
     // ribbons, the farm's scrip (10l-ribbons.js), potions and dares (10m-potions.js), the wheel's action slices (10n-wheel.js)
     RIBBONS_ON: true,
     RIBBON_DAY_CAP: 40,          // ribbons a day from farm things (staff grants don't count)
+    DICE_CUT: 0.1,               // super dice with ribbons on it: the winner's share of the loser's purse (10l5-dice-kit.js)
     RIBBON_TOP_BONUS: 5,         // the Sunday till: the week's top earner gets this many more
     RIBBON_GRANT_MAX: { farmhand: 5, herdmaster: 15 },   // per ?ribbon give or fine (proprietors: any)
     RIBBONS_FOR: { quota: 3, stall: 1, chore: 2, gloryShift: 3, gloryPunish: 1, weekBest: 10, showWin: [5, 3, 2] },

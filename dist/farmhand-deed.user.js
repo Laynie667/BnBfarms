@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.29.0
+// @version      0.30.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.29.0" : "0.0.0";
+  var VERSION = true ? "0.30.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -3014,9 +3014,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function tongueSpeak(text, species, x2) {
     const say2 = noisesOf(species), n3 = () => say2[Math.floor(Math.random() * say2.length)];
-    const cap = (w3, v3) => /[A-Z]/.test(w3[0]) ? v3[0].toUpperCase() + v3.slice(1) : v3;
+    const cap2 = (w3, v3) => /[A-Z]/.test(w3[0]) ? v3[0].toUpperCase() + v3.slice(1) : v3;
     x2 = Math.max(1, Math.round(Number(x2) || 1));
-    if (x2 >= 3) return String(text).replace(/[A-Za-z][A-Za-z']*/g, (w3) => cap(w3, n3()));
+    if (x2 >= 3) return String(text).replace(/[A-Za-z][A-Za-z']*/g, (w3) => cap2(w3, n3()));
     if (x2 === 2) return mooify(text, species, 0.5);
     const words2 = String(text).split(" "), out = [];
     words2.forEach((w3, i4) => {
@@ -3855,19 +3855,19 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return out;
   }
   function keptOutfit(id) {
-    const none = { pieces: [], skipped: 0, why: "That outfit's gone." };
+    const none2 = { pieces: [], skipped: 0, why: "That outfit's gone." };
     try {
       if (id.startsWith("lscg:")) {
         const L2 = W.LSCG && typeof W.LSCG.Outfits === "function" ? W.LSCG.Outfits() : null, code = L2 && typeof L2.GetOutfitCode === "function" ? L2.GetOutfitCode(id.slice(5)) : null;
-        return code ? readOutfit(code) : none;
+        return code ? readOutfit(code) : none2;
       }
       if (id.startsWith("mbs:")) {
         const b2 = W.mbs.wheelOutfits.getByName(id.slice(4));
-        return b2 && Array.isArray(b2.items) ? readOutfit(b2.items) : none;
+        return b2 && Array.isArray(b2.items) ? readOutfit(b2.items) : none2;
       }
       if (id.startsWith("ward:")) {
         const P4 = W.Player, w3 = P4 && Array.isArray(P4.Wardrobe) ? P4.Wardrobe[Number(id.slice(5))] : null;
-        return Array.isArray(w3) ? readOutfit(w3) : none;
+        return Array.isArray(w3) ? readOutfit(w3) : none2;
       }
       if (id === "worn") {
         const p3 = wornOutfit(["item", "cloth", "body"]);
@@ -3875,7 +3875,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
     } catch (e3) {
     }
-    return none;
+    return none2;
   }
   var outfitWords = (pieces2) => {
     const n3 = (k3) => pieces2.filter((p3) => p3.kind === k3).length, parts2 = [];
@@ -4702,14 +4702,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         finish("done", me());
         return;
       }
-      const farm = onFarm();
-      if (wasOnFarm && !farm && inRoom() && n3.early && !n3.paused && n3.kind !== "drone" && t3 - n3.start > 6e4) {
+      const farm2 = onFarm();
+      if (wasOnFarm && !farm2 && inRoom() && n3.early && !n3.paused && n3.kind !== "drone" && t3 - n3.start > 6e4) {
         finish("early", me());
         wasOnFarm = false;
         return;
       }
-      if (farm && !wasOnFarm) tellFarm(true);
-      wasOnFarm = farm;
+      if (farm2 && !wasOnFarm) tellFarm(true);
+      wasOnFarm = farm2;
       save();
       return;
     }
@@ -4845,12 +4845,16 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var fade = null;
   var rollCb = null;
   var watchCb = () => true;
+  var toolsCb = null;
+  var toolCb = null;
   var closed = /* @__PURE__ */ new Set();
-  function initDuel(onRoll, watching) {
+  function initDuel(onRoll, watching, tools, onTool) {
     rollCb = onRoll;
     watchCb = watching;
+    toolsCb = tools || null;
+    toolCb = onTool || null;
   }
-  var CSS2 = "#deed-duel{position:fixed;z-index:62;font:13px/1.3 sans-serif;color:#f6e9ff;background:linear-gradient(160deg,rgba(40,10,48,.94),rgba(12,4,22,.94));border:2px solid #c45ad6;border-radius:12px;box-shadow:0 0 24px rgba(196,90,214,.55);padding:10px 12px 12px;user-select:none}#deed-duel .top{display:flex;align-items:center;gap:8px}#deed-duel .rd{flex:1;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#e6b3ef}#deed-duel .x{background:none;border:0;color:#e6b3ef;cursor:pointer;font-size:15px}#deed-duel .ring{display:flex;align-items:stretch;gap:8px;margin-top:6px}#deed-duel .vs{align-self:center;font:italic 900 22px sans-serif;color:#ff7ad9;text-shadow:0 0 8px #ff2fb4}#deed-duel .pl{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(230,179,239,.35);border-radius:8px;padding:6px 8px;transition:box-shadow .3s}#deed-duel .pl.turn{box-shadow:0 0 0 2px #ffd36e,0 0 12px #ffd36e}#deed-duel .pl.down{animation:deedDuelShake .5s;background:rgba(255,40,90,.25)}#deed-duel .pl.champ{box-shadow:0 0 0 2px #ffd36e,0 0 18px #ffb43c;background:rgba(255,200,80,.16)}#deed-duel .pl.beat{opacity:.55;filter:saturate(.5)}#deed-duel .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#deed-duel .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.5);margin:5px 0 3px;overflow:hidden}#deed-duel .bar i{display:block;height:100%;border-radius:4px;transition:width .6s ease;background:linear-gradient(90deg,#ff3d7f,#ffb347)}#deed-duel .bar i.hi{background:linear-gradient(90deg,#4fe08a,#b6f36a)}#deed-duel .bar i.mid{background:linear-gradient(90deg,#ffd36e,#ffb347)}#deed-duel .ner{font-size:11px;color:#e6b3ef}#deed-duel .pips{font-size:12px;letter-spacing:2px;color:#ff7ad9}#deed-duel .mid{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}#deed-duel .die{min-width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:900 30px sans-serif;color:#2a0a33;background:#fff4fb;box-shadow:inset 0 -4px 0 #e2b6ea,0 0 14px rgba(255,122,217,.6)}#deed-duel .die.spin{animation:deedDuelSpin .18s linear infinite}#deed-duel .die.land{animation:deedDuelLand .35s ease-out}#deed-duel .die.one{background:#ff3d7f;color:#fff;box-shadow:0 0 24px #ff2fb4}#deed-duel .dn{font-size:11px;color:#e6b3ef;text-align:center}#deed-duel .ban{margin-top:8px;text-align:center;font:900 17px sans-serif;letter-spacing:.04em;color:#ffd36e;text-shadow:0 0 8px rgba(255,180,60,.7)}#deed-duel .ban.pop{animation:deedDuelPop .45s ease-out}#deed-duel .sub{text-align:center;font-size:12px;color:#f6e9ff;margin-top:2px;min-height:15px}#deed-duel .go{margin-top:8px;width:100%;padding:7px;border-radius:8px;border:0;cursor:pointer;font:700 14px sans-serif;color:#2a0a33;background:linear-gradient(90deg,#ffd36e,#ff7ad9);box-shadow:0 0 12px rgba(255,122,217,.7)}@keyframes deedDuelSpin{0%{transform:rotate(-8deg) scale(.96)}50%{transform:rotate(8deg) scale(1.04)}100%{transform:rotate(-8deg) scale(.96)}}@keyframes deedDuelLand{0%{transform:scale(1.5)}70%{transform:scale(.92)}100%{transform:scale(1)}}@keyframes deedDuelPop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}@keyframes deedDuelShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}";
+  var CSS2 = "#deed-duel{position:fixed;z-index:62;font:13px/1.3 sans-serif;color:#f6e9ff;background:linear-gradient(160deg,rgba(40,10,48,.94),rgba(12,4,22,.94));border:2px solid #c45ad6;border-radius:12px;box-shadow:0 0 24px rgba(196,90,214,.55);padding:10px 12px 12px;user-select:none}#deed-duel .top{display:flex;align-items:center;gap:8px}#deed-duel .rd{flex:1;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#e6b3ef}#deed-duel .x{background:none;border:0;color:#e6b3ef;cursor:pointer;font-size:15px}#deed-duel .ring{display:flex;align-items:stretch;gap:8px;margin-top:6px}#deed-duel .vs{align-self:center;font:italic 900 22px sans-serif;color:#ff7ad9;text-shadow:0 0 8px #ff2fb4}#deed-duel .pl{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(230,179,239,.35);border-radius:8px;padding:6px 8px;transition:box-shadow .3s}#deed-duel .pl.turn{box-shadow:0 0 0 2px #ffd36e,0 0 12px #ffd36e}#deed-duel .pl.down{animation:deedDuelShake .5s;background:rgba(255,40,90,.25)}#deed-duel .pl.champ{box-shadow:0 0 0 2px #ffd36e,0 0 18px #ffb43c;background:rgba(255,200,80,.16)}#deed-duel .pl.beat{opacity:.55;filter:saturate(.5)}#deed-duel .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#deed-duel .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.5);margin:5px 0 3px;overflow:hidden}#deed-duel .bar i{display:block;height:100%;border-radius:4px;transition:width .6s ease;background:linear-gradient(90deg,#ff3d7f,#ffb347)}#deed-duel .bar i.hi{background:linear-gradient(90deg,#4fe08a,#b6f36a)}#deed-duel .bar i.mid{background:linear-gradient(90deg,#ffd36e,#ffb347)}#deed-duel .ner{font-size:11px;color:#e6b3ef}#deed-duel .pips{font-size:12px;letter-spacing:2px;color:#ff7ad9}#deed-duel .mid{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}#deed-duel .die{min-width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:900 30px sans-serif;color:#2a0a33;background:#fff4fb;box-shadow:inset 0 -4px 0 #e2b6ea,0 0 14px rgba(255,122,217,.6)}#deed-duel .die.spin{animation:deedDuelSpin .18s linear infinite}#deed-duel .die.land{animation:deedDuelLand .35s ease-out}#deed-duel .die.one{background:#ff3d7f;color:#fff;box-shadow:0 0 24px #ff2fb4}#deed-duel .dn{font-size:11px;color:#e6b3ef;text-align:center}#deed-duel .ban{margin-top:8px;text-align:center;font:900 17px sans-serif;letter-spacing:.04em;color:#ffd36e;text-shadow:0 0 8px rgba(255,180,60,.7)}#deed-duel .ban.pop{animation:deedDuelPop .45s ease-out}#deed-duel .sub{text-align:center;font-size:12px;color:#f6e9ff;margin-top:2px;min-height:15px}#deed-duel .kit{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}#deed-duel .kit button{padding:3px 7px;border-radius:6px;border:1px solid #c45ad6;background:rgba(196,90,214,.18);color:#f6e9ff;cursor:pointer;font:600 11px sans-serif}#deed-duel .kit button:disabled{opacity:.45;cursor:default}#deed-duel .kit .why{flex-basis:100%;text-align:center;font-size:11px;color:#ffb3c7}#deed-duel .go{margin-top:8px;width:100%;padding:7px;border-radius:8px;border:0;cursor:pointer;font:700 14px sans-serif;color:#2a0a33;background:linear-gradient(90deg,#ffd36e,#ff7ad9);box-shadow:0 0 12px rgba(255,122,217,.7)}@keyframes deedDuelSpin{0%{transform:rotate(-8deg) scale(.96)}50%{transform:rotate(8deg) scale(1.04)}100%{transform:rotate(-8deg) scale(.96)}}@keyframes deedDuelLand{0%{transform:scale(1.5)}70%{transform:scale(.92)}100%{transform:scale(1)}}@keyframes deedDuelPop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}@keyframes deedDuelShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}";
   var h3 = (tag, cls, text) => {
     const e3 = D3().createElement(tag);
     if (cls) e3.className = cls;
@@ -4942,16 +4946,36 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ring.appendChild(h3("div", "vs", "VS"));
     ring.appendChild(plate(ev.b, ev.next === ev.b.mn && !over, fell === ev.b.mn, endB));
     el.appendChild(ring);
-    const mid = h3("div", "mid"), dieBox = h3("div", ""), die = h3("div", "die", over ? "\u{1F3C6}" : ev.by ? "" : "?");
+    const mid = h3("div", "mid"), dieBox = h3("div", ""), rolledNow = !!(ev.by && ev.n), die = h3("div", "die", over ? "\u{1F3C6}" : rolledNow ? "" : "?");
     dieBox.appendChild(die);
-    dieBox.appendChild(h3("div", "dn", over ? "" : ev.by ? "1d" + ev.sides : ev.nextSides ? "next: 1d" + ev.nextSides : ""));
+    dieBox.appendChild(h3("div", "dn", over ? "" : rolledNow ? "1d" + ev.sides : ev.nextSides ? "next: 1d" + ev.nextSides : ""));
     mid.appendChild(dieBox);
     el.appendChild(mid);
     const ban = h3("div", "ban", ev.banner), sub = h3("div", "sub", ev.sub);
     el.appendChild(ban);
     el.appendChild(sub);
     if (mine3 && ev.next === me() && !over && rollCb) {
-      const b2 = h3("button", "go", "\u{1F3B2} Roll 1d" + ev.nextSides);
+      const t3 = toolsCb ? toolsCb(ev.g) : { busy: false, list: [] };
+      if (t3.list.length) {
+        const row = h3("div", "kit"), why = h3("div", "why");
+        for (const x3 of t3.list) {
+          const kb = h3("button", "", x3.label + " \xD7" + x3.n);
+          kb.title = x3.title;
+          kb.disabled = t3.busy || x3.n <= 0;
+          kb.onclick = () => {
+            const w3 = toolCb ? toolCb(ev.g, x3.k) : "";
+            if (w3) why.textContent = w3;
+            else row.querySelectorAll("button").forEach((y3) => {
+              y3.disabled = true;
+            });
+          };
+          row.appendChild(kb);
+        }
+        row.appendChild(why);
+        el.appendChild(row);
+      }
+      const b2 = h3("button", "go", t3.busy ? "\u23F3 Waitin' on the farm..." : "\u{1F3B2} Roll 1d" + ev.nextSides);
+      b2.disabled = t3.busy;
       b2.onclick = () => {
         b2.disabled = true;
         if (rollCb) rollCb(ev.g);
@@ -5761,6 +5785,150 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     for (const k3 of Object.keys(kept)) delete kept[k3];
   } };
 
+  // deed/src/dicekit.ts
+  var KIT_KEYS = ["up4", "up6", "up8", "up10", "max", "half", "third"];
+  var isKit = (k3) => typeof k3 === "string" && KIT_KEYS.includes(k3);
+  var isCut = (k3) => k3 === "half" || k3 === "third";
+  var KIT_NAMES = {
+    up4: "a d4 dice-up",
+    up6: "a d6 dice-up",
+    up8: "a d8 dice-up",
+    up10: "a d10 dice-up",
+    max: "a max roll",
+    half: "a sabotage (half)",
+    third: "a sabotage (a third)"
+  };
+  var KIT_SHORT = { up4: "+1d4", up6: "+1d6", up8: "+1d8", up10: "+1d10", max: "\u2B50 Max roll", half: "\u2702 Cut them \xBD", third: "\u2702 Cut them \u2153" };
+  var KIT_ABOUT = {
+    up4: "A d4 added to your roll, never past the die. It can save a 1.",
+    up6: "A d6 added to your roll, never past the die.",
+    up8: "A d8 added to your roll, never past the die.",
+    up10: "A d10 added to your roll, never past the die.",
+    max: "Your roll lands one under the die. Nothin' cuts it.",
+    half: "Their next roll cut in half, rounded down.",
+    third: "Their next roll cut to a third, rounded down."
+  };
+  var MONEY_PRICE = { up4: 20, up6: 30, up8: 40, up10: 50, max: 150, half: 40, third: 70 };
+  var RIBBON_PRICE = { up4: 10, up6: 15, up8: 20, up10: 25, max: 60, half: 20, third: 35 };
+  var KIT_MAX = 20;
+  var CUT = 0.1;
+  var onFarm2 = () => here(BOT);
+  var cap = (s3) => s3.charAt(0).toUpperCase() + s3.slice(1);
+  var none = () => ({ up4: 0, up6: 0, up8: 0, up10: 0, max: 0, half: 0, third: 0 });
+  var farm = null;
+  var askedAt4 = 0;
+  var farmKit = () => farm;
+  function askKit(force = false) {
+    if (!onFarm2() || !force && Date.now() - askedAt4 < 3e4) return;
+    askedAt4 = Date.now();
+    sendTo(BOT, "deedDiceKitAsk", {});
+  }
+  function takeFarmKit(m3) {
+    if (m3.from !== BOT) return "";
+    const k3 = m3.kit && typeof m3.kit === "object" ? m3.kit : {}, p3 = m3.prices && typeof m3.prices === "object" ? m3.prices : {};
+    const kit = none(), prices = { ...RIBBON_PRICE };
+    for (const x2 of KIT_KEYS) {
+      const n3 = Number(k3[x2]);
+      if (isFinite(n3) && n3 > 0) kit[x2] = Math.min(99, Math.floor(n3));
+      const q2 = Number(p3[x2]);
+      if (isFinite(q2) && q2 >= 0) prices[x2] = Math.floor(q2);
+    }
+    const was = farm;
+    farm = { books: m3.books === true, kit, ribbons: Math.max(0, Math.floor(Number(m3.ribbons) || 0)), prices, at: Date.now() };
+    const no = oneLine(m3.no, 160);
+    if (no) note("\u{1F3B2} " + no);
+    else if (was) {
+      for (const x2 of KIT_KEYS) if (kit[x2] > was.kit[x2]) note("\u{1F3B2} " + cap(KIT_NAMES[x2]) + " in your farm dice kit (" + kit[x2] + " now). " + farm.ribbons + " ribbons left.");
+    }
+    changed();
+    return no;
+  }
+  function ownKit() {
+    const o3 = none();
+    let m3 = null;
+    try {
+      m3 = JSON.parse(String(memo("dice.kit") || "{}"));
+    } catch (e3) {
+      m3 = null;
+    }
+    if (m3 && typeof m3 === "object") for (const k3 of KIT_KEYS) {
+      const n3 = Number(m3[k3]);
+      if (isFinite(n3) && n3 > 0) o3[k3] = Math.min(KIT_MAX, Math.floor(n3));
+    }
+    return o3;
+  }
+  function putOwn(o3) {
+    remember("dice.kit", JSON.stringify(o3));
+    changed();
+  }
+  function takeOwn(k3) {
+    const o3 = ownKit();
+    if (!(o3[k3] > 0)) return false;
+    o3[k3]--;
+    putOwn(o3);
+    return true;
+  }
+  var kitCount = (k3, farmGame) => farmGame ? farm && farm.kit[k3] || 0 : ownKit()[k3];
+  function money() {
+    const P4 = W.Player, n3 = P4 ? Number(P4.Money) : 0;
+    return isFinite(n3) ? Math.floor(n3) : 0;
+  }
+  function moneyMove(n3) {
+    const P4 = W.Player;
+    n3 = Math.round(n3);
+    if (!P4 || !isFinite(n3) || !n3 || money() + n3 < 0) return false;
+    P4.Money = money() + n3;
+    try {
+      const sync3 = W.ServerPlayerSync;
+      if (typeof sync3 === "function") sync3();
+    } catch (e3) {
+    }
+    return true;
+  }
+  function buyKit(k3) {
+    if (!isKit(k3)) return "No such thing.";
+    if (onFarm2()) {
+      if (farm && !farm.books) return "The farm store's for folks on the farm's books.";
+      if (farm && farm.ribbons < farm.prices[k3]) return "That's " + farm.prices[k3] + " ribbons, and you've " + farm.ribbons + ".";
+      return sendTo(BOT, "deedDiceBuy", { k: k3 }) ? "" : "It didn't send.";
+    }
+    const p3 = MONEY_PRICE[k3], o3 = ownKit();
+    if (o3[k3] >= KIT_MAX) return "You've " + KIT_MAX + " of those already.";
+    if (money() < p3) return "That's $" + p3 + ", and you've $" + money() + ".";
+    if (!moneyMove(-p3)) return "The money didn't move.";
+    o3[k3]++;
+    putOwn(o3);
+    note("\u{1F3B2} " + cap(KIT_NAMES[k3]) + " in your dice kit (" + o3[k3] + " now), for $" + p3 + ".");
+    return "";
+  }
+  function work(base, sides, mods, upRoll) {
+    const w3 = { v: base, base };
+    const cut = mods.find((m3) => isCut(m3.k)), up = mods.find((m3) => /^up/.test(m3.k)), max = mods.some((m3) => m3.k === "max");
+    if (cut) {
+      w3.cut = cut.k;
+      w3.v = Math.max(1, Math.floor(w3.v / (cut.k === "half" ? 2 : 3)));
+    }
+    if (up) {
+      const s3 = Number(up.k.slice(2)), add2 = upRoll(s3);
+      w3.up = { s: s3, add: add2 };
+      w3.v = Math.min(sides, w3.v + add2);
+    }
+    if (max) {
+      w3.max = true;
+      w3.v = sides > 2 ? sides - 1 : 2;
+    }
+    return w3;
+  }
+  function workedWords(w3, cutBy) {
+    if (!w3.cut && !w3.up && !w3.max) return "";
+    const bits = [];
+    if (w3.cut || w3.up || w3.max) bits.push("the die said " + w3.base);
+    if (w3.cut) bits.push("\u2702 " + cutBy + "'s sabotage cut it to " + (w3.cut === "half" ? "half" : "a third"));
+    if (w3.up) bits.push("\u{1F3B2} a d" + w3.up.s + " dice-up added " + w3.up.add);
+    if (w3.max) bits.push("\u2B50 a max roll set it to " + w3.v);
+    return bits.join(", ");
+  }
+
   // deed/src/dice.ts
   var K2 = [
     1116352408,
@@ -6060,6 +6228,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var rollAt = (seed, r3, i4, sides) => 1 + parseInt(sha256(seed + ":" + r3 + ":" + i4).slice(0, 8), 16) % sides;
   var turnOf = (g2) => g2.i % 2 === 0 ? starter(g2.r) : other(starter(g2.r));
   var newG = () => "g" + secret().slice(0, 10);
+  var kitFresh = (farm2, rib) => ({ kitOk: true, farm: farm2, rib, pend: { a: [], b: [] }, uses: [], using: 0 });
+  var ribWords = (g2) => !g2.rib ? "" : g2.farm ? "the winner takes a tenth of the loser's ribbons" : "the winner takes a tenth of the loser's money";
   var autoDefault = () => memo("dice.auto") === true;
   var watchDuels = () => memo("dice.watch") !== false;
   function setWatch(on2) {
@@ -6074,7 +6244,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function _autoAfter(ms) {
     AUTO_AFTER = ms;
   }
-  function challenge(mn, rounds, take, climb, auto = autoDefault()) {
+  function challenge(mn, rounds, take, climb, auto = autoDefault(), rib = false) {
     if (!isMember(mn) || mn === me()) return "Somebody else.";
     if (!here(mn) || !runsDeed(mn)) return "They need to be here, with the Deed.";
     if (rankOf(mn) === "blocked") return "Not somebody on your blacklist.";
@@ -6103,9 +6273,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       at: now(),
       why: "",
       wait: 0,
-      auto: !!auto
+      auto: !!auto,
+      ...kitFresh(onFarm2(), !!rib)
     };
-    if (!sendTo(mn, "deedDiceAsk", { g: g2.g, rounds: n3, stakes: g2.take, com: g2.com })) return "It didn't send.";
+    if (!sendTo(mn, "deedDiceAsk", { g: g2.g, rounds: n3, stakes: g2.take, com: g2.com, kit: 1, farm: g2.farm, rib: g2.rib })) return "It didn't send.";
     games[g2.g] = g2;
     remember("dice.auto", !!auto);
     changed();
@@ -6123,7 +6294,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     g2.at = now();
     g2.wait = Date.now();
     g2.auto = !!auto;
-    sendTo(g2.them, "deedDiceYes", { g: g2.g, stakes: g2.take, com: g2.com });
+    sendTo(g2.them, "deedDiceYes", { g: g2.g, stakes: g2.take, com: g2.com, kit: g2.kitOk ? 1 : 0, farm: g2.farm });
     remember("dice.auto", !!auto);
     changed();
     return "";
@@ -6239,13 +6410,85 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function rollMine(g2, late = false) {
     if (g2.st !== "playing" || turnOf(g2) !== g2.side) return false;
+    if (g2.using) {
+      if (Date.now() - g2.using < USE_WAIT) {
+        clearTimeout(timers[g2.g]);
+        timers[g2.g] = setTimeout(() => rollMine(g2, late), 600);
+        return false;
+      }
+      g2.using = 0;
+      note("\u{1F3B2} The farm didn't answer, so nothin' was spent.");
+    }
     clearTimeout(timers[g2.g]);
-    const v3 = rollAt(g2.seed, g2.r, g2.i, g2.sides);
-    sendTo(g2.them, "deedDiceRoll", { g: g2.g, r: g2.r, i: g2.i, n: v3 });
-    rolled(g2, g2.side, v3, late);
+    const w3 = worked(g2, g2.side), mods = g2.pend[g2.side].map((x2) => x2.u);
+    sendTo(g2.them, "deedDiceRoll", { g: g2.g, r: g2.r, i: g2.i, n: w3.v, mods });
+    g2.pend[g2.side] = [];
+    rolled(g2, g2.side, w3.v, late, workedWords(w3, nameOf(g2.them)));
     return true;
   }
-  function rolled(g2, by, v3, late = false) {
+  var USE_WAIT = 1e4;
+  function _useWait(ms) {
+    USE_WAIT = ms;
+  }
+  var worked = (g2, by) => work(rollAt(g2.seed, g2.r, g2.i, g2.sides), g2.sides, g2.pend[by], (s3) => rollAt(g2.seed + ":up", g2.r, g2.i, s3));
+  var KIT_LINES = {
+    up: ["\u{1F3B2} {n} slaps down {k}! Their next roll gets a little help, never past the die.", "\u{1F3B2} {n} buys their luck: {k}, riding on the next roll."],
+    max: ["\u2B50 {n} cracks open a MAX ROLL! Their next roll lands one under the die, and nothin' cuts it.", "\u2B50 {n} pays dear for a max roll. {o} watches their chances shrink."],
+    cut: ["\u2702 {n} sabotages {o}! Their next roll gets cut {c}.", "\u2702 Dirty dice: {n} rigs {o}'s next roll, cut {c}."]
+  };
+  var kitLine = (k3, n3, o3) => fill(pick(KIT_LINES[isCut(k3) ? "cut" : k3 === "max" ? "max" : "up"]), { n: n3, o: o3, k: KIT_NAMES[k3], c: k3 === "half" ? "in half" : "to a third" });
+  function useKit(id, k3) {
+    if (!isKit(k3)) return "No such thing.";
+    const g2 = games[id], x2 = houses[id];
+    if (!g2 && !x2) return "There's no such game.";
+    if (g2 && (g2.st !== "playing" || turnOf(g2) !== g2.side)) return "Only on your turn, before you roll.";
+    if (x2 && (x2.st !== "playing" || !houseMine(x2))) return "Only on your turn, before you roll.";
+    if (g2 && !g2.kitOk) return "Their Deed's too old for the dice kit.";
+    if (g2 ? g2.using : x2.using) return "Waitin' on the last one.";
+    const mineP = g2 ? g2.pend[g2.side] : x2.pend.me, theirP = g2 ? g2.pend[other(g2.side)] : x2.pend.house, meS = g2 ? g2.side : "a";
+    if (!isCut(k3) && mineP.some((m3) => !isCut(m3.k))) return "One dice-up or max roll a roll.";
+    if (isCut(k3) && theirP.some((m3) => isCut(m3.k) && m3.by === meS)) return "One sabotage on their next roll's plenty.";
+    const farm2 = g2 ? g2.farm : onFarm2(), u4 = secret().slice(0, 8);
+    if (farm2) {
+      if (!onFarm2()) return "The farm girl's not here to take your ribbons.";
+      if (kitCount(k3, true) <= 0) return "You've none of those in your farm dice kit.";
+      if (!sendTo(BOT, "deedDiceUse", { g: id, them: g2 ? g2.them : 0, k: k3, u: u4 })) return "It didn't send.";
+      if (g2) {
+        g2.using = Date.now();
+        clearTimeout(timers[g2.g]);
+      } else {
+        x2.using = Date.now();
+        clearTimeout(hTimers[x2.id]);
+      }
+      changed();
+      return "";
+    }
+    if (!takeOwn(k3)) return "You've none of those in your dice kit.";
+    if (g2) {
+      sendTo(g2.them, "deedDiceUsed", { g: id, mn: me(), them: g2.them, k: k3, u: u4 });
+      used(g2, g2.side, k3, u4);
+    } else hUsed(x2, k3, u4);
+    return "";
+  }
+  function used(g2, by, k3, u4) {
+    if (g2.uses.includes(u4)) return;
+    g2.uses.push(u4);
+    if (g2.uses.length > 60) g2.uses.shift();
+    g2.pend[isCut(k3) ? other(by) : by].push({ k: k3, u: u4, by });
+    const mine3 = by === g2.side, n3 = mine3 ? myName() : nameOf(g2.them), o3 = mine3 ? nameOf(g2.them) : myName();
+    if (mine3) {
+      g2.using = 0;
+      room(kitLine(k3, n3, o3));
+    }
+    emit(g2, "kit", mine3 ? me() : g2.them, 0, 0, (isCut(k3) ? "\u2702 " : k3 === "max" ? "\u2B50 " : "\u{1F3B2} ") + n3 + " uses " + KIT_NAMES[k3] + "!", isCut(k3) ? o3 + "'s next roll gets cut " + (k3 === "half" ? "in half" : "to a third") : n3 + "'s next roll gets " + (k3 === "max" ? "a max roll" : "a little help"), mine3);
+    changed();
+    if (g2.held) {
+      const hm3 = g2.held.m;
+      g2.held = void 0;
+      onDiceMsg(hm3);
+    } else next(g2);
+  }
+  function rolled(g2, by, v3, late = false, extra = "") {
     const sides = g2.sides, mine3 = by === g2.side;
     g2.rolls.push({ r: g2.r, i: g2.i, by, sides, v: v3 });
     if (g2.rolls.length > 400) g2.rolls.splice(0, g2.rolls.length - 400);
@@ -6253,8 +6496,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (v3 !== 1) {
       g2.sides = v3;
       g2.i++;
-      if (mine3) room((late ? fill(LATE, { n: rn }) : "") + rollLine(rn, on2, sides, v3));
-      emit(g2, "roll", rmn, sides, v3, rn + " rolls " + v3 + "!", on2 + "'s turn: 1d" + v3, mine3);
+      if (mine3) room((late ? fill(LATE, { n: rn }) : "") + rollLine(rn, on2, sides, v3) + (extra ? " \xB7 " + extra + "." : ""));
+      emit(g2, "roll", rmn, sides, v3, rn + " rolls " + v3 + "!", (extra ? extra + " \xB7 " : "") + on2 + "'s turn: 1d" + v3, mine3);
       changed();
       next(g2);
       return;
@@ -6263,7 +6506,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (mine3) g2.lost++;
     else g2.won++;
     const f22 = more ? starter(r3 + 1) === g2.side ? myName() : nameOf(g2.them) : "", f2mn = more ? starter(r3 + 1) === g2.side ? me() : g2.them : 0;
-    if (mine3) room((late ? fill(LATE, { n: rn }) : "") + fill(pick(DOWN), { n: rn, w: on2, s: sides, r: r3, f: stakeWords(stake) }) + (more ? " Round " + (r3 + 1) + ": " + f22 + " rolls first." : ""));
+    if (mine3) room((late ? fill(LATE, { n: rn }) : "") + (extra ? extra + ". " : "") + fill(pick(DOWN), { n: rn, w: on2, s: sides, r: r3, f: stakeWords(stake) }) + (more ? " Round " + (r3 + 1) + ": " + f22 + " rolls first." : ""));
     emit(g2, "down", rmn, sides, 1, "\u{1F4A5} " + rn + " goes down!", "Forfeit: " + stakeWords(stake) + (more ? " \xB7 round " + (r3 + 1) + ", " + f22 + " rolls first" : ""), mine3, f2mn, more ? START : 0);
     if (mine3) pay(g2, r3);
     else collect(g2, r3);
@@ -6285,6 +6528,21 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     add(g2.them, "dice", "super dice with " + nameOf(g2.them) + ": you won " + g2.won + ", lost " + g2.lost, true);
     note("\u{1F3B2} Super dice over: you won " + g2.won + " round" + (g2.won === 1 ? "" : "s") + " and lost " + g2.lost + ".");
     if (g2.side === "a") room(fill(pick(draw3 ? DRAW : WIN), { w: w3, l: l3, x: x2, y: y3 }));
+    if (g2.rib && !draw3) {
+      const a3 = g2.side === "a" ? me() : g2.them, b2 = g2.side === "a" ? g2.them : me();
+      if (g2.farm) sendTo(BOT, "deedDiceResult", { g: g2.g, a: a3, b: b2, w: iWon ? me() : g2.them });
+      else if (!iWon) {
+        const n3 = Math.floor(money() * CUT);
+        if (n3 > 0 && moneyMove(-n3)) {
+          sendTo(g2.them, "deedDicePaid", { g: g2.g, n: n3 });
+          note("\u{1F4B0} $" + n3 + ", a tenth of your money, goes to " + nameOf(g2.them) + ".");
+          add(g2.them, "dice", "paid $" + n3 + " to " + nameOf(g2.them) + " for losin' at super dice", true);
+        } else {
+          sendTo(g2.them, "deedDicePaid", { g: g2.g, n: 0 });
+          note("\u{1F4B0} Your purse is too light to spare " + nameOf(g2.them) + " anythin'.");
+        }
+      }
+    }
     setTimeout(() => emit(g2, "over", 0, 0, 0, draw3 ? "A DRAW!" : "\u{1F3C6} " + w3 + " WINS!", x2 + " rounds to " + y3 + (draw3 ? "" : ": " + l3 + " pays up"), g2.side === "a", 0, 0), 3500);
     changed();
   }
@@ -6395,7 +6653,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       rolls: [],
       auto: autoDefault(),
       st: "playing",
-      at: now()
+      at: now(),
+      pend: { me: [], house: [] },
+      uses: [],
+      using: 0
     };
     houses[id] = x2;
     if (from) note("\u{1F3B2} Your dice against the house for \u201C" + x2.name + "\u201D carry on: round " + x2.r + " of " + n3 + ".");
@@ -6461,17 +6722,40 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       note("\u{1F3B2} Your roll against the house. Roll when you're ready: the Roll button on the duel, /deed roll, or the \u{1F3B2} Dice page. Left 10 minutes, the dice roll themselves.");
     }
   }
+  function hUsed(x2, k3, u4) {
+    if (x2.uses.includes(u4)) return;
+    x2.uses.push(u4);
+    if (x2.uses.length > 60) x2.uses.shift();
+    (isCut(k3) ? x2.pend.house : x2.pend.me).push({ k: k3, u: u4, by: "a" });
+    x2.using = 0;
+    const n3 = myName();
+    room(kitLine(k3, n3, HOUSE));
+    hEmit(x2, "kit", me(), 0, 0, (isCut(k3) ? "\u2702 " : k3 === "max" ? "\u2B50 " : "\u{1F3B2} ") + n3 + " uses " + KIT_NAMES[k3] + "!", isCut(k3) ? "The house's next roll gets cut " + (k3 === "half" ? "in half" : "to a third") : "Your next roll gets " + (k3 === "max" ? "a max roll" : "a little help"), true);
+    changed();
+    hNext(x2);
+  }
   function hRoll(x2, mineRoll, late) {
     if (x2.st !== "playing" || houseMine(x2) !== mineRoll) return false;
+    if (mineRoll && x2.using) {
+      if (Date.now() - x2.using < USE_WAIT) {
+        clearTimeout(hTimers[x2.id]);
+        hTimers[x2.id] = setTimeout(() => hRoll(x2, true, late), 600);
+        return false;
+      }
+      x2.using = 0;
+      note("\u{1F3B2} The farm didn't answer, so nothin' was spent.");
+    }
     clearTimeout(hTimers[x2.id]);
-    const sides = x2.sides, v3 = 1 + rnd(sides), n3 = myName();
+    const sides = x2.sides, n3 = myName(), w3 = work(1 + rnd(sides), sides, mineRoll ? x2.pend.me : x2.pend.house, (s3) => 1 + rnd(s3)), v3 = w3.v, extra = workedWords(w3, mineRoll ? HOUSE : n3);
+    if (mineRoll) x2.pend.me = [];
+    else x2.pend.house = [];
     x2.rolls.push({ r: x2.r, i: x2.i, me: mineRoll, sides, v: v3 });
     if (x2.rolls.length > 200) x2.rolls.splice(0, x2.rolls.length - 200);
     if (v3 !== 1) {
       x2.sides = v3;
       x2.i++;
-      room((late ? fill(LATE, { n: n3 }) : "") + (mineRoll ? fill(pick(HOUSE_ME), { n: n3, s: sides, v: v3 }) : fill(pick(v3 <= 3 ? HOUSE_LOW : HOUSE_ROLL), { o: n3, s: sides, v: v3 })));
-      hEmit(x2, "roll", mineRoll ? me() : 0, sides, v3, (mineRoll ? n3 : HOUSE) + " rolls " + v3 + "!", (mineRoll ? HOUSE + "'s" : "Your") + " turn: 1d" + v3, true);
+      room((late ? fill(LATE, { n: n3 }) : "") + (mineRoll ? fill(pick(HOUSE_ME), { n: n3, s: sides, v: v3 }) : fill(pick(v3 <= 3 ? HOUSE_LOW : HOUSE_ROLL), { o: n3, s: sides, v: v3 })) + (extra ? " \xB7 " + extra + "." : ""));
+      hEmit(x2, "roll", mineRoll ? me() : 0, sides, v3, (mineRoll ? n3 : HOUSE) + " rolls " + v3 + "!", (extra ? extra + " \xB7 " : "") + (mineRoll ? HOUSE + "'s" : "Your") + " turn: 1d" + v3, true);
       changed();
       hNext(x2);
       return true;
@@ -6480,14 +6764,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const firstNext = more ? (r3 + 1) % 2 === 1 ? me() : 0 : -1;
     if (mineRoll) {
       x2.lost++;
-      room((late ? fill(LATE, { n: n3 }) : "") + fill(pick(HOUSE_DOWN_ME), { n: n3, r: r3, f: stakeWords(stake) }));
+      room((late ? fill(LATE, { n: n3 }) : "") + (extra ? extra + ". " : "") + fill(pick(HOUSE_DOWN_ME), { n: n3, r: r3, f: stakeWords(stake) }));
       hEmit(x2, "down", me(), sides, 1, "\u{1F4A5} " + n3 + " goes down!", "Forfeit: " + stakeWords(stake) + (more ? " \xB7 round " + (r3 + 1) + " next" : ""), true, firstNext, more ? START : 0);
       const why = "lost round " + r3 + " of super dice against the house (\u201C" + x2.name + "\u201D)", got = applyStake(stake, x2.by, why);
       note("\u{1F3B2} You lost round " + r3 + " to the house: " + (got || "you pay " + stakeWords(stake)) + ".");
       add(x2.by || me(), "dice", why + ": " + stakeWords(stake), true);
     } else {
       x2.won++;
-      room(fill(pick(HOUSE_DOWN_IT), { n: n3, r: r3, s: sides }));
+      room((extra ? extra + ". " : "") + fill(pick(HOUSE_DOWN_IT), { n: n3, r: r3, s: sides }));
       hEmit(x2, "down", 0, sides, 1, "\u{1F4A5} The house goes down!", n3 + " slips free of round " + r3 + (more ? " \xB7 round " + (r3 + 1) + " next" : ""), true, firstNext, more ? START : 0);
       note("\u{1F3B2} The house rolled a 1: you slip free of round " + r3 + ".");
     }
@@ -6534,6 +6818,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         g2.why = "nobody answered";
         changed();
       }
+      if (g2.held && t3 - g2.held.at > 8e3) {
+        const hm3 = g2.held.m;
+        g2.held = { m: { ...hm3, mods: [] }, at: t3 };
+        onDiceMsg(g2.held.m);
+      }
       const gone = g2.st === "go" ? 12e4 : AUTO_AFTER + 12e4;
       if ((g2.st === "go" || g2.st === "playing" && turnOf(g2) !== g2.side) && g2.wait && t3 - g2.wait > gone) {
         backOut(g2.g, nameOf(g2.them) + " stopped answerin'");
@@ -6560,7 +6849,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function spectate(m3) {
     const e3 = m3.ev && typeof m3.ev === "object" ? m3.ev : null;
     if (!e3 || typeof e3.g !== "string" || !/^[gh][a-z0-9]{1,17}$/.test(e3.g) || games[e3.g] || houses[e3.g]) return;
-    const a3 = cleanSide(e3.a), b2 = cleanSide(e3.b), kind = ["start", "roll", "down", "over"].includes(String(e3.kind)) ? e3.kind : null;
+    const a3 = cleanSide(e3.a), b2 = cleanSide(e3.b), kind = ["start", "roll", "down", "over", "kit"].includes(String(e3.kind)) ? e3.kind : null;
     if (!a3 || !b2 || !kind || a3.mn !== m3.from && b2.mn !== m3.from || a3.mn === me() || b2.mn === me()) return;
     duelShow({
       g: e3.g,
@@ -6585,6 +6874,31 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         spectate(m3);
       } catch (e3) {
       }
+      return true;
+    }
+    if (m3.type === "deedDiceKit") {
+      const no = takeFarmKit(m3), gid = typeof m3.g === "string" ? m3.g : "";
+      if (no && gid && games[gid] && games[gid].using) {
+        games[gid].using = 0;
+        next(games[gid]);
+      }
+      if (no && gid && houses[gid] && houses[gid].using) {
+        houses[gid].using = 0;
+        hNext(houses[gid]);
+      }
+      return true;
+    }
+    if (m3.type === "deedDiceUsed") {
+      const gid = typeof m3.g === "string" ? m3.g : "", k3 = m3.k, u4 = typeof m3.u === "string" ? m3.u.slice(0, 12) : "", user = m3.mn;
+      if (!isKit(k3) || !u4) return true;
+      const g3 = games[gid];
+      if (g3 && g3.st === "playing" && g3.kitOk && (user === me() || user === g3.them)) {
+        if (g3.farm ? m3.from !== BOT || m3.them !== (user === me() ? g3.them : me()) : m3.from !== g3.them || user !== g3.them) return true;
+        used(g3, user === me() ? g3.side : other(g3.side), k3, u4);
+        return true;
+      }
+      const x2 = houses[gid];
+      if (x2 && x2.st === "playing" && m3.from === BOT && user === me()) hUsed(x2, k3, u4);
       return true;
     }
     const from = m3.from, id = typeof m3.g === "string" && /^g[a-f0-9]{10}$/.test(m3.g) ? m3.g : "";
@@ -6620,9 +6934,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           at: now(),
           why: "",
           wait: 0,
-          auto: autoDefault()
+          auto: autoDefault(),
+          ...kitFresh(m3.farm === true && onFarm2(), m3.rib === true)
         };
-        note("\u{1F3B2} " + who(from) + " challenges you to super dice, " + rounds + " round" + (rounds === 1 ? "" : "s") + ". Lose one and you pay: " + games[id].pay.map((s3, i4) => (rounds > 1 ? "round " + (i4 + 1) + ", " : "") + stakeWords(s3)).join("; ") + ". /deed dice to say yes (and set what they pay) or no.");
+        games[id].kitOk = m3.kit === 1;
+        const rw = ribWords(games[id]);
+        note("\u{1F3B2} " + who(from) + " challenges you to super dice, " + rounds + " round" + (rounds === 1 ? "" : "s") + ". Lose one and you pay: " + games[id].pay.map((s3, i4) => (rounds > 1 ? "round " + (i4 + 1) + ", " : "") + stakeWords(s3)).join("; ") + (rw ? ". And " + rw : "") + ". /deed dice to say yes (and set what they pay) or no.");
         changed();
         return true;
       }
@@ -6632,6 +6949,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         g2.tcom = m3.com;
         g2.st = "ready";
         g2.at = now();
+        g2.kitOk = m3.kit === 1;
+        g2.farm = g2.farm && m3.farm === true;
         note("\u{1F3B2} " + who(from) + " will play. Lose a round and you pay: " + g2.pay.map((s3, i4) => (g2.rounds > 1 ? "round " + (i4 + 1) + ", " : "") + stakeWords(s3)).join("; ") + ". /deed dice to cast the dice, or back out.");
         changed();
         return true;
@@ -6654,13 +6973,33 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
       case "deedDiceRoll": {
         if (!g2 || g2.them !== from || g2.st !== "playing" || turnOf(g2) === g2.side) return true;
-        const want = rollAt(g2.seed, g2.r, g2.i, g2.sides);
-        if (m3.r !== g2.r || m3.i !== g2.i || m3.n !== want) {
+        const side = other(g2.side), w3 = worked(g2, side);
+        if (m3.r !== g2.r || m3.i !== g2.i || m3.n !== w3.v) {
+          const unseen = Array.isArray(m3.mods) && m3.mods.some((u4) => typeof u4 === "string" && !g2.uses.includes(u4));
+          if (unseen && m3.r === g2.r && m3.i === g2.i && !g2.held) {
+            g2.held = { m: m3, at: Date.now() };
+            return true;
+          }
+          g2.held = void 0;
           backOut(id, "their roll didn't match the dice");
           note("\u{1F3B2} " + who(from) + "'s roll didn't match the dice: the game's off.");
           return true;
         }
-        rolled(g2, other(g2.side), want);
+        g2.held = void 0;
+        g2.pend[side] = [];
+        rolled(g2, side, w3.v, false, workedWords(w3, myName()));
+        return true;
+      }
+      case "deedDicePaid": {
+        if (!g2 || g2.them !== from || !g2.rib || g2.farm || g2.st !== "done" || g2.won <= g2.lost || g2.paid) return true;
+        g2.paid = true;
+        const n3 = clamp(m3.n, 0, 1e7, 0);
+        if (n3 > 0 && moneyMove(n3)) {
+          note("\u{1F4B0} +$" + n3 + " from " + nameOf(from) + ", a tenth of their money, for winnin' at super dice.");
+          room("\u{1F4B0} " + myName() + " pockets $" + n3 + " of " + nameOf(from) + "'s money, the winner's tenth.");
+          add(from, "dice", "won $" + n3 + " off " + nameOf(from) + " at super dice", true);
+        } else note("\u{1F4B0} " + nameOf(from) + "'s purse was too light to spare you anythin'.");
+        changed();
         return true;
       }
       case "deedDiceNo": {
@@ -6680,9 +7019,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   var _games = games;
   var _houses = houses;
+  function kitFor(id) {
+    const g2 = games[id], x2 = houses[id];
+    if (g2 ? !g2.kitOk : !x2) return { busy: false, list: [] };
+    const farm2 = g2 ? g2.farm : onFarm2();
+    return { busy: !!(g2 ? g2.using : x2.using), list: KIT_KEYS.map((k3) => ({ k: k3, label: KIT_SHORT[k3], n: kitCount(k3, farm2), title: KIT_NAMES[k3] + ": " + KIT_ABOUT[k3] })).filter((t3) => t3.n > 0) };
+  }
   initDuel((id) => {
     rollTurn(id);
-  }, watchDuels);
+  }, watchDuels, kitFor, (id, k3) => useKit(id, k3));
 
   // deed/src/rules/punish.ts
   var KINDS3 = ["item", "rule", "lines", "dose", "krypto", "outfit", "curse", "shift", "dice"];
@@ -8315,15 +8660,100 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function RollRow(props) {
-    const t3 = myTurn();
+    const t3 = myTurn(), [said3, setSaid] = d2("");
     if (!t3 || t3.id !== props.id) return null;
-    return /* @__PURE__ */ u2("div", { class: "row", children: [
-      /* @__PURE__ */ u2("button", { class: "btn", onClick: () => rollTurn(props.id), children: [
-        "\u{1F3B2}",
-        " Roll 1d",
-        t3.sides
+    const kit = kitFor(props.id);
+    return /* @__PURE__ */ u2("div", { children: [
+      kit.list.length > 0 && /* @__PURE__ */ u2("div", { class: "row", style: "flex-wrap:wrap", children: kit.list.map((x2) => /* @__PURE__ */ u2("button", { class: "btn", title: x2.title, disabled: kit.busy, onClick: () => setSaid(useKit(props.id, x2.k) || "Used: " + KIT_NAMES[x2.k] + "."), children: [
+        x2.label,
+        " ",
+        "\xD7",
+        x2.n
+      ] })) }),
+      /* @__PURE__ */ u2("div", { class: "row", children: [
+        /* @__PURE__ */ u2("button", { class: "btn", disabled: kit.busy, onClick: () => rollTurn(props.id), children: kit.busy ? "\u23F3 Waitin' on the farm..." : "\u{1F3B2} Roll 1d" + t3.sides }),
+        /* @__PURE__ */ u2("span", { class: "muted", children: "Your roll, whenever you're ready. Left 10 minutes, it rolls itself." })
       ] }),
-      /* @__PURE__ */ u2("span", { class: "muted", children: "Your roll, whenever you're ready. Left 10 minutes, it rolls itself." })
+      said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
+    ] });
+  }
+  function KitCard() {
+    const [said3, setSaid] = d2(""), farm2 = onFarm2(), fk = farmKit(), own3 = ownKit();
+    if (farm2) askKit();
+    const ownAny = KIT_KEYS.some((k3) => own3[k3] > 0);
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: [
+        "\u{1F3B2}",
+        " Dice kit"
+      ] }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: "Used on your turn in super dice, before you roll. Your sabotage cuts their roll first, then your dice-up adds (never past the die), and a max roll beats the lot." }),
+      farm2 && !fk && /* @__PURE__ */ u2("p", { class: "muted", children: "Askin' the farm what's in your kit..." }),
+      farm2 && fk && !fk.books && /* @__PURE__ */ u2("p", { class: "muted", children: "On the farm, the kit's bought with ribbons, and the farm store's for folks on its books." }),
+      farm2 && fk && fk.books && /* @__PURE__ */ u2("div", { children: [
+        /* @__PURE__ */ u2("p", { children: [
+          "\u{1F380}",
+          " ",
+          /* @__PURE__ */ u2("b", { children: fk.ribbons }),
+          " ribbons in your purse. On the farm your kit's kept in the farm's books."
+        ] }),
+        /* @__PURE__ */ u2("ul", { class: "list", children: KIT_KEYS.map((k3) => /* @__PURE__ */ u2("li", { children: [
+          /* @__PURE__ */ u2("span", { class: "grow", children: [
+            /* @__PURE__ */ u2("b", { children: KIT_SHORT[k3] }),
+            " ",
+            "\xB7",
+            " ",
+            KIT_ABOUT[k3],
+            " ",
+            /* @__PURE__ */ u2("span", { class: "muted", children: [
+              "You hold ",
+              fk.kit[k3],
+              "."
+            ] })
+          ] }),
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: fk.ribbons < fk.prices[k3], onClick: () => setSaid(buyKit(k3) || "Askin' the farm..."), children: [
+            "Buy, ",
+            fk.prices[k3],
+            " ",
+            "\u{1F380}"
+          ] })
+        ] })) })
+      ] }),
+      !farm2 && /* @__PURE__ */ u2("div", { children: [
+        /* @__PURE__ */ u2("p", { children: [
+          "\u{1F4B0}",
+          " ",
+          /* @__PURE__ */ u2("b", { children: [
+            "$",
+            money()
+          ] }),
+          " to spend. Off the farm your kit's kept in your Deed."
+        ] }),
+        /* @__PURE__ */ u2("ul", { class: "list", children: KIT_KEYS.map((k3) => /* @__PURE__ */ u2("li", { children: [
+          /* @__PURE__ */ u2("span", { class: "grow", children: [
+            /* @__PURE__ */ u2("b", { children: KIT_SHORT[k3] }),
+            " ",
+            "\xB7",
+            " ",
+            KIT_ABOUT[k3],
+            " ",
+            /* @__PURE__ */ u2("span", { class: "muted", children: [
+              "You hold ",
+              own3[k3],
+              "."
+            ] })
+          ] }),
+          /* @__PURE__ */ u2("button", { class: "btn", disabled: money() < MONEY_PRICE[k3], onClick: () => setSaid(buyKit(k3) || "Bought: " + KIT_NAMES[k3] + "."), children: [
+            "Buy, $",
+            MONEY_PRICE[k3]
+          ] })
+        ] })) })
+      ] }),
+      farm2 && ownAny && /* @__PURE__ */ u2("p", { class: "muted", children: [
+        "Off the farm you also hold: ",
+        KIT_KEYS.filter((k3) => own3[k3] > 0).map((k3) => own3[k3] + "\xD7 " + KIT_SHORT[k3]).join(", "),
+        "."
+      ] }),
+      said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
     ] });
   }
   function GameView(props) {
@@ -8348,6 +8778,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       g2.take.length > 0 && /* @__PURE__ */ u2("p", { children: [
         "If they lose: ",
         /* @__PURE__ */ u2("b", { children: payWords(g2.take) })
+      ] }),
+      g2.rib && /* @__PURE__ */ u2("p", { children: [
+        g2.farm ? "\u{1F380}" : "\u{1F4B0}",
+        " And ",
+        /* @__PURE__ */ u2("b", { children: ribWords(g2) }),
+        "."
       ] }),
       g2.st === "asked" && /* @__PURE__ */ u2("p", { class: "muted", children: "Asked: waitin' on them to say yes, and set what you'd pay." }),
       g2.st === "offered" && /* @__PURE__ */ u2("div", { children: [
@@ -8467,7 +8903,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function TheirDiceCard(props) {
-    const mn = props.mn, g2 = gameWith(mn), [rounds, setRounds] = d2(1), [take, setTake] = d2(() => ladder(1, [], false)), [said3, setSaid] = d2(""), [auto, setAutoUi] = d2(autoDefault());
+    const mn = props.mn, g2 = gameWith(mn), [rounds, setRounds] = d2(1), [take, setTake] = d2(() => ladder(1, [], false)), [said3, setSaid] = d2(""), [auto, setAutoUi] = d2(autoDefault()), [rib, setRib] = d2(false);
     if (g2) return /* @__PURE__ */ u2(GameView, { g: g2 });
     const can = here(mn) && !!props.ver && runsDeed(mn), o3 = optsFor(mn);
     return /* @__PURE__ */ u2("div", { class: "card", children: [
@@ -8491,7 +8927,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         ] }),
         /* @__PURE__ */ u2(Ladder, { list: take, set: setTake, o: o3, mn }),
         /* @__PURE__ */ u2(AutoTick, { on: auto, set: setAutoUi }),
-        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSaid(challenge(mn, rounds, take, false, auto) || "Asked: they see what they'd pay, and set yours."), children: "Challenge them" })
+        /* @__PURE__ */ u2("label", { class: "tick", children: [
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: rib, onChange: (e3) => setRib(ticked3(e3)) }),
+          " ",
+          onFarm2() ? "\u{1F380} Ribbons on it: the winner takes a tenth of the loser's ribbons" : "\u{1F4B0} Money on it: the winner takes a tenth of the loser's money"
+        ] }),
+        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSaid(challenge(mn, rounds, take, false, auto, rib) || "Asked: they see what they'd pay, and set yours."), children: "Challenge them" })
       ] }),
       said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
     ] });
@@ -8522,6 +8963,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         ] }),
         said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
       ] }),
+      /* @__PURE__ */ u2(KitCard, {}),
       hs.map((x2) => /* @__PURE__ */ u2(HouseView, { x: x2 })),
       list3.length ? list3.map((g2) => /* @__PURE__ */ u2(GameView, { g: g2 })) : !hs.length ? /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { class: "muted", children: "No super dice yet. Challenge somebody from their page (their profile's Deed button)." }) }) : null
     ] });
@@ -9947,7 +10389,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     };
     const putClause = (n3, patch) => put2({ clauses: c3.clauses.map((k3, i4) => i4 === n3 ? { ...k3, ...patch } : k3) });
     const room2 = (W.ChatRoomCharacter || []).map((x2) => Number(x2.MemberNumber)).filter((m3) => m3 && m3 !== me() && runsDeed(m3));
-    const used = c3.clauses.filter((k3) => k3.k === "rule").map((k3) => k3.rule);
+    const used2 = c3.clauses.filter((k3) => k3.k === "rule").map((k3) => k3.rule);
     return /* @__PURE__ */ u2("div", { children: [
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: [
@@ -10005,7 +10447,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             /* @__PURE__ */ u2("select", { value: pick3, onChange: (e3) => setPick(val4(e3)), children: [
               /* @__PURE__ */ u2("option", { value: "", children: "(pick one)" }),
               GROUPS.map((g2) => {
-                const ds = RULE_DEFS().filter((d3) => d3.group === g2.id && !used.includes(d3.id));
+                const ds = RULE_DEFS().filter((d3) => d3.group === g2.id && !used2.includes(d3.id));
                 return ds.length ? /* @__PURE__ */ u2("optgroup", { label: g2.name, children: ds.map((d3) => /* @__PURE__ */ u2("option", { value: d3.id, children: d3.name })) }) : null;
               })
             ] })
@@ -10441,26 +10883,26 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return true;
   }
   var theirs9 = {};
-  var askedAt4 = {};
+  var askedAt5 = {};
   var theirNotes = (mn) => theirs9[mn] || null;
   var askNotes = (mn) => {
-    askedAt4[mn] = Date.now();
+    askedAt5[mn] = Date.now();
     return sendTo(mn, "deedNotesAsk", {});
   };
   var answers2 = {};
   var noteAnswer = (mn) => answers2[mn] || null;
   var sendNote = (mn, k3, text) => {
-    askedAt4[mn] = Date.now();
+    askedAt5[mn] = Date.now();
     delete answers2[mn];
     return sendTo(mn, "deedNote", { k: k3, text: String(text).slice(0, NOTE_MAX) });
   };
   var sendReadOut = (mn, id) => {
-    askedAt4[mn] = Date.now();
+    askedAt5[mn] = Date.now();
     delete answers2[mn];
     return sendTo(mn, "deedNoteRead", { id });
   };
   var sendDrop = (mn, id) => {
-    askedAt4[mn] = Date.now();
+    askedAt5[mn] = Date.now();
     delete answers2[mn];
     return sendTo(mn, "deedNoteDrop", { id });
   };
@@ -10488,19 +10930,19 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         sendList(from);
         return true;
       case "deedNotes": {
-        if (!askedAt4[from] || Date.now() - askedAt4[from] > 6e4) return true;
+        if (!askedAt5[from] || Date.now() - askedAt5[from] > 6e4) return true;
         theirs9[from] = { at: now(), no: false, list: clean2(m3.list) };
         changed();
         return true;
       }
       case "deedNotesNo":
-        if (askedAt4[from]) {
+        if (askedAt5[from]) {
           theirs9[from] = { at: now(), no: true, list: [] };
           changed();
         }
         return true;
       case "deedNoteSaid":
-        if (askedAt4[from]) {
+        if (askedAt5[from]) {
           answers2[from] = { at: Date.now(), ok: m3.ok === true, why: oneLine(m3.why, 200) };
           changed();
         }
@@ -10804,16 +11246,16 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     scoped("CommandParse", () => typeof W.ChatRoomTargetMemberNumber === "number" && W.ChatRoomTargetMemberNumber >= 0);
   }
   var theirs10 = {};
-  var askedAt5 = {};
+  var askedAt6 = {};
   var answers3 = {};
   var theirNames = (mn) => theirs10[mn] || null;
   var nameAnswer = (mn) => answers3[mn] || null;
   var askNames = (mn) => {
-    askedAt5[mn] = Date.now();
+    askedAt6[mn] = Date.now();
     return sendTo(mn, "deedNamesAsk", {});
   };
   var sendName = (mn, about, name, must) => {
-    askedAt5[mn] = Date.now();
+    askedAt6[mn] = Date.now();
     delete answers3[mn];
     return sendTo(mn, "deedNameSet", { about, name, must });
   };
@@ -10835,7 +11277,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         sendTo(from, "deedNames", { list: listFor(from) });
         return true;
       case "deedNames": {
-        if (!askedAt5[from] || Date.now() - askedAt5[from] > 6e4) return true;
+        if (!askedAt6[from] || Date.now() - askedAt6[from] > 6e4) return true;
         const list3 = (Array.isArray(m3.list) ? m3.list : []).slice(0, 60).map((p3) => {
           const a3 = Array.isArray(p3) ? p3 : [], x2 = a3[1] && typeof a3[1] === "object" ? a3[1] : {};
           return [Number(a3[0]), { n: oneLine(x2.n, NAME_LEN), must: x2.must === true, by: isMember(x2.by) ? x2.by : 0, t: typeof x2.t === "number" ? x2.t : 0 }];
@@ -10845,13 +11287,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         return true;
       }
       case "deedNamesNo":
-        if (askedAt5[from]) {
+        if (askedAt6[from]) {
           theirs10[from] = { at: now(), no: true, list: [] };
           changed();
         }
         return true;
       case "deedNameSaid":
-        if (askedAt5[from]) {
+        if (askedAt6[from]) {
           answers3[from] = { ok: m3.ok === true, why: oneLine(m3.why, 200) };
           changed();
         }
@@ -13641,6 +14083,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.30", what: [
+      "The dice kit, for super dice, used on your turn before you roll: dice-ups (a d4, d6, d8 or d10 added to your roll, never past the die, and they can save a 1), a max roll (your roll lands one under the die, and nothin' cuts it), and sabotage (their next roll cut in half, or to a third).",
+      "On the farm the kit's bought with ribbons and kept in the farm's books (the Dice page, ?buy, or the store's Dice kit shelf; ?dicekit shows yours). The farm takes one off you when you use it and tells both Deeds, so nobody can make one up. Anywhere else it's bought with the game's own money and kept in your Deed.",
+      "Ribbons on it: tick it when you challenge somebody and the winner takes a tenth of the loser's ribbons (on the farm) or money (anywhere else). They see it before sayin' yes.",
+      "The kit works against the house too."
+    ] },
     { v: "0.29", what: [
       `Super dice: each of you rolls when you're ready, so there's time to tease about who's goin' to lose. A Roll button on the duel and the Dice screen, or /deed roll on its own. Tick "Roll for me" to have your dice roll themselves; left 10 minutes, a roll goes by itself.`,
       "The duel on screen: the two of you face to face over the room, nerve bars drainin' as the dice shrink, hearts for rounds won, the die tumblin' before it lands, and banners for each roll, each fall and the forfeit paid. The room gets the fanfare too. People watchin' with the Deed see the duel as well (switch that off on the Dice screen).",
@@ -15814,7 +16262,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     sendFarm();
   }
-  var askedAt6 = 0;
+  var askedAt7 = 0;
   function farmSig() {
     const m3 = state("quota.milk"), d3 = state("quota.drone"), o3 = {};
     o3.milk = m3.on ? milkWant() : "default";
@@ -15826,8 +16274,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const o3 = farmSig(), sig2 = JSON.stringify(o3), was = memo("qSent");
     if (!force && sig2 === was) return false;
     if (was === void 0 && o3.milk === "default" && o3.drone === "default") return false;
-    if (!force && Date.now() - askedAt6 < 6e4) return false;
-    askedAt6 = Date.now();
+    if (!force && Date.now() - askedAt7 < 6e4) return false;
+    askedAt7 = Date.now();
     const m3 = state("quota.milk"), d3 = state("quota.drone");
     const by = (s3) => isMember(s3.by) ? s3.by : me();
     return sendTo(BOT, "deedQuota", { milk: o3.milk, drone: o3.drone, byMilk: by(m3), byDrone: by(d3), by: by(m3.at >= d3.at ? m3 : d3) });
@@ -15914,7 +16362,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     C3 = null;
     cDay = "";
     lastTick2 = 0;
-    askedAt6 = 0;
+    askedAt7 = 0;
   }, bump: bump2 };
 
   // deed/src/index.ts
@@ -16256,6 +16704,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     setWatch,
     reshow,
     duelNow,
+    useKit,
+    kitFor,
+    _useWait,
+    ownKit,
+    buyKit,
+    farmKit,
+    kitWork: work,
+    money,
     tallyAll,
     tallyCount: count,
     keepRoom,

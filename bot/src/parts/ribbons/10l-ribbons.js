@@ -112,6 +112,14 @@
     { id: "dedicate",  name: "A dedication",          price: 2,  desc: "The farm girl sings somebody's praises (or teases 'em, if they like that) from you. ?buy dedicate <who> praise|tease" },
     { id: "bounty",    name: "A bounty",              price: 0,  desc: "Pin ribbons to a job; the hand who does it collects. ?buy bounty <ribbons> <the job>" },
     { id: "mysterybox", name: "A mystery box",       price: 4,  desc: "Somethin' lovely is inside. It puts itself on, and it does somethin' to you till it comes off. ?mysterybox opens one." },
+    // the dice kit, for super dice in the Deed (10l5-dice-kit.js)
+    { id: "diceup4",  name: "A d4 dice-up",  price: 10, shelf: "dice", desc: "In super dice, a d4 added to your roll, never past the die you're rollin'. It can save a 1." },
+    { id: "diceup6",  name: "A d6 dice-up",  price: 15, shelf: "dice", desc: "In super dice, a d6 added to your roll, never past the die you're rollin'." },
+    { id: "diceup8",  name: "A d8 dice-up",  price: 20, shelf: "dice", desc: "In super dice, a d8 added to your roll, never past the die you're rollin'." },
+    { id: "diceup10", name: "A d10 dice-up", price: 25, shelf: "dice", desc: "In super dice, a d10 added to your roll, never past the die you're rollin'." },
+    { id: "maxroll",  name: "A max roll",    price: 60, shelf: "dice", desc: "In super dice, your roll lands one under the die: a 1d68 comes up 67. Nothin' cuts it." },
+    { id: "sabotage-half",  name: "A sabotage: half",    price: 20, shelf: "dice", desc: "In super dice, used on your turn: their next roll cut in half, rounded down." },
+    { id: "sabotage-third", name: "A sabotage: a third", price: 35, shelf: "dice", desc: "In super dice, used on your turn: their next roll cut to a third, rounded down." },
     { id: "shot-milk",  name: "A milk-maker shot",    price: 6,  desc: "Milk doubles for a day." },
     { id: "shot-semen", name: "A virility shot",      price: 6,  desc: "Your cum doubles for a day." },
     { id: "shot-fert",  name: "A fertility shot",     price: 6,  desc: "Catchin' doubles for a day." },
@@ -151,7 +159,8 @@
     const items = storeItems().filter(it => !it.off);
     const row = it => "  "+(it.id === "bounty" ? it.price : perkPrice(mn, it.price))+"🎀 · "+(it.potion ? it.potion : it.id)+" · "+it.name;   // their price, Favourite perk and all
     return "🛍️ THE FARM STORE · you've got "+ribbonsOf(mn)+" ribbons\n"+
-      "\nTREATS & FAVORS\n"+items.filter(it => !it.potion && !it.id.startsWith("shot") && it.shelf !== "mess").map(row).join("\n")+
+      "\nTREATS & FAVORS\n"+items.filter(it => !it.potion && !it.id.startsWith("shot") && it.shelf !== "mess" && it.shelf !== "dice").map(row).join("\n")+
+      "\n\nDICE KIT (for super dice in your Deed, used on your turn · ?dicekit shows yours)\n"+items.filter(it => it.shelf === "dice").map(row).join("\n")+
       "\n\nMESSES (?buy <one> for <who>: they say yes first, unless they're ?messes on)\n"+items.filter(it => it.shelf === "mess").map(row).join("\n")+
       "\n\nSHOTS\n"+items.filter(it => it.id.startsWith("shot") && it.shelf !== "shrink").map(row).join("\n")+
       "\n\nSHRINKIN' SHOTS (a size back down, for good)\n"+items.filter(it => it.shelf === "shrink").map(row).join("\n")+
@@ -182,7 +191,8 @@
     if (limit && (r.buys.n[it.id] || 0) >= limit){ R("Just "+limit+" of those a day, sugar. Come back tomorrow."); return; }
     const done = (what) => { r.buys.n[it.id] = (r.buys.n[it.id] || 0) + 1; audit(sender, "BUY", it.id+(forWho ? " for "+forWho : "")+" "+price); saveLedger(); if (what) R(what); };
 
-    if (it.shelf === "mess"){ messBuy(it, sender, forWho, price, R, done); return; }   // a mess off the shelf, on you or on somebody (10u9-mess-store.js)
+    if (it.shelf === "mess"){ messBuy(it, sender, forWho, price, R, done); return; }
+    if (it.shelf === "dice"){ if (forWho){ R("Dice kit's for your own pocket, sugar."); return; } diceKitBuy(it, sender, price, R, done); return; }   // a mess off the shelf, on you or on somebody (10u9-mess-store.js)
     if (it.potion){
       if (forWho){
         if (!rec(forWho)){ R("I don't know who that is, sugar."); return; }
@@ -415,3 +425,4 @@
   // its commands, written in the command book (01b-commands.js); the big switch no longer lists them
   addCommand("ribbons ribbon buy gift",  { topic: "ribbons", run: (c) => ribbonCommand(c.cmd, c.sender, c.args, c.R) });
   addCommand("store",                    { topic: "ribbons", words: true, run: (c) => ribbonCommand(c.cmd, c.sender, c.args, c.R) });
+  addCommand("dicekit",                  { topic: "ribbons", run: (c) => c.R(diceKitText(c.sender)) });

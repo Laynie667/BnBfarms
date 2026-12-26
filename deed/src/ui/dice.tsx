@@ -2,7 +2,8 @@
    DICE (dice.ts): any dice rolled out loud; super dice against somebody, its stakes (what the other pays for each
    round they lose, round by round), sayin' yes or no, castin' the dice or backin' out, rollin' your own die when you're
    ready (or lettin' it roll itself), and the game as it goes. A punishment's dice against the house too (Dec 26), and
-   whether other people's duels show on your screen.
+   whether other people's duels show on your screen. The dice kit (dicekit.ts): what you hold, buyin' more (ribbons on
+   the farm, money anywhere else), usin' it on your turn; and "ribbons on it" when you challenge somebody.
 */
 import { useState } from "preact/hooks";
 import { me, nameOf, who, here } from "../game";
@@ -11,7 +12,8 @@ import { theirPun, askPun, punDefs, type PunMake } from "../rules/punish";
 import { dealsWrote } from "../deeds";
 import { runsDeed } from "../peers";
 import { allGames, allHouses, gameWith, challenge, accept, go, backOut, rollDice, ladder, stakeWords, cleanMake, myTurn, rollTurn, setAuto, autoDefault, watchDuels, setWatch, reshow,
-  MAX_ROUNDS, HOUSE, type Stake, type StakeK, type Game, type House } from "../dice";
+  MAX_ROUNDS, HOUSE, kitFor, useKit, ribWords, type Stake, type StakeK, type Game, type House } from "../dice";
+import { KIT_KEYS, KIT_NAMES, KIT_SHORT, KIT_ABOUT, MONEY_PRICE, onFarm, farmKit, askKit, ownKit, buyKit, money, type KitK } from "../dicekit";
 import { MakeCard } from "./punish";
 
 const MINS = [5, 10, 15, 30, 60, 120, 240];
@@ -76,9 +78,42 @@ function AutoTick(props: { on: boolean; set: (on: boolean) => void }) {
   return <label class="tick"><input type="checkbox" checked={props.on} onChange={(e) => props.set(ticked(e))} /> Roll for me (my dice roll themselves, a couple of seconds apart)</label>;
 }
 function RollRow(props: { id: string }) {
-  const t = myTurn();
+  const t = myTurn(), [said, setSaid] = useState("");
   if (!t || t.id !== props.id) return null;
-  return <div class="row"><button class="btn" onClick={() => rollTurn(props.id)}>{"\u{1F3B2}"} Roll 1d{t.sides}</button><span class="muted">Your roll, whenever you're ready. Left 10 minutes, it rolls itself.</span></div>;
+  const kit = kitFor(props.id);
+  return (
+    <div>
+      {kit.list.length > 0 && <div class="row" style="flex-wrap:wrap">{kit.list.map((x) => <button class="btn" title={x.title} disabled={kit.busy} onClick={() => setSaid(useKit(props.id, x.k as KitK) || "Used: " + KIT_NAMES[x.k as KitK] + ".")}>{x.label} {"\u00d7"}{x.n}</button>)}</div>}
+      <div class="row"><button class="btn" disabled={kit.busy} onClick={() => rollTurn(props.id)}>{kit.busy ? "\u23f3 Waitin' on the farm..." : "\u{1F3B2} Roll 1d" + t.sides}</button><span class="muted">Your roll, whenever you're ready. Left 10 minutes, it rolls itself.</span></div>
+      {said && <div class="say">{said}</div>}
+    </div>
+  );
+}
+// THE DICE KIT: what you hold, and buyin' more (ribbons on the farm, the game's money anywhere else)
+function KitCard() {
+  const [said, setSaid] = useState(""), farm = onFarm(), fk = farmKit(), own = ownKit();
+  if (farm) askKit();
+  const ownAny = KIT_KEYS.some((k) => own[k] > 0);
+  return (
+    <div class="card">
+      <h2>{"\u{1F3B2}"} Dice kit</h2>
+      <p class="muted">Used on your turn in super dice, before you roll. Your sabotage cuts their roll first, then your dice-up adds (never past the die), and a max roll beats the lot.</p>
+      {farm && !fk && <p class="muted">Askin' the farm what's in your kit...</p>}
+      {farm && fk && !fk.books && <p class="muted">On the farm, the kit's bought with ribbons, and the farm store's for folks on its books.</p>}
+      {farm && fk && fk.books && <div>
+        <p>{"\u{1F380}"} <b>{fk.ribbons}</b> ribbons in your purse. On the farm your kit's kept in the farm's books.</p>
+        <ul class="list">{KIT_KEYS.map((k) => <li><span class="grow"><b>{KIT_SHORT[k]}</b> {"\u00b7"} {KIT_ABOUT[k]} <span class="muted">You hold {fk.kit[k]}.</span></span>
+          <button class="btn" disabled={fk.ribbons < fk.prices[k]} onClick={() => setSaid(buyKit(k) || "Askin' the farm...")}>Buy, {fk.prices[k]} {"\u{1F380}"}</button></li>)}</ul>
+      </div>}
+      {!farm && <div>
+        <p>{"\u{1F4B0}"} <b>${money()}</b> to spend. Off the farm your kit's kept in your Deed.</p>
+        <ul class="list">{KIT_KEYS.map((k) => <li><span class="grow"><b>{KIT_SHORT[k]}</b> {"\u00b7"} {KIT_ABOUT[k]} <span class="muted">You hold {own[k]}.</span></span>
+          <button class="btn" disabled={money() < MONEY_PRICE[k]} onClick={() => setSaid(buyKit(k) || "Bought: " + KIT_NAMES[k] + ".")}>Buy, ${MONEY_PRICE[k]}</button></li>)}</ul>
+      </div>}
+      {farm && ownAny && <p class="muted">Off the farm you also hold: {KIT_KEYS.filter((k) => own[k] > 0).map((k) => own[k] + "\u00d7 " + KIT_SHORT[k]).join(", ")}.</p>}
+      {said && <div class="say">{said}</div>}
+    </div>
+  );
 }
 
 export function GameView(props: { g: Game }) {
@@ -90,6 +125,7 @@ export function GameView(props: { g: Game }) {
       <p class="muted">{g.rounds} round{g.rounds === 1 ? "" : "s"}, each startin' at 1d100; a 1 loses the round.</p>
       {g.pay.length > 0 && <p>If you lose: <b>{payWords(g.pay)}</b></p>}
       {g.take.length > 0 && <p>If they lose: <b>{payWords(g.take)}</b></p>}
+      {g.rib && <p>{g.farm ? "\u{1F380}" : "\u{1F4B0}"} And <b>{ribWords(g)}</b>.</p>}
       {g.st === "asked" && <p class="muted">Asked: waitin' on them to say yes, and set what you'd pay.</p>}
       {g.st === "offered" && <div>
         <p>Set what <b>they</b> pay for each round they lose (nothin' changed: a restraint a round). Sayin' yes is your say-so for what you'd pay above: your limits still hold, and your safeword stops it all.</p>
@@ -137,7 +173,7 @@ function HouseView(props: { x: House }) {
 
 // on somebody's page: challenge them
 export function TheirDiceCard(props: { mn: number; ver: string }) {
-  const mn = props.mn, g = gameWith(mn), [rounds, setRounds] = useState(1), [take, setTake] = useState<Stake[]>(() => ladder(1, [], false)), [said, setSaid] = useState(""), [auto, setAutoUi] = useState(autoDefault());
+  const mn = props.mn, g = gameWith(mn), [rounds, setRounds] = useState(1), [take, setTake] = useState<Stake[]>(() => ladder(1, [], false)), [said, setSaid] = useState(""), [auto, setAutoUi] = useState(autoDefault()), [rib, setRib] = useState(false);
   if (g) return <GameView g={g} />;
   const can = here(mn) && !!props.ver && runsDeed(mn), o = optsFor(mn);
   return (
@@ -151,7 +187,8 @@ export function TheirDiceCard(props: { mn: number; ver: string }) {
           {o.puns.length === 0 && <button class="btn" onClick={() => askPun(mn)}>Look at their punishments too</button>}</div>
         <Ladder list={take} set={setTake} o={o} mn={mn} />
         <AutoTick on={auto} set={setAutoUi} />
-        <button class="btn" onClick={() => setSaid(challenge(mn, rounds, take, false, auto) || "Asked: they see what they'd pay, and set yours.")}>Challenge them</button>
+        <label class="tick"><input type="checkbox" checked={rib} onChange={(e) => setRib(ticked(e))} /> {onFarm() ? "\u{1F380} Ribbons on it: the winner takes a tenth of the loser's ribbons" : "\u{1F4B0} Money on it: the winner takes a tenth of the loser's money"}</label>
+        <button class="btn" onClick={() => setSaid(challenge(mn, rounds, take, false, auto, rib) || "Asked: they see what they'd pay, and set yours.")}>Challenge them</button>
       </div>}
       {said && <div class="say">{said}</div>}
     </div>
@@ -171,6 +208,7 @@ export function DiceScreen() {
         <label class="tick"><input type="checkbox" checked={watch} onChange={(e) => { setWatch(ticked(e)); setW(ticked(e)); }} /> Show other people's super dice duels on my screen</label>
         {said && <div class="say">{said}</div>}
       </div>
+      <KitCard />
       {hs.map((x) => <HouseView x={x} />)}
       {list.length ? list.map((g) => <GameView g={g} />) : !hs.length ? <div class="card"><p class="muted">No super dice yet. Challenge somebody from their page (their profile's Deed button).</p></div> : null}
     </div>

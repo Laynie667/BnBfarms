@@ -2,6 +2,12 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.30", what: [
+    "The dice kit, for super dice, used on your turn before you roll: dice-ups (a d4, d6, d8 or d10 added to your roll, never past the die, and they can save a 1), a max roll (your roll lands one under the die, and nothin' cuts it), and sabotage (their next roll cut in half, or to a third).",
+    "On the farm the kit's bought with ribbons and kept in the farm's books (the Dice page, ?buy, or the store's Dice kit shelf; ?dicekit shows yours). The farm takes one off you when you use it and tells both Deeds, so nobody can make one up. Anywhere else it's bought with the game's own money and kept in your Deed.",
+    "Ribbons on it: tick it when you challenge somebody and the winner takes a tenth of the loser's ribbons (on the farm) or money (anywhere else). They see it before sayin' yes.",
+    "The kit works against the house too.",
+  ] },
   { v: "0.29", what: [
     "Super dice: each of you rolls when you're ready, so there's time to tease about who's goin' to lose. A Roll button on the duel and the Dice screen, or /deed roll on its own. Tick \"Roll for me\" to have your dice roll themselves; left 10 minutes, a roll goes by itself.",
     "The duel on screen: the two of you face to face over the room, nerve bars drainin' as the dice shrink, hearts for rounds won, the die tumblin' before it lands, and banners for each roll, each fall and the forfeit paid. The room gets the fanfare too. People watchin' with the Deed see the duel as well (switch that off on the Dice screen).",

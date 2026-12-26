@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.127.2
+// @version      0.128.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.127.2";
+  var VERSION = "0.128.0";
 
   // shared/species.js
   var WORDS = {
@@ -9077,7 +9077,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         it.gift ? btn("Gift it", () => who2() ? ctx9.send("buy " + it.id + " for " + who2()) : ctx9.hint("Type who it's for in the box above the potions first.")) : null
       )
     );
-    const potions = items.filter((it) => it.kind), shots = items.filter((it) => /^shot-/.test(it.id) && it.shelf !== "shrink"), shrink2 = items.filter((it) => it.shelf === "shrink"), messes = items.filter((it) => it.shelf === "mess"), treats = items.filter((it) => !it.kind && !/^shot-/.test(it.id) && it.shelf !== "mess" && it.shelf !== "shrink");
+    const potions = items.filter((it) => it.kind), shots = items.filter((it) => /^shot-/.test(it.id) && it.shelf !== "shrink"), shrink2 = items.filter((it) => it.shelf === "shrink"), messes = items.filter((it) => it.shelf === "mess"), treats = items.filter((it) => !it.kind && !/^shot-/.test(it.id) && it.shelf !== "mess" && it.shelf !== "shrink" && it.shelf !== "dice"), dice = items.filter((it) => it.shelf === "dice");
     const messWho = () => String(ctx9.ui.messWho || "").trim();
     const messRow = (it) => h(
       "div",
@@ -9094,6 +9094,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     const shelves = [
       treats.length && { id: "treats", label: "\u{1F6CD}\uFE0F Treats and favors", n: treats.length, body: () => treats.map(row) },
       shots.length && { id: "shots", label: "\u{1F489} Shots", n: shots.length, body: () => shots.map(row) },
+      // super dice's kit (Dec 26): used on your turn in the Deed's super dice, here on the farm
+      dice.length && { id: "dice", label: "\u{1F3B2} Dice kit", n: dice.length, body: () => [muted("For super dice in the Deed, played on the farm: use them on your turn, from the duel. ?dicekit shows what you hold."), dice.map(row)] },
       shrink2.length && { id: "shrink", label: "\u{1F53B} Shrinkin' shots", n: shrink2.length, body: () => shrink2.map(row) },
       // a size back down, for good (Oct 27)
       potions.length && { id: "potions", label: "\u{1F9EA} Potions", n: potions.length, body: () => [

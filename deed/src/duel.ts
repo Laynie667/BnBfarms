@@ -12,7 +12,7 @@ import { W, me } from "./game";
 
 export interface DuelSide { mn: number; name: string; nerve: number; won: number; }
 export interface DuelEv {
-  g: string; kind: "start" | "roll" | "down" | "over";
+  g: string; kind: "start" | "roll" | "down" | "over" | "kit";   // (kit: somethin' from the dice kit, used)
   a: DuelSide; b: DuelSide; r: number; rounds: number;
   by: number; sides: number; n: number;     // the roll just made (by 0: none)
   next: number; nextSides: number;          // who rolls next, and what (0: nobody)
@@ -21,8 +21,13 @@ export interface DuelEv {
 const D = (): Document => W.document as Document;
 let el: HTMLDivElement | null = null, cur: DuelEv | null = null, mineG = "", spin: ReturnType<typeof setInterval> | null = null, fade: ReturnType<typeof setTimeout> | null = null;
 let rollCb: ((g: string) => void) | null = null, watchCb: () => boolean = () => true;
+// (the dice kit, Dec 26: what you could use on your turn, and usin' it)
+export interface DuelTool { k: string; label: string; n: number; title: string; }
+let toolsCb: ((g: string) => { busy: boolean; list: DuelTool[] }) | null = null, toolCb: ((g: string, k: string) => string) | null = null;
 const closed = new Set<string>();
-export function initDuel(onRoll: (g: string) => void, watching: () => boolean): void { rollCb = onRoll; watchCb = watching; }
+export function initDuel(onRoll: (g: string) => void, watching: () => boolean, tools?: (g: string) => { busy: boolean; list: DuelTool[] }, onTool?: (g: string, k: string) => string): void {
+  rollCb = onRoll; watchCb = watching; toolsCb = tools || null; toolCb = onTool || null;
+}
 
 const CSS = "#deed-duel{position:fixed;z-index:62;font:13px/1.3 sans-serif;color:#f6e9ff;background:linear-gradient(160deg,rgba(40,10,48,.94),rgba(12,4,22,.94));border:2px solid #c45ad6;border-radius:12px;box-shadow:0 0 24px rgba(196,90,214,.55);padding:10px 12px 12px;user-select:none}"
   + "#deed-duel .top{display:flex;align-items:center;gap:8px}#deed-duel .rd{flex:1;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#e6b3ef}"
@@ -39,6 +44,8 @@ const CSS = "#deed-duel{position:fixed;z-index:62;font:13px/1.3 sans-serif;color
   + "#deed-duel .die.spin{animation:deedDuelSpin .18s linear infinite}#deed-duel .die.land{animation:deedDuelLand .35s ease-out}#deed-duel .die.one{background:#ff3d7f;color:#fff;box-shadow:0 0 24px #ff2fb4}"
   + "#deed-duel .dn{font-size:11px;color:#e6b3ef;text-align:center}#deed-duel .ban{margin-top:8px;text-align:center;font:900 17px sans-serif;letter-spacing:.04em;color:#ffd36e;text-shadow:0 0 8px rgba(255,180,60,.7)}"
   + "#deed-duel .ban.pop{animation:deedDuelPop .45s ease-out}#deed-duel .sub{text-align:center;font-size:12px;color:#f6e9ff;margin-top:2px;min-height:15px}"
+  + "#deed-duel .kit{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}#deed-duel .kit button{padding:3px 7px;border-radius:6px;border:1px solid #c45ad6;background:rgba(196,90,214,.18);color:#f6e9ff;cursor:pointer;font:600 11px sans-serif}"
+  + "#deed-duel .kit button:disabled{opacity:.45;cursor:default}#deed-duel .kit .why{flex-basis:100%;text-align:center;font-size:11px;color:#ffb3c7}"
   + "#deed-duel .go{margin-top:8px;width:100%;padding:7px;border-radius:8px;border:0;cursor:pointer;font:700 14px sans-serif;color:#2a0a33;background:linear-gradient(90deg,#ffd36e,#ff7ad9);box-shadow:0 0 12px rgba(255,122,217,.7)}"
   + "@keyframes deedDuelSpin{0%{transform:rotate(-8deg) scale(.96)}50%{transform:rotate(8deg) scale(1.04)}100%{transform:rotate(-8deg) scale(.96)}}"
   + "@keyframes deedDuelLand{0%{transform:scale(1.5)}70%{transform:scale(.92)}100%{transform:scale(1)}}"
@@ -99,13 +106,25 @@ export function duelShow(ev: DuelEv, mine: boolean): void {
   const endA = over && ev.a.won !== ev.b.won ? (ev.a.won > ev.b.won ? "champ" : "beat") : "", endB = endA === "champ" ? "beat" : endA === "beat" ? "champ" : "";
   ring.appendChild(plate(ev.a, ev.next === ev.a.mn && !over, fell === ev.a.mn, endA)); ring.appendChild(h("div", "vs", "VS")); ring.appendChild(plate(ev.b, ev.next === ev.b.mn && !over, fell === ev.b.mn, endB));
   el.appendChild(ring);
-  const mid = h("div", "mid"), dieBox = h("div", ""), die = h("div", "die", over ? "\u{1F3C6}" : ev.by ? "" : "?");
-  dieBox.appendChild(die); dieBox.appendChild(h("div", "dn", over ? "" : ev.by ? "1d" + ev.sides : ev.nextSides ? "next: 1d" + ev.nextSides : ""));
+  const mid = h("div", "mid"), dieBox = h("div", ""), rolledNow = !!(ev.by && ev.n), die = h("div", "die", over ? "\u{1F3C6}" : rolledNow ? "" : "?");
+  dieBox.appendChild(die); dieBox.appendChild(h("div", "dn", over ? "" : rolledNow ? "1d" + ev.sides : ev.nextSides ? "next: 1d" + ev.nextSides : ""));
   mid.appendChild(dieBox); el.appendChild(mid);
   const ban = h("div", "ban", ev.banner), sub = h("div", "sub", ev.sub);
   el.appendChild(ban); el.appendChild(sub);
   if (mine && ev.next === me() && !over && rollCb) {
-    const b = h("button", "go", "\u{1F3B2} Roll 1d" + ev.nextSides) as HTMLButtonElement;
+    const t = toolsCb ? toolsCb(ev.g) : { busy: false, list: [] as DuelTool[] };
+    if (t.list.length) {
+      const row = h("div", "kit"), why = h("div", "why");
+      for (const x of t.list) {
+        const kb = h("button", "", x.label + " \u00d7" + x.n) as HTMLButtonElement;
+        kb.title = x.title; kb.disabled = t.busy || x.n <= 0;
+        kb.onclick = () => { const w = toolCb ? toolCb(ev.g, x.k) : ""; if (w) why.textContent = w; else row.querySelectorAll("button").forEach((y) => { (y as HTMLButtonElement).disabled = true; }); };
+        row.appendChild(kb);
+      }
+      row.appendChild(why); el.appendChild(row);
+    }
+    const b = h("button", "go", t.busy ? "\u23f3 Waitin' on the farm..." : "\u{1F3B2} Roll 1d" + ev.nextSides) as HTMLButtonElement;
+    b.disabled = t.busy;
     b.onclick = () => { b.disabled = true; if (rollCb) rollCb(ev.g); };
     el.appendChild(b);
   }

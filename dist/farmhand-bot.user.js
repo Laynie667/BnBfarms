@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.140.0
+// @version      0.141.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9043,8 +9043,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.140.0";
-  var COMPANION_VERSION = "0.127.2";
+  var VERSION = "0.141.0";
+  var COMPANION_VERSION = "0.128.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -10014,6 +10014,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       RIBBONS_ON: true,
       RIBBON_DAY_CAP: 40,
       // ribbons a day from farm things (staff grants don't count)
+      DICE_CUT: 0.1,
+      // super dice with ribbons on it: the winner's share of the loser's purse (10l5-dice-kit.js)
       RIBBON_TOP_BONUS: 5,
       // the Sunday till: the week's top earner gets this many more
       RIBBON_GRANT_MAX: { farmhand: 5, herdmaster: 15 },
@@ -20152,6 +20154,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       { id: "dedicate", name: "A dedication", price: 2, desc: "The farm girl sings somebody's praises (or teases 'em, if they like that) from you. ?buy dedicate <who> praise|tease" },
       { id: "bounty", name: "A bounty", price: 0, desc: "Pin ribbons to a job; the hand who does it collects. ?buy bounty <ribbons> <the job>" },
       { id: "mysterybox", name: "A mystery box", price: 4, desc: "Somethin' lovely is inside. It puts itself on, and it does somethin' to you till it comes off. ?mysterybox opens one." },
+      // the dice kit, for super dice in the Deed (10l5-dice-kit.js)
+      { id: "diceup4", name: "A d4 dice-up", price: 10, shelf: "dice", desc: "In super dice, a d4 added to your roll, never past the die you're rollin'. It can save a 1." },
+      { id: "diceup6", name: "A d6 dice-up", price: 15, shelf: "dice", desc: "In super dice, a d6 added to your roll, never past the die you're rollin'." },
+      { id: "diceup8", name: "A d8 dice-up", price: 20, shelf: "dice", desc: "In super dice, a d8 added to your roll, never past the die you're rollin'." },
+      { id: "diceup10", name: "A d10 dice-up", price: 25, shelf: "dice", desc: "In super dice, a d10 added to your roll, never past the die you're rollin'." },
+      { id: "maxroll", name: "A max roll", price: 60, shelf: "dice", desc: "In super dice, your roll lands one under the die: a 1d68 comes up 67. Nothin' cuts it." },
+      { id: "sabotage-half", name: "A sabotage: half", price: 20, shelf: "dice", desc: "In super dice, used on your turn: their next roll cut in half, rounded down." },
+      { id: "sabotage-third", name: "A sabotage: a third", price: 35, shelf: "dice", desc: "In super dice, used on your turn: their next roll cut to a third, rounded down." },
       { id: "shot-milk", name: "A milk-maker shot", price: 6, desc: "Milk doubles for a day." },
       { id: "shot-semen", name: "A virility shot", price: 6, desc: "Your cum doubles for a day." },
       { id: "shot-fert", name: "A fertility shot", price: 6, desc: "Catchin' doubles for a day." },
@@ -20189,7 +20199,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function storeText(mn) {
       const items = storeItems().filter((it) => !it.off);
       const row = (it) => "  " + (it.id === "bounty" ? it.price : perkPrice(mn, it.price)) + "\u{1F380} \xB7 " + (it.potion ? it.potion : it.id) + " \xB7 " + it.name;
-      return "\u{1F6CD}\uFE0F THE FARM STORE \xB7 you've got " + ribbonsOf(mn) + " ribbons\n\nTREATS & FAVORS\n" + items.filter((it) => !it.potion && !it.id.startsWith("shot") && it.shelf !== "mess").map(row).join("\n") + "\n\nMESSES (?buy <one> for <who>: they say yes first, unless they're ?messes on)\n" + items.filter((it) => it.shelf === "mess").map(row).join("\n") + "\n\nSHOTS\n" + items.filter((it) => it.id.startsWith("shot") && it.shelf !== "shrink").map(row).join("\n") + "\n\nSHRINKIN' SHOTS (a size back down, for good)\n" + items.filter((it) => it.shelf === "shrink").map(row).join("\n") + "\n\nPOTIONS (they wear off \xB7 ?potions on to let others gift you one)\n" + items.filter((it) => it.potion).map(row).join("\n") + "\n\n?buy <item> \xB7 ?buy <potion> for <who> (they say yes first) \xB7 ?potions shows what each one does";
+      return "\u{1F6CD}\uFE0F THE FARM STORE \xB7 you've got " + ribbonsOf(mn) + " ribbons\n\nTREATS & FAVORS\n" + items.filter((it) => !it.potion && !it.id.startsWith("shot") && it.shelf !== "mess" && it.shelf !== "dice").map(row).join("\n") + "\n\nDICE KIT (for super dice in your Deed, used on your turn \xB7 ?dicekit shows yours)\n" + items.filter((it) => it.shelf === "dice").map(row).join("\n") + "\n\nMESSES (?buy <one> for <who>: they say yes first, unless they're ?messes on)\n" + items.filter((it) => it.shelf === "mess").map(row).join("\n") + "\n\nSHOTS\n" + items.filter((it) => it.id.startsWith("shot") && it.shelf !== "shrink").map(row).join("\n") + "\n\nSHRINKIN' SHOTS (a size back down, for good)\n" + items.filter((it) => it.shelf === "shrink").map(row).join("\n") + "\n\nPOTIONS (they wear off \xB7 ?potions on to let others gift you one)\n" + items.filter((it) => it.potion).map(row).join("\n") + "\n\n?buy <item> \xB7 ?buy <potion> for <who> (they say yes first) \xB7 ?potions shows what each one does";
     }
     function buy(sender, args, R) {
       const r = rec(sender);
@@ -20237,6 +20247,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       };
       if (it.shelf === "mess") {
         messBuy(it, sender, forWho, price, R, done);
+        return;
+      }
+      if (it.shelf === "dice") {
+        if (forWho) {
+          R("Dice kit's for your own pocket, sugar.");
+          return;
+        }
+        diceKitBuy(it, sender, price, R, done);
         return;
       }
       if (it.potion) {
@@ -20615,6 +20633,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     addCommand("ribbons ribbon buy gift", { topic: "ribbons", run: (c) => ribbonCommand(c.cmd, c.sender, c.args, c.R) });
     addCommand("store", { topic: "ribbons", words: true, run: (c) => ribbonCommand(c.cmd, c.sender, c.args, c.R) });
+    addCommand("dicekit", { topic: "ribbons", run: (c) => c.R(diceKitText(c.sender)) });
     if (!CFG.MORPH) CFG.MORPH = { PRICE: 25, MINS: 30 };
     const MORPH_BITS = {
       cow: { a: "cow", ears: "soft, floppy cow ears", tail: "a long cow's tail with a tuft on the end", feet: "hooves", sound: "a long, low moo" },
@@ -20747,6 +20766,152 @@ The drones never all make it to the case. %u stays as it is, achin'.
       syncCompanions(true);
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __morphTick: () => morphTick(), __morphNeeded: (mn, a) => morphNeeded(mn, a), __morphBits: () => MORPH_BITS });
+    const KIT_IDS = { up4: "diceup4", up6: "diceup6", up8: "diceup8", up10: "diceup10", max: "maxroll", half: "sabotage-half", third: "sabotage-third" };
+    const KIT_WORDS = { up4: "a d4 dice-up", up6: "a d6 dice-up", up8: "a d8 dice-up", up10: "a d10 dice-up", max: "a max roll", half: "a sabotage that halves", third: "a sabotage that cuts to a third" };
+    const kitOf = (r) => {
+      const k = r.diceKit && typeof r.diceKit === "object" ? r.diceKit : r.diceKit = {};
+      return k;
+    };
+    const kitKey = (id) => Object.keys(KIT_IDS).find((k) => KIT_IDS[k] === id) || "";
+    function kitPrices(mn) {
+      const out = {};
+      for (const it of storeItems()) {
+        const k = kitKey(it.id);
+        if (k && !it.off) out[k] = perkPrice(mn, it.price);
+      }
+      return out;
+    }
+    function kitSend(mn, extra) {
+      const r = rec(mn), kit = {};
+      if (r) for (const k of Object.keys(KIT_IDS)) kit[k] = kitOf(r)[k] || 0;
+      enqueue(makeMsg("deedDiceKit", Object.assign({ books: !!(r && r.roles && r.roles.length), kit, ribbons: r ? r.ribbons || 0 : 0, prices: kitPrices(mn) }, extra || {}), mn), true);
+    }
+    function diceKitBuy(it, sender, price, R, done) {
+      const r = rec(sender), k = kitKey(it.id);
+      if (!r || !k) {
+        R("We don't stock that, hon.");
+        return false;
+      }
+      if ((kitOf(r)[k] || 0) >= 20) {
+        R("You've twenty of those already, sugar. Roll a few first.");
+        return false;
+      }
+      if (!spendRibbons(sender, price, it.name)) {
+        R("That's " + price + " ribbons, sugar, and you've only got " + ribbonsOf(sender) + ".");
+        return false;
+      }
+      kitOf(r)[k] = (kitOf(r)[k] || 0) + 1;
+      done("\u{1F3B2} " + it.name + " in your dice kit (" + kitOf(r)[k] + " now). Your Deed's super dice lets you use it on your turn, here on the farm.");
+      kitSend(sender);
+      return true;
+    }
+    function diceKitText(mn) {
+      const r = rec(mn);
+      if (!r) return "You're not on the books, sugar.";
+      const have = Object.keys(KIT_IDS).filter((k) => kitOf(r)[k]).map((k) => kitOf(r)[k] + "\xD7 " + KIT_WORDS[k]);
+      return "\u{1F3B2} YOUR DICE KIT: " + (have.length ? have.join(", ") : "empty") + ". " + (r.ribbons || 0) + " ribbons in your purse. ?store shows the DICE KIT shelf; use them in your Deed's super dice, on your turn.";
+    }
+    const usedAt = /* @__PURE__ */ new Map();
+    const results = /* @__PURE__ */ new Map();
+    function onDiceKitMsg(mn, m) {
+      switch (m.type) {
+        case "deedDiceKitAsk":
+          kitSend(mn);
+          return true;
+        case "deedDiceBuy": {
+          const id = KIT_IDS[m.k], it = id && storeItems().find((x) => x.id === id);
+          if (!it || it.off) {
+            kitSend(mn, { no: "That's not on the shelf just now." });
+            return true;
+          }
+          const r = rec(mn);
+          if (!r || !r.roles || !r.roles.length) {
+            kitSend(mn, { no: "The farm store's for folks on the books." });
+            return true;
+          }
+          let said = "";
+          diceKitBuy(it, mn, perkPrice(mn, it.price), (t) => {
+            said = t;
+          }, (t) => {
+            said = t;
+            audit(mn, "BUY", it.id + " (Deed)");
+            saveLedger();
+          });
+          if (!/in your dice kit/.test(said)) kitSend(mn, { no: said });
+          return true;
+        }
+        case "deedDiceUse": {
+          const g = typeof m.g === "string" && /^[gh][a-z0-9]{1,17}$/.test(m.g) ? m.g : "", k = KIT_IDS[m.k] ? m.k : "", them = Number(m.them) || 0, u = typeof m.u === "string" ? m.u.slice(0, 12) : "";
+          const r = rec(mn);
+          if (!g || !k || !u) {
+            return true;
+          }
+          const key = g + ":" + mn + ":" + u;
+          if (usedAt.has(key)) return true;
+          if (!r || !(kitOf(r)[k] > 0)) {
+            kitSend(mn, { no: "You've no " + KIT_WORDS[k] + " in your dice kit.", g });
+            return true;
+          }
+          if (them && !charFor(them)) {
+            kitSend(mn, { no: "They're not in the room with the farm.", g });
+            return true;
+          }
+          kitOf(r)[k]--;
+          usedAt.set(key, Date.now());
+          saveLedger();
+          if (usedAt.size > 300) {
+            for (const [x, t] of usedAt) if (Date.now() - t > 36e5) usedAt.delete(x);
+          }
+          audit(mn, "DICEKIT", k + " in " + g + (them ? " vs " + them : ""));
+          enqueue(makeMsg("deedDiceUsed", { g, mn, them, k, u }), true);
+          kitSend(mn);
+          return true;
+        }
+        case "deedDiceResult": {
+          const g = typeof m.g === "string" && /^g[a-f0-9]{10}$/.test(m.g) ? m.g : "", a = Number(m.a) || 0, b = Number(m.b) || 0, w = Number(m.w) || 0;
+          if (!g || !a || !b || a === b || mn !== a && mn !== b || w !== a && w !== b) return true;
+          for (const [x2, v] of results) if (Date.now() - v.at > 9e5) results.delete(x2);
+          const x = results.get(g) || { at: Date.now(), from: {}, a, b, paid: false };
+          if (x.a !== a || x.b !== b) return true;
+          x.from[mn] = w;
+          results.set(g, x);
+          if (x.paid || x.from[a] === void 0 || x.from[b] === void 0) return true;
+          x.paid = true;
+          if (x.from[a] !== x.from[b]) {
+            tell(a, "\u{1F3B2} Your Deeds don't agree who won that super dice, sugar, so no ribbons change hands.");
+            tell(b, "\u{1F3B2} Your Deeds don't agree who won that super dice, sugar, so no ribbons change hands.");
+            return true;
+          }
+          const loser = w === a ? b : a, rl = rec(loser), rw = rec(w);
+          if (!rl || !rw || !rl.roles || !rl.roles.length || !rw.roles || !rw.roles.length) {
+            for (const t of [a, b]) tell(t, "\u{1F3B2} Ribbons only change hands between folks on the farm's books, sugar, so that game was for the fun of it.");
+            return true;
+          }
+          const n = Math.floor((rl.ribbons || 0) * (CFG.DICE_CUT || 0.1));
+          if (n <= 0) {
+            tell(w, "\u{1F3B2} You won, sugar, but " + plainName(loser) + "'s purse is too light to spare a ribbon.");
+            return true;
+          }
+          rl.ribbons = (rl.ribbons || 0) - n;
+          ribbonLog(loser, -n, "lost at super dice to " + plainName(w), w);
+          rw.ribbons = (rw.ribbons || 0) + n;
+          ribbonLog(w, n, "won at super dice off " + plainName(loser), loser);
+          saveLedger();
+          audit(w, "DICEWIN", n + " ribbons off " + loser);
+          tell(w, "\u{1F380} +" + n + " ribbons, a tenth of " + plainName(loser) + "'s purse, for winnin' at super dice. That's " + rw.ribbons + " now, sugar.");
+          tell(loser, "\u{1F380} " + n + " of your ribbons go to " + plainName(w) + " for that super dice. " + (rl.ribbons || 0) + " left in your purse.");
+          if (charFor(w) && charFor(loser)) emote("\u{1F380} " + plainName(w) + " pockets " + n + " of " + plainName(loser) + "'s ribbons, the winner's tenth.");
+          kitSend(w);
+          kitSend(loser);
+          return true;
+        }
+      }
+      return false;
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __diceKit: (mn) => {
+      const r = rec(mn);
+      return r ? Object.assign({}, kitOf(r)) : null;
+    } });
     const POTIONS = [
       {
         id: "clover",
@@ -36902,6 +37067,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         deedQuota(mn, m);
         return true;
       }
+      if (/^deedDice(KitAsk|Buy|Use|Result)$/.test(m.type)) return onDiceKitMsg(mn, m);
       if (m.type === "doseDone") {
         onDoseDone(mn, m);
         return true;

@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.140.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.141.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.0** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -13,9 +13,9 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.2.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.127.2** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.128.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.0** |
-| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.29.0** |
+| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.30.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
 
 ## Sending a watch report
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.141.0 + Companion 0.128.0 + Deed 0.30.0: Dice kit for super dice: dice-ups (d4/d6/d8/d10 added to a roll, never past the die), max roll (one under the die) and sabotage (their next roll halved or cut to a third), used on your turn; bought with ribbons on the farm (kept in the farm's books, store Dice kit shelf, ?dicekit, the farm confirms each use to both players) or the game's money elsewhere; 'ribbons on it': the winner takes a tenth of the loser's ribbons on the farm, or money elsewhere**
 - **Deed 0.29.0: Super dice: each player rolls when ready (Roll button, /deed roll, or 'Roll for me'; a roll left 10 minutes goes by itself); a duel on screen with nerve bars, hearts, a tumbling die and banners, shown to watchers with the Deed too; stakes made in the punishment maker (pieces, crafts, outfit codes, outfits, curses, doses, rule sets, lines, shifts); super dice against the house as a punishment kind, played by the player's own Deed**
 - **Companion 0.127.2: Drone uniform always comes off at clock-out: pieces are known by their drone colours, so a change-back copy saved with the uniform on, or no copy on this computer, no longer leaves it on; off shift a drone uniform is never put back as your own clothes; Clock out, /drone off and a 'Take the drone uniform off' button clear a uniform left from a shift lost on another computer (locked pieces stay for a keyholder); the clock-out message says plainly when your own clothes weren't saved**
 - **Companion 0.127.1: Other add-ons' windows stay on top of the farm's room screens: the visor, the drone program's screen and a doze now sit just above the game's room (under the game's own pop-ups and toasts), and any other add-on's floating window over one (Better Maps' floating chat) is lifted above it while it's up, then put back**

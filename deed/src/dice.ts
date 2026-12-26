@@ -20,6 +20,8 @@
    • (Dec 26) THE DUEL: drawn over the room for both, and for anybody watchin' with the Deed (duel.ts), with lines for the
      room to match. A forfeit can be anythin' the punishment maker makes (a piece, a craft, an outfit, a curse, a dose...).
    • (Dec 26) A PUNISHMENT'S DICE: super dice against the house, every round lost costs (rules/punish.ts, kind "dice").
+   • (Dec 26) THE DICE KIT (dicekit.ts): dice-ups, max rolls and sabotages, used on your turn; ribbons on the farm, the
+     game's money anywhere else. And "ribbons on it" (or money, off the farm): the winner takes a tenth of the loser's.
 */
 import { W, me, isMember, nameOf, who, here, myName } from "./game";
 import { now } from "./clock";
@@ -34,6 +36,8 @@ import { defOf, limitOf, memo, remember } from "./rules/engine";
 import { putPun, startPun, forgetPun, punOf, punRunning, endPun, diceProgress, KIND_NAMES, mins as minWords, type PunMake, type PunKind } from "./rules/punish";
 import { duelShow, duelHide, duelOpen, duelNow, duelTick, initDuel, type DuelEv, type DuelSide } from "./duel";
 import { offer, sign } from "./deeds";
+import { BOT } from "./config";
+import { isKit, isCut, onFarm, kitCount, takeOwn, takeFarmKit, work, workedWords, money, moneyMove, CUT, KIT_NAMES, KIT_KEYS, KIT_SHORT, KIT_ABOUT, type KitK, type Worked } from "./dicekit";
 
 // ── SHA-256, small and plain (the game has no sync one) ──
 const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
@@ -227,7 +231,13 @@ export interface Game {
   r: number; i: number; sides: number; won: number; lost: number; rolls: Roll[]; at: number; why: string; wait: number;
   auto: boolean;     // (Dec 26) my dice roll themselves; else I roll each one when I'm ready
   told?: boolean;
+  // (Dec 26) the dice kit: kitOk, both Deeds know it; farm, played on the farm (the farm's books, ribbons); rib, the
+  // winner takes a tenth of the loser's ribbons (on the farm) or money (off it); pend, what's waitin' on each side's next
+  // roll; uses, each one counted once; using, waitin' on the farm to take one; held, a roll waitin' on a use to arrive
+  kitOk: boolean; farm: boolean; rib: boolean; pend: { a: Mod[]; b: Mod[] }; uses: string[]; using: number;
+  held?: { m: Msg; at: number }; paid?: boolean;
 }
+export interface Mod { k: KitK; u: string; by: Side; }
 const games: Record<string, Game> = {};
 export const allGames = (): Game[] => Object.values(games).sort((a, b) => b.at - a.at);
 export const gameWith = (mn: number): Game | undefined => allGames().find((g) => g.them === mn && g.st !== "done" && g.st !== "off");
@@ -236,6 +246,9 @@ const starter = (r: number): Side => (r % 2 === 1 ? "a" : "b");
 export const rollAt = (seed: string, r: number, i: number, sides: number): number => 1 + (parseInt(sha256(seed + ":" + r + ":" + i).slice(0, 8), 16) % sides);
 export const turnOf = (g: Game): Side => (g.i % 2 === 0 ? starter(g.r) : other(starter(g.r)));
 const newG = (): string => "g" + secret().slice(0, 10);
+const kitFresh = (farm: boolean, rib: boolean): Pick<Game, "kitOk" | "farm" | "rib" | "pend" | "uses" | "using"> => ({ kitOk: true, farm, rib, pend: { a: [], b: [] }, uses: [], using: 0 });
+// what's at stake besides the forfeits, in words
+export const ribWords = (g: { farm: boolean; rib: boolean }): string => (!g.rib ? "" : g.farm ? "the winner takes a tenth of the loser's ribbons" : "the winner takes a tenth of the loser's money");
 // ROLL WHEN YOU'RE READY (Dec 26; Laynie: "each player is given the choice to roll when they are ready. That way they can
 // trash talk and tease eachother about whos going to lose ... Autorolling can be kept as a option"). Each picks for
 // themselves; left ten minutes, the dice roll for them, so a game never sticks.
@@ -246,7 +259,7 @@ export let AUTO_AFTER = 10 * 60000;
 export function _autoAfter(ms: number): void { AUTO_AFTER = ms; }   // (tests)
 
 // ask somebody to play: my stakes for them (what they pay)
-export function challenge(mn: number, rounds: number, take: unknown, climb: boolean, auto = autoDefault()): string {
+export function challenge(mn: number, rounds: number, take: unknown, climb: boolean, auto = autoDefault(), rib = false): string {
   if (!isMember(mn) || mn === me()) return "Somebody else.";
   if (!here(mn) || !runsDeed(mn)) return "They need to be here, with the Deed.";
   if (rankOf(mn) === "blocked") return "Not somebody on your blacklist.";
@@ -254,8 +267,8 @@ export function challenge(mn: number, rounds: number, take: unknown, climb: bool
   const n = clamp(rounds, 1, MAX_ROUNDS, 1), sec = secret(), stakes = ladder(n, take, climb);
   if (JSON.stringify(stakes).length > MAKE_MAX) return "That's too much to send: fewer outfit codes in the stakes.";
   const g: Game = { g: newG(), side: "a", them: mn, rounds: n, pay: [], take: stakes, st: "asked", sec, com: sha256(sec), tcom: "", tsec: "", seed: "",
-    r: 1, i: 0, sides: START, won: 0, lost: 0, rolls: [], at: now(), why: "", wait: 0, auto: !!auto };
-  if (!sendTo(mn, "deedDiceAsk", { g: g.g, rounds: n, stakes: g.take, com: g.com })) return "It didn't send.";
+    r: 1, i: 0, sides: START, won: 0, lost: 0, rolls: [], at: now(), why: "", wait: 0, auto: !!auto, ...kitFresh(onFarm(), !!rib) };
+  if (!sendTo(mn, "deedDiceAsk", { g: g.g, rounds: n, stakes: g.take, com: g.com, kit: 1, farm: g.farm, rib: g.rib })) return "It didn't send.";
   games[g.g] = g; remember("dice.auto", !!auto); changed();
   return "";
 }
@@ -266,7 +279,7 @@ export function accept(id: string, take: unknown, climb: boolean, auto = autoDef
   const stakes = ladder(g.rounds, take, climb);
   if (JSON.stringify(stakes).length > MAKE_MAX) return "That's too much to send: fewer outfit codes in the stakes.";
   g.take = stakes; g.sec = secret(); g.com = sha256(g.sec); g.st = "ready"; g.at = now(); g.wait = Date.now(); g.auto = !!auto;
-  sendTo(g.them, "deedDiceYes", { g: g.g, stakes: g.take, com: g.com });
+  sendTo(g.them, "deedDiceYes", { g: g.g, stakes: g.take, com: g.com, kit: g.kitOk ? 1 : 0, farm: g.farm });
   remember("dice.auto", !!auto); changed();
   return "";
 }
@@ -344,28 +357,76 @@ export let ROLL_GAP = 2200;
 export function _gap(ms: number): void { ROLL_GAP = ms; }   // (tests)
 function rollMine(g: Game, late = false): boolean {
   if (g.st !== "playing" || turnOf(g) !== g.side) return false;
+  if (g.using) { if (Date.now() - g.using < USE_WAIT) { clearTimeout(timers[g.g]); timers[g.g] = setTimeout(() => rollMine(g, late), 600); return false; } g.using = 0; note("\u{1F3B2} The farm didn't answer, so nothin' was spent."); }
   clearTimeout(timers[g.g]);
-  const v = rollAt(g.seed, g.r, g.i, g.sides);
-  sendTo(g.them, "deedDiceRoll", { g: g.g, r: g.r, i: g.i, n: v });   // ("v" is the message's own version)
-  rolled(g, g.side, v, late);
+  const w = worked(g, g.side), mods = g.pend[g.side].map((x) => x.u);
+  sendTo(g.them, "deedDiceRoll", { g: g.g, r: g.r, i: g.i, n: w.v, mods });   // ("v" is the message's own version)
+  g.pend[g.side] = [];
+  rolled(g, g.side, w.v, late, workedWords(w, nameOf(g.them)));
   return true;
 }
-function rolled(g: Game, by: Side, v: number, late = false): void {
+// THE DICE KIT IN A GAME (Dec 26). A roll, worked out the same on both sides: the die from the two secrets, then what's
+// waitin' on that side (their sabotage, your dice-up or max roll: dicekit.ts work())
+export let USE_WAIT = 10000;
+export function _useWait(ms: number): void { USE_WAIT = ms; }   // (tests)
+const worked = (g: Game, by: Side): Worked => work(rollAt(g.seed, g.r, g.i, g.sides), g.sides, g.pend[by], (s) => rollAt(g.seed + ":up", g.r, g.i, s));
+const KIT_LINES: Record<string, string[]> = {
+  up: ["\u{1F3B2} {n} slaps down {k}! Their next roll gets a little help, never past the die.", "\u{1F3B2} {n} buys their luck: {k}, riding on the next roll."],
+  max: ["\u2b50 {n} cracks open a MAX ROLL! Their next roll lands one under the die, and nothin' cuts it.", "\u2b50 {n} pays dear for a max roll. {o} watches their chances shrink."],
+  cut: ["\u2702 {n} sabotages {o}! Their next roll gets cut {c}.", "\u2702 Dirty dice: {n} rigs {o}'s next roll, cut {c}."],
+};
+const kitLine = (k: KitK, n: string, o: string): string => fill(pick(KIT_LINES[isCut(k) ? "cut" : k === "max" ? "max" : "up"]), { n, o, k: KIT_NAMES[k], c: k === "half" ? "in half" : "to a third" });
+// use somethin' from your kit, in a game or against the house: only on your turn, before you roll
+export function useKit(id: string, k: KitK): string {
+  if (!isKit(k)) return "No such thing.";
+  const g = games[id], x = houses[id];
+  if (!g && !x) return "There's no such game.";
+  if (g && (g.st !== "playing" || turnOf(g) !== g.side)) return "Only on your turn, before you roll.";
+  if (x && (x.st !== "playing" || !houseMine(x))) return "Only on your turn, before you roll.";
+  if (g && !g.kitOk) return "Their Deed's too old for the dice kit.";
+  if ((g ? g.using : x!.using)) return "Waitin' on the last one.";
+  const mineP = g ? g.pend[g.side] : x!.pend.me, theirP = g ? g.pend[other(g.side)] : x!.pend.house, meS: Side = g ? g.side : "a";
+  if (!isCut(k) && mineP.some((m) => !isCut(m.k))) return "One dice-up or max roll a roll.";
+  if (isCut(k) && theirP.some((m) => isCut(m.k) && m.by === meS)) return "One sabotage on their next roll's plenty.";
+  const farm = g ? g.farm : onFarm(), u = secret().slice(0, 8);
+  if (farm) {
+    if (!onFarm()) return "The farm girl's not here to take your ribbons.";
+    if (kitCount(k, true) <= 0) return "You've none of those in your farm dice kit.";
+    if (!sendTo(BOT, "deedDiceUse", { g: id, them: g ? g.them : 0, k, u })) return "It didn't send.";
+    if (g) { g.using = Date.now(); clearTimeout(timers[g.g]); } else { x!.using = Date.now(); clearTimeout(hTimers[x!.id]); }
+    changed(); return "";
+  }
+  if (!takeOwn(k)) return "You've none of those in your dice kit.";
+  if (g) { sendTo(g.them, "deedDiceUsed", { g: id, mn: me(), them: g.them, k, u }); used(g, g.side, k, u); } else hUsed(x!, k, u);
+  return "";
+}
+function used(g: Game, by: Side, k: KitK, u: string): void {
+  if (g.uses.includes(u)) return;
+  g.uses.push(u); if (g.uses.length > 60) g.uses.shift();
+  g.pend[isCut(k) ? other(by) : by].push({ k, u, by });
+  const mine = by === g.side, n = mine ? myName() : nameOf(g.them), o = mine ? nameOf(g.them) : myName();
+  if (mine) { g.using = 0; room(kitLine(k, n, o)); }
+  emit(g, "kit", mine ? me() : g.them, 0, 0, (isCut(k) ? "\u2702 " : k === "max" ? "\u2b50 " : "\u{1F3B2} ") + n + " uses " + KIT_NAMES[k] + "!", isCut(k) ? o + "'s next roll gets cut " + (k === "half" ? "in half" : "to a third") : n + "'s next roll gets " + (k === "max" ? "a max roll" : "a little help"), mine);
+  changed();
+  if (g.held) { const hm = g.held.m; g.held = undefined; onDiceMsg(hm); }
+  else next(g);
+}
+function rolled(g: Game, by: Side, v: number, late = false, extra = ""): void {
   const sides = g.sides, mine = by === g.side;
   g.rolls.push({ r: g.r, i: g.i, by, sides, v });
   if (g.rolls.length > 400) g.rolls.splice(0, g.rolls.length - 400);
   const rn = mine ? myName() : nameOf(g.them), on = mine ? nameOf(g.them) : myName(), rmn = mine ? me() : g.them;
   if (v !== 1) {
     g.sides = v; g.i++;
-    if (mine) room((late ? fill(LATE, { n: rn }) : "") + rollLine(rn, on, sides, v));
-    emit(g, "roll", rmn, sides, v, rn + " rolls " + v + "!", on + "'s turn: 1d" + v, mine);
+    if (mine) room((late ? fill(LATE, { n: rn }) : "") + rollLine(rn, on, sides, v) + (extra ? " \u00b7 " + extra + "." : ""));
+    emit(g, "roll", rmn, sides, v, rn + " rolls " + v + "!", (extra ? extra + " \u00b7 " : "") + on + "'s turn: 1d" + v, mine);
     changed(); next(g); return;
   }
   // a 1: whoever rolled it loses the round (their own Deed says so to the room, and pays)
   const r = g.r, stake = (mine ? g.pay[r - 1] : g.take[r - 1]) || DEFAULT, more = r < g.rounds;
   if (mine) g.lost++; else g.won++;
   const f2 = more ? (starter(r + 1) === g.side ? myName() : nameOf(g.them)) : "", f2mn = more ? (starter(r + 1) === g.side ? me() : g.them) : 0;
-  if (mine) room((late ? fill(LATE, { n: rn }) : "") + fill(pick(DOWN), { n: rn, w: on, s: sides, r, f: stakeWords(stake) }) + (more ? " Round " + (r + 1) + ": " + f2 + " rolls first." : ""));
+  if (mine) room((late ? fill(LATE, { n: rn }) : "") + (extra ? extra + ". " : "") + fill(pick(DOWN), { n: rn, w: on, s: sides, r, f: stakeWords(stake) }) + (more ? " Round " + (r + 1) + ": " + f2 + " rolls first." : ""));
   emit(g, "down", rmn, sides, 1, "\u{1F4A5} " + rn + " goes down!", "Forfeit: " + stakeWords(stake) + (more ? " \u00b7 round " + (r + 1) + ", " + f2 + " rolls first" : ""), mine, f2mn, more ? START : 0);
   if (mine) pay(g, r); else collect(g, r);
   if (!more) { finish(g); return; }
@@ -378,6 +439,17 @@ function finish(g: Game): void {
   add(g.them, "dice", "super dice with " + nameOf(g.them) + ": you won " + g.won + ", lost " + g.lost, true);
   note("\u{1F3B2} Super dice over: you won " + g.won + " round" + (g.won === 1 ? "" : "s") + " and lost " + g.lost + ".");
   if (g.side === "a") room(fill(pick(draw ? DRAW : WIN), { w, l, x, y }));
+  // ribbons (or money) on it: the winner's tenth. On the farm, both Deeds tell the farm, which pays once they agree;
+  // anywhere else, the loser's Deed hands it over and tells the winner's
+  if (g.rib && !draw) {
+    const a = g.side === "a" ? me() : g.them, b = g.side === "a" ? g.them : me();
+    if (g.farm) sendTo(BOT, "deedDiceResult", { g: g.g, a, b, w: iWon ? me() : g.them });
+    else if (!iWon) {
+      const n = Math.floor(money() * CUT);
+      if (n > 0 && moneyMove(-n)) { sendTo(g.them, "deedDicePaid", { g: g.g, n }); note("\u{1F4B0} $" + n + ", a tenth of your money, goes to " + nameOf(g.them) + "."); add(g.them, "dice", "paid $" + n + " to " + nameOf(g.them) + " for losin' at super dice", true); }
+      else { sendTo(g.them, "deedDicePaid", { g: g.g, n: 0 }); note("\u{1F4B0} Your purse is too light to spare " + nameOf(g.them) + " anythin'."); }
+    }
+  }
   setTimeout(() => emit(g, "over", 0, 0, 0, draw ? "A DRAW!" : "\u{1F3C6} " + w + " WINS!", x + " rounds to " + y + (draw ? "" : ": " + l + " pays up"), g.side === "a", 0, 0), 3500);
   changed();
 }
@@ -447,6 +519,7 @@ export interface House {
   id: string; pid: string; by: number; name: string; rounds: number; stakes: Stake[];
   r: number; i: number; sides: number; won: number; lost: number; rolls: { r: number; i: number; me: boolean; sides: number; v: number }[];
   auto: boolean; st: "playing" | "done" | "off"; at: number; told?: boolean;
+  pend: { me: Mod[]; house: Mod[] }; uses: string[]; using: number;   // (the dice kit: on the farm from its books, else your own)
 }
 const houses: Record<string, House> = {};
 export const allHouses = (): House[] => Object.values(houses).sort((a, b) => b.at - a.at);
@@ -457,7 +530,7 @@ export function houseStart(pid: string, by: number, name: string, rounds: number
   const n = clamp(rounds, 1, MAX_ROUNDS, 1), id = "h" + pid;
   if (houses[id] && houses[id].st === "playing") return;
   const x: House = { id, pid, by, name: oneLine(name, 40) || "super dice", rounds: n, stakes: ladder(n, stakes, true, true), r: clamp(from && from.r, 1, n, 1), i: 0, sides: START,
-    won: clamp(from && from.won, 0, n, 0), lost: clamp(from && from.lost, 0, n, 0), rolls: [], auto: autoDefault(), st: "playing", at: now() };
+    won: clamp(from && from.won, 0, n, 0), lost: clamp(from && from.lost, 0, n, 0), rolls: [], auto: autoDefault(), st: "playing", at: now(), pend: { me: [], house: [] }, uses: [], using: 0 };
   houses[id] = x;
   if (from) note("\u{1F3B2} Your dice against the house for \u201c" + x.name + "\u201d carry on: round " + x.r + " of " + n + ".");
   else room(fill(pick(HOUSE_OPEN), { n: myName(), p: x.name, rounds: roundsWord(n) }));
@@ -490,30 +563,42 @@ function hNext(x: House): void {
   hTimers[x.id] = setTimeout(() => hRoll(x, true, !x.auto), x.auto ? gap : AUTO_AFTER);
   if (!x.auto && !x.told) { x.told = true; note("\u{1F3B2} Your roll against the house. Roll when you're ready: the Roll button on the duel, /deed roll, or the \u{1F3B2} Dice page. Left 10 minutes, the dice roll themselves."); }
 }
+function hUsed(x: House, k: KitK, u: string): void {
+  if (x.uses.includes(u)) return;
+  x.uses.push(u); if (x.uses.length > 60) x.uses.shift();
+  (isCut(k) ? x.pend.house : x.pend.me).push({ k, u, by: "a" });
+  x.using = 0;
+  const n = myName();
+  room(kitLine(k, n, HOUSE));
+  hEmit(x, "kit", me(), 0, 0, (isCut(k) ? "\u2702 " : k === "max" ? "\u2b50 " : "\u{1F3B2} ") + n + " uses " + KIT_NAMES[k] + "!", isCut(k) ? "The house's next roll gets cut " + (k === "half" ? "in half" : "to a third") : "Your next roll gets " + (k === "max" ? "a max roll" : "a little help"), true);
+  changed(); hNext(x);
+}
 function hRoll(x: House, mineRoll: boolean, late: boolean): boolean {
   if (x.st !== "playing" || houseMine(x) !== mineRoll) return false;
+  if (mineRoll && x.using) { if (Date.now() - x.using < USE_WAIT) { clearTimeout(hTimers[x.id]); hTimers[x.id] = setTimeout(() => hRoll(x, true, late), 600); return false; } x.using = 0; note("\u{1F3B2} The farm didn't answer, so nothin' was spent."); }
   clearTimeout(hTimers[x.id]);
-  const sides = x.sides, v = 1 + rnd(sides), n = myName();
+  const sides = x.sides, n = myName(), w = work(1 + rnd(sides), sides, mineRoll ? x.pend.me : x.pend.house, (s) => 1 + rnd(s)), v = w.v, extra = workedWords(w, mineRoll ? HOUSE : n);
+  if (mineRoll) x.pend.me = []; else x.pend.house = [];
   x.rolls.push({ r: x.r, i: x.i, me: mineRoll, sides, v });
   if (x.rolls.length > 200) x.rolls.splice(0, x.rolls.length - 200);
   if (v !== 1) {
     x.sides = v; x.i++;
-    room((late ? fill(LATE, { n }) : "") + (mineRoll ? fill(pick(HOUSE_ME), { n, s: sides, v }) : fill(pick(v <= 3 ? HOUSE_LOW : HOUSE_ROLL), { o: n, s: sides, v })));
-    hEmit(x, "roll", mineRoll ? me() : 0, sides, v, (mineRoll ? n : HOUSE) + " rolls " + v + "!", (mineRoll ? HOUSE + "'s" : "Your") + " turn: 1d" + v, true);
+    room((late ? fill(LATE, { n }) : "") + (mineRoll ? fill(pick(HOUSE_ME), { n, s: sides, v }) : fill(pick(v <= 3 ? HOUSE_LOW : HOUSE_ROLL), { o: n, s: sides, v })) + (extra ? " \u00b7 " + extra + "." : ""));
+    hEmit(x, "roll", mineRoll ? me() : 0, sides, v, (mineRoll ? n : HOUSE) + " rolls " + v + "!", (extra ? extra + " \u00b7 " : "") + (mineRoll ? HOUSE + "'s" : "Your") + " turn: 1d" + v, true);
     changed(); hNext(x); return true;
   }
   const r = x.r, stake = x.stakes[r - 1] || DEFAULT, more = r < x.rounds;
   const firstNext = more ? ((r + 1) % 2 === 1 ? me() : 0) : -1;
   if (mineRoll) {
     x.lost++;
-    room((late ? fill(LATE, { n }) : "") + fill(pick(HOUSE_DOWN_ME), { n, r, f: stakeWords(stake) }));
+    room((late ? fill(LATE, { n }) : "") + (extra ? extra + ". " : "") + fill(pick(HOUSE_DOWN_ME), { n, r, f: stakeWords(stake) }));
     hEmit(x, "down", me(), sides, 1, "\u{1F4A5} " + n + " goes down!", "Forfeit: " + stakeWords(stake) + (more ? " \u00b7 round " + (r + 1) + " next" : ""), true, firstNext, more ? START : 0);
     const why = "lost round " + r + " of super dice against the house (\u201c" + x.name + "\u201d)", got = applyStake(stake, x.by, why);
     note("\u{1F3B2} You lost round " + r + " to the house: " + (got || "you pay " + stakeWords(stake)) + ".");
     add(x.by || me(), "dice", why + ": " + stakeWords(stake), true);
   } else {
     x.won++;
-    room(fill(pick(HOUSE_DOWN_IT), { n, r, s: sides }));
+    room((extra ? extra + ". " : "") + fill(pick(HOUSE_DOWN_IT), { n, r, s: sides }));
     hEmit(x, "down", 0, sides, 1, "\u{1F4A5} The house goes down!", n + " slips free of round " + r + (more ? " \u00b7 round " + (r + 1) + " next" : ""), true, firstNext, more ? START : 0);
     note("\u{1F3B2} The house rolled a 1: you slip free of round " + r + ".");
   }
@@ -551,6 +636,7 @@ export function diceTick(): void {
   for (const g of Object.values(games)) {
     if ((g.st === "asked" || g.st === "offered" || g.st === "ready") && now() - g.at > 15 * 60000) { g.st = "off"; g.why = "nobody answered"; changed(); }
     // (their turn: they've ten minutes to roll when they're ready, then their dice roll for them; a while past that, they've gone)
+    if (g.held && t - g.held.at > 8000) { const hm = g.held.m; g.held = { m: { ...hm, mods: [] }, at: t }; onDiceMsg(g.held.m); }   // (what it counted never came: it doesn't match)
     const gone = g.st === "go" ? 120000 : AUTO_AFTER + 120000;
     if ((g.st === "go" || (g.st === "playing" && turnOf(g) !== g.side)) && g.wait && t - g.wait > gone) { backOut(g.g, nameOf(g.them) + " stopped answerin'"); note("\u{1F3B2} The dice with " + nameOf(g.them) + " stopped: they stopped answerin'."); }
   }
@@ -575,7 +661,7 @@ function cleanSide(v: unknown): DuelSide | null {
 function spectate(m: Msg): void {
   const e = m.ev && typeof m.ev === "object" ? (m.ev as Record<string, unknown>) : null;
   if (!e || typeof e.g !== "string" || !/^[gh][a-z0-9]{1,17}$/.test(e.g) || games[e.g] || houses[e.g]) return;
-  const a = cleanSide(e.a), b = cleanSide(e.b), kind = ["start", "roll", "down", "over"].includes(String(e.kind)) ? (e.kind as DuelEv["kind"]) : null;
+  const a = cleanSide(e.a), b = cleanSide(e.b), kind = ["start", "roll", "down", "over", "kit"].includes(String(e.kind)) ? (e.kind as DuelEv["kind"]) : null;
   if (!a || !b || !kind || (a.mn !== m.from && b.mn !== m.from) || a.mn === me() || b.mn === me()) return;   // (only a player's own Deed tells of their duel)
   duelShow({ g: e.g, kind, a, b, r: clamp(e.r, 1, MAX_ROUNDS, 1), rounds: clamp(e.rounds, 1, MAX_ROUNDS, 1), by: clamp(e.by, -1, 1e8, 0), sides: clamp(e.sides, 0, START, 0), n: clamp(e.n, 0, START, 0),
     next: clamp(e.next, -1, 1e8, 0), nextSides: clamp(e.nextSides, 0, START, 0), banner: oneLine(e.banner, 120), sub: oneLine(e.sub, 160) }, false);
@@ -584,6 +670,24 @@ function spectate(m: Msg): void {
 export function onDiceMsg(m: Msg): boolean {
   if (!m.type.startsWith("deedDice")) return false;
   if (m.type === "deedDiceShow") { try { spectate(m); } catch (e) { /* fine */ } return true; }
+  if (m.type === "deedDiceKit") {   // (the farm girl: what's in your farm kit, or a use that didn't go through)
+    const no = takeFarmKit(m), gid = typeof m.g === "string" ? m.g : "";
+    if (no && gid && games[gid] && games[gid].using) { games[gid].using = 0; next(games[gid]); }
+    if (no && gid && houses[gid] && houses[gid].using) { houses[gid].using = 0; hNext(houses[gid]); }
+    return true;
+  }
+  if (m.type === "deedDiceUsed") {   // (somethin' from a kit, used: from the farm, on the farm; from the other player, anywhere else)
+    const gid = typeof m.g === "string" ? m.g : "", k = m.k, u = typeof m.u === "string" ? m.u.slice(0, 12) : "", user = m.mn;
+    if (!isKit(k) || !u) return true;
+    const g = games[gid];
+    if (g && g.st === "playing" && g.kitOk && (user === me() || user === g.them)) {
+      if (g.farm ? m.from !== BOT || m.them !== (user === me() ? g.them : me()) : m.from !== g.them || user !== g.them) return true;
+      used(g, user === me() ? g.side : other(g.side), k, u); return true;
+    }
+    const x = houses[gid];
+    if (x && x.st === "playing" && m.from === BOT && user === me()) hUsed(x, k, u);
+    return true;
+  }
   const from = m.from, id = typeof m.g === "string" && /^g[a-f0-9]{10}$/.test(m.g) ? m.g : "";
   if (!id) return true;
   const g = games[id];
@@ -593,14 +697,16 @@ export function onDiceMsg(m: Msg): boolean {
       if (typeof m.com !== "string" || !/^[a-f0-9]{64}$/.test(m.com)) return true;
       const rounds = clamp(m.rounds, 1, MAX_ROUNDS, 1);
       games[id] = { g: id, side: "b", them: from, rounds, pay: ladder(rounds, m.stakes, false), take: [], st: "offered", sec: "", com: "", tcom: m.com, tsec: "", seed: "",
-        r: 1, i: 0, sides: START, won: 0, lost: 0, rolls: [], at: now(), why: "", wait: 0, auto: autoDefault() };
+        r: 1, i: 0, sides: START, won: 0, lost: 0, rolls: [], at: now(), why: "", wait: 0, auto: autoDefault(), ...kitFresh(m.farm === true && onFarm(), m.rib === true) };
+      games[id].kitOk = m.kit === 1;
+      const rw = ribWords(games[id]);
       note("\u{1F3B2} " + who(from) + " challenges you to super dice, " + rounds + " round" + (rounds === 1 ? "" : "s") + ". Lose one and you pay: "
-        + games[id].pay.map((s, i) => (rounds > 1 ? "round " + (i + 1) + ", " : "") + stakeWords(s)).join("; ") + ". /deed dice to say yes (and set what they pay) or no.");
+        + games[id].pay.map((s, i) => (rounds > 1 ? "round " + (i + 1) + ", " : "") + stakeWords(s)).join("; ") + (rw ? ". And " + rw : "") + ". /deed dice to say yes (and set what they pay) or no.");
       changed(); return true;
     }
     case "deedDiceYes": {
       if (!g || g.side !== "a" || g.them !== from || g.st !== "asked" || typeof m.com !== "string" || !/^[a-f0-9]{64}$/.test(m.com)) return true;
-      g.pay = ladder(g.rounds, m.stakes, false); g.tcom = m.com; g.st = "ready"; g.at = now();
+      g.pay = ladder(g.rounds, m.stakes, false); g.tcom = m.com; g.st = "ready"; g.at = now(); g.kitOk = m.kit === 1; g.farm = g.farm && m.farm === true;
       note("\u{1F3B2} " + who(from) + " will play. Lose a round and you pay: " + g.pay.map((s, i) => (g.rounds > 1 ? "round " + (i + 1) + ", " : "") + stakeWords(s)).join("; ") + ". /deed dice to cast the dice, or back out.");
       changed(); return true;
     }
@@ -617,9 +723,27 @@ export function onDiceMsg(m: Msg): boolean {
     }
     case "deedDiceRoll": {
       if (!g || g.them !== from || g.st !== "playing" || turnOf(g) === g.side) return true;
-      const want = rollAt(g.seed, g.r, g.i, g.sides);
-      if (m.r !== g.r || m.i !== g.i || m.n !== want) { backOut(id, "their roll didn't match the dice"); note("\u{1F3B2} " + who(from) + "'s roll didn't match the dice: the game's off."); return true; }
-      rolled(g, other(g.side), want); return true;
+      const side = other(g.side), w = worked(g, side);
+      if (m.r !== g.r || m.i !== g.i || m.n !== w.v) {
+        // (it may count somethin' from their kit that's not here yet: wait a few seconds for it)
+        const unseen = Array.isArray(m.mods) && m.mods.some((u) => typeof u === "string" && !g.uses.includes(u));
+        if (unseen && m.r === g.r && m.i === g.i && !g.held) { g.held = { m, at: Date.now() }; return true; }
+        g.held = undefined;
+        backOut(id, "their roll didn't match the dice"); note("\u{1F3B2} " + who(from) + "'s roll didn't match the dice: the game's off."); return true;
+      }
+      g.held = undefined; g.pend[side] = [];
+      rolled(g, side, w.v, false, workedWords(w, myName())); return true;
+    }
+    case "deedDicePaid": {
+      if (!g || g.them !== from || !g.rib || g.farm || g.st !== "done" || g.won <= g.lost || g.paid) return true;
+      g.paid = true;
+      const n = clamp(m.n, 0, 1e7, 0);
+      if (n > 0 && moneyMove(n)) {
+        note("\u{1F4B0} +$" + n + " from " + nameOf(from) + ", a tenth of their money, for winnin' at super dice.");
+        room("\u{1F4B0} " + myName() + " pockets $" + n + " of " + nameOf(from) + "'s money, the winner's tenth.");
+        add(from, "dice", "won $" + n + " off " + nameOf(from) + " at super dice", true);
+      } else note("\u{1F4B0} " + nameOf(from) + "'s purse was too light to spare you anythin'.");
+      changed(); return true;
     }
     case "deedDiceNo": {
       if (!g || g.them !== from || g.st === "done" || g.st === "off") return true;
@@ -633,4 +757,11 @@ export function onDiceMsg(m: Msg): boolean {
   return true;
 }
 export const _games = games, _houses = houses;   // (tests)
-initDuel((id) => { rollTurn(id); }, watchDuels);
+// (the duel's kit buttons: what you hold that this game can use)
+export function kitFor(id: string): { busy: boolean; list: { k: string; label: string; n: number; title: string }[] } {
+  const g = games[id], x = houses[id];
+  if (g ? !g.kitOk : !x) return { busy: false, list: [] };
+  const farm = g ? g.farm : onFarm();
+  return { busy: !!(g ? g.using : x!.using), list: KIT_KEYS.map((k) => ({ k, label: KIT_SHORT[k], n: kitCount(k, farm), title: KIT_NAMES[k] + ": " + KIT_ABOUT[k] })).filter((t) => t.n > 0) };
+}
+initDuel((id) => { rollTurn(id); }, watchDuels, kitFor, (id, k) => useKit(id, k as KitK));

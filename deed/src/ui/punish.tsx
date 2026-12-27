@@ -97,7 +97,7 @@ function Lines() {
     <div class="card">
       <h2>✍️ Your lines</h2>
       <p>Write it out, {r.count} times: <b>{r.text}</b></p>
-      <p class="muted">{(r.done || 0)} written, {(r.count || 0) - (r.done || 0)} to go.{r.quiet ? " Nothin' you say out loud goes through till they're done (whispers, talk in brackets, and the safeword still do)." : ""}</p>
+      <p class="muted">{(r.done || 0)} written, {(r.count || 0) - (r.done || 0)} to go. Write it here, or say it out loud in the room's chat, word for word: each one counts.{r.quiet ? " Nothin' else you say out loud goes through till they're done (whispers, talk in brackets, and the safeword still do)." : ""}</p>
       <div class="row">
         <input aria-label="Your line" value={txt} maxLength={220} onInput={(e) => setTxt(val(e))} onPaste={(e) => e.preventDefault()} onDrop={(e) => e.preventDefault()}
           onKeyDown={(e) => { if (e.key === "Enter") send(); }} />
@@ -199,15 +199,16 @@ export function MakeCard(props: { mn: number; onMake?: (m: PunMake) => string; t
 
 // SUPER DICE AGAINST THE HOUSE (Dec 26): how many rounds, and what each one lost costs (dice.ts plays it)
 function DiceFields(props: { m: PunMake; mn: number; put: (x: PunMake) => void }) {
-  const { m, mn, put } = props, dc = (m.dice && typeof m.dice === "object" ? m.dice : {}) as { rounds?: number; stakes?: Stake[] };
+  const { m, mn, put } = props, dc = (m.dice && typeof m.dice === "object" ? m.dice : {}) as { rounds?: number; stakes?: Stake[]; hard?: boolean };
   const rounds = Math.max(1, Math.min(MAX_ROUNDS, Number(dc.rounds) || 3)), stakes = ladder(rounds, dc.stakes, true, true);
   return (
     <div>
       <p class="muted">They play super dice against the house (their own Deed rolls for it, so nobody else need be there): 1d100, then each die as big as the last roll, till a 1. Every round they lose costs them what's set below, as from you; every round the house loses, they slip free. Over when the last round's played. They roll their own die when they're ready, and the room watches.</p>
       <label class="field"><span>Rounds</span>
-        <select aria-label="Rounds" value={String(rounds)} onChange={(e) => { const n = Number(val(e)); put({ dice: { rounds: n, stakes: ladder(n, stakes, true, true) } }); }}>
+        <select aria-label="Rounds" value={String(rounds)} onChange={(e) => { const n = Number(val(e)); put({ dice: { rounds: n, stakes: ladder(n, stakes, true, true), hard: dc.hard } }); }}>
           {Array.from({ length: MAX_ROUNDS }, (_, i) => <option value={String(i + 1)}>{i + 1}</option>)}</select></label>
-      <Ladder list={stakes} set={(l) => put({ dice: { rounds, stakes: l } })} o={optsFor(mn)} mn={mn} house />
+      <Ladder list={stakes} set={(l) => put({ dice: { rounds, stakes: l, hard: dc.hard } })} o={optsFor(mn)} mn={mn} house />
+      <label class="tick"><input type="checkbox" checked={!!dc.hard} onChange={(e) => put({ dice: { rounds, stakes, hard: (e.currentTarget as HTMLInputElement).checked } })} /> Hard mode: no round costs as it's lost; lose the match (the house takes a draw) and they pay every round's forfeit, win it and they pay nothin'</label>
     </div>
   );
 }

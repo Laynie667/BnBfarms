@@ -82,7 +82,7 @@ function relay(x, xMn, y, yMn, key, edit) {
   // ── usin' it in a game off the farm ──
   let [ga, gb] = await start(1);
   ok(ga.kitOk && gb.kitOk && !ga.farm && !gb.farm, "both Deeds know the kit; off the farm");
-  ok(DA.kitFor(ga.g).list.map((t) => t.k).join() === "up6,max,half" && DB.kitFor(gb.g).list.length === 0, "Hana's kit buttons show what she holds; Lana holds none");
+  ok(DA.kitFor(ga.g).list.filter((t) => t.n > 0).map((t) => t.k).join() === "up6,max,half" && DB.kitFor(gb.g).list.every((t) => t.n === 0) && DA.kitFor(ga.g).list.length === 7, "Hana's kit buttons show what she holds; Lana holds none (every piece is listed, to buy)");
   ok(/Only on your turn/.test(DB.useKit(gb.g, "half")), "not on your turn");
   ok(DA.useKit(ga.g, "half") === "" && DA.ownKit().half === 0 && /One sabotage/.test(DA.useKit(ga.g, "third")), "Hana sabotages Lana's next roll (one's plenty)");
   await swap(1);
@@ -140,7 +140,7 @@ function relay(x, xMn, y, yMn, key, edit) {
   ok(DA.buyKit("up8") === "" && A.toBot("deedDiceBuy", nb).length === 1 && A.toBot("deedDiceBuy", nb)[0].k === "up8" && A.w.Player.Money === (hanaWon ? 1050 : 900), "on the farm, buyin' asks the farm (ribbons, not money)");
   [ga, gb] = await start(1, true);
   ok(ga.farm && gb.farm && ga.rib && B.local.some((h) => /a tenth of the loser's ribbons/.test(h)), "a game on the farm, with ribbons on it");
-  ok(DA.kitFor(ga.g).list.map((t) => t.k).join() === "up4,half", "kit buttons from the farm's books (not her own: those are for off the farm)");
+  ok(DA.kitFor(ga.g).list.filter((t) => t.n > 0).map((t) => t.k).join() === "up4,half" && DA.kitFor(ga.g).list.find((t) => t.k === "up8").price === "20 \u{1F380}", "kit buttons from the farm's books (not her own: those are for off the farm), priced in ribbons");
   const n1 = A.sent.length;
   ok(DA.useKit(ga.g, "up4") === "" && A.toBot("deedDiceUse", n1).length === 1 && ga.using > 0 && DA.kitFor(ga.g).busy, "usin' one asks the farm, and the roll waits for its word");
   const use = A.toBot("deedDiceUse", n1)[0];
@@ -173,7 +173,7 @@ function relay(x, xMn, y, yMn, key, edit) {
   const made = DA.makePun(HANA, { kind: "dice", name: "House dice", dice: { rounds: 1 } });
   DA.setAuto(false); DA.givePun(HANA, made.id); await wait(30);
   const hx = DA.allHouses().find((x) => x.pid === made.id);
-  ok(hx && DA.kitFor(hx.id).list.some((t) => t.k === "max"), "against the house, her own kit shows");
+  ok(hx && DA.kitFor(hx.id).list.some((t) => t.k === "max" && t.n > 0), "against the house, her own kit shows");
   ok(DA.useKit(hx.id, "max") === "" && hx.pend.me.length === 1, "she uses a max roll against the house");
   DA.rollTurn(hx.id);
   ok(hx.rolls[0].v === 99 && A.room().some((t) => /a max roll set it to 99/.test(t)), "her roll lands 99 on the 1d100");

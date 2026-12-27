@@ -2,6 +2,12 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.31", what: [
+    "Super dice has modes, picked when you challenge somebody: Normal (each round lost is paid, as ever), Free play (nothin' on it at all: no forfeits, no ribbons or money, and the dice kit's free for both of you), and Hard mode (no round costs as it's lost; whoever loses the match pays every round's forfeit, the rounds they won too; a draw, each pays the rounds they lost). Both Deeds need 0.31 or newer; an older one's yes calls the game off before a die's rolled.",
+    "Buy buttons on the duel: on your turn every piece of the kit shows, and one you don't hold is bought and used in one click (money off the farm, ribbons on it, used as soon as the farm says it's yours). Off your turn, Stock up opens a shop for your next turn. In free play it's all free.",
+    "Hard mode for a punishment's dice against the house: lose the match (the house takes a draw) and every round's forfeit is paid; win it and nothin' is.",
+    "Lines you owe can be said out loud in the room's chat, word for word: each one sent counts. With quiet lines, the line itself goes through.",
+  ] },
   { v: "0.30", what: [
     "The dice kit, for super dice, used on your turn before you roll: dice-ups (a d4, d6, d8 or d10 added to your roll, never past the die, and they can save a 1), a max roll (your roll lands one under the die, and nothin' cuts it), and sabotage (their next roll cut in half, or to a third).",
     "On the farm the kit's bought with ribbons and kept in the farm's books (the Dice page, ?buy, or the store's Dice kit shelf; ?dicekit shows yours). The farm takes one off you when you use it and tells both Deeds, so nobody can make one up. Anywhere else it's bought with the game's own money and kept in your Deed.",

@@ -4,6 +4,8 @@
    ready (or lettin' it roll itself), and the game as it goes. A punishment's dice against the house too (Dec 26), and
    whether other people's duels show on your screen. The dice kit (dicekit.ts): what you hold, buyin' more (ribbons on
    the farm, money anywhere else), usin' it on your turn; and "ribbons on it" when you challenge somebody.
+   (Dec 26) Free play and hard mode, picked when you challenge (both Deeds need 0.31 or newer); the kit's buttons on
+   your turn buy what you don't hold and use it.
 */
 import { useState } from "preact/hooks";
 import { me, nameOf, who, here } from "../game";
@@ -12,7 +14,7 @@ import { theirPun, askPun, punDefs, type PunMake } from "../rules/punish";
 import { dealsWrote } from "../deeds";
 import { runsDeed } from "../peers";
 import { allGames, allHouses, gameWith, challenge, accept, go, backOut, rollDice, ladder, stakeWords, cleanMake, myTurn, rollTurn, setAuto, autoDefault, watchDuels, setWatch, reshow,
-  MAX_ROUNDS, HOUSE, kitFor, useKit, ribWords, type Stake, type StakeK, type Game, type House } from "../dice";
+  MAX_ROUNDS, HOUSE, kitFor, kitTap, ribWords, verAtLeast, MODES_FROM, type Stake, type StakeK, type Game, type House } from "../dice";
 import { KIT_KEYS, KIT_NAMES, KIT_SHORT, KIT_ABOUT, MONEY_PRICE, onFarm, farmKit, askKit, ownKit, buyKit, money, type KitK } from "../dicekit";
 import { MakeCard } from "./punish";
 
@@ -83,7 +85,11 @@ function RollRow(props: { id: string }) {
   const kit = kitFor(props.id);
   return (
     <div>
-      {kit.list.length > 0 && <div class="row" style="flex-wrap:wrap">{kit.list.map((x) => <button class="btn" title={x.title} disabled={kit.busy} onClick={() => setSaid(useKit(props.id, x.k as KitK) || "Used: " + KIT_NAMES[x.k as KitK] + ".")}>{x.label} {"\u00d7"}{x.n}</button>)}</div>}
+      {kit.list.length > 0 && <div class="row" style="flex-wrap:wrap">{kit.list.map((x) => {
+        const use = kit.free || x.n > 0;
+        return <button class="btn" title={x.title + (use ? "" : " You hold none: this buys one and uses it.")} disabled={kit.busy || (!use && !x.canBuy)}
+          onClick={() => setSaid(kitTap(props.id, x.k as KitK, "use") || "Used: " + KIT_NAMES[x.k as KitK] + ".")}>{x.label} {kit.free ? "\u00b7 free" : use ? "\u00d7" + x.n : "\u00b7 " + x.price}</button>;
+      })}</div>}
       <div class="row"><button class="btn" disabled={kit.busy} onClick={() => rollTurn(props.id)}>{kit.busy ? "\u23f3 Waitin' on the farm..." : "\u{1F3B2} Roll 1d" + t.sides}</button><span class="muted">Your roll, whenever you're ready. Left 10 minutes, it rolls itself.</span></div>
       {said && <div class="say">{said}</div>}
     </div>
@@ -121,16 +127,17 @@ export function GameView(props: { g: Game }) {
   const o = optsFor(g.them), mine = g.rolls.filter((r) => r.by === g.side).length;
   return (
     <div class="card">
-      <h2>{"\u{1F3B2}"} Super dice with {who(g.them)}</h2>
-      <p class="muted">{g.rounds} round{g.rounds === 1 ? "" : "s"}, each startin' at 1d100; a 1 loses the round.</p>
+      <h2>{"\u{1F3B2}"} Super dice with {who(g.them)}{g.free ? " \u00b7 free play" : g.hard ? " \u00b7 hard mode" : ""}</h2>
+      <p class="muted">{g.rounds} round{g.rounds === 1 ? "" : "s"}, each startin' at 1d100; a 1 loses the round.{g.free ? " Free play: nothin' on it but pride, and the dice kit's free." : g.hard ? " Hard mode: no round costs as it's lost; whoever loses the match pays every round's forfeit, the ones they won too (a draw: each pays the rounds they lost)." : ""}</p>
       {g.pay.length > 0 && <p>If you lose: <b>{payWords(g.pay)}</b></p>}
       {g.take.length > 0 && <p>If they lose: <b>{payWords(g.take)}</b></p>}
       {g.rib && <p>{g.farm ? "\u{1F380}" : "\u{1F4B0}"} And <b>{ribWords(g)}</b>.</p>}
       {g.st === "asked" && <p class="muted">Asked: waitin' on them to say yes, and set what you'd pay.</p>}
       {g.st === "offered" && <div>
-        <p>Set what <b>they</b> pay for each round they lose (nothin' changed: a restraint a round). Sayin' yes is your say-so for what you'd pay above: your limits still hold, and your safeword stops it all.</p>
+        {g.free ? <p>Free play: nothin' on it either way. Say yes and roll for the fun of it.</p> : <div>
+        <p>Set what <b>they</b> pay for each round {g.hard ? "(all of it, if they lose the match)" : "they lose"} (nothin' changed: a restraint a round). Sayin' yes is your say-so for what you'd pay above: your limits still hold, and your safeword stops it all.</p>
         <Ladder list={take} set={setTake} o={o} mn={g.them} />
-        {o.puns.length === 0 && here(g.them) && <button class="btn" onClick={() => askPun(g.them)}>Look at their punishments too</button>}
+        {o.puns.length === 0 && here(g.them) && <button class="btn" onClick={() => askPun(g.them)}>Look at their punishments too</button>}</div>}
         <AutoTick on={auto} set={setAutoUi} />
         <div class="row"><button class="btn" onClick={() => setSaid(accept(g.g, take, false, auto) || "Said yes: they see what they'd pay, and cast the dice (or back out).")}>Say yes</button>
           <button class="btn" onClick={() => { backOut(g.g, "no thank you"); setSaid("Said no."); }}>Say no</button></div>
@@ -160,7 +167,7 @@ function HouseView(props: { x: House }) {
   return (
     <div class="card">
       <h2>{"\u{1F3B2}"} Super dice against the house: {"\u201c"}{x.name}{"\u201d"}</h2>
-      <p class="muted">{x.rounds} round{x.rounds === 1 ? "" : "s"}, each startin' at 1d100; a 1 loses the round. Every round you lose costs you; every one the house loses, you slip free.</p>
+      <p class="muted">{x.rounds} round{x.rounds === 1 ? "" : "s"}, each startin' at 1d100; a 1 loses the round. {x.hard ? "Hard mode: lose the match (the house takes a draw) and every round's forfeit is paid; win it and nothin' is." : "Every round you lose costs you; every one the house loses, you slip free."}</p>
       <p>A round lost: <b>{payWords(x.stakes)}</b></p>
       <p>Round {Math.min(x.r, x.rounds)} of {x.rounds}. Slipped {x.won}, paid for {x.lost}.{x.st === "done" ? " Over." : x.st === "off" ? " Stopped." : ""}</p>
       <RollRow id={x.id} />
@@ -174,8 +181,9 @@ function HouseView(props: { x: House }) {
 // on somebody's page: challenge them
 export function TheirDiceCard(props: { mn: number; ver: string }) {
   const mn = props.mn, g = gameWith(mn), [rounds, setRounds] = useState(1), [take, setTake] = useState<Stake[]>(() => ladder(1, [], false)), [said, setSaid] = useState(""), [auto, setAutoUi] = useState(autoDefault()), [rib, setRib] = useState(false);
+  const [mode, setMode] = useState<"normal" | "free" | "hard">("normal");
   if (g) return <GameView g={g} />;
-  const can = here(mn) && !!props.ver && runsDeed(mn), o = optsFor(mn);
+  const can = here(mn) && !!props.ver && runsDeed(mn), o = optsFor(mn), modesOk = verAtLeast(props.ver, MODES_FROM), md = modesOk ? mode : "normal";
   return (
     <div class="card">
       <h2>{"\u{1F3B2}"} Super dice</h2>
@@ -184,11 +192,17 @@ export function TheirDiceCard(props: { mn: number; ver: string }) {
       {can && <div>
         <div class="row"><label>Rounds <select aria-label="Rounds" value={String(rounds)} onChange={(e) => { const n = Number(sel(e)); setRounds(n); setTake(ladder(n, take, false)); }}>
           {Array.from({ length: MAX_ROUNDS }, (_, i) => <option value={String(i + 1)}>{i + 1}</option>)}</select></label>
-          {o.puns.length === 0 && <button class="btn" onClick={() => askPun(mn)}>Look at their punishments too</button>}</div>
-        <Ladder list={take} set={setTake} o={o} mn={mn} />
+          <label>Mode <select aria-label="Mode" value={md} disabled={!modesOk} onChange={(e) => setMode(sel(e) as "normal" | "free" | "hard")}>
+            <option value="normal">Normal: each round lost is paid</option><option value="free">Free play: nothin' on it, the kit's free</option><option value="hard">Hard mode: the match's loser pays every round</option></select></label>
+          {o.puns.length === 0 && md !== "free" && <button class="btn" onClick={() => askPun(mn)}>Look at their punishments too</button>}</div>
+        {!modesOk && <p class="muted">Free play and hard mode need their Deed at {MODES_FROM} or newer.</p>}
+        {md === "free" ? <p class="muted">Free play: no forfeits, no ribbons or money on it, and the dice kit costs nothin' for either of you. Just the dice, and the braggin'.</p> : <div>
+          {md === "hard" && <p class="muted">Hard mode: no round costs as it's lost. Whoever loses the match pays every round's forfeit below, the rounds they won too (a draw: each pays the rounds they lost).</p>}
+          <Ladder list={take} set={setTake} o={o} mn={mn} />
+          <label class="tick"><input type="checkbox" checked={rib} onChange={(e) => setRib(ticked(e))} /> {onFarm() ? "\u{1F380} Ribbons on it: the winner takes a tenth of the loser's ribbons" : "\u{1F4B0} Money on it: the winner takes a tenth of the loser's money"}</label>
+        </div>}
         <AutoTick on={auto} set={setAutoUi} />
-        <label class="tick"><input type="checkbox" checked={rib} onChange={(e) => setRib(ticked(e))} /> {onFarm() ? "\u{1F380} Ribbons on it: the winner takes a tenth of the loser's ribbons" : "\u{1F4B0} Money on it: the winner takes a tenth of the loser's money"}</label>
-        <button class="btn" onClick={() => setSaid(challenge(mn, rounds, take, false, auto, rib) || "Asked: they see what they'd pay, and set yours.")}>Challenge them</button>
+        <button class="btn" onClick={() => setSaid(challenge(mn, rounds, take, false, auto, rib, md === "free", md === "hard") || (md === "free" ? "Asked, for free play." : "Asked: they see what they'd pay, and set yours."))}>Challenge them</button>
       </div>}
       {said && <div class="say">{said}</div>}
     </div>

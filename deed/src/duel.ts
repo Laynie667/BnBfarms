@@ -7,25 +7,30 @@
      (the roller's Deed tells the room), theirs to close, or to switch off on the Dice page.
    • Against the house (a punishment's dice), the house sits across from them.
    • The words for the room go as ever (dice.ts): this is only the drawin'.
+   • (Dec 26) The dice kit on it: on your turn, a button for each piece (used if you hold one, else bought and used);
+     off your turn, a shop to stock up. In free play it's all free. Free play and hard mode show at the top.
 */
 import { W, me } from "./game";
 
 export interface DuelSide { mn: number; name: string; nerve: number; won: number; }
 export interface DuelEv {
   g: string; kind: "start" | "roll" | "down" | "over" | "kit";   // (kit: somethin' from the dice kit, used)
+  mode?: "free" | "hard";                   // (free play: nothin' on it; hard: the match's loser pays every round)
   a: DuelSide; b: DuelSide; r: number; rounds: number;
   by: number; sides: number; n: number;     // the roll just made (by 0: none)
   next: number; nextSides: number;          // who rolls next, and what (0: nobody)
   banner: string; sub: string;              // the big words, and the small ones under them
 }
 const D = (): Document => W.document as Document;
-let el: HTMLDivElement | null = null, cur: DuelEv | null = null, mineG = "", spin: ReturnType<typeof setInterval> | null = null, fade: ReturnType<typeof setTimeout> | null = null;
+let el: HTMLDivElement | null = null, cur: DuelEv | null = null, curMine = false, actEl: HTMLElement | null = null, shopOpen = false, mineG = "", spin: ReturnType<typeof setInterval> | null = null, fade: ReturnType<typeof setTimeout> | null = null;
 let rollCb: ((g: string) => void) | null = null, watchCb: () => boolean = () => true;
 // (the dice kit, Dec 26: what you could use on your turn, and usin' it)
-export interface DuelTool { k: string; label: string; n: number; title: string; }
-let toolsCb: ((g: string) => { busy: boolean; list: DuelTool[] }) | null = null, toolCb: ((g: string, k: string) => string) | null = null;
+// (n: how many you hold; price: what one costs here, "" in free play; canBuy: the purse runs to it)
+export interface DuelTool { k: string; label: string; n: number; title: string; price?: string; free?: boolean; canBuy?: boolean; }
+export interface DuelKit { busy: boolean; list: DuelTool[]; free?: boolean; }
+let toolsCb: ((g: string) => DuelKit) | null = null, toolCb: ((g: string, k: string, mode: "use" | "buy") => string) | null = null;
 const closed = new Set<string>();
-export function initDuel(onRoll: (g: string) => void, watching: () => boolean, tools?: (g: string) => { busy: boolean; list: DuelTool[] }, onTool?: (g: string, k: string) => string): void {
+export function initDuel(onRoll: (g: string) => void, watching: () => boolean, tools?: (g: string) => DuelKit, onTool?: (g: string, k: string, mode: "use" | "buy") => string): void {
   rollCb = onRoll; watchCb = watching; toolsCb = tools || null; toolCb = onTool || null;
 }
 
@@ -46,6 +51,9 @@ const CSS = "#deed-duel{position:fixed;z-index:62;font:13px/1.3 sans-serif;color
   + "#deed-duel .ban.pop{animation:deedDuelPop .45s ease-out}#deed-duel .sub{text-align:center;font-size:12px;color:#f6e9ff;margin-top:2px;min-height:15px}"
   + "#deed-duel .kit{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}#deed-duel .kit button{padding:3px 7px;border-radius:6px;border:1px solid #c45ad6;background:rgba(196,90,214,.18);color:#f6e9ff;cursor:pointer;font:600 11px sans-serif}"
   + "#deed-duel .kit button:disabled{opacity:.45;cursor:default}#deed-duel .kit .why{flex-basis:100%;text-align:center;font-size:11px;color:#ffb3c7}"
+  + "#deed-duel .kit button.buy{border-style:dashed;background:rgba(255,211,110,.12)}#deed-duel .kit button.free{border-color:#4fe08a;background:rgba(79,224,138,.15)}"
+  + "#deed-duel .shop{display:block;margin:8px auto 0;padding:3px 10px;border-radius:6px;border:1px solid #c45ad6;background:none;color:#e6b3ef;cursor:pointer;font:600 11px sans-serif}"
+  + "#deed-duel .mode{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;font-weight:700;letter-spacing:.06em}#deed-duel .mode.hard{background:#ff3d7f;color:#fff}#deed-duel .mode.free{background:#4fe08a;color:#0c2a16}"
   + "#deed-duel .go{margin-top:8px;width:100%;padding:7px;border-radius:8px;border:0;cursor:pointer;font:700 14px sans-serif;color:#2a0a33;background:linear-gradient(90deg,#ffd36e,#ff7ad9);box-shadow:0 0 12px rgba(255,122,217,.7)}"
   + "@keyframes deedDuelSpin{0%{transform:rotate(-8deg) scale(.96)}50%{transform:rotate(8deg) scale(1.04)}100%{transform:rotate(-8deg) scale(.96)}}"
   + "@keyframes deedDuelLand{0%{transform:scale(1.5)}70%{transform:scale(.92)}100%{transform:scale(1)}}"
@@ -79,7 +87,7 @@ export function duelHide(g?: string): void {
   if (spin) { clearInterval(spin); spin = null; }
   if (fade) { clearTimeout(fade); fade = null; }
   if (el) { try { el.remove(); } catch (e) { /* fine */ } }
-  el = null; cur = null;
+  el = null; cur = null; actEl = null;
 }
 export const duelNow = (): DuelEv | null => cur;
 // close it (this game stays closed till the Dice page opens it again)
@@ -99,6 +107,7 @@ export function duelShow(ev: DuelEv, mine: boolean): void {
   el.textContent = "";
   const over = ev.kind === "over", top = h("div", "top"), x = h("button", "x", "\u2715") as HTMLButtonElement;
   const rd = h("div", "rd", "\u{1F3B2} Super dice \u00b7 " + (over ? "match over" : "round " + Math.min(ev.r, ev.rounds) + " of " + ev.rounds));
+  if (ev.mode) rd.appendChild(h("span", "mode " + ev.mode, ev.mode === "free" ? "free play" : "hard mode"));
   x.title = "Close"; x.onclick = () => duelClose(ev.g);
   top.appendChild(rd); top.appendChild(x); el.appendChild(top);
   const ring = h("div", "ring"), fell = ev.kind === "down" ? ev.by : 0;
@@ -111,23 +120,7 @@ export function duelShow(ev: DuelEv, mine: boolean): void {
   mid.appendChild(dieBox); el.appendChild(mid);
   const ban = h("div", "ban", ev.banner), sub = h("div", "sub", ev.sub);
   el.appendChild(ban); el.appendChild(sub);
-  if (mine && ev.next === me() && !over && rollCb) {
-    const t = toolsCb ? toolsCb(ev.g) : { busy: false, list: [] as DuelTool[] };
-    if (t.list.length) {
-      const row = h("div", "kit"), why = h("div", "why");
-      for (const x of t.list) {
-        const kb = h("button", "", x.label + " \u00d7" + x.n) as HTMLButtonElement;
-        kb.title = x.title; kb.disabled = t.busy || x.n <= 0;
-        kb.onclick = () => { const w = toolCb ? toolCb(ev.g, x.k) : ""; if (w) why.textContent = w; else row.querySelectorAll("button").forEach((y) => { (y as HTMLButtonElement).disabled = true; }); };
-        row.appendChild(kb);
-      }
-      row.appendChild(why); el.appendChild(row);
-    }
-    const b = h("button", "go", t.busy ? "\u23f3 Waitin' on the farm..." : "\u{1F3B2} Roll 1d" + ev.nextSides) as HTMLButtonElement;
-    b.disabled = t.busy;
-    b.onclick = () => { b.disabled = true; if (rollCb) rollCb(ev.g); };
-    el.appendChild(b);
-  }
+  curMine = mine; actEl = h("div", "act"); el.appendChild(actEl); fillAct(actEl, ev, mine, "");
   // the die: it tumbles, then lands (a 1 lands hot)
   if (spin) { clearInterval(spin); spin = null; }
   if (ev.by && ev.n) {
@@ -141,6 +134,53 @@ export function duelShow(ev: DuelEv, mine: boolean): void {
     }, 60);
   } else ban.classList.add("pop");
   if (over) fade = setTimeout(() => duelHide(ev.g), 30000);
+}
+// the kit and the Roll button: on your turn, a button for each piece (held: used; else bought and used); off your turn,
+// a shop to stock up (not in free play, where it's all free anyway)
+function fillAct(box: HTMLElement, ev: DuelEv, mine: boolean, said: string): void {
+  box.textContent = "";
+  if (!mine || ev.kind === "over" || !rollCb || ev.next === -1) return;
+  const t = toolsCb ? toolsCb(ev.g) : { busy: false, list: [] as DuelTool[] }, turn = ev.next === me();
+  const why = h("div", "why", said);
+  const tap = (x: DuelTool, mode: "use" | "buy"): void => {
+    const w = toolCb ? toolCb(ev.g, x.k, mode) : "";
+    if (actEl === box && cur) fillAct(box, cur, curMine, w);
+  };
+  if (turn && t.list.length) {
+    const row = h("div", "kit");
+    for (const x of t.list) {
+      const use = t.free || x.n > 0, kb = h("button", t.free ? "free" : use ? "" : "buy", x.label + (t.free ? " \u00b7 free" : use ? " \u00d7" + x.n : " \u00b7 " + (x.price || ""))) as HTMLButtonElement;
+      kb.title = x.title + (t.free ? " Free play: it costs nothin'." : use ? "" : " You hold none: this buys one (" + (x.price || "") + ") and uses it.");
+      kb.disabled = t.busy || (!use && !x.canBuy);
+      kb.onclick = () => tap(x, "use");
+      row.appendChild(kb);
+    }
+    row.appendChild(why); box.appendChild(row);
+  } else if (!turn && t.list.length && !t.free) {
+    const sb = h("button", "shop", shopOpen ? "\u{1F6D2} Close the shop" : "\u{1F6D2} Stock up for your turn") as HTMLButtonElement;
+    sb.onclick = () => { shopOpen = !shopOpen; fillAct(box, ev, mine, ""); };
+    box.appendChild(sb);
+    if (shopOpen) {
+      const row = h("div", "kit");
+      for (const x of t.list) {
+        const kb = h("button", "buy", "Buy " + x.label + " \u00b7 " + (x.price || "") + (x.n ? " (" + x.n + ")" : "")) as HTMLButtonElement;
+        kb.title = x.title; kb.disabled = t.busy || !x.canBuy;
+        kb.onclick = () => tap(x, "buy");
+        row.appendChild(kb);
+      }
+      row.appendChild(why); box.appendChild(row);
+    } else if (said) box.appendChild(why);
+  } else if (said) box.appendChild(why);
+  if (turn) {
+    const b = h("button", "go", t.busy ? "\u23f3 Waitin' on the farm..." : "\u{1F3B2} Roll 1d" + ev.nextSides) as HTMLButtonElement;
+    b.disabled = t.busy;
+    b.onclick = () => { b.disabled = true; if (rollCb) rollCb(ev.g); };
+    box.appendChild(b);
+  }
+}
+// what you hold or can buy changed (a buy, the farm's answer): the kit and the Roll button drawn again, nothin' else
+export function duelRefresh(said = ""): void {
+  if (el && cur && actEl) fillAct(actEl, cur, curMine, said);
 }
 // (the room screen left, or the game's over and gone: tidy)
 export function duelTick(): void {

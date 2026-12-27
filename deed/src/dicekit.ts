@@ -12,6 +12,9 @@
    ON THE FARM (the farm girl in the room): bought with ribbons and kept in the farm's books. Usin' one asks the farm,
    which takes it off you and tells both Deeds at once (bot: 10l5-dice-kit.js), so neither side can make one up.
    ANYWHERE ELSE: bought with the game's own money and kept in your Deed; usin' one tells the other Deed straight.
+   (Dec 26, Laynie: "add buttons to buy the items on the duel screen? in free-play, the items wouldn't cost. but in
+   normal modes, it would.") The duel has buy buttons too (dice.ts kitTap): bought from the right purse for the game
+   (a farm game, ribbons; any other, money), and on your turn used straight away. In free play nothin' costs.
 */
 import { W, here } from "./game";
 import { BOT } from "./config";
@@ -85,10 +88,12 @@ export function moneyMove(n: number): boolean {
   return true;
 }
 
-// buy one: on the farm with ribbons (the farm girl answers), anywhere else with money
-export function buyKit(k: KitK): string {
+// buy one: on the farm with ribbons (the farm girl answers), anywhere else with money (farmBuy: which purse; a duel
+// says, by where its game is played)
+export function buyKit(k: KitK, farmBuy = onFarm()): string {
   if (!isKit(k)) return "No such thing.";
-  if (onFarm()) {
+  if (farmBuy) {
+    if (!onFarm()) return "The farm girl's not here to sell you one.";
     if (farm && !farm.books) return "The farm store's for folks on the farm's books.";
     if (farm && farm.ribbons < farm.prices[k]) return "That's " + farm.prices[k] + " ribbons, and you've " + farm.ribbons + ".";
     return sendTo(BOT, "deedDiceBuy", { k }) ? "" : "It didn't send.";

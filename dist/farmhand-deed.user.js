@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.30.0
+// @version      0.31.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.30.0" : "0.0.0";
+  var VERSION = true ? "0.31.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -4840,6 +4840,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var D3 = () => W.document;
   var el = null;
   var cur = null;
+  var curMine = false;
+  var actEl = null;
+  var shopOpen = false;
   var mineG = "";
   var spin = null;
   var fade = null;
@@ -4854,7 +4857,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     toolsCb = tools || null;
     toolCb = onTool || null;
   }
-  var CSS2 = "#deed-duel{position:fixed;z-index:62;font:13px/1.3 sans-serif;color:#f6e9ff;background:linear-gradient(160deg,rgba(40,10,48,.94),rgba(12,4,22,.94));border:2px solid #c45ad6;border-radius:12px;box-shadow:0 0 24px rgba(196,90,214,.55);padding:10px 12px 12px;user-select:none}#deed-duel .top{display:flex;align-items:center;gap:8px}#deed-duel .rd{flex:1;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#e6b3ef}#deed-duel .x{background:none;border:0;color:#e6b3ef;cursor:pointer;font-size:15px}#deed-duel .ring{display:flex;align-items:stretch;gap:8px;margin-top:6px}#deed-duel .vs{align-self:center;font:italic 900 22px sans-serif;color:#ff7ad9;text-shadow:0 0 8px #ff2fb4}#deed-duel .pl{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(230,179,239,.35);border-radius:8px;padding:6px 8px;transition:box-shadow .3s}#deed-duel .pl.turn{box-shadow:0 0 0 2px #ffd36e,0 0 12px #ffd36e}#deed-duel .pl.down{animation:deedDuelShake .5s;background:rgba(255,40,90,.25)}#deed-duel .pl.champ{box-shadow:0 0 0 2px #ffd36e,0 0 18px #ffb43c;background:rgba(255,200,80,.16)}#deed-duel .pl.beat{opacity:.55;filter:saturate(.5)}#deed-duel .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#deed-duel .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.5);margin:5px 0 3px;overflow:hidden}#deed-duel .bar i{display:block;height:100%;border-radius:4px;transition:width .6s ease;background:linear-gradient(90deg,#ff3d7f,#ffb347)}#deed-duel .bar i.hi{background:linear-gradient(90deg,#4fe08a,#b6f36a)}#deed-duel .bar i.mid{background:linear-gradient(90deg,#ffd36e,#ffb347)}#deed-duel .ner{font-size:11px;color:#e6b3ef}#deed-duel .pips{font-size:12px;letter-spacing:2px;color:#ff7ad9}#deed-duel .mid{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}#deed-duel .die{min-width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:900 30px sans-serif;color:#2a0a33;background:#fff4fb;box-shadow:inset 0 -4px 0 #e2b6ea,0 0 14px rgba(255,122,217,.6)}#deed-duel .die.spin{animation:deedDuelSpin .18s linear infinite}#deed-duel .die.land{animation:deedDuelLand .35s ease-out}#deed-duel .die.one{background:#ff3d7f;color:#fff;box-shadow:0 0 24px #ff2fb4}#deed-duel .dn{font-size:11px;color:#e6b3ef;text-align:center}#deed-duel .ban{margin-top:8px;text-align:center;font:900 17px sans-serif;letter-spacing:.04em;color:#ffd36e;text-shadow:0 0 8px rgba(255,180,60,.7)}#deed-duel .ban.pop{animation:deedDuelPop .45s ease-out}#deed-duel .sub{text-align:center;font-size:12px;color:#f6e9ff;margin-top:2px;min-height:15px}#deed-duel .kit{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}#deed-duel .kit button{padding:3px 7px;border-radius:6px;border:1px solid #c45ad6;background:rgba(196,90,214,.18);color:#f6e9ff;cursor:pointer;font:600 11px sans-serif}#deed-duel .kit button:disabled{opacity:.45;cursor:default}#deed-duel .kit .why{flex-basis:100%;text-align:center;font-size:11px;color:#ffb3c7}#deed-duel .go{margin-top:8px;width:100%;padding:7px;border-radius:8px;border:0;cursor:pointer;font:700 14px sans-serif;color:#2a0a33;background:linear-gradient(90deg,#ffd36e,#ff7ad9);box-shadow:0 0 12px rgba(255,122,217,.7)}@keyframes deedDuelSpin{0%{transform:rotate(-8deg) scale(.96)}50%{transform:rotate(8deg) scale(1.04)}100%{transform:rotate(-8deg) scale(.96)}}@keyframes deedDuelLand{0%{transform:scale(1.5)}70%{transform:scale(.92)}100%{transform:scale(1)}}@keyframes deedDuelPop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}@keyframes deedDuelShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}";
+  var CSS2 = "#deed-duel{position:fixed;z-index:62;font:13px/1.3 sans-serif;color:#f6e9ff;background:linear-gradient(160deg,rgba(40,10,48,.94),rgba(12,4,22,.94));border:2px solid #c45ad6;border-radius:12px;box-shadow:0 0 24px rgba(196,90,214,.55);padding:10px 12px 12px;user-select:none}#deed-duel .top{display:flex;align-items:center;gap:8px}#deed-duel .rd{flex:1;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#e6b3ef}#deed-duel .x{background:none;border:0;color:#e6b3ef;cursor:pointer;font-size:15px}#deed-duel .ring{display:flex;align-items:stretch;gap:8px;margin-top:6px}#deed-duel .vs{align-self:center;font:italic 900 22px sans-serif;color:#ff7ad9;text-shadow:0 0 8px #ff2fb4}#deed-duel .pl{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(230,179,239,.35);border-radius:8px;padding:6px 8px;transition:box-shadow .3s}#deed-duel .pl.turn{box-shadow:0 0 0 2px #ffd36e,0 0 12px #ffd36e}#deed-duel .pl.down{animation:deedDuelShake .5s;background:rgba(255,40,90,.25)}#deed-duel .pl.champ{box-shadow:0 0 0 2px #ffd36e,0 0 18px #ffb43c;background:rgba(255,200,80,.16)}#deed-duel .pl.beat{opacity:.55;filter:saturate(.5)}#deed-duel .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#deed-duel .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.5);margin:5px 0 3px;overflow:hidden}#deed-duel .bar i{display:block;height:100%;border-radius:4px;transition:width .6s ease;background:linear-gradient(90deg,#ff3d7f,#ffb347)}#deed-duel .bar i.hi{background:linear-gradient(90deg,#4fe08a,#b6f36a)}#deed-duel .bar i.mid{background:linear-gradient(90deg,#ffd36e,#ffb347)}#deed-duel .ner{font-size:11px;color:#e6b3ef}#deed-duel .pips{font-size:12px;letter-spacing:2px;color:#ff7ad9}#deed-duel .mid{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}#deed-duel .die{min-width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:900 30px sans-serif;color:#2a0a33;background:#fff4fb;box-shadow:inset 0 -4px 0 #e2b6ea,0 0 14px rgba(255,122,217,.6)}#deed-duel .die.spin{animation:deedDuelSpin .18s linear infinite}#deed-duel .die.land{animation:deedDuelLand .35s ease-out}#deed-duel .die.one{background:#ff3d7f;color:#fff;box-shadow:0 0 24px #ff2fb4}#deed-duel .dn{font-size:11px;color:#e6b3ef;text-align:center}#deed-duel .ban{margin-top:8px;text-align:center;font:900 17px sans-serif;letter-spacing:.04em;color:#ffd36e;text-shadow:0 0 8px rgba(255,180,60,.7)}#deed-duel .ban.pop{animation:deedDuelPop .45s ease-out}#deed-duel .sub{text-align:center;font-size:12px;color:#f6e9ff;margin-top:2px;min-height:15px}#deed-duel .kit{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}#deed-duel .kit button{padding:3px 7px;border-radius:6px;border:1px solid #c45ad6;background:rgba(196,90,214,.18);color:#f6e9ff;cursor:pointer;font:600 11px sans-serif}#deed-duel .kit button:disabled{opacity:.45;cursor:default}#deed-duel .kit .why{flex-basis:100%;text-align:center;font-size:11px;color:#ffb3c7}#deed-duel .kit button.buy{border-style:dashed;background:rgba(255,211,110,.12)}#deed-duel .kit button.free{border-color:#4fe08a;background:rgba(79,224,138,.15)}#deed-duel .shop{display:block;margin:8px auto 0;padding:3px 10px;border-radius:6px;border:1px solid #c45ad6;background:none;color:#e6b3ef;cursor:pointer;font:600 11px sans-serif}#deed-duel .mode{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;font-weight:700;letter-spacing:.06em}#deed-duel .mode.hard{background:#ff3d7f;color:#fff}#deed-duel .mode.free{background:#4fe08a;color:#0c2a16}#deed-duel .go{margin-top:8px;width:100%;padding:7px;border-radius:8px;border:0;cursor:pointer;font:700 14px sans-serif;color:#2a0a33;background:linear-gradient(90deg,#ffd36e,#ff7ad9);box-shadow:0 0 12px rgba(255,122,217,.7)}@keyframes deedDuelSpin{0%{transform:rotate(-8deg) scale(.96)}50%{transform:rotate(8deg) scale(1.04)}100%{transform:rotate(-8deg) scale(.96)}}@keyframes deedDuelLand{0%{transform:scale(1.5)}70%{transform:scale(.92)}100%{transform:scale(1)}}@keyframes deedDuelPop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}@keyframes deedDuelShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}";
   var h3 = (tag, cls, text) => {
     const e3 = D3().createElement(tag);
     if (cls) e3.className = cls;
@@ -4906,6 +4909,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     el = null;
     cur = null;
+    actEl = null;
   }
   var duelNow = () => cur;
   function duelClose(g2) {
@@ -4935,6 +4939,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     el.textContent = "";
     const over = ev.kind === "over", top = h3("div", "top"), x2 = h3("button", "x", "\u2715");
     const rd = h3("div", "rd", "\u{1F3B2} Super dice \xB7 " + (over ? "match over" : "round " + Math.min(ev.r, ev.rounds) + " of " + ev.rounds));
+    if (ev.mode) rd.appendChild(h3("span", "mode " + ev.mode, ev.mode === "free" ? "free play" : "hard mode"));
     x2.title = "Close";
     x2.onclick = () => duelClose(ev.g);
     top.appendChild(rd);
@@ -4954,34 +4959,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const ban = h3("div", "ban", ev.banner), sub = h3("div", "sub", ev.sub);
     el.appendChild(ban);
     el.appendChild(sub);
-    if (mine3 && ev.next === me() && !over && rollCb) {
-      const t3 = toolsCb ? toolsCb(ev.g) : { busy: false, list: [] };
-      if (t3.list.length) {
-        const row = h3("div", "kit"), why = h3("div", "why");
-        for (const x3 of t3.list) {
-          const kb = h3("button", "", x3.label + " \xD7" + x3.n);
-          kb.title = x3.title;
-          kb.disabled = t3.busy || x3.n <= 0;
-          kb.onclick = () => {
-            const w3 = toolCb ? toolCb(ev.g, x3.k) : "";
-            if (w3) why.textContent = w3;
-            else row.querySelectorAll("button").forEach((y3) => {
-              y3.disabled = true;
-            });
-          };
-          row.appendChild(kb);
-        }
-        row.appendChild(why);
-        el.appendChild(row);
-      }
-      const b2 = h3("button", "go", t3.busy ? "\u23F3 Waitin' on the farm..." : "\u{1F3B2} Roll 1d" + ev.nextSides);
-      b2.disabled = t3.busy;
-      b2.onclick = () => {
-        b2.disabled = true;
-        if (rollCb) rollCb(ev.g);
-      };
-      el.appendChild(b2);
-    }
+    curMine = mine3;
+    actEl = h3("div", "act");
+    el.appendChild(actEl);
+    fillAct(actEl, ev, mine3, "");
     if (spin) {
       clearInterval(spin);
       spin = null;
@@ -5008,6 +4989,59 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }, 60);
     } else ban.classList.add("pop");
     if (over) fade = setTimeout(() => duelHide(ev.g), 3e4);
+  }
+  function fillAct(box, ev, mine3, said3) {
+    box.textContent = "";
+    if (!mine3 || ev.kind === "over" || !rollCb || ev.next === -1) return;
+    const t3 = toolsCb ? toolsCb(ev.g) : { busy: false, list: [] }, turn = ev.next === me();
+    const why = h3("div", "why", said3);
+    const tap = (x2, mode) => {
+      const w3 = toolCb ? toolCb(ev.g, x2.k, mode) : "";
+      if (actEl === box && cur) fillAct(box, cur, curMine, w3);
+    };
+    if (turn && t3.list.length) {
+      const row = h3("div", "kit");
+      for (const x2 of t3.list) {
+        const use = t3.free || x2.n > 0, kb = h3("button", t3.free ? "free" : use ? "" : "buy", x2.label + (t3.free ? " \xB7 free" : use ? " \xD7" + x2.n : " \xB7 " + (x2.price || "")));
+        kb.title = x2.title + (t3.free ? " Free play: it costs nothin'." : use ? "" : " You hold none: this buys one (" + (x2.price || "") + ") and uses it.");
+        kb.disabled = t3.busy || !use && !x2.canBuy;
+        kb.onclick = () => tap(x2, "use");
+        row.appendChild(kb);
+      }
+      row.appendChild(why);
+      box.appendChild(row);
+    } else if (!turn && t3.list.length && !t3.free) {
+      const sb = h3("button", "shop", shopOpen ? "\u{1F6D2} Close the shop" : "\u{1F6D2} Stock up for your turn");
+      sb.onclick = () => {
+        shopOpen = !shopOpen;
+        fillAct(box, ev, mine3, "");
+      };
+      box.appendChild(sb);
+      if (shopOpen) {
+        const row = h3("div", "kit");
+        for (const x2 of t3.list) {
+          const kb = h3("button", "buy", "Buy " + x2.label + " \xB7 " + (x2.price || "") + (x2.n ? " (" + x2.n + ")" : ""));
+          kb.title = x2.title;
+          kb.disabled = t3.busy || !x2.canBuy;
+          kb.onclick = () => tap(x2, "buy");
+          row.appendChild(kb);
+        }
+        row.appendChild(why);
+        box.appendChild(row);
+      } else if (said3) box.appendChild(why);
+    } else if (said3) box.appendChild(why);
+    if (turn) {
+      const b2 = h3("button", "go", t3.busy ? "\u23F3 Waitin' on the farm..." : "\u{1F3B2} Roll 1d" + ev.nextSides);
+      b2.disabled = t3.busy;
+      b2.onclick = () => {
+        b2.disabled = true;
+        if (rollCb) rollCb(ev.g);
+      };
+      box.appendChild(b2);
+    }
+  }
+  function duelRefresh(said3 = "") {
+    if (el && cur && actEl) fillAct(actEl, cur, curMine, said3);
   }
   function duelTick() {
     if (el && W.CurrentScreen !== "ChatRoom") duelHide();
@@ -5885,9 +5919,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     return true;
   }
-  function buyKit(k3) {
+  function buyKit(k3, farmBuy = onFarm2()) {
     if (!isKit(k3)) return "No such thing.";
-    if (onFarm2()) {
+    if (farmBuy) {
+      if (!onFarm2()) return "The farm girl's not here to sell you one.";
       if (farm && !farm.books) return "The farm store's for folks on the farm's books.";
       if (farm && farm.ribbons < farm.prices[k3]) return "That's " + farm.prices[k3] + " ribbons, and you've " + farm.ribbons + ".";
       return sendTo(BOT, "deedDiceBuy", { k: k3 }) ? "" : "It didn't send.";
@@ -6190,6 +6225,19 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     "\u{1F3C6} It's over: {w} wins, {x} rounds to {y}. {l}'s got some payin' to do."
   ];
   var DRAW = ["\u{1F3B2} A draw, {x} all. Everybody pays somethin'."];
+  var FREE_WIN = ["\u{1F3C6} Match! {w} beats {l}, {x} to {y}. Free play: braggin' rights, and nothin' else.", "\u{1F3C6} {w} takes the match, {x} to {y}, just for the fun of it. {l} owes nothin' but a rematch."];
+  var FREE_DRAW = ["\u{1F3B2} A draw, {x} all, and nothin' on it. Again?"];
+  var HARD_WIN = ["\u{1F3C6} HARD MODE! {w} beats {l}, {x} to {y}, and {l} pays every round's forfeit, the ones they won too.", "\u{1F3C6} It's over, and it's hard mode: {w} wins {x} to {y}. {l} pays for every round, all of it."];
+  var PRIDE = "nothin' but their pride";
+  var MODES_FROM = "0.31.0";
+  function verAtLeast(v3, want) {
+    const a3 = String(v3 || "").split(".").map((x2) => parseInt(x2, 10) || 0), b2 = want.split(".").map((x2) => parseInt(x2, 10) || 0);
+    for (let i4 = 0; i4 < 3; i4++) {
+      if ((a3[i4] || 0) !== (b2[i4] || 0)) return (a3[i4] || 0) > (b2[i4] || 0);
+    }
+    return true;
+  }
+  var modeOf = (g2) => g2.free ? "free" : g2.hard ? "hard" : void 0;
   var LATE = "\u23F3 {n} took their sweet time, so the dice rolled themselves. ";
   var START_SUB = ["Dice in hand. Nobody wants to be the one on their knees.", "Whoever rolls a 1 pays.", "Stakes are set. Ready those knees.", "One die, two nerves, and somebody's payin'."];
   var HOUSE_OPEN = [
@@ -6244,12 +6292,17 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function _autoAfter(ms) {
     AUTO_AFTER = ms;
   }
-  function challenge(mn, rounds, take, climb, auto = autoDefault(), rib = false) {
+  function challenge(mn, rounds, take, climb, auto = autoDefault(), rib = false, free = false, hard = false) {
     if (!isMember(mn) || mn === me()) return "Somebody else.";
     if (!here(mn) || !runsDeed(mn)) return "They need to be here, with the Deed.";
     if (rankOf(mn) === "blocked") return "Not somebody on your blacklist.";
     if (gameWith(mn)) return "You've a game with them already.";
-    const n3 = clamp(rounds, 1, MAX_ROUNDS, 1), sec = secret(), stakes = ladder(n3, take, climb);
+    if ((free || hard) && !verAtLeast(deedVer(mn), MODES_FROM)) return "Their Deed's too old for " + (free ? "free play" : "hard mode") + ": they need " + MODES_FROM + " or newer.";
+    if (free) {
+      rib = false;
+      hard = false;
+    }
+    const n3 = clamp(rounds, 1, MAX_ROUNDS, 1), sec = secret(), stakes = free ? [] : ladder(n3, take, climb);
     if (JSON.stringify(stakes).length > MAKE_MAX) return "That's too much to send: fewer outfit codes in the stakes.";
     const g2 = {
       g: newG(),
@@ -6274,9 +6327,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       why: "",
       wait: 0,
       auto: !!auto,
-      ...kitFresh(onFarm2(), !!rib)
+      ...kitFresh(onFarm2(), !!rib),
+      free: !!free,
+      hard: !!hard
     };
-    if (!sendTo(mn, "deedDiceAsk", { g: g2.g, rounds: n3, stakes: g2.take, com: g2.com, kit: 1, farm: g2.farm, rib: g2.rib })) return "It didn't send.";
+    if (!sendTo(mn, "deedDiceAsk", { g: g2.g, rounds: n3, stakes: g2.take, com: g2.com, kit: 1, farm: g2.farm, rib: g2.rib, modes: 1, free: g2.free ? 1 : 0, hard: g2.hard ? 1 : 0 })) return "It didn't send.";
     games[g2.g] = g2;
     remember("dice.auto", !!auto);
     changed();
@@ -6285,7 +6340,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function accept(id, take, climb, auto = autoDefault()) {
     const g2 = games[id];
     if (!g2 || g2.side !== "b" || g2.st !== "offered") return "There's no such game waitin'.";
-    const stakes = ladder(g2.rounds, take, climb);
+    const stakes = g2.free ? [] : ladder(g2.rounds, take, climb);
     if (JSON.stringify(stakes).length > MAKE_MAX) return "That's too much to send: fewer outfit codes in the stakes.";
     g2.take = stakes;
     g2.sec = secret();
@@ -6294,7 +6349,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     g2.at = now();
     g2.wait = Date.now();
     g2.auto = !!auto;
-    sendTo(g2.them, "deedDiceYes", { g: g2.g, stakes: g2.take, com: g2.com, kit: g2.kitOk ? 1 : 0, farm: g2.farm });
+    sendTo(g2.them, "deedDiceYes", { g: g2.g, stakes: g2.take, com: g2.com, kit: g2.kitOk ? 1 : 0, farm: g2.farm, modes: 1, free: g2.free ? 1 : 0, hard: g2.hard ? 1 : 0 });
     remember("dice.auto", !!auto);
     changed();
     return "";
@@ -6305,7 +6360,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     g2.st = "go";
     g2.wait = Date.now();
     sendTo(g2.them, "deedDiceGo", { g: g2.g, sec: g2.sec });
-    add(g2.them, "dice", "cast the dice with " + nameOf(g2.them) + ": " + g2.rounds + " round" + (g2.rounds === 1 ? "" : "s") + " of super dice", true);
+    add(g2.them, "dice", "cast the dice with " + nameOf(g2.them) + ": " + g2.rounds + " round" + (g2.rounds === 1 ? "" : "s") + " of super dice" + (g2.free ? ", free play" : g2.hard ? ", hard mode" : ""), true);
     changed();
     return "";
   }
@@ -6359,6 +6414,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       by,
       sides,
       n: n3,
+      mode: modeOf(g2),
       next: nx !== void 0 ? nx : g2.st === "playing" ? turnOf(g2) === g2.side ? me() : g2.them : 0,
       nextSides: nxs !== void 0 ? nxs : g2.sides,
       banner: oneLine(banner, 120),
@@ -6384,9 +6440,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     g2.i = 0;
     g2.sides = START;
     g2.wait = Date.now();
+    g2.downs = [];
     const first = starter(1) === g2.side ? myName() : nameOf(g2.them), a3 = g2.side === "a" ? myName() : nameOf(g2.them), b2 = g2.side === "a" ? nameOf(g2.them) : myName();
-    if (g2.side === "a") room(fill(pick(OPEN), { a: a3, b: b2, rounds: roundsWord(g2.rounds), f: first }));
-    emit(g2, "start", 0, 0, 0, "ROUND 1", pick(START_SUB) + " " + first + " rolls first.", g2.side === "a");
+    const modeLine = g2.free ? " Free play: nothin' on it but pride, and the dice kit's on the house." : g2.hard ? " HARD MODE: whoever loses the match pays for every round." : "";
+    if (g2.side === "a") room(fill(pick(OPEN), { a: a3, b: b2, rounds: roundsWord(g2.rounds), f: first }) + modeLine);
+    emit(g2, "start", 0, 0, 0, "ROUND 1", (g2.free ? "Free play. " : g2.hard ? "Hard mode. " : "") + pick(START_SUB) + " " + first + " rolls first.", g2.side === "a");
     next(g2);
   }
   var timers = {};
@@ -6449,6 +6507,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (!isCut(k3) && mineP.some((m3) => !isCut(m3.k))) return "One dice-up or max roll a roll.";
     if (isCut(k3) && theirP.some((m3) => isCut(m3.k) && m3.by === meS)) return "One sabotage on their next roll's plenty.";
     const farm2 = g2 ? g2.farm : onFarm2(), u4 = secret().slice(0, 8);
+    if (g2 && g2.free) {
+      sendTo(g2.them, "deedDiceUsed", { g: id, mn: me(), them: g2.them, k: k3, u: u4 });
+      used(g2, g2.side, k3, u4);
+      return "";
+    }
     if (farm2) {
       if (!onFarm2()) return "The farm girl's not here to take your ribbons.";
       if (kitCount(k3, true) <= 0) return "You've none of those in your farm dice kit.";
@@ -6505,11 +6568,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const r3 = g2.r, stake = (mine3 ? g2.pay[r3 - 1] : g2.take[r3 - 1]) || DEFAULT, more = r3 < g2.rounds;
     if (mine3) g2.lost++;
     else g2.won++;
+    (g2.downs = g2.downs || [])[r3 - 1] = by;
     const f22 = more ? starter(r3 + 1) === g2.side ? myName() : nameOf(g2.them) : "", f2mn = more ? starter(r3 + 1) === g2.side ? me() : g2.them : 0;
-    if (mine3) room((late ? fill(LATE, { n: rn }) : "") + (extra ? extra + ". " : "") + fill(pick(DOWN), { n: rn, w: on2, s: sides, r: r3, f: stakeWords(stake) }) + (more ? " Round " + (r3 + 1) + ": " + f22 + " rolls first." : ""));
-    emit(g2, "down", rmn, sides, 1, "\u{1F4A5} " + rn + " goes down!", "Forfeit: " + stakeWords(stake) + (more ? " \xB7 round " + (r3 + 1) + ", " + f22 + " rolls first" : ""), mine3, f2mn, more ? START : 0);
-    if (mine3) pay(g2, r3);
-    else collect(g2, r3);
+    const fw = g2.free ? PRIDE : g2.hard ? stakeWords(stake) + ", if they lose the match" : stakeWords(stake);
+    if (mine3) room((late ? fill(LATE, { n: rn }) : "") + (extra ? extra + ". " : "") + fill(pick(DOWN), { n: rn, w: on2, s: sides, r: r3, f: fw }) + (more ? " Round " + (r3 + 1) + ": " + f22 + " rolls first." : ""));
+    emit(g2, "down", rmn, sides, 1, "\u{1F4A5} " + rn + " goes down!", (g2.free ? "Free play: nothin' owed" : g2.hard ? "Hard mode: every forfeit waits for the match's loser" : "Forfeit: " + stakeWords(stake)) + (more ? " \xB7 round " + (r3 + 1) + ", " + f22 + " rolls first" : ""), mine3, f2mn, more ? START : 0);
+    if (!g2.free && !g2.hard) {
+      if (mine3) pay(g2, r3);
+      else collect(g2, r3);
+    }
     if (!more) {
       finish2(g2);
       return;
@@ -6525,10 +6592,17 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     g2.at = now();
     clearTimeout(timers[g2.g]);
     const iWon = g2.won > g2.lost, draw3 = g2.won === g2.lost, w3 = iWon ? myName() : nameOf(g2.them), l3 = iWon ? nameOf(g2.them) : myName(), x2 = Math.max(g2.won, g2.lost), y3 = Math.min(g2.won, g2.lost);
-    add(g2.them, "dice", "super dice with " + nameOf(g2.them) + ": you won " + g2.won + ", lost " + g2.lost, true);
-    note("\u{1F3B2} Super dice over: you won " + g2.won + " round" + (g2.won === 1 ? "" : "s") + " and lost " + g2.lost + ".");
-    if (g2.side === "a") room(fill(pick(draw3 ? DRAW : WIN), { w: w3, l: l3, x: x2, y: y3 }));
-    if (g2.rib && !draw3) {
+    add(g2.them, "dice", "super dice with " + nameOf(g2.them) + (g2.free ? ", free play" : g2.hard ? ", hard mode" : "") + ": you won " + g2.won + ", lost " + g2.lost, true);
+    note("\u{1F3B2} Super dice over: you won " + g2.won + " round" + (g2.won === 1 ? "" : "s") + " and lost " + g2.lost + "." + (g2.free ? " Free play: nothin' owed." : ""));
+    if (g2.side === "a") room(fill(pick(g2.free ? draw3 ? FREE_DRAW : FREE_WIN : draw3 ? DRAW : g2.hard ? HARD_WIN : WIN), { w: w3, l: l3, x: x2, y: y3 }));
+    if (g2.hard && !g2.free) {
+      for (let r3 = 1; r3 <= g2.rounds; r3++) {
+        const iPay = draw3 ? (g2.downs || [])[r3 - 1] === g2.side : !iWon, theyPay = draw3 ? (g2.downs || [])[r3 - 1] === other(g2.side) : iWon;
+        if (iPay) pay(g2, r3, true);
+        else if (theyPay) collect(g2, r3, true);
+      }
+    }
+    if (g2.rib && !g2.free && !draw3) {
       const a3 = g2.side === "a" ? me() : g2.them, b2 = g2.side === "a" ? g2.them : me();
       if (g2.farm) sendTo(BOT, "deedDiceResult", { g: g2.g, a: a3, b: b2, w: iWon ? me() : g2.them });
       else if (!iWon) {
@@ -6543,18 +6617,18 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         }
       }
     }
-    setTimeout(() => emit(g2, "over", 0, 0, 0, draw3 ? "A DRAW!" : "\u{1F3C6} " + w3 + " WINS!", x2 + " rounds to " + y3 + (draw3 ? "" : ": " + l3 + " pays up"), g2.side === "a", 0, 0), 3500);
+    setTimeout(() => emit(g2, "over", 0, 0, 0, draw3 ? "A DRAW!" : "\u{1F3C6} " + w3 + " WINS!", x2 + " rounds to " + y3 + (g2.free ? ", free play" : draw3 ? "" : g2.hard ? ": " + l3 + " pays for every round" : ": " + l3 + " pays up"), g2.side === "a", 0, 0), 3500);
     changed();
   }
-  function pay(g2, r3) {
-    const s3 = g2.pay[r3 - 1] || DEFAULT, by = g2.them, why = "lost round " + r3 + " of super dice to " + nameOf(by);
+  function pay(g2, r3, hard = false) {
+    const s3 = g2.pay[r3 - 1] || DEFAULT, by = g2.them, why = hard ? "lost a hard-mode match of super dice to " + nameOf(by) + ", round " + r3 + "'s forfeit" : "lost round " + r3 + " of super dice to " + nameOf(by);
     const got = applyStake(s3, by, why);
-    note("\u{1F3B2} You lost round " + r3 + ": " + (got || "you pay " + stakeWords(s3)) + ".");
-    add(by, "dice", "lost round " + r3 + " of super dice to " + nameOf(by) + ": " + stakeWords(s3), true);
+    note("\u{1F3B2} " + (hard ? "Hard mode, round " + r3 + "'s forfeit" : "You lost round " + r3) + ": " + (got || "you pay " + stakeWords(s3)) + ".");
+    add(by, "dice", why + ": " + stakeWords(s3), true);
   }
-  function collect(g2, r3) {
+  function collect(g2, r3, hard = false) {
     const s3 = g2.take[r3 - 1];
-    note("\u{1F3B2} You won round " + r3 + ": " + nameOf(g2.them) + " pays " + (s3 ? stakeWords(s3) : "a restraint") + ".");
+    note("\u{1F3B2} " + (hard ? "Hard mode, round " + r3 + "'s forfeit" : "You won round " + r3) + ": " + nameOf(g2.them) + " pays " + (s3 ? stakeWords(s3) : "a restraint") + ".");
     if (s3 && s3.k === "deed" && s3.did) {
       const w3 = offer(s3.did, g2.them);
       if (w3) note("\u{1F3B2} Your Deed didn't go to them: " + w3);
@@ -6635,7 +6709,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var hTimers = {};
   var HOUSE = "The House";
   var houseMine = (x2) => x2.i % 2 === 0 === (x2.r % 2 === 1);
-  function houseStart(pid, by, name, rounds, stakes, from) {
+  function houseStart(pid, by, name, rounds, stakes, from, hard = false) {
     const n3 = clamp(rounds, 1, MAX_ROUNDS, 1), id = "h" + pid;
     if (houses[id] && houses[id].st === "playing") return;
     const x2 = {
@@ -6656,12 +6730,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       at: now(),
       pend: { me: [], house: [] },
       uses: [],
-      using: 0
+      using: 0,
+      hard: !!hard
     };
     houses[id] = x2;
     if (from) note("\u{1F3B2} Your dice against the house for \u201C" + x2.name + "\u201D carry on: round " + x2.r + " of " + n3 + ".");
-    else room(fill(pick(HOUSE_OPEN), { n: myName(), p: x2.name, rounds: roundsWord(n3) }));
-    hEmit(x2, "start", 0, 0, 0, "ROUND " + x2.r, "Against the house, for \u201C" + x2.name + "\u201D. " + (houseMine(x2) ? "You roll first." : "The house rolls first."), !from);
+    else room(fill(pick(HOUSE_OPEN), { n: myName(), p: x2.name, rounds: roundsWord(n3) }) + (x2.hard ? " HARD MODE: lose the match and every round's forfeit is paid." : ""));
+    hEmit(x2, "start", 0, 0, 0, "ROUND " + x2.r, (x2.hard ? "Hard mode. " : "") + "Against the house, for \u201C" + x2.name + "\u201D. " + (houseMine(x2) ? "You roll first." : "The house rolls first."), !from);
     hNext(x2);
     changed();
   }
@@ -6697,6 +6772,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       by,
       sides,
       n: n3,
+      mode: x2.hard ? "hard" : void 0,
       next: nx !== void 0 ? nx : x2.st === "playing" ? houseMine(x2) ? me() : 0 : -1,
       nextSides: nxs !== void 0 ? nxs : x2.sides,
       banner: oneLine(banner, 120),
@@ -6764,11 +6840,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const firstNext = more ? (r3 + 1) % 2 === 1 ? me() : 0 : -1;
     if (mineRoll) {
       x2.lost++;
-      room((late ? fill(LATE, { n: n3 }) : "") + (extra ? extra + ". " : "") + fill(pick(HOUSE_DOWN_ME), { n: n3, r: r3, f: stakeWords(stake) }));
-      hEmit(x2, "down", me(), sides, 1, "\u{1F4A5} " + n3 + " goes down!", "Forfeit: " + stakeWords(stake) + (more ? " \xB7 round " + (r3 + 1) + " next" : ""), true, firstNext, more ? START : 0);
-      const why = "lost round " + r3 + " of super dice against the house (\u201C" + x2.name + "\u201D)", got = applyStake(stake, x2.by, why);
-      note("\u{1F3B2} You lost round " + r3 + " to the house: " + (got || "you pay " + stakeWords(stake)) + ".");
-      add(x2.by || me(), "dice", why + ": " + stakeWords(stake), true);
+      room((late ? fill(LATE, { n: n3 }) : "") + (extra ? extra + ". " : "") + fill(pick(HOUSE_DOWN_ME), { n: n3, r: r3, f: stakeWords(stake) + (x2.hard ? ", if they lose the match" : "") }));
+      hEmit(x2, "down", me(), sides, 1, "\u{1F4A5} " + n3 + " goes down!", (x2.hard ? "Hard mode: every forfeit waits for the end" : "Forfeit: " + stakeWords(stake)) + (more ? " \xB7 round " + (r3 + 1) + " next" : ""), true, firstNext, more ? START : 0);
+      if (!x2.hard) {
+        const why = "lost round " + r3 + " of super dice against the house (\u201C" + x2.name + "\u201D)", got = applyStake(stake, x2.by, why);
+        note("\u{1F3B2} You lost round " + r3 + " to the house: " + (got || "you pay " + stakeWords(stake)) + ".");
+        add(x2.by || me(), "dice", why + ": " + stakeWords(stake), true);
+      }
     } else {
       x2.won++;
       room((extra ? extra + ". " : "") + fill(pick(HOUSE_DOWN_IT), { n: n3, r: r3, s: sides }));
@@ -6779,8 +6857,27 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (!more) {
       x2.st = "done";
       x2.at = now();
-      room("\u{1F3B2} " + n3 + " is done with the house: " + x2.won + " round" + (x2.won === 1 ? "" : "s") + " slipped, " + x2.lost + " paid for.");
-      setTimeout(() => hEmit(x2, "over", 0, 0, 0, x2.lost ? "\u{1F3C6} THE HOUSE WINS " + x2.lost + "!" : "\u{1F3C6} " + n3 + " BEATS THE HOUSE!", x2.won + " slipped, " + x2.lost + " paid for", true, -1, 0), 3500);
+      const hardLost = !!x2.hard && x2.lost >= x2.won;
+      if (x2.hard) {
+        room("\u{1F3B2} " + n3 + " is done with the house, hard mode: " + x2.won + " to the house's " + x2.lost + ". " + (hardLost ? "The house wins, and every one of the " + x2.rounds + " forfeits is paid." : n3 + " beats the house, and pays nothin'."));
+        if (hardLost) for (let k3 = 1; k3 <= x2.rounds; k3++) {
+          const s3 = x2.stakes[k3 - 1] || DEFAULT, why = "lost a hard-mode match of super dice against the house (\u201C" + x2.name + "\u201D), round " + k3 + "'s forfeit", got = applyStake(s3, x2.by, why);
+          note("\u{1F3B2} Hard mode, round " + k3 + "'s forfeit: " + (got || "you pay " + stakeWords(s3)) + ".");
+          add(x2.by || me(), "dice", why + ": " + stakeWords(s3), true);
+        }
+      } else room("\u{1F3B2} " + n3 + " is done with the house: " + x2.won + " round" + (x2.won === 1 ? "" : "s") + " slipped, " + x2.lost + " paid for.");
+      setTimeout(() => hEmit(
+        x2,
+        "over",
+        0,
+        0,
+        0,
+        x2.hard ? hardLost ? "\u{1F3C6} THE HOUSE WINS, HARD MODE!" : "\u{1F3C6} " + n3 + " BEATS THE HOUSE!" : x2.lost ? "\u{1F3C6} THE HOUSE WINS " + x2.lost + "!" : "\u{1F3C6} " + n3 + " BEATS THE HOUSE!",
+        x2.hard ? hardLost ? "every round's forfeit paid" : "nothin' paid" : x2.won + " slipped, " + x2.lost + " paid for",
+        true,
+        -1,
+        0
+      ), 3500);
       endPun(x2.pid, "over", x2.by);
       changed();
       return true;
@@ -6829,7 +6926,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         note("\u{1F3B2} The dice with " + nameOf(g2.them) + " stopped: they stopped answerin'.");
       }
     }
-    for (const r3 of run) if (r3.kind === "dice" && r3.dice && !(houses["h" + r3.id] && houses["h" + r3.id].st === "playing")) houseStart(r3.id, r3.by, r3.name, r3.dice.rounds, r3.dice.stakes, r3.dice);
+    for (const r3 of run) if (r3.kind === "dice" && r3.dice && !(houses["h" + r3.id] && houses["h" + r3.id].st === "playing")) houseStart(r3.id, r3.by, r3.name, r3.dice.rounds, r3.dice.stakes, r3.dice, r3.dice.hard);
     for (const x2 of Object.values(houses)) if (x2.st === "playing" && !runIds.has(x2.pid)) houseStop(x2.pid);
     duelTick();
   }
@@ -6864,7 +6961,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       next: clamp(e3.next, -1, 1e8, 0),
       nextSides: clamp(e3.nextSides, 0, START, 0),
       banner: oneLine(e3.banner, 120),
-      sub: oneLine(e3.sub, 160)
+      sub: oneLine(e3.sub, 160),
+      mode: e3.mode === "free" || e3.mode === "hard" ? e3.mode : void 0
     }, false);
   }
   function onDiceMsg(m3) {
@@ -6886,6 +6984,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         houses[gid].using = 0;
         hNext(houses[gid]);
       }
+      const wu = wantUse;
+      wantUse = null;
+      if (wu && !no && Date.now() - wu.at < 2e4 && kitCount(wu.k, true) > 0) {
+        const w3 = useKit(wu.id, wu.k);
+        duelRefresh(w3);
+      } else duelRefresh(no);
       return true;
     }
     if (m3.type === "deedDiceUsed") {
@@ -6893,7 +6997,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       if (!isKit(k3) || !u4) return true;
       const g3 = games[gid];
       if (g3 && g3.st === "playing" && g3.kitOk && (user === me() || user === g3.them)) {
-        if (g3.farm ? m3.from !== BOT || m3.them !== (user === me() ? g3.them : me()) : m3.from !== g3.them || user !== g3.them) return true;
+        if (g3.farm && !g3.free ? m3.from !== BOT || m3.them !== (user === me() ? g3.them : me()) : m3.from !== g3.them || user !== g3.them) return true;
         used(g3, user === me() ? g3.side : other(g3.side), k3, u4);
         return true;
       }
@@ -6912,12 +7016,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         }
         if (typeof m3.com !== "string" || !/^[a-f0-9]{64}$/.test(m3.com)) return true;
         const rounds = clamp(m3.rounds, 1, MAX_ROUNDS, 1);
+        const free = m3.modes === 1 && m3.free === 1, hard = m3.modes === 1 && m3.hard === 1 && !free;
         games[id] = {
           g: id,
           side: "b",
           them: from,
           rounds,
-          pay: ladder(rounds, m3.stakes, false),
+          pay: free ? [] : ladder(rounds, m3.stakes, false),
           take: [],
           st: "offered",
           sec: "",
@@ -6935,23 +7040,31 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           why: "",
           wait: 0,
           auto: autoDefault(),
-          ...kitFresh(m3.farm === true && onFarm2(), m3.rib === true)
+          ...kitFresh(m3.farm === true && onFarm2(), m3.rib === true && !free),
+          free,
+          hard
         };
         games[id].kitOk = m3.kit === 1;
         const rw = ribWords(games[id]);
-        note("\u{1F3B2} " + who(from) + " challenges you to super dice, " + rounds + " round" + (rounds === 1 ? "" : "s") + ". Lose one and you pay: " + games[id].pay.map((s3, i4) => (rounds > 1 ? "round " + (i4 + 1) + ", " : "") + stakeWords(s3)).join("; ") + (rw ? ". And " + rw : "") + ". /deed dice to say yes (and set what they pay) or no.");
+        if (free) note("\u{1F3B2} " + who(from) + " challenges you to super dice, " + rounds + " round" + (rounds === 1 ? "" : "s") + ", free play: nothin' on it but pride, and the dice kit's free. /deed dice to say yes or no.");
+        else note("\u{1F3B2} " + who(from) + " challenges you to super dice, " + rounds + " round" + (rounds === 1 ? "" : "s") + (hard ? ", HARD MODE" : "") + ". " + (hard ? "Lose the match and you pay every round's forfeit, the rounds you won too: " : "Lose one and you pay: ") + games[id].pay.map((s3, i4) => (rounds > 1 ? "round " + (i4 + 1) + ", " : "") + stakeWords(s3)).join("; ") + (rw ? ". And " + rw : "") + ". /deed dice to say yes (and set what they pay) or no.");
         changed();
         return true;
       }
       case "deedDiceYes": {
         if (!g2 || g2.side !== "a" || g2.them !== from || g2.st !== "asked" || typeof m3.com !== "string" || !/^[a-f0-9]{64}$/.test(m3.com)) return true;
-        g2.pay = ladder(g2.rounds, m3.stakes, false);
+        if ((g2.free || g2.hard) && (m3.modes !== 1 || m3.free === 1 !== !!g2.free || m3.hard === 1 !== !!g2.hard)) {
+          backOut(id, "their Deed doesn't know " + (g2.free ? "free play" : "hard mode"));
+          note("\u{1F3B2} " + who(from) + "'s Deed doesn't know " + (g2.free ? "free play" : "hard mode") + " (it needs " + MODES_FROM + "): the game's off, and nothin' was rolled.");
+          return true;
+        }
+        g2.pay = g2.free ? [] : ladder(g2.rounds, m3.stakes, false);
         g2.tcom = m3.com;
         g2.st = "ready";
         g2.at = now();
         g2.kitOk = m3.kit === 1;
         g2.farm = g2.farm && m3.farm === true;
-        note("\u{1F3B2} " + who(from) + " will play. Lose a round and you pay: " + g2.pay.map((s3, i4) => (g2.rounds > 1 ? "round " + (i4 + 1) + ", " : "") + stakeWords(s3)).join("; ") + ". /deed dice to cast the dice, or back out.");
+        note("\u{1F3B2} " + who(from) + " will play. " + (g2.free ? "Free play: nothin' on it." : (g2.hard ? "Hard mode: lose the match and you pay every round: " : "Lose a round and you pay: ") + g2.pay.map((s3, i4) => (g2.rounds > 1 ? "round " + (i4 + 1) + ", " : "") + stakeWords(s3)).join("; ") + ".") + " /deed dice to cast the dice, or back out.");
         changed();
         return true;
       }
@@ -7022,12 +7135,41 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function kitFor(id) {
     const g2 = games[id], x2 = houses[id];
     if (g2 ? !g2.kitOk : !x2) return { busy: false, list: [] };
+    const free = !!(g2 && g2.free), farm2 = g2 ? g2.farm : onFarm2(), fk = farm2 ? farmKit() : null, own3 = ownKit();
+    if (farm2 && !free) askKit();
+    return { busy: !!(g2 ? g2.using : x2.using), free, list: KIT_KEYS.map((k3) => ({
+      k: k3,
+      label: KIT_SHORT[k3],
+      n: free ? 0 : kitCount(k3, farm2),
+      title: KIT_NAMES[k3] + ": " + KIT_ABOUT[k3],
+      price: free ? "" : farm2 ? (fk ? fk.prices[k3] : RIBBON_PRICE[k3]) + " \u{1F380}" : "$" + MONEY_PRICE[k3],
+      canBuy: !free && (farm2 ? onFarm2() && (!fk || fk.books && fk.ribbons >= fk.prices[k3]) : money() >= MONEY_PRICE[k3] && own3[k3] < KIT_MAX)
+    })) };
+  }
+  var wantUse = null;
+  function kitTap(id, k3, mode) {
+    if (!isKit(k3)) return "No such thing.";
+    const g2 = games[id], x2 = houses[id];
+    if (!g2 && !x2) return "There's no such game.";
+    if (g2 && g2.free) return mode === "use" ? useKit(id, k3) : "Free play: it's all free on your turn.";
     const farm2 = g2 ? g2.farm : onFarm2();
-    return { busy: !!(g2 ? g2.using : x2.using), list: KIT_KEYS.map((k3) => ({ k: k3, label: KIT_SHORT[k3], n: kitCount(k3, farm2), title: KIT_NAMES[k3] + ": " + KIT_ABOUT[k3] })).filter((t3) => t3.n > 0) };
+    if (mode === "use" && kitCount(k3, farm2) > 0) return useKit(id, k3);
+    if (mode === "use") {
+      if (g2 && (g2.st !== "playing" || turnOf(g2) !== g2.side)) return "Only on your turn, before you roll.";
+      if (x2 && (x2.st !== "playing" || !houseMine(x2))) return "Only on your turn, before you roll.";
+    }
+    const w3 = buyKit(k3, farm2);
+    if (w3) return w3;
+    if (farm2) {
+      if (mode === "use") wantUse = { id, k: k3, at: Date.now() };
+      return mode === "use" ? "Buyin' it from the farm, then it's used..." : "Askin' the farm...";
+    }
+    if (mode === "buy") return "Bought: " + KIT_NAMES[k3] + ".";
+    return useKit(id, k3);
   }
   initDuel((id) => {
     rollTurn(id);
-  }, watchDuels, kitFor, (id, k3) => useKit(id, k3));
+  }, watchDuels, kitFor, (id, k3, mode) => kitTap(id, k3, mode));
 
   // deed/src/rules/punish.ts
   var KINDS3 = ["item", "rule", "lines", "dose", "krypto", "outfit", "curse", "shift", "dice"];
@@ -7035,7 +7177,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const x2 = v3 && typeof v3 === "object" ? v3 : null;
     if (!x2) return null;
     const rounds = int2(x2.rounds, 1, MAX_ROUNDS, 3);
-    return { rounds, stakes: ladder(rounds, x2.stakes, true, true) };
+    return { rounds, stakes: ladder(rounds, x2.stakes, true, true), ...x2.hard === true ? { hard: true } : {} };
   }
   var DRONE_KINDS = ["labour", "pony", "kennel", "sex", "breeding", "milking", "nugget"];
   function cleanShift(v3) {
@@ -7391,7 +7533,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       const dc = d3.dice || (defs()[d3.id] || {}).dice;
       if (!dc) return "super dice against the house";
       const all = dc.stakes.map(stakeWords), same = all.every((w3) => w3 === all[0]);
-      return dc.rounds + " round" + (dc.rounds === 1 ? "" : "s") + " of super dice against the house; a round lost costs " + (same ? all[0] : all.map((w3, i4) => "round " + (i4 + 1) + ": " + w3).join("; "));
+      return dc.rounds + " round" + (dc.rounds === 1 ? "" : "s") + " of super dice against the house" + (dc.hard ? ", hard mode; lose the match and every round costs " : "; a round lost costs ") + (same ? all[0] : all.map((w3, i4) => "round " + (i4 + 1) + ": " + w3).join("; "));
     }
     if (d3.kind === "outfit" || d3.kind === "curse") {
       const own3 = defs()[d3.id], pd = d3.pieces || own3 && own3.pieces || [], dd = d3.kinds ? d3 : own3 || d3;
@@ -7520,7 +7662,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (d3.tell) tellRoom(myNick() + (why ? " broke \u201C" + (defOf(why) || { name: why }).name + "\u201D and is punished: " : " is punished: ") + d3.name + " (" + (d3.kind === "lines" ? (d3.count || 0) + " lines" : d3.kind === "shift" && d3.shift ? "a " + mins2(d3.shift.mins) + " shift" : d3.kind === "dice" && d3.dice ? d3.dice.rounds + " rounds of super dice against the house" : mins2(d3.mins)) + ").");
     if (d3.kind === "dice" && r3.dice) {
       try {
-        houseStart(id, by || d3.by || me(), d3.name, r3.dice.rounds, r3.dice.stakes);
+        houseStart(id, by || d3.by || me(), d3.name, r3.dice.rounds, r3.dice.stakes, void 0, r3.dice.hard);
       } catch (e3) {
         console.warn("[Deed] dice:", e3);
       }
@@ -7866,6 +8008,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   var owedLines = () => running().find((r3) => r3.kind === "lines");
   var plain2 = (t3) => t3.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
+  var isTheLine = (text) => {
+    const r3 = owedLines();
+    return !!r3 && !!r3.text && plain2(spoken(String(text || ""))) === plain2(r3.text);
+  };
   function writeLine(text) {
     const r3 = owedLines();
     if (!r3 || !r3.text) return "none";
@@ -7878,6 +8024,26 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     save();
     changed();
     return "ok";
+  }
+  function initLinesHeard(mod2) {
+    try {
+      mod2.hookFunction("ServerSend", 8, (args, next2) => {
+        try {
+          const d3 = args[1];
+          if (args[0] === "ChatRoomChat" && d3 && d3.Type === "Chat" && owedLines()) {
+            const raw = (Array.isArray(d3.Dictionary) ? d3.Dictionary : []).find((x2) => x2 && typeof x2.Original === "string");
+            const text = raw ? String(raw.Original) : String(d3.Content || "");
+            if (isTheLine(text)) {
+              const r3 = owedLines(), w3 = writeLine(spoken(text)), left3 = Math.max(0, (r3.count || 0) - (r3.done || 0));
+              if (w3 === "ok") note("\u270D\uFE0F That's one, said out loud. " + left3 + " to go.");
+            }
+          }
+        } catch (e3) {
+        }
+        return next2(args);
+      });
+    } catch (e3) {
+    }
   }
   function punSafeword(hard, from) {
     const out = [];
@@ -7997,10 +8163,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       else if (how === "safeword") endPun(pl.pun, "safeword", me());
       else if (how === "let") endPun(pl.pun, "lifted", by);
     });
-    addCheck((type) => {
+    addCheck((type, msg) => {
       const r3 = owedLines();
-      if (!r3 || !r3.quiet || type !== "Chat") return null;
-      return { id: "punish.lines", why: "you've lines to write first (" + ((r3.count || 0) - (r3.done || 0)) + " left): open your Deed", force: true };
+      if (!r3 || !r3.quiet || type !== "Chat" || isTheLine(msg)) return null;
+      return { id: "punish.lines", why: "you've lines to write first (" + ((r3.count || 0) - (r3.done || 0)) + " left): say the line itself, word for word, or write it in your Deed", force: true };
     });
     setInterval(punTick, 1500);
   }
@@ -8664,12 +8830,23 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (!t3 || t3.id !== props.id) return null;
     const kit = kitFor(props.id);
     return /* @__PURE__ */ u2("div", { children: [
-      kit.list.length > 0 && /* @__PURE__ */ u2("div", { class: "row", style: "flex-wrap:wrap", children: kit.list.map((x2) => /* @__PURE__ */ u2("button", { class: "btn", title: x2.title, disabled: kit.busy, onClick: () => setSaid(useKit(props.id, x2.k) || "Used: " + KIT_NAMES[x2.k] + "."), children: [
-        x2.label,
-        " ",
-        "\xD7",
-        x2.n
-      ] })) }),
+      kit.list.length > 0 && /* @__PURE__ */ u2("div", { class: "row", style: "flex-wrap:wrap", children: kit.list.map((x2) => {
+        const use = kit.free || x2.n > 0;
+        return /* @__PURE__ */ u2(
+          "button",
+          {
+            class: "btn",
+            title: x2.title + (use ? "" : " You hold none: this buys one and uses it."),
+            disabled: kit.busy || !use && !x2.canBuy,
+            onClick: () => setSaid(kitTap(props.id, x2.k, "use") || "Used: " + KIT_NAMES[x2.k] + "."),
+            children: [
+              x2.label,
+              " ",
+              kit.free ? "\xB7 free" : use ? "\xD7" + x2.n : "\xB7 " + x2.price
+            ]
+          }
+        );
+      }) }),
       /* @__PURE__ */ u2("div", { class: "row", children: [
         /* @__PURE__ */ u2("button", { class: "btn", disabled: kit.busy, onClick: () => rollTurn(props.id), children: kit.busy ? "\u23F3 Waitin' on the farm..." : "\u{1F3B2} Roll 1d" + t3.sides }),
         /* @__PURE__ */ u2("span", { class: "muted", children: "Your roll, whenever you're ready. Left 10 minutes, it rolls itself." })
@@ -8763,13 +8940,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("h2", { children: [
         "\u{1F3B2}",
         " Super dice with ",
-        who(g2.them)
+        who(g2.them),
+        g2.free ? " \xB7 free play" : g2.hard ? " \xB7 hard mode" : ""
       ] }),
       /* @__PURE__ */ u2("p", { class: "muted", children: [
         g2.rounds,
         " round",
         g2.rounds === 1 ? "" : "s",
-        ", each startin' at 1d100; a 1 loses the round."
+        ", each startin' at 1d100; a 1 loses the round.",
+        g2.free ? " Free play: nothin' on it but pride, and the dice kit's free." : g2.hard ? " Hard mode: no round costs as it's lost; whoever loses the match pays every round's forfeit, the ones they won too (a draw: each pays the rounds they lost)." : ""
       ] }),
       g2.pay.length > 0 && /* @__PURE__ */ u2("p", { children: [
         "If you lose: ",
@@ -8787,13 +8966,17 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       g2.st === "asked" && /* @__PURE__ */ u2("p", { class: "muted", children: "Asked: waitin' on them to say yes, and set what you'd pay." }),
       g2.st === "offered" && /* @__PURE__ */ u2("div", { children: [
-        /* @__PURE__ */ u2("p", { children: [
-          "Set what ",
-          /* @__PURE__ */ u2("b", { children: "they" }),
-          " pay for each round they lose (nothin' changed: a restraint a round). Sayin' yes is your say-so for what you'd pay above: your limits still hold, and your safeword stops it all."
+        g2.free ? /* @__PURE__ */ u2("p", { children: "Free play: nothin' on it either way. Say yes and roll for the fun of it." }) : /* @__PURE__ */ u2("div", { children: [
+          /* @__PURE__ */ u2("p", { children: [
+            "Set what ",
+            /* @__PURE__ */ u2("b", { children: "they" }),
+            " pay for each round ",
+            g2.hard ? "(all of it, if they lose the match)" : "they lose",
+            " (nothin' changed: a restraint a round). Sayin' yes is your say-so for what you'd pay above: your limits still hold, and your safeword stops it all."
+          ] }),
+          /* @__PURE__ */ u2(Ladder, { list: take, set: setTake, o: o3, mn: g2.them }),
+          o3.puns.length === 0 && here(g2.them) && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => askPun(g2.them), children: "Look at their punishments too" })
         ] }),
-        /* @__PURE__ */ u2(Ladder, { list: take, set: setTake, o: o3, mn: g2.them }),
-        o3.puns.length === 0 && here(g2.them) && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => askPun(g2.them), children: "Look at their punishments too" }),
         /* @__PURE__ */ u2(AutoTick, { on: auto, set: setAutoUi }),
         /* @__PURE__ */ u2("div", { class: "row", children: [
           /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSaid(accept(g2.g, take, false, auto) || "Said yes: they see what they'd pay, and cast the dice (or back out)."), children: "Say yes" }),
@@ -8868,7 +9051,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         x2.rounds,
         " round",
         x2.rounds === 1 ? "" : "s",
-        ", each startin' at 1d100; a 1 loses the round. Every round you lose costs you; every one the house loses, you slip free."
+        ", each startin' at 1d100; a 1 loses the round. ",
+        x2.hard ? "Hard mode: lose the match (the house takes a draw) and every round's forfeit is paid; win it and nothin' is." : "Every round you lose costs you; every one the house loses, you slip free."
       ] }),
       /* @__PURE__ */ u2("p", { children: [
         "A round lost: ",
@@ -8904,8 +9088,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function TheirDiceCard(props) {
     const mn = props.mn, g2 = gameWith(mn), [rounds, setRounds] = d2(1), [take, setTake] = d2(() => ladder(1, [], false)), [said3, setSaid] = d2(""), [auto, setAutoUi] = d2(autoDefault()), [rib, setRib] = d2(false);
+    const [mode, setMode] = d2("normal");
     if (g2) return /* @__PURE__ */ u2(GameView, { g: g2 });
-    const can = here(mn) && !!props.ver && runsDeed(mn), o3 = optsFor(mn);
+    const can = here(mn) && !!props.ver && runsDeed(mn), o3 = optsFor(mn), modesOk = verAtLeast(props.ver, MODES_FROM), md = modesOk ? mode : "normal";
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: [
         "\u{1F3B2}",
@@ -8923,16 +9108,32 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
               setTake(ladder(n3, take, false));
             }, children: Array.from({ length: MAX_ROUNDS }, (_2, i4) => /* @__PURE__ */ u2("option", { value: String(i4 + 1), children: i4 + 1 })) })
           ] }),
-          o3.puns.length === 0 && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => askPun(mn), children: "Look at their punishments too" })
+          /* @__PURE__ */ u2("label", { children: [
+            "Mode ",
+            /* @__PURE__ */ u2("select", { "aria-label": "Mode", value: md, disabled: !modesOk, onChange: (e3) => setMode(sel(e3)), children: [
+              /* @__PURE__ */ u2("option", { value: "normal", children: "Normal: each round lost is paid" }),
+              /* @__PURE__ */ u2("option", { value: "free", children: "Free play: nothin' on it, the kit's free" }),
+              /* @__PURE__ */ u2("option", { value: "hard", children: "Hard mode: the match's loser pays every round" })
+            ] })
+          ] }),
+          o3.puns.length === 0 && md !== "free" && /* @__PURE__ */ u2("button", { class: "btn", onClick: () => askPun(mn), children: "Look at their punishments too" })
         ] }),
-        /* @__PURE__ */ u2(Ladder, { list: take, set: setTake, o: o3, mn }),
+        !modesOk && /* @__PURE__ */ u2("p", { class: "muted", children: [
+          "Free play and hard mode need their Deed at ",
+          MODES_FROM,
+          " or newer."
+        ] }),
+        md === "free" ? /* @__PURE__ */ u2("p", { class: "muted", children: "Free play: no forfeits, no ribbons or money on it, and the dice kit costs nothin' for either of you. Just the dice, and the braggin'." }) : /* @__PURE__ */ u2("div", { children: [
+          md === "hard" && /* @__PURE__ */ u2("p", { class: "muted", children: "Hard mode: no round costs as it's lost. Whoever loses the match pays every round's forfeit below, the rounds they won too (a draw: each pays the rounds they lost)." }),
+          /* @__PURE__ */ u2(Ladder, { list: take, set: setTake, o: o3, mn }),
+          /* @__PURE__ */ u2("label", { class: "tick", children: [
+            /* @__PURE__ */ u2("input", { type: "checkbox", checked: rib, onChange: (e3) => setRib(ticked3(e3)) }),
+            " ",
+            onFarm2() ? "\u{1F380} Ribbons on it: the winner takes a tenth of the loser's ribbons" : "\u{1F4B0} Money on it: the winner takes a tenth of the loser's money"
+          ] })
+        ] }),
         /* @__PURE__ */ u2(AutoTick, { on: auto, set: setAutoUi }),
-        /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: rib, onChange: (e3) => setRib(ticked3(e3)) }),
-          " ",
-          onFarm2() ? "\u{1F380} Ribbons on it: the winner takes a tenth of the loser's ribbons" : "\u{1F4B0} Money on it: the winner takes a tenth of the loser's money"
-        ] }),
-        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSaid(challenge(mn, rounds, take, false, auto, rib) || "Asked: they see what they'd pay, and set yours."), children: "Challenge them" })
+        /* @__PURE__ */ u2("button", { class: "btn", onClick: () => setSaid(challenge(mn, rounds, take, false, auto, rib, md === "free", md === "hard") || (md === "free" ? "Asked, for free play." : "Asked: they see what they'd pay, and set yours.")), children: "Challenge them" })
       ] }),
       said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
     ] });
@@ -9086,8 +9287,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         r3.done || 0,
         " written, ",
         (r3.count || 0) - (r3.done || 0),
-        " to go.",
-        r3.quiet ? " Nothin' you say out loud goes through till they're done (whispers, talk in brackets, and the safeword still do)." : ""
+        " to go. Write it here, or say it out loud in the room's chat, word for word: each one counts.",
+        r3.quiet ? " Nothin' else you say out loud goes through till they're done (whispers, talk in brackets, and the safeword still do)." : ""
       ] }),
       /* @__PURE__ */ u2("div", { class: "row", children: [
         /* @__PURE__ */ u2(
@@ -9288,10 +9489,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("span", { children: "Rounds" }),
         /* @__PURE__ */ u2("select", { "aria-label": "Rounds", value: String(rounds), onChange: (e3) => {
           const n3 = Number(val3(e3));
-          put2({ dice: { rounds: n3, stakes: ladder(n3, stakes, true, true) } });
+          put2({ dice: { rounds: n3, stakes: ladder(n3, stakes, true, true), hard: dc.hard } });
         }, children: Array.from({ length: MAX_ROUNDS }, (_2, i4) => /* @__PURE__ */ u2("option", { value: String(i4 + 1), children: i4 + 1 })) })
       ] }),
-      /* @__PURE__ */ u2(Ladder, { list: stakes, set: (l3) => put2({ dice: { rounds, stakes: l3 } }), o: optsFor(mn), mn, house: true })
+      /* @__PURE__ */ u2(Ladder, { list: stakes, set: (l3) => put2({ dice: { rounds, stakes: l3, hard: dc.hard } }), o: optsFor(mn), mn, house: true }),
+      /* @__PURE__ */ u2("label", { class: "tick", children: [
+        /* @__PURE__ */ u2("input", { type: "checkbox", checked: !!dc.hard, onChange: (e3) => put2({ dice: { rounds, stakes, hard: e3.currentTarget.checked } }) }),
+        " Hard mode: no round costs as it's lost; lose the match (the house takes a draw) and they pay every round's forfeit, win it and they pay nothin'"
+      ] })
     ] });
   }
   function DoseFields(props) {
@@ -14083,6 +14288,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.31", what: [
+      "Super dice has modes, picked when you challenge somebody: Normal (each round lost is paid, as ever), Free play (nothin' on it at all: no forfeits, no ribbons or money, and the dice kit's free for both of you), and Hard mode (no round costs as it's lost; whoever loses the match pays every round's forfeit, the rounds they won too; a draw, each pays the rounds they lost). Both Deeds need 0.31 or newer; an older one's yes calls the game off before a die's rolled.",
+      "Buy buttons on the duel: on your turn every piece of the kit shows, and one you don't hold is bought and used in one click (money off the farm, ribbons on it, used as soon as the farm says it's yours). Off your turn, Stock up opens a shop for your next turn. In free play it's all free.",
+      "Hard mode for a punishment's dice against the house: lose the match (the house takes a draw) and every round's forfeit is paid; win it and nothin' is.",
+      "Lines you owe can be said out loud in the room's chat, word for word: each one sent counts. With quiet lines, the line itself goes through."
+    ] },
     { v: "0.30", what: [
       "The dice kit, for super dice, used on your turn before you roll: dice-ups (a d4, d6, d8 or d10 added to your roll, never past the die, and they can save a 1), a max roll (your roll lands one under the die, and nothin' cuts it), and sabotage (their next roll cut in half, or to a third).",
       "On the farm the kit's bought with ribbons and kept in the farm's books (the Dice page, ?buy, or the store's Dice kit shelf; ?dicekit shows yours). The farm takes one off you when you use it and tells both Deeds, so nobody can make one up. Anywhere else it's bought with the game's own money and kept in your Deed.",
@@ -16395,6 +16606,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     initSocial(mod);
     initSettings();
     initPunish();
+    initLinesHeard(mod);
     initCurses();
     initQuotas(mod);
     initOrders(mod);
@@ -16597,6 +16809,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     cleanPunish,
     punSummary: summary,
     writeLine,
+    isTheLine,
     owedLines,
     punDefs,
     punRunning,
@@ -16707,6 +16920,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     useKit,
     kitFor,
     _useWait,
+    kitTap,
+    verAtLeast,
     ownKit,
     buyKit,
     farmKit,

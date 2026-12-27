@@ -18,7 +18,7 @@
      cursed, or everything worn of some sorts cursed, the bare slots too if it says; lifted when it ends). A rule
      forced on can carry its own settings. One made from a rule's page is pinned to that rule.
 */
-import { W, me, isMember, nameOf, who, inRoom, here } from "../game";
+import { W, me, isMember, nameOf, who, inRoom, here, type Mod } from "../game";
 import { BOT, PROPRIETORS } from "../config";
 import { st, save, changed } from "../store";
 import { now } from "../clock";
@@ -30,7 +30,7 @@ import { hardOn } from "../ring";
 import { sendTo, type Msg } from "../wire";
 import { dosing } from "../parts";
 import { defOf, state, limitOf, whenBroken, memo, remember, handsOff, dealHolds, heldByDeal, cleanSettings, setRule, DEAL_ID } from "./engine";
-import { addCheck, sayAsDeed } from "./speech";
+import { addCheck, sayAsDeed, spoken } from "./speech";
 import { cleanSpec, wear, takeOff, unlock, lockOn, worn, lockedWith, push, LOCKS, type Spec } from "./gear";
 import { readOutfit, onlyKinds, wornOutfit, kindOf, specFrom, myCrafts, outfitWords, SRC_WHY, MAX_PIECES, MAX_OUTFIT, type Piece, type PieceKind } from "./outfit";
 import { curseMany, liftPunCurses, cleanKinds } from "./curse";
@@ -45,12 +45,12 @@ export type PunKind = "item" | "rule" | "lines" | "dose" | "krypto" | "outfit" |
 const KINDS: PunKind[] = ["item", "rule", "lines", "dose", "krypto", "outfit", "curse", "shift", "dice"];
 // SUPER DICE AS A PUNISHMENT (Dec 26; Laynie: "super dice as a variable punishment might be fun"): so many rounds against
 // the house (dice.ts), each with what a round lost costs; over when the last round's played
-export interface PunDice { rounds: number; stakes: Stake[]; }
+export interface PunDice { rounds: number; stakes: Stake[]; hard?: boolean; }   // (hard: lose the match and every round's paid)
 function cleanDice(v: unknown): PunDice | null {
   const x = v && typeof v === "object" ? (v as Record<string, unknown>) : null;
   if (!x) return null;
   const rounds = int(x.rounds, 1, MAX_ROUNDS, 3);
-  return { rounds, stakes: ladder(rounds, x.stakes, true, true) };
+  return { rounds, stakes: ladder(rounds, x.stakes, true, true), ...(x.hard === true ? { hard: true } : {}) };
 }
 // a shift owed (shifts.ts): as what, how long worked, dressed for it, its pauses, and whether leavin' early breaks "Keep your shifts"
 export interface PunShift { kind: ShiftKind; dkind: string; mins: number; dress: boolean; pauses: number; early: boolean; }
@@ -352,7 +352,7 @@ export function summary(d: PunDef | Running): string {
     const dc = (d as PunDef).dice || (defs()[d.id] || {}).dice;
     if (!dc) return "super dice against the house";
     const all = dc.stakes.map(stakeWords), same = all.every((w) => w === all[0]);
-    return dc.rounds + " round" + (dc.rounds === 1 ? "" : "s") + " of super dice against the house; a round lost costs " + (same ? all[0] : all.map((w, i) => "round " + (i + 1) + ": " + w).join("; "));
+    return dc.rounds + " round" + (dc.rounds === 1 ? "" : "s") + " of super dice against the house" + (dc.hard ? ", hard mode; lose the match and every round costs " : "; a round lost costs ") + (same ? all[0] : all.map((w, i) => "round " + (i + 1) + ": " + w).join("; "));
   }
   if (d.kind === "outfit" || d.kind === "curse") {
     const own = defs()[d.id], pd = (d as PunDef).pieces || (own && own.pieces) || [], dd = (d as PunDef).kinds ? (d as PunDef) : own || (d as PunDef);
@@ -455,7 +455,7 @@ export function startPun(id: string, why: string, again: "restart" | "stack" | "
   add(by || me(), "pun", "punished: \u201c" + d.name + "\u201d (" + summary(d) + ")" + (why ? " for breakin' \u201c" + (defOf(why) || { name: why }).name + "\u201d" : by && by !== me() ? ", given by " + nameOf(by) : ""), true);
   if (d.tell) tellRoom(myNick() + (why ? " broke \u201c" + (defOf(why) || { name: why }).name + "\u201d and is punished: " : " is punished: ") + d.name + " ("
     + (d.kind === "lines" ? (d.count || 0) + " lines" : d.kind === "shift" && d.shift ? "a " + mins(d.shift.mins) + " shift" : d.kind === "dice" && d.dice ? d.dice.rounds + " rounds of super dice against the house" : mins(d.mins)) + ").");
-  if (d.kind === "dice" && r.dice) { try { houseStart(id, by || d.by || me(), d.name, r.dice.rounds, r.dice.stakes); } catch (e) { console.warn("[Deed] dice:", e); } }
+  if (d.kind === "dice" && r.dice) { try { houseStart(id, by || d.by || me(), d.name, r.dice.rounds, r.dice.stakes, undefined, r.dice.hard); } catch (e) { console.warn("[Deed] dice:", e); } }
   if (d.kind === "shift" && !onShift()) note("\ud83d\udd70\ufe0f You owe a shift: it clocks you in by itself the next time you're on the farm (or clock in on your Shifts page).");
   changed();
   return "\u201c" + d.name + "\u201d (" + summary(d) + ")";
@@ -747,6 +747,7 @@ export function punTick(): void {
 // ── lines ──
 export const owedLines = (): Running | undefined => running().find((r) => r.kind === "lines");
 const plain = (t: string): string => t.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
+export const isTheLine = (text: string): boolean => { const r = owedLines(); return !!r && !!r.text && plain(spoken(String(text || ""))) === plain(r.text); };
 export function writeLine(text: string): "ok" | "wrong" | "done" | "none" {
   const r = owedLines();
   if (!r || !r.text) return "none";
@@ -755,6 +756,28 @@ export function writeLine(text: string): "ok" | "wrong" | "done" | "none" {
   if (r.done >= (r.count || 1)) { endPun(r.id, "written", me()); return "done"; }
   save(); changed();
   return "ok";
+}
+
+// LINES SAID OUT LOUD (Dec 26; Laynie: "when you have to write lines as punishment, it should detect when they are
+// written outloud in chat"). Each chat message that's the line, word for word, counts as one written, once it's sent
+// (a message somethin' stops never gets this far); what was typed counts, before any rule changes how it sounds.
+export function initLinesHeard(mod: Mod): void {
+  try {
+    mod.hookFunction("ServerSend", 8, (args, next) => {
+      try {
+        const d = args[1] as Record<string, unknown> | undefined;
+        if (args[0] === "ChatRoomChat" && d && d.Type === "Chat" && owedLines()) {
+          const raw = (Array.isArray(d.Dictionary) ? (d.Dictionary as Record<string, unknown>[]) : []).find((x) => x && typeof x.Original === "string");
+          const text = raw ? String(raw.Original) : String(d.Content || "");
+          if (isTheLine(text)) {
+            const r = owedLines()!, w = writeLine(spoken(text)), left = Math.max(0, (r.count || 0) - (r.done || 0));
+            if (w === "ok") note("\u270d\ufe0f That's one, said out loud. " + left + " to go.");
+          }
+        }
+      } catch (e) { /* fine */ }
+      return next(args);
+    });
+  } catch (e) { /* an older game: lines are written in the Deed */ }
 }
 
 // ── the safeword ──
@@ -857,11 +880,11 @@ export function initPunish(): void {
     else if (how === "safeword") endPun(pl.pun, "safeword", me());
     else if (how === "let") endPun(pl.pun, "lifted", by);
   });
-  // lines owed (and quiet till they're written): nothin' said out loud
-  addCheck((type) => {
+  // lines owed (and quiet till they're written): nothin' said out loud, but the line itself
+  addCheck((type, msg) => {
     const r = owedLines();
-    if (!r || !r.quiet || type !== "Chat") return null;
-    return { id: "punish.lines", why: "you've lines to write first (" + ((r.count || 0) - (r.done || 0)) + " left): open your Deed", force: true };
+    if (!r || !r.quiet || type !== "Chat" || isTheLine(msg)) return null;
+    return { id: "punish.lines", why: "you've lines to write first (" + ((r.count || 0) - (r.done || 0)) + " left): say the line itself, word for word, or write it in your Deed", force: true };
   });
   setInterval(punTick, 1500);
 }

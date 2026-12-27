@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.141.1
+// @version      0.142.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9043,8 +9043,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.141.1";
-  var COMPANION_VERSION = "0.129.0";
+  var VERSION = "0.142.0";
+  var COMPANION_VERSION = "0.130.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -12600,7 +12600,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (!keep) dropQueuedPanels(mn);
         state.companions.set(mn, c);
         if (!keep) log("Companion hello from " + mn + " (v" + (m.ver || "?") + ")");
-        if (!keep || !m.w) enqueue(makeMsg("welcome", { ver: VERSION, proto: PROTOCOL, name: plainName(mn), staff: isStaff(mn), look: farmLookAt() }, mn));
+        if (!keep || !m.w) enqueue(makeMsg("welcome", { ver: VERSION, proto: PROTOCOL, name: plainName(mn), staff: isStaff(mn), look: farmLookAt(), spots: needSpots() }, mn));
         later(() => syncCompanions(), 800);
         try {
           companionTooOld(mn, String(m.ver || ""));
@@ -12808,6 +12808,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
         return null;
       }
+    }
+    function needSpots() {
+      const o = {};
+      for (const [n, p] of Object.entries(L2.spots || {})) if (p && Number.isInteger(p.X) && Number.isInteger(p.Y) && /trough|water|well|pond|drink|spring|feed|food|hay|grain|bowl|manger|bed|nest|straw|kennel|bunk/.test(n)) o[n] = [p.X, p.Y];
+      return o;
     }
     function plainName(mn) {
       if (mn === ANON_STUD) return "an anonymous stranger at the glory stalls";

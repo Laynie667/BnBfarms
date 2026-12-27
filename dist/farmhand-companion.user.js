@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.129.0
+// @version      0.130.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.129.0";
+  var VERSION = "0.130.0";
 
   // shared/species.js
   var WORDS = {
@@ -38523,12 +38523,97 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (BEDS2[n]) return BEDS2[n];
     if (d && d.Craft && /\b(bed|cot|crib|nest|futon|hay|straw)\b/i.test(String(d.Craft.Name || ""))) return 5;
     if (N.bed && Date.now() < N.bedUntil) return 5;
+    const s = spotFor("sleep");
+    if (s && s.bed) return s.bed;
     return 1;
   }
   function bowlHere() {
     const d = worn("ItemDevices");
     if (!d || !d.Asset) return false;
     return d.Asset.Name === "PetBowl" || !!(d.Craft && /\b(bowl|trough|feeder|dish)\b/i.test(String(d.Craft.Name || "")));
+  }
+  var MAP_WATER = { Pool: "the pool", Shallow: "the shallows", Swamp: "the swamp water", Waves: "the water", Sea: "the sea", Ocean: "the sea", OceanCyan: "the sea", OceanCalm: "the sea" };
+  var MAP_OBJ = {
+    PetBowls: [["water", "the pet bowls"], ["food", "the pet bowls"]],
+    Fountain: [["water", "the fountain"]],
+    WishingWell: [["water", "the wishin' well"]],
+    Barrel: [["water", "the water barrel"]],
+    Sink: [["water", "the sink"]],
+    SinkDishes: [["water", "the sink"]],
+    KitchenCounterSinkSingle: [["water", "the kitchen sink"]],
+    KitchenCounterSinkWaterSingle: [["water", "the kitchen sink"]],
+    Bathtub: [["water", "the tub"]],
+    ShowerHead: [["water", "the shower"]],
+    ChampagneTower: [["water", "the champagne tower"]],
+    Cooler: [["water", "the cooler"], ["food", "the cooler"]],
+    fridge: [["food", "the fridge"], ["water", "the fridge"]],
+    stove: [["food", "the stove"]],
+    microwave: [["food", "the microwave"]],
+    KitchenCounterSingle: [["food", "the kitchen counter"]],
+    KitchenCounterStoveElectricSingle: [["food", "the stove"]],
+    KitchenCounterStoveGasSingle: [["food", "the stove"]],
+    TableBrown: [["food", "the table"]],
+    CoffeeTable: [["food", "the table"]],
+    JapaneseTable: [["food", "the low table"]],
+    Kotatsu: [["food", "the kotatsu"]],
+    WeddingCake: [["food", "the cake"]],
+    LogFire: [["food", "the campfire"]],
+    HighChair: [["food", "the high chair"]],
+    Pumpkin: [["food", "the pumpkin"]]
+  };
+  var MAP_BEDS = { PetBed: 10, Crib: 10, PinkCrib: 10, Bed: 5, BedTeal: 5, Kennel: 5, SleepingBagBlue: 5, TentBlue: 5, PillowPink: 5, FaintingCouch: 3, MedicalBed: 3 };
+  var GRAZE = ["LongGrass"];
+  var FARM_SPOT = [[/trough/, ["food", "water"], "the trough"], [/water|well|pond|drink|spring/, ["water"], "the water"], [/feed|food|hay|grain|bowl|manger/, ["food"], "the feed"], [/bed|nest|straw|kennel|bunk/, ["sleep"], "the bedding"]];
+  var farmSpots = { room: "", list: [] };
+  function needsFarmSpots(spots) {
+    const list2 = [];
+    if (spots && typeof spots === "object") for (const [name, p] of Object.entries(spots).slice(0, 40)) {
+      const X = Number(p && p[0]), Y = Number(p && p[1]);
+      if (!Number.isInteger(X) || !Number.isInteger(Y)) continue;
+      const n = String(name).toLowerCase(), hit = FARM_SPOT.find(([re]) => re.test(n));
+      if (!hit) continue;
+      list2.push({ X, Y, ks: hit[1], name: hit[2] });
+    }
+    farmSpots = { room: String(W29.ChatRoomData && W29.ChatRoomData.Name || ""), list: list2 };
+  }
+  var mapOn2 = () => {
+    try {
+      return !!(typeof W29.ChatRoomMapViewIsActive === "function" && W29.ChatRoomMapViewIsActive() && W29.Player.MapData && W29.Player.MapData.Pos && W29.MapManager && W29.MapManager.Map);
+    } catch (e) {
+      return false;
+    }
+  };
+  var allFours = () => {
+    const Pl = W29.Player || {};
+    return !!(Pl.PoseMapping && (Pl.PoseMapping.BodyFull === "AllFours" || Pl.PoseMapping.BodyLower === "Kneel" || Pl.PoseMapping.BodyLower === "KneelingSpread"));
+  };
+  function spotFor(k) {
+    if (!inRoom3() || !mapOn2()) return null;
+    const at = W29.Player.MapData.Pos, M = W29.MapManager.Map;
+    if (farmSpots.list.length && farmSpots.room === String(W29.ChatRoomData && W29.ChatRoomData.Name || "")) {
+      for (const s of farmSpots.list) if (s.ks.includes(k) && Math.abs(s.X - at.X) <= 1 && Math.abs(s.Y - at.Y) <= 1) return { name: s.name, key: "f" + s.X + "," + s.Y, amt: 1, bed: 5 };
+    }
+    let best = null;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const x = at.X + dx, y = at.Y + dy, key3 = x + "," + y;
+      let o = null, t = null;
+      try {
+        o = M.getObject(x, y);
+        t = M.getTile(x, y);
+      } catch (e) {
+        continue;
+      }
+      const os = o && o.Style ? String(o.Style) : "", ts = t && t.Style ? String(t.Style) : "";
+      if (k === "sleep") {
+        if (dx === 0 && dy === 0 && MAP_BEDS[os]) return { name: "the bed", key: key3, amt: 0, bed: MAP_BEDS[os] };
+        continue;
+      }
+      const hit = (MAP_OBJ[os] || []).find(([need]) => need === k);
+      if (hit) return { name: hit[1], key: key3, amt: 1 };
+      if (k === "water" && t && t.Type === "Water" && MAP_WATER[ts] && !best) best = { name: MAP_WATER[ts], key: key3, amt: 1 };
+      if (k === "food" && dx === 0 && dy === 0 && GRAZE.includes(ts) && allFours() && !best) best = { name: "the long grass", key: key3, amt: 0.5, graze: true };
+    }
+    return best;
   }
   var sleepRate = () => {
     const a = asleepFace(), b = bedMult();
@@ -38580,11 +38665,34 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       N.lv[k] = clamp3(N.lv[k] - dt / H2);
     }
+    if (!D2 || !sc || !sc.charging) atSpot(now2);
     save6();
     conditions(now2);
     share();
     hud2();
     dark();
+  }
+  function atSpot(now2) {
+    if (!inRoom3() || offRoom()) return;
+    N.atKey = N.atKey || {};
+    for (const k of ["water", "food"]) {
+      if (!on2(k)) continue;
+      const s = bowlHere() ? { name: "their bowl", key: "bowl", amt: 1 } : spotFor(k);
+      if (!s) {
+        N.atKey[k] = "";
+        continue;
+      }
+      if (needLevel(k) >= 0.95 || now2 - (N.bowlAt[k] || 0) < 6e4) continue;
+      const Pl = W29.Player;
+      if (typeof Pl.IsMouthBlocked === "function" && Pl.IsMouthBlocked()) continue;
+      N.bowlAt[k] = now2;
+      const messy = typeof Pl.CanTalk === "function" && !Pl.CanTalk();
+      needGive(k, BOWL * s.amt, 0);
+      if (N.atKey[k] !== s.key) {
+        N.atKey[k] = s.key;
+        roomLine(fill(pick4(s.graze ? GRAZE_LINES : messy ? BOWL_MESSY[k] : BOWL_LINES[k]), nameOf5(Pl)).replace(/%s/g, s.name));
+      }
+    }
   }
   var LINES = {
     pet: {
@@ -38760,25 +38868,29 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return true;
   }
   var BOWL_LINES = {
-    food: ["%n dips their head and eats from their bowl.", "%n noses into their bowl and gobbles down their food.", "%n eats from the bowl in front of them, rear end in the air.", "%n crunches away at their bowl, happy as anythin'."],
-    water: ["%n laps water from their bowl.", "%n dips their face to the bowl and drinks.", "%n laps noisily at their water bowl.", "%n drinks deep from the bowl in front of them."]
+    food: ["%n dips their head and eats from %s.", "%n noses into %s and gobbles down their fill.", "%n eats from %s, rear end in the air.", "%n crunches away at %s, happy as anythin'.", "%n helps themself at %s, and doesn't stop till their tummy's round.", "%n gets their face right down in %s and chows down."],
+    water: ["%n laps water from %s.", "%n dips their face to %s and drinks.", "%n laps noisily at %s.", "%n drinks deep from %s.", "%n slurps from %s, water runnin' down their chin.", "%n kneels at %s and gulps down a good long drink."]
   };
   var BOWL_MESSY = {
-    food: ["%n shoves their face into their bowl past the gag, and makes an awful mess of it.", "%n tries to eat around their gag, smearin' food all over their chin.", "%n mashes their gagged mouth into their bowl, and more ends up on their face than in them."],
-    water: ["%n dunks their face in their water bowl past the gag, splashin' everywhere.", "%n tries to drink around their gag, water runnin' down their chin.", "%n slurps at their water bowl through the gag, drippin' all over."]
+    food: ["%n shoves their face into %s past the gag, and makes an awful mess of it.", "%n tries to eat around their gag at %s, smearin' food all over their chin.", "%n mashes their gagged mouth into %s, and more ends up on their face than in them."],
+    water: ["%n dunks their face in %s past the gag, splashin' everywhere.", "%n tries to drink around their gag at %s, water runnin' down their chin.", "%n slurps at %s through the gag, drippin' all over."]
   };
+  var GRAZE_LINES = ["%n puts their face down in the long grass and grazes a while.", "%n crops at the long grass on all fours, chewin' slow.", "%n wanders along nibblin' the long grass, tail end swayin'.", "%n munches a mouthful of the long grass like a proper beast of the field."];
   function needsBowl(k) {
     if (k !== "food" && k !== "water") return "";
     const w = needWords()[k][1].toLowerCase();
     if (!on2(k)) return "Your " + w + " isn't one of your needs.";
-    if (!bowlHere()) return "There's no bowl in front of you: the game's pet bowl, or a craft set on the floor named a bowl, trough, feeder or dish.";
+    const s = bowlHere() ? { name: "their bowl", key: "bowl", amt: 1 } : spotFor(k);
+    if (!s) return "There's nothin' to " + (k === "food" ? "eat" : "drink") + " here: a bowl in front of you (the game's pet bowl, or a craft set on the floor named a bowl, trough, feeder or dish), or, in a map room, a spot right beside you (" + (k === "food" ? "the pet bowls, a kitchen, a table, the trough; the long grass on all fours" : "water, a fountain, a well, a sink, a barrel, the pet bowls, the trough") + ").";
     const Pl = W29.Player;
     if (typeof Pl.IsMouthBlocked === "function" && Pl.IsMouthBlocked()) return "Your mouth's stopped up: nothin' gets past it.";
     if (Date.now() - (N.bowlAt[k] || 0) < 6e4) return "Give it a minute: you just had some.";
     N.bowlAt[k] = Date.now();
     const messy = typeof Pl.CanTalk === "function" && !Pl.CanTalk();
-    needGive(k, BOWL, 0);
-    roomLine(fill(pick4(messy ? BOWL_MESSY[k] : BOWL_LINES[k]), nameOf5(Pl)));
+    needGive(k, BOWL * s.amt, 0);
+    N.atKey = N.atKey || {};
+    N.atKey[k] = s.key;
+    roomLine(fill(pick4(s.graze ? GRAZE_LINES : messy ? BOWL_MESSY[k] : BOWL_LINES[k]), nameOf5(Pl)).replace(/%s/g, s.name));
     return "";
   }
   function dictOf2(data) {
@@ -38976,14 +39088,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var esc3 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function more() {
     const Wd2 = needWords(), D2 = !!drone(), bowl = bowlHere(), asleep = asleepFace() || !!N.dozing;
+    const sF = bowl ? null : spotFor("food"), sW = bowl ? null : spotFor("water");
     let h2 = "<div class='more'><h4>" + (D2 ? "\u{1F916} Its systems" : "\u{1F37D} Your needs") + "</h4>";
     for (const k of NEEDS.filter(on2)) {
       const v = needLevel(k), hrs = needHours(k), left2 = k === "sleep" && !D2 && sleepRate() > 0 ? "fillin' up" : k === "sleep" && D2 ? "the farm's battery" : Math.round(v * hrs * 10) / 10 + " h left";
       h2 += "<div class='ln'><span>" + Wd2[k][0] + " " + Wd2[k][1] + "</span><span>" + Math.round(v * 100) + "% \xB7 " + left2 + "</span></div>";
     }
     h2 += "<div>";
-    if (on2("food")) h2 += "<button type='button' data-do='eat'" + (bowl ? "" : " disabled") + " title='" + (bowl ? "From your bowl" : "No bowl in front of you") + "'>\u{1F963} Eat</button>";
-    if (on2("water")) h2 += "<button type='button' data-do='drink'" + (bowl ? "" : " disabled") + " title='" + (bowl ? "From your bowl" : "No bowl in front of you") + "'>\u{1F4A7} Drink</button>";
+    if (on2("food")) h2 += "<button type='button' data-do='eat'" + (bowl || sF ? "" : " disabled") + " title='" + (bowl ? "From your bowl" : sF ? esc3("At " + sF.name) : "Nothin' to eat here: a bowl in front of you, or a spot beside you on the map") + "'>\u{1F963} Eat</button>";
+    if (on2("water")) h2 += "<button type='button' data-do='drink'" + (bowl || sW ? "" : " disabled") + " title='" + (bowl ? "From your bowl" : sW ? esc3("At " + sW.name) : "Nothin' to drink here: a bowl in front of you, or water beside you on the map") + "'>\u{1F4A7} Drink</button>";
     if (on2("sleep") && !D2) h2 += asleep ? "<button type='button' data-do='wake'>\u2600\uFE0F Wake up</button>" : "<button type='button' data-do='sleep'>\u{1F634} Curl up and sleep</button>";
     h2 += "</div>";
     const here2 = new Set((W29.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
@@ -44760,6 +44873,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         break;
       case "welcome":
         st3.welcomed = true;
+        try {
+          needsFarmSpots(m.spots);
+        } catch (e) {
+        }
         try {
           const at = onBotAccount() ? null : farmLookWanted(m.look);
           if (at != null) toBot("bodyFarmAsk", { at });

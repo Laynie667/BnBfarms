@@ -604,7 +604,7 @@
       if (!keep) dropQueuedPanels(mn);   // a panel still waitin' to go would only be patched onto the wrong one
       state.companions.set(mn, c);
       if (!keep) log("Companion hello from "+mn+" (v"+(m.ver||"?")+")");
-      if (!keep || !m.w) enqueue(makeMsg("welcome", { ver:VERSION, proto:PROTOCOL, name:plainName(mn), staff:isStaff(mn), look:farmLookAt() }, mn));   // look: which farm look for the drawn body the bot has (10y9e-farm-look.js)
+      if (!keep || !m.w) enqueue(makeMsg("welcome", { ver:VERSION, proto:PROTOCOL, name:plainName(mn), staff:isStaff(mn), look:farmLookAt(), spots:needSpots() }, mn));   // look: which farm look for the drawn body the bot has (10y9e-farm-look.js)
       later(()=>syncCompanions(), 800);
       try { companionTooOld(mn, String(m.ver||"")); } catch(e){}
       try { if (!keep) companionOutdated(mn, ver); } catch(e){ warn("update note:", e); }
@@ -717,6 +717,12 @@
   /* ───────────── names ───────────── */
 
   function charFor(mn){ try { return (W.ChatRoomCharacter||[]).find(c=>c.MemberNumber===mn)||null; } catch(e){ return null; } }
+  // the farm's spots a Companion's needs use (needs.js, Dec 27): the trough, and any spot named for water, feed, hay or bedding
+  function needSpots(){
+    const o = {};
+    for (const [n, p] of Object.entries(L.spots || {})) if (p && Number.isInteger(p.X) && Number.isInteger(p.Y) && /trough|water|well|pond|drink|spring|feed|food|hay|grain|bowl|manger|bed|nest|straw|kennel|bunk/.test(n)) o[n] = [p.X, p.Y];
+    return o;
+  }
   function plainName(mn){
     if (mn === ANON_STUD) return "an anonymous stranger at the glory stalls";
     if (mn < -1){ const tn = thingName(mn); if (tn) return tn; }   // the thing in the water, a toy that lays (10u-traps.js)   // add-ons breed with this one

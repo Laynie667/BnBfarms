@@ -57,7 +57,7 @@ const near = (a, b, e) => Math.abs(a - b) < (e || 0.002);
   ok(more() && /Your needs/.test(more().textContent) && more().querySelector('[data-do=eat]').disabled, 'click the bars: the numbers, and the bowl\'s buttons (no bowl: greyed out)');
 
   // ── a bowl ──
-  ok(/no bowl in front of you/i.test(N.needsBowl('food')), 'no bowl: they\'re told what counts as one');
+  ok(/nothin' to eat here/i.test(N.needsBowl('food')) && /bowl in front of you/.test(N.needsBowl('food')), 'no bowl: they\'re told what counts as one');
   W.Player.Appearance.push(app('ItemDevices', 'PetBowl'));
   set({ food: 0.2 }); sent.length = 0;
   ok(N.needsBowl('food') === '' && near(lv().food, 0.87) && emotes().some((t) => /bowl/.test(t)), 'the game\'s pet bowl: they eat from it (+67%), and the room sees');
@@ -73,6 +73,43 @@ const near = (a, b, e) => Math.abs(a - b) < (e || 0.002);
   S.bowlAt = {}; set({ food: 0.5 });
   ok(N.needsBowl('food') === '' && lv().food > 0.9, 'a craft on the floor named a trough counts as a bowl');
   W.Player.Appearance = W.Player.Appearance.filter((x) => x.Asset.Group.Name !== 'ItemDevices');
+
+  // ── spots on a map room's map (Dec 27, Laynie: "filled from drinking at spots, or bowls, and the same for food") ──
+  const tiles = {}, objs = {};
+  W.MapManager = { Map: { getTile: (x, y) => tiles[x + ',' + y] || { Type: 'FloorExterior', Style: 'Grass' }, getObject: (x, y) => objs[x + ',' + y] || null } };
+  W.ChatRoomMapViewIsActive = () => true; W.Player.MapData = { Pos: { X: 10, Y: 10 } };
+  tiles['11,10'] = { Type: 'Water', Style: 'Pool' };
+  S.bowlAt = {}; set({ water: 0.3, food: 0.3 }); sent.length = 0; S.at = Date.now(); N.needsTick();
+  ok(lv().water > 0.9 && near(lv().food, 0.3, 0.01) && emotes().length === 1 && /the pool/.test(emotes()[0]), 'standin\' beside the pool: they drink by themselves (+67%), the room sees it; nothin\' to eat there');
+  set({ water: 0.3 }); S.bowlAt = {}; sent.length = 0; S.at = Date.now(); N.needsTick();
+  ok(lv().water > 0.9 && emotes().length === 0, '...another mouthful a minute later, quiet this time (still at the same spot)');
+  set({ water: 0.3 }); S.at = Date.now(); N.needsTick();
+  ok(near(lv().water, 0.3, 0.01), '...and not more than a mouthful a minute');
+  delete tiles['11,10']; objs['9,9'] = { Type: 'FloorDecorationAnimal', Style: 'PetBowls' };
+  S.bowlAt = {}; set({ water: 0.3, food: 0.3 }); sent.length = 0; S.at = Date.now(); N.needsTick();
+  ok(lv().water > 0.9 && lv().food > 0.9 && emotes().length === 2 && emotes().every((t) => /pet bowls/.test(t)), 'the pet bowls on the map: food and water both');
+  delete objs['9,9']; objs['10,11'] = { Type: 'FloorObstacle', Style: 'Fountain' };
+  S.bowlAt = {}; set({ water: 0.3 }); sent.length = 0;
+  ok(N.needsBowl('water') === '' && lv().water > 0.9 && /fountain/.test(emotes()[0]), 'the 💧 Drink button (or /needs drink) at the fountain');
+  ok(/nothin' to eat here/.test(N.needsBowl('food')), '...but there\'s nothin\' to eat at a fountain');
+  delete objs['10,11']; tiles['10,10'] = { Type: 'FloorExterior', Style: 'LongGrass' };
+  S.bowlAt = {}; set({ food: 0.3 }); S.at = Date.now(); N.needsTick();
+  ok(near(lv().food, 0.3, 0.01), 'the long grass: not grazed standin\' up');
+  W.Player.PoseMapping = { BodyFull: 'AllFours' }; sent.length = 0; S.at = Date.now(); N.needsTick();
+  ok(near(lv().food, 0.3 + 0.67 * 0.5 * 1.5, 0.02) && /long grass/.test(emotes()[0]), '...on all fours, they graze it (half a mouthful, and on all fours it counts half again)');
+  W.Player.PoseMapping = {}; delete tiles['10,10'];
+  objs['10,10'] = { Type: 'FloorDecorationAnimal', Style: 'PetBed' }; set({ sleep: 0.2 }); S.at = Date.now() - 36000; N.needsTick();
+  ok(lv().sleep > 0.2 + 0.04, 'a pet bed on the map counts as bein\' in bed: sleep comes back');
+  delete objs['10,10'];
+  N.needsFarmSpots({ trough: [20, 20], 'speaker-1': [3, 3], hay: [30, 30] });
+  W.Player.MapData.Pos = { X: 21, Y: 19 }; S.bowlAt = {}; set({ water: 0.3, food: 0.3 }); sent.length = 0; S.at = Date.now(); N.needsTick();
+  ok(lv().water > 0.9 && lv().food > 0.9 && emotes().some((t) => /the trough/.test(t)), 'the farm\'s trough spot (from the bot): food and water');
+  W.Player.MapData.Pos = { X: 30, Y: 30 }; S.bowlAt = {}; set({ water: 0.3, food: 0.3 }); S.at = Date.now(); N.needsTick();
+  ok(near(lv().water, 0.3, 0.01) && lv().food > 0.9, '...a spot named hay: food, not water');
+  W.ChatRoomData = { Name: 'Somewhere Else' }; S.bowlAt = {}; set({ food: 0.3 }); S.at = Date.now(); N.needsTick();
+  ok(near(lv().food, 0.3, 0.01), '...and only in the farm\'s own room');
+  W.ChatRoomData = { Name: 'B&B Farm' }; N.needsFarmSpots(null);
+  W.ChatRoomMapViewIsActive = () => false; delete W.Player.MapData; S.bowlAt = {};
 
   // ── somebody's care ──
   set({ food: 0.2, love: 0.2 });

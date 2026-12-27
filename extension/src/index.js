@@ -54,7 +54,7 @@ import { initDrone, onDroneMsg, droneHides, droneHello, droneSafe, droneNow, dro
 import { initNuggetCut, onNugMsg } from "./nuggetcut.js";   // a nugget drone drawn without limbs, on every screen (Dec 8)
 import { initAddonLoad } from "./addonload.js";   // other people's add-ons in one click: BC+ since FUSAM dropped it (Dec 23)
 import { initPlainText } from "./plaintext.js";
-import { initNeeds, onNeedsMsg, onNeedsFarm, needsCmd, needGive, needsSafe } from "./needs.js";   // food, water, sleep, love (Dec 25)
+import { initNeeds, onNeedsMsg, onNeedsFarm, needsCmd, needGive, needsSafe, needsFarmSpots } from "./needs.js";   // food, water, sleep, love (Dec 25)
 import { initClicker, onClickMsg, clickCmd, clickAt, clickTakes } from "./clicker.js";   // clicker trainin' (Dec 25)
 import { routineScene } from "./droneroutine.js";   // BC+'s messages read as plain text before BC+ sees them (Dec 24)
 
@@ -336,6 +336,7 @@ function onFarmMsg(m) {
     case "ping": hello(); break;
     case "welcome":
       st.welcomed = true;
+      try { needsFarmSpots(m.spots); } catch (e) { /* fine */ }   // the farm's trough, water and bedding, for the needs (Dec 27)
       try { const at = onBotAccount() ? null : farmLookWanted(m.look); if (at != null) toBot("bodyFarmAsk", { at }); } catch (e) { /* the drawn body isn't loaded */ }   // the farm's look for the drawn body (drawnbody.js)
       if (!onBotAccount()) setTimeout(() => { try { tranceHello(); } catch (e) { /* fine */ } }, 1500);   // what the farm needs to know about your LSCG (trance.js)
       st.panel.setWelcome(m);

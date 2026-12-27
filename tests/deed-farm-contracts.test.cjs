@@ -131,7 +131,7 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   // no human left: the muzzle, and a greetin' in her own animal's voice; fun: none
   n=sent.length; await say(610,'?contract offer nhl Moo 4h',1500);
   const cn=msgsTo(500,'deedOffer',n).pop().c;
-  ok(cn.mins===240 && cn.hard && cn.puns.length===3 && cn.puns[0].kind==='item' && cn.puns[0].asset==='MuzzleGag' && cn.puns[0].mins===30 && cn.clauses.find(k=>k.rule==='social.greet').set.words==='Moo!' && cn.clauses.find(k=>k.rule==='social.greet').pi.join()==='0,2', "no human left, four hours: hardcore, the farm's muzzle for a missed greetin', and the greetin' is a moo");
+  ok(cn.mins===240 && !cn.hard && cn.puns.length===3 && cn.puns[0].kind==='item' && cn.puns[0].asset==='MuzzleGag' && cn.puns[0].mins===30 && cn.clauses.find(k=>k.rule==='social.greet').set.words==='Moo!' && cn.clauses.find(k=>k.rule==='social.greet').pi.join()==='0,2', "no human left, four hours: not hardcore (Dec 27), the farm's muzzle for a missed greetin', and the greetin' is a moo");
   await hid(500,'deedAnswer',{id:cn.id,ok:false},600);
   n=sent.length; await say(610,'?contract offer fun Moo 4h',1500);
   const cf=msgsTo(500,'deedOffer',n).pop().c;

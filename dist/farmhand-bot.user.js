@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.142.0
+// @version      0.142.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -1933,7 +1933,6 @@
       rules["control.leash"] = makeSpec("control.leash", { minimumRole: "Whitelist" });
       rules["control.nickname"] = makeSpec("control.nickname", { nickname: nick });
       rules["control.profile"] = makeSpec("control.profile");
-      rules["protect.hardcore"] = makeSpec("protect.hardcore");
     }
     return rules;
   }
@@ -9043,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.142.0";
+  var VERSION = "0.142.1";
   var COMPANION_VERSION = "0.130.0";
 
   // bot-parts:farmhand-bot-parts

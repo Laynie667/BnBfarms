@@ -189,7 +189,8 @@ export function templateRules(depth, who, farm) {
     rules["control.leash"] = makeSpec("control.leash", { minimumRole: "Whitelist" });
     rules["control.nickname"] = makeSpec("control.nickname", { nickname: nick });
     rules["control.profile"] = makeSpec("control.profile");
-    rules["protect.hardcore"] = makeSpec("protect.hardcore");
+    // (Dec 27, Laynie: "nhl contracts should not auto put livestock in hardcore mode": no hardcore rule; hardcore is
+    // only ever their own pick, or a keyholder's, in their Deed or Dispensary)
   }
   return rules;
 }

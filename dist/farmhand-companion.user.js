@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.130.0
+// @version      0.130.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.130.0";
+  var VERSION = "0.130.1";
 
   // shared/species.js
   var WORDS = {
@@ -30295,6 +30295,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const p = ctx2 && ctx2.prefs && ctx2.prefs() || {}, n = p.filmVol == null ? FILM_VOL_DEFAULT : Number(p.filmVol);
     return Math.max(0, Math.min(1, (Number.isFinite(n) ? n : FILM_VOL_DEFAULT) / 100));
   };
+  function filmFit() {
+    const v = V.filmV, fr = V.el && V.el.querySelector("iframe.film");
+    if (!v || !fr) return;
+    const vr = v.videoWidth / v.videoHeight, ar = fr.clientWidth / fr.clientHeight;
+    const whole2 = !!(V.on && V.on.t && V.on.t.fit === "contain");
+    const fit = !whole2 && vr > 0 && ar > 0 && Number.isFinite(vr) && Number.isFinite(ar) && 1 - Math.min(vr, ar) / Math.max(vr, ar) <= 0.2 ? "cover" : "contain";
+    if (v.style.objectFit !== fit) v.style.objectFit = fit;
+  }
   function filmStart() {
     const fr = V.el && V.el.querySelector("iframe.film");
     if (!fr) return;
@@ -30333,6 +30341,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     });
     v.addEventListener("error", filmErr);
     for (const k of ["timeupdate", "durationchange", "loadedmetadata"]) v.addEventListener(k, filmBarSync);
+    v.addEventListener("loadedmetadata", filmFit);
     v.addEventListener("click", (e) => {
       e.stopPropagation();
       filmHold(!V.filmHeld);
@@ -31078,6 +31087,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const r = c.getBoundingClientRect(), w = r.width * split / 2e3;
     Object.assign(V.el.style, { left: r.left + "px", top: r.top + "px", width: w + "px", height: r.height + "px" });
+    try {
+      filmFit();
+    } catch (e) {
+    }
     V.el.classList.toggle("calm", calmNow());
     const cw = Math.round(w) || 500, ch = Math.round(r.height) || 1e3;
     V.el.style.setProperty("--R", Math.ceil(Math.hypot(cw, ch) / 2) + "px");
@@ -32995,7 +33008,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         h("select", { title: "how see-through the pictures are", onchange: (e) => set2("picOp", Number(e.target.value)) }, [0.2, 0.35, 0.5, 0.65].map((v) => opt2(v, "pictures " + Math.round(v * 100) + "%", M.picOp))),
         h("select", { title: "how often a word shows", onchange: (e) => set2("wordEvery", Number(e.target.value)) }, [2, 3, 4, 6].map((v) => opt2(v, "a word every " + v + " s", M.wordEvery))),
         h("select", { title: "how bright a word gets", onchange: (e) => set2("wordOp", Number(e.target.value)) }, [[0.25, "faint words"], [0.45, "soft words"], [0.6, "strong words"]].map(([v, l]) => opt2(v, l, M.wordOp))),
-        h("select", { onchange: (e) => set2("fit", e.target.value) }, opt2("cover", "pictures fill", M.fit), opt2("contain", "whole pictures", M.fit))
+        h("select", { onchange: (e) => set2("fit", e.target.value) }, opt2("cover", "pictures and films fill", M.fit), opt2("contain", "whole pictures and films", M.fit))
       ),
       h(
         "div",

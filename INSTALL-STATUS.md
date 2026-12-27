@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.2.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.130.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.130.1** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.0** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.32.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.130.1: visor films fill the room's part of the screen when that only trims a little (no bars at the sides on a wide room), and show whole on a square one**
 - **Bot 0.142.1: No Human Left contracts no longer put livestock in hardcore**
 - **Bot 0.142.0 + Companion 0.130.0: needs: eat and drink by themselves at spots on a map room's map (water, fountains, wells, sinks, barrels, pet bowls; kitchens, tables, the long grass on all fours), the farm's trough and feed spots from the bot, beds on the map count as bed**
 - **Companion 0.129.0 + Deed 0.32.0: super dice from the Companion's Play tab (a 🎲 Super dice row: pick who from a drop-down of your room, and the Deed's challenge opens with them picked); the Deed's Dice screen has the same drop-down**

@@ -449,6 +449,17 @@ export const filmMuted = () => { try { return LS.getItem(MUTE_KEY) === "1"; } ca
 // plenty turn that right down to hush the game's dings, and then heard nothin' from a film.
 export const FILM_VOL_DEFAULT = 80;
 const filmVol = () => { const p = (ctx && ctx.prefs && ctx.prefs()) || {}, n = p.filmVol == null ? FILM_VOL_DEFAULT : Number(p.filmVol); return Math.max(0, Math.min(1, (Number.isFinite(n) ? n : FILM_VOL_DEFAULT) / 100)); };
+// (Dec 27, Laynie: "there are still some margins on the left and right when playing video's via the visor") a film
+// fills the visor when that only trims a little off its edges (a fifth at most: a wide film on a wide room), and shows
+// whole when fillin' would cut a lot away (a wide film on a square room); the crafter's "whole pictures and films" keeps
+// it whole always
+function filmFit() {
+  const v = V.filmV, fr = V.el && V.el.querySelector("iframe.film"); if (!v || !fr) return;
+  const vr = v.videoWidth / v.videoHeight, ar = fr.clientWidth / fr.clientHeight;
+  const whole = !!(V.on && V.on.t && V.on.t.fit === "contain");
+  const fit = !whole && vr > 0 && ar > 0 && Number.isFinite(vr) && Number.isFinite(ar) && 1 - Math.min(vr, ar) / Math.max(vr, ar) <= 0.2 ? "cover" : "contain";
+  if (v.style.objectFit !== fit) v.style.objectFit = fit;
+}
 function filmStart() {
   const fr = V.el && V.el.querySelector("iframe.film"); if (!fr) return;
   let doc = null; try { doc = fr.contentDocument; } catch (e) { doc = null; }
@@ -465,6 +476,7 @@ function filmStart() {
   // the screen; held or let go from outside (the little floatin' window's own buttons, the keyboard's media keys) is the
   // same as the ⏯
   for (const k of ["timeupdate", "durationchange", "loadedmetadata"]) v.addEventListener(k, filmBarSync);
+  v.addEventListener("loadedmetadata", filmFit);
   v.addEventListener("click", (e) => { e.stopPropagation(); filmHold(!V.filmHeld); });
   v.addEventListener("dblclick", (e) => { e.stopPropagation(); filmFull(); });
   v.addEventListener("pause", () => { if (v.ended || V.filmV !== v || Date.now() - (V.filmQuiet || 0) < 1500 || !v.getAttribute("src")) return; if (!V.filmHeld) filmHold(true); });
@@ -943,6 +955,7 @@ function place() {
   try { if (typeof W.ChatRoomMapViewIsActive === "function" && W.ChatRoomMapViewIsActive() && Number(W.ChatRoomMapViewSplitPosition) > 0) split = Math.max(500, Math.min(2000, Number(W.ChatRoomMapViewSplitPosition))); } catch (e) { /* half */ }
   const r = c.getBoundingClientRect(), w = r.width * split / 2000;
   Object.assign(V.el.style, { left: r.left + "px", top: r.top + "px", width: w + "px", height: r.height + "px" });
+  try { filmFit(); } catch (e) { /* no film */ }
   V.el.classList.toggle("calm", calmNow());
   const cw = Math.round(w) || 500, ch = Math.round(r.height) || 1000;
   V.el.style.setProperty("--R", Math.ceil(Math.hypot(cw, ch) / 2) + "px");   // (the kaleidoscope's reach: to the corners)
@@ -2102,7 +2115,7 @@ export function visorMakerCards(pctx) {
       h("select", { title: "how see-through the pictures are", onchange: (e) => set("picOp", Number(e.target.value)) }, [0.2, 0.35, 0.5, 0.65].map((v) => opt(v, "pictures " + Math.round(v * 100) + "%", M.picOp))),
       h("select", { title: "how often a word shows", onchange: (e) => set("wordEvery", Number(e.target.value)) }, [2, 3, 4, 6].map((v) => opt(v, "a word every " + v + " s", M.wordEvery))),
       h("select", { title: "how bright a word gets", onchange: (e) => set("wordOp", Number(e.target.value)) }, [[0.25, "faint words"], [0.45, "soft words"], [0.6, "strong words"]].map(([v, l]) => opt(v, l, M.wordOp))),
-      h("select", { onchange: (e) => set("fit", e.target.value) }, opt("cover", "pictures fill", M.fit), opt("contain", "whole pictures", M.fit))),
+      h("select", { onchange: (e) => set("fit", e.target.value) }, opt("cover", "pictures and films fill", M.fit), opt("contain", "whole pictures and films", M.fit))),
     h("div", null, muted("The spiral:"),
       h("select", { onchange: (e) => set("spiral", e.target.value) }, SPIRALS.map((v) => opt(v, SPIRAL_NAMES[v] || v, M.spiral))),
       h("select", { onchange: (e) => set("spin", e.target.value) }, SPINS.map((v) => opt(v, { slow: "turnin' slow", slower: "slower", still: "still" }[v], M.spin))),

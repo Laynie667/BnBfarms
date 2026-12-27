@@ -5,7 +5,7 @@
   "type": "module",
   "versions": {
     "bot": "0.142.1",
-    "companion": "0.130.0",
+    "companion": "0.130.1",
     "watcher": "1.0.5",
     "dispensary": "0.40.0",
     "deed": "0.32.0"

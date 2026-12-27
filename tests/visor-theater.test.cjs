@@ -110,6 +110,13 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   // ── its own controls (Dec 25, Laynie: "pause and play, drag to skip? more support for picture in picture modes?") ──
   const bar = () => el().querySelector('.bar'), pp = () => bar().querySelector('.pp'), sk = () => bar().querySelector('.sk'), tm = () => bar().querySelector('.tm');
   const FV = film().ownerDocument.defaultView, fire = (k) => film().dispatchEvent(new FV.Event(k));
+  // (Dec 27) a wide film on a wide room fills it (no bars at the sides); on a square room it shows whole
+  { const fr = frame(), dim = (o, k, v) => Object.defineProperty(o, k, { configurable: true, get: () => v });
+    dim(film(), 'videoWidth', 1920); dim(film(), 'videoHeight', 1080); dim(fr, 'clientWidth', 1600); dim(fr, 'clientHeight', 800); fire('loadedmetadata');
+    const wide = film().style.objectFit;
+    dim(fr, 'clientWidth', 800); fire('loadedmetadata');
+    ok(wide === 'cover' && film().style.objectFit === 'contain', 'a wide film on a wide room fills it, no bars at the sides; on a square room it shows whole (Laynie, Dec 27)', [wide, film().style.objectFit]);
+    dim(fr, 'clientWidth', 1600); fire('loadedmetadata'); }
   film()._d = 600; film().currentTime = 30; fire('timeupdate');
   ok(bar() && pp() && sk() && bar().querySelector('.fs') && bar().querySelector('.pip') && tm().textContent === '0:30 / 10:00' && Number(sk().max) === 600 && Number(sk().value) === 30, 'a film straight from its file gets a player: \u23ef, how far in (0:30 / 10:00), a bar to drag, fill the screen, pop it out');
   pp().click();

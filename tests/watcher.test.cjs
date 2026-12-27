@@ -62,5 +62,15 @@ W.eval(fs.readFileSync(path.join(__dirname,'../dist/farm-watcher.user.js'),'utf8
   // a reload carries on
   await wait(100); FW.command('stop');
   ok(!FW.state().on && /stopped \(stopped by hand\)/.test(FW.fileText()), 'stop');
+  // (Dec 26) the 👁 button asks how long with its own buttons: the BC Client has no prompt() box
+  W.prompt=()=>{ throw new Error('prompt() is not supported.'); };
+  const eye=[...W.document.querySelectorAll('div')].find(d=>/^👁/.test(d.textContent||'')&&d.style.position==='fixed');
+  W.URL.createObjectURL=()=>'blob:x'; W.HTMLAnchorElement.prototype.click=function(){};
+  eye.dispatchEvent(new W.MouseEvent('click'));
+  const pick=W.document.getElementById('farm-watch-pick');
+  ok(!!pick && [...pick.querySelectorAll('button')].map(b=>b.textContent).join(',')==='15 min,30 min,1 h,2 h,4 h', 'clicking the 👁 offers how long to record (no prompt() box)');
+  [...pick.querySelectorAll('button')][0].dispatchEvent(new W.MouseEvent('click'));
+  ok(FW.state().on && !W.document.getElementById('farm-watch-pick') && FW.state().until-Date.now()>14*60000 && FW.state().until-Date.now()<16*60000, '...and a pick starts it for that long');
+  FW.command('stop');
   out(fails ? fails+' FAILED' : 'ALL PASSED'); process.exit(fails?1:0);
 })();

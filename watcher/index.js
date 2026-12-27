@@ -310,6 +310,24 @@ function say(text) {
 // the watcher's own notes shouldn't be recorded as LOCAL lines
 function origLocal(h) { const f = W.ChatRoomSendLocal; const was = S.on; S.on = false; try { f(h); } finally { S.on = was; } }
 
+// how long to record: little buttons under the 👁 (Dec 26: it used the browser's prompt() box, and the BC Client has
+// none, so a click there did nothing)
+function pickMinutes() {
+  try {
+    const old = W.document.getElementById("farm-watch-pick"); if (old) { old.remove(); return; }
+    const box = W.document.createElement("div"); box.id = "farm-watch-pick";
+    box.style.cssText = "position:fixed;top:28px;right:4px;z-index:99999;font:12px sans-serif;padding:6px 8px;border-radius:8px;background:#222;color:#ddd;box-shadow:0 2px 8px rgba(0,0,0,.5)";
+    const t = W.document.createElement("div"); t.textContent = "👁 Record for:"; t.style.marginBottom = "4px"; box.appendChild(t);
+    for (const m of [15, 30, 60, 120, 240]) {
+      const b = W.document.createElement("button"); b.type = "button"; b.textContent = m < 60 ? m + " min" : (m / 60) + " h";
+      b.style.cssText = "margin:0 3px 0 0;padding:2px 7px;border-radius:6px;border:1px solid #555;background:#333;color:#eee;cursor:pointer;font:12px sans-serif";
+      b.addEventListener("click", () => { box.remove(); start(m); });
+      box.appendChild(b);
+    }
+    W.document.body.appendChild(box);
+  } catch (e) { start(60); }
+}
+
 // ── the 👁 button ────────────────────────────────────────────
 let btn = null;
 function badge() {
@@ -318,7 +336,7 @@ function badge() {
       btn = W.document.createElement("div");
       btn.style.cssText = "position:fixed;top:4px;right:4px;z-index:99999;font:12px sans-serif;padding:3px 7px;border-radius:9px;cursor:pointer;opacity:0.75;user-select:none";
       btn.title = "Farm Watcher: click to start/stop, right-click to save";
-      btn.addEventListener("click", () => { if (S.on) finish("stopped by hand"); else { const m = W.prompt("Farm Watcher: record for how many minutes?", "60"); if (m !== null) start(m); } });
+      btn.addEventListener("click", () => { if (S.on) finish("stopped by hand"); else pickMinutes(); });
       btn.addEventListener("contextmenu", (e) => { e.preventDefault(); download(); });
       W.document.body.appendChild(btn);
     }

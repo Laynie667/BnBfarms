@@ -16,7 +16,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.128.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.0** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.31.0** |
-| Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.4** |
+| Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
 
 ## Sending a watch report
 
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Watcher 1.0.5: the 👁 button picks how long with its own buttons (the BC Client has no prompt() box, so a click did nothing)**
 - **Bot 0.141.1: the bot's own login form (the BC Client has no prompt() boxes, so its login was never saved)**. Click the 🌾 badge (or the menu's "set bot login") for a little form: name, password, Enter saves, and on a login screen the bot logs straight in.
 - **Deed 0.31.0: Deed 0.31.0: super dice modes, Free play (nothing at stake, the dice kit free) and Hard mode (the match's loser pays every round's forfeit; also for dice punishments against the house); buy buttons on the duel (bought and used on your turn, a stock-up shop off it; ribbons on the farm, money elsewhere); lines said out loud in chat count, and quiet lines let the line itself through**
 - **Bot 0.141.0 + Companion 0.128.0 + Deed 0.30.0: Dice kit for super dice: dice-ups (d4/d6/d8/d10 added to a roll, never past the die), max roll (one under the die) and sabotage (their next roll halved or cut to a third), used on your turn; bought with ribbons on the farm (kept in the farm's books, store Dice kit shelf, ?dicekit, the farm confirms each use to both players) or the game's money elsewhere; 'ribbons on it': the winner takes a tenth of the loser's ribbons on the farm, or money elsewhere**

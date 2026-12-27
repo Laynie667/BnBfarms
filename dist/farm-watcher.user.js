@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farm Watcher (diagnostics)
 // @namespace    bnbfarm
-// @version      1.0.4
+// @version      1.0.5
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farm-watcher.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farm-watcher.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -27,7 +27,7 @@
 (() => {
   // watcher/index.js
   var W = typeof unsafeWindow !== "undefined" && unsafeWindow ? unsafeWindow : window;
-  var VERSION = true ? "1.0.4" : "dev";
+  var VERSION = true ? "1.0.5" : "dev";
   var KEY = "farm_watch_v1";
   var MAX_LINES = 8e4;
   var MAX_CHARS = 9e6;
@@ -504,6 +504,36 @@
       S.on = was;
     }
   }
+  function pickMinutes() {
+    try {
+      const old = W.document.getElementById("farm-watch-pick");
+      if (old) {
+        old.remove();
+        return;
+      }
+      const box = W.document.createElement("div");
+      box.id = "farm-watch-pick";
+      box.style.cssText = "position:fixed;top:28px;right:4px;z-index:99999;font:12px sans-serif;padding:6px 8px;border-radius:8px;background:#222;color:#ddd;box-shadow:0 2px 8px rgba(0,0,0,.5)";
+      const t = W.document.createElement("div");
+      t.textContent = "\u{1F441} Record for:";
+      t.style.marginBottom = "4px";
+      box.appendChild(t);
+      for (const m of [15, 30, 60, 120, 240]) {
+        const b = W.document.createElement("button");
+        b.type = "button";
+        b.textContent = m < 60 ? m + " min" : m / 60 + " h";
+        b.style.cssText = "margin:0 3px 0 0;padding:2px 7px;border-radius:6px;border:1px solid #555;background:#333;color:#eee;cursor:pointer;font:12px sans-serif";
+        b.addEventListener("click", () => {
+          box.remove();
+          start(m);
+        });
+        box.appendChild(b);
+      }
+      W.document.body.appendChild(box);
+    } catch (e) {
+      start(60);
+    }
+  }
   var btn = null;
   function badge() {
     try {
@@ -513,10 +543,7 @@
         btn.title = "Farm Watcher: click to start/stop, right-click to save";
         btn.addEventListener("click", () => {
           if (S.on) finish("stopped by hand");
-          else {
-            const m = W.prompt("Farm Watcher: record for how many minutes?", "60");
-            if (m !== null) start(m);
-          }
+          else pickMinutes();
         });
         btn.addEventListener("contextmenu", (e) => {
           e.preventDefault();

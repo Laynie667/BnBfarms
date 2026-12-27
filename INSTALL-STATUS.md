@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.141.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.141.1** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.0** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.141.1: the bot's own login form (the BC Client has no prompt() boxes, so its login was never saved)**. Click the 🌾 badge (or the menu's "set bot login") for a little form: name, password, Enter saves, and on a login screen the bot logs straight in.
 - **Deed 0.31.0: Deed 0.31.0: super dice modes, Free play (nothing at stake, the dice kit free) and Hard mode (the match's loser pays every round's forfeit; also for dice punishments against the house); buy buttons on the duel (bought and used on your turn, a stock-up shop off it; ribbons on the farm, money elsewhere); lines said out loud in chat count, and quiet lines let the line itself through**
 - **Bot 0.141.0 + Companion 0.128.0 + Deed 0.30.0: Dice kit for super dice: dice-ups (d4/d6/d8/d10 added to a roll, never past the die), max roll (one under the die) and sabotage (their next roll halved or cut to a third), used on your turn; bought with ribbons on the farm (kept in the farm's books, store Dice kit shelf, ?dicekit, the farm confirms each use to both players) or the game's money elsewhere; 'ribbons on it': the winner takes a tenth of the loser's ribbons on the farm, or money elsewhere**
 - **Deed 0.29.0: Super dice: each player rolls when ready (Roll button, /deed roll, or 'Roll for me'; a roll left 10 minutes goes by itself); a duel on screen with nerve bars, hearts, a tumbling die and banners, shown to watchers with the Deed too; stakes made in the punishment maker (pieces, crafts, outfit codes, outfits, curses, doses, rule sets, lines, shifts); super dice against the house as a punishment kind, played by the player's own Deed**

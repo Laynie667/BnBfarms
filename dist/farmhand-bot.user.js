@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.141.0
+// @version      0.141.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9043,7 +9043,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.141.0";
+  var VERSION = "0.141.1";
   var COMPANION_VERSION = "0.128.0";
 
   // bot-parts:farmhand-bot-parts
@@ -11225,14 +11225,124 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return { user: GM_getValue("bnb_user", ""), pass: GM_getValue("bnb_pass", "") };
     }
     function promptCreds() {
-      const u = W.prompt("Bot account NAME:", GM_getValue("bnb_user", ""));
-      if (u === null) return;
-      const p = W.prompt("Bot account PASSWORD:");
-      if (p === null) return;
-      GM_setValue("bnb_user", u.trim());
-      GM_setValue("bnb_pass", p);
-      GM_setValue("bnb_login_bad", "");
-      W.alert("Saved. Reload the page.");
+      const doc = W.document;
+      const open = doc.getElementById("bnb-login-form");
+      if (open) {
+        try {
+          open.querySelector("input").focus();
+        } catch (e) {
+        }
+        return;
+      }
+      const had = getCreds();
+      const box = doc.createElement("div");
+      box.id = "bnb-login-form";
+      box.style.cssText = [
+        "position:fixed",
+        "top:34px",
+        "left:4px",
+        "z-index:2147483647",
+        "background:rgba(20,15,10,.95)",
+        "color:#ffd98a",
+        "font:13px/1.5 sans-serif",
+        "padding:10px 12px",
+        "border:1px solid #8a6a3a",
+        "border-radius:6px",
+        "width:270px",
+        "box-shadow:0 4px 14px rgba(0,0,0,.5)"
+      ].join(";");
+      const line = (t, css) => {
+        const d = doc.createElement("div");
+        d.textContent = t;
+        if (css) d.style.cssText = css;
+        box.appendChild(d);
+        return d;
+      };
+      line("\u{1F33E} The farm bot's login", "font-weight:bold;margin-bottom:6px");
+      const field = (label, type, value, hint) => {
+        line(label, "font-size:12px;opacity:.85");
+        const i = doc.createElement("input");
+        i.type = type;
+        i.value = value || "";
+        i.spellcheck = false;
+        i.autocomplete = type === "password" ? "new-password" : "off";
+        if (hint) i.placeholder = hint;
+        i.style.cssText = "width:100%;box-sizing:border-box;margin:2px 0 8px;padding:4px 6px;border-radius:4px;border:1px solid #8a6a3a;background:#fff8ea;color:#222;font:13px sans-serif";
+        box.appendChild(i);
+        return i;
+      };
+      const u = field("Account name (the one you log in with)", "text", had.user);
+      const p = field("Password", "password", "", had.pass ? "one is saved: type it only to change it" : "");
+      const msg = line("", "font-size:12px;color:#ff9b9b;min-height:1em");
+      const row = doc.createElement("div");
+      row.style.cssText = "display:flex;gap:6px;justify-content:flex-end;margin-top:4px";
+      box.appendChild(row);
+      const button = (t, fn, strong) => {
+        const b = doc.createElement("button");
+        b.type = "button";
+        b.textContent = t;
+        b.style.cssText = "cursor:pointer;padding:3px 10px;border-radius:4px;border:1px solid #8a6a3a;font:12px sans-serif;" + (strong ? "background:#ffd98a;color:#2a1d0c;font-weight:bold" : "background:#3a2c18;color:#ffd98a");
+        b.addEventListener("click", fn);
+        row.appendChild(b);
+        return b;
+      };
+      const close = () => {
+        try {
+          box.remove();
+        } catch (e) {
+        }
+      };
+      const save = () => {
+        const user = u.value.trim(), pass = p.value;
+        if (!user) {
+          msg.textContent = "The account name, please.";
+          u.focus();
+          return;
+        }
+        if (!pass && !(had.pass && user === had.user)) {
+          msg.textContent = "And its password.";
+          p.focus();
+          return;
+        }
+        GM_setValue("bnb_user", user);
+        if (pass) GM_setValue("bnb_pass", pass);
+        GM_setValue("bnb_login_bad", "");
+        state.loginTried = 0;
+        state.lastLoginAttempt = 0;
+        close();
+        if (onLoginScreen()) {
+          setBadge("login saved: loggin' in\u2026");
+          try {
+            tryLogin();
+          } catch (e) {
+            warn(e);
+          }
+        } else setBadge("login saved \u2713 (used next time the bot logs in)", "#b6f0a0");
+      };
+      if (had.user || had.pass) button("Forget it", () => {
+        GM_setValue("bnb_user", "");
+        GM_setValue("bnb_pass", "");
+        close();
+        setBadge("no login saved \u2014 click me", "#ff9b9b");
+      });
+      button("Cancel", close);
+      button("Save", save, true);
+      for (const ev of ["keydown", "keyup", "keypress"]) box.addEventListener(ev, (e) => {
+        e.stopPropagation();
+        if (ev !== "keydown") return;
+        if (e.key === "Enter") {
+          e.preventDefault();
+          save();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          close();
+        }
+      });
+      doc.body.appendChild(box);
+      try {
+        (had.user ? p : u).focus();
+      } catch (e) {
+      }
     }
     function clearCreds() {
       GM_setValue("bnb_user", "");
@@ -11514,7 +11624,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!user || !pass || !state.loginSent || Date.now() - state.lastLoginAttempt > 2e4) return;
       const print = credPrint(user, pass), was = loginBad(), b = { p: print, at: Date.now(), n: was && was.p === print ? (was.n || 1) + 1 : 1 };
       GM_setValue("bnb_login_bad", JSON.stringify(b));
-      warn("The game refused the saved login (wrong name or password, or the server's not right yet). Tryin' it again in " + Math.round(loginBadWait(b) / 6e4) + " minutes; log in by hand, or save the right one in the Tampermonkey menu, any time.");
+      warn("The game refused the saved login (wrong name or password, or the server's not right yet). Tryin' it again in " + Math.round(loginBadWait(b) / 6e4) + " minutes; log in by hand, or click the \u{1F33E} badge and save the right one, any time.");
     }
     function tryLogin() {
       const { user, pass } = getCreds();

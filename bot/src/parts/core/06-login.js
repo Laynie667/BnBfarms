@@ -70,13 +70,65 @@
   /* ───────────── credentials & badge ───────────── */
 
   function getCreds(){ return { user:GM_getValue("bnb_user",""), pass:GM_getValue("bnb_pass","") }; }
+  /* (Dec 26, Laynie: "need to fix the bots login info thing so i can enter the info into it. Currently, i keep having to
+     login by hand.") THE LOGIN FORM IS THE BOT'S OWN. It used the browser's prompt() boxes, and the BC Client has none
+     (prompt() throws there), so "set bot login" did nothing and the bot never had a login to use. Now it's a little form
+     on the page, opened from the badge or the menu, the same in every browser and in the client. Enter saves, Esc
+     closes, and keys typed in it never reach the game. Once saved, the bot logs straight in if it's on a login screen. */
   function promptCreds(){
-    const u = W.prompt("Bot account NAME:", GM_getValue("bnb_user",""));
-    if (u === null) return;
-    const p = W.prompt("Bot account PASSWORD:");
-    if (p === null) return;
-    GM_setValue("bnb_user", u.trim()); GM_setValue("bnb_pass", p); GM_setValue("bnb_login_bad", "");   // a new login gets tried
-    W.alert("Saved. Reload the page.");
+    const doc = W.document;
+    const open = doc.getElementById("bnb-login-form");
+    if (open){ try { open.querySelector("input").focus(); } catch(e){} return; }
+    const had = getCreds();
+    const box = doc.createElement("div"); box.id = "bnb-login-form";
+    box.style.cssText = ["position:fixed","top:34px","left:4px","z-index:2147483647","background:rgba(20,15,10,.95)",
+      "color:#ffd98a","font:13px/1.5 sans-serif","padding:10px 12px","border:1px solid #8a6a3a","border-radius:6px",
+      "width:270px","box-shadow:0 4px 14px rgba(0,0,0,.5)"].join(";");
+    const line = (t, css) => { const d = doc.createElement("div"); d.textContent = t; if (css) d.style.cssText = css; box.appendChild(d); return d; };
+    line("🌾 The farm bot's login", "font-weight:bold;margin-bottom:6px");
+    const field = (label, type, value, hint) => {
+      line(label, "font-size:12px;opacity:.85");
+      const i = doc.createElement("input");
+      i.type = type; i.value = value || ""; i.spellcheck = false;
+      i.autocomplete = type === "password" ? "new-password" : "off";
+      if (hint) i.placeholder = hint;
+      i.style.cssText = "width:100%;box-sizing:border-box;margin:2px 0 8px;padding:4px 6px;border-radius:4px;border:1px solid #8a6a3a;background:#fff8ea;color:#222;font:13px sans-serif";
+      box.appendChild(i); return i;
+    };
+    const u = field("Account name (the one you log in with)", "text", had.user);
+    const p = field("Password", "password", "", had.pass ? "one is saved: type it only to change it" : "");
+    const msg = line("", "font-size:12px;color:#ff9b9b;min-height:1em");
+    const row = doc.createElement("div"); row.style.cssText = "display:flex;gap:6px;justify-content:flex-end;margin-top:4px"; box.appendChild(row);
+    const button = (t, fn, strong) => {
+      const b = doc.createElement("button"); b.type = "button"; b.textContent = t;
+      b.style.cssText = "cursor:pointer;padding:3px 10px;border-radius:4px;border:1px solid #8a6a3a;font:12px sans-serif;" + (strong ? "background:#ffd98a;color:#2a1d0c;font-weight:bold" : "background:#3a2c18;color:#ffd98a");
+      b.addEventListener("click", fn); row.appendChild(b); return b;
+    };
+    const close = () => { try { box.remove(); } catch(e){} };
+    const save = () => {
+      const user = u.value.trim(), pass = p.value;
+      if (!user){ msg.textContent = "The account name, please."; u.focus(); return; }
+      if (!pass && !(had.pass && user === had.user)){ msg.textContent = "And its password."; p.focus(); return; }
+      GM_setValue("bnb_user", user);
+      if (pass) GM_setValue("bnb_pass", pass);
+      GM_setValue("bnb_login_bad", "");   // a new login gets tried
+      state.loginTried = 0; state.lastLoginAttempt = 0;
+      close();
+      if (onLoginScreen()){ setBadge("login saved: loggin' in…"); try { tryLogin(); } catch(e){ warn(e); } }
+      else setBadge("login saved ✓ (used next time the bot logs in)", "#b6f0a0");
+    };
+    if (had.user || had.pass) button("Forget it", () => { GM_setValue("bnb_user",""); GM_setValue("bnb_pass",""); close(); setBadge("no login saved — click me","#ff9b9b"); });
+    button("Cancel", close);
+    button("Save", save, true);
+    // keys typed here are the form's: the game never sees them (no chat, no login-screen Enter)
+    for (const ev of ["keydown", "keyup", "keypress"]) box.addEventListener(ev, (e) => {
+      e.stopPropagation();
+      if (ev !== "keydown") return;
+      if (e.key === "Enter"){ e.preventDefault(); save(); }
+      else if (e.key === "Escape"){ e.preventDefault(); close(); }
+    });
+    doc.body.appendChild(box);
+    try { (had.user ? p : u).focus(); } catch(e){}
   }
   function clearCreds(){ GM_setValue("bnb_user",""); GM_setValue("bnb_pass",""); W.alert("Cleared."); }
 
@@ -283,7 +335,7 @@
     if (!user || !pass || !state.loginSent || Date.now() - state.lastLoginAttempt > 20000) return;   // only a reply to the bot's own try, with the login really in it, counts
     const print = credPrint(user, pass), was = loginBad(), b = { p: print, at: Date.now(), n: was && was.p === print ? (was.n || 1) + 1 : 1 };
     GM_setValue("bnb_login_bad", JSON.stringify(b));
-    warn("The game refused the saved login (wrong name or password, or the server's not right yet). Tryin' it again in "+Math.round(loginBadWait(b)/60000)+" minutes; log in by hand, or save the right one in the Tampermonkey menu, any time.");
+    warn("The game refused the saved login (wrong name or password, or the server's not right yet). Tryin' it again in "+Math.round(loginBadWait(b)/60000)+" minutes; log in by hand, or click the 🌾 badge and save the right one, any time.");
   }
   function tryLogin(){
     const { user, pass } = getCreds();

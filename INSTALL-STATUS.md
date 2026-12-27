@@ -13,9 +13,9 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.2.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.128.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.129.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.0** |
-| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.31.0** |
+| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.32.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
 
 ## Sending a watch report
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.129.0 + Deed 0.32.0: super dice from the Companion's Play tab (a 🎲 Super dice row: pick who from a drop-down of your room, and the Deed's challenge opens with them picked); the Deed's Dice screen has the same drop-down**
 - **Watcher 1.0.5: the 👁 button picks how long with its own buttons (the BC Client has no prompt() box, so a click did nothing)**
 - **Bot 0.141.1: the bot's own login form (the BC Client has no prompt() boxes, so its login was never saved)**. Click the 🌾 badge (or the menu's "set bot login") for a little form: name, password, Enter saves, and on a login screen the bot logs straight in.
 - **Deed 0.31.0: Deed 0.31.0: super dice modes, Free play (nothing at stake, the dice kit free) and Hard mode (the match's loser pays every round's forfeit; also for dice punishments against the house); buy buttons on the duel (bought and used on your turn, a stock-up shop off it; ribbons on the farm, money elsewhere); lines said out loud in chat count, and quiet lines let the line itself through**

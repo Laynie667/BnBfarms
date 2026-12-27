@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.128.0
+// @version      0.129.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.128.0";
+  var VERSION = "0.129.0";
 
   // shared/species.js
   var WORDS = {
@@ -41086,6 +41086,32 @@ The drones never all make it to the case. %u stays as it is, achin'.
       muted("Other lengths, or several at once: ?seasons start halloween 3d \xB7 ?seasons start halloween winter on")
     ];
   }
+  function superDice(ctx9) {
+    const D2 = window.FarmhandDeed;
+    if (!D2 || typeof D2.challenge !== "function" || typeof D2.diceFolk !== "function")
+      return [
+        muted(D2 ? "Super dice needs a newer Deed: it updates by itself, or reload the page." : "Super dice is in the Farmhand's Deed: put it in from \u2699 Settings \u203A \u{1F9E9} Add-ons and links."),
+        !D2 && h("div", null, btn("\u{1F9E9} Add-ons", () => goSettings(ctx9, "addons")))
+      ];
+    let folk = [];
+    try {
+      folk = D2.diceFolk() || [];
+    } catch (e) {
+    }
+    const pick6 = h(
+      "select",
+      { class: "fhc-sel", "aria-label": "Who to challenge" },
+      folk.length ? folk.map((p) => h("option", { value: String(p.mn) }, (p.deed ? "\u2705 " : "") + p.name + " #" + p.mn + (p.deed ? "" : " (Deed not heard yet)"))) : h("option", { value: "" }, "Nobody else in your room")
+    );
+    return [
+      muted("Roll against somebody in your room: so many rounds, and you each set what the other pays for a round lost. Rolled out loud, each when you're ready. They need the Deed too."),
+      h("div", null, pick6, btn("\u{1F3B2} Challenge them", () => {
+        const mn = Number(pick6.value);
+        if (mn) D2.challenge(mn);
+      }), btn("Super dice", () => D2.challenge())),
+      muted("\u2705 = their Deed has answered. Somebody not heard yet is asked as you open this: open it again in a moment and they show.")
+    ];
+  }
   function play(ctx9) {
     const s = ctx9.s, tc = s.trapCard, ad = s.trapAdmin, gear2 = s.farmGear || [], st4 = storeParts(ctx9), themes = s.trapThemes || [];
     const traps = tc ? section(
@@ -41120,6 +41146,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
             !ctx9.prefs.gear && muted('Trap gear only goes on for real with "Farm can put real gear on me" switched on (\u2699 Settings \u203A Gear and marks).')
           ]
         },
+        { id: "dice", label: "\u{1F3B2} Super dice", sum: window.FarmhandDeed ? "challenge somebody" : "in the Deed", body: () => superDice(ctx9) },
         themes.length && tc && { id: "kinds", label: "\u{1F9EC} Kinds of trap", sum: offKinds ? offKinds + " off" : "all on", body: () => trapThemes(ctx9) },
         st4.now && { id: "fx", label: "\u{1F9EA} In you right now", sum: (s.fx || []).length + " potion" + ((s.fx || []).length === 1 ? "" : "s"), body: () => st4.now },
         st4.dare && { id: "dare", label: s.dare.reckless ? "\u{1F3B2} A reckless dare" : "\u{1F3B2} Your dare", sum: minsLeft2(s.dare.until) + " min left", body: () => st4.dare },

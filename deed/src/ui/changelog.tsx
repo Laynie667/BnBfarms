@@ -2,6 +2,10 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.32", what: [
+    "Challenge somebody to super dice from the Dice screen: a drop-down of everybody in your room (those whose Deed has answered marked \u2705), and their challenge card opens right there.",
+    "The Companion's \u{1FAA4} Play tab has a \u{1F3B2} Super dice row: pick who, and the challenge opens in the Deed with them picked.",
+  ] },
   { v: "0.31", what: [
     "Super dice has modes, picked when you challenge somebody: Normal (each round lost is paid, as ever), Free play (nothin' on it at all: no forfeits, no ribbons or money, and the dice kit's free for both of you), and Hard mode (no round costs as it's lost; whoever loses the match pays every round's forfeit, the rounds they won too; a draw, each pays the rounds they lost). Both Deeds need 0.31 or newer; an older one's yes calls the game off before a die's rolled.",
     "Buy buttons on the duel: on your turn every piece of the kit shows, and one you don't hold is bought and used in one click (money off the farm, ribbons on it, used as soon as the farm says it's yours). Off your turn, Stock up opens a shop for your next turn. In free play it's all free.",

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.31.0
+// @version      0.32.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.31.0" : "0.0.0";
+  var VERSION = true ? "0.32.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -739,6 +739,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!pressed && Date.now() - (asked[mn] || 0) < 6e4) return false;
     asked[mn] = Date.now();
     return sendTo(mn, "deedHi", { ver: VERSION });
+  }
+  function diceFolk() {
+    const out = [];
+    for (const c3 of W.ChatRoomCharacter || []) {
+      const mn = c3 && c3.MemberNumber;
+      if (typeof mn !== "number" || mn === me() || mn === BOT) continue;
+      if (!peers[mn]) ping(mn);
+      out.push({ mn, name: String(c3.Nickname || c3.Name || "#" + mn), deed: !!peers[mn] });
+    }
+    return out.sort((a3, b2) => Number(b2.deed) - Number(a3.deed) || a3.name.localeCompare(b2.name));
   }
   function peerTick() {
     if (!inRoom()) return;
@@ -9138,7 +9148,25 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
     ] });
   }
-  function DiceScreen() {
+  function ChallengePick(props) {
+    const [mn, setMn] = d2(props.pick || 0);
+    const folk2 = diceFolk(), picked = folk2.find((p3) => p3.mn === mn);
+    return /* @__PURE__ */ u2("div", { children: [
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
+          "\u{1F3B2}",
+          " Challenge somebody"
+        ] }),
+        folk2.length ? /* @__PURE__ */ u2("div", { class: "row", children: /* @__PURE__ */ u2("select", { "aria-label": "Who to challenge", value: String(picked ? mn : 0), onChange: (e3) => setMn(Number(sel(e3))), children: [
+          /* @__PURE__ */ u2("option", { value: "0", children: "Pick somebody in your room\u2026" }),
+          folk2.map((p3) => /* @__PURE__ */ u2("option", { value: String(p3.mn), children: (p3.deed ? "\u2705 " : "") + nameOf(p3.mn, p3.name) + " #" + p3.mn + (p3.deed ? "" : " (their Deed hasn't answered)") }))
+        ] }) }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Nobody else is in your room just now." }),
+        folk2.length > 0 && !folk2.some((p3) => p3.deed) && /* @__PURE__ */ u2("p", { class: "muted", children: "Nobody's Deed has answered yet: give it a few seconds (they need the Deed to play)." })
+      ] }),
+      picked ? /* @__PURE__ */ u2(TheirDiceCard, { mn, ver: deedVer(mn) }) : null
+    ] });
+  }
+  function DiceScreen(props = {}) {
     const [spec, setSpec] = d2("1d20"), [said3, setSaid] = d2(""), [watch, setW] = d2(watchDuels());
     const list3 = allGames().filter((g2) => g2.st !== "off" || Date.now() - g2.at < 6e5).slice(0, 6), hs = allHouses().filter((x2) => x2.st === "playing" || Date.now() - x2.at < 6e5).slice(0, 3);
     return /* @__PURE__ */ u2("div", { children: [
@@ -9164,9 +9192,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         ] }),
         said3 && /* @__PURE__ */ u2("div", { class: "say", children: said3 })
       ] }),
+      /* @__PURE__ */ u2(ChallengePick, { pick: props.pick || 0 }),
       /* @__PURE__ */ u2(KitCard, {}),
       hs.map((x2) => /* @__PURE__ */ u2(HouseView, { x: x2 })),
-      list3.length ? list3.map((g2) => /* @__PURE__ */ u2(GameView, { g: g2 })) : !hs.length ? /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { class: "muted", children: "No super dice yet. Challenge somebody from their page (their profile's Deed button)." }) }) : null
+      list3.length ? list3.map((g2) => /* @__PURE__ */ u2(GameView, { g: g2 })) : !hs.length ? /* @__PURE__ */ u2("div", { class: "card", children: /* @__PURE__ */ u2("p", { class: "muted", children: "No super dice yet. Pick somebody above, or challenge them from their page (their profile's Deed button)." }) }) : null
     ] });
   }
 
@@ -14288,6 +14317,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.32", what: [
+      "Challenge somebody to super dice from the Dice screen: a drop-down of everybody in your room (those whose Deed has answered marked \u2705), and their challenge card opens right there.",
+      "The Companion's \u{1FAA4} Play tab has a \u{1F3B2} Super dice row: pick who, and the challenge opens in the Deed with them picked."
+    ] },
     { v: "0.31", what: [
       "Super dice has modes, picked when you challenge somebody: Normal (each round lost is paid, as ever), Free play (nothin' on it at all: no forfeits, no ribbons or money, and the dice kit's free for both of you), and Hard mode (no round costs as it's lost; whoever loses the match pays every round's forfeit, the rounds they won too; a draw, each pays the rounds they lost). Both Deeds need 0.31 or newer; an older one's yes calls the game off before a die's rolled.",
       "Buy buttons on the duel: on your turn every piece of the kit shows, and one you don't hold is bought and used in one click (money off the farm, ribbons on it, used as soon as the farm says it's yours). Off your turn, Stock up opens a shop for your next turn. In free play it's all free.",
@@ -14812,7 +14845,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       case "shifts":
         return /* @__PURE__ */ u2(ShiftsScreen, {});
       case "dice":
-        return /* @__PURE__ */ u2(DiceScreen, {});
+        return /* @__PURE__ */ u2(DiceScreen, { pick: typeof s3.arg === "number" ? s3.arg : 0 });
       default:
         return /* @__PURE__ */ u2(MenuScreen, {});
     }
@@ -16681,6 +16714,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     askOut: () => started ? askOut() : 0,
     open: (what2) => {
       if (started) open(what2);
+    },
+    // (Dec 26) super dice from the Companion's Play tab: who in the room could play, and the challenge screen (with one picked)
+    diceFolk: () => started ? diceFolk().map((p3) => ({ ...p3 })) : [],
+    challenge: (mn) => {
+      if (started) openWindow({ id: "dice", title: "Dice", arg: Number(mn) > 0 ? Number(mn) : void 0 });
     }
   });
   if (W.__FARMHAND_TEST__) W.__deed = {

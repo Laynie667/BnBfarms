@@ -12,7 +12,7 @@ import { me, nameOf, who, here } from "../game";
 import { allDefs } from "../rules/engine";
 import { theirPun, askPun, punDefs, type PunMake } from "../rules/punish";
 import { dealsWrote } from "../deeds";
-import { runsDeed } from "../peers";
+import { runsDeed, deedVer, diceFolk } from "../peers";
 import { allGames, allHouses, gameWith, challenge, accept, go, backOut, rollDice, ladder, stakeWords, cleanMake, myTurn, rollTurn, setAuto, autoDefault, watchDuels, setWatch, reshow,
   MAX_ROUNDS, HOUSE, kitFor, kitTap, ribWords, verAtLeast, MODES_FROM, type Stake, type StakeK, type Game, type House } from "../dice";
 import { KIT_KEYS, KIT_NAMES, KIT_SHORT, KIT_ABOUT, MONEY_PRICE, onFarm, farmKit, askKit, ownKit, buyKit, money, type KitK } from "../dicekit";
@@ -209,7 +209,27 @@ export function TheirDiceCard(props: { mn: number; ver: string }) {
   );
 }
 
-export function DiceScreen() {
+// (Dec 26, Laynie: "need a easy way to open the challenge menu from the companion ... Then add a drop down of people you
+// can challenge to a game") pick somebody in the room, and their challenge card opens right here
+function ChallengePick(props: { pick: number }) {
+  const [mn, setMn] = useState(props.pick || 0);
+  const folk = diceFolk(), picked = folk.find((p) => p.mn === mn);
+  return (
+    <div>
+      <div class="card">
+        <h2>{"\u{1F3B2}"} Challenge somebody</h2>
+        {folk.length ? <div class="row"><select aria-label="Who to challenge" value={String(picked ? mn : 0)} onChange={(e) => setMn(Number(sel(e)))}>
+          <option value="0">Pick somebody in your room…</option>
+          {folk.map((p) => <option value={String(p.mn)}>{(p.deed ? "\u2705 " : "") + nameOf(p.mn, p.name) + " #" + p.mn + (p.deed ? "" : " (their Deed hasn't answered)")}</option>)}
+        </select></div> : <p class="muted">Nobody else is in your room just now.</p>}
+        {folk.length > 0 && !folk.some((p) => p.deed) && <p class="muted">Nobody's Deed has answered yet: give it a few seconds (they need the Deed to play).</p>}
+      </div>
+      {picked ? <TheirDiceCard mn={mn} ver={deedVer(mn)} /> : null}
+    </div>
+  );
+}
+
+export function DiceScreen(props: { pick?: number } = {}) {
   const [spec, setSpec] = useState("1d20"), [said, setSaid] = useState(""), [watch, setW] = useState(watchDuels());
   const list = allGames().filter((g) => g.st !== "off" || Date.now() - g.at < 600000).slice(0, 6), hs = allHouses().filter((x) => x.st === "playing" || Date.now() - x.at < 600000).slice(0, 3);
   return (
@@ -222,9 +242,10 @@ export function DiceScreen() {
         <label class="tick"><input type="checkbox" checked={watch} onChange={(e) => { setWatch(ticked(e)); setW(ticked(e)); }} /> Show other people's super dice duels on my screen</label>
         {said && <div class="say">{said}</div>}
       </div>
+      <ChallengePick pick={props.pick || 0} />
       <KitCard />
       {hs.map((x) => <HouseView x={x} />)}
-      {list.length ? list.map((g) => <GameView g={g} />) : !hs.length ? <div class="card"><p class="muted">No super dice yet. Challenge somebody from their page (their profile's Deed button).</p></div> : null}
+      {list.length ? list.map((g) => <GameView g={g} />) : !hs.length ? <div class="card"><p class="muted">No super dice yet. Pick somebody above, or challenge them from their page (their profile's Deed button).</p></div> : null}
     </div>
   );
 }

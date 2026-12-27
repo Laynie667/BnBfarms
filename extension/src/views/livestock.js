@@ -289,6 +289,23 @@ function seasons(ctx) {
       btn(sa.costume ? "Her costume: on" : "Her costume: off", () => ctx.send("seasons costume " + (sa.costume ? "off" : "on"))), btn("The calendar", () => ctx.send("seasons"))),
     muted("Other lengths, or several at once: ?seasons start halloween 3d · ?seasons start halloween winter on")];
 }
+// (Dec 26, Laynie: "on super dice, need a easy way to open the challenge menu from the companion, in the play tab maybe.
+// Then add a drop down of people you can challenge to a game") the Deed's super dice, from here: pick who, and its
+// challenge screen opens with them picked
+function superDice(ctx) {
+  const D = window.FarmhandDeed;
+  if (!D || typeof D.challenge !== "function" || typeof D.diceFolk !== "function")
+    return [muted(D ? "Super dice needs a newer Deed: it updates by itself, or reload the page." : "Super dice is in the Farmhand's Deed: put it in from ⚙ Settings › 🧩 Add-ons and links."),
+      !D && h("div", null, btn("🧩 Add-ons", () => goSettings(ctx, "addons")))];
+  let folk = [];
+  try { folk = D.diceFolk() || []; } catch (e) { /* the Deed's still startin' */ }
+  const pick = h("select", { class: "fhc-sel", "aria-label": "Who to challenge" },
+    folk.length ? folk.map((p) => h("option", { value: String(p.mn) }, (p.deed ? "✅ " : "") + p.name + " #" + p.mn + (p.deed ? "" : " (Deed not heard yet)")))
+      : h("option", { value: "" }, "Nobody else in your room"));
+  return [muted("Roll against somebody in your room: so many rounds, and you each set what the other pays for a round lost. Rolled out loud, each when you're ready. They need the Deed too."),
+    h("div", null, pick, btn("🎲 Challenge them", () => { const mn = Number(pick.value); if (mn) D.challenge(mn); }), btn("Super dice", () => D.challenge())),
+    muted("✅ = their Deed has answered. Somebody not heard yet is asked as you open this: open it again in a moment and they show.")];
+}
 function play(ctx) {
   const s = ctx.s, tc = s.trapCard, ad = s.trapAdmin, gear = s.farmGear || [], st = storeParts(ctx), themes = s.trapThemes || [];
   const traps = tc ? section("🪤 Traps" + (tc.rank ? " · " + tc.rank : ""), tc.total + " sprung" + (tc.nextRank ? " · next rank at " + tc.nextRank : ""),
@@ -313,6 +330,7 @@ function play(ctx) {
         body: () => [gear.length ? gear.map((g) => h("div", null, h("div", { class: "fhc-kv" }, h("b", null, g.name), h("span", { class: "fhc-muted" }, g.keep ? "till somebody else takes it off" : minsLeft(g.until) + " min")), muted(gearLore(g.name) || g.desc || "")))
           : muted("No farm gear on you."),
           !ctx.prefs.gear && muted("Trap gear only goes on for real with \"Farm can put real gear on me\" switched on (⚙ Settings › Gear and marks).")] },
+      { id: "dice", label: "🎲 Super dice", sum: window.FarmhandDeed ? "challenge somebody" : "in the Deed", body: () => superDice(ctx) },
       themes.length && tc && { id: "kinds", label: "🧬 Kinds of trap", sum: offKinds ? offKinds + " off" : "all on", body: () => trapThemes(ctx) },
       st.now && { id: "fx", label: "🧪 In you right now", sum: (s.fx || []).length + " potion" + ((s.fx || []).length === 1 ? "" : "s"), body: () => st.now },
       st.dare && { id: "dare", label: s.dare.reckless ? "🎲 A reckless dare" : "🎲 Your dare", sum: minsLeft(s.dare.until) + " min left", body: () => st.dare },

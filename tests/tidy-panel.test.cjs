@@ -79,6 +79,18 @@ const STATE = { name: "Moo", onBooks: true, roles: ["LIVESTOCK"], tier: "Trained
   ok(/Milk/.test(text()) && /Breedin'/.test(text()) && /Holdin'/.test(text()) && /Seed/.test(text()), "Body: milk, breedin', holdin' and seed");
   click("Play"); await wait(50);
   ok(/Traps/.test(text()) && /On you right now/.test(text()), "Play: traps and what's on you");
+  // (Dec 26) super dice from the Play tab: who to challenge, and the Deed's challenge screen
+  click("🎲 Super dice"); await wait(50);
+  ok(/Super dice is in the Farmhand's Deed/.test(text()), "Play: super dice, without the Deed: says where it is");
+  const challenged = [];
+  w.FarmhandDeed = { version: "0.32.0", diceFolk: () => [{ mn: 600, name: "Hana", deed: true }, { mn: 700, name: "Lana", deed: false }], challenge: (mn) => challenged.push(mn === undefined ? "screen" : mn) };
+  click("Body"); await wait(50); click("Play"); await wait(50);
+  if (!D.querySelector('#fhc-panel select[aria-label="Who to challenge"]')) { click("🎲 Super dice"); await wait(50); }
+  const who = D.querySelector('#fhc-panel select[aria-label="Who to challenge"]');
+  ok(who && [...who.options].map((o) => o.textContent).join("|") === "✅ Hana #600|Lana #700 (Deed not heard yet)", "...with the Deed: a drop-down of who's in the room, those whose Deed answered marked", who && [...who.options].map((o) => o.textContent));
+  who.value = "700"; click("🎲 Challenge them"); click("Super dice");
+  ok(challenged.join(",") === "700,screen", "...Challenge them opens the Deed's challenge with them picked; Super dice opens its screen", challenged);
+  delete w.FarmhandDeed;
 
   // ⚙ Settings (no game settings page here: the panel's own)
   D.querySelector('#fhc-panel button[aria-label="Settings"]').click(); await wait(50);

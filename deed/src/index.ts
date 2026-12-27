@@ -20,7 +20,7 @@ import { onLedgerMsg, askLedger, theirLedger } from "./ledger";
 import { initRing, tick, hardOn, hardState, keyholders, isKey, askOut, announce, whenHardChanges, wards, onKey, lock, unlock, addKey, removeKey, keyDo, _resetAsk } from "./ring";
 import { rankOf } from "./ladder";
 import { may, onPermMsg, setSay, setRole, putPreset, giveBack, say, askDeed, askSet, askRole, theirDeed, _resetPerms } from "./perms";
-import { initPeers, onPeerMsg, runsDeed, ping, peerTick } from "./peers";
+import { initPeers, onPeerMsg, runsDeed, ping, peerTick, diceFolk } from "./peers";
 import { openWindow } from "./ui/window";
 import { hello, onFarmMsg } from "./farm";
 import { initSafeword, safeword } from "./safeword";
@@ -114,6 +114,9 @@ W.FarmhandDeed = Object.freeze({
   stock: (): boolean => started && st().stock,
   askOut: (): number => (started ? askOut() : 0),
   open: (what?: string): void => { if (started) open(what); },
+  // (Dec 26) super dice from the Companion's Play tab: who in the room could play, and the challenge screen (with one picked)
+  diceFolk: (): { mn: number; name: string; deed: boolean }[] => (started ? diceFolk().map((p) => ({ ...p })) : []),
+  challenge: (mn?: number): void => { if (started) openWindow({ id: "dice", title: "Dice", arg: Number(mn) > 0 ? Number(mn) : undefined }); },
 });
 
 // the tests reach in (only when a test page says so)

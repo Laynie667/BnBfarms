@@ -83,7 +83,7 @@ function Body(props: { s: Screen }) {
     case "orders": return <OrdersScreen />;
     case "brand": return <BrandScreen />;
     case "shifts": return <ShiftsScreen />;
-    case "dice": return <DiceScreen />;
+    case "dice": return <DiceScreen pick={typeof s.arg === "number" ? s.arg : 0} />;
     default: return <MenuScreen />;
   }
 }

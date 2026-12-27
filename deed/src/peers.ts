@@ -34,6 +34,20 @@ export function ping(mn: number, pressed?: boolean): boolean {
   asked[mn] = Date.now();
   return sendTo(mn, "deedHi", { ver: VERSION });
 }
+// (Dec 26, Laynie: "a drop down of people you can challenge to a game") who in the room could take a super dice
+// challenge, those whose Deed has answered first. Anybody not heard from yet is asked (once a minute each at most), so the
+// list fills in as their Deeds answer.
+export interface Folk { mn: number; name: string; deed: boolean }
+export function diceFolk(): Folk[] {
+  const out: Folk[] = [];
+  for (const c of W.ChatRoomCharacter || []) {
+    const mn = c && c.MemberNumber;
+    if (typeof mn !== "number" || mn === me() || mn === BOT) continue;
+    if (!peers[mn]) ping(mn);
+    out.push({ mn, name: String(c.Nickname || c.Name || "#" + mn), deed: !!peers[mn] });
+  }
+  return out.sort((a, b) => Number(b.deed) - Number(a.deed) || a.name.localeCompare(b.name));
+}
 // anybody here a little while that the Deed hasn't heard from: asked, three a round, each once in 15 minutes
 export function peerTick(): void {
   if (!inRoom()) return;

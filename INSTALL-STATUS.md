@@ -11,9 +11,9 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.4** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
-| Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.2.1** |
+| Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.3.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.131.5** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.132.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.3** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.32.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.132.0 + Dairy 1.3.0: Wake me: a button while you're under (hardcore visors hold you till their sessions are done; the safeword ends everything), and a Hypno row on your Me tab (switch on, take me under now, how deep); the dairy's yield brag only on a full udder**
 - **Bot 0.143.9: Trap beats always name who they're about (a nameless one came to people nearby on its own); a wheel's hour of luxury ends as an hour, not a day**
 - **Bot 0.143.8 + Dairy 1.2.1: Pump lines end the way they started: no 'Drip, drip, drip' after a steady stream, no 'Look at that yield' on the gentlest pump, no 'a rush' glued onto a gentle pull**
 - **Bot 0.143.7: Let-down and nursing lines vary now (one fixed line repeated); a milk-paid potion no longer shows as a ribbon spend once the ribbon log is full**

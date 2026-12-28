@@ -9043,7 +9043,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
 
   // bot/src/version.js
   var VERSION = "0.143.9";
-  var COMPANION_VERSION = "0.131.5";
+  var COMPANION_VERSION = "0.132.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {

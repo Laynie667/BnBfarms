@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.131.5
+// @version      0.132.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.131.5";
+  var VERSION = "0.132.0";
 
   // shared/species.js
   var WORDS = {
@@ -20209,6 +20209,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var onTranceEnd = (f) => {
     if (typeof f === "function") endHooks.push(f);
   };
+  var wakeHooks = [];
+  var onTranceWake = (k) => {
+    if (k && typeof k.stop === "function") wakeHooks.push(k);
+  };
   var tranceState = T;
   function initTrance(c) {
     ctx = c;
@@ -20430,6 +20434,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     event({ ev: "under", via: T.session.via });
     report(true);
     drawNarrow();
+    drawWake();
   }
   function tranceBed(kind) {
     T.bedPick = BEDS.includes(kind) ? kind : "";
@@ -20494,6 +20499,64 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     clearLook();
     report(true);
     drawNarrow();
+    drawWake();
+  }
+  function wakeMe() {
+    if (!T.session && !lingering()) {
+      drawWake();
+      return false;
+    }
+    for (const k of wakeHooks) {
+      let no = "";
+      try {
+        no = k.hold ? String(k.hold() || "") : "";
+      } catch (e) {
+      }
+      if (no) {
+        ctx.toChat(no, "#a67fd4", true);
+        return false;
+      }
+    }
+    let theirs2 = false;
+    for (const k of wakeHooks) {
+      try {
+        theirs2 = !!k.stop() || theirs2;
+      } catch (e) {
+      }
+    }
+    const farms = !theirs2 && !!T.session && !T.session.keepOff;
+    wake2();
+    try {
+      if (farms && ctx.ask && ctx.botHere()) ctx.ask("wake");
+    } catch (e) {
+    }
+    if (!farms || !ctx.ask || !ctx.botHere()) ctx.toChat("\u{1F305} You blink, and come up out of it.", "#a67fd4", true);
+    return true;
+  }
+  function drawWake() {
+    const d = W16.document;
+    if (!d || !d.body || !d.getElementById) return;
+    let b = d.getElementById("fhc-wake");
+    if (!(T.session || lingering()) || isBot()) {
+      if (b) b.remove();
+      return;
+    }
+    if (b) return;
+    b = d.createElement("button");
+    b.id = "fhc-wake";
+    b.type = "button";
+    b.textContent = "\u{1F305} Wake me";
+    b.title = "Come up out of the trance now. Your safeword ends everything.";
+    b.style.cssText = "position:fixed;left:12px;bottom:110px;z-index:9998;pointer-events:auto;padding:4px 11px;border-radius:14px;border:1px solid rgba(205,160,235,.55);background:rgba(40,16,56,.78);color:#ead6f6;font:13px sans-serif;cursor:pointer;opacity:.8";
+    b.onclick = (e) => {
+      try {
+        e.preventDefault();
+        e.stopPropagation();
+      } catch (er) {
+      }
+      wakeMe();
+    };
+    d.body.appendChild(b);
   }
   function linger(secs) {
     if (T.session) {
@@ -20502,6 +20565,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }
     T.lingerUntil = Date.now() + Math.max(10, Math.min(600, secs)) * 1e3;
     report(true);
+    drawWake();
   }
   var AFTER_MIN = { fun: 5, deep: 15, nhl: 30 };
   function afterglow(level2, from) {
@@ -21651,6 +21715,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function tick2() {
     try {
       const now2 = Date.now(), s = T.session;
+      try {
+        drawWake();
+      } catch (e) {
+      }
       if (FB.ac && FB.g) FB.g.gain.setTargetAtTime(farmVol(FB.vol), FB.ac.currentTime, 1);
       try {
         beliefTick(now2);
@@ -29599,6 +29667,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
       afterDraw();
     });
     onTranceEnd(() => safeword("\u{1F300} The visor lets go of you."));
+    onTranceWake({
+      hold: () => V.on && V.mine && tranceState.session === V.mine && hardcore() && needOf() ? "\u{1F300} The visor's locked on hard: it doesn't let you up before the session's done. Your safeword still ends everything." : "",
+      stop: () => {
+        if (!V.mine || tranceState.session !== V.mine) return false;
+        V.run = null;
+        V.mine = null;
+        restFrom();
+        later2(nextSession, 9e4);
+        try {
+          icon();
+        } catch (e) {
+        }
+        return true;
+      }
+    });
     const mod3 = ctx2.mod;
     if (mod3) for (const f of ["ChatRoomSafewordRevert", "ChatRoomSafewordRelease"]) {
       try {
@@ -41102,6 +41185,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           ]
         },
         s.train && { id: "train", label: "\u{1F393} Training", sum: s.train.path ? s.train.icon + " " + s.train.rankName : "not on a path", body: () => trainBody(ctx9) },
+        // (Dec 28: a player asked how to start a session, and Laynie: "hard to end a session too") start one, end one, here
+        s.onBooks && { id: "hypno", label: "\u{1F300} Hypno", sum: tranceState.session ? "under now" : (s.switches || {}).hypno ? "on" : "off", body: () => hypnoBody(ctx9) },
         x.cards.length && { id: "extras", label: "\u{1F9E9} Farm extras", sum: x.labels.slice(0, 2).join(" \xB7 "), body: () => x.cards },
         (s.farmMarks || []).length && { id: "farmmarks", label: "\u{1F525} The farm's marks", sum: s.farmMarks.length + " on you" + (s.farmMarks.some((m) => m.keep) ? " \xB7 " + s.farmMarks.filter((m) => m.keep).length + " for good" : ""), body: () => farmMarks(ctx9) },
         trophies.length && { id: "trophies", label: "\u{1F3C6} Trophies", sum: trophies.length + " earned" + (tWorn ? " \xB7 " + tWorn + " on you" : ""), body: () => trophyList(ctx9) }
@@ -41121,6 +41206,24 @@ The drones never all make it to the case. %u stays as it is, achin'.
         // (your own look, if one's ticked: looks.js)
         quiet ? ["\u{1F92B} End the quiet", () => ctx9.send("quiet off")] : ["\u{1F92B} Quiet hour", () => ctx9.send("quiet 60")]
       ])
+    ];
+  }
+  function hypnoBody(ctx9) {
+    if (tranceState.session) return [
+      muted("You're under right now. Wake me brings you up at once; your safeword ends everything."),
+      h("div", null, btn("\u{1F305} Wake me", () => {
+        wakeMe();
+        ctx9.setUi({});
+      }), btn("My trance", () => ctx9.send("trance")))
+    ];
+    if (!(ctx9.s.switches || {}).hypno) return [
+      muted("Off. Switch it on and you can take yourself under any time, or your herd leader or a proprietor can, never deeper than you allow."),
+      h("div", null, btn("\u{1F300} Hypno on", () => ctx9.send("hypno on")))
+    ];
+    return [
+      muted("On. Take yourself under now, or your herd leader or a proprietor can. How deep it may go:"),
+      h("div", null, btn("\u{1F300} Take me under now", () => ctx9.send("hyp me")), btn("My trance", () => ctx9.send("trance"))),
+      h("div", null, btn("Fun", () => ctx9.send("depth fun")), btn("Deep", () => ctx9.send("depth deep")), btn("No human left", () => ctx9.send("depth nhl")), btn("Hypno off", () => ctx9.send("hypno off")))
     ];
   }
   var STAGE = { hand: "by hand", habit: "habit", second: "second nature" };
@@ -45619,7 +45722,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     } });
     try {
-      initTrance({ toBot, toChat, prefs: () => st3.panel.prefs, botHere: botHere2, mod: mod2, arouse: (add3, cap2) => arouse({ add: add3, cap: cap2 }), lead });
+      initTrance({ toBot, toChat, prefs: () => st3.panel.prefs, botHere: botHere2, mod: mod2, arouse: (add3, cap2) => arouse({ add: add3, cap: cap2 }), lead, ask: (cmd) => st3.panel.ask(cmd) });
     } catch (e) {
       console.warn("[Farmhand Companion] trance:", e);
     }

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Dairy
 // @namespace    bnbfarm
-// @version      1.2.1
+// @version      1.3.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dairy.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dairy.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -485,7 +485,7 @@
   var part = (list, i) => untag(pick(fitting(list, i.body)));
   var say = (s, i) => s.replace(/%n%/g, i.name).replace(/%g%/g, i.gear || "milker").replace(/%c%/g, i.cock || "").replace(/%ml%/g, i.ml || "").replace(/%a%/g, i.an.a).replace(/%Call%/g, cap(i.an.call)).replace(/%call%/g, i.an.call).replace(/%S%/g, cap(i.an.sound)).replace(/%s%/g, i.an.sound);
   var fullness = (i) => part(i.full > 0.7 ? FULL.high : i.full > 0.35 ? FULL.mid : FULL.low, i);
-  var FLOW_FIT = [[/drip, drip/i, (i) => tier(i.level) === 0 || i.full <= 0.35], [/good, full/i, (i) => i.full > 0.35], [/look at that yield/i, (i) => tier(i.level) > 0]];
+  var FLOW_FIT = [[/drip, drip/i, (i) => tier(i.level) === 0 || i.full <= 0.35], [/good, full/i, (i) => i.full > 0.35], [/look at that yield/i, (i) => tier(i.level) > 0 && i.full > 0.35]];
   var flowFits = (list, i) => list.filter((l) => FLOW_FIT.every(([re, ok]) => !re.test(l) || ok(i)));
   var tail = (i) => i.degrade && Math.random() < 0.5 ? part(flowFits(DEGRADE, i), i) : i.praise && Math.random() < 0.5 ? part(flowFits(PRAISE, i), i) : "";
   function extra(i) {
@@ -551,7 +551,7 @@
   connect({
     name: "dairy",
     label: "Dairy",
-    version: "1.2.1",
+    version: "1.3.0",
     // (its addon.json's, put in by the build)
     guide: "Warmer, more varied milking lines (pumps, Echo's pump and vendor, the milking stall), with a touch of praise or degradation if you switched those on. Every week you get a milk certificate with your grade and how much you gave; the new one replaces last week's. ?cert shows yours.",
     setup(a) {

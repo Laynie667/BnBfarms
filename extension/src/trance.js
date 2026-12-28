@@ -46,7 +46,7 @@ const FARM_KEY = "fhc-farm-sugg";
 const FARM_I = { sound: LSCG_ID + ".sound", stall: LSCG_ID + ".stall", beg: LSCG_ID + ".beg", dose: "farmhand-dispensary.dose", trick: "farmhand-train.trick" };   // (trick: a trainin' cue gone second nature, Dec 8)
 const INSTR = ["Orgasm", "Denial", "Insatiable", "Perform Activity", "Strip", "Assume Pose", "Follow", "Speak Phrase", "Forget"].concat(Object.values(FARM_I));
 const MAX_MS = 3 * 3600000;
-let ctx = null;   // { toBot, toChat, prefs(), botHere(), mod, arouse(add, cap), lead(m), relayOk() }
+let ctx = null;   // { toBot, toChat, prefs(), botHere(), mod, arouse(add, cap), lead(m), relayOk(), ask(cmd) }
 let LA = null;    // our handle on LSCG's extension API
 // the trance as it is: the session (who put you under, till when, LSCG's or the farm's), the look, the farm's triggers
 const T = { session: null, lingerUntil: 0, look: {}, depth: 0, farm: [], pull: {}, pending: null, phrase: null, denyUntil: 0, needyUntil: 0, needyAt: 0,
@@ -63,6 +63,10 @@ function loadMe() { try { const v = JSON.parse(LS.getItem(ME_KEY)); T.me = Objec
 // whatever else lets go when all of it does (the safeword, the farm's or LSCG's): the visor (visor.js)
 const endHooks = [];
 export const onTranceEnd = (f) => { if (typeof f === "function") endHooks.push(f); };
+// (Dec 28) the "Wake me" button: a hook can hold it (a hardcore visor: "not till its sessions are done") or say the session
+// was its own (the visor's: nothin' for the farm girl to end). { hold(): "why not" | "", stop(): true if it was theirs }
+const wakeHooks = [];
+export const onTranceWake = (k) => { if (k && typeof k.stop === "function") wakeHooks.push(k); };
 export const tranceState = T;   // (tests)
 
 export function initTrance(c) {
@@ -178,7 +182,7 @@ function under(m) {
   bedOn(bedPick());   // (a bed of sound under it, if they've said yes to trance sounds: SOUNDS, below)
   event({ ev: "under", via: T.session.via });
   report(true);
-  drawNarrow();
+  drawNarrow(); drawWake();
 }
 // ── TRANCE SOUNDS (Dec 1, Laynie: "the background sounds and music would be cool", "Sounds made from the main thread
 // would be good, like the bell"; hypsound.js makes and plays them) ──
@@ -218,13 +222,42 @@ function wake() {
     const h = hypState();
     if (h) { T.waking = true; try { h.recover(); } catch (e) { /* fine */ } T.waking = false; }
   }
-  glideStop(); farmBeatsStop(2); clearLook(); report(true); drawNarrow();
+  glideStop(); farmBeatsStop(2); clearLook(); report(true); drawNarrow(); drawWake();
 }
+// (Dec 28, Laynie: "hard to end a session too") come up NOW, from a button: the farm girl's told (?wake) when it's her
+// session, and you come up here at once, bot or no bot. A hold (a hardcore visor) says why not; the safeword ends all of
+// it, always. An early wake isn't a finished session (a visor's count doesn't go up).
+export function wakeMe() {
+  if (!T.session && !lingering()) { drawWake(); return false; }
+  for (const k of wakeHooks) { let no = ""; try { no = k.hold ? String(k.hold() || "") : ""; } catch (e) { /* fine */ } if (no) { ctx.toChat(no, "#a67fd4", true); return false; } }
+  let theirs = false;
+  for (const k of wakeHooks) { try { theirs = !!k.stop() || theirs; } catch (e) { /* fine */ } }
+  const farms = !theirs && !!T.session && !T.session.keepOff;   // (keepOff: the farm's session is over, only its look lingers)
+  wake();
+  try { if (farms && ctx.ask && ctx.botHere()) ctx.ask("wake"); } catch (e) { /* fine */ }
+  if (!farms || !ctx.ask || !ctx.botHere()) ctx.toChat("🌅 You blink, and come up out of it.", "#a67fd4", true);
+  return true;
+}
+// the button itself: its own, not part of the trance look (so it's there with the look switched off too), only while
+// somethin' has you under
+function drawWake() {
+  const d = W.document; if (!d || !d.body || !d.getElementById) return;
+  let b = d.getElementById("fhc-wake");
+  if (!(T.session || lingering()) || isBot()) { if (b) b.remove(); return; }
+  if (b) return;
+  b = d.createElement("button"); b.id = "fhc-wake"; b.type = "button";
+  b.textContent = "🌅 Wake me"; b.title = "Come up out of the trance now. Your safeword ends everything.";
+  b.style.cssText = "position:fixed;left:12px;bottom:110px;z-index:9998;pointer-events:auto;padding:4px 11px;border-radius:14px;" +
+    "border:1px solid rgba(205,160,235,.55);background:rgba(40,16,56,.78);color:#ead6f6;font:13px sans-serif;cursor:pointer;opacity:.8";
+  b.onclick = (e) => { try { e.preventDefault(); e.stopPropagation(); } catch (er) { /* fine */ } wakeMe(); };
+  d.body.appendChild(b);
+}
+export const wakeShown = () => { const d = W.document; return !!(d && d.getElementById && d.getElementById("fhc-wake")); };   // (tests)
 // No human left: the trance runs out on its own (LSCG's time, or its length), the look lifts after a while
 function linger(secs) {
   if (T.session) { T.session.keepOff = true; afterglow(T.session.level, Math.max(10, Math.min(600, secs)) * 1000); }
   T.lingerUntil = Date.now() + Math.max(10, Math.min(600, secs)) * 1000;
-  report(true);
+  report(true); drawWake();
 }
 // after a session the words stay slippery a while: Fun 5 minutes, Deep 15, No human left 30
 const AFTER_MIN = { fun: 5, deep: 15, nhl: 30 };
@@ -1034,6 +1067,7 @@ function hangTick(now) {
 function tick() {
   try {
     const now = Date.now(), s = T.session;
+    try { drawWake(); } catch (e) { /* only the button */ }
     if (FB.ac && FB.g) FB.g.gain.setTargetAtTime(farmVol(FB.vol), FB.ac.currentTime, 1);   // (a bed that's just started carryin' the beat: the tones go quiet)
     try { beliefTick(now); } catch (e) { /* only the whisper */ }
     // LSCG's trance kept up for the session (its own trance time would end it, keepUnder); never put back once they've come up

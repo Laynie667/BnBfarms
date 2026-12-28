@@ -156,6 +156,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // ── the safeword always ends it, hardcore or not ──
   Vis.visorState.unlocked = {}; Vis.check();
   ok(Vis.visorLocked(), '(locked again)');
+  // (Dec 28, Laynie: "hard to end a session too") Wake me in the visor's own session: hardcore with sessions still owed holds
+  // them under (the safeword still works); otherwise up at once, not counted as done, and the visor rests 30 to 60 minutes
+  Tr.onHypno({ do: 'under', by: 260239, ms: 600000, level: 'deep' }); Vis.visorState.mine = Tr.tranceState.session; Vis.visorState.run = { steps: [], i: 0 };
+  let w0 = chats.length; Tr.wakeMe();
+  ok(Tr.tranceState.session && Vis.visorState.run && /locked on hard/.test(chats.slice(w0).join(' ')), 'hardcore, sessions still owed: Wake me keeps them under, and says the safeword still ends it');
+  W.FarmhandDispensary = { hard: () => ({ on: false }), keyholders: () => [700] }; Vis.visorState.restUntil = 0; Tr.wakeMe();
+  ok(!Tr.tranceState.session && !Vis.visorState.run && !Vis.visorState.mine && Vis.visorState.restUntil > Date.now() + 29 * 60000 && !Vis.visorState.done[code],
+    'not hardcore: up at once, the visor\'s session over (not counted as done), and it rests before the next');
+  W.FarmhandDispensary = { hard: () => ({ on: true }), keyholders: () => [700] }; Vis.check();
   Tr.onHypno({ do: 'clear' });
   ok(!el() && !Tr.tranceState.session, 'the safeword: the visor lets go at once, lock or no lock');
   W.Player.Appearance = []; Vis.check(); W.Player.Appearance = [{ Asset: { Name: 'HypnoticVisor', Group: { Name: 'ItemHead' } }, Craft: { Description: line, MemberNumber: 221397 } }]; Vis.check();

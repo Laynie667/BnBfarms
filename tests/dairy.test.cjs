@@ -44,7 +44,7 @@ const roomText=s=>{ const d=s&&s[1]; if(!d) return null;
   // "Look at that yield" on the gentlest pump, no "good, full" when they're nearly spent, and no "rush" glued onto a gentle pump
   { const many=(info)=>Array.from({length:400},()=>W.__addonLine('pump',Object.assign({mn:500,name:'Moo',gear:'milk pump',ml:'40 mL',species:'cow',degrade:true,praise:true},info))).join(' | ');
     const hard=many({level:3,full:0.9}), gentle=many({level:1,full:0.5}), spent=many({level:2,full:0.1});
-    ok(!/drip, drip/i.test(hard) && /drip, drip/i.test(gentle+spent) && !/look at that yield/i.test(gentle) && /look at that yield/i.test(hard) && !/good, full/i.test(spent) && !/from a rush/i.test(gentle), 'a pump line\'s ending fits how hard it pulls and how full they are'); }
+    ok(!/drip, drip/i.test(hard) && /drip, drip/i.test(gentle+spent) && !/look at that yield/i.test(gentle) && /look at that yield/i.test(hard) && !/look at that yield/i.test(spent) && !/good, full/i.test(spent) && !/from a rush/i.test(gentle), 'a pump line\'s ending fits how hard it pulls and how full they are'); }
   let k=sent.length; handlers.AccountBeep({MemberNumber:500,Message:'stats'}); await drain(1500);
   const p=L().people[500].prod; p.milk=50000;
   W.__ms(); W.__ms(); if (p.stall) p.stall.nextOpen=0;   // latches on the second look; the room line is due now

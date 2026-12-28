@@ -41,7 +41,7 @@ import { parseLibrary, planSession, sessionSteps, fillIn, LEVELS, parseDoes } fr
 import { STARTER } from "../../shared/trance-starter.js";
 import { normTuning, tuningCode, codeOk, codeIn, descLine, okLink, PUBLIC_BASE, VISOR_KINDS, MAX_SESSIONS, MAX_PICS, lookOf, SPIRALS, SPINS, PLACES, CHAT_FX, FX, LOOK_DEFAULTS, isVideo, fixLink, framesOf,
   VISOR_SOUNDS, VISOR_BELLS, MAX_SUGG, MAX_FILMS, isFilm, embedOf, embedSite } from "../../shared/visor.js";
-import { onHypno, tranceVoice, tranceState, onTranceEnd, oocOf, tranceBed, tranceBell } from "./trance.js";
+import { onHypno, tranceVoice, tranceState, onTranceEnd, onTranceWake, oocOf, tranceBed, tranceBell } from "./trance.js";
 import { offRoom } from "./hidehyp.js";
 import { keepAbove, ROOM_Z } from "./lift.js";   // other add-ons' windows stay on top of it (Dec 25)
 import { h, card, title, muted, btn } from "./dom.js";
@@ -66,6 +66,12 @@ export function initVisor(c) {
   load();
   onAccount(() => { stop(true); closePeek(); V.rv = {}; V.unlocked = {}; load(); afterDraw(); });
   onTranceEnd(() => safeword("🌀 The visor lets go of you."));   // the safeword (the farm's, or LSCG's)
+  // (Dec 28) "Wake me": the visor's own session ends and it rests a while (30 to 60 minutes) before the next; a hardcore
+  // visor that still wants its sessions holds you under (the safeword still ends it). An early wake doesn't count as done.
+  onTranceWake({
+    hold: () => (V.on && V.mine && tranceState.session === V.mine && hardcore() && needOf() ? "🌀 The visor's locked on hard: it doesn't let you up before the session's done. Your safeword still ends everything." : ""),
+    stop: () => { if (!V.mine || tranceState.session !== V.mine) return false; V.run = null; V.mine = null; restFrom(); later(nextSession, 90000); try { icon(); } catch (e) { /* fine */ } return true; },
+  });
   // the game's own safeword ends it too, always
   const mod = ctx.mod;
   if (mod) for (const f of ["ChatRoomSafewordRevert", "ChatRoomSafewordRelease"]) {

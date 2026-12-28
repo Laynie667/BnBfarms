@@ -59,6 +59,15 @@ const STATE = { name: "Moo", onBooks: true, roles: ["LIVESTOCK"], tier: "Trained
   ok(/Eat \(at a trough\)/.test(text()), "a row opens where it sits");
   click("Farm extras"); await wait(50);
   ok(!/Eat \(at a trough\)/.test(text()), "...and folds again");
+  // (Dec 28) 🌀 Hypno: off, a switch to turn it on; on, take me under now and how deep
+  click("🌀 Hypno"); await wait(50);
+  let hn = cmds().length; click("🌀 Hypno on");
+  ok(cmds().slice(hn).join("|") === "hypno on" && !/Take me under now/.test(text()), "Hypno off: the row offers to switch it on, nothin's started");
+  bot({ type: "state", state: Object.assign({}, STATE, { switches: Object.assign({}, SW, { hypno: true }) }) }); await wait(80);
+  if (!/Take me under now/.test(text())) { click("🌀 Hypno"); await wait(50); }
+  hn = cmds().length; click("🌀 Take me under now"); click("Deep"); click("My trance");
+  ok(cmds().slice(hn).join("|") === "hyp me|depth deep|trance", "Hypno on: Take me under now, how deep, and My trance send " + cmds().slice(hn).join(", "));
+  click("🌀 Hypno"); await wait(50);
   click("Next feat"); await wait(50);
   ok(/612 of 1000 L milked/.test(text()), "the next feat row shows how close it is");
   click("All my feats"); await wait(50);

@@ -15,6 +15,7 @@ import { mePieces } from "./extras.js";
 import { gearLore } from "../gearlore.js";
 import { settingsAvailable, openSettings } from "../settings.js";
 import { messRosyClear } from "../messes.js";   // (the rosy rear's switch, 🎓 Training)
+import { tranceState, wakeMe } from "../trance.js";   // (🌀 Hypno: under now? and the Wake me button, Dec 28)
 import { drawnBodyState, drawnBodySet, drawnBodyCup, drawnBodyPaste, drawnBodyFromStudio, drawnBodySeeOthers, drawnBodyBelly, drawnBodyUseFarm } from "../drawnbody.js";
 // the body sizes: the farm's, with your holes from your Dispensary when it's runnin' (Nov 18: it counts what happens
 // off the farm, so it's the fresher of the two): how open tonight, and trained when that's different
@@ -166,6 +167,8 @@ function me(ctx) {
         body: () => [bar(next.icon + " " + next.name + ": tier " + TIER[next.tier + 1], next.n + " of " + next.next + " " + next.unit, next.p, "acc"),
           muted("Perk: " + next.perk + ", " + next.desc), h("div", null, btn("All my feats ›", () => ctx.setUi({ goTab: "ribbons", open_rib: "feats" })))] },
       s.train && { id: "train", label: "🎓 Training", sum: s.train.path ? s.train.icon + " " + s.train.rankName : "not on a path", body: () => trainBody(ctx) },
+      // (Dec 28: a player asked how to start a session, and Laynie: "hard to end a session too") start one, end one, here
+      s.onBooks && { id: "hypno", label: "🌀 Hypno", sum: tranceState.session ? "under now" : (s.switches || {}).hypno ? "on" : "off", body: () => hypnoBody(ctx) },
       x.cards.length && { id: "extras", label: "🧩 Farm extras", sum: x.labels.slice(0, 2).join(" · "), body: () => x.cards },
       (s.farmMarks || []).length && { id: "farmmarks", label: "🔥 The farm's marks", sum: s.farmMarks.length + " on you" + (s.farmMarks.some((m) => m.keep) ? " · " + s.farmMarks.filter((m) => m.keep).length + " for good" : ""), body: () => farmMarks(ctx) },
       trophies.length && { id: "trophies", label: "🏆 Trophies", sum: trophies.length + " earned" + (tWorn ? " · " + tWorn + " on you" : ""), body: () => trophyList(ctx) },
@@ -181,6 +184,16 @@ function me(ctx) {
       quiet ? ["🤫 End the quiet", () => ctx.send("quiet off")] : ["🤫 Quiet hour", () => ctx.send("quiet 60")],
     ]),
   ];
+}
+// 🌀 Hypno: under now (Wake me), on (take me under, how deep), or off (switch it on)
+function hypnoBody(ctx) {
+  if (tranceState.session) return [muted("You're under right now. Wake me brings you up at once; your safeword ends everything."),
+    h("div", null, btn("🌅 Wake me", () => { wakeMe(); ctx.setUi({}); }), btn("My trance", () => ctx.send("trance")))];
+  if (!(ctx.s.switches || {}).hypno) return [muted("Off. Switch it on and you can take yourself under any time, or your herd leader or a proprietor can, never deeper than you allow."),
+    h("div", null, btn("🌀 Hypno on", () => ctx.send("hypno on")))];
+  return [muted("On. Take yourself under now, or your herd leader or a proprietor can. How deep it may go:"),
+    h("div", null, btn("🌀 Take me under now", () => ctx.send("hyp me")), btn("My trance", () => ctx.send("trance"))),
+    h("div", null, btn("Fun", () => ctx.send("depth fun")), btn("Deep", () => ctx.send("depth deep")), btn("No human left", () => ctx.send("depth nhl")), btn("Hypno off", () => ctx.send("hypno off")))];
 }
 // the trainin' path (Dec 8, drones step 2: the bot's 11c-training.js, shared/training.js)
 const STAGE = { hand: "by hand", habit: "habit", second: "second nature" };

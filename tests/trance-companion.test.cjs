@@ -62,10 +62,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const esbuild = require('esbuild'), tmp = path.join(os.tmpdir(), 'fh-trance-c-' + process.pid + '.cjs');
   await esbuild.build({ entryPoints: [path.join(__dirname, '../extension/src/trance.js')], bundle: true, format: 'cjs', outfile: tmp, logLevel: 'silent', define: { __FARMHAND_VERSION__: '"0.81.0"' } });
   const Tr = require(tmp);
-  const toBot = [], chats = [], hooks = {}, arousals = [], leads = [];
+  const toBot = [], chats = [], hooks = {}, arousals = [], leads = [], asks = [];
   const prefs = {};
   Tr.initTrance({ toBot: (t, m) => toBot.push([t, JSON.parse(JSON.stringify(m))]), toChat: (t) => chats.push(t), prefs: () => prefs, botHere: () => true,
-    mod: { hookFunction: (name, pri, fn) => { hooks[name] = fn; } }, arouse: (a, c) => arousals.push([a, c]), lead: (m) => leads.push(m) });
+    mod: { hookFunction: (name, pri, fn) => { hooks[name] = fn; } }, arouse: (a, c) => arousals.push([a, c]), lead: (m) => leads.push(m), ask: (c) => asks.push(c) });
   for (const f of W.LSCG_OnLoad) f(W.LSCG);   // LSCG loads (after the Companion here; the queue works either way)
   const last = (t) => toBot.filter((x) => x[0] === t).map((x) => x[1]).pop();
   const evts = () => toBot.filter((x) => x[0] === 'hypnoEvent').map((x) => x[1]);
@@ -229,5 +229,20 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   Tr.onHypno({ do: 'cue', look: { haze: 60 } });
   await wait(4400);
   ok(!W.document.getElementById('fhc-hyp'), 'trance look switched off: nothin\' on their screen');
+  // (Dec 28, Laynie: "hard to end a session too") a Wake me button while somethin' has them under, look or no look
+  Tr.onHypno({ do: 'wake' });
+  ok(!Tr.wakeShown(), 'nothin\'s got them: no Wake me button');
+  Tr.onHypno({ do: 'under', by: 260239, ms: 600000, level: 'deep' });
+  ok(Tr.wakeShown(), 'under (with the trance look switched off, even): a Wake me button');
+  let a0 = asks.length; W.document.getElementById('fhc-wake').click();
+  ok(!Tr.tranceState.session && !Tr.wakeShown() && asks.slice(a0).includes('wake'), 'Wake me: up at once, the farm girl told (?wake), the button gone');
+  // a hold (a hardcore visor that still wants its sessions) keeps them under and says why; a session that was the visor's own
+  // ends here with nothin' sent to the farm girl (she'd only say "you're not in a session")
+  let holdOn = true, mine = false; Tr.onTranceWake({ hold: () => (holdOn ? 'The visor holds you.' : ''), stop: () => mine });
+  Tr.onHypno({ do: 'under', by: 260239, ms: 600000, level: 'deep' }); a0 = asks.length; let c0 = chats.length;
+  W.document.getElementById('fhc-wake').click();
+  ok(Tr.tranceState.session && Tr.wakeShown() && asks.length === a0 && chats.slice(c0).includes('The visor holds you.'), 'held: still under, and told why');
+  holdOn = false; mine = true; c0 = chats.length; W.document.getElementById('fhc-wake').click();
+  ok(!Tr.tranceState.session && asks.length === a0 && chats.slice(c0).some((t) => /come up out of it/.test(t)), 'the visor\'s own session: up, with no ?wake sent to the farm girl');
   out(fails ? 'FAIL ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

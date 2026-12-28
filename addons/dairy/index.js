@@ -100,7 +100,11 @@ const part = (list, i) => untag(pick(fitting(list, i.body)));
 const say = (s, i) => s.replace(/%n%/g, i.name).replace(/%g%/g, i.gear || "milker").replace(/%c%/g, i.cock || "").replace(/%ml%/g, i.ml || "")
   .replace(/%a%/g, i.an.a).replace(/%Call%/g, cap(i.an.call)).replace(/%call%/g, i.an.call).replace(/%S%/g, cap(i.an.sound)).replace(/%s%/g, i.an.sound);
 const fullness = (i) => part(i.full > 0.7 ? FULL.high : i.full > 0.35 ? FULL.mid : FULL.low, i);
-const tail = (i) => (i.degrade && Math.random() < 0.5 ? part(DEGRADE, i) : i.praise && Math.random() < 0.5 ? part(PRAISE, i) : "");
+// (Dec 28) a taunt or praise that names how much is comin' has to match the line it ends: "Drip, drip, drip" came after
+// "a steady stream", and "Look at that yield" after "the bottles fill one drop at a time"
+const FLOW_FIT = [[/drip, drip/i, (i) => tier(i.level) === 0 || i.full <= 0.35], [/good, full/i, (i) => i.full > 0.35], [/look at that yield/i, (i) => tier(i.level) > 0]];
+const flowFits = (list, i) => list.filter((l) => FLOW_FIT.every(([re, ok]) => !re.test(l) || ok(i)));
+const tail = (i) => (i.degrade && Math.random() < 0.5 ? part(flowFits(DEGRADE, i), i) : i.praise && Math.random() < 0.5 ? part(flowFits(PRAISE, i), i) : "");
 // now and then: a bit about what they're wearin', or the noise their kind makes
 function extra(i) {
   const r = Math.random();

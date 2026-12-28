@@ -51,7 +51,7 @@ export const MORE = {
       ", leaking from the other side while they wait their turn",
     ],
     mid: [
-      "{t}, their udder softening and lighter now", ". Half drained, and the ache is fading", ", the flow easing from a rush to a steady stream",
+      "{t}, their udder softening and lighter now", ". Half drained, and the ache is fading", ", and there's still a good bit left in there to give",
       "{nt}, the tightness in their chest easing", "",
     ],
     low: [

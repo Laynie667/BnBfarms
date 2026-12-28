@@ -51,6 +51,14 @@ let fails = 0; const ok = (c, msg) => { out(msg + ' -> ' + (c ? 'true' : 'false'
   ok(beeps.some(([, d]) => /dropped 12 minutes ago, the server cut it off for sendin' too much, and it's back/.test(JSON.stringify(d))) && !st.droppedAt, 'back after twelve minutes: the proprietors get a beep sayin\' why and how long');
   ok(W.__dropsList().slice(-1)[0].back > 0 && /back after/.test(W.__dropsText()), '...and the drop is closed in the list, which the status shows');
   st.droppedAt = Date.now() - 60000; st.dropWhy = 'transport close'; const s1 = sent.length, q1 = st.queue.length; W.__droppedBack();
+  // (Dec 28, seen live) a drop the page was reloaded in the middle of: not "not back yet" for ever after
+  { const dl = W.__dropsList(); dl.push({ at: Date.now() - 2 * 3600000, why: 'io client disconnect' }, { at: Date.now() - 600000, why: 'transport close' });
+    store.bnb_drops = JSON.stringify(dl); }
+  const was = st.droppedAt; st.droppedAt = 0;
+  ok(!/not back yet/.test(W.__dropsText()) && /back after a reload/.test(W.__dropsText()), 'a drop a reload cut short, on duty now: it doesn\'t say "not back yet"', W.__dropsText());
+  W.__dropsMend();
+  ok(W.__dropsList().slice(-1)[0].back > 0 && /\(on a reload\)/.test(W.__dropsText()), '...and the newest is closed at the first healthy beat, marked as back on a reload', W.__dropsText());
+  st.droppedAt = was;
   ok(!sent.slice(s1).concat(st.queue.slice(q1).map(x => [x.ev, x.data])).some(([e]) => e === 'AccountBeep'), 'a one-minute blip bothers nobody');
   // somebody opens the bot's account elsewhere: three minutes before it's taken back
   W.CurrentScreen = 'Relog'; handlers.ForceDisconnect('ErrorDuplicatedLogin'); st.lastLoginAttempt = 0; l0 = logins;

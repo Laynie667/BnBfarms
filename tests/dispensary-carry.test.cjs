@@ -116,11 +116,11 @@ const welcome = (w, carry) => w.ChatRoomMessage({ Type: "Hidden", Sender: BOT, C
   w.ChatRoomCharacter[1].Appearance = [crafted("ItemHandheld", "MedicalInjector", "Breeder's Scan", "", OWNER, "Mistress")];
   w.ChatRoomMessage({ Type: "Activity", Sender: OWNER, Content: "ChatOther-ItemArms-Inject", Dictionary: [{ ActivityName: "Inject" }, { TargetCharacter: ME }] });
   await wait(20);
-  ok(/2 heartbeats|carryin' 2|2 in there/.test(room(sent, n)) && /Rex's/.test(room(sent, n)) && /days/.test(room(sent, n)), "Mistress scans her: the room hears two in there, Rex's, and how long to go (" + room(sent, n).slice(0, 160) + ")");
+  ok(/carryin' 2 \w+|2 \w+ in there|2 \w+, every heartbeat/.test(room(sent, n)) && /by Rex\b/.test(room(sent, n)) && !/all Rex's|\b1 in there/.test(room(sent, n)) && /days/.test(room(sent, n)), "Mistress scans her: the room hears two in there, by Rex, and how long to go (" + room(sent, n).slice(0, 160) + ")");
   n = sent.length;
   w.ChatRoomMessage({ Type: "Activity", Sender: OWNER, Content: "ChatOther-ItemPelvis-Caress", Dictionary: [{ SourceCharacter: OWNER }, { TargetCharacter: ME }, { FocusGroupName: "ItemPelvis" }, { ActivityName: "Caress" }] });
   await wait(20);
-  ok(/Rex's/.test(room(sent, n)), "...or with it in her hand, a touch on the belly scans too");
+  ok(/by Rex\b/.test(room(sent, n)), "...or with it in her hand, a touch on the belly scans too");
 
   // ── it's kept ──
   await wait(1700);

@@ -463,7 +463,7 @@
       inHeat(p) && "🔥 In heat · "+hrsLeft(p.heat.until)+" left",
       isRipe(mn) && "🌸 Ripe today: every load takes twice as easy",   // (Nov 19, 10ur3-breed-anywhere.js)
       r.broodWomb && "🤰 Brood Womb: carryin', every load takes and adds to your litter",
-      p.preg && "🍼 Bred by "+p.preg.sires.map(plainName).join(" & ")+" · carryin' "+carryWord(mn)+" · due "+new Date(p.preg.due).toLocaleDateString()+(dl => dl > 0 ? ", in "+dl+" "+dayS(dl) : ", any time now")(Math.ceil((p.preg.due-now)/86400000)),
+      p.preg && "🍼 Bred by "+p.preg.sires.map(plainName).join(" & ")+" · carryin' "+(p.preg.count > 1 ? p.preg.count+" " : "a ")+carryWord(mn)+" · due "+new Date(p.preg.due).toLocaleDateString()+(dl => dl > 0 ? ", in "+dl+" "+dayS(dl) : ", any time now")(Math.ceil((p.preg.due-now)/86400000)),
       r.rights && r.rights.until > now && "🔏 Breedin' rights: "+plainName(r.rights.stud)+((r.rights.allow||[]).length ? " (also "+r.rights.allow.map(plainName).join(", ")+")" : "")+" till "+new Date(r.rights.until).toLocaleDateString(),
       p.offspring.litters && "👶 Litters: "+p.offspring.litters+" · "+p.offspring.male+" male, "+p.offspring.female+" female, "+p.offspring.futa+" futa",
       p.labour && "🍼 In labour right now!",

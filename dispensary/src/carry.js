@@ -77,11 +77,13 @@ function lineOf(key, v) {
   said[key] = t; v = v || {};
   const c = C() || {}, g = c.preg || {}, n = v.c || g.count || 1;
   const kids = n === 1 ? "a " + (c.one || "little one") : n + " " + (c.many || "little ones");
-  return String(t).replace(/%t/g, myName()).replace(/%b/g, v.b || "somebody").replace(/%S/g, v.S || sireWords(g.sires))
+  return String(t).replace(/%t/g, myName()).replace(/%b/g, v.b || "somebody").replace(/%S/g, v.S || sireWords(g.sires)).replace(/%F/g, v.F || fromWords(g.sires))
     .replace(/%kids/g, kids).replace(/%many/g, c.many || "little ones").replace(/%one/g, c.one || "little one").replace(/%c/g, String(n))
     .replace(/%e/g, String(v.e || (c.eggs && c.eggs.n) || "")).replace(/%a/g, v.a || "").replace(/%d/g, v.d || "")
     .replace(/^\s*(\S)/, (m, ch) => m.slice(0, -1) + ch.toUpperCase());
 }
+// (Dec 28) %F: the sires plain, for "by"/"from" ("3 in there, all a stranger in the barn and Rex's" read badly)
+const fromWords = (s) => !s || !s.length ? "their sire" : s.length === 1 ? s[0] : s.slice(0, -1).join(", ") + " and " + s[s.length - 1];
 const sireWords = (s) => !s || !s.length ? "their sire's" : s.length === 1 ? s[0] + "'s" : s.slice(0, -1).join(", ") + " and " + s[s.length - 1] + "'s";
 const dueWords = (due) => { const ms = due - Date.now(); return ms <= 0 ? "due right now" : ms < 36 * HOUR ? "due in " + Math.max(1, Math.round(ms / HOUR)) + " hours" : "due in " + Math.round(ms / DAY) + " days"; };
 

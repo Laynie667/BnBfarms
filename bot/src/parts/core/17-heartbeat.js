@@ -48,6 +48,7 @@
       state.lastHealthy = Date.now();
       state.reloading = false;
       if (state.droppedAt){ try { droppedBack(); } catch(e){ warn("drop:", e); } }   // back after a drop: written down, a long one told (06b-relog.js)
+      else if (!state.dropsMended){ state.dropsMended = true; try { dropsMend(); } catch(e){ warn("drops:", e); } }   // (one a reload cut short)
 
       const admin = botIsAdmin();
       let fl = 0; try { fl = (W.Player.FriendList||[]).length; } catch(e){}

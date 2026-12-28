@@ -51,6 +51,12 @@
     log("Back on duty after a drop of "+mins+" min ("+dropWords(why)+").");
     if (mins >= CFG.DROP_TELL_MIN){ try { for (const p of CFG.PROPRIETORS) beep(p, "📶 The farm office dropped "+mins+" minutes ago, "+dropWords(why)+", and it's back on duty now."); } catch(e){} }
   }
+  // (Dec 28) a drop the page was reloaded in the middle of never got closed, and the status said "not back yet" for it
+  // ever after: the first healthy beat after a start closes it, marked as back on a reload
+  function dropsMend(){
+    const d = dropsList(), last = d[d.length-1];
+    if (last && !last.back){ last.back = Date.now(); last.reload = true; dropsSave(d); }
+  }
   // the game's connection is closed and nothin's reopenin' it: open it again. true: a try went out
   function reopen(){
     const s = W.ServerSocket, now = Date.now();
@@ -80,6 +86,7 @@
   function dropsText(){
     const d = dropsList().slice(-4); if (!d.length) return "none written down";
     const clock = (t) => new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-    return d.map(x => clock(x.at)+": "+dropWords(x.why)+(x.back ? ", back after "+Math.max(0, Math.round((x.back - x.at)/60000))+" min" : ", not back yet")).join(" · ");
+    const open = (x, i) => i < d.length-1 || !state.droppedAt ? ", back after a reload" : ", not back yet";
+    return d.map((x, i) => clock(x.at)+": "+dropWords(x.why)+(x.back ? ", back after "+Math.max(0, Math.round((x.back - x.at)/60000))+" min"+(x.reload ? " (on a reload)" : "") : open(x, i))).join(" · ");
   }
-  if (W.__FARMHAND_TEST__) Object.assign(W, { __reopen: reopen, __dropped: dropped, __droppedBack: droppedBack, __dropsList: dropsList, __leaveQuietly: leaveQuietly, __watchdog: () => watchdog(), __dropsText: dropsText });
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __reopen: reopen, __dropped: dropped, __droppedBack: droppedBack, __dropsList: dropsList, __leaveQuietly: leaveQuietly, __watchdog: () => watchdog(), __dropsText: dropsText, __dropsMend: dropsMend });

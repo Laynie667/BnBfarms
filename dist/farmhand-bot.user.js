@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.5
+// @version      0.143.6
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.5";
+  var VERSION = "0.143.6";
   var COMPANION_VERSION = "0.131.4";
 
   // bot-parts:farmhand-bot-parts
@@ -11839,6 +11839,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
     }
+    function dropsMend() {
+      const d = dropsList(), last = d[d.length - 1];
+      if (last && !last.back) {
+        last.back = Date.now();
+        last.reload = true;
+        dropsSave(d);
+      }
+    }
     function reopen() {
       const s = W.ServerSocket, now = Date.now();
       if (!s || typeof s.connect !== "function" || s.connected) return false;
@@ -11882,9 +11890,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const d = dropsList().slice(-4);
       if (!d.length) return "none written down";
       const clock2 = (t) => new Date(t).toLocaleString(void 0, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-      return d.map((x) => clock2(x.at) + ": " + dropWords(x.why) + (x.back ? ", back after " + Math.max(0, Math.round((x.back - x.at) / 6e4)) + " min" : ", not back yet")).join(" \xB7 ");
+      const open = (x, i) => i < d.length - 1 || !state.droppedAt ? ", back after a reload" : ", not back yet";
+      return d.map((x, i) => clock2(x.at) + ": " + dropWords(x.why) + (x.back ? ", back after " + Math.max(0, Math.round((x.back - x.at) / 6e4)) + " min" + (x.reload ? " (on a reload)" : "") : open(x, i))).join(" \xB7 ");
     }
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __reopen: reopen, __dropped: dropped, __droppedBack: droppedBack, __dropsList: dropsList, __leaveQuietly: leaveQuietly, __watchdog: () => watchdog(), __dropsText: dropsText });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __reopen: reopen, __dropped: dropped, __droppedBack: droppedBack, __dropsList: dropsList, __leaveQuietly: leaveQuietly, __watchdog: () => watchdog(), __dropsText: dropsText, __dropsMend: dropsMend });
     function keepalive() {
       const now = Date.now();
       if (now - state.lastKeepalive < CFG.KEEPALIVE_MIN * 6e4) return;
@@ -16383,7 +16392,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         isRipe(mn) && "\u{1F338} Ripe today: every load takes twice as easy",
         // (Nov 19, 10ur3-breed-anywhere.js)
         r.broodWomb && "\u{1F930} Brood Womb: carryin', every load takes and adds to your litter",
-        p.preg && "\u{1F37C} Bred by " + p.preg.sires.map(plainName).join(" & ") + " \xB7 carryin' " + carryWord(mn) + " \xB7 due " + new Date(p.preg.due).toLocaleDateString() + ((dl) => dl > 0 ? ", in " + dl + " " + dayS(dl) : ", any time now")(Math.ceil((p.preg.due - now) / 864e5)),
+        p.preg && "\u{1F37C} Bred by " + p.preg.sires.map(plainName).join(" & ") + " \xB7 carryin' " + (p.preg.count > 1 ? p.preg.count + " " : "a ") + carryWord(mn) + " \xB7 due " + new Date(p.preg.due).toLocaleDateString() + ((dl) => dl > 0 ? ", in " + dl + " " + dayS(dl) : ", any time now")(Math.ceil((p.preg.due - now) / 864e5)),
         r.rights && r.rights.until > now && "\u{1F50F} Breedin' rights: " + plainName(r.rights.stud) + ((r.rights.allow || []).length ? " (also " + r.rights.allow.map(plainName).join(", ") + ")" : "") + " till " + new Date(r.rights.until).toLocaleDateString(),
         p.offspring.litters && "\u{1F476} Litters: " + p.offspring.litters + " \xB7 " + p.offspring.male + " male, " + p.offspring.female + " female, " + p.offspring.futa + " futa",
         p.labour && "\u{1F37C} In labour right now!",
@@ -42686,7 +42695,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         water: [
           "%n lets out a long, low moo and their water breaks in a hot rush, soakin' the straw. The calvin' pen is ready, and so is %c's %brood.",
           "%n's tail end goes tight and their water lets go, splashin' down their legs. They turn a slow circle in the calvin' pen, lowin', lookin' for the right spot to lie.",
-          "%n stands spraddle-legged in the calvin' pen, lowin' deep, and a warm flood splashes down into the straw. %c's %brood has started comin'.",
+          "%n stands spraddle-legged in the calvin' pen, lowin' deep, and a warm flood splashes down into the straw. %c's %brood %bHas started comin'.",
           "Halfway through their hay, %n stops chewin', gives a startled low, and their water lets go in one big rush. Into the calvin' pen with 'em, y'all."
         ],
         labour: [
@@ -42717,7 +42726,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         water: [
           "%n paws at the straw, sweatin' down their flanks, and their water breaks with a splash. They're in labour in the foalin' stall with %c's %brood.",
           "A breathy whinny and a rush down %n's legs: their water's gone. They circle the foalin' stall, ears back, tail switchin'.",
-          "%n's been sweatin' up and fidgetin' all evenin', and now a long, hot gush runs down their legs into the foalin' straw. %c's %brood is comin' tonight.",
+          "%n's been sweatin' up and fidgetin' all evenin', and now a long, hot gush runs down their legs into the foalin' straw. %c's %brood %bIs comin' tonight.",
           "%n lifts their tail, stamps once, and their water breaks with a splash that makes the whole stall jump. Somebody wake the foalin' hands."
         ],
         labour: [
@@ -42780,7 +42789,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         water: [
           "%n starts tearin' up the straw with their snout and hands, buildin' a nest in a frenzy, and then their water breaks. Farrowin' time, and %c's %brood with it.",
           "%n gives a long, shakin' squeal and their water gushes out. They flop down on their side in the farrowin' straw, gruntin' hard.",
-          "%n's been grumblin' and shovin' straw about since breakfast, and now their water breaks with a splash. %c's %brood is comin', and comin' hungry.",
+          "%n's been grumblin' and shovin' straw about since breakfast, and now their water breaks with a splash. %c's %brood %bIs comin', and comin' hungry.",
           "%n flops down heavy in the farrowin' straw with a long grunt, and a warm gush soaks the beddin' under 'em. Farrowin's begun."
         ],
         labour: [
@@ -42848,7 +42857,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         water: [
           "%n slinks off into the den, low to the ground, and their water breaks in the dark. %c's %brood, on the way.",
           "%n's water goes and they dig into the back of the den, pawin' out a hollow, pantin'.",
-          "%n has gone wild-eyed and quiet, slinkin' along the barn wall toward the den, and their water breaks in the dark at the back of it. %c's %brood is near.",
+          "%n has gone wild-eyed and quiet, slinkin' along the barn wall toward the den, and their water breaks in the dark at the back of it. %c's %brood %bIs near.",
           "A rough pant from the den, a splash, and %n's eyes shine out of the shadows. Their water's gone. Best leave 'em be a while."
         ],
         labour: [
@@ -43103,7 +43112,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "Y'all, %n's water just broke! They're in labour with %c's %brood. Come gather round %place.",
         "A warm gush down %n's thighs and a gasp: their water's gone. It's time, so somebody fetch a midwife to %place.",
         "%n stops dead, knees pressed together, as their water breaks and runs into the straw. It's time. Get 'em to %place, and somebody find a midwife.",
-        "%n grabs the nearest rail and gasps as a hot rush soaks the straw under 'em. That's their water. %c's %brood is on the way, so clear a spot in %place.",
+        "%n grabs the nearest rail and gasps as a hot rush soaks the straw under 'em. That's their water. %c's %brood %bIs on the way, so clear a spot in %place.",
         "%n feels it more than hears it, a little pop deep inside, then a warm flood down their legs. Labour's here, y'all, and %c's %brood with it."
       ],
       early: [
@@ -43195,7 +43204,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function birthFill(t, mn, x) {
       const yk = x && x.young, w = birthWords(mn, yk), p = prodOf(mn), n = x && x.count || p && p.preg && p.preg.count || 1, kids = x && x.kids || null;
-      return String(t).replace(/%place/g, w.place).replace(/%brood/g, n === 1 ? w.one : w.many).replace(/%sexone/g, kids ? birthSexOne(kids) : "a little one").replace(/%sexes/g, kids ? birthSexes(kids) : "").replace(/%kids/g, birthKids(mn, n, yk)).replace(/%many/g, w.many).replace(/%one/g, w.one).replace(/%mine/g, w.mine || "little one of their own").replace(/%sound/g, () => w.sounds[Math.floor(Math.random() * w.sounds.length)]);
+      return String(t).replace(/%place/g, w.place).replace(/%brood/g, n === 1 ? w.one : w.many).replace(/%bIs/g, n === 1 ? "is" : "are").replace(/%bHas/g, n === 1 ? "has" : "have").replace(/%sexone/g, kids ? birthSexOne(kids) : "a little one").replace(/%sexes/g, kids ? birthSexes(kids) : "").replace(/%kids/g, birthKids(mn, n, yk)).replace(/%many/g, w.many).replace(/%one/g, w.one).replace(/%mine/g, w.mine || "little one of their own").replace(/%sound/g, () => w.sounds[Math.floor(Math.random() * w.sounds.length)]);
     }
     function birthPool(mn, key, ownKey, young) {
       const k = ownKey || key, w = birthWords(mn, young), shared = sharedBirth(key);
@@ -43347,8 +43356,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return p && p.preg && p.preg.kind || speciesKey(mn);
     }
     function carryWord(mn) {
-      const k = youngKindOf(mn), S = CFG.SPECIES[k] || CFG.SPECIES.default, w = birthWords(mn);
-      return S.litter[1] > 1 ? w.many : w.one;
+      const k = youngKindOf(mn), S = CFG.SPECIES[k] || CFG.SPECIES.default, w = birthWords(mn), p = prodOf(mn), n = p && p.preg && p.preg.count;
+      return (n ? n > 1 : S.litter[1] > 1) ? w.many : w.one;
     }
     function dueWords(mn) {
       const p = prodOf(mn), g = p && p.preg;
@@ -91799,6 +91808,13 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             droppedBack();
           } catch (e) {
             warn("drop:", e);
+          }
+        } else if (!state.dropsMended) {
+          state.dropsMended = true;
+          try {
+            dropsMend();
+          } catch (e) {
+            warn("drops:", e);
           }
         }
         const admin = botIsAdmin();

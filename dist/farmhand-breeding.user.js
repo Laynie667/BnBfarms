@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Breeding
 // @namespace    bnbfarm
-// @version      1.5.0
+// @version      1.5.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-breeding.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-breeding.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -359,13 +359,13 @@
     cow: {
       crave: [
         "You want a salt lick, %name%. A big one. You'd stand there and lick it till your tongue's raw.",
-        "Sweet clover, %name%, a whole armful of it. %Litter% in you wants grazin'.",
+        "Sweet clover, %name%, a whole armful of it. You're grazin' for %litter% now, not just yourself.",
         "You keep wanderin' to the feed trough without meanin' to, %name%. Eatin' for a calf takes a lot.",
         "{t}Your udder aches, %name%, heavy and hot. You want the milkin' stall, and you want it now."
       ],
       kick: [
         "%name%'s belly bumps out low and hard: a calf's kick, all knees and hoof, and they let out a soft moo.",
-        "Somethin' big shifts in %name%'s belly and they stop, breathin' slow, till %litter% settles.",
+        "Somethin' big shifts in %name%'s belly and they stop, breathin' slow, till their belly settles again.",
         "%name%'s belly jumps with a kick strong enough to rock them on their feet."
       ],
       showing: [
@@ -398,7 +398,7 @@
       ],
       kick: [
         "A long leg pushes out against %name%'s belly, all the way across, before it folds back in.",
-        "%name% flinches as %litter% kicks up under their ribs, a sharp little hoof, and they blow out through their nose.",
+        "%name% flinches at a kick up under their ribs from %litter%, a sharp little hoof, and they blow out through their nose.",
         "%name%'s whole belly rolls as the foal turns, and they plant their feet and wait it out."
       ],
       showing: [
@@ -465,7 +465,7 @@
         "You could eat the whole slop trough, %name%. You might.",
         "Mud, %name%. You want to wallow in it, belly and all, cool and thick.",
         "Everything. You want to eat everything, %name%. A litter of piglets is hungry work.",
-        "Apples, scraps, the bread the farm girl's eatin'. %Litter% wants it all, %name%."
+        "Apples, scraps, the bread the farm girl's eatin'. You want it all, %name%. You're eatin' for %litter%."
       ],
       kick: [
         "%name%'s belly squirms all over at once, a whole litter wrigglin', and they grunt and rub it.",
@@ -1727,7 +1727,7 @@
   connect({
     name: "breeding",
     label: "Breeding",
-    version: "1.5.0",
+    version: "1.5.1",
     // (its addon.json's, put in by the build)
     guide: "Pregnancy now has stages (early, showin', heavy, nestin') with a belly size 1\u20135, cravings, and kicks nearby people can see. Breedin' season is the 15th\u201321st of each month: ?season on to come into heat for it (studs fill faster and get pent up sooner). Every breedin' goes in the stud book, read out each night from 9 pm; the most-bred is crowned on the last night (10 ribbons, 5 for the busiest stud). ?season book shows it. Staff: ?book <stud> <who>, ?book, ?book done <#>." + MIDWIFE_GUIDE + PAIRS_GUIDE,
     setup(a) {

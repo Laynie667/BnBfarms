@@ -47,7 +47,7 @@
     cow: {
       water:["%n lets out a long, low moo and their water breaks in a hot rush, soakin' the straw. The calvin' pen is ready, and so is %c's %brood.",
              "%n's tail end goes tight and their water lets go, splashin' down their legs. They turn a slow circle in the calvin' pen, lowin', lookin' for the right spot to lie.",
-             "%n stands spraddle-legged in the calvin' pen, lowin' deep, and a warm flood splashes down into the straw. %c's %brood has started comin'.",
+             "%n stands spraddle-legged in the calvin' pen, lowin' deep, and a warm flood splashes down into the straw. %c's %brood %bHas started comin'.",
              "Halfway through their hay, %n stops chewin', gives a startled low, and their water lets go in one big rush. Into the calvin' pen with 'em, y'all."],
       labour:["%n lies down, gets up, lies down again, tail held out stiff, lowin' through every squeeze.",
               "%n strains with their head low and their back humped, a long moo rumblin' out of them as their belly goes hard.",
@@ -67,7 +67,7 @@
     horse: {
       water:["%n paws at the straw, sweatin' down their flanks, and their water breaks with a splash. They're in labour in the foalin' stall with %c's %brood.",
              "A breathy whinny and a rush down %n's legs: their water's gone. They circle the foalin' stall, ears back, tail switchin'.",
-             "%n's been sweatin' up and fidgetin' all evenin', and now a long, hot gush runs down their legs into the foalin' straw. %c's %brood is comin' tonight.",
+             "%n's been sweatin' up and fidgetin' all evenin', and now a long, hot gush runs down their legs into the foalin' straw. %c's %brood %bIs comin' tonight.",
              "%n lifts their tail, stamps once, and their water breaks with a splash that makes the whole stall jump. Somebody wake the foalin' hands."],
       labour:["%n goes down on their side in the foalin' stall, legs stretched out stiff, groanin' as their belly rolls hard.",
               "%n is up again, pacin', pawin', lookin' back at their own flank with a high, worried whinny.",
@@ -108,7 +108,7 @@
     pig: {
       water:["%n starts tearin' up the straw with their snout and hands, buildin' a nest in a frenzy, and then their water breaks. Farrowin' time, and %c's %brood with it.",
              "%n gives a long, shakin' squeal and their water gushes out. They flop down on their side in the farrowin' straw, gruntin' hard.",
-             "%n's been grumblin' and shovin' straw about since breakfast, and now their water breaks with a splash. %c's %brood is comin', and comin' hungry.",
+             "%n's been grumblin' and shovin' straw about since breakfast, and now their water breaks with a splash. %c's %brood %bIs comin', and comin' hungry.",
              "%n flops down heavy in the farrowin' straw with a long grunt, and a warm gush soaks the beddin' under 'em. Farrowin's begun."],
       labour:["%n lies on their side, gruntin' low and steady, their belly goin' tight with every push.",
               "%n's teats are drippin' already, two neat rows of them, beaded with milk as the next squeeze rolls through.",
@@ -152,7 +152,7 @@
     den: {
       water:["%n slinks off into the den, low to the ground, and their water breaks in the dark. %c's %brood, on the way.",
              "%n's water goes and they dig into the back of the den, pawin' out a hollow, pantin'.",
-             "%n has gone wild-eyed and quiet, slinkin' along the barn wall toward the den, and their water breaks in the dark at the back of it. %c's %brood is near.",
+             "%n has gone wild-eyed and quiet, slinkin' along the barn wall toward the den, and their water breaks in the dark at the back of it. %c's %brood %bIs near.",
              "A rough pant from the den, a splash, and %n's eyes shine out of the shadows. Their water's gone. Best leave 'em be a while."],
       labour:["From the back of the den comes %sound, then quiet, then the scrape of claws as %n strains.",
               "%n lies curled in the dark of the den, flanks heavin', ears flat, pushin' with every wave.",
@@ -322,7 +322,7 @@
     water:["Y'all, %n's water just broke! They're in labour with %c's %brood. Come gather round %place.",
            "A warm gush down %n's thighs and a gasp: their water's gone. It's time, so somebody fetch a midwife to %place.",
            "%n stops dead, knees pressed together, as their water breaks and runs into the straw. It's time. Get 'em to %place, and somebody find a midwife.",
-           "%n grabs the nearest rail and gasps as a hot rush soaks the straw under 'em. That's their water. %c's %brood is on the way, so clear a spot in %place.",
+           "%n grabs the nearest rail and gasps as a hot rush soaks the straw under 'em. That's their water. %c's %brood %bIs on the way, so clear a spot in %place.",
            "%n feels it more than hears it, a little pop deep inside, then a warm flood down their legs. Labour's here, y'all, and %c's %brood with it."],
     early:["%n paces the straw, one hand under their belly, breathin' slow through every squeeze. It's early yet.",
            "%n leans on the rail and sways, belly goin' tight, then soft, then tight again.",
@@ -386,7 +386,8 @@
   // their kind's words into a line (before the names: %c and %n are filled after, by tFill)
   function birthFill(t, mn, x){
     const yk = x && x.young, w = birthWords(mn, yk), p = prodOf(mn), n = (x && x.count) || (p && p.preg && p.preg.count) || 1, kids = (x && x.kids) || null;
-    return String(t).replace(/%place/g, w.place).replace(/%brood/g, n === 1 ? w.one : w.many)
+    // (%bIs %bHas: "the calf is comin'", "the calves are comin'")
+    return String(t).replace(/%place/g, w.place).replace(/%brood/g, n === 1 ? w.one : w.many).replace(/%bIs/g, n === 1 ? "is" : "are").replace(/%bHas/g, n === 1 ? "has" : "have")
       .replace(/%sexone/g, kids ? birthSexOne(kids) : "a little one").replace(/%sexes/g, kids ? birthSexes(kids) : "")
       .replace(/%kids/g, birthKids(mn, n, yk)).replace(/%many/g, w.many).replace(/%one/g, w.one).replace(/%mine/g, w.mine || "little one of their own")
       .replace(/%sound/g, () => w.sounds[Math.floor(Math.random()*w.sounds.length)]);

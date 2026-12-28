@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.40.2
+// @version      0.40.3
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8388,7 +8388,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.40.2";
+  var VERSION = "0.40.3";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -12689,7 +12689,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     ],
     show_mine: [
       "Your belly's round now, firm and warm under your hand. Everybody can see what you are.",
-      "You're showin', and you can't stop touchin' it. %c in there, all %S.",
+      "You're showin', and you can't stop touchin' it. %kids in there, by %F.",
       "Your clothes sit tight over your swellin' belly. You're a breeder, and it shows.",
       "Your tits are swollen and achin', fillin' up for what's comin'."
     ],
@@ -12753,13 +12753,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       "%b's hands work low on %t's belly, easin' the next one along."
     ],
     birth: [
-      "With one last long push, %t delivers %kids, %S. Spent, glowin' and well bred, they gather them close.",
-      "%t's labour ends in a rush: %kids, slick and squirmin', %S every one. They're a mother again.",
+      "With one last long push, %t delivers %kids by %F. Spent, glowin' and well bred, they gather them close.",
+      "%t's labour ends in a rush: %kids, slick and squirmin', by %F every one. They're a mother again.",
       "There they are: %kids. %t sinks back, belly soft and empty, tits heavy with milk, and laughs breathless."
     ],
     birth_midwife: [
-      "With %b's hands to help, %t delivers %kids, %S. %b gathers them up and lays them on %t's chest.",
-      "%t pushes the last one out into %b's waitin' hands: %kids, %S. What a good breeder."
+      "With %b's hands to help, %t delivers %kids by %F. %b gathers them up and lays them on %t's chest.",
+      "%t pushes the last one out into %b's waitin' hands: %kids by %F. What a good breeder."
     ],
     // ── layin' eggs ──
     lay_start: [
@@ -12791,9 +12791,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     ],
     // ── the Breeder's Scan ──
     scan_preg: [
-      "%b runs the scanner slow over %t's belly, and it lights up: %c in there, %S, %d.",
-      "The scan shows it plain: %t's carryin' %c, all %S, and %d.",
-      "%b's scan glides across %t's swollen belly. %c heartbeats, %S, %d."
+      "%b runs the scanner slow over %t's belly, and it lights up: %kids in there, by %F, %d.",
+      "The scan shows it plain: %t's carryin' %kids by %F, and %d.",
+      "%b's scan glides across %t's swollen belly. %kids, every heartbeat strong, by %F, %d."
     ],
     scan_eggs: [
       "...and a clutch of %e eggs packed in there too, nearly ready."
@@ -12873,8 +12873,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     v = v || {};
     const c = C() || {}, g = c.preg || {}, n = v.c || g.count || 1;
     const kids = n === 1 ? "a " + (c.one || "little one") : n + " " + (c.many || "little ones");
-    return String(t).replace(/%t/g, myName()).replace(/%b/g, v.b || "somebody").replace(/%S/g, v.S || sireWords(g.sires)).replace(/%kids/g, kids).replace(/%many/g, c.many || "little ones").replace(/%one/g, c.one || "little one").replace(/%c/g, String(n)).replace(/%e/g, String(v.e || c.eggs && c.eggs.n || "")).replace(/%a/g, v.a || "").replace(/%d/g, v.d || "").replace(/^\s*(\S)/, (m, ch) => m.slice(0, -1) + ch.toUpperCase());
+    return String(t).replace(/%t/g, myName()).replace(/%b/g, v.b || "somebody").replace(/%S/g, v.S || sireWords(g.sires)).replace(/%F/g, v.F || fromWords(g.sires)).replace(/%kids/g, kids).replace(/%many/g, c.many || "little ones").replace(/%one/g, c.one || "little one").replace(/%c/g, String(n)).replace(/%e/g, String(v.e || c.eggs && c.eggs.n || "")).replace(/%a/g, v.a || "").replace(/%d/g, v.d || "").replace(/^\s*(\S)/, (m, ch) => m.slice(0, -1) + ch.toUpperCase());
   }
+  var fromWords = (s) => !s || !s.length ? "their sire" : s.length === 1 ? s[0] : s.slice(0, -1).join(", ") + " and " + s[s.length - 1];
   var sireWords = (s) => !s || !s.length ? "their sire's" : s.length === 1 ? s[0] + "'s" : s.slice(0, -1).join(", ") + " and " + s[s.length - 1] + "'s";
   var dueWords2 = (due) => {
     const ms = due - Date.now();

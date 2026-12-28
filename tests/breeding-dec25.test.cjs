@@ -119,6 +119,21 @@ const DAY=86400000;
   const show=sent.slice(k).filter(([e,d])=>e==='ChatRoomChat'&&d&&(d.Type==='Emote'||(d.Type==='Whisper'&&d.Target===520))).map(([e,d])=>d.Content).find(c=>/Hana's calf/.test(c))||'';
   ok(/Shy/.test(show) && /Hana's calf/.test(show) && !/%[a-z]/.test(show), 'the daily showin\' line: '+show.slice(0,120));
 
+  // ── (Dec 28, seen live) twins: the words follow how many they're carryin' ──
+  { const pr = PR(520); pr.preg = { since: Date.now(), due: Date.now() + 3*86400000, sires: [700], count: 2, warned: false, kind: 'cow' };
+    const lines = new Set(); for (let i = 0; i < 80; i++) lines.add(W.__birthLine('water', 520));
+    const all = [...lines].join(' | ');
+    ok(!/calves (is|has)\b/.test(all) && /calves (are|have)\b/.test(all), 'twins: "the calves are comin\'", never "the calves is"', all.slice(0, 300));
+    pr.preg.count = 1; const one = new Set(); for (let i = 0; i < 80; i++) one.add(W.__birthLine('water', 520));
+    ok(/calf (is|has)\b/.test([...one].join(' | ')) && !/calf (are|have)\b/.test([...one].join(' | ')), '...and one calf "is"');
+    pr.preg.count = 2; let k = sent.length; await say(520, 'stats', 1500);
+    ok(/carryin' 2 calves/.test(whispers(k, 520)), '?stats: "carryin\' 2 calves" (it said "calf" whatever the count)', whispers(k, 520).slice(0, 200));
+    pr.preg.count = 1; await wait(5200); k = sent.length; await say(520, 'stats', 1500);
+    ok(/carryin' a calf/.test(whispers(k, 520)), '...and "carryin\' a calf" for one');
+    delete pr.preg;
+    const src = ['carrying.js', 'index.js', 'more-lines.js', 'more-lines-2.js'].map(f => { try { return fs.readFileSync(path.join(__dirname, '../addons/breeding', f), 'utf8'); } catch (e) { return ''; } }).join('\n');
+    const bad = src.match(/%litter% (is|has|wants|was|kicks|moves|needs|keeps|shifts|settles|takes|makes|gets|stirs)\b/gi) || [];
+    ok(!bad.length, 'no breeding add-on line puts a one-of-them verb after %litter% (it can be "the piglets")', bad.join(', ')); }
   out(warns.filter(w=>/heat|labour|birth|sire|belly|season|book|took/i.test(w)).slice(0,5).join('\n'));
   out(fails ? fails+' FAILED' : 'ALL OK');
   process.exit(fails ? 1 : 0);

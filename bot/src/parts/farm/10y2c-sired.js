@@ -32,7 +32,12 @@
   // what somebody's carryin' (their own kind for a pregnancy from before Nov 23, or when they aren't)
   function youngKindOf(mn){ const p = prodOf(mn); return (p && p.preg && p.preg.kind) || speciesKey(mn); }
   // "pups" · "foal" (a kind that has one at a time says it as one)
-  function carryWord(mn){ const k = youngKindOf(mn), S = CFG.SPECIES[k] || CFG.SPECIES.default, w = birthWords(mn); return S.litter[1] > 1 ? w.many : w.one; }
+  // (Dec 28) by how many they're really carryin' (twins, a hyper litter, a twins shot), else what their kind usually has:
+  // a cow with twins read "Carryin' 2 calf"
+  function carryWord(mn){
+    const k = youngKindOf(mn), S = CFG.SPECIES[k] || CFG.SPECIES.default, w = birthWords(mn), p = prodOf(mn), n = p && p.preg && p.preg.count;
+    return (n ? n > 1 : S.litter[1] > 1) ? w.many : w.one;
+  }
   // "Due in 3 days." · "Due tomorrow."
   function dueWords(mn){
     const p = prodOf(mn), g = p && p.preg; if (!g) return "";

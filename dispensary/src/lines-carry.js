@@ -1,6 +1,6 @@
 /* WHAT'S IN THIS FILE (lines-carry.js)
    The lines for carryin' anywhere (carry.js): bein' bred and showin' it, cravin', heat, labour and the birth, layin',
-   back to back, the Quickening Draught and the Breeder's Scan. %t is the one carryin', %S the sire or sires, %c how
+   back to back, the Quickening Draught and the Breeder's Scan. %t is the one carryin', %S the sire or sires ("Rex's"), %F them plain ("Rex"), %c how
    many, %kids "3 calves" or "a calf", %one and %many their young's words, %e how many eggs, %b who's there (the
    midwife, the scanner), %a how much seed. Lines that only you see say "you"; the room's say %t.
    In story order: just caught, showin', heavy, the kicks, the cravings; heat; the waters, the labour, the birth; the
@@ -18,7 +18,7 @@ LINES.carry = {
   ],
   show_mine: [
     "Your belly's round now, firm and warm under your hand. Everybody can see what you are.",
-    "You're showin', and you can't stop touchin' it. %c in there, all %S.",
+    "You're showin', and you can't stop touchin' it. %kids in there, by %F.",
     "Your clothes sit tight over your swellin' belly. You're a breeder, and it shows.",
     "Your tits are swollen and achin', fillin' up for what's comin'.",
   ],
@@ -82,13 +82,13 @@ LINES.carry = {
     "%b's hands work low on %t's belly, easin' the next one along.",
   ],
   birth: [
-    "With one last long push, %t delivers %kids, %S. Spent, glowin' and well bred, they gather them close.",
-    "%t's labour ends in a rush: %kids, slick and squirmin', %S every one. They're a mother again.",
+    "With one last long push, %t delivers %kids by %F. Spent, glowin' and well bred, they gather them close.",
+    "%t's labour ends in a rush: %kids, slick and squirmin', by %F every one. They're a mother again.",
     "There they are: %kids. %t sinks back, belly soft and empty, tits heavy with milk, and laughs breathless.",
   ],
   birth_midwife: [
-    "With %b's hands to help, %t delivers %kids, %S. %b gathers them up and lays them on %t's chest.",
-    "%t pushes the last one out into %b's waitin' hands: %kids, %S. What a good breeder.",
+    "With %b's hands to help, %t delivers %kids by %F. %b gathers them up and lays them on %t's chest.",
+    "%t pushes the last one out into %b's waitin' hands: %kids by %F. What a good breeder.",
   ],
   // ── layin' eggs ──
   lay_start: [
@@ -120,9 +120,9 @@ LINES.carry = {
   ],
   // ── the Breeder's Scan ──
   scan_preg: [
-    "%b runs the scanner slow over %t's belly, and it lights up: %c in there, %S, %d.",
-    "The scan shows it plain: %t's carryin' %c, all %S, and %d.",
-    "%b's scan glides across %t's swollen belly. %c heartbeats, %S, %d.",
+    "%b runs the scanner slow over %t's belly, and it lights up: %kids in there, by %F, %d.",
+    "The scan shows it plain: %t's carryin' %kids by %F, and %d.",
+    "%b's scan glides across %t's swollen belly. %kids, every heartbeat strong, by %F, %d.",
   ],
   scan_eggs: [
     "...and a clutch of %e eggs packed in there too, nearly ready.",

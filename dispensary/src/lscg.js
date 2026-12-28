@@ -42,6 +42,10 @@ export const lastLscgDose = (id) => lastLscg[id] || 0;
 // then LSCG's catch of the very same needle tops it up to the farm's time instead of addin' a second dose
 export const FARM_TWIN_MS = 8000;
 export const farmGave = (id) => { lastFarm[id] = Date.now(); };
+// LSCG counts where a needle goes in (the neck, a piercing: stronger; the feet: weaker). When its catch comes after
+// the farm's call and makes the dose longer than the farm said, the farm girl's told the real time (farm.js)
+let onRaise = null;
+export const whenFarmTwinRaised = (f) => { onRaise = f; };
 
 // one of LSCG's own, from code (a trap, an injector, the farm girl's call): false if it didn't take
 export function lscgDose(type, o) {
@@ -83,7 +87,9 @@ function setUp(L) {
             const text = typeof ctx.sender === "number" ? handTextOf(ctx.sender) : "", p = partFor(id, text) || undefined;
             if (text && isLater(text)) { queue(id, { by: ctx.sender, x: 1, p }); ctx.setLevel(active(id) ? minsLeft(id) : 0); return; }
             const twin = Date.now() - (lastFarm[id] || 0) < FARM_TWIN_MS;   // (the farm's call got here first)
+            const before = leftMs(id);
             const r = give(id, { by: ctx.sender, mins: Math.round(B.mins * mult), p, upto: twin, quiet: twin });
+            if (twin && r.ok && onRaise && leftMs(id) > before + 60000) { try { onRaise(id, minsLeft(id)); } catch (e) { /* fine */ } }
             ctx.setLevel(r.ok ? minsLeft(id) : 0);
           },
           onTick(ctx) { const m = active(id) ? minsLeft(id) : 0; if (ctx.level !== m) ctx.setLevel(m); },

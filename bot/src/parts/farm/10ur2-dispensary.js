@@ -10,6 +10,8 @@
                                                          are they on my books (then the proprietors hold their hardcore key)
        me → them   dose { id, dose, x, mins, by, line, hand, quiet }
        them → me   doseDone { id, ok, why }              didn't take (LSCG has it switched off): I take my side back off
+       them → me   doseDone ... left                    took: whole minutes it holds by their count (LSCG counts where the needle went in)
+       them → me   doseLeft { dose, left }              LSCG's catch came after my call and made it longer: I match my clock to theirs
        them → me   dispSafeword {}                       their safeword: the farm's side of their doses goes too
        me → them   dispClear {}                          my safeword (?safeword): every dose in them lifted
        them → me   dispSeed { ep, id, loads, held }      (Nov 19) seed: every load that landed in them, and whose
@@ -285,7 +287,7 @@
     if (d.off.includes(dose)) return "off";
     const id = state.dispSeq = (state.dispSeq || 0) + 1, P = state.dispPending || (state.dispPending = new Map()), now = Date.now();
     for (const [k, c] of P) if (now - c.at > DISP_WAIT_MS) P.delete(k);   // no answer in time: it stays as I counted it
-    P.set(id, { mn, dose, undo: o.undo, at: now });
+    P.set(id, { mn, dose, undo: o.undo, side: o.side, at: now });
     enqueue(makeMsg("dose", { id, dose, x: o.x || 1, mins: o.mins, by: o.by, line: o.quiet ? undefined : o.line, hand: !!o.hand, quiet: !!o.quiet }, mn), true);
     return "sent";
   }
@@ -294,10 +296,35 @@
     if (!c || c.mn !== mn) return;
     P.delete(id);
     dbg("DOSE", mn, c.dose, m.ok ? "took" : "didn't take", m.why || "");
-    if (m.ok) return;
+    if (m.ok){
+      if (c.side){ c.at = Date.now(); (state.dispLast || (state.dispLast = new Map())).set(mn+"|"+c.dose, c); dispAlign(mn, c, Number(m.left)); }
+      return;
+    }
     try { if (typeof c.undo === "function") c.undo(); } catch(e){ warn("dose undo:", e); }
     saveLedger(); syncCompanions(true);
     if (m.why === "lscg-off") tell(mn, "💉 That "+c.dose+" didn't take, sugar: it's switched off in LSCG's Drug Enhancements.");
+  }
+  // (Dec 28) LSCG counts where a needle goes in: a piercing or the neck makes a dose up to twice as long, the feet a
+  // bit shorter. My own clock for it (denial, the sedative, a hair trigger) follows their Dispensary's count, never
+  // below what they had before this shot, and they're told the real time when it's more than a few minutes off.
+  function spanWords(mins){
+    const h = Math.floor(mins / 60), m = mins % 60, parts = [];
+    if (h) parts.push(h+" hour"+(h === 1 ? "" : "s"));
+    if (m || !h) parts.push(m+" minute"+(m === 1 ? "" : "s"));
+    return parts.join(" and ");
+  }
+  function dispAlign(mn, c, left){
+    if (!c || !c.side || !(left > 0)) return;
+    const now = Date.now(), had = c.side.get(), want = Math.max(c.side.was || 0, now + Math.min(48 * 60, left) * 60000);
+    if (Math.abs(want - had) < 5 * 60000) return;
+    c.side.set(want); saveLedger(); syncCompanions(true);
+    dbg("DOSE", mn, c.dose, "matched to their Dispensary:", left, "min");
+    tell(mn, "💉 Where that needle went in changes things, sugar: "+c.side.say+" for "+spanWords(Math.round((want - now) / 60000))+" now, by your Dispensary's count.");
+  }
+  function onDoseLeft(mn, m){
+    const L = state.dispLast, c = L && L.get(mn+"|"+String(m.dose || ""));
+    if (!c || Date.now() - c.at > 30000) return;
+    dispAlign(mn, c, Number(m.left));
   }
   // their safeword, from their Dispensary: the farm's side of its doses goes too
   function dispSafeSide(mn){ const p = prodOf(mn); if (!p) return; p.deniedUntil = 0; if (p.boosts) delete p.boosts.sedate; saveLedger(); syncCompanions(true); }
@@ -624,6 +651,7 @@
     if (m.type === "deedQuota"){ deedQuota(mn, m); return true; }
     if (/^deedDice(KitAsk|Buy|Use|Result)$/.test(m.type)) return onDiceKitMsg(mn, m);   // super dice's kit and the winner's tenth (10l5-dice-kit.js)   // quotas set in their Deed's Rule book   // a punishment in their own Deed: their kryptonite (10ur-shots-more.js)
     if (m.type === "doseDone"){ onDoseDone(mn, m); return true; }
+    if (m.type === "doseLeft"){ onDoseLeft(mn, m); return true; }
     if (m.type === "dispSafeword"){ onDispSafeword(mn); return true; }
     return false;
   }

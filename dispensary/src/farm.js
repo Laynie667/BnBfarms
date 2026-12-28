@@ -10,7 +10,8 @@
      her → you    dispWelcome { farm, stock }          who the farm is (her staff), for your ladder; are you on her books
                                                        (then the proprietors hold your hardcore key)
      her → you    dose { id, dose, x, mins, by, line, hand, quiet }
-     you → her    doseDone { id, ok, why }             took, or why not (ladder, off, lscg-off)
+     you → her    doseDone { id, ok, why, left }       took (left: whole minutes it holds now, by our count), or why not (ladder, off, lscg-off)
+     you → her    doseLeft { dose, left }              LSCG's catch of her needle came after and made it longer (where it went in)
      you → her    dispSafeword {}                      your safeword: she lifts the farm's side of your doses too
      her → you    dispClear {}                         her safeword: every dose in you lifted
    Only ever from the farm girl herself (the server says who sent a message; nobody can pretend to be her).
@@ -18,11 +19,11 @@
 import { makeMsg, readMsg } from "../../shared/protocol.js";
 import { BOT } from "./config.js";
 import { VERSION } from "./version.js";
-import { BOOK, give, clearAll, doseIds, active } from "./doses.js";
+import { BOOK, give, clearAll, doseIds, active, leftMs } from "./doses.js";
 import { craving } from "./later.js";
 import { allowed } from "./ladder.js";
 import { st, save, onSave } from "./store.js";
-import { lscgPresent, lscgDose, lscgHas, lastLscgDose, farmGave, FARM_TWIN_MS } from "./lscg.js";
+import { lscgPresent, lscgDose, lscgHas, lastLscgDose, farmGave, FARM_TWIN_MS, whenFarmTwinRaised } from "./lscg.js";
 import { botHere } from "./needle.js";
 import { local, action } from "./say.js";
 import { NOTES } from "./lines.js";
@@ -58,7 +59,11 @@ export const tellNipLoad = (by) => send("dispNipLoad", { by: Number(by) || 0 });
 
 export function onDoseCall(m) {
   const id = String(m.dose || ""), B = BOOK[id];
-  const reply = (ok, why) => { send("doseDone", { id: m.id, dose: id, ok: !!ok, why: why || "" }); return { ok: !!ok, why: why || "" }; };
+  const reply = (ok, why) => {
+    const o = { id: m.id, dose: id, ok: !!ok, why: why || "" };
+    if (ok && B && !(B.lscg && lscgPresent()) && active(id)) o.left = Math.ceil(leftMs(id) / 60000);   // (LSCG's spot can make it longer than she said)
+    send("doseDone", o); return { ok: !!ok, why: why || "" };
+  };
   if (!B) return reply(false, "unknown");
   if (!allowed(BOT)) return reply(false, "ladder");
   if (st().off[id]) return reply(false, "off");
@@ -103,6 +108,7 @@ function onFarmMsg(m) {
 }
 
 export function initFarm(mod) {
+  whenFarmTwinRaised((id, left) => send("doseLeft", { dose: id, left }));   // (LSCG's catch made her needle longer)
   try {
     // ahead of the Companion (10), which keeps the farm girl's messages to itself: we read hers first, and always pass
     // them on (Nov 17: with both installed, her calls never reached us)

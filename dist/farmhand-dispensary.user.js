@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.40.1
+// @version      0.40.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8388,7 +8388,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.40.1";
+  var VERSION = "0.40.2";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -14340,7 +14340,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function onDoseCall(m) {
     const id = String(m.dose || ""), B = BOOK[id];
     const reply = (ok, why) => {
-      send2("doseDone", { id: m.id, dose: id, ok: !!ok, why: why || "" });
+      const o = { id: m.id, dose: id, ok: !!ok, why: why || "" };
+      if (ok && B && !(B.lscg && lscgPresent()) && active(id)) o.left = Math.ceil(leftMs(id) / 6e4);
+      send2("doseDone", o);
       return { ok: !!ok, why: why || "" };
     };
     if (!B) return reply(false, "unknown");
@@ -14407,6 +14409,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
   }
   function initFarm(mod2) {
+    whenFarmTwinRaised((id, left2) => send2("doseLeft", { dose: id, left: left2 }));
     try {
       mod2.hookFunction("ChatRoomMessage", 11, (args, next2) => {
         try {
@@ -14908,6 +14911,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var farmGave = (id) => {
     lastFarm[id] = Date.now();
   };
+  var onRaise = null;
+  var whenFarmTwinRaised = (f) => {
+    onRaise = f;
+  };
   function lscgDose(type, o) {
     if (!lscgApi2()) return false;
     o = o || {};
@@ -14968,7 +14975,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
                 return;
               }
               const twin = Date.now() - (lastFarm[id] || 0) < FARM_TWIN_MS;
+              const before = leftMs(id);
               const r = give(id, { by: ctx.sender, mins: Math.round(B.mins * mult), p, upto: twin, quiet: twin });
+              if (twin && r.ok && onRaise && leftMs(id) > before + 6e4) {
+                try {
+                  onRaise(id, minsLeft(id));
+                } catch (e) {
+                }
+              }
               ctx.setLevel(r.ok ? minsLeft(id) : 0);
             },
             onTick(ctx) {

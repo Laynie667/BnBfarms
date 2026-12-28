@@ -243,8 +243,10 @@
     const potion = (id, why) => { const P = potionDef(id); if (P && P.limit && P.limit.test(lim)){ done.push("no " + why + ", their limits rule it out"); return false; } givePotion(target, id, by, "from a shot"); return true; };
     if (tags.has("aphro") && potion("needy", "aphrodisiac")){ arouse(target, 30 * x); done.push("achin' and needy"); fx0.push("aphro"); }
     if (tags.has("trigger")){
-      p.boosts.trigger = Math.max(p.boosts.trigger || 0, now) + H * x; done.push("hair trigger for " + (x > 1 ? x + " hours" : "an hour"));
-      const dc = dispCall(target, "hairtrigger", { x, mins: 60 * x, by, hand: !how, quiet: !!(how && how.quiet), line: shotLine("trigger", target) });   // (their Dispensary: 10ur2-dispensary.js)
+      const wasT = p.boosts.trigger || 0;
+      p.boosts.trigger = Math.max(wasT, now) + H * x; done.push("hair trigger for " + (x > 1 ? x + " hours" : "an hour"));
+      const dc = dispCall(target, "hairtrigger", { x, mins: 60 * x, by, hand: !how, quiet: !!(how && how.quiet), line: shotLine("trigger", target),
+        side: { was: wasT, say: "on a hair trigger", get: () => p.boosts.trigger || 0, set: (t) => { p.boosts.trigger = t; } } });   // (their Dispensary: 10ur2-dispensary.js)
       if (dc !== "sent") fx0.push("trigger");
     }
     if (tags.has("denial")){
@@ -252,7 +254,8 @@
       else {
         // with a Dispensary, their own game holds them and says the line; I keep the books (10ur2-dispensary.js)
         const was = p.deniedUntil || 0;
-        const dc = dispCall(target, "denial", { x, mins: 120 * x, by, hand: !how, quiet: !!(how && how.quiet), line: shotLine("denial", target), undo: () => { p.deniedUntil = was; } });
+        const dc = dispCall(target, "denial", { x, mins: 120 * x, by, hand: !how, quiet: !!(how && how.quiet), line: shotLine("denial", target), undo: () => { p.deniedUntil = was; },
+          side: { was, say: "held at the edge", get: () => p.deniedUntil || 0, set: (t) => { p.deniedUntil = t; } } });
         if (dc === "ladder" || dc === "off") done.push("no denial, " + dispWhy(dc));
         else { p.deniedUntil = Math.max(was, now) + 2 * H * x; done.push("held at the edge for " + Math.ceil((p.deniedUntil - now) / H) + " hours"); if (dc !== "sent") fx0.push("denial"); }
       }
@@ -262,7 +265,8 @@
       if (/\b(sedat|drug|sleep)/i.test(lim)) done.push("no sedative, their limits rule it out");
       else {
         const was = p.boosts.sedate || 0;
-        const dc = dispCall(target, "sedative", { x, mins: 60 * x, by, hand: !how, quiet: !!(how && how.quiet), line: shotLine("sedative", target), undo: () => { p.boosts.sedate = was; } });
+        const dc = dispCall(target, "sedative", { x, mins: 60 * x, by, hand: !how, quiet: !!(how && how.quiet), line: shotLine("sedative", target), undo: () => { p.boosts.sedate = was; },
+          side: { was, say: "drowsy and slow", get: () => p.boosts.sedate || 0, set: (t) => { p.boosts.sedate = t; } } });
         if (dc === "ladder" || dc === "off") done.push("no sedative, " + dispWhy(dc));
         else { p.boosts.sedate = Math.max(was, now) + H * x; done.push("drowsy and slow for " + (x > 1 ? x + " hours" : "an hour")); if (dc !== "sent") fx0.push("sedative"); }
       }

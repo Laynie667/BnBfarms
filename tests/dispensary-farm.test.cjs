@@ -57,6 +57,24 @@ const roomText=(from)=>sent.slice(from||0).filter(([e,d])=>e==='ChatRoomChat'&&d
   n=sent.length; W.__applyShot(600,221397,'Denial Serum'); await wait(500);
   const c2=msgsTo(600,'dose',n).pop(); await hid(600,'doseDone',{id:c2.id,dose:'denial',ok:true});
   ok(prod(600).deniedUntil>Date.now()+110*60000, "it took: the books stay as they are");
+  // (Dec 28 live test) LSCG counts where a needle goes in: a piercing makes it twice as long. Her clock follows their
+  // Dispensary's count, and she tells 'em the real time
+  const toHana=(from)=>sent.slice(from).filter(([e,d])=>e==='ChatRoomChat'&&d&&d.Content!=='FarmhandMsg'&&d.Target===600).map(([,d])=>String(d.Content)).join(' | ');
+  prod(600).deniedUntil=0;
+  n=sent.length; W.__applyShot(600,221397,'Denial Serum'); await wait(500);
+  const c3=msgsTo(600,'dose',n).pop(); await hid(600,'doseDone',{id:c3.id,dose:'denial',ok:true,left:240});
+  ok(Math.abs(prod(600).deniedUntil-(Date.now()+240*60000))<60000 && /held at the edge for 4 hours now, by your Dispensary's count/.test(toHana(n)), "a needle in a strong spot: her clock follows their Dispensary's four hours, and she says so");
+  // LSCG's catch came after her call: their follow-up stretches it the same way (a weaker spot trims, but never below what they had)
+  prod(600).deniedUntil=0;
+  n=sent.length; W.__applyShot(600,221397,'Denial Serum'); await wait(500);
+  const c4=msgsTo(600,'dose',n).pop(); await hid(600,'doseDone',{id:c4.id,dose:'denial',ok:true,left:120});
+  ok(Math.abs(prod(600).deniedUntil-(Date.now()+120*60000))<60000 && !/by your Dispensary's count/.test(toHana(n)), "the same time on both sides: nothin' to say");
+  await hid(600,'doseLeft',{dose:'denial',left:200});
+  ok(Math.abs(prod(600).deniedUntil-(Date.now()+200*60000))<60000 && /3 hours and 20 minutes now/.test(toHana(n)), "LSCG's later catch made it longer: their follow-up stretches her clock too (" + toHana(n).slice(-120) + ")");
+  await hid(600,'doseLeft',{dose:'denial',left:96});
+  ok(Math.abs(prod(600).deniedUntil-(Date.now()+96*60000))<60000, "...and a shorter count trims it to match");
+  await hid(600,'doseLeft',{dose:'sedative',left:300}); await hid(700,'doseLeft',{dose:'denial',left:300});
+  ok(Math.abs(prod(600).deniedUntil-(Date.now()+96*60000))<60000, "a follow-up for another dose, or from somebody else, changes nothin'");
 
   // ---- the sedative: her slow walk steps aside (their Dispensary slows them itself)
   const s0=W.__slow(600);

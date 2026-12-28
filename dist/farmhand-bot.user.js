@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.1
+// @version      0.143.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.1";
+  var VERSION = "0.143.2";
   var COMPANION_VERSION = "0.131.2";
 
   // bot-parts:farmhand-bot-parts
@@ -35979,18 +35979,40 @@ The drones never all make it to the case. %u stays as it is, achin'.
         fx0.push("aphro");
       }
       if (tags.has("trigger")) {
-        p.boosts.trigger = Math.max(p.boosts.trigger || 0, now) + H * x;
+        const wasT = p.boosts.trigger || 0;
+        p.boosts.trigger = Math.max(wasT, now) + H * x;
         done.push("hair trigger for " + (x > 1 ? x + " hours" : "an hour"));
-        const dc = dispCall(target, "hairtrigger", { x, mins: 60 * x, by, hand: !how, quiet: !!(how && how.quiet), line: shotLine("trigger", target) });
+        const dc = dispCall(target, "hairtrigger", {
+          x,
+          mins: 60 * x,
+          by,
+          hand: !how,
+          quiet: !!(how && how.quiet),
+          line: shotLine("trigger", target),
+          side: { was: wasT, say: "on a hair trigger", get: () => p.boosts.trigger || 0, set: (t) => {
+            p.boosts.trigger = t;
+          } }
+        });
         if (dc !== "sent") fx0.push("trigger");
       }
       if (tags.has("denial")) {
         if (/\b(denial|chast|orgasm|edg)/i.test(lim)) done.push("no denial, their limits rule it out");
         else {
           const was = p.deniedUntil || 0;
-          const dc = dispCall(target, "denial", { x, mins: 120 * x, by, hand: !how, quiet: !!(how && how.quiet), line: shotLine("denial", target), undo: () => {
-            p.deniedUntil = was;
-          } });
+          const dc = dispCall(target, "denial", {
+            x,
+            mins: 120 * x,
+            by,
+            hand: !how,
+            quiet: !!(how && how.quiet),
+            line: shotLine("denial", target),
+            undo: () => {
+              p.deniedUntil = was;
+            },
+            side: { was, say: "held at the edge", get: () => p.deniedUntil || 0, set: (t) => {
+              p.deniedUntil = t;
+            } }
+          });
           if (dc === "ladder" || dc === "off") done.push("no denial, " + dispWhy(dc));
           else {
             p.deniedUntil = Math.max(was, now) + 2 * H * x;
@@ -36008,9 +36030,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (/\b(sedat|drug|sleep)/i.test(lim)) done.push("no sedative, their limits rule it out");
         else {
           const was = p.boosts.sedate || 0;
-          const dc = dispCall(target, "sedative", { x, mins: 60 * x, by, hand: !how, quiet: !!(how && how.quiet), line: shotLine("sedative", target), undo: () => {
-            p.boosts.sedate = was;
-          } });
+          const dc = dispCall(target, "sedative", {
+            x,
+            mins: 60 * x,
+            by,
+            hand: !how,
+            quiet: !!(how && how.quiet),
+            line: shotLine("sedative", target),
+            undo: () => {
+              p.boosts.sedate = was;
+            },
+            side: { was, say: "drowsy and slow", get: () => p.boosts.sedate || 0, set: (t) => {
+              p.boosts.sedate = t;
+            } }
+          });
           if (dc === "ladder" || dc === "off") done.push("no sedative, " + dispWhy(dc));
           else {
             p.boosts.sedate = Math.max(was, now) + H * x;
@@ -36707,7 +36740,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (d.off.includes(dose)) return "off";
       const id = state.dispSeq = (state.dispSeq || 0) + 1, P2 = state.dispPending || (state.dispPending = /* @__PURE__ */ new Map()), now = Date.now();
       for (const [k, c] of P2) if (now - c.at > DISP_WAIT_MS) P2.delete(k);
-      P2.set(id, { mn, dose, undo: o.undo, at: now });
+      P2.set(id, { mn, dose, undo: o.undo, side: o.side, at: now });
       enqueue(makeMsg("dose", { id, dose, x: o.x || 1, mins: o.mins, by: o.by, line: o.quiet ? void 0 : o.line, hand: !!o.hand, quiet: !!o.quiet }, mn), true);
       return "sent";
     }
@@ -36716,7 +36749,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!c || c.mn !== mn) return;
       P2.delete(id);
       dbg("DOSE", mn, c.dose, m.ok ? "took" : "didn't take", m.why || "");
-      if (m.ok) return;
+      if (m.ok) {
+        if (c.side) {
+          c.at = Date.now();
+          (state.dispLast || (state.dispLast = /* @__PURE__ */ new Map())).set(mn + "|" + c.dose, c);
+          dispAlign(mn, c, Number(m.left));
+        }
+        return;
+      }
       try {
         if (typeof c.undo === "function") c.undo();
       } catch (e) {
@@ -36725,6 +36765,27 @@ The drones never all make it to the case. %u stays as it is, achin'.
       saveLedger();
       syncCompanions(true);
       if (m.why === "lscg-off") tell(mn, "\u{1F489} That " + c.dose + " didn't take, sugar: it's switched off in LSCG's Drug Enhancements.");
+    }
+    function spanWords(mins) {
+      const h = Math.floor(mins / 60), m = mins % 60, parts = [];
+      if (h) parts.push(h + " hour" + (h === 1 ? "" : "s"));
+      if (m || !h) parts.push(m + " minute" + (m === 1 ? "" : "s"));
+      return parts.join(" and ");
+    }
+    function dispAlign(mn, c, left) {
+      if (!c || !c.side || !(left > 0)) return;
+      const now = Date.now(), had = c.side.get(), want = Math.max(c.side.was || 0, now + Math.min(48 * 60, left) * 6e4);
+      if (Math.abs(want - had) < 5 * 6e4) return;
+      c.side.set(want);
+      saveLedger();
+      syncCompanions(true);
+      dbg("DOSE", mn, c.dose, "matched to their Dispensary:", left, "min");
+      tell(mn, "\u{1F489} Where that needle went in changes things, sugar: " + c.side.say + " for " + spanWords(Math.round((want - now) / 6e4)) + " now, by your Dispensary's count.");
+    }
+    function onDoseLeft(mn, m) {
+      const L3 = state.dispLast, c = L3 && L3.get(mn + "|" + String(m.dose || ""));
+      if (!c || Date.now() - c.at > 3e4) return;
+      dispAlign(mn, c, Number(m.left));
     }
     function dispSafeSide(mn) {
       const p = prodOf(mn);
@@ -37185,6 +37246,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (/^deedDice(KitAsk|Buy|Use|Result)$/.test(m.type)) return onDiceKitMsg(mn, m);
       if (m.type === "doseDone") {
         onDoseDone(mn, m);
+        return true;
+      }
+      if (m.type === "doseLeft") {
+        onDoseLeft(mn, m);
         return true;
       }
       if (m.type === "dispSafeword") {

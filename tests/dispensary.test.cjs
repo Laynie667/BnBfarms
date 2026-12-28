@@ -224,6 +224,18 @@ function page(opts) {
   reg.denial.onDose(ctx2);
   ok(G.active("denial") && Math.abs(G.leftMs("denial") - 120 * 60000) < 5000 && ctx2.level === 120 && g.actions().length === linesBefore + 1,
     "the farm's call first, then LSCG's catch of the same needle: two hours, said once (" + Math.round(G.leftMs("denial") / 60000) + " min, bar " + ctx2.level + ", lines +" + (g.actions().length - linesBefore) + ")");
+  ok(g.toBot("doseDone").pop().left === 120 && g.toBot("doseLeft").length === 0, "...and the farm girl's told it holds two hours, the same as she said");
+  // LSCG counts where the needle went in (a piercing: up to twice as long). The farm girl's told the real time
+  G.end("denial"); await wait(8100);
+  reg.denial.onDose({ level: 0, setLevel(v) { return v; }, multiplier: 2.2, sender: OWNER });
+  g.fromBot("dose", { id: 23, dose: "denial", x: 1, mins: 120, by: OWNER, line: "HER SHOT'S LINE", hand: true });
+  ok(Math.abs(G.leftMs("denial") - 240 * 60000) < 5000 && g.toBot("doseDone").pop().left === 240, "LSCG caught it first, in a strong spot: four hours, and the farm girl's reply says four");
+  G.end("denial"); await wait(8100);
+  g.fromBot("dose", { id: 24, dose: "denial", x: 1, mins: 120, by: OWNER, line: "HER SHOT'S LINE", hand: true });
+  reg.denial.onDose({ level: 0, setLevel(v) { return v; }, multiplier: 2.2, sender: OWNER });
+  const dl = g.toBot("doseLeft").pop();
+  ok(Math.abs(G.leftMs("denial") - 240 * 60000) < 5000 && dl && dl.dose === "denial" && dl.left === 240, "her call first, then LSCG's catch in a strong spot: four hours, and a follow-up tells her so");
+  G.end("denial");
   g.w.ChatRoomCharacter = g.w.ChatRoomCharacter.filter((c) => c.MemberNumber !== BOT);
 
   // ---- HARDCORE (Laynie, Nov 17: "it can be set to have no end date, but a keyholder ... needs to ping the hardcore users

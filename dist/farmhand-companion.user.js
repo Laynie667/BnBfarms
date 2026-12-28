@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.131.2
+// @version      0.131.3
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.131.2";
+  var VERSION = "0.131.3";
 
   // shared/species.js
   var WORDS = {
@@ -8999,28 +8999,38 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     );
   }
   function guidesTab(ctx9, staff) {
-    const q2 = (ctx9.ui.search || "").toLowerCase();
     const groups2 = PUBLIC_GROUPS.concat(
       staff ? STAFF_GROUPS : [],
       staff && ctx9.s.proprietor ? OWNER_GROUPS : [],
       (ctx9.s.addonCmds || []).map((g) => ({ name: "\u{1F9E9} " + g.name, cmds: (g.cmds || []).map(String) }))
     );
-    const shown = groups2.map((g) => ({ name: g.name, cmds: g.cmds.filter((c) => !q2 || c.includes(q2) || g.name.toLowerCase().includes(q2)) })).filter((g) => g.cmds.length);
-    const input2 = h("input", {
-      class: "fhc-in",
-      placeholder: "milk, breed, keys\u2026",
-      value: ctx9.ui.search || "",
-      oninput: (e) => ctx9.setUi({ search: e.target.value }, true)
-    });
-    return [
-      h("label", { class: "fhc-label" }, "Search guides and commands", input2),
-      h("div", null, BOOKS.map(([label, cmd]) => btn(label, () => ctx9.send(cmd), true))),
-      shown.map((g) => card(title(g.name), h("div", null, g.cmds.map((c) => h("button", {
+    const results = h("div", { class: "fhc-guide-list" });
+    const fill2 = (raw) => {
+      const q2 = String(raw || "").trim().toLowerCase();
+      const shown = groups2.map((g) => ({ name: g.name, cmds: g.cmds.filter((c) => !q2 || c.toLowerCase().includes(q2) || g.name.toLowerCase().includes(q2)) })).filter((g) => g.cmds.length);
+      results.replaceChildren(...shown.length ? shown.map((g) => card(title(g.name), h("div", null, g.cmds.map((c) => h("button", {
         type: "button",
         class: "fhc-cmd",
         title: needsInput(c) ? "Fill in the rest, then send" : "Send it",
         onclick: () => needsInput(c) ? ctx9.fillBox(cmdStem(c) + " ") : ctx9.send(c)
-      }, "?" + c))))),
+      }, "?" + c))))) : [muted(`Nothin' matches "` + String(raw).trim() + '". Try fewer letters, or ?help me in the chat.')]);
+    };
+    fill2(ctx9.ui.search || "");
+    const input2 = h("input", {
+      class: "fhc-in",
+      type: "search",
+      placeholder: "milk, breed, keys\u2026",
+      "aria-label": "Search guides and commands",
+      value: ctx9.ui.search || "",
+      oninput: (e) => {
+        ctx9.setUi({ search: e.target.value }, true);
+        fill2(e.target.value);
+      }
+    });
+    return [
+      h("label", { class: "fhc-label" }, "Search guides and commands", input2),
+      h("div", null, BOOKS.map(([label, cmd]) => btn(label, () => ctx9.send(cmd), true))),
+      results,
       staff ? null : muted("Staff see their own commands on the Staff panel.")
     ];
   }

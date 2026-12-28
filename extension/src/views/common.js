@@ -36,20 +36,28 @@ export function sayCard(ctx) {
 }
 
 export function guidesTab(ctx, staff) {
-  const q = (ctx.ui.search || "").toLowerCase();
   // the same groups the bot's "?help me" lists, plus the running add-ons' commands for this person's rank
   const groups = PUBLIC_GROUPS.concat(staff ? STAFF_GROUPS : [], staff && ctx.s.proprietor ? OWNER_GROUPS : [],
     (ctx.s.addonCmds || []).map((g) => ({ name: "🧩 " + g.name, cmds: (g.cmds || []).map(String) })));
-  const shown = groups.map((g) => ({ name: g.name, cmds: g.cmds.filter((c) => !q || c.includes(q) || g.name.toLowerCase().includes(q)) }))
-    .filter((g) => g.cmds.length);
-  const input = h("input", { class: "fhc-in", placeholder: "milk, breed, keys…", value: ctx.ui.search || "",
-    oninput: (e) => ctx.setUi({ search: e.target.value }, true) });
+  // (Dec 28, found live: the box saved what was typed but never redrew, so nothin' was ever filtered.) Typin' redraws
+  // only the list, like "Find a setting", so the box keeps the focus and the phone keyboard stays up.
+  const results = h("div", { class: "fhc-guide-list" });
+  const fill = (raw) => {
+    const q = String(raw || "").trim().toLowerCase();
+    const shown = groups.map((g) => ({ name: g.name, cmds: g.cmds.filter((c) => !q || c.toLowerCase().includes(q) || g.name.toLowerCase().includes(q)) }))
+      .filter((g) => g.cmds.length);
+    results.replaceChildren(...(shown.length ? shown.map((g) => card(title(g.name), h("div", null, g.cmds.map((c) =>
+      h("button", { type: "button", class: "fhc-cmd", title: needsInput(c) ? "Fill in the rest, then send" : "Send it",
+        onclick: () => (needsInput(c) ? ctx.fillBox(cmdStem(c) + " ") : ctx.send(c)) }, "?" + c)))))
+      : [muted("Nothin' matches \"" + String(raw).trim() + "\". Try fewer letters, or ?help me in the chat.")]));
+  };
+  fill(ctx.ui.search || "");
+  const input = h("input", { class: "fhc-in", type: "search", placeholder: "milk, breed, keys…", "aria-label": "Search guides and commands", value: ctx.ui.search || "",
+    oninput: (e) => { ctx.setUi({ search: e.target.value }, true); fill(e.target.value); } });
   return [
     h("label", { class: "fhc-label" }, "Search guides and commands", input),
     h("div", null, BOOKS.map(([label, cmd]) => btn(label, () => ctx.send(cmd), true))),
-    shown.map((g) => card(title(g.name), h("div", null, g.cmds.map((c) =>
-      h("button", { type: "button", class: "fhc-cmd", title: needsInput(c) ? "Fill in the rest, then send" : "Send it",
-        onclick: () => (needsInput(c) ? ctx.fillBox(cmdStem(c) + " ") : ctx.send(c)) }, "?" + c))))),
+    results,
     staff ? null : muted("Staff see their own commands on the Staff panel."),
   ];
 }

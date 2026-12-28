@@ -128,6 +128,19 @@ const STATE = { name: "Moo", onBooks: true, roles: ["LIVESTOCK"], tier: "Trained
   const find2 = D.querySelector('#fhc-panel input[aria-label="Find a setting"]');   // (the switch redrew the panel)
   find2.value = "zzqq"; find2.dispatchEvent(new w.Event("input")); await wait(30);
   ok(/Nothin' matches/.test(text()), "a search that finds nothin' says so");
+  find2.value = ""; find2.dispatchEvent(new w.Event("input")); await wait(30);
+  // the guides' own search (Dec 28, found live: it kept what was typed but never filtered)
+  click("Guides"); await wait(30);
+  const gs = D.querySelector('#fhc-panel input[aria-label="Search guides and commands"]');
+  const chips = () => [...D.querySelectorAll("#fhc-panel .fhc-cmd")].map((b) => b.textContent);
+  ok(!!gs && chips().includes("?safe"), "Guides: every group shows before a search");
+  gs.focus(); gs.value = "milk"; gs.dispatchEvent(new w.Event("input")); await wait(30);
+  ok(chips().includes("?milkable") && chips().includes("?milk <who>") && !chips().includes("?safe"), "Guides: \"milk\" shows only the milk commands (" + chips().length + ")");
+  ok(D.activeElement === gs && gs.isConnected, "...and the box keeps the focus while typin'");
+  gs.value = "zzqq"; gs.dispatchEvent(new w.Event("input")); await wait(30);
+  ok(!chips().length && /Nothin' matches "zzqq"/.test(text()), "Guides: a search that finds nothin' says so");
+  gs.value = ""; gs.dispatchEvent(new w.Event("input")); await wait(30);
+  ok(chips().includes("?safe"), "Guides: clearin' the box brings everything back");
 
   // a proprietor: no record switch, a line instead
   find2.value = ""; find2.dispatchEvent(new w.Event("input"));

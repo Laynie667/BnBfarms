@@ -22,7 +22,7 @@ import { BOOK, give, clearAll, doseIds, active } from "./doses.js";
 import { craving } from "./later.js";
 import { allowed } from "./ladder.js";
 import { st, save, onSave } from "./store.js";
-import { lscgPresent, lscgDose, lscgHas, lastLscgDose } from "./lscg.js";
+import { lscgPresent, lscgDose, lscgHas, lastLscgDose, farmGave, FARM_TWIN_MS } from "./lscg.js";
 import { botHere } from "./needle.js";
 import { local, action } from "./say.js";
 import { NOTES } from "./lines.js";
@@ -71,8 +71,9 @@ export function onDoseCall(m) {
     return reply(ok, ok ? "lscg" : "lscg-off");
   }
   // the very same needle already came through LSCG a moment ago: top it up to the farm's time instead of addin' it twice
-  const twice = lscgHas(id) && Date.now() - lastLscgDose(id) < 8000;
+  const twice = lscgHas(id) && Date.now() - lastLscgDose(id) < FARM_TWIN_MS;
   const r = give(id, { by, x, mins, line, upto: twice, quiet: twice || !!m.quiet });   // (quiet: a drip toppin' them up)
+  if (r.ok) farmGave(id);   // (and if LSCG's catch of it comes after, it tops up instead of addin')
   return reply(r.ok, r.why);
 }
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.131.1
+// @version      0.131.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.131.1";
+  var VERSION = "0.131.2";
 
   // shared/species.js
   var WORDS = {
@@ -19685,7 +19685,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   function summonCheck() {
     const r = summonReady(BOT_MEMBER);
-    if (r === null) return muted("BCX isn't loaded here. If you use BC+'s Ready to be summoned instead, add the farm bot (" + BOT_MEMBER + ") to it.");
+    if (r === null) return muted(`BCX isn't loaded here. The Deed does it too: Rule book \u203A "Come when called", with the farm girl (` + BOT_MEMBER + ") among those who may call you.");
     return h("div", { class: "fhc-kv" }, h("span", null, "Summon rule"), chip(r.ok ? "ready" : r.why, r.ok ? "good" : "alert"));
   }
   function workCard(ctx9) {
@@ -19693,7 +19693,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return card(
       title("\u23F1 On call"),
       muted("Most staff leave this off. Mandated farmhands are always on call."),
-      s.mandated ? h("div", { class: "fhc-kv" }, h("span", null, "On call"), chip("always (mandated)", "alert")) : toggle("On call", "Let the office summon you from anywhere with BCX or BC+ summoning", !!sw.forced, () => ctx9.send("forced")),
+      s.mandated ? h("div", { class: "fhc-kv" }, h("span", null, "On call"), chip("always (mandated)", "alert")) : toggle("On call", `Let the office summon you from anywhere: your Deed's "Come when called" or BCX's summon rule, with the farm girl allowed`, !!sw.forced, () => ctx9.send("forced")),
       s.onCall && summonCheck()
     );
   }

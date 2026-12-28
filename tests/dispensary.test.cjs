@@ -214,6 +214,17 @@ function page(opts) {
   // a denial-soaked bit (LSCG doses on every breath): it tops up, it doesn't pile up
   for (let i = 0; i < 30; i++) reg.denial.onDose({ level: 0, setLevel(v) { return v; }, multiplier: 0.2, method: "breath", sender: OWNER });
   ok(G.active("denial") && G.leftMs("denial") <= 10 * 60000 + 2000 && G.leftMs("denial") > 9 * 60000, "a denial-soaked bit: thirty breaths keep it topped up to ten minutes, not thirty doses");
+  // (Dec 28 live test: four hours, not two) on the farm the farm girl's call for a needle can beat LSCG's catch of it:
+  // LSCG's then tops it up to her time, it doesn't add a second dose (nor say it twice)
+  G.end("denial"); await wait(8100);   // (past the breaths above: they count as LSCG's own doses for eight seconds)
+  g.w.ChatRoomCharacter.push({ MemberNumber: BOT, Name: "Farm Girl", Appearance: [] });
+  const linesBefore = g.actions().length;
+  g.fromBot("dose", { id: 22, dose: "denial", x: 1, mins: 120, by: OWNER, line: "HER SHOT'S LINE", hand: true });
+  const ctx2 = { level: 0, setLevel(v) { this.level = v; return v; }, multiplier: 1, sender: OWNER };
+  reg.denial.onDose(ctx2);
+  ok(G.active("denial") && Math.abs(G.leftMs("denial") - 120 * 60000) < 5000 && ctx2.level === 120 && g.actions().length === linesBefore + 1,
+    "the farm's call first, then LSCG's catch of the same needle: two hours, said once (" + Math.round(G.leftMs("denial") / 60000) + " min, bar " + ctx2.level + ", lines +" + (g.actions().length - linesBefore) + ")");
+  g.w.ChatRoomCharacter = g.w.ChatRoomCharacter.filter((c) => c.MemberNumber !== BOT);
 
   // ---- HARDCORE (Laynie, Nov 17: "it can be set to have no end date, but a keyholder ... needs to ping the hardcore users
   // dispensary and companion atleast once every 30 days, otherwise, it will unlock after 30 days without the ping")

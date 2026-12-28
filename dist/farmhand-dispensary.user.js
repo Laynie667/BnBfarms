@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.40.0
+// @version      0.40.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8388,7 +8388,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.40.0";
+  var VERSION = "0.40.1";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -14354,8 +14354,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (ok && line3 && !m.quiet) action(line3);
       return reply(ok, ok ? "lscg" : "lscg-off");
     }
-    const twice = lscgHas(id) && Date.now() - lastLscgDose(id) < 8e3;
+    const twice = lscgHas(id) && Date.now() - lastLscgDose(id) < FARM_TWIN_MS;
     const r = give(id, { by, x, mins, line: line3, upto: twice, quiet: twice || !!m.quiet });
+    if (r.ok) farmGave(id);
     return reply(r.ok, r.why);
   }
   function onFarmMsg(m) {
@@ -14887,6 +14888,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var syncing = null;
   var REG = {};
   var lastLscg2 = {};
+  var lastFarm = {};
   var ours4 = (id) => LSCG_ID + "." + id;
   var minsLeft = (id) => Math.ceil(leftMs(id) / 6e4);
   var BREATH_MINS = 10;
@@ -14902,6 +14904,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var lscgApi2 = () => !!(api2 && caps && caps.has("drugs"));
   var lscgHas = (id) => lscgApi2() && !!REG[id];
   var lastLscgDose = (id) => lastLscg2[id] || 0;
+  var FARM_TWIN_MS = 8e3;
+  var farmGave = (id) => {
+    lastFarm[id] = Date.now();
+  };
   function lscgDose(type, o) {
     if (!lscgApi2()) return false;
     o = o || {};
@@ -14961,7 +14967,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
                 ctx.setLevel(active(id) ? minsLeft(id) : 0);
                 return;
               }
-              const r = give(id, { by: ctx.sender, mins: Math.round(B.mins * mult), p });
+              const twin = Date.now() - (lastFarm[id] || 0) < FARM_TWIN_MS;
+              const r = give(id, { by: ctx.sender, mins: Math.round(B.mins * mult), p, upto: twin, quiet: twin });
               ctx.setLevel(r.ok ? minsLeft(id) : 0);
             },
             onTick(ctx) {

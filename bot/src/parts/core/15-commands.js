@@ -1164,7 +1164,7 @@
           R("🔗 Sent for "+plainName(t)+". They'll turn up "+(sp ? "at the "+sp+" spot" : "right beside you")+" in a moment (I check, and send again if the game drops it).");
           break;
         }
-        // away, and on call: pulled in with their BCX or BC+ summon rule, landin' at the staff spot
+        // away, and on call: pulled in with their BCX summon rule or the Deed's Come when called, landin' at the staff spot
         if (r && isStaff(t) && (r.forced || isMandated(t))){
           const to = sp || "staff";
           R(summon(t, "Summoned by "+plainName(sender)+".", sender, to)

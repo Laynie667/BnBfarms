@@ -219,7 +219,7 @@ function queue(ctx) {
 // on call only works if your summon rule lets the bot pull you
 function summonCheck() {
   const r = summonReady(BOT_MEMBER);
-  if (r === null) return muted("BCX isn't loaded here. If you use BC+'s Ready to be summoned instead, add the farm bot (" + BOT_MEMBER + ") to it.");
+  if (r === null) return muted("BCX isn't loaded here. The Deed does it too: Rule book › \"Come when called\", with the farm girl (" + BOT_MEMBER + ") among those who may call you.");
   return h("div", { class: "fhc-kv" }, h("span", null, "Summon rule"), chip(r.ok ? "ready" : r.why, r.ok ? "good" : "alert"));
 }
 // ⚙ Settings › Staff tools: on call (settingspages.js)
@@ -227,7 +227,7 @@ export function workCard(ctx) {
   const s = ctx.s, sw = s.switches || {};
   return card(title("⏱ On call"), muted("Most staff leave this off. Mandated farmhands are always on call."),
     s.mandated ? h("div", { class: "fhc-kv" }, h("span", null, "On call"), chip("always (mandated)", "alert"))
-      : toggle("On call", "Let the office summon you from anywhere with BCX or BC+ summoning", !!sw.forced, () => ctx.send("forced")),
+      : toggle("On call", "Let the office summon you from anywhere: your Deed's \"Come when called\" or BCX's summon rule, with the farm girl allowed", !!sw.forced, () => ctx.send("forced")),
     s.onCall && summonCheck());
 }
 

@@ -13,8 +13,8 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.2.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.131.1** |
-| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.131.2** |
+| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.1** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.32.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
 
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.131.2 + Dispensary 0.40.1: A farm shot of a Dispensary dose that LSCG also catches no longer comes out doubled (Denial Serum gave four hours, not two): LSCG's catch after the farm girl's call tops up instead of adding. On call wording names the Deed's Come when called instead of BC+.**
 - **Bot 0.143.1 + Companion 0.131.1 + Deed 0.32.1: Drone uniform left on after a shift: the take-off button shows whatever the drone switch says, colours match however the game writes them, every piece a clock-in puts on is remembered, your own clothes come back from the change-back copy, and staff ?drone release clears leftovers off shift. A name a farm contract holds steps aside for a drone shift's unit number. Needs bars moved clear of the map's corner button.**
 - **Bot 0.143.0 + Companion 0.131.0: the farm kit: after an application the farm girl sends, once, what the applicant is missin' (Companion, Deed, Dispensary, LSCG) with links, and the BC Client; ?kit any time, ?kit <name> for staff**
 - **Companion 0.130.1: visor films fill the room's part of the screen when that only trims a little (no bars at the sides on a wide room), and show whole on a square one**

@@ -24,7 +24,7 @@ import { local } from "./say.js";
 
 const W = window;
 let api = null, caps = null, syncing = null;
-const REG = {}, lastLscg = {};
+const REG = {}, lastLscg = {}, lastFarm = {};
 const ours = (id) => LSCG_ID + "." + id;
 const minsLeft = (id) => Math.ceil(leftMs(id) / 60000);
 export const BREATH_MINS = 10;   // what each breath through soaked gear keeps a dose topped up to
@@ -38,6 +38,10 @@ export function lscgPresent() {
 export const lscgApi = () => !!(api && caps && caps.has("drugs"));
 export const lscgHas = (id) => lscgApi() && !!REG[id];
 export const lastLscgDose = (id) => lastLscg[id] || 0;
+// (Dec 28 live test: a farm shot of Denial Serum came out four hours, not two) the farm girl's call can beat LSCG to it:
+// then LSCG's catch of the very same needle tops it up to the farm's time instead of addin' a second dose
+export const FARM_TWIN_MS = 8000;
+export const farmGave = (id) => { lastFarm[id] = Date.now(); };
 
 // one of LSCG's own, from code (a trap, an injector, the farm girl's call): false if it didn't take
 export function lscgDose(type, o) {
@@ -78,7 +82,8 @@ function setUp(L) {
             // what's on the needle (Fill-Out's part, Tender's spot, a time-release capsule): the words in their hand
             const text = typeof ctx.sender === "number" ? handTextOf(ctx.sender) : "", p = partFor(id, text) || undefined;
             if (text && isLater(text)) { queue(id, { by: ctx.sender, x: 1, p }); ctx.setLevel(active(id) ? minsLeft(id) : 0); return; }
-            const r = give(id, { by: ctx.sender, mins: Math.round(B.mins * mult), p });
+            const twin = Date.now() - (lastFarm[id] || 0) < FARM_TWIN_MS;   // (the farm's call got here first)
+            const r = give(id, { by: ctx.sender, mins: Math.round(B.mins * mult), p, upto: twin, quiet: twin });
             ctx.setLevel(r.ok ? minsLeft(id) : 0);
           },
           onTick(ctx) { const m = active(id) ? minsLeft(id) : 0; if (ctx.level !== m) ctx.setLevel(m); },

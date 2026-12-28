@@ -5,9 +5,9 @@
   "type": "module",
   "versions": {
     "bot": "0.143.1",
-    "companion": "0.131.1",
+    "companion": "0.131.2",
     "watcher": "1.0.5",
-    "dispensary": "0.40.0",
+    "dispensary": "0.40.1",
     "deed": "0.32.1"
   },
   "scripts": {

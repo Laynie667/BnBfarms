@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.2
+// @version      0.143.3
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.2";
+  var VERSION = "0.143.3";
   var COMPANION_VERSION = "0.131.3";
 
   // bot-parts:farmhand-bot-parts
@@ -12612,11 +12612,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
           warn("update note:", e);
         }
         {
-          const r = rec(mn);
-          if (r && r.outfitOwed) later(() => contractOutfitNow(mn), 2500);
-          if (r && r.bindOwed) later(() => contractBindNow(mn), 3e3);
+          const r = rec(mn), quiet = !!(r && (r.roamSafeUntil || 0) > Date.now());
+          if (r && r.outfitOwed && !quiet) later(() => contractOutfitNow(mn), 2500);
+          if (r && r.bindOwed && !quiet) later(() => contractBindNow(mn), 3e3);
           if (r && r.tempOutfit && r.tempOutfit.due) later(() => tempOutfitEnd(mn, r.tempOutfit && r.tempOutfit.due), 2e3);
-          else if (r && !r.outfitOwed && !r.tempOutfit && state.topUp && state.topUp.has(mn)) {
+          else if (r && !quiet && !r.outfitOwed && !r.tempOutfit && state.topUp && state.topUp.has(mn)) {
             state.topUp.delete(mn);
             later(() => {
               try {
@@ -12626,6 +12626,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
               }
             }, 4e3);
           }
+          if (quiet && r && (r.outfitOwed || r.bindOwed || state.topUp && state.topUp.has(mn))) audit(mn, "OUTFIT_SAFE_WAIT", "");
         }
         return;
       }

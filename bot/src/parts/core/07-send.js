@@ -609,9 +609,14 @@
       later(()=>syncCompanions(), 800);
       try { companionTooOld(mn, String(m.ver||"")); } catch(e){}
       try { if (!keep) companionOutdated(mn, ver); } catch(e){ warn("update note:", e); }
-      { const r = rec(mn); if (r && r.outfitOwed) later(() => contractOutfitNow(mn), 2500); if (r && r.bindOwed) later(() => contractBindNow(mn), 3000); if (r && r.tempOutfit && r.tempOutfit.due) later(() => tempOutfitEnd(mn, r.tempOutfit && r.tempOutfit.due), 2000);
+      // (Dec 28, seen live: somebody safeworded, came back, and the farm padlocked their contract outfit straight back on.)
+      // Just after a safeword (the same quiet spell that keeps the roam gate off them), nothin' goes ON them when they say
+      // hello: what their contract owes waits till they say hello again after it. Takin' a wheel outfit off still happens.
+      { const r = rec(mn), quiet = !!(r && (r.roamSafeUntil || 0) > Date.now());
+        if (r && r.outfitOwed && !quiet) later(() => contractOutfitNow(mn), 2500); if (r && r.bindOwed && !quiet) later(() => contractBindNow(mn), 3000); if (r && r.tempOutfit && r.tempOutfit.due) later(() => tempOutfitEnd(mn, r.tempOutfit && r.tempOutfit.due), 2000);
         // back on the farm under a contract: anything missin' from their farm outfit goes back on (10c-outfits.js, Nov 23)
-        else if (r && !r.outfitOwed && !r.tempOutfit && state.topUp && state.topUp.has(mn)){ state.topUp.delete(mn); later(() => { try { outfitTopUp(mn); } catch(e){ warn("outfit top-up:", e); } }, 4000); } }   // an outfit their contract still owes them (10c-outfits.js)
+        else if (r && !quiet && !r.outfitOwed && !r.tempOutfit && state.topUp && state.topUp.has(mn)){ state.topUp.delete(mn); later(() => { try { outfitTopUp(mn); } catch(e){ warn("outfit top-up:", e); } }, 4000); }
+        if (quiet && r && (r.outfitOwed || r.bindOwed || (state.topUp && state.topUp.has(mn)))) audit(mn, "OUTFIT_SAFE_WAIT", ""); }   // an outfit their contract still owes them (10c-outfits.js)
       return;
     }
     if (m.type === "bye"){ state.companions.delete(mn); return; }

@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.2** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.3** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.0** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.143.3: Bot: just after a safeword (the same 30 minutes the roam gate leaves them be), the farm no longer padlocks a contract outfit straight back on when they come home; what the contract owes goes on when they say hello after that.**
 - **Companion 0.131.3: Companion: the Guides page's search box filters again as you type (it kept what was typed but never redrew the list), and says when nothing matches; the box keeps its focus, like Find a setting.**
 - **Bot 0.143.2 + Dispensary 0.40.2: The farm girl's dose clock follows the Dispensary's: LSCG counts where a needle goes in (a piercing or the neck up to twice as long, the feet a bit less), so a Denial Serum in a strong spot holds four hours, and she now tells you the real time instead of the plain two.**
 - **Companion 0.131.2 + Dispensary 0.40.1: A farm shot of a Dispensary dose that LSCG also catches no longer comes out doubled (Denial Serum gave four hours, not two): LSCG's catch after the farm girl's call tops up instead of adding. On call wording names the Deed's Come when called instead of BC+.**

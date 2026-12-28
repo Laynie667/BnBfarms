@@ -69,6 +69,15 @@ const all = n => sent.slice(n).filter(([e, d]) => d && (typeof d.Content === 'st
   moo.Appearance = [item('Cloth', 'CowPrintDress'), item('ItemNeck', 'LeatherCollar'), item('Shoes', 'Heels1')];
   n = sent.length; handlers.ChatRoomSyncMemberJoin({ Character: { MemberNumber: 500 } }); await wait(300); comp(500, 'hello', { ver: '0.76.0' }); await wait(5000);
   ok(!toMe(n, 500, 'outfit').length, 'nothin\' missin\': nothin\' sent');
+  // (Dec 28, seen live) just after a safeword, nothin' is padlocked back on when they come home
+  moo.Appearance = [item('Cloth', 'CowPrintDress'), item('ItemNeck', 'LeatherCollar')];   // shoes gone again
+  P(500).roamSafeUntil = Date.now() + 30 * 60000;
+  n = sent.length; handlers.ChatRoomSyncMemberJoin({ Character: { MemberNumber: 500 } }); await wait(300); comp(500, 'hello', { ver: '0.76.0' }); await wait(5000);
+  ok(!toMe(n, 500, 'outfit').length, 'back on the farm just after a safeword: nothin\' goes back on them yet');
+  P(500).roamSafeUntil = Date.now() - 1000;
+  n = sent.length; comp(500, 'hello', { ver: '0.76.0' }); await wait(5000);
+  const tops2 = toMe(n, 500, 'outfit');
+  ok(tops2.length === 1 && JSON.stringify(tops2[0].topup) === '["Shoes"]', '...and once that quiet spell is over, the missin\' shoes go back on (' + JSON.stringify(tops2.map(t => t.topup)) + ')');
   n = sent.length; handlers.ChatRoomSyncMemberJoin({ Character: { MemberNumber: 700 } }); await wait(300); comp(700, 'hello', { ver: '0.76.0' }); await wait(5000);
   ok(!toMe(n, 700, 'outfit').length, 'somebody who brings their own outfit is never topped up');
   n = sent.length; comp(500, 'outfitAnswer', { answer: 'topped', slot: 'cow|female', worn: 1, locks: 0 }); await wait(1500);

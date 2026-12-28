@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.40.3
+// @version      0.40.4
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8388,7 +8388,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.40.3";
+  var VERSION = "0.40.4";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -8896,7 +8896,15 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "%t crosses their arms over their chest. It doesn't stop the drip.",
         "A milky bead swells on %t's nipple, hangs there a moment, and falls.",
         "%t's tits feel fuller by the minute, and they're leakin' to prove it.",
-        "Somebody only has to glance at %t's chest and it lets down again, warm and wet and impossible to hide."
+        "Somebody only has to glance at %t's chest and it lets down again, warm and wet and impossible to hide.",
+        "%t shifts on their feet and feels it go: another warm trickle, and the wet patch on their top grows.",
+        "A sweet, milky smell hangs round %t now. Their nipples won't stop beadin' up.",
+        "%t presses a hand to one tit to hold it in. Milk seeps out between their fingers anyway.",
+        "Both of %t's nipples tingle at once, and two thin streams run down under their top.",
+        "%t's tits are so full they bounce heavy with every step, drippin' a little each time.",
+        "A cow lows somewhere in the barn and %t's chest answers it, lettin' down warm and wet.",
+        "%t's top clings to them now, soaked and see-through where the milk's been comin'.",
+        "%t squirms. The ache's back, full and sweet, and it won't ease till somebody milks it out."
       ],
       off: [
         "The ache in your chest eases off. The leakin' slows to nothin', and you're left damp and a little tender.",
@@ -9495,7 +9503,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const C2 = (W3.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
     return C2 ? String(C2.Nickname || C2.Name || "somebody") : "somebody";
   }
-  var pick = (a) => a[Math.floor(Math.random() * a.length)];
+  function roomLately() {
+    try {
+      const log2 = W3.document && W3.document.getElementById && W3.document.getElementById("TextAreaChatLog");
+      if (!log2) return "";
+      const el3 = log2.querySelectorAll(".ChatMessage");
+      let s = "";
+      for (let k = Math.max(0, el3.length - 30); k < el3.length; k++) s += " " + el3[k].textContent;
+      return s;
+    } catch (e) {
+      return "";
+    }
+  }
+  var coreOf = (t) => t.split(/%[a-z]/).map((x) => x.trim()).sort((x, y) => y.length - x.length)[0] || "";
+  var pick = (a) => {
+    if (a && a.length > 2 && a.every((x) => typeof x === "string")) {
+      const seen = roomLately();
+      if (seen) {
+        const fresh2 = a.filter((t) => {
+          const c = coreOf(t);
+          return c.length < 16 || !seen.includes(c);
+        });
+        if (fresh2.length) return fresh2[Math.floor(Math.random() * fresh2.length)];
+      }
+    }
+    return a[Math.floor(Math.random() * a.length)];
+  };
   var fill = (t, v) => String(t).replace(/%t/g, myName()).replace(/%b/g, v && v.by || "somebody").replace(/%d/g, v && v.dose || "a dose");
   function local(text3, color) {
     try {

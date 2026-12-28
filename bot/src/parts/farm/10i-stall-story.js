@@ -368,7 +368,9 @@
     st.mn = mn;   // (whose body the lines are picked for)
     st.beats = (st.beats||0) + 1;
     let line;
-    if (finish) line = st.kind === "both" ? stallPick(st, "bothFinish", S.bothFinish) : stallPick(st, st.kind+"Finish", S[st.kind].finish);
+    // (Dec 28) "down to a quarter" only when the dial left them a quarter (steady): gentle, hard and punishin' don't
+    const fin = (L) => { let d = "steady"; try { d = dialOf(mn); } catch(e){ /* no dials */ } const f = d === "steady" ? L : L.filter((l) => !/quarter/i.test(l)); return f.length ? f : L; };
+    if (finish) line = st.kind === "both" ? stallPick(st, "bothFinish", fin(S.bothFinish)) : stallPick(st, st.kind+"Finish", fin(S[st.kind].finish));
     else if (st.beats === 1) line = stallPick(st, "open", S[st.kind === "cock" ? "cock" : "milk"].open);
     else {
       const prog = stallProgress(st);

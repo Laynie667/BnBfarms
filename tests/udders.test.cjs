@@ -71,9 +71,15 @@ const heard=async(n,pool)=>{ for(let i=0;i<24;i++){ if(saidAny(n,pool)) return t
   n=sent.length; const got0=p.stall.got.m; W.__milkCum(500); await wait(1500);
   ok(P(500).milkCums===1 && p.stall.got.m>got0 && await heard(n, W.__lines().UDDER_LINES.cumMilk), 'cummin\' in the stall brings a bigger let-down, a line, and a mark on the record');
   ok(W.__album(500).some(e=>/Milked till you came/.test(e.h)), '...and the first time goes in the album');
-  const st=p.stall; p.milk=0.5; W.__ms();
+  const st=p.stall; p.milk=0.5; const nEnd=sent.length; W.__ms();
   ok(!p.stall && p.sensitiveUntil>now(), 'milked past empty leaves them sensitive for an hour');
   ok(W.__happening(500).some(t=>/Milked past empty/.test(t)), '"what\'s happenin\' to me" says so');
+  // (Dec 28, seen live: "eases off once they're down to a quarter", then "spits them out wrung dry") each dial ends as far as it went
+  await wait(5600);
+  ok(!/down to a quarter/.test(all(nEnd)) && /wrung dry|staggers off the stall|staggers out drained|let out of the stall/.test(all(nEnd)), 'punishin\'s end: wrung dry, never "down to a quarter"');
+  await say(600,'?stalldial Moo hard'); p.sensitiveUntil=0; p.soreUntil=0; p.stallRest=0; p.milk=W.__milkCapOf(500); moveTo(500,15,10); moveTo(500,30,30);
+  W.__ms(); W.__ms(); p.milk=W.__milkCapOf(500)*0.05; const nHard=sent.length; W.__ms(); await wait(1500);
+  ok(!p.stall && !/down to a quarter/.test(all(nHard)) && await heard(nHard, W.__lines().UDDER_LINES.done_hard), 'hard\'s end: down to nearly nothin\', in its own words');
   await say(500,'?stalldial steady'); ok(P(500).stallDial==='steady', 'they can always put their own dial back');
   moveTo(500,15,10); p.sensitiveUntil=0;
   // ── overdue ──

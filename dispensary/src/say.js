@@ -10,7 +10,21 @@ export function nameOf(mn) {
   const C = (W.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
   return C ? String(C.Nickname || C.Name || "somebody") : "somebody";
 }
-export const pick = (a) => a[Math.floor(Math.random() * a.length)];
+// (Dec 28, seen live: two players' Let-Downs posted the very same line one right after the other, each Dispensary
+// pickin' on its own) a line somebody's just had in the room isn't picked again: its words, the longest stretch round
+// the %t's and such, are looked for in the last 30 lines of the chat
+function roomLately() {
+  try { const log = W.document && W.document.getElementById && W.document.getElementById("TextAreaChatLog"); if (!log) return "";
+    const el = log.querySelectorAll(".ChatMessage"); let s = ""; for (let k = Math.max(0, el.length - 30); k < el.length; k++) s += " " + el[k].textContent; return s; } catch (e) { return ""; }
+}
+const coreOf = (t) => t.split(/%[a-z]/).map((x) => x.trim()).sort((x, y) => y.length - x.length)[0] || "";
+export const pick = (a) => {
+  if (a && a.length > 2 && a.every((x) => typeof x === "string")) {
+    const seen = roomLately();
+    if (seen) { const fresh = a.filter((t) => { const c = coreOf(t); return c.length < 16 || !seen.includes(c); }); if (fresh.length) return fresh[Math.floor(Math.random() * fresh.length)]; }
+  }
+  return a[Math.floor(Math.random() * a.length)];
+};
 export const fill = (t, v) => String(t).replace(/%t/g, myName()).replace(/%b/g, (v && v.by) || "somebody").replace(/%d/g, (v && v.dose) || "a dose");
 
 // only you see it: text always goes in as text

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.9
+// @version      0.143.10
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.9";
+  var VERSION = "0.143.10";
   var COMPANION_VERSION = "0.132.0";
 
   // bot-parts:farmhand-bot-parts
@@ -14851,8 +14851,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           p.stall = null;
           p.stallPaused = null;
           if (rec(mn).stallGear) syncCompanions(true);
+          let dialEnd = "";
           try {
-            stallDialDone(mn, st);
+            dialEnd = stallDialDone(mn, st) || "";
           } catch (e) {
             warn("dial:", e);
           }
@@ -14874,8 +14875,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           if (st.got.m + st.got.s > 0) {
             privateTo(mn, (st.kind === "cock" ? "\u{1F402} " : "\u{1F95B} ") + stallBeat(mn, st, true), "emote");
             const semenOnly = st.kind === "cock";
-            const altDone = addonLine(semenOnly ? "stallDoneSemen" : "stallDone", lineInfo(mn));
-            emote(altDone ? (semenOnly ? "\u{1F402} " : "\u{1F95B} ") + altDone : semenOnly ? "\u{1F402} The stall wrings " + plainName(mn) + " down to the last quarter and lets go. Balls aching and light, legs wobbly. Good stud!" : "\u{1F95B} The milkin' stall eases off once " + plainName(mn) + " is down to a quarter, sore and drippin'. Good job, sweetie! Off you go.", mn);
+            const altDone = dialEnd ? "" : addonLine(semenOnly ? "stallDoneSemen" : "stallDone", lineInfo(mn));
+            if (dialEnd && dialEnd !== "skip") emote("\u{1F95B} " + dialEnd, mn);
+            else if (!dialEnd) emote(altDone ? (semenOnly ? "\u{1F402} " : "\u{1F95B} ") + altDone : semenOnly ? "\u{1F402} The stall wrings " + plainName(mn) + " down to the last quarter and lets go. Balls aching and light, legs wobbly. Good stud!" : "\u{1F95B} The milkin' stall eases off once " + plainName(mn) + " is down to a quarter, sore and drippin'. Good job, sweetie! Off you go.", mn);
           }
         }
       }
@@ -19437,7 +19439,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
       st.mn = mn;
       st.beats = (st.beats || 0) + 1;
       let line;
-      if (finish) line = st.kind === "both" ? stallPick(st, "bothFinish", S.bothFinish) : stallPick(st, st.kind + "Finish", S[st.kind].finish);
+      const fin = (L3) => {
+        let d = "steady";
+        try {
+          d = dialOf(mn);
+        } catch (e) {
+        }
+        const f = d === "steady" ? L3 : L3.filter((l) => !/quarter/i.test(l));
+        return f.length ? f : L3;
+      };
+      if (finish) line = st.kind === "both" ? stallPick(st, "bothFinish", fin(S.bothFinish)) : stallPick(st, st.kind + "Finish", fin(S[st.kind].finish));
       else if (st.beats === 1) line = stallPick(st, "open", S[st.kind === "cock" ? "cock" : "milk"].open);
       else {
         const prog = stallProgress(st);
@@ -45520,10 +45531,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
         p.sensitiveUntil = now + CFG.DIAL_SENSITIVE_MIN * 6e4;
         p.sensNag = now;
         later(() => {
-          if (charFor(mn)) emote("\u{1F95B} " + uLine("punished", mn), mn);
+          if (charFor(mn) && st.kind !== "cock") emote("\u{1F95B} " + uLine("punished", mn), mn);
           tell(mn, "\u{1F95B} Milked past empty, sugar. For the next hour every brush of air on you is goin' to feel like a tongue.");
         }, 5e3);
       }
+      if (st.kind === "cock" || d === "steady") return "";
+      return d === "punishing" ? "skip" : uLine("done_" + d, mn);
     }
     function dialCommand(sender, args, R) {
       let t = sender, word = String(args[0] || "").toLowerCase();
@@ -46212,6 +46225,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "Tears on your cheeks, drool on the rail, and the machine still draggin' at you like there's a gallon more to find."
       ],
       punished: ["%n is let out of the stall on legs that won't hold, teats swollen dark and twice their length, flinchin' when the air so much as moves over them."],
+      // (Dec 28, seen live: "eases off once they're down to a quarter" and then "spits them out wrung dry") how far each dial
+      // took them, when it isn't the usual quarter (punishin' ends on its own line, above)
+      done_gentle: [
+        "The stall lets %n go with a good third still in them, teats pink and only a little tender. Off you go, sweetie.",
+        "The cups ease off %n slow and kind, a fair bit left for later. They wander out of the stall soft-eyed and drippin'.",
+        "%n's let off the gentle setting with plenty still in them, warm and loose and in no hurry to stand up.",
+        "The stall gives %n one last slow pull and lets go, a third of them left to fill back up. Good, easy work."
+      ],
+      done_hard: [
+        "The stall doesn't let go of %n till they're down to nearly nothin', teats stretched long and sore. Good job, sweetie. Off you go.",
+        "The cups drag the last of it out of %n and pop off, leavin' their teats red and long. Hardly a drop left in them.",
+        "%n stumbles out of the stall near drained, nipples throbbin' from the hard pulls. That's how you get a yield.",
+        "The stall wrings %n right down to the dregs before it's done. They walk out tender and light, and a little dazed."
+      ],
       sensitive: [
         "Your wrung-out teats catch on nothin' at all and a jolt goes straight to your sex.",
         "Every step sways them, and every sway is almost too much. You're wet from walkin'.",

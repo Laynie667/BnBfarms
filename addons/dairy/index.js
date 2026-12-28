@@ -99,7 +99,11 @@ const who = (i) => Object.assign({}, i, { body: bodyOf(api, i.mn), on: gearOf(ap
 const part = (list, i) => untag(pick(fitting(list, i.body)));
 const say = (s, i) => s.replace(/%n%/g, i.name).replace(/%g%/g, i.gear || "milker").replace(/%c%/g, i.cock || "").replace(/%ml%/g, i.ml || "")
   .replace(/%a%/g, i.an.a).replace(/%Call%/g, cap(i.an.call)).replace(/%call%/g, i.an.call).replace(/%S%/g, cap(i.an.sound)).replace(/%s%/g, i.an.sound);
-const fullness = (i) => part(i.full > 0.7 ? FULL.high : i.full > 0.35 ? FULL.mid : FULL.low, i);
+// (Dec 28, seen live: "…%n's udder sways under the stall's cups…, their udder soft and nearly spent") a pump line that's
+// already said udder gets a fullness that doesn't say it again
+const fullness = (i, said) => { const L = i.full > 0.7 ? FULL.high : i.full > 0.35 ? FULL.mid : FULL.low, w = /udder/i.test(said || "") ? L.filter((l) => !/udder/i.test(l)) : L;
+  return part(fitting(w, i.body).length ? w : L, i); };
+const lead = (list, i) => { const p = part(list, i); return p + fullness(i, p); };
 // (Dec 28) a taunt or praise that names how much is comin' has to match the line it ends: "Drip, drip, drip" came after
 // "a steady stream", and "Look at that yield" after "the bottles fill one drop at a time"
 const FLOW_FIT = [[/drip, drip/i, (i) => tier(i.level) === 0 || i.full <= 0.35], [/good, full/i, (i) => i.full > 0.35], [/look at that yield/i, (i) => tier(i.level) > 0 && i.full > 0.35]];
@@ -116,9 +120,9 @@ const tier = (level) => (level <= 1 ? 0 : level <= 2 ? 1 : 2);
 const build = (f) => (raw) => { const i = who(raw); return say(f(i), i); };
 
 const lines = {
-  pump: build((i) => part(PUMP[tier(i.level)], i) + fullness(i) + ". +" + i.ml + "." + extra(i) + tail(i)),
-  echo: build((i) => part(ECHO[tier(i.level)], i) + fullness(i) + ". +" + i.ml + "." + extra(i) + tail(i)),
-  stallMilk: build((i) => part(STALL_MILK, i) + fullness(i) + "." + extra(i) + tail(i)),
+  pump: build((i) => lead(PUMP[tier(i.level)], i) + ". +" + i.ml + "." + extra(i) + tail(i)),
+  echo: build((i) => lead(ECHO[tier(i.level)], i) + ". +" + i.ml + "." + extra(i) + tail(i)),
+  stallMilk: build((i) => lead(STALL_MILK, i) + "." + extra(i) + tail(i)),
   stallSemen: build((i) => part(STALL_SEMEN, i) + "." + extra(i) + tail(i)),
   stallDone: build((i) => part(DONE, i)),
   stallDoneSemen: build((i) => part(DONE_SEMEN, i)),

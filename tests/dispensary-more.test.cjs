@@ -81,6 +81,17 @@ function page(opts) {
   D.moment("letdown");
   ok(evs.filter((e) => e.type === "leak").length > leaks, "...and again with each wet moment");
   ok(s.w.FarmhandCompanion && s.marks() > 0, "...with the Companion's 'Farm can mark my body' on, the milk lands on you (" + s.marks() + ")");
+  // (Dec 28, seen live: two players' Let-Downs posted the very same line one after the other) a line somebody's just had
+  // in the room isn't picked again
+  { const block = fs.readFileSync(path.join(__dirname, "../dispensary/src/lines-more.js"), "utf8").split("letdown: {")[1].split("now: [")[1].split("]")[0];
+    const pool = [...block.matchAll(/^\s*"(.*)",\s*$/gm)].map((m) => m[1].replace(/\\"/g, '"')), keep = pool[pool.length - 1];
+    const d = s.w.document, log = d.createElement("div"); log.id = "TextAreaChatLog"; d.body.appendChild(log);
+    for (const t of pool.slice(0, -1)) { const m = d.createElement("div"); m.className = "ChatMessage"; m.textContent = "*" + t.replace(/%t/g, "BnB Cow Daisy") + "*"; log.appendChild(m); }
+    const core = (t) => t.split(/%[a-z]/).map((x) => x.trim()).sort((x, y) => y.length - x.length)[0];
+    const n0 = s.actions().length; for (let k = 0; k < 6; k++) s.D().moment("letdown");
+    const got = s.actions().slice(n0).filter((t) => pool.some((p) => t.includes(core(p))));
+    ok(pool.length >= 15 && got.length >= 3 && got.every((t) => t.includes(core(keep))), "Let-Down's moments skip every line somebody else just had in the room (" + pool.length + " lines, " + got.length + " posted)");
+    log.remove(); await new Promise((r) => setTimeout(r, 1500)); }   // (the Companion's send guard lets the room's lines through again)
 
   // Fill-Out: the part on the bottle, and the Companion's drawn body reads it
   s.needle(OWNER, "Fill-Out Serum (belly) x2");

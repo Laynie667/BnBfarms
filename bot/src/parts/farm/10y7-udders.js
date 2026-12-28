@@ -65,8 +65,11 @@
     if (d === "hard"){ p.soreUntil = now + CFG.DIAL_SORE_MIN*60000; later(() => tell(mn, "🥛 Milked hard, sugar: your teats are stretched long and sore, and they'll stay tender for "+CFG.DIAL_SORE_MIN+" minutes."), 5000); }
     if (d === "punishing"){
       p.soreUntil = now + CFG.DIAL_SENSITIVE_MIN*60000; p.sensitiveUntil = now + CFG.DIAL_SENSITIVE_MIN*60000; p.sensNag = now;
-      later(() => { if (charFor(mn)) emote("🥛 "+uLine("punished", mn), mn); tell(mn, "🥛 Milked past empty, sugar. For the next hour every brush of air on you is goin' to feel like a tongue."); }, 5000);
+      later(() => { if (charFor(mn) && st.kind !== "cock") emote("🥛 "+uLine("punished", mn), mn); tell(mn, "🥛 Milked past empty, sugar. For the next hour every brush of air on you is goin' to feel like a tongue."); }, 5000);
     }
+    // the stall's own last line: punishin' ends on the line above; gentle and hard say how far they took them
+    if (st.kind === "cock" || d === "steady") return "";
+    return d === "punishing" ? "skip" : uLine("done_"+d, mn);
   }
   function dialCommand(sender, args, R){
     let t = sender, word = String(args[0] || "").toLowerCase();
@@ -474,6 +477,16 @@
                      "The punishin' settin' doesn't stop at empty. It stops when the clock says, and the clock says not yet.",
                      "Tears on your cheeks, drool on the rail, and the machine still draggin' at you like there's a gallon more to find."],
     punished: ["%n is let out of the stall on legs that won't hold, teats swollen dark and twice their length, flinchin' when the air so much as moves over them."],
+    // (Dec 28, seen live: "eases off once they're down to a quarter" and then "spits them out wrung dry") how far each dial
+    // took them, when it isn't the usual quarter (punishin' ends on its own line, above)
+    done_gentle: ["The stall lets %n go with a good third still in them, teats pink and only a little tender. Off you go, sweetie.",
+      "The cups ease off %n slow and kind, a fair bit left for later. They wander out of the stall soft-eyed and drippin'.",
+      "%n's let off the gentle setting with plenty still in them, warm and loose and in no hurry to stand up.",
+      "The stall gives %n one last slow pull and lets go, a third of them left to fill back up. Good, easy work."],
+    done_hard: ["The stall doesn't let go of %n till they're down to nearly nothin', teats stretched long and sore. Good job, sweetie. Off you go.",
+      "The cups drag the last of it out of %n and pop off, leavin' their teats red and long. Hardly a drop left in them.",
+      "%n stumbles out of the stall near drained, nipples throbbin' from the hard pulls. That's how you get a yield.",
+      "The stall wrings %n right down to the dregs before it's done. They walk out tender and light, and a little dazed."],
     sensitive: ["Your wrung-out teats catch on nothin' at all and a jolt goes straight to your sex.",
                 "Every step sways them, and every sway is almost too much. You're wet from walkin'.",
                 "A draught from the barn door finds your nipples and you have to stop and hold on to somethin'."],

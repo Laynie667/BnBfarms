@@ -1183,7 +1183,7 @@
       if (done){
         p.stall = null; p.stallPaused = null;
         if (rec(mn).stallGear) syncCompanions(true);   // the stall's gear comes off
-        try { stallDialDone(mn, st); } catch(e){ warn("dial:", e); }
+        let dialEnd = ""; try { dialEnd = stallDialDone(mn, st) || ""; } catch(e){ warn("dial:", e); }   // (how far the dial took them: 10y7-udders.js)
         sound(mn, "unlatch");   // the cups let go
         if (st.got.m + st.got.s > 0) later(() => earnRibbons(mn, CFG.RIBBONS_FOR.stall, "a full session in the milkin' stall"), 3000);
         if (st.got.m + st.got.s > 0) { try { addonsEmit("milked", mn, st.got.m + st.got.s); } catch(e){ warn("milked:", e); } }   // (Conditioning: a milkin' feeds the farm's pull)
@@ -1192,8 +1192,9 @@
         if (st.got.m + st.got.s > 0){
           privateTo(mn, (st.kind === "cock" ? "🐂 " : "🥛 ")+stallBeat(mn, st, true), "emote");
           const semenOnly = st.kind === "cock";
-          const altDone = addonLine(semenOnly ? "stallDoneSemen" : "stallDone", lineInfo(mn));
-          emote(altDone ? (semenOnly ? "🐂 " : "🥛 ")+altDone : semenOnly
+          const altDone = dialEnd ? "" : addonLine(semenOnly ? "stallDoneSemen" : "stallDone", lineInfo(mn));
+          if (dialEnd && dialEnd !== "skip") emote("🥛 "+dialEnd, mn);
+          else if (!dialEnd) emote(altDone ? (semenOnly ? "🐂 " : "🥛 ")+altDone : semenOnly
             ? "🐂 The stall wrings "+plainName(mn)+" down to the last quarter and lets go. Balls aching and light, legs wobbly. Good stud!"
             : "🥛 The milkin' stall eases off once "+plainName(mn)+" is down to a quarter, sore and drippin'. Good job, sweetie! Off you go.", mn);
         }

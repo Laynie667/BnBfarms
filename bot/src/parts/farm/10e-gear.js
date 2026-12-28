@@ -27,6 +27,7 @@
     if (pump){
       const lv = Math.min(4, Number(pump.Property && pump.Property.SuctionLevel) || Number(typeRec(pump).typed) || 0);
       if (lv > 0) g.milk = { kind: "pump", name: "milk pump", level: lv, ml: CFG.GEAR.PUMP_ML[lv] };
+      else g.idle = "milk pump";   // worn but switched off (gearTick tells them, once)
     }
     // Echo's pump and vendor: the cup bein' attached ("s"/"m" module) isn't the same as runnin'.
     // They're vibratin'-type items, so the strength they're set to (Intensity, -1 = off) is what counts.
@@ -38,9 +39,9 @@
       return { kind: "echo", name, level: i + 1, ml: Math.round(CFG.GEAR.ECHO_ML_MIN + (CFG.GEAR.ECHO_ML_MAX - CFG.GEAR.ECHO_ML_MIN)*mix) };
     };
     const ep = wornItem(mn, "ItemTorso", "便携乳泵");
-    if (!g.milk && ep && typeRec(ep).s === 0 && intensityOf(ep) >= 0) g.milk = echo("portable breast pump", ep);
+    if (ep && !g.milk){ if (typeRec(ep).s === 0 && intensityOf(ep) >= 0) g.milk = echo("portable breast pump", ep); else g.idle = g.idle || "portable breast pump"; }
     const ev = wornItem(mn, "ItemDevices", "奶贩");
-    if (!g.milk && ev && typeRec(ev).m === 1 && intensityOf(ev) >= 0) g.milk = echo("milk vendor", ev);
+    if (ev && !g.milk){ if (typeRec(ev).m === 1 && intensityOf(ev) >= 0) g.milk = echo("milk vendor", ev); else g.idle = g.idle || "milk vendor"; }
     for (const [n, label] of [["FuckMachine", "fuck machine"], ["Sybian", "Sybian"]]){
       const m = wornItem(mn, "ItemDevices", n), i = m && m.Property && typeof m.Property.Intensity === "number" ? m.Property.Intensity : -1;
       if (m) g.machine = { name: label, intensity: i };
@@ -113,8 +114,21 @@
         p.gearMl = (p.gearMl || 0) + got;
         if (got > 0 && now >= (p.gearNext || 0)){ p.gearNext = now + jitter(); emote("🥛 "+gearLine(mn, g.milk.kind, g.milk.level, g.milk.name, p.gearMl), mn); sound(mn, "pump"); p.gearMl = 0; }
         if (got > 0 && p.milk < 1 && !p.gearDry){ p.gearDry = true; emote("🥛 "+(addonLine("gearDry", lineInfo(mn, { gear: g.milk.name })) || "The "+g.milk.name+" pulls "+plainName(mn)+" plumb dry. Every last drop's in the tank, sugar."), mn); }
+        // (Dec 28, seen live: "Portable doesnt seem to work", put on right after a milkin' left them empty.) Runnin' on
+        // nothin' from the start said nothin' at all, so it looked broken: they're told, once, till they fill back up.
+        else if (got <= 0 && p.milk < 1 && !p.gearDry){ p.gearDry = true; tell(mn, "🥛 Your "+g.milk.name+"'s runnin', sugar, but there's nothin' in you to give just now. It starts pullin' again on its own once you fill back up."); }
         if (p.milk >= 1) p.gearDry = false;
       }
+      // the same for a pump that can't milk them at all: once each time it goes on, so they know it isn't broken
+      const note = !g.milk ? (g.idle ? "idle" : "") : !makesMilk(mn) ? "notMilk" : milkDenied(mn) ? "denied" : "";
+      if (!g.milk && !g.idle) p.gearNote = null;
+      else if (note && p.gearNote !== note){
+        p.gearNote = note;
+        const nm = (g.milk || {}).name || g.idle;
+        tell(mn, note === "idle" ? "🥛 Your "+nm+"'s on you, but it isn't runnin': fit its cup and switch it on in its own settings, and the farm counts every drop it pulls."
+          : note === "notMilk" ? "🥛 Your "+nm+"'s runnin', but the farm doesn't have you down as makin' milk, so it pulls nothin'. ?milkable on changes that."
+          : "🥛 Your "+nm+"'s runnin', but your milk's bein' held back right now, so it pulls nothin' till that's over.");
+      } else if (!note && g.milk) p.gearNote = null;
       if (g.machine && g.machine.intensity >= 0){
         const load = state.machineLoads.get(mn);
         if (load && now - load.at > CFG.GEAR.MACHINE_LOAD_MIN*60000) state.machineLoads.delete(mn);

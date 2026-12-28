@@ -63,6 +63,20 @@ const roomText=s=>{ const d=s&&s[1]; if(!d) return null;
   // 4. capped teats stop the pump
   P(500).milkDeniedUntil=Date.now()+3600000; m0=P(500).milk; await tick();
   out('4 teats capped: no milkin\' ->', P(500).milk===m0); P(500).milkDeniedUntil=0;
+  // 4b. (Dec 28, seen live: "Portable doesnt seem to work") a pump that can't milk them says why, once, to them alone
+  const toMoo=k=>sent.slice(k).filter(s=>s[1]&&((s[0]==='AccountBeep'&&s[1].MemberNumber===500)||((s[1].Type==='Whisper'||s[1].Type==='Hidden')&&s[1].Target===500))).map(s=>JSON.stringify(s[1])).join(' ');
+  const count=(t,re)=>(t.match(re)||[]).length;
+  C(500).Appearance=[I('ItemTorso','便携乳泵',{TypeRecord:{s:1},Intensity:-1})]; n=sent.length; await tick(); await tick();
+  out("4b a pump worn but not runnin' tells them so, once ->", count(toMoo(n),/isn't runnin'/g)===1, !/isn't runnin'/.test(ems(n)));
+  C(500).Appearance=[]; await tick();   // taken off: the note's forgotten
+  C(500).Appearance=[I('ItemTorso','便携乳泵',{TypeRecord:{s:0},Intensity:2})]; P(500).milk=0; P(500).gearDry=false; n=sent.length; await tick(); await tick();
+  out("4b runnin' on empty: told there's nothin' to give yet, once ->", count(toMoo(n),/nothin' in you to give/g)===1, P(500).milk===0);
+  P(500).milk=2000; await tick();
+  L().people[500].milkable=false; n=sent.length; m0=P(500).milk; await tick(); await tick();
+  out("4b not down as makin' milk: told how to change it, once ->", count(toMoo(n),/milkable on/g)===1, P(500).milk===m0);
+  delete L().people[500].milkable;
+  C(500).Appearance=[I('ItemNipples','LactationPump',{SuctionLevel:4,TypeRecord:{typed:4}})];   // back as section 7 expects
+  await wait(5000);   // (the notes go out through the paced queue: let it empty before the machine's turn)
   // 5. the machine and a loaded jar
   C(600).Appearance=[I('Pussy','Pussy2'), I('ItemDevices','FuckMachine',{Intensity:2})];
   L().jars=[{id:5,ml:25,stud:700,t:Date.now()}];
@@ -83,9 +97,10 @@ const roomText=s=>{ const d=s&&s[1]; if(!d) return null;
   P(700).semen=60; n=sent.length; await B(700,'cum hana mouth');
   out('6 a ball gag still blocks ->', /blocked by/.test(lastTo(700)));
   // 7. the Companion sees the gear
-  handlers.ChatRoomMessage({Sender:500,Type:'Hidden',Content:'FarmhandMsg',Dictionary:{v:2,type:'hello',ver:'0.5.0'}}); await wait(1500);
-  n=sent.length; W.__sync(true); await wait(300);
+  // (counted from before the hello: the hello sends the whole panel itself, and a sync after it has nothin' new to send)
+  n=sent.length; handlers.ChatRoomMessage({Sender:500,Type:'Hidden',Content:'FarmhandMsg',Dictionary:{v:2,type:'hello',ver:'0.5.0'}}); await wait(1500);
+  W.__sync(true); await wait(1500);
   const st=(sent.slice(n).filter(s=>s[1]&&s[1].Target===500&&s[1].Dictionary&&s[1].Dictionary.type==='state').pop()||[0,{Dictionary:{}}])[1].Dictionary.state||{};
-  out('7 state shows the pump ->', st.gear&&st.gear.milk&&st.gear.milk.name==='milk pump'&&st.gear.milk.ml===40);
+  out('7 state shows the pump ->', !!(st.gear&&st.gear.milk&&st.gear.milk.name==='milk pump'&&st.gear.milk.ml===40), JSON.stringify(st.gear||null));
   process.exit(0);
 })();

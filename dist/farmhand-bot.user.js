@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.3
+// @version      0.143.4
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.3";
+  var VERSION = "0.143.4";
   var COMPANION_VERSION = "0.131.3";
 
   // bot-parts:farmhand-bot-parts
@@ -17799,6 +17799,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (pump2) {
         const lv = Math.min(4, Number(pump2.Property && pump2.Property.SuctionLevel) || Number(typeRec(pump2).typed) || 0);
         if (lv > 0) g.milk = { kind: "pump", name: "milk pump", level: lv, ml: CFG.GEAR.PUMP_ML[lv] };
+        else g.idle = "milk pump";
       }
       const arousal = Math.max(0, Math.min(100, C2.ArousalSettings && C2.ArousalSettings.Progress || 0));
       const intensityOf2 = (it) => it && it.Property && typeof it.Property.Intensity === "number" ? it.Property.Intensity : -1;
@@ -17808,9 +17809,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return { kind: "echo", name, level: i + 1, ml: Math.round(CFG.GEAR.ECHO_ML_MIN + (CFG.GEAR.ECHO_ML_MAX - CFG.GEAR.ECHO_ML_MIN) * mix) };
       };
       const ep = wornItem(mn, "ItemTorso", "\u4FBF\u643A\u4E73\u6CF5");
-      if (!g.milk && ep && typeRec(ep).s === 0 && intensityOf2(ep) >= 0) g.milk = echo("portable breast pump", ep);
+      if (ep && !g.milk) {
+        if (typeRec(ep).s === 0 && intensityOf2(ep) >= 0) g.milk = echo("portable breast pump", ep);
+        else g.idle = g.idle || "portable breast pump";
+      }
       const ev = wornItem(mn, "ItemDevices", "\u5976\u8D29");
-      if (!g.milk && ev && typeRec(ev).m === 1 && intensityOf2(ev) >= 0) g.milk = echo("milk vendor", ev);
+      if (ev && !g.milk) {
+        if (typeRec(ev).m === 1 && intensityOf2(ev) >= 0) g.milk = echo("milk vendor", ev);
+        else g.idle = g.idle || "milk vendor";
+      }
       for (const [n, label] of [["FuckMachine", "fuck machine"], ["Sybian", "Sybian"]]) {
         const m = wornItem(mn, "ItemDevices", n), i = m && m.Property && typeof m.Property.Intensity === "number" ? m.Property.Intensity : -1;
         if (m) g.machine = { name: label, intensity: i };
@@ -17899,9 +17906,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
           if (got > 0 && p.milk < 1 && !p.gearDry) {
             p.gearDry = true;
             emote("\u{1F95B} " + (addonLine("gearDry", lineInfo(mn, { gear: g.milk.name })) || "The " + g.milk.name + " pulls " + plainName(mn) + " plumb dry. Every last drop's in the tank, sugar."), mn);
+          } else if (got <= 0 && p.milk < 1 && !p.gearDry) {
+            p.gearDry = true;
+            tell(mn, "\u{1F95B} Your " + g.milk.name + "'s runnin', sugar, but there's nothin' in you to give just now. It starts pullin' again on its own once you fill back up.");
           }
           if (p.milk >= 1) p.gearDry = false;
         }
+        const note = !g.milk ? g.idle ? "idle" : "" : !makesMilk(mn) ? "notMilk" : milkDenied(mn) ? "denied" : "";
+        if (!g.milk && !g.idle) p.gearNote = null;
+        else if (note && p.gearNote !== note) {
+          p.gearNote = note;
+          const nm = (g.milk || {}).name || g.idle;
+          tell(mn, note === "idle" ? "\u{1F95B} Your " + nm + "'s on you, but it isn't runnin': fit its cup and switch it on in its own settings, and the farm counts every drop it pulls." : note === "notMilk" ? "\u{1F95B} Your " + nm + "'s runnin', but the farm doesn't have you down as makin' milk, so it pulls nothin'. ?milkable on changes that." : "\u{1F95B} Your " + nm + "'s runnin', but your milk's bein' held back right now, so it pulls nothin' till that's over.");
+        } else if (!note && g.milk) p.gearNote = null;
         if (g.machine && g.machine.intensity >= 0) {
           const load = state.machineLoads.get(mn);
           if (load && now - load.at > CFG.GEAR.MACHINE_LOAD_MIN * 6e4) state.machineLoads.delete(mn);

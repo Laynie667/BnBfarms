@@ -411,6 +411,19 @@
     enqueue(makeMsg("relay", { text: String(text).slice(0, 900), id }, mn));
     for (const [k, r] of state.relays) if (Date.now() - r.at > 120000) state.relays.delete(k);
   }
+  // (Dec 28) a farm line their Companion posted for them comes back as their own emote: it isn't their roleplay.
+  // Matched by who posted it and its letters (the Companion drops emoji, turns ( ) to [ ], splits "snaps"), each once.
+  // (Seen live: a pump line endin' "a set of teats with a cow attached" about one proprietor, whose name holds the
+  // other's, read as the first callin' the second a cow, and the answer back the other way.)
+  function relayEcho(mn, text){
+    if (!state.relays || !state.relays.size || !mn) return false;
+    const fp = s => String(s || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 200);
+    const got = fp(text);
+    if (got.length < 12) return false;
+    for (const r of state.relays.values())
+      if (r.by === mn && !r.echoed && Date.now() - r.at < 120000 && fp(r.text) === got){ r.echoed = true; return true; }
+    return false;
+  }
   function relayRefused(id){
     const r = state.relays && state.relays.get(id);
     if (!r) return;
@@ -722,6 +735,8 @@
 
   /* ───────────── names ───────────── */
 
+  // "1 day", "3 days" (it said "day(s)")
+  function dayS(n){ return Number(n) === 1 ? "day" : "days"; }
   function charFor(mn){ try { return (W.ChatRoomCharacter||[]).find(c=>c.MemberNumber===mn)||null; } catch(e){ return null; } }
   // the farm's spots a Companion's needs use (needs.js, Dec 27): the trough, and any spot named for water, feed, hay or bedding
   function needSpots(){

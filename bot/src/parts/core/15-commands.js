@@ -697,7 +697,7 @@
             const d = parseFloat(args[2]);
             if (!(d > 0 && d <= CFG.RIGHTS_MAX_DAYS)){ R("How many days from now, hon? 1 to "+CFG.RIGHTS_MAX_DAYS+". For example: ?rights "+plainName(t)+" days 14"); break; }
             held.until = now + d*86400000; saveLedger();
-            R("🔏 "+plainName(held.stud)+"'s rights on "+plainName(t)+" now run "+d+" more day(s), till "+new Date(held.until).toLocaleDateString()+".");
+            R("🔏 "+plainName(held.stud)+"'s rights on "+plainName(t)+" now run "+d+" more "+dayS(d)+", till "+new Date(held.until).toLocaleDateString()+".");
             tell(t, "🔏 Your breedin' rights to "+plainName(held.stud)+" now run till "+new Date(held.until).toLocaleDateString()+", sugar.");
             break;
           }
@@ -716,8 +716,8 @@
         if (!(days > 0 && days <= CFG.RIGHTS_MAX_DAYS)){ R("How many days, sugar? 1 to "+CFG.RIGHTS_MAX_DAYS+", or leave it out for "+CFG.RIGHTS_DAYS+". For example: ?rights "+plainName(t)+" 14"); break; }
         state.rightsAsk = state.rightsAsk || new Map();
         state.rightsAsk.set(t, { stud:sender, at:now, days });
-        tell(t, "🔏 "+plainName(sender)+" is askin' for breedin' rights on you, sugar: for "+days+" day(s) only their loads could take (they can let other studs in too). Say ?accept to say yes, or just ignore it.");
-        R("🔏 I asked "+plainName(t)+" for you. If they say ?accept in the next 10 minutes, the rights are yours for "+days+" day(s). "+
+        tell(t, "🔏 "+plainName(sender)+" is askin' for breedin' rights on you, sugar: for "+days+" "+dayS(days)+" only their loads could take (they can let other studs in too). Say ?accept to say yes, or just ignore it.");
+        R("🔏 I asked "+plainName(t)+" for you. If they say ?accept in the next 10 minutes, the rights are yours for "+days+" "+dayS(days)+". "+
           "Then ?rights "+plainName(t)+" allow <stud> lets another stud in, and ?rights "+plainName(t)+" days <n> changes how long.");
         break;
       }
@@ -728,9 +728,9 @@
         state.rightsAsk.delete(sender);
         const r = rec(sender); r.rights = { stud:ask.stud, until:Date.now() + (ask.days||CFG.RIGHTS_DAYS)*86400000, since:Date.now(), allow:[] };
         saveLedger(); audit(sender, "RIGHTS", ask.stud+"");
-        if (onMap(sender) && onMap(ask.stud)) emote("🔏 "+plainName(sender)+" gives "+plainName(ask.stud)+" breedin' rights for "+(ask.days||CFG.RIGHTS_DAYS)+" day(s). Only "+plainName(ask.stud)+"'s seed can take 'em now. Everybody else is just for fun.", ask.stud);
-        else { tell(ask.stud, "🔏 "+plainName(sender)+" said yes! You hold their breedin' rights for "+(ask.days||CFG.RIGHTS_DAYS)+" day(s)."); }
-        R("🔏 Done, sugar. For "+(ask.days||CFG.RIGHTS_DAYS)+" day(s) only "+plainName(ask.stud)+"'s loads can take you. ?rights off ends it any time.");
+        if (onMap(sender) && onMap(ask.stud)) emote("🔏 "+plainName(sender)+" gives "+plainName(ask.stud)+" breedin' rights for "+(ask.days||CFG.RIGHTS_DAYS)+" "+dayS(ask.days||CFG.RIGHTS_DAYS)+". Only "+plainName(ask.stud)+"'s seed can take 'em now. Everybody else is just for fun.", ask.stud);
+        else { tell(ask.stud, "🔏 "+plainName(sender)+" said yes! You hold their breedin' rights for "+(ask.days||CFG.RIGHTS_DAYS)+" "+dayS(ask.days||CFG.RIGHTS_DAYS)+"."); }
+        R("🔏 Done, sugar. For "+(ask.days||CFG.RIGHTS_DAYS)+" "+dayS(ask.days||CFG.RIGHTS_DAYS)+" only "+plainName(ask.stud)+"'s loads can take you. ?rights off ends it any time.");
         break;
       }
 

@@ -59,6 +59,7 @@ let fails = 0; const ok = (c, msg) => { out(msg + " -> " + (c ? "true" : "false"
   ok(/No Farmhand's Dispensary in this browser/.test(page), "...no Dispensary: said what it's for");
   ok(/No LSCG/.test(page), "...no LSCG: the farm's own trance");
   ok(/Check for updates now/.test(page), "...and a button to look at GitHub again now");
+  ok(/Last checked GitHub at \d/.test(page), "...and when it last looked (a check that finds nothin' new still shows it ran)");
 
   // a proprietor asks from afar (?setup)
   sent.length = 0; local.length = 0;

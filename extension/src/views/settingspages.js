@@ -27,7 +27,7 @@ import { submitPage } from "./submit.js";
 import { droneCards } from "../drone.js";   // drone duty (Dec 8)
 import { needsCards } from "./needs.js";
 import { setupLines } from "../setup.js";
-import { checkUpdates } from "../update.js";
+import { checkUpdates, updateState } from "../update.js";
 import { addonCards } from "../addonload.js";   // other people's add-ons in one click (Dec 23)
 import { linkCards } from "./getlinks.js";   // the farm's scripts and the BC Client, to copy and pass on (Dec 23)
 
@@ -398,6 +398,8 @@ function setupPage(ctx) {
     lines.filter((l) => l.s === "warn").map(row),
     lines.filter((l) => l.s !== "warn").map(row),
     h("div", { style: { marginTop: "8px" } }, btn(checking ? "Checkin' GitHub…" : "Check for updates now", recheck)),
+    // (Dec 28) when it last looked, so a check that finds nothin' new still shows it ran
+    (() => { const u = updateState(); return u.err ? muted("Couldn't reach GitHub just now (" + u.err + "). Try again in a bit.") : u.at ? muted("Last checked GitHub at " + new Date(u.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".") : null; })(),
     muted("A proprietor can ask your Companion for this list from afar, to help you sort somethin' out. Only this list goes, and you're told when they look."))];
 }
 

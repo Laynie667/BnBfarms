@@ -67,5 +67,16 @@ const beepsTo=(k,mn)=>sent.slice(k).filter(([e,d])=>e==='AccountBeep'&&d.MemberN
   const withEmoji=chatty.filter(s=>/\p{Extended_Pictographic}/u.test(s));
   ok(!withEmoji.length, 'no emojis in chat or beeps ('+withEmoji.slice(0,2).join(' | ')+')');
   ok(relaysTo(0,500).length>0, 'relay texts may still carry them (the Companion strips them before posting)');
+  // (Dec 28, seen live) a farm line a Companion posted for its wearer comes back as the wearer's own emote: the bot
+  // doesn't read it as their roleplay. Here the pump line about Laynie ends "a cow attached" and names Moo, and
+  // Laynie is staff: read as hers, it was Laynie callin' Moo a cow.
+  const st=W.__st(); st.relays=st.relays||new Map();
+  const farmLine="🥛 (The pump on Laynie tugs and tugs.) Moo watches. Just a set of teats with a cow attached.";
+  st.relays.set(9001,{text:farmLine,subject:221397,by:221397,at:Date.now()});
+  const deg0=L().people[500].degraded||0;
+  handlers.ChatRoomMessage({Sender:221397,Type:'Emote',Content:'*[The pump on Laynie tugs and tugs.] Moo watches. Just a set of teats with a cow attached.'}); await drain(600);
+  ok((L().people[500].degraded||0)===deg0, 'the farm\'s own line, posted by Laynie\'s Companion, isn\'t read as Laynie callin\' Moo a cow');
+  handlers.ChatRoomMessage({Sender:221397,Type:'Emote',Content:'*[The pump on Laynie tugs and tugs.] Moo watches. Just a set of teats with a cow attached.'}); await drain(600);
+  ok((L().people[500].degraded||0)===deg0+1, '...but the same words typed by Laynie herself still count (each relayed line is passed over once)');
   out(fails ? fails+' FAILED' : 'ALL PASSED'); process.exit(fails?1:0);
 })();

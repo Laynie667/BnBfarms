@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.131.3
+// @version      0.131.4
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.131.3";
+  var VERSION = "0.131.4";
 
   // shared/species.js
   var WORDS = {
@@ -40686,6 +40686,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       lines.filter((l) => l.s === "warn").map(row),
       lines.filter((l) => l.s !== "warn").map(row),
       h("div", { style: { marginTop: "8px" } }, btn(checking ? "Checkin' GitHub\u2026" : "Check for updates now", recheck)),
+      // (Dec 28) when it last looked, so a check that finds nothin' new still shows it ran
+      (() => {
+        const u = updateState();
+        return u.err ? muted("Couldn't reach GitHub just now (" + u.err + "). Try again in a bit.") : u.at ? muted("Last checked GitHub at " + new Date(u.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".") : null;
+      })(),
       muted("A proprietor can ask your Companion for this list from afar, to help you sort somethin' out. Only this list goes, and you're told when they look.")
     )];
   }
@@ -41051,7 +41056,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           label: "\u{1F37C} Carryin'",
           sum: [s.preg && s.preg.sires.join(" & ") + "'s, due in " + Math.max(0, Math.ceil((s.preg.due - now2) / 864e5)) + " d", s.eggs && s.eggs.n + " eggs"].filter(Boolean).join(" \xB7 "),
           body: () => [
-            s.preg && h("div", null, "Carryin' for " + s.preg.sires.join(" & ") + " \xB7 due in " + Math.max(0, Math.ceil((s.preg.due - now2) / 864e5)) + " day(s)"),
+            s.preg && h("div", null, "Carryin' for " + s.preg.sires.join(" & ") + " \xB7 " + ((n) => n > 0 ? "due in " + n + (n === 1 ? " day" : " days") : "due any time now")(Math.ceil((s.preg.due - now2) / 864e5))),
             s.eggs && h("div", null, "\u{1F95A} " + s.eggs.n + " eggs in you. ", h("span", { class: "fhc-muted" }, "?lay at the nest, or they come when they're due. "), btn("\u{1F95A} To the nest", () => ctx9.send("nest"))),
             h("div", null, btn("Pedigree", () => ctx9.send("pedigree")), btn("Eggs", () => ctx9.send("eggs")), btn("Body tab \u203A", () => ctx9.setUi({ goTab: "body" })))
           ]
@@ -41077,7 +41082,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         s.kept && {
           id: "kept",
           label: "\u{1F3F7}\uFE0F Kept by " + s.kept.by,
-          sum: Math.max(1, Math.ceil((s.kept.until - now2) / 864e5)) + " day(s) left",
+          sum: ((n) => n + (n === 1 ? " day" : " days") + " left")(Math.max(1, Math.ceil((s.kept.until - now2) / 864e5))),
           body: () => [
             s.kept.tag ? muted("Your tag: " + s.kept.tag) : null,
             s.kept.name ? muted("This week you're called: " + s.kept.name) : null,

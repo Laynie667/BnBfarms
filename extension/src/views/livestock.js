@@ -148,7 +148,7 @@ function me(ctx) {
       (s.preg || s.eggs) && { id: "carry", label: "🍼 Carryin'",
         sum: [s.preg && s.preg.sires.join(" & ") + "'s, due in " + Math.max(0, Math.ceil((s.preg.due - now) / 86400000)) + " d", s.eggs && s.eggs.n + " eggs"].filter(Boolean).join(" · "),
         body: () => [
-          s.preg && h("div", null, "Carryin' for " + s.preg.sires.join(" & ") + " · due in " + Math.max(0, Math.ceil((s.preg.due - now) / 86400000)) + " day(s)"),
+          s.preg && h("div", null, "Carryin' for " + s.preg.sires.join(" & ") + " · " + ((n) => n > 0 ? "due in " + n + (n === 1 ? " day" : " days") : "due any time now")(Math.ceil((s.preg.due - now) / 86400000))),
           s.eggs && h("div", null, "🥚 " + s.eggs.n + " eggs in you. ", h("span", { class: "fhc-muted" }, "?lay at the nest, or they come when they're due. "), btn("🥚 To the nest", () => ctx.send("nest"))),
           h("div", null, btn("Pedigree", () => ctx.send("pedigree")), btn("Eggs", () => ctx.send("eggs")), btn("Body tab ›", () => ctx.setUi({ goTab: "body" })))] },
       bodyNow(s).length && { id: "body", label: "📏 Body", sum: bodyNow(s).map((b) => b.size).slice(0, 3).join(" · "),
@@ -157,7 +157,7 @@ function me(ctx) {
       s.today && { id: "marks", label: "✍️ Today's marks", sum: "used " + s.today.tally + " · " + s.today.naughty + " naughty · praised " + s.today.praised,
         body: () => [pairs([["Used today", String(s.today.tally)], ["Naughty marks", String(s.today.naughty)], ["Praised", String(s.today.praised)], ["Degraded", s.today.degraded ? String(s.today.degraded) : null]]),
           h("div", null, btn("My tally", () => ctx.send("tally")))] },
-      s.kept && { id: "kept", label: "🏷️ Kept by " + s.kept.by, sum: Math.max(1, Math.ceil((s.kept.until - now) / 86400000)) + " day(s) left",
+      s.kept && { id: "kept", label: "🏷️ Kept by " + s.kept.by, sum: ((n) => n + (n === 1 ? " day" : " days") + " left")(Math.max(1, Math.ceil((s.kept.until - now) / 86400000))),
         body: () => [s.kept.tag ? muted("Your tag: " + s.kept.tag) : null, s.kept.name ? muted("This week you're called: " + s.kept.name) : null,
           (s.kept.milk || []).length ? muted("Milked at " + s.kept.milk.map((x) => x + ":00").join(" and ")) : null,
           h("div", null, btn("What that means", () => ctx.send("kept")), btn("End it", () => ctx.send("kept off")))] },

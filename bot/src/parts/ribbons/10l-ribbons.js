@@ -243,7 +243,7 @@
       case "purity": {
         if (!corruptionOf(sender) && !(r.corrMarks || []).length){ R("🕊️ You're clean as a whistle, sugar. Keep your ribbons."); return; }
         const wait = (r.purityAt || 0) + CFG.PURITY_EVERY_DAYS*86400000 - Date.now();
-        if (wait > 0){ R("🕊️ One Purity Tonic a week, sugar. "+Math.ceil(wait/86400000)+" more day(s)."); return; }
+        if (wait > 0){ R("🕊️ One Purity Tonic a week, sugar. "+(n => n+" more "+dayS(n))(Math.ceil(wait/86400000))+"."); return; }
         spendRibbons(sender, price, it.name); r.purityAt = Date.now(); r.corr = Math.max(0, (r.corr || 0) - 20);
         const top = newestMark(sender), lifted = top ? liftMark(sender, top, true) : false; try { gearOff(sender, null, "corruption"); } catch(e){}
         saveLedger(); syncCompanions(true);

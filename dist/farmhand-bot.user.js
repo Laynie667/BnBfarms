@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.4
+// @version      0.143.5
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,8 +9042,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.4";
-  var COMPANION_VERSION = "0.131.3";
+  var VERSION = "0.143.5";
+  var COMPANION_VERSION = "0.131.4";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -12325,6 +12325,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
       enqueue(makeMsg("relay", { text: String(text).slice(0, 900), id }, mn));
       for (const [k, r] of state.relays) if (Date.now() - r.at > 12e4) state.relays.delete(k);
     }
+    function relayEcho(mn, text) {
+      if (!state.relays || !state.relays.size || !mn) return false;
+      const fp = (s) => String(s || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 200);
+      const got = fp(text);
+      if (got.length < 12) return false;
+      for (const r of state.relays.values())
+        if (r.by === mn && !r.echoed && Date.now() - r.at < 12e4 && fp(r.text) === got) {
+          r.echoed = true;
+          return true;
+        }
+      return false;
+    }
     function relayRefused(id) {
       const r = state.relays && state.relays.get(id);
       if (!r) return;
@@ -12802,6 +12814,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return;
       }
       whisper(mn, text);
+    }
+    function dayS(n) {
+      return Number(n) === 1 ? "day" : "days";
     }
     function charFor(mn) {
       try {
@@ -16368,7 +16383,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         isRipe(mn) && "\u{1F338} Ripe today: every load takes twice as easy",
         // (Nov 19, 10ur3-breed-anywhere.js)
         r.broodWomb && "\u{1F930} Brood Womb: carryin', every load takes and adds to your litter",
-        p.preg && "\u{1F37C} Bred by " + p.preg.sires.map(plainName).join(" & ") + " \xB7 carryin' " + carryWord(mn) + " \xB7 due " + new Date(p.preg.due).toLocaleDateString() + " (" + Math.ceil((p.preg.due - now) / 864e5) + " day(s))",
+        p.preg && "\u{1F37C} Bred by " + p.preg.sires.map(plainName).join(" & ") + " \xB7 carryin' " + carryWord(mn) + " \xB7 due " + new Date(p.preg.due).toLocaleDateString() + ((dl) => dl > 0 ? ", in " + dl + " " + dayS(dl) : ", any time now")(Math.ceil((p.preg.due - now) / 864e5)),
         r.rights && r.rights.until > now && "\u{1F50F} Breedin' rights: " + plainName(r.rights.stud) + ((r.rights.allow || []).length ? " (also " + r.rights.allow.map(plainName).join(", ") + ")" : "") + " till " + new Date(r.rights.until).toLocaleDateString(),
         p.offspring.litters && "\u{1F476} Litters: " + p.offspring.litters + " \xB7 " + p.offspring.male + " male, " + p.offspring.female + " female, " + p.offspring.futa + " futa",
         p.labour && "\u{1F37C} In labour right now!",
@@ -20484,7 +20499,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           }
           const wait = (r.purityAt || 0) + CFG.PURITY_EVERY_DAYS * 864e5 - Date.now();
           if (wait > 0) {
-            R("\u{1F54A}\uFE0F One Purity Tonic a week, sugar. " + Math.ceil(wait / 864e5) + " more day(s).");
+            R("\u{1F54A}\uFE0F One Purity Tonic a week, sugar. " + ((n) => n + " more " + dayS(n))(Math.ceil(wait / 864e5)) + ".");
             return;
           }
           spendRibbons(sender, price, it.name);
@@ -45899,7 +45914,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R(keptEnd(sender, "off") ? "\u{1F3F7}\uFE0F You're nobody's kept thing now, sugar." : "Nobody's keepin' you, sugar.");
           return;
         }
-        R(k2 ? "\u{1F3F7}\uFE0F You're KEPT by " + plainName(k2.by) + " for " + Math.max(1, Math.ceil((k2.until - Date.now()) / 864e5)) + " more day(s)." + (k2.tag ? "\nYour tag: " + k2.tag : "") + (k2.name ? "\nThis week you're called: " + k2.name : "") + (k2.milk && k2.milk.length ? "\nMilked at: " + k2.milk.map((h) => h + ":00").join(" and ") : "") + (rec(sender).rights && rec(sender).rights.kept ? "\nBred by: " + plainName(rec(sender).rights.stud) + " only" : "") + "\n?kept off ends it." : "Nobody's keepin' you, sugar.");
+        R(k2 ? "\u{1F3F7}\uFE0F You're KEPT by " + plainName(k2.by) + " for " + ((n) => n + " more " + dayS(n))(Math.max(1, Math.ceil((k2.until - Date.now()) / 864e5))) + "." + (k2.tag ? "\nYour tag: " + k2.tag : "") + (k2.name ? "\nThis week you're called: " + k2.name : "") + (k2.milk && k2.milk.length ? "\nMilked at: " + k2.milk.map((h) => h + ":00").join(" and ") : "") + (rec(sender).rights && rec(sender).rights.kept ? "\nBred by: " + plainName(rec(sender).rights.stud) + " only" : "") + "\n?kept off ends it." : "Nobody's keepin' you, sugar.");
         return;
       }
       const t = resolveTarget(args[0]), r = t && rec(t), sub = String(args[1] || "").toLowerCase(), rest = args.slice(2).join(" ").trim();
@@ -45999,7 +46014,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("\u{1F3F7}\uFE0F Only " + plainName(s) + " breeds " + plainName(t) + " this week.");
         return;
       }
-      R("\u{1F3F7}\uFE0F " + plainName(t) + " is kept by you for " + Math.max(1, Math.ceil((k.until - Date.now()) / 864e5)) + " more day(s). Tag: " + (k.tag || "none") + " \xB7 name: " + (k.name || "none") + " \xB7 milked: " + (k.milk.length ? k.milk.map((h) => h + ":00").join(", ") : "any time") + "\n?keep <who> tag|name|milk|breed|off");
+      R("\u{1F3F7}\uFE0F " + plainName(t) + " is kept by you for " + ((n) => n + " more " + dayS(n))(Math.max(1, Math.ceil((k.until - Date.now()) / 864e5))) + ". Tag: " + (k.tag || "none") + " \xB7 name: " + (k.name || "none") + " \xB7 milked: " + (k.milk.length ? k.milk.map((h) => h + ":00").join(", ") : "any time") + "\n?keep <who> tag|name|milk|breed|off");
     }
     function uddersCommand(cmd, sender, args, R) {
       if (cmd === "stalldial") return dialCommand(sender, args, R);
@@ -88545,7 +88560,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               }
               held.until = now + d * 864e5;
               saveLedger();
-              R("\u{1F50F} " + plainName(held.stud) + "'s rights on " + plainName(t) + " now run " + d + " more day(s), till " + new Date(held.until).toLocaleDateString() + ".");
+              R("\u{1F50F} " + plainName(held.stud) + "'s rights on " + plainName(t) + " now run " + d + " more " + dayS(d) + ", till " + new Date(held.until).toLocaleDateString() + ".");
               tell(t, "\u{1F50F} Your breedin' rights to " + plainName(held.stud) + " now run till " + new Date(held.until).toLocaleDateString() + ", sugar.");
               break;
             }
@@ -88572,8 +88587,8 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           }
           state.rightsAsk = state.rightsAsk || /* @__PURE__ */ new Map();
           state.rightsAsk.set(t, { stud: sender, at: now, days });
-          tell(t, "\u{1F50F} " + plainName(sender) + " is askin' for breedin' rights on you, sugar: for " + days + " day(s) only their loads could take (they can let other studs in too). Say ?accept to say yes, or just ignore it.");
-          R("\u{1F50F} I asked " + plainName(t) + " for you. If they say ?accept in the next 10 minutes, the rights are yours for " + days + " day(s). Then ?rights " + plainName(t) + " allow <stud> lets another stud in, and ?rights " + plainName(t) + " days <n> changes how long.");
+          tell(t, "\u{1F50F} " + plainName(sender) + " is askin' for breedin' rights on you, sugar: for " + days + " " + dayS(days) + " only their loads could take (they can let other studs in too). Say ?accept to say yes, or just ignore it.");
+          R("\u{1F50F} I asked " + plainName(t) + " for you. If they say ?accept in the next 10 minutes, the rights are yours for " + days + " " + dayS(days) + ". Then ?rights " + plainName(t) + " allow <stud> lets another stud in, and ?rights " + plainName(t) + " days <n> changes how long.");
           break;
         }
         case "accept": {
@@ -88587,11 +88602,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           r.rights = { stud: ask.stud, until: Date.now() + (ask.days || CFG.RIGHTS_DAYS) * 864e5, since: Date.now(), allow: [] };
           saveLedger();
           audit(sender, "RIGHTS", ask.stud + "");
-          if (onMap(sender) && onMap(ask.stud)) emote("\u{1F50F} " + plainName(sender) + " gives " + plainName(ask.stud) + " breedin' rights for " + (ask.days || CFG.RIGHTS_DAYS) + " day(s). Only " + plainName(ask.stud) + "'s seed can take 'em now. Everybody else is just for fun.", ask.stud);
+          if (onMap(sender) && onMap(ask.stud)) emote("\u{1F50F} " + plainName(sender) + " gives " + plainName(ask.stud) + " breedin' rights for " + (ask.days || CFG.RIGHTS_DAYS) + " " + dayS(ask.days || CFG.RIGHTS_DAYS) + ". Only " + plainName(ask.stud) + "'s seed can take 'em now. Everybody else is just for fun.", ask.stud);
           else {
-            tell(ask.stud, "\u{1F50F} " + plainName(sender) + " said yes! You hold their breedin' rights for " + (ask.days || CFG.RIGHTS_DAYS) + " day(s).");
+            tell(ask.stud, "\u{1F50F} " + plainName(sender) + " said yes! You hold their breedin' rights for " + (ask.days || CFG.RIGHTS_DAYS) + " " + dayS(ask.days || CFG.RIGHTS_DAYS) + ".");
           }
-          R("\u{1F50F} Done, sugar. For " + (ask.days || CFG.RIGHTS_DAYS) + " day(s) only " + plainName(ask.stud) + "'s loads can take you. ?rights off ends it any time.");
+          R("\u{1F50F} Done, sugar. For " + (ask.days || CFG.RIGHTS_DAYS) + " " + dayS(ask.days || CFG.RIGHTS_DAYS) + " only " + plainName(ask.stud) + "'s loads can take you. ?rights off ends it any time.");
           break;
         }
         case "penis":
@@ -91508,7 +91523,8 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             return;
           }
           if (data.Sender) state.lastSpoke.set(data.Sender, Date.now());
-          if (data.Sender && (data.Type === "Chat" || data.Type === "Emote" || data.Type === "Whisper") && !hasUseTag(String(data.Content || ""))) (state.ownSpoke = state.ownSpoke || /* @__PURE__ */ new Map()).set(data.Sender, Date.now());
+          const farmEcho = data.Type === "Emote" && relayEcho(data.Sender, String(data.Content || ""));
+          if (data.Sender && !farmEcho && (data.Type === "Chat" || data.Type === "Emote" || data.Type === "Whisper") && !hasUseTag(String(data.Content || ""))) (state.ownSpoke = state.ownSpoke || /* @__PURE__ */ new Map()).set(data.Sender, Date.now());
           if (data.Type === "Action" && /teleportation attempt has been cancelled/i.test(String(data.Content || "") + " " + (Array.isArray(data.Dictionary) ? data.Dictionary.map((d) => d && (d.Text || d.text || "")).join(" ") : ""))) {
             try {
               teleportRefused(data.Sender);
@@ -91543,7 +91559,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             addonsEmit("activity", data);
             return;
           }
-          if (data.Type === "Emote" || data.Type === "Chat") {
+          if ((data.Type === "Emote" || data.Type === "Chat") && !farmEcho) {
             try {
               onRoleplay(data.Sender, String(data.Content || ""), data.Type);
             } catch (e) {

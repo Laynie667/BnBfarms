@@ -305,7 +305,7 @@
     if (cmd === "kept"){
       const k = keptOf(sender), a0 = String(args[0] || "").toLowerCase();
       if (a0 === "off" || a0 === "end"){ R(keptEnd(sender, "off") ? "🏷️ You're nobody's kept thing now, sugar." : "Nobody's keepin' you, sugar."); return; }
-      R(k ? "🏷️ You're KEPT by "+plainName(k.by)+" for "+Math.max(1, Math.ceil((k.until - Date.now())/86400000))+" more day(s)."+(k.tag ? "\nYour tag: "+k.tag : "")+(k.name ? "\nThis week you're called: "+k.name : "")+(k.milk && k.milk.length ? "\nMilked at: "+k.milk.map(h => h+":00").join(" and ") : "")+(rec(sender).rights && rec(sender).rights.kept ? "\nBred by: "+plainName(rec(sender).rights.stud)+" only" : "")+"\n?kept off ends it."
+      R(k ? "🏷️ You're KEPT by "+plainName(k.by)+" for "+(n => n+" more "+dayS(n))(Math.max(1, Math.ceil((k.until - Date.now())/86400000)))+"."+(k.tag ? "\nYour tag: "+k.tag : "")+(k.name ? "\nThis week you're called: "+k.name : "")+(k.milk && k.milk.length ? "\nMilked at: "+k.milk.map(h => h+":00").join(" and ") : "")+(rec(sender).rights && rec(sender).rights.kept ? "\nBred by: "+plainName(rec(sender).rights.stud)+" only" : "")+"\n?kept off ends it."
            : "Nobody's keepin' you, sugar."); return;
     }
     const t = resolveTarget(args[0]), r = t && rec(t), sub = String(args[1] || "").toLowerCase(), rest = args.slice(2).join(" ").trim();
@@ -350,7 +350,7 @@
       r.rights = { stud: s, until: k.until, since: Date.now(), allow: [], kept: true }; saveLedger();
       tell(t, "🏷️ "+plainName(sender)+" says only "+plainName(s)+"'s loads take in you this week, sugar."); R("🏷️ Only "+plainName(s)+" breeds "+plainName(t)+" this week."); return;
     }
-    R("🏷️ "+plainName(t)+" is kept by you for "+Math.max(1, Math.ceil((k.until - Date.now())/86400000))+" more day(s). Tag: "+(k.tag || "none")+" · name: "+(k.name || "none")+" · milked: "+(k.milk.length ? k.milk.map(h => h+":00").join(", ") : "any time")+"\n?keep <who> tag|name|milk|breed|off");
+    R("🏷️ "+plainName(t)+" is kept by you for "+(n => n+" more "+dayS(n))(Math.max(1, Math.ceil((k.until - Date.now())/86400000)))+". Tag: "+(k.tag || "none")+" · name: "+(k.name || "none")+" · milked: "+(k.milk.length ? k.milk.map(h => h+":00").join(", ") : "any time")+"\n?keep <who> tag|name|milk|breed|off");
   }
 
   // ── commands, the tick, the safeword, the panel ────────────

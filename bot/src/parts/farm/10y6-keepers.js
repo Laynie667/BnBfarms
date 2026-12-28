@@ -354,13 +354,15 @@
     if ((r.vat || 0) < cost){ R("🥛 A "+it.name+" is "+ml(cost)+" from your vat, sugar, and you've "+ml(r.vat || 0)+" in it. Get yourself milked."); return true; }
     if (!r.vatDay || r.vatDay.d !== today) r.vatDay = { d: today, n: 0 };
     if (r.vatDay.n >= CFG.VAT_DAY_MAX){ R("🥛 The vat's bought you "+CFG.VAT_DAY_MAX+" today already, sugar. Tomorrow."); return true; }
-    const before = r.ribbons || 0, spent0 = ribbonWeek(r).spent, logN = (L.ribbonLog || []).length, said = [];
+    const before = r.ribbons || 0, spent0 = ribbonWeek(r).spent, t0 = Date.now(), said = [];
     r.ribbons = before + it.price;
     try { buy(sender, args.slice(0, i), t => said.push(t)); } catch(e){ warn("vat buy:", e); }
     const went = (r.ribbons || 0) === before;
     r.ribbons = before; ribbonWeek(r).spent = spent0;
     if (!went){ saveLedger(); R(said.join("\n") || "That didn't go through, sugar."); return true; }
-    if (L.ribbonLog && L.ribbonLog.length > logN) L.ribbonLog.length = logN;
+    // (Dec 28) the buy's own "-6 Clover Cream" comes back out of the ribbon log: by who and when, not by how long the log
+    // was (it's kept at 600, so once full it never got longer and the entry stayed: a card read "-6" for a vat buy)
+    if (L.ribbonLog) L.ribbonLog = L.ribbonLog.filter(e => !(e && e.mn === sender && e.n < 0 && e.at >= t0));
     r.vat -= cost; r.vatDay.n++; saveLedger(); audit(sender, "VATBUY", it.id+" "+Math.round(cost));
     R("🥛 Paid in what came out of you: "+ml(cost)+" from your vat for a "+it.name+(vatTop(sender) ? " (top producer's price)" : "")+". "+ml(r.vat)+" left in it.");
     return true;

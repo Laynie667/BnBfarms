@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.6
+// @version      0.143.7
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.6";
+  var VERSION = "0.143.7";
   var COMPANION_VERSION = "0.131.5";
 
   // bot-parts:farmhand-bot-parts
@@ -15819,6 +15819,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
         nurse(milker, milker === sender ? other : sender);
       }
     }
+    const NURSE_LET = [
+      "%m lets down %v of warm milk, %t.",
+      "Warm milk lets down from %m in a slow rush, %v of it. It's %t.",
+      "%m's teats ease and run: %v of warm milk, %t.",
+      "%m sighs as the milk comes, %v all told. It's %t.",
+      "%m drips, then runs, then pours: %v of warm milk, %t.",
+      "Another let-down from %m, %v of it, and it's %t."
+    ];
+    const NURSE_DRINK = [
+      "%d drinks %v warm milk right from %m. It's %t.",
+      "%d latches onto %m and drinks %v straight from the teat. It's %t.",
+      "%d suckles %v from %m, slow and greedy. It's %t.",
+      "%d nurses at %m till %v's gone down their throat. It's %t.",
+      "%m lets %d drink their fill: %v, warm from the teat, %t.",
+      "%d's mouth works at %m's teat and %v goes down, %t."
+    ];
     function nurse(milker, drinker) {
       parasiteNurse(milker, drinker);
       try {
@@ -15845,7 +15861,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         saveLedger();
         audit(drinker || milker, "NURSE", milker + " " + Math.round(got));
         const taste = { "A+": "thick, sweet cream that coats the tongue", "A": "rich, sweet and creamy", "B": "warm and creamy", "C": "a little thin, but sweet enough", "D": "thin and watery, poor thing" }[milkGrade(milker)] || "warm and sweet";
-        if (got >= 1) emote("\u{1F37C} " + (drinker ? plainName(drinker) + " drinks " + ml(got) + " warm milk right from " + plainName(milker) + ". It's " + taste + "." : plainName(milker) + " lets down " + ml(got) + " of warm milk, " + taste + "."));
+        if (got >= 1) emote("\u{1F37C} " + pickFresh(drinker ? "nurse:drink" : "nurse:let", drinker ? NURSE_DRINK : NURSE_LET).replace(/%d/g, drinker ? plainName(drinker) : "").replace(/%m/g, plainName(milker)).replace(/%v/g, ml(got)).replace(/%t/g, taste));
         if (got >= 1) {
           const pm = prodOf(milker), wk = weekKey();
           if (!pm.nursed || pm.nursed.week !== wk) pm.nursed = { week: wk, n: 0 };
@@ -45130,7 +45146,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("\u{1F95B} The vat's bought you " + CFG.VAT_DAY_MAX + " today already, sugar. Tomorrow.");
         return true;
       }
-      const before = r.ribbons || 0, spent0 = ribbonWeek(r).spent, logN = (L2.ribbonLog || []).length, said = [];
+      const before = r.ribbons || 0, spent0 = ribbonWeek(r).spent, t0 = Date.now(), said = [];
       r.ribbons = before + it.price;
       try {
         buy(sender, args.slice(0, i), (t) => said.push(t));
@@ -45145,7 +45161,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R(said.join("\n") || "That didn't go through, sugar.");
         return true;
       }
-      if (L2.ribbonLog && L2.ribbonLog.length > logN) L2.ribbonLog.length = logN;
+      if (L2.ribbonLog) L2.ribbonLog = L2.ribbonLog.filter((e) => !(e && e.mn === sender && e.n < 0 && e.at >= t0));
       r.vat -= cost;
       r.vatDay.n++;
       saveLedger();

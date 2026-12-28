@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.6** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.7** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.143.7: Let-down and nursing lines vary now (one fixed line repeated); a milk-paid potion no longer shows as a ribbon spend once the ribbon log is full**
 - **Companion 0.131.5 + Barn life 1.4.4: Standin' by the pond drinks for the farm's count too: Barn life's ?drink and ?eat take the room map's own water and food (a pond, a well, the pet bowls, a table, a campfire), not only the farm's water-/trough- spots. A drone line startin' with a creature starts with a capital ("The boar is led up to the jar").**
 - **Bot 0.143.6 + Dispensary 0.40.3 + Breeding 1.5.1: Words that count right: twins read "carryin' 2 calves" (it said "calf" whatever the count), "the calves are comin'", and no more "the piglets wants it all". The Dispensary names sires plainly ("3 calves in there, by Rex and Moo"). The farm's ?health stops sayin' "not back yet" for a drop a reload cut short.**
 - **Bot 0.143.5 + Companion 0.131.4: The farm stops hearin' its own lines as yours: a farm line your Companion posts for you on a map (a pump line sayin' "cow", say) was read as you talkin', so it set off praise and teasin' back and forth. Days read "1 day" and "3 days" (they said "day(s)"), a due date says "in 2 days". The Setup check says when it last looked at GitHub.**

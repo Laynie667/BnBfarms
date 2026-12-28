@@ -99,6 +99,11 @@ const heard=async(n,pool)=>{ for(let i=0;i<24;i++){ if(saidAny(n,pool)) return t
   n=sent.length; await say(500,'?buy shot-fert with milk'); ok(/Get yourself milked/.test(to(500,n)), 'an empty vat buys nothin\'');
   P(500).vat=4000; n=sent.length; await say(500,'?buy shot-fert with milk');
   ok(/Paid in what came out of you/.test(to(500,n)) && P(500).vat===1000 && (P(500).ribbons||0)===before, 'a full one buys a shot, and no ribbons change hands');
+  // (Dec 28, seen live) once the ribbon log is full (600), a vat buy's "-6" stayed on the card's "Where they came from"
+  { L().ribbonLog=Array.from({length:600},(_,i)=>({at:Date.now()-100000,mn:600,n:1,why:'old '+i,by:0})); P(500).vat=4000;
+    n=sent.length; await say(500,'?buy shot-fert with milk');
+    const mine=L().ribbonLog.filter(e=>e.mn===500);
+    ok(/Paid in what came out of you/.test(to(500,n)) && !mine.some(e=>e.n<0) && L().ribbonLog.length>=599, 'a vat buy leaves no ribbon spend in a full log', mine.map(e=>e.n+' '+e.why).join(', ')+' / '+L().ribbonLog.length); }
   n=sent.length; await say(500,'?buy luxury with milk'); ok(/only buys potions and shots/.test(to(500,n)), 'the vat only buys potions and shots');
   n=sent.length; await say(500,'?vat'); ok(/Your vat: /.test(to(500,n)) && W.__stateFor(500).vat===1000, '?vat shows what is in it, and so does the Companion');
   // ── barn dreams ──

@@ -91,6 +91,24 @@
       nurse(milker, milker === sender ? other : sender);
     }
   }
+  // a let-down with nobody drinkin' (leeches, a pump that isn't the farm's), and somebody drinkin' it straight from them.
+  // %m the milker, %d the drinker, %v how much, %t how it tastes ("rich, sweet and creamy", "thick, sweet cream that coats the tongue")
+  const NURSE_LET = [
+    "%m lets down %v of warm milk, %t.",
+    "Warm milk lets down from %m in a slow rush, %v of it. It's %t.",
+    "%m's teats ease and run: %v of warm milk, %t.",
+    "%m sighs as the milk comes, %v all told. It's %t.",
+    "%m drips, then runs, then pours: %v of warm milk, %t.",
+    "Another let-down from %m, %v of it, and it's %t.",
+  ];
+  const NURSE_DRINK = [
+    "%d drinks %v warm milk right from %m. It's %t.",
+    "%d latches onto %m and drinks %v straight from the teat. It's %t.",
+    "%d suckles %v from %m, slow and greedy. It's %t.",
+    "%d nurses at %m till %v's gone down their throat. It's %t.",
+    "%m lets %d drink their fill: %v, warm from the teat, %t.",
+    "%d's mouth works at %m's teat and %v goes down, %t.",
+  ];
   // someone drinks from the milker: a little at a time over a few seconds
   function nurse(milker, drinker){
     parasiteNurse(milker, drinker);   // it passes in milk (10v2-parasite-more.js)
@@ -110,7 +128,9 @@
       if (++n < steps && prodOf(milker).milk >= 1) return later(tick, CFG.NURSE_SECONDS*1000/steps);
       saveLedger(); audit(drinker||milker, "NURSE", milker+" "+Math.round(got));
       const taste = { "A+":"thick, sweet cream that coats the tongue", "A":"rich, sweet and creamy", "B":"warm and creamy", "C":"a little thin, but sweet enough", "D":"thin and watery, poor thing" }[milkGrade(milker)] || "warm and sweet";
-      if (got >= 1) emote("🍼 "+(drinker ? plainName(drinker)+" drinks "+ml(got)+" warm milk right from "+plainName(milker)+". It's "+taste+"." : plainName(milker)+" lets down "+ml(got)+" of warm milk, "+taste+"."));
+      // (Dec 28) a few ways to say it: leeches and nursin' come round often, and one fixed line read the same every time
+      if (got >= 1) emote("🍼 "+pickFresh(drinker ? "nurse:drink" : "nurse:let", drinker ? NURSE_DRINK : NURSE_LET)
+        .replace(/%d/g, drinker ? plainName(drinker) : "").replace(/%m/g, plainName(milker)).replace(/%v/g, ml(got)).replace(/%t/g, taste));
       if (got >= 1){
         const pm = prodOf(milker), wk = weekKey();
         if (!pm.nursed || pm.nursed.week !== wk) pm.nursed = { week:wk, n:0 };

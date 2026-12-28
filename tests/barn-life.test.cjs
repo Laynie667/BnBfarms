@@ -100,6 +100,11 @@ const beepsTo=(k,mn)=>sent.slice(k).filter(([e,d])=>e==='AccountBeep'&&d.MemberN
   W.__addons('fed', 600, 150, 'slop'); ok(!d().needs['600'], 'nobody without barn life on gets counted');
   k=sent.length; handlers.AccountBeep({MemberNumber:221397,Message:'needs farm off'}); await drain(5500);
   ok(d().farmOff, 'proprietors can switch it off farm-wide');
+  // (Dec 28, seen live) the let-down and nursin' lines come from a pool (one fixed line read the same every time)
+  { const src=fs.readFileSync(path.join(__dirname,'../bot/src/parts/farm/09-roleplay.js'),'utf8');
+    const pool=(n)=>{ const m=src.match(new RegExp('const '+n+' = \\[([\\s\\S]*?)\\];')); return m ? m[1].match(/"[^"]+"/g)||[] : []; };
+    const let_=pool('NURSE_LET'), drink=pool('NURSE_DRINK');
+    ok(let_.length>=5 && drink.length>=5 && let_.every(l=>/%m/.test(l)&&/%v/.test(l)&&/%t/.test(l)&&!/%d/.test(l)) && drink.every(l=>/%m/.test(l)&&/%d/.test(l)&&/%v/.test(l)&&/%t/.test(l)), 'let-down and nursin\' lines: a pool of each, every one sayin\' who, how much and how it tastes', let_.length+'/'+drink.length); }
   const errs=warns.filter(w=>/add-on/.test(w)); ok(!errs.length, 'no add-on errors logged '+errs.join(' | '));
   out(fails ? fails+' FAILED' : 'ALL PASSED'); process.exit(fails?1:0);
 })();

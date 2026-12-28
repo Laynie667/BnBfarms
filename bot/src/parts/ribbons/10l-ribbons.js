@@ -52,9 +52,11 @@
     for (const [k, r] of Object.entries(L.people)){
       const mn = parseInt(k, 10);
       if (r.luxuryTemp && r.luxuryUntil < now){
-        r.roles = (r.roles || []).filter(x => x !== ROLE.LUXURY); r.luxuryTemp = false; r.luxuryUntil = 0; saveLedger();
+        // (Dec 28) the wheel gives an hour or a few, the store a whole day: the goodbye says which (an hour's spin was told its "day" was over)
+        const h = r.luxuryHours || 24, was = h >= 20 ? "luxury day's" : h <= 1.5 ? "luxury hour's" : "luxury hours are";
+        r.roles = (r.roles || []).filter(x => x !== ROLE.LUXURY); r.luxuryTemp = false; r.luxuryUntil = 0; delete r.luxuryHours; saveLedger();
         try { syncKeys(mn, true); } catch(e){}
-        tell(mn, "🛁 Your luxury day's over, sugar. Back to the straw with the rest of 'em. It was nice while it lasted, wasn't it?");
+        tell(mn, "🛁 Your "+was+" over, sugar. Back to the straw with the rest of 'em. It was nice while it lasted, wasn't it?");
       }
       if (r.tag && r.tag.until < now){ r.tag = null; saveLedger(); }
       if (r.greet && r.greet.until < now){ r.greet = null; saveLedger(); }
@@ -227,7 +229,7 @@
       case "luxury": {
         if (hasRole(sender, ROLE.LUXURY)){ R("You're already livin' the luxury life, sugar."); return; }
         spendRibbons(sender, price, it.name);
-        r.roles.push(ROLE.LUXURY); r.luxuryTemp = true; r.luxuryUntil = Date.now() + 24*3600000;
+        r.roles.push(ROLE.LUXURY); r.luxuryTemp = true; r.luxuryHours = 24; r.luxuryUntil = Date.now() + 24*3600000;
         try { syncKeys(sender, true); } catch(e){}
         if (onMap(sender)) emote("🛁 The farm girl fluffs a pillow of clean straw and sets a little bell by "+plainName(sender)+". A whole day of luxury, paid in ribbons. Ring if you need anything, darlin'.", sender);
         done("🛁 Your luxury day starts now, sugar: 24 hours. ("+ribbonsOf(sender)+" ribbons left)");

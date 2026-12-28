@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.8
+// @version      0.143.9
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.8";
+  var VERSION = "0.143.9";
   var COMPANION_VERSION = "0.131.5";
 
   // bot-parts:farmhand-bot-parts
@@ -20249,15 +20249,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const [k, r] of Object.entries(L2.people)) {
         const mn = parseInt(k, 10);
         if (r.luxuryTemp && r.luxuryUntil < now) {
+          const h = r.luxuryHours || 24, was = h >= 20 ? "luxury day's" : h <= 1.5 ? "luxury hour's" : "luxury hours are";
           r.roles = (r.roles || []).filter((x) => x !== ROLE.LUXURY);
           r.luxuryTemp = false;
           r.luxuryUntil = 0;
+          delete r.luxuryHours;
           saveLedger();
           try {
             syncKeys(mn, true);
           } catch (e) {
           }
-          tell(mn, "\u{1F6C1} Your luxury day's over, sugar. Back to the straw with the rest of 'em. It was nice while it lasted, wasn't it?");
+          tell(mn, "\u{1F6C1} Your " + was + " over, sugar. Back to the straw with the rest of 'em. It was nice while it lasted, wasn't it?");
         }
         if (r.tag && r.tag.until < now) {
           r.tag = null;
@@ -20493,6 +20495,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           spendRibbons(sender, price, it.name);
           r.roles.push(ROLE.LUXURY);
           r.luxuryTemp = true;
+          r.luxuryHours = 24;
           r.luxuryUntil = Date.now() + 24 * 36e5;
           try {
             syncKeys(sender, true);
@@ -22142,7 +22145,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           if (hasRole(t, ROLE.LUXURY)) return null;
           r.roles.push(ROLE.LUXURY);
           r.luxuryTemp = true;
-          r.luxuryUntil = Date.now() + Math.max(0.5, Math.min(24, n || 1)) * 36e5;
+          r.luxuryHours = Math.max(0.5, Math.min(24, n || 1));
+          r.luxuryUntil = Date.now() + r.luxuryHours * 36e5;
           saveLedger();
           try {
             syncKeys(t, true);
@@ -29652,7 +29656,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "%n's belly is already warm and full from earlier, and every new push shoves it a little deeper.",
         "{v}%n can feel the head of it kissing the very end of them, again and again, like knocking to be let in.",
         "%n's legs start to shake and give, and it doesn't matter: they're held up by what's in them.",
-        "There's a pause, buried to the hilt, a long throbbing stillness, and then it starts again harder.",
+        "There's a pause, buried to the hilt in %n, a long throbbing stillness, and then it starts again harder.",
         "%n's whole world narrows to being filled: in, out, in, the warm wet sound of it, the weight on their back.",
         "{fu}Both of %n's halves ache at once: their pussy squeezing tight round what's in it and their cock dripping in the straw.",
         "Something drips down %n's thigh from the last load while the next one's still being worked into them.",
@@ -29681,7 +29685,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "{c}It runs down %n's cock and drips off the end, and somebody laughs at the sight of it.",
         "{v}It creeps down between %n's legs and into every fold of their pussy, warm and slick, and won't stop creepin'.",
         "%n tries to blink it out of their eyes and only smears it further. They give up and let it be.",
-        "It's drying tacky in places now and still wet in others, and every move peels and sticks.",
+        "It's drying tacky on %n in places now and still wet in others, and every move they make peels and sticks.",
         "%n can taste it on their lips no matter how they lick them, and they keep licking them anyway.",
         "Somebody draws a finger through the mess on %n's back and writes their initial in it.",
         "The smell of it is everywhere, thick and sweet and filthy, and %n will be smelling it for hours.",
@@ -29694,11 +29698,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "{nt}Even flat, %n's nipples are sucked swollen and tender, pulled again and again till they throb.",
         "{c}The milker on %n's cock pulls in slow rippling strokes, drawing every drop up and out of them.",
         "%n can hear it: the rhythmic wheeze of the pump and the drip into the can, and their breathing falls into time with it.",
-        "The milk can fills a finger's width at a time. Somebody taps it, nods, and leaves them to it.",
+        "%n's milk can fills a finger's width at a time. Somebody taps it, nods, and leaves them to it.",
         "%n's whole body has gone slack and warm, the way a good milker makes a cow go, eyes half closed.",
         "There's a hand on %n's flank, slow circles, like settling a young cow at its first milking.",
         "Drained, and still it pulls, gentle now, coaxing out drops %n didn't know they had.",
-        "Somebody leans in to read the line on the side of the can, and whistles low, impressed.",
+        "Somebody leans in to read the line on the side of %n's can, and whistles low, impressed.",
         "{t}Warm milk beads where the cups meet %n's skin and runs down their ribs in slow, tickling drops."
       ],
       tease: [
@@ -29715,15 +29719,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "%n's thighs are shaking and wet and it hasn't even properly started."
       ],
       watched: [
-        "A little crowd has gathered. Somebody's eating an apple. Somebody else has brought a stool.",
+        "A little crowd has gathered round %n. Somebody's eating an apple. Somebody else has brought a stool.",
         "%n can hear them talking about them like stock at a fair: the shape of their rump, the noise they make, whether they'll take.",
-        "A new farmhand points and asks a question, and an old one answers it in loving detail.",
+        "A new farmhand points at %n and asks a question, and an old one answers it in loving detail.",
         "Every gasp %n makes gets a little murmur from the onlookers, and that makes it so much worse, and better.",
         "Somebody takes bets on how long %n will last. The odds are not in %n's favour.",
-        "Passers-by slow down, look, and stop. Nobody moves on.",
+        "Passers-by slow down, look at %n, and stop. Nobody moves on.",
         "%n catches someone's eye in the crowd. They wink. %n goes red to the collarbones.",
-        "A farmer leans on the fence with their arms folded, like they're watching the weather, and doesn't look away once.",
-        "Somebody at the back climbs up on an upturned bucket to see better, and gets told to get down, they're blocking the view.",
+        "A farmer leans on the fence with their arms folded, like they're watching the weather, and doesn't take their eyes off %n once.",
+        "Somebody at the back climbs up on an upturned bucket to see %n better, and gets told to get down, they're blocking the view.",
         "%n hears a coin change hands somewhere in the crowd, and a voice saying told you so."
       ]
     };

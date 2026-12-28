@@ -106,7 +106,7 @@
       case "fine": { fineRibbons(t, Math.max(1, Math.min(50, n || 2)), "the wheel", spinner); return ""; }
       case "luxury": {
         const r = rec(t); if (hasRole(t, ROLE.LUXURY)) return null;
-        r.roles.push(ROLE.LUXURY); r.luxuryTemp = true; r.luxuryUntil = Date.now() + Math.max(0.5, Math.min(24, n || 1))*3600000; saveLedger();
+        r.roles.push(ROLE.LUXURY); r.luxuryTemp = true; r.luxuryHours = Math.max(0.5, Math.min(24, n || 1)); r.luxuryUntil = Date.now() + r.luxuryHours*3600000; saveLedger();
         try { syncKeys(t, true); } catch(e){}
         return "";
       }

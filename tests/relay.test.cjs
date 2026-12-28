@@ -78,5 +78,11 @@ const beepsTo=(k,mn)=>sent.slice(k).filter(([e,d])=>e==='AccountBeep'&&d.MemberN
   ok((L().people[500].degraded||0)===deg0, 'the farm\'s own line, posted by Laynie\'s Companion, isn\'t read as Laynie callin\' Moo a cow');
   handlers.ChatRoomMessage({Sender:221397,Type:'Emote',Content:'*[The pump on Laynie tugs and tugs.] Moo watches. Just a set of teats with a cow attached.'}); await drain(600);
   ok((L().people[500].degraded||0)===deg0+1, '...but the same words typed by Laynie herself still count (each relayed line is passed over once)');
+  // (Dec 28, seen live) a trap beat that names nobody can't go through the trapped one's Companion: it came to the people
+  // nearby as a line on its own ("There's a pause, buried to the hilt…"), cut off from the scene. Every beat names them.
+  { const src=fs.readFileSync(path.join(__dirname,'../bot/src/parts/traps/10ud-trap-depth.js'),'utf8');
+    const body=(src.match(/const DEPTH_LINES = \{([\s\S]*?)\n  \};/)||[])[1]||'';
+    const beats=[...body.matchAll(/"((?:[^"\\]|\\.){20,})"/g)].map(m=>m[1]), nameless=beats.filter(l=>!/%n/.test(l));
+    ok(beats.length>=60 && !nameless.length, 'every trap-depth beat names who it\'s about ('+beats.length+' beats'+(nameless.length?', nameless: '+nameless.slice(0,2).join(' / '):'')+')'); }
   out(fails ? fails+' FAILED' : 'ALL PASSED'); process.exit(fails?1:0);
 })();

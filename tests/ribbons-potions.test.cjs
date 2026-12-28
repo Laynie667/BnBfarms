@@ -50,8 +50,11 @@ const say=async(mn,msg,ms)=>{ handlers.ChatRoomMessage({Sender:mn,Type:'Whisper'
   await say(221397,'?ribbon give 500 20 extra');
   await say(500,'?buy luxury');
   ok(P(500).roles.includes('LUXURY') && P(500).luxuryTemp, 'a luxury day adds the role for a while');
-  P(500).luxuryUntil=Date.now()-1; W.__ribbonTick();
-  ok(!P(500).roles.includes('LUXURY'), '...and takes it away after');
+  // (Dec 28, seen live) the wheel's hour of luxury was told its "day" was over: Rex has an hour from the wheel, Moo the store's day
+  P(600).roles.push('LUXURY'); Object.assign(P(600),{luxuryTemp:true,luxuryHours:1,luxuryUntil:Date.now()-1});
+  n=sent.length; P(500).luxuryUntil=Date.now()-1; W.__ribbonTick(); await wait(2500);
+  ok(!P(500).roles.includes('LUXURY') && /luxury day's over/.test(to(500,n)), '...and takes it away after ("your luxury day\'s over")');
+  ok(!P(600).roles.includes('LUXURY') && /luxury hour's over/.test(to(600,n)) && P(600).luxuryHours===undefined, 'an hour of luxury from the wheel ends as an hour');
   // ── gifts ask first ──
   n=sent.length; await say(500,'?buy bell for 600');
   ok(/hasn't said \?potions on/.test(to(500,n)), "no gifts to somebody who hasn't said ?potions on");

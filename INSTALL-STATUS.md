@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.8** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.9** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.143.9: Trap beats always name who they're about (a nameless one came to people nearby on its own); a wheel's hour of luxury ends as an hour, not a day**
 - **Bot 0.143.8 + Dairy 1.2.1: Pump lines end the way they started: no 'Drip, drip, drip' after a steady stream, no 'Look at that yield' on the gentlest pump, no 'a rush' glued onto a gentle pull**
 - **Bot 0.143.7: Let-down and nursing lines vary now (one fixed line repeated); a milk-paid potion no longer shows as a ribbon spend once the ribbon log is full**
 - **Companion 0.131.5 + Barn life 1.4.4: Standin' by the pond drinks for the farm's count too: Barn life's ?drink and ?eat take the room map's own water and food (a pond, a well, the pet bowls, a table, a campfire), not only the farm's water-/trough- spots. A drone line startin' with a creature starts with a capital ("The boar is led up to the jar").**

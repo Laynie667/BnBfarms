@@ -59,7 +59,7 @@
     later(() => {
       if (!charFor(mn) || quietNow(mn) || (r.trapQuiet || 0) > Date.now() || heldByTrap(mn)) return;
       const rr = rec(mn); if (rr.penned && !rr.penned.trap) return;                     // the winch left them in the pen: that's its own ending
-      emote("⛓️ "+rkLine("handOn", mn, { c: TRAP_KINDS[next].what.split(/[,:.]/)[0] }), mn);
+      emote("⛓️ "+rkLine("handOn", mn, { c: theyOf(TRAP_KINDS[next].what.split(/[,:.]/)[0]) }), mn);
       later(() => { const why = springTrap(mn, next, "", true); if (!why){ rec(mn).trapAt = Date.now(); saveLedger(); } }, 3500);
     }, 8000);
   }
@@ -146,6 +146,17 @@
     R(broodBook(t));
   }
 
+  // (Dec 28, seen live: "…they're passed along: cups snap on and you're held till you're drained dry") a trap's blurb
+  // talks to the one readin' the menu; said of somebody else in the room it's they and them
+  const OBJ_BEFORE = /^(in|into|on|onto|under|over|round|around|at|to|from|with|for|by|through|behind|inside|of|against|off|up|down|about|after|near|beside|past|upon)$/i;
+  function theyOf(t){
+    return String(t || "").replace(/\byou're\b/gi, "they're").replace(/\byou've\b/gi, "they've").replace(/\byou'll\b/gi, "they'll").replace(/\byou'd\b/gi, "they'd")
+      .replace(/\byourself\b/gi, "themself").replace(/\byours\b/gi, "theirs").replace(/\byour\b/gi, "their")
+      .replace(/(\S*)(\s+)you\b(?=(\s*)([^\s]*))/gi, (m, prev, sp, _s, next) => {
+        const p = prev.replace(/[^a-z']/gi, ""), obj = OBJ_BEFORE.test(p) || (/[a-z]s$/i.test(p) && !/^(is|was|has|as|this|does|its|yes|unless|less)$/i.test(p)) || !next || /^([,.;:!)]|\?($|[^a-z]))/i.test(next) || OBJ_BEFORE.test(next.replace(/[^a-z]/gi, ""));
+        return prev + sp + (obj ? "them" : "they");
+      }).replace(/^you\b/i, "they");
+  }
   const RANK_LINES = {
     rank1: ["%n has sprung enough of the farm's traps to earn a name for it: TRAP FODDER. The farm girl chalks it by their stall.", "Ten traps. %n isn't bait any more. They're TRAP FODDER, and the traps seem to know it."],
     rank2: ["Twenty-five traps, and most of them left somethin' behind. %n is a BROOD SOW now, and the water's started to take an interest.", "%n has been caught, filled and laid in often enough to be wrote down as a BROOD SOW. Everything on this farm that breeds can smell it on them."],

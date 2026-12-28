@@ -1056,7 +1056,7 @@
       breed: ["%n squeaks with every stroke, quick and breathless, long tail wound tight round whoever's holdin' them.",
               "%n's bred and their little clawed hands scrabble at the boards, and they chitter and squeak and push back for more."],
       held: ["Held in %w, %n gnaws at it on pure instinct, teeth grindin' at the wood. It doesn't give.",
-             "%n squeezes into the tightest corner %w allows them, whiskers quiverin', like a rat in a wall."],
+             "%n squeezes into the tightest corner of %w, whiskers quiverin', like a rat in a wall."],
       milk: ["{t}%n gets milked and squeaks with every pull, tail curlin' and uncurlin' round their ankle."],
       mess: ["%n's fur is sticky and slick and they start cleanin' it with their hands and tongue, quick and fussy, and get nowhere."],
       tease: ["Somebody strokes along %n's long tail from root to tip and they shiver and squeak and their ears go hot."],

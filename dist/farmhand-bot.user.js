@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.10
+// @version      0.143.11
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,8 +9042,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.10";
-  var COMPANION_VERSION = "0.132.0";
+  var VERSION = "0.143.11";
+  var COMPANION_VERSION = "0.132.1";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -11400,7 +11400,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     };
     W.FarmhandExport = exportLedger;
     W.FarmhandLedger = () => L2;
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __st: () => state, __cfg: CFG, __heartbeat: () => heartbeat(), __pt: prodTick, __qt: quotaTick, __lt: leashTick, __ms: milkingStallTick, __vt: voiceTick, __sync: syncCompanions, __gt: gearTick, __ht: homeTick, __addons: (h, ...a) => addonsEmit(h, ...a), __addonLine: (k, i) => addonLine(k, i), __stateFor: (mn) => stateFor(mn), __leadTick: () => leadTick(), __ambient: () => ambientTick(), __about: (t) => aboutWhom(t), __announce: (t) => announce(t), __emote: (t, who) => emote(t, who), __wl: () => whitelistSync(true), __mutualEvery: () => roamWatching() ? 6e4 : 12e4, __reply: (mn, t, ch) => reply(mn, t, ch), __office: () => officeCheck(), __namesHere: (t) => namesHere(t), __speciesCheck: (t) => QUESTIONS.find((q) => q.key === "species").check(t), __genderCheck: (t) => QUESTIONS.find((q) => q.key === "gender").check(t), __attach: () => attachListeners(), __tryLogin: () => tryLogin(), __beepText: (m) => beepText(m), __nameOnce: (t, mn) => nameOnce(t, mn), __buildContract: (n, mn, d) => buildContract(contractTemplate(n), mn, d), __potionTick: () => potionTick(), __penTick: () => penTick(), __trapTick: () => trapTick(), __rateLetsBy: (m, k) => rateLetsBy(m, k), __corrupt: (m, n) => corrupt(m, n), __under: (m) => underOf(m), __goUnder: (m, n) => goUnder(m, n), __lend: () => state.lend, __keepTick: () => keepersTick(), __body: (m) => bodyOf(m), __drainMilk: (m, n) => drainMilk(m, n), __farmLookTick: () => farmLookTick(), __givePotion: (m, id, by) => givePotion(m, id, by), __commands: COMMANDS, __commandClash: COMMAND_CLASH, __lines: () => ({ SEASON_LINES, TRAP_LINES, TOY_LINES, ANTHRO_LINES, MORE_LINES, EXTRA_LINES, VARIANT_LINES, BENCH_LINES, BROOD_LINES, CURSE_LINES, KEEP_LINES, UDDER_LINES, CORR_LINES, RANK_LINES, PARASITE_LINES, PARASITE_MORE, GEAR_LINES, FX_LINES, SHOT_LINES, INTENSITY_BY_TRAP, STALL_TRAITS, STALL_PEAK, FX_MORE, FX_OFF, FX_BITS, MORE_KEEP, MORE_UDDER, STALL_STORY, STALL_MORE, STALL_MORE_TRAITS, SCENES, TAIL_BITS }), __prodOf: (m) => prodOf(m), __shape: (m) => shapeFor(m), __pickFor: (m, k, l) => pickFor(m, k, l), __bodyWords: (m, t) => bodyWords(m, t), __strainGear: (m) => strainGear(m), __strainSerums: (m) => strainSerums(m), __strainParts: (s, n) => strainParts(s, n), __tFill: (t, m, v) => tFill(t, m, v), __conceive: (m, s, a, b, h) => rollConception(m, s, a, b, h), __birth: (m) => giveBirth(m), __milkCapOf: (m) => milkCap(m), __udderTick: () => {
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __st: () => state, __cfg: CFG, __heartbeat: () => heartbeat(), __pt: prodTick, __qt: quotaTick, __lt: leashTick, __ms: milkingStallTick, __vt: voiceTick, __sync: syncCompanions, __gt: gearTick, __ht: homeTick, __addons: (h, ...a) => addonsEmit(h, ...a), __addonLine: (k, i) => addonLine(k, i), __theyOf: (t) => theyOf(t), __stateFor: (mn) => stateFor(mn), __leadTick: () => leadTick(), __ambient: () => ambientTick(), __about: (t) => aboutWhom(t), __announce: (t) => announce(t), __emote: (t, who) => emote(t, who), __wl: () => whitelistSync(true), __mutualEvery: () => roamWatching() ? 6e4 : 12e4, __reply: (mn, t, ch) => reply(mn, t, ch), __office: () => officeCheck(), __namesHere: (t) => namesHere(t), __speciesCheck: (t) => QUESTIONS.find((q) => q.key === "species").check(t), __genderCheck: (t) => QUESTIONS.find((q) => q.key === "gender").check(t), __attach: () => attachListeners(), __tryLogin: () => tryLogin(), __beepText: (m) => beepText(m), __nameOnce: (t, mn) => nameOnce(t, mn), __buildContract: (n, mn, d) => buildContract(contractTemplate(n), mn, d), __potionTick: () => potionTick(), __penTick: () => penTick(), __trapTick: () => trapTick(), __rateLetsBy: (m, k) => rateLetsBy(m, k), __corrupt: (m, n) => corrupt(m, n), __under: (m) => underOf(m), __goUnder: (m, n) => goUnder(m, n), __lend: () => state.lend, __keepTick: () => keepersTick(), __body: (m) => bodyOf(m), __drainMilk: (m, n) => drainMilk(m, n), __farmLookTick: () => farmLookTick(), __givePotion: (m, id, by) => givePotion(m, id, by), __commands: COMMANDS, __commandClash: COMMAND_CLASH, __lines: () => ({ SEASON_LINES, TRAP_LINES, TOY_LINES, ANTHRO_LINES, MORE_LINES, EXTRA_LINES, VARIANT_LINES, BENCH_LINES, BROOD_LINES, CURSE_LINES, KEEP_LINES, UDDER_LINES, CORR_LINES, RANK_LINES, PARASITE_LINES, PARASITE_MORE, GEAR_LINES, FX_LINES, SHOT_LINES, INTENSITY_BY_TRAP, STALL_TRAITS, STALL_PEAK, FX_MORE, FX_OFF, FX_BITS, MORE_KEEP, MORE_UDDER, STALL_STORY, STALL_MORE, STALL_MORE_TRAITS, SCENES, TAIL_BITS }), __prodOf: (m) => prodOf(m), __shape: (m) => shapeFor(m), __pickFor: (m, k, l) => pickFor(m, k, l), __bodyWords: (m, t) => bodyWords(m, t), __strainGear: (m) => strainGear(m), __strainSerums: (m) => strainSerums(m), __strainParts: (s, n) => strainParts(s, n), __tFill: (t, m, v) => tFill(t, m, v), __conceive: (m, s, a, b, h) => rollConception(m, s, a, b, h), __birth: (m) => giveBirth(m), __milkCapOf: (m) => milkCap(m), __udderTick: () => {
       state.udderAt = 0;
       uddersTick();
     }, __wordsFor: (m, t) => wordsFor(m, t), __overdue: (m) => overdueStage(m), __milkCum: (m) => stallClimax(m), __intSev: (m, s) => intensitySev(m, s), __intTail: (m, k) => intensityTail(m, 5, 6, k), __holes: (m) => holesFor(m), __album: (m) => albumFor(m, 60), __holeTook: (m, h, a) => holeTook(m, h, a), __dreamTheme: (m) => dreamTheme(m), __eggsWorth: (t, n) => eggsWorth(t, n), __rank: (m) => rankX(m), __broodBook: (m) => broodBook(m), __belly: (m) => bellyStage(m), __happening: (m) => happeningFor(m), __gearOn: (m, s, l, d, x) => gearOn(m, s, l, d, x), __heard: (mn, t) => trapHeard(mn, t), __parasiteTick: () => parasiteTick(), __parts: (m) => parasiteParts(rec(m).parasite), __climax: (m) => parasiteClimax(m), __nurse: (a, b) => parasiteNurse(a, b), __parasiteChance: (m) => parasiteChance(m), __kiss: (a, f, s, t) => parasiteKiss(a, f, s, t), __load: (s, m, h, x) => parasiteLoad(s, m, h, x), __shot: (t, by, text, how) => applyShot(t, by, text, how), __slow: (mn) => slowOf(mn), __milkRate: (mn) => milkRate(mn), __benchTick: () => benchTick(), __roll: (m, s, a, b) => rollConception(m, s, a, b), __contractTick: () => {
@@ -31721,10 +31721,26 @@ The drones never all make it to the case. %u stays as it is, achin'.
       syncCompanions(true);
       return marks;
     }
+    const WASH_AGAIN = [
+      "A farmhand gives %n a quick second rinse with the hose, just to be sure, and a pat to send them off squeaky clean.",
+      '%n gets one more bucket over the head for good measure. "Still clean, sugar. You only just came out."',
+      "The wash-down hose comes back on for a moment, a quick once-over of %n, and they're back out the gate drippin' and spotless.",
+      `A farmhand chuckles and wipes %n down again with the warm cloth. "Missed a bit, did we?" They hadn't.`
+    ];
     function washScene(t, by) {
       state.washing = state.washing || /* @__PURE__ */ new Map();
       if (state.washing.get(t) > Date.now()) {
         tell(by, "\u{1F6BF} " + (t === by ? "You're" : plainName(t) + " is") + " already at the wash trough, sugar.");
+        return;
+      }
+      state.washedAt = state.washedAt || /* @__PURE__ */ new Map();
+      if (Date.now() - (state.washedAt.get(t) || 0) < 12e4) {
+        const w = washNow(t);
+        state.washedAt.set(t, Date.now());
+        emote("\u{1F6BF} " + pickFresh("wash:again", WASH_AGAIN).replace(/%n/g, plainName(t)), t);
+        marksWashLines(t, w).forEach((l, j) => later(() => {
+          if (charFor(t)) emote(l, t);
+        }, 2500 + j * 2500));
         return;
       }
       if (!onMap(t)) {
@@ -31740,6 +31756,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           if (i === beats.length - 1) {
             const w = washNow(t);
             state.washing.delete(t);
+            state.washedAt.set(t, Date.now());
             marksWashLines(t, w).forEach((l, j) => later(() => {
               if (charFor(t)) emote(l, t);
             }, 2500 + j * 2500));
@@ -43581,7 +43598,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (!charFor(mn) || quietNow(mn) || (r.trapQuiet || 0) > Date.now() || heldByTrap(mn)) return;
         const rr = rec(mn);
         if (rr.penned && !rr.penned.trap) return;
-        emote("\u26D3\uFE0F " + rkLine("handOn", mn, { c: TRAP_KINDS[next].what.split(/[,:.]/)[0] }), mn);
+        emote("\u26D3\uFE0F " + rkLine("handOn", mn, { c: theyOf(TRAP_KINDS[next].what.split(/[,:.]/)[0]) }), mn);
         later(() => {
           const why = springTrap(mn, next, "", true);
           if (!why) {
@@ -43704,6 +43721,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return;
       }
       R(broodBook(t));
+    }
+    const OBJ_BEFORE = /^(in|into|on|onto|under|over|round|around|at|to|from|with|for|by|through|behind|inside|of|against|off|up|down|about|after|near|beside|past|upon)$/i;
+    function theyOf(t) {
+      return String(t || "").replace(/\byou're\b/gi, "they're").replace(/\byou've\b/gi, "they've").replace(/\byou'll\b/gi, "they'll").replace(/\byou'd\b/gi, "they'd").replace(/\byourself\b/gi, "themself").replace(/\byours\b/gi, "theirs").replace(/\byour\b/gi, "their").replace(/(\S*)(\s+)you\b(?=(\s*)([^\s]*))/gi, (m, prev, sp, _s, next) => {
+        const p = prev.replace(/[^a-z']/gi, ""), obj = OBJ_BEFORE.test(p) || /[a-z]s$/i.test(p) && !/^(is|was|has|as|this|does|its|yes|unless|less)$/i.test(p) || !next || /^([,.;:!)]|\?($|[^a-z]))/i.test(next) || OBJ_BEFORE.test(next.replace(/[^a-z]/gi, ""));
+        return prev + sp + (obj ? "them" : "they");
+      }).replace(/^you\b/i, "they");
     }
     const RANK_LINES = {
       rank1: ["%n has sprung enough of the farm's traps to earn a name for it: TRAP FODDER. The farm girl chalks it by their stall.", "Ten traps. %n isn't bait any more. They're TRAP FODDER, and the traps seem to know it."],
@@ -63134,7 +63158,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         held: [
           "Held in %w, %n gnaws at it on pure instinct, teeth grindin' at the wood. It doesn't give.",
-          "%n squeezes into the tightest corner %w allows them, whiskers quiverin', like a rat in a wall."
+          "%n squeezes into the tightest corner of %w, whiskers quiverin', like a rat in a wall."
         ],
         milk: ["{t}%n gets milked and squeaks with every pull, tail curlin' and uncurlin' round their ankle."],
         mess: ["%n's fur is sticky and slick and they start cleanin' it with their hands and tongue, quick and fussy, and get nowhere."],
@@ -76295,10 +76319,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     Object.assign(STATE_BEAT, {
       nipsOpen: {
         any: [
-          "%n's nipples are standin' open, puffy and wet, and every time %w jolts them they twitch like they're askin' for somethin'.",
+          "%n's nipples are standin' open, puffy and wet, and with every jolt from %w they twitch like they're askin' for somethin'.",
           "Cool air on %n's open nipples has them achin'. Nothin's in them yet. Everythin' here can see that they could be.",
           "{t}%n's tits sway with every shove, nipples gapin', little dark holes that won't close, and everyone watchin' knows what they're for.",
-          "%n's open nipples flutter every time %w shifts them, two wet little mouths that won't shut.",
+          "%n's open nipples flutter with every shift of %w, two wet little mouths that won't shut.",
           "Somethin' drips from %n's open nipples onto the straw, slow and steady, and nobody watchin' misses it.",
           "Every breath of air across %n's open nipples makes them clench and twitch, achin' for somethin' to fill them."
         ],
@@ -76322,7 +76346,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "Held like this, chest out, %n's open nipples are right there for anybody, and anybody could.",
           "{t}%n can't cover their tits, can't close their nipples, can't do a thing about the folks stoppin' to look.",
           "Stuck in %w, %n can't do a thing about it when a hand reaches up to see how wide their open nipples go.",
-          "%w holds %n chest-out, and the open nipples on show draw every eye in the barn.",
+          "Held chest-out in %w, %n has their open nipples on show to every eye in the barn.",
           "Somebody passin' %w runs a thumb round the rim of %n's open nipple, slow, just to watch it clench.",
           "Held in %w, %n can't hide their chest, and every gapin' nipple on it is right at hand height."
         ],

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.132.0
+// @version      0.132.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.132.0";
+  var VERSION = "0.132.1";
 
   // shared/species.js
   var WORDS = {
@@ -44712,7 +44712,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (depth >= 3) out = out.toLowerCase();
     return out;
   }
-  var botHere2 = () => window.CurrentScreen === "ChatRoom" && Array.isArray(window.ChatRoomCharacter) && window.ChatRoomCharacter.some((c) => c.MemberNumber === BOT_MEMBER);
+  var inRoomNow = () => {
+    try {
+      if (typeof window.ServerPlayerIsInChatRoom === "function") return !!window.ServerPlayerIsInChatRoom();
+    } catch (e) {
+    }
+    return window.CurrentScreen === "ChatRoom";
+  };
+  var botHere2 = () => inRoomNow() && Array.isArray(window.ChatRoomCharacter) && window.ChatRoomCharacter.some((c) => c.MemberNumber === BOT_MEMBER);
   var onBotAccount = () => !!(window.Player && window.Player.MemberNumber === BOT_MEMBER);
   var direct = () => onBotAccount() && window.Farmhand && typeof window.Farmhand.own === "function";
   function inkSync() {

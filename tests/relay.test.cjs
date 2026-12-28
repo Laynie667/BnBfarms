@@ -84,5 +84,15 @@ const beepsTo=(k,mn)=>sent.slice(k).filter(([e,d])=>e==='AccountBeep'&&d.MemberN
     const body=(src.match(/const DEPTH_LINES = \{([\s\S]*?)\n  \};/)||[])[1]||'';
     const beats=[...body.matchAll(/"((?:[^"\\]|\\.){20,})"/g)].map(m=>m[1]), nameless=beats.filter(l=>!/%n/.test(l));
     ok(beats.length>=60 && !nameless.length, 'every trap-depth beat names who it\'s about ('+beats.length+' beats'+(nameless.length?', nameless: '+nameless.slice(0,2).join(' / '):'')+')'); }
+  // (Dec 28, seen live: "…they're passed along: cups snap on and you're held till you're drained dry") one trap handin'
+  // somebody to the next tells the room of them, never "you"
+  { const K=W.__farmSets().TRAP_KINDS; if (process.env.THEY_DUMP) for (const k of Object.keys(K)) { const a0=String(K[k].what).split(/[,:.]/)[0]; if (/\byou/i.test(a0)) require('fs').appendFileSync(process.env.THEY_DUMP, W.__theyOf(a0)+'\n'); } const said=Object.keys(K).map(k=>W.__theyOf(String(K[k].what).split(/[,:.]/)[0])); const you=said.filter(t=>/\byou(r|rs|rself)?\b/i.test(t));
+    ok(said.length>=30 && !you.length && W.__theyOf("cups snap on and you're held till you're drained dry")==="cups snap on and they're held till they're drained dry" && W.__theyOf('a frame folds you over and a machine cock breeds you')==='a frame folds them over and a machine cock breeds them' && W.__theyOf("a swingin' light you can't look away from")==="a swingin' light they can't look away from" && W.__theyOf('a tickle rack that only lets go when you ?beg')==='a tickle rack that only lets go when they ?beg' && W.__theyOf('it got you?')==='it got them?',
+      'a trap handin\' them on says they and them, every kind ('+said.length+(you.length?', still you: '+you.slice(0,2).join(' / '):'')+')'); }
+  // (Dec 28, seen live: "every time the growth cups jolts them") %w is the trap or gear's own name, one or many: no line
+  // in the trap files puts a he-she-it verb right after it
+  { const dir=path.join(__dirname,'../bot/src/parts/traps'), bad=[];
+    for (const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))) for (const m of fs.readFileSync(path.join(dir,f),'utf8').matchAll(/%w (is|has|was|does|[a-z']+(es|ts|ds|ks|ps|ls|ns|ms|gs|rs|ws|vs|zs|ys|hs))\b/g)) if (!/passin' $/.test(m.input.slice(Math.max(0,m.index-9),m.index))) bad.push(f+': '+m[0]);
+    ok(!bad.length, 'trap lines fit a gear name, one or many'+(bad.length?': '+bad.slice(0,3).join(' / '):'')); }
   out(fails ? fails+' FAILED' : 'ALL PASSED'); process.exit(fails?1:0);
 })();

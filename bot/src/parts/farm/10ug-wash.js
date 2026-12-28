@@ -188,16 +188,29 @@
     saveLedger(); syncCompanions(true);
     return marks;
   }
+  // a second ?wash hard on the heels of the first: a quick rinse, not the whole scrub again
+  const WASH_AGAIN = ["A farmhand gives %n a quick second rinse with the hose, just to be sure, and a pat to send them off squeaky clean.",
+    "%n gets one more bucket over the head for good measure. \"Still clean, sugar. You only just came out.\"",
+    "The wash-down hose comes back on for a moment, a quick once-over of %n, and they're back out the gate drippin' and spotless.",
+    "A farmhand chuckles and wipes %n down again with the warm cloth. \"Missed a bit, did we?\" They hadn't."];
   function washScene(t, by){
     state.washing = state.washing || new Map();
     if (state.washing.get(t) > Date.now()){ tell(by, "🚿 "+(t === by ? "You're" : plainName(t)+" is")+" already at the wash trough, sugar."); return; }
+    // (Dec 28, seen live: a second whole scrub, start to finish, right after the first) just washed: nothin's had time to get on them
+    state.washedAt = state.washedAt || new Map();
+    if (Date.now() - (state.washedAt.get(t) || 0) < 120000){
+      const w = washNow(t); state.washedAt.set(t, Date.now());
+      emote("🚿 "+pickFresh("wash:again", WASH_AGAIN).replace(/%n/g, plainName(t)), t);
+      marksWashLines(t, w).forEach((l, j) => later(() => { if (charFor(t)) emote(l, t); }, 2500 + j*2500));
+      return;
+    }
     if (!onMap(t)){ const w = washNow(t); tell(by, "🚿 All washed up, sugar: everything the farm put on "+(t === by ? "you" : plainName(t))+" is off"+(w.kept.length ? ", except what's seared on for good" : "")+"."); return; }
     const beats = ["start", "scrub", "scrub", "rinse", "dry"], gap = CFG.WASH_BEAT_S*1000, facts = washFacts(t);
     state.washing.set(t, Date.now() + beats.length*gap + 5000);
     const beat = (k, i) => {
       try {
         emote("🚿 "+tFill(washPick(t, "wash:"+k+":"+i, WASH_LINES[k], facts), t), t);
-        if (i === beats.length - 1){ const w = washNow(t); state.washing.delete(t); marksWashLines(t, w).forEach((l, j) => later(() => { if (charFor(t)) emote(l, t); }, 2500 + j*2500)); }
+        if (i === beats.length - 1){ const w = washNow(t); state.washing.delete(t); state.washedAt.set(t, Date.now()); marksWashLines(t, w).forEach((l, j) => later(() => { if (charFor(t)) emote(l, t); }, 2500 + j*2500)); }
       } catch(e){ warn("wash:", e); washNow(t); state.washing.delete(t); }
     };
     beats.forEach((k, i) => i === 0 ? beat(k, i) : later(() => beat(k, i), i*gap));   // (the first one at once, so they know it's started)

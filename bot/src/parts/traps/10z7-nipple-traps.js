@@ -322,10 +322,10 @@
   Object.assign(STATE_BEAT, {
     nipsOpen: {
       any: [
-        "%n's nipples are standin' open, puffy and wet, and every time %w jolts them they twitch like they're askin' for somethin'.",
+        "%n's nipples are standin' open, puffy and wet, and with every jolt from %w they twitch like they're askin' for somethin'.",
         "Cool air on %n's open nipples has them achin'. Nothin's in them yet. Everythin' here can see that they could be.",
         "{t}%n's tits sway with every shove, nipples gapin', little dark holes that won't close, and everyone watchin' knows what they're for.",
-        "%n's open nipples flutter every time %w shifts them, two wet little mouths that won't shut.",
+        "%n's open nipples flutter with every shift of %w, two wet little mouths that won't shut.",
         "Somethin' drips from %n's open nipples onto the straw, slow and steady, and nobody watchin' misses it.",
         "Every breath of air across %n's open nipples makes them clench and twitch, achin' for somethin' to fill them.",
       ],
@@ -349,7 +349,7 @@
         "Held like this, chest out, %n's open nipples are right there for anybody, and anybody could.",
         "{t}%n can't cover their tits, can't close their nipples, can't do a thing about the folks stoppin' to look.",
         "Stuck in %w, %n can't do a thing about it when a hand reaches up to see how wide their open nipples go.",
-        "%w holds %n chest-out, and the open nipples on show draw every eye in the barn.",
+        "Held chest-out in %w, %n has their open nipples on show to every eye in the barn.",
         "Somebody passin' %w runs a thumb round the rim of %n's open nipple, slow, just to watch it clench.",
         "Held in %w, %n can't hide their chest, and every gapin' nipple on it is right at hand height.",
       ],

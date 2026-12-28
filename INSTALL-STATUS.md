@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.10** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.11** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.3.1** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.132.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.132.1** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.4** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.32.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.143.11 + Companion 0.132.1: A trap handing someone on to the next says they and them, not you (all 184 kinds); trap lines fit a gear name that's plural; a second wash straight after the first is one quick rinse; the panel still talks to the farm girl directly with the wardrobe or settings open**
 - **Bot 0.143.10 + Dispensary 0.40.4 + Dairy 1.3.1: Stall dials end in their own words (gentle leaves a third, hard nearly nothing, punishing wrung dry, never 'down to a quarter'); the Dispensary skips a line someone just had in the room, with 8 more Let-Down lines; dairy says udder once**
 - **Companion 0.132.0 + Dairy 1.3.0: Wake me: a button while you're under (hardcore visors hold you till their sessions are done; the safeword ends everything), and a Hypno row on your Me tab (switch on, take me under now, how deep); the dairy's yield brag only on a full udder**
 - **Bot 0.143.9: Trap beats always name who they're about (a nameless one came to people nearby on its own); a wheel's hour of luxury ends as an hour, not a day**

@@ -67,6 +67,11 @@ const STATE = { name: "Moo", onBooks: true, roles: ["LIVESTOCK"], tier: "Trained
   if (!/Take me under now/.test(text())) { click("🌀 Hypno"); await wait(50); }
   hn = cmds().length; click("🌀 Take me under now"); click("Deep"); click("My trance");
   ok(cmds().slice(hn).join("|") === "hyp me|depth deep|trance", "Hypno on: Take me under now, how deep, and My trance send " + cmds().slice(hn).join(", "));
+  // (Dec 28, seen live) the wardrobe or settings open from the room is still the room: no beep, no "she isn't in your room"
+  w.CurrentScreen = "Appearance"; w.ServerPlayerIsInChatRoom = () => true;
+  hn = cmds().length; const beeps0 = sent.filter((x) => x[0] === "AccountBeep").length; click("My trance");
+  ok(cmds().slice(hn).join("|") === "trance" && sent.filter((x) => x[0] === "AccountBeep").length === beeps0 && !/isn't in your room/.test(text()), "the wardrobe open from the room: the panel still talks to the farm girl straight, no beep");
+  w.CurrentScreen = "ChatRoom"; delete w.ServerPlayerIsInChatRoom;
   click("🌀 Hypno"); await wait(50);
   click("Next feat"); await wait(50);
   ok(/612 of 1000 L milked/.test(text()), "the next feat row shows how close it is");

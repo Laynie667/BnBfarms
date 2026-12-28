@@ -64,6 +64,9 @@ const done=async(mn,ms)=>{ for(let i=0;i<60;i++){ await wait(250); if(!(W.__st()
   ok(/🚿/.test(all(n)) && !/clean as a whistle/.test(all(n)) && (all(n).match(/🚿/g)||[]).length>=4, '?wash scrubs them down in beats ('+(all(n).match(/🚿/g)||[]).length+')');
   const marks=(k,mn)=>sent.slice(k).filter(([e,d])=>d&&d.Content==='FarmhandMsg'&&d.Dictionary&&d.Dictionary.type==='mark'&&d.Target===mn).map(([e,d])=>d.Dictionary);
   ok(marks(n,500).some(m=>m.wash), '...and their Companion is told to wash everything off');
+  // (Dec 28, seen live: a second whole scrub right after the first) washed again straight off: a quick rinse, and it still washes
+  n=sent.length; await say(500,'?wash',1500);
+  ok((all(n).match(/🚿/g)||[]).length===1 && /rinse|bucket|once-over|cloth/.test(all(n)) && marks(n,500).some(m=>m.wash), 'a second ?wash straight after: one quick rinse line, everything still washed off');
   n=sent.length; await say(221397,'?contract offer fun Moo 1h',1200); ok(/4h, 12h, 1d/.test(all(n)), 'contracts: an hour is too short (four hours is the shortest now)');
   const errs=warns.filter(w=>!/Worker/.test(w)&&/command failed|TypeError|ReferenceError|brood tick/i.test(w)); ok(!errs.length, 'no errors '+errs.join(' | ').slice(0,300));
   out(fails ? '\n❌ '+fails+' failed' : '\n✅ all passed'); process.exit(fails?1:0);

@@ -100,8 +100,12 @@ function dumbDown(text, depth) {
   if (depth >= 3) out = out.toLowerCase();
   return out;
 }
+// (Dec 28, seen live: a new cow flipped her switches from the panel with her wardrobe or settings open, and every one went
+// by beep with "the farm girl isn't in your room") still in the room on the game's own screens opened from it: the
+// game's own check, which the wardrobe, profile, settings and craftin' count for
+const inRoomNow = () => { try { if (typeof window.ServerPlayerIsInChatRoom === "function") return !!window.ServerPlayerIsInChatRoom(); } catch (e) { /* the old way */ } return window.CurrentScreen === "ChatRoom"; };
 const botHere = () =>
-  window.CurrentScreen === "ChatRoom" &&
+  inRoomNow() &&
   Array.isArray(window.ChatRoomCharacter) &&
   window.ChatRoomCharacter.some((c) => c.MemberNumber === BOT_MEMBER);
 

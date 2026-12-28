@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.0
+// @version      0.143.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,8 +9042,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.0";
-  var COMPANION_VERSION = "0.131.0";
+  var VERSION = "0.143.1";
+  var COMPANION_VERSION = "0.131.1";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -78457,10 +78457,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (/^(release|free|off|end|stop)$/i.test(a[0] || "")) {
         const t = resolveTarget(a.slice(1).join(" "));
         if (!t) return R("?drone release <who>: lets a drone off its shift, uniform and all. For proprietors, and the drone's own owner and lovers.");
-        if (!onShiftDrone(t)) return R(plainName(t) + " isn't on shift as a drone, sugar.");
         if (t === sender) return R("Not your own shift, sugar: the Clock out button does that, and in hardcore a keyholder or your safeword does.");
         if (!canReleaseDrone(sender, t)) return R("Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can let that drone go.");
         if (!hasCompanion(t)) return R(plainName(t) + "'s Companion isn't talkin' to me just now, so I can't reach the program.");
+        if (!onShiftDrone(t)) {
+          enqueue(makeMsg("drone", { do: "end", by: plainName(sender) }, t), true);
+          audit(sender, "DRONE_UNIFORM_OFF", String(t));
+          return R("\u{1F916} " + plainName(t) + " isn't on shift, so I've told their Companion to take off any drone uniform still on 'em and put their own clothes back.");
+        }
         enqueue(makeMsg("drone", { do: "end", by: plainName(sender) }, t), true);
         audit(sender, "DRONE_RELEASE", String(t));
         return R("\u{1F916} Lettin' " + plainName(t) + " off their shift. Their uniform comes off and their own clothes go back on.");

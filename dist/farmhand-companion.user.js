@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.131.0
+// @version      0.131.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.131.0";
+  var VERSION = "0.131.1";
 
   // shared/species.js
   var WORDS = {
@@ -32407,10 +32407,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function visorPetName() {
     return V.name && V.name.pet && !V.name.failed ? String(V.name.pet) : "";
   }
-  function nameRule() {
+  function nameRule(drone2) {
     try {
       const api5 = W20.bcx && W20.bcx.getModApi && W20.bcx.getModApi("FarmhandCompanion"), r = api5 && api5.getRuleState("alt_set_nickname");
       if (r && r.isEnforced) return "a BCX rule keeps your name";
+    } catch (e) {
+    }
+    try {
+      const X = W20.FarmhandDeed, why = X && typeof X.nameHeld === "function" ? String(X.nameHeld(!!drone2) || "") : "";
+      if (why) return why;
     } catch (e) {
     }
     return "";
@@ -37147,10 +37152,34 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     return W28.LZString ? W28.LZString.compressToBase64(JSON.stringify({ v: 1, items })) : "";
   }
-  var sigOf = (b) => b.Group + "|" + b.Name + "|" + JSON.stringify(b.Color == null ? "Default" : b.Color);
+  var sameColour = (c) => {
+    if (c == null || c === "Default") return ["Default"];
+    const a = (Array.isArray(c) ? c : [c]).map((x) => !x || x === "Default" ? "Default" : String(x).toLowerCase());
+    while (a.length > 1 && a[a.length - 1] === "Default") a.pop();
+    return a;
+  };
+  var sigOf = (b) => b.Group + "|" + b.Name + "|" + JSON.stringify(sameColour(b.Color));
   var plainColour = (c) => c == null || c === "Default" || Array.isArray(c) && c.every((x) => !x || x === "Default");
   var sigs = null;
   var sigsAt = 0;
+  var WORN_KEY = "fhc-drone-worn";
+  function wornSigs() {
+    try {
+      const a = JSON.parse(LS.getItem(WORN_KEY));
+      return Array.isArray(a) ? a.filter((x) => typeof x === "string") : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function rememberWorn(items) {
+    const have = new Set(wornSigs());
+    for (const it of items || []) if (it && it.Group && it.Name && !/^Item(Head|Hood)$/.test(it.Group) && !plainColour(it.Color)) have.add(sigOf(it));
+    try {
+      LS.setItem(WORN_KEY, JSON.stringify([...have].slice(-300)));
+    } catch (e) {
+    }
+    sigs = null;
+  }
   function uniformSigs() {
     const now2 = Date.now();
     if (sigs && now2 - sigsAt < 6e4) return sigs;
@@ -37162,6 +37191,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
       }
     }
+    for (const x of wornSigs()) out.add(x);
     sigs = out;
     sigsAt = now2;
     return out;
@@ -37195,6 +37225,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return 0;
     }
   }
+  function leftoversOff(locks) {
+    let back = false;
+    if (!D && uniformLeft()) {
+      try {
+        if (LS.getItem(BACKUP)) {
+          const r2 = changeBack({ backupKey: BACKUP, farmLocks: !!locks });
+          back = !!(r2 && r2.ok);
+        }
+      } catch (e) {
+        back = false;
+      }
+    }
+    const r = uniformOff({ locks: !!locks });
+    return { off: r.off, locked: r.locked, back };
+  }
   function dress(w, again) {
     const data = uniformData(D.type, D.unit, w ? w.group : "");
     if (!data) return;
@@ -37210,6 +37255,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const o = JSON.parse(W28.LZString.decompressFromBase64(data) || "null");
         const ws = (D.wore || []).concat((o && o.items || []).filter((it) => it && it.Group && it.Name).map((it) => ({ Group: it.Group, Name: it.Name, Color: it.Color == null ? "Default" : it.Color })));
         D.wore = ws.slice(-40);
+        rememberWorn(o && o.items || []);
       } catch (e) {
       }
       D.dressed = true;
@@ -37692,9 +37738,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function droneOff() {
     if (!D) {
-      const r = uniformOff({});
-      if (r.off) {
-        tell3("\u{1F916} You weren't on shift here, but you still had " + r.off + " piece" + (r.off === 1 ? "" : "s") + " of the drone uniform on. " + (r.off === 1 ? "It's" : "They're") + " off now." + (r.locked ? " " + r.locked + " more " + (r.locked === 1 ? "is" : "are") + " locked on: a keyholder can open " + (r.locked === 1 ? "it" : "them") + "." : ""));
+      const r = leftoversOff(false);
+      if (r.off || r.back) {
+        tell3("\u{1F916} You weren't on shift here, but you still had " + (r.off ? r.off + " piece" + (r.off === 1 ? "" : "s") + " of " : "") + "the drone uniform on. " + (r.off > 1 ? "They're" : "It's") + " off now" + (r.back ? ", and your own clothes are back on." : ".") + (r.locked ? " " + r.locked + " more " + (r.locked === 1 ? "is" : "are") + " locked on: a keyholder can open " + (r.locked === 1 ? "it" : "them") + "." : ""));
         return { ok: true };
       }
       return { ok: false, why: r.locked ? "you're not on shift, and the drone uniform left on you is locked: a keyholder can open it" : "you're not on shift" };
@@ -37706,6 +37752,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function droneSafe() {
     if (D) end("safeword");
   }
+  function takeOffBtn(pc, set2) {
+    return uniformLeft() ? h(
+      "div",
+      { style: { marginTop: "6px" } },
+      btn("Take the drone uniform off", () => {
+        const r = droneOff();
+        if (!r.ok && pc.hint) pc.hint(r.why);
+        set2({});
+      }),
+      muted("Some of the drone uniform's still on you from a shift that's over. This takes it off, and puts your own clothes back if this computer kept them.")
+    ) : null;
+  }
+  var droneNick = () => D && D.nick && D.nick.want ? String(D.nick.want) : "";
   var droneNow2 = () => D ? { type: D.type, unit: D.unit, since: D.since, hard: D.hard, left: D.left, how: D.how, recap: D.recap.length, x: Object.assign({}, D.x), display: D.display } : null;
   var findKind = (w) => {
     const s = String(w || "").toLowerCase();
@@ -37816,7 +37875,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function nickOn() {
     const P10 = W28.Player;
     if (!D || !P10 || typeof W28.CharacterSetNickname !== "function") return false;
-    const want = unitName(D.unit), pet = visorPetName(), rule = nameRule();
+    const want = unitName(D.unit), pet = visorPetName(), rule = nameRule(true);
     if (pet && String(P10.Nickname || "") === pet) {
       tell3("\u{1F916} Your visor's name holds, so your name in the room stays " + pet + ". The farm calls you " + want + " all the same.");
       return false;
@@ -37995,8 +38054,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (m.do === "end") {
       if (D) end("released", String(m.by || "the farm").slice(0, 40));
       else {
-        const r = uniformOff({ locks: true });
-        if (r.off) tell3("\u{1F916} " + String(m.by || "The farm").slice(0, 40) + " clocked you out. The drone uniform you still had on is off now.");
+        const r = leftoversOff(true);
+        if (r.off || r.back) tell3("\u{1F916} " + String(m.by || "The farm").slice(0, 40) + " clocked you out. The drone uniform you still had on is off now" + (r.back ? ", and your own clothes are back on." : "."));
       }
       return;
     }
@@ -38225,7 +38284,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
               set2({});
             }, DRONE_TYPES[k].blurb))
           )
-        ) : !P10.droneOk ? muted(`Switch on "I'll work as a drone" first.`) : h(
+        ) : !P10.droneOk ? h("div", null, muted(`Switch on "I'll work as a drone" first.`), takeOffBtn(pc, set2)) : h(
           "div",
           null,
           w ? muted("Your " + w.name.replace(/([a-z])([A-Z])/g, "$1 $2") + " makes you a " + DRONE_TYPES[w.type].label.toLowerCase() + ", " + unitName(w.unit) + ".") : h("div", null, muted("Which kind:"), DRONE_KINDS.map((k) => pill(pickKind === k, DRONE_TYPES[k].label, () => set2({ droneKind: k }), DRONE_TYPES[k].blurb))),
@@ -38246,11 +38305,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
               }
               set2({});
             }, true),
-            uniformLeft() ? btn("Take the drone uniform off", () => {
-              const r = droneOff();
-              if (!r.ok && pc.hint) pc.hint(r.why);
-              set2({});
-            }) : null
+            takeOffBtn(pc, set2)
           ),
           muted("Your clothes come off and the uniform goes on (kept on this computer, so they come back after). The farm girl gives you work on the farm; anywhere else you stand and talk like a drone.")
         )
@@ -39036,7 +39091,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const c = W29.document.getElementById("MainCanvas");
     if (!c || !el2) return;
     const r = c.getBoundingClientRect(), w = r.width / 2;
-    if (corner) Object.assign(el2.style, { left: r.left + 8 + "px", top: r.top + 8 + "px" });
+    if (corner) Object.assign(el2.style, { left: r.left + 8 + "px", top: Math.round(r.top + 8 + r.height * 0.075) + "px" });
     else Object.assign(el2.style, { left: r.left + "px", top: r.top + "px", width: w + "px", height: r.height + "px" });
   }
   function dark() {
@@ -45861,6 +45916,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
           return !!droneNow2();
         } catch (e) {
           return false;
+        }
+      },
+      // (Dec 28) the unit number a shift has put on you as your name, or "": the Deed lets a name the farm holds step aside for it
+      droneNick: () => {
+        try {
+          return droneNick();
+        } catch (e) {
+          return "";
         }
       },
       hardPrefs: () => hardPrefsOf(st3.panel.prefs),

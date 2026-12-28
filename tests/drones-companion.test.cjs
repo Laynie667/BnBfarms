@@ -338,6 +338,28 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(worn('ItemNeck'), '...a stranger can\'t clock them out');
   Dr.onDroneMsg({ from: BOT, type: 'drone', do: 'end', by: 'Keeper' });
   ok(worn('ItemArms') && !worn('ItemNeck'), '...the farm clockin\' them out opens the program\'s own padlock, never somebody else\'s');
+  // (Dec 28: a pig on a farm contract, stuck in it again with the button gone) drone duty switched off, colours written
+  // another way, a piece from an older uniform, and their own clothes back from the change-back copy
+  reset(); prefs.droneOk = false;
+  const otherWay = (c) => (c == null || c === 'Default' ? c : (Array.isArray(c) ? c : [c]).map((x) => (x && x !== 'Default' ? String(x).toLowerCase() : 'Default')).concat(['Default']));
+  W.ServerAppearanceLoadFromBundle(W.Player, 'Female3DCG', dressed.filter((b) => b.Group !== 'ItemHead').map((b) => Object.assign({}, b, { Color: otherWay(b.Color) })));
+  ok(Dr.uniformLeft() >= 8, 'the uniform\'s colours written another way (a list, lower case, padded with Default): still the uniform (' + Dr.uniformLeft() + ')');
+  const box5 = W.document.createElement('div'); for (const c of [].concat(Dr.droneCards({ prefs, setPref: () => {}, s: { proprietor: false }, ui: {}, setUi: () => {}, send: () => {} }))) if (c) box5.appendChild(c);
+  const offBtn2 = [...box5.querySelectorAll('button')].find((b) => /Take the drone uniform off/.test(b.textContent));
+  ok(!!offBtn2 && /Switch on "I'll work as a drone" first/.test(box5.textContent), 'drone duty switched off: the "Take the drone uniform off" button is there all the same');
+  W.localStorage.setItem(BK, JSON.stringify({ at: Date.now(), bundle: [{ Group: 'Cloth', Name: 'Shirt', Color: '#FFFFFF' }], added: [] }));
+  chats.length = 0; if (offBtn2) offBtn2.click();
+  ok(!worn('Suit') && !worn('ItemTorso') && !worn('Shoes') && worn('Cloth') && worn('Cloth').Asset.Name === 'Shirt' && Dr.uniformLeft() === 0 && !W.localStorage.getItem(BK),
+    '...which takes it off and puts their own clothes back from the change-back copy');
+  ok(said(/drone uniform on\. (They're|It's) off now, and your own clothes are back on/), '...and says so');
+  // (a piece the program put on from an older uniform, not in today's: remembered)
+  reset(); prefs.droneOk = true;
+  W.localStorage.setItem('fhc-drone-worn@500', JSON.stringify(['Hat|WitchHat1|["#ff00ff"]']));
+  Dr.droneOn('labour'); Dr.droneOff();
+  const remembered = JSON.parse(W.localStorage.getItem('fhc-drone-worn@500') || '[]');
+  ok(remembered.length > 5 && remembered.includes('Hat|WitchHat1|["#ff00ff"]') && Dr.isUniformPiece({ Group: 'Hat', Name: 'WitchHat1', Color: '#FF00FF' }) && !Dr.isUniformPiece({ Group: 'Hat', Name: 'WitchHat1', Color: '#00FF00' }),
+    'every piece a clock-in puts on is remembered, so one from an older uniform still counts as the uniform (' + remembered.length + ')');
+  W.localStorage.removeItem('fhc-drone-worn@500');
   reset();
 
   // ── 15. the Companion's wiring (index.js) ──

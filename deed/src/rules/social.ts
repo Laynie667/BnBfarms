@@ -122,6 +122,16 @@ const saidBye = new Map<string, number>();
 export const _voiceDue = (): void => { voiceAt = 0; };   // (the tests)
 
 // ── the ticks ──
+// the nickname rule, set by the farm (a farm contract, the farm girl or a proprietor)? Then a drone shift in the Companion
+// may wear its unit number over it ("Unit 10"), and nothin' else
+export const nickFarmHeld = (): boolean => { const s = state("social.nickname"); return holds("social.nickname") && (s.by === BOT || PROPRIETORS.includes(s.by)); };
+export function farmDroneNick(): string {
+  if (!nickFarmHeld()) return "";
+  try {
+    const C = (W as any).FarmhandCompanion, n = C && typeof C.droneNick === "function" ? String(C.droneNick() || "") : "";
+    return /^Unit \d{1,3}$/.test(n) ? n : "";
+  } catch (e) { return ""; }
+}
 let helloDone = false, voiceAt = Date.now(), nickSaid = 0, profSaid = 0, emoHidden = false;
 export function socialTick(): void {
   const p = P();
@@ -143,7 +153,9 @@ export function socialTick(): void {
   const nameRx: RegExp | undefined = (W as any).ServerCharacterNicknameRegex;
   if (holds("social.nickname")) {
     if (memo("nick.own") === undefined) remember("nick.own", String(p.Nickname || ""));
-    const want = String(setting("social.nickname", "name") || "").trim() || String(memo("nick.own") || "");
+    // (Dec 28, a pig on a farm contract: "i can not change the name to unit 10 when i'm a drone") a name the farm holds
+    // steps aside for the farm's own drone shift, its unit number for as long as the shift runs
+    const want = farmDroneNick() || String(setting("social.nickname", "name") || "").trim() || String(memo("nick.own") || "");
     if ((want === "" || !nameRx || nameRx.test(want)) && String(p.Nickname || "") !== want) {
       p.Nickname = want; sync({ Nickname: want }, true);
       if (Date.now() - nickSaid > 60000) { nickSaid = Date.now(); note("📏 Your Rule book holds your nickname: \u201c" + (want || p.Name) + "\u201d."); }

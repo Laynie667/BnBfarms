@@ -1750,8 +1750,11 @@ function feed(msg) {
 const NAME_FAST_MS = 20000;
 // the pet name the visor has them under right now ("" if none): the drone program leaves their name alone then (drone.js, Dec 8)
 export function visorPetName() { return V.name && V.name.pet && !V.name.failed ? String(V.name.pet) : ""; }
-export function nameRule() {
+export function nameRule(drone) {
   try { const api = W.bcx && W.bcx.getModApi && W.bcx.getModApi("FarmhandCompanion"), r = api && api.getRuleState("alt_set_nickname"); if (r && r.isEnforced) return "a BCX rule keeps your name"; } catch (e) { /* no BCX */ }
+  // (Dec 28) our own Deed's Rule book, when somebody other than the farm holds your name there (a name the farm holds lets a
+  // drone shift wear its unit number: the Deed asks the drone card for it)
+  try { const X = W.FarmhandDeed, why = X && typeof X.nameHeld === "function" ? String(X.nameHeld(!!drone) || "") : ""; if (why) return why; } catch (e) { /* no Deed */ }
   return "";
 }
 const bcpOn = () => !!(W.BCPlus && W.BCPlus.loaded);

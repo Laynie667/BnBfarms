@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.32.0
+// @version      0.32.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.32.0" : "0.0.0";
+  var VERSION = true ? "0.32.1" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -15763,6 +15763,19 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var _voiceDue = () => {
     voiceAt = 0;
   };
+  var nickFarmHeld = () => {
+    const s3 = state("social.nickname");
+    return holds("social.nickname") && (s3.by === BOT || PROPRIETORS.includes(s3.by));
+  };
+  function farmDroneNick() {
+    if (!nickFarmHeld()) return "";
+    try {
+      const C4 = W.FarmhandCompanion, n3 = C4 && typeof C4.droneNick === "function" ? String(C4.droneNick() || "") : "";
+      return /^Unit \d{1,3}$/.test(n3) ? n3 : "";
+    } catch (e3) {
+      return "";
+    }
+  }
   var helloDone = false;
   var voiceAt = Date.now();
   var nickSaid = 0;
@@ -15788,7 +15801,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const nameRx = W.ServerCharacterNicknameRegex;
     if (holds("social.nickname")) {
       if (memo("nick.own") === void 0) remember("nick.own", String(p3.Nickname || ""));
-      const want = String(setting("social.nickname", "name") || "").trim() || String(memo("nick.own") || "");
+      const want = farmDroneNick() || String(setting("social.nickname", "name") || "").trim() || String(memo("nick.own") || "");
       if ((want === "" || !nameRx || nameRx.test(want)) && String(p3.Nickname || "") !== want) {
         p3.Nickname = want;
         sync({ Nickname: want }, true);
@@ -16719,7 +16732,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     diceFolk: () => started ? diceFolk().map((p3) => ({ ...p3 })) : [],
     challenge: (mn) => {
       if (started) openWindow({ id: "dice", title: "Dice", arg: Number(mn) > 0 ? Number(mn) : void 0 });
-    }
+    },
+    // (Dec 28) the Companion asks before it puts another name on you: "" = go ahead, else why your name stays. A drone shift
+    // (forDrone) may wear its unit number over a name the farm holds; nothin' else may
+    nameHeld: (forDrone) => started && holds("social.nickname") && !(forDrone && nickFarmHeld()) ? "your Deed's Rule book keeps your name" : ""
   });
   if (W.__FARMHAND_TEST__) W.__deed = {
     breach,

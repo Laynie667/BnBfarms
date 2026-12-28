@@ -33,7 +33,7 @@ import { initBody, poseBlocked, bodyTick, _idleFor } from "./rules/body";
 import { initSenses } from "./rules/senses";
 import { initItems, hidden as itemHidden, itemWhy } from "./rules/items";
 import { initRooms, mayLeave, mayEnter, mayCall, roomTick } from "./rules/rooms";
-import { initSocial, socialTick, _voiceDue } from "./rules/social";
+import { initSocial, socialTick, _voiceDue, nickFarmHeld } from "./rules/social";
 import { initSettings, pinTick, handsOff } from "./rules/settings";
 import { initCurses, cleanCurses, onCurseMsg, addCurse, allowWorn, setCurse, liftCurse, curseList, curseTick, setNever, theirCurses, askCurses, askCurseDo, curseMany, allowAlso, punCursed } from "./rules/curse";
 import { readOutfit, packOutfit, keptOutfits, keptOutfit, myCrafts, specFrom, cleanCraft } from "./rules/outfit";
@@ -117,6 +117,9 @@ W.FarmhandDeed = Object.freeze({
   // (Dec 26) super dice from the Companion's Play tab: who in the room could play, and the challenge screen (with one picked)
   diceFolk: (): { mn: number; name: string; deed: boolean }[] => (started ? diceFolk().map((p) => ({ ...p })) : []),
   challenge: (mn?: number): void => { if (started) openWindow({ id: "dice", title: "Dice", arg: Number(mn) > 0 ? Number(mn) : undefined }); },
+  // (Dec 28) the Companion asks before it puts another name on you: "" = go ahead, else why your name stays. A drone shift
+  // (forDrone) may wear its unit number over a name the farm holds; nothin' else may
+  nameHeld: (forDrone?: boolean): string => (started && holds("social.nickname") && !(forDrone && nickFarmHeld()) ? "your Deed's Rule book keeps your name" : ""),
 });
 
 // the tests reach in (only when a test page says so)

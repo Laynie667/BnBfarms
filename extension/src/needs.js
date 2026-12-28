@@ -465,7 +465,8 @@ function css() {
 function place(el, corner) {
   const c = W.document.getElementById("MainCanvas"); if (!c || !el) return;
   const r = c.getBoundingClientRect(), w = r.width / 2;
-  if (corner) Object.assign(el.style, { left: (r.left + 8) + "px", top: (r.top + 8) + "px" });
+  // (Dec 28 live test: right in the corner they sat over the map's own button there) a little way down, clear of it
+  if (corner) Object.assign(el.style, { left: (r.left + 8) + "px", top: Math.round(r.top + 8 + r.height * 0.075) + "px" });
   else Object.assign(el.style, { left: r.left + "px", top: r.top + "px", width: w + "px", height: r.height + "px" });
 }
 function dark() {

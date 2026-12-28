@@ -120,7 +120,8 @@ const realRandom=Math.random;
   k=sent.length; await say(999,'?drone release Moo');
   ok(/Only a proprietor, or Moo's own owner or lovers/.test(words(k,999)) && !drone(k,500,'end').length, 'a stranger can\'t let Moo go');
   k=sent.length; await say(221397,'?drone release Rex');
-  ok(/Rex isn't on shift as a drone/.test(words(k,221397)), '...nor anybody let go who isn\'t on shift');
+  // (Dec 28) off shift: nobody's let go, but their Companion's told to take off any uniform left on them
+  ok(/Rex isn't on shift, so I've told their Companion to take off any drone uniform/.test(words(k,221397)) && drone(k,600,'end').length === 1, '...somebody off shift: their Companion takes off any uniform still on them');
   k=sent.length; await say(700,'?drone release Moo');
   const end=drone(k,500,'end');
   ok(end.length===1 && end[0].by==='Keeper' && /Lettin' Moo off their shift/.test(words(k,700)), 'her owner lets her go: her Companion\'s told to end it');

@@ -354,10 +354,16 @@
     if (/^(release|free|off|end|stop)$/i.test(a[0] || "")){
       const t = resolveTarget(a.slice(1).join(" "));
       if (!t) return R("?drone release <who>: lets a drone off its shift, uniform and all. For proprietors, and the drone's own owner and lovers.");
-      if (!onShiftDrone(t)) return R(plainName(t)+" isn't on shift as a drone, sugar.");
       if (t === sender) return R("Not your own shift, sugar: the Clock out button does that, and in hardcore a keyholder or your safeword does.");
       if (!canReleaseDrone(sender, t)) return R("Only a proprietor, or "+plainName(t)+"'s own owner or lovers, can let that drone go.");
       if (!hasCompanion(t)) return R(plainName(t)+"'s Companion isn't talkin' to me just now, so I can't reach the program.");
+      // (Dec 28, a pig stuck in the uniform after her shift: "the button take off drone suit is disappear") off shift, their
+      // Companion still takes off whatever's left of the uniform, padlocks the program put on and all, and their clothes go back
+      if (!onShiftDrone(t)){
+        enqueue(makeMsg("drone", { do: "end", by: plainName(sender) }, t), true);
+        audit(sender, "DRONE_UNIFORM_OFF", String(t));
+        return R("🤖 "+plainName(t)+" isn't on shift, so I've told their Companion to take off any drone uniform still on 'em and put their own clothes back.");
+      }
       enqueue(makeMsg("drone", { do: "end", by: plainName(sender) }, t), true);
       audit(sender, "DRONE_RELEASE", String(t));
       return R("🤖 Lettin' "+plainName(t)+" off their shift. Their uniform comes off and their own clothes go back on.");

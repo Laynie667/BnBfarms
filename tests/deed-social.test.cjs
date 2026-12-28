@@ -188,6 +188,20 @@ function page() {
   ok(P.Nickname === "Bessie", "changed, it goes back");
   D.setRule(ME, "social.nickname", { set: { name: "B3ss!e<script>" } }); P.Nickname = "Bessie"; D.socialTick();
   ok(P.Nickname === "Bessie", "a nickname the game won't take isn't put on");
+  // (Dec 28: "i can not change the name to unit 10 when i'm a drone") a name the farm holds steps aside for the farm's own
+  // drone shift, its unit number and nothin' else; a name held by anybody else doesn't
+  D.setRule(ME, "social.nickname", { set: { name: "Bessie" } });
+  W.FarmhandCompanion = { droneNick: () => "Unit 10" };
+  P.Nickname = "Unit 10"; D.socialTick();
+  ok(P.Nickname === "Bessie" && W.FarmhandDeed.nameHeld(true) !== "" && W.FarmhandDeed.nameHeld(false) !== "", "a name you or your owner holds: a drone shift's number doesn't take it");
+  D.ruleState("social.nickname").by = BOT;
+  P.Nickname = "Unit 10"; D.socialTick();
+  ok(P.Nickname === "Unit 10" && W.FarmhandDeed.nameHeld(true) === "" && W.FarmhandDeed.nameHeld(false) !== "", "a name the farm holds: the drone shift wears its unit number over it (and only a drone shift)");
+  W.FarmhandCompanion = { droneNick: () => "Sir Bessie" }; D.socialTick();
+  ok(P.Nickname === "Bessie", "...a name that isn't a unit number never does");
+  W.FarmhandCompanion = { droneNick: () => "" }; P.Nickname = "Unit 10"; D.socialTick();
+  ok(P.Nickname === "Bessie", "...and the shift over, the farm's name is back");
+  delete W.FarmhandCompanion;
   D.setRule(ME, "social.nickname", { on: false }); D.socialTick();
   ok(P.Nickname === "" && D.memo("nick.own") === undefined, "off: yours (none) comes back");
   D.setRule(ME, "social.profile", { on: true, set: { how: "set", text: "Property of the farm." } });

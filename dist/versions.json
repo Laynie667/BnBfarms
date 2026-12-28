@@ -1,8 +1,8 @@
 {
- "farmhand-bot.user.js": "0.143.0",
- "farmhand-companion.user.js": "0.131.0",
+ "farmhand-bot.user.js": "0.143.1",
+ "farmhand-companion.user.js": "0.131.1",
  "farmhand-dispensary.user.js": "0.40.0",
- "farmhand-deed.user.js": "0.32.0",
+ "farmhand-deed.user.js": "0.32.1",
  "farm-watcher.user.js": "1.0.5",
  "farmhand-barn-life.user.js": "1.4.3",
  "farmhand-breeding.user.js": "1.5.0",

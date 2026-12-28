@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.142.1
+// @version      0.143.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,8 +9042,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.142.1";
-  var COMPANION_VERSION = "0.130.1";
+  var VERSION = "0.143.0";
+  var COMPANION_VERSION = "0.131.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -12589,6 +12589,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         c.off = m.off && typeof m.off === "object" ? m.off : {};
         c.noSlots = Array.isArray(m.noSlots) ? m.noSlots.filter((x) => typeof x === "string" && /^[A-Za-z0-9]{2,12}$/.test(x)).slice(0, 40) : [];
         c.limbs = m.limbs === true;
+        c.client = m.client === true;
         c.look = m.look === true;
         try {
           droneHelloFrom(mn, m.drone);
@@ -85536,6 +85537,7 @@ STEP BY STEP
   4. ?apply \xB7 twelve questions (fifteen for staff). Say skip to pass one,
      or quit to stop. Take all the time you need.
   5. Staff read every application. Once you're approved your keys go live.
+  6. ?kit \xB7 the farm's add-ons and our launcher, with links
 
 HANDY RIGHT AWAY
   ?record \xB7 your file      ?keys \xB7 what you can open
@@ -86872,6 +86874,13 @@ Chat in the room all you like; I'll only count what you send me direct.`,
         const alsoStaff = /both|staff|farmhand/i.test(String((app.byKey || {}).role || ""));
         appSay(mn, "That's the lot, " + plainName(mn) + "! Thank you, sweetie. It's all there, every piece of it, so I'm lettin' you in right now. Mind the ruts! \u{1F33E}", s);
         approveCommand(CFG.BOT_MEMBER, [String(mn), "livestock"], (txt) => notifyStaff("\u{1F4CB} " + plainName(mn) + " (" + mn + ") filled in a whole application (name, species, depth), so I approved them as livestock myself. ?app " + mn + " reads it; ?unregister " + mn + " undoes it." + (alsoStaff ? " They asked to be staff as well: that part's yours." : "") + "\n" + txt, true, true), true);
+        later(() => {
+          try {
+            kitAfterApply(mn, s);
+          } catch (e) {
+            warn("farm kit:", e);
+          }
+        }, 6e3);
         return;
       }
       appSay(
@@ -86883,6 +86892,13 @@ I'll put it in front of the proprietors and somebody'll come find you. Might be 
 Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
         s
       );
+      later(() => {
+        try {
+          kitAfterApply(mn, s);
+        } catch (e) {
+          warn("farm kit:", e);
+        }
+      }, 6e3);
       notifyStaff("\u{1F4CB} Ooh, a new application from " + plainName(mn) + " (" + mn + ")! Say ?queue to read it.", true, true);
     }
     function approveCommand(sender, args, R, auto) {
@@ -87031,6 +87047,57 @@ Welcome to B&B Farm, hon. \u{1F33E}`
         }
       }
     }
+    const KIT_RAW = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/";
+    const KIT_CLIENT = "https://github.com/Laynie667/bc-client/releases/latest";
+    const KIT_PAGE = "https://github.com/Laynie667/BnBfarms#install";
+    function kitHas(mn) {
+      const C2 = charFor(mn), c = state.companions.get(mn), r = rec(mn);
+      let deed = false, disp = false;
+      try {
+        deed = !!deedNowMap()[mn];
+      } catch (e) {
+      }
+      if (!deed && r && Date.now() - (r.deedSeen || 0) < 14 * 864e5) deed = true;
+      try {
+        disp = dispMap().has(mn);
+      } catch (e) {
+      }
+      return { seen: !!C2, companion: hasCompanion(mn), deed, disp, lscg: !!(C2 && C2.LSCG), client: !!(c && c.client) };
+    }
+    function kitText(mn, all) {
+      const h = kitHas(mn), have = " \u2713 you've got it";
+      const pieces = [];
+      if (all || !h.companion) pieces.push("\u{1F33E} THE FARMHAND COMPANION, the one you need" + (h.companion ? have : "") + "\nYour farm panel: your record, your herd, your contract, and a button for near everything I do." + (h.companion ? "" : "\nGet Tampermonkey for your browser first (tampermonkey.net), then open this and press Install:\n" + KIT_RAW + "farmhand-companion.user.js"));
+      if (all || !h.deed) pieces.push("\u{1F4DC} THE FARMHAND'S DEED, for your contract, rules and keyholders" + (h.deed ? have : "") + (h.deed ? "" : "\n" + KIT_RAW + "farmhand-deed.user.js"));
+      if (all || !h.disp) pieces.push("\u{1F489} THE FARMHAND'S DISPENSARY, doses from crafted things anywhere in the club, if you want 'em" + (h.disp ? have : "") + (h.disp ? "" : "\n" + KIT_RAW + "farmhand-dispensary.user.js"));
+      if (all || !h.lscg) pieces.push("\u{1F300} LSCG, for the farm's trances and a good deal of the gear's tricks" + (h.lscg ? have : "") + (h.lscg ? "" : "\nIt isn't ours: it's in FUSAM's add-on list (and the BC Client's)."));
+      if (!pieces.length) return "";
+      const launcher = h.client ? "\u{1F5A5}\uFE0F You're playin' in the BC Client already, so it's easier still: its Add-ons list has every one of these, a tick each." : "\u{1F5A5}\uFE0F OR SKIP TAMPERMONKEY: our own launcher, the BC Client, plays the club in its own window (Windows, Mac, Linux, Android) and has every one of these in its Add-ons list, a tick each. Several accounts at once, too:\n" + KIT_CLIENT;
+      return "\u{1F9FA} YOUR FARM KIT, " + plainName(mn) + "\n" + (all ? "" : (h.seen ? "Here's what you're missin' for the farm" : "Here's what the farm runs on (skip whatever you've got already)") + ". Every piece is free and keeps itself up to date.\n") + "\n" + pieces.join("\n\n") + "\n\n" + launcher + "\n\nNo clickable link? Copy it into your browser. Every piece, explained: " + KIT_PAGE + (all ? "" : "\nI'll only send this the once. Say ?kit any time to see it again.");
+    }
+    function kitAfterApply(mn, s) {
+      L2.kitSent = L2.kitSent || {};
+      if (L2.kitSent[mn]) return;
+      const text = kitText(mn, false);
+      if (!text) return;
+      L2.kitSent[mn] = Date.now();
+      saveLedger();
+      appSay(mn, text, s);
+    }
+    function kitCommand(c) {
+      const who = c.args[0] && isStaff(c.sender) ? resolveTarget(c.args[0]) : 0;
+      if (c.args[0] && isStaff(c.sender)) {
+        if (!who) {
+          c.R("Send the kit to who, sugar? ?kit and their name or member number.");
+          return;
+        }
+        whisper(who, kitText(who, true));
+        c.R("\u{1F9FA} Sent " + plainName(who) + " the farm kit" + (charFor(who) ? "." : " (they're not here, so it went by beep or waits for 'em)."));
+        return;
+      }
+      c.R(kitText(c.sender, true));
+    }
+    addCommand("kit install links launcher scripts", { topic: "joining", private: true, interview: true, run: (c) => kitCommand(c) });
     const cooldownMs = (channel) => (channel === "companion" || channel === "local" ? CFG.COMPANION_COOLDOWN_S : CFG.USER_COOLDOWN_S) * 1e3;
     function onCooldown(mn, cmd, channel) {
       if ((commandOf(cmd) || {}).now) return false;
@@ -87093,6 +87160,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
       [/\bwhere am i\b/, "where"],
       [/\bmy (record|file|paperwork)\b/, "record"],
       [/\bhow do i (apply|join|sign up|stay)\b/, "apply"],
+      [/\b(get|install|download|find) (the |your |a )?(companion|deed|dispensary|launcher|bc client|client|scripts?|add-?ons?|tampermonkey)\b|\bwhat (scripts|add-?ons) do i need\b/, "kit"],
       [/\b(house )?rules\b/, "rules"],
       [/\bwhat opens\b/, "doors"],
       [/\bwhat (animals|species)\b/, "species"],

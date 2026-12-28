@@ -73,6 +73,7 @@ STEP BY STEP
   4. ?apply · twelve questions (fifteen for staff). Say skip to pass one,
      or quit to stop. Take all the time you need.
   5. Staff read every application. Once you're approved your keys go live.
+  6. ?kit · the farm's add-ons and our launcher, with links
 
 HANDY RIGHT AWAY
   ?record · your file      ?keys · what you can open

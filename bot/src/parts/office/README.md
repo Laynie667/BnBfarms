@@ -11,5 +11,6 @@ The paperwork side of the farm.
 | 10y9t-renewals.js | another contract? asked when a timed one has a day left, and the staff's Offer button |
 | 12-guides.js | help texts and guides |
 | 13-apply.js | applications |
+| 13c-kit.js | the farm kit: links to the add-ons someone's missin' and the BC Client, once after applyin' and on ?kit |
 
 The build joins every part by file name, not folder: see [the parts README](../README.md).

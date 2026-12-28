@@ -244,6 +244,7 @@ Chat in the room all you like; I'll only count what you send me direct.`, state.
       appSay(mn, "That's the lot, "+plainName(mn)+"! Thank you, sweetie. It's all there, every piece of it, so I'm lettin' you in right now. Mind the ruts! 🌾", s);
       approveCommand(CFG.BOT_MEMBER, [String(mn), "livestock"], (txt) => notifyStaff("📋 "+plainName(mn)+" ("+mn+") filled in a whole application (name, species, depth), so I approved them as livestock myself. ?app "+mn+" reads it; ?unregister "+mn+" undoes it."+
         (alsoStaff ? " They asked to be staff as well: that part's yours." : "")+"\n"+txt, true, true), true);
+      later(() => { try { kitAfterApply(mn, s); } catch(e){ warn("farm kit:", e); } }, 6000);   // what they're missin' for the farm, the once (13c-kit.js)
       return;
     }
     appSay(mn,
@@ -252,6 +253,7 @@ Chat in the room all you like; I'll only count what you send me direct.`, state.
 I'll put it in front of the proprietors and somebody'll come find you. Might be an hour, might be a day — we read every single one proper.
 
 Welcome to B&B Farm. Mind the ruts! 🌾`, s);
+    later(() => { try { kitAfterApply(mn, s); } catch(e){ warn("farm kit:", e); } }, 6000);   // what they're missin' for the farm, the once (13c-kit.js)
     notifyStaff("📋 Ooh, a new application from "+plainName(mn)+" ("+mn+")! Say ?queue to read it.", true, true);
   }
 

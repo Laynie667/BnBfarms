@@ -154,7 +154,9 @@ function hello(again) {
   let look = false; try { look = !!lookDressing(); } catch (e) { /* none */ }
   // drone: on shift as a drone (drone.js, Dec 8), so the farm puts them to work and leaves them be otherwise
   let drone; try { drone = droneHello(); } catch (e) { /* none */ }
-  toBot("hello", { ver: VERSION, relay: !(st.panel && st.panel.prefs.noRelay), off: st.panel ? cueOff() : {}, noSlots: st.panel ? gearNoSlots(st.panel.prefs) : [], seq: st.seq || 0, sh: st.storeH || "", w: !!st.welcomed, again: !!again, limbs, look, drone });
+  // client: playin' in the BC Client, so the farm kit points at its Add-ons list instead of Tampermonkey (Dec 28)
+  let client = false; try { client = !!window.__bccAgent || /\bBCClient\//.test(navigator.userAgent); } catch (e) { /* no */ }
+  toBot("hello", { ver: VERSION, relay: !(st.panel && st.panel.prefs.noRelay), off: st.panel ? cueOff() : {}, noSlots: st.panel ? gearNoSlots(st.panel.prefs) : [], seq: st.seq || 0, sh: st.storeH || "", w: !!st.welcomed, again: !!again, limbs, look, drone, client });
 }
 // the pieces an outfit or a look couldn't put on, because this game doesn't have them (an add-on not loaded): said plainly
 function needNote(r) {

@@ -61,6 +61,7 @@
     [/\bwhere am i\b/,                                         "where"],
     [/\bmy (record|file|paperwork)\b/,                          "record"],
     [/\bhow do i (apply|join|sign up|stay)\b/,                  "apply"],
+    [/\b(get|install|download|find) (the |your |a )?(companion|deed|dispensary|launcher|bc client|client|scripts?|add-?ons?|tampermonkey)\b|\bwhat (scripts|add-?ons) do i need\b/, "kit"],
     [/\b(house )?rules\b/,                                      "rules"],
     [/\bwhat opens\b/,                                          "doors"],
     [/\bwhat (animals|species)\b/,                              "species"],

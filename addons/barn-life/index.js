@@ -6,6 +6,8 @@
    • Food, water and grooming only go down while you're in the farm room (no coming back starving).
      Food lasts about 8 hours, water about 6, grooming about a day.
    • Eat at a trough spot (trough-1, trough-barn…) and drink at a water spot (water-1…): ?eat / ?drink
+     (Dec 28: or by what's on the room's own map: a pond, the sea, a well, a fountain, the pet bowls to drink; the pet
+     bowls, a table, a kitchen, a cake, a campfire to eat, which never run out)
      there, or use BC+'s or MPA's "Eat From Bowl" / "Drink From Bowl" while standing on one. Their own
      BC+/MPA pet meters fill as usual; this is the farm keeping count.
    • Troughs hold 20 helpings and can run empty; staff refill them with ?refill <trough> standing next to it
@@ -22,7 +24,7 @@
      hands (tied or pawed: face first into the trough), a gag (they eat and drink round it, messily; a funnel gets
      water poured down it), and what they wear gets groomed too (latex polished, a harness oiled).
 */
-import { connect, pick, between, fill, lineFor, gearOf, animalOf } from "../_lib/connect.js";
+import { connect, pick, between, fill, lineFor, gearOf, animalOf, mapNear } from "../_lib/connect.js";
 import * as M from "./more-lines.js";
 import { herdSetup, herdTick, herdCommands, herdCards, HERD_GUIDE } from "./herd.js";   // play, and evenin' turn-out
 
@@ -139,7 +141,18 @@ function remind(mn, n) {
 function eat(mn, reply, how) {
   if (!on(mn)) return reply("Barn life isn't on for you, sugar. ?needs on switches it on.");
   const t = near(mn, "trough");
-  if (!t) return reply("You need to be at a trough to eat, sugar (a spot called trough-…).");
+  // (Dec 28) no trough by them, but somethin' to eat on the room's own map (the pet bowls, a table, a campfire): that feeds them, and never runs out
+  if (!t) {
+    const at = mapNear(api, mn, "food");
+    if (!at) return reply("You need to be at a trough to eat, sugar (a spot called trough-…), or by somethin' on the map to eat from, like the pet bowls.");
+    const n = needsOf(mn);
+    if (n.food >= 95) return reply("You're stuffed already, sugar.");
+    n.food = Math.min(FULL, n.food + 50); n.warned.food = 100;
+    api.emote("🌾 " + fill(lineFor(api, mn, eatPool(mn, gearOf(api, mn)), "eat"), words(mn)), mn);
+    api.save();
+    if (how !== "bowl") reply("🌾 Food " + Math.round(n.food) + "%, from " + at + ".");
+    return;
+  }
   const d = D(), left = d.troughs[t] === undefined ? TROUGH_HELPINGS : d.troughs[t];
   if (left <= 0) { api.notifyStaff("🌾 " + t + " is empty and " + api.name(mn) + " is hungry. ?refill " + t + " standing next to it.", true); return reply("The trough's licked clean, hon. I've told staff it needs fillin'."); }
   const n = needsOf(mn);
@@ -151,13 +164,16 @@ function eat(mn, reply, how) {
 }
 function drink(mn, reply, how) {
   if (!on(mn)) return reply("Barn life isn't on for you, sugar. ?needs on switches it on.");
-  if (!near(mn, "water")) return reply("You need to be at a water spot to drink, sugar (a spot called water-…).");
+  // (Dec 28) a farm water spot, or water on the room's own map right by them (the pond, a well, the pet bowls): Laynie stood
+  // by the pond and was told she needed "a spot called water-"
+  const at = near(mn, "water") ? "" : mapNear(api, mn, "water");
+  if (!near(mn, "water") && !at) return reply("You need to be by water to drink, sugar: a pond, a well, a fountain, the pet bowls, or a farm water spot (one called water-…).");
   const n = needsOf(mn);
   if (n.water >= 95) return reply("You're not thirsty right now, hon.");
   n.water = Math.min(FULL, n.water + 60); n.warned.water = 100;
   api.emote("💧 " + fill(lineFor(api, mn, drinkPool(mn, gearOf(api, mn)), "drink"), words(mn)), mn);
   api.save();
-  if (how !== "bowl") reply("💧 Water " + Math.round(n.water) + "%.");
+  if (how !== "bowl") reply("💧 Water " + Math.round(n.water) + "%" + (at ? ", from " + at : "") + ".");
 }
 
 // the farm girl grooms whoever stands next to her (the bot, Oct 26): it counts like a staff brushin'
@@ -212,8 +228,8 @@ function onActivity(data) {
   const a = api.activityInfo(data);
   if (a.src !== a.tgt || !on(a.src)) return;
   const noop = () => {};
-  if (/Bowl_?Eat$/i.test(a.act) && near(a.src, "trough")) eat(a.src, noop, "bowl");
-  else if (/Bowl_?Drink$/i.test(a.act) && near(a.src, "water")) drink(a.src, noop, "bowl");
+  if (/Bowl_?Eat$/i.test(a.act) && (near(a.src, "trough") || mapNear(api, a.src, "food"))) eat(a.src, noop, "bowl");
+  else if (/Bowl_?Drink$/i.test(a.act) && (near(a.src, "water") || mapNear(api, a.src, "water"))) drink(a.src, noop, "bowl");
 }
 
 // ── commands ───────────────────────────────────────────────

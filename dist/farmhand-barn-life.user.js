@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Barn life
 // @namespace    bnbfarm
-// @version      1.4.3
+// @version      1.4.4
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-barn-life.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-barn-life.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -47,6 +47,64 @@
         go();
         if (done) clearInterval(slow);
       }, 1e4);
+    }
+  }
+  var MAP_WATER_OBJ = {
+    PetBowls: "the pet bowls",
+    Fountain: "the fountain",
+    WishingWell: "the wishin' well",
+    Barrel: "the water barrel",
+    Sink: "the sink",
+    SinkDishes: "the sink",
+    KitchenCounterSinkSingle: "the kitchen sink",
+    KitchenCounterSinkWaterSingle: "the kitchen sink",
+    Bathtub: "the tub",
+    ShowerHead: "the shower",
+    Cooler: "the cooler",
+    fridge: "the fridge"
+  };
+  var MAP_FOOD_OBJ = {
+    PetBowls: "the pet bowls",
+    Cooler: "the cooler",
+    fridge: "the fridge",
+    stove: "the stove",
+    microwave: "the microwave",
+    KitchenCounterSingle: "the kitchen counter",
+    KitchenCounterStoveElectricSingle: "the stove",
+    KitchenCounterStoveGasSingle: "the stove",
+    TableBrown: "the table",
+    CoffeeTable: "the table",
+    JapaneseTable: "the low table",
+    Kotatsu: "the kotatsu",
+    WeddingCake: "the cake",
+    LogFire: "the campfire",
+    HighChair: "the high chair",
+    Pumpkin: "the pumpkin"
+  };
+  var MAP_WATER_TILE = {
+    Pool: "the pool",
+    Shallow: "the shallows",
+    Swamp: "the swamp water",
+    Waves: "the water",
+    Sea: "the sea",
+    Ocean: "the sea",
+    OceanCyan: "the sea",
+    OceanCalm: "the sea"
+  };
+  function mapNear(api3, mn, need) {
+    try {
+      const p = api3 && api3.pos && api3.pos(mn), M = W.MapManager && W.MapManager.Map;
+      if (!p || !M || typeof M.getTile !== "function" || typeof M.getObject !== "function") return "";
+      let tile = "";
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const o = M.getObject(p.X + dx, p.Y + dy), t = M.getTile(p.X + dx, p.Y + dy), os = o && o.Style ? String(o.Style) : "";
+        const obj = (need === "water" ? MAP_WATER_OBJ : MAP_FOOD_OBJ)[os];
+        if (obj) return obj;
+        if (need === "water" && !tile && t && t.Type === "Water" && MAP_WATER_TILE[t.Style]) tile = MAP_WATER_TILE[t.Style];
+      }
+      return tile;
+    } catch (e) {
+      return "";
     }
   }
   var pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -784,7 +842,18 @@
   function eat(mn, reply, how) {
     if (!on(mn)) return reply("Barn life isn't on for you, sugar. ?needs on switches it on.");
     const t = near(mn, "trough");
-    if (!t) return reply("You need to be at a trough to eat, sugar (a spot called trough-\u2026).");
+    if (!t) {
+      const at = mapNear(api2, mn, "food");
+      if (!at) return reply("You need to be at a trough to eat, sugar (a spot called trough-\u2026), or by somethin' on the map to eat from, like the pet bowls.");
+      const n2 = needsOf2(mn);
+      if (n2.food >= 95) return reply("You're stuffed already, sugar.");
+      n2.food = Math.min(FULL, n2.food + 50);
+      n2.warned.food = 100;
+      api2.emote("\u{1F33E} " + fill(lineFor(api2, mn, eatPool(mn, gearOf(api2, mn)), "eat"), words(mn)), mn);
+      api2.save();
+      if (how !== "bowl") reply("\u{1F33E} Food " + Math.round(n2.food) + "%, from " + at + ".");
+      return;
+    }
     const d = D2(), left = d.troughs[t] === void 0 ? TROUGH_HELPINGS : d.troughs[t];
     if (left <= 0) {
       api2.notifyStaff("\u{1F33E} " + t + " is empty and " + api2.name(mn) + " is hungry. ?refill " + t + " standing next to it.", true);
@@ -801,14 +870,15 @@
   }
   function drink(mn, reply, how) {
     if (!on(mn)) return reply("Barn life isn't on for you, sugar. ?needs on switches it on.");
-    if (!near(mn, "water")) return reply("You need to be at a water spot to drink, sugar (a spot called water-\u2026).");
+    const at = near(mn, "water") ? "" : mapNear(api2, mn, "water");
+    if (!near(mn, "water") && !at) return reply("You need to be by water to drink, sugar: a pond, a well, a fountain, the pet bowls, or a farm water spot (one called water-\u2026).");
     const n = needsOf2(mn);
     if (n.water >= 95) return reply("You're not thirsty right now, hon.");
     n.water = Math.min(FULL, n.water + 60);
     n.warned.water = 100;
     api2.emote("\u{1F4A7} " + fill(lineFor(api2, mn, drinkPool(mn, gearOf(api2, mn)), "drink"), words(mn)), mn);
     api2.save();
-    if (how !== "bowl") reply("\u{1F4A7} Water " + Math.round(n.water) + "%.");
+    if (how !== "bowl") reply("\u{1F4A7} Water " + Math.round(n.water) + "%" + (at ? ", from " + at : "") + ".");
   }
   function groomedByFarm(mn) {
     if (!on(mn)) return;
@@ -860,8 +930,8 @@
     if (a.src !== a.tgt || !on(a.src)) return;
     const noop = () => {
     };
-    if (/Bowl_?Eat$/i.test(a.act) && near(a.src, "trough")) eat(a.src, noop, "bowl");
-    else if (/Bowl_?Drink$/i.test(a.act) && near(a.src, "water")) drink(a.src, noop, "bowl");
+    if (/Bowl_?Eat$/i.test(a.act) && (near(a.src, "trough") || mapNear(api2, a.src, "food"))) eat(a.src, noop, "bowl");
+    else if (/Bowl_?Drink$/i.test(a.act) && (near(a.src, "water") || mapNear(api2, a.src, "water"))) drink(a.src, noop, "bowl");
   }
   var bar = (v) => Math.round(v) + "%";
   function cmdNeeds(c) {
@@ -964,7 +1034,7 @@
   connect({
     name: "barn-life",
     label: "Barn life",
-    version: "1.4.3",
+    version: "1.4.4",
     // (its addon.json's, put in by the build)
     guide: "?needs on to get hungry, thirsty and scruffy while you're on the farm (?needs off stops it). Eat at a trough spot with ?eat, drink at a water spot with ?drink (BC+ and MPA bowl activities count there too). Staff: ?groom <who> next to them, ?refill <trough> next to it. Drinking milk makes you content, then sleepy, then milk-drunk. Proprietors: ?needs farm on|off." + HERD_GUIDE,
     setup(a) {

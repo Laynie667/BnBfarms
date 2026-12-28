@@ -397,6 +397,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(!rt().order && !W.Player.ActivePose.includes('Kneel'), 'a nugget isn\'t ordered onto knees it hasn\'t got');
   Dr.droneSafe(); await wait(100);
 
+  // (Dec 28, seen live) a creature sire first in the line: a capital, not "the boar is led up to the jar"
+  { const seen = new Set(); for (let i = 0; i < 30; i++) seen.add(S.droneLine('nugget', 'jar.creature', 1, { u: 'Unit 49', t: 'the boar', m: '846 mL' }, []));
+    ok([...seen].every((l) => !/^["*(]?(the|a|an) /.test(l)) && [...seen].some((l) => /^The boar is led/.test(l)), 'a line startin\' with a creature starts with a capital', [...seen].join(' | ').slice(0, 200));
+    ok(S.droneLine('nugget', 'jar.creature', 1, { u: 'Unit 49', t: 'skye', m: '1 mL' }, []).length > 0, '...and a player\'s own name is never touched'); }
   out(fails ? 'FAIL ' + fails : 'ALL OK');
   try { fs.unlinkSync(tmp); } catch (e) { /* fine */ }
   process.exit(fails ? 1 : 0);

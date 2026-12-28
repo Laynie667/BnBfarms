@@ -55,6 +55,19 @@ const beepsTo=(k,mn)=>sent.slice(k).filter(([e,d])=>e==='AccountBeep'&&d.MemberN
   ok(sent.slice(k).some(([e,x])=>x&&/trough|feed|chew|eat|mouthful/.test(String(x.Content))&&/Moo/.test(String(x.Content))), 'an eating emote goes out');
   k=sent.length; handlers.AccountBeep({MemberNumber:500,Message:'drink'}); await drain(5500);
   ok(/water spot/.test(beepsTo(k,500).join(' ')), "can't drink away from a water spot");
+  // (Dec 28, seen live) water and food on the room's own map count too: the pond, the pet bowls
+  { const tiles = { '2,20': { Type: 'Water', Style: 'Pool' } }, objs = { '30,30': { Style: 'PetBowls' } };
+    W.MapManager = { Map: { getTile: (x, y) => tiles[x + ',' + y] || { Type: 'Floor', Style: 'Grass' }, getObject: (x, y) => objs[x + ',' + y] || null } };
+    const was = chars[2].MapData.Pos; chars[2].MapData.Pos = { X: 3, Y: 21 }; n.water = 20;
+    await wait(5200); k = sent.length; handlers.AccountBeep({ MemberNumber: 500, Message: 'drink' }); await drain(5500);
+    ok(n.water >= 79 && /from the pool/.test(beepsTo(k, 500).join(' ')), 'standin\' by the pond on the map, ?drink waters them', beepsTo(k, 500).join(' '));
+    chars[2].MapData.Pos = { X: 31, Y: 31 }; n.food = 20; const tr = d().troughs['trough-1'];
+    await wait(5200); k = sent.length; handlers.AccountBeep({ MemberNumber: 500, Message: 'eat' }); await drain(5500);
+    ok(n.food >= 69 && d().troughs['trough-1'] === tr && /from the pet bowls/.test(beepsTo(k, 500).join(' ')), '...and by the pet bowls ?eat feeds them, no trough helping used', beepsTo(k, 500).join(' '));
+    chars[2].MapData.Pos = { X: 40, Y: 40 };
+    await wait(5200); k = sent.length; handlers.AccountBeep({ MemberNumber: 500, Message: 'drink' }); await drain(5500);
+    ok(/pond/.test(beepsTo(k, 500).join(' ')), '...and away from any water the answer says a pond counts');
+    delete W.MapManager; chars[2].MapData.Pos = was; }
   // a BC+ bowl drink on the water spot
   chars[2].MapData.Pos={X:10,Y:10};
   handlers.ChatRoomMessage({Sender:500,Type:'Activity',Content:'ChatSelf-ItemMouth-BCP_BowlDrink',Dictionary:[{SourceCharacter:500},{TargetCharacter:500},{ActivityName:'BCP_BowlDrink'}]}); await drain();

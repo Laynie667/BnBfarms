@@ -467,7 +467,9 @@ export function droneLine(type, key, depth, vars, recent, rnd) {
   if (!Array.isArray(pool) || !pool.length) return "";
   const line = freshPick(pool, recent, r);
   const v = vars || {};
-  return line.replace(/%([nutkzcamfr])/g, (_, k) => String(v[k] != null ? v[k] : k === "u" ? "Unit 00" : k === "a" ? "animal" : ""));
+  // (Dec 28) a creature first in the line ("the boar is led up to the jar") starts it with a capital
+  return line.replace(/%([nutkzcamfr])/g, (_, k) => String(v[k] != null ? v[k] : k === "u" ? "Unit 00" : k === "a" ? "animal" : ""))
+    .replace(/^(["*(]?)(the|a|an) /, (m, q, w) => q + w.charAt(0).toUpperCase() + w.slice(1) + " ");
 }
 // LINES THAT DON'T COME ROUND AGAIN TOO SOON (Dec 9, Laynie: "make sure the drones lines dont repeat themselves too
 // much"). recent remembers the last RECENT_MAX lines said (by a short name for each; the Companion keeps it across

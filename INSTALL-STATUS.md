@@ -9,11 +9,11 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
-| Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.3** |
+| Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.4** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.2.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.131.4** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.131.5** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.3** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.32.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.131.5 + Barn life 1.4.4: Standin' by the pond drinks for the farm's count too: Barn life's ?drink and ?eat take the room map's own water and food (a pond, a well, the pet bowls, a table, a campfire), not only the farm's water-/trough- spots. A drone line startin' with a creature starts with a capital ("The boar is led up to the jar").**
 - **Bot 0.143.6 + Dispensary 0.40.3 + Breeding 1.5.1: Words that count right: twins read "carryin' 2 calves" (it said "calf" whatever the count), "the calves are comin'", and no more "the piglets wants it all". The Dispensary names sires plainly ("3 calves in there, by Rex and Moo"). The farm's ?health stops sayin' "not back yet" for a drop a reload cut short.**
 - **Bot 0.143.5 + Companion 0.131.4: The farm stops hearin' its own lines as yours: a farm line your Companion posts for you on a map (a pump line sayin' "cow", say) was read as you talkin', so it set off praise and teasin' back and forth. Days read "1 day" and "3 days" (they said "day(s)"), a due date says "in 2 days". The Setup check says when it last looked at GitHub.**
 - **Bot 0.143.4: Bot: a milking pump that can't milk someone now says why, once, to them alone: worn but not switched on, running on empty (it starts again when they fill back up), not set as making milk (?milkable on), or milk held back. It used to stay silent and look broken. The gear test's Companion-state check is fixed too (it counted after the panel was already sent).**

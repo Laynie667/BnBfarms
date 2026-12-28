@@ -23,6 +23,32 @@ export function connect(def) {
 }
 
 // pick one at random
+// (Dec 28) what's on the room's own map right by somebody, for a need: "water" (a pond, the sea, a well, a fountain, a sink,
+// the pet bowls…) or "food" (the pet bowls, a table, a kitchen, a cake, a campfire…). The name a line can call it, or "".
+// Like the Companion's needs (needs.js), so standin' by the pond waters you for the farm's count too.
+const MAP_WATER_OBJ = { PetBowls: "the pet bowls", Fountain: "the fountain", WishingWell: "the wishin' well", Barrel: "the water barrel", Sink: "the sink",
+  SinkDishes: "the sink", KitchenCounterSinkSingle: "the kitchen sink", KitchenCounterSinkWaterSingle: "the kitchen sink", Bathtub: "the tub",
+  ShowerHead: "the shower", Cooler: "the cooler", fridge: "the fridge" };
+const MAP_FOOD_OBJ = { PetBowls: "the pet bowls", Cooler: "the cooler", fridge: "the fridge", stove: "the stove", microwave: "the microwave",
+  KitchenCounterSingle: "the kitchen counter", KitchenCounterStoveElectricSingle: "the stove", KitchenCounterStoveGasSingle: "the stove",
+  TableBrown: "the table", CoffeeTable: "the table", JapaneseTable: "the low table", Kotatsu: "the kotatsu", WeddingCake: "the cake",
+  LogFire: "the campfire", HighChair: "the high chair", Pumpkin: "the pumpkin" };
+const MAP_WATER_TILE = { Pool: "the pool", Shallow: "the shallows", Swamp: "the swamp water", Waves: "the water", Sea: "the sea", Ocean: "the sea",
+  OceanCyan: "the sea", OceanCalm: "the sea" };
+export function mapNear(api, mn, need) {
+  try {
+    const p = api && api.pos && api.pos(mn), M = W.MapManager && W.MapManager.Map;
+    if (!p || !M || typeof M.getTile !== "function" || typeof M.getObject !== "function") return "";
+    let tile = "";
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const o = M.getObject(p.X + dx, p.Y + dy), t = M.getTile(p.X + dx, p.Y + dy), os = o && o.Style ? String(o.Style) : "";
+      const obj = (need === "water" ? MAP_WATER_OBJ : MAP_FOOD_OBJ)[os];
+      if (obj) return obj;
+      if (need === "water" && !tile && t && t.Type === "Water" && MAP_WATER_TILE[t.Style]) tile = MAP_WATER_TILE[t.Style];
+    }
+    return tile;
+  } catch (e) { return ""; }
+}
 export const pick = (list) => list[Math.floor(Math.random() * list.length)];
 // a whole number between lo and hi
 export const between = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.131.4
+// @version      0.131.5
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.131.4";
+  var VERSION = "0.131.5";
 
   // shared/species.js
   var WORDS = {
@@ -27969,7 +27969,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!Array.isArray(pool) || !pool.length) return "";
     const line3 = freshPick(pool, recent3, r);
     const v = vars || {};
-    return line3.replace(/%([nutkzcamfr])/g, (_, k) => String(v[k] != null ? v[k] : k === "u" ? "Unit 00" : k === "a" ? "animal" : ""));
+    return line3.replace(/%([nutkzcamfr])/g, (_, k) => String(v[k] != null ? v[k] : k === "u" ? "Unit 00" : k === "a" ? "animal" : "")).replace(/^(["*(]?)(the|a|an) /, (m, q2, w) => q2 + w.charAt(0).toUpperCase() + w.slice(1) + " ");
   }
   var RECENT_MAX = 400;
   var lineId = (l) => {

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.148.0
+// @version      0.149.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,8 +9042,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.148.0";
-  var COMPANION_VERSION = "0.135.0";
+  var VERSION = "0.149.0";
+  var COMPANION_VERSION = "0.136.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -9697,6 +9697,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       // the pillory · the pen after the winch · slow feet after glue or slime · how long the tickle rack and mirror box hold out
       TRAP_OVERFULL: 1.3,
       // traps can fill a belly this far past capacity (1.5 would pin them)
+      GEAR_WORDS: true,
+      // (Dec 29) the farm's collars get gold letters: their rank, unit or kind (10y-farm-gear.js)
       GEAR_DESC_MAX: 383,
       // the longest gear description: the game keeps 398 letters, less "BnB Farm gear. " in front (Dec 25)
       TENTACLE_CHANCE: 0.04,
@@ -42427,7 +42429,27 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const g of stallGear(mn)) out.push(g);
       if (suitOnNow(mn)) for (const g of suitGear(mn)) out.push(g);
       for (const g of symGear(mn)) out.push(g);
+      if (CFG.GEAR_WORDS) for (let i = 0; i < out.length; i++) {
+        const g = out[i];
+        if (g.slot !== "collar" || !g.desc || /\b(letter\w*|reading|engraved|embroidered)\b/i.test(g.desc)) continue;
+        const w = gearWordFor(mn);
+        if (!w) continue;
+        const add = " Gold letters across the front read: " + w + ".";
+        out[i] = Object.assign({}, g, { desc: String(g.desc).slice(0, CFG.GEAR_DESC_MAX - add.length) + add });
+      }
       return out;
+    }
+    function gearWordFor(mn) {
+      try {
+        const d = typeof dyDrone === "function" ? dyDrone(mn) : null;
+        if (d && d.unit != null) return String(unitName(d.unit)).toUpperCase().slice(0, 12);
+        if (isSubject(mn) && rankOfSubject(mn) >= 2) return String(subjRankName(mn)).toUpperCase().slice(0, 12);
+        if (!hasRole(mn, ROLE.LIVESTOCK)) return "PROPERTY";
+        const a = String(ANIMAL_WORD[speciesKey(mn)] || "stock").toUpperCase();
+        return (tierOf(mn) === "prize" ? "PRIZE " + a : a).slice(0, 12);
+      } catch (e) {
+        return "PROPERTY";
+      }
     }
     function trapAdminFor() {
       const subs = Object.values(L2.people).filter((x) => isSubject(x.mn));
@@ -87862,6 +87884,13 @@ A FLAVOURED GAG \xB7 name a taste in a gag's name or description
   (strawberry, cherry, honey, chocolate, mint, bubblegum, caramel,
   candy cane, cream, seed, hay...) and whoever wears it tastes it,
   and drools the colour of it. Cream or seed feeds ?hooked.
+
+WORDS ON GEAR \xB7 a collar, corset or belt whose description says
+  what's written on it ("gold letters reading GOOD COW", lettered
+  "Breed Me" in pink thread, engraved: PROPERTY) shows those words
+  on the piece, for anybody running the Companion or Dispensary.
+  Gold unless you name another colour (silver, pink, white, black,
+  red, purple, blue). The farm's own collars say who you are.
 
 SHARE IT \xB7 ?submit sends the farm a craft or an outfit code. The
   proprietors look it over, and the farm can use it after.`,

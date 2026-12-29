@@ -34,6 +34,7 @@
 import LIST from "./ink-designs.json";
 import { LIVE_BY, isLive, valuesFor, picture, loadLiveArt, cleanValues } from "./live.js";
 import { openInkPanel } from "./panel.js";
+import { gearWordsPass } from "./gearwords.js";   // words on gear: gold letters on a lettered collar, corset or belt (Dec 29)
 
 export const INK_HOST = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/ink/v2/";
 const LIVE_HOST = INK_HOST + "live/";   // (no pictures there: a live design's address, for us to draw in its place)
@@ -427,6 +428,7 @@ export function registerInk(W, mod) {
     // breasts are on. It sits on them, not under them. Nov 18.)
     hook("CommonDrawAppearanceBuild", 5, (args, next) => {
       const C = args[0], cb = args[1]; if (!cb || typeof cb !== "object") return next(args);
+      let gw = null; try { gw = gearWordsPass(W, C); } catch (e) { gw = null; }   // (a lettered piece's words go on right after it: gearwords.js)
       const sized = (o, it) => {
         const f = (it && it.Property && it.Property.FarmInk) || {}, sz = (f.sz || 1) * kOf(it), kx = sz * (f.sw || 1) / RES, ky = sz * (f.sh || 1) / RES;
         o = Object.assign({}, o); o.ScaleX = (o.ScaleX == null ? 1 : o.ScaleX) * kx; o.ScaleY = (o.ScaleY == null ? 1 : o.ScaleY) * ky; return o;
@@ -451,6 +453,7 @@ export function registerInk(W, mod) {
         return o;
       };
       const wrap = (f, plain) => (typeof f !== "function" ? f : function (src, x, y, o) {
+        if (gw) try { gw.see(plain === cb.drawImageBlink ? "blink" : "main", plain, this, src, x, y, o); } catch (e) { /* the gear's drawn as ever */ }
         if (typeof src === "string") {
           // a farm's mark: the brand's own picture, at this slot's size, healin' like any of the farm's
           const mm = (src.indexOf("/FarmMark") > 0 || src.indexOf("/FarmTat") > 0) && src.indexOf("/live/") < 0 ? MARK_SRC.exec(src) : null;
@@ -464,6 +467,7 @@ export function registerInk(W, mod) {
         return f.call(this, src, x, y, o);
       });
       const out = next([args[0], Object.assign({}, cb, { drawImage: wrap(cb.drawImage, cb.drawImage), drawImageBlink: wrap(cb.drawImageBlink, cb.drawImageBlink), drawImageColorize: wrap(cb.drawImageColorize, cb.drawImage), drawImageColorizeBlink: wrap(cb.drawImageColorizeBlink, cb.drawImageBlink) }), ...args.slice(2)]);
+      if (gw) try { gw.end("main", cb.drawImage, cb); if (typeof cb.drawImageBlink === "function") gw.end("blink", cb.drawImageBlink, cb); } catch (e) { /* fine */ }
       try { note(W, C, seen, notReady); } catch (e) { /* fine */ }
       return out;
     });

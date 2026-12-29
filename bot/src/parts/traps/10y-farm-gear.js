@@ -115,8 +115,28 @@
     if (parasiteOn(mn)) for (const g of parasiteGear(mn)) out.push(g);
     for (const g of stallGear(mn)) out.push(g);   // strapped into the milkin' stall, their own switch (10k3-stall-gear.js)
     if (suitOnNow(mn)) for (const g of suitGear(mn)) out.push(g);
-    for (const g of symGear(mn)) out.push(g);   // a symbiote, as far as it's grown (10v5-symbiote-spread.js)   // the livin' suit, as far as it has spread (10y5-cursed.js)   // lips, suckers, root: whatever has bloomed (10v2-parasite-more.js)
+    for (const g of symGear(mn)) out.push(g);
+    // WORDS ON GEAR (Dec 29): the farm's own collars say who they're on, in gold letters across the front: their rank,
+    // their unit number, their kind. Everybody's Companion reads it off the description and draws it (shared/ink/gearwords.js)
+    if (CFG.GEAR_WORDS) for (let i = 0; i < out.length; i++){
+      const g = out[i];
+      if (g.slot !== "collar" || !g.desc || /\b(letter\w*|reading|engraved|embroidered)\b/i.test(g.desc)) continue;
+      const w = gearWordFor(mn); if (!w) continue;
+      const add = " Gold letters across the front read: " + w + ".";
+      out[i] = Object.assign({}, g, { desc: String(g.desc).slice(0, CFG.GEAR_DESC_MAX - add.length) + add });
+    }   // a symbiote, as far as it's grown (10v5-symbiote-spread.js)   // the livin' suit, as far as it has spread (10y5-cursed.js)   // lips, suckers, root: whatever has bloomed (10v2-parasite-more.js)
     return out;
+  }
+  // what the farm letters on their collar: a drone's unit, a broodmother's rank, a prize's ribbon, else their kind
+  function gearWordFor(mn){
+    try {
+      const d = typeof dyDrone === "function" ? dyDrone(mn) : null;
+      if (d && d.unit != null) return String(droneUnitName(d.unit)).toUpperCase().slice(0, 12);
+      if (isSubject(mn) && rankOfSubject(mn) >= 2) return String(subjRankName(mn)).toUpperCase().slice(0, 12);
+      if (!hasRole(mn, ROLE.LIVESTOCK)) return "PROPERTY";
+      const a = String(ANIMAL_WORD[speciesKey(mn)] || "stock").toUpperCase();
+      return (tierOf(mn) === "prize" ? "PRIZE " + a : a).slice(0, 12);
+    } catch(e){ return "PROPERTY"; }
   }
   // the proprietors' own card: who's signed up, what's set, what's runnin'
   function trapAdminFor(){

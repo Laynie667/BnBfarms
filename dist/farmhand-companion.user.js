@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.135.0
+// @version      0.136.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -7566,6 +7566,270 @@ One of mods you are using is using an old version of SDK. It will work for now b
     note = "";
   }
 
+  // shared/ink/gearwords.js
+  var WORD_GROUPS = { ItemNeck: "neck", Corset: "waist", ItemTorso: "waist", ItemTorso2: "waist", ItemPelvis: "belt" };
+  var SPOT = { neck: [250, 218, 46], waist: [250, 385, 110], belt: [250, 548, 70] };
+  var MAX_PX = { neck: 11, waist: 20, belt: 13 };
+  var MAX_H = { neck: 24, waist: 44, belt: 26 };
+  var MIN_PX = 7;
+  var COLOURS = {
+    gold: { stops: ["#fff6c4", "#f2c94c", "#b8860b", "#ffe082"], edge: "#3d2600" },
+    silver: { stops: ["#ffffff", "#d9dde3", "#8a8f99", "#f2f4f7"], edge: "#22252b" },
+    pink: { stops: ["#ffe3f1", "#ff7ab8", "#c2186b", "#ffb3d6"], edge: "#4a0a29" },
+    white: { stops: ["#ffffff", "#f4f4f4", "#d8d8d8", "#ffffff"], edge: "#333333" },
+    black: { stops: ["#5a5a5a", "#1c1c1c", "#000000", "#3a3a3a"], edge: "#bfbfbf" },
+    red: { stops: ["#ffb3b3", "#e53935", "#8e0000", "#ff6f6f"], edge: "#2b0000" },
+    purple: { stops: ["#ecd2ff", "#a259e6", "#5b1a99", "#cfa3f5"], edge: "#1f0638" },
+    blue: { stops: ["#d6ecff", "#3d8bfd", "#0b3d91", "#9cc8ff"], edge: "#04163a" }
+  };
+  var COLOUR_RE = /\b(gold|golden|gilt|gilded|silver|pink|white|black|red|purple|blue)\b[^.;,\n]{0,14}?\b(letter|lettered|lettering|letters|writing|words|script|stitching|thread|paint|ink|embroider\w*|engrav\w*|print\w*)/i;
+  var QUOTED_RE = /\b(letter\w*|engrav\w*|embroider\w*|stamp\w*|emboss\w*|print\w*|written|writing|spell\w*|reads?|reading|says?|saying|words?|inscri\w*|branded|monogram\w*)\b[^"“”\n]{0,40}["“]([^"”\n]{1,24})["”]/i;
+  var CAPS_RE = /\b(?:reading|reads|read|saying|says|spelling|spells|inscribed|engraved|embroidered|lettered|stamped)\s*(?:with\s+|in\s+\w+\s+)?:?\s+([A-Z0-9♥][A-Z0-9&'!♥ .-]{0,22}[A-Z0-9!♥])(?![a-z])/;
+  var decode = (W45, d) => {
+    try {
+      if (W45 && W45.CraftingDescription && typeof W45.CraftingDescription.Decode === "function") return W45.CraftingDescription.Decode(d);
+    } catch (e) {
+    }
+    return d;
+  };
+  var seen = /* @__PURE__ */ new Map();
+  function gearWordsOf(W45, it) {
+    if (!it || !it.Craft || !it.Asset || !it.Asset.Group || !WORD_GROUPS[it.Asset.Group.Name]) return null;
+    const raw = String(it.Craft.Description || "");
+    if (!raw) return null;
+    if (seen.has(raw)) return seen.get(raw);
+    const d = String(decode(W45, raw));
+    let t = null;
+    const q2 = QUOTED_RE.exec(d);
+    if (q2) t = q2[2];
+    if (!t) {
+      const c = CAPS_RE.exec(d);
+      if (c) t = c[1];
+    }
+    t = t ? t.replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().replace(/[.\s-]+$/, "").slice(0, 22) : "";
+    const cm = COLOUR_RE.exec(d), word2 = cm ? cm[1].toLowerCase() : "gold";
+    const col = /^(golden|gilt|gilded)$/.test(word2) ? "gold" : word2;
+    const out = t ? { t, col: COLOURS[col] ? col : "gold" } : null;
+    seen.set(raw, out);
+    if (seen.size > 300) seen.delete(seen.keys().next().value);
+    return out;
+  }
+  var boxes = /* @__PURE__ */ new Map();
+  function alphaBox(D2, w, h2) {
+    let x0 = w, y0 = h2, x1 = -1, y1 = -1;
+    for (let y = 0; y < h2; y++) for (let x = 0; x < w; x++) if (D2[(y * w + x) * 4 + 3] > 40) {
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    return x1 >= 0 ? [x0, y0, x1 + 1, y1 + 1] : false;
+  }
+  var boxWait = /* @__PURE__ */ new Map();
+  var canvasBoxes = /* @__PURE__ */ new WeakMap();
+  function boxOf(W45, src, C3) {
+    if (src && typeof src === "object") {
+      if (canvasBoxes.has(src)) return canvasBoxes.get(src);
+      let b = false;
+      try {
+        const g = src.getContext && src.getContext("2d");
+        if (g && src.width && src.height) b = alphaBox(g.getImageData(0, 0, src.width, src.height).data, src.width, src.height);
+      } catch (e) {
+        b = false;
+      }
+      canvasBoxes.set(src, b);
+      return b;
+    }
+    if (boxes.has(src)) {
+      const b = boxes.get(src);
+      if (b === null && C3 && boxWait.has(src)) boxWait.get(src).add(C3);
+      return b;
+    }
+    boxes.set(src, null);
+    boxWait.set(src, new Set(C3 ? [C3] : []));
+    const done = (b) => {
+      boxes.set(src, b);
+      const who2 = boxWait.get(src);
+      boxWait.delete(src);
+      if (who2) who2.forEach((c) => {
+        c.MustDraw = true;
+      });
+    };
+    try {
+      const img2 = new W45.Image();
+      img2.crossOrigin = "anonymous";
+      img2.onload = () => {
+        let b = false;
+        try {
+          const c = W45.document.createElement("canvas");
+          c.width = img2.width;
+          c.height = img2.height;
+          const g = c.getContext("2d");
+          g.drawImage(img2, 0, 0);
+          b = alphaBox(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+        } catch (e) {
+          b = false;
+        }
+        done(b);
+      };
+      img2.onerror = () => done(false);
+      img2.src = src;
+    } catch (e) {
+      boxes.set(src, false);
+      boxWait.delete(src);
+    }
+    return null;
+  }
+  var num = (v) => typeof v === "number" ? v : v && typeof v === "object" && typeof v[""] === "number" ? v[""] : null;
+  function assetAt(A) {
+    if (!A) return [0, 0];
+    const G = A.Group || {};
+    const L = num(A.DrawingLeft) ?? num(A.Left) ?? num(G.DrawingLeft) ?? num(G.Left) ?? 0;
+    const T3 = num(A.DrawingTop) ?? num(A.Top) ?? num(G.DrawingTop) ?? num(G.Top) ?? 0;
+    return [L, T3];
+  }
+  var pics = /* @__PURE__ */ new Map();
+  function lettersPic(W45, t, col, px, maxW, maxH) {
+    const key3 = t + "|" + col + "|" + px + "|" + maxW + "|" + maxH;
+    if (pics.has(key3)) return pics.get(key3);
+    const c = W45.document.createElement("canvas"), g = c.getContext("2d");
+    const font = (n) => "bold " + n + "px Georgia, 'Times New Roman', serif";
+    const widest = (lines2, n) => {
+      g.font = font(n);
+      return Math.max(...lines2.map((l) => g.measureText(l).width));
+    };
+    const sizeFor = (lines2) => {
+      let n = Math.min(px, Math.floor(maxH / (lines2.length * 1.12)));
+      while (n > 4 && widest(lines2, n) > maxW) n -= 1;
+      return n;
+    };
+    let lines = [t], s = sizeFor(lines);
+    if (s < MIN_PX && / /.test(t)) {
+      const sp = [...t].map((ch, i) => ch === " " ? i : -1).filter((i) => i > 0);
+      const at = sp.reduce((a, b) => Math.abs(b - t.length / 2) < Math.abs(a - t.length / 2) ? b : a);
+      const two2 = [t.slice(0, at).trim(), t.slice(at + 1).trim()], s2 = sizeFor(two2);
+      if (s2 > s) {
+        lines = two2;
+        s = s2;
+      }
+    }
+    const lh = Math.round(s * 1.12), pad = Math.max(2, Math.ceil(s * 0.2));
+    const w = Math.ceil(widest(lines, s) + pad * 2), h2 = Math.ceil(lh * lines.length + pad);
+    c.width = w;
+    c.height = h2;
+    g.font = font(s);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    const C3 = COLOURS[col] || COLOURS.gold;
+    g.lineJoin = "round";
+    g.lineWidth = Math.max(1.5, s * 0.16);
+    g.strokeStyle = C3.edge;
+    lines.forEach((l, i) => {
+      const y = h2 / 2 + (i - (lines.length - 1) / 2) * lh + s * 0.04;
+      const grd = g.createLinearGradient(0, y - s * 0.4, 0, y + s * 0.4);
+      C3.stops.forEach((st4, k) => grd.addColorStop(k / (C3.stops.length - 1), st4));
+      g.strokeText(l, w / 2, y);
+      g.fillStyle = grd;
+      g.fillText(l, w / 2, y);
+    });
+    const out = { url: c.toDataURL("image/png"), w, h: h2, lines: lines.length, px: s };
+    pics.set(key3, out);
+    if (pics.size > 60) pics.delete(pics.keys().next().value);
+    return out;
+  }
+  var loads = /* @__PURE__ */ new Map();
+  function readyFor(W45, C3, url) {
+    try {
+      const cache3 = W45.GLDrawImageCache || W45.DrawImageCache;
+      if (!cache3 || typeof cache3.get !== "function") return true;
+      const e = cache3.get(url);
+      if (!e || typeof e.isLoaded !== "function" || e.isLoaded()) return true;
+      let who2 = loads.get(url);
+      if (who2) {
+        who2.add(C3);
+        return false;
+      }
+      who2 = /* @__PURE__ */ new Set([C3]);
+      loads.set(url, who2);
+      Promise.resolve(typeof e.loaded === "function" ? e.loaded() : null).then(() => who2.forEach((c) => {
+        c.MustDraw = true;
+      }), () => {
+      }).finally(() => loads.delete(url));
+      return false;
+    } catch (e) {
+      return true;
+    }
+  }
+  function gearWordsPass(W45, C3) {
+    if (!C3 || !Array.isArray(C3.Appearance)) return null;
+    const pose2 = [].concat(C3.ActivePose || [], C3.PoseMapping && Object.values(C3.PoseMapping) || []).join(" ");
+    if (/Hogtied|AllFours/.test(pose2)) return null;
+    const lettered = {};
+    for (const it of C3.Appearance) {
+      const g = it && it.Asset && it.Asset.Group && it.Asset.Group.Name;
+      if (g && WORD_GROUPS[g]) {
+        const w = gearWordsOf(W45, it);
+        if (w) lettered[g] = w;
+      }
+    }
+    if (!Object.keys(lettered).length) return null;
+    const curOf = {};
+    const groupOf4 = (src) => {
+      const m = /\/Female3DCG\/([A-Za-z0-9]+)\//.exec(src);
+      return m ? m[1] : "";
+    };
+    const flush3 = (ch, draw5, self) => {
+      const p = curOf[ch];
+      curOf[ch] = null;
+      if (!p) return;
+      const w = lettered[p.g], where = WORD_GROUPS[p.g];
+      let bx = null, waiting = false;
+      for (const [src, x, y] of p.layers) {
+        const b = boxOf(W45, src, C3);
+        if (b === null) {
+          waiting = true;
+          continue;
+        }
+        if (!b) continue;
+        const r = [x + b[0], y + b[1], x + b[2], y + b[3]];
+        if (!bx || r[2] - r[0] > bx[2] - bx[0]) bx = r;
+      }
+      if (!bx && waiting) return;
+      let cx, cy, span;
+      if (bx) {
+        cx = (bx[0] + bx[2]) / 2;
+        cy = where === "waist" ? bx[1] + (bx[3] - bx[1]) * 0.45 : (bx[1] + bx[3]) / 2;
+        span = (bx[2] - bx[0]) * (where === "neck" ? 0.86 : 0.72);
+      } else {
+        const [fx2, fy, fw] = SPOT[where], it = C3.Appearance.find((x) => x && x.Asset && x.Asset.Group && x.Asset.Group.Name === p.g);
+        const [L, T3] = assetAt(it && it.Asset), [, x0, y0] = p.layers[0];
+        cx = fx2 + (x0 - L);
+        cy = fy + (y0 - T3);
+        span = fw;
+      }
+      const pic = lettersPic(W45, w.t, w.col, MAX_PX[where], Math.max(18, span), MAX_H[where]);
+      if (!readyFor(W45, C3, pic.url)) return;
+      draw5.call(self, pic.url, Math.round(cx - pic.w / 2), Math.round(cy - pic.h / 2), {});
+    };
+    return {
+      // before each picture the game draws: true when it's one of a lettered piece's layers
+      // ch: which canvas ("main" or "blink"); draw: that canvas's plain drawImage
+      see(ch, draw5, self, src, x, y, o) {
+        const from = typeof src === "string" ? src : src && typeof src.__farmFrom === "string" ? src.__farmFrom : null;
+        if (!from) return;
+        const g = groupOf4(from), cur = curOf[ch];
+        if (cur && g !== cur.g) flush3(ch, draw5, self);
+        if (lettered[g]) {
+          if (!curOf[ch]) curOf[ch] = { g, layers: [] };
+          curOf[ch].layers.push([src, x, y, o]);
+        }
+      },
+      end(ch, draw5, self) {
+        if (curOf[ch]) flush3(ch, draw5, self);
+      }
+    };
+  }
+
   // shared/ink/ink.js
   var INK_HOST = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/ink/v2/";
   var LIVE_HOST = INK_HOST + "live/";
@@ -7598,10 +7862,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var TITLES = {};
   var MANIFEST = {};
   var K = {};
-  var SPOT = {};
+  var SPOT2 = {};
   for (const kind of ["FarmInk", "FarmBrand"]) for (const a of ink_designs_default.groups[kind]) {
     TITLES[kind + ":" + a.name] = a.title;
-    SPOT[kind + ":" + a.name] = a.spot;
+    SPOT2[kind + ":" + a.name] = a.spot;
     if (a.live) MANIFEST[a.name] = a;
     const w = wombFit(a), k = Math.round((a.k || 1) * (w ? w.f : 1) * 1e3) / 1e3;
     if (k !== 1) K[kind + ":" + a.name] = k;
@@ -7609,7 +7873,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var CHEST_UP = { Large: -6, XLarge: -12 };
   var CHEST_SPOTS = /* @__PURE__ */ new Set(["chest", "heart"]);
   var chestDy = (C3, kind, name) => {
-    if (!kind || !CHEST_SPOTS.has(SPOT[kind + ":" + name])) return 0;
+    if (!kind || !CHEST_SPOTS.has(SPOT2[kind + ":" + name])) return 0;
     const up = C3 && Array.isArray(C3.Appearance) ? C3.Appearance.find((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === "BodyUpper") : null;
     return up && CHEST_UP[up.Asset.Name] || 0;
   };
@@ -8151,6 +8415,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook5("CommonDrawAppearanceBuild", 5, (args, next) => {
         const C3 = args[0], cb = args[1];
         if (!cb || typeof cb !== "object") return next(args);
+        let gw = null;
+        try {
+          gw = gearWordsPass(W45, C3);
+        } catch (e) {
+          gw = null;
+        }
         const sized = (o, it) => {
           const f = it && it.Property && it.Property.FarmInk || {}, sz = (f.sz || 1) * kOf(it), kx = sz * (f.sw || 1) / RES, ky = sz * (f.sh || 1) / RES;
           o = Object.assign({}, o);
@@ -8158,7 +8428,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
           o.ScaleY = (o.ScaleY == null ? 1 : o.ScaleY) * ky;
           return o;
         };
-        const seen4 = /* @__PURE__ */ new Set(), notReady = [];
+        const seen5 = /* @__PURE__ */ new Set(), notReady = [];
         const ready2 = (u) => {
           try {
             const c = W45.GLDrawImageCache;
@@ -8193,6 +8463,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
           return o;
         };
         const wrap = (f, plain3) => typeof f !== "function" ? f : function(src, x, y, o) {
+          if (gw) try {
+            gw.see(plain3 === cb.drawImageBlink ? "blink" : "main", plain3, this, src, x, y, o);
+          } catch (e) {
+          }
           if (typeof src === "string") {
             const mm = (src.indexOf("/FarmMark") > 0 || src.indexOf("/FarmTat") > 0) && src.indexOf("/live/") < 0 ? MARK_SRC.exec(src) : null;
             if (mm) {
@@ -8201,7 +8475,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               const u = src.replace("/" + mm[1] + "/", "/" + picKind(mm[1]) + "/");
               const o3 = aged(sized(o, it), it, mm[3]);
               if (o3.Alpha === 0) return void 0;
-              seen4.add(mm[2]);
+              seen5.add(mm[2]);
               if (!ready2(u)) notReady.push(mm[2]);
               if (statue(plain3, this, u, x, y, o3)) return void 0;
               return f.call(this, u, x, y, o3);
@@ -8209,7 +8483,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             const lm = src.indexOf("/live/") > 0 ? LIVE_SRC.exec(src) : null;
             if (lm) {
               const u = liveSrc(W45, C3, lm[1], lm[2], lm[3]);
-              seen4.add(lm[2]);
+              seen5.add(lm[2]);
               if (!u) {
                 notReady.push(lm[2] + " (not drawn yet)");
                 return void 0;
@@ -8228,7 +8502,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               o = aged(sized(o, it), it, sm[3]);
               if (o.Alpha === 0) return void 0;
               y += chestDy(C3, sm[1], sm[2]);
-              seen4.add(sm[2]);
+              seen5.add(sm[2]);
               if (!ready2(src)) notReady.push(sm[2]);
               if (statue(plain3, this, src, x, y, o)) return void 0;
             }
@@ -8236,8 +8510,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
           return f.call(this, src, x, y, o);
         };
         const out = next([args[0], Object.assign({}, cb, { drawImage: wrap(cb.drawImage, cb.drawImage), drawImageBlink: wrap(cb.drawImageBlink, cb.drawImageBlink), drawImageColorize: wrap(cb.drawImageColorize, cb.drawImage), drawImageColorizeBlink: wrap(cb.drawImageColorizeBlink, cb.drawImageBlink) }), ...args.slice(2)]);
+        if (gw) try {
+          gw.end("main", cb.drawImage, cb);
+          if (typeof cb.drawImageBlink === "function") gw.end("blink", cb.drawImageBlink, cb);
+        } catch (e) {
+        }
         try {
-          note2(W45, C3, seen4, notReady);
+          note2(W45, C3, seen5, notReady);
         } catch (e) {
         }
         return out;
@@ -8355,12 +8634,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return st4;
   }
   var DIAG = [];
-  function note2(W45, C3, seen4, notReady) {
+  function note2(W45, C3, seen5, notReady) {
     if (!C3 || !Array.isArray(C3.Appearance)) return;
     const pose2 = [].concat(C3.ActivePose || [], C3.Pose || []).join(",");
     if (/AllFours|Hogtied/.test(pose2)) return;
     const worn2 = C3.Appearance.filter((it) => it && it.Asset && it.Asset.Group && ours(it.Asset.Group.Name)).map((it) => it.Asset.Name);
-    const missing2 = worn2.filter((n) => !seen4.has(n));
+    const missing2 = worn2.filter((n) => !seen5.has(n));
     if (!missing2.length && !notReady.length) return;
     DIAG.push({ t: Date.now(), who: C3.MemberNumber, name: String(C3.Nickname || C3.Name || ""), missing: missing2, notReady: [...new Set(notReady)] });
     if (DIAG.length > 40) DIAG.shift();
@@ -8409,7 +8688,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.135.0";
+  var VERSION = "0.136.0";
 
   // shared/species.js
   var WORDS = {
@@ -9596,11 +9875,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         if (typeof W45.DrawGetImage !== "function") return src;
         const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W45.DrawCacheImage, W45.DrawImageCache].filter((c) => c && typeof c.get === "function");
         if (!lists.length) return src;
-        let seen4 = null;
+        let seen5 = null;
         const kept2 = lists.map((c) => [c, Object.prototype.hasOwnProperty.call(c, "get"), c.get]);
         try {
           for (const [c] of kept2) c.get = function(k) {
-            if (seen4 == null) seen4 = k;
+            if (seen5 == null) seen5 = k;
             return { isLoaded: () => false, data: void 0, complete: false };
           };
           W45.DrawGetImage(src);
@@ -9611,7 +9890,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             else delete c.get;
           }
         }
-        return typeof seen4 === "string" && seen4 ? seen4 : src;
+        return typeof seen5 === "string" && seen5 ? seen5 : src;
       });
       const LAZY = { on: false, t0: 0, ms: 0, fitted: 0, put: 0, waiting: 0, learning: false, drew: false };
       const putOff2 = () => {
@@ -10433,7 +10712,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           if (y0 < 0) continue;
           spans.push([k, y0, s.L.slice(y0, y1 + 1), s.R.slice(y0, y1 + 1), s.bottom == null ? -1 : s.bottom]);
         }
-        const num2 = (v) => typeof v === "number" || Array.isArray(v) && v.every((n) => n === null || typeof n === "number" || Array.isArray(n) && n.every((m) => typeof m === "number"));
+        const num3 = (v) => typeof v === "number" || Array.isArray(v) && v.every((n) => n === null || typeof n === "number" || Array.isArray(n) && n.every((m) => typeof m === "number"));
         return {
           v: 1,
           spans: spans.slice(-240),
@@ -10443,11 +10722,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           holdSig: BREAST.holdSig || "",
           band: Object.assign({}, BREAST.band),
           hands: BREAST.handsBehind === void 0 ? null : !!BREAST.handsBehind,
-          cover: [...BREAST.cover].filter(([, v]) => num2(v)).slice(-1500),
+          cover: [...BREAST.cover].filter(([, v]) => num3(v)).slice(-1500),
           mcover: [...MOULD.cover].filter(([, v]) => typeof v === "number").slice(-400),
           prof: [...MOULD.prof].slice(-300).map(([src, p]) => [src, p.L, p.R, p.w, p.h]),
           skin: [...BELLY.skin].filter(([, v]) => Array.isArray(v)).slice(-60),
-          halves: [...BREAST.halves].filter(([, v]) => num2(v)).slice(-200)
+          halves: [...BREAST.halves].filter(([, v]) => num3(v)).slice(-200)
         };
       }
       const listy = (a) => Array.isArray(a) || ArrayBuffer.isView(a);
@@ -12461,11 +12740,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       while (neck < h2 * 0.6 && wide(neck) < topW * 1.25) neck++;
       return { img: c, w, h: h2, ref, jx: jx < 0 ? w / 2 : jx, nx: nx < 0 ? w / 2 : nx, neck, jw: wide(Math.round(h2 * 0.85)) || w * 0.6 };
     }
-    function loadStamps(base2, done, pics) {
+    function loadStamps(base2, done, pics2) {
       for (const [kind, files] of Object.entries(STAMP_FILES)) {
         const names2 = Object.values(files).flat(), got = {};
         for (const n of names2) {
-          const im = new Image(), src = pics && pics[kind] && pics[kind][n];
+          const im = new Image(), src = pics2 && pics2[kind] && pics2[kind][n];
           if (!src && /^https?:/.test(base2)) im.crossOrigin = "anonymous";
           im.onload = () => {
             got[n] = picOf(im);
@@ -13835,13 +14114,13 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var farmToo = () => !P().woNoFarm;
   var woNoMess = (mn) => !!P().woNoMess && !!woWho() && Number(mn) === woWho();
   var woFlatBelly = (mn) => !!P().woFlatBelly && !!woWho() && Number(mn) === woWho();
-  var seen = /* @__PURE__ */ new Map();
+  var seen2 = /* @__PURE__ */ new Map();
   function namesOf(mn) {
     const c = (W5.ChatRoomCharacter || []).find((x) => x && x.MemberNumber === mn);
-    let s = seen.get(mn);
+    let s = seen2.get(mn);
     if (!s) {
       s = /* @__PURE__ */ new Set();
-      seen.set(mn, s);
+      seen2.set(mn, s);
     }
     if (c) {
       for (const n of [c.Nickname, c.Name]) if (n && String(n).length > 1) s.add(String(n));
@@ -14472,12 +14751,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   function clean(d) {
     if (!d || typeof d !== "object") return null;
-    const num2 = (v, lo, hi, def) => typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def;
+    const num3 = (v, lo, hi, def) => typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def;
     const s = DEFAULTS();
-    s.cup = Math.round(num2(d.cup, 0, 20, 12));
+    s.cup = Math.round(num3(d.cup, 0, 20, 12));
     for (const k of ["full", "hang", "apart", "x", "y", "nip", "nipY", "nipX"]) {
       const v = d.breast && d.breast[k];
-      if (typeof v === "number" && isFinite(v)) s.breast[k] = num2(v, -100, 100, 0);
+      if (typeof v === "number" && isFinite(v)) s.breast[k] = num3(v, -100, 100, 0);
     }
     let n = 0;
     for (const [k, v] of Object.entries(d.wear || {})) if (n < 80 && /^[\w/ -]{1,80}$/.test(k) && ["behind", "plain", "nipple", ""].includes(v)) {
@@ -14488,18 +14767,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     for (const k of ["std", "AllFours", "Hogtied"]) {
       const f = d.belly && d.belly[k];
       if (!f || typeof f !== "object") continue;
-      s.belly[k] = { on: !!f.on, behind: !!f.behind, flat: !!f.flat, rx: num2(f.rx, 20, 170, 70), ry: num2(f.ry, 20, 190, 80), sag: num2(f.sag, 0, 0.5, 0.22), x: num2(f.x, -120, 120, 0), y: num2(f.y, -200, 200, 0), cut: num2(f.cut, 0.2, 1, 0.74) };
+      s.belly[k] = { on: !!f.on, behind: !!f.behind, flat: !!f.flat, rx: num3(f.rx, 20, 170, 70), ry: num3(f.ry, 20, 190, 80), sag: num3(f.sag, 0, 0.5, 0.22), x: num3(f.x, -120, 120, 0), y: num3(f.y, -200, 200, 0), cut: num3(f.cut, 0.2, 1, 0.74) };
     }
     s.auto = d.auto !== false;
     s.tuck = d.tuck !== false;
     s.dress = d.dress !== false;
-    if (d.gen && typeof d.gen === "object") s.gen = { inches: Math.round(num2(d.gen.inches, GEN_IN[0], GEN_IN[1], 6)), balls: Math.round(num2(d.gen.balls, GEN_BALLS[0], GEN_BALLS[1], 3)), pent: !!d.gen.pent, style: Math.round(num2(d.gen.style, 0, 2, 0)) };
+    if (d.gen && typeof d.gen === "object") s.gen = { inches: Math.round(num3(d.gen.inches, GEN_IN[0], GEN_IN[1], 6)), balls: Math.round(num3(d.gen.balls, GEN_BALLS[0], GEN_BALLS[1], 3)), pent: !!d.gen.pent, style: Math.round(num3(d.gen.style, 0, 2, 0)) };
     s.mould = { items: (Array.isArray(d.mould && d.mould.items) ? d.mould.items : []).filter((k) => typeof k === "string" && /^[\w/ -]{1,80}$/.test(k)).slice(0, 60), mode: {} };
     for (const [k, m] of Object.entries(d.mould && d.mould.mode || {})) if (s.mould.items.includes(k) && ["wide", "over", "under"].includes(m)) s.mould.mode[k] = m;
     if (d.brand && typeof d.brand === "object") {
       const b = d.brand, places = {};
-      for (const [k, p] of Object.entries(b.places || {})) if (/^(hip|thigh|chest|shoulder)[LR]$|^(mons|tummy)$/.test(k) && p && typeof p === "object") places[k] = { size: num2(p.size, 16, 200, 46), angle: num2(p.angle, -180, 180, 0), dx: num2(p.dx, -80, 80, 0), dy: num2(p.dy, -80, 80, 0) };
-      s.brand = { art: b.art === "full" ? "full" : "mark", look: ["seared", "healed", "ink"].includes(b.look) ? b.look : "seared", size: num2(b.size, 16, 200, 46), places };
+      for (const [k, p] of Object.entries(b.places || {})) if (/^(hip|thigh|chest|shoulder)[LR]$|^(mons|tummy)$/.test(k) && p && typeof p === "object") places[k] = { size: num3(p.size, 16, 200, 46), angle: num3(p.angle, -180, 180, 0), dx: num3(p.dx, -80, 80, 0), dy: num3(p.dy, -80, 80, 0) };
+      s.brand = { art: b.art === "full" ? "full" : "mark", look: ["seared", "healed", "ink"].includes(b.look) ? b.look : "seared", size: num3(b.size, 16, 200, 46), places };
     }
     return s;
   }
@@ -15531,11 +15810,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       c.height = img2.height;
       const x = c.getContext("2d");
       x.drawImage(img2, 0, 0);
-      const W45 = c.width, H2 = c.height, d = x.getImageData(0, 0, W45, H2).data, seen4 = new Uint8Array(W45 * H2), out = [];
+      const W45 = c.width, H2 = c.height, d = x.getImageData(0, 0, W45, H2).data, seen5 = new Uint8Array(W45 * H2), out = [];
       for (let i = 0; i < W45 * H2; i++) {
-        if (seen4[i] || d[i * 4 + 3] < 16) continue;
+        if (seen5[i] || d[i * 4 + 3] < 16) continue;
         const q2 = [i];
-        seen4[i] = 1;
+        seen5[i] = 1;
         let x0 = W45, y0 = H2, x1 = 0, y1 = 0, n = 0;
         while (q2.length) {
           const p = q2.pop(), px = p % W45, py = p / W45 | 0;
@@ -15548,8 +15827,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             const nx = px + dx, ny = py + dy;
             if (nx < 0 || ny < 0 || nx >= W45 || ny >= H2) continue;
             const k = ny * W45 + nx;
-            if (!seen4[k] && d[k * 4 + 3] >= 16) {
-              seen4[k] = 1;
+            if (!seen5[k] && d[k * 4 + 3] >= 16) {
+              seen5[k] = 1;
               q2.push(k);
             }
           }
@@ -16519,7 +16798,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             console.warn("[Farmhand Companion] messes:", e);
           }
         };
-        const seen4 = (name) => (src, x, y, ...rest) => {
+        const seen5 = (name) => (src, x, y, ...rest) => {
           if (C3 === W9.Player) {
             if (typeof src === "string") {
               if (sample.length < 6) sample.push(src.replace(/^.*\/(?=[^/]+\/[^/]+$)/, ""));
@@ -16536,7 +16815,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           return real[name](src, x, y, ...rest);
         };
         const wrap = {};
-        for (const n of ["drawImage", "drawImageBlink", "drawImageColorize", "drawImageColorizeBlink"]) if (typeof real[n] === "function") wrap[n] = seen4(n);
+        for (const n of ["drawImage", "drawImageBlink", "drawImageColorize", "drawImageColorizeBlink"]) if (typeof real[n] === "function") wrap[n] = seen5(n);
         args[1] = Object.assign({}, real, wrap);
         const out = next(args);
         lay();
@@ -16592,9 +16871,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }, 3500);
   }
   function messMemory() {
-    let pics = 0;
-    for (const p of made2.values()) if (p.src) pics++;
-    return { pictures: pics, bytesKB: Math.round(Array.from(made2.values()).reduce((n, p) => n + (p.src ? p.src.length : 0), 0) / 1e3), imgs: imgs.size, others: others2.size };
+    let pics2 = 0;
+    for (const p of made2.values()) if (p.src) pics2++;
+    return { pictures: pics2, bytesKB: Math.round(Array.from(made2.values()).reduce((n, p) => n + (p.src ? p.src.length : 0), 0) / 1e3), imgs: imgs.size, others: others2.size };
   }
   function messDiag() {
     const ago = (t) => t ? Math.round((Date.now() - t) / 1e3) + "s ago" : "never";
@@ -16614,7 +16893,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var LIMIT = 38e7;
   var TARGET = 26e7;
   var IDLE = 5 * 6e4;
-  var seen2 = /* @__PURE__ */ new Map();
+  var seen3 = /* @__PURE__ */ new Map();
   var sdk4 = null;
   var trimmed = 0;
   var started = Date.now();
@@ -16686,7 +16965,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     const now2 = Date.now(), old = [];
     for (const [url, v] of tc) {
       if (typeof url !== "string") continue;
-      const t = seen2.get(url) || started;
+      const t = seen3.get(url) || started;
       if (now2 - t < (idle ?? IDLE)) continue;
       const img2 = cache3.get(url);
       if (img2 && img2.complete === false) continue;
@@ -16702,7 +16981,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }
       tc.delete(url);
       cache3.delete(url);
-      seen2.delete(url);
+      seen3.delete(url);
       total -= (v.width || 0) * (v.height || 0) * 4;
       n++;
     }
@@ -16768,7 +17047,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     W10.__farmLetGo = letGoOfLeavers;
     try {
       if (typeof W10.GLDrawLoadImage === "function") sdk4.hookFunction("GLDrawLoadImage", 0, (args, next) => {
-        if (typeof args[1] === "string") seen2.set(args[1], Date.now());
+        if (typeof args[1] === "string") seen3.set(args[1], Date.now());
         return next(args);
       });
     } catch (e) {
@@ -22190,13 +22469,13 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       if (text4 || cues.length) b.lines.push({ text: text4, cues, at: n });
     });
     close3();
-    const seen4 = /* @__PURE__ */ new Map();
+    const seen5 = /* @__PURE__ */ new Map();
     for (const x of blocks) {
       const k = x.kind + ":" + lc(x.name);
-      if (seen4.has(k)) {
-        errors.push({ line: x.at, block: x.kind + ": " + x.name, msg: "two " + x.kind + "s are called " + x.name + " (line " + seen4.get(k) + ")" });
+      if (seen5.has(k)) {
+        errors.push({ line: x.at, block: x.kind + ": " + x.name, msg: "two " + x.kind + "s are called " + x.name + " (line " + seen5.get(k) + ")" });
         x.bad = true;
-      } else seen4.set(k, x.at);
+      } else seen5.set(k, x.at);
     }
     for (const x of blocks.filter((y) => y.kind === "session" && !y.bad)) {
       for (const p of x.labels.picks || []) for (const it of p.items) if (it.name && !blocks.some((y) => y.kind === p.kind && lc(y.name) === lc(it.name))) {
@@ -31119,12 +31398,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     place();
     icon();
-    let pics = t.pictures.length ? t.pictures.slice() : farmPatterns();
+    let pics2 = t.pictures.length ? t.pictures.slice() : farmPatterns();
     let i = 0, side = 0, loaded = 0, failed = 0;
     const kaleid = L.fx.includes("kalei");
     const next = () => {
       if (!V.el) return;
-      const url = pics[i++ % pics.length], other = V.slots[1 - side], m = mediaFor(url, t, kaleid);
+      const url = pics2[i++ % pics2.length], other = V.slots[1 - side], m = mediaFor(url, t, kaleid);
       letGo2(V.slots[side]);
       V.slots[side].replaceWith(m);
       V.slots[side] = m;
@@ -31141,8 +31420,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       };
       const bad = () => {
         m.style.opacity = "0";
-        if (++failed >= pics.length && !loaded && t.pictures.length) {
-          pics = farmPatterns();
+        if (++failed >= pics2.length && !loaded && t.pictures.length) {
+          pics2 = farmPatterns();
           failed = 0;
           i = 0;
         }
@@ -31168,7 +31447,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     else {
       next();
       V.picT = setInterval(() => {
-        if (pics.length > 1) next();
+        if (pics2.length > 1) next();
       }, t.picEvery * 1e3);
     }
     V.wordT = setInterval(() => {
@@ -31998,19 +32277,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (s.visorPlant) x.visorPlant = 1;
     roomSend("visorHerd", { code: V.on.code, i: r.i, n: r.steps.length, level: r.level, name: r.name, hl: r.hl, ms: r.i === 0 ? r.ms : void 0, s: x });
   }
-  var num = (v, lo, hi) => {
+  var num2 = (v, lo, hi) => {
     const n = Number(v);
     return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : void 0;
   };
   function cleanStep(s) {
     s = s && typeof s === "object" ? s : {};
-    const o = { text: String(s.text || "").replace(/[<>]/g, "").slice(0, 600), kind: String(s.kind || "").slice(0, 20), gap: num(s.gap, 0, 120) || 0, deeper: num(s.deeper, -50, 50) || 0, start: !!s.start, block: String(s.block || "").slice(0, 60) };
-    if (s.volume != null) o.volume = num(s.volume, 0, 100);
+    const o = { text: String(s.text || "").replace(/[<>]/g, "").slice(0, 600), kind: String(s.kind || "").slice(0, 20), gap: num2(s.gap, 0, 120) || 0, deeper: num2(s.deeper, -50, 50) || 0, start: !!s.start, block: String(s.block || "").slice(0, 60) };
+    if (s.volume != null) o.volume = num2(s.volume, 0, 100);
     if (s.visorPlant) o.visorPlant = true;
-    if (s.beats && typeof s.beats === "object") o.beats = { off: !!s.beats.off, from: num(s.beats.from, 1, 30), to: num(s.beats.to, 1, 30), over: num(s.beats.over, 0, 900) };
+    if (s.beats && typeof s.beats === "object") o.beats = { off: !!s.beats.off, from: num2(s.beats.from, 1, 30), to: num2(s.beats.to, 1, 30), over: num2(s.beats.over, 0, 900) };
     if (s.look && typeof s.look === "object") {
       o.look = {};
-      for (const [k, v] of Object.entries(s.look).slice(0, 12)) if (/^[a-z]{1,12}$/i.test(k) && (typeof v === "boolean" || typeof v === "number")) o.look[k] = typeof v === "number" ? num(v, 0, 100) : v;
+      for (const [k, v] of Object.entries(s.look).slice(0, 12)) if (/^[a-z]{1,12}$/i.test(k) && (typeof v === "boolean" || typeof v === "number")) o.look[k] = typeof v === "number" ? num2(v, 0, 100) : v;
     }
     return o;
   }
@@ -32027,7 +32306,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         keepName();
       }
       if (!tranceState.session) {
-        onHypno({ do: "under", by: BOT_MEMBER, ms: num(m.ms, 6e4, 72e5) || 18e5, level: level2 });
+        onHypno({ do: "under", by: BOT_MEMBER, ms: num2(m.ms, 6e4, 72e5) || 18e5, level: level2 });
         V.mine = tranceState.session;
       }
     }
@@ -32437,7 +32716,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         tint();
         return;
       }
-      V.rv[m.from] = { on: true, code: String(m.code || "").toLowerCase().slice(0, 12), crafter: Number(m.crafter) || 0, d: num(m.d, 0, 100) || 0, feed: FEEDS_OK.includes(m.feed) ? m.feed : "", at: Date.now() };
+      V.rv[m.from] = { on: true, code: String(m.code || "").toLowerCase().slice(0, 12), crafter: Number(m.crafter) || 0, d: num2(m.d, 0, 100) || 0, feed: FEEDS_OK.includes(m.feed) ? m.feed : "", at: Date.now() };
       tint();
       return;
     }
@@ -34430,11 +34709,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return Object.assign(p, settingOf(it.Asset, it.Property && it.Property.TypeRecord));
   }
   function outfitKit() {
-    const P10 = W22.Player, out = [], seen4 = /* @__PURE__ */ new Set();
+    const P10 = W22.Player, out = [], seen5 = /* @__PURE__ */ new Set();
     for (const it of P10 && Array.isArray(P10.Appearance) ? P10.Appearance : []) {
       const p = pieceOf(it);
-      if (!p || seen4.has(p.slot)) continue;
-      seen4.add(p.slot);
+      if (!p || seen5.has(p.slot)) continue;
+      seen5.add(p.slot);
       out.push(p);
     }
     return out.slice(0, 18);
@@ -44756,7 +45035,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var W44 = window;
   var WEEK2 = 7 * 864e5;
   var key2 = () => "farm-trophies-" + (W44.Player && W44.Player.MemberNumber || 0);
-  function seen3() {
+  function seen4() {
     try {
       return JSON.parse(W44.localStorage.getItem(key2())) || {};
     } catch (e) {
@@ -44772,7 +45051,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var clean5 = (list2) => Array.isArray(list2) ? list2.filter((t) => t && typeof t.id === "string" && typeof t.design === "string" && typeof t.title === "string") : [];
   var offerable = (t, now2) => !(Number(t.at) > 0) || now2 - Number(t.at) < WEEK2;
   function trophyNews(list2) {
-    const s = seen3(), now2 = Date.now(), fresh2 = clean5(list2).filter((t) => !s[t.id] && offerable(t, now2));
+    const s = seen4(), now2 = Date.now(), fresh2 = clean5(list2).filter((t) => !s[t.id] && offerable(t, now2));
     for (const t of clean5(list2)) if (!s[t.id] && !offerable(t, now2)) s[t.id] = "done";
     if (!fresh2.length) {
       keep4(s);
@@ -44783,11 +45062,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return fresh2.length === 1 ? "\u{1F3C6} You've earned a trophy: " + fresh2[0].title + ", for " + fresh2[0].why + ". Wear it or No thanks, in your \u{1F33E} panel." : "\u{1F3C6} You've earned " + fresh2.length + " trophies: " + fresh2.map((t) => t.title).join(", ") + ". Wear them or No thanks, in your \u{1F33E} panel.";
   }
   function trophyNext(list2) {
-    const s = seen3(), now2 = Date.now();
+    const s = seen4(), now2 = Date.now();
     return clean5(list2).find((t) => s[t.id] !== "done" && offerable(t, now2)) || null;
   }
   function trophyAnswered(id) {
-    const s = seen3();
+    const s = seen4();
     s[String(id)] = "done";
     keep4(s);
   }

@@ -309,6 +309,7 @@
     TRAP_WRITE_CHANCE: 0.6,      // how often a trap writes on them what had them (for those who let the farm mark them)
     TRAP_PILLORY_MIN: 10, TRAP_WINCH_MIN: 5, TRAP_STICKY_MIN: 20, TRAP_WAIT_MIN: 6,   // the pillory · the pen after the winch · slow feet after glue or slime · how long the tickle rack and mirror box hold out
     TRAP_OVERFULL: 1.3,          // traps can fill a belly this far past capacity (1.5 would pin them)
+    GEAR_WORDS: true,            // (Dec 29) the farm's collars get gold letters: their rank, unit or kind (10y-farm-gear.js)
     GEAR_DESC_MAX: 383,          // the longest gear description: the game keeps 398 letters, less "BnB Farm gear. " in front (Dec 25)
     TENTACLE_CHANCE: 0.04,       // each time a subject wades into a water spot (and every TENTACLE_LINGER_MIN they stay)
     TENTACLE_LINGER_MIN: 5, TENTACLE_HYPER_CHANCE: 0.25,

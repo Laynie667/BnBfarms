@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.148.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.149.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.12.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -13,8 +13,8 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.4.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.135.0** |
-| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.41.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.136.0** |
+| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.42.0** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.33.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
 
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.149.0 + Companion 0.136.0 + Dispensary 0.42.0: Words on gear: a collar, corset or belt whose crafted description says what's written on it (gold letters reading GOOD COW, lettered "Breed Me" in pink thread, engraved: PROPERTY) shows those words on the piece, for everybody running the Companion or the Dispensary: centred on it, under whatever's worn over it, two lines for a long phrase, gold unless you name a colour (silver, pink, white, black, red, purple, blue). The farm's own collars say who they're on: a drone's unit, a Brood Cow's rank, PRIZE COW, or their kind · ?help crafting tells how**
 - **Bot 0.148.0: Flavoured gags: a crafted gag that names a taste (strawberry, honey, chocolate, mint, bubblegum, candy cane, cream, seed, hay...) is tasted in your own chat now and then, and the room sees the drool come out the colour of it; the farm's own Feed Bit tastes of the barn; a gag soaked in seed or cream feeds ?hooked · Feedin' time serves somethin' in particular now (oats and molasses, warm mash with honey, clover for the dairy that speeds the milk for two hours, apples, cream-soaked oats, the season's own), everybody at the trough tastes it, the room watches somebody eat it their kind's way, and anybody hooked on cum finds a seed bowl set by · ?feeding says what was served last · ?help crafting tells how to flavour a gag**
 - **Bot 0.147.0 + Companion 0.135.0 + Dispensary 0.41.0: ?holler when a wild trap's kit has you: the room hears where you are, staff on duty and your keyholders are told, and the farm girl comes herself if nobody does (45 minutes after a holler, or two hours alone) · one belly line at a time between the Companion and the Dispensary · the milk quota is sized to each body (about an hour and a half of what you make without a shot; a bigger udder or a belly with somethin' in it owes more; staff and Deed numbers still win) · a climax lets down by how full you are, and a low udder says so · no trap springs on somebody at the wash trough · ?apply when you're already on the books says so (?apply again for a fresh one)**
 - **Bot 0.146.0 + Glory stalls 1.12.0: Hooked: ?hooked on lets loads (and drinks at somebody's teat) get you hooked on anybody's, and on one person's own; four stages, fadin', cravings in your own chat, relief, and only you and the one you're hooked on ever know (?hooked mine) · glory stalls: the lamp over a stall comes on for the room (never who), a new day wipes the board and names yesterday's busiest stall, and the stranger who knocked somebody up in a stall is named at the birth (his kind's young: a canine stranger leaves pups) · trap strangers named at birth too · ?help hooked**

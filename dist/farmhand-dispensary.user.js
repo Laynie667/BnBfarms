@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.41.0
+// @version      0.42.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -7563,6 +7563,270 @@ One of mods you are using is using an old version of SDK. It will work for now b
     note = "";
   }
 
+  // shared/ink/gearwords.js
+  var WORD_GROUPS = { ItemNeck: "neck", Corset: "waist", ItemTorso: "waist", ItemTorso2: "waist", ItemPelvis: "belt" };
+  var SPOT = { neck: [250, 218, 46], waist: [250, 385, 110], belt: [250, 548, 70] };
+  var MAX_PX = { neck: 11, waist: 20, belt: 13 };
+  var MAX_H = { neck: 24, waist: 44, belt: 26 };
+  var MIN_PX = 7;
+  var COLOURS = {
+    gold: { stops: ["#fff6c4", "#f2c94c", "#b8860b", "#ffe082"], edge: "#3d2600" },
+    silver: { stops: ["#ffffff", "#d9dde3", "#8a8f99", "#f2f4f7"], edge: "#22252b" },
+    pink: { stops: ["#ffe3f1", "#ff7ab8", "#c2186b", "#ffb3d6"], edge: "#4a0a29" },
+    white: { stops: ["#ffffff", "#f4f4f4", "#d8d8d8", "#ffffff"], edge: "#333333" },
+    black: { stops: ["#5a5a5a", "#1c1c1c", "#000000", "#3a3a3a"], edge: "#bfbfbf" },
+    red: { stops: ["#ffb3b3", "#e53935", "#8e0000", "#ff6f6f"], edge: "#2b0000" },
+    purple: { stops: ["#ecd2ff", "#a259e6", "#5b1a99", "#cfa3f5"], edge: "#1f0638" },
+    blue: { stops: ["#d6ecff", "#3d8bfd", "#0b3d91", "#9cc8ff"], edge: "#04163a" }
+  };
+  var COLOUR_RE = /\b(gold|golden|gilt|gilded|silver|pink|white|black|red|purple|blue)\b[^.;,\n]{0,14}?\b(letter|lettered|lettering|letters|writing|words|script|stitching|thread|paint|ink|embroider\w*|engrav\w*|print\w*)/i;
+  var QUOTED_RE = /\b(letter\w*|engrav\w*|embroider\w*|stamp\w*|emboss\w*|print\w*|written|writing|spell\w*|reads?|reading|says?|saying|words?|inscri\w*|branded|monogram\w*)\b[^"“”\n]{0,40}["“]([^"”\n]{1,24})["”]/i;
+  var CAPS_RE = /\b(?:reading|reads|read|saying|says|spelling|spells|inscribed|engraved|embroidered|lettered|stamped)\s*(?:with\s+|in\s+\w+\s+)?:?\s+([A-Z0-9♥][A-Z0-9&'!♥ .-]{0,22}[A-Z0-9!♥])(?![a-z])/;
+  var decode = (W28, d) => {
+    try {
+      if (W28 && W28.CraftingDescription && typeof W28.CraftingDescription.Decode === "function") return W28.CraftingDescription.Decode(d);
+    } catch (e) {
+    }
+    return d;
+  };
+  var seen = /* @__PURE__ */ new Map();
+  function gearWordsOf(W28, it) {
+    if (!it || !it.Craft || !it.Asset || !it.Asset.Group || !WORD_GROUPS[it.Asset.Group.Name]) return null;
+    const raw = String(it.Craft.Description || "");
+    if (!raw) return null;
+    if (seen.has(raw)) return seen.get(raw);
+    const d = String(decode(W28, raw));
+    let t = null;
+    const q = QUOTED_RE.exec(d);
+    if (q) t = q[2];
+    if (!t) {
+      const c = CAPS_RE.exec(d);
+      if (c) t = c[1];
+    }
+    t = t ? t.replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().replace(/[.\s-]+$/, "").slice(0, 22) : "";
+    const cm = COLOUR_RE.exec(d), word = cm ? cm[1].toLowerCase() : "gold";
+    const col = /^(golden|gilt|gilded)$/.test(word) ? "gold" : word;
+    const out = t ? { t, col: COLOURS[col] ? col : "gold" } : null;
+    seen.set(raw, out);
+    if (seen.size > 300) seen.delete(seen.keys().next().value);
+    return out;
+  }
+  var boxes = /* @__PURE__ */ new Map();
+  function alphaBox(D, w, h2) {
+    let x0 = w, y0 = h2, x1 = -1, y1 = -1;
+    for (let y = 0; y < h2; y++) for (let x = 0; x < w; x++) if (D[(y * w + x) * 4 + 3] > 40) {
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    return x1 >= 0 ? [x0, y0, x1 + 1, y1 + 1] : false;
+  }
+  var boxWait = /* @__PURE__ */ new Map();
+  var canvasBoxes = /* @__PURE__ */ new WeakMap();
+  function boxOf(W28, src, C2) {
+    if (src && typeof src === "object") {
+      if (canvasBoxes.has(src)) return canvasBoxes.get(src);
+      let b = false;
+      try {
+        const g = src.getContext && src.getContext("2d");
+        if (g && src.width && src.height) b = alphaBox(g.getImageData(0, 0, src.width, src.height).data, src.width, src.height);
+      } catch (e) {
+        b = false;
+      }
+      canvasBoxes.set(src, b);
+      return b;
+    }
+    if (boxes.has(src)) {
+      const b = boxes.get(src);
+      if (b === null && C2 && boxWait.has(src)) boxWait.get(src).add(C2);
+      return b;
+    }
+    boxes.set(src, null);
+    boxWait.set(src, new Set(C2 ? [C2] : []));
+    const done = (b) => {
+      boxes.set(src, b);
+      const who2 = boxWait.get(src);
+      boxWait.delete(src);
+      if (who2) who2.forEach((c) => {
+        c.MustDraw = true;
+      });
+    };
+    try {
+      const img = new W28.Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        let b = false;
+        try {
+          const c = W28.document.createElement("canvas");
+          c.width = img.width;
+          c.height = img.height;
+          const g = c.getContext("2d");
+          g.drawImage(img, 0, 0);
+          b = alphaBox(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+        } catch (e) {
+          b = false;
+        }
+        done(b);
+      };
+      img.onerror = () => done(false);
+      img.src = src;
+    } catch (e) {
+      boxes.set(src, false);
+      boxWait.delete(src);
+    }
+    return null;
+  }
+  var num = (v) => typeof v === "number" ? v : v && typeof v === "object" && typeof v[""] === "number" ? v[""] : null;
+  function assetAt(A) {
+    if (!A) return [0, 0];
+    const G = A.Group || {};
+    const L = num(A.DrawingLeft) ?? num(A.Left) ?? num(G.DrawingLeft) ?? num(G.Left) ?? 0;
+    const T = num(A.DrawingTop) ?? num(A.Top) ?? num(G.DrawingTop) ?? num(G.Top) ?? 0;
+    return [L, T];
+  }
+  var pics = /* @__PURE__ */ new Map();
+  function lettersPic(W28, t, col, px, maxW, maxH) {
+    const key2 = t + "|" + col + "|" + px + "|" + maxW + "|" + maxH;
+    if (pics.has(key2)) return pics.get(key2);
+    const c = W28.document.createElement("canvas"), g = c.getContext("2d");
+    const font = (n) => "bold " + n + "px Georgia, 'Times New Roman', serif";
+    const widest = (lines3, n) => {
+      g.font = font(n);
+      return Math.max(...lines3.map((l) => g.measureText(l).width));
+    };
+    const sizeFor = (lines3) => {
+      let n = Math.min(px, Math.floor(maxH / (lines3.length * 1.12)));
+      while (n > 4 && widest(lines3, n) > maxW) n -= 1;
+      return n;
+    };
+    let lines2 = [t], s = sizeFor(lines2);
+    if (s < MIN_PX && / /.test(t)) {
+      const sp = [...t].map((ch, i) => ch === " " ? i : -1).filter((i) => i > 0);
+      const at = sp.reduce((a, b) => Math.abs(b - t.length / 2) < Math.abs(a - t.length / 2) ? b : a);
+      const two = [t.slice(0, at).trim(), t.slice(at + 1).trim()], s2 = sizeFor(two);
+      if (s2 > s) {
+        lines2 = two;
+        s = s2;
+      }
+    }
+    const lh = Math.round(s * 1.12), pad = Math.max(2, Math.ceil(s * 0.2));
+    const w = Math.ceil(widest(lines2, s) + pad * 2), h2 = Math.ceil(lh * lines2.length + pad);
+    c.width = w;
+    c.height = h2;
+    g.font = font(s);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    const C2 = COLOURS[col] || COLOURS.gold;
+    g.lineJoin = "round";
+    g.lineWidth = Math.max(1.5, s * 0.16);
+    g.strokeStyle = C2.edge;
+    lines2.forEach((l, i) => {
+      const y = h2 / 2 + (i - (lines2.length - 1) / 2) * lh + s * 0.04;
+      const grd = g.createLinearGradient(0, y - s * 0.4, 0, y + s * 0.4);
+      C2.stops.forEach((st2, k) => grd.addColorStop(k / (C2.stops.length - 1), st2));
+      g.strokeText(l, w / 2, y);
+      g.fillStyle = grd;
+      g.fillText(l, w / 2, y);
+    });
+    const out = { url: c.toDataURL("image/png"), w, h: h2, lines: lines2.length, px: s };
+    pics.set(key2, out);
+    if (pics.size > 60) pics.delete(pics.keys().next().value);
+    return out;
+  }
+  var loads = /* @__PURE__ */ new Map();
+  function readyFor(W28, C2, url) {
+    try {
+      const cache2 = W28.GLDrawImageCache || W28.DrawImageCache;
+      if (!cache2 || typeof cache2.get !== "function") return true;
+      const e = cache2.get(url);
+      if (!e || typeof e.isLoaded !== "function" || e.isLoaded()) return true;
+      let who2 = loads.get(url);
+      if (who2) {
+        who2.add(C2);
+        return false;
+      }
+      who2 = /* @__PURE__ */ new Set([C2]);
+      loads.set(url, who2);
+      Promise.resolve(typeof e.loaded === "function" ? e.loaded() : null).then(() => who2.forEach((c) => {
+        c.MustDraw = true;
+      }), () => {
+      }).finally(() => loads.delete(url));
+      return false;
+    } catch (e) {
+      return true;
+    }
+  }
+  function gearWordsPass(W28, C2) {
+    if (!C2 || !Array.isArray(C2.Appearance)) return null;
+    const pose = [].concat(C2.ActivePose || [], C2.PoseMapping && Object.values(C2.PoseMapping) || []).join(" ");
+    if (/Hogtied|AllFours/.test(pose)) return null;
+    const lettered = {};
+    for (const it of C2.Appearance) {
+      const g = it && it.Asset && it.Asset.Group && it.Asset.Group.Name;
+      if (g && WORD_GROUPS[g]) {
+        const w = gearWordsOf(W28, it);
+        if (w) lettered[g] = w;
+      }
+    }
+    if (!Object.keys(lettered).length) return null;
+    const curOf = {};
+    const groupOf2 = (src) => {
+      const m = /\/Female3DCG\/([A-Za-z0-9]+)\//.exec(src);
+      return m ? m[1] : "";
+    };
+    const flush = (ch, draw3, self) => {
+      const p = curOf[ch];
+      curOf[ch] = null;
+      if (!p) return;
+      const w = lettered[p.g], where = WORD_GROUPS[p.g];
+      let bx = null, waiting3 = false;
+      for (const [src, x, y] of p.layers) {
+        const b = boxOf(W28, src, C2);
+        if (b === null) {
+          waiting3 = true;
+          continue;
+        }
+        if (!b) continue;
+        const r = [x + b[0], y + b[1], x + b[2], y + b[3]];
+        if (!bx || r[2] - r[0] > bx[2] - bx[0]) bx = r;
+      }
+      if (!bx && waiting3) return;
+      let cx, cy, span;
+      if (bx) {
+        cx = (bx[0] + bx[2]) / 2;
+        cy = where === "waist" ? bx[1] + (bx[3] - bx[1]) * 0.45 : (bx[1] + bx[3]) / 2;
+        span = (bx[2] - bx[0]) * (where === "neck" ? 0.86 : 0.72);
+      } else {
+        const [fx, fy, fw] = SPOT[where], it = C2.Appearance.find((x) => x && x.Asset && x.Asset.Group && x.Asset.Group.Name === p.g);
+        const [L, T] = assetAt(it && it.Asset), [, x0, y0] = p.layers[0];
+        cx = fx + (x0 - L);
+        cy = fy + (y0 - T);
+        span = fw;
+      }
+      const pic = lettersPic(W28, w.t, w.col, MAX_PX[where], Math.max(18, span), MAX_H[where]);
+      if (!readyFor(W28, C2, pic.url)) return;
+      draw3.call(self, pic.url, Math.round(cx - pic.w / 2), Math.round(cy - pic.h / 2), {});
+    };
+    return {
+      // before each picture the game draws: true when it's one of a lettered piece's layers
+      // ch: which canvas ("main" or "blink"); draw: that canvas's plain drawImage
+      see(ch, draw3, self, src, x, y, o) {
+        const from = typeof src === "string" ? src : src && typeof src.__farmFrom === "string" ? src.__farmFrom : null;
+        if (!from) return;
+        const g = groupOf2(from), cur = curOf[ch];
+        if (cur && g !== cur.g) flush(ch, draw3, self);
+        if (lettered[g]) {
+          if (!curOf[ch]) curOf[ch] = { g, layers: [] };
+          curOf[ch].layers.push([src, x, y, o]);
+        }
+      },
+      end(ch, draw3, self) {
+        if (curOf[ch]) flush(ch, draw3, self);
+      }
+    };
+  }
+
   // shared/ink/ink.js
   var INK_HOST = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/ink/v2/";
   var LIVE_HOST = INK_HOST + "live/";
@@ -7595,10 +7859,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var TITLES = {};
   var MANIFEST = {};
   var K = {};
-  var SPOT = {};
+  var SPOT2 = {};
   for (const kind of ["FarmInk", "FarmBrand"]) for (const a of ink_designs_default.groups[kind]) {
     TITLES[kind + ":" + a.name] = a.title;
-    SPOT[kind + ":" + a.name] = a.spot;
+    SPOT2[kind + ":" + a.name] = a.spot;
     if (a.live) MANIFEST[a.name] = a;
     const w = wombFit(a), k = Math.round((a.k || 1) * (w ? w.f : 1) * 1e3) / 1e3;
     if (k !== 1) K[kind + ":" + a.name] = k;
@@ -7606,7 +7870,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var CHEST_UP = { Large: -6, XLarge: -12 };
   var CHEST_SPOTS = /* @__PURE__ */ new Set(["chest", "heart"]);
   var chestDy = (C2, kind, name) => {
-    if (!kind || !CHEST_SPOTS.has(SPOT[kind + ":" + name])) return 0;
+    if (!kind || !CHEST_SPOTS.has(SPOT2[kind + ":" + name])) return 0;
     const up = C2 && Array.isArray(C2.Appearance) ? C2.Appearance.find((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === "BodyUpper") : null;
     return up && CHEST_UP[up.Asset.Name] || 0;
   };
@@ -8148,6 +8412,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook("CommonDrawAppearanceBuild", 5, (args, next2) => {
         const C2 = args[0], cb = args[1];
         if (!cb || typeof cb !== "object") return next2(args);
+        let gw = null;
+        try {
+          gw = gearWordsPass(W28, C2);
+        } catch (e) {
+          gw = null;
+        }
         const sized = (o, it) => {
           const f = it && it.Property && it.Property.FarmInk || {}, sz = (f.sz || 1) * kOf(it), kx = sz * (f.sw || 1) / RES, ky = sz * (f.sh || 1) / RES;
           o = Object.assign({}, o);
@@ -8155,7 +8425,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
           o.ScaleY = (o.ScaleY == null ? 1 : o.ScaleY) * ky;
           return o;
         };
-        const seen = /* @__PURE__ */ new Set(), notReady = [];
+        const seen2 = /* @__PURE__ */ new Set(), notReady = [];
         const ready = (u) => {
           try {
             const c = W28.GLDrawImageCache;
@@ -8190,6 +8460,10 @@ One of mods you are using is using an old version of SDK. It will work for now b
           return o;
         };
         const wrap = (f, plain) => typeof f !== "function" ? f : function(src, x, y, o) {
+          if (gw) try {
+            gw.see(plain === cb.drawImageBlink ? "blink" : "main", plain, this, src, x, y, o);
+          } catch (e) {
+          }
           if (typeof src === "string") {
             const mm = (src.indexOf("/FarmMark") > 0 || src.indexOf("/FarmTat") > 0) && src.indexOf("/live/") < 0 ? MARK_SRC.exec(src) : null;
             if (mm) {
@@ -8198,7 +8472,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               const u = src.replace("/" + mm[1] + "/", "/" + picKind(mm[1]) + "/");
               const o3 = aged(sized(o, it), it, mm[3]);
               if (o3.Alpha === 0) return void 0;
-              seen.add(mm[2]);
+              seen2.add(mm[2]);
               if (!ready(u)) notReady.push(mm[2]);
               if (statue(plain, this, u, x, y, o3)) return void 0;
               return f.call(this, u, x, y, o3);
@@ -8206,7 +8480,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             const lm = src.indexOf("/live/") > 0 ? LIVE_SRC.exec(src) : null;
             if (lm) {
               const u = liveSrc(W28, C2, lm[1], lm[2], lm[3]);
-              seen.add(lm[2]);
+              seen2.add(lm[2]);
               if (!u) {
                 notReady.push(lm[2] + " (not drawn yet)");
                 return void 0;
@@ -8225,7 +8499,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               o = aged(sized(o, it), it, sm[3]);
               if (o.Alpha === 0) return void 0;
               y += chestDy(C2, sm[1], sm[2]);
-              seen.add(sm[2]);
+              seen2.add(sm[2]);
               if (!ready(src)) notReady.push(sm[2]);
               if (statue(plain, this, src, x, y, o)) return void 0;
             }
@@ -8233,8 +8507,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
           return f.call(this, src, x, y, o);
         };
         const out = next2([args[0], Object.assign({}, cb, { drawImage: wrap(cb.drawImage, cb.drawImage), drawImageBlink: wrap(cb.drawImageBlink, cb.drawImageBlink), drawImageColorize: wrap(cb.drawImageColorize, cb.drawImage), drawImageColorizeBlink: wrap(cb.drawImageColorizeBlink, cb.drawImageBlink) }), ...args.slice(2)]);
+        if (gw) try {
+          gw.end("main", cb.drawImage, cb);
+          if (typeof cb.drawImageBlink === "function") gw.end("blink", cb.drawImageBlink, cb);
+        } catch (e) {
+        }
         try {
-          note2(W28, C2, seen, notReady);
+          note2(W28, C2, seen2, notReady);
         } catch (e) {
         }
         return out;
@@ -8352,12 +8631,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return st2;
   }
   var DIAG = [];
-  function note2(W28, C2, seen, notReady) {
+  function note2(W28, C2, seen2, notReady) {
     if (!C2 || !Array.isArray(C2.Appearance)) return;
     const pose = [].concat(C2.ActivePose || [], C2.Pose || []).join(",");
     if (/AllFours|Hogtied/.test(pose)) return;
     const worn = C2.Appearance.filter((it) => it && it.Asset && it.Asset.Group && ours(it.Asset.Group.Name)).map((it) => it.Asset.Name);
-    const missing = worn.filter((n) => !seen.has(n));
+    const missing = worn.filter((n) => !seen2.has(n));
     if (!missing.length && !notReady.length) return;
     DIAG.push({ t: Date.now(), who: C2.MemberNumber, name: String(C2.Nickname || C2.Name || ""), missing, notReady: [...new Set(notReady)] });
     if (DIAG.length > 40) DIAG.shift();
@@ -8388,7 +8667,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.41.0";
+  var VERSION = "0.42.0";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -8449,28 +8728,28 @@ One of mods you are using is using an old version of SDK. It will work for now b
     noHook: false,
     hookSeen: 0
   });
-  var num = (v, lo, hi, d) => typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
+  var num2 = (v, lo, hi, d) => typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
   function clean(d) {
     const s = fresh();
     if (!d || typeof d !== "object") return s;
     if (LADDER.some((r) => r.id === d.who)) s.who = d.who;
     if (d.clock === "real") s.clock = "real";
-    s.penalty = Math.round(num(d.penalty, 0, 200, PENALTY));
+    s.penalty = Math.round(num2(d.penalty, 0, 200, PENALTY));
     if (d.off && typeof d.off === "object") {
       for (const [k, v] of Object.entries(d.off)) if (/^[a-z]{2,20}$/.test(k) && v === true) s.off[k] = true;
     }
     if (d.doses && typeof d.doses === "object") {
       for (const [k, x] of Object.entries(d.doses)) {
         if (!/^[a-z]{2,20}$/.test(k) || !x || typeof x !== "object") continue;
-        const o = { x: Math.round(num(x.x, 1, 5, 1)), by: Math.round(num(x.by, 0, 1e9, 0)), at: num(x.at, 0, 1e14, 0) };
-        if (typeof x.until === "number") o.until = num(x.until, 0, 1e14, 0);
-        else o.left = num(x.left, 0, 30 * 864e5, 0);
+        const o = { x: Math.round(num2(x.x, 1, 5, 1)), by: Math.round(num2(x.by, 0, 1e9, 0)), at: num2(x.at, 0, 1e14, 0) };
+        if (typeof x.until === "number") o.until = num2(x.until, 0, 1e14, 0);
+        else o.left = num2(x.left, 0, 30 * 864e5, 0);
         if (typeof x.p === "string" && /^[a-z]{2,12}$/.test(x.p)) o.p = x.p;
         s.doses[k] = o;
       }
     }
     s.tolerance = d.tolerance === true;
-    s.cravings = num(d.cravings, 0, 1e14, 0);
+    s.cravings = num2(d.cravings, 0, 1e14, 0);
     if (typeof d.tenderSpot === "string" && /^[a-z]{2,12}$/.test(d.tenderSpot)) s.tenderSpot = d.tenderSpot;
     if (d.taken && typeof d.taken === "object") {
       for (const [k, list] of Object.entries(d.taken).slice(0, 40)) {
@@ -8486,42 +8765,42 @@ One of mods you are using is using an old version of SDK. It will work for now b
       for (const [k, x] of Object.entries(d.para).slice(0, 10)) {
         if (!/^[a-z]{2,12}$/.test(k) || !x || typeof x !== "object") continue;
         s.para[k] = {
-          by: Math.round(num(x.by, 0, 1e9, 0)),
+          by: Math.round(num2(x.by, 0, 1e9, 0)),
           name: String(x.name || "").slice(0, 30),
-          since: num(x.since, 0, 1e14, 0),
-          until: num(x.until, 0, 1e14, 0),
+          since: num2(x.since, 0, 1e14, 0),
+          until: num2(x.until, 0, 1e14, 0),
           strain: Array.isArray(x.strain) ? x.strain.filter((i) => typeof i === "string" && /^[a-z]{2,20}$/.test(i)).slice(0, 4) : [],
-          fed: num(x.fed, 0, 1e14, 0),
-          stage: Math.round(num(x.stage, 0, 9, 0)),
-          n: Math.round(num(x.n, 0, 1e6, 0)),
-          eggs: Math.round(num(x.eggs, 0, 9, 0)),
-          next: num(x.next, 0, 1e14, 0)
+          fed: num2(x.fed, 0, 1e14, 0),
+          stage: Math.round(num2(x.stage, 0, 9, 0)),
+          n: Math.round(num2(x.n, 0, 1e6, 0)),
+          eggs: Math.round(num2(x.eggs, 0, 9, 0)),
+          next: num2(x.next, 0, 1e14, 0)
         };
       }
     }
     if (d.grow && typeof d.grow === "object") for (const k of ["cup", "ass", "cock", "balls"]) {
-      const v = num(d.grow[k], -10, 10, 0);
+      const v = num2(d.grow[k], -10, 10, 0);
       if (v) s.grow[k] = Math.round(v);
     }
-    if (d.nipTrain && typeof d.nipTrain === "object") s.nipTrain = { lvl: num(d.nipTrain.lvl, 0, 3, 0), at: num(d.nipTrain.at, 0, 1e14, 0), open: num(d.nipTrain.open, 0, 1e14, 0), used: num(d.nipTrain.used, 0, 1e14, 0) };
+    if (d.nipTrain && typeof d.nipTrain === "object") s.nipTrain = { lvl: num2(d.nipTrain.lvl, 0, 3, 0), at: num2(d.nipTrain.at, 0, 1e14, 0), open: num2(d.nipTrain.open, 0, 1e14, 0), used: num2(d.nipTrain.used, 0, 1e14, 0) };
     if (typeof d.nipsHeal === "boolean") s.nipsHeal = d.nipsHeal;
-    if (d.nipLoads) s.nipLoads = Math.round(num(d.nipLoads, 0, 1e7, 0));
+    if (d.nipLoads) s.nipLoads = Math.round(num2(d.nipLoads, 0, 1e7, 0));
     if (d.nipLoadsBy && typeof d.nipLoadsBy === "object") {
       s.nipLoadsBy = {};
-      for (const [k, v] of Object.entries(d.nipLoadsBy).slice(-40)) if (/^\d{1,9}$/.test(k)) s.nipLoadsBy[k] = Math.round(num(v, 0, 1e7, 0));
+      for (const [k, v] of Object.entries(d.nipLoadsBy).slice(-40)) if (/^\d{1,9}$/.test(k)) s.nipLoadsBy[k] = Math.round(num2(v, 0, 1e7, 0));
     }
     if (typeof d.hornyOn === "boolean") s.hornyOn = d.hornyOn;
     s.noHook = d.noHook === true;
-    s.hookSeen = num(d.hookSeen, 0, 1e14, 0);
+    s.hookSeen = num2(d.hookSeen, 0, 1e14, 0);
     if (d.hooked && typeof d.hooked === "object") for (const [k, r] of Object.entries(d.hooked).slice(0, 8)) {
       if (!/^\d{1,9}$/.test(k) || !r || typeof r !== "object") continue;
       s.hooked[k] = {
         nm: String(r.nm || "").slice(0, 40),
         lines: (Array.isArray(r.lines) ? r.lines : []).filter((x) => typeof x === "string").map((x) => x.slice(0, 160)).slice(0, 5),
-        lv: Math.round(num(r.lv, 1, 5, 1)),
-        left: num(r.left, 0, 7 * 864e5, 0),
-        ease: num(r.ease, 0, 7 * 864e5, 0),
-        next: num(r.next, 0, 864e5, 0),
+        lv: Math.round(num2(r.lv, 1, 5, 1)),
+        left: num2(r.left, 0, 7 * 864e5, 0),
+        ease: num2(r.ease, 0, 7 * 864e5, 0),
+        next: num2(r.next, 0, 864e5, 0),
         deed: r.deed === true
       };
     }
@@ -8538,48 +8817,48 @@ One of mods you are using is using an old version of SDK. It will work for now b
         s.kit = {
           key: K3.key.slice(0, 40),
           flav: typeof K3.flav === "string" ? K3.flav.slice(0, 40) : "plain",
-          by: Math.round(num(K3.by, 0, 1e9, 0)),
+          by: Math.round(num2(K3.by, 0, 1e9, 0)),
           old: bundle(K3.old),
           pieces: bundle(K3.pieces),
           queue: Array.isArray(K3.queue) ? K3.queue.filter((g) => typeof g === "string").slice(0, 120) : [],
-          next: num(K3.next, 0, 1e14, 0),
-          at: num(K3.at, 0, 1e14, 0),
+          next: num2(K3.next, 0, 1e14, 0),
+          at: num2(K3.at, 0, 1e14, 0),
           done: K3.done === true,
-          back: Math.round(num(K3.back, 0, 999, 0))
+          back: Math.round(num2(K3.back, 0, 999, 0))
         };
       }
     }
     if (typeof d.holesHeal === "boolean") s.holesHeal = d.holesHeal;
     if (d.holesPain === false) s.holesPain = false;
     if (d.holes && typeof d.holes === "object") {
-      const o = d.holes, out = { m: {}, pend: [], goals: {}, id: Math.round(num(o.id, 0, 1e12, 0)), sync: num(o.sync, 0, 1e14, 0), ep: typeof o.ep === "string" && /^[a-z0-9]{4,12}$/.test(o.ep) ? o.ep : "" };
-      const lvl = (v) => Math.round(num(v, 1, 20, 1));
+      const o = d.holes, out = { m: {}, pend: [], goals: {}, id: Math.round(num2(o.id, 0, 1e12, 0)), sync: num2(o.sync, 0, 1e14, 0), ep: typeof o.ep === "string" && /^[a-z0-9]{4,12}$/.test(o.ep) ? o.ep : "" };
+      const lvl = (v) => Math.round(num2(v, 1, 20, 1));
       for (const h2 of ["vulva", "butt", "throat"]) {
         const x = o.m && o.m[h2];
         if (x && typeof x === "object") out.m[h2] = {
           n: lvl(x.n),
           u: lvl(x.u),
-          cr: num(x.cr, 0, 12, 0),
-          t: num(x.t, 0, 1e14, 0),
-          g: num(x.g, 0, 1e14, 0),
-          hl: num(x.hl, 0, 1, 0),
+          cr: num2(x.cr, 0, 12, 0),
+          t: num2(x.t, 0, 1e14, 0),
+          g: num2(x.g, 0, 1e14, 0),
+          hl: num2(x.hl, 0, 1, 0),
           tk: typeof x.tk === "string" ? x.tk.slice(0, 120) : "",
-          ta: num(x.ta, 0, 1e14, 0),
+          ta: num2(x.ta, 0, 1e14, 0),
           gd: typeof x.gd === "string" ? x.gd.slice(0, 120) : "",
-          ub: x.ub && typeof x.ub === "object" ? { at: num(x.ub.at, 0, 1e14, 0), n: num(x.ub.n, 0, 100, 0) } : void 0
+          ub: x.ub && typeof x.ub === "object" ? { at: num2(x.ub.at, 0, 1e14, 0), n: num2(x.ub.n, 0, 100, 0) } : void 0
         };
         const g = o.goals && o.goals[h2];
-        if (g && typeof g === "object") out.goals[h2] = { to: lvl(g.to), by: Math.round(num(g.by, 0, 1e9, 0)), due: num(g.due, 0, 1e14, 0), at: num(g.at, 0, 1e14, 0) };
+        if (g && typeof g === "object") out.goals[h2] = { to: lvl(g.to), by: Math.round(num2(g.by, 0, 1e9, 0)), due: num2(g.due, 0, 1e14, 0), at: num2(g.at, 0, 1e14, 0) };
       }
       if (Array.isArray(o.has)) out.has = o.has.filter((h2) => ["vulva", "butt", "throat"].includes(h2));
       const op = (x) => {
         if (!x || typeof x !== "object" || !["vulva", "butt", "throat"].includes(x.h)) return null;
         const r = { h: x.h };
-        for (const k of ["up", "down", "tight", "set", "st"]) if (typeof x[k] === "number") r[k] = Math.round(num(x[k], 0, 20, 0));
+        for (const k of ["up", "down", "tight", "set", "st"]) if (typeof x[k] === "number") r[k] = Math.round(num2(x[k], 0, 20, 0));
         return Object.keys(r).length > 1 ? r : null;
       };
       if (Array.isArray(o.pend)) out.pend = o.pend.map(op).filter(Boolean).slice(-80);
-      if (o.fly && typeof o.fly === "object" && Array.isArray(o.fly.ops)) out.fly = { id: Math.round(num(o.fly.id, 0, 1e12, 0)), ops: o.fly.ops.map(op).filter(Boolean).slice(0, 60), at: 0 };
+      if (o.fly && typeof o.fly === "object" && Array.isArray(o.fly.ops)) out.fly = { id: Math.round(num2(o.fly.id, 0, 1e12, 0)), ops: o.fly.ops.map(op).filter(Boolean).slice(0, 60), at: 0 };
       s.holes = out;
     }
     if (d.seed && typeof d.seed === "object") {
@@ -8587,11 +8866,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
       const by = (m) => {
         const r = {};
         if (m && typeof m === "object") {
-          for (const [k, v] of Object.entries(m).slice(0, 8)) if (mn(k)) r[k] = num(v, 0, 4e4, 0);
+          for (const [k, v] of Object.entries(m).slice(0, 8)) if (mn(k)) r[k] = num2(v, 0, 4e4, 0);
         }
         return r;
       };
-      const ld = (x) => x && typeof x === "object" && HS.includes(x.h) && Number(x.by) > 0 ? { h: x.h, ml: Math.round(num(x.ml, 0, 4e4, 0)), by: Math.round(num(x.by, 0, 1e9, 0)), at: num(x.at, 0, 1e14, 0), nc: x.nc ? 1 : 0, here: x.here ? 1 : 0, nm: typeof x.nm === "string" ? x.nm.slice(0, 40) : void 0, up: x.up ? 1 : void 0, via: x.via === "cock" ? "cock" : void 0 } : null;
+      const ld = (x) => x && typeof x === "object" && HS.includes(x.h) && Number(x.by) > 0 ? { h: x.h, ml: Math.round(num2(x.ml, 0, 4e4, 0)), by: Math.round(num2(x.by, 0, 1e9, 0)), at: num2(x.at, 0, 1e14, 0), nc: x.nc ? 1 : 0, here: x.here ? 1 : 0, nm: typeof x.nm === "string" ? x.nm.slice(0, 40) : void 0, up: x.up ? 1 : void 0, via: x.via === "cock" ? "cock" : void 0 } : null;
       const out = {
         h: {},
         from: {},
@@ -8599,27 +8878,27 @@ One of mods you are using is using an old version of SDK. It will work for now b
         leak: {},
         drip: {},
         pend: [],
-        n: Math.round(num(o.n, 0, 1e7, 0)),
-        ml: num(o.ml, 0, 1e10, 0),
-        id: Math.round(num(o.id, 0, 1e12, 0)),
-        cap: num(o.cap, 0, 6e4, 0),
-        sync: num(o.sync, 0, 1e14, 0),
+        n: Math.round(num2(o.n, 0, 1e7, 0)),
+        ml: num2(o.ml, 0, 1e10, 0),
+        id: Math.round(num2(o.id, 0, 1e12, 0)),
+        cap: num2(o.cap, 0, 6e4, 0),
+        sync: num2(o.sync, 0, 1e14, 0),
         ep: typeof o.ep === "string" && /^[a-z0-9]{4,12}$/.test(o.ep) ? o.ep : "",
         no: typeof o.no === "string" ? o.no.slice(0, 20) : ""
       };
       for (const h2 of HS) {
         const x = o.h && o.h[h2];
-        out.h[h2] = { ml: x && typeof x === "object" ? num(x.ml, 0, 4e4, 0) : 0, by: x && typeof x === "object" ? by(x.by) : {} };
+        out.h[h2] = { ml: x && typeof x === "object" ? num2(x.ml, 0, 4e4, 0) : 0, by: x && typeof x === "object" ? by(x.by) : {} };
       }
       if (o.from && typeof o.from === "object") {
-        for (const [k, f] of Object.entries(o.from).slice(-40)) if (mn(k) && f && typeof f === "object") out.from[k] = { n: Math.round(num(f.n, 0, 1e7, 0)), ml: num(f.ml, 0, 1e10, 0), at: num(f.at, 0, 1e14, 0), nm: typeof f.nm === "string" ? f.nm.slice(0, 40) : "" };
+        for (const [k, f] of Object.entries(o.from).slice(-40)) if (mn(k) && f && typeof f === "object") out.from[k] = { n: Math.round(num2(f.n, 0, 1e7, 0)), ml: num2(f.ml, 0, 1e10, 0), at: num2(f.at, 0, 1e14, 0), nm: typeof f.nm === "string" ? f.nm.slice(0, 40) : "" };
       }
       if (o.seals && typeof o.seals === "object") for (const h2 of HS) {
         const x = o.seals[h2];
-        if (x && typeof x === "object" && Number(x.by) > 0) out.seals[h2] = { by: Math.round(num(x.by, 0, 1e9, 0)), g: String(x.g || "").slice(0, 40), nm: String(x.nm || "").slice(0, 40) };
+        if (x && typeof x === "object" && Number(x.by) > 0) out.seals[h2] = { by: Math.round(num2(x.by, 0, 1e9, 0)), g: String(x.g || "").slice(0, 40), nm: String(x.nm || "").slice(0, 40) };
       }
       if (Array.isArray(o.pend)) out.pend = o.pend.map(ld).filter(Boolean).slice(-60);
-      if (o.fly && typeof o.fly === "object" && Array.isArray(o.fly.loads)) out.fly = { id: Math.round(num(o.fly.id, 0, 1e12, 0)), loads: o.fly.loads.map(ld).filter(Boolean).slice(0, 30), at: 0, quick: o.fly.quick ? Math.round(num(o.fly.quick, 0, 20, 0)) : void 0 };
+      if (o.fly && typeof o.fly === "object" && Array.isArray(o.fly.loads)) out.fly = { id: Math.round(num2(o.fly.id, 0, 1e12, 0)), loads: o.fly.loads.map(ld).filter(Boolean).slice(0, 30), at: 0, quick: o.fly.quick ? Math.round(num2(o.fly.quick, 0, 20, 0)) : void 0 };
       s.seed = out;
     }
     s.breedAny = d.breedAny === true;
@@ -8638,28 +8917,28 @@ One of mods you are using is using an old version of SDK. It will work for now b
     if (!s.labour) delete s.labour;
     s.laying = stamp2(d.laying, ["start", "next", "pushes"]);
     if (!s.laying) delete s.laying;
-    if (d.quick) s.quick = Math.round(num(d.quick, 0, 20, 0));
-    if (d.heatAt) s.heatAt = num(d.heatAt, 0, 1e14, 0);
-    if (d.tie && typeof d.tie === "object" && Number(d.tie.by) > 0 && ["vulva", "butt"].includes(d.tie.h)) s.tie = { by: Math.round(num(d.tie.by, 0, 1e9, 0)), h: d.tie.h, until: num(d.tie.until, 0, 1e14, 0) };
-    if (d.ripe && typeof d.ripe === "object" && num(d.ripe.at, 0, 1e14, 0) > 0) s.ripe = { at: num(d.ripe.at, 0, 1e14, 0), every: Math.round(num(d.ripe.every, 2, 30, 7)), from: Math.round(num(d.ripe.from, 0, 29, 3)), days: Math.round(num(d.ripe.days, 1, 10, 2)) };
-    if (d.cock && typeof d.cock === "object") s.cock = { load: Math.round(num(d.cock.load, 0, 5e3, 0)), knot: d.cock.knot === true, tie: Array.isArray(d.cock.tie) ? d.cock.tie.slice(0, 2).map((x) => Math.round(num(x, 1, 40, 5))) : null };
+    if (d.quick) s.quick = Math.round(num2(d.quick, 0, 20, 0));
+    if (d.heatAt) s.heatAt = num2(d.heatAt, 0, 1e14, 0);
+    if (d.tie && typeof d.tie === "object" && Number(d.tie.by) > 0 && ["vulva", "butt"].includes(d.tie.h)) s.tie = { by: Math.round(num2(d.tie.by, 0, 1e9, 0)), h: d.tie.h, until: num2(d.tie.until, 0, 1e14, 0) };
+    if (d.ripe && typeof d.ripe === "object" && num2(d.ripe.at, 0, 1e14, 0) > 0) s.ripe = { at: num2(d.ripe.at, 0, 1e14, 0), every: Math.round(num2(d.ripe.every, 2, 30, 7)), from: Math.round(num2(d.ripe.from, 0, 29, 3)), days: Math.round(num2(d.ripe.days, 1, 10, 2)) };
+    if (d.cock && typeof d.cock === "object") s.cock = { load: Math.round(num2(d.cock.load, 0, 5e3, 0)), knot: d.cock.knot === true, tie: Array.isArray(d.cock.tie) ? d.cock.tie.slice(0, 2).map((x) => Math.round(num2(x, 1, 40, 5))) : null };
     s.mouthAuto = d.mouthAuto === true;
     s.guided = d.guided === true;
     s.iconsShow = d.iconsShow !== false;
     s.iconsShare = d.iconsShare !== false;
-    s.wornPause = num(d.wornPause, 0, 1e14, 0);
+    s.wornPause = num2(d.wornPause, 0, 1e14, 0);
     if (Array.isArray(d.later)) {
       s.later = d.later.filter((c) => c && typeof c === "object" && /^[a-z]{2,20}$/.test(c.id)).slice(0, 5).map((c) => {
-        const o = { id: c.id, x: Math.round(num(c.x, 1, 5, 1)), by: Math.round(num(c.by, 0, 1e9, 0)) };
+        const o = { id: c.id, x: Math.round(num2(c.x, 1, 5, 1)), by: Math.round(num2(c.by, 0, 1e9, 0)) };
         if (typeof c.p === "string" && /^[a-z]{2,12}$/.test(c.p)) o.p = c.p;
-        if (typeof c.fire === "number") o.fire = num(c.fire, 0, 1e14, 0);
-        else o.in = num(c.in, 0, 6 * 36e5, 0);
+        if (typeof c.fire === "number") o.fire = num2(c.fire, 0, 1e14, 0);
+        else o.in = num2(c.in, 0, 6 * 36e5, 0);
         return o;
       });
     }
     if (Array.isArray(d.farm)) s.farm = d.farm.filter((m) => Number.isInteger(m) && m > 0).slice(0, 300);
-    s.farmAt = num(d.farmAt, 0, 1e14, 0);
-    s.seen = num(d.seen, 0, 1e14, 0);
+    s.farmAt = num2(d.farmAt, 0, 1e14, 0);
+    s.seen = num2(d.seen, 0, 1e14, 0);
     s.stock = d.stock === true;
     if (typeof d.species === "string" && /^[a-z]{2,12}$/.test(d.species)) s.species = d.species;
     if (typeof d.speciesFarm === "string" && /^[a-z]{2,20}$/.test(d.speciesFarm)) s.speciesFarm = d.speciesFarm;
@@ -8669,16 +8948,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
       const H2 = d.hard;
       s.hard = {
         on: H2.on === true,
-        since: num(H2.since, 0, 1e14, 0),
-        until: num(H2.until, 0, 1e14, 0),
-        checkAt: num(H2.checkAt, 0, 1e14, 0),
-        log: Array.isArray(H2.log) ? H2.log.filter((l) => l && typeof l === "object").slice(-50).map((l) => ({ t: num(l.t, 0, 1e14, 0), by: Math.round(num(l.by, 0, 1e9, 0)), what: String(l.what || "").slice(0, 200) })) : []
+        since: num2(H2.since, 0, 1e14, 0),
+        until: num2(H2.until, 0, 1e14, 0),
+        checkAt: num2(H2.checkAt, 0, 1e14, 0),
+        log: Array.isArray(H2.log) ? H2.log.filter((l) => l && typeof l === "object").slice(-50).map((l) => ({ t: num2(l.t, 0, 1e14, 0), by: Math.round(num2(l.by, 0, 1e9, 0)), what: String(l.what || "").slice(0, 200) })) : []
       };
     }
     if (d.wards && typeof d.wards === "object") {
       for (const [k, x] of Object.entries(d.wards).slice(0, 50)) {
         if (!/^\d{1,9}$/.test(k) || !x || typeof x !== "object") continue;
-        s.wards[k] = { name: String(x.name || "").slice(0, 40), until: num(x.until, 0, 1e14, 0), due: num(x.due, 0, 1e14, 0), seen: num(x.seen, 0, 1e14, 0), checked: num(x.checked, 0, 1e14, 0), asked: num(x.asked, 0, 1e14, 0) };
+        s.wards[k] = { name: String(x.name || "").slice(0, 40), until: num2(x.until, 0, 1e14, 0), due: num2(x.due, 0, 1e14, 0), seen: num2(x.seen, 0, 1e14, 0), checked: num2(x.checked, 0, 1e14, 0), asked: num2(x.asked, 0, 1e14, 0) };
       }
     }
     return s;
@@ -9518,11 +9797,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var coreOf = (t) => t.split(/%[a-z]/).map((x) => x.trim()).sort((x, y) => y.length - x.length)[0] || "";
   var pick = (a) => {
     if (a && a.length > 2 && a.every((x) => typeof x === "string")) {
-      const seen = roomLately();
-      if (seen) {
+      const seen2 = roomLately();
+      if (seen2) {
         const fresh2 = a.filter((t) => {
           const c = coreOf(t);
-          return c.length < 16 || !seen.includes(c);
+          return c.length < 16 || !seen2.includes(c);
         });
         if (fresh2.length) return fresh2[Math.floor(Math.random() * fresh2.length)];
       }
@@ -12880,14 +13159,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function carryWelcome(m) {
     const c = m && m.carry;
     if (!c || typeof c !== "object") return;
-    const S3 = st(), num2 = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || 0));
+    const S3 = st(), num3 = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || 0));
     const P = c.preg && typeof c.preg === "object" ? c.preg : null, E = c.eggs && typeof c.eggs === "object" ? c.eggs : null;
     S3.carry = {
-      preg: P ? { since: num2(P.since, 0, 1e14), due: num2(P.due, 0, 1e14), count: Math.round(num2(P.count, 1, 60)), sires: Array.isArray(P.sires) ? P.sires.filter((x) => typeof x === "string").slice(0, 6).map((x) => x.slice(0, 40)) : [] } : null,
-      eggs: E ? { n: Math.round(num2(E.n, 1, 200)), layAt: num2(E.layAt, 0, 1e14), by: typeof E.by === "string" ? E.by.slice(0, 40) : "" } : null,
-      heat: { until: num2(c.heat && c.heat.until, 0, 1e14), next: num2(c.heat && c.heat.next, 0, 1e14) },
-      open: num2(c.open, 0, 1e14),
-      litters: Math.round(num2(c.litters, 0, 1e6)),
+      preg: P ? { since: num3(P.since, 0, 1e14), due: num3(P.due, 0, 1e14), count: Math.round(num3(P.count, 1, 60)), sires: Array.isArray(P.sires) ? P.sires.filter((x) => typeof x === "string").slice(0, 6).map((x) => x.slice(0, 40)) : [] } : null,
+      eggs: E ? { n: Math.round(num3(E.n, 1, 200)), layAt: num3(E.layAt, 0, 1e14), by: typeof E.by === "string" ? E.by.slice(0, 40) : "" } : null,
+      heat: { until: num3(c.heat && c.heat.until, 0, 1e14), next: num3(c.heat && c.heat.next, 0, 1e14) },
+      open: num3(c.open, 0, 1e14),
+      litters: Math.round(num3(c.litters, 0, 1e6)),
       one: typeof c.one === "string" ? c.one.slice(0, 20) : "little one",
       many: typeof c.many === "string" ? c.many.slice(0, 20) : "little ones",
       at: Date.now()
@@ -18996,11 +19275,11 @@ GOOD TO KNOW
     const kids = [];
     kids.push(...head("Nipples", "nipples"));
     {
-      const n = nipsOpen(), t = trainedLevel(), loads = nipLoads();
+      const n = nipsOpen(), t = trainedLevel(), loads2 = nipLoads();
       kids.push(h(
         "div",
         { class: "fd-card" },
-        h("div", null, (n ? "\u2B55 " + NIP_WORDS[n][0].toUpperCase() + NIP_WORDS[n].slice(1) + ", " + n + " of 3" : "Closed") + (t ? " \xB7 trained to stay " + NIP_WORDS[t] : "") + (loads.n ? " \xB7 loads taken in them: " + loads.n : "") + (mineToy() ? " \xB7 the " + toyOf(mineToy()).label + " in them" : "")),
+        h("div", null, (n ? "\u2B55 " + NIP_WORDS[n][0].toUpperCase() + NIP_WORDS[n].slice(1) + ", " + n + " of 3" : "Closed") + (t ? " \xB7 trained to stay " + NIP_WORDS[t] : "") + (loads2.n ? " \xB7 loads taken in them: " + loads2.n : "") + (mineToy() ? " \xB7 the " + toyOf(mineToy()).label + " in them" : "")),
         h(
           "label",
           { style: { marginTop: "6px" } },

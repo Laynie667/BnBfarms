@@ -613,6 +613,13 @@ A FLAVOURED GAG · name a taste in a gag's name or description
   candy cane, cream, seed, hay...) and whoever wears it tastes it,
   and drools the colour of it. Cream or seed feeds ?hooked.
 
+WORDS ON GEAR · a collar, corset or belt whose description says
+  what's written on it ("gold letters reading GOOD COW", lettered
+  "Breed Me" in pink thread, engraved: PROPERTY) shows those words
+  on the piece, for anybody running the Companion or Dispensary.
+  Gold unless you name another colour (silver, pink, white, black,
+  red, purple, blue). The farm's own collars say who you are.
+
 SHARE IT · ?submit sends the farm a craft or an outfit code. The
   proprietors look it over, and the farm can use it after.`,
 

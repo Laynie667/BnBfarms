@@ -78,7 +78,9 @@ const heard=async(n,pool)=>{ for(let i=0;i<24;i++){ if(saidAny(n,pool)) return t
   // (Dec 28, seen live: "It just takes the extra more than they could hold" when the stall had next to nothin' left) a few drops reads as a few drops
   { const U=W.__lines().UDDER_LINES, bad=[]; for (const k of ['cumMilkDry','cumCockDry']) for (const l of U[k]||[]){ const t=W.__tFill(l,500,{ml:'3 mL'}); if (/more than they could hold|a flood|%ml|\d+ ?mL/.test(t)) bad.push(t.slice(0,90)); }
     ok(!bad.length, 'a stall cum with next to nothin\' left: its own cum-dry lines, no amount in them'+(bad.length?' :: '+bad.join(' || '):'')); }
-  ok(P(500).milkCums===1 && p.stall.got.m>got0 && await heard(n, W.__lines().UDDER_LINES.cumMilk), 'cummin\' in the stall brings a bigger let-down, a line, and a mark on the record');
+  // (Dec 28, seen live: an ovipositor "works its way up their throat") a throat's gone down
+  ok(/way down their throat/.test(W.__tFill('It works its way up their %h a slow inch at a time.',500,{h:'throat'})) && /way up their pussy/.test(W.__tFill('It works its way up their %h.',500,{h:'pussy'})), 'up a pussy, but down a throat');
+  ok(P(500).milkCums===1 && p.stall.got.m>got0 && await heard(n, W.__lines().UDDER_LINES.cumMilk.concat(W.__lines().UDDER_LINES.cumMilkDry)), 'cummin\' in the stall brings a bigger let-down, a line, and a mark on the record');
   ok(W.__album(500).some(e=>/Milked till you came/.test(e.h)), '...and the first time goes in the album');
   { const was=p.milk; p.milk=2; p.stall.cumAt=0; n=sent.length; W.__milkCum(500); await wait(1500); ok(await heard(n, W.__lines().UDDER_LINES.cumMilkDry), '...and wrung dry, they cum dry: one of those lines, not an amount'); p.milk=was; }
   const st=p.stall; p.milk=0.5; const nEnd=sent.length; W.__ms();

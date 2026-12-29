@@ -127,7 +127,7 @@
       got += drainMilk(milker, each, true);
       if (++n < steps && prodOf(milker).milk >= 1) return later(tick, CFG.NURSE_SECONDS*1000/steps);
       saveLedger(); audit(drinker||milker, "NURSE", milker+" "+Math.round(got));
-      const taste = { "A+":"thick, sweet cream that coats the tongue", "A":"rich, sweet and creamy", "B":"warm and creamy", "C":"a little thin, but sweet enough", "D":"thin and watery, poor thing" }[milkGrade(milker)] || "warm and sweet";
+      const taste = { "A+":"thick, sweet cream that coats the tongue", "A":"rich, sweet and creamy", "B":"smooth and creamy", "C":"a little thin, but sweet enough", "D":"thin and watery, poor thing" }[milkGrade(milker)] || "warm and sweet";
       // (Dec 28) a few ways to say it: leeches and nursin' come round often, and one fixed line read the same every time
       if (got >= 1) emote("🍼 "+pickFresh(drinker ? "nurse:drink" : "nurse:let", drinker ? NURSE_DRINK : NURSE_LET)
         .replace(/%d/g, drinker ? plainName(drinker) : "").replace(/%m/g, plainName(milker)).replace(/%v/g, ml(got)).replace(/%t/g, taste));

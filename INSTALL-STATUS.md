@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.14** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.15** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.143.15: A throat is gone down, not up; grade B milk is smooth and creamy (no 'warm milk, warm'); six more ways to be walked back to the pen**
 - **Bot 0.143.14: Wrung dry in the stall, they cum dry: own lines, no 'more than they could hold'; an over-full animal no longer lows unless it's a cow**
 - **Bot 0.143.13: The streak ribbon calls a goat a goat and a pig a piggy, not a cow; a near-empty stall cum line says 'the last few drops'**
 - **Bot 0.143.12: Asked out loud how to get a herd leader or fed, the farm girl whispers what to do; a trap with somebody in it never calls them It; studs are he; one flood line per spill; the minotaur's his**

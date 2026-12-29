@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.14
+// @version      0.143.15
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.14";
+  var VERSION = "0.143.15";
   var COMPANION_VERSION = "0.132.1";
 
   // bot-parts:farmhand-bot-parts
@@ -15874,7 +15874,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (++n < steps && prodOf(milker).milk >= 1) return later(tick, CFG.NURSE_SECONDS * 1e3 / steps);
         saveLedger();
         audit(drinker || milker, "NURSE", milker + " " + Math.round(got));
-        const taste = { "A+": "thick, sweet cream that coats the tongue", "A": "rich, sweet and creamy", "B": "warm and creamy", "C": "a little thin, but sweet enough", "D": "thin and watery, poor thing" }[milkGrade(milker)] || "warm and sweet";
+        const taste = { "A+": "thick, sweet cream that coats the tongue", "A": "rich, sweet and creamy", "B": "smooth and creamy", "C": "a little thin, but sweet enough", "D": "thin and watery, poor thing" }[milkGrade(milker)] || "warm and sweet";
         if (got >= 1) emote("\u{1F37C} " + pickFresh(drinker ? "nurse:drink" : "nurse:let", drinker ? NURSE_DRINK : NURSE_LET).replace(/%d/g, drinker ? plainName(drinker) : "").replace(/%m/g, plainName(milker)).replace(/%v/g, ml(got)).replace(/%t/g, taste));
         if (got >= 1) {
           const pm = prodOf(milker), wk = weekKey();
@@ -21860,7 +21860,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
         emote("\u{1F6A7} " + pickFresh("penback", [
           "The farm girl catches " + plainName(mn) + ` by the collar and walks 'em right back to the pen. "Nice try, sugar."`,
           plainName(mn) + " makes it three steps before a farmhand steers 'em back through the gate.",
-          `"And where do you think you're goin'?" The farm girl tuts and herds ` + plainName(mn) + " back where they belong."
+          `"And where do you think you're goin'?" The farm girl tuts and herds ` + plainName(mn) + " back where they belong.",
+          // (Dec 28: the same three over and over while somebody kept tryin' the gate)
+          "A hand closes on " + plainName(mn) + `'s collar from behind. "Uh-uh." And back they go.`,
+          plainName(mn) + " gets as far as the gate post before a farmhand hooks a finger in their collar and turns 'em right round.",
+          `The farm girl doesn't even look up from her bucket. "Pen, ` + plainName(mn) + '." And ' + plainName(mn) + " goes.",
+          "A farmhand whistles once, sharp, and walks " + plainName(mn) + " back to their spot by the ear.",
+          plainName(mn) + " tries the long way round. The farm girl's waitin' at the other end with her hands on her hips.",
+          `"Somebody's keen." A farmhand scoops ` + plainName(mn) + " up by the collar and parks 'em back in the pen."
         ]), mn);
       }
     }
@@ -23586,7 +23593,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return v && v.ml !== void 0 && v.ml !== "" && Number.isFinite(n) && n < 15;
     };
     const mlWords = (t, v) => !tinyMl(v) ? t : t.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1").replace(/the extra %ml\b/g, "the last few drops").replace(/%ml (extra|more)\b/g, "the last few drops").replace(/%ml of /g, "a flood of ").replace(/with %ml\b/g, "with a flood").replace(/%ml/g, "more than they could hold");
-    const tFill = (t, mn, v) => bodyWords(mn, mlWords(t, v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, v && v.ml || "").replace(/%c/g, v && v.c || "").replace(/%h/g, v && v.h || "").replace(/%x/g, v && v.x || "").replace(/^(\s*["“]?)([a-z])/, (m, a, b) => a + b.toUpperCase());
+    const throatWay = (t, v) => /throat|mouth/.test(String(v && v.h || "")) ? t.replace(/\bup (their|his|her) %h/g, "down $1 %h") : t;
+    const tFill = (t, mn, v) => bodyWords(mn, throatWay(mlWords(t, v), v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, v && v.ml || "").replace(/%c/g, v && v.c || "").replace(/%h/g, v && v.h || "").replace(/%x/g, v && v.x || "").replace(/^(\s*["“]?)([a-z])/, (m, a, b) => a + b.toUpperCase());
     const INTRO_END = "~the hold goes on~";
     function trapRun(mn, kind, beats, done, v, opts) {
       state.trapRuns = state.trapRuns || /* @__PURE__ */ new Map();

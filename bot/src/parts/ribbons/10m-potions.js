@@ -454,7 +454,14 @@
       if (!teleport(mn, { X: r.penned.X, Y: r.penned.Y }, true)) continue;   // (a game that won't let me move them: no "walked back" for the room, 05-map.js)
       emote("🚧 "+pickFresh("penback", ["The farm girl catches "+plainName(mn)+" by the collar and walks 'em right back to the pen. \"Nice try, sugar.\"",
         plainName(mn)+" makes it three steps before a farmhand steers 'em back through the gate.",
-        "\"And where do you think you're goin'?\" The farm girl tuts and herds "+plainName(mn)+" back where they belong."]), mn);
+        "\"And where do you think you're goin'?\" The farm girl tuts and herds "+plainName(mn)+" back where they belong.",
+        // (Dec 28: the same three over and over while somebody kept tryin' the gate)
+        "A hand closes on "+plainName(mn)+"'s collar from behind. \"Uh-uh.\" And back they go.",
+        plainName(mn)+" gets as far as the gate post before a farmhand hooks a finger in their collar and turns 'em right round.",
+        "The farm girl doesn't even look up from her bucket. \"Pen, "+plainName(mn)+".\" And "+plainName(mn)+" goes.",
+        "A farmhand whistles once, sharp, and walks "+plainName(mn)+" back to their spot by the ear.",
+        plainName(mn)+" tries the long way round. The farm girl's waitin' at the other end with her hands on her hips.",
+        "\"Somebody's keen.\" A farmhand scoops "+plainName(mn)+" up by the collar and parks 'em back in the pen."]), mn);
     }
   }
   function penCommand(cmd, sender, args, R){

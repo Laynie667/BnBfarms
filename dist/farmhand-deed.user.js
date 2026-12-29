@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.33.0
+// @version      0.33.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.33.0" : "0.0.0";
+  var VERSION = true ? "0.33.1" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -5338,9 +5338,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     changed();
     return "";
   }
+  var tookBack = /* @__PURE__ */ new Set();
   function withdraw(id) {
     const c3 = wrote()[id];
     if (!c3 || c3.st !== "offered") return false;
+    tookBack.add(id);
     const to = c3.signer;
     c3.st = "draft";
     c3.signer = 0;
@@ -5713,7 +5715,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
       case "deedAnswer": {
         const c3 = wrote()[id];
-        if (m3.ok === true && id && (!c3 || c3.st === "draft")) {
+        if (m3.ok === true && id && (c3 ? c3.st === "draft" : tookBack.has(id))) {
           sendTo(from, "deedEnd", { id });
           return true;
         }
@@ -5841,6 +5843,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var _deeds = { mine, wrote, sealRead, sealWrite, kept, reset: () => {
     theirs6 = {};
     askedOut = {};
+    tookBack.clear();
     for (const k3 of Object.keys(kept)) delete kept[k3];
   } };
 

@@ -251,9 +251,13 @@ export function offer(id: string, to: number): string {
   save(); changed();
   return "";
 }
+// offers this Deed took back this session (Dec 29: a draft thrown away after it was taken back is gone from wrote(),
+// so its id is kept here; a yes for a Deed somebody else wrote, the farm's own included, is none of this Deed's business)
+const tookBack = new Set<string>();
 export function withdraw(id: string): boolean {
   const c = wrote()[id];
   if (!c || c.st !== "offered") return false;
+  tookBack.add(id);
   // (Dec 29: taken back, it used to stay in their list, signable; now their Deed's told, and a yes that comes anyway
   // is ended straight back: deedAnswer below)
   const to = c.signer;
@@ -551,8 +555,10 @@ export function onDealMsg(m: Msg): boolean {
     }
     case "deedAnswer": {
       const c = wrote()[id];
-      // a yes to an offer that's been taken back (or thrown away): ended straight back, so nothin' binds them
-      if (m.ok === true && id && (!c || c.st === "draft")) { sendTo(from, "deedEnd", { id }); return true; }
+      // a yes to an offer that's been taken back (or thrown away): ended straight back, so nothin' binds them.
+      // (Dec 29, seen live: the farm bot's account runs the Deed too, and its own Deed doesn't hold the farm's Deeds, which
+      // the farm writes itself, so every farm Deed was ended the moment it was signed. Unknown ids are left alone now.)
+      if (m.ok === true && id && (c ? c.st === "draft" : tookBack.has(id))) { sendTo(from, "deedEnd", { id }); return true; }
       if (!c || c.st !== "offered" || c.signer !== from) return true;
       if (m.ok === true) {
         const t = now(), at = typeof m.signedAt === "number" && Math.abs(m.signedAt - t) < 3600000 ? m.signedAt : t;
@@ -645,4 +651,4 @@ export function initDeeds(): void {
 }
 // a peek at what it holds, for the UI
 export const pmapName = (c: Deal, i: number): string => { const id = c.pmap[i], d = id ? punOf(id) : undefined; return d ? d.name + " (" + punSummary(d) + ")" : (str(c.puns[i] && c.puns[i].name, 40) || String(c.puns[i] && c.puns[i].kind)); };
-export const _deeds = { mine, wrote, sealRead, sealWrite, kept, reset: (): void => { theirs = {}; askedOut = {}; for (const k of Object.keys(kept)) delete kept[k]; } };
+export const _deeds = { mine, wrote, sealRead, sealWrite, kept, reset: (): void => { theirs = {}; askedOut = {}; tookBack.clear(); for (const k of Object.keys(kept)) delete kept[k]; } };

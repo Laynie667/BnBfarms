@@ -20,6 +20,10 @@ Object.assign(LINES, {
       "A warm, empty ache low in %t's belly. It wants a load, and it'll keep it.",
       "%t squeezes their thighs together. Their womb's wide open and waitin'.",
       "%t's hand drifts to their belly again, like they're already feelin' it grow.",
+      "%t's belly feels warm and heavy and empty. Their body's countin' the hours till it's bred.",
+      "%t can't stop lookin' over at the stud pens. Their womb's tuggin' them that way.",
+      "%t presses their knees together and squirms. Somethin' in them is achin' to catch.",
+      "%t's hips tilt up all on their own whenever a stud walks by.",
     ],
     off: [
       "The ache low in your belly fades. Your womb's yours again, mostly. Whatever took already is stayin' put.",
@@ -39,6 +43,11 @@ Object.assign(LINES, {
       "%t keeps brushin' their open nipples, and shiverin' every time.",
       "Cool air on %t's stretched nipples has them squirmin'.",
       "%t's open nipples twitch, empty and achin' to be filled.",
+      "%t's open nipples catch on their top, and they whimper.",
+      "%t can feel the air movin' right into their stretched nipples. It makes 'em ache.",
+      "A bead of wet sits at each of %t's open nipples. They're still gapin' wide.",
+      "%t cups their chest, careful, like those open nipples might be touched by anything.",
+      "%t's nipples throb soft and open, ready for whatever's comin' to fill them.",
     ],
     off: [
       "The Nipple Dilator wears off. Your nipples slowly close up again, sore and puffy, and very sensitive.",

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.152.2
+// @version      0.152.3
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -2957,7 +2957,8 @@ GOOD TO KNOW
         "A thin string of wet slides down the inside of %n's thigh. They don't even notice anymore."
       ],
       off: [
-        "The ache finally fades to a dull, sticky throb. You're soaked, and you know it."
+        "The ache finally fades to a dull, sticky throb. You're soaked, and you know it.",
+        "The Needy Nectar lets you go. Your thighs are a mess and your face is hot, but your head's your own again."
       ]
     },
     hiccup: {
@@ -2971,10 +2972,15 @@ GOOD TO KNOW
         "%n lets out a loud *hic*, right in the middle of everything.",
         "*HIC.* %n claps a hand over their mouth. Too late.",
         "%n tries so hard to hold it in that the *hic* comes out as a squeak.",
-        "Three little *hics* in a row out of %n. The whole pen is grinnin'."
+        "Three little *hics* in a row out of %n. The whole pen is grinnin'.",
+        "%n hiccups so hard they bump into the nearest post. *Hic.*",
+        "*Hic.* %n tries holdin' their breath. *Hic.* It isn't workin'.",
+        "%n's moan breaks in half with a *hic*, and the whole pen snickers.",
+        "%n hiccups, says sorry, hiccups again, and gives up apologisin'."
       ],
       off: [
-        "One last *hic*, and the Hiccup Fizz is spent."
+        "One last *hic*, and the Hiccup Fizz is spent.",
+        "Your chest settles. No more hiccups. You hold your breath anyway, just in case."
       ]
     },
     feather: {
@@ -2987,10 +2993,16 @@ GOOD TO KNOW
       now: [
         "A stray bit of straw brushes %n's side and they dissolve into helpless giggles.",
         "%n squeaks and twists away from absolutely nothin'. The air tickled 'em.",
-        "Somebody breathes near %n's neck and they nearly fall over laughin'."
+        "Somebody breathes near %n's neck and they nearly fall over laughin'.",
+        "The hem of %n's top shifts and they collapse into breathless giggles.",
+        "%n's own hair falls across their neck and they shriek.",
+        "Somebody waggles their fingers at %n from clear across the pen, not even touchin', and %n's already squirmin'.",
+        "%n hugs themselves tight to stop the tickle. It just makes 'em giggle harder.",
+        "A fly lands on %n's arm and they nearly lose their footin' laughin'."
       ],
       off: [
-        "Your skin stops tinglin'. The next breeze is just a breeze."
+        "Your skin stops tinglin'. The next breeze is just a breeze.",
+        "The giggles wear off. Somebody could tickle you now and you'd only squirm a little."
       ]
     },
     heatmist: {
@@ -3003,10 +3015,17 @@ GOOD TO KNOW
       now: [
         "%n's skin is pink and hot, and they can't stop squeezin' their thighs together.",
         "The heat's got %n swayin' their hips without meanin' to, presentin' to anyone in reach.",
-        "%n smells like heat, sweet and thick, and the studs nearby have noticed."
+        "%n smells like heat, sweet and thick, and the studs nearby have noticed.",
+        "%n leans on the fence post and rubs against it, slow, flushed to the ears.",
+        "A slick shine shows on %n's thighs. The heat's still burnin' through them.",
+        "%n keeps archin' their back and pushin' their rear out, like they're askin' for somethin'.",
+        "%n's breath comes short and sweet. They're in heat, and the whole yard can smell it.",
+        "Every stud that walks past gets a long, glassy look from %n.",
+        "%n whimpers and presses their thighs tight. It doesn't help. Nothin' will but a stud."
       ],
       off: [
-        "The heat mist burns off, leavin' you damp and dazed."
+        "The heat mist burns off, leavin' you damp and dazed.",
+        "The heat ebbs out of you, slow. You're still slick, and you still smell of it."
       ]
     },
     moo: {
@@ -3018,10 +3037,17 @@ GOOD TO KNOW
       ],
       now: [
         "%n opens their mouth to argue and a long, low moo rolls out instead.",
-        "Every word %n tries comes out as somethin' a cow would say. They've stopped tryin'."
+        "Every word %n tries comes out as somethin' a cow would say. They've stopped tryin'.",
+        "%n tries to say please and it comes out a soft, pleadin' moo.",
+        "%n laughs, and even the laugh comes out a moo.",
+        "Somebody asks %n a question. %n moos the answer, very sincerely.",
+        "%n's moo carries clear across the yard. A real cow answers.",
+        "%n gives up on words and just moos, low and content.",
+        "%n mutters somethin' under their breath. It's a moo. It's always a moo."
       ],
       off: [
-        "Your words come back. The first one you say is still a little bit of a moo."
+        "Your words come back. The first one you say is still a little bit of a moo.",
+        "Your voice comes back. It's got a bit of a low to it for a while yet."
       ]
     },
     bitterroot: {
@@ -3035,7 +3061,11 @@ GOOD TO KNOW
         "%n's thighs are slick and tremblin', and the Bitterroot won't let 'em anywhere near the edge.",
         "Every time %n gets close the heat just drains away, mean and sudden. They whine through their teeth.",
         "%n squirms, desperate, achin', and absolutely nothin' they do is gonna be enough.",
-        "The Bitterroot's got %n wound tight and leakin', ruined before they even start."
+        "The Bitterroot's got %n wound tight and leakin', ruined before they even start.",
+        "%n rocks their hips and gets close, so close, and the Bitterroot yanks it right away again.",
+        "%n's whinin' out loud now, wet and achin' and gettin' nowhere.",
+        "%n clenches and shudders and nothin' comes of it. Just more ache.",
+        "The Bitterroot's still holdin' %n just short of the edge, like a hand on a leash."
       ],
       off: [
         "The Bitterroot loosens its grip, slow and grudgin'. You can cum again, if you can still remember how.",
@@ -9046,7 +9076,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.152.2";
+  var VERSION = "0.152.3";
   var COMPANION_VERSION = "0.138.1";
 
   // bot-parts:farmhand-bot-parts
@@ -38170,9 +38200,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return t2 >= 4 ? 2 : t2 >= 2 ? 1 : 0;
     };
     const perkStarChance = (mn) => perkLv(mn, "goldstar") >= 3 ? 0.1 : 0;
+    const TRAP_PAY_WHY = [
+      "bein' the farm's favourite bait",
+      "walkin' right into it again",
+      "gettin' caught so prettily",
+      "makin' the traps' whole day",
+      "bein' the easiest catch on the property",
+      "never once watchin' where you step"
+    ];
     function perkTrapPay(mn) {
       const t2 = perkLv(mn, "trapped");
-      if (t2 >= 3 && Math.random() < (t2 >= 5 ? 0.35 : 0.2)) later(() => earnRibbons(mn, 1, "bein' the farm's favourite bait (Trap Magnet)"), 2500);
+      if (t2 >= 3 && Math.random() < (t2 >= 5 ? 0.35 : 0.2)) later(() => earnRibbons(mn, 1, pickFresh("trapPay", TRAP_PAY_WHY) + " (Trap Magnet)"), 2500);
     }
     function mischief(mn, k) {
       const r = rec(mn);
@@ -38485,18 +38523,30 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "You catch yourself lookin' at every crotch that walks by. You want a cock in your mouth. You want what comes out of it.",
         "There's a hollow ache at the back of your tongue. One good load would fix it. Just one.",
         "You can almost taste it: thick, warm, salty. Your lips part by themselves. You need to find somebody to suck.",
-        "The glory stalls keep comin' to mind. All those cocks through the wall, and nobody would even have to know how bad you want it."
+        "The glory stalls keep comin' to mind. All those cocks through the wall, and nobody would even have to know how bad you want it.",
+        "You lick your lips for the tenth time in a minute. They taste of nothin', and that's the trouble.",
+        "Somebody walks past smellin' of the stud pens, and your mouth floods.",
+        "You keep swallowin', like there might be somethin' there. There isn't.",
+        "You'd settle for a taste. A little one. Off anybody's fingers, even."
       ],
       craveBad: [
         "You're shakin'. It's been hours without a drop of cum and you can't think about anything else: who has some, and how fast you can get on your knees.",
         "Your throat clenches on nothin', over and over. You'd beg. You'd crawl. You need a load down your neck right now.",
         "Everything in you has narrowed down to one thought, and it's a cock, any cock, pumpin' on your tongue.",
-        "You're droolin' and you can't stop. Your body's decided cum is food and it's starvin'."
+        "You're droolin' and you can't stop. Your body's decided cum is food and it's starvin'.",
+        "You're on your knees before you've decided to be, mouth open, lookin' up at whoever's nearest.",
+        "Your jaw aches from hangin' open. You'd take it from anybody, anywhere, right now.",
+        "You can't hear what folk are sayin' to you. You're watchin' their laps.",
+        "It's a hunger, real as thirst, and it's got your whole throat achin' and workin' on nothin'.",
+        "You whimper at the smell of a stud and don't even care who hears it."
       ],
       sated: [
         "Oh, that's better. The ache at the back of your throat melts away as it goes down, and for a little while you can think again.",
         "The cravin' lets go of you all at once, warm and sweet, like scratchin' an itch you've had for an hour. It'll be back.",
-        "You swallow, and your whole body sighs. That's what it wanted. That's what you wanted."
+        "You swallow, and your whole body sighs. That's what it wanted. That's what you wanted.",
+        "Warm and thick and finally there. You hold it on your tongue a moment before you let it go down.",
+        "Your belly warms and the shakes stop. You lick your lips clean and feel human again. For now.",
+        "It goes down and the whole world comes back into focus. Somebody's goin' to have to do that again later."
       ],
       bud: [
         "As %n's mouth meets %c's, the fat lips on %n's face ripple, and a little wet bud of the same pink flesh squeezes out between them and slips onto %c's tongue.",
@@ -39449,46 +39499,76 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "The latex drinks it in, every drop, and ripples over %n in a slow, satisfied wave.",
         "%n's second skin tightens and warms, pleased, and purrs against them.",
         "The latex sighs over %n, fed, and squeezes them all over like a hug.",
-        "A glossy shiver runs through the latex from %n's toes to their throat. It liked that."
+        "A glossy shiver runs through the latex from %n's toes to their throat. It liked that.",
+        "The latex goes warm and slick all over %n, the way a cat goes boneless in the sun.",
+        "%n's second skin hugs in tight, everywhere at once, and lets go slow. That was a thank you.",
+        "A soft wet sound runs over %n as the latex drinks. It's glossier for it.",
+        "The latex licks %n clean, every crease of them, and settles, satisfied."
       ],
       fed_moss: [
         "The moss on %n's chest fluffs up, damp and pleased, and the tingle underneath turns warm and heavy.",
         "%n's moss drinks what's left at their nipples and hums, soft and happy.",
         "The moss settles, content, and %n can feel their milk startin' to come in again behind it.",
-        "A sweet green smell rises off %n's chest. The moss is happy."
+        "A sweet green smell rises off %n's chest. The moss is happy.",
+        "The moss goes soft and springy over %n's chest, glossy with what it's drunk.",
+        "%n's chest goes warm under the moss, and it hums, contented, like bees in clover.",
+        "The moss drinks the last drops and snuggles in, and the ache in %n eases.",
+        "A little shiver of green runs across %n's chest. The moss is well fed."
       ],
       fed_nestling: [
         "Low in %n's belly, the nestling turns over, slow and content, and goes still again, warm.",
         "The nestling drinks it in and curls tighter, purrin' somewhere deep inside %n.",
         "%n's belly warms right through as the nestling feeds, and it gives a happy little wriggle.",
-        "The nestling settles, fed and drowsy, and %n's belly goes soft and heavy round it."
+        "The nestling settles, fed and drowsy, and %n's belly goes soft and heavy round it.",
+        "The nestling swallows it all and swells a little, and %n's belly rounds with it.",
+        "Deep in %n, the nestling gives a long, slow squeeze of thanks.",
+        "%n's belly goes warm as a hot water bottle. The nestling's had its supper.",
+        "The nestling stops fussin' and curls up tight in %n, full and heavy and sleepy."
       ],
       hungry_latex: [
         "The latex squeezes %n, insistent, at the hips and the chest and between the legs. It's hungry.",
         "%n's second skin has gone tight and restless. It wants feedin': a load, or a climax, anything.",
-        "The latex rubs and pulses against everything it covers, coaxin', remindin' %n it hasn't eaten."
+        "The latex rubs and pulses against everything it covers, coaxin', remindin' %n it hasn't eaten.",
+        "The latex creeps tighter between %n's legs and stays there, pressin', waitin'.",
+        "%n's second skin has gone dull and restless. It nudges and squeezes and won't be ignored.",
+        "Every step %n takes, the latex rubs where it knows it shouldn't. It wants feedin', and it's not subtle."
       ],
       hungry_moss: [
         "%n's chest aches and the moss itches. It wants them milked.",
         "{t}The moss tugs gently at %n's nipples, again and again, the way a calf does. It's time for milkin'.",
-        "The moss on %n's chest has gone dry and prickly. It needs the milk let down."
+        "The moss on %n's chest has gone dry and prickly. It needs the milk let down.",
+        "The moss rustles against %n's chest, thirsty, and their chest gets heavier for it.",
+        "%n's chest aches full under the moss, and the moss aches right along with it.",
+        "The moss tightens over %n's chest, coaxin' the milk to come. It's been too long."
       ],
       hungry_nestling: [
         "The nestling stirs low in %n's belly and nudges, nudges, nudges. It wants them full.",
         "A hungry little ache sits deep in %n where the nestling curls. It wants a load.",
-        "%n's belly flutters and twists: the nestling's hungry, and it makes sure they know it."
+        "%n's belly flutters and twists: the nestling's hungry, and it makes sure they know it.",
+        "The nestling rolls over in %n and nudges low and insistent. It knows what it wants put in there.",
+        "%n's belly gives a hollow little gurgle. The nestling's askin' for its supper.",
+        "Every stud %n passes, the nestling wriggles. It's hungry, and it's pointin'."
       ],
       starving_latex: [
         "The latex has gone thin and cold on %n, peelin' at the edges. If it isn't fed soon, it'll go.",
-        "%n's second skin squeezes hard, almost pleadin'. It's starvin'."
+        "%n's second skin squeezes hard, almost pleadin'. It's starvin'.",
+        "Patches of %n's latex have gone grey and dry. It clings on, weaker by the hour.",
+        "The latex shivers over %n, thin and cold. It's hangin' on by a thread.",
+        "%n's second skin sags and puckers. It needs feedin' now, or it's gone."
       ],
       starving_moss: [
         "The moss on %n's chest has gone pale and patchy. It'll leave soon if nobody milks them.",
-        "%n's moss is wiltin'. It needs the milk, and it needs it now."
+        "%n's moss is wiltin'. It needs the milk, and it needs it now.",
+        "Bits of the moss are flakin' off %n's chest. It's starvin'.",
+        "The moss on %n has gone thin and brown at the edges. Milk them, or lose it.",
+        "%n's moss tugs weakly at their chest, beggin' for the milk to come."
       ],
       starving_nestling: [
         "The nestling's gone restless and fretful inside %n. Starved much longer, it'll go lookin' for another belly.",
-        "%n can feel the nestling pacin' in there, hungry and fretful."
+        "%n can feel the nestling pacin' in there, hungry and fretful.",
+        "The nestling's pressin' at %n from inside, restless and thin. It needs a load, soon.",
+        "%n's belly cramps and twists. The nestling's that hungry.",
+        "Every so often the nestling goes still in %n, too weak to fuss. That's worse."
       ],
       grow_latex_2: [
         "The latex has spread up %n's legs and over their hips now, shinin' like wet paint and every bit as tight.",
@@ -52362,12 +52442,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
       "%n stands in the water a while and lets it work. A good bit of what the farm put on them floats off downstream.",
       "%n scoops up water and scrubs at their thighs and belly, and a little more of the farm's mess comes away in their hands.",
       "{t}%n splashes water over their tits and rubs, and the stickiest of it finally lets go.",
-      "{v}%n squats in the water and rinses between their legs, slow, and what's been drippin' out of them clouds the water."
+      "{v}%n squats in the water and rinses between their legs, slow, and what's been drippin' out of them clouds the water.",
+      "%n ducks right under and comes up sputterin'. Some of the farm stays behind in the water.",
+      "%n rubs at a crusty patch on their hip until it gives. The current carries it off.",
+      "%n scrubs their face with wet hands and blinks the last of the mess out of their lashes.",
+      "%n works their fingers through their hair, and the water runs cloudy behind them.",
+      "%n sits down in the shallows and lets the water rush over them for a while.",
+      "{t}%n lifts their tits one at a time and rinses underneath, where the mess always hides."
     ];
     const RINSE_CLEAN = [
       "One last splash and %n comes up clean, dripping and pink and smellin' of fresh water instead of the farm.",
       "%n rinses off the last of it and wades out shiny clean, like nothin' ever happened to them. For now.",
-      "The water takes the last of the mess, and %n climbs out clean as the day they came to the farm."
+      "The water takes the last of the mess, and %n climbs out clean as the day they came to the farm.",
+      "%n wrings out their hair and climbs up the bank, scrubbed pink and clean.",
+      "Not a trace of the farm left on %n. They shake off like a wet dog and grin.",
+      "%n steps out of the water fresh and clean. Somebody's goin' to fix that soon enough.",
+      "The last cloudy swirl drifts off downstream, and %n wades out clean."
     ];
     function messyNow(mn) {
       const r = rec(mn), p = prodOf(mn);

@@ -102,6 +102,15 @@ const mate = (p, mn, name) => p.w.ChatRoomCharacter.push({ MemberNumber: mn, Nam
     ok(SD.sign(t1.id) === "" && SD.dealOf(t1.id).st === "signed", "she signs it anyway, not knowin'");
     relay(S, ME, W1, OWNER); ok(relay(W1, OWNER, S, ME).includes("deedEnd") && SD.dealOf(t1.id).st === "ended", "the writer's Deed ends it straight back: nothin' binds her");
     WD.dropDraft(t1.id); }
+  // (Dec 29, seen live) a yes for a Deed this Deed never wrote (the farm bot writes its own, and its account runs the Deed
+  // too): left alone, not ended straight back
+  { W1.sent.length = 0; W1.hid(ME, "deedAnswer", { id: "dfarm1234", ok: true, signedAt: Date.now() });
+    ok(!W1.to(ME, "deedEnd").length, "a yes for a Deed somebody else wrote: this Deed leaves it be"); }
+  // ...and one it took back and then threw away is still ended straight back
+  { const t2 = WD.newDraft(); WD.putDraft(t2.id, { title: "Thrown away", clauses: [{ k: "text", text: "Wave goodbye" }] });
+    WD.offer(t2.id, ME); WD.withdraw(t2.id); WD.dropDraft(t2.id); W1.sent.length = 0;
+    W1.hid(ME, "deedAnswer", { id: t2.id, ok: true, signedAt: Date.now() });
+    ok(W1.to(ME, "deedEnd").some((x) => x.id === t2.id), "taken back, thrown away, signed anyway: ended straight back"); }
   // locked
   ok(SD.setRule(ME, "speech.banned", { on: false }) === "contract" && SD.setRule(OWNER, "speech.banned", { on: false }) === "contract", "nobody changes its rule while it holds");
   ok(SD.setLimit("speech.banned", "never") === "contract", "nor puts a limit on it");

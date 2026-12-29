@@ -26,6 +26,7 @@ export const POTION_VOICE = {
     ],
     off: [
       "The ache finally fades to a dull, sticky throb. You're soaked, and you know it.",
+      "The Needy Nectar lets you go. Your thighs are a mess and your face is hot, but your head's your own again.",
     ],
   },
   hiccup: {
@@ -40,9 +41,14 @@ export const POTION_VOICE = {
       "*HIC.* %n claps a hand over their mouth. Too late.",
       "%n tries so hard to hold it in that the *hic* comes out as a squeak.",
       "Three little *hics* in a row out of %n. The whole pen is grinnin'.",
+      "%n hiccups so hard they bump into the nearest post. *Hic.*",
+      "*Hic.* %n tries holdin' their breath. *Hic.* It isn't workin'.",
+      "%n's moan breaks in half with a *hic*, and the whole pen snickers.",
+      "%n hiccups, says sorry, hiccups again, and gives up apologisin'.",
     ],
     off: [
       "One last *hic*, and the Hiccup Fizz is spent.",
+      "Your chest settles. No more hiccups. You hold your breath anyway, just in case.",
     ],
   },
   feather: {
@@ -56,9 +62,15 @@ export const POTION_VOICE = {
       "A stray bit of straw brushes %n's side and they dissolve into helpless giggles.",
       "%n squeaks and twists away from absolutely nothin'. The air tickled 'em.",
       "Somebody breathes near %n's neck and they nearly fall over laughin'.",
+      "The hem of %n's top shifts and they collapse into breathless giggles.",
+      "%n's own hair falls across their neck and they shriek.",
+      "Somebody waggles their fingers at %n from clear across the pen, not even touchin', and %n's already squirmin'.",
+      "%n hugs themselves tight to stop the tickle. It just makes 'em giggle harder.",
+      "A fly lands on %n's arm and they nearly lose their footin' laughin'.",
     ],
     off: [
       "Your skin stops tinglin'. The next breeze is just a breeze.",
+      "The giggles wear off. Somebody could tickle you now and you'd only squirm a little.",
     ],
   },
   heatmist: {
@@ -72,9 +84,16 @@ export const POTION_VOICE = {
       "%n's skin is pink and hot, and they can't stop squeezin' their thighs together.",
       "The heat's got %n swayin' their hips without meanin' to, presentin' to anyone in reach.",
       "%n smells like heat, sweet and thick, and the studs nearby have noticed.",
+      "%n leans on the fence post and rubs against it, slow, flushed to the ears.",
+      "A slick shine shows on %n's thighs. The heat's still burnin' through them.",
+      "%n keeps archin' their back and pushin' their rear out, like they're askin' for somethin'.",
+      "%n's breath comes short and sweet. They're in heat, and the whole yard can smell it.",
+      "Every stud that walks past gets a long, glassy look from %n.",
+      "%n whimpers and presses their thighs tight. It doesn't help. Nothin' will but a stud.",
     ],
     off: [
       "The heat mist burns off, leavin' you damp and dazed.",
+      "The heat ebbs out of you, slow. You're still slick, and you still smell of it.",
     ],
   },
   moo: {
@@ -87,9 +106,16 @@ export const POTION_VOICE = {
     now: [
       "%n opens their mouth to argue and a long, low moo rolls out instead.",
       "Every word %n tries comes out as somethin' a cow would say. They've stopped tryin'.",
+      "%n tries to say please and it comes out a soft, pleadin' moo.",
+      "%n laughs, and even the laugh comes out a moo.",
+      "Somebody asks %n a question. %n moos the answer, very sincerely.",
+      "%n's moo carries clear across the yard. A real cow answers.",
+      "%n gives up on words and just moos, low and content.",
+      "%n mutters somethin' under their breath. It's a moo. It's always a moo.",
     ],
     off: [
       "Your words come back. The first one you say is still a little bit of a moo.",
+      "Your voice comes back. It's got a bit of a low to it for a while yet.",
     ],
   },
   bitterroot: {
@@ -104,6 +130,10 @@ export const POTION_VOICE = {
       "Every time %n gets close the heat just drains away, mean and sudden. They whine through their teeth.",
       "%n squirms, desperate, achin', and absolutely nothin' they do is gonna be enough.",
       "The Bitterroot's got %n wound tight and leakin', ruined before they even start.",
+      "%n rocks their hips and gets close, so close, and the Bitterroot yanks it right away again.",
+      "%n's whinin' out loud now, wet and achin' and gettin' nowhere.",
+      "%n clenches and shudders and nothin' comes of it. Just more ache.",
+      "The Bitterroot's still holdin' %n just short of the edge, like a hand on a leash.",
     ],
     off: [
       "The Bitterroot loosens its grip, slow and grudgin'. You can cum again, if you can still remember how.",

@@ -64,6 +64,12 @@ Object.assign(LINES, {
       "A breath of air across your skin and your knees go weak. The serum's still got every nerve wide awake.",
       "You hold very, very still. Moving at all feels like being touched.",
       "Somebody brushes past and your whole body answers. You bite your lip to keep quiet.",
+      "Your own hair brushin' your neck is enough to make you gasp.",
+      "Somebody laughs across the room and you feel it like fingers down your spine.",
+      "You shift your weight and the cloth drags over everything at once. You have to stop and breathe.",
+      "Even the air in here feels like hands. Warm ones. Everywhere.",
+      "You fold your arms, and that's a mistake. Every inch of you lights up.",
+      "A stray breeze finds the backs of your knees and you nearly fold.",
     ],
     off: [
       "The Hair Trigger fades. Your skin is just skin again, and a touch is just a touch.",

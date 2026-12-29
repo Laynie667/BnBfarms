@@ -167,7 +167,9 @@
   const perkStars = (mn) => { const t = perkLv(mn, "goldstar"); return t >= 4 ? 2 : t >= 2 ? 1 : 0; };
   const perkStarChance = (mn) => (perkLv(mn, "goldstar") >= 3 ? 0.1 : 0);
   // a trap sprung on somebody with Trap Magnet III+: now and then it pays a ribbon
-  function perkTrapPay(mn){ const t = perkLv(mn, "trapped"); if (t >= 3 && Math.random() < (t >= 5 ? 0.35 : 0.2)) later(() => earnRibbons(mn, 1, "bein' the farm's favourite bait (Trap Magnet)"), 2500); }
+  const TRAP_PAY_WHY = ["bein' the farm's favourite bait", "walkin' right into it again", "gettin' caught so prettily", "makin' the traps' whole day",
+    "bein' the easiest catch on the property", "never once watchin' where you step"];
+  function perkTrapPay(mn){ const t = perkLv(mn, "trapped"); if (t >= 3 && Math.random() < (t >= 5 ? 0.35 : 0.2)) later(() => earnRibbons(mn, 1, pickFresh("trapPay", TRAP_PAY_WHY) + " (Trap Magnet)"), 2500); }
   // a bit of mischief, for the Mischief track
   function mischief(mn, k){ const r = rec(mn); if (!r) return; r.mischief = r.mischief || {}; r.mischief[k] = (r.mischief[k] || 0) + 1; }
   if (W.__FARMHAND_TEST__) Object.assign(W, { __featCheck: (m, q) => featCheck(m, q), __featsTick: () => { state.featsAt = 0; featsTick(); }, __perkLv: (m, k) => perkLv(m, k), __perkPrice: (m, p) => perkPrice(m, p), __perks: { perkMilkX, perkCap, perkFertX, perkPregX, perkEggX, perkEggDaysX, perkEggPayX, perkLoadX, perkCatchX, perkTrapX, perkBetX, perkStars, perkHintLetters } });

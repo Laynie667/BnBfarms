@@ -32,11 +32,21 @@
     "%n scoops up water and scrubs at their thighs and belly, and a little more of the farm's mess comes away in their hands.",
     "{t}%n splashes water over their tits and rubs, and the stickiest of it finally lets go.",
     "{v}%n squats in the water and rinses between their legs, slow, and what's been drippin' out of them clouds the water.",
+    "%n ducks right under and comes up sputterin'. Some of the farm stays behind in the water.",
+    "%n rubs at a crusty patch on their hip until it gives. The current carries it off.",
+    "%n scrubs their face with wet hands and blinks the last of the mess out of their lashes.",
+    "%n works their fingers through their hair, and the water runs cloudy behind them.",
+    "%n sits down in the shallows and lets the water rush over them for a while.",
+    "{t}%n lifts their tits one at a time and rinses underneath, where the mess always hides.",
   ];
   const RINSE_CLEAN = [
     "One last splash and %n comes up clean, dripping and pink and smellin' of fresh water instead of the farm.",
     "%n rinses off the last of it and wades out shiny clean, like nothin' ever happened to them. For now.",
     "The water takes the last of the mess, and %n climbs out clean as the day they came to the farm.",
+    "%n wrings out their hair and climbs up the bank, scrubbed pink and clean.",
+    "Not a trace of the farm left on %n. They shake off like a wet dog and grin.",
+    "%n steps out of the water fresh and clean. Somebody's goin' to fix that soon enough.",
+    "The last cloudy swirl drifts off downstream, and %n wades out clean.",
   ];
   function messyNow(mn){
     const r = rec(mn), p = prodOf(mn);

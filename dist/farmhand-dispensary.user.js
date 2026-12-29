@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Dispensary
 // @namespace    bnbfarm
-// @version      0.42.1
+// @version      0.42.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-dispensary.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8667,7 +8667,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var import_bondage_club_mod_sdk = __toESM(require_bcmodsdk(), 1);
 
   // dispensary/src/version.js
-  var VERSION = "0.42.1";
+  var VERSION = "0.42.2";
 
   // dispensary/src/config.js
   var BOT = 260239;
@@ -9141,7 +9141,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "Your clothes shift and you nearly whimper. Everything's too much, and you can't stop wantin' more of it.",
         "A breath of air across your skin and your knees go weak. The serum's still got every nerve wide awake.",
         "You hold very, very still. Moving at all feels like being touched.",
-        "Somebody brushes past and your whole body answers. You bite your lip to keep quiet."
+        "Somebody brushes past and your whole body answers. You bite your lip to keep quiet.",
+        "Your own hair brushin' your neck is enough to make you gasp.",
+        "Somebody laughs across the room and you feel it like fingers down your spine.",
+        "You shift your weight and the cloth drags over everything at once. You have to stop and breathe.",
+        "Even the air in here feels like hands. Warm ones. Everywhere.",
+        "You fold your arms, and that's a mistake. Every inch of you lights up.",
+        "A stray breeze finds the backs of your knees and you nearly fold."
       ],
       off: [
         "The Hair Trigger fades. Your skin is just skin again, and a touch is just a touch.",
@@ -9204,7 +9210,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "%t's chest is still swollen full and heavy. Every step makes it bounce.",
         "%t tugs at their top. It isn't built for what it's holdin' right now.",
         "%t's tits feel tight and warm and far too big. Somebody's starin'.",
-        "%t tries to see their own feet. There's too much in the way."
+        "%t tries to see their own feet. There's too much in the way.",
+        "%t's swollen tits sway heavy with every breath. There's no hidin' them.",
+        "%t keeps hitchin' their top back up. It keeps losin' the fight.",
+        "%t folds their arms under their chest to hold it up. It only makes it look bigger.",
+        "Every time %t turns, that heavy chest turns a half second after.",
+        "There's a button on %t's top hangin' by a thread. Everybody's waitin' to see it go."
       ],
       off: [
         "Your chest slowly settles back down to its own size. Your top can breathe again.",
@@ -9223,7 +9234,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "%t rubs their swollen belly. It's still round and tight and warm.",
         "%t's belly sloshes when they shift. It's still filled right out.",
         "Every time %t moves, that round belly gets in the way.",
-        "%t's waistband has given up. The belly's won."
+        "%t's waistband has given up. The belly's won.",
+        "%t keeps a hand on their round belly, like it might roll off without them.",
+        "%t sits down slow and careful round that big, tight belly.",
+        "%t's belly is round and heavy, and folk keep askin' when it's due.",
+        "%t sighs and pats their full belly. Still stuffed tight.",
+        "%t's belly gets through every door a step ahead of the rest of them."
       ],
       off: [
         "Your belly slowly flattens back down. The tight, full feelin' fades with it.",
@@ -9240,7 +9256,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       now: [
         "%t's swollen rear sways with every step. Nobody's lookin' anywhere else.",
         "%t tries to sit and finds there's a lot more of them to sit on.",
-        "%t's hips bump the furniture. They've not got used to the width yet."
+        "%t's hips bump the furniture. They've not got used to the width yet.",
+        "%t's clothes ride up over that swollen rear every few steps, and they keep tuggin' them back down.",
+        "%t bends over for somethin' and the whole room goes quiet.",
+        "Every step %t takes, that big round rear jiggles along after them.",
+        "%t keeps glancin' back over their shoulder, like they can't believe it's still there.",
+        "The seams on %t's backside are creakin'. Somethin's goin' to give.",
+        "Somebody gives %t's swollen rear a pat on the way past, just because they can."
       ],
       off: [
         "Your hips and ass slowly settle back down. Your clothes fit again.",
@@ -9304,7 +9326,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "%t goes red to the ears. They definitely didn't mean to say that out loud.",
         "%t bites their lip hard, tryin' to keep the next one in.",
         "%t covers their mouth with both hands. Somethin' filthy still leaks out between their fingers.",
-        "%t starts a sentence, hears where it's headed, and stops dead."
+        "%t starts a sentence, hears where it's headed, and stops dead.",
+        "%t tries to say good mornin'. What comes out would make a stablehand blush.",
+        "%t giggles, mortified, at the filthy little thing that just fell out of their mouth.",
+        "%t answers a plain question with somethin' so rude the whole room turns to look.",
+        "%t keeps their mouth shut tight and hums. It's the only safe way."
       ],
       off: [
         "Your tongue stops tinglin'. Words come out the way you meant them again. Mostly.",
@@ -9323,7 +9349,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "%t swallows slow and easy. Their throat's still loose and waitin'.",
         "%t's mouth hangs a little open. It's hard to remember why they'd ever close it.",
         "%t licks their lips. Their throat feels open, soft and ready.",
-        "%t keeps swallowin' on nothin'. Their throat wants somethin' in it."
+        "%t keeps swallowin' on nothin'. Their throat wants somethin' in it.",
+        "%t's jaw hangs slack and easy. Their throat's still open for whatever comes.",
+        "%t tips their head back without meanin' to, throat long and ready.",
+        "%t swallows, and swallows again. There's nothin' in there to stop anything goin' down.",
+        "%t's lips stay parted. Their throat aches soft and empty.",
+        "%t catches themselves starin' at somebody's lap, mouth open."
       ],
       used: [
         "It slides right down. No gag, no fight, just your throat takin' it.",
@@ -9349,7 +9380,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "%t's eyes follow every hip that sways past.",
         "%t is achin' again already. The rut doesn't let 'em rest long.",
         "%t's breathin' heavy, flushed and restless, sniffin' the air.",
-        "A low, needy grunt slips out of %t. The rut's still ridin' them."
+        "A low, needy grunt slips out of %t. The rut's still ridin' them.",
+        "%t's nostrils flare at every warm scent that drifts by. The rut's got its teeth in.",
+        "%t can't sit still. They shift and grind on nothin', hot and breathin' hard.",
+        "%t looks at the nearest bent-over body like it's supper.",
+        "%t pins somebody with a long, hungry look. The rut wants what it wants."
       ],
       again: [
         "Barely done, and the rut's got you achin' for more already.",
@@ -9372,7 +9407,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       now: [
         "The ache in your %s throbs, warm and tender. Even your clothes brushin' there is a lot.",
         "You can't stop thinkin' about your %s. One touch there and you'd melt.",
-        "Every move you make, that tingle in your %s answers."
+        "Every move you make, that tingle in your %s answers.",
+        "Your %s feels swollen and warm, like it's waitin' for a hand.",
+        "You keep your arms away from your %s. Brushin' it by accident would undo you.",
+        "A pulse beats in your %s, slow and sweet. It wants touchin'.",
+        "Your %s prickles every time somebody walks past close.",
+        "You catch yourself reachin' for your %s and stop just in time.",
+        "Your %s aches, soft and hot, and it's all you can think about."
       ],
       touched: [
         "A touch on your %s, and it hits three times over. Your knees nearly give.",
@@ -9457,7 +9498,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       ],
       now: [
         "Your legs still won't hold you. You'll need a hand to get up.",
-        "You try to stand and your knees just laugh at you."
+        "You try to stand and your knees just laugh at you.",
+        "You stay down on your knees. Your legs have clocked off for the day.",
+        "You push up with your hands and get nowhere. Down's where you're stayin'.",
+        "Your thighs shake if you even think about standin'.",
+        "You shuffle along on your knees, since that's all your legs'll do.",
+        "Somebody's goin' to have to lift you. Your legs aren't comin' back yet.",
+        "You sit back on your heels. It's easier than pretendin' you can stand."
       ],
       off: ["Strength creeps back into your legs. You could stand up now, if you wanted to."]
     },
@@ -9469,7 +9516,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       ],
       now: [
         "Your body likes it down here. Gettin' up needs a hand.",
-        "You shift on your hands and knees. Down's where you belong right now."
+        "You shift on your hands and knees. Down's where you belong right now.",
+        "Your hands are planted and your knees are down. It feels right, and that's the worst part.",
+        "You crawl a little way. Walkin' upright feels like somethin' other folk do.",
+        "Your back dips and your rear comes up all by itself. Good pet.",
+        "You try to sit up and your hands just go back down to the floor.",
+        "You nose along on all fours, and nobody seems surprised.",
+        "Your knees are sore and you still can't get up. Somebody'll have to help you."
       ],
       off: ["The pull to stay down fades. You can stand on your own again."]
     },
@@ -9625,7 +9678,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "A thin string of wet slides down the inside of %n's thigh. They don't even notice anymore."
       ],
       off: [
-        "The ache finally fades to a dull, sticky throb. You're soaked, and you know it."
+        "The ache finally fades to a dull, sticky throb. You're soaked, and you know it.",
+        "The Needy Nectar lets you go. Your thighs are a mess and your face is hot, but your head's your own again."
       ]
     },
     hiccup: {
@@ -9639,10 +9693,15 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "%n lets out a loud *hic*, right in the middle of everything.",
         "*HIC.* %n claps a hand over their mouth. Too late.",
         "%n tries so hard to hold it in that the *hic* comes out as a squeak.",
-        "Three little *hics* in a row out of %n. The whole pen is grinnin'."
+        "Three little *hics* in a row out of %n. The whole pen is grinnin'.",
+        "%n hiccups so hard they bump into the nearest post. *Hic.*",
+        "*Hic.* %n tries holdin' their breath. *Hic.* It isn't workin'.",
+        "%n's moan breaks in half with a *hic*, and the whole pen snickers.",
+        "%n hiccups, says sorry, hiccups again, and gives up apologisin'."
       ],
       off: [
-        "One last *hic*, and the Hiccup Fizz is spent."
+        "One last *hic*, and the Hiccup Fizz is spent.",
+        "Your chest settles. No more hiccups. You hold your breath anyway, just in case."
       ]
     },
     feather: {
@@ -9655,10 +9714,16 @@ One of mods you are using is using an old version of SDK. It will work for now b
       now: [
         "A stray bit of straw brushes %n's side and they dissolve into helpless giggles.",
         "%n squeaks and twists away from absolutely nothin'. The air tickled 'em.",
-        "Somebody breathes near %n's neck and they nearly fall over laughin'."
+        "Somebody breathes near %n's neck and they nearly fall over laughin'.",
+        "The hem of %n's top shifts and they collapse into breathless giggles.",
+        "%n's own hair falls across their neck and they shriek.",
+        "Somebody waggles their fingers at %n from clear across the pen, not even touchin', and %n's already squirmin'.",
+        "%n hugs themselves tight to stop the tickle. It just makes 'em giggle harder.",
+        "A fly lands on %n's arm and they nearly lose their footin' laughin'."
       ],
       off: [
-        "Your skin stops tinglin'. The next breeze is just a breeze."
+        "Your skin stops tinglin'. The next breeze is just a breeze.",
+        "The giggles wear off. Somebody could tickle you now and you'd only squirm a little."
       ]
     },
     heatmist: {
@@ -9671,10 +9736,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
       now: [
         "%n's skin is pink and hot, and they can't stop squeezin' their thighs together.",
         "The heat's got %n swayin' their hips without meanin' to, presentin' to anyone in reach.",
-        "%n smells like heat, sweet and thick, and the studs nearby have noticed."
+        "%n smells like heat, sweet and thick, and the studs nearby have noticed.",
+        "%n leans on the fence post and rubs against it, slow, flushed to the ears.",
+        "A slick shine shows on %n's thighs. The heat's still burnin' through them.",
+        "%n keeps archin' their back and pushin' their rear out, like they're askin' for somethin'.",
+        "%n's breath comes short and sweet. They're in heat, and the whole yard can smell it.",
+        "Every stud that walks past gets a long, glassy look from %n.",
+        "%n whimpers and presses their thighs tight. It doesn't help. Nothin' will but a stud."
       ],
       off: [
-        "The heat mist burns off, leavin' you damp and dazed."
+        "The heat mist burns off, leavin' you damp and dazed.",
+        "The heat ebbs out of you, slow. You're still slick, and you still smell of it."
       ]
     },
     moo: {
@@ -9686,10 +9758,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
       ],
       now: [
         "%n opens their mouth to argue and a long, low moo rolls out instead.",
-        "Every word %n tries comes out as somethin' a cow would say. They've stopped tryin'."
+        "Every word %n tries comes out as somethin' a cow would say. They've stopped tryin'.",
+        "%n tries to say please and it comes out a soft, pleadin' moo.",
+        "%n laughs, and even the laugh comes out a moo.",
+        "Somebody asks %n a question. %n moos the answer, very sincerely.",
+        "%n's moo carries clear across the yard. A real cow answers.",
+        "%n gives up on words and just moos, low and content.",
+        "%n mutters somethin' under their breath. It's a moo. It's always a moo."
       ],
       off: [
-        "Your words come back. The first one you say is still a little bit of a moo."
+        "Your words come back. The first one you say is still a little bit of a moo.",
+        "Your voice comes back. It's got a bit of a low to it for a while yet."
       ]
     },
     bitterroot: {
@@ -9703,7 +9782,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "%n's thighs are slick and tremblin', and the Bitterroot won't let 'em anywhere near the edge.",
         "Every time %n gets close the heat just drains away, mean and sudden. They whine through their teeth.",
         "%n squirms, desperate, achin', and absolutely nothin' they do is gonna be enough.",
-        "The Bitterroot's got %n wound tight and leakin', ruined before they even start."
+        "The Bitterroot's got %n wound tight and leakin', ruined before they even start.",
+        "%n rocks their hips and gets close, so close, and the Bitterroot yanks it right away again.",
+        "%n's whinin' out loud now, wet and achin' and gettin' nowhere.",
+        "%n clenches and shudders and nothin' comes of it. Just more ache.",
+        "The Bitterroot's still holdin' %n just short of the edge, like a hand on a leash."
       ],
       off: [
         "The Bitterroot loosens its grip, slow and grudgin'. You can cum again, if you can still remember how.",
@@ -17292,7 +17375,11 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "%t keeps glancin' at the nearest stud. The serum's got their body wantin' only one thing.",
         "A warm, empty ache low in %t's belly. It wants a load, and it'll keep it.",
         "%t squeezes their thighs together. Their womb's wide open and waitin'.",
-        "%t's hand drifts to their belly again, like they're already feelin' it grow."
+        "%t's hand drifts to their belly again, like they're already feelin' it grow.",
+        "%t's belly feels warm and heavy and empty. Their body's countin' the hours till it's bred.",
+        "%t can't stop lookin' over at the stud pens. Their womb's tuggin' them that way.",
+        "%t presses their knees together and squirms. Somethin' in them is achin' to catch.",
+        "%t's hips tilt up all on their own whenever a stud walks by."
       ],
       off: [
         "The ache low in your belly fades. Your womb's yours again, mostly. Whatever took already is stayin' put.",
@@ -17311,7 +17398,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
         "%t's nipples are still gapin' open, puffy and tender.",
         "%t keeps brushin' their open nipples, and shiverin' every time.",
         "Cool air on %t's stretched nipples has them squirmin'.",
-        "%t's open nipples twitch, empty and achin' to be filled."
+        "%t's open nipples twitch, empty and achin' to be filled.",
+        "%t's open nipples catch on their top, and they whimper.",
+        "%t can feel the air movin' right into their stretched nipples. It makes 'em ache.",
+        "A bead of wet sits at each of %t's open nipples. They're still gapin' wide.",
+        "%t cups their chest, careful, like those open nipples might be touched by anything.",
+        "%t's nipples throb soft and open, ready for whatever's comin' to fill them."
       ],
       off: [
         "The Nipple Dilator wears off. Your nipples slowly close up again, sore and puffy, and very sensitive.",

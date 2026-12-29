@@ -608,6 +608,11 @@ A FARM VISOR · the Companion's ⚙ Settings › 🌀 Visor maker: pick
 BOWLS · a craft on the floor named bowl, trough, feeder or dish is
   somewhere to eat and drink, for the Companion's needs bars.
 
+A FLAVOURED GAG · name a taste in a gag's name or description
+  (strawberry, cherry, honey, chocolate, mint, bubblegum, caramel,
+  candy cane, cream, seed, hay...) and whoever wears it tastes it,
+  and drools the colour of it. Cream or seed feeds ?hooked.
+
 SHARE IT · ?submit sends the farm a craft or an outfit code. The
   proprietors look it over, and the farm can use it after.`,
 

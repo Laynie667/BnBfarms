@@ -40,14 +40,16 @@
       const pt = w.indoors ? firstSpot("barn","trough") : firstSpot("trough");
       const stock = presentStock().filter(m => !stockedNow(m) && !onShiftDrone(m));   // (a drone on shift keeps workin': 11b-drones.js)
       for (const m of stock) sound(m, "bell");
-      announce("🔔 Soo-eee! Feedin' time"+(w.indoors ? ", in the barn on account of the weather" : " at the trough")+". Come and get it, sweeties!");
+      let feed = null; try { feed = feedServe(); } catch(e){ warn("feed:", e); }   // what's in the trough today (10y2g-flavours.js)
+      announce("🔔 Soo-eee! Feedin' time"+(w.indoors ? ", in the barn on account of the weather" : " at the trough")+". Come and get it, sweeties!"+(feed ? " It's "+feed.name+" today." : ""));
       // (the pets go to a kennel trainer's bowls instead, if one's free: 11m-drone-stable.js)
       let supped = new Set(); try { if (pt) supped = stableSupperCall(stock); } catch(e){ warn("drone supper:", e); }
       const rest = stock.filter(m => !supped.has(m));
       let fetched = new Set(); try { if (pt) fetched = droneFeedFetch(rest, pt); } catch(e){ warn("drone fetch:", e); }   // (a chore drone fetches some of 'em instead)
       if (pt) for (const m of rest) if (!fetched.has(m)) teleport(m, pt, false);
       for (const m of stock) if (hasCompanion(m)) enqueue(makeMsg("needs", { do: "fed" }, m));   // (Dec 25) their Companion's food and water, filled (needs.js)
-      try { if (stock.length) subSay("feeding", stock[Math.floor(Math.random()*stock.length)]); } catch(e){ /* only a line */ }   // (now and then a line a player wrote for feedin' time: 10q2-submissions.js)
+      try { if (stock.length) subSay("feeding", stock[Math.floor(Math.random()*stock.length)]); } catch(e){ /* only a line */ }
+      if (feed && stock.length) later(() => { try { feedEat(feed, stock); } catch(e){ warn("feed:", e); } }, 25000);   // (now and then a line a player wrote for feedin' time: 10q2-submissions.js)
     }
     // curfew starts / ends
     const cur = inCurfew();

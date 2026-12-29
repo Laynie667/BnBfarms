@@ -326,6 +326,10 @@
     LAY_SHOW: { MIN: 8, NEAR: 8, QUEEN_MIN: 5, QUEEN_RIBBONS: 3 },
     // a taste for it (10y2f-hooked.js): how fast it takes, how fast it fades an hour by stage (none, a taste, hooked,
     // can't go without, owned), how long without before the cravin' starts, how often it's said, and the floor once owned
+    // (Dec 29) flavoured gags and the trough's feed (10y2g-flavours.js): a taste line about every TASTE_MIN minutes, a
+    // drool line in the room about every ROOM_MIN; how much a seed or cream gag, the cream feed and the seed bowl count
+    // toward Hooked
+    FLAVOUR: { TASTE_MIN: 15, ROOM_MIN: 45, GAG_DOSE_ML: 8, FEED_DOSE_ML: 40, SEED_BOWL_ML: 60 },
     HOOKED: { GAIN_X: 1, FADE_H: [1, 0.6, 0.3, 0.15, 0.05], CRAVE_H: [0, 0, 8, 4, 2], CRAVE_EVERY_MIN: [0, 0, 45, 30, 20], ROOM_EVERY_MIN: 120, OWNED_FLOOR: 80 },
     // the trough leeches (10y2-brood.js): the first feed takes this share of the udder, then the two left latched (the
     // Trough Leeches gear, 20 min) take PER_MIN of what's left every minute, with a line about every EMOTE_MIN

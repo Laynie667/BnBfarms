@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.147.0
+// @version      0.148.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.147.0";
+  var VERSION = "0.148.0";
   var COMPANION_VERSION = "0.135.0";
 
   // bot-parts:farmhand-bot-parts
@@ -9757,6 +9757,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       LAY_SHOW: { MIN: 8, NEAR: 8, QUEEN_MIN: 5, QUEEN_RIBBONS: 3 },
       // a taste for it (10y2f-hooked.js): how fast it takes, how fast it fades an hour by stage (none, a taste, hooked,
       // can't go without, owned), how long without before the cravin' starts, how often it's said, and the floor once owned
+      // (Dec 29) flavoured gags and the trough's feed (10y2g-flavours.js): a taste line about every TASTE_MIN minutes, a
+      // drool line in the room about every ROOM_MIN; how much a seed or cream gag, the cream feed and the seed bowl count
+      // toward Hooked
+      FLAVOUR: { TASTE_MIN: 15, ROOM_MIN: 45, GAG_DOSE_ML: 8, FEED_DOSE_ML: 40, SEED_BOWL_ML: 60 },
       HOOKED: { GAIN_X: 1, FADE_H: [1, 0.6, 0.3, 0.15, 0.05], CRAVE_H: [0, 0, 8, 4, 2], CRAVE_EVERY_MIN: [0, 0, 45, 30, 20], ROOM_EVERY_MIN: 120, OWNED_FLOOR: 80 },
       // the trough leeches (10y2-brood.js): the first feed takes this share of the udder, then the two left latched (the
       // Trough Leeches gear, 20 min) take PER_MIN of what's left every minute, with a line about every EMOTE_MIN
@@ -14020,6 +14024,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       r *= 1 + boostLevel(p, "milk");
       r *= 1 + 2 * potionX(mn, "heavy");
       if (wornTags(mn).has("lactation")) r *= 1.5;
+      if (p.feedX && p.feedX.until > now) r *= p.feedX.milk || 1;
       if (tierOf(mn) === "prize") r *= 1.25;
       if (boosted(p, "hungry")) r *= CFG.HUNGRY_X;
       if (p.nursed && p.nursed.week === weekKey()) r *= 1 + Math.min(CFG.NURSE_SUPPLY_MAX, CFG.NURSE_SUPPLY_STEP * p.nursed.n);
@@ -16570,7 +16575,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const pt = w.indoors ? firstSpot("barn", "trough") : firstSpot("trough");
         const stock = presentStock().filter((m) => !stockedNow(m) && !onShiftDrone(m));
         for (const m of stock) sound(m, "bell");
-        announce("\u{1F514} Soo-eee! Feedin' time" + (w.indoors ? ", in the barn on account of the weather" : " at the trough") + ". Come and get it, sweeties!");
+        let feed = null;
+        try {
+          feed = feedServe();
+        } catch (e) {
+          warn("feed:", e);
+        }
+        announce("\u{1F514} Soo-eee! Feedin' time" + (w.indoors ? ", in the barn on account of the weather" : " at the trough") + ". Come and get it, sweeties!" + (feed ? " It's " + feed.name + " today." : ""));
         let supped = /* @__PURE__ */ new Set();
         try {
           if (pt) supped = stableSupperCall(stock);
@@ -16592,6 +16603,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
           if (stock.length) subSay("feeding", stock[Math.floor(Math.random() * stock.length)]);
         } catch (e) {
         }
+        if (feed && stock.length) later(() => {
+          try {
+            feedEat(feed, stock);
+          } catch (e) {
+            warn("feed:", e);
+          }
+        }, 25e3);
       }
       const cur = inCurfew();
       if (cur !== !!L2.life.curfewActive) {
@@ -24209,11 +24227,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function tentacleScene(mn, spot, deep) {
       const r = rec(mn), p = prodOf(mn), T = TRAP_LINES.tentacle, v = {};
-      const F = deep ? Object.assign({ id: "well" }, WATER_FORMS.classic) : waterForm(mn), FL = F.lines || {}, own = (k) => FL[k] || T[k];
+      const F = deep ? Object.assign({ id: "well" }, WATER_FORMS.classic) : waterForm(mn), FL2 = F.lines || {}, own = (k) => FL2[k] || T[k];
       const lower = openHole(mn, "vulva"), back = !holeBlocked(mn, "butt") && lower !== "butt" ? "butt" : null, mouth = !holeBlocked(mn, "mouth");
       v.h = lower && lower !== "mouth" ? TRAP_HOLE[lower] : "belly";
       const kin = parasiteOn(mn);
-      const beats = (kin ? [PARASITE_MORE.kin] : []).concat(deep ? [BROOD_LINES.wellGrab, BROOD_LINES.wellDeep] : [own("grab")], [T.strip, lower && lower !== "mouth" ? own("take") : T.takeShut, back ? T.second : T.wrap, mouth ? T.mouth : T.muzzle], FL.sig ? [FL.sig] : [], T.churn ? [T.churn] : [], [own("swell")]);
+      const beats = (kin ? [PARASITE_MORE.kin] : []).concat(deep ? [BROOD_LINES.wellGrab, BROOD_LINES.wellDeep] : [own("grab")], [T.strip, lower && lower !== "mouth" ? own("take") : T.takeShut, back ? T.second : T.wrap, mouth ? T.mouth : T.muzzle], FL2.sig ? [FL2.sig] : [], T.churn ? [T.churn] : [], [own("swell")]);
       trapHold(mn, deep ? 10 : F.hold || 6, deep ? "the well" : "the water");
       try {
         if (F.start) F.start(mn, v);
@@ -44166,6 +44184,260 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     addCommand("hooked", { topic: "life", run: (c) => hookedCommand(c.sender, c.args, c.R) });
     if (W.__FARMHAND_TEST__) Object.assign(W, { __hookedDose: (...x) => hookedDose(...x), __hookedTick: (n) => hookedTick(n), __hookStage: hookStage, __HOOK_LINES: HOOK_LINES, __hookedRest: (m, h) => hookedRest(m, h) });
+    const FLAVOURS = [
+      { k: "seed", re: /\b(cum|seed|semen|spunk|jizz|sperm)\b/, word: "seed", drool: "thick and cloudy", hook: "cum" },
+      { k: "milk", re: /\b(milk|cream|creamy)\b/, word: "fresh cream", drool: "milky white", hook: "milk" },
+      { k: "strawberry", re: /strawberr/, word: "strawberry", drool: "pink" },
+      { k: "cherry", re: /cherr(y|ies)/, word: "cherry", drool: "red" },
+      { k: "raspberry", re: /raspberr/, word: "raspberry", drool: "pink" },
+      { k: "blueberry", re: /blueberr/, word: "blueberry", drool: "purple" },
+      { k: "grape", re: /\bgrapes?\b/, word: "grape", drool: "purple" },
+      { k: "watermelon", re: /watermelon/, word: "watermelon", drool: "pink" },
+      { k: "apple", re: /\bapples?\b/, word: "apple", drool: "clear" },
+      { k: "peach", re: /\bpeach(es)?\b/, word: "peach", drool: "clear" },
+      { k: "lemon", re: /\blemons?\b|\blemonade\b/, word: "lemon", drool: "clear" },
+      { k: "orange", re: /\borange (flavou?r|taste|cream|soda)|\btangerine/, word: "orange", drool: "orange" },
+      { k: "banana", re: /\bbananas?\b/, word: "banana", drool: "creamy" },
+      { k: "honey", re: /\bhoney\b/, word: "honey", drool: "golden" },
+      { k: "caramel", re: /caramel|butterscotch|toffee/, word: "caramel", drool: "golden-brown" },
+      { k: "chocolate", re: /chocolate|\bcocoa\b/, word: "chocolate", drool: "brown" },
+      { k: "vanilla", re: /vanilla/, word: "vanilla", drool: "creamy" },
+      { k: "mint", re: /\b(pepper|spear)?mint\b|menthol/, word: "mint", drool: "clear and cold" },
+      { k: "candycane", re: /candy ?canes?/, word: "candy cane", drool: "pink-striped" },
+      { k: "cinnamon", re: /cinnamon/, word: "cinnamon", drool: "red-brown" },
+      { k: "bubblegum", re: /bubble ?gum/, word: "bubblegum", drool: "pink" },
+      { k: "cottoncandy", re: /cotton ?candy|candy ?floss|fairy ?floss/, word: "cotton candy", drool: "pink" },
+      { k: "coffee", re: /\bcoffee|espresso|mocha\b/, word: "coffee", drool: "brown" },
+      { k: "carrot", re: /\bcarrots?\b/, word: "carrot", drool: "orange" },
+      { k: "barn", re: /\b(salt ?lick|hay|the barn|grain)\b/, word: "the barn: salt lick and hay", drool: "salty" }
+    ];
+    const MOUTH_GROUPS = /^ItemMouth[23]?$/;
+    function gagFlavour(mn) {
+      const C2 = charFor(mn);
+      if (!C2 || !Array.isArray(C2.Appearance)) return null;
+      for (const it of C2.Appearance) {
+        if (!it || !it.Asset || !it.Asset.Group || !MOUTH_GROUPS.test(it.Asset.Group.Name) || !it.Craft) continue;
+        const t2 = craftText(it);
+        if (!t2) continue;
+        const f = FLAVOURS.find((x) => x.re.test(t2));
+        if (f) return Object.assign({ gag: String(it.Craft.Name || (it.Asset.Description || it.Asset.Name || "gag")) }, f);
+      }
+      return null;
+    }
+    const FLAVOUR_LINES = {
+      first: [
+        "\u{1F445} Oh. Your gag's flavoured: %f. Your mouth floods the second you notice.",
+        "\u{1F445} The gag goes in and your tongue finds it straight off: %f. Somebody thought about this.",
+        "\u{1F445} %F. The whole gag tastes of it, and you'll be tastin' it as long as it's in."
+      ],
+      taste: [
+        "\u{1F445} Your gag tastes of %f, and you can't stop workin' your tongue against it.",
+        "\u{1F445} %F, every time you swallow round it.",
+        "\u{1F445} The %f's soaked right into the gag. Even breathin' through your nose, it's all you can smell.",
+        "\u{1F445} You suck on the gag without meanin' to. %F. Good thing it's nice, since it isn't comin' out.",
+        "\u{1F445} Drool pools behind the gag, and all of it tastes of %f.",
+        "\u{1F445} The taste of %f fades a little, then your tongue finds a fresh patch of it.",
+        "\u{1F445} Your jaw aches round the gag, but the %f keeps your mouth waterin' anyway.",
+        "\u{1F445} You catch yourself suckin' on the gag like candy. %F."
+      ],
+      seed: [
+        "\u{1F445} The gag's been soaked in somebody's seed, salty and thick on your tongue every time you swallow.",
+        "\u{1F445} You taste cum. You'll be tastin' cum till somebody takes this gag out, and your mouth keeps waterin' for more.",
+        "\u{1F445} Every swallow round the gag is somebody's load gone cold and salty. Your belly flutters anyway.",
+        "\u{1F445} The seed in the gag's gone tacky, and you work at it with your tongue to get the taste goin' again.",
+        "\u{1F445} Cum. All you can taste is cum, and all you can smell is cum, and you've stopped mindin'."
+      ],
+      milk: [
+        "\u{1F445} The gag's soaked in cream, sweet and rich, and it makes you think of the milkin' stall.",
+        "\u{1F445} Milk. The gag tastes of fresh milk, and you suck at it like a calf at a teat.",
+        "\u{1F445} Creamy and warm, every swallow. You'd forget it was a gag if your jaw didn't ache.",
+        "\u{1F445} The cream in the gag's gone a little sour round the edges, and you suck it clean anyway."
+      ],
+      barn: [
+        "\u{1F445} The gag tastes of the barn: salt lick, hay dust and leather. Like you belong here.",
+        "\u{1F445} Salt and hay on your tongue. You taste like livestock now, inside and out.",
+        "\u{1F445} You work your tongue on the gag and get salt lick and straw for it. Farm stock's flavour."
+      ],
+      room: [
+        "%n's %f gag has them droolin' %d strings down their chin.",
+        "A long %d string of drool slides off %n's gag and drips, and it smells of %f from a yard away.",
+        "%n works their jaw round the gag, and the drool comes %d and sweet-smellin': %f.",
+        "%n's chin's sticky and %d with drool off their %f gag.",
+        "%n sucks at their gag and moans a little round it. Whatever it tastes of, they like it.",
+        "Somebody walks past %n and sniffs. %F. It's the gag, and the drool runnin' %d off it."
+      ],
+      roomSeed: [
+        "%n's gag leaves their chin slick and cloudy, and it isn't just drool.",
+        "%n's gag smells of seed from a yard off, and they keep suckin' at it.",
+        "A thick, cloudy string slides off %n's gag. They lick at the corner of their mouth after it."
+      ],
+      roomMilk: [
+        "White drips off %n's gag. It's been soaked in cream and they can't stop suckin' it.",
+        "%n's gag leaks milky drool down their chin and onto their chest."
+      ]
+    };
+    const FL = (s, f) => String(s).replace(/%F/g, f.word.charAt(0).toUpperCase() + f.word.slice(1)).replace(/%f/g, f.word).replace(/%d/g, f.drool);
+    function flavourTick(now) {
+      now = now || Date.now();
+      if (now < (state.flavourAt || 0)) return;
+      state.flavourAt = now + 6e4;
+      state.gagSeen = state.gagSeen || /* @__PURE__ */ new Map();
+      for (const C2 of W.ChatRoomCharacter || []) {
+        const mn = C2.MemberNumber, r = rec(mn);
+        if (mn === BOTMN() || !r || !onMap(mn)) {
+          state.gagSeen.delete(mn);
+          continue;
+        }
+        const f = gagFlavour(mn), seen = state.gagSeen.get(mn);
+        if (!f) {
+          state.gagSeen.delete(mn);
+          continue;
+        }
+        if (quietNow(mn)) continue;
+        if (!seen || seen.k !== f.k) {
+          state.gagSeen.set(mn, { k: f.k, next: now + (12 + Math.random() * 10) * 6e4, room: now + (20 + Math.random() * 25) * 6e4 });
+          tell(mn, FL(pickFor(mn, "flFirst", FLAVOUR_LINES.first), f));
+          continue;
+        }
+        if (now >= seen.next) {
+          seen.next = now + (CFG.FLAVOUR.TASTE_MIN + Math.random() * CFG.FLAVOUR.TASTE_MIN * 0.7) * 6e4;
+          const pool = f.k === "seed" ? FLAVOUR_LINES.seed : f.k === "milk" ? FLAVOUR_LINES.milk : f.k === "barn" ? FLAVOUR_LINES.barn : FLAVOUR_LINES.taste;
+          tell(mn, FL(pickFor(mn, "flTaste:" + (f.hook || "x"), pool), f));
+          if (f.hook) try {
+            hookedDose(mn, 0, CFG.FLAVOUR.GAG_DOSE_ML, f.hook, "mouth");
+          } catch (e) {
+            warn("gag taste:", e);
+          }
+        }
+        if (now >= seen.room && now >= (state.flavourRoomAt || 0)) {
+          seen.room = now + (CFG.FLAVOUR.ROOM_MIN + Math.random() * CFG.FLAVOUR.ROOM_MIN * 0.5) * 6e4;
+          state.flavourRoomAt = now + 8 * 6e4;
+          const pool = f.k === "seed" ? FLAVOUR_LINES.roomSeed : f.k === "milk" ? FLAVOUR_LINES.roomMilk : FLAVOUR_LINES.room;
+          emote(FL(pickFor(mn, "flRoom", pool), f).replace(/%n/g, plainName(mn)), mn);
+        }
+      }
+    }
+    const FEEDS = [
+      { k: "oats", name: "sweet oats and molasses", taste: [
+        "\u{1F33E} Sweet oats and molasses, sticky and warm. You lick the last of it off your lips.",
+        "\u{1F33E} Oats and molasses. It's sweet enough to make your teeth ache, and you eat every bit."
+      ] },
+      { k: "mash", name: "warm bran mash with honey", taste: [
+        "\u{1F33E} Warm bran mash, honey stirred through it. It sits in your belly like a hug.",
+        "\u{1F33E} The mash is warm and sweet with honey, and you're full and drowsy after."
+      ] },
+      { k: "clover", name: "fresh clover and alfalfa", milk: 1.1, taste: [
+        "\u{1F33E} Clover and alfalfa, green and sweet. Dairy feed: your chest tingles a little after.",
+        "\u{1F33E} Fresh clover. Good for the milk, the farm girl says, and you can feel it workin' already."
+      ] },
+      { k: "apples", name: "chopped apples and carrots", taste: [
+        "\u{1F33E} Apples and carrots, crunchy and cold. A treat, and you know it.",
+        "\u{1F33E} Chopped apple, sweet and sharp, and carrot. You eat it out of the trough with no hands."
+      ] },
+      { k: "cream", name: "oats soaked in the dairy's own cream", hook: "milk", taste: [
+        "\u{1F33E} The oats are soaked in cream from the dairy, maybe even yours. It's rich and sweet and you can't stop.",
+        "\u{1F33E} Cream-soaked oats. You lap the bowl clean and want more."
+      ] },
+      { k: "corn", name: "cracked corn and barley", taste: [
+        "\u{1F33E} Cracked corn and barley. Plain feed, and it fills you up proper.",
+        "\u{1F33E} Corn and barley, dry and nutty. Good honest feed for good honest stock."
+      ] }
+    ];
+    const SEASON_FEEDS = {
+      11: { k: "candycane", name: "peppermint mash with crushed candy cane", taste: [
+        "\u{1F33E} Peppermint mash with candy cane crushed through it. Christmas in a trough.",
+        "\u{1F33E} Cold and minty and sweet. The farm girl calls it a festive treat for festive stock."
+      ] },
+      9: { k: "pumpkin", name: "pumpkin mash", taste: ["\u{1F33E} Pumpkin mash, warm and spiced. Autumn tastes like this.", "\u{1F33E} Sweet pumpkin, mashed soft. You lick it off your nose."] },
+      3: { k: "greens", name: "dandelions and spring greens", taste: ["\u{1F33E} Dandelions and spring greens, bitter and bright.", "\u{1F33E} New grass and dandelion heads. It tastes like spring."] }
+    };
+    const SEED_BOWL = [
+      "\u{1F963} There's a second bowl set by for you: oats soaked in seed from the stud barn. Salty and slick. You finish it, and the ache in you finally hushes.",
+      "\u{1F963} The farm girl slides a bowl your way without a word: mash, wet with somebody's cum. You eat every bite, and your belly settles.",
+      "\u{1F963} Your bowl's different from the others. It's soaked through with seed, and it's what you wanted."
+    ];
+    const EAT_WAY = {
+      cow: "chews slow at",
+      bull: "chews slow at",
+      goat: "noses through",
+      sheep: "noses through",
+      deer: "nibbles at",
+      pig: "snuffles and gobbles at",
+      pony: "lips up",
+      horse: "lips up",
+      pup: "wolfs down",
+      dog: "wolfs down",
+      wolf: "wolfs down",
+      fox: "wolfs down",
+      kitt: "laps daintily at",
+      cat: "laps daintily at",
+      bunny: "nibbles at",
+      rabbit: "nibbles at",
+      goblin: "grabs fistfuls of",
+      dragon: "snaps up",
+      rat: "scurries in and nibbles"
+    };
+    const FEED_ROOM = [
+      "%n %w the %f in the trough, face first.",
+      "%n gets to the trough first and %w the %f like they've not eaten in a week.",
+      "%n %w the %f, and comes up with it all over their chin.",
+      "Down at the trough, %n %w the %f, and somebody shoves in beside them for their share."
+    ];
+    function feedPick() {
+      const m = (/* @__PURE__ */ new Date()).getMonth(), s = SEASON_FEEDS[m];
+      const pool = s ? FEEDS.concat([s, s]) : FEEDS;
+      const last = L2.life && L2.life.feed && L2.life.feed.k;
+      const can = pool.filter((f) => f.k !== last);
+      return can[Math.floor(Math.random() * can.length)];
+    }
+    function feedServe() {
+      const f = feedPick();
+      L2.life.feed = { k: f.k, name: f.name, at: Date.now() };
+      saveLedger();
+      return f;
+    }
+    function feedEat(f, stock) {
+      const here = stock.filter((m) => onMap(m) && rec(m));
+      if (!here.length) return;
+      const now = Date.now();
+      for (const m of here) {
+        const p = prodOf(m);
+        tell(m, pickFor(m, "feedTaste:" + f.k, f.taste));
+        if (f.milk && p && makesMilk(m)) p.feedX = { milk: f.milk, until: now + 2 * 36e5 };
+        if (f.hook) try {
+          hookedDose(m, 0, CFG.FLAVOUR.FEED_DOSE_ML, f.hook, "mouth");
+        } catch (e) {
+          warn("feed taste:", e);
+        }
+        const h = hookOf(m);
+        if (h && h.src && Object.keys(h.src).some((k) => /^cum/.test(k) && hookStage(h.src[k].lv) >= 1))
+          later(() => {
+            if (!onMap(m)) return;
+            tell(m, pickFor(m, "seedBowl", SEED_BOWL));
+            try {
+              hookedDose(m, 0, CFG.FLAVOUR.SEED_BOWL_ML, "cum", "mouth");
+            } catch (e) {
+              warn("seed bowl:", e);
+            }
+          }, 6e3);
+      }
+      const who = here[Math.floor(Math.random() * here.length)];
+      const way = EAT_WAY[speciesKey(who)] || "eats";
+      emote("\u{1F33E} " + pickFor(BOTMN(), "feedRoom", FEED_ROOM).replace(/%n/g, plainName(who)).replace(/%w/g, way).replace(/%f/g, f.name), who);
+      saveLedger();
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, {
+      __gagFlavour: (m) => gagFlavour(m),
+      __flavourTick: (n) => {
+        state.flavourAt = 0;
+        flavourTick(n);
+      },
+      __lifeTick: () => lifeTick(),
+      __feedServe: () => feedServe(),
+      __feedEat: (f, s) => feedEat(f, s),
+      __FEEDS: FEEDS,
+      __FLAVOUR_LINES: FLAVOUR_LINES
+    });
     const SUBJECT_RANKS = [{ at: 0, name: "Bait" }, { at: 10, name: "Trap Fodder" }, { at: 25, name: "Brood Sow" }, { at: 60, name: "Broodmother" }];
     function rankOfSubject(mn) {
       const n = (rec(mn) || {}).trapN || 0;
@@ -56186,8 +56458,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return Object.assign({}, A, { loads: F.loads || A.loads, ml: Math.round(A.ml * (F.mlX || 1)), hold: F.hold || A.hold, where: F.where || A.where, bonus: A.bonus * (F.bonusX || 1) });
     }
     function studLines(kind, F) {
-      const T = ANTHRO_LINES[kind], FL = F && F.lines || {};
-      return { beats: FL.beats || T.beats, in: FL.in || T.in, over: FL.over || T.over, end: FL.end || T.end, endOver: FL.endOver || T.endOver };
+      const T = ANTHRO_LINES[kind], FL2 = F && F.lines || {};
+      return { beats: FL2.beats || T.beats, in: FL2.in || T.in, over: FL2.over || T.over, end: FL2.end || T.end, endOver: FL2.endOver || T.endOver };
     }
     function studFormAfter(mn, kind, F, v, hole) {
       if (!F || F.id === "classic") return;
@@ -87586,6 +87858,11 @@ A FARM VISOR \xB7 the Companion's \u2699 Settings \u203A \u{1F300} Visor maker: 
 BOWLS \xB7 a craft on the floor named bowl, trough, feeder or dish is
   somewhere to eat and drink, for the Companion's needs bars.
 
+A FLAVOURED GAG \xB7 name a taste in a gag's name or description
+  (strawberry, cherry, honey, chocolate, mint, bubblegum, caramel,
+  candy cane, cream, seed, hay...) and whoever wears it tastes it,
+  and drools the colour of it. Cream or seed feeds ?hooked.
+
 SHARE IT \xB7 ?submit sends the farm a craft or an outfit code. The
   proprietors look it over, and the farm can use it after.`,
       hypno: `\u{1F300} HYPNO & TRANCE \u{1F300}
@@ -92548,7 +92825,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
         case "feeding":
         case "curfew": {
           if (!isProprietor(sender)) {
-            R(cmd === "feeding" ? "\u{1F514} Feedin' time's at " + CFG.FEED_HOURS.map((h) => h + ":00").join(" and ") + (L2.life.feedingOn ? "" : " (switched off right now)") + ", sugar." : "\u{1F319} Curfew runs " + CFG.CURFEW.start + ":00 to " + CFG.CURFEW.end + ":00" + (L2.life.curfewOn ? "" : " (switched off right now)") + ", sugar.");
+            R(cmd === "feeding" ? "\u{1F514} Feedin' time's at " + CFG.FEED_HOURS.map((h) => h + ":00").join(" and ") + (L2.life.feedingOn ? "" : " (switched off right now)") + ", sugar." + (L2.life.feed ? " Last in the trough: " + L2.life.feed.name + ". What's next is a surprise." : "") : "\u{1F319} Curfew runs " + CFG.CURFEW.start + ":00 to " + CFG.CURFEW.end + ":00" + (L2.life.curfewOn ? "" : " (switched off right now)") + ", sugar.");
             break;
           }
           const key = cmd === "feeding" ? "feedingOn" : "curfewOn";
@@ -93503,6 +93780,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           hookedTick();
         } catch (e) {
           warn("hooked:", e);
+        }
+        try {
+          flavourTick();
+        } catch (e) {
+          warn("flavours:", e);
         }
         try {
           morphTick();

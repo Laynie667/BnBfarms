@@ -2342,7 +2342,7 @@
       /* ── FARM LIFE ── */
       case "feeding": case "curfew": {
         if (!isProprietor(sender)){
-          R(cmd === "feeding" ? "🔔 Feedin' time's at "+CFG.FEED_HOURS.map(h=>h+":00").join(" and ")+(L.life.feedingOn?"":" (switched off right now)")+", sugar."
+          R(cmd === "feeding" ? "🔔 Feedin' time's at "+CFG.FEED_HOURS.map(h=>h+":00").join(" and ")+(L.life.feedingOn?"":" (switched off right now)")+", sugar."+(L.life.feed ? " Last in the trough: "+L.life.feed.name+". What's next is a surprise." : "")
                               : "🌙 Curfew runs "+CFG.CURFEW.start+":00 to "+CFG.CURFEW.end+":00"+(L.life.curfewOn?"":" (switched off right now)")+", sugar.");
           break;
         }

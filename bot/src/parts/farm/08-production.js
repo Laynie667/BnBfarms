@@ -443,6 +443,7 @@
     r *= 1 + boostLevel(p,"milk");       // a lactation shot doubles it; every dose stacked on top adds as much again
     r *= 1 + 2*potionX(mn, "heavy");     // Heavy Udder Draught (and it stacks)
     if (wornTags(mn).has("lactation")) r *= 1.5;
+    if (p.feedX && p.feedX.until > now) r *= p.feedX.milk || 1;   // dairy feed at the trough, two hours (10y2g-flavours.js)
     if (tierOf(mn) === "prize") r *= 1.25;
     if (boosted(p,"hungry")) r *= CFG.HUNGRY_X;
     if (p.nursed && p.nursed.week === weekKey()) r *= 1 + Math.min(CFG.NURSE_SUPPLY_MAX, CFG.NURSE_SUPPLY_STEP * p.nursed.n);

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.17
+// @version      0.143.18
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.17";
+  var VERSION = "0.143.18";
   var COMPANION_VERSION = "0.132.2";
 
   // bot-parts:farmhand-bot-parts
@@ -87393,6 +87393,8 @@ Welcome to B&B Farm, hon. \u{1F33E}`
       [/\bherd ?leaders?\b|\b(get|join|find|be) (in(to)? )?(a |my )?(herd|pack|pride|flock|stable)\b/, "\u{1F404} A herd leader is one of the staff who claims you for their herd. Ask staff to ?claim you (whisper me ?staff and I'll fetch one), and ?herd shows yours."],
       [/\b(get )?fed\b|\beat\b|\bfood\b|\bhungry\b|\bfeed\b|\bthirsty\b|\bdrink\b/, "\u{1F33E} Hungry? Stand on a trough spot and whisper me ?eat, or on a water spot and ?drink. ?needs on gives you a belly to keep full."],
       [/\b(apply|sign up|join (the )?farm|become (live)?stock)\b/, "\u{1F4DD} Whisper me ?apply and I'll walk you through it, sugar."],
+      // (Dec 28, seen live: "how does one get tied or presented like one of them?" asked out loud, and the room didn't know)
+      [/\b(tied( up)?|presented|put on show|caught|trapped|collared|one of (them|those|the (cows|stock|animals|herd))|like (them|those ones|the (cows|stock|animals)))\b/, "\u{1F42E} Two ways in, sugar: whisper me ?apply to join the herd (the farm dresses, ties and shows off its own), or ?traps on and the farm's traps can catch you while you wander."],
       [/\b(stuck|wedged|can'?t (move|get (out|free|loose)))\b/, "\u{1FAA2} Whisper me ?stuck and I'll get you loose. Your safeword always works too."]
     ];
     function farmQuestion(mn, text, channel) {

@@ -75,6 +75,9 @@ const done=async(mn,ms)=>{ for(let i=0;i<60;i++){ await wait(250); if(!(W.__st()
   ok(!/\?eat/.test(wh(n)), '...and not again straight after');
   n=sent.length; handlers.ChatRoomMessage({Sender:500,Type:'Chat',Content:'I am so hungry and I love my herd'}); await wait(1200);
   ok(!/A herd leader is|Stand on a trough spot|I'll walk you through it|I'll get you loose/.test(wh(n)), '...and nothin\' for talk that isn\'t a question about how');
+  n=sent.length; handlers.ChatRoomMessage({Sender:600,Type:'Chat',Content:'I was wondering how does one get tied or presented like one of them?'}); await wait(1600);
+  { const w6=sent.slice(n).filter(([e,d])=>d&&d.Target===600&&(d.Type==='Whisper'||d.Content==='FarmhandMsg')).map(([e,d])=>d.Content==='FarmhandMsg'?String(d.Dictionary&&d.Dictionary.text||''):String(d.Content)).join(' | ');
+    ok(/\?apply/.test(w6) && /\?traps on/.test(w6), 'asked out loud how to get tied up like the stock: ?apply, or ?traps on'); }
   n=sent.length; await say(221397,'?contract offer fun Moo 1h',1200); ok(/4h, 12h, 1d/.test(all(n)), 'contracts: an hour is too short (four hours is the shortest now)');
   const errs=warns.filter(w=>!/Worker/.test(w)&&/command failed|TypeError|ReferenceError|brood tick/i.test(w)); ok(!errs.length, 'no errors '+errs.join(' | ').slice(0,300));
   out(fails ? '\n❌ '+fails+' failed' : '\n✅ all passed'); process.exit(fails?1:0);

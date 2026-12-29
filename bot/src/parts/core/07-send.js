@@ -242,6 +242,7 @@
     return true;
   }
   function say(t, urgent, who){
+    t = capStarts(t);
     const subject = who || aboutWhom(t);
     if (subject && waitPlaced(subject, () => say(t, urgent, subject), () => privateTo(subject, t, "chat"))) return;
     if (speakersOn() && speakerSend(subject, t, "chat", urgent)) return;   // the speaker spot talks for me
@@ -335,6 +336,7 @@
   // also: people who get every line wherever they're standin' (a scene's two people: whoever's doin' it,
   // even from across the map, and whoever it's done to)
   function emote(t, who, also){
+    t = capStarts(t);
     if (who) t = wordsFor(who, t);   // their own names for themselves (10y7-udders.js)
     { const s0 = who || aboutWhom(t); if (s0) noteLine(s0, t); for (const m of (also || [])) if (m) noteLine(m, t); }   // for ?meh / ?more (10q-feedback.js)
     if (state.cmdWatch) state.cmdWatch.emotes.push(String(t));
@@ -744,6 +746,14 @@
     for (const [n, p] of Object.entries(L.spots || {})) if (p && Number.isInteger(p.X) && Number.isInteger(p.Y) && /trough|water|well|pond|drink|spring|feed|food|hay|grain|bowl|manger|bed|nest|straw|kennel|bunk/.test(n)) o[n] = [p.X, p.Y];
     return o;
   }
+  // (Dec 28, seen live: "…splashes down into the straw. an anonymous stranger at the glory stalls's calves…") the glory-stall
+  // sire's name starts small for the middle of a line; at the start of a sentence it's made a capital
+  // (Dec 29, seen live: ". the minotaur & an anonymous…" too) a name that starts "the", "an" or "a" put at the start of a
+  // sentence gets its capital; never after "..." (a trailin'-off line carries on in lower case on purpose)
+  // (Dec 29, seen live: "the fox brothers's seed") a "the …s" name with 's put on it: just the ' ("the fox brothers'"),
+  // never for a word that ends ss ("the boss's")
+  function capStarts(t){ return String(t).replace(/(^[^\w]*|(?<!\.)[.!?]["”')]?\s+)(the|an|a)(?= )/g, (m, a, b) => a + b[0].toUpperCase() + b.slice(1))
+    .replace(/\b([Tt]he (?:[\w-]+ ){0,3}[\w-]*[^s'\W]s)'s\b/g, "$1'"); }
   function plainName(mn){
     if (mn === ANON_STUD) return "an anonymous glory-stall stranger";   // (Dec 28) reads right with 's on it too: "an anonymous glory-stall stranger's seed"
     if (mn < -1){ const tn = thingName(mn); if (tn) return tn; }   // the thing in the water, a toy that lays (10u-traps.js)   // add-ons breed with this one

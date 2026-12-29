@@ -97,7 +97,10 @@ const cap = (w) => String(w || "").charAt(0).toUpperCase() + String(w || "").sli
 const who = (i) => Object.assign({}, i, { body: bodyOf(api, i.mn), on: gearOf(api, i.mn), an: animalOf(api, i.mn) });
 // one piece, picked to fit their body, the tag taken off
 const part = (list, i) => untag(pick(fitting(list, i.body)));
-const say = (s, i) => s.replace(/%n%/g, i.name).replace(/%g%/g, i.gear || "milker").replace(/%c%/g, i.cock || "").replace(/%ml%/g, i.ml || "")
+// (Dec 28, seen live: "a set of teats with a animal attached") "a" in front of a filled-in word becomes "an" before a vowel
+const anOK = (w) => /^(?!uni|use|usu|ur[aio]|eu|ewe|one\b|once)[aeiou]/i.test(String(w || ""));
+const say = (s, i) => s.replace(/\b([Aa]) %(a|c|g)%/g, (m, A, k) => { const w = k === "a" ? i.an.a : k === "c" ? (i.cock || "") : (i.gear || "milker"); return A + (anOK(w) ? "n " : " ") + "%" + k + "%"; })
+  .replace(/%n%/g, i.name).replace(/%g%/g, i.gear || "milker").replace(/%c%/g, i.cock || "").replace(/%ml%/g, i.ml || "")
   .replace(/%a%/g, i.an.a).replace(/%Call%/g, cap(i.an.call)).replace(/%call%/g, i.an.call).replace(/%S%/g, cap(i.an.sound)).replace(/%s%/g, i.an.sound);
 // (Dec 28, seen live: "…%n's udder sways under the stall's cups…, their udder soft and nearly spent") a pump line that's
 // already said udder gets a fullness that doesn't say it again

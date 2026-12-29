@@ -259,7 +259,7 @@ function submissions(ctx) {
 }
 
 export const DASHBOARD_TABS = [
-  { id: "contracts", label: "📜 BC+ contracts", render: contracts },
+  { id: "contracts", label: "📜 Contracts", render: contracts },
   { id: "outfits", label: "👗 Outfits", render: outfits },
   { id: "records", label: "🗃 Records", render: records },
   { id: "suggestions", label: "💡 Suggestions", render: suggestions, badge: (ctx) => (ctx.s.feedback || []).filter((x) => x.status === "open").length },

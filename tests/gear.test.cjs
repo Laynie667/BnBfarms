@@ -69,6 +69,11 @@ const roomText=s=>{ const d=s&&s[1]; if(!d) return null;
   C(500).Appearance=[I('ItemTorso','便携乳泵',{TypeRecord:{s:1},Intensity:-1})]; n=sent.length; await tick(); await tick();
   out("4b a pump worn but not runnin' tells them so, once ->", count(toMoo(n),/isn't runnin'/g)===1, !/isn't runnin'/.test(ems(n)));
   C(500).Appearance=[]; await tick();   // taken off: the note's forgotten
+  // (Dec 29, seen live: the leeches' "Udder Cups" came on switched off) cups the farm put on itself milk all the same, and nobody's told off
+  { const cups=I('ItemNipples','LactationPump',{SuctionLevel:0,TypeRecord:{typed:0}}); cups.Craft={Name:'Udder Cups',Description:'BnB Farm gear. Heavy glass milking cups.'};
+    C(500).Appearance=[cups]; C(500).MapData.Pos={X:20,Y:20}; P(500).milk=2000; P(500).gearNote=null; const m1=P(500).milk; n=sent.length; await tick(); await tick();
+    out("4b the farm's own cups, left switched off, milk anyway and nobody's told off ->", P(500).milk<m1, !/isn't runnin'/.test(toMoo(n)));
+    C(500).Appearance=[]; await tick(); }
   C(500).Appearance=[I('ItemTorso','便携乳泵',{TypeRecord:{s:0},Intensity:2})]; P(500).milk=0; P(500).gearDry=false; n=sent.length; await tick(); await tick();
   out("4b runnin' on empty: told there's nothin' to give yet, once ->", count(toMoo(n),/nothin' in you to give/g)===1, P(500).milk===0);
   P(500).milk=2000; await tick();

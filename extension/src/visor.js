@@ -2090,7 +2090,7 @@ export function visorMakerCards(pctx) {
     const line = descLine(code, t);
     result.textContent = "";
     result.appendChild(h("div", { style: { margin: "6px 0", padding: "6px 8px", border: "1px dashed #8a6aa0", borderRadius: "6px", userSelect: "all", fontFamily: "monospace" } }, line));
-    result.appendChild(btn("Copy it", () => { try { W.navigator.clipboard.writeText(line); } catch (e) { /* select it by hand */ } }, true));
+    result.appendChild(btn("Copy it", () => { try { const p = W.navigator.clipboard.writeText(line); if (p && p.catch) p.catch(() => {}); } catch (e) { /* select it by hand */ } }, true));
     if (M.set === "__own") {
       result.appendChild(h("div", null, pictures.length + " of your links in it" + (pictures.filter(isVideo).length ? " (" + pictures.filter(isVideo).length + " of them silent videos)" : "") +
         (fixed.length ? "; " + fixed.length + " fixed (" + fixed[0].note + (fixed.length > 1 ? ", and more" : "") + ")" : "") + (skipped ? "; " + skipped + " left out" : "") +

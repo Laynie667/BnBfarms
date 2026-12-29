@@ -22,6 +22,9 @@ function sentLine() {
 }
 
 const W = window, KEY = "farmhand-memlog", MAX = 120;
+// (Dec 29: /farmmem copied with the game window not in front, and the copy failin' later came up as a ModSDK crash
+// screen) a copy that fails is fine, now or later
+const copyQuiet = (t) => { try { const p = W.navigator.clipboard.writeText(t); if (p && p.catch) p.catch(() => {}); } catch (e) { /* no clipboard: fine */ } };
 let log = [];
 try { const v = JSON.parse(W.localStorage.getItem(KEY)); if (Array.isArray(v)) log = v.slice(-MAX); } catch (e) { log = []; }
 
@@ -104,7 +107,7 @@ export function initMemlog() {
       let net = ""; try { net = netText(); } catch (e) { /* fine */ }   // (Nov 21: the drops, and the busiest second sent)
       drawing = (net ? net + "\n" : "") + drawing;
       const text = "Companion v" + VERSION + "\n" + sentLine() + (drawing ? "\n" + drawing : "") + "\n" + memlogText(24) + (lastPage.length ? "\nThe last seconds of the page before this one:\n" + lastPage.map(quickLine).join("\n") : "");
-      try { W.navigator.clipboard.writeText((drawing ? drawing + "\n" : "") + JSON.stringify(log)); } catch (e) { /* no clipboard: fine */ }
+      copyQuiet((drawing ? drawing + "\n" : "") + JSON.stringify(log));
       if (typeof W.ChatRoomSendLocal === "function") W.ChatRoomSendLocal(asText("Farmhand memory log (copied, paste it to Claude):\n" + text), 120000);
       else console.log(text);
     } }, { Tag: "farmfits", Description: ": the drawn body's saved fits on this computer (/farmfits clear starts them over, /farmfits bg on|off fits in the background)", Action: (args) => {
@@ -121,7 +124,7 @@ export function initMemlog() {
     } }, { Tag: "farmmess", Description: ": where the farm's messes on you got to (for Claude)", Action: () => {
       let text = ""; try { text = messDiag(); } catch (e) { text = "couldn't check: " + e.message; }
       text = "Companion v" + VERSION + "\n" + text;
-      try { W.navigator.clipboard.writeText(text); } catch (e) { /* no clipboard: fine */ }
+      copyQuiet(text);
       if (typeof W.ChatRoomSendLocal === "function") W.ChatRoomSendLocal(asText("Farmhand messes (copied, paste it to Claude):\n" + text), 120000); else console.log(text);
     } }]);
   }

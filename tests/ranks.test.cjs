@@ -46,6 +46,17 @@ const ADDON=(name)=>path.join(__dirname,'../dist/farmhand-'+name+'.user.js');
   const sprung=(to(500,n).match(/sprung a trap/g)||[]).length;
   ok(sprung>=2 && /hands them straight|passed along|second one's already|tipped, slid/.test(all(n)), 'one trap hands them on to the next ('+sprung+' sprung)');
   cfg.CHAIN_CHANCE=0; await wait(9000); free(); P(500).chainN=0; P(500).dirt=null;
+  // (Dec 29, seen live: "passed along: trussed up on the goblin cart" while a knot still held them, and the cart never came)
+  { const HAND=/passed along|hands them straight|second one's already|tipped, slid/, busy=()=>W.__st().trapRuns&&W.__st().trapRuns.has(500);
+    for (let i=0;i<600&&busy();i++) await wait(50); await wait(12000); free(); P(500).chainN=0; P(500).trapEager=true;
+    cfg.CHAIN_CHANCE=1; const R1=Math.random; Math.random=()=>0.01;
+    // (the hand-on's rolled when the wire lets go, and comes 8 s after: the knot goes on in between)
+    await say(221397,'?trap spring Moo wire',400); for (let i=0;i<900&&!P(500).chainN;i++) await wait(20);
+    P(500).penned={trap:'knot',until:Date.now()+60000,why:'the knot'}; Math.random=R1; cfg.CHAIN_CHANCE=0; const m0=sent.length;
+    await wait(11000); const early=HAND.test(all(m0)) || /sprung a trap/.test(to(500,m0));
+    P(500).penned=null; await wait(11000);
+    ok(!early && HAND.test(all(m0)) && /sprung a trap/.test(to(500,m0)), 'held by a knot when it\'s time to pass them on: nothin\' said till it lets go, then the next trap comes ('+early+')');
+    for (let i=0;i<600&&busy();i++) await wait(50); await wait(9000); free(); P(500).chainN=0; P(500).dirt=null; }
   await say(500,'?quiet'); cfg.CHAIN_CHANCE=1; await say(500,'?quiet off');
   cfg.CHAIN_CHANCE=0;
   // ── watchers and their bets ──

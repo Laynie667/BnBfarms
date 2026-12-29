@@ -112,7 +112,12 @@
   // (and a capital to start it, whatever went in first: "a flood of feed, and the chute…" when the amount was put into words, Nov 20)
   // (Dec 28, seen live: an ovipositor "works its way up their throat") a throat is gone down, not up
   const throatWay = (t, v) => /throat|mouth/.test(String((v && v.h) || "")) ? t.replace(/\bup (their|his|her) %h/g, "down $1 %h") : t;
-  const tFill = (t, mn, v) => bodyWords(mn, throatWay(mlWords(t, v), v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, (v && v.ml) || "").replace(/%c/g, (v && v.c) || "").replace(/%h/g, (v && v.h) || "").replace(/%x/g, (v && v.x) || "")
+  // (Dec 28, seen live: "a %h stretched to fit him" came out "a ass") an "a" in front of a filled-in word is marked first, then
+  // made "an" if the word it ends up in front of starts with a vowel sound. Hand-written words ("a one", "a unit") are left be.
+  const anMark = (t) => String(t).replace(/\b([Aa]) (%(?:c|h|x)\b)/g, "$1\u0001$2");
+  const anFix = (t) => String(t).replace(/([Aa])\u0001(\S*)/g, (m, A, w) => A + (/^(?!uni|use|usu|ur[aio]|eu|ewe|one\b|once)[aeiou]/i.test(w) ? "n " : " ") + w);
+  const tFill = (t, mn, v) => anFix(tFill0(anMark(t), mn, v));
+  const tFill0 = (t, mn, v) => bodyWords(mn, throatWay(mlWords(t, v), v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, (v && v.ml) || "").replace(/%c/g, (v && v.c) || "").replace(/%h/g, (v && v.h) || "").replace(/%x/g, (v && v.x) || "")
     .replace(/^(\s*["“]?)([a-z])/, (m, a, b) => a + b.toUpperCase());
   // a trap's story, a beat at a time, then what it leaves behind
   // opts.scene: this one's own two extra beats instead of the kind's (a stud's version: 10y9r2; [] for a variant, its own story)
@@ -200,7 +205,7 @@
     if (quietMin == null) uddersSafe(mn);   // up out of the farrowin' stall (10y7-udders.js)
     trapWaitEnd(mn, "quiet");   // the tickle rack, the mirror box (10u4-more-traps.js)
     sceneStop(mn);              // a layin' or a birth scene (10y2-brood.js)
-    gearOff(mn, null, "hold"); if (quietMin == null){ gearOff(mn, null, "trap"); gearOff(mn, null, "wild"); buildLetGo(mn); }   // (a safeword takes off what a wild trap left too, and a progressive set: 10z9b-gear-build.js)
+    gearOff(mn, null, "hold"); if (quietMin == null){ gearOff(mn, null, "trap"); if (gearOff(mn, null, "wild")) wildDressSoon(mn); buildLetGo(mn); }   // (a safeword takes off what a wild trap left too, and a progressive set: 10z9b-gear-build.js)
     wildDone(mn);
     if (quietMin == null){ const r1 = rec(mn); if (r1){ r1.run = null; } if (state.lend && state.lend.mn === mn) state.lend = null; cursedOff(mn, "safe"); }   // a safeword ends a gauntlet run, a loan, a curse and the suit   // what it had on them comes off (all of it, on a safeword)
     { const r0 = rec(mn); if (r0 && r0.benched && r0.benched.trap) unbench(mn, "safe"); }   // the pillory

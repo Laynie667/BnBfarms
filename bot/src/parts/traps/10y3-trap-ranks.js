@@ -56,12 +56,16 @@
     const next = want.length ? want[Math.floor(Math.random()*want.length)] : any[Math.floor(Math.random()*any.length)];
     if (!next) return;
     r.chainN++; r.chainAt = now; saveLedger();
-    later(() => {
+    // (Dec 29, seen live: "…passed along: trussed up on the goblin cart" while the last one's knot still held them, and
+    // the cart never came) still held by the end of the last trap? It waits for that, then says so only if it can spring
+    const handOn = (tries) => {
       if (!charFor(mn) || quietNow(mn) || (r.trapQuiet || 0) > Date.now() || heldByTrap(mn)) return;
       const rr = rec(mn); if (rr.penned && !rr.penned.trap) return;                     // the winch left them in the pen: that's its own ending
+      if (trapWhyNot(mn, next)){ if (rr.penned && rr.penned.trap && tries < 60) later(() => handOn(tries + 1), 5000); return; }
       emote("⛓️ "+rkLine("handOn", mn, { c: theyOf(TRAP_KINDS[next].what.split(/[,:.]/)[0]) }), mn);
       later(() => { const why = springTrap(mn, next, "", true); if (!why){ rec(mn).trapAt = Date.now(); saveLedger(); } }, 3500);
-    }, 8000);
+    };
+    later(() => handOn(0), 8000);
   }
   // could this trap spring if nothin' were holdin' them? (trapWhyNot, lookin' past the hold the last trap is about to drop)
   function trapWhyNotFree(mn, kind){

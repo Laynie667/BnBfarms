@@ -100,7 +100,9 @@
     for (const [k, r] of Object.entries(L.people)){
       if (!r.gear) continue;
       let did = false;
-      for (const s of Object.keys(r.gear)) if (r.gear[s].until <= now){ delete r.gear[s]; did = true; }
+      let wild = false;
+      for (const s of Object.keys(r.gear)) if (r.gear[s].until <= now){ if (r.gear[s].src === "wild") wild = true; delete r.gear[s]; did = true; }
+      if (wild) wildDressSoon(Number(k));   // (a wild trap's kit, its days up: their clothes back, 10z8-wild-traps.js)
       if (did){ saveLedger(); state.gearDirty = true; }
     }
     if (state.gearDirty){ state.gearDirty = false; syncCompanions(true); }

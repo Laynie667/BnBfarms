@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.32.2
+// @version      0.33.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.32.2" : "0.0.0";
+  var VERSION = true ? "0.33.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -5341,10 +5341,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function withdraw(id) {
     const c3 = wrote()[id];
     if (!c3 || c3.st !== "offered") return false;
+    const to = c3.signer;
     c3.st = "draft";
     c3.signer = 0;
     save();
     changed();
+    if (to && here(to)) sendTo(to, "deedWithdraw", { id });
     return true;
   }
   var SIGN_WHY = {
@@ -5688,7 +5690,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function onDealMsg(m3) {
     const from = m3.from;
-    if (!/^deed(Offer|Answer|Keep|End|Ended|Gone|Broke|OutAsk|DealsAsk|Deals|Free)$/.test(m3.type)) return false;
+    if (!/^deed(Offer|Answer|Keep|End|Ended|Gone|Broke|OutAsk|DealsAsk|Deals|Free|Withdraw)$/.test(m3.type)) return false;
     if (!isMember(from) || from === me()) return true;
     if (rankOf(from) === "blocked") return true;
     const id = typeof m3.id === "string" && DEAL_ID.test(m3.id) ? m3.id : "";
@@ -5711,6 +5713,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
       case "deedAnswer": {
         const c3 = wrote()[id];
+        if (m3.ok === true && id && (!c3 || c3.st === "draft")) {
+          sendTo(from, "deedEnd", { id });
+          return true;
+        }
         if (!c3 || c3.st !== "offered" || c3.signer !== from) return true;
         if (m3.ok === true) {
           const t3 = now(), at3 = typeof m3.signedAt === "number" && Math.abs(m3.signedAt - t3) < 36e5 ? m3.signedAt : t3;
@@ -5757,6 +5763,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           save(true);
           changed();
         }
+        return true;
+      }
+      case "deedWithdraw": {
+        const c3 = mine()[id];
+        if (!c3 || c3.st !== "offered" || c3.writer !== from) return true;
+        delete mine()[id];
+        save();
+        changed();
+        note("" + who(from) + " took back their offer: \u201C" + c3.title + "\u201D. Nothin' to sign there now.");
         return true;
       }
       case "deedEnd": {

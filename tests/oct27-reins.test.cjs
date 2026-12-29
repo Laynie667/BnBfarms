@@ -142,6 +142,14 @@ const LEAK=/%[a-z]\b|\bundefined\b|\bNaN\b|\[object/;
     chars.push(FU); n=sent.length; W.__contractTick(); await wait(600); ok(L().contracts[2].renewAskedHere, '...and asked again when she comes by');
     n=sent.length; await say(221397,'?renew',900); ok(/CONTRACT RENEWALS/.test(all(n)) && /Rex · .*SAID YES/.test(all(n)) && /Fu · .*asked, no answer yet/.test(all(n)), '?renew lists them for staff');
     n=sent.length; await say(800,'?renew',900); ok(/Your farm contract "B&B Farm · Deep" [(\[]1 day[)\]] ends in about 2 hours/.test(all(n)), '?renew for a pet: their own ('+all(n).slice(0,200)+')');
+    // (Dec 29) offered while she's away: it waits, and goes out by itself once she's been back twenty seconds
+    { const i=chars.findIndex(c=>c.MemberNumber===800), F2=chars.splice(i,1)[0]; delete L().contracts[2].renewOffered;
+      n=sent.length; await say(221397,'?renew offer Fu',1500);
+      const q=L().contracts.filter(x=>x.mn===800&&x.status==='prepared'&&x.auto);
+      ok(q.length===1 && q[0].durationMin===1440 && q[0].tpl==='deep' && L().contracts[2].renewOffered && /isn't here, so it waits/.test(all(n)), '?renew offer Fu while she\'s away: it waits for her ('+all(n).slice(0,200)+')');
+      await say(221397,'?renew offer Fu',1500); ok(L().contracts.filter(x=>x.mn===800&&x.status==='prepared').length===1, '...asked twice: still one waitin\'');
+      chars.push(F2); W.__autoContractTick(); W.__autoSeen()[800]=Date.now()-21000; n=sent.length; W.__autoContractTick(); await wait(800);
+      { const of=L().contracts.filter(x=>x.mn===800&&x.status==='offered'); ok(of.length===1 && of[0].auto===false && of[0].renewOf && !L().contracts.some(x=>x.mn===800&&x.status==='prepared'), '...and once she\'s back, it goes out ('+all(n).slice(0,120)+')'); } }
     ok(!LEAK.test(all(0)), 'no stray placeholders anywhere'); }
   ok(!warns.some(w=>/reins|renew|away/i.test(w)), 'no errors ('+warns.filter(w=>/reins|renew|away/i.test(w)).slice(0,3).join(' / ')+')');
 

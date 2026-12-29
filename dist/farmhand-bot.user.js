@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.21
+// @version      0.144.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,8 +9042,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.21";
-  var COMPANION_VERSION = "0.132.4";
+  var VERSION = "0.144.0";
+  var COMPANION_VERSION = "0.133.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -11403,7 +11403,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (W.__FARMHAND_TEST__) Object.assign(W, { __st: () => state, __cfg: CFG, __heartbeat: () => heartbeat(), __pt: prodTick, __qt: quotaTick, __lt: leashTick, __ms: milkingStallTick, __vt: voiceTick, __sync: syncCompanions, __gt: gearTick, __ht: homeTick, __addons: (h, ...a) => addonsEmit(h, ...a), __addonLine: (k, i) => addonLine(k, i), __theyOf: (t) => theyOf(t), __stateFor: (mn) => stateFor(mn), __leadTick: () => leadTick(), __ambient: () => ambientTick(), __about: (t) => aboutWhom(t), __announce: (t) => announce(t), __emote: (t, who) => emote(t, who), __wl: () => whitelistSync(true), __mutualEvery: () => roamWatching() ? 6e4 : 12e4, __reply: (mn, t, ch) => reply(mn, t, ch), __office: () => officeCheck(), __namesHere: (t) => namesHere(t), __speciesCheck: (t) => QUESTIONS.find((q) => q.key === "species").check(t), __genderCheck: (t) => QUESTIONS.find((q) => q.key === "gender").check(t), __attach: () => attachListeners(), __tryLogin: () => tryLogin(), __beepText: (m) => beepText(m), __nameOnce: (t, mn) => nameOnce(t, mn), __buildContract: (n, mn, d) => buildContract(contractTemplate(n), mn, d), __potionTick: () => potionTick(), __penTick: () => penTick(), __trapTick: () => trapTick(), __rateLetsBy: (m, k) => rateLetsBy(m, k), __corrupt: (m, n) => corrupt(m, n), __under: (m) => underOf(m), __goUnder: (m, n) => goUnder(m, n), __lend: () => state.lend, __keepTick: () => keepersTick(), __body: (m) => bodyOf(m), __drainMilk: (m, n) => drainMilk(m, n), __farmLookTick: () => farmLookTick(), __givePotion: (m, id, by) => givePotion(m, id, by), __commands: COMMANDS, __commandClash: COMMAND_CLASH, __lines: () => ({ SEASON_LINES, TRAP_LINES, TOY_LINES, ANTHRO_LINES, MORE_LINES, EXTRA_LINES, VARIANT_LINES, BENCH_LINES, BROOD_LINES, CURSE_LINES, KEEP_LINES, UDDER_LINES, CORR_LINES, RANK_LINES, PARASITE_LINES, PARASITE_MORE, GEAR_LINES, FX_LINES, SHOT_LINES, INTENSITY_BY_TRAP, STALL_TRAITS, STALL_PEAK, FX_MORE, FX_OFF, FX_BITS, MORE_KEEP, MORE_UDDER, STALL_STORY, STALL_MORE, STALL_MORE_TRAITS, SCENES, TAIL_BITS }), __prodOf: (m) => prodOf(m), __shape: (m) => shapeFor(m), __pickFor: (m, k, l) => pickFor(m, k, l), __bodyWords: (m, t) => bodyWords(m, t), __strainGear: (m) => strainGear(m), __strainSerums: (m) => strainSerums(m), __strainParts: (s, n) => strainParts(s, n), __tFill: (t, m, v) => tFill(t, m, v), __conceive: (m, s, a, b, h) => rollConception(m, s, a, b, h), __birth: (m) => giveBirth(m), __milkCapOf: (m) => milkCap(m), __udderTick: () => {
       state.udderAt = 0;
       uddersTick();
-    }, __wordsFor: (m, t) => wordsFor(m, t), __overdue: (m) => overdueStage(m), __milkCum: (m) => stallClimax(m), __intSev: (m, s) => intensitySev(m, s), __denyBeat: (m, t) => denyBeat(m, t), __intTail: (m, k) => intensityTail(m, 5, 6, k), __holes: (m) => holesFor(m), __album: (m) => albumFor(m, 60), __holeTook: (m, h, a) => holeTook(m, h, a), __dreamTheme: (m) => dreamTheme(m), __eggsWorth: (t, n) => eggsWorth(t, n), __rank: (m) => rankX(m), __broodBook: (m) => broodBook(m), __belly: (m) => bellyStage(m), __happening: (m) => happeningFor(m), __gearOn: (m, s, l, d, x) => gearOn(m, s, l, d, x), __heard: (mn, t) => trapHeard(mn, t), __parasiteTick: () => parasiteTick(), __parts: (m) => parasiteParts(rec(m).parasite), __climax: (m) => parasiteClimax(m), __nurse: (a, b) => parasiteNurse(a, b), __parasiteChance: (m) => parasiteChance(m), __kiss: (a, f, s, t) => parasiteKiss(a, f, s, t), __load: (s, m, h, x) => parasiteLoad(s, m, h, x), __shot: (t, by, text, how) => applyShot(t, by, text, how), __slow: (mn) => slowOf(mn), __milkRate: (mn) => milkRate(mn), __benchTick: () => benchTick(), __roll: (m, s, a, b) => rollConception(m, s, a, b), __contractTick: () => {
+    }, __wordsFor: (m, t) => wordsFor(m, t), __overdue: (m) => overdueStage(m), __milkCum: (m) => stallClimax(m), __intSev: (m, s) => intensitySev(m, s), __denyBeat: (m, t) => denyBeat(m, t), __capStarts: (t) => capStarts(t), __intTail: (m, k) => intensityTail(m, 5, 6, k), __holes: (m) => holesFor(m), __album: (m) => albumFor(m, 60), __holeTook: (m, h, a) => holeTook(m, h, a), __dreamTheme: (m) => dreamTheme(m), __eggsWorth: (t, n) => eggsWorth(t, n), __rank: (m) => rankX(m), __broodBook: (m) => broodBook(m), __belly: (m) => bellyStage(m), __happening: (m) => happeningFor(m), __gearOn: (m, s, l, d, x) => gearOn(m, s, l, d, x), __heard: (mn, t) => trapHeard(mn, t), __parasiteTick: () => parasiteTick(), __parts: (m) => parasiteParts(rec(m).parasite), __climax: (m) => parasiteClimax(m), __nurse: (a, b) => parasiteNurse(a, b), __parasiteChance: (m) => parasiteChance(m), __kiss: (a, f, s, t) => parasiteKiss(a, f, s, t), __load: (s, m, h, x) => parasiteLoad(s, m, h, x), __shot: (t, by, text, how) => applyShot(t, by, text, how), __slow: (mn) => slowOf(mn), __milkRate: (mn) => milkRate(mn), __benchTick: () => benchTick(), __roll: (m, s, a, b) => rollConception(m, s, a, b), __contractTick: () => {
       state.cwAt = 0;
       contractWatchTick();
     }, __lingerTick: () => lingerTick(), __ribbonTick: () => ribbonTick(), __dareTick: () => dareTick(), __potionOn: (mn, id) => potionOn(mn, id), __milkRate: (mn) => milkRate(mn), __addonLine: (k, i) => addonLine(k, i), __lineInfo: (m, x) => lineInfo(m, x), __gearSense: (m) => gearSense(m), __symTick: () => symbioteTick(), __symBond: (m, k, h) => symBond(m, k, h), __symFed: (m, h, x) => symbioteFed(m, h, x), __capacity: (m) => capacity(m), __symLines: () => SYM_LINES, __newTrapLines: () => NEW_TRAP_LINES, __farmGear: (m) => farmGearFor(m), __mazeTick: () => mazeTick(), __symSpread: (a, b, k, h) => symSpread(a, b, k, h), __symGear: (m) => symGear(m), __farmSets: () => ({ TRAP_GEAR, TRAP_KINDS, CURSES, SUIT_STAGES, SUIT_COLOR, MESS, MESS_BY_TRAP, SYM_GEAR, WILD_KITS }), __messShelf: () => MESS_SHELF, __broodTick: () => broodTick(), __teaseTick: () => teaseMeTick(), __echsTick: () => echsTick(), __roamTick: () => {
@@ -12167,6 +12167,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return true;
     }
     function say2(t, urgent, who) {
+      t = capStarts(t);
       const subject = who || aboutWhom(t);
       if (subject && waitPlaced(subject, () => say2(t, urgent, subject), () => privateTo(subject, t, "chat"))) return;
       if (speakersOn() && speakerSend(subject, t, "chat", urgent)) return;
@@ -12250,6 +12251,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       enqueue({ Content: t, Type: "Chat" }, urgent);
     }
     function emote(t, who, also) {
+      t = capStarts(t);
       if (who) t = wordsFor(who, t);
       {
         const s0 = who || aboutWhom(t);
@@ -12838,6 +12840,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const o = {};
       for (const [n, p] of Object.entries(L2.spots || {})) if (p && Number.isInteger(p.X) && Number.isInteger(p.Y) && /trough|water|well|pond|drink|spring|feed|food|hay|grain|bowl|manger|bed|nest|straw|kennel|bunk/.test(n)) o[n] = [p.X, p.Y];
       return o;
+    }
+    function capStarts(t) {
+      return String(t).replace(/(^[^\w]*|(?<!\.)[.!?]["”')]?\s+)(the|an|a)(?= )/g, (m, a, b) => a + b[0].toUpperCase() + b.slice(1)).replace(/\b([Tt]he (?:[\w-]+ ){0,3}[\w-]*[^s'\W]s)'s\b/g, "$1'");
     }
     function plainName(mn) {
       if (mn === ANON_STUD) return "an anonymous glory-stall stranger";
@@ -16762,7 +16767,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!tpl) return "There's no contract called '" + tplName + "', sugar. ?contract list shows them (fun, deep and nhl are always there).";
       const d = durationFrom(durText);
       if (!d) return "How long, hon? Say 4h, 12h, 1d, 1w, 2w, 1m or perm (four hours is the shortest).";
-      if (!charFor(t)) return plainName(t) + " has to be here in the room for a contract offer, sugar. BC+ only takes 'em in person.";
+      if (!charFor(t)) return plainName(t) + " has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
       const c = buildContract(tpl, t, d.key, when);
       const asDeed = offerDeedContract(sender, tpl, tplName, t, d, c, when);
       if (asDeed !== null) return asDeed;
@@ -16937,6 +16942,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
       x.status = "releasing";
       saveLedger();
       audit(sender, "CONTRACT_RELEASE", t + " " + x.title);
+      later(() => {
+        if (x.status === "releasing") {
+          x.status = "ended";
+          x.endedAt = Date.now();
+          x.how = "no BC+";
+          saveLedger();
+          try {
+            contractEndedNow(t);
+          } catch (e) {
+          }
+        }
+      }, CFG.BCP_RELEASE_WAIT || 12e4);
       return "";
     }
     function myContractsText(mn) {
@@ -16950,7 +16967,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         releasing: "bein' released"
       };
       if (!mine.length) return "\u{1F4DC} You haven't got a farm contract yet, sugar. A herdmaster or the proprietors offer one in person, and it turns up in your Deed (type /deed deeds) for you to read and sign. Nothin' in it applies till you do. No Deed yet? The Companion's \u{1F9E9} Add-ons page installs it. Just ask staff if you'd like one.";
-      return "\u{1F4DC} YOUR FARM CONTRACTS\n" + mine.map((x) => '  \u2022 "' + x.title + '" \xB7 ' + how[x.status === "offered" && x.deed ? "offeredDeed" : x.status] + (x.deed ? " (a Deed)" : "") + (x.status === "signed" && x.until ? " \xB7 " + Math.max(0, Math.round((x.until - Date.now()) / 36e5)) + " h left" : "")).join("\n") + "\n\nStuck, or can't find it? Any of the staff can help. Staff can let you out of one any time too; just ask.";
+      return "\u{1F4DC} YOUR FARM CONTRACTS\n" + mine.map((x) => '  \u2022 "' + x.title + '" \xB7 ' + how[x.status === "offered" && x.deed ? "offeredDeed" : x.status] + (x.deed ? " (a Deed)" : x.status === "signed" ? " (an old BC+ one, from before the Deed: it won't show in your Deed. Staff can let you out of it)" : "") + (x.status === "signed" && x.until ? " \xB7 " + Math.max(0, Math.round((x.until - Date.now()) / 36e5)) + " h left" : "")).join("\n") + "\n\nStuck, or can't find it? Any of the staff can help. Staff can let you out of one any time too; just ask.";
     }
     function contractLine(x) {
       const left = x.until ? Math.max(0, Math.round((x.until - Date.now()) / 36e5)) + " h left" : x.status === "signed" ? "permanent" : "";
@@ -17094,6 +17111,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       contractsLedger();
       if (L2.contracts.filter((x) => x.mn === t && x.status === "signed" && (!x.until || x.until > Date.now())).length >= LIMITS.MAX_ACTIVE)
         return plainName(t) + " already holds " + LIMITS.MAX_ACTIVE + " farm contracts, sugar.";
+      for (const old of L2.contracts.filter((x) => x.mn === t && x.status === "offered" && x.tpl === String(tplName).toLowerCase())) withdrawOne(sender, old, true);
       enqueue(makeMsg("deedOffer", { c: deal }, t));
       const entry2 = {
         mn: t,
@@ -17133,6 +17151,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const id = typeof m.id === "string" && /^d[a-z0-9]{8}$/.test(m.id) ? m.id : "";
       switch (m.type) {
         case "deedAnswer": {
+          const wd = m.ok === true && deedEntry(mn, id, ["withdrawn"]);
+          if (wd) {
+            enqueue(makeMsg("deedEnd", { id }, mn));
+            tell(mn, '\u{1F4DC} "' + wd.title + `" was taken back before you signed it, sugar, so it's ended and nothin' in it binds you. Ask staff if you'd still like one.`);
+            return;
+          }
           const x = deedEntry(mn, id, ["offered"]);
           if (!x) return;
           if (m.ok === true) {
@@ -17275,6 +17299,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const k of Object.keys(map)) if (!charFor(+k)) delete map[k];
       for (const k of Object.keys(seen)) if (!charFor(+k)) delete seen[k];
       contractsLedger();
+      const missing2 = /* @__PURE__ */ new Map();
       for (const x of L2.contracts) {
         if (!x.deed || x.status !== "signed" || !charFor(x.mn)) continue;
         if (x.until && x.until <= now) continue;
@@ -17288,9 +17313,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
           x.noDeedAt = now;
           saveLedger();
           audit(x.mn, "DEED_MISSING", x.title);
-          deedTellFarm(x, "\u{1F4DC} " + plainName(x.mn) + ` is here without their Deed runnin', and they hold the farm's Deed "` + x.title + '".');
+          const m = missing2.get(x.mn) || { x, titles: [] };
+          if (!m.titles.includes(x.title)) m.titles.push(x.title);
+          missing2.set(x.mn, m);
         }
       }
+      for (const [mn, m] of missing2)
+        deedTellFarm(m.x, "\u{1F4DC} " + plainName(mn) + " is here without their Deed runnin', and they hold the farm's Deed" + (m.titles.length > 1 ? "s " : " ") + m.titles.map((t) => '"' + t + '"').join(" and ") + ".");
       if (deedContractsOn()) for (const x of L2.contracts.slice()) {
         if (x.status !== "offered" || x.deed || x.when || !x.tpl || x.toDeedAt || !charFor(x.mn) || !deedRunsNow(x.mn)) continue;
         const d = DURATIONS.find((y) => y.min === x.durationMin);
@@ -17320,6 +17349,24 @@ The drones never all make it to the case. %u stays as it is, achin'.
           saveLedger();
         }
       }
+    }
+    function withdrawOne(sender, x, quiet) {
+      const was = x.status;
+      x.status = "withdrawn";
+      x.endedAt = Date.now();
+      x.auto = false;
+      if (was === "offered" && x.deed && charFor(x.mn)) enqueue(makeMsg("deedWithdraw", { id: x.deed }, x.mn));
+      saveLedger();
+      audit(sender, "CONTRACT_WITHDRAW", x.mn + " " + x.title + (quiet ? " (offered again)" : ""));
+      if (!quiet && was === "offered" && charFor(x.mn)) tell(x.mn, `\u{1F4DC} The farm's taken back its offer, "` + x.title + `". Nothin' to sign there now.`);
+    }
+    function withdrawContracts(sender, t, title) {
+      contractsLedger();
+      const want = String(title || "").trim().toLowerCase();
+      const all = want === "all" || !want;
+      const list2 = L2.contracts.filter((x) => x.mn === t && (x.status === "offered" || x.status === "prepared") && (all || x.title.toLowerCase().includes(want) || String(x.tpl || "").toLowerCase() === want));
+      for (const x of list2) withdrawOne(sender, x, false);
+      return list2;
     }
     function releaseDeedContract(sender, t, x) {
       if (!charFor(t)) return plainName(t) + " has to be here in the room, sugar.";
@@ -17853,7 +17900,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!C2) return g;
       const pump2 = wornItem(mn, "ItemNipples", "LactationPump");
       if (pump2) {
-        const lv = Math.min(4, Number(pump2.Property && pump2.Property.SuctionLevel) || Number(typeRec(pump2).typed) || 0);
+        let lv = Math.min(4, Number(pump2.Property && pump2.Property.SuctionLevel) || Number(typeRec(pump2).typed) || 0);
+        if (lv <= 0 && /^BnB Farm gear\./.test(String(pump2.Craft && pump2.Craft.Description || ""))) lv = 2;
         if (lv > 0) g.milk = { kind: "pump", name: "milk pump", level: lv, ml: CFG.GEAR.PUMP_ML[lv] };
         else g.idle = "milk pump";
       }
@@ -23596,7 +23644,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     };
     const mlWords = (t, v) => !tinyMl(v) ? t : t.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1").replace(/the extra %ml\b/g, "the last few drops").replace(/%ml (extra|more)\b/g, "the last few drops").replace(/%ml of /g, "a flood of ").replace(/with %ml\b/g, "with a flood").replace(/%ml/g, "more than they could hold");
     const throatWay = (t, v) => /throat|mouth/.test(String(v && v.h || "")) ? t.replace(/\bup (their|his|her) %h/g, "down $1 %h") : t;
-    const tFill = (t, mn, v) => bodyWords(mn, throatWay(mlWords(t, v), v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, v && v.ml || "").replace(/%c/g, v && v.c || "").replace(/%h/g, v && v.h || "").replace(/%x/g, v && v.x || "").replace(/^(\s*["“]?)([a-z])/, (m, a, b) => a + b.toUpperCase());
+    const anMark = (t) => String(t).replace(/\b([Aa]) (%(?:c|h|x)\b)/g, "$1$2");
+    const anFix = (t) => String(t).replace(/([Aa])\u0001(\S*)/g, (m, A, w) => A + (/^(?!uni|use|usu|ur[aio]|eu|ewe|one\b|once)[aeiou]/i.test(w) ? "n " : " ") + w);
+    const tFill = (t, mn, v) => anFix(tFill0(anMark(t), mn, v));
+    const tFill0 = (t, mn, v) => bodyWords(mn, throatWay(mlWords(t, v), v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, v && v.ml || "").replace(/%c/g, v && v.c || "").replace(/%h/g, v && v.h || "").replace(/%x/g, v && v.x || "").replace(/^(\s*["“]?)([a-z])/, (m, a, b) => a + b.toUpperCase());
     const INTRO_END = "~the hold goes on~";
     const TRAP_CUM_RX = /\b(cums\b|cum (on|round|for|again|hard|harder|without|so|till|like)\b|they cum\b|(?<!no )cummin'|comes apart|came (hard|again|apart|so)\b|orgasms?\b|climax)/i;
     const DENIED_BEATS = [
@@ -23744,7 +23795,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       gearOff(mn, null, "hold");
       if (quietMin == null) {
         gearOff(mn, null, "trap");
-        gearOff(mn, null, "wild");
+        if (gearOff(mn, null, "wild")) wildDressSoon(mn);
         buildLetGo(mn);
       }
       wildDone(mn);
@@ -26370,7 +26421,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const held = p.held ? heldTotal(p) : 0;
       if (held >= 1) out.push("holdin' " + ml(held));
       if (p.eggs && p.eggs.n) out.push(p.eggs.n + " eggs on board");
-      if (p.preg) out.push("bred, due in " + Math.max(1, Math.ceil((p.preg.due - Date.now()) / 864e5)) + " days");
+      if (p.preg) {
+        const dd = Math.ceil((p.preg.due - Date.now()) / 864e5);
+        out.push("bred, " + (dd <= 1 ? "due any day now" : "due in " + dd + " days"));
+      }
       return out.length ? out.join(", ") : "nothin' much to report, but measured all the same";
     }
     Object.assign(MORE_TRAPS, {
@@ -28073,7 +28127,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           ],
           [
             "The stud's a big rangy hound-man with a show ribbon still pinned to their own collar, and they've been waiting all week. They circle %n twice, sniffing, tail going.",
-            "The kennel's champion is all lean muscle and long legs, and they look at %n the way they look at their dinner bowl. The champion's sheath is already swelling."
+            "The kennel's champion is all lean muscle and long legs, and he looks at %n the way he looks at his dinner bowl. The champion's sheath is already swelling."
           ],
           [
             `Two kennel hands kneel on either side and hold %n square in the straw, rump high, the way the breed book says. "Steady," one of them croons, to %n or the champion, it isn't clear.`,
@@ -35441,6 +35495,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const TAT_FADE = 24 * 36e5;
     const markName = (d) => MARK_OF[d] ? MARK_OF[d].name : String(d).replace(/Brand$/, "").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
     const markWho = (d) => MARK_OF[d] ? MARK_OF[d].who : "the farm";
+    const markPoss = (who) => /\b(cats|goblins|kennels|wolves|hounds|toms|lads|boys)$/i.test(who) ? "their" : /\b(bull|billy goat|ram|stag|stallion|boar|drake|minotaur|werewolf|champion|stud|buck)$/i.test(who) ? "his" : "its";
     const MARKS_HELD = 3;
     const noMarks = (mn) => /\b(brand|mark)/i.test((rec(mn) || {}).limits || "");
     function markable(mn) {
@@ -35635,7 +35690,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (!charFor(mn)) return;
         const pool = had ? MARK_AGAIN : KIND_MARK_LINES[kind] || MARK_LINES[d];
         emote(markFill(pickFresh("mark:" + (had ? "again" : KIND_MARK_LINES[kind] ? kind : d), pool), mn, d), mn);
-        if (!had) tell(mn, "\u{1F525} " + who.replace(/^./, (x) => x.toUpperCase()) + " left its mark on you: the " + markName(d) + ", on your skin under your clothes, for everybody with the Companion to see. It heals pale over three days. ?wash scrubs it off, unless it's seared on for good (?marks keep does that).");
+        if (!had) tell(mn, "\u{1F525} " + who.replace(/^./, (x) => x.toUpperCase()) + " left " + markPoss(who) + " mark on you: the " + markName(d) + ", on your skin under your clothes, for everybody with the Companion to see. It heals pale over three days. ?wash scrubs it off, unless it's seared on for good (?marks keep does that).");
       }, 6e3);
       if (tat) later(() => {
         if (!charFor(mn)) return;
@@ -42222,10 +42277,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const [k, r] of Object.entries(L2.people)) {
         if (!r.gear) continue;
         let did = false;
+        let wild = false;
         for (const s of Object.keys(r.gear)) if (r.gear[s].until <= now) {
+          if (r.gear[s].src === "wild") wild = true;
           delete r.gear[s];
           did = true;
         }
+        if (wild) wildDressSoon(Number(k));
         if (did) {
           saveLedger();
           state.gearDirty = true;
@@ -43633,10 +43691,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       r.chainN++;
       r.chainAt = now;
       saveLedger();
-      later(() => {
+      const handOn = (tries) => {
         if (!charFor(mn) || quietNow(mn) || (r.trapQuiet || 0) > Date.now() || heldByTrap(mn)) return;
         const rr = rec(mn);
         if (rr.penned && !rr.penned.trap) return;
+        if (trapWhyNot(mn, next)) {
+          if (rr.penned && rr.penned.trap && tries < 60) later(() => handOn(tries + 1), 5e3);
+          return;
+        }
         emote("\u26D3\uFE0F " + rkLine("handOn", mn, { c: theyOf(TRAP_KINDS[next].what.split(/[,:.]/)[0]) }), mn);
         later(() => {
           const why = springTrap(mn, next, "", true);
@@ -43645,7 +43707,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
             saveLedger();
           }
         }, 3500);
-      }, 8e3);
+      };
+      later(() => handOn(0), 8e3);
     }
     function trapWhyNotFree(mn, kind) {
       const r = rec(mn), pen = r.penned;
@@ -55893,6 +55956,32 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const d = durOfMin(x.durationMin), tpl = x.renewDeeper && contractTemplate(x.renewDeeper) ? x.renewDeeper : contractTemplate(x.tpl) ? x.tpl : contractTemplate(x.depth) ? x.depth : null;
         if (!tpl || !d) {
           R("I can't tell which contract that one was, sugar (" + x.title + "). Offer it by hand: ?contract offer <name> " + plainName(t) + " <length>.");
+          return;
+        }
+        if (!charFor(t)) {
+          const dp = depthFrom(tpl) || { key: tpl, label: x.title.replace(/^B&B Farm · /, "") };
+          contractsLedger();
+          L2.contracts = L2.contracts.filter((y) => !(y.mn === t && y.status === "prepared" && y.renewOf === x.key));
+          L2.contracts.push({
+            key: Date.now().toString(36),
+            mn: t,
+            by: sender,
+            tpl,
+            title: "B&B Farm \xB7 " + dp.label,
+            depth: dp.key,
+            durationMin: d.min,
+            policy: dp.key === "fun" ? "either" : "author",
+            rules: [],
+            status: "prepared",
+            at: Date.now(),
+            auto: true,
+            renewOf: x.key
+          });
+          x.renewOffered = Date.now();
+          saveLedger();
+          syncCompanions();
+          audit(sender, "RENEW_OFFER", t + " " + x.title + " (waits till they're back)");
+          R("\u{1F4DC} " + plainName(t) + " isn't here, so it waits: " + (x.renewDeeper ? deeperWords(x) : renewWhat(x) + " again") + " goes out by itself once they're back on the farm. It starts when they sign it.");
           return;
         }
         const err = offerContract(sender, tpl, t, d.key);
@@ -76624,8 +76713,43 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (n && !quiet) {
         saveLedger();
         syncCompanions(true);
+        wildDressSoon(mn);
       }
       return n;
+    }
+    function wildLeftOn(mn) {
+      const r = rec(mn);
+      return !!(r && r.gear && Object.values(r.gear).some((g) => g && g.src === "wild" && g.until > Date.now()));
+    }
+    function wildDressBack(mn) {
+      if (!charFor(mn) || wildLeftOn(mn) || heldByTrap(mn)) return false;
+      const r = rec(mn);
+      if (!r) return false;
+      const took = r.stripped && !r.noClothesBack ? r.stripped : null;
+      let back = false;
+      if (took && bodyMark(mn, { dress: true })) {
+        back = true;
+        r.stripped = null;
+        saveLedger();
+      }
+      if (back) emote("\u{1F457} The last of the trap's kit is off " + plainName(mn) + ", and they get their " + String(took.what || "clothes") + " back on, a bit damp from the straw.", mn);
+      later(() => {
+        try {
+          if (charFor(mn) && !wildLeftOn(mn)) outfitTopUp(mn);
+        } catch (e) {
+          warn("wild dress:", e);
+        }
+      }, back ? 4e3 : 500);
+      return back;
+    }
+    function wildDressSoon(mn) {
+      later(() => {
+        try {
+          wildDressBack(mn);
+        } catch (e) {
+          warn("wild dress:", e);
+        }
+      }, 1500);
     }
     function wildCleanOnce() {
       if (L2.wildClean >= 1) return;
@@ -76805,6 +76929,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       syncCompanions(true);
       audit(by, "WILDGEAR", mn + " " + label);
       emote("\u{1F513} " + plainName(by) + " takes the " + String(label).toLowerCase() + " off " + plainName(mn) + ". It took somebody else to do it.", mn);
+      if (!wildLeftOn(mn)) wildDressSoon(mn);
     }
     const WILD_WARN = {
       wild: "\u26A0\uFE0F NOT FOR THE FAINT OF HEART. The farm hides traps of its own in the barn, the pasture and receivin', and moves them. Step on one and it has you: no warnin', no breather, the brutal strength, held twice as long, filled half again as full, the filthiest tellin', and half the time it hands you straight on to another. When it lets go it locks a whole kit on you, ten to fifteen pieces: blind, deaf, gagged, bound, plugged, chained. It stays on, in every room, till somebody ELSE takes it off, piece by piece. Your safeword still takes every bit of it off.",
@@ -87231,7 +87356,7 @@ Keys:     ` + keyString(t) + `
 Your keys are live right now, so go on and try the doors! ?doors shows what opens what, and ?record shows your file.
 
 \u{1F514} I've put myself on your friend list. Beep me from anywhere on the property, even hogtied in the far corner. Beep 'safe' and everything stops.
-` + (r.contractBy ? "\n\n\u{1F4DC} One more thing: you've got " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract. " + (autoWords ? "The one you asked for (" + autoWords + ") is comin' to you" + (charFor(t) ? " now" : " the moment you're back on the farm") + ": read it on your BC+ Contracts page (or in your Deed, if you run it), and sign only if you want it." : "Staff will offer you one on your BC+ Contracts page.") + " Without one, you come back off the books." : "") + `
+` + (r.contractBy ? "\n\n\u{1F4DC} One more thing: you've got " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract. " + (autoWords ? "The one you asked for (" + autoWords + ") is comin' to you" + (charFor(t) ? " now" : " the moment you're back on the farm") + ": read it in your Deed (the farm's contract add-on: ?kit gets it for you), and sign only if you want it." : "Staff will offer you one, and it shows in your Deed (the farm's contract add-on: ?kit gets it for you).") + " Without one, you come back off the books." : "") + `
 
 Welcome to B&B Farm, hon. \u{1F33E}`
       );
@@ -87999,7 +88124,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             case "list": {
               const saved = Object.keys(L2.contractTemplates);
               const live = L2.contracts.filter((x) => (x.status === "signed" || x.status === "offered" || x.status === "releasing") && contractSeen(x, sender));
-              R("\u{1F4DC} FARM CONTRACTS\nReady-made: fun \xB7 deep \xB7 nhl" + (saved.length ? "\nYours: " + saved.join(" \xB7 ") : "") + "\n\nIN FORCE OR OFFERED\n" + (live.length ? live.map(contractLine).join("\n") : "  none right now") + "\n\n?contract show <name> [who] \xB7 ?contract offer <name> <who> <12h|1d|1w|2w|1m|perm> \xB7 ?contract release <who> \xB7 ?contract check <who> \xB7 ?renew (who'd like theirs again)" + (owner ? '\n?contract new <name> [from fun|deep|nhl] \xB7 add \xB7 set \xB7 remove \xB7 title \xB7 terms \xB7 policy \xB7 delete \xB7 ?contract rules\nMade for each person when offered: {name} {Species} {species} {pet} in any text, like nickname="BnB {Species} {name}" \u2192 BnB Cow Vicky' : ""));
+              R("\u{1F4DC} FARM CONTRACTS\nReady-made: fun \xB7 deep \xB7 nhl" + (saved.length ? "\nYours: " + saved.join(" \xB7 ") : "") + "\n\nIN FORCE OR OFFERED\n" + (live.length ? live.map(contractLine).join("\n") : "  none right now") + "\n\n?contract show <name> [who] \xB7 ?contract offer <name> <who> <12h|1d|1w|2w|1m|perm> \xB7 ?contract withdraw <who> (an offer, before it's signed) \xB7 ?contract release <who> \xB7 ?contract check <who> \xB7 ?renew (who'd like theirs again)" + (owner ? '\n?contract new <name> [from fun|deep|nhl] \xB7 add \xB7 set \xB7 remove \xB7 title \xB7 terms \xB7 policy \xB7 delete \xB7 ?contract rules\nMade for each person when offered: {name} {Species} {species} {pet} in any text, like nickname="BnB {Species} {name}" \u2192 BnB Cow Vicky' : ""));
               break;
             }
             case "show": {
@@ -88034,6 +88159,23 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               const err = offerContract(sender, name, t, (wi >= 0 ? args.slice(3, wi) : args.slice(3)).join(" "), wi >= 0 ? args.slice(wi + 1).join(" ") : "");
               const sent = !err && trackedContract(t, null, ["offered"]);
               R(err || "\u{1F4DC} Offered to " + plainName(t) + "! It's " + (sent && sent.deed ? "in their Deed" : "on their BC+ Contracts page") + " now. I'll tell you when they sign.");
+              break;
+            }
+            case "withdraw":
+            case "takeback":
+            case "retract":
+            case "unoffer": {
+              if (!boss) {
+                R("Takin' back an offer is for herdmasters and proprietors, sugar.");
+                break;
+              }
+              const t = resolveTarget(args[1]);
+              if (!t) {
+                R("Whose offer, sugar? ?contract withdraw <who> takes back every farm contract offered to them and not signed yet; add a name (deep, nhl, or its title) for just that one.");
+                break;
+              }
+              const gone = withdrawContracts(sender, t, args.slice(2).join(" "));
+              R(gone.length ? "\u{1F4DC} Taken back: " + gone.map((x) => '"' + x.title + '"').join(", ") + " for " + plainName(t) + ". " + (charFor(t) ? "Their Deed's dropped it." : "If they sign it anyway, the farm ends it straight back.") : "\u{1F4DC} " + plainName(t) + " hasn't an offer waitin' " + (args[2] ? "called that " : "") + "to take back, sugar. (?contract release <who> is for one they've signed.)");
               break;
             }
             case "release":

@@ -12,7 +12,7 @@
        them the next time they're here with their Deed (deedFree), or releases a farm BC+ contract.
      • Here without their Deed: somebody holdin' a farm Deed is in the room three minutes and no Deed answers. The
        proprietors and whoever offered it are told (only the offerer, on a private one), once in six hours.
-     Messages:  me → them  deedOffer { c } · deedKeep { c } · deedEnd { id } · deedBroke { id, n } · deedFree { id | hard }
+     Messages:  me → them  deedOffer { c } · deedKeep { c } · deedEnd { id } · deedBroke { id, n } · deedFree { id | hard } · deedWithdraw { id }
                 them → me  deedHello { ver } · deedAnswer { id, ok, signedAt } · deedEnded { id, how } · deedGone { id }
                            deedOutAsk { id, title } · deedPlea { id, hard, title, why }
                 staff's Deed → me  deedFarmAsk { mn } · deedFarmRelease { mn, key }   →   deedFarmList { mn, list, say, no }
@@ -114,6 +114,9 @@
     contractsLedger();
     if (L.contracts.filter(x => x.mn === t && x.status === "signed" && (!x.until || x.until > Date.now())).length >= BCPLUS.LIMITS.MAX_ACTIVE)
       return plainName(t)+" already holds "+BCPLUS.LIMITS.MAX_ACTIVE+" farm contracts, sugar.";
+    // (Dec 29, Laynie: "I need a way to retract offers... that would help solve the multiple contract issue") the same
+    // contract offered again takes the old offer's place, so there's only ever one to sign
+    for (const old of L.contracts.filter(x => x.mn === t && x.status === "offered" && x.tpl === String(tplName).toLowerCase())) withdrawOne(sender, old, true);
     enqueue(makeMsg("deedOffer", { c: deal }, t));
     const entry = { mn: t, by: sender, tpl: String(tplName).toLowerCase(), title: deal.title, depth: tpl.base || "custom",
                     durationMin: d.min, policy: c.policy, rules: Object.keys(c.rules), status: "offered", at: Date.now(), when: "",
@@ -137,6 +140,9 @@
     const id = typeof m.id === "string" && /^d[a-z0-9]{8}$/.test(m.id) ? m.id : "";
     switch (m.type){
       case "deedAnswer": {
+        // signed after it was taken back (their Deed hadn't heard): ended straight back, so nothin' binds them
+        const wd = m.ok === true && deedEntry(mn, id, ["withdrawn"]);
+        if (wd){ enqueue(makeMsg("deedEnd", { id }, mn)); tell(mn, "📜 \""+wd.title+"\" was taken back before you signed it, sugar, so it's ended and nothin' in it binds you. Ask staff if you'd still like one."); return; }
         const x = deedEntry(mn, id, ["offered"]);
         if (!x) return;
         if (m.ok === true){
@@ -234,6 +240,9 @@
     for (const k of Object.keys(map)) if (!charFor(+k)) delete map[k];
     for (const k of Object.keys(seen)) if (!charFor(+k)) delete seen[k];
     contractsLedger();
+    // (Dec 29, seen live: a cow holdin' two signed copies of the same farm Deed, and the proprietor told twice in the same
+    // second) the ones missin' a Deed are told about once per person, each Deed's title once
+    const missing = new Map();
     for (const x of L.contracts){
       if (!x.deed || x.status !== "signed" || !charFor(x.mn)) continue;
       if (x.until && x.until <= now) continue;
@@ -245,9 +254,11 @@
         }
       } else if (now - seen[x.mn] > 3 * 60000 && now - (x.noDeedAt || 0) > 6 * 3600000){
         x.noDeedAt = now; saveLedger(); audit(x.mn, "DEED_MISSING", x.title);
-        deedTellFarm(x, "📜 "+plainName(x.mn)+" is here without their Deed runnin', and they hold the farm's Deed \""+x.title+"\".");
+        const m = missing.get(x.mn) || { x, titles: [] }; if (!m.titles.includes(x.title)) m.titles.push(x.title); missing.set(x.mn, m);
       }
     }
+    for (const [mn, m] of missing)
+      deedTellFarm(m.x, "📜 "+plainName(mn)+" is here without their Deed runnin', and they hold the farm's Deed"+(m.titles.length > 1 ? "s " : " ")+m.titles.map(t => "\""+t+"\"").join(" and ")+".");
     // (Dec 25: the farm's contracts went through BC+ until today) an offer still waitin' in BC+ goes to their Deed
     // instead, once they're here with it on: BC+ may not even be loaded for them any more
     if (deedContractsOn()) for (const x of L.contracts.slice()){
@@ -268,6 +279,24 @@
     }
   }
   // ?contract release, for a farm Deed: their Deed puts its rules back and tells me
+  // TAKIN' AN OFFER BACK (Dec 29): before it's signed. A Deed offer is taken out of their Deed (or ended straight back
+  // if they sign it anyway); a BC+ one or one still waitin' to go out just comes off the books
+  function withdrawOne(sender, x, quiet){
+    const was = x.status;
+    x.status = "withdrawn"; x.endedAt = Date.now(); x.auto = false;
+    if (was === "offered" && x.deed && charFor(x.mn)) enqueue(makeMsg("deedWithdraw", { id: x.deed }, x.mn));
+    saveLedger(); audit(sender, "CONTRACT_WITHDRAW", x.mn+" "+x.title+(quiet ? " (offered again)" : ""));
+    if (!quiet && was === "offered" && charFor(x.mn)) tell(x.mn, "📜 The farm's taken back its offer, \""+x.title+"\". Nothin' to sign there now.");
+  }
+  function withdrawContracts(sender, t, title){
+    contractsLedger();
+    const want = String(title || "").trim().toLowerCase();
+    const all = want === "all" || !want;
+    const list = L.contracts.filter(x => x.mn === t && (x.status === "offered" || x.status === "prepared") &&
+      (all || x.title.toLowerCase().includes(want) || String(x.tpl || "").toLowerCase() === want));
+    for (const x of list) withdrawOne(sender, x, false);
+    return list;
+  }
   function releaseDeedContract(sender, t, x){
     if (!charFor(t)) return plainName(t)+" has to be here in the room, sugar.";
     if (!deedRunsNow(t)) return plainName(t)+"'s Deed isn't answerin' me just now, sugar. Try again in a minute.";

@@ -16,7 +16,7 @@
    • Your safeword ends it, outside hardcore (the lines that never move). One that needs hardcore puts you in it for
      its length with the writer holdin' a key, and in hardcore your safeword asks your keyholders instead.
    • On a Deed in PRIVATE_SELF, anybody but you reads only the Deeds they wrote (private.ts).
-     writer → you   deedOffer { c }   deedKeep { c }   deedEnd { id }   deedBroke { id, n }
+     writer → you   deedOffer { c }   deedKeep { c }   deedEnd { id }   deedBroke { id, n }   deedWithdraw { id }
      you → writer   deedAnswer { id, ok, signedAt, until }   deedEnded { id, how }   deedGone { id }   deedOutAsk { id }
      anybody → you  deedDealsAsk {}   you → them   deedDeals { list, no?, why? }   (only what they may see)
 */
@@ -254,7 +254,11 @@ export function offer(id: string, to: number): string {
 export function withdraw(id: string): boolean {
   const c = wrote()[id];
   if (!c || c.st !== "offered") return false;
+  // (Dec 29: taken back, it used to stay in their list, signable; now their Deed's told, and a yes that comes anyway
+  // is ended straight back: deedAnswer below)
+  const to = c.signer;
   c.st = "draft"; c.signer = 0; save(); changed();
+  if (to && here(to)) sendTo(to, "deedWithdraw", { id });
   return true;
 }
 
@@ -528,7 +532,7 @@ function viewFor(mn: number): Deal[] {
 }
 export function onDealMsg(m: Msg): boolean {
   const from = m.from;
-  if (!/^deed(Offer|Answer|Keep|End|Ended|Gone|Broke|OutAsk|DealsAsk|Deals|Free)$/.test(m.type)) return false;
+  if (!/^deed(Offer|Answer|Keep|End|Ended|Gone|Broke|OutAsk|DealsAsk|Deals|Free|Withdraw)$/.test(m.type)) return false;
   if (!isMember(from) || from === me()) return true;
   if (rankOf(from) === "blocked") return true;
   const id = typeof m.id === "string" && DEAL_ID.test(m.id) ? m.id : "";
@@ -547,6 +551,8 @@ export function onDealMsg(m: Msg): boolean {
     }
     case "deedAnswer": {
       const c = wrote()[id];
+      // a yes to an offer that's been taken back (or thrown away): ended straight back, so nothin' binds them
+      if (m.ok === true && id && (!c || c.st === "draft")) { sendTo(from, "deedEnd", { id }); return true; }
       if (!c || c.st !== "offered" || c.signer !== from) return true;
       if (m.ok === true) {
         const t = now(), at = typeof m.signedAt === "number" && Math.abs(m.signedAt - t) < 3600000 ? m.signedAt : t;
@@ -581,6 +587,13 @@ export function onDealMsg(m: Msg): boolean {
         note("Your Deed \u201c" + c.title + "\u201d with " + who(from) + " is back: a wiped Deed doesn't end one. " + left(c) + ".");
         save(true); changed();
       }
+      return true;
+    }
+    case "deedWithdraw": {
+      const c = mine()[id];
+      if (!c || c.st !== "offered" || c.writer !== from) return true;
+      delete mine()[id]; save(); changed();
+      note("" + who(from) + " took back their offer: \u201c" + c.title + "\u201d. Nothin' to sign there now.");
       return true;
     }
     case "deedEnd": {

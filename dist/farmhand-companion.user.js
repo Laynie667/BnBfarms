@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.132.4
+// @version      0.133.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.132.4";
+  var VERSION = "0.133.0";
 
   // shared/species.js
   var WORDS = {
@@ -17281,6 +17281,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var W14 = window;
   var KEY3 = "farmhand-memlog";
   var MAX2 = 120;
+  var copyQuiet = (t) => {
+    try {
+      const p = W14.navigator.clipboard.writeText(t);
+      if (p && p.catch) p.catch(() => {
+      });
+    } catch (e) {
+    }
+  };
   var log = [];
   try {
     const v = JSON.parse(W14.localStorage.getItem(KEY3));
@@ -17462,10 +17470,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         }
         drawing = (net ? net + "\n" : "") + drawing;
         const text3 = "Companion v" + VERSION + "\n" + sentLine() + (drawing ? "\n" + drawing : "") + "\n" + memlogText(24) + (lastPage.length ? "\nThe last seconds of the page before this one:\n" + lastPage.map(quickLine).join("\n") : "");
-        try {
-          W14.navigator.clipboard.writeText((drawing ? drawing + "\n" : "") + JSON.stringify(log));
-        } catch (e) {
-        }
+        copyQuiet((drawing ? drawing + "\n" : "") + JSON.stringify(log));
         if (typeof W14.ChatRoomSendLocal === "function") W14.ChatRoomSendLocal(asText("Farmhand memory log (copied, paste it to Claude):\n" + text3), 12e4);
         else console.log(text3);
       } }, { Tag: "farmfits", Description: ": the drawn body's saved fits on this computer (/farmfits clear starts them over, /farmfits bg on|off fits in the background)", Action: (args) => {
@@ -17493,10 +17498,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           text3 = "couldn't check: " + e.message;
         }
         text3 = "Companion v" + VERSION + "\n" + text3;
-        try {
-          W14.navigator.clipboard.writeText(text3);
-        } catch (e) {
-        }
+        copyQuiet(text3);
         if (typeof W14.ChatRoomSendLocal === "function") W14.ChatRoomSendLocal(asText("Farmhand messes (copied, paste it to Claude):\n" + text3), 12e4);
         else console.log(text3);
       } }]);
@@ -19588,8 +19590,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return [
       renewCard,
       card(
-        title("Offer a BC+ contract"),
-        muted("They read it in their own BC+ and only sign if they want it. Herdmasters and proprietors can offer."),
+        title("Offer a farm contract"),
+        muted("They read it in their own Deed and only sign if they want it. Offered again, it takes the old offer's place. Herdmasters and proprietors can offer."),
         field("Contract", h("input", { class: "fhc-in", value: ctx9.ui.ctTpl || "deep", placeholder: "fun, deep, nhl, or one of yours", oninput: (e) => ctx9.setUi({ ctTpl: e.target.value }, true) })),
         field("For (name or member number, here in the room)", input("Bessie", "ctWho", ctx9)),
         field("How long", select("ctDur", DURATIONS.map((d) => [d.key, d.label]), ctx9)),
@@ -19633,8 +19635,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         h(
           "div",
           null,
-          btn("Ask their BC+", () => ctx9.ui.ctLook ? ctx9.send("contract check " + ctx9.ui.ctLook) : ctx9.hint("Type whose contracts first.")),
-          btn("Release", () => ctx9.ui.ctLook ? ctx9.send("contract release " + ctx9.ui.ctLook) : ctx9.hint("Type whose contract to release first."))
+          btn("Look up", () => ctx9.ui.ctLook ? ctx9.send("contract check " + ctx9.ui.ctLook) : ctx9.hint("Type whose contracts first.")),
+          btn("Release", () => ctx9.ui.ctLook ? ctx9.send("contract release " + ctx9.ui.ctLook) : ctx9.hint("Type whose contract to release first.")),
+          // (Dec 29) an offer not signed yet, taken back
+          btn("Take offer back", () => ctx9.ui.ctLook ? ctx9.send("contract withdraw " + ctx9.ui.ctLook) : ctx9.hint("Type whose offer to take back first."))
         )
       ),
       latest(ctx9)
@@ -33057,7 +33061,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       result.appendChild(h("div", { style: { margin: "6px 0", padding: "6px 8px", border: "1px dashed #8a6aa0", borderRadius: "6px", userSelect: "all", fontFamily: "monospace" } }, line3));
       result.appendChild(btn("Copy it", () => {
         try {
-          W20.navigator.clipboard.writeText(line3);
+          const p = W20.navigator.clipboard.writeText(line3);
+          if (p && p.catch) p.catch(() => {
+          });
         } catch (e) {
         }
       }, true));
@@ -42152,7 +42158,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     ];
   }
   var DASHBOARD_TABS = [
-    { id: "contracts", label: "\u{1F4DC} BC+ contracts", render: contracts2 },
+    { id: "contracts", label: "\u{1F4DC} Contracts", render: contracts2 },
     { id: "outfits", label: "\u{1F457} Outfits", render: outfits },
     { id: "records", label: "\u{1F5C3} Records", render: records },
     { id: "suggestions", label: "\u{1F4A1} Suggestions", render: suggestions, badge: (ctx9) => (ctx9.s.feedback || []).filter((x) => x.status === "open").length },
@@ -44986,8 +44992,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e2) {
         console.warn("[Farmhand Companion] body shape:", e2);
       }
-      for (const n of did.on) toChat("The farm puts somethin' on you: " + n + ".", "#c9a35b", true);
-      for (const n of did.off) toChat(n + " comes off.", "#c9a35b", true);
+      const fewOf = (xs) => {
+        const a = xs.slice(0, 4), more2 = xs.length - a.length;
+        return more2 > 0 ? a.join(", ") + " and " + more2 + " more" : a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0];
+      };
+      if (did.on.length) toChat("The farm puts somethin' on you: " + fewOf(did.on) + ".", "#c9a35b", true);
+      if (did.off.length) toChat("The farm takes " + (did.off.length === 1 ? "the " + did.off[0] : fewOf(did.off)) + " off you.", "#c9a35b", true);
       if ((did.aside || []).length) toChat("Set aside for it, and back on you after: " + did.aside.length + " piece" + (did.aside.length === 1 ? "" : "s") + " in its way.", "#c9a35b", true);
       for (const n of did.stuck || []) toChat("The farm's " + n + " keeps comin' off you, so it's left off for ten minutes.", "#c9a35b", true);
     } catch (e) {

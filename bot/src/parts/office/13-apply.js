@@ -325,7 +325,7 @@ Keys:     `+keyString(t)+`
 Your keys are live right now, so go on and try the doors! ?doors shows what opens what, and ?record shows your file.
 
 🔔 I've put myself on your friend list. Beep me from anywhere on the property, even hogtied in the far corner. Beep 'safe' and everything stops.
-`+(r.contractBy ? "\n\n📜 One more thing: you've got "+CFG.CONTRACT_GRACE_H+" hours to sign a farm contract. "+(autoWords ? "The one you asked for ("+autoWords+") is comin' to you"+(charFor(t) ? " now" : " the moment you're back on the farm")+": read it on your BC+ Contracts page (or in your Deed, if you run it), and sign only if you want it." : "Staff will offer you one on your BC+ Contracts page.")+" Without one, you come back off the books." : "")+`
+`+(r.contractBy ? "\n\n📜 One more thing: you've got "+CFG.CONTRACT_GRACE_H+" hours to sign a farm contract. "+(autoWords ? "The one you asked for ("+autoWords+") is comin' to you"+(charFor(t) ? " now" : " the moment you're back on the farm")+": read it in your Deed (the farm's contract add-on: ?kit gets it for you), and sign only if you want it." : "Staff will offer you one, and it shows in your Deed (the farm's contract add-on: ?kit gets it for you).")+" Without one, you come back off the books." : "")+`
 
 Welcome to B&B Farm, hon. 🌾`);
   }

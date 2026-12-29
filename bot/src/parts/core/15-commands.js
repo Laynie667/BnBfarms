@@ -292,7 +292,7 @@
             const live = L.contracts.filter(x => (x.status === "signed" || x.status === "offered" || x.status === "releasing") && contractSeen(x, sender));
             R("📜 FARM CONTRACTS\nReady-made: fun · deep · nhl"+(saved.length ? "\nYours: "+saved.join(" · ") : "")+
               "\n\nIN FORCE OR OFFERED\n"+(live.length ? live.map(contractLine).join("\n") : "  none right now")+
-              "\n\n?contract show <name> [who] · ?contract offer <name> <who> <12h|1d|1w|2w|1m|perm> · ?contract release <who> · ?contract check <who> · ?renew (who'd like theirs again)"+
+              "\n\n?contract show <name> [who] · ?contract offer <name> <who> <12h|1d|1w|2w|1m|perm> · ?contract withdraw <who> (an offer, before it's signed) · ?contract release <who> · ?contract check <who> · ?renew (who'd like theirs again)"+
               (owner ? "\n?contract new <name> [from fun|deep|nhl] · add · set · remove · title · terms · policy · delete · ?contract rules"+
                        "\nMade for each person when offered: {name} {Species} {species} {pet} in any text, like nickname=\"BnB {Species} {name}\" → BnB Cow Vicky" : ""));
             break;
@@ -317,6 +317,16 @@
             const err = offerContract(sender, name, t, (wi >= 0 ? args.slice(3, wi) : args.slice(3)).join(" "), wi >= 0 ? args.slice(wi + 1).join(" ") : "");
             const sent = !err && trackedContract(t, null, ["offered"]);
             R(err || "📜 Offered to "+plainName(t)+"! It's "+(sent && sent.deed ? "in their Deed" : "on their BC+ Contracts page")+" now. I'll tell you when they sign.");
+            break;
+          }
+          case "withdraw": case "takeback": case "retract": case "unoffer": {
+            // (Dec 29) an offer taken back before it's signed: ?contract withdraw <who> [contract|all]
+            if (!boss){ R("Takin' back an offer is for herdmasters and proprietors, sugar."); break; }
+            const t = resolveTarget(args[1]);
+            if (!t){ R("Whose offer, sugar? ?contract withdraw <who> takes back every farm contract offered to them and not signed yet; add a name (deep, nhl, or its title) for just that one."); break; }
+            const gone = withdrawContracts(sender, t, args.slice(2).join(" "));
+            R(gone.length ? "📜 Taken back: "+gone.map(x => "\""+x.title+"\"").join(", ")+" for "+plainName(t)+". "+(charFor(t) ? "Their Deed's dropped it." : "If they sign it anyway, the farm ends it straight back.")
+                          : "📜 "+plainName(t)+" hasn't an offer waitin' "+(args[2] ? "called that " : "")+"to take back, sugar. (?contract release <who> is for one they've signed.)");
             break;
           }
           case "release": case "cancel": {

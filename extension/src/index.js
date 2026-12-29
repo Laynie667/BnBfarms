@@ -298,8 +298,10 @@ function parasiteSync() {
     const did = syncFarmGear(list, !!st.panel.prefs.gear, { aside: !!st.panel.prefs.gearAside, no: gearNoSlots(st.panel.prefs) });   // (gearAside: a trap may set your own things aside too, Nov 24)
     if (botHere()) gearFreedTell(null);   // (any freein' she hasn't heard about yet)
     try { syncShape(st.panel.s && st.panel.s.shape, !!st.panel.prefs.shape); } catch (e2) { console.warn("[Farmhand Companion] body shape:", e2); }   // chest and hips that show the farm's sizes (marks.js)
-    for (const n of did.on) toChat("The farm puts somethin' on you: " + n + ".", "#c9a35b", true);
-    for (const n of did.off) toChat(n + " comes off.", "#c9a35b", true);
+    // (Dec 29, seen live: eight "Hobbles comes off." lines in one second) one line each way, however many pieces
+    const fewOf = (xs) => { const a = xs.slice(0, 4), more = xs.length - a.length; return more > 0 ? a.join(", ") + " and " + more + " more" : a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0]; };
+    if (did.on.length) toChat("The farm puts somethin' on you: " + fewOf(did.on) + ".", "#c9a35b", true);
+    if (did.off.length) toChat("The farm takes " + (did.off.length === 1 ? "the " + did.off[0] : fewOf(did.off)) + " off you.", "#c9a35b", true);
     if ((did.aside || []).length) toChat("Set aside for it, and back on you after: " + did.aside.length + " piece" + (did.aside.length === 1 ? "" : "s") + " in its way.", "#c9a35b", true);
     for (const n of (did.stuck || [])) toChat("The farm's " + n + " keeps comin' off you, so it's left off for ten minutes.", "#c9a35b", true);
   } catch (e) { console.warn("[Farmhand Companion] farm gear:", e); }

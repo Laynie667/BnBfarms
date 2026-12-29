@@ -93,6 +93,15 @@ const mate = (p, mn, name) => p.w.ChatRoomCharacter.push({ MemberNumber: mn, Nam
   ok(JSON.parse(S.w.LZString.decompressFromBase64(S.w.Player.ExtensionSettings[SEAL])).some((x) => x.i === c.id && x.w === OWNER), "the seal on her account knows she signed it");
   relay(S, ME, W1, OWNER);
   ok(WD.dealOf(c.id).st === "signed" && WD.dealOf(c.id).until > Date.now(), "the writer's copy: signed");
+  // (Dec 29) an offer taken back: gone from her list, and a yes that comes anyway is ended straight back
+  { const t1 = WD.newDraft(); WD.putDraft(t1.id, { title: "Take me back", clauses: [{ k: "text", text: "Wave hello" }] }); W1.sent.length = 0;
+    WD.offer(t1.id, ME); relay(W1, OWNER, S, ME); ok(SD.dealOf(t1.id) && SD.dealOf(t1.id).st === "offered", "another offer reaches her");
+    S.local.length = 0; ok(WD.withdraw(t1.id) && WD.dealOf(t1.id).st === "draft", "the writer takes it back: a draft again");
+    ok(relay(W1, OWNER, S, ME).includes("deedWithdraw") && !SD.dealOf(t1.id) && S.local.some((h) => /took back their offer: \u201cTake me back\u201d/.test(h)), "...and it's gone from her list, and she's told");
+    WD.offer(t1.id, ME); relay(W1, OWNER, S, ME); WD.withdraw(t1.id); W1.sent.length = 0;   // (her Deed never hears this time)
+    ok(SD.sign(t1.id) === "" && SD.dealOf(t1.id).st === "signed", "she signs it anyway, not knowin'");
+    relay(S, ME, W1, OWNER); ok(relay(W1, OWNER, S, ME).includes("deedEnd") && SD.dealOf(t1.id).st === "ended", "the writer's Deed ends it straight back: nothin' binds her");
+    WD.dropDraft(t1.id); }
   // locked
   ok(SD.setRule(ME, "speech.banned", { on: false }) === "contract" && SD.setRule(OWNER, "speech.banned", { on: false }) === "contract", "nobody changes its rule while it holds");
   ok(SD.setLimit("speech.banned", "never") === "contract", "nor puts a limit on it");

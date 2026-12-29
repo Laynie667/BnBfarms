@@ -75,6 +75,8 @@
   const TAT_FADE = 24 * 3600000;   // (a trap's ink wears off in a day; ?wash takes it sooner)
   const markName = (d) => (MARK_OF[d] ? MARK_OF[d].name : String(d).replace(/Brand$/, "").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase());
   const markWho = (d) => (MARK_OF[d] ? MARK_OF[d].who : "the farm");
+  // (Dec 29, seen live: "The kennels left its mark on you") a lot of them is their; a stud or a beast with a horn is his; a place is its
+  const markPoss = (who) => /\b(cats|goblins|kennels|wolves|hounds|toms|lads|boys)$/i.test(who) ? "their" : /\b(bull|billy goat|ram|stag|stallion|boar|drake|minotaur|werewolf|champion|stud|buck)$/i.test(who) ? "his" : "its";
   const MARKS_HELD = 3;   // (three hidden slots on their Companion)
   const noMarks = (mn) => /\b(brand|mark)/i.test((rec(mn) || {}).limits || "");
   // a Companion with the farm's mark slots, and "Farm can ink me" on
@@ -256,7 +258,7 @@
       if (!charFor(mn)) return;
       const pool = had ? MARK_AGAIN : (KIND_MARK_LINES[kind] || MARK_LINES[d]);
       emote(markFill(pickFresh("mark:" + (had ? "again" : KIND_MARK_LINES[kind] ? kind : d), pool), mn, d), mn);
-      if (!had) tell(mn, "🔥 " + who.replace(/^./, (x) => x.toUpperCase()) + " left its mark on you: the " + markName(d) + ", on your skin under your clothes, for everybody with the Companion to see. It heals pale over three days. ?wash scrubs it off, unless it's seared on for good (?marks keep does that).");
+      if (!had) tell(mn, "🔥 " + who.replace(/^./, (x) => x.toUpperCase()) + " left "+markPoss(who)+" mark on you: the " + markName(d) + ", on your skin under your clothes, for everybody with the Companion to see. It heals pale over three days. ?wash scrubs it off, unless it's seared on for good (?marks keep does that).");
     }, 6000);
     if (tat) later(() => {
       if (!charFor(mn)) return;

@@ -101,10 +101,13 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   const told=toWho(n,/asks to be let out of the farm's Deed/);
   ok(told.includes(221397)&&told.includes(232922)&&told.includes(610), "she asks to be let out: the proprietors and the herdmaster who offered it hear");
   // here without her Deed
+  L().contracts.push(Object.assign({},x,{id:'x-dupe',deed:'dzzzzzzzz',noDeedAt:0}));   // (Dec 29, live: two signed copies of the same Deed, told twice)
   const ds=W.__deedState(); delete ds.now[500]; ds.present[500]=Date.now()-4*60000;
   n=sent.length; W.__deedContractTick(); await wait(300);
   const miss=toWho(n,/without their Deed/);
   ok(miss.includes(221397)&&miss.includes(610)&&!miss.includes(620)&&!miss.includes(500), "three minutes here and no Deed answers: the proprietors and the offerer are told, nobody else");
+  ok(miss.filter(m=>m===221397).length===1&&miss.filter(m=>m===610).length===1, "...once each, though she holds two copies of the same Deed ("+miss.join(",")+")");
+  L().contracts=L().contracts.filter(y=>y.id!=='x-dupe');
   n=sent.length; W.__deedContractTick(); await wait(200);
   ok(!toWho(n,/without their Deed/).length, "once in six hours");
   await hid(500,'deedHello',{ver:'0.15.0'});
@@ -137,6 +140,17 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   const cf=msgsTo(500,'deedOffer',n).pop().c;
   ok(!cf.puns.length && !cf.clauses.some(k=>k.k==='text'), "fun stays light: no punishments");
   await hid(500,'deedAnswer',{id:cf.id,ok:false},600);
+  // (Dec 29, Laynie: "I need a way to retract offers") offered twice: the second takes the first's place; ?contract withdraw
+  { n=sent.length; await say(610,'?contract offer deep Moo 1d',1500); const o1=msgsTo(500,'deedOffer',n).pop().c;
+    n=sent.length; await say(610,'?contract offer deep Moo 1d',1500); const o2=msgsTo(500,'deedOffer',n).pop().c;
+    const st=(id)=>(L().contracts.find(y=>y.deed===id)||{}).status;
+    ok(o1.id!==o2.id && st(o1.id)==='withdrawn' && st(o2.id)==='offered' && msgsTo(500,'deedWithdraw',n).some(m=>m.id===o1.id), 'the same contract offered again: the old offer\'s taken out of her Deed, one left to sign');
+    n=sent.length; await say(501,'?contract withdraw Moo',900); ok(st(o2.id)==='offered', 'livestock can\'t take one back');
+    n=sent.length; await say(610,'?contract withdraw Moo',1200);
+    ok(st(o2.id)==='withdrawn' && msgsTo(500,'deedWithdraw',n).some(m=>m.id===o2.id) && /Taken back/.test(all(n)) && /taken back its offer/.test(all(n)), '?contract withdraw Moo: taken back, her Deed drops it, she\'s told');
+    n=sent.length; await hid(500,'deedAnswer',{id:o2.id,ok:true},800);
+    ok(st(o2.id)==='withdrawn' && msgsTo(500,'deedEnd',n).some(m=>m.id===o2.id) && /taken back before you signed/.test(all(n)), 'she signs it anyway (an old Deed): ended straight back, and she\'s told');
+    n=sent.length; await say(610,'?contract withdraw Moo',900); ok(/hasn't an offer waitin'/.test(all(n)), 'nothin\' left to take back: said so'); }
   // pleas
   n=sent.length; await hid(500,'deedPlea',{id:'',hard:true,title:'',why:'my keyholder vanished a month ago'},1200);
   const pl=sent.slice(n).filter(([e,d])=>d&&/PLEA/.test(String(d.Message||d.Content||'')));

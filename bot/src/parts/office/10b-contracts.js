@@ -113,7 +113,7 @@
     if (!tpl) return "There's no contract called '"+tplName+"', sugar. ?contract list shows them (fun, deep and nhl are always there).";
     const d = BCPLUS.durationFrom(durText);
     if (!d) return "How long, hon? Say 4h, 12h, 1d, 1w, 2w, 1m or perm (four hours is the shortest).";
-    if (!charFor(t)) return plainName(t)+" has to be here in the room for a contract offer, sugar. BC+ only takes 'em in person.";
+    if (!charFor(t)) return plainName(t)+" has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
     const c = buildContract(tpl, t, d.key, when);
     // (Dec 25) somebody here with The Farmhand's Deed gets it as a Deed, once that's switched on (10b2-deed-contracts.js)
     const asDeed = offerDeedContract(sender, tpl, tplName, t, d, c, when);
@@ -244,6 +244,9 @@
     if (!x.bcpId){ enqueue(BCPLUS.queryMsg(t)); return "I'm askin' their BC+ for that contract's number first. Try again in a few seconds, sugar."; }
     enqueue(BCPLUS.releaseMsg(t, x.bcpId));
     x.status = "releasing"; saveLedger(); audit(sender, "CONTRACT_RELEASE", t+" "+x.title);
+    // (Dec 29, seen live: a forever one from BC+ days, and no BC+ any more to answer) nobody answers in two minutes: there's
+    // no BC+ holdin' it, so it comes off the farm's books all the same
+    later(() => { if (x.status === "releasing"){ x.status = "ended"; x.endedAt = Date.now(); x.how = "no BC+"; saveLedger(); try { contractEndedNow(t); } catch(e){} } }, CFG.BCP_RELEASE_WAIT || 120000);
     return "";
   }
   // ?contract from stock or a guest: their own farm contracts (seen live: livestock asked and were told it's staff-only)
@@ -257,7 +260,7 @@
                   signed: "signed", releasing: "bein' released" };
     if (!mine.length) return "📜 You haven't got a farm contract yet, sugar. A herdmaster or the proprietors offer one in person, and it turns up in your Deed "+
       "(type /deed deeds) for you to read and sign. Nothin' in it applies till you do. No Deed yet? The Companion's 🧩 Add-ons page installs it. Just ask staff if you'd like one.";
-    return "📜 YOUR FARM CONTRACTS\n"+mine.map(x => "  • \""+x.title+"\" · "+how[x.status === "offered" && x.deed ? "offeredDeed" : x.status]+(x.deed ? " (a Deed)" : "")+
+    return "📜 YOUR FARM CONTRACTS\n"+mine.map(x => "  • \""+x.title+"\" · "+how[x.status === "offered" && x.deed ? "offeredDeed" : x.status]+(x.deed ? " (a Deed)" : x.status === "signed" ? " (an old BC+ one, from before the Deed: it won't show in your Deed. Staff can let you out of it)" : "")+
       (x.status === "signed" && x.until ? " · "+Math.max(0, Math.round((x.until - Date.now())/3600000))+" h left" : "")).join("\n")+
       "\n\nStuck, or can't find it? Any of the staff can help. Staff can let you out of one any time too; just ask.";
   }

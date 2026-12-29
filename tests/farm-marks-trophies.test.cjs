@@ -175,6 +175,10 @@ const H = 3600000, DAY = 24 * H;
     W.__trapEnded(500, 'wolves', {});
     await sayAs(221397, '?brand Moo keep');
     ok(moo.marks.length === 1 && moo.marks[0].keep === 1, '?brand <who> keep (a proprietor): on for good');
+    // (Dec 29, seen live: "The kennels left its mark on you") their, his or its, by who left it
+    n = sent.length; W.__trapEnded(500, 'whelping', {}); await wait(6600);
+    ok(/The kennels left their mark on you/.test(said(n)) && !/The kennels left its/.test(said(n)), 'the kennels left THEIR mark (and the pack still leaves its own)');
+    await sayAs(221397, '?brand Moo clear'); W.__trapEnded(500, 'wolves', {}); await sayAs(221397, '?brand Moo keep'); await wait(6600);   // (back as it was: the pack's paw, kept)
     // one at a time (Dec 25, #102): ?marks keep <which>, and her Companion's list with a Keep button each
     W.__trapEnded(500, 'tentacle', {}); W.__trapEnded(500, 'boar', {}); await wait(100);
     let ms = W.__marksState(500);

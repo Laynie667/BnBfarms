@@ -32,7 +32,7 @@
     if (makesSemen(mn)){ try { out.push("a "+sizeOf(mn, "penis")+" inch cock"); out.push(word("testes", sizeOf(mn, "testes"))+" balls"); } catch(e){} }
     const held = p.held ? heldTotal(p) : 0; if (held >= 1) out.push("holdin' "+ml(held));
     if (p.eggs && p.eggs.n) out.push(p.eggs.n+" eggs on board");
-    if (p.preg) out.push("bred, due in "+Math.max(1, Math.ceil((p.preg.due - Date.now())/86400000))+" days");
+    if (p.preg){ const dd = Math.ceil((p.preg.due - Date.now())/86400000); out.push("bred, "+(dd <= 1 ? "due any day now" : "due in "+dd+" days")); }   // (Dec 29, seen live: "due in 1 days")
     return out.length ? out.join(", ") : "nothin' much to report, but measured all the same";
   }
   Object.assign(MORE_TRAPS, {

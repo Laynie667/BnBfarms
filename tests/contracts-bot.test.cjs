@@ -57,6 +57,11 @@ const bcpTo=(mn,n)=>sent.slice(n).filter(s=>s[0]==='ChatRoomChat'&&s[1].Content=
   await wait(300);
   out('4 marked ended ->', (L().contracts||[]).some(x=>x.mn===500&&x.status==='ended'));
   out('4 ...and unsigned, it was their last ->', L().people[500].contractSigned===false);
+  // 4a. (Dec 29, seen live) a forever one from BC+ days, and no BC+ to answer the release: off the books all the same
+  { L().contracts.push({key:'old1',mn:500,by:260239,tpl:'nhl',title:'B&B Farm · No human left',depth:'nhl',durationMin:0,policy:'author',rules:[],status:'signed',at:Date.now()-9e8,signedAt:Date.now()-9e8,until:null,bcpId:'cold999'});
+    W.__cfg.BCP_RELEASE_WAIT=4000; n=sent.length; await B(700,'contract release 500');
+    const old=L().contracts.find(x=>x.key==='old1'); await wait(4500);
+    out('4a no BC+ answers the release: off the books after the wait ->', bcpTo(500,n).some(d=>d.action==='release'&&d.id==='cold999') && old.status==='ended' && old.how==='no BC+'); }
   // 4b. a new approval has 48 hours to sign one, or comes off the books (and off the whitelist)
   L().applications.push({ mn: 900, name: 'Newbie', at: Date.now(), answers: [] });
   chars.push({MemberNumber:900,Name:'Newbie',MapData:{Pos:{X:2,Y:2},PrivateState:{}}});

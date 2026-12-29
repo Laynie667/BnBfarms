@@ -89,7 +89,7 @@ const companion = (mn, d) => handlers.ChatRoomMessage({ Sender: mn, Type: 'Hidde
   await done();
   ok((P(500).trapLog || []).length === n0 + 1, '...it springs a trap on them');
   const told = sent.slice(n).map(([, d]) => String(d && d.Content || '')).join(' ');
-  ok(/Nobody set this one|wasn't there|never sees it|only a board|isn't straw|nothin' on that tile|ground that was solid/.test(told), '...with a line that says it came out of nowhere');
+  ok(/Nobody set this one|wasn't there|never sees it|only a board|isn't straw|nothin' on that tile|ground that was solid|rolls over on its own|lyin' in it all along|one click under the boards|ground reaches up|The farm isn't/.test(told), '...with a line that says it came out of nowhere');
   ok(W.__wild()[0].X + ',' + W.__wild()[0].Y !== pos, '...and it\'s somewhere else now');
   ok(!W.__wildOn(500), '...and it stops hittin\' harder once it lets them go');
   const g = Object.values(P(500).gear || {});
@@ -151,6 +151,23 @@ const companion = (mn, d) => handlers.ChatRoomMessage({ Sender: mn, Type: 'Hidde
   companion(500, { type: 'gearFreed', name: long.slice(0, 30), by: 221397 });
   await wait(400);
   ok(!(P(500).gear || {}).legs, 'a piece with a name longer than the game keeps still comes off when somebody else frees it');
+  // (Dec 29, Laynie: "restore the farm outfit, or their own outfit after each wild trap restraint comes off")
+  { const dressMsgs = (n0) => sent.slice(n0).filter(([e, d]) => d && d.Content === 'FarmhandMsg' && d.Target === 500 && d.Dictionary && d.Dictionary.type === 'mark' && d.Dictionary.dress);
+    P(500).gear = { arms: { label: 'Wild Trap Cuffs', desc: 'x', until: Date.now() + 86400000, src: 'wild', keep: true }, neck: { label: 'Wild Collar', desc: 'x', until: Date.now() + 86400000, src: 'wild', keep: true } };
+    P(500).stripped = { at: Date.now(), part: 'all', what: 'jeans and panties', free: 0 }; P(500).noClothesBack = false;
+    await done(); P(500).trapAt = Date.now(); W.__companionSet(500, { at: Date.now(), ver: '0.132.4' }); const bench0 = P(500).benched; P(500).benched = null;   // (an earlier trap left them on a bale: still held, so nothin' goes back on)
+    n = sent.length; companion(500, { type: 'gearFreed', name: 'Wild Trap Cuffs', by: 221397 }); await wait(2000);
+    ok(!dressMsgs(n).length && P(500).stripped, 'one piece off, one still on: their clothes stay off for now');
+    n = sent.length; companion(500, { type: 'gearFreed', name: 'Wild Collar', by: 221397 }); await wait(2000);
+    const said = sent.slice(n).map(([, d]) => String(d && d.Content || '') + ' ' + JSON.stringify((d && d.Dictionary) || '')).join(' ');
+    ok(dressMsgs(n).length === 1 && !P(500).stripped && /get their jeans and panties back on/.test(said), 'the last piece off: their Companion puts back what the trap took, and the room hears');
+    P(500).gear = { arms: { label: 'Wild Trap Cuffs', desc: 'x', until: Date.now() + 86400000, src: 'wild', keep: true } }; P(500).stripped = { at: Date.now(), part: 'top', what: 'shirt', free: 0 }; P(500).noClothesBack = true;
+    n = sent.length; companion(500, { type: 'gearFreed', name: 'Wild Trap Cuffs', by: 221397 }); await wait(2000);
+    ok(!dressMsgs(n).length, '...not for somebody who\'d rather stay where the trap flung them (?drone clothes off)');
+    P(500).noClothesBack = false; P(500).gear = { arms: { label: 'Wild Trap Cuffs', desc: 'x', until: Date.now() + 86400000, src: 'wild', keep: true } }; P(500).stripped = { at: Date.now(), part: 'top', what: 'shirt', free: 0 };
+    n = sent.length; await say(500, '?traps wild off'); await wait(2000);
+    ok(dressMsgs(n).length === 1 && !P(500).stripped, '?traps wild off takes the kit off, and their clothes go back on too');
+    await say(500, '?traps wild on'); P(500).stripped = null; P(500).benched = bench0; W.__st().companions.delete(500); }
   // a safeword takes every bit of it off
   // ── laced and limbs (Nov 20: "can make use of dispensary crafts and even the limb teleporter from echoes") ──
   const KITS2 = W.__farmSets().WILD_KITS, all = Object.values(KITS2).flat(), pieces = all.flatMap(k => k.pieces);

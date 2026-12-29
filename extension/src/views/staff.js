@@ -154,7 +154,7 @@ function contracts(ctx) {
     h("div", null, btn("All renewals", () => ctx.send("renew")))) : null;
   return [
     renewCard,
-    card(title("Offer a BC+ contract"), muted("They read it in their own BC+ and only sign if they want it. Herdmasters and proprietors can offer."),
+    card(title("Offer a farm contract"), muted("They read it in their own Deed and only sign if they want it. Offered again, it takes the old offer's place. Herdmasters and proprietors can offer."),
       field("Contract", h("input", { class: "fhc-in", value: ctx.ui.ctTpl || "deep", placeholder: "fun, deep, nhl, or one of yours", oninput: (e) => ctx.setUi({ ctTpl: e.target.value }, true) })),
       field("For (name or member number, here in the room)", input("Bessie", "ctWho", ctx)),
       field("How long", select("ctDur", DURATIONS.map((d) => [d.key, d.label]), ctx)),
@@ -172,8 +172,10 @@ function contracts(ctx) {
         btn("Offer it", () => who() ? ctx.send("contract offer " + tpl() + " " + who() + " " + dur() + when()) : ctx.hint("Type who it's for first, in the For box."), true))),
     card(title("In force"), btn("List farm contracts", () => ctx.send("contract list")),
       field("Somebody's contracts", input("Bessie", "ctLook", ctx)),
-      h("div", null, btn("Ask their BC+", () => ctx.ui.ctLook ? ctx.send("contract check " + ctx.ui.ctLook) : ctx.hint("Type whose contracts first.")),
-        btn("Release", () => ctx.ui.ctLook ? ctx.send("contract release " + ctx.ui.ctLook) : ctx.hint("Type whose contract to release first.")))),
+      h("div", null, btn("Look up", () => ctx.ui.ctLook ? ctx.send("contract check " + ctx.ui.ctLook) : ctx.hint("Type whose contracts first.")),
+        btn("Release", () => ctx.ui.ctLook ? ctx.send("contract release " + ctx.ui.ctLook) : ctx.hint("Type whose contract to release first.")),
+        // (Dec 29) an offer not signed yet, taken back
+        btn("Take offer back", () => ctx.ui.ctLook ? ctx.send("contract withdraw " + ctx.ui.ctLook) : ctx.hint("Type whose offer to take back first.")))),
     latest(ctx),
   ];
 }

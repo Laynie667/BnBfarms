@@ -117,6 +117,18 @@
       if (!x){ R(plainName(t)+" hasn't a timed farm contract to renew, sugar. ?contract offer is the way for a new one."); return; }
       const d = durOfMin(x.durationMin), tpl = x.renewDeeper && contractTemplate(x.renewDeeper) ? x.renewDeeper : contractTemplate(x.tpl) ? x.tpl : (contractTemplate(x.depth) ? x.depth : null);
       if (!tpl || !d){ R("I can't tell which contract that one was, sugar ("+x.title+"). Offer it by hand: ?contract offer <name> "+plainName(t)+" <length>."); return; }
+      // (Dec 29, Laynie sendin' a renewal to somebody who was away) not here: it waits, and goes out once they've been back
+      // twenty seconds, the same as an application's contract (10t-contract-watch.js autoContractTick)
+      if (!charFor(t)){
+        const dp = BCPLUS.depthFrom(tpl) || { key: tpl, label: x.title.replace(/^B&B Farm · /, "") };
+        contractsLedger();
+        L.contracts = L.contracts.filter(y => !(y.mn === t && y.status === "prepared" && y.renewOf === x.key));
+        L.contracts.push({ key: Date.now().toString(36), mn: t, by: sender, tpl, title: "B&B Farm · "+dp.label, depth: dp.key, durationMin: d.min,
+                           policy: dp.key === "fun" ? "either" : "author", rules: [], status: "prepared", at: Date.now(), auto: true, renewOf: x.key });
+        x.renewOffered = Date.now(); saveLedger(); syncCompanions(); audit(sender, "RENEW_OFFER", t+" "+x.title+" (waits till they're back)");
+        R("📜 "+plainName(t)+" isn't here, so it waits: "+(x.renewDeeper ? deeperWords(x) : renewWhat(x)+" again")+" goes out by itself once they're back on the farm. It starts when they sign it.");
+        return;
+      }
       const err = offerContract(sender, tpl, t, d.key);
       if (err){ R(err); return; }
       x.renewOffered = Date.now(); saveLedger(); syncCompanions(); audit(sender, "RENEW_OFFER", t+" "+x.title+(x.renewDeeper ? " deeper "+x.renewDeeper : ""));

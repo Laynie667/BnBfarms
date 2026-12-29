@@ -25,7 +25,10 @@
     if (!C) return g;
     const pump = wornItem(mn, "ItemNipples", "LactationPump");
     if (pump){
-      const lv = Math.min(4, Number(pump.Property && pump.Property.SuctionLevel) || Number(typeRec(pump).typed) || 0);
+      let lv = Math.min(4, Number(pump.Property && pump.Property.SuctionLevel) || Number(typeRec(pump).typed) || 0);
+      // (Dec 29, seen live: the leeches' "Udder Cups" took the place of a runnin' pump, came on switched off, and the farm
+      // told them their pump "isn't runnin'") cups the farm put on itself are the farm's: they milk at their middle setting
+      if (lv <= 0 && /^BnB Farm gear\./.test(String((pump.Craft && pump.Craft.Description) || ""))) lv = 2;
       if (lv > 0) g.milk = { kind: "pump", name: "milk pump", level: lv, ml: CFG.GEAR.PUMP_ML[lv] };
       else g.idle = "milk pump";   // worn but switched off (gearTick tells them, once)
     }

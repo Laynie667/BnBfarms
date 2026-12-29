@@ -80,9 +80,27 @@
   function wildLetGo(mn, quiet){
     const r = rec(mn); if (!r || !r.gear) return 0;
     let n = 0; for (const s of Object.keys(r.gear)) if (r.gear[s] && r.gear[s].keep && r.gear[s].src === "wild"){ delete r.gear[s]; n++; }
-    if (n && !quiet){ saveLedger(); syncCompanions(true); }
+    if (n && !quiet){ saveLedger(); syncCompanions(true); wildDressSoon(mn); }
     return n;
   }
+  // THEIR CLOTHES BACK (Dec 29, Laynie: "on wild traps, we need to have it restore the farm outfit, or their own outfit
+  // after each wild trap restraint comes off, if they had been wearing something else"). When the last piece a wild trap
+  // left comes off (somebody else freein' them, their safeword, wild traps switched off, or its days up), what the traps
+  // stripped off them goes back on (their Companion kept it: marks.js dressMe), and a farm outfit they're under contract
+  // to wear gets any missin' pieces back (outfitTopUp). Not while somethin' still holds them; not for anybody who's said
+  // they'd rather stay where the trap flung their clothes (?drone clothes off).
+  function wildLeftOn(mn){ const r = rec(mn); return !!(r && r.gear && Object.values(r.gear).some(g => g && g.src === "wild" && g.until > Date.now())); }
+  function wildDressBack(mn){
+    if (!charFor(mn) || wildLeftOn(mn) || heldByTrap(mn)) return false;
+    const r = rec(mn); if (!r) return false;
+    const took = r.stripped && !r.noClothesBack ? r.stripped : null;
+    let back = false;
+    if (took && bodyMark(mn, { dress: true })){ back = true; r.stripped = null; saveLedger(); }
+    if (back) emote("👗 The last of the trap's kit is off "+plainName(mn)+", and they get their "+String(took.what || "clothes")+" back on, a bit damp from the straw.", mn);
+    later(() => { try { if (charFor(mn) && !wildLeftOn(mn)) outfitTopUp(mn); } catch(e){ warn("wild dress:", e); } }, back ? 4000 : 500);   // (after their own are back: only what's still missin')
+    return back;
+  }
+  function wildDressSoon(mn){ later(() => { try { wildDressBack(mn); } catch(e){ warn("wild dress:", e); } }, 1500); }
   function wildCleanOnce(){
     if (L.wildClean >= 1) return;
     L.wildClean = 1; let n = 0;
@@ -191,6 +209,7 @@
     delete r.gear[slot]; saveLedger(); syncCompanions(true);
     audit(by, "WILDGEAR", mn+" "+label);
     emote("🔓 "+plainName(by)+" takes the "+String(label).toLowerCase()+" off "+plainName(mn)+". It took somebody else to do it.", mn);
+    if (!wildLeftOn(mn)) wildDressSoon(mn);   // (the last of it: their clothes back)
   }
   // ?traps wild on|off · ?traps wild limbs on|off · ?traps wild laced on|off · ?trap where (staff). Every one off till they
   // say yes, and every yes says plainly what it means first

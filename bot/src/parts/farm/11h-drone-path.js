@@ -297,6 +297,7 @@
     if (j.live && full) later(() => tell(d.mn, "🤖 Inspection over: "+(passed ? "passed"+(counted ? ", and it counts toward your rank" : "") : slips + " fault"+(slips === 1 ? "" : "s")+(unprog ? ", "+unprog+" not programmed yet" : ""))+"."+(owed ? " You owe "+owed+" stroke"+(owed === 1 ? "" : "s")+"." : "")+" You're "+DPATH.RANKS[dpRank(d.mn, d.type)]+"."), 2500);
     if (j.senior && charFor(by)) tell(by, "🤖 You inspected "+droneLabel(d)+": "+(sheet || "nothin' got called")+". "+(slips ? slips+" fault"+(slips === 1 ? "" : "s")+"." : "Clean.")+(owed ? " Its owed strokes are yours to land." : ""));
     audit(by, "DRONE_INSPECTED", d.mn+" "+why+" "+slips+"/"+unprog+(counted ? " counted" : "")+(j.senior ? " senior" : ""));
+    if (full && slips >= CFG.DRONE_FAULT.INSPECT_SLIPS) try { droneFaultGear(d, "inspect", slips); } catch(e){ warn("drone fault gear:", e); }   // (failed: fault gear, 11q-drone-fault-gear.js)
     saveLedger();
     droneEndJob(d, true);
     if (j.senior) try { seniorAfter(d, j, owed, full); } catch(e){ warn("senior after:", e); }   // the senior collects, or goes back to work (11j-drone-routines.js)
@@ -395,6 +396,7 @@
       if (j.live && j.self >= j.n && !j.faults){ for (const id of ["gratitude", "speech", "count"]) dpGain(d.mn, d.type, id, DPATH.stageOf(dpVal(p, d.type, id))); }
       else dpGain(d.mn, d.type, "gratitude", "auto");
       if (p.owed){ p.owed.n = Math.max(0, p.owed.n - j.n); if (!p.owed.n) delete p.owed; }
+      if (j.faults) try { droneFaultGear(d, "correct", j.faults); } catch(e){ warn("drone fault gear:", e); }   // (miscounts: fault gear, 11q-drone-fault-gear.js)
       if (charFor(by)) tell(by, "🤖 "+droneLabel(d)+" took "+j.i+" and counted every one"+(j.prog ? " ("+j.prog+" by its program)" : "")+"."+(j.extra ? " "+j.extra+" more were added for its counts." : ""));
       if (j.live) later(() => tell(d.mn, "🤖 Correction over: "+j.i+" stroke"+(j.i === 1 ? "" : "s")+(j.self ? ", "+j.self+" counted by you" : "")+(j.faults ? ", "+j.faults+" fault"+(j.faults === 1 ? "" : "s") : ", clean")+"."), 2000);
     } else {

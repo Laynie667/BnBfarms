@@ -124,8 +124,9 @@
       if (g.slot !== "collar" || !g.desc || /\b(letter\w*|reading|engraved|embroidered)\b/i.test(g.desc)) continue;
       const w = gearWordFor(mn); if (!w) continue;
       const add = " Gold letters across the front read: " + w + ".";
-      out[i] = Object.assign({}, g, { desc: String(g.desc).slice(0, CFG.GEAR_DESC_MAX - add.length) + add });
+      out[i] = Object.assign({}, g, { desc: descWith(g.desc, add) });
     }
+    modelGear(mn, out);   // B&B Livestock's maker's mark on what the farm made, where it fits (10y1b-gear-model.js)
     return out;
   }
   // what the farm letters on their collar: a drone's unit, a broodmother's rank, a prize's ribbon, else their kind

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.150.0
+// @version      0.151.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.150.0";
+  var VERSION = "0.151.0";
   var COMPANION_VERSION = "0.137.0";
 
   // bot-parts:farmhand-bot-parts
@@ -9697,6 +9697,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       // the pillory · the pen after the winch · slow feet after glue or slime · how long the tickle rack and mirror box hold out
       TRAP_OVERFULL: 1.3,
       // traps can fill a belly this far past capacity (1.5 would pin them)
+      GEAR_MODEL: true,
+      // (Dec 29) the farm's made gear carries B&B Livestock's maker's mark, model and lot (10y1b-gear-model.js)
       GEAR_WORDS: true,
       // (Dec 29) the farm's collars get gold letters: their rank, unit or kind (10y-farm-gear.js)
       GEAR_DESC_MAX: 383,
@@ -42436,8 +42438,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const w = gearWordFor(mn);
         if (!w) continue;
         const add = " Gold letters across the front read: " + w + ".";
-        out[i] = Object.assign({}, g, { desc: String(g.desc).slice(0, CFG.GEAR_DESC_MAX - add.length) + add });
+        out[i] = Object.assign({}, g, { desc: descWith(g.desc, add) });
       }
+      modelGear(mn, out);
       return out;
     }
     function gearWordFor(mn) {
@@ -42504,11 +42507,51 @@ The drones never all make it to the case. %u stays as it is, achin'.
         let h = 0;
         for (let k = 0; k < key.length; k++) h = h * 31 + key.charCodeAt(k) | 0;
         const line = " " + pool[Math.abs(h) % pool.length];
-        out[i] = Object.assign({}, g, { fuse: n, desc: String(g.desc || "").slice(0, CFG.GEAR_DESC_MAX - line.length) + line });
+        out[i] = Object.assign({}, g, { fuse: n, desc: descWith(g.desc, line) });
       }
       return out;
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __fuseStage: (g, t2) => fuseStage(g, t2) });
+    function descWith(base, add) {
+      base = String(base || "");
+      add = String(add || "");
+      const max = CFG.GEAR_DESC_MAX;
+      if (base.length + add.length <= max) return base + add;
+      let cut = base.slice(0, Math.max(0, max - add.length - 1));
+      const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "), cut.lastIndexOf('." '));
+      cut = end > cut.length * 0.5 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, "") + "\u2026";
+      return cut + add;
+    }
+    const MADE_RE = /\b(steel|leather|rubber|latex|glass|chains?|buckle\w*|strap\w*|cuffs?|metal|padlock\w*|nylon|plastic|silicone|brass|iron|hemp|rope)\b/i;
+    const ALIVE_RE = /\b(tentacle\w*|slime|vines?|flesh|sap|pods?|livin'?|living|alive|pulsin'?|pulsing|silk|webs?|cocoon\w*|leech\w*|parasite|symbiote|sucker\w*|knot)\b/i;
+    const MODEL_LINES = [
+      " Inside, small: the B&B Livestock maker's mark, model %m, lot %l.",
+      " A little brass plate riveted on the side: B&B Livestock, model %m, lot %l.",
+      " The maker's mark on the buckle: B&B Livestock, model %m, lot %l. Farm stock, made for stock."
+    ];
+    const MODEL_SKIP = /* @__PURE__ */ new Set(["the", "of", "a", "an", "and", "to"]);
+    function modelOf(label, at) {
+      const words = String(label || "").replace(/['’]s\b/g, "").split(/[^A-Za-z]+/).filter((w) => w && !MODEL_SKIP.has(w.toLowerCase()));
+      let h = 0;
+      for (const ch of String(label)) h = h * 31 + ch.charCodeAt(0) | 0;
+      const code = (words.map((w) => w[0].toUpperCase()).join("").slice(0, 3) || "BL") + "-" + (1 + Math.abs(h) % 9);
+      const d = new Date(at || 0), lot = at ? Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) : 1 + Math.abs(h >> 4) % 365;
+      return { code, lot: String(lot).padStart(3, "0"), h };
+    }
+    function modelGear(mn, out) {
+      if (!CFG.GEAR_MODEL) return out;
+      const r = rec(mn), gear = r && r.gear || {};
+      for (let i = 0; i < out.length; i++) {
+        const g = out[i], d = String(g.desc || "");
+        if (!d || /B&B Livestock/.test(d) || !MADE_RE.test(d) || ALIVE_RE.test(d) || ALIVE_RE.test(String(g.name || ""))) continue;
+        const src = gear[g.slot], m = modelOf(g.name, src && src.label === g.name ? src.at : 0);
+        const line = MODEL_LINES[Math.abs(m.h) % MODEL_LINES.length].replace("%m", m.code).replace("%l", m.lot);
+        if (d.length + line.length > CFG.GEAR_DESC_MAX) continue;
+        out[i] = Object.assign({}, g, { desc: d + line });
+      }
+      return out;
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __descWith: (b, a) => descWith(b, a), __modelOf: (l, t2) => modelOf(l, t2) });
     const bLine = (key, mn, v) => tFill(pickFor(mn, "brood:" + key, BROOD_LINES[key]), mn, v);
     function quietNow(mn) {
       const r = rec(mn);
@@ -82559,6 +82602,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (j.live && full) later(() => tell(d.mn, "\u{1F916} Inspection over: " + (passed ? "passed" + (counted ? ", and it counts toward your rank" : "") : slips + " fault" + (slips === 1 ? "" : "s") + (unprog ? ", " + unprog + " not programmed yet" : "")) + "." + (owed ? " You owe " + owed + " stroke" + (owed === 1 ? "" : "s") + "." : "") + " You're " + RANKS[dpRank(d.mn, d.type)] + "."), 2500);
       if (j.senior && charFor(by)) tell(by, "\u{1F916} You inspected " + droneLabel(d) + ": " + (sheet || "nothin' got called") + ". " + (slips ? slips + " fault" + (slips === 1 ? "" : "s") + "." : "Clean.") + (owed ? " Its owed strokes are yours to land." : ""));
       audit(by, "DRONE_INSPECTED", d.mn + " " + why + " " + slips + "/" + unprog + (counted ? " counted" : "") + (j.senior ? " senior" : ""));
+      if (full && slips >= CFG.DRONE_FAULT.INSPECT_SLIPS) try {
+        droneFaultGear(d, "inspect", slips);
+      } catch (e) {
+        warn("drone fault gear:", e);
+      }
       saveLedger();
       droneEndJob(d, true);
       if (j.senior) try {
@@ -82709,6 +82757,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (p.owed) {
           p.owed.n = Math.max(0, p.owed.n - j.n);
           if (!p.owed.n) delete p.owed;
+        }
+        if (j.faults) try {
+          droneFaultGear(d, "correct", j.faults);
+        } catch (e) {
+          warn("drone fault gear:", e);
         }
         if (charFor(by)) tell(by, "\u{1F916} " + droneLabel(d) + " took " + j.i + " and counted every one" + (j.prog ? " (" + j.prog + " by its program)" : "") + "." + (j.extra ? " " + j.extra + " more were added for its counts." : ""));
         if (j.live) later(() => tell(d.mn, "\u{1F916} Correction over: " + j.i + " stroke" + (j.i === 1 ? "" : "s") + (j.self ? ", " + j.self + " counted by you" : "") + (j.faults ? ", " + j.faults + " fault" + (j.faults === 1 ? "" : "s") : ", clean") + "."), 2e3);
@@ -87347,6 +87400,74 @@ The drones never all make it to the case. %u stays as it is, achin'.
       __sireTold: (mn, s, c, how) => sireTold(mn, s, c, how),
       __tookLines: () => TOOK_LINES
     });
+    if (!CFG.DRONE_FAULT) CFG.DRONE_FAULT = { MIN: 30, INSPECT_SLIPS: 2 };
+    const FAULT_GEAR = [
+      {
+        slot: "collar",
+        label: "Fault Collar",
+        items: ["SlenderSteelCollar", "LeatherCollar"],
+        color: "#2A2A2E",
+        desc: "A narrow steel band locked snug round the unit's throat, cold and plain, with a little red lamp at the front that blinks once for every fault on its record. Red letters across the front read: FAULTY. It comes off when the unit has earned it, not before."
+      },
+      {
+        slot: "gag",
+        label: "Compliance Bit",
+        items: ["BitGag", "HarnessBallGag1"],
+        color: "#121214",
+        desc: "A hard rubber bit buckled tight behind the head, pressin' the tongue flat. No protocol, no wrong words, no words at all: only drool and the odd muffled hum. A unit that can't count right has no call to be talkin'."
+      },
+      {
+        slot: "hood",
+        label: "Correction Hood",
+        items: ["LatexHood"],
+        color: "#121214",
+        desc: "Black latex pulled down over the whole head and sealed at the collar, smooth and shiny and blank. Nothin' gets in but air and orders. A unit with three faults in a day works blind till it's learned."
+      }
+    ];
+    const FAULT_LINES = {
+      1: [
+        "\u{1F916} The farm girl snaps a Fault Collar round %u's throat. Red letters, FAULTY, and a little red lamp that blinks for every slip on its record.",
+        "\u{1F916} Click: a narrow steel Fault Collar locks round %u's neck. Its red lamp blinks once. Everybody in the barn can read what it says.",
+        "\u{1F916} %u gets its Fault Collar. Cold steel, red letters, FAULTY. It wears that till it's earned its way out of it."
+      ],
+      2: [
+        "\u{1F916} Second fault today. A Compliance Bit goes in %u's mouth and buckles behind its head: no more wrong words out of this one for a while.",
+        "\u{1F916} %u's protocol can wait. A hard rubber bit is pressed between its teeth and strapped tight, and its lamp blinks twice.",
+        "\u{1F916} Two faults. %u gets the Compliance Bit to go with its collar, and drools round it in silence."
+      ],
+      3: [
+        "\u{1F916} Three faults in a day. A black latex Correction Hood goes down over %u's head and seals at the collar. Units that can't see can't slip.",
+        "\u{1F916} %u's lamp blinks and blinks. The Correction Hood comes down, smooth and blank, and seals tight: it works blind now.",
+        "\u{1F916} That's three. %u's head disappears into shiny black latex. It'll get its orders. It won't need to see."
+      ]
+    };
+    function droneFaultGear(d, why, n) {
+      if (!d || !d.mn) return 0;
+      const mn = d.mn;
+      if (corrMode(mn) === "off" || corrLocked(mn)) return 0;
+      const p = dpOf(mn, true), day = dayKey(), F = CFG.DRONE_FAULT;
+      if (!p.faultDay || p.faultDay.day !== day) p.faultDay = { day, n: 0 };
+      p.faultDay.n++;
+      const k = Math.min(FAULT_GEAR.length, p.faultDay.n);
+      let put = 0;
+      for (let i = 0; i < k; i++) {
+        const g = FAULT_GEAR[i];
+        if (gearOn(mn, g.slot, g.label, g.desc, F.MIN, "fault", Object.assign({ quiet: true }, g))) put++;
+      }
+      if (put) {
+        saveLedger();
+        syncCompanions(true);
+      }
+      const u = unitName(d.unit), real = put > 0 && gearAllowed(mn);
+      if (real && charFor(mn)) emote(pickFor(mn, "dfault:" + k, FAULT_LINES[k]).replace(/%u/g, u), mn);
+      tell(mn, "\u{1F916} Fault gear: " + FAULT_GEAR.slice(0, k).map((g) => g.label).join(", ") + ", for " + F.MIN + " minutes. Faults today: " + p.faultDay.n + ", from " + (why === "inspect" ? "a failed inspection" + (n ? " with " + n + " slips" : "") : (n ? n + " " : "") + "miscount" + (n === 1 ? "" : "s") + " in a correction") + "." + (real ? "" : put ? ` Your Companion's "Farm can put real gear on me" is off, so it's only on your record.` : ` Your "Gear the farm leaves off me" list keeps it off, so it's only on your record.`));
+      audit(BOTMN(), "DRONE_FAULT", mn + " " + why + " " + p.faultDay.n);
+      return put;
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __droneFaultGear: (mn, why, n) => {
+      const d = dronesNow().get(mn);
+      return d ? droneFaultGear(d, why, n) : -1;
+    } });
     const TEXT = {};
     TEXT.help = `\u{1F33E} THE FARM OFFICE \xB7 B&B FARM \u{1F33E}
 Well hey there, %name%! I'm the gal behind the desk. \u{1F495}

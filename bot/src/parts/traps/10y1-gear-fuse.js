@@ -43,7 +43,7 @@
       const pool = FUSE_LINES[n], key = String(src.label) + "|" + src.at;
       let h = 0; for (let k = 0; k < key.length; k++) h = (h * 31 + key.charCodeAt(k)) | 0;
       const line = " " + pool[Math.abs(h) % pool.length];
-      out[i] = Object.assign({}, g, { fuse: n, desc: String(g.desc || "").slice(0, CFG.GEAR_DESC_MAX - line.length) + line });
+      out[i] = Object.assign({}, g, { fuse: n, desc: descWith(g.desc, line) });   // (cut back to a whole sentence if need be: 10y1b-gear-model.js)
     }
     return out;
   }

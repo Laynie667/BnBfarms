@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.150.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.151.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.12.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.151.0: Drone fault gear: a drone that fails an inspection (two slips or more) or miscounts its strokes in a correction is put in fault gear for half an hour, and the day's faults stack: a Fault Collar with red letters, FAULTY, then a Compliance Bit, then a Correction Hood. Never on a drone that turned corrections off or whose limits rule them out, and its safeword takes it all off · B&B Livestock, the farm's own line: the farm's made gear (steel, leather, rubber, glass, chain) carries the maker's mark, a model and a lot, e.g. model GC-4, lot 363, where it fits whole; never on what's alive · a long gear description cut to fit an added line now stops at a whole sentence, not mid-word**
 - **Bot 0.150.0 + Companion 0.137.0: Gear that fuses: what a wild trap leaves on you grows in by the hour, snug after an hour, takin' hold after three, fused after six, and its description says how far it's gone. A fused piece takes somebody else two goes to peel off: the first time it creeps right back (the room's told), a second go within five minutes and it comes away at last, leavin' the skin pink. Your safeword still takes it all off at once · ?help crafting: worn gear that doses on its own (auto-injector, a drip line, whenever she cums, each time she's bred, roulette)**
 - **Bot 0.149.0 + Companion 0.136.0 + Dispensary 0.42.0: Words on gear: a collar, corset or belt whose crafted description says what's written on it (gold letters reading GOOD COW, lettered "Breed Me" in pink thread, engraved: PROPERTY) shows those words on the piece, for everybody running the Companion or the Dispensary: centred on it, under whatever's worn over it, two lines for a long phrase, gold unless you name a colour (silver, pink, white, black, red, purple, blue). The farm's own collars say who they're on: a drone's unit, a Brood Cow's rank, PRIZE COW, or their kind · ?help crafting tells how**
 - **Bot 0.148.0: Flavoured gags: a crafted gag that names a taste (strawberry, honey, chocolate, mint, bubblegum, candy cane, cream, seed, hay...) is tasted in your own chat now and then, and the room sees the drool come out the colour of it; the farm's own Feed Bit tastes of the barn; a gag soaked in seed or cream feeds ?hooked · Feedin' time serves somethin' in particular now (oats and molasses, warm mash with honey, clover for the dairy that speeds the milk for two hours, apples, cream-soaked oats, the season's own), everybody at the trough tastes it, the room watches somebody eat it their kind's way, and anybody hooked on cum finds a seed bowl set by · ?feeding says what was served last · ?help crafting tells how to flavour a gag**

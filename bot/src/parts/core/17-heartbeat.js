@@ -77,6 +77,7 @@
       try { updatesTick(); } catch(e){ warn("updates:", e); }   // my own scripts behind GitHub's newest (17b-updates.js)
       try { roamTick(); } catch(e){ warn("roam:", e); }
       try { strapTick(); } catch(e){ warn("strap-on:", e); }
+      try { hookedTick(); } catch(e){ warn("hooked:", e); }   // a taste for it fades, or turns to cravin' (10y2f-hooked.js)
       try { morphTick(); } catch(e){ warn("morph:", e); }   // a morphin' draught at work (10l4-morph.js)   // a seeded strap-on's wearer at the edge (10y9w-strap-seed.js)
       try { nurseryTick(); } catch(e){ warn("nursery:", e); }
       try { shotsMoreTick(); } catch(e){ warn("shots more:", e); }

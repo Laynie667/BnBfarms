@@ -322,6 +322,9 @@
     // the layin' show (10y2e-lay-show.js): a clutch this big at the nest rings the bell and opens bets; the day's biggest
     // clutch (at least QUEEN_MIN) is the Brood Queen of the Day
     LAY_SHOW: { MIN: 8, NEAR: 8, QUEEN_MIN: 5, QUEEN_RIBBONS: 3 },
+    // a taste for it (10y2f-hooked.js): how fast it takes, how fast it fades an hour by stage (none, a taste, hooked,
+    // can't go without, owned), how long without before the cravin' starts, how often it's said, and the floor once owned
+    HOOKED: { GAIN_X: 1, FADE_H: [1, 0.6, 0.3, 0.15, 0.05], CRAVE_H: [0, 0, 8, 4, 2], CRAVE_EVERY_MIN: [0, 0, 45, 30, 20], ROOM_EVERY_MIN: 120, OWNED_FLOOR: 80 },
     // the trough leeches (10y2-brood.js): the first feed takes this share of the udder, then the two left latched (the
     // Trough Leeches gear, 20 min) take PER_MIN of what's left every minute, with a line about every EMOTE_MIN
     LEECH: { FIRST: 0.25, PER_MIN: 0.03, EMOTE_MIN: 5 },        // watchers' bets: the most ribbons, and how long the book stays open

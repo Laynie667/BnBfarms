@@ -181,6 +181,7 @@
       say: (t, urgent, who) => say(untag(t), urgent, who),
       announce: (t, urgent) => announce(untag(t), urgent),   // for the whole farm, even when it names somebody
       emote: (t, who) => emote(fitTo(who, t), who),
+      hookedDose: (mn, from, ml, how, hole) => hookedDose(mn, from, ml, how, hole),   // a taste for it (10y2f-hooked.js)
       whisper: (mn, t) => whisper(mn, fitTo(mn, t)),
       privateEmote: (mn, t) => privateLine(mn, fitTo(mn, t), "emote"),
       privateSay: (mn, t) => privateLine(mn, fitTo(mn, t), "chat"),

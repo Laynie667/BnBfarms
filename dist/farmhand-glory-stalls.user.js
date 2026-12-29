@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm add-on: Glory stalls
 // @namespace    bnbfarm
-// @version      1.11.0
+// @version      1.12.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-glory-stalls.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-glory-stalls.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3086,6 +3086,7 @@
       for (const h of holes) p.held[h] = (p.held[h] || 0) + ml / holes.length;
       if (api.splat) for (const h of holes) api.splat(mn, h);
       p.totals.received = (p.totals.received || 0) + ml;
+      if (api.hookedDose) for (const h of holes) api.hookedDose(mn, api.ANON_STUD, ml / holes.length, "cum", h);
       p.last = p.last || Date.now();
     }
     api.tally(mn);
@@ -3116,7 +3117,8 @@
     const womb = holes.find((h) => api.canCatchIn ? api.canCatchIn(mn, h) : h === "vulva");
     if (inside && womb && r && r.breedable && r.fertile && !api.limitBlocks(mn, "breed")) {
       if (p) p.lastFill = { at: Date.now(), stud: api.ANON_STUD, ml: ml / holes.length, hole: womb };
-      took = api.rollConception(mn, api.ANON_STUD, ml / holes.length, void 0, womb);
+      const anon = visitor ? { type: visitor.type, size: visitor.size, stall: String(id) } : void 0;
+      took = api.rollConception(mn, api.ANON_STUD, ml / holes.length, void 0, womb, anon);
       if (took === "new") api.later(() => api.notice(mn, "\u{1F37C} A warm, heavy feelin' settles low in your belly\u2026 somethin' from the stalls took, sugar. (?stats shows it)"), 2e4);
     }
     if (inside && api.bred) for (const h of holes) api.bred(mn, api.ANON_STUD, h, ml / holes.length, h === (womb || "vulva") ? took : null);
@@ -3125,6 +3127,48 @@
   try {
     const WW = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
     if (WW.__FARMHAND_TEST__) WW.__gloryFinish = (...x) => finish(...x);
+  } catch (e) {
+  }
+  var LAMP_LINES = [
+    "\u{1F573}\uFE0F The little lamp over glory stall {id} flicks on. Somebody's in there, waitin'.",
+    "\u{1F573}\uFE0F A latch clicks shut in the glory stalls, and the lamp over stall {id} comes on. Occupied.",
+    "\u{1F573}\uFE0F Somebody's slipped into glory stall {id}. The hole's open for business.",
+    "\u{1F573}\uFE0F Fresh chalk on the stall board: stall {id}, occupied. Who's in there? The boards aren't sayin'.",
+    "\u{1F573}\uFE0F Stall {id}'s lamp is lit. Whoever's behind the boards, they're ready for whoever comes along.",
+    "\u{1F573}\uFE0F The boards of stall {id} creak as somebody settles in behind them. The lamp comes on, warm and red.",
+    "\u{1F573}\uFE0F A shape moves behind the boards of glory stall {id}, then goes still. The lamp's on. Somebody's waitin' to be used."
+  ];
+  var lampAt = 0;
+  function lamp(id, s, now) {
+    if (now - (s.lampAt || 0) < 20 * 6e4 || now - lampAt < 5 * 6e4) return;
+    s.lampAt = now;
+    lampAt = now;
+    api.emote(pick(LAMP_LINES).replace(/\{id\}/g, id));
+  }
+  var WIPE_LINES = [
+    "\u{1F573}\uFE0F The farm girl wipes the stall board clean for a new day. Yesterday's busiest was stall {id}{who}: {n} chalk marks.",
+    "\u{1F573}\uFE0F New day, clean board. Stall {id}{who} took the most yesterday, {n} visitors, and the farm girl tuts at the state of the boards.",
+    "\u{1F573}\uFE0F The farm girl scrubs yesterday's chalk off the stall board. Stall {id}{who} had {n} marks under it, more than any other."
+  ];
+  function dayRoll() {
+    const d = D(), t = today();
+    if (d.lastDay === t) return;
+    const was = d.lastDay;
+    d.lastDay = t;
+    if (!was) return api.save();
+    let best = null;
+    for (const id of stallIds()) {
+      const s = d.stalls[id];
+      if (s && s.day === was && (s.today || 0) > 0 && (!best || s.today > best.n)) best = { id, n: s.today };
+    }
+    const cl = best && d.claims && d.claims[best.id] && d.claims[best.id].day === was ? d.claims[best.id].mn : 0;
+    d.yesterday = best ? { day: t, id: best.id, n: best.n, mn: cl || 0 } : null;
+    if (best && best.n >= 3) api.emote(pick(WIPE_LINES).replace(/\{id\}/g, best.id).replace(/\{n\}/g, best.n).replace(/\{who\}/g, cl ? " (" + api.name(cl) + "'s stall)" : ""));
+    api.save();
+  }
+  try {
+    const WW = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
+    if (WW.__FARMHAND_TEST__) WW.__gloryRoll = () => dayRoll();
   } catch (e) {
   }
   function scheduleNext(id, mn) {
@@ -3136,6 +3180,10 @@
   var toldWhy = {};
   function tick() {
     const d = D(), now = Date.now();
+    try {
+      dayRoll();
+    } catch (e) {
+    }
     try {
       claimsTick();
     } catch (e) {
@@ -3169,6 +3217,7 @@
         }
         s.next = now + between(2, 5) * 6e4;
         api.notice(mn, "\u{1F573}\uFE0F You're in glory stall " + id + ". Somebody will come along soon. Step off the spot whenever you want to stop.");
+        lamp(id, s, now);
         continue;
       }
       if (s.next === Infinity) {
@@ -3234,7 +3283,8 @@
   function board(staff) {
     const d = D(), ids = stallIds();
     if (!ids.length) return "\u{1F573}\uFE0F No glory stalls are set up yet. Herdmasters: ?spot set glory-1 inside the booth and ?spot set glory-1-visitor outside the hole.";
-    return "\u{1F573}\uFE0F GLORY STALLS\n" + ids.map((id) => {
+    const y = d.yesterday && d.yesterday.day === today() ? d.yesterday : null;
+    return "\u{1F573}\uFE0F GLORY STALLS" + (y ? "\nYesterday's busiest: stall " + y.id + (y.mn ? " (" + api.name(y.mn) + "'s)" : "") + ", " + y.n : "") + "\n" + ids.map((id) => {
       const s = d.stalls[id] || {}, mn = occupantOf(id), n = s.day === today() ? s.today : 0;
       const sh = mn && d.shifts[mn];
       const cl = claimOf(id);
@@ -3368,7 +3418,7 @@
   connect({
     name: "glory-stalls",
     label: "Glory stalls",
-    version: "1.11.0",
+    version: "1.12.0",
     // (its addon.json's, put in by the build)
     guide: "Stand on a glory stall spot (glory-1, glory-2\u2026) after ?glory on, and strangers come by every 10\u201330 minutes. Each visit is about five minutes of private emotes only you see, and it counts on your record. A real visitor on the stall's visitor spot can ?stall use mouth|pussy|ass. ?stalls is the board. Staff: ?stall shift <who> <minutes>, ?stall punish <who> <minutes>, ?stall release <who>. Step off the spot to stop; ?safe always works.",
     setup(a) {

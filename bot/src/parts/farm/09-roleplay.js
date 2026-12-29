@@ -136,6 +136,7 @@
         if (!pm.nursed || pm.nursed.week !== wk) pm.nursed = { week:wk, n:0 };
         pm.nursed.n++;
       }
+      if (got >= 1 && drinker) try { hookedDose(drinker, milker, got, "milk"); } catch(e){ warn("hooked:", e); }   // a taste for their milk (10y2f-hooked.js)
       if (got >= 1 && drinker) addonsEmit("nurse", milker, drinker, got, milkGrade(milker));   // milk-drunk etc. (add-ons)
       if (got >= 1 && drinker && rec(drinker)){
         const pd = prodOf(drinker), dk = dayKey();

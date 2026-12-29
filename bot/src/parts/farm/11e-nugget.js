@@ -135,6 +135,7 @@
     }
     amt = Math.max(1, amt * holeX(mn, hole));   // (a trained hole is given more, as the traps do)
     tp.held[hole] = (tp.held[hole] || 0) + amt; tp.totals.received += amt; tp.lastStud = stud;
+    try { hookedDose(t, stud, amt, "cum", hole); } catch(e){ warn("hooked:", e); }
     try { holeTook(mn, hole, amt); } catch(e){ warn("holes:", e); }
     if (hole === "mouth") tp.milk = Math.min(milkCap(mn), tp.milk + amt * CFG.PROD.SWALLOW_TO_MILK);
     let caught = null;

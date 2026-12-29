@@ -27,7 +27,50 @@
     if (!rec(n)) return null;
     const k = speciesKey(n); return k && k !== "default" ? k : null;
   }
-  const pregKindFor = (mother, stud) => sireKind(stud) || speciesKey(mother);
+  // A STRANGER, NAMED AT LAST (Dec 29, the glory stalls' mystery sire). A load from somebody with no name on the books
+  // (ANON_STUD) can say what they were: a glory stall's visitor ({ type: "canine", size: "huge", stall: "2" }) or a trap's
+  // strangers ({ name: "the farmhands", where: "the scarecrow post" }). rollConception keeps it on the pregnancy
+  // (p.preg.anon); the young are the stranger's kind when there is one, and the birth says who it was.
+  const ANON_KIND = { canine: "dog", equine: "horse", feline: "cat", draconic: "dragon", goblin: "goblin", bovine: "bull" };
+  const anonKind = (a) => { const k = a && ANON_KIND[a.type]; return k && CFG.SPECIES[k] ? k : null; };
+  const ANON_TYPE_WORD = { canine: "canine ", equine: "equine ", feline: "feline ", draconic: "draconic ", goblin: "goblin ", bovine: "minotaur ", orc: "orc " };
+  const ANON_SIZE_WORD = { thick: "thick-cocked ", huge: "huge ", hyper: "absurdly hung " };
+  function anonSireName(a){
+    if (!a) return plainName(ANON_STUD);
+    if (a.name) return a.name + (a.where ? " at " + a.where : "");
+    if (a.type === "double") return "a pair of strangers from " + (a.stall ? "glory stall " + a.stall : "the glory stalls");
+    const w = (ANON_SIZE_WORD[a.size] || "") + (ANON_TYPE_WORD[a.type] || "");
+    return (/^[aeiou]/i.test(w) ? "an " : "a ") + w + "stranger from " + (a.stall ? "glory stall " + a.stall : "the glory stalls");
+  }
+  // the sires, for a birth line: "Bull & a huge canine stranger from glory stall 2"
+  const sireNames = (sires, anon) => (sires || []).map((s) => s === ANON_STUD && anon ? anonSireName(anon) : plainName(s)).join(" & ");
+  // ...and after the birth, the mother hears who it was, in her own chat
+  const ANON_REVEAL = {
+    kind: [   // the young are the stranger's kind: they give him away
+      "🕳️ So that's who was at the hole. One look at the {y} and there's no doubt, sugar: it was %c, and he never once saw your face.",
+      "🕳️ Mystery solved. The whole barn takes one look at the {y} and knows it: %c bred you right through the boards.",
+      "🕳️ You never saw him and never heard his name, and now you're nursin' his {y}: %c, by the look of it.",
+      "🕳️ The farm girl holds the {y} up to the light and laughs. \"Remember that stall, honey? That was %c.\"",
+      "🕳️ All those days wonderin' who was on the other side of the boards, and the {y} answer it in one look: %c.",
+    ],
+    plain: [  // a stranger with nothin' to give him away
+      "🕳️ Whoever he was, he's never comin' back for 'em. It was %c, and that's all anybody'll ever know.",
+      "🕳️ The {y} have a stranger's eyes, sugar. It was %c: no name, no face, just a load through a hole and somethin' to show for it.",
+      "🕳️ The stud book gets a line it doesn't often get: %c. Nobody's comin' to claim the {y}.",
+    ],
+    trap: [   // a trap's strangers
+      "🕳️ The stud book says it plain: %c. You'll never know which one of 'em it was, sugar.",
+      "🕳️ One of %c did this to you, and not a one of 'em will own up to it.",
+      "🕳️ Somewhere out there, one of %c is the father of your {y}, and he'll never know it.",
+    ],
+  };
+  function anonReveal(mn, anon, young, count){
+    if (!anon || !rec(mn)) return;
+    const pool = anon.name ? "trap" : anonKind(anon) ? "kind" : "plain", w = birthWords(mn, young);
+    const line = pickFor(mn, "anonReveal-" + pool, ANON_REVEAL[pool]);
+    tell(mn, line.replace(/%c/g, anonSireName(anon)).replace(/\{y\}/g, count === 1 ? w.one : w.many));
+  }
+  const pregKindFor = (mother, stud, anon) => (stud === ANON_STUD && anonKind(anon)) || sireKind(stud) || speciesKey(mother);
   const pregDays = (kind) => { const S = CFG.SPECIES[kind]; return S && S.days > 0 ? S.days : CFG.PROD.PREG_DAYS; };
   // what somebody's carryin' (their own kind for a pregnancy from before Nov 23, or when they aren't)
   function youngKindOf(mn){ const p = prodOf(mn); return (p && p.preg && p.preg.kind) || speciesKey(mn); }
@@ -72,5 +115,5 @@
   };
   const CROSS_KEYS = new Set(Object.keys(BIRTH_CROSS));
 
-  if (W.__FARMHAND_TEST__) Object.assign(W, { __sireKind: (s) => sireKind(s), __pregKindFor: (m, s) => pregKindFor(m, s), __pregDays: (k) => pregDays(k),
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __sireKind: (s) => sireKind(s), __pregKindFor: (m, s, a) => pregKindFor(m, s, a), __anonSireName: (a) => anonSireName(a), __anonReveal: (m, a, y, n) => anonReveal(m, a, y, n), __ANON_REVEAL: ANON_REVEAL, __pregDays: (k) => pregDays(k),
     __youngKindOf: (mn) => youngKindOf(mn), __birthCross: () => BIRTH_CROSS });

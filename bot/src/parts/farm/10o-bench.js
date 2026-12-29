@@ -210,6 +210,7 @@
       const kept = Math.min(load, holdRoom(t, Math.max(0, capacity(t) - heldTotal(tp))));
       tp.held[hole] = (tp.held[hole] || 0) + kept; tp.totals.received = (tp.totals.received || 0) + kept;
       tp.lastStud = sender;
+      try { hookedDose(t, sender, kept, "cum", hole); } catch(e){ warn("hooked:", e); }
       lscgSplatAt(t, HOLE_SPLAT[hole] || ["ItemVulva"], plainName(sender));
       if (hole === "mouth") tp.milk = Math.min(milkCap(t), tp.milk + kept * CFG.PROD.SWALLOW_TO_MILK);
       if (canCatchIn(t, hole)){

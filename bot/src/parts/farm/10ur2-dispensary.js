@@ -520,6 +520,7 @@
       if (h === "mouth" && kept > 0) p.milk = Math.min(milkCap(mn), p.milk + kept * CFG.PROD.SWALLOW_TO_MILK);
     } else kept = Math.min(ml, p.held[h] || 0);   // (from elsewhere: what's left of it, by their Dispensary's count)
     p.lastStud = sire;
+    if (kept > 0 && l.here) try { hookedDose(mn, sire, kept, "cum", h); } catch(e){ warn("hooked:", e); }   // a taste for it (10y2f-hooked.js)
     if (!fresh) return null;
     const bonus = l.up ? CFG.LEGS_UP_X : 1;   // (hips up after, off the farm: 10ur3-breed-anywhere.js)
     p.totals.received += Math.min(ml, 5000);

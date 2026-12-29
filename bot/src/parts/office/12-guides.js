@@ -35,7 +35,7 @@ Well hey there, %name%! I'm the gal behind the desk. 💕
   Farm life
     life · fair
   Doin' more
-    crafting · hypno · training · staffjob (workin' here)
+    crafting · hypno · training · hooked · staffjob (workin' here)
   Farm extras
     ?addons lists them · ?help <name> explains one
   Everything
@@ -645,6 +645,26 @@ DRONES · the farm's workforce, on shift
   farm puts you to work. Its Clock out button ends a shift.
   ?drones · who's on shift right now`,
 
+    hooked: `🍯 HOOKED 🍯
+A taste for it, and then a need. Off till you say so.
+
+  ?hooked on · every load in you, and every drink at somebody's
+    teat, feeds a taste: for anybody's, and for that one person's
+  ?hooked · what you're hooked on, how deep, how long since
+  ?hooked mine · who's hooked on YOU
+  ?hooked off · pause it all · ?hooked clear · wipe it clean
+  ?hooked show on · the room sees you fidget when it's bad
+  ?hooked quiet on · don't tell me who's hooked on me
+
+HOW DEEP: got a taste · hooked · can't go without · owned by it
+  A mouthful hooks faster than the other end. Time away fades it,
+  slower the deeper it's sunk. Hooked and past, you crave it, and
+  a fix brings the relief.
+
+WHO KNOWS: you, and the one you're hooked on. Nobody else, not
+  even the staff. Your safeword rests the cravings two hours.
+  A limit with "addiction" in it keeps it off for good.`,
+
     staffjob: `👢 WORKIN' ON THE FARM: A FIRST LOOK 👢
 For anybody thinkin' of applyin' as staff, and new hires.
 
@@ -978,7 +998,7 @@ UPKEEP
                         feeding:"life", curfew:"life", beg:"life", tour:"life", staff:"staffmenu",
                         craft:"crafting", crafts:"crafting", crafted:"crafting", visor:"crafting", visors:"crafting",
                         hypnosis:"hypno", hypnotize:"hypno", path:"training", paths:"training", train:"training", drone:"training", drones:"training",
-                        orientation:"staffjob", job:"staffjob", jobs:"staffjob", hiring:"staffjob", hierarchy:"staffjob", ranks:"staffjob" };
+                        addiction:"hooked", addicted:"hooked", addict:"hooked", craving:"hooked", cravings:"hooked", orientation:"staffjob", job:"staffjob", jobs:"staffjob", hiring:"staffjob", hierarchy:"staffjob", ranks:"staffjob" };
   function guideTopic(t){ t = String(t||"").toLowerCase(); return !!(GUIDES[GUIDE_ALIAS[t] || t]); }
   const STAFF_GUIDES = ["books","herd","stock","barnstaff","lifestaff","work","play","keysstaff","oncall","setup","owner"];
 

@@ -251,6 +251,7 @@
     } catch(e){ warn("size fill:", e); }
     const p = prodOf(mn), room = holdRoom(mn, Math.max(0, capacity(mn)*(over || 1) - heldTotal(p))), kept = Math.min(amount, room);
     p.held[hole] = (p.held[hole] || 0) + kept; p.totals.received += kept;
+    try { hookedDose(mn, 0, kept, "cum", hole); } catch(e){ warn("hooked:", e); }
     try { holeTook(mn, hole, kept); } catch(e){ warn("holes:", e); }
     if (hole === "mouth" && kept >= CFG.HUNGRY_ML){ p.boosts = p.boosts || {}; p.boosts.hungry = Date.now() + 3600000; }
     return kept;

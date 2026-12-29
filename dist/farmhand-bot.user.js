@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.145.0
+// @version      0.146.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -65,7 +65,7 @@
     const bys = [...new Set([].concat(by || []).map(Number).filter((b) => mnOk(b) && b !== on))].slice(0, 6);
     return OPEN + [enc(k), enc(on)].concat(bys.map(enc)).join(SEP) + CLOSE;
   }
-  var hasUseTag = (t) => typeof t === "string" && TAG_RE.test(t);
+  var hasUseTag = (t2) => typeof t2 === "string" && TAG_RE.test(t2);
 
   // shared/bcplus-rules.json
   var bcplus_rules_default = {
@@ -1769,10 +1769,10 @@
     { key: "1m", label: "1 month", min: 43200, words: ["1m", "month", "1 month", "a month", "30 days", "a season", "season"] },
     { key: "perm", label: "Permanent", min: 0, words: ["perm", "permanent", "forever", "for good", "until released"] }
   ];
-  var hasWords = (t, w) => new RegExp("(^|[^a-z0-9])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z0-9])").test(t);
+  var hasWords = (t2, w) => new RegExp("(^|[^a-z0-9])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z0-9])").test(t2);
   function durationFrom(text) {
-    const t = String(text || "").trim().toLowerCase();
-    return DURATIONS.find((d) => d.key === t || d.words.includes(t) || d.label.toLowerCase() === t) || DURATIONS.find((d) => d.words.some((w) => w.length > 3 && hasWords(t, w))) || null;
+    const t2 = String(text || "").trim().toLowerCase();
+    return DURATIONS.find((d) => d.key === t2 || d.words.includes(t2) || d.label.toLowerCase() === t2) || DURATIONS.find((d) => d.words.some((w) => w.length > 3 && hasWords(t2, w))) || null;
   }
   var DEPTHS = [
     { key: "fun", label: "Fun", words: ["fun", "playful", "light", "silly"] },
@@ -1780,8 +1780,8 @@
     { key: "nhl", label: "No human left", words: ["nhl", "no human left", "all animal", "total"] }
   ];
   function depthFrom(text) {
-    const t = String(text || "").trim().toLowerCase();
-    return DEPTHS.find((d) => d.key === t || d.words.includes(t)) || DEPTHS.find((d) => d.words.some((w) => hasWords(t, w))) || null;
+    const t2 = String(text || "").trim().toLowerCase();
+    return DEPTHS.find((d) => d.key === t2 || d.words.includes(t2)) || DEPTHS.find((d) => d.words.some((w) => hasWords(t2, w))) || null;
   }
   var ANIMALS = {
     cow: "Cow",
@@ -1957,8 +1957,8 @@
     return Object.assign({}, d, { from: data.Sender });
   }
   var ROLE_WORDS = { bcowner: 0, owner: 1, coowner: 1, lover: 2, mistress: 3, whitelist: 4, friend: 5, public: 6 };
-  var hhmm = (t) => {
-    const m = /^(\d{1,2})(?::(\d\d))?$/.exec(String(t).trim());
+  var hhmm = (t2) => {
+    const m = /^(\d{1,2})(?::(\d\d))?$/.exec(String(t2).trim());
     if (!m) return null;
     const h = +m[1], mi = +(m[2] || 0);
     return h < 24 && mi < 60 ? h * 60 + mi : null;
@@ -3210,10 +3210,10 @@ GOOD TO KNOW
   }
   var mlOf = (n, u) => n * (/^(ml|mls|cc|millilit)/.test(u) ? 1 : /^gal/.test(u) ? GALLON_ML : 1e3);
   function amountsIn(text, max) {
-    const out = [], t = String(text || "").toLowerCase(), top = max > 0 ? max : SEED_HOLE_MAX;
+    const out = [], t2 = String(text || "").toLowerCase(), top = max > 0 ? max : SEED_HOLE_MAX;
     AMOUNT.lastIndex = 0;
     let m;
-    while (m = AMOUNT.exec(t)) {
+    while (m = AMOUNT.exec(t2)) {
       const ml = mlOf(valueOf(m[1]), m[2]);
       if (ml > 0) out.push({ ml: Math.min(top, Math.round(ml)), at: m.index });
     }
@@ -3228,23 +3228,23 @@ GOOD TO KNOW
     ["nips", /\b(?:nipples?|nips|teats?|tits?|titties|breasts?|boobs?|udders?)\b/g]
   ];
   function holesIn(text) {
-    const out = [], t = String(text || "").toLowerCase();
+    const out = [], t2 = String(text || "").toLowerCase();
     for (const [k, re] of HOLE_FIND) {
       re.lastIndex = 0;
       let m;
-      while (m = re.exec(t)) out.push({ k, at: m.index });
+      while (m = re.exec(t2)) out.push({ k, at: m.index });
     }
     return out.sort((a, b) => a.at - b.at);
   }
   var CLAUSE = /(?<!\d),|,(?!\d)|[;|\n]+|\.(?!\d)|\s(?:then|plus)\s/;
   var ROOM_WORDS = /\b(capacity|stretch(?:ing)?[\s_-]*(?:tonic|draught|drops?|serum|shot)|bloat(?:ing)?[\s_-]*(?:tonic|draught|potion|drops?|serum)|belly[\s_-]*tonic|trainer)\b/;
   function seedAmounts(text) {
-    const t = String(text || "").toLowerCase().replace(/_+/g, " "), out = {};
+    const t2 = String(text || "").toLowerCase().replace(/_+/g, " "), out = {};
     const add = (k, v) => {
       out[k] = Math.min(SEED_HOLE_MAX, (out[k] || 0) + Math.max(0, Math.round(v)));
     };
     const orphanH = [], orphanA = [];
-    for (const c of t.split(CLAUSE)) {
+    for (const c of t2.split(CLAUSE)) {
       if (!c || !c.trim()) continue;
       const A = amountsIn(c), H = holesIn(c);
       if (!H.length) {
@@ -3288,9 +3288,9 @@ GOOD TO KNOW
   var TRAINER_WORDS = loosen(/\b((?:belly|womb|stomach|tummy|cum|capacity|inflation) trainer|(?:belly|womb|stomach|tummy) stretcher)\b/);
   var HOLE_STRETCH = /\b(?:pussy|vulva|vaginal|cunt|ass|anal|anus|butt|butthole|throat|nipples?|teats?)[\s_-]*stretch\w*/g;
   function capKinds(text) {
-    const t = String(text || "").toLowerCase().replace(/_+/g, " ");
-    const tonic = DOSE_WORDS.stretch.test(t), trainer = TRAINER_WORDS.test(t);
-    const rest = t.replace(everyOf(DOSE_WORDS.stretch), " ").replace(everyOf(TRAINER_WORDS), " ").replace(HOLE_STRETCH, " ");
+    const t2 = String(text || "").toLowerCase().replace(/_+/g, " ");
+    const tonic = DOSE_WORDS.stretch.test(t2), trainer = TRAINER_WORDS.test(t2);
+    const rest = t2.replace(everyOf(DOSE_WORDS.stretch), " ").replace(everyOf(TRAINER_WORDS), " ").replace(HOLE_STRETCH, " ");
     const perm = DOSE_WORDS.capacity.test(rest) || /\bstretching\b/.test(rest);
     return { perm, tonic, trainer };
   }
@@ -3307,9 +3307,9 @@ GOOD TO KNOW
     return at;
   }
   function capAmount(text, def) {
-    const t = String(text || "").toLowerCase().replace(/_+/g, " ");
-    if (!wordsAt(t).length) return def;
-    const clauses = t.split(CLAUSE);
+    const t2 = String(text || "").toLowerCase().replace(/_+/g, " ");
+    if (!wordsAt(t2).length) return def;
+    const clauses = t2.split(CLAUSE);
     for (const c of clauses) {
       const W = wordsAt(c);
       if (!W.length) continue;
@@ -8641,12 +8641,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var SOUNDS2 = /\b(moo+|mo+|woof|arf|ruff|bark|yip|whine|whimper|growl|mew|meow|mrr+p?|purr+|nya+|hiss|neigh|whinny|nicker|snort|squeak|oink|baa+|bleat|low(s|ed|in'?|ing)?|howl|awoo+|rawr)\b/i;
   var esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   function saysCue(cue, text, noise) {
-    const t = String(text || "");
-    if (!cue || !t) return false;
-    if (cue.check === "speak") return SOUNDS2.test(t) || !!noise && new RegExp("\\b" + esc(noise), "i").test(t);
-    if (cue.check === "beg" && (SOUNDS2.test(t) || !!noise && new RegExp("\\b" + esc(noise), "i").test(t))) return true;
+    const t2 = String(text || "");
+    if (!cue || !t2) return false;
+    if (cue.check === "speak") return SOUNDS2.test(t2) || !!noise && new RegExp("\\b" + esc(noise), "i").test(t2);
+    if (cue.check === "beg" && (SOUNDS2.test(t2) || !!noise && new RegExp("\\b" + esc(noise), "i").test(t2))) return true;
     if (!cue.words) return false;
-    return new RegExp("\\b(" + cue.words.map(esc).join("|") + ")", "i").test(t);
+    return new RegExp("\\b(" + cue.words.map(esc).join("|") + ")", "i").test(t2);
   }
   var TRAIN_LINES = {
     // HABIT: their body starts it, and they finish it (their Companion posts it as their own emote)
@@ -8716,14 +8716,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var MANNERS_GAP_MS = 10 * 6e4;
   var MANNERS_WORDS = /\b(kneel\w*|knelt|sits?|sat|sitting|bows?|bowed|bowing|curts[e]?y\w*|curtsi\w*|drops?|dropped|lowers?|greet\w*|hello|welcome|presents?|nuzzl\w*|heels?)\b/i;
   var THANKS_WORDS = /\b(thank\w*|thanks|ty|sorry|yes,? (trainer|unit|sir|ma'?am|mistress|master))\b/i;
-  var soundIn = (t, noise) => SOUNDS2.test(t) || !!noise && new RegExp("\\b" + esc(noise), "i").test(t);
+  var soundIn = (t2, noise) => SOUNDS2.test(t2) || !!noise && new RegExp("\\b" + esc(noise), "i").test(t2);
   var mannersHeard = (text, noise) => {
-    const t = String(text || "");
-    return !!t && (MANNERS_WORDS.test(t) || soundIn(t, noise));
+    const t2 = String(text || "");
+    return !!t2 && (MANNERS_WORDS.test(t2) || soundIn(t2, noise));
   };
   var thanksHeard = (text, noise) => {
-    const t = String(text || "");
-    return !!t && (THANKS_WORDS.test(t) || soundIn(t, noise));
+    const t2 = String(text || "");
+    return !!t2 && (THANKS_WORDS.test(t2) || soundIn(t2, noise));
   };
   var kneelingPose = (pose) => (Array.isArray(pose) ? pose : []).some((p) => /Kneel|AllFours|Hogtied/.test(String(p)));
   var SPEAK_RANK = 5;
@@ -8763,8 +8763,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var FIRST = /\b(me|my|mine|myself)\b/i;
   var FIRST_I = /(^|[^\w'])[Ii](?:'(m|ve|ll|d))?(?![\w'])/;
   var firstPerson = (text) => {
-    const t = String(text || "");
-    return FIRST.test(t) || FIRST_I.test(t);
+    const t2 = String(text || "");
+    return FIRST.test(t2) || FIRST_I.test(t2);
   };
   var speechOk = (text) => /\bthis unit\b/i.test(String(text || "")) && !firstPerson(text);
   function unitCalled(text, unit) {
@@ -8917,19 +8917,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return core.concat(own.filter((p) => !p.beg).map((p) => p.id), own.filter((p) => p.beg).map((p) => p.id), ["gratitude"]);
   }
   function heard(proto, text, o) {
-    const t = String(text || ""), x = o || {};
+    const t2 = String(text || ""), x = o || {};
     if (!proto) return false;
-    if (proto.check === "speech") return speechOk(t);
+    if (proto.check === "speech") return speechOk(t2);
     if (proto.check === "still") return false;
-    if (proto.check === "fours") return onFours(x.pose) || !!t && !!proto.words && proto.words.test(t);
+    if (proto.check === "fours") return onFours(x.pose) || !!t2 && !!proto.words && proto.words.test(t2);
     if (proto.check === "pose" && attentionPose(x.pose)) return true;
-    if ((proto.check === "present" || proto.check === "kneel") && kneels(x.pose) && t === "") return true;
-    if (proto.check === "count") return countsTo(t, 5) && (!proto.need || proto.need.test(t));
-    if (!t) return false;
-    if (proto.unit && !unitCalled(t, x.unit)) return false;
-    if (proto.words && !proto.words.test(t)) return false;
-    if (proto.need && !proto.need.test(t)) return false;
-    if (proto.all && !proto.all.every((re) => re.test(t))) return false;
+    if ((proto.check === "present" || proto.check === "kneel") && kneels(x.pose) && t2 === "") return true;
+    if (proto.check === "count") return countsTo(t2, 5) && (!proto.need || proto.need.test(t2));
+    if (!t2) return false;
+    if (proto.unit && !unitCalled(t2, x.unit)) return false;
+    if (proto.words && !proto.words.test(t2)) return false;
+    if (proto.need && !proto.need.test(t2)) return false;
+    if (proto.all && !proto.all.every((re) => re.test(t2))) return false;
     return true;
   }
   var inProtocol = (text, rank) => (rank | 0) < PROTOCOL_RANK || !firstPerson(text);
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.145.0";
+  var VERSION = "0.146.0";
   var COMPANION_VERSION = "0.134.0";
 
   // bot-parts:farmhand-bot-parts
@@ -9750,6 +9750,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       // the layin' show (10y2e-lay-show.js): a clutch this big at the nest rings the bell and opens bets; the day's biggest
       // clutch (at least QUEEN_MIN) is the Brood Queen of the Day
       LAY_SHOW: { MIN: 8, NEAR: 8, QUEEN_MIN: 5, QUEEN_RIBBONS: 3 },
+      // a taste for it (10y2f-hooked.js): how fast it takes, how fast it fades an hour by stage (none, a taste, hooked,
+      // can't go without, owned), how long without before the cravin' starts, how often it's said, and the floor once owned
+      HOOKED: { GAIN_X: 1, FADE_H: [1, 0.6, 0.3, 0.15, 0.05], CRAVE_H: [0, 0, 8, 4, 2], CRAVE_EVERY_MIN: [0, 0, 45, 30, 20], ROOM_EVERY_MIN: 120, OWNED_FLOOR: 80 },
       // the trough leeches (10y2-brood.js): the first feed takes this share of the udder, then the two left latched (the
       // Trough Leeches gear, 20 min) take PER_MIN of what's left every minute, with a line about every EMOTE_MIN
       LEECH: { FIRST: 0.25, PER_MIN: 0.03, EMOTE_MIN: 5 },
@@ -10501,12 +10504,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function ledgerStamp(o) {
       if (!o || typeof o !== "object") return 0;
-      let t = Number(o.savedAt) || 0;
+      let t2 = Number(o.savedAt) || 0;
       const lg = Array.isArray(o.log) && o.log.length ? o.log[o.log.length - 1] : null;
-      if (lg && Number(lg.t) > t) t = Number(lg.t);
+      if (lg && Number(lg.t) > t2) t2 = Number(lg.t);
       const rl = Array.isArray(o.ribbonLog) && o.ribbonLog.length ? o.ribbonLog[o.ribbonLog.length - 1] : null;
-      if (rl && Number(rl.at) > t) t = Number(rl.at);
-      return t;
+      if (rl && Number(rl.at) > t2) t2 = Number(rl.at);
+      return t2;
     }
     function storeRecover(rawWasEmpty, raw) {
       storeGet("ledger").then((v) => {
@@ -10618,10 +10621,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       inp.onchange = () => {
         const f = inp.files && inp.files[0];
         if (!f) return;
-        f.text().then((t) => {
+        f.text().then((t2) => {
           let d = null;
           try {
-            d = JSON.parse(t);
+            d = JSON.parse(t2);
           } catch (e) {
           }
           if (!d || typeof d !== "object" || !d.people || typeof d.people !== "object") {
@@ -10642,7 +10645,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function storeChipText() {
       const c = STORE.chip;
       if (!c) return;
-      const t = (ms) => new Date(ms).toTimeString().slice(0, 5);
+      const t2 = (ms) => new Date(ms).toTimeString().slice(0, 5);
       if (!STORE.dir) {
         c.textContent = "\u{1F4BE} back up the books: pick a folder";
         c.style.color = "#ffd98a";
@@ -10653,7 +10656,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         c.textContent = "\u{1F4BE} backup trouble: " + STORE.err.slice(0, 60);
         c.style.color = "#ff9a7a";
       } else {
-        c.textContent = "\u{1F4BE} backed up " + (STORE.latestAt ? t(STORE.latestAt) : "soon") + " \xB7 " + STORE.dir.name;
+        c.textContent = "\u{1F4BE} backed up " + (STORE.latestAt ? t2(STORE.latestAt) : "soon") + " \xB7 " + STORE.dir.name;
         c.style.color = "#b8e08a";
       }
     }
@@ -10778,15 +10781,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       const now = Date.now();
       if (CFG.CURFEW_TAKES_BRONZE && typeof curfewBound === "function" && L2.life && curfewBound(mn)) k.delete("bronze");
-      r.tempKeys = (r.tempKeys || []).filter((t) => !t.until || t.until > now);
-      for (const t of r.tempKeys) k.add(t.tier);
+      r.tempKeys = (r.tempKeys || []).filter((t2) => !t2.until || t2.until > now);
+      for (const t2 of r.tempKeys) k.add(t2.tier);
       return Array.from(k);
     }
     function keyString(mn) {
       const k = keysOf(mn);
       if (!k.length) return "no keys";
       const m = { bronze: "\u{1F949} bronze", silver: "\u{1F948} silver", gold: "\u{1F947} gold" };
-      return ALL_TIERS.slice().reverse().filter((t) => k.includes(t)).map((t) => m[t]).join("  ");
+      return ALL_TIERS.slice().reverse().filter((t2) => k.includes(t2)).map((t2) => m[t2]).join("  ");
     }
     const ROLE_PRETTY = {
       PROPRIETOR: "Proprietor",
@@ -10815,13 +10818,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (r.tier) return r.tier;
       return r.roles.includes(ROLE.LIVESTOCK) ? "new" : "";
     }
-    function tierName(t) {
-      return CFG.TIER_PRETTY[t] || t;
+    function tierName(t2) {
+      return CFG.TIER_PRETTY[t2] || t2;
     }
     function parseTier(word) {
       const w = String(word || "").toLowerCase().replace(/[^a-z]/g, "");
       if (w === "newstock" || w === "new") return "new";
-      return CFG.TIERS.find((t) => t === w) || null;
+      return CFG.TIERS.find((t2) => t2 === w) || null;
     }
     function brandTag(mn) {
       const r = rec(mn);
@@ -10886,17 +10889,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       return false;
     }
-    function claimBlocker(leader, t) {
+    function claimBlocker(leader, t2) {
       if (!canHoldHerd(leader)) return "Sorry, sweetie, only staff and proprietors get to keep a " + herdWord(leader) + ".";
-      if (t === leader) return "Aw, you can't claim yourself, sugar!";
-      const already = membership(t, leader);
+      if (t2 === leader) return "Aw, you can't claim yourself, sugar!";
+      const already = membership(t2, leader);
       const size = herdMembers(leader).length;
       if (!already && size >= herdCap(leader))
         return "Your " + herdWord(leader) + " is plumb full, hon \u2014 " + size + "/" + herdCap(leader) + ". ?release somebody first to make room (like ?release Bessie).";
-      if (isStaff(t) || isProprietor(t)) {
+      if (isStaff(t2) || isProprietor(t2)) {
         if (!isHerdmaster(leader)) return "Staff and proprietors can only go in a herdmaster's or herdmistress's " + herdWord(leader) + ", sweetie.";
-        const other = herdsOf(t).find((h) => h.leader !== leader);
-        if (other) return plainName(t) + " already belongs to " + plainName(other.leader) + ", hon, and staff only answer to one leader.";
+        const other = herdsOf(t2).find((h) => h.leader !== leader);
+        if (other) return plainName(t2) + " already belongs to " + plainName(other.leader) + ", hon, and staff only answer to one leader.";
       }
       return null;
     }
@@ -10919,19 +10922,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
     }
-    function canLockOut(actor, t) {
-      const extra = CFG.PASTURE_LOCKABLE[t];
-      const leader = herdLeaderOf(t);
-      if (CFG.PASTURE_LOCK_CLAIMED_STAFF && leader === actor && (isStaff(t) || isProprietor(t))) return true;
+    function canLockOut(actor, t2) {
+      const extra = CFG.PASTURE_LOCKABLE[t2];
+      const leader = herdLeaderOf(t2);
+      if (CFG.PASTURE_LOCK_CLAIMED_STAFF && leader === actor && (isStaff(t2) || isProprietor(t2))) return true;
       if (!extra) return false;
       return leader === actor || extra.includes(actor);
     }
-    function canLetUp(actor, t) {
-      const r = rec(t);
+    function canLetUp(actor, t2) {
+      const r = rec(t2);
       if (!r || !r.pastureLock) return false;
-      const extra = CFG.PASTURE_LOCKABLE[t] || [];
+      const extra = CFG.PASTURE_LOCKABLE[t2] || [];
       if (extra.includes(actor)) return true;
-      const leader = herdLeaderOf(t);
+      const leader = herdLeaderOf(t2);
       if (leader) return leader === actor;
       return r.pastureLock.by === actor;
     }
@@ -10949,7 +10952,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!botIsAdmin()) return false;
       if (!charFor(mn)) return false;
       const want = new Set(tiers);
-      const dictionary = ALL_TIERS.map((t) => ({ Tag: "MapViewChangeKey", Key: t, Bool: want.has(t) }));
+      const dictionary = ALL_TIERS.map((t2) => ({ Tag: "MapViewChangeKey", Key: t2, Bool: want.has(t2) }));
       send("ChatRoomChat", {
         Content: "ChatRoomMapViewChangeKey",
         Type: "Hidden",
@@ -10957,7 +10960,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         Target: mn
       });
       dbg("KEYS \u2192", mn, Array.from(want).join("+") || "none");
-      const sig = ALL_TIERS.filter((t) => want.has(t)).join(",");
+      const sig = ALL_TIERS.filter((t2) => want.has(t2)).join(",");
       const prev = state.lastSynced.get(mn);
       state.lastSynced.set(mn, sig);
       if (!quiet && CFG.TELL_ON_KEY_CHANGE && prev !== void 0 && prev !== sig) {
@@ -11007,16 +11010,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
       };
       state.wlTries = state.wlTries || /* @__PURE__ */ new Map();
       const tired = (mn) => {
-        const t = state.wlTries.get(mn);
-        return !!(t && t.n >= 3 && Date.now() - t.at < 36e5);
+        const t2 = state.wlTries.get(mn);
+        return !!(t2 && t2.n >= 3 && Date.now() - t2.at < 36e5);
       };
       const ask = (mn, act) => {
         if (tired(mn)) return;
         send("ChatRoomAdmin", { MemberNumber: mn, Action: act });
         state.wlSent.set(mn, { act, at: Date.now() });
         changed++;
-        const t = state.wlTries.get(mn);
-        state.wlTries.set(mn, t && Date.now() - t.at < 36e5 ? { n: t.n + 1, at: t.at } : { n: 1, at: Date.now() });
+        const t2 = state.wlTries.get(mn);
+        state.wlTries.set(mn, t2 && Date.now() - t2.at < 36e5 ? { n: t2.n + 1, at: t2.at } : { n: 1, at: Date.now() });
       };
       const people = new Set(Object.keys(L2.people).map(Number).concat(CFG.PROPRIETORS));
       for (const mn of people) {
@@ -11263,9 +11266,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "width:270px",
         "box-shadow:0 4px 14px rgba(0,0,0,.5)"
       ].join(";");
-      const line = (t, css) => {
+      const line = (t2, css) => {
         const d = doc.createElement("div");
-        d.textContent = t;
+        d.textContent = t2;
         if (css) d.style.cssText = css;
         box.appendChild(d);
         return d;
@@ -11289,10 +11292,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const row = doc.createElement("div");
       row.style.cssText = "display:flex;gap:6px;justify-content:flex-end;margin-top:4px";
       box.appendChild(row);
-      const button = (t, fn, strong) => {
+      const button = (t2, fn, strong) => {
         const b = doc.createElement("button");
         b.type = "button";
-        b.textContent = t;
+        b.textContent = t2;
         b.style.cssText = "cursor:pointer;padding:3px 10px;border-radius:4px;border:1px solid #8a6a3a;font:12px sans-serif;" + (strong ? "background:#ffd98a;color:#2a1d0c;font-weight:bold" : "background:#3a2c18;color:#ffd98a");
         b.addEventListener("click", fn);
         row.appendChild(b);
@@ -11413,10 +11416,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     };
     W.FarmhandExport = exportLedger;
     W.FarmhandLedger = () => L2;
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __st: () => state, __cfg: CFG, __heartbeat: () => heartbeat(), __pt: prodTick, __qt: quotaTick, __lt: leashTick, __ms: milkingStallTick, __vt: voiceTick, __sync: syncCompanions, __gt: gearTick, __ht: homeTick, __addons: (h, ...a) => addonsEmit(h, ...a), __addonLine: (k, i) => addonLine(k, i), __theyOf: (t) => theyOf(t), __stateFor: (mn) => stateFor(mn), __leadTick: () => leadTick(), __ambient: () => ambientTick(), __about: (t) => aboutWhom(t), __announce: (t) => announce(t), __emote: (t, who) => emote(t, who), __wl: () => whitelistSync(true), __mutualEvery: () => roamWatching() ? 6e4 : 12e4, __reply: (mn, t, ch) => reply(mn, t, ch), __office: () => officeCheck(), __namesHere: (t) => namesHere(t), __speciesCheck: (t) => QUESTIONS.find((q) => q.key === "species").check(t), __genderCheck: (t) => QUESTIONS.find((q) => q.key === "gender").check(t), __attach: () => attachListeners(), __tryLogin: () => tryLogin(), __beepText: (m) => beepText(m), __nameOnce: (t, mn) => nameOnce(t, mn), __buildContract: (n, mn, d) => buildContract(contractTemplate(n), mn, d), __potionTick: () => potionTick(), __penTick: () => penTick(), __trapTick: () => trapTick(), __rateLetsBy: (m, k) => rateLetsBy(m, k), __corrupt: (m, n) => corrupt(m, n), __under: (m) => underOf(m), __goUnder: (m, n) => goUnder(m, n), __lend: () => state.lend, __keepTick: () => keepersTick(), __body: (m) => bodyOf(m), __drainMilk: (m, n) => drainMilk(m, n), __farmLookTick: () => farmLookTick(), __givePotion: (m, id, by) => givePotion(m, id, by), __commands: COMMANDS, __commandClash: COMMAND_CLASH, __lines: () => ({ SEASON_LINES, TRAP_LINES, TOY_LINES, ANTHRO_LINES, MORE_LINES, EXTRA_LINES, VARIANT_LINES, BENCH_LINES, BROOD_LINES, CURSE_LINES, KEEP_LINES, UDDER_LINES, CORR_LINES, RANK_LINES, PARASITE_LINES, PARASITE_MORE, GEAR_LINES, FX_LINES, SHOT_LINES, INTENSITY_BY_TRAP, STALL_TRAITS, STALL_PEAK, FX_MORE, FX_OFF, FX_BITS, MORE_KEEP, MORE_UDDER, STALL_STORY, STALL_MORE, STALL_MORE_TRAITS, SCENES, TAIL_BITS }), __prodOf: (m) => prodOf(m), __shape: (m) => shapeFor(m), __pickFor: (m, k, l) => pickFor(m, k, l), __bodyWords: (m, t) => bodyWords(m, t), __strainGear: (m) => strainGear(m), __strainSerums: (m) => strainSerums(m), __strainParts: (s, n) => strainParts(s, n), __tFill: (t, m, v) => tFill(t, m, v), __conceive: (m, s, a, b, h) => rollConception(m, s, a, b, h), __birth: (m) => giveBirth(m), __milkCapOf: (m) => milkCap(m), __udderTick: () => {
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __st: () => state, __cfg: CFG, __heartbeat: () => heartbeat(), __pt: prodTick, __qt: quotaTick, __lt: leashTick, __ms: milkingStallTick, __vt: voiceTick, __sync: syncCompanions, __gt: gearTick, __ht: homeTick, __addons: (h, ...a) => addonsEmit(h, ...a), __addonLine: (k, i) => addonLine(k, i), __theyOf: (t2) => theyOf(t2), __stateFor: (mn) => stateFor(mn), __leadTick: () => leadTick(), __ambient: () => ambientTick(), __about: (t2) => aboutWhom(t2), __announce: (t2) => announce(t2), __emote: (t2, who) => emote(t2, who), __wl: () => whitelistSync(true), __mutualEvery: () => roamWatching() ? 6e4 : 12e4, __reply: (mn, t2, ch) => reply(mn, t2, ch), __office: () => officeCheck(), __namesHere: (t2) => namesHere(t2), __speciesCheck: (t2) => QUESTIONS.find((q) => q.key === "species").check(t2), __genderCheck: (t2) => QUESTIONS.find((q) => q.key === "gender").check(t2), __attach: () => attachListeners(), __tryLogin: () => tryLogin(), __beepText: (m) => beepText(m), __nameOnce: (t2, mn) => nameOnce(t2, mn), __buildContract: (n, mn, d) => buildContract(contractTemplate(n), mn, d), __potionTick: () => potionTick(), __penTick: () => penTick(), __trapTick: () => trapTick(), __rateLetsBy: (m, k) => rateLetsBy(m, k), __corrupt: (m, n) => corrupt(m, n), __under: (m) => underOf(m), __goUnder: (m, n) => goUnder(m, n), __lend: () => state.lend, __keepTick: () => keepersTick(), __body: (m) => bodyOf(m), __drainMilk: (m, n) => drainMilk(m, n), __farmLookTick: () => farmLookTick(), __givePotion: (m, id, by) => givePotion(m, id, by), __commands: COMMANDS, __commandClash: COMMAND_CLASH, __lines: () => ({ SEASON_LINES, TRAP_LINES, TOY_LINES, ANTHRO_LINES, MORE_LINES, EXTRA_LINES, VARIANT_LINES, BENCH_LINES, BROOD_LINES, CURSE_LINES, KEEP_LINES, UDDER_LINES, CORR_LINES, RANK_LINES, PARASITE_LINES, PARASITE_MORE, GEAR_LINES, FX_LINES, SHOT_LINES, INTENSITY_BY_TRAP, STALL_TRAITS, STALL_PEAK, FX_MORE, FX_OFF, FX_BITS, MORE_KEEP, MORE_UDDER, STALL_STORY, STALL_MORE, STALL_MORE_TRAITS, SCENES, TAIL_BITS }), __prodOf: (m) => prodOf(m), __shape: (m) => shapeFor(m), __pickFor: (m, k, l) => pickFor(m, k, l), __bodyWords: (m, t2) => bodyWords(m, t2), __strainGear: (m) => strainGear(m), __strainSerums: (m) => strainSerums(m), __strainParts: (s, n) => strainParts(s, n), __tFill: (t2, m, v) => tFill(t2, m, v), __conceive: (m, s, a, b, h) => rollConception(m, s, a, b, h), __birth: (m) => giveBirth(m), __milkCapOf: (m) => milkCap(m), __udderTick: () => {
       state.udderAt = 0;
       uddersTick();
-    }, __wordsFor: (m, t) => wordsFor(m, t), __overdue: (m) => overdueStage(m), __milkCum: (m) => stallClimax(m), __intSev: (m, s) => intensitySev(m, s), __denyBeat: (m, t) => denyBeat(m, t), __capStarts: (t) => capStarts(t), __intTail: (m, k) => intensityTail(m, 5, 6, k), __holes: (m) => holesFor(m), __album: (m) => albumFor(m, 60), __holeTook: (m, h, a) => holeTook(m, h, a), __dreamTheme: (m) => dreamTheme(m), __eggsWorth: (t, n) => eggsWorth(t, n), __rank: (m) => rankX(m), __broodBook: (m) => broodBook(m), __belly: (m) => bellyStage(m), __happening: (m) => happeningFor(m), __gearOn: (m, s, l, d, x) => gearOn(m, s, l, d, x), __heard: (mn, t) => trapHeard(mn, t), __parasiteTick: () => parasiteTick(), __parts: (m) => parasiteParts(rec(m).parasite), __climax: (m) => parasiteClimax(m), __nurse: (a, b) => parasiteNurse(a, b), __parasiteChance: (m) => parasiteChance(m), __kiss: (a, f, s, t) => parasiteKiss(a, f, s, t), __load: (s, m, h, x) => parasiteLoad(s, m, h, x), __shot: (t, by, text, how) => applyShot(t, by, text, how), __slow: (mn) => slowOf(mn), __milkRate: (mn) => milkRate(mn), __benchTick: () => benchTick(), __roll: (m, s, a, b) => rollConception(m, s, a, b), __contractTick: () => {
+    }, __wordsFor: (m, t2) => wordsFor(m, t2), __overdue: (m) => overdueStage(m), __milkCum: (m) => stallClimax(m), __intSev: (m, s) => intensitySev(m, s), __denyBeat: (m, t2) => denyBeat(m, t2), __capStarts: (t2) => capStarts(t2), __intTail: (m, k) => intensityTail(m, 5, 6, k), __holes: (m) => holesFor(m), __album: (m) => albumFor(m, 60), __holeTook: (m, h, a) => holeTook(m, h, a), __dreamTheme: (m) => dreamTheme(m), __eggsWorth: (t2, n) => eggsWorth(t2, n), __rank: (m) => rankX(m), __broodBook: (m) => broodBook(m), __belly: (m) => bellyStage(m), __happening: (m) => happeningFor(m), __gearOn: (m, s, l, d, x) => gearOn(m, s, l, d, x), __heard: (mn, t2) => trapHeard(mn, t2), __parasiteTick: () => parasiteTick(), __parts: (m) => parasiteParts(rec(m).parasite), __climax: (m) => parasiteClimax(m), __nurse: (a, b) => parasiteNurse(a, b), __parasiteChance: (m) => parasiteChance(m), __kiss: (a, f, s, t2) => parasiteKiss(a, f, s, t2), __load: (s, m, h, x) => parasiteLoad(s, m, h, x), __shot: (t2, by, text, how) => applyShot(t2, by, text, how), __slow: (mn) => slowOf(mn), __milkRate: (mn) => milkRate(mn), __benchTick: () => benchTick(), __roll: (m, s, a, b) => rollConception(m, s, a, b), __contractTick: () => {
       state.cwAt = 0;
       contractWatchTick();
     }, __lingerTick: () => lingerTick(), __ribbonTick: () => ribbonTick(), __dareTick: () => dareTick(), __potionOn: (mn, id) => potionOn(mn, id), __milkRate: (mn) => milkRate(mn), __addonLine: (k, i) => addonLine(k, i), __lineInfo: (m, x) => lineInfo(m, x), __gearSense: (m) => gearSense(m), __symTick: () => symbioteTick(), __symBond: (m, k, h) => symBond(m, k, h), __symFed: (m, h, x) => symbioteFed(m, h, x), __capacity: (m) => capacity(m), __symLines: () => SYM_LINES, __newTrapLines: () => NEW_TRAP_LINES, __farmGear: (m) => farmGearFor(m), __mazeTick: () => mazeTick(), __symSpread: (a, b, k, h) => symSpread(a, b, k, h), __symGear: (m) => symGear(m), __farmSets: () => ({ TRAP_GEAR, TRAP_KINDS, CURSES, SUIT_STAGES, SUIT_COLOR, MESS, MESS_BY_TRAP, SYM_GEAR, WILD_KITS }), __messShelf: () => MESS_SHELF, __broodTick: () => broodTick(), __teaseTick: () => teaseMeTick(), __echsTick: () => echsTick(), __roamTick: () => {
@@ -11451,9 +11454,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       W.document.body.appendChild(d);
       state.badge = d;
     }
-    function setBadge(t, c) {
+    function setBadge(t2, c) {
       if (!state.badge) return;
-      state.badge.textContent = "\u{1F33E} " + t;
+      state.badge.textContent = "\u{1F33E} " + t2;
       state.badge.style.color = c || "#ffd98a";
     }
     const INSTANCE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -11902,7 +11905,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function dropsText() {
       const d = dropsList().slice(-4);
       if (!d.length) return "none written down";
-      const clock2 = (t) => new Date(t).toLocaleString(void 0, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      const clock2 = (t2) => new Date(t2).toLocaleString(void 0, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
       const open = (x, i) => i < d.length - 1 || !state.droppedAt ? ", back after a reload" : ", not back yet";
       return d.map((x, i) => clock2(x.at) + ": " + dropWords(x.why) + (x.back ? ", back after " + Math.max(0, Math.round((x.back - x.at) / 6e4)) + " min" + (x.reload ? " (on a reload)" : "") : open(x, i))).join(" \xB7 ");
     }
@@ -12007,14 +12010,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ac = new AbortController();
       } catch (e) {
       }
-      const t = setTimeout(() => {
+      const t2 = setTimeout(() => {
         try {
           if (ac) ac.abort();
         } catch (e) {
         }
       }, 2e4);
       return Promise.resolve().then(() => W.fetch(url, { cache: "no-store", credentials: "same-origin", signal: ac ? ac.signal : void 0 })).then((r) => !!r && r.status >= 200 && r.status < 400, () => false).then((up) => {
-        clearTimeout(t);
+        clearTimeout(t2);
         return up;
       });
     }
@@ -12056,11 +12059,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
             }
             return;
           }
-          const id = e.data && e.data.fire, t = id && wTimers.get(id);
-          if (!t) return;
-          if (!t.every) wTimers.delete(id);
+          const id = e.data && e.data.fire, t2 = id && wTimers.get(id);
+          if (!t2) return;
+          if (!t2.every) wTimers.delete(id);
           try {
-            t.fn();
+            t2.fn();
           } catch (err) {
             warn("timer:", err);
           }
@@ -12156,10 +12159,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         state.useNow = was;
       }
     }
-    function useMark(t) {
+    function useMark(t2) {
       const u = state.useNow;
-      if (!u || typeof t !== "string" || !t || hasUseTag(t)) return t;
-      return t + useTag(u.on, u.by, u.what);
+      if (!u || typeof t2 !== "string" || !t2 || hasUseTag(t2)) return t2;
+      return t2 + useTag(u.on, u.by, u.what);
     }
     function useMarkMsg(m) {
       if ((m.Type === "Emote" || m.Type === "Chat" || m.Type === "Whisper") && typeof m.Content === "string") return Object.assign({}, m, { Content: useMark(m.Content) });
@@ -12179,22 +12182,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
       later(tryIt, 2e3);
       return true;
     }
-    function say2(t, urgent, who) {
-      t = capStarts(t);
-      const subject = who || aboutWhom(t);
-      if (subject && waitPlaced(subject, () => say2(t, urgent, subject), () => privateTo(subject, t, "chat"))) return;
-      if (speakersOn() && speakerSend(subject, t, "chat", urgent)) return;
+    function say2(t2, urgent, who) {
+      t2 = capStarts(t2);
+      const subject = who || aboutWhom(t2);
+      if (subject && waitPlaced(subject, () => say2(t2, urgent, subject), () => privateTo(subject, t2, "chat"))) return;
+      if (speakersOn() && speakerSend(subject, t2, "chat", urgent)) return;
       if (mapRoom() && CFG.SPEAKER_MODE !== "walk") {
-        if (subject && speakerSend(subject, t, "chat", urgent)) return;
+        if (subject && speakerSend(subject, t2, "chat", urgent)) return;
         if (!subject) {
-          toEveryone(t, "chat", urgent);
+          toEveryone(t2, "chat", urgent);
           return;
         }
-        if (charFor(subject)) privateTo(subject, t, "chat");
+        if (charFor(subject)) privateTo(subject, t2, "chat");
         return;
       }
       walkTo(subject, urgent);
-      enqueue({ Content: t, Type: "Chat" }, urgent);
+      enqueue({ Content: t2, Type: "Chat" }, urgent);
     }
     const mapRoom = () => !!(W.ChatRoomData && W.ChatRoomData.MapData && W.ChatRoomData.MapData.Type && W.ChatRoomData.MapData.Type !== "Never");
     function walkTo(mn, urgent) {
@@ -12256,77 +12259,77 @@ The drones never all make it to the case. %u stays as it is, achin'.
         from = i + 1;
       }
     }
-    function announce(t, urgent) {
+    function announce(t2, urgent) {
       if (mapRoom() && CFG.SPEAKER_MODE !== "walk") {
-        toEveryone(t, "chat", urgent);
+        toEveryone(t2, "chat", urgent);
         return;
       }
-      enqueue({ Content: t, Type: "Chat" }, urgent);
+      enqueue({ Content: t2, Type: "Chat" }, urgent);
     }
-    function emote(t, who, also) {
-      t = capStarts(t);
-      if (who) t = wordsFor(who, t);
+    function emote(t2, who, also) {
+      t2 = capStarts(t2);
+      if (who) t2 = wordsFor(who, t2);
       {
-        const s0 = who || aboutWhom(t);
-        if (s0) noteLine(s0, t);
-        for (const m of also || []) if (m) noteLine(m, t);
+        const s0 = who || aboutWhom(t2);
+        if (s0) noteLine(s0, t2);
+        for (const m of also || []) if (m) noteLine(m, t2);
       }
-      if (state.cmdWatch) state.cmdWatch.emotes.push(String(t));
-      const subject = who || aboutWhom(t);
-      if (subject && waitPlaced(subject, () => emote(t, subject, also), () => privateTo(subject, t, "emote"))) return;
+      if (state.cmdWatch) state.cmdWatch.emotes.push(String(t2));
+      const subject = who || aboutWhom(t2);
+      if (subject && waitPlaced(subject, () => emote(t2, subject, also), () => privateTo(subject, t2, "emote"))) return;
       also = (also || []).filter((m) => m && m !== CFG.BOT_MEMBER && onMap(m));
       if (mapRoom() && subject) {
-        const parties = [subject].concat(namesHere(t).filter((m) => m !== subject));
-        const by = parties.find((m) => canRelay(m) && namedIn(String(t), [m]));
+        const parties = [subject].concat(namesHere(t2).filter((m) => m !== subject));
+        const by = parties.find((m) => canRelay(m) && namedIn(String(t2), [m]));
         if (by) {
-          relayEmote(by, t, subject);
+          relayEmote(by, t2, subject);
           const seen = sightOf(by) ? new Set(audience(by, "see")) : null;
           const far = (m) => {
             const p = charFor(by) && charFor(by).MapData && charFor(by).MapData.Pos, q = charFor(m) && charFor(m).MapData && charFor(m).MapData.Pos;
             return !p || !q || Math.max(Math.abs(p.X - q.X), Math.abs(p.Y - q.Y)) > CFG.SPEAKER_RANGE;
           };
-          linesTo([...new Set(parties.concat(also))].filter((m) => m !== by && (!seen ? also.includes(m) && far(m) : !seen.has(m))), t, "emote", false, true);
+          linesTo([...new Set(parties.concat(also))].filter((m) => m !== by && (!seen ? also.includes(m) && far(m) : !seen.has(m))), t2, "emote", false, true);
           return;
         }
-        if (speakersOn() && speakerSend(subject, t, "emote")) return;
+        if (speakersOn() && speakerSend(subject, t2, "emote")) return;
         if (CFG.SPEAKER_MODE !== "walk") {
           const who2 = /* @__PURE__ */ new Set();
           for (const a of parties) {
-            const s = audienceFor(a, t, "emote");
+            const s = audienceFor(a, t2, "emote");
             if (s) for (const m of s) who2.add(m);
           }
           for (const m of also) who2.add(m);
           if (who2.size) {
-            linesTo([...who2], t, "emote", false, true);
+            linesTo([...who2], t2, "emote", false, true);
             return;
           }
         }
       } else if (mapRoom() && CFG.SPEAKER_MODE !== "walk") {
-        toEveryone(t, "emote");
+        toEveryone(t2, "emote");
         return;
       }
       if (mapRoom() && subject && CFG.SPEAKER_MODE !== "walk") {
-        if (charFor(subject)) privateTo(subject, t, "emote");
+        if (charFor(subject)) privateTo(subject, t2, "emote");
         return;
       }
       walkTo(subject);
-      for (const c of splitMessage(t, 900)) enqueue({ Content: "*" + c, Type: "Emote" });
+      for (const c of splitMessage(t2, 900)) enqueue({ Content: "*" + c, Type: "Emote" });
     }
     function namesHere(text) {
       const people = (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).filter((m) => m !== CFG.BOT_MEMBER && onMap(m));
       return people.filter((m) => {
         const mine = namesOf(m);
-        let t = String(text);
+        let t2 = String(text);
         for (const o of people) {
           if (o === m) continue;
           for (const n of namesOf(o)) {
             if (n.length > 3 && mine.some((x) => x.length < n.length && n.includes(x))) {
-              const i = t.toLowerCase().indexOf(n);
-              if (i >= 0) t = t.split(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig")).join(" ");
+              const i = t2.toLowerCase().indexOf(n);
+              if (i >= 0) t2 = t2.split(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig")).join(" ");
             }
           }
         }
-        return namedIn(t, [m]);
+        return namedIn(t2, [m]);
       });
     }
     function canRelay(mn) {
@@ -12496,7 +12499,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function toCompanion(mn, text, kind, urgent, extra) {
       if (state.cmdWatch && state.cmdWatch.mn === mn) state.cmdWatch.replied = true;
       const parts = splitMessage(text, 1800), id = ++companionSeq;
-      parts.forEach((t, i) => enqueue(makeMsg(kind, Object.assign({ text: t, id, part: i + 1, of: parts.length }, extra || {}), mn), urgent));
+      parts.forEach((t2, i) => enqueue(makeMsg(kind, Object.assign({ text: t2, id, part: i + 1, of: parts.length }, extra || {}), mn), urgent));
     }
     function pingCompanions(force) {
       if (!inRoom() || !force && Date.now() - state.lastPing < 10 * 60 * 1e3) return;
@@ -12863,8 +12866,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const [n, p] of Object.entries(L2.spots || {})) if (p && Number.isInteger(p.X) && Number.isInteger(p.Y) && /trough|water|well|pond|drink|spring|feed|food|hay|grain|bowl|manger|bed|nest|straw|kennel|bunk/.test(n)) o[n] = [p.X, p.Y];
       return o;
     }
-    function capStarts(t) {
-      return String(t).replace(/(^[^\w]*|(?<!\.)[.!?]["”')]?\s+)(the|an|a)(?= )/g, (m, a, b) => a + b[0].toUpperCase() + b.slice(1)).replace(/\b([Tt]he (?:[\w-]+ ){0,3}[\w-]*[^s'\W]s)'s\b/g, "$1'");
+    function capStarts(t2) {
+      return String(t2).replace(/(^[^\w]*|(?<!\.)[.!?]["”')]?\s+)(the|an|a)(?= )/g, (m, a, b) => a + b[0].toUpperCase() + b.slice(1)).replace(/\b([Tt]he (?:[\w-]+ ){0,3}[\w-]*[^s'\W]s)'s\b/g, "$1'");
     }
     function plainName(mn) {
       if (mn === ANON_STUD) return "an anonymous glory-stall stranger";
@@ -12903,11 +12906,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function titledName(mn) {
       const C2 = charFor(mn), n = plainName(mn);
       if (!C2) return n;
-      const t = C2.Title && C2.Title !== "None" ? C2.Title : "";
-      return t ? t + " " + n : n;
+      const t2 = C2.Title && C2.Title !== "None" ? C2.Title : "";
+      return t2 ? t2 + " " + n : n;
     }
-    function fill(t, mn) {
-      return String(t).replace(/%titled_name%/g, titledName(mn)).replace(/%name%/g, plainName(mn));
+    function fill(t2, mn) {
+      return String(t2).replace(/%titled_name%/g, titledName(mn)).replace(/%name%/g, plainName(mn));
     }
     function namesOf(mn) {
       const C2 = charFor(mn), r = rec(mn), out = [];
@@ -13071,14 +13074,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       warn("panel state (" + name + ") for " + mn + ":", e);
     }
     function inkCounts(mn, p, now) {
-      const t = p.totals || {}, o = p.offspring || {}, loads = t.loads || 0, by = t.by || {};
+      const t2 = p.totals || {}, o = p.offspring || {}, loads = t2.loads || 0, by = t2.by || {};
       const out = {
         loads,
         used: loads,
         litters: o.litters || 0,
         eggs: o.eggs || 0,
-        milked: Math.round((t.milked || 0) / 1e3),
-        tied: t.tied || 0,
+        milked: Math.round((t2.milked || 0) / 1e3),
+        tied: t2.tied || 0,
         tank: Math.round(10 * heldTotal(p) / Math.max(1, capacity(mn))) * 10,
         punches: loads ? loads % 10 || 10 : 0
       };
@@ -13543,8 +13546,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       return ((item.Craft.Name || "") + " | " + d).toLowerCase();
     }
-    function squash(t) {
-      return String(t || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    function squash(t2) {
+      return String(t2 || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     }
     const SHOT_PARTS = {
       udder: /^(udders?|breasts?|boobs?|tits?|titty|titties|chest|bust|jugs|melons)$/,
@@ -13597,11 +13600,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       quicken: "quicken"
     };
     const FARM_DOSE_SIZE = [["growcup", "udder"], ["growcock", "penis"], ["growballs", "testes"]];
-    const gapePart = (t) => {
-      const m = DOSE_WORDS.gape.exec(t);
+    const gapePart = (t2) => {
+      const m = DOSE_WORDS.gape.exec(t2);
       return m && /^(pussy|vulva|vaginal|cunt)/.test(m[0]) ? "vulva" : "butt";
     };
-    const reducePart = (t) => /\b(cock|penis|dick|shaft)\b/.test(t) ? "penis" : /\b(balls?|testes|testicles?|nuts)\b/.test(t) ? "testes" : /\b(booty|hips?|rear|bum|ass|butt)\b/.test(t) ? null : "udder";
+    const reducePart = (t2) => /\b(cock|penis|dick|shaft)\b/.test(t2) ? "penis" : /\b(balls?|testes|testicles?|nuts)\b/.test(t2) ? "testes" : /\b(booty|hips?|rear|bum|ass|butt)\b/.test(t2) ? null : "udder";
     function sizeTagsIn(text) {
       const out = [], flat = squash(text);
       for (const [part, d] of Object.entries(CFG.SIZE_TAGS)) {
@@ -13653,7 +13656,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function wornTagsNow(mn) {
       const C2 = charFor(mn), out = /* @__PURE__ */ new Set();
-      for (const it of C2 && C2.Appearance || []) for (const t of tagsIn(craftText(it))) out.add(t);
+      for (const it of C2 && C2.Appearance || []) for (const t2 of tagsIn(craftText(it))) out.add(t2);
       return out;
     }
     function seePenis(mn) {
@@ -14254,7 +14257,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const r = rec(mn), p = prodOf(mn);
       return !!(p && p.preg && !(r && r.broodWomb));
     }
-    function rollConception(mother, stud, amount, bonus, hole) {
+    function rollConception(mother, stud, amount, bonus, hole, anon) {
       const p = prodOf(mother), r = rec(mother);
       hole = hole === "butt" ? "butt" : "vulva";
       try {
@@ -14302,9 +14305,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (p.preg && brood) return sureMore(mother, stud);
       if (p.preg) {
         p.preg.sires.push(stud);
+        if (anon && stud === ANON_STUD && !p.preg.anon) p.preg.anon = anon;
         return "extra";
       }
-      const kind = pregKindFor(mother, stud), [lo, hi] = (CFG.SPECIES[kind] || speciesInfo(mother)).litter;
+      const kind = pregKindFor(mother, stud, anon), [lo, hi] = (CFG.SPECIES[kind] || speciesInfo(mother)).litter;
       let count = lo + Math.floor(Math.random() * (hi - lo + 1));
       if (lo === 1 && hi === 1 && Math.random() < CFG.PROD.TWIN_CHANCE + perkTwins(mother)) count = 2;
       if (wornTags(mother).has("hyper") || boosted(p, "hyper")) {
@@ -14322,6 +14326,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         warn("bred back:", e);
       }
       if (hole === "butt") p.preg.via = "butt";
+      if (anon && stud === ANON_STUD) p.preg.anon = anon;
       try {
         oneSireAfter(mother, stud, "new");
       } catch (e) {
@@ -14349,7 +14354,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (sp) sp.totals.sired += 1;
       }
       if (!L2.studbook) L2.studbook = [];
-      L2.studbook.push(Object.assign({ t: Date.now(), dam: mn, sires: g.sires.slice(), kids }, g.kind ? { kind: g.kind } : {}));
+      L2.studbook.push(Object.assign({ t: Date.now(), dam: mn, sires: g.sires.slice(), kids }, g.kind ? { kind: g.kind } : {}, g.anon ? { anon: g.anon } : {}));
       if (L2.studbook.length > 1e3) L2.studbook = L2.studbook.slice(-1e3);
       try {
         ddLitter(mn, g);
@@ -14363,7 +14368,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       saveLedger();
       audit(CFG.BOT_MEMBER, "BIRTH", mn + " " + JSON.stringify(kids));
       later(() => addonsEmit("birth", mn, kids, sires, info), 1500);
-      const siresTxt = sires.map(plainName).join(" & "), x = { count: g.count, kids, young: g.kind, v: { c: siresTxt, x: String(g.count) } };
+      const siresTxt = sireNames(sires, g.anon), x = { count: g.count, kids, young: g.kind, v: { c: siresTxt, x: String(g.count) } };
       const what = birthKids(mn, g.count, g.kind) + ", " + (g.count === 1 ? birthSexOne(kids) : birthSexes(kids));
       const mw = info.midwife && info.midwife !== CFG.BOT_MEMBER ? info.midwife : 0;
       const msg = "\u{1F37C} Oh, y'all! " + plainName(mn) + " just delivered " + what + ", sired by " + siresTxt + (mw ? ", with " + plainName(mw) + " as midwife" : "") + ". Milk's comin' in strong now!";
@@ -14374,7 +14379,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (info.away) {
         tell(mn, "\u{1F37C} Your litter's on the books, sugar: " + what + ", sired by " + siresTxt + (mw ? ", with " + plainName(mw) + " as midwife" : "") + ". Milk's comin' in strong.");
         if (onMap(mn)) emote("\u{1F37C} The farm girl writes " + plainName(mn) + "'s litter into the stud book: " + what + ", sired by " + siresTxt + ", born away from the farm. Welcome home, mama.", mn);
-      } else if (onMap(mn) && CFG.LAY_SCENE) farrowScene(mn, g.count, kids, sires, g.kind);
+      } else if (onMap(mn) && CFG.LAY_SCENE) farrowScene(mn, g.count, kids, sires, g.kind, g.anon);
       else if (onMap(mn)) emote("\u{1F37C} " + birthLine(g.count === 1 ? "endOne" : "endMany", mn, x), mn);
       else beep(mn, msg);
       try {
@@ -14387,6 +14392,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const s of new Set(sires)) if (s > 0 && s !== mn && rec(s) && !onMap(s))
         tell(s, "\u{1F37C} Your get's born, sugar: " + plainName(mn) + " just delivered " + what + (new Set(sires).size > 1 ? ", sired by " + siresTxt : ", every one of 'em yours") + ". It's in the stud book.");
       later(() => earnRibbons(mn, Math.min(CFG.BIRTH_RIBBON_MAX, Math.ceil(g.count / CFG.BIRTH_RIBBON_PER)), "deliverin' " + g.count + " young"), 4e3);
+      if (g.anon && sires.includes(ANON_STUD) && (info.away || !onMap(mn) || !CFG.LAY_SCENE)) later(() => {
+        try {
+          anonReveal(mn, g.anon, g.kind, g.count);
+        } catch (e) {
+          warn("reveal:", e);
+        }
+      }, 8e3);
     }
     function sessionScore(mn, gapH) {
       const p = prodOf(mn), now = Date.now(), G = CFG.GRADE;
@@ -14448,7 +14460,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ct.ms = (ct.ms || 0) + dtH * 36e5;
       if (ct.ms < CFG.PROD.TRAINER_H * 36e5) return;
       ct.ms = 0;
-      const got = capGrow(mn, tr.reduce((a, t) => a + t.ml, 0));
+      const got = capGrow(mn, tr.reduce((a, t2) => a + t2.ml, 0));
       if (!(got >= 1)) return;
       const line = pickFor(mn, "traingrew", TRAINER_GREW).replace(/%n/g, plainName(mn)).replace(/%g/g, g).replace(/%a/g, ml(got)).replace(/%c/g, ml(capacity(mn)));
       if (onMap(mn)) emote(line, mn);
@@ -14909,46 +14921,46 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
     }
-    function doCum(stud, t, hole, R, auto, opt) {
+    function doCum(stud, t2, hole, R, auto, opt) {
       opt = opt || {};
       const S = opt.strap || null;
       if (!rec(stud)) {
         R("You need to be on the books for that, sugar. Say ?apply first!");
         return false;
       }
-      const rt = rec(t);
-      if (!rt || !rt.breedable || limitBlocks(t)) {
-        R(plainName(t) + " ain't breedable, hon. They'd have to say ?breedable on themselves (and their limits have to allow it).");
+      const rt = rec(t2);
+      if (!rt || !rt.breedable || limitBlocks(t2)) {
+        R(plainName(t2) + " ain't breedable, hon. They'd have to say ?breedable on themselves (and their limits have to allow it).");
         return false;
       }
-      const gone = missing(S ? S.wearer : stud, t);
+      const gone = missing(S ? S.wearer : stud, t2);
       if (gone) {
-        R(gone === stud ? "You've gotta be here on the map for that, sugar." : plainName(t) + " isn't here on the map right now, hon. You both need to be in the room.");
+        R(gone === stud ? "You've gotta be here on the map for that, sugar." : plainName(t2) + " isn't here on the map right now, hon. You both need to be in the room.");
         return false;
       }
-      if (!opt.second && !breedConsent(stud, t)) {
-        askBreed(stud, t, hole, S && S.wearer);
-        R("I've asked " + plainName(t) + " first, sugar. Once they say yes, go right ahead.");
+      if (!opt.second && !breedConsent(stud, t2)) {
+        askBreed(stud, t2, hole, S && S.wearer);
+        R("I've asked " + plainName(t2) + " first, sugar. Once they say yes, go right ahead.");
         return false;
       }
-      const sp = prodOf(stud), tp = prodOf(t);
+      const sp = prodOf(stud), tp = prodOf(t2);
       if (!S) seePenis(stud);
-      seePenis(t);
-      if (hole === "vulva" && !hasVulva(t)) {
-        R(plainName(t) + " doesn't have a pussy to fill, hon. Try their ass or mouth, like ?cum " + plainName(t) + " ass. (If they're futa, they can say ?futa on.)");
+      seePenis(t2);
+      if (hole === "vulva" && !hasVulva(t2)) {
+        R(plainName(t2) + " doesn't have a pussy to fill, hon. Try their ass or mouth, like ?cum " + plainName(t2) + " ass. (If they're futa, they can say ?futa on.)");
         return false;
       }
       const penBlock = !S && makesSemen(stud) && holeBlocked(stud, "penis");
       if (penBlock) {
         R("Can't do it, sugar: your cock is locked up in " + penBlock + ". Get it off first!");
-        blockedTease(stud, t, hole, penBlock, true);
+        blockedTease(stud, t2, hole, penBlock, true);
         return false;
       }
-      const seal = sealIn(t, hole), sealOpen = !!(seal && seal.by === stud);
-      const holeBlock = seal ? sealOpen ? null : seal.name : holeBlocked(t, hole);
+      const seal = sealIn(t2, hole), sealOpen = !!(seal && seal.by === stud);
+      const holeBlock = seal ? sealOpen ? null : seal.name : holeBlocked(t2, hole);
       if (holeBlock) {
-        R("Whoa there, hon! " + plainName(t) + "'s " + ({ vulva: "pussy", butt: "ass" }[hole] || hole) + " is blocked by " + holeBlock + ". That'll have to come off before you can fill it.");
-        blockedTease(stud, t, hole, holeBlock, false);
+        R("Whoa there, hon! " + plainName(t2) + "'s " + ({ vulva: "pussy", butt: "ass" }[hole] || hole) + " is blocked by " + holeBlock + ". That'll have to come off before you can fill it.");
+        blockedTease(stud, t2, hole, holeBlock, false);
         return false;
       }
       if (!S && sp.deniedUntil > Date.now()) {
@@ -14992,24 +15004,29 @@ The drones never all make it to the case. %u stays as it is, achin'.
       sp.totals.given += load;
       const pen = S ? S.size || 7 : sizeOf(stud, "penis"), need = penisNeeds(pen), tool = S ? "strap-on" : "cock";
       let gagged = 0, trained = false;
-      const funnel = hole === "mouth" && funnelOn(t);
-      const loose = hole === "mouth" && !funnel && makesSemen(stud) && need > sizeOf(t, "throat") && dispOn(t, "deepthroat");
-      if (hole === "mouth" && !funnel && makesSemen(stud) && need > sizeOf(t, "throat")) {
-        gagged = loose ? 0 : load * (1 - sizeOf(t, "throat") / need);
+      const funnel = hole === "mouth" && funnelOn(t2);
+      const loose = hole === "mouth" && !funnel && makesSemen(stud) && need > sizeOf(t2, "throat") && dispOn(t2, "deepthroat");
+      if (hole === "mouth" && !funnel && makesSemen(stud) && need > sizeOf(t2, "throat")) {
+        gagged = loose ? 0 : load * (1 - sizeOf(t2, "throat") / need);
         tp.throatTrain = (tp.throatTrain || 0) + (T.throatX || 1) * (loose ? 2 : 1);
-        if (tp.throatTrain >= CFG.THROAT_TRAIN_EVERY && sizeBase(t, "throat") < CFG.SIZES.throat.natural) {
+        if (tp.throatTrain >= CFG.THROAT_TRAIN_EVERY && sizeBase(t2, "throat") < CFG.SIZES.throat.natural) {
           tp.throatTrain = 0;
-          setSize(t, "throat", sizeOf(t, "throat") + 1, true);
+          setSize(t2, "throat", sizeOf(t2, "throat") + 1, true);
           trained = true;
         }
       }
-      const room = holdRoom(t, Math.max(0, capacity(t) - heldTotal(tp)));
-      const fullBefore = heldTotal(tp) / capacity(t);
+      const room = holdRoom(t2, Math.max(0, capacity(t2) - heldTotal(tp)));
+      const fullBefore = heldTotal(tp) / capacity(t2);
       const kept = knot || sealOpen ? load - gagged : Math.min(load - gagged, room), spilt = load - gagged - kept;
       tp.held[hole] = (tp.held[hole] || 0) + kept;
       tp.totals.received += kept;
-      if (!funnel && kept + spilt >= 1) lscgSplatAt(t, HOLE_SPLAT[hole] || ["ItemVulva"], plainName(stud), kept + spilt);
-      if (hole === "mouth") tp.milk = Math.min(milkCap(t), tp.milk + kept * CFG.PROD.SWALLOW_TO_MILK);
+      try {
+        hookedDose(t2, stud, kept, "cum", hole);
+      } catch (e) {
+        warn("hooked:", e);
+      }
+      if (!funnel && kept + spilt >= 1) lscgSplatAt(t2, HOLE_SPLAT[hole] || ["ItemVulva"], plainName(stud), kept + spilt);
+      if (hole === "mouth") tp.milk = Math.min(milkCap(t2), tp.milk + kept * CFG.PROD.SWALLOW_TO_MILK);
       if (hole === "mouth" && kept >= CFG.HUNGRY_ML) {
         tp.boosts = tp.boosts || {};
         tp.boosts.hungry = Date.now() + 36e5;
@@ -15039,27 +15056,27 @@ The drones never all make it to the case. %u stays as it is, achin'.
         double: opt.load || opt.half ? " Both cocks throb and unload at once." : "",
         ovipositor: " The ovipositor swells in a slow wave from root to tip, and slick gel floods out ahead of what's comin'."
       }[penisType(stud)] || "";
-      let o = "\u{1F4A6} " + (S ? plainName(S.wearer) + " hits the edge with " + S.name + " buried in " + plainName(t) + ", and it pumps " + loadWord(load) + " (" + ml(load) + ") of " + (stud === t ? plainName(t) + "'s own" : plainName(stud) + "'s") + " seed " : (pent ? "All pent up, " : "") + plainName(stud) + " empties " + loadWord(load) + " (" + ml(load) + ") ") + (funnel ? "down " + plainName(t) + "'s funnel gag, and it pours straight to their belly" : "into " + plainName(t) + "'s " + holeText(hole)) + "." + (makesSemen(stud) && !S ? flavor : "") + " " + plainName(t) + " is " + Math.round(100 * heldTotal(tp) / capacity(t)) + "% full" + (spilt > 0 ? ", and " + ml(spilt) + " spills out" : "") + ".";
-      if (sealOpen) o += " " + plainName(t) + "'s " + seal.name + " opens for " + plainName(stud) + " alone, and seals every drop in behind.";
+      let o = "\u{1F4A6} " + (S ? plainName(S.wearer) + " hits the edge with " + S.name + " buried in " + plainName(t2) + ", and it pumps " + loadWord(load) + " (" + ml(load) + ") of " + (stud === t2 ? plainName(t2) + "'s own" : plainName(stud) + "'s") + " seed " : (pent ? "All pent up, " : "") + plainName(stud) + " empties " + loadWord(load) + " (" + ml(load) + ") ") + (funnel ? "down " + plainName(t2) + "'s funnel gag, and it pours straight to their belly" : "into " + plainName(t2) + "'s " + holeText(hole)) + "." + (makesSemen(stud) && !S ? flavor : "") + " " + plainName(t2) + " is " + Math.round(100 * heldTotal(tp) / capacity(t2)) + "% full" + (spilt > 0 ? ", and " + ml(spilt) + " spills out" : "") + ".";
+      if (sealOpen) o += " " + plainName(t2) + "'s " + seal.name + " opens for " + plainName(stud) + " alone, and seals every drop in behind.";
       if (opt.edged) o += " Edged " + opt.edged + " time" + (opt.edged === 1 ? "" : "s") + " first, it just keeps on comin'.";
       if (hole === "mouth" && makesSemen(stud)) o += " " + seedTaste(stud, pent);
-      if (gagged >= 1) o += " " + plainName(t) + " gags on that " + pen + '" ' + tool + " and drools " + ml(gagged) + " back up" + (trained ? ", but that throat's learnin': it's " + sizeWord("throat", sizeOf(t, "throat")) + " now" : "") + ".";
-      if (loose) o += " Dosed loose, " + plainName(t) + "'s throat takes every inch of that " + pen + '" ' + tool + " without a single gag" + (trained ? ", and it's learnin' fast: " + sizeWord("throat", sizeOf(t, "throat")) + " now" : "") + ".";
+      if (gagged >= 1) o += " " + plainName(t2) + " gags on that " + pen + '" ' + tool + " and drools " + ml(gagged) + " back up" + (trained ? ", but that throat's learnin': it's " + sizeWord("throat", sizeOf(t2, "throat")) + " now" : "") + ".";
+      if (loose) o += " Dosed loose, " + plainName(t2) + "'s throat takes every inch of that " + pen + '" ' + tool + " without a single gag" + (trained ? ", and it's learnin' fast: " + sizeWord("throat", sizeOf(t2, "throat")) + " now" : "") + ".";
       if (hole !== "mouth" && makesSemen(stud)) {
-        const gape = sizeOf(t, hole);
+        const gape = sizeOf(t2, hole);
         const needK = need + (knot ? 1 : 0);
         let to = opt.gentle ? gape : needK > gape ? Math.min(needK, gape + CFG.STRETCH_PER_BREED * (T.stretchX || 1)) : gape;
         if (opt.rough) to = Math.min(CFG.SIZES[hole].max, to + 1);
         if (to > gape) {
-          setSize(t, hole, to, false);
-          o += opt.rough ? " Pounded that hard, " + plainName(t) + "'s " + (hole === "vulva" ? "pussy" : "ass") + " is left " + sizeWord(hole, sizeOf(t, hole)) + " and twitchin'!" : " That " + pen + '" ' + sizeWord("penis", pen) + " " + tool + " leaves 'em " + sizeWord(hole, sizeOf(t, hole)) + "!";
+          setSize(t2, hole, to, false);
+          o += opt.rough ? " Pounded that hard, " + plainName(t2) + "'s " + (hole === "vulva" ? "pussy" : "ass") + " is left " + sizeWord(hole, sizeOf(t2, hole)) + " and twitchin'!" : " That " + pen + '" ' + sizeWord("penis", pen) + " " + tool + " leaves 'em " + sizeWord(hole, sizeOf(t2, hole)) + "!";
         } else if (opt.gentle && needK > gape) o += " Taken slow and sweet, so not one bit of stretchin'.";
       }
       let caught = null;
-      if (canCatchIn(t, hole) && !(T && T.eggs)) {
-        const bonus = (pent ? CFG.PENTUP_FERT_X : 1) * (knot ? CFG.KNOT_FERT_X : 1) * (T.heat && !inHeat(tp) ? 3 : 1) * (onBreedingStand(t) ? CFG.BREEDING_STAND_X : 1);
+      if (canCatchIn(t2, hole) && !(T && T.eggs)) {
+        const bonus = (pent ? CFG.PENTUP_FERT_X : 1) * (knot ? CFG.KNOT_FERT_X : 1) * (T.heat && !inHeat(tp) ? 3 : 1) * (onBreedingStand(t2) ? CFG.BREEDING_STAND_X : 1);
         tp.lastFill = { at: Date.now(), stud, ml: kept, hole };
-        caught = rollConception(t, stud, kept, bonus, hole);
+        caught = rollConception(t2, stud, kept, bonus, hole);
         sp.totals.covers = (sp.totals.covers || 0) + 1;
         if (caught) {
           sp.totals.conceived = (sp.totals.conceived || 0) + 1;
@@ -15069,53 +15086,53 @@ The drones never all make it to the case. %u stays as it is, achin'.
           Y.s[stud] = (Y.s[stud] || 0) + 1;
         }
       }
-      if (!caught && hole !== "mouth" && !(T && T.eggs) && dispOn(t, "surecatch")) sureMiss(t, stud, hole);
+      if (!caught && hole !== "mouth" && !(T && T.eggs) && dispOn(t2, "surecatch")) sureMiss(t2, stud, hole);
       if (load - gagged > 0) {
-        parasiteLoad(stud, t, hole, kept);
-        addonsEmit("bred", stud, t, hole, load - gagged, caught);
+        parasiteLoad(stud, t2, hole, kept);
+        addonsEmit("bred", stud, t2, hole, load - gagged, caught);
       }
-      okBreed(stud, t);
-      face(t, "bred", 40);
-      sound(t, "wet");
+      okBreed(stud, t2);
+      face(t2, "bred", 40);
+      sound(t2, "wet");
       if (!opt.second) {
         try {
-          if (stud !== t) quotaCover(stud);
+          if (stud !== t2) quotaCover(stud);
         } catch (e) {
         }
-        tally(t);
+        tally(t2);
         tp.scent = { stud, until: Date.now() + CFG.SCENT_H * 36e5 };
-        for (const h of herdsOf(t)) {
+        for (const h of herdsOf(t2)) {
           if (h.leader === stud) continue;
           tp.toldLeader = tp.toldLeader || {};
           const key = h.leader + ":" + stud;
           if (Date.now() - (tp.toldLeader[key] || 0) < 36e5) continue;
           tp.toldLeader[key] = Date.now();
-          tell(h.leader, stud === t ? "\u{1F443} Heads up, hon: your " + plainName(t) + " just got bred with their own seed (" + holeText(hole) + "), off a strap-on they made themselves." : "\u{1F443} Heads up, hon: " + plainName(stud) + " just filled your " + plainName(t) + " (" + holeText(hole) + "). They smell of " + plainName(stud) + " now.");
+          tell(h.leader, stud === t2 ? "\u{1F443} Heads up, hon: your " + plainName(t2) + " just got bred with their own seed (" + holeText(hole) + "), off a strap-on they made themselves." : "\u{1F443} Heads up, hon: " + plainName(stud) + " just filled your " + plainName(t2) + " (" + holeText(hole) + "). They smell of " + plainName(stud) + " now.");
         }
       }
       let clutch = 0;
-      const eggBoost = wornTags(t).has("eggs") || boosted(tp, "eggs");
+      const eggBoost = wornTags(t2).has("eggs") || boosted(tp, "eggs");
       const ovi = !!(T && T.eggs) && makesSemen(stud);
-      if (!opt.second && hole !== "mouth" && makesSemen(stud) && (penisType(stud) === "draconic" || ovi || eggBoost) && rt.eggs && !limitBlocks(t, "eggs") && (ovi || Math.random() < Math.min(nuggetNoCaps(t) ? 1 : 0.95, (knot ? CFG.EGG_TIED_CHANCE : CFG.EGG_CHANCE) * (eggBoost ? CFG.EGG_BOOST_X : 1)))) {
+      if (!opt.second && hole !== "mouth" && makesSemen(stud) && (penisType(stud) === "draconic" || ovi || eggBoost) && rt.eggs && !limitBlocks(t2, "eggs") && (ovi || Math.random() < Math.min(nuggetNoCaps(t2) ? 1 : 0.95, (knot ? CFG.EGG_TIED_CHANCE : CFG.EGG_CHANCE) * (eggBoost ? CFG.EGG_BOOST_X : 1)))) {
         const [lo, hi] = CFG.EGG_COUNT, [dl, dh] = CFG.EGG_DAYS;
-        clutch = Math.round((lo + Math.floor(Math.random() * (hi - lo + 1))) * Math.max(1, boostLevel(tp, "eggs")) * eggX(t));
-        clutch = Math.min(eggMax(t) - (tp.eggs ? tp.eggs.n : 0), clutch);
+        clutch = Math.round((lo + Math.floor(Math.random() * (hi - lo + 1))) * Math.max(1, boostLevel(tp, "eggs")) * eggX(t2));
+        clutch = Math.min(eggMax(t2) - (tp.eggs ? tp.eggs.n : 0), clutch);
         if (tp.eggs) tp.eggs.n += clutch;
-        else tp.eggs = { n: clutch, by: stud, since: Date.now(), layAt: Date.now() + (dl + Math.random() * (dh - dl)) * 864e5 * perkEggDaysX(t) };
+        else tp.eggs = { n: clutch, by: stud, since: Date.now(), layAt: Date.now() + (dl + Math.random() * (dh - dl)) * 864e5 * perkEggDaysX(t2) };
         eggTypesNote(tp, clutch, penisType(stud) === "draconic" ? -16 : stud);
       }
       saveLedger();
-      audit(stud, "CUM", stud + "\u2192" + t + " " + hole + " " + Math.round(load) + (S ? " strap-on worn by " + S.wearer : ""));
+      audit(stud, "CUM", stud + "\u2192" + t2 + " " + hole + " " + Math.round(load) + (S ? " strap-on worn by " + S.wearer : ""));
       if (!opt.second && Math.random() < 0.6) {
-        const tb = tailBit(t, hole, stud);
+        const tb = tailBit(t2, hole, stud);
         if (tb) o += " " + tb;
       }
       if (!opt.second && Math.random() < 0.7) {
-        const pb = potionBit(t);
+        const pb = potionBit(t2);
         if (pb) o += " " + pb;
       }
-      emote(o, t);
-      if (clutch > 0) emote(ovi ? "\u{1F95A} " + plainName(stud) + "'s ovipositor pulses, and pulses again, and " + plainName(t) + " feels every one go in: a string of " + clutch + " slick eggs packed deep and settlin'. They'll be layin' them in a few days." : "\u{1F95A} Deep inside " + plainName(t) + ", something takes hold: " + plainName(stud) + "'s draconic seed has left a clutch of " + clutch + " eggs growin' in there. They'll be layin' in a few days.");
+      emote(o, t2);
+      if (clutch > 0) emote(ovi ? "\u{1F95A} " + plainName(stud) + "'s ovipositor pulses, and pulses again, and " + plainName(t2) + " feels every one go in: a string of " + clutch + " slick eggs packed deep and settlin'. They'll be layin' them in a few days." : "\u{1F95A} Deep inside " + plainName(t2) + ", something takes hold: " + plainName(stud) + "'s draconic seed has left a clutch of " + clutch + " eggs growin' in there. They'll be layin' in a few days.");
       if (sc0) sc0.lastCum = Date.now();
       if (knot && !opt.second) {
         const frac = (sizeOf(stud, "knot") - 1) / (CFG.SIZES.knot.max - 1), span = CFG.TIE_MAX_M - CFG.TIE_MIN_M;
@@ -15124,60 +15141,60 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const until = Date.now() + mins * 6e4, again = tp.tieUntil > Date.now() && tp.tiedTo === stud;
         tp.tieUntil = Math.max(tp.tieUntil || 0, until);
         tp.tiedTo = stud;
-        state.leashes.set(t, stud);
-        emote(again ? "\u{1F512} " + plainName(stud) + "'s knot swells even fatter, lockin' " + plainName(t) + " down tighter. Their tie runs another " + Math.round((tp.tieUntil - Date.now()) / 6e4) + " minutes." : "\u{1F512} " + plainName(stud) + "'s " + sizeWord("knot", sizeOf(stud, "knot")) + " knot swells and locks deep in " + plainName(t) + "'s " + (hole === "mouth" ? "throat" : hole) + ". They're tied together now, and " + plainName(t) + " is goin' wherever " + plainName(stud) + " goes for the next " + mins + " minutes.");
-        later(() => untie(t, false), tp.tieUntil - Date.now() + 500);
-        if (!again && onBreedingStand(t))
-          emote("\u{1F440} Right up on the breedin' stand for the whole farm to see: " + plainName(t) + ", knotted fast to " + plainName(stud) + " and squirmin' on it. Pull up a hay bale, y'all.");
+        state.leashes.set(t2, stud);
+        emote(again ? "\u{1F512} " + plainName(stud) + "'s knot swells even fatter, lockin' " + plainName(t2) + " down tighter. Their tie runs another " + Math.round((tp.tieUntil - Date.now()) / 6e4) + " minutes." : "\u{1F512} " + plainName(stud) + "'s " + sizeWord("knot", sizeOf(stud, "knot")) + " knot swells and locks deep in " + plainName(t2) + "'s " + (hole === "mouth" ? "throat" : hole) + ". They're tied together now, and " + plainName(t2) + " is goin' wherever " + plainName(stud) + " goes for the next " + mins + " minutes.");
+        later(() => untie(t2, false), tp.tieUntil - Date.now() + 500);
+        if (!again && onBreedingStand(t2))
+          emote("\u{1F440} Right up on the breedin' stand for the whole farm to see: " + plainName(t2) + ", knotted fast to " + plainName(stud) + " and squirmin' on it. Pull up a hay bale, y'all.");
       }
-      const fullNow = heldTotal(tp) / capacity(t);
+      const fullNow = heldTotal(tp) / capacity(t2);
       if (fullNow >= CFG.CUMFLATE_PIN_X && fullBefore < CFG.CUMFLATE_PIN_X)
-        emote("\u{1F388} " + plainName(t) + "'s belly is stretched round, tight and sloshin' with " + plainName(stud) + "'s seed, " + ((rec(t) || {}).pinMe === true ? "way too swollen to waddle off. They're stuck right where they are till it drains." : "so swollen they can barely waddle, slow and sloshin' with every step."));
+        emote("\u{1F388} " + plainName(t2) + "'s belly is stretched round, tight and sloshin' with " + plainName(stud) + "'s seed, " + ((rec(t2) || {}).pinMe === true ? "way too swollen to waddle off. They're stuck right where they are till it drains." : "so swollen they can barely waddle, slow and sloshin' with every step."));
       else if (fullNow > 1 && fullBefore <= 1)
-        emote("\u{1F388} " + plainName(t) + "'s belly starts to round out, warm and heavy with " + plainName(stud) + "'s load.");
-      if (caught === "new") emote("\u{1F37C} " + tookLine("new", t, stud) + " " + dueWords(t));
-      if (caught === "new" && !makesMilk(t) && !limitBlocks(t, "milk"))
-        tell(t, "\u{1F37C} You're carryin' now, sugar. Want your milk to come in with the litter? Say ?milkable on and you'll start fillin' up. Leave it, and you'll stay dry.");
-      if (caught === "extra") emote("\u{1F37C} " + tookLine("extra", t, stud));
-      if (caught === "more") emote(sureLine(t, stud));
+        emote("\u{1F388} " + plainName(t2) + "'s belly starts to round out, warm and heavy with " + plainName(stud) + "'s load.");
+      if (caught === "new") emote("\u{1F37C} " + tookLine("new", t2, stud) + " " + dueWords(t2));
+      if (caught === "new" && !makesMilk(t2) && !limitBlocks(t2, "milk"))
+        tell(t2, "\u{1F37C} You're carryin' now, sugar. Want your milk to come in with the litter? Say ?milkable on and you'll start fillin' up. Leave it, and you'll stay dry.");
+      if (caught === "extra") emote("\u{1F37C} " + tookLine("extra", t2, stud));
+      if (caught === "more") emote(sureLine(t2, stud));
       if (caught) {
-        for (const h of herdsOf(t)) beep(h.leader, "\u{1F37C} Guess what, sugar: " + plainName(t) + " caught from " + plainName(stud) + "!");
+        for (const h of herdsOf(t2)) beep(h.leader, "\u{1F37C} Guess what, sugar: " + plainName(t2) + " caught from " + plainName(stud) + "!");
       }
       return { load, rest, pent };
     }
-    function breedConsent(stud, t) {
-      if (droneOpenToBreed(t)) return true;
-      if (stud === t) return true;
-      const r = rec(t);
+    function breedConsent(stud, t2) {
+      if (droneOpenToBreed(t2)) return true;
+      if (stud === t2) return true;
+      const r = rec(t2);
       if (r && r.freeuse) return true;
-      const u = state.breedOk.get(t + ":" + stud);
+      const u = state.breedOk.get(t2 + ":" + stud);
       return !!(u && u > Date.now());
     }
-    function okBreed(stud, t) {
-      state.breedOk.set(t + ":" + stud, Date.now() + CFG.BREED_OK_H * 36e5);
+    function okBreed(stud, t2) {
+      state.breedOk.set(t2 + ":" + stud, Date.now() + CFG.BREED_OK_H * 36e5);
     }
-    function askBreed(stud, t, hole, via) {
-      const a = state.breedAsks.get(t), now = Date.now();
+    function askBreed(stud, t2, hole, via) {
+      const a = state.breedAsks.get(t2), now = Date.now();
       if (a && a.stud === stud && now - a.at < 6e4) return;
-      state.breedAsks.set(t, { stud, hole: hole || null, at: now, via: via || 0 });
-      askCard(t, "breed", (via ? "\u{1F402} " + plainName(via) + "'s strap-on is loaded with " + plainName(stud) + "'s seed, and it's in your " + (hole ? holeText(hole) : "hole") + ". Let " + plainName(stud) + "'s seed breed you, sugar? Say yes or no (?yes or ?no works too). " : "\u{1F402} " + plainName(stud) + " wants to breed you" + (hole ? " (" + holeText(hole) + ")" : "") + ", sugar. Say yes or no (?yes or ?no works too). ") + "Say ?freeuse on if you'd rather never be asked.");
+      state.breedAsks.set(t2, { stud, hole: hole || null, at: now, via: via || 0 });
+      askCard(t2, "breed", (via ? "\u{1F402} " + plainName(via) + "'s strap-on is loaded with " + plainName(stud) + "'s seed, and it's in your " + (hole ? holeText(hole) : "hole") + ". Let " + plainName(stud) + "'s seed breed you, sugar? Say yes or no (?yes or ?no works too). " : "\u{1F402} " + plainName(stud) + " wants to breed you" + (hole ? " (" + holeText(hole) + ")" : "") + ", sugar. Say yes or no (?yes or ?no works too). ") + "Say ?freeuse on if you'd rather never be asked.");
     }
-    function answerBreed(t, yes) {
-      const a = state.breedAsks.get(t);
+    function answerBreed(t2, yes) {
+      const a = state.breedAsks.get(t2);
       if (!a || Date.now() - a.at > CFG.BREED_ASK_MIN * 6e4) {
-        state.breedAsks.delete(t);
+        state.breedAsks.delete(t2);
         return false;
       }
-      state.breedAsks.delete(t);
+      state.breedAsks.delete(t2);
       const stud = a.stud;
       if (a.via) {
         if (!yes) {
-          tell(t, "Understood, hon. None of " + plainName(stud) + "'s seed goes in you.");
-          tell(a.via, "\u{1F402} " + plainName(t) + " said no to " + plainName(stud) + "'s seed, sugar. Your strap-on stays dry in them.");
+          tell(t2, "Understood, hon. None of " + plainName(stud) + "'s seed goes in you.");
+          tell(a.via, "\u{1F402} " + plainName(t2) + " said no to " + plainName(stud) + "'s seed, sugar. Your strap-on stays dry in them.");
           return true;
         }
-        okBreed(stud, t);
-        tell(a.via, "\u{1F402} " + plainName(t) + " said yes to " + plainName(stud) + "'s seed. Keep goin': when you hit the edge, that strap-on pumps it in.");
+        okBreed(stud, t2);
+        tell(a.via, "\u{1F402} " + plainName(t2) + " said yes to " + plainName(stud) + "'s seed. Keep goin': when you hit the edge, that strap-on pumps it in.");
         try {
           strapCheck(a.via);
         } catch (e) {
@@ -15186,87 +15203,92 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return true;
       }
       if (!yes) {
-        tell(t, "Understood, hon. I told " + plainName(stud) + " no.");
-        tell(stud, "\u{1F402} " + plainName(t) + " said no, sugar. Please leave it be.");
+        tell(t2, "Understood, hon. I told " + plainName(stud) + " no.");
+        tell(stud, "\u{1F402} " + plainName(t2) + " said no, sugar. Please leave it be.");
         return true;
       }
-      okBreed(stud, t);
+      okBreed(stud, t2);
       const hole = a.hole || "vulva";
       const sc = state.scenes.get(stud), now = Date.now();
       if (sc) {
-        if (!sc.with.includes(t)) sc.with.push(t);
+        if (!sc.with.includes(t2)) sc.with.push(t2);
         if (a.hole) sc.hole = a.hole;
         sc.lastSeen = now;
-      } else state.scenes.set(stud, { with: [t], hole, at: now, by: stud, lastCum: 0, lastSeen: now });
-      if (onMap(t) && onMap(stud)) emote("\u{1F402} " + plainName(t) + " nods and presents for " + plainName(stud) + ". The farm girl opens the gate and marks it in the stud book (" + holeText(hole) + ").");
-      tell(stud, "\u{1F402} " + plainName(t) + " said yes! Your scene's open (" + holeText(hole) + "). Say cum (or orgasm, breed, fill them up) in your chat or emotes.");
+      } else state.scenes.set(stud, { with: [t2], hole, at: now, by: stud, lastCum: 0, lastSeen: now });
+      if (onMap(t2) && onMap(stud)) emote("\u{1F402} " + plainName(t2) + " nods and presents for " + plainName(stud) + ". The farm girl opens the gate and marks it in the stud book (" + holeText(hole) + ").");
+      tell(stud, "\u{1F402} " + plainName(t2) + " said yes! Your scene's open (" + holeText(hole) + "). Say cum (or orgasm, breed, fill them up) in your chat or emotes.");
       return true;
     }
-    function jarOk(t) {
-      const r = rec(t);
+    function jarOk(t2) {
+      const r = rec(t2);
       return !!r && r.jarok !== false;
     }
-    function inseminateProblem(t, jar, hole) {
-      const rt = rec(t);
-      if (!rt || !rt.breedable || limitBlocks(t)) return plainName(t) + " ain't breedable, hon. They'd have to say ?breedable on themselves (and their limits have to allow it).";
-      if (!onMap(t)) return plainName(t) + " needs to be here on the map for that, hon.";
-      if (hole === "vulva" && !hasVulva(t)) return plainName(t) + " doesn't have a pussy, sugar. Try their ass or mouth.";
-      const blk = holeBlocked(t, hole);
-      if (blk) return plainName(t) + "'s " + ({ vulva: "pussy", butt: "ass" }[hole] || hole) + " is blocked by " + blk + ". That has to come off first.";
+    function inseminateProblem(t2, jar, hole) {
+      const rt = rec(t2);
+      if (!rt || !rt.breedable || limitBlocks(t2)) return plainName(t2) + " ain't breedable, hon. They'd have to say ?breedable on themselves (and their limits have to allow it).";
+      if (!onMap(t2)) return plainName(t2) + " needs to be here on the map for that, hon.";
+      if (hole === "vulva" && !hasVulva(t2)) return plainName(t2) + " doesn't have a pussy, sugar. Try their ass or mouth.";
+      const blk = holeBlocked(t2, hole);
+      if (blk) return plainName(t2) + "'s " + ({ vulva: "pussy", butt: "ass" }[hole] || hole) + " is blocked by " + blk + ". That has to come off first.";
       if (!jar) return "that jar's gone off the shelf, sugar.";
       return "";
     }
-    function askJar(staff, t, jarId, hole, machine) {
-      state.jarAsks.set(t, { staff, jar: jarId, hole, machine: !!machine, at: Date.now() });
-      askCard(t, "jar", "\u{1F489} " + plainName(staff) + " wants to " + (machine ? "load jar #" + jarId + " into the machine for you (" + holeText(hole) + "), so it empties into you while it runs" : "fill you from seed jar #" + jarId + " (" + holeText(hole) + ")") + ", sugar. Say yes or no (?yes or ?no works too). Say ?jarok off if you'd rather never be asked.");
+    function askJar(staff, t2, jarId, hole, machine) {
+      state.jarAsks.set(t2, { staff, jar: jarId, hole, machine: !!machine, at: Date.now() });
+      askCard(t2, "jar", "\u{1F489} " + plainName(staff) + " wants to " + (machine ? "load jar #" + jarId + " into the machine for you (" + holeText(hole) + "), so it empties into you while it runs" : "fill you from seed jar #" + jarId + " (" + holeText(hole) + ")") + ", sugar. Say yes or no (?yes or ?no works too). Say ?jarok off if you'd rather never be asked.");
     }
-    function answerJar(t, yes) {
-      const a = state.jarAsks.get(t);
+    function answerJar(t2, yes) {
+      const a = state.jarAsks.get(t2);
       if (!a || Date.now() - a.at > CFG.BREED_ASK_MIN * 6e4) {
-        state.jarAsks.delete(t);
+        state.jarAsks.delete(t2);
         return false;
       }
-      state.jarAsks.delete(t);
+      state.jarAsks.delete(t2);
       if (!yes) {
-        tell(t, "Understood, hon. I told " + plainName(a.staff) + " no.");
-        tell(a.staff, "\u{1F489} " + plainName(t) + " said no to the jar, sugar. Please leave it be.");
+        tell(t2, "Understood, hon. I told " + plainName(a.staff) + " no.");
+        tell(a.staff, "\u{1F489} " + plainName(t2) + " said no to the jar, sugar. Please leave it be.");
         return true;
       }
-      showConsent(t, a.staff, a.machine ? "the breedin' machine" : "the jar");
+      showConsent(t2, a.staff, a.machine ? "the breedin' machine" : "the jar");
       if (a.machine) {
         state.machineLoads = state.machineLoads || /* @__PURE__ */ new Map();
-        state.machineLoads.set(t, { staff: a.staff, jar: a.jar, hole: a.hole, at: Date.now() });
-        tell(a.staff, "\u2699\uFE0F " + plainName(t) + " said yes. Jar #" + a.jar + " is loaded; it goes in when their machine runs (within " + CFG.GEAR.MACHINE_LOAD_MIN + " minutes).");
+        state.machineLoads.set(t2, { staff: a.staff, jar: a.jar, hole: a.hole, at: Date.now() });
+        tell(a.staff, "\u2699\uFE0F " + plainName(t2) + " said yes. Jar #" + a.jar + " is loaded; it goes in when their machine runs (within " + CFG.GEAR.MACHINE_LOAD_MIN + " minutes).");
         return true;
       }
-      const err = inseminate(a.staff, t, a.jar, a.hole);
+      const err = inseminate(a.staff, t2, a.jar, a.hole);
       if (err) {
-        tell(t, "You said yes, hon, but it can't happen right now: " + err);
-        tell(a.staff, "\u{1F489} " + plainName(t) + " said yes, but " + err);
+        tell(t2, "You said yes, hon, but it can't happen right now: " + err);
+        tell(a.staff, "\u{1F489} " + plainName(t2) + " said yes, but " + err);
       }
       return true;
     }
-    function inseminate(sender, t, jarId, hole, machine) {
+    function inseminate(sender, t2, jarId, hole, machine) {
       L2.jars = (L2.jars || []).filter((j) => Date.now() - j.t < CFG.JAR_DAYS * 864e5);
       const jar = L2.jars.find((j) => String(j.id) === String(jarId));
-      const err = inseminateProblem(t, jar, hole);
+      const err = inseminateProblem(t2, jar, hole);
       if (err) return err;
-      const tp = prodOf(t);
-      const room = holdRoom(t, Math.max(0, capacity(t) - heldTotal(tp))), kept = Math.min(jar.ml, room);
+      const tp = prodOf(t2);
+      const room = holdRoom(t2, Math.max(0, capacity(t2) - heldTotal(tp))), kept = Math.min(jar.ml, room);
       tp.held[hole] = (tp.held[hole] || 0) + kept;
       tp.totals.received += kept;
       tp.lastStud = jar.stud;
+      try {
+        hookedDose(t2, jar.stud, kept, "cum", hole);
+      } catch (e) {
+        warn("hooked:", e);
+      }
       L2.jars = L2.jars.filter((j) => j !== jar);
       let caught = null;
-      if (canCatchIn(t, hole)) {
+      if (canCatchIn(t2, hole)) {
         tp.lastFill = { at: Date.now(), stud: jar.stud, ml: kept, hole };
-        caught = rollConception(t, jar.stud, kept, onBreedingStand(t) ? CFG.BREEDING_STAND_X : 1, hole);
+        caught = rollConception(t2, jar.stud, kept, onBreedingStand(t2) ? CFG.BREEDING_STAND_X : 1, hole);
         {
           const sp0 = rec(jar.stud) && prodOf(jar.stud);
           if (sp0) sp0.totals.covers = (sp0.totals.covers || 0) + 1;
         }
         if (caught) try {
-          sireTold(t, jar.stud, caught, "a jar of their seed");
+          sireTold(t2, jar.stud, caught, "a jar of their seed");
         } catch (e) {
           warn("sire told:", e);
         }
@@ -15279,20 +15301,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
           Y.s[jar.stud] = (Y.s[jar.stud] || 0) + 1;
         }
       }
-      const tookNews = () => caught && emote("\u{1F37C} " + tookLine(caught === "extra" ? "extra" : "jar", t, jar.stud), t);
-      const vars = { n: plainName(t), b: plainName(sender), bMn: sender, m: machine || "", h: HOLE_WORD[hole] || hole, ml: ml(kept), stud: plainName(jar.stud), jar: jar.id, icon: machine ? "\u2699\uFE0F" : "\u{1F489}" };
-      if (!runScene(machine ? "machine" : "syringe", t, vars, tookNews)) {
-        emote(machine ? "\u2699\uFE0F The " + machine + " under " + plainName(t) + " gives a wet click and empties jar #" + jar.id + " deep into their " + vars.h + ": " + ml(kept) + " of " + plainName(jar.stud) + "'s seed, pumped in with every stroke." : "\u{1F489} " + plainName(sender) + " fills the syringe from jar #" + jar.id + " and slides it deep into " + plainName(t) + "'s " + vars.h + ", pushin' " + ml(kept) + " of " + plainName(jar.stud) + "'s seed all the way in.", t);
+      const tookNews = () => caught && emote("\u{1F37C} " + tookLine(caught === "extra" ? "extra" : "jar", t2, jar.stud), t2);
+      const vars = { n: plainName(t2), b: plainName(sender), bMn: sender, m: machine || "", h: HOLE_WORD[hole] || hole, ml: ml(kept), stud: plainName(jar.stud), jar: jar.id, icon: machine ? "\u2699\uFE0F" : "\u{1F489}" };
+      if (!runScene(machine ? "machine" : "syringe", t2, vars, tookNews)) {
+        emote(machine ? "\u2699\uFE0F The " + machine + " under " + plainName(t2) + " gives a wet click and empties jar #" + jar.id + " deep into their " + vars.h + ": " + ml(kept) + " of " + plainName(jar.stud) + "'s seed, pumped in with every stroke." : "\u{1F489} " + plainName(sender) + " fills the syringe from jar #" + jar.id + " and slides it deep into " + plainName(t2) + "'s " + vars.h + ", pushin' " + ml(kept) + " of " + plainName(jar.stud) + "'s seed all the way in.", t2);
         tookNews();
       }
       saveLedger();
-      audit(sender, "INSEMINATE", t + " jar" + jar.id + " " + Math.round(kept));
+      audit(sender, "INSEMINATE", t2 + " jar" + jar.id + " " + Math.round(kept));
       return "";
     }
-    function answerPending(t, yes) {
-      const j = state.jarAsks.get(t), b = state.breedAsks.get(t);
-      if (j && (!b || j.at >= b.at)) return answerJar(t, yes) || answerBreed(t, yes);
-      return answerBreed(t, yes) || answerJar(t, yes);
+    function answerPending(t2, yes) {
+      const j = state.jarAsks.get(t2), b = state.breedAsks.get(t2);
+      if (j && (!b || j.at >= b.at)) return answerJar(t2, yes) || answerBreed(t2, yes);
+      return answerBreed(t2, yes) || answerJar(t2, yes);
     }
     const PAINT_AREAS = {
       face: "face",
@@ -15314,27 +15336,27 @@ The drones never all make it to the case. %u stays as it is, achin'.
       body: "body"
     };
     const PAINT_RX = /\b(?:on|over|across|onto|all over)\s+(?:(?:her|his|their|its|[a-z]+'s)\s+)?(?:\w+\s+)?(face|tits|titties|breasts|boobs|chest|belly|stomach|tummy|back|ass|butt|cheeks|hair|thighs|feet|body)\b/i;
-    function paint(stud, t, area, R) {
+    function paint(stud, t2, area, R) {
       if (!rec(stud)) {
         R("You need to be on the books for that, sugar. Say ?apply first!");
         return false;
       }
-      const rt = rec(t);
-      if (!rt || !rt.breedable || limitBlocks(t)) {
-        R(plainName(t) + " ain't breedable, hon. They'd have to say ?breedable on themselves (and their limits have to allow it).");
+      const rt = rec(t2);
+      if (!rt || !rt.breedable || limitBlocks(t2)) {
+        R(plainName(t2) + " ain't breedable, hon. They'd have to say ?breedable on themselves (and their limits have to allow it).");
         return false;
       }
-      const gone = missing(stud, t);
+      const gone = missing(stud, t2);
       if (gone) {
-        R(gone === stud ? "You've gotta be here on the map for that, sugar." : plainName(t) + " isn't here on the map right now, hon.");
+        R(gone === stud ? "You've gotta be here on the map for that, sugar." : plainName(t2) + " isn't here on the map right now, hon.");
         return false;
       }
-      if (!breedConsent(stud, t)) {
-        askBreed(stud, t);
-        R("I've asked " + plainName(t) + " first, sugar. Once they say yes, go right ahead.");
+      if (!breedConsent(stud, t2)) {
+        askBreed(stud, t2);
+        R("I've asked " + plainName(t2) + " first, sugar. Once they say yes, go right ahead.");
         return false;
       }
-      const sp = prodOf(stud), tp = prodOf(t), now = Date.now();
+      const sp = prodOf(stud), tp = prodOf(t2), now = Date.now();
       seePenis(stud);
       const penBlock = makesSemen(stud) && holeBlocked(stud, "penis");
       if (penBlock) {
@@ -15362,14 +15384,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
         sp.edges = 0;
       }
       sp.totals.given += load;
-      okBreed(stud, t);
+      okBreed(stud, t2);
       const a = PAINT_AREAS[String(area).toLowerCase()] || "body";
       const was = tp.painted && tp.painted.until > now ? tp.painted.areas : [];
       tp.painted = { areas: Array.from(new Set(was.concat(a))), until: now + CFG.PAINT_H * 36e5, by: stud };
-      lscgSplat(t, a, plainName(stud));
-      tally(t);
+      lscgSplat(t2, a, plainName(stud));
+      tally(t2);
       saveLedger();
-      audit(stud, "PAINT", stud + "\u2192" + t + " " + a + " " + Math.round(load));
+      audit(stud, "PAINT", stud + "\u2192" + t2 + " " + a + " " + Math.round(load));
       const lines = {
         face: "pulls out at the last second and paints %t's face: " + loadWord(load) + " (" + ml(load) + ") in thick ropes across their cheeks, lips and lashes.",
         tits: "pulls out and unloads all over %t's tits: " + loadWord(load) + " (" + ml(load) + ") drippin' down the curves and off those nipples.",
@@ -15382,7 +15404,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         feet: "pulls out and coats %t's feet with " + loadWord(load) + " (" + ml(load) + ").",
         body: "pulls out and hoses %t down with " + loadWord(load) + " (" + ml(load) + ")."
       };
-      emote("\u{1F4A6} " + (pent ? "All pent up, " : "") + plainName(stud) + " " + lines[a].replace(/%t/g, plainName(t)) + " " + plainName(t) + " is marked as " + plainName(stud) + "'s now, for everybody to see.");
+      emote("\u{1F4A6} " + (pent ? "All pent up, " : "") + plainName(stud) + " " + lines[a].replace(/%t/g, plainName(t2)) + " " + plainName(t2) + " is marked as " + plainName(stud) + "'s now, for everybody to see.");
       return { load, pent };
     }
     const SPLAT_SPOTS = {
@@ -15455,15 +15477,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       return true;
     }
-    function paintOn(t, area, by) {
-      const tp = prodOf(t);
+    function paintOn(t2, area, by) {
+      const tp = prodOf(t2);
       if (!tp) return;
       const now = Date.now(), a = PAINT_AREAS[String(area || "").toLowerCase()] || "body";
       const was = tp.painted && tp.painted.until > now ? tp.painted.areas : [];
       tp.painted = { areas: Array.from(new Set(was.concat(a))), until: now + CFG.PAINT_H * 36e5, by: by || 0 };
-      lscgSplat(t, a, by ? plainName(by) : null);
+      lscgSplat(t2, a, by ? plainName(by) : null);
       try {
-        splatBody(t, String(area || "body").toLowerCase());
+        splatBody(t2, String(area || "body").toLowerCase());
       } catch (e) {
       }
       saveLedger();
@@ -15472,28 +15494,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const p = prodOf(mn);
       return p && p.painted && p.painted.until > Date.now() ? p.painted.areas.join(", ") : "";
     }
-    function tally(t) {
-      const p = prodOf(t), r = rec(t), d = dayKey();
+    function tally(t2) {
+      const p = prodOf(t2), r = rec(t2), d = dayKey();
       if (!p.tally || p.tally.day !== d) p.tally = { day: d, n: 0 };
       p.tally.n++;
       rollBoard();
       const Y = L2.yield;
       Y.u = Y.u || {};
       try {
-        droneCount(t, "uses");
+        droneCount(t2, "uses");
       } catch (e) {
       }
-      const on = tallyOn(t);
-      if (on) Y.u[t] = p.tally.n;
-      if (on && [5, 10, 20, 30, 50, 100].includes(p.tally.n) && onMap(t))
-        emote("\u270F\uFE0F The farm girl adds another tally mark on " + plainName(t) + "'s thigh: " + p.tally.n + " today, and the day ain't over. Somebody's a popular little cumdump.");
+      const on = tallyOn(t2);
+      if (on) Y.u[t2] = p.tally.n;
+      if (on && [5, 10, 20, 30, 50, 100].includes(p.tally.n) && onMap(t2))
+        emote("\u270F\uFE0F The farm girl adds another tally mark on " + plainName(t2) + "'s thigh: " + p.tally.n + " today, and the day ain't over. Somebody's a popular little cumdump.");
     }
     function tallyToday(mn) {
       const p = prodOf(mn);
       return p && p.tally && p.tally.day === dayKey() ? p.tally.n : 0;
     }
-    function scentOf(t) {
-      const p = prodOf(t);
+    function scentOf(t2) {
+      const p = prodOf(t2);
       return p && p.scent && p.scent.until > Date.now() ? p.scent.stud : 0;
     }
     function scentTick(mn) {
@@ -15533,31 +15555,31 @@ The drones never all make it to the case. %u stays as it is, achin'.
       p.sloshAt = now;
       emote("\u{1F4A6} " + line, mn);
     }
-    function bellyRub(src, t) {
-      if (!rec(t) || !onMap(t)) return;
-      const p = prodOf(t), now = Date.now();
+    function bellyRub(src, t2) {
+      if (!rec(t2) || !onMap(t2)) return;
+      const p = prodOf(t2), now = Date.now();
       if (now - (p.rubAt || 0) < 12e4) return;
-      const a = plainName(src), n = plainName(t);
+      const a = plainName(src), n = plainName(t2);
       let line = null;
       if (p.preg) line = [
         a + " rubs " + n + "'s round belly, and the litter kicks right back. " + n + " giggles and leans into the touch.",
         "Under " + a + "'s palm, " + n + "'s belly shifts and flutters. " + p.preg.sires.map(plainName).join(" & ") + "'s young are wide awake in there."
       ][Math.floor(Math.random() * 2)];
       else if (p.eggs) line = a + " strokes " + n + "'s swollen belly and feels the eggs shift and clack together inside. " + n + " lets out a needy little whimper.";
-      else if (heldTotal(p) > capacity(t)) line = a + " presses on " + n + "'s cum-swollen belly, and it gurgles. A warm trickle squeezes out of 'em. Messy!";
+      else if (heldTotal(p) > capacity(t2)) line = a + " presses on " + n + "'s cum-swollen belly, and it gurgles. A warm trickle squeezes out of 'em. Messy!";
       if (!line) return;
       p.rubAt = now;
-      emote("\u{1F930} " + line, t);
+      emote("\u{1F930} " + line, t2);
     }
-    function praiseOrDegrade(by, t, praise, text) {
-      const r = rec(t), p = prodOf(t), now = Date.now();
+    function praiseOrDegrade(by, t2, praise, text) {
+      const r = rec(t2), p = prodOf(t2), now = Date.now();
       const k = praise ? "praised" : "degraded";
       r[k] = (r[k] || 0) + 1;
       saveLedger();
       if (now - ((p.pdAt || {})[k] || 0) < 12e4) return;
       p.pdAt = p.pdAt || {};
       p.pdAt[k] = now;
-      const n = plainName(t), a = plainName(by);
+      const n = plainName(t2), a = plainName(by);
       const word = ((praise ? text.match(CFG.RP_PRAISE) : text.match(CFG.RP_DEGRADE)) || [""])[0].toLowerCase();
       const lines = praise ? [
         n + " just glows at bein' called a " + word.replace(/^good /, "good ") + ", squirmin' happy and pink all over.",
@@ -15568,17 +15590,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
         'The word "' + word + '" lands, and ' + n + " squirms, cheeks burnin' and thighs pressed together.",
         n + " bites their lip and nods. A " + word + ". Yes. That's exactly what they are."
       ];
-      emote((praise ? "\u{1F497} " : "\u{1F940} ") + lines[Math.floor(Math.random() * lines.length)], t);
+      emote((praise ? "\u{1F497} " : "\u{1F940} ") + lines[Math.floor(Math.random() * lines.length)], t2);
     }
     function earnedTitle(mn, key) {
       const r = rec(mn), p = prodOf(mn);
       if (!r || !p) return false;
-      const t = p.totals || {}, o = p.offspring || {};
+      const t2 = p.totals || {}, o = p.offspring || {};
       switch (key) {
         case "cream":
-          return (t.milked || 0) >= 1e5;
+          return (t2.milked || 0) >= 1e5;
         case "dump":
-          return (t.received || 0) >= 5e4;
+          return (t2.received || 0) >= 5e4;
         case "brood":
           return (o.litters || 0) >= 5;
         case "breeder":
@@ -15590,9 +15612,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         case "throat":
           return sizeBase(mn, "throat") >= CFG.SIZES.throat.natural;
         case "stud":
-          return (t.covers || 0) >= 50;
+          return (t2.covers || 0) >= 50;
         case "sire":
-          return (t.sired || 0) >= 10;
+          return (t2.sired || 0) >= 10;
         case "eggs":
           return (o.eggs || 0) >= 10;
         case "triple":
@@ -15729,39 +15751,39 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }[k];
       return "It tastes " + (by || "salty and warm") + (pent ? ", and so thick from bein' pent up it clings to the throat" : "") + ".";
     }
-    function blockedTease(stud, t, hole, item, studSide) {
+    function blockedTease(stud, t2, hole, item, studSide) {
       state.teased = state.teased || /* @__PURE__ */ new Map();
-      const key = stud + ":" + t, now = Date.now();
+      const key = stud + ":" + t2, now = Date.now();
       if (now - (state.teased.get(key) || 0) < 12e4) return;
       state.teased.set(key, now);
       const where = hole === "mouth" ? "mouth" : hole === "vulva" ? "pussy" : "ass";
       if (studSide) {
-        if (onMap(stud)) emote("\u{1F512} " + plainName(stud) + "'s cock strains and throbs against " + item + ", achin' for " + plainName(t) + "'s " + where + ", and can't do a thing about it. Poor thing.");
+        if (onMap(stud)) emote("\u{1F512} " + plainName(stud) + "'s cock strains and throbs against " + item + ", achin' for " + plainName(t2) + "'s " + where + ", and can't do a thing about it. Poor thing.");
         return;
       }
-      tell(t, "\u{1F512} " + plainName(stud) + " wanted in, sugar, but your " + item + " said no.");
-      if (onMap(t)) emote("\u{1F512} " + plainName(stud) + " presses right up against " + plainName(t) + "'s " + where + ", only to find " + item + " in the way. So close, and so locked up.");
+      tell(t2, "\u{1F512} " + plainName(stud) + " wanted in, sugar, but your " + item + " said no.");
+      if (onMap(t2)) emote("\u{1F512} " + plainName(stud) + " presses right up against " + plainName(t2) + "'s " + where + ", only to find " + item + " in the way. So close, and so locked up.");
     }
-    function cumInto(stud, t, holes, R, auto, o2) {
+    function cumInto(stud, t2, holes, R, auto, o2) {
       o2 = o2 || {};
       if (holes.length > 1) {
         if (!(makesSemen(stud) && typeInfo(stud).double)) {
-          R("Two holes at once takes a double cock, sugar! Pick one, like ?cum " + plainName(t) + " " + (HOLE_WORD[holes[0]] || holes[0]) + ". (?cock double, or a double cock shot.)");
+          R("Two holes at once takes a double cock, sugar! Pick one, like ?cum " + plainName(t2) + " " + (HOLE_WORD[holes[0]] || holes[0]) + ". (?cock double, or a double cock shot.)");
           return false;
         }
         for (const h of holes) {
-          const b = holeBlocked(t, h);
+          const b = holeBlocked(t2, h);
           if (b) {
-            R("Whoa there, hon! " + plainName(t) + "'s " + (HOLE_WORD[h] || h) + " is blocked by " + b + ". That'll have to come off first.");
+            R("Whoa there, hon! " + plainName(t2) + "'s " + (HOLE_WORD[h] || h) + " is blocked by " + b + ". That'll have to come off first.");
             return false;
           }
         }
-        const first = doCum(stud, t, holes[0], R, auto, Object.assign({ half: true }, o2));
+        const first = doCum(stud, t2, holes[0], R, auto, Object.assign({ half: true }, o2));
         if (!first) return false;
-        doCum(stud, t, holes[1], R, auto, Object.assign({ load: first.rest, pent: first.pent, second: true }, o2));
+        doCum(stud, t2, holes[1], R, auto, Object.assign({ load: first.rest, pent: first.pent, second: true }, o2));
         return first;
       }
-      return doCum(stud, t, holes[0], R, auto, o2);
+      return doCum(stud, t2, holes[0], R, auto, o2);
     }
     const NAME_FILLER = new Set("the and of for with bnb b&b farm farms miss mister mistress master lady lord sir madam little big good bad pet doll thing princess queen king girl boy babe baby cow cows bull heifer pony horse mare stallion dog pup puppy doggy pig piglet sow cat kitty kitten kitt bunny rabbit goat sheep ewe fox vixen wolf deer doe goblin hucow slave toy rat dragon drake".split(" "));
     function namedIn(text, list2) {
@@ -15769,9 +15791,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const has = (w) => w.length > 1 && (low.includes(" " + w + " ") || low.includes(" " + w + "'s "));
       return list2.find((mn) => low.includes(" " + mn + " ") || namesOf(mn).some((n) => has(n) || n.split(/\s+/).some((w) => w.length > 2 && !NAME_FILLER.has(w) && has(w))));
     }
-    function holeFromRP(text, stud, t) {
+    function holeFromRP(text, stud, t2) {
       const low = String(text).toLowerCase(), found = [];
-      if (/\b(pussy|cunt|vulva|womb|vagina|slit|cervix)\b/.test(low) && hasVulva(t)) found.push("vulva");
+      if (/\b(pussy|cunt|vulva|womb|vagina|slit|cervix)\b/.test(low) && hasVulva(t2)) found.push("vulva");
       if (/\b(ass|asshole|butthole|butt|anus|rear|backdoor|bowels|rump)\b/.test(low)) found.push("butt");
       if (/\b(mouth|throat|tongue|gullet|lips)\b/.test(low)) found.push("mouth");
       if (!found.length) return null;
@@ -15783,8 +15805,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function bellyTouchFromRP(sender, text) {
       if (!BELLY_WORDS.test(text) || !TOUCH_WORDS.test(text)) return;
       const others = (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).filter((m) => m !== sender && m !== CFG.BOT_MEMBER);
-      const t = namedIn(text, others);
-      if (t) bellyRub(sender, t);
+      const t2 = namedIn(text, others);
+      if (t2) bellyRub(sender, t2);
     }
     function onRoleplay(sender, text, type) {
       if (!text || /^[?!.\-\/]/.test(text.trim())) return;
@@ -15820,21 +15842,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
         log("RP scene", sender, type, hit ? "cum word \u2713" : "no cum word", JSON.stringify(text.slice(0, 60)));
         if (hit) {
           const wait = sceneCooldown(sender) - Math.floor((now - (sc.lastCum || 0)) / 1e3);
-          const t = namedIn(text, sc.with) || sc.with[0];
+          const t2 = namedIn(text, sc.with) || sc.with[0];
           if (wait > 0) {
             if (!sc.toldWait || now - sc.toldWait > 2e4) {
               sc.toldWait = now;
               whisper(sender, "\u23F3 Easy, sugar! You just filled 'em. Give it " + wait + " more seconds before the next load.");
             }
-          } else if (t) {
+          } else if (t2) {
             sc.lastCum = now;
             const inside = /\b(in|inside|into|deep|up)\s+(?:(?:her|his|their|its|[a-z]+'s)\s+)?(?:\w+\s+)?(pussy|cunt|vulva|womb|vagina|slit|ass|asshole|butthole|butt|anus|mouth|throat|gullet)\b/i.test(text);
             const pm = !inside && text.match(PAINT_RX);
-            if (pm) paint(sender, t, pm[1], (msg) => whisper(sender, msg));
+            if (pm) paint(sender, t2, pm[1], (msg) => whisper(sender, msg));
             else cumInto(
               sender,
-              t,
-              holeFromRP(text, sender, t) || holesFrom(sc.hole) || ["vulva"],
+              t2,
+              holeFromRP(text, sender, t2) || holesFrom(sc.hole) || ["vulva"],
               (msg) => whisper(sender, msg),
               true,
               { rough: CFG.RP_ROUGH.test(text), gentle: !CFG.RP_ROUGH.test(text) && CFG.RP_GENTLE.test(text) }
@@ -15847,8 +15869,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (isPraise || isDeg) {
           const key = isPraise ? "praiseMe" : "degradeMe";
           const here = (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).filter((m) => m !== sender && m !== CFG.BOT_MEMBER && rec(m) && rec(m)[key]);
-          const t = namedIn(text, here);
-          if (t) praiseOrDegrade(sender, t, isPraise, text);
+          const t2 = namedIn(text, here);
+          if (t2) praiseOrDegrade(sender, t2, isPraise, text);
         }
       }
       if (type === "Emote" && CFG.RP_NURSE_WORDS.test(text) && CFG.RP_NURSE_PARTS.test(text)) {
@@ -15907,6 +15929,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
           const pm = prodOf(milker), wk = weekKey();
           if (!pm.nursed || pm.nursed.week !== wk) pm.nursed = { week: wk, n: 0 };
           pm.nursed.n++;
+        }
+        if (got >= 1 && drinker) try {
+          hookedDose(drinker, milker, got, "milk");
+        } catch (e) {
+          warn("hooked:", e);
         }
         if (got >= 1 && drinker) addonsEmit("nurse", milker, drinker, got, milkGrade(milker));
         if (got >= 1 && drinker && rec(drinker)) {
@@ -16129,12 +16156,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "The shape drains out of %t's cock and it settles back to plain and human."
       ]
     };
-    function shotLine(key, t, part) {
+    function shotLine(key, t2, part) {
       const k = key === "knot+" ? "knot+new" : key === "knot-" ? "knot-new" : key;
       const L0 = SHOT_LINES[k];
       if (!L0) return "";
-      const sz = part ? part === "udder" ? CFG.SIZES.udder.cups[udderLevel(t) - 1] + " cup, " + CFG.SIZES.udder.names[udderLevel(t) - 1] : CFG.SIZES[part].inches ? sizeOf(t, part) + " inches" : sizeWord(part, sizeOf(t, part)) + " " + sizeOf(t, part) + "/" + CFG.SIZES[part].max : "";
-      return bodyWords(t, pickFor(t, "shot:" + k, L0)).replace(/%t/g, plainName(t)).replace(/%s/g, sz);
+      const sz = part ? part === "udder" ? CFG.SIZES.udder.cups[udderLevel(t2) - 1] + " cup, " + CFG.SIZES.udder.names[udderLevel(t2) - 1] : CFG.SIZES[part].inches ? sizeOf(t2, part) + " inches" : sizeWord(part, sizeOf(t2, part)) + " " + sizeOf(t2, part) + "/" + CFG.SIZES[part].max : "";
+      return bodyWords(t2, pickFor(t2, "shot:" + k, L0)).replace(/%t/g, plainName(t2)).replace(/%s/g, sz);
     }
     function onActivity(data) {
       let meta = null;
@@ -16402,12 +16429,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const r = rec(mn), p = prodOf(mn), now = Date.now();
       if (!r) return "That one's not on the books yet, sugar.";
       const cap = capacity(mn), held = heldTotal(p), parts = bodyParts(mn);
-      const ago = (t2) => {
-        if (!t2) return "never";
-        const m = Math.round((now - t2) / 6e4);
+      const ago = (t3) => {
+        if (!t3) return "never";
+        const m = Math.round((now - t3) / 6e4);
         return m < 60 ? m + "m ago" : Math.floor(m / 60) + "h " + m % 60 + "m ago";
       };
-      const hrsLeft = (t2) => Math.ceil((t2 - now) / 36e5) + "h";
+      const hrsLeft = (t3) => Math.ceil((t3 - now) / 36e5) + "h";
       const out = ["\u{1F95B} " + (r.name || plainName(mn)).toUpperCase() + "'S STATS \u{1F95B}"];
       const sec = (title, lines) => {
         lines = lines.filter(Boolean);
@@ -16472,16 +16499,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (boosted(p, k)) b.push(label);
       const wt = Array.from(wornTags(mn));
       sec("\u2728 RIGHT NOW", [b.length && "\u{1F489} Boosted: " + b.join(", "), wt.length && "\u{1F3F7}\uFE0F Wearing: " + wt.join(", ")]);
-      const t = p.totals;
+      const t2 = p.totals;
       sec("\u{1F4CA} LIFETIME", [
         [
-          makesMilk(mn) || t.milked ? "Milked " + ml(t.milked) : "",
-          makesSemen(mn) || t.collected ? "Collected " + ml(t.collected) : "",
-          "Took " + ml(t.received),
-          makesSemen(mn) || t.given ? "Gave " + ml(t.given) : ""
+          makesMilk(mn) || t2.milked ? "Milked " + ml(t2.milked) : "",
+          makesSemen(mn) || t2.collected ? "Collected " + ml(t2.collected) : "",
+          "Took " + ml(t2.received),
+          makesSemen(mn) || t2.given ? "Gave " + ml(t2.given) : ""
         ].filter(Boolean).join(" \xB7 "),
-        t.sired && "Sired " + t.sired + " litter" + (t.sired === 1 ? "" : "s"),
-        t.covers && "\u{1F402} Stud record: " + (t.conceived || 0) + " took from " + t.covers + " covers (" + Math.round(100 * (t.conceived || 0) / t.covers) + "%)"
+        t2.sired && "Sired " + t2.sired + " litter" + (t2.sired === 1 ? "" : "s"),
+        t2.covers && "\u{1F402} Stud record: " + (t2.conceived || 0) + " took from " + t2.covers + " covers (" + Math.round(100 * (t2.conceived || 0) / t2.covers) + "%)"
       ]);
       return out.join("\n");
     }
@@ -16732,27 +16759,27 @@ The drones never all make it to the case. %u stays as it is, achin'.
       });
     }
     function settingValue(setting, raw) {
-      const t = String(raw == null ? "" : raw).trim();
+      const t2 = String(raw == null ? "" : raw).trim();
       switch (setting.type) {
         case "checkbox":
-          if (/^(on|yes|true|1)$/i.test(t)) return { value: true };
-          if (/^(off|no|false|0)$/i.test(t)) return { value: false };
+          if (/^(on|yes|true|1)$/i.test(t2)) return { value: true };
+          if (/^(off|no|false|0)$/i.test(t2)) return { value: false };
           return { err: "say on or off" };
         case "option": {
-          const o = setting.options.find((x) => x.toLowerCase() === t.toLowerCase());
+          const o = setting.options.find((x) => x.toLowerCase() === t2.toLowerCase());
           return o ? { value: o } : { err: "pick one of: " + setting.options.join(", ") };
         }
         case "text":
-          return { value: t };
+          return { value: t2 };
         case "stringList":
-          return { value: t ? t.split("|").map((s) => s.trim()).filter(Boolean) : [] };
+          return { value: t2 ? t2.split("|").map((s) => s.trim()).filter(Boolean) : [] };
         case "members": {
-          if (/^farm$/i.test(t)) {
+          if (/^farm$/i.test(t2)) {
             const f = farmInfo();
             return { value: [f.bot].concat(f.staff) };
           }
-          if (/^staff$/i.test(t)) return { value: farmInfo().staff };
-          const v = t.split(/[,\s]+/).filter(Boolean).map((x) => resolveTarget(x));
+          if (/^staff$/i.test(t2)) return { value: farmInfo().staff };
+          const v = t2.split(/[,\s]+/).filter(Boolean).map((x) => resolveTarget(x));
           return v.every(Number.isInteger) ? { value: v } : { err: "member numbers or names, separated by commas (or farm, or staff)" };
         }
       }
@@ -16777,11 +16804,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return lines.join("\n");
     }
     function contractWhen(text) {
-      const t = String(text || "").trim();
-      if (!t) return { conditions: null, only: null, errs: [] };
-      return conditionsFrom(parsePairs(t));
+      const t2 = String(text || "").trim();
+      if (!t2) return { conditions: null, only: null, errs: [] };
+      return conditionsFrom(parsePairs(t2));
     }
-    function offerContract(sender, tplName, t, durText, whenText) {
+    function offerContract(sender, tplName, t2, durText, whenText) {
       const when = contractWhen(whenText);
       if (when.errs.length) return "I couldn't read when the rules apply, sugar:\n\u2022 " + when.errs.join("\n\u2022 ") + "\nLike: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech";
       contractsLedger();
@@ -16789,17 +16816,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!tpl) return "There's no contract called '" + tplName + "', sugar. ?contract list shows them (fun, deep and nhl are always there).";
       const d = durationFrom(durText);
       if (!d) return "How long, hon? Say 4h, 12h, 1d, 1w, 2w, 1m or perm (four hours is the shortest).";
-      if (!charFor(t)) return plainName(t) + " has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
-      const c = buildContract(tpl, t, d.key, when);
-      const asDeed = offerDeedContract(sender, tpl, tplName, t, d, c, when);
+      if (!charFor(t2)) return plainName(t2) + " has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
+      const c = buildContract(tpl, t2, d.key, when);
+      const asDeed = offerDeedContract(sender, tpl, tplName, t2, d, c, when);
       if (asDeed !== null) return asDeed;
       const problems = checkContract(c);
       if (problems.length) return "That one wouldn't work in BC+, sugar, so I didn't send it:\n\u2022 " + problems.join("\n\u2022 ");
-      const mine = L2.contracts.filter((x) => x.mn === t && (x.status === "signed" || x.status === "offered"));
-      if (mine.filter((x) => x.status === "signed").length >= LIMITS.MAX_ACTIVE) return plainName(t) + " already holds " + LIMITS.MAX_ACTIVE + " farm contracts, and BC+ won't take more.";
-      enqueue(offerMsg(c, t, CFG.ROOM_NAME));
+      const mine = L2.contracts.filter((x) => x.mn === t2 && (x.status === "signed" || x.status === "offered"));
+      if (mine.filter((x) => x.status === "signed").length >= LIMITS.MAX_ACTIVE) return plainName(t2) + " already holds " + LIMITS.MAX_ACTIVE + " farm contracts, and BC+ won't take more.";
+      enqueue(offerMsg(c, t2, CFG.ROOM_NAME));
       const entry2 = {
-        mn: t,
+        mn: t2,
         by: sender,
         tpl: String(tplName).toLowerCase(),
         title: c.title,
@@ -16812,13 +16839,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         nick: String(c.rules && c.rules["control.nickname"] && c.rules["control.nickname"].settings && c.rules["control.nickname"].settings.nickname || "").slice(0, 40),
         when: when.conditions ? describeConditions(when.conditions) + (when.only ? " (for " + when.only.join(", ") + ")" : "") : ""
       };
-      const prepared = trackedContract(t, null, ["prepared"]);
+      const prepared = trackedContract(t2, null, ["prepared"]);
       if (prepared) Object.assign(prepared, entry2);
       else L2.contracts.push(Object.assign({ key: Date.now().toString(36) }, entry2));
       if (L2.contracts.length > 300) L2.contracts = L2.contracts.slice(-300);
       saveLedger();
-      audit(sender, "CONTRACT_OFFER", t + " " + c.title + " " + d.key);
-      tell(t, "\u{1F4DC} " + plainName(sender) + ' offers you the farm contract "' + c.title + '" (' + d.label + "). Read it on your BC+ Contracts page, and only sign if you want it. Nothin' applies till you do.");
+      audit(sender, "CONTRACT_OFFER", t2 + " " + c.title + " " + d.key);
+      tell(t2, "\u{1F4DC} " + plainName(sender) + ' offers you the farm contract "' + c.title + '" (' + d.label + "). Read it on your BC+ Contracts page, and only sign if you want it. Nothin' applies till you do.");
       return "";
     }
     function trackedContract(mn, title, statuses) {
@@ -16874,7 +16901,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const d = x && DURATIONS.find((y) => y.min === x.durationMin && y.min > 0), depth = x && DEPTHS.find((y) => y.key === x.depth);
       const len = depth || d ? " (" + [depth ? depth.label.toLowerCase() : "", d ? d.label : x && x.durationMin === 0 ? "for good" : ""].filter(Boolean).join(", ") + ")" : "";
       const nick = x && x.nick && x.nick !== plainName(mn) ? x.nick : "";
-      const fillIn = (t) => t.replace(/\{name\}/g, plainName(mn)).replace(/\{title\}/g, title).replace(/\{len\}/g, len).replace(/\{nick\}/g, nick);
+      const fillIn = (t2) => t2.replace(/\{name\}/g, plainName(mn)).replace(/\{title\}/g, title).replace(/\{len\}/g, len).replace(/\{nick\}/g, nick);
       try {
         sound(mn, "bell");
       } catch (e) {
@@ -16951,19 +16978,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (held.length) contractSignedNow(mn);
       else contractEndedNow(mn);
     }
-    function releaseContract(sender, t, title) {
-      const x = trackedContract(t, title || null, ["signed", "releasing"]);
-      if (!x) return plainName(t) + " doesn't hold " + (title ? 'a farm contract called "' + title + '"' : "any farm contract") + " that I know of, hon. ?contract check " + plainName(t) + " asks their BC+.";
-      if (x.deed) return releaseDeedContract(sender, t, x);
-      if (!charFor(t)) return plainName(t) + " has to be here in the room, sugar. BC+ only listens in person.";
+    function releaseContract(sender, t2, title) {
+      const x = trackedContract(t2, title || null, ["signed", "releasing"]);
+      if (!x) return plainName(t2) + " doesn't hold " + (title ? 'a farm contract called "' + title + '"' : "any farm contract") + " that I know of, hon. ?contract check " + plainName(t2) + " asks their BC+.";
+      if (x.deed) return releaseDeedContract(sender, t2, x);
+      if (!charFor(t2)) return plainName(t2) + " has to be here in the room, sugar. BC+ only listens in person.";
       if (!x.bcpId) {
-        enqueue(queryMsg(t));
+        enqueue(queryMsg(t2));
         return "I'm askin' their BC+ for that contract's number first. Try again in a few seconds, sugar.";
       }
-      enqueue(releaseMsg(t, x.bcpId));
+      enqueue(releaseMsg(t2, x.bcpId));
       x.status = "releasing";
       saveLedger();
-      audit(sender, "CONTRACT_RELEASE", t + " " + x.title);
+      audit(sender, "CONTRACT_RELEASE", t2 + " " + x.title);
       later(() => {
         if (x.status === "releasing") {
           x.status = "ended";
@@ -16971,7 +16998,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           x.how = "no BC+";
           saveLedger();
           try {
-            contractEndedNow(t);
+            contractEndedNow(t2);
           } catch (e) {
           }
         }
@@ -17109,34 +17136,34 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return puns;
     }
     function deedDealFrom(c, mn, mins, depth) {
-      const t = deedClausesFrom(c.rules, mn);
-      if (t.skip.length || !t.clauses.length) return null;
-      const puns = farmPunish(depth, mn, t.clauses);
-      if (t.clauses.length > 20) return null;
+      const t2 = deedClausesFrom(c.rules, mn);
+      if (t2.skip.length || !t2.clauses.length) return null;
+      const puns = farmPunish(depth, mn, t2.clauses);
+      if (t2.clauses.length > 20) return null;
       return {
         id: newDealId(),
         title: String(c.title || "B&B Farm contract").slice(0, 60),
         note: String(c.terms || "").slice(0, 1e3),
         writer: CFG.BOT_MEMBER,
         signer: mn,
-        clauses: t.clauses,
+        clauses: t2.clauses,
         puns,
         mins: Math.max(0, Math.min(43200, mins | 0)),
         end: c.policy === "either" ? "either" : "farm",
-        hard: t.hard
+        hard: t2.hard
       };
     }
-    function offerDeedContract(sender, tpl, tplName, t, d, c, when) {
-      if (!deedContractsOn() || !deedRunsNow(t) || when && when.conditions) return null;
-      const deal = deedDealFrom(c, t, d.min, tpl.base || "");
+    function offerDeedContract(sender, tpl, tplName, t2, d, c, when) {
+      if (!deedContractsOn() || !deedRunsNow(t2) || when && when.conditions) return null;
+      const deal = deedDealFrom(c, t2, d.min, tpl.base || "");
       if (!deal) return null;
       contractsLedger();
-      if (L2.contracts.filter((x) => x.mn === t && x.status === "signed" && (!x.until || x.until > Date.now())).length >= LIMITS.MAX_ACTIVE)
-        return plainName(t) + " already holds " + LIMITS.MAX_ACTIVE + " farm contracts, sugar.";
-      for (const old of L2.contracts.filter((x) => x.mn === t && x.status === "offered" && x.tpl === String(tplName).toLowerCase())) withdrawOne(sender, old, true);
-      enqueue(makeMsg("deedOffer", { c: deal }, t));
+      if (L2.contracts.filter((x) => x.mn === t2 && x.status === "signed" && (!x.until || x.until > Date.now())).length >= LIMITS.MAX_ACTIVE)
+        return plainName(t2) + " already holds " + LIMITS.MAX_ACTIVE + " farm contracts, sugar.";
+      for (const old of L2.contracts.filter((x) => x.mn === t2 && x.status === "offered" && x.tpl === String(tplName).toLowerCase())) withdrawOne(sender, old, true);
+      enqueue(makeMsg("deedOffer", { c: deal }, t2));
       const entry2 = {
-        mn: t,
+        mn: t2,
         by: sender,
         tpl: String(tplName).toLowerCase(),
         title: deal.title,
@@ -17151,13 +17178,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         deed: deal.id,
         deal
       };
-      const prepared = trackedContract(t, null, ["prepared"]);
+      const prepared = trackedContract(t2, null, ["prepared"]);
       if (prepared) Object.assign(prepared, entry2);
       else L2.contracts.push(Object.assign({ key: Date.now().toString(36) }, entry2));
       if (L2.contracts.length > 300) L2.contracts = L2.contracts.slice(-300);
       saveLedger();
-      audit(sender, "CONTRACT_OFFER", t + " " + deal.title + " " + d.key + " (Deed)");
-      tell(t, "\u{1F4DC} " + plainName(sender) + ' offers you the farm contract "' + deal.title + '" (' + d.label + ") as a Deed. Read every line in your Deed (/deed deeds), and only sign if you want it. Nothin' applies till you do.");
+      audit(sender, "CONTRACT_OFFER", t2 + " " + deal.title + " " + d.key + " (Deed)");
+      tell(t2, "\u{1F4DC} " + plainName(sender) + ' offers you the farm contract "' + deal.title + '" (' + d.label + ") as a Deed. Read every line in your Deed (/deed deeds), and only sign if you want it. Nothin' applies till you do.");
       return "";
     }
     const deedEntry = (mn, id, statuses) => {
@@ -17182,7 +17209,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           const x = deedEntry(mn, id, ["offered"]);
           if (!x) return;
           if (m.ok === true) {
-            const t = Date.now(), at = typeof m.signedAt === "number" && Math.abs(m.signedAt - t) < 36e5 ? m.signedAt : t;
+            const t2 = Date.now(), at = typeof m.signedAt === "number" && Math.abs(m.signedAt - t2) < 36e5 ? m.signedAt : t2;
             x.status = "signed";
             x.signedAt = at;
             x.until = x.durationMin ? at + x.durationMin * 6e4 : null;
@@ -17248,38 +17275,38 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const boss = (CFG.PROPRIETORS || []).includes(sender);
       const sub = String(args[0] || "").toLowerCase();
       if (boss && (sub === "yes" || sub === "no")) {
-        const t = resolveTarget(args[1]), p = t && L2.pleas[t];
+        const t2 = resolveTarget(args[1]), p = t2 && L2.pleas[t2];
         if (!p) {
           R("There's no plea from them waitin', sugar. ?plea lists them.");
           return;
         }
-        if (t === sender) {
+        if (t2 === sender) {
           R("A plea of your own is for the other proprietor to answer, sugar.");
           return;
         }
         if (sub === "no") {
-          delete L2.pleas[t];
+          delete L2.pleas[t2];
           saveLedger();
-          audit(sender, "PLEA_NO", String(t));
+          audit(sender, "PLEA_NO", String(t2));
           const words = args.slice(2).join(" ").slice(0, 200);
-          beep(t, "\u{1F54A}\uFE0F The farm's said no to your plea this time, " + plainName(t) + "." + (words ? " " + words : "") + " You can always ask again.");
-          R("\u{1F54A}\uFE0F Told " + plainName(t) + " no.");
+          beep(t2, "\u{1F54A}\uFE0F The farm's said no to your plea this time, " + plainName(t2) + "." + (words ? " " + words : "") + " You can always ask again.");
+          R("\u{1F54A}\uFE0F Told " + plainName(t2) + " no.");
           return;
         }
         p.ok = sender;
         p.okAt = Date.now();
         saveLedger();
-        audit(sender, "PLEA_YES", String(t));
-        const bc = !p.hard && L2.contracts && L2.contracts.find((x2) => x2.mn === t && !x2.deed && ["signed", "releasing"].includes(x2.status) && (!p.title || x2.title === p.title));
-        if (bc && charFor(t)) {
-          releaseContract(sender, t, bc.title);
-          delete L2.pleas[t];
+        audit(sender, "PLEA_YES", String(t2));
+        const bc = !p.hard && L2.contracts && L2.contracts.find((x2) => x2.mn === t2 && !x2.deed && ["signed", "releasing"].includes(x2.status) && (!p.title || x2.title === p.title));
+        if (bc && charFor(t2)) {
+          releaseContract(sender, t2, bc.title);
+          delete L2.pleas[t2];
           saveLedger();
-          R("\u{1F54A}\uFE0F Releasin' " + plainName(t) + ' from "' + bc.title + '".');
+          R("\u{1F54A}\uFE0F Releasin' " + plainName(t2) + ' from "' + bc.title + '".');
           return;
         }
-        beep(t, "\u{1F54A}\uFE0F The farm's agreed to free you, " + plainName(t) + ". It happens the next time you're on the farm with your Deed.");
-        R("\u{1F54A}\uFE0F Yes. " + plainName(t) + " is freed the next time they're here with their Deed.");
+        beep(t2, "\u{1F54A}\uFE0F The farm's agreed to free you, " + plainName(t2) + ". It happens the next time you're on the farm with your Deed.");
+        R("\u{1F54A}\uFE0F Yes. " + plainName(t2) + " is freed the next time they're here with their Deed.");
         deedContractTick(true);
         return;
       }
@@ -17341,7 +17368,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
       for (const [mn, m] of missing2)
-        deedTellFarm(m.x, "\u{1F4DC} " + plainName(mn) + " is here without their Deed runnin', and they hold the farm's Deed" + (m.titles.length > 1 ? "s " : " ") + m.titles.map((t) => '"' + t + '"').join(" and ") + ".");
+        deedTellFarm(m.x, "\u{1F4DC} " + plainName(mn) + " is here without their Deed runnin', and they hold the farm's Deed" + (m.titles.length > 1 ? "s " : " ") + m.titles.map((t2) => '"' + t2 + '"').join(" and ") + ".");
       if (deedContractsOn()) for (const x of L2.contracts.slice()) {
         if (x.status !== "offered" || x.deed || x.when || !x.tpl || x.toDeedAt || !charFor(x.mn) || !deedRunsNow(x.mn)) continue;
         const d = DURATIONS.find((y) => y.min === x.durationMin);
@@ -17382,59 +17409,59 @@ The drones never all make it to the case. %u stays as it is, achin'.
       audit(sender, "CONTRACT_WITHDRAW", x.mn + " " + x.title + (quiet ? " (offered again)" : ""));
       if (!quiet && was === "offered" && charFor(x.mn)) tell(x.mn, `\u{1F4DC} The farm's taken back its offer, "` + x.title + `". Nothin' to sign there now.`);
     }
-    function withdrawContracts(sender, t, title) {
+    function withdrawContracts(sender, t2, title) {
       contractsLedger();
       const want = String(title || "").trim().toLowerCase();
       const all = want === "all" || !want;
-      const list2 = L2.contracts.filter((x) => x.mn === t && (x.status === "offered" || x.status === "prepared") && (all || x.title.toLowerCase().includes(want) || String(x.tpl || "").toLowerCase() === want));
+      const list2 = L2.contracts.filter((x) => x.mn === t2 && (x.status === "offered" || x.status === "prepared") && (all || x.title.toLowerCase().includes(want) || String(x.tpl || "").toLowerCase() === want));
       for (const x of list2) withdrawOne(sender, x, false);
       return list2;
     }
-    function releaseDeedContract(sender, t, x) {
-      if (!charFor(t)) return plainName(t) + " has to be here in the room, sugar.";
-      if (!deedRunsNow(t)) return plainName(t) + "'s Deed isn't answerin' me just now, sugar. Try again in a minute.";
-      enqueue(makeMsg("deedEnd", { id: x.deed }, t));
+    function releaseDeedContract(sender, t2, x) {
+      if (!charFor(t2)) return plainName(t2) + " has to be here in the room, sugar.";
+      if (!deedRunsNow(t2)) return plainName(t2) + "'s Deed isn't answerin' me just now, sugar. Try again in a minute.";
+      enqueue(makeMsg("deedEnd", { id: x.deed }, t2));
       x.status = "releasing";
       saveLedger();
-      audit(sender, "CONTRACT_RELEASE", t + " " + x.title + " (Deed)");
+      audit(sender, "CONTRACT_RELEASE", t2 + " " + x.title + " (Deed)");
       return "";
     }
     const farmCid = (x) => String(x.deed || x.bcpId || x.key || x.at || "");
-    function farmContractsFor(by, t) {
+    function farmContractsFor(by, t2) {
       contractsLedger();
-      return L2.contracts.filter((x) => x.mn === t && ["prepared", "offered", "signed", "releasing"].includes(x.status) && contractSeen(x, by)).slice(-10).map((x) => ({ key: farmCid(x), title: String(x.title || "").slice(0, 60), st: x.status, deed: !!x.deed, until: x.until || 0, signedAt: x.signedAt || 0 }));
+      return L2.contracts.filter((x) => x.mn === t2 && ["prepared", "offered", "signed", "releasing"].includes(x.status) && contractSeen(x, by)).slice(-10).map((x) => ({ key: farmCid(x), title: String(x.title || "").slice(0, 60), st: x.status, deed: !!x.deed, until: x.until || 0, signedAt: x.signedAt || 0 }));
     }
     function onFarmContractsAsk(mn, m) {
-      const t = parseInt(m.mn, 10);
-      if (!(t > 0)) return;
+      const t2 = parseInt(m.mn, 10);
+      if (!(t2 > 0)) return;
       if (!isStaff(mn)) {
-        enqueue(makeMsg("deedFarmList", { mn: t, no: "Only the farm's staff see the farm's contracts." }, mn));
+        enqueue(makeMsg("deedFarmList", { mn: t2, no: "Only the farm's staff see the farm's contracts." }, mn));
         return;
       }
       let say3 = "";
       if (m.type === "deedFarmRelease") {
         contractsLedger();
-        const x = L2.contracts.find((y) => y.mn === t && farmCid(y) === String(m.key || "") && ["signed", "releasing"].includes(y.status) && contractSeen(y, mn));
+        const x = L2.contracts.find((y) => y.mn === t2 && farmCid(y) === String(m.key || "") && ["signed", "releasing"].includes(y.status) && contractSeen(y, mn));
         if (!isHerdmaster(mn)) say3 = "Only herdmasters and the proprietors release a farm contract.";
         else if (!x) say3 = "That contract isn't held any more.";
         else {
-          const err = releaseContract(mn, t, x.title);
+          const err = releaseContract(mn, t2, x.title);
           say3 = err || "Released: " + (x.deed ? "their Deed" : "BC+") + " is puttin' their rules back how they were.";
-          if (!err) tell(t, "\u{1F4DC} " + plainName(mn) + ' released you from the farm contract "' + x.title + '".');
+          if (!err) tell(t2, "\u{1F4DC} " + plainName(mn) + ' released you from the farm contract "' + x.title + '".');
         }
       }
-      enqueue(makeMsg("deedFarmList", { mn: t, list: farmContractsFor(mn, t), say: say3 }, mn));
+      enqueue(makeMsg("deedFarmList", { mn: t2, list: farmContractsFor(mn, t2), say: say3 }, mn));
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __farmContractsAsk: (mn, m) => onFarmContractsAsk(mn, m) });
-    function markDeedBroken(sender, t, n) {
-      const x = L2.contracts && L2.contracts.find((y) => y.mn === t && y.deed && y.status === "signed");
-      if (!x) return plainName(t) + " holds no farm Deed, sugar.";
+    function markDeedBroken(sender, t2, n) {
+      const x = L2.contracts && L2.contracts.find((y) => y.mn === t2 && y.deed && y.status === "signed");
+      if (!x) return plainName(t2) + " holds no farm Deed, sugar.";
       if (!(n > 0) && x.deal) n = x.deal.clauses.findIndex((k2) => k2.k === "text") + 1;
       const k = x.deal && x.deal.clauses[n - 1];
       if (!k || k.k !== "text") return n > 0 ? "That Deed has no written clause " + n + ", sugar." : "That Deed has no clause in the farm's own words, sugar (a fun one hasn't).";
-      if (!deedRunsNow(t)) return plainName(t) + " needs to be here with their Deed for that.";
-      enqueue(makeMsg("deedBroke", { id: x.deed, n: n - 1 }, t));
-      audit(sender, "CONTRACT_BROKE", t + " " + x.title + " #" + n);
+      if (!deedRunsNow(t2)) return plainName(t2) + " needs to be here with their Deed for that.";
+      enqueue(makeMsg("deedBroke", { id: x.deed, n: n - 1 }, t2));
+      audit(sender, "CONTRACT_BROKE", t2 + " " + x.title + " #" + n);
       return "";
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, {
@@ -17904,9 +17931,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         else whisper(mn, "[Voice] " + line);
       }
     }
-    function canVoice(sender, t) {
-      if (t === "herd") return canHoldHerd(sender);
-      return isProprietor(sender) || herdLeaderOf(t) === sender;
+    function canVoice(sender, t2) {
+      if (t2 === "herd") return canHoldHerd(sender);
+      return isProprietor(sender) || herdLeaderOf(t2) === sender;
     }
     const typeRec = (it) => it && it.Property && it.Property.TypeRecord || {};
     function wornItem(mn, group, name) {
@@ -18215,9 +18242,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       };
     }
     const ANY_TAG = /\{(?:nv|nc|nt|fu|fb|nb|ok|np|nn|v|c|t|f|m)\}/g;
-    const untag = (t) => String(t).replace(ANY_TAG, "");
-    const fitTo = (mn, t) => {
-      const s = String(t);
+    const untag = (t2) => String(t2).replace(ANY_TAG, "");
+    const fitTo = (mn, t2) => {
+      const s = String(t2);
       if (s.search(ANY_TAG) >= 0 || !(mn && typeof mn === "number" && mn > 0)) return untag(s);
       return bodyWords(mn, s);
     };
@@ -18335,18 +18362,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
         log: (...x) => log("[" + a.name + "]", ...x),
         audit: (by, action, detail) => audit(by, a.name.toUpperCase() + "_" + action, detail),
         // talkin'
-        say: (t, urgent, who) => say2(untag(t), urgent, who),
-        announce: (t, urgent) => announce(untag(t), urgent),
+        say: (t2, urgent, who) => say2(untag(t2), urgent, who),
+        announce: (t2, urgent) => announce(untag(t2), urgent),
         // for the whole farm, even when it names somebody
-        emote: (t, who) => emote(fitTo(who, t), who),
-        whisper: (mn, t) => whisper(mn, fitTo(mn, t)),
-        privateEmote: (mn, t) => privateLine(mn, fitTo(mn, t), "emote"),
-        privateSay: (mn, t) => privateLine(mn, fitTo(mn, t), "chat"),
+        emote: (t2, who) => emote(fitTo(who, t2), who),
+        hookedDose: (mn, from, ml2, how, hole) => hookedDose(mn, from, ml2, how, hole),
+        // a taste for it (10y2f-hooked.js)
+        whisper: (mn, t2) => whisper(mn, fitTo(mn, t2)),
+        privateEmote: (mn, t2) => privateLine(mn, fitTo(mn, t2), "emote"),
+        privateSay: (mn, t2) => privateLine(mn, fitTo(mn, t2), "chat"),
         // a "listen to my voice" line: purple and private in the Companion, an out-of-character whisper otherwise
-        voice: (mn, t) => hasCompanion(mn) ? enqueue(makeMsg("voice", { text: fitTo(mn, t) }, mn)) : whisper(mn, "[Voice] " + fitTo(mn, t)),
-        tell: (mn, t) => tell(mn, fitTo(mn, t)),
+        voice: (mn, t2) => hasCompanion(mn) ? enqueue(makeMsg("voice", { text: fitTo(mn, t2) }, mn)) : whisper(mn, "[Voice] " + fitTo(mn, t2)),
+        tell: (mn, t2) => tell(mn, fitTo(mn, t2)),
         // a private note: the Companion if they have it, otherwise a beep (friends) or a whisper
-        notice: (mn, t) => hasCompanion(mn) ? toCompanion(mn, fitTo(mn, t), "notice") : tell(mn, fitTo(mn, t)),
+        notice: (mn, t2) => hasCompanion(mn) ? toCompanion(mn, fitTo(mn, t2), "notice") : tell(mn, fitTo(mn, t2)),
         // bodies, for writin' lines that fit (Laynie, Oct 14: "checking that they make sense via gender, equipped anatomy,
         // equipped items, species"): body(mn) → { g, vulva, cock, tits } · pickFor(mn, key, pool) picks a fresh line that
         // fits, honourin' {v} {nv} {c} {nc} {t} {nt} {f} {m} {fu} {fb} tags · fit(mn, text) swaps any word that doesn't
@@ -18354,7 +18383,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         // bein' fitted to the wrong body · gear(mn) → what they've got on (10y9h-gear-sense.js) · noise(mn) → a sound their species makes
         body: (mn) => bodyOf(mn),
         pickFor: (mn, key, pool) => pickFor(mn, a.name + ":" + key, pool),
-        fit: (mn, t) => "{ok}" + fitTo(mn, t),
+        fit: (mn, t2) => "{ok}" + fitTo(mn, t2),
         tags: 2,
         gear: (mn) => gearSense(mn),
         noise: (mn) => {
@@ -18368,8 +18397,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
             return "";
           }
         },
-        reply: (mn, t, ch) => reply(mn, untag(t), ch),
-        notifyStaff: (t, routine) => notifyStaff(t, routine),
+        reply: (mn, t2, ch) => reply(mn, untag(t2), ch),
+        notifyStaff: (t2, routine) => notifyStaff(t2, routine),
         ask: (mn, text, cb) => {
           addonAsks.set(mn, { addon: a.name, cb, at: Date.now() });
           askCard(mn, a.name, untag(text));
@@ -18577,7 +18606,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           }
         },
         // (Dec 8) their own switches: Not now, never by itself, a lull (10uj-echs.js)
-        echs: { under: (mn) => echsUnder(mn), say: (mn, t) => echsSay(mn, fitTo(mn, t)), wake: (mn) => echsWake(mn), ask: (mn, why) => echsAsk(mn, CFG.BOT_MEMBER, why || a.name), take: (mn, level) => {
+        echs: { under: (mn) => echsUnder(mn), say: (mn, t2) => echsSay(mn, fitTo(mn, t2)), wake: (mn) => echsWake(mn), ask: (mn, why) => echsAsk(mn, CFG.BOT_MEMBER, why || a.name), take: (mn, level) => {
           const v = echsOf(mn);
           if (v) {
             v.taken = a.name;
@@ -18664,9 +18693,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return;
       }
       let answered = false;
-      const ctx = { sender, args, rest, channel, api: a.api, reply: (t) => {
+      const ctx = { sender, args, rest, channel, api: a.api, reply: (t2) => {
         answered = true;
-        R(t);
+        R(t2);
       } };
       const errs = a.errors || 0;
       const ret = addonCall(a, "?" + Object.keys(a.commands).find((w) => a.commands[w] === def), def.run, ctx);
@@ -18877,12 +18906,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       ]
     };
-    function runScene(key, t, vars, onEnd) {
+    function runScene(key, t2, vars, onEnd) {
       state.sceneRun = state.sceneRun || /* @__PURE__ */ new Map();
-      const beats = SCENES[key], r = rec(t) || {};
-      if (!beats || state.sceneRun.has(t)) return false;
+      const beats = SCENES[key], r = rec(t2) || {};
+      if (!beats || state.sceneRun.has(t2)) return false;
       const id = Symbol(key);
-      state.sceneRun.set(t, id);
+      state.sceneRun.set(t2, id);
       const cue = {
         milk: ["milked", "pail"],
         milkSelf: ["milked", "pail"],
@@ -18893,20 +18922,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
         edgeVulva: ["edged", null]
       }[key];
       if (cue) {
-        face(t, cue[0], 120);
-        if (cue[1]) sound(t, cue[1]);
+        face(t2, cue[0], 120);
+        if (cue[1]) sound(t2, cue[1]);
       }
       const fillV = (s) => String(s).replace(/%(\w+)/g, (m, k) => vars[k] !== void 0 ? vars[k] : m);
       let i = 0;
       const step = () => {
-        if (state.sceneRun.get(t) !== id) return;
-        if (!onMap(t)) {
-          state.sceneRun.delete(t);
+        if (state.sceneRun.get(t2) !== id) return;
+        if (!onMap(t2)) {
+          state.sceneRun.delete(t2);
           return;
         }
         const b = beats[i++];
         if (!b) {
-          state.sceneRun.delete(t);
+          state.sceneRun.delete(t2);
           if (onEnd) try {
             onEnd();
           } catch (e) {
@@ -18915,16 +18944,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
           return;
         }
         const line = fillV(r.degradeMe && b.d || r.praiseMe && b.p || b.t);
-        const from = vars.bMn && vars.b && line.startsWith(vars.b) ? vars.bMn : t;
-        if (b.say) say2(line, false, t);
-        else emote(vars.icon + " " + line, from, [t, vars.bMn]);
+        const from = vars.bMn && vars.b && line.startsWith(vars.b) ? vars.bMn : t2;
+        if (b.say) say2(line, false, t2);
+        else emote(vars.icon + " " + line, from, [t2, vars.bMn]);
         later(step, (15 + Math.random() * 10) * 1e3);
       };
       step();
       return true;
     }
-    function stopScene(t) {
-      if (state.sceneRun) state.sceneRun.delete(t);
+    function stopScene(t2) {
+      if (state.sceneRun) state.sceneRun.delete(t2);
     }
     function cueable(mn, pref) {
       const c = state.companions.get(mn);
@@ -19091,11 +19120,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
         let filled = false;
         const sc = state.scenes.get(mn);
         if (sc && makesSemen(mn) && now - (sc.lastSeen || sc.at) < CFG.ORGASM_FILL_MIN * 6e4 && now - (sc.lastCum || 0) >= sceneCooldown(mn) * 1e3) {
-          const t = sc.with.find((x) => charFor(x));
-          if (t) {
+          const t2 = sc.with.find((x) => charFor(x));
+          if (t2) {
             sc.lastCum = now;
             filled = true;
-            later(() => cumInto(mn, t, holesFrom(sc.hole) || ["vulva"], (msg) => whisper(mn, msg), true), 1500);
+            later(() => cumInto(mn, t2, holesFrom(sc.hole) || ["vulva"], (msg) => whisper(mn, msg), true), 1500);
           }
         }
         if (!filled && makesSemen(mn) && !holeBlocked(mn, "penis") && p.semen >= 2) {
@@ -19114,12 +19143,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       saveLedger();
     }
-    function showConsent(t, to, what) {
+    function showConsent(t2, to, what) {
       emote(pickFresh("yes", [
-        plainName(t) + " nods eagerly at " + plainName(to) + ". Yes. Please.",
-        plainName(t) + " flushes and gives " + plainName(to) + " a shy little nod: yes to " + what + ".",
-        plainName(t) + " presents for " + plainName(to) + " without a word. That's a yes."
-      ]), t);
+        plainName(t2) + " nods eagerly at " + plainName(to) + ". Yes. Please.",
+        plainName(t2) + " flushes and gives " + plainName(to) + " a shy little nod: yes to " + what + ".",
+        plainName(t2) + " presents for " + plainName(to) + " without a word. That's a yes."
+      ]), t2);
     }
     function pickFresh(key, list2) {
       state.lastPick = state.lastPick || /* @__PURE__ */ new Map();
@@ -19927,11 +19956,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function stallTraitLine(mn, st, part) {
       const p = prodOf(mn);
       st.used = st.used || {};
-      const fits = Object.entries(STALL_TRAITS).filter(([k, t2]) => {
-        if (t2.part !== part && t2.part !== "any") return false;
-        if ((st.used["trait-" + k] || []).length >= t2.lines.length) return false;
+      const fits = Object.entries(STALL_TRAITS).filter(([k, t3]) => {
+        if (t3.part !== part && t3.part !== "any") return false;
+        if ((st.used["trait-" + k] || []).length >= t3.lines.length) return false;
         try {
-          return !!t2.when(mn, p);
+          return !!t3.when(mn, p);
         } catch (e) {
           return false;
         }
@@ -19940,13 +19969,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
       st.traitUses = st.traitUses || {};
       const least = Math.min(...fits.map(([k]) => st.traitUses[k] || 0));
       const pool = fits.filter(([k]) => (st.traitUses[k] || 0) === least);
-      const [key, t] = pool[Math.floor(Math.random() * pool.length)];
+      const [key, t2] = pool[Math.floor(Math.random() * pool.length)];
       st.traitUses[key] = (st.traitUses[key] || 0) + 1;
-      return stallPick(st, "trait-" + key, t.lines);
+      return stallPick(st, "trait-" + key, t2.lines);
     }
     function stallPeakLine(mn) {
-      const t = penisType(mn);
-      const set = STALL_PEAK[t] && t !== "human" ? STALL_PEAK[t] : knotted(mn) ? STALL_PEAK.knot : STALL_PEAK.human;
+      const t2 = penisType(mn);
+      const set = STALL_PEAK[t2] && t2 !== "human" ? STALL_PEAK[t2] : knotted(mn) ? STALL_PEAK.knot : STALL_PEAK.human;
       return Array.isArray(set) ? set[Math.floor(Math.random() * set.length)] : set;
     }
     const STALL_MORE = {
@@ -20408,8 +20437,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return g && g.ok && g.until > Date.now() ? fill(g.text, mn) : null;
     }
     function vanityTag(mn) {
-      const r = rec(mn), t = r && r.tag;
-      return t && t.until > Date.now() ? " \u{1F380}" + t.text : "";
+      const r = rec(mn), t2 = r && r.tag;
+      return t2 && t2.until > Date.now() ? " \u{1F380}" + t2.text : "";
     }
     const STORE_BASE = [
       { id: "spin", name: "A spin of the wheel", price: 3, desc: "Spin the farm wheel for yourself. Sweet or rotten, you take what it lands on." },
@@ -20676,34 +20705,34 @@ The drones never all make it to the case. %u stays as it is, achin'.
           return;
         }
         case "tag": {
-          const t = text.replace(/[()\[\]<>]/g, "").trim();
-          if (t.length < 2 || t.length > 24) {
+          const t2 = text.replace(/[()\[\]<>]/g, "").trim();
+          if (t2.length < 2 || t2.length > 24) {
             R("What should it say, sugar? 2 to 24 letters, like ?buy tag Good Girl");
             return;
           }
           spendRibbons(sender, price, it.name);
-          r.tag = { text: t, until: Date.now() + 7 * 864e5 };
-          done('\u{1F380} Your tag reads "' + t + '" for a week. Look for it on ?who.');
+          r.tag = { text: t2, until: Date.now() + 7 * 864e5 };
+          done('\u{1F380} Your tag reads "' + t2 + '" for a week. Look for it on ?who.');
           return;
         }
         case "dedicate": {
-          const t = forWho || resolveTarget(rest[0]);
+          const t2 = forWho || resolveTarget(rest[0]);
           const how = /tease|degrade|mean/i.test(text) ? "tease" : "praise";
-          if (!t || !rec(t) || t === sender) {
+          if (!t2 || !rec(t2) || t2 === sender) {
             R("Who's it for, sugar? ?buy dedicate <who> praise or ?buy dedicate <who> tease");
             return;
           }
-          if (!onMap(t)) {
-            R(plainName(t) + " isn't here to hear it, hon.");
+          if (!onMap(t2)) {
+            R(plainName(t2) + " isn't here to hear it, hon.");
             return;
           }
-          if (how === "tease" && !(rec(t).degradeMe || teaseRate(rec(t)))) {
-            R(plainName(t) + " hasn't said they like bein' teased, sugar. Try praise.");
+          if (how === "tease" && !(rec(t2).degradeMe || teaseRate(rec(t2)))) {
+            R(plainName(t2) + " hasn't said they like bein' teased, sugar. Try praise.");
             return;
           }
-          spendRibbons(sender, price, it.name + " for " + plainName(t));
+          spendRibbons(sender, price, it.name + " for " + plainName(t2));
           const pool = how === "tease" ? DEDICATE_TEASE : DEDICATE_PRAISE;
-          emote("\u{1F380} " + pool[Math.floor(Math.random() * pool.length)].replace(/%t/g, plainName(t)).replace(/%b/g, plainName(sender)), t);
+          emote("\u{1F380} " + pool[Math.floor(Math.random() * pool.length)].replace(/%t/g, plainName(t2)).replace(/%b/g, plainName(sender)), t2);
           done("\u{1F380} Dedicated. (" + ribbonsOf(sender) + " ribbons left)");
           return;
         }
@@ -20786,12 +20815,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return;
       }
       if (cmd === "gift") {
-        const t2 = args[0], item = args[1];
-        if (!t2 || !item) {
+        const t3 = args[0], item = args[1];
+        if (!t3 || !item) {
           R("Gift what to who, sugar? ?gift <who> <potion>, like ?gift Bessie hiccup");
           return;
         }
-        buy(sender, [item, "for", t2].concat(args.slice(2)), R);
+        buy(sender, [item, "for", t3].concat(args.slice(2)), R);
         return;
       }
       if (cmd === "store") {
@@ -20826,7 +20855,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
             R("Staff read those, sugar.");
             return;
           }
-          const t2 = resolveTarget(args[1]), r2 = t2 && rec(t2);
+          const t3 = resolveTarget(args[1]), r2 = t3 && rec(t3);
           if (!r2 || !r2.greet) {
             R("Nobody by that name has a greetin' waitin', hon.");
             return;
@@ -20834,13 +20863,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
           if (sub === "approve") {
             r2.greet.ok = true;
             saveLedger();
-            tell(t2, "\u{1F380} Your greetin' was approved, sugar! Next time you walk in, you'll hear it.");
+            tell(t3, "\u{1F380} Your greetin' was approved, sugar! Next time you walk in, you'll hear it.");
             R("\u{1F380} Approved.");
           } else {
             r2.greet = null;
-            earnRibbons(t2, (storeItem("greeting") || {}).price || 8, "a refund on your greetin'", sender, true);
+            earnRibbons(t3, (storeItem("greeting") || {}).price || 8, "a refund on your greetin'", sender, true);
             saveLedger();
-            tell(t2, "\u{1F380} Staff passed on your greetin', sugar, so your ribbons are back. Try another line?");
+            tell(t3, "\u{1F380} Staff passed on your greetin', sugar, so your ribbons are back. Try another line?");
             R("\u{1F380} Rejected and refunded.");
           }
           return;
@@ -20853,9 +20882,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("Only staff hand out ribbons or take 'em, sugar.");
           return;
         }
-        const t2 = resolveTarget(args[1]), n = parseInt(args[2], 10), why = args.slice(3).join(" ").trim() || (sub === "give" ? "bein' good" : "misbehavin'");
-        if (sub === "give" && t2 > 0 && !rec(t2) && n >= 1 && (charFor(t2) || L2.archive && L2.archive[t2])) rec(t2, true);
-        if (!t2 || !rec(t2) || !(n >= 1)) {
+        const t3 = resolveTarget(args[1]), n = parseInt(args[2], 10), why = args.slice(3).join(" ").trim() || (sub === "give" ? "bein' good" : "misbehavin'");
+        if (sub === "give" && t3 > 0 && !rec(t3) && n >= 1 && (charFor(t3) || L2.archive && L2.archive[t3])) rec(t3, true);
+        if (!t3 || !rec(t3) || !(n >= 1)) {
           R("Here's how, sugar: ?ribbon give <who> <n> [why] or ?ribbon fine <who> <n> [why]. For example: ?ribbon give Bessie 3 stood so nice for the milkin'");
           return;
         }
@@ -20865,21 +20894,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
           return;
         }
         if (sub === "give") {
-          const r2 = rec(t2), off = !!CFG.RIBBONS_ON && (!r2.roles || !r2.roles.length);
+          const r2 = rec(t3), off = !!CFG.RIBBONS_ON && (!r2.roles || !r2.roles.length);
           if (off) {
             r2.ribbons = (r2.ribbons || 0) + n;
             r2.ribbonsEver = (r2.ribbonsEver || 0) + n;
-            ribbonLog(t2, n, why + " (from " + plainName(sender) + ")", sender);
+            ribbonLog(t3, n, why + " (from " + plainName(sender) + ")", sender);
             saveLedger();
-            tell(t2, "\u{1F380} +" + n + " ribbon" + (n === 1 ? "" : "s") + " for " + why + " (from " + plainName(sender) + "). That's " + r2.ribbons + " in your purse, sugar.");
-          } else earnRibbons(t2, n, why + " (from " + plainName(sender) + ")", sender);
-          audit(sender, "RIBBON_GIVE", t2 + " " + n + " " + why);
-          R("\u{1F380} " + plainName(t2) + " gets " + n + ". They've got " + ribbonsOf(t2) + " now." + (off ? " (They're not on the books, so I'm keepin' them till they are.)" : ""));
+            tell(t3, "\u{1F380} +" + n + " ribbon" + (n === 1 ? "" : "s") + " for " + why + " (from " + plainName(sender) + "). That's " + r2.ribbons + " in your purse, sugar.");
+          } else earnRibbons(t3, n, why + " (from " + plainName(sender) + ")", sender);
+          audit(sender, "RIBBON_GIVE", t3 + " " + n + " " + why);
+          R("\u{1F380} " + plainName(t3) + " gets " + n + ". They've got " + ribbonsOf(t3) + " now." + (off ? " (They're not on the books, so I'm keepin' them till they are.)" : ""));
         } else {
-          const took = fineRibbons(t2, n, why, sender);
-          audit(sender, "RIBBON_FINE", t2 + " " + took + " " + why);
-          tell(t2, "\u{1F380} " + plainName(sender) + " took " + took + " ribbon" + (took === 1 ? "" : "s") + " off you for " + why + ", sugar. " + ribbonsOf(t2) + " left.");
-          R("\u{1F380} Took " + took + " from " + plainName(t2) + ". " + ribbonsOf(t2) + " left.");
+          const took = fineRibbons(t3, n, why, sender);
+          audit(sender, "RIBBON_FINE", t3 + " " + took + " " + why);
+          tell(t3, "\u{1F380} " + plainName(sender) + " took " + took + " ribbon" + (took === 1 ? "" : "s") + " off you for " + why + ", sugar. " + ribbonsOf(t3) + " left.");
+          R("\u{1F380} Took " + took + " from " + plainName(t3) + ". " + ribbonsOf(t3) + " left.");
         }
         return;
       }
@@ -20889,19 +20918,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("\u{1F380} RIBBONS THIS WEEK\n" + (rows.length ? rows.map(([k, r2], i) => "  " + (i + 1) + ". " + plainName(parseInt(k, 10)) + " \xB7 " + r2.rw.earned + " earned").join("\n") : "  nobody's earned any yet") + "\nThe Sunday till pays the top earner a bonus.");
         return;
       }
-      const t = sub && sub !== "me" ? resolveTarget(args[0]) : sender;
-      if (t !== sender && !isStaff(sender)) {
+      const t2 = sub && sub !== "me" ? resolveTarget(args[0]) : sender;
+      if (t2 !== sender && !isStaff(sender)) {
         R("Just your own purse, sugar. ?ribbons");
         return;
       }
-      const r = t && rec(t);
+      const r = t2 && rec(t2);
       if (!r) {
         R("I don't know who that is, sugar.");
         return;
       }
-      const mine = (L2.ribbonLog || []).filter((e) => e.mn === t).slice(-6).reverse();
+      const mine = (L2.ribbonLog || []).filter((e) => e.mn === t2).slice(-6).reverse();
       const d = dayKey(), today = r.rday && r.rday.d === d ? r.rday.n : 0;
-      R("\u{1F380} " + (t === sender ? "YOUR RIBBONS" : plainName(t).toUpperCase() + "'S RIBBONS") + ": " + (r.ribbons || 0) + "\nEarned today: " + today + " of " + CFG.RIBBON_DAY_CAP + (r.quotaGrace ? " \xB7 quota grace held: " + r.quotaGrace : "") + (mine.length ? "\n\nLately\n" + mine.map((e) => "  " + (e.n > 0 ? "+" : "") + e.n + " \xB7 " + e.why).join("\n") : "") + "\n\nEARN 'EM: make your milk quota \xB7 finish a stall session \xB7 do a chore \xB7 work a glory shift \xB7 best milk or top sire of the week \xB7 staff hand 'em out for good behavior\nSPEND 'EM: ?store");
+      R("\u{1F380} " + (t2 === sender ? "YOUR RIBBONS" : plainName(t2).toUpperCase() + "'S RIBBONS") + ": " + (r.ribbons || 0) + "\nEarned today: " + today + " of " + CFG.RIBBON_DAY_CAP + (r.quotaGrace ? " \xB7 quota grace held: " + r.quotaGrace : "") + (mine.length ? "\n\nLately\n" + mine.map((e) => "  " + (e.n > 0 ? "+" : "") + e.n + " \xB7 " + e.why).join("\n") : "") + "\n\nEARN 'EM: make your milk quota \xB7 finish a stall session \xB7 do a chore \xB7 work a glory shift \xB7 best milk or top sire of the week \xB7 staff hand 'em out for good behavior\nSPEND 'EM: ?store");
     }
     addCommand("ribbons ribbon buy gift", { topic: "ribbons", run: (c) => ribbonCommand(c.cmd, c.sender, c.args, c.R) });
     addCommand("store", { topic: "ribbons", words: true, run: (c) => ribbonCommand(c.cmd, c.sender, c.args, c.R) });
@@ -20960,9 +20989,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function morphLine(mn, key, m) {
       const to = morphBits(m.kind), was = morphBits(m.fromKind);
       const v = { ears: to.ears, tail: to.tail, feet: to.feet, sound: to.sound, a: to.a, A: to.a.charAt(0).toUpperCase() + to.a.slice(1), was: m.fromKind ? was.a : "whatever they were" };
-      let t = pickFor(mn, "morph:" + key, MORPH_LINES[key]);
-      for (const [k, val] of Object.entries(v)) t = t.split("%" + k).join(val);
-      return tFill(t, mn);
+      let t2 = pickFor(mn, "morph:" + key, MORPH_LINES[key]);
+      for (const [k, val] of Object.entries(v)) t2 = t2.split("%" + k).join(val);
+      return tFill(t2, mn);
     }
     function morphNeeded(mn, animal) {
       const r = rec(mn);
@@ -21102,10 +21131,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
             return true;
           }
           let said = "";
-          diceKitBuy(it, mn, perkPrice(mn, it.price), (t) => {
-            said = t;
-          }, (t) => {
-            said = t;
+          diceKitBuy(it, mn, perkPrice(mn, it.price), (t2) => {
+            said = t2;
+          }, (t2) => {
+            said = t2;
             audit(mn, "BUY", it.id + " (Deed)");
             saveLedger();
           });
@@ -21132,7 +21161,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           usedAt.set(key, Date.now());
           saveLedger();
           if (usedAt.size > 300) {
-            for (const [x, t] of usedAt) if (Date.now() - t > 36e5) usedAt.delete(x);
+            for (const [x, t2] of usedAt) if (Date.now() - t2 > 36e5) usedAt.delete(x);
           }
           audit(mn, "DICEKIT", k + " in " + g + (them ? " vs " + them : ""));
           enqueue(makeMsg("deedDiceUsed", { g, mn, them, k, u }), true);
@@ -21156,7 +21185,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           }
           const loser = w === a ? b : a, rl = rec(loser), rw = rec(w);
           if (!rl || !rw || !rl.roles || !rl.roles.length || !rw.roles || !rw.roles.length) {
-            for (const t of [a, b]) tell(t, "\u{1F3B2} Ribbons only change hands between folks on the farm's books, sugar, so that game was for the fun of it.");
+            for (const t2 of [a, b]) tell(t2, "\u{1F3B2} Ribbons only change hands between folks on the farm's books, sugar, so that game was for the fun of it.");
             return true;
           }
           const n = Math.floor((rl.ribbons || 0) * (CFG.DICE_CUT || 0.1));
@@ -21747,13 +21776,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function potionHeard(mn, text, type) {
       if (type !== "Chat" || !potionOn(mn, "echo")) return;
-      const f = rec(mn).fx.echo, t = String(text).trim(), now = Date.now();
-      if ((f.n || 0) >= 2 || now - (f.echoAt || 0) < 18e4 || t.length < 4 || t.length > 140 || /^[?!.\-\/(]/.test(t)) return;
+      const f = rec(mn).fx.echo, t2 = String(text).trim(), now = Date.now();
+      if ((f.n || 0) >= 2 || now - (f.echoAt || 0) < 18e4 || t2.length < 4 || t2.length > 140 || /^[?!.\-\/(]/.test(t2)) return;
       if (Math.random() < 0.5) return;
       f.n = (f.n || 0) + 1;
       f.echoAt = now;
       saveLedger();
-      later(() => emote(`\u{1F5E3}\uFE0F The farm girl puts a hand to her heart. "Did y'all hear that? ` + plainName(mn) + " just said, and I quote: '" + t.replace(/[()]/g, "") + `'. Ain't that just the sweetest thing."`, mn), 2500);
+      later(() => emote(`\u{1F5E3}\uFE0F The farm girl puts a hand to her heart. "Did y'all hear that? ` + plainName(mn) + " just said, and I quote: '" + t2.replace(/[()]/g, "") + `'. Ain't that just the sweetest thing."`, mn), 2500);
     }
     function potionBegged(mn) {
       if (!potionOn(mn, "needy")) return false;
@@ -21866,19 +21895,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("Only staff hand out dares, sugar. The wheel does too.");
         return;
       }
-      const t = resolveTarget(args[0]), tr = t && rec(t);
+      const t2 = resolveTarget(args[0]), tr = t2 && rec(t2);
       if (!tr) {
         R("Dare who, sugar? ?dare <who> [reckless] [your own dare]");
         return;
       }
       if (!tr.daresOn) {
-        R(plainName(t) + " hasn't said ?dares on, sugar.");
+        R(plainName(t2) + " hasn't said ?dares on, sugar.");
         return;
       }
       const reckless = /^reckless$/i.test(args[1] || "");
       const own = args.slice(reckless ? 2 : 1).join(" ").trim();
-      giveDare(t, sender, reckless, own || null);
-      R("\u{1F3B2} Dared " + plainName(t) + ".");
+      giveDare(t2, sender, reckless, own || null);
+      R("\u{1F3B2} Dared " + plainName(t2) + ".");
     }
     function penSpots() {
       return Object.entries(L2.spots || {}).filter(([n]) => n === "pen" || /^pens?-/.test(n) || n === "pens");
@@ -21946,28 +21975,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function penCommand(cmd, sender, args, R) {
       if (cmd === "unpen") {
-        const t2 = resolveTarget(args[0]);
-        if (!t2 || !unpen(t2)) {
+        const t3 = resolveTarget(args[0]);
+        if (!t3 || !unpen(t3)) {
           R("They ain't penned, hon. ?unpen <who>");
           return;
         }
-        audit(sender, "UNPEN", String(t2));
-        R("\u{1F6A7} Let " + plainName(t2) + " out of the pen.");
+        audit(sender, "UNPEN", String(t3));
+        R("\u{1F6A7} Let " + plainName(t3) + " out of the pen.");
         return;
       }
-      const t = resolveTarget(args[0]);
-      if (!t || !rec(t)) {
+      const t2 = resolveTarget(args[0]);
+      if (!t2 || !rec(t2)) {
         R("Here's how, sugar: ?pen <who> [minutes, 5-240] [milking or a spot name]. Pen spots: ?spot set pen (and pen-2, pen-3\u2026). For example: ?pen Bessie 30 \xB7 ?pen Bessie 20 milking");
         return;
       }
       const mins = Math.max(5, Math.min(240, parseInt(args[1], 10) || 30));
       const where = args[2] ? String(args[2]).toLowerCase() : null;
-      const name = penIn(t, mins, sender, where);
+      const name = penIn(t2, mins, sender, where);
       if (!name) {
         R(where === "milking" ? "No milkin' stalls are set up, sugar (?spot set milking1)." : "There's no pen spot yet, sugar. Stand in the pen and say ?spot set pen.");
         return;
       }
-      R("\u{1F6A7} " + plainName(t) + " is penned at " + name + " for " + mins + " minutes.");
+      R("\u{1F6A7} " + plainName(t2) + " is penned at " + name + " for " + mins + " minutes.");
     }
     function potionCommand(cmd, sender, args, R) {
       const r = rec(sender), sub = String(args[0] || "").toLowerCase();
@@ -21987,37 +22016,37 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("Only staff hand out potions, sugar. Gift one with ?buy <potion> for <who>.");
           return;
         }
-        const t = resolveTarget(args[1]), P2 = potionDef(args[2]);
-        if (!t || !P2) {
+        const t2 = resolveTarget(args[1]), P2 = potionDef(args[2]);
+        if (!t2 || !P2) {
           R("?potion give <who> <potion>, like ?potion give Bessie hiccup. ?potions lists 'em.");
           return;
         }
-        const why = potionRefusal(t, P2.id, sender);
+        const why = potionRefusal(t2, P2.id, sender);
         if (why) {
           R(why);
           return;
         }
-        givePotion(t, P2.id, sender, "from " + plainName(sender));
-        R("\u{1F9EA} " + plainName(t) + " drank a " + P2.name + ".");
+        givePotion(t2, P2.id, sender, "from " + plainName(sender));
+        R("\u{1F9EA} " + plainName(t2) + " drank a " + P2.name + ".");
         return;
       }
       if (sub === "end" || sub === "clear") {
-        const t = args[1] ? resolveTarget(args[1]) : sender;
-        if (t !== sender && !isStaff(sender)) {
+        const t2 = args[1] ? resolveTarget(args[1]) : sender;
+        if (t2 !== sender && !isStaff(sender)) {
           R("Only staff pour out somebody else's, sugar.");
           return;
         }
-        if (!t || !activePotions(t).length) {
+        if (!t2 || !activePotions(t2).length) {
           R("Nothin' to pour out, sugar.");
           return;
         }
-        if (t === sender && !isStaff(sender)) {
+        if (t2 === sender && !isStaff(sender)) {
           R("No backin' out of a potion, sugar. It wears off when it wears off (your safeword pours 'em out if you need it).");
           return;
         }
-        clearPotions(t);
-        R("\u{1F9EA} Poured out " + plainName(t) + "'s potions.");
-        tell(t, "\u{1F9EA} Staff poured out your potions, sugar.");
+        clearPotions(t2);
+        R("\u{1F9EA} Poured out " + plainName(t2) + "'s potions.");
+        tell(t2, "\u{1F9EA} Staff poured out your potions, sugar.");
         return;
       }
       R(potionsText(sender));
@@ -22077,9 +22106,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       brood: ["The Broodmare Tonic fades. Whatever got put in you while it lasted, though, stays put."]
     };
     for (const [id, v] of Object.entries(POTION_VOICE)) if (v.off.length) FX_OFF[id] = v.off;
-    function fxFill(t, mn, f) {
+    function fxFill(t2, mn, f) {
       f = f || {};
-      return String(t).replace(/%n/g, plainName(mn)).replace(/%p/g, f.part ? String((CFG.SIZES[f.part] || {}).label || f.part).toLowerCase() : "body").replace(/%a/g, f.to ? String(f.to).toLowerCase() : "animal");
+      return String(t2).replace(/%n/g, plainName(mn)).replace(/%p/g, f.part ? String((CFG.SIZES[f.part] || {}).label || f.part).toLowerCase() : "body").replace(/%a/g, f.to ? String(f.to).toLowerCase() : "animal");
     }
     function potionOffLine(mn, id, f) {
       const pool = FX_OFF[id];
@@ -22152,148 +22181,148 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const w = String(a || "").trim().toLowerCase().split(/\s+/);
       return { name: w[0] || "", arg: w[1] || "", arg2: w[2] || "" };
     };
-    function actPossible(act, t, by) {
-      const { name, arg } = parseAct(act), r = rec(t);
+    function actPossible(act, t2, by) {
+      const { name, arg } = parseAct(act), r = rec(t2);
       if (!name) return true;
       if (!r) return false;
       switch (name) {
         case "potion":
-          return !potionRefusal(t, arg, CFG.BOT_MEMBER);
+          return !potionRefusal(t2, arg, CFG.BOT_MEMBER);
         // off the wheel, even a self-spin: only with ?potions on
         case "dare":
           return !!r.daresOn && !r.dare;
         case "stocks":
-          return onMap(t) && !stockedNow(t);
+          return onMap(t2) && !stockedNow(t2);
         case "pen":
-          return onMap(t) && penSpots().length > 0 && !r.penned;
+          return onMap(t2) && penSpots().length > 0 && !r.penned;
         case "milkstall":
-          return onMap(t) && milkSpots().length > 0 && !r.penned && (makesMilk(t) || makesSemen(t));
+          return onMap(t2) && milkSpots().length > 0 && !r.penned && (makesMilk(t2) || makesSemen(t2));
         case "bench":
-          return !benchWhyNot(t);
+          return !benchWhyNot(t2);
         case "glory": {
           const d = addonData("glory-stalls");
-          return ADDONS.has("glory-stalls") && onMap(t) && !!(d.optIn && d.optIn[t]) && !(d.shifts && d.shifts[t]);
+          return ADDONS.has("glory-stalls") && onMap(t2) && !!(d.optIn && d.optIn[t2]) && !(d.shifts && d.shifts[t2]);
         }
         case "leash":
-          return !!by && by !== t && by !== CFG.BOT_MEMBER && onMap(t) && onMap(by) && !stockedNow(t);
+          return !!by && by !== t2 && by !== CFG.BOT_MEMBER && onMap(t2) && onMap(by) && !stockedNow(t2);
         case "denial":
-          return makesSemen(t) && !limitBlocks(t, "breed");
+          return makesSemen(t2) && !limitBlocks(t2, "breed");
         case "luxury":
-          return !hasRole(t, ROLE.LUXURY);
+          return !hasRole(t2, ROLE.LUXURY);
         case "grace":
-          return makesMilk(t) && (r.quotaGrace || 0) < 2;
+          return makesMilk(t2) && (r.quotaGrace || 0) < 2;
         case "release":
-          return stockedNow(t) || !!r.penned || benchedNow(t);
+          return stockedNow(t2) || !!r.penned || benchedNow(t2);
         case "heat":
           return !/\bheat/i.test(String(r.limits || ""));
         default:
           return true;
       }
     }
-    function runAct(act, t, by) {
+    function runAct(act, t2, by) {
       const { name, arg, arg2 } = parseAct(act), n = parseFloat(arg);
       const spinner = by && by !== CFG.BOT_MEMBER ? by : CFG.BOT_MEMBER;
       switch (name) {
         case "":
           return "";
         case "potion":
-          return givePotion(t, arg, spinner, "off the wheel") ? "" : null;
+          return givePotion(t2, arg, spinner, "off the wheel") ? "" : null;
         case "dare":
-          return giveDare(t, spinner, arg === "reckless") ? "" : null;
+          return giveDare(t2, spinner, arg === "reckless") ? "" : null;
         case "stocks":
-          putInStocks(t, Math.max(5, Math.min(CFG.STOCKS_MAX_MIN, n || 20)), spinner);
+          putInStocks(t2, Math.max(5, Math.min(CFG.STOCKS_MAX_MIN, n || 20)), spinner);
           return "";
         case "pen":
-          return penIn(t, Math.max(5, Math.min(240, n || 30)), spinner, arg2 || null) ? "" : null;
+          return penIn(t2, Math.max(5, Math.min(240, n || 30)), spinner, arg2 || null) ? "" : null;
         case "milkstall":
-          return penIn(t, Math.max(5, Math.min(120, n || 30)), spinner, "milking") ? "" : null;
+          return penIn(t2, Math.max(5, Math.min(120, n || 30)), spinner, "milking") ? "" : null;
         case "glory": {
           const d = addonData("glory-stalls"), mins = Math.max(10, Math.min(240, n || 30));
           d.shifts = d.shifts || {};
-          d.shifts[t] = { until: Date.now() + mins * 6e4, by: spinner, punish: true };
-          const free = Object.entries(L2.spots || {}).filter(([k]) => /^glory-\d+$/.test(k)).find(([, s]) => !(W.ChatRoomCharacter || []).some((c) => c.MemberNumber !== t && c.MapData && c.MapData.Pos && c.MapData.Pos.X === s.X && c.MapData.Pos.Y === s.Y));
-          if (free) teleport(t, { X: free[1].X, Y: free[1].Y }, true);
+          d.shifts[t2] = { until: Date.now() + mins * 6e4, by: spinner, punish: true };
+          const free = Object.entries(L2.spots || {}).filter(([k]) => /^glory-\d+$/.test(k)).find(([, s]) => !(W.ChatRoomCharacter || []).some((c) => c.MemberNumber !== t2 && c.MapData && c.MapData.Pos && c.MapData.Pos.X === s.X && c.MapData.Pos.Y === s.Y));
+          if (free) teleport(t2, { X: free[1].X, Y: free[1].Y }, true);
           saveLedger();
-          tell(t, "\u{1F573}\uFE0F The wheel sentenced you to " + mins + " minutes in the glory stalls" + (free ? ", " + free[0].replace("glory-", "stall ") : ". Find a free stall") + ". Strangers come more often on a punishment shift. Your safeword still works.");
+          tell(t2, "\u{1F573}\uFE0F The wheel sentenced you to " + mins + " minutes in the glory stalls" + (free ? ", " + free[0].replace("glory-", "stall ") : ". Find a free stall") + ". Strangers come more often on a punishment shift. Your safeword still works.");
           return "";
         }
         case "bench":
-          return benchIn(t, Math.max(5, Math.min(CFG.BENCH_MAX_MIN, n || 20)), spinner, "the wheel") ? "" : null;
+          return benchIn(t2, Math.max(5, Math.min(CFG.BENCH_MAX_MIN, n || 20)), spinner, "the wheel") ? "" : null;
         case "leash": {
-          state.leashes.set(t, by);
+          state.leashes.set(t2, by);
           const mins = Math.max(5, Math.min(120, n || 20));
-          whisper(t, "\u{1F9AE} You're on " + plainName(by) + "'s lead for " + mins + " minutes, sweetie. Wherever they go, you go. Safeword ends it.");
+          whisper(t2, "\u{1F9AE} You're on " + plainName(by) + "'s lead for " + mins + " minutes, sweetie. Wherever they go, you go. Safeword ends it.");
           later(() => {
-            if (state.leashes.get(t) === by) {
-              state.leashes.delete(t);
-              whisper(t, "\u{1F9AE} Your time on the lead is up, sugar.");
+            if (state.leashes.get(t2) === by) {
+              state.leashes.delete(t2);
+              whisper(t2, "\u{1F9AE} Your time on the lead is up, sugar.");
             }
           }, mins * 6e4);
           return "";
         }
         case "denial": {
-          const p = prodOf(t);
+          const p = prodOf(t2);
           p.deniedUntil = Math.max(p.deniedUntil || 0, Date.now() + Math.max(0.25, Math.min(24, n || 2)) * 36e5);
           saveLedger();
           return "";
         }
         case "ribbons":
-          return earnRibbons(t, Math.max(1, Math.min(50, n || 3)), "a lucky spin", CFG.BOT_MEMBER, true) ? "" : null;
+          return earnRibbons(t2, Math.max(1, Math.min(50, n || 3)), "a lucky spin", CFG.BOT_MEMBER, true) ? "" : null;
         case "fine": {
-          fineRibbons(t, Math.max(1, Math.min(50, n || 2)), "the wheel", spinner);
+          fineRibbons(t2, Math.max(1, Math.min(50, n || 2)), "the wheel", spinner);
           return "";
         }
         case "luxury": {
-          const r = rec(t);
-          if (hasRole(t, ROLE.LUXURY)) return null;
+          const r = rec(t2);
+          if (hasRole(t2, ROLE.LUXURY)) return null;
           r.roles.push(ROLE.LUXURY);
           r.luxuryTemp = true;
           r.luxuryHours = Math.max(0.5, Math.min(24, n || 1));
           r.luxuryUntil = Date.now() + r.luxuryHours * 36e5;
           saveLedger();
           try {
-            syncKeys(t, true);
+            syncKeys(t2, true);
           } catch (e) {
           }
           return "";
         }
         case "grace": {
-          const r = rec(t);
+          const r = rec(t2);
           r.quotaGrace = Math.min(2, (r.quotaGrace || 0) + 1);
           saveLedger();
           return "";
         }
         case "release": {
-          const r = rec(t);
+          const r = rec(t2);
           if (r.stocked) r.stocked = null;
-          unpen(t, true);
-          unbench(t, "staff");
+          unpen(t2, true);
+          unbench(t2, "staff");
           saveLedger();
           return "";
         }
         case "heat":
-          startHeat(t, spinner, Math.max(0.25, Math.min(24, n || 1)));
+          startHeat(t2, spinner, Math.max(0.25, Math.min(24, n || 1)));
           return "";
         default:
           return null;
       }
     }
-    function spinWheel(by, t, kind, actingAs) {
+    function spinWheel(by, t2, kind, actingAs) {
       const custom = (L2.wheel || []).map((e) => Object.assign({ custom: true }, e));
       const farm = L2.wheelFarm === false ? [] : FARM_SLICES;
-      let all = custom.concat(farm).filter((e) => wheelAllowed(e, t) && actPossible(e.act, t, by));
+      let all = custom.concat(farm).filter((e) => wheelAllowed(e, t2) && actPossible(e.act, t2, by));
       if (kind === "lucky") all = Math.random() < 0.8 ? all.filter((e) => e.kind === "reward") : all;
       else if (["reward", "punish", "silly"].includes(kind)) all = all.filter((e) => e.kind === kind);
       for (let tries = 0; tries < 5 && all.length; tries++) {
         const e = all[Math.floor(Math.random() * all.length)];
-        const res = runAct(e.act, t, by);
+        const res = runAct(e.act, t2, by);
         if (res === null) {
           all = all.filter((x) => x !== e);
           continue;
         }
         const icon = e.kind === "reward" ? "\u{1F36C} " : e.kind === "silly" ? "\u{1F3AD} " : "\u{1F53B} ";
-        audit(by, "SPIN", t + " " + String(e.text).slice(0, 50) + (e.act ? " => " + e.act : ""));
-        say2("\u{1F3A1} Round and round she goes! " + (by === t ? plainName(t) + " spins the wheel" : plainName(by === CFG.BOT_MEMBER ? t : by) + " spins the wheel for " + plainName(t)) + "\u2026 " + icon + fill(e.text, t), false, t);
+        audit(by, "SPIN", t2 + " " + String(e.text).slice(0, 50) + (e.act ? " => " + e.act : ""));
+        say2("\u{1F3A1} Round and round she goes! " + (by === t2 ? plainName(t2) + " spins the wheel" : plainName(by === CFG.BOT_MEMBER ? t2 : by) + " spins the wheel for " + plainName(t2)) + "\u2026 " + icon + fill(e.text, t2), false, t2);
         syncCompanions(true);
         return e;
       }
@@ -22344,7 +22373,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       return d.pop();
     }
-    const benchFill = (t, v) => String(t).replace(/%t/g, v.t).replace(/%u/g, v.u || "").replace(/%ml/g, v.ml || "").replace(/%n/g, String(v.n || ""));
+    const benchFill = (t2, v) => String(t2).replace(/%t/g, v.t).replace(/%u/g, v.u || "").replace(/%ml/g, v.ml || "").replace(/%n/g, String(v.n || ""));
     const BENCH_LINES = {
       on: [
         "%t is walked to the use bench, bent over the worn wood and strapped down at the waist and ankles, bottom up and open to anybody who wanders by.",
@@ -22486,7 +22515,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     function benchUse(sender, args, R) {
-      let t = null, holeArg = null;
+      let t2 = null, holeArg = null;
       for (const a of args) {
         const h = benchHole(a);
         if (h) {
@@ -22494,18 +22523,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
           continue;
         }
         const m = resolveTarget(a);
-        if (m && benchedNow(m)) t = m;
+        if (m && benchedNow(m)) t2 = m;
       }
       const near2 = (m) => {
         const p = posOf(sender), q = posOf(m);
         return p && q && Math.max(Math.abs(p.X - q.X), Math.abs(p.Y - q.Y)) <= 2;
       };
-      if (!t) t = benchedHere().find(near2) || null;
-      if (!t) {
+      if (!t2) t2 = benchedHere().find(near2) || null;
+      if (!t2) {
         R(benchedHere().length ? "Get right up to the bench first, sugar (within a couple of steps). ?bench shows who's on it." : "Nobody's on the use bench right now, sugar.");
         return;
       }
-      if (t === sender) {
+      if (t2 === sender) {
         R("You can't use yourself, sugar. Just wait. Somebody'll be along.");
         return;
       }
@@ -22513,19 +22542,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("You need to be on the farm's books to use the bench, sugar. ?apply gets you started.");
         return;
       }
-      if (!onMap(sender) || !near2(t)) {
-        R("Get right up to " + plainName(t) + " on the bench first, sugar.");
+      if (!onMap(sender) || !near2(t2)) {
+        R("Get right up to " + plainName(t2) + " on the bench first, sugar.");
         return;
       }
       state.benchBusy = state.benchBusy || /* @__PURE__ */ new Map();
-      const last = state.benchBusy.get(t + ":" + sender) || 0;
+      const last = state.benchBusy.get(t2 + ":" + sender) || 0;
       if (Date.now() - last < CFG.BENCH_REUSE_SEC * 1e3) {
         R("Give it a minute, sugar. Let somebody else have a turn.");
         return;
       }
-      const open = benchOpenHoles(t);
+      const open = benchOpenHoles(t2);
       if (!open.length) {
-        R(plainName(t) + " is all covered up right now (gag, chastity, a plug), sugar.");
+        R(plainName(t2) + " is all covered up right now (gag, chastity, a plug), sugar.");
         return;
       }
       const hole = holeArg || open[Math.floor(Math.random() * open.length)];
@@ -22533,12 +22562,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("That one's closed off, sugar. Try " + open.map((h) => BENCH_HOLES[h]).join(" or ") + ".");
         return;
       }
-      const sp = prodOf(sender), tp = prodOf(t), rt = rec(t);
+      const sp = prodOf(sender), tp = prodOf(t2), rt = rec(t2);
       if (makesSemen(sender) && holeBlocked(sender, "penis")) {
         R("You're locked up, sugar. Can't use the bench like that.");
         return;
       }
-      state.benchBusy.set(t + ":" + sender, Date.now());
+      state.benchBusy.set(t2 + ":" + sender, Date.now());
       let load = 0, pent = false;
       if (makesSemen(sender) && sp && !(sp.deniedUntil > Date.now())) {
         pent = !!sp.pentUp;
@@ -22554,7 +22583,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
       const inside = load >= 1 && (hole === "mouth" || !!rt.breedable);
-      const vars = { t: plainName(t), u: plainName(sender), ml: ml(load) };
+      const vars = { t: plainName(t2), u: plainName(sender), ml: ml(load) };
       let line;
       if (!load) line = hole === "mouth" ? benchLine("drymouth", BENCH_LINES.drymouth || BENCH_LINES.dry) : benchLine("dry", BENCH_LINES.dry).replace(/%h/g, BENCH_HOLES[hole]);
       else if (!inside) line = benchLine("over", BENCH_LINES.over).replace(/%h/g, BENCH_HOLES[hole]);
@@ -22562,16 +22591,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (pent && load) line += " Pent up as %u was, it just kept comin'.";
       let caught = null;
       if (inside) {
-        const kept = Math.min(load, holdRoom(t, Math.max(0, capacity(t) - heldTotal(tp))));
+        const kept = Math.min(load, holdRoom(t2, Math.max(0, capacity(t2) - heldTotal(tp))));
         tp.held[hole] = (tp.held[hole] || 0) + kept;
         tp.totals.received = (tp.totals.received || 0) + kept;
         tp.lastStud = sender;
-        lscgSplatAt(t, HOLE_SPLAT[hole] || ["ItemVulva"], plainName(sender));
-        if (hole === "mouth") tp.milk = Math.min(milkCap(t), tp.milk + kept * CFG.PROD.SWALLOW_TO_MILK);
-        if (canCatchIn(t, hole)) {
+        try {
+          hookedDose(t2, sender, kept, "cum", hole);
+        } catch (e) {
+          warn("hooked:", e);
+        }
+        lscgSplatAt(t2, HOLE_SPLAT[hole] || ["ItemVulva"], plainName(sender));
+        if (hole === "mouth") tp.milk = Math.min(milkCap(t2), tp.milk + kept * CFG.PROD.SWALLOW_TO_MILK);
+        if (canCatchIn(t2, hole)) {
           sp.totals.covers = (sp.totals.covers || 0) + 1;
           tp.lastFill = { at: Date.now(), stud: sender, ml: kept };
-          if (rt.fertile && !limitBlocks(t, "breed")) caught = rollConception(t, sender, kept, pent ? CFG.PENTUP_FERT_X : 1, hole);
+          if (rt.fertile && !limitBlocks(t2, "breed")) caught = rollConception(t2, sender, kept, pent ? CFG.PENTUP_FERT_X : 1, hole);
           if (caught) {
             sp.totals.conceived = (sp.totals.conceived || 0) + 1;
             rollBoard();
@@ -22580,31 +22614,31 @@ The drones never all make it to the case. %u stays as it is, achin'.
             Y.s[sender] = (Y.s[sender] || 0) + 1;
           }
         }
-        addonsEmit("bred", sender, t, hole, load, caught);
-      } else if (load) paintOn(t, hole === "mouth" ? "face" : "back", sender);
-      tally(t);
+        addonsEmit("bred", sender, t2, hole, load, caught);
+      } else if (load) paintOn(t2, hole === "mouth" ? "face" : "back", sender);
+      tally(t2);
       const b = rt.benched;
       b.uses++;
       const W02 = benchWeek();
-      W02.n[t] = (W02.n[t] || 0) + 1;
+      W02.n[t2] = (W02.n[t2] || 0) + 1;
       W02.by[sender] = (W02.by[sender] || 0) + 1;
       saveLedger();
-      audit(sender, "BENCH_USE", t + " " + hole + (load ? " " + Math.round(load) + "mL" : ""));
+      audit(sender, "BENCH_USE", t2 + " " + hole + (load ? " " + Math.round(load) + "mL" : ""));
       {
-        const tb = Math.random() < 0.7 ? tailBit(t, hole, sender) : "";
+        const tb = Math.random() < 0.7 ? tailBit(t2, hole, sender) : "";
         if (tb) line += " " + tb.replace(/%/g, "");
       }
       {
-        const pb = Math.random() < 0.7 ? potionBit(t) : "";
+        const pb = Math.random() < 0.7 ? potionBit(t2) : "";
         if (pb) line += " " + pb.replace(/%/g, "");
       }
-      emote("\u{1FAB5} " + benchFill(line, vars), t, [sender]);
-      face(t, inside ? "bred" : "afterglow", 40);
-      sound(t, "wet");
+      emote("\u{1FAB5} " + benchFill(line, vars), t2, [sender]);
+      face(t2, inside ? "bred" : "afterglow", 40);
+      sound(t2, "wet");
       if (b.uses % 3 === 0) later(() => {
-        if (benchedNow(t)) emote("\u{1FAB5} " + benchFill(benchLine("tally", BENCH_LINES.tally), { t: plainName(t), n: b.uses }), t);
+        if (benchedNow(t2)) emote("\u{1FAB5} " + benchFill(benchLine("tally", BENCH_LINES.tally), { t: plainName(t2), n: b.uses }), t2);
       }, 4e3);
-      if (caught === "new") later(() => tell(t, "\u{1F37C} A warm, heavy feelin' settles low in your belly, sugar. Somethin' from the bench took. (?stats shows it)"), 2e4);
+      if (caught === "new") later(() => tell(t2, "\u{1F37C} A warm, heavy feelin' settles low in your belly, sugar. Somethin' from the bench took. (?stats shows it)"), 2e4);
     }
     function benchText(mn) {
       const r = rec(mn), here = Object.keys(L2.people).map(Number).filter(benchedNow);
@@ -22634,12 +22668,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("Only staff let somebody off the bench early, sugar. Your safeword always works for yourself.");
           return;
         }
-        const t2 = resolveTarget(args[0]);
-        if (!t2 || !unbench(t2, "staff")) {
+        const t3 = resolveTarget(args[0]);
+        if (!t3 || !unbench(t3, "staff")) {
           R("They're not on the bench, hon. ?unbench <who>");
           return;
         }
-        R("\u{1FAB5} Let " + plainName(t2) + " up off the bench.");
+        R("\u{1FAB5} Let " + plainName(t3) + " up off the bench.");
         return;
       }
       if (sub === "on" || sub === "off") {
@@ -22666,30 +22700,30 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R(benchText(sender));
         return;
       }
-      let t, minArg;
+      let t2, minArg;
       if (sub === "me" || sub === "myself") {
-        t = sender;
+        t2 = sender;
         minArg = args[1];
       } else {
         if (!isStaff(sender)) {
           R("Only staff put somebody on the bench, sugar (the wheel does too). You can volunteer: ?bench me 30.");
           return;
         }
-        t = resolveTarget(args[0]);
+        t2 = resolveTarget(args[0]);
         minArg = args[1];
       }
-      if (!t || !rec(t)) {
+      if (!t2 || !rec(t2)) {
         R("Who's goin' on the bench, sugar? ?bench <who> [minutes, 5-120]");
         return;
       }
       const mins = Math.max(5, Math.min(CFG.BENCH_MAX_MIN, parseInt(minArg, 10) || 30));
-      const why = benchWhyNot(t);
+      const why = benchWhyNot(t2);
       if (why) {
-        R(t === sender ? why.replace(plainName(t) + " hasn't said", "You haven't said").replace(plainName(t) + " needs", "You need").replace(plainName(t) + " is already", "You're already").replace(plainName(t) + "'s limits", "Your limits") : why);
+        R(t2 === sender ? why.replace(plainName(t2) + " hasn't said", "You haven't said").replace(plainName(t2) + " needs", "You need").replace(plainName(t2) + " is already", "You're already").replace(plainName(t2) + "'s limits", "Your limits") : why);
         return;
       }
-      benchIn(t, mins, sender, t === sender ? "volunteered" : "staff");
-      R(t === sender ? "\u{1FAB5} Strappin' you in for " + mins + " minutes, sugar." : "\u{1FAB5} " + plainName(t) + " is on the use bench for " + mins + " minutes.");
+      benchIn(t2, mins, sender, t2 === sender ? "volunteered" : "staff");
+      R(t2 === sender ? "\u{1FAB5} Strappin' you in for " + mins + " minutes, sugar." : "\u{1FAB5} " + plainName(t2) + " is on the use bench for " + mins + " minutes.");
     }
     addCommand("bench use", { topic: "bench", run: (c) => benchCommand(c.cmd, c.sender, c.args, c.R) });
     addCommand("unbench", { topic: "bench", staff: true, run: (c) => benchCommand(c.cmd, c.sender, c.args, c.R) });
@@ -22799,10 +22833,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!since || Date.now() - since < CFG.AWAY_H * 36e5) return;
       later(() => {
         if (!onMap(mn) && !charFor(mn)) return;
-        const t = awayText(mn, since);
-        if (!t) return;
-        if (hasCompanion(mn)) toCompanion(mn, t, "notice");
-        else tell(mn, t);
+        const t2 = awayText(mn, since);
+        if (!t2) return;
+        if (hasCompanion(mn)) toCompanion(mn, t2, "notice");
+        else tell(mn, t2);
       }, 12e3);
     }
     function markLeft(mn) {
@@ -22944,12 +22978,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const FB_KINDS = { feedback: "\u{1F4AC}", idea: "\u{1F4A1}", bug: "\u{1F41B}", meh: "\u{1F44E}", more: "\u2764\uFE0F" };
     function noteLine(mn, text) {
       if (!mn || mn === CFG.BOT_MEMBER) return;
-      const t = String(text || "").replace(/^\*/, "").trim();
-      if (t.length < 25) return;
+      const t2 = String(text || "").replace(/^\*/, "").trim();
+      if (t2.length < 25) return;
       state.lastLines = state.lastLines || /* @__PURE__ */ new Map();
       const a = state.lastLines.get(mn) || [];
-      if (a[a.length - 1] === t) return;
-      a.push(t);
+      if (a[a.length - 1] === t2) return;
+      a.push(t2);
       if (a.length > 5) a.shift();
       state.lastLines.set(mn, a);
     }
@@ -23107,7 +23141,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function subFrom(mn, m) {
       const r = rec(mn), list2 = subsLedger(), kind = String(m.kind || "");
-      const no = (t) => toCompanion(mn, "\u{1F4EC} " + t, "reply");
+      const no = (t2) => toCompanion(mn, "\u{1F4EC} " + t2, "reply");
       if (!SUB_KINDS[kind]) return no("That's not somethin' I know how to take, sugar.");
       if (!r && !charFor(mn)) return no("You'll need to be on the farm to send that, sugar.");
       const today = list2.filter((s2) => s2.mn === mn && Date.now() - s2.t < 864e5).length;
@@ -23233,11 +23267,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function subSay(pool, mn, chance) {
       const p = chance == null ? SUB_LINE_CHANCE[pool.split(":")[0]] || 0.3 : chance;
       if (!mn || Math.random() >= p) return false;
-      const t = subLinePick(pool);
-      if (!t) return false;
+      const t2 = subLinePick(pool);
+      if (!t2) return false;
       later(() => {
         try {
-          if (charFor(mn)) emote("\u2728 " + tFill(t, mn), mn);
+          if (charFor(mn)) emote("\u2728 " + tFill(t2, mn), mn);
         } catch (e) {
           warn("sub line:", e);
         }
@@ -23246,9 +23280,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function subTrapBeats(kind, beats) {
       if (!Array.isArray(beats) || beats.length < 2 || Math.random() >= SUB_LINE_CHANCE.trap) return beats;
-      const t = subLinePick("trap:" + kind) || subLinePick("trap:any");
-      if (!t) return beats;
-      return beats.slice(0, -1).concat([[t]], [beats[beats.length - 1]]);
+      const t2 = subLinePick("trap:" + kind) || subLinePick("trap:any");
+      if (!t2) return beats;
+      return beats.slice(0, -1).concat([[t2]], [beats[beats.length - 1]]);
     }
     function subWear(mn, m) {
       if (!isProprietor(mn)) return;
@@ -23405,11 +23439,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ]
     };
     function tailBit(mn, hole, by, mood) {
-      const t = tailOf(mn);
-      if (!t) return "";
-      const pool = mood === "milk" ? TAIL_BITS.milk : t.plug ? TAIL_BITS.plug.concat(TAIL_BITS.swish) : hole === "mouth" ? TAIL_BITS.swish : TAIL_BITS.lift.concat(TAIL_BITS.swish);
+      const t2 = tailOf(mn);
+      if (!t2) return "";
+      const pool = mood === "milk" ? TAIL_BITS.milk : t2.plug ? TAIL_BITS.plug.concat(TAIL_BITS.swish) : hole === "mouth" ? TAIL_BITS.swish : TAIL_BITS.lift.concat(TAIL_BITS.swish);
       const line = pickFresh("tail:" + mn, pool);
-      return line.replace(/%n/g, plainName(mn)).replace(/%u/g, by ? typeof by === "string" ? by : plainName(by) : "somebody").replace(/%t/g, (t.kind ? t.kind + " " : "") + "tail");
+      return line.replace(/%n/g, plainName(mn)).replace(/%u/g, by ? typeof by === "string" ? by : plainName(by) : "somebody").replace(/%t/g, (t2.kind ? t2.kind + " " : "") + "tail");
     }
     const SPLAT_AREAS = {
       mouth: ["face", "forehead", "face"],
@@ -23662,15 +23696,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     const tinyMl = (v) => {
-      const t = String(v && v.ml || ""), n = parseFloat(t.replace(/[^0-9.]/g, "")) * (/\d\s*L\b/.test(t) ? 1e3 : 1);
+      const t2 = String(v && v.ml || ""), n = parseFloat(t2.replace(/[^0-9.]/g, "")) * (/\d\s*L\b/.test(t2) ? 1e3 : 1);
       return v && v.ml !== void 0 && v.ml !== "" && Number.isFinite(n) && n < 15;
     };
-    const mlWords = (t, v) => !tinyMl(v) ? t : t.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1").replace(/the extra %ml\b/g, "the last few drops").replace(/%ml (extra|more)\b/g, "the last few drops").replace(/%ml of /g, "a flood of ").replace(/with %ml\b/g, "with a flood").replace(/%ml/g, "more than they could hold");
-    const throatWay = (t, v) => /throat|mouth/.test(String(v && v.h || "")) ? t.replace(/\bup (their|his|her) %h/g, "down $1 %h") : t;
-    const anMark = (t) => String(t).replace(/\b([Aa]) (%(?:c|h|x)\b)/g, "$1$2");
-    const anFix = (t) => String(t).replace(/([Aa])\u0001(\S*)/g, (m, A, w) => A + (/^(?!uni|use|usu|ur[aio]|eu|ewe|one\b|once)[aeiou]/i.test(w) ? "n " : " ") + w);
-    const tFill = (t, mn, v) => anFix(tFill0(anMark(t), mn, v));
-    const tFill0 = (t, mn, v) => bodyWords(mn, throatWay(mlWords(t, v), v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, v && v.ml || "").replace(/%c/g, v && v.c || "").replace(/%h/g, v && v.h || "").replace(/%x/g, v && v.x || "").replace(/^(\s*["“]?)([a-z])/, (m, a, b) => a + b.toUpperCase());
+    const mlWords = (t2, v) => !tinyMl(v) ? t2 : t2.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1").replace(/the extra %ml\b/g, "the last few drops").replace(/%ml (extra|more)\b/g, "the last few drops").replace(/%ml of /g, "a flood of ").replace(/with %ml\b/g, "with a flood").replace(/%ml/g, "more than they could hold");
+    const throatWay = (t2, v) => /throat|mouth/.test(String(v && v.h || "")) ? t2.replace(/\bup (their|his|her) %h/g, "down $1 %h") : t2;
+    const anMark = (t2) => String(t2).replace(/\b([Aa]) (%(?:c|h|x)\b)/g, "$1$2");
+    const anFix = (t2) => String(t2).replace(/([Aa])\u0001(\S*)/g, (m, A, w) => A + (/^(?!uni|use|usu|ur[aio]|eu|ewe|one\b|once)[aeiou]/i.test(w) ? "n " : " ") + w);
+    const tFill = (t2, mn, v) => anFix(tFill0(anMark(t2), mn, v));
+    const tFill0 = (t2, mn, v) => bodyWords(mn, throatWay(mlWords(t2, v), v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, v && v.ml || "").replace(/%c/g, v && v.c || "").replace(/%h/g, v && v.h || "").replace(/%x/g, v && v.x || "").replace(/^(\s*["“]?)([a-z])/, (m, a, b) => a + b.toUpperCase());
     const INTRO_END = "~the hold goes on~";
     const TRAP_CUM_RX = /\b(cums\b|cum (on|round|for|again|hard|harder|without|so|till|like)\b|they cum\b|(?<!no )cummin'|comes apart|came (hard|again|apart|so)\b|orgasms?\b|climax)/i;
     const DENIED_BEATS = [
@@ -23700,12 +23734,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       beats = beats.map((b, i) => {
         const pool = Array.isArray(b) ? b : [b];
-        let t = null;
+        let t2 = null;
         try {
-          t = pickFor(mn, "trap:" + kind + ":" + (i + 1), pool);
+          t2 = pickFor(mn, "trap:" + kind + ":" + (i + 1), pool);
         } catch (e) {
         }
-        return t ? [t] : pool;
+        return t2 ? [t2] : pool;
       });
       const cast = trapCast(beats);
       beats = deepenBeats(mn, kind, beats, cast, opts && opts.depth);
@@ -23884,6 +23918,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       p.held[hole] = (p.held[hole] || 0) + kept;
       p.totals.received += kept;
       try {
+        hookedDose(mn, 0, kept, "cum", hole);
+      } catch (e) {
+        warn("hooked:", e);
+      }
+      try {
         holeTook(mn, hole, kept);
       } catch (e) {
         warn("holes:", e);
@@ -23984,7 +24023,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       switch (kind) {
         case "injector": {
           const loaded = L2.trapLoads && spot && L2.trapLoads[spot];
-          const pool = INJECTOR_LOADS.filter((t) => (!/lactation|udder/.test(t) || makesMilk(mn)) && (!/virility/.test(t) || makesSemen(mn)) && (!/heat/.test(t) || !limitBlocks(mn, "heat")) && (!/egg/.test(t) || !limitBlocks(mn, "eggs")) && (!/fertil|hyper/.test(t) || !limitBlocks(mn, "breed")));
+          const pool = INJECTOR_LOADS.filter((t2) => (!/lactation|udder/.test(t2) || makesMilk(mn)) && (!/virility/.test(t2) || makesSemen(mn)) && (!/heat/.test(t2) || !limitBlocks(mn, "heat")) && (!/egg/.test(t2) || !limitBlocks(mn, "eggs")) && (!/fertil|hyper/.test(t2) || !limitBlocks(mn, "breed")));
           const text = loaded || pool[Math.floor(Math.random() * pool.length)] || "ass growth";
           trapHold(mn, 2, "the injector post");
           trapRun(mn, kind, T.beats, () => {
@@ -24007,7 +24046,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           break;
         }
         case "breeder": {
-          const types = Object.keys(CFG.PENIS_TYPES).filter((t) => t !== "double" && t !== "human"), type = types[Math.floor(Math.random() * types.length)];
+          const types = Object.keys(CFG.PENIS_TYPES).filter((t2) => t2 !== "double" && t2 !== "human"), type = types[Math.floor(Math.random() * types.length)];
           const inside = !!r.breedable, hole = inside ? openHole(mn, "vulva") : null;
           v.c = CFG.PENIS_TYPES[type].label;
           v.h = hole ? TRAP_HOLE[hole] : "";
@@ -24251,7 +24290,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function trapWhyText(mn, asker) {
       const r = rec(mn), now = Date.now(), you = mn !== asker, nm = plainName(mn);
-      const own = (t) => you ? String(t) : String(t).replace(/\bthey've\b/g, "you've").replace(/\btheir\b/g, "your").replace(/\bthey\b/g, "you").replace(/\bthem\b/g, "you");
+      const own = (t2) => you ? String(t2) : String(t2).replace(/\bthey've\b/g, "you've").replace(/\btheir\b/g, "your").replace(/\bthey\b/g, "you").replace(/\bthem\b/g, "you");
       const mmss = (ms) => {
         const s = Math.max(0, Math.ceil(ms / 1e3));
         return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
@@ -24349,11 +24388,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const OVI_WORDS = ["ovipositor"];
     const FEED_WORDS = ["auto-feed", "autofeed", "auto feeder", "self-feed", "force-feed", "forcefeed"];
     function feedKind(text, r) {
-      const t = String(text || "").toLowerCase();
-      if (r && r.watersports && /piss|golden|urin/.test(t)) return "piss";
-      if (/\b(cum|semen|seed|spunk|jizz|protein)\b|stud cream/.test(t)) return "cum";
-      if (/\b(milk|cream|formula)\b/.test(t)) return "milk";
-      if (/\bwater\b/.test(t) && !/slop|mash|oat|gruel|porridge|kibble|grain|food|meal|chow|feed bag/.test(t)) return "water";
+      const t2 = String(text || "").toLowerCase();
+      if (r && r.watersports && /piss|golden|urin/.test(t2)) return "piss";
+      if (/\b(cum|semen|seed|spunk|jizz|protein)\b|stud cream/.test(t2)) return "cum";
+      if (/\b(milk|cream|formula)\b/.test(t2)) return "milk";
+      if (/\bwater\b/.test(t2) && !/slop|mash|oat|gruel|porridge|kibble|grain|food|meal|chow|feed bag/.test(t2)) return "water";
       return "slop";
     }
     const TOY_GROUPS = { ItemMouth: "mouth", ItemMouth2: "mouth", ItemMouth3: "mouth", ItemVulva: "vulva", ItemButt: "butt", ItemPelvis: "vulva", ItemDevices: "vulva", ItemVulvaPiercings: "vulva" };
@@ -24382,12 +24421,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
           const g = it.Asset.Group.Name, text = craftText(it), key = g + ":" + (it.Craft.Name || it.Asset.Name);
           if (!text || !/^Item/.test(g)) continue;
           const due = (k, mins) => {
-            const t = p.toyAt[k + key];
-            if (!t) {
+            const t2 = p.toyAt[k + key];
+            if (!t2) {
               p.toyAt[k + key] = now + mins * 6e4 * (0.3 + Math.random() * 0.4);
               return false;
             }
-            if (now < t) return false;
+            if (now < t2) return false;
             p.toyAt[k + key] = now + mins * 6e4 * (0.8 + Math.random() * 0.4);
             return true;
           };
@@ -24550,16 +24589,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
           return true;
         }
         if (a0 === "why") {
-          const t = args[1] ? resolveTarget(args[1]) : sender;
-          if (args[1] && !t) {
+          const t2 = args[1] ? resolveTarget(args[1]) : sender;
+          if (args[1] && !t2) {
             R("Who, sugar? ?trap why, or (staff) ?trap why <who>.");
             return true;
           }
-          if (t !== sender && !isStaff(sender)) {
+          if (t2 !== sender && !isStaff(sender)) {
             R("You can ask about your own traps, sugar: ?trap why.");
             return true;
           }
-          R(trapWhyText(t, sender));
+          R(trapWhyText(t2, sender));
           return true;
         }
         if (a0 && TRAP_KINDS[a0]) {
@@ -24685,28 +24724,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
             R("Springin' traps by hand is just for the proprietors, sugar.");
             return true;
           }
-          const t = resolveTarget(args[1]), k = String(args[2] || "random").toLowerCase();
-          if (!t || k !== "random" && !TRAP_KINDS[k]) {
+          const t2 = resolveTarget(args[1]), k = String(args[2] || "random").toLowerCase();
+          if (!t2 || k !== "random" && !TRAP_KINDS[k]) {
             R("?trap spring <who> <kind>, sugar. Kinds: " + Object.keys(TRAP_KINDS).join(", ") + ". Leave the kind off for pot luck.");
             return true;
           }
-          if (!charFor(t)) {
-            R(plainName(t) + " isn't here, sugar.");
+          if (!charFor(t2)) {
+            R(plainName(t2) + " isn't here, sugar.");
             return true;
           }
           state.trapByHand = true;
           let why;
           try {
-            why = springTrap(t, k, "", true);
+            why = springTrap(t2, k, "", true);
           } finally {
             state.trapByHand = false;
           }
           if (!why) {
-            const tr = rec(t);
+            const tr = rec(t2);
             tr.trapAt = Date.now();
             saveLedger();
           }
-          R(why ? "\u{1F9EA} That trap won't spring on " + plainName(t) + ": " + why + "." : "\u{1F9EA} Sprung on " + plainName(t) + ".");
+          R(why ? "\u{1F9EA} That trap won't spring on " + plainName(t2) + ": " + why + "." : "\u{1F9EA} Sprung on " + plainName(t2) + ".");
           return true;
         }
         const spots = trapSpots(), water = waterSpots();
@@ -27192,14 +27231,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       },
       wheel(mn) {
         const r = rec(mn), hole = r.breedable && !limitBlocks(mn, "breed") ? openHole(mn, "vulva") : null, v = { h: hole && hole !== "mouth" ? TRAP_HOLE[hole] : "" };
-        const types = Object.keys(CFG.PENIS_TYPES).filter((t) => t !== "double"), spun = [0, 1, 2].map(() => types[Math.floor(Math.random() * types.length)]);
-        const L3 = TRAPS3_LINES.wheel, label = (t) => CFG.PENIS_TYPES[t].label;
-        const spins = spun.map((t, i) => (v.h ? L3.spinIn : L3.spinOver).map((line) => line.replace(/%c/g, label(t)).replace(/%i/g, ["First", "Second", "Third"][i])));
+        const types = Object.keys(CFG.PENIS_TYPES).filter((t2) => t2 !== "double"), spun = [0, 1, 2].map(() => types[Math.floor(Math.random() * types.length)]);
+        const L3 = TRAPS3_LINES.wheel, label = (t2) => CFG.PENIS_TYPES[t2].label;
+        const spins = spun.map((t2, i) => (v.h ? L3.spinIn : L3.spinOver).map((line) => line.replace(/%c/g, label(t2)).replace(/%i/g, ["First", "Second", "Third"][i])));
         trapHold(mn, 5, "the breedin' wheel");
         trapRun(mn, "wheel", [L3.strap].concat(spins), () => {
           let total = 0, took = null;
-          for (const t of spun) {
-            const load = (150 + Math.random() * 120) * (CFG.PENIS_TYPES[t].loadX || 1);
+          for (const t2 of spun) {
+            const load = (150 + Math.random() * 120) * (CFG.PENIS_TYPES[t2].loadX || 1);
             if (v.h) {
               total += trapFill(mn, hole, load, CFG.TRAP_OVERFULL);
               tally(mn);
@@ -27883,7 +27922,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       "mess-milk": { self: ["%b pours a pail of fresh milk over their own head."], other: ["%b tips a pail of fresh milk over %t's head, and it runs white down everything.", "%b soaks %t with a whole pail of milk from the parlour."] },
       "mess-piss": { self: ["%b stands in the trough and gets themselves good and soaked."], other: ["%b stands over %t and lets go, hot and golden, soakin' them through.", "%b marks %t properly, a long hot stream from the face down.", "%b has %t kneel and hosts them a golden shower, and doesn't miss a spot."] }
     };
-    const messFill = (t, by, to) => t.replace(/%b/g, plainName(by)).replace(/%t/g, plainName(to));
+    const messFill = (t2, by, to) => t2.replace(/%b/g, plainName(by)).replace(/%t/g, plainName(to));
     function messWhyNot(it, sender, to) {
       const r = rec(to);
       if (!r) return plainName(to) + " isn't on the books, sugar.";
@@ -29866,8 +29905,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const told = (beats || []).map((b) => [].concat(b).join(" ")).join(" ").replace(/\b(like|as if|as though|the way)\b[^,.;:!?]*/gi, " ");
       return { partner: HAS_PARTNER.test(told), people: HAS_PEOPLE.test(told) };
     }
-    function castFits(t, cast) {
-      return !cast || (cast.partner || !NEEDS_PARTNER.test(t)) && (cast.people || !NEEDS_PEOPLE.test(t));
+    function castFits(t2, cast) {
+      return !cast || (cast.partner || !NEEDS_PARTNER.test(t2)) && (cast.people || !NEEDS_PEOPLE.test(t2));
     }
     DEPTH_LINES.giggle = [
       "Every brush of air on %n's ribs sets them off again, and they squirm and wheeze and can't get away from their own skin.",
@@ -29956,15 +29995,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const out = beats.slice(), used = /* @__PURE__ */ new Set();
         for (let i = 0; i < n; i++) {
           const k = kinds[Math.floor(Math.random() * kinds.length)];
-          const own = (DEPTH_LINES[k] || []).filter((t) => castFits(t, cast));
+          const own = (DEPTH_LINES[k] || []).filter((t2) => castFits(t2, cast));
           const alone = cast && (k === "breed" ? !cast.partner : !cast.people);
           const all = !DEPTH_ALONE[k] || own.length >= 6 && !alone ? own : own.concat(DEPTH_ALONE[k]);
           if (!all.length) continue;
-          const left = all.filter((t) => !used.has(t)).sort(() => Math.random() - 0.5), size = Math.max(4, Math.ceil(left.length / n));
-          const plain = left.filter((t) => !/^\{/.test(t)).slice(0, 2);
-          const pool = plain.concat(left.filter((t) => !plain.includes(t)).slice(0, size - plain.length));
+          const left = all.filter((t2) => !used.has(t2)).sort(() => Math.random() - 0.5), size = Math.max(4, Math.ceil(left.length / n));
+          const plain = left.filter((t2) => !/^\{/.test(t2)).slice(0, 2);
+          const pool = plain.concat(left.filter((t2) => !plain.includes(t2)).slice(0, size - plain.length));
           if (!pool.length) continue;
-          pool.forEach((t) => used.add(t));
+          pool.forEach((t2) => used.add(t2));
           const lo = Math.max(1, Math.ceil((out.length - 1) / 2)), at = lo + Math.floor(Math.random() * (out.length - lo));
           out.splice(at, 0, pool.slice());
         }
@@ -29982,7 +30021,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const add = own || TRAP_SCENE[kind];
       if (!add || !add.length || !Array.isArray(beats) || beats.length < 2) return beats;
       const out = beats.slice(0, -1), last = beats[beats.length - 1];
-      const first = add[0] || [], inIt = first.filter((t) => SCENE_ACT.test(String(t))).length > first.length / 2;
+      const first = add[0] || [], inIt = first.filter((t2) => SCENE_ACT.test(String(t2))).length > first.length / 2;
       if (inIt) return out.concat(add.map((p) => p.slice()), [last]);
       out.splice(Math.min(2, out.length), 0, first.slice());
       return out.concat(add.slice(1).map((p) => p.slice()), [last]);
@@ -31808,28 +31847,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     const WASH_TAGS = /^(\[[a-z]+\])+/;
-    function washPick(t, key, pool, facts) {
-      const b = bodyOf(t), fits = pool.filter((l) => {
+    function washPick(t2, key, pool, facts) {
+      const b = bodyOf(t2), fits = pool.filter((l) => {
         const m = l.match(WASH_TAGS);
         return (!m || m[0].slice(1, -1).split("][").every((x) => facts.has(x))) && tagsFit(l.replace(WASH_TAGS, ""), b);
       });
       const own = fits.filter((l) => WASH_TAGS.test(l)), plain = fits.filter((l) => !WASH_TAGS.test(l));
       const use = own.length && (Math.random() < 0.7 || !plain.length) ? own : plain.length ? plain : pool.filter((l) => !WASH_TAGS.test(l));
-      return pickFor(t, key, use.map((l) => l.replace(WASH_TAGS, "")));
+      return pickFor(t2, key, use.map((l) => l.replace(WASH_TAGS, "")));
     }
-    function washNow(t) {
-      bodyMark(t, { wash: true });
-      const r = rec(t);
+    function washNow(t2) {
+      bodyMark(t2, { wash: true });
+      const r = rec(t2);
       if (r) {
         r.messKinds = null;
         r.rinse = null;
       }
-      const p = prodOf(t);
+      const p = prodOf(t2);
       if (p) p.painted = null;
-      aftermathWash(t);
+      aftermathWash(t2);
       let marks = { off: [], kept: [] };
       try {
-        marks = marksWash(t);
+        marks = marksWash(t2);
       } catch (e) {
         warn("wash marks:", e);
       }
@@ -31843,44 +31882,44 @@ The drones never all make it to the case. %u stays as it is, achin'.
       "The wash-down hose comes back on for a moment, a quick once-over of %n, and they're back out the gate drippin' and spotless.",
       `A farmhand chuckles and wipes %n down again with the warm cloth. "Missed a bit, did we?" They hadn't.`
     ];
-    function washScene(t, by) {
+    function washScene(t2, by) {
       state.washing = state.washing || /* @__PURE__ */ new Map();
-      if (state.washing.get(t) > Date.now()) {
-        tell(by, "\u{1F6BF} " + (t === by ? "You're" : plainName(t) + " is") + " already at the wash trough, sugar.");
+      if (state.washing.get(t2) > Date.now()) {
+        tell(by, "\u{1F6BF} " + (t2 === by ? "You're" : plainName(t2) + " is") + " already at the wash trough, sugar.");
         return;
       }
       state.washedAt = state.washedAt || /* @__PURE__ */ new Map();
-      if (Date.now() - (state.washedAt.get(t) || 0) < 12e4) {
-        const w = washNow(t);
-        state.washedAt.set(t, Date.now());
-        emote("\u{1F6BF} " + pickFresh("wash:again", WASH_AGAIN).replace(/%n/g, plainName(t)), t);
-        marksWashLines(t, w).forEach((l, j) => later(() => {
-          if (charFor(t)) emote(l, t);
+      if (Date.now() - (state.washedAt.get(t2) || 0) < 12e4) {
+        const w = washNow(t2);
+        state.washedAt.set(t2, Date.now());
+        emote("\u{1F6BF} " + pickFresh("wash:again", WASH_AGAIN).replace(/%n/g, plainName(t2)), t2);
+        marksWashLines(t2, w).forEach((l, j) => later(() => {
+          if (charFor(t2)) emote(l, t2);
         }, 2500 + j * 2500));
         return;
       }
-      if (!onMap(t)) {
-        const w = washNow(t);
-        tell(by, "\u{1F6BF} All washed up, sugar: everything the farm put on " + (t === by ? "you" : plainName(t)) + " is off" + (w.kept.length ? ", except what's seared on for good" : "") + ".");
+      if (!onMap(t2)) {
+        const w = washNow(t2);
+        tell(by, "\u{1F6BF} All washed up, sugar: everything the farm put on " + (t2 === by ? "you" : plainName(t2)) + " is off" + (w.kept.length ? ", except what's seared on for good" : "") + ".");
         return;
       }
-      const beats = ["start", "scrub", "scrub", "rinse", "dry"], gap = CFG.WASH_BEAT_S * 1e3, facts = washFacts(t);
-      state.washing.set(t, Date.now() + beats.length * gap + 5e3);
+      const beats = ["start", "scrub", "scrub", "rinse", "dry"], gap = CFG.WASH_BEAT_S * 1e3, facts = washFacts(t2);
+      state.washing.set(t2, Date.now() + beats.length * gap + 5e3);
       const beat = (k, i) => {
         try {
-          emote("\u{1F6BF} " + tFill(washPick(t, "wash:" + k + ":" + i, WASH_LINES[k], facts), t), t);
+          emote("\u{1F6BF} " + tFill(washPick(t2, "wash:" + k + ":" + i, WASH_LINES[k], facts), t2), t2);
           if (i === beats.length - 1) {
-            const w = washNow(t);
-            state.washing.delete(t);
-            state.washedAt.set(t, Date.now());
-            marksWashLines(t, w).forEach((l, j) => later(() => {
-              if (charFor(t)) emote(l, t);
+            const w = washNow(t2);
+            state.washing.delete(t2);
+            state.washedAt.set(t2, Date.now());
+            marksWashLines(t2, w).forEach((l, j) => later(() => {
+              if (charFor(t2)) emote(l, t2);
             }, 2500 + j * 2500));
           }
         } catch (e) {
           warn("wash:", e);
-          washNow(t);
-          state.washing.delete(t);
+          washNow(t2);
+          state.washing.delete(t2);
         }
       };
       beats.forEach((k, i) => i === 0 ? beat(k, i) : later(() => beat(k, i), i * gap));
@@ -32191,62 +32230,62 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function teaseMeCommand(sender, args, R) {
       const SET = ["on", "off", "light", "steady", "needy"], a0 = String(args[0] || "").toLowerCase();
-      let t = sender, v = a0;
+      let t2 = sender, v = a0;
       if (a0 && !SET.includes(a0)) {
-        t = resolveTarget(args[0]);
+        t2 = resolveTarget(args[0]);
         v = String(args[1] || "").toLowerCase();
-        if (!t || !rec(t)) {
+        if (!t2 || !rec(t2)) {
           R("Who, sugar? ?teaseme <who> on|off|light|steady|needy, for somebody in your herd.");
           return;
         }
-        if (t !== sender && !herdsOf(t).some((h) => h.leader === sender)) {
-          R("Only " + plainName(t) + " or their herd leader can switch their teasin', sugar.");
+        if (t2 !== sender && !herdsOf(t2).some((h) => h.leader === sender)) {
+          R("Only " + plainName(t2) + " or their herd leader can switch their teasin', sugar.");
           return;
         }
       }
-      const r = rec(t);
+      const r = rec(t2);
       if (!r || !(r.roles || []).length) {
-        R(t === sender ? "That's just for folks on the books, sugar. Say ?apply first!" : plainName(t) + " isn't on the books yet, sugar.");
+        R(t2 === sender ? "That's just for folks on the books, sugar. Say ?apply first!" : plainName(t2) + " isn't on the books yet, sugar.");
         return;
       }
-      const who = t === sender ? "you" : plainName(t), now0 = teaseRate(r);
+      const who = t2 === sender ? "you" : plainName(t2), now0 = teaseRate(r);
       if (!SET.includes(v)) {
-        R("\u{1F608} Tease me is " + (now0 ? now0 + " for " + who + ", " + TEASE_SAY[now0] : "off for " + who) + ". ?teaseme " + (t === sender ? "" : plainName(t) + " ") + "on, off, light, steady or needy.");
+        R("\u{1F608} Tease me is " + (now0 ? now0 + " for " + who + ", " + TEASE_SAY[now0] : "off for " + who) + ". ?teaseme " + (t2 === sender ? "" : plainName(t2) + " ") + "on, off, light, steady or needy.");
         return;
       }
       r.teaseMe = v === "off" ? null : v === "on" ? now0 || "light" : v;
-      state.teaseNext && state.teaseNext.delete(t);
+      state.teaseNext && state.teaseNext.delete(t2);
       saveLedger();
       syncCompanions(true);
-      audit(sender, "TEASEME", t + " " + (r.teaseMe || "off"));
+      audit(sender, "TEASEME", t2 + " " + (r.teaseMe || "off"));
       if (!r.teaseMe) {
-        R(t === sender ? "Alright, hon. No more whisperin' in your ear. ?teaseme on if you miss me." : "\u{1F608} Teasin's off for " + plainName(t) + ".");
-        if (t !== sender) tell(t, "\u{1F608} " + plainName(sender) + " switched your teasin' off, sugar.");
+        R(t2 === sender ? "Alright, hon. No more whisperin' in your ear. ?teaseme on if you miss me." : "\u{1F608} Teasin's off for " + plainName(t2) + ".");
+        if (t2 !== sender) tell(t2, "\u{1F608} " + plainName(sender) + " switched your teasin' off, sugar.");
         return;
       }
-      if (t === sender) R("\u{1F608} Ooh. You'll hear from me " + TEASE_SAY[r.teaseMe] + " while you're on the farm, sugar, and I'll be payin' attention. ?teaseme off to stop.");
+      if (t2 === sender) R("\u{1F608} Ooh. You'll hear from me " + TEASE_SAY[r.teaseMe] + " while you're on the farm, sugar, and I'll be payin' attention. ?teaseme off to stop.");
       else {
-        R("\u{1F608} " + plainName(t) + " will be teased " + TEASE_SAY[r.teaseMe] + ".");
-        tell(t, "\u{1F608} " + plainName(sender) + " asked me to keep you company, sugar. You'll hear from me " + TEASE_SAY[r.teaseMe] + ". ?teaseme off and I'll stop.");
+        R("\u{1F608} " + plainName(t2) + " will be teased " + TEASE_SAY[r.teaseMe] + ".");
+        tell(t2, "\u{1F608} " + plainName(sender) + " asked me to keep you company, sugar. You'll hear from me " + TEASE_SAY[r.teaseMe] + ". ?teaseme off and I'll stop.");
       }
     }
     function teaseLinesCommand(sender, args, R) {
       L2.tease = L2.tease || [];
       const sub = String(args[0] || "list").toLowerCase(), staff = isStaff(sender);
       if (sub === "for") {
-        const t = resolveTarget(args[1]), line = args.slice(2).join(" ").trim();
-        if (!t || !rec(t) || !line) {
+        const t2 = resolveTarget(args[1]), line = args.slice(2).join(" ").trim();
+        if (!t2 || !rec(t2) || !line) {
           R("?tease for <who> <line>: a tease only they ever get, and %name% is their name. For example: ?tease for Bessie Your herd leader is thinkin' about you, %name%.");
           return;
         }
-        if (!herdsOf(t).some((h) => h.leader === sender) && !isProprietor(sender)) {
-          R("Only " + plainName(t) + "'s herd leader can write them a tease of their own, sugar.");
+        if (!herdsOf(t2).some((h) => h.leader === sender) && !isProprietor(sender)) {
+          R("Only " + plainName(t2) + "'s herd leader can write them a tease of their own, sugar.");
           return;
         }
-        L2.tease.push({ text: line, by: sender, at: Date.now(), for: t });
+        L2.tease.push({ text: line, by: sender, at: Date.now(), for: t2 });
         saveLedger();
-        audit(sender, "TEASE_FOR", t + " " + line.slice(0, 60));
-        R("\u{1F608} Saved. Only " + plainName(t) + " will ever hear that one." + (teaseRate(rec(t)) ? "" : " Their teasin's off right now: ?teaseme " + plainName(t) + " on."));
+        audit(sender, "TEASE_FOR", t2 + " " + line.slice(0, 60));
+        R("\u{1F608} Saved. Only " + plainName(t2) + " will ever hear that one." + (teaseRate(rec(t2)) ? "" : " Their teasin's off right now: ?teaseme " + plainName(t2) + " on."));
         return;
       }
       if (sub === "add") {
@@ -32756,8 +32795,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function echsSay(mn, text) {
       if (!charFor(mn)) return false;
       echsBeside(mn);
-      const t = String(text).replace(/[()]/g, "").replace(/\s+/g, " ").trim().slice(0, 900);
-      if (t) enqueue({ Content: t, Type: "Whisper", Target: mn });
+      const t2 = String(text).replace(/[()]/g, "").replace(/\s+/g, " ").trim().slice(0, 900);
+      if (t2) enqueue({ Content: t2, Type: "Whisper", Target: mn });
       return true;
     }
     function echsCan(mn) {
@@ -32815,8 +32854,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (r) {
         r.echs = Object.assign(r.echs || {}, { seen: Date.now() });
       }
-      const toBy = (t) => {
-        if (v.by && v.by !== CFG.BOT_MEMBER && v.by !== sender) tell(v.by, t);
+      const toBy = (t2) => {
+        if (v.by && v.by !== CFG.BOT_MEMBER && v.by !== sender) tell(v.by, t2);
       };
       if (m.refusedReason) {
         log("ECHS: " + sender + " refused: " + m.refusedReason);
@@ -32879,7 +32918,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
     }
-    if (W.__FARMHAND_TEST__) W.__echsLeftUnder = (t) => echsLeftUnder(t || Date.now());
+    if (W.__FARMHAND_TEST__) W.__echsLeftUnder = (t2) => echsLeftUnder(t2 || Date.now());
     function hypnoRest(mn) {
       const r = rec(mn);
       if (!r) return;
@@ -32935,52 +32974,52 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function hypnotizeCommand(sender, args, R) {
       const a0 = String(args[0] || "me").toLowerCase();
       if (a0 === "stop" || a0 === "wake") {
-        const t2 = args[1] ? resolveTarget(args[1]) : sender;
-        if (!t2) {
+        const t3 = args[1] ? resolveTarget(args[1]) : sender;
+        if (!t3) {
           R("Whose trance, sugar? ?hypnotize stop <who>");
           return;
         }
-        if (t2 !== sender && !isProprietor(sender) && !herdsOf(t2).some((h) => h.leader === sender) && !isStaff(sender)) {
+        if (t3 !== sender && !isProprietor(sender) && !herdsOf(t3).some((h) => h.leader === sender) && !isStaff(sender)) {
           R("That's not yours to end, hon. Their own /echs safeword always works.");
           return;
         }
-        R(echsWake(t2) ? "\u{1F300} Wakin' " + (t2 === sender ? "you" : plainName(t2)) + " up." : t2 === sender ? "You're not under with me, sugar." : plainName(t2) + " isn't under with me.");
+        R(echsWake(t3) ? "\u{1F300} Wakin' " + (t3 === sender ? "you" : plainName(t3)) + " up." : t3 === sender ? "You're not under with me, sugar." : plainName(t3) + " isn't under with me.");
         return;
       }
-      const t = /^(me|myself|self)$/.test(a0) ? sender : resolveTarget(args[0]);
-      if (!t || !rec(t)) {
+      const t2 = /^(me|myself|self)$/.test(a0) ? sender : resolveTarget(args[0]);
+      if (!t2 || !rec(t2)) {
         R("?hypnotize me asks your ECHS for a trance with the farm. Herd leaders: ?hypnotize <who>.");
         return;
       }
-      if (t !== sender && !isProprietor(sender) && !herdsOf(t).some((h) => h.leader === sender)) {
-        R("Only " + plainName(t) + "'s herd leader, or a proprietor, can send me to them, sugar.");
+      if (t2 !== sender && !isProprietor(sender) && !herdsOf(t2).some((h) => h.leader === sender)) {
+        R("Only " + plainName(t2) + "'s herd leader, or a proprietor, can send me to them, sugar.");
         return;
       }
-      const no = echsAsk(t, sender, t === sender ? "asked" : "herd");
+      const no = echsAsk(t2, sender, t2 === sender ? "asked" : "herd");
       if (no) {
         R("\u{1F300} Not right now: " + no + ".");
         return;
       }
-      R(t === sender ? "\u{1F300} I'm reachin' for you, sugar. Your ECHS will ask you: agree, ignore or fight. Nothin' happens if you haven't got ECHS." : "\u{1F300} I'm reachin' for " + plainName(t) + ". Their ECHS asks them, and they decide. I'll tell you how it goes.");
+      R(t2 === sender ? "\u{1F300} I'm reachin' for you, sugar. Your ECHS will ask you: agree, ignore or fight. Nothin' happens if you haven't got ECHS." : "\u{1F300} I'm reachin' for " + plainName(t2) + ". Their ECHS asks them, and they decide. I'll tell you how it goes.");
     }
     function releaseCommand(sender, args, R) {
-      const t = resolveTarget(args[0]);
+      const t2 = resolveTarget(args[0]);
       const all = Object.keys(ECHS_RELEASE);
-      if (!t || !rec(t)) {
+      if (!t2 || !rec(t2)) {
         R("?allow <who> " + all.join("|") + "|all \xB7 lets go of what the farm put on them: their denial here, and in their ECHS what I told it.");
         return;
       }
-      if (t === sender && !isStaff(sender)) {
+      if (t2 === sender && !isStaff(sender)) {
         R("Your safe word or /echs safeword lets go of everything, sugar. ?allow is for your herd leader and staff.");
         return;
       }
-      if (!isStaff(sender) && !herdsOf(t).some((h) => h.leader === sender)) {
-        R("Only " + plainName(t) + "'s herd leader or staff can release them, hon.");
+      if (!isStaff(sender) && !herdsOf(t2).some((h) => h.leader === sender)) {
+        R("Only " + plainName(t2) + "'s herd leader or staff can release them, hon.");
         return;
       }
       let want = args.slice(1).map((x) => String(x).toLowerCase().replace(/[^a-z]/g, "")).map((x) => ({ orgasm: "cum", come: "cum", climax: "cum", self: "touch", feel: "touch", walk: "move", leash: "follow", talk: "speak", voice: "speak", hearing: "hear", sight: "see", blind: "see", clothing: "clothes", dress: "clothes", aware: "notice", awareness: "notice", illusion: "notice", everything: "all" })[x] || x).filter(Boolean);
       if (!want.length) {
-        R("Let " + plainName(t) + " do what again? ?allow " + plainName(t) + " " + all.join(" | ") + " | all");
+        R("Let " + plainName(t2) + " do what again? ?allow " + plainName(t2) + " " + all.join(" | ") + " | all");
         return;
       }
       if (want.includes("all")) want = all.slice();
@@ -32989,40 +33028,40 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R(`I don't know how to release "` + bad.join(", ") + '", sugar. ' + all.join(", ") + ", or all.");
         return;
       }
-      const did = [], p = prodOf(t);
+      const did = [], p = prodOf(t2);
       if (want.includes("cum") && p && p.deniedUntil > Date.now()) {
         p.deniedUntil = 0;
         did.push("their denial here");
-        tell(t, "\u{1F62E}\u200D\u{1F4A8} " + plainName(sender) + " lifted your denial, sugar. You may.");
+        tell(t2, "\u{1F62E}\u200D\u{1F4A8} " + plainName(sender) + " lifted your denial, sugar. You may.");
       }
       if (want.includes("notice") || want.length === all.length) {
         try {
-          trance(t, 0);
+          trance(t2, 0);
         } catch (e2) {
         }
       }
-      const e = (rec(t) || {}).echs || {}, mine = echsOf(t) || e.underAt && Date.now() - e.underAt < 2 * 864e5;
-      if (mine && charFor(t)) {
+      const e = (rec(t2) || {}).echs || {}, mine = echsOf(t2) || e.underAt && Date.now() - e.underAt < 2 * 864e5;
+      if (mine && charFor(t2)) {
         const lines = [].concat(...want.map((x) => ECHS_RELEASE[x]));
-        lines.forEach((l, i) => later(() => echsSay(t, l), i * 2500));
+        lines.forEach((l, i) => later(() => echsSay(t2, l), i * 2500));
         did.push("in their ECHS: " + want.join(", "));
       }
       saveLedger();
-      audit(sender, "RELEASE", t + " " + want.join(","));
-      R(did.length ? "\u{1F54A}\uFE0F Released " + plainName(t) + ": " + did.join("; ") + "." : "\u{1F54A}\uFE0F Nothin' of the farm's had hold of " + plainName(t) + " for that" + (charFor(t) ? "" : ", and they're not here for me to tell their ECHS") + ". Their own /echs safeword clears everything in ECHS.");
+      audit(sender, "RELEASE", t2 + " " + want.join(","));
+      R(did.length ? "\u{1F54A}\uFE0F Released " + plainName(t2) + ": " + did.join("; ") + "." : "\u{1F54A}\uFE0F Nothin' of the farm's had hold of " + plainName(t2) + " for that" + (charFor(t2) ? "" : ", and they're not here for me to tell their ECHS") + ". Their own /echs safeword clears everything in ECHS.");
     }
     function echsStatus(sender, args, R) {
-      const t = args[0] ? resolveTarget(args[0]) : sender;
-      if (!t || !rec(t)) {
+      const t2 = args[0] ? resolveTarget(args[0]) : sender;
+      if (!t2 || !rec(t2)) {
         R("Whose, sugar? ?echs <who>");
         return;
       }
-      if (t !== sender && !isStaff(sender) && !herdsOf(t).some((h) => h.leader === sender)) {
+      if (t2 !== sender && !isStaff(sender) && !herdsOf(t2).some((h) => h.leader === sender)) {
         R("Only staff or their herd leader look at somebody else's, hon.");
         return;
       }
-      const v = echsOf(t), e = rec(t).echs || {}, ago = (x) => x ? Math.max(1, Math.round((Date.now() - x) / 6e4)) + " min ago" : "never";
-      R("\u{1F300} ECHS and the farm, " + plainName(t) + ": " + (v ? { Asked: "I've just reached for them", AttemptMade: "their box is up", InductionInProgress: "goin' under", AttemptFailed: "it didn't take this time", Hypnotized: "under with me, " + (v.band || "under") }[v.phase] || v.phase : "nothin' runnin' with me") + " \xB7 ?hypno " + (rec(t).hypno ? "on" : "off") + " \xB7 ECHS last answered: " + ago(e.seen) + " \xB7 last under with me: " + ago(e.underAt) + (e.n ? " (" + e.n + " times)" : "") + ".");
+      const v = echsOf(t2), e = rec(t2).echs || {}, ago = (x) => x ? Math.max(1, Math.round((Date.now() - x) / 6e4)) + " min ago" : "never";
+      R("\u{1F300} ECHS and the farm, " + plainName(t2) + ": " + (v ? { Asked: "I've just reached for them", AttemptMade: "their box is up", InductionInProgress: "goin' under", AttemptFailed: "it didn't take this time", Hypnotized: "under with me, " + (v.band || "under") }[v.phase] || v.phase : "nothin' runnin' with me") + " \xB7 ?hypno " + (rec(t2).hypno ? "on" : "off") + " \xB7 ECHS last answered: " + ago(e.seen) + " \xB7 last under with me: " + ago(e.underAt) + (e.n ? " (" + e.n + " times)" : "") + ".");
     }
     function roamContract(mn) {
       contractsLedger();
@@ -33040,8 +33079,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const roamHeld = (mn) => (rec(mn) || {}).roamPasses || 0;
     const roamPasses = (mn, x) => roamFree(mn, x) + roamHeld(mn);
     const roamLeft = (mn) => Math.max(0, roamFree(mn) - ((roamOf(mn) || {}).used || 0)) + roamHeld(mn);
-    const clockOf = (t) => {
-      const d = new Date(t);
+    const clockOf = (t2) => {
+      const d = new Date(t2);
       return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     };
     function roamWhere(mn) {
@@ -33179,37 +33218,37 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function roamCommand(sender, args, R) {
       const a0 = String(args[0] || "").toLowerCase();
       if (a0 === "give") {
-        const t2 = resolveTarget(args[1]), n = Math.max(1, Math.min(6, parseInt(args[2], 10) || 1));
-        if (!t2 || !rec(t2)) {
+        const t3 = resolveTarget(args[1]), n = Math.max(1, Math.min(6, parseInt(args[2], 10) || 1));
+        if (!t3 || !rec(t3)) {
           R("?roam give <who> [n]: extra roam passes for today.");
           return;
         }
-        if (!isStaff(sender) && !herdsOf(t2).some((h) => h.leader === sender)) {
-          R("Only " + plainName(t2) + "'s herd leader or staff hand out passes, sugar.");
+        if (!isStaff(sender) && !herdsOf(t3).some((h) => h.leader === sender)) {
+          R("Only " + plainName(t3) + "'s herd leader or staff hand out passes, sugar.");
           return;
         }
-        const g2 = roamOf(t2), rt = rec(t2);
+        const g2 = roamOf(t3), rt = rec(t3);
         rt.roamPasses = (rt.roamPasses || 0) + n;
         g2.strayAt = 0;
         saveLedger();
         syncCompanions(true);
-        audit(sender, "ROAM_GIVE", t2 + " " + n);
-        R("\u{1F9ED} " + plainName(t2) + " has " + n + " more roam pass" + (n === 1 ? "" : "es") + " (" + roamLeft(t2) + " now).");
-        tell(t2, "\u{1F9ED} " + plainName(sender) + " gave you " + n + " roam pass" + (n === 1 ? "" : "es") + ", sugar. An hour off the farm each: ?roam start.");
+        audit(sender, "ROAM_GIVE", t3 + " " + n);
+        R("\u{1F9ED} " + plainName(t3) + " has " + n + " more roam pass" + (n === 1 ? "" : "es") + " (" + roamLeft(t3) + " now).");
+        tell(t3, "\u{1F9ED} " + plainName(sender) + " gave you " + n + " roam pass" + (n === 1 ? "" : "es") + ", sugar. An hour off the farm each: ?roam start.");
         return;
       }
       const other = a0 && !["start", "go", "now", "on", "back", "home", "end", "off"].includes(a0) ? resolveTarget(args[0]) : null;
-      const t = other || sender;
+      const t2 = other || sender;
       if (other && other !== sender && !isStaff(sender) && !herdsOf(other).some((h) => h.leader === sender)) {
         R("Only staff or their herd leader look at somebody else's passes, hon.");
         return;
       }
-      const x = roamContract(t);
+      const x = roamContract(t2);
       if (!x) {
-        R(t === sender ? "\u{1F9ED} You're not under a contract that has you ready to be summoned, sugar, so you come and go as you please." : "\u{1F9ED} " + plainName(t) + " isn't under a summonable contract.");
+        R(t2 === sender ? "\u{1F9ED} You're not under a contract that has you ready to be summoned, sugar, so you come and go as you please." : "\u{1F9ED} " + plainName(t2) + " isn't under a summonable contract.");
         return;
       }
-      const g = roamOf(t), now = Date.now();
+      const g = roamOf(t2), now = Date.now();
       if (!other && ["start", "go", "now", "on"].includes(a0)) {
         if (g.until > now) {
           R("\u{1F9ED} You're already roamin', sugar: back by " + clockOf(g.until) + ".");
@@ -33227,7 +33266,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         } else R("\u{1F9ED} You're not roamin' right now.");
         return;
       }
-      R("\u{1F9ED} " + (t === sender ? "Your" : plainName(t) + "'s") + " roam passes: " + roamLeft(t) + ", " + roamSpan(roamMins(t)) + " off the farm each (?buy roampass, " + CFG.ROAM_PASS_PRICE + " ribbons)" + (g.until > now ? " \xB7 roamin' now, back by " + clockOf(g.until) : "") + ". " + (t === sender ? "?roam start, then go where you like; walk off the farm and one starts by itself. Late back, or out with none left, and I fetch you." : ""));
+      R("\u{1F9ED} " + (t2 === sender ? "Your" : plainName(t2) + "'s") + " roam passes: " + roamLeft(t2) + ", " + roamSpan(roamMins(t2)) + " off the farm each (?buy roampass, " + CFG.ROAM_PASS_PRICE + " ribbons)" + (g.until > now ? " \xB7 roamin' now, back by " + clockOf(g.until) : "") + ". " + (t2 === sender ? "?roam start, then go where you like; walk off the farm and one starts by itself. Late back, or out with none left, and I fetch you." : ""));
     }
     function roamState(mn) {
       const x = roamContract(mn);
@@ -33420,7 +33459,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "%t pulls off with a wet pop, and %s looks down at a cock two inches smaller than it was. %t's udders have grown a cup, and they're smilin'."
       ]
     };
-    const titheLine = (k, s, t) => pickFor(t, "tithe:" + k, TITHE_LINES[k]).replace(/%s/g, plainName(s)).replace(/%t/g, plainName(t));
+    const titheLine = (k, s, t2) => pickFor(t2, "tithe:" + k, TITHE_LINES[k]).replace(/%s/g, plainName(s)).replace(/%t/g, plainName(t2));
     function titheSafe(mn) {
       return /\b(size|shrink)/i.test(String((rec(mn) || {}).limits || ""));
     }
@@ -33446,35 +33485,35 @@ The drones never all make it to the case. %u stays as it is, achin'.
       setSize(mn, "penis", to, true);
       return now - to;
     }
-    function titheBred(stud, t, hole) {
-      if (!stud || !t || stud === t || !rec(stud) || !rec(t)) return;
+    function titheBred(stud, t2, hole) {
+      if (!stud || !t2 || stud === t2 || !rec(stud) || !rec(t2)) return;
       try {
-        if (potionOn(stud, "bulltithe") && titheCock(stud) && titheCock(t) && !titheSafe(t) && titheOnce(stud, t)) {
-          const got = titheShrink(t);
+        if (potionOn(stud, "bulltithe") && titheCock(stud) && titheCock(t2) && !titheSafe(t2) && titheOnce(stud, t2)) {
+          const got = titheShrink(t2);
           if (got > 0) {
             setSize(stud, "penis", Math.min(CFG.SIZES.penis.max, sizeOf(stud, "penis") + got), true);
-            later(() => emote("\u{1F402} " + titheLine("bull", stud, t), t), 2500);
-            tell(t, "\u{1F402} " + plainName(stud) + "'s Bull's Tithe took " + got + " inches of your cock, sugar. It's " + sizeOf(t, "penis") + " now, and it's stayin' that way.");
-            tell(stud, "\u{1F402} You took " + got + " inches off " + plainName(t) + ". You're " + sizeOf(stud, "penis") + " now.");
-            audit(stud, "TITHE", "bull " + t + " " + got);
+            later(() => emote("\u{1F402} " + titheLine("bull", stud, t2), t2), 2500);
+            tell(t2, "\u{1F402} " + plainName(stud) + "'s Bull's Tithe took " + got + " inches of your cock, sugar. It's " + sizeOf(t2, "penis") + " now, and it's stayin' that way.");
+            tell(stud, "\u{1F402} You took " + got + " inches off " + plainName(t2) + ". You're " + sizeOf(stud, "penis") + " now.");
+            audit(stud, "TITHE", "bull " + t2 + " " + got);
             saveLedger();
             syncCompanions(true);
           }
         }
-        if (hole === "mouth" && potionOn(t, "cowtithe") && titheCock(stud) && !titheSafe(stud) && titheOnce(t, stud)) {
+        if (hole === "mouth" && potionOn(t2, "cowtithe") && titheCock(stud) && !titheSafe(stud) && titheOnce(t2, stud)) {
           let tits = false;
           try {
-            tits = bodyOf(t).tits;
+            tits = bodyOf(t2).tits;
           } catch (e) {
           }
           if (tits) {
             const got = titheShrink(stud);
             if (got > 0) {
-              setSize(t, "udder", Math.min(CFG.SIZES.udder.max, sizeOf(t, "udder") + 1), true);
-              later(() => emote("\u{1F404} " + titheLine("cow", stud, t), t), 2500);
-              tell(stud, "\u{1F404} " + plainName(t) + "'s Cow's Tithe sucked " + got + " inches out of your cock, sugar. It's " + sizeOf(stud, "penis") + " now, for good.");
-              tell(t, "\u{1F404} That's " + got + " inches off " + plainName(stud) + " and a cup on you: " + sizeWord("udder", sizeOf(t, "udder")) + ".");
-              audit(t, "TITHE", "cow " + stud + " " + got);
+              setSize(t2, "udder", Math.min(CFG.SIZES.udder.max, sizeOf(t2, "udder") + 1), true);
+              later(() => emote("\u{1F404} " + titheLine("cow", stud, t2), t2), 2500);
+              tell(stud, "\u{1F404} " + plainName(t2) + "'s Cow's Tithe sucked " + got + " inches out of your cock, sugar. It's " + sizeOf(stud, "penis") + " now, for good.");
+              tell(t2, "\u{1F404} That's " + got + " inches off " + plainName(stud) + " and a cup on you: " + sizeWord("udder", sizeOf(t2, "udder")) + ".");
+              audit(t2, "TITHE", "cow " + stud + " " + got);
               saveLedger();
               syncCompanions(true);
             }
@@ -33492,18 +33531,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (CFG.FRIEND_NAG_H === void 0) CFG.FRIEND_NAG_H = 6;
     if (CFG.FRIEND_GRACE_H === void 0) CFG.FRIEND_GRACE_H = 48;
     const FRIEND_HOW = "Click my character, then my profile, and press Add to friends. Or type /friendlistadd " + CFG.BOT_MEMBER + " in chat.";
-    function offTheBooks(t, by, why) {
-      const r = rec(t);
+    function offTheBooks(t2, by, why) {
+      const r = rec(t2);
       if (!r) return false;
       for (const k in L2.people) {
         const p = L2.people[k];
-        if ((p.herds || []).some((h) => h.leader === t)) p.herds = p.herds.filter((h) => h.leader !== t);
+        if ((p.herds || []).some((h) => h.leader === t2)) p.herds = p.herds.filter((h) => h.leader !== t2);
       }
-      L2.archive[t] = JSON.parse(JSON.stringify(r));
-      delete L2.people[t];
+      L2.archive[t2] = JSON.parse(JSON.stringify(r));
+      delete L2.people[t2];
       saveLedger();
-      audit(by, "UNREGISTER", String(t) + (why ? " (" + why + ")" : ""));
-      pushKeys(t, [], true);
+      audit(by, "UNREGISTER", String(t2) + (why ? " (" + why + ")" : ""));
+      pushKeys(t2, [], true);
       whitelistSync(true);
       return true;
     }
@@ -33567,43 +33606,43 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return "";
     }
     function tempOutfitAnswer(mn, m) {
-      const r = rec(mn), t = r && r.tempOutfit;
-      if (!t || t.until || String(m.slot || "") !== t.slot) return;
+      const r = rec(mn), t2 = r && r.tempOutfit;
+      if (!t2 || t2.until || String(m.slot || "") !== t2.slot) return;
       if (m.answer === "worn") {
-        t.until = Date.now() + t.mins * 6e4;
+        t2.until = Date.now() + t2.mins * 6e4;
         saveLedger();
-        if (t.src === "wheel") tell(mn, "\u{1F3A1} The " + farmName(t.slot) + " is yours for " + tmpMins(t.mins) + ", sugar. The padlocks open themselves when the time's up.");
+        if (t2.src === "wheel") tell(mn, "\u{1F3A1} The " + farmName(t2.slot) + " is yours for " + tmpMins(t2.mins) + ", sugar. The padlocks open themselves when the time's up.");
       } else if (m.answer === "declined" || m.answer === "failed") {
         r.tempOutfit = null;
         saveLedger();
       }
     }
     function tempOutfitEnd(mn, why) {
-      const r = rec(mn), t = r && r.tempOutfit;
-      if (!t) return false;
+      const r = rec(mn), t2 = r && r.tempOutfit;
+      if (!t2) return false;
       if (!hasCompanion(mn)) {
-        if (!t.due) {
-          t.due = why || "time";
+        if (!t2.due) {
+          t2.due = why || "time";
           saveLedger();
         }
         return false;
       }
       r.tempOutfit = null;
       saveLedger();
-      enqueue(makeMsg("outfitBack", { why: t.src === "wrongbarn" ? "the Wrong Barn wore off" : "the wheel's time is up", farmLocks: true }, mn));
-      if (why !== "safe" && t.until) {
-        if (onMap(mn)) emote("\u{1F3A1} Click, click: the farm's padlocks open on " + plainName(mn) + ", and the " + (farmName(t.slot) || "wheel outfit") + " comes off.", mn);
-        else tell(mn, "\u{1F3A1} Your time in the " + (farmName(t.slot) || "wheel outfit") + " is up, sugar: you're back in your own things.");
+      enqueue(makeMsg("outfitBack", { why: t2.src === "wrongbarn" ? "the Wrong Barn wore off" : "the wheel's time is up", farmLocks: true }, mn));
+      if (why !== "safe" && t2.until) {
+        if (onMap(mn)) emote("\u{1F3A1} Click, click: the farm's padlocks open on " + plainName(mn) + ", and the " + (farmName(t2.slot) || "wheel outfit") + " comes off.", mn);
+        else tell(mn, "\u{1F3A1} Your time in the " + (farmName(t2.slot) || "wheel outfit") + " is up, sugar: you're back in your own things.");
       }
       return true;
     }
     function tempOutfitTick() {
       const now = Date.now();
       for (const r of Object.values(L2.people)) {
-        const t = r.tempOutfit;
-        if (!t) continue;
-        if (t.due || t.until && now >= t.until) tempOutfitEnd(r.mn, t.due || "time");
-        else if (!t.until && now - (t.sentAt || 0) > 10 * 6e4) {
+        const t2 = r.tempOutfit;
+        if (!t2) continue;
+        if (t2.due || t2.until && now >= t2.until) tempOutfitEnd(r.mn, t2.due || "time");
+        else if (!t2.until && now - (t2.sentAt || 0) > 10 * 6e4) {
           r.tempOutfit = null;
           saveLedger();
         }
@@ -33618,60 +33657,60 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function outfitWheelCommand(sender, args, R) {
       const a0 = String(args[0] || "").toLowerCase();
       if (a0 === "status" || a0 === "left") {
-        const t2 = (rec(sender) || {}).tempOutfit;
-        if (!t2) {
+        const t3 = (rec(sender) || {}).tempOutfit;
+        if (!t3) {
           R("\u{1F3A1} You're not in a wheel outfit right now, sugar. ?outfitwheel spins it.");
           return;
         }
-        R(t2.until ? "\u{1F3A1} You're in the " + farmName(t2.slot) + " for another " + tmpMins(Math.max(1, Math.ceil((t2.until - Date.now()) / 6e4))) + "." : "\u{1F3A1} The " + farmName(t2.slot) + " is waitin' on your Companion to put it on.");
+        R(t3.until ? "\u{1F3A1} You're in the " + farmName(t3.slot) + " for another " + tmpMins(Math.max(1, Math.ceil((t3.until - Date.now()) / 6e4))) + "." : "\u{1F3A1} The " + farmName(t3.slot) + " is waitin' on your Companion to put it on.");
         return;
       }
       if (a0 === "stop") {
-        const t2 = resolveTarget(args[1] || "");
+        const t3 = resolveTarget(args[1] || "");
         if (!isStaff(sender)) {
           R("Only staff can stop the wheel early, sugar. (Your safeword always does.)");
           return;
         }
-        if (!t2 || !rec(t2) || !rec(t2).tempOutfit) {
+        if (!t3 || !rec(t3) || !rec(t3).tempOutfit) {
           R("They're not in a wheel outfit, sugar.");
           return;
         }
-        tempOutfitEnd(t2, "stop");
-        R("\u{1F3A1} Done: " + plainName(t2) + " is on their way back into their own things.");
+        tempOutfitEnd(t3, "stop");
+        R("\u{1F3A1} Done: " + plainName(t3) + " is on their way back into their own things.");
         return;
       }
-      const t = a0 ? resolveTarget(args[0]) : sender;
-      if (!t || !rec(t)) {
+      const t2 = a0 ? resolveTarget(args[0]) : sender;
+      if (!t2 || !rec(t2)) {
         R("Spin it for who, sugar? ?outfitwheel for yourself, or staff: ?outfitwheel <who>.");
         return;
       }
-      if (t !== sender && !isStaff(sender)) {
+      if (t2 !== sender && !isStaff(sender)) {
         R("Spinnin' the wheel for somebody else is for staff, sugar. ?outfitwheel spins it for you.");
         return;
       }
-      if (rec(t).ownOutfit && t !== sender) {
-        R(plainName(t) + " brings their own outfit (?ownoutfit on), sugar, so the wheel leaves 'em be.");
+      if (rec(t2).ownOutfit && t2 !== sender) {
+        R(plainName(t2) + " brings their own outfit (?ownoutfit on), sugar, so the wheel leaves 'em be.");
         return;
       }
-      const p = wheelPick(t);
+      const p = wheelPick(t2);
       if (!p) {
         R("The wheel's got nothin' that fits, sugar.");
         return;
       }
-      const err = tempOutfitStart(t, p.slot, p.mins, "wheel", t === sender, t === sender ? "The outfit wheel, for " + tmpMins(p.mins) : "The outfit wheel, from " + plainName(sender) + ", for " + tmpMins(p.mins));
+      const err = tempOutfitStart(t2, p.slot, p.mins, "wheel", t2 === sender, t2 === sender ? "The outfit wheel, for " + tmpMins(p.mins) : "The outfit wheel, from " + plainName(sender) + ", for " + tmpMins(p.mins));
       if (err) {
         R(err);
         return;
       }
-      const line = "\u{1F3A1} The outfit wheel clatters round for " + plainName(t) + "\u2026 and lands on the " + farmName(p.slot) + ", for " + tmpMins(p.mins) + "!";
-      if (onMap(t)) emote(line, t);
+      const line = "\u{1F3A1} The outfit wheel clatters round for " + plainName(t2) + "\u2026 and lands on the " + farmName(p.slot) + ", for " + tmpMins(p.mins) + "!";
+      if (onMap(t2)) emote(line, t2);
       else R(line);
-      if (t !== sender) R("\u{1F3A1} " + plainName(t) + " gets the card to say yes or not now. The clock starts when it's on.");
+      if (t2 !== sender) R("\u{1F3A1} " + plainName(t2) + " gets the card to say yes or not now. The clock starts when it's on.");
     }
     function wrongBarnOutfit(mn, species, mins, by) {
       const r = rec(mn);
       if (!r) return;
-      const self = !by || by === mn, why = (t) => tell(mn, "\u{1F9EA} No Wrong Barn outfit this time, sugar: " + t);
+      const self = !by || by === mn, why = (t2) => tell(mn, "\u{1F9EA} No Wrong Barn outfit this time, sugar: " + t2);
       if (r.ownOutfit && !self) return why("you bring your own outfit (?ownoutfit on), so a bottle somebody else gives you leaves your clothes be.");
       if (!hasCompanion(mn)) return why("your Companion isn't on in the farm's room, and it's the one that dresses you.");
       const kit = outfitSpeciesOf(species), slot = kit && "farm:" + kit + "|" + genderOf(mn);
@@ -33807,8 +33846,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("Holdin' somebody's place is for staff, sugar. Ask one of them.");
         return;
       }
-      const t = resolveTarget(args[0]), r = t && rec(t), v = String(args[1] || "").toLowerCase();
-      if (!t || !r) {
+      const t2 = resolveTarget(args[0]), r = t2 && rec(t2), v = String(args[1] || "").toLowerCase();
+      if (!t2 || !r) {
         R("?away hold <who> 30d [why]: pauses their two weeks while they're away on purpose (a trip, exams, a hospital stay). 2w, 30d, 12h work; up to a year. ?away hold <who> off ends it.");
         return;
       }
@@ -33816,35 +33855,35 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (v === "off" || v === "end" || v === "stop") {
         const h = r.awayHold;
         if (!h || h.until <= now) {
-          R(plainName(t) + " isn't on hold, sugar.");
+          R(plainName(t2) + " isn't on hold, sugar.");
           return;
         }
         r.awayHold = null;
         r.hereMin = A.min - (h.days || 0) * 1440;
         saveLedger();
-        audit(sender, "AWAY_HOLD", t + " off");
-        R("\u{1F5D3}\uFE0F " + plainName(t) + "'s hold is off. Their clock carries on from " + Math.floor(h.days || 0) + " days.");
-        beep(t, "\u{1F5D3}\uFE0F Your hold on the farm's been lifted, " + plainName(t) + ", so your away clock's goin' again from where it stopped (" + Math.floor(h.days || 0) + " of " + CFG.AWAY_BOOKS_DAYS + " days). Step into the farm room and it starts over, sugar.");
+        audit(sender, "AWAY_HOLD", t2 + " off");
+        R("\u{1F5D3}\uFE0F " + plainName(t2) + "'s hold is off. Their clock carries on from " + Math.floor(h.days || 0) + " days.");
+        beep(t2, "\u{1F5D3}\uFE0F Your hold on the farm's been lifted, " + plainName(t2) + ", so your away clock's goin' again from where it stopped (" + Math.floor(h.days || 0) + " of " + CFG.AWAY_BOOKS_DAYS + " days). Step into the farm room and it starts over, sugar.");
         return;
       }
       r.roles = r.roles || [];
-      const why0 = awayKept(t, Object.assign({}, r, { awayHold: null }));
+      const why0 = awayKept(t2, Object.assign({}, r, { awayHold: null }));
       if (why0) {
-        R(plainName(t) + " doesn't need one, sugar: " + (why0 === "not stock or a guest" ? "the two weeks are only for livestock and guests." : "they're " + why0 + ", so the two weeks never apply to them."));
+        R(plainName(t2) + " doesn't need one, sugar: " + (why0 === "not stock or a guest" ? "the two weeks are only for livestock and guests." : "they're " + why0 + ", so the two weeks never apply to them."));
         return;
       }
       const ms = holdLength(args[1]);
       if (!ms || ms < 36e5 || ms > 366 * 864e5) {
-        R("How long, sugar? Like ?away hold " + plainName(t) + " 30d (or 2w, 12h). An hour to a year.");
+        R("How long, sugar? Like ?away hold " + plainName(t2) + " 30d (or 2w, 12h). An hour to a year.");
         return;
       }
       const used = r.awayHold && r.awayHold.until > now ? r.awayHold.days || 0 : awayDays(r), why = args.slice(2).join(" ").trim().slice(0, 80);
       r.awayHold = { until: now + ms, days: used, by: sender, at: now, why };
       saveLedger();
-      audit(sender, "AWAY_HOLD", t + " " + args[1] + (why ? " " + why : ""));
+      audit(sender, "AWAY_HOLD", t2 + " " + args[1] + (why ? " " + why : ""));
       const till = new Date(now + ms).toLocaleDateString();
-      R("\u{1F5D3}\uFE0F " + plainName(t) + "'s place is on hold till " + till + ". Their clock stays at " + Math.floor(used) + " days and nobody takes them off the books meanwhile. ?away hold " + plainName(t) + " off ends it.");
-      beep(t, "\u{1F5D3}\uFE0F Your place on the farm is on hold till " + till + ", " + plainName(t) + (why ? " (" + why + ")" : "") + ". Your away clock's paused: no notes, and nobody takes you off the books while you're gone. When it's up, it carries on from where it stopped (" + Math.floor(used) + " of " + CFG.AWAY_BOOKS_DAYS + " days). Take care of yourself, sugar. We'll be here.");
+      R("\u{1F5D3}\uFE0F " + plainName(t2) + "'s place is on hold till " + till + ". Their clock stays at " + Math.floor(used) + " days and nobody takes them off the books meanwhile. ?away hold " + plainName(t2) + " off ends it.");
+      beep(t2, "\u{1F5D3}\uFE0F Your place on the farm is on hold till " + till + ", " + plainName(t2) + (why ? " (" + why + ")" : "") + ". Your away clock's paused: no notes, and nobody takes you off the books while you're gone. When it's up, it carries on from where it stopped (" + Math.floor(used) + " of " + CFG.AWAY_BOOKS_DAYS + " days). Take care of yourself, sugar. We'll be here.");
     }
     const WELCOME_HOME = [
       "\u{1F33E} Well, look who's home! Welcome back, %n. Your place on the farm's kept, sugar, right where you left it.",
@@ -33875,7 +33914,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     CFG.SERVICES = CFG.SERVICES || { PURGE_COST: 3, SOAK_MIN: 10, BEAT_S: 30, HOP_CHANCE: 0.25, COAX_RIBBON: 1 };
     const svc = () => state.services = state.services || /* @__PURE__ */ new Map();
     const svcName = (mn) => plainName(mn);
-    const svcFill = (t, mn, v) => String(t).replace(/%n/g, svcName(mn)).replace(/%by/g, v && v.by ? svcName(v.by) : "the farmhand").replace(/%ml/g, v && v.ml ? v.ml : "");
+    const svcFill = (t2, mn, v) => String(t2).replace(/%n/g, svcName(mn)).replace(/%by/g, v && v.by ? svcName(v.by) : "the farmhand").replace(/%ml/g, v && v.ml ? v.ml : "");
     const SERVICE_LINES = {
       // ── drainin' yourself ──
       selfDrain: [
@@ -34006,7 +34045,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("\u{1FA7A} The vet's on her way. " + cost + " ribbons, paid. Stay put, it takes a couple of minutes.");
         const belt = svcBelt(sender);
         svcRun(sender, {
-          beats: (belt ? SERVICE_LINES.purgeBelt : SERVICE_LINES.purgeMouth).map((t) => svcFill(t, sender)),
+          beats: (belt ? SERVICE_LINES.purgeBelt : SERVICE_LINES.purgeMouth).map((t2) => svcFill(t2, sender)),
           icon: "\u{1FA7A}",
           off: "\u{1FA7A} You wandered off before the vet was done, sugar. The ribbons are spent; say ?service purge again when you're ready.",
           done: () => parasiteOff(sender, "service")
@@ -34034,59 +34073,59 @@ The drones never all make it to the case. %u stays as it is, achin'.
       });
     }
     function coaxCommand(sender, args, R) {
-      const t = resolveTarget(args[0]);
-      if (!t || !rec(t)) {
+      const t2 = resolveTarget(args[0]);
+      if (!t2 || !rec(t2)) {
         R("Coax it off who, sugar? ?coax <who>, somebody right beside you.");
         return;
       }
-      if (t === sender) {
+      if (t2 === sender) {
         R("You can't coax it off yourself, sugar. It knows your tricks. Try ?service soak, or ask a friend.");
         return;
       }
-      if (!parasiteOn(t)) {
-        R(svcName(t) + " hasn't got a parasite on them, sugar.");
+      if (!parasiteOn(t2)) {
+        R(svcName(t2) + " hasn't got a parasite on them, sugar.");
         return;
       }
-      const a = posOf(sender), b = posOf(t);
+      const a = posOf(sender), b = posOf(t2);
       if (!a || !b || Math.max(Math.abs(a.X - b.X), Math.abs(a.Y - b.Y)) > 1) {
-        R("Get right up next to " + svcName(t) + " first, sugar.");
+        R("Get right up next to " + svcName(t2) + " first, sugar.");
         return;
       }
-      if (svc().get(t)) {
-        R(svcName(t) + "'s already bein' seen to, sugar.");
+      if (svc().get(t2)) {
+        R(svcName(t2) + "'s already bein' seen to, sugar.");
         return;
       }
-      addonAsks.set(t, { addon: null, at: Date.now(), cb: (yes) => {
+      addonAsks.set(t2, { addon: null, at: Date.now(), cb: (yes) => {
         if (!yes) {
-          tell(sender, svcName(t) + " said no, sugar. They're keepin' it for now.");
+          tell(sender, svcName(t2) + " said no, sugar. They're keepin' it for now.");
           return;
         }
-        const belt = svcBelt(t), beats = (belt ? SERVICE_LINES.coaxBelt : SERVICE_LINES.coaxMouth).map((x) => svcFill(x, t, { by: sender }));
-        audit(sender, "SERVICE", "coax " + t);
-        svcRun(t, {
+        const belt = svcBelt(t2), beats = (belt ? SERVICE_LINES.coaxBelt : SERVICE_LINES.coaxMouth).map((x) => svcFill(x, t2, { by: sender }));
+        audit(sender, "SERVICE", "coax " + t2);
+        svcRun(t2, {
           beats,
           icon: "\u{1F36F}",
           stay: () => {
-            const p = posOf(sender), q = posOf(t);
+            const p = posOf(sender), q = posOf(t2);
             return !!(p && q && Math.max(Math.abs(p.X - q.X), Math.abs(p.Y - q.Y)) <= 2);
           },
           off: "\u{1F36F} " + svcName(sender) + " stepped away before it let go, sugar. It's still on you.",
           done: () => {
             const rs = rec(sender) || {};
             const hop = rs.parasiteOn && !parasiteOn(sender) && !(rs.parasiteNext > Date.now()) && Math.random() < CFG.SERVICES.HOP_CHANCE;
-            parasiteOff(t, "service");
+            parasiteOff(t2, "service");
             if (hop) {
-              emote("\u{1F36F} " + svcFill(SERVICE_LINES.coaxHop[0], t, { by: sender }), t);
+              emote("\u{1F36F} " + svcFill(SERVICE_LINES.coaxHop[0], t2, { by: sender }), t2);
               parasiteLatch(sender, "hop");
               return;
             }
-            earnRibbons(sender, CFG.SERVICES.COAX_RIBBON, "coaxin' a parasite off " + svcName(t));
+            earnRibbons(sender, CFG.SERVICES.COAX_RIBBON, "coaxin' a parasite off " + svcName(t2));
             mischief(sender, "coax");
           }
         });
       } });
-      askCard(t, "play", "\u{1F36F} " + svcName(sender) + " wants to coax that parasite off you, sugar. Say yes or no (?yes or ?no works too).");
-      R("I've asked " + svcName(t) + " first, sugar. Once they say yes, get your honey ready.");
+      askCard(t2, "play", "\u{1F36F} " + svcName(sender) + " wants to coax that parasite off you, sugar. Say yes or no (?yes or ?no works too).");
+      R("I've asked " + svcName(t2) + " first, sugar. Once they say yes, get your honey ready.");
     }
     function selfDrain(sender, holeArg, R) {
       if (!rec(sender) || !(rec(sender).roles || []).length) {
@@ -34120,11 +34159,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       else R("\u{1FAA3} You drained " + ml(out) + " out of yourself.");
     }
     function selfDrainLine(mn, hs, out) {
-      const pool = SERVICE_LINES.selfDrain.filter((t) => !/^\{v\}/.test(t) || hs.includes("vulva") && hasVulva(mn));
+      const pool = SERVICE_LINES.selfDrain.filter((t2) => !/^\{v\}/.test(t2) || hs.includes("vulva") && hasVulva(mn));
       return svcFill(pickFresh("svc:selfDrain", pool).replace(/^\{v\}/, ""), mn, { ml: ml(out) });
     }
-    function friendDrainLine(by, t, out) {
-      return "\u{1FAA3} " + svcFill(pickFor(t, "svc:friendDrain", SERVICE_LINES.friendDrain), t, { by, ml: ml(out) });
+    function friendDrainLine(by, t2, out) {
+      return "\u{1FAA3} " + svcFill(pickFor(t2, "svc:friendDrain", SERVICE_LINES.friendDrain), t2, { by, ml: ml(out) });
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __latch: (m, h) => parasiteLatch(m, h), __svc: () => svc() });
     addCommand("services service coax", { topic: "services", run: (c) => serviceCommand(c.cmd, c.sender, c.args, c.R) });
@@ -34225,8 +34264,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       "aftercare"
     ];
     const PROD_NOW = ["eggs", "preg", "heat", "tieUntil", "tiedTo", "pin", "stall", "lastFill", "scent", "deniedUntil", "milkDeniedUntil", "pentUp", "toyAt"];
-    function booksBack(t) {
-      const r = rec(t), old = L2.archive && L2.archive[t];
+    function booksBack(t2) {
+      const r = rec(t2), old = L2.archive && L2.archive[t2];
       if (!r || !old || old === r || old.backAt) return null;
       let n = 0;
       for (const k of BOOKS_BACK) {
@@ -34249,14 +34288,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       r.booksBackAt = Date.now();
       old.backAt = Date.now();
       saveLedger();
-      audit(CFG.BOT_MEMBER, "BOOKS_BACK", t + " " + n + " kept");
+      audit(CFG.BOT_MEMBER, "BOOKS_BACK", t2 + " " + n + " kept");
       return { n, ribbons: r.ribbons || 0, feats: r.feats ? Object.keys(r.feats).length : 0 };
     }
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __booksBack: (t) => booksBack(t) });
-    function rebookOne(t, by) {
-      const old = L2.archive && L2.archive[t];
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __booksBack: (t2) => booksBack(t2) });
+    function rebookOne(t2, by) {
+      const old = L2.archive && L2.archive[t2];
       if (!old || typeof old !== "object") return "nothin' in the archive";
-      const now = L2.people[t];
+      const now = L2.people[t2];
       if (now && now.roles && now.roles.length) return "already on the books";
       const r = JSON.parse(JSON.stringify(old));
       delete r.backAt;
@@ -34264,7 +34303,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         r.ribbons = (r.ribbons || 0) + now.ribbons;
         r.ribbonsEver = (r.ribbonsEver || 0) + now.ribbons;
       }
-      r.mn = t;
+      r.mn = t2;
       r.hereMin = awayClock().min;
       r.hereAt = Date.now();
       r.awayWarned = 0;
@@ -34272,12 +34311,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
         r.contractBy = Date.now() + CFG.CONTRACT_GRACE_H * 36e5;
         r.contractWarned = {};
       }
-      L2.people[t] = r;
-      delete L2.archive[t];
+      L2.people[t2] = r;
+      delete L2.archive[t2];
       saveLedger();
-      audit(by, "REBOOK", String(t) + " " + (r.roles || []).join("+"));
+      audit(by, "REBOOK", String(t2) + " " + (r.roles || []).join("+"));
       try {
-        syncKeys(t, true);
+        syncKeys(t2, true);
       } catch (e) {
       }
       return "";
@@ -34304,8 +34343,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       } else {
         for (const a of args) {
-          const t = resolveTarget(a);
-          if (t) list2.push(t);
+          const t2 = resolveTarget(a);
+          if (t2) list2.push(t2);
         }
         if (!list2.length) {
           R("Put who back, sugar? ?rebook <who> [who\u2026] puts somebody back on the books just as they were before they came off. ?rebook recent [hours] does everybody the farm took off by itself lately (12 hours if you don't say).");
@@ -34313,17 +34352,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
       const ok = [], okMn = [], no = [];
-      for (const t of list2.slice(0, 40)) {
-        const why = rebookOne(t, sender);
-        if (why) no.push(plainName(t) + " (" + t + "): " + why);
+      for (const t2 of list2.slice(0, 40)) {
+        const why = rebookOne(t2, sender);
+        if (why) no.push(plainName(t2) + " (" + t2 + "): " + why);
         else {
-          ok.push(plainName(t) + " (" + t + ")");
-          okMn.push(t);
+          ok.push(plainName(t2) + " (" + t2 + ")");
+          okMn.push(t2);
         }
       }
       if (ok.length) whitelistSync(true);
-      for (const t of okMn) {
-        beep(t, "\u{1F4CB} Sorry about that, sugar: you came off the farm's books by mistake. You're back on, just as you were, ribbons and all. \u{1F33E}");
+      for (const t2 of okMn) {
+        beep(t2, "\u{1F4CB} Sorry about that, sugar: you came off the farm's books by mistake. You're back on, just as you were, ribbons and all. \u{1F33E}");
       }
       R((ok.length ? "\u{1F4CB} Back on the books, just as they were: " + ok.join(", ") + "." : "") + (no.length ? (ok.length ? "\n" : "") + "Not these: " + no.join("; ") + "." : ""));
     }
@@ -34636,7 +34675,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return !!(n && n.role === "little" && n.space);
     }
     const nName = (mn) => plainName(mn);
-    const nFill = (t, v) => String(t).replace(/%n/g, v.n ? nName(v.n) : "").replace(/%c/g, v.c ? nName(v.c) : "a grown-up").replace(/%s/g, v.s || "stuffie").replace(/%m/g, v.m || "").replace(/%x/g, v.x || "").replace(/%y/g, v.y || "");
+    const nFill = (t2, v) => String(t2).replace(/%n/g, v.n ? nName(v.n) : "").replace(/%c/g, v.c ? nName(v.c) : "a grown-up").replace(/%s/g, v.s || "stuffie").replace(/%m/g, v.m || "").replace(/%x/g, v.x || "").replace(/%y/g, v.y || "");
     const nPick = (key, pool) => pickFresh("nursery:" + key, pool);
     function nurseryHere() {
       return (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).filter((m) => m !== CFG.BOT_MEMBER && nurseryOn(m));
@@ -34748,7 +34787,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
             if (now - (n.trapAt[kind] || 0) > CFG.NURSERY.TRAP_MIN * 6e4) {
               n.trapAt[kind] = now;
               saveLedger();
-              const beats = pool[Math.floor(Math.random() * pool.length)].map((t) => nFill(t, { n: mn }));
+              const beats = pool[Math.floor(Math.random() * pool.length)].map((t2) => nFill(t2, { n: mn }));
               nurseryScene(mn, beats, "\u{1F9F8}", () => {
                 if (Math.random() < CFG.NURSERY.STAR_CHANCE + perkStarChance(mn)) nurseryStar(mn, "playin' in the nursery");
               });
@@ -34831,16 +34870,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (!GROWN_UP_CMDS.includes(cmd) && cmd !== "buy" && cmd !== "gift") return null;
         if (littleNow(sender) && GROWN_UP_CMDS.includes(cmd) && !/^(off|no|stop)$/i.test(String(args[0] || ""))) return NURSERY_LINES.blockedSelf;
         for (const a of args) {
-          let t = null;
+          let t2 = null;
           try {
-            t = resolveTarget(String(a));
+            t2 = resolveTarget(String(a));
             state.ambiguous = null;
           } catch (e) {
-            t = null;
+            t2 = null;
           }
-          if (!t || t === sender || !littleNow(t)) continue;
+          if (!t2 || t2 === sender || !littleNow(t2)) continue;
           if ((cmd === "buy" || cmd === "gift") && SAFE_BUYS.test(args.join(" "))) return null;
-          return nFill(NURSERY_LINES.blockedOther, { n: t });
+          return nFill(NURSERY_LINES.blockedOther, { n: t2 });
         }
       } catch (e) {
         warn("nursery gate:", e);
@@ -34868,30 +34907,30 @@ The drones never all make it to the case. %u stays as it is, achin'.
       lines.push("?nursery leave \xB7 take yourself off the list. Your safeword works here like everywhere.");
       return lines.join("\n\n");
     }
-    function nurseryInvite(by, t, role, R) {
-      if (!t || !rec(t) || !(rec(t).roles || []).length) {
+    function nurseryInvite(by, t2, role, R) {
+      if (!t2 || !rec(t2) || !(rec(t2).roles || []).length) {
         R("Who, sweetpea? They need to be on the farm's books.");
         return;
       }
-      if (nurseryOn(t) && nrec(t).role === role) {
-        R(nName(t) + " is already in the nursery as a " + role + ".");
+      if (nurseryOn(t2) && nrec(t2).role === role) {
+        R(nName(t2) + " is already in the nursery as a " + role + ".");
         return;
       }
-      addonAsks.set(t, { addon: null, at: Date.now(), cb: (yes) => {
+      addonAsks.set(t2, { addon: null, at: Date.now(), cb: (yes) => {
         if (!yes) {
-          tell(by, "\u{1F9F8} " + nName(t) + " said not now. That's okay.");
+          tell(by, "\u{1F9F8} " + nName(t2) + " said not now. That's okay.");
           return;
         }
-        const r = rec(t);
+        const r = rec(t2);
         r.nursery = { role, by, at: Date.now(), space: false, traps: true, carers: role === "little" && isCarer(by) ? [by] : [] };
         saveLedger();
-        audit(by, "NURSERY", "add " + t + " " + role);
+        audit(by, "NURSERY", "add " + t2 + " " + role);
         syncCompanions(true);
-        tell(by, "\u{1F9F8} " + nName(t) + " is in the nursery now, as a " + role + ".");
-        tell(t, "\u{1F9F8} Welcome to the nursery, " + nName(t) + "! There's a \u{1F9F8} Nursery panel in your \u{1F33E} Companion now. " + (role === "little" ? "Say ?little on whenever you want your little space." : "?nursery shows what you can do."));
+        tell(by, "\u{1F9F8} " + nName(t2) + " is in the nursery now, as a " + role + ".");
+        tell(t2, "\u{1F9F8} Welcome to the nursery, " + nName(t2) + "! There's a \u{1F9F8} Nursery panel in your \u{1F33E} Companion now. " + (role === "little" ? "Say ?little on whenever you want your little space." : "?nursery shows what you can do."));
       } });
-      askCard(t, "nursery", "\u{1F9F8} " + nName(by) + " would like to add you to the farm's nursery as a " + role + ". It's a soft, private space: only nursery folk see what happens there" + (role === "little" ? ", and while you're in your little space the farm's grown-up things leave you be" : "") + ". Yes or no? (?yes or ?no works too)");
-      R("\u{1F9F8} I've asked " + nName(t) + ". Once they say yes, they're in.");
+      askCard(t2, "nursery", "\u{1F9F8} " + nName(by) + " would like to add you to the farm's nursery as a " + role + ". It's a soft, private space: only nursery folk see what happens there" + (role === "little" ? ", and while you're in your little space the farm's grown-up things leave you be" : "") + ". Yes or no? (?yes or ?no works too)");
+      R("\u{1F9F8} I've asked " + nName(t2) + ". Once they say yes, they're in.");
     }
     function nurseryAdmin(sender, args, R) {
       const a0 = String(args[0] || "").toLowerCase(), n = nrec(sender);
@@ -34900,12 +34939,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return;
       }
       if (a0 === "add" || a0 === "invite") {
-        const t = resolveTarget(args[1]), role = /^care/i.test(args[2] || "") ? "caregiver" : "little";
+        const t2 = resolveTarget(args[1]), role = /^care/i.test(args[2] || "") ? "caregiver" : "little";
         if (!isProprietor(sender) && !(isCarer(sender) && role === "little")) {
           R("Only proprietors add caregivers, sweetpea. Caregivers can invite littles: ?nursery add <who> little.");
           return;
         }
-        nurseryInvite(sender, t, role, R);
+        nurseryInvite(sender, t2, role, R);
         return;
       }
       if (a0 === "remove") {
@@ -34913,17 +34952,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("Proprietors take folks off the list. You can take yourself off with ?nursery leave.");
           return;
         }
-        const t = resolveTarget(args[1]);
-        if (!t || !nurseryOn(t)) {
+        const t2 = resolveTarget(args[1]);
+        if (!t2 || !nurseryOn(t2)) {
           R("They're not in the nursery.");
           return;
         }
-        rec(t).nursery = null;
-        for (const p of Object.values(L2.people || {})) if (p && p.nursery && Array.isArray(p.nursery.carers)) p.nursery.carers = p.nursery.carers.filter((x) => x !== t);
+        rec(t2).nursery = null;
+        for (const p of Object.values(L2.people || {})) if (p && p.nursery && Array.isArray(p.nursery.carers)) p.nursery.carers = p.nursery.carers.filter((x) => x !== t2);
         saveLedger();
-        audit(sender, "NURSERY", "remove " + t);
+        audit(sender, "NURSERY", "remove " + t2);
         syncCompanions(true);
-        R("\u{1F9F8} " + nName(t) + " is off the nursery list.");
+        R("\u{1F9F8} " + nName(t2) + " is off the nursery list.");
         return;
       }
       if (a0 === "leave") {
@@ -34957,39 +34996,39 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("Only caregivers pair up with littles.");
           return;
         }
-        const t = resolveTarget(args[1]);
-        if (!t || !isLittle(t)) {
+        const t2 = resolveTarget(args[1]);
+        if (!t2 || !isLittle(t2)) {
           R("Pair with which little, sweetpea?");
           return;
         }
-        if ((nrec(t).carers || []).includes(sender)) {
-          R("You're already one of " + nName(t) + "'s grown-ups.");
+        if ((nrec(t2).carers || []).includes(sender)) {
+          R("You're already one of " + nName(t2) + "'s grown-ups.");
           return;
         }
-        addonAsks.set(t, { addon: null, at: Date.now(), cb: (yes) => {
+        addonAsks.set(t2, { addon: null, at: Date.now(), cb: (yes) => {
           if (!yes) {
-            tell(sender, "\u{1F9F8} " + nName(t) + " said not now.");
+            tell(sender, "\u{1F9F8} " + nName(t2) + " said not now.");
             return;
           }
-          const nt = nrec(t);
+          const nt = nrec(t2);
           if (!nt) return;
           nt.carers = (nt.carers || []).concat(sender);
           saveLedger();
           syncCompanions(true);
-          tell(sender, "\u{1F9F8} You're one of " + nName(t) + "'s grown-ups now.");
-          tell(t, "\u{1F9F8} " + nName(sender) + " is one of your grown-ups now.");
+          tell(sender, "\u{1F9F8} You're one of " + nName(t2) + "'s grown-ups now.");
+          tell(t2, "\u{1F9F8} " + nName(sender) + " is one of your grown-ups now.");
         } });
-        askCard(t, "nursery", "\u{1F9F8} " + nName(sender) + " would like to be one of your nursery grown-ups. Yes or no?");
-        R("\u{1F9F8} I've asked " + nName(t) + ".");
+        askCard(t2, "nursery", "\u{1F9F8} " + nName(sender) + " would like to be one of your nursery grown-ups. Yes or no?");
+        R("\u{1F9F8} I've asked " + nName(t2) + ".");
         return;
       }
       if (a0 === "unpair") {
-        const t = resolveTarget(args[1]);
-        if (!t || !nurseryOn(t)) {
+        const t2 = resolveTarget(args[1]);
+        if (!t2 || !nurseryOn(t2)) {
           R("Unpair from who?");
           return;
         }
-        const lit = isLittle(sender) ? sender : t, car = isLittle(sender) ? t : sender, nl = nrec(lit);
+        const lit = isLittle(sender) ? sender : t2, car = isLittle(sender) ? t2 : sender, nl = nrec(lit);
         if (!nl || !(nl.carers || []).includes(car)) {
           R("You two aren't paired.");
           return;
@@ -35089,7 +35128,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("\u{1F9F8} I don't know that one, sweetpea. Try: " + Object.keys(NURSERY_LINES.play).join(", ") + ", or bath.");
         return;
       }
-      const beats = beatsList[Math.floor(Math.random() * beatsList.length)].map((t) => nFill(t, { n: sender }));
+      const beats = beatsList[Math.floor(Math.random() * beatsList.length)].map((t2) => nFill(t2, { n: sender }));
       if (!nurseryScene(sender, beats, "\u{1F9F8}", () => {
         if (Math.random() < CFG.NURSERY.STAR_CHANCE + perkStarChance(sender)) nurseryStar(sender, NURSERY_LINES.activityName[a0] || "playin'");
       })) {
@@ -35157,50 +35196,50 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R(nurseryHelp(sender));
         return;
       }
-      const what = String(args[0] || "").toLowerCase(), t = resolveTarget(args[1]);
+      const what = String(args[0] || "").toLowerCase(), t2 = resolveTarget(args[1]);
       if (!NURSERY_LINES.care[what] || ["bathMid", "bathEnd"].includes(what)) {
         R("\u{1F9F8} ?care <action> <little>. Actions: " + Object.keys(NURSERY_LINES.care).filter((k) => !/^bath(Mid|End)$/.test(k)).join(", ") + ".");
         return;
       }
-      if (!t || !isLittle(t)) {
+      if (!t2 || !isLittle(t2)) {
         R("\u{1F9F8} Which little, sweetpea? ?care " + what + " <little>.");
         return;
       }
-      if (!charFor(t) || !charFor(sender)) {
+      if (!charFor(t2) || !charFor(sender)) {
         R("\u{1F9F8} You both need to be at the farm.");
         return;
       }
-      if (!littleNow(t)) {
-        R("\u{1F9F8} " + nName(t) + " isn't in their little space right now.");
+      if (!littleNow(t2)) {
+        R("\u{1F9F8} " + nName(t2) + " isn't in their little space right now.");
         return;
       }
-      const n = nrec(t), paired = (n.carers || []).includes(sender);
+      const n = nrec(t2), paired = (n.carers || []).includes(sender);
       state.nurseOk = state.nurseOk || /* @__PURE__ */ new Map();
-      const okUntil = state.nurseOk.get(t + ":" + sender) || 0;
+      const okUntil = state.nurseOk.get(t2 + ":" + sender) || 0;
       if (!paired && okUntil < Date.now()) {
-        addonAsks.set(t, { addon: null, at: Date.now(), cb: (yes) => {
+        addonAsks.set(t2, { addon: null, at: Date.now(), cb: (yes) => {
           if (!yes) {
-            tell(sender, "\u{1F9F8} " + nName(t) + " said not now.");
+            tell(sender, "\u{1F9F8} " + nName(t2) + " said not now.");
             return;
           }
-          state.nurseOk.set(t + ":" + sender, Date.now() + CFG.NURSERY.OK_H * 36e5);
-          careDo(sender, t, what, R);
+          state.nurseOk.set(t2 + ":" + sender, Date.now() + CFG.NURSERY.OK_H * 36e5);
+          careDo(sender, t2, what, R);
         } });
-        askCard(t, "nursery", "\u{1F9F8} " + nName(sender) + " would like to look after you (" + what + "). Yes or no?");
-        R("\u{1F9F8} You're not " + nName(t) + "'s grown-up yet, so I've asked them first.");
+        askCard(t2, "nursery", "\u{1F9F8} " + nName(sender) + " would like to look after you (" + what + "). Yes or no?");
+        R("\u{1F9F8} You're not " + nName(t2) + "'s grown-up yet, so I've asked them first.");
         return;
       }
-      careDo(sender, t, what, R);
+      careDo(sender, t2, what, R);
     }
-    function careDo(c, t, what, R) {
-      const C2 = NURSERY_LINES.care, n = nrec(t), v = { n: t, c };
-      if (what === "bath") return bathTime(t, c, R);
+    function careDo(c, t2, what, R) {
+      const C2 = NURSERY_LINES.care, n = nrec(t2), v = { n: t2, c };
+      if (what === "bath") return bathTime(t2, c, R);
       if (what === "stuffie") {
         const kinds = Object.entries(NURSERY_GEAR).filter(([, g2]) => g2.kind === "stuffie"), [id, g] = kinds[Math.floor(Math.random() * kinds.length)];
         v.s = g.label;
-        nurserySay(t, "\u{1F9F8} " + nFill(nPick("care:stuffie", C2.stuffie), v));
-        if (hasCompanion(t)) enqueue(makeMsg("nursery", { do: "offer", gear: id, label: g.label, from: nName(c) }, t));
-        R("\u{1F9F8} You gave " + nName(t) + " a " + g.label + ".");
+        nurserySay(t2, "\u{1F9F8} " + nFill(nPick("care:stuffie", C2.stuffie), v));
+        if (hasCompanion(t2)) enqueue(makeMsg("nursery", { do: "offer", gear: id, label: g.label, from: nName(c) }, t2));
+        R("\u{1F9F8} You gave " + nName(t2) + " a " + g.label + ".");
         return;
       }
       if (what === "check") {
@@ -35208,7 +35247,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         v.m = word;
       }
       if (what === "change") {
-        if (hasCompanion(t)) enqueue(makeMsg("nursery", { do: "change" }, t));
+        if (hasCompanion(t2)) enqueue(makeMsg("nursery", { do: "change" }, t2));
         if (n.wet) {
           n.wet.pct = 0;
           n.wet.leak = false;
@@ -35218,17 +35257,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       v.s = "stuffie";
       if (what === "wipe") {
-        const ms = nurseryMesses(t);
+        const ms = nurseryMesses(t2);
         if (ms.length) {
-          const r = rec(t);
+          const r = rec(t2);
           for (const k of ms) if (r.messKinds) delete r.messKinds[k];
         }
       }
-      nurserySay(t, "\u{1F9F8} " + nFill(nPick("care:" + what, C2[what]), v));
-      if (what === "praise" && Math.random() < 0.5) later(() => nurseryStar(t, "bein' so good"), 1500);
+      nurserySay(t2, "\u{1F9F8} " + nFill(nPick("care:" + what, C2[what]), v));
+      if (what === "praise" && Math.random() < 0.5) later(() => nurseryStar(t2, "bein' so good"), 1500);
       if (Math.random() < 0.3) later(() => nurseryStar(c, "lookin' after a little"), 2e3);
       state.nurseryCareAt = state.nurseryCareAt || /* @__PURE__ */ new Map();
-      state.nurseryCareAt.set(t, Date.now());
+      state.nurseryCareAt.set(t2, Date.now());
       R("\u{1F9F8} Done.");
     }
     function nurseryStateFor(mn, s) {
@@ -35278,11 +35317,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const BRAND_PLACE_WORDS = "hip, left hip, thigh, left thigh, belly, tummy, breast, left breast, shoulder, left shoulder";
     const brandPlaceName = (k) => BRAND_PLACE_NAMES[k] || "hip";
     function brandPlaceFrom(text) {
-      const t = String(text || "").toLowerCase().replace(/[^a-z]/g, "");
-      if (!t) return null;
-      const exact = BRAND_PLACE_KEYS.find((k) => k.toLowerCase() === t);
+      const t2 = String(text || "").toLowerCase().replace(/[^a-z]/g, "");
+      if (!t2) return null;
+      const exact = BRAND_PLACE_KEYS.find((k) => k.toLowerCase() === t2);
       if (exact) return exact;
-      const left = /^(l|left)/.test(t), side = left ? "L" : "R", body = t.replace(/^(left|right|l|r)/, "");
+      const left = /^(l|left)/.test(t2), side = left ? "L" : "R", body = t2.replace(/^(left|right|l|r)/, "");
       if (/^hip|^flank|^rump|^ass|^butt/.test(body)) return "hip" + side;
       if (/^thigh|^leg/.test(body)) return "thigh" + side;
       if (/^breast|^chest|^tit|^boob|^udder/.test(body)) return "chest" + side;
@@ -35296,18 +35335,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
       "\u{1F525} %b holds %t still with one hand and lays the iron to their %p with the other. When it comes away, the big BB and the little bell are burned in clean.",
       "\u{1F525} The iron comes out of the coals and %b doesn't hesitate: %t's %p, three heartbeats, done. B&B stock, and everybody can see it."
     ];
-    function brandLogo(by, t, placeText, R) {
-      const r = t ? rec(t) : null;
+    function brandLogo(by, t2, placeText, R) {
+      const r = t2 ? rec(t2) : null;
       if (!r) {
         R("Brand who, sugar? ?brand <who> logo [place]. Places: " + BRAND_PLACE_WORDS + ".");
         return;
       }
-      if (!isProprietor(by) && !membership(t, by)) {
+      if (!isProprietor(by) && !membership(t2, by)) {
         R("You can only brand stock in your own " + herdWord(by) + ", hon.");
         return;
       }
       if (/\bbrand/i.test(r.limits || "")) {
-        R(plainName(t) + "'s limits rule out a brand, sugar.");
+        R(plainName(t2) + "'s limits rule out a brand, sugar.");
         return;
       }
       const place = brandPlaceFrom(placeText) || r.brand && r.brand.logo && r.brand.logo.place || "hipR";
@@ -35317,12 +35356,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       r.brand = { mark: "B&B", logo: { place }, by, at: Date.now() };
       saveLedger();
-      audit(by, "BRAND", t + " logo " + place);
+      audit(by, "BRAND", t2 + " logo " + place);
       syncCompanions(true);
-      const line = pickFresh("brand:sear", BRAND_SEAR).replace(/%b/g, plainName(by)).replace(/%t/g, plainName(t)).replace(/%p/g, brandPlaceName(place));
-      if (charFor(t)) emote(line, t);
-      R("\u{1F525} " + plainName(t) + " carries the B&B brand now, on their " + brandPlaceName(place) + ".");
-      tell(t, "\u{1F525} " + plainName(by) + " branded you with the farm's mark, on your " + brandPlaceName(place) + ". It shows on you for everybody with the Companion (your Toggles can hide it on your own screen).");
+      const line = pickFresh("brand:sear", BRAND_SEAR).replace(/%b/g, plainName(by)).replace(/%t/g, plainName(t2)).replace(/%p/g, brandPlaceName(place));
+      if (charFor(t2)) emote(line, t2);
+      R("\u{1F525} " + plainName(t2) + " carries the B&B brand now, on their " + brandPlaceName(place) + ".");
+      tell(t2, "\u{1F525} " + plainName(by) + " branded you with the farm's mark, on your " + brandPlaceName(place) + ". It shows on you for everybody with the Companion (your Toggles can hide it on your own screen).");
     }
     function brandFor(mn) {
       const r = rec(mn);
@@ -35368,29 +35407,29 @@ The drones never all make it to the case. %u stays as it is, achin'.
       "\u{1F525} %b holds %t still with one hand and presses the iron in with the other. When it comes away, %m is seared into their hide, angry and red.",
       "\u{1F525} Three heartbeats with the iron on %t's skin, and %b steps back. %m, for good."
     ];
-    function brandInk(by, t, kind, R) {
-      const r = t ? rec(t) : null;
+    function brandInk(by, t2, kind, R) {
+      const r = t2 ? rec(t2) : null;
       if (!r) {
         R("Brand who, sugar? ?brand <who> species sears on their animal's brand, ?brand <who> stud sears on Stud Service.");
         return;
       }
-      if (!isProprietor(by) && !membership(t, by)) {
+      if (!isProprietor(by) && !membership(t2, by)) {
         R("You can only brand stock in your own " + herdWord(by) + ", hon.");
         return;
       }
       if (/\bbrand/i.test(r.limits || "")) {
-        R(plainName(t) + "'s limits rule out a brand, sugar.");
+        R(plainName(t2) + "'s limits rule out a brand, sugar.");
         return;
       }
-      const design = kind === "stud" ? "StudService" : speciesBrandOf(t), name = inkName(design);
+      const design = kind === "stud" ? "StudService" : speciesBrandOf(t2), name = inkName(design);
       r.brand = { mark: name, ink: design, by, at: Date.now() };
       saveLedger();
-      audit(by, "BRAND", t + " " + design);
+      audit(by, "BRAND", t2 + " " + design);
       syncCompanions(true);
-      const line = pickFresh("brand:ink", BRAND_INK_SEAR).replace(/%b/g, plainName(by)).replace(/%t/g, plainName(t)).replace(/%m/g, name.toUpperCase() === name ? name : "the " + name + " brand");
-      if (charFor(t)) emote(line, t);
-      R("\u{1F525} " + plainName(t) + " carries " + name + " now." + (inkable(t) ? "" : ' It shows once they switch on "Farm can ink me" in their Companion.'));
-      tell(t, "\u{1F525} " + plainName(by) + " branded you: " + name + ". " + (inkable(t) ? "It's in your wardrobe's Farm Brand slot, angry red, and it heals pale over three days." : `Switch on "Farm can ink me" in your Companion's \u2699 Settings (Gear and marks) and it goes on you, in your wardrobe's Farm Brand slot.`));
+      const line = pickFresh("brand:ink", BRAND_INK_SEAR).replace(/%b/g, plainName(by)).replace(/%t/g, plainName(t2)).replace(/%m/g, name.toUpperCase() === name ? name : "the " + name + " brand");
+      if (charFor(t2)) emote(line, t2);
+      R("\u{1F525} " + plainName(t2) + " carries " + name + " now." + (inkable(t2) ? "" : ' It shows once they switch on "Farm can ink me" in their Companion.'));
+      tell(t2, "\u{1F525} " + plainName(by) + " branded you: " + name + ". " + (inkable(t2) ? "It's in your wardrobe's Farm Brand slot, angry red, and it heals pale over three days." : `Switch on "Farm can ink me" in your Companion's \u2699 Settings (Gear and marks) and it goes on you, in your wardrobe's Farm Brand slot.`));
     }
     const TROPHIES = [
       { id: "card", design: "LiveBreedingCard", title: "Breeding Card", why: "your first load at the farm", got: (c) => c.loads >= 1 },
@@ -35692,7 +35731,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       "\u{1F525} %W finds the mark it left on %n last time and sears it in again, deeper.",
       "\u{1F525} The old %m on %n burns fresh again: %w's been back for more."
     ];
-    const markFill = (t, mn, d) => t.replace(/%n/g, plainName(mn)).replace(/%m/g, markName(d)).replace(/%W/g, markWho(d).replace(/^./, (x) => x.toUpperCase())).replace(/%w/g, markWho(d));
+    const markFill = (t2, mn, d) => t2.replace(/%n/g, plainName(mn)).replace(/%m/g, markName(d)).replace(/%W/g, markWho(d).replace(/^./, (x) => x.toUpperCase())).replace(/%w/g, markWho(d));
     function trapMarkAfter(mn, kind) {
       const r = rec(mn);
       if (!r) return;
@@ -35745,9 +35784,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     ];
     function marksWashLines(mn, w) {
       const fill2 = (key, pool, list2) => {
-        let t = pickFresh(key, pool);
-        if (list2.length > 1) t = t.replace(/%w/g, "the farm");
-        return markFill(t, mn, list2[0]).replace(markName(list2[0]), list2.map(markName).join(" and "));
+        let t2 = pickFresh(key, pool);
+        if (list2.length > 1) t2 = t2.replace(/%w/g, "the farm");
+        return markFill(t2, mn, list2[0]).replace(markName(list2[0]), list2.map(markName).join(" and "));
       };
       const out = [];
       if (w && w.off.length) out.push(fill2("mark:wash", WASH_MARK_OFF, w.off));
@@ -35768,28 +35807,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!w) return true;
       return m.d.toLowerCase() === w.replace(/ /g, "") || markName(m.d) === w || markName(m.d).replace(/ brand$|'s brand$/, "") === w.replace(/ brand$/, "") || markWho(m.d).replace(/^the /, "") === w.replace(/^the /, "");
     };
-    function brandKeep(by, t, R, which) {
-      const r = t ? rec(t) : null;
+    function brandKeep(by, t2, R, which) {
+      const r = t2 ? rec(t2) : null;
       if (!r) {
         R("Keep whose marks, sugar? ?brand <who> keep sears the farm's marks on for good, so ?wash leaves 'em. ?marks keep for your own.");
         return;
       }
-      if (!(t === by || isProprietor(by) || membership(t, by))) {
-        R("Only a proprietor, the herd's owner or " + plainName(t) + " themselves can sear the farm's marks on for good, hon.");
+      if (!(t2 === by || isProprietor(by) || membership(t2, by))) {
+        R("Only a proprietor, the herd's owner or " + plainName(t2) + " themselves can sear the farm's marks on for good, hon.");
         return;
       }
       const marks = Array.isArray(r.marks) ? r.marks : [];
       if (!marks.length) {
-        R((t === by ? "You've" : plainName(t) + " has") + ` none of the farm's marks to keep, sugar. The beasts in the traps leave theirs, with "Farm can ink me" on.`);
+        R((t2 === by ? "You've" : plainName(t2) + " has") + ` none of the farm's marks to keep, sugar. The beasts in the traps leave theirs, with "Farm can ink me" on.`);
         return;
       }
       if (which && !marks.some((m) => markIs(m, which))) {
-        R("There's no mark like that on " + (t === by ? "you" : plainName(t)) + ", sugar: " + marks.map((m) => "the " + markName(m.d)).join(", ") + ".");
+        R("There's no mark like that on " + (t2 === by ? "you" : plainName(t2)) + ", sugar: " + marks.map((m) => "the " + markName(m.d)).join(", ") + ".");
         return;
       }
       const fresh = marks.filter((m) => !m.keep && markIs(m, which));
       if (!fresh.length) {
-        R((which ? "That one's" : "Everything the farm's marked on " + (t === by ? "you" : plainName(t)) + " is") + " on for good already.");
+        R((which ? "That one's" : "Everything the farm's marked on " + (t2 === by ? "you" : plainName(t2)) + " is") + " on for good already.");
         return;
       }
       const now = Date.now();
@@ -35798,13 +35837,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         m.at = now;
       }
       saveLedger();
-      audit(by, "MARK_KEEP", t + " " + fresh.map((m) => m.d).join(","));
+      audit(by, "MARK_KEEP", t2 + " " + fresh.map((m) => m.d).join(","));
       syncCompanions(true);
       const names = fresh.map((m) => "the " + markName(m.d)).join(" and ");
-      const line = pickFresh(t === by ? "mark:keepself" : "mark:keep", t === by ? KEEP_SELF : KEEP_SEAR).replace(/%b/g, plainName(by)).replace(/%t/g, plainName(t)).replace(/%m/g, names);
-      if (charFor(t)) emote(line, t);
-      R("\u{1F525} " + (t === by ? "Yours are" : plainName(t) + "'s are") + " on for good now: " + names + ". ?wash won't touch " + (fresh.length > 1 ? "them" : "it") + "; only ?brand " + (t === by ? "<you>" : plainName(t)) + " clear, from a proprietor or the herd's owner.");
-      if (t !== by) tell(t, "\u{1F525} " + plainName(by) + " seared the farm's marks on you for good: " + names + ". ?wash won't take " + (fresh.length > 1 ? "them" : "it") + " off now.");
+      const line = pickFresh(t2 === by ? "mark:keepself" : "mark:keep", t2 === by ? KEEP_SELF : KEEP_SEAR).replace(/%b/g, plainName(by)).replace(/%t/g, plainName(t2)).replace(/%m/g, names);
+      if (charFor(t2)) emote(line, t2);
+      R("\u{1F525} " + (t2 === by ? "Yours are" : plainName(t2) + "'s are") + " on for good now: " + names + ". ?wash won't touch " + (fresh.length > 1 ? "them" : "it") + "; only ?brand " + (t2 === by ? "<you>" : plainName(t2)) + " clear, from a proprietor or the herd's owner.");
+      if (t2 !== by) tell(t2, "\u{1F525} " + plainName(by) + " seared the farm's marks on you for good: " + names + ". ?wash won't take " + (fresh.length > 1 ? "them" : "it") + " off now.");
     }
     function marksClear(mn) {
       const r = rec(mn);
@@ -36039,10 +36078,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ["temporary ass growth", "size"]
     ];
     const DRIP = ["iv drip", "drip line", "drip feed", "intravenous", "iv line"];
-    const kFill = (t, mn, v) => String(t).replace(/%t/g, plainName(mn)).replace(/%h/g, v && v.h || "").replace(/%f/g, v && v.f || "");
+    const kFill = (t2, mn, v) => String(t2).replace(/%t/g, plainName(mn)).replace(/%h/g, v && v.h || "").replace(/%f/g, v && v.f || "");
     const triggerOf = (text) => {
-      const f = squash(text), t = String(text || "");
-      return Object.keys(TRIGGERS).filter((k) => TRIGGERS[k].some((w) => f.includes(squash(w))) || TRIGGER_RE[k].test(t));
+      const f = squash(text), t2 = String(text || "");
+      return Object.keys(TRIGGERS).filter((k) => TRIGGERS[k].some((w) => f.includes(squash(w))) || TRIGGER_RE[k].test(t2));
     };
     const isDrip = (text) => {
       const f = squash(text);
@@ -36196,8 +36235,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           hand: !how,
           quiet: !!(how && how.quiet),
           line: shotLine("trigger", target),
-          side: { was: wasT, say: "on a hair trigger", get: () => p.boosts.trigger || 0, set: (t) => {
-            p.boosts.trigger = t;
+          side: { was: wasT, say: "on a hair trigger", get: () => p.boosts.trigger || 0, set: (t2) => {
+            p.boosts.trigger = t2;
           } }
         });
         if (dc !== "sent") fx0.push("trigger");
@@ -36216,8 +36255,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
             undo: () => {
               p.deniedUntil = was;
             },
-            side: { was, say: "held at the edge", get: () => p.deniedUntil || 0, set: (t) => {
-              p.deniedUntil = t;
+            side: { was, say: "held at the edge", get: () => p.deniedUntil || 0, set: (t2) => {
+              p.deniedUntil = t2;
             } }
           });
           if (dc === "ladder" || dc === "off") done.push("no denial, " + dispWhy(dc));
@@ -36247,8 +36286,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
             undo: () => {
               p.boosts.sedate = was;
             },
-            side: { was, say: "drowsy and slow", get: () => p.boosts.sedate || 0, set: (t) => {
-              p.boosts.sedate = t;
+            side: { was, say: "drowsy and slow", get: () => p.boosts.sedate || 0, set: (t2) => {
+              p.boosts.sedate = t2;
             } }
           });
           if (dc === "ladder" || dc === "off") done.push("no sedative, " + dispWhy(dc));
@@ -36332,9 +36371,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
     }
-    function shotsMoreLine(k, t) {
-      if (/^flavor:/.test(k)) return shotLine("flavor", t).replace(/%f/g, k.slice(7));
-      return shotLine(k, t);
+    function shotsMoreLine(k, t2) {
+      if (/^flavor:/.test(k)) return shotLine("flavor", t2).replace(/%f/g, k.slice(7));
+      return shotLine(k, t2);
     }
     function tempSizeAdd(mn, part, d, x) {
       const p = prodOf(mn);
@@ -36342,7 +36381,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function tempSizeAll(mn) {
       const p = prodOf(mn);
-      for (const t of p.tempSize || []) setSize(mn, t.part, sizeOf(mn, t.part) - t.d, true);
+      for (const t2 of p.tempSize || []) setSize(mn, t2.part, sizeOf(mn, t2.part) - t2.d, true);
       p.tempSize = [];
     }
     function shotsMoreTick() {
@@ -36354,13 +36393,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (!r || !r.prod) continue;
         const p = r.prod;
         if (p.tempSize && p.tempSize.length) {
-          const due = p.tempSize.filter((t) => t.until <= now);
+          const due = p.tempSize.filter((t2) => t2.until <= now);
           if (due.length) {
-            for (const t of due) {
-              setSize(mn, t.part, sizeOf(mn, t.part) - t.d, true);
-              if (charFor(mn)) tell(mn, "\u{1F489} Your " + ((CFG.SIZES[t.part] || {}).label || t.part).toLowerCase() + " snaps back to " + sizeName(mn, t.part) + ". It was only ever temporary, sugar.");
+            for (const t2 of due) {
+              setSize(mn, t2.part, sizeOf(mn, t2.part) - t2.d, true);
+              if (charFor(mn)) tell(mn, "\u{1F489} Your " + ((CFG.SIZES[t2.part] || {}).label || t2.part).toLowerCase() + " snaps back to " + sizeName(mn, t2.part) + ". It was only ever temporary, sugar.");
             }
-            p.tempSize = p.tempSize.filter((t) => t.until > now);
+            p.tempSize = p.tempSize.filter((t2) => t2.until > now);
             saveLedger();
             syncCompanions(true);
           }
@@ -36390,8 +36429,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const here = (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).filter((m) => m !== CFG.BOT_MEMBER);
         const props = here.filter((m) => isProprietor(m) && kryptoHint(m) && !kryptoNow(m));
         if (props.length && here.length >= 3) {
-          const t = props[Math.floor(Math.random() * props.length)];
-          emote(kFill(pickFresh("krypto:rumor", KRYPTO_LINES.rumor), t, { h: kryptoHint(t) }));
+          const t2 = props[Math.floor(Math.random() * props.length)];
+          emote(kFill(pickFresh("krypto:rumor", KRYPTO_LINES.rumor), t2, { h: kryptoHint(t2) }));
         }
       }
     }
@@ -36509,7 +36548,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (tags.has("temp")) {
         for (const [part, d] of sizeTagsIn(text)) {
           if (!hasPart(mn, part)) continue;
-          const was = (p.tempSize || []).find((t) => t.src === key && t.part === part);
+          const was = (p.tempSize || []).find((t2) => t2.src === key && t2.part === part);
           if (was) was.until = Math.max(was.until, hold);
           else {
             const before = sizeOf(mn, part);
@@ -36524,7 +36563,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if (first) {
         const ONCE = { capacity: "capacity", reducing: "reducing", purge: "purge serum", twins: "twins", ripe: "ripening", obey: "obedience", suppressant: "suppressant" };
-        const words = Array.from(tags).filter((t) => ONCE[t]).map((t) => t === "capacity" ? "capacity " + capAmount(text, CFG.PROD.INJECT_CAPACITY) + " ml" : ONCE[t]), pt = penisTagsIn(text);
+        const words = Array.from(tags).filter((t2) => ONCE[t2]).map((t2) => t2 === "capacity" ? "capacity " + capAmount(text, CFG.PROD.INJECT_CAPACITY) + " ml" : ONCE[t2]), pt = penisTagsIn(text);
         if (!tags.has("temp")) for (const [part, d] of sizeTagsIn(text)) {
           const T = CFG.SIZE_TAGS[part];
           if (T) words.push(d > 0 ? T.up[0] : T.down[0]);
@@ -36546,8 +36585,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function myShotsText(mn) {
       const r = rec(mn), p = prodOf(mn), now = Date.now();
       if (!r || !p) return "That's for folks on the books, sugar.";
-      const left = (t) => {
-        const m = Math.ceil((t - now) / 6e4);
+      const left = (t2) => {
+        const m = Math.ceil((t2 - now) / 6e4);
         return m >= 90 ? Math.round(m / 60) + "h" : m + " min";
       };
       const lv = (k) => boostLevel(p, k) > 1 ? " (" + stackWord(boostLevel(p, k) - 1) + ")" : "";
@@ -36569,7 +36608,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (p.deniedUntil > now) out.push("\u{1F6AB} Held at the edge \xB7 " + left(p.deniedUntil));
       if (p.capTemp && p.capTemp.until > now) out.push("\u{1F388} Stretch tonic, " + ml(p.capTemp.ml) + " more room \xB7 " + left(p.capTemp.until));
       if (r.futaShot && r.futaShot.until > now) out.push("\u{1F346} Futa serum \xB7 " + left(r.futaShot.until));
-      for (const t of p.tempSize || []) out.push("\u{1F4CF} " + ((CFG.SIZES[t.part] || {}).label || t.part) + " " + (t.d > 0 ? "grown" : "shrunk") + " for now \xB7 " + left(t.until));
+      for (const t2 of p.tempSize || []) out.push("\u{1F4CF} " + ((CFG.SIZES[t2.part] || {}).label || t2.part) + " " + (t2.d > 0 ? "grown" : "shrunk") + " for now \xB7 " + left(t2.until));
       if (p.milkFlavor && p.milkFlavor.until > now) out.push("\u{1F353} " + p.milkFlavor.k + " milk \xB7 " + left(p.milkFlavor.until));
       if (kryptoNow(mn)) out.push("\u{1F4A5} Your kryptonite \xB7 " + left(r.krypto.until));
       for (const f of activePotions(mn)) out.push("\u{1F9EA} " + ((potionDef(f.id) || {}).name || f.id) + " \xB7 " + left(f.until));
@@ -36591,7 +36630,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (W.__FARMHAND_TEST__) Object.assign(W, { __shotsTick: () => {
       state.shots2At = 0;
       shotsMoreTick();
-    }, __shotTrigger: (m, k) => shotTrigger(m, k), __kryptoNow: (m) => kryptoNow(m), __applyShot: (t, b, x, h) => applyShot(t, b, x, h), __myShots: (m) => myShotsText(m) });
+    }, __shotTrigger: (m, k) => shotTrigger(m, k), __kryptoNow: (m) => kryptoNow(m), __applyShot: (t2, b, x, h) => applyShot(t2, b, x, h), __myShots: (m) => myShotsText(m) });
     addCommand("kryptonite", { topic: "shots", private: true, run: (c) => kryptoCommand(c.sender, c.args, c.R, c.channel) });
     addCommand("myshots shotsin", { topic: "shots", private: true, run: (c) => c.R(myShotsText(c.sender)) });
     const DISP_TTL_MS = 3 * 36e5, DISP_WAIT_MS = 2 * 6e4;
@@ -36668,11 +36707,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       "\u{1F37C} %s's load takes too, but %t's as full as a body can get: %c in there, and not one more will fit. It only brings 'em on sooner.",
       "\u{1F37C} %t's packed full, %c deep, and still the load catches. There's no more room, so it just hurries the litter along."
     ];
-    function sureLine(t, stud) {
-      const g = (prodOf(t) || {}).preg || {};
-      return pickFresh("sure:" + (g.full ? "full" : "more"), g.full ? SURE_FULL : SURE_LINES).replace(/%t/g, plainName(t)).replace(/%s/g, plainName(stud)).replace(/%c/g, String(g.count || 1));
+    function sureLine(t2, stud) {
+      const g = (prodOf(t2) || {}).preg || {};
+      return pickFresh("sure:" + (g.full ? "full" : "more"), g.full ? SURE_FULL : SURE_LINES).replace(/%t/g, plainName(t2)).replace(/%s/g, plainName(stud)).replace(/%c/g, String(g.count || 1));
     }
-    if (W.__FARMHAND_TEST__) W.__sureLine = (t, s) => sureLine(t, s);
+    if (W.__FARMHAND_TEST__) W.__sureLine = (t2, s) => sureLine(t2, s);
     function catchBlock(mother, stud, hole, sealWas) {
       const p = prodOf(mother), r = rec(mother), now = Date.now();
       if (!r || !p) return null;
@@ -36709,15 +36748,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     if (W.__FARMHAND_TEST__) W.__catchBlock = (m, s, h) => catchBlock(m, s, h || "vulva");
     const DISP_ONLY = Object.keys(DOSE_WORDS).filter((id) => !FARM_DOSES.includes(id));
-    const DISP_WORDS = { test: (t) => {
-      const s = String(t || "").toLowerCase();
+    const DISP_WORDS = { test: (t2) => {
+      const s = String(t2 || "").toLowerCase();
       return DISP_ONLY.some((id) => DOSE_WORDS[id].test(s)) || DOSE_WORDS.reducing.test(s) && /\b(booty|hips?|rear|bum)\b/.test(s);
     } };
     function dispStrip(mn, text) {
       if (!text || !dispFor(mn)) return text;
-      let t = String(text).toLowerCase();
-      for (const id of DISP_ONLY) t = t.replace(everyOf(DOSE_WORDS[id]), " ");
-      return t;
+      let t2 = String(text).toLowerCase();
+      for (const id of DISP_ONLY) t2 = t2.replace(everyOf(DOSE_WORDS[id]), " ");
+      return t2;
     }
     const CRAVE_OFFER_MS = 45 * 6e4;
     const CRAVE_OFFERS = [
@@ -37032,24 +37071,24 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return true;
     }
     function wardCommand(sender, args, R) {
-      const t = resolveTarget(args[0] || ""), sw = String(args[1] || "").toLowerCase(), v = String(args[2] || "").toLowerCase();
-      if (!t || !sw || !/^(on|off)$/.test(v)) return R("?ward <who> <switch> on|off: set a farm switch for somebody whose hardcore key you hold. Their limits still rule.");
-      if (!hardFor(t)) return R(plainName(t) + " isn't in hardcore, sugar: their switches are theirs to flip.");
-      if (!hardKeys(t).includes(sender)) return R("You don't hold " + plainName(t) + "'s key, hon.");
+      const t2 = resolveTarget(args[0] || ""), sw = String(args[1] || "").toLowerCase(), v = String(args[2] || "").toLowerCase();
+      if (!t2 || !sw || !/^(on|off)$/.test(v)) return R("?ward <who> <switch> on|off: set a farm switch for somebody whose hardcore key you hold. Their limits still rule.");
+      if (!hardFor(t2)) return R(plainName(t2) + " isn't in hardcore, sugar: their switches are theirs to flip.");
+      if (!hardKeys(t2).includes(sender)) return R("You don't hold " + plainName(t2) + "'s key, hon.");
       const entry2 = commandOf(sw);
       if (!entry2 || entry2.staff || entry2.safety) return R("That isn't one of their switches, sugar. Try one like breedable, traps, potions, dares.");
-      state.hardBypass = t;
-      state.cooldowns.delete(t);
+      state.hardBypass = t2;
+      state.cooldowns.delete(t2);
       try {
-        handleCommandInner(t, sw + " " + v, "whisper");
+        handleCommandInner(t2, sw + " " + v, "whisper");
       } catch (e) {
         warn("ward:", e);
       } finally {
         state.hardBypass = 0;
       }
-      audit(sender, "WARD", t + " " + sw + " " + v);
-      tell(t, "\u{1F5DD}\uFE0F " + plainName(sender) + " (your keyholder) set your " + sw + " " + v + ".");
-      R("\u{1F5DD}\uFE0F Done: " + plainName(t) + "'s " + sw + " is " + v + ", if their limits allow it (they've been told what came of it).");
+      audit(sender, "WARD", t2 + " " + sw + " " + v);
+      tell(t2, "\u{1F5DD}\uFE0F " + plainName(sender) + " (your keyholder) set your " + sw + " " + v + ".");
+      R("\u{1F5DD}\uFE0F Done: " + plainName(t2) + "'s " + sw + " is " + v + ", if their limits allow it (they've been told what came of it).");
     }
     addCommand("ward", { topic: "play", private: true, run: (c) => wardCommand(c.sender, c.args, c.R) });
     const DISP_POTIONS = { needy: "needy", hiccup: "hiccup", feather: "feather", heatmist: "heat", moo: "moo", bitterroot: "bitterroot" };
@@ -37230,6 +37269,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (h === "mouth" && kept > 0) p.milk = Math.min(milkCap(mn), p.milk + kept * CFG.PROD.SWALLOW_TO_MILK);
       } else kept = Math.min(ml2, p.held[h] || 0);
       p.lastStud = sire;
+      if (kept > 0 && l.here) try {
+        hookedDose(mn, sire, kept, "cum", h);
+      } catch (e2) {
+        warn("hooked:", e2);
+      }
       if (!fresh) return null;
       const bonus = l.up ? CFG.LEGS_UP_X : 1;
       p.totals.received += Math.min(ml2, 5e3);
@@ -37300,15 +37344,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
         warn("sire told:", e);
       }
-      const s = sireName(sire), t = plainName(mn);
-      let line = caught === "new" ? late ? "\u{1F37C} Somethin' took: the seed " + s + " left in " + t + " earlier has caught. They're carryin' " + s + "'s " + carryWord(mn) + " now. " + dueWords(mn) : "\u{1F37C} It took! A soft, warm glow settles over " + t + ": they're carryin' " + s + "'s " + carryWord(mn) + " now. " + dueWords(mn) : caught === "extra" ? "\u{1F37C} " + s + "'s seed got one in too! " + t + " is carryin' for two sires now." : caught === "more" ? sureLine(mn, sire) : "";
+      const s = sireName(sire), t2 = plainName(mn);
+      let line = caught === "new" ? late ? "\u{1F37C} Somethin' took: the seed " + s + " left in " + t2 + " earlier has caught. They're carryin' " + s + "'s " + carryWord(mn) + " now. " + dueWords(mn) : "\u{1F37C} It took! A soft, warm glow settles over " + t2 + ": they're carryin' " + s + "'s " + carryWord(mn) + " now. " + dueWords(mn) : caught === "extra" ? "\u{1F37C} " + s + "'s seed got one in too! " + t2 + " is carryin' for two sires now." : caught === "more" ? sureLine(mn, sire) : "";
       if (!line) return;
       line = line.split("#" + sire).join(s);
       if (onMap(mn)) emote(line, mn);
       else tell(mn, line);
       if (caught === "new" && !makesMilk(mn) && !limitBlocks(mn, "milk"))
         tell(mn, "\u{1F37C} You're carryin' now, sugar. Want your milk to come in with the litter? Say ?milkable on and you'll start fillin' up. Leave it, and you'll stay dry.");
-      for (const hd of herdsOf(mn)) beep(hd.leader, "\u{1F37C} Guess what, sugar: " + t + " caught from " + s + "!");
+      for (const hd of herdsOf(mn)) beep(hd.leader, "\u{1F37C} Guess what, sugar: " + t2 + " caught from " + s + "!");
     }
     function onDispSeed(mn, m) {
       const r = rec(mn), id = Math.max(0, Math.floor(Number(m.id) || 0));
@@ -37373,9 +37417,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const got = capGrow(mn, add);
         audit(mn, "CAPACITY", "+" + Math.round(got) + " from their Dispensary");
       }
-      const t = m.capT && typeof m.capT === "object" ? m.capT : null, now = Date.now();
-      if (t) {
-        const tml = Math.max(0, Math.min(CFG.PROD.MAX_CAPACITY, Math.round(Number(t.ml) || 0))), until = Math.min(Number(t.until) || 0, now + 6 * 36e5);
+      const t2 = m.capT && typeof m.capT === "object" ? m.capT : null, now = Date.now();
+      if (t2) {
+        const tml = Math.max(0, Math.min(CFG.PROD.MAX_CAPACITY, Math.round(Number(t2.ml) || 0))), until = Math.min(Number(t2.until) || 0, now + 6 * 36e5);
         const p = prodOf(mn), c = p.capTemp, live = c && c.until > now;
         if (tml >= 1 && until > now) p.capTemp = { ml: Math.max(live ? c.ml : 0, tml), until: Math.max(live ? c.until : 0, until) };
       }
@@ -37656,7 +37700,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         tiers: [10, 50, 150, 400, 1e3],
         count: (mn) => (prodOf(mn).totals.milked || 0) / 1e3,
         perk: "Heavy Udders",
-        desc: (t) => "+" + 5 * t + "% milk capacity" + (t >= 3 ? ", and your milk grades a step higher" : "")
+        desc: (t2) => "+" + 5 * t2 + "% milk capacity" + (t2 >= 3 ? ", and your milk grades a step higher" : "")
       },
       {
         key: "breeding",
@@ -37666,7 +37710,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         tiers: [1, 4, 10, 25, 60],
         count: (mn) => (prodOf(mn).totals.received || 0) / 1e3,
         perk: "Breeder's Belly",
-        desc: (t) => "+" + 4 * t + "% fertility and " + 100 * t + " mL more room"
+        desc: (t2) => "+" + 4 * t2 + "% fertility and " + 100 * t2 + " mL more room"
       },
       {
         key: "mother",
@@ -37676,7 +37720,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         tiers: [1, 3, 6, 12, 25],
         count: (mn) => (prodOf(mn).offspring || {}).litters || 0,
         perk: "Good Mother",
-        desc: (t) => "pregnancy " + 5 * t + "% shorter" + (t >= 5 ? ", and twins far likelier" : "")
+        desc: (t2) => "pregnancy " + 5 * t2 + "% shorter" + (t2 >= 5 ? ", and twins far likelier" : "")
       },
       {
         key: "eggs",
@@ -37686,7 +37730,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         tiers: [10, 50, 150, 400, 1e3],
         count: (mn) => (prodOf(mn).offspring || {}).eggs || 0,
         perk: "Prolific Layer",
-        desc: (t) => "clutches " + 10 * t + "% bigger and " + 8 * t + "% quicker to come, but your eggs fetch " + 15 * t + "% fewer ribbons at market"
+        desc: (t2) => "clutches " + 10 * t2 + "% bigger and " + 8 * t2 + "% quicker to come, but your eggs fetch " + 15 * t2 + "% fewer ribbons at market"
       },
       {
         key: "stud",
@@ -37696,7 +37740,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         tiers: [10, 50, 150, 400, 1e3],
         count: (mn) => prodOf(mn).totals.covers || 0,
         perk: "Prize Stud",
-        desc: (t) => "loads " + 5 * t + "% bigger" + (t >= 4 ? ", and likelier to catch" : "")
+        desc: (t2) => "loads " + 5 * t2 + "% bigger" + (t2 >= 4 ? ", and likelier to catch" : "")
       },
       {
         key: "trapped",
@@ -37706,7 +37750,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         tiers: [10, 40, 100, 250, 600],
         count: (mn) => (rec(mn) || {}).trapN || 0,
         perk: "Trap Magnet",
-        desc: (t) => "traps find you " + 10 * t + "% more often" + (t >= 3 ? ", and now and then one pays you a ribbon" : "")
+        desc: (t2) => "traps find you " + 10 * t2 + "% more often" + (t2 >= 3 ? ", and now and then one pays you a ribbon" : "")
       },
       {
         key: "angler",
@@ -37717,7 +37761,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         count: (mn) => (rec(mn) || {}).fishLanded || 0,
         // ?fish (10z9c-fishing.js, Dec 29)
         perk: "Steady Hands",
-        desc: (t) => t >= 2 ? "reelin' in is " + (t >= 4 ? "two steps" : "a step") + " easier" : "nothin' yet (an easier reel comes at II)"
+        desc: (t2) => t2 >= 2 ? "reelin' in is " + (t2 >= 4 ? "two steps" : "a step") + " easier" : "nothin' yet (an easier reel comes at II)"
       },
       {
         key: "worker",
@@ -37730,7 +37774,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           return Math.max(r.quotaBest || 0, r.quotaStreak || 0);
         },
         perk: "Reliable",
-        desc: (t) => (t >= 2 ? (t >= 4 ? "two" : "one") + " free quota grace a week" : "nothin' yet (a free quota grace comes at II)") + (t >= 5 ? ", and a ribbon more for milk a day" : "")
+        desc: (t2) => (t2 >= 2 ? (t2 >= 4 ? "two" : "one") + " free quota grace a week" : "nothin' yet (a free quota grace comes at II)") + (t2 >= 5 ? ", and a ribbon more for milk a day" : "")
       },
       {
         key: "favourite",
@@ -37740,7 +37784,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         tiers: [25, 100, 250, 600, 1500],
         count: (mn) => (rec(mn) || {}).ribbonsEver || 0,
         perk: "Favourite",
-        desc: (t) => 2 * t + "% off at the store (on things over a ribbon)"
+        desc: (t2) => 2 * t2 + "% off at the store (on things over a ribbon)"
       },
       {
         key: "mischief",
@@ -37753,7 +37797,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           return (m.krypto || 0) + (m.bets || 0) + (m.coax || 0);
         },
         perk: "Sharp Eyes",
-        desc: (t) => (t >= 2 ? "sharper kryptonite rumours, " : "") + "bets pay " + (2 + 0.1 * t).toFixed(1) + " times"
+        desc: (t2) => (t2 >= 2 ? "sharper kryptonite rumours, " : "") + "bets pay " + (2 + 0.1 * t2).toFixed(1) + " times"
       },
       {
         key: "goldstar",
@@ -37764,7 +37808,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         count: (mn) => ((rec(mn) || {}).nursery || {}).starsEver || 0,
         nursery: true,
         perk: "Gold Star Little",
-        desc: (t) => (t >= 2 ? "+" + (t >= 4 ? 2 : 1) + " star" + (t >= 4 ? "s" : "") + " a day" : "nothin' yet (an extra star a day comes at II)") + (t >= 3 ? ", and stars come easier" : "")
+        desc: (t2) => (t2 >= 2 ? "+" + (t2 >= 4 ? 2 : 1) + " star" + (t2 >= 4 ? "s" : "") + " a day" : "nothin' yet (an extra star a day comes at II)") + (t2 >= 3 ? ", and stars come easier" : "")
       }
     ];
     const TIER_NAME = ["", "I", "II", "III", "IV", "V"];
@@ -37776,9 +37820,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     ];
     const trackFor = (mn, F) => !F.nursery || ((rec(mn) || {}).nursery || {}).role === "little";
     function featTierOf(F, n) {
-      let t = 0;
-      for (let i = 0; i < F.tiers.length; i++) if (n >= F.tiers[i]) t = i + 1;
-      return t;
+      let t2 = 0;
+      for (let i = 0; i < F.tiers.length; i++) if (n >= F.tiers[i]) t2 = i + 1;
+      return t2;
     }
     const fmt = (n) => n >= 100 || Number.isInteger(n) ? Math.floor(n) : Math.floor(n * 10) / 10;
     function perkLv(mn, key) {
@@ -37801,10 +37845,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         } catch (e) {
           continue;
         }
-        const t = featTierOf(F, n), was = r.feats[F.key] || 0;
-        if (t > was) {
-          r.feats[F.key] = t;
-          for (let k = was + 1; k <= t; k++) got.push({ F, t: k });
+        const t2 = featTierOf(F, n), was = r.feats[F.key] || 0;
+        if (t2 > was) {
+          r.feats[F.key] = t2;
+          for (let k = was + 1; k <= t2; k++) got.push({ F, t: k });
         }
       }
       if (!got.length) {
@@ -37859,9 +37903,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     function reliableTick(mn, now) {
-      const r = rec(mn), t = perkLv(mn, "worker");
-      if (!r || t < 2) return;
-      const wk = weekKey(), per = t >= 4 ? 2 : 1;
+      const r = rec(mn), t2 = perkLv(mn, "worker");
+      if (!r || t2 < 2) return;
+      const wk = weekKey(), per = t2 >= 4 ? 2 : 1;
       if (!r.graceGift || r.graceGift.wk !== wk) r.graceGift = { wk, n: 0 };
       if (r.graceGift.n >= per || (r.quotaGrace || 0) >= 2) return;
       r.graceGift.n++;
@@ -37880,8 +37924,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           n = F.count(mn);
         } catch (e) {
         }
-        const t = r.feats[F.key] || 0, next = F.tiers[t], off = (r.perksOff || []).includes(F.key);
-        return F.icon + " " + F.name + " " + (t ? TIER_NAME[t] : "\u2013") + " \xB7 " + fmt(n) + (next ? " of " + next : "") + " " + F.unit + (t ? "\n    " + F.perk + (off ? " (switched off)" : "") + ": " + F.desc(t) : "");
+        const t2 = r.feats[F.key] || 0, next = F.tiers[t2], off = (r.perksOff || []).includes(F.key);
+        return F.icon + " " + F.name + " " + (t2 ? TIER_NAME[t2] : "\u2013") + " \xB7 " + fmt(n) + (next ? " of " + next : "") + " " + F.unit + (t2 ? "\n    " + F.perk + (off ? " (switched off)" : "") + ": " + F.desc(t2) : "");
       });
       const titles = titleNames(mn);
       return "\u{1F3C5} " + (self ? "YOUR FEATS" : plainName(mn).toUpperCase() + "'S FEATS") + "\n" + rows.join("\n") + (titles.length ? "\n\u{1F396}\uFE0F Titles: " + titles.join(" \xB7 ") : "") + (self ? "\n\n?perks off <perk> switches one off." : "");
@@ -37889,12 +37933,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function featsCommand(cmd, sender, args, R) {
       const r = rec(sender);
       if (cmd === "feats" || cmd === "feat" || cmd === "achievements") {
-        const t = args[0] ? resolveTarget(args[0]) : sender;
-        if (!t || !rec(t)) {
+        const t2 = args[0] ? resolveTarget(args[0]) : sender;
+        if (!t2 || !rec(t2)) {
           R("Whose feats, sugar? ?feats <who>, or just ?feats for yours.");
           return;
         }
-        R(featsText(t, sender));
+        R(featsText(t2, sender));
         return;
       }
       if (!r || !(r.roles || []).length) {
@@ -37930,8 +37974,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
             n = F.count(mn);
           } catch (e) {
           }
-          const t = r.feats[F.key] || 0;
-          return { key: F.key, icon: F.icon, name: F.name, tier: t, n: fmt(n), next: F.tiers[t] || null, prev: t ? F.tiers[t - 1] : 0, unit: F.unit, perk: F.perk, desc: t ? F.desc(t) : F.desc(1).replace(/^/, "at I: "), off: (r.perksOff || []).includes(F.key) };
+          const t2 = r.feats[F.key] || 0;
+          return { key: F.key, icon: F.icon, name: F.name, tier: t2, n: fmt(n), next: F.tiers[t2] || null, prev: t2 ? F.tiers[t2 - 1] : 0, unit: F.unit, perk: F.perk, desc: t2 ? F.desc(t2) : F.desc(1).replace(/^/, "at I: "), off: (r.perksOff || []).includes(F.key) };
         }),
         titles: titleNames(mn)
       };
@@ -37947,28 +37991,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const perkEggPayX = (mn) => Math.max(0.25, 1 - 0.15 * perkLv(mn, "eggs"));
     const perkLoadX = (mn) => 1 + 0.05 * perkLv(mn, "stud");
     const perkCatchX = (mn) => {
-      const t = perkLv(mn, "stud");
-      return t >= 5 ? 1.2 : t >= 4 ? 1.1 : 1;
+      const t2 = perkLv(mn, "stud");
+      return t2 >= 5 ? 1.2 : t2 >= 4 ? 1.1 : 1;
     };
     const perkTrapX = (mn) => 1 + 0.1 * perkLv(mn, "trapped");
     const perkMilkRibbon = (mn) => perkLv(mn, "worker") >= 5 ? 1 : 0;
     function perkPrice(mn, price) {
-      const t = perkLv(mn, "favourite");
-      return !t || !(price > 1) ? price : Math.max(1, Math.round(price * (1 - 0.02 * t)));
+      const t2 = perkLv(mn, "favourite");
+      return !t2 || !(price > 1) ? price : Math.max(1, Math.round(price * (1 - 0.02 * t2)));
     }
     const perkBetX = (mn) => 2 + 0.1 * perkLv(mn, "mischief");
     const perkHintLetters = (mn) => {
-      const t = perkLv(mn, "mischief");
-      return t >= 4 ? 3 : t >= 2 ? 2 : 1;
+      const t2 = perkLv(mn, "mischief");
+      return t2 >= 4 ? 3 : t2 >= 2 ? 2 : 1;
     };
     const perkStars = (mn) => {
-      const t = perkLv(mn, "goldstar");
-      return t >= 4 ? 2 : t >= 2 ? 1 : 0;
+      const t2 = perkLv(mn, "goldstar");
+      return t2 >= 4 ? 2 : t2 >= 2 ? 1 : 0;
     };
     const perkStarChance = (mn) => perkLv(mn, "goldstar") >= 3 ? 0.1 : 0;
     function perkTrapPay(mn) {
-      const t = perkLv(mn, "trapped");
-      if (t >= 3 && Math.random() < (t >= 5 ? 0.35 : 0.2)) later(() => earnRibbons(mn, 1, "bein' the farm's favourite bait (Trap Magnet)"), 2500);
+      const t2 = perkLv(mn, "trapped");
+      if (t2 >= 3 && Math.random() < (t2 >= 5 ? 0.35 : 0.2)) later(() => earnRibbons(mn, 1, "bein' the farm's favourite bait (Trap Magnet)"), 2500);
     }
     function mischief(mn, k) {
       const r = rec(mn);
@@ -38197,17 +38241,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("Sorry, sugar, purgin' is for staff. Your own safeword takes it off you any time.");
           return true;
         }
-        const t = resolveTarget(args[0]);
-        if (!t || !rec(t)) {
+        const t2 = resolveTarget(args[0]);
+        if (!t2 || !rec(t2)) {
           R("Purge who, sugar? ?purge <who>.");
           return true;
         }
-        if (!parasiteOn(t)) {
-          R(plainName(t) + " hasn't got a parasite on them, sugar.");
+        if (!parasiteOn(t2)) {
+          R(plainName(t2) + " hasn't got a parasite on them, sugar.");
           return true;
         }
-        parasiteOff(t, "purge");
-        R("\u{1F444} Purged. " + plainName(t) + "'s mouth is their own again.");
+        parasiteOff(t2, "purge");
+        R("\u{1F444} Purged. " + plainName(t2) + "'s mouth is their own again.");
         return true;
       }
       if (!r || !r.roles || !r.roles.length) {
@@ -38215,21 +38259,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return true;
       }
       if (a0 === "give" && isProprietor(sender)) {
-        const t = resolveTarget(args[1]);
-        if (!t || !rec(t) || !charFor(t)) {
+        const t2 = resolveTarget(args[1]);
+        if (!t2 || !rec(t2) || !charFor(t2)) {
           R("?parasite give <who>, sugar, and they need to be here.");
           return true;
         }
-        if (!rec(t).parasiteOn) {
-          R(plainName(t) + " hasn't said ?parasite on, so it won't take to them.");
+        if (!rec(t2).parasiteOn) {
+          R(plainName(t2) + " hasn't said ?parasite on, so it won't take to them.");
           return true;
         }
-        if (parasiteOn(t)) {
-          R(plainName(t) + " already has one on.");
+        if (parasiteOn(t2)) {
+          R(plainName(t2) + " already has one on.");
           return true;
         }
-        parasiteLatch(t, "given");
-        R("\u{1F444} It's on " + plainName(t) + " for " + CFG.PARASITE_HOURS + " hours.");
+        parasiteLatch(t2, "given");
+        R("\u{1F444} It's on " + plainName(t2) + " for " + CFG.PARASITE_HOURS + " hours.");
         return true;
       }
       if (!a0) {
@@ -39169,13 +39213,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("Givin' symbiotes is for proprietors and staff, sugar.");
           return true;
         }
-        const w1 = String(args[1] || "").toLowerCase(), t = /^(me|myself)$/.test(w1) ? sender : resolveTarget(args[1]), k = kindOf(args[2]) || "latex";
-        if (!t || !rec(t) || !charFor(t)) {
+        const w1 = String(args[1] || "").toLowerCase(), t2 = /^(me|myself)$/.test(w1) ? sender : resolveTarget(args[1]), k = kindOf(args[2]) || "latex";
+        if (!t2 || !rec(t2) || !charFor(t2)) {
           R("?symbiote give <who or me> latex|moss|nestling, and they need to be here, sugar. They need ?symbiote on; it doesn't wait for the last one to be gone long.");
           return true;
         }
-        const why = symBond(t, k, "given", true);
-        R(why ? "It won't take to " + plainName(t) + ": " + why + "." : SYMBIOTES[k].icon + " " + SYMBIOTES[k].name + " is on " + plainName(t) + " now.");
+        const why = symBond(t2, k, "given", true);
+        R(why ? "It won't take to " + plainName(t2) + ": " + why + "." : SYMBIOTES[k].icon + " " + SYMBIOTES[k].name + " is on " + plainName(t2) + " now.");
         return true;
       }
       if (a0 === "take") {
@@ -41580,42 +41624,42 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return !!(state.trapRuns && state.trapRuns.has(mn) || r && (r.trapWait || r.benched && r.benched.trap));
     }
     function byTrapCommand(cmd, sender, args, R) {
-      const t = resolveTarget(args[0]) || (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).find((m) => m !== sender && heldByTrap(m) && (() => {
+      const t2 = resolveTarget(args[0]) || (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).find((m) => m !== sender && heldByTrap(m) && (() => {
         const a2 = posOf(sender), b2 = posOf(m);
         return a2 && b2 && Math.max(Math.abs(a2.X - b2.X), Math.abs(a2.Y - b2.Y)) <= 2;
       })());
-      if (!t || !heldByTrap(t)) {
+      if (!t2 || !heldByTrap(t2)) {
         R("There's nobody caught near you, sugar. Get within a couple of steps of somebody a trap has.");
         return;
       }
-      const a = posOf(sender), b = posOf(t);
-      if (t === sender || !a || !b || Math.max(Math.abs(a.X - b.X), Math.abs(a.Y - b.Y)) > 2) {
-        R(t === sender ? "?struggle is the one for gettin' yourself out, sugar." : "Get right up to " + plainName(t) + " first, sugar.");
+      const a = posOf(sender), b = posOf(t2);
+      if (t2 === sender || !a || !b || Math.max(Math.abs(a.X - b.X), Math.abs(a.Y - b.Y)) > 2) {
+        R(t2 === sender ? "?struggle is the one for gettin' yourself out, sugar." : "Get right up to " + plainName(t2) + " first, sugar.");
         return;
       }
       const v = { c: plainName(sender) };
       if (cmd === "goad") {
-        emote("\u{1F608} " + xLine("goad", t, v), t);
-        arouse(t, 15);
-        audit(sender, "GOAD", String(t));
-        R("\u{1F608} You lend the trap a hand with " + plainName(t) + ".");
+        emote("\u{1F608} " + xLine("goad", t2, v), t2);
+        arouse(t2, 15);
+        audit(sender, "GOAD", String(t2));
+        R("\u{1F608} You lend the trap a hand with " + plainName(t2) + ".");
         return;
       }
       state.freeTried = state.freeTried || /* @__PURE__ */ new Map();
-      if (Date.now() - (state.freeTried.get(sender + ":" + t) || 0) < 5 * 6e4) {
+      if (Date.now() - (state.freeTried.get(sender + ":" + t2) || 0) < 5 * 6e4) {
         R("You've tried, sugar. Give it a few minutes.");
         return;
       }
-      state.freeTried.set(sender + ":" + t, Date.now());
-      audit(sender, "FREE", String(t));
-      if (Math.random() < CFG.FREE_CHANCE / dangerX(t).chance) {
-        const r = rec(t);
-        if (r.benched && r.benched.trap) unbench(t, "safe");
-        trapStop(t, 0);
-        emote("\u{1F91D} " + xLine("rescued", t, v), t);
-        R("\u{1F91D} Got 'em out. " + plainName(t) + " owes you one.");
+      state.freeTried.set(sender + ":" + t2, Date.now());
+      audit(sender, "FREE", String(t2));
+      if (Math.random() < CFG.FREE_CHANCE / dangerX(t2).chance) {
+        const r = rec(t2);
+        if (r.benched && r.benched.trap) unbench(t2, "safe");
+        trapStop(t2, 0);
+        emote("\u{1F91D} " + xLine("rescued", t2, v), t2);
+        R("\u{1F91D} Got 'em out. " + plainName(t2) + " owes you one.");
       } else {
-        emote("\u{1F91D} " + xLine("rescueFail", t, v), t);
+        emote("\u{1F91D} " + xLine("rescueFail", t2, v), t2);
         R("It wouldn't give, sugar." + (isSubject(sender) ? " And now it's noticed you." : ""));
         if (isSubject(sender) && !trapBreathing(sender) && Math.random() < Math.min(1, 0.5 * dangerX(sender).chance)) later(() => {
           const why = springTrap(sender, "random", "", true);
@@ -41773,7 +41817,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       L2.nest.types = L2.nest.types || {};
       const mine = L2.nest.types[mn] = L2.nest.types[mn] || {};
       const tt = types && Object.keys(types).length ? types : { stud: n };
-      for (const [t, k] of Object.entries(tt)) mine[t] = (mine[t] || 0) + k;
+      for (const [t2, k] of Object.entries(tt)) mine[t2] = (mine[t2] || 0) + k;
     }
     function nestCommand(cmd, sender, args, R) {
       if (cmd === "lay") {
@@ -41886,8 +41930,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const e2 = Object.entries(o).sort((a, b) => b[1] - a[1])[0];
         return e2 ? plainName(parseInt(e2[0], 10)) + " (" + e2[1] + " " + unit + ")" : null;
       };
-      const t = top(w.traps, "traps"), e = top(w.eggs, "eggs"), f = top(w.fur, "loads"), hb = top(w.hatched || {}, "hatched");
-      return t || e || f || hb ? "\n\n\u{1F9EA} Test subject of the week: " + (t || "nobody yet") + (e ? "\n\u{1F95A} Best layer: " + e : "") + (f ? "\n\u{1F43A} Most bred by things with fur: " + f : "") + (hb ? "\n\u{1F423} Broodiest: " + hb : "") : "";
+      const t2 = top(w.traps, "traps"), e = top(w.eggs, "eggs"), f = top(w.fur, "loads"), hb = top(w.hatched || {}, "hatched");
+      return t2 || e || f || hb ? "\n\n\u{1F9EA} Test subject of the week: " + (t2 || "nobody yet") + (e ? "\n\u{1F95A} Best layer: " + e : "") + (f ? "\n\u{1F43A} Most bred by things with fur: " + f : "") + (hb ? "\n\u{1F423} Broodiest: " + hb : "") : "";
     }
     function extrasCommand(cmd, sender, args, R) {
       if (cmd === "struggle") return struggle(sender, R);
@@ -42440,14 +42484,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
         arouse(mn, 30);
       }, v);
     }
-    function farrowScene(mn, count, kids, sires, young) {
-      const x = { count, kids, young, v: { x: String(count), c: sires.map(plainName).join(" & ") } };
+    function farrowScene(mn, count, kids, sires, young, anon) {
+      const x = { count, kids, young, v: { x: String(count), c: sireNames(sires, anon) } };
       const mids = count <= 2 ? 0 : count <= 5 ? 1 : count <= 10 ? 2 : 3;
       const beats = [birthBeat(mn, "push", x, "labour"), birthBeat(mn, count === 1 ? "crownOne" : "crownMany", x, "crown")];
       for (let i = 0; i < mids; i++) beats.push(i === mids - 1 && count > 10 ? birthBeat(mn, "huge", x) : birthBeat(mn, "mid", x));
       sceneRun(mn, "\u{1F37C}", beats, (here) => {
         if (here) emote("\u{1F37C} " + birthLine(count === 1 ? "endOne" : "endMany", mn, x), mn);
         face(mn, "afterglow", 180);
+        if (anon && sires.includes(ANON_STUD)) later(() => {
+          try {
+            anonReveal(mn, anon, young, count);
+          } catch (e) {
+            warn("reveal:", e);
+          }
+        }, 6e3);
       }, x.v);
     }
     const BELLY = ["", "showin'", "heavy", "huge", "so big they can't see their feet"];
@@ -42595,27 +42646,27 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("\u{1F92B} " + mins + " minutes of quiet, sugar. Nothin' new will start on you: no traps, no urges, no scents, no teasin'. Your switches stay as they are, and anything that already has you carries on (your safeword stops that). ?quiet off ends it early.");
         return;
       }
-      const t = resolveTarget(args[0]);
-      if (!t || t === sender || !rec(t)) {
+      const t2 = resolveTarget(args[0]);
+      if (!t2 || t2 === sender || !rec(t2)) {
         R("Tend who, sugar? Stand by somebody who's about to lay and say ?tend <who>.");
         return;
       }
-      const a = posOf(sender), b = posOf(t);
+      const a = posOf(sender), b = posOf(t2);
       if (!a || !b || Math.max(Math.abs(a.X - b.X), Math.abs(a.Y - b.Y)) > 2) {
-        R("Get right up beside " + plainName(t) + " first, sugar.");
+        R("Get right up beside " + plainName(t2) + " first, sugar.");
         return;
       }
-      if (!prodOf(t).eggs) {
-        R(plainName(t) + " isn't carryin' a clutch, sugar.");
+      if (!prodOf(t2).eggs) {
+        R(plainName(t2) + " isn't carryin' a clutch, sugar.");
         return;
       }
-      rec(t).tender = { by: sender, until: Date.now() + 15 * 6e4 };
+      rec(t2).tender = { by: sender, until: Date.now() + 15 * 6e4 };
       saveLedger();
-      R("\u{1F9FA} You're tendin' " + plainName(t) + ". Stay close: when they lay, you'll be the one with your hands on them.");
-      tell(t, "\u{1F9FA} " + plainName(sender) + " is goin' to tend you while you lay, sugar. ?lay when you're on the nest.");
+      R("\u{1F9FA} You're tendin' " + plainName(t2) + ". Stay close: when they lay, you'll be the one with your hands on them.");
+      tell(t2, "\u{1F9FA} " + plainName(sender) + " is goin' to tend you while you lay, sugar. ?lay when you're on the nest.");
     }
     function happeningFor(mn) {
-      const r = rec(mn), p = prodOf(mn), now = Date.now(), out = [], mins = (t) => Math.max(1, Math.ceil((t - now) / 6e4));
+      const r = rec(mn), p = prodOf(mn), now = Date.now(), out = [], mins = (t2) => Math.max(1, Math.ceil((t2 - now) / 6e4));
       if (!r || !p) return out;
       const run = state.trapRuns && state.trapRuns.get(mn);
       if (run) out.push(TRAP_KINDS[run.kind].icon + " A trap has you (" + run.kind + "): part " + Math.min(run.i, run.beats.length) + " of " + run.beats.length + ". Your safeword stops it.");
@@ -43442,9 +43493,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const w = birthWords(mn, young);
       return n === 1 ? "a " + w.one : n + " " + w.many;
     }
-    function birthFill(t, mn, x) {
+    function birthFill(t2, mn, x) {
       const yk = x && x.young, w = birthWords(mn, yk), p = prodOf(mn), n = x && x.count || p && p.preg && p.preg.count || 1, kids = x && x.kids || null;
-      return String(t).replace(/%place/g, w.place).replace(/%brood/g, n === 1 ? w.one : w.many).replace(/%bIs/g, n === 1 ? "is" : "are").replace(/%bHas/g, n === 1 ? "has" : "have").replace(/%sexone/g, kids ? birthSexOne(kids) : "a little one").replace(/%sexes/g, kids ? birthSexes(kids) : "").replace(/%kids/g, birthKids(mn, n, yk)).replace(/%many/g, w.many).replace(/%one/g, w.one).replace(/%mine/g, w.mine || "little one of their own").replace(/%sound/g, () => w.sounds[Math.floor(Math.random() * w.sounds.length)]);
+      return String(t2).replace(/%place/g, w.place).replace(/%brood/g, n === 1 ? w.one : w.many).replace(/%bIs/g, n === 1 ? "is" : "are").replace(/%bHas/g, n === 1 ? "has" : "have").replace(/%sexone/g, kids ? birthSexOne(kids) : "a little one").replace(/%sexes/g, kids ? birthSexes(kids) : "").replace(/%kids/g, birthKids(mn, n, yk)).replace(/%many/g, w.many).replace(/%one/g, w.one).replace(/%mine/g, w.mine || "little one of their own").replace(/%sound/g, () => w.sounds[Math.floor(Math.random() * w.sounds.length)]);
     }
     function birthPool(mn, key, ownKey, young) {
       const k = ownKey || key, w = birthWords(mn, young), shared = sharedBirth(key);
@@ -43586,7 +43637,50 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const k = speciesKey(n);
       return k && k !== "default" ? k : null;
     }
-    const pregKindFor = (mother, stud) => sireKind(stud) || speciesKey(mother);
+    const ANON_KIND = { canine: "dog", equine: "horse", feline: "cat", draconic: "dragon", goblin: "goblin", bovine: "bull" };
+    const anonKind = (a) => {
+      const k = a && ANON_KIND[a.type];
+      return k && CFG.SPECIES[k] ? k : null;
+    };
+    const ANON_TYPE_WORD = { canine: "canine ", equine: "equine ", feline: "feline ", draconic: "draconic ", goblin: "goblin ", bovine: "minotaur ", orc: "orc " };
+    const ANON_SIZE_WORD = { thick: "thick-cocked ", huge: "huge ", hyper: "absurdly hung " };
+    function anonSireName(a) {
+      if (!a) return plainName(ANON_STUD);
+      if (a.name) return a.name + (a.where ? " at " + a.where : "");
+      if (a.type === "double") return "a pair of strangers from " + (a.stall ? "glory stall " + a.stall : "the glory stalls");
+      const w = (ANON_SIZE_WORD[a.size] || "") + (ANON_TYPE_WORD[a.type] || "");
+      return (/^[aeiou]/i.test(w) ? "an " : "a ") + w + "stranger from " + (a.stall ? "glory stall " + a.stall : "the glory stalls");
+    }
+    const sireNames = (sires, anon) => (sires || []).map((s) => s === ANON_STUD && anon ? anonSireName(anon) : plainName(s)).join(" & ");
+    const ANON_REVEAL = {
+      kind: [
+        // the young are the stranger's kind: they give him away
+        "\u{1F573}\uFE0F So that's who was at the hole. One look at the {y} and there's no doubt, sugar: it was %c, and he never once saw your face.",
+        "\u{1F573}\uFE0F Mystery solved. The whole barn takes one look at the {y} and knows it: %c bred you right through the boards.",
+        "\u{1F573}\uFE0F You never saw him and never heard his name, and now you're nursin' his {y}: %c, by the look of it.",
+        '\u{1F573}\uFE0F The farm girl holds the {y} up to the light and laughs. "Remember that stall, honey? That was %c."',
+        "\u{1F573}\uFE0F All those days wonderin' who was on the other side of the boards, and the {y} answer it in one look: %c."
+      ],
+      plain: [
+        // a stranger with nothin' to give him away
+        "\u{1F573}\uFE0F Whoever he was, he's never comin' back for 'em. It was %c, and that's all anybody'll ever know.",
+        "\u{1F573}\uFE0F The {y} have a stranger's eyes, sugar. It was %c: no name, no face, just a load through a hole and somethin' to show for it.",
+        "\u{1F573}\uFE0F The stud book gets a line it doesn't often get: %c. Nobody's comin' to claim the {y}."
+      ],
+      trap: [
+        // a trap's strangers
+        "\u{1F573}\uFE0F The stud book says it plain: %c. You'll never know which one of 'em it was, sugar.",
+        "\u{1F573}\uFE0F One of %c did this to you, and not a one of 'em will own up to it.",
+        "\u{1F573}\uFE0F Somewhere out there, one of %c is the father of your {y}, and he'll never know it."
+      ]
+    };
+    function anonReveal(mn, anon, young, count) {
+      if (!anon || !rec(mn)) return;
+      const pool = anon.name ? "trap" : anonKind(anon) ? "kind" : "plain", w = birthWords(mn, young);
+      const line = pickFor(mn, "anonReveal-" + pool, ANON_REVEAL[pool]);
+      tell(mn, line.replace(/%c/g, anonSireName(anon)).replace(/\{y\}/g, count === 1 ? w.one : w.many));
+    }
+    const pregKindFor = (mother, stud, anon) => stud === ANON_STUD && anonKind(anon) || sireKind(stud) || speciesKey(mother);
     const pregDays = (kind) => {
       const S = CFG.SPECIES[kind];
       return S && S.days > 0 ? S.days : CFG.PROD.PREG_DAYS;
@@ -43631,7 +43725,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const CROSS_KEYS = new Set(Object.keys(BIRTH_CROSS));
     if (W.__FARMHAND_TEST__) Object.assign(W, {
       __sireKind: (s) => sireKind(s),
-      __pregKindFor: (m, s) => pregKindFor(m, s),
+      __pregKindFor: (m, s, a) => pregKindFor(m, s, a),
+      __anonSireName: (a) => anonSireName(a),
+      __anonReveal: (m, a, y, n) => anonReveal(m, a, y, n),
+      __ANON_REVEAL: ANON_REVEAL,
       __pregDays: (k) => pregDays(k),
       __youngKindOf: (mn) => youngKindOf(mn),
       __birthCross: () => BIRTH_CROSS
@@ -43655,29 +43752,29 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const p = prodOf(mn);
       return p && p.preg && Array.isArray(p.preg.sires) ? p.preg.sires.slice() : [];
     };
-    doCum = useWrap(doCum, (stud, t) => [t, stud, "bred"]);
-    cumInto = useWrap(cumInto, (stud, t) => [t, stud, "bred"]);
-    paint = useWrap(paint, (stud, t) => [t, stud, "mess"]);
-    inseminate = useWrap(inseminate, (sender, t, jarId) => {
+    doCum = useWrap(doCum, (stud, t2) => [t2, stud, "bred"]);
+    cumInto = useWrap(cumInto, (stud, t2) => [t2, stud, "bred"]);
+    paint = useWrap(paint, (stud, t2) => [t2, stud, "mess"]);
+    inseminate = useWrap(inseminate, (sender, t2, jarId) => {
       const j = (L2.jars || []).find((x) => String(x.id) === String(jarId));
-      return [t, [sender].concat(j ? [j.stud] : []), "bred"];
+      return [t2, [sender].concat(j ? [j.stud] : []), "bred"];
     });
-    bellyRub = useWrap(bellyRub, (src, t) => [t, src, "use"]);
+    bellyRub = useWrap(bellyRub, (src, t2) => [t2, src, "use"]);
     benchUse = useWrap(benchUse, (sender, args) => {
-      let t = 0;
+      let t2 = 0;
       for (const a of args || []) {
         if (benchHole(a)) continue;
         const m = resolveTarget(a);
-        if (m && benchedNow(m)) t = m;
+        if (m && benchedNow(m)) t2 = m;
       }
-      if (!t) {
+      if (!t2) {
         const p = posOf(sender);
-        t = benchedHere().find((m) => {
+        t2 = benchedHere().find((m) => {
           const q = posOf(m);
           return p && q && Math.max(Math.abs(p.X - q.X), Math.abs(p.Y - q.Y)) <= 2;
         }) || 0;
       }
-      return t && t !== sender ? [t, sender, "bred"] : null;
+      return t2 && t2 !== sender ? [t2, sender, "bred"] : null;
     });
     untie = useWrap(untie, (mn) => {
       const p = prodOf(mn);
@@ -43772,6 +43869,279 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }, 4e3);
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __layShow: () => state.betsLay, __broodQueen: () => L2.broodQueen });
+    LIMIT_WORDS.hooked = /\b(addict\w*|hooked|dependen\w*|craving\w*|withdrawal\w*)\b/i;
+    const HOOK_STAGES = [
+      { at: 0, name: "" },
+      { at: 10, name: "got a taste" },
+      { at: 35, name: "hooked" },
+      { at: 65, name: "can't go without" },
+      { at: 90, name: "owned by it" }
+    ];
+    const hookStage = (lv) => {
+      let s = 0;
+      for (let i = 1; i < HOOK_STAGES.length; i++) if (lv >= HOOK_STAGES[i].at) s = i;
+      return s;
+    };
+    function hookWhat(key) {
+      const [kind, who] = String(key).split(":");
+      return (who ? plainName(Number(who)) + "'s " : "anybody's ") + kind;
+    }
+    const hookOf = (mn) => {
+      const r = rec(mn);
+      return r && r.hooked && r.hooked.on ? r.hooked : null;
+    };
+    const HOOK_LINES = {
+      up: [
+        null,
+        [
+          "\u{1F36F} Funny how you can still taste %c. It lingers. You'll be thinkin' about it a while.",
+          "\u{1F36F} Somethin' about %c stays with you after. You catch yourself rememberin' the taste.",
+          "\u{1F36F} You liked that more than you meant to. %c, of all things. Your tongue keeps goin' back to it."
+        ],
+        [
+          "\u{1F36F} You're hooked, sugar. It's %c, and your body's started countin' the hours between.",
+          "\u{1F36F} There it is: the little pull. You want %c again, and you want it soon.",
+          "\u{1F36F} Your body's learned what %c tastes like, and now it asks for it by name."
+        ],
+        [
+          "\u{1F36F} You can't go without it anymore. %c has its hooks in deep, and the gaps hurt now.",
+          "\u{1F36F} It's not a treat anymore. You need %c, and your body won't let you forget it.",
+          "\u{1F36F} Somewhere along the way, wantin' %c turned into needin' it. There's no goin' back from here easy."
+        ],
+        [
+          "\u{1F36F} Owned. There's no other word for it. You live for %c now.",
+          "\u{1F36F} You belong to %c now, every achin' inch of you. You stopped fightin' that a while back.",
+          "\u{1F36F} Nothin' else tastes like anything anymore. Only %c."
+        ]
+      ],
+      crave: [
+        null,
+        null,
+        [
+          "\u{1F36F} Your mouth's been waterin' a while now, and you know exactly what for: %c.",
+          "\u{1F36F} It's been a while since your last taste of %c. You notice. You keep noticin'.",
+          "\u{1F36F} Your mind wanders, and every time it lands on the same thing: %c.",
+          "\u{1F36F} You lick your lips without meanin' to. Somethin's missin' from them: %c.",
+          "\u{1F36F} A little itch at the back of your throat that nothin' scratches but %c.",
+          "\u{1F36F} You keep swallowin' at nothin'. Your body's askin' for %c, politely, for now."
+        ],
+        [
+          "\u{1F36F} You need %c. Not want: need, and soon.",
+          "\u{1F36F} Your hands won't keep still and your thoughts won't either. All roads lead back to %c.",
+          "\u{1F36F} You'd crawl for it right now. You'd beg for %c and mean every word.",
+          "\u{1F36F} The ache's settled in low and it won't shift. Only one thing fixes it: %c.",
+          "\u{1F36F} You catch yourself starin' at nothin', mouth open, thinkin' about %c.",
+          "\u{1F36F} Every hour without %c is a little worse than the last, and you're countin' every one."
+        ],
+        [
+          "\u{1F36F} There isn't much of you left that isn't wantin' %c.",
+          "\u{1F36F} Every breath tastes wrong without it. Only %c makes the world sit right.",
+          "\u{1F36F} You'd take it off the floor. You'd take it any way it comes. You're owned by %c, and you know it.",
+          "\u{1F36F} Shakin', drippin', achin'. Your body's keepin' count of every hour since your last taste of %c.",
+          "\u{1F36F} You belong to %c, and it's been too long. Somebody'd better feed you before you start beggin' strangers.",
+          "\u{1F36F} It's all you are right now: a mouth, an ache, and the need for %c."
+        ]
+      ],
+      relief: [
+        "\u{1F36F} Oh, that's it. That's the one. The ache lets go all at once, and you could cry with how good %c tastes.",
+        "\u{1F36F} Relief floods through you, warm and heavy: %c, at last. You'd forgotten how much you needed it.",
+        "\u{1F36F} The second it hits, everything in you goes soft and quiet and grateful for %c.",
+        "\u{1F36F} You moan around it like it's the first meal in a week. That's %c, and your whole body unclenches for it.",
+        "\u{1F36F} The shakin' stops. The itch stops. There's just %c, and the warm, stupid peace of havin' it."
+      ],
+      // to the one they're hooked on: %n is who, %k is cum or milk
+      srcUp: [
+        "\u{1F36F} You've got %n hooked on your %k. Nobody else knows but the two of you.",
+        "\u{1F36F} Psst: %n can't stop thinkin' about your %k. It's got its hooks in 'em now. Just so you know.",
+        "\u{1F36F} %n's got a taste for your %k, and it's turnin' into a habit. That one's yours."
+      ],
+      srcOwned: [
+        "\u{1F36F} %n is owned by your %k now. Every hour without it, they ache. Be kind. Or don't.",
+        "\u{1F36F} There's no hidin' it anymore: %n lives for your %k. You hold the only thing that settles 'em."
+      ],
+      srcCrave: [
+        "\u{1F36F} %n is cravin' your %k somethin' awful. They didn't say so. They didn't have to.",
+        "\u{1F36F} %n's been too long without your %k, and it's startin' to show. Only you can fix that.",
+        "\u{1F36F} Somebody's achin' for you: %n, for your %k. They'll be grateful. Very."
+      ],
+      srcRelief: [
+        "\u{1F36F} That hit the spot for %n. They needed your %k more than they'd ever say.",
+        "\u{1F36F} %n goes soft all over the second your %k hits. You did that."
+      ],
+      // the room (only with ?hooked show on), never what for
+      room: [
+        "%n keeps lickin' their lips, eyes driftin' to every lap in the barn.",
+        "%n is fidgetin' somethin' fierce, rubbin' their thighs together, mouth half open.",
+        "%n swallows hard at nothin' at all, and looks around like they've lost somethin'.",
+        "%n is wound tight as a fence wire. Plain to anybody lookin': they need a fix of somethin'.",
+        "%n's hands won't keep still. They keep touchin' their own lips, like they're checkin' somethin's missin'."
+      ]
+    };
+    const hookLine = (mn, key, pool, c) => pickFor(mn, key, pool).replace(/%c/g, c);
+    function hookedDose(mn, from, ml2, how, hole) {
+      const h = hookOf(mn);
+      if (!h || limitBlocks(mn, "hooked")) return;
+      const kind = how === "milk" ? "milk" : "cum", now = Date.now();
+      const keys = Number(from) > 0 && Number(from) !== Number(mn) ? [kind + ":" + Number(from), kind] : [kind];
+      h.src = h.src || {};
+      let said = false;
+      for (const key of keys) {
+        const s = h.src[key] = h.src[key] || { lv: 0, n: 0, st: 0 };
+        const wasCrave = !!s.crave;
+        let g = 2 + Math.min(6, Math.max(0, Number(ml2) || 0) / (kind === "milk" ? 150 : 80));
+        if (kind === "cum" && hole === "mouth") g *= 1.5;
+        if (!s.n) g += 4;
+        g *= Math.max(0.25, 1 - s.lv / 160) * (CFG.HOOKED.GAIN_X || 1);
+        s.lv = Math.min(100, s.lv + g);
+        s.n++;
+        s.last = now;
+        s.crave = 0;
+        const st = hookStage(s.lv);
+        if (st > (s.st || 0)) {
+          s.st = st;
+          if (!said) {
+            said = true;
+            later(() => {
+              try {
+                tell(mn, hookLine(mn, "hookUp" + st, HOOK_LINES.up[st], hookWhat(key)));
+              } catch (e) {
+              }
+            }, 3e3);
+          }
+          if (key.includes(":") && st >= 2) hookSrcTell(mn, key, st >= 4 ? "srcOwned" : "srcUp");
+        } else if (wasCrave && (h.rest || 0) < now) {
+          if (!said) {
+            said = true;
+            later(() => {
+              try {
+                tell(mn, hookLine(mn, "hookRelief", HOOK_LINES.relief, hookWhat(key)));
+              } catch (e) {
+              }
+            }, 3e3);
+          }
+          if (key.includes(":")) hookSrcTell(mn, key, "srcRelief");
+        }
+      }
+      saveLedger();
+    }
+    function hookSrcTell(mn, key, pool) {
+      const [kind, who] = key.split(":"), src = Number(who), sr = rec(src);
+      if (!sr || sr.hookQuiet || !onMap(src)) return;
+      const h = hookOf(mn), s = h && h.src[key];
+      if (!s) return;
+      const now = Date.now();
+      s.told = s.told || {};
+      if (pool !== "srcOwned" && now - (s.told[pool] || 0) < 36e5) return;
+      s.told[pool] = now;
+      later(() => {
+        try {
+          tell(src, pickFor(src, "hook-" + pool, HOOK_LINES[pool]).replace(/%n/g, plainName(mn)).replace(/%k/g, kind));
+        } catch (e) {
+        }
+      }, 5e3);
+    }
+    function hookedTick(now) {
+      now = now || Date.now();
+      if ((state.hookAt || 0) > now - 6e4) return;
+      const dtH = state.hookAt ? Math.min(6, (now - state.hookAt) / 36e5) : 0;
+      state.hookAt = now;
+      const H = CFG.HOOKED;
+      for (const r of Object.values(L2.people || {})) {
+        const h = r && r.hooked;
+        if (!h || !h.on || !h.src) continue;
+        const mn = r.mn, here = onMap(mn), resting = (h.rest || 0) > now;
+        let worst = null;
+        for (const [key, s] of Object.entries(h.src)) {
+          const st0 = hookStage(s.lv);
+          s.lv = Math.max(st0 >= 4 ? H.OWNED_FLOOR : 0, s.lv - H.FADE_H[st0] * dtH);
+          const st = hookStage(s.lv);
+          if (st < (s.st || 0)) s.st = st;
+          if (s.lv <= 0.5 && st === 0) {
+            delete h.src[key];
+            continue;
+          }
+          const hrs2 = (now - (s.last || now)) / 36e5;
+          const craving2 = st >= 2 && hrs2 >= H.CRAVE_H[st];
+          if (craving2 && !s.crave) {
+            s.crave = now;
+            if (key.includes(":") && !resting) hookSrcTell(mn, key, "srcCrave");
+          }
+          if (!craving2) s.crave = 0;
+          if (craving2 && (!worst || s.lv > worst.s.lv)) worst = { key, s, st };
+        }
+        if (!worst || resting || !here) continue;
+        if (now - (h.saidAt || 0) >= H.CRAVE_EVERY_MIN[worst.st] * 6e4) {
+          h.saidAt = now;
+          tell(mn, hookLine(mn, "hookCrave" + worst.st, HOOK_LINES.crave[worst.st], hookWhat(worst.key)));
+        }
+        if (h.show && worst.st >= 3 && now - (h.roomAt || 0) >= H.ROOM_EVERY_MIN * 6e4) {
+          h.roomAt = now;
+          emote(pickFor(mn, "hookRoom", HOOK_LINES.room).replace(/%n/g, plainName(mn)), mn);
+        }
+      }
+    }
+    function hookedRest(mn, hours) {
+      const h = hookOf(mn);
+      if (h) {
+        h.rest = Date.now() + (hours || 2) * 36e5;
+        saveLedger();
+      }
+    }
+    function hookedCommand(sender, args, R) {
+      const r = rec(sender);
+      if (!r) return R("\u{1F36F} You'll need to be on the farm's books first, sugar.");
+      const a = (args || []).map((x) => String(x).toLowerCase()), w = a[0] || "";
+      const h = r.hooked = r.hooked || { on: false, src: {} };
+      if (w === "on") {
+        if (limitBlocks(sender, "hooked")) return R("\u{1F36F} Your limits say no to that, sugar, so it stays off.");
+        h.on = true;
+        saveLedger();
+        audit(sender, "HOOKED", "on");
+        return R("\u{1F36F} Hooked: ON. Every load that goes in you (and every drink at somebody's teat) feeds a taste for it now: anybody's, and that one person's own. Let it sink in deep enough and you'll crave it. Only you see what you're hooked on; the one you're hooked on hears about it too. ?hooked shows your list \xB7 ?hooked off pauses it \xB7 ?hooked clear wipes it. Your safeword rests the cravings.");
+      }
+      if (w === "off") {
+        h.on = false;
+        saveLedger();
+        audit(sender, "HOOKED", "off");
+        return R("\u{1F36F} Hooked: off. No more cravings and nothin' new takes hold. What you had keeps till ?hooked on, or ?hooked clear wipes it.");
+      }
+      if (w === "clear" || w === "wipe") {
+        h.src = {};
+        h.saidAt = 0;
+        saveLedger();
+        return R("\u{1F36F} Wiped clean, sugar. Not a taste for anything left in you.");
+      }
+      if (w === "show") {
+        h.show = a[1] === "on";
+        saveLedger();
+        return R(h.show ? "\u{1F36F} The room can see you fidget when it's bad now (never what for)." : "\u{1F36F} Your cravings stay between you and your own chat.");
+      }
+      if (w === "quiet") {
+        r.hookQuiet = a[1] !== "off";
+        saveLedger();
+        return R(r.hookQuiet ? "\u{1F36F} You won't hear about anybody bein' hooked on you." : "\u{1F36F} You'll hear about it when somebody's hooked on you again.");
+      }
+      if (w === "mine") {
+        const me = [];
+        for (const p of Object.values(L2.people || {})) {
+          const ph = p && p.hooked;
+          if (!ph || !ph.on || !ph.src || p.mn === sender) continue;
+          for (const k of ["cum", "milk"]) {
+            const s = ph.src[k + ":" + sender];
+            if (s && hookStage(s.lv) >= 1) me.push(plainName(p.mn) + " \xB7 your " + k + " \xB7 " + HOOK_STAGES[hookStage(s.lv)].name + (s.crave ? " \xB7 cravin' it" : ""));
+          }
+        }
+        return R(me.length ? "\u{1F36F} HOOKED ON YOU (only you see this)\n" + me.join("\n") : "\u{1F36F} Nobody's hooked on you. Yet.");
+      }
+      if (!h.on) return R("\u{1F36F} Hooked: off. ?hooked on lets the farm get you hooked: on cum, on milk, on one person's in particular. Only you, and the one you're hooked on, ever know what it is.");
+      const rows = Object.entries(h.src || {}).filter(([, s]) => hookStage(s.lv) >= 1).sort((x, y) => y[1].lv - x[1].lv).map(([k, s]) => {
+        const hrs2 = Math.floor((Date.now() - (s.last || Date.now())) / 36e5);
+        return hookWhat(k) + " \xB7 " + HOOK_STAGES[hookStage(s.lv)].name + " \xB7 last taste " + (hrs2 < 1 ? "this hour" : hrs2 + " h ago") + (s.crave ? " \xB7 CRAVIN'" : "");
+      });
+      return R("\u{1F36F} WHAT YOU'RE HOOKED ON (only you see this)\n" + (rows.length ? rows.join("\n") : "Nothin' yet. Give it time.") + ((h.rest || 0) > Date.now() ? "\nResting: the cravings are quiet a while." : "") + "\n?hooked off pauses \xB7 ?hooked clear wipes \xB7 ?hooked show on|off \xB7 ?hooked mine");
+    }
+    addCommand("hooked", { topic: "life", run: (c) => hookedCommand(c.sender, c.args, c.R) });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __hookedDose: (...x) => hookedDose(...x), __hookedTick: (n) => hookedTick(n), __hookStage: hookStage, __HOOK_LINES: HOOK_LINES, __hookedRest: (m, h) => hookedRest(m, h) });
     const SUBJECT_RANKS = [{ at: 0, name: "Bait" }, { at: 10, name: "Trap Fodder" }, { at: 25, name: "Brood Sow" }, { at: 60, name: "Broodmother" }];
     function rankOfSubject(mn) {
       const n = (rec(mn) || {}).trapN || 0;
@@ -44014,20 +44384,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function ranksCommand(cmd, sender, args, R) {
       if (cmd === "bet") return betCommand(sender, args, R);
-      const t = args[0] ? resolveTarget(args[0]) : sender;
-      if (!t || !rec(t)) {
+      const t2 = args[0] ? resolveTarget(args[0]) : sender;
+      if (!t2 || !rec(t2)) {
         R("Whose brood book, sugar? ?brood, or ?brood <who> for the proprietors.");
         return;
       }
-      if (t !== sender && !isProprietor(sender)) {
+      if (t2 !== sender && !isProprietor(sender)) {
         R("A brood book is between an animal and the proprietors, sugar. ?brood shows your own.");
         return;
       }
-      R(broodBook(t));
+      R(broodBook(t2));
     }
     const OBJ_BEFORE = /^(in|into|on|onto|under|over|round|around|at|to|from|with|for|by|through|behind|inside|of|against|off|up|down|about|after|near|beside|past|upon)$/i;
-    function theyOf(t) {
-      return String(t || "").replace(/\byou're\b/gi, "they're").replace(/\byou've\b/gi, "they've").replace(/\byou'll\b/gi, "they'll").replace(/\byou'd\b/gi, "they'd").replace(/\byourself\b/gi, "themself").replace(/\byours\b/gi, "theirs").replace(/\byour\b/gi, "their").replace(/(\S*)(\s+)you\b(?=(\s*)([^\s]*))/gi, (m, prev, sp, _s, next) => {
+    function theyOf(t2) {
+      return String(t2 || "").replace(/\byou're\b/gi, "they're").replace(/\byou've\b/gi, "they've").replace(/\byou'll\b/gi, "they'll").replace(/\byou'd\b/gi, "they'd").replace(/\byourself\b/gi, "themself").replace(/\byours\b/gi, "theirs").replace(/\byour\b/gi, "their").replace(/(\S*)(\s+)you\b(?=(\s*)([^\s]*))/gi, (m, prev, sp, _s, next) => {
         const p = prev.replace(/[^a-z']/gi, ""), obj = OBJ_BEFORE.test(p) || /[a-z]s$/i.test(p) && !/^(is|was|has|as|this|does|its|yes|unless|less)$/i.test(p) || !next || /^([,.;:!)]|\?($|[^a-z]))/i.test(next) || OBJ_BEFORE.test(next.replace(/[^a-z]/gi, ""));
         return prev + sp + (obj ? "them" : "they");
       }).replace(/^you\b/i, "they");
@@ -44263,18 +44633,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function eggTypesNote(p, n, by) {
       if (!p.eggs) return;
-      const t = eggTypeOf(by);
+      const t2 = eggTypeOf(by);
       p.eggs.types = p.eggs.types || {};
-      p.eggs.types[t] = (p.eggs.types[t] || 0) + n;
+      p.eggs.types[t2] = (p.eggs.types[t2] || 0) + n;
     }
     function eggTypesText(types) {
       const e = Object.entries(types || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
-      return e.length ? e.map(([t, n]) => n + " " + EGG_TYPES[t].name).join(", ") : "";
+      return e.length ? e.map(([t2, n]) => n + " " + EGG_TYPES[t2].name).join(", ") : "";
     }
     function eggsWorth(types, n) {
       const e = Object.entries(types || {}).filter(([, k]) => k > 0);
       if (!e.length) return Math.max(1, Math.round(n / CFG.EGGS_PER_RIBBON));
-      let v = e.reduce((a, [t, k]) => a + k * EGG_TYPES[t].price, 0);
+      let v = e.reduce((a, [t2, k]) => a + k * EGG_TYPES[t2].price, 0);
       if (e.length >= 3) v *= 1.25;
       return Math.max(1, Math.round(v));
     }
@@ -44388,8 +44758,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("Cleansin' is staff work, sugar.");
           return;
         }
-        const t = resolveTarget(args[0]);
-        if (!t || !isSubject(t)) {
+        const t2 = resolveTarget(args[0]);
+        if (!t2 || !isSubject(t2)) {
           R("Cleanse who, sugar? ?cleanse <somebody with traps on>. It costs you 5 ribbons and takes 20 off their corruption. Proprietors: ?cleanse <who> <mark> lifts one mark outright.");
           return;
         }
@@ -44399,28 +44769,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
             R("Liftin' a mark is for the proprietors, sugar.");
             return;
           }
-          R(liftMark(t, mk) ? "\u{1F54A}\uFE0F Lifted " + MARK_NAME[mk] + " off " + plainName(t) + "." : plainName(t) + " doesn't carry the " + mk + " mark.");
+          R(liftMark(t2, mk) ? "\u{1F54A}\uFE0F Lifted " + MARK_NAME[mk] + " off " + plainName(t2) + "." : plainName(t2) + " doesn't carry the " + mk + " mark.");
           return;
         }
-        if (corruptionOf(t) <= 0) {
-          R(plainName(t) + " is clean as a whistle, sugar.");
+        if (corruptionOf(t2) <= 0) {
+          R(plainName(t2) + " is clean as a whistle, sugar.");
           return;
         }
         if (ribbonsOf(sender) < CFG.CLEANSE_COST) {
           R("That takes " + CFG.CLEANSE_COST + " ribbons, sugar, and you haven't got them.");
           return;
         }
-        spendRibbons(sender, CFG.CLEANSE_COST, "cleansin' " + plainName(t));
-        rec(t).corr = Math.max(0, (rec(t).corr || 0) - 20);
+        spendRibbons(sender, CFG.CLEANSE_COST, "cleansin' " + plainName(t2));
+        rec(t2).corr = Math.max(0, (rec(t2).corr || 0) - 20);
         saveLedger();
-        audit(sender, "CLEANSE", String(t));
+        audit(sender, "CLEANSE", String(t2));
         syncCompanions(true);
-        if (charFor(t)) emote("\u{1F54A}\uFE0F " + cLine("cleanse", t, { c: plainName(sender) }), t);
+        if (charFor(t2)) emote("\u{1F54A}\uFE0F " + cLine("cleanse", t2, { c: plainName(sender) }), t2);
         try {
-          gearOff(t, null, "corruption");
+          gearOff(t2, null, "corruption");
         } catch (e) {
         }
-        R("\u{1F54A}\uFE0F Done. " + plainName(t) + "'s corruption is down to " + corruptionOf(t) + ". Its marks lift by themselves if it stays 10 below them for " + CFG.CORR_FADE_DAYS + " days, or a Purity Tonic takes the newest.");
+        R("\u{1F54A}\uFE0F Done. " + plainName(t2) + "'s corruption is down to " + corruptionOf(t2) + ". Its marks lift by themselves if it stays 10 below them for " + CFG.CORR_FADE_DAYS + " days, or a Purity Tonic takes the newest.");
         return;
       }
       if (cmd === "corruption" && a0 === "pause") {
@@ -44434,13 +44804,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return;
       }
       if (cmd === "corruption") {
-        const t = args[0] && isStaff(sender) ? resolveTarget(args[0]) : sender;
-        if (!t || !rec(t) || !isSubject(t)) {
+        const t2 = args[0] && isStaff(sender) ? resolveTarget(args[0]) : sender;
+        if (!t2 || !rec(t2) || !isSubject(t2)) {
           R("Corruption's a thing the traps do, sugar, and their traps are off.");
           return;
         }
-        const m = rec(t).corrMarks || [], next = CORR_MARKS.find((x) => corruptionOf(t) < x);
-        R("\u{1F5A4} " + plainName(t) + ": corruption " + corruptionOf(t) + " of 100." + (m.length ? " Changed for good at " + m.slice().sort((a, b) => a - b).join(", ") + "." : "") + (next ? " Next change at " + next + "." : " Nothin' left to change.") + (underOf(t) ? " Gone under: depth " + underOf(t) + "." : "") + (rec(t).corrBy ? " Mostly from: " + Object.entries(rec(t).corrBy).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k).join(" and ") + "." : "") + "\nWays back: ?buy purity (" + CFG.PURITY_PRICE + " ribbons, the newest mark and 20 off, once a week)" + (Object.keys(L2.spots || {}).some((n) => /^cleanse/.test(n)) ? " \xB7 " + CFG.CLEANSE_POOL_MIN + " quiet minutes in the cleansin' pool" : "") + " \xB7 a mark fades if you stay 10 below it for " + CFG.CORR_FADE_DAYS + " days \xB7 ?corruption pause");
+        const m = rec(t2).corrMarks || [], next = CORR_MARKS.find((x) => corruptionOf(t2) < x);
+        R("\u{1F5A4} " + plainName(t2) + ": corruption " + corruptionOf(t2) + " of 100." + (m.length ? " Changed for good at " + m.slice().sort((a, b) => a - b).join(", ") + "." : "") + (next ? " Next change at " + next + "." : " Nothin' left to change.") + (underOf(t2) ? " Gone under: depth " + underOf(t2) + "." : "") + (rec(t2).corrBy ? " Mostly from: " + Object.entries(rec(t2).corrBy).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k).join(" and ") + "." : "") + "\nWays back: ?buy purity (" + CFG.PURITY_PRICE + " ribbons, the newest mark and 20 off, once a week)" + (Object.keys(L2.spots || {}).some((n) => /^cleanse/.test(n)) ? " \xB7 " + CFG.CLEANSE_POOL_MIN + " quiet minutes in the cleansin' pool" : "") + " \xB7 a mark fades if you stay 10 below it for " + CFG.CORR_FADE_DAYS + " days \xB7 ?corruption pause");
         return;
       }
       if (cmd === "gauntlet") {
@@ -44814,13 +45184,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const r = rec(sender), a0 = String(args[0] || "").toLowerCase();
       if (cmd === "suit") {
         if (a0 === "off" && isStaff(sender)) {
-          const t = resolveTarget(args[1]);
-          if (!t || !suitOnNow(t)) {
+          const t2 = resolveTarget(args[1]);
+          if (!t2 || !suitOnNow(t2)) {
             R("Peel it off who, sugar? ?suit off <who>.");
             return;
           }
-          suitOff(t, "staff");
-          R("\u{1F5A4} Peeled. " + plainName(t) + " is back in their own skin.");
+          suitOff(t2, "staff");
+          R("\u{1F5A4} Peeled. " + plainName(t2) + " is back in their own skin.");
           return;
         }
         R(suitOnNow(sender) ? "\u{1F5A4} It has " + SUIT_STAGES[suitStage(r.suit)].where + ", sugar. It lets go in about " + Math.max(1, Math.round((r.suit.until - Date.now()) / 36e5)) + " hours. Your safeword peels it off." : "\u{1F5A4} The livin' suit is a trap (trap-suit), sugar. You'd know if it had you.");
@@ -44831,15 +45201,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("Liftin' a curse is staff work, sugar. Your own safeword does it for you.");
           return;
         }
-        const t = resolveTarget(args[1]);
-        if (!t || !cursedOn(t)) {
+        const t2 = resolveTarget(args[1]);
+        if (!t2 || !cursedOn(t2)) {
           R("Lift it off who, sugar? ?mysterybox lift <who>.");
           return;
         }
-        const c = rec(t).curse;
-        rec(t).curse = Object.assign(c, { until: Date.now() });
+        const c = rec(t2).curse;
+        rec(t2).curse = Object.assign(c, { until: Date.now() });
         cursedTick();
-        R("\u{1F381} Lifted off " + plainName(t) + ".");
+        R("\u{1F381} Lifted off " + plainName(t2) + ".");
         return;
       }
       if (!r || !r.roles || !r.roles.length) {
@@ -44999,7 +45369,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       trapRun(mn, k, beats, () => {
         switch (c.does) {
           case "dose": {
-            const pool = INJECTOR_LOADS.filter((t) => (!/lactation|udder/.test(t) || makesMilk(mn)) && (!/virility/.test(t) || makesSemen(mn)) && (!/heat/.test(t) || !limitBlocks(mn, "heat")) && (!/egg/.test(t) || !limitBlocks(mn, "eggs")) && (!/fertil|hyper/.test(t) || !limitBlocks(mn, "breed")) && !/ x\d/.test(t));
+            const pool = INJECTOR_LOADS.filter((t2) => (!/lactation|udder/.test(t2) || makesMilk(mn)) && (!/virility/.test(t2) || makesSemen(mn)) && (!/heat/.test(t2) || !limitBlocks(mn, "heat")) && (!/egg/.test(t2) || !limitBlocks(mn, "eggs")) && (!/fertil|hyper/.test(t2) || !limitBlocks(mn, "breed")) && !/ x\d/.test(t2));
             let text = c.words || pool[Math.floor(Math.random() * pool.length)] || "ass growth";
             if (shotTimes(text) <= 1 && sev > 1) text += " x" + sev;
             if (!applyShot(mn, BOTMN(), text, { open: kLine("customDose", mn), from: "the " + k + " trap's dose", heatH: 1 })) emote("\u{1F6E0}\uFE0F " + kLine("customDud", mn), mn);
@@ -45165,9 +45535,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       L2.nest.eggs += s.n;
       L2.nest.types = L2.nest.types || {};
       for (const [m, k] of Object.entries(s.by)) L2.nest.by[m] = (L2.nest.by[m] || 0) + k;
-      for (const [m, t] of Object.entries(s.types)) {
+      for (const [m, t2] of Object.entries(s.types)) {
         const mine = L2.nest.types[m] = L2.nest.types[m] || {};
-        for (const [kk, q] of Object.entries(t)) mine[kk] = (mine[kk] || 0) + q;
+        for (const [kk, q] of Object.entries(t2)) mine[kk] = (mine[kk] || 0) + q;
       }
       saveLedger();
       if (why !== "gone" && charFor(mn)) emote("\u{1FABA} " + kLine("sitStop", mn), mn);
@@ -45197,7 +45567,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function mergeTypes(byLayer) {
       const out = {};
-      for (const t of Object.values(byLayer || {})) for (const [k, q] of Object.entries(t)) out[k] = (out[k] || 0) + q;
+      for (const t2 of Object.values(byLayer || {})) for (const [k, q] of Object.entries(t2)) out[k] = (out[k] || 0) + q;
       return out;
     }
     function sitTick(now) {
@@ -45234,17 +45604,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return !!membership(mn, leader);
     }
     function whistleCommand(sender, args, R) {
-      const which = String(args[0] || "").toLowerCase(), t = resolveTarget(args[1]), r = rec(sender), now = Date.now();
+      const which = String(args[0] || "").toLowerCase(), t2 = resolveTarget(args[1]), r = rec(sender), now = Date.now();
       if (!isStaff(sender)) {
         R("The whistle hangs on the staff hook, sugar.");
         return;
       }
-      if (!ANTHRO[which] || !t) {
+      if (!ANTHRO[which] || !t2) {
         R("\u{1F4EF} ?whistle <which> <who>. Who comes when called: " + Object.keys(ANTHRO).join(", ") + ".");
         return;
       }
-      if (!charFor(t)) {
-        R(plainName(t) + " isn't here, sugar.");
+      if (!charFor(t2)) {
+        R(plainName(t2) + " isn't here, sugar.");
         return;
       }
       const wait = (r.whistleAt || 0) + CFG.WHISTLE_COOLDOWN_MIN * 6e4 - now;
@@ -45252,22 +45622,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("\u{1F4EF} They've only just been called out, sugar. Give it " + Math.ceil(wait / 6e4) + " more minutes.");
         return;
       }
-      const why = trapWhyNot(t, which);
+      const why = trapWhyNot(t2, which);
       if (why) {
-        R("\u{1F4EF} Nobody comes for " + plainName(t) + ": " + why + ".");
+        R("\u{1F4EF} Nobody comes for " + plainName(t2) + ": " + why + ".");
         return;
       }
       r.whistleAt = now;
       saveLedger();
-      audit(sender, "WHISTLE", which + " " + t);
-      emote("\u{1F4EF} " + kLine("whistle", t, { c: ANTHRO[which].name, x: plainName(sender) }), t);
+      audit(sender, "WHISTLE", which + " " + t2);
+      emote("\u{1F4EF} " + kLine("whistle", t2, { c: ANTHRO[which].name, x: plainName(sender) }), t2);
       later(() => {
-        if (charFor(t) && !springTrap(t, which, "", true)) {
-          rec(t).trapAt = Date.now();
+        if (charFor(t2) && !springTrap(t2, which, "", true)) {
+          rec(t2).trapAt = Date.now();
           saveLedger();
         }
       }, 5e3);
-      R("\u{1F4EF} Called. " + ANTHRO[which].name.replace(/^t/, "T") + " will be on " + plainName(t) + " in a moment.");
+      R("\u{1F4EF} Called. " + ANTHRO[which].name.replace(/^t/, "T") + " will be on " + plainName(t2) + " in a moment.");
     }
     function albumAdd(mn, icon, title, text) {
       const r = rec(mn);
@@ -45407,17 +45777,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }).join("\n") + "\n?send <who> <trap> \xB7 ?dose <who> <shot words> \xB7 ?trap bait <spot> <ribbons>");
         return;
       }
-      const t = resolveTarget(args[0]);
-      if (!t || !rec(t)) {
+      const t2 = resolveTarget(args[0]);
+      if (!t2 || !rec(t2)) {
         R(cmd === "send" ? "?send <who> <trap>, sugar: one of your own herd, to a trap of your choosin'." : "?dose <who> <shot words>, sugar: one of your own herd, like ?dose Daisy lactation x2.");
         return;
       }
-      if (!isProprietor(sender) && !leads(sender, t)) {
-        R(plainName(t) + " isn't in your herd, sugar. The reins only reach your own.");
+      if (!isProprietor(sender) && !leads(sender, t2)) {
+        R(plainName(t2) + " isn't in your herd, sugar. The reins only reach your own.");
         return;
       }
-      if (!charFor(t)) {
-        R(plainName(t) + " isn't here, sugar.");
+      if (!charFor(t2)) {
+        R(plainName(t2) + " isn't here, sugar.");
         return;
       }
       const wait = (r.reinsAt || 0) + CFG.LEADER_REINS_MIN * 6e4 - now;
@@ -45432,17 +45802,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("Which trap, sugar? " + Object.keys(TRAP_KINDS).join(", ") + ".");
           return;
         }
-        const why = springTrap(t, k, "", true);
+        const why = springTrap(t2, k, "", true);
         if (why) {
-          R("\u{1F9EA} That won't spring on " + plainName(t) + ": " + why + ".");
+          R("\u{1F9EA} That won't spring on " + plainName(t2) + ": " + why + ".");
           return;
         }
-        rec(t).trapAt = now;
+        rec(t2).trapAt = now;
         r.reinsAt = now;
         saveLedger();
-        audit(sender, "SEND", t + " " + k);
-        tell(t, "\u{1F9EA} That one was " + plainName(sender) + "'s doin', sugar. Your herd leader sent you.");
-        R("\u{1F9EA} Sent. " + plainName(t) + " is in it now.");
+        audit(sender, "SEND", t2 + " " + k);
+        tell(t2, "\u{1F9EA} That one was " + plainName(sender) + "'s doin', sugar. Your herd leader sent you.");
+        R("\u{1F9EA} Sent. " + plainName(t2) + " is in it now.");
         return;
       }
       const words = args.slice(1).join(" ").trim();
@@ -45450,19 +45820,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("?dose <who> <shot words>, sugar, like ?dose Daisy fertility x2.");
         return;
       }
-      if (quietNow(t)) {
-        R(plainName(t) + " has asked for a quiet hour, sugar.");
+      if (quietNow(t2)) {
+        R(plainName(t2) + " has asked for a quiet hour, sugar.");
         return;
       }
-      if (!applyShot(t, sender, words, { open: kLine("leaderDose", t, { x: plainName(sender) }), from: plainName(sender) + "'s needle" })) {
+      if (!applyShot(t2, sender, words, { open: kLine("leaderDose", t2, { x: plainName(sender) }), from: plainName(sender) + "'s needle" })) {
         R("That didn't take, sugar: no shot word I know in it, or their limits rule it out.");
         return;
       }
       r.reinsAt = now;
       saveLedger();
-      audit(sender, "DOSE", t + " " + words);
-      sound(t, "clip");
-      R("\u{1F489} Done. " + plainName(t) + " has it in them.");
+      audit(sender, "DOSE", t2 + " " + words);
+      sound(t2, "clip");
+      R("\u{1F489} Done. " + plainName(t2) + " has it in them.");
     }
     function vatAdd(mn, amount) {
       const r = rec(mn);
@@ -45508,7 +45878,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const before = r.ribbons || 0, spent0 = ribbonWeek(r).spent, t0 = Date.now(), said = [];
       r.ribbons = before + it.price;
       try {
-        buy(sender, args.slice(0, i), (t) => said.push(t));
+        buy(sender, args.slice(0, i), (t2) => said.push(t2));
       } catch (e) {
         warn("vat buy:", e);
       }
@@ -45545,12 +45915,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
             R("Settin' somebody else on the nest is a job for staff, sugar. ?sit on your own puts you there.");
             return;
           }
-          const t = resolveTarget(args[0]);
-          if (!t || !charFor(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !charFor(t2)) {
             R("Who, sugar? ?sit <who>, and they need to be on the nest.");
             return;
           }
-          return sitStart(t, sender, R);
+          return sitStart(t2, sender, R);
         }
         return sitStart(sender, sender, R);
       }
@@ -45884,33 +46254,33 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return d === "punishing" ? "skip" : uLine("done_" + d, mn);
     }
     function dialCommand(sender, args, R) {
-      let t = sender, word = String(args[0] || "").toLowerCase();
+      let t2 = sender, word = String(args[0] || "").toLowerCase();
       if (args.length >= 2) {
-        t = resolveTarget(args[0]);
+        t2 = resolveTarget(args[0]);
         word = String(args[1] || "").toLowerCase();
       }
-      if (!t || !rec(t)) {
+      if (!t2 || !rec(t2)) {
         R("?stalldial <gentle|steady|hard|punishing> for yourself, sugar, or ?stalldial <who> <settin'> if you're staff.");
         return;
       }
       if (!DIALS[word]) {
-        R("\u{1F95B} " + (t === sender ? "Your" : plainName(t) + "'s") + " stall dial is on " + dialOf(t).toUpperCase() + ". Settin's: gentle (leaves you a third), steady (a quarter), hard (drains you low and fast, and sore after), punishing (past empty, and sensitive for an hour).");
+        R("\u{1F95B} " + (t2 === sender ? "Your" : plainName(t2) + "'s") + " stall dial is on " + dialOf(t2).toUpperCase() + ". Settin's: gentle (leaves you a third), steady (a quarter), hard (drains you low and fast, and sore after), punishing (past empty, and sensitive for an hour).");
         return;
       }
-      if (t !== sender && !isStaff(sender)) {
+      if (t2 !== sender && !isStaff(sender)) {
         R("Only staff set somebody else's dial, sugar.");
         return;
       }
-      if (t !== sender && (word === "hard" || word === "punishing") && /\b(pain|overmilk|punish)/i.test(rec(t).limits || "")) {
+      if (t2 !== sender && (word === "hard" || word === "punishing") && /\b(pain|overmilk|punish)/i.test(rec(t2).limits || "")) {
         R("Their limits rule that settin' out, sugar.");
         return;
       }
-      rec(t).stallDial = word;
+      rec(t2).stallDial = word;
       saveLedger();
-      audit(sender, "STALLDIAL", t + " " + word);
+      audit(sender, "STALLDIAL", t2 + " " + word);
       syncCompanions(true);
-      R("\u{1F95B} " + (t === sender ? "Your" : plainName(t) + "'s") + " stall dial: " + word.toUpperCase() + ".");
-      if (t !== sender) tell(t, "\u{1F95B} " + plainName(sender) + " has turned your stall dial to " + word.toUpperCase() + ", sugar. ?stalldial steady puts it back whenever you like.");
+      R("\u{1F95B} " + (t2 === sender ? "Your" : plainName(t2) + "'s") + " stall dial: " + word.toUpperCase() + ".");
+      if (t2 !== sender) tell(t2, "\u{1F95B} " + plainName(sender) + " has turned your stall dial to " + word.toUpperCase() + ", sugar. ?stalldial steady puts it back whenever you like.");
     }
     function overdueStage(mn) {
       const p = prodOf(mn);
@@ -45976,40 +46346,40 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R(me && me.bringIn ? "\u{1F95B} You're bein' brought into milk: " + me.bringIn.n + " of " + CFG.BRINGIN_TENDS + " tendin's done. ?bringin stop ends it." : "Bringin' somebody into milk is a job for staff, sugar.");
         return;
       }
-      const t = resolveTarget(args[0]), r = t && rec(t);
-      if (!r || t === sender || !onBooks(t)) {
+      const t2 = resolveTarget(args[0]), r = t2 && rec(t2);
+      if (!r || t2 === sender || !onBooks(t2)) {
         R("?bringin <who>, sugar: somebody on the books who isn't a milker yet.");
         return;
       }
       if (!r.bringIn) {
-        if (makesMilk(t)) {
-          R(plainName(t) + " is in milk already, sugar.");
+        if (makesMilk(t2)) {
+          R(plainName(t2) + " is in milk already, sugar.");
           return;
         }
-        if (limitBlocks(t, "milk")) {
+        if (limitBlocks(t2, "milk")) {
           R("Their limits rule milkin' out, sugar.");
           return;
         }
-        if (!charFor(t)) {
-          R(plainName(t) + " isn't here, sugar.");
+        if (!charFor(t2)) {
+          R(plainName(t2) + " isn't here, sugar.");
           return;
         }
-        R("\u{1F95B} I've asked " + plainName(t) + " if they'll be brought into milk.");
-        farmAsk(t, "\u{1F95B} " + plainName(sender) + " wants to bring you into milk, sugar: cups and hands on your tits mornin' and night for a few days, till they start to drip, and then you're a milker like the rest of the stock. Say yes or no. (?bringin stop ends it any time.)", (yes) => {
+        R("\u{1F95B} I've asked " + plainName(t2) + " if they'll be brought into milk.");
+        farmAsk(t2, "\u{1F95B} " + plainName(sender) + " wants to bring you into milk, sugar: cups and hands on your tits mornin' and night for a few days, till they start to drip, and then you're a milker like the rest of the stock. Say yes or no. (?bringin stop ends it any time.)", (yes) => {
           if (!yes) {
-            tell(sender, "\u{1F95B} " + plainName(t) + " said no to bein' brought into milk, sugar.");
+            tell(sender, "\u{1F95B} " + plainName(t2) + " said no to bein' brought into milk, sugar.");
             return;
           }
           r.bringIn = { by: sender, since: Date.now(), n: 0, d: "", dn: 0 };
           saveLedger();
-          audit(sender, "BRINGIN", String(t));
-          tell(sender, "\u{1F95B} " + plainName(t) + " said yes. Get beside them and ?bringin " + plainName(t) + " to tend them: twice a day at most, " + CFG.BRINGIN_TENDS + " tendin's to bring the milk.");
-          if (charFor(t)) emote("\u{1F95B} " + uLine("bringStart", t, { x: plainName(sender) }), t);
+          audit(sender, "BRINGIN", String(t2));
+          tell(sender, "\u{1F95B} " + plainName(t2) + " said yes. Get beside them and ?bringin " + plainName(t2) + " to tend them: twice a day at most, " + CFG.BRINGIN_TENDS + " tendin's to bring the milk.");
+          if (charFor(t2)) emote("\u{1F95B} " + uLine("bringStart", t2, { x: plainName(sender) }), t2);
         });
         return;
       }
-      if (!near(sender, t)) {
-        R("Get right up beside " + plainName(t) + " first, sugar.");
+      if (!near(sender, t2)) {
+        R("Get right up beside " + plainName(t2) + " first, sugar.");
         return;
       }
       const b = r.bringIn, today = dayKey();
@@ -46018,31 +46388,31 @@ The drones never all make it to the case. %u stays as it is, achin'.
         b.dn = 0;
       }
       if (b.dn >= 2) {
-        R("\u{1F95B} " + plainName(t) + " has been tended twice today, sugar. Let it work overnight.");
+        R("\u{1F95B} " + plainName(t2) + " has been tended twice today, sugar. Let it work overnight.");
         return;
       }
       b.dn++;
       b.n++;
       saveLedger();
       if (b.n < CFG.BRINGIN_TENDS) {
-        emote("\u{1F95B} " + uLine(b.n >= CFG.BRINGIN_TENDS - 2 ? "bringLate" : "bringTend", t, { x: plainName(sender) }), t);
-        arouse(t, 12);
+        emote("\u{1F95B} " + uLine(b.n >= CFG.BRINGIN_TENDS - 2 ? "bringLate" : "bringTend", t2, { x: plainName(sender) }), t2);
+        arouse(t2, 12);
         R("\u{1F95B} Tended: " + b.n + " of " + CFG.BRINGIN_TENDS + ".");
         return;
       }
       r.bringIn = null;
       r.milkable = true;
-      const p = prodOf(t);
+      const p = prodOf(t2);
       p.milk = Math.max(p.milk || 0, 30);
       r.broughtIn = Date.now();
       saveLedger();
-      audit(sender, "BRINGIN", t + " in milk");
-      emote("\u{1F95B} " + uLine("bringDone", t, { x: plainName(sender) }), t);
-      tell(t, "\u{1F95B} You're in milk, sugar. It'll build from here, and the stall will take you like any other milker.");
-      albumAdd(t, "\u{1F95B}", "Brought into milk", plainName(sender) + " worked your tits for " + Math.max(1, Math.round((Date.now() - b.since) / 864e5)) + " days till the first drops came.");
-      earnRibbons(t, 3, "comin' into milk");
-      earnRibbons(sender, 2, "bringin' " + plainName(t) + " into milk");
-      R("\u{1F95B} There it is. " + plainName(t) + " is a milker now.");
+      audit(sender, "BRINGIN", t2 + " in milk");
+      emote("\u{1F95B} " + uLine("bringDone", t2, { x: plainName(sender) }), t2);
+      tell(t2, "\u{1F95B} You're in milk, sugar. It'll build from here, and the stall will take you like any other milker.");
+      albumAdd(t2, "\u{1F95B}", "Brought into milk", plainName(sender) + " worked your tits for " + Math.max(1, Math.round((Date.now() - b.since) / 864e5)) + " days till the first drops came.");
+      earnRibbons(t2, 3, "comin' into milk");
+      earnRibbons(sender, 2, "bringin' " + plainName(t2) + " into milk");
+      R("\u{1F95B} There it is. " + plainName(t2) + " is a milker now.");
       syncCompanions(true);
     }
     function secondCarry(mother, stud, amount, bonus, hole) {
@@ -46168,30 +46538,30 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return true;
     }
     function bedTend(sender, args, R) {
-      const t = resolveTarget(args[0]), r = t && rec(t);
-      if (!r || !r.bedded || t === sender) return false;
-      if (!near(sender, t)) {
-        R("Get right up beside " + plainName(t) + " first, sugar.");
+      const t2 = resolveTarget(args[0]), r = t2 && rec(t2);
+      if (!r || !r.bedded || t2 === sender) return false;
+      if (!near(sender, t2)) {
+        R("Get right up beside " + plainName(t2) + " first, sugar.");
         return true;
       }
       state.bedTends = state.bedTends || /* @__PURE__ */ new Map();
-      const key = sender + ":" + t, now = Date.now();
+      const key = sender + ":" + t2, now = Date.now();
       if (now - (state.bedTends.get(key) || 0) < CFG.BED_TEND_MIN * 6e4) {
-        R(plainName(t) + " has just been seen to, sugar. Give it a few minutes.");
+        R(plainName(t2) + " has just been seen to, sugar. Give it a few minutes.");
         return true;
       }
       state.bedTends.set(key, now);
-      const p = prodOf(t);
-      if (makesMilk(t) && !milkDenied(t) && p.milk > milkCap(t) * 0.3) {
-        const got = drainMilk(t, p.milk * 0.4);
-        emote("\u{1F6CF}\uFE0F " + uLine("bedMilk", t, { x: plainName(sender), ml: ml(got) }), t);
+      const p = prodOf(t2);
+      if (makesMilk(t2) && !milkDenied(t2) && p.milk > milkCap(t2) * 0.3) {
+        const got = drainMilk(t2, p.milk * 0.4);
+        emote("\u{1F6CF}\uFE0F " + uLine("bedMilk", t2, { x: plainName(sender), ml: ml(got) }), t2);
       } else {
         p.boosts = p.boosts || {};
         p.boosts.hungry = now + 36e5;
-        emote("\u{1F6CF}\uFE0F " + uLine("bedFeed", t, { x: plainName(sender) }), t);
+        emote("\u{1F6CF}\uFE0F " + uLine("bedFeed", t2, { x: plainName(sender) }), t2);
       }
-      arouse(t, 10);
-      earnRibbons(sender, 1, "tendin' " + plainName(t) + " in the farrowin' stall");
+      arouse(t2, 10);
+      earnRibbons(sender, 1, "tendin' " + plainName(t2) + " in the farrowin' stall");
       R("\u{1F6CF}\uFE0F Tended.");
       return true;
     }
@@ -46209,10 +46579,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const liked = likedWords(mn), never = (r.neverCall || []).map((w) => w.toLowerCase());
         const pick = () => liked[Math.floor(Math.random() * liked.length)];
         const safe = ADDRESS.find((w) => !never.includes(w)) || "you";
-        let t = String(text);
-        for (const w of never) t = t.replace(new RegExp("\\b" + reEsc(w) + "(?:s|es)?(?![A-Za-z])", "gi"), () => liked.length ? pick() : safe);
-        if (liked.length) t = t.replace(/\b(sugar|sweetie|hon|darlin'|sweetheart)(?![A-Za-z])/g, (m) => Math.random() < 0.5 ? pick() : m);
-        return t;
+        let t2 = String(text);
+        for (const w of never) t2 = t2.replace(new RegExp("\\b" + reEsc(w) + "(?:s|es)?(?![A-Za-z])", "gi"), () => liked.length ? pick() : safe);
+        if (liked.length) t2 = t2.replace(/\b(sugar|sweetie|hon|darlin'|sweetheart)(?![A-Za-z])/g, (m) => Math.random() < 0.5 ? pick() : m);
+        return t2;
       } catch (e) {
         return text;
       }
@@ -46305,50 +46675,50 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R(k2 ? "\u{1F3F7}\uFE0F You're KEPT by " + plainName(k2.by) + " for " + ((n) => n + " more " + dayS(n))(Math.max(1, Math.ceil((k2.until - Date.now()) / 864e5))) + "." + (k2.tag ? "\nYour tag: " + k2.tag : "") + (k2.name ? "\nThis week you're called: " + k2.name : "") + (k2.milk && k2.milk.length ? "\nMilked at: " + k2.milk.map((h) => h + ":00").join(" and ") : "") + (rec(sender).rights && rec(sender).rights.kept ? "\nBred by: " + plainName(rec(sender).rights.stud) + " only" : "") + "\n?kept off ends it." : "Nobody's keepin' you, sugar.");
         return;
       }
-      const t = resolveTarget(args[0]), r = t && rec(t), sub = String(args[1] || "").toLowerCase(), rest = args.slice(2).join(" ").trim();
-      if (!r || t === sender) {
+      const t2 = resolveTarget(args[0]), r = t2 && rec(t2), sub = String(args[1] || "").toLowerCase(), rest = args.slice(2).join(" ").trim();
+      if (!r || t2 === sender) {
         R("\u{1F3F7}\uFE0F ?keep <who> asks one of your herd to be kept for a week. Then: ?keep <who> tag <words> \xB7 name <a name> \xB7 milk <hour> <hour> (or any) \xB7 breed <who> (or anyone) \xB7 off");
         return;
       }
-      if (!isProprietor(sender) && !membership(t, sender)) {
-        R(plainName(t) + " isn't in your herd, sugar. You can only keep your own.");
+      if (!isProprietor(sender) && !membership(t2, sender)) {
+        R(plainName(t2) + " isn't in your herd, sugar. You can only keep your own.");
         return;
       }
-      const k = keptOf(t);
+      const k = keptOf(t2);
       if (!k) {
         if (sub) {
-          R(plainName(t) + " isn't kept yet, sugar. ?keep " + plainName(t) + " asks them.");
+          R(plainName(t2) + " isn't kept yet, sugar. ?keep " + plainName(t2) + " asks them.");
           return;
         }
-        if (!charFor(t)) {
-          R(plainName(t) + " isn't here to ask, sugar.");
+        if (!charFor(t2)) {
+          R(plainName(t2) + " isn't here to ask, sugar.");
           return;
         }
-        R("\u{1F3F7}\uFE0F I've asked " + plainName(t) + ".");
-        farmAsk(t, "\u{1F3F7}\uFE0F " + plainName(sender) + " wants to KEEP you for a week, sugar: a tag written on you, a name of their choosin', and their say over when you're milked and who breeds you. Say yes or no. (?kept off ends it any time, and your limits still rule.)", (yes) => {
+        R("\u{1F3F7}\uFE0F I've asked " + plainName(t2) + ".");
+        farmAsk(t2, "\u{1F3F7}\uFE0F " + plainName(sender) + " wants to KEEP you for a week, sugar: a tag written on you, a name of their choosin', and their say over when you're milked and who breeds you. Say yes or no. (?kept off ends it any time, and your limits still rule.)", (yes) => {
           if (!yes) {
-            tell(sender, "\u{1F3F7}\uFE0F " + plainName(t) + " said no to bein' kept, sugar.");
+            tell(sender, "\u{1F3F7}\uFE0F " + plainName(t2) + " said no to bein' kept, sugar.");
             return;
           }
           r.kept = { by: sender, since: Date.now(), until: Date.now() + CFG.KEPT_DAYS * 864e5, tag: "", name: "", milk: [] };
           saveLedger();
-          audit(sender, "KEEP", String(t));
+          audit(sender, "KEEP", String(t2));
           syncCompanions(true);
-          tell(sender, "\u{1F3F7}\uFE0F " + plainName(t) + " is yours to keep for " + CFG.KEPT_DAYS + " days. ?keep " + plainName(t) + " tag <words> \xB7 name <a name> \xB7 milk <hour> <hour> \xB7 breed <who>");
-          if (charFor(t)) {
-            emote("\u{1F3F7}\uFE0F " + uLine("kept", t, { x: plainName(sender) }), t);
-            sound(t, "clip");
+          tell(sender, "\u{1F3F7}\uFE0F " + plainName(t2) + " is yours to keep for " + CFG.KEPT_DAYS + " days. ?keep " + plainName(t2) + " tag <words> \xB7 name <a name> \xB7 milk <hour> <hour> \xB7 breed <who>");
+          if (charFor(t2)) {
+            emote("\u{1F3F7}\uFE0F " + uLine("kept", t2, { x: plainName(sender) }), t2);
+            sound(t2, "clip");
           }
         });
         return;
       }
       if (k.by !== sender && !isProprietor(sender)) {
-        R(plainName(t) + " is kept by " + plainName(k.by) + ", sugar.");
+        R(plainName(t2) + " is kept by " + plainName(k.by) + ", sugar.");
         return;
       }
       if (sub === "off" || sub === "release") {
-        keptEnd(t, "quiet");
-        tell(t, "\u{1F3F7}\uFE0F " + plainName(sender) + " has let you go, sugar. You're not kept any more.");
+        keptEnd(t2, "quiet");
+        tell(t2, "\u{1F3F7}\uFE0F " + plainName(sender) + " has let you go, sugar. You're not kept any more.");
         R("\u{1F3F7}\uFE0F Let go.");
         return;
       }
@@ -46356,10 +46726,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         k.tag = rest.replace(/[^A-Za-z0-9 !?.,'&#*+-]/g, "").slice(0, 20).toUpperCase();
         saveLedger();
         syncCompanions(true);
-        gearOff(t, "tag", "kept");
-        if (k.tag) gearOn(t, "tag", k.tag, "A livestock tag clipped to the collar ring, stamped with what their keeper calls them. It swings and rings when they move, and it says whose they are.", Math.max(5, (k.until - Date.now()) / 6e4), "kept", { items: ["CollarNameTagLivestock", "CollarNameTag"] });
-        if (k.tag && !bodyMark(t, { write: { line: k.tag, pos: 4, style: 0 } })) tell(t, `\u{1F3F7}\uFE0F With the Companion and "Farm can mark my body" on, you'd be wearin' "` + k.tag + '" on your skin right now, sugar.');
-        tell(t, "\u{1F3F7}\uFE0F " + plainName(sender) + " has tagged you: " + (k.tag || "nothin'") + ".");
+        gearOff(t2, "tag", "kept");
+        if (k.tag) gearOn(t2, "tag", k.tag, "A livestock tag clipped to the collar ring, stamped with what their keeper calls them. It swings and rings when they move, and it says whose they are.", Math.max(5, (k.until - Date.now()) / 6e4), "kept", { items: ["CollarNameTagLivestock", "CollarNameTag"] });
+        if (k.tag && !bodyMark(t2, { write: { line: k.tag, pos: 4, style: 0 } })) tell(t2, `\u{1F3F7}\uFE0F With the Companion and "Farm can mark my body" on, you'd be wearin' "` + k.tag + '" on your skin right now, sugar.');
+        tell(t2, "\u{1F3F7}\uFE0F " + plainName(sender) + " has tagged you: " + (k.tag || "nothin'") + ".");
         R("\u{1F3F7}\uFE0F Tagged: " + (k.tag || "cleared") + ".");
         return;
       }
@@ -46367,7 +46737,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         k.name = cleanWords(rest)[0] || "";
         saveLedger();
         syncCompanions(true);
-        tell(t, k.name ? "\u{1F3F7}\uFE0F This week " + plainName(sender) + ' has you called "' + k.name + '", and the farm will use it.' : "\u{1F3F7}\uFE0F " + plainName(sender) + " took your week's name back.");
+        tell(t2, k.name ? "\u{1F3F7}\uFE0F This week " + plainName(sender) + ' has you called "' + k.name + '", and the farm will use it.' : "\u{1F3F7}\uFE0F " + plainName(sender) + " took your week's name back.");
         R("\u{1F3F7}\uFE0F Called: " + (k.name || "cleared") + ".");
         return;
       }
@@ -46375,7 +46745,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const hours = args.slice(2).map((x) => parseInt(x, 10)).filter((x) => x >= 0 && x <= 23).slice(0, 3);
         k.milk = hours;
         saveLedger();
-        tell(t, hours.length ? "\u{1F3F7}\uFE0F " + plainName(sender) + " will have you milked at " + hours.map((h) => h + ":00").join(" and ") + ", sugar, and the stall won't take you outside those hours." : "\u{1F3F7}\uFE0F " + plainName(sender) + " has taken your milkin' hours off. The stall takes you any time.");
+        tell(t2, hours.length ? "\u{1F3F7}\uFE0F " + plainName(sender) + " will have you milked at " + hours.map((h) => h + ":00").join(" and ") + ", sugar, and the stall won't take you outside those hours." : "\u{1F3F7}\uFE0F " + plainName(sender) + " has taken your milkin' hours off. The stall takes you any time.");
         R("\u{1F3F7}\uFE0F Milkin' hours: " + (hours.length ? hours.map((h) => h + ":00").join(", ") + " (an hour's grace after each)" : "any time") + ".");
         return;
       }
@@ -46383,26 +46753,26 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (/^(anyone|any|all|off)$/i.test(rest)) {
           if (r.rights && r.rights.kept) r.rights = null;
           saveLedger();
-          tell(t, "\u{1F3F7}\uFE0F " + plainName(sender) + " says anybody may breed you, sugar.");
+          tell(t2, "\u{1F3F7}\uFE0F " + plainName(sender) + " says anybody may breed you, sugar.");
           R("\u{1F3F7}\uFE0F Open to anyone.");
           return;
         }
         const s = resolveTarget(args[2]);
         if (!s || !rec(s)) {
-          R("Who, sugar? ?keep " + plainName(t) + " breed <who>, or anyone.");
+          R("Who, sugar? ?keep " + plainName(t2) + " breed <who>, or anyone.");
           return;
         }
         if (r.rights && r.rights.until > Date.now() && !r.rights.kept) {
-          R(plainName(t) + " has breedin' rights of their own choosin' out already, sugar. Those stand.");
+          R(plainName(t2) + " has breedin' rights of their own choosin' out already, sugar. Those stand.");
           return;
         }
         r.rights = { stud: s, until: k.until, since: Date.now(), allow: [], kept: true };
         saveLedger();
-        tell(t, "\u{1F3F7}\uFE0F " + plainName(sender) + " says only " + plainName(s) + "'s loads take in you this week, sugar.");
-        R("\u{1F3F7}\uFE0F Only " + plainName(s) + " breeds " + plainName(t) + " this week.");
+        tell(t2, "\u{1F3F7}\uFE0F " + plainName(sender) + " says only " + plainName(s) + "'s loads take in you this week, sugar.");
+        R("\u{1F3F7}\uFE0F Only " + plainName(s) + " breeds " + plainName(t2) + " this week.");
         return;
       }
-      R("\u{1F3F7}\uFE0F " + plainName(t) + " is kept by you for " + ((n) => n + " more " + dayS(n))(Math.max(1, Math.ceil((k.until - Date.now()) / 864e5))) + ". Tag: " + (k.tag || "none") + " \xB7 name: " + (k.name || "none") + " \xB7 milked: " + (k.milk.length ? k.milk.map((h) => h + ":00").join(", ") : "any time") + "\n?keep <who> tag|name|milk|breed|off");
+      R("\u{1F3F7}\uFE0F " + plainName(t2) + " is kept by you for " + ((n) => n + " more " + dayS(n))(Math.max(1, Math.ceil((k.until - Date.now()) / 864e5))) + ". Tag: " + (k.tag || "none") + " \xB7 name: " + (k.name || "none") + " \xB7 milked: " + (k.milk.length ? k.milk.map((h) => h + ":00").join(", ") : "any time") + "\n?keep <who> tag|name|milk|breed|off");
     }
     function uddersCommand(cmd, sender, args, R) {
       if (cmd === "stalldial") return dialCommand(sender, args, R);
@@ -48668,20 +49038,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function tagsFit(line, b) {
       const m = String(line).match(BODY_TAG);
       if (!m) return true;
-      for (const t of m[0].slice(1, -1).split("}{")) {
-        if (t === "v" && !b.vulva) return false;
-        if (t === "nv" && b.vulva) return false;
-        if (t === "c" && !b.cock) return false;
-        if (t === "nc" && b.cock) return false;
-        if (t === "t" && !b.tits) return false;
-        if (t === "nt" && b.tits) return false;
-        if (t === "f" && b.g !== "female") return false;
-        if (t === "m" && b.g !== "male") return false;
-        if (t === "fu" && b.g !== "futa") return false;
-        if (t === "fb" && b.g !== "femboy") return false;
-        if (t === "nb" && b.g !== "nonbinary") return false;
-        if (t === "np" && !b.nips) return false;
-        if (t === "nn" && b.nips) return false;
+      for (const t2 of m[0].slice(1, -1).split("}{")) {
+        if (t2 === "v" && !b.vulva) return false;
+        if (t2 === "nv" && b.vulva) return false;
+        if (t2 === "c" && !b.cock) return false;
+        if (t2 === "nc" && b.cock) return false;
+        if (t2 === "t" && !b.tits) return false;
+        if (t2 === "nt" && b.tits) return false;
+        if (t2 === "f" && b.g !== "female") return false;
+        if (t2 === "m" && b.g !== "male") return false;
+        if (t2 === "fu" && b.g !== "futa") return false;
+        if (t2 === "fb" && b.g !== "femboy") return false;
+        if (t2 === "nb" && b.g !== "nonbinary") return false;
+        if (t2 === "np" && !b.nips) return false;
+        if (t2 === "nn" && b.nips) return false;
       }
       return true;
     }
@@ -48722,7 +49092,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       [/\bquim\b/g, "hole"],
       [/\bhoneypot\b/g, "hole"]
     ];
-    const swapNoCock = (t, vulva) => t.replace(new RegExp(OWN_COCK.source, "gi"), (m, who, adj, part) => who + " " + (adj || "") + (/^balls$/i.test(part) ? vulva ? "pussy" : "crotch" : vulva ? "clit" : "crotch"));
+    const swapNoCock = (t2, vulva) => t2.replace(new RegExp(OWN_COCK.source, "gi"), (m, who, adj, part) => who + " " + (adj || "") + (/^balls$/i.test(part) ? vulva ? "pussy" : "crotch" : vulva ? "clit" : "crotch"));
     const SWAP_FLAT = [[/\btits\b/g, "chest"], [/\btit\b/g, "nipple"], [/\btitties\b/g, "chest"], [/\bbreasts\b/g, "chest"], [/\bbreast\b/g, "chest"], [/\budders\b/g, "chest"], [/\budder\b/g, "chest"], [/\bteats\b/g, "nipples"], [/\bteat\b/g, "nipple"], [/\bcleavage\b/g, "chest"]];
     const SWAP_FEMBOY = [[/\btits\b/g, "soft little chest"], [/\btitties\b/g, "soft little chest"], [/\bbreasts\b/g, "soft little chest"], [/\bbreast\b/g, "chest"], [/\budders\b/g, "puffy nipples"], [/\budder\b/g, "chest"], [/\bteats\b/g, "puffy nipples"], [/\bteat\b/g, "nipple"], [/\bcleavage\b/g, "chest"]];
     const SWAP_NB = [[/\bgood girl\b/g, "good pet"], [/(?<!(?:farm|kennel|dairy|milk|pig|feed|stable|breeding|creamery) )\bgirl\b/g, "darlin'"], [/\bheifer\b/g, "beast"], [/\bbroodmare\b/g, "breeder"], [/\bmare\b/g, "breeder"]];
@@ -48730,16 +49100,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function bodyWords(mn, text) {
       try {
         const written = BODY_TAG.test(String(text));
-        let t = String(text).replace(BODY_TAG, "");
-        if (written || !mn || !L2 || !L2.people || !L2.people[mn]) return t;
-        if (!VULVA_WORDS.test(t) && !TITS_WORDS.test(t) && !OWN_COCK.test(t) && !GIRL_WORDS.test(t.replace(NPC_GIRL, ""))) return t;
+        let t2 = String(text).replace(BODY_TAG, "");
+        if (written || !mn || !L2 || !L2.people || !L2.people[mn]) return t2;
+        if (!VULVA_WORDS.test(t2) && !TITS_WORDS.test(t2) && !OWN_COCK.test(t2) && !GIRL_WORDS.test(t2.replace(NPC_GIRL, ""))) return t2;
         const b = bodyOf(mn);
-        if (!b.cock) t = swapNoCock(t, b.vulva);
-        if (!b.vulva) for (const [re, w] of SWAP_NO_VULVA) t = t.replace(re, w);
-        if (!b.tits) for (const [re, w] of b.g === "femboy" ? SWAP_FEMBOY : SWAP_FLAT) t = t.replace(re, w);
-        if (b.g === "male") for (const [re, w] of SWAP_MALE) t = t.replace(re, w);
-        if (b.g === "nonbinary") for (const [re, w] of SWAP_NB) t = t.replace(re, w);
-        return t;
+        if (!b.cock) t2 = swapNoCock(t2, b.vulva);
+        if (!b.vulva) for (const [re, w] of SWAP_NO_VULVA) t2 = t2.replace(re, w);
+        if (!b.tits) for (const [re, w] of b.g === "femboy" ? SWAP_FEMBOY : SWAP_FLAT) t2 = t2.replace(re, w);
+        if (b.g === "male") for (const [re, w] of SWAP_MALE) t2 = t2.replace(re, w);
+        if (b.g === "nonbinary") for (const [re, w] of SWAP_NB) t2 = t2.replace(re, w);
+        return t2;
       } catch (e) {
         return String(text);
       }
@@ -51725,7 +52095,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         delete S0.forced[id];
         saveLedger();
       }
-      for (const [id, t] of Object.entries(S0.off)) if (t <= now) {
+      for (const [id, t2] of Object.entries(S0.off)) if (t2 <= now) {
         delete S0.off[id];
         saveLedger();
       }
@@ -51764,7 +52134,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const m = Math.round(ms / 6e4);
       return m < 60 ? m + " minutes" : m < 2880 ? Math.round(m / 6) / 10 + " hour" + (m === 60 ? "" : "s") : Math.round(m / 144) / 10 + " days";
     };
-    const tillWhen = (t) => new Date(t).toLocaleString([], t - Date.now() < 20 * 36e5 ? { hour: "2-digit", minute: "2-digit" } : { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    const tillWhen = (t2) => new Date(t2).toLocaleString([], t2 - Date.now() < 20 * 36e5 ? { hour: "2-digit", minute: "2-digit" } : { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
     function seasonCommand(sender, args, R) {
       const a0 = String(args[0] || "").toLowerCase(), S0 = seasonsLedger(), owner = isProprietor(sender), now = Date.now();
       if (a0 === "start" || a0 === "begin" || a0 === "run") {
@@ -51826,9 +52196,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         for (const id of ids) {
           delete S0.forced[id];
           if (seasonsByDate().includes(id)) {
-            let t = now;
-            for (let k = 0; k < 70 && SEASONS[id].on(new Date(t)); k++) t += 864e5;
-            S0.off[id] = t;
+            let t2 = now;
+            for (let k = 0; k < 70 && SEASONS[id].on(new Date(t2)); k++) t2 += 864e5;
+            S0.off[id] = t2;
           }
         }
         saveLedger();
@@ -53741,11 +54111,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       no: { icon: "\u{1F645}", label: "Not for me", words: ["no", "notforme", "nope", "nah", "not", "less", "dislike", "nothanks", "pass"] }
     };
     function rateWord(text) {
-      const t = String(text || "");
-      if (/💖|❤/.test(t)) return "loved";
-      if (/👍/.test(t)) return "fine";
-      if (/🙅|👎/.test(t)) return "no";
-      const w = t.toLowerCase().replace(/[^a-z]/g, "");
+      const t2 = String(text || "");
+      if (/💖|❤/.test(t2)) return "loved";
+      if (/👍/.test(t2)) return "fine";
+      if (/🙅|👎/.test(t2)) return "no";
+      const w = t2.toLowerCase().replace(/[^a-z]/g, "");
       if (!w) return null;
       return Object.keys(RATES).find((k) => RATES[k].words.includes(w)) || null;
     }
@@ -53865,9 +54235,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R(TRAP_KINDS[kind].icon + " The " + kind + (lr ? ": you said " + RATES[lr].label.toLowerCase() + ". " + (pl0 ? "They find" : "It finds") + " you " + rateOdds(x2) + "." : ": you haven't rated " + (pl0 ? "them" : "it") + " yet.") + " ?rate " + kind + " loved, fine or no.");
         return;
       }
-      const T = trapRatesLedger(), was = lastRate(r, kind), t = T[kind] = T[kind] || { loved: 0, fine: 0, no: 0 };
-      if (was && t[was] > 0) t[was]--;
-      t[pick]++;
+      const T = trapRatesLedger(), was = lastRate(r, kind), t2 = T[kind] = T[kind] || { loved: 0, fine: 0, no: 0 };
+      if (was && t2[was] > 0) t2[was]--;
+      t2[pick]++;
       r.trapRate = r.trapRate || {};
       r.trapRate[kind] = (r.trapRate[kind] || []).concat(pick).slice(-RATE_KEEP);
       if (r.rateAsk && r.rateAsk.kind === kind) r.rateAsk = null;
@@ -53880,7 +54250,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function trapRatingsText() {
       const T = trapRatesLedger(), rows = Object.entries(T).filter(([k]) => TRAP_KINDS[k]);
-      const top = (key, n) => rows.filter(([, t]) => t[key] > 0).sort((a, b) => b[1][key] - a[1][key]).slice(0, n).map(([k, t]) => TRAP_KINDS[k].icon + " " + k + " (" + t[key] + ")").join(", ");
+      const top = (key, n) => rows.filter(([, t2]) => t2[key] > 0).sort((a, b) => b[1][key] - a[1][key]).slice(0, n).map(([k, t2]) => TRAP_KINDS[k].icon + " " + k + " (" + t2[key] + ")").join(", ");
       const sprung = {};
       for (const r of Object.values(L2.people)) for (const [k, n] of Object.entries(r.trapKinds || {})) if (TRAP_KINDS[k]) sprung[k] = (sprung[k] || 0) + n;
       const most = Object.entries(sprung).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => TRAP_KINDS[k].icon + " " + k + " (" + n + ")").join(", ");
@@ -53950,7 +54320,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if (s.trapAdmin) {
         const T = trapRatesLedger(), rows = Object.entries(T).filter(([k2]) => TRAP_KINDS[k2]);
-        const top = (key) => rows.filter(([, t]) => t[key] > 0).sort((a2, b) => b[1][key] - a2[1][key]).slice(0, 3).map(([k2, t]) => ({ kind: k2, icon: TRAP_KINDS[k2].icon, n: t[key] }));
+        const top = (key) => rows.filter(([, t2]) => t2[key] > 0).sort((a2, b) => b[1][key] - a2[1][key]).slice(0, 3).map(([k2, t2]) => ({ kind: k2, icon: TRAP_KINDS[k2].icon, n: t2[key] }));
         s.trapAdmin.ratings = { loved: top("loved"), no: top("no") };
         const k = trapOfDay();
         if (k) s.trapAdmin.today = { kind: k, icon: TRAP_KINDS[k].icon };
@@ -53964,7 +54334,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         state.trapDayAt = 0;
         trapDayTick();
       },
-      __rateWord: (t) => rateWord(t),
+      __rateWord: (t2) => rateWord(t2),
       __trapEnded: (m, k, b) => trapEnded(m, k, b || {})
     });
     addCommand("rate", { topic: "traps", run: (c) => rateCommand(c.sender, c.args, c.R) });
@@ -54162,7 +54532,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       public: "pillory wall bale scarecrow auction stocks kissgate seedshower leashpost booth tomatoes paddle pricetag scale goblinmarket goblincart trophy windmill bell groomer pieeat mudpit"
     };
     const TRAP_TAGS = {};
-    for (const [t, ks] of Object.entries(TRAP_THEME_KINDS)) for (const k of ks.split(" ")) if (!(TRAP_TAGS[k] = TRAP_TAGS[k] || []).includes(t)) TRAP_TAGS[k].push(t);
+    for (const [t2, ks] of Object.entries(TRAP_THEME_KINDS)) for (const k of ks.split(" ")) if (!(TRAP_TAGS[k] = TRAP_TAGS[k] || []).includes(t2)) TRAP_TAGS[k].push(t2);
     const THEME_SW_WORDS = {
       furries: "furry",
       fur: "furry",
@@ -54200,21 +54570,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
       holidays: "seasonal"
     };
     function trapTagsOf(kind) {
-      const out = (TRAP_TAGS[kind] || []).concat((SEASON_TAGS[kind] || []).filter((t) => TRAP_THEME_SW[t]));
+      const out = (TRAP_TAGS[kind] || []).concat((SEASON_TAGS[kind] || []).filter((t2) => TRAP_THEME_SW[t2]));
       if (SEASON_OF[kind]) out.push("seasonal");
       return [...new Set(out)];
     }
     function trapThemeOff(mn, kind) {
       const off = (rec(mn) || {}).trapThemesOff;
       if (!off || !off.length) return null;
-      const t = trapTagsOf(kind).find((x) => off.includes(x));
-      return t ? TRAP_THEME_SW[t].off : null;
+      const t2 = trapTagsOf(kind).find((x) => off.includes(x));
+      return t2 ? TRAP_THEME_SW[t2].off : null;
     }
     const themeSwWord = (w) => {
       const k = String(w || "").toLowerCase().replace(/[^a-z]/g, "");
       return TRAP_THEME_SW[k] ? k : THEME_SW_WORDS[k] || null;
     };
-    const themeKinds = (t) => Object.keys(TRAP_KINDS).filter((k) => trapTagsOf(k).includes(t));
+    const themeKinds = (t2) => Object.keys(TRAP_KINDS).filter((k) => trapTagsOf(k).includes(t2));
     function trapThemeSummary(mn) {
       const off = (rec(mn) || {}).trapThemesOff || [];
       return "\u{1F39B}\uFE0F KINDS OF TRAP FOR YOU\n" + Object.entries(TRAP_THEME_SW).map(([id, T]) => T.icon + " " + T.label + " (" + id + "): " + (off.includes(id) ? "OFF" : "on")).join("\n") + "\n?traps theme <kind> on|off \xB7 ?traps theme <kind> lists what's in it \xB7 ?traps theme all on";
@@ -54262,7 +54632,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const off = r.trapThemesOff || [];
       s.trapThemes = Object.entries(TRAP_THEME_SW).map(([id, T]) => ({ id, icon: T.icon, label: T.label, desc: T.desc, on: !off.includes(id) }));
     }
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __trapTagsOf: (k) => trapTagsOf(k), __trapThemeSw: () => TRAP_THEME_SW, __themeKinds: (t) => themeKinds(t) });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __trapTagsOf: (k) => trapTagsOf(k), __trapThemeSw: () => TRAP_THEME_SW, __themeKinds: (t2) => themeKinds(t2) });
     Object.assign(MESS, { ink: "#15121C" });
     const WATER_FORMS = {
       classic: { name: "the thing in the water", w: 30 },
@@ -55933,16 +56303,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (!charFor(mn) || r.reins.until <= now) reinsLet(mn, r.reins.until <= now ? "time" : "gone");
       }
     }
-    const minsLeft = (t) => Math.max(1, Math.ceil((t - Date.now()) / 6e4)) + " min";
+    const minsLeft = (t2) => Math.max(1, Math.ceil((t2 - Date.now()) / 6e4)) + " min";
     function reinsCommand(sender, args, R) {
       const a0 = String(args[0] || "").toLowerCase(), now = Date.now();
       if (["off", "drop", "letgo", "free", "release"].includes(a0)) {
-        const t2 = args[1] ? resolveTarget(args[1]) : null;
-        if (args[1] && !t2) {
+        const t3 = args[1] ? resolveTarget(args[1]) : null;
+        if (args[1] && !t3) {
           R("Whose reins, sugar? ?reins off <who>, or just ?reins off for all of yours.");
           return;
         }
-        const list2 = t2 ? [t2] : onReinsOf(sender);
+        const list2 = t3 ? [t3] : onReinsOf(sender);
         if (!list2.length) {
           R("You've nobody on your reins, sugar.");
           return;
@@ -55970,47 +56340,47 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("\u{1F434} " + (mine.length ? "On your reins: " + mine.map((m) => plainName(m) + " (" + minsLeft(reinsOf(m).until) + " left)").join(", ") + ". ?reins off [who] lets go." : "You've nobody on your reins.") + (on ? "\nYou're on " + plainName(on.by) + "'s reins, " + minsLeft(on.until) + " left." : "") + "\n?reins <who> [minutes]: somebody in your own " + herdWord(sender) + ", at heel a step behind you wherever you walk (" + CFG.REINS_MIN + " minutes unless you say, up to " + CFG.REINS_MAX_MIN + "). Their safeword lets go.");
         return;
       }
-      const t = resolveTarget(args[0]);
-      if (!t || !rec(t)) {
+      const t2 = resolveTarget(args[0]);
+      if (!t2 || !rec(t2)) {
         R("Lead who, sugar? ?reins <who> [minutes]: somebody in your own " + herdWord(sender) + ", here on the map. ?reins off lets go.");
         return;
       }
-      if (t === sender) {
+      if (t2 === sender) {
         R("You can't hold your own reins, sugar.");
         return;
       }
-      if (!membership(t, sender) && !isProprietor(sender)) {
+      if (!membership(t2, sender) && !isProprietor(sender)) {
         R("You can only take up the reins of your own " + herdWord(sender) + ", sugar.");
         return;
       }
-      if (!charFor(t) || !charFor(sender)) {
+      if (!charFor(t2) || !charFor(sender)) {
         R("You both need to be here on the farm for that, hon.");
         return;
       }
-      if (!onMap(t) || !onMap(sender)) {
+      if (!onMap(t2) || !onMap(sender)) {
         R("You both need to be out on the map for the reins, sugar.");
         return;
       }
-      const x0 = reinsOf(t);
+      const x0 = reinsOf(t2);
       if (x0 && x0.by !== sender) {
-        R(plainName(t) + " is on " + plainName(x0.by) + "'s reins already, sugar.");
+        R(plainName(t2) + " is on " + plainName(x0.by) + "'s reins already, sugar.");
         return;
       }
       const mins = Math.max(5, Math.min(CFG.REINS_MAX_MIN, parseInt(args[1], 10) || CFG.REINS_MIN));
-      if (state.leashes) state.leashes.delete(t);
-      rec(t).reins = { by: sender, at: now, until: now + mins * 6e4 };
+      if (state.leashes) state.leashes.delete(t2);
+      rec(t2).reins = { by: sender, at: now, until: now + mins * 6e4 };
       saveLedger();
       syncCompanions();
-      audit(sender, "REINS", t + " " + mins + "m");
+      audit(sender, "REINS", t2 + " " + mins + "m");
       if (x0) {
-        R("\u{1F434} " + plainName(t) + "'s on your reins for " + mins + " minutes from now.");
+        R("\u{1F434} " + plainName(t2) + "'s on your reins for " + mins + " minutes from now.");
         return;
       }
-      say2("\u{1F434} " + reinsLine(REINS_ON, "reins:on", t, sender), false, t);
-      const walks = canLead(t);
-      whisper(t, "\u{1F434} You're on " + plainName(sender) + "'s reins for " + mins + " minutes, sugar: wherever they walk, you follow a step behind" + (walks ? "" : " (I'll hop you along after them)") + ". Your safeword lets go.");
-      R("\u{1F434} " + plainName(t) + " is on your reins for " + mins + " minutes. Walk, and they follow a step behind you. ?reins off lets go." + (reinsHeld(t) ? " Somethin's got hold of them just now: the reins pick up when it lets go." : "") + (walks ? "" : " (No Companion walkin' them, so I hop them along behind you.)"));
-      if (!walks && !reinsHeld(t)) reinsStep(t, true);
+      say2("\u{1F434} " + reinsLine(REINS_ON, "reins:on", t2, sender), false, t2);
+      const walks = canLead(t2);
+      whisper(t2, "\u{1F434} You're on " + plainName(sender) + "'s reins for " + mins + " minutes, sugar: wherever they walk, you follow a step behind" + (walks ? "" : " (I'll hop you along after them)") + ". Your safeword lets go.");
+      R("\u{1F434} " + plainName(t2) + " is on your reins for " + mins + " minutes. Walk, and they follow a step behind you. ?reins off lets go." + (reinsHeld(t2) ? " Somethin's got hold of them just now: the reins pick up when it lets go." : "") + (walks ? "" : " (No Companion walkin' them, so I hop them along behind you.)"));
+      if (!walks && !reinsHeld(t2)) reinsStep(t2, true);
     }
     function reinsStateFor(mn, s) {
       const x = reinsOf(mn);
@@ -56161,28 +56531,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("Offerin' contracts is for herdmasters and the proprietors, sugar.");
           return;
         }
-        const t = resolveTarget(args[1]);
-        if (!t || !rec(t)) {
+        const t2 = resolveTarget(args[1]);
+        if (!t2 || !rec(t2)) {
           R("?renew offer <who>: offers them the same farm contract again, the same length.");
           return;
         }
-        const x = renewable(t);
+        const x = renewable(t2);
         if (!x) {
-          R(plainName(t) + " hasn't a timed farm contract to renew, sugar. ?contract offer is the way for a new one.");
+          R(plainName(t2) + " hasn't a timed farm contract to renew, sugar. ?contract offer is the way for a new one.");
           return;
         }
         const d = durOfMin(x.durationMin), tpl = x.renewDeeper && contractTemplate(x.renewDeeper) ? x.renewDeeper : contractTemplate(x.tpl) ? x.tpl : contractTemplate(x.depth) ? x.depth : null;
         if (!tpl || !d) {
-          R("I can't tell which contract that one was, sugar (" + x.title + "). Offer it by hand: ?contract offer <name> " + plainName(t) + " <length>.");
+          R("I can't tell which contract that one was, sugar (" + x.title + "). Offer it by hand: ?contract offer <name> " + plainName(t2) + " <length>.");
           return;
         }
-        if (!charFor(t)) {
+        if (!charFor(t2)) {
           const dp = depthFrom(tpl) || { key: tpl, label: x.title.replace(/^B&B Farm · /, "") };
           contractsLedger();
-          L2.contracts = L2.contracts.filter((y) => !(y.mn === t && y.status === "prepared" && y.renewOf === x.key));
+          L2.contracts = L2.contracts.filter((y) => !(y.mn === t2 && y.status === "prepared" && y.renewOf === x.key));
           L2.contracts.push({
             key: Date.now().toString(36),
-            mn: t,
+            mn: t2,
             by: sender,
             tpl,
             title: "B&B Farm \xB7 " + dp.label,
@@ -56198,11 +56568,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
           x.renewOffered = Date.now();
           saveLedger();
           syncCompanions();
-          audit(sender, "RENEW_OFFER", t + " " + x.title + " (waits till they're back)");
-          R("\u{1F4DC} " + plainName(t) + " isn't here, so it waits: " + (x.renewDeeper ? deeperWords(x) : renewWhat(x) + " again") + " goes out by itself once they're back on the farm. It starts when they sign it.");
+          audit(sender, "RENEW_OFFER", t2 + " " + x.title + " (waits till they're back)");
+          R("\u{1F4DC} " + plainName(t2) + " isn't here, so it waits: " + (x.renewDeeper ? deeperWords(x) : renewWhat(x) + " again") + " goes out by itself once they're back on the farm. It starts when they sign it.");
           return;
         }
-        const err = offerContract(sender, tpl, t, d.key);
+        const err = offerContract(sender, tpl, t2, d.key);
         if (err) {
           R(err);
           return;
@@ -56210,8 +56580,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         x.renewOffered = Date.now();
         saveLedger();
         syncCompanions();
-        audit(sender, "RENEW_OFFER", t + " " + x.title + (x.renewDeeper ? " deeper " + x.renewDeeper : ""));
-        R(x.renewDeeper ? "\u{1F4DC} Offered " + plainName(t) + " the next one down: " + deeperWords(x) + ". It starts when they sign it." : "\u{1F4DC} Offered " + plainName(t) + " " + renewWhat(x) + " again. It starts when they sign it.");
+        audit(sender, "RENEW_OFFER", t2 + " " + x.title + (x.renewDeeper ? " deeper " + x.renewDeeper : ""));
+        R(x.renewDeeper ? "\u{1F4DC} Offered " + plainName(t2) + " the next one down: " + deeperWords(x) + ". It starts when they sign it." : "\u{1F4DC} Offered " + plainName(t2) + " " + renewWhat(x) + " again. It starts when they sign it.");
         return;
       }
       if (!isStaff(sender)) {
@@ -56300,9 +56670,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       return out;
     }
-    function mayHitch(by, t) {
-      if (isStaff(by) || isProprietor(by) || membership(t, by)) return true;
-      const C2 = charFor(t);
+    function mayHitch(by, t2) {
+      if (isStaff(by) || isProprietor(by) || membership(t2, by)) return true;
+      const C2 = charFor(t2);
       return !!(C2 && C2.Ownership && C2.Ownership.MemberNumber === by);
     }
     const hasLead = (C2) => (C2.Appearance || []).some((it) => {
@@ -56313,12 +56683,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     });
     const hasCollar = (C2) => (C2.Appearance || []).some((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === "ItemNeck");
-    const gearLets = (t) => {
-      const c = state.companions.get(t);
-      return !!(hasCompanion(t) && c && !(c.off && c.off.gear));
+    const gearLets = (t2) => {
+      const c = state.companions.get(t2);
+      return !!(hasCompanion(t2) && c && !(c.off && c.off.gear));
     };
-    function hitchWhyNot(t) {
-      const C2 = charFor(t), n = plainName(t);
+    function hitchWhyNot(t2) {
+      const C2 = charFor(t2), n = plainName(t2);
       if (!C2) return n + " isn't here, sugar.";
       if (C2.OnlineSharedSettings && C2.OnlineSharedSettings.AllowPlayerLeashing === false) return n + "'s game has leashing switched off, so nobody can tie them to a post.";
       if (W.ChatRoomData && Array.isArray(W.ChatRoomData.BlockCategory) && W.ChatRoomData.BlockCategory.includes("Leashing")) return "This room blocks leashing, so there's no hitchin' in it.";
@@ -56326,7 +56696,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (typeof W.ServerChatRoomGetAllowItem === "function" && !W.ServerChatRoomGetAllowItem(W.Player, C2)) return n + "'s game won't let me use items on them, so I can't tie them up.";
       } catch (e) {
       }
-      if (!hasLead(C2)) return gearLets(t) && hasCollar(C2) ? "lead" : n + " needs a lead on their collar first (a collar leash or chain)" + (hasCollar(C2) ? "" : ", and a collar to clip it to") + '. With "Farm can put real gear on me" on in their Companion I clip one on myself.';
+      if (!hasLead(C2)) return gearLets(t2) && hasCollar(C2) ? "lead" : n + " needs a lead on their collar first (a collar leash or chain)" + (hasCollar(C2) ? "" : ", and a collar to clip it to") + '. With "Farm can put real gear on me" on in their Companion I clip one on myself.';
       try {
         if (typeof W.ChatRoomCanBeLeashedBy === "function" && !W.ChatRoomCanBeLeashedBy(CFG.BOT_MEMBER, C2)) return n + "'s lead is locked to somebody else, or somethin' already has hold of them.";
       } catch (e) {
@@ -56369,7 +56739,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       off: ["\u{1FAA2} %b unhitches %n from %p.", "\u{1FAA2} %n's lead comes off %p, and they can wander again."],
       safe: ["\u{1FAA2} %n's untied from %p, right away."]
     };
-    const hitchFill = (t, mn, by, post) => t.replace(/%n/g, plainName(mn)).replace(/%b/g, by === CFG.BOT_MEMBER ? "The farm girl" : plainName(by)).replace(/%p/g, post || "the post");
+    const hitchFill = (t2, mn, by, post) => t2.replace(/%n/g, plainName(mn)).replace(/%b/g, by === CFG.BOT_MEMBER ? "The farm girl" : plainName(by)).replace(/%p/g, post || "the post");
     function tieRequest(C2, tether) {
       if (typeof W.ChatRoomMapViewSendTetherRequest === "function") {
         W.ChatRoomMapViewSendTetherRequest(C2, tether);
@@ -56380,13 +56750,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function hitchCmd(by, args, R) {
       if (!args.length) return R(hitchList());
-      const t = resolveTarget(args[0]);
-      if (!t || !charFor(t)) return R("Hitch who, sugar? They need to be here on the map: ?hitch <who> [post] [minutes|milk].");
-      if (!mayHitch(by, t)) return R("Only staff, " + plainName(t) + "'s owner or their herd's leader can hitch them, hon.");
-      if (!mapRoom() || !posOf(t)) return R("The room isn't on its map right now, so there's nothin' to tie to.");
-      const r = rec(t) || {};
-      if (HITCH_LIMIT.test(r.limits || "")) return R(plainName(t) + "'s limits rule out bein' tied up like that, sugar.");
-      if (hitchedNow(t) || charFor(t).MapData && charFor(t).MapData.Tether) return R(plainName(t) + "'s already tied to a post, sugar. ?unhitch " + plainName(t) + " first.");
+      const t2 = resolveTarget(args[0]);
+      if (!t2 || !charFor(t2)) return R("Hitch who, sugar? They need to be here on the map: ?hitch <who> [post] [minutes|milk].");
+      if (!mayHitch(by, t2)) return R("Only staff, " + plainName(t2) + "'s owner or their herd's leader can hitch them, hon.");
+      if (!mapRoom() || !posOf(t2)) return R("The room isn't on its map right now, so there's nothin' to tie to.");
+      const r = rec(t2) || {};
+      if (HITCH_LIMIT.test(r.limits || "")) return R(plainName(t2) + "'s limits rule out bein' tied up like that, sugar.");
+      if (hitchedNow(t2) || charFor(t2).MapData && charFor(t2).MapData.Tether) return R(plainName(t2) + "'s already tied to a post, sugar. ?unhitch " + plainName(t2) + " first.");
       let mins = null, milk = false, word = "";
       for (const a of args.slice(1)) {
         if (/^\d{1,3}$/.test(a)) mins = Number(a);
@@ -56397,25 +56767,25 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!posts.length) return R("There's no hitchin' post on the farm's map yet, hon. A room admin makes one: click a pole, a fence, a barrel or a tree in the map editor and make it a tether point.");
       const cands = word ? posts.filter((p) => p.words.some((w) => w === word || w.includes(word) || word.includes(w))) : posts;
       if (!cands.length) return R("No post by that name, sugar. The farm's posts: " + posts.map((p) => p.name).join(", ") + ".");
-      const from = posOf(t), post = cands.slice().sort((a, b) => postDist(a, from) - postDist(b, from))[0];
-      if (!mins && !milk && post.parlour && makesMilk(t)) milk = true;
-      if (milk && !makesMilk(t)) return R(plainName(t) + " doesn't make milk, hon, so there's nothin' to wait for. Give me minutes instead: ?hitch " + plainName(t) + " " + (word || "") + " 30");
-      const why = hitchWhyNot(t);
+      const from = posOf(t2), post = cands.slice().sort((a, b) => postDist(a, from) - postDist(b, from))[0];
+      if (!mins && !milk && post.parlour && makesMilk(t2)) milk = true;
+      if (milk && !makesMilk(t2)) return R(plainName(t2) + " doesn't make milk, hon, so there's nothin' to wait for. Give me minutes instead: ?hitch " + plainName(t2) + " " + (word || "") + " 30");
+      const why = hitchWhyNot(t2);
       if (why && why !== "lead") return R(why);
       mins = Math.max(5, Math.min(CFG.HITCH_MAX_MIN, mins || CFG.HITCH_MIN));
-      if (why === "lead") gearOn(t, "leash", "Hitchin' Lead", "A lead clipped to the collar, the other end knotted round a post.", (milk ? CFG.HITCH_MAX_MIN : mins) + 10, "hitch", { items: ["CollarLeash", "CollarChainLong"] });
+      if (why === "lead") gearOn(t2, "leash", "Hitchin' Lead", "A lead clipped to the collar, the other end knotted round a post.", (milk ? CFG.HITCH_MAX_MIN : mins) + 10, "hitch", { items: ["CollarLeash", "CollarChainLong"] });
       state.hitchWant = state.hitchWant || /* @__PURE__ */ new Map();
-      state.hitchWant.set(t, { by, post: { X: post.X, Y: post.Y }, name: post.name, mins, milk, at: Date.now(), asked: 0 });
-      teleport(t, besidePost(post, t), true);
-      R("\u{1FAA2} Bringin' " + plainName(t) + " to " + post.name + (milk ? ", till they're milked." : ", for " + mins + " minutes."));
+      state.hitchWant.set(t2, { by, post: { X: post.X, Y: post.Y }, name: post.name, mins, milk, at: Date.now(), asked: 0 });
+      teleport(t2, besidePost(post, t2), true);
+      R("\u{1FAA2} Bringin' " + plainName(t2) + " to " + post.name + (milk ? ", till they're milked." : ", for " + mins + " minutes."));
     }
     function unhitchCmd(by, args, R) {
-      const t = args.length ? resolveTarget(args[0]) : by;
-      const h = t && hitchBook()[t];
-      if (!h) return R((t === by ? "You're" : plainName(t) + " isn't") + (t === by ? " not hitched, sugar." : " hitched, sugar."));
-      if (!(mayHitch(by, t) || h.by === by)) return R("Only whoever could hitch " + plainName(t) + " can untie them, hon. Your safeword always does.");
-      hitchLet(t, "off", by);
-      R("\u{1FAA2} " + plainName(t) + "'s untied.");
+      const t2 = args.length ? resolveTarget(args[0]) : by;
+      const h = t2 && hitchBook()[t2];
+      if (!h) return R((t2 === by ? "You're" : plainName(t2) + " isn't") + (t2 === by ? " not hitched, sugar." : " hitched, sugar."));
+      if (!(mayHitch(by, t2) || h.by === by)) return R("Only whoever could hitch " + plainName(t2) + " can untie them, hon. Your safeword always does.");
+      hitchLet(t2, "off", by);
+      R("\u{1FAA2} " + plainName(t2) + "'s untied.");
     }
     function hitchList() {
       const posts = hitchPosts(), book = hitchBook();
@@ -56445,26 +56815,26 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function hitchTick() {
       const now = Date.now();
       const want = state.hitchWant || /* @__PURE__ */ new Map();
-      for (const [t, w] of want) {
-        const C2 = charFor(t);
+      for (const [t2, w] of want) {
+        const C2 = charFor(t2);
         if (!C2 || now - w.at > CFG.HITCH_WAIT_S * 1e3) {
-          want.delete(t);
-          gearOff(t, "leash", "hitch");
-          if (C2) tell(w.by, "\u{1FAA2} " + plainName(t) + " never got tied to " + w.name + (hitchWhyNot(t) && hitchWhyNot(t) !== "lead" ? ": " + hitchWhyNot(t) : ": their game didn't take the knot (it decides who can tie them)."));
+          want.delete(t2);
+          gearOff(t2, "leash", "hitch");
+          if (C2) tell(w.by, "\u{1FAA2} " + plainName(t2) + " never got tied to " + w.name + (hitchWhyNot(t2) && hitchWhyNot(t2) !== "lead" ? ": " + hitchWhyNot(t2) : ": their game didn't take the knot (it decides who can tie them)."));
           continue;
         }
         const tied = C2.MapData && C2.MapData.Tether;
         if (tied && tied.Position && tied.Position.X === w.post.X && tied.Position.Y === w.post.Y) {
-          want.delete(t);
-          const p = prodOf(t) || {};
-          hitchBook()[t] = { X: w.post.X, Y: w.post.Y, name: w.name, by: w.by, at: now, milk: w.milk, milkAt: p.lastMilkAt || 0, until: now + (w.milk ? CFG.HITCH_MAX_MIN : w.mins) * 6e4 };
+          want.delete(t2);
+          const p = prodOf(t2) || {};
+          hitchBook()[t2] = { X: w.post.X, Y: w.post.Y, name: w.name, by: w.by, at: now, milk: w.milk, milkAt: p.lastMilkAt || 0, until: now + (w.milk ? CFG.HITCH_MAX_MIN : w.mins) * 6e4 };
           saveLedger();
           syncCompanions(true);
-          emote(hitchFill(pickFresh(w.milk ? "hitch:milk" : "hitch:on", w.milk ? HITCH_MILK : HITCH_ON), t, w.by, w.name), t);
-          tell(t, "\u{1FAA2} You're hitched to " + w.name + (w.milk ? " till you're milked" : " for " + w.mins + " minutes") + ": two steps from it and no further. Your safeword unties you.");
+          emote(hitchFill(pickFresh(w.milk ? "hitch:milk" : "hitch:on", w.milk ? HITCH_MILK : HITCH_ON), t2, w.by, w.name), t2);
+          tell(t2, "\u{1FAA2} You're hitched to " + w.name + (w.milk ? " till you're milked" : " for " + w.mins + " minutes") + ": two steps from it and no further. Your safeword unties you.");
           continue;
         }
-        const at = posOf(t);
+        const at = posOf(t2);
         if (!at || postDist(at, w.post) > 1 || now - w.asked < 5e3) continue;
         const me = charFor(CFG.BOT_MEMBER);
         if (me && me.MapData && me.MapData.Pos && postDist(me.MapData.Pos, w.post) > 1) {
@@ -56476,7 +56846,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           continue;
         }
         w.asked = now;
-        if (hitchWhyNot(t)) continue;
+        if (hitchWhyNot(t2)) continue;
         try {
           tieRequest(C2, { Position: { X: w.post.X, Y: w.post.Y }, MemberNumber: CFG.BOT_MEMBER });
         } catch (e) {
@@ -57537,7 +57907,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         chocolate: ["Somebody's left a chocolate orange in %n's stockin' right by the fire, and it's melted, and now %n's wearin' most of it."]
       }
     };
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __stocking: (m) => stockingCommand(m, [], (t) => tell(m, t)) });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __stocking: (m) => stockingCommand(m, [], (t2) => tell(m, t2)) });
     addCommand("stocking stockings", { topic: "seasons", run: (c) => stockingCommand(c.sender, c.args, c.R) });
     Object.assign(MESS, { wax: "#A3162B" });
     season("yule", {
@@ -58685,16 +59055,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       return Math.max(5, Math.min(ml2, 1e3));
     }
-    function strapSeen(wearer, t, hole, assetName, groupName) {
+    function strapSeen(wearer, t2, hole, assetName, groupName) {
       const S = seededStrap(wearer, assetName, groupName);
       if (!S) return false;
       state.straps = state.straps || /* @__PURE__ */ new Map();
       const now = Date.now(), was = state.straps.get(wearer);
-      const fresh = !was || was.t !== t || was.hole !== hole || now - was.lastSeen > CFG.STRAP_IN_MIN * 6e4;
-      state.straps.set(wearer, Object.assign(was && !fresh ? was : { at: now, lastFire: 0, armed: true }, { crafter: S.crafter, cname: S.cname, name: S.name, text: S.text, t, hole, lastSeen: now }));
+      const fresh = !was || was.t !== t2 || was.hole !== hole || now - was.lastSeen > CFG.STRAP_IN_MIN * 6e4;
+      state.straps.set(wearer, Object.assign(was && !fresh ? was : { at: now, lastFire: 0, armed: true }, { crafter: S.crafter, cname: S.cname, name: S.name, text: S.text, t: t2, hole, lastSeen: now }));
       if (fresh) {
-        const known2 = !!rec(S.crafter), own = S.crafter === t;
-        emote("\u{1F402} " + plainName(wearer) + " is in " + plainName(t) + "'s " + (hole === "mouth" ? "throat" : holeText(hole)) + " with " + S.name + ", and it's loaded with " + (own ? plainName(t) + "'s own" : (known2 ? plainName(S.crafter) : S.cname) + "'s") + " seed. The farm girl marks it in the stud book" + (own ? ", and has a good long look at " + plainName(t) + " while she does." : "."));
+        const known2 = !!rec(S.crafter), own = S.crafter === t2;
+        emote("\u{1F402} " + plainName(wearer) + " is in " + plainName(t2) + "'s " + (hole === "mouth" ? "throat" : holeText(hole)) + " with " + S.name + ", and it's loaded with " + (own ? plainName(t2) + "'s own" : (known2 ? plainName(S.crafter) : S.cname) + "'s") + " seed. The farm girl marks it in the stud book" + (own ? ", and has a good long look at " + plainName(t2) + " while she does." : "."));
         if (!known2) whisper(wearer, "\u{1F402} That one says it's loaded, sugar, but " + S.cname + " isn't on the farm's books, so it's got nothin' real to give. Once they are, it will.");
       }
       strapCheck(wearer);
@@ -58720,13 +59090,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return r;
     }
     function strapPump(wearer, sc) {
-      const t = sc.t, crafter = sc.crafter, rt = rec(t);
-      if (!rt || !rt.breedable || limitBlocks(t)) return false;
-      if (!breedConsent(crafter, t)) {
-        askBreed(crafter, t, sc.hole, wearer);
+      const t2 = sc.t, crafter = sc.crafter, rt = rec(t2);
+      if (!rt || !rt.breedable || limitBlocks(t2)) return false;
+      if (!breedConsent(crafter, t2)) {
+        askBreed(crafter, t2, sc.hole, wearer);
         return "asked";
       }
-      const r = doCum(crafter, t, sc.hole, () => {
+      const r = doCum(crafter, t2, sc.hole, () => {
       }, true, { load: strapLoad(crafter, sc.text), strap: { wearer, name: sc.name } });
       return !!r;
     }
@@ -58752,8 +59122,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       icon: "\u{1F423}",
       alias: ["eastertide", "easterweek", "easterfair", "eastersunday", "eastermonday"],
       on: (dt) => {
-        const w = easterWeek(dt), t = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
-        return t >= w.from && t <= w.to;
+        const w = easterWeek(dt), t2 = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        return t2 >= w.from && t2 <= w.to;
       },
       dates: (dt) => {
         dt = dt || seasonDate();
@@ -60879,7 +61249,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const style = Object.keys(T.styles)[Math.floor(Math.random() * Object.keys(T.styles).length)];
         trapHold(mn, 2 + S.x, "the injector");
         const NOT_HERE = /\b(collar|post|arm|gauge)\b/i;
-        const sc = (TRAP_SCENE.injector || []).map((p) => p.filter((t) => !NOT_HERE.test(String(t))));
+        const sc = (TRAP_SCENE.injector || []).map((p) => p.filter((t2) => !NOT_HERE.test(String(t2))));
         const ready = sc[0] && sc[0].length ? [sc[0]] : [], spread = sc[1] && sc[1].length ? [sc[1]] : [];
         trapRun(mn, kind, T.styles[style].concat([T.fill[S.x - 1]], spread), () => {
           let ok = false;
@@ -61847,7 +62217,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const n = CFG.STATE_BEATS[wildFilthy(mn) ? "filthy" : intensityOf(mn)];
         if (!n) return beats;
         const s = stateOf(mn), fams = (fams0 && fams0.length ? fams0 : DEPTH_KIND[kind]) || ["tease"], out = beats.slice(), used = /* @__PURE__ */ new Set(), where = whereOf(mn);
-        const fit = (pool) => fitFor(mn, pool).filter((t) => castFits(t, cast));
+        const fit = (pool) => fitFor(mn, pool).filter((t2) => castFits(t2, cast));
         for (let i = 0; i < n; i++) {
           const keys = Object.keys(s).filter((k2) => STATE_BEAT[k2] && !used.has(k2) && fit([].concat(...Object.values(STATE_BEAT[k2]))).length);
           if (!keys.length) break;
@@ -76886,7 +77256,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!zs.length) return false;
       const groups = Array.from(new Set(zs.map((z) => z.g)));
       const area = (z) => (Math.abs(z.a.X - z.b.X) + 1) * (Math.abs(z.a.Y - z.b.Y) + 1);
-      for (let t = 0; t < 6; t++) {
+      for (let t2 = 0; t2 < 6; t2++) {
         let x = Math.random() * groups.reduce((s, g2) => s + CFG.WILD.ZONES[g2].w, 0), g = groups[0];
         for (const gg of groups) {
           x -= CFG.WILD.ZONES[gg].w;
@@ -77182,7 +77552,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return "\u{1F573}\uFE0F WILD TRAPS (staff only: nobody else is told)\n" + ws.map((w) => "\u2022 " + (w.zone || w.g) + " at " + w.X + "," + w.Y + ", movin' in " + Math.max(0, Math.round(((w.moveAt || now) - now) / 6e4)) + " min").join("\n");
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, {
-      __wildTick: (t) => wildTick(t || Date.now()),
+      __wildTick: (t2) => wildTick(t2 || Date.now()),
       __wild: () => L2.wild,
       __wildOn: (m) => wildOn(m),
       __wildKitFor: (m, area) => {
@@ -77485,7 +77855,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       TRAP_GEAR[k] = [{ when: "hold", slot: "arms", label: "Spider Silk", items: ["Web"], opt: "Wrapped", color: "#F4F4F4", desc: "Fine white silk wound round and round, arms bound to the sides, soft as cotton against the skin and impossible to pull apart. It's faintly sticky and it hums at every touch, each strand tellin' the spinner exactly where the catch is and how hard it's squirmin'. It smells sweet, like honeysuckle, and the harder they pull the snugger it gets." }];
     }
     TRAP_THEME_SW.spiders = { off: "spider traps", icon: "\u{1F577}\uFE0F", label: "Spiders", desc: "The trapdoor spider, the drider in the trees, the weaver in the rafters and the Halloween spider queen: webs, cocoons and eggs laid in you. Off for the arachnophobic." };
-    for (const k of ["trapdoor", "drider", "weaver", "spider"]) for (const t of ["spiders", "monsters", "pregnancy"]) if (!(TRAP_TAGS[k] = TRAP_TAGS[k] || []).includes(t)) TRAP_TAGS[k].push(t);
+    for (const k of ["trapdoor", "drider", "weaver", "spider"]) for (const t2 of ["spiders", "monsters", "pregnancy"]) if (!(TRAP_TAGS[k] = TRAP_TAGS[k] || []).includes(t2)) TRAP_TAGS[k].push(t2);
     THEME_SW_WORDS.spider = "spiders";
     THEME_SW_WORDS.arachnids = "spiders";
     THEME_SW_WORDS.arachnophobia = "spiders";
@@ -77899,8 +78269,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __wildOdd: (mn, w) => wildOdd(mn, w), __silkPay: (mn) => silkPay(mn, "test") });
     const CHATLOG = { live: /* @__PURE__ */ new Map(), who: /* @__PURE__ */ new Map(), lastSave: 0, hourKey: "" };
-    const logHour = (t) => {
-      const d = new Date(t);
+    const logHour = (t2) => {
+      const d = new Date(t2);
       return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + "-" + String(d.getHours()).padStart(2, "0");
     };
     function chatlogOn(mn) {
@@ -77916,10 +78286,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const now = Date.now();
       for (const x of m.rows.slice(0, 200)) {
         if (!x || typeof x.x !== "string") continue;
-        const t = Number(x.t) || now;
-        if (Math.abs(now - t) > 2 * 864e5) continue;
-        const row = { t, k: String(x.k || "?").slice(0, 12), f: Number(x.f) || 0, x: x.x.slice(0, 600) };
-        const key = mn + "|" + logHour(t), list2 = CHATLOG.live.get(key) || [];
+        const t2 = Number(x.t) || now;
+        if (Math.abs(now - t2) > 2 * 864e5) continue;
+        const row = { t: t2, k: String(x.k || "?").slice(0, 12), f: Number(x.f) || 0, x: x.x.slice(0, 600) };
+        const key = mn + "|" + logHour(t2), list2 = CHATLOG.live.get(key) || [];
         if (list2.length < 6e3) list2.push(row);
         CHATLOG.live.set(key, list2);
       }
@@ -78012,7 +78382,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const id = Date.now(), hours = Math.max(1, Math.min(24 * 14, Number(m.hours) || 3)), who = Number(m.who) || 0;
       const kind = String(m.kind || ""), q = String(m.q || "").toLowerCase().slice(0, 80);
       const from = Date.now() - hours * 36e5, hks = /* @__PURE__ */ new Set();
-      for (let t = from; t <= Date.now() + 36e5; t += 36e5) hks.add(logHour(t));
+      for (let t2 = from; t2 <= Date.now() + 36e5; t2 += 36e5) hks.add(logHour(t2));
       let rows = [];
       try {
         await chatlogSave();
@@ -78122,10 +78492,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return !!(hasCompanion(mn) && c && c.off && !c.off.strip && verAtLeast(c.ver, "0.90.0"));
     };
     function stripPart(text, done) {
-      const t = String(text || "");
-      if (!done.all && STRIP_ALL_RE.test(t) && !/stripping cups|strips? of\b|rucked|pushed aside|pulled aside|hiked up|just enough|just far enough|\bset\w*'? (?:them|%n) off/i.test(t)) return "all";
-      if (!done.all && !done.lower && STRIP_PEN_RE.test(t) && !(STRIP_MOUTH_RE.test(t) && !STRIP_LOWER_RE.test(t)) && !/needle|syringe|plunger/i.test(t)) return "lower";
-      if (!done.all && !done.top && STRIP_TOP_RE.test(t)) return "top";
+      const t2 = String(text || "");
+      if (!done.all && STRIP_ALL_RE.test(t2) && !/stripping cups|strips? of\b|rucked|pushed aside|pulled aside|hiked up|just enough|just far enough|\bset\w*'? (?:them|%n) off/i.test(t2)) return "all";
+      if (!done.all && !done.lower && STRIP_PEN_RE.test(t2) && !(STRIP_MOUTH_RE.test(t2) && !STRIP_LOWER_RE.test(t2)) && !/needle|syringe|plunger/i.test(t2)) return "lower";
+      if (!done.all && !done.top && STRIP_TOP_RE.test(t2)) return "top";
       return "";
     }
     function trapStripLine(mn, kind, text, run) {
@@ -78156,7 +78526,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return "";
       }
     }
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __trapStripPart: (t) => stripPart(t, {}), __trapStripLine: trapStripLine, __stripWorn: stripWorn });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __trapStripPart: (t2) => stripPart(t2, {}), __trapStripLine: trapStripLine, __stripWorn: stripWorn });
     const BUILD_HOUR_MIN = 60;
     const BUILD_SETS = {
       dairy: { title: "dairy tack", pieces: (b) => [
@@ -78521,14 +78891,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function anglerOf(by) {
       state.fish = state.fish || /* @__PURE__ */ new Map();
-      for (const [t, f] of state.fish) if (f.by === by) return t;
+      for (const [t2, f] of state.fish) if (f.by === by) return t2;
       return null;
     }
-    function fishDiff(t, f) {
-      const p = prodOf(t) || {}, eggs = p.eggs && p.eggs.n || 0;
+    function fishDiff(t2, f) {
+      const p = prodOf(t2) || {}, eggs = p.eggs && p.eggs.n || 0;
       let d = CFG.FISH.DIFF + (eggs >= 60 ? 2 : eggs >= 20 ? 1 : 0) + (f.mod || 0) - (perkLv(f.by, "angler") >= 2 ? 1 : 0) - (perkLv(f.by, "angler") >= 4 ? 1 : 0);
       try {
-        if (dangerX(t).chance > 1) d++;
+        if (dangerX(t2).chance > 1) d++;
       } catch (e) {
       }
       return Math.max(0, Math.min(9, Math.round(d)));
@@ -78536,12 +78906,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function fishCast(sender, args, R) {
       const a0 = String(args[0] || "").toLowerCase();
       if (a0 === "weigh" || a0 === "milk" || a0 === "bucket") return fishPick(sender, a0, R);
-      const t = args[0] ? resolveTarget(args[0]) : (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).find((m) => m !== sender && pondHas(m) && nearBy(sender, m, CFG.FISH.NEAR));
-      if (!t || !pondHas(t)) {
+      const t2 = args[0] ? resolveTarget(args[0]) : (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).find((m) => m !== sender && pondHas(m) && nearBy(sender, m, CFG.FISH.NEAR));
+      if (!t2 || !pondHas(t2)) {
         R("\u{1F3A3} There's nobody in the water to fish for, sugar. When the thing in the pond has somebody, ?fish <who> from the bank.");
         return;
       }
-      if (t === sender) {
+      if (t2 === sender) {
         R("\u{1F3A3} You can't fish yourself out, sugar. Holler for somebody with a rod. ?swim helps whoever does.");
         return;
       }
@@ -78549,44 +78919,44 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("\u{1F3A3} The rods are for folk on the books, sugar. ?apply first.");
         return;
       }
-      if (!nearBy(sender, t, CFG.FISH.NEAR)) {
-        R("\u{1F3A3} Get down to the water's edge first, sugar: within " + CFG.FISH.NEAR + " steps of " + plainName(t) + ".");
+      if (!nearBy(sender, t2, CFG.FISH.NEAR)) {
+        R("\u{1F3A3} Get down to the water's edge first, sugar: within " + CFG.FISH.NEAR + " steps of " + plainName(t2) + ".");
         return;
       }
-      if (fishOf(t)) {
-        R("\u{1F3A3} " + plainName(fishOf(t).by) + "'s already got a line out for " + plainName(t) + ", sugar. ?bet on how it goes.");
+      if (fishOf(t2)) {
+        R("\u{1F3A3} " + plainName(fishOf(t2).by) + "'s already got a line out for " + plainName(t2) + ", sugar. ?bet on how it goes.");
         return;
       }
       if (anglerOf(sender)) {
         R("\u{1F3A3} One rod at a time, sugar. You've a line out for " + plainName(anglerOf(sender)) + " already.");
         return;
       }
-      const r = rec(t);
+      const r = rec(t2);
       if ((r.fishQuietUntil || 0) > Date.now()) {
-        R("\u{1F3A3} The pond's not lettin' go of " + plainName(t) + " for another " + Math.ceil((r.fishQuietUntil - Date.now()) / 6e4) + " minutes, sugar. It's sulkin'.");
+        R("\u{1F3A3} The pond's not lettin' go of " + plainName(t2) + " for another " + Math.ceil((r.fishQuietUntil - Date.now()) / 6e4) + " minutes, sugar. It's sulkin'.");
         return;
       }
-      const f = { by: sender, t, id: Date.now().toString(36), n: 0, won: 0, lost: 0, mod: 0, wait: null, at: Date.now() };
-      state.fish.set(t, f);
-      audit(sender, "FISH", String(t));
-      emote("\u{1F3A3} " + fishLine("cast", t, { c: plainName(sender) }), t);
-      tell(t, "\u{1F3A3} " + plainName(sender) + "'s fishin' for you, sugar. ?swim to help them land you, or ?sink if you'd rather it kept you.");
-      fishBets(t);
-      later(() => fishBite(t, f), CFG.FISH.FIRST_S * 1e3);
+      const f = { by: sender, t: t2, id: Date.now().toString(36), n: 0, won: 0, lost: 0, mod: 0, wait: null, at: Date.now() };
+      state.fish.set(t2, f);
+      audit(sender, "FISH", String(t2));
+      emote("\u{1F3A3} " + fishLine("cast", t2, { c: plainName(sender) }), t2);
+      tell(t2, "\u{1F3A3} " + plainName(sender) + "'s fishin' for you, sugar. ?swim to help them land you, or ?sink if you'd rather it kept you.");
+      fishBets(t2);
+      later(() => fishBite(t2, f), CFG.FISH.FIRST_S * 1e3);
       R("\u{1F3A3} Line's in. When it bites, " + (fishGame(sender) ? "your Companion hands you the reel: keep your balance in the middle till the time's up." : "say ?reel, quick.") + " Best two of three lands them.");
     }
     function fishGame(mn) {
       const c = state.companions && state.companions.get(mn);
       return !!(hasCompanion(mn) && c && c.fish);
     }
-    function fishBite(t, f) {
-      if (fishOf(t) !== f) return;
-      if (!pondHas(t) || !charFor(t)) {
-        fishEnd(t, "out");
+    function fishBite(t2, f) {
+      if (fishOf(t2) !== f) return;
+      if (!pondHas(t2) || !charFor(t2)) {
+        fishEnd(t2, "out");
         return;
       }
       if (!charFor(f.by)) {
-        fishEnd(t, "gone");
+        fishEnd(t2, "gone");
         return;
       }
       f.n++;
@@ -78594,25 +78964,25 @@ The drones never all make it to the case. %u stays as it is, achin'.
       f.wait = id;
       f.game = fishGame(f.by);
       const v = { c: plainName(f.by) };
-      emote(fishLine("bite", t, v) + " " + plainName(f.by) + ", reel!", t);
-      if (f.game) enqueue(makeMsg("fishReel", { id, diff: fishDiff(t, f), who: plainName(t) }, f.by), true);
+      emote(fishLine("bite", t2, v) + " " + plainName(f.by) + ", reel!", t2);
+      if (f.game) enqueue(makeMsg("fishReel", { id, diff: fishDiff(t2, f), who: plainName(t2) }, f.by), true);
       else tell(f.by, "\u{1F3A3} IT BITES! ?reel, quick!");
-      later(() => fishReelDone(t, id, false, "slow"), (f.game ? CFG.FISH.GAME_S : CFG.FISH.REEL_S) * 1e3);
+      later(() => fishReelDone(t2, id, false, "slow"), (f.game ? CFG.FISH.GAME_S : CFG.FISH.REEL_S) * 1e3);
     }
     function fishFromCompanion(mn, m) {
-      const t = anglerOf(mn), f = t && fishOf(t);
+      const t2 = anglerOf(mn), f = t2 && fishOf(t2);
       if (!f || String(m.id || "") !== f.wait) return;
       if (m.why === "busy") {
         f.game = false;
         f.waitAt = Date.now();
         tell(mn, "\u{1F3A3} Your hands are full, sugar. ?reel, quick!");
-        later(() => fishReelDone(t, m.id, false, "slow"), CFG.FISH.REEL_S * 1e3);
+        later(() => fishReelDone(t2, m.id, false, "slow"), CFG.FISH.REEL_S * 1e3);
         return;
       }
-      fishReelDone(t, String(m.id), m.won === true, "game");
+      fishReelDone(t2, String(m.id), m.won === true, "game");
     }
     function fishReelCmd(sender, R) {
-      const t = anglerOf(sender), f = t && fishOf(t);
+      const t2 = anglerOf(sender), f = t2 && fishOf(t2);
       if (!f || !f.wait) {
         R(f ? "\u{1F3A3} Wait for the bite, sugar." : "\u{1F3A3} You've no line out, sugar. ?fish <who> when the pond has somebody.");
         return;
@@ -78621,32 +78991,32 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("\u{1F3A3} Your Companion's got the reel for you, sugar: keep your balance in the middle.");
         return;
       }
-      const won = Math.random() < Math.max(0.15, Math.min(0.9, 0.85 - fishDiff(t, f) * 0.07));
-      fishReelDone(t, f.wait, won, "reel");
+      const won = Math.random() < Math.max(0.15, Math.min(0.9, 0.85 - fishDiff(t2, f) * 0.07));
+      fishReelDone(t2, f.wait, won, "reel");
     }
-    function fishReelDone(t, id, won, how) {
-      const f = fishOf(t);
+    function fishReelDone(t2, id, won, how) {
+      const f = fishOf(t2);
       if (!f || f.wait !== id) return;
       f.wait = null;
       if (won) f.won++;
       else f.lost++;
       const v = { c: plainName(f.by) };
-      if (charFor(t)) emote("\u{1F3A3} " + (how === "slow" && !won ? plainName(f.by) + " isn't quick enough. " : "") + fishLine(won ? "reelWin" : "reelLose", t, v), t);
-      if (f.won >= 2) return fishLanded(t, f);
-      if (f.lost >= 2) return fishSnap(t, f);
+      if (charFor(t2)) emote("\u{1F3A3} " + (how === "slow" && !won ? plainName(f.by) + " isn't quick enough. " : "") + fishLine(won ? "reelWin" : "reelLose", t2, v), t2);
+      if (f.won >= 2) return fishLanded(t2, f);
+      if (f.lost >= 2) return fishSnap(t2, f);
       f.mod = 0;
-      later(() => fishBite(t, f), (CFG.FISH.NEXT_S + Math.random() * CFG.FISH.NEXT_S) * 1e3);
+      later(() => fishBite(t2, f), (CFG.FISH.NEXT_S + Math.random() * CFG.FISH.NEXT_S) * 1e3);
     }
-    function fishEnd(t, why) {
-      const f = fishOf(t);
+    function fishEnd(t2, why) {
+      const f = fishOf(t2);
       if (!f) return;
-      state.fish.delete(t);
-      const bet = state.betsFish && state.betsFish.get(t);
+      state.fish.delete(t2);
+      const bet = state.betsFish && state.betsFish.get(t2);
       if (bet) {
-        state.betsFish.delete(t);
+        state.betsFish.delete(t2);
         for (const s of bet.stakes) earnRibbons(s.by, s.n, "a bet called off", 0, true);
       }
-      if (why === "out" && charFor(f.by)) tell(f.by, "\u{1F3A3} " + plainName(t) + "'s out of the water, sugar. Reel in.");
+      if (why === "out" && charFor(f.by)) tell(f.by, "\u{1F3A3} " + plainName(t2) + "'s out of the water, sugar. Reel in.");
     }
     function fishSay(cmd, sender, R) {
       const f = fishOf(sender);
@@ -78659,32 +79029,32 @@ The drones never all make it to the case. %u stays as it is, achin'.
       emote((cmd === "swim" ? "\u{1F3CA} " : "\u{1F30A} ") + fishLine(cmd, sender, { c: plainName(f.by) }), sender);
       R(cmd === "swim" ? "\u{1F3CA} You kick for the bank. The next reel's easier." : "\u{1F30A} You let it have you. The next reel's harder.");
     }
-    function fishLanded(t, f) {
-      state.fish.delete(t);
-      const r = rec(t), ra = rec(f.by), p = prodOf(t) || {}, eggs = p.eggs && p.eggs.n || 0, v = { c: plainName(f.by) };
+    function fishLanded(t2, f) {
+      state.fish.delete(t2);
+      const r = rec(t2), ra = rec(f.by), p = prodOf(t2) || {}, eggs = p.eggs && p.eggs.n || 0, v = { c: plainName(f.by) };
       {
-        const eb = state.bets && state.bets.get(t);
+        const eb = state.bets && state.bets.get(t2);
         if (eb) {
-          state.bets.delete(t);
+          state.bets.delete(t2);
           for (const s of eb.stakes) earnRibbons(s.by, s.n, "a bet called off", 0, true);
         }
       }
-      trapStop(t, 0);
-      emote(fishLine("landed", t, v), t);
+      trapStop(t2, 0);
+      emote(fishLine("landed", t2, v), t2);
       later(() => {
-        if (charFor(t)) emote("\u{1F3A3} " + fishLine("line", t, v), t);
+        if (charFor(t2)) emote("\u{1F3A3} " + fishLine("line", t2, v), t2);
       }, 2500);
-      state.leashes.set(t, f.by);
+      state.leashes.set(t2, f.by);
       const leashAt = Date.now();
       later(() => {
-        if (state.leashes.get(t) === f.by && Date.now() - leashAt >= CFG.FISH.LINE_MIN * 6e4 - 1e3) {
-          state.leashes.delete(t);
-          if (charFor(t)) tell(t, "\u{1F3A3} " + plainName(f.by) + " unhooks you at last, sugar. Off you go, drippin'.");
+        if (state.leashes.get(t2) === f.by && Date.now() - leashAt >= CFG.FISH.LINE_MIN * 6e4 - 1e3) {
+          state.leashes.delete(t2);
+          if (charFor(t2)) tell(t2, "\u{1F3A3} " + plainName(f.by) + " unhooks you at last, sugar. Off you go, drippin'.");
         }
       }, CFG.FISH.LINE_MIN * 6e4);
       ra.fishLanded = (ra.fishLanded || 0) + 1;
       r.fishCaught = (r.fishCaught || 0) + 1;
-      earnRibbons(f.by, CFG.FISH.RIBBONS, "landin' " + plainName(t) + " out of the pond");
+      earnRibbons(f.by, CFG.FISH.RIBBONS, "landin' " + plainName(t2) + " out of the pond");
       try {
         featCheck(f.by);
       } catch (e) {
@@ -78692,18 +79062,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       const day = (/* @__PURE__ */ new Date()).toDateString(), cd = L2.fishDay;
       if (eggs > 0 && (!cd || cd.day !== day || eggs > cd.eggs)) {
-        L2.fishDay = { day, mn: t, by: f.by, eggs };
+        L2.fishDay = { day, mn: t2, by: f.by, eggs };
         later(() => {
-          if (charFor(t)) emote(fishLine("catchDay", t, { c: plainName(f.by), x: eggs + " eggs" }), t);
+          if (charFor(t2)) emote(fishLine("catchDay", t2, { c: plainName(f.by), x: eggs + " eggs" }), t2);
         }, 5e3);
         r.catchOfDay = (r.catchOfDay || 0) + 1;
       }
       saveLedger();
       state.fishPick = state.fishPick || /* @__PURE__ */ new Map();
-      state.fishPick.set(f.by, { t, until: Date.now() + CFG.FISH.PICK_S * 1e3 });
-      tell(f.by, "\u{1F3A3} You landed " + plainName(t) + "! They're on your line for " + CFG.FISH.LINE_MIN + " minutes. What'll you do with your catch? ?fish weigh (the cattle scale), ?fish milk (right here on the bank) or ?fish bucket (the bait bucket, to dry off).");
-      tell(t, "\u{1F3A3} Landed! You're on " + plainName(f.by) + "'s line for " + CFG.FISH.LINE_MIN + " minutes, sugar. Your safeword unhooks you.");
-      fishBetsSettle(t, "landed", "Landed");
+      state.fishPick.set(f.by, { t: t2, until: Date.now() + CFG.FISH.PICK_S * 1e3 });
+      tell(f.by, "\u{1F3A3} You landed " + plainName(t2) + "! They're on your line for " + CFG.FISH.LINE_MIN + " minutes. What'll you do with your catch? ?fish weigh (the cattle scale), ?fish milk (right here on the bank) or ?fish bucket (the bait bucket, to dry off).");
+      tell(t2, "\u{1F3A3} Landed! You're on " + plainName(f.by) + "'s line for " + CFG.FISH.LINE_MIN + " minutes, sugar. Your safeword unhooks you.");
+      fishBetsSettle(t2, "landed", "Landed");
     }
     function fishPick(sender, what, R) {
       const pk = state.fishPick && state.fishPick.get(sender);
@@ -78712,52 +79082,52 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return;
       }
       state.fishPick.delete(sender);
-      const t = pk.t, v = { c: plainName(sender) };
+      const t2 = pk.t, v = { c: plainName(sender) };
       if (what === "weigh") {
-        v.x = weighIn(t);
-        emote("\u2696\uFE0F " + fishLine("weigh", t, v), t);
-        const r = rec(t);
+        v.x = weighIn(t2);
+        emote("\u2696\uFE0F " + fishLine("weigh", t2, v), t2);
+        const r = rec(t2);
         r.fishWeighed = { at: Date.now(), what: v.x, by: sender };
         saveLedger();
         R("\u2696\uFE0F Weighed and written up on the barn board.");
       } else if (what === "milk") {
-        if (!makesMilk(t) || milkDenied(t)) {
+        if (!makesMilk(t2) || milkDenied(t2)) {
           R("\u{1F95B} Nothin' to milk out of that one right now, sugar. Weigh 'em or bucket 'em instead.");
           state.fishPick.set(sender, pk);
           return;
         }
         prodTick();
-        const got = drainMilk(t, Infinity);
+        const got = drainMilk(t2, Infinity);
         saveLedger();
-        audit(sender, "MILK", t + " " + Math.round(got) + " fish");
+        audit(sender, "MILK", t2 + " " + Math.round(got) + " fish");
         v.x = ml(got);
-        emote("\u{1F95B} " + fishLine("bank", t, v), t);
+        emote("\u{1F95B} " + fishLine("bank", t2, v), t2);
         if (got >= 1e3) earnRibbons(sender, Math.min(3, Math.floor(got / 1e3)), "milkin' your catch on the bank");
         R("\u{1F95B} " + ml(got) + " off your catch, right there on the bank.");
       } else {
-        const where = penIn(t, CFG.FISH.BUCKET_MIN, sender);
+        const where = penIn(t2, CFG.FISH.BUCKET_MIN, sender);
         if (!where) {
           R("\u{1FAA3} There's no pen to stand the bait bucket in, sugar (?spot set pen). Weigh 'em or milk 'em instead.");
           state.fishPick.set(sender, pk);
           return;
         }
-        if (state.leashes.get(t) === sender) state.leashes.delete(t);
-        emote("\u{1FAA3} " + fishLine("bucket", t, v), t);
+        if (state.leashes.get(t2) === sender) state.leashes.delete(t2);
+        emote("\u{1FAA3} " + fishLine("bucket", t2, v), t2);
         R("\u{1FAA3} In the bait bucket for " + CFG.FISH.BUCKET_MIN + " minutes.");
       }
     }
-    function fishSnap(t, f) {
-      state.fish.delete(t);
-      const r = rec(t), v = { c: plainName(f.by) };
+    function fishSnap(t2, f) {
+      state.fish.delete(t2);
+      const r = rec(t2), v = { c: plainName(f.by) };
       r.fishQuietUntil = Date.now() + CFG.FISH.QUIET_MIN * 6e4;
       r.fishSnapped = (r.fishSnapped || 0) + 1;
-      emote(fishLine("snap", t, v), t);
-      fishHard(t);
-      fishBetsSettle(t, "snaps", "The line snapped");
-      if (f.won === 0 && isSubject(f.by) && !quietNow(f.by) && !heldByTrap(f.by) && nearBy(f.by, t, CFG.FISH.NEAR + 1) && Math.random() < CFG.FISH.DRAG_CHANCE) {
+      emote(fishLine("snap", t2, v), t2);
+      fishHard(t2);
+      fishBetsSettle(t2, "snaps", "The line snapped");
+      if (f.won === 0 && isSubject(f.by) && !quietNow(f.by) && !heldByTrap(f.by) && nearBy(f.by, t2, CFG.FISH.NEAR + 1) && Math.random() < CFG.FISH.DRAG_CHANCE) {
         later(() => {
           if (!charFor(f.by) || heldByTrap(f.by)) return;
-          emote("\u{1F30A} " + fishLine("dragged", t, v), f.by);
+          emote("\u{1F30A} " + fishLine("dragged", t2, v), f.by);
           const why = springTrap(f.by, "tentacle", "", true);
           if (!why) {
             rec(f.by).trapAt = Date.now();
@@ -78767,22 +79137,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       saveLedger();
     }
-    function fishHard(t) {
+    function fishHard(t2) {
       state.fishHard = state.fishHard || /* @__PURE__ */ new Set();
-      state.fishHard.add(t);
-      const run = state.trapRuns && state.trapRuns.get(t);
+      state.fishHard.add(t2);
+      const run = state.trapRuns && state.trapRuns.get(t2);
       const deep = FISH_LINES.deep.slice().sort(() => Math.random() - 0.5).slice(0, CFG.FISH.DEEP_BEATS).map((x) => [x]);
       if (run && FISH_KINDS.test(run.kind)) {
         run.beats.splice(run.i, 0, ...deep);
-        const r = rec(t);
+        const r = rec(t2);
         if (r.penned && r.penned.trap) r.penned.until += deep.length * CFG.TRAP_BEAT_S * 1e3;
       } else later(() => {
-        if (charFor(t) && !heldByTrap(t)) {
-          const why = springTrap(t, "tentacle", "", true);
+        if (charFor(t2) && !heldByTrap(t2)) {
+          const why = springTrap(t2, "tentacle", "", true);
           if (!why) {
-            rec(t).trapAt = Date.now();
+            rec(t2).trapAt = Date.now();
             saveLedger();
-            const run2 = state.trapRuns && state.trapRuns.get(t);
+            const run2 = state.trapRuns && state.trapRuns.get(t2);
             if (run2) run2.beats.splice(Math.min(2, run2.beats.length - 1), 0, ...deep);
           }
         }
@@ -78791,24 +79161,24 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function fishHardEggs(mn) {
       return !!(state.fishHard && state.fishHard.delete(mn));
     }
-    function fishBets(t) {
-      const near2 = (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).filter((m) => m !== t && m !== CFG.BOT_MEMBER && rec(m) && (rec(m).roles || []).length && !quietNow(m) && nearBy(t, m, 6));
+    function fishBets(t2) {
+      const near2 = (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).filter((m) => m !== t2 && m !== CFG.BOT_MEMBER && rec(m) && (rec(m).roles || []).length && !quietNow(m) && nearBy(t2, m, 6));
       if (!near2.length) return;
       state.betsFish = state.betsFish || /* @__PURE__ */ new Map();
-      state.betsFish.set(t, { what: "fish", line: 0, kind: "fish", at: Date.now(), stakes: [] });
-      const f = fishOf(t);
-      for (const m of near2) if (!f || m !== f.by) tell(m, "\u{1F3B2} " + plainName(f ? f.by : 0) + "'s fishin' " + plainName(t) + " out of the pond. ?bet <ribbons> landed or ?bet <ribbons> snaps. Up to " + CFG.BET_MAX + " ribbons, double back if you're right.");
+      state.betsFish.set(t2, { what: "fish", line: 0, kind: "fish", at: Date.now(), stakes: [] });
+      const f = fishOf(t2);
+      for (const m of near2) if (!f || m !== f.by) tell(m, "\u{1F3B2} " + plainName(f ? f.by : 0) + "'s fishin' " + plainName(t2) + " out of the pond. ?bet <ribbons> landed or ?bet <ribbons> snaps. Up to " + CFG.BET_MAX + " ribbons, double back if you're right.");
     }
-    function fishBetsSettle(t, result, how) {
-      const bet = state.betsFish && state.betsFish.get(t);
+    function fishBetsSettle(t2, result, how) {
+      const bet = state.betsFish && state.betsFish.get(t2);
       if (!bet) return;
-      state.betsFish.delete(t);
-      settleBets(t, bet, result, how);
+      state.betsFish.delete(t2);
+      settleBets(t2, bet, result, how);
     }
     addCommand("fish angle", { topic: "traps", run: (c) => fishCast(c.sender, c.args, c.R) });
     addCommand("reel", { topic: "traps", run: (c) => fishReelCmd(c.sender, c.R) });
     addCommand("swim sink", { topic: "traps", run: (c) => fishSay(c.cmd, c.sender, c.R) });
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __fish: () => state.fish || /* @__PURE__ */ new Map(), __fishDiff: (t) => fishDiff(t, fishOf(t) || { by: 0 }), __fishLines: () => FISH_LINES });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __fish: () => state.fish || /* @__PURE__ */ new Map(), __fishDiff: (t2) => fishDiff(t2, fishOf(t2) || { by: 0 }), __fishLines: () => FISH_LINES });
     function clockedIn(mn) {
       const r = rec(mn);
       return !!(r && r.shift && r.shift.in);
@@ -78939,8 +79309,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         } else {
           const zs = droneZones(v);
           if (zs.length) {
-            const t = droneTileIn(zs);
-            if (t) return { pt: t, name: v, zones: zs };
+            const t2 = droneTileIn(zs);
+            if (t2) return { pt: t2, name: v, zones: zs };
           }
         }
       }
@@ -79137,9 +79507,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const TROUGHS = ["trough-1", "trough-2", "trough-3"];
     function droneTroughs() {
-      const t = TROUGHS.filter((n) => spotFor(n));
-      if (!t.length && spotFor("trough")) t.push("trough");
-      return t;
+      const t2 = TROUGHS.filter((n) => spotFor(n));
+      if (!t2.length && spotFor("trough")) t2.push("trough");
+      return t2;
     }
     const troughNum = (n) => (/(\d+)$/.exec(n) || [, "1"])[1];
     const PATROL_PLACES = ["pasture", "barn", "track", "kennel", "feeding", "milking", "nursery", "garden", "field", "paddock", "yard"];
@@ -79192,8 +79562,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return;
       }
       if (j.kind === "correcting") {
-        const t = dronesNow().get(j.t);
-        if (!t || !t.job || t.job.kind !== "correct" || now - j.at > 15 * 6e4) droneEndJob(d, true);
+        const t2 = dronesNow().get(j.t);
+        if (!t2 || !t2.job || t2.job.kind !== "correct" || now - j.at > 15 * 6e4) droneEndJob(d, true);
         return;
       }
       if (DR_KINDS.has(j.kind)) {
@@ -79252,9 +79622,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return;
       }
       if (j.kind === "escort") {
-        const t = j.t, tp = posOf(t);
-        if (!charFor(t) || !onMap(t) || now - j.at > DRONE_ESCORT_MS) {
-          if (j.step === "fetch" && j.dest && charFor(t)) teleport(t, j.dest, false);
+        const t2 = j.t, tp = posOf(t2);
+        if (!charFor(t2) || !onMap(t2) || now - j.at > DRONE_ESCORT_MS) {
+          if (j.step === "fetch" && j.dest && charFor(t2)) teleport(t2, j.dest, false);
           droneEndJob(d);
           return;
         }
@@ -79262,22 +79632,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
           if (droneDist(p, tp) <= 1) {
             j.step = "walk";
             j.leg = now;
-            droneSay(d.mn, "escort.take", { t: plainName(t) });
+            droneSay(d.mn, "escort.take", { t: plainName(t2) });
             later(() => {
-              lead(t, j.dest, false, "by " + unitName(d.unit));
+              lead(t2, j.dest, false, "by " + unitName(d.unit));
               lead(d.mn, droneNear(j.dest), false, "back with them");
             }, 2500);
             return;
           }
           if (now - j.leg > 25e3) {
             j.leg = now;
-            const b = spotBeside(t);
+            const b = spotBeside(t2);
             if (b) lead(d.mn, b, false, "to fetch them");
           }
           return;
         }
         if (droneDist(tp, j.dest) <= 1) {
-          droneSay(d.mn, "escort.drop", { t: plainName(t) });
+          droneSay(d.mn, "escort.drop", { t: plainName(t2) });
           droneEndJob(d);
           return;
         }
@@ -79291,16 +79661,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const d of dronesNow().values()) {
         if (d.type !== "labour" || d.job || !charFor(d.mn) || !onMap(d.mn) || !hasCompanion(d.mn)) continue;
         const p = posOf(d.mn);
-        const free = stock.filter((t2) => t2 !== d.mn && !out.has(t2) && !onShiftDrone(t2) && onMap(t2) && !farmBusy(t2) && !state.droneFetch.has(t2) && droneDist(posOf(t2), dest) > 2);
+        const free = stock.filter((t3) => t3 !== d.mn && !out.has(t3) && !onShiftDrone(t3) && onMap(t3) && !farmBusy(t3) && !state.droneFetch.has(t3) && droneDist(posOf(t3), dest) > 2);
         if (!free.length) continue;
         free.sort((a, b2) => droneDist(posOf(a), p) - droneDist(posOf(b2), p));
-        const t = free[0], b = spotBeside(t);
+        const t2 = free[0], b = spotBeside(t2);
         if (!b) continue;
-        out.add(t);
-        state.droneFetch.set(t, d.mn);
-        d.job = { kind: "escort", t, dest, step: "fetch", at: Date.now(), leg: Date.now() };
+        out.add(t2);
+        state.droneFetch.set(t2, d.mn);
+        d.job = { kind: "escort", t: t2, dest, step: "fetch", at: Date.now(), leg: Date.now() };
         droneBusy(d.mn, true);
-        droneSay(d.mn, "escort.go", { t: plainName(t) });
+        droneSay(d.mn, "escort.go", { t: plainName(t2) });
         lead(d.mn, b, false, "to fetch somebody");
       }
       return out;
@@ -79465,9 +79835,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!D.length) return R("\u{1F916} No drones on shift right now. Anybody can clock in from their Companion: Settings \u203A \u{1F916} Drone duty.");
       R("\u{1F916} On shift:\n" + D.map((d) => "  \u2022 " + droneLabel(d) + ": " + RANKS[dpRank(d.mn, d.type)] + ", " + DRONE_TYPES[d.type].label.toLowerCase() + ", " + Math.max(1, Math.round((Date.now() - d.since) / 6e4)) + " min" + (d.hard ? ", hardcore" : "") + (d.job ? ", " + ({ trough: "fillin' the troughs", patrol: "on patrol", escort: "fetchin' " + plainName(d.job.t), train: "trainin' " + plainName(d.job.t), inspect: "bein' inspected", correct: "bein' corrected", correcting: "correctin' " + plainName(d.job.t) }[d.job.kind] || (DR_WORDS[d.job.kind] ? DR_WORDS[d.job.kind](d.job) : WORK_WORDS[d.job.kind] ? WORK_WORDS[d.job.kind](d.job) : choreWords(d.job) || stableWords(d.job) || dairyWords(d.job) || chainJobWords(d.job) || "workin'")) : drStatus(d) ? ", " + drStatus(d) : d.cased ? ", on display in its " + (caseShownBy(d.mn) === "jar" ? "jar" : "case") + " (?drone look)" : "") + (d.x && d.x.free ? ", free use (?drone use)" : "") + ", charge " + Math.round(d.charge == null ? 100 : d.charge) + "%" + (bondOf(d.mn) ? ", bonded to " + bondLabel(bondOf(d.mn)) : "")).join("\n"));
     }
-    function canReleaseDrone(sender, t) {
+    function canReleaseDrone(sender, t2) {
       if (isProprietor(sender)) return true;
-      const C2 = charFor(t);
+      const C2 = charFor(t2);
       if (!C2) return false;
       try {
         if (C2.Ownership && Number(C2.Ownership.MemberNumber) === sender) return true;
@@ -79482,19 +79852,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function droneCommand(sender, args, R) {
       const a = (args || []).map(String);
       if (/^(release|free|off|end|stop)$/i.test(a[0] || "")) {
-        const t = resolveTarget(a.slice(1).join(" "));
-        if (!t) return R("?drone release <who>: lets a drone off its shift, uniform and all. For proprietors, and the drone's own owner and lovers.");
-        if (t === sender) return R("Not your own shift, sugar: the Clock out button does that, and in hardcore a keyholder or your safeword does.");
-        if (!canReleaseDrone(sender, t)) return R("Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can let that drone go.");
-        if (!hasCompanion(t)) return R(plainName(t) + "'s Companion isn't talkin' to me just now, so I can't reach the program.");
-        if (!onShiftDrone(t)) {
-          enqueue(makeMsg("drone", { do: "end", by: plainName(sender) }, t), true);
-          audit(sender, "DRONE_UNIFORM_OFF", String(t));
-          return R("\u{1F916} " + plainName(t) + " isn't on shift, so I've told their Companion to take off any drone uniform still on 'em and put their own clothes back.");
+        const t2 = resolveTarget(a.slice(1).join(" "));
+        if (!t2) return R("?drone release <who>: lets a drone off its shift, uniform and all. For proprietors, and the drone's own owner and lovers.");
+        if (t2 === sender) return R("Not your own shift, sugar: the Clock out button does that, and in hardcore a keyholder or your safeword does.");
+        if (!canReleaseDrone(sender, t2)) return R("Only a proprietor, or " + plainName(t2) + "'s own owner or lovers, can let that drone go.");
+        if (!hasCompanion(t2)) return R(plainName(t2) + "'s Companion isn't talkin' to me just now, so I can't reach the program.");
+        if (!onShiftDrone(t2)) {
+          enqueue(makeMsg("drone", { do: "end", by: plainName(sender) }, t2), true);
+          audit(sender, "DRONE_UNIFORM_OFF", String(t2));
+          return R("\u{1F916} " + plainName(t2) + " isn't on shift, so I've told their Companion to take off any drone uniform still on 'em and put their own clothes back.");
         }
-        enqueue(makeMsg("drone", { do: "end", by: plainName(sender) }, t), true);
-        audit(sender, "DRONE_RELEASE", String(t));
-        return R("\u{1F916} Lettin' " + plainName(t) + " off their shift. Their uniform comes off and their own clothes go back on.");
+        enqueue(makeMsg("drone", { do: "end", by: plainName(sender) }, t2), true);
+        audit(sender, "DRONE_RELEASE", String(t2));
+        return R("\u{1F916} Lettin' " + plainName(t2) + " off their shift. Their uniform comes off and their own clothes go back on.");
       }
       if (/^call$/i.test(a[0] || "")) return droneCall(sender, a.slice(1), R);
       if (/^(send|park|put)$/i.test(a[0] || "")) return dsSend(sender, a.slice(1), R);
@@ -79551,7 +79921,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (r.train && !r.train.paths) r.train.paths = {};
       return r.train || null;
     }
-    const pathRec = (t, k) => t.paths[k] = t.paths[k] || { cues: {}, best: 0, lessons: 0, last: 0 };
+    const pathRec = (t2, k) => t2.paths[k] = t2.paths[k] || { cues: {}, best: 0, lessons: 0, last: 0 };
     function trainTier(mn) {
       try {
         const x = ((L2.mods || {}).conditioning || {}).people;
@@ -79593,8 +79963,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const trainNoise = (mn) => CORR_NOISE[speciesKey(mn)] || "";
     const cueVal = (pr, id) => Number(pr.cues[id] && pr.cues[id].v) || 0;
     function trainScore(mn, path) {
-      const t = trainOf(mn);
-      return t ? scoreOf(path, pathRec(t, path).cues, trainBody(mn)) : 0;
+      const t2 = trainOf(mn);
+      return t2 ? scoreOf(path, pathRec(t2, path).cues, trainBody(mn)) : 0;
     }
     function trainRank(mn, path) {
       return rankOf(trainScore(mn, path), trainGates(mn));
@@ -79604,12 +79974,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "say", key, vars: vars || {}, now: true }, d.mn));
     };
     function pupilFree(mn, now) {
-      const t = trainOf(mn), r = rec(mn);
-      if (!t || !t.path || !PATHS[t.path] || !r) return false;
-      if ((t.restUntil || 0) > now || (r.quietUntil || 0) > now) return false;
+      const t2 = trainOf(mn), r = rec(mn);
+      if (!t2 || !t2.path || !PATHS[t2.path] || !r) return false;
+      if ((t2.restUntil || 0) > now || (r.quietUntil || 0) > now) return false;
       if (!charFor(mn) || !onMap(mn) || onShiftDrone(mn) || lessonsNow().has(mn) || farmBusy(mn)) return false;
       if ((now - (state.lastSpoke && state.lastSpoke.get(mn) || 0)) / 6e4 > PUPIL_IDLE_MIN) return false;
-      return now - (pathRec(t, t.path).last || 0) > PUPIL_REST_MIN * 6e4;
+      return now - (pathRec(t2, t2.path).last || 0) > PUPIL_REST_MIN * 6e4;
     }
     function trainPupilFor(d) {
       const paths = TRAINER_PATHS[d.type] || [], now = Date.now();
@@ -79626,8 +79996,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         } else {
           const zs = droneZones(v);
           if (zs.length) {
-            const t = droneTileIn(zs);
-            if (t) return { pt: t, zones: zs };
+            const t2 = droneTileIn(zs);
+            if (t2) return { pt: t2, zones: zs };
           }
         }
       }
@@ -79638,35 +80008,35 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return !pl || !p ? true : pl.zones ? pl.zones.some((z) => inZone(z, p)) : droneDist(p, pl.spot || pl.pt) <= 2;
     };
     function lessonCues(mn, path) {
-      const t = trainOf(mn), pr = pathRec(t, path), list2 = cuesFor(path, trainBody(mn));
+      const t2 = trainOf(mn), pr = pathRec(t2, path), list2 = cuesFor(path, trainBody(mn));
       const n = LESSON_CUES[0] + Math.floor(Math.random() * (LESSON_CUES[1] - LESSON_CUES[0] + 1));
       const w = (c) => cueVal(pr, c.id) + (pr.cues[c.id] && pr.cues[c.id].at ? Math.min(30, (Date.now() - pr.cues[c.id].at) / 36e5) * -1 : -40) + Math.random() * 25;
       return list2.slice().sort((a, b) => w(a) - w(b)).slice(0, n).map((c) => c.id);
     }
     function trainStart(d) {
-      const t = trainPupilFor(d);
-      if (!t) return false;
-      const T0 = trainOf(t), path = T0.path, now = Date.now();
+      const t2 = trainPupilFor(d);
+      if (!t2) return false;
+      const T0 = trainOf(t2), path = T0.path, now = Date.now();
       pathRec(T0, path).last = now;
-      const a = trainAnimal(t, path);
-      d.job = { kind: "train", t, path, a, step: "fetch", at: now, leg: now, place: trainPlace(path), cues: lessonCues(t, path), i: 0, next: 0, done: 0 };
-      lessonsNow().set(t, { d: d.mn, path, open: null });
+      const a = trainAnimal(t2, path);
+      d.job = { kind: "train", t: t2, path, a, step: "fetch", at: now, leg: now, place: trainPlace(path), cues: lessonCues(t2, path), i: 0, next: 0, done: 0 };
+      lessonsNow().set(t2, { d: d.mn, path, open: null });
       droneBusy(d.mn, true);
-      trainSay(d, "train.go", { t: plainName(t), a });
-      if (droneDist(posOf(d.mn), posOf(t)) > 1) {
-        const b = spotBeside(t);
+      trainSay(d, "train.go", { t: plainName(t2), a });
+      if (droneDist(posOf(d.mn), posOf(t2)) > 1) {
+        const b = spotBeside(t2);
         if (b) lead(d.mn, b, false, "to fetch a pupil");
       }
-      audit(d.mn, "TRAIN_START", t + " " + path);
+      audit(d.mn, "TRAIN_START", t2 + " " + path);
       return true;
     }
     function trainStep(d) {
-      const j = d.job, t = j.t, now = Date.now(), L0 = lessonsNow().get(t);
-      if (!L0 || !charFor(t) || !onMap(t) || now - j.at > LESSON_MAX_MS + (j.setMs || 0)) {
+      const j = d.job, t2 = j.t, now = Date.now(), L0 = lessonsNow().get(t2);
+      if (!L0 || !charFor(t2) || !onMap(t2) || now - j.at > LESSON_MAX_MS + (j.setMs || 0)) {
         droneEndJob(d);
         return;
       }
-      const p = posOf(d.mn), tp = posOf(t), v = { t: plainName(t), a: j.a };
+      const p = posOf(d.mn), tp = posOf(t2), v = { t: plainName(t2), a: j.a };
       if (j.step === "fetch") {
         if (droneDist(p, tp) <= 1) {
           trainSay(d, "train.take", v);
@@ -79677,12 +80047,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
             warn("drone tack:", e);
           }
           if (tk) j.setMs = (j.setMs || 0) + tk;
-          if (j.place && !atPlace(t, j.place)) {
+          if (j.place && !atPlace(t2, j.place)) {
             j.step = "walk";
             j.leg = now + tk;
             later(() => {
               if (d.job !== j) return;
-              lead(t, j.place.pt, false, "by " + unitName(d.unit));
+              lead(t2, j.place.pt, false, "by " + unitName(d.unit));
               lead(d.mn, droneNear(j.place.pt), false, "with its pupil");
             }, 2500 + tk);
           } else {
@@ -79696,14 +80066,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
         if (now - j.leg > 25e3) {
           j.leg = now;
-          const b = spotBeside(t);
+          const b = spotBeside(t2);
           if (b) lead(d.mn, b, false, "to fetch a pupil");
         }
         if (now - j.at > 3 * 6e4) droneEndJob(d);
         return;
       }
       if (j.step === "walk") {
-        if (atPlace(t, j.place) || now - j.leg > DRONE_LEG_MS) {
+        if (atPlace(t2, j.place) || now - j.leg > DRONE_LEG_MS) {
           j.step = "drill";
           j.next = now + 5e3;
           trainSay(d, "train.start", v);
@@ -79717,7 +80087,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (thanksTick(d, j, L0, now)) return;
       const o = L0.open;
       if (o) {
-        const q = posOf(t);
+        const q = posOf(t2);
         if (q && o.last) {
           const m = droneDist(q, o.last);
           if (m > 0) {
@@ -79732,7 +80102,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
             }
           }
         }
-        if (now >= o.until) trainResolve(t);
+        if (now >= o.until) trainResolve(t2);
         return;
       }
       if (now < j.next) return;
@@ -79751,24 +80121,24 @@ The drones never all make it to the case. %u stays as it is, achin'.
       trainCue(d, j, j.cues[j.i++]);
     }
     function trainCue(d, j, id) {
-      const t = j.t, L0 = lessonsNow().get(t), T0 = trainOf(t), pr = pathRec(T0, j.path), cue = cueOf(j.path, id), now = Date.now();
+      const t2 = j.t, L0 = lessonsNow().get(t2), T0 = trainOf(t2), pr = pathRec(T0, j.path), cue = cueOf(j.path, id), now = Date.now();
       if (!L0 || !cue) {
         j.next = now;
         return;
       }
-      const val = cueVal(pr, id), g = trainGates(t);
+      const val = cueVal(pr, id), g = trainGates(t2);
       let stage = stageOf(val);
-      if (stage === "second" && !(g.hypno && g.tier >= 1 && hasCompanion(t))) stage = "habit";
-      if (stage === "habit" && !hasCompanion(t)) stage = "hand";
-      const here = posOf(t);
+      if (stage === "second" && !(g.hypno && g.tier >= 1 && hasCompanion(t2))) stage = "habit";
+      if (stage === "habit" && !hasCompanion(t2)) stage = "hand";
+      const here = posOf(t2);
       L0.open = { id, cue, stage, at: now, until: now + WINDOW_MS + (stage === "second" ? 1e4 : 0), from: here, last: here, moved: 0, still: true, heard: false, fired: "", habitText: "" };
-      trainSay(d, "train.cue", { t: plainName(t), a: j.a, c: cue.say });
-      const vars = Object.assign({ n: plainName(t), a: j.a, s: trainNoise(t), u: unitName(d.unit) }, cueVars(cue));
+      trainSay(d, "train.cue", { t: plainName(t2), a: j.a, c: cue.say });
+      const vars = Object.assign({ n: plainName(t2), a: j.a, s: trainNoise(t2), u: unitName(d.unit) }, cueVars(cue));
       if (stage === "habit") {
         const text = trainLine("habit", vars);
         L0.open.habitText = text;
         later(() => {
-          if (L0.open && L0.open.id === id) enqueue(makeMsg("hypno", { do: "habit", text, pose: cue.pose || null }, t));
+          if (L0.open && L0.open.id === id) enqueue(makeMsg("hypno", { do: "habit", text, pose: cue.pose || null }, t2));
         }, 1800);
       }
       if (stage === "second") {
@@ -79782,7 +80152,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
             by: d.mn,
             byName: unitName(d.unit),
             instructions: [{ type: TRICK, arguments: { options: { text, pose: cue.pose || null, follow: cue.check === "heel" } }, delay: 0 }]
-          }, t));
+          }, t2));
         }, 1500);
       }
     }
@@ -79988,8 +80358,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         noise: trainNoise(mn) || ""
       };
     }
-    function trainKeyholder(sender, t) {
-      const C2 = charFor(t);
+    function trainKeyholder(sender, t2) {
+      const C2 = charFor(t2);
       if (!C2) return false;
       try {
         if (C2.Ownership && Number(C2.Ownership.MemberNumber) === sender) return true;
@@ -80065,24 +80435,24 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return R("\u{1F393} You're on the " + PATHS[own].icon + " " + s.label.toLowerCase() + " path: " + s.rankName + " for now. The " + { pony: "pony trainer", kennel: "kennel trainer", milking: "milkin'" }[PATHS[own].trainer] + " drones will come for you when they're on shift and you're about. When one calls a cue, do it: an emote with the word, or the move. ?path shows how far each cue's sunk in.");
       }
       const last = (a[a.length - 1] || "").toLowerCase(), setTo = a.length > 1 && (pathWord(last) || last === "off") ? last : "";
-      const t = resolveTarget((setTo ? a.slice(0, -1) : a).join(" "));
-      if (!t) return R("\u{1F393} ?path: yours \xB7 ?path pony|pup|kitty|cow: start one \xB7 ?path off \xB7 ?path rest [hours] \xB7 ?path corrections off|gentle|firm \xB7 ?path chest on|off \xB7 ?path sounds on|off \xB7 ?path <who> [pony|pup|kitty|cow|off]: for your pet (owners and lovers)");
-      const may = t === sender || trainKeyholder(sender, t) || isProprietor(sender) || isStaff(sender);
+      const t2 = resolveTarget((setTo ? a.slice(0, -1) : a).join(" "));
+      if (!t2) return R("\u{1F393} ?path: yours \xB7 ?path pony|pup|kitty|cow: start one \xB7 ?path off \xB7 ?path rest [hours] \xB7 ?path corrections off|gentle|firm \xB7 ?path chest on|off \xB7 ?path sounds on|off \xB7 ?path <who> [pony|pup|kitty|cow|off]: for your pet (owners and lovers)");
+      const may = t2 === sender || trainKeyholder(sender, t2) || isProprietor(sender) || isStaff(sender);
       if (!setTo) {
-        if (!may) return R("\u{1F393} Only " + plainName(t) + ", their owner or lovers, or the staff can look at their trainin', sugar.");
-        return R(pathSay(t, t !== sender));
+        if (!may) return R("\u{1F393} Only " + plainName(t2) + ", their owner or lovers, or the staff can look at their trainin', sugar.");
+        return R(pathSay(t2, t2 !== sender));
       }
-      if (t !== sender && !trainKeyholder(sender, t)) return R("\u{1F393} Only " + plainName(t) + "'s owner or a lover can put them on a path, or take them off one.");
-      if (!rec(t)) return R("\u{1F393} " + plainName(t) + " isn't on the farm's books yet.");
+      if (t2 !== sender && !trainKeyholder(sender, t2)) return R("\u{1F393} Only " + plainName(t2) + "'s owner or a lover can put them on a path, or take them off one.");
+      if (!rec(t2)) return R("\u{1F393} " + plainName(t2) + " isn't on the farm's books yet.");
       if (last === "off") {
-        pathSet(t, "", sender);
-        if (t !== sender) tell(t, "\u{1F393} " + plainName(sender) + " took you off your trainin' path, sugar.");
-        return R("\u{1F393} " + plainName(t) + " is off their path. What they learned stays.");
+        pathSet(t2, "", sender);
+        if (t2 !== sender) tell(t2, "\u{1F393} " + plainName(sender) + " took you off your trainin' path, sugar.");
+        return R("\u{1F393} " + plainName(t2) + " is off their path. What they learned stays.");
       }
       const p = pathWord(last);
-      pathSet(t, p, sender);
-      if (t !== sender) tell(t, "\u{1F393} " + plainName(sender) + " put you on the " + PATHS[p].icon + " " + PATHS[p].label.toLowerCase() + " path, sugar. The trainer drones will come for you. ?path rest if you need a break; ?safe always stops a lesson.");
-      return R("\u{1F393} " + plainName(t) + " is on the " + PATHS[p].label.toLowerCase() + " path now.");
+      pathSet(t2, p, sender);
+      if (t2 !== sender) tell(t2, "\u{1F393} " + plainName(sender) + " put you on the " + PATHS[p].icon + " " + PATHS[p].label.toLowerCase() + " path, sugar. The trainer drones will come for you. ?path rest if you need a break; ?safe always stops a lesson.");
+      return R("\u{1F393} " + plainName(t2) + " is on the " + PATHS[p].label.toLowerCase() + " path now.");
     }
     addCommand("path training", { topic: "work", private: true, run: (c) => pathCommand(c.sender, c.args, c.R) });
     if (W.__FARMHAND_TEST__) Object.assign(W, { __trainOf: trainOf, __trainState: trainState, __lessons: lessonsNow, __trainHeard: trainHeard, __trainFired: trainFired, __trainResolve: trainResolve, __trainFade: trainFadeTick, __trainStart: trainStart, __trainPlant: trainPlant, __trainSecond: trainSecondCount });
@@ -80099,8 +80469,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const workTaken = () => state.droneWorkOn || (state.droneWorkOn = /* @__PURE__ */ new Map());
     const workSeen = () => state.droneWorkSeen || (state.droneWorkSeen = /* @__PURE__ */ new Map());
     const workRand = (a) => Math.round(a[0] + Math.random() * (a[1] - a[0]));
-    const seenLately = (what, t) => Date.now() - (workSeen().get(what + ":" + t) || 0) < WORK_AGAIN_MIN * 6e4;
-    const markSeen = (what, t) => workSeen().set(what + ":" + t, Date.now());
+    const seenLately = (what, t2) => Date.now() - (workSeen().get(what + ":" + t2) || 0) < WORK_AGAIN_MIN * 6e4;
+    const markSeen = (what, t2) => workSeen().set(what + ":" + t2, Date.now());
     function workSay(d, key, vars) {
       if (d.job && d.job.cased && CASE_USE_KEY[key]) key = CASE_USE_KEY[key];
       if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "say", key, vars: vars || {}, now: true }, d.mn));
@@ -80116,32 +80486,32 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const d = state.drones && state.drones.get(mn);
       return !!(d && (d.type === "sex" || d.type === "breeding" || d.type === "nugget" || d.x && d.x.free));
     }
-    function workFree(t, d) {
-      return t !== d.mn && !!charFor(t) && onMap(t) && !onShiftDrone(t) && !farmBusy(t) && !workTaken().has(t);
+    function workFree(t2, d) {
+      return t2 !== d.mn && !!charFor(t2) && onMap(t2) && !onShiftDrone(t2) && !farmBusy(t2) && !workTaken().has(t2);
     }
     function byNear(d, list2) {
       const p = posOf(d.mn);
       return list2.sort((a, b) => droneDist(posOf(a), p) - droneDist(posOf(b), p));
     }
-    function milkDue(t, self) {
-      const r = rec(t), p = r && prodOf(t);
-      if (!p || !makesMilk(t) || milkDenied(t) || p.stall || p.stallRest > Date.now()) return 0;
-      if (limitBlocks(t, "milk") || !self && !droneLet(t, "milk")) return 0;
+    function milkDue(t2, self) {
+      const r = rec(t2), p = r && prodOf(t2);
+      if (!p || !makesMilk(t2) || milkDenied(t2) || p.stall || p.stallRest > Date.now()) return 0;
+      if (limitBlocks(t2, "milk") || !self && !droneLet(t2, "milk")) return 0;
       try {
-        if (gearOf(t).milk || potionOn(t, "heavy") || keptMilkBlock(t)) return 0;
+        if (gearOf(t2).milk || potionOn(t2, "heavy") || keptMilkBlock(t2)) return 0;
       } catch (e) {
         return 0;
       }
-      const cap = milkCap(t);
+      const cap = milkCap(t2);
       if (!(cap > 0)) return 0;
       const f = p.milk / cap;
       return f >= MILK_DUE ? f : 0;
     }
-    function seedDue(t) {
-      const r = rec(t), p = r && prodOf(t);
-      if (!p || !seedMilkable(t) || limitBlocks(t, "milk") || !droneLet(t, "milk")) return 0;
-      if (p.deniedUntil > Date.now() || quietNow(t) || holeBlocked(t, "penis")) return 0;
-      const cap = semenCap(t);
+    function seedDue(t2) {
+      const r = rec(t2), p = r && prodOf(t2);
+      if (!p || !seedMilkable(t2) || limitBlocks(t2, "milk") || !droneLet(t2, "milk")) return 0;
+      if (p.deniedUntil > Date.now() || quietNow(t2) || holeBlocked(t2, "penis")) return 0;
+      const cap = semenCap(t2);
       if (!(cap > 0)) return 0;
       const f = p.semen / cap;
       return f >= MILK_DUE ? f : 0;
@@ -80154,15 +80524,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function milkStart(d) {
       const jobs = [];
-      for (const t2 of roomFolk()) {
-        if (!workFree(t2, d)) continue;
-        if (!seenLately("milk", t2)) {
-          const f = milkDue(t2);
-          if (f > 0) jobs.push({ t: t2, f, kind: "milk" });
+      for (const t3 of roomFolk()) {
+        if (!workFree(t3, d)) continue;
+        if (!seenLately("milk", t3)) {
+          const f = milkDue(t3);
+          if (f > 0) jobs.push({ t: t3, f, kind: "milk" });
         }
-        if (!seenLately("seed", t2)) {
-          const f = seedDue(t2);
-          if (f > 0) jobs.push({ t: t2, f, kind: "seed" });
+        if (!seenLately("seed", t3)) {
+          const f = seedDue(t3);
+          if (f > 0) jobs.push({ t: t3, f, kind: "seed" });
         }
       }
       try {
@@ -80172,10 +80542,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if (!jobs.length) return false;
       jobs.sort((a, b2) => b2.f - a.f);
-      const { t, kind, tn, mate } = jobs[0], b = spotBeside(t);
+      const { t: t2, kind, tn, mate } = jobs[0], b = spotBeside(t2);
       if (!b) return false;
       const x = mate ? { tn, mate: true } : {};
-      const ok = kind === "seed" ? workBegin(d, Object.assign({ kind: "seed", t, n: workRand(WORK_BEATS) }, x), "seed.go", b, "to milk " + (tn || plainName(t)) + "'s cock") : workBegin(d, Object.assign({ kind: "milk", t, n: workRand(WORK_BEATS) }, x), "milk.go", b, "to milk " + (tn || plainName(t)));
+      const ok = kind === "seed" ? workBegin(d, Object.assign({ kind: "seed", t: t2, n: workRand(WORK_BEATS) }, x), "seed.go", b, "to milk " + (tn || plainName(t2)) + "'s cock") : workBegin(d, Object.assign({ kind: "milk", t: t2, n: workRand(WORK_BEATS) }, x), "milk.go", b, "to milk " + (tn || plainName(t2)));
       if (ok && mate) try {
         dairyMilkedBegin(d, d.job);
       } catch (e) {
@@ -80199,20 +80569,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return out;
     }
     const HOLE_LINE = { vulva: "use.pussy", butt: "use.ass", mouth: "use.mouth" };
-    function pentUp(t) {
-      const p = rec(t) && prodOf(t);
+    function pentUp(t2) {
+      const p = rec(t2) && prodOf(t2);
       if (!p) return false;
-      return inHeat(p) || !!p.pentUp || arousalOf(t) >= 60;
+      return inHeat(p) || !!p.pentUp || arousalOf(t2) >= 60;
     }
     function serveStart(d) {
-      const want = roomFolk().filter((t2) => workFree(t2, d) && !seenLately("serve", t2) && droneLet(t2, "service") && !limitBlocks(t2) && !quietNow(t2) && pentUp(t2));
+      const want = roomFolk().filter((t3) => workFree(t3, d) && !seenLately("serve", t3) && droneLet(t3, "service") && !limitBlocks(t3) && !quietNow(t3) && pentUp(t3));
       if (!want.length) return false;
-      const t = byNear(d, want)[0], b = spotBeside(t);
+      const t2 = byNear(d, want)[0], b = spotBeside(t2);
       if (!b) return false;
-      const holes = sexHoles(d.mn), hole = makesSemen(t) ? holes[0] || null : null;
-      if (makesSemen(t) && !hole) return false;
-      tell(t, "\u{1F916} " + unitName(d.unit) + " is comin' to see to you, sugar: you said the drones may. ?drone let service off stops it.");
-      return workBegin(d, { kind: "serve", t, hole, asked: false, n: 4 }, "use.go", b, "to serve " + plainName(t));
+      const holes = sexHoles(d.mn), hole = makesSemen(t2) ? holes[0] || null : null;
+      if (makesSemen(t2) && !hole) return false;
+      tell(t2, "\u{1F916} " + unitName(d.unit) + " is comin' to see to you, sugar: you said the drones may. ?drone let service off stops it.");
+      return workBegin(d, { kind: "serve", t: t2, hole, asked: false, n: 4 }, "use.go", b, "to serve " + plainName(t2));
     }
     function droneCall(sender, args, R) {
       if (!charFor(sender) || !onMap(sender)) return R("Come out onto the map first, sugar, so a drone can find you.");
@@ -80239,19 +80609,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const sp = rec(d.mn) && prodOf(d.mn);
       if (!sp || !makesSemen(d.mn) || !(sp.semen >= 1) || sp.deniedUntil > Date.now()) return false;
       const mode = dronePairOf(d.mn);
-      const herd = roomFolk().filter((t2) => {
-        if (!workFree(t2, d) || seenLately("breed", t2) || !droneLet(t2, "breed")) return false;
-        const r = rec(t2), p = r && prodOf(t2);
-        return !!(p && r.breedable && !limitBlocks(t2) && hasVulva(t2) && inHeat(p) && !carriedFull(t2));
+      const herd = roomFolk().filter((t3) => {
+        if (!workFree(t3, d) || seenLately("breed", t3) || !droneLet(t3, "breed")) return false;
+        const r = rec(t3), p = r && prodOf(t3);
+        return !!(p && r.breedable && !limitBlocks(t3) && hasVulva(t3) && inHeat(p) && !carriedFull(t3));
       });
       const drones = mode === "herd" ? [] : ddTargets(d, Date.now());
       const pick = ddPick(d, herd, drones, mode);
       if (!pick) return false;
       if (pick.drone) return ddBreedBegin(d, pick.drone);
-      const t = pick.t, b = spotBeside(t);
+      const t2 = pick.t, b = spotBeside(t2);
       if (!b) return false;
-      tell(t, "\u{1F916} " + unitName(d.unit) + " has caught your scent, sugar, and it's comin' to breed you: you said the drones may. ?drone let breed off stops it.");
-      return workBegin(d, { kind: "breed", t, n: 3 }, "breed.go", b, "to breed " + plainName(t));
+      tell(t2, "\u{1F916} " + unitName(d.unit) + " has caught your scent, sugar, and it's comin' to breed you: you said the drones may. ?drone let breed off stops it.");
+      return workBegin(d, { kind: "breed", t: t2, n: 3 }, "breed.go", b, "to breed " + plainName(t2));
     }
     function workBegin(d, j, line, pt, why) {
       const now = Date.now();
@@ -80263,34 +80633,34 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return true;
     }
     function workStep(d) {
-      const j = d.job, now = Date.now(), t = j.t, tn = j.tn || plainName(t);
+      const j = d.job, now = Date.now(), t2 = j.t, tn = j.tn || plainName(t2);
       if (j.kind === "selfmilk") return selfMilkStep(d, j, now);
       if (j.step === "fetch") {
-        if (!charFor(t) || !onMap(t) || now - j.at > WORK_FETCH_MS) {
+        if (!charFor(t2) || !onMap(t2) || now - j.at > WORK_FETCH_MS) {
           droneEndJob(d);
           return;
         }
-        if (droneDist(posOf(d.mn), posOf(t)) <= (j.cased || j.tCased ? 2 : 1)) {
+        if (droneDist(posOf(d.mn), posOf(t2)) <= (j.cased || j.tCased ? 2 : 1)) {
           j.step = "work";
           j.next = now + 5e3;
           if (j.kind === "milk") {
             workSay(d, "milk.start", { t: tn });
-            const r = rec(t);
+            const r = rec(t2);
             if (r && !r.droneMilkTold) {
               r.droneMilkTold = now;
-              tell(t, "\u{1F95B} " + unitName(d.unit) + " has its hands on your teats, sugar. Stand still and it'll milk you down; walk off and it stops. ?drone let milk off if you'd rather the drones left you to the stall.");
-            } else tell(t, "\u{1F95B} " + unitName(d.unit) + " is milkin' you, sugar. Walk off and it stops.");
+              tell(t2, "\u{1F95B} " + unitName(d.unit) + " has its hands on your teats, sugar. Stand still and it'll milk you down; walk off and it stops. ?drone let milk off if you'd rather the drones left you to the stall.");
+            } else tell(t2, "\u{1F95B} " + unitName(d.unit) + " is milkin' you, sugar. Walk off and it stops.");
           } else if (j.kind === "seed") {
             workSay(d, "seed.start", { t: tn });
-            arouse(t, 15, 95);
-            tell(t, "\u{1F9EA} " + unitName(d.unit) + " has its hand on your cock, sugar, and a jar under it. Stand still and it'll milk you dry for the farm; walk off and it stops. ?drone let milk off if you'd rather it didn't, or ?milkable seed off.");
+            arouse(t2, 15, 95);
+            tell(t2, "\u{1F9EA} " + unitName(d.unit) + " has its hand on your cock, sugar, and a jar under it. Stand still and it'll milk you dry for the farm; walk off and it stops. ?drone let milk off if you'd rather it didn't, or ?milkable seed off.");
           } else if (j.kind === "serve") {
             workSay(d, j.relief ? "relief.start" : "use.start", { t: tn });
-            arouse(t, 10, 100);
+            arouse(t2, 10, 100);
             if (j.relief) ddOn(d, j, "taken");
           } else if (j.kind === "breed") {
             workSay(d, j.drone ? j.tCased ? "dd.case.mount" : "dd.mount" : "breed.mount", { t: tn });
-            arouse(t, 15, 95);
+            arouse(t2, 15, 95);
             arouse(d.mn, 15, 95);
             if (j.drone) ddOn(d, j, "taken");
           }
@@ -80298,29 +80668,29 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
         if (!j.cased && !j.tCased && now - j.leg > 25e3) {
           j.leg = now;
-          const b = spotBeside(t);
+          const b = spotBeside(t2);
           if (b) lead(d.mn, b, false, "after " + tn);
         }
         return;
       }
-      if (!charFor(t) || !onMap(t) || droneDist(posOf(d.mn), posOf(t)) > 2) {
+      if (!charFor(t2) || !onMap(t2) || droneDist(posOf(d.mn), posOf(t2)) > 2) {
         workSay(d, j.drone ? j.kind === "breed" ? "dd.lost" : "relief.lost" : { milk: "milk.lost", seed: "seed.lost", serve: "use.lost", breed: "breed.lost" }[j.kind], { t: tn });
-        if (j.kind === "milk" && j.got >= 1) tell(t, "\u{1F95B} " + unitName(d.unit) + " got " + ml(j.got) + " out of you before you walked off, sugar.");
-        markSeen(j.kind, t);
+        if (j.kind === "milk" && j.got >= 1) tell(t2, "\u{1F95B} " + unitName(d.unit) + " got " + ml(j.got) + " out of you before you walked off, sugar.");
+        markSeen(j.kind, t2);
         droneEndJob(d);
         return;
       }
       if (now < j.next) return;
       j.next = now + WORK_BEAT_MS;
       if (j.kind === "milk") {
-        const p = prodOf(t), keep = milkCap(t) * stallShare(t), left = Math.max(0, p.milk - keep);
-        const got = left >= 1 ? drainMilk(t, left / Math.max(1, j.n - j.i)) : 0;
+        const p = prodOf(t2), keep = milkCap(t2) * stallShare(t2), left = Math.max(0, p.milk - keep);
+        const got = left >= 1 ? drainMilk(t2, left / Math.max(1, j.n - j.i)) : 0;
         j.got += got;
         j.i++;
-        if (j.i >= j.n || p.milk <= keep + 1 || milkDenied(t)) {
+        if (j.i >= j.n || p.milk <= keep + 1 || milkDenied(t2)) {
           workSay(d, "milk.done", { t: tn, m: ml(j.got) });
-          tell(t, "\u{1F95B} " + unitName(d.unit) + " milked you down, sugar: " + ml(j.got) + " in its pail, and it's all counted to you.");
-          markSeen("milk", t);
+          tell(t2, "\u{1F95B} " + unitName(d.unit) + " milked you down, sugar: " + ml(j.got) + " in its pail, and it's all counted to you.");
+          markSeen("milk", t2);
           saveLedger();
           droneEndJob(d);
           return;
@@ -80330,40 +80700,40 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if (j.kind === "seed") {
         j.i++;
-        const p = prodOf(t), stop = p.deniedUntil > now || quietNow(t) || holeBlocked(t, "penis") || !seedMilkable(t);
+        const p = prodOf(t2), stop = p.deniedUntil > now || quietNow(t2) || holeBlocked(t2, "penis") || !seedMilkable(t2);
         if (j.i < j.n && !stop) {
           workSay(d, "seed.beat", { t: tn });
-          arouse(t, 20, 95);
+          arouse(t2, 20, 95);
           return;
         }
         if (stop) {
           workSay(d, "seed.lost", { t: tn });
-          markSeen("seed", t);
+          markSeen("seed", t2);
           droneEndJob(d);
           return;
         }
-        const pent = !!p.pentUp, got = drainSemen(t, p.semen);
+        const pent = !!p.pentUp, got = drainSemen(t2, p.semen);
         if (pent) {
           p.pentUp = false;
           p.semenFullSince = 0;
         }
-        arouse(t, 100, 100);
-        face(t, "afterglow", 60);
+        arouse(t2, 100, 100);
+        face(t2, "afterglow", 60);
         if (got >= 1 && !choreJarTake(d)) {
-          choreSpill(d, t, got);
+          choreSpill(d, t2, got);
           workSay(d, "seed.spill", { t: tn, m: ml(got) });
-          tell(t, "\u{1F9EA} " + unitName(d.unit) + " milked you dry, sugar, but it had no clean jar left: " + ml(got) + " went on the floor for the chore drones to muck out.");
+          tell(t2, "\u{1F9EA} " + unitName(d.unit) + " milked you dry, sugar, but it had no clean jar left: " + ml(got) + " went on the floor for the chore drones to muck out.");
         } else if (got >= 1) {
-          const k = bottleSeed(t, got, pent);
+          const k = bottleSeed(t2, got, pent);
           if (j.mate) {
-            const jj = (L2.jars || []).find((x2) => x2.id === k), x = dronesNow().get(t);
+            const jj = (L2.jars || []).find((x2) => x2.id === k), x = dronesNow().get(t2);
             if (jj && x) jj.unit = x.unit;
           }
           workSay(d, "seed.done", { t: tn, m: ml(got), k });
-          tell(t, "\u{1F9EA} " + unitName(d.unit) + " milked you dry, sugar: " + ml(got) + " bottled as jar #" + k + " on the farm's shelf.");
-          audit(CFG.BOT_MEMBER, "DRONECOLLECT", t + " jar" + k + " " + Math.round(got));
+          tell(t2, "\u{1F9EA} " + unitName(d.unit) + " milked you dry, sugar: " + ml(got) + " bottled as jar #" + k + " on the farm's shelf.");
+          audit(CFG.BOT_MEMBER, "DRONECOLLECT", t2 + " jar" + k + " " + Math.round(got));
         } else workSay(d, "seed.lost", { t: tn });
-        markSeen("seed", t);
+        markSeen("seed", t2);
         saveLedger();
         droneEndJob(d);
         return;
@@ -80372,37 +80742,37 @@ The drones never all make it to the case. %u stays as it is, achin'.
         j.i++;
         if (j.i < j.n) {
           workSay(d, j.hole ? HOLE_LINE[j.hole] : "use.lick", { t: tn });
-          arouse(t, 20, 95);
+          arouse(t2, 20, 95);
           arouse(d.mn, 10, 90);
           return;
         }
-        const tp = rec(t) && prodOf(t), denied = quietNow(t) || !!(tp && tp.deniedUntil > now);
+        const tp = rec(t2) && prodOf(t2), denied = quietNow(t2) || !!(tp && tp.deniedUntil > now);
         if (j.relief) ddOn(d, j, denied ? "left" : "filled", 5e3);
         if (denied) workSay(d, j.relief ? "relief.denied" : "use.denied", { t: tn });
-        else if (!j.asked && j.hole && makesSemen(t) && seedMilkable(t) && tp && tp.semen >= 1) {
-          const pent = !!tp.pentUp, got = drainSemen(t, pent ? tp.semen : Math.max(tp.semen * CFG.PROD.LOAD_SHARE, Math.min(tp.semen, CFG.PROD.MIN_LOAD)));
+        else if (!j.asked && j.hole && makesSemen(t2) && seedMilkable(t2) && tp && tp.semen >= 1) {
+          const pent = !!tp.pentUp, got = drainSemen(t2, pent ? tp.semen : Math.max(tp.semen * CFG.PROD.LOAD_SHARE, Math.min(tp.semen, CFG.PROD.MIN_LOAD)));
           if (pent) {
             tp.pentUp = false;
             tp.semenFullSince = 0;
           }
-          arouse(t, 100, 100);
+          arouse(t2, 100, 100);
           const jar = got >= 1 && choreJarTake(d);
           if (got >= 1 && !jar) {
-            choreSpill(d, t, got);
+            choreSpill(d, t2, got);
             workSay(d, "use.spill", { t: tn, m: ml(got) });
-            tell(t, "\u{1F9EA} " + unitName(d.unit) + " pulled off to catch your load, but it had no clean jar left: " + ml(got) + " went on the floor.");
+            tell(t2, "\u{1F9EA} " + unitName(d.unit) + " pulled off to catch your load, but it had no clean jar left: " + ml(got) + " went on the floor.");
           }
-          const k = jar ? bottleSeed(t, got, pent) : 0;
+          const k = jar ? bottleSeed(t2, got, pent) : 0;
           if (k) {
             workSay(d, "use.bottle", { t: tn, m: ml(got), k });
-            tell(t, "\u{1F9EA} " + unitName(d.unit) + " caught your load in a jar for the farm, sugar: " + ml(got) + ", jar #" + k + ".");
+            tell(t2, "\u{1F9EA} " + unitName(d.unit) + " caught your load in a jar for the farm, sugar: " + ml(got) + ", jar #" + k + ".");
             saveLedger();
           } else if (jar || got < 1) workSay(d, "use.finish", { t: tn });
         } else {
           workSay(d, j.relief ? "relief.done" : "use.finish", { t: tn });
-          arouse(t, 100, 100);
-          if (j.hole && makesSemen(t)) try {
-            cumInto(t, d.mn, [j.hole], (m) => log("Drone service, " + plainName(t) + " \u2192 " + plainName(d.mn) + ": " + m), true);
+          arouse(t2, 100, 100);
+          if (j.hole && makesSemen(t2)) try {
+            cumInto(t2, d.mn, [j.hole], (m) => log("Drone service, " + plainName(t2) + " \u2192 " + plainName(d.mn) + ": " + m), true);
             if (d.type === "nugget") nuggetFilled(d.mn);
           } catch (e) {
             warn("drone service load:", e);
@@ -80410,7 +80780,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
         const doneKey = j.relief ? "" : j.cased ? "case.use.done" : "use.done";
         if (doneKey) later(() => workSay(d, doneKey, { t: tn }), 6e3);
-        markSeen(j.relief ? "relief" : "serve", t);
+        markSeen(j.relief ? "relief" : "serve", t2);
         droneEndJob(d);
         return;
       }
@@ -80418,29 +80788,29 @@ The drones never all make it to the case. %u stays as it is, achin'.
         j.i++;
         if (j.i < j.n) {
           workSay(d, j.drone ? j.tCased ? "dd.case.beat" : "dd.beat" : "breed.beat", { t: tn });
-          arouse(t, 15, 95);
+          arouse(t2, 15, 95);
           arouse(d.mn, 15, 95);
           if (j.drone && j.i === 1) ddOn(d, j, "bred");
           return;
         }
         let bred = false;
         try {
-          okBreed(d.mn, t);
-          bred = !!cumInto(d.mn, t, [j.hole || "vulva"], (m) => log("Drone breedin', " + plainName(d.mn) + " \u2192 " + plainName(t) + ": " + m), true);
+          okBreed(d.mn, t2);
+          bred = !!cumInto(d.mn, t2, [j.hole || "vulva"], (m) => log("Drone breedin', " + plainName(d.mn) + " \u2192 " + plainName(t2) + ": " + m), true);
         } catch (e) {
           warn("drone breed:", e);
         }
         if (bred) {
           workSay(d, j.drone ? j.tCased ? "dd.case.done" : "dd.done" : "breed.done", { t: tn });
           arouse(d.mn, 100, 100);
-          arouse(t, 25, 100);
+          arouse(t2, 25, 100);
           try {
             ddBred(d, j);
           } catch (e) {
             warn("drone stud book:", e);
           }
         } else workSay(d, j.drone ? "dd.refused" : "breed.refused", { t: tn });
-        markSeen(j.drone ? "dbreed" : "breed", t);
+        markSeen(j.drone ? "dbreed" : "breed", t2);
         droneEndJob(d);
       }
     }
@@ -80497,12 +80867,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const behind = d.type === "sex" && quotaBehind(d, now), gap = behind ? DY.BEG_GAP_HARD_MIN : BEG_GAP_MIN;
       const p = posOf(d.mn);
       if (!p) return;
-      const near2 = roomFolk().filter((t2) => t2 !== d.mn && !onShiftDrone(t2) && onMap(t2) && droneDist(posOf(t2), p) <= 3 && now - (workSeen().get("beg:" + d.mn + ":" + t2) || 0) > gap * 6e4 && (d.type === "sex" || free || rec(t2) && makesSemen(t2)));
+      const near2 = roomFolk().filter((t3) => t3 !== d.mn && !onShiftDrone(t3) && onMap(t3) && droneDist(posOf(t3), p) <= 3 && now - (workSeen().get("beg:" + d.mn + ":" + t3) || 0) > gap * 6e4 && (d.type === "sex" || free || rec(t3) && makesSemen(t3)));
       if (!near2.length) return;
-      const t = near2[Math.floor(Math.random() * near2.length)];
+      const t2 = near2[Math.floor(Math.random() * near2.length)];
       d.begAt = now + workRand(behind ? DY.BEG_HARD_MIN : BEG_EVERY_MIN) * 6e4;
-      workSeen().set("beg:" + d.mn + ":" + t, now);
-      workSay(d, behind ? "quota.beg" : d.type === "sex" ? "use.offer" : free ? "free.offer" : "breed.beg", { t: plainName(t), k: quotaWords(d) });
+      workSeen().set("beg:" + d.mn + ":" + t2, now);
+      workSay(d, behind ? "quota.beg" : d.type === "sex" ? "use.offer" : free ? "free.offer" : "breed.beg", { t: plainName(t2), k: quotaWords(d) });
     }
     function workEnded(j) {
       if (j && j.t && workTaken().get(j.t) !== void 0) workTaken().delete(j.t);
@@ -80704,6 +81074,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       tp.totals.received += amt;
       tp.lastStud = stud;
       try {
+        hookedDose(t, stud, amt, "cum", hole);
+      } catch (e) {
+        warn("hooked:", e);
+      }
+      try {
         holeTook(mn, hole, amt);
       } catch (e) {
         warn("holes:", e);
@@ -80760,8 +81135,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const want = String((args || []).join(" ") || "").trim(), byUnit = want.replace(/[^0-9]/g, "");
       let d = n[0];
       if (want) {
-        const t = resolveTarget(want);
-        d = n.find((x) => x.mn === t) || byUnit && n.find((x) => x.unit === byUnit) || null;
+        const t2 = resolveTarget(want);
+        d = n.find((x) => x.mn === t2) || byUnit && n.find((x) => x.unit === byUnit) || null;
         if (!d) return R("\u{1FAA7} That one isn't on display, sugar. On display: " + n.map(droneLabel).join(", ") + ".");
       } else if (n.length > 1) return R("\u{1FAA7} On display: " + n.map(droneLabel).join(", ") + ". ?drone look <who> reads one placard.");
       const mn = d.mn, p = prodOf(mn), r = rec(mn), mins = Math.max(1, Math.round((Date.now() - (d.caseSince || d.since)) / 6e4));
@@ -80785,9 +81160,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (d.cased && charFor(sender) && sender !== mn) lines.push("?drone use " + unitName(d.unit) + ": walk up and use it yourself.");
       R(lines.join("\n"));
     }
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __nug: { nuggetTick, nuggetDrip, nuggetPump, nuggetLook, caseSires, caseHole, caseJar, holdRoom, trapFill, doCum: (s, t, h) => {
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __nug: { nuggetTick, nuggetDrip, nuggetPump, nuggetLook, caseSires, caseHole, caseJar, holdRoom, trapFill, doCum: (s, t2, h) => {
       const said = [];
-      const done = doCum(s, t, h, (m) => said.push(m), true);
+      const done = doCum(s, t2, h, (m) => said.push(m), true);
       return { done, said };
     } } });
     const DRONE_DENY_HOLD_MS = 10 * 6e4;
@@ -80879,8 +81254,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const ready = (x) => droneUsable(x) && !x.job && onMap(x.mn) && hasCompanion(x.mn);
       let d = null;
       if (a.length) {
-        const t = resolveTarget(a.join(" ")), byUnit = a.join("").replace(/[^0-9]/g, "");
-        d = all.find((x) => x.mn === t) || byUnit && all.find((x) => x.unit === byUnit) || null;
+        const t2 = resolveTarget(a.join(" ")), byUnit = a.join("").replace(/[^0-9]/g, "");
+        d = all.find((x) => x.mn === t2) || byUnit && all.find((x) => x.unit === byUnit) || null;
         if (!d) return R("\u{1F916} That's not a drone on shift, sugar. ?drones shows who is.");
         if (d.type === "nugget" && d.cased && !nuggetOpen(d)) return R("\u{1FA9F} " + droneLabel(d) + " is glass only right now, sugar: its case opens " + visitWords(d).replace(/^open /, "") + ". Look all you like, and ?drone tap the glass.");
         if (d.job && d.job.kind === "bench") return R("\u{1FAB5} " + droneLabel(d) + " is over the use bench, sugar: walk up and ?use it there.");
@@ -80928,14 +81303,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function droneAssignCmd(sender, args, R) {
       const a = (args || []).map(String).filter(Boolean), kind = droneKindFrom(a[a.length - 1]);
       if (a.length < 2 || !kind) return R("?drone assign <who> <kind>: makes a drone on shift another kind, hardcore too. Kinds: " + Object.keys(DRONE_TYPES).join(", ") + ". For proprietors, and the drone's own owner and lovers.");
-      const t = resolveTarget(a.slice(0, -1).join(" ")), d = t && dronesNow().get(t);
-      if (!d || !charFor(t)) return R((t ? plainName(t) : "That one") + " isn't on shift as a drone, sugar.");
-      if (t === sender && d.hard) return R("Not on your own hardcore shift, sugar. A keyholder reassigns you.");
-      if (t !== sender && !canReleaseDrone(sender, t)) return R("Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can reassign that drone.");
+      const t2 = resolveTarget(a.slice(0, -1).join(" ")), d = t2 && dronesNow().get(t2);
+      if (!d || !charFor(t2)) return R((t2 ? plainName(t2) : "That one") + " isn't on shift as a drone, sugar.");
+      if (t2 === sender && d.hard) return R("Not on your own hardcore shift, sugar. A keyholder reassigns you.");
+      if (t2 !== sender && !canReleaseDrone(sender, t2)) return R("Only a proprietor, or " + plainName(t2) + "'s own owner or lovers, can reassign that drone.");
       if (d.type === kind) return R("\u{1F916} " + droneLabel(d) + " is a " + DRONE_TYPES[kind].label.toLowerCase() + " already, sugar.");
-      if (!hasCompanion(t)) return R("\u{1F916} " + droneLabel(d) + "'s Companion isn't answerin', sugar, so it can't be rewritten right now.");
-      enqueue(makeMsg("drone", { do: "kind", kind, by: plainName(sender) }, t));
-      audit(sender, "DRONE_ASSIGN", t + " " + d.type + " > " + kind);
+      if (!hasCompanion(t2)) return R("\u{1F916} " + droneLabel(d) + "'s Companion isn't answerin', sugar, so it can't be rewritten right now.");
+      enqueue(makeMsg("drone", { do: "kind", kind, by: plainName(sender) }, t2));
+      audit(sender, "DRONE_ASSIGN", t2 + " " + d.type + " > " + kind);
       R("\u{1F916} " + droneLabel(d) + " is bein' rewritten into a " + DRONE_TYPES[kind].label.toLowerCase() + ".");
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __shift: { droneShiftTick, droneDenyOff, droneCount, droneReport, droneUseCmd, droneAssignCmd, droneUsable, tallyOn, caseShownBy, CASE_USE_KEY, breedConsent, stockPlayOk, droneExtra } });
@@ -80980,10 +81355,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (group === "ItemNipples") return { name: tool ? "SpankItem" : "Pinch", group };
       return { name: tool ? "SpankItem" : "Spank", group };
     }
-    function corrClose(d, t) {
-      const p = posOf(d.mn), q = posOf(t);
+    function corrClose(d, t2) {
+      const p = posOf(d.mn), q = posOf(t2);
       if (p && q && droneDist(p, q) > 1) {
-        const b = spotBeside(t);
+        const b = spotBeside(t2);
         if (b) {
           lead(d.mn, b, false, "to correct its pupil");
           return 2400;
@@ -80992,24 +81367,24 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return 300;
     }
     function corrLand(d, j, key, place, act, n, add) {
-      const t = j.t, k = Math.max(1, Math.min(3, n | 0 || 1));
-      if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "swat", key, vars: { t: plainName(t), a: j.a, z: place }, t, act, n: k, now: true }, d.mn));
-      if (add > 0 && act.group !== "ItemBreast" && act.group !== "ItemNipples" && hasCompanion(t)) enqueue(makeMsg("rosy", { add: Math.round(add * k * 1e3) / 1e3 }, t));
-      corrFirstTell(t);
-      audit(d.mn, "TRAIN_CORRECT", t + " " + key + " " + place + (k > 1 ? " x" + k : ""));
+      const t2 = j.t, k = Math.max(1, Math.min(3, n | 0 || 1));
+      if (hasCompanion(d.mn)) enqueue(makeMsg("drone", { do: "swat", key, vars: { t: plainName(t2), a: j.a, z: place }, t: t2, act, n: k, now: true }, d.mn));
+      if (add > 0 && act.group !== "ItemBreast" && act.group !== "ItemNipples" && hasCompanion(t2)) enqueue(makeMsg("rosy", { add: Math.round(add * k * 1e3) / 1e3 }, t2));
+      corrFirstTell(t2);
+      audit(d.mn, "TRAIN_CORRECT", t2 + " " + key + " " + place + (k > 1 ? " x" + k : ""));
     }
-    function corrFirstTell(t) {
-      const T0 = trainOf(t);
+    function corrFirstTell(t2) {
+      const T0 = trainOf(t2);
       if (!T0 || T0.corrTold) return;
       T0.corrTold = true;
       saveLedger();
-      const firm = corrMode(t) === "firm";
-      later(() => tell(t, "\u{1F393} That was a correction, sugar. On a path, a miss earns one. " + (firm ? "You're on Firm: the crop (the stock strap for cows), and fightin' a cue earns a counted set. Rump and thighs only, never anywhere else. ?path corrections gentle for just the hand, ?path corrections off to stop them." : "You're on Gentle: the drone's hand, on your rump or thighs, never anywhere else. ?path corrections off stops them; ?path corrections firm brings the crop and counted sets.") + " It's in your \u{1F33E} panel's \u{1F393} Training too. ?safe always stops a lesson."), 2500);
+      const firm = corrMode(t2) === "firm";
+      later(() => tell(t2, "\u{1F393} That was a correction, sugar. On a path, a miss earns one. " + (firm ? "You're on Firm: the crop (the stock strap for cows), and fightin' a cue earns a counted set. Rump and thighs only, never anywhere else. ?path corrections gentle for just the hand, ?path corrections off to stop them." : "You're on Gentle: the drone's hand, on your rump or thighs, never anywhere else. ?path corrections off stops them; ?path corrections firm brings the crop and counted sets.") + " It's in your \u{1F33E} panel's \u{1F393} Training too. ?safe always stops a lesson."), 2500);
     }
     function trainCorrect(d, j, how) {
-      const t = j.t, mode = corrMode(t), T0 = trainOf(t), L0 = lessonsNow().get(t);
+      const t2 = j.t, mode = corrMode(t2), T0 = trainOf(t2), L0 = lessonsNow().get(t2);
       if (mode === "off" || !T0 || !L0 || d.job !== j) return 0;
-      const wait = corrClose(d, t), v = { t: plainName(t), a: j.a };
+      const wait = corrClose(d, t2), v = { t: plainName(t2), a: j.a };
       if (how === "fought") {
         if (mode === "firm" && setsToday(T0) < SETS_PER_DAY) {
           setStart(d, j, L0, wait);
@@ -81021,7 +81396,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return wait + 2500;
       }
       if (how === "owed" || how === "forgot") trainSay(d, how === "owed" ? "manners.owed" : "manners.forgot", v);
-      const chest = how === "sloppy" && corrChestOn(t) && Math.random() < 0.5;
+      const chest = how === "sloppy" && corrChestOn(t2) && Math.random() < 0.5;
       const place = corrPlace(how, j.path, chest), act = corrAct(d, mode, place);
       const key = how === "sloppy" ? (chest ? "corr.chest" : "corr.tap") + (mode === "firm" ? ".firm" : "") : mode === "firm" ? "corr.firm" : "corr.gentle";
       const add = how === "sloppy" ? ROSY_ADD.tap : mode === "firm" ? ROSY_ADD.firm : ROSY_ADD.swat;
@@ -81029,23 +81404,23 @@ The drones never all make it to the case. %u stays as it is, achin'.
       later(() => {
         if (d.job === j) corrLand(d, j, key, place, act, 1, add);
       }, at);
-      if (how !== "forgot" && trainShownRank(t, j.path) >= MANNERS_RANK) L0.thanks = { until: Date.now() + at + MANNERS_MS };
+      if (how !== "forgot" && trainShownRank(t2, j.path) >= MANNERS_RANK) L0.thanks = { until: Date.now() + at + MANNERS_MS };
       return at + 1500;
     }
     function setStart(d, j, L0, wait) {
-      const t = j.t, T0 = trainOf(t), n = SET_SIZE[0] + Math.floor(Math.random() * (SET_SIZE[1] - SET_SIZE[0] + 1));
+      const t2 = j.t, T0 = trainOf(t2), n = SET_SIZE[0] + Math.floor(Math.random() * (SET_SIZE[1] - SET_SIZE[0] + 1));
       setsBump(T0);
       saveLedger();
       L0.set = { n, i: 0, lost: 0, wait: false, next: Date.now() + (wait || 0) + 4e3, until: 0 };
       j.setMs = (j.setMs || 0) + 6 * 6e4;
       later(() => {
-        if (d.job === j) trainSay(d, "set.start", { t: plainName(t), a: j.a, k: countWord(n) });
+        if (d.job === j) trainSay(d, "set.start", { t: plainName(t2), a: j.a, k: countWord(n) });
       }, wait || 0);
       if (!T0.setTold) {
         T0.setTold = true;
-        later(() => tell(t, "\u{1F393} A counted set, sugar: " + n + '. Count each one out loud as it lands, like "one, thank you, Trainer". Lose count and it starts over, twice at most. ?safe stops it, always.'), 1500 + (wait || 0));
+        later(() => tell(t2, "\u{1F393} A counted set, sugar: " + n + '. Count each one out loud as it lands, like "one, thank you, Trainer". Lose count and it starts over, twice at most. ?safe stops it, always.'), 1500 + (wait || 0));
       }
-      audit(d.mn, "TRAIN_SET", t + " " + n);
+      audit(d.mn, "TRAIN_SET", t2 + " " + n);
     }
     function setStep(d, j, L0, now) {
       const S = L0.set;
@@ -81429,8 +81804,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const n = parseInt(num[1], 10), byUnit = all.find((x) => parseInt(x.unit, 10) === n);
         if (byUnit) return byUnit;
       }
-      const t = resolveTarget(a);
-      return t && all.find((x) => x.mn === t) || null;
+      const t2 = resolveTarget(a);
+      return t2 && all.find((x) => x.mn === t2) || null;
     }
     function dpArgs(args) {
       const a = (args || []).map(String).filter(Boolean), who = [];
@@ -81889,8 +82264,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (tr && tr.job && tr.job.kind === "correcting" && tr.job.t === d.mn) droneEndJob(tr, true);
       }
       if (j.kind === "correcting") {
-        const t = dronesNow().get(j.t);
-        if (t && t.job && t.job.kind === "correct" && t.job.tr === d.mn) t.job.tr = 0;
+        const t2 = dronesNow().get(j.t);
+        if (t2 && t2.job && t2.job.kind === "correct" && t2.job.tr === d.mn) t2.job.tr = 0;
       }
     }
     function dpSafe(mn) {
@@ -82089,12 +82464,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function droneRankCmd(sender, args, R) {
       const a = (args || []).map(String).filter(Boolean);
-      const t = a.length ? (dpFind(a.join(" ")) || {}).mn || resolveTarget(a.join(" ")) : sender;
-      if (!t) return R("\u{1F916} Nobody by that name about, sugar.");
-      const s = dpState(t);
-      if (!s) return R("\u{1F916} " + (t === sender ? "You've never worked a shift as a drone, sugar." : plainName(t) + " has never worked a shift as a drone."));
-      const mine = t === sender || canReleaseDrone(sender, t);
-      R("\u{1F916} " + (t === sender ? "You're" : plainName(t) + " is") + " " + s.rankName + " as a " + s.label.toLowerCase() + (s.unit ? ", " + unitName(s.unit) : "") + "." + (mine ? " Protocols average " + s.score + "; " + s.hours + " hours on shift, " + s.jobs + " jobs, " + s.insp + " inspection" + (s.insp === 1 ? "" : "s") + " passed." + (s.next.length ? " " + s.nextName + " needs " + s.next.join(", ") + "." : " That's the top.") + "\n" + s.protos.map((x) => "  \u2022 " + x.say + ": " + x.v + " (" + STAGE_NAME[x.stage] + ")").join("\n") + (s.kinds.length > 1 ? "\nOther kinds: " + s.kinds.filter((x) => x.k !== s.kind).map((x) => x.label + " " + x.rankName).join(", ") + "." : "") + (s.owed ? "\nOwed: " + s.owed + " stroke" + (s.owed === 1 ? "" : "s") + "." : "") + (s.trigger ? "\nIts number reaches it off shift." : "") : ""));
+      const t2 = a.length ? (dpFind(a.join(" ")) || {}).mn || resolveTarget(a.join(" ")) : sender;
+      if (!t2) return R("\u{1F916} Nobody by that name about, sugar.");
+      const s = dpState(t2);
+      if (!s) return R("\u{1F916} " + (t2 === sender ? "You've never worked a shift as a drone, sugar." : plainName(t2) + " has never worked a shift as a drone."));
+      const mine = t2 === sender || canReleaseDrone(sender, t2);
+      R("\u{1F916} " + (t2 === sender ? "You're" : plainName(t2) + " is") + " " + s.rankName + " as a " + s.label.toLowerCase() + (s.unit ? ", " + unitName(s.unit) : "") + "." + (mine ? " Protocols average " + s.score + "; " + s.hours + " hours on shift, " + s.jobs + " jobs, " + s.insp + " inspection" + (s.insp === 1 ? "" : "s") + " passed." + (s.next.length ? " " + s.nextName + " needs " + s.next.join(", ") + "." : " That's the top.") + "\n" + s.protos.map((x) => "  \u2022 " + x.say + ": " + x.v + " (" + STAGE_NAME[x.stage] + ")").join("\n") + (s.kinds.length > 1 ? "\nOther kinds: " + s.kinds.filter((x) => x.k !== s.kind).map((x) => x.label + " " + x.rankName).join(", ") + "." : "") + (s.owed ? "\nOwed: " + s.owed + " stroke" + (s.owed === 1 ? "" : "s") + "." : "") + (s.trigger ? "\nIts number reaches it off shift." : "") : ""));
     }
     if (W.__FARMHAND_TEST__) W.__dpath = { dpOf, dpKind, dpVal, dpSetVal, dpStats, dpRank, dpRankCheck, dpTick, dpWork, dpFind, dpArgs, inspectStart, inspectStep, inspectEnd, correctStart, correctStep, correctEnd, dpStroke, dpHeard, dpTrigger, dpTriggerWhy, dpFired, dpPlant, dpSecondCount, dpFadeTick, dpState, dpSafe, dpQuiet, dpProgDone, dpStandbyHeard, DP_QUIET };
     const DS = {
@@ -82156,7 +82531,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (near2(/^barn$/, 3)) return "barn";
       return "yard";
     }
-    const dsFolk = (mn) => roomFolk().filter((t) => t !== mn && !onShiftDrone(t) && onMap(t)).map(posOf).filter(Boolean);
+    const dsFolk = (mn) => roomFolk().filter((t2) => t2 !== mn && !onShiftDrone(t2) && onMap(t2)).map(posOf).filter(Boolean);
     function dsPick(d) {
       const folk = dsFolk(d.mn);
       if (!folk.length) return null;
@@ -82213,16 +82588,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const back = /^(back|free|go|release|off)$/i.test(a[a.length - 1] || "") && a.length >= 2;
       const where = back ? "" : a.length >= 2 ? String(a[a.length - 1]).toLowerCase() : "here";
       const who = (back || a.length >= 2 ? a.slice(0, -1) : a).join(" ");
-      const t = resolveTarget(who);
-      if (!t) return R("?drone send <who> here: parks a drone where you're standin' for " + DS.PARK_MIN + " minutes, no jobs, no movin' on. ?drone send <who> <spot> sends it to one of the ?spot spots, ?drone send <who> back lets it go. For proprietors, and the drone's own owner and lovers.");
-      const d = dronesNow().get(t);
-      if (!d || !charFor(t)) return R(plainName(t) + " isn't on shift as a drone here, sugar.");
-      if (!canReleaseDrone(sender, t)) return R("Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can send that drone anywhere.");
+      const t2 = resolveTarget(who);
+      if (!t2) return R("?drone send <who> here: parks a drone where you're standin' for " + DS.PARK_MIN + " minutes, no jobs, no movin' on. ?drone send <who> <spot> sends it to one of the ?spot spots, ?drone send <who> back lets it go. For proprietors, and the drone's own owner and lovers.");
+      const d = dronesNow().get(t2);
+      if (!d || !charFor(t2)) return R(plainName(t2) + " isn't on shift as a drone here, sugar.");
+      if (!canReleaseDrone(sender, t2)) return R("Only a proprietor, or " + plainName(t2) + "'s own owner or lovers, can send that drone anywhere.");
       if (back) {
         if (!dsParked(d)) return R(unitName(d.unit) + " isn't parked, hon: it's already movin' on by itself.");
         d.stand.pin = 0;
         d.standNext = Date.now() + 6e4;
-        audit(sender, "DRONE_SEND", t + " back");
+        audit(sender, "DRONE_SEND", t2 + " back");
         return R("\u{1F916} " + unitName(d.unit) + " is let go: it picks its own standby spots again.");
       }
       let spot = null, name = where;
@@ -82242,8 +82617,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
       dsGo(d, name, spot, "sent by " + plainName(sender), Date.now() + DS.PARK_MIN * 6e4);
-      audit(sender, "DRONE_SEND", t + " " + name);
-      return R("\u{1F916} " + unitName(d.unit) + " is sent " + (where === "here" ? "to you" : "to " + where) + ", and stays parked there " + DS.PARK_MIN + " minutes: no jobs, no movin' on. ?drone send " + plainName(t) + " back lets it go sooner.");
+      audit(sender, "DRONE_SEND", t2 + " " + name);
+      return R("\u{1F916} " + unitName(d.unit) + " is sent " + (where === "here" ? "to you" : "to " + where) + ", and stays parked there " + DS.PARK_MIN + " minutes: no jobs, no movin' on. ?drone send " + plainName(t2) + " back lets it go sooner.");
     }
     function dsList(R) {
       const D = [...dronesNow().values()].filter((d) => charFor(d.mn));
@@ -82289,8 +82664,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       relieved: (j) => "bein' seen to by " + unitName((dronesNow().get(j.by) || {}).unit || "00")
     };
     function drHeld(d, now) {
-      const t = now || Date.now();
-      return !!(d.reboot && d.reboot > t || d.ooo && d.ooo.until > t || d.sync && d.sync.until > t || d.order && d.order.until > t);
+      const t2 = now || Date.now();
+      return !!(d.reboot && d.reboot > t2 || d.ooo && d.ooo.until > t2 || d.sync && d.sync.until > t2 || d.order && d.order.until > t2);
     }
     function drStatus(d) {
       const now = Date.now();
@@ -82359,30 +82734,30 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return;
       }
       if (j.kind === "inspecting") {
-        const t = dronesNow().get(j.t);
-        if (!t || !charFor(t.mn)) {
+        const t2 = dronesNow().get(j.t);
+        if (!t2 || !charFor(t2.mn)) {
           droneEndJob(d, true);
           return;
         }
         if (j.step === "walk") {
-          if (droneDist(posOf(d.mn), posOf(t.mn)) <= 2) {
+          if (droneDist(posOf(d.mn), posOf(t2.mn)) <= 2) {
             j.step = "watch";
             j.at = now;
-            if (t.job && t.job.kind === "waiting") t.job = null;
-            if (t.job) {
+            if (t2.job && t2.job.kind === "waiting") t2.job = null;
+            if (t2.job) {
               droneEndJob(d, true);
               return;
             }
-            inspectStart(t, d.mn, { senior: d });
+            inspectStart(t2, d.mn, { senior: d });
             return;
           }
           if (now - j.leg > DR.SENIOR_WALK_MS) {
-            if (t.job && t.job.kind === "waiting") droneEndJob(t, true);
+            if (t2.job && t2.job.kind === "waiting") droneEndJob(t2, true);
             droneEndJob(d, true);
           }
           return;
         }
-        if (now - j.at > 16 * 6e4 || !t.job || t.job.kind !== "inspect") droneEndJob(d, true);
+        if (now - j.at > 16 * 6e4 || !t2.job || t2.job.kind !== "inspect") droneEndJob(d, true);
         return;
       }
       if (j.kind === "waiting") {
@@ -82403,9 +82778,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const DR_ORDERS = [["furniture", /\b(furniture|footrest|foot ?stool|ottoman|all fours|(?:be|make) (?:a|the|my|our) table)\b/i], ["kneel", /\b(kneel|on (its|your) knees)\b/i], ["attention", /\b(attention|ten-?hut)\b/i], ["rise", /\b(rise|stand up|get up|on (its|your) feet)\b/i]];
     const DR_DID = { kneel: "knelt", attention: "came to attention", rise: "got up off its knees", furniture: "got down on all fours as furniture" };
     function drOrderHeard(mn, by, text) {
-      const d = dronesNow().get(mn), t = String(text || "");
-      if (!d || t.length > 120 || !(isProprietor(by) || canReleaseDrone(by, mn))) return false;
-      const o = (DR_ORDERS.find(([k, re]) => (k !== "furniture" || d.type === "labour") && re.test(t)) || [])[0];
+      const d = dronesNow().get(mn), t2 = String(text || "");
+      if (!d || t2.length > 120 || !(isProprietor(by) || canReleaseDrone(by, mn))) return false;
+      const o = (DR_ORDERS.find(([k, re]) => (k !== "furniture" || d.type === "labour") && re.test(t2)) || [])[0];
       if (!o || d.type === "nugget") return false;
       if (d.job || drHeld(d, Date.now()) || !hasCompanion(mn)) return true;
       drOrder(d, o, by);
@@ -82462,9 +82837,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (pr && heard(pr, text, { unit: d.unit })) d.order.ack = inProtocol(text, dpRank(d.mn, d.type)) ? "yes" : "out";
       }
       if (/\bsync\w*\b/i.test(text)) {
-        const t = [...dronesNow().values()].find((x) => x !== d && unitCalled(text, x.unit));
-        if (t) {
-          drSyncAsk(d, t, d.mn, null);
+        const t2 = [...dronesNow().values()].find((x) => x !== d && unitCalled(text, x.unit));
+        if (t2) {
+          drSyncAsk(d, t2, d.mn, null);
           return;
         }
       }
@@ -82485,7 +82860,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function drReboot(d, why, by) {
       const now = Date.now();
-      d.reboots = (d.reboots || []).filter((t) => now - t < DR.OOO_WIN);
+      d.reboots = (d.reboots || []).filter((t2) => now - t2 < DR.OOO_WIN);
       if (!by) {
         d.reboots.push(now);
         if (d.reboots.length >= DR.OOO_AFTER) {
@@ -82494,7 +82869,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           return "out";
         }
       }
-      const again = !by && d.reboots.filter((t) => now - t < DR.REBOOT_GAP).length >= 2, ms = again ? DR.REBOOT2_MS : DR.REBOOT_MS;
+      const again = !by && d.reboots.filter((t2) => now - t2 < DR.REBOOT_GAP).length >= 2, ms = again ? DR.REBOOT2_MS : DR.REBOOT_MS;
       if (d.sync) drSyncEnd(d, "reboot");
       if (d.job) droneEndJob(d, true);
       d.order = null;
@@ -82579,8 +82954,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const BOARD_PTS = { job: 2, use: 2, insp: 5, order: 1, sync: 1, slip: -2, reboot: -3 };
     const boardDayKey = () => {
-      const t = /* @__PURE__ */ new Date();
-      return t.getFullYear() + "-" + (t.getMonth() + 1) + "-" + t.getDate();
+      const t2 = /* @__PURE__ */ new Date();
+      return t2.getFullYear() + "-" + (t2.getMonth() + 1) + "-" + t2.getDate();
     };
     function boardOf() {
       const k = boardDayKey();
@@ -82625,23 +83000,23 @@ The drones never all make it to the case. %u stays as it is, achin'.
       R("\u{1F916} The drone board, today:\n" + rows.map(([mn, u], i) => "  " + (i + 1) + ". " + unitName(u.unit) + " (" + plainName(Number(mn)) + ", " + kindLabel(u.kind) + "): " + u.pts + " \xB7 " + boardTally(u) + (u.c.slip ? ", " + u.c.slip + " fault" + (u.c.slip === 1 ? "" : "s") : "") + (u.c.reboot ? ", " + u.c.reboot + " reboot" + (u.c.reboot === 1 ? "" : "s") : "") + (Number(mn) === B.top ? " \u2605" : "")).join("\n") + "\nEvery two hours, with two or more on it, the top one's named Unit of the shift.");
     }
     const syncOk = (x, now) => !!(x && charFor(x.mn) && onMap(x.mn) && hasCompanion(x.mn) && !x.job && !x.prog && !drHeld(x, now) && x.type !== "nugget");
-    function drSyncAsk(d, t, by, R) {
+    function drSyncAsk(d, t2, by, R) {
       R = R || (() => {
       });
       const now = Date.now();
-      if (!syncOk(d, now) || !syncOk(t, now)) return R("\u{1F916} Both have to be free, on the map and out of any case to sync, sugar.");
-      const asks = state.droneSyncAsks || (state.droneSyncAsks = /* @__PURE__ */ new Map()), back = asks.get(t.mn);
+      if (!syncOk(d, now) || !syncOk(t2, now)) return R("\u{1F916} Both have to be free, on the map and out of any case to sync, sugar.");
+      const asks = state.droneSyncAsks || (state.droneSyncAsks = /* @__PURE__ */ new Map()), back = asks.get(t2.mn);
       const accepted = back && back.t === d.mn && now - back.at < DR.SYNC_ASK_MS;
-      if (by === d.mn && !accepted && now - dpOwnSpoke(t.mn) < DP_LIVE_MS) {
-        if (asks.get(d.mn) && asks.get(d.mn).t === t.mn && now - asks.get(d.mn).at < DR.SYNC_ASK_MS) return R("\u{1F916} Already asked. " + unitName(t.unit) + " has till the two minutes are up.");
-        asks.set(d.mn, { t: t.mn, at: now });
-        droneSay(d.mn, "sync.ask", { t: unitName(t.unit) });
-        tell(t.mn, "\u{1F916} " + unitName(d.unit) + " asks to sync with you: ?drone sync " + d.unit + ', the \u21C4 by it on your screen, or say "sync, ' + unitName(d.unit) + '" within two minutes.');
-        return R("\u{1F916} Asked. " + unitName(t.unit) + " is at the keyboard: it has two minutes to ask you back.");
+      if (by === d.mn && !accepted && now - dpOwnSpoke(t2.mn) < DP_LIVE_MS) {
+        if (asks.get(d.mn) && asks.get(d.mn).t === t2.mn && now - asks.get(d.mn).at < DR.SYNC_ASK_MS) return R("\u{1F916} Already asked. " + unitName(t2.unit) + " has till the two minutes are up.");
+        asks.set(d.mn, { t: t2.mn, at: now });
+        droneSay(d.mn, "sync.ask", { t: unitName(t2.unit) });
+        tell(t2.mn, "\u{1F916} " + unitName(d.unit) + " asks to sync with you: ?drone sync " + d.unit + ', the \u21C4 by it on your screen, or say "sync, ' + unitName(d.unit) + '" within two minutes.');
+        return R("\u{1F916} Asked. " + unitName(t2.unit) + " is at the keyboard: it has two minutes to ask you back.");
       }
       asks.delete(d.mn);
-      asks.delete(t.mn);
-      const a = accepted ? t : d, b = a === d ? t : d;
+      asks.delete(t2.mn);
+      const a = accepted ? t2 : d, b = a === d ? t2 : d;
       drSyncStart(a, b, by);
       return R("\u{1F916} Synced: " + unitName(a.unit) + " leads, " + unitName(b.unit) + " follows, five minutes.");
     }
@@ -82703,9 +83078,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return drSyncAsk(x, y, sender, R);
       }
       if (!me) return R("\u{1F916} You're not on shift, sugar. A keyholder of two drones: ?drone sync <one> <other>.");
-      const t = dpFind(a.join(" "));
-      if (!t || t === me) return R("\u{1F916} That's not another drone on shift, sugar. ?drones shows who is.");
-      drSyncAsk(me, t, sender, R);
+      const t2 = dpFind(a.join(" "));
+      if (!t2 || t2 === me) return R("\u{1F916} That's not another drone on shift, sugar. ?drones shows who is.");
+      drSyncAsk(me, t2, sender, R);
     }
     function drSeniorTick(d, now) {
       if (!d.seniorNext) {
@@ -82720,49 +83095,49 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const J = [...dronesNow().values()].filter((x) => x !== d && !x.job && !x.prog && charFor(x.mn) && onMap(x.mn) && hasCompanion(x.mn) && !quietNow(x.mn) && !drHeld(x, now) && !dsParked(x, now) && dpRank(x.mn, x.type) < r && now - (x.juniorAt || 0) > DR.JUNIOR_GAP);
       if (!J.length) return false;
       const same = J.filter((x) => x.type === d.type);
-      const t = byNear(d, (same.length ? same : J).map((x) => x.mn)).map((mn) => dronesNow().get(mn))[0], b = spotBeside(t.mn);
+      const t2 = byNear(d, (same.length ? same : J).map((x) => x.mn)).map((mn) => dronesNow().get(mn))[0], b = spotBeside(t2.mn);
       if (!b) return false;
-      t.juniorAt = now;
-      t.job = { kind: "waiting", free: true, by: d.mn, at: now };
-      droneBusy(t.mn, true);
-      d.job = { kind: "inspecting", free: true, t: t.mn, step: "walk", at: now, leg: now };
+      t2.juniorAt = now;
+      t2.job = { kind: "waiting", free: true, by: d.mn, at: now };
+      droneBusy(t2.mn, true);
+      d.job = { kind: "inspecting", free: true, t: t2.mn, step: "walk", at: now, leg: now };
       droneBusy(d.mn, true);
-      droneSay(d.mn, "senior.go", { t: unitName(t.unit) });
+      droneSay(d.mn, "senior.go", { t: unitName(t2.unit) });
       later(() => {
-        if (t.job && t.job.kind === "waiting") droneSay(t.mn, "senior.wait", { t: unitName(d.unit) });
+        if (t2.job && t2.job.kind === "waiting") droneSay(t2.mn, "senior.wait", { t: unitName(d.unit) });
       }, 4e3);
       lead(d.mn, b, false, "to inspect a junior");
-      audit(d.mn, "DRONE_SENIOR", String(t.mn));
+      audit(d.mn, "DRONE_SENIOR", String(t2.mn));
       return true;
     }
-    function seniorAfter(t, j, owed, full) {
+    function seniorAfter(t2, j, owed, full) {
       const sd = dronesNow().get(j.senior);
-      if (!sd || !sd.job || sd.job.kind !== "inspecting" || sd.job.t !== t.mn) return;
-      const mode = corrMode(t.mn);
-      let ok = owed > 0 && full && mode !== "off" && !corrLocked(t.mn) && charFor(sd.mn) && hasCompanion(sd.mn);
+      if (!sd || !sd.job || sd.job.kind !== "inspecting" || sd.job.t !== t2.mn) return;
+      const mode = corrMode(t2.mn);
+      let ok = owed > 0 && full && mode !== "off" && !corrLocked(t2.mn) && charFor(sd.mn) && hasCompanion(sd.mn);
       if (ok) {
         try {
-          ok = setsToday(trainOf(t.mn, true)) < SETS_PER_DAY;
+          ok = setsToday(trainOf(t2.mn, true)) < SETS_PER_DAY;
         } catch (e) {
           ok = false;
         }
       }
       if (ok) {
         const n = Math.min(owed, CORRECT_MAX[mode]);
-        sd.job = { kind: "collect", free: true, t: t.mn, at: Date.now() };
-        droneSay(sd.mn, "senior.collect", { t: unitName(t.unit), k: countCap(n) });
+        sd.job = { kind: "collect", free: true, t: t2.mn, at: Date.now() };
+        droneSay(sd.mn, "senior.collect", { t: unitName(t2.unit), k: countCap(n) });
         later(() => {
           if (dronesNow().get(sd.mn) !== sd || !sd.job || sd.job.kind !== "collect") return;
-          if (dronesNow().get(t.mn) !== t || t.job || !charFor(t.mn)) {
+          if (dronesNow().get(t2.mn) !== t2 || t2.job || !charFor(t2.mn)) {
             droneEndJob(sd, true);
             return;
           }
           sd.job = null;
-          correctStart(t, sd.mn, n, sd, mode);
+          correctStart(t2, sd.mn, n, sd, mode);
         }, 4e3);
         return;
       }
-      droneSay(sd.mn, owed ? "senior.fault" : "senior.pass", { t: unitName(t.unit), k: String(owed) });
+      droneSay(sd.mn, owed ? "senior.fault" : "senior.pass", { t: unitName(t2.unit), k: String(owed) });
       droneEndJob(sd, true);
     }
     function drHandoverIn(d) {
@@ -82934,23 +83309,23 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (pd) return { t: pd.mn, drone: pd };
       }
       if (mode === "first" && drones.length) {
-        const t2 = byNear(d, drones.map((x) => x.mn))[0];
-        return { t: t2, drone: dronesNow().get(t2) };
+        const t3 = byNear(d, drones.map((x) => x.mn))[0];
+        return { t: t3, drone: dronesNow().get(t3) };
       }
       const all = herd.concat(mode === "herd" ? [] : drones.map((x) => x.mn));
       if (!all.length) return null;
-      const t = byNear(d, all.slice())[0];
-      return { t, drone: drones.find((x) => x.mn === t) || null };
+      const t2 = byNear(d, all.slice())[0];
+      return { t: t2, drone: drones.find((x) => x.mn === t2) || null };
     }
     function ddBreedBegin(d, x) {
-      const t = x.mn, hole = ddHole(t), cased = x.type === "nugget" && !!x.cased, now = Date.now();
-      const b = cased ? droneNear(posOf(t)) : spotBeside(t);
+      const t2 = x.mn, hole = ddHole(t2), cased = x.type === "nugget" && !!x.cased, now = Date.now();
+      const b = cased ? droneNear(posOf(t2)) : spotBeside(t2);
       if (!b || !hole) return false;
       x.job = { kind: "bred", free: true, by: d.mn, at: now };
-      droneBusy(t, true);
+      droneBusy(t2, true);
       dpSay(x, cased ? "dd.case.wait" : "dd.wait", { t: unitName(d.unit) });
-      workBegin(d, { kind: "breed", t, n: 3, drone: true, hole, tCased: cased, tn: unitName(x.unit) }, cased ? "dd.case.go" : "dd.go", b, "to breed " + unitName(x.unit));
-      audit(d.mn, "DRONE_BREED_DRONE", t + " " + hole);
+      workBegin(d, { kind: "breed", t: t2, n: 3, drone: true, hole, tCased: cased, tn: unitName(x.unit) }, cased ? "dd.case.go" : "dd.go", b, "to breed " + unitName(x.unit));
+      audit(d.mn, "DRONE_BREED_DRONE", t2 + " " + hole);
       return true;
     }
     function ddOn(d, j, what, wait) {
@@ -82963,8 +83338,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }, wait == null ? 3500 : wait);
     }
     function ddBred(d, j) {
-      const t = j.t;
-      const g = prodOf(t) && prodOf(t).preg;
+      const t2 = j.t;
+      const g = prodOf(t2) && prodOf(t2).preg;
       if (g && (g.sires || []).includes(d.mn)) {
         g.droneSires = g.droneSires || {};
         g.droneSires[d.mn] = d.unit;
@@ -82973,21 +83348,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
         saveLedger();
         return;
       }
-      const S = ddStudOf(), k = d.mn + ">" + t;
+      const S = ddStudOf(), k = d.mn + ">" + t2;
       S.pairs[k] = (S.pairs[k] || 0) + 1;
       S.n = (S.n || 0) + 1;
-      const x = dronesNow().get(t);
+      const x = dronesNow().get(t2);
       if (x && x.type === "nugget") {
         x.caseLoads = (x.caseLoads || 0) + 1;
         x.caseFrom = x.caseFrom || {};
         const w = unitName(d.unit);
         x.caseFrom[w] = (x.caseFrom[w] || 0) + 1;
-        const r = rec(t);
+        const r = rec(t2);
         if (r) {
           r.drone = r.drone || { ms: 0, shifts: 0 };
           r.drone.loads = (r.drone.loads || 0) + 1;
         }
-        nuggetFilled(t);
+        nuggetFilled(t2);
       }
       ddOn(d, j, "filled", 5e3);
       saveLedger();
@@ -83098,24 +83473,24 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function ddPairCmd(sender, args, R) {
       const a = (args || []).map(String).filter(Boolean);
-      let t = sender, i = 0;
+      let t2 = sender, i = 0;
       if (a.length >= 2 && !DD_PAIR.includes(a[0].toLowerCase())) {
         const x = dpFind(a[0]);
-        t = x ? x.mn : resolveTarget(a[0]);
+        t2 = x ? x.mn : resolveTarget(a[0]);
         i = 1;
-        if (!t) return R("Nobody by that name about, sugar.");
-        if (t !== sender && !canReleaseDrone(sender, t)) return R("\u{1F916} Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can set that drone's pairin'.");
+        if (!t2) return R("Nobody by that name about, sugar.");
+        if (t2 !== sender && !canReleaseDrone(sender, t2)) return R("\u{1F916} Only a proprietor, or " + plainName(t2) + "'s own owner or lovers, can set that drone's pairin'.");
       }
-      const m = String(a[i] || "").toLowerCase(), r = rec(t, true);
+      const m = String(a[i] || "").toLowerCase(), r = rec(t2, true);
       if (!r) return R("You need to be on the books for that, sugar. ?apply first!");
-      if (!DD_PAIR.includes(m)) return R("\u{1F916} ?drone pair herd|drones|first|pick: who a breedin' drone with a cock goes after between jobs. Herd: the herd only. Drones: the herd and the drones, whoever's nearest. First: drones first, then the herd. Pick: one unit first whenever it's free (?drone pick <unit>). A bonded mate always comes first. Now: " + dronePairOf(t) + ".");
+      if (!DD_PAIR.includes(m)) return R("\u{1F916} ?drone pair herd|drones|first|pick: who a breedin' drone with a cock goes after between jobs. Herd: the herd only. Drones: the herd and the drones, whoever's nearest. First: drones first, then the herd. Pick: one unit first whenever it's free (?drone pick <unit>). A bonded mate always comes first. Now: " + dronePairOf(t2) + ".");
       r.dronePair = m;
       if (m === "pick" && a[i + 1]) {
         const x = dpFind(a[i + 1]);
         r.dronePick = x ? x.unit : String(a[i + 1]).replace(/[^0-9]/g, "").slice(0, 4);
       }
       saveLedger();
-      R("\u{1F916} " + (t === sender ? "Your" : plainName(t) + "'s") + " pairin': " + {
+      R("\u{1F916} " + (t2 === sender ? "Your" : plainName(t2) + "'s") + " pairin': " + {
         herd: "the herd only",
         drones: "the herd and the drones, whoever's nearest",
         first: "drones first, then the herd",
@@ -83153,28 +83528,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return R("\u{1F916} " + droneLabel(x) + " and " + droneLabel(y) + " are bonded.");
       }
       if (!me) return R("\u{1F916} You have to be on shift to ask another drone, sugar. A keyholder of two drones: ?drone bond <one> <other>.");
-      const t = dpFind(a.join(" "));
-      if (!t || t === me) return R("\u{1F916} That's not another drone on shift, sugar. ?drones shows who is.");
-      if (bondOf(sender) === t.mn) return R("\u{1F916} You're already bonded to " + droneLabel(t) + ".");
-      const asks = state.droneBondAsks || (state.droneBondAsks = /* @__PURE__ */ new Map()), back = asks.get(t.mn);
+      const t2 = dpFind(a.join(" "));
+      if (!t2 || t2 === me) return R("\u{1F916} That's not another drone on shift, sugar. ?drones shows who is.");
+      if (bondOf(sender) === t2.mn) return R("\u{1F916} You're already bonded to " + droneLabel(t2) + ".");
+      const asks = state.droneBondAsks || (state.droneBondAsks = /* @__PURE__ */ new Map()), back = asks.get(t2.mn);
       if (back && back.t === sender && now - back.at < DD_BOND_ASK_MS) {
-        asks.delete(t.mn);
-        bondSet(sender, t.mn, 0);
-        return R("\u{1F916} Bonded: you and " + droneLabel(t) + ".");
+        asks.delete(t2.mn);
+        bondSet(sender, t2.mn, 0);
+        return R("\u{1F916} Bonded: you and " + droneLabel(t2) + ".");
       }
-      asks.set(sender, { t: t.mn, at: now });
-      droneSay(sender, "bond.ask", { t: unitName(t.unit) });
-      if (charFor(t.mn)) tell(t.mn, "\u{1F916} " + droneLabel(me) + " asks to bond with you: ?drone bond " + me.unit + " within ten minutes to say yes. Bonded drones stand by together, a breedin' or sex drone goes to its mate first, and a fault owed by one is owed by both.");
-      R("\u{1F916} Asked. " + droneLabel(t) + " has ten minutes to ask you back.");
+      asks.set(sender, { t: t2.mn, at: now });
+      droneSay(sender, "bond.ask", { t: unitName(t2.unit) });
+      if (charFor(t2.mn)) tell(t2.mn, "\u{1F916} " + droneLabel(me) + " asks to bond with you: ?drone bond " + me.unit + " within ten minutes to say yes. Bonded drones stand by together, a breedin' or sex drone goes to its mate first, and a fault owed by one is owed by both.");
+      R("\u{1F916} Asked. " + droneLabel(t2) + " has ten minutes to ask you back.");
     }
     function ddUnbondCmd(sender, args, R) {
       const a = (args || []).map(String).filter(Boolean);
-      const t = a.length ? (dpFind(a.join(" ")) || {}).mn || resolveTarget(a.join(" ")) : sender;
-      if (!t || !bondOf(t)) return R("\u{1F916} " + (t === sender ? "You're not bonded to anybody, sugar." : "They're not bonded to anybody, sugar."));
-      const b = bondOf(t);
-      if (t !== sender && b !== sender && !canReleaseDrone(sender, t) && !canReleaseDrone(sender, b)) return R("\u{1F916} Only the pair themselves, a proprietor, or one of their keyholders can break a bond.");
-      bondBreak(t, "asked", sender);
-      R("\u{1F916} " + plainName(t) + " and " + plainName(b) + " aren't bonded any more.");
+      const t2 = a.length ? (dpFind(a.join(" ")) || {}).mn || resolveTarget(a.join(" ")) : sender;
+      if (!t2 || !bondOf(t2)) return R("\u{1F916} " + (t2 === sender ? "You're not bonded to anybody, sugar." : "They're not bonded to anybody, sugar."));
+      const b = bondOf(t2);
+      if (t2 !== sender && b !== sender && !canReleaseDrone(sender, t2) && !canReleaseDrone(sender, b)) return R("\u{1F916} Only the pair themselves, a proprietor, or one of their keyholders can break a bond.");
+      bondBreak(t2, "asked", sender);
+      R("\u{1F916} " + plainName(t2) + " and " + plainName(b) + " aren't bonded any more.");
     }
     function ddStudCmd(sender, args, R) {
       const S = ddStudOf(), pairs = Object.entries(S.pairs || {}), who = (args || []).length ? (dpFind(args.join(" ")) || {}).mn || resolveTarget(args.join(" ")) : 0;
@@ -83184,8 +83559,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return p && p.unit ? unitName(p.unit) : "#" + mn;
       };
       const rows = pairs.map(([k, n]) => {
-        const [s, t] = k.split(">").map(Number);
-        return { s, t, n };
+        const [s, t2] = k.split(">").map(Number);
+        return { s, t: t2, n };
       }).filter((x) => !who || x.s === who || x.t === who).sort((a, b) => b.n - a.n).slice(0, 12);
       const lit = (S.litters || []).filter((l) => !who || l.dam === who || (l.sires || []).includes(who)).slice(-5);
       R("\u{1F916} The drones' stud book" + (who ? ", " + plainName(who) : "") + ":" + (rows.length ? "\n" + rows.map((x) => "  \u2022 " + unitOf2(x.s) + " (" + plainName(x.s) + ") bred " + unitOf2(x.t) + " (" + plainName(x.t) + "): " + x.n + " time" + (x.n === 1 ? "" : "s")).join("\n") : " nothin' by that name.") + (lit.length ? "\nLitters by number: " + lit.map((l) => plainName(l.dam) + ": " + l.serials.slice(0, 6).join(", ") + (l.serials.length > 6 ? ", \u2026" : "")).join("; ") : ""));
@@ -83351,8 +83726,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       d.empties--;
       return true;
     }
-    function choreSpill(d, t, got) {
-      floorMess(posOf(d.mn) || posOf(t), "seed", "spill", d.mn);
+    function choreSpill(d, t2, got) {
+      floorMess(posOf(d.mn) || posOf(t2), "seed", "spill", d.mn);
       return got;
     }
     function restockPick(d) {
@@ -83552,23 +83927,23 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       return out;
     }
-    function clothesStart(d, t) {
-      const now = Date.now(), r = rec(t);
-      d.job = { kind: "clothes", t, step: "go", at: now, leg: now, next: 0, c: r && r.stripped && r.stripped.what || "clothes" };
+    function clothesStart(d, t2) {
+      const now = Date.now(), r = rec(t2);
+      d.job = { kind: "clothes", t: t2, step: "go", at: now, leg: now, next: 0, c: r && r.stripped && r.stripped.what || "clothes" };
       droneBusy(d.mn, true);
-      dpSay(d, "clothes.go", { t: plainName(t), c: d.job.c });
-      const b = spotBeside(t);
+      dpSay(d, "clothes.go", { t: plainName(t2), c: d.job.c });
+      const b = spotBeside(t2);
       if (b) lead(d.mn, b, false, "with somebody's clothes");
       return true;
     }
     function clothesStep(d, j, now) {
-      const t = j.t, r = rec(t), v = { t: plainName(t), c: j.c };
-      if (!charFor(t) || !r || !r.stripped || heldByTrap(t)) {
+      const t2 = j.t, r = rec(t2), v = { t: plainName(t2), c: j.c };
+      if (!charFor(t2) || !r || !r.stripped || heldByTrap(t2)) {
         chEnd(d);
         return;
       }
       if (j.step === "go") {
-        if (droneDist(posOf(d.mn), posOf(t)) <= 1) {
+        if (droneDist(posOf(d.mn), posOf(t2)) <= 1) {
           j.step = "fold";
           j.next = now + CH.BEAT_MS;
           dpSay(d, "clothes.fold", v);
@@ -83576,7 +83951,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
         if (now - j.leg > 25e3) {
           j.leg = now;
-          const b = spotBeside(t);
+          const b = spotBeside(t2);
           if (b) lead(d.mn, b, false, "with somebody's clothes");
         }
         if (now - j.at > CH.JOB_MAX_MS) chEnd(d);
@@ -83587,15 +83962,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
         j.step = "dress";
         j.next = now + 6e3;
         dpSay(d, "clothes.give", v);
-        if (bodyMark(t, { dress: true })) later(() => {
-          if (charFor(t)) tell(t, "\u{1F9FA} " + unitName(d.unit) + " brought your " + j.c + " back, folded, and put them back on you. ?drone clothes off and they stay where the trap flung them till you dress yourself.");
+        if (bodyMark(t2, { dress: true })) later(() => {
+          if (charFor(t2)) tell(t2, "\u{1F9FA} " + unitName(d.unit) + " brought your " + j.c + " back, folded, and put them back on you. ?drone clothes off and they stay where the trap flung them till you dress yourself.");
         }, 1500);
         return;
       }
       r.stripped = null;
       saveLedger();
       dpSay(d, "clothes.done", v);
-      chCleaned(d, plainName(t) + "'s " + j.c + " folded and back on them");
+      chCleaned(d, plainName(t2) + "'s " + j.c + " folded and back on them");
       droneEndJob(d);
     }
     function stillTrack(now) {
@@ -83630,25 +84005,25 @@ The drones never all make it to the case. %u stays as it is, achin'.
       out.sort((a, b) => droneDist(posOf(a), p) - droneDist(posOf(b), p));
       return out[0] || 0;
     }
-    function furnStart(d, t, table) {
-      const now = Date.now(), b = table ? table.pt : spotBeside(t);
+    function furnStart(d, t2, table) {
+      const now = Date.now(), b = table ? table.pt : spotBeside(t2);
       if (!b) return false;
       d.job = {
         kind: "furniture",
-        t,
+        t: t2,
         table: !!table,
-        by: table ? table.by : t,
+        by: table ? table.by : t2,
         pt: b,
         step: "go",
         at: now,
         leg: now,
         until: now + (table ? table.mins * 6e4 : CH.FURN_MAX_MS),
-        k: (state.stillAt && state.stillAt.get(t) || {}).k || "",
+        k: (state.stillAt && state.stillAt.get(t2) || {}).k || "",
         beat: 0,
         down: 0
       };
       droneBusy(d.mn, true);
-      dpSay(d, table ? "table.go" : "furn.go", { t: plainName(t) });
+      dpSay(d, table ? "table.go" : "furn.go", { t: plainName(t2) });
       lead(d.mn, droneNear(b), false, table ? "to be a table" : "to be a footrest");
       return true;
     }
@@ -83667,9 +84042,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       droneEndJob(d);
     }
     function furnStep(d, j, now) {
-      const t = j.t, v = { t: plainName(t) };
+      const t2 = j.t, v = { t: plainName(t2) };
       if (j.step === "go") {
-        if (!j.table && (!charFor(t) || state.stillAt && (state.stillAt.get(t) || {}).k !== j.k)) {
+        if (!j.table && (!charFor(t2) || state.stillAt && (state.stillAt.get(t2) || {}).k !== j.k)) {
           droneEndJob(d);
           return;
         }
@@ -83680,7 +84055,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           j.beat = now + chRand(CH.FURN_BEAT_S);
           dronePose(d, FOURS_POSE);
           dpSay(d, j.table ? "table.down" : "furn.down", v);
-          if (!j.table && charFor(t)) tell(t, "\u{1FA91} " + unitName(d.unit) + " has got down on all fours beside you as a footrest. Put your feet up, sugar: it stays till you get up and go. (?drone furniture off and the chore drones leave you be.)");
+          if (!j.table && charFor(t2)) tell(t2, "\u{1FA91} " + unitName(d.unit) + " has got down on all fours beside you as a footrest. Put your feet up, sugar: it stays till you get up and go. (?drone furniture off and the chore drones leave you be.)");
           if (j.table && charFor(j.by)) tell(j.by, "\u{1FA91} " + unitName(d.unit) + " is on all fours beside you as a table, for " + Math.round((j.until - now) / 6e4) + " minutes. ?drone table off lets it up sooner.");
           return;
         }
@@ -83690,7 +84065,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
         return;
       }
-      if (!j.table && (!charFor(t) || !onMap(t) || state.stillAt && (state.stillAt.get(t) || {}).k !== j.k)) {
+      if (!j.table && (!charFor(t2) || !onMap(t2) || state.stillAt && (state.stillAt.get(t2) || {}).k !== j.k)) {
         furnUp(d, j, "furn.up");
         return;
       }
@@ -83716,8 +84091,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         c.sort((a, b) => droneDist(posOf(a), p) - droneDist(posOf(b), p));
         return clothesStart(d, c[0]);
       }
-      const t = furnPick(d, now);
-      if (t) return furnStart(d, t, null);
+      const t2 = furnPick(d, now);
+      if (t2) return furnStart(d, t2, null);
       const f = muckPick(d, true);
       if (f) return muckStart(d, f);
       return false;
@@ -83786,8 +84161,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         d = [...dronesNow().values()].find((x) => x.type === "labour" && (unitTok && parseInt(x.unit, 10) === n || name && unitCalled(name, x.unit))) || null;
         if (!d && unitTok) d = [...dronesNow().values()].find((x) => parseInt(x.unit, 10) === n) || null;
         if (!d && name) {
-          const t = resolveTarget(name);
-          d = t ? dronesNow().get(t) || null : null;
+          const t2 = resolveTarget(name);
+          d = t2 ? dronesNow().get(t2) || null : null;
         }
         if (!d) return R("\u{1FA91} No chore drone on shift by that name or number, sugar.");
         if (d.type !== "labour") return R("\u{1FA91} " + unitName(d.unit) + " isn't a chore drone. Only they make furniture.");
@@ -83985,12 +84360,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return !!(r && r.gear && Object.values(r.gear).some((g) => g && g.src === "tack" && g.until > now));
     };
     function stableTack(d, j) {
-      const t = j.t, r = rec(t);
-      if (!r || d.type !== "pony" || stableResting(t)) return 0;
-      const v = { t: plainName(t), a: j.a };
-      stNote(d, "ponies", t);
-      if (tackOn(t)) return 0;
-      const on = gearAllowed(t) ? TACK.filter((p) => !gearBlocked(t, p.slot) && !limitsSay(t, p.no)) : [];
+      const t2 = j.t, r = rec(t2);
+      if (!r || d.type !== "pony" || stableResting(t2)) return 0;
+      const v = { t: plainName(t2), a: j.a };
+      stNote(d, "ponies", t2);
+      if (tackOn(t2)) return 0;
+      const on = gearAllowed(t2) ? TACK.filter((p) => !gearBlocked(t2, p.slot) && !limitsSay(t2, p.no)) : [];
       if (!on.length) {
         dpSay(d, "tack.none", v, 1500);
         return 7e3;
@@ -84000,18 +84375,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const x = { items: p.items, only: true };
         if (p.rec) {
           x.rec = Object.assign({}, p.rec);
-          if (gearBlocked(t, "blind") || limitsSay(t, /\b(blind\w*|blinkers?)\b/i)) x.rec.b = 0;
+          if (gearBlocked(t2, "blind") || limitsSay(t2, /\b(blind\w*|blinkers?)\b/i)) x.rec.b = 0;
         }
         later(() => {
           if (d.job !== j) return;
-          if (gearOn(t, p.slot, p.label, p.desc, ST.TACK_MIN, "tack", x)) dpSay(d, "tack." + p.id, v);
+          if (gearOn(t2, p.slot, p.label, p.desc, ST.TACK_MIN, "tack", x)) dpSay(d, "tack." + p.id, v);
         }, at);
         at += ST.TACK_GAP_MS;
       }
       later(() => {
         if (d.job !== j) return;
         dpSay(d, "tack.done", v);
-        if (charFor(t)) tell(t, "\u{1F434} " + unitName(d.unit) + " tacked you up: " + on.map((p) => p.label.toLowerCase()).join(", ") + `. Real gear ("Farm can put real gear on me"), and it comes off at turnout, when the session's over.`);
+        if (charFor(t2)) tell(t2, "\u{1F434} " + unitName(d.unit) + " tacked you up: " + on.map((p) => p.label.toLowerCase()).join(", ") + `. Real gear ("Farm can put real gear on me"), and it comes off at turnout, when the session's over.`);
       }, at);
       return at + Math.min(3e3, ST.TACK_GAP_MS);
     }
@@ -84032,22 +84407,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (x1 - x0 < 3 || y1 - y0 < 3) return null;
       return [[x0 + 1, y0 + 1], [x1 - 1, y0 + 1], [x1 - 1, y1 - 1], [x0 + 1, y1 - 1]].map(([X, Y]) => lapTile({ X, Y }, z));
     }
-    function lapsStart(d, t, a) {
+    function lapsStart(d, t2, a) {
       const marks = lapMarks();
-      if (!marks || !charFor(t) || !onMap(t) || heldByTrap(t) || stableResting(t) || !hasCompanion(d.mn)) return false;
+      if (!marks || !charFor(t2) || !onMap(t2) || heldByTrap(t2) || stableResting(t2) || !hasCompanion(d.mn)) return false;
       const now = Date.now();
-      d.job = { kind: "laps", t, a: a || trainAnimal(t, "pony"), marks, i: 0, step: "line", at: now, leg: now, start: 0, markAt: 0, led: false, splits: [] };
-      stableOn().set(t, d.mn);
+      d.job = { kind: "laps", t: t2, a: a || trainAnimal(t2, "pony"), marks, i: 0, step: "line", at: now, leg: now, start: 0, markAt: 0, led: false, splits: [] };
+      stableOn().set(t2, d.mn);
       droneBusy(d.mn, true);
-      dpSay(d, "laps.go", { t: plainName(t), a: d.job.a });
-      lead(t, marks[0], false, "to the start line, by " + unitName(d.unit));
+      dpSay(d, "laps.go", { t: plainName(t2), a: d.job.a });
+      lead(t2, marks[0], false, "to the start line, by " + unitName(d.unit));
       lead(d.mn, droneNear(marks[0]), false, "to the start line");
-      tell(t, "\u{1F3C1} A lap of the track: round its four corners in order and back to the start, on your own feet. " + unitName(d.unit) + " calls each one and times you. Stall forty seconds and it leads you on, and that lap's not on the board.");
+      tell(t2, "\u{1F3C1} A lap of the track: round its four corners in order and back to the start, on your own feet. " + unitName(d.unit) + " calls each one and times you. Stall forty seconds and it leads you on, and that lap's not on the board.");
       return true;
     }
     function lapsStep(d, j, now) {
-      const t = j.t, tp = posOf(t), v = { t: plainName(t), a: j.a };
-      if (!charFor(t) || !onMap(t) || heldByTrap(t) || now - j.at > ST.LAP_MAX_MS) {
+      const t2 = j.t, tp = posOf(t2), v = { t: plainName(t2), a: j.a };
+      if (!charFor(t2) || !onMap(t2) || heldByTrap(t2) || now - j.at > ST.LAP_MAX_MS) {
         droneEndJob(d);
         return;
       }
@@ -84076,7 +84451,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function lapCheck(d, j, now) {
       if (d.job !== j || j.step !== "run") return;
-      const t = j.t, tp = posOf(t);
+      const t2 = j.t, tp = posOf(t2);
       if (!tp) return;
       const want = j.marks[j.i % 4];
       if (droneDist(tp, want) <= 1) {
@@ -84086,15 +84461,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
           lapsFinish(d, j, now);
           return;
         }
-        dpSay(d, "laps.mark", { t: plainName(t), a: j.a, k: String(j.i) });
+        dpSay(d, "laps.mark", { t: plainName(t2), a: j.a, k: String(j.i) });
         j.i++;
         return;
       }
       if (now - j.markAt > ST.LAP_STALL_MS) {
         j.led = true;
         j.markAt = now;
-        dpSay(d, "laps.slow", { t: plainName(t), a: j.a });
-        lead(t, want, false, "on round the track, by " + unitName(d.unit));
+        dpSay(d, "laps.slow", { t: plainName(t2), a: j.a });
+        lead(t2, want, false, "on round the track, by " + unitName(d.unit));
       }
     }
     function lapBoardAdd(mn, ms) {
@@ -84122,19 +84497,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
     function lapsFinish(d, j, now) {
-      const ms = now - j.start, t = j.t, v = { t: plainName(t), a: j.a, k: lapTime(ms) };
+      const ms = now - j.start, t2 = j.t, v = { t: plainName(t2), a: j.a, k: lapTime(ms) };
       j.step = "done";
       if (j.timer) clearInterval(j.timer);
       if (j.led) {
         dpSay(d, "laps.led", v);
-        tell(t, "\u{1F3C1} " + lapTime(ms) + ", but it had to lead you on, so it's not on the board.");
+        tell(t2, "\u{1F3C1} " + lapTime(ms) + ", but it had to lead you on, so it's not on the board.");
       } else {
         dpSay(d, "laps.time", v);
-        const b = lapBoardAdd(t, ms);
+        const b = lapBoardAdd(t2, ms);
         if (b.mine && b.prev) dpSay(d, "laps.best", v, 4500);
-        tell(t, "\u{1F3C1} " + lapTime(ms) + " round the track." + (b.mine ? (b.prev ? " Your best yet (it was " + lapTime(b.prev) + ")" : " Your first on the board") + (b.place ? ", " + ordinal(b.place) + " on the farm" : "") + "." : " Your best is still " + lapTime(b.prev) + ".") + " ?laps for the board.");
-        stCue(t, "pony", "gallop", "pass");
-        audit(d.mn, "DRONE_LAP", t + " " + ms);
+        tell(t2, "\u{1F3C1} " + lapTime(ms) + " round the track." + (b.mine ? (b.prev ? " Your best yet (it was " + lapTime(b.prev) + ")" : " Your first on the board") + (b.place ? ", " + ordinal(b.place) + " on the farm" : "") + "." : " Your best is still " + lapTime(b.prev) + ".") + " ?laps for the board.");
+        stCue(t2, "pony", "gallop", "pass");
+        audit(d.mn, "DRONE_LAP", t2 + " " + ms);
       }
       droneEndJob(d);
     }
@@ -84146,8 +84521,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const z of ["stalls", "stall", "barn"]) {
         const zs = droneZones(z);
         if (zs.length) {
-          const t = droneTileIn(zs);
-          if (t) return t;
+          const t2 = droneTileIn(zs);
+          if (t2) return t2;
         }
       }
       return null;
@@ -84175,65 +84550,65 @@ The drones never all make it to the case. %u stays as it is, achin'.
           droneEndJob(d);
           return;
         }
-        const t2 = j.list[j.i];
-        if (heldByTrap(t2) || farmBusy(t2) || !j.dest) {
-          turnoutUntack(d, j, t2, !j.dest ? "where they stand" : "");
+        const t3 = j.list[j.i];
+        if (heldByTrap(t3) || farmBusy(t3) || !j.dest) {
+          turnoutUntack(d, j, t3, !j.dest ? "where they stand" : "");
           return;
         }
-        j.t = t2;
-        j.a = trainAnimal(t2, "pony");
+        j.t = t3;
+        j.a = trainAnimal(t3, "pony");
         j.step = "fetch";
         j.leg = now;
-        dpSay(d, "turnout.go", { t: plainName(t2), a: j.a });
-        const b = spotBeside(t2);
+        dpSay(d, "turnout.go", { t: plainName(t3), a: j.a });
+        const b = spotBeside(t3);
         if (b) lead(d.mn, b, false, "to fetch a pony in");
         return;
       }
-      const t = j.t;
-      if (!charFor(t) || !onMap(t)) {
+      const t2 = j.t;
+      if (!charFor(t2) || !onMap(t2)) {
         j.i++;
         j.step = "next";
         return;
       }
       if (j.step === "fetch") {
-        if (droneDist(posOf(d.mn), posOf(t)) <= 1) {
+        if (droneDist(posOf(d.mn), posOf(t2)) <= 1) {
           j.step = "walk";
           j.leg = now;
-          stableOn().set(t, d.mn);
+          stableOn().set(t2, d.mn);
           later(() => {
             if (d.job !== j) return;
-            lead(t, j.dest, false, "back to the stalls, by " + unitName(d.unit));
+            lead(t2, j.dest, false, "back to the stalls, by " + unitName(d.unit));
             lead(d.mn, droneNear(j.dest), false, "to the stalls");
           }, 2500);
           return;
         }
         if (now - j.leg > 25e3) {
           j.leg = now;
-          const b = spotBeside(t);
+          const b = spotBeside(t2);
           if (b) lead(d.mn, b, false, "to fetch a pony in");
         }
         if (now - j.leg > ST.LEG_MS) {
-          turnoutUntack(d, j, t, "where they stand");
+          turnoutUntack(d, j, t2, "where they stand");
         }
         return;
       }
-      if (j.step === "walk" && (droneDist(posOf(t), j.dest) <= 1 || now - j.leg > ST.LEG_MS)) turnoutUntack(d, j, t, "");
+      if (j.step === "walk" && (droneDist(posOf(t2), j.dest) <= 1 || now - j.leg > ST.LEG_MS)) turnoutUntack(d, j, t2, "");
     }
-    function turnoutUntack(d, j, t, where) {
-      const had = tackOn(t);
-      if (had) gearOff(t, null, "tack");
-      stableOn().delete(t);
+    function turnoutUntack(d, j, t2, where) {
+      const had = tackOn(t2);
+      if (had) gearOff(t2, null, "tack");
+      stableOn().delete(t2);
       if (!where) {
-        dpSay(d, "turnout.untack", { t: plainName(t), a: trainAnimal(t, "pony") });
-        if (charFor(t)) tell(t, "\u{1F434} Turned out: " + unitName(d.unit) + " walked you back to the stalls" + (had ? " and took your tack off" : "") + ". Session's over.");
-      } else if (had && charFor(t)) tell(t, "\u{1F434} The session's over: a farmhand untacked you " + where + ".");
+        dpSay(d, "turnout.untack", { t: plainName(t2), a: trainAnimal(t2, "pony") });
+        if (charFor(t2)) tell(t2, "\u{1F434} Turned out: " + unitName(d.unit) + " walked you back to the stalls" + (had ? " and took your tack off" : "") + ". Session's over.");
+      } else if (had && charFor(t2)) tell(t2, "\u{1F434} The session's over: a farmhand untacked you " + where + ".");
       j.i++;
       j.step = "next";
       j.next = Date.now() + 5e3;
     }
     function petPath(mn) {
-      const t = trainOf(mn);
-      if (t && (t.path === "pup" || t.path === "kitty")) return t.path;
+      const t2 = trainOf(mn);
+      if (t2 && (t2.path === "pup" || t2.path === "kitty")) return t2.path;
       const k = speciesKeyOf(String((rec(mn) || {}).species || "")), p = k ? pathForSpecies(k) : "";
       return p === "pup" || p === "kitty" ? p : "";
     }
@@ -84277,22 +84652,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
       free.sort((a, b) => ((rec(a) || {}).walkedAt || 0) - ((rec(b) || {}).walkedAt || 0) || droneDist(posOf(a), p) - droneDist(posOf(b), p));
       return free[0] || 0;
     }
-    function walkStart(d, t) {
+    function walkStart(d, t2) {
       const stops = walkStops();
       if (!stops.length) return false;
-      const now = Date.now(), path = petPath(t), a = trainAnimal(t, path);
-      d.job = { kind: "walkies", t, a, path, stops, i: 0, step: "fetch", at: now, leg: now, next: 0, going: false, leash: false, near: 0, n: 0, far: 0 };
-      stableOn().set(t, d.mn);
-      rec(t).walkedAt = now;
+      const now = Date.now(), path = petPath(t2), a = trainAnimal(t2, path);
+      d.job = { kind: "walkies", t: t2, a, path, stops, i: 0, step: "fetch", at: now, leg: now, next: 0, going: false, leash: false, near: 0, n: 0, far: 0 };
+      stableOn().set(t2, d.mn);
+      rec(t2).walkedAt = now;
       droneBusy(d.mn, true);
-      dpSay(d, "walk.go", { t: plainName(t), a });
-      const b = spotBeside(t);
+      dpSay(d, "walk.go", { t: plainName(t2), a });
+      const b = spotBeside(t2);
       if (b) lead(d.mn, b, false, "to fetch a pet for walkies");
       return true;
     }
     function walkClip(d, j) {
-      const t = j.t, C2 = charFor(t), v = { t: plainName(t), a: j.a };
-      if (!C2 || limitsSay(t, /\b(leash\w*|leads?)\b/i)) {
+      const t2 = j.t, C2 = charFor(t2), v = { t: plainName(t2), a: j.a };
+      if (!C2 || limitsSay(t2, /\b(leash\w*|leads?)\b/i)) {
         dpSay(d, "walk.lead", v);
         return;
       }
@@ -84303,21 +84678,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
         on = worn("ItemNeckRestraints");
       }
-      if (!on && gearAllowed(t) && !gearBlocked(t, "leash") && !gearBlocked(t, "collar")) {
-        if (!worn("ItemNeck")) gearOn(t, "collar", "Walkies Collar", "A plain leather collar with a stout ring at the front, buckled on for walkies.", 20, "walkies", { items: ["LeatherCollar", "SlaveCollar"], only: true });
-        if (gearOn(t, "leash", "Walkies Lead", "A leather lead clipped to the collar ring, its loop in a drone's hand.", 20, "walkies", { items: ["CollarLeash", "ChainLeash"] })) on = true;
+      if (!on && gearAllowed(t2) && !gearBlocked(t2, "leash") && !gearBlocked(t2, "collar")) {
+        if (!worn("ItemNeck")) gearOn(t2, "collar", "Walkies Collar", "A plain leather collar with a stout ring at the front, buckled on for walkies.", 20, "walkies", { items: ["LeatherCollar", "SlaveCollar"], only: true });
+        if (gearOn(t2, "leash", "Walkies Lead", "A leather lead clipped to the collar ring, its loop in a drone's hand.", 20, "walkies", { items: ["CollarLeash", "ChainLeash"] })) on = true;
       }
       if (on) {
         j.leash = true;
         dpSay(d, "walk.clip", v);
         later(() => {
-          if (d.job === j) enqueue(makeMsg("drone", { do: "leash", t, on: true }, d.mn));
+          if (d.job === j) enqueue(makeMsg("drone", { do: "leash", t: t2, on: true }, d.mn));
         }, ST.CLIP_MS);
       } else dpSay(d, "walk.lead", v);
     }
     function walkStep(d, j, now) {
-      const t = j.t, tp = posOf(t), dp = posOf(d.mn), v = { t: plainName(t), a: j.a };
-      if (!charFor(t) || !onMap(t) || heldByTrap(t) || now - j.at > ST.WALK_MAX_MS) {
+      const t2 = j.t, tp = posOf(t2), dp = posOf(d.mn), v = { t: plainName(t2), a: j.a };
+      if (!charFor(t2) || !onMap(t2) || heldByTrap(t2) || now - j.at > ST.WALK_MAX_MS) {
         droneEndJob(d);
         return;
       }
@@ -84330,7 +84705,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
         if (now - j.leg > 25e3) {
           j.leg = now;
-          const b = spotBeside(t);
+          const b = spotBeside(t2);
           if (b) lead(d.mn, b, false, "to fetch a pet for walkies");
         }
         if (now - j.leg > ST.LEG_MS) droneEndJob(d);
@@ -84349,7 +84724,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (!j.leash) {
           const b = droneNear(stop.pt);
           later(() => {
-            if (d.job === j) lead(t, b, false, "on walkies with " + unitName(d.unit));
+            if (d.job === j) lead(t2, b, false, "on walkies with " + unitName(d.unit));
           }, 1500);
         }
         return;
@@ -84361,7 +84736,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } else if (droneDist(tp, dp) > 3 && ++j.far >= 2) {
         j.far = 0;
         dpSay(d, "walk.pull", v);
-        lead(t, spotBeside(d.mn) || dp, false, "back to heel, by " + unitName(d.unit));
+        lead(t2, spotBeside(d.mn) || dp, false, "back to heel, by " + unitName(d.unit));
       }
       if (droneDist(dp, stop.pt) > 1 && now - j.leg < ST.LEG_MS) return;
       j.going = false;
@@ -84382,17 +84757,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       walkFinish(d, j, now);
     }
     function walkFinish(d, j, now) {
-      const t = j.t, v = { t: plainName(t), a: j.a }, rate = j.n ? j.near / j.n : 0;
+      const t2 = j.t, v = { t: plainName(t2), a: j.a }, rate = j.n ? j.near / j.n : 0;
       dpSay(d, "walk.home", v);
       walkUnclip(d, j);
       if (j.n >= 4 && rate >= ST.HEEL_PASS) {
-        const c = stCue(t, j.path, HEEL_CUE[j.path], "pass");
+        const c = stCue(t2, j.path, HEEL_CUE[j.path], "pass");
         later(() => {
-          if (charFor(t)) tell(t, "\u{1F43E} Good walkies: you kept to heel the whole way" + (c ? ", and that counts toward your " + (j.path === "kitty" ? "Come" : "Heel") : "") + ".");
+          if (charFor(t2)) tell(t2, "\u{1F43E} Good walkies: you kept to heel the whole way" + (c ? ", and that counts toward your " + (j.path === "kitty" ? "Come" : "Heel") : "") + ".");
         }, 1500);
       }
       dpSay(d, "walk.done", v, 6e3);
-      stNote(d, "pets", t);
+      stNote(d, "pets", t2);
       droneEndJob(d);
     }
     function walkUnclip(d, j) {
@@ -84417,7 +84792,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!pets.length || bowls.some((b) => !b)) return false;
       L2.life = L2.life || {};
       L2.life.lastSupper = now;
-      d.job = { kind: "supper", pets: pets.map((t, i) => ({ t, bowl: bowls[i], ate: 0, said: 0, path: petPath(t), a: trainAnimal(t, petPath(t)) })), step: "eat", at: now, leg: now, until: now + ST.SUPPER_WALK_MS + ST.SUPPER_WIN_MS };
+      d.job = { kind: "supper", pets: pets.map((t2, i) => ({ t: t2, bowl: bowls[i], ate: 0, said: 0, path: petPath(t2), a: trainAnimal(t2, petPath(t2)) })), step: "eat", at: now, leg: now, until: now + ST.SUPPER_WALK_MS + ST.SUPPER_WIN_MS };
       for (const p of d.job.pets) {
         stableOn().set(p.t, d.mn);
       }
@@ -84504,42 +84879,42 @@ The drones never all make it to the case. %u stays as it is, achin'.
           droneEndJob(d);
           return;
         }
-        const t2 = j.list[j.i], pt = kennelPt();
+        const t3 = j.list[j.i], pt = kennelPt();
         if (!pt) {
           droneEndJob(d);
           return;
         }
-        j.t = t2;
+        j.t = t3;
         j.pt = pt;
-        j.a = trainAnimal(t2, petPath(t2));
+        j.a = trainAnimal(t3, petPath(t3));
         j.step = "fetch";
         j.leg = now;
-        dpSay(d, "lockup.go", { t: plainName(t2), a: j.a });
-        const b = spotBeside(t2);
+        dpSay(d, "lockup.go", { t: plainName(t3), a: j.a });
+        const b = spotBeside(t3);
         if (b) lead(d.mn, b, false, "to fetch a pet in");
         return;
       }
-      const t = j.t;
-      if (!charFor(t) || !onMap(t)) {
+      const t2 = j.t;
+      if (!charFor(t2) || !onMap(t2)) {
         j.i++;
         j.step = "next";
         return;
       }
       if (j.step === "fetch") {
-        if (droneDist(posOf(d.mn), posOf(t)) <= 1) {
+        if (droneDist(posOf(d.mn), posOf(t2)) <= 1) {
           j.step = "walk";
           j.leg = now;
-          stableOn().set(t, d.mn);
+          stableOn().set(t2, d.mn);
           later(() => {
             if (d.job !== j) return;
-            lead(t, j.pt, false, "into the kennel, by " + unitName(d.unit));
+            lead(t2, j.pt, false, "into the kennel, by " + unitName(d.unit));
             lead(d.mn, droneNear(j.pt), false, "to the kennels");
           }, 2500);
           return;
         }
         if (now - j.leg > 25e3) {
           j.leg = now;
-          const b = spotBeside(t);
+          const b = spotBeside(t2);
           if (b) lead(d.mn, b, false, "to fetch a pet in");
         }
         if (now - j.leg > ST.LEG_MS) {
@@ -84548,17 +84923,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
         return;
       }
-      if (j.step === "walk" && (droneDist(posOf(t), j.pt) <= 1 || now - j.leg > ST.LEG_MS)) {
-        const v = { t: plainName(t), a: j.a, k: String(ST.LOCK_MIN) };
-        const can = gearAllowed(t) && !gearBlocked(t, "device") && !limitsSay(t, /\b(kennel\w*|cage\w*|caged|confine\w*|lock(?:ed)? (?:up|in))\b/i);
-        if (can && gearOn(t, "device", "Lock-up Kennel", "The kennel's own crate: a low barred box with a padded floor, the door bolted shut behind them till the farm lets them out.", ST.LOCK_MIN, "lockup", { items: ["Kennel"], only: true, rec: { d: 1, p: 1 } })) {
+      if (j.step === "walk" && (droneDist(posOf(t2), j.pt) <= 1 || now - j.leg > ST.LEG_MS)) {
+        const v = { t: plainName(t2), a: j.a, k: String(ST.LOCK_MIN) };
+        const can = gearAllowed(t2) && !gearBlocked(t2, "device") && !limitsSay(t2, /\b(kennel\w*|cage\w*|caged|confine\w*|lock(?:ed)? (?:up|in))\b/i);
+        if (can && gearOn(t2, "device", "Lock-up Kennel", "The kennel's own crate: a low barred box with a padded floor, the door bolted shut behind them till the farm lets them out.", ST.LOCK_MIN, "lockup", { items: ["Kennel"], only: true, rec: { d: 1, p: 1 } })) {
           dpSay(d, "lockup.in", v);
-          tell(t, "\u{1F512} Locked in the kennel for " + ST.LOCK_MIN + " minutes, sugar. The door opens by itself when it's time (?safe opens it now).");
+          tell(t2, "\u{1F512} Locked in the kennel for " + ST.LOCK_MIN + " minutes, sugar. The door opens by itself when it's time (?safe opens it now).");
         } else {
           dpSay(d, "lockup.none", v);
-          tell(t, "\u{1F512} " + unitName(d.unit) + ' put you in the kennels and told you to stay. (No real kennel for you: "Farm can put real gear on me" is off, or devices are on your leave-off list.)');
+          tell(t2, "\u{1F512} " + unitName(d.unit) + ' put you in the kennels and told you to stay. (No real kennel for you: "Farm can put real gear on me" is off, or devices are on your leave-off list.)');
         }
-        stableOn().delete(t);
+        stableOn().delete(t2);
         j.i++;
         j.step = "next";
         j.next = now + 5e3;
@@ -84572,8 +84947,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const pets = supperPick(now);
         if (pets.length && supperStart(d, pets)) return true;
       }
-      const t = walkPick(d, now);
-      if (t && walkStart(d, t)) return true;
+      const t2 = walkPick(d, now);
+      if (t2 && walkStart(d, t2)) return true;
       return false;
     }
     function stableAfterLesson(d, j) {
@@ -84871,20 +85246,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const nums = a.map((w, i) => /^\d{1,2}$/.test(w) || /^(off|none)$/i.test(w) ? i : -1).filter((i) => i >= 0);
       const numAt = nums.length >= 2 ? nums[nums.length - 1] : nums.length === 1 && !/^0\d$/.test(a[nums[0]]) ? nums[0] : -1;
       const val = numAt >= 0 ? a[numAt] : null, who = a.filter((w, i) => i !== numAt).join(" ");
-      const t = who ? dyWho(who) : sender;
-      if (!t) return R("\u{1F916} Who's that, sugar? ?drone quota <unit or name> <number> sets a drone's quota (uses for a sex drone or a nugget, covers for a breedin' drone).");
-      const d = dyDrone(t), q = dqOf(t), r = rec(t);
+      const t2 = who ? dyWho(who) : sender;
+      if (!t2) return R("\u{1F916} Who's that, sugar? ?drone quota <unit or name> <number> sets a drone's quota (uses for a sex drone or a nugget, covers for a breedin' drone).");
+      const d = dyDrone(t2), q = dqOf(t2), r = rec(t2);
       if (val == null) {
         if (quotaKind(d)) return R("\u{1F916} " + droneLabel(d) + "'s quota this shift: " + quotaWords(d) + " " + qWord(d, 2) + (q.by ? " (set by " + plainName(q.by) + ")" : " (the farm's own)") + ".");
         const sx = [...dronesNow().values()].filter((x) => quotaKind(x) && charFor(x.mn));
         if (!who && sx.length) return R("\u{1F916} The drones' quotas: " + sx.map((x) => droneLabel(x) + " " + quotaWords(x) + " " + qWord(x, 2)).join(", ") + ". ?drone quota <unit> <number> sets one.");
-        return R("\u{1F916} " + (t === sender ? "You've" : plainName(t) + " has") + " a quota of " + q.n + " a shift as a drone (uses, or covers on a breedin' shift)" + (q.by ? " (set by " + plainName(q.by) + ")" : "") + ".");
+        return R("\u{1F916} " + (t2 === sender ? "You've" : plainName(t2) + " has") + " a quota of " + q.n + " a shift as a drone (uses, or covers on a breedin' shift)" + (q.by ? " (set by " + plainName(q.by) + ")" : "") + ".");
       }
       if (!r) return R("\u{1F916} They're not on the farm's books, sugar.");
       const n = /^(off|none)$/i.test(val) ? 0 : Math.max(0, Math.min(DY.QUOTA_MAX, parseInt(val, 10) || 0));
-      const keyholder = isProprietor(sender) || t !== sender && canReleaseDrone(sender, t);
+      const keyholder = isProprietor(sender) || t2 !== sender && canReleaseDrone(sender, t2);
       if (!keyholder) {
-        if (t !== sender) return R("\u{1F916} Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can set that drone's quota.");
+        if (t2 !== sender) return R("\u{1F916} Only a proprietor, or " + plainName(t2) + "'s own owner or lovers, can set that drone's quota.");
         if (q.by && q.by !== sender && n < q.n) return R("\u{1F916} " + plainName(q.by) + " set your quota at " + q.n + ", sugar. You can raise it, never lower it.");
         if (!q.by && n < q.n) return R("\u{1F916} The farm's quota is " + q.n + ", sugar. You can raise yours, not lower it. A keyholder can.");
       }
@@ -84896,8 +85271,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       const asKind = quotaKind(d) ? d.type === "breeding" ? "a breedin' drone" : d.type === "nugget" ? "a nugget" : "a sex drone" : "a drone";
       const per = (x) => x ? x + " " + (quotaKind(d) ? qWord(d, x) : "uses, or covers on a breedin' shift,") + " a shift" : "none";
-      if (t !== sender && charFor(t)) tell(t, "\u{1F916} " + plainName(sender) + " set your quota as " + asKind + ": " + per(n) + ". Short at clock-off, you owe for it.");
-      return R("\u{1F916} " + (t === sender ? "Your" : plainName(t) + "'s") + " quota as " + asKind + ": " + per(n) + (quotaKind(d) ? " (" + quotaWords(d) + " so far)" : "") + ".");
+      if (t2 !== sender && charFor(t2)) tell(t2, "\u{1F916} " + plainName(sender) + " set your quota as " + asKind + ": " + per(n) + ". Short at clock-off, you owe for it.");
+      return R("\u{1F916} " + (t2 === sender ? "Your" : plainName(t2) + "'s") + " quota as " + asKind + ": " + per(n) + (quotaKind(d) ? " (" + quotaWords(d) + " so far)" : "") + ".");
     }
     function benchStart(d, now) {
       const r = rec(d.mn);
@@ -85038,22 +85413,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function checkupCmd(sender, args, R) {
       const w = (args || []).join(" ").trim();
-      const t = w ? dyWho(w) : sender;
-      const r = t && rec(t), c = r && r.drone && r.drone.checks;
-      if (!c || !c.length) return R("\u{1FA7A} No checkups on file for " + (t === sender ? "you" : t ? plainName(t) : "them") + ", sugar. A breedin' drone's belly is measured every hour on shift.");
+      const t2 = w ? dyWho(w) : sender;
+      const r = t2 && rec(t2), c = r && r.drone && r.drone.checks;
+      if (!c || !c.length) return R("\u{1FA7A} No checkups on file for " + (t2 === sender ? "you" : t2 ? plainName(t2) : "them") + ", sugar. A breedin' drone's belly is measured every hour on shift.");
       const when = (at) => {
         const m = Math.round((Date.now() - at) / 6e4);
         return m < 90 ? m + " min ago" : Math.round(m / 60) + " h ago";
       };
-      R("\u{1FA7A} " + (t === sender ? "Your" : plainName(t) + "'s") + " checkups:\n" + c.slice(-6).reverse().map((x) => "\u2022 " + when(x.at) + ": holdin' " + ml(x.ml) + (x.n ? ", carryin' " + x.n : x.eggs ? ", " + x.eggs + " eggs" : ", nothin' took")).join("\n") + "\nRight now: " + bellyWords(t) + ".");
+      R("\u{1FA7A} " + (t2 === sender ? "Your" : plainName(t2) + "'s") + " checkups:\n" + c.slice(-6).reverse().map((x) => "\u2022 " + when(x.at) + ": holdin' " + ml(x.ml) + (x.n ? ", carryin' " + x.n : x.eggs ? ", " + x.eggs + " eggs" : ", nothin' took")).join("\n") + "\nRight now: " + bellyWords(t2) + ".");
     }
     function handlePick(d, now) {
       if (now < (d.handleAt || 0)) return null;
       d.handleAt = now + DY.HANDLE_GAP_MS;
-      const stock = roomFolk().filter((t) => {
-        if (!workFree(t, d) || seenLately("breed", t) || !droneLet(t, "breed")) return false;
-        const r = rec(t), p = r && prodOf(t);
-        return !!(p && r.breedable && !limitBlocks(t) && hasVulva(t) && inHeat(p) && !holeBlocked(t, "vulva") && !carriedFull(t));
+      const stock = roomFolk().filter((t2) => {
+        if (!workFree(t2, d) || seenLately("breed", t2) || !droneLet(t2, "breed")) return false;
+        const r = rec(t2), p = r && prodOf(t2);
+        return !!(p && r.breedable && !limitBlocks(t2) && hasVulva(t2) && inHeat(p) && !holeBlocked(t2, "vulva") && !carriedFull(t2));
       });
       if (!stock.length) return null;
       const studs = roomFolk().filter((s) => {
@@ -85062,8 +85437,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return !!(p && makesSemen(s) && p.semen >= 1 && !(p.deniedUntil > now));
       });
       for (const s of byNear(d, studs.slice())) {
-        const t = byNear({ mn: s }, stock.filter((x) => x !== s).slice())[0];
-        if (t) return { s, t };
+        const t2 = byNear({ mn: s }, stock.filter((x) => x !== s).slice())[0];
+        if (t2) return { s, t: t2 };
       }
       return null;
     }
@@ -85080,11 +85455,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return true;
     }
     function handleStep(d, j, now) {
-      const s = j.s, t = j.t;
+      const s = j.s, t2 = j.t;
       const gone = (m) => !charFor(m) || !onMap(m);
-      if (gone(s) || gone(t) || now - j.at > DY.HANDLE_MAX_MS) {
-        dpSay(d, "handle.lost", { t: plainName(s), c: plainName(t) });
-        markSeen("breed", t);
+      if (gone(s) || gone(t2) || now - j.at > DY.HANDLE_MAX_MS) {
+        dpSay(d, "handle.lost", { t: plainName(s), c: plainName(t2) });
+        markSeen("breed", t2);
         droneEndJob(d);
         return;
       }
@@ -85092,16 +85467,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (droneDist(posOf(d.mn), posOf(s)) <= 1) {
           j.step = "lead";
           j.leg = now;
-          dpSay(d, "handle.lead", { t: plainName(s), c: plainName(t) });
-          const bt = spotBeside(t);
+          dpSay(d, "handle.lead", { t: plainName(s), c: plainName(t2) });
+          const bt = spotBeside(t2);
           if (bt) {
-            lead(s, bt, false, "led to " + plainName(t));
+            lead(s, bt, false, "led to " + plainName(t2));
             later(() => {
-              const b2 = spotBeside(t);
+              const b2 = spotBeside(t2);
               if (b2 && dyDrone(d.mn) === d) lead(d.mn, b2, false, "leadin' a stud");
             }, 1500);
           }
-          if (charFor(t)) tell(t, "\u{1F402} " + unitName(d.unit) + " is bringin' " + plainName(s) + " over to breed you, sugar: you said the drones may. ?drone let breed off stops it.");
+          if (charFor(t2)) tell(t2, "\u{1F402} " + unitName(d.unit) + " is bringin' " + plainName(s) + " over to breed you, sugar: you said the drones may. ?drone let breed off stops it.");
           return;
         }
         if (now - j.leg > 25e3) {
@@ -85112,36 +85487,36 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return;
       }
       if (j.step === "lead") {
-        if (droneDist(posOf(s), posOf(t)) <= 1) {
+        if (droneDist(posOf(s), posOf(t2)) <= 1) {
           j.step = "mount";
           j.next = now + DY.HANDLE_BEAT_MS;
-          dpSay(d, "handle.mount", { t: plainName(s), c: plainName(t) });
+          dpSay(d, "handle.mount", { t: plainName(s), c: plainName(t2) });
           arouse(s, 20, 95);
-          arouse(t, 20, 95);
+          arouse(t2, 20, 95);
           return;
         }
         if (now - j.leg > 4e4) {
           j.leg = now;
-          const bt = spotBeside(t);
-          if (bt) lead(s, bt, false, "led to " + plainName(t));
+          const bt = spotBeside(t2);
+          if (bt) lead(s, bt, false, "led to " + plainName(t2));
         }
         return;
       }
       if (j.step === "mount" && now >= j.next) {
         let bred = false;
         try {
-          okBreed(s, t);
-          bred = !!cumInto(s, t, ["vulva"], (m) => log("Stud handler, " + plainName(s) + " \u2192 " + plainName(t) + ": " + m), true);
+          okBreed(s, t2);
+          bred = !!cumInto(s, t2, ["vulva"], (m) => log("Stud handler, " + plainName(s) + " \u2192 " + plainName(t2) + ": " + m), true);
         } catch (e) {
           warn("stud handler breed:", e);
         }
         if (bred) {
-          dpSay(d, "handle.done", { t: plainName(s), c: plainName(t) });
+          dpSay(d, "handle.done", { t: plainName(s), c: plainName(t2) });
           arouse(s, 100, 100);
-          arouse(t, 30, 100);
+          arouse(t2, 30, 100);
           tell(s, "\u{1F402} Bred, sugar. " + unitName(d.unit) + " thanks you for your seed.");
-        } else dpSay(d, "handle.refused", { t: plainName(s), c: plainName(t) });
-        markSeen("breed", t);
+        } else dpSay(d, "handle.refused", { t: plainName(s), c: plainName(t2) });
+        markSeen("breed", t2);
         droneEndJob(d);
       }
     }
@@ -85411,13 +85786,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function dyNuggetFind(sender, w) {
       const n = [...dronesNow().values()].filter((x) => x.type === "nugget" && charFor(x.mn));
       if (!w) return byNear({ mn: sender }, n.map((x) => x.mn)).map((mn) => dyDrone(mn))[0] || null;
-      const t = dyWho(w);
-      return n.find((x) => x.mn === t) || null;
+      const t2 = dyWho(w);
+      return n.find((x) => x.mn === t2) || null;
     }
-    function visitThank(d, t) {
+    function visitThank(d, t2) {
       if (!dyHabit(d.mn, "nugget", "visitor") || Date.now() - (d.thankAt || 0) < DY.THANK_GAP_MS) return;
       d.thankAt = Date.now();
-      dpSay(d, "visit.thank", { t: plainName(t) }, 5e3);
+      dpSay(d, "visit.thank", { t: plainName(t2) }, 5e3);
     }
     function tapCmd(sender, args, R) {
       const d = dyNuggetFind(sender, (args || []).join(" ").trim());
@@ -85447,25 +85822,25 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function placardCmd(sender, args, R) {
       const a = (args || []).map(String);
       if (!a.length) return R("\u{1FAA7} ?drone placard <unit or name> <words>: a keyholder writes what a nugget's placard says. ?drone placard <unit> off takes it down.");
-      const t = dyWho(a[0]);
-      if (!t) return R("\u{1FAA7} Whose placard, sugar? ?drone placard <unit or name> <words>.");
-      const r = rec(t);
+      const t2 = dyWho(a[0]);
+      if (!t2) return R("\u{1FAA7} Whose placard, sugar? ?drone placard <unit or name> <words>.");
+      const r = rec(t2);
       if (!r) return R("\u{1FAA7} They're not on the farm's books, sugar.");
-      if (!(isProprietor(sender) || t !== sender && canReleaseDrone(sender, t))) return R("\u{1FAA7} Only a proprietor, or " + plainName(t) + "'s own owner or lovers, can write its placard.");
+      if (!(isProprietor(sender) || t2 !== sender && canReleaseDrone(sender, t2))) return R("\u{1FAA7} Only a proprietor, or " + plainName(t2) + "'s own owner or lovers, can write its placard.");
       const text = placardClean(a.slice(1).join(" "));
-      if (!text) return R("\u{1FAA7} " + (r.dronePlacard ? plainName(t) + `'s placard reads: "` + r.dronePlacard.text + '"' : plainName(t) + " has no placard of its owner's yet") + ". ?drone placard " + a[0] + " <words> writes one.");
+      if (!text) return R("\u{1FAA7} " + (r.dronePlacard ? plainName(t2) + `'s placard reads: "` + r.dronePlacard.text + '"' : plainName(t2) + " has no placard of its owner's yet") + ". ?drone placard " + a[0] + " <words> writes one.");
       if (/^(off|none|clear|remove)$/i.test(text)) {
         r.dronePlacard = null;
         saveLedger();
-        return R("\u{1FAA7} " + plainName(t) + "'s placard is taken down.");
+        return R("\u{1FAA7} " + plainName(t2) + "'s placard is taken down.");
       }
       r.dronePlacard = { text, by: sender, at: Date.now() };
       saveLedger();
-      const d = dyDrone(t);
+      const d = dyDrone(t2);
       if (d && d.type === "nugget") dpSay(d, "placard.new", { k: text }, 2e3);
-      if (t !== sender && charFor(t)) tell(t, "\u{1FAA7} " + plainName(sender) + ' wrote your placard: "' + text + '"');
-      audit(sender, "DRONE_PLACARD", t + " " + text.slice(0, 60));
-      R("\u{1FAA7} " + plainName(t) + `'s placard now reads: "` + text + '"');
+      if (t2 !== sender && charFor(t2)) tell(t2, "\u{1FAA7} " + plainName(sender) + ' wrote your placard: "' + text + '"');
+      audit(sender, "DRONE_PLACARD", t2 + " " + text.slice(0, 60));
+      R("\u{1FAA7} " + plainName(t2) + `'s placard now reads: "` + text + '"');
     }
     function hoursCmd(sender, args, R) {
       const a = (args || []).map(String).filter(Boolean);
@@ -85673,32 +86048,32 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const p = prodOf(mn);
       return !!(p && makesMilk(mn) && !milkDenied(mn) && droneLet(mn, "milk") && !limitBlocks(mn, "milk") && p.milk >= 50);
     }
-    function chainActs(g, t) {
-      if (!g || !t || g === t || !chainGiver(g)) return [];
-      const useOk = droneUseOk(t.mn, "use"), cased = t.type === "nugget";
+    function chainActs(g, t2) {
+      if (!g || !t2 || g === t2 || !chainGiver(g)) return [];
+      const useOk = droneUseOk(t2.mn, "use"), cased = t2.type === "nugget";
       const can = {
-        breed: cockFree(g.mn) && !!ddHole(t.mn) && (g.type === "breeding" ? droneUseOk(t.mn, "breed") : useOk),
-        ride: g.type === "sex" && useOk && !cased && cockFree(t.mn) && !!rideHole(g.mn),
+        breed: cockFree(g.mn) && !!ddHole(t2.mn) && (g.type === "breeding" ? droneUseOk(t2.mn, "breed") : useOk),
+        ride: g.type === "sex" && useOk && !cased && cockFree(t2.mn) && !!rideHole(g.mn),
         mouth: useOk && mouthFree(g.mn),
-        milk: g.type === "milking" && chainMilkable(t.mn)
+        milk: g.type === "milking" && chainMilkable(t2.mn)
       };
       const order = g.type === "breeding" ? ["breed", "mouth"] : g.type === "sex" ? ["ride", "mouth", "breed"] : g.type === "milking" ? ["milk", "mouth", "breed"] : ["mouth", "breed"];
       return order.filter((a) => can[a]);
     }
-    function chainLink(g, t, act) {
-      return { g: g.mn, t: t.mn, act, hole: act === "breed" ? ddHole(t.mn) : act === "ride" ? rideHole(g.mn) : act === "mouth" ? "mouth" : null };
+    function chainLink(g, t2, act) {
+      return { g: g.mn, t: t2.mn, act, hole: act === "breed" ? ddHole(t2.mn) : act === "ride" ? rideHole(g.mn) : act === "mouth" ? "mouth" : null };
     }
     function chainGrow(h, pool, range) {
       const near2 = pool.filter((x) => x !== h && droneDist(posOf(x.mn), posOf(h.mn)) <= range);
       const m = [h], links = [];
       while (m.length < DCH.MAX) {
-        const t = m[m.length - 1], last = links.length ? links[links.length - 1].act : "", mate = bondOf(t.mn);
-        const cand = near2.filter((x) => !m.includes(x)).map((g) => ({ g, acts: chainActs(g, t) })).filter((c2) => c2.acts.length);
+        const t2 = m[m.length - 1], last = links.length ? links[links.length - 1].act : "", mate = bondOf(t2.mn);
+        const cand = near2.filter((x) => !m.includes(x)).map((g) => ({ g, acts: chainActs(g, t2) })).filter((c2) => c2.acts.length);
         if (!cand.length) break;
         for (const c2 of cand) c2.s = (c2.g.mn === mate ? 10 : 0) + (near2.some((y) => y !== c2.g && !m.includes(y) && chainActs(y, c2.g).length) ? 3 : 0) + (c2.acts[0] !== last ? 2 : 0) + Math.random() * 2;
         const c = cand.sort((a, b) => b.s - a.s)[0];
         const act = c.acts[0] === last && c.acts.length > 1 && Math.random() < 0.6 ? c.acts[1] : c.acts[0];
-        links.push(chainLink(c.g, t, act));
+        links.push(chainLink(c.g, t2, act));
         m.push(c.g);
       }
       if (m.length < DCH.MIN) return null;
@@ -85811,10 +86186,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ]
     };
     const ACT_WORDS = {
-      breed: (g, t) => g + " buried in " + t,
-      ride: (g, t) => g + " ridin' " + t + "'s cock",
-      mouth: (g, t, ck) => g + "'s mouth on " + t + (ck ? "'s cock" : ""),
-      milk: (g, t) => g + " strippin' " + t + "'s teats"
+      breed: (g, t2) => g + " buried in " + t2,
+      ride: (g, t2) => g + " ridin' " + t2 + "'s cock",
+      mouth: (g, t2, ck) => g + "'s mouth on " + t2 + (ck ? "'s cock" : ""),
+      milk: (g, t2) => g + " strippin' " + t2 + "'s teats"
     };
     function chainWords(c) {
       const say3 = (l) => ACT_WORDS[l.act](chainUnit(l.g), chainUnit(l.t), makesSemen(l.t));
@@ -86016,10 +86391,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         for (const mn of c.m) arouse(mn, 12, 95);
         const all = c.links.concat(c.ring && c.ringOn ? [c.ring] : []), l = all[c.i % all.length];
         if (l) {
-          const g = D.get(l.g), t = D.get(l.t), behind = c.m[c.m.indexOf(l.g) + 1], r = Math.random();
+          const g = D.get(l.g), t2 = D.get(l.t), behind = c.m[c.m.indexOf(l.g) + 1], r = Math.random();
           if (behind && g && r < 0.3) dpSay(g, "chain.mid", { t: chainUnit(l.t), c: chainUnit(behind), k: c.m.length });
           else if (g && r < 0.65) dpSay(g, "chain." + l.act + ".beat", { t: chainUnit(l.t) });
-          else if (t) dpSay(t, "chain.take.beat", { t: chainUnit(l.g) });
+          else if (t2) dpSay(t2, "chain.take.beat", { t: chainUnit(l.g) });
         }
         if (c.i % 3 === 2) chainFarm("beat", c);
         c.i++;
@@ -86056,17 +86431,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (c.step === "done") chainEnd(c, "done");
     }
     function chainLinkOn(c, l, ring) {
-      const D = dronesNow(), g = D.get(l.g), t = D.get(l.t);
-      if (!g || !t) return;
+      const D = dronesNow(), g = D.get(l.g), t2 = D.get(l.t);
+      if (!g || !t2) return;
       const behind = c.m[c.m.indexOf(l.g) + 1];
       dpSay(g, ring ? "chain.ring" : "chain." + l.act + ".on", { t: chainUnit(l.t), c: !ring && behind ? chainUnit(behind) : "", k: c.m.length });
-      dpSay(t, "chain." + l.act + ".took", { t: chainUnit(l.g) }, 2500);
+      dpSay(t2, "chain." + l.act + ".took", { t: chainUnit(l.g) }, 2500);
       arouse(l.g, 10, 95);
       arouse(l.t, 15, 95);
     }
     function chainFinish(c, l) {
-      const D = dronesNow(), g = D.get(l.g), t = D.get(l.t);
-      if (!g || !t) return;
+      const D = dronesNow(), g = D.get(l.g), t2 = D.get(l.t);
+      if (!g || !t2) return;
       if (droneDist(posOf(l.g), posOf(l.t)) > DCH.BREAK) return;
       const gu = chainUnit(l.g), tu = chainUnit(l.t), lg = (m) => log("Daisy chain, " + plainName(l.g) + " \u2192 " + plainName(l.t) + ": " + m);
       if (l.act === "breed") {
@@ -86084,7 +86459,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           dpSay(g, "chain.breed.done", { t: tu });
           arouse(l.g, 100, 100);
           face(l.g, "afterglow", 60);
-          if (bred) chainBred(g, t);
+          if (bred) chainBred(g, t2);
         }
         if (!bred) droneCount(l.t, "uses");
       } else if (l.act === "ride") {
@@ -86117,46 +86492,46 @@ The drones never all make it to the case. %u stays as it is, achin'.
         saveLedger();
       }
       try {
-        const prac = t.type === "breeding" && l.act === "breed" ? "holdit" : t.type === "nugget" ? "full" : t.type === "sex" ? "position" : t.type === "milking" && l.act === "milk" ? "pump" : "";
-        if (prac) dpGain(l.t, t.type, prac, "auto");
+        const prac = t2.type === "breeding" && l.act === "breed" ? "holdit" : t2.type === "nugget" ? "full" : t2.type === "sex" ? "position" : t2.type === "milking" && l.act === "milk" ? "pump" : "";
+        if (prac) dpGain(l.t, t2.type, prac, "auto");
       } catch (e) {
       }
       later(() => {
-        if (dronesNow().get(l.t) !== t) return;
+        if (dronesNow().get(l.t) !== t2) return;
         if (l.act === "milk") {
           arouse(l.t, 40, 95);
           return;
         }
         if (chainDenied(l.t)) {
-          dpSay(t, "chain.denied", { t: gu });
+          dpSay(t2, "chain.denied", { t: gu });
           arouse(l.t, 30, 95);
         } else {
-          dpSay(t, "chain.come", { t: gu });
+          dpSay(t2, "chain.come", { t: gu });
           arouse(l.t, 100, 100);
           face(l.t, "afterglow", 60);
         }
       }, 2200);
     }
-    function chainBred(g, t) {
-      const S = ddStudOf(), k = g.mn + ">" + t.mn;
+    function chainBred(g, t2) {
+      const S = ddStudOf(), k = g.mn + ">" + t2.mn;
       S.pairs[k] = (S.pairs[k] || 0) + 1;
       S.n = (S.n || 0) + 1;
-      const pg = prodOf(t.mn) && prodOf(t.mn).preg;
+      const pg = prodOf(t2.mn) && prodOf(t2.mn).preg;
       if (pg && (pg.sires || []).includes(g.mn)) {
         pg.droneSires = pg.droneSires || {};
         pg.droneSires[g.mn] = g.unit;
       }
-      if (t.type === "nugget") {
-        t.caseLoads = (t.caseLoads || 0) + 1;
-        t.caseFrom = t.caseFrom || {};
+      if (t2.type === "nugget") {
+        t2.caseLoads = (t2.caseLoads || 0) + 1;
+        t2.caseFrom = t2.caseFrom || {};
         const w = unitName(g.unit);
-        t.caseFrom[w] = (t.caseFrom[w] || 0) + 1;
-        const r = rec(t.mn);
+        t2.caseFrom[w] = (t2.caseFrom[w] || 0) + 1;
+        const r = rec(t2.mn);
         if (r) {
           r.drone = r.drone || { ms: 0, shifts: 0 };
           r.drone.loads = (r.drone.loads || 0) + 1;
         }
-        nuggetFilled(t.mn);
+        nuggetFilled(t2.mn);
       }
       saveLedger();
     }
@@ -86383,8 +86758,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const fcRand = (a) => a[0] + Math.random() * (a[1] - a[0]);
     const fcPick = (a) => a[Math.floor(Math.random() * a.length)];
     function fcLine(d, key, w, extra) {
-      const t = pickFor(d.mn, "fc:" + key, FC_LINES[key]), W02 = w.charAt(0).toUpperCase() + w.slice(1);
-      return tFill(String(t).replace(/(^|[.!?]["']?\s+)%w/g, (m, p) => p + W02).replace(/%w/g, w).replace(/%u/g, unitName(d.unit)), d.mn, extra || {});
+      const t2 = pickFor(d.mn, "fc:" + key, FC_LINES[key]), W02 = w.charAt(0).toUpperCase() + w.slice(1);
+      return tFill(String(t2).replace(/(^|[.!?]["']?\s+)%w/g, (m, p) => p + W02).replace(/%w/g, w).replace(/%u/g, unitName(d.unit)), d.mn, extra || {});
     }
     function farmCallWhyNot(d, now) {
       if (!quotaKind(d)) return "no quota";
@@ -86534,7 +86909,7 @@ Well hey there, %name%! I'm the gal behind the desk. \u{1F495}
   Farm life
     life \xB7 fair
   Doin' more
-    crafting \xB7 hypno \xB7 training \xB7 staffjob (workin' here)
+    crafting \xB7 hypno \xB7 training \xB7 hooked \xB7 staffjob (workin' here)
   Farm extras
     ?addons lists them \xB7 ?help <name> explains one
   Everything
@@ -87123,6 +87498,25 @@ DRONES \xB7 the farm's workforce, on shift
   kind (milkin', pony trainer, kennel, chores and more), and the
   farm puts you to work. Its Clock out button ends a shift.
   ?drones \xB7 who's on shift right now`,
+      hooked: `\u{1F36F} HOOKED \u{1F36F}
+A taste for it, and then a need. Off till you say so.
+
+  ?hooked on \xB7 every load in you, and every drink at somebody's
+    teat, feeds a taste: for anybody's, and for that one person's
+  ?hooked \xB7 what you're hooked on, how deep, how long since
+  ?hooked mine \xB7 who's hooked on YOU
+  ?hooked off \xB7 pause it all \xB7 ?hooked clear \xB7 wipe it clean
+  ?hooked show on \xB7 the room sees you fidget when it's bad
+  ?hooked quiet on \xB7 don't tell me who's hooked on me
+
+HOW DEEP: got a taste \xB7 hooked \xB7 can't go without \xB7 owned by it
+  A mouthful hooks faster than the other end. Time away fades it,
+  slower the deeper it's sunk. Hooked and past, you crave it, and
+  a fix brings the relief.
+
+WHO KNOWS: you, and the one you're hooked on. Nobody else, not
+  even the staff. Your safeword rests the cravings two hours.
+  A limit with "addiction" in it keeps it off for good.`,
       staffjob: `\u{1F462} WORKIN' ON THE FARM: A FIRST LOOK \u{1F462}
 For anybody thinkin' of applyin' as staff, and new hires.
 
@@ -87495,6 +87889,11 @@ UPKEEP
       train: "training",
       drone: "training",
       drones: "training",
+      addiction: "hooked",
+      addicted: "hooked",
+      addict: "hooked",
+      craving: "hooked",
+      cravings: "hooked",
       orientation: "staffjob",
       job: "staffjob",
       jobs: "staffjob",
@@ -87502,23 +87901,23 @@ UPKEEP
       hierarchy: "staffjob",
       ranks: "staffjob"
     };
-    function guideTopic(t) {
-      t = String(t || "").toLowerCase();
-      return !!GUIDES[GUIDE_ALIAS[t] || t];
+    function guideTopic(t2) {
+      t2 = String(t2 || "").toLowerCase();
+      return !!GUIDES[GUIDE_ALIAS[t2] || t2];
     }
     const STAFF_GUIDES = ["books", "herd", "stock", "barnstaff", "lifestaff", "work", "play", "keysstaff", "oncall", "setup", "owner"];
     function helpFor(sender, topic) {
       const t0 = String(topic || "").toLowerCase();
-      const t = GUIDE_ALIAS[t0] || t0;
-      if (!t) return fill(TEXT.help, sender);
-      if (t === "staffmenu") return isStaff(sender) ? TEXT.staffhelp : fill(TEXT.help, sender);
-      if (t === "me") return myCommands(sender);
-      if (STAFF_GUIDES.includes(t) && !isStaff(sender)) return GUIDES[t + "s"] || "Aw, that guide's just for staff, sugar. Say ?help to see the ones for you.";
-      if (GUIDES[t]) return GUIDES[t];
+      const t2 = GUIDE_ALIAS[t0] || t0;
+      if (!t2) return fill(TEXT.help, sender);
+      if (t2 === "staffmenu") return isStaff(sender) ? TEXT.staffhelp : fill(TEXT.help, sender);
+      if (t2 === "me") return myCommands(sender);
+      if (STAFF_GUIDES.includes(t2) && !isStaff(sender)) return GUIDES[t2 + "s"] || "Aw, that guide's just for staff, sugar. Say ?help to see the ones for you.";
+      if (GUIDES[t2]) return GUIDES[t2];
       const seen = [...ADDONS.values()].filter((x) => addonVisible(x, sender)), open = [...ADDONS.values()].filter((x) => !x.only);
-      const a = seen.find((x) => x.name === t || x.label.toLowerCase() === t || x.commands[t]);
+      const a = seen.find((x) => x.name === t2 || x.label.toLowerCase() === t2 || x.commands[t2]);
       if (a) return addonsText(a.name);
-      if (t.length >= 4 && !helpFor.guessing) {
+      if (t2.length >= 4 && !helpFor.guessing) {
         const names = Object.keys(GUIDES).concat(Object.keys(GUIDE_ALIAS), open.map((x) => x.name), ...open.map((x) => Object.keys(x.commands || {})));
         const dist = (a2, b) => {
           const d = Array.from({ length: a2.length + 1 }, (_, i) => [i]);
@@ -87526,7 +87925,7 @@ UPKEEP
           for (let i = 1; i <= a2.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a2[i - 1] === b[j - 1] ? 0 : 1));
           return d[a2.length][b.length];
         };
-        const best = names.filter((n) => n.length >= 3 && dist(t, n) === 1)[0];
+        const best = names.filter((n) => n.length >= 3 && dist(t2, n) === 1)[0];
         if (best) {
           helpFor.guessing = true;
           try {
@@ -87691,8 +88090,8 @@ Say ?apply and pick 'luxury guest'.
       femboi: "femboy"
     };
     const GENDER_SHORT = { f: "female", m: "male", fb: "femboy" };
-    const genderWord = (t) => {
-      const g = String(t || "").trim().toLowerCase();
+    const genderWord = (t2) => {
+      const g = String(t2 || "").trim().toLowerCase();
       if (GENDERS.includes(g)) return g;
       if (GENDER_WORDS[g]) return GENDER_WORDS[g];
       const clean = g.replace(/['\u2019]/g, "").replace(/[^a-z/ -]+/g, " ").replace(/\s+/g, " ").trim();
@@ -87797,9 +88196,9 @@ Say ?apply and pick 'luxury guest'.
       if (rest.length >= 1 && rest.length <= 2 && !NOT_ANIMAL.test(rest.join(" ")) && rest.every((w) => w.length >= 2)) return rest.join(" ");
       return null;
     }
-    const notSure = (t) => /\b(not sure|unsure|don'?t know|dont know|dunno|idk|undecided)\b/i.test(String(t || "").trim()) || /^(n\/a|na|none|skip)$/i.test(String(t || "").trim());
-    const notStock = (t) => {
-      const low = String(t || "").toLowerCase().replace(/[^a-z\s\/]/g, " ").replace(/\s+/g, " ").trim();
+    const notSure = (t2) => /\b(not sure|unsure|don'?t know|dont know|dunno|idk|undecided)\b/i.test(String(t2 || "").trim()) || /^(n\/a|na|none|skip)$/i.test(String(t2 || "").trim());
+    const notStock = (t2) => {
+      const low = String(t2 || "").toLowerCase().replace(/[^a-z\s\/]/g, " ").replace(/\s+/g, " ").trim();
       return NOT_STOCK.test(low);
     };
     const QUESTIONS = [
@@ -87810,10 +88209,10 @@ Say ?apply and pick 'luxury guest'.
         text: "If you're stock, what kind of animal are you?",
         choices: () => Object.keys(CFG.SPECIES).filter((k) => k !== "default").map((k) => SHOWN_SPECIES[k] || k).concat(["not stock"]),
         // an animal wins over everything else ("no, a cow"); then "not stock" or "not sure"; anything else is asked again
-        check: (t) => {
-          const sp = speciesFrom(t), known2 = sp && (Object.keys(CFG.SPECIES).includes(sp) || Object.values(SHOWN_SPECIES).includes(sp));
+        check: (t2) => {
+          const sp = speciesFrom(t2), known2 = sp && (Object.keys(CFG.SPECIES).includes(sp) || Object.values(SHOWN_SPECIES).includes(sp));
           if (known2) return { value: sp };
-          if (notSure(t) || notStock(t)) return { value: "" };
+          if (notSure(t2) || notStock(t2)) return { value: "" };
           if (sp) return { value: sp };
           return { err: "I didn't catch an animal there, sugar. Just type one, like cow, pony, pup or kitten (or any other animal), or say not stock." };
         },
@@ -87827,8 +88226,8 @@ Say ?apply and pick 'luxury guest'.
         key: "gender",
         text: "How should the farm see you?  female / male / futa / femboy / nonbinary",
         choices: () => GENDERS,
-        check: (t) => {
-          const g = genderWord(t);
+        check: (t2) => {
+          const g = genderWord(t2);
           return GENDERS.includes(g) ? { value: g } : { err: "Just one of these, hon: female, male, futa, femboy or nonbinary. (Or say skip, and a farmhand will ask you later.)" };
         }
       },
@@ -87836,13 +88235,13 @@ Say ?apply and pick 'luxury guest'.
         key: "stay",
         text: "How long you plannin' on stayin' with us?  4 hours / 12 hours / 1 day / 1 week / 2 weeks / 1 month / permanent / not sure",
         choices: () => DURATIONS.map((d) => d.label).concat(["not sure"]),
-        check: (t) => notSure(t) ? { value: "" } : durationFrom(t) ? { value: durationFrom(t).key } : { err: "Pick one, sugar: 4 hours, 12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent, or not sure." }
+        check: (t2) => notSure(t2) ? { value: "" } : durationFrom(t2) ? { value: durationFrom(t2).key } : { err: "Pick one, sugar: 4 hours, 12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent, or not sure." }
       },
       {
         key: "depth",
         text: "How far under do you wanna go, sugar?  fun / deep / no human left / not sure",
         choices: () => DEPTHS.map((d) => d.label).concat(["not sure"]),
-        check: (t) => notSure(t) ? { value: "" } : depthFrom(t) ? { value: depthFrom(t).key } : { err: "Pick one, hon: fun, deep, no human left, or not sure." }
+        check: (t2) => notSure(t2) ? { value: "" } : depthFrom(t2) ? { value: depthFrom(t2).key } : { err: "Pick one, hon: fun, deep, no human left, or not sure." }
       },
       { key: "likes", text: "What sounds good to you here? Milkin', breedin', the pens, trainin', restraint, bein' displayed.\n(This is the one we read closest, sugar, so take your time.)" },
       { key: "curious", text: "Anything here you're curious about but a little nervous over? We'll go nice and slow on it." },
@@ -88049,8 +88448,8 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
       notifyStaff("\u{1F4CB} Ooh, a new application from " + plainName(mn) + " (" + mn + ")! Say ?queue to read it.", true, true);
     }
     function approveCommand(sender, args, R, auto) {
-      const t = resolveTarget(args[0]);
-      if (!t) {
+      const t2 = resolveTarget(args[0]);
+      if (!t2) {
         R("Approve who, sugar? Say ?approve, their name or member number, then one or more roles separated by spaces: livestock (or stock), guest, luxury (or luxuryguest), gloryhole \u2014 and, for proprietors only, farmhand, mandated (or mandatedfarmhand), herdmaster. For example: ?approve 123456 livestock  or  ?approve Bessie livestock luxury");
         return;
       }
@@ -88060,15 +88459,15 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
       }
       const roles = parseRoles(args.slice(1));
       if (!roles.length) {
-        R("I need a role too, hon. Pick one or more, separated by spaces: livestock (or stock), guest, luxury (or luxuryguest), gloryhole \u2014 and, for proprietors only, farmhand, mandated (or mandatedfarmhand), herdmaster. For example: ?approve " + t + " livestock");
+        R("I need a role too, hon. Pick one or more, separated by spaces: livestock (or stock), guest, luxury (or luxuryguest), gloryhole \u2014 and, for proprietors only, farmhand, mandated (or mandatedfarmhand), herdmaster. For example: ?approve " + t2 + " livestock");
         return;
       }
       if ((roles.includes(ROLE.FARMHAND) || roles.includes(ROLE.MANDATED) || roles.includes(ROLE.HERDMASTER)) && !isProprietor(sender)) {
         R("Sorry, sugar, hirin' staff (farmhand, mandated, herdmaster) is just for the proprietors. You can still approve livestock, guest, luxury or gloryhole.");
         return;
       }
-      const fresh = !L2.people[t] || !(L2.people[t].roles || []).length;
-      const r = rec(t, true);
+      const fresh = !L2.people[t2] || !(L2.people[t2].roles || []).length;
+      const r = rec(t2, true);
       try {
         r.hereMin = awayClock().min;
         r.hereAt = Date.now();
@@ -88078,26 +88477,26 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
       let back = null;
       if (fresh) {
         try {
-          back = booksBack(t);
+          back = booksBack(t2);
         } catch (e) {
           warn("books back:", e);
         }
       }
-      r.name = plainName(t);
+      r.name = plainName(t2);
       r.registeredAt = Date.now();
       for (const role of roles) if (!r.roles.includes(role)) r.roles.push(role);
-      const idx = L2.applications.findIndex((a) => a.mn === t);
+      const idx = L2.applications.findIndex((a) => a.mn === t2);
       let wants = null;
       if (idx >= 0) {
-        wants = applyApplication(t, L2.applications[idx]);
-        keepApplication(t, L2.applications[idx]);
+        wants = applyApplication(t2, L2.applications[idx]);
+        keepApplication(t2, L2.applications[idx]);
         L2.applications.splice(idx, 1);
       }
-      if (!isStaff(t) && !r.contractSigned && !hasSignedContract(t)) r.contractBy = Date.now() + CFG.CONTRACT_GRACE_H * 36e5;
+      if (!isStaff(t2) && !r.contractSigned && !hasSignedContract(t2)) r.contractBy = Date.now() + CFG.CONTRACT_GRACE_H * 36e5;
       saveLedger();
-      audit(sender, "APPROVE", t + " " + roles.join("+"));
-      syncKeys(t, true);
-      if (CFG.FRIEND_ON_REGISTER) addFriend(t, true);
+      audit(sender, "APPROVE", t2 + " " + roles.join("+"));
+      syncKeys(t2, true);
+      if (CFG.FRIEND_ON_REGISTER) addFriend(t2, true);
       let ready = "", autoWords = "";
       if (wants && !wants.stay) wants.stay = DURATIONS[0].key;
       if (wants && wants.depth && wants.stay && roles.includes(ROLE.LIVESTOCK)) {
@@ -88106,7 +88505,7 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
         const auto2 = CFG.AUTO_CONTRACT !== false && !!(wants.name && wants.species);
         L2.contracts.push({
           key: Date.now().toString(36),
-          mn: t,
+          mn: t2,
           by: sender,
           tpl: dp.key,
           title: "B&B Farm \xB7 " + dp.label,
@@ -88120,27 +88519,27 @@ Welcome to B&B Farm. Mind the ruts! \u{1F33E}`,
         });
         saveLedger();
         if (auto2) {
-          if (charFor(t)) (state.autoSeen = state.autoSeen || {})[t] = Date.now() - 6e4;
+          if (charFor(t2)) (state.autoSeen = state.autoSeen || {})[t2] = Date.now() - 6e4;
           later(() => autoContractTick(), 2500);
           autoWords = dp.label + ", " + d.label;
         }
-        ready = auto2 ? "\n\n\u{1F4DC} They asked for " + dp.label + ", " + d.label + ", and their application's whole, so I'm sendin' it " + (charFor(t) ? "now" : "the moment they're back on the farm") + ". (?contract show " + dp.key + " " + t + " shows what's in it.)" : "\n\n\u{1F4DC} They asked for " + dp.label + ", " + d.label + ". It's ready when you are: ?contract show " + dp.key + " " + t + " to look it over, then ?contract offer " + dp.key + " " + t + " " + d.key + " to send it.";
+        ready = auto2 ? "\n\n\u{1F4DC} They asked for " + dp.label + ", " + d.label + ", and their application's whole, so I'm sendin' it " + (charFor(t2) ? "now" : "the moment they're back on the farm") + ". (?contract show " + dp.key + " " + t2 + " shows what's in it.)" : "\n\n\u{1F4DC} They asked for " + dp.label + ", " + d.label + ". It's ready when you are: ?contract show " + dp.key + " " + t2 + " to look it over, then ?contract offer " + dp.key + " " + t2 + " " + d.key + " to send it.";
       }
-      R("\u2705 " + plainName(t) + " \u2014 " + roleString(t) + "\n\u{1F511} " + keyString(t) + (r.species ? "\n\u{1F43E} " + r.species : "") + (r.gender ? " \xB7 " + r.gender : "") + ready + (r.contractBy ? "\n\u23F3 They have " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract, or they come off the books." : "") + (back ? "\n\u{1F4E6} Back on the books: their old ribbons (" + back.ribbons + "), feats, switches and farm numbers came back from the archive." : ""));
-      if (back) later(() => tell(t, "\u{1F4E6} Welcome back, sugar. The farm kept your books: your " + back.ribbons + " ribbons, your feats, your farm numbers and every switch you'd set are just how you left them."), 6e3);
+      R("\u2705 " + plainName(t2) + " \u2014 " + roleString(t2) + "\n\u{1F511} " + keyString(t2) + (r.species ? "\n\u{1F43E} " + r.species : "") + (r.gender ? " \xB7 " + r.gender : "") + ready + (r.contractBy ? "\n\u23F3 They have " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract, or they come off the books." : "") + (back ? "\n\u{1F4E6} Back on the books: their old ribbons (" + back.ribbons + "), feats, switches and farm numbers came back from the archive." : ""));
+      if (back) later(() => tell(t2, "\u{1F4E6} Welcome back, sugar. The farm kept your books: your " + back.ribbons + " ribbons, your feats, your farm numbers and every switch you'd set are just how you left them."), 6e3);
       outfitsLedger();
-      if (L2.outfitRules.onApprove && roles.includes(ROLE.LIVESTOCK) && outfitSlotFor(t) && !/^farm:/.test(outfitSlotFor(t)) && !rec(t).ownOutfit) later(() => offerOutfit(t, outfitSlotFor(t), "Welcome to the farm"), 4e3);
+      if (L2.outfitRules.onApprove && roles.includes(ROLE.LIVESTOCK) && outfitSlotFor(t2) && !/^farm:/.test(outfitSlotFor(t2)) && !rec(t2).ownOutfit) later(() => offerOutfit(t2, outfitSlotFor(t2), "Welcome to the farm"), 4e3);
       beep(
-        t,
-        `\u{1F33E} You're in, ` + plainName(t) + `! Welcome to the family, sweetie. \u{1F495}
+        t2,
+        `\u{1F33E} You're in, ` + plainName(t2) + `! Welcome to the family, sweetie. \u{1F495}
 
-Standing: ` + roleString(t) + `
-Keys:     ` + keyString(t) + `
+Standing: ` + roleString(t2) + `
+Keys:     ` + keyString(t2) + `
 
 Your keys are live right now, so go on and try the doors! ?doors shows what opens what, and ?record shows your file.
 
 \u{1F514} I've put myself on your friend list. Beep me from anywhere on the property, even hogtied in the far corner. Beep 'safe' and everything stops.
-` + (r.contractBy ? "\n\n\u{1F4DC} One more thing: you've got " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract. " + (autoWords ? "The one you asked for (" + autoWords + ") is comin' to you" + (charFor(t) ? " now" : " the moment you're back on the farm") + ": read it in your Deed (the farm's contract add-on: ?kit gets it for you), and sign only if you want it." : "Staff will offer you one, and it shows in your Deed (the farm's contract add-on: ?kit gets it for you).") + " Without one, you come back off the books." : "") + `
+` + (r.contractBy ? "\n\n\u{1F4DC} One more thing: you've got " + CFG.CONTRACT_GRACE_H + " hours to sign a farm contract. " + (autoWords ? "The one you asked for (" + autoWords + ") is comin' to you" + (charFor(t2) ? " now" : " the moment you're back on the farm") + ": read it in your Deed (the farm's contract add-on: ?kit gets it for you), and sign only if you want it." : "Staff will offer you one, and it shows in your Deed (the farm's contract add-on: ?kit gets it for you).") + " Without one, you come back off the books." : "") + `
 
 Welcome to B&B Farm, hon. \u{1F33E}`
       );
@@ -88162,8 +88561,8 @@ Welcome to B&B Farm, hon. \u{1F33E}`
       }
       return "";
     }
-    function applyApplication(t, a) {
-      const r = rec(t, true);
+    function applyApplication(t2, a) {
+      const r = rec(t2, true);
       r.limits = appAnswer(a, "limits");
       r.triggers = appAnswer(a, "triggers");
       r.aftercare = appAnswer(a, "aftercare");
@@ -88336,10 +88735,10 @@ Welcome to B&B Farm, hon. \u{1F33E}`
       [/\bfish(in'?g?)?\b|\b(out of|from) the (pond|water)\b/, "\u{1F3A3} When the thing in the pond has somebody, stand on the bank (three steps or closer) and ?fish <who>. It bites three times; two good reels lands them."]
     ];
     function farmQuestion(mn, text, channel) {
-      const t = String(text || "").toLowerCase();
-      if (/^\s*[?!\/]/.test(t) || !/\b(how (do|can|does|would|should) (i|you|we|one|someone|somebody)|where (do|can) (i|you|we)|what do (i|you) do to|how to|what('?s| is| are| does| do) )\b/.test(t)) return false;
+      const t2 = String(text || "").toLowerCase();
+      if (/^\s*[?!\/]/.test(t2) || !/\b(how (do|can|does|would|should) (i|you|we|one|someone|somebody)|where (do|can) (i|you|we)|what do (i|you) do to|how to|what('?s| is| are| does| do) )\b/.test(t2)) return false;
       if (channel !== "chat" && naturalCommand(text)) return false;
-      const hits = FARM_QUESTIONS.filter(([re]) => re.test(t));
+      const hits = FARM_QUESTIONS.filter(([re]) => re.test(t2));
       if (!hits.length) return false;
       state.asked = state.asked || /* @__PURE__ */ new Map();
       const fresh = hits.filter((h) => Date.now() - (state.asked.get(mn + ":" + FARM_QUESTIONS.indexOf(h)) || 0) > 6e5);
@@ -88411,11 +88810,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
       }
       return null;
     }
-    function stockPlayOk(by, t) {
-      const r = rec(t);
-      if (r && r.freeuse || droneExtra(t, "free")) return true;
+    function stockPlayOk(by, t2) {
+      const r = rec(t2);
+      if (r && r.freeuse || droneExtra(t2, "free")) return true;
       state.playOk = state.playOk || /* @__PURE__ */ new Map();
-      const u = state.playOk.get(t + ":" + by);
+      const u = state.playOk.get(t2 + ":" + by);
       return !!(u && u > Date.now());
     }
     function parseRoles(args) {
@@ -88674,33 +89073,33 @@ Welcome to B&B Farm, hon. \u{1F33E}`
       }
       const joining = ["register", "stock", "approve", "grant", "claim"].includes(cmd) && !(rec(sender) && (rec(sender).roles || []).length);
       if (entry2.stockPlay && !isStaff(sender) && rec(sender) && (rec(sender).roles || []).length) {
-        const t = resolveTarget(args[0]);
-        if (!t || !rec(t) || !(rec(t).roles || []).length) {
+        const t2 = resolveTarget(args[0]);
+        if (!t2 || !rec(t2) || !(rec(t2).roles || []).length) {
           huh("Who, sugar? ?" + cmd + " <who>, somebody on the farm's books, standin' right by you.");
           return;
         }
-        if (t === sender) {
+        if (t2 === sender) {
           huh(cmd === "milk" ? "Milkin' yourself? Stand in a milkin' stall, sugar, or ask somebody to do it for you." : "No edgin' yourself for the farm's count, sugar. Ask somebody.");
           return;
         }
-        const a = posOf(sender), b = posOf(t);
+        const a = posOf(sender), b = posOf(t2);
         if (!a || !b || Math.max(Math.abs(a.X - b.X), Math.abs(a.Y - b.Y)) > 1) {
-          huh("Get right up next to " + plainName(t) + " first, sugar.");
+          huh("Get right up next to " + plainName(t2) + " first, sugar.");
           return;
         }
-        if (!stockPlayOk(sender, t)) {
+        if (!stockPlayOk(sender, t2)) {
           const what = cmd === "milk" ? "milk you by hand" : cmd === "drain" ? "drain you into the bucket" : "edge you";
-          addonAsks.set(t, { addon: null, at: Date.now(), cb: (yes) => {
+          addonAsks.set(t2, { addon: null, at: Date.now(), cb: (yes) => {
             if (!yes) {
-              tell(sender, plainName(t) + " said no, sugar. Leave 'em be.");
+              tell(sender, plainName(t2) + " said no, sugar. Leave 'em be.");
               return;
             }
-            state.playOk.set(t + ":" + sender, Date.now() + CFG.BREED_OK_H * 36e5);
-            tell(sender, plainName(t) + " said yes. Go on, sugar.");
+            state.playOk.set(t2 + ":" + sender, Date.now() + CFG.BREED_OK_H * 36e5);
+            tell(sender, plainName(t2) + " said yes. Go on, sugar.");
             handleCommand(sender, raw, channel, true);
           } });
-          askCard(t, "play", (cmd === "milk" ? "\u{1F95B} " : cmd === "drain" ? "\u{1FAA3} " : "\u{1F608} ") + plainName(sender) + " wants to " + what + ", sugar. Say yes or no (?yes or ?no works too).");
-          reply(sender, "I've asked " + plainName(t) + " first, sugar. Once they say yes, it'll happen.", channel);
+          askCard(t2, "play", (cmd === "milk" ? "\u{1F95B} " : cmd === "drain" ? "\u{1FAA3} " : "\u{1F608} ") + plainName(sender) + " wants to " + what + ", sugar. Say yes or no (?yes or ?no works too).");
+          reply(sender, "I've asked " + plainName(t2) + " first, sugar. Once they say yes, it'll happen.", channel);
           return;
         }
       } else if (entry2.staff && !isStaff(sender)) {
@@ -88792,8 +89191,8 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           R(fill(TEXT.tour, sender));
           break;
         case "drain": {
-          const t = resolveTarget(args[0]);
-          if (!t || !rec(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !rec(t2)) {
             R("Here's how, sugar: ?drain <who> empties everything they're holdin', or ?drain <who> butt just that hole. For example: ?drain Bessie");
             break;
           }
@@ -88802,9 +89201,9 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("Which hole, hon? vulva, butt or mouth, or leave it out for all of 'em.");
             break;
           }
-          const p2 = prodOf(t);
+          const p2 = prodOf(t2);
           if (p2.tieUntil > Date.now()) {
-            R("Not while " + plainName(t) + " is still knotted, sugar! Wait for " + plainName(p2.tiedTo) + "'s knot to go down.");
+            R("Not while " + plainName(t2) + " is still knotted, sugar! Wait for " + plainName(p2.tiedTo) + "'s knot to go down.");
             break;
           }
           prodTick();
@@ -88814,64 +89213,64 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             p2.held[h] = 0;
           }
           if (out < 1) {
-            R(plainName(t) + " isn't holdin' anything to drain, hon.");
+            R(plainName(t2) + " isn't holdin' anything to drain, hon.");
             break;
           }
-          if (p2.pin && !sizePinned(t)) p2.pin = null;
+          if (p2.pin && !sizePinned(t2)) p2.pin = null;
           saveLedger();
-          audit(sender, "DRAIN", t + " " + Math.round(out));
-          if (charFor(t)) emote(t === sender ? "\u{1FAA3} " + selfDrainLine(t, hs, out) : !isStaff(sender) ? friendDrainLine(sender, t, out) : "\u{1FAA3} " + plainName(sender) + " presses down on " + plainName(t) + "'s belly and pumps 'em out: " + ml(out) + " of seed gushes into the bucket, splashin' everywhere. What a beautiful mess.", t);
-          else R("\u{1FAA3} Drained " + ml(out) + " out of " + plainName(t) + ".");
+          audit(sender, "DRAIN", t2 + " " + Math.round(out));
+          if (charFor(t2)) emote(t2 === sender ? "\u{1FAA3} " + selfDrainLine(t2, hs, out) : !isStaff(sender) ? friendDrainLine(sender, t2, out) : "\u{1FAA3} " + plainName(sender) + " presses down on " + plainName(t2) + "'s belly and pumps 'em out: " + ml(out) + " of seed gushes into the bucket, splashin' everywhere. What a beautiful mess.", t2);
+          else R("\u{1FAA3} Drained " + ml(out) + " out of " + plainName(t2) + ".");
           break;
         }
         case "denial": {
-          const t = resolveTarget(args[0]);
-          if (!t || !rec(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !rec(t2)) {
             R("Here's how, sugar: ?denial <stud> <hours> stops 'em fillin' anybody that long (and they come out of it pent up). ?denial <stud> off lets 'em go early. For example: ?denial Rex 6");
             break;
           }
-          const p2 = prodOf(t);
+          const p2 = prodOf(t2);
           if (/^(off|stop|end|no)$/i.test(args[1] || "")) {
             p2.deniedUntil = 0;
             saveLedger();
-            R("\u{1F513} " + plainName(t) + " is off denial.");
-            tell(t, "\u{1F513} You're off denial, sugar. Go on.");
+            R("\u{1F513} " + plainName(t2) + " is off denial.");
+            tell(t2, "\u{1F513} You're off denial, sugar. Go on.");
             break;
           }
           const h = parseFloat(args[1]);
           if (!(h > 0 && h <= 168)) {
-            R("How many hours, hon? 1 to 168. For example: ?denial " + plainName(t) + " 6");
+            R("How many hours, hon? 1 to 168. For example: ?denial " + plainName(t2) + " 6");
             break;
           }
           p2.deniedUntil = Date.now() + h * 36e5;
           saveLedger();
-          audit(sender, "DENIAL", t + " " + h + "h");
-          if (charFor(t)) emote("\u{1F6AB} " + plainName(sender) + " taps " + plainName(t) + " right where it aches: no fillin' anybody for " + h + " hours. Every drop stays in, sugar.", t);
-          R("\u{1F6AB} " + plainName(t) + " is denied for " + h + " hours. When it's up they'll be pent up for sure.");
+          audit(sender, "DENIAL", t2 + " " + h + "h");
+          if (charFor(t2)) emote("\u{1F6AB} " + plainName(sender) + " taps " + plainName(t2) + " right where it aches: no fillin' anybody for " + h + " hours. Every drop stays in, sugar.", t2);
+          R("\u{1F6AB} " + plainName(t2) + " is denied for " + h + " hours. When it's up they'll be pent up for sure.");
           break;
         }
         case "ruin": {
-          const t = resolveTarget(args[0]);
-          if (!t || !rec(t) || !makesSemen(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !rec(t2) || !makesSemen(t2)) {
             R("Whose load are we ruinin', sugar? ?ruin <stud>, somebody who makes cum. For example: ?ruin Rex");
             break;
           }
-          if (!onMap(t)) {
-            R(plainName(t) + " needs to be here on the map for that, hon.");
+          if (!onMap(t2)) {
+            R(plainName(t2) + " needs to be here on the map for that, hon.");
             break;
           }
           prodTick();
-          const p2 = prodOf(t), lost = p2.semen * CFG.PROD.LOAD_SHARE;
+          const p2 = prodOf(t2), lost = p2.semen * CFG.PROD.LOAD_SHARE;
           if (lost < 1) {
-            R(plainName(t) + " is already drained dry, sugar.");
+            R(plainName(t2) + " is already drained dry, sugar.");
             break;
           }
           p2.semen -= lost;
           p2.pentUp = false;
           p2.semenFullSince = 0;
           saveLedger();
-          audit(sender, "RUIN", t + " " + Math.round(lost));
-          emote("\u{1F608} " + plainName(sender) + " takes " + plainName(t) + " right to the edge, then lets go at the last second. " + ml(lost) + " dribbles out, wasted on the hay, and " + plainName(t) + " whimpers for it. Ruined.", t);
+          audit(sender, "RUIN", t2 + " " + Math.round(lost));
+          emote("\u{1F608} " + plainName(sender) + " takes " + plainName(t2) + " right to the edge, then lets go at the last second. " + ml(lost) + " dribbles out, wasted on the hay, and " + plainName(t2) + " whimpers for it. Ruined.", t2);
           break;
         }
         case "jars": {
@@ -88880,29 +89279,29 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "inseminate": {
-          const t = resolveTarget(args[0]);
+          const t2 = resolveTarget(args[0]);
           L2.jars = (L2.jars || []).filter((j) => Date.now() - j.t < CFG.JAR_DAYS * 864e5);
           const jar = L2.jars.find((j) => String(j.id) === String(args[1] || "").replace(/^#/, ""));
           const hole = args[2] ? holeFrom(args[2]) : "vulva";
-          if (!t || !jar || !hole) {
+          if (!t2 || !jar || !hole) {
             R("Here's how, sugar: ?inseminate <who> <jar number> [hole]. ?jars shows what's on the shelf. They always get asked first. For example: ?inseminate Bessie 3");
             break;
           }
-          if (!jarOk(t)) {
-            R(plainName(t) + " has said never to jar insemination, sugar (?jarok off). That's their call, so I won't even ask.");
+          if (!jarOk(t2)) {
+            R(plainName(t2) + " has said never to jar insemination, sugar (?jarok off). That's their call, so I won't even ask.");
             break;
           }
-          const err = inseminateProblem(t, jar, hole);
+          const err = inseminateProblem(t2, jar, hole);
           if (err) {
             R(err);
             break;
           }
-          if (t === sender) {
-            inseminate(sender, t, jar.id, hole);
+          if (t2 === sender) {
+            inseminate(sender, t2, jar.id, hole);
             break;
           }
-          askJar(sender, t, jar.id, hole);
-          R("\u{1F489} I've asked " + plainName(t) + " first, sugar. If they say yes, I'll do it right then. If they say no, please leave it be.");
+          askJar(sender, t2, jar.id, hole);
+          R("\u{1F489} I've asked " + plainName(t2) + " first, sugar. If they say yes, I'll do it right then. If they say no, please leave it be.");
           break;
         }
         case "contract":
@@ -88945,15 +89344,15 @@ Welcome to B&B Farm, hon. \u{1F33E}`
                 R("Offerin' contracts is for herdmasters and proprietors, sugar.");
                 break;
               }
-              const t = resolveTarget(args[2]);
-              if (!name || !t || !args[3]) {
+              const t2 = resolveTarget(args[2]);
+              if (!name || !t2 || !args[3]) {
                 R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 4h, 12h, 1d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech");
                 break;
               }
               const wi = args.findIndex((a) => /^when$/i.test(a));
-              const err = offerContract(sender, name, t, (wi >= 0 ? args.slice(3, wi) : args.slice(3)).join(" "), wi >= 0 ? args.slice(wi + 1).join(" ") : "");
-              const sent = !err && trackedContract(t, null, ["offered"]);
-              R(err || "\u{1F4DC} Offered to " + plainName(t) + "! It's " + (sent && sent.deed ? "in their Deed" : "on their BC+ Contracts page") + " now. I'll tell you when they sign.");
+              const err = offerContract(sender, name, t2, (wi >= 0 ? args.slice(3, wi) : args.slice(3)).join(" "), wi >= 0 ? args.slice(wi + 1).join(" ") : "");
+              const sent = !err && trackedContract(t2, null, ["offered"]);
+              R(err || "\u{1F4DC} Offered to " + plainName(t2) + "! It's " + (sent && sent.deed ? "in their Deed" : "on their BC+ Contracts page") + " now. I'll tell you when they sign.");
               break;
             }
             case "withdraw":
@@ -88964,13 +89363,13 @@ Welcome to B&B Farm, hon. \u{1F33E}`
                 R("Takin' back an offer is for herdmasters and proprietors, sugar.");
                 break;
               }
-              const t = resolveTarget(args[1]);
-              if (!t) {
+              const t2 = resolveTarget(args[1]);
+              if (!t2) {
                 R("Whose offer, sugar? ?contract withdraw <who> takes back every farm contract offered to them and not signed yet; add a name (deep, nhl, or its title) for just that one.");
                 break;
               }
-              const gone = withdrawContracts(sender, t, args.slice(2).join(" "));
-              R(gone.length ? "\u{1F4DC} Taken back: " + gone.map((x) => '"' + x.title + '"').join(", ") + " for " + plainName(t) + ". " + (charFor(t) ? "Their Deed's dropped it." : "If they sign it anyway, the farm ends it straight back.") : "\u{1F4DC} " + plainName(t) + " hasn't an offer waitin' " + (args[2] ? "called that " : "") + "to take back, sugar. (?contract release <who> is for one they've signed.)");
+              const gone = withdrawContracts(sender, t2, args.slice(2).join(" "));
+              R(gone.length ? "\u{1F4DC} Taken back: " + gone.map((x) => '"' + x.title + '"').join(", ") + " for " + plainName(t2) + ". " + (charFor(t2) ? "Their Deed's dropped it." : "If they sign it anyway, the farm ends it straight back.") : "\u{1F4DC} " + plainName(t2) + " hasn't an offer waitin' " + (args[2] ? "called that " : "") + "to take back, sugar. (?contract release <who> is for one they've signed.)");
               break;
             }
             case "release":
@@ -88980,14 +89379,14 @@ Welcome to B&B Farm, hon. \u{1F33E}`
                 notifyStaff("\u{1F4DC} " + plainName(sender) + " asks for a farm contract release: " + rest, true);
                 break;
               }
-              const t = resolveTarget(args[1]);
-              if (!t) {
+              const t2 = resolveTarget(args[1]);
+              if (!t2) {
                 R("Release whose, sugar? ?contract release <who> [title]");
                 break;
               }
-              const err = releaseContract(sender, t, args.slice(2).join(" ") || null);
-              const gone = !err && trackedContract(t, null, ["releasing"]);
-              R(err || "\u{1F4DC} Released! " + (gone && gone.deed ? "Their Deed" : "BC+") + " is puttin' " + plainName(t) + "'s rules back how they were.");
+              const err = releaseContract(sender, t2, args.slice(2).join(" ") || null);
+              const gone = !err && trackedContract(t2, null, ["releasing"]);
+              R(err || "\u{1F4DC} Released! " + (gone && gone.deed ? "Their Deed" : "BC+") + " is puttin' " + plainName(t2) + "'s rules back how they were.");
               break;
             }
             case "broke":
@@ -88996,30 +89395,30 @@ Welcome to B&B Farm, hon. \u{1F33E}`
                 R("Markin' a farm Deed broken is for herdmasters and proprietors, sugar.");
                 break;
               }
-              const t = resolveTarget(args[1]), n = parseInt(args[2], 10);
-              if (!t) {
+              const t2 = resolveTarget(args[1]), n = parseInt(args[2], 10);
+              if (!t2) {
                 R(`Here's how, sugar: ?contract broke <who> [clause number]. Without a number it's their "Kneel when staff come in". Only a clause in the farm's own words can be marked: the rules notice their own breaks.`);
                 break;
               }
-              const err = markDeedBroken(sender, t, n > 0 ? n : 0);
-              R(err || "\u{1F4DC} Marked broken on " + plainName(t) + "'s farm Deed. Its punishment comes now.");
+              const err = markDeedBroken(sender, t2, n > 0 ? n : 0);
+              R(err || "\u{1F4DC} Marked broken on " + plainName(t2) + "'s farm Deed. Its punishment comes now.");
               break;
             }
             case "check": {
-              const t = resolveTarget(args[1]);
-              if (!t || !charFor(t)) {
+              const t2 = resolveTarget(args[1]);
+              if (!t2 || !charFor(t2)) {
                 R("They need to be here in the room for me to ask their BC+, hon.");
                 break;
               }
-              if (privateHolder(t) && sender !== t && !L2.contracts.some((x) => x.mn === t && x.by === sender)) {
-                R("\u{1F4DC} " + plainName(t) + "'s contracts are private, sugar: only they and whoever made one can read it.");
+              if (privateHolder(t2) && sender !== t2 && !L2.contracts.some((x) => x.mn === t2 && x.by === sender)) {
+                R("\u{1F4DC} " + plainName(t2) + "'s contracts are private, sugar: only they and whoever made one can read it.");
                 break;
               }
-              enqueue(queryMsg(t));
-              R("\u{1F4DC} Askin' " + plainName(t) + "'s BC+ what farm contracts they hold\u2026");
+              enqueue(queryMsg(t2));
+              R("\u{1F4DC} Askin' " + plainName(t2) + "'s BC+ what farm contracts they hold\u2026");
               later(() => {
-                const mine = L2.contracts.filter((x) => x.mn === t && x.status !== "declined" && contractSeen(x, sender));
-                reply(sender, mine.length ? "\u{1F4DC} " + mine.map(contractLine).join("\n") : plainName(t) + " holds no farm contracts.", replyCh);
+                const mine = L2.contracts.filter((x) => x.mn === t2 && x.status !== "declined" && contractSeen(x, sender));
+                reply(sender, mine.length ? "\u{1F4DC} " + mine.map(contractLine).join("\n") : plainName(t2) + " holds no farm contracts.", replyCh);
               }, 4e3);
               break;
             }
@@ -89263,14 +89662,14 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               R("Handin' out outfits is for staff, sugar.");
               break;
             }
-            const t = resolveTarget(args[1]);
-            if (!t || !rec(t)) {
+            const t2 = resolveTarget(args[1]);
+            if (!t2 || !rec(t2)) {
               R("Offer to who, sugar? ?outfit offer <who> [slot]. Leave the slot off and I'll pick theirs by species and gender.");
               break;
             }
-            const slot = args.length > 2 ? outfitSlotFrom(args.slice(2)) : rec(t).roles.some((x) => [ROLE.FARMHAND, ROLE.MANDATED, ROLE.HERDMASTER, ROLE.PROPRIETOR].includes(x)) && clockedIn(t) ? uniformSlotFor(t) : outfitSlotFor(t);
-            const err = offerOutfit(t, slot, "From " + plainName(sender));
-            R(err || "\u{1F457} Offered " + plainName(t) + " " + slotLabel(slot) + ". They'll say yes or not now on their own screen.");
+            const slot = args.length > 2 ? outfitSlotFrom(args.slice(2)) : rec(t2).roles.some((x) => [ROLE.FARMHAND, ROLE.MANDATED, ROLE.HERDMASTER, ROLE.PROPRIETOR].includes(x)) && clockedIn(t2) ? uniformSlotFor(t2) : outfitSlotFor(t2);
+            const err = offerOutfit(t2, slot, "From " + plainName(sender));
+            R(err || "\u{1F457} Offered " + plainName(t2) + " " + slotLabel(slot) + ". They'll say yes or not now on their own screen.");
             break;
           }
           if (!isProprietor(sender)) {
@@ -89546,9 +89945,9 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             }).join("\n") : "  nobody's on one") + "\n\n?machine load <who> <jar> [hole] asks them first, then the machine empties it into 'em while it runs.");
             break;
           }
-          const t = resolveTarget(args[1]);
+          const t2 = resolveTarget(args[1]);
           if (sub === "unload") {
-            if (t && state.machineLoads.delete(t)) R("\u2699\uFE0F Unloaded.");
+            if (t2 && state.machineLoads.delete(t2)) R("\u2699\uFE0F Unloaded.");
             else R("Nothin' loaded for them, hon.");
             break;
           }
@@ -89559,25 +89958,25 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           L2.jars = (L2.jars || []).filter((j) => Date.now() - j.t < CFG.JAR_DAYS * 864e5);
           const jar = L2.jars.find((j) => String(j.id) === String(args[2] || "").replace(/^#/, ""));
           const hole = args[3] ? holeFrom(args[3]) : "vulva";
-          if (!t || !jar || !hole) {
+          if (!t2 || !jar || !hole) {
             R("Here's how, sugar: ?machine load <who> <jar number> [hole]. ?jars shows the shelf.");
             break;
           }
-          if (!gearOf(t).machine) {
-            R(plainName(t) + " isn't on a fuck machine or a Sybian, hon.");
+          if (!gearOf(t2).machine) {
+            R(plainName(t2) + " isn't on a fuck machine or a Sybian, hon.");
             break;
           }
-          if (!jarOk(t)) {
-            R(plainName(t) + " has said never to jar insemination (?jarok off), so I won't even ask.");
+          if (!jarOk(t2)) {
+            R(plainName(t2) + " has said never to jar insemination (?jarok off), so I won't even ask.");
             break;
           }
-          const err = inseminateProblem(t, jar, hole);
+          const err = inseminateProblem(t2, jar, hole);
           if (err) {
             R(err);
             break;
           }
-          askJar(sender, t, jar.id, hole, true);
-          R("\u2699\uFE0F I've asked " + plainName(t) + " first. On their yes it's loaded, and the machine does the rest.");
+          askJar(sender, t2, jar.id, hole, true);
+          R("\u2699\uFE0F I've asked " + plainName(t2) + " first. On their yes it's loaded, and the machine does the rest.");
           break;
         }
         case "jarok": {
@@ -89636,12 +90035,12 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             if (was !== sender) tell(was, "\u{1F513} Your breedin' rights on " + plainName(who) + " have ended, sugar.");
             break;
           }
-          const t = resolveTarget(args[0]);
-          if (!t || t === sender || !rec(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || t2 === sender || !rec(t2)) {
             R("Who're you askin' for, sugar? ?rights <who> [days], like ?rights Bessie 14. They'll need to say ?accept.");
             break;
           }
-          const rt = rec(t), held = rt.rights && rt.rights.until > now ? rt.rights : null;
+          const rt = rec(t2), held = rt.rights && rt.rights.until > now ? rt.rights : null;
           const sub = String(args[1] || "").toLowerCase();
           if (held && ["allow", "disallow", "unallow", "days"].includes(sub)) {
             if (held.stud !== sender && !isStaff(sender)) {
@@ -89651,25 +90050,25 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             if (sub === "days") {
               const d = parseFloat(args[2]);
               if (!(d > 0 && d <= CFG.RIGHTS_MAX_DAYS)) {
-                R("How many days from now, hon? 1 to " + CFG.RIGHTS_MAX_DAYS + ". For example: ?rights " + plainName(t) + " days 14");
+                R("How many days from now, hon? 1 to " + CFG.RIGHTS_MAX_DAYS + ". For example: ?rights " + plainName(t2) + " days 14");
                 break;
               }
               held.until = now + d * 864e5;
               saveLedger();
-              R("\u{1F50F} " + plainName(held.stud) + "'s rights on " + plainName(t) + " now run " + d + " more " + dayS(d) + ", till " + new Date(held.until).toLocaleDateString() + ".");
-              tell(t, "\u{1F50F} Your breedin' rights to " + plainName(held.stud) + " now run till " + new Date(held.until).toLocaleDateString() + ", sugar.");
+              R("\u{1F50F} " + plainName(held.stud) + "'s rights on " + plainName(t2) + " now run " + d + " more " + dayS(d) + ", till " + new Date(held.until).toLocaleDateString() + ".");
+              tell(t2, "\u{1F50F} Your breedin' rights to " + plainName(held.stud) + " now run till " + new Date(held.until).toLocaleDateString() + ", sugar.");
               break;
             }
             const o = resolveTarget(args[2]);
             if (!o || !rec(o)) {
-              R("Which stud, sugar? ?rights " + plainName(t) + " " + sub + " <stud>, like ?rights " + plainName(t) + " allow Rex.");
+              R("Which stud, sugar? ?rights " + plainName(t2) + " " + sub + " <stud>, like ?rights " + plainName(t2) + " allow Rex.");
               break;
             }
             held.allow = (held.allow || []).filter((x) => x !== o);
             if (sub === "allow") held.allow.push(o);
             saveLedger();
-            R("\u{1F50F} " + (sub === "allow" ? plainName(o) + "'s loads can take " + plainName(t) + " too now." : plainName(o) + " is off " + plainName(t) + "'s list.") + " Allowed: " + [held.stud].concat(held.allow).map(plainName).join(", ") + ".");
-            tell(t, "\u{1F50F} " + (sub === "allow" ? plainName(held.stud) + " is lettin' " + plainName(o) + " breed you too, sugar." : plainName(o) + " can't catch you anymore, hon."));
+            R("\u{1F50F} " + (sub === "allow" ? plainName(o) + "'s loads can take " + plainName(t2) + " too now." : plainName(o) + " is off " + plainName(t2) + "'s list.") + " Allowed: " + [held.stud].concat(held.allow).map(plainName).join(", ") + ".");
+            tell(t2, "\u{1F50F} " + (sub === "allow" ? plainName(held.stud) + " is lettin' " + plainName(o) + " breed you too, sugar." : plainName(o) + " can't catch you anymore, hon."));
             break;
           }
           if (!makesSemen(sender)) {
@@ -89678,13 +90077,13 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           }
           const days = args[1] ? parseFloat(args[1]) : CFG.RIGHTS_DAYS;
           if (!(days > 0 && days <= CFG.RIGHTS_MAX_DAYS)) {
-            R("How many days, sugar? 1 to " + CFG.RIGHTS_MAX_DAYS + ", or leave it out for " + CFG.RIGHTS_DAYS + ". For example: ?rights " + plainName(t) + " 14");
+            R("How many days, sugar? 1 to " + CFG.RIGHTS_MAX_DAYS + ", or leave it out for " + CFG.RIGHTS_DAYS + ". For example: ?rights " + plainName(t2) + " 14");
             break;
           }
           state.rightsAsk = state.rightsAsk || /* @__PURE__ */ new Map();
-          state.rightsAsk.set(t, { stud: sender, at: now, days });
-          tell(t, "\u{1F50F} " + plainName(sender) + " is askin' for breedin' rights on you, sugar: for " + days + " " + dayS(days) + " only their loads could take (they can let other studs in too). Say ?accept to say yes, or just ignore it.");
-          R("\u{1F50F} I asked " + plainName(t) + " for you. If they say ?accept in the next 10 minutes, the rights are yours for " + days + " " + dayS(days) + ". Then ?rights " + plainName(t) + " allow <stud> lets another stud in, and ?rights " + plainName(t) + " days <n> changes how long.");
+          state.rightsAsk.set(t2, { stud: sender, at: now, days });
+          tell(t2, "\u{1F50F} " + plainName(sender) + " is askin' for breedin' rights on you, sugar: for " + days + " " + dayS(days) + " only their loads could take (they can let other studs in too). Say ?accept to say yes, or just ignore it.");
+          R("\u{1F50F} I asked " + plainName(t2) + " for you. If they say ?accept in the next 10 minutes, the rights are yours for " + days + " " + dayS(days) + ". Then ?rights " + plainName(t2) + " allow <stud> lets another stud in, and ?rights " + plainName(t2) + " days <n> changes how long.");
           break;
         }
         case "accept": {
@@ -89709,7 +90108,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
         case "cock": {
           const types = Object.keys(CFG.PENIS_TYPES);
           const help = "Types: " + types.map((k) => CFG.PENIS_TYPES[k].label === k ? k : k + " (" + CFG.PENIS_TYPES[k].label + ")").join(", ") + `. Set yours with ?cock <type>, like ?cock equine. Any of 'em can carry a knot: a crafted shot with "knotting" gives one (canine comes knotted). Shots with canine, equine, feline (or barbed), draconic, double cock, ovipositor cock or humanizer change the type.`;
-          let t = sender, a = args.slice();
+          let t2 = sender, a = args.slice();
           if (a.length > 1 || a.length === 1 && !types.includes(a[0].toLowerCase()) && !/^(types|list)$/i.test(a[0])) {
             const w = resolveTarget(a[0]);
             if (w && w !== sender) {
@@ -89717,20 +90116,20 @@ Welcome to B&B Farm, hon. \u{1F33E}`
                 R("Only staff can change somebody else's cock, sugar. ?cock <type> sets yours.");
                 break;
               }
-              t = w;
+              t2 = w;
               a = a.slice(1);
             }
           }
-          if (!rec(t) || !rec(t).roles.length) {
+          if (!rec(t2) || !rec(t2).roles.length) {
             R("You'll need to be on the books first, hon. ?apply! " + help);
             break;
           }
-          if (!makesSemen(t) && !/^(types|list)$/i.test(a[0] || "")) {
-            R("\u{1F346} " + (t === sender ? "You haven't" : plainName(t) + " hasn't") + " got a cock right now, hon. Wear one, or ?futa on, and then ?cock <type> picks the kind. ?cock types shows 'em.");
+          if (!makesSemen(t2) && !/^(types|list)$/i.test(a[0] || "")) {
+            R("\u{1F346} " + (t2 === sender ? "You haven't" : plainName(t2) + " hasn't") + " got a cock right now, hon. Wear one, or ?futa on, and then ?cock <type> picks the kind. ?cock types shows 'em.");
             break;
           }
           if (!a.length) {
-            R("\u{1F346} " + plainName(t) + ": " + sizeName(t, "penis") + ", " + penisLabel(t) + (knotted(t) ? ", knot " + sizeName(t, "knot") : "") + ". " + help);
+            R("\u{1F346} " + plainName(t2) + ": " + sizeName(t2, "penis") + ", " + penisLabel(t2) + (knotted(t2) ? ", knot " + sizeName(t2, "knot") : "") + ". " + help);
             break;
           }
           if (/^(types|list)$/i.test(a[0])) {
@@ -89742,18 +90141,18 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("I don't know that kind, sugar. " + help);
             break;
           }
-          setPenisType(t, type);
+          setPenisType(t2, type);
           if (isStaff(sender) && /^(knotted|knot)$/i.test(a[1] || "")) {
-            prodOf(t).knot = true;
-            prodOf(t).knotShot = true;
+            prodOf(t2).knot = true;
+            prodOf(t2).knotShot = true;
           }
           if (isStaff(sender) && /^(unknotted|noknot|no)$/i.test(a[1] || "")) {
-            prodOf(t).knot = false;
-            prodOf(t).knotShot = false;
+            prodOf(t2).knot = false;
+            prodOf(t2).knotShot = false;
           }
           saveLedger();
-          audit(sender, "PENIS", t + " " + penisLabel(t));
-          R("\u{1F346} Done! " + (t === sender ? "Yours is" : plainName(t) + "'s is") + " a " + penisLabel(t) + " cock now.");
+          audit(sender, "PENIS", t2 + " " + penisLabel(t2));
+          R("\u{1F346} Done! " + (t2 === sender ? "Yours is" : plainName(t2) + "'s is") + " a " + penisLabel(t2) + " cock now.");
           break;
         }
         case "species": {
@@ -89772,13 +90171,13 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           }
           let who = sender, animal = args.join(" ");
           if (args.length > 1) {
-            const t = resolveTarget(args[0]);
-            if (t && t !== sender && rec(t)) {
+            const t2 = resolveTarget(args[0]);
+            if (t2 && t2 !== sender && rec(t2)) {
               if (!isStaff(sender)) {
                 R("Only staff can set somebody else's species, sugar. ?species <animal> sets your own.");
                 break;
               }
-              who = t;
+              who = t2;
               animal = args.slice(1).join(" ");
             }
           }
@@ -89822,18 +90221,18 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "addfriend": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Who should I add, hon? Give me their member number, or their name if they're in the room or on the books. For example: ?addfriend 123456  or  ?addfriend Bessie");
             break;
           }
-          const ok = addFriend(t, false);
+          const ok = addFriend(t2, false);
           let n = "-";
           try {
             n = (W.Player.FriendList || []).length;
           } catch (e) {
           }
-          R(ok ? "\u{1F514} Added " + plainName(t) + "! Friends: " + n : "They're already on my list, sugar, or it just wouldn't take.");
+          R(ok ? "\u{1F514} Added " + plainName(t2) + "! Friends: " + n : "They're already on my list, sugar, or it just wouldn't take.");
           break;
         }
         /* ── THE BOOKS ── */
@@ -89943,33 +90342,33 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "signed": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Whose contract, hon? Say ?signed and their name or member number, like ?signed Bessie or ?signed 123456. It flips them between signed and unsigned.");
             break;
           }
-          const r = rec(t, true);
+          const r = rec(t2, true);
           r.contractSigned = !r.contractSigned;
           saveLedger();
-          audit(sender, "CONTRACT", t + " " + (r.contractSigned ? "signed" : "unsigned"));
-          R(plainName(t) + "'s contract is marked " + (r.contractSigned ? "SIGNED \u2705" : "unsigned \u26A0\uFE0F") + " now, sugar.");
+          audit(sender, "CONTRACT", t2 + " " + (r.contractSigned ? "signed" : "unsigned"));
+          R(plainName(t2) + "'s contract is marked " + (r.contractSigned ? "SIGNED \u2705" : "unsigned \u26A0\uFE0F") + " now, sugar.");
           break;
         }
         /* ── HERDS ── */
         case "claim": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Claim who, sugar? Say ?claim, their name or member number, then optionally temp or perm and a number of days. perm (or permanent) lasts till you let 'em go, and it's what you get if you leave it out. temp (or temporary) runs out by itself after 7 days, or after the days you give (a number on its own makes it temp too). For example: ?claim Bessie  or  ?claim 123456 temp 3  or  ?claim Daisy 14");
             break;
           }
-          const why = claimBlocker(sender, t);
+          const why = claimBlocker(sender, t2);
           if (why) {
             R(why);
             break;
           }
-          const pend = state.pendingClaims.get(t);
+          const pend = state.pendingClaims.get(t2);
           if (pend && pend.by !== sender && Date.now() - pend.at < CFG.CLAIM_ASK_TIMEOUT_MIN * 6e4) {
-            R(plainName(t) + " already has somebody else's ask in front of 'em, hon. Give it a little bit.");
+            R(plainName(t2) + " already has somebody else's ask in front of 'em, hon. Give it a little bit.");
             break;
           }
           let type = CFG.DEFAULT_CLAIM_TYPE, days = CFG.DEFAULT_TEMP_DAYS;
@@ -89983,28 +90382,28 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             }
           }
           const word = herdWord(sender);
-          state.pendingClaims.set(t, { by: sender, at: Date.now(), type, days });
+          state.pendingClaims.set(t2, { by: sender, at: Date.now(), type, days });
           R("I asked 'em for you, sugar \u2014 " + type + (type === "temp" ? " (" + days + " days)" : "") + ". They'll need to say yes.");
           beep(
-            t,
+            t2,
             "\u{1F33E} Ooh, " + plainName(sender) + " wants you in their " + word + " at B&B Farm, sweetie!\n\nTerms: " + (type === "temp" ? "TEMPORARY \u2014 " + days + " days, then you're unclaimed again." : "PERMANENT \u2014 till they let you go. Only they can.") + "\n\nBeep me 'yes' to accept, or 'no' to decline. No pressure either way, hon."
           );
           break;
         }
         case "release": {
-          const t = resolveTarget(args[0]);
-          if (!t || !rec(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !rec(t2)) {
             R("Release who, sugar? Say ?release and the name or member number of somebody in your own " + herdWord(sender) + ", like ?release Bessie or ?release 123456. ?myherd shows who you've got.");
             break;
           }
-          if (!membership(t, sender)) {
-            R(plainName(t) + " ain't in your " + herdWord(sender) + ", hon. Only their own leader can let 'em go.");
+          if (!membership(t2, sender)) {
+            R(plainName(t2) + " ain't in your " + herdWord(sender) + ", hon. Only their own leader can let 'em go.");
             break;
           }
-          removeFromHerd(t, sender);
-          audit(sender, "RELEASE", String(t));
+          removeFromHerd(t2, sender);
+          audit(sender, "RELEASE", String(t2));
           R("Done, sugar. They're released from your " + herdWord(sender) + ".");
-          beep(t, "You're out of " + plainName(sender) + "'s " + herdWord(sender) + " now, sweetie. Still ours, though!");
+          beep(t2, "You're out of " + plainName(sender) + "'s " + herdWord(sender) + " now, sweetie. Still ours, though!");
           break;
         }
         case "myherd": {
@@ -90039,11 +90438,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R(helpFor(sender, isStaff(sender) ? "herd" : "herds"));
             break;
           }
-          const t = named || sender;
+          const t2 = named || sender;
           const spq = (named ? args.slice(1) : args).join(" ").toLowerCase().trim();
-          const mine = herdMembers(t).filter((r) => !spq || (r.species || "").toLowerCase().includes(spq));
-          const word = herdWord(t);
-          R(mine.length ? "\u{1F33E} " + plainName(t).toUpperCase() + "'S " + word.toUpperCase() + " (" + mine.length + ")\n\n" + mine.map((r) => "\u2022 " + (r.name || "#" + r.mn) + " \u2014 " + (r.species || "unspecified") + " \u2014 " + herdLabel(membership(r.mn, t))).join("\n") : plainName(t) + (spq ? " has no " + spq + ", hon." : " don't keep a " + word + ", hon.") + " Try ?herd <who>, like ?herd Daisy, or add a species: ?herd Daisy cow");
+          const mine = herdMembers(t2).filter((r) => !spq || (r.species || "").toLowerCase().includes(spq));
+          const word = herdWord(t2);
+          R(mine.length ? "\u{1F33E} " + plainName(t2).toUpperCase() + "'S " + word.toUpperCase() + " (" + mine.length + ")\n\n" + mine.map((r) => "\u2022 " + (r.name || "#" + r.mn) + " \u2014 " + (r.species || "unspecified") + " \u2014 " + herdLabel(membership(r.mn, t2))).join("\n") : plainName(t2) + (spq ? " has no " + spq + ", hon." : " don't keep a " + word + ", hon.") + " Try ?herd <who>, like ?herd Daisy, or add a species: ?herd Daisy cow");
           break;
         }
         case "herdname": {
@@ -90101,16 +90500,16 @@ Welcome to B&B Farm, hon. \u{1F33E}`
         }
         /* ── PASTURE LOCK ── */
         case "turnout": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Turn out who, sugar? Say ?turnout, their name or member number, and if you like a note they'll see. For example: ?turnout Laynie  or  ?turnout 232922 Go graze a while, darlin'.");
             break;
           }
-          if (!canLockOut(sender, t)) {
+          if (!canLockOut(sender, t2)) {
             R("Sorry, hon, that one ain't yours to turn out. Only their herd leader (or whoever the farm lists for 'em) can.");
             break;
           }
-          const r = rec(t, true);
+          const r = rec(t2, true);
           if (r.onDuty !== false) r.pastureStock = !r.roles.includes(ROLE.LIVESTOCK);
           r.onDuty = false;
           r.forced = false;
@@ -90118,32 +90517,32 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           r.pastureLock = { by: sender, at: Date.now() };
           r.pastureNote = args.slice(1).join(" ");
           saveLedger();
-          audit(sender, "TURNOUT", String(t));
-          syncKeys(t, true);
-          R("\u{1F512} " + plainName(t) + " is out in the pasture now and stays there till they're let up. ?letup " + t + " when you're ready.");
-          beep(t, "\u{1F512} " + plainName(sender) + " turned you out to pasture" + (r.pastureNote ? ": " + r.pastureNote : "") + ".\n\nYou can't go back on duty till " + (herdLeaderOf(t) ? plainName(herdLeaderOf(t)) : plainName(sender)) + " lets you up, sweetie. Bronze key only till then.");
+          audit(sender, "TURNOUT", String(t2));
+          syncKeys(t2, true);
+          R("\u{1F512} " + plainName(t2) + " is out in the pasture now and stays there till they're let up. ?letup " + t2 + " when you're ready.");
+          beep(t2, "\u{1F512} " + plainName(sender) + " turned you out to pasture" + (r.pastureNote ? ": " + r.pastureNote : "") + ".\n\nYou can't go back on duty till " + (herdLeaderOf(t2) ? plainName(herdLeaderOf(t2)) : plainName(sender)) + " lets you up, sweetie. Bronze key only till then.");
           break;
         }
         case "letup": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Let up who, sugar? Say ?letup and their name or member number, like ?letup Laynie or ?letup 221397.");
             break;
           }
-          const r = rec(t);
+          const r = rec(t2);
           if (!r || !r.pastureLock) {
             R("They ain't locked out in the pasture, hon.");
             break;
           }
-          if (!canLetUp(sender, t)) {
-            R("Sorry, sugar, only " + plainName(herdLeaderOf(t) || r.pastureLock.by) + " can let 'em up.");
+          if (!canLetUp(sender, t2)) {
+            R("Sorry, sugar, only " + plainName(herdLeaderOf(t2) || r.pastureLock.by) + " can let 'em up.");
             break;
           }
           r.pastureLock = null;
           saveLedger();
-          audit(sender, "LETUP", String(t));
-          R("\u{1F513} " + plainName(t) + " can go back on duty whenever they like.");
-          beep(t, "\u{1F513} " + plainName(sender) + " let you up, sweetie! Say ?onduty when you're ready.");
+          audit(sender, "LETUP", String(t2));
+          R("\u{1F513} " + plainName(t2) + " can go back on duty whenever they like.");
+          beep(t2, "\u{1F513} " + plainName(sender) + " let you up, sweetie! Say ?onduty when you're ready.");
           break;
         }
         /* ── GOLD PROMOTION ── */
@@ -90152,18 +90551,18 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("Sorry, sugar, that one's just for the proprietors.");
             break;
           }
-          const t = resolveTarget(args[0]);
-          if (!t || !hasRole(t, ROLE.HERDMASTER)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !hasRole(t2, ROLE.HERDMASTER)) {
             R("Who gets the gold key, hon? It has to be a herdmaster. Say ?goldkey, their name or member number, then on or off (leave it out and it's on). For example: ?goldkey Mistress on  or  ?goldkey 700 off");
             break;
           }
           const on = String(args[1] || "on").toLowerCase() !== "off";
-          rec(t).goldKey = on;
+          rec(t2).goldKey = on;
           saveLedger();
-          audit(sender, "GOLDKEY", t + " " + (on ? "on" : "off"));
-          syncKeys(t, true);
-          R("\u{1F947} " + plainName(t) + (on ? " carries gold on duty now!" : " is back to silver, hon."));
-          beep(t, on ? "\u{1F947} Ooh, " + plainName(sender) + " trusted you with a gold key, sweetie! It's live whenever you're on duty." : "\u{1F947} Your gold key's been taken back, hon.");
+          audit(sender, "GOLDKEY", t2 + " " + (on ? "on" : "off"));
+          syncKeys(t2, true);
+          R("\u{1F947} " + plainName(t2) + (on ? " carries gold on duty now!" : " is back to silver, hon."));
+          beep(t2, on ? "\u{1F947} Ooh, " + plainName(sender) + " trusted you with a gold key, sweetie! It's live whenever you're on duty." : "\u{1F947} Your gold key's been taken back, hon.");
           break;
         }
         /* ── ON CALL ── */
@@ -90212,8 +90611,8 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R(n ? "\u{1F517} Summoned " + n + ", hon! They'll land at the staff spot." : "Nobody's available right now, sugar. They're all on cooldown, or nobody's on call.");
             break;
           }
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Summon who, sugar? Say ?summon and a name or member number. Folks already here come right to your side; on-call staff in other rooms get pulled to the staff spot. Add a spot name to send 'em there instead. For example: ?summon Daisy  or  ?summon 800 barn");
             break;
           }
@@ -90222,38 +90621,38 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("There's no spot called '" + sp + "', sugar. Say ?spot for the list, or leave the spot off.");
             break;
           }
-          const r = rec(t);
-          if (charFor(t)) {
+          const r = rec(t2);
+          if (charFor(t2)) {
             const pt = sp ? spotFor(sp) : spotBeside(sender);
             if (!pt) {
               R("I can't see where you're standin', sugar. Step onto the map and try again.");
               break;
             }
-            if (cantMove(t)) {
-              R("\u{1F6AB} " + plainName(t) + "'s game won't let me move them, sugar (it said no to my teleport). Ask 'em to walk over.");
+            if (cantMove(t2)) {
+              R("\u{1F6AB} " + plainName(t2) + "'s game won't let me move them, sugar (it said no to my teleport). Ask 'em to walk over.");
               break;
             }
-            if (!teleport(t, pt, true)) {
+            if (!teleport(t2, pt, true)) {
               R("I can't move folks right now, hon. I've lost my room admin rights.");
               break;
             }
-            tell(t, "\u{1F517} " + plainName(sender) + " called you over, sugar.");
-            audit(sender, "SUMMON_HERE", t + (sp ? " " + sp : ""));
-            R("\u{1F517} Sent for " + plainName(t) + ". They'll turn up " + (sp ? "at the " + sp + " spot" : "right beside you") + " in a moment (I check, and send again if the game drops it).");
+            tell(t2, "\u{1F517} " + plainName(sender) + " called you over, sugar.");
+            audit(sender, "SUMMON_HERE", t2 + (sp ? " " + sp : ""));
+            R("\u{1F517} Sent for " + plainName(t2) + ". They'll turn up " + (sp ? "at the " + sp + " spot" : "right beside you") + " in a moment (I check, and send again if the game drops it).");
             break;
           }
-          if (r && isStaff(t) && (r.forced || isMandated(t))) {
+          if (r && isStaff(t2) && (r.forced || isMandated(t2))) {
             const to = sp || "staff";
-            R(summon(t, "Summoned by " + plainName(sender) + ".", sender, to) ? "\u{1F517} Summoned " + plainName(t) + "! They'll land at the " + (spotFor(to) ? to : "summon") + " spot." : "They were summoned real recent, hon. Give it a few minutes.");
+            R(summon(t2, "Summoned by " + plainName(sender) + ".", sender, to) ? "\u{1F517} Summoned " + plainName(t2) + "! They'll land at the " + (spotFor(to) ? to : "summon") + " spot." : "They were summoned real recent, hon. Give it a few minutes.");
             break;
           }
           if (!r) {
-            R(plainName(t) + " isn't on the books, sugar, so I won't go callin' 'em.");
+            R(plainName(t2) + " isn't on the books, sugar, so I won't go callin' 'em.");
             break;
           }
-          beep(t, "\u{1F33E} " + plainName(sender) + " would like you at " + currentRoomName() + " when you can, hon. No rush, and nobody's pullin' you.");
-          audit(sender, "SUMMON_INVITE", String(t));
-          R("\u{1F48C} " + plainName(t) + " isn't here and isn't on call, so I sent 'em a friendly invite instead, sugar.");
+          beep(t2, "\u{1F33E} " + plainName(sender) + " would like you at " + currentRoomName() + " when you can, hon. No rush, and nobody's pullin' you.");
+          audit(sender, "SUMMON_INVITE", String(t2));
+          R("\u{1F48C} " + plainName(t2) + " isn't here and isn't on call, so I sent 'em a friendly invite instead, sugar.");
           break;
         }
         /* ── PERSONAL ── */
@@ -90264,29 +90663,29 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "record": {
-          const t = args[0] ? resolveTarget(args[0]) : sender;
-          if (!t) {
+          const t2 = args[0] ? resolveTarget(args[0]) : sender;
+          if (!t2) {
             R("I don't know that one, sugar. Just ?record shows your own file; staff can add a name or member number, like ?record Bessie or ?record 123456.");
             break;
           }
-          if (t !== sender && !isStaff(sender)) {
+          if (t2 !== sender && !isStaff(sender)) {
             R("Sorry, hon, that file's not yours to read. Just ?record shows your own.");
             break;
           }
-          R(recordText(t, isStaff(sender) || t === sender, isStaff(sender)));
+          R(recordText(t2, isStaff(sender) || t2 === sender, isStaff(sender)));
           break;
         }
         case "keys": {
-          const t = args[0] ? resolveTarget(args[0]) : sender;
-          if (!t) {
+          const t2 = args[0] ? resolveTarget(args[0]) : sender;
+          if (!t2) {
             R("I don't know that one, hon. Just ?keys shows your own; staff can add a name or member number, like ?keys Bessie or ?keys 123456.");
             break;
           }
-          if (t !== sender && !isStaff(sender)) {
+          if (t2 !== sender && !isStaff(sender)) {
             R("Sorry, hon, those aren't yours to read. Just ?keys shows your own.");
             break;
           }
-          R("\u{1F511} " + plainName(t) + "\n" + roleString(t) + "\n" + keyString(t) + "\n\nSay ?doors to see what each one opens, sugar.");
+          R("\u{1F511} " + plainName(t2) + "\n" + roleString(t2) + "\n" + keyString(t2) + "\n\nSay ?doors to see what each one opens, sugar.");
           break;
         }
         case "keysync": {
@@ -90298,7 +90697,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           const rows = (W.ChatRoomCharacter || []).filter((c) => c.MemberNumber !== CFG.BOT_MEMBER).map((C2) => {
             const led = keysOf(C2.MemberNumber).join("+") || "-";
             const ps = C2.MapData && C2.MapData.PrivateState;
-            const act = ps ? ALL_TIERS.filter((t) => ps["HasKey" + t[0].toUpperCase() + t.slice(1)]).join("+") || "-" : "?";
+            const act = ps ? ALL_TIERS.filter((t2) => ps["HasKey" + t2[0].toUpperCase() + t2.slice(1)]).join("+") || "-" : "?";
             return "\u2022 " + plainName(C2.MemberNumber) + "\n    ledger: " + led + "\n    theirs: " + act;
           });
           R("\u{1F511} LEDGER vs ACTUAL\n\n" + (rows.join("\n") || "nobody about right now"));
@@ -90337,6 +90736,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             trapStop(sender);
           } catch (e) {
             warn("safeword trap:", e);
+          }
+          try {
+            hookedRest(sender, 2);
+          } catch (e) {
+            warn("safeword hooked:", e);
           }
           try {
             fishEnd(sender, "safe");
@@ -90567,8 +90971,8 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           approveCommand(sender, args, R);
           break;
         case "deny": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Deny who, sugar? Say ?deny and their name or member number, like ?deny Bessie or ?deny 123456. ?queue shows who's waitin'.");
             break;
           }
@@ -90576,12 +90980,12 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("Sorry, sugar, that's not your call to make.");
             break;
           }
-          const idx = L2.applications.findIndex((a) => a.mn === t);
+          const idx = L2.applications.findIndex((a) => a.mn === t2);
           if (idx >= 0) L2.applications.splice(idx, 1);
           saveLedger();
-          audit(sender, "DENY", String(t));
+          audit(sender, "DENY", String(t2));
           R("Denied and cleared, hon.");
-          beep(t, "I had a look at your paperwork, " + plainName(t) + ", and it ain't quite a fit for us right now. No hard feelin's, sweetie. The gate's always open for a visit.");
+          beep(t2, "I had a look at your paperwork, " + plainName(t2) + ", and it ain't quite a fit for us right now. No hard feelin's, sweetie. The gate's always open for a visit.");
           break;
         }
         case "away":
@@ -90593,8 +90997,8 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         // back on the books just as they were (10uo2-books-back.js)
         case "unregister": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Unregister who, sugar? ?unregister <who> takes them off the books entirely, or ?unregister <who> <role> takes away just that role, like ?unregister Bessie luxury. Their paperwork gets archived, never shredded.");
             break;
           }
@@ -90602,11 +91006,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("Sorry, hon, that's for herdmasters and proprietors to decide.");
             break;
           }
-          if (t === CFG.BOT_MEMBER || CFG.PROPRIETORS.includes(t) || hasRole(t, ROLE.PROPRIETOR)) {
+          if (t2 === CFG.BOT_MEMBER || CFG.PROPRIETORS.includes(t2) || hasRole(t2, ROLE.PROPRIETOR)) {
             R("I can't unregister a proprietor, sugar, or take that role away. That's for good.");
             break;
           }
-          const r = rec(t);
+          const r = rec(t2);
           if (!r || !r.roles || !r.roles.length) {
             R("They're not on the books, hon.");
             break;
@@ -90630,30 +91034,30 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             }
             const had = roles.filter((x) => r.roles.includes(x));
             if (!had.length) {
-              R(plainName(t) + " doesn't have " + (roles.length === 1 ? "that role" : "those roles") + ", hon.");
+              R(plainName(t2) + " doesn't have " + (roles.length === 1 ? "that role" : "those roles") + ", hon.");
               break;
             }
             r.roles = r.roles.filter((x) => !roles.includes(x));
             if (r.roles.length) {
               saveLedger();
-              audit(sender, "UNREGISTER_ROLE", t + " " + had.join(","));
-              syncKeys(t, true);
-              R("Done, sugar: " + plainName(t) + " is no longer " + had.map((x) => x.toLowerCase()).join(" or ") + ". They're still on the books as " + roleString(t) + ".");
-              tell(t, "Your " + had.map((x) => x.toLowerCase()).join(" and ") + " standing was taken off, sugar. You're still on the farm's books as " + roleString(t) + ".");
+              audit(sender, "UNREGISTER_ROLE", t2 + " " + had.join(","));
+              syncKeys(t2, true);
+              R("Done, sugar: " + plainName(t2) + " is no longer " + had.map((x) => x.toLowerCase()).join(" or ") + ". They're still on the books as " + roleString(t2) + ".");
+              tell(t2, "Your " + had.map((x) => x.toLowerCase()).join(" and ") + " standing was taken off, sugar. You're still on the farm's books as " + roleString(t2) + ".");
               break;
             }
             full = true;
           }
-          offTheBooks(t, sender);
-          R((words.length ? "That was their last role, so " : "") + "all done, sugar. " + plainName(t) + "'s keys are pulled, they're off the room whitelist, and their paperwork's tucked safe in the drawer.");
-          beep(t, "Your contract's up, " + plainName(t) + ". Your keys are pulled, but the gate swings both ways, sweetie. I'll keep your paperwork safe in the drawer.");
+          offTheBooks(t2, sender);
+          R((words.length ? "That was their last role, so " : "") + "all done, sugar. " + plainName(t2) + "'s keys are pulled, they're off the room whitelist, and their paperwork's tucked safe in the drawer.");
+          beep(t2, "Your contract's up, " + plainName(t2) + ". Your keys are pulled, but the gate swings both ways, sweetie. I'll keep your paperwork safe in the drawer.");
           break;
         }
         case "grant": {
-          const t = resolveTarget(args[0]);
+          const t2 = resolveTarget(args[0]);
           const tier = String(args[1] || "").toLowerCase();
           const hours = parseFloat(args[2] || "0");
-          if (!t || !ALL_TIERS.includes(tier)) {
+          if (!t2 || !ALL_TIERS.includes(tier)) {
             R("Here's how, sugar: ?grant, their name or member number, a key (bronze, silver or gold), then hours if you want it to run out. Leave the hours out and it lasts till you ?revoke it. Gold is proprietors only. For example: ?grant Bessie silver 2  or  ?grant 123456 bronze");
             break;
           }
@@ -90665,20 +91069,20 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("Gold keys are just for the proprietors to hand out, sugar. Bronze or silver are fine.");
             break;
           }
-          const r = rec(t, true);
+          const r = rec(t2, true);
           r.tempKeys = (r.tempKeys || []).filter((x) => x.tier !== tier);
           r.tempKeys.push({ tier, until: hours > 0 ? Date.now() + hours * 36e5 : null });
           saveLedger();
-          audit(sender, "GRANT", t + " " + tier);
-          syncKeys(t, true);
-          R("\u{1F511} Granted! " + plainName(t) + " holds: " + keyString(t));
-          beep(t, "\u{1F511} You've been handed a " + tier + " key" + (hours > 0 ? " for " + hours + " hours" : "") + ", sweetie! It's live right now.");
+          audit(sender, "GRANT", t2 + " " + tier);
+          syncKeys(t2, true);
+          R("\u{1F511} Granted! " + plainName(t2) + " holds: " + keyString(t2));
+          beep(t2, "\u{1F511} You've been handed a " + tier + " key" + (hours > 0 ? " for " + hours + " hours" : "") + ", sweetie! It's live right now.");
           break;
         }
         case "revoke": {
-          const t = resolveTarget(args[0]);
+          const t2 = resolveTarget(args[0]);
           const tier = String(args[1] || "").toLowerCase();
-          if (!t || !ALL_TIERS.includes(tier)) {
+          if (!t2 || !ALL_TIERS.includes(tier)) {
             R("Here's how, sugar: ?revoke, their name or member number, then the key (bronze, silver or gold). It takes back a key handed out with ?grant; keys that come with their standing stay put. For example: ?revoke Bessie silver  or  ?revoke 123456 bronze");
             break;
           }
@@ -90686,17 +91090,17 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("Sorry, hon, takin' keys back is just for herdmasters and proprietors.");
             break;
           }
-          const r = rec(t);
+          const r = rec(t2);
           if (!r) {
             R("They're not on the books, hon.");
             break;
           }
           r.tempKeys = (r.tempKeys || []).filter((x) => x.tier !== tier);
           saveLedger();
-          audit(sender, "REVOKE", t + " " + tier);
-          syncKeys(t, true);
-          R("\u{1F511} Revoked. They now hold: " + keyString(t));
-          beep(t, "\u{1F511} Your " + tier + " key's been taken back, hon.");
+          audit(sender, "REVOKE", t2 + " " + tier);
+          syncKeys(t2, true);
+          R("\u{1F511} Revoked. They now hold: " + keyString(t2));
+          beep(t2, "\u{1F511} Your " + tier + " key's been taken back, hon.");
           break;
         }
         case "pasture": {
@@ -90766,8 +91170,8 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("Sorry, sugar, that one's just for the proprietors.");
             break;
           }
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Who are we hirin', sugar? Say ?staffadd, their name or member number, then the role: farmhand, mandated (or mandatedfarmhand), or herdmaster. Leave the role out and they're a farmhand. For example: ?staffadd Daisy  or  ?staffadd 123456 herdmaster");
             break;
           }
@@ -90777,28 +91181,28 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             break;
           }
           const role = which === "herdmaster" ? ROLE.HERDMASTER : which === "mandated" || which === "mandatedfarmhand" ? ROLE.MANDATED : ROLE.FARMHAND;
-          const r = rec(t, true);
-          r.name = plainName(t);
+          const r = rec(t2, true);
+          r.name = plainName(t2);
           if (!r.roles.includes(role)) r.roles.push(role);
           saveLedger();
-          audit(sender, "STAFFADD", t + " " + role);
-          syncKeys(t, true);
-          if (CFG.FRIEND_ON_REGISTER) addFriend(t, true);
-          R("\u2705 " + plainName(t) + " \u2014 " + roleString(t) + "\n\u{1F511} " + keyString(t));
-          beep(t, "\u{1F33E} Welcome aboard, sweetie! You've been taken on at B&B Farm as " + ROLE_PRETTY[role] + ".\n\u{1F511} " + keyString(t) + " \u2014 live right now." + (role === ROLE.MANDATED ? "\n\n\u{1F517} MANDATED means you're on call for good, sugar. The office can summon you and you don't get a say. Set your BCX rule to let me, and mind your boots." : "\n\nSay ?forced if you'd like to go on call.") + "\n\nSay ?staffhelp to see everything you can do.");
+          audit(sender, "STAFFADD", t2 + " " + role);
+          syncKeys(t2, true);
+          if (CFG.FRIEND_ON_REGISTER) addFriend(t2, true);
+          R("\u2705 " + plainName(t2) + " \u2014 " + roleString(t2) + "\n\u{1F511} " + keyString(t2));
+          beep(t2, "\u{1F33E} Welcome aboard, sweetie! You've been taken on at B&B Farm as " + ROLE_PRETTY[role] + ".\n\u{1F511} " + keyString(t2) + " \u2014 live right now." + (role === ROLE.MANDATED ? "\n\n\u{1F517} MANDATED means you're on call for good, sugar. The office can summon you and you don't get a say. Set your BCX rule to let me, and mind your boots." : "\n\nSay ?forced if you'd like to go on call.") + "\n\nSay ?staffhelp to see everything you can do.");
           break;
         }
         case "staffremove": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Take who off staff, sugar? Say ?staffremove and their name or member number, like ?staffremove Hand or ?staffremove 800.");
             break;
           }
-          if (CFG.PROPRIETORS.includes(t)) {
+          if (CFG.PROPRIETORS.includes(t2)) {
             R("Oh, I can't do that, hon. Proprietors are bedrock.");
             break;
           }
-          const r = rec(t);
+          const r = rec(t2);
           if (!r) {
             R("They're not on the books, hon.");
             break;
@@ -90814,18 +91218,18 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           r.roles = r.roles.filter((x) => x !== ROLE.FARMHAND && x !== ROLE.HERDMASTER && x !== ROLE.MANDATED);
           r.forced = false;
           saveLedger();
-          audit(sender, "STAFFREMOVE", String(t));
-          syncKeys(t, true);
-          R("Done, sugar. " + plainName(t) + " is now " + roleString(t) + " \u2014 " + keyString(t));
+          audit(sender, "STAFFREMOVE", String(t2));
+          syncKeys(t2, true);
+          R("Done, sugar. " + plainName(t2) + " is now " + roleString(t2) + " \u2014 " + keyString(t2));
           break;
         }
         case "note": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Whose file, hon? Say ?note, their name or member number, then your note. For example: ?note Bessie Loves praise after milkin'.");
             break;
           }
-          const r = rec(t, true);
+          const r = rec(t2, true);
           r.notes = (r.notes ? r.notes + "\n" : "") + "[" + plainName(sender) + "] " + args.slice(1).join(" ");
           saveLedger();
           R("Got it, I've noted that on their file.");
@@ -90838,7 +91242,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("Sorry, sugar, that one's just for the proprietors.");
             break;
           }
-          const t = resolveTarget(args[0]), r = t && rec(t);
+          const t2 = resolveTarget(args[0]), r = t2 && rec(t2);
           if (!r) {
             R("Whose record, hon? ?edit <name or member number> shows what I can change. For example: ?edit 123456 species bunny");
             break;
@@ -90861,7 +91265,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           };
           const setApp = (k, v) => {
             keptApp()[k] = v;
-            for (const a of L2.applications) if (a.mn === t) {
+            for (const a of L2.applications) if (a.mn === t2) {
               if (!a.byKey) {
                 a.byKey = {};
                 OLD_ORDER.forEach((k2) => {
@@ -90880,16 +91284,16 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               const v = appAnswer(r.application, k);
               if (v) app[k] = v;
             });
-            R("\u270F\uFE0F EDIT " + plainName(t) + " (" + t + ")\n\nname: " + shown(r.nameSet || r.name) + (r.nameSet ? " (set by hand)" : "") + "\nspecies: " + shown(r.species) + "\ngender: " + shown(r.gender) + "\nstay: " + shown(r.stayType) + "\ndepth: " + shown(r.wantDepth) + "\nlimits: " + shown(r.limits) + "\ntriggers: " + shown(r.triggers) + "\naftercare: " + shown(r.aftercare) + "\nnotes: " + shown(r.notes) + "\n\nApplication answers: " + (appKeys.filter((k) => app[k]).map((k) => "app." + k).join(", ") || "none kept") + "\n\n?edit " + t + ' <field> <new value> \xB7 "clear" empties it \xB7 app.<question> (' + appKeys.join(", ") + ") changes an application answer");
+            R("\u270F\uFE0F EDIT " + plainName(t2) + " (" + t2 + ")\n\nname: " + shown(r.nameSet || r.name) + (r.nameSet ? " (set by hand)" : "") + "\nspecies: " + shown(r.species) + "\ngender: " + shown(r.gender) + "\nstay: " + shown(r.stayType) + "\ndepth: " + shown(r.wantDepth) + "\nlimits: " + shown(r.limits) + "\ntriggers: " + shown(r.triggers) + "\naftercare: " + shown(r.aftercare) + "\nnotes: " + shown(r.notes) + "\n\nApplication answers: " + (appKeys.filter((k) => app[k]).map((k) => "app." + k).join(", ") || "none kept") + "\n\n?edit " + t2 + ' <field> <new value> \xB7 "clear" empties it \xB7 app.<question> (' + appKeys.join(", ") + ") changes an application answer");
             break;
           }
           if (!val) {
-            R("What should it say, hon? ?edit " + t + " " + raw2 + " <new value>, or clear to empty it.");
+            R("What should it say, hon? ?edit " + t2 + " " + raw2 + " <new value>, or clear to empty it.");
             break;
           }
           let said;
-          if (key === "limits" && hardFor(t)) {
-            R("\u{1F512} " + plainName(t) + "'s in hardcore: their limits are frozen till it's over. They're theirs, and nobody changes them meanwhile.");
+          if (key === "limits" && hardFor(t2)) {
+            R("\u{1F512} " + plainName(t2) + "'s in hardcore: their limits are frozen till it's over. They're theirs, and nobody changes them meanwhile.");
             break;
           }
           if (isApp) {
@@ -90903,7 +91307,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           } else if (key === "name") {
             if (clear) delete r.nameSet;
             else r.nameSet = val.replace(/[\r\n]+/g, " ").slice(0, 40);
-            r.name = plainName(t);
+            r.name = plainName(t2);
             said = clear ? "their name (back to their game nickname: " + r.name + ")" : "their name";
           } else if (key === "species") {
             r.species = clear ? "" : (speciesFrom(val) || val.toLowerCase()).slice(0, 40);
@@ -90919,7 +91323,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
                 R("Just one of these, hon: female, male, futa, femboy or nonbinary (or clear).");
                 break;
               }
-              if (g === "futa" && limitBlocks(t, "futa")) {
+              if (g === "futa" && limitBlocks(t2, "futa")) {
                 R("Their hard limits rule out futa, sugar, so I'll leave it.");
                 break;
               }
@@ -90927,7 +91331,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               r.gender = g;
               if (g === "futa") r.futa = true;
               else if (was === "futa") r.futa = false;
-              prodOf(t);
+              prodOf(t2);
             }
             setApp("gender", r.gender);
             said = "their gender";
@@ -90960,11 +91364,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             setApp(key, clear ? "" : val.slice(0, 1e3));
             said = "their application answer for " + key;
           } else {
-            R("I can't change " + raw2 + ", sugar. ?edit " + t + " shows what I can.");
+            R("I can't change " + raw2 + ", sugar. ?edit " + t2 + " shows what I can.");
             break;
           }
           saveLedger();
-          audit(sender, "EDIT", t + " " + raw2 + " " + (clear ? "(cleared)" : val).slice(0, 120));
+          audit(sender, "EDIT", t2 + " " + raw2 + " " + (clear ? "(cleared)" : val).slice(0, 120));
           syncCompanions(true);
           R("\u270F\uFE0F Done, sugar: " + said + " " + (clear ? "is cleared" : "now reads: " + (key === "name" && !isApp ? r.name : val.slice(0, 200))) + ".");
           break;
@@ -91058,60 +91462,60 @@ Welcome to B&B Farm, hon. \u{1F33E}`
         }
         /* ── TIERS ── */
         case "tier": {
-          const t = resolveTarget(args[0]);
-          if (!t || !rec(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !rec(t2)) {
             R("Here's how, sugar: ?tier and their name or member number shows their tier. Add a tier to set it: degraded, naughty, new (or new stock), trained, prize. With naughty or degraded you can add minutes in the stocks too (up to 240). For example: ?tier Bessie  or  ?tier Bessie trained  or  ?tier 123456 naughty 30");
             break;
           }
           if (!args[1]) {
-            R(plainName(t) + ": " + (tierOf(t) ? tierName(tierOf(t)) : "no tier yet"));
+            R(plainName(t2) + ": " + (tierOf(t2) ? tierName(tierOf(t2)) : "no tier yet"));
             break;
           }
           const mins = /^\d+$/.test(args[args.length - 1]) && args.length > 2 ? parseInt(args[args.length - 1], 10) : 0;
           const nt = parseTier(args.slice(1, mins ? -1 : void 0).join(""));
           if (!nt) {
-            R("I don't know that tier, hon. Lowest first, they're: degraded \xB7 naughty \xB7 new (or new stock) \xB7 trained \xB7 prize. For example: ?tier " + plainName(t) + " trained  or  ?tier " + plainName(t) + " naughty 30");
+            R("I don't know that tier, hon. Lowest first, they're: degraded \xB7 naughty \xB7 new (or new stock) \xB7 trained \xB7 prize. For example: ?tier " + plainName(t2) + " trained  or  ?tier " + plainName(t2) + " naughty 30");
             break;
           }
-          if (t === sender && !isProprietor(sender)) {
+          if (t2 === sender && !isProprietor(sender)) {
             R("Nice try, sugar, but you can't set your own tier!");
             break;
           }
-          const r = rec(t);
-          const old = tierOf(t);
+          const r = rec(t2);
+          const old = tierOf(t2);
           r.tier = nt;
           saveLedger();
-          audit(sender, "TIER", t + " " + (old || "-") + "\u2192" + nt);
+          audit(sender, "TIER", t2 + " " + (old || "-") + "\u2192" + nt);
           const up = CFG.TIERS.indexOf(nt) > CFG.TIERS.indexOf(old);
           if (r.tierUntil) {
             r.tierUntil = null;
             r.tierPrev = null;
           }
           const sm = Math.min(mins, CFG.STOCKS_MAX_MIN);
-          R(plainName(t) + " is " + tierName(nt) + " now." + (mins && CFG.PUNISH_TIERS.includes(nt) ? " And into the stocks for " + sm + " minutes." : ""));
-          if (mins && CFG.PUNISH_TIERS.includes(nt)) putInStocks(t, sm, sender);
-          beep(t, CFG.PUNISH_TIERS.includes(nt) ? "\u{1F53B} Uh-oh, " + plainName(sender) + " dropped you to " + tierName(nt) + ". You'll have to earn your way back up, sugar." : up ? "\u2B06\uFE0F " + plainName(sender) + " moved you up to " + tierName(nt) + "! Such a good animal." : "\u{1F33E} " + plainName(sender) + " set you to " + tierName(nt) + ", hon.");
+          R(plainName(t2) + " is " + tierName(nt) + " now." + (mins && CFG.PUNISH_TIERS.includes(nt) ? " And into the stocks for " + sm + " minutes." : ""));
+          if (mins && CFG.PUNISH_TIERS.includes(nt)) putInStocks(t2, sm, sender);
+          beep(t2, CFG.PUNISH_TIERS.includes(nt) ? "\u{1F53B} Uh-oh, " + plainName(sender) + " dropped you to " + tierName(nt) + ". You'll have to earn your way back up, sugar." : up ? "\u2B06\uFE0F " + plainName(sender) + " moved you up to " + tierName(nt) + "! Such a good animal." : "\u{1F33E} " + plainName(sender) + " set you to " + tierName(nt) + ", hon.");
           break;
         }
         /* ── VET CARD ── */
         case "vet": {
-          const t = resolveTarget(args[0]);
-          const r = t ? rec(t) : null;
+          const t2 = resolveTarget(args[0]);
+          const r = t2 ? rec(t2) : null;
           if (!r) {
             R("Whose vet card, hon? Say ?vet and the name or member number of somebody on the books, like ?vet Bessie or ?vet 123456.");
             break;
           }
-          let o = "\u{1FA7A} VET CARD \xB7 " + (r.name || plainName(t)) + " (" + t + ")" + (charFor(t) ? " \u25CF here" : "");
-          o += "\n\n\u{1F404} WHO\n  " + roleString(t) + (tierOf(t) ? " \xB7 " + tierName(tierOf(t)) : "") + (r.species ? " \xB7 " + r.species : "");
-          o += "\n  Body: " + bodyParts(t).filter((k) => k !== "knot").map((k) => k === "testes" ? "balls" : k === "penis" ? penisLabel(t) + " cock" : k).join(", ");
+          let o = "\u{1FA7A} VET CARD \xB7 " + (r.name || plainName(t2)) + " (" + t2 + ")" + (charFor(t2) ? " \u25CF here" : "");
+          o += "\n\n\u{1F404} WHO\n  " + roleString(t2) + (tierOf(t2) ? " \xB7 " + tierName(tierOf(t2)) : "") + (r.species ? " \xB7 " + r.species : "");
+          o += "\n  Body: " + bodyParts(t2).filter((k) => k !== "knot").map((k) => k === "testes" ? "balls" : k === "penis" ? penisLabel(t2) + " cock" : k).join(", ");
           {
             const pv = r.prod;
             if (pv && pv.preg) o += "\n\u{1F37C} Bred by " + pv.preg.sires.map(plainName).join(" & ") + ", due " + new Date(pv.preg.due).toLocaleDateString();
             if (r.rights && r.rights.until > Date.now()) o += "\n\u{1F50F} Breedin' rights: " + plainName(r.rights.stud);
           }
-          if ((r.herds || []).length) o += "\nBelongs to: " + herdsLine(t);
+          if ((r.herds || []).length) o += "\nBelongs to: " + herdsLine(t2);
           if (r.brand) o += "\nBrand: " + r.brand.mark;
-          if (titleNames(t).length) o += "\nTitles: " + titleNames(t).join(", ");
+          if (titleNames(t2).length) o += "\nTitles: " + titleNames(t2).join(", ");
           if (r.naughtyMarks) o += "\nNaughty marks: " + r.naughtyMarks + " (missed milk quota)";
           o += "\nContract: " + (r.contractSigned ? "signed \u2705" : "NOT signed \u26A0\uFE0F");
           o += "\n\n\u{1F90D} CARE\n\u{1F534} Hard limits: " + (r.limits || "none on file \u2014 ask first");
@@ -91158,32 +91562,32 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             brandKeep(sender, resolveTarget(args[0]), R, args.slice(2).join(" "));
             break;
           }
-          const t = resolveTarget(args[0]);
-          const r = t ? rec(t) : null;
+          const t2 = resolveTarget(args[0]);
+          const r = t2 ? rec(t2) : null;
           if (!r) {
             R("Here's how, sugar: ?brand, their name or member number, then the mark (up to 12 characters: initials, a symbol, a word). ?brand <who> logo sears on the farm's BB, ?brand <who> species their animal's brand, ?brand <who> stud Stud Service. ?brand <who> keep sears the farm's marks (what the pond, the pack and the boar leave) on for good, so ?wash leaves 'em. ?brand <who> clear takes it off, and ?brand <who> on its own shows it. For example: ?brand Bessie LA  or  ?brand 123456 clear");
             break;
           }
           const mark = args.slice(1).join(" ").trim();
-          const mayBrand = isProprietor(sender) || !!membership(t, sender);
+          const mayBrand = isProprietor(sender) || !!membership(t2, sender);
           const marksSay = (r.marks || []).length ? " The farm's marks on 'em: " + r.marks.map((m) => markName(m.d) + (m.keep ? " (for good)" : "")).join(", ") + "." : "";
           if (!mark) {
-            R((r.brand ? plainName(t) + " carries " + r.brand.mark + ", put there by " + plainName(r.brand.by) + "." : plainName(t) + " is unbranded. Add a mark to brand 'em, like ?brand " + plainName(t) + " LA") + marksSay);
+            R((r.brand ? plainName(t2) + " carries " + r.brand.mark + ", put there by " + plainName(r.brand.by) + "." : plainName(t2) + " is unbranded. Add a mark to brand 'em, like ?brand " + plainName(t2) + " LA") + marksSay);
             break;
           }
           if (mark.toLowerCase() === "clear") {
-            const nMarks = (r.marks || []).length, mayMarks = isProprietor(sender) || !!membership(t, sender);
+            const nMarks = (r.marks || []).length, mayMarks = isProprietor(sender) || !!membership(t2, sender);
             if (!r.brand && nMarks) {
               if (!mayMarks) {
-                R("Only a proprietor or " + plainName(t) + "'s herd owner can take the farm's marks off, sugar. ?wash scrubs off any that aren't on for good.");
+                R("Only a proprietor or " + plainName(t2) + "'s herd owner can take the farm's marks off, sugar. ?wash scrubs off any that aren't on for good.");
                 break;
               }
-              marksClear(t);
+              marksClear(t2);
               saveLedger();
-              audit(sender, "MARK_CLEAR", String(t));
+              audit(sender, "MARK_CLEAR", String(t2));
               syncCompanions(true);
-              R("The farm's marks are off " + plainName(t) + ", hon.");
-              if (t !== sender) beep(t, "\u{1F33E} " + plainName(sender) + " took the farm's marks off you, sweetie.");
+              R("The farm's marks are off " + plainName(t2) + ", hon.");
+              if (t2 !== sender) beep(t2, "\u{1F33E} " + plainName(sender) + " took the farm's marks off you, sweetie.");
               break;
             }
             if (!r.brand) {
@@ -91195,12 +91599,12 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               break;
             }
             r.brand = null;
-            const gone = nMarks && mayMarks ? marksClear(t) : 0;
+            const gone = nMarks && mayMarks ? marksClear(t2) : 0;
             saveLedger();
-            audit(sender, "BRAND_CLEAR", String(t));
+            audit(sender, "BRAND_CLEAR", String(t2));
             syncCompanions(true);
             R("Brand's off" + (gone ? ", and the farm's marks with it" : "") + ", hon.");
-            beep(t, "\u{1F33E} " + plainName(sender) + " took your brand off, sweetie.");
+            beep(t2, "\u{1F33E} " + plainName(sender) + " took your brand off, sweetie.");
             break;
           }
           if (!mayBrand) {
@@ -91208,14 +91612,14 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             break;
           }
           if (mark.length > 12) {
-            R("Keep it short, sugar: initials, a symbol, or a word, 12 characters at most. For example: ?brand " + plainName(t) + " LA");
+            R("Keep it short, sugar: initials, a symbol, or a word, 12 characters at most. For example: ?brand " + plainName(t2) + " LA");
             break;
           }
           r.brand = { mark, by: sender, at: Date.now() };
           saveLedger();
-          audit(sender, "BRAND", t + " " + mark);
-          R("\u{1F525} " + plainName(t) + " carries " + mark + " now!");
-          beep(t, "\u{1F525} " + plainName(sender) + " branded you, sweetie: " + mark + ". It shows on ?who and on your record.");
+          audit(sender, "BRAND", t2 + " " + mark);
+          R("\u{1F525} " + plainName(t2) + " carries " + mark + " now!");
+          beep(t2, "\u{1F525} " + plainName(sender) + " branded you, sweetie: " + mark + ". It shows on ?who and on your record.");
           break;
         }
         /* ── NOTICE BOARD ── */
@@ -91237,20 +91641,20 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "appclear": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Whose interview, hon? Say ?appclear and their name or member number, like ?appclear Bessie or ?appclear 123456. It clears paperwork they started but never finished.");
             break;
           }
-          if (!state.sessions.has(t)) {
-            R(plainName(t) + " isn't in the middle of an interview, sugar.");
+          if (!state.sessions.has(t2)) {
+            R(plainName(t2) + " isn't in the middle of an interview, sugar.");
             break;
           }
-          const s = state.sessions.get(t);
-          state.sessions.delete(t);
-          audit(sender, "APPCLEAR", String(t));
-          R("Cleared " + plainName(t) + "'s half-done paperwork, sugar.");
-          reply(t, "Your half-done paperwork got cleared, sugar. Say ?apply whenever you're ready to start fresh!", s.ch);
+          const s = state.sessions.get(t2);
+          state.sessions.delete(t2);
+          audit(sender, "APPCLEAR", String(t2));
+          R("Cleared " + plainName(t2) + "'s half-done paperwork, sugar.");
+          reply(t2, "Your half-done paperwork got cleared, sugar. Say ?apply whenever you're ready to start fresh!", s.ch);
           break;
         }
         /* ── PRODUCTION & BREEDING ── */
@@ -91309,29 +91713,29 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "gender": {
-          let t = sender, g = genderWord(args[0]);
+          let t2 = sender, g = genderWord(args[0]);
           if (args.length > 1 && !/^non$/i.test(args[0])) {
-            t = resolveTarget(args[0]);
+            t2 = resolveTarget(args[0]);
             g = genderWord(args.slice(1).join(" "));
-            if (t !== sender && !isStaff(sender)) {
+            if (t2 !== sender && !isStaff(sender)) {
               R("Only staff can set somebody else's, sugar.");
               break;
             }
           } else if (args.length > 1) g = genderWord(args.join(" "));
-          const r = t && rec(t);
+          const r = t2 && rec(t2);
           if (!r || !r.roles.length) {
             R("That's just for folks on the books, sugar. ?apply first!");
             break;
           }
           if (!g) {
-            R((t === sender ? "You're" : plainName(t) + " is") + " down as " + (r.gender || "not set yet") + ", hon. Pick one with ?gender female, male, futa, femboy or nonbinary.");
+            R((t2 === sender ? "You're" : plainName(t2) + " is") + " down as " + (r.gender || "not set yet") + ", hon. Pick one with ?gender female, male, futa, femboy or nonbinary.");
             break;
           }
           if (!GENDERS.includes(g)) {
             R("Just one of these, hon: ?gender female, male, futa, femboy or nonbinary.");
             break;
           }
-          if (g === "futa" && limitBlocks(t, "futa")) {
+          if (g === "futa" && limitBlocks(t2, "futa")) {
             R("Their hard limits rule out futa, sugar, so I'll leave it.");
             break;
           }
@@ -91339,10 +91743,10 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           r.gender = g;
           if (g === "futa") r.futa = true;
           else if (was === "futa") r.futa = false;
-          prodOf(t);
+          prodOf(t2);
           saveLedger();
-          audit(sender, "GENDER", t + " " + g);
-          R("\u{1F338} " + (t === sender ? "You're" : plainName(t) + " is") + " down as " + g + " now, sugar." + (g === "futa" ? " Futa makes milk and cum both." : "") + (g === "nonbinary" ? " Your body's whatever your character has (?futa on for both), and ?chest flat or ?chest tits says which up top." : "") + " It picks your farm outfit, too.");
+          audit(sender, "GENDER", t2 + " " + g);
+          R("\u{1F338} " + (t2 === sender ? "You're" : plainName(t2) + " is") + " down as " + g + " now, sugar." + (g === "futa" ? " Futa makes milk and cum both." : "") + (g === "nonbinary" ? " Your body's whatever your character has (?futa on for both), and ?chest flat or ?chest tits says which up top." : "") + " It picks your farm outfit, too.");
           break;
         }
         case "chest": {
@@ -91390,7 +91794,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
         }
         case "size":
         case "sizes": {
-          let t = sender, a = args.slice();
+          let t2 = sender, a = args.slice();
           if (a.length && !partFrom(a[0])) {
             const w = resolveTarget(a[0]);
             if (!w || !rec(w)) {
@@ -91401,26 +91805,26 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               R("Sorry, hon, only staff can set somebody else's sizes. Just ?size shows yours.");
               break;
             }
-            t = w;
+            t2 = w;
             a = a.slice(1);
           }
-          if (!rec(t) || !rec(t).roles.length) {
+          if (!rec(t2) || !rec(t2).roles.length) {
             R("You'll need to be on the books first, hon. ?apply and we'll get you sorted. \u{1F33E}");
             break;
           }
           if (!a.length) {
             prodTick();
-            const mine = bodyParts(t);
+            const mine = bodyParts(t2);
             const label = (k) => k === "penis" ? "Cock" : CFG.SIZES[k].label;
-            const lines = mine.map((k) => "  " + label(k) + ": " + sizeName(t, k) + (k === "penis" ? ", " + penisLabel(t) : ""));
+            const lines = mine.map((k) => "  " + label(k) + ": " + sizeName(t2, k) + (k === "penis" ? ", " + penisLabel(t2) : ""));
             const ex = { udder: "udder DD", penis: "cock 9", testes: "balls 5", vulva: "pussy snug", butt: "ass 3", throat: "throat 2" };
             const eg = mine.filter((k) => ex[k]).slice(0, 2).map((k) => "?size " + ex[k]).join(" or ");
-            R("\u{1F4CF} " + plainName(t).toUpperCase() + "'S SIZES\n" + lines.join("\n") + "\n\nSet one with ?size <part> <size>, like " + eg + ". Your parts: " + mine.filter((k) => k !== "knot").map((k) => ({ testes: "balls", penis: "cock", vulva: "pussy", butt: "ass" })[k] || k).join(", ") + ". \u2728Hyper sizes only come from shots. ?help body tells what they do.");
+            R("\u{1F4CF} " + plainName(t2).toUpperCase() + "'S SIZES\n" + lines.join("\n") + "\n\nSet one with ?size <part> <size>, like " + eg + ". Your parts: " + mine.filter((k) => k !== "knot").map((k) => ({ testes: "balls", penis: "cock", vulva: "pussy", butt: "ass" })[k] || k).join(", ") + ". \u2728Hyper sizes only come from shots. ?help body tells what they do.");
             break;
           }
           const part = partFrom(a[0]), S = part && CFG.SIZES[part];
-          if (part && !hasPart(t, part)) {
-            const w = noPartWhy(t, part);
+          if (part && !hasPart(t2, part)) {
+            const w = noPartWhy(t2, part);
             R(w.charAt(0).toUpperCase() + w.slice(1) + ".");
             break;
           }
@@ -91440,40 +91844,40 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("Whoa, that's \u2728hyper, hon! " + S.label + " only goes past " + S.natural + (S.inches ? '"' : "") + ' with shots. Try an injector with "' + (CFG.SIZE_TAGS[part] ? CFG.SIZE_TAGS[part].up[0] : "growth") + '" on it.');
             break;
           }
-          if (t === sender && !isStaff(sender) && !CFG.SIZE_SELF_SET) {
+          if (t2 === sender && !isStaff(sender) && !CFG.SIZE_SELF_SET) {
             R("Sizes are set by staff and shots here, hon. Ask a farmhand!");
             break;
           }
-          setSize(t, part, lvl, true);
+          setSize(t2, part, lvl, true);
           saveLedger();
-          audit(sender, "SIZE", t + " " + part + " " + lvl);
-          R("\u{1F4CF} Got it! " + plainName(t) + "'s " + S.label.toLowerCase() + " is " + sizeName(t, part) + " now.");
+          audit(sender, "SIZE", t2 + " " + part + " " + lvl);
+          R("\u{1F4CF} Got it! " + plainName(t2) + "'s " + S.label.toLowerCase() + " is " + sizeName(t2, part) + " now.");
           break;
         }
         case "measure": {
-          const t = args[0] ? resolveTarget(args[0]) : sender;
-          if (!t || !rec(t)) {
+          const t2 = args[0] ? resolveTarget(args[0]) : sender;
+          if (!t2 || !rec(t2)) {
             R("Who're we measurin', sugar? ?measure does you, and staff can add a name or member number, like ?measure Bessie.");
             break;
           }
-          if (t !== sender && !isStaff(sender)) {
+          if (t2 !== sender && !isStaff(sender)) {
             R("Only staff can measure somebody else, hon. ?measure does you!");
             break;
           }
-          if (!charFor(t)) {
-            R(plainName(t) + " has to be here on the farm to get measured, sugar.");
+          if (!charFor(t2)) {
+            R(plainName(t2) + " has to be here on the farm to get measured, sugar.");
             break;
           }
           prodTick();
-          const mp = bodyParts(t), nm = plainName(t), say22 = [];
-          if (mp.includes("udder")) say22.push("loops the tape round " + nm + "'s chest and gives each breast a heft: " + CFG.SIZES.udder.cups[udderLevel(t) - 1] + " cup, " + CFG.SIZES.udder.names[udderLevel(t) - 1]);
-          if (mp.includes("penis")) say22.push("lays the tape along their " + penisLabel(t) + " cock: " + sizeOf(t, "penis") + " inches, " + sizeWord("penis", sizeOf(t, "penis")) + (mp.includes("knot") ? ", knot " + sizeWord("knot", sizeOf(t, "knot")) : ""));
-          if (mp.includes("testes")) say22.push("cups their balls in her palm: " + sizeWord("testes", sizeOf(t, "testes")));
-          const holes = ["vulva", "butt", "throat"].filter((k) => mp.includes(k)).map((k) => ({ vulva: "pussy", butt: "ass", throat: "throat" })[k] + " " + sizeWord(k, sizeOf(t, k)));
+          const mp = bodyParts(t2), nm = plainName(t2), say22 = [];
+          if (mp.includes("udder")) say22.push("loops the tape round " + nm + "'s chest and gives each breast a heft: " + CFG.SIZES.udder.cups[udderLevel(t2) - 1] + " cup, " + CFG.SIZES.udder.names[udderLevel(t2) - 1]);
+          if (mp.includes("penis")) say22.push("lays the tape along their " + penisLabel(t2) + " cock: " + sizeOf(t2, "penis") + " inches, " + sizeWord("penis", sizeOf(t2, "penis")) + (mp.includes("knot") ? ", knot " + sizeWord("knot", sizeOf(t2, "knot")) : ""));
+          if (mp.includes("testes")) say22.push("cups their balls in her palm: " + sizeWord("testes", sizeOf(t2, "testes")));
+          const holes = ["vulva", "butt", "throat"].filter((k) => mp.includes(k)).map((k) => ({ vulva: "pussy", butt: "ass", throat: "throat" })[k] + " " + sizeWord(k, sizeOf(t2, k)));
           if (holes.length) say22.push("checks how much they'll take: " + holes.join(", "));
-          const belly = bellyWord(t);
+          const belly = bellyWord(t2);
           if (belly) say22.push("pats a belly that's " + belly);
-          emote("\u{1F4CF} The farm girl pulls out her tape measure and gets right up close with " + nm + ". She " + say22.join("; she ") + ". She jots it all down with a wicked little grin.", t);
+          emote("\u{1F4CF} The farm girl pulls out her tape measure and gets right up close with " + nm + ". She " + say22.join("; she ") + ". She jots it all down with a wicked little grin.", t2);
           break;
         }
         case "freeuse":
@@ -91513,32 +91917,32 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "edge": {
-          const t = resolveTarget(args[0]);
-          if (!t || !rec(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !rec(t2)) {
             R("Who're we edgin', sugar? ?edge <who>, like ?edge Rex or ?edge Bessie. A stud's next load gets bigger; a pussy edged gets likelier to take the next breedin'. Futa: ?edge <who> cock or pussy.");
             break;
           }
-          if (limitBlocks(t)) {
+          if (limitBlocks(t2)) {
             R("Their limits rule that out, sugar.");
             break;
           }
-          const away = missing(sender, t);
+          const away = missing(sender, t2);
           if (away) {
-            R(away === sender ? "You've gotta be here on the map, sugar." : plainName(t) + " has to be here on the map, hon.");
+            R(away === sender ? "You've gotta be here on the map, sugar." : plainName(t2) + " has to be here on the map, hon.");
             break;
           }
           const want = String(args[1] || "").toLowerCase();
-          const pussy = /^(pussy|vulva|cunt|clit)$/.test(want) || !/^(cock|penis|dick)$/.test(want) && !makesSemen(t);
+          const pussy = /^(pussy|vulva|cunt|clit)$/.test(want) || !/^(cock|penis|dick)$/.test(want) && !makesSemen(t2);
           if (pussy) {
-            if (!hasVulva(t)) {
-              R(plainName(t) + " hasn't got a pussy to edge, hon.");
+            if (!hasVulva(t2)) {
+              R(plainName(t2) + " hasn't got a pussy to edge, hon.");
               break;
             }
-            if (holeBlocked(t, "vulva")) {
-              R(plainName(t) + "'s pussy is locked away under " + holeBlocked(t, "vulva") + ", sugar.");
+            if (holeBlocked(t2, "vulva")) {
+              R(plainName(t2) + "'s pussy is locked away under " + holeBlocked(t2, "vulva") + ", sugar.");
               break;
             }
-            const vp = prodOf(t), now2 = Date.now();
+            const vp = prodOf(t2), now2 = Date.now();
             if (now2 - (vp.vEdgeAt || 0) < 6e4) {
               R("Let 'em catch their breath a minute, sugar.");
               break;
@@ -91546,38 +91950,38 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             if (now2 - (vp.vEdgeAt || 0) > CFG.VEDGE_HOURS * 36e5) vp.vEdges = 0;
             vp.vEdgeAt = now2;
             vp.vEdges = Math.min(CFG.EDGE_MAX, (vp.vEdges || 0) + 1);
-            if (!runScene("edgeVulva", t, { n: plainName(t), b: plainName(sender), bMn: sender, k: vp.vEdges, icon: "\u{1F608}" }))
-              emote("\u{1F608} " + plainName(sender) + " works " + plainName(t) + "'s pussy right to the brink, then pulls away. Edge number " + vp.vEdges + ".", t);
-            if (vp.vEdges >= CFG.EDGE_PENT) later(() => emote("\u{1F624} " + plainName(t) + " is edged so raw they're drippin' down their thighs, achin' to be bred. The next one's gonna take, sure as anything.", t), 6e4);
+            if (!runScene("edgeVulva", t2, { n: plainName(t2), b: plainName(sender), bMn: sender, k: vp.vEdges, icon: "\u{1F608}" }))
+              emote("\u{1F608} " + plainName(sender) + " works " + plainName(t2) + "'s pussy right to the brink, then pulls away. Edge number " + vp.vEdges + ".", t2);
+            if (vp.vEdges >= CFG.EDGE_PENT) later(() => emote("\u{1F624} " + plainName(t2) + " is edged so raw they're drippin' down their thighs, achin' to be bred. The next one's gonna take, sure as anything.", t2), 6e4);
             saveLedger();
-            audit(sender, "EDGE", t + " pussy " + vp.vEdges);
-            R("\u{1F608} Edged " + plainName(t) + "'s pussy (" + vp.vEdges + "). Their next breedin' is " + Math.round(100 * CFG.VEDGE_X * vp.vEdges) + "% likelier to take, for the next " + CFG.VEDGE_HOURS + " hours.");
+            audit(sender, "EDGE", t2 + " pussy " + vp.vEdges);
+            R("\u{1F608} Edged " + plainName(t2) + "'s pussy (" + vp.vEdges + "). Their next breedin' is " + Math.round(100 * CFG.VEDGE_X * vp.vEdges) + "% likelier to take, for the next " + CFG.VEDGE_HOURS + " hours.");
             break;
           }
-          if (!makesSemen(t)) {
-            R(plainName(t) + " hasn't got a cock to edge, hon.");
+          if (!makesSemen(t2)) {
+            R(plainName(t2) + " hasn't got a cock to edge, hon.");
             break;
           }
-          const sp = prodOf(t), now = Date.now();
+          const sp = prodOf(t2), now = Date.now();
           if (now - (sp.edgeAt || 0) < 6e4) {
             R("Let 'em catch their breath a minute, sugar.");
             break;
           }
           sp.edgeAt = now;
           sp.edges = (sp.edges || 0) + 1;
-          const n = plainName(t), by = plainName(sender), k = sp.edges;
+          const n = plainName(t2), by = plainName(sender), k = sp.edges;
           const lines = [
             by + " strokes " + n + " slow and tight right up to the edge, then lets go. Their cock throbs, leakin', with nothin' to show for it.",
             by + " works " + n + " until they're beggin' and shakin', then stops cold. A desperate, whiny groan. That's " + k + ".",
             n + " bucks into " + by + "'s hand, so close, so close, and " + by + " pulls away with a grin. Edge number " + k + "."
           ];
-          emote("\u{1F608} " + lines[Math.floor(Math.random() * lines.length)], t);
+          emote("\u{1F608} " + lines[Math.floor(Math.random() * lines.length)], t2);
           if (sp.edges >= CFG.EDGE_PENT && !sp.pentUp) {
             sp.pentUp = true;
-            emote("\u{1F624} " + n + " is edged so raw their balls ache. All pent up now, and the next load's gonna be enormous.", t);
+            emote("\u{1F624} " + n + " is edged so raw their balls ache. All pent up now, and the next load's gonna be enormous.", t2);
           }
           saveLedger();
-          audit(sender, "EDGE", t + " " + sp.edges);
+          audit(sender, "EDGE", t2 + " " + sp.edges);
           R("\u{1F608} Edged " + n + " (" + sp.edges + "). Next load: +" + Math.round(100 * CFG.EDGE_X * Math.min(sp.edges, CFG.EDGE_MAX)) + "%.");
           break;
         }
@@ -91615,35 +92019,35 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "wash": {
-          const t = args[0] && isStaff(sender) ? resolveTarget(args[0]) : sender;
-          if (!t || !rec(t)) {
+          const t2 = args[0] && isStaff(sender) ? resolveTarget(args[0]) : sender;
+          if (!t2 || !rec(t2)) {
             R("I don't know who that is, sugar.");
             break;
           }
-          if (t === sender) {
-            const no = addonVeto("wash", t);
+          if (t2 === sender) {
+            const no = addonVeto("wash", t2);
             if (no) {
               R(no);
               break;
             }
           }
-          washScene(t, sender);
+          washScene(t2, sender);
           break;
         }
         case "quota": {
-          let t = sender;
+          let t2 = sender;
           if (args[0]) {
-            t = resolveTarget(args[0]);
-            if (!t || !rec(t)) {
+            t2 = resolveTarget(args[0]);
+            if (!t2 || !rec(t2)) {
               R("I don't know who that is, sugar.");
               break;
             }
-            if (t !== sender && !isStaff(sender)) {
+            if (t2 !== sender && !isStaff(sender)) {
               R("Only staff can look at somebody else's quota, hon.");
               break;
             }
           }
-          const r = rec(t);
+          const r = rec(t2);
           if (!r) {
             R("You need to be on the books first, sugar.");
             break;
@@ -91657,7 +92061,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             if (v === "clear") {
               r.naughtyMarks = 0;
               saveLedger();
-              R("\u{1F4CB} " + plainName(t) + "'s naughty marks are wiped clean.");
+              R("\u{1F4CB} " + plainName(t2) + "'s naughty marks are wiped clean.");
               break;
             }
             if (v === "default") delete r.quota;
@@ -91665,7 +92069,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             else {
               const n = parseFloat(v);
               if (!(n > 0)) {
-                R("Give me mL, off, default or clear, sugar. e.g. ?quota " + plainName(t) + " 1500");
+                R("Give me mL, off, default or clear, sugar. e.g. ?quota " + plainName(t2) + " 1500");
                 break;
               }
               r.quota = Math.round(n);
@@ -91675,75 +92079,75 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             if (v === "default") delete r.quotaBy;
             else r.quotaBy = sender;
             saveLedger();
-            audit(sender, "QUOTA", t + " " + v);
-            R("\u{1F4CB} " + plainName(t) + "'s daily quota: " + (quotaOf(t) ? ml(quotaOf(t)) : "none") + ".");
+            audit(sender, "QUOTA", t2 + " " + v);
+            R("\u{1F4CB} " + plainName(t2) + "'s daily quota: " + (quotaOf(t2) ? ml(quotaOf(t2)) : "none") + ".");
             break;
           }
-          const q = quotaOf(t);
+          const q = quotaOf(t2);
           if (!q) {
-            R("\u{1F4CB} " + (t === sender ? "You don't" : plainName(t) + " doesn't") + " have a milk quota, sugar.");
+            R("\u{1F4CB} " + (t2 === sender ? "You don't" : plainName(t2) + " doesn't") + " have a milk quota, sugar.");
             break;
           }
-          R("\u{1F4CB} " + plainName(t) + "'s quota: " + ml(milkedOn(t, dayKey())) + " of " + ml(q) + " in the pail today. Streak: " + (r.quotaStreak || 0) + " (at " + CFG.QUOTA_STREAK_UP + " you move up a tier). Naughty marks: " + (r.naughtyMarks || 0) + ". Stalls and hand milkin' count; nursin' doesn't.");
+          R("\u{1F4CB} " + plainName(t2) + "'s quota: " + ml(milkedOn(t2, dayKey())) + " of " + ml(q) + " in the pail today. Streak: " + (r.quotaStreak || 0) + " (at " + CFG.QUOTA_STREAK_UP + " you move up a tier). Naughty marks: " + (r.naughtyMarks || 0) + ". Stalls and hand milkin' count; nursin' doesn't.");
           break;
         }
         case "nomilk": {
-          const t = resolveTarget(args[0]);
-          if (!t || !rec(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !rec(t2)) {
             R("Here's how, sugar: ?nomilk <who> <hours> caps their teats, ?nomilk <who> off lifts it. e.g. ?nomilk Bessie 6");
             break;
           }
-          if (limitBlocks(t, "milk")) {
+          if (limitBlocks(t2, "milk")) {
             R("Their limits rule out milk play, sugar.");
             break;
           }
-          const p2 = prodOf(t);
+          const p2 = prodOf(t2);
           if (/^(off|stop|lift)$/i.test(args[1] || "")) {
             p2.milkDeniedUntil = 0;
             saveLedger();
-            R("\u{1F95B} " + plainName(t) + "'s teats are uncapped.");
-            tell(t, "\u{1F95B} Your teats are uncapped, sugar. Go get milked!");
+            R("\u{1F95B} " + plainName(t2) + "'s teats are uncapped.");
+            tell(t2, "\u{1F95B} Your teats are uncapped, sugar. Go get milked!");
             break;
           }
           const hh = parseFloat(args[1]);
           if (!(hh > 0 && hh <= 72)) {
-            R("How many hours, sugar? 1 to 72. e.g. ?nomilk " + plainName(t) + " 6");
+            R("How many hours, sugar? 1 to 72. e.g. ?nomilk " + plainName(t2) + " 6");
             break;
           }
           p2.milkDeniedUntil = Date.now() + hh * 36e5;
           saveLedger();
-          audit(sender, "NOMILK", t + " " + hh + "h");
-          R("\u{1F6AB} Capped " + plainName(t) + " for " + hh + " hours.");
-          if (onMap(t)) emote("\u{1F6AB} " + plainName(sender) + " snaps little caps over " + plainName(t) + "'s nipples. No milkin' for " + hh + " hours, no matter how full and achy those udders get.", t);
-          else tell(t, "\u{1F6AB} " + plainName(sender) + " capped your teats for " + hh + " hours, sugar. No milkin' till then.");
+          audit(sender, "NOMILK", t2 + " " + hh + "h");
+          R("\u{1F6AB} Capped " + plainName(t2) + " for " + hh + " hours.");
+          if (onMap(t2)) emote("\u{1F6AB} " + plainName(sender) + " snaps little caps over " + plainName(t2) + "'s nipples. No milkin' for " + hh + " hours, no matter how full and achy those udders get.", t2);
+          else tell(t2, "\u{1F6AB} " + plainName(sender) + " capped your teats for " + hh + " hours, sugar. No milkin' till then.");
           break;
         }
         case "inspect": {
-          const t = resolveTarget(args[0]);
-          if (!t || !rec(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !rec(t2)) {
             R("Who're we inspectin', sugar? ?inspect <who>, like ?inspect Bessie.");
             break;
           }
-          const away = missing(sender, t);
+          const away = missing(sender, t2);
           if (away) {
-            R(away === sender ? "You've gotta be here on the map, sugar." : plainName(t) + " has to be here on the map, hon.");
+            R(away === sender ? "You've gotta be here on the map, sugar." : plainName(t2) + " has to be here on the map, hon.");
             break;
           }
           prodTick();
-          const p2 = prodOf(t), parts = bodyParts(t), n = plainName(t), I0 = plainName(sender), bits = [];
-          bits.push(I0 + " takes " + n + " by the jaw and checks their teeth" + (tierOf(t) ? ": a " + tierName(tierOf(t)) + " specimen" : "") + (rec(t).species ? ", " + rec(t).species + " stock" : "") + ".");
-          if (parts.includes("udder")) bits.push("Hefts each breast: " + CFG.SIZES.udder.cups[udderLevel(t) - 1] + " cup" + (makesMilk(t) ? ", " + Math.round(100 * p2.milk / Math.max(1, milkCap(t))) + "% full" + (p2.milk > milkCap(t) * 0.6 ? ", and a bead of milk wells up at the squeeze" : "") : "") + ".");
-          if (parts.includes("penis")) bits.push("Rolls " + n + "'s " + penisLabel(t) + " cock in a palm, " + sizeOf(t, "penis") + " inches, and squeezes those " + sizeWord("testes", sizeOf(t, "testes")) + " balls" + (p2.semen > semenCap(t) * 0.7 ? ", heavy and full" : "") + ".");
+          const p2 = prodOf(t2), parts = bodyParts(t2), n = plainName(t2), I0 = plainName(sender), bits = [];
+          bits.push(I0 + " takes " + n + " by the jaw and checks their teeth" + (tierOf(t2) ? ": a " + tierName(tierOf(t2)) + " specimen" : "") + (rec(t2).species ? ", " + rec(t2).species + " stock" : "") + ".");
+          if (parts.includes("udder")) bits.push("Hefts each breast: " + CFG.SIZES.udder.cups[udderLevel(t2) - 1] + " cup" + (makesMilk(t2) ? ", " + Math.round(100 * p2.milk / Math.max(1, milkCap(t2))) + "% full" + (p2.milk > milkCap(t2) * 0.6 ? ", and a bead of milk wells up at the squeeze" : "") : "") + ".");
+          if (parts.includes("penis")) bits.push("Rolls " + n + "'s " + penisLabel(t2) + " cock in a palm, " + sizeOf(t2, "penis") + " inches, and squeezes those " + sizeWord("testes", sizeOf(t2, "testes")) + " balls" + (p2.semen > semenCap(t2) * 0.7 ? ", heavy and full" : "") + ".");
           const holes = [];
-          if (parts.includes("vulva")) holes.push("pussy " + sizeWord("vulva", sizeOf(t, "vulva")) + ((p2.held.vulva || 0) >= 5 ? ", still drippin' " + ml(p2.held.vulva) : ""));
-          holes.push("ass " + sizeWord("butt", sizeOf(t, "butt")) + ((p2.held.butt || 0) >= 5 ? ", still holdin' " + ml(p2.held.butt) : ""));
+          if (parts.includes("vulva")) holes.push("pussy " + sizeWord("vulva", sizeOf(t2, "vulva")) + ((p2.held.vulva || 0) >= 5 ? ", still drippin' " + ml(p2.held.vulva) : ""));
+          holes.push("ass " + sizeWord("butt", sizeOf(t2, "butt")) + ((p2.held.butt || 0) >= 5 ? ", still holdin' " + ml(p2.held.butt) : ""));
           bits.push("Spreads 'em open for a good look: " + holes.join("; ") + ".");
-          const belly = bellyWord(t);
+          const belly = bellyWord(t2);
           if (belly) bits.push("Pats a belly that's " + belly + ".");
-          if (paintedText(t)) bits.push("Notes the dried seed on their " + paintedText(t) + ".");
+          if (paintedText(t2)) bits.push("Notes the dried seed on their " + paintedText(t2) + ".");
           if (inHeat(p2)) bits.push("Sniffs: in heat, and dripping for it.");
-          bits.push(I0 + " marks the card" + (makesMilk(t) ? ": milk grade " + milkGrade(t) : "") + ". Good stock.");
-          emote("\u{1F50D} " + bits.join(" "), t);
+          bits.push(I0 + " marks the card" + (makesMilk(t2) ? ": milk grade " + milkGrade(t2) : "") + ". Good stock.");
+          emote("\u{1F50D} " + bits.join(" "), t2);
           break;
         }
         case "breedable":
@@ -91814,7 +92218,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             break;
           }
           const who = holeArg ? args.slice(0, -1) : args;
-          const rest2 = who.map(resolveTarget).filter((t) => t && t !== stud);
+          const rest2 = who.map(resolveTarget).filter((t2) => t2 && t2 !== stud);
           if (!rest2.length) {
             R("Who're we breedin', sugar? Say ?breed, a name or member number (more than one is fine, separated by spaces), then the hole if you like. You're the stud. The hole can be pussy (or cunt), ass (or butt, anal), or mouth (or throat). Leave it out and it's the pussy. For example: ?breed Bessie  or  ?breed Bessie butt  or  ?breed Bessie Daisy 123456 mouth. While it's open, just roleplay: say cum (or orgasm, climax, breed, fill them up) in your chat or emotes and I'll fill 'em. ?breed stop ends it.");
             break;
@@ -91823,7 +92227,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("You need to be on the books to breed the stock, sugar. Say ?apply first!");
             break;
           }
-          const bad = rest2.filter((t) => !rec(t) || !rec(t).breedable || limitBlocks(t));
+          const bad = rest2.filter((t2) => !rec(t2) || !rec(t2).breedable || limitBlocks(t2));
           if (bad.length) {
             R(bad.map(plainName).join(", ") + " ain't breedable, hon. They'd have to say ?breedable on themselves (and their limits have to allow it).");
             break;
@@ -91839,8 +92243,8 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           }
           seePenis(stud);
           const hole0 = holeArg || "vulva";
-          const asked = rest2.filter((t) => !breedConsent(stud, t)), ready = rest2.filter((t) => breedConsent(stud, t));
-          for (const t of asked) askBreed(stud, t, hole0);
+          const asked = rest2.filter((t2) => !breedConsent(stud, t2)), ready = rest2.filter((t2) => breedConsent(stud, t2));
+          for (const t2 of asked) askBreed(stud, t2, hole0);
           if (!ready.length) {
             R("I've asked " + asked.map(plainName).join(" and ") + " first, sugar. The scene opens the moment they say yes.");
             break;
@@ -91853,23 +92257,23 @@ Welcome to B&B Farm, hon. \u{1F33E}`
         }
         case "cum": {
           const stud = sender;
-          const t = resolveTarget(args[0]);
-          if (t && t !== stud && args[1] && PAINT_AREAS[String(args[1]).toLowerCase()] && !holeFrom(args[1])) {
-            paint(stud, t, args[1], R);
+          const t2 = resolveTarget(args[0]);
+          if (t2 && t2 !== stud && args[1] && PAINT_AREAS[String(args[1]).toLowerCase()] && !holeFrom(args[1])) {
+            paint(stud, t2, args[1], R);
             break;
           }
           const holes = args[1] ? holesFrom(args.slice(1).join("")) : ["vulva"];
-          if (!t || t === stud || !holes) {
+          if (!t2 || t2 === stud || !holes) {
             R("Here's how, sugar: ?cum, then who (a name or member number, not yourself), then the hole. You're the stud. The hole can be pussy (or cunt), ass (or butt, anal), or mouth (or throat). Leave it out and it's the pussy. For example: ?cum Bessie butt  or  ?cum 123456");
             break;
           }
-          cumInto(stud, t, holes, R, false);
+          cumInto(stud, t2, holes, R, false);
           break;
         }
         case "milk":
         case "collect": {
-          const t = resolveTarget(args[0]);
-          if (!t || !rec(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !rec(t2)) {
             R("Here's how, sugar: ?milk (for milk) or ?collect (for cum), their name or member number, then an amount in mL if you like. Leave the amount out to take it all. For example: ?milk Bessie  or  ?milk Bessie 500  or  ?collect 123456 20");
             break;
           }
@@ -91878,62 +92282,62 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("Give me an amount in mL, sugar, or leave it out to take it all. For example: ?milk Bessie 500  or  ?collect 123456 20");
             break;
           }
-          const away = missing(sender, t);
+          const away = missing(sender, t2);
           if (away) {
-            R(away === sender ? "You've gotta be here on the map to do the milkin', sugar." : plainName(t) + " isn't here on the map right now, hon. You both need to be in the room.");
+            R(away === sender ? "You've gotta be here on the map to do the milkin', sugar." : plainName(t2) + " isn't here on the map right now, hon. You both need to be in the room.");
             break;
           }
           prodTick();
-          if (cmd === "milk" && milkDenied(t)) {
-            R("\u{1F6AB} " + plainName(t) + "'s teats are capped for another " + Math.ceil((prodOf(t).milkDeniedUntil - Date.now()) / 6e4) + " minutes, sugar. Let 'em ache.");
+          if (cmd === "milk" && milkDenied(t2)) {
+            R("\u{1F6AB} " + plainName(t2) + "'s teats are capped for another " + Math.ceil((prodOf(t2).milkDeniedUntil - Date.now()) / 6e4) + " minutes, sugar. Let 'em ache.");
             break;
           }
-          if (cmd === "collect" && makesSemen(t) && !seedMilkable(t)) {
-            R(catheterShut(t) ? "\u{1F6AB} " + plainName(t) + "'s catheter is shut, sugar: not a drop's gettin' past it till somebody opens it." : "\u{1F6AB} " + plainName(t) + " has said ?milkable seed off, sugar: their seed isn't for collectin'.");
+          if (cmd === "collect" && makesSemen(t2) && !seedMilkable(t2)) {
+            R(catheterShut(t2) ? "\u{1F6AB} " + plainName(t2) + "'s catheter is shut, sugar: not a drop's gettin' past it till somebody opens it." : "\u{1F6AB} " + plainName(t2) + " has said ?milkable seed off, sugar: their seed isn't for collectin'.");
             break;
           }
-          const got = cmd === "milk" ? drainMilk(t, amt) : drainSemen(t, amt);
+          const got = cmd === "milk" ? drainMilk(t2, amt) : drainSemen(t2, amt);
           saveLedger();
-          audit(sender, cmd.toUpperCase(), t + " " + Math.round(got));
+          audit(sender, cmd.toUpperCase(), t2 + " " + Math.round(got));
           if (got < 1) {
-            R(plainName(t) + " is dry right now, sugar. Give 'em a while to fill back up.");
+            R(plainName(t2) + " is dry right now, sugar. Give 'em a while to fill back up.");
             break;
           }
           try {
-            addonsEmit("milked", t, got);
+            addonsEmit("milked", t2, got);
           } catch (e) {
             warn("milked:", e);
           }
           if (cmd === "collect") {
             L2.jars = (L2.jars || []).filter((j) => Date.now() - j.t < CFG.JAR_DAYS * 864e5);
             L2.nextJar = (L2.nextJar || 0) + 1;
-            L2.jars.push({ id: L2.nextJar, stud: t, ml: got, t: Date.now(), pent: false });
+            L2.jars.push({ id: L2.nextJar, stud: t2, ml: got, t: Date.now(), pent: false });
             saveLedger();
-            R("\u{1FAD9} Bottled as jar #" + L2.nextJar + " (" + ml(got) + " of " + plainName(t) + "'s). Staff can ?inseminate <who> " + L2.nextJar + " [hole] within " + CFG.JAR_DAYS + " days.");
+            R("\u{1FAD9} Bottled as jar #" + L2.nextJar + " (" + ml(got) + " of " + plainName(t2) + "'s). Staff can ?inseminate <who> " + L2.nextJar + " [hole] within " + CFG.JAR_DAYS + " days.");
           }
-          const scene = (cmd === "milk" ? "milk" : "collect") + (t === sender ? "Self" : "");
-          useWith(t === sender ? 0 : t, sender, cmd === "milk" ? "milk" : "use", () => {
+          const scene = (cmd === "milk" ? "milk" : "collect") + (t2 === sender ? "Self" : "");
+          useWith(t2 === sender ? 0 : t2, sender, cmd === "milk" ? "milk" : "use", () => {
             if (cmd === "milk") {
-              const fb = milkFlavorBit(t);
-              if (fb) later(() => emote("\u{1F37C}" + fb.replace(/^ It/, " " + plainName(t) + "'s milk"), t), 1800);
+              const fb = milkFlavorBit(t2);
+              if (fb) later(() => emote("\u{1F37C}" + fb.replace(/^ It/, " " + plainName(t2) + "'s milk"), t2), 1800);
             }
-            if (!runScene(scene, t, { n: plainName(t), b: plainName(sender), bMn: sender, ml: ml(got), icon: cmd === "milk" ? "\u{1F95B}" : "\u{1F9EA}" }))
-              emote(cmd === "milk" ? "\u{1F95B} " + (t === sender ? plainName(t) + " milks " + ml(got) + " into the pail" : plainName(sender) + " milks " + plainName(t) + ": " + ml(got) + " into the pail") + ". Good job, hon!" : "\u{1F9EA} " + (t === sender ? plainName(t) + " fills the collection jar with " + ml(got) : plainName(sender) + " collects " + ml(got) + " from " + plainName(t)) + ". Good job, hon!", t);
+            if (!runScene(scene, t2, { n: plainName(t2), b: plainName(sender), bMn: sender, ml: ml(got), icon: cmd === "milk" ? "\u{1F95B}" : "\u{1F9EA}" }))
+              emote(cmd === "milk" ? "\u{1F95B} " + (t2 === sender ? plainName(t2) + " milks " + ml(got) + " into the pail" : plainName(sender) + " milks " + plainName(t2) + ": " + ml(got) + " into the pail") + ". Good job, hon!" : "\u{1F9EA} " + (t2 === sender ? plainName(t2) + " fills the collection jar with " + ml(got) : plainName(sender) + " collects " + ml(got) + " from " + plainName(t2)) + ". Good job, hon!", t2);
           });
           break;
         }
         case "stats": {
-          const t = args[0] ? resolveTarget(args[0]) : sender;
-          if (!t || !rec(t)) {
+          const t2 = args[0] ? resolveTarget(args[0]) : sender;
+          if (!t2 || !rec(t2)) {
             R("They're not on the books, sugar. Just ?stats shows your own; staff can add a name or member number, like ?stats Bessie.");
             break;
           }
-          if (t !== sender && !isStaff(sender)) {
+          if (t2 !== sender && !isStaff(sender)) {
             R("Sorry, hon, those aren't yours to read. Just ?stats shows your own.");
             break;
           }
           prodTick();
-          R(statsText(t));
+          R(statsText(t2));
           break;
         }
         case "board": {
@@ -91945,8 +92349,8 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "pedigree": {
-          const t = args[0] ? resolveTarget(args[0]) : sender;
-          if (!t) {
+          const t2 = args[0] ? resolveTarget(args[0]) : sender;
+          if (!t2) {
             R("I don't know that one, sugar. Just ?pedigree shows your own stud book; add a name or member number for somebody else's, like ?pedigree Bessie or ?pedigree 123456.");
             break;
           }
@@ -91956,33 +92360,33 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             for (const e of rows) for (const w of who(e)) m.set(w, (m.get(w) || 0) + 1);
             return [...m].sort((a, b) => b[1] - a[1]).map(([w, n]) => plainName(w) + " \xD7" + n).join(", ");
           };
-          const asDam = book.filter((e) => e.dam === t), asSire = book.filter((e) => e.sires.includes(t));
+          const asDam = book.filter((e) => e.dam === t2), asSire = book.filter((e) => e.sires.includes(t2));
           const line = (rows, label, who) => rows.length ? label + ": " + rows.length + " litter" + (rows.length === 1 ? "" : "s") + ", " + rows.reduce((a, e) => a + kidsIn(e), 0) + " young \xB7 with " + withWhom(rows, who) : "";
           const out = [line(asDam, "\u{1F404} As dam", (e) => e.sires), line(asSire, "\u{1F402} As sire", (e) => [e.dam])].filter(Boolean);
-          const last = book.filter((e) => e.dam === t || e.sires.includes(t)).slice(-1)[0];
-          R(out.length ? "\u{1F4DC} PEDIGREE \u2014 " + plainName(t) + "\n" + out.join("\n") + (last ? "\nLatest: " + plainName(last.dam) + " \xD7 " + last.sires.map(plainName).join(" & ") + ", " + new Date(last.t).toLocaleDateString() : "") : plainName(t) + " has no litters in the stud book yet, hon.");
+          const last = book.filter((e) => e.dam === t2 || e.sires.includes(t2)).slice(-1)[0];
+          R(out.length ? "\u{1F4DC} PEDIGREE \u2014 " + plainName(t2) + "\n" + out.join("\n") + (last ? "\nLatest: " + plainName(last.dam) + " \xD7 " + last.sires.map(plainName).join(" & ") + ", " + new Date(last.t).toLocaleDateString() : "") : plainName(t2) + " has no litters in the stud book yet, hon.");
           break;
         }
         case "heat": {
-          const t = resolveTarget(args[0]);
-          if (!t || !rec(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !rec(t2)) {
             R("Here's how, sugar: ?heat, their name or member number, then how many hours (leave it out for 12), or off to break their heat. For example: ?heat Bessie  or  ?heat Bessie 6  or  ?heat 123456 off");
             break;
           }
-          const p2 = prodOf(t);
+          const p2 = prodOf(t2);
           if (String(args[1] || "").toLowerCase() === "off") {
             p2.heat = null;
             saveLedger();
-            R(plainName(t) + "'s heat is broken, hon.");
+            R(plainName(t2) + "'s heat is broken, hon.");
             break;
           }
-          if (limitBlocks(t, "heat")) {
+          if (limitBlocks(t2, "heat")) {
             R("Their limits rule that out, sugar, so no heat for them.");
             break;
           }
           const hh = parseFloat(args[1]);
-          startHeat(t, sender, hh > 0 ? hh : CFG.PROD.HEAT_H);
-          R("\u{1F525} " + plainName(t) + " is in heat now! Ooh-wee.");
+          startHeat(t2, sender, hh > 0 ? hh : CFG.PROD.HEAT_H);
+          R("\u{1F525} " + plainName(t2) + " is in heat now! Ooh-wee.");
           break;
         }
         case "heatline": {
@@ -92036,29 +92440,29 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "unstock": {
-          const t = resolveTarget(args[0]);
-          const r = t ? rec(t) : null;
+          const t2 = resolveTarget(args[0]);
+          const r = t2 ? rec(t2) : null;
           if (!r || !r.stocked) {
             R("They ain't in the stocks, hon. To let somebody out, say ?unstock and their name or member number, like ?unstock Bessie or ?unstock 123456.");
             break;
           }
           r.stocked = null;
           saveLedger();
-          audit(sender, "UNSTOCK", String(t));
-          R("\u{1F513} Let " + plainName(t) + " out of the stocks.");
-          whisper(t, "\u{1F513} " + plainName(sender) + " let you out of the stocks, sweetie!");
+          audit(sender, "UNSTOCK", String(t2));
+          R("\u{1F513} Let " + plainName(t2) + " out of the stocks.");
+          whisper(t2, "\u{1F513} " + plainName(sender) + " let you out of the stocks, sweetie!");
           break;
         }
         case "stocks": {
-          const t = resolveTarget(args[0]);
-          if (!t || !rec(t)) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2 || !rec(t2)) {
             R("Here's how, sugar: ?stocks, their name or member number, then minutes from 1 to 240 (leave it out for 30). ?unstock <who> lets 'em out early. For example: ?stocks Bessie  or  ?stocks 123456 45");
             break;
           }
           const mins = Math.max(1, Math.min(CFG.STOCKS_MAX_MIN, parseInt(args[1], 10) || CFG.STOCKS_DEFAULT_MIN));
-          putInStocks(t, mins, sender);
-          audit(sender, "STOCKS", t + " " + mins + "m");
-          R("\u26D3\uFE0F " + plainName(t) + " is in the stocks for " + mins + " minutes, hon.");
+          putInStocks(t2, mins, sender);
+          audit(sender, "STOCKS", t2 + " " + mins + "m");
+          R("\u26D3\uFE0F " + plainName(t2) + " is in the stocks for " + mins + " minutes, hon.");
           break;
         }
         case "reins":
@@ -92066,37 +92470,37 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         // a pet at heel, a step behind (10y9s-reins.js)
         case "walk": {
-          const t = resolveTarget(args[0]);
-          if (!t) {
+          const t2 = resolveTarget(args[0]);
+          if (!t2) {
             R("Walk who, sugar? Say ?walk and the name or member number of stock in your own herd, like ?walk Bessie or ?walk 123456. Say the same thing again to let go of the lead.");
             break;
           }
-          if (state.leashes.get(t) === sender) {
-            state.leashes.delete(t);
-            R("You let go of " + plainName(t) + "'s lead.");
-            whisper(t, plainName(sender) + " let go of your lead, sweetie.");
+          if (state.leashes.get(t2) === sender) {
+            state.leashes.delete(t2);
+            R("You let go of " + plainName(t2) + "'s lead.");
+            whisper(t2, plainName(sender) + " let go of your lead, sweetie.");
             break;
           }
-          if (!membership(t, sender) && !isProprietor(sender)) {
+          if (!membership(t2, sender) && !isProprietor(sender)) {
             R("You can only walk stock in your own " + herdWord(sender) + ", sugar.");
             break;
           }
-          if (!charFor(t) || !charFor(sender)) {
+          if (!charFor(t2) || !charFor(sender)) {
             R("You both need to be here on the farm for that, hon.");
             break;
           }
-          if (stockedNow(t)) {
+          if (stockedNow(t2)) {
             R("They're in the stocks right now, sugar. ?unstock 'em first.");
             break;
           }
-          if (reinsOf(t)) {
-            R("They're on " + plainName(reinsOf(t).by) + "'s reins right now, sugar. ?reins off first.");
+          if (reinsOf(t2)) {
+            R("They're on " + plainName(reinsOf(t2).by) + "'s reins right now, sugar. ?reins off first.");
             break;
           }
-          state.leashes.set(t, sender);
-          audit(sender, "WALK", String(t));
-          say2("\u{1F9AE} " + plainName(sender) + " clips a lead on " + plainName(t) + ". Aww!", false, t);
-          whisper(t, "You're on " + plainName(sender) + "'s lead now, sweetie. Wherever they go, you go. Safeword ends it.");
+          state.leashes.set(t2, sender);
+          audit(sender, "WALK", String(t2));
+          say2("\u{1F9AE} " + plainName(sender) + " clips a lead on " + plainName(t2) + ". Aww!", false, t2);
+          whisper(t2, "You're on " + plainName(sender) + "'s lead now, sweetie. Wherever they go, you go. Safeword ends it.");
           break;
         }
         case "tourstop": {
@@ -92168,15 +92572,15 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "hours": {
-          const t = args[0] ? resolveTarget(args[0]) : sender;
-          const r = t ? rec(t) : null;
+          const t2 = args[0] ? resolveTarget(args[0]) : sender;
+          const r = t2 ? rec(t2) : null;
           if (!r) {
             R("I don't know that one, sugar. Just ?hours shows yours; add a name or member number for somebody else's, like ?hours Hand or ?hours 800.");
             break;
           }
           const wk = weekKey(), week = r.shift && r.shift.week && r.shift.week.key === wk ? r.shift.week.ms : 0;
-          const live = clockedIn(t) ? Date.now() - r.shift.in : 0;
-          R("\u23F1\uFE0F " + plainName(t) + ": " + hrs(week + live) + " this week \xB7 " + hrs((r.shift && r.shift.total || 0) + live) + " all told" + (live ? " \xB7 on the clock now" : "") + " \xB7 chores this week: " + (r.choreWeek && r.choreWeek.key === wk ? r.choreWeek.n : 0));
+          const live = clockedIn(t2) ? Date.now() - r.shift.in : 0;
+          R("\u23F1\uFE0F " + plainName(t2) + ": " + hrs(week + live) + " this week \xB7 " + hrs((r.shift && r.shift.total || 0) + live) + " all told" + (live ? " \xB7 on the clock now" : "") + " \xB7 chores this week: " + (r.choreWeek && r.choreWeek.key === wk ? r.choreWeek.n : 0));
           break;
         }
         case "done": {
@@ -92290,18 +92694,18 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           break;
         }
         case "spin": {
-          const t = args[0] ? resolveTarget(args[0]) : null;
-          if (!t || !rec(t)) {
+          const t2 = args[0] ? resolveTarget(args[0]) : null;
+          if (!t2 || !rec(t2)) {
             R("Spin for who, sugar? Say ?spin, their name or member number, then reward or punish if you want just that kind (leave it out for any slice). Anything that clashes with their hard limits gets left out. For example: ?spin Bessie  or  ?spin 123456 punish");
             break;
           }
           const kind = String(args[1] || "").toLowerCase();
-          const e = spinWheel(sender, t, ["reward", "punish", "silly", "lucky"].includes(kind) ? kind : "");
+          const e = spinWheel(sender, t2, ["reward", "punish", "silly", "lucky"].includes(kind) ? kind : "");
           if (!e) {
-            R("Shoot, there's nothin' on the wheel that can happen to " + plainName(t) + " right now (their limits, their switches, who's here), hon. Try another kind, or add slices with ?wheel add.");
+            R("Shoot, there's nothin' on the wheel that can happen to " + plainName(t2) + " right now (their limits, their switches, who's here), hon. Try another kind, or add slices with ?wheel add.");
             break;
           }
-          if (channel !== "chat") R("\u{1F3A1} Spun: " + fill(e.text, t) + (e.act ? " (" + e.act + ")" : ""));
+          if (channel !== "chat") R("\u{1F3A1} Spun: " + fill(e.text, t2) + (e.act ? " (" + e.act + ")" : ""));
           break;
         }
         case "beg":
@@ -92463,22 +92867,22 @@ Welcome to B&B Farm, hon. \u{1F33E}`
         }
         case "score": {
           const F = L2.life.fair;
-          const t = resolveTarget(args[0]), n = parseFloat(args[1]);
+          const t2 = resolveTarget(args[0]), n = parseFloat(args[1]);
           if (!F || !F.open) {
             R("There's no fair runnin' right now, hon.");
             break;
           }
-          if (!t || !F.entrants[t] || !(n >= 1 && n <= 10)) {
+          if (!t2 || !F.entrants[t2] || !(n >= 1 && n <= 10)) {
             R("Here's how, sugar: ?score, then somebody who's entered (name or member number; ?fair shows who), then a score from 1 to 10 (halves are fine). For example: ?score Bessie 8  or  ?score 123456 9.5");
             break;
           }
-          if (t === sender) {
+          if (t2 === sender) {
             R("Nice try, sugar, but you can't judge yourself!");
             break;
           }
-          F.entrants[t].scores[sender] = n;
+          F.entrants[t2].scores[sender] = n;
           saveLedger();
-          R("Scored " + plainName(t) + " " + n + "/10. Thanks, judge!");
+          R("Scored " + plainName(t2) + " " + n + "/10. Thanks, judge!");
           break;
         }
         case "backup": {
@@ -92547,13 +92951,13 @@ Welcome to B&B Farm, hon. \u{1F33E}`
       }
     }
     function beepText(m) {
-      let t = typeof m === "string" ? m : m && typeof m === "object" && typeof m.Message === "string" ? m.Message : String(m || "");
+      let t2 = typeof m === "string" ? m : m && typeof m === "object" && typeof m.Message === "string" ? m.Message : String(m || "");
       for (let i = 0; i < 3; i++) {
-        const cut = t.replace(/[\s\u200B-\u200F\uE000-\uF8FF]*\{[^{}]*"(messageType|messageColor|bceMessageType|type)"[^{}]*\}[\s\u200B-\u200F\uE000-\uF8FF]*$/, "");
-        if (cut === t) break;
-        t = cut;
+        const cut = t2.replace(/[\s\u200B-\u200F\uE000-\uF8FF]*\{[^{}]*"(messageType|messageColor|bceMessageType|type)"[^{}]*\}[\s\u200B-\u200F\uE000-\uF8FF]*$/, "");
+        if (cut === t2) break;
+        t2 = cut;
       }
-      return t.replace(/[\uE000-\uF8FF]/g, "").trim();
+      return t2.replace(/[\uE000-\uF8FF]/g, "").trim();
     }
     function attachListeners() {
       const s = W.ServerSocket;
@@ -92842,9 +93246,9 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             Tag: "office",
             Description: "<command>: run a farm command as the farm bot (proprietor), e.g. /office zone a barn",
             Action: (args) => {
-              const t = String(args || "").trim();
-              if (!t) return selfLine("Type a farm command after /office, like /office help me or /office zone a barn.");
-              handleCommand(CFG.BOT_MEMBER, t, "local");
+              const t2 = String(args || "").trim();
+              if (!t2) return selfLine("Type a farm command after /office, like /office help me or /office zone a barn.");
+              handleCommand(CFG.BOT_MEMBER, t2, "local");
             }
           }]);
         }
@@ -92964,6 +93368,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           strapTick();
         } catch (e) {
           warn("strap-on:", e);
+        }
+        try {
+          hookedTick();
+        } catch (e) {
+          warn("hooked:", e);
         }
         try {
           morphTick();
@@ -93102,19 +93511,19 @@ Welcome to B&B Farm, hon. \u{1F33E}`
     const SETUP_WAIT_MS = 2e4;
     function setupCommand(sender, args, R) {
       if (!isProprietor(sender)) return R("That one's for the proprietors, sugar. Your own setup check is in your Companion: Settings \u203A \u{1FA7A} Setup check.");
-      const t = resolveTarget((args || []).join(" "));
-      if (!t) return R("?setup <who>: what, on their end, could stop the farm workin' for them, from their Companion. They're told you looked.");
-      if (!hasCompanion(t)) return R(plainName(t) + " hasn't a Companion talkin' to me here, hon, so there's no setup check to ask for.");
+      const t2 = resolveTarget((args || []).join(" "));
+      if (!t2) return R("?setup <who>: what, on their end, could stop the farm workin' for them, from their Companion. They're told you looked.");
+      if (!hasCompanion(t2)) return R(plainName(t2) + " hasn't a Companion talkin' to me here, hon, so there's no setup check to ask for.");
       const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      (state.setupAsks || (state.setupAsks = /* @__PURE__ */ new Map())).set(id, { asker: sender, t, at: Date.now() });
-      enqueue(makeMsg("setupAsk", { id, by: plainName(sender) }, t), true);
-      audit(sender, "SETUP_ASK", String(t));
-      R("\u{1FA7A} Askin' " + plainName(t) + "'s Companion for their setup check. They'll be told you looked.");
+      (state.setupAsks || (state.setupAsks = /* @__PURE__ */ new Map())).set(id, { asker: sender, t: t2, at: Date.now() });
+      enqueue(makeMsg("setupAsk", { id, by: plainName(sender) }, t2), true);
+      audit(sender, "SETUP_ASK", String(t2));
+      R("\u{1FA7A} Askin' " + plainName(t2) + "'s Companion for their setup check. They'll be told you looked.");
       later(() => {
         const a = state.setupAsks.get(id);
         if (!a) return;
         state.setupAsks.delete(id);
-        setupSay(sender, "\u{1FA7A} " + plainName(t) + "'s Companion didn't answer. It may be older than the setup check, or they've gone.");
+        setupSay(sender, "\u{1FA7A} " + plainName(t2) + "'s Companion didn't answer. It may be older than the setup check, or they've gone.");
       }, SETUP_WAIT_MS);
     }
     addCommand("setup", { topic: "records", staff: true, private: true, run: (c) => setupCommand(c.sender, c.args, c.R) });

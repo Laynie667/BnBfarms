@@ -114,7 +114,7 @@ const say=async(mn,msg,ms)=>{ handlers.ChatRoomMessage({Sender:mn,Type:'Whisper'
   n=sent.length; await say(600,'?help hypno'); ok(/HYPNO & TRANCE/.test(to(600,n)) && /Take me under now/.test(to(600,n)), '?help hypno');
   n=sent.length; await say(600,'?help path'); ok(/TRAININ' PATHS/.test(to(600,n)), '?help path: the trainin\' guide');
   n=sent.length; await say(600,'?help orientation'); ok(/WHO'S WHO/.test(to(600,n)) && /\?apply/.test(to(600,n)), '?help orientation: the staff first look');
-  n=sent.length; await say(600,'?help'); ok(/crafting · hypno · training · staffjob/.test(to(600,n)), '...and ?help lists them');
+  n=sent.length; await say(600,'?help'); ok(/crafting · hypno · training · hooked · staffjob/.test(to(600,n)), '...and ?help lists them');
   ok(!warns.some(w=>/lay show|brood queen|leeches|scene/.test(w)), 'no warnings'+(warns.filter(w=>/lay show|brood queen|leeches|scene/.test(w)).slice(0,2).join(' ; ')));
   out(fails?'FAIL '+fails:'ALL OK'); process.exit(fails?1:0);
 })().catch(e=>{ out('CRASH '+(e&&e.stack||e)); process.exit(1); });

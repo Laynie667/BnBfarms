@@ -16,6 +16,9 @@
    • Punishment shifts (staff): ?stall punish <who> <minutes> sends them to a free stall, with scenes
      every 5–15 minutes. Only for people who said ?glory on.
    • ?stalls is the board. Nobody but staff sees who's in which stall.
+   • (Dec 29) When somebody steps in, the lamp over the stall comes on for the room to see (never who); once a stall
+     every 20 minutes, once a room every 5. A new day wipes the board, and the room hears yesterday's busiest stall.
+   • A load that takes carries what the stranger was (kind, size, which stall) on the pregnancy; the birth names him.
    Everything respects their limits and what's blocked (a gag, chastity, a plug); a funnel gag counts as a
    mouth.
 */
@@ -127,6 +130,7 @@ function finish(id, mn, hole, ml, inside, visitor) {
     for (const h of holes) p.held[h] = (p.held[h] || 0) + ml / holes.length;
     if (api.splat) for (const h of holes) api.splat(mn, h);   // it leaks: an LSCG splatter where it went in (players with LSCG splatters on)
     p.totals.received = (p.totals.received || 0) + ml;
+    if (api.hookedDose) for (const h of holes) api.hookedDose(mn, api.ANON_STUD, ml / holes.length, "cum", h);   // a taste for it: a stranger's, so nobody's in particular
     p.last = p.last || Date.now();
   }
   api.tally(mn);
@@ -151,7 +155,9 @@ function finish(id, mn, hole, ml, inside, visitor) {
   const womb = holes.find((h) => (api.canCatchIn ? api.canCatchIn(mn, h) : h === "vulva"));
   if (inside && womb && r && r.breedable && r.fertile && !api.limitBlocks(mn, "breed")) {
     if (p) p.lastFill = { at: Date.now(), stud: api.ANON_STUD, ml: ml / holes.length, hole: womb };   // cummin' soon after can still make it take
-    took = api.rollConception(mn, api.ANON_STUD, ml / holes.length, undefined, womb);
+    // what the stranger was goes on the pregnancy: the birth names him (a newer bot; an older one ignores it)
+    const anon = visitor ? { type: visitor.type, size: visitor.size, stall: String(id) } : undefined;
+    took = api.rollConception(mn, api.ANON_STUD, ml / holes.length, undefined, womb, anon);
     if (took === "new") api.later(() => api.notice(mn, "🍼 A warm, heavy feelin' settles low in your belly… somethin' from the stalls took, sugar. (?stats shows it)"), 20000);
   }
   // breeding season counts stall loads too (a stranger's, so no stud gets the credit)
@@ -160,6 +166,42 @@ function finish(id, mn, hole, ml, inside, visitor) {
 }
 
 try { const WW = typeof unsafeWindow !== "undefined" ? unsafeWindow : window; if (WW.__FARMHAND_TEST__) WW.__gloryFinish = (...x) => finish(...x); } catch (e) {}
+
+// THE LAMP OVER THE STALL (Dec 29): the room sees a stall fill, never who's in it
+const LAMP_LINES = [
+  "🕳️ The little lamp over glory stall {id} flicks on. Somebody's in there, waitin'.",
+  "🕳️ A latch clicks shut in the glory stalls, and the lamp over stall {id} comes on. Occupied.",
+  "🕳️ Somebody's slipped into glory stall {id}. The hole's open for business.",
+  "🕳️ Fresh chalk on the stall board: stall {id}, occupied. Who's in there? The boards aren't sayin'.",
+  "🕳️ Stall {id}'s lamp is lit. Whoever's behind the boards, they're ready for whoever comes along.",
+  "🕳️ The boards of stall {id} creak as somebody settles in behind them. The lamp comes on, warm and red.",
+  "🕳️ A shape moves behind the boards of glory stall {id}, then goes still. The lamp's on. Somebody's waitin' to be used.",
+];
+let lampAt = 0;   // the last lamp line for the whole room
+function lamp(id, s, now) {
+  if (now - (s.lampAt || 0) < 20 * 60000 || now - lampAt < 5 * 60000) return;
+  s.lampAt = now; lampAt = now;
+  api.emote(pick(LAMP_LINES).replace(/\{id\}/g, id));
+}
+// A NEW DAY WIPES THE BOARD: the busiest stall of the day before, for the room (and the board says it all day)
+const WIPE_LINES = [
+  "🕳️ The farm girl wipes the stall board clean for a new day. Yesterday's busiest was stall {id}{who}: {n} chalk marks.",
+  "🕳️ New day, clean board. Stall {id}{who} took the most yesterday, {n} visitors, and the farm girl tuts at the state of the boards.",
+  "🕳️ The farm girl scrubs yesterday's chalk off the stall board. Stall {id}{who} had {n} marks under it, more than any other.",
+];
+function dayRoll() {
+  const d = D(), t = today();
+  if (d.lastDay === t) return;
+  const was = d.lastDay; d.lastDay = t;
+  if (!was) return api.save();
+  let best = null;
+  for (const id of stallIds()) { const s = d.stalls[id]; if (s && s.day === was && (s.today || 0) > 0 && (!best || s.today > best.n)) best = { id, n: s.today }; }
+  const cl = best && d.claims && d.claims[best.id] && d.claims[best.id].day === was ? d.claims[best.id].mn : 0;
+  d.yesterday = best ? { day: t, id: best.id, n: best.n, mn: cl || 0 } : null;
+  if (best && best.n >= 3) api.emote(pick(WIPE_LINES).replace(/\{id\}/g, best.id).replace(/\{n\}/g, best.n).replace(/\{who\}/g, cl ? " (" + api.name(cl) + "'s stall)" : ""));
+  api.save();
+}
+try { const WW = typeof unsafeWindow !== "undefined" ? unsafeWindow : window; if (WW.__FARMHAND_TEST__) WW.__gloryRoll = () => dayRoll(); } catch (e) {}
 
 // next scene: 10–30 minutes (5–15 on a punishment shift)
 function scheduleNext(id, mn) {
@@ -173,6 +215,7 @@ function scheduleNext(id, mn) {
 const toldWhy = {};   // member -> when they were last told why a stall does nothing for them
 function tick() {
   const d = D(), now = Date.now();
+  try { dayRoll(); } catch (e) { /* tomorrow, then */ }
   try { claimsTick(); } catch (e) { /* tomorrow, then */ }
   // shifts endin'
   for (const [mn, sh] of Object.entries(d.shifts)) {
@@ -198,6 +241,7 @@ function tick() {
       }
       s.next = now + between(2, 5) * 60000;
       api.notice(mn, "🕳️ You're in glory stall " + id + ". Somebody will come along soon. Step off the spot whenever you want to stop.");
+      lamp(id, s, now);
       continue;
     }
     if (s.next === Infinity) { if (!whyNot(mn)) s.next = now + 60000; continue; }   // they opted in or took the gag off
@@ -258,7 +302,8 @@ function claimsTick() {
 function board(staff) {
   const d = D(), ids = stallIds();
   if (!ids.length) return "🕳️ No glory stalls are set up yet. Herdmasters: ?spot set glory-1 inside the booth and ?spot set glory-1-visitor outside the hole.";
-  return "🕳️ GLORY STALLS\n" + ids.map((id) => {
+  const y = d.yesterday && d.yesterday.day === today() ? d.yesterday : null;
+  return "🕳️ GLORY STALLS" + (y ? "\nYesterday's busiest: stall " + y.id + (y.mn ? " (" + api.name(y.mn) + "'s)" : "") + ", " + y.n : "") + "\n" + ids.map((id) => {
     const s = d.stalls[id] || {}, mn = occupantOf(id), n = s.day === today() ? s.today : 0;
     const sh = mn && d.shifts[mn];
     const cl = claimOf(id);

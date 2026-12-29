@@ -635,7 +635,7 @@
   function canCatchIn(mn, hole){ return hole === "vulva" ? hasVulva(mn) : hole === "butt" ? mpregOn(mn) : false; }
   // carryin' already, and nothin' more can take (a Brood Womb takes more): no natural heat, no breedin' drone or stud handler sent (Dec 25)
   function carriedFull(mn){ const r = rec(mn), p = prodOf(mn); return !!(p && p.preg && !(r && r.broodWomb)); }
-  function rollConception(mother, stud, amount, bonus, hole){
+  function rollConception(mother, stud, amount, bonus, hole, anon){   // anon: what a nameless stranger was (10y2c-sired.js)
     const p = prodOf(mother), r = rec(mother);
     hole = hole === "butt" ? "butt" : "vulva";
     try { sireBottles(mother, stud); } catch(e){ warn("sire bottles:", e); }   // Sire's Claim and One Sire (10y9l-tile-care.js)
@@ -675,9 +675,9 @@
     if (Math.random() >= chance) return null;
     if (!sure && p.boosts && p.boosts.ripe) delete p.boosts.ripe;
     if (p.preg && brood) return sureMore(mother, stud);   // already carryin': it adds to the litter (10ur2-dispensary.js)
-    if (p.preg){ p.preg.sires.push(stud); return "extra"; }
+    if (p.preg){ p.preg.sires.push(stud); if (anon && stud === ANON_STUD && !p.preg.anon) p.preg.anon = anon; return "extra"; }
     // bred to HIS kind (Nov 23, #60): the sire's litter, the sire's days, the sire's young (10y2c-sired.js)
-    const kind = pregKindFor(mother, stud), [lo,hi] = (CFG.SPECIES[kind] || speciesInfo(mother)).litter;
+    const kind = pregKindFor(mother, stud, anon), [lo,hi] = (CFG.SPECIES[kind] || speciesInfo(mother)).litter;
     let count = lo + Math.floor(Math.random()*(hi-lo+1));
     if (lo === 1 && hi === 1 && Math.random() < CFG.PROD.TWIN_CHANCE + perkTwins(mother)) count = 2;   // twins first, so a hyper litter is never cut back down to two
     // hyper pregnancy: a worn "hyper" item, a hyper shot, or a Broodmare Tonic
@@ -690,6 +690,7 @@
     p.preg = { since:now, due: now + pregDays(kind)*86400000*perkPregX(mother), sires:[stud], count, warned:false, kind };
     try { bredBack(mother); } catch(e){ warn("bred back:", e); }
     if (hole === "butt") p.preg.via = "butt";   // carried in the ass (mpreg)
+    if (anon && stud === ANON_STUD) p.preg.anon = anon;   // the stranger, named at birth
     try { oneSireAfter(mother, stud, "new"); } catch(e){ warn("one sire:", e); }
     return "new";
   }
@@ -706,7 +707,7 @@
     p.offspring.litters++;
     for (const s of g.sires){ const sp = prodOf(s); if (sp) sp.totals.sired += 1; }
     if (!L.studbook) L.studbook = [];
-    L.studbook.push(Object.assign({ t:Date.now(), dam:mn, sires:g.sires.slice(), kids }, g.kind ? { kind: g.kind } : {}));
+    L.studbook.push(Object.assign({ t:Date.now(), dam:mn, sires:g.sires.slice(), kids }, g.kind ? { kind: g.kind } : {}, g.anon ? { anon: g.anon } : {}));
     if (L.studbook.length > 1000) L.studbook = L.studbook.slice(-1000);
     try { ddLitter(mn, g); } catch(e){ warn("drone litter:", e); }   // conceived to a drone on shift: written in by serial number (11k-drone-pairs.js)
     const sires = g.sires.slice();
@@ -715,7 +716,7 @@
     later(() => addonsEmit("birth", mn, kids, sires, info), 1500);   // midwives, pregnancy add-on
     // in their kind's words (10y2b-birthing.js): "3 pups, 2 male and 1 female" · "a calf, a little female"
     // (the sire's young, Nov 23: the pregnancy's gone from them by now, so its kind is handed along)
-    const siresTxt = sires.map(plainName).join(" & "), x = { count: g.count, kids, young: g.kind, v: { c: siresTxt, x: String(g.count) } };
+    const siresTxt = sireNames(sires, g.anon), x = { count: g.count, kids, young: g.kind, v: { c: siresTxt, x: String(g.count) } };
     const what = birthKids(mn, g.count, g.kind) + ", " + (g.count === 1 ? birthSexOne(kids) : birthSexes(kids));
     const mw = info.midwife && info.midwife !== CFG.BOT_MEMBER ? info.midwife : 0;
     const msg = "🍼 Oh, y'all! "+plainName(mn)+" just delivered "+what+", sired by "+siresTxt+(mw ? ", with "+plainName(mw)+" as midwife" : "")+". Milk's comin' in strong now!";
@@ -724,7 +725,7 @@
       tell(mn, "🍼 Your litter's on the books, sugar: "+what+", sired by "+siresTxt+(mw ? ", with "+plainName(mw)+" as midwife" : "")+". Milk's comin' in strong.");
       if (onMap(mn)) emote("🍼 The farm girl writes "+plainName(mn)+"'s litter into the stud book: "+what+", sired by "+siresTxt+", born away from the farm. Welcome home, mama.", mn);
     }
-    else if (onMap(mn) && CFG.LAY_SCENE) farrowScene(mn, g.count, kids, sires, g.kind);   // the birth, in beats (10y2-brood.js)
+    else if (onMap(mn) && CFG.LAY_SCENE) farrowScene(mn, g.count, kids, sires, g.kind, g.anon);   // the birth, in beats (10y2-brood.js)
     else if (onMap(mn)) emote("🍼 "+birthLine(g.count === 1 ? "endOne" : "endMany", mn, x), mn);
     else beep(mn, msg);
     try { const split = revealSplit(mn, sires, g.count); if (split) L.studbook[L.studbook.length - 1].split = split; } catch(e){ warn("split:", e); }   // whose they were (10y7-udders.js)
@@ -734,6 +735,8 @@
       tell(s, "🍼 Your get's born, sugar: "+plainName(mn)+" just delivered "+what+(new Set(sires).size > 1 ? ", sired by "+siresTxt : ", every one of 'em yours")+". It's in the stud book.");
     // a birth pays, stingy: a ribbon per CFG.BIRTH_RIBBON_PER young (rounded up), CFG.BIRTH_RIBBON_MAX at most
     later(() => earnRibbons(mn, Math.min(CFG.BIRTH_RIBBON_MAX, Math.ceil(g.count / CFG.BIRTH_RIBBON_PER)), "deliverin' "+g.count+" young"), 4000);
+    // a nameless stranger's: who it was, a moment after (the birth scene says it at its own end)
+    if (g.anon && sires.includes(ANON_STUD) && (info.away || !onMap(mn) || !CFG.LAY_SCENE)) later(() => { try { anonReveal(mn, g.anon, g.kind, g.count); } catch(e){ warn("reveal:", e); } }, 8000);
   }
 
   // Each milking session gets a score; the grade is the average of the last few.
@@ -1267,6 +1270,7 @@
     // a knot plugs 'em up tight: not a drop spills, however full they get
     const kept = knot || sealOpen ? load - gagged : Math.min(load - gagged, room), spilt = load - gagged - kept;   // (a knot, or their own seal: not a drop spills)
     tp.held[hole] = (tp.held[hole]||0) + kept; tp.totals.received += kept;
+    try { hookedDose(t, stud, kept, "cum", hole); } catch(e){ warn("hooked:", e); }   // a taste for it (10y2f-hooked.js)
     if (!funnel && kept + spilt >= 1) lscgSplatAt(t, HOLE_SPLAT[hole] || ["ItemVulva"], plainName(stud), kept + spilt);
     if (hole === "mouth") tp.milk = Math.min(milkCap(t), tp.milk + kept * CFG.PROD.SWALLOW_TO_MILK);
     if (hole === "mouth" && kept >= CFG.HUNGRY_ML){ tp.boosts = tp.boosts || {}; tp.boosts.hungry = Date.now() + 3600000; }
@@ -1483,6 +1487,7 @@
     const tp = prodOf(t);
     const room = holdRoom(t, Math.max(0, capacity(t) - heldTotal(tp))), kept = Math.min(jar.ml, room);
     tp.held[hole] = (tp.held[hole]||0) + kept; tp.totals.received += kept; tp.lastStud = jar.stud;
+    try { hookedDose(t, jar.stud, kept, "cum", hole); } catch(e){ warn("hooked:", e); }
     L.jars = L.jars.filter(j => j !== jar);
     // counted now; told as a scene (10g-scenes.js), with the news at the end if it took
     let caught = null;

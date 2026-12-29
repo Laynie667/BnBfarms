@@ -1248,6 +1248,7 @@
         try { echsWake(sender, true, true); } catch(e){ warn("safeword echs:", e); }
         try { unbench(sender, "safe"); } catch(e){ warn("safeword bench:", e); }   // off the use bench before anything else
         try { trapStop(sender); } catch(e){ warn("safeword trap:", e); }           // a trap lets go mid-scene, and they all stay quiet for an hour
+        try { hookedRest(sender, 2); } catch(e){ warn("safeword hooked:", e); }   // the cravings rest two hours (10y2f-hooked.js)
         try { fishEnd(sender, "safe"); state.fishPick && state.fishPick.forEach((v, k) => { if (v.t === sender) state.fishPick.delete(k); }); } catch(e){ warn("safeword fish:", e); }   // off the hook, and nobody gets to pick what to do with them (10z9c-fishing.js)
         try { parasiteOff(sender, "safe"); } catch(e){ warn("safeword parasite:", e); }
         try { symOff(sender, "safe"); } catch(e){ warn("safeword symbiote:", e); }

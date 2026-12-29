@@ -72,6 +72,14 @@ const heard=async(n,pool)=>{ for(let i=0;i<24;i++){ if(saidAny(n,pool)) return t
   n=sent.length; await say(800,'?stalldial Moo hard'); ok(/Only staff/.test(to(800,n)), 'only staff set somebody else\'s dial');
   n=sent.length; await say(600,'?stalldial Moo punishing'); ok(P(500).stallDial==='punishing' && /turned your stall dial to PUNISHING/.test(to(500,n)), 'staff turn the dial, and the animal is told');
   const p=prod(500); moveTo(500,30,30); p.milk=W.__milkCapOf(500); p.stallRest=0; const full=p.milk;
+  // (Dec 28, live: denied for 8 minutes, and a trap beat said they "cum without meanin' to") denied, a beat where they cum is swapped
+  { const was=p.deniedUntil, cumL="%n cums without meanin' to, and it doesn't slow down.", noun="Slime and cum foamin' out of both ends.";
+    p.deniedUntil=0; ok(W.__denyBeat(500,cumL)===cumL, 'not denied: a trap beat where they cum stays');
+    p.deniedUntil=Date.now()+600000; const sw=W.__denyBeat(500,cumL);
+    ok(sw!==cumL && !/\bcums?\b/.test(sw) && /%n/.test(sw), 'denied: it\'s swapped for one that keeps them on the edge ('+sw+')');
+    ok(W.__denyBeat(500,noun)===noun && W.__denyBeat(500,"There's no cummin' for %n yet.")==="There's no cummin' for %n yet.", '...cum as a thing, and "no cummin\'", stay');
+    ok(W.__denyBeat(500,"They cum on it, hard.")!=="They cum on it, hard." && W.__denyBeat(500,"%n comes apart, shakin'.")!=="%n comes apart, shakin'.", '..."they cum on it" and "comes apart" go too');
+    p.deniedUntil=was; }
   W.__ms(); W.__ms();
   ok(p.stall && Math.abs(p.stall.total.m-full)<1, 'on punishing the stall means to take every drop');
   n=sent.length; const got0=p.stall.got.m; W.__milkCum(500); await wait(1500);

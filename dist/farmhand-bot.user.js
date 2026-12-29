@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.20
+// @version      0.143.21
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,8 +9042,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.20";
-  var COMPANION_VERSION = "0.132.3";
+  var VERSION = "0.143.21";
+  var COMPANION_VERSION = "0.132.4";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -11403,7 +11403,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (W.__FARMHAND_TEST__) Object.assign(W, { __st: () => state, __cfg: CFG, __heartbeat: () => heartbeat(), __pt: prodTick, __qt: quotaTick, __lt: leashTick, __ms: milkingStallTick, __vt: voiceTick, __sync: syncCompanions, __gt: gearTick, __ht: homeTick, __addons: (h, ...a) => addonsEmit(h, ...a), __addonLine: (k, i) => addonLine(k, i), __theyOf: (t) => theyOf(t), __stateFor: (mn) => stateFor(mn), __leadTick: () => leadTick(), __ambient: () => ambientTick(), __about: (t) => aboutWhom(t), __announce: (t) => announce(t), __emote: (t, who) => emote(t, who), __wl: () => whitelistSync(true), __mutualEvery: () => roamWatching() ? 6e4 : 12e4, __reply: (mn, t, ch) => reply(mn, t, ch), __office: () => officeCheck(), __namesHere: (t) => namesHere(t), __speciesCheck: (t) => QUESTIONS.find((q) => q.key === "species").check(t), __genderCheck: (t) => QUESTIONS.find((q) => q.key === "gender").check(t), __attach: () => attachListeners(), __tryLogin: () => tryLogin(), __beepText: (m) => beepText(m), __nameOnce: (t, mn) => nameOnce(t, mn), __buildContract: (n, mn, d) => buildContract(contractTemplate(n), mn, d), __potionTick: () => potionTick(), __penTick: () => penTick(), __trapTick: () => trapTick(), __rateLetsBy: (m, k) => rateLetsBy(m, k), __corrupt: (m, n) => corrupt(m, n), __under: (m) => underOf(m), __goUnder: (m, n) => goUnder(m, n), __lend: () => state.lend, __keepTick: () => keepersTick(), __body: (m) => bodyOf(m), __drainMilk: (m, n) => drainMilk(m, n), __farmLookTick: () => farmLookTick(), __givePotion: (m, id, by) => givePotion(m, id, by), __commands: COMMANDS, __commandClash: COMMAND_CLASH, __lines: () => ({ SEASON_LINES, TRAP_LINES, TOY_LINES, ANTHRO_LINES, MORE_LINES, EXTRA_LINES, VARIANT_LINES, BENCH_LINES, BROOD_LINES, CURSE_LINES, KEEP_LINES, UDDER_LINES, CORR_LINES, RANK_LINES, PARASITE_LINES, PARASITE_MORE, GEAR_LINES, FX_LINES, SHOT_LINES, INTENSITY_BY_TRAP, STALL_TRAITS, STALL_PEAK, FX_MORE, FX_OFF, FX_BITS, MORE_KEEP, MORE_UDDER, STALL_STORY, STALL_MORE, STALL_MORE_TRAITS, SCENES, TAIL_BITS }), __prodOf: (m) => prodOf(m), __shape: (m) => shapeFor(m), __pickFor: (m, k, l) => pickFor(m, k, l), __bodyWords: (m, t) => bodyWords(m, t), __strainGear: (m) => strainGear(m), __strainSerums: (m) => strainSerums(m), __strainParts: (s, n) => strainParts(s, n), __tFill: (t, m, v) => tFill(t, m, v), __conceive: (m, s, a, b, h) => rollConception(m, s, a, b, h), __birth: (m) => giveBirth(m), __milkCapOf: (m) => milkCap(m), __udderTick: () => {
       state.udderAt = 0;
       uddersTick();
-    }, __wordsFor: (m, t) => wordsFor(m, t), __overdue: (m) => overdueStage(m), __milkCum: (m) => stallClimax(m), __intSev: (m, s) => intensitySev(m, s), __intTail: (m, k) => intensityTail(m, 5, 6, k), __holes: (m) => holesFor(m), __album: (m) => albumFor(m, 60), __holeTook: (m, h, a) => holeTook(m, h, a), __dreamTheme: (m) => dreamTheme(m), __eggsWorth: (t, n) => eggsWorth(t, n), __rank: (m) => rankX(m), __broodBook: (m) => broodBook(m), __belly: (m) => bellyStage(m), __happening: (m) => happeningFor(m), __gearOn: (m, s, l, d, x) => gearOn(m, s, l, d, x), __heard: (mn, t) => trapHeard(mn, t), __parasiteTick: () => parasiteTick(), __parts: (m) => parasiteParts(rec(m).parasite), __climax: (m) => parasiteClimax(m), __nurse: (a, b) => parasiteNurse(a, b), __parasiteChance: (m) => parasiteChance(m), __kiss: (a, f, s, t) => parasiteKiss(a, f, s, t), __load: (s, m, h, x) => parasiteLoad(s, m, h, x), __shot: (t, by, text, how) => applyShot(t, by, text, how), __slow: (mn) => slowOf(mn), __milkRate: (mn) => milkRate(mn), __benchTick: () => benchTick(), __roll: (m, s, a, b) => rollConception(m, s, a, b), __contractTick: () => {
+    }, __wordsFor: (m, t) => wordsFor(m, t), __overdue: (m) => overdueStage(m), __milkCum: (m) => stallClimax(m), __intSev: (m, s) => intensitySev(m, s), __denyBeat: (m, t) => denyBeat(m, t), __intTail: (m, k) => intensityTail(m, 5, 6, k), __holes: (m) => holesFor(m), __album: (m) => albumFor(m, 60), __holeTook: (m, h, a) => holeTook(m, h, a), __dreamTheme: (m) => dreamTheme(m), __eggsWorth: (t, n) => eggsWorth(t, n), __rank: (m) => rankX(m), __broodBook: (m) => broodBook(m), __belly: (m) => bellyStage(m), __happening: (m) => happeningFor(m), __gearOn: (m, s, l, d, x) => gearOn(m, s, l, d, x), __heard: (mn, t) => trapHeard(mn, t), __parasiteTick: () => parasiteTick(), __parts: (m) => parasiteParts(rec(m).parasite), __climax: (m) => parasiteClimax(m), __nurse: (a, b) => parasiteNurse(a, b), __parasiteChance: (m) => parasiteChance(m), __kiss: (a, f, s, t) => parasiteKiss(a, f, s, t), __load: (s, m, h, x) => parasiteLoad(s, m, h, x), __shot: (t, by, text, how) => applyShot(t, by, text, how), __slow: (mn) => slowOf(mn), __milkRate: (mn) => milkRate(mn), __benchTick: () => benchTick(), __roll: (m, s, a, b) => rollConception(m, s, a, b), __contractTick: () => {
       state.cwAt = 0;
       contractWatchTick();
     }, __lingerTick: () => lingerTick(), __ribbonTick: () => ribbonTick(), __dareTick: () => dareTick(), __potionOn: (mn, id) => potionOn(mn, id), __milkRate: (mn) => milkRate(mn), __addonLine: (k, i) => addonLine(k, i), __lineInfo: (m, x) => lineInfo(m, x), __gearSense: (m) => gearSense(m), __symTick: () => symbioteTick(), __symBond: (m, k, h) => symBond(m, k, h), __symFed: (m, h, x) => symbioteFed(m, h, x), __capacity: (m) => capacity(m), __symLines: () => SYM_LINES, __newTrapLines: () => NEW_TRAP_LINES, __farmGear: (m) => farmGearFor(m), __mazeTick: () => mazeTick(), __symSpread: (a, b, k, h) => symSpread(a, b, k, h), __symGear: (m) => symGear(m), __farmSets: () => ({ TRAP_GEAR, TRAP_KINDS, CURSES, SUIT_STAGES, SUIT_COLOR, MESS, MESS_BY_TRAP, SYM_GEAR, WILD_KITS }), __messShelf: () => MESS_SHELF, __broodTick: () => broodTick(), __teaseTick: () => teaseMeTick(), __echsTick: () => echsTick(), __roamTick: () => {
@@ -23598,6 +23598,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const throatWay = (t, v) => /throat|mouth/.test(String(v && v.h || "")) ? t.replace(/\bup (their|his|her) %h/g, "down $1 %h") : t;
     const tFill = (t, mn, v) => bodyWords(mn, throatWay(mlWords(t, v), v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, v && v.ml || "").replace(/%c/g, v && v.c || "").replace(/%h/g, v && v.h || "").replace(/%x/g, v && v.x || "").replace(/^(\s*["“]?)([a-z])/, (m, a, b) => a + b.toUpperCase());
     const INTRO_END = "~the hold goes on~";
+    const TRAP_CUM_RX = /\b(cums\b|cum (on|round|for|again|hard|harder|without|so|till|like)\b|they cum\b|(?<!no )cummin'|comes apart|came (hard|again|apart|so)\b|orgasms?\b|climax)/i;
+    const DENIED_BEATS = [
+      "%n's right there, clenchin' and shakin', and it backs off the very second before they'd go over. It waits. Then it starts again.",
+      "Every bit of %n pulls tight for it, and nothin' comes. The farm said not yet, and the farm's not done sayin' it.",
+      "%n sobs at the top of it, hips jerkin', and it slows to a crawl right there and keeps them hangin'.",
+      "It knows exactly where %n's edge is now, and it keeps them on it, a hair from goin' over, again and again.",
+      "%n begs without words, and it holds them there anyway, achin' and drippin' and not allowed."
+    ];
+    function denyBeat(mn, raw) {
+      const p = prodOf(mn);
+      if (!p || !(p.deniedUntil > Date.now()) || !TRAP_CUM_RX.test(String(raw || ""))) return raw;
+      return pickFor(mn, "trap:denied", DENIED_BEATS);
+    }
     function trapRun(mn, kind, beats, done, v, opts) {
       state.trapRuns = state.trapRuns || /* @__PURE__ */ new Map();
       if (opts && opts.intro) beats = beats.concat([[INTRO_END]]);
@@ -23647,7 +23660,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           let tail = !late ? "" : intensityTail(mn, run.i, beats.length, kind) || bodyTail(mn, kind, run.i) || stateTail(mn, kind, run.i, stateKeys);
           if (tail && run.tails.has(tail.trim())) tail = "";
           else if (tail) run.tails.add(tail.trim());
-          const raw = pickFor(mn, "trap:" + kind + ":" + run.i, Array.isArray(b) ? b : [b]);
+          const raw = denyBeat(mn, pickFor(mn, "trap:" + kind + ":" + run.i, Array.isArray(b) ? b : [b]));
           emote(TRAP_KINDS[kind].icon + " " + tFill(raw, mn, v) + tail + trapStripLine(mn, kind, raw, run), mn);
           toysBeat(mn, run.i, beats.length);
           run.timer = setTimeout(step, CFG.TRAP_BEAT_S * 1e3);
@@ -53462,6 +53475,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const v of h.slice(-RATE_KEEP)) x *= v === "loved" ? CFG.RATE_LOVED_X : v === "no" ? CFG.RATE_NO_X : 1;
       return Math.max(CFG.RATE_FLOOR, Math.min(2, x));
     }
+    const manyKind = (k) => /(es|[^aisu]s)$/.test(String(k || ""));
     const rateOdds = (x) => x >= 1.9 ? "about twice as often" : x > 1.05 ? "a bit more often" : x >= 0.95 ? "as often as any other" : x >= 0.45 ? "about half as often" : x >= 0.24 ? "about a quarter as often" : "only now and then";
     const lastRate = (r, kind) => {
       const h = r && r.trapRate && r.trapRate[kind];
@@ -53500,7 +53514,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
             r.rateToldAt = now;
             saveLedger();
             later(() => {
-              if (charFor(mn)) tell(mn, K.icon + " How was the " + kind + ', sugar? ?rate loved, ?rate fine or ?rate no. "No" only makes it rarer for you, it never stops it (?traps skip ' + kind + " does that). ?rate ask off and I stop askin'.");
+              if (charFor(mn)) tell(mn, K.icon + " How " + (manyKind(kind) ? "were" : "was") + " the " + kind + ', sugar? ?rate loved, ?rate fine or ?rate no. "No" only makes it rarer for you, it never stops it (?traps skip ' + kind + " does that). ?rate ask off and I stop askin'.");
             }, 9e3);
           }
         }
@@ -53566,7 +53580,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if (!pick) {
         const x2 = trapRateX(sender, kind), lr = lastRate(r, kind);
-        R(TRAP_KINDS[kind].icon + " The " + kind + (lr ? ": you said " + RATES[lr].label.toLowerCase() + ". It finds you " + rateOdds(x2) + "." : ": you haven't rated it yet.") + " ?rate " + kind + " loved, fine or no.");
+        const pl0 = manyKind(kind);
+        R(TRAP_KINDS[kind].icon + " The " + kind + (lr ? ": you said " + RATES[lr].label.toLowerCase() + ". " + (pl0 ? "They find" : "It finds") + " you " + rateOdds(x2) + "." : ": you haven't rated " + (pl0 ? "them" : "it") + " yet.") + " ?rate " + kind + " loved, fine or no.");
         return;
       }
       const T = trapRatesLedger(), was = lastRate(r, kind), t = T[kind] = T[kind] || { loved: 0, fine: 0, no: 0 };
@@ -53579,7 +53594,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       syncCompanions(true);
       audit(sender, "RATE", kind + " " + pick);
       const x = trapRateX(sender, kind), nos = r.trapRate[kind].filter((v) => v === "no").length, icon = TRAP_KINDS[kind].icon;
-      R(pick === "loved" ? "\u{1F496} Noted, sugar: you loved the " + icon + " " + kind + ". It'll find you " + rateOdds(x) + " now." : pick === "fine" ? "\u{1F44D} Noted: the " + icon + " " + kind + " was fine. It finds you " + rateOdds(x) + "." : nos >= 2 ? "\u{1F645} That's twice you've said the " + icon + " " + kind + "'s not for you, so it'll only find you now and then. It never stops altogether: ?traps skip " + kind + " does that, if you'd rather." : "\u{1F645} Noted: the " + icon + " " + kind + "'s not for you. It'll spring for you " + rateOdds(x) + " now (it never stops altogether: ?traps skip " + kind + " does that).");
+      const pl = manyKind(kind), It = pl ? "They" : "It", it = pl ? "they" : "it";
+      R(pick === "loved" ? "\u{1F496} Noted, sugar: you loved the " + icon + " " + kind + ". " + It + "'ll find you " + rateOdds(x) + " now." : pick === "fine" ? "\u{1F44D} Noted: the " + icon + " " + kind + " " + (pl ? "were" : "was") + " fine. " + It + " find" + (pl ? "" : "s") + " you " + rateOdds(x) + "." : nos >= 2 ? "\u{1F645} That's twice you've said the " + icon + " " + kind + (pl ? " aren't" : "'s not") + " for you, so " + it + "'ll only find you now and then. " + It + " never stop" + (pl ? "" : "s") + " altogether: ?traps skip " + kind + " does that, if you'd rather." : "\u{1F645} Noted: the " + icon + " " + kind + (pl ? " aren't" : "'s not") + " for you. " + It + "'ll spring for you " + rateOdds(x) + " now (" + it + " never stop" + (pl ? "" : "s") + " altogether: ?traps skip " + kind + " does that).");
     }
     function trapRatingsText() {
       const T = trapRatesLedger(), rows = Object.entries(T).filter(([k]) => TRAP_KINDS[k]);

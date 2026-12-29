@@ -37,6 +37,8 @@
     for (const v of h.slice(-RATE_KEEP)) x *= v === "loved" ? CFG.RATE_LOVED_X : v === "no" ? CFG.RATE_NO_X : 1;
     return Math.max(CFG.RATE_FLOOR, Math.min(2, x));
   }
+  // trap kinds that are a lot of somethin' ("the leeches", "the wolves"): they, not it
+  const manyKind = (k) => /(es|[^aisu]s)$/.test(String(k || ""));
   const rateOdds = (x) => x >= 1.9 ? "about twice as often" : x > 1.05 ? "a bit more often" : x >= 0.95 ? "as often as any other" : x >= 0.45 ? "about half as often" : x >= 0.24 ? "about a quarter as often" : "only now and then";
   const lastRate = (r, kind) => { const h = r && r.trapRate && r.trapRate[kind]; return h && h.length ? h[h.length - 1] : null; };
   function trapRatesLedger(){ L.trapRates = L.trapRates || {}; return L.trapRates; }
@@ -62,7 +64,7 @@
         r.rateTold = r.rateTold || {};
         if (!r.rateTold[kind] && now - (r.rateToldAt || 0) > 30*60000){
           r.rateTold[kind] = 1; r.rateToldAt = now; saveLedger();
-          later(() => { if (charFor(mn)) tell(mn, K.icon+" How was the "+kind+", sugar? ?rate loved, ?rate fine or ?rate no. \"No\" only makes it rarer for you, it never stops it (?traps skip "+kind+" does that). ?rate ask off and I stop askin'."); }, 9000);
+          later(() => { if (charFor(mn)) tell(mn, K.icon+" How "+(manyKind(kind) ? "were" : "was")+" the "+kind+", sugar? ?rate loved, ?rate fine or ?rate no. \"No\" only makes it rarer for you, it never stops it (?traps skip "+kind+" does that). ?rate ask off and I stop askin'."); }, 9000);
         }
       }
     }
@@ -103,7 +105,8 @@
     if (!(r.trapKinds || {})[kind]){ R(TRAP_KINDS[kind].icon+" The "+kind+" hasn't had you yet, sugar, so you can't say how it was. ?traps skip "+kind+" rules it out, if you'd rather it never did."); return; }
     if (!pick){
       const x = trapRateX(sender, kind), lr = lastRate(r, kind);
-      R(TRAP_KINDS[kind].icon+" The "+kind+(lr ? ": you said "+RATES[lr].label.toLowerCase()+". It finds you "+rateOdds(x)+"." : ": you haven't rated it yet.")+" ?rate "+kind+" loved, fine or no."); return;
+      const pl0 = manyKind(kind);
+      R(TRAP_KINDS[kind].icon+" The "+kind+(lr ? ": you said "+RATES[lr].label.toLowerCase()+". "+(pl0 ? "They find" : "It finds")+" you "+rateOdds(x)+"." : ": you haven't rated "+(pl0 ? "them" : "it")+" yet.")+" ?rate "+kind+" loved, fine or no."); return;
     }
     // the farm's tally keeps everybody's latest word on each trap
     const T = trapRatesLedger(), was = lastRate(r, kind), t = T[kind] = T[kind] || { loved: 0, fine: 0, no: 0 };
@@ -113,10 +116,11 @@
     if (r.rateAsk && r.rateAsk.kind === kind) r.rateAsk = null;
     saveLedger(); syncCompanions(true); audit(sender, "RATE", kind+" "+pick);
     const x = trapRateX(sender, kind), nos = r.trapRate[kind].filter(v => v === "no").length, icon = TRAP_KINDS[kind].icon;
-    R(pick === "loved" ? "💖 Noted, sugar: you loved the "+icon+" "+kind+". It'll find you "+rateOdds(x)+" now."
-      : pick === "fine" ? "👍 Noted: the "+icon+" "+kind+" was fine. It finds you "+rateOdds(x)+"."
-      : nos >= 2 ? "🙅 That's twice you've said the "+icon+" "+kind+"'s not for you, so it'll only find you now and then. It never stops altogether: ?traps skip "+kind+" does that, if you'd rather."
-      : "🙅 Noted: the "+icon+" "+kind+"'s not for you. It'll spring for you "+rateOdds(x)+" now (it never stops altogether: ?traps skip "+kind+" does that).");
+    const pl = manyKind(kind), It = pl ? "They" : "It", it = pl ? "they" : "it";   // (Dec 28) "the leeches was fine" read wrong
+    R(pick === "loved" ? "💖 Noted, sugar: you loved the "+icon+" "+kind+". "+It+"'ll find you "+rateOdds(x)+" now."
+      : pick === "fine" ? "👍 Noted: the "+icon+" "+kind+" "+(pl ? "were" : "was")+" fine. "+It+" find"+(pl ? "" : "s")+" you "+rateOdds(x)+"."
+      : nos >= 2 ? "🙅 That's twice you've said the "+icon+" "+kind+(pl ? " aren't" : "'s not")+" for you, so "+it+"'ll only find you now and then. "+It+" never stop"+(pl ? "" : "s")+" altogether: ?traps skip "+kind+" does that, if you'd rather."
+      : "🙅 Noted: the "+icon+" "+kind+(pl ? " aren't" : "'s not")+" for you. "+It+"'ll spring for you "+rateOdds(x)+" now ("+it+" never stop"+(pl ? "" : "s")+" altogether: ?traps skip "+kind+" does that).");
   }
   // ?traps ratings (staff): the farm's favourites, the ones folks pass on, and what's sprung most
   function trapRatingsText(){

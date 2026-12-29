@@ -120,6 +120,22 @@
   // tickle rack, the mirror box), so what's woven in comes after its own last beat, while it's at them (Nov 20: "the brushes
   // start to explore" came after Moo had laughed herself hoarse)
   const INTRO_END = "~the hold goes on~";
+  // (Dec 28, seen live: the reed-thing left them "no cummin' for 8 minutes", and the next trap's beat said they "cum without
+  // meanin' to", then "Right at the edge, and the farm won't let you over it") while the farm has them denied, a beat where
+  // they cum is swapped for one that keeps them on the edge. Cum as a thing ("slime and cum foamin'") is left be.
+  const TRAP_CUM_RX = /\b(cums\b|cum (on|round|for|again|hard|harder|without|so|till|like)\b|they cum\b|(?<!no )cummin'|comes apart|came (hard|again|apart|so)\b|orgasms?\b|climax)/i;
+  const DENIED_BEATS = [
+    "%n's right there, clenchin' and shakin', and it backs off the very second before they'd go over. It waits. Then it starts again.",
+    "Every bit of %n pulls tight for it, and nothin' comes. The farm said not yet, and the farm's not done sayin' it.",
+    "%n sobs at the top of it, hips jerkin', and it slows to a crawl right there and keeps them hangin'.",
+    "It knows exactly where %n's edge is now, and it keeps them on it, a hair from goin' over, again and again.",
+    "%n begs without words, and it holds them there anyway, achin' and drippin' and not allowed.",
+  ];
+  function denyBeat(mn, raw){
+    const p = prodOf(mn);
+    if (!p || !(p.deniedUntil > Date.now()) || !TRAP_CUM_RX.test(String(raw || ""))) return raw;
+    return pickFor(mn, "trap:denied", DENIED_BEATS);
+  }
   function trapRun(mn, kind, beats, done, v, opts){
     state.trapRuns = state.trapRuns || new Map();
     if (opts && opts.intro) beats = beats.concat([[INTRO_END]]);   // (a last beat that isn't one: everything's woven in before it, then it goes)
@@ -152,7 +168,7 @@
         const late = run.i > Math.max(2, Math.floor(beats.length * 0.4));
         let tail = !late ? "" : intensityTail(mn, run.i, beats.length, kind) || bodyTail(mn, kind, run.i) || stateTail(mn, kind, run.i, stateKeys);
         if (tail && run.tails.has(tail.trim())) tail = ""; else if (tail) run.tails.add(tail.trim());
-        const raw = pickFor(mn, "trap:"+kind+":"+run.i, Array.isArray(b) ? b : [b]);
+        const raw = denyBeat(mn, pickFor(mn, "trap:"+kind+":"+run.i, Array.isArray(b) ? b : [b]));   // (denied: no line where they cum)
         emote(TRAP_KINDS[kind].icon+" "+tFill(raw, mn, v)+tail+trapStripLine(mn, kind, raw, run), mn);   // (and the clothes the line takes off them: 10z9-trap-strip.js)
         toysBeat(mn, run.i, beats.length);   // any buzzin' toy they're wearin' follows the scene (10y6-keepers.js)
         run.timer = setTimeout(step, CFG.TRAP_BEAT_S*1000);

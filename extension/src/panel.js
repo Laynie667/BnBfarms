@@ -348,10 +348,10 @@ export class Panel {
     if (rt && rt.until > Date.now() && this.rated !== rt.kind + ":" + rt.until) {
       const rate = (v) => { this.rated = rt.kind + ":" + rt.until; this.ask("rate " + rt.kind + " " + v, true); this.render(); };
       out.push(h("div", { class: "fhc-box ask" },
-        h("div", { class: "fhc-kv", style: { borderBottom: "none", padding: "0" } }, h("b", null, rt.icon + " How was the " + rt.kind + "?"),
+        h("div", { class: "fhc-kv", style: { borderBottom: "none", padding: "0" } }, h("b", null, rt.icon + " How " + (/(es|[^aisu]s)$/.test(String(rt.kind || "")) ? "were" : "was") + " the " + rt.kind + "?"),
           h("button", { type: "button", class: "fhc-pill", "aria-label": "Dismiss", onclick: () => { this.rated = rt.kind + ":" + rt.until; this.render(); } }, "✕")),
         h("div", { style: { marginTop: "6px" } }, btn("💖 Loved it", () => rate("loved"), true), btn("👍 Fine", () => rate("fine")), btn("🙅 Not for me", () => rate("no"))),
-        h("div", { class: "fhc-muted" }, "Loved it: it finds you a bit more often. Not for me: less often, but never not at all (?traps skip " + rt.kind + " does that).")));
+        h("div", { class: "fhc-muted" }, "Loved it: finds you a bit more often. Not for me: less often, but never not at all (?traps skip " + rt.kind + " does that).")));
     }
     // somebody's on your reins (the farm's 10y9s-reins.js): they follow a step behind you; let go here
     const rm = (this.s.reinsMine || []).filter((x) => x.until > Date.now());

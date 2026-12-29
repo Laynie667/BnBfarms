@@ -59,7 +59,11 @@ const spring=async(mn,kind)=>{ free(mn); const n=sent.length; await say(221397,'
     let mud=0; for (let i=0;i<600;i++) if (W.__trapWeighted(500,['mud','wire']).kind==='mud') mud++;
     ok(mud>=3 && mud<200, '...and it still comes up now and then in the pick ('+mud+' of 600, and it only just had them)');
     ok(L().trapRates.mud && L().trapRates.mud.no===1 && L().trapRates.mud.loved===0, 'the farm\'s tally keeps each player\'s latest word ('+JSON.stringify(L().trapRates.mud)+')');
-    n=sent.length; await say(500,'?rate',900); ok(/Not for me: mud \(rare now\)/.test(all(n)), '?rate lists what you\'ve rated'); }
+    n=sent.length; await say(500,'?rate',900); ok(/Not for me: mud \(rare now\)/.test(all(n)), '?rate lists what you\'ve rated');
+    // (Dec 28, live: "How was the leeches?") a trap that's a lot of somethin' is they, not it
+    await spring(500,'cups'); n=sent.length; await say(500,'?rate loved',900);
+    ok(/loved the \S+ cups\. They'll find you/.test(all(n)), 'the cups: "They\'ll find you", not "It\'ll"'); n=sent.length; await say(500,'?rate cups fine',900);
+    ok(/the \S+ cups were fine\. They find you/.test(all(n)), '..."the cups were fine"'); }
   // a player without the Companion is whispered the question once per trap
   { const n=sent.length; await spring(600,'mud'); await wait(9500);
     ok(/How was the mud, sugar\? \?rate loved/.test(all(n)), 'no Companion: whispered how it was');
@@ -179,7 +183,7 @@ const spring=async(mn,kind)=>{ free(mn); const n=sent.length; await say(221397,'
     global.window=saveW;
     const comp=fs.readFileSync(path.join(__dirname,'../dist/farmhand-companion.user.js'),'utf8');
     ok(/pumpkin:\s*\{ style: "smear"/.test(comp) && /ink:\s*\{ style: "run"/.test(comp) && /"#15121c": "ink"/.test(comp), 'the Companion draws the new messes (pumpkin, caramel, ecto, cider, brew, ink)');
-    ok(/How was the " \+ rt\.kind/.test(comp) && /Kinds of trap/.test(comp), 'the Companion asks how a trap was, and has the kinds of trap switches'); }
+    ok(/" How " \+ \(.*"were" : "was"\) \+ " the " \+ rt\.kind/.test(comp) && /Kinds of trap/.test(comp), 'the Companion asks how a trap was, and has the kinds of trap switches'); }
 
   out(fails? '\n❌ '+fails+' failed' : '\n✅ all good'); process.exit(fails?1:0);
 })();

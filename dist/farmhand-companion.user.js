@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.132.3
+// @version      0.132.4
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.132.3";
+  var VERSION = "0.132.4";
 
   // shared/species.js
   var WORDS = {
@@ -42989,14 +42989,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
           h(
             "div",
             { class: "fhc-kv", style: { borderBottom: "none", padding: "0" } },
-            h("b", null, rt.icon + " How was the " + rt.kind + "?"),
+            h("b", null, rt.icon + " How " + (/(es|[^aisu]s)$/.test(String(rt.kind || "")) ? "were" : "was") + " the " + rt.kind + "?"),
             h("button", { type: "button", class: "fhc-pill", "aria-label": "Dismiss", onclick: () => {
               this.rated = rt.kind + ":" + rt.until;
               this.render();
             } }, "\u2715")
           ),
           h("div", { style: { marginTop: "6px" } }, btn("\u{1F496} Loved it", () => rate2("loved"), true), btn("\u{1F44D} Fine", () => rate2("fine")), btn("\u{1F645} Not for me", () => rate2("no"))),
-          h("div", { class: "fhc-muted" }, "Loved it: it finds you a bit more often. Not for me: less often, but never not at all (?traps skip " + rt.kind + " does that).")
+          h("div", { class: "fhc-muted" }, "Loved it: finds you a bit more often. Not for me: less often, but never not at all (?traps skip " + rt.kind + " does that).")
         ));
       }
       const rm = (this.s.reinsMine || []).filter((x) => x.until > Date.now());

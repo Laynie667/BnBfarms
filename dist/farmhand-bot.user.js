@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.13
+// @version      0.143.14
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.13";
+  var VERSION = "0.143.14";
   var COMPANION_VERSION = "0.132.1";
 
   // bot-parts:farmhand-bot-parts
@@ -23585,7 +23585,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const n = parseFloat(String(v && v.ml || "").replace(/[^0-9.]/g, ""));
       return v && v.ml !== void 0 && v.ml !== "" && Number.isFinite(n) && n < 15;
     };
-    const mlWords = (t, v) => !tinyMl(v) ? t : t.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1").replace(/%ml (extra|more)\b/g, "the last few drops").replace(/%ml of /g, "a flood of ").replace(/with %ml\b/g, "with a flood").replace(/%ml/g, "more than they could hold");
+    const mlWords = (t, v) => !tinyMl(v) ? t : t.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1").replace(/the extra %ml\b/g, "the last few drops").replace(/%ml (extra|more)\b/g, "the last few drops").replace(/%ml of /g, "a flood of ").replace(/with %ml\b/g, "with a flood").replace(/%ml/g, "more than they could hold");
     const tFill = (t, mn, v) => bodyWords(mn, mlWords(t, v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, v && v.ml || "").replace(/%c/g, v && v.c || "").replace(/%h/g, v && v.h || "").replace(/%x/g, v && v.x || "").replace(/^(\s*["“]?)([a-z])/, (m, a, b) => a + b.toUpperCase());
     const INTRO_END = "~the hold goes on~";
     function trapRun(mn, kind, beats, done, v, opts) {
@@ -45532,7 +45532,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         extra = drainSemen(mn, Math.min(p.semen, semenCap(mn) * CFG.MILKCUM_LETDOWN));
         st.got.s += extra;
       }
-      emote((cock ? "\u{1F402} " : "\u{1F95B} ") + uLine(cock ? "cumCock" : "cumMilk", mn, { ml: ml(extra) }), mn);
+      const dry = extra < 15 && UDDER_LINES[(cock ? "cumCock" : "cumMilk") + "Dry"];
+      emote((cock ? "\u{1F402} " : "\u{1F95B} ") + uLine((cock ? "cumCock" : "cumMilk") + (dry ? "Dry" : ""), mn, { ml: ml(extra) }), mn);
       if (!real) arouse(mn, 100, 100);
       face(mn, "afterglow", 60);
       if (r.milkCums === 1 || r.milkCums % 10 === 0) albumAdd(mn, "\u{1F95B}", "Milked till you came", "Time number " + r.milkCums + ". The cups got " + ml(extra) + " more out of you for it.");
@@ -46214,6 +46215,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (r.noBed) s.noBed = true;
     }
     const UDDER_LINES = {
+      cumMilkDry: [
+        "The cups drag one pull too many out of %n and they go rigid in the stall, cummin' on nothin' but bein' milked. Their tits try to let down and there's nothin' left to give, just a few thin drops and a sob.",
+        "%n cums shudderin' in the straps while the cups keep pullin' at teats that are already wrung dry. Not a drop comes. They cum anyway.",
+        "It tips %n over: a wail, hips jerkin' at the air, and the pump sucks at empty teats the whole way through.",
+        "%n breaks and cums, one long shaky moan, and the milker gets nothin' for it but a dribble. Drained dry, and still cummin'."
+      ],
+      cumCockDry: [
+        "%n cums in the stall, buckin' against the rail, and the jar gets barely a dribble. There's nothin' left in them to give.",
+        "The sleeve takes %n over the edge again, and their cock jerks and jerks and gives up only a few clear drops. Milked dry, and still made to cum.",
+        "%n's hips stutter and they cum dry, cock throbbin' in the sleeve with nothin' to show for it but a whimper.",
+        "One more pull and %n cums with an empty, achin' twitch. The jar doesn't get a drop more."
+      ],
       cumMilk: [
         "The cups drag one long pull too many out of %n and they go rigid in the stall, cummin' on nothin' but bein' milked. Their tits let down in a rush: %ml more, hissin' into the lines.",
         "%n's knees buckle. They cum hard in the straps with both teats stretched down the glass, and the milk comes with it, %ml in great hot spurts.",
@@ -46475,7 +46488,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ],
       overRoom2: ["There's a drip, drip under %n. They've sprung a leak from both teats and they're pretendin' they haven't."],
       overRoom3: ["%n's tits have blown up tight and blue-veined, stickin' straight out, and milk's sheetin' down their belly."],
-      overRoom4: ["%n lows, long and miserable, udders swollen fit to split and jettin' milk at every step. Somebody take that animal to a stall."],
+      overRoom4: ["%n lets out a long, miserable noise, udders swollen fit to split and jettin' milk at every step. Somebody take that animal to a stall."],
       bringStart: [
         `%x unbuttons %n's front like they're openin' a feed sack, takes a dry tit in each hand and squeezes. "Nothin' yet. There will be."`,
         `%n is stood at the rail while %x looks their tits over, flickin' each nipple to see it stand. "Good teats. Shame to leave 'em empty."`

@@ -57,7 +57,7 @@
             "You're past achin'. You're just a pair of burstin' tits with an animal attached, lookin' for a stall."],
     overRoom2: ["There's a drip, drip under %n. They've sprung a leak from both teats and they're pretendin' they haven't."],
     overRoom3: ["%n's tits have blown up tight and blue-veined, stickin' straight out, and milk's sheetin' down their belly."],
-    overRoom4: ["%n lows, long and miserable, udders swollen fit to split and jettin' milk at every step. Somebody take that animal to a stall."],
+    overRoom4: ["%n lets out a long, miserable noise, udders swollen fit to split and jettin' milk at every step. Somebody take that animal to a stall."],
     bringStart: ["%x unbuttons %n's front like they're openin' a feed sack, takes a dry tit in each hand and squeezes. \"Nothin' yet. There will be.\"",
                  "%n is stood at the rail while %x looks their tits over, flickin' each nipple to see it stand. \"Good teats. Shame to leave 'em empty.\""],
     bringTend: ["%x works behind %n with both arms round, milkin' at their bare tits in a slow rhythm, nippin' and rollin', till %n's leanin' back and makin' little noises.",

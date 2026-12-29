@@ -42,7 +42,9 @@
     let extra = 0;
     if (!cock && makesMilk(mn)){ extra = drainMilk(mn, Math.min(p.milk, milkCap(mn)*CFG.MILKCUM_LETDOWN)); st.got.m += extra; }
     else if (seedMilkable(mn)){ extra = drainSemen(mn, Math.min(p.semen, semenCap(mn)*CFG.MILKCUM_LETDOWN)); st.got.s += extra; }
-    emote((cock ? "🐂 " : "🥛 ")+uLine(cock ? "cumCock" : "cumMilk", mn, { ml: ml(extra) }), mn);
+    // (Dec 28, seen live: "It just takes the extra more than they could hold" with next to nothin' left) wrung dry, they cum dry
+    const dry = extra < 15 && UDDER_LINES[(cock ? "cumCock" : "cumMilk")+"Dry"];
+    emote((cock ? "🐂 " : "🥛 ")+uLine((cock ? "cumCock" : "cumMilk")+(dry ? "Dry" : ""), mn, { ml: ml(extra) }), mn);
     if (!real) arouse(mn, 100, 100);
     face(mn, "afterglow", 60);
     if (r.milkCums === 1 || r.milkCums % 10 === 0) albumAdd(mn, "🥛", "Milked till you came", "Time number "+r.milkCums+". The cups got "+ml(extra)+" more out of you for it.");
@@ -438,6 +440,14 @@
   }
 
   const UDDER_LINES = {
+    cumMilkDry: ["The cups drag one pull too many out of %n and they go rigid in the stall, cummin' on nothin' but bein' milked. Their tits try to let down and there's nothin' left to give, just a few thin drops and a sob.",
+              "%n cums shudderin' in the straps while the cups keep pullin' at teats that are already wrung dry. Not a drop comes. They cum anyway.",
+              "It tips %n over: a wail, hips jerkin' at the air, and the pump sucks at empty teats the whole way through.",
+              "%n breaks and cums, one long shaky moan, and the milker gets nothin' for it but a dribble. Drained dry, and still cummin'."],
+    cumCockDry: ["%n cums in the stall, buckin' against the rail, and the jar gets barely a dribble. There's nothin' left in them to give.",
+              "The sleeve takes %n over the edge again, and their cock jerks and jerks and gives up only a few clear drops. Milked dry, and still made to cum.",
+              "%n's hips stutter and they cum dry, cock throbbin' in the sleeve with nothin' to show for it but a whimper.",
+              "One more pull and %n cums with an empty, achin' twitch. The jar doesn't get a drop more."],
     cumMilk: ["The cups drag one long pull too many out of %n and they go rigid in the stall, cummin' on nothin' but bein' milked. Their tits let down in a rush: %ml more, hissin' into the lines.",
               "%n's knees buckle. They cum hard in the straps with both teats stretched down the glass, and the milk comes with it, %ml in great hot spurts.",
               "It tips %n over. A wail, hips jerkin' at the air, and every squeeze of their cunt sends another jet down the hoses: %ml the stall hadn't counted on.",

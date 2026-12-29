@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.13** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.14** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.143.14: Wrung dry in the stall, they cum dry: own lines, no 'more than they could hold'; an over-full animal no longer lows unless it's a cow**
 - **Bot 0.143.13: The streak ribbon calls a goat a goat and a pig a piggy, not a cow; a near-empty stall cum line says 'the last few drops'**
 - **Bot 0.143.12: Asked out loud how to get a herd leader or fed, the farm girl whispers what to do; a trap with somebody in it never calls them It; studs are he; one flood line per spill; the minotaur's his**
 - **Bot 0.143.11 + Companion 0.132.1: A trap handing someone on to the next says they and them, not you (all 184 kinds); trap lines fit a gear name that's plural; a second wash straight after the first is one quick rinse; the panel still talks to the farm girl directly with the wardrobe or settings open**

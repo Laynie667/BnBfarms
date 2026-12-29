@@ -81,7 +81,7 @@ const all = n => sent.slice(n).filter(([e, d]) => d && (typeof d.Content === 'st
   n = sent.length; handlers.ChatRoomSyncMemberJoin({ Character: { MemberNumber: 700 } }); await wait(300); comp(700, 'hello', { ver: '0.76.0' }); await wait(5000);
   ok(!toMe(n, 700, 'outfit').length, 'somebody who brings their own outfit is never topped up');
   n = sent.length; comp(500, 'outfitAnswer', { answer: 'topped', slot: 'cow|female', worn: 1, locks: 0 }); await wait(1500);
-  ok(/puts Moo back in their farm outfit: 1 piece/.test(all(n)), 'the room sees the farm girl put them back in it');
+  ok(/puts Moo back in their farm outfit: one piece/.test(all(n)), 'the room sees the farm girl put them back in it');
   // ── Crystal's #74: your own knot's timer ──
   const pm = W.__prodOf(500); pm.tieUntil = Date.now() + 12 * 60000; pm.tiedTo = 600;
   const hap = (W.__stateFor(600).happening || []).join(' ');

@@ -218,7 +218,7 @@
     }
     if (m.answer === "topped"){   // a top-up on their return: only what was missin' (outfitTopUp below)
       audit(mn, "OUTFIT_TOPUP", String(m.slot||"")+" "+(m.worn|0));
-      if (onMap(mn) && (m.worn|0) > 0) emote("👗 The farm girl tuts and puts "+plainName(mn)+" back in their farm outfit: "+(m.worn|0)+" piece"+((m.worn|0) === 1 ? "" : "s")+" they'd come home without"+(m.locks ? ", padlocked back on" : "")+".");
+      if (onMap(mn) && (m.worn|0) > 0) emote("👗 The farm girl tuts and puts "+plainName(mn)+" back in their farm outfit: "+(["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][m.worn|0] || (m.worn|0))+" piece"+((m.worn|0) === 1 ? "" : "s")+" they'd come home without"+(m.locks ? ", padlocked back on" : "")+".");
       return;
     }
     if (m.answer === "worn"){

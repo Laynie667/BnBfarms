@@ -704,7 +704,7 @@ function start() {
   try { initDrone({ toBot, toChat, add: (t) => st.panel.add(t, "notice"), prefs: () => st.panel.prefs, botHere, mod, props: () => (st.panel.s && st.panel.s.props) || [], s: () => st.panel.s || {}, ask: (cmd) => st.panel.ask(cmd) }); } catch (e) { console.warn("[Farmhand Companion] drone:", e); }
   // (Dec 1) trance sounds (hypsound.js), and the player's own colour-blind mode on the trance screens (cbmode.js),
   // looked at again every few seconds so a change in Settings, or another account, shows straight away
-  try { initNeeds({ toChat, prefs: () => st.panel.prefs, mod, droneNow, droneScene: routineScene, clickTakes, click: clickAt }); } catch (e) { console.warn("[Farmhand Companion] needs:", e); }
+  try { initNeeds({ toChat, prefs: () => st.panel.prefs, species: () => (st.panel && st.panel.s && st.panel.s.species) || "", mod, droneNow, droneScene: routineScene, clickTakes, click: clickAt }); } catch (e) { console.warn("[Farmhand Companion] needs:", e); }
   try { initClicker({ toChat, prefs: () => st.panel.prefs, mod, give: needGive, arouse: (m) => arouse(m) }); } catch (e) { console.warn("[Farmhand Companion] clicker:", e); }
   try { initSound({ prefs: () => st.panel.prefs, setPref: (k, v) => st.panel.setPrefNow(k, v) }); } catch (e) { console.warn("[Farmhand Companion] trance sounds:", e); }
   const cbNowPref = () => { try { cbApply(String(st.panel.prefs.cbMode || "")); if (bedNow() && !soundOn()) bedOff(1); else soundLevel(); } catch (e) { /* fine */ } };

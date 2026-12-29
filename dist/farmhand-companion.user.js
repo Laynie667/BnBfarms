@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.132.1
+// @version      0.132.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.132.1";
+  var VERSION = "0.132.2";
 
   // shared/species.js
   var WORDS = {
@@ -38851,7 +38851,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       needGive(k, BOWL * s.amt, 0);
       if (N.atKey[k] !== s.key) {
         N.atKey[k] = s.key;
-        roomLine(fill(pick4(s.graze ? GRAZE_LINES : messy ? BOWL_MESSY[k] : BOWL_LINES[k]), nameOf5(Pl)).replace(/%s/g, s.name));
+        roomLine(fill(pick4(s.graze ? grazeLines() : messy ? BOWL_MESSY[k] : BOWL_LINES[k]), nameOf5(Pl)).replace(/%s/g, s.name));
       }
     }
   }
@@ -39036,6 +39036,25 @@ The drones never all make it to the case. %u stays as it is, achin'.
     food: ["%n shoves their face into %s past the gag, and makes an awful mess of it.", "%n tries to eat around their gag at %s, smearin' food all over their chin.", "%n mashes their gagged mouth into %s, and more ends up on their face than in them."],
     water: ["%n dunks their face in %s past the gag, splashin' everywhere.", "%n tries to drink around their gag at %s, water runnin' down their chin.", "%n slurps at %s through the gag, drippin' all over."]
   };
+  var NOSE_LINES = [
+    "%n noses through the long grass after somethin' to eat, and makes do with what they find.",
+    "%n snuffles along the long grass on all fours, nose down, chewin' on whatever turns up.",
+    "%n roots about in the long grass, tail end up, and comes out with a mouthful of somethin'.",
+    "%n flops down in the long grass and gnaws a stalk, like that'll do for supper."
+  ];
+  var GRAZERS = /^(cow|bull|pony|horse|deer|goat|sheep|bunny|rabbit)$/;
+  function grazeLines() {
+    let k = "";
+    try {
+      k = speciesKeyOf(String(ctx6 && ctx6.species && ctx6.species() || "")) || "";
+    } catch (e) {
+    }
+    if (!k) try {
+      k = speciesKeyOf(String(nameOf5(W29.Player || {}) || "").replace(/^BnB\s+/i, "").split(/\s+/)[0]) || "";
+    } catch (e) {
+    }
+    return !k || GRAZERS.test(k) ? GRAZE_LINES : NOSE_LINES;
+  }
   var GRAZE_LINES = ["%n puts their face down in the long grass and grazes a while.", "%n crops at the long grass on all fours, chewin' slow.", "%n wanders along nibblin' the long grass, tail end swayin'.", "%n munches a mouthful of the long grass like a proper beast of the field."];
   function needsBowl(k) {
     if (k !== "food" && k !== "water") return "";
@@ -39051,7 +39070,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     needGive(k, BOWL * s.amt, 0);
     N.atKey = N.atKey || {};
     N.atKey[k] = s.key;
-    roomLine(fill(pick4(s.graze ? GRAZE_LINES : messy ? BOWL_MESSY[k] : BOWL_LINES[k]), nameOf5(Pl)).replace(/%s/g, s.name));
+    roomLine(fill(pick4(s.graze ? grazeLines() : messy ? BOWL_MESSY[k] : BOWL_LINES[k]), nameOf5(Pl)).replace(/%s/g, s.name));
     return "";
   }
   function dictOf2(data) {
@@ -45744,7 +45763,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       console.warn("[Farmhand Companion] drone:", e);
     }
     try {
-      initNeeds({ toChat, prefs: () => st3.panel.prefs, mod: mod2, droneNow: droneNow2, droneScene: routineScene, clickTakes, click: clickAt });
+      initNeeds({ toChat, prefs: () => st3.panel.prefs, species: () => st3.panel && st3.panel.s && st3.panel.s.species || "", mod: mod2, droneNow: droneNow2, droneScene: routineScene, clickTakes, click: clickAt });
     } catch (e) {
       console.warn("[Farmhand Companion] needs:", e);
     }

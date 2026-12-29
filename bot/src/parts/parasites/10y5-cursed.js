@@ -12,6 +12,12 @@
        thighs, hips, chest, arms, and at the last their mouth. Each stage is real gear. It feeds on their arousal,
        keeps them from cummin' once it has their hips, and every so often walks them somewhere of its own choosin'.
        It lets go after CFG.SUIT_HOURS. The safeword peels it off at once; staff: ?suit off <who>.
+     • CURSES THAT CLING (Dec 29, Laynie's list: "gear that fuses the longer it's worn", for "parasitic, symbiotic or
+       cursed gear"). When a mystery box's time is up, or the livin' suit lets go, now and then (CFG.CURSE_CLING) its
+       piece doesn't: the curse in it is spent, but the piece stays on, already snug, and grows in from there like what a
+       wild trap leaves (10y1-gear-fuse.js). It takes somebody else to get it off, two goes once it's fused. The suit
+       leaves its legs, hips or chest at most, never the hands or the mouth. Only for those who've said yes to gear that
+       stays (?traps wild on); their safeword, or ?traps wild off, takes it off as ever. A staff lift never clings.
   */
   const zLine = (key, mn, v) => tFill(pickFor(mn, "curse:"+key, CURSE_LINES[key]), mn, v);
   const CURSES = {
@@ -39,10 +45,12 @@
     if (kind === "hobble") r.gluedUntil = Math.max(r.gluedUntil || 0, r.curse.until);
     saveLedger(); audit(mn, "CURSE", kind); syncCompanions(true);
     emote("🎁 "+zLine("open_"+kind, mn), mn);
-    tell(mn, "🎁 It's the "+C.name+", sugar. "+C.what+" It stays "+mins+" minutes."+(hasCompanion(mn) ? " With \"Farm can put real gear on me\" on, you're wearin' it for real." : "")+" Your safeword takes it off.");
+    tell(mn, "🎁 It's the "+bare(C.name)+", sugar. "+C.what+" It stays "+mins+" minutes."+(r.wildIn ? " Some curses don't let go when their time's up: with your wild traps on, it might cling to you after." : "")+(hasCompanion(mn) ? " With \"Farm can put real gear on me\" on, you're wearin' it for real." : "")+" Your safeword takes it off.");
     return kind;
   }
-  function cursedOff(mn, how){
+  // curseOnly: just the mystery box's curse (its time's up, or staff lifted it), and the livin' suit left be. (Before Dec 29
+  // a box runnin' out peeled the suit off too, hours early, for anybody wearin' both.)
+  function cursedOff(mn, how, curseOnly){
     const r = rec(mn); if (!r) return false;
     let did = false;
     if (r.curse){
@@ -51,11 +59,29 @@
       if (c.kind === "belt" && p) p.deniedUntil = Math.min(p.deniedUntil || 0, Date.now());
       if (c.kind === "hobble") r.gluedUntil = 0;
       if (c.kind === "plug" && c.grew && c.was){ const part = c.slot === "plug" ? "butt" : "vulva"; if (CFG.SIZES[part]) setSize(mn, part, c.was + 1, false); }   // it leaves them a size looser than it found them, for a while
-      if (how !== "safe" && charFor(mn)) emote("🎁 "+zLine("off", mn, { c: c.name }), mn);
+      const C = CURSES[c.kind], clung = how === "time" && !c.lifted && !!C && curseClings(mn, c.slot, c.name, C.desc);
+      if (clung){
+        emote("🎁 "+zLine("cling", mn, { c: bare(c.name) }), mn);
+        tell(mn, "🎁 The "+bare(c.name)+"'s spent, sugar, but it's taken to you and it's stayin'. It'll take somebody else to get it off you, and two goes once it's grown all the way in. Your safeword, or ?traps wild off, takes it off at once.");
+      }
+      else if (how !== "safe" && charFor(mn)) emote("🎁 "+zLine("off", mn, { c: bare(c.name) }), mn);
     }
-    if (r.suit){ suitOff(mn, how); did = true; }
+    if (r.suit && !curseOnly){ suitOff(mn, how); did = true; }
     if (did){ saveLedger(); syncCompanions(true); }
     return did;
+  }
+
+  if (CFG.CURSE_CLING == null) CFG.CURSE_CLING = 0.3;
+  const bare = (n) => String(n || "").replace(/^the\s+/i, "");   // ("The Hobble": the lines say "the %c" themselves)
+  const CLING_STAYS = " The curse has gone out of it, but it's taken to them, and it stays till somebody else takes it off.";
+  // a spent curse's piece stays on them as kept gear, the same as a wild trap's (10z8-wild-traps.js), already snug
+  function curseClings(mn, slot, name, desc, x){
+    const r = rec(mn); if (!r || !r.wildIn || !slot || !charFor(mn) || !(Math.random() < CFG.CURSE_CLING)) return false;
+    if (r.gear && r.gear[slot] && r.gear[slot].until > Date.now()) return false;   // (somethin' else holds that spot)
+    if (!gearOn(mn, slot, name, descWith(desc, CLING_STAYS), CFG.WILD.KEEP_DAYS*1440, "wild", Object.assign({}, x || {}, { keep: true, quiet: true }))) return false;
+    r.gear[slot].at = Date.now() - CFG.FUSE.SNUG_H*3600000;   // (it's been on them a while already: snug from the start)
+    audit(CFG.BOT_MEMBER, "CURSE_CLING", mn+" "+name);
+    return true;
   }
 
   // ── the livin' suit ──
@@ -75,12 +101,24 @@
     for (let i = 1; i <= st; i++){ const G = SUIT_STAGES[i]; out.push(Object.assign({ slot: G.slot, name: G.name, desc: G.desc, always: false, color: SUIT_COLOR, until: r.suit.until }, G.items ? { items: G.items } : {})); }
     return out;
   }
+  // what the suit leaves behind when it clings (its legs, hips or chest: never the hands or the mouth)
+  const SUIT_LEFT = {
+    legs: { x: "legs", desc: "A stretch of the livin' suit that stayed when the rest let go: glossy black from hip to heel, warm as skin. It doesn't spread any more. It just stays." },
+    belt: { x: "hips", desc: "What's left of the livin' suit: a seamless black skin over hips and groin, the soft root of it still settled inside. The rest let go. This bit liked it there." },
+    cups: { x: "chest", desc: "Two cups of livin' latex the suit left behind, moulded over the breasts and still kneadin' slow, with a wet little mouth of it on each nipple." },
+  };
   function suitOff(mn, how){
     const r = rec(mn), p = prodOf(mn); if (!r || !r.suit) return;
     const had = suitStage(r.suit); r.suit = null;
     if (p) p.deniedUntil = Math.min(p.deniedUntil || 0, Date.now());
-    saveLedger(); audit(CFG.BOT_MEMBER, "SUIT", mn+" off ("+(how || "done")+")"); syncCompanions(true);
-    if (how !== "safe" && charFor(mn)) emote("🖤 "+zLine(how === "staff" ? "suitPeeled" : "suitOff", mn), mn);
+    const G = how === "done" ? SUIT_STAGES[Math.min(had, 3)] : null, left = G && G.slot && SUIT_LEFT[G.slot];
+    const clung = !!(left && curseClings(mn, G.slot, G.name, left.desc, Object.assign({ color: SUIT_COLOR }, G.items ? { items: G.items } : {})));
+    saveLedger(); audit(CFG.BOT_MEMBER, "SUIT", mn+" off ("+(how || "done")+")"+(clung ? ", left its "+left.x : "")); syncCompanions(true);
+    if (clung){
+      emote("🖤 "+zLine("suitCling", mn, { x: left.x }), mn);
+      tell(mn, "🖤 The suit's let go of you, sugar, all but your "+left.x+". That bit's stayin', and it'll grow in. It'll take somebody else to peel it off you. Your safeword, or ?traps wild off, takes it at once.");
+    }
+    else if (how !== "safe" && charFor(mn)) emote("🖤 "+zLine(how === "staff" ? "suitPeeled" : "suitOff", mn), mn);
   }
   MORE_TRAPS.suit = function(mn){
     trapRun(mn, "suit", CURSE_LINES.suitTrap, () => {
@@ -102,7 +140,7 @@
       // a curse runnin' out, or doin' what it does
       if (r.curse){
         const c = r.curse, p = prodOf(mn);
-        if (c.until <= now){ cursedOff(mn, "time"); }
+        if (c.until <= now){ cursedOff(mn, "time", true); }
         else if (charFor(mn) && now >= c.next && !quietNow(mn)){
           c.next = now + 10*60000;
           if (c.kind === "plug"){
@@ -155,7 +193,7 @@
       if (!isStaff(sender)){ R("Liftin' a curse is staff work, sugar. Your own safeword does it for you."); return; }
       const t = resolveTarget(args[1]);
       if (!t || !cursedOn(t)){ R("Lift it off who, sugar? ?mysterybox lift <who>."); return; }
-      const c = rec(t).curse; rec(t).curse = Object.assign(c, { until: Date.now() }); cursedTick(); R("🎁 Lifted off "+plainName(t)+"."); return;
+      const c = rec(t).curse; rec(t).curse = Object.assign(c, { until: Date.now(), lifted: true }); cursedTick(); R("🎁 Lifted off "+plainName(t)+"."); return;
     }
     if (!r || !r.roles || !r.roles.length){ R("That's for folks on the books, sugar."); return; }
     if (cursedOn(sender)){ R("🎁 You're still wearin' the last one, sugar: the "+r.curse.name+", "+Math.ceil((r.curse.until - Date.now())/60000)+" more minutes."); return; }
@@ -187,6 +225,14 @@
                   "Feedin' time again. %ml of somethin' warm and heavy pours into %n, and their belly rounds out a little more."],
     off: ["The %c loosens, slides free of %n, and is just a pretty trinket again. They breathe out for the first time in an hour.",
           "With a soft click the %c lets go of %n and drops into the straw, harmless-lookin' as ever."],
+    cling: ["The %c's time is up, and the curse goes out of it with a little shiver. It doesn't let go of %n. It's settled in warm, like it means to stay, and it'll take somebody else to work it off them.",
+            "The magic in the %c runs out... and it stays right where it is on %n, snug as skin. It's taken to them. It'll take another pair of hands to get it loose.",
+            "Time's up on the %c. It stops what it was doin', and then it just stays, holdin' %n a little tighter than before. Some curses don't know when to leave.",
+            "The %c goes quiet, its work done. It doesn't come off. It's grown fond of %n, and somebody else will have to coax it loose."],
+    suitCling: ["The suit has had its fill. It splits down the back and slides off %n in long glossy sheets... all but their %x. That bit stays, warm and settled, like it's decided it lives there now.",
+                "The livin' suit lets go of %n all at once, everywhere but their %x. That piece tightens instead, and stays, and goes still. It isn't goin' anywhere without help.",
+                "It peels away from %n like a shed skin, and pools in the straw. Their %x is still wrapped in glossy black. That part didn't want to leave.",
+                "The suit goes slack and slithers off %n, a stage at a time, the way it came. It stops at their %x, and stays there, warm and shinin'."],
     suitTrap: [
       ["Somethin' drips from the rafters onto %n's thigh: a spot of black, glossy as oil, the size of a coin.", "%n brushes against a post, and a smear of somethin' black and shinin' comes away on their thigh."],
       ["They try to wipe it off. It doesn't smear. It's warm, and it moves under their thumb, and it's a little bigger than it was.", "It isn't wet. It's skin-warm and smooth, and it has edges that are creepin' outward as %n watches."],
@@ -211,5 +257,6 @@
     suitPeeled: ["It takes two farmhands and a bucket of somethin' cold to get the suit to let go of %n. It comes away a strip at a time, clingin', and the roots inside come out last and slowest."],
   };
 
+  if (W.__FARMHAND_TEST__) Object.assign(W, { __cursedTick: () => cursedTick() });
   // its commands, written in the command book (01b-commands.js); the big switch no longer lists them
   addCommand("mysterybox suit",          { topic: "traps", run: (c) => cursedCommand(c.cmd, c.sender, c.args, c.R) });

@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.152.4** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.152.5** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.12.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.1** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.152.5: Curses that cling: when a mystery box's time is up, or the livin' suit lets go, now and then its piece stays on (only with wild traps on): spent, already snug, it grows in like a wild trap's and takes somebody else to get off; the suit leaves its legs, hips or chest at most; a staff lift never clings; the safeword and ?traps wild off take it as ever · a box runnin' out no longer peels the livin' suit off hours early · "the The Hobble" fixed**
 - **Companion 0.138.2: Companion: the visor's peek window shows the film the wearer is watching: a film's own file plays there too, silent and kept in step; a tube site's film is named, with a Watch it here button; a theater with no trance over it shows just the film**
 - **Bot 0.152.4: Farm Deeds that the farm's own Deed ended seconds after signing (the Deed 0.33.0 fault) are sent again, once: the same contract waits for each of them and goes out by itself once they're back on the farm, with a word that it was a fault, and whoever made it hears**
 - **Bot 0.152.3 + Dispensary 0.42.2 + Deed 0.33.1: Farm Deeds stay signed: the farm bot's own Deed was ending every farm Deed the moment it was signed (a signature for a Deed it didn't write looked like one for an offer it had taken back); now only offers it really took back are ended. More pools: Dispensary doses (Hair Trigger, fill-outs, babble, deepthroat, rut, tender, sure-catch, dilator, weak knees, all fours) say more while they work, the farm girl's potions (Heat Mist, Featherlight, Moo Juice, Hiccup Fizz, Bitterroot) vary, cum cravings, symbiotes fed/hungry/starving, more river-wash lines, and Trap Magnet ribbons say it different ways**

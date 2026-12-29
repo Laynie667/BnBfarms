@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.152.4
+// @version      0.152.5
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9076,7 +9076,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.152.4";
+  var VERSION = "0.152.5";
   var COMPANION_VERSION = "0.138.2";
 
   // bot-parts:farmhand-bot-parts
@@ -46036,10 +46036,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       audit(mn, "CURSE", kind);
       syncCompanions(true);
       emote("\u{1F381} " + zLine("open_" + kind, mn), mn);
-      tell(mn, "\u{1F381} It's the " + C2.name + ", sugar. " + C2.what + " It stays " + mins + " minutes." + (hasCompanion(mn) ? ` With "Farm can put real gear on me" on, you're wearin' it for real.` : "") + " Your safeword takes it off.");
+      tell(mn, "\u{1F381} It's the " + bare(C2.name) + ", sugar. " + C2.what + " It stays " + mins + " minutes." + (r.wildIn ? " Some curses don't let go when their time's up: with your wild traps on, it might cling to you after." : "") + (hasCompanion(mn) ? ` With "Farm can put real gear on me" on, you're wearin' it for real.` : "") + " Your safeword takes it off.");
       return kind;
     }
-    function cursedOff(mn, how) {
+    function cursedOff(mn, how, curseOnly) {
       const r = rec(mn);
       if (!r) return false;
       let did = false;
@@ -46054,9 +46054,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
           const part = c.slot === "plug" ? "butt" : "vulva";
           if (CFG.SIZES[part]) setSize(mn, part, c.was + 1, false);
         }
-        if (how !== "safe" && charFor(mn)) emote("\u{1F381} " + zLine("off", mn, { c: c.name }), mn);
+        const C2 = CURSES[c.kind], clung = how === "time" && !c.lifted && !!C2 && curseClings(mn, c.slot, c.name, C2.desc);
+        if (clung) {
+          emote("\u{1F381} " + zLine("cling", mn, { c: bare(c.name) }), mn);
+          tell(mn, "\u{1F381} The " + bare(c.name) + "'s spent, sugar, but it's taken to you and it's stayin'. It'll take somebody else to get it off you, and two goes once it's grown all the way in. Your safeword, or ?traps wild off, takes it off at once.");
+        } else if (how !== "safe" && charFor(mn)) emote("\u{1F381} " + zLine("off", mn, { c: bare(c.name) }), mn);
       }
-      if (r.suit) {
+      if (r.suit && !curseOnly) {
         suitOff(mn, how);
         did = true;
       }
@@ -46065,6 +46069,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
         syncCompanions(true);
       }
       return did;
+    }
+    if (CFG.CURSE_CLING == null) CFG.CURSE_CLING = 0.3;
+    const bare = (n) => String(n || "").replace(/^the\s+/i, "");
+    const CLING_STAYS = " The curse has gone out of it, but it's taken to them, and it stays till somebody else takes it off.";
+    function curseClings(mn, slot, name, desc, x) {
+      const r = rec(mn);
+      if (!r || !r.wildIn || !slot || !charFor(mn) || !(Math.random() < CFG.CURSE_CLING)) return false;
+      if (r.gear && r.gear[slot] && r.gear[slot].until > Date.now()) return false;
+      if (!gearOn(mn, slot, name, descWith(desc, CLING_STAYS), CFG.WILD.KEEP_DAYS * 1440, "wild", Object.assign({}, x || {}, { keep: true, quiet: true }))) return false;
+      r.gear[slot].at = Date.now() - CFG.FUSE.SNUG_H * 36e5;
+      audit(CFG.BOT_MEMBER, "CURSE_CLING", mn + " " + name);
+      return true;
     }
     const SUIT_STAGES = [
       { where: "a patch on your thigh" },
@@ -46090,16 +46106,26 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       return out;
     }
+    const SUIT_LEFT = {
+      legs: { x: "legs", desc: "A stretch of the livin' suit that stayed when the rest let go: glossy black from hip to heel, warm as skin. It doesn't spread any more. It just stays." },
+      belt: { x: "hips", desc: "What's left of the livin' suit: a seamless black skin over hips and groin, the soft root of it still settled inside. The rest let go. This bit liked it there." },
+      cups: { x: "chest", desc: "Two cups of livin' latex the suit left behind, moulded over the breasts and still kneadin' slow, with a wet little mouth of it on each nipple." }
+    };
     function suitOff(mn, how) {
       const r = rec(mn), p = prodOf(mn);
       if (!r || !r.suit) return;
       const had = suitStage(r.suit);
       r.suit = null;
       if (p) p.deniedUntil = Math.min(p.deniedUntil || 0, Date.now());
+      const G = how === "done" ? SUIT_STAGES[Math.min(had, 3)] : null, left = G && G.slot && SUIT_LEFT[G.slot];
+      const clung = !!(left && curseClings(mn, G.slot, G.name, left.desc, Object.assign({ color: SUIT_COLOR }, G.items ? { items: G.items } : {})));
       saveLedger();
-      audit(CFG.BOT_MEMBER, "SUIT", mn + " off (" + (how || "done") + ")");
+      audit(CFG.BOT_MEMBER, "SUIT", mn + " off (" + (how || "done") + ")" + (clung ? ", left its " + left.x : ""));
       syncCompanions(true);
-      if (how !== "safe" && charFor(mn)) emote("\u{1F5A4} " + zLine(how === "staff" ? "suitPeeled" : "suitOff", mn), mn);
+      if (clung) {
+        emote("\u{1F5A4} " + zLine("suitCling", mn, { x: left.x }), mn);
+        tell(mn, "\u{1F5A4} The suit's let go of you, sugar, all but your " + left.x + ". That bit's stayin', and it'll grow in. It'll take somebody else to peel it off you. Your safeword, or ?traps wild off, takes it at once.");
+      } else if (how !== "safe" && charFor(mn)) emote("\u{1F5A4} " + zLine(how === "staff" ? "suitPeeled" : "suitOff", mn), mn);
     }
     MORE_TRAPS.suit = function(mn) {
       trapRun(mn, "suit", CURSE_LINES.suitTrap, () => {
@@ -46120,7 +46146,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (r.curse) {
           const c = r.curse, p = prodOf(mn);
           if (c.until <= now) {
-            cursedOff(mn, "time");
+            cursedOff(mn, "time", true);
           } else if (charFor(mn) && now >= c.next && !quietNow(mn)) {
             c.next = now + 10 * 6e4;
             if (c.kind === "plug") {
@@ -46217,7 +46243,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           return;
         }
         const c = rec(t2).curse;
-        rec(t2).curse = Object.assign(c, { until: Date.now() });
+        rec(t2).curse = Object.assign(c, { until: Date.now(), lifted: true });
         cursedTick();
         R("\u{1F381} Lifted off " + plainName(t2) + ".");
         return;
@@ -46286,6 +46312,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "The %c loosens, slides free of %n, and is just a pretty trinket again. They breathe out for the first time in an hour.",
         "With a soft click the %c lets go of %n and drops into the straw, harmless-lookin' as ever."
       ],
+      cling: [
+        "The %c's time is up, and the curse goes out of it with a little shiver. It doesn't let go of %n. It's settled in warm, like it means to stay, and it'll take somebody else to work it off them.",
+        "The magic in the %c runs out... and it stays right where it is on %n, snug as skin. It's taken to them. It'll take another pair of hands to get it loose.",
+        "Time's up on the %c. It stops what it was doin', and then it just stays, holdin' %n a little tighter than before. Some curses don't know when to leave.",
+        "The %c goes quiet, its work done. It doesn't come off. It's grown fond of %n, and somebody else will have to coax it loose."
+      ],
+      suitCling: [
+        "The suit has had its fill. It splits down the back and slides off %n in long glossy sheets... all but their %x. That bit stays, warm and settled, like it's decided it lives there now.",
+        "The livin' suit lets go of %n all at once, everywhere but their %x. That piece tightens instead, and stays, and goes still. It isn't goin' anywhere without help.",
+        "It peels away from %n like a shed skin, and pools in the straw. Their %x is still wrapped in glossy black. That part didn't want to leave.",
+        "The suit goes slack and slithers off %n, a stage at a time, the way it came. It stops at their %x, and stays there, warm and shinin'."
+      ],
       suitTrap: [
         ["Somethin' drips from the rafters onto %n's thigh: a spot of black, glossy as oil, the size of a coin.", "%n brushes against a post, and a smear of somethin' black and shinin' comes away on their thigh."],
         ["They try to wipe it off. It doesn't smear. It's warm, and it moves under their thumb, and it's a little bigger than it was.", "It isn't wet. It's skin-warm and smooth, and it has edges that are creepin' outward as %n watches."],
@@ -46331,6 +46369,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ],
       suitPeeled: ["It takes two farmhands and a bucket of somethin' cold to get the suit to let go of %n. It comes away a strip at a time, clingin', and the roots inside come out last and slowest."]
     };
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __cursedTick: () => cursedTick() });
     addCommand("mysterybox suit", { topic: "traps", run: (c) => cursedCommand(c.cmd, c.sender, c.args, c.R) });
     const kLine = (key, mn, v) => tFill(pickFor(mn, "keep:" + key, KEEP_LINES[key]), mn, v);
     function toysFollow(mn, level, until) {

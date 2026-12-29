@@ -322,6 +322,26 @@ const letGo = () => { try { return JSON.parse(LS.getItem(LETGO_KEY)) || {}; } ca
 const letGoSave = (m) => { try { LS.setItem(LETGO_KEY, JSON.stringify(m)); } catch (e) { /* fine */ } };
 const pieceKey = (name, until) => String(name).slice(0, 30) + "|" + (Number(until) || 0);
 export function gearFreedHere(name, until) { const m = letGo(); m[pieceKey(name, until)] = { why: "freed", at: Date.now() }; letGoSave(m); }
+// FUSED (Dec 29: the farm girl's 10y1-gear-fuse.js). A kept piece that's grown all the way in (fuse 3) takes somebody
+// else two goes: the first, it peels half away and creeps back (the line to say, and it's put back like any piece pulled
+// off); a second go within five minutes and it comes away (null: free it as ever). Kept on this computer, name|until.
+const TUG_KEY = "fhc-gear-tug", TUG_GAP = 5 * 60000;
+const TUG_LINES = [
+  "%r works at the %p on %n, and it peels half away... then creeps right back and settles in. It's fused: it'll take another go.",
+  "%r gets their nails under the edge of the %p on %n and pulls. It stretches, clingin', and slides back into place the moment they let go. Once more might do it.",
+  "%r tugs at the %p on %n. It comes up off the skin with a wet, reluctant sound, then sinks back down like it never moved. It's grown in: it'll take another go.",
+];
+export function fusedTug(piece, byName, myName) {
+  if (!piece || !(Number(piece.fuse) >= 3)) return null;
+  let m; try { m = JSON.parse(LS.getItem(TUG_KEY)) || {}; } catch (e) { m = {}; }
+  const k = pieceKey(piece.name, piece.until), now = Date.now();
+  for (const x of Object.keys(m)) if (!(now - m[x] < TUG_GAP)) delete m[x];
+  const second = !!m[k];
+  if (second) delete m[k]; else m[k] = now;
+  try { LS.setItem(TUG_KEY, JSON.stringify(m)); } catch (e) { /* fine */ }
+  if (second) return null;
+  return TUG_LINES[Math.floor(Math.random() * TUG_LINES.length)].replace(/%r/g, byName || "Somebody").replace(/%p/g, String(piece.name).toLowerCase()).replace(/%n/g, myName || "them");
+}
 // a piece that keeps comin' off (syncFarmGear): when it went on lately, and till when it's left off
 const putAt = new Map(), stuckUntil = new Map(), PUT_MAX = 3, PUT_WINDOW = 120000, STUCK_MS = 600000;
 export function farmGearLetGo(list) {

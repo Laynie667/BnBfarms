@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.149.0
+// @version      0.150.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,8 +9042,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.149.0";
-  var COMPANION_VERSION = "0.136.0";
+  var VERSION = "0.150.0";
+  var COMPANION_VERSION = "0.137.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -42346,7 +42346,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       r.gear = r.gear || {};
       const held = r.gear[slot];
       if (held && (held.keep || held.src === "build") && !(x && x.keep) && held.until > Date.now()) return false;
-      r.gear[slot] = { label: String(label).slice(0, 28), desc: String(desc || "").slice(0, CFG.GEAR_DESC_MAX), until: Date.now() + Math.max(0.5, mins || 5) * 6e4, src: src || "trap" };
+      r.gear[slot] = { label: String(label).slice(0, 28), desc: String(desc || "").slice(0, CFG.GEAR_DESC_MAX), until: Date.now() + Math.max(0.5, mins || 5) * 6e4, src: src || "trap", at: Date.now() };
       if (x && x.items) r.gear[slot].items = x.items.slice(0, 4);
       if (x && x.color) r.gear[slot].color = x.color;
       if (x && x.opt) r.gear[slot].opt = String(x.opt).slice(0, 30);
@@ -42429,6 +42429,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const g of stallGear(mn)) out.push(g);
       if (suitOnNow(mn)) for (const g of suitGear(mn)) out.push(g);
       for (const g of symGear(mn)) out.push(g);
+      fuseGear(mn, out);
       if (CFG.GEAR_WORDS) for (let i = 0; i < out.length; i++) {
         const g = out[i];
         if (g.slot !== "collar" || !g.desc || /\b(letter\w*|reading|engraved|embroidered)\b/i.test(g.desc)) continue;
@@ -42462,6 +42463,52 @@ The drones never all make it to the case. %u stays as it is, achin'.
         pack: packOn() ? L2.pack ? L2.pack.spot : "out" : null
       };
     }
+    if (!CFG.FUSE) CFG.FUSE = { SNUG_H: 1, TAKE_H: 3, FUSED_H: 6, TRY_GAP_MIN: 5 };
+    const FUSE_LINES = {
+      1: [
+        "It's warmed to their skin now and sits snug, like it was made on them.",
+        "It's taken their shape: warm, close, and in no hurry to go anywhere.",
+        "Hours on, it's gone warm as skin and fits like it grew there.",
+        "It doesn't feel like somethin' put on them any more. It feels like somethin' they've always had."
+      ],
+      2: [
+        "The edges have gone soft and started to take. Where it touches, it's growin' into the skin.",
+        "It's knittin' in at the edges, soft and warm, and it tugs at the skin when they move.",
+        "Somewhere along the way it stopped bein' somethin' they wear. The edges are takin' hold.",
+        "Run a finger round the edge and there's no edge left to find, only a warm ridge where it's growin' in."
+      ],
+      3: [
+        "It's part of them now, fused right in. It'd take somebody else two goes to peel it loose.",
+        "There's no seam left where it meets the skin. It's theirs now, or they're its. Gettin' it off takes somebody else, and more than one try.",
+        "Fused. It moves when they breathe, warm and settled. Somebody else would have to work at it twice to get it off.",
+        "It's grown in for good. The skin's taken it like a brand takes. It'll take two goes from somebody else to free them."
+      ]
+    };
+    function fuseStage(g, now) {
+      if (!g || !g.keep) return 0;
+      now = now || Date.now();
+      if (!g.at) g.at = now;
+      const h = (now - g.at) / 36e5, F = CFG.FUSE;
+      return h >= F.FUSED_H ? 3 : h >= F.TAKE_H ? 2 : h >= F.SNUG_H ? 1 : 0;
+    }
+    function fuseGear(mn, out) {
+      const r = rec(mn);
+      if (!r || !r.gear) return out;
+      const now = Date.now();
+      for (let i = 0; i < out.length; i++) {
+        const g = out[i], src = r.gear[g.slot];
+        if (!src || !src.keep || String(src.label) !== String(g.name)) continue;
+        const n = fuseStage(src, now);
+        if (!n) continue;
+        const pool = FUSE_LINES[n], key = String(src.label) + "|" + src.at;
+        let h = 0;
+        for (let k = 0; k < key.length; k++) h = h * 31 + key.charCodeAt(k) | 0;
+        const line = " " + pool[Math.abs(h) % pool.length];
+        out[i] = Object.assign({}, g, { fuse: n, desc: String(g.desc || "").slice(0, CFG.GEAR_DESC_MAX - line.length) + line });
+      }
+      return out;
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __fuseStage: (g, t2) => fuseStage(g, t2) });
     const bLine = (key, mn, v) => tFill(pickFor(mn, "brood:" + key, BROOD_LINES[key]), mn, v);
     function quietNow(mn) {
       const r = rec(mn);
@@ -77834,12 +77881,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!Number.isFinite(by) || by === mn || !name) return;
       const slot = Object.keys(r.gear).find((s) => r.gear[s].keep && String(r.gear[s].label).slice(0, 30) === name);
       if (!slot) return;
-      const label = r.gear[slot].label;
+      const label = r.gear[slot].label, fused = fuseStage(r.gear[slot]) >= 3;
       delete r.gear[slot];
       saveLedger();
       syncCompanions(true);
-      audit(by, "WILDGEAR", mn + " " + label);
-      emote("\u{1F513} " + plainName(by) + " takes the " + String(label).toLowerCase() + " off " + plainName(mn) + ". It took somebody else to do it.", mn);
+      audit(by, "WILDGEAR", mn + " " + label + (fused ? " (fused)" : ""));
+      if (fused) emote("\u{1F513} " + pickFor(mn, "fuse:off", [
+        "%b works the %p loose from %n at last. It comes away slow and clingin', and the skin where it had taken is pink and tender.",
+        "On the second go it gives: %b peels the %p off %n inch by inch, and it lets go with a soft, wet sigh. The skin underneath is flushed and new.",
+        "%b gets it this time. The %p comes off %n in one long, reluctant pull, leavin' a warm pink print of itself behind."
+      ]).replace(/%b/g, plainName(by)).replace(/%p/g, String(label).toLowerCase()).replace(/%n/g, plainName(mn)), mn);
+      else emote("\u{1F513} " + plainName(by) + " takes the " + String(label).toLowerCase() + " off " + plainName(mn) + ". It took somebody else to do it.", mn);
       if (!wildLeftOn(mn)) wildDressSoon(mn);
     }
     const WILD_WARN = {
@@ -87763,6 +87815,8 @@ TRAPS (your own switch)
   ?traps wild on \xB7 the farm's own hidden, movin' traps, NOT for the
     faint of heart: a whole kit kept on you till somebody else
     frees you \xB7 ?traps wild limbs on \xB7 ?traps wild laced on
+    What it leaves grows in by the hour: snug, then takin', then fused,
+    and a fused piece takes somebody else two goes to peel off
     All three off till you say so; off, a wild tile's an ordinary trap
     Spiders hide in the wild ones too: a trapdoor in the floor, a drider
     in the pasture trees, a weaver in the barn rafters. Cocooned, laid
@@ -87864,6 +87918,10 @@ SHOTS & DOSES \xB7 on an injector, a drink, a treat, or worn
   contraceptive \xB7 capacity (or stretching) \xB7 reducing (or shrinking)
   mpreg \xB7 egg laying \xB7 hyper pregnancy
   Each word does what it says. ?help shots has the farm's own.
+  WORN, IT DOSES ON ITS OWN: put auto-injector in a collar, plug or
+  belt's description and it doses you every half hour; a drip line
+  keeps you topped up; "whenever she cums" or "each time she's bred"
+  (milked, denied, trapped) waits for its moment; roulette picks.
   The Dispensary add-on reads far more: its page (Preferences \u203A
   Extensions \u203A Dispensary) has "Crafting a dose" and every word.
 

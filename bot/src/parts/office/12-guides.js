@@ -489,6 +489,8 @@ TRAPS (your own switch)
   ?traps wild on · the farm's own hidden, movin' traps, NOT for the
     faint of heart: a whole kit kept on you till somebody else
     frees you · ?traps wild limbs on · ?traps wild laced on
+    What it leaves grows in by the hour: snug, then takin', then fused,
+    and a fused piece takes somebody else two goes to peel off
     All three off till you say so; off, a wild tile's an ordinary trap
     Spiders hide in the wild ones too: a trapdoor in the floor, a drider
     in the pasture trees, a weaver in the barn rafters. Cocooned, laid
@@ -592,6 +594,10 @@ SHOTS & DOSES · on an injector, a drink, a treat, or worn
   contraceptive · capacity (or stretching) · reducing (or shrinking)
   mpreg · egg laying · hyper pregnancy
   Each word does what it says. ?help shots has the farm's own.
+  WORN, IT DOSES ON ITS OWN: put auto-injector in a collar, plug or
+  belt's description and it doses you every half hour; a drip line
+  keeps you topped up; "whenever she cums" or "each time she's bred"
+  (milked, denied, trapped) waits for its moment; roulette picks.
   The Dispensary add-on reads far more: its page (Preferences ›
   Extensions › Dispensary) has "Crafting a dose" and every word.
 

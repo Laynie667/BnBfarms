@@ -20,7 +20,7 @@ import { BOT_MEMBER, HELLO_EVERY_MS, PREFS_KEY } from "./config.js";
 import { Panel } from "./panel.js";
 import { captureOutfit, wearOutfit, topUpOutfit, changeBack, hasBackup, outfitNeeds, sceOwn, SCE_INSTALL } from "./outfits.js";
 import { looksAll, lookSave, lookWear, lookDress, lookRename, lookDelete, lookDressing, lookWhere, LOOKS_MAX } from "./looks.js";   // your own looks (Dec 3)
-import { markBody, washMarks, rinseMarks, stripMe, dressMe, keptClothes, gearNoSlots, GEAR_KINDS, syncFarmGear, syncShape, scaleTrialCleanup, treatiseCleanup, farmPieceIn, gearFreedHere, farmGearLetGo, ECHO_TELEPORTER } from "./marks.js";
+import { markBody, washMarks, rinseMarks, stripMe, dressMe, keptClothes, gearNoSlots, GEAR_KINDS, syncFarmGear, syncShape, scaleTrialCleanup, treatiseCleanup, farmPieceIn, gearFreedHere, fusedTug, farmGearLetGo, ECHO_TELEPORTER } from "./marks.js";
 import { initBelly } from "./belly.js";
 import { initDrawnBody, onBodyMsg, onFarmLook, farmLookWanted, drawnBodyFarmState, drawnBodyFillCheck, drawnBodyRedrawFor } from "./drawnbody.js";
 import { initStatue, onStatueMsg, statueCheck } from "./statue.js";
@@ -824,7 +824,13 @@ function start() {
       const r = next(args);
       if (was) {
         try {
-          if (!same(farmPieceIn(d.Item.Group), was.name)) { gearFreedHere(was.name, was.until); gearFreedTell(String(was.name), d.Source); }
+          if (!same(farmPieceIn(d.Item.Group), was.name)) {
+            // grown all the way in (fused): the first go, it creeps back (put on again in a moment); the second, it's off
+            const nm = (id) => { const c = (window.ChatRoomCharacter || []).find((x) => x && x.MemberNumber === id); return c ? String(c.Nickname || c.Name) : ""; };
+            const tug = fusedTug(was, nm(d.Source), nm(window.Player.MemberNumber));
+            if (tug) { window.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + tug }); setTimeout(() => parasiteSync(), 3000); }
+            else { gearFreedHere(was.name, was.until); gearFreedTell(String(was.name), d.Source); }
+          }
         } catch (e) { console.warn("[Farmhand Companion] gear freed:", e); }
       }
       return r;

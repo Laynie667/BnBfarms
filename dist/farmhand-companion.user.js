@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.136.0
+// @version      0.137.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8688,7 +8688,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.136.0";
+  var VERSION = "0.137.0";
 
   // shared/species.js
   var WORDS = {
@@ -34140,6 +34140,33 @@ The drones never all make it to the case. %u stays as it is, achin'.
     m[pieceKey(name, until)] = { why: "freed", at: Date.now() };
     letGoSave(m);
   }
+  var TUG_KEY = "fhc-gear-tug";
+  var TUG_GAP = 5 * 6e4;
+  var TUG_LINES = [
+    "%r works at the %p on %n, and it peels half away... then creeps right back and settles in. It's fused: it'll take another go.",
+    "%r gets their nails under the edge of the %p on %n and pulls. It stretches, clingin', and slides back into place the moment they let go. Once more might do it.",
+    "%r tugs at the %p on %n. It comes up off the skin with a wet, reluctant sound, then sinks back down like it never moved. It's grown in: it'll take another go."
+  ];
+  function fusedTug(piece, byName, myName3) {
+    if (!piece || !(Number(piece.fuse) >= 3)) return null;
+    let m;
+    try {
+      m = JSON.parse(LS.getItem(TUG_KEY)) || {};
+    } catch (e) {
+      m = {};
+    }
+    const k = pieceKey(piece.name, piece.until), now2 = Date.now();
+    for (const x of Object.keys(m)) if (!(now2 - m[x] < TUG_GAP)) delete m[x];
+    const second = !!m[k];
+    if (second) delete m[k];
+    else m[k] = now2;
+    try {
+      LS.setItem(TUG_KEY, JSON.stringify(m));
+    } catch (e) {
+    }
+    if (second) return null;
+    return TUG_LINES[Math.floor(Math.random() * TUG_LINES.length)].replace(/%r/g, byName || "Somebody").replace(/%p/g, String(piece.name).toLowerCase()).replace(/%n/g, myName3 || "them");
+  }
   var putAt = /* @__PURE__ */ new Map();
   var stuckUntil = /* @__PURE__ */ new Map();
   var PUT_MAX = 3;
@@ -46426,8 +46453,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (was2) {
           try {
             if (!same(farmPieceIn(d.Item.Group), was2.name)) {
-              gearFreedHere(was2.name, was2.until);
-              gearFreedTell(String(was2.name), d.Source);
+              const nm = (id) => {
+                const c = (window.ChatRoomCharacter || []).find((x) => x && x.MemberNumber === id);
+                return c ? String(c.Nickname || c.Name) : "";
+              };
+              const tug = fusedTug(was2, nm(d.Source), nm(window.Player.MemberNumber));
+              if (tug) {
+                window.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + tug });
+                setTimeout(() => parasiteSync(), 3e3);
+              } else {
+                gearFreedHere(was2.name, was2.until);
+                gearFreedTell(String(was2.name), d.Source);
+              }
             }
           } catch (e) {
             console.warn("[Farmhand Companion] gear freed:", e);

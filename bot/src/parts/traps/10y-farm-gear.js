@@ -63,7 +63,7 @@
     // spot; nor does it push out a piece of their progressive set (10z9b-gear-build.js), kept or not
     const held = r.gear[slot];
     if (held && (held.keep || held.src === "build") && !(x && x.keep) && held.until > Date.now()) return false;
-    r.gear[slot] = { label: String(label).slice(0, 28), desc: String(desc || "").slice(0, CFG.GEAR_DESC_MAX), until: Date.now() + Math.max(0.5, mins || 5)*60000, src: src || "trap" };
+    r.gear[slot] = { label: String(label).slice(0, 28), desc: String(desc || "").slice(0, CFG.GEAR_DESC_MAX), until: Date.now() + Math.max(0.5, mins || 5)*60000, src: src || "trap", at: Date.now() };   // (at: when it went on, for how far a kept piece has grown in: 10y1-gear-fuse.js)
     if (x && x.items) r.gear[slot].items = x.items.slice(0, 4); if (x && x.color) r.gear[slot].color = x.color;
     if (x && x.opt) r.gear[slot].opt = String(x.opt).slice(0, 30);   // how it's set: "Hogtied", "Wide"… (the Companion's GEAR_OPT has the usual)
     if (x && x.only) r.gear[slot].only = true;   // only the items it names, or nothin' (a costume piece the game might not have: Oct 27)
@@ -115,7 +115,8 @@
     if (parasiteOn(mn)) for (const g of parasiteGear(mn)) out.push(g);
     for (const g of stallGear(mn)) out.push(g);   // strapped into the milkin' stall, their own switch (10k3-stall-gear.js)
     if (suitOnNow(mn)) for (const g of suitGear(mn)) out.push(g);
-    for (const g of symGear(mn)) out.push(g);
+    for (const g of symGear(mn)) out.push(g);   // a symbiote, as far as it's grown (10v5-symbiote-spread.js)   // the livin' suit, as far as it has spread (10y5-cursed.js)   // lips, suckers, root: whatever has bloomed (10v2-parasite-more.js)
+    fuseGear(mn, out);   // what a wild trap left, as far as it's grown in (10y1-gear-fuse.js)
     // WORDS ON GEAR (Dec 29): the farm's own collars say who they're on, in gold letters across the front: their rank,
     // their unit number, their kind. Everybody's Companion reads it off the description and draws it (shared/ink/gearwords.js)
     if (CFG.GEAR_WORDS) for (let i = 0; i < out.length; i++){
@@ -124,7 +125,7 @@
       const w = gearWordFor(mn); if (!w) continue;
       const add = " Gold letters across the front read: " + w + ".";
       out[i] = Object.assign({}, g, { desc: String(g.desc).slice(0, CFG.GEAR_DESC_MAX - add.length) + add });
-    }   // a symbiote, as far as it's grown (10v5-symbiote-spread.js)   // the livin' suit, as far as it has spread (10y5-cursed.js)   // lips, suckers, root: whatever has bloomed (10v2-parasite-more.js)
+    }
     return out;
   }
   // what the farm letters on their collar: a drone's unit, a broodmother's rank, a prize's ribbon, else their kind

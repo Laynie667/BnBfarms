@@ -206,10 +206,15 @@
     const by = Number(m.by), name = String(m.name || "").slice(0, 30);   // (the game keeps 30 letters of a piece's name)
     if (!Number.isFinite(by) || by === mn || !name) return;
     const slot = Object.keys(r.gear).find(s => r.gear[s].keep && String(r.gear[s].label).slice(0, 30) === name); if (!slot) return;
-    const label = r.gear[slot].label;
+    const label = r.gear[slot].label, fused = fuseStage(r.gear[slot]) >= 3;   // (grown in: it took two goes, 10y1-gear-fuse.js)
     delete r.gear[slot]; saveLedger(); syncCompanions(true);
-    audit(by, "WILDGEAR", mn+" "+label);
-    emote("🔓 "+plainName(by)+" takes the "+String(label).toLowerCase()+" off "+plainName(mn)+". It took somebody else to do it.", mn);
+    audit(by, "WILDGEAR", mn+" "+label+(fused ? " (fused)" : ""));
+    if (fused) emote("🔓 "+pickFor(mn, "fuse:off", [
+      "%b works the %p loose from %n at last. It comes away slow and clingin', and the skin where it had taken is pink and tender.",
+      "On the second go it gives: %b peels the %p off %n inch by inch, and it lets go with a soft, wet sigh. The skin underneath is flushed and new.",
+      "%b gets it this time. The %p comes off %n in one long, reluctant pull, leavin' a warm pink print of itself behind.",
+    ]).replace(/%b/g, plainName(by)).replace(/%p/g, String(label).toLowerCase()).replace(/%n/g, plainName(mn)), mn);
+    else emote("🔓 "+plainName(by)+" takes the "+String(label).toLowerCase()+" off "+plainName(mn)+". It took somebody else to do it.", mn);
     if (!wildLeftOn(mn)) wildDressSoon(mn);   // (the last of it: their clothes back)
   }
   // ?traps wild on|off · ?traps wild limbs on|off · ?traps wild laced on|off · ?trap where (staff). Every one off till they

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.134.0
+// @version      0.135.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -5879,8 +5879,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     g.arc(x, y, s * 0.18, 0, Math.PI * 2);
     g.fill();
   }
-  function shield(g, cx, cy, W44, H2) {
-    const t = cy - H2 / 2, L = cx - W44 / 2, R2 = cx + W44 / 2;
+  function shield(g, cx, cy, W45, H2) {
+    const t = cy - H2 / 2, L = cx - W45 / 2, R2 = cx + W45 / 2;
     g.beginPath();
     g.moveTo(L + 14, t);
     g.lineTo(R2 - 14, t);
@@ -6742,9 +6742,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       auto: "loads",
       sample: { n: 23 },
       draw: (g, w, h2, V2) => {
-        const x0 = 94, y0 = 12, W44 = 192, H2 = 226;
+        const x0 = 94, y0 = 12, W45 = 192, H2 = 226;
         g.lineWidth = 3;
-        g.strokeRect(x0, y0, W44, H2);
+        g.strokeRect(x0, y0, W45, H2);
         const L = (t, size2, bold, yy, right) => {
           g.font = (bold ? "900 " : "") + size2 + "px Arial";
           g.textAlign = "left";
@@ -6752,20 +6752,20 @@ One of mods you are using is using an old version of SDK. It will work for now b
           g.fillText(t, x0 + 8, yy);
           if (right != null) {
             g.textAlign = "right";
-            g.fillText(right, x0 + W44 - 8, yy);
+            g.fillText(right, x0 + W45 - 8, yy);
           }
         };
         L("Breeding Facts", 21, true, y0 + 21);
-        g.fillRect(x0 + 6, y0 + 37, W44 - 12, 1.5);
+        g.fillRect(x0 + 6, y0 + 37, W45 - 12, 1.5);
         L("Serving size", 12, false, y0 + 49, "1 load");
         L("Servings per day", 12, false, y0 + 64, "as many as fit");
-        g.fillRect(x0 + 6, y0 + 75, W44 - 12, 8);
+        g.fillRect(x0 + 6, y0 + 75, W45 - 12, 8);
         L("Amount per serving", 11, true, y0 + 93);
         L("Loads taken", 21, true, y0 + 113, String(V2.n));
-        g.fillRect(x0 + 6, y0 + 126, W44 - 12, 4);
+        g.fillRect(x0 + 6, y0 + 126, W45 - 12, 4);
         [["Cum", "100%"], ["Seed that took", "100%"], ["Holes open", "3"], ["Dignity", "0%"]].forEach(([a, b], i) => {
           L(a, 12, i < 2, y0 + 142 + i * 17, b);
-          g.fillRect(x0 + 6, y0 + 151 + i * 17, W44 - 12, 1);
+          g.fillRect(x0 + 6, y0 + 151 + i * 17, W45 - 12, 1);
         });
         L("* bred fresh at B&B Farm", 10, false, y0 + 214);
       }
@@ -7377,8 +7377,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return out;
   }
-  function drawCard(W44, d, V2) {
-    doc = W44.document;
+  function drawCard(W45, d, V2) {
+    doc = W45.document;
     const c = mk(), g = c.getContext("2d");
     g.fillStyle = INK2;
     g.strokeStyle = INK2;
@@ -7406,7 +7406,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var cache = /* @__PURE__ */ new Map();
   var CACHE_MAX = 80;
-  function picture(W44, d, m, layer, V2) {
+  function picture(W45, d, m, layer, V2) {
     const key3 = d.name + "|" + JSON.stringify(V2);
     let set2 = cache.get(key3);
     if (set2) {
@@ -7415,30 +7415,30 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return set2[layer] || null;
     }
     if (d.logo && !IMG.letters) return null;
-    const base2 = drawCard(W44, d, V2), parts2 = layersOf(base2, m);
+    const base2 = drawCard(W45, d, V2), parts2 = layersOf(base2, m);
     set2 = {};
     for (const [n, c] of Object.entries(parts2)) set2[n] = shrink(c, m.box, m.s).toDataURL("image/png");
     cache.set(key3, set2);
     while (cache.size > CACHE_MAX) {
       const old = cache.keys().next().value, os = cache.get(old);
       cache.delete(old);
-      for (const u of Object.values(os)) forget(W44, u);
+      for (const u of Object.values(os)) forget(W45, u);
     }
     return set2[layer] || null;
   }
-  function forget(W44, url) {
+  function forget(W45, url) {
     try {
-      const m = W44.GLDrawImageCache;
+      const m = W45.GLDrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const m = W44.DrawImageCache;
+      const m = W45.DrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const gl = W44.GLDrawCanvas && W44.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
+      const gl = W45.GLDrawCanvas && W45.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
       if (t) {
         if (t.texture) gl.deleteTexture(t.texture);
         tc.delete(url);
@@ -7542,19 +7542,19 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function draw() {
     if (box) box.replaceChildren(...view().flat().filter(Boolean));
   }
-  function openInkPanel(W44, a) {
-    Wd = W44;
+  function openInkPanel(W45, a) {
+    Wd = W45;
     api = a;
     close();
-    if (!W44.document.getElementById("fi-style")) {
-      const s = W44.document.createElement("style");
+    if (!W45.document.getElementById("fi-style")) {
+      const s = W45.document.createElement("style");
       s.id = "fi-style";
       s.textContent = CSS;
-      W44.document.head.appendChild(s);
+      W45.document.head.appendChild(s);
     }
-    box = W44.document.createElement("div");
+    box = W45.document.createElement("div");
     box.id = "fi-panel";
-    W44.document.body.appendChild(box);
+    W45.document.body.appendChild(box);
     draw();
     return true;
   }
@@ -7667,9 +7667,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       Asset: ink_designs_default.groups[picKind(slot)].map((a) => Object.assign(assetDef(a), { Left: Math.round(cx - a.w / 2), Top: Math.round(cy - a.h / 2) }))
     };
   }
-  function describe(W44) {
+  function describe(W45) {
     for (const slot of ALL_SLOTS) {
-      const G = W44.AssetGroupMap && W44.AssetGroupMap.get(slot);
+      const G = W45.AssetGroupMap && W45.AssetGroupMap.get(slot);
       if (!G) continue;
       G.Description = SLOT_NAMES[slot];
       for (const A of G.Asset || []) {
@@ -7678,32 +7678,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }
   }
-  var gameReady = (W44) => typeof W44.AssetGroupAdd === "function" && typeof W44.AssetAdd === "function" && W44.AssetGroupMap && W44.AssetGroupMap.size > 30;
-  function addSlots(W44) {
+  var gameReady = (W45) => typeof W45.AssetGroupAdd === "function" && typeof W45.AssetAdd === "function" && W45.AssetGroupMap && W45.AssetGroupMap.size > 30;
+  function addSlots(W45) {
     let added = false;
     for (const slot of ALL_SLOTS) {
-      if (W44.AssetGroupMap.has(slot)) continue;
-      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W44.AssetGroupAdd("Female3DCG", def);
-      for (const a of def.Asset) W44.AssetAdd(G, a, W44.AssetFemale3DCGExtended || {}, def);
+      if (W45.AssetGroupMap.has(slot)) continue;
+      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W45.AssetGroupAdd("Female3DCG", def);
+      for (const a of def.Asset) W45.AssetAdd(G, a, W45.AssetFemale3DCGExtended || {}, def);
       added = true;
     }
-    describe(W44);
+    describe(W45);
     return added;
   }
   var itemIn = (C3, slot) => C3 && Array.isArray(C3.Appearance) ? C3.Appearance.find((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot) : null;
   var whoOf = (C3) => ({ num: C3 && C3.MemberNumber, owner: C3 && C3.Ownership && typeof C3.Ownership.Name === "string" ? C3.Ownership.Name : "" });
-  function liveSrc(W44, C3, slot, name, layer) {
+  function liveSrc(W45, C3, slot, name, layer) {
     const d = LIVE_BY[name], m = MANIFEST[name], it = itemIn(C3, slot);
     if (!d || !m || !it || it.Asset.Name !== name) return null;
     try {
-      return picture(W44, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C3)));
+      return picture(W45, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C3)));
     } catch (e) {
       console.warn("[Farm ink] couldn't draw " + name, e);
       return null;
     }
   }
-  function wornLive(W44) {
-    const P10 = W44.Player, out = [];
+  function wornLive(W45) {
+    const P10 = W45.Player, out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
       const it = itemIn(P10, slot);
       if (it && isLive(it.Asset.Name)) out.push({ slot, name: it.Asset.Name, item: it });
@@ -7711,8 +7711,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return out;
   }
   var lastWrite = {};
-  function write(W44, slot, values, now2) {
-    const it = itemIn(W44.Player, slot);
+  function write(W45, slot, values, now2) {
+    const it = itemIn(W45.Player, slot);
     if (!it || !kindOf(slot)) return false;
     const cur = it.Property && it.Property.FarmInk || {}, merged = Object.assign({}, cur, values);
     for (const k of Object.keys(merged)) if (merged[k] == null) delete merged[k];
@@ -7722,17 +7722,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const since2 = Date.now() - (lastWrite[slot] || 0);
     if (!now2 && since2 < 6e4) {
       clearTimeout(retry[slot]);
-      retry[slot] = setTimeout(() => refreshAuto(W44), 60500 - since2);
+      retry[slot] = setTimeout(() => refreshAuto(W45), 60500 - since2);
       return false;
     }
     lastWrite[slot] = Date.now();
     it.Property = Object.assign({}, it.Property, { FarmInk: next });
     try {
-      if (typeof W44.CharacterRefresh === "function") W44.CharacterRefresh(W44.Player);
+      if (typeof W45.CharacterRefresh === "function") W45.CharacterRefresh(W45.Player);
     } catch (e) {
     }
     try {
-      if (typeof W44.ChatRoomCharacterItemUpdate === "function") W44.ChatRoomCharacterItemUpdate(W44.Player, slot);
+      if (typeof W45.ChatRoomCharacterItemUpdate === "function") W45.ChatRoomCharacterItemUpdate(W45.Player, slot);
     } catch (e) {
     }
     return true;
@@ -7741,17 +7741,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var counts = {};
   var mine = {};
   var DAY = 864e5;
-  var cumKey = (W44) => "farmink-lastcum-" + (W44.Player && W44.Player.MemberNumber);
-  function daysDenied(W44) {
+  var cumKey = (W45) => "farmink-lastcum-" + (W45.Player && W45.Player.MemberNumber);
+  function daysDenied(W45) {
     let t = 0;
     try {
-      t = Number(W44.localStorage.getItem(cumKey(W44))) || 0;
+      t = Number(W45.localStorage.getItem(cumKey(W45))) || 0;
     } catch (e) {
     }
     return t ? Math.max(0, Math.floor((Date.now() - t) / DAY)) : 0;
   }
-  function autoOf(W44, auto) {
-    if (auto === "denied") return { n: daysDenied(W44) };
+  function autoOf(W45, auto) {
+    if (auto === "denied") return { n: daysDenied(W45) };
     const c = counts[auto];
     if (auto === "studs") return c && Array.isArray(c.list) ? { list: c.list, more: c.more || null } : null;
     if (auto === "scores") return Array.isArray(c) ? { rows: c } : null;
@@ -7764,12 +7764,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     return typeof c === "number" ? { n: c } : null;
   }
-  function refreshAuto(W44) {
-    for (const { slot, name, item } of wornLive(W44)) {
+  function refreshAuto(W45) {
+    for (const { slot, name, item } of wornLive(W45)) {
       const d = LIVE_BY[name], own = item.Property && item.Property.FarmInk;
       if (!d.auto || own && own.manual) continue;
-      const v = autoOf(W44, d.auto);
-      if (v) write(W44, slot, v);
+      const v = autoOf(W45, d.auto);
+      if (v) write(W45, slot, v);
     }
   }
   var HEALED = { BrandEdge: [150, 96, 88], Brand: [226, 184, 172], BrandShine: [246, 226, 218] };
@@ -7804,7 +7804,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.farm === "string" ? f.farm : null;
   };
-  var doneKey = (W44) => "farmink-done-" + (W44.Player && W44.Player.MemberNumber);
+  var doneKey = (W45) => "farmink-done-" + (W45.Player && W45.Player.MemberNumber);
   var KEEP_AGAIN = 20 * 36e5;
   function cleanEntry(e) {
     if (!e || typeof e !== "object" || typeof e.id !== "string" || !/^[\w:.-]{1,48}$/.test(e.id)) return null;
@@ -7817,21 +7817,21 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const color = Array.isArray(e.color) ? e.color.filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8) : null;
     return { id: e.id, slot, design: e.design, at: n(e.at, 4e12), heal: n(e.heal, 60 * DAY), fade: n(e.fade, 60 * DAY) || FADE_OF[e.design] || 0, keep: !!e.keep, color: color && color.length ? color : null, values: e.values && typeof e.values === "object" ? e.values : null };
   }
-  function farmInkSync(W44, list2, on4, now2, opts) {
+  function farmInkSync(W45, list2, on4, now2, opts) {
     const hard = !!(opts && opts.hard);
-    const P10 = W44.Player;
-    if (!P10 || !Array.isArray(P10.Appearance) || !Array.isArray(list2) || typeof W44.InventoryWear !== "function") return null;
+    const P10 = W45.Player;
+    if (!P10 || !Array.isArray(P10.Appearance) || !Array.isArray(list2) || typeof W45.InventoryWear !== "function") return null;
     now2 = now2 || Date.now();
     const want = on4 ? list2.map(cleanEntry).filter(Boolean) : [], ids = new Set(want.map((e) => e.id)), out = { put: [], off: [], full: [], taken: [], marked: [] }, changed3 = [];
     let done = {};
     try {
-      done = JSON.parse(W44.localStorage.getItem(doneKey(W44))) || {};
+      done = JSON.parse(W45.localStorage.getItem(doneKey(W45))) || {};
     } catch (e) {
       done = {};
     }
     const remove = (slot) => {
       try {
-        if (typeof W44.InventoryRemove === "function") W44.InventoryRemove(P10, slot, false);
+        if (typeof W45.InventoryRemove === "function") W45.InventoryRemove(P10, slot, false);
         else P10.Appearance = P10.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
       } catch (e) {
         return false;
@@ -7878,7 +7878,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (itemIn(P10, slot)) remove(slot);
       const kind = picKind(slot), color = e.color || LAYERS_OF[kind + ":" + e.design] || "Default";
       try {
-        W44.InventoryWear(P10, e.design, slot, color, 0, P10.MemberNumber, null, false);
+        W45.InventoryWear(P10, e.design, slot, color, 0, P10.MemberNumber, null, false);
       } catch (err) {
         continue;
       }
@@ -7893,29 +7893,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     for (const k of Object.keys(done)) if (!ids.has(k) && now2 - done[k] > 60 * DAY) delete done[k];
     try {
-      W44.localStorage.setItem(doneKey(W44), JSON.stringify(done));
+      W45.localStorage.setItem(doneKey(W45), JSON.stringify(done));
     } catch (e) {
     }
     if (changed3.length) {
       try {
-        if (typeof W44.CharacterRefresh === "function") W44.CharacterRefresh(P10);
+        if (typeof W45.CharacterRefresh === "function") W45.CharacterRefresh(P10);
       } catch (e) {
       }
       try {
-        if (typeof W44.ChatRoomCharacterUpdate === "function") W44.ChatRoomCharacterUpdate(P10);
+        if (typeof W45.ChatRoomCharacterUpdate === "function") W45.ChatRoomCharacterUpdate(P10);
       } catch (e) {
       }
     }
     return out;
   }
-  var farmBrandWorn = (W44) => {
-    const id = farmOf(itemIn(W44.Player, BRAND_SLOT));
+  var farmBrandWorn = (W45) => {
+    const id = farmOf(itemIn(W45.Player, BRAND_SLOT));
     return !!(id && /^brand:/.test(id));
   };
   var DOSED_ONLY = /* @__PURE__ */ new Set(["GlowSlutGlowInk"]);
-  var dosed = (W44, C3) => {
+  var dosed = (W45, C3) => {
     try {
-      const D2 = W44.FarmhandDispensary;
+      const D2 = W45.FarmhandDispensary;
       return !!(D2 && typeof D2.dosedOf === "function" && C3 && D2.dosedOf(C3.MemberNumber));
     } catch (e) {
       return false;
@@ -7933,29 +7933,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.trophy === "string" ? f.trophy : null;
   };
-  function trophyWorn(W44) {
+  function trophyWorn(W45) {
     const o = {};
     for (const s of INK_SLOTS) {
-      const id = trophyOf(itemIn(W44.Player, s));
+      const id = trophyOf(itemIn(W45.Player, s));
       if (id) o[id] = s;
     }
     return o;
   }
-  var roomSees = (W44, P10) => {
+  var roomSees = (W45, P10) => {
     try {
-      if (typeof W44.CharacterRefresh === "function") W44.CharacterRefresh(P10);
+      if (typeof W45.CharacterRefresh === "function") W45.CharacterRefresh(P10);
     } catch (e) {
     }
     try {
-      if (typeof W44.ChatRoomCharacterUpdate === "function") W44.ChatRoomCharacterUpdate(P10);
+      if (typeof W45.ChatRoomCharacterUpdate === "function") W45.ChatRoomCharacterUpdate(P10);
     } catch (e) {
     }
   };
-  function trophyWear(W44, t, slot) {
-    const P10 = W44.Player;
-    if (!P10 || !Array.isArray(P10.Appearance) || typeof W44.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
+  function trophyWear(W45, t, slot) {
+    const P10 = W45.Player;
+    if (!P10 || !Array.isArray(P10.Appearance) || typeof W45.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
     if (!t || typeof t.id !== "string" || !/^[a-z0-9-]{1,24}$/.test(t.id) || !LIVE_BY[t.design] || !DESIGNS.ink.has(t.design)) return { ok: false, why: "that isn't a trophy the farm gives" };
-    const worn2 = trophyWorn(W44);
+    const worn2 = trophyWorn(W45);
     if (worn2[t.id]) return { ok: true, slot: worn2[t.id], already: true };
     if (slot != null && !INK_SLOTS.includes(slot)) return { ok: false, why: "there's no slot by that name" };
     slot = slot || INK_SLOTS.find((s) => !itemIn(P10, s));
@@ -7965,100 +7965,100 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }) };
     if (itemIn(P10, slot)) {
       try {
-        W44.InventoryRemove(P10, slot, false);
+        W45.InventoryRemove(P10, slot, false);
       } catch (e) {
         return { ok: false, why: "what's in " + SLOT_NAMES[slot] + " wouldn't come off" };
       }
     }
     try {
-      W44.InventoryWear(P10, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P10.MemberNumber, null, false);
+      W45.InventoryWear(P10, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P10.MemberNumber, null, false);
     } catch (e) {
       return { ok: false, why: "the game wouldn't take it" };
     }
     const it = itemIn(P10, slot);
     if (!it || it.Asset.Name !== t.design) return { ok: false, why: "the game wouldn't take it" };
-    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W44, d.auto) : null;
+    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W45, d.auto) : null;
     it.Property = Object.assign({}, it.Property, { FarmInk: cleanValues(Object.assign({}, v || {}, { trophy: t.id })) });
-    roomSees(W44, P10);
+    roomSees(W45, P10);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
-  function trophyOff(W44, id) {
-    const P10 = W44.Player, slot = P10 && trophyWorn(W44)[id];
+  function trophyOff(W45, id) {
+    const P10 = W45.Player, slot = P10 && trophyWorn(W45)[id];
     if (!slot) return { ok: true, already: true };
     try {
-      if (typeof W44.InventoryRemove === "function") W44.InventoryRemove(P10, slot, false);
+      if (typeof W45.InventoryRemove === "function") W45.InventoryRemove(P10, slot, false);
       else P10.Appearance = P10.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
     } catch (e) {
       return { ok: false, why: "it wouldn't come off" };
     }
-    roomSees(W44, P10);
+    roomSees(W45, P10);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
   var SLOT_OF = { 1: "FarmInk1", 2: "FarmInk2", 3: "FarmInk3", 4: "FarmInk4", brand: BRAND_SLOT };
-  var say = (W44, t) => {
+  var say = (W45, t) => {
     try {
-      if (typeof W44.ChatRoomSendLocal === "function") {
-        const d = W44.document.createElement("div");
+      if (typeof W45.ChatRoomSendLocal === "function") {
+        const d = W45.document.createElement("div");
         d.style.cssText = "color:#c79bd8;white-space:pre-wrap";
         d.textContent = "\u{1F58B}\uFE0F " + t;
-        W44.ChatRoomSendLocal(d.outerHTML);
+        W45.ChatRoomSendLocal(d.outerHTML);
       }
     } catch (e) {
     }
   };
-  function wornAll(W44) {
+  function wornAll(W45) {
     const out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
-      const it = itemIn(W44.Player, slot);
+      const it = itemIn(W45.Player, slot);
       if (!it) continue;
       const d = LIVE_BY[it.Asset.Name];
       out.push({ slot, name: it.Asset.Name, title: TITLES[kindOf(slot) + ":" + it.Asset.Name] || it.Asset.Name, live: !!d, fields: d ? d.fields : [], auto: d ? d.auto || null : null, values: it.Property && it.Property.FarmInk || {} });
     }
     return out;
   }
-  var panelApi = (W44) => ({ worn: () => wornAll(W44), write: (slot, v) => write(W44, slot, v, true), command: (a) => inkCommand(W44, a) });
-  function inkCommand(W44, args) {
+  var panelApi = (W45) => ({ worn: () => wornAll(W45), write: (slot, v) => write(W45, slot, v, true), command: (a) => inkCommand(W45, a) });
+  function inkCommand(W45, args) {
     const a = String(args || "").trim(), m = /^(1|2|3|4|brand)\b\s*(.*)$/i.exec(a);
-    const worn2 = wornLive(W44);
-    if (!a && W44.document && W44.document.body) {
-      openInkPanel(W44, panelApi(W44));
+    const worn2 = wornLive(W45);
+    if (!a && W45.document && W45.document.body) {
+      openInkPanel(W45, panelApi(W45));
       return;
     }
-    if (/^why$/i.test(a)) return say(W44, whyText());
+    if (/^why$/i.test(a)) return say(W45, whyText());
     const sm = m && /^(size|wide|width|tall|height)\s+(\d{1,3})%?$/i.exec(m[2].trim());
     if (sm) {
       const slot2 = SLOT_OF[m[1].toLowerCase()], k = /^s/i.test(sm[1]) ? "sz" : /^w/i.test(sm[1]) ? "sw" : "sh", lim = k === "sz" ? [25, 400] : [50, 200];
       const v2 = Math.max(lim[0], Math.min(lim[1], Number(sm[2]))) / 100;
-      if (!itemIn(W44.Player, slot2)) return say(W44, "Nothin' in " + SLOT_NAMES[slot2] + ".");
-      write(W44, slot2, { [k]: v2 === 1 ? null : v2 }, true);
-      return say(W44, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
+      if (!itemIn(W45.Player, slot2)) return say(W45, "Nothin' in " + SLOT_NAMES[slot2] + ".");
+      write(W45, slot2, { [k]: v2 === 1 ? null : v2 }, true);
+      return say(W45, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
     }
     if (!m) {
-      if (!worn2.length) return say(W44, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
-      return say(W44, "Your live ink:\n" + worn2.map(({ slot: slot2, name, item }) => {
+      if (!worn2.length) return say(W45, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
+      return say(W45, "Your live ink:\n" + worn2.map(({ slot: slot2, name, item }) => {
         const d2 = LIVE_BY[name], own = item.Property && item.Property.FarmInk || {}, k = Object.keys(SLOT_OF).find((x) => SLOT_OF[x] === slot2);
         return "\u2022 " + k + ": " + d2.title + (own.t ? ' \xB7 "' + own.t + '"' : "") + (own.n != null ? " \xB7 " + own.n : "") + (own.list ? " \xB7 " + own.list.join(", ") : "") + (d2.auto ? own.manual ? " (your number, not the farm's)" : " (follows the farm)" : "");
       }).join("\n") + "\n/ink opens the ink panel \xB7 /ink <slot> <words> writes on it \xB7 /ink <slot> <number> sets a count \xB7 /ink <slot> a, b, c for a list \xB7 /ink <slot> auto follows the farm again \xB7 /ink <slot> clear \xB7 /ink <slot> size 150 (wide, tall)");
     }
-    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W44.Player, slot);
-    if (!it) return say(W44, "Nothin' in " + SLOT_NAMES[slot] + ".");
-    if (!isLive(it.Asset.Name)) return say(W44, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
+    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W45.Player, slot);
+    if (!it) return say(W45, "Nothin' in " + SLOT_NAMES[slot] + ".");
+    if (!isLive(it.Asset.Name)) return say(W45, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
     const d = LIVE_BY[it.Asset.Name];
     let v;
-    if (!rest) return inkCommand(W44, "");
+    if (!rest) return inkCommand(W45, "");
     if (/^clear$/i.test(rest)) v = { t: null, n: null, num: null, list: null, more: null, rows: null, d: null, due: null, manual: null };
     else if (/^auto$/i.test(rest)) {
       v = { manual: null, n: null, list: null, more: null, rows: null };
     } else if (/^\d{1,9}$/.test(rest) && (d.fields.includes("n") || d.fields.includes("num"))) v = d.fields.includes("num") ? { num: Number(rest) } : { n: Number(rest), manual: true };
     else if (rest.includes(",") && d.fields.includes("list")) v = { list: rest.split(",").map((x) => x.trim()).filter(Boolean), manual: true };
     else if (d.fields.includes("t")) v = { t: rest };
-    else return say(W44, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
-    write(W44, slot, v, true);
-    if (/^auto$/i.test(rest)) refreshAuto(W44);
-    say(W44, "Written on " + d.title + ".");
+    else return say(W45, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
+    write(W45, slot, v, true);
+    if (/^auto$/i.test(rest)) refreshAuto(W45);
+    say(W45, "Written on " + d.title + ".");
   }
-  function farmInkEntry(W44) {
-    const PD = W44.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W44.PropertyDataEntry;
+  function farmInkEntry(W45) {
+    const PD = W45.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W45.PropertyDataEntry;
     if (!PD || typeof PDE !== "function" || PD.FarmInk) return false;
     const same = (a, b) => {
       try {
@@ -8081,9 +8081,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return true;
   }
-  function registerInk(W44, mod3) {
-    if (W44.__farmInk) return W44.__farmInk;
-    const st4 = W44.__farmInk = {
+  function registerInk(W45, mod3) {
+    if (W45.__farmInk) return W45.__farmInk;
+    const st4 = W45.__farmInk = {
       ready: false,
       slots: [...INK_SLOTS, BRAND_SLOT],
       designs: ink_designs_default.groups.FarmInk.length + ink_designs_default.groups.FarmBrand.length,
@@ -8093,7 +8093,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           counts = c;
           try {
-            refreshAuto(W44);
+            refreshAuto(W45);
           } catch (e) {
           }
         }
@@ -8103,26 +8103,26 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           mine = c;
           try {
-            refreshAuto(W44);
+            refreshAuto(W45);
           } catch (e) {
           }
         }
       },
-      write: (slot, v) => write(W44, slot, v, true),
-      command: (a) => inkCommand(W44, a),
+      write: (slot, v) => write(W45, slot, v, true),
+      command: (a) => inkCommand(W45, a),
       // the farm's own ink (the Companion hands over the farm girl's list and the "Farm can ink me" switch)
-      farm: (list2, on4, opts) => farmInkSync(W44, list2, on4, void 0, opts),
-      farmBrandWorn: () => farmBrandWorn(W44),
+      farm: (list2, on4, opts) => farmInkSync(W45, list2, on4, void 0, opts),
+      farmBrandWorn: () => farmBrandWorn(W45),
       // trophies (the Companion's 🏆 Trophies row)
-      trophyWear: (t2, slot) => trophyWear(W44, t2, slot),
-      trophyOff: (id) => trophyOff(W44, id),
-      trophyWorn: () => trophyWorn(W44),
-      worn: () => wornLive(W44).map(({ slot, name }) => ({ slot, name }))
+      trophyWear: (t2, slot) => trophyWear(W45, t2, slot),
+      trophyOff: (id) => trophyOff(W45, id),
+      trophyWorn: () => trophyWorn(W45),
+      worn: () => wornLive(W45).map(({ slot, name }) => ({ slot, name }))
     };
     const hooks = () => {
       const hook5 = (name, pri, fn) => {
         try {
-          if (typeof W44[name] === "function") mod3.hookFunction(name, pri, fn);
+          if (typeof W45[name] === "function") mod3.hookFunction(name, pri, fn);
           else console.warn("[Farm ink] the game has no " + name);
         } catch (e) {
           console.warn("[Farm ink] couldn't hook " + name, e);
@@ -8143,7 +8143,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook5("AssetBuildDescription", 0, (args, next) => {
         const r = next(args);
         try {
-          describe(W44);
+          describe(W45);
         } catch (e) {
         }
         return r;
@@ -8161,14 +8161,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
         const seen4 = /* @__PURE__ */ new Set(), notReady = [];
         const ready2 = (u) => {
           try {
-            const c = W44.GLDrawImageCache;
+            const c = W45.GLDrawImageCache;
             if (c && typeof c.has === "function" && c.has(u) && !c.get(u).isLoaded()) return false;
           } catch (e) {
           }
           return true;
         };
         const statue = (plain3, self, u, x, y, o) => {
-          const T3 = W44.__farmInkTint;
+          const T3 = W45.__farmInkTint;
           if (typeof T3 !== "function") return false;
           let t2;
           try {
@@ -8208,7 +8208,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const lm = src.indexOf("/live/") > 0 ? LIVE_SRC.exec(src) : null;
             if (lm) {
-              const u = liveSrc(W44, C3, lm[1], lm[2], lm[3]);
+              const u = liveSrc(W45, C3, lm[1], lm[2], lm[3]);
               seen4.add(lm[2]);
               if (!u) {
                 notReady.push(lm[2] + " (not drawn yet)");
@@ -8223,7 +8223,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const sm = OURS.test(src) ? STILL_SRC.exec(src) : null;
             if (sm) {
-              if (DOSED_ONLY.has(sm[2]) && !dosed(W44, C3)) return void 0;
+              if (DOSED_ONLY.has(sm[2]) && !dosed(W45, C3)) return void 0;
               const it = stillItem(C3, sm[1], sm[2]);
               o = aged(sized(o, it), it, sm[3]);
               if (o.Alpha === 0) return void 0;
@@ -8237,7 +8237,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         };
         const out = next([args[0], Object.assign({}, cb, { drawImage: wrap(cb.drawImage, cb.drawImage), drawImageBlink: wrap(cb.drawImageBlink, cb.drawImageBlink), drawImageColorize: wrap(cb.drawImageColorize, cb.drawImage), drawImageColorizeBlink: wrap(cb.drawImageColorizeBlink, cb.drawImageBlink) }), ...args.slice(2)]);
         try {
-          note2(W44, C3, seen4, notReady);
+          note2(W45, C3, seen4, notReady);
         } catch (e) {
         }
         return out;
@@ -8253,7 +8253,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               back++;
             }
           }
-          if (back && typeof W44.CharacterLoadCanvas === "function") W44.CharacterLoadCanvas(C3);
+          if (back && typeof W45.CharacterLoadCanvas === "function") W45.CharacterLoadCanvas(C3);
         } catch (e) {
         }
         return r;
@@ -8270,8 +8270,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
             back++;
           }
           if (back) {
-            if (typeof W44.CharacterRefresh === "function") W44.CharacterRefresh(C3, false);
-            if (args[2] && typeof W44.ChatRoomCharacterUpdate === "function") W44.ChatRoomCharacterUpdate(C3);
+            if (typeof W45.CharacterRefresh === "function") W45.CharacterRefresh(C3, false);
+            if (args[2] && typeof W45.ChatRoomCharacterUpdate === "function") W45.ChatRoomCharacterUpdate(C3);
           }
         } catch (e) {
         }
@@ -8280,13 +8280,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook5("AssetLoadAll", 0, (args, next) => {
         const r = next(args);
         try {
-          addSlots(W44);
+          addSlots(W45);
         } catch (e) {
           console.warn("[Farm ink] couldn't add the slots again", e);
         }
         return r;
       });
-      if (typeof W44.ItemPropertiesGetBundleProperties === "function") hook5("ItemPropertiesGetBundleProperties", 0, (args, next) => {
+      if (typeof W45.ItemPropertiesGetBundleProperties === "function") hook5("ItemPropertiesGetBundleProperties", 0, (args, next) => {
         const r = next(args);
         try {
           const it = args[0];
@@ -8295,13 +8295,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
         }
         return r;
       });
-      farmInkEntry(W44);
+      farmInkEntry(W45);
       hook5("ActivityOrgasmStart", 0, (args, next) => {
         try {
           const C3 = args[0];
-          if (C3 && typeof C3.IsPlayer === "function" && C3.IsPlayer() && !W44.ActivityOrgasmRuined) {
-            W44.localStorage.setItem(cumKey(W44), String(Date.now()));
-            setTimeout(() => refreshAuto(W44), 1e3);
+          if (C3 && typeof C3.IsPlayer === "function" && C3.IsPlayer() && !W45.ActivityOrgasmRuined) {
+            W45.localStorage.setItem(cumKey(W45), String(Date.now()));
+            setTimeout(() => refreshAuto(W45), 1e3);
           }
         } catch (e) {
         }
@@ -8309,53 +8309,53 @@ One of mods you are using is using an old version of SDK. It will work for now b
       });
     };
     const t = setInterval(() => {
-      if (!gameReady(W44)) return;
+      if (!gameReady(W45)) return;
       clearInterval(t);
       try {
         hooks();
-        addSlots(W44);
+        addSlots(W45);
         st4.ready = true;
       } catch (e) {
         console.warn("[Farm ink] couldn't add the slots", e);
       }
       loadLiveArt().then(() => {
         try {
-          for (const C3 of W44.ChatRoomCharacter || []) if (wornByLogo(C3) && typeof W44.CharacterLoadCanvas === "function") W44.CharacterLoadCanvas(C3);
+          for (const C3 of W45.ChatRoomCharacter || []) if (wornByLogo(C3) && typeof W45.CharacterLoadCanvas === "function") W45.CharacterLoadCanvas(C3);
         } catch (e) {
         }
       });
       try {
-        if (typeof W44.CommandCombine === "function") W44.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W44, a) }]);
+        if (typeof W45.CommandCombine === "function") W45.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W45, a) }]);
       } catch (e) {
       }
     }, 50);
     setInterval(() => {
       try {
-        if (W44.Player && W44.Player.Appearance) refreshAuto(W44);
+        if (W45.Player && W45.Player.Appearance) refreshAuto(W45);
       } catch (e) {
       }
     }, 10 * 6e4);
     try {
-      W44.addEventListener("farmhand-dispensary", (e) => {
+      W45.addEventListener("farmhand-dispensary", (e) => {
         const d = e && e.detail;
         if (!d || !(d.type === "dose" || d.type === "icons")) return;
-        const mn = d.type === "icons" ? d.from : W44.Player && W44.Player.MemberNumber;
-        const C3 = (W44.Player && W44.Player.MemberNumber === mn ? W44.Player : (W44.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
-        if (C3 && wearsDosedOnly(C3) && typeof W44.CharacterLoadCanvas === "function") W44.CharacterLoadCanvas(C3);
+        const mn = d.type === "icons" ? d.from : W45.Player && W45.Player.MemberNumber;
+        const C3 = (W45.Player && W45.Player.MemberNumber === mn ? W45.Player : (W45.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
+        if (C3 && wearsDosedOnly(C3) && typeof W45.CharacterLoadCanvas === "function") W45.CharacterLoadCanvas(C3);
       });
     } catch (e) {
     }
     setInterval(() => {
       try {
         const now2 = Date.now();
-        for (const C3 of W44.ChatRoomCharacter || []) if (stillChanging(C3, now2) && typeof W44.CharacterLoadCanvas === "function") W44.CharacterLoadCanvas(C3);
+        for (const C3 of W45.ChatRoomCharacter || []) if (stillChanging(C3, now2) && typeof W45.CharacterLoadCanvas === "function") W45.CharacterLoadCanvas(C3);
       } catch (e) {
       }
     }, 30 * 6e4);
     return st4;
   }
   var DIAG = [];
-  function note2(W44, C3, seen4, notReady) {
+  function note2(W45, C3, seen4, notReady) {
     if (!C3 || !Array.isArray(C3.Appearance)) return;
     const pose2 = [].concat(C3.ActivePose || [], C3.Pose || []).join(",");
     if (/AllFours|Hogtied/.test(pose2)) return;
@@ -8386,8 +8386,30 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return { ...d, from: data.Sender };
   }
 
+  // shared/belly.js
+  var W = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
+  var BELLY_GAP = 10 * 6e4;
+  function bellySaid(now2) {
+    try {
+      W.__farmBellyAt = now2 || Date.now();
+    } catch (e) {
+    }
+  }
+  function bellyQuiet(now2) {
+    try {
+      return (now2 || Date.now()) - (Number(W.__farmBellyAt) || 0) < BELLY_GAP;
+    } catch (e) {
+      return false;
+    }
+  }
+  var BELLY_WORDS = /\b(belly|bump|kick(s|ed|in'?|ing)?|litter|womb|calf|calves|pups|foal|piglets|kits|kittens|lambs|fawn|clutch|unborn|carryin'?|due any)\b/i;
+  function bellyHeard(text3, name) {
+    const t = String(text3 || ""), n = String(name || "");
+    if (n && t.includes(n) && BELLY_WORDS.test(t)) bellySaid();
+  }
+
   // extension/src/version.js
-  var VERSION = "0.134.0";
+  var VERSION = "0.135.0";
 
   // shared/species.js
   var WORDS = {
@@ -8566,7 +8588,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var PREFS_KEY = "fhc-prefs";
 
   // extension/src/hardlock.js
-  var W = window;
+  var W2 = window;
   var HARD_PREFS = {
     gear: ["Farm can put real gear on me", false],
     marks: ["Farm can mark my body", false],
@@ -8583,9 +8605,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
   };
   function hardApi() {
     try {
-      const X = W.FarmhandDeed;
+      const X = W2.FarmhandDeed;
       if (X && typeof X.ready === "function" && X.ready() && typeof X.hard === "function") return X;
-      const D2 = W.FarmhandDispensary;
+      const D2 = W2.FarmhandDispensary;
       return D2 && typeof D2.hard === "function" ? D2 : null;
     } catch (e) {
       return null;
@@ -9568,11 +9590,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }
       const MOULD = { ver: 0, lies: /* @__PURE__ */ new Set(), span: /* @__PURE__ */ new Map(), cover: /* @__PURE__ */ new Map(), items: /* @__PURE__ */ new Set(), mode: /* @__PURE__ */ new Map(), ext: /* @__PURE__ */ new Map(), img: /* @__PURE__ */ new Map(), prof: /* @__PURE__ */ new Map(), out: /* @__PURE__ */ new Map(), M: 150 };
       const mouldKey = (it) => it.Asset.Group.Name + "/" + it.Asset.Name;
-      const W44 = window;
-      const takesDrawings = () => typeof W44.GLDrawLoadTransient === "function";
+      const W45 = window;
+      const takesDrawings = () => typeof W45.GLDrawLoadTransient === "function";
       const mapSrc = host2.mapSrc || ((src) => {
-        if (typeof W44.DrawGetImage !== "function") return src;
-        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W44.DrawCacheImage, W44.DrawImageCache].filter((c) => c && typeof c.get === "function");
+        if (typeof W45.DrawGetImage !== "function") return src;
+        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W45.DrawCacheImage, W45.DrawImageCache].filter((c) => c && typeof c.get === "function");
         if (!lists.length) return src;
         let seen4 = null;
         const kept2 = lists.map((c) => [c, Object.prototype.hasOwnProperty.call(c, "get"), c.get]);
@@ -9581,7 +9603,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             if (seen4 == null) seen4 = k;
             return { isLoaded: () => false, data: void 0, complete: false };
           };
-          W44.DrawGetImage(src);
+          W45.DrawGetImage(src);
         } catch (e) {
         } finally {
           for (const [c, own, g] of kept2) {
@@ -11083,7 +11105,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                   }
                   g.drawImage(B.mask, MX + B.mx - x, MY + B.my - y);
                   g.globalCompositeOperation = "source-over";
-                  const ho = herOutline(B), W45 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
+                  const ho = herOutline(B), W46 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
                   for (const hv of ho) {
                     const sv = fm.sides.find((q2) => q2.sd === hv.sd);
                     if (!sv) continue;
@@ -11092,7 +11114,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     for (let k = 0; k <= FRAME_N; k++) {
                       const a = k % FRAME_N, ta = a / FRAME_N * Math.PI * 2, on4 = !!sv.hit[a] && hv.edge[a] > 0 && Math.sin(ta) < 0.3 && Math.cos(ta) > -0.6;
                       if (on4) {
-                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W45 * 0.45;
+                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W46 * 0.45;
                         (cur || (cur = [])).push([MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]);
                       } else if (cur) {
                         segs.push(cur);
@@ -11111,26 +11133,26 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     g.lineCap = "round";
                     g.lineJoin = "round";
                     for (const at of sv.att || []) {
-                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W45 * 0.45;
+                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W46 * 0.45;
                       segs.push([[MX + at.x, MY + at.y], [MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]]);
                     }
                     for (const pts of segs) {
                       if (pts.length < 2) continue;
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 0.55);
-                      g.lineWidth = W45 + 1.5;
+                      g.lineWidth = W46 + 1.5;
                       g.stroke();
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 1);
-                      g.lineWidth = W45;
+                      g.lineWidth = W46;
                       g.stroke();
                       path(pts.map((p, i) => {
                         const q2 = pts[Math.min(pts.length - 1, i + 1)], pp = pts[Math.max(0, i - 1)], dx = q2[0] - pp[0], dy = q2[1] - pp[1], L = Math.hypot(dx, dy) || 1;
-                        return [p[0] - dy / L * W45 * 0.18, p[1] + dx / L * W45 * 0.18];
+                        return [p[0] - dy / L * W46 * 0.18, p[1] + dx / L * W46 * 0.18];
                       }));
                       g.globalAlpha = 0.55;
                       g.strokeStyle = rgb2(fm.hi, 1);
-                      g.lineWidth = Math.max(1, W45 * 0.22);
+                      g.lineWidth = Math.max(1, W46 * 0.22);
                       g.stroke();
                       g.globalAlpha = 1;
                     }
@@ -12538,12 +12560,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       if (st4) return stampCanvas(st4, o, o.skin || [236, 204, 196]);
       const K2 = KINDS5[o.kind] || KINDS5.human, skin = o.skin || [236, 204, 196], hard = !!o.hard;
       const full = Math.max(16, (o.inches || 6) * PX_PER_INCH), L = full * (hard ? 1.06 : 0.9 * (0.55 + 0.45 * K2.soft));
-      const W44 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
-      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W44 * 1.25 : 0;
+      const W45 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
+      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W45 * 1.25 : 0;
       const col = K2.col || [skin[0], skin[1] * 0.93, skin[2] * 0.92], sh = K2.sheath === "skin" || !K2.sheath ? [skin[0] * 0.98, skin[1] * 0.93, skin[2] * 0.91] : K2.sheath;
       const bend = (hard ? 0.11 : 0.09) * L;
-      const widest = W44 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
-      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W44 : W44 * 1.2) + 10, down = Math.max(hard ? W44 * 1.5 : L + W44, drop2 + br * 1.5) + 12;
+      const widest = W45 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
+      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W45 : W45 * 1.2) + 10, down = Math.max(hard ? W45 * 1.5 : L + W45, drop2 + br * 1.5) + 12;
       const cv = document.createElement("canvas");
       cv.width = Math.ceil(half * 2);
       cv.height = Math.ceil(up + down);
@@ -12553,14 +12575,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       g.lineJoin = "round";
       g.lineCap = "round";
       const sack = () => {
-        const top = oy + W44 * 0.2, cy = top + drop2, r = br;
+        const top = oy + W45 * 0.2, cy = top + drop2, r = br;
         const path = () => {
           g.beginPath();
-          g.moveTo(ox - W44 * 0.9, top);
+          g.moveTo(ox - W45 * 0.9, top);
           g.bezierCurveTo(ox - r * 1.1, top + drop2 * 0.35, ox - r * 2.05, cy - r * 0.5, ox - r * 1.75, cy + r * 0.45);
           g.bezierCurveTo(ox - r * 1.5, cy + r * 1.3, ox - r * 0.35, cy + r * 1.4, ox, cy + r * 0.95);
           g.bezierCurveTo(ox + r * 0.35, cy + r * 1.28, ox + r * 1.5, cy + r * 1.18, ox + r * 1.72, cy + r * 0.35);
-          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W44 * 0.9, top);
+          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W45 * 0.9, top);
           g.closePath();
         };
         const grad = g.createRadialGradient(ox - r * 0.5, cy - r * 0.2, r * 0.2, ox, cy + r * 0.1, r * 2.3);
@@ -12606,8 +12628,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       };
       const shaft = (dx, lean) => {
         const dir = hard ? -1 : 1, N3 = 56, kn = (t) => knotted && hard ? 0.85 * Math.pow(Math.max(0, 1 - Math.pow((t - 0.2) / 0.105, 2)), 0.5) : 0;
-        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W44 * 0.15)];
-        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W44;
+        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W45 * 0.15)];
+        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W45;
         const L0 = [], R0 = [];
         for (let i = 0; i <= N3; i++) {
           const t = i / N3, c = cen(t), c2 = cen(Math.min(1, t + 0.01)), c1 = cen(Math.max(0, t - 0.01));
@@ -12639,7 +12661,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         along.addColorStop(1, rgb2(K2.tipCol, 1.04));
         g.fillStyle = along;
         g.fillRect(0, 0, cv.width, cv.height);
-        const across = g.createLinearGradient(ox + dx - W44 * 1.6, 0, ox + dx + W44 * 1.6, 0);
+        const across = g.createLinearGradient(ox + dx - W45 * 1.6, 0, ox + dx + W45 * 1.6, 0);
         across.addColorStop(0.12, "rgba(110,50,48,0.34)");
         across.addColorStop(0.36, "rgba(255,255,255,0.10)");
         across.addColorStop(0.6, "rgba(0,0,0,0)");
@@ -12651,14 +12673,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.strokeStyle = line3(col);
           g.lineWidth = 1.2;
           g.beginPath();
-          g.moveTo(c[0] - W44 * 1.4, c[1]);
-          g.quadraticCurveTo(c[0], c[1] + dir * W44 * 0.5, c[0] + W44 * 1.4, c[1]);
+          g.moveTo(c[0] - W45 * 1.4, c[1]);
+          g.quadraticCurveTo(c[0], c[1] + dir * W45 * 0.5, c[0] + W45 * 1.4, c[1]);
           g.stroke();
           g.fillStyle = "rgba(222,150,152,0.45)";
           for (const [a, b2, r] of [[-0.4, 0.7, 0.3], [0.35, 0.78, 0.22], [0, 0.9, 0.3], [-0.3, 0.6, 0.16]]) {
             const c3 = cen(b2);
             g.beginPath();
-            g.ellipse(c3[0] + a * W44, c3[1], r * W44, r * W44 * 1.5, 0, 0, Math.PI * 2);
+            g.ellipse(c3[0] + a * W45, c3[1], r * W45, r * W45 * 1.5, 0, 0, Math.PI * 2);
             g.fill();
           }
         }
@@ -12683,15 +12705,15 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.stroke();
           const e = cen(0.985);
           g.beginPath();
-          g.moveTo(e[0], e[1] - dir * W44 * 0.25);
-          g.lineTo(e[0], e[1] + dir * W44 * 0.12);
+          g.moveTo(e[0], e[1] - dir * W45 * 0.25);
+          g.lineTo(e[0], e[1] + dir * W45 * 0.12);
           g.stroke();
           if (K2.cleft) {
             const a = cen(K2.headAt + 0.02), b2 = cen(0.97);
             g.globalAlpha = 0.5;
             g.beginPath();
             g.moveTo(a[0], a[1]);
-            g.quadraticCurveTo(a[0] + W44 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
+            g.quadraticCurveTo(a[0] + W45 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
             g.stroke();
             g.globalAlpha = 1;
           }
@@ -12721,8 +12743,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         if (false) {
           g.beginPath();
           const a = cen(0.2), b2 = cen(0.45), c4 = cen(0.68);
-          g.moveTo(a[0] - W44 * 0.3, a[1]);
-          g.bezierCurveTo(b2[0] - W44 * 0.8, b2[1], b2[0] + W44 * 0.4, b2[1], c4[0] - W44 * 0.1, c4[1]);
+          g.moveTo(a[0] - W45 * 0.3, a[1]);
+          g.bezierCurveTo(b2[0] - W45 * 0.8, b2[1], b2[0] + W45 * 0.4, b2[1], c4[0] - W45 * 0.1, c4[1]);
           g.stroke();
         }
         {
@@ -12742,18 +12764,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.beginPath();
             g.ellipse(c[0] - w * 0.42, c[1], w * 0.14, w * 0.3, 0.3, 0, Math.PI * 2);
             g.fill();
-            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W44 * 0.9);
+            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W45 * 0.9);
             sh2.addColorStop(0, "rgba(110,50,48,0.30)");
             sh2.addColorStop(1, "rgba(110,50,48,0)");
             g.fillStyle = sh2;
-            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W44 * 0.9), cv.width, W44 * 0.9);
+            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W45 * 0.9), cv.width, W45 * 0.9);
           }
         }
         g.restore();
         if (K2.barbs) {
           g.fillStyle = line3(col);
           for (let t = 0.45; t < 0.92; t += 0.1) for (const sd of [0, 1]) {
-            const i = Math.round(t * N3), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W44 * 0.22);
+            const i = Math.round(t * N3), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W45 * 0.22);
             g.beginPath();
             g.moveTo(p[0], p[1] - dir * s2 * 0.6);
             g.lineTo(p[0] + ux2 * s2 * 1.3, p[1] + uy2 * s2 * 1.3 - dir * s2 * 1.4);
@@ -12775,14 +12797,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           const cE = cen(M / N3);
-          g.quadraticCurveTo(cE[0], cE[1] + dir * W44 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
+          g.quadraticCurveTo(cE[0], cE[1] + dir * W45 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
           for (let i = M; i >= 0; i--) {
             const c = cen(i / N3), p = R0[i];
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           g.closePath();
         };
-        const sg = g.createLinearGradient(ox + dx - W44 * 1.6, 0, ox + dx + W44 * 1.6, 0);
+        const sg = g.createLinearGradient(ox + dx - W45 * 1.6, 0, ox + dx + W45 * 1.6, 0);
         sg.addColorStop(0, rgb2(sh, 0.97));
         sg.addColorStop(0.36, rgb2(sh, 1));
         sg.addColorStop(1, rgb2(sh, 0.96));
@@ -12808,12 +12830,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         shafts();
       }
       g.globalCompositeOperation = "destination-out";
-      const melt2 = g.createLinearGradient(0, oy - W44 * 0.5, 0, oy + W44 * 0.7);
+      const melt2 = g.createLinearGradient(0, oy - W45 * 0.5, 0, oy + W45 * 0.7);
       melt2.addColorStop(0, "rgba(0,0,0,1)");
       melt2.addColorStop(1, "rgba(0,0,0,0)");
       if (!hard) {
         g.fillStyle = melt2;
-        g.fillRect(0, oy - W44 * 1.4, cv.width, W44 * 2.1);
+        g.fillRect(0, oy - W45 * 1.4, cv.width, W45 * 2.1);
       }
       g.globalCompositeOperation = "source-over";
       return cv;
@@ -13246,7 +13268,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
 
   // extension/src/belly.js
-  var W2 = window;
+  var W3 = window;
   var SKIN_TOP = 12;
   var trial = 0;
   var SIZES = [null, { rx: 50, ry: 54, sag: 0.16 }, { rx: 70, ry: 80, sag: 0.22, lift: 5 }, { rx: 92, ry: 112, sag: 0.28, lift: 20 }];
@@ -13444,7 +13466,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     let n = 0;
     try {
       for (const name of ["DrawImageCache", "GLDrawImageCache"]) {
-        const m = W2[name];
+        const m = W3[name];
         if (m && typeof m.forEach === "function" && typeof m.delete === "function") {
           const bad = [];
           m.forEach((v, k) => {
@@ -13498,7 +13520,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }
       skinSeen.set(key3, c);
       try {
-        if (trial && W2.Player && typeof W2.CharacterLoadCanvas === "function") W2.CharacterLoadCanvas(W2.Player);
+        if (trial && W3.Player && typeof W3.CharacterLoadCanvas === "function") W3.CharacterLoadCanvas(W3.Player);
       } catch (e) {
       }
     };
@@ -13519,14 +13541,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         let finish3 = null;
         try {
           const C3 = args[0], cb = args[1];
-          if (trial && !W2.__farmDrawnBody && C3 && W2.Player && C3.MemberNumber === W2.Player.MemberNumber && cb && typeof cb.drawImage === "function") {
+          if (trial && !W3.__farmDrawnBody && C3 && W3.Player && C3.MemberNumber === W3.Player.MemberNumber && cb && typeof cb.drawImage === "function") {
             let upper = null, lower = false, done = false;
             const gate = skinGate(C3);
             const prio = (src) => {
               const m = new RegExp(SLOT_SRC).exec(src);
               if (!m) return 99;
               try {
-                const g = W2.AssetGroupGet && W2.AssetGroupGet(C3.AssetFamily, m[1]);
+                const g = W3.AssetGroupGet && W3.AssetGroupGet(C3.AssetFamily, m[1]);
                 return g && typeof g.DrawingPriority === "number" ? g.DrawingPriority : 99;
               } catch (e) {
                 return 99;
@@ -13619,7 +13641,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (trial) hookBelly(sdk);
     const redraw4 = () => {
       try {
-        if (W2.Player && typeof W2.CharacterLoadCanvas === "function") W2.CharacterLoadCanvas(W2.Player);
+        if (W3.Player && typeof W3.CharacterLoadCanvas === "function") W3.CharacterLoadCanvas(W3.Player);
       } catch (e) {
         console.warn("[Farmhand Companion] belly redraw:", e);
       }
@@ -13631,36 +13653,36 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
 
   // extension/src/bcr.js
-  var W3 = window;
+  var W4 = window;
   var warned = false;
   var kept = /* @__PURE__ */ new Map();
   function bcrOverBreast(C3, bc, bx, by) {
     try {
-      if (typeof W3.BodyMarksZonesOf !== "function" || typeof W3.BodyMarksDrawZone !== "function" || typeof W3.BodyMarksZoneBox !== "function") return null;
+      if (typeof W4.BodyMarksZonesOf !== "function" || typeof W4.BodyMarksDrawZone !== "function" || typeof W4.BodyMarksZoneBox !== "function") return null;
       const ZONES2 = typeof BodyMarksZones !== "undefined" ? BodyMarksZones : null;
       if (!ZONES2 || !ZONES2.Breasts || !C3 || C3.MemberNumber == null) return null;
-      const zones2 = W3.BodyMarksZonesOf(C3), state = zones2 && zones2.Breasts;
+      const zones2 = W4.BodyMarksZonesOf(C3), state = zones2 && zones2.Breasts;
       if (!state) return null;
       const measured = typeof BodyMarksMeasured !== "undefined" && BodyMarksMeasured.get ? BodyMarksMeasured.get(C3.MemberNumber) : void 0;
-      const def = ZONES2.Breasts, box3 = W3.BodyMarksZoneBox(C3, def, measured);
+      const def = ZONES2.Breasts, box3 = W4.BodyMarksZoneBox(C3, def, measured);
       if (!box3 || box3.Hidden) return null;
-      const size2 = typeof W3.BodyMarksSizeOf === "function" ? W3.BodyMarksSizeOf(C3, def) || 1 : 1;
+      const size2 = typeof W4.BodyMarksSizeOf === "function" ? W4.BodyMarksSizeOf(C3, def) || 1 : 1;
       const key3 = JSON.stringify(state) + "|" + bc.width + "x" + bc.height + "|" + Math.round(bx) + "," + Math.round(by) + "|" + Math.round(box3.Top) + "|" + size2;
       const was2 = kept.get(C3.MemberNumber);
       if (was2 && was2.key === key3) return was2.res;
       const H2 = (typeof CanvasDrawHeight !== "undefined" ? CanvasDrawHeight : 0) || C3.Canvas && C3.Canvas.height || 1700;
-      const raw = W3.document.createElement("canvas");
+      const raw = W4.document.createElement("canvas");
       raw.width = 500;
       raw.height = H2;
       const prev = MainCanvas;
       MainCanvas = raw.getContext("2d");
       try {
-        W3.BodyMarksDrawZone(C3, "Breasts", state);
+        W4.BodyMarksDrawZone(C3, "Breasts", state);
       } finally {
         MainCanvas = prev;
       }
       const sx = 250 + (box3.X || 0) - 130 * size2, sw = 260 * size2, sy = box3.Top - box3.Height * 0.35, sh = box3.Height * 1.9;
-      const out = W3.document.createElement("canvas");
+      const out = W4.document.createElement("canvas");
       out.width = bc.width;
       out.height = bc.height;
       const g = out.getContext("2d");
@@ -13794,13 +13816,13 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var stripUseTag = (t) => String(t).replace(TAG_RE_ALL, "");
 
   // extension/src/watchover.js
-  var W4 = window;
+  var W5 = window;
   var getPrefs = () => ({});
   function watchInit(o) {
     if (o && typeof o.prefs === "function") getPrefs = o.prefs;
   }
   var P = () => getPrefs() || {};
-  var me = () => W4.Player && W4.Player.MemberNumber || 0;
+  var me = () => W5.Player && W5.Player.MemberNumber || 0;
   function woWho() {
     const n = Number(P().woWho);
     return Number.isInteger(n) && n > 0 && n !== me() ? n : 0;
@@ -13815,7 +13837,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var woFlatBelly = (mn) => !!P().woFlatBelly && !!woWho() && Number(mn) === woWho();
   var seen = /* @__PURE__ */ new Map();
   function namesOf(mn) {
-    const c = (W4.ChatRoomCharacter || []).find((x) => x && x.MemberNumber === mn);
+    const c = (W5.ChatRoomCharacter || []).find((x) => x && x.MemberNumber === mn);
     let s = seen.get(mn);
     if (!s) {
       s = /* @__PURE__ */ new Set();
@@ -13895,7 +13917,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (T3 === "Emote" || T3 === "Chat") {
       const s = data.Sender, text3 = data.Content;
       if (s === BOT_MEMBER || hasUseTag(text3) || !BED_WORDS.test(text3)) return false;
-      if (s === who2) return (W4.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== who2 && c.MemberNumber !== BOT_MEMBER && !theirs(c.MemberNumber) && namesOf(c.MemberNumber).some((n) => wordIn(text3, n)));
+      if (s === who2) return (W5.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== who2 && c.MemberNumber !== BOT_MEMBER && !theirs(c.MemberNumber) && namesOf(c.MemberNumber).some((n) => wordIn(text3, n)));
       if (theirs(s)) return false;
       return namesOf(who2).some((n) => wordIn(text3, n));
     }
@@ -13904,7 +13926,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var foldText = (n) => "\u{1F648} " + (n === 1 ? "a line" : n + " lines") + " kept off your screen";
   function foldNote() {
     if (P().woShow === "none") return;
-    const d = W4.document, log2 = d && d.getElementById("TextAreaChatLog"), last3 = log2 && log2.lastElementChild;
+    const d = W5.document, log2 = d && d.getElementById("TextAreaChatLog"), last3 = log2 && log2.lastElementChild;
     const f = last3 && last3.querySelector ? last3.classList && last3.classList.contains("fhc-wo-fold") ? last3 : last3.querySelector(".fhc-wo-fold") : null, now2 = Date.now();
     if (f && now2 - Number(f.getAttribute("data-at") || 0) < 10 * 6e4) {
       const n = Number(f.getAttribute("data-n") || 1) + 1;
@@ -13913,14 +13935,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       f.textContent = foldText(n);
       return;
     }
-    if (typeof W4.ChatRoomSendLocal !== "function") return;
+    if (typeof W5.ChatRoomSendLocal !== "function") return;
     const s = d.createElement("span");
     s.className = "fhc-wo-fold";
     s.setAttribute("data-n", "1");
     s.setAttribute("data-at", String(now2));
     s.style.cssText = "color:#8a8a8a;font-size:0.85em;font-style:italic";
     s.textContent = foldText(1);
-    W4.ChatRoomSendLocal(s.outerHTML);
+    W5.ChatRoomSendLocal(s.outerHTML);
   }
   function watchMessage(data, msg) {
     try {
@@ -13963,27 +13985,27 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var hooked2 = false;
   function watchHook() {
     if (hooked2) return;
-    if (typeof W4.ChatRoomRegisterMessageHandler !== "function") {
+    if (typeof W5.ChatRoomRegisterMessageHandler !== "function") {
       setTimeout(watchHook, 3e3);
       return;
     }
     hooked2 = true;
     try {
-      W4.ChatRoomRegisterMessageHandler({ Priority: 320, Description: "B&B Farm: watchin' over someone (see / hear / speak no evil)", Callback: (data, sender, msg) => watchMessage(data, msg) });
+      W5.ChatRoomRegisterMessageHandler({ Priority: 320, Description: "B&B Farm: watchin' over someone (see / hear / speak no evil)", Callback: (data, sender, msg) => watchMessage(data, msg) });
     } catch (e) {
       hooked2 = false;
     }
   }
 
   // extension/src/acct.js
-  var W5 = window;
+  var W6 = window;
   var DEVICE = /* @__PURE__ */ new Set(["farmhand-memlog", "farmhand-memfast", "farmhand-chatlog", "fhc-drops", "fhc-folded", "fhc-store", "fhc-gear-names", "farmhand-drawn-body-see", "farmhand-fit-background", "fhc-addons"]);
-  var me2 = () => W5.Player && typeof W5.Player.MemberNumber === "number" && W5.Player.MemberNumber > 0 ? W5.Player.MemberNumber : 0;
+  var me2 = () => W6.Player && typeof W6.Player.MemberNumber === "number" && W6.Player.MemberNumber > 0 ? W6.Player.MemberNumber : 0;
   var scoped = (k) => !DEVICE.has(k) && !/@\d+$/.test(k);
   var acctKey = (k) => scoped(k) && me2() ? k + "@" + me2() : k;
   function store() {
     try {
-      return W5.localStorage;
+      return W6.localStorage;
     } catch (e) {
       return null;
     }
@@ -14044,7 +14066,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
 
   // extension/src/drawnbody.js
-  var W6 = window;
+  var W7 = window;
   var KEY = "farmhand-drawn-body";
   var SEE_KEY = "farmhand-drawn-body-see";
   var FARM_KEY = "farmhand-drawn-body-farm";
@@ -14056,10 +14078,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var hooked3 = false;
   var seeOthers = true;
   var farm = null;
-  var onBot = () => !!(W6.Player && W6.Player.MemberNumber === BOT_MEMBER);
+  var onBot = () => !!(W7.Player && W7.Player.MemberNumber === BOT_MEMBER);
   var mine2 = { S: null, E: null };
   var others = /* @__PURE__ */ new Map();
-  if (W6.__FARMHAND_TEST__) W6.__drawnBody = { mine: mine2, others };
+  if (W7.__FARMHAND_TEST__) W7.__drawnBody = { mine: mine2, others };
   function load() {
     try {
       const d = JSON.parse(LS.getItem(KEY));
@@ -14119,7 +14141,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var FILL_EASE_MS = 3 * 6e4;
   function fillOut() {
     try {
-      const D2 = W6.FarmhandDispensary, d = D2 && typeof D2.dose === "function" ? D2.dose("fillout") : null;
+      const D2 = W7.FarmhandDispensary, d = D2 && typeof D2.dose === "function" ? D2.dose("fillout") : null;
       if (!d) return null;
       return { p: d.p === "belly" || d.p === "ass" ? d.p : "cup", x: Math.max(1, Math.min(5, Math.round(Number(d.x) || 1))), half: Number(d.left) < FILL_EASE_MS };
     } catch (e) {
@@ -14129,7 +14151,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function grownAll() {
     const out = { cup: 0, cock: 0, balls: 0 };
     try {
-      const D2 = W6.FarmhandDispensary, g = D2 && typeof D2.grow === "function" ? D2.grow() : null;
+      const D2 = W7.FarmhandDispensary, g = D2 && typeof D2.grow === "function" ? D2.grow() : null;
       if (g) for (const k of Object.keys(out)) out[k] = Math.round(Number(g[k]) || 0);
     } catch (e) {
     }
@@ -14138,7 +14160,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var grownCup = () => grownAll().cup;
   function seedBelly() {
     try {
-      const D2 = W6.FarmhandDispensary, n = D2 && typeof D2.seedBelly === "function" ? Number(D2.seedBelly()) : 0;
+      const D2 = W7.FarmhandDispensary, n = D2 && typeof D2.seedBelly === "function" ? Number(D2.seedBelly()) : 0;
       return Math.max(0, Math.min(4, Math.round(n) || 0));
     } catch (e) {
       return 0;
@@ -14154,7 +14176,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   var fillSig = "";
   function drawnBodyRedrawFor(mn) {
-    if (W6.Player && Number(mn) === W6.Player.MemberNumber) redraw(60);
+    if (W7.Player && Number(mn) === W7.Player.MemberNumber) redraw(60);
     else if (others.has(Number(mn))) redrawMn(Number(mn), 60);
   }
   var drawnBodyOn = () => !!S.on;
@@ -14222,7 +14244,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       made.set(cv, p);
       return null;
     }
-    const c = W6.document.createElement("canvas");
+    const c = W7.document.createElement("canvas");
     c.width = x1 - x0 + 1;
     c.height = y1 - y0 + 1;
     c.getContext("2d").drawImage(cv, -x0, -y0);
@@ -14241,17 +14263,17 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       gone.add(src);
       n++;
       try {
-        const m = W6.GLDrawImageCache;
+        const m = W7.GLDrawImageCache;
         if (m && typeof m.delete === "function") m.delete(src);
       } catch (e) {
       }
       try {
-        const m = W6.DrawImageCache;
+        const m = W7.DrawImageCache;
         if (m && typeof m.delete === "function") m.delete(src);
       } catch (e) {
       }
       try {
-        const gl = W6.GLDrawCanvas && W6.GLDrawCanvas.GL, tc = gl && gl.textureCache;
+        const gl = W7.GLDrawCanvas && W7.GLDrawCanvas.GL, tc = gl && gl.textureCache;
         const t2 = tc && tc.get(src);
         if (t2) {
           if (t2.texture) gl.deleteTexture(t2.texture);
@@ -14266,7 +14288,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     for (const [mn, o] of others) if (o.E && Date.now() - o.at > 12e4 && !charOf(mn)) o.E = null;
     return n;
   }
-  var charOf = (mn) => W6.Player && W6.Player.MemberNumber === mn ? W6.Player : (W6.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
+  var charOf = (mn) => W7.Player && W7.Player.MemberNumber === mn ? W7.Player : (W7.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
   var itemOf = (C3, g) => C3 && Array.isArray(C3.Appearance) ? C3.Appearance.find((a) => a && a.Asset && a.Asset.Group && a.Asset.Group.Name === g) : void 0;
   var againT = /* @__PURE__ */ new Map();
   var drewAt = /* @__PURE__ */ new Map();
@@ -14285,7 +14307,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       drewAt.set(mn, t);
       try {
         const C3 = charOf(mn);
-        if (C3 && typeof W6.CharacterLoadCanvas === "function") W6.CharacterLoadCanvas(C3);
+        if (C3 && typeof W7.CharacterLoadCanvas === "function") W7.CharacterLoadCanvas(C3);
       } catch (e) {
         warnSome("[Farmhand Companion] drawn body redraw:", e);
       }
@@ -14293,15 +14315,15 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     againT.set(mn, setTimeout(go, soon || 60));
   }
   var redraw = (soon) => {
-    if (W6.Player) redrawMn(W6.Player.MemberNumber, soon);
+    if (W7.Player) redrawMn(W7.Player.MemberNumber, soon);
   };
   var DRAWING_STAMP = true ? "2adb791b20da" : "dev";
   var fits = null;
   function fitStore() {
     if (fits !== null) return fits || null;
-    if (!W6.GameVersion) return null;
+    if (!W7.GameVersion) return null;
     try {
-      fits = typeof W6.FarmFitStore === "function" && (W6.indexedDB || W6.__bccAgent && W6.__bccAgent.fits) ? W6.FarmFitStore({ stamp: DRAWING_STAMP + "|" + W6.GameVersion }) : false;
+      fits = typeof W7.FarmFitStore === "function" && (W7.indexedDB || W7.__bccAgent && W7.__bccAgent.fits) ? W7.FarmFitStore({ stamp: DRAWING_STAMP + "|" + W7.GameVersion }) : false;
     } catch (e) {
       fits = false;
     }
@@ -14309,7 +14331,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   var learnedAt = /* @__PURE__ */ new WeakMap();
   function bodyId(mn) {
-    const m = mn == null ? W6.Player && W6.Player.MemberNumber : mn;
+    const m = mn == null ? W7.Player && W7.Player.MemberNumber : mn;
     return m ? "m" + m : "";
   }
   function learnInto(E, mn) {
@@ -14350,11 +14372,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return st4 ? st4.clear() : Promise.resolve();
   }
   function makeEngine(mn) {
-    if (!W6.FarmBelly) W6.FarmBelly = bellyDrawing;
-    if (typeof W6.FarmBodyEngine !== "function" || !W6.FarmBreasts) return null;
+    if (!W7.FarmBelly) W7.FarmBelly = bellyDrawing;
+    if (typeof W7.FarmBodyEngine !== "function" || !W7.FarmBreasts) return null;
     loadCock();
-    const who2 = mn == null ? () => W6.Player || null : () => charOf(mn);
-    const E = W6.FarmBodyEngine({
+    const who2 = mn == null ? () => W7.Player || null : () => charOf(mn);
+    const E = W7.FarmBodyEngine({
       S: { get C() {
         return who2();
       } },
@@ -14369,8 +14391,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       // how open their nipples are (The Farmhand's Dispensary: the Nipple Dilator, its leeches, a trained stretch; Nov 18)
       nipOpen: () => {
         try {
-          const D2 = W6.FarmhandDispensary;
-          return D2 && typeof D2.nipples === "function" ? D2.nipples(mn == null ? W6.Player && W6.Player.MemberNumber : mn) : 0;
+          const D2 = W7.FarmhandDispensary;
+          return D2 && typeof D2.nipples === "function" ? D2.nipples(mn == null ? W7.Player && W7.Player.MemberNumber : mn) : 0;
         } catch (e) {
           return 0;
         }
@@ -14386,7 +14408,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return E;
   }
   function engine() {
-    if (!mine2.E && W6.Player) mine2.E = makeEngine(null);
+    if (!mine2.E && W7.Player) mine2.E = makeEngine(null);
     if (mine2.E) apply(mine2.E, eff());
     return mine2.E;
   }
@@ -14394,7 +14416,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function apply(E, s) {
     if (!E) return;
     const B = E.BREAST, b = s.breast || {};
-    B.cup = Math.max(0, Math.min(W6.FarmBreasts.CUPS.length - 1, Math.round(Number(s.cup) || 0)));
+    B.cup = Math.max(0, Math.min(W7.FarmBreasts.CUPS.length - 1, Math.round(Number(s.cup) || 0)));
     for (const k of ["full", "hang", "apart", "x", "y", "nip", "nipY", "nipX"]) if (typeof b[k] === "number" && isFinite(b[k])) B[k] = b[k];
     B.wear = s.wear && typeof s.wear === "object" ? Object.assign({}, s.wear) : {};
     const kept2 = JSON.stringify([B.cup, b, B.wear, s.auto !== false, s.tuck !== false, s.dress !== false, s.mould || {}]);
@@ -14421,7 +14443,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     for (const it of s.mould && s.mould.items || []) E.MOULD.items.add(String(it));
     for (const [k, m] of Object.entries(s.mould && s.mould.mode || {})) if (E.MOULD.items.has(k)) E.MOULD.mode.set(k, String(m));
     const g = s.gen || {};
-    E.GEN.drawn = !!(W6.FarmCock && W6.FarmCock.hasStamps("human"));
+    E.GEN.drawn = !!(W7.FarmCock && W7.FarmCock.hasStamps("human"));
     E.GEN.kind = "human";
     E.GEN.knot = false;
     E.GEN.girth = 1;
@@ -14433,10 +14455,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var COCK_HOST = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/cock/v1/";
   var cockAsked = false;
   function loadCock() {
-    if (cockAsked || !W6.FarmCock || typeof W6.FarmCock.loadStamps !== "function") return;
+    if (cockAsked || !W7.FarmCock || typeof W7.FarmCock.loadStamps !== "function") return;
     cockAsked = true;
     try {
-      W6.FarmCock.loadStamps(COCK_HOST, () => {
+      W7.FarmCock.loadStamps(COCK_HOST, () => {
         if (mine2.E) apply(mine2.E, eff());
         if (S.on) redraw(60);
         for (const [mn, o] of others) if (o.E) {
@@ -14484,7 +14506,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var shareOf = (s) => ({ cup: s.cup, breast: s.breast, wear: s.wear, belly: s.belly, auto: s.auto, tuck: s.tuck, dress: s.dress, mould: s.mould, gen: s.gen });
   var send = (type, data) => {
     try {
-      if (W6.ServerSend && W6.ServerPlayerIsInChatRoom && W6.ServerPlayerIsInChatRoom()) W6.ServerSend("ChatRoomChat", makeMsg(type, data));
+      if (W7.ServerSend && W7.ServerPlayerIsInChatRoom && W7.ServerPlayerIsInChatRoom()) W7.ServerSend("ChatRoomChat", makeMsg(type, data));
     } catch (e) {
     }
   };
@@ -14530,7 +14552,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   function onBodyMsg(m) {
     const mn = m.from;
-    if (!mn || W6.Player && mn === W6.Player.MemberNumber || onBot()) return;
+    if (!mn || W7.Player && mn === W7.Player.MemberNumber || onBot()) return;
     if (m.type === "bodyAsk") {
       if (S.on) setTimeout(() => tell(true), 300 + Math.random() * 1500);
       return;
@@ -14568,11 +14590,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var putOff = 0;
   var framesOk = false;
   var builds = [];
-  var nowMs = () => W6.performance && typeof W6.performance.now === "function" ? W6.performance.now() : Date.now();
+  var nowMs = () => W7.performance && typeof W7.performance.now === "function" ? W7.performance.now() : Date.now();
   function frameTick() {
     frame++;
     try {
-      W6.requestAnimationFrame(frameTick);
+      W7.requestAnimationFrame(frameTick);
     } catch (e) {
       framesOk = false;
     }
@@ -14583,21 +14605,21 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       frameAt = frame;
       spent = 0;
     }
-    return spent < SPREAD_MS || C3 === W6.Player || !C3.Canvas || !seeOthers || typeof C3.MemberNumber !== "number" || !others.has(C3.MemberNumber);
+    return spent < SPREAD_MS || C3 === W7.Player || !C3.Canvas || !seeOthers || typeof C3.MemberNumber !== "number" || !others.has(C3.MemberNumber);
   }
   function later(C3) {
     putOff++;
     try {
-      W6.requestAnimationFrame(() => {
+      W7.requestAnimationFrame(() => {
         C3.MustDraw = true;
       });
     } catch (e) {
       C3.MustDraw = true;
     }
   }
-  var nameOf = (C3) => C3 === W6.Player ? "you" : String(C3 && (C3.Nickname || C3.Name) || "somebody") + (C3 && C3.MemberNumber ? " (" + C3.MemberNumber + ")" : "");
+  var nameOf = (C3) => C3 === W7.Player ? "you" : String(C3 && (C3.Nickname || C3.Name) || "somebody") + (C3 && C3.MemberNumber ? " (" + C3.MemberNumber + ")" : "");
   function engineOf(C3) {
-    if (C3 === W6.Player) return mine2.E;
+    if (C3 === W7.Player) return mine2.E;
     const o = C3 && typeof C3.MemberNumber === "number" ? others.get(C3.MemberNumber) : null;
     return o ? o.E : null;
   }
@@ -14640,7 +14662,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (p.slow.length) lines.push("  the slowest pieces: " + p.slow.map((s) => s.label + " on " + s.who + " " + s.ms + " ms" + (s.made ? ", drawn fresh" : "")).join(" \xB7 "));
     lines.push("  waited a frame: " + p.putOff + " times" + (p.kept.length ? " \xB7 keepin': " + p.kept.map(([who2, mb]) => who2 + " " + mb + " MB").join(", ") : ""));
     const fs = fitStoreStats();
-    lines.push("  fittin' in the background: " + (bgOn ? "on" + (W6.CurrentScreen === "ChatRoom" ? "" : " (not on this screen)") + " \xB7 last picture kept up " + BG.held + " times, drawn again " + BG.rounds + " times, shown part-done " + BG.part + ", let through after " + HOLD_MS / 1e3 + " s " + BG.let + (BG.gaveUp ? ", never finished so fitted all at once " + BG.gaveUp : "") : "off (/farmfits bg on)"));
+    lines.push("  fittin' in the background: " + (bgOn ? "on" + (W7.CurrentScreen === "ChatRoom" ? "" : " (not on this screen)") + " \xB7 last picture kept up " + BG.held + " times, drawn again " + BG.rounds + " times, shown part-done " + BG.part + ", let through after " + HOLD_MS / 1e3 + " s " + BG.let + (BG.gaveUp ? ", never finished so fitted all at once " + BG.gaveUp : "") : "off (/farmfits bg on)"));
     lines.push("  saved fits: " + (fs.on ? fs.count + " saved (" + fs.mb + " MB), " + fs.taken + " used this time, " + fs.kept + " saved this time" + (fs.waiting ? ", " + fs.waiting + " waitin' to save" : "") + (fs.shared ? " \xB7 kept by the BC Client for all your accounts, " + (fs.pulled || 0) + " brought in from the others this time" : "") : "off" + (fs.why ? ", " + fs.why : "")) + " \xB7 /farmfits clear starts them over" + (fs.shared ? " (for every account)" : ""));
     return lines.join("\n");
   }
@@ -14670,7 +14692,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var BG = { held: 0, rounds: 0, part: 0, let: 0, gaveUp: 0 };
   var sheet = (c) => !!c && typeof c.getContext === "function" && c.width > 0 && c.height > 0;
   function lazyFor(C3) {
-    if (!bgOn || W6.CurrentScreen !== "ChatRoom") return null;
+    if (!bgOn || W7.CurrentScreen !== "ChatRoom") return null;
     if ((noLazy.get(C3) || 0) > Date.now()) return null;
     const E = engineOf(C3);
     return E && typeof E.lazyTally === "function" ? E : null;
@@ -14681,7 +14703,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     spare = null;
     if (!s || !fits3(s[0]) || !fits3(s[1])) {
       const mk3 = () => {
-        const c = W6.document.createElement("canvas");
+        const c = W7.document.createElement("canvas");
         c.width = cv.width;
         c.height = cv.height;
         return c;
@@ -14757,15 +14779,15 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     rounds.add(C3);
     const go = () => {
       rounds.delete(C3);
-      if (C3 === W6.Player || (W6.ChatRoomCharacter || []).includes(C3)) {
+      if (C3 === W7.Player || (W7.ChatRoomCharacter || []).includes(C3)) {
         BG.rounds++;
         C3.MustDraw = true;
       }
     };
     if (!ms) {
       try {
-        if (typeof W6.requestIdleCallback === "function") {
-          W6.requestIdleCallback(go, { timeout: 250 });
+        if (typeof W7.requestIdleCallback === "function") {
+          W7.requestIdleCallback(go, { timeout: 250 });
           return;
         }
       } catch (e) {
@@ -14783,7 +14805,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }
     return Object.assign({ on: bgOn }, BG);
   }
-  if (W6.__FARMHAND_TEST__) W6.__fitBackground = { BG, fullShown, heldSince, stuckSince, noLazy, get spare() {
+  if (W7.__FARMHAND_TEST__) W7.__fitBackground = { BG, fullShown, heldSince, stuckSince, noLazy, get spare() {
     return spare;
   } };
   var spreadHooked = false;
@@ -14842,7 +14864,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         const C3 = args[0];
         if (!C3 || onBot()) return next(args);
         let E = null;
-        if (C3 === W6.Player || C3.CharacterID === "HypnosisAddonIllusion") {
+        if (C3 === W7.Player || C3.CharacterID === "HypnosisAddonIllusion") {
           if (S.on) E = mine2.E || engine();
         } else if (seeOthers && typeof C3.MemberNumber === "number") {
           const o = others.get(C3.MemberNumber);
@@ -14876,7 +14898,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             shadowAgain = Date.now();
             setTimeout(() => {
               try {
-                if (typeof W6.CharacterLoadCanvas === "function") W6.CharacterLoadCanvas(C3);
+                if (typeof W7.CharacterLoadCanvas === "function") W7.CharacterLoadCanvas(C3);
               } catch (e) {
               }
             }, 1200);
@@ -14911,7 +14933,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     });
     setInterval(prune, 2e4);
     setInterval(saveLearned, 3e4);
-    if (typeof W6.requestAnimationFrame === "function") {
+    if (typeof W7.requestAnimationFrame === "function") {
       framesOk = true;
       frameTick();
     }
@@ -14922,7 +14944,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     openFits(0);
     setTimeout(() => {
       if (S.on && engine()) {
-        W6.__farmDrawnBody = true;
+        W7.__farmDrawnBody = true;
         redraw(500);
       }
       hook();
@@ -14931,7 +14953,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }, 3e3);
   }
   function drawnBodyState() {
-    const up = itemOf(W6.Player, "BodyUpper"), cups = W6.FarmBreasts && W6.FarmBreasts.CUPS || [], e = eff();
+    const up = itemOf(W7.Player, "BodyUpper"), cups = W7.FarmBreasts && W7.FarmBreasts.CUPS || [], e = eff();
     return {
       on: !!S.on,
       cup: e.cup,
@@ -14982,9 +15004,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         return say5 && say5("The drawn body didn't load. Reload the page and try again.");
       }
       bellyTrial(0);
-      W6.__farmDrawnBody = true;
+      W7.__farmDrawnBody = true;
       hook();
-    } else W6.__farmDrawnBody = false;
+    } else W7.__farmDrawnBody = false;
     tell(true);
     redraw(60);
     setTimeout(() => redraw(0), 800);
@@ -15009,7 +15031,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (say5) say5(on4 ? "You'll see other people's drawn bodies." : "Other people are drawn the game's own way on your screen.");
   }
   function drawnBodyCup(i, say5) {
-    const n = W6.FarmBreasts ? W6.FarmBreasts.CUPS.length : 21;
+    const n = W7.FarmBreasts ? W7.FarmBreasts.CUPS.length : 21;
     if (i === "auto") {
       S.cupSet = false;
       save();
@@ -15049,7 +15071,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     try {
       const t = String(text3 || "").trim();
       if (!t.startsWith(CODE_HEAD)) throw new Error("that isn't a code from the studio (it starts with " + CODE_HEAD + ")");
-      const raw = W6.LZString && typeof W6.LZString.decompressFromBase64 === "function" ? W6.LZString.decompressFromBase64(t.slice(CODE_HEAD.length)) : null;
+      const raw = W7.LZString && typeof W7.LZString.decompressFromBase64 === "function" ? W7.LZString.decompressFromBase64(t.slice(CODE_HEAD.length)) : null;
       const d = raw && JSON.parse(raw);
       if (!d || typeof d !== "object" || d.v !== 1) throw new Error("the code is damaged or from a newer studio");
       return take(d, say5, "from the code");
@@ -15086,7 +15108,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
 
   // extension/src/localsave.js
-  var W7 = window;
+  var W8 = window;
   var MINE = /^(fhc-|farmhand-)/;
   var S2 = { db: null, dir: null, perm: "none", at: 0, last: "", err: "" };
   var onChange = () => {
@@ -15095,7 +15117,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (S2.db) return S2.db;
     S2.db = new Promise((ok2, no) => {
       try {
-        const rq = W7.indexedDB.open("farmhand-companion", 1);
+        const rq = W8.indexedDB.open("farmhand-companion", 1);
         rq.onupgradeneeded = () => {
           try {
             rq.result.createObjectStore("kv");
@@ -15130,14 +15152,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       tx.onerror = () => no(tx.error);
     });
   }
-  var me3 = () => W7.Player && W7.Player.MemberNumber || 0;
+  var me3 = () => W8.Player && W8.Player.MemberNumber || 0;
   var fileName = () => "farmhand-companion-" + (me3() || "player") + ".json";
   function snapshot(version) {
     const data = {};
     try {
-      for (let i = 0; i < W7.localStorage.length; i++) {
-        const k = W7.localStorage.key(i);
-        if (k && MINE.test(k)) data[k] = W7.localStorage.getItem(k);
+      for (let i = 0; i < W8.localStorage.length; i++) {
+        const k = W8.localStorage.key(i);
+        if (k && MINE.test(k)) data[k] = W8.localStorage.getItem(k);
       }
     } catch (e) {
     }
@@ -15162,11 +15184,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (force || S2.err !== errWas) onChange();
   }
   function localSaveState() {
-    return { can: typeof W7.showDirectoryPicker === "function", folder: S2.dir ? S2.dir.name : "", perm: S2.perm, at: S2.at, err: S2.err, file: fileName() };
+    return { can: typeof W8.showDirectoryPicker === "function", folder: S2.dir ? S2.dir.name : "", perm: S2.perm, at: S2.at, err: S2.err, file: fileName() };
   }
   async function localSavePick(version) {
     try {
-      const d = await W7.showDirectoryPicker({ id: "bnb-farm", mode: "readwrite" });
+      const d = await W8.showDirectoryPicker({ id: "bnb-farm", mode: "readwrite" });
       S2.dir = d;
       S2.perm = "granted";
       await put("dir", d);
@@ -15189,7 +15211,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return writeNow(version, true);
   }
   function localSaveLoad(say5) {
-    const inp = W7.document.createElement("input");
+    const inp = W8.document.createElement("input");
     inp.type = "file";
     inp.accept = ".json,application/json";
     inp.onchange = () => {
@@ -15206,18 +15228,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           return;
         }
         const keys = Object.keys(d.data).filter((k) => MINE.test(k) && typeof d.data[k] === "string");
-        if (!W7.confirm("Load these settings?\n\n" + f.name + (d.savedAt ? "\nsaved " + new Date(d.savedAt).toLocaleString() : "") + "\n" + keys.length + " things in it.\n\nWhat this browser has now is replaced, and the page reloads.")) return;
+        if (!W8.confirm("Load these settings?\n\n" + f.name + (d.savedAt ? "\nsaved " + new Date(d.savedAt).toLocaleString() : "") + "\n" + keys.length + " things in it.\n\nWhat this browser has now is replaced, and the page reloads.")) return;
         try {
-          for (let i = W7.localStorage.length - 1; i >= 0; i--) {
-            const k = W7.localStorage.key(i);
-            if (k && MINE.test(k) && !(k in d.data)) W7.localStorage.removeItem(k);
+          for (let i = W8.localStorage.length - 1; i >= 0; i--) {
+            const k = W8.localStorage.key(i);
+            if (k && MINE.test(k) && !(k in d.data)) W8.localStorage.removeItem(k);
           }
-          for (const k of keys) W7.localStorage.setItem(k, d.data[k]);
+          for (const k of keys) W8.localStorage.setItem(k, d.data[k]);
         } catch (e) {
           say5 && say5("Couldn't load it: " + (e && e.message || e));
           return;
         }
-        W7.location.reload();
+        W8.location.reload();
       });
     };
     inp.click();
@@ -15509,14 +15531,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       c.height = img2.height;
       const x = c.getContext("2d");
       x.drawImage(img2, 0, 0);
-      const W44 = c.width, H2 = c.height, d = x.getImageData(0, 0, W44, H2).data, seen4 = new Uint8Array(W44 * H2), out = [];
-      for (let i = 0; i < W44 * H2; i++) {
+      const W45 = c.width, H2 = c.height, d = x.getImageData(0, 0, W45, H2).data, seen4 = new Uint8Array(W45 * H2), out = [];
+      for (let i = 0; i < W45 * H2; i++) {
         if (seen4[i] || d[i * 4 + 3] < 16) continue;
         const q2 = [i];
         seen4[i] = 1;
-        let x0 = W44, y0 = H2, x1 = 0, y1 = 0, n = 0;
+        let x0 = W45, y0 = H2, x1 = 0, y1 = 0, n = 0;
         while (q2.length) {
-          const p = q2.pop(), px = p % W44, py = p / W44 | 0;
+          const p = q2.pop(), px = p % W45, py = p / W45 | 0;
           n++;
           if (px < x0) x0 = px;
           if (px > x1) x1 = px;
@@ -15524,8 +15546,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           if (py > y1) y1 = py;
           for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
             const nx = px + dx, ny = py + dy;
-            if (nx < 0 || ny < 0 || nx >= W44 || ny >= H2) continue;
-            const k = ny * W44 + nx;
+            if (nx < 0 || ny < 0 || nx >= W45 || ny >= H2) continue;
+            const k = ny * W45 + nx;
             if (!seen4[k] && d[k * 4 + 3] >= 16) {
               seen4[k] = 1;
               q2.push(k);
@@ -16039,10 +16061,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
 
   // extension/src/messes.js
-  var cleanBrand = (b) => W8.FarmBrand.clean(b);
-  var brandReady = (b) => W8.FarmBrand.ready(b);
-  var paintBrand = (...a) => W8.FarmBrand.paint(...a);
-  var W8 = window;
+  var cleanBrand = (b) => W9.FarmBrand.clean(b);
+  var brandReady = (b) => W9.FarmBrand.ready(b);
+  var paintBrand = (...a) => W9.FarmBrand.paint(...a);
+  var W9 = window;
   var KEY2 = "farmhand-messes";
   var MAX = 60;
   var ROSY_KEY = "farmhand-rosy";
@@ -16077,7 +16099,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     tell2(true);
     redrawMe();
   }
-  var onBot2 = () => !!(W8.Player && W8.Player.MemberNumber === BOT_MEMBER);
+  var onBot2 = () => !!(W9.Player && W9.Player.MemberNumber === BOT_MEMBER);
   var sdk3 = null;
   var hooked4 = false;
   var mine3 = [];
@@ -16139,13 +16161,13 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     } catch (e) {
     }
   }
-  var ok = (e) => e && typeof e.k === "string" && W8.FarmMess && W8.FarmMess.KINDS[e.k] && Array.isArray(e.a) && Number.isFinite(e.s);
-  var clean2 = (list2) => Array.isArray(list2) ? list2.filter(ok).slice(-MAX).map((e) => ({ k: e.k, a: e.a.filter((x) => typeof x === "string" && W8.FarmMess.AREAS[x]).slice(0, 6), s: e.s | 0, t: +e.t || 0, m: Math.max(0.5, Math.min(3, Number(e.m) || 1)) })) : [];
+  var ok = (e) => e && typeof e.k === "string" && W9.FarmMess && W9.FarmMess.KINDS[e.k] && Array.isArray(e.a) && Number.isFinite(e.s);
+  var clean2 = (list2) => Array.isArray(list2) ? list2.filter(ok).slice(-MAX).map((e) => ({ k: e.k, a: e.a.filter((x) => typeof x === "string" && W9.FarmMess.AREAS[x]).slice(0, 6), s: e.s | 0, t: +e.t || 0, m: Math.max(0.5, Math.min(3, Number(e.m) || 1)) })) : [];
   function messFromMark(m) {
-    DIAG2.marks.push({ at: Date.now(), mess: m && m.mess, splat: m && m.splat, farmMess: !!W8.FarmMess });
+    DIAG2.marks.push({ at: Date.now(), mess: m && m.mess, splat: m && m.splat, farmMess: !!W9.FarmMess });
     if (DIAG2.marks.length > 5) DIAG2.marks.shift();
-    if (!m || !Array.isArray(m.splat) || !m.splat.length || !W8.FarmMess) return false;
-    const kind = typeof m.mess === "string" && W8.FarmMess.KINDS[m.mess] ? m.mess : (typeof m.color === "string" ? BY_COLOR[m.color.toLowerCase()] : null) || "cum";
+    if (!m || !Array.isArray(m.splat) || !m.splat.length || !W9.FarmMess) return false;
+    const kind = typeof m.mess === "string" && W9.FarmMess.KINDS[m.mess] ? m.mess : (typeof m.color === "string" ? BY_COLOR[m.color.toLowerCase()] : null) || "cum";
     const a = [];
     for (const x of m.splat) {
       const k = AREA_OF[x];
@@ -16179,7 +16201,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   var send2 = (type, data) => {
     try {
-      if (W8.ServerSend && W8.ServerPlayerIsInChatRoom && W8.ServerPlayerIsInChatRoom()) W8.ServerSend("ChatRoomChat", makeMsg(type, data));
+      if (W9.ServerSend && W9.ServerPlayerIsInChatRoom && W9.ServerPlayerIsInChatRoom()) W9.ServerSend("ChatRoomChat", makeMsg(type, data));
     } catch (e) {
     }
   };
@@ -16200,7 +16222,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   function onMessMsg(m) {
     const mn = m.from;
-    if (!mn || W8.Player && mn === W8.Player.MemberNumber || onBot2()) return;
+    if (!mn || W9.Player && mn === W9.Player.MemberNumber || onBot2()) return;
     if (m.type === "messAsk") {
       if (mine3.length || myBrand || rosyLevel(myRosy) > 0.01) setTimeout(() => tell2(), 300 + Math.random() * 1500);
       return;
@@ -16217,25 +16239,25 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     redrawMn2(mn);
     if (brand && !brandReady(brand)) setTimeout(() => redrawMn2(mn), 600);
   }
-  var charOf2 = (mn) => W8.Player && W8.Player.MemberNumber === mn ? W8.Player : (W8.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
+  var charOf2 = (mn) => W9.Player && W9.Player.MemberNumber === mn ? W9.Player : (W9.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
   var againT2 = /* @__PURE__ */ new Map();
   function redrawMn2(mn, soon) {
     clearTimeout(againT2.get(mn));
     againT2.set(mn, setTimeout(() => {
       try {
         const C3 = charOf2(mn);
-        if (C3 && typeof W8.CharacterLoadCanvas === "function") W8.CharacterLoadCanvas(C3);
+        if (C3 && typeof W9.CharacterLoadCanvas === "function") W9.CharacterLoadCanvas(C3);
       } catch (e) {
       }
     }, soon || 80));
   }
   var redrawMe = () => {
-    if (W8.Player) redrawMn2(W8.Player.MemberNumber);
+    if (W9.Player) redrawMn2(W9.Player.MemberNumber);
   };
-  var listFor = (C3) => C3 === W8.Player ? mine3 : woNoMess(C3.MemberNumber) ? [] : (others2.get(C3.MemberNumber) || {}).list || [];
-  var brandFor = (C3) => C3 === W8.Player ? myBrand : (others2.get(C3.MemberNumber) || {}).brand || null;
+  var listFor = (C3) => C3 === W9.Player ? mine3 : woNoMess(C3.MemberNumber) ? [] : (others2.get(C3.MemberNumber) || {}).list || [];
+  var brandFor = (C3) => C3 === W9.Player ? myBrand : (others2.get(C3.MemberNumber) || {}).brand || null;
   var rosyFor = (C3) => {
-    const r = C3 === W8.Player ? myRosy : woNoMess(C3.MemberNumber) ? null : (others2.get(C3.MemberNumber) || {}).rosy;
+    const r = C3 === W9.Player ? myRosy : woNoMess(C3.MemberNumber) ? null : (others2.get(C3.MemberNumber) || {}).rosy;
     return Math.round(rosyLevel(r) * 20) / 20;
   };
   var rosyStep = /* @__PURE__ */ new Map();
@@ -16249,7 +16271,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     imgs.set(src, i);
     return null;
   }
-  if (W8.FarmMess && W8.FarmMess.loadStamps) W8.FarmMess.loadStamps("").then((n) => {
+  if (W9.FarmMess && W9.FarmMess.loadStamps) W9.FarmMess.loadStamps("").then((n) => {
     if (n) {
       redrawMe();
       for (const mn of others2.keys()) redrawMn2(mn);
@@ -16263,17 +16285,17 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     setTimeout(() => {
       for (const p of made2.values()) if (p.src === src) return;
       try {
-        const m = W8.GLDrawImageCache;
+        const m = W9.GLDrawImageCache;
         if (m && typeof m.delete === "function") m.delete(src);
       } catch (e) {
       }
       try {
-        const m = W8.DrawImageCache;
+        const m = W9.DrawImageCache;
         if (m && typeof m.delete === "function") m.delete(src);
       } catch (e) {
       }
       try {
-        const gl = W8.GLDrawCanvas && W8.GLDrawCanvas.GL, tc = gl && gl.textureCache;
+        const gl = W9.GLDrawCanvas && W9.GLDrawCanvas.GL, tc = gl && gl.textureCache;
         const t2 = tc && tc.get(src);
         if (t2) {
           if (t2.texture) gl.deleteTexture(t2.texture);
@@ -16330,16 +16352,16 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         const top = tits ? Math.max(belly.y, tits.y + tits.h * 0.8) : belly.y, bottom = belly.y + belly.h, shows = Math.max(30, bottom - top);
         return [Math.round(belly.x + belly.w / 2), Math.round(Math.min(bottom - 20, top + shows * 0.45)), Math.round(Math.max(40, Math.min(70, belly.w * 0.25, shows * 0.6)))];
       }
-      const A = W8.FarmMess.AREAS[n];
+      const A = W9.FarmMess.AREAS[n];
       return [A[0] + ox, A[1] + over + oy, A[2]];
     });
   }
-  W8.__farmMessSpots = (body2, names2, seed) => messSpots(body2, names2, W8.CanvasUpperOverflow || 700, seed);
-  W8.__farmMessPart = partOf;
+  W9.__farmMessSpots = (body2, names2, seed) => messSpots(body2, names2, W9.CanvasUpperOverflow || 700, seed);
+  W9.__farmMessPart = partOf;
   var nameOf2 = (b) => typeof b[0] === "string" ? b[0] : "drawn " + b[3] + " " + b[0].width + "x" + b[0].height;
   function paintRosy(g, mask, v, ox, oy, over) {
     if (!(v > 0.01) || !mask) return;
-    const t = W8.document.createElement("canvas");
+    const t = W9.document.createElement("canvas");
     t.width = g.canvas.width;
     t.height = g.canvas.height;
     const tg = t.getContext("2d");
@@ -16365,9 +16387,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     tg.drawImage(mask, 0, 0);
     g.drawImage(t, 0, 0);
   }
-  W8.__farmRosyPaint = paintRosy;
+  W9.__farmRosyPaint = paintRosy;
   function messPicture(C3, list2, body2, brand, rosy) {
-    const over = W8.CanvasUpperOverflow || 700, h2 = C3.Canvas && C3.Canvas.height || 1e3 + over;
+    const over = W9.CanvasUpperOverflow || 700, h2 = C3.Canvas && C3.Canvas.height || 1e3 + over;
     const up = body2.find((b) => typeof b[0] === "string" && /\/BodyUpper\//.test(b[0])), ox = up ? up[1] : 0, oy = up ? up[2] - over : 0;
     const age = (e) => Math.min(5, Math.floor((Date.now() - (e.t || 0)) / 6e4));
     const key3 = JSON.stringify(list2) + "|" + JSON.stringify(brand) + (brand && brandReady(brand) ? "+" : "-") + "|r" + (rosy || 0) + "|" + list2.map(age).join("") + "|" + body2.map((b) => nameOf2(b) + "@" + Math.round(b[1]) + "," + Math.round(b[2])).join(";");
@@ -16375,7 +16397,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (was2 && was2.key === key3) return was2;
     let mask = null;
     if (body2.length) {
-      mask = W8.document.createElement("canvas");
+      mask = W9.document.createElement("canvas");
       mask.width = 500;
       mask.height = h2;
       const mg = mask.getContext("2d");
@@ -16385,7 +16407,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         mg.drawImage(i, x, y);
       }
     }
-    const c = W8.document.createElement("canvas");
+    const c = W9.document.createElement("canvas");
     c.width = 500;
     c.height = h2;
     const g = c.getContext("2d");
@@ -16400,8 +16422,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     } catch (e) {
       console.warn("[Farmhand Companion] brand:", e);
     }
-    for (const e of list2) W8.FarmMess.paintOn(g, mask, e.k, { at: at(e.a, e.s), seed: e.s, amount: e.m || 1, runX: 0.55 + 0.09 * age(e) });
-    if (typeof W8.GLDrawLoadTransient === "function") {
+    for (const e of list2) W9.FarmMess.paintOn(g, mask, e.k, { at: at(e.a, e.s), seed: e.s, amount: e.m || 1, runX: 0.55 + 0.09 * age(e) });
+    if (typeof W9.GLDrawLoadTransient === "function") {
       const p2 = { key: key3, src: c, dx: 0, dy: 0 };
       keep(C3.MemberNumber, p2);
       return p2;
@@ -16419,7 +16441,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       keep(C3.MemberNumber, p2);
       return p2;
     }
-    const t = W8.document.createElement("canvas");
+    const t = W9.document.createElement("canvas");
     t.width = x1 - x0 + 1;
     t.height = y1 - y0 + 1;
     t.getContext("2d").drawImage(c, -x0, -y0);
@@ -16442,7 +16464,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     const core = ["BodyUpper", "BodyLower"].filter((c) => before.some((b) => groupOfSrc(b[0]) === c) || !before.length && c === "BodyUpper");
     return core.every((c) => body2.some((b) => groupOfSrc(b[0]) === c));
   }
-  W8.__farmMessLayAt = (seq2, before) => {
+  W9.__farmMessLayAt = (seq2, before) => {
     const body2 = [], was2 = (before || []).map((s) => [s, 0, 0]);
     for (let i = 0; i < seq2.length; i++) {
       const src = seq2[i];
@@ -16460,9 +16482,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     try {
       sdk3.hookFunction("CommonDrawAppearanceBuild", 3, (args, next) => {
         const C3 = args[0], real = args[1];
-        if (!C3 || !real || typeof real.drawImage !== "function" || !W8.FarmMess || onBot2()) return next(args);
+        if (!C3 || !real || typeof real.drawImage !== "function" || !W9.FarmMess || onBot2()) return next(args);
         const list2 = listFor(C3), brand = brandFor(C3), rosy = rosyFor(C3);
-        if (C3 === W8.Player) DIAG2.got++;
+        if (C3 === W9.Player) DIAG2.got++;
         rosyStep.set(C3.MemberNumber, rosy);
         if (!list2.length && !brand && !rosy) return next(args);
         const body2 = [], all = [], sample = [];
@@ -16478,7 +16500,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
               have.add(b[0]);
             }
             const p = messPicture(C3, list2, body2, brand, rosy);
-            if (C3 === W8.Player) {
+            if (C3 === W9.Player) {
               DIAG2.draws++;
               DIAG2.draw = { at: Date.now(), list: list2.length, body: body2.map((b) => nameOf2(b).replace(/^.*Assets\/[^/]+\//, "") + "@" + Math.round(b[1]) + "," + Math.round(b[2])), sample: sample.slice(), canv, pic: p ? p.src ? typeof p.src === "string" ? "picture" : "drawing " + p.src.width + "x" + p.src.height : "empty" : "waiting for the body pictures" };
             }
@@ -16498,7 +16520,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           }
         };
         const seen4 = (name) => (src, x, y, ...rest) => {
-          if (C3 === W8.Player) {
+          if (C3 === W9.Player) {
             if (typeof src === "string") {
               if (sample.length < 6) sample.push(src.replace(/^.*\/(?=[^/]+\/[^/]+$)/, ""));
             } else canv++;
@@ -16550,7 +16572,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     setInterval(() => {
       const fresh2 = (l) => l.some((e) => Date.now() - (e.t || 0) < 6 * 6e4);
       const cooled = (C3) => C3 && (rosyStep.get(C3.MemberNumber) || 0) !== rosyFor(C3);
-      if (fresh2(mine3) || cooled(W8.Player)) redrawMe();
+      if (fresh2(mine3) || cooled(W9.Player)) redrawMe();
       for (const [mn, o] of others2) if (fresh2(o.list) || cooled(charOf2(mn))) redrawMn2(mn);
       if (myRosy && rosyLevel(myRosy) <= 0) {
         myRosy = null;
@@ -16577,7 +16599,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function messDiag() {
     const ago = (t) => t ? Math.round((Date.now() - t) / 1e3) + "s ago" : "never";
     const L = [];
-    L.push("hooked: " + hooked4 + " \xB7 splatter kit: " + !!W8.FarmMess + (W8.FarmMess && W8.FarmMess.KINDS ? " (" + Object.keys(W8.FarmMess.KINDS).length + " kinds)" : ""));
+    L.push("hooked: " + hooked4 + " \xB7 splatter kit: " + !!W9.FarmMess + (W9.FarmMess && W9.FarmMess.KINDS ? " (" + Object.keys(W9.FarmMess.KINDS).length + " kinds)" : ""));
     L.push("on you now: " + mine3.length + (mine3.length ? " \xB7 newest " + mine3[mine3.length - 1].k + " on " + mine3[mine3.length - 1].a.join("+") + ", " + ago(mine3[mine3.length - 1].t) : ""));
     L.push("marks from the bot: " + (DIAG2.marks.length ? DIAG2.marks.map((x) => (x.mess || "?") + " " + ago(x.at)).join(", ") : "none since this page opened"));
     L.push("your body drawn: " + DIAG2.got + " times, with a mess " + DIAG2.draws + " times");
@@ -16588,7 +16610,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
 
   // extension/src/trimpics.js
-  var W9 = window;
+  var W10 = window;
   var LIMIT = 38e7;
   var TARGET = 26e7;
   var IDLE = 5 * 6e4;
@@ -16619,7 +16641,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return { n, loaded, mb: Math.round(b / 1e6), made: made3, madeKB: Math.round(madeK / 1e3) };
   }
   function trimNew(force, idle, target2) {
-    const caches = [W9.GLDrawImageCache, W9.DrawImageCache].filter(isCache);
+    const caches = [W10.GLDrawImageCache, W10.DrawImageCache].filter(isCache);
     if (!caches.length) return 0;
     const now2 = Date.now(), wait2 = idle ?? IDLE, old = [];
     let total = 0;
@@ -16655,9 +16677,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return n;
   }
   function trimPictures(force, idle, target2) {
-    const cache3 = W9.GLDrawImageCache;
-    if (isCache(cache3) || isCache(W9.DrawImageCache)) return trimNew(force, idle, target2);
-    const gl = W9.GLDrawCanvas && W9.GLDrawCanvas.GL, tc = gl && gl.textureCache;
+    const cache3 = W10.GLDrawImageCache;
+    if (isCache(cache3) || isCache(W10.DrawImageCache)) return trimNew(force, idle, target2);
+    const gl = W10.GLDrawCanvas && W10.GLDrawCanvas.GL, tc = gl && gl.textureCache;
     if (!cache3 || !tc || typeof tc.forEach !== "function") return 0;
     let total = bytes(tc);
     if (!force && total <= LIMIT) return 0;
@@ -16696,12 +16718,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var isOnline = (C3) => !!(C3 && typeof C3.AccountName === "string" && C3.AccountName.startsWith("Online-"));
   function letGoOfLeavers(now2) {
     now2 = now2 ?? Date.now();
-    if (!(W9.Player && W9.Player.MemberNumber === BOT_MEMBER)) return 0;
-    if (W9.CurrentScreen !== "ChatRoom" || !W9.ChatRoomData || !Array.isArray(W9.Character) || typeof W9.CharacterDelete !== "function") return 0;
-    const here2 = new Set((W9.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
-    const keep5 = new Set([W9.Player, W9.InformationSheetSelection, W9.CurrentCharacter].filter(Boolean));
+    if (!(W10.Player && W10.Player.MemberNumber === BOT_MEMBER)) return 0;
+    if (W10.CurrentScreen !== "ChatRoom" || !W10.ChatRoomData || !Array.isArray(W10.Character) || typeof W10.CharacterDelete !== "function") return 0;
+    const here2 = new Set((W10.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
+    const keep5 = new Set([W10.Player, W10.InformationSheetSelection, W10.CurrentCharacter].filter(Boolean));
     let n = 0;
-    for (const C3 of W9.Character.slice()) {
+    for (const C3 of W10.Character.slice()) {
       if (!isOnline(C3) || keep5.has(C3)) continue;
       const mn = C3.MemberNumber;
       if (here2.has(mn)) {
@@ -16715,23 +16737,23 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }
       if (now2 - since2 < LEFT_MS) continue;
       try {
-        W9.CharacterDelete(C3, false);
+        W10.CharacterDelete(C3, false);
         n++;
         missing.delete(mn);
       } catch (e) {
       }
     }
-    for (const mn of [...missing.keys()]) if (!W9.Character.some((c) => c && c.MemberNumber === mn)) missing.delete(mn);
+    for (const mn of [...missing.keys()]) if (!W10.Character.some((c) => c && c.MemberNumber === mn)) missing.delete(mn);
     letGo += n;
     return n;
   }
   function leftLoaded() {
-    if (!Array.isArray(W9.Character)) return null;
-    const here2 = new Set((W9.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
-    return W9.Character.filter((C3) => isOnline(C3) && C3 !== W9.Player && !here2.has(C3.MemberNumber)).length;
+    if (!Array.isArray(W10.Character)) return null;
+    const here2 = new Set((W10.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
+    return W10.Character.filter((C3) => isOnline(C3) && C3 !== W10.Player && !here2.has(C3.MemberNumber)).length;
   }
   function trimTick() {
-    const bot = !!(W9.Player && W9.Player.MemberNumber === BOT_MEMBER);
+    const bot = !!(W10.Player && W10.Player.MemberNumber === BOT_MEMBER);
     if (!bot) return trimPictures(false);
     try {
       letGoOfLeavers();
@@ -16742,10 +16764,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   function initTrim(mod3) {
     sdk4 = mod3;
-    W9.__farmTrim = trimPictures;
-    W9.__farmLetGo = letGoOfLeavers;
+    W10.__farmTrim = trimPictures;
+    W10.__farmLetGo = letGoOfLeavers;
     try {
-      if (typeof W9.GLDrawLoadImage === "function") sdk4.hookFunction("GLDrawLoadImage", 0, (args, next) => {
+      if (typeof W10.GLDrawLoadImage === "function") sdk4.hookFunction("GLDrawLoadImage", 0, (args, next) => {
         if (typeof args[1] === "string") seen2.set(args[1], Date.now());
         return next(args);
       });
@@ -16762,7 +16784,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
 
   // extension/src/netguard.js
-  var W10 = window;
+  var W11 = window;
   var LIMIT2 = 40;
   var KEEP = 12;
   var DROPS_KEY = "fhc-drops";
@@ -16813,7 +16835,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   var drops = (() => {
     try {
-      return JSON.parse(W10.localStorage.getItem(DROPS_KEY)) || [];
+      return JSON.parse(W11.localStorage.getItem(DROPS_KEY)) || [];
     } catch (e) {
       return [];
     }
@@ -16833,12 +16855,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     });
     while (drops.length > KEEP) drops.shift();
     try {
-      W10.localStorage.setItem(DROPS_KEY, JSON.stringify(drops));
+      W11.localStorage.setItem(DROPS_KEY, JSON.stringify(drops));
     } catch (e) {
     }
   }
   function watchSocket() {
-    const S5 = W10.ServerSocket;
+    const S5 = W11.ServerSocket;
     if (!S5 || typeof S5.on !== "function") {
       setTimeout(watchSocket, 2e3);
       return;
@@ -16894,8 +16916,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
 
   // extension/src/look.js
-  var W11 = window;
-  var P2 = () => W11.Player;
+  var W12 = window;
+  var P2 = () => W12.Player;
   var WAIT_MS = 900;
   var MAX_MS = 3e3;
   var FEW = 3;
@@ -16915,19 +16937,19 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   function commitLook(next) {
     const C3 = P2();
-    const before = W11.ServerAppearanceBundle(C3.Appearance);
-    W11.ServerAppearanceLoadFromBundle(C3, C3.AssetFamily, next, C3.MemberNumber);
-    if (typeof W11.CharacterRefresh === "function") W11.CharacterRefresh(C3);
+    const before = W12.ServerAppearanceBundle(C3.Appearance);
+    W12.ServerAppearanceLoadFromBundle(C3, C3.AssetFamily, next, C3.MemberNumber);
+    if (typeof W12.CharacterRefresh === "function") W12.CharacterRefresh(C3);
     let ch;
     try {
-      ch = changed(before, W11.ServerAppearanceBundle(C3.Appearance));
+      ch = changed(before, W12.ServerAppearanceBundle(C3.Appearance));
     } catch (e) {
       ch = null;
     }
     if (ch && !ch.size) return;
     if (!ch) whole = true;
     else for (const g of ch) groups.add(g);
-    if (groups.size > FEW || typeof W11.ChatRoomCharacterItemUpdate !== "function" || W11.CurrentScreen !== "ChatRoom") whole = true;
+    if (groups.size > FEW || typeof W12.ChatRoomCharacterItemUpdate !== "function" || W12.CurrentScreen !== "ChatRoom") whole = true;
     if (whole) {
       flushLook();
       return;
@@ -16947,13 +16969,13 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     whole = false;
     if (!C3) return;
     try {
-      if (!all && W11.CurrentScreen === "ChatRoom" && typeof W11.ChatRoomCharacterItemUpdate === "function") {
-        for (const g of list2) W11.ChatRoomCharacterItemUpdate(C3, g);
+      if (!all && W12.CurrentScreen === "ChatRoom" && typeof W12.ChatRoomCharacterItemUpdate === "function") {
+        for (const g of list2) W12.ChatRoomCharacterItemUpdate(C3, g);
         SENT.items += list2.length;
         return;
       }
-      if (typeof W11.ChatRoomCharacterUpdate === "function") {
-        W11.ChatRoomCharacterUpdate(C3);
+      if (typeof W12.ChatRoomCharacterUpdate === "function") {
+        W12.ChatRoomCharacterUpdate(C3);
         SENT.whole++;
       }
     } catch (e) {
@@ -16962,7 +16984,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
 
   // extension/src/botscreen.js
-  var W12 = window;
+  var W13 = window;
   var NAP_MS = 2 * 6e4;
   var prefs = () => ({});
   var skipped = 0;
@@ -16971,19 +16993,19 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var naps = 0;
   var wasNapping = false;
   var roomAt = 0;
-  var onBot3 = () => !!(W12.Player && W12.Player.MemberNumber === BOT_MEMBER);
+  var onBot3 = () => !!(W13.Player && W13.Player.MemberNumber === BOT_MEMBER);
   var screenLight = () => onBot3() && !prefs().drawRoom;
   var screenSkipped = () => skipped;
   var screenSpecks = () => {
     try {
-      return (Array.isArray(W12.Character) ? W12.Character : []).filter((C3) => C3 && C3.__farmSpeck).length;
+      return (Array.isArray(W13.Character) ? W13.Character : []).filter((C3) => C3 && C3.__farmSpeck).length;
     } catch (e) {
       return 0;
     }
   };
   var screenNapOn = () => onBot3() && !prefs().noNap;
   var screenNapping = () => {
-    if (!screenNapOn() || W12.CurrentScreen !== "ChatRoom") return false;
+    if (!screenNapOn() || W13.CurrentScreen !== "ChatRoom") return false;
     if (!roomAt) roomAt = Date.now();
     return lastTouch < roomAt || Date.now() - lastTouch > NAP_MS;
   };
@@ -16993,7 +17015,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     for (const k of ["Canvas", "CanvasBlink"]) {
       let cv = C3[k];
       if (!cv || typeof cv !== "object") {
-        cv = W12.document.createElement("canvas");
+        cv = W13.document.createElement("canvas");
         C3[k] = cv;
       }
       if (cv.width !== 1 || cv.height !== 1) {
@@ -17014,23 +17036,23 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function redraw2(list2) {
     for (const C3 of list2) {
       try {
-        if (C3 && typeof W12.CharacterLoadCanvas === "function") {
+        if (C3 && typeof W13.CharacterLoadCanvas === "function") {
           unspeck(C3);
-          W12.CharacterLoadCanvas(C3);
+          W13.CharacterLoadCanvas(C3);
         }
       } catch (e) {
       }
     }
   }
   function redrawRoom() {
-    redraw2([W12.Player].concat(W12.ChatRoomCharacter || []));
+    redraw2([W13.Player].concat(W13.ChatRoomCharacter || []));
   }
   function napCard() {
     try {
-      if (typeof W12.DrawRect === "function") W12.DrawRect(0, 0, 1e3, 1e3, "#1d1712");
-      if (typeof W12.DrawText === "function") {
-        W12.DrawText("The farm girl's screen is nappin'.", 500, 470, "#e8d9bd", "black");
-        W12.DrawText("The farm runs the same. Move the mouse to wake it.", 500, 530, "#a8977a", "black");
+      if (typeof W13.DrawRect === "function") W13.DrawRect(0, 0, 1e3, 1e3, "#1d1712");
+      if (typeof W13.DrawText === "function") {
+        W13.DrawText("The farm girl's screen is nappin'.", 500, 470, "#e8d9bd", "black");
+        W13.DrawText("The farm runs the same. Move the mouse to wake it.", 500, 530, "#a8977a", "black");
       }
     } catch (e) {
     }
@@ -17042,14 +17064,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     };
     for (const ev of ["mousemove", "mousedown", "wheel", "keydown", "touchstart", "pointerdown"]) {
       try {
-        W12.document.addEventListener(ev, touch, { capture: true, passive: true });
+        W13.document.addEventListener(ev, touch, { capture: true, passive: true });
       } catch (e) {
       }
     }
     try {
       mod3.hookFunction("CharacterAppearanceBuildCanvas", 20, (args, next) => {
         const C3 = args[0];
-        if (C3 && W12.CurrentScreen === "ChatRoom" && screenLight()) {
+        if (C3 && W13.CurrentScreen === "ChatRoom" && screenLight()) {
           skipped++;
           speck(C3);
           return void 0;
@@ -17062,7 +17084,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }
     try {
       mod3.hookFunction("CommonDrawAppearanceBuild", 20, (args, next) => {
-        if (W12.CurrentScreen === "ChatRoom" && screenLight()) {
+        if (W13.CurrentScreen === "ChatRoom" && screenLight()) {
           skipped++;
           return void 0;
         }
@@ -17088,9 +17110,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       console.warn("[Farmhand Companion] screen nap unavailable:", e);
     }
     setInterval(() => {
-      const inRoom5 = W12.CurrentScreen === "ChatRoom";
-      if (wasRoom && !inRoom5 && screenLight()) redraw2([W12.Player, W12.InformationSheetSelection].filter(Boolean));
-      if (!wasRoom && inRoom5 && screenLight()) for (const C3 of [W12.Player].concat(W12.ChatRoomCharacter || [])) {
+      const inRoom5 = W13.CurrentScreen === "ChatRoom";
+      if (wasRoom && !inRoom5 && screenLight()) redraw2([W13.Player, W13.InformationSheetSelection].filter(Boolean));
+      if (!wasRoom && inRoom5 && screenLight()) for (const C3 of [W13.Player].concat(W13.ChatRoomCharacter || [])) {
         try {
           speck(C3);
         } catch (e) {
@@ -17102,7 +17124,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
 
   // extension/src/allocwatch.js
-  var W13 = window;
+  var W14 = window;
   var C = { cvPx: 0, cvNew: 0, readPx: 0, img: 0, bitmap: 0, texPx: 0, tex: 0, blob: 0, blobFree: 0, audio: 0, actx: 0, sync: 0, msg: 0 };
   var on = false;
   var SPIKE = { cvPx: 2e7, readPx: 2e7, texPx: 2e7, img: 300, bitmap: 300, blob: 200, audio: 100, actx: 5 };
@@ -17160,33 +17182,33 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   function initAllocWatch(isBot4, mod3) {
     if (on) return false;
-    if (!W13.Player || typeof W13.Player.MemberNumber !== "number") {
+    if (!W14.Player || typeof W14.Player.MemberNumber !== "number") {
       setTimeout(() => initAllocWatch(isBot4, mod3), 3e3);
       return false;
     }
     if (!isBot4()) return false;
     on = true;
     try {
-      const H2 = W13.HTMLCanvasElement && W13.HTMLCanvasElement.prototype;
+      const H2 = W14.HTMLCanvasElement && W14.HTMLCanvasElement.prototype;
       const sized = (cv) => {
         add2("cvPx", (cv.width || 0) * (cv.height || 0));
       };
       wrapSetter(H2, "width", sized);
       wrapSetter(H2, "height", sized);
-      wrapMethod(W13.document, "createElement", (tag) => {
+      wrapMethod(W14.document, "createElement", (tag) => {
         if (String(tag).toLowerCase() === "canvas") C.cvNew++;
       });
-      const C22 = W13.CanvasRenderingContext2D && W13.CanvasRenderingContext2D.prototype;
+      const C22 = W14.CanvasRenderingContext2D && W14.CanvasRenderingContext2D.prototype;
       wrapMethod(C22, "getImageData", (x, y, w, h2) => {
         add2("readPx", Math.abs((w || 0) * (h2 || 0)));
       });
-      wrapSetter(W13.HTMLImageElement && W13.HTMLImageElement.prototype, "src", () => {
+      wrapSetter(W14.HTMLImageElement && W14.HTMLImageElement.prototype, "src", () => {
         add2("img", 1);
       });
-      wrapMethod(W13, "createImageBitmap", () => {
+      wrapMethod(W14, "createImageBitmap", () => {
         add2("bitmap", 1);
       });
-      for (const G of [W13.WebGLRenderingContext, W13.WebGL2RenderingContext]) {
+      for (const G of [W14.WebGLRenderingContext, W14.WebGL2RenderingContext]) {
         const P10 = G && G.prototype;
         if (!P10) continue;
         wrapMethod(P10, "texImage2D", function(...a) {
@@ -17196,19 +17218,19 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           add2("texPx", (Number(w) || 0) * (Number(h2) || 0));
         });
       }
-      wrapMethod(W13.URL, "createObjectURL", () => {
+      wrapMethod(W14.URL, "createObjectURL", () => {
         add2("blob", 1);
       });
-      wrapMethod(W13.URL, "revokeObjectURL", () => {
+      wrapMethod(W14.URL, "revokeObjectURL", () => {
         C.blobFree++;
       });
-      wrapSetter(W13.HTMLMediaElement && W13.HTMLMediaElement.prototype, "src", () => {
+      wrapSetter(W14.HTMLMediaElement && W14.HTMLMediaElement.prototype, "src", () => {
         add2("audio", 1);
       });
       for (const k of ["AudioContext", "webkitAudioContext"]) {
-        const A = W13[k];
+        const A = W14[k];
         if (typeof A !== "function") continue;
-        W13[k] = class extends A {
+        W14[k] = class extends A {
           constructor(...a) {
             super(...a);
             add2("actx", 1);
@@ -17278,12 +17300,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }
     return t;
   }
-  var W14 = window;
+  var W15 = window;
   var KEY3 = "farmhand-memlog";
   var MAX2 = 120;
   var copyQuiet = (t) => {
     try {
-      const p = W14.navigator.clipboard.writeText(t);
+      const p = W15.navigator.clipboard.writeText(t);
       if (p && p.catch) p.catch(() => {
       });
     } catch (e) {
@@ -17291,7 +17313,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   };
   var log = [];
   try {
-    const v = JSON.parse(W14.localStorage.getItem(KEY3));
+    const v = JSON.parse(W15.localStorage.getItem(KEY3));
     if (Array.isArray(v)) log = v.slice(-MAX2);
   } catch (e) {
     log = [];
@@ -17299,12 +17321,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function snap() {
     const s = { t: Date.now() };
     try {
-      if (W14.performance && W14.performance.memory) s.heapMB = Math.round(W14.performance.memory.usedJSHeapSize / 1e6);
+      if (W15.performance && W15.performance.memory) s.heapMB = Math.round(W15.performance.memory.usedJSHeapSize / 1e6);
     } catch (e) {
     }
     let newGame = false;
     try {
-      const g = cacheSize(W14.GLDrawImageCache), sc = cacheSize(W14.DrawImageCache);
+      const g = cacheSize(W15.GLDrawImageCache), sc = cacheSize(W15.DrawImageCache);
       if (g) {
         newGame = true;
         s.gamePics = g.n;
@@ -17322,7 +17344,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     } catch (e) {
     }
     try {
-      const cs = Array.isArray(W14.Character) ? W14.Character : [];
+      const cs = Array.isArray(W15.Character) ? W15.Character : [];
       let px = 0;
       for (const C3 of cs) for (const cv of [C3 && C3.Canvas, C3 && C3.CanvasBlink]) if (cv && cv.width) px += cv.width * cv.height;
       s.chars = cs.length;
@@ -17331,7 +17353,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     } catch (e) {
     }
     if (!newGame) try {
-      const c0 = W14.GLDrawImageCache, m = c0;
+      const c0 = W15.GLDrawImageCache, m = c0;
       if (m && typeof m.keys === "function") {
         s.gamePics = m.size;
         let d = 0, dk = 0;
@@ -17342,7 +17364,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         s.madePics = d;
         s.madePicsKB = Math.round(dk / 1e3);
       }
-      const gl = W14.GLDrawCanvas && W14.GLDrawCanvas.GL, tc = gl && gl.textureCache;
+      const gl = W15.GLDrawCanvas && W15.GLDrawCanvas.GL, tc = gl && gl.textureCache;
       if (tc) {
         let px = 0;
         for (const v of tc.values()) px += (v.width || 0) * (v.height || 0);
@@ -17375,21 +17397,21 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     } catch (e) {
     }
     try {
-      s.room = (W14.ChatRoomCharacter || []).length;
-      s.screen = W14.CurrentScreen;
+      s.room = (W15.ChatRoomCharacter || []).length;
+      s.screen = W15.CurrentScreen;
     } catch (e) {
     }
     try {
-      const cl = W14.document.getElementById("TextAreaChatLog");
+      const cl = W15.document.getElementById("TextAreaChatLog");
       if (cl) s.chat = cl.childElementCount;
-      s.els = W14.document.getElementsByTagName("*").length;
+      s.els = W15.document.getElementsByTagName("*").length;
     } catch (e) {
     }
     return s;
   }
   function save3() {
     try {
-      W14.localStorage.setItem(KEY3, JSON.stringify(log));
+      W15.localStorage.setItem(KEY3, JSON.stringify(log));
     } catch (e) {
       log = log.slice(-30);
     }
@@ -17406,7 +17428,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var born = Date.now();
   var fast = [];
   try {
-    const v = JSON.parse(W14.localStorage.getItem(FAST));
+    const v = JSON.parse(W15.localStorage.getItem(FAST));
     if (Array.isArray(v)) fast = v.slice(-40);
   } catch (e) {
     fast = [];
@@ -17415,18 +17437,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function quick2() {
     const x = { t: Date.now() };
     try {
-      if (W14.performance && W14.performance.memory) x.h = Math.round(W14.performance.memory.usedJSHeapSize / 1e6);
+      if (W15.performance && W15.performance.memory) x.h = Math.round(W15.performance.memory.usedJSHeapSize / 1e6);
     } catch (e) {
     }
     try {
-      const a = W14.GLDrawImageCache, b = W14.DrawImageCache, gl = W14.GLDrawCanvas && W14.GLDrawCanvas.GL, tc = gl && gl.textureCache;
+      const a = W15.GLDrawImageCache, b = W15.DrawImageCache, gl = W15.GLDrawCanvas && W15.GLDrawCanvas.GL, tc = gl && gl.textureCache;
       if (a && a.cache instanceof Map) x.p = a.cache.size + (b && b.cache instanceof Map ? b.cache.size : 0);
       else if (tc) x.p = tc.size;
     } catch (e) {
     }
     try {
-      x.r = (W14.ChatRoomCharacter || []).length;
-      x.s = W14.CurrentScreen;
+      x.r = (W15.ChatRoomCharacter || []).length;
+      x.s = W15.CurrentScreen;
     } catch (e) {
     }
     try {
@@ -17437,13 +17459,13 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     fast.push(x);
     if (fast.length > 40) fast = fast.slice(-40);
     try {
-      W14.localStorage.setItem(FAST, JSON.stringify(fast));
+      W15.localStorage.setItem(FAST, JSON.stringify(fast));
     } catch (e) {
     }
   }
   var quickLine = (x) => new Date(x.t).toTimeString().slice(0, 8) + "  page " + (x.h ?? "?") + " MB \xB7 " + (x.p ?? "?") + " pictures \xB7 " + (x.r ?? "?") + " in the room \xB7 " + (x.s || "") + (x.a ? " \xB7 " + x.a : "");
   function asText(t) {
-    const d = W14.document.createElement("div");
+    const d = W15.document.createElement("div");
     d.style.cssText = "white-space:pre-wrap";
     d.textContent = String(t);
     return d.outerHTML;
@@ -17455,8 +17477,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     setTimeout(tick, 2e4);
     setInterval(tick, 3e4);
     setInterval(quick2, 3e3);
-    if (typeof W14.CommandCombine === "function") {
-      W14.CommandCombine([{ Tag: "farmmem", Description: ": the Farmhand Companion's memory log (the last hour), and copies it", Action: () => {
+    if (typeof W15.CommandCombine === "function") {
+      W15.CommandCombine([{ Tag: "farmmem", Description: ": the Farmhand Companion's memory log (the last hour), and copies it", Action: () => {
         tick();
         let drawing = "";
         try {
@@ -17471,11 +17493,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         drawing = (net ? net + "\n" : "") + drawing;
         const text3 = "Companion v" + VERSION + "\n" + sentLine() + (drawing ? "\n" + drawing : "") + "\n" + memlogText(24) + (lastPage.length ? "\nThe last seconds of the page before this one:\n" + lastPage.map(quickLine).join("\n") : "");
         copyQuiet((drawing ? drawing + "\n" : "") + JSON.stringify(log));
-        if (typeof W14.ChatRoomSendLocal === "function") W14.ChatRoomSendLocal(asText("Farmhand memory log (copied, paste it to Claude):\n" + text3), 12e4);
+        if (typeof W15.ChatRoomSendLocal === "function") W15.ChatRoomSendLocal(asText("Farmhand memory log (copied, paste it to Claude):\n" + text3), 12e4);
         else console.log(text3);
       } }, { Tag: "farmfits", Description: ": the drawn body's saved fits on this computer (/farmfits clear starts them over, /farmfits bg on|off fits in the background)", Action: (args) => {
         const say5 = (t) => {
-          if (typeof W14.ChatRoomSendLocal === "function") W14.ChatRoomSendLocal(asText(t), 3e4);
+          if (typeof W15.ChatRoomSendLocal === "function") W15.ChatRoomSendLocal(asText(t), 3e4);
           else console.log(t);
         };
         if (/^\s*clear\b/i.test(String(args || ""))) {
@@ -17499,7 +17521,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         }
         text3 = "Companion v" + VERSION + "\n" + text3;
         copyQuiet(text3);
-        if (typeof W14.ChatRoomSendLocal === "function") W14.ChatRoomSendLocal(asText("Farmhand messes (copied, paste it to Claude):\n" + text3), 12e4);
+        if (typeof W15.ChatRoomSendLocal === "function") W15.ChatRoomSendLocal(asText("Farmhand messes (copied, paste it to Claude):\n" + text3), 12e4);
         else console.log(text3);
       } }]);
     }
@@ -19725,7 +19747,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   ];
 
   // extension/src/hypsound.js
-  var W15 = window;
+  var W16 = window;
   var BEDS = ["rain", "roof", "brown", "pink", "ocean", "drone", "bowls", "pasture"];
   var BED_NAMES = { rain: "rain", roof: "rain on the barn roof", brown: "brown noise", pink: "soft noise", ocean: "the sea", drone: "a warm drone", bowls: "singin' bowls", pasture: "a night in the pasture" };
   var BELLS = ["cow", "small", "deep"];
@@ -19927,12 +19949,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var soundOn = () => !!(host && host.prefs().tranceSound);
   function level() {
     const p = Number(host && host.prefs().tranceSoundVol), pct5 = p > 0 ? Math.min(100, p) : 25;
-    const a = W15.Player && W15.Player.AudioSettings, bc = a && Number.isFinite(Number(a.Volume)) ? Math.max(0, Math.min(1, Number(a.Volume))) : 1;
+    const a = W16.Player && W16.Player.AudioSettings, bc = a && Number.isFinite(Number(a.Volume)) ? Math.max(0, Math.min(1, Number(a.Volume))) : 1;
     return 0.6 * (pct5 / 100) * bc;
   }
   function audio() {
     if (S3.ac) return S3.ac;
-    const AC = W15.AudioContext || W15.webkitAudioContext;
+    const AC = W16.AudioContext || W16.webkitAudioContext;
     if (!AC) return null;
     try {
       S3.ac = new AC();
@@ -19949,8 +19971,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function worker() {
     if (S3.worker !== void 0) return S3.worker;
     try {
-      const url = W15.URL.createObjectURL(new W15.Blob([WORKER_SRC()], { type: "text/javascript" }));
-      S3.worker = new W15.Worker(url);
+      const url = W16.URL.createObjectURL(new W16.Blob([WORKER_SRC()], { type: "text/javascript" }));
+      S3.worker = new W16.Worker(url);
       S3.worker.onmessage = (e) => {
         const f = S3.waiting.get(e.data.id);
         if (f) {
@@ -20117,7 +20139,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function askOnce(what) {
     if (S3.asked || !host || host.prefs().tranceSoundAsked) return;
     S3.asked = true;
-    const d = W15.document;
+    const d = W16.document;
     if (!d || !d.body) return;
     const box3 = d.createElement("div");
     box3.id = "fhc-sound-ask";
@@ -20155,10 +20177,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }
     }, 6e4);
   }
-  if (W15.__FARMHAND_TEST__) W15.__hypSound = { S: S3, makeSound, askOnce };
+  if (W16.__FARMHAND_TEST__) W16.__hypSound = { S: S3, makeSound, askOnce };
 
   // extension/src/trance.js
-  var W16 = window;
+  var W17 = window;
   var LSCG_ID = "bnbfarm";
   var SUGG_PREFIX = "bnbfarm-";
   var FARM_KEY2 = "fhc-farm-sugg";
@@ -20240,11 +20262,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     setInterval(tick2, 5e3);
   }
   var H = () => {
-    const P10 = W16.Player && W16.Player.LSCG;
+    const P10 = W17.Player && W17.Player.LSCG;
     return P10 && P10.HypnoModule || null;
   };
   function lscgHypnoOn() {
-    const P10 = W16.Player && W16.Player.LSCG, h2 = H();
+    const P10 = W17.Player && W17.Player.LSCG, h2 = H();
     return !!(LA && h2 && h2.enabled && !(P10.GlobalModule && P10.GlobalModule.enabled === false));
   }
   function granted(scope) {
@@ -20274,7 +20296,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }
   }
   function hypCfg() {
-    const st4 = W16.Player && W16.Player.LSCG && W16.Player.LSCG.StateModule, list2 = st4 && Array.isArray(st4.states) ? st4.states : null;
+    const st4 = W17.Player && W17.Player.LSCG && W17.Player.LSCG.StateModule, list2 = st4 && Array.isArray(st4.states) ? st4.states : null;
     return list2 && list2.find((x) => x && x.type === "hypnotized") || null;
   }
   function keepUnder(s, now2) {
@@ -20287,7 +20309,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return false;
   }
   function hookLscg() {
-    const q2 = W16.LSCG_OnLoad = W16.LSCG_OnLoad || [];
+    const q2 = W17.LSCG_OnLoad = W17.LSCG_OnLoad || [];
     q2.push((Lg) => {
       try {
         LA = Lg.getModApi({ id: LSCG_ID, name: "B&B Farm", version: VERSION });
@@ -20538,7 +20560,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return true;
   }
   function drawWake() {
-    const d = W16.document;
+    const d = W17.document;
     if (!d || !d.body || !d.getElementById) return;
     let b = d.getElementById("fhc-wake");
     if (!(T.session || lingering()) || isBot()) {
@@ -20600,7 +20622,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       } catch (e) {
       }
     }
-    const el2 = W16.document && W16.document.querySelectorAll ? W16.document.querySelectorAll(".fhc-sg-ask") : [];
+    const el2 = W17.document && W17.document.querySelectorAll ? W17.document.querySelectorAll(".fhc-sg-ask") : [];
     for (const x of el2) x.remove();
     if (had && !quiet && ctx) ctx.toChat("\u{1F300} All of it lets go of you.", "#a67fd4", true);
   }
@@ -20610,7 +20632,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     event({ ev: "checked", ids: list2, found: list2.filter((id) => have.includes(id)) });
     report(true);
   }
-  var isBot = () => !!(W16.Player && W16.Player.MemberNumber === BOT_MEMBER);
+  var isBot = () => !!(W17.Player && W17.Player.MemberNumber === BOT_MEMBER);
   function event(e) {
     try {
       if (!isBot() && ctx.botHere()) ctx.toBot("hypnoEvent", e);
@@ -20621,7 +20643,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     const h2 = H(), scopes = ["hypno", "states"].filter(granted);
     return {
       lscg: !!LA,
-      ver: LA && W16.LSCG ? String(W16.LSCG.version || "") : "",
+      ver: LA && W17.LSCG ? String(W17.LSCG.version || "") : "",
       on: lscgHypnoOn(),
       sugg: !!(h2 && h2.allowSuggestions),
       needHyp: !h2 || h2.suggestionRequireHypnotizer !== false,
@@ -20737,7 +20759,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function farmVol(v) {
     if (bedCarries()) return 0;
     const p = Number(ctx.prefs().farmBeatsVol), pct5 = p > 0 ? Math.min(100, p) : 15;
-    const a = W16.Player && W16.Player.AudioSettings, bc = a && Number.isFinite(Number(a.Volume)) ? Math.max(0, Math.min(1, Number(a.Volume))) : 1;
+    const a = W17.Player && W17.Player.AudioSettings, bc = a && Number.isFinite(Number(a.Volume)) ? Math.max(0, Math.min(1, Number(a.Volume))) : 1;
     return 0.3 * (pct5 / 100) * bc * (v == null ? 1 : Math.max(0, Math.min(1, Number(v) / 100)));
   }
   function farmBeatsStart(hz, vol) {
@@ -20747,7 +20769,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       if (vol != null) FB.g.gain.setTargetAtTime(farmVol(vol), FB.ac.currentTime, 1);
       return;
     }
-    const AC = W16.AudioContext || W16.webkitAudioContext;
+    const AC = W17.AudioContext || W17.webkitAudioContext;
     if (!AC) return;
     try {
       const ac = new AC(), l = ac.createOscillator(), r = ac.createOscillator(), m = ac.createChannelMerger(2), g = ac.createGain();
@@ -20806,7 +20828,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   var lscgSpiral = () => !!(T.session && T.session.via === "lscg" && T.session.ours && hypnotized() && H() && H().enableSpiralOverlay !== false);
   function root() {
-    const d = W16.document;
+    const d = W17.document;
     if (!d || !d.body) return null;
     let el2 = d.getElementById("fhc-hyp");
     if (el2) return el2;
@@ -20831,7 +20853,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return el2;
   }
   function css() {
-    const d = W16.document;
+    const d = W17.document;
     if (!d.getElementById("fhc-hyp-css")) {
       const s = d.createElement("style");
       s.id = "fhc-hyp-css";
@@ -20873,7 +20895,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     names(!!L.names);
   }
   function names(on4) {
-    const d = W16.document;
+    const d = W17.document;
     let s = d.getElementById("fhc-hyp-names");
     if (!on4) {
       if (s) s.remove();
@@ -20886,7 +20908,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     d.head.appendChild(s);
   }
   function clearLook() {
-    const d = W16.document;
+    const d = W17.document;
     if (!d || !d.getElementById) return;
     const el2 = d.getElementById("fhc-hyp");
     if (el2) {
@@ -20908,7 +20930,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       const el2 = root();
       if (!el2) return;
       if (el2.querySelectorAll(".word").length >= 3) return;
-      const w = W16.document.createElement("div");
+      const w = W17.document.createElement("div");
       w.className = "word";
       w.textContent = String(text3 || "").replace(/^\[Voice\]\s*/, "").slice(0, 140);
       w.style.left = 12 + Math.random() * 46 + "%";
@@ -20921,12 +20943,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (!lookOn() || !T.session && !lingering()) return;
     const el2 = root();
     if (!el2) return;
-    const g = W16.document.createElement("div");
+    const g = W17.document.createElement("div");
     g.className = "glow";
     el2.appendChild(g);
     setTimeout(() => g.remove(), 3600);
     if (!calm()) {
-      const c = W16.document.getElementById("MainCanvas");
+      const c = W17.document.getElementById("MainCanvas");
       if (c && c.animate) c.animate([{ transform: "translate(0,0)" }, { transform: "translate(-2px,1px)" }, { transform: "translate(2px,-1px)" }, { transform: "translate(-1px,2px)" }, { transform: "translate(0,0)" }], { duration: 1200, easing: "ease-in-out" });
     }
   }
@@ -20939,7 +20961,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           const C3 = args[0];
           if (C3 && typeof C3.IsPlayer === "function" && C3.IsPlayer()) {
             if (T.denyUntil > Date.now() || hangOn("edge")) {
-              W16.ActivityOrgasmRuined = true;
+              W17.ActivityOrgasmRuined = true;
               if (ctx) ctx.toChat("\u{1F300} Right at the edge\u2026 and it won't let you.", "#a67fd4", true);
             } else glow2();
           }
@@ -20993,14 +21015,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     }
   }
   var myName = () => {
-    const P10 = W16.Player || {};
+    const P10 = W17.Player || {};
     return String(P10.Nickname || P10.Name || "Someone");
   };
   function emote(text3) {
     try {
-      const blocked = typeof W16.ChatRoomOwnerPresenceRule === "function" && W16.ChatRoomOwnerPresenceRule("BlockEmote", null);
-      if (blocked || typeof W16.ServerSend !== "function") return;
-      W16.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + text3 });
+      const blocked = typeof W17.ChatRoomOwnerPresenceRule === "function" && W17.ChatRoomOwnerPresenceRule("BlockEmote", null);
+      if (blocked || typeof W17.ServerSend !== "function") return;
+      W17.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + text3 });
     } catch (e) {
     }
   }
@@ -21043,18 +21065,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var beliefsHeld = () => (T.beliefs || []).map((b) => b.text);
   function beliefTick(now2) {
     if (!T.beliefs || !T.beliefs.length || T.session || lingering() || now2 < (T.beliefNext || 0)) return;
-    if (!W16.Player || W16.CurrentScreen !== "ChatRoom") return;
+    if (!W17.Player || W17.CurrentScreen !== "ChatRoom") return;
     T.beliefNext = now2 + (30 + Math.random() * 30) * 6e4;
     const b = T.beliefs[Math.floor(Math.random() * T.beliefs.length)];
     ctx.toChat("\u2026" + b.text + "\u2026", "rgba(195,155,224,.8)", true);
   }
   function hookChat() {
-    if (typeof W16.ChatRoomRegisterMessageHandler !== "function") {
+    if (typeof W17.ChatRoomRegisterMessageHandler !== "function") {
       setTimeout(hookChat, 3e3);
       return;
     }
     try {
-      W16.ChatRoomRegisterMessageHandler({ Priority: 230, Description: "B&B Farm trance triggers", Callback: (data, sender) => {
+      W17.ChatRoomRegisterMessageHandler({ Priority: 230, Description: "B&B Farm trance triggers", Callback: (data, sender) => {
         try {
           heard(data, sender);
         } catch (e) {
@@ -21070,12 +21092,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function heard(data, sender) {
     if (!T.farm.length || lscgHypnoOn() || T.pending) return;
     if (!data || data.Type !== "Chat" && data.Type !== "Whisper") return;
-    const P10 = W16.Player;
+    const P10 = W17.Player;
     if (!P10 || !sender || sender.MemberNumber === P10.MemberNumber) return;
     const text3 = String(data.Content || "");
     if (!text3 || /^\s*\(/.test(text3)) return;
-    if (typeof W16.ServerChatRoomGetAllowItem === "function" && !W16.ServerChatRoomGetAllowItem(sender, P10)) return;
-    if (typeof W16.ChatRoomMapViewIsActive === "function" && W16.ChatRoomMapViewIsActive() && sender.MapData && typeof W16.ChatRoomMapViewCharacterIsHearable === "function" && !W16.ChatRoomMapViewCharacterIsHearable(sender)) return;
+    if (typeof W17.ServerChatRoomGetAllowItem === "function" && !W17.ServerChatRoomGetAllowItem(sender, P10)) return;
+    if (typeof W17.ChatRoomMapViewIsActive === "function" && W17.ChatRoomMapViewIsActive() && sender.MapData && typeof W17.ChatRoomMapViewCharacterIsHearable === "function" && !W17.ChatRoomMapViewCharacterIsHearable(sender)) return;
     const s = T.farm.find((x) => phraseIn(text3, x.trigger));
     if (!s) return;
     const i = text3.toLowerCase().indexOf(s.trigger.toLowerCase());
@@ -21086,10 +21108,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     const id = "fhc-sg-" + Date.now();
     T.pending = { s, by, byName, after, id, timer: setTimeout(() => answer(false), 3e4) };
     try {
-      if (typeof W16.AudioPlaySoundEffect === "function" && !(typeof W16.AudioShouldSilenceSound === "function" && W16.AudioShouldSilenceSound(true))) W16.AudioPlaySoundEffect("BellMedium");
+      if (typeof W17.AudioPlaySoundEffect === "function" && !(typeof W17.AudioShouldSilenceSound === "function" && W17.AudioShouldSilenceSound(true))) W17.AudioPlaySoundEffect("BellMedium");
     } catch (e) {
     }
-    const d = W16.document, box3 = d.createElement("div");
+    const d = W17.document, box3 = d.createElement("div");
     box3.className = "ChatMessage ChatMessageChat fhc-sg-ask";
     box3.id = id;
     box3.style.cssText = "color:#a67fd4;font-style:italic;margin:0.25em 0";
@@ -21104,7 +21126,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     box3.appendChild(t);
     box3.appendChild(yes);
     box3.appendChild(no);
-    if (typeof W16.ChatRoomAppendChat === "function") W16.ChatRoomAppendChat(box3);
+    if (typeof W17.ChatRoomAppendChat === "function") W17.ChatRoomAppendChat(box3);
     else if (ctx) ctx.toChat((why ? "\u{1F300} " + why + "\u2026 and somethin' the farm put in you stirs." : "\u{1F300} " + byName + "'s words reach right down into you\u2026") + " (it takes hold in 30 seconds)", "#a67fd4", true);
   }
   function answer(fight) {
@@ -21113,7 +21135,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     T.pending = null;
     clearTimeout(p.timer);
     try {
-      const el2 = W16.document.getElementById(p.id);
+      const el2 = W17.document.getElementById(p.id);
       if (el2) el2.querySelectorAll("button").forEach((b) => b.remove());
     } catch (e) {
     }
@@ -21145,9 +21167,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }, wait2);
     });
   }
-  var charOf3 = (mn) => (W16.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
+  var charOf3 = (mn) => (W17.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
   function doOne(ins, p) {
-    const P10 = W16.Player, a = ins.arguments || {}, me9 = myName();
+    const P10 = W17.Player, a = ins.arguments || {}, me9 = myName();
     switch (ins.type) {
       case "Orgasm":
         if (T.denyUntil > Date.now()) {
@@ -21156,9 +21178,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         }
         if (P10.ArousalSettings) {
           P10.ArousalSettings.Progress = 100;
-          P10.ArousalSettings.OrgasmTimer = (Number(W16.CurrentTime) || Date.now()) - 1;
+          P10.ArousalSettings.OrgasmTimer = (Number(W17.CurrentTime) || Date.now()) - 1;
         }
-        if (typeof W16.ActivityOrgasmPrepare === "function") W16.ActivityOrgasmPrepare(P10);
+        if (typeof W17.ActivityOrgasmPrepare === "function") W17.ActivityOrgasmPrepare(P10);
         emote(me9 + " gasps as it all rushes over them at once.");
         break;
       case "Denial":
@@ -21218,7 +21240,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         farmBeg((a.options || {}).words, (a.options || {}).stall, p.by);
         break;
       case FARM_I.dose: {
-        const D2 = W16.FarmhandDispensary, o = a.options || {};
+        const D2 = W17.FarmhandDispensary, o = a.options || {};
         if (D2 && typeof D2.take === "function") D2.take(String(o.dose || ""), String(o.strength || "whole"), p.by);
         else ctx.toChat("\u{1F300} Somethin' in you reaches for a dose, but there's no Dispensary here to give it.", "#a67fd4", true);
         break;
@@ -21244,20 +21266,20 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     if (text3) emote(text3);
   }
   function pose(sel, quiet) {
-    const P10 = W16.Player;
-    if (!sel || typeof W16.PoseSetActive !== "function") return;
-    const can = (c) => typeof W16.PoseCategoryAvailable !== "function" || W16.PoseCategoryAvailable(P10, c);
+    const P10 = W17.Player;
+    if (!sel || typeof W17.PoseSetActive !== "function") return;
+    const can = (c) => typeof W17.PoseCategoryAvailable !== "function" || W17.PoseCategoryAvailable(P10, c);
     let blocked = false;
     if (sel.full) {
-      if (can("BodyFull")) W16.PoseSetActive(P10, sel.full);
+      if (can("BodyFull")) W17.PoseSetActive(P10, sel.full);
       else blocked = true;
     } else {
       if (sel.lower) {
-        if (can("BodyLower")) W16.PoseSetActive(P10, sel.lower);
+        if (can("BodyLower")) W17.PoseSetActive(P10, sel.lower);
         else blocked = true;
       }
       if (sel.upper) {
-        if (can("BodyUpper")) W16.PoseSetActive(P10, sel.upper);
+        if (can("BodyUpper")) W17.PoseSetActive(P10, sel.upper);
         else blocked = true;
       }
     }
@@ -21266,23 +21288,23 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       return false;
     }
     try {
-      W16.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P10.ActivePose });
-      if (typeof W16.CharacterLoadCanvas === "function") W16.CharacterLoadCanvas(P10);
+      W17.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P10.ActivePose });
+      if (typeof W17.CharacterLoadCanvas === "function") W17.CharacterLoadCanvas(P10);
     } catch (e) {
     }
     if (!quiet) emote(myName() + " sinks into it without a thought.");
     return true;
   }
   function strip(sel) {
-    const P10 = W16.Player;
-    if (!sel || typeof W16.InventoryRemove !== "function" || typeof W16.InventoryGet !== "function") return;
+    const P10 = W17.Player;
+    if (!sel || typeof W17.InventoryRemove !== "function" || typeof W17.InventoryGet !== "function") return;
     if (typeof P10.CanChangeOwnClothes === "function" && !P10.CanChangeOwnClothes()) {
       ctx.toChat("\u{1F300} Your hands can't get at your clothes, so that part slides off you.", "#a67fd4", true);
       return;
     }
-    const cloth = (W16.AssetGroup || []).filter((g) => g && g.Family === P10.AssetFamily && g.Category === "Appearance" && g.AllowCustomize && g.Clothing).map((g) => g.Name);
+    const cloth = (W17.AssetGroup || []).filter((g) => g && g.Family === P10.AssetFamily && g.Category === "Appearance" && g.AllowCustomize && g.Clothing).map((g) => g.Name);
     const worn2 = (g) => {
-      const it = W16.InventoryGet(P10, g);
+      const it = W17.InventoryGet(P10, g);
       return it && !(it.Property && it.Property.LockedBy);
     };
     let groups2 = sel.all ? cloth : sel.random ? (() => {
@@ -21294,28 +21316,28 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       ctx.toChat("\u{1F300} Nothin' left there to take off.", "#a67fd4", true);
       return;
     }
-    for (const g of groups2) W16.InventoryRemove(P10, g, false);
+    for (const g of groups2) W17.InventoryRemove(P10, g, false);
     try {
-      if (typeof W16.ChatRoomCharacterUpdate === "function") W16.ChatRoomCharacterUpdate(P10);
+      if (typeof W17.ChatRoomCharacterUpdate === "function") W17.ChatRoomCharacterUpdate(P10);
     } catch (e) {
     }
     emote(myName() + " starts takin' their clothes off without a word.");
   }
   function activity(a, p) {
-    const P10 = W16.Player, sel = a.selection || {};
+    const P10 = W17.Player, sel = a.selection || {};
     let target2 = a.self ? P10 : a.speakerOnly ? charOf3(p.by) : null;
     if (!target2 && p.after) {
       const w = p.after.toLowerCase();
-      target2 = (W16.ChatRoomCharacter || []).find((c) => c && c !== P10 && [c.Nickname, c.Name].some((n) => n && w.startsWith(String(n).toLowerCase()))) || null;
+      target2 = (W17.ChatRoomCharacter || []).find((c) => c && c !== P10 && [c.Nickname, c.Name].some((n) => n && w.startsWith(String(n).toLowerCase()))) || null;
     }
     if (!target2) target2 = charOf3(p.by);
-    const group = (W16.AssetGroup || []).find((g) => g && g.Name === sel.group);
+    const group = (W17.AssetGroup || []).find((g) => g && g.Name === sel.group);
     const fail = (why) => ctx.toChat("\u{1F300} Somethin' stops you (" + why + "), so that part slides off you.", "#a67fd4", true);
-    if (!target2 || !group || typeof W16.ActivityAllowedForGroup !== "function" || typeof W16.ActivityRun !== "function") return fail(!target2 ? "nobody to do it to" : "the game can't do that one");
-    if (typeof W16.ServerChatRoomGetAllowItem === "function" && !W16.ServerChatRoomGetAllowItem(P10, target2)) return fail("you may not touch them");
-    const it = (W16.ActivityAllowedForGroup(target2, group.Name) || []).find((x) => x && !x.Blocked && x.Activity && x.Activity.Name === sel.name);
+    if (!target2 || !group || typeof W17.ActivityAllowedForGroup !== "function" || typeof W17.ActivityRun !== "function") return fail(!target2 ? "nobody to do it to" : "the game can't do that one");
+    if (typeof W17.ServerChatRoomGetAllowItem === "function" && !W17.ServerChatRoomGetAllowItem(P10, target2)) return fail("you may not touch them");
+    const it = (W17.ActivityAllowedForGroup(target2, group.Name) || []).find((x) => x && !x.Blocked && x.Activity && x.Activity.Name === sel.name);
     if (!it) return fail("not somethin' that can be done there right now");
-    W16.ActivityRun(P10, target2, group, { Activity: it.Activity, Group: group.Name, Item: it.Item }, true);
+    W17.ActivityRun(P10, target2, group, { Activity: it.Activity, Group: group.Name, Item: it.Item }, true);
   }
   function farmInstructions() {
     const reg = (d) => {
@@ -21360,9 +21382,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   var stretch = (w) => w.replace(/([aeiou])(?=[^aeiou]*$)/i, "$1$1$1");
   function sayOut(text3) {
     try {
-      if (typeof W16.ServerSend !== "function") return;
+      if (typeof W17.ServerSend !== "function") return;
       T.speaking = true;
-      W16.ServerSend("ChatRoomChat", { Type: "Chat", Content: String(text3).replace(/[()]/g, "").slice(0, 300) });
+      W17.ServerSend("ChatRoomChat", { Type: "Chat", Content: String(text3).replace(/[()]/g, "").slice(0, 300) });
     } catch (e) {
     } finally {
       T.speaking = false;
@@ -21422,7 +21444,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     breath(fx2 === "voice" ? 0.5 : 1);
   }
   function nudgeRoot() {
-    const d = W16.document;
+    const d = W17.document;
     if (!d || !d.body) return null;
     css();
     let el2 = d.getElementById("fhc-nudge");
@@ -21437,7 +21459,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function breath(k) {
     const el2 = nudgeRoot();
     if (!el2) return;
-    const b = W16.document.createElement("div");
+    const b = W17.document.createElement("div");
     b.className = "breath";
     const haze = Math.round(30 + 25 * Math.min(1, T.pullN / 100)) * (k || 1);
     b.style.background = "radial-gradient(ellipse at center, transparent " + Math.max(25, 62 - haze * 0.4) + "%, rgba(88,28,118," + (haze / 100 * 0.78).toFixed(3) + ") 100%)";
@@ -21445,7 +21467,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     setTimeout(() => b.remove(), 9500);
   }
   function blurLine() {
-    const d = W16.document, me9 = W16.Player && W16.Player.MemberNumber;
+    const d = W17.document, me9 = W17.Player && W17.Player.MemberNumber;
     const lines = Array.from(d.querySelectorAll("#TextAreaChatLog .ChatMessageChat[data-sender]")).filter((e) => Number(e.getAttribute("data-sender")) !== me9 && !e.classList.contains("fhc-ooc"));
     const el2 = lines[lines.length - 1];
     if (!el2) return false;
@@ -21461,10 +21483,10 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   function turnOfSpiral() {
     const el2 = nudgeRoot();
     if (!el2) return;
-    const t = W16.document.createElement("div");
+    const t = W17.document.createElement("div");
     t.className = "turn";
     t.style.opacity = "0";
-    const inner = W16.document.createElement("div");
+    const inner = W17.document.createElement("div");
     inner.style.background = 'center/contain no-repeat url("' + spiralSvg() + '")';
     inner.style.opacity = calm() ? "0.05" : "0.1";
     t.appendChild(inner);
@@ -21552,7 +21574,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return under2 || T.narrowUntil > Date.now() || hangOn("hearing");
   };
   function drawNarrow() {
-    const d = W16.document;
+    const d = W17.document;
     if (!d || !d.head) return;
     let s = d.getElementById("fhc-hyp-hear");
     if (!narrowed()) {
@@ -21560,7 +21582,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       T.narrowKey = "";
       return;
     }
-    const keep5 = [W16.Player && W16.Player.MemberNumber, BOT_MEMBER, T.me.herd, T.narrowBy, T.session && T.session.by].concat(hearClearList()).map(Number).filter((x) => x > 0);
+    const keep5 = [W17.Player && W17.Player.MemberNumber, BOT_MEMBER, T.me.herd, T.narrowBy, T.session && T.session.by].concat(hearClearList()).map(Number).filter((x) => x > 0);
     const whispers = !ctx.prefs().hearWhispersBlur, mode = hearMode();
     const key3 = Array.from(new Set(keep5)).join(",") + "|" + mode + "|" + (whispers ? "w" : "");
     if (s && T.narrowKey === key3) return;
@@ -21581,8 +21603,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return (nm ? body2 : String(el2.textContent || "")).includes("(");
   }
   function watchChat() {
-    const d = W16.document;
-    if (!d || typeof W16.MutationObserver !== "function") return;
+    const d = W17.document;
+    if (!d || typeof W17.MutationObserver !== "function") return;
     let log2 = null;
     const mark = (el2) => {
       try {
@@ -21595,7 +21617,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       if (!l || l === log2) return;
       log2 = l;
       for (const el2 of l.children) mark(el2);
-      new W16.MutationObserver((ms) => {
+      new W17.MutationObserver((ms) => {
         for (const m of ms) for (const n of m.addedNodes) mark(n);
       }).observe(l, { childList: true });
     };
@@ -21675,7 +21697,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     return t;
   }
   function hangNames() {
-    const d = W16.document;
+    const d = W17.document;
     if (!d || !d.head) return;
     let s = d.getElementById("fhc-hang-names");
     if (!hangOn("names") || isBot() || ctx && (ctx.prefs().noNameBlur || snoozed())) {
@@ -21703,16 +21725,16 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       T.needyAt = now2;
       ctx.arouse(6, 92);
     }
-    if (hangOn("fours") && now2 - T.foursAt > 2e4 && W16.Player && typeof W16.PoseSetActive === "function") {
+    if (hangOn("fours") && now2 - T.foursAt > 2e4 && W17.Player && typeof W17.PoseSetActive === "function") {
       const want = T.me.low === "fours" ? "AllFours" : "Kneel";
-      if (!(W16.Player.ActivePose || []).includes(want)) {
+      if (!(W17.Player.ActivePose || []).includes(want)) {
         T.foursAt = now2;
         pose(T.me.low === "fours" ? { full: "AllFours" } : { lower: "Kneel" }, true);
       }
     }
     if (hangOn("heel") && T.me.herd && ctx.lead && now2 - T.heelAt > 6e4) {
       T.heelAt = now2;
-      const c = charOf3(T.me.herd), at = c && c.MapData && c.MapData.Pos, me9 = W16.Player && W16.Player.MapData && W16.Player.MapData.Pos;
+      const c = charOf3(T.me.herd), at = c && c.MapData && c.MapData.Pos, me9 = W17.Player && W17.Player.MapData && W17.Player.MapData.Pos;
       if (at && me9 && Math.max(Math.abs(at.X - me9.X), Math.abs(at.Y - me9.Y)) > 3) ctx.lead({ X: at.X, Y: at.Y, id: 0, why: "to your herd leader's side" });
     }
   }
@@ -29398,11 +29420,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
 
   // extension/src/hidehyp.js
-  var W17 = window;
+  var W18 = window;
   var IDS = ["fhc-trance", "fhc-hyp", "fhc-nudge", "fhc-visor", "fhc-visor-after", "fhc-visor-wm", "fhc-visor-on", "fhc-peek", "fhc-drone-scene", "fhc-needs", "fhc-needs-dark", "fhc-needs-doze"];
-  var offRoom = () => !!(W17.CurrentScreen && W17.CurrentScreen !== "ChatRoom");
+  var offRoom = () => !!(W18.CurrentScreen && W18.CurrentScreen !== "ChatRoom");
   function hideTick() {
-    const d = W17.document;
+    const d = W18.document;
     if (!d || !d.documentElement) return;
     if (d.head && !d.getElementById("fhc-hide-css")) {
       const s = d.createElement("style");
@@ -29433,7 +29455,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/lift.js
-  var W18 = window;
+  var W19 = window;
   var ROOM_Z = 60;
   var watched2 = /* @__PURE__ */ new Set();
   var lifted = /* @__PURE__ */ new Map();
@@ -29450,18 +29472,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   var clear = (bg) => !bg || bg === "transparent" || /rgba\([^)]*,\s*0\)$/.test(bg);
   function coveredBy(el2) {
-    const d = W18.document;
+    const d = W19.document;
     if (!el2 || !el2.isConnected || !d || !d.body) return [];
     const R2 = el2.getBoundingClientRect(), RA = area(R2);
     if (RA < 100) return [];
-    const myZ = zOf(W18.getComputedStyle(el2)), out = [];
+    const myZ = zOf(W19.getComputedStyle(el2)), out = [];
     for (const e of d.querySelectorAll("body > *, body > * > *, body > * > * > *")) {
       if (e === el2 || ours2(e) || e.id === "MainCanvas" || e.id === "chat-room-wrapper" || e.id === "chat-room-content" || /^(SCRIPT|STYLE|LINK|META|CANVAS)$/.test(e.tagName)) continue;
       const r = e.getBoundingClientRect(), a = area(r);
       if (a < 900) continue;
       const o = overlap(r, R2);
       if (o < a * 0.3 || o > RA * 0.85) continue;
-      const cs = W18.getComputedStyle(e);
+      const cs = W19.getComputedStyle(e);
       if (!/^(fixed|absolute)$/.test(cs.position) || cs.display === "none" || cs.visibility === "hidden" || cs.opacity !== "" && Number(cs.opacity) < 0.05) continue;
       if (cs.pointerEvents === "none" && clear(cs.backgroundColor)) continue;
       if (zOf(cs) <= myZ) out.push(e);
@@ -29474,8 +29496,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         watched2.delete(el2);
         continue;
       }
-      if (W18.getComputedStyle(el2).display === "none") continue;
-      const z = zOf(W18.getComputedStyle(el2)) + 1;
+      if (W19.getComputedStyle(el2).display === "none") continue;
+      const z = zOf(W19.getComputedStyle(el2)) + 1;
       for (const e of coveredBy(el2)) {
         if (!lifted.has(e)) lifted.set(e, e.style.zIndex || "");
         e.style.zIndex = String(z);
@@ -29509,7 +29531,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/cbmode.js
-  var W19 = window;
+  var W20 = window;
   var CB_MODES = ["", "protan", "deutan", "tritan", "mono"];
   var CB_NAMES = { "": "Off", protan: "Red-blind", deutan: "Green-blind", tritan: "Blue-yellow", mono: "No colour" };
   var CB_LONG = {
@@ -29552,7 +29574,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var now = "";
   function cbApply(mode) {
     mode = CB_MODES.includes(mode) ? mode : "";
-    const d = W19.document;
+    const d = W20.document;
     if (!d || !d.body) return;
     let svg = d.getElementById("fhc-cb-svg"), st4 = d.getElementById("fhc-cb-css");
     if (!mode) {
@@ -29584,7 +29606,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var cbNow = () => now;
 
   // extension/src/visor.js
-  var W20 = window;
+  var W21 = window;
   var CACHE_KEY = "fhc-visor-tunings";
   var DONE_KEY = "fhc-visor-done";
   var MAKER_KEY = "fhc-visor-maker";
@@ -29699,9 +29721,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
       }
     }
-    if (typeof W20.CommandCombine === "function") {
+    if (typeof W21.CommandCombine === "function") {
       try {
-        W20.CommandCombine([{ Tag: "visor", Description: "on \xB7 peek <name> \xB7 unlock <name> \xB7 name <name> \xB7 reset <name>: your visor back on, look into somebody's, or open a farm visor early, give its wearer their own name back, or start its sinkin' over (you crafted it, or you hold their key)", Action: (args) => command(String(args || "")) }]);
+        W21.CommandCombine([{ Tag: "visor", Description: "on \xB7 peek <name> \xB7 unlock <name> \xB7 name <name> \xB7 reset <name>: your visor back on, look into somebody's, or open a farm visor early, give its wearer their own name back, or start its sinkin' over (you crafted it, or you hold their key)", Action: (args) => command(String(args || "")) }]);
       } catch (e) {
       }
     }
@@ -29726,15 +29748,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     const reg = () => {
-      if (typeof W20.ChatRoomRegisterMessageHandler !== "function") {
+      if (typeof W21.ChatRoomRegisterMessageHandler !== "function") {
         setTimeout(reg, 3e3);
         return;
       }
       try {
-        W20.ChatRoomRegisterMessageHandler({ Priority: 225, Description: "B&B Farm visor voices", Callback: (data, sender, msg) => {
+        W21.ChatRoomRegisterMessageHandler({ Priority: 225, Description: "B&B Farm visor voices", Callback: (data, sender, msg) => {
           try {
             if (!data || !sender || typeof msg !== "string") return false;
-            const me9 = W20.Player && W20.Player.MemberNumber, ty = data.Type;
+            const me9 = W21.Player && W21.Player.MemberNumber, ty = data.Type;
             if (sender.MemberNumber === me9 || sender.MemberNumber === BOT_MEMBER || msg.includes("(")) return false;
             if ((ty === "Chat" || ty === "Whisper" || ty === "Emote") && nameHeard(msg)) dropName(sender);
             if (!V.on || ty !== "Chat" && ty !== "Whisper" || filmOnly()) return false;
@@ -29756,7 +29778,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         mod3.hookFunction("DrawCharacter", 0, (args, next) => {
           const r = next(args);
           try {
-            if (overNow(args) && W20.CurrentScreen === "ChatRoom" && W20.CurrentCharacter == null) drawOver(realOf(args[0]), args[1], args[2], args[3]);
+            if (overNow(args) && W21.CurrentScreen === "ChatRoom" && W21.CurrentCharacter == null) drawOver(realOf(args[0]), args[1], args[2], args[3]);
           } catch (e) {
           }
           return r;
@@ -29776,7 +29798,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       try {
         mod3.hookFunction("ChatRoomMapViewClick", 0, (args, next) => {
           try {
-            if (clickEye(W20.MouseX, W20.MouseY)) return;
+            if (clickEye(W21.MouseX, W21.MouseY)) return;
           } catch (e) {
           }
           return next(args);
@@ -29870,8 +29892,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!force && V.lib && Date.now() - V.listAt < 36e5) return V.lib;
     V.listAt = Date.now();
     try {
-      if (typeof W20.fetch !== "function") throw new Error("no fetch");
-      const [t, s] = await Promise.all([W20.fetch(PUBLIC_BASE + "library.txt", { cache: "no-store" }), W20.fetch(PUBLIC_BASE + "sets.json", { cache: "no-store" })]);
+      if (typeof W21.fetch !== "function") throw new Error("no fetch");
+      const [t, s] = await Promise.all([W21.fetch(PUBLIC_BASE + "library.txt", { cache: "no-store" }), W21.fetch(PUBLIC_BASE + "sets.json", { cache: "no-store" })]);
       if (!t.ok) throw new Error("no list yet");
       const lib = parseLibrary(await t.text());
       if (!lib.blocks.some((b) => b.kind === "session" && b.labels.visor && !b.bad)) throw new Error("no visor sessions");
@@ -29898,7 +29920,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var library = () => V.lib || (V.lib = parseLibrary(STARTER), V.listFrom = "the starter library", V.lib);
   var visorSessions = () => library().blocks.filter((b) => b.kind === "session" && !b.bad && b.labels.visor).map((b) => ({ name: b.name, level: b.labels.level && b.labels.level.length ? b.labels.level : LEVELS }));
   function wornVisor() {
-    const P10 = W20.Player;
+    const P10 = W21.Player;
     if (!P10 || !Array.isArray(P10.Appearance)) return null;
     for (const it of P10.Appearance) {
       const c = it && it.Craft, code = c && codeIn(c.Description);
@@ -29906,11 +29928,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     return null;
   }
-  var isBot2 = () => !!(W20.Player && W20.Player.MemberNumber === BOT_MEMBER);
+  var isBot2 = () => !!(W21.Player && W21.Player.MemberNumber === BOT_MEMBER);
   function check2() {
     try {
-      if (!ctx2 || isBot2() || !W20.Player || !W20.Player.MemberNumber) return;
-      const room = W20.ChatRoomData && W20.ChatRoomData.Name || "";
+      if (!ctx2 || isBot2() || !W21.Player || !W21.Player.MemberNumber) return;
+      const room = W21.ChatRoomData && W21.ChatRoomData.Name || "";
       if (room && room !== V.room) V.joins++;
       V.room = room;
       if ((ctx2.prefs() || {}).noVisor) {
@@ -29991,7 +30013,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     keepOff();
   };
   function onIcon(w) {
-    const d = W20.document;
+    const d = W21.document;
     if (!d || !d.body) return;
     let b = d.getElementById("fhc-visor-on");
     if (!w) {
@@ -30047,7 +30069,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (Date.now() - (V.asked[code] || 0) < 2e4) return;
     V.asked[code] = Date.now();
     try {
-      if (W20.ServerSend && (!W20.ServerPlayerIsInChatRoom || W20.ServerPlayerIsInChatRoom())) W20.ServerSend("ChatRoomChat", makeMsg("visorAsk", { code }));
+      if (W21.ServerSend && (!W21.ServerPlayerIsInChatRoom || W21.ServerPlayerIsInChatRoom())) W21.ServerSend("ChatRoomChat", makeMsg("visorAsk", { code }));
     } catch (e) {
     }
     try {
@@ -30057,7 +30079,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function onVisorMsg(m) {
     if (!m || !m.from) return;
-    const me9 = W20.Player && W20.Player.MemberNumber;
+    const me9 = W21.Player && W21.Player.MemberNumber;
     if (m.from === me9) return;
     if (/^visor(State|Herd|Peek|View|Feed|Fed)$/.test(m.type)) {
       try {
@@ -30087,7 +30109,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (m.type === "visorAsk") {
       if (V.cache[code] && !isBot2()) setTimeout(() => {
         try {
-          W20.ServerSend("ChatRoomChat", makeMsg("visorTune", { code, t: V.cache[code] }, m.from));
+          W21.ServerSend("ChatRoomChat", makeMsg("visorTune", { code, t: V.cache[code] }, m.from));
         } catch (e) {
         }
       }, 300 + Math.random() * 1200);
@@ -30101,7 +30123,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       icon();
       ctx2.toChat("\u{1F513} " + nameOf3(m.from) + " opened your visor: you can take it off now.", "#a67fd4", true);
       try {
-        W20.ServerSend("ChatRoomChat", makeMsg("visorUnlocked", { name: nameOf3(me9) }, m.from));
+        W21.ServerSend("ChatRoomChat", makeMsg("visorUnlocked", { name: nameOf3(me9) }, m.from));
       } catch (e) {
       }
       return;
@@ -30115,7 +30137,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!n || !(m.from === n.crafter || keyholders().includes(m.from))) return;
       giveName("\u{1F300} " + nameOf3(m.from) + " gives you your own name back.");
       try {
-        W20.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "name", name: nameOf3(me9) }, m.from));
+        W21.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "name", name: nameOf3(me9) }, m.from));
       } catch (e) {
       }
       return;
@@ -30139,21 +30161,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       ctx2.toChat("\u{1F300} " + nameOf3(m.from) + " starts your visor's sinkin' over.", "#a67fd4", true);
       try {
-        W20.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "reset", name: nameOf3(me9) }, m.from));
+        W21.ServerSend("ChatRoomChat", makeMsg("visorOk", { what: "reset", name: nameOf3(me9) }, m.from));
       } catch (e) {
       }
       return;
     }
     if (m.type === "visorOk") ctx2.toChat("\u{1F300} " + String(m.name || "They").slice(0, 40) + (m.what === "name" ? " has their own name back." : "'s visor starts its sinkin' over."), "#a67fd4", true);
   }
-  var charOf4 = (mn) => (W20.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
+  var charOf4 = (mn) => (W21.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
   var nameOf3 = (mn) => {
     const c = charOf4(mn);
     return c ? String(c.Nickname || c.Name || "#" + mn) : "#" + mn;
   };
   function keyholders() {
     try {
-      const D2 = W20.FarmhandDispensary;
+      const D2 = W21.FarmhandDispensary;
       return D2 && typeof D2.keyholders === "function" ? D2.keyholders().map(Number) : [];
     } catch (e) {
       return [];
@@ -30217,7 +30239,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const pk = /^\s*peek\s+(.+)$/i.exec(args);
     if (pk) {
-      const q3 = pk[1].trim().toLowerCase(), c2 = (W20.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q3));
+      const q3 = pk[1].trim().toLowerCase(), c2 = (W21.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q3));
       if (!c2) {
         ctx2.toChat("\u{1F300} Nobody here by that name.", "#a67fd4", true);
         return;
@@ -30234,14 +30256,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ctx2.toChat("\u{1F300} /visor on: let your switched-off farm visor take hold of you again. /visor peek <name>: look in through somebody's farm visor. /visor unlock <name>: open somebody's farm visor early. /visor name <name>: give them their own name back. /visor reset <name>: start its sinkin' over (those three: for a visor you crafted, or somebody whose key you hold).", "#a67fd4", true);
       return;
     }
-    const q2 = m[2].trim().toLowerCase(), c = (W20.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q2));
+    const q2 = m[2].trim().toLowerCase(), c = (W21.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q2));
     if (!c) {
       ctx2.toChat("\u{1F300} Nobody here by that name.", "#a67fd4", true);
       return;
     }
     const [type, then] = ASKS[m[1].toLowerCase()];
     try {
-      W20.ServerSend("ChatRoomChat", makeMsg(type, {}, c.MemberNumber));
+      W21.ServerSend("ChatRoomChat", makeMsg(type, {}, c.MemberNumber));
     } catch (e) {
     }
     ctx2.toChat("\u{1F300} Sent: if you crafted their visor or hold their key, " + then + ".", "#a67fd4", true);
@@ -30330,7 +30352,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     clearInterval(V.drawT);
     if (V.raf) {
       try {
-        if (typeof W20.cancelAnimationFrame === "function") W20.cancelAnimationFrame(V.raf);
+        if (typeof W21.cancelAnimationFrame === "function") W21.cancelAnimationFrame(V.raf);
         clearTimeout(V.raf);
       } catch (e) {
       }
@@ -30349,7 +30371,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       V.wm = null;
     }
     try {
-      for (const x of W20.document.querySelectorAll(".fhc-vfade")) x.classList.remove("fhc-vfade");
+      for (const x of W21.document.querySelectorAll(".fhc-vfade")) x.classList.remove("fhc-vfade");
     } catch (e) {
     }
     if (V.filmV) {
@@ -30562,7 +30584,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return;
     }
     if (!f) {
-      f = W20.document.createElement("iframe");
+      f = W21.document.createElement("iframe");
       f.className = "embed";
       f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
       f.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture");
@@ -30730,7 +30752,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function autoplayWord() {
     try {
-      const n = W20.navigator;
+      const n = W21.navigator;
       if (!n || typeof n.getAutoplayPolicy !== "function") return null;
       const p = n.getAutoplayPolicy("mediaelement");
       if (p === "allowed") return "";
@@ -30863,7 +30885,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function filmFull(e) {
     if (e) e.stopPropagation();
-    const d = W20.document, el2 = V.el;
+    const d = W21.document, el2 = V.el;
     if (!el2) return;
     try {
       if (d.fullscreenElement === el2) {
@@ -30918,7 +30940,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const title2 = (name && !/^play_\d+p$/i.test(name) ? name : "Film " + (V.film.i + 1)) + (list2.length > 1 ? " (" + (V.film.i + 1) + " of " + list2.length + ")" : "");
     V.filmMS = [];
-    for (const w of [v.ownerDocument && v.ownerDocument.defaultView, W20]) {
+    for (const w of [v.ownerDocument && v.ownerDocument.defaultView, W21]) {
       const ms = w && w.navigator && w.navigator.mediaSession;
       if (!ms || typeof ms.setActionHandler !== "function" || V.filmMS.includes(ms)) continue;
       V.filmMS.push(ms);
@@ -30975,7 +30997,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }, ms));
   };
   function css2() {
-    const d = W20.document;
+    const d = W21.document;
     if (d.getElementById("fhc-visor-css")) return;
     const s = d.createElement("style");
     s.id = "fhc-visor-css";
@@ -30984,7 +31006,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var WARP_SVG = "<svg width='0' height='0' style='position:absolute'><filter id='fhc-warpf'><feTurbulence type='fractalNoise' baseFrequency='0.008 0.012' numOctaves='2' seed='3'><animate attributeName='baseFrequency' dur='24s' values='0.008 0.012;0.012 0.008;0.008 0.012' repeatCount='indefinite'/></feTurbulence><feDisplacementMap in='SourceGraphic' scale='14'/></filter></svg>";
   function build() {
-    const d = W20.document;
+    const d = W21.document;
     if (!d || !d.body) return;
     css2();
     const t = V.on.t, L = look2(), calm2 = calmNow(), el2 = d.createElement("div");
@@ -31175,11 +31197,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function place() {
-    const d = W20.document, c = d.getElementById("MainCanvas");
+    const d = W21.document, c = d.getElementById("MainCanvas");
     if (!c || !V.el) return;
     let split = 1e3;
     try {
-      if (typeof W20.ChatRoomMapViewIsActive === "function" && W20.ChatRoomMapViewIsActive() && Number(W20.ChatRoomMapViewSplitPosition) > 0) split = Math.max(500, Math.min(2e3, Number(W20.ChatRoomMapViewSplitPosition)));
+      if (typeof W21.ChatRoomMapViewIsActive === "function" && W21.ChatRoomMapViewIsActive() && Number(W21.ChatRoomMapViewSplitPosition) > 0) split = Math.max(500, Math.min(2e3, Number(W21.ChatRoomMapViewSplitPosition)));
     } catch (e) {
     }
     const r = c.getBoundingClientRect(), w = r.width * split / 2e3;
@@ -31221,7 +31243,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       V.raf = frame2();
     };
-    return V.raf = typeof W20.requestAnimationFrame === "function" ? W20.requestAnimationFrame(go) : setTimeout(() => go(Date.now()), 40);
+    return V.raf = typeof W21.requestAnimationFrame === "function" ? W21.requestAnimationFrame(go) : setTimeout(() => go(Date.now()), 40);
   }
   function draw2(now2) {
     if (now2 - V.lastF < 33 || offRoom()) return;
@@ -31245,9 +31267,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return { up, sx: 0, sy, sw: src.width, sh: Math.min(src.height - sy, up + 1e3 - sy) };
   }
   function figOf(C3) {
-    if (C3 && !C3.Canvas && typeof W20.CharacterLoadCanvas === "function") {
+    if (C3 && !C3.Canvas && typeof W21.CharacterLoadCanvas === "function") {
       try {
-        W20.CharacterLoadCanvas(C3);
+        W21.CharacterLoadCanvas(C3);
       } catch (e) {
       }
     }
@@ -31273,13 +31295,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
   };
-  var myMn = () => Number(W20.Player && W20.Player.MemberNumber) || 0;
+  var myMn = () => Number(W21.Player && W21.Player.MemberNumber) || 0;
   function drawBody(t) {
     if (!V.el || !V.on) return;
     const cv = V.el.querySelector("canvas.body"), g = cv && cv.getContext ? cv.getContext("2d") : null;
     if (!g) return;
     g.clearRect(0, 0, cv.width, cv.height);
-    const L = look2(), show2 = V.on.t.show, me9 = figOf(W20.Player), H2 = cv.height, mates = herdMates();
+    const L = look2(), show2 = V.on.t.show, me9 = figOf(W21.Player), H2 = cv.height, mates = herdMates();
     let main = null, geo = null;
     if (mates.length) {
       const figs = [myMn()].concat(mates).sort((a, b) => a - b).map((mn) => ({ mn, f: mn === myMn() ? me9 : figOf(charOf4(mn)) })).filter((x) => x.f).slice(0, 5);
@@ -31348,7 +31370,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (now2 - (V.likeAt[mn] || 0) < 12e4) return;
     V.likeAt[mn] = now2;
     try {
-      const k = 0.5, c = W20.document.createElement("canvas");
+      const k = 0.5, c = W21.document.createElement("canvas");
       c.width = Math.round(f.sw * k);
       c.height = Math.round(f.sh * k);
       const g = c.getContext("2d");
@@ -31377,7 +31399,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!e || !e.data) return null;
     let img2 = V.likeImg[mn];
     if (!img2) {
-      img2 = V.likeImg[mn] = W20.document.createElement("img");
+      img2 = V.likeImg[mn] = W21.document.createElement("img");
       img2.src = e.data;
     }
     if (!img2.complete || !img2.naturalWidth) return null;
@@ -31510,7 +31532,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     g.restore();
   }
   function mediaFor(url, t, hidden) {
-    const vid = isVideo(url), m = W20.document.createElement(vid ? "video" : "img");
+    const vid = isVideo(url), m = W21.document.createElement(vid ? "video" : "img");
     m.className = "pic";
     m.style.objectFit = t.fit;
     if (hidden) m.style.visibility = "hidden";
@@ -31583,14 +31605,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     g.restore();
   }
   function fadeWatch() {
-    const d = W20.document;
-    if (typeof W20.MutationObserver !== "function") return;
+    const d = W21.document;
+    if (typeof W21.MutationObserver !== "function") return;
     const hook5 = () => {
       const l = d.getElementById("TextAreaChatLog");
       if (!l || l === V.obsOn) return;
       if (V.obs) V.obs.disconnect();
       V.obsOn = l;
-      V.obs = new W20.MutationObserver((ms) => {
+      V.obs = new W21.MutationObserver((ms) => {
         for (const m of ms) for (const n of m.addedNodes) fadeOne(n);
       });
       V.obs.observe(l, { childList: true });
@@ -31601,7 +31623,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function fadeOne(n) {
     try {
       if (!V.on || !n || !n.classList || !/\bChatMessage(Chat|Whisper)\b/.test(n.className)) return;
-      const s = Number(n.getAttribute("data-sender")), me9 = W20.Player && W20.Player.MemberNumber;
+      const s = Number(n.getAttribute("data-sender")), me9 = W21.Player && W21.Player.MemberNumber;
       if (!s || s === me9 || s === BOT_MEMBER || s === V.on.crafter || oocOf(n)) return;
       setTimeout(() => {
         if (V.on) n.classList.add("fhc-vfade");
@@ -31612,7 +31634,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var size = () => ({ w: V.el && (V.el.clientWidth || parseFloat(V.el.style.width)) || 500, h: V.el && (V.el.clientHeight || parseFloat(V.el.style.height)) || 1e3 });
   var fx = (cls, ms, set2) => {
     if (!V.el) return;
-    const x = W20.document.createElement("div");
+    const x = W21.document.createElement("div");
     x.className = cls;
     set2(x);
     V.el.appendChild(x);
@@ -31634,7 +31656,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       x.style.left = (g ? g.faceX : w / 2) + "px";
       x.style.top = Math.max(8, (g ? g.top : 80) - 40) + "px";
       Array.from(String(text3).slice(0, 70)).forEach((c, i) => {
-        const s = W20.document.createElement("span");
+        const s = W21.document.createElement("span");
         s.textContent = c === " " ? "\xA0" : c;
         s.style.animationDelay = i * 0.08 + "s";
         x.appendChild(s);
@@ -31712,7 +31734,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function word() {
     if (!V.el) return;
-    const w = W20.document.createElement("div");
+    const w = W21.document.createElement("div");
     w.className = "sub";
     w.textContent = V.given.length ? V.given.shift() : V.fed.length && Math.random() < 0.5 ? V.fed.shift() : pick(wordsOf());
     V.wordNow = w.textContent;
@@ -31759,7 +31781,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var animal = () => tranceState.me && tranceState.me.animal || "animal";
   function words() {
-    const me9 = tranceState.me || {}, P10 = W20.Player || {}, a = animal();
+    const me9 = tranceState.me || {}, P10 = W21.Player || {}, a = animal();
     const dr = droneNow();
     return {
       name: String(V.name && V.name.pet || P10.Nickname || P10.Name || "sugar"),
@@ -31889,7 +31911,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!V.el || !text3) return;
     const old = V.el.querySelectorAll(".sugg");
     if (old.length > 1) old[0].remove();
-    const d = W20.document.createElement("div");
+    const d = W21.document.createElement("div");
     d.className = "sugg";
     d.textContent = String(text3).slice(0, 200);
     if (faint) d.style.setProperty("--so", ".6");
@@ -31943,20 +31965,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var inRoom = () => {
     try {
-      return typeof W20.ServerPlayerIsInChatRoom !== "function" || W20.ServerPlayerIsInChatRoom();
+      return typeof W21.ServerPlayerIsInChatRoom !== "function" || W21.ServerPlayerIsInChatRoom();
     } catch (e) {
       return false;
     }
   };
   var roomSend = (type, data, to) => {
     try {
-      W20.ServerSend("ChatRoomChat", makeMsg(type, data, to));
+      W21.ServerSend("ChatRoomChat", makeMsg(type, data, to));
     } catch (e) {
     }
   };
   function herdMates() {
     if (!V.on) return [];
-    const now2 = Date.now(), here2 = new Set((W20.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
+    const now2 = Date.now(), here2 = new Set((W21.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
     return Object.keys(V.rv).map(Number).filter((mn) => {
       const x = V.rv[mn];
       return x && x.on && x.code === V.on.code && now2 - x.at < 75e3 && here2.has(mn) && mn !== myMn();
@@ -32032,7 +32054,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function roomTick() {
     if (!ctx2 || isBot2()) return;
-    const now2 = Date.now(), here2 = new Set((W20.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
+    const now2 = Date.now(), here2 = new Set((W21.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
     for (const mn of Object.keys(V.rv)) if (now2 - V.rv[mn].at > 75e3 || !here2.has(Number(mn))) {
       delete V.rv[mn];
       if (V.peek && V.peek.mn === Number(mn)) closePeek("\u{1F300} Their visor's gone quiet.");
@@ -32094,16 +32116,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
   ];
   var EMOTE_HERD = ["{n} and the others in the same visors sway together, breathin' as one.", "{n} stands with the rest of their visored herd, all of them slack and quiet, all of them glowin' pink."];
   function roomEmote() {
-    const P10 = W20.Player || {}, n = String(P10.Nickname || P10.Name || "Somebody");
+    const P10 = W21.Player || {}, n = String(P10.Nickname || P10.Name || "Somebody");
     const pool = herdMates().length && leaderOf() === myMn() ? EMOTE_HERD : V.depth >= 0.4 ? EMOTE_DEEP : EMOTE_LIGHT;
     const line3 = pick(pool).replace(/\{n\}/g, n).replace(/\b(snap)(s)\b/gi, "$1\u2060$2");
     try {
-      W20.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + line3 });
+      W21.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + line3 });
     } catch (e) {
     }
   }
   function tint() {
-    const d = W20.document;
+    const d = W21.document;
     if (!d || !d.head) return;
     const mns = Object.keys(V.rv).filter((mn) => V.rv[mn].on && /^\d+$/.test(mn)), key3 = mns.join(",");
     let s = d.getElementById("fhc-visor-room");
@@ -32124,8 +32146,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function headAt(C3, X, Y, Z) {
     const HR = Number(C3.HeightRatio) || 1;
-    const xo = typeof W20.CharacterAppearanceXOffset === "function" ? W20.CharacterAppearanceXOffset(C3, HR) : 500 * (1 - HR) / 2;
-    const yo = typeof W20.CharacterAppearanceYOffset === "function" ? W20.CharacterAppearanceYOffset(C3, HR) : 1e3 * (1 - HR);
+    const xo = typeof W21.CharacterAppearanceXOffset === "function" ? W21.CharacterAppearanceXOffset(C3, HR) : 500 * (1 - HR) / 2;
+    const yo = typeof W21.CharacterAppearanceYOffset === "function" ? W21.CharacterAppearanceYOffset(C3, HR) : 1e3 * (1 - HR);
     return { HR, xo, yo, hx: X + (xo + 250 * HR) * Z, hy: Y + (yo + 138 * HR) * Z };
   }
   var EYE_AT = [[222.5, 159], [277, 159]];
@@ -32137,12 +32159,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return !!(a && a.on || b && b.on);
   }
   function eyesOver(C3, X, Y, Z) {
-    if ((ctx2.prefs() || {}).noEyes || !underOf(C3) || !W20.MainCanvas || !W20.MainCanvas.getContext) return;
+    if ((ctx2.prefs() || {}).noEyes || !underOf(C3) || !W21.MainCanvas || !W21.MainCanvas.getContext) return;
     try {
       if (typeof C3.IsInverted === "function" && C3.IsInverted()) return;
     } catch (e) {
     }
-    const g = W20.MainCanvas.getContext("2d"), p = headAt(C3, X, Y, Z), spin = calmNow() ? 0 : Date.now() / 1e3 * 1.4, mode = cbNow();
+    const g = W21.MainCanvas.getContext("2d"), p = headAt(C3, X, Y, Z), spin = calmNow() ? 0 : Date.now() / 1e3 * 1.4, mode = cbNow();
     const col = cbCss("rgba(255,120,220,.92)", mode), glow5 = cbCss("rgba(190,110,240,.4)", mode), r = Math.max(2.5, 12.5 * p.HR * Z);
     g.save();
     for (const [ex, ey] of EYE_AT) {
@@ -32163,7 +32185,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     g.restore();
   }
-  var realOf = (C3) => C3 && C3.CharacterID === "HypnosisAddonIllusion" && W20.Player ? W20.Player : C3;
+  var realOf = (C3) => C3 && C3.CharacterID === "HypnosisAddonIllusion" && W21.Player ? W21.Player : C3;
   function overNow(a) {
     const o = a[4];
     if (o && typeof o === "object") return !o.destCanvas && !(o.drawAvatar !== false && o.drawStatusBubble === false && o.drawOverlay === false);
@@ -32175,8 +32197,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
     const x = C3 && V.rv[C3.MemberNumber];
-    if (!x || !x.on || C3.MemberNumber === myMn() || !W20.MainCanvas || !W20.MainCanvas.getContext) return;
-    const g = W20.MainCanvas.getContext("2d"), p = headAt(C3, X, Y, Z), t = Date.now() / 1e3, a = calmNow() ? 0.45 : 0.38 + 0.14 * Math.sin(2 * Math.PI * t / 4);
+    if (!x || !x.on || C3.MemberNumber === myMn() || !W21.MainCanvas || !W21.MainCanvas.getContext) return;
+    const g = W21.MainCanvas.getContext("2d"), p = headAt(C3, X, Y, Z), t = Date.now() / 1e3, a = calmNow() ? 0.45 : 0.38 + 0.14 * Math.sin(2 * Math.PI * t / 4);
     g.save();
     const rx = 78 * p.HR * Z, ry = 26 * p.HR * Z, gr = g.createRadialGradient(p.hx, p.hy, 0, p.hx, p.hy, rx);
     const cb = cbNow();
@@ -32237,7 +32259,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!x || !x.on) return;
     closePeek();
     if (!V.cache[x.code]) ask3(x.code);
-    const d = W20.document;
+    const d = W21.document;
     css2();
     const box3 = d.createElement("div");
     box3.id = "fhc-peek";
@@ -32372,7 +32394,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     if (m.w) {
-      const w = W20.document.createElement("div");
+      const w = W21.document.createElement("div");
       w.className = "w";
       w.textContent = String(m.w).slice(0, 24);
       p.st.appendChild(w);
@@ -32506,23 +32528,23 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function nameRule(drone2) {
     try {
-      const api5 = W20.bcx && W20.bcx.getModApi && W20.bcx.getModApi("FarmhandCompanion"), r = api5 && api5.getRuleState("alt_set_nickname");
+      const api5 = W21.bcx && W21.bcx.getModApi && W21.bcx.getModApi("FarmhandCompanion"), r = api5 && api5.getRuleState("alt_set_nickname");
       if (r && r.isEnforced) return "a BCX rule keeps your name";
     } catch (e) {
     }
     try {
-      const X = W20.FarmhandDeed, why = X && typeof X.nameHeld === "function" ? String(X.nameHeld(!!drone2) || "") : "";
+      const X = W21.FarmhandDeed, why = X && typeof X.nameHeld === "function" ? String(X.nameHeld(!!drone2) || "") : "";
       if (why) return why;
     } catch (e) {
     }
     return "";
   }
-  var bcpOn = () => !!(W20.BCPlus && W20.BCPlus.loaded);
+  var bcpOn = () => !!(W21.BCPlus && W21.BCPlus.loaded);
   var LEVELS_IN = ["", "fun", "deep", "nhl"];
   var deeper = (a, b) => LEVELS_IN.indexOf(b) > LEVELS_IN.indexOf(a || "") ? b : a || "";
   var HOLD_H = { "": 1, fun: 1, deep: 24 };
   function nameOn() {
-    const L = look2(), P10 = W20.Player;
+    const L = look2(), P10 = W21.Player;
     if (!L.pet || !P10 || V.nameBack === V.on.code) return;
     if (!V.name || V.name.pet !== L.pet) V.name = { pet: L.pet, old: V.name ? V.name.old : String(P10.Nickname || ""), level: "" };
     Object.assign(V.name, { code: V.on.code, crafter: V.on.crafter, until: 0, perm: false });
@@ -32531,7 +32553,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (setNick(L.pet)) ctx2.toChat("\u{1F300} Your name's " + L.pet + " now. Anybody who says it takes you down.", "#a67fd4", true);
   }
   function setNick(n) {
-    const P10 = W20.Player;
+    const P10 = W21.Player;
     if (!P10) return false;
     if (String(P10.Nickname || "") === n) return true;
     const pet = !!(V.name && n === V.name.pet);
@@ -32542,13 +32564,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return false;
       }
     }
-    if (typeof W20.CharacterSetNickname !== "function") {
+    if (typeof W21.CharacterSetNickname !== "function") {
       failName("the game won't take it");
       return false;
     }
     let r = null;
     try {
-      r = W20.CharacterSetNickname(P10, n);
+      r = W21.CharacterSetNickname(P10, n);
     } catch (e) {
       r = "error";
     }
@@ -32585,7 +32607,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     keepName();
   }
   function nameTick() {
-    const n = V.name, P10 = W20.Player;
+    const n = V.name, P10 = W21.Player;
     if (!n || !P10) return;
     const now2 = Date.now(), wearing = !!(V.on && V.on.code === n.code);
     if (!wearing && !n.perm && !n.until) {
@@ -32624,7 +32646,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     V.name = null;
     keepName();
     if (V.on && V.on.code === n.code) V.nameBack = n.code;
-    if (!n.failed && String((W20.Player || {}).Nickname || "") === n.pet) setNick(n.old || "");
+    if (!n.failed && String((W21.Player || {}).Nickname || "") === n.pet) setNick(n.old || "");
     if (say5) ctx2.toChat(say5, "#a67fd4", true);
   }
   function nameHeard(msg) {
@@ -32677,7 +32699,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var noAfter = () => !!(ctx2 && (ctx2.prefs() || {}).noAfter);
   function afterDraw() {
-    const d = W20.document;
+    const d = W21.document;
     if (!d || !d.body) return;
     if (!(V.after && !V.on && ctx2 && !(ctx2.prefs() || {}).noVisor)) {
       if (V.afterEl) {
@@ -32710,7 +32732,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     V.afterEl.classList.toggle("calm", calmNow());
   }
   function afterWord() {
-    const w = W20.document.createElement("div");
+    const w = W21.document.createElement("div");
     w.className = "aw";
     w.textContent = pick(V.after.words);
     w.style.left = (Math.random() < 0.5 ? 2 + Math.random() * 10 : 78 + Math.random() * 12) + "%";
@@ -32781,9 +32803,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (m = /^https:\/\/(?:www\.)?archive\.org\/(?:details|embed)\/([A-Za-z0-9._-]{2,100})(?:[/?#].*)?$/i.exec(s)) return archiveOf(m[1]);
     const f = fixLink(s);
     if (f.url && isVideo(f.url)) return { url: f.url, note: f.note || "" };
-    if (f.bunny && typeof W20.fetch === "function") {
+    if (f.bunny && typeof W21.fetch === "function") {
       try {
-        const r = await W20.fetch(String(raw).trim(), { referrerPolicy: "no-referrer", credentials: "omit" });
+        const r = await W21.fetch(String(raw).trim(), { referrerPolicy: "no-referrer", credentials: "omit" });
         const html = r && r.ok ? await r.text() : "";
         const got = [...String(html).matchAll(/(?:https:)?\/\/([a-z0-9.-]+)\/([0-9a-f-]{36})\/play_(\d+)p\.mp4/gi)].sort((a, b) => Number(b[3]) - Number(a[3]))[0];
         if (got) return { url: "https://" + got[1] + "/" + got[2] + "/play_" + got[3] + "p.mp4", note: "a Bunny Stream page, made into its film (" + got[3] + "p)" };
@@ -32795,7 +32817,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return { url: "", note: f.url ? "not a film (it has to end in .mp4 or .webm, or be from a site the theater knows)" : f.note || "not a film's own address" };
   }
   async function getJson(url, opt2) {
-    const r = await W20.fetch(url, Object.assign({ credentials: "omit" }, opt2 || {}));
+    const r = await W21.fetch(url, Object.assign({ credentials: "omit" }, opt2 || {}));
     if (!r || !r.ok) {
       const e = new Error("not ok");
       e.status = r ? r.status : 0;
@@ -32888,7 +32910,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function tryLink(url) {
     return new Promise((done) => {
-      const vid = isVideo(url), m = W20.document.createElement(vid ? "video" : "img");
+      const vid = isVideo(url), m = W21.document.createElement(vid ? "video" : "img");
       let over = false;
       const finish3 = (r) => {
         if (over) return;
@@ -32916,11 +32938,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   async function movesOf(url) {
     try {
-      if (typeof W20.fetch !== "function") return null;
-      const ac = typeof W20.AbortController === "function" ? new W20.AbortController() : null, t = setTimeout(() => {
+      if (typeof W21.fetch !== "function") return null;
+      const ac = typeof W21.AbortController === "function" ? new W21.AbortController() : null, t = setTimeout(() => {
         if (ac) ac.abort();
       }, 1e4);
-      const r = await W20.fetch(url, { mode: "cors", referrerPolicy: "no-referrer", signal: ac ? ac.signal : void 0 });
+      const r = await W21.fetch(url, { mode: "cors", referrerPolicy: "no-referrer", signal: ac ? ac.signal : void 0 });
       clearTimeout(t);
       if (!r || !r.ok || typeof r.arrayBuffer !== "function") return null;
       return framesOf(new Uint8Array(await r.arrayBuffer()));
@@ -33061,7 +33083,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       result.appendChild(h("div", { style: { margin: "6px 0", padding: "6px 8px", border: "1px dashed #8a6aa0", borderRadius: "6px", userSelect: "all", fontFamily: "monospace" } }, line3));
       result.appendChild(btn("Copy it", () => {
         try {
-          const p = W20.navigator.clipboard.writeText(line3);
+          const p = W21.navigator.clipboard.writeText(line3);
           if (p && p.catch) p.catch(() => {
           });
         } catch (e) {
@@ -34348,7 +34370,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
 
   // extension/src/submit.js
-  var W21 = window;
+  var W22 = window;
   var FARM_TAG2 = "BnB Farm gear.";
   var GROUP_SLOT = {
     ItemButt: "plug",
@@ -34386,8 +34408,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function settingOf(asset, record) {
     const out = {};
     try {
-      if (!asset || !record || typeof record !== "object" || typeof W21.ExtendedItemGetData !== "function") return out;
-      const data = W21.ExtendedItemGetData(asset, asset.Archetype);
+      if (!asset || !record || typeof record !== "object" || typeof W22.ExtendedItemGetData !== "function") return out;
+      const data = W22.ExtendedItemGetData(asset, asset.Archetype);
       if (data && data.archetype === "typed" && Array.isArray(data.options) && Number.isInteger(record.typed) && data.options[record.typed]) out.opt = String(data.options[record.typed].Name).slice(0, 30);
       else if (data && data.archetype === "modular") {
         const rec = {};
@@ -34408,7 +34430,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return Object.assign(p, settingOf(it.Asset, it.Property && it.Property.TypeRecord));
   }
   function outfitKit() {
-    const P10 = W21.Player, out = [], seen4 = /* @__PURE__ */ new Set();
+    const P10 = W22.Player, out = [], seen4 = /* @__PURE__ */ new Set();
     for (const it of P10 && Array.isArray(P10.Appearance) ? P10.Appearance : []) {
       const p = pieceOf(it);
       if (!p || seen4.has(p.slot)) continue;
@@ -34418,10 +34440,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return out.slice(0, 18);
   }
   function myCrafts() {
-    const list2 = W21.Player && Array.isArray(W21.Player.Crafting) ? W21.Player.Crafting : [], out = [];
+    const list2 = W22.Player && Array.isArray(W22.Player.Crafting) ? W22.Player.Crafting : [], out = [];
     list2.forEach((c, i) => {
       if (!c || !c.Item || farmGear(c)) return;
-      const all = Array.isArray(W21.Asset) ? W21.Asset : [], fam = W21.Player && W21.Player.AssetFamily || "Female3DCG";
+      const all = Array.isArray(W22.Asset) ? W22.Asset : [], fam = W22.Player && W22.Player.AssetFamily || "Female3DCG";
       const a = all.find((x) => x && x.Name === c.Item && x.Group && x.Group.Family === fam && GROUP_SLOT[x.Group.Name]);
       if (!a) return;
       out.push({
@@ -34579,15 +34601,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/nuggetcut.js
-  var W22 = window;
+  var W23 = window;
   var others3 = /* @__PURE__ */ new Map();
   var KEEP_MS2 = 30 * 6e4;
   var sdk5 = null;
   var hooked5 = false;
   var mine4 = () => false;
-  var onBot4 = () => !!(W22.Player && W22.Player.MemberNumber === BOT_MEMBER);
-  var charOf5 = (mn) => Array.isArray(W22.ChatRoomCharacter) ? W22.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
-  var isPlayer = (C3) => C3 === W22.Player || typeof C3.IsPlayer === "function" && C3.IsPlayer();
+  var onBot4 = () => !!(W23.Player && W23.Player.MemberNumber === BOT_MEMBER);
+  var charOf5 = (mn) => Array.isArray(W23.ChatRoomCharacter) ? W23.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
+  var isPlayer = (C3) => C3 === W23.Player || typeof C3.IsPlayer === "function" && C3.IsPlayer();
   function nuggetOf(C3) {
     if (!C3 || onBot4()) return false;
     let on4 = false;
@@ -34627,7 +34649,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     clearTimeout(redrawT.get(key3));
     redrawT.set(key3, setTimeout(() => {
       try {
-        if (typeof W22.CharacterLoadCanvas === "function") W22.CharacterLoadCanvas(C3);
+        if (typeof W23.CharacterLoadCanvas === "function") W23.CharacterLoadCanvas(C3);
       } catch (e) {
         warnSome("[Farmhand Companion] nugget redraw:", e);
       }
@@ -34669,7 +34691,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var send3 = (type, data) => {
     try {
-      if (W22.ServerSend && (!W22.ServerPlayerIsInChatRoom || W22.ServerPlayerIsInChatRoom())) W22.ServerSend("ChatRoomChat", makeMsg(type, data));
+      if (W23.ServerSend && (!W23.ServerPlayerIsInChatRoom || W23.ServerPlayerIsInChatRoom())) W23.ServerSend("ChatRoomChat", makeMsg(type, data));
     } catch (e) {
     }
   };
@@ -34690,11 +34712,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       toldAt3 = Date.now();
       send3("nug", { on: true });
     } else if (was2) send3("nug", { on: false });
-    if (on4 !== was2) redrawC(W22.Player, 0);
+    if (on4 !== was2) redrawC(W23.Player, 0);
   }
   function onNugMsg(m) {
     const mn = m.from;
-    if (!mn || W22.Player && mn === W22.Player.MemberNumber || onBot4()) return;
+    if (!mn || W23.Player && mn === W23.Player.MemberNumber || onBot4()) return;
     if (m.type === "nugAsk") {
       let on4 = false;
       try {
@@ -34716,18 +34738,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } else if (others3.delete(mn)) redrawC(charOf5(mn), 0);
   }
   function nuggetPose(on4) {
-    const P10 = W22.Player;
-    if (!P10 || typeof W22.PoseSetActive !== "function") return false;
+    const P10 = W23.Player;
+    if (!P10 || typeof W23.PoseSetActive !== "function") return false;
     const want = on4 ? NUGGET_POSE : "BaseUpper", now2 = Array.isArray(P10.ActivePose) ? P10.ActivePose : [];
     if (now2.includes(want) || !on4 && !now2.includes(NUGGET_POSE)) return false;
     try {
-      if (typeof W22.PoseCategoryAvailable === "function" && !W22.PoseCategoryAvailable(P10, "BodyUpper")) return false;
+      if (typeof W23.PoseCategoryAvailable === "function" && !W23.PoseCategoryAvailable(P10, "BodyUpper")) return false;
     } catch (e) {
     }
     try {
-      W22.PoseSetActive(P10, want);
-      W22.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P10.ActivePose });
-      if (typeof W22.CharacterLoadCanvas === "function") W22.CharacterLoadCanvas(P10);
+      W23.PoseSetActive(P10, want);
+      W23.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P10.ActivePose });
+      if (typeof W23.CharacterLoadCanvas === "function") W23.CharacterLoadCanvas(P10);
       return true;
     } catch (e) {
       warnSome("[Farmhand Companion] nugget pose:", e);
@@ -34749,7 +34771,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }, 5e3);
   }
-  if (W22.__FARMHAND_TEST__) W22.__nuggetCut = { nuggetOf, nuggetLayers, others: others3, onNugMsg, nuggetTell, nuggetPose };
+  if (W23.__FARMHAND_TEST__) W23.__nuggetCut = { nuggetOf, nuggetLayers, others: others3, onNugMsg, nuggetTell, nuggetPose };
 
   // shared/dronepath.js
   var RANKS = ["Trainee unit", "Unit", "Senior unit", "Model unit", "Perfect unit", "Empty unit"];
@@ -34848,7 +34870,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var startDepth = (rank) => START_DEPTH[Math.max(0, Math.min(5, rank | 0))];
 
   // extension/src/wtimer.js
-  var W23 = window;
+  var W24 = window;
   var worker2 = null;
   var seq = 0;
   var tried = false;
@@ -34857,9 +34879,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (tried) return worker2;
     tried = true;
     try {
-      if (typeof W23.Worker !== "function" || typeof W23.Blob !== "function" || !W23.URL || typeof W23.URL.createObjectURL !== "function") return null;
+      if (typeof W24.Worker !== "function" || typeof W24.Blob !== "function" || !W24.URL || typeof W24.URL.createObjectURL !== "function") return null;
       const src = "const T={};onmessage=function(e){var d=e.data;if(d&&d.clear){clearTimeout(T[d.clear]);clearInterval(T[d.clear]);delete T[d.clear];return;}if(d&&d.set){T[d.set]=(d.every?setInterval:setTimeout)(function(){if(!d.every)delete T[d.set];postMessage(d.set);},d.ms);}};";
-      const w = new W23.Worker(W23.URL.createObjectURL(new W23.Blob([src], { type: "application/javascript" })));
+      const w = new W24.Worker(W24.URL.createObjectURL(new W24.Blob([src], { type: "application/javascript" })));
       w.onmessage = (e) => {
         const j = jobs.get(e.data);
         if (!j) return;
@@ -34906,10 +34928,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function pumpHidden() {
     try {
-      if (!W23.document || !W23.document.hidden || W23.CurrentScreen !== "ChatRoom") return false;
-      if (W23.ChatRoomMapViewMovement && typeof W23.ChatRoomMapViewMovementProcess === "function") W23.ChatRoomMapViewMovementProcess();
-      if (typeof W23.ChatRoomMapViewUpdatePlayerSync === "function") W23.ChatRoomMapViewUpdatePlayerSync();
-      if (typeof W23.ServerSendQueueProcess === "function") W23.ServerSendQueueProcess();
+      if (!W24.document || !W24.document.hidden || W24.CurrentScreen !== "ChatRoom") return false;
+      if (W24.ChatRoomMapViewMovement && typeof W24.ChatRoomMapViewMovementProcess === "function") W24.ChatRoomMapViewMovementProcess();
+      if (typeof W24.ChatRoomMapViewUpdatePlayerSync === "function") W24.ChatRoomMapViewUpdatePlayerSync();
+      if (typeof W24.ServerSendQueueProcess === "function") W24.ServerSendQueueProcess();
       return true;
     } catch (e) {
       return false;
@@ -34917,7 +34939,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/cues.js
-  var W24 = window;
+  var W25 = window;
   var ctx3 = null;
   function initCues(c) {
     ctx3 = c;
@@ -34937,15 +34959,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     ink: ctx3.panel.prefs.ink ? void 0 : true,
     strip: ctx3.panel.prefs.strip ? void 0 : true
   });
-  var mapOn = () => typeof W24.ChatRoomMapViewIsActive === "function" && W24.ChatRoomMapViewIsActive() && W24.Player && W24.Player.MapData && W24.Player.MapData.Pos;
-  var others4 = () => (W24.ChatRoomCharacter || []).filter((c) => c && c.MemberNumber !== (W24.Player && W24.Player.MemberNumber));
+  var mapOn = () => typeof W25.ChatRoomMapViewIsActive === "function" && W25.ChatRoomMapViewIsActive() && W25.Player && W25.Player.MapData && W25.Player.MapData.Pos;
+  var others4 = () => (W25.ChatRoomCharacter || []).filter((c) => c && c.MemberNumber !== (W25.Player && W25.Player.MemberNumber));
   var lastSight = "";
   function sightTick() {
     try {
-      if (W24.CurrentScreen !== "ChatRoom" || !mapOn() || typeof W24.ChatRoomMapViewCharacterIsVisible !== "function") return;
-      const see = others4().filter((c) => W24.ChatRoomMapViewCharacterIsVisible(c)).map((c) => c.MemberNumber).sort();
-      const hear = others4().filter((c) => typeof W24.ChatRoomMapViewCharacterIsHearable === "function" && W24.ChatRoomMapViewCharacterIsHearable(c)).map((c) => c.MemberNumber).sort();
-      const LS2 = W24.Player && W24.Player.LSCG, S5 = LS2 && LS2.SplatterModule;
+      if (W25.CurrentScreen !== "ChatRoom" || !mapOn() || typeof W25.ChatRoomMapViewCharacterIsVisible !== "function") return;
+      const see = others4().filter((c) => W25.ChatRoomMapViewCharacterIsVisible(c)).map((c) => c.MemberNumber).sort();
+      const hear = others4().filter((c) => typeof W25.ChatRoomMapViewCharacterIsHearable === "function" && W25.ChatRoomMapViewCharacterIsHearable(c)).map((c) => c.MemberNumber).sort();
+      const LS2 = W25.Player && W25.Player.LSCG, S5 = LS2 && LS2.SplatterModule;
       const splat = S5 ? !!(S5.enabled && S5.taker !== false && (!LS2.GlobalModule || LS2.GlobalModule.enabled !== false)) : void 0;
       const key3 = see.join(",") + "|" + hear.join(",") + "|" + splat;
       if (key3 === lastSight && Date.now() - (sightTick.at || 0) < 12e4) return;
@@ -34961,13 +34983,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var DIRS = [["North", 0, -1], ["South", 0, 1], ["West", -1, 0], ["East", 1, 0]];
   function canStep(x, y) {
     try {
-      return W24.ChatRoomMapViewCanEnterTile(x, y) > 0;
+      return W25.ChatRoomMapViewCanEnterTile(x, y) > 0;
     } catch (e) {
       return false;
     }
   }
   function findPath(from, to) {
-    const wide = W24.ChatRoomMapViewWidth || 40, high = W24.ChatRoomMapViewHeight || 40, key3 = (x, y) => x + "," + y;
+    const wide = W25.ChatRoomMapViewWidth || 40, high = W25.ChatRoomMapViewHeight || 40, key3 = (x, y) => x + "," + y;
     const goal = (x, y) => Math.max(Math.abs(x - to.X), Math.abs(y - to.Y)) <= (canStep(to.X, to.Y) ? 0 : 1);
     const prev = /* @__PURE__ */ new Map([[key3(from.X, from.Y), null]]), q2 = [[from.X, from.Y]];
     while (q2.length) {
@@ -35000,8 +35022,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (walk && !walk.heel) walk = null;
       ctx3.toBot("leadNo", { id: m.id });
     };
-    if (!pref("noLead") || !mapOn() || typeof W24.ChatRoomMapViewMove !== "function") return no();
-    const from = W24.Player.MapData.Pos, to = { X: m.X, Y: m.Y };
+    if (!pref("noLead") || !mapOn() || typeof W25.ChatRoomMapViewMove !== "function") return no();
+    const from = W25.Player.MapData.Pos, to = { X: m.X, Y: m.Y };
     const path = findPath(from, to);
     if (!path) return no();
     if (!path.length) {
@@ -35012,9 +35034,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     startWalk({ id: m.id, to, path, i: 0, last: { X: from.X, Y: from.Y }, stuck: Date.now(), retried: false });
   }
   function walkTo(to, line3) {
-    if (!mapOn() || typeof W24.ChatRoomMapViewMove !== "function") return "You can only be walked somewhere on a map room's map, sugar.";
+    if (!mapOn() || typeof W25.ChatRoomMapViewMove !== "function") return "You can only be walked somewhere on a map room's map, sugar.";
     if (walk && !walk.own) return "You're already bein' walked somewhere, sugar.";
-    const from = W24.Player.MapData.Pos, path = findPath(from, to);
+    const from = W25.Player.MapData.Pos, path = findPath(from, to);
     if (!path) return "There's no way through from here, sugar.";
     if (!path.length) return "";
     if (line3 && ctx3) ctx3.local(line3, "#c9a35b", true);
@@ -35030,7 +35052,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function stepWalk() {
-    const w = walk, p = W24.Player && W24.Player.MapData && W24.Player.MapData.Pos;
+    const w = walk, p = W25.Player && W25.Player.MapData && W25.Player.MapData.Pos;
     const end2 = (ok2) => {
       if (walk === w) walk = null;
       stepping = false;
@@ -35058,9 +35080,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       Object.assign(w, { path, i: 0, stuck: Date.now(), retried: true });
     }
     pumpHidden();
-    if (W24.ChatRoomMapViewMovement == null) {
+    if (W25.ChatRoomMapViewMovement == null) {
       try {
-        W24.ChatRoomMapViewMove(w.path[w.i]);
+        W25.ChatRoomMapViewMove(w.path[w.i]);
       } catch (e) {
       }
     }
@@ -35082,7 +35104,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function heelTick() {
     try {
-      if (!heel || heel.hold || W24.CurrentScreen !== "ChatRoom" || !mapOn() || !pref("noLead") || typeof W24.ChatRoomMapViewMove !== "function") return;
+      if (!heel || heel.hold || W25.CurrentScreen !== "ChatRoom" || !mapOn() || !pref("noLead") || typeof W25.ChatRoomMapViewMove !== "function") return;
       if (heel.until && heel.until < Date.now()) {
         heel = null;
         return;
@@ -35094,7 +35116,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         t.push({ X: lp.X, Y: lp.Y });
         if (t.length > 4) t.shift();
       }
-      const me9 = W24.Player.MapData.Pos;
+      const me9 = W25.Player.MapData.Pos;
       if (Math.max(Math.abs(me9.X - lp.X), Math.abs(me9.Y - lp.Y)) <= 1) {
         if (walk && walk.heel) walk = null;
         return;
@@ -35122,12 +35144,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   function face(m) {
     const f = FACES[m.mood];
-    if (!f || !pref("noFace") || typeof W24.CharacterSetFacialExpression !== "function" || !W24.Player) return;
+    if (!f || !pref("noFace") || typeof W25.CharacterSetFacialExpression !== "function" || !W25.Player) return;
     const secs = m.mood === "clear" ? null : Math.max(5, Math.min(1800, Number(m.secs) || 30));
     for (const [g, e] of Object.entries(f)) {
       try {
-        W24.CharacterSetFacialExpression(W24.Player, g, e, secs);
-        if (g === "Eyes") W24.CharacterSetFacialExpression(W24.Player, "Eyes2", e, secs);
+        W25.CharacterSetFacialExpression(W25.Player, g, e, secs);
+        if (g === "Eyes") W25.CharacterSetFacialExpression(W25.Player, "Eyes2", e, secs);
       } catch (e2) {
       }
     }
@@ -35176,35 +35198,35 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var QUIET = { stall: 0.35, latch: 0.35, unlatch: 0.35, pump: 0.4, machine: 0.4, inflate: 0.4, hiss: 0.4, buzz: 0.3, zap: 0.35, clamp: 0.45, softgate: 0.4 };
   function sound2(m) {
     const f = SOUNDS[m.name];
-    if (!f || !pref("noSound") || typeof W24.AudioPlayInstantSound !== "function") return;
-    const vol = W24.Player && W24.Player.AudioSettings && W24.Player.AudioSettings.Volume || 0;
+    if (!f || !pref("noSound") || typeof W25.AudioPlayInstantSound !== "function") return;
+    const vol = W25.Player && W25.Player.AudioSettings && W25.Player.AudioSettings.Volume || 0;
     try {
-      W24.AudioPlayInstantSound("Audio/" + f + ".mp3", vol * (QUIET[m.name] || 0.6));
+      W25.AudioPlayInstantSound("Audio/" + f + ".mp3", vol * (QUIET[m.name] || 0.6));
     } catch (e) {
     }
   }
   function trance(m) {
-    let el2 = W24.document.getElementById("fhc-trance");
+    let el2 = W25.document.getElementById("fhc-trance");
     const lvl = pref("noTrance") ? Math.max(0, Math.min(3, Number(m.level) || 0)) : 0;
     if (!lvl) {
       if (el2) el2.remove();
       return;
     }
     if (!el2) {
-      el2 = W24.document.createElement("div");
+      el2 = W25.document.createElement("div");
       el2.id = "fhc-trance";
       el2.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9998;transition:opacity 4s;opacity:0;animation:fhcTrance 6s ease-in-out infinite";
-      if (!W24.document.getElementById("fhc-trance-css")) {
-        const s = W24.document.createElement("style");
+      if (!W25.document.getElementById("fhc-trance-css")) {
+        const s = W25.document.createElement("style");
         s.id = "fhc-trance-css";
         s.textContent = "@keyframes fhcTrance{0%,100%{filter:brightness(1)}50%{filter:brightness(0.85)}}";
-        W24.document.head.appendChild(s);
+        W25.document.head.appendChild(s);
       }
-      W24.document.body.appendChild(el2);
+      W25.document.body.appendChild(el2);
     }
     const edge = [0, 0.25, 0.45, 0.65][lvl], inner = [0, 55, 42, 30][lvl];
     el2.style.background = "radial-gradient(ellipse at center, transparent " + inner + "%, rgba(70,20,90," + edge + ") 100%)";
-    (W24.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => {
+    (W25.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => {
       el2.style.opacity = "1";
     });
   }
@@ -35276,13 +35298,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var recentFeel = [];
   function feelTick() {
     try {
-      if (!pref("noFeelings") || W24.CurrentScreen !== "ChatRoom" || !W24.Player || !ctx3.panel.s || !ctx3.panel.s.onBooks) return;
+      if (!pref("noFeelings") || W25.CurrentScreen !== "ChatRoom" || !W25.Player || !ctx3.panel.s || !ctx3.panel.s.onBooks) return;
       if (Date.now() < (feelTick.next || 0)) return;
       feelTick.next = Date.now() + (7 + Math.random() * 6) * 6e4;
-      const s = ctx3.panel.s, items = (W24.Player.Appearance || []).filter((x) => x && x.Asset && x.Asset.Group);
+      const s = ctx3.panel.s, items = (W25.Player.Appearance || []).filter((x) => x && x.Asset && x.Asset.Group);
       const grp = (g) => items.find((x) => x.Asset.Group.Name === g);
       const eff2 = (x) => [].concat(x.Property && x.Property.Effect || [], x.Asset.Effect || []);
-      const arousal = W24.Player.ArousalSettings && W24.Player.ArousalSettings.Progress || 0;
+      const arousal = W25.Player.ArousalSettings && W25.Player.ArousalSettings.Progress || 0;
       const kinds = [];
       if (grp("ItemButt")) kinds.push("plug");
       if (items.some((x) => eff2(x).includes("Chaste")) && arousal > 40) kinds.push("chaste");
@@ -35290,7 +35312,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (s.milk && s.milk.cap && s.milk.lastAt && Date.now() - s.milk.lastAt < 30 * 6e4 && s.milk.ml / s.milk.cap < 0.35) kinds.push("milked");
       if (s.holding && s.holding.cap && s.holding.ml / s.holding.cap > 0.6) kinds.push("sloshing");
       if (s.heatUntil && s.heatUntil > Date.now()) kinds.push("heat");
-      if (s.preg) kinds.push("preg");
+      if (s.preg && !bellyQuiet()) kinds.push("preg");
       if (grp("ItemMouth") && items.some((x) => ["ItemMouth", "ItemMouth2", "ItemMouth3"].includes(x.Asset.Group.Name) && eff2(x).includes("BlockMouth"))) kinds.push("drool");
       if (arousal > 85) kinds.push("edge");
       const pool = [].concat(...kinds.map((k) => FEEL[k])).filter((l) => !recentFeel.includes(l));
@@ -35298,22 +35320,23 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const line3 = pool[Math.floor(Math.random() * pool.length)];
       recentFeel.push(line3);
       while (recentFeel.length > 8) recentFeel.shift();
+      if (FEEL.preg.includes(line3)) bellySaid();
       ctx3.local(line3, "#b58ad9", true);
     } catch (e) {
       console.warn("[Farmhand Companion] feelings:", e);
     }
   }
-  var mapWidth = () => Number(W24.ChatRoomMapViewSplitPosition) || 1e3;
-  var mapCentred = () => (Number((/R(\d+)/.exec(String(W24.GameVersion || "")) || [])[1]) || 0) >= 135;
+  var mapWidth = () => Number(W25.ChatRoomMapViewSplitPosition) || 1e3;
+  var mapCentred = () => (Number((/R(\d+)/.exec(String(W25.GameVersion || "")) || [])[1]) || 0) >= 135;
   function drawMarkers() {
     try {
       const s = ctx3.panel.s;
-      if (!s || !s.staff || !Array.isArray(s.herd) || !pref("noMarkers") || !mapOn() || typeof W24.DrawText !== "function") return;
-      const R2 = W24.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R2 * 2 + 1), me9 = W24.Player.MapData.Pos;
+      if (!s || !s.staff || !Array.isArray(s.herd) || !pref("noMarkers") || !mapOn() || typeof W25.DrawText !== "function") return;
+      const R2 = W25.ChatRoomMapViewPerceptionRange || 6, tile = 1e3 / (R2 * 2 + 1), me9 = W25.Player.MapData.Pos;
       const MW = mapWidth(), left2 = mapCentred() ? (MW - tile) / 2 : R2 * tile;
       for (const x of s.herd) {
-        const C3 = (W24.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
-        if (!C3 || !C3.MapData || !C3.MapData.Pos || !W24.ChatRoomMapViewCharacterIsVisible(C3)) continue;
+        const C3 = (W25.ChatRoomCharacter || []).find((c) => c.MemberNumber === x.mn);
+        if (!C3 || !C3.MapData || !C3.MapData.Pos || !W25.ChatRoomMapViewCharacterIsVisible(C3)) continue;
         const tags = [];
         if (x.milk !== null && x.milk >= 75) tags.push(["M", "#7fa8c9"]);
         if (x.heat) tags.push(["H", "#d9534f"]);
@@ -35323,7 +35346,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (!tags.length) continue;
         const sx = (C3.MapData.Pos.X - me9.X) * tile + left2, sy = (C3.MapData.Pos.Y - me9.Y) * tile + R2 * tile;
         if (sx < 0 || sy < 0 || sx > MW || sy > 1e3) continue;
-        tags.forEach(([t, col], i) => W24.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
+        tags.forEach(([t, col], i) => W25.DrawText(t, sx + tile * 0.2 + i * tile * 0.22, sy + tile * 0.15, col, "black"));
       }
     } catch (e) {
     }
@@ -35340,11 +35363,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function arouse(m) {
     try {
-      if (!stirOn() || !W24.Player || !W24.Player.ArousalSettings || typeof W24.ActivitySetArousal !== "function") return;
-      if (W24.Player.ArousalSettings.Active === "Inactive" || W24.Player.ArousalSettings.Active === "NoMeter") return;
-      const cur = Number(W24.Player.ArousalSettings.Progress) || 0, cap2 = Math.max(0, Math.min(deniedNow() ? 94 : 100, Number(m.cap) || 100));
+      if (!stirOn() || !W25.Player || !W25.Player.ArousalSettings || typeof W25.ActivitySetArousal !== "function") return;
+      if (W25.Player.ArousalSettings.Active === "Inactive" || W25.Player.ArousalSettings.Active === "NoMeter") return;
+      const cur = Number(W25.Player.ArousalSettings.Progress) || 0, cap2 = Math.max(0, Math.min(deniedNow() ? 94 : 100, Number(m.cap) || 100));
       const next = Math.max(0, Math.min(cap2, cur + (Number(m.add) || 0)));
-      if (next > cur || m.add < 0) W24.ActivitySetArousal(W24.Player, next);
+      if (next > cur || m.add < 0) W25.ActivitySetArousal(W25.Player, next);
     } catch (e) {
       console.warn("[Farmhand Companion] arouse:", e);
     }
@@ -35352,11 +35375,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var VIBE_MODE = ["Low", "Medium", "High", "Maximum"];
   var vibeWas = null;
   var vibeTimer = null;
-  var vibeToys = () => (W24.Player && Array.isArray(W24.Player.Appearance) ? W24.Player.Appearance : []).filter((it) => it && it.Asset && it.Asset.Group && it.Property && typeof it.Property.Intensity === "number" && !(it.Property.LockedBy && typeof W24.DialogCanUnlock === "function" && !W24.DialogCanUnlock(W24.Player, it)));
+  var vibeToys = () => (W25.Player && Array.isArray(W25.Player.Appearance) ? W25.Player.Appearance : []).filter((it) => it && it.Asset && it.Asset.Group && it.Property && typeof it.Property.Intensity === "number" && !(it.Property.LockedBy && typeof W25.DialogCanUnlock === "function" && !W25.DialogCanUnlock(W25.Player, it)));
   function vibePush(toys) {
-    if (typeof W24.CharacterRefresh === "function") W24.CharacterRefresh(W24.Player, false);
-    if (typeof W24.ChatRoomCharacterItemUpdate === "function") toys.forEach((it) => W24.ChatRoomCharacterItemUpdate(W24.Player, it.Asset.Group.Name));
-    else if (typeof W24.ChatRoomCharacterUpdate === "function") W24.ChatRoomCharacterUpdate(W24.Player);
+    if (typeof W25.CharacterRefresh === "function") W25.CharacterRefresh(W25.Player, false);
+    if (typeof W25.ChatRoomCharacterItemUpdate === "function") toys.forEach((it) => W25.ChatRoomCharacterItemUpdate(W25.Player, it.Asset.Group.Name));
+    else if (typeof W25.ChatRoomCharacterUpdate === "function") W25.ChatRoomCharacterUpdate(W25.Player);
   }
   function vibeSet(it, level2, mode) {
     it.Property.Intensity = level2;
@@ -35412,7 +35435,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const t = next(args);
         try {
           const f = slowFactor();
-          return t > 0 && f > 1 && !(typeof W24.ChatRoomMapViewHasSuperPowers === "function" && W24.ChatRoomMapViewHasSuperPowers()) ? t * f : t;
+          return t > 0 && f > 1 && !(typeof W25.ChatRoomMapViewHasSuperPowers === "function" && W25.ChatRoomMapViewHasSuperPowers()) ? t * f : t;
         } catch (e) {
           return t;
         }
@@ -35442,7 +35465,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/dronescene.js
-  var W25 = window;
+  var W26 = window;
   var STANDBY_MS = 5e3;
   var PEEK_MS = 2e4;
   var VH = 1e3;
@@ -35544,12 +35567,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return {};
     }
   };
-  var dialogOpen = () => W25.CurrentCharacter != null;
-  var visorOn = () => !!(W25.document && W25.document.getElementById("fhc-visor"));
-  var offRoomNow = () => !!(W25.CurrentScreen && W25.CurrentScreen !== "ChatRoom");
+  var dialogOpen = () => W26.CurrentCharacter != null;
+  var visorOn = () => !!(W26.document && W26.document.getElementById("fhc-visor"));
+  var offRoomNow = () => !!(W26.CurrentScreen && W26.CurrentScreen !== "ChatRoom");
   function sceneSync() {
     const x = st();
-    const want = !!(x && x.screen !== false && W25.document && W25.document.body);
+    const want = !!(x && x.screen !== false && W26.document && W26.document.body);
     if (!want) {
       sceneOff();
       return;
@@ -35571,7 +35594,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function sceneOff() {
     if (S4.raf) {
       try {
-        (W25.cancelAnimationFrame || clearTimeout)(S4.raf);
+        (W26.cancelAnimationFrame || clearTimeout)(S4.raf);
       } catch (e) {
       }
       S4.raf = 0;
@@ -35601,7 +35624,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var sceneNow = () => ({ on: !!S4.el, shown: S4.shown, kind: S4.kind, standby: Date.now() < S4.standbyUntil, by: S4.standbyBy, peek: Date.now() < S4.peekUntil });
   function css3() {
-    const d = W25.document;
+    const d = W26.document;
     if (d.getElementById("fhc-drone-scene-css")) return;
     const s = d.createElement("style");
     s.id = "fhc-drone-scene-css";
@@ -35609,7 +35632,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     d.head.appendChild(s);
   }
   function build2() {
-    const d = W25.document;
+    const d = W26.document;
     if (!d || !d.body) return;
     css3();
     const el2 = d.createElement("div");
@@ -35658,16 +35681,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (v) v.style.background = "radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 30%," + rgba(mix(T3.latex, "#000000", 0.6), 0.9) + " 100%)";
   }
   function place2() {
-    const d = W25.document, c = d.getElementById("MainCanvas");
+    const d = W26.document, c = d.getElementById("MainCanvas");
     if (!c || !S4.el) return;
     let split = 1e3;
     try {
-      if (typeof W25.ChatRoomMapViewIsActive === "function" && W25.ChatRoomMapViewIsActive() && Number(W25.ChatRoomMapViewSplitPosition) > 0) split = Math.max(500, Math.min(2e3, Number(W25.ChatRoomMapViewSplitPosition)));
+      if (typeof W26.ChatRoomMapViewIsActive === "function" && W26.ChatRoomMapViewIsActive() && Number(W26.ChatRoomMapViewSplitPosition) > 0) split = Math.max(500, Math.min(2e3, Number(W26.ChatRoomMapViewSplitPosition)));
     } catch (e) {
     }
     const r = c.getBoundingClientRect(), w = r.width * split / 2e3;
     Object.assign(S4.el.style, { left: r.left + "px", top: r.top + "px", width: w + "px", height: r.height + "px" });
-    const dpr = Math.min(2, W25.devicePixelRatio || 1), cw = Math.max(50, Math.round(w * dpr)), ch = Math.max(50, Math.round(r.height * dpr));
+    const dpr = Math.min(2, W26.devicePixelRatio || 1), cw = Math.max(50, Math.round(w * dpr)), ch = Math.max(50, Math.round(r.height * dpr));
     for (const cv of [S4.bg, S4.body, S4.fx, S4.hud]) if (cv && (cv.width !== cw || cv.height !== ch)) {
       cv.width = cw;
       cv.height = ch;
@@ -35696,7 +35719,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   };
   var mk2 = (w, h2) => {
-    const c = W25.document.createElement("canvas");
+    const c = W26.document.createElement("canvas");
     c.width = Math.max(1, Math.round(w));
     c.height = Math.max(1, Math.round(h2));
     return c;
@@ -35711,7 +35734,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       S4.raf = frame3();
     };
-    return S4.raf = typeof W25.requestAnimationFrame === "function" ? W25.requestAnimationFrame(go) : setTimeout(go, 40);
+    return S4.raf = typeof W26.requestAnimationFrame === "function" ? W26.requestAnimationFrame(go) : setTimeout(go, 40);
   }
   function draw3(now2) {
     if (!S4.shown || now2 - S4.lastF < 40) return;
@@ -36013,7 +36036,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!g) return;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, S4.body.width, S4.body.height);
-    const P10 = W25.Player, src = P10 && P10.Canvas;
+    const P10 = W26.Player, src = P10 && P10.Canvas;
     if (!src || !src.width || !src.height) return;
     const T3 = DRONE_TYPES[x.type] || DRONE_TYPES.labour, s = S4.s, CX = S4.v / 2, R2 = bodyRect2(src), nug = x.type === "nugget";
     const hh = VH * (nug ? 0.7 : 0.87), bottom = VH * (nug ? 0.842 : 0.985), ww = hh * R2.sw / R2.sh, bx = CX - ww / 2, by = bottom - hh, k = hh / R2.sh;
@@ -36044,7 +36067,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return out;
   }
   function drawMates(g, x) {
-    const room = W25.ChatRoomCharacter || [];
+    const room = W26.ChatRoomCharacter || [];
     const list2 = (x.mates || []).map((m) => Object.assign({ C: room.find((c) => c && c.MemberNumber === m.mn) }, m)).filter((m) => m.C && m.C.Canvas && m.C.Canvas.width);
     const slots = mateSlots(list2.length, S4.v), hits = [];
     list2.slice(0, slots.length).forEach((m, i) => {
@@ -36075,17 +36098,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!S4.el) return;
     let box3 = S4.el.querySelector(".mates");
     if (!box3) {
-      box3 = W25.document.createElement("div");
+      box3 = W26.document.createElement("div");
       box3.className = "mates";
       S4.el.insertBefore(box3, S4.el.querySelector(".peek"));
     }
-    const k = S4.s / Math.min(2, W25.devicePixelRatio || 1);
+    const k = S4.s / Math.min(2, W26.devicePixelRatio || 1);
     const key3 = hits.map((h2) => h2.mn + "@" + Math.round(h2.x * k) + "," + Math.round(h2.y * k) + "," + Math.round(h2.w * k) + (h2.sync ? "s" : "")).join("|");
     if (key3 === S4.mateKey) return;
     S4.mateKey = key3;
     box3.textContent = "";
     for (const h2 of hits) {
-      const b = W25.document.createElement("button");
+      const b = W26.document.createElement("button");
       b.type = "button";
       b.dataset.mn = String(h2.mn);
       b.title = h2.label + (h2.name ? " \xB7 " + h2.name : "") + ". Click to see them, like anybody in the room.";
@@ -36096,7 +36119,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       });
       box3.appendChild(b);
       if (h2.sync && ctx4 && ctx4.send) {
-        const s = W25.document.createElement("button");
+        const s = W26.document.createElement("button");
         s.type = "button";
         s.className = "sync";
         s.textContent = "\u21C4";
@@ -36115,11 +36138,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function openMate(mn) {
-    const C3 = (W25.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
+    const C3 = (W26.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn);
     if (!C3) return;
     try {
-      if (typeof W25.ChatRoomFocusCharacter === "function") W25.ChatRoomFocusCharacter(C3);
-      else if (typeof W25.CharacterSetCurrent === "function") W25.CharacterSetCurrent(C3);
+      if (typeof W26.ChatRoomFocusCharacter === "function") W26.ChatRoomFocusCharacter(C3);
+      else if (typeof W26.CharacterSetCurrent === "function") W26.CharacterSetCurrent(C3);
     } catch (e) {
       console.warn("[Farmhand Companion] drone screen, openin' a drone:", e);
     }
@@ -36437,14 +36460,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     g.restore();
   }
-  if (typeof W25 !== "undefined" && W25.__FARMHAND_TEST__) W25.__droneScene = { S: S4, sceneSync, sceneOff, sceneStandby, sceneNow, sceneWords, compliance, scenePanel, calledFor, userWord, mateSlots, draw: (t) => {
+  if (typeof W26 !== "undefined" && W26.__FARMHAND_TEST__) W26.__droneScene = { S: S4, sceneSync, sceneOff, sceneStandby, sceneNow, sceneWords, compliance, scenePanel, calledFor, userWord, mateSlots, draw: (t) => {
     S4.shown = true;
     S4.lastF = S4.lastB = S4.lastH = 0;
     draw3(t || 1e6);
   } };
 
   // extension/src/droneidle.js
-  var W26 = window;
+  var W27 = window;
   var BEAT_MIN = [2, 4];
   var FOLK_EACH_MS = 12 * 6e4;
   var FOLK_GAP_MS = 6e4;
@@ -36480,7 +36503,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   };
   function heatNow(depth) {
-    const A = W26.Player && W26.Player.ArousalSettings;
+    const A = W27.Player && W27.Player.ArousalSettings;
     if (A && A.Active !== "Inactive" && A.Active !== "NoMeter" && typeof A.Progress === "number") return A.Progress < 30 ? 0 : A.Progress < 65 ? 1 : 2;
     return Math.max(0, Math.min(2, (depth | 0) - 1));
   }
@@ -36496,7 +36519,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function poseBeat(D2) {
     if (D2.type === "nugget") return false;
     const P10 = posesFor(D2.type, ambientOn() && heatNow(api2.depth()) >= 1, D2.x && D2.x.kneel);
-    const now2 = W26.Player && Array.isArray(W26.Player.ActivePose) ? W26.Player.ActivePose : [];
+    const now2 = W27.Player && Array.isArray(W27.Player.ActivePose) ? W27.Player.ActivePose : [];
     const fresh2 = P10.filter((p2) => !(now2.includes(p2[0]) && now2.includes(p2[1])));
     if (!fresh2.length) return false;
     const p = pick2(fresh2);
@@ -36526,18 +36549,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   var TOUCH_OK = /* @__PURE__ */ new Set(["Grope", "Caress", "MasturbateHand", "Pinch"]);
   function touchBeat(kind) {
-    const P10 = W26.Player;
-    if (!P10 || typeof W26.ActivityAllowedForGroup !== "function" || typeof W26.ActivityRun !== "function") return false;
+    const P10 = W27.Player;
+    if (!P10 || typeof W27.ActivityAllowedForGroup !== "function" || typeof W27.ActivityRun !== "function") return false;
     const heat = heatNow(api2.depth());
     const list2 = (TOUCH[kind] || []).filter((t) => TOUCH_OK.has(t[0]) && (heat >= 1 || t[0] !== "MasturbateHand"));
     for (const [act2, grp] of list2.sort(() => Math.random() - 0.5)) {
       try {
-        const allowed = W26.ActivityAllowedForGroup(P10, grp) || [];
+        const allowed = W27.ActivityAllowedForGroup(P10, grp) || [];
         const it = allowed.find((x) => x && !x.Blocked && x.Activity && x.Activity.Name === act2);
         if (!it) continue;
-        const group = typeof W26.AssetGroupGet === "function" ? W26.AssetGroupGet(P10.AssetFamily, grp) : null;
+        const group = typeof W27.AssetGroupGet === "function" ? W27.AssetGroupGet(P10.AssetFamily, grp) : null;
         if (!group) continue;
-        W26.ActivityRun(P10, P10, group, { Activity: it.Activity, Group: grp, Item: it.Item }, true);
+        W27.ActivityRun(P10, P10, group, { Activity: it.Activity, Group: grp, Item: it.Item }, true);
         return true;
       } catch (e) {
       }
@@ -36586,10 +36609,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function folkTick(now2, D2) {
     if (now2 - api2.lastLine() < FOLK_GAP_MS) return false;
-    const me9 = W26.Player, at = posOf(me9);
+    const me9 = W27.Player, at = posOf(me9);
     if (!at) return false;
     const drones = new Set((D2.mates || []).map((m) => m.mn));
-    for (const C3 of W26.ChatRoomCharacter || []) {
+    for (const C3 of W27.ChatRoomCharacter || []) {
       const mn = C3 && C3.MemberNumber;
       if (!mn || mn === me9.MemberNumber || mn === api2.bot || drones.has(mn)) continue;
       if (dist(posOf(C3), at) > NEAR || now2 - (folkSeen.get(mn) || 0) < FOLK_EACH_MS) continue;
@@ -36601,9 +36624,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function duetTick(now2, D2) {
     if (now2 < duetAt || now2 - api2.lastLine() < FOLK_GAP_MS) return false;
-    const me9 = W26.Player, at = posOf(me9);
+    const me9 = W27.Player, at = posOf(me9);
     if (!at) return false;
-    const close3 = (m) => dist(posOf((W26.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === m.mn)), at) <= NEAR;
+    const close3 = (m) => dist(posOf((W27.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === m.mn)), at) <= NEAR;
     const near = (D2.mates || []).find((m) => m.bond && close3(m)) || (D2.mates || []).find((m) => m.mn > me9.MemberNumber && close3(m));
     if (!near) return false;
     duetAt = now2 + rnd(near.bond ? BOND_MIN : DUET_MIN);
@@ -36616,9 +36639,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   function heatTick(now2, D2) {
     if (now2 < heatAt || !ambientOn() || now2 - api2.lastLine() < FOLK_GAP_MS) return false;
-    const me9 = W26.Player, at = posOf(me9);
+    const me9 = W27.Player, at = posOf(me9);
     if (!at) return false;
-    const room = W26.ChatRoomCharacter || [];
+    const room = W27.ChatRoomCharacter || [];
     const hot = (D2.mates || []).map((m) => Object.assign({ C: room.find((c) => c && c.MemberNumber === m.mn) }, m)).filter((m) => m.C && dist(posOf(m.C), at) <= NEAR && needOf3(m.C) >= NEED).sort((a, b) => (b.bond ? 1 : 0) - (a.bond ? 1 : 0))[0];
     if (!hot) return false;
     heatAt = now2 + rnd(HEAT_MIN);
@@ -36629,7 +36652,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function idleTick(now2, due) {
     const D2 = api2 && api2.get();
     if (!D2 || D2.busy) return "";
-    if (D2.stand && D2.stand.key !== arrived && dist(posOf(W26.Player), D2.stand) <= 1) {
+    if (D2.stand && D2.stand.key !== arrived && dist(posOf(W27.Player), D2.stand) <= 1) {
       arrived = D2.stand.key;
       D2.place = D2.stand.place;
       api2.say("at." + D2.stand.place, {});
@@ -36640,12 +36663,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     beat(D2);
     return "beat";
   }
-  if (typeof W26 !== "undefined") W26.__droneIdle = { heatNow, posesFor, touchBeat, idleTick, idleReset, idleEnd, needOf: needOf3, BEAT_MIN, TOUCH, TOUCH_OK, setPosed: (v) => {
+  if (typeof W27 !== "undefined") W27.__droneIdle = { heatNow, posesFor, touchBeat, idleTick, idleReset, idleEnd, needOf: needOf3, BEAT_MIN, TOUCH, TOUCH_OK, setPosed: (v) => {
     posed = !!v;
   } };
 
   // extension/src/droneroutine.js
-  var W27 = window;
+  var W28 = window;
   var api3 = null;
   var LOWER = ["BaseLower", "Kneel", "KneelingSpread", "LegsClosed", "Spread", "LegsOpen"];
   var UPPER = ["BaseUpper", "Yoked", "OverTheHead", "BackBoxTie", "BackElbowTouch", "BackCuffs"];
@@ -36670,7 +36693,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!D2.rt || typeof D2.rt !== "object") D2.rt = {};
     return D2.rt;
   };
-  var poseNow = () => (W27.Player && Array.isArray(W27.Player.ActivePose) ? W27.Player.ActivePose : []).map(String);
+  var poseNow = () => (W28.Player && Array.isArray(W28.Player.ActivePose) ? W28.Player.ActivePose : []).map(String);
   function initRoutine(a) {
     api3 = a;
   }
@@ -36782,30 +36805,30 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var leashHeld = /* @__PURE__ */ new Set();
   function holdLeash(t, on4) {
-    const P10 = W27.Player, C3 = (W27.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === t);
-    const list2 = Array.isArray(W27.ChatRoomLeashList) ? W27.ChatRoomLeashList : null;
+    const P10 = W28.Player, C3 = (W28.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === t);
+    const list2 = Array.isArray(W28.ChatRoomLeashList) ? W28.ChatRoomLeashList : null;
     if (!on4) {
       leashHeld.delete(t);
-      if (!P10 || typeof W27.ServerSend !== "function" || list2 && !list2.includes(t)) return false;
+      if (!P10 || typeof W28.ServerSend !== "function" || list2 && !list2.includes(t)) return false;
       const dict2 = [{ SourceCharacter: P10.MemberNumber }, { TargetCharacter: t }];
-      if (C3) W27.ServerSend("ChatRoomChat", { Content: "StopHoldLeash", Type: "Action", Dictionary: dict2 });
-      W27.ServerSend("ChatRoomChat", { Content: "StopHoldLeash", Type: "Hidden", Target: t });
+      if (C3) W28.ServerSend("ChatRoomChat", { Content: "StopHoldLeash", Type: "Action", Dictionary: dict2 });
+      W28.ServerSend("ChatRoomChat", { Content: "StopHoldLeash", Type: "Hidden", Target: t });
       if (list2 && list2.includes(t)) list2.splice(list2.indexOf(t), 1);
       return true;
     }
-    if (!P10 || !C3 || C3 === P10 || typeof W27.ServerSend !== "function") return false;
+    if (!P10 || !C3 || C3 === P10 || typeof W28.ServerSend !== "function") return false;
     const dict = [{ SourceCharacter: P10.MemberNumber }, { TargetCharacter: t }];
     if (list2 && list2.includes(t)) return true;
     if (typeof P10.CanInteract === "function" && !P10.CanInteract()) return false;
     const shared = C3.OnlineSharedSettings || {};
     if (shared.AllowPlayerLeashing === false || C3.AllowItem === false) return false;
     try {
-      if (typeof W27.ChatRoomCanBeLeashedBy === "function" && !W27.ChatRoomCanBeLeashedBy(P10.MemberNumber, C3)) return false;
+      if (typeof W28.ChatRoomCanBeLeashedBy === "function" && !W28.ChatRoomCanBeLeashedBy(P10.MemberNumber, C3)) return false;
     } catch (e) {
       return false;
     }
-    W27.ServerSend("ChatRoomChat", { Content: "HoldLeash", Type: "Action", Dictionary: dict });
-    W27.ServerSend("ChatRoomChat", { Content: "HoldLeash", Type: "Hidden", Target: t });
+    W28.ServerSend("ChatRoomChat", { Content: "HoldLeash", Type: "Action", Dictionary: dict });
+    W28.ServerSend("ChatRoomChat", { Content: "HoldLeash", Type: "Hidden", Target: t });
     if (list2) list2.push(t);
     leashHeld.add(t);
     return true;
@@ -36838,7 +36861,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     if (r.sync && !r.sync.lead && D2.type !== "nugget" && now2 - (r.sync.mirrorAt || 0) >= MIRROR_MS) {
       r.sync.mirrorAt = now2;
-      const C3 = (W27.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === r.sync.with);
+      const C3 = (W28.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === r.sync.with);
       const lp = (C3 && Array.isArray(C3.ActivePose) ? C3.ActivePose : []).map(String), key3 = lp.slice().sort().join(",");
       if (C3 && key3 !== r.sync.last) {
         r.sync.last = key3;
@@ -36894,10 +36917,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       leashHeld.delete(t);
     }
   }
-  if (typeof W27 !== "undefined") W27.__droneRoutine = { onRoutineMsg, routineTick, routineHolds, routineSpeech, routineStamp, routineScene, orderDone, ORDER_POSE, REBOOT_SAY, OOO_SAY, holdLeash };
+  if (typeof W28 !== "undefined") W28.__droneRoutine = { onRoutineMsg, routineTick, routineHolds, routineSpeech, routineStamp, routineScene, orderDone, ORDER_POSE, REBOOT_SAY, OOO_SAY, holdLeash };
 
   // extension/src/drone.js
-  var W28 = window;
+  var W29 = window;
   var KEY5 = "fhc-drone";
   var BACKUP = "fhc-drone-backup";
   var PROPS_KEY = "fhc-drone-props";
@@ -36934,9 +36957,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
   }
-  var me4 = () => W28.Player && W28.Player.MemberNumber || 0;
+  var me4 = () => W29.Player && W29.Player.MemberNumber || 0;
   var myName2 = () => {
-    const P10 = W28.Player || {};
+    const P10 = W29.Player || {};
     return String(P10.Nickname || P10.Name || "they");
   };
   var prefs2 = () => {
@@ -36946,10 +36969,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return {};
     }
   };
-  var inRoom2 = () => W28.CurrentScreen === "ChatRoom" && !!W28.ChatRoomData;
-  var online = () => !!(W28.Player && W28.Player.MemberNumber) && W28.CurrentScreen !== "Login" && W28.CurrentScreen !== "Relog";
+  var inRoom2 = () => W29.CurrentScreen === "ChatRoom" && !!W29.ChatRoomData;
+  var online = () => !!(W29.Player && W29.Player.MemberNumber) && W29.CurrentScreen !== "Login" && W29.CurrentScreen !== "Relog";
   var isBot3 = () => me4() === BOT_MEMBER;
-  var charOf6 = (mn) => (W28.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
+  var charOf6 = (mn) => (W29.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn) || null;
   var nameOf4 = (mn) => {
     const c = charOf6(mn);
     return c ? String(c.Nickname || c.Name || "#" + mn) : "#" + mn;
@@ -37002,7 +37025,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return Array.isArray(p) ? p : [];
   }
   function droneKeys() {
-    const P10 = W28.Player || {}, out = new Set([BOT_MEMBER].concat(props()));
+    const P10 = W29.Player || {}, out = new Set([BOT_MEMBER].concat(props()));
     try {
       if (P10.Ownership && P10.Ownership.MemberNumber) out.add(Number(P10.Ownership.MemberNumber));
     } catch (e) {
@@ -37011,7 +37034,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const l of P10.Lovership || []) if (l && l.MemberNumber) out.add(Number(l.MemberNumber));
     } catch (e) {
     }
-    for (const X of [W28.FarmhandDeed, W28.FarmhandDispensary]) {
+    for (const X of [W29.FarmhandDeed, W29.FarmhandDispensary]) {
       try {
         if (X && typeof X.keyholders === "function") for (const k of X.keyholders()) out.add(Number(k));
       } catch (e) {
@@ -37021,7 +37044,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return [...out].filter((n) => Number.isInteger(n) && n > 0);
   }
   function droneWorn() {
-    const P10 = W28.Player;
+    const P10 = W29.Player;
     if (!P10 || !Array.isArray(P10.Appearance)) return null;
     let best = null;
     for (const it of P10.Appearance) {
@@ -37115,19 +37138,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
       }
     }
-    if (typeof W28.CommandCombine === "function") {
+    if (typeof W29.CommandCombine === "function") {
       try {
-        W28.CommandCombine([{ Tag: "drone", Description: "on [kind] [hard <hours>] \xB7 switch <kind> \xB7 off \xB7 release <name>: clock in as a drone, be another kind, clock out, or let one of yours go", Action: (a) => droneCommand(String(a || "")) }]);
+        W29.CommandCombine([{ Tag: "drone", Description: "on [kind] [hard <hours>] \xB7 switch <kind> \xB7 off \xB7 release <name>: clock in as a drone, be another kind, clock out, or let one of yours go", Action: (a) => droneCommand(String(a || "")) }]);
       } catch (e) {
       }
     }
     const reg = () => {
-      if (typeof W28.ChatRoomRegisterMessageHandler !== "function") {
+      if (typeof W29.ChatRoomRegisterMessageHandler !== "function") {
         setTimeout(reg, 3e3);
         return;
       }
       try {
-        W28.ChatRoomRegisterMessageHandler({ Priority: 330, Description: "B&B Farm: the drone program (what comes out of your own mouth, kept off your screen)", Callback: (data, sender, msg) => droneMessage(data, msg) });
+        W29.ChatRoomRegisterMessageHandler({ Priority: 330, Description: "B&B Farm: the drone program (what comes out of your own mouth, kept off your screen)", Callback: (data, sender, msg) => droneMessage(data, msg) });
       } catch (e) {
       }
     };
@@ -37239,15 +37262,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
       saved = "";
     }
-    const fam = W28.Player && W28.Player.AssetFamily || "Female3DCG", items = [];
-    const has3 = (g, n) => typeof W28.AssetGet === "function" ? !!W28.AssetGet(fam, g, n) : true;
+    const fam = W29.Player && W29.Player.AssetFamily || "Female3DCG", items = [];
+    const has3 = (g, n) => typeof W29.AssetGet === "function" ? !!W29.AssetGet(fam, g, n) : true;
     try {
-      if (saved && W28.LZString) {
-        const o = JSON.parse(W28.LZString.decompressFromBase64(saved) || "null");
+      if (saved && W29.LZString) {
+        const o = JSON.parse(W29.LZString.decompressFromBase64(saved) || "null");
         if (o && Array.isArray(o.items) && o.items.length) {
           o.items = o.items.filter((it) => it && it.Group !== keep5 && !(keep5 && it.Name === "DroneMask"));
-          if (type === "nugget") o.items = teleporterFirst(o.items, has3).map((it) => it.Color ? it : Object.assign({}, it, { Color: droneColour(typeof W28.AssetGet === "function" ? W28.AssetGet(fam, it.Group, it.Name) : null, type, false) }));
-          return W28.LZString.compressToBase64(JSON.stringify(o));
+          if (type === "nugget") o.items = teleporterFirst(o.items, has3).map((it) => it.Color ? it : Object.assign({}, it, { Color: droneColour(typeof W29.AssetGet === "function" ? W29.AssetGet(fam, it.Group, it.Name) : null, type, false) }));
+          return W29.LZString.compressToBase64(JSON.stringify(o));
         }
       }
     } catch (e) {
@@ -37255,11 +37278,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     for (const p of uniformPieces(type, unit, has3, D && D.x ? D.x.stamp : "")) {
       if (p.mask && keep5) continue;
       if (p.Group === keep5) continue;
-      const A = typeof W28.AssetGet === "function" ? W28.AssetGet(fam, p.Group, p.Name) : null;
+      const A = typeof W29.AssetGet === "function" ? W29.AssetGet(fam, p.Group, p.Name) : null;
       if (!A) continue;
       items.push({ Group: p.Group, Name: p.Name, Color: droneColour(A, type, !!p.latex), Property: p.Property ? JSON.parse(JSON.stringify(p.Property)) : {}, locked: !!p.locked });
     }
-    return W28.LZString ? W28.LZString.compressToBase64(JSON.stringify({ v: 1, items })) : "";
+    return W29.LZString ? W29.LZString.compressToBase64(JSON.stringify({ v: 1, items })) : "";
   }
   var sameColour = (c) => {
     if (c == null || c === "Default") return ["Default"];
@@ -37295,7 +37318,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const out = /* @__PURE__ */ new Set();
     for (const k of DRONE_KINDS) {
       try {
-        const o = JSON.parse(W28.LZString.decompressFromBase64(uniformData(k, "00", "")) || "null");
+        const o = JSON.parse(W29.LZString.decompressFromBase64(uniformData(k, "00", "")) || "null");
         for (const it of o && o.items || []) if (it && it.Group && it.Name && !/^Item(Head|Hood)$/.test(it.Group) && !plainColour(it.Color)) out.add(sigOf(it));
       } catch (e) {
       }
@@ -37309,8 +37332,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var ownLock = (p) => p.LockedBy === "HighSecurityPadlock" && p.LockMemberNumber === me4() && String(p.MemberNumberListKeys || "").split(",").map(Number).includes(BOT_MEMBER);
   function uniformOff(o) {
     const opt2 = o || {};
-    if (!W28.Player || typeof W28.ServerAppearanceBundle !== "function") return { off: 0, locked: 0 };
-    const wore = new Set((opt2.wore || []).map(sigOf)), keepS = opt2.keep || /* @__PURE__ */ new Set(), cur = W28.ServerAppearanceBundle(W28.Player.Appearance);
+    if (!W29.Player || typeof W29.ServerAppearanceBundle !== "function") return { off: 0, locked: 0 };
+    const wore = new Set((opt2.wore || []).map(sigOf)), keepS = opt2.keep || /* @__PURE__ */ new Set(), cur = W29.ServerAppearanceBundle(W29.Player.Appearance);
     let off2 = 0, locked2 = 0;
     const next = cur.filter((b) => {
       if (opt2.mask && b.Group === opt2.mask) return true;
@@ -37327,9 +37350,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return { off: off2, locked: locked2 };
   }
   function uniformLeft() {
-    if (D || !W28.Player || typeof W28.ServerAppearanceBundle !== "function") return 0;
+    if (D || !W29.Player || typeof W29.ServerAppearanceBundle !== "function") return 0;
     try {
-      return W28.ServerAppearanceBundle(W28.Player.Appearance).filter(isUniformPiece).length;
+      return W29.ServerAppearanceBundle(W29.Player.Appearance).filter(isUniformPiece).length;
     } catch (e) {
       return 0;
     }
@@ -37361,7 +37384,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     if (r && r.ok) {
       try {
-        const o = JSON.parse(W28.LZString.decompressFromBase64(data) || "null");
+        const o = JSON.parse(W29.LZString.decompressFromBase64(data) || "null");
         const ws = (D.wore || []).concat((o && o.items || []).filter((it) => it && it.Group && it.Name).map((it) => ({ Group: it.Group, Name: it.Name, Color: it.Color == null ? "Default" : it.Color })));
         D.wore = ws.slice(-40);
         rememberWorn(o && o.items || []);
@@ -37374,12 +37397,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var CASE_GROUP = "ItemDevices";
   var JAR = NUGGET_DISPLAYS.jar.Name;
-  var caseWorn = () => (W28.Player && W28.Player.Appearance || []).find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP && NUGGET_CASE_NAMES.includes(it.Asset.Name)) || null;
+  var caseWorn = () => (W29.Player && W29.Player.Appearance || []).find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP && NUGGET_CASE_NAMES.includes(it.Asset.Name)) || null;
   function caseOn() {
-    if (!D || D.type !== "nugget" || !W28.Player || caseWorn()) return false;
-    const there = W28.Player.Appearance.find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP);
+    if (!D || D.type !== "nugget" || !W29.Player || caseWorn()) return false;
+    const there = W29.Player.Appearance.find((it) => it.Asset && it.Asset.Group.Name === CASE_GROUP);
     if (there && there.Property && there.Property.LockedBy) return false;
-    const fam = W28.Player.AssetFamily || "Female3DCG";
+    const fam = W29.Player.AssetFamily || "Female3DCG";
     const order = [displayOf(D.display)].concat(NUGGET_DISPLAY_KINDS.filter((k) => k !== displayOf(D.display)));
     try {
       const bk = JSON.parse(LS.getItem(BACKUP));
@@ -37394,10 +37417,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const keys = D.hard ? droneKeys() : [];
     for (const k of order) {
       const name = NUGGET_DISPLAYS[k].Name;
-      if (typeof W28.AssetGet === "function" && !W28.AssetGet(fam, CASE_GROUP, name)) continue;
+      if (typeof W29.AssetGet === "function" && !W29.AssetGet(fam, CASE_GROUP, name)) continue;
       const prop = name === JAR ? { TypeRecord: jarRec({ buzz: 1, denied: !!D.x.denied }) } : {};
       if (keys.length) Object.assign(prop, { Effect: ["Lock"], LockedBy: "HighSecurityPadlock", LockMemberNumber: me4(), MemberNumberListKeys: keys.join(",") });
-      const next = W28.ServerAppearanceBundle(W28.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
+      const next = W29.ServerAppearanceBundle(W29.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
       next.push({ Group: CASE_GROUP, Name: name, Color: "Default", Property: prop });
       try {
         commitLook(next);
@@ -37417,7 +37440,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return false;
   }
   function caseOff(quiet) {
-    if (!W28.Player) return false;
+    if (!W29.Player) return false;
     const it = caseWorn();
     if (!it) {
       if (D) D.cased = false;
@@ -37426,7 +37449,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const pr = it.Property || {};
     if (pr.LockedBy && !(pr.LockedBy === "HighSecurityPadlock" && pr.LockMemberNumber === me4())) return false;
     const jar = it.Asset.Name === JAR;
-    const next = W28.ServerAppearanceBundle(W28.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
+    const next = W29.ServerAppearanceBundle(W29.Player.Appearance).filter((b) => b.Group !== CASE_GROUP);
     try {
       commitLook(next);
     } catch (e) {
@@ -37443,10 +37466,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function jarSet(it, rec) {
     try {
-      if (typeof W28.ExtendedItemSetOptionByRecord === "function") W28.ExtendedItemSetOptionByRecord(W28.Player, it, rec, { push: false, refresh: true, C_Source: W28.Player });
+      if (typeof W29.ExtendedItemSetOptionByRecord === "function") W29.ExtendedItemSetOptionByRecord(W29.Player, it, rec, { push: false, refresh: true, C_Source: W29.Player });
       else it.Property = Object.assign(it.Property || {}, { TypeRecord: rec });
-      if (typeof W28.CharacterRefresh === "function") W28.CharacterRefresh(W28.Player, false);
-      if (typeof W28.ChatRoomCharacterItemUpdate === "function") W28.ChatRoomCharacterItemUpdate(W28.Player, CASE_GROUP);
+      if (typeof W29.CharacterRefresh === "function") W29.CharacterRefresh(W29.Player, false);
+      if (typeof W29.ChatRoomCharacterItemUpdate === "function") W29.ChatRoomCharacterItemUpdate(W29.Player, CASE_GROUP);
     } catch (e) {
       console.warn("[Farmhand Companion] nugget jar:", e);
     }
@@ -37484,11 +37507,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function addedToo(data) {
     try {
-      const o = JSON.parse(W28.LZString.decompressFromBase64(data) || "null"), bk = JSON.parse(LS.getItem(BACKUP));
+      const o = JSON.parse(W29.LZString.decompressFromBase64(data) || "null"), bk = JSON.parse(LS.getItem(BACKUP));
       if (!o || !Array.isArray(o.items) || !bk || !Array.isArray(bk.bundle)) return;
       const gs = new Set(bk.added || []);
       for (const it of o.items) {
-        const g = typeof W28.AssetGroupGet === "function" ? W28.AssetGroupGet(W28.Player && W28.Player.AssetFamily || "Female3DCG", it.Group) : null;
+        const g = typeof W29.AssetGroupGet === "function" ? W29.AssetGroupGet(W29.Player && W29.Player.AssetFamily || "Female3DCG", it.Group) : null;
         if (g && g.Category === "Item") gs.add(it.Group);
       }
       bk.added = [...gs];
@@ -37498,16 +37521,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function setRec(it, rec, text3) {
     try {
-      if (typeof W28.ExtendedItemSetOptionByRecord === "function") W28.ExtendedItemSetOptionByRecord(W28.Player, it, rec, { push: false, refresh: true, C_Source: W28.Player });
+      if (typeof W29.ExtendedItemSetOptionByRecord === "function") W29.ExtendedItemSetOptionByRecord(W29.Player, it, rec, { push: false, refresh: true, C_Source: W29.Player });
       else it.Property = Object.assign(it.Property || {}, { TypeRecord: rec });
       if (typeof text3 === "string") it.Property = Object.assign(it.Property || {}, { Text: text3 });
-      if (typeof W28.CharacterRefresh === "function") W28.CharacterRefresh(W28.Player, false);
-      if (typeof W28.ChatRoomCharacterItemUpdate === "function") W28.ChatRoomCharacterItemUpdate(W28.Player, it.Asset.Group.Name);
+      if (typeof W29.CharacterRefresh === "function") W29.CharacterRefresh(W29.Player, false);
+      if (typeof W29.ChatRoomCharacterItemUpdate === "function") W29.ChatRoomCharacterItemUpdate(W29.Player, it.Asset.Group.Name);
     } catch (e) {
       console.warn("[Farmhand Companion] drone mask:", e);
     }
   }
-  var maskOn = () => (W28.Player && W28.Player.Appearance || []).find((it) => isDroneMask(it)) || null;
+  var maskOn = () => (W29.Player && W29.Player.Appearance || []).find((it) => isDroneMask(it)) || null;
   function fixMask() {
     const it = maskOn();
     if (!it) return;
@@ -37538,13 +37561,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     else if (queue3.length < 6) queue3.push(text3);
   }
   function post(text3) {
-    if (!inRoom2() || typeof W28.ServerSend !== "function") return;
+    if (!inRoom2() || typeof W29.ServerSend !== "function") return;
     try {
-      if (typeof W28.ChatRoomOwnerPresenceRule === "function" && W28.ChatRoomOwnerPresenceRule("BlockEmote", null)) return;
+      if (typeof W29.ChatRoomOwnerPresenceRule === "function" && W29.ChatRoomOwnerPresenceRule("BlockEmote", null)) return;
     } catch (e) {
     }
     lastLine = Date.now();
-    W28.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + String(text3).replace(/\b(snap)(s)\b/gi, "$1\u2060$2").slice(0, 900) + useTag(me4(), [], "drone") });
+    W29.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + String(text3).replace(/\b(snap)(s)\b/gi, "$1\u2060$2").slice(0, 900) + useTag(me4(), [], "drone") });
   }
   var TASK_OF = [
     [/^trough\.(go|fill)$/, () => "fill the troughs"],
@@ -37935,14 +37958,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function uniformGroups(type, keep5) {
     const out = /* @__PURE__ */ new Set();
     try {
-      const o = JSON.parse(W28.LZString.decompressFromBase64(uniformData(type, D.unit, keep5 ? keep5.group : "")) || "null");
+      const o = JSON.parse(W29.LZString.decompressFromBase64(uniformData(type, D.unit, keep5 ? keep5.group : "")) || "null");
       for (const it of o && o.items || []) if (it && it.Group) out.add(it.Group);
     } catch (e) {
     }
     return out;
   }
   function restrip(groups2) {
-    const cur = W28.ServerAppearanceBundle(W28.Player.Appearance);
+    const cur = W29.ServerAppearanceBundle(W29.Player.Appearance);
     const ours3 = (b) => {
       const p = b.Property || {};
       return !p.LockedBy || p.LockedBy === "HighSecurityPadlock" && p.LockMemberNumber === me4();
@@ -37982,8 +38005,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return { ok: true };
   }
   function nickOn() {
-    const P10 = W28.Player;
-    if (!D || !P10 || typeof W28.CharacterSetNickname !== "function") return false;
+    const P10 = W29.Player;
+    if (!D || !P10 || typeof W29.CharacterSetNickname !== "function") return false;
     const want = unitName(D.unit), pet = visorPetName(), rule = nameRule(true);
     if (pet && String(P10.Nickname || "") === pet) {
       tell3("\u{1F916} Your visor's name holds, so your name in the room stays " + pet + ". The farm calls you " + want + " all the same.");
@@ -38002,7 +38025,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     let r = null;
     try {
-      r = W28.CharacterSetNickname(P10, want);
+      r = W29.CharacterSetNickname(P10, want);
     } catch (e) {
       r = "error";
     }
@@ -38024,11 +38047,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     toBotState();
   }
   function nickOff(d) {
-    const x = d || D, P10 = W28.Player;
+    const x = d || D, P10 = W29.Player;
     if (!x || !x.nick || !P10) return;
-    if (String(P10.Nickname || "") === x.nick.want && typeof W28.CharacterSetNickname === "function") {
+    if (String(P10.Nickname || "") === x.nick.want && typeof W29.CharacterSetNickname === "function") {
       try {
-        W28.CharacterSetNickname(P10, x.nick.was || "");
+        W29.CharacterSetNickname(P10, x.nick.was || "");
       } catch (e) {
       }
     }
@@ -38036,7 +38059,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var nickFights = [];
   function nickHold() {
-    const P10 = W28.Player;
+    const P10 = W29.Player;
     if (!D || !D.nick || !P10 || String(P10.Nickname || "") === D.nick.want) return;
     if (D.hard) {
       const rule = nameRule(true);
@@ -38054,7 +38077,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (D.hard) {
       let r = null;
       try {
-        r = W28.CharacterSetNickname(P10, D.nick.want);
+        r = W29.CharacterSetNickname(P10, D.nick.want);
       } catch (e) {
         r = "error";
       }
@@ -38069,17 +38092,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
     tell3("\u{1F916} You took your own name back, so the program lets go of it. Settings \u203A \u{1F916} Drone duty puts the number back on you.");
   }
   function poseTo(pose2, cat) {
-    const P10 = W28.Player;
-    if (!P10 || typeof W28.PoseSetActive !== "function") return false;
+    const P10 = W29.Player;
+    if (!P10 || typeof W29.PoseSetActive !== "function") return false;
     if ((Array.isArray(P10.ActivePose) ? P10.ActivePose : []).includes(pose2)) return false;
     try {
-      if (typeof W28.PoseCategoryAvailable === "function" && !W28.PoseCategoryAvailable(P10, cat)) return false;
+      if (typeof W29.PoseCategoryAvailable === "function" && !W29.PoseCategoryAvailable(P10, cat)) return false;
     } catch (e) {
     }
     try {
-      W28.PoseSetActive(P10, pose2);
-      W28.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P10.ActivePose });
-      if (typeof W28.CharacterLoadCanvas === "function") W28.CharacterLoadCanvas(P10);
+      W29.PoseSetActive(P10, pose2);
+      W29.ServerSend("ChatRoomCharacterPoseUpdate", { Pose: P10.ActivePose });
+      if (typeof W29.CharacterLoadCanvas === "function") W29.CharacterLoadCanvas(P10);
       return true;
     } catch (e) {
       return false;
@@ -38087,17 +38110,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function kneelNow() {
     if (!D || !D.x.kneel || D.type === "nugget") return;
-    if (!D.busy && W28.Player && (W28.Player.ActivePose || []).includes("KneelingSpread")) return;
+    if (!D.busy && W29.Player && (W29.Player.ActivePose || []).includes("KneelingSpread")) return;
     poseTo(D.busy ? "BaseLower" : "Kneel", "BodyLower");
   }
   function restamp() {
-    const P10 = W28.Player;
+    const P10 = W29.Player;
     if (!D || !P10) return;
     const stamp2 = routineStamp() || D.x.stamp || "", w = droneWorn(), own = !!(w && (w.visor || D.mask));
     const upd = (it, text3) => {
       it.Property = Object.assign({}, it.Property || {}, { Text: text3 });
       try {
-        if (typeof W28.ChatRoomCharacterItemUpdate === "function") W28.ChatRoomCharacterItemUpdate(P10, it.Asset.Group.Name);
+        if (typeof W29.ChatRoomCharacterItemUpdate === "function") W29.ChatRoomCharacterItemUpdate(P10, it.Asset.Group.Name);
       } catch (e) {
       }
     };
@@ -38106,7 +38129,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const m = maskOn();
     if (m && !own) upd(m, maskText16(D.type, D.unit, stamp2));
     try {
-      if (typeof W28.CharacterRefresh === "function") W28.CharacterRefresh(P10, false);
+      if (typeof W29.CharacterRefresh === "function") W29.CharacterRefresh(P10, false);
     } catch (e) {
     }
   }
@@ -38124,7 +38147,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const who2 = nameOf4(m.from);
       end("released", who2);
       try {
-        W28.ServerSend("ChatRoomChat", makeMsg("droneReleased", { name: myName2() }, m.from));
+        W29.ServerSend("ChatRoomChat", makeMsg("droneReleased", { name: myName2() }, m.from));
       } catch (e) {
       }
       return;
@@ -38237,22 +38260,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var SWAT_GROUPS = ["ItemButt", "ItemLegs", "ItemBreast", "ItemNipples"];
   var SWAT_ACTS = ["Spank", "SpankItem", "Slap", "Pinch"];
   function swatOn(mn, act2, tries) {
-    const P10 = W28.Player, C3 = charOf6(mn);
+    const P10 = W29.Player, C3 = charOf6(mn);
     if (!P10 || !C3 || !act2 || !SWAT_GROUPS.includes(act2.group) || !SWAT_ACTS.includes(act2.name)) return false;
-    if (typeof W28.ActivityAllowedForGroup !== "function" || typeof W28.ActivityRun !== "function") return false;
+    if (typeof W29.ActivityAllowedForGroup !== "function" || typeof W29.ActivityRun !== "function") return false;
     try {
-      if (typeof W28.ServerChatRoomGetAllowItem === "function" && !W28.ServerChatRoomGetAllowItem(P10, C3)) return false;
-      const group = typeof W28.AssetGroupGet === "function" ? W28.AssetGroupGet(P10.AssetFamily, act2.group) : (W28.AssetGroup || []).find((g) => g && g.Name === act2.group);
+      if (typeof W29.ServerChatRoomGetAllowItem === "function" && !W29.ServerChatRoomGetAllowItem(P10, C3)) return false;
+      const group = typeof W29.AssetGroupGet === "function" ? W29.AssetGroupGet(P10.AssetFamily, act2.group) : (W29.AssetGroup || []).find((g) => g && g.Name === act2.group);
       if (!group) return false;
-      const list2 = W28.ActivityAllowedForGroup(C3, act2.group) || [];
-      if (!list2.length && tries > 1 && typeof W28.InventoryIsBlockedByDistance === "function" && W28.InventoryIsBlockedByDistance(C3)) {
+      const list2 = W29.ActivityAllowedForGroup(C3, act2.group) || [];
+      if (!list2.length && tries > 1 && typeof W29.InventoryIsBlockedByDistance === "function" && W29.InventoryIsBlockedByDistance(C3)) {
         setTimeout(() => swatOn(mn, act2, tries - 1), 1500);
         return false;
       }
       const want = act2.name === "SpankItem" ? ["SpankItem", act2.group === "ItemNipples" ? "Pinch" : "Spank"] : [act2.name];
       const it = want.map((n) => list2.find((x) => x && !x.Blocked && x.Activity && x.Activity.Name === n)).find(Boolean);
       if (!it) return false;
-      W28.ActivityRun(P10, C3, group, { Activity: it.Activity, Group: act2.group, Item: it.Item }, true);
+      W29.ActivityRun(P10, C3, group, { Activity: it.Activity, Group: act2.group, Item: it.Item }, true);
       return true;
     } catch (e) {
       return false;
@@ -38267,13 +38290,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const rel = /^release\s+(.+)$/i.exec(a);
     if (rel) {
-      const q2 = rel[1].trim().toLowerCase(), c = (W28.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q2));
+      const q2 = rel[1].trim().toLowerCase(), c = (W29.ChatRoomCharacter || []).find((x) => x && [x.Nickname, x.Name, String(x.MemberNumber)].some((n) => n && String(n).toLowerCase() === q2));
       if (!c) {
         tell3("\u{1F916} Nobody here by that name.");
         return;
       }
       try {
-        W28.ServerSend("ChatRoomChat", makeMsg("droneRelease", {}, c.MemberNumber));
+        W29.ServerSend("ChatRoomChat", makeMsg("droneRelease", {}, c.MemberNumber));
       } catch (e) {
       }
       tell3("\u{1F916} Sent: if you hold " + nameOf4(c.MemberNumber) + "'s key, their program lets them go.");
@@ -38305,7 +38328,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return STAT_KEYS.filter((k) => st4[k]).map((k) => " \xB7 " + STAT_WORD[k] + String(st4[k]).toUpperCase()).join("");
   };
   function hud() {
-    const d = W28.document;
+    const d = W29.document;
     if (!d || !d.body) return;
     if (!D) {
       hudOff();
@@ -38352,7 +38375,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function hudOff() {
     try {
-      const el2 = W28.document && W28.document.getElementById("fhc-drone-hud");
+      const el2 = W29.document && W29.document.getElementById("fhc-drone-hud");
       if (el2) el2.remove();
     } catch (e) {
     }
@@ -38604,7 +38627,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/needs.js
-  var W29 = window;
+  var W30 = window;
   var NEEDS = ["food", "water", "sleep", "love"];
   var WORDS4 = {
     pet: { food: ["\u{1F963}", "Food"], water: ["\u{1F4A7}", "Water"], sleep: ["\u{1F4A4}", "Sleep"], love: ["\u{1F497}", "Love"] },
@@ -38633,25 +38656,25 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var pick4 = (a) => a[Math.floor(Math.random() * a.length)];
   var P6 = () => ctx6 && ctx6.prefs && ctx6.prefs() || {};
   var opt = (k, def) => P6()[k] == null ? def : !!P6()[k];
-  var me5 = () => W29.Player && Number(W29.Player.MemberNumber) || 0;
-  var inRoom3 = () => W29.CurrentScreen === "ChatRoom" && !!W29.ChatRoomData;
+  var me5 = () => W30.Player && Number(W30.Player.MemberNumber) || 0;
+  var inRoom3 = () => W30.CurrentScreen === "ChatRoom" && !!W30.ChatRoomData;
   var nameOf5 = (C3) => {
     try {
-      return String((typeof W29.CharacterNickname === "function" ? W29.CharacterNickname(C3) : "") || C3.Nickname || C3.Name || "somebody");
+      return String((typeof W30.CharacterNickname === "function" ? W30.CharacterNickname(C3) : "") || C3.Nickname || C3.Name || "somebody");
     } catch (e) {
       return String(C3 && (C3.Nickname || C3.Name) || "somebody");
     }
   };
-  var charOf7 = (mn) => (W29.ChatRoomCharacter || []).find((c) => c && Number(c.MemberNumber) === Number(mn)) || null;
+  var charOf7 = (mn) => (W30.ChatRoomCharacter || []).find((c) => c && Number(c.MemberNumber) === Number(mn)) || null;
   var roomSend2 = (type, data, to) => {
     try {
-      W29.ServerSend("ChatRoomChat", makeMsg(type, data, to));
+      W30.ServerSend("ChatRoomChat", makeMsg(type, data, to));
     } catch (e) {
     }
   };
   var roomLine = (text3) => {
     try {
-      W29.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + String(text3).replace(/\b(snap)(s)\b/gi, "$1\u2060$2").slice(0, 900) });
+      W30.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + String(text3).replace(/\b(snap)(s)\b/gi, "$1\u2060$2").slice(0, 900) });
     } catch (e) {
     }
   };
@@ -38713,7 +38736,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     hud2();
     share(true);
   }
-  var worn = (g) => (W29.Player && W29.Player.Appearance || []).find((x) => x && x.Asset && x.Asset.Group && x.Asset.Group.Name === g) || null;
+  var worn = (g) => (W30.Player && W30.Player.Appearance || []).find((x) => x && x.Asset && x.Asset.Group && x.Asset.Group.Name === g) || null;
   function asleepFace() {
     const emo = worn("Emoticon"), ex = emo && emo.Property && emo.Property.Expression;
     if (ex === "Sleep") return true;
@@ -38776,23 +38799,23 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!hit) continue;
       list2.push({ X, Y, ks: hit[1], name: hit[2] });
     }
-    farmSpots = { room: String(W29.ChatRoomData && W29.ChatRoomData.Name || ""), list: list2 };
+    farmSpots = { room: String(W30.ChatRoomData && W30.ChatRoomData.Name || ""), list: list2 };
   }
   var mapOn2 = () => {
     try {
-      return !!(typeof W29.ChatRoomMapViewIsActive === "function" && W29.ChatRoomMapViewIsActive() && W29.Player.MapData && W29.Player.MapData.Pos && W29.MapManager && W29.MapManager.Map);
+      return !!(typeof W30.ChatRoomMapViewIsActive === "function" && W30.ChatRoomMapViewIsActive() && W30.Player.MapData && W30.Player.MapData.Pos && W30.MapManager && W30.MapManager.Map);
     } catch (e) {
       return false;
     }
   };
   var allFours = () => {
-    const Pl = W29.Player || {};
+    const Pl = W30.Player || {};
     return !!(Pl.PoseMapping && (Pl.PoseMapping.BodyFull === "AllFours" || Pl.PoseMapping.BodyLower === "Kneel" || Pl.PoseMapping.BodyLower === "KneelingSpread"));
   };
   function spotFor(k) {
     if (!inRoom3() || !mapOn2()) return null;
-    const at = W29.Player.MapData.Pos, M = W29.MapManager.Map;
-    if (farmSpots.list.length && farmSpots.room === String(W29.ChatRoomData && W29.ChatRoomData.Name || "")) {
+    const at = W30.Player.MapData.Pos, M = W30.MapManager.Map;
+    if (farmSpots.list.length && farmSpots.room === String(W30.ChatRoomData && W30.ChatRoomData.Name || "")) {
       for (const s of farmSpots.list) if (s.ks.includes(k) && Math.abs(s.X - at.X) <= 1 && Math.abs(s.Y - at.Y) <= 1) return { name: s.name, key: "f" + s.X + "," + s.Y, amt: 1, bed: 5 };
     }
     let best = null;
@@ -38819,17 +38842,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function nearestFor(k) {
     if (!inRoom3() || !mapOn2()) return null;
-    const at = W29.Player.MapData.Pos, M = W29.MapManager.Map, far = (x, y) => Math.max(Math.abs(x - at.X), Math.abs(y - at.Y));
+    const at = W30.Player.MapData.Pos, M = W30.MapManager.Map, far = (x, y) => Math.max(Math.abs(x - at.X), Math.abs(y - at.Y));
     let best = null;
     const take2 = (X, Y, name) => {
       const d = far(X, Y);
       if (d > 1 && (!best || d < best.d)) best = { X, Y, name, d };
     };
-    if (farmSpots.list.length && farmSpots.room === String(W29.ChatRoomData && W29.ChatRoomData.Name || "")) {
+    if (farmSpots.list.length && farmSpots.room === String(W30.ChatRoomData && W30.ChatRoomData.Name || "")) {
       for (const s of farmSpots.list) if (s.ks.includes(k)) take2(s.X, s.Y, s.name);
     }
     if (best) return best;
-    const wide = W29.ChatRoomMapViewWidth || 40, high = W29.ChatRoomMapViewHeight || 40;
+    const wide = W30.ChatRoomMapViewWidth || 40, high = W30.ChatRoomMapViewHeight || 40;
     for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) {
       let o = null, t = null;
       try {
@@ -38857,7 +38880,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return a || b > 1 ? b * (a ? 5 : 1) : 0;
   };
   function boost(k, from) {
-    const Pl = W29.Player || {};
+    const Pl = W30.Player || {};
     let m = 1;
     if (from && Pl.Ownership && Number(Pl.Ownership.MemberNumber) === from) m += 0.5;
     else if (from && (Pl.Lovership || []).some((l) => l && Number(l.MemberNumber) === from)) m += 0.35;
@@ -38920,7 +38943,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         continue;
       }
       if (needLevel(k) >= 0.95 || now2 - (N.bowlAt[k] || 0) < 6e4) continue;
-      const Pl = W29.Player;
+      const Pl = W30.Player;
       if (typeof Pl.IsMouthBlocked === "function" && Pl.IsMouthBlocked()) continue;
       N.bowlAt[k] = now2;
       const messy = typeof Pl.CanTalk === "function" && !Pl.CanTalk();
@@ -39023,7 +39046,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ctx6.toChat(pick4(LINES[mode][k]), "#c9a35b", true);
       if (opt("needsRoom", true) && inRoom3() && now2 - N.lastRoom > 20 * 6e4) {
         N.lastRoom = now2;
-        roomLine(fill(pick4(ROOM[mode][k]), nameOf5(W29.Player)));
+        roomLine(fill(pick4(ROOM[mode][k]), nameOf5(W30.Player)));
       }
       break;
     }
@@ -39031,28 +39054,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var DOZE_ROOM = ["%n's eyes slide shut, and they nod off right where they are.", "%n sways, slumps, and is fast asleep before they hit the floor.", "%n gives up fightin' it and drops off to sleep on the spot.", "%n curls up where they stand and is out like a light."];
   function setFace(asleep) {
     try {
-      if (typeof W29.CharacterSetFacialExpression !== "function" || !W29.Player) return;
+      if (typeof W30.CharacterSetFacialExpression !== "function" || !W30.Player) return;
       if (asleep) {
-        W29.CharacterSetFacialExpression(W29.Player, "Eyes", "Closed");
-        W29.CharacterSetFacialExpression(W29.Player, "Emoticon", "Sleep");
+        W30.CharacterSetFacialExpression(W30.Player, "Eyes", "Closed");
+        W30.CharacterSetFacialExpression(W30.Player, "Emoticon", "Sleep");
         N.faceSet = true;
         return;
       }
       if (!N.faceSet) return;
       N.faceSet = false;
       const emo = worn("Emoticon");
-      if (emo && emo.Property && emo.Property.Expression === "Sleep") W29.CharacterSetFacialExpression(W29.Player, "Emoticon", null);
-      W29.CharacterSetFacialExpression(W29.Player, "Eyes", null);
+      if (emo && emo.Property && emo.Property.Expression === "Sleep") W30.CharacterSetFacialExpression(W30.Player, "Emoticon", null);
+      W30.CharacterSetFacialExpression(W30.Player, "Eyes", null);
     } catch (e) {
     }
   }
   function dozeOff() {
     N.dozing = Date.now();
     N.lastDoze = N.dozing;
-    roomLine(fill(pick4(DOZE_ROOM), nameOf5(W29.Player)));
+    roomLine(fill(pick4(DOZE_ROOM), nameOf5(W30.Player)));
     ctx6.toChat("\u{1F4A4} You're so tired you nod off where you are. A couple of minutes, and you'll wake.", "#c9a35b", true);
     setFace(true);
-    const d = W29.document;
+    const d = W30.document;
     if (d && d.body) {
       css4();
       const el2 = d.createElement("div");
@@ -39096,8 +39119,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       setFace(false);
       try {
         const emo = worn("Emoticon");
-        if (emo && emo.Property && emo.Property.Expression === "Sleep") W29.CharacterSetFacialExpression(W29.Player, "Emoticon", null);
-        W29.CharacterSetFacialExpression(W29.Player, "Eyes", null);
+        if (emo && emo.Property && emo.Property.Expression === "Sleep") W30.CharacterSetFacialExpression(W30.Player, "Emoticon", null);
+        W30.CharacterSetFacialExpression(W30.Player, "Eyes", null);
       } catch (e) {
       }
     }
@@ -39126,7 +39149,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
     if (!k) try {
-      k = speciesKeyOf(String(nameOf5(W29.Player || {}) || "").replace(/^BnB\s+/i, "").split(/\s+/)[0]) || "";
+      k = speciesKeyOf(String(nameOf5(W30.Player || {}) || "").replace(/^BnB\s+/i, "").split(/\s+/)[0]) || "";
     } catch (e) {
     }
     return !k || GRAZERS.test(k) ? GRAZE_LINES : NOSE_LINES;
@@ -39138,7 +39161,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!on2(k)) return "Your " + w + " isn't one of your needs.";
     const s = bowlHere() ? { name: "their bowl", key: "bowl", amt: 1 } : spotFor(k);
     if (!s) return "There's nothin' to " + (k === "food" ? "eat" : "drink") + " here: a bowl in front of you (the game's pet bowl, or a craft set on the floor named a bowl, trough, feeder or dish), or, in a map room, a spot right beside you (" + (k === "food" ? "the pet bowls, a kitchen, a table, the trough; the long grass on all fours" : "water, a fountain, a well, a sink, a barrel, the pet bowls, the trough") + ").";
-    const Pl = W29.Player;
+    const Pl = W30.Player;
     if (typeof Pl.IsMouthBlocked === "function" && Pl.IsMouthBlocked()) return "Your mouth's stopped up: nothin' gets past it.";
     if (Date.now() - (N.bowlAt[k] || 0) < 6e4) return "Give it a minute: you just had some.";
     N.bowlAt[k] = Date.now();
@@ -39205,7 +39228,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var roomKey = "";
   function roomCheck() {
-    const k = inRoom3() ? String(W29.ChatRoomData.Name || "") : "";
+    const k = inRoom3() ? String(W30.ChatRoomData.Name || "") : "";
     if (k === roomKey) return;
     roomKey = k;
     N.others = {};
@@ -39227,13 +39250,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     N.gave[key3] = Date.now();
     const o = N.others[mn] || {}, dr = !!o.d;
     const line3 = dr && k === "food" ? "%n refuels %t." : dr && k === "water" ? "%n tops up %t's coolant." : dr && k === "love" ? "%n gives %t a quick maintenance check, and a pat on the casing." : pick4(GIVE_LINES[k]);
-    roomLine(fill(line3, nameOf5(W29.Player), nameOf5(C3)));
+    roomLine(fill(line3, nameOf5(W30.Player), nameOf5(C3)));
     roomSend2("needsGive", { k }, mn);
     return "";
   }
   function onNeedsMsg(m) {
     if (!m || !m.from || m.from === me5()) return;
-    if ((W29.Player && W29.Player.BlackList || []).includes(m.from)) return;
+    if ((W30.Player && W30.Player.BlackList || []).includes(m.from)) return;
     if (m.type === "needsState") {
       const n = (x) => Number.isFinite(Number(x)) ? Math.max(-1, Math.min(100, Math.round(Number(x)))) : -1;
       N.others[m.from] = { f: n(m.f), w: n(m.w), s: n(m.s), l: n(m.l), d: !!m.d, c: !!m.c, at: Date.now() };
@@ -39268,7 +39291,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function css4() {
-    const d = W29.document;
+    const d = W30.document;
     if (!d || d.getElementById("fhc-needs-css")) return;
     const s = d.createElement("style");
     s.id = "fhc-needs-css";
@@ -39276,7 +39299,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     d.head.appendChild(s);
   }
   function place3(el2, corner) {
-    const c = W29.document.getElementById("MainCanvas");
+    const c = W30.document.getElementById("MainCanvas");
     if (!c || !el2) return;
     const r = c.getBoundingClientRect(), w = r.width / 2;
     if (corner) Object.assign(el2.style, { left: r.left + 8 + "px", top: Math.round(r.top + 8 + r.height * 0.075) + "px" });
@@ -39293,9 +39316,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     if (!N.dark) {
       css4();
-      N.dark = W29.document.createElement("div");
+      N.dark = W30.document.createElement("div");
       N.dark.id = "fhc-needs-dark";
-      W29.document.body.appendChild(N.dark);
+      W30.document.body.appendChild(N.dark);
     }
     place3(N.dark);
     N.dark.style.opacity = want.toFixed(2);
@@ -39305,7 +39328,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return list2.map(([icon2, label, v]) => "<div class='row' title='" + label + ": " + Math.round(v * 100) + "%'><i>" + icon2 + "</i><b><s style='width:" + Math.round(v * 100) + "%;background:" + colour(v) + "'></s></b></div>").join("");
   }
   function hud2(rebuild) {
-    const d = W29.document;
+    const d = W30.document;
     if (!d || !d.body) return;
     const show2 = !!ctx6 && needsOn() && opt("needsHud", true) && inRoom3() && !!me5();
     if (!show2) {
@@ -39369,7 +39392,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (t) go.push(["sleep", t]);
     }
     if (go.length) h2 += "<div>" + go.map(([k, t]) => "<button type='button' data-do='go:" + k + "' title='" + esc3("Walks you there, a step at a time") + "'>\u{1F6B6} To " + esc3(t.name) + "</button>").join("") + "</div>";
-    const here2 = new Set((W29.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
+    const here2 = new Set((W30.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
     const others6 = Object.entries(N.others).filter(([mn]) => here2.has(Number(mn)));
     if (others6.length) {
       h2 += "<h4>Others here</h4>";
@@ -39478,7 +39501,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/clicker.js
-  var W30 = window;
+  var W31 = window;
   var KEY7 = "fhc-clicker";
   var CLICK_WORDS_DEFAULT = "*click*, *clicks*";
   var CLICK_RANKS = [[0, "new to the click"], [10, "learnin' the click"], [50, "trained to the click"], [150, "conditioned to the click"]];
@@ -39487,12 +39510,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var C2 = { n: 0, by: {}, sentAt: {}, heardAt: 0, ac: null };
   var clickState = C2;
   var P7 = () => ctx7 && ctx7.prefs && ctx7.prefs() || {};
-  var me6 = () => W30.Player && Number(W30.Player.MemberNumber) || 0;
+  var me6 = () => W31.Player && Number(W31.Player.MemberNumber) || 0;
   var clickOn = () => !!P7().clickOn;
-  var charOf8 = (mn) => (W30.ChatRoomCharacter || []).find((c) => c && Number(c.MemberNumber) === Number(mn)) || null;
+  var charOf8 = (mn) => (W31.ChatRoomCharacter || []).find((c) => c && Number(c.MemberNumber) === Number(mn)) || null;
   var nameOf6 = (Ch) => {
     try {
-      return String((typeof W30.CharacterNickname === "function" ? W30.CharacterNickname(Ch) : "") || Ch.Nickname || Ch.Name || "somebody");
+      return String((typeof W31.CharacterNickname === "function" ? W31.CharacterNickname(Ch) : "") || Ch.Nickname || Ch.Name || "somebody");
     } catch (e) {
       return String(Ch && (Ch.Nickname || Ch.Name) || "somebody");
     }
@@ -39519,7 +39542,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return r;
   };
   function mayClick(mn) {
-    const Pl = W30.Player;
+    const Pl = W31.Player;
     mn = Number(mn);
     if (!Pl || !mn) return false;
     if (mn === me6()) return !!P7().clickSelf;
@@ -39550,7 +39573,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const vol = Math.max(0, Math.min(100, P7().clickVol == null ? 70 : Number(P7().clickVol))) / 100;
     if (!vol || !n) return false;
     try {
-      const AC = W30.AudioContext || W30.webkitAudioContext;
+      const AC = W31.AudioContext || W31.webkitAudioContext;
       if (!AC) return false;
       C2.ac = C2.ac || new AC();
       if (C2.ac.state === "suspended" && C2.ac.resume) C2.ac.resume();
@@ -39623,10 +39646,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (Date.now() - (C2.sentAt[mn] || 0) < 4e3) return "Give 'em a moment between clicks.";
     C2.sentAt[mn] = Date.now();
     n = Math.min(3, Math.max(1, Math.floor(Number(n) || 1)));
-    const line3 = CLICK_LINES[Math.floor(Math.random() * CLICK_LINES.length)].replace("%n", nameOf6(W30.Player)).replace("%t", nameOf6(Ch)) + (n === 2 ? ", twice." : n === 3 ? ", three times." : ".");
+    const line3 = CLICK_LINES[Math.floor(Math.random() * CLICK_LINES.length)].replace("%n", nameOf6(W31.Player)).replace("%t", nameOf6(Ch)) + (n === 2 ? ", twice." : n === 3 ? ", three times." : ".");
     try {
-      W30.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + line3 });
-      W30.ServerSend("ChatRoomChat", makeMsg("click", { n }, Number(mn)));
+      W31.ServerSend("ChatRoomChat", { Type: "Emote", Content: "*" + line3 });
+      W31.ServerSend("ChatRoomChat", makeMsg("click", { n }, Number(mn)));
     } catch (e) {
       return "Not in a room.";
     }
@@ -39640,7 +39663,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!a.length) return "\u{1F518} /click <name or number> [1-3]: click a clicker at somebody. " + (clickOn() ? "You've heard " + C2.n + " click" + (C2.n === 1 ? "" : "s") + ": " + clickRank() + "." : "Your own clicker trainin' is off (\u2699 Settings \u203A \u{1F37D} Needs and clicker).");
     let n = 1;
     if (/^[1-3]$/.test(a[a.length - 1]) && a.length > 1) n = Number(a.pop());
-    const q2 = a.join(" ").toLowerCase(), list2 = W30.ChatRoomCharacter || [];
+    const q2 = a.join(" ").toLowerCase(), list2 = W31.ChatRoomCharacter || [];
     const Ch = list2.find((c) => c && String(c.MemberNumber) === q2) || list2.find((c) => c && nameOf6(c).toLowerCase() === q2) || list2.find((c) => c && String(c.Name || "").toLowerCase() === q2) || list2.find((c) => c && nameOf6(c).toLowerCase().startsWith(q2));
     if (!Ch) return "\u{1F518} Nobody here called that.";
     return clickAt(Ch.MemberNumber, n);
@@ -39768,7 +39791,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/update.js
-  var W31 = window;
+  var W32 = window;
   var DIST = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/";
   var VERSIONS_URL = DIST + "versions.json";
   var EVERY_MS = 6 * 36e5;
@@ -39786,13 +39809,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function installed() {
     const out = [{ file: "farmhand-companion.user.js", label: "Farmhand Companion", have: VERSION }];
     try {
-      const d = W31.FarmhandDispensary;
+      const d = W32.FarmhandDispensary;
       if (d && typeof d.version === "string") out.push({ file: "farmhand-dispensary.user.js", label: "Farmhand's Dispensary", have: d.version });
     } catch (e) {
     }
     try {
-      const d = W31.FarmhandDeed;
-      if (d && typeof d.version === "string" && !W31.document.querySelector("script[data-fhc-addon=deed]")) out.push({ file: "farmhand-deed.user.js", label: "Farmhand's Deed", have: d.version });
+      const d = W32.FarmhandDeed;
+      if (d && typeof d.version === "string" && !W32.document.querySelector("script[data-fhc-addon=deed]")) out.push({ file: "farmhand-deed.user.js", label: "Farmhand's Deed", have: d.version });
     } catch (e) {
     }
     return out;
@@ -39804,7 +39827,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var updateState = () => ({ latest: U.latest, at: U.at, err: U.err, behind: behind(), installed: installed() });
   async function checkUpdates() {
     try {
-      const r = await W31.fetch(VERSIONS_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+      const r = await W32.fetch(VERSIONS_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
       if (!r || !r.ok) throw new Error("GitHub answered " + (r ? r.status : "nothin'"));
       const j = await r.json();
       if (!j || typeof j !== "object") throw new Error("not a list of versions");
@@ -39841,20 +39864,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
     tell4(await checkUpdates());
   }
   function nudgeLine(list2) {
-    const d = W31.document.createElement("div");
+    const d = W32.document.createElement("div");
     d.style.cssText = "color:#c9a35b;white-space:pre-wrap;margin:0.25em 0";
-    d.appendChild(W31.document.createTextNode("\u{1F33E} A newer one's out: "));
+    d.appendChild(W32.document.createTextNode("\u{1F33E} A newer one's out: "));
     list2.forEach((b, i) => {
-      if (i) d.appendChild(W31.document.createTextNode(", "));
-      const a = W31.document.createElement("a");
+      if (i) d.appendChild(W32.document.createTextNode(", "));
+      const a = W32.document.createElement("a");
       a.href = b.url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       a.textContent = b.label + " " + b.now;
       d.appendChild(a);
-      d.appendChild(W31.document.createTextNode(" (you have " + b.have + ")"));
+      d.appendChild(W32.document.createTextNode(" (you have " + b.have + ")"));
     });
-    d.appendChild(W31.document.createTextNode(". Click it, press Update on Tampermonkey's page, then reload the game."));
+    d.appendChild(W32.document.createTextNode(". Click it, press Update on Tampermonkey's page, then reload the game."));
     return d;
   }
   function startUpdates(say5) {
@@ -39863,15 +39886,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     U.first = setTimeout(round, FIRST_MS);
     U.timer = setInterval(round, EVERY_MS);
   }
-  if (W31.__FARMHAND_TEST__) W31.__farmUpdates = { round, U };
+  if (W32.__FARMHAND_TEST__) W32.__farmUpdates = { round, U };
 
   // extension/src/addonload.js
-  var W32 = window;
+  var W33 = window;
   var KEY8 = "fhc-addons";
   var WAIT_MS2 = 5e3;
   var modListed = (name) => {
     try {
-      const s = W32.bcModSdk;
+      const s = W33.bcModSdk;
       return !!(s && typeof s.getModsInfo === "function" && s.getModsInfo().some((m) => m && m.name === name));
     } catch (e) {
       return false;
@@ -39879,7 +39902,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   var tagged = (part) => {
     try {
-      return [...W32.document.querySelectorAll("script[src]")].some((s) => String(s.src).includes(part) && !s.hasAttribute("data-fhc-addon"));
+      return [...W33.document.querySelectorAll("script[src]")].some((s) => String(s.src).includes(part) && !s.hasAttribute("data-fhc-addon"));
     } catch (e) {
       return false;
     }
@@ -39900,10 +39923,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       why: "It takes BC+'s place here: the farm's own, built for the farm and the club.",
       extra: "The newest copy comes from the farm's own page each time the game opens, the same file Tampermonkey would update to, so there's nothin' to keep up to date.",
       // here already? its own global, the mod SDK's list, or a copy this page is still fetchin'
-      present: () => !!W32.FarmhandDeed || modListed("FarmhandDeed"),
+      present: () => !!W33.FarmhandDeed || modListed("FarmhandDeed"),
       coming: () => tagged("farmhand-deed.user.js"),
       have: () => {
-        const d = W32.FarmhandDeed;
+        const d = W33.FarmhandDeed;
         return d && typeof d.version === "string" ? d.version : "";
       }
     }
@@ -39966,17 +39989,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       console.warn("[Farmhand Companion] " + a.name + " didn't load (" + why + ")");
       changed2();
     };
-    W32.fetch(a.src + "?t=" + Math.floor(Date.now() / 3e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).then((r) => r && r.ok ? r.text() : Promise.reject(new Error("GitHub answered " + (r ? r.status : "nothin'")))).then((code) => {
+    W33.fetch(a.src + "?t=" + Math.floor(Date.now() / 3e5), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).then((r) => r && r.ok ? r.text() : Promise.reject(new Error("GitHub answered " + (r ? r.status : "nothin'")))).then((code) => {
       if (!a.check.test(String(code).slice(0, 800))) return fail("that wasn't the Deed's file");
       if (a.present()) {
         st2[a.id] = "loaded";
         changed2();
         return;
       }
-      const s = W32.document.createElement("script");
+      const s = W33.document.createElement("script");
       s.setAttribute("data-fhc-addon", a.id);
       s.textContent = code + "\n//# sourceURL=" + a.src;
-      (W32.document.head || W32.document.body).appendChild(s);
+      (W33.document.head || W33.document.body).appendChild(s);
       if (a.present()) {
         st2[a.id] = "loaded";
         console.log("[Farmhand Companion] " + a.name + " loaded");
@@ -39989,7 +40012,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (st2[a.id] === "loading" || st2[a.id] === "loaded") return false;
     if (a.present() || a.coming()) return false;
     if (a.own) return loadOwn(a);
-    const s = W32.document.createElement("script");
+    const s = W33.document.createElement("script");
     s.src = a.src;
     s.integrity = a.integrity;
     s.crossOrigin = "anonymous";
@@ -40006,7 +40029,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       changed2();
     };
     st2[a.id] = "loading";
-    (W32.document.head || W32.document.body).appendChild(s);
+    (W33.document.head || W33.document.body).appendChild(s);
     return true;
   }
   function addonInstall(id) {
@@ -40107,11 +40130,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/setup.js
-  var W33 = window;
+  var W34 = window;
   var READY_WORDS = { noVisor: "farm visors", noTrance: "the trance look", noAfter: "visor afterimages", noEyes: "spiral eyes", noVisorEmotes: "visor lines in the room", tranceSound: "trance sounds" };
   var modOn = (name) => {
     try {
-      const s = W33.bcModSdk;
+      const s = W34.bcModSdk;
       return !!(s && typeof s.getModsInfo === "function" && s.getModsInfo().some((m) => m && m.name === name));
     } catch (e) {
       return false;
@@ -40132,7 +40155,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     else if (dd && dd.failed) add3("warn", "The Farmhand's Deed didn't load: Settings \u203A \u{1F9E9} Add-ons and links says why, and can try again.");
     else if (dd && dd.want) add3("info", "The Farmhand's Deed loads a few seconds after the game opens (Settings \u203A \u{1F9E9} Add-ons and links).");
     else add3("info", "No Farmhand's Deed here: the farm's rules and contracts run on it. Settings \u203A \u{1F9E9} Add-ons and links puts it in with one click.");
-    const a = W33.Player && W33.Player.AudioSettings, vol = a && Number.isFinite(Number(a.Volume)) ? Math.round(Number(a.Volume) * 100) : null;
+    const a = W34.Player && W34.Player.AudioSettings, vol = a && Number.isFinite(Number(a.Volume)) ? Math.round(Number(a.Volume) * 100) : null;
     if (vol === 0) add3("warn", "The game's sound is off (the game's Preferences \u203A Audio): a visor's trance sounds and bell follow it, so you won't hear them. Films have their own loudness.");
     else if (vol != null) add3("ok", "The game's sound is at " + vol + "%.");
     const ap = autoplayWord();
@@ -40168,7 +40191,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var setupText = (prefs3) => setupLines(prefs3).map((l) => (l.s === "ok" ? "\u2714 " : l.s === "warn" ? "\u26A0 " : "\u2022 ") + l.t);
 
   // extension/src/views/getlinks.js
-  var W34 = window;
+  var W35 = window;
   var RAW = "https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/";
   var LINKS = {
     companion: RAW + "farmhand-companion.user.js",
@@ -40183,7 +40206,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   function copyText(t) {
     try {
-      const c = W34.navigator.clipboard;
+      const c = W35.navigator.clipboard;
       if (c && typeof c.writeText === "function") return c.writeText(t).then(() => true, () => false);
     } catch (e) {
     }
@@ -40228,7 +40251,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     );
   }
   function systemOf(nav) {
-    const n = nav || W34.navigator || {}, ua = String(n.userAgent || ""), pf = String(n.userAgentData && n.userAgentData.platform || n.platform || "");
+    const n = nav || W35.navigator || {}, ua = String(n.userAgent || ""), pf = String(n.userAgentData && n.userAgentData.platform || n.platform || "");
     if (/android/i.test(ua)) return "phone";
     if (/iphone|ipad|ipod/i.test(ua) || /Macintosh/.test(ua) && Number(n.maxTouchPoints) > 1) return "phone";
     if (/mac/i.test(pf) || /Macintosh|Mac OS X/.test(ua)) return "mac";
@@ -40255,9 +40278,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   var stepList = (key3) => h("ol", { style: { margin: "4px 0 6px", paddingLeft: "20px" } }, STEPS[key3][1].map((s) => h("li", { style: { margin: "2px 0" } }, s)));
   function linkCards() {
-    const sys = systemOf(), disp = W34.FarmhandDispensary && typeof W34.FarmhandDispensary.version === "string" ? W34.FarmhandDispensary.version : "";
-    const deed = W34.FarmhandDeed && typeof W34.FarmhandDeed.version === "string" ? W34.FarmhandDeed.version : "";
-    const inClient = !!W34.__bccAgent;
+    const sys = systemOf(), disp = W35.FarmhandDispensary && typeof W35.FarmhandDispensary.version === "string" ? W35.FarmhandDispensary.version : "";
+    const deed = W35.FarmhandDeed && typeof W35.FarmhandDeed.version === "string" ? W35.FarmhandDeed.version : "";
+    const inClient = !!W35.__bccAgent;
     const others6 = Object.keys(STEPS).filter((k) => k !== sys);
     return [
       card(
@@ -40967,12 +40990,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/settings.js
-  var W35 = window;
+  var W36 = window;
   var ID = "FarmhandCompanion";
   var panel = null;
   var box2 = null;
   var page = "switches";
-  var settingsAvailable = () => typeof W35.PreferenceRegisterExtensionSetting === "function";
+  var settingsAvailable = () => typeof W36.PreferenceRegisterExtensionSetting === "function";
   function ctx8() {
     const c = panel.ctx();
     return Object.assign({}, c, {
@@ -41010,7 +41033,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         { style: { display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" } },
         h("h2", { style: { margin: "0", flex: "1" } }, "\u{1F33E} Farmhand Companion"),
         btn("Back", () => {
-          if (typeof W35.PreferenceSubscreenExtensionsClear === "function") W35.PreferenceSubscreenExtensionsClear();
+          if (typeof W36.PreferenceSubscreenExtensionsClear === "function") W36.PreferenceSubscreenExtensionsClear();
           else close2();
         }, true)
       ),
@@ -41023,9 +41046,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function open() {
     close2();
-    box2 = W35.document.createElement("div");
+    box2 = W36.document.createElement("div");
     box2.id = "fhc-settings";
-    W35.document.body.appendChild(box2);
+    W36.document.body.appendChild(box2);
     draw4();
   }
   function close2() {
@@ -41038,7 +41061,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     panel = p;
     if (!settingsAvailable()) return false;
     try {
-      W35.PreferenceRegisterExtensionSetting({
+      W36.PreferenceRegisterExtensionSetting({
         Identifier: ID,
         ButtonText: "Farmhand Companion",
         load: () => open(),
@@ -41061,8 +41084,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function openSettings(which) {
     if (which) page = which === "files" ? "privacy" : which;
     try {
-      if (typeof W35.PreferenceSubscreenExtensionsOpen === "function") {
-        W35.PreferenceSubscreenExtensionsOpen(ID);
+      if (typeof W36.PreferenceSubscreenExtensionsOpen === "function") {
+        W36.PreferenceSubscreenExtensionsOpen(ID);
         return true;
       }
     } catch (e) {
@@ -43253,7 +43276,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/statue.js
-  var W36 = window;
+  var W37 = window;
   var MATS = ["stone", "porcelain", "gold", "latex", "marble", "bronze"];
   var TURN = /^(BodyUpper|BodyLower|ArmsLeft|ArmsRight|HandsLeft|HandsRight|Head|Nipples|Pussy|Mouth|BodyMarkings)$/;
   var HAIR = /^(HairFront|HairBack|Eyebrows)$/;
@@ -43267,7 +43290,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (seg[0] === "Override") seg.splice(0, 2);
     return seg[0] || "";
   };
-  var onBot5 = () => !!(W36.Player && W36.Player.MemberNumber === BOT_MEMBER);
+  var onBot5 = () => !!(W37.Player && W37.Player.MemberNumber === BOT_MEMBER);
   var others5 = /* @__PURE__ */ new Map();
   var RAMPS = {
     stone: [[0, 40, 38, 36], [0.45, 96, 92, 88], [0.8, 150, 145, 138], [0.92, 172, 167, 159], [1, 200, 195, 187]],
@@ -43320,7 +43343,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function inMaterial(img2, mat, ox, oy, how, hex, full) {
     const w = img2.naturalWidth || img2.width, h2 = img2.naturalHeight || img2.height;
     if (!w || !h2) return null;
-    const c = W36.document.createElement("canvas");
+    const c = W37.document.createElement("canvas");
     c.width = w;
     c.height = h2;
     const g = c.getContext("2d", { willReadFrequently: true });
@@ -43416,7 +43439,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function imgOf(src) {
     let im = imgs2.get(src);
     if (!im) {
-      im = new W36.Image();
+      im = new W37.Image();
       im.crossOrigin = "anonymous";
       im.onload = () => redrawAll(400);
       im.src = src;
@@ -43457,7 +43480,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function mineNow() {
     try {
-      const D2 = W36.FarmhandDispensary, d = D2 && typeof D2.dose === "function" ? D2.dose("statue") : null;
+      const D2 = W37.FarmhandDispensary, d = D2 && typeof D2.dose === "function" ? D2.dose("statue") : null;
       return d ? { mat: MATS.includes(d.p) ? d.p : "stone", left: d.left } : null;
     } catch (e) {
       return null;
@@ -43465,7 +43488,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function statueOf(C3) {
     if (!C3 || onBot5()) return null;
-    if (C3 === W36.Player || typeof C3.IsPlayer === "function" && C3.IsPlayer()) {
+    if (C3 === W37.Player || typeof C3.IsPlayer === "function" && C3.IsPlayer()) {
       const m = mineNow();
       return m ? m.mat : null;
     }
@@ -43477,7 +43500,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     return o.mat;
   }
-  var charOf9 = (mn) => Array.isArray(W36.ChatRoomCharacter) ? W36.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
+  var charOf9 = (mn) => Array.isArray(W37.ChatRoomCharacter) ? W37.ChatRoomCharacter.find((c) => c && c.MemberNumber === mn) : null;
   var redrawT2 = /* @__PURE__ */ new Map();
   function redrawC2(C3, soon) {
     if (!C3) return;
@@ -43485,15 +43508,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     clearTimeout(redrawT2.get(key3));
     redrawT2.set(key3, setTimeout(() => {
       try {
-        if (typeof W36.CharacterLoadCanvas === "function") W36.CharacterLoadCanvas(C3);
+        if (typeof W37.CharacterLoadCanvas === "function") W37.CharacterLoadCanvas(C3);
       } catch (e) {
         warnSome("[Farmhand Companion] statue redraw:", e);
       }
     }, soon || 0));
   }
   function redrawAll(soon) {
-    for (const C3 of W36.ChatRoomCharacter || []) if (statueOf(C3)) redrawC2(C3, soon);
-    if (W36.Player && statueOf(W36.Player) && !(W36.ChatRoomCharacter || []).includes(W36.Player)) redrawC2(W36.Player, soon);
+    for (const C3 of W37.ChatRoomCharacter || []) if (statueOf(C3)) redrawC2(C3, soon);
+    if (W37.Player && statueOf(W37.Player) && !(W37.ChatRoomCharacter || []).includes(W37.Player)) redrawC2(W37.Player, soon);
   }
   function kindOf4(src) {
     if (typeof src === "string") {
@@ -43552,7 +43575,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       hooked6 = false;
     }
   }
-  W36.__farmInkTint = (C3, src, x, y) => {
+  W37.__farmInkTint = (C3, src, x, y) => {
     const mat = statueOf(C3);
     if (!mat) return void 0;
     try {
@@ -43563,7 +43586,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   };
   var send4 = (type, data) => {
     try {
-      if (W36.ServerSend && (!W36.ServerPlayerIsInChatRoom || W36.ServerPlayerIsInChatRoom())) W36.ServerSend("ChatRoomChat", makeMsg(type, data));
+      if (W37.ServerSend && (!W37.ServerPlayerIsInChatRoom || W37.ServerPlayerIsInChatRoom())) W37.ServerSend("ChatRoomChat", makeMsg(type, data));
     } catch (e) {
     }
   };
@@ -43581,13 +43604,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const sig2 = (mineNow() || {}).mat || "";
     if (sig2 === told3) return false;
     tell5("change");
-    redrawC2(W36.Player, 0);
+    redrawC2(W37.Player, 0);
     if (!sig2 && !others5.size) forget3();
     return true;
   }
   function onStatueMsg(m) {
     const mn = m.from;
-    if (!mn || W36.Player && mn === W36.Player.MemberNumber || onBot5()) return;
+    if (!mn || W37.Player && mn === W37.Player.MemberNumber || onBot5()) return;
     if (m.type === "statueAsk") {
       if (mineNow()) setTimeout(() => tell5("ask"), 300 + Math.random() * 1500);
       return;
@@ -43622,10 +43645,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }, 5e3);
   }
-  if (W36.__FARMHAND_TEST__) W36.__statue = { inMaterial, tintData, statueOf, others: others5, kindOf: kindOf4, turnedOf };
+  if (W37.__FARMHAND_TEST__) W37.__statue = { inMaterial, tintData, statueOf, others: others5, kindOf: kindOf4, turnedOf };
 
   // extension/src/pettalk.js
-  var W37 = window;
+  var W38 = window;
   function initPetTalk(mod3, trainNow, onFarm, onShift) {
     if (!mod3 || typeof mod3.hookFunction !== "function") return;
     mod3.hookFunction("ServerSend", 10, (args, next) => {
@@ -43642,14 +43665,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return next(args);
     });
   }
-  W37.__farmPetTalk = (text3, noise, rnd3) => animalSpeech(text3, noise, rnd3);
+  W38.__farmPetTalk = (text3, noise, rnd3) => animalSpeech(text3, noise, rnd3);
 
   // extension/src/clientpage.js
-  var W38 = window;
+  var W39 = window;
   var ID2 = "FarmhandCompanion";
   var agent = () => {
     try {
-      const A = W38.__bccAgent;
+      const A = W39.__bccAgent;
       return A && typeof A.provide === "function" ? A : null;
     } catch (e) {
       return null;
@@ -43817,7 +43840,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/fishing.js
-  var W39 = window;
+  var W40 = window;
   var busy = false;
   function onFishReel(m, toBot2, toChat2) {
     const id = String(m.id || "");
@@ -43828,7 +43851,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       busy = false;
       toBot2("fishReeled", { id, won: !!won, why });
     };
-    if (busy || typeof W39.MiniGameStart !== "function" || W39.CurrentScreen !== "ChatRoom" || W39.CurrentCharacter) {
+    if (busy || typeof W40.MiniGameStart !== "function" || W40.CurrentScreen !== "ChatRoom" || W40.CurrentCharacter) {
       answer2(false, "busy");
       return;
     }
@@ -43836,10 +43859,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     busy = true;
     toChat2("\u{1F3A3} It bites! Click to start, then keep your balance on the bank: click to lean, and stay in the middle till the time runs out.", "#5ba8c9", true);
     try {
-      W39.MiniGameStart("GetUp", diff, async () => {
-        const won = !!W39.MiniGameVictory;
+      W40.MiniGameStart("GetUp", diff, async () => {
+        const won = !!W40.MiniGameVictory;
         try {
-          await W39.CommonSetScreen("Online", "ChatRoom");
+          await W40.CommonSetScreen("Online", "ChatRoom");
         } catch (e) {
           console.warn("[Farmhand Companion] fish: back to the room:", e);
         }
@@ -43852,15 +43875,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     const giveUp = () => {
       if (answered) return;
-      if (W39.CurrentScreen === "GetUp") {
+      if (W40.CurrentScreen === "GetUp") {
         try {
-          W39.MiniGameVictory = false;
-          W39.MiniGameEnded = true;
-          W39.MiniGameEnd();
+          W40.MiniGameVictory = false;
+          W40.MiniGameEnded = true;
+          W40.MiniGameEnd();
           return;
         } catch (e) {
           try {
-            W39.CommonSetScreen("Online", "ChatRoom");
+            W40.CommonSetScreen("Online", "ChatRoom");
           } catch (e2) {
           }
         }
@@ -43868,13 +43891,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
       answer2(false, "slow");
     };
     setTimeout(() => {
-      if (!W39.MiniGameStarted) giveUp();
+      if (!W40.MiniGameStarted) giveUp();
     }, 2e4);
     setTimeout(giveUp, 45e3);
   }
 
   // extension/src/homeward.js
-  var W40 = window;
+  var W41 = window;
   var KEY10 = "fhc-home";
   var WARN_S = 30;
   var SAFE_MIN = 30;
@@ -43906,9 +43929,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const d = new Date(t);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   };
-  var loggedIn = () => !!(W40.Player && W40.Player.MemberNumber) && W40.CurrentScreen !== "Login" && W40.CurrentScreen !== "Relog";
-  var inRoom4 = () => W40.CurrentScreen === "ChatRoom" && !!W40.ChatRoomData;
-  var atFarm = (h2) => inRoom4() && !!h2 && String(W40.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
+  var loggedIn = () => !!(W41.Player && W41.Player.MemberNumber) && W41.CurrentScreen !== "Login" && W41.CurrentScreen !== "Relog";
+  var inRoom4 = () => W41.CurrentScreen === "ChatRoom" && !!W41.ChatRoomData;
+  var atFarm = (h2) => inRoom4() && !!h2 && String(W41.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
   function tell6(text3) {
     try {
       if (inRoom4() && deps.say) {
@@ -43918,7 +43941,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
     try {
-      if (typeof W40.ServerShowBeep === "function") W40.ServerShowBeep(text3, 8e3, { silent: false });
+      if (typeof W41.ServerShowBeep === "function") W41.ServerShowBeep(text3, 8e3, { silent: false });
     } catch (e) {
     }
   }
@@ -44000,9 +44023,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function homeHeld() {
-    const h2 = load9(), me9 = W40.Player && W40.Player.MemberNumber;
+    const h2 = load9(), me9 = W41.Player && W41.Player.MemberNumber;
     if (!h2 || !atFarm(h2) || !Array.isArray(h2.props) || !h2.props.length) return false;
-    return (W40.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== me9 && h2.props.includes(c.MemberNumber));
+    return (W41.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== me9 && h2.props.includes(c.MemberNumber));
   }
   function homeGate(botHere3, ro, d) {
     const now2 = Date.now();
@@ -44043,10 +44066,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return true;
   }
   async function farmOpen(h2) {
-    if (typeof W40.ServerRoomSearch !== "function" || !h2) return null;
+    if (typeof W41.ServerRoomSearch !== "function" || !h2) return null;
     try {
       const want = String(h2.room || "").toLowerCase();
-      const r = await W40.ServerRoomSearch(String(h2.room || "").slice(0, 20), { Language: "", Space: h2.space || "X", FullRooms: true });
+      const r = await W41.ServerRoomSearch(String(h2.room || "").slice(0, 20), { Language: "", Space: h2.space || "X", FullRooms: true });
       if (!r || r.error || !Array.isArray(r.value)) return null;
       return r.value.some((x) => String(x && x.Name || "").toLowerCase() === want);
     } catch (e) {
@@ -44090,15 +44113,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       tell6("\u{1F9ED} Home to the farm you go, sugar.");
       try {
-        if (typeof W40.ServerPlayerIsInChatRoom === "function" && W40.ServerPlayerIsInChatRoom() && typeof W40.ChatRoomLeave === "function") W40.ChatRoomLeave(true);
+        if (typeof W41.ServerPlayerIsInChatRoom === "function" && W41.ServerPlayerIsInChatRoom() && typeof W41.ChatRoomLeave === "function") W41.ChatRoomLeave(true);
       } catch (e) {
       }
-      if (typeof W40.ChatSearchStart === "function") await W40.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
-      for (let i = 0; i < 20 && W40.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
+      if (typeof W41.ChatSearchStart === "function") await W41.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      for (let i = 0; i < 20 && W41.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
       let res = null;
-      if (typeof W40.ServerRoomJoin === "function") res = await W40.ServerRoomJoin(h2.room);
+      if (typeof W41.ServerRoomJoin === "function") res = await W41.ServerRoomJoin(h2.room);
       else {
-        W40.ServerSend("ChatRoomJoin", { Name: h2.room });
+        W41.ServerSend("ChatRoomJoin", { Name: h2.room });
         res = null;
       }
       const err = res && res.error ? String(res.error.message || res.error) : "";
@@ -44125,8 +44148,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     walking = true;
     try {
       tell6("\u{1F9ED} The farm girl walks you out to the gate, sugar. Half an hour: back by " + clock6(h2.until) + ", or she whistles you home.");
-      if (typeof W40.ChatRoomLeave === "function") W40.ChatRoomLeave(true);
-      if (typeof W40.ChatSearchStart === "function") await W40.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      if (typeof W41.ChatRoomLeave === "function") W41.ChatRoomLeave(true);
+      if (typeof W41.ChatSearchStart === "function") await W41.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
     } catch (e) {
       console.warn("[Farmhand Companion] walkin' out:", e);
     } finally {
@@ -44135,13 +44158,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var logV = (n, g) => {
     try {
-      return Number(W40.LogValue(n, g)) || 0;
+      return Number(W41.LogValue(n, g)) || 0;
     } catch (e) {
       return 0;
     }
   };
   function clubHolds() {
-    const t = Number(W40.CurrentTime) || Date.now();
+    const t = Number(W41.CurrentTime) || Date.now();
     return logV("Locked", "Cell") > t || logV("Committed", "Asylum") > t;
   }
   function homeTick() {
@@ -44171,7 +44194,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     if (retryAt > now2) return;
     if (clubHolds()) return;
-    if (BUSY.has(String(W40.CurrentScreen || ""))) {
+    if (BUSY.has(String(W41.CurrentScreen || ""))) {
       if (!busySince) busySince = now2;
       if (now2 - busySince < BUSY_MAX) return;
     } else busySince = 0;
@@ -44198,7 +44221,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return;
     }
     if (h2.closedUntil > now2 || looking || countdown) return;
-    if (typeof W40.ServerRoomSearch === "function" && !(h2.openAt > now2 - 2 * 6e4)) {
+    if (typeof W41.ServerRoomSearch === "function" && !(h2.openAt > now2 - 2 * 6e4)) {
       looking = true;
       farmOpen(h2).then((open2) => {
         looking = false;
@@ -44286,7 +44309,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/chatlog.js
-  var W41 = window;
+  var W42 = window;
   var KEY11 = "farmhand-chatlog";
   var MAX3 = 1500;
   var CHUNK = 6e3;
@@ -44298,7 +44321,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var saveT = null;
   var recent2 = /* @__PURE__ */ new Map();
   try {
-    const v = JSON.parse(W41.localStorage.getItem(KEY11));
+    const v = JSON.parse(W42.localStorage.getItem(KEY11));
     if (Array.isArray(v)) rows2 = v.slice(-MAX3);
   } catch (e) {
     rows2 = [];
@@ -44307,7 +44330,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       try {
-        W41.localStorage.setItem(KEY11, JSON.stringify(rows2));
+        W42.localStorage.setItem(KEY11, JSON.stringify(rows2));
       } catch (e) {
         rows2 = rows2.slice(-300);
       }
@@ -44335,7 +44358,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function flush2() {
-    if (!on3() || !rows2.length || !botHere() || typeof W41.ServerSend !== "function") return;
+    if (!on3() || !rows2.length || !botHere() || typeof W42.ServerSend !== "function") return;
     let sent2 = 0;
     for (let part = 0; part < 4 && rows2.length; part++) {
       const batch = [];
@@ -44347,7 +44370,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         size2 += s;
       }
       try {
-        W41.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
+        W42.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
         sent2 += batch.length;
       } catch (e) {
         rows2 = batch.concat(rows2);
@@ -44411,7 +44434,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/keys.js
-  var W42 = window;
+  var W43 = window;
   var KEY12 = "fhc-wards";
   var wards = {};
   var loadWards = () => {
@@ -44429,14 +44452,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
   };
-  var me8 = () => W42.Player && W42.Player.MemberNumber || 0;
-  var here = (mn) => (W42.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
+  var me8 = () => W43.Player && W43.Player.MemberNumber || 0;
+  var here = (mn) => (W43.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
   var say4 = () => {
   };
   function sendTo(mn, data) {
     try {
-      if (here(mn) && typeof W42.ServerSend === "function") {
-        W42.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
+      if (here(mn) && typeof W43.ServerSend === "function") {
+        W43.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
         return true;
       }
     } catch (e) {
@@ -44447,9 +44470,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function keyDo(mn, what) {
     if (sendTo(mn, { do: what })) return "in the room";
     try {
-      if (typeof W42.ServerSend !== "function") return null;
-      const nm = W42.Player && (W42.Player.Nickname || W42.Player.Name) || "Your keyholder";
-      W42.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS5[what] + ". [fd:" + what + "]" });
+      if (typeof W43.ServerSend !== "function") return null;
+      const nm = W43.Player && (W43.Player.Nickname || W43.Player.Name) || "Your keyholder";
+      W43.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS5[what] + ". [fd:" + what + "]" });
       return "by beep";
     } catch (e) {
       return null;
@@ -44457,7 +44480,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var deedHere = () => {
     try {
-      const X = W42.FarmhandDeed;
+      const X = W43.FarmhandDeed;
       return !!(X && typeof X.ready === "function" && X.ready());
     } catch (e) {
       return false;
@@ -44538,9 +44561,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function initKeys(sayLocal) {
     say4 = sayLocal;
-    if (typeof W42.CommandCombine === "function") {
+    if (typeof W43.CommandCombine === "function") {
       try {
-        W42.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
+        W43.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
       } catch (e) {
       }
     }
@@ -44730,19 +44753,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/trophies.js
-  var W43 = window;
+  var W44 = window;
   var WEEK2 = 7 * 864e5;
-  var key2 = () => "farm-trophies-" + (W43.Player && W43.Player.MemberNumber || 0);
+  var key2 = () => "farm-trophies-" + (W44.Player && W44.Player.MemberNumber || 0);
   function seen3() {
     try {
-      return JSON.parse(W43.localStorage.getItem(key2())) || {};
+      return JSON.parse(W44.localStorage.getItem(key2())) || {};
     } catch (e) {
       return {};
     }
   }
   function keep4(o) {
     try {
-      W43.localStorage.setItem(key2(), JSON.stringify(o));
+      W44.localStorage.setItem(key2(), JSON.stringify(o));
     } catch (e) {
     }
   }
@@ -44768,7 +44791,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     s[String(id)] = "done";
     keep4(s);
   }
-  var ink = () => W43.__farmInk && typeof W43.__farmInk.trophyWear === "function" ? W43.__farmInk : null;
+  var ink = () => W44.__farmInk && typeof W44.__farmInk.trophyWear === "function" ? W44.__farmInk : null;
   function trophyWear2(t, slot) {
     const I2 = ink();
     if (!I2) return { ok: false, why: "the ink slots haven't loaded yet (reload the page if it stays like this)" };
@@ -45626,8 +45649,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     standIn() {
       const s = st3.panel && st3.panel.s;
       if (!s || !s.proprietor || !Array.isArray(s.roamRoster)) return null;
-      const W44 = window, here2 = new Set((W44.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
-      const onFarm = W44.CurrentScreen === "ChatRoom" && !!W44.ChatRoomData && String(W44.ChatRoomData.Name || "").toLowerCase() === String(s.roamRoom || "B&B Farm").toLowerCase();
+      const W45 = window, here2 = new Set((W45.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
+      const onFarm = W45.CurrentScreen === "ChatRoom" && !!W45.ChatRoomData && String(W45.ChatRoomData.Name || "").toLowerCase() === String(s.roamRoom || "B&B Farm").toLowerCase();
       return { away: !botHere2(), onFarm, roster: s.roamRoster.map((x) => Object.assign({}, x, { here: onFarm && here2.has(x.mn) })) };
     },
     standBeep(mn, what) {
@@ -46090,6 +46113,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       console.warn("[Farmhand Companion] roam gate unavailable:", e);
     }
     mod2.hookFunction("ChatRoomMessage", 10, (args, next) => {
+      try {
+        const d = args[0];
+        if (d && /^(Emote|Action|Chat|Whisper)$/.test(d.Type) && window.Player) bellyHeard(d.Content, window.Player.Nickname || window.Player.Name);
+      } catch (e) {
+      }
       const m = readMsg(args[0]);
       if (m) {
         try {

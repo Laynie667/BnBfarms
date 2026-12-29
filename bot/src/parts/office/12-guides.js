@@ -494,6 +494,8 @@ TRAPS (your own switch)
     in the pasture trees, a weaver in the barn rafters. Cocooned, laid
     in, and paid for the silk. ?traps theme spiders off if they're not
     for you. And behind receivin', the doc's lab: a prototype to test.
+  ?holler · stuck in a wild trap's kit? the room hears where you are,
+    and the farm girl comes herself if nobody does
   ?free <who> · get a caught subject out · ?goad <who> · or don't
   ?fish <who> · the pond has somebody? fish them out from the bank:
     three bites, best two reels lands them (your Companion hands

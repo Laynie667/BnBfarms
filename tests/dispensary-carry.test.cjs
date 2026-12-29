@@ -45,10 +45,14 @@ const welcome = (w, carry) => w.ChatRoomMessage({ Type: "Hidden", Sender: BOT, C
   ok(K.carrying && K.carrying.count === 3 && K.carrying.stage === "heavy" && /Bo/.test(K.carrying.sires.join()), "the farm tells her Dispensary: three calves, Bo's, heavy and close (" + JSON.stringify(K.carrying) + ")");
   ok(D.bellyAll() >= 2 && w.FarmhandDispensary.seedBelly() === D.bellyAll(), "...her drawn belly's round with them, anywhere, by the farm's own sum (" + D.bellyAll() + ")");
   // she feels it
-  D.carryFeelNow(); D.carryTick(Date.now()); local.length = 0; let n = sent.length; D.carryFeelNow(); D.carryTick(Date.now() + 1000);
+  D.carryFeelNow(); D.carryTick(Date.now()); local.length = 0; let n = sent.length; D.carryFeelNow(); w.__farmBellyAt = 0; D.carryTick(Date.now() + 1000);
+  // (Dec 29, one belly line at a time: the room's and the cravin' wait their turn behind it, a few minutes each)
+  const one = local.length;
+  w.__farmBellyAt = 0; D.carryTick(Date.now() + 6 * 60000); w.__farmBellyAt = 0; D.carryTick(Date.now() + 12 * 60000);
   ok(local.some((l) => /belly|kick|heavy|tits|nipples|milk/i.test(l)) && /waddle|kick|heavy|belly/i.test(room(sent, n)), "she feels them heavy and kickin', and the room sees it (" + local.join(" / ").slice(0, 120) + ")");
   ok(events.some((e) => e.type === "leak" && e.mess === "milk"), "...and her tits leak, for the Companion to draw");
   ok(local.some((l) => /seed|load|cock/i.test(l)), "...and she craves seed");
+  ok(one === 1, "...one at a time: the first tick said just the one (" + one + ")");
 
   // ── labour, where she is ──
   welcome(w, { preg: { since: now - 5 * DAY, due: now - 10 * MIN, count: 3, sires: ["Bo"] }, eggs: null, heat: { until: 0, next: 0 }, open: 0, litters: 4, one: "calf", many: "calves" });

@@ -77,6 +77,8 @@
     { const th = trapThemeOff(mn, kind); if (th) return "they've switched off "+th; }   // a whole kind of trap, off (10y9q-trap-switches.js)
     if ((r.trapQuiet || 0) > Date.now()) return "they called their safeword not long ago";
     if (quietNow(mn)) return "they've asked for quiet";
+    // (Dec 29, seen live: a cup trap sprang on a cow halfway through her wash, and the two took turns talkin') one at a time
+    if (!state.trapByHand && state.washing && state.washing.get(mn) > Date.now()) return "they're at the wash trough";
     const lim = String(r.limits || "");
     if (/\btraps?\b/i.test(lim) || (K.limit && K.limit.test(lim))) return "their limits rule it out";
     if (kind === "eggs" && limitBlocks(mn, "eggs")) return "their limits rule it out";

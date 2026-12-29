@@ -15,7 +15,8 @@
                you denied you're held at the edge.
    Each one has a switch in Toggles → "This panel".
 */
-import { wLater, pumpHidden } from "./wtimer.js";   // (Dec 8) steps keep comin' in a hidden tab, and the game finishes them there too
+import { wLater, pumpHidden } from "./wtimer.js";
+import { bellyQuiet, bellySaid } from "../../shared/belly.js";   // one belly line at a time (Dec 29)   // (Dec 8) steps keep comin' in a hidden tab, and the game finishes them there too
 const W = window;
 let ctx = null;   // { toBot, panel, local }
 
@@ -277,13 +278,14 @@ function feelTick() {
     if (s.milk && s.milk.cap && s.milk.lastAt && Date.now() - s.milk.lastAt < 30 * 60000 && s.milk.ml / s.milk.cap < 0.35) kinds.push("milked");
     if (s.holding && s.holding.cap && s.holding.ml / s.holding.cap > 0.6) kinds.push("sloshing");
     if (s.heatUntil && s.heatUntil > Date.now()) kinds.push("heat");
-    if (s.preg) kinds.push("preg");
+    if (s.preg && !bellyQuiet()) kinds.push("preg");   // (not right after the Dispensary's, or the farm's, about their belly)
     if (grp("ItemMouth") && items.some((x) => ["ItemMouth", "ItemMouth2", "ItemMouth3"].includes(x.Asset.Group.Name) && eff(x).includes("BlockMouth"))) kinds.push("drool");
     if (arousal > 85) kinds.push("edge");
     const pool = [].concat(...kinds.map((k) => FEEL[k])).filter((l) => !recentFeel.includes(l));
     if (!pool.length) return;
     const line = pool[Math.floor(Math.random() * pool.length)];
     recentFeel.push(line); while (recentFeel.length > 8) recentFeel.shift();
+    if (FEEL.preg.includes(line)) bellySaid();
     ctx.local(line, "#b58ad9", true);
   } catch (e) { console.warn("[Farmhand Companion] feelings:", e); }
 }

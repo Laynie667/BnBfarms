@@ -279,7 +279,9 @@
     BREED_ASK_MIN: 10,            // a breedin' ask waits this long for a yes or no
     PAINT_H: 6,                   // cum-covered this long unless they ?wash
     SCENT_H: 1,                   // a stud's seed scent lasts this long
-    MILK_QUOTA_ML: 1000,          // stock that makes milk should give this much a day (staff: ?quota)
+    MILK_QUOTA_ML: 1000,          // stock that makes milk should give this much a day (staff: ?quota), when QUOTA_HOURS is 0
+    QUOTA_HOURS: 1.5,             // (Dec 29) or: about this many hours of what their own body makes, sized to each of them
+    QUOTA_MIN_ML: 300, QUOTA_MAX_ML: 15000,   // ...never less, never more
     QUOTA_MIN_PRESENT: 60,        // the milk quota only counts a day they spent at least this many minutes on the farm
     QUOTA_STREAK_UP: 5,           // this many days in a row on quota moves 'em up a tier (new → trained → prize)
     LABOUR_MIN: 45,               // labour lasts this long before the litter comes (10y2b-birthing.js: and then…)

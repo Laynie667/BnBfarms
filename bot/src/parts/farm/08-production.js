@@ -1749,10 +1749,27 @@
   function titleTag(mn){ const n = titleNames(mn); return n.length ? " «"+n[n.length-1]+"»" : ""; }
 
   /* MILK QUOTA: stock that makes milk owes the pail so much a day */
-  function quotaOf(mn){
+  function quotaOf(mn, day){
     const r = rec(mn); if (!r || !makesMilk(mn)) return 0;
     if (typeof r.quota === "number") return r.quota;
-    return hasRole(mn, ROLE.LIVESTOCK) ? CFG.MILK_QUOTA_ML : 0;
+    return hasRole(mn, ROLE.LIVESTOCK) ? farmQuota(mn, day) : 0;
+  }
+  // SIZED TO THEIR BODY (Dec 29, from the live test: one flat litre a day was nothin' for a big-uddered cow and a long
+  // day's work for a little goblin). The farm's own quota is about an hour and a half of what their body makes on its
+  // own: their kind, their udder, a belly with somethin' in it, a prize ribbon. Shots, draughts and gear don't raise it,
+  // so a dose is a head start, never more owed. Worked out once a day and kept (midnight judges the day by its own
+  // number). Staff's ?quota and their Deed still set it outright. QUOTA_HOURS 0: the old flat MILK_QUOTA_ML.
+  function farmQuota(mn, day){
+    if (!(CFG.QUOTA_HOURS > 0)) return CFG.MILK_QUOTA_ML;
+    const r = rec(mn), d = day || dayKey(), had = r && r.quotaAuto;
+    if (had && had[d] > 0) return had[d];
+    const p = prodOf(mn);
+    let rate = CFG.PROD.MILK_PER_H * ((speciesInfo(mn) || {}).milk || 1) * udderX(mn);
+    if (p && p.preg) rate *= CFG.PROD.PREG_MILK_X;
+    if (tierOf(mn) === "prize") rate *= 1.25;
+    const ml = Math.max(CFG.QUOTA_MIN_ML, Math.min(CFG.QUOTA_MAX_ML, Math.round(rate * CFG.QUOTA_HOURS / 50) * 50));
+    if (r && d === dayKey()){ const keep = {}; if (had) for (const k of Object.keys(had).filter(k => k < d).sort().slice(-1)) keep[k] = had[k]; keep[d] = ml; r.quotaAuto = keep; }
+    return ml;
   }
   function milkedOn(mn, d){ const p = prodOf(mn); return p && p.mday && p.mday.day === d ? p.mday.ml : 0; }
   // The streak (Oct 24, Laynie: "some players said that their milk streak hasn't updated"): it used to count only at the
@@ -1783,7 +1800,7 @@
     const prev = L.quotaDay; L.quotaDay = today; saveLedger();
     if (!prev) return;
     for (const k in L.people){
-      const mn = parseInt(k,10), r = L.people[k], q = quotaOf(mn), p = r.prod;
+      const mn = parseInt(k,10), r = L.people[k], q = quotaOf(mn, prev), p = r.prod;   // (yesterday's own number)
       if (!q || !p || p.seenDay !== prev) continue;     // only judged on days they were on the farm
       // ...for a proper while (seen live: a new cow got a naughty mark for a short first visit), and never the
       // day they signed up

@@ -110,6 +110,7 @@
   }
   // every heartbeat (trapTick): as many as there should be, each movin' on when it's due
   function wildTick(now){
+    try { wildHelpTick(now); } catch(e){ warn("wild help:", e); }   // ?holler, and the farm girl's rescue (10z8d-wild-help.js)
     try { wildCleanOnce(); } catch(e){ warn("wild clean:", e); }
     L.wild = Array.isArray(L.wild) ? L.wild : [];
     if (!wildZones().length){ if (L.wild.length){ L.wild = []; saveLedger(); } return; }

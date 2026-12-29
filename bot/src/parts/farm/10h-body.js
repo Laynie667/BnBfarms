@@ -132,10 +132,15 @@
       const bits = [];
       // milk lets down when they cum
       if (makesMilk(mn) && !milkDenied(mn) && p.milk > 1){
-        const g = gearOf(mn);
-        const out = g.milk ? drainMilk(mn, Math.min(p.milk, milkRate(mn) * 0.25)) : Math.min(p.milk, milkRate(mn) * 0.1);
+        // (Dec 29, seen live: the pump said "barely anything left" at +155 mL a pull, then a climax gushed 10.9 L. It
+        // was a flat quarter-hour of what they make; now it's by how full they are too, like the pumps, and a low udder
+        // says so: what's left spurts, a full one gushes)
+        const g = gearOf(mn), fill = Math.max(0, Math.min(1, p.milk / Math.max(1, milkCap(mn)))), low = fill < 0.2;
+        const share = 0.3 + 0.7 * fill;
+        const out = g.milk ? drainMilk(mn, Math.min(p.milk, milkRate(mn) * 0.25 * share)) : Math.min(p.milk, milkRate(mn) * 0.1 * share);
         if (!g.milk) p.milk -= out;
-        if (out >= 1) bits.push(g.milk ? "milk gushes down the pump's lines with every spasm (+"+ml(out)+" in the tank)" : "milk spurts from both teats as they shake");
+        if (out >= 1) bits.push(g.milk ? (low ? "what's left in their udder spurts down the pump's lines with every spasm" : "milk gushes down the pump's lines with every spasm")+" (+"+ml(out)+" in the tank)"
+                                       : low ? "a few last drops bead and spurt from both teats as they shake" : "milk spurts from both teats as they shake");
       }
       // came inside somebody? Seen live: a guest came three times in Laynie and only the time she typed a cum word
       // counted. A breeding scene the game's own actions set up (penetrate, ride) that's still goin' gets the load.

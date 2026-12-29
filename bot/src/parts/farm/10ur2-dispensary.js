@@ -217,7 +217,7 @@
   }
   function milkFloor(mn){
     const r = rec(mn), s = r.quotaDeed ? r.quotaStaff : r.quota;
-    return typeof s === "number" ? { n: s, by: r.quotaBy || 0, set: true } : { n: hasRole(mn, ROLE.LIVESTOCK) ? CFG.MILK_QUOTA_ML : 0, by: 0, set: false };
+    return typeof s === "number" ? { n: s, by: r.quotaBy || 0, set: true } : { n: hasRole(mn, ROLE.LIVESTOCK) ? farmQuota(mn) : 0, by: 0, set: false };
   }
   function droneFloor(mn){
     const q = (rec(mn) || {}).droneQuota, was = q && q.deed ? q.was : q;

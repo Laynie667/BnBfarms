@@ -803,7 +803,16 @@
         if (channel === "chat") say("Right here and mindin' the books, "+plainName(sender)+"! 🌾", false, sender);
         else R("Right here and mindin' the books, "+plainName(sender)+"! 🌾");
         break;
-      case "apply":   startApplication(sender, channel); break;
+      case "apply": {
+        // already on the books (Dec 29, seen live: somebody the farm approved ran ?apply again eight minutes later, and a
+        // second copy sat in the proprietors' queue): say so, and only start a fresh one when they mean it
+        const r0 = rec(sender);
+        if (r0 && r0.roles && r0.roles.length && !/^(again|anew|over|fresh|staff)$/i.test(String(args[0] || ""))){
+          R("📋 You're already on the books, sugar: "+r0.roles.filter(x => x !== "SUBJECT").map(x => x.toLowerCase()).join(", ")+". ?record shows your file. Want the proprietors to read a fresh application anyway (to change what you're here as, or to work here as staff)? Say ?apply again.");
+          break;
+        }
+        startApplication(sender, channel); break;
+      }
 
       case "friend": {
         // beeps need BOTH lists: mine lets your beeps reach me, yours lets mine reach you
@@ -2107,7 +2116,8 @@
         const q = quotaOf(t);
         if (!q){ R("📋 "+(t === sender ? "You don't" : plainName(t)+" doesn't")+" have a milk quota, sugar."); break; }
         R("📋 "+plainName(t)+"'s quota: "+ml(milkedOn(t, dayKey()))+" of "+ml(q)+" in the pail today. Streak: "+(r.quotaStreak||0)+" (at "+CFG.QUOTA_STREAK_UP+" you move up a tier). "+
-          "Naughty marks: "+(r.naughtyMarks||0)+". Stalls and hand milkin' count; nursin' doesn't.");
+          "Naughty marks: "+(r.naughtyMarks||0)+". Stalls and hand milkin' count; nursin' doesn't."+
+          (typeof r.quota !== "number" && CFG.QUOTA_HOURS > 0 ? " The farm sizes it to "+(t === sender ? "your" : "their")+" own body: about an hour and a half of what "+(t === sender ? "you make" : "they make")+" without a shot in "+(t === sender ? "you" : "them")+", so a bigger udder (or a belly with somethin' in it) owes more, and a dose is a head start." : ""));
         break;
       }
 

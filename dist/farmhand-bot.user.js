@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.146.0
+// @version      0.147.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,8 +9042,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.146.0";
-  var COMPANION_VERSION = "0.134.0";
+  var VERSION = "0.147.0";
+  var COMPANION_VERSION = "0.135.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -9627,7 +9627,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
       SCENT_H: 1,
       // a stud's seed scent lasts this long
       MILK_QUOTA_ML: 1e3,
-      // stock that makes milk should give this much a day (staff: ?quota)
+      // stock that makes milk should give this much a day (staff: ?quota), when QUOTA_HOURS is 0
+      QUOTA_HOURS: 1.5,
+      // (Dec 29) or: about this many hours of what their own body makes, sized to each of them
+      QUOTA_MIN_ML: 300,
+      QUOTA_MAX_ML: 15e3,
+      // ...never less, never more
       QUOTA_MIN_PRESENT: 60,
       // the milk quota only counts a day they spent at least this many minutes on the farm
       QUOTA_STREAK_UP: 5,
@@ -11416,7 +11421,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     };
     W.FarmhandExport = exportLedger;
     W.FarmhandLedger = () => L2;
-    if (W.__FARMHAND_TEST__) Object.assign(W, { __st: () => state, __cfg: CFG, __heartbeat: () => heartbeat(), __pt: prodTick, __qt: quotaTick, __lt: leashTick, __ms: milkingStallTick, __vt: voiceTick, __sync: syncCompanions, __gt: gearTick, __ht: homeTick, __addons: (h, ...a) => addonsEmit(h, ...a), __addonLine: (k, i) => addonLine(k, i), __theyOf: (t2) => theyOf(t2), __stateFor: (mn) => stateFor(mn), __leadTick: () => leadTick(), __ambient: () => ambientTick(), __about: (t2) => aboutWhom(t2), __announce: (t2) => announce(t2), __emote: (t2, who) => emote(t2, who), __wl: () => whitelistSync(true), __mutualEvery: () => roamWatching() ? 6e4 : 12e4, __reply: (mn, t2, ch) => reply(mn, t2, ch), __office: () => officeCheck(), __namesHere: (t2) => namesHere(t2), __speciesCheck: (t2) => QUESTIONS.find((q) => q.key === "species").check(t2), __genderCheck: (t2) => QUESTIONS.find((q) => q.key === "gender").check(t2), __attach: () => attachListeners(), __tryLogin: () => tryLogin(), __beepText: (m) => beepText(m), __nameOnce: (t2, mn) => nameOnce(t2, mn), __buildContract: (n, mn, d) => buildContract(contractTemplate(n), mn, d), __potionTick: () => potionTick(), __penTick: () => penTick(), __trapTick: () => trapTick(), __rateLetsBy: (m, k) => rateLetsBy(m, k), __corrupt: (m, n) => corrupt(m, n), __under: (m) => underOf(m), __goUnder: (m, n) => goUnder(m, n), __lend: () => state.lend, __keepTick: () => keepersTick(), __body: (m) => bodyOf(m), __drainMilk: (m, n) => drainMilk(m, n), __farmLookTick: () => farmLookTick(), __givePotion: (m, id, by) => givePotion(m, id, by), __commands: COMMANDS, __commandClash: COMMAND_CLASH, __lines: () => ({ SEASON_LINES, TRAP_LINES, TOY_LINES, ANTHRO_LINES, MORE_LINES, EXTRA_LINES, VARIANT_LINES, BENCH_LINES, BROOD_LINES, CURSE_LINES, KEEP_LINES, UDDER_LINES, CORR_LINES, RANK_LINES, PARASITE_LINES, PARASITE_MORE, GEAR_LINES, FX_LINES, SHOT_LINES, INTENSITY_BY_TRAP, STALL_TRAITS, STALL_PEAK, FX_MORE, FX_OFF, FX_BITS, MORE_KEEP, MORE_UDDER, STALL_STORY, STALL_MORE, STALL_MORE_TRAITS, SCENES, TAIL_BITS }), __prodOf: (m) => prodOf(m), __shape: (m) => shapeFor(m), __pickFor: (m, k, l) => pickFor(m, k, l), __bodyWords: (m, t2) => bodyWords(m, t2), __strainGear: (m) => strainGear(m), __strainSerums: (m) => strainSerums(m), __strainParts: (s, n) => strainParts(s, n), __tFill: (t2, m, v) => tFill(t2, m, v), __conceive: (m, s, a, b, h) => rollConception(m, s, a, b, h), __birth: (m) => giveBirth(m), __milkCapOf: (m) => milkCap(m), __udderTick: () => {
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __st: () => state, __cfg: CFG, __heartbeat: () => heartbeat(), __pt: prodTick, __qt: quotaTick, __quotaOf: (m, d) => quotaOf(m, d), __lt: leashTick, __ms: milkingStallTick, __vt: voiceTick, __sync: syncCompanions, __gt: gearTick, __ht: homeTick, __addons: (h, ...a) => addonsEmit(h, ...a), __addonLine: (k, i) => addonLine(k, i), __theyOf: (t2) => theyOf(t2), __stateFor: (mn) => stateFor(mn), __leadTick: () => leadTick(), __ambient: () => ambientTick(), __about: (t2) => aboutWhom(t2), __announce: (t2) => announce(t2), __emote: (t2, who) => emote(t2, who), __wl: () => whitelistSync(true), __mutualEvery: () => roamWatching() ? 6e4 : 12e4, __reply: (mn, t2, ch) => reply(mn, t2, ch), __office: () => officeCheck(), __namesHere: (t2) => namesHere(t2), __speciesCheck: (t2) => QUESTIONS.find((q) => q.key === "species").check(t2), __genderCheck: (t2) => QUESTIONS.find((q) => q.key === "gender").check(t2), __attach: () => attachListeners(), __tryLogin: () => tryLogin(), __beepText: (m) => beepText(m), __nameOnce: (t2, mn) => nameOnce(t2, mn), __buildContract: (n, mn, d) => buildContract(contractTemplate(n), mn, d), __potionTick: () => potionTick(), __penTick: () => penTick(), __trapTick: () => trapTick(), __rateLetsBy: (m, k) => rateLetsBy(m, k), __corrupt: (m, n) => corrupt(m, n), __under: (m) => underOf(m), __goUnder: (m, n) => goUnder(m, n), __lend: () => state.lend, __keepTick: () => keepersTick(), __body: (m) => bodyOf(m), __drainMilk: (m, n) => drainMilk(m, n), __farmLookTick: () => farmLookTick(), __givePotion: (m, id, by) => givePotion(m, id, by), __commands: COMMANDS, __commandClash: COMMAND_CLASH, __lines: () => ({ SEASON_LINES, TRAP_LINES, TOY_LINES, ANTHRO_LINES, MORE_LINES, EXTRA_LINES, VARIANT_LINES, BENCH_LINES, BROOD_LINES, CURSE_LINES, KEEP_LINES, UDDER_LINES, CORR_LINES, RANK_LINES, PARASITE_LINES, PARASITE_MORE, GEAR_LINES, FX_LINES, SHOT_LINES, INTENSITY_BY_TRAP, STALL_TRAITS, STALL_PEAK, FX_MORE, FX_OFF, FX_BITS, MORE_KEEP, MORE_UDDER, STALL_STORY, STALL_MORE, STALL_MORE_TRAITS, SCENES, TAIL_BITS }), __prodOf: (m) => prodOf(m), __shape: (m) => shapeFor(m), __pickFor: (m, k, l) => pickFor(m, k, l), __bodyWords: (m, t2) => bodyWords(m, t2), __strainGear: (m) => strainGear(m), __strainSerums: (m) => strainSerums(m), __strainParts: (s, n) => strainParts(s, n), __tFill: (t2, m, v) => tFill(t2, m, v), __conceive: (m, s, a, b, h) => rollConception(m, s, a, b, h), __birth: (m) => giveBirth(m), __milkCapOf: (m) => milkCap(m), __udderTick: () => {
       state.udderAt = 0;
       uddersTick();
     }, __wordsFor: (m, t2) => wordsFor(m, t2), __overdue: (m) => overdueStage(m), __milkCum: (m) => stallClimax(m), __intSev: (m, s) => intensitySev(m, s), __denyBeat: (m, t2) => denyBeat(m, t2), __capStarts: (t2) => capStarts(t2), __intTail: (m, k) => intensityTail(m, 5, 6, k), __holes: (m) => holesFor(m), __album: (m) => albumFor(m, 60), __holeTook: (m, h, a) => holeTook(m, h, a), __dreamTheme: (m) => dreamTheme(m), __eggsWorth: (t2, n) => eggsWorth(t2, n), __rank: (m) => rankX(m), __broodBook: (m) => broodBook(m), __belly: (m) => bellyStage(m), __happening: (m) => happeningFor(m), __gearOn: (m, s, l, d, x) => gearOn(m, s, l, d, x), __heard: (mn, t2) => trapHeard(mn, t2), __parasiteTick: () => parasiteTick(), __parts: (m) => parasiteParts(rec(m).parasite), __climax: (m) => parasiteClimax(m), __nurse: (a, b) => parasiteNurse(a, b), __parasiteChance: (m) => parasiteChance(m), __kiss: (a, f, s, t2) => parasiteKiss(a, f, s, t2), __load: (s, m, h, x) => parasiteLoad(s, m, h, x), __shot: (t2, by, text, how) => applyShot(t2, by, text, how), __slow: (mn) => slowOf(mn), __milkRate: (mn) => milkRate(mn), __benchTick: () => benchTick(), __roll: (m, s, a, b) => rollConception(m, s, a, b), __contractTick: () => {
@@ -15645,11 +15650,28 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const n = titleNames(mn);
       return n.length ? " \xAB" + n[n.length - 1] + "\xBB" : "";
     }
-    function quotaOf(mn) {
+    function quotaOf(mn, day) {
       const r = rec(mn);
       if (!r || !makesMilk(mn)) return 0;
       if (typeof r.quota === "number") return r.quota;
-      return hasRole(mn, ROLE.LIVESTOCK) ? CFG.MILK_QUOTA_ML : 0;
+      return hasRole(mn, ROLE.LIVESTOCK) ? farmQuota(mn, day) : 0;
+    }
+    function farmQuota(mn, day) {
+      if (!(CFG.QUOTA_HOURS > 0)) return CFG.MILK_QUOTA_ML;
+      const r = rec(mn), d = day || dayKey(), had = r && r.quotaAuto;
+      if (had && had[d] > 0) return had[d];
+      const p = prodOf(mn);
+      let rate = CFG.PROD.MILK_PER_H * ((speciesInfo(mn) || {}).milk || 1) * udderX(mn);
+      if (p && p.preg) rate *= CFG.PROD.PREG_MILK_X;
+      if (tierOf(mn) === "prize") rate *= 1.25;
+      const ml2 = Math.max(CFG.QUOTA_MIN_ML, Math.min(CFG.QUOTA_MAX_ML, Math.round(rate * CFG.QUOTA_HOURS / 50) * 50));
+      if (r && d === dayKey()) {
+        const keep = {};
+        if (had) for (const k of Object.keys(had).filter((k2) => k2 < d).sort().slice(-1)) keep[k] = had[k];
+        keep[d] = ml2;
+        r.quotaAuto = keep;
+      }
+      return ml2;
     }
     function milkedOn(mn, d) {
       const p = prodOf(mn);
@@ -15698,7 +15720,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       saveLedger();
       if (!prev) return;
       for (const k in L2.people) {
-        const mn = parseInt(k, 10), r = L2.people[k], q = quotaOf(mn), p = r.prod;
+        const mn = parseInt(k, 10), r = L2.people[k], q = quotaOf(mn, prev), p = r.prod;
         if (!q || !p || p.seenDay !== prev) continue;
         if (!p.seenMin || p.seenMin.day !== prev || p.seenMin.min < CFG.QUOTA_MIN_PRESENT) continue;
         if (r.registeredAt && dayKey(new Date(r.registeredAt)) === prev) continue;
@@ -19112,10 +19134,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
         face(mn, "afterglow", 40);
         const bits = [];
         if (makesMilk(mn) && !milkDenied(mn) && p.milk > 1) {
-          const g = gearOf(mn);
-          const out = g.milk ? drainMilk(mn, Math.min(p.milk, milkRate(mn) * 0.25)) : Math.min(p.milk, milkRate(mn) * 0.1);
+          const g = gearOf(mn), fill2 = Math.max(0, Math.min(1, p.milk / Math.max(1, milkCap(mn)))), low = fill2 < 0.2;
+          const share = 0.3 + 0.7 * fill2;
+          const out = g.milk ? drainMilk(mn, Math.min(p.milk, milkRate(mn) * 0.25 * share)) : Math.min(p.milk, milkRate(mn) * 0.1 * share);
           if (!g.milk) p.milk -= out;
-          if (out >= 1) bits.push(g.milk ? "milk gushes down the pump's lines with every spasm (+" + ml(out) + " in the tank)" : "milk spurts from both teats as they shake");
+          if (out >= 1) bits.push(g.milk ? (low ? "what's left in their udder spurts down the pump's lines with every spasm" : "milk gushes down the pump's lines with every spasm") + " (+" + ml(out) + " in the tank)" : low ? "a few last drops bead and spurt from both teats as they shake" : "milk spurts from both teats as they shake");
         }
         let filled = false;
         const sc = state.scenes.get(mn);
@@ -23658,6 +23681,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if ((r.trapQuiet || 0) > Date.now()) return "they called their safeword not long ago";
       if (quietNow(mn)) return "they've asked for quiet";
+      if (!state.trapByHand && state.washing && state.washing.get(mn) > Date.now()) return "they're at the wash trough";
       const lim = String(r.limits || "");
       if (/\btraps?\b/i.test(lim) || K.limit && K.limit.test(lim)) return "their limits rule it out";
       if (kind === "eggs" && limitBlocks(mn, "eggs")) return "their limits rule it out";
@@ -36891,7 +36915,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function milkFloor(mn) {
       const r = rec(mn), s = r.quotaDeed ? r.quotaStaff : r.quota;
-      return typeof s === "number" ? { n: s, by: r.quotaBy || 0, set: true } : { n: hasRole(mn, ROLE.LIVESTOCK) ? CFG.MILK_QUOTA_ML : 0, by: 0, set: false };
+      return typeof s === "number" ? { n: s, by: r.quotaBy || 0, set: true } : { n: hasRole(mn, ROLE.LIVESTOCK) ? farmQuota(mn) : 0, by: 0, set: false };
     }
     function droneFloor(mn) {
       const q = (rec(mn) || {}).droneQuota, was = q && q.deed ? q.was : q;
@@ -77353,6 +77377,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function wildTick(now) {
       try {
+        wildHelpTick(now);
+      } catch (e) {
+        warn("wild help:", e);
+      }
+      try {
         wildCleanOnce();
       } catch (e) {
         warn("wild clean:", e);
@@ -78268,6 +78297,99 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __wildOdd: (mn, w) => wildOdd(mn, w), __silkPay: (mn) => silkPay(mn, "test") });
+    if (!CFG.WILD_HELP) CFG.WILD_HELP = { EVERY_MIN: 10, AFTER_HOLLER_MIN: 45, ALONE_MIN: 120 };
+    const WILD_HELP_LINES = {
+      holler: [
+        "\u{1F4E3} %n hollers from %w: a wild trap's kit has them, and they can't get it off themselves. Somebody lend a hand!",
+        `\u{1F4E3} "Help!" That's %n, from %w, stuck fast in what a wild trap left on 'em. It'll take somebody else to get 'em loose.`,
+        "\u{1F4E3} %n is callin' for help from %w, trussed up by a wild trap and goin' nowhere on their own.",
+        "\u{1F4E3} %n's voice carries from %w: they're caught in a wild trap's kit, and they'd be mighty grateful for a pair of hands.",
+        `\u{1F4E3} "Anybody? Please?" %n, over in %w, still wearin' everything a wild trap put on 'em.`
+      ],
+      muffled: [
+        "\u{1F4E3} A muffled holler comes from %w: %n, gagged and stuck in a wild trap's kit, makin' all the noise they can. Somebody go see.",
+        `\u{1F4E3} "Mmmph! MMPH!" %n's hollerin' round a gag from %w. A wild trap's got 'em good, and they need a hand.`,
+        "\u{1F4E3} Somethin' between a whimper and a shout drifts over from %w: %n, gagged and trussed by a wild trap, doin' their best."
+      ],
+      rescue: [
+        '\u{1F9FA} The farm girl finds %n still stuck in %w, clucks her tongue, and unbuckles the lot. "Nobody came for you, honey? Well, I did."',
+        "\u{1F9FA} Long enough. The farm girl comes out with her keys and a blanket, frees %n from the wild trap's kit, and rubs their wrists till the feelin' comes back.",
+        `\u{1F9FA} The farm girl spots %n across %w, still trussed up where the wild trap left 'em, and marches over to set 'em loose. "Y'all just walked past 'em?"`,
+        "\u{1F9FA} The farm girl kneels by %n with her ring of keys, works every lock the wild trap left, and leaves 'em with a pat and a drink of water."
+      ],
+      rescueHoller: [
+        "\u{1F9FA} The farm girl heard %n hollerin'. Nobody else came, so she did: keys out, kit off, and a cluck at everybody who didn't.",
+        `\u{1F9FA} "I heard you the first time, sugar." The farm girl comes runnin' to %w and has %n out of the wild trap's kit in no time.`,
+        "\u{1F9FA} Somebody had to answer %n's hollerin', and it ended up bein' the farm girl. She frees 'em and gives the room a look."
+      ],
+      staff: "\u{1F4E3} %n is hollerin' for help from %w: a wild trap's kit, and it'll take somebody else to get it off. The farm girl goes herself in %m minutes if nobody does."
+    };
+    function wildWhere(mn) {
+      const zs = zonesOf(mn);
+      const g = zs.find((z) => CFG.WILD.ZONES[z.group]);
+      if (g) return CFG.WILD.ZONES[g.group].label;
+      return zs.length ? "the " + zs[0].name.replace(/[-_]/g, " ") : "the farm";
+    }
+    const wildFill = (t2, mn, m) => t2.replace(/%n/g, plainName(mn)).replace(/%w/g, wildWhere(mn)).replace(/%m/g, String(m || ""));
+    function wildHoller(sender, R) {
+      const r = rec(sender);
+      if (!r) return R("\u{1F4E3} You'll need to be on the farm's books first, sugar.");
+      if (!wildLeftOn(sender)) return R("\u{1F4E3} Nothin' a wild trap left is holdin' you, sugar. ?stuck if somethin' else is.");
+      const now = Date.now(), H = CFG.WILD_HELP;
+      if (now - (r.wildHoller || 0) < H.EVERY_MIN * 6e4) return R("\u{1F4E3} You hollered already. Give folk a minute to come runnin'. The farm girl will come herself if nobody does.");
+      r.wildHoller = now;
+      saveLedger();
+      const gagged = !!holeBlocked(sender, "mouth");
+      emote(wildFill(pickFor(sender, gagged ? "wildMuffled" : "wildHoller", gagged ? WILD_HELP_LINES.muffled : WILD_HELP_LINES.holler), sender), sender);
+      const told = /* @__PURE__ */ new Set([sender, BOTMN()]);
+      const leader = herdLeaderOf(sender);
+      for (const C2 of W.ChatRoomCharacter || []) {
+        const m = C2 && C2.MemberNumber;
+        if (!m || told.has(m)) continue;
+        const staff = isStaff(m) && (rec(m) || {}).onDuty !== false;
+        if (staff || m === leader || trainKeyholder(m, sender)) {
+          told.add(m);
+          tell(m, wildFill(WILD_HELP_LINES.staff, sender, H.AFTER_HOLLER_MIN));
+        }
+      }
+      audit(sender, "WILDHOLLER", wildWhere(sender));
+      return R("\u{1F4E3} You holler for help. Anybody about heard it. If nobody comes in " + H.AFTER_HOLLER_MIN + " minutes, the farm girl will.");
+    }
+    function wildHelpTick(now) {
+      now = now || Date.now();
+      const dt = state.wildHelpAt ? Math.min(12e4, now - state.wildHelpAt) : 0;
+      state.wildHelpAt = now;
+      const H = CFG.WILD_HELP, here = new Set((W.ChatRoomCharacter || []).map((C2) => C2 && C2.MemberNumber));
+      for (const r of Object.values(L2.people || {})) {
+        if (!r || !(r.wildAlone || r.wildHoller || r.gear && Object.values(r.gear).some((g) => g && g.src === "wild"))) continue;
+        const mn = r.mn;
+        if (!wildLeftOn(mn)) {
+          if (r.wildAlone || r.wildHoller) {
+            r.wildAlone = 0;
+            r.wildHoller = 0;
+          }
+          continue;
+        }
+        if (!here.has(mn) || heldByTrap(mn)) continue;
+        r.wildAlone = (r.wildAlone || 0) + dt;
+        const hollered = r.wildHoller && now - r.wildHoller >= H.AFTER_HOLLER_MIN * 6e4;
+        if (!hollered && r.wildAlone < H.ALONE_MIN * 6e4) continue;
+        const line = wildFill(pickFor(mn, hollered ? "wildRescueH" : "wildRescue", hollered ? WILD_HELP_LINES.rescueHoller : WILD_HELP_LINES.rescue), mn);
+        r.wildAlone = 0;
+        r.wildHoller = 0;
+        emote(line, mn);
+        audit(BOTMN(), "WILDRESCUE", mn + (hollered ? " after a holler" : " after a long while alone"));
+        later(() => {
+          try {
+            wildLetGo(mn);
+          } catch (e) {
+            warn("wild rescue:", e);
+          }
+        }, 2500);
+      }
+    }
+    addCommand("holler", { topic: "traps", run: (c) => wildHoller(c.sender, c.R) });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __trapWhyNot: (m, k) => trapWhyNot(m, k), __wildHelpTick: (n) => wildHelpTick(n), __wildWhere: (m) => wildWhere(m), __WILD_HELP_LINES: WILD_HELP_LINES });
     const CHATLOG = { live: /* @__PURE__ */ new Map(), who: /* @__PURE__ */ new Map(), lastSave: 0, hourKey: "" };
     const logHour = (t2) => {
       const d = new Date(t2);
@@ -87352,6 +87474,8 @@ TRAPS (your own switch)
     in the pasture trees, a weaver in the barn rafters. Cocooned, laid
     in, and paid for the silk. ?traps theme spiders off if they're not
     for you. And behind receivin', the doc's lab: a prototype to test.
+  ?holler \xB7 stuck in a wild trap's kit? the room hears where you are,
+    and the farm girl comes herself if nobody does
   ?free <who> \xB7 get a caught subject out \xB7 ?goad <who> \xB7 or don't
   ?fish <who> \xB7 the pond has somebody? fish them out from the bank:
     three bites, best two reels lands them (your Companion hands
@@ -90209,9 +90333,15 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           if (channel === "chat") say2("Right here and mindin' the books, " + plainName(sender) + "! \u{1F33E}", false, sender);
           else R("Right here and mindin' the books, " + plainName(sender) + "! \u{1F33E}");
           break;
-        case "apply":
+        case "apply": {
+          const r0 = rec(sender);
+          if (r0 && r0.roles && r0.roles.length && !/^(again|anew|over|fresh|staff)$/i.test(String(args[0] || ""))) {
+            R("\u{1F4CB} You're already on the books, sugar: " + r0.roles.filter((x) => x !== "SUBJECT").map((x) => x.toLowerCase()).join(", ") + ". ?record shows your file. Want the proprietors to read a fresh application anyway (to change what you're here as, or to work here as staff)? Say ?apply again.");
+            break;
+          }
           startApplication(sender, channel);
           break;
+        }
         case "friend": {
           const mine = isFriend(sender) || addFriend(sender, true);
           later(askMutual, 1500);
@@ -92088,7 +92218,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             R("\u{1F4CB} " + (t2 === sender ? "You don't" : plainName(t2) + " doesn't") + " have a milk quota, sugar.");
             break;
           }
-          R("\u{1F4CB} " + plainName(t2) + "'s quota: " + ml(milkedOn(t2, dayKey())) + " of " + ml(q) + " in the pail today. Streak: " + (r.quotaStreak || 0) + " (at " + CFG.QUOTA_STREAK_UP + " you move up a tier). Naughty marks: " + (r.naughtyMarks || 0) + ". Stalls and hand milkin' count; nursin' doesn't.");
+          R("\u{1F4CB} " + plainName(t2) + "'s quota: " + ml(milkedOn(t2, dayKey())) + " of " + ml(q) + " in the pail today. Streak: " + (r.quotaStreak || 0) + " (at " + CFG.QUOTA_STREAK_UP + " you move up a tier). Naughty marks: " + (r.naughtyMarks || 0) + ". Stalls and hand milkin' count; nursin' doesn't." + (typeof r.quota !== "number" && CFG.QUOTA_HOURS > 0 ? " The farm sizes it to " + (t2 === sender ? "your" : "their") + " own body: about an hour and a half of what " + (t2 === sender ? "you make" : "they make") + " without a shot in " + (t2 === sender ? "you" : "them") + ", so a bigger udder (or a belly with somethin' in it) owes more, and a dose is a head start." : ""));
           break;
         }
         case "nomilk": {

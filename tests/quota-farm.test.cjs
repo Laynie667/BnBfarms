@@ -39,7 +39,7 @@ const shot=(t,text)=>W.__applyShot(t,600,text);
 const hid=async(mn,type,data,ms)=>{ handlers.ChatRoomMessage({Sender:mn,Type:'Hidden',Content:'FarmhandMsg',Dictionary:Object.assign({v:2,type},data||{})}); await wait(ms||400); };
 const msgsTo=(mn,type,from)=>sent.slice(from||0).filter(([e,d])=>d&&d.Content==='FarmhandMsg'&&d.Target===mn&&d.Dictionary&&d.Dictionary.type===type).map(([,d])=>d.Dictionary);
 const DAY=86400000;
-(async()=>{ await wait(3500); const cfg=W.__cfg; cfg.USER_COOLDOWN_S=0; cfg.SEND_INTERVAL_MS=2;
+(async()=>{ await wait(3500); const cfg=W.__cfg; cfg.USER_COOLDOWN_S=0; cfg.SEND_INTERVAL_MS=2; cfg.QUOTA_HOURS=0;   // (the flat litre: these checks are about the Deed's say)
   ['Laynie','Pip','Hal','Kit','Moo'].forEach((nm,i)=>chars[i+1].Name=nm);
   for (const mn of [221397,232922,610,620,500]) await say(mn,'?stats',500);
   const r=P(500), KEY=777;

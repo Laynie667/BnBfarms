@@ -12,6 +12,7 @@ import { registerInk } from "../../shared/ink/ink.js";
 // the farm's counts for your live ink (state.ink from the farm girl), to whichever add-on carries the ink
 const inkCounts = (c) => { try { if (c && window.__farmInk && typeof window.__farmInk.counts === "function") window.__farmInk.counts(c); } catch (e) { console.warn("[Farmhand Companion] ink counts:", e); } };
 import { makeMsg, readMsg } from "../../shared/protocol.js";
+import { bellyHeard } from "../../shared/belly.js";
 import { VERSION } from "./version.js";
 import { speciesKeyOf } from "../../shared/species.js";
 import { mooify } from "../../shared/noises.js";
@@ -802,6 +803,8 @@ function start() {
   } catch (e) { console.warn("[Farmhand Companion] roam gate unavailable:", e); }
 
   mod.hookFunction("ChatRoomMessage", 10, (args, next) => {
+    // a room line about my belly (the farm's, anybody's): the Companion's and the Dispensary's own hold off a while (shared/belly.js)
+    try { const d = args[0]; if (d && /^(Emote|Action|Chat|Whisper)$/.test(d.Type) && window.Player) bellyHeard(d.Content, window.Player.Nickname || window.Player.Name); } catch (e) { /* fine */ }
     const m = readMsg(args[0]);
     if (m) { try { onFarmMsg(m); } catch (e) { console.warn("[Farmhand Companion]", e); } return; }
     return next(args);

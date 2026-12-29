@@ -24,6 +24,7 @@ import { allowed } from "./ladder.js";
 import { LINES } from "./lines.js";
 import { local, action, pick, nameOf, inRoom, myName } from "./say.js";
 import { seedInfo, seedCap } from "./seed.js";
+import { bellyQuiet, bellySaid } from "../../shared/belly.js";   // one belly line at a time, with the Companion (Dec 29)
 import { ripeNow } from "./breed.js";
 import "./lines-carry.js";
 
@@ -97,9 +98,12 @@ let feelNext = 0, roomNext = 0, craveNext = 0;
 function feelTick(now) {
   const s = stageOf(now); if (!s || !inRoom()) return;
   if (!feelNext) { feelNext = now + (8 + Math.random() * 10) * MIN; roomNext = now + (40 + Math.random() * 30) * MIN; craveNext = now + (50 + Math.random() * 40) * MIN; return; }
-  if (now >= feelNext) { feelNext = now + (25 + Math.random() * 20) * MIN; local(lineOf((s === "due" ? "heavy" : s) + "_mine")); if (s === "heavy" || s === "due") tellPage({ type: "leak", mess: "milk", areas: ["chest"], amount: 0.8 }); }
-  if (now >= roomNext && s !== "early") { roomNext = now + (60 + Math.random() * 40) * MIN; action(lineOf(s === "show" ? "room_show" : "room_heavy")); }
-  if (now >= craveNext) { craveNext = now + (70 + Math.random() * 50) * MIN; local(lineOf("crave")); }
+  if (now >= feelNext && bellyQuiet(now)) feelNext = now + 5 * MIN;   // (somethin's just been said about their belly)
+  else if (now >= feelNext) { bellySaid(now); feelNext = now + (25 + Math.random() * 20) * MIN; local(lineOf((s === "due" ? "heavy" : s) + "_mine")); if (s === "heavy" || s === "due") tellPage({ type: "leak", mess: "milk", areas: ["chest"], amount: 0.8 }); }
+  if (now >= roomNext && s !== "early" && bellyQuiet(now)) roomNext = now + 5 * MIN;
+  else if (now >= roomNext && s !== "early") { bellySaid(now); roomNext = now + (60 + Math.random() * 40) * MIN; action(lineOf(s === "show" ? "room_show" : "room_heavy")); }
+  if (now >= craveNext && bellyQuiet(now)) craveNext = now + 5 * MIN;
+  else if (now >= craveNext) { bellySaid(now); craveNext = now + (70 + Math.random() * 50) * MIN; local(lineOf("crave")); }
 }
 
 // ── heat, anywhere ──

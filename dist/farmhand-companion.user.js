@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.132.2
+// @version      0.132.3
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.132.2";
+  var VERSION = "0.132.3";
 
   // shared/species.js
   var WORDS = {
@@ -38007,9 +38007,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     x.nick = null;
   }
+  var nickFights = [];
   function nickHold() {
     const P10 = W28.Player;
     if (!D || !D.nick || !P10 || String(P10.Nickname || "") === D.nick.want) return;
+    if (D.hard) {
+      const rule = nameRule(true);
+      nickFights = nickFights.filter((t) => Date.now() - t < 18e4);
+      if (rule || nickFights.length >= 3) {
+        nickFights = [];
+        D.nick = null;
+        save5(true);
+        tell3("\u{1F916} " + (rule ? "Your name's held: " + rule : "Somethin' else keeps puttin' your name back") + ", so the program stops fightin' it. The farm calls you " + unitName(D.unit) + " all the same.");
+        return;
+      }
+      nickFights.push(Date.now());
+    }
     if (D.hard) {
       let r = null;
       try {

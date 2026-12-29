@@ -749,8 +749,21 @@ function nickOff(d) {
   x.nick = null;
 }
 // every 15 s: their own name put back? Hardcore puts the unit back; otherwise the name's theirs again
+// (Dec 28, seen live: "is now known as Unit 65" and "Name rejected" in the room every 15 s) somethin' else keeps puttin'
+// their name back (another add-on's rule, an older Deed): after 3 put-backs in 3 minutes, or a name rule turnin' up, the
+// program stops fightin' it, and says so once
+let nickFights = [];
 function nickHold() {
   const P = W.Player; if (!D || !D.nick || !P || String(P.Nickname || "") === D.nick.want) return;
+  if (D.hard) {
+    const rule = nameRule(true); nickFights = nickFights.filter((t) => Date.now() - t < 180000);
+    if (rule || nickFights.length >= 3) {
+      nickFights = []; D.nick = null; save(true);
+      tell("🤖 " + (rule ? "Your name's held: " + rule : "Somethin' else keeps puttin' your name back") + ", so the program stops fightin' it. The farm calls you " + unitName(D.unit) + " all the same.");
+      return;
+    }
+    nickFights.push(Date.now());
+  }
   if (D.hard) { let r = null; try { r = W.CharacterSetNickname(P, D.nick.want); } catch (e) { r = "error"; } if (!r) say("name.back", {}, true); else D.nick = null; return; }
   D.nick = null; D.x.number = false; save(true); toBotState();
   tell("🤖 You took your own name back, so the program lets go of it. Settings › 🤖 Drone duty puts the number back on you.");

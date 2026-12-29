@@ -131,6 +131,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(Dr.droneNow().type === 'sex' && emotes().slice(e1).some((t) => /Keeper/.test(t)) && said(/Keeper has made you a sex drone/), 'its keyholder reassigns it through the farm: a sex drone now, and it thanks them by name');
   W.Player.Nickname = 'Moo-moo'; Dr.droneState().nickAt = 0; const e2 = emotes().length; await wait(1150);
   ok(W.Player.Nickname === uname && emotes().slice(e2).some((t) => /not this unit's name|Correction|Name rejected|does not answer to that/.test(t)), 'hardcore: it takes its name back, and the program puts the number back on it');
+  // (Dec 28, seen live: "is now known as Unit 65" and "Name rejected" every 15 s) somethin' else keeps puttin' the old name back
+  { let backs = 0; for (let i = 0; i < 5; i++) { W.Player.Nickname = 'Moo-moo'; Dr.droneState().nickAt = 0; await wait(1150); if (W.Player.Nickname === uname) backs++; }
+    ok(backs <= 3 && W.Player.Nickname === 'Moo-moo' && said(/stops fightin' it/) && !Dr.droneState().nick, 'somethin\' else keeps puttin\' its name back: after a few tries the program stops fightin\' it, and says so (' + backs + ' put back)'); }
   Dr.droneSafe();
   ok(!Dr.droneNow() && W.Player.Nickname === 'Moo-moo', 'the safeword: off shift, its own name back');
 

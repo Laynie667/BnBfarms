@@ -178,6 +178,7 @@
     for (const m of here){
       const p = prodOf(m);
       tell(m, pickFor(m, "feedTaste:" + f.k, f.taste));
+      symbioteFed(m, "trough");   // (a symbiote eats at the trough too: 10v7-symbiote-deeper.js)
       if (f.milk && p && makesMilk(m)) p.feedX = { milk: f.milk, until: now + 2 * 3600000 };
       if (f.hook) try { hookedDose(m, 0, CFG.FLAVOUR.FEED_DOSE_ML, f.hook, "mouth"); } catch(e){ warn("feed taste:", e); }
       // the seed bowl: only for somebody already hooked on cum

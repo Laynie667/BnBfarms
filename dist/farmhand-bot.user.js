@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.151.0
+// @version      0.152.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,8 +9042,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.151.0";
-  var COMPANION_VERSION = "0.137.0";
+  var VERSION = "0.152.0";
+  var COMPANION_VERSION = "0.138.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -13995,6 +13995,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function catheterShut(mn) {
       try {
+        if (cathShutNow(mn)) return true;
         const it = wornItem(mn, "ItemVulvaPiercings", "Catheter");
         return !!it && Number(typeRec(it).o) === 1;
       } catch (e) {
@@ -39161,17 +39162,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
       try {
         if (!symOn(mn)) return;
         const r = rec(mn), g = r.symbiote, S = SYMBIOTES[g.kind];
-        const eats = how === "load" ? g.kind === "latex" || g.kind === "nestling" && (hole === "vulva" || hole === "butt") : S.feeds.includes(how);
+        const eats = how === "trough" || (how === "load" ? g.kind === "latex" || g.kind === "nestling" && (hole === "vulva" || hole === "butt") : S.feeds.includes(how));
         if (!eats) return;
         const now = Date.now(), wasHungry = now - g.fedAt > CFG.SYM.HUNGRY_MIN * 6e4;
         g.fedAt = now;
         g.fed = (g.fed || 0) + 1;
-        g.until = Math.min(g.since + CFG.SYM.MAX_H * 36e5, Math.max(g.until, now) + CFG.SYM.FEED_ADD_H * 36e5);
+        if (wasHungry) g.hungryFed = now;
+        g.until = Math.min(g.since + CFG.SYM.MAX_H * 36e5, Math.max(g.until, now) + (how === "trough" ? CFG.SYM.TROUGH_H : CFG.SYM.FEED_ADD_H) * 36e5);
         saveLedger();
         if (wasHungry || now - (g.fedSaid || 0) > CFG.SYM.FED_LINE_MIN * 6e4) {
           g.fedSaid = now;
           setTimeout(() => {
-            if (charFor(mn)) privateLine(mn, symLine("fed_" + g.kind, mn), "emote");
+            if (charFor(mn)) privateLine(mn, symLine((how === "trough" ? "trough_" : "fed_") + g.kind, mn), "emote");
           }, 3e3);
         }
       } catch (e) {
@@ -39232,6 +39234,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
             saveLedger();
           }
         }
+        if (!hungry) try {
+          symDose(mn, g, now);
+        } catch (e) {
+          warn("symbiote dose:", e);
+        }
         if (hungry && !quietNow(mn) && now - (g.told || 0) >= CFG.SYM.LINE_MIN * 6e4) {
           g.told = now;
           saveLedger();
@@ -39242,7 +39249,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function symStatus(mn) {
       const r = rec(mn), g = r.symbiote, S = SYMBIOTES[g.kind], h = Math.max(0, (g.until - Date.now()) / 36e5), fedM = Math.round((Date.now() - g.fedAt) / 6e4);
-      return S.icon + " " + S.name + ": stage " + g.stage + " of " + S.stages + ", fed " + (g.fed || 0) + " times, last " + (fedM < 2 ? "just now" : fedM + " minutes ago") + (fedM >= CFG.SYM.HUNGRY_MIN ? " and it's hungry" : "") + ". It stays about " + (h >= 2 ? Math.round(h) + " more hours" : Math.round(h * 60) + " more minutes") + " if it's fed. It gives you " + S.gift + ".";
+      return S.icon + " " + S.name + ": stage " + g.stage + " of " + S.stages + ", fed " + (g.fed || 0) + " times, last " + (fedM < 2 ? "just now" : fedM + " minutes ago") + (fedM >= CFG.SYM.HUNGRY_MIN ? " and it's hungry" : "") + ". It stays about " + (h >= 2 ? Math.round(h) + " more hours" : Math.round(h * 60) + " more minutes") + " if it's fed. It gives you " + S.gift + "." + symStatusMore(g);
     }
     function symbioteCommand(sender, args, R) {
       const r = rec(sender), a0 = String(args[0] || "").toLowerCase();
@@ -39279,6 +39286,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         return true;
       }
       if (a0 === "off" && symOn(sender)) {
+        if (symLetGoHold(sender, R)) return true;
         symOff(sender, "sent");
         r.symbioteOn = false;
         saveLedger();
@@ -39938,6 +39946,151 @@ The drones never all make it to the case. %u stays as it is, achin'.
       weaver_urgeFail: ["You didn't do as it said. The Weaver spins tight round everything it holds and strokes, and strokes, and stops, and keeps you hangin' at the edge for an hour."],
       deep_urgeFail: ["You stayed out of the water. The Deep coils round you cold and tight and holds you right at the brink for an hour, like a wave that won't break."],
       gloss_urgeFail: ["You wouldn't ask for it, so it won't give it. The rubber holds you at the edge, squeezin' and squeezin', for an hour, and drinks nothin', and lets you have nothin'."]
+    });
+    {
+      const d = { DOSE_MIN: 45, DOSE_AT: 2, ROOT_MIN: 60, LETGO_MIN: 5, TROUGH_H: 1, HOOK_X: 1.5 };
+      for (const k in d) if (CFG.SYM[k] === void 0) CFG.SYM[k] = d[k];
+    }
+    SYMBIOTES.latex.stages = 5;
+    SYM_GEAR.latex.push({
+      at: 5,
+      slot: "corset",
+      name: "Livin' Latex (corset)",
+      items: ["HeavyLatexCorset"],
+      color: LATEX_BLACK,
+      desc: "The livin' latex has thickened round the waist into a corset, glossy black and hard as boning. It draws in a little with every breath and never quite lets back out."
+    });
+    const SYM_DOSE = {
+      latex: { low: "aphrodisiac", top: "aphrodisiac sensitiser" },
+      moss: { low: "lactation", top: "lactation, let-down drops" },
+      nestling: { low: "fertility", top: "fertility, heat mist" }
+    };
+    const symDoseText = (g) => {
+      const D = SYM_DOSE[g.kind];
+      return D ? g.stage >= SYMBIOTES[g.kind].stages ? D.top : D.low : "";
+    };
+    function symDose(mn, g, now) {
+      const F = CFG.SYM, S = SYMBIOTES[g.kind];
+      if (!F.DOSE_MIN || !S || g.stage < F.DOSE_AT || quietNow(mn)) return false;
+      if (!g.doseAt) {
+        g.doseAt = now + F.DOSE_MIN * 6e4 * (0.4 + Math.random() * 0.4);
+        return false;
+      }
+      if (now < g.doseAt) return false;
+      g.doseAt = now + F.DOSE_MIN * 6e4 * (0.8 + Math.random() * 0.4);
+      const ok = applyShot(mn, BOTMN(), symDoseText(g), { auto: true, quiet: true, heatH: 1 });
+      if (ok) {
+        g.doses = (g.doses || 0) + 1;
+        audit(BOTMN(), "SYMBIOTE_DOSE", mn + " " + g.kind + " " + g.stage);
+        emote(S.icon + " " + symLine("dose_" + g.kind, mn), mn);
+        tell(mn, S.icon + " Your " + S.name + " dosed you: " + symDoseText(g) + ".");
+      }
+      saveLedger();
+      return ok;
+    }
+    function symRooted(g, now) {
+      const S = g && SYMBIOTES[g.kind];
+      return !!S && g.stage >= S.stages && (now || Date.now()) - (g.stageAt || 0) >= CFG.SYM.ROOT_MIN * 6e4;
+    }
+    function symLetGoHold(mn, R) {
+      const r = rec(mn), g = r && r.symbiote, now = Date.now();
+      if (!g || !symRooted(g, now)) return false;
+      if (g.letGo && now - g.letGo <= CFG.SYM.LETGO_MIN * 6e4) {
+        g.letGo = 0;
+        return false;
+      }
+      g.letGo = now;
+      saveLedger();
+      emote(SYMBIOTES[g.kind].icon + " " + symLine("cling_" + g.kind, mn), mn);
+      R("It's rooted in deep, sugar, and it doesn't want to go. Say ?symbiote off once more in the next " + CFG.SYM.LETGO_MIN + " minutes and it'll let go, slow. Your safeword takes it off at once, as ever.");
+      return true;
+    }
+    function symStatusMore(g) {
+      const now = Date.now(), D = SYM_DOSE[g.kind], bits = [];
+      if (D && g.stage >= CFG.SYM.DOSE_AT) bits.push("Fed, it doses you now and then with " + symDoseText(g) + (g.doses ? ", " + g.doses + " so far" : "") + ".");
+      if (symRooted(g, now)) bits.push("It's rooted in: sendin' it off takes askin' twice.");
+      return bits.length ? " " + bits.join(" ") : "";
+    }
+    function symHookX(mn, kind, hole) {
+      try {
+        if (kind !== "cum" || !symOn(mn)) return 1;
+        const g = rec(mn).symbiote, now = Date.now();
+        if (!(g.kind === "latex" || g.kind === "nestling" && (hole === "vulva" || hole === "butt"))) return 1;
+        const hungry = now - g.fedAt > CFG.SYM.HUNGRY_MIN * 6e4 || now - (g.hungryFed || 0) < 6e4;
+        return hungry ? CFG.SYM.HOOK_X : 1;
+      } catch (e) {
+        return 1;
+      }
+    }
+    Object.assign(SYM_LINES, {
+      grow_latex_5: [
+        "The livin' latex thickens round %n's middle and draws itself in, tighter and tighter, till it's a corset that pulls in with every breath they take.",
+        "%n gasps as the latex seals itself round their waist and cinches down hard. It's grown itself a corset, and it never asked.",
+        "Glossy black bands harden round %n's waist and squeeze. The latex has made them a corset, and it takes a little more with every breath."
+      ],
+      dose_latex: [
+        "The livin' latex gives %n a slow, warm squeeze all over, and somethin' sweet seeps from it into their skin. They go pink and squirmy in a minute flat.",
+        "%n's second skin tightens and tingles, and they feel it: the latex is feedin' them back, a little warm dose of want, right through the skin.",
+        "A shiver runs all down %n's glossy black body. The latex has just dosed them with somethin' that makes every inch of it feel like a hand.",
+        "The latex hugs %n tight and lets somethin' hot soak in everywhere it touches. They squirm, needy, and it seems very pleased with itself."
+      ],
+      dose_moss: [
+        "The milk moss hums and goes warm on %n's chest, and a heavy, achin' fullness starts up under it. It's fed them back somethin' to bring the milk.",
+        "Tiny green fronds on %n's chest stir, and their nipples tingle and swell. The moss is dosin' them for more milk.",
+        "{t}%n's tits go tight and heavy under the moss as it seeps somethin' sweet into them, and their teats bead up wet.",
+        "{nt}%n's chest goes tight and heavy under the moss as it seeps somethin' sweet in, and their nipples bead up wet.",
+        "The moss smells sweet all at once, and %n's chest swells warm and heavy under it, ready to give."
+      ],
+      dose_nestling: [
+        "Somethin' low in %n's belly stirs and goes warm, and a slow, achin' want spreads out from it. The nestling's gettin' them ready to catch.",
+        "%n presses a hand low on their belly as the nestling shifts and sends a warm, heavy throb all through them. They're ripe, and they can feel it.",
+        "The nestling curls tighter inside %n and somethin' warm blooms out from it. Their hips roll without them meanin' them to.",
+        "A soft flutter deep in %n's belly, then warmth, then want. The nestling's dosed them to take."
+      ],
+      cling_latex: [
+        "%n tries to peel the latex loose and it only squeezes tighter, holdin' on everywhere at once. It's rooted in, and it isn't goin' for one askin'.",
+        "The livin' latex shivers and clings, sealin' itself back down everywhere %n's fingers lift it. It wants to stay.",
+        "%n tugs at their glossy second skin and it tugs right back, snug and stubborn. It's grown into them now."
+      ],
+      cling_moss: [
+        "%n tries to brush the moss away and it only digs its soft little roots in deeper, hummin' unhappily.",
+        "The moss on %n's chest clings like it's grown there for years, and it's got no plans to go for one askin'.",
+        "%n scrapes at the moss and it shivers and holds on tight, roots and all."
+      ],
+      cling_nestling: [
+        "%n tells the nestling it's time to go, and it curls up tighter and deeper, warm and stubborn, and stays put.",
+        "Low in %n's belly the nestling squirms and settles deeper. It heard them. It just doesn't want to go.",
+        "%n presses on their belly and the nestling presses back, snug and stubborn. Not yet, it seems to say."
+      ],
+      trough_latex: [
+        "The latex drinks up the slop that runs down %n's chin, every drop, and ripples happily.",
+        "Every bit %n spills at the trough gets lapped up by the latex on their skin. It isn't fussy, so long as it's fed.",
+        "The latex soaks up whatever %n doesn't swallow at the trough and goes warm and glossy."
+      ],
+      trough_moss: [
+        "The moss drinks the trough water that drips down %n's chest and perks right up.",
+        "%n leans in to the trough and the moss on their chest drinks every splash, greener for it.",
+        "The moss gets its share of %n's supper, everything that dribbles, and hums contentedly."
+      ],
+      trough_nestling: [
+        "The nestling stirs, content, as %n's belly fills up at the trough. A full host is a happy nestling.",
+        "%n eats, and low in their belly the nestling settles, warm and fed for now.",
+        "The nestling takes its share of %n's supper and curls up warm and quiet."
+      ]
+    });
+    if (W.__FARMHAND_TEST__) Object.assign(W, {
+      __symDose: (mn) => {
+        const r = rec(mn);
+        if (!r || !r.symbiote) return null;
+        r.symbiote.doseAt = 1;
+        return symDose(mn, r.symbiote, Date.now());
+      },
+      __symRooted: (mn) => {
+        const r = rec(mn);
+        return !!(r && r.symbiote && symRooted(r.symbiote));
+      },
+      __symHookX: (mn, k, h) => symHookX(mn, k, h),
+      __symbioteFed: (mn, how, hole) => symbioteFed(mn, how, hole)
     });
     (function() {
       const more = (pools, ...extra) => extra.forEach((lines, i) => {
@@ -44144,6 +44297,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const wasCrave = !!s.crave;
         let g = 2 + Math.min(6, Math.max(0, Number(ml2) || 0) / (kind === "milk" ? 150 : 80));
         if (kind === "cum" && hole === "mouth") g *= 1.5;
+        g *= symHookX(mn, kind, hole);
         if (!s.n) g += 4;
         g *= Math.max(0.25, 1 - s.lv / 160) * (CFG.HOOKED.GAIN_X || 1);
         s.lv = Math.min(100, s.lv + g);
@@ -44515,6 +44669,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const m of here) {
         const p = prodOf(m);
         tell(m, pickFor(m, "feedTaste:" + f.k, f.taste));
+        symbioteFed(m, "trough");
         if (f.milk && p && makesMilk(m)) p.feedX = { milk: f.milk, until: now + 2 * 36e5 };
         if (f.hook) try {
           hookedDose(m, 0, CFG.FLAVOUR.FEED_DOSE_ML, f.hook, "mouth");
@@ -44550,6 +44705,216 @@ The drones never all make it to the case. %u stays as it is, achin'.
       __FEEDS: FEEDS,
       __FLAVOUR_LINES: FLAVOUR_LINES
     });
+    if (!CFG.CATHETER) CFG.CATHETER = { HOURS: 12, ACHE_MIN: 40, LONG_MIN: 30 };
+    LIMIT_WORDS.catheter = /\b(catheter\w*|urethr\w*|sounding)\b/i;
+    const CATH_DESC = {
+      shut: "A thin clear tube fitted snug and deep, with a little steel valve on the end, turned shut. Nothin' gets past it till somebody else says so, and it isn't theirs to open.",
+      open: "A thin clear tube fitted snug and deep, with a little steel valve on the end, turned open. Whatever's in them runs free down the tube, like it or not."
+    };
+    const cathLine = (key, t2, by) => tFill(pickFor(t2, "cath:" + key, CATH_LINES[key]), t2, { c: by ? plainName(by) : "" });
+    const cathDur = (m) => m >= 90 ? Math.round(m / 60) + " hours" : Math.max(1, Math.round(m)) + " minutes";
+    function cathOf(mn) {
+      const r = rec(mn), g = r && r.gear && r.gear.catheter;
+      return g && g.src === "catheter" && g.until > Date.now() ? g : null;
+    }
+    function cathShutNow(mn) {
+      const g = cathOf(mn);
+      return !!(g && g.rec && g.rec.o === 1);
+    }
+    function cathWhyNot(mn) {
+      const r = rec(mn);
+      if (!r || !r.roles || !r.roles.length) return "they're not on the books";
+      if (!r.catheterOn) return "they haven't said ?catheter on";
+      if (limitBlocks(mn, "catheter")) return "their limits rule it out";
+      if (!charFor(mn)) return "they need to be here";
+      if (!gearAllowed(mn)) return `their Companion's "Farm can put real gear on me" is off`;
+      if (gearBlocked(mn, "catheter")) return `it's on their "Gear the farm leaves off me" list`;
+      return null;
+    }
+    function cathHands(sender, t2) {
+      const r = rec(t2);
+      return sender !== t2 && (isProprietor(sender) || isStaff(sender) || trainKeyholder(sender, t2) || !!(r && r.cath && r.cath.by === sender));
+    }
+    function cathPut(mn, shut, mins) {
+      return gearOn(mn, "catheter", "Farm Catheter (" + (shut ? "shut" : "open") + ")", CATH_DESC[shut ? "shut" : "open"], mins, "catheter", { items: ["Catheter"], only: true, rec: { l: 1, o: shut ? 1 : 0 } });
+    }
+    function cathFit(sender, t2) {
+      const why = cathWhyNot(t2);
+      if (why) return why;
+      const r = rec(t2), now = Date.now(), had = !!cathOf(t2);
+      r.cath = { by: sender, fitAt: had && r.cath ? r.cath.fitAt : now, shutAt: now, ached: 0 };
+      if (!cathPut(t2, true, CFG.CATHETER.HOURS * 60)) return "it wouldn't go in";
+      emote("\u{1F4A7} " + cathLine(had ? "shut" : "fit", t2, sender), t2);
+      tell(t2, "\u{1F4A7} " + plainName(sender) + " fitted the farm's catheter, sugar, and the valve's shut. You can't open it: a proprietor, a farmhand, your owner or a lover can (?valve). ?catheter off takes it out and says no more; your safeword takes it out at once.");
+      audit(sender, "CATHETER", t2 + " fit");
+      return null;
+    }
+    function cathValve(sender, t2, want) {
+      const g = cathOf(t2);
+      if (!g) return "no farm catheter in them";
+      const r = rec(t2), shut = !!(g.rec && g.rec.o === 1), now = Date.now();
+      const toShut = want === "shut" ? true : want === "open" ? false : !shut;
+      if (toShut === shut) return toShut ? "the valve's already shut" : "the valve's already open";
+      const shutMin = shut && r.cath && r.cath.shutAt ? (now - r.cath.shutAt) / 6e4 : 0, long = shutMin >= CFG.CATHETER.LONG_MIN;
+      r.cath = Object.assign(r.cath || { by: sender, fitAt: now }, toShut ? { shutAt: now, ached: 0 } : { shutAt: 0 });
+      cathPut(t2, toShut, Math.max(1, (g.until - now) / 6e4));
+      emote("\u{1F4A7} " + cathLine(toShut ? "shut" : !long ? "open" : r.watersports ? "pourWs" : makesSemen(t2) ? "pourSeed" : "pour", t2, sender), t2);
+      if (long) arouse(t2, 20);
+      tell(t2, "\u{1F4A7} " + plainName(sender) + (toShut ? " shut your valve. Nothin' gets past it now." : " opened your valve" + (shutMin >= 1 ? " after " + cathDur(shutMin) + " shut" : "") + "."));
+      audit(sender, "CATHETER", t2 + " " + (toShut ? "shut" : "open") + (shutMin >= 1 ? " " + Math.round(shutMin) + "m" : ""));
+      saveLedger();
+      return null;
+    }
+    function cathOut(by, t2, how) {
+      const r = rec(t2), had = !!cathOf(t2);
+      if (r) r.cath = null;
+      if (!had) return false;
+      gearOff(t2, "catheter", "catheter");
+      if (how !== "self") emote("\u{1F4A7} " + cathLine("out", t2, by), t2);
+      audit(by, "CATHETER", t2 + " out");
+      return true;
+    }
+    function cathTick(now) {
+      now = now || Date.now();
+      for (const [key, r] of Object.entries(L2.people)) {
+        if (!r || !r.cath) continue;
+        const mn = parseInt(key, 10);
+        if (!cathOf(mn)) {
+          r.cath = null;
+          saveLedger();
+          continue;
+        }
+        if (!r.cath.shutAt || !charFor(mn) || quietNow(mn)) continue;
+        const m = (now - r.cath.shutAt) / 6e4;
+        if (m < CFG.CATHETER.ACHE_MIN || now - (r.cath.ached || 0) < CFG.CATHETER.ACHE_MIN * 6e4) continue;
+        r.cath.ached = now;
+        saveLedger();
+        privateLine(mn, cathLine(m >= 180 ? "ache3" : m >= 90 ? "ache2" : "ache1", mn), "emote");
+        arouse(mn, 8, 90);
+      }
+    }
+    function catheterCommand(sender, args, R) {
+      const r = rec(sender), a0 = String(args[0] || "").toLowerCase();
+      if (!r || !r.roles || !r.roles.length) {
+        R("That's just for folks on the books, sugar.");
+        return true;
+      }
+      if (!a0) {
+        const g = cathOf(sender);
+        R(switchStatus("catheter", !!r.catheterOn) + (g ? " The farm's catheter is in you, valve " + (cathShutNow(sender) ? "shut" + (r.cath && r.cath.shutAt ? " " + cathDur((Date.now() - r.cath.shutAt) / 6e4) : "") : "open") + "." : r.catheterOn ? " A proprietor, a farmhand, your owner or a lover can fit it: ?catheter <you>." : ""));
+        return true;
+      }
+      if (/^(on|yes)$/.test(a0)) {
+        if (limitBlocks(sender, "catheter")) {
+          R("Your hard limits rule that out, sugar, so I'll keep it off.");
+          return true;
+        }
+        r.catheterOn = true;
+        saveLedger();
+        audit(sender, "CATHETER", "on");
+        R(`\u{1F4A7} Catheter: ON. A proprietor, a farmhand, your owner or a lover can fit the farm's catheter (?catheter <you>) and work its valve (?valve <you> open or shut). You can't open it yourself. It needs your Companion's "Farm can put real gear on me". ?catheter off takes it out; your safeword takes it out at once.`);
+        return true;
+      }
+      if (/^(off|no)$/.test(a0)) {
+        const was = cathOut(sender, sender, "self");
+        r.catheterOn = false;
+        saveLedger();
+        audit(sender, "CATHETER", "off");
+        R("Catheter: off. " + (was ? "It's out, and it won't go in again." : "Nobody'll fit one."));
+        return true;
+      }
+      const t2 = /^(me|myself)$/.test(a0) ? sender : resolveTarget(args[0]);
+      if (!t2 || !rec(t2)) {
+        R("?catheter on or off for yourself, or ?catheter <who> to fit the farm's catheter (?catheter <who> out to take it out), sugar.");
+        return true;
+      }
+      if (t2 === sender) {
+        R("Fittin' it is somebody else's job, sugar: a proprietor, a farmhand, your owner or a lover." + (r.catheterOn ? "" : " ?catheter on lets them."));
+        return true;
+      }
+      if (!cathHands(sender, t2)) {
+        R("Only a proprietor, a farmhand, or " + plainName(t2) + "'s owner or a lover can do that, sugar.");
+        return true;
+      }
+      if (/^(out|off|remove|take|pull)$/.test(String(args[1] || "").toLowerCase())) {
+        R(cathOut(sender, t2, "hand") ? "\u{1F4A7} It's out of " + plainName(t2) + "." : plainName(t2) + " hasn't got the farm's catheter in.");
+        return true;
+      }
+      const had = !!cathOf(t2), why = cathFit(sender, t2);
+      R(why ? "It won't go in " + plainName(t2) + ": " + why + "." : "\u{1F4A7} The farm's catheter is in " + plainName(t2) + (had ? " again, shut, and its clock starts over" : ", valve shut") + ", for " + CFG.CATHETER.HOURS + " hours. ?valve " + plainName(t2) + " opens it.");
+      return true;
+    }
+    function valveCommand(sender, args, R) {
+      const t2 = /^(me|myself)$/i.test(String(args[0] || "")) ? sender : resolveTarget(args[0]), a1 = String(args[1] || "").toLowerCase();
+      if (!t2 || !rec(t2)) {
+        R("?valve <who> [open|shut], sugar: it turns the valve on the farm's catheter.");
+        return true;
+      }
+      if (t2 === sender) {
+        R("It isn't yours to turn, sugar. That's the point of it.");
+        return true;
+      }
+      if (!cathHands(sender, t2)) {
+        R("Only a proprietor, a farmhand, or " + plainName(t2) + "'s owner or a lover works that valve, sugar.");
+        return true;
+      }
+      const why = cathValve(sender, t2, /^(open|opened|loose|release)$/.test(a1) ? "open" : /^(shut|close|closed|lock)$/.test(a1) ? "shut" : "");
+      if (why) R("\u{1F4A7} " + plainName(t2) + ": " + why + ".");
+      return true;
+    }
+    addCommand("catheter", { topic: "body", run: (c) => catheterCommand(c.sender, c.args, c.R) });
+    addCommand("valve", { topic: "body", run: (c) => valveCommand(c.sender, c.args, c.R) });
+    const CATH_LINES = {
+      fit: [
+        "%c fits a thin clear tube into %n, slow and careful and all the way in, and screws a little steel valve on the end. Click: shut.",
+        "%n squirms as %c slides the farm's catheter home. A little steel valve on the end, and %c turns it shut with a smile.",
+        "%c eases the catheter into %n till it's snug and deep, then gives the little valve a twist. Shut. Nothin' leaves %n now without say-so."
+      ],
+      shut: [
+        "%c turns %n's valve shut with a little click. Back to holdin' it.",
+        "Click: %c shuts %n's valve again, and gives them a pat right where it aches.",
+        "%c gives %n's valve a twist. Shut. %n whines."
+      ],
+      open: [
+        "%c opens %n's valve with a little click.",
+        "%c turns %n's valve open, just like that.",
+        "Click: %n's valve is open. %c doesn't say for how long."
+      ],
+      pour: [
+        "%c finally opens %n's valve, and %n sags with a long, shaky sigh as everything they've held back lets go at once.",
+        "Click. %n's knees go weak as %c opens the valve at last, and the relief rolls through them in waves.",
+        "%c turns the valve and %n melts, trembling, while it all drains out of them, slow and endless."
+      ],
+      pourSeed: [
+        "%c opens %n's valve at last, and everything they've been holdin' comes pumpin' down the tube in thick spurts, on and on, while %n shakes.",
+        "Click. A heavy rope of seed shoots down %n's tube the second %c opens it, then another, and another. Hours of it.",
+        "%n moans as %c turns the valve: all that backed-up seed comes pourin' out of them at once, thick and hot."
+      ],
+      pourWs: [
+        "%c opens %n's valve at last, and a hot golden stream runs down the tube, and keeps runnin', while %n goes red to the ears with relief.",
+        "Click. %n whimpers as %c opens the valve and it all comes gushin' out of them, warm and golden and impossible to stop."
+      ],
+      out: [
+        "%c eases the farm's catheter out of %n, slow, and %n shivers all over.",
+        "The catheter slides free of %n with a little gasp, and %c coils it up for next time."
+      ],
+      ache1: [
+        "%n shifts and squeezes their thighs together. The valve's shut, and somethin' in them is startin' to want out.",
+        "A dull, full ache down low reminds %n the valve's still shut.",
+        "%n fidgets. That little steel valve is all they can think about."
+      ],
+      ache2: [
+        "%n can't sit still. Everything's backed up behind that little steel valve, and it isn't theirs to open.",
+        "The ache down low has gone heavy and hot. %n would beg, if beggin' worked on valves.",
+        "%n presses their knees together and whimpers. Somebody else has to open it. Somebody else."
+      ],
+      ache3: [
+        "%n is achin' and full to burstin' behind that valve, and every step reminds them. Only somebody else can let it out.",
+        "Hours shut. %n trembles, desperate and achin', squirmin' against the tube. The valve doesn't care.",
+        "%n is past fidgetin' now: they're shakin'. The valve stays shut till somebody else says."
+      ]
+    };
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __cathTick: (n) => cathTick(n), __cathOf: (mn) => cathOf(mn), __cathShutNow: (mn) => cathShutNow(mn), __catheterShut: (mn) => catheterShut(mn) });
     const SUBJECT_RANKS = [{ at: 0, name: "Bait" }, { at: 10, name: "Trap Fodder" }, { at: 25, name: "Brood Sow" }, { at: 60, name: "Broodmother" }];
     function rankOfSubject(mn) {
       const n = (rec(mn) || {}).trapN || 0;
@@ -87494,7 +87859,7 @@ Well hey there, %name%! I'm the gal behind the desk. \u{1F495}
   Milk & breedin'
     barn \xB7 breeding \xB7 pregnancy \xB7 heat
   Bodies
-    body \xB7 cocks \xB7 shots
+    body \xB7 cocks \xB7 shots \xB7 catheter
   Farm life
     life \xB7 fair
   Doin' more
@@ -87995,6 +88360,10 @@ SYMBIOTES \xB7 ?symbiote on
   ?symbiote take \xB7 at a symbiote-latex, -moss or -nestling spot
   Or one's waitin' after a trap: latex in the latex traps, moss
   in the milkers, the nestling in the breedin' ones.
+  Grown, it gives back on its own: latex an aphrodisiac, moss a
+  milk dose, the nestling fertility. Full grown a while, it roots
+  in, and ?symbiote off takes askin' twice. It eats at the trough
+  too, and a hungry one teaches you to crave what it eats.
   ?symbiote \xB7 how it's doin' \xB7 ?symbiote off \xB7 send it away
   Your safeword takes it off at once.
 
@@ -88126,6 +88495,23 @@ HOW DEEP: got a taste \xB7 hooked \xB7 can't go without \xB7 owned by it
 WHO KNOWS: you, and the one you're hooked on. Nobody else, not
   even the staff. Your safeword rests the cravings two hours.
   A limit with "addiction" in it keeps it off for good.`,
+      catheter: `\u{1F4A7} THE FARM CATHETER \u{1F4A7}
+A thin clear tube with a little steel valve, and somebody else
+holds the say-so. Off till you say so.
+
+  ?catheter on \xB7 a proprietor, a farmhand, your owner or a lover
+    can fit it: ?catheter <you>. It goes in shut.
+  ?valve <who> open|shut \xB7 they work the valve. Never you.
+  ?catheter \xB7 is it in, and how long it's been shut
+  ?catheter <who> out \xB7 they take it out
+  ?catheter off \xB7 it comes out, and no more
+
+SHUT: nothin' gets past it. No seed for the stall or the traps,
+  and your climaxes are held back. The longer it's shut, the
+  more you feel it. Opened after a good while, it all pours out.
+It's real gear: it needs your Companion's "Farm can put real
+  gear on me". Your safeword takes it out at once. A limit
+  naming catheters keeps it off for good.`,
       staffjob: `\u{1F462} WORKIN' ON THE FARM: A FIRST LOOK \u{1F462}
 For anybody thinkin' of applyin' as staff, and new hires.
 
@@ -88508,7 +88894,9 @@ UPKEEP
       jobs: "staffjob",
       hiring: "staffjob",
       hierarchy: "staffjob",
-      ranks: "staffjob"
+      ranks: "staffjob",
+      valve: "catheter",
+      catheters: "catheter"
     };
     function guideTopic(t2) {
       t2 = String(t2 || "").toLowerCase();
@@ -93993,6 +94381,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           flavourTick();
         } catch (e) {
           warn("flavours:", e);
+        }
+        try {
+          cathTick();
+        } catch (e) {
+          warn("catheter:", e);
         }
         try {
           morphTick();

@@ -178,6 +178,8 @@ export const GEAR_SLOTS = {
   suit:     { groups: ["Suit"], names: ["LatexCatsuit"], re: /^LatexCatsuit$/, takeover: true },
   suitLower:{ groups: ["SuitLower"], names: ["LatexCatsuit"], re: /^LatexCatsuit$/, takeover: true },
   bra:      { groups: ["Bra"], names: ["FlowerBra"], re: /^FlowerBra$/, takeover: true },
+  corset:   { groups: ["Corset"], names: ["HeavyLatexCorset"], re: /^HeavyLatexCorset$/, takeover: true },   // (livin' latex, stage five)
+  catheter: { groups: ["ItemVulvaPiercings"], names: ["Catheter"], re: /^Catheter$/ },   // (the farm catheter: its valve is the piece's setting)
   hat:      { groups: ["Hat"], names: ["FlowerCrown"], re: /^FlowerCrown$/, takeover: true },
   boots:    { groups: ["ItemBoots"], names: ["ThighHighLatexHeels"], re: /^ThighHighLatexHeels$/ },
   device:   { groups: ["ItemDevices"], names: ["WoodenStocks"], re: /^(WoodenStocks|SaddleStand|WoodenHorse|Net|Kennel|LowCage|KabeshiriWall|WheelFortune|LuckyWheel|XFrame|BondageBench|TheDisplayFrame|MilkCan|VacBedDeluxe|InflatableBodyBag)$/ },
@@ -223,7 +225,8 @@ export const GEAR_KINDS = [
   ["cups", "Milkin' cups, nipple clamps and funnels", ["cups", "chestbra", "funnel"]],
   ["chastity", "Chastity belts", ["belt"]],
   ["collar", "Collars, leashes and tags", ["collar", "leash", "tag"]],
-  ["suit", "Suits, harnesses and latex", ["suit", "suitLower", "gloves", "socks", "torso"]],
+  ["suit", "Suits, harnesses, corsets and latex", ["suit", "suitLower", "gloves", "socks", "torso", "corset"]],
+  ["catheter", "Catheters", ["catheter"]],
   ["costume", "Costume bits: ears, horns, tails, nose rings, hats", ["ears", "horns", "tail", "nose", "hat", "cloak", "bra"]],
   ["device", "Devices: stocks, cages, frames, benches", ["device"]],
 ];

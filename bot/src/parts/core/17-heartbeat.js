@@ -79,6 +79,7 @@
       try { strapTick(); } catch(e){ warn("strap-on:", e); }
       try { hookedTick(); } catch(e){ warn("hooked:", e); }   // a taste for it fades, or turns to cravin' (10y2f-hooked.js)
       try { flavourTick(); } catch(e){ warn("flavours:", e); }   // flavoured gags (10y2g-flavours.js)
+      try { cathTick(); } catch(e){ warn("catheter:", e); }   // a valve shut a while: they feel it (10y2h-catheter.js)
       try { morphTick(); } catch(e){ warn("morph:", e); }   // a morphin' draught at work (10l4-morph.js)   // a seeded strap-on's wearer at the edge (10y9w-strap-seed.js)
       try { nurseryTick(); } catch(e){ warn("nursery:", e); }
       try { shotsMoreTick(); } catch(e){ warn("shots more:", e); }

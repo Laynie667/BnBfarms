@@ -91,13 +91,13 @@
     try {
       if (!symOn(mn)) return;
       const r = rec(mn), g = r.symbiote, S = SYMBIOTES[g.kind];
-      const eats = how === "load" ? (g.kind === "latex" || (g.kind === "nestling" && (hole === "vulva" || hole === "butt"))) : S.feeds.includes(how);
+      const eats = how === "trough" || (how === "load" ? (g.kind === "latex" || (g.kind === "nestling" && (hole === "vulva" || hole === "butt"))) : S.feeds.includes(how));   // (the trough feeds any of them a little: 10v7-symbiote-deeper.js)
       if (!eats) return;
       const now = Date.now(), wasHungry = now - g.fedAt > CFG.SYM.HUNGRY_MIN*60000;
-      g.fedAt = now; g.fed = (g.fed || 0) + 1;
-      g.until = Math.min(g.since + CFG.SYM.MAX_H*3600000, Math.max(g.until, now) + CFG.SYM.FEED_ADD_H*3600000);
+      g.fedAt = now; g.fed = (g.fed || 0) + 1; if (wasHungry) g.hungryFed = now;
+      g.until = Math.min(g.since + CFG.SYM.MAX_H*3600000, Math.max(g.until, now) + (how === "trough" ? CFG.SYM.TROUGH_H : CFG.SYM.FEED_ADD_H)*3600000);
       saveLedger();
-      if (wasHungry || now - (g.fedSaid || 0) > CFG.SYM.FED_LINE_MIN*60000){ g.fedSaid = now; setTimeout(() => { if (charFor(mn)) privateLine(mn, symLine("fed_"+g.kind, mn), "emote"); }, 3000); }
+      if (wasHungry || now - (g.fedSaid || 0) > CFG.SYM.FED_LINE_MIN*60000){ g.fedSaid = now; setTimeout(() => { if (charFor(mn)) privateLine(mn, symLine((how === "trough" ? "trough_" : "fed_")+g.kind, mn), "emote"); }, 3000); }
     } catch(e){ warn("symbiote fed:", e); }
   }
   // after a trap: now and then, somethin' was waitin' in it
@@ -131,6 +131,7 @@
         const p = prodOf(mn);
         if (p && p.painted){ p.painted = null; bodyMark(mn, { wash: true }); try { aftermathWash(mn); } catch(e){} emote("🖤 "+symLine("clean", mn), mn); saveLedger(); }
       }
+      if (!hungry) try { symDose(mn, g, now); } catch(e){ warn("symbiote dose:", e); }   // (fed, it doses: 10v7-symbiote-deeper.js)
       // hungry: it says so, privately, now and then
       if (hungry && !quietNow(mn) && now - (g.told || 0) >= CFG.SYM.LINE_MIN*60000){
         g.told = now; saveLedger();
@@ -142,7 +143,7 @@
   function symStatus(mn){
     const r = rec(mn), g = r.symbiote, S = SYMBIOTES[g.kind], h = Math.max(0, (g.until - Date.now())/3600000), fedM = Math.round((Date.now() - g.fedAt)/60000);
     return S.icon+" "+S.name+": stage "+g.stage+" of "+S.stages+", fed "+(g.fed || 0)+" times, last "+(fedM < 2 ? "just now" : fedM+" minutes ago")+
-           (fedM >= CFG.SYM.HUNGRY_MIN ? " and it's hungry" : "")+". It stays about "+(h >= 2 ? Math.round(h)+" more hours" : Math.round(h*60)+" more minutes")+" if it's fed. It gives you "+S.gift+".";
+           (fedM >= CFG.SYM.HUNGRY_MIN ? " and it's hungry" : "")+". It stays about "+(h >= 2 ? Math.round(h)+" more hours" : Math.round(h*60)+" more minutes")+" if it's fed. It gives you "+S.gift+"."+symStatusMore(g);
   }
   function symbioteCommand(sender, args, R){
     const r = rec(sender), a0 = String(args[0] || "").toLowerCase();
@@ -163,7 +164,8 @@
       if (why) R("It won't take to you right now, sugar: "+why+".");
       return true;
     }
-    if (a0 === "off" && symOn(sender)){ symOff(sender, "sent"); r.symbioteOn = false; saveLedger(); R("Symbiotes: off. It's gone, and no more will find you."); syncCompanions(true); return true; }
+    if (a0 === "off" && symOn(sender)){ if (symLetGoHold(sender, R)) return true;   // (rooted: it takes askin' twice, 10v7-symbiote-deeper.js)
+      symOff(sender, "sent"); r.symbioteOn = false; saveLedger(); R("Symbiotes: off. It's gone, and no more will find you."); syncCompanions(true); return true; }
     if (!a0){
       if (symOn(sender)) R(symStatus(sender)+" Your safeword or ?symbiote off sends it away.");
       else R(switchStatus("symbiote", !!r.symbioteOn)+(r.symbioteOn ? " Stand at a symbiote spot and say ?symbiote take, or one may find you after a trap." : ""));

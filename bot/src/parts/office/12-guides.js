@@ -31,7 +31,7 @@ Well hey there, %name%! I'm the gal behind the desk. 💕
   Milk & breedin'
     barn · breeding · pregnancy · heat
   Bodies
-    body · cocks · shots
+    body · cocks · shots · catheter
   Farm life
     life · fair
   Doin' more
@@ -548,6 +548,10 @@ SYMBIOTES · ?symbiote on
   ?symbiote take · at a symbiote-latex, -moss or -nestling spot
   Or one's waitin' after a trap: latex in the latex traps, moss
   in the milkers, the nestling in the breedin' ones.
+  Grown, it gives back on its own: latex an aphrodisiac, moss a
+  milk dose, the nestling fertility. Full grown a while, it roots
+  in, and ?symbiote off takes askin' twice. It eats at the trough
+  too, and a hungry one teaches you to crave what it eats.
   ?symbiote · how it's doin' · ?symbiote off · send it away
   Your safeword takes it off at once.
 
@@ -684,6 +688,24 @@ HOW DEEP: got a taste · hooked · can't go without · owned by it
 WHO KNOWS: you, and the one you're hooked on. Nobody else, not
   even the staff. Your safeword rests the cravings two hours.
   A limit with "addiction" in it keeps it off for good.`,
+
+    catheter: `💧 THE FARM CATHETER 💧
+A thin clear tube with a little steel valve, and somebody else
+holds the say-so. Off till you say so.
+
+  ?catheter on · a proprietor, a farmhand, your owner or a lover
+    can fit it: ?catheter <you>. It goes in shut.
+  ?valve <who> open|shut · they work the valve. Never you.
+  ?catheter · is it in, and how long it's been shut
+  ?catheter <who> out · they take it out
+  ?catheter off · it comes out, and no more
+
+SHUT: nothin' gets past it. No seed for the stall or the traps,
+  and your climaxes are held back. The longer it's shut, the
+  more you feel it. Opened after a good while, it all pours out.
+It's real gear: it needs your Companion's "Farm can put real
+  gear on me". Your safeword takes it out at once. A limit
+  naming catheters keeps it off for good.`,
 
     staffjob: `👢 WORKIN' ON THE FARM: A FIRST LOOK 👢
 For anybody thinkin' of applyin' as staff, and new hires.
@@ -1018,7 +1040,7 @@ UPKEEP
                         feeding:"life", curfew:"life", beg:"life", tour:"life", staff:"staffmenu",
                         craft:"crafting", crafts:"crafting", crafted:"crafting", visor:"crafting", visors:"crafting",
                         hypnosis:"hypno", hypnotize:"hypno", path:"training", paths:"training", train:"training", drone:"training", drones:"training",
-                        addiction:"hooked", addicted:"hooked", addict:"hooked", craving:"hooked", cravings:"hooked", orientation:"staffjob", job:"staffjob", jobs:"staffjob", hiring:"staffjob", hierarchy:"staffjob", ranks:"staffjob" };
+                        addiction:"hooked", addicted:"hooked", addict:"hooked", craving:"hooked", cravings:"hooked", orientation:"staffjob", job:"staffjob", jobs:"staffjob", hiring:"staffjob", hierarchy:"staffjob", ranks:"staffjob", valve:"catheter", catheters:"catheter" };
   function guideTopic(t){ t = String(t||"").toLowerCase(); return !!(GUIDES[GUIDE_ALIAS[t] || t]); }
   const STAFF_GUIDES = ["books","herd","stock","barnstaff","lifestaff","work","play","keysstaff","oncall","setup","owner"];
 

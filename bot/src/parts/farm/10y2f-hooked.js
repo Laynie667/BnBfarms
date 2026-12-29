@@ -115,6 +115,7 @@
       const wasCrave = !!s.crave;
       let g = 2 + Math.min(6, Math.max(0, Number(ml) || 0) / (kind === "milk" ? 150 : 80));
       if (kind === "cum" && hole === "mouth") g *= 1.5;
+      g *= symHookX(mn, kind, hole);   // (a hungry symbiote teaches them to want it: 10v7-symbiote-deeper.js)
       if (!s.n) g += 4;
       g *= Math.max(0.25, 1 - s.lv / 160) * (CFG.HOOKED.GAIN_X || 1);
       s.lv = Math.min(100, s.lv + g); s.n++; s.last = now; s.crave = 0;

@@ -9,6 +9,7 @@ The daily farm: milk, breeding, chores and the scenes that go with them.
 | 10-farm-life.js | feeding, curfew, stocks, leash, tour, weather |
 | 10e-gear.js | milking gear |
 | 10g-scenes.js | the beat-by-beat scenes: milkin', collectin', machine and syringe breedin', edgin' |
+| 10y2h-catheter.js | the farm catheter and its valve (?catheter, ?valve) |
 | 10h-body.js | Companion cues (sight, leading, faces, sounds, trance), orgasms and edges, visible consent, ambient moments |
 | 10i-stall-story.js | the milkin' stall's private story |
 | 10j-stall-traits.js | stall story lines that only fit some bodies |

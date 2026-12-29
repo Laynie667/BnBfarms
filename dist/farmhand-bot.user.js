@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.152.7
+// @version      0.152.8
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9078,7 +9078,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.152.7";
+  var VERSION = "0.152.8";
   var COMPANION_VERSION = "0.138.3";
 
   // bot-parts:farmhand-bot-parts
@@ -16924,8 +16924,33 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!tpl) return "There's no contract called '" + tplName + "', sugar. ?contract list shows them (fun, deep and nhl are always there).";
       const d = durationFrom(durText);
       if (!d) return "How long, hon? Say 4h, 12h, 1d, 3d, 1w, 2w, 1m or perm (four hours is the shortest).";
-      if (!charFor(t2)) return plainName(t2) + " has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
+      if (!charFor(t2) && (!rec(t2) || when.conditions)) return plainName(t2) + " has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
       const c = buildContract(tpl, t2, d.key, when);
+      if (!charFor(t2)) {
+        const entry3 = {
+          mn: t2,
+          by: sender,
+          tpl: String(tplName).toLowerCase(),
+          title: c.title,
+          depth: tpl.base || "custom",
+          durationMin: c.durationMin,
+          policy: c.policy,
+          rules: [],
+          status: "prepared",
+          at: Date.now(),
+          auto: true,
+          queued: true
+        };
+        const prepared2 = trackedContract(t2, null, ["prepared"]);
+        if (prepared2) {
+          delete prepared2.redoOf;
+          Object.assign(prepared2, entry3);
+        } else L2.contracts.push(Object.assign({ key: Date.now().toString(36) + t2 }, entry3));
+        saveLedger();
+        audit(sender, "CONTRACT_QUEUED", t2 + " " + c.title + " " + d.key);
+        const owed = L2.contracts.some((x) => x.mn === t2 && x.releaseOwed);
+        return "\u{1F4DC} " + plainName(t2) + ` isn't here, so "` + c.title + '" (' + d.label + ") waits for them. It goes out the moment they're back" + (owed ? ", once their old one's released" : "") + ". (?contract withdraw " + plainName(t2) + " takes it back.)";
+      }
       const asDeed = offerDeedContract(sender, tpl, tplName, t2, d, c, when);
       if (asDeed !== null) return asDeed;
       const problems = checkContract(c);
@@ -17089,6 +17114,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function releaseContract(sender, t2, title) {
       const x = trackedContract(t2, title || null, ["signed", "releasing"]);
       if (!x) return plainName(t2) + " doesn't hold " + (title ? 'a farm contract called "' + title + '"' : "any farm contract") + " that I know of, hon. ?contract check " + plainName(t2) + " asks their BC+.";
+      if (!charFor(t2) && x.status === "signed") {
+        x.releaseOwed = { by: sender, at: Date.now() };
+        saveLedger();
+        audit(sender, "CONTRACT_RELEASE_OWED", t2 + " " + x.title);
+        return "\u{1F4DC} " + plainName(t2) + ` isn't here, so I'll release "` + x.title + `" the moment they're back, and tell 'em it was you.`;
+      }
       if (x.deed) return releaseDeedContract(sender, t2, x);
       if (!charFor(t2)) return plainName(t2) + " has to be here in the room, sugar. BC+ only listens in person.";
       if (!x.bcpId) {
@@ -17113,6 +17144,46 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }, CFG.BCP_RELEASE_WAIT || 12e4);
       return "";
     }
+    function owedReleaseTick() {
+      const now = Date.now();
+      for (const x of L2.contracts) {
+        const o = x.releaseOwed;
+        if (!o) continue;
+        if (x.status !== "signed") {
+          delete x.releaseOwed;
+          saveLedger();
+          continue;
+        }
+        if (!charFor(x.mn)) {
+          delete o.askAt;
+          continue;
+        }
+        const done = (how) => {
+          delete x.releaseOwed;
+          saveLedger();
+          audit(o.by, "CONTRACT_RELEASE", x.mn + " " + x.title + " (owed, " + how + ")");
+          tell(x.mn, "\u{1F4DC} " + plainName(o.by) + ' released you from the farm contract "' + x.title + '".');
+          if (o.by !== CFG.BOT_MEMBER && o.by !== x.mn) tell(o.by, "\u{1F4DC} " + plainName(x.mn) + ` is back, so I've released them from "` + x.title + '" like you asked.');
+        };
+        if (!x.deed && !x.bcpId && o.askAt && now - o.askAt > (CFG.BCP_RELEASE_WAIT || 12e4)) {
+          x.status = "ended";
+          x.endedAt = now;
+          x.how = "no BC+";
+          try {
+            contractEndedNow(x.mn);
+          } catch (e) {
+          }
+          done("no BC+ answered");
+          continue;
+        }
+        const err = releaseContract(o.by, x.mn, x.title);
+        if (err) {
+          if (!o.askAt) o.askAt = now;
+          continue;
+        }
+        done("they came back");
+      }
+    }
     function myContractsText(mn) {
       contractsLedger();
       const mine = L2.contracts.filter((x) => x.mn === mn && ["prepared", "offered", "signed", "releasing"].includes(x.status));
@@ -17128,7 +17199,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function contractLine(x) {
       const left = x.until ? Math.max(0, Math.round((x.until - Date.now()) / 36e5)) + " h left" : x.status === "signed" ? "permanent" : "";
-      return plainName(x.mn) + ' \xB7 "' + x.title + '" \xB7 ' + x.status + (left ? " \xB7 " + left : "");
+      return plainName(x.mn) + ' \xB7 "' + x.title + '" \xB7 ' + x.status + (left ? " \xB7 " + left : "") + (x.releaseOwed ? " \xB7 release waitin' for them" : x.queued && x.status === "prepared" ? " \xB7 goes out when they're back" : "");
     }
     const DEED_MIN_VER = "0.15.0";
     const DEED_ANIMALS = ["cow", "bull", "pony", "horse", "pup", "dog", "kitty", "cat", "bunny", "rabbit", "pig", "goat", "sheep", "fox", "wolf", "deer", "goblin", "rat", "dragon"];
@@ -23783,8 +23854,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
         warn("Deed fault redo: " + e);
       }
+      try {
+        owedReleaseTick();
+      } catch (e) {
+        warn("owed release: " + e);
+      }
       for (const x of L2.contracts) {
         if (x.status !== "prepared" || !x.auto || !charFor(x.mn)) continue;
+        if (L2.contracts.some((y) => y.mn === x.mn && (y.releaseOwed || y.status === "releasing"))) continue;
         if (!seen[x.mn]) {
           seen[x.mn] = now;
           later(() => autoContractTick(), 21e3);
@@ -23800,6 +23877,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           audit(CFG.BOT_MEMBER, "CONTRACT_AUTO", x.mn + " " + x.title + " (again, after the Deed fault)");
           tell(x.mn, '\u{1F4DC} About "' + x.title + `": the farm's own paperwork tore it up a few seconds after you signed it, sugar. That was a fault, not anybody lettin' you go. Here it is again, the same as before: sign it in your Deed if you still want it.`);
           if (x.by && x.by !== CFG.BOT_MEMBER && x.by !== x.mn) tell(x.by, "\u{1F4DC} Sent " + plainName(x.mn) + ' "' + x.title + `" again: the one the farm's Deed ended by mistake right after they signed.`);
+        } else if (x.queued) {
+          audit(CFG.BOT_MEMBER, "CONTRACT_AUTO", x.mn + " " + x.title + " (waited for them)");
+          if (x.by && x.by !== CFG.BOT_MEMBER && x.by !== x.mn) tell(x.by, "\u{1F4DC} " + plainName(x.mn) + ` is back, so I've sent them "` + x.title + '"' + (d ? " (" + d.label + ")" : "") + ", the one you left waitin' for them.");
         } else {
           audit(CFG.BOT_MEMBER, "CONTRACT_AUTO", x.mn + " " + x.title);
           if (x.by && x.by !== CFG.BOT_MEMBER && x.by !== x.mn) tell(x.by, "\u{1F4DC} Sent " + plainName(x.mn) + " the contract their application asked for (" + x.title + ").");

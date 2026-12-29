@@ -66,8 +66,10 @@
     for (const k of Object.keys(seen)) if (!charFor(+k)) delete seen[k];
     contractsLedger();
     try { deedFaultRedo(); } catch(e){ warn("Deed fault redo: "+e); }
+    try { owedReleaseTick(); } catch(e){ warn("owed release: "+e); }   // (Dec 29) a release asked for while they were away (10b-contracts.js)
     for (const x of L.contracts){
       if (x.status !== "prepared" || !x.auto || !charFor(x.mn)) continue;
+      if (L.contracts.some(y => y.mn === x.mn && (y.releaseOwed || y.status === "releasing"))) continue;   // the old one comes off first
       if (!seen[x.mn]){ seen[x.mn] = now; later(() => autoContractTick(), 21000); continue; }
       if (now - seen[x.mn] < 20000) continue;
       x.auto = false;   // (once: a second go is staff's, with ?contract offer)
@@ -79,6 +81,10 @@
         audit(CFG.BOT_MEMBER, "CONTRACT_AUTO", x.mn+" "+x.title+" (again, after the Deed fault)");
         tell(x.mn, "📜 About \""+x.title+"\": the farm's own paperwork tore it up a few seconds after you signed it, sugar. That was a fault, not anybody lettin' you go. Here it is again, the same as before: sign it in your Deed if you still want it.");
         if (x.by && x.by !== CFG.BOT_MEMBER && x.by !== x.mn) tell(x.by, "📜 Sent "+plainName(x.mn)+" \""+x.title+"\" again: the one the farm's Deed ended by mistake right after they signed.");
+      }
+      else if (x.queued){
+        audit(CFG.BOT_MEMBER, "CONTRACT_AUTO", x.mn+" "+x.title+" (waited for them)");
+        if (x.by && x.by !== CFG.BOT_MEMBER && x.by !== x.mn) tell(x.by, "📜 "+plainName(x.mn)+" is back, so I've sent them \""+x.title+"\""+(d ? " ("+d.label+")" : "")+", the one you left waitin' for them.");
       }
       else { audit(CFG.BOT_MEMBER, "CONTRACT_AUTO", x.mn+" "+x.title); if (x.by && x.by !== CFG.BOT_MEMBER && x.by !== x.mn) tell(x.by, "📜 Sent "+plainName(x.mn)+" the contract their application asked for ("+x.title+")."); }
     }

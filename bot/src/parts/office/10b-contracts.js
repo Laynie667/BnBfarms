@@ -113,8 +113,19 @@
     if (!tpl) return "There's no contract called '"+tplName+"', sugar. ?contract list shows them (fun, deep and nhl are always there).";
     const d = BCPLUS.durationFrom(durText);
     if (!d) return "How long, hon? Say 4h, 12h, 1d, 3d, 1w, 2w, 1m or perm (four hours is the shortest).";
-    if (!charFor(t)) return plainName(t)+" has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
+    if (!charFor(t) && (!rec(t) || when.conditions)) return plainName(t)+" has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
     const c = buildContract(tpl, t, d.key, when);
+    // (Dec 29, Laynie: "release their contract and offer a 3 day one", for somebody who'd logged off) away: it waits
+    // on the books and goes out in person the moment they're back (autoContractTick), after any release owed them
+    if (!charFor(t)){
+      const entry = { mn: t, by: sender, tpl: String(tplName).toLowerCase(), title: c.title, depth: tpl.base || "custom", durationMin: c.durationMin,
+                      policy: c.policy, rules: [], status: "prepared", at: Date.now(), auto: true, queued: true };
+      const prepared = trackedContract(t, null, ["prepared"]);
+      if (prepared){ delete prepared.redoOf; Object.assign(prepared, entry); } else L.contracts.push(Object.assign({ key: Date.now().toString(36)+t }, entry));
+      saveLedger(); audit(sender, "CONTRACT_QUEUED", t+" "+c.title+" "+d.key);
+      const owed = L.contracts.some(x => x.mn === t && x.releaseOwed);
+      return "📜 "+plainName(t)+" isn't here, so \""+c.title+"\" ("+d.label+") waits for them. It goes out the moment they're back"+(owed ? ", once their old one's released" : "")+". (?contract withdraw "+plainName(t)+" takes it back.)";
+    }
     // (Dec 25) somebody here with The Farmhand's Deed gets it as a Deed, once that's switched on (10b2-deed-contracts.js)
     const asDeed = offerDeedContract(sender, tpl, tplName, t, d, c, when);
     if (asDeed !== null) return asDeed;
@@ -239,6 +250,11 @@
   function releaseContract(sender, t, title){
     const x = trackedContract(t, title || null, ["signed", "releasing"]);
     if (!x) return plainName(t)+" doesn't hold "+(title ? "a farm contract called \""+title+"\"" : "any farm contract")+" that I know of, hon. ?contract check "+plainName(t)+" asks their BC+.";
+    // (Dec 29) away: it's done the moment they're back (owedReleaseTick), since their Deed or BC+ only listens in person
+    if (!charFor(t) && x.status === "signed"){
+      x.releaseOwed = { by: sender, at: Date.now() }; saveLedger(); audit(sender, "CONTRACT_RELEASE_OWED", t+" "+x.title);
+      return "📜 "+plainName(t)+" isn't here, so I'll release \""+x.title+"\" the moment they're back, and tell 'em it was you.";
+    }
     if (x.deed) return releaseDeedContract(sender, t, x);
     if (!charFor(t)) return plainName(t)+" has to be here in the room, sugar. BC+ only listens in person.";
     if (!x.bcpId){ enqueue(BCPLUS.queryMsg(t)); return "I'm askin' their BC+ for that contract's number first. Try again in a few seconds, sugar."; }
@@ -248,6 +264,28 @@
     // no BC+ holdin' it, so it comes off the farm's books all the same
     later(() => { if (x.status === "releasing"){ x.status = "ended"; x.endedAt = Date.now(); x.how = "no BC+"; saveLedger(); try { contractEndedNow(t); } catch(e){} } }, CFG.BCP_RELEASE_WAIT || 120000);
     return "";
+  }
+  // A RELEASE OWED (Dec 29): staff asked while they were away. Once they're here, it's done; a BC+ that never gives me
+  // the contract's number in two minutes isn't there to hold it, so it comes off the farm's books all the same
+  function owedReleaseTick(){
+    const now = Date.now();
+    for (const x of L.contracts){
+      const o = x.releaseOwed; if (!o) continue;
+      if (x.status !== "signed"){ delete x.releaseOwed; saveLedger(); continue; }
+      if (!charFor(x.mn)){ delete o.askAt; continue; }
+      const done = (how) => {
+        delete x.releaseOwed; saveLedger(); audit(o.by, "CONTRACT_RELEASE", x.mn+" "+x.title+" (owed, "+how+")");
+        tell(x.mn, "📜 "+plainName(o.by)+" released you from the farm contract \""+x.title+"\".");
+        if (o.by !== CFG.BOT_MEMBER && o.by !== x.mn) tell(o.by, "📜 "+plainName(x.mn)+" is back, so I've released them from \""+x.title+"\" like you asked.");
+      };
+      if (!x.deed && !x.bcpId && o.askAt && now - o.askAt > (CFG.BCP_RELEASE_WAIT || 120000)){
+        x.status = "ended"; x.endedAt = now; x.how = "no BC+"; try { contractEndedNow(x.mn); } catch(e){}
+        done("no BC+ answered"); continue;
+      }
+      const err = releaseContract(o.by, x.mn, x.title);
+      if (err){ if (!o.askAt) o.askAt = now; continue; }
+      done("they came back");
+    }
   }
   // ?contract from stock or a guest: their own farm contracts (seen live: livestock asked and were told it's staff-only)
   function myContractsText(mn){
@@ -266,6 +304,6 @@
   }
   function contractLine(x){
     const left = x.until ? Math.max(0, Math.round((x.until - Date.now())/3600000))+" h left" : (x.status === "signed" ? "permanent" : "");
-    return plainName(x.mn)+" · \""+x.title+"\" · "+x.status+(left ? " · "+left : "");
+    return plainName(x.mn)+" · \""+x.title+"\" · "+x.status+(left ? " · "+left : "")+(x.releaseOwed ? " · release waitin' for them" : x.queued && x.status === "prepared" ? " · goes out when they're back" : "");
   }
 

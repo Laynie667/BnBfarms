@@ -73,6 +73,8 @@
   const FARM_QUESTIONS = [
     [/\bherd ?leaders?\b|\b(get|join|find|be) (in(to)? )?(a |my )?(herd|pack|pride|flock|stable)\b/, "🐄 A herd leader is one of the staff who claims you for their herd. Ask staff to ?claim you (whisper me ?staff and I'll fetch one), and ?herd shows yours."],
     [/\b(get )?fed\b|\beat\b|\bfood\b|\bhungry\b|\bfeed\b|\bthirsty\b|\bdrink\b/, "🌾 Hungry? Stand on a trough spot and whisper me ?eat, or on a water spot and ?drink. ?needs on gives you a belly to keep full."],
+    // (Dec 28, seen live: "How would I go about becoming staff?" whispered, and only the bare help came back)
+    [/\b(becom(e|in'?g?)|be|join( the)?|work( as| here)?) (a |one of the |part of the )?(staff|farmhand|farm ?hand|handler|keeper|trainer|dairymaid|milkmaid|stable ?hand)s?\b/, "👢 Staff apply the same way as the stock: whisper me ?apply and answer \"staff\" (or \"both\") when it asks what you're here as. The proprietors look it over themselves."],
     [/\b(apply|sign up|join (the )?farm|become (live)?stock)\b/, "📝 Whisper me ?apply and I'll walk you through it, sugar."],
     // (Dec 28, seen live: "how does one get tied or presented like one of them?" asked out loud, and the room didn't know)
     [/\b(tied( up)?|presented|put on show|caught|trapped|collared|one of (them|those|the (cows|stock|animals|herd))|like (them|those ones|the (cows|stock|animals)))\b/, "🐮 Two ways in, sugar: whisper me ?apply to join the herd (the farm dresses, ties and shows off its own), or ?traps on and the farm's traps can catch you while you wander."],

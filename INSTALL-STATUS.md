@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.18** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.19** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.143.19: Asked how to become staff, the farm girl says: ?apply, and answer staff**
 - **Bot 0.143.18: Asked out loud how to get tied up or shown off like the stock, the farm girl whispers: ?apply, or ?traps on**
 - **Deed 0.32.2: Greet the room: not again for a room greeted in the last ten minutes, even after the page reloads**
 - **Bot 0.143.17: Somebody dropping and coming back every minute is dressed again each time, but the room hears it once in ten minutes**

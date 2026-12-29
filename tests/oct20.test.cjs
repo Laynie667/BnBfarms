@@ -78,6 +78,10 @@ const done=async(mn,ms)=>{ for(let i=0;i<60;i++){ await wait(250); if(!(W.__st()
   n=sent.length; handlers.ChatRoomMessage({Sender:600,Type:'Chat',Content:'I was wondering how does one get tied or presented like one of them?'}); await wait(1600);
   { const w6=sent.slice(n).filter(([e,d])=>d&&d.Target===600&&(d.Type==='Whisper'||d.Content==='FarmhandMsg')).map(([e,d])=>d.Content==='FarmhandMsg'?String(d.Dictionary&&d.Dictionary.text||''):String(d.Content)).join(' | ');
     ok(/\?apply/.test(w6) && /\?traps on/.test(w6), 'asked out loud how to get tied up like the stock: ?apply, or ?traps on'); }
+  // (Dec 28, seen live: "How would I go about becoming staff?" whispered)
+  n=sent.length; handlers.ChatRoomMessage({Sender:800,Type:'Whisper',Content:'How would I go about becoming staff?',Target:260239}); await wait(2200);
+  { const w8=sent.slice(n).filter(([e,d])=>d&&d.Target===800&&(d.Type==='Whisper'||d.Content==='FarmhandMsg')).map(([e,d])=>d.Content==='FarmhandMsg'?String(d.Dictionary&&d.Dictionary.text||''):String(d.Content)).join(' | ');
+    ok(/\?apply/.test(w8) && /staff/.test(w8) && /proprietors/.test(w8), 'whispered how to become staff: ?apply, and answer staff ('+w8.slice(0,80)+')'); }
   n=sent.length; await say(221397,'?contract offer fun Moo 1h',1200); ok(/4h, 12h, 1d/.test(all(n)), 'contracts: an hour is too short (four hours is the shortest now)');
   const errs=warns.filter(w=>!/Worker/.test(w)&&/command failed|TypeError|ReferenceError|brood tick/i.test(w)); ok(!errs.length, 'no errors '+errs.join(' | ').slice(0,300));
   out(fails ? '\n❌ '+fails+' failed' : '\n✅ all passed'); process.exit(fails?1:0);

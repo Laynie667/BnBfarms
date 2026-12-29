@@ -106,13 +106,17 @@
     const type = DRONE_TYPES[m.kind] ? String(m.kind) : "labour", D = dronesNow(), was = D.get(mn);
     const d = was && was.type === type ? was : { mn, type, since: was ? was.since : Date.now(), job: null, nextJob: Date.now() + 60000, postAt: Date.now() };
     // (another kind, same shift: its clock, its counts and what it's held to carry over. Step 5)
-    if (was && was !== d) for (const k of ["hr", "tot", "reportAt", "denySet", "denyWas", "x", "display"]) if (was[k] !== undefined) d[k] = was[k];
+    if (was && was !== d) for (const k of ["hr", "tot", "reportAt", "denySet", "denyWas", "x", "display", "held"]) if (was[k] !== undefined) d[k] = was[k];
     d.unit = String(m.unit || "").replace(/[^0-9]/g, "").slice(0, 4) || "00";
     d.hard = !!m.hard; d.seen = Date.now(); d.away = 0;
     if (m.x && typeof m.x === "object") d.x = droneExtrasOf(m.x); else d.x = d.x || {};   // its extras (a hello that doesn't say keeps them)
     if (m.display) d.display = droneDisplayOf(m.display); else d.display = d.display || "jar";
     if (was && was !== d) droneEndJob(was, true);
     D.set(mn, d);
+    // (Dec 29, Laynie OK'd) its name in the room can't be its number (a name rule, its owner, its visor): staff on duty
+    // here are told once a shift who that unit is
+    const held = String(m.held || "").replace(/[<>]/g, "").slice(0, 80);
+    if (held && held !== d.held){ d.held = held; try { droneNameStaff(mn, d); } catch(e){ warn("drone name:", e); } } else if (!held && m.held !== undefined) d.held = "";
     if (was === d) return;
     try { dpShiftStart(d); } catch(e){ warn("drone path:", e); }   // its rank for this kind, to its Companion (11h-drone-path.js)
     if (was){ audit(mn, "DRONE_KIND", was.type+" > "+type); log("Drone reassigned: "+droneLabel(d)+", now a "+DRONE_TYPES[type].label); }
@@ -123,6 +127,13 @@
     const o = L.outfits["special:drone-"+type];
     enqueue(makeMsg("drone", { do: "uniform", kind: type, data: o && o.data ? String(o.data) : "" }, mn));
     later(() => { const x = dronesNow().get(mn); if (x === d && !d.job) { if (droneToPost(d)) later(() => { if (dronesNow().get(mn) === d && !d.job && droneAtPost(mn, d.post)) droneSay(mn, "post"); }, 30000); } }, 5000);
+  }
+  function droneNameStaff(mn, d){
+    for (const c of (W.ChatRoomCharacter || [])){
+      const s = c.MemberNumber;
+      if (s === mn || s === CFG.BOT_MEMBER || !isStaff(s) || !onDuty(s) || quietNow(s)) continue;
+      tell(s, "🤖 Heads up: "+plainName(mn)+" is on shift as "+droneUnitName(d.unit)+", but their name in the room can't change ("+d.held+"). The farm calls them "+droneUnitName(d.unit)+" all the same, and so should you.");
+    }
   }
   // their hello says whether they're on shift (a reload, or the farm girl just came in)
   function droneHelloFrom(mn, h){

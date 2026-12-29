@@ -67,7 +67,7 @@ const room=n=>sent.slice(n).filter(([e,d])=>d&&e==='ChatRoomChat'&&!d.Target&&d.
   ok(P(700).feats.goldstar===3 && !sent.slice(n).some(x=>/Gold star|gold-star/i.test(txt(x)) && x[1].Target!==700 && x[1].MemberNumber!==700), 'Gold stars III: never announced to the room');
   // ── the Companion's tab ──
   const s5=W.__stateFor(500); { const rp=(s5.store||[]).find(x=>x.id==='roampass'), base=W.__cfg.ROAM_PASS_PRICE; ok(rp && rp.price===W.__perkPrice(500,base) && rp.price<base, 'the panel store shows Moo her own price (Favourite): '+(rp&&rp.price)+' not '+base); }
-  ok(s5.feats && s5.feats.tracks.length===9 && s5.feats.tracks.some(t=>t.key==='dairy'&&t.tier===4), 'the Feats tab: nine tracks (no gold stars for Moo)');
+  ok(s5.feats && s5.feats.tracks.length===10 && s5.feats.tracks.some(t=>t.key==='dairy'&&t.tier===4), 'the Feats tab: ten tracks (no gold stars for Moo)');
   const s7=W.__stateFor(700); ok(s7.feats && s7.feats.tracks.some(t=>t.key==='goldstar'), '...and Pip\'s has her gold stars');
   ok(!warns.some(w=>/TypeError|ReferenceError/.test(w) && !/Worker|CustomEvent/.test(w)), 'no errors ('+warns.filter(w=>/Error/.test(w)&&!/Worker|CustomEvent/.test(w)).slice(0,2).join(' / ')+')');
   out(fails ? 'FAILED '+fails : 'ALL PASSED'); process.exit(fails?1:0);

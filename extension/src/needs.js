@@ -27,6 +27,7 @@ import { makeMsg } from "../../shared/protocol.js";
 import { offRoom } from "./hidehyp.js";
 import { keepAbove } from "./lift.js";
 import { speciesKeyOf } from "../../shared/species.js";
+import { walkTo } from "./cues.js";
 
 const W = window;
 export const NEEDS = ["food", "water", "sleep", "love"];
@@ -155,6 +156,26 @@ export function spotFor(k) {
     if (hit) return { name: hit[1], key, amt: 1 };
     if (k === "water" && t && t.Type === "Water" && MAP_WATER[ts] && !best) best = { name: MAP_WATER[ts], key, amt: 1 };
     if (k === "food" && dx === 0 && dy === 0 && GRAZE.includes(ts) && allFours() && !best) best = { name: "the long grass", key, amt: 0.5, graze: true };
+  }
+  return best;
+}
+// (Dec 29, Laynie OK'd "walk me there") the nearest place to see to a need, for the 🚶 buttons: the farm's own spots first
+// (its trough, its water, its bedding), then the map's water, the things on it (a fountain, a sink, pet bowls) and its beds
+export function nearestFor(k) {
+  if (!inRoom() || !mapOn()) return null;
+  const at = W.Player.MapData.Pos, M = W.MapManager.Map, far = (x, y) => Math.max(Math.abs(x - at.X), Math.abs(y - at.Y));
+  let best = null;
+  const take = (X, Y, name) => { const d = far(X, Y); if (d > 1 && (!best || d < best.d)) best = { X, Y, name, d }; };
+  if (farmSpots.list.length && farmSpots.room === String((W.ChatRoomData && W.ChatRoomData.Name) || "")) for (const s of farmSpots.list) if (s.ks.includes(k)) take(s.X, s.Y, s.name);
+  if (best) return best;
+  const wide = W.ChatRoomMapViewWidth || 40, high = W.ChatRoomMapViewHeight || 40;
+  for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) {
+    let o = null, t = null; try { o = M.getObject(x, y); t = M.getTile(x, y); } catch (e) { continue; }
+    const os = o && o.Style ? String(o.Style) : "", ts = t && t.Style ? String(t.Style) : "";
+    if (k === "sleep") { if (MAP_BEDS[os]) take(x, y, "the bed"); continue; }
+    const hit = (MAP_OBJ[os] || []).find(([need]) => need === k);
+    if (hit) { take(x, y, hit[1]); continue; }
+    if (k === "water" && t && t.Type === "Water" && MAP_WATER[ts]) take(x, y, MAP_WATER[ts]);
   }
   return best;
 }
@@ -515,6 +536,12 @@ function more() {
   if (on("water")) h += "<button type='button' data-do='drink'" + (bowl || sW ? "" : " disabled") + " title='" + (bowl ? "From your bowl" : sW ? esc("At " + sW.name) : "Nothin' to drink here: a bowl in front of you, or water beside you on the map") + "'>💧 Drink</button>";
   if (on("sleep") && !D) h += asleep ? "<button type='button' data-do='wake'>☀️ Wake up</button>" : "<button type='button' data-do='sleep'>😴 Curl up and sleep</button>";
   h += "</div>";
+  // somewhere to go for what's missin' here: a 🚶 button walks them there, step by step on the map
+  const go = [];
+  if (on("food") && !bowl && !sF) { const t = nearestFor("food"); if (t) go.push(["food", t]); }
+  if (on("water") && !bowl && !sW) { const t = nearestFor("water"); if (t && !go.some(([, g]) => g.X === t.X && g.Y === t.Y)) go.push(["water", t]); }
+  if (on("sleep") && !D && !asleep && !spotFor("sleep")) { const t = nearestFor("sleep"); if (t) go.push(["sleep", t]); }
+  if (go.length) h += "<div>" + go.map(([k, t]) => "<button type='button' data-do='go:" + k + "' title='" + esc("Walks you there, a step at a time") + "'>🚶 To " + esc(t.name) + "</button>").join("") + "</div>";
   const here = new Set((W.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
   const others = Object.entries(N.others).filter(([mn]) => here.has(Number(mn)));
   if (others.length) {
@@ -540,6 +567,10 @@ function act(what, mn) {
   else if (what === "wake") needsSleep(false);
   else if (/^give:/.test(what)) why = needsGiveTo(Number(mn), what.slice(5));
   else if (what === "click" && ctx.click) why = ctx.click(Number(mn), 1) || "";
+  else if (/^go:/.test(what)) {
+    const t = nearestFor(what.slice(3));
+    why = !t ? "There's nowhere near to go for that, sugar." : walkTo({ X: t.X, Y: t.Y }, drone() ? "Its feet carry it to " + t.name + ", one step at a time…" : "Your feet carry you off to " + t.name + "…");
+  }
   if (why) ctx.toChat(why, "#c9a35b", true);
   hud(true);
 }

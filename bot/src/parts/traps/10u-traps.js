@@ -106,7 +106,8 @@
 
   // a load they couldn't hold any more of: "0 mL of stallion seed" read like nothin' happened (Laynie, Oct 20: "make sure
   // they all make sense"). Under 15 mL kept, the words say how much there was, not the number.
-  const tinyMl = (v) => { const n = parseFloat(String((v && v.ml) || "").replace(/[^0-9.]/g, "")); return v && v.ml !== undefined && v.ml !== "" && Number.isFinite(n) && n < 15; };
+  // (Dec 29: "2.6 L" read as 2.6 and counted as a few drops, so a big feed said "a whole lot heavier") litres count as thousands
+  const tinyMl = (v) => { const t = String((v && v.ml) || ""), n = parseFloat(t.replace(/[^0-9.]/g, "")) * (/\d\s*L\b/.test(t) ? 1000 : 1); return v && v.ml !== undefined && v.ml !== "" && Number.isFinite(n) && n < 15; };
   const mlWords = (t, v) => !tinyMl(v) ? t : t.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1").replace(/the extra %ml\b/g, "the last few drops").replace(/%ml (extra|more)\b/g, "the last few drops")
     .replace(/%ml of /g, "a flood of ").replace(/with %ml\b/g, "with a flood").replace(/%ml/g, "more than they could hold");
   // (and a capital to start it, whatever went in first: "a flood of feed, and the chute…" when the amount was put into words, Nov 20)
@@ -466,7 +467,7 @@
     try { if (F.start) F.start(mn, v); } catch(e){ warn("water form:", e); }
     trapRun(mn, "tentacle", beats, () => {
       const [lo, hi] = CFG.EGG_COUNT, hyper = hyperEggs(mn, CFG.TENTACLE_HYPER_CHANCE * (F.hyperX || 1));
-      const n = layClutch(mn, (lo + 2 + Math.floor(Math.random()*(hi - lo + 1))) * (hyper ? 3 + Math.floor(Math.random()*2) : 1) * (kin ? 2 : 1) * (deep ? 1.5 : 1) * (F.eggsX || 1), TENTACLE_SIRE);
+      const n = layClutch(mn, (lo + 2 + Math.floor(Math.random()*(hi - lo + 1))) * (hyper ? 3 + Math.floor(Math.random()*2) : 1) * (kin ? 2 : 1) * (deep ? 1.5 : 1) * (F.eggsX || 1) * (fishHardEggs(mn) ? 2 : 1), TENTACLE_SIRE);   // (twice, after a ?fish line snapped: 10z9c-fishing.js)
       v.x = String(n);
       const fx = F.fillX || 1;
       if (lower && lower !== "mouth") trapFill(mn, lower, (250 + Math.random()*250)*fx, CFG.TRAP_OVERFULL);

@@ -128,6 +128,11 @@ const realRandom=Math.random;
   k=sent.length; await say(221397,'?drone release Spark');
   ok(drone(k,800,'end').length===1, 'a proprietor lets Spark go, hardcore or not');
 
+  // (Dec 29) its name in the room can't be its number: staff on duty here are told once, and not again for the same reason
+  k=sent.length; ext(500,'drone',{on:true,kind:'labour',unit:'07',hard:false,how:'keys',by:700,since:Date.now(),held:'a BCX rule keeps their name'}); await wait(400);
+  ok(/Heads up: Moo is on shift as Unit 07, but their name in the room can't change [\[(]a BCX rule keeps their name[\])]/.test(words(k,221397)) && !/Heads up/.test(words(k,500)), 'Moo\'s name is held: Laynie (staff, on duty) is told who Unit 07 is; Moo isn\'t');
+  k=sent.length; ext(500,'drone',{on:true,kind:'labour',unit:'07',hard:false,how:'keys',by:700,since:Date.now(),held:'a BCX rule keeps their name'}); await wait(400);
+  ok(!/Heads up/.test(words(k,221397)), '...the next state from her Companion says the same: not again');
   // ── 8. off shift, and gone from the room ──
   ext(500,'drone',{on:false,why:'released',mins:6}); await wait(300);
   ok(!D().get(500) && !W.__farmBusy(500) && L().people['500'].drone.shifts===1 && L().people['500'].drone.ms>0, 'her Companion says she\'s off: off the list, free for the farm again, the shift on her record');

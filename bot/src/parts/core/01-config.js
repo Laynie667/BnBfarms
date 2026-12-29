@@ -130,6 +130,8 @@
     GEAR: {
       PUMP_ML: [0, 10, 20, 30, 40],          // BC Lactation Pump: Off, Low, Medium, High, Maximum (mL a minute)
       ECHO_ML_MIN: 15, ECHO_ML_MAX: 40,      // Echo's portable pump and milk vendor: calm → fully aroused
+      PUMP_FULL_FRAC: 0.01,                  // and on top, flat out, this share of what's in them each minute (half as much
+                                             // at half power): 50 L in a big udder lets down half a litre a minute at Max
       EMOTE_MIN: 5,                          // a gear emote about this often per person (with some wobble)
       MACHINE_LOAD_MIN: 30,                  // a jar loaded into a machine waits this long for it to run
     },
@@ -316,7 +318,17 @@
     UNDER_STEP_MIN: 30, RAID_EVERY_MIN: 30, RAID_CHANCE: 0.1, GAUNTLET_POT: 5, GAUNTLET_MAX_MIN: 30, CLEANSE_COST: 5, LEND_BID_S: 180,   // 10y4-corruption.js
     SUIT_HOURS: 6, SUIT_WALK_MIN: 20, CURSE_BOX_PRICE: 4,   // 10y5-cursed.js
     CHAIN_CHANCE: 0.25, CHAIN_MAX: 3,   // one trap handin' a subject to the next: how often, and how many in a row
-    BET_MAX: 5, BET_OPEN_S: 120,        // watchers' bets: the most ribbons, and how long the book stays open
+    BET_MAX: 5, BET_OPEN_S: 120,
+    // the layin' show (10y2e-lay-show.js): a clutch this big at the nest rings the bell and opens bets; the day's biggest
+    // clutch (at least QUEEN_MIN) is the Brood Queen of the Day
+    LAY_SHOW: { MIN: 8, NEAR: 8, QUEEN_MIN: 5, QUEEN_RIBBONS: 3 },
+    // the trough leeches (10y2-brood.js): the first feed takes this share of the udder, then the two left latched (the
+    // Trough Leeches gear, 20 min) take PER_MIN of what's left every minute, with a line about every EMOTE_MIN
+    LEECH: { FIRST: 0.25, PER_MIN: 0.03, EMOTE_MIN: 5 },        // watchers' bets: the most ribbons, and how long the book stays open
+    // ?fish (10z9c-fishing.js): the balance game's difficulty (0-9), how near the bank, the waits (s), the line (min),
+    // the pick (s), the bait bucket (min), the pond sulkin' after a snap (min), the harder round's extra beats, an angler
+    // pulled in after a clean sweep, and the ribbons for a catch
+    FISH: { DIFF: 3, NEAR: 3, FIRST_S: 6, NEXT_S: 5, GAME_S: 50, REEL_S: 8, LINE_MIN: 15, PICK_S: 180, BUCKET_MIN: 5, QUIET_MIN: 10, DEEP_BEATS: 6, DRAG_CHANCE: 0.5, RIBBONS: 2 },
     LAY_SCENE: true,             // layin' and birthin' play out in beats (false: the old single line)
     BELLY_SEEN_MIN: 20, SCENT_WAIT_MIN: 2, SCENT_CHANCE: 0.15,   // how often a belly gets noticed; how soon and how surely a scent brings somethin'
     BELLY_GIVE: 0.85, BELLY_SETTLE_MIN: 10, SHAPE_HOLD_MIN: 15,   // a belly goes down a size only 15% under the line and after 10 min there; the farm's body sizes don't turn back inside 15 min (Nov 16)

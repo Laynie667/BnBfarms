@@ -28,6 +28,7 @@ import { initPetTalk } from "./pettalk.js";   // animal speech at the top of a t
 import { initMemlog } from "./memlog.js";
 import { initClientPage } from "./clientpage.js";   // the BC Client's Farm page (Dec 20)
 import { initNetGuard } from "./netguard.js";
+import { onFishReel } from "./fishing.js";   // ?fish: the reel is the game's own balance game (Dec 29)
 import { initHomeward, homeKeep, homeLocalPass, homeWantOut, homeSafe, homeGate, homeHeld, homeStartHere, homeBotStart } from "./homeward.js";
 import { initBotScreen, screenNapping } from "./botscreen.js";
 import { initAllocWatch } from "./allocwatch.js";
@@ -160,7 +161,8 @@ function hello(again) {
   let drone; try { drone = droneHello(); } catch (e) { /* none */ }
   // client: playin' in the BC Client, so the farm kit points at its Add-ons list instead of Tampermonkey (Dec 28)
   let client = false; try { client = !!window.__bccAgent || /\bBCClient\//.test(navigator.userAgent); } catch (e) { /* no */ }
-  toBot("hello", { ver: VERSION, relay: !(st.panel && st.panel.prefs.noRelay), off: st.panel ? cueOff() : {}, noSlots: st.panel ? gearNoSlots(st.panel.prefs) : [], seq: st.seq || 0, sh: st.storeH || "", w: !!st.welcomed, again: !!again, limbs, look, drone, client });
+  // fish: it can run the game's balance game for a ?fish reel (fishing.js, Dec 29)
+  toBot("hello", { ver: VERSION, relay: !(st.panel && st.panel.prefs.noRelay), off: st.panel ? cueOff() : {}, noSlots: st.panel ? gearNoSlots(st.panel.prefs) : [], seq: st.seq || 0, sh: st.storeH || "", w: !!st.welcomed, again: !!again, limbs, look, drone, client, fish: typeof window.MiniGameStart === "function" });
 }
 // the pieces an outfit or a look couldn't put on, because this game doesn't have them (an add-on not loaded): said plainly
 function needNote(r) {
@@ -453,6 +455,9 @@ function onFarmMsg(m) {
       st.panel.setOutfit({ slot: String(m.slot || ""), label: String(m.label || "farm outfit"), desc: String(m.desc || "").slice(0, 1200), data: String(m.data || ""),
         keys: Array.isArray(m.keys) ? m.keys.filter(Number.isInteger) : [], why: String(m.why || "") });
       toChat("👗 The farm's offerin' you your " + String(m.label || "outfit") + ". Yes or Not now in your 🌾 panel.", "#c9a35b");
+      break;
+    case "fishReel":
+      onFishReel(m, toBot, toChat);
       break;
     case "look":
       if (droneDressed(m, "look")) break;

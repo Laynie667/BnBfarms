@@ -83,13 +83,25 @@ export function lead(m) {
   if (!(ctx.quiet && ctx.quiet())) ctx.local("You're led " + (m.why ? m.why : "along") + "…", "#c9a35b", true);   // (a drone on shift isn't told: drone.js)
   startWalk({ id: m.id, to, path, i: 0, last: { X: from.X, Y: from.Y }, stuck: Date.now(), retried: false });
 }
+// (Dec 29, Laynie OK'd "walk me there") a walk they asked for themselves (the needs bars' 🚶 buttons): the same steps,
+// and no word to the farm when it ends. The farm's own walks and the reins still come first.
+export function walkTo(to, line) {
+  if (!mapOn() || typeof W.ChatRoomMapViewMove !== "function") return "You can only be walked somewhere on a map room's map, sugar.";
+  if (walk && !walk.own) return "You're already bein' walked somewhere, sugar.";
+  const from = W.Player.MapData.Pos, path = findPath(from, to);
+  if (!path) return "There's no way through from here, sugar.";
+  if (!path.length) return "";
+  if (line && ctx) ctx.local(line, "#c9a35b", true);
+  startWalk({ id: 0, own: true, to, path, i: 0, last: { X: from.X, Y: from.Y }, stuck: Date.now(), retried: false });
+  return "";
+}
 // one walk at a time, one step loop at a time (the reins start a fresh walk every time the leader moves on)
 let stepping = false;
 function startWalk(w) { walk = w; if (!stepping) { stepping = true; stepWalk(); } }
 function stepWalk() {
   const w = walk, p = W.Player && W.Player.MapData && W.Player.MapData.Pos;
   // done: the farm hears how it went (a walk on the reins says nothin', it just stops)
-  const end = (ok) => { if (walk === w) walk = null; stepping = false; if (w && !w.heel) ctx.toBot(ok ? "leadOk" : "leadNo", { id: w.id }); };
+  const end = (ok) => { if (walk === w) walk = null; stepping = false; if (w && !w.heel && !w.own) ctx.toBot(ok ? "leadOk" : "leadNo", { id: w.id }); };
   if (!w) { stepping = false; return; }
   if (!p) { walk = null; stepping = false; return; }
   if (p.X !== w.last.X || p.Y !== w.last.Y) { w.last = { X: p.X, Y: p.Y }; w.stuck = Date.now(); w.i++; }

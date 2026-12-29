@@ -112,6 +112,16 @@ const near = (a, b, e) => Math.abs(a - b) < (e || 0.002);
   ok(lv().water > 0.9 && lv().food > 0.9 && emotes().some((t) => /the trough/.test(t)), 'the farm\'s trough spot (from the bot): food and water');
   W.Player.MapData.Pos = { X: 30, Y: 30 }; S.bowlAt = {}; set({ water: 0.3, food: 0.3 }); S.at = Date.now(); N.needsTick();
   ok(near(lv().water, 0.3, 0.01) && lv().food > 0.9, '...a spot named hay: food, not water');
+  // (Dec 29, Laynie OK'd "walk me there") away from the trough: the bars offer a 🚶 button that walks them there
+  W.Player.MapData.Pos = { X: 5, Y: 5 }; const nt = N.nearestFor('water');
+  ok(nt && nt.X === 20 && nt.Y === 20 && nt.name === 'the trough', 'the nearest place to drink: the farm\'s trough (' + JSON.stringify(nt) + ')');
+  const moves = []; W.ChatRoomMapViewCanEnterTile = () => 1; W.ChatRoomMapViewMove = (d) => { moves.push(d); }; W.ChatRoomMapViewWidth = 40; W.ChatRoomMapViewHeight = 40;
+  set({ water: 0.3, food: 0.3 }); prefs.needsHud = true; S.open = true; N.hud(true);
+  const goBtn = hud() && hud().querySelector("[data-do='go:food']");
+  ok(goBtn && /🚶 To the trough/.test(goBtn.textContent) && !hud().querySelector("[data-do='go:water']"), 'the bars show one 🚶 To the trough button (food and water both there)');
+  if (goBtn) goBtn.click(); await wait(400);
+  ok(moves.length >= 1 && /East|South/.test(moves[0]), '...and clickin\' it starts walkin\' them, a step at a time (' + moves.slice(0, 3).join(',') + ')');
+  W.Player.MapData.Pos = { X: 19, Y: 19 }; await wait(400); S.open = false; N.hud(true);
   W.ChatRoomData = { Name: 'Somewhere Else' }; S.bowlAt = {}; set({ food: 0.3 }); S.at = Date.now(); N.needsTick();
   ok(near(lv().food, 0.3, 0.01), '...and only in the farm\'s own room');
   W.ChatRoomData = { Name: 'B&B Farm' }; N.needsFarmSpots(null);

@@ -615,6 +615,7 @@
       c.limbs = m.limbs === true;   // their game has Echo's Limb Teleportation Device (a wild kit can take their limbs: 10z8b-wild-kits.js)
       c.client = m.client === true; // playin' in the BC Client, whose Add-ons list has the farm's pieces (the farm kit, 13c-kit.js)
       c.look = m.look === true;     // one of their own looks is ticked for Dress me (10c-outfits.js dressLook, Dec 3)
+      c.fish = m.fish === true;     // it can run the game's balance game for a ?fish reel (fishing.js, Dec 29)
       try { droneHelloFrom(mn, m.drone); } catch(e){ warn("drone hello:", e); }   // on shift as a drone (11b-drones.js, Dec 8)
       if (typeof m.sh === "string") c.lastStoreH = m.sh;   // the store it has saved from last time
       if (!keep) dropQueuedPanels(mn);   // a panel still waitin' to go would only be patched onto the wrong one
@@ -642,7 +643,8 @@
     if (m.type === "subWear"){ try { subWear(mn, m); } catch(e){ warn("sub wear:", e); } return; }   // a proprietor tries a submitted outfit on
     if (m.type === "outfitAnswer"){ outfitAnswer(mn, m); return; }
     if (m.type === "say"){ companionSaid(mn, m); return; }
-    if (m.type === "gearFreed"){ try { wildGearFreed(mn, m); } catch(e){ warn("gear freed:", e); } return; }   // somebody else took off what a wild trap left (10z8-wild-traps.js)
+    if (m.type === "gearFreed"){ try { wildGearFreed(mn, m); } catch(e){ warn("gear freed:", e); } return; }
+    if (m.type === "fishReeled"){ try { fishFromCompanion(mn, m); } catch(e){ warn("fish reel:", e); } return; }   // the angler's balance game, won or lost (10z9c-fishing.js)   // somebody else took off what a wild trap left (10z8-wild-traps.js)
     if (m.type === "nurseryStats"){ try { nurseryStats(mn, m); } catch(e){ warn("nursery stats:", e); } return; }   // a little's padding (ABCL) and Littlish Club grown-ups (10up2-nursery.js)   // the Say it box (10ui-say.js)
     if (m.type === "cmd"){
       const text = String(m.text||"").trim().replace(/^[?\-!.\/]+/, "").slice(0, 2000);   // "/record Alexia" works too   // contract terms can run to 1,000

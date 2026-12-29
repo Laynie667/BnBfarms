@@ -12,6 +12,7 @@
                          Staff ?gather the eggs: the farm sells them, and the layers get ribbons.
      • ?free <who>       stand by a caught subject and try to get them out (it may get you instead).
        ?goad <who>       ...or help the trap along.
+       ?fish <who>       fish somebody out of the pond (10z9c-fishing.js).
      • THE TRAP CARD     every kind that's had a subject, how often, and what's still out there (Companion).
      • THE CRATE         ?spot set crate. Only a subject can open it: ribbons, a bottle, or somethin' with teeth.
      • AFTER DARK        through curfew the traps reset twice as fast and the water's three times as hungry.
@@ -223,6 +224,7 @@
   function nestSpots(){ return Object.keys(L.spots || {}).filter(n => n === "nest" || /^nest-[a-z0-9]+$/.test(n)); }
   function eggsLaid(mn, n, atNest, types){
     bump1(subjWeek().eggs, mn, n);
+    try { broodQueen(mn, n); } catch(e){ warn("brood queen:", e); }   // the day's biggest clutch (10y2e-lay-show.js)
     openedUp(mn);   // wide open for an hour (10y7-udders.js)
     try { albumAdd(mn, "🥚", "A clutch laid", n+" eggs pushed out"+(atNest ? " into the nest" : ", right where you stood")+"."+(eggTypesText(types) ? " "+eggTypesText(types)+"." : "")); } catch(e){}   // a keepsake (10y6-keepers.js)
     if (!atNest) return;
@@ -282,7 +284,7 @@
     const r = rec(mn); if (!isSubject(mn)) return null;
     const k = r.trapKinds || {}, all = Object.keys(TRAP_KINDS).filter(x => k[x] || !SEASON_OF[x] || seasonOnFor(x));   // (out of season, the ones they haven't found yet don't count: 10y9m)
     return { total: r.trapN || 0, kinds: all.filter(x => k[x]).map(x => ({ kind: x, icon: TRAP_KINDS[x].icon, n: k[x] })), left: all.filter(x => !k[x]).length,
-             eggs: (prodOf(mn).offspring || {}).eggs || 0, paused: !!r.trapsOff, eager: !!r.trapEager, danger: dangerX(mn).on, corr: corruptionOf(mn), under: underOf(mn), rank: SUBJECT_RANKS[rankOfSubject(mn)].name, nextRank: (SUBJECT_RANKS[rankOfSubject(mn) + 1] || {}).at || 0, hunt: huntOn() ? { until: L.hunt.until, goal: L.hunt.goal } : null };
+             eggs: (prodOf(mn).offspring || {}).eggs || 0, paused: !!r.trapsOff, eager: !!r.trapEager, danger: dangerX(mn).on, corr: corruptionOf(mn), under: underOf(mn), rank: subjRankName(mn), nextRank: (SUBJECT_RANKS[rankOfSubject(mn) + 1] || {}).at || 0, hunt: huntOn() ? { until: L.hunt.until, goal: L.hunt.goal } : null };
   }
   function subjBoardLine(){
     const w = subjWeek(), top = (o, unit) => { const e = Object.entries(o).sort((a, b) => b[1] - a[1])[0]; return e ? plainName(parseInt(e[0], 10))+" ("+e[1]+" "+unit+")" : null; };

@@ -26,6 +26,8 @@
       perk: "Prize Stud", desc: (t) => "loads " + 5 * t + "% bigger" + (t >= 4 ? ", and likelier to catch" : "") },
     { key: "trapped", icon: "🪤", name: "Trapped", unit: "traps sprung", tiers: [10, 40, 100, 250, 600], count: (mn) => (rec(mn) || {}).trapN || 0,
       perk: "Trap Magnet", desc: (t) => "traps find you " + 10 * t + "% more often" + (t >= 3 ? ", and now and then one pays you a ribbon" : "") },
+    { key: "angler", icon: "🎣", name: "Angler", unit: "catches landed out of the pond", tiers: [1, 5, 10, 25, 60], count: (mn) => (rec(mn) || {}).fishLanded || 0,   // ?fish (10z9c-fishing.js, Dec 29)
+      perk: "Steady Hands", desc: (t) => t >= 2 ? "reelin' in is " + (t >= 4 ? "two steps" : "a step") + " easier" : "nothin' yet (an easier reel comes at II)" },
     { key: "worker", icon: "📋", name: "Hard worker", unit: "day quota streak (your best)", tiers: [3, 7, 14, 30, 60], count: (mn) => { const r = rec(mn) || {}; return Math.max(r.quotaBest || 0, r.quotaStreak || 0); },
       perk: "Reliable", desc: (t) => (t >= 2 ? (t >= 4 ? "two" : "one") + " free quota grace a week" : "nothin' yet (a free quota grace comes at II)") + (t >= 5 ? ", and a ribbon more for milk a day" : "") },
     { key: "favourite", icon: "🎀", name: "Farm favourite", unit: "ribbons earned", tiers: [25, 100, 250, 600, 1500], count: (mn) => (rec(mn) || {}).ribbonsEver || 0,

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.133.0
+// @version      0.134.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -5879,8 +5879,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     g.arc(x, y, s * 0.18, 0, Math.PI * 2);
     g.fill();
   }
-  function shield(g, cx, cy, W43, H2) {
-    const t = cy - H2 / 2, L = cx - W43 / 2, R2 = cx + W43 / 2;
+  function shield(g, cx, cy, W44, H2) {
+    const t = cy - H2 / 2, L = cx - W44 / 2, R2 = cx + W44 / 2;
     g.beginPath();
     g.moveTo(L + 14, t);
     g.lineTo(R2 - 14, t);
@@ -6742,9 +6742,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       auto: "loads",
       sample: { n: 23 },
       draw: (g, w, h2, V2) => {
-        const x0 = 94, y0 = 12, W43 = 192, H2 = 226;
+        const x0 = 94, y0 = 12, W44 = 192, H2 = 226;
         g.lineWidth = 3;
-        g.strokeRect(x0, y0, W43, H2);
+        g.strokeRect(x0, y0, W44, H2);
         const L = (t, size2, bold, yy, right) => {
           g.font = (bold ? "900 " : "") + size2 + "px Arial";
           g.textAlign = "left";
@@ -6752,20 +6752,20 @@ One of mods you are using is using an old version of SDK. It will work for now b
           g.fillText(t, x0 + 8, yy);
           if (right != null) {
             g.textAlign = "right";
-            g.fillText(right, x0 + W43 - 8, yy);
+            g.fillText(right, x0 + W44 - 8, yy);
           }
         };
         L("Breeding Facts", 21, true, y0 + 21);
-        g.fillRect(x0 + 6, y0 + 37, W43 - 12, 1.5);
+        g.fillRect(x0 + 6, y0 + 37, W44 - 12, 1.5);
         L("Serving size", 12, false, y0 + 49, "1 load");
         L("Servings per day", 12, false, y0 + 64, "as many as fit");
-        g.fillRect(x0 + 6, y0 + 75, W43 - 12, 8);
+        g.fillRect(x0 + 6, y0 + 75, W44 - 12, 8);
         L("Amount per serving", 11, true, y0 + 93);
         L("Loads taken", 21, true, y0 + 113, String(V2.n));
-        g.fillRect(x0 + 6, y0 + 126, W43 - 12, 4);
+        g.fillRect(x0 + 6, y0 + 126, W44 - 12, 4);
         [["Cum", "100%"], ["Seed that took", "100%"], ["Holes open", "3"], ["Dignity", "0%"]].forEach(([a, b], i) => {
           L(a, 12, i < 2, y0 + 142 + i * 17, b);
-          g.fillRect(x0 + 6, y0 + 151 + i * 17, W43 - 12, 1);
+          g.fillRect(x0 + 6, y0 + 151 + i * 17, W44 - 12, 1);
         });
         L("* bred fresh at B&B Farm", 10, false, y0 + 214);
       }
@@ -7377,8 +7377,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return out;
   }
-  function drawCard(W43, d, V2) {
-    doc = W43.document;
+  function drawCard(W44, d, V2) {
+    doc = W44.document;
     const c = mk(), g = c.getContext("2d");
     g.fillStyle = INK2;
     g.strokeStyle = INK2;
@@ -7406,7 +7406,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
   var cache = /* @__PURE__ */ new Map();
   var CACHE_MAX = 80;
-  function picture(W43, d, m, layer, V2) {
+  function picture(W44, d, m, layer, V2) {
     const key3 = d.name + "|" + JSON.stringify(V2);
     let set2 = cache.get(key3);
     if (set2) {
@@ -7415,30 +7415,30 @@ One of mods you are using is using an old version of SDK. It will work for now b
       return set2[layer] || null;
     }
     if (d.logo && !IMG.letters) return null;
-    const base2 = drawCard(W43, d, V2), parts2 = layersOf(base2, m);
+    const base2 = drawCard(W44, d, V2), parts2 = layersOf(base2, m);
     set2 = {};
     for (const [n, c] of Object.entries(parts2)) set2[n] = shrink(c, m.box, m.s).toDataURL("image/png");
     cache.set(key3, set2);
     while (cache.size > CACHE_MAX) {
       const old = cache.keys().next().value, os = cache.get(old);
       cache.delete(old);
-      for (const u of Object.values(os)) forget(W43, u);
+      for (const u of Object.values(os)) forget(W44, u);
     }
     return set2[layer] || null;
   }
-  function forget(W43, url) {
+  function forget(W44, url) {
     try {
-      const m = W43.GLDrawImageCache;
+      const m = W44.GLDrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const m = W43.DrawImageCache;
+      const m = W44.DrawImageCache;
       if (m && typeof m.delete === "function") m.delete(url);
     } catch (e) {
     }
     try {
-      const gl = W43.GLDrawCanvas && W43.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
+      const gl = W44.GLDrawCanvas && W44.GLDrawCanvas.GL, tc = gl && gl.textureCache, t = tc && tc.get(url);
       if (t) {
         if (t.texture) gl.deleteTexture(t.texture);
         tc.delete(url);
@@ -7542,19 +7542,19 @@ One of mods you are using is using an old version of SDK. It will work for now b
   function draw() {
     if (box) box.replaceChildren(...view().flat().filter(Boolean));
   }
-  function openInkPanel(W43, a) {
-    Wd = W43;
+  function openInkPanel(W44, a) {
+    Wd = W44;
     api = a;
     close();
-    if (!W43.document.getElementById("fi-style")) {
-      const s = W43.document.createElement("style");
+    if (!W44.document.getElementById("fi-style")) {
+      const s = W44.document.createElement("style");
       s.id = "fi-style";
       s.textContent = CSS;
-      W43.document.head.appendChild(s);
+      W44.document.head.appendChild(s);
     }
-    box = W43.document.createElement("div");
+    box = W44.document.createElement("div");
     box.id = "fi-panel";
-    W43.document.body.appendChild(box);
+    W44.document.body.appendChild(box);
     draw();
     return true;
   }
@@ -7667,9 +7667,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
       Asset: ink_designs_default.groups[picKind(slot)].map((a) => Object.assign(assetDef(a), { Left: Math.round(cx - a.w / 2), Top: Math.round(cy - a.h / 2) }))
     };
   }
-  function describe(W43) {
+  function describe(W44) {
     for (const slot of ALL_SLOTS) {
-      const G = W43.AssetGroupMap && W43.AssetGroupMap.get(slot);
+      const G = W44.AssetGroupMap && W44.AssetGroupMap.get(slot);
       if (!G) continue;
       G.Description = SLOT_NAMES[slot];
       for (const A of G.Asset || []) {
@@ -7678,32 +7678,32 @@ One of mods you are using is using an old version of SDK. It will work for now b
       }
     }
   }
-  var gameReady = (W43) => typeof W43.AssetGroupAdd === "function" && typeof W43.AssetAdd === "function" && W43.AssetGroupMap && W43.AssetGroupMap.size > 30;
-  function addSlots(W43) {
+  var gameReady = (W44) => typeof W44.AssetGroupAdd === "function" && typeof W44.AssetAdd === "function" && W44.AssetGroupMap && W44.AssetGroupMap.size > 30;
+  function addSlots(W44) {
     let added = false;
     for (const slot of ALL_SLOTS) {
-      if (W43.AssetGroupMap.has(slot)) continue;
-      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W43.AssetGroupAdd("Female3DCG", def);
-      for (const a of def.Asset) W43.AssetAdd(G, a, W43.AssetFemale3DCGExtended || {}, def);
+      if (W44.AssetGroupMap.has(slot)) continue;
+      const def = isHid(slot) ? markDef(slot) : groupDef(slot), G = W44.AssetGroupAdd("Female3DCG", def);
+      for (const a of def.Asset) W44.AssetAdd(G, a, W44.AssetFemale3DCGExtended || {}, def);
       added = true;
     }
-    describe(W43);
+    describe(W44);
     return added;
   }
   var itemIn = (C3, slot) => C3 && Array.isArray(C3.Appearance) ? C3.Appearance.find((it) => it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot) : null;
   var whoOf = (C3) => ({ num: C3 && C3.MemberNumber, owner: C3 && C3.Ownership && typeof C3.Ownership.Name === "string" ? C3.Ownership.Name : "" });
-  function liveSrc(W43, C3, slot, name, layer) {
+  function liveSrc(W44, C3, slot, name, layer) {
     const d = LIVE_BY[name], m = MANIFEST[name], it = itemIn(C3, slot);
     if (!d || !m || !it || it.Asset.Name !== name) return null;
     try {
-      return picture(W43, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C3)));
+      return picture(W44, d, m, layer, valuesFor(d, it.Property && it.Property.FarmInk, whoOf(C3)));
     } catch (e) {
       console.warn("[Farm ink] couldn't draw " + name, e);
       return null;
     }
   }
-  function wornLive(W43) {
-    const P10 = W43.Player, out = [];
+  function wornLive(W44) {
+    const P10 = W44.Player, out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
       const it = itemIn(P10, slot);
       if (it && isLive(it.Asset.Name)) out.push({ slot, name: it.Asset.Name, item: it });
@@ -7711,8 +7711,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
     return out;
   }
   var lastWrite = {};
-  function write(W43, slot, values, now2) {
-    const it = itemIn(W43.Player, slot);
+  function write(W44, slot, values, now2) {
+    const it = itemIn(W44.Player, slot);
     if (!it || !kindOf(slot)) return false;
     const cur = it.Property && it.Property.FarmInk || {}, merged = Object.assign({}, cur, values);
     for (const k of Object.keys(merged)) if (merged[k] == null) delete merged[k];
@@ -7722,17 +7722,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const since2 = Date.now() - (lastWrite[slot] || 0);
     if (!now2 && since2 < 6e4) {
       clearTimeout(retry[slot]);
-      retry[slot] = setTimeout(() => refreshAuto(W43), 60500 - since2);
+      retry[slot] = setTimeout(() => refreshAuto(W44), 60500 - since2);
       return false;
     }
     lastWrite[slot] = Date.now();
     it.Property = Object.assign({}, it.Property, { FarmInk: next });
     try {
-      if (typeof W43.CharacterRefresh === "function") W43.CharacterRefresh(W43.Player);
+      if (typeof W44.CharacterRefresh === "function") W44.CharacterRefresh(W44.Player);
     } catch (e) {
     }
     try {
-      if (typeof W43.ChatRoomCharacterItemUpdate === "function") W43.ChatRoomCharacterItemUpdate(W43.Player, slot);
+      if (typeof W44.ChatRoomCharacterItemUpdate === "function") W44.ChatRoomCharacterItemUpdate(W44.Player, slot);
     } catch (e) {
     }
     return true;
@@ -7741,17 +7741,17 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var counts = {};
   var mine = {};
   var DAY = 864e5;
-  var cumKey = (W43) => "farmink-lastcum-" + (W43.Player && W43.Player.MemberNumber);
-  function daysDenied(W43) {
+  var cumKey = (W44) => "farmink-lastcum-" + (W44.Player && W44.Player.MemberNumber);
+  function daysDenied(W44) {
     let t = 0;
     try {
-      t = Number(W43.localStorage.getItem(cumKey(W43))) || 0;
+      t = Number(W44.localStorage.getItem(cumKey(W44))) || 0;
     } catch (e) {
     }
     return t ? Math.max(0, Math.floor((Date.now() - t) / DAY)) : 0;
   }
-  function autoOf(W43, auto) {
-    if (auto === "denied") return { n: daysDenied(W43) };
+  function autoOf(W44, auto) {
+    if (auto === "denied") return { n: daysDenied(W44) };
     const c = counts[auto];
     if (auto === "studs") return c && Array.isArray(c.list) ? { list: c.list, more: c.more || null } : null;
     if (auto === "scores") return Array.isArray(c) ? { rows: c } : null;
@@ -7764,12 +7764,12 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     return typeof c === "number" ? { n: c } : null;
   }
-  function refreshAuto(W43) {
-    for (const { slot, name, item } of wornLive(W43)) {
+  function refreshAuto(W44) {
+    for (const { slot, name, item } of wornLive(W44)) {
       const d = LIVE_BY[name], own = item.Property && item.Property.FarmInk;
       if (!d.auto || own && own.manual) continue;
-      const v = autoOf(W43, d.auto);
-      if (v) write(W43, slot, v);
+      const v = autoOf(W44, d.auto);
+      if (v) write(W44, slot, v);
     }
   }
   var HEALED = { BrandEdge: [150, 96, 88], Brand: [226, 184, 172], BrandShine: [246, 226, 218] };
@@ -7804,7 +7804,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.farm === "string" ? f.farm : null;
   };
-  var doneKey = (W43) => "farmink-done-" + (W43.Player && W43.Player.MemberNumber);
+  var doneKey = (W44) => "farmink-done-" + (W44.Player && W44.Player.MemberNumber);
   var KEEP_AGAIN = 20 * 36e5;
   function cleanEntry(e) {
     if (!e || typeof e !== "object" || typeof e.id !== "string" || !/^[\w:.-]{1,48}$/.test(e.id)) return null;
@@ -7817,21 +7817,21 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const color = Array.isArray(e.color) ? e.color.filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8) : null;
     return { id: e.id, slot, design: e.design, at: n(e.at, 4e12), heal: n(e.heal, 60 * DAY), fade: n(e.fade, 60 * DAY) || FADE_OF[e.design] || 0, keep: !!e.keep, color: color && color.length ? color : null, values: e.values && typeof e.values === "object" ? e.values : null };
   }
-  function farmInkSync(W43, list2, on4, now2, opts) {
+  function farmInkSync(W44, list2, on4, now2, opts) {
     const hard = !!(opts && opts.hard);
-    const P10 = W43.Player;
-    if (!P10 || !Array.isArray(P10.Appearance) || !Array.isArray(list2) || typeof W43.InventoryWear !== "function") return null;
+    const P10 = W44.Player;
+    if (!P10 || !Array.isArray(P10.Appearance) || !Array.isArray(list2) || typeof W44.InventoryWear !== "function") return null;
     now2 = now2 || Date.now();
     const want = on4 ? list2.map(cleanEntry).filter(Boolean) : [], ids = new Set(want.map((e) => e.id)), out = { put: [], off: [], full: [], taken: [], marked: [] }, changed3 = [];
     let done = {};
     try {
-      done = JSON.parse(W43.localStorage.getItem(doneKey(W43))) || {};
+      done = JSON.parse(W44.localStorage.getItem(doneKey(W44))) || {};
     } catch (e) {
       done = {};
     }
     const remove = (slot) => {
       try {
-        if (typeof W43.InventoryRemove === "function") W43.InventoryRemove(P10, slot, false);
+        if (typeof W44.InventoryRemove === "function") W44.InventoryRemove(P10, slot, false);
         else P10.Appearance = P10.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
       } catch (e) {
         return false;
@@ -7878,7 +7878,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       if (itemIn(P10, slot)) remove(slot);
       const kind = picKind(slot), color = e.color || LAYERS_OF[kind + ":" + e.design] || "Default";
       try {
-        W43.InventoryWear(P10, e.design, slot, color, 0, P10.MemberNumber, null, false);
+        W44.InventoryWear(P10, e.design, slot, color, 0, P10.MemberNumber, null, false);
       } catch (err) {
         continue;
       }
@@ -7893,29 +7893,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }
     for (const k of Object.keys(done)) if (!ids.has(k) && now2 - done[k] > 60 * DAY) delete done[k];
     try {
-      W43.localStorage.setItem(doneKey(W43), JSON.stringify(done));
+      W44.localStorage.setItem(doneKey(W44), JSON.stringify(done));
     } catch (e) {
     }
     if (changed3.length) {
       try {
-        if (typeof W43.CharacterRefresh === "function") W43.CharacterRefresh(P10);
+        if (typeof W44.CharacterRefresh === "function") W44.CharacterRefresh(P10);
       } catch (e) {
       }
       try {
-        if (typeof W43.ChatRoomCharacterUpdate === "function") W43.ChatRoomCharacterUpdate(P10);
+        if (typeof W44.ChatRoomCharacterUpdate === "function") W44.ChatRoomCharacterUpdate(P10);
       } catch (e) {
       }
     }
     return out;
   }
-  var farmBrandWorn = (W43) => {
-    const id = farmOf(itemIn(W43.Player, BRAND_SLOT));
+  var farmBrandWorn = (W44) => {
+    const id = farmOf(itemIn(W44.Player, BRAND_SLOT));
     return !!(id && /^brand:/.test(id));
   };
   var DOSED_ONLY = /* @__PURE__ */ new Set(["GlowSlutGlowInk"]);
-  var dosed = (W43, C3) => {
+  var dosed = (W44, C3) => {
     try {
-      const D2 = W43.FarmhandDispensary;
+      const D2 = W44.FarmhandDispensary;
       return !!(D2 && typeof D2.dosedOf === "function" && C3 && D2.dosedOf(C3.MemberNumber));
     } catch (e) {
       return false;
@@ -7933,29 +7933,29 @@ One of mods you are using is using an old version of SDK. It will work for now b
     const f = it && it.Property && it.Property.FarmInk;
     return f && typeof f.trophy === "string" ? f.trophy : null;
   };
-  function trophyWorn(W43) {
+  function trophyWorn(W44) {
     const o = {};
     for (const s of INK_SLOTS) {
-      const id = trophyOf(itemIn(W43.Player, s));
+      const id = trophyOf(itemIn(W44.Player, s));
       if (id) o[id] = s;
     }
     return o;
   }
-  var roomSees = (W43, P10) => {
+  var roomSees = (W44, P10) => {
     try {
-      if (typeof W43.CharacterRefresh === "function") W43.CharacterRefresh(P10);
+      if (typeof W44.CharacterRefresh === "function") W44.CharacterRefresh(P10);
     } catch (e) {
     }
     try {
-      if (typeof W43.ChatRoomCharacterUpdate === "function") W43.ChatRoomCharacterUpdate(P10);
+      if (typeof W44.ChatRoomCharacterUpdate === "function") W44.ChatRoomCharacterUpdate(P10);
     } catch (e) {
     }
   };
-  function trophyWear(W43, t, slot) {
-    const P10 = W43.Player;
-    if (!P10 || !Array.isArray(P10.Appearance) || typeof W43.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
+  function trophyWear(W44, t, slot) {
+    const P10 = W44.Player;
+    if (!P10 || !Array.isArray(P10.Appearance) || typeof W44.InventoryWear !== "function") return { ok: false, why: "you're not in the game yet" };
     if (!t || typeof t.id !== "string" || !/^[a-z0-9-]{1,24}$/.test(t.id) || !LIVE_BY[t.design] || !DESIGNS.ink.has(t.design)) return { ok: false, why: "that isn't a trophy the farm gives" };
-    const worn2 = trophyWorn(W43);
+    const worn2 = trophyWorn(W44);
     if (worn2[t.id]) return { ok: true, slot: worn2[t.id], already: true };
     if (slot != null && !INK_SLOTS.includes(slot)) return { ok: false, why: "there's no slot by that name" };
     slot = slot || INK_SLOTS.find((s) => !itemIn(P10, s));
@@ -7965,100 +7965,100 @@ One of mods you are using is using an old version of SDK. It will work for now b
     }) };
     if (itemIn(P10, slot)) {
       try {
-        W43.InventoryRemove(P10, slot, false);
+        W44.InventoryRemove(P10, slot, false);
       } catch (e) {
         return { ok: false, why: "what's in " + SLOT_NAMES[slot] + " wouldn't come off" };
       }
     }
     try {
-      W43.InventoryWear(P10, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P10.MemberNumber, null, false);
+      W44.InventoryWear(P10, t.design, slot, LAYERS_OF["FarmInk:" + t.design] || "Default", 0, P10.MemberNumber, null, false);
     } catch (e) {
       return { ok: false, why: "the game wouldn't take it" };
     }
     const it = itemIn(P10, slot);
     if (!it || it.Asset.Name !== t.design) return { ok: false, why: "the game wouldn't take it" };
-    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W43, d.auto) : null;
+    const d = LIVE_BY[t.design], v = d.auto ? autoOf(W44, d.auto) : null;
     it.Property = Object.assign({}, it.Property, { FarmInk: cleanValues(Object.assign({}, v || {}, { trophy: t.id })) });
-    roomSees(W43, P10);
+    roomSees(W44, P10);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
-  function trophyOff(W43, id) {
-    const P10 = W43.Player, slot = P10 && trophyWorn(W43)[id];
+  function trophyOff(W44, id) {
+    const P10 = W44.Player, slot = P10 && trophyWorn(W44)[id];
     if (!slot) return { ok: true, already: true };
     try {
-      if (typeof W43.InventoryRemove === "function") W43.InventoryRemove(P10, slot, false);
+      if (typeof W44.InventoryRemove === "function") W44.InventoryRemove(P10, slot, false);
       else P10.Appearance = P10.Appearance.filter((it) => !(it && it.Asset && it.Asset.Group && it.Asset.Group.Name === slot));
     } catch (e) {
       return { ok: false, why: "it wouldn't come off" };
     }
-    roomSees(W43, P10);
+    roomSees(W44, P10);
     return { ok: true, slot, name: SLOT_NAMES[slot] };
   }
   var SLOT_OF = { 1: "FarmInk1", 2: "FarmInk2", 3: "FarmInk3", 4: "FarmInk4", brand: BRAND_SLOT };
-  var say = (W43, t) => {
+  var say = (W44, t) => {
     try {
-      if (typeof W43.ChatRoomSendLocal === "function") {
-        const d = W43.document.createElement("div");
+      if (typeof W44.ChatRoomSendLocal === "function") {
+        const d = W44.document.createElement("div");
         d.style.cssText = "color:#c79bd8;white-space:pre-wrap";
         d.textContent = "\u{1F58B}\uFE0F " + t;
-        W43.ChatRoomSendLocal(d.outerHTML);
+        W44.ChatRoomSendLocal(d.outerHTML);
       }
     } catch (e) {
     }
   };
-  function wornAll(W43) {
+  function wornAll(W44) {
     const out = [];
     for (const slot of [...INK_SLOTS, BRAND_SLOT]) {
-      const it = itemIn(W43.Player, slot);
+      const it = itemIn(W44.Player, slot);
       if (!it) continue;
       const d = LIVE_BY[it.Asset.Name];
       out.push({ slot, name: it.Asset.Name, title: TITLES[kindOf(slot) + ":" + it.Asset.Name] || it.Asset.Name, live: !!d, fields: d ? d.fields : [], auto: d ? d.auto || null : null, values: it.Property && it.Property.FarmInk || {} });
     }
     return out;
   }
-  var panelApi = (W43) => ({ worn: () => wornAll(W43), write: (slot, v) => write(W43, slot, v, true), command: (a) => inkCommand(W43, a) });
-  function inkCommand(W43, args) {
+  var panelApi = (W44) => ({ worn: () => wornAll(W44), write: (slot, v) => write(W44, slot, v, true), command: (a) => inkCommand(W44, a) });
+  function inkCommand(W44, args) {
     const a = String(args || "").trim(), m = /^(1|2|3|4|brand)\b\s*(.*)$/i.exec(a);
-    const worn2 = wornLive(W43);
-    if (!a && W43.document && W43.document.body) {
-      openInkPanel(W43, panelApi(W43));
+    const worn2 = wornLive(W44);
+    if (!a && W44.document && W44.document.body) {
+      openInkPanel(W44, panelApi(W44));
       return;
     }
-    if (/^why$/i.test(a)) return say(W43, whyText());
+    if (/^why$/i.test(a)) return say(W44, whyText());
     const sm = m && /^(size|wide|width|tall|height)\s+(\d{1,3})%?$/i.exec(m[2].trim());
     if (sm) {
       const slot2 = SLOT_OF[m[1].toLowerCase()], k = /^s/i.test(sm[1]) ? "sz" : /^w/i.test(sm[1]) ? "sw" : "sh", lim = k === "sz" ? [25, 400] : [50, 200];
       const v2 = Math.max(lim[0], Math.min(lim[1], Number(sm[2]))) / 100;
-      if (!itemIn(W43.Player, slot2)) return say(W43, "Nothin' in " + SLOT_NAMES[slot2] + ".");
-      write(W43, slot2, { [k]: v2 === 1 ? null : v2 }, true);
-      return say(W43, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
+      if (!itemIn(W44.Player, slot2)) return say(W44, "Nothin' in " + SLOT_NAMES[slot2] + ".");
+      write(W44, slot2, { [k]: v2 === 1 ? null : v2 }, true);
+      return say(W44, SLOT_NAMES[slot2] + ": " + { sz: "size", sw: "width", sh: "height" }[k] + " " + Math.round(v2 * 100) + "%.");
     }
     if (!m) {
-      if (!worn2.length) return say(W43, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
-      return say(W43, "Your live ink:\n" + worn2.map(({ slot: slot2, name, item }) => {
+      if (!worn2.length) return say(W44, "You've no live ink on. Pick one in the wardrobe (Farm Ink 1 to 4): the ones that say keeps count, a name, your number or your words. Then /ink <slot> <words> writes on it.");
+      return say(W44, "Your live ink:\n" + worn2.map(({ slot: slot2, name, item }) => {
         const d2 = LIVE_BY[name], own = item.Property && item.Property.FarmInk || {}, k = Object.keys(SLOT_OF).find((x) => SLOT_OF[x] === slot2);
         return "\u2022 " + k + ": " + d2.title + (own.t ? ' \xB7 "' + own.t + '"' : "") + (own.n != null ? " \xB7 " + own.n : "") + (own.list ? " \xB7 " + own.list.join(", ") : "") + (d2.auto ? own.manual ? " (your number, not the farm's)" : " (follows the farm)" : "");
       }).join("\n") + "\n/ink opens the ink panel \xB7 /ink <slot> <words> writes on it \xB7 /ink <slot> <number> sets a count \xB7 /ink <slot> a, b, c for a list \xB7 /ink <slot> auto follows the farm again \xB7 /ink <slot> clear \xB7 /ink <slot> size 150 (wide, tall)");
     }
-    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W43.Player, slot);
-    if (!it) return say(W43, "Nothin' in " + SLOT_NAMES[slot] + ".");
-    if (!isLive(it.Asset.Name)) return say(W43, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
+    const slot = SLOT_OF[m[1].toLowerCase()], rest = m[2].trim(), it = itemIn(W44.Player, slot);
+    if (!it) return say(W44, "Nothin' in " + SLOT_NAMES[slot] + ".");
+    if (!isLive(it.Asset.Name)) return say(W44, (TITLES["FarmInk:" + it.Asset.Name] || TITLES["FarmBrand:" + it.Asset.Name] || "That") + " doesn't take writin': it's drawn as it is.");
     const d = LIVE_BY[it.Asset.Name];
     let v;
-    if (!rest) return inkCommand(W43, "");
+    if (!rest) return inkCommand(W44, "");
     if (/^clear$/i.test(rest)) v = { t: null, n: null, num: null, list: null, more: null, rows: null, d: null, due: null, manual: null };
     else if (/^auto$/i.test(rest)) {
       v = { manual: null, n: null, list: null, more: null, rows: null };
     } else if (/^\d{1,9}$/.test(rest) && (d.fields.includes("n") || d.fields.includes("num"))) v = d.fields.includes("num") ? { num: Number(rest) } : { n: Number(rest), manual: true };
     else if (rest.includes(",") && d.fields.includes("list")) v = { list: rest.split(",").map((x) => x.trim()).filter(Boolean), manual: true };
     else if (d.fields.includes("t")) v = { t: rest };
-    else return say(W43, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
-    write(W43, slot, v, true);
-    if (/^auto$/i.test(rest)) refreshAuto(W43);
-    say(W43, "Written on " + d.title + ".");
+    else return say(W44, d.title + " takes " + (d.fields.includes("n") ? "a number" : d.fields.includes("num") ? "a number" : d.fields.includes("list") ? "names, with commas between" : "nothin'") + ".");
+    write(W44, slot, v, true);
+    if (/^auto$/i.test(rest)) refreshAuto(W44);
+    say(W44, "Written on " + d.title + ".");
   }
-  function farmInkEntry(W43) {
-    const PD = W43.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W43.PropertyDataEntry;
+  function farmInkEntry(W44) {
+    const PD = W44.PropertyData, PDE = typeof PropertyDataEntry !== "undefined" ? PropertyDataEntry : W44.PropertyDataEntry;
     if (!PD || typeof PDE !== "function" || PD.FarmInk) return false;
     const same = (a, b) => {
       try {
@@ -8081,9 +8081,9 @@ One of mods you are using is using an old version of SDK. It will work for now b
     });
     return true;
   }
-  function registerInk(W43, mod3) {
-    if (W43.__farmInk) return W43.__farmInk;
-    const st4 = W43.__farmInk = {
+  function registerInk(W44, mod3) {
+    if (W44.__farmInk) return W44.__farmInk;
+    const st4 = W44.__farmInk = {
       ready: false,
       slots: [...INK_SLOTS, BRAND_SLOT],
       designs: ink_designs_default.groups.FarmInk.length + ink_designs_default.groups.FarmBrand.length,
@@ -8093,7 +8093,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           counts = c;
           try {
-            refreshAuto(W43);
+            refreshAuto(W44);
           } catch (e) {
           }
         }
@@ -8103,26 +8103,26 @@ One of mods you are using is using an old version of SDK. It will work for now b
         if (c && typeof c === "object") {
           mine = c;
           try {
-            refreshAuto(W43);
+            refreshAuto(W44);
           } catch (e) {
           }
         }
       },
-      write: (slot, v) => write(W43, slot, v, true),
-      command: (a) => inkCommand(W43, a),
+      write: (slot, v) => write(W44, slot, v, true),
+      command: (a) => inkCommand(W44, a),
       // the farm's own ink (the Companion hands over the farm girl's list and the "Farm can ink me" switch)
-      farm: (list2, on4, opts) => farmInkSync(W43, list2, on4, void 0, opts),
-      farmBrandWorn: () => farmBrandWorn(W43),
+      farm: (list2, on4, opts) => farmInkSync(W44, list2, on4, void 0, opts),
+      farmBrandWorn: () => farmBrandWorn(W44),
       // trophies (the Companion's 🏆 Trophies row)
-      trophyWear: (t2, slot) => trophyWear(W43, t2, slot),
-      trophyOff: (id) => trophyOff(W43, id),
-      trophyWorn: () => trophyWorn(W43),
-      worn: () => wornLive(W43).map(({ slot, name }) => ({ slot, name }))
+      trophyWear: (t2, slot) => trophyWear(W44, t2, slot),
+      trophyOff: (id) => trophyOff(W44, id),
+      trophyWorn: () => trophyWorn(W44),
+      worn: () => wornLive(W44).map(({ slot, name }) => ({ slot, name }))
     };
     const hooks = () => {
       const hook5 = (name, pri, fn) => {
         try {
-          if (typeof W43[name] === "function") mod3.hookFunction(name, pri, fn);
+          if (typeof W44[name] === "function") mod3.hookFunction(name, pri, fn);
           else console.warn("[Farm ink] the game has no " + name);
         } catch (e) {
           console.warn("[Farm ink] couldn't hook " + name, e);
@@ -8143,7 +8143,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook5("AssetBuildDescription", 0, (args, next) => {
         const r = next(args);
         try {
-          describe(W43);
+          describe(W44);
         } catch (e) {
         }
         return r;
@@ -8161,14 +8161,14 @@ One of mods you are using is using an old version of SDK. It will work for now b
         const seen4 = /* @__PURE__ */ new Set(), notReady = [];
         const ready2 = (u) => {
           try {
-            const c = W43.GLDrawImageCache;
+            const c = W44.GLDrawImageCache;
             if (c && typeof c.has === "function" && c.has(u) && !c.get(u).isLoaded()) return false;
           } catch (e) {
           }
           return true;
         };
         const statue = (plain3, self, u, x, y, o) => {
-          const T3 = W43.__farmInkTint;
+          const T3 = W44.__farmInkTint;
           if (typeof T3 !== "function") return false;
           let t2;
           try {
@@ -8208,7 +8208,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const lm = src.indexOf("/live/") > 0 ? LIVE_SRC.exec(src) : null;
             if (lm) {
-              const u = liveSrc(W43, C3, lm[1], lm[2], lm[3]);
+              const u = liveSrc(W44, C3, lm[1], lm[2], lm[3]);
               seen4.add(lm[2]);
               if (!u) {
                 notReady.push(lm[2] + " (not drawn yet)");
@@ -8223,7 +8223,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
             }
             const sm = OURS.test(src) ? STILL_SRC.exec(src) : null;
             if (sm) {
-              if (DOSED_ONLY.has(sm[2]) && !dosed(W43, C3)) return void 0;
+              if (DOSED_ONLY.has(sm[2]) && !dosed(W44, C3)) return void 0;
               const it = stillItem(C3, sm[1], sm[2]);
               o = aged(sized(o, it), it, sm[3]);
               if (o.Alpha === 0) return void 0;
@@ -8237,7 +8237,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
         };
         const out = next([args[0], Object.assign({}, cb, { drawImage: wrap(cb.drawImage, cb.drawImage), drawImageBlink: wrap(cb.drawImageBlink, cb.drawImageBlink), drawImageColorize: wrap(cb.drawImageColorize, cb.drawImage), drawImageColorizeBlink: wrap(cb.drawImageColorizeBlink, cb.drawImageBlink) }), ...args.slice(2)]);
         try {
-          note2(W43, C3, seen4, notReady);
+          note2(W44, C3, seen4, notReady);
         } catch (e) {
         }
         return out;
@@ -8253,7 +8253,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
               back++;
             }
           }
-          if (back && typeof W43.CharacterLoadCanvas === "function") W43.CharacterLoadCanvas(C3);
+          if (back && typeof W44.CharacterLoadCanvas === "function") W44.CharacterLoadCanvas(C3);
         } catch (e) {
         }
         return r;
@@ -8270,8 +8270,8 @@ One of mods you are using is using an old version of SDK. It will work for now b
             back++;
           }
           if (back) {
-            if (typeof W43.CharacterRefresh === "function") W43.CharacterRefresh(C3, false);
-            if (args[2] && typeof W43.ChatRoomCharacterUpdate === "function") W43.ChatRoomCharacterUpdate(C3);
+            if (typeof W44.CharacterRefresh === "function") W44.CharacterRefresh(C3, false);
+            if (args[2] && typeof W44.ChatRoomCharacterUpdate === "function") W44.ChatRoomCharacterUpdate(C3);
           }
         } catch (e) {
         }
@@ -8280,13 +8280,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
       hook5("AssetLoadAll", 0, (args, next) => {
         const r = next(args);
         try {
-          addSlots(W43);
+          addSlots(W44);
         } catch (e) {
           console.warn("[Farm ink] couldn't add the slots again", e);
         }
         return r;
       });
-      if (typeof W43.ItemPropertiesGetBundleProperties === "function") hook5("ItemPropertiesGetBundleProperties", 0, (args, next) => {
+      if (typeof W44.ItemPropertiesGetBundleProperties === "function") hook5("ItemPropertiesGetBundleProperties", 0, (args, next) => {
         const r = next(args);
         try {
           const it = args[0];
@@ -8295,13 +8295,13 @@ One of mods you are using is using an old version of SDK. It will work for now b
         }
         return r;
       });
-      farmInkEntry(W43);
+      farmInkEntry(W44);
       hook5("ActivityOrgasmStart", 0, (args, next) => {
         try {
           const C3 = args[0];
-          if (C3 && typeof C3.IsPlayer === "function" && C3.IsPlayer() && !W43.ActivityOrgasmRuined) {
-            W43.localStorage.setItem(cumKey(W43), String(Date.now()));
-            setTimeout(() => refreshAuto(W43), 1e3);
+          if (C3 && typeof C3.IsPlayer === "function" && C3.IsPlayer() && !W44.ActivityOrgasmRuined) {
+            W44.localStorage.setItem(cumKey(W44), String(Date.now()));
+            setTimeout(() => refreshAuto(W44), 1e3);
           }
         } catch (e) {
         }
@@ -8309,53 +8309,53 @@ One of mods you are using is using an old version of SDK. It will work for now b
       });
     };
     const t = setInterval(() => {
-      if (!gameReady(W43)) return;
+      if (!gameReady(W44)) return;
       clearInterval(t);
       try {
         hooks();
-        addSlots(W43);
+        addSlots(W44);
         st4.ready = true;
       } catch (e) {
         console.warn("[Farm ink] couldn't add the slots", e);
       }
       loadLiveArt().then(() => {
         try {
-          for (const C3 of W43.ChatRoomCharacter || []) if (wornByLogo(C3) && typeof W43.CharacterLoadCanvas === "function") W43.CharacterLoadCanvas(C3);
+          for (const C3 of W44.ChatRoomCharacter || []) if (wornByLogo(C3) && typeof W44.CharacterLoadCanvas === "function") W44.CharacterLoadCanvas(C3);
         } catch (e) {
         }
       });
       try {
-        if (typeof W43.CommandCombine === "function") W43.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W43, a) }]);
+        if (typeof W44.CommandCombine === "function") W44.CommandCombine([{ Tag: "ink", Description: "[slot words]: your live farm ink (counts, names, your own words)", Action: (a) => inkCommand(W44, a) }]);
       } catch (e) {
       }
     }, 50);
     setInterval(() => {
       try {
-        if (W43.Player && W43.Player.Appearance) refreshAuto(W43);
+        if (W44.Player && W44.Player.Appearance) refreshAuto(W44);
       } catch (e) {
       }
     }, 10 * 6e4);
     try {
-      W43.addEventListener("farmhand-dispensary", (e) => {
+      W44.addEventListener("farmhand-dispensary", (e) => {
         const d = e && e.detail;
         if (!d || !(d.type === "dose" || d.type === "icons")) return;
-        const mn = d.type === "icons" ? d.from : W43.Player && W43.Player.MemberNumber;
-        const C3 = (W43.Player && W43.Player.MemberNumber === mn ? W43.Player : (W43.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
-        if (C3 && wearsDosedOnly(C3) && typeof W43.CharacterLoadCanvas === "function") W43.CharacterLoadCanvas(C3);
+        const mn = d.type === "icons" ? d.from : W44.Player && W44.Player.MemberNumber;
+        const C3 = (W44.Player && W44.Player.MemberNumber === mn ? W44.Player : (W44.ChatRoomCharacter || []).find((c) => c && c.MemberNumber === mn)) || null;
+        if (C3 && wearsDosedOnly(C3) && typeof W44.CharacterLoadCanvas === "function") W44.CharacterLoadCanvas(C3);
       });
     } catch (e) {
     }
     setInterval(() => {
       try {
         const now2 = Date.now();
-        for (const C3 of W43.ChatRoomCharacter || []) if (stillChanging(C3, now2) && typeof W43.CharacterLoadCanvas === "function") W43.CharacterLoadCanvas(C3);
+        for (const C3 of W44.ChatRoomCharacter || []) if (stillChanging(C3, now2) && typeof W44.CharacterLoadCanvas === "function") W44.CharacterLoadCanvas(C3);
       } catch (e) {
       }
     }, 30 * 6e4);
     return st4;
   }
   var DIAG = [];
-  function note2(W43, C3, seen4, notReady) {
+  function note2(W44, C3, seen4, notReady) {
     if (!C3 || !Array.isArray(C3.Appearance)) return;
     const pose2 = [].concat(C3.ActivePose || [], C3.Pose || []).join(",");
     if (/AllFours|Hogtied/.test(pose2)) return;
@@ -8387,7 +8387,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.133.0";
+  var VERSION = "0.134.0";
 
   // shared/species.js
   var WORDS = {
@@ -9568,11 +9568,11 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       }
       const MOULD = { ver: 0, lies: /* @__PURE__ */ new Set(), span: /* @__PURE__ */ new Map(), cover: /* @__PURE__ */ new Map(), items: /* @__PURE__ */ new Set(), mode: /* @__PURE__ */ new Map(), ext: /* @__PURE__ */ new Map(), img: /* @__PURE__ */ new Map(), prof: /* @__PURE__ */ new Map(), out: /* @__PURE__ */ new Map(), M: 150 };
       const mouldKey = (it) => it.Asset.Group.Name + "/" + it.Asset.Name;
-      const W43 = window;
-      const takesDrawings = () => typeof W43.GLDrawLoadTransient === "function";
+      const W44 = window;
+      const takesDrawings = () => typeof W44.GLDrawLoadTransient === "function";
       const mapSrc = host2.mapSrc || ((src) => {
-        if (typeof W43.DrawGetImage !== "function") return src;
-        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W43.DrawCacheImage, W43.DrawImageCache].filter((c) => c && typeof c.get === "function");
+        if (typeof W44.DrawGetImage !== "function") return src;
+        const lists = [typeof DrawCacheImage !== "undefined" ? DrawCacheImage : W44.DrawCacheImage, W44.DrawImageCache].filter((c) => c && typeof c.get === "function");
         if (!lists.length) return src;
         let seen4 = null;
         const kept2 = lists.map((c) => [c, Object.prototype.hasOwnProperty.call(c, "get"), c.get]);
@@ -9581,7 +9581,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             if (seen4 == null) seen4 = k;
             return { isLoaded: () => false, data: void 0, complete: false };
           };
-          W43.DrawGetImage(src);
+          W44.DrawGetImage(src);
         } catch (e) {
         } finally {
           for (const [c, own, g] of kept2) {
@@ -11083,7 +11083,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                   }
                   g.drawImage(B.mask, MX + B.mx - x, MY + B.my - y);
                   g.globalCompositeOperation = "source-over";
-                  const ho = herOutline(B), W44 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
+                  const ho = herOutline(B), W45 = fm.width, rgb2 = (q2, k) => "rgb(" + q2.map((u) => Math.max(0, Math.min(255, Math.round(u * k)))).join(",") + ")";
                   for (const hv of ho) {
                     const sv = fm.sides.find((q2) => q2.sd === hv.sd);
                     if (!sv) continue;
@@ -11092,7 +11092,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     for (let k = 0; k <= FRAME_N; k++) {
                       const a = k % FRAME_N, ta = a / FRAME_N * Math.PI * 2, on4 = !!sv.hit[a] && hv.edge[a] > 0 && Math.sin(ta) < 0.3 && Math.cos(ta) > -0.6;
                       if (on4) {
-                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W44 * 0.45;
+                        const t = a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[a] - W45 * 0.45;
                         (cur || (cur = [])).push([MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]);
                       } else if (cur) {
                         segs.push(cur);
@@ -11111,26 +11111,26 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
                     g.lineCap = "round";
                     g.lineJoin = "round";
                     for (const at of sv.att || []) {
-                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W44 * 0.45;
+                      const t = at.a / FRAME_N * Math.PI * 2, ux = Math.cos(t) * hv.sd, uy = Math.sin(t), rr = hv.edge[at.a] - W45 * 0.45;
                       segs.push([[MX + at.x, MY + at.y], [MX + hv.cx - x + ux * rr, MY + hv.cy - y + uy * rr]]);
                     }
                     for (const pts of segs) {
                       if (pts.length < 2) continue;
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 0.55);
-                      g.lineWidth = W44 + 1.5;
+                      g.lineWidth = W45 + 1.5;
                       g.stroke();
                       path(pts);
                       g.strokeStyle = rgb2(fm.col, 1);
-                      g.lineWidth = W44;
+                      g.lineWidth = W45;
                       g.stroke();
                       path(pts.map((p, i) => {
                         const q2 = pts[Math.min(pts.length - 1, i + 1)], pp = pts[Math.max(0, i - 1)], dx = q2[0] - pp[0], dy = q2[1] - pp[1], L = Math.hypot(dx, dy) || 1;
-                        return [p[0] - dy / L * W44 * 0.18, p[1] + dx / L * W44 * 0.18];
+                        return [p[0] - dy / L * W45 * 0.18, p[1] + dx / L * W45 * 0.18];
                       }));
                       g.globalAlpha = 0.55;
                       g.strokeStyle = rgb2(fm.hi, 1);
-                      g.lineWidth = Math.max(1, W44 * 0.22);
+                      g.lineWidth = Math.max(1, W45 * 0.22);
                       g.stroke();
                       g.globalAlpha = 1;
                     }
@@ -12538,12 +12538,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       if (st4) return stampCanvas(st4, o, o.skin || [236, 204, 196]);
       const K2 = KINDS5[o.kind] || KINDS5.human, skin = o.skin || [236, 204, 196], hard = !!o.hard;
       const full = Math.max(16, (o.inches || 6) * PX_PER_INCH), L = full * (hard ? 1.06 : 0.9 * (0.55 + 0.45 * K2.soft));
-      const W43 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
-      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W43 * 1.25 : 0;
+      const W44 = Math.max(7, (8 + full * 0.072) * (o.girth || 1) * (K2.slim || 1) * (hard ? 1.06 : 1));
+      const br = ballR(o.balls || 3), knotted = !!(o.knot || K2.knot), gap = K2.two ? W44 * 1.25 : 0;
       const col = K2.col || [skin[0], skin[1] * 0.93, skin[2] * 0.92], sh = K2.sheath === "skin" || !K2.sheath ? [skin[0] * 0.98, skin[1] * 0.93, skin[2] * 0.91] : K2.sheath;
       const bend = (hard ? 0.11 : 0.09) * L;
-      const widest = W43 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
-      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W43 : W43 * 1.2) + 10, down = Math.max(hard ? W43 * 1.5 : L + W43, drop2 + br * 1.5) + 12;
+      const widest = W44 * (1.7 + (knotted ? 0.9 : 0)) + gap + bend, drop2 = br * (1.15 + Math.min(0.6, br / 90));
+      const half = Math.max(widest, br * 2.1) + 10, up = (hard ? L + W44 : W44 * 1.2) + 10, down = Math.max(hard ? W44 * 1.5 : L + W44, drop2 + br * 1.5) + 12;
       const cv = document.createElement("canvas");
       cv.width = Math.ceil(half * 2);
       cv.height = Math.ceil(up + down);
@@ -12553,14 +12553,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       g.lineJoin = "round";
       g.lineCap = "round";
       const sack = () => {
-        const top = oy + W43 * 0.2, cy = top + drop2, r = br;
+        const top = oy + W44 * 0.2, cy = top + drop2, r = br;
         const path = () => {
           g.beginPath();
-          g.moveTo(ox - W43 * 0.9, top);
+          g.moveTo(ox - W44 * 0.9, top);
           g.bezierCurveTo(ox - r * 1.1, top + drop2 * 0.35, ox - r * 2.05, cy - r * 0.5, ox - r * 1.75, cy + r * 0.45);
           g.bezierCurveTo(ox - r * 1.5, cy + r * 1.3, ox - r * 0.35, cy + r * 1.4, ox, cy + r * 0.95);
           g.bezierCurveTo(ox + r * 0.35, cy + r * 1.28, ox + r * 1.5, cy + r * 1.18, ox + r * 1.72, cy + r * 0.35);
-          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W43 * 0.9, top);
+          g.bezierCurveTo(ox + r * 2, cy - r * 0.55, ox + r * 1.1, top + drop2 * 0.35, ox + W44 * 0.9, top);
           g.closePath();
         };
         const grad = g.createRadialGradient(ox - r * 0.5, cy - r * 0.2, r * 0.2, ox, cy + r * 0.1, r * 2.3);
@@ -12606,8 +12606,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       };
       const shaft = (dx, lean) => {
         const dir = hard ? -1 : 1, N3 = 56, kn = (t) => knotted && hard ? 0.85 * Math.pow(Math.max(0, 1 - Math.pow((t - 0.2) / 0.105, 2)), 0.5) : 0;
-        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W43 * 0.15)];
-        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W43;
+        const cen = (t) => [ox + dx + (lean + Math.sin(t * Math.PI * 0.85) * bend) * (dx < 0 ? -1 : 1) * (K2.two ? 1 : 1) + lean * t * 6, oy + dir * (t * L) + (hard ? 0 : W44 * 0.15)];
+        const wd = (t) => Math.max(0.02, K2.w(t, hard) + kn(t)) * W44;
         const L0 = [], R0 = [];
         for (let i = 0; i <= N3; i++) {
           const t = i / N3, c = cen(t), c2 = cen(Math.min(1, t + 0.01)), c1 = cen(Math.max(0, t - 0.01));
@@ -12639,7 +12639,7 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         along.addColorStop(1, rgb2(K2.tipCol, 1.04));
         g.fillStyle = along;
         g.fillRect(0, 0, cv.width, cv.height);
-        const across = g.createLinearGradient(ox + dx - W43 * 1.6, 0, ox + dx + W43 * 1.6, 0);
+        const across = g.createLinearGradient(ox + dx - W44 * 1.6, 0, ox + dx + W44 * 1.6, 0);
         across.addColorStop(0.12, "rgba(110,50,48,0.34)");
         across.addColorStop(0.36, "rgba(255,255,255,0.10)");
         across.addColorStop(0.6, "rgba(0,0,0,0)");
@@ -12651,14 +12651,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.strokeStyle = line3(col);
           g.lineWidth = 1.2;
           g.beginPath();
-          g.moveTo(c[0] - W43 * 1.4, c[1]);
-          g.quadraticCurveTo(c[0], c[1] + dir * W43 * 0.5, c[0] + W43 * 1.4, c[1]);
+          g.moveTo(c[0] - W44 * 1.4, c[1]);
+          g.quadraticCurveTo(c[0], c[1] + dir * W44 * 0.5, c[0] + W44 * 1.4, c[1]);
           g.stroke();
           g.fillStyle = "rgba(222,150,152,0.45)";
           for (const [a, b2, r] of [[-0.4, 0.7, 0.3], [0.35, 0.78, 0.22], [0, 0.9, 0.3], [-0.3, 0.6, 0.16]]) {
             const c3 = cen(b2);
             g.beginPath();
-            g.ellipse(c3[0] + a * W43, c3[1], r * W43, r * W43 * 1.5, 0, 0, Math.PI * 2);
+            g.ellipse(c3[0] + a * W44, c3[1], r * W44, r * W44 * 1.5, 0, 0, Math.PI * 2);
             g.fill();
           }
         }
@@ -12683,15 +12683,15 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           g.stroke();
           const e = cen(0.985);
           g.beginPath();
-          g.moveTo(e[0], e[1] - dir * W43 * 0.25);
-          g.lineTo(e[0], e[1] + dir * W43 * 0.12);
+          g.moveTo(e[0], e[1] - dir * W44 * 0.25);
+          g.lineTo(e[0], e[1] + dir * W44 * 0.12);
           g.stroke();
           if (K2.cleft) {
             const a = cen(K2.headAt + 0.02), b2 = cen(0.97);
             g.globalAlpha = 0.5;
             g.beginPath();
             g.moveTo(a[0], a[1]);
-            g.quadraticCurveTo(a[0] + W43 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
+            g.quadraticCurveTo(a[0] + W44 * 0.12, (a[1] + b2[1]) / 2, b2[0], b2[1]);
             g.stroke();
             g.globalAlpha = 1;
           }
@@ -12721,8 +12721,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         if (false) {
           g.beginPath();
           const a = cen(0.2), b2 = cen(0.45), c4 = cen(0.68);
-          g.moveTo(a[0] - W43 * 0.3, a[1]);
-          g.bezierCurveTo(b2[0] - W43 * 0.8, b2[1], b2[0] + W43 * 0.4, b2[1], c4[0] - W43 * 0.1, c4[1]);
+          g.moveTo(a[0] - W44 * 0.3, a[1]);
+          g.bezierCurveTo(b2[0] - W44 * 0.8, b2[1], b2[0] + W44 * 0.4, b2[1], c4[0] - W44 * 0.1, c4[1]);
           g.stroke();
         }
         {
@@ -12742,18 +12742,18 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.beginPath();
             g.ellipse(c[0] - w * 0.42, c[1], w * 0.14, w * 0.3, 0.3, 0, Math.PI * 2);
             g.fill();
-            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W43 * 0.9);
+            const r0 = cen(K2.headAt - 0.03), sh2 = g.createLinearGradient(0, r0[1], 0, r0[1] - dir * W44 * 0.9);
             sh2.addColorStop(0, "rgba(110,50,48,0.30)");
             sh2.addColorStop(1, "rgba(110,50,48,0)");
             g.fillStyle = sh2;
-            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W43 * 0.9), cv.width, W43 * 0.9);
+            g.fillRect(0, Math.min(r0[1], r0[1] - dir * W44 * 0.9), cv.width, W44 * 0.9);
           }
         }
         g.restore();
         if (K2.barbs) {
           g.fillStyle = line3(col);
           for (let t = 0.45; t < 0.92; t += 0.1) for (const sd of [0, 1]) {
-            const i = Math.round(t * N3), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W43 * 0.22);
+            const i = Math.round(t * N3), p = (sd ? R0 : L0)[i], c = cen(t), ux2 = (p[0] - c[0]) / (wd(t) || 1), uy2 = (p[1] - c[1]) / (wd(t) || 1), s2 = Math.max(1.6, W44 * 0.22);
             g.beginPath();
             g.moveTo(p[0], p[1] - dir * s2 * 0.6);
             g.lineTo(p[0] + ux2 * s2 * 1.3, p[1] + uy2 * s2 * 1.3 - dir * s2 * 1.4);
@@ -12775,14 +12775,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           const cE = cen(M / N3);
-          g.quadraticCurveTo(cE[0], cE[1] + dir * W43 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
+          g.quadraticCurveTo(cE[0], cE[1] + dir * W44 * 0.5, cE[0] + (R0[M][0] - cE[0]) * sw, cE[1] + (R0[M][1] - cE[1]) * sw);
           for (let i = M; i >= 0; i--) {
             const c = cen(i / N3), p = R0[i];
             g.lineTo(c[0] + (p[0] - c[0]) * sw, c[1] + (p[1] - c[1]) * sw);
           }
           g.closePath();
         };
-        const sg = g.createLinearGradient(ox + dx - W43 * 1.6, 0, ox + dx + W43 * 1.6, 0);
+        const sg = g.createLinearGradient(ox + dx - W44 * 1.6, 0, ox + dx + W44 * 1.6, 0);
         sg.addColorStop(0, rgb2(sh, 0.97));
         sg.addColorStop(0.36, rgb2(sh, 1));
         sg.addColorStop(1, rgb2(sh, 0.96));
@@ -12808,12 +12808,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         shafts();
       }
       g.globalCompositeOperation = "destination-out";
-      const melt2 = g.createLinearGradient(0, oy - W43 * 0.5, 0, oy + W43 * 0.7);
+      const melt2 = g.createLinearGradient(0, oy - W44 * 0.5, 0, oy + W44 * 0.7);
       melt2.addColorStop(0, "rgba(0,0,0,1)");
       melt2.addColorStop(1, "rgba(0,0,0,0)");
       if (!hard) {
         g.fillStyle = melt2;
-        g.fillRect(0, oy - W43 * 1.4, cv.width, W43 * 2.1);
+        g.fillRect(0, oy - W44 * 1.4, cv.width, W44 * 2.1);
       }
       g.globalCompositeOperation = "source-over";
       return cv;
@@ -15509,14 +15509,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
       c.height = img2.height;
       const x = c.getContext("2d");
       x.drawImage(img2, 0, 0);
-      const W43 = c.width, H2 = c.height, d = x.getImageData(0, 0, W43, H2).data, seen4 = new Uint8Array(W43 * H2), out = [];
-      for (let i = 0; i < W43 * H2; i++) {
+      const W44 = c.width, H2 = c.height, d = x.getImageData(0, 0, W44, H2).data, seen4 = new Uint8Array(W44 * H2), out = [];
+      for (let i = 0; i < W44 * H2; i++) {
         if (seen4[i] || d[i * 4 + 3] < 16) continue;
         const q2 = [i];
         seen4[i] = 1;
-        let x0 = W43, y0 = H2, x1 = 0, y1 = 0, n = 0;
+        let x0 = W44, y0 = H2, x1 = 0, y1 = 0, n = 0;
         while (q2.length) {
-          const p = q2.pop(), px = p % W43, py = p / W43 | 0;
+          const p = q2.pop(), px = p % W44, py = p / W44 | 0;
           n++;
           if (px < x0) x0 = px;
           if (px > x1) x1 = px;
@@ -15524,8 +15524,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
           if (py > y1) y1 = py;
           for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
             const nx = px + dx, ny = py + dy;
-            if (nx < 0 || ny < 0 || nx >= W43 || ny >= H2) continue;
-            const k = ny * W43 + nx;
+            if (nx < 0 || ny < 0 || nx >= W44 || ny >= H2) continue;
+            const k = ny * W44 + nx;
             if (!seen4[k] && d[k * 4 + 3] >= 16) {
               seen4[k] = 1;
               q2.push(k);
@@ -20521,14 +20521,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         return false;
       }
     }
-    let theirs2 = false;
+    let theirs3 = false;
     for (const k of wakeHooks) {
       try {
-        theirs2 = !!k.stop() || theirs2;
+        theirs3 = !!k.stop() || theirs3;
       } catch (e) {
       }
     }
-    const farms = !theirs2 && !!T.session && !T.session.keepOff;
+    const farms = !theirs3 && !!T.session && !T.session.keepOff;
     wake2();
     try {
       if (farms && ctx.ask && ctx.botHere()) ctx.ask("wake");
@@ -34240,11 +34240,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!outfit || !Array.isArray(outfit.items)) return { ok: false, why: "that outfit didn't come through right" };
     const cur = window.ServerAppearanceBundle(P4().Appearance), stuck = lockedGroups2();
     const usable = outfit.items.filter(known2), miss = outfit.items.filter((it) => it && !known2(it));
-    const mine5 = new Set(usable.map((i) => i.Group)), theirs2 = new Set(miss.map((i) => i.Group).filter((g) => !mine5.has(g)));
+    const mine5 = new Set(usable.map((i) => i.Group)), theirs3 = new Set(miss.map((i) => i.Group).filter((g) => !mine5.has(g)));
     const next = cur.filter((b) => {
       if (stuck.has(b.Group)) return true;
       const g = groupOf2(b.Group);
-      if (isClothes(g)) return BODY_BITS.test(b.Group) && !mine5.has(b.Group) || theirs2.has(b.Group);
+      if (isClothes(g)) return BODY_BITS.test(b.Group) && !mine5.has(b.Group) || theirs3.has(b.Group);
       return !mine5.has(b.Group);
     });
     let worn2 = 0, locks = 0, skipped2 = 0;
@@ -35011,6 +35011,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (!(ctx3.quiet && ctx3.quiet())) ctx3.local("You're led " + (m.why ? m.why : "along") + "\u2026", "#c9a35b", true);
     startWalk({ id: m.id, to, path, i: 0, last: { X: from.X, Y: from.Y }, stuck: Date.now(), retried: false });
   }
+  function walkTo(to, line3) {
+    if (!mapOn() || typeof W24.ChatRoomMapViewMove !== "function") return "You can only be walked somewhere on a map room's map, sugar.";
+    if (walk && !walk.own) return "You're already bein' walked somewhere, sugar.";
+    const from = W24.Player.MapData.Pos, path = findPath(from, to);
+    if (!path) return "There's no way through from here, sugar.";
+    if (!path.length) return "";
+    if (line3 && ctx3) ctx3.local(line3, "#c9a35b", true);
+    startWalk({ id: 0, own: true, to, path, i: 0, last: { X: from.X, Y: from.Y }, stuck: Date.now(), retried: false });
+    return "";
+  }
   var stepping = false;
   function startWalk(w) {
     walk = w;
@@ -35024,7 +35034,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const end2 = (ok2) => {
       if (walk === w) walk = null;
       stepping = false;
-      if (w && !w.heel) ctx3.toBot(ok2 ? "leadOk" : "leadNo", { id: w.id });
+      if (w && !w.heel && !w.own) ctx3.toBot(ok2 ? "leadOk" : "leadNo", { id: w.id });
     };
     if (!w) {
       stepping = false;
@@ -37977,10 +37987,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const want = unitName(D.unit), pet = visorPetName(), rule = nameRule(true);
     if (pet && String(P10.Nickname || "") === pet) {
       tell3("\u{1F916} Your visor's name holds, so your name in the room stays " + pet + ". The farm calls you " + want + " all the same.");
+      nameHeld("their visor's pet name holds");
       return false;
     }
     if (rule) {
       tell3("\u{1F916} Your name in the room can't change: " + rule + ". The farm calls you " + want + " all the same.");
+      nameHeld(theirs2(rule));
       return false;
     }
     const was2 = String(P10.Nickname || "");
@@ -37996,11 +38008,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     if (r) {
       tell3("\u{1F916} Your name in the room can't change: " + (r === "NicknameLocked" ? "your owner keeps it" : "the game won't take it") + ". The farm calls you " + want + " all the same.");
+      nameHeld(r === "NicknameLocked" ? "their owner keeps it" : "the game won't take it");
       return false;
     }
     D.nick = { was: was2, want };
     save5(true);
+    nameHeld("");
     return true;
+  }
+  var theirs2 = (t) => String(t).replace(/\byour\b/g, "their").replace(/\byou\b/g, "them");
+  function nameHeld(why) {
+    if (!D || (D.nameHeld || "") === why) return;
+    D.nameHeld = why;
+    save5(true);
+    toBotState();
   }
   function nickOff(d) {
     const x = d || D, P10 = W28.Player;
@@ -38025,6 +38046,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         D.nick = null;
         save5(true);
         tell3("\u{1F916} " + (rule ? "Your name's held: " + rule : "Somethin' else keeps puttin' your name back") + ", so the program stops fightin' it. The farm calls you " + unitName(D.unit) + " all the same.");
+        nameHeld(rule ? theirs2(rule) : "somethin' keeps puttin' their name back");
         return;
       }
       nickFights.push(Date.now());
@@ -38090,7 +38112,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function toBotState() {
     try {
-      if (D && ctx5.botHere()) ctx5.toBot("drone", { on: true, kind: D.type, unit: D.unit, hard: D.hard, left: D.left, how: D.how, by: D.by, since: D.since, x: D.x || {}, display: D.display || "jar" });
+      if (D && ctx5.botHere()) ctx5.toBot("drone", { on: true, kind: D.type, unit: D.unit, hard: D.hard, left: D.left, how: D.how, by: D.by, since: D.since, x: D.x || {}, display: D.display || "jar", held: D.nameHeld || "" });
     } catch (e) {
     }
   }
@@ -38795,6 +38817,41 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     return best;
   }
+  function nearestFor(k) {
+    if (!inRoom3() || !mapOn2()) return null;
+    const at = W29.Player.MapData.Pos, M = W29.MapManager.Map, far = (x, y) => Math.max(Math.abs(x - at.X), Math.abs(y - at.Y));
+    let best = null;
+    const take2 = (X, Y, name) => {
+      const d = far(X, Y);
+      if (d > 1 && (!best || d < best.d)) best = { X, Y, name, d };
+    };
+    if (farmSpots.list.length && farmSpots.room === String(W29.ChatRoomData && W29.ChatRoomData.Name || "")) {
+      for (const s of farmSpots.list) if (s.ks.includes(k)) take2(s.X, s.Y, s.name);
+    }
+    if (best) return best;
+    const wide = W29.ChatRoomMapViewWidth || 40, high = W29.ChatRoomMapViewHeight || 40;
+    for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) {
+      let o = null, t = null;
+      try {
+        o = M.getObject(x, y);
+        t = M.getTile(x, y);
+      } catch (e) {
+        continue;
+      }
+      const os = o && o.Style ? String(o.Style) : "", ts = t && t.Style ? String(t.Style) : "";
+      if (k === "sleep") {
+        if (MAP_BEDS[os]) take2(x, y, "the bed");
+        continue;
+      }
+      const hit = (MAP_OBJ[os] || []).find(([need]) => need === k);
+      if (hit) {
+        take2(x, y, hit[1]);
+        continue;
+      }
+      if (k === "water" && t && t.Type === "Water" && MAP_WATER[ts]) take2(x, y, MAP_WATER[ts]);
+    }
+    return best;
+  }
   var sleepRate = () => {
     const a = asleepFace(), b = bedMult();
     return a || b > 1 ? b * (a ? 5 : 1) : 0;
@@ -39298,6 +39355,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
     if (on2("water")) h2 += "<button type='button' data-do='drink'" + (bowl || sW ? "" : " disabled") + " title='" + (bowl ? "From your bowl" : sW ? esc3("At " + sW.name) : "Nothin' to drink here: a bowl in front of you, or water beside you on the map") + "'>\u{1F4A7} Drink</button>";
     if (on2("sleep") && !D2) h2 += asleep ? "<button type='button' data-do='wake'>\u2600\uFE0F Wake up</button>" : "<button type='button' data-do='sleep'>\u{1F634} Curl up and sleep</button>";
     h2 += "</div>";
+    const go = [];
+    if (on2("food") && !bowl && !sF) {
+      const t = nearestFor("food");
+      if (t) go.push(["food", t]);
+    }
+    if (on2("water") && !bowl && !sW) {
+      const t = nearestFor("water");
+      if (t && !go.some(([, g]) => g.X === t.X && g.Y === t.Y)) go.push(["water", t]);
+    }
+    if (on2("sleep") && !D2 && !asleep && !spotFor("sleep")) {
+      const t = nearestFor("sleep");
+      if (t) go.push(["sleep", t]);
+    }
+    if (go.length) h2 += "<div>" + go.map(([k, t]) => "<button type='button' data-do='go:" + k + "' title='" + esc3("Walks you there, a step at a time") + "'>\u{1F6B6} To " + esc3(t.name) + "</button>").join("") + "</div>";
     const here2 = new Set((W29.ChatRoomCharacter || []).map((c) => c && Number(c.MemberNumber)));
     const others6 = Object.entries(N.others).filter(([mn]) => here2.has(Number(mn)));
     if (others6.length) {
@@ -39323,6 +39394,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     else if (what === "wake") needsSleep(false);
     else if (/^give:/.test(what)) why = needsGiveTo(Number(mn), what.slice(5));
     else if (what === "click" && ctx6.click) why = ctx6.click(Number(mn), 1) || "";
+    else if (/^go:/.test(what)) {
+      const t = nearestFor(what.slice(3));
+      why = !t ? "There's nowhere near to go for that, sugar." : walkTo({ X: t.X, Y: t.Y }, drone() ? "Its feet carry it to " + t.name + ", one step at a time\u2026" : "Your feet carry you off to " + t.name + "\u2026");
+    }
     if (why) ctx6.toChat(why, "#c9a35b", true);
     hud2(true);
   }
@@ -42461,11 +42536,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       this.el.addEventListener("keydown", (e) => e.stopPropagation());
       this.quietUntil = 0;
       this.pending = false;
-      const busy = () => {
+      const busy2 = () => {
         this.quietUntil = Date.now() + 900;
         this.later();
       };
-      for (const ev of ["touchmove", "wheel", "scroll"]) this.el.addEventListener(ev, busy, { passive: true, capture: true });
+      for (const ev of ["touchmove", "wheel", "scroll"]) this.el.addEventListener(ev, busy2, { passive: true, capture: true });
       this.el.addEventListener("focusout", () => setTimeout(() => this.later(), 300));
       const vp = () => doc2.querySelector('meta[name="viewport"]');
       let vpWas = null;
@@ -43741,8 +43816,65 @@ The drones never all make it to the case. %u stays as it is, achin'.
     };
   }
 
-  // extension/src/homeward.js
+  // extension/src/fishing.js
   var W39 = window;
+  var busy = false;
+  function onFishReel(m, toBot2, toChat2) {
+    const id = String(m.id || "");
+    let answered = false;
+    const answer2 = (won, why) => {
+      if (answered) return;
+      answered = true;
+      busy = false;
+      toBot2("fishReeled", { id, won: !!won, why });
+    };
+    if (busy || typeof W39.MiniGameStart !== "function" || W39.CurrentScreen !== "ChatRoom" || W39.CurrentCharacter) {
+      answer2(false, "busy");
+      return;
+    }
+    const diff = Math.max(0, Math.min(9, Math.round(Number(m.diff) || 0)));
+    busy = true;
+    toChat2("\u{1F3A3} It bites! Click to start, then keep your balance on the bank: click to lean, and stay in the middle till the time runs out.", "#5ba8c9", true);
+    try {
+      W39.MiniGameStart("GetUp", diff, async () => {
+        const won = !!W39.MiniGameVictory;
+        try {
+          await W39.CommonSetScreen("Online", "ChatRoom");
+        } catch (e) {
+          console.warn("[Farmhand Companion] fish: back to the room:", e);
+        }
+        answer2(won, "game");
+      });
+    } catch (e) {
+      console.warn("[Farmhand Companion] fish:", e);
+      answer2(false, "busy");
+      return;
+    }
+    const giveUp = () => {
+      if (answered) return;
+      if (W39.CurrentScreen === "GetUp") {
+        try {
+          W39.MiniGameVictory = false;
+          W39.MiniGameEnded = true;
+          W39.MiniGameEnd();
+          return;
+        } catch (e) {
+          try {
+            W39.CommonSetScreen("Online", "ChatRoom");
+          } catch (e2) {
+          }
+        }
+      }
+      answer2(false, "slow");
+    };
+    setTimeout(() => {
+      if (!W39.MiniGameStarted) giveUp();
+    }, 2e4);
+    setTimeout(giveUp, 45e3);
+  }
+
+  // extension/src/homeward.js
+  var W40 = window;
   var KEY10 = "fhc-home";
   var WARN_S = 30;
   var SAFE_MIN = 30;
@@ -43774,9 +43906,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const d = new Date(t);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   };
-  var loggedIn = () => !!(W39.Player && W39.Player.MemberNumber) && W39.CurrentScreen !== "Login" && W39.CurrentScreen !== "Relog";
-  var inRoom4 = () => W39.CurrentScreen === "ChatRoom" && !!W39.ChatRoomData;
-  var atFarm = (h2) => inRoom4() && !!h2 && String(W39.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
+  var loggedIn = () => !!(W40.Player && W40.Player.MemberNumber) && W40.CurrentScreen !== "Login" && W40.CurrentScreen !== "Relog";
+  var inRoom4 = () => W40.CurrentScreen === "ChatRoom" && !!W40.ChatRoomData;
+  var atFarm = (h2) => inRoom4() && !!h2 && String(W40.ChatRoomData.Name || "").toLowerCase() === String(h2.room || "").toLowerCase();
   function tell6(text3) {
     try {
       if (inRoom4() && deps.say) {
@@ -43786,7 +43918,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
     try {
-      if (typeof W39.ServerShowBeep === "function") W39.ServerShowBeep(text3, 8e3, { silent: false });
+      if (typeof W40.ServerShowBeep === "function") W40.ServerShowBeep(text3, 8e3, { silent: false });
     } catch (e) {
     }
   }
@@ -43845,18 +43977,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function homeLocalPass() {
     const h2 = load9();
     if (!h2) return null;
-    const theirs2 = (l2) => l2 && h2.off && Number(l2.at) ? Object.assign({}, l2, { at: Number(l2.at) - h2.off }) : l2;
+    const theirs3 = (l2) => l2 && h2.off && Number(l2.at) ? Object.assign({}, l2, { at: Number(l2.at) - h2.off }) : l2;
     if (Array.isArray(h2.locals) && h2.locals.length) {
       const l2 = h2.locals.shift();
       if (!h2.locals.length) delete h2.locals;
       save8(h2);
-      return theirs2(l2);
+      return theirs3(l2);
     }
     if (!h2.local) return null;
     const l = h2.local;
     delete h2.local;
     save8(h2);
-    return theirs2(l);
+    return theirs3(l);
   }
   function takeGift(h2) {
     return Array.isArray(h2.giftBy) && h2.giftBy.length ? h2.giftBy.shift() : 0;
@@ -43868,9 +44000,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function homeHeld() {
-    const h2 = load9(), me9 = W39.Player && W39.Player.MemberNumber;
+    const h2 = load9(), me9 = W40.Player && W40.Player.MemberNumber;
     if (!h2 || !atFarm(h2) || !Array.isArray(h2.props) || !h2.props.length) return false;
-    return (W39.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== me9 && h2.props.includes(c.MemberNumber));
+    return (W40.ChatRoomCharacter || []).some((c) => c && c.MemberNumber !== me9 && h2.props.includes(c.MemberNumber));
   }
   function homeGate(botHere3, ro, d) {
     const now2 = Date.now();
@@ -43911,10 +44043,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     return true;
   }
   async function farmOpen(h2) {
-    if (typeof W39.ServerRoomSearch !== "function" || !h2) return null;
+    if (typeof W40.ServerRoomSearch !== "function" || !h2) return null;
     try {
       const want = String(h2.room || "").toLowerCase();
-      const r = await W39.ServerRoomSearch(String(h2.room || "").slice(0, 20), { Language: "", Space: h2.space || "X", FullRooms: true });
+      const r = await W40.ServerRoomSearch(String(h2.room || "").slice(0, 20), { Language: "", Space: h2.space || "X", FullRooms: true });
       if (!r || r.error || !Array.isArray(r.value)) return null;
       return r.value.some((x) => String(x && x.Name || "").toLowerCase() === want);
     } catch (e) {
@@ -43958,15 +44090,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       tell6("\u{1F9ED} Home to the farm you go, sugar.");
       try {
-        if (typeof W39.ServerPlayerIsInChatRoom === "function" && W39.ServerPlayerIsInChatRoom() && typeof W39.ChatRoomLeave === "function") W39.ChatRoomLeave(true);
+        if (typeof W40.ServerPlayerIsInChatRoom === "function" && W40.ServerPlayerIsInChatRoom() && typeof W40.ChatRoomLeave === "function") W40.ChatRoomLeave(true);
       } catch (e) {
       }
-      if (typeof W39.ChatSearchStart === "function") await W39.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
-      for (let i = 0; i < 20 && W39.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
+      if (typeof W40.ChatSearchStart === "function") await W40.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      for (let i = 0; i < 20 && W40.CurrentScreen !== "ChatSearch"; i++) await sleep(500);
       let res = null;
-      if (typeof W39.ServerRoomJoin === "function") res = await W39.ServerRoomJoin(h2.room);
+      if (typeof W40.ServerRoomJoin === "function") res = await W40.ServerRoomJoin(h2.room);
       else {
-        W39.ServerSend("ChatRoomJoin", { Name: h2.room });
+        W40.ServerSend("ChatRoomJoin", { Name: h2.room });
         res = null;
       }
       const err = res && res.error ? String(res.error.message || res.error) : "";
@@ -43993,8 +44125,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     walking = true;
     try {
       tell6("\u{1F9ED} The farm girl walks you out to the gate, sugar. Half an hour: back by " + clock6(h2.until) + ", or she whistles you home.");
-      if (typeof W39.ChatRoomLeave === "function") W39.ChatRoomLeave(true);
-      if (typeof W39.ChatSearchStart === "function") await W39.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
+      if (typeof W40.ChatRoomLeave === "function") W40.ChatRoomLeave(true);
+      if (typeof W40.ChatSearchStart === "function") await W40.ChatSearchStart(h2.space || "X", ["Room", "MainHall"], { Background: "Introduction" });
     } catch (e) {
       console.warn("[Farmhand Companion] walkin' out:", e);
     } finally {
@@ -44003,13 +44135,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var logV = (n, g) => {
     try {
-      return Number(W39.LogValue(n, g)) || 0;
+      return Number(W40.LogValue(n, g)) || 0;
     } catch (e) {
       return 0;
     }
   };
   function clubHolds() {
-    const t = Number(W39.CurrentTime) || Date.now();
+    const t = Number(W40.CurrentTime) || Date.now();
     return logV("Locked", "Cell") > t || logV("Committed", "Asylum") > t;
   }
   function homeTick() {
@@ -44039,7 +44171,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     if (retryAt > now2) return;
     if (clubHolds()) return;
-    if (BUSY.has(String(W39.CurrentScreen || ""))) {
+    if (BUSY.has(String(W40.CurrentScreen || ""))) {
       if (!busySince) busySince = now2;
       if (now2 - busySince < BUSY_MAX) return;
     } else busySince = 0;
@@ -44066,7 +44198,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return;
     }
     if (h2.closedUntil > now2 || looking || countdown) return;
-    if (typeof W39.ServerRoomSearch === "function" && !(h2.openAt > now2 - 2 * 6e4)) {
+    if (typeof W40.ServerRoomSearch === "function" && !(h2.openAt > now2 - 2 * 6e4)) {
       looking = true;
       farmOpen(h2).then((open2) => {
         looking = false;
@@ -44154,7 +44286,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/chatlog.js
-  var W40 = window;
+  var W41 = window;
   var KEY11 = "farmhand-chatlog";
   var MAX3 = 1500;
   var CHUNK = 6e3;
@@ -44166,7 +44298,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var saveT = null;
   var recent2 = /* @__PURE__ */ new Map();
   try {
-    const v = JSON.parse(W40.localStorage.getItem(KEY11));
+    const v = JSON.parse(W41.localStorage.getItem(KEY11));
     if (Array.isArray(v)) rows2 = v.slice(-MAX3);
   } catch (e) {
     rows2 = [];
@@ -44175,7 +44307,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       try {
-        W40.localStorage.setItem(KEY11, JSON.stringify(rows2));
+        W41.localStorage.setItem(KEY11, JSON.stringify(rows2));
       } catch (e) {
         rows2 = rows2.slice(-300);
       }
@@ -44203,7 +44335,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
   }
   function flush2() {
-    if (!on3() || !rows2.length || !botHere() || typeof W40.ServerSend !== "function") return;
+    if (!on3() || !rows2.length || !botHere() || typeof W41.ServerSend !== "function") return;
     let sent2 = 0;
     for (let part = 0; part < 4 && rows2.length; part++) {
       const batch = [];
@@ -44215,7 +44347,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         size2 += s;
       }
       try {
-        W40.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
+        W41.ServerSend("ChatRoomChat", makeMsg("chatlog", { rows: batch }, botMn));
         sent2 += batch.length;
       } catch (e) {
         rows2 = batch.concat(rows2);
@@ -44279,7 +44411,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/keys.js
-  var W41 = window;
+  var W42 = window;
   var KEY12 = "fhc-wards";
   var wards = {};
   var loadWards = () => {
@@ -44297,14 +44429,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
     } catch (e) {
     }
   };
-  var me8 = () => W41.Player && W41.Player.MemberNumber || 0;
-  var here = (mn) => (W41.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
+  var me8 = () => W42.Player && W42.Player.MemberNumber || 0;
+  var here = (mn) => (W42.ChatRoomCharacter || []).some((c) => c && c.MemberNumber === mn);
   var say4 = () => {
   };
   function sendTo(mn, data) {
     try {
-      if (here(mn) && typeof W41.ServerSend === "function") {
-        W41.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
+      if (here(mn) && typeof W42.ServerSend === "function") {
+        W42.ServerSend("ChatRoomChat", makeMsg("dispKey", data, mn));
         return true;
       }
     } catch (e) {
@@ -44315,9 +44447,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   function keyDo(mn, what) {
     if (sendTo(mn, { do: what })) return "in the room";
     try {
-      if (typeof W41.ServerSend !== "function") return null;
-      const nm = W41.Player && (W41.Player.Nickname || W41.Player.Name) || "Your keyholder";
-      W41.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS5[what] + ". [fd:" + what + "]" });
+      if (typeof W42.ServerSend !== "function") return null;
+      const nm = W42.Player && (W42.Player.Nickname || W42.Player.Name) || "Your keyholder";
+      W42.ServerSend("AccountBeep", { MemberNumber: mn, BeepType: "", Message: "\u{1F5DD}\uFE0F " + nm + " " + WORDS5[what] + ". [fd:" + what + "]" });
       return "by beep";
     } catch (e) {
       return null;
@@ -44325,7 +44457,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   var deedHere = () => {
     try {
-      const X = W41.FarmhandDeed;
+      const X = W42.FarmhandDeed;
       return !!(X && typeof X.ready === "function" && X.ready());
     } catch (e) {
       return false;
@@ -44406,9 +44538,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function initKeys(sayLocal) {
     say4 = sayLocal;
-    if (typeof W41.CommandCombine === "function") {
+    if (typeof W42.CommandCombine === "function") {
       try {
-        W41.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
+        W42.CommandCombine([{ Tag: "keys", Description: "[check | letout | end <who>]: the hardcore keys you hold (The Farmhand's Dispensary)", Action: (args) => keysCommand(args) }]);
       } catch (e) {
       }
     }
@@ -44598,19 +44730,19 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
 
   // extension/src/trophies.js
-  var W42 = window;
+  var W43 = window;
   var WEEK2 = 7 * 864e5;
-  var key2 = () => "farm-trophies-" + (W42.Player && W42.Player.MemberNumber || 0);
+  var key2 = () => "farm-trophies-" + (W43.Player && W43.Player.MemberNumber || 0);
   function seen3() {
     try {
-      return JSON.parse(W42.localStorage.getItem(key2())) || {};
+      return JSON.parse(W43.localStorage.getItem(key2())) || {};
     } catch (e) {
       return {};
     }
   }
   function keep4(o) {
     try {
-      W42.localStorage.setItem(key2(), JSON.stringify(o));
+      W43.localStorage.setItem(key2(), JSON.stringify(o));
     } catch (e) {
     }
   }
@@ -44636,7 +44768,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     s[String(id)] = "done";
     keep4(s);
   }
-  var ink = () => W42.__farmInk && typeof W42.__farmInk.trophyWear === "function" ? W42.__farmInk : null;
+  var ink = () => W43.__farmInk && typeof W43.__farmInk.trophyWear === "function" ? W43.__farmInk : null;
   function trophyWear2(t, slot) {
     const I2 = ink();
     if (!I2) return { ok: false, why: "the ink slots haven't loaded yet (reload the page if it stays like this)" };
@@ -44827,7 +44959,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       client = !!window.__bccAgent || /\bBCClient\//.test(navigator.userAgent);
     } catch (e) {
     }
-    toBot("hello", { ver: VERSION, relay: !(st3.panel && st3.panel.prefs.noRelay), off: st3.panel ? cueOff() : {}, noSlots: st3.panel ? gearNoSlots(st3.panel.prefs) : [], seq: st3.seq || 0, sh: st3.storeH || "", w: !!st3.welcomed, again: !!again, limbs, look: look3, drone: drone2, client });
+    toBot("hello", { ver: VERSION, relay: !(st3.panel && st3.panel.prefs.noRelay), off: st3.panel ? cueOff() : {}, noSlots: st3.panel ? gearNoSlots(st3.panel.prefs) : [], seq: st3.seq || 0, sh: st3.storeH || "", w: !!st3.welcomed, again: !!again, limbs, look: look3, drone: drone2, client, fish: typeof window.MiniGameStart === "function" });
   }
   function needNote(r) {
     if (!r || !r.need) return "";
@@ -45324,6 +45456,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         });
         toChat("\u{1F457} The farm's offerin' you your " + String(m.label || "outfit") + ". Yes or Not now in your \u{1F33E} panel.", "#c9a35b");
         break;
+      case "fishReel":
+        onFishReel(m, toBot, toChat);
+        break;
       case "look":
         if (droneDressed(m, "look")) break;
         if (!wearDressLook()) toBot("outfitAnswer", { answer: "look", worn: 0 });
@@ -45491,8 +45626,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     standIn() {
       const s = st3.panel && st3.panel.s;
       if (!s || !s.proprietor || !Array.isArray(s.roamRoster)) return null;
-      const W43 = window, here2 = new Set((W43.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
-      const onFarm = W43.CurrentScreen === "ChatRoom" && !!W43.ChatRoomData && String(W43.ChatRoomData.Name || "").toLowerCase() === String(s.roamRoom || "B&B Farm").toLowerCase();
+      const W44 = window, here2 = new Set((W44.ChatRoomCharacter || []).map((c) => c && c.MemberNumber));
+      const onFarm = W44.CurrentScreen === "ChatRoom" && !!W44.ChatRoomData && String(W44.ChatRoomData.Name || "").toLowerCase() === String(s.roamRoom || "B&B Farm").toLowerCase();
       return { away: !botHere2(), onFarm, roster: s.roamRoster.map((x) => Object.assign({}, x, { here: onFarm && here2.has(x.mn) })) };
     },
     standBeep(mn, what) {

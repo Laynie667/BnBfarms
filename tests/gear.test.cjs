@@ -41,6 +41,7 @@ const roomText=s=>{ const d=s&&s[1]; if(!d) return null;
   const P=mn=>L().people[mn].prod;
   await B(500,'stats'); P(500).milk=2000;
   const tick=async()=>{ W.__gt(); await wait(1500); };   // room emotes go out through a paced queue
+  W.__cfg.GEAR.PUMP_FULL_FRAC=0;   // (the gear's own rates here; the share by how full they are is checked in lay-show.test.cjs)
   // 1. BC Lactation Pump on High: 30 mL a minute → 10 mL per 20-second beat
   C(500).Appearance=[I('ItemNipples','LactationPump',{SuctionLevel:3,TypeRecord:{typed:3}})];
   P(500).gearNext=0; let n=sent.length, m0=P(500).milk; await tick();
@@ -48,6 +49,11 @@ const roomText=s=>{ const d=s&&s[1]; if(!d) return null;
   out('1 with a public emote ->', /pump/.test(ems(n)) && /Moo/.test(ems(n)));
   C(500).Appearance=[I('ItemNipples','LactationPump',{SuctionLevel:0,TypeRecord:{typed:0}})]; m0=P(500).milk; await tick();
   out('1 pump Off milks nothin\' ->', P(500).milk===m0);
+  // (Dec 29, seen live) the farm's own cups, put on switched off with a long (packed) description: they milk at Medium anyway
+  { const pack=t=>'\u0000'+Array.from({length:Math.ceil(t.length/2)},(_,i)=>String.fromCharCode(t.charCodeAt(2*i)*256+(t.charCodeAt(2*i+1)||0))).join('');
+    const cups=I('ItemNipples','LactationPump',{SuctionLevel:0,TypeRecord:{typed:0}}); cups.Craft={Name:'Udder Cups',Description:pack('BnB Farm gear. Heavy glass milking cups sucked down over both teats and left on, hoses swaying, pulling in a slow steady rhythm that never quite lets up, and never quite lets them forget what they are for here on the farm.')};
+    C(500).Appearance=[cups]; m0=P(500).milk; await tick();
+    out('1 the farm\'s Udder Cups left off (packed description): they milk at Medium, 20 mL a minute ->', Math.round((m0-P(500).milk)*3)===20); }
   // 2. Echo's portable pump: faster when aroused
   C(500).Appearance=[I('ItemTorso','便携乳泵',{TypeRecord:{s:0},Intensity:3})]; C(500).ArousalSettings={Progress:100};   // turned all the way up, and worked up
   m0=P(500).milk; await tick();
@@ -62,7 +68,7 @@ const roomText=s=>{ const d=s&&s[1]; if(!d) return null;
   out('3 stall + pump counts once (pump rate) ->', Math.round((m0-P(500).milk)*3)===40);
   // 4. capped teats stop the pump
   P(500).milkDeniedUntil=Date.now()+3600000; m0=P(500).milk; await tick();
-  out('4 teats capped: no milkin\' ->', P(500).milk===m0); P(500).milkDeniedUntil=0;
+  out('4 teats capped: no milkin\' ->', P(500).milk>=m0); P(500).milkDeniedUntil=0;   // (>=: the 20-second fill can land in the middle of it)
   // 4b. (Dec 28, seen live: "Portable doesnt seem to work") a pump that can't milk them says why, once, to them alone
   const toMoo=k=>sent.slice(k).filter(s=>s[1]&&((s[0]==='AccountBeep'&&s[1].MemberNumber===500)||((s[1].Type==='Whisper'||s[1].Type==='Hidden')&&s[1].Target===500))).map(s=>JSON.stringify(s[1])).join(' ');
   const count=(t,re)=>(t.match(re)||[]).length;

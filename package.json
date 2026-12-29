@@ -4,8 +4,8 @@
   "description": "B&B Farm: the Farmhand bot and the Farmhand Companion extension for Bondage Club",
   "type": "module",
   "versions": {
-    "bot": "0.144.0",
-    "companion": "0.133.0",
+    "bot": "0.145.0",
+    "companion": "0.134.0",
     "watcher": "1.0.5",
     "dispensary": "0.40.4",
     "deed": "0.33.0"

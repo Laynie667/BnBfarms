@@ -34,6 +34,8 @@ Well hey there, %name%! I'm the gal behind the desk. 💕
     body · cocks · shots
   Farm life
     life · fair
+  Doin' more
+    crafting · hypno · training · staffjob (workin' here)
   Farm extras
     ?addons lists them · ?help <name> explains one
   Everything
@@ -468,7 +470,7 @@ TRAPS (your own switch)
   ?quiet [minutes] · an hour where nothin' new starts on you
   ?tend <who> · help somebody lay (a ribbon in it)
   ?brood · your brood book: what's bred you, what you carried
-  ?bet <ribbons> high|low · a flutter when a trap takes somebody
+  ?bet <ribbons> high|low · a flutter when a trap takes somebody, or on a big layin' at the nest
      near you (breaks|holds for the rack and the mirror)
   ?corruption · how much of the farm is in you, for good
   ?gauntlet · the timed trap run and its board
@@ -493,7 +495,15 @@ TRAPS (your own switch)
     in, and paid for the silk. ?traps theme spiders off if they're not
     for you. And behind receivin', the doc's lab: a prototype to test.
   ?free <who> · get a caught subject out · ?goad <who> · or don't
+  ?fish <who> · the pond has somebody? fish them out from the bank:
+    three bites, best two reels lands them (your Companion hands
+    you the game's balance game, or say ?reel). Landed, they're on
+    your line: ?fish weigh, ?fish milk or ?fish bucket. Snapped, the
+    pond takes them back harder. On the hook: ?swim or ?sink
+    ?bet <ribbons> landed|snaps while somebody's fishin'
   ?lay · on the nest, if you're carryin' eggs · ?hunt · ?pack
+    A big clutch rings the bell: the watchers bet on the count.
+    The day's biggest clutch is the Brood Queen of the Day 👑
   Your limits still rule, and your safeword stops a trap cold
   and keeps them all quiet for an hour.
 
@@ -570,6 +580,98 @@ THE CLASSES
 
 THE PRIZE
   • A blue ribbon and a week at prize tier. 🏆`,
+
+    crafting: `🧵 CRAFTIN' FOR THE FARM 🧵
+The game's craftin' (the Main Hall, or an item's own menu) lets you
+name an item and write it a description. The farm reads both.
+
+SHOTS & DOSES · on an injector, a drink, a treat, or worn
+  lactation · virility · fertility · heat inducer · suppressant
+  contraceptive · capacity (or stretching) · reducing (or shrinking)
+  mpreg · egg laying · hyper pregnancy
+  Each word does what it says. ?help shots has the farm's own.
+  The Dispensary add-on reads far more: its page (Preferences ›
+  Extensions › Dispensary) has "Crafting a dose" and every word.
+
+A SEEDED STRAP-ON · breeding, seeding or breeder in its name or
+  description: it carries your seed, whoever wears it. An amount
+  in the craft (300 ml) is what it gives. ?help breeding
+
+A FARM VISOR · the Companion's ⚙ Settings › 🌀 Visor maker: pick
+  the sessions, the words, the pictures and how strong, and it
+  hands you a line (farm visor: #code). Paste that line into the
+  description of any headpiece you craft, and whoever wears it
+  goes under. ?help hypno
+
+BOWLS · a craft on the floor named bowl, trough, feeder or dish is
+  somewhere to eat and drink, for the Companion's needs bars.
+
+SHARE IT · ?submit sends the farm a craft or an outfit code. The
+  proprietors look it over, and the farm can use it after.`,
+
+    hypno: `🌀 HYPNO & TRANCE 🌀
+
+GOIN' UNDER
+  ?hypno on · your herd leader or a proprietor can take you into
+    a trance session · ?hypno off stops them
+  ?depth fun|deep|nhl · how deep the farm may take you
+  Your Companion's Livestock page: 🌀 Take me under now, any time.
+  ?wake, or your safeword, ends a session.
+
+WITH OTHER ADD-ONS
+  LSCG · let the farm in (LSCG settings › Extensions › B&B Farm:
+    Hypnosis and States) and tick Allow suggestions, and you go
+    under LSCG's own trance.
+  ECHS · the farm reaches for you through it now and then.
+  ?lowpose kneel|fours · how a trigger puts you down
+
+VISORS · a farm visor plays the farm's sessions on whoever wears
+  it. Crafters make them: ?help crafting`,
+
+    training: `🎓 TRAININ' PATHS & DRONES 🎓
+
+TRAININ' PATHS · the farm's drones train you, a cue at a time
+  ?path pony|pup|kitty|cow · start one (other kinds: the nearest)
+  ?path · your rank, and how far each cue has sunk in
+  ?path rest [hours] · a break · ?path ready · back on the list
+  ?path off · stop (what you've learned stays)
+  ?path corrections off|gentle|firm · ?path sounds on|off
+  When a trainer drone calls a cue, do it: an emote with the word,
+  or the move. Owners and lovers: ?path <who> pony puts a pet on.
+
+DRONES · the farm's workforce, on shift
+  The Companion's ⚙ Settings › 🤖 Drone duty clocks you on: pick a
+  kind (milkin', pony trainer, kennel, chores and more), and the
+  farm puts you to work. Its Clock out button ends a shift.
+  ?drones · who's on shift right now`,
+
+    staffjob: `👢 WORKIN' ON THE FARM: A FIRST LOOK 👢
+For anybody thinkin' of applyin' as staff, and new hires.
+
+WHO'S WHO, TOP DOWN
+  👑 Proprietors · run the farm; hire staff; every key
+  🎩 Herdmasters · senior staff; herds of 15; a gold key if the
+     proprietors trust them; can archive and rebook folk
+  👢 Farmhands and mandated staff · herds of 10; the barn work
+  🐄 Livestock, 🏡 luxury guests, guests, and the glory stalls
+  A proprietor's word beats a herdmaster's, and so on down. Your
+  own owner and lovers still come first for your own body: they
+  can take you off a path, or let a drone go, whatever your rank.
+
+WHAT STAFF DO
+  Milk and collect, run the stalls and the wheel, judge the fair,
+  walk stock on a lead, claim stock into a herd (they say yes
+  first), brand and tease their own herd, and take the farm's
+  calls when somebody's stuck. Staff: ?help staff lists every guide.
+
+PERKS
+  🥈 the silver key while you're on duty · staff points for your
+  herd's work (milk, loads, glory) · ribbons for chores and shifts
+  ?pasture steps you back to graze (bronze only) till ?onduty.
+
+HOW TO APPLY
+  Whisper ?apply and answer staff (or both) when it asks what
+  you're here as. The proprietors read it themselves.`,
 
     books: `📖 THE BOOKS (staff)
 
@@ -873,7 +975,10 @@ UPKEEP
                         pregnant:"pregnancy", preg:"pregnancy", rights:"pregnancy", species:"pregnancy", litters:"pregnancy",
                         inflation:"cocks", cumflation:"cocks", knot:"cocks", knots:"cocks", penis:"cocks", cock:"cocks",
                         injector:"shots", injectors:"shots", tags:"shots", size:"body", sizes:"body", futa:"body", gape:"body", udder:"body",
-                        feeding:"life", curfew:"life", beg:"life", tour:"life", staff:"staffmenu" };
+                        feeding:"life", curfew:"life", beg:"life", tour:"life", staff:"staffmenu",
+                        craft:"crafting", crafts:"crafting", crafted:"crafting", visor:"crafting", visors:"crafting",
+                        hypnosis:"hypno", hypnotize:"hypno", path:"training", paths:"training", train:"training", drone:"training", drones:"training",
+                        orientation:"staffjob", job:"staffjob", jobs:"staffjob", hiring:"staffjob", hierarchy:"staffjob", ranks:"staffjob" };
   function guideTopic(t){ t = String(t||"").toLowerCase(); return !!(GUIDES[GUIDE_ALIAS[t] || t]); }
   const STAFF_GUIDES = ["books","herd","stock","barnstaff","lifestaff","work","play","keysstaff","oncall","setup","owner"];
 

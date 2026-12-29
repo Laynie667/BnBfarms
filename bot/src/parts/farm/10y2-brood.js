@@ -41,6 +41,7 @@
     const run = state.sceneRuns && state.sceneRuns.get(mn);
     if (!run) return false;
     clearTimeout(run.timer); state.sceneRuns.delete(mn);
+    try { layShowEnd(mn, null); } catch(e){}   // (stopped: the watchers get their stakes back)
     const r = rec(mn); if (r && r.penned && r.penned.brood){ r.penned = null; saveLedger(); }
     return true;
   }
@@ -55,8 +56,10 @@
     for (let i = 0; i < mids; i++) beats.push(i === mids - 1 && n >= 50 ? BROOD_LINES.layHuge : helper && i === 1 ? BROOD_LINES.layHelpMid : BROOD_LINES.layMid);
     if (pos) r.penned = { until: Date.now() + (beats.length + 2)*CFG.TRAP_BEAT_S*1000, X: pos.X, Y: pos.Y, name: "the nest", by: CFG.BOT_MEMBER, trap: true, brood: true };
     saveLedger();
+    try { layShowStart(mn, n); } catch(e){ warn("lay show:", e); }   // a big one's a show, with bets on the count (10y2e-lay-show.js)
     sceneRun(mn, "🥚", beats, (here) => {
       if (r.penned && r.penned.brood) r.penned = null;
+      try { layShowEnd(mn, p.eggs ? n : null); } catch(e){ warn("lay show:", e); }
       if (!p.eggs) return;
       p.eggs = null;
       p.offspring.eggs = (p.offspring.eggs || 0) + n;
@@ -157,7 +160,10 @@
     const p = prodOf(mn);
     trapHold(mn, 4, "the trough");
     trapRun(mn, "leeches", BROOD_LINES.leeches, () => {
-      const got = makesMilk(mn) ? drainMilk(mn, p.milk * 0.6) : 0;
+      // (Dec 29, Laynie OK'd: leeches drain by how long they stay latched) the first feed takes a share; the two left on
+      // the teats (the Trough Leeches gear) go on drinkin' every minute they're on (leechTick), and drop off full
+      const got = makesMilk(mn) ? drainMilk(mn, p.milk * ((CFG.LEECH || {}).FIRST || 0.25)) : 0;
+      const r = rec(mn); if (r && makesMilk(mn)) r.leechFed = { got: got || 0, at: Date.now(), next: Date.now() + ((CFG.LEECH || {}).EMOTE_MIN || 5)*60000 };
       if (hasPart(mn, "udder") && CFG.SIZES.udder) setSize(mn, "udder", sizeOf(mn, "udder") + 1, false);   // swollen where they fed, till it goes down
       emote("🪱 "+bLine("leechesEnd", mn, { ml: got >= 5 ? ml(got) : "what they wanted" }), mn);
       arouse(mn, 30);
@@ -224,8 +230,28 @@
     if (quietNow(mn)) out.push("🤫 Quiet: nothin' new starts on you for "+mins(r.quietUntil)+" min.");
     return out.slice(0, 8);
   }
+  // the leeches still on them: a sip every heartbeat, a line now and then, and the total when they drop off
+  function leechTick(now){
+    const C = CFG.LEECH || {}, dtMin = CFG.HEARTBEAT_MS/60000;
+    for (const ch of (W.ChatRoomCharacter || [])){
+      const mn = ch.MemberNumber, r = rec(mn);
+      if (!r || !r.leechFed) continue;
+      const g = r.gear && r.gear.chestbra, on = !!(g && g.label === "Trough Leeches" && g.until > now);
+      const p = prodOf(mn), f = r.leechFed;
+      if (on && makesMilk(mn) && !milkDenied(mn) && p && p.milk > 1){
+        f.got += drainMilk(mn, p.milk * (C.PER_MIN || 0.03) * dtMin) || 0;
+        if (now >= (f.next || 0)){ f.next = now + (C.EMOTE_MIN || 5)*60000*(0.75 + Math.random()*0.5); emote("🪱 "+bLine("leechesFeed", mn, { ml: ml(f.got) }), mn); }
+        continue;
+      }
+      if (on) continue;   // (dry, or not milkin' just now: they hang on and wait)
+      r.leechFed = null;
+      if (f.got >= 5) emote("🪱 "+bLine("leechesDrop", mn, { ml: ml(f.got) }), mn);
+      saveLedger();
+    }
+  }
   function broodTick(){
     const now = Date.now();
+    try { leechTick(now); } catch(e){ warn("leeches:", e); }
     try { bellyTick(now); scentCallTick(now); } catch(e){ warn("brood tick:", e); }
   }
 
@@ -316,6 +342,18 @@
        "A third leech works its way between %n's legs and finds what it wants. It doesn't bite. It suckles, and it does not let go."],
       ["%n kneels by the trough with a leech on each tit and one between their legs, all three pulsin' in time, drinkin' them and swellin' fat. They can't pull them off. They've stopped tryin'.",
        "They feed on %n till they're round as plums, and %n is left pantin', rockin' against the one below, milked by somethin' with no eyes."]],
+    leechesFeed: [
+      "The leeches on %n's teats pulse and swell, drinkin' steady. %ml gone into them so far, and they're nowhere near full.",
+      "%n squirms. The leeches are still on, fat and glossy and suckin' slow, and every pull tugs right down to the root. %ml and countin'.",
+      "Somebody walks past %n and laughs: the leeches are twice the size they were. They've had %ml off them, and they're still goin'.",
+      "The leeches hang heavy off %n's nipples now, swayin' with every breath, and %n's tits ache round them. %ml drunk.",
+      "%n tries to stay still. The leeches don't. They pulse and drink and swell, and the pull of it goes right through them. %ml.",
+      "Milk beads round the leeches' mouths faster than they can swallow it, and runs down %n's belly. They've had %ml, and they're greedy for more."],
+    leechesDrop: [
+      "One leech lets go with a wet little pop, then the other. They drop into the straw, fat as plums. Between them they've had %ml off %n.",
+      "The leeches finally fall off %n, too heavy to hang on. %ml, all told, and %n's teats are left swollen, dark and tender.",
+      "%n's leeches drop off full and lie twitchin' in the straw. They took %ml. %n's nipples stay puffy and sore a long while after.",
+      "Plop. Plop. The leeches are done with %n, %ml heavier, and the farm girl scoops them back into the trough for the next one."],
     leechesEnd: ["The one between %n's legs drops off, full. The two on their teats stay. They've had %ml and they want the rest, and %n's tits are swellin' round them.",
                  "%n gets their breath back with two fat leeches still hangin' from their nipples, heavy and warm. %ml gone into them already."],
     wellGrab: [

@@ -28,7 +28,8 @@
       let lv = Math.min(4, Number(pump.Property && pump.Property.SuctionLevel) || Number(typeRec(pump).typed) || 0);
       // (Dec 29, seen live: the leeches' "Udder Cups" took the place of a runnin' pump, came on switched off, and the farm
       // told them their pump "isn't runnin'") cups the farm put on itself are the farm's: they milk at their middle setting
-      if (lv <= 0 && /^BnB Farm gear\./.test(String((pump.Craft && pump.Craft.Description) || ""))) lv = 2;
+      // (and read the way the game packs long descriptions: the raw one didn't start with the tag, Dec 29)
+      if (lv <= 0 && pump.Craft && /^\s*BnB Farm gear\./.test(String(craftDesc(pump.Craft) || ""))) lv = 2;
       if (lv > 0) g.milk = { kind: "pump", name: "milk pump", level: lv, ml: CFG.GEAR.PUMP_ML[lv] };
       else g.idle = "milk pump";   // worn but switched off (gearTick tells them, once)
     }
@@ -113,7 +114,10 @@
       if (mn === CFG.BOT_MEMBER || !rec(mn)) continue;
       const g = gearOf(mn), p = prodOf(mn), jitter = () => CFG.GEAR.EMOTE_MIN*60000*(0.75 + Math.random()*0.5);
       if (g.milk && makesMilk(mn) && !milkDenied(mn)){
-        const got = drainMilk(mn, g.milk.ml * dtMin);
+        // (Dec 29, Laynie OK'd: pumps scale with how full they are) on top of the gear's own trickle, it pulls a share of
+        // what's in there each minute, by how hard it's set: a brimmin' udder gushes, a near-empty one gives drops
+        const pull = g.milk.ml + (CFG.GEAR.PUMP_FULL_FRAC || 0) * Math.max(0, Math.min(4, g.milk.level || 1)) / 4 * Math.max(0, p.milk || 0);
+        const got = drainMilk(mn, pull * dtMin);
         p.gearMl = (p.gearMl || 0) + got;
         if (got > 0 && now >= (p.gearNext || 0)){ p.gearNext = now + jitter(); emote("🥛 "+gearLine(mn, g.milk.kind, g.milk.level, g.milk.name, p.gearMl), mn); sound(mn, "pump"); p.gearMl = 0; }
         if (got > 0 && p.milk < 1 && !p.gearDry){ p.gearDry = true; emote("🥛 "+(addonLine("gearDry", lineInfo(mn, { gear: g.milk.name })) || "The "+g.milk.name+" pulls "+plainName(mn)+" plumb dry. Every last drop's in the tank, sugar."), mn); }

@@ -72,17 +72,28 @@
   // question asked in the room, or whispered to me: I whisper back what to do, once in ten minutes for each question each
   const FARM_QUESTIONS = [
     [/\bherd ?leaders?\b|\b(get|join|find|be) (in(to)? )?(a |my )?(herd|pack|pride|flock|stable)\b/, "🐄 A herd leader is one of the staff who claims you for their herd. Ask staff to ?claim you (whisper me ?staff and I'll fetch one), and ?herd shows yours."],
-    [/\b(get )?fed\b|\beat\b|\bfood\b|\bhungry\b|\bfeed\b|\bthirsty\b|\bdrink\b/, "🌾 Hungry? Stand on a trough spot and whisper me ?eat, or on a water spot and ?drink. ?needs on gives you a belly to keep full."],
+    [/\b(get )?fed\b|\beat\b|\bfood\b|\bhungry\b|\bfeed\b|\bthirsty\b|\bdrink\b/, "🌾 Hungry? Stand on a trough spot and whisper me ?eat, or on a water spot and ?drink. ?needs on gives you a belly to keep full. Your Companion's needs bars have 🥣 Eat and 💧 Drink too, and a 🚶 button that walks you to the trough."],
     // (Dec 28, seen live: "How would I go about becoming staff?" whispered, and only the bare help came back)
     [/\b(becom(e|in'?g?)|be|join( the)?|work( as| here)?) (a |one of the |part of the )?(staff|farmhand|farm ?hand|handler|keeper|trainer|dairymaid|milkmaid|stable ?hand)s?\b/, "👢 Staff apply the same way as the stock: whisper me ?apply and answer \"staff\" (or \"both\") when it asks what you're here as. The proprietors look it over themselves."],
     [/\b(apply|sign up|join (the )?farm|become (live)?stock)\b/, "📝 Whisper me ?apply and I'll walk you through it, sugar."],
     // (Dec 28, seen live: "how does one get tied or presented like one of them?" asked out loud, and the room didn't know)
     [/\b(tied( up)?|presented|put on show|caught|trapped|collared|one of (them|those|the (cows|stock|animals|herd))|like (them|those ones|the (cows|stock|animals)))\b/, "🐮 Two ways in, sugar: whisper me ?apply to join the herd (the farm dresses, ties and shows off its own), or ?traps on and the farm's traps can catch you while you wander."],
     [/\b(stuck|wedged|can'?t (move|get (out|free|loose)))\b/, "🪢 Whisper me ?stuck and I'll get you loose. Your safeword always works too."],
+    // (Dec 29, from the live-test ideas: more of what newcomers ask out loud)
+    [/\b(get |be )?milk(ed)?\b|\bmilkin'?g?\b|\b(udders?|tits|teats|chest|boobs) (are |is |feel |feels |so )?(full|heavy|sore|achin'?g?|leakin'?g?)\b/, "🥛 Stand in a milkin' stall and it drains you a little at a time, or a staffer milks you by hand (whisper me ?staff). ?stats shows how full you are, and ?help barn has the rest."],
+    [/\b(get |be )?(bred|knocked up|pregnant|impregnated|breedin'?g?)\b|\bbreed (me|with)\b/, "🐂 ?breedable on and ?fertile on, and then any stud can cover you (the traps and the glory stalls will too, if you let 'em). ?heat shows when you're likeliest to catch, and ?help breeding has the lot."],
+    [/\blay(in'?g?)? (my |the |these |them |all |)?eggs\b|\b(get|push) (the |these |my )?eggs out\b/, "🥚 Carryin' a clutch? Go stand on the nest and whisper me ?lay. ?eggs shows what you're carryin'."],
+    [/\b(get|break|wriggle|slip) (out|free|loose)\b|\bescape\b|\buntie (me|myself)\b|\bget (this|these|it|them) off( me)?\b/, "🪢 Caught in a trap? ?struggle has one go at slippin' it, anybody nearby can ?free you, and ?stuck fetches staff. Your safeword stops everything, every time."],
+    [/\bcompanion\b|\bfarm ?panel\b|\b(the|that|this) panel\b/, "🌾 The Farmhand Companion is the farm's own add-on: your panel, your stats, your Deed contracts, and the farm's marks on your body. Whisper me ?kit and I'll hand you the links (in the BC Client, it's in the Add-ons list)."],
+    [/\bribbons?\b/, "🎀 Ribbons are the farm's money. Quota days, traps, bets, chores and bein' good all earn 'em. ?ribbons shows your purse, and ?store spends it."],
+    [/\b(turn|switch|get|put) (the )?traps?\b|\btraps? (on|off)\b|\bstop (the |these )?traps\b/, "🪤 ?traps on lets the farm's traps catch you as you wander, and ?traps off stops 'em. ?traps wild on is the hidden, harsher kind. Your safeword stops any trap cold."],
+    [/\bhypno(tized|tised|sis|tize|tise)?\b|\btrance\b|\bgo under\b|\bvisors?\b/, "🌀 Your Companion's Livestock page has a \"Take me under now\" button, and ?hypno shows how the farm's trance is set for you. Ask staff about a visor: they're crafted."],
+    [/\btrain(ed|in'?g?)?\b|\b(be|become) (a |an )?(drone|pony|pup|puppy|kitty|pet)\b/, "🎓 ?path shows the trainin' paths and how far along you are, and ?drone is for clockin' on as one of the farm's drones."],
+    [/\bfish(in'?g?)?\b|\b(out of|from) the (pond|water)\b/, "🎣 When the thing in the pond has somebody, stand on the bank (three steps or closer) and ?fish <who>. It bites three times; two good reels lands them."],
   ];
   function farmQuestion(mn, text, channel){
     const t = String(text || "").toLowerCase();
-    if (/^\s*[?!\/]/.test(t) || !/\b(how (do|can|does|would|should) (i|you|we|one|someone|somebody)|where (do|can) (i|you|we)|what do (i|you) do to|how to)\b/.test(t)) return false;
+    if (/^\s*[?!\/]/.test(t) || !/\b(how (do|can|does|would|should) (i|you|we|one|someone|somebody)|where (do|can) (i|you|we)|what do (i|you) do to|how to|what('?s| is| are| does| do) )\b/.test(t)) return false;
     if (channel !== "chat" && naturalCommand(text)) return false;   // (whispered "how do I apply": that one just runs ?apply)
     const hits = FARM_QUESTIONS.filter(([re]) => re.test(t)); if (!hits.length) return false;
     state.asked = state.asked || new Map();

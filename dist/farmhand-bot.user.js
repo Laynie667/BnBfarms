@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.144.0
+// @version      0.145.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,8 +9042,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.144.0";
-  var COMPANION_VERSION = "0.133.0";
+  var VERSION = "0.145.0";
+  var COMPANION_VERSION = "0.134.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -9197,6 +9197,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ECHO_ML_MIN: 15,
         ECHO_ML_MAX: 40,
         // Echo's portable pump and milk vendor: calm → fully aroused
+        PUMP_FULL_FRAC: 0.01,
+        // and on top, flat out, this share of what's in them each minute (half as much
+        // at half power): 50 L in a big udder lets down half a litre a minute at Max
         EMOTE_MIN: 5,
         // a gear emote about this often per person (with some wobble)
         MACHINE_LOAD_MIN: 30
@@ -9744,7 +9747,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       // one trap handin' a subject to the next: how often, and how many in a row
       BET_MAX: 5,
       BET_OPEN_S: 120,
+      // the layin' show (10y2e-lay-show.js): a clutch this big at the nest rings the bell and opens bets; the day's biggest
+      // clutch (at least QUEEN_MIN) is the Brood Queen of the Day
+      LAY_SHOW: { MIN: 8, NEAR: 8, QUEEN_MIN: 5, QUEEN_RIBBONS: 3 },
+      // the trough leeches (10y2-brood.js): the first feed takes this share of the udder, then the two left latched (the
+      // Trough Leeches gear, 20 min) take PER_MIN of what's left every minute, with a line about every EMOTE_MIN
+      LEECH: { FIRST: 0.25, PER_MIN: 0.03, EMOTE_MIN: 5 },
       // watchers' bets: the most ribbons, and how long the book stays open
+      // ?fish (10z9c-fishing.js): the balance game's difficulty (0-9), how near the bank, the waits (s), the line (min),
+      // the pick (s), the bait bucket (min), the pond sulkin' after a snap (min), the harder round's extra beats, an angler
+      // pulled in after a clean sweep, and the ribbons for a catch
+      FISH: { DIFF: 3, NEAR: 3, FIRST_S: 6, NEXT_S: 5, GAME_S: 50, REEL_S: 8, LINE_MIN: 15, PICK_S: 180, BUCKET_MIN: 5, QUIET_MIN: 10, DEEP_BEATS: 6, DRAG_CHANCE: 0.5, RIBBONS: 2 },
       LAY_SCENE: true,
       // layin' and birthin' play out in beats (false: the old single line)
       BELLY_SEEN_MIN: 20,
@@ -12614,6 +12627,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         c.limbs = m.limbs === true;
         c.client = m.client === true;
         c.look = m.look === true;
+        c.fish = m.fish === true;
         try {
           droneHelloFrom(mn, m.drone);
         } catch (e) {
@@ -12702,6 +12716,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
           wildGearFreed(mn, m);
         } catch (e) {
           warn("gear freed:", e);
+        }
+        return;
+      }
+      if (m.type === "fishReeled") {
+        try {
+          fishFromCompanion(mn, m);
+        } catch (e) {
+          warn("fish reel:", e);
         }
         return;
       }
@@ -17901,7 +17923,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const pump2 = wornItem(mn, "ItemNipples", "LactationPump");
       if (pump2) {
         let lv = Math.min(4, Number(pump2.Property && pump2.Property.SuctionLevel) || Number(typeRec(pump2).typed) || 0);
-        if (lv <= 0 && /^BnB Farm gear\./.test(String(pump2.Craft && pump2.Craft.Description || ""))) lv = 2;
+        if (lv <= 0 && pump2.Craft && /^\s*BnB Farm gear\./.test(String(craftDesc(pump2.Craft) || ""))) lv = 2;
         if (lv > 0) g.milk = { kind: "pump", name: "milk pump", level: lv, ml: CFG.GEAR.PUMP_ML[lv] };
         else g.idle = "milk pump";
       }
@@ -17999,7 +18021,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (mn === CFG.BOT_MEMBER || !rec(mn)) continue;
         const g = gearOf(mn), p = prodOf(mn), jitter = () => CFG.GEAR.EMOTE_MIN * 6e4 * (0.75 + Math.random() * 0.5);
         if (g.milk && makesMilk(mn) && !milkDenied(mn)) {
-          const got = drainMilk(mn, g.milk.ml * dtMin);
+          const pull = g.milk.ml + (CFG.GEAR.PUMP_FULL_FRAC || 0) * Math.max(0, Math.min(4, g.milk.level || 1)) / 4 * Math.max(0, p.milk || 0);
+          const got = drainMilk(mn, pull * dtMin);
           p.gearMl = (p.gearMl || 0) + got;
           if (got > 0 && now >= (p.gearNext || 0)) {
             p.gearNext = now + jitter();
@@ -23639,7 +23662,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     const tinyMl = (v) => {
-      const n = parseFloat(String(v && v.ml || "").replace(/[^0-9.]/g, ""));
+      const t = String(v && v.ml || ""), n = parseFloat(t.replace(/[^0-9.]/g, "")) * (/\d\s*L\b/.test(t) ? 1e3 : 1);
       return v && v.ml !== void 0 && v.ml !== "" && Number.isFinite(n) && n < 15;
     };
     const mlWords = (t, v) => !tinyMl(v) ? t : t.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1").replace(/the extra %ml\b/g, "the last few drops").replace(/%ml (extra|more)\b/g, "the last few drops").replace(/%ml of /g, "a flood of ").replace(/with %ml\b/g, "with a flood").replace(/%ml/g, "more than they could hold");
@@ -24136,7 +24159,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       trapRun(mn, "tentacle", beats, () => {
         const [lo, hi] = CFG.EGG_COUNT, hyper = hyperEggs(mn, CFG.TENTACLE_HYPER_CHANCE * (F.hyperX || 1));
-        const n = layClutch(mn, (lo + 2 + Math.floor(Math.random() * (hi - lo + 1))) * (hyper ? 3 + Math.floor(Math.random() * 2) : 1) * (kin ? 2 : 1) * (deep ? 1.5 : 1) * (F.eggsX || 1), TENTACLE_SIRE);
+        const n = layClutch(mn, (lo + 2 + Math.floor(Math.random() * (hi - lo + 1))) * (hyper ? 3 + Math.floor(Math.random() * 2) : 1) * (kin ? 2 : 1) * (deep ? 1.5 : 1) * (F.eggsX || 1) * (fishHardEggs(mn) ? 2 : 1), TENTACLE_SIRE);
         v.x = String(n);
         const fx = F.fillX || 1;
         if (lower && lower !== "mouth") trapFill(mn, lower, (250 + Math.random() * 250) * fx, CFG.TRAP_OVERFULL);
@@ -37686,6 +37709,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
         desc: (t) => "traps find you " + 10 * t + "% more often" + (t >= 3 ? ", and now and then one pays you a ribbon" : "")
       },
       {
+        key: "angler",
+        icon: "\u{1F3A3}",
+        name: "Angler",
+        unit: "catches landed out of the pond",
+        tiers: [1, 5, 10, 25, 60],
+        count: (mn) => (rec(mn) || {}).fishLanded || 0,
+        // ?fish (10z9c-fishing.js, Dec 29)
+        perk: "Steady Hands",
+        desc: (t) => t >= 2 ? "reelin' in is " + (t >= 4 ? "two steps" : "a step") + " easier" : "nothin' yet (an easier reel comes at II)"
+      },
+      {
         key: "worker",
         icon: "\u{1F4CB}",
         name: "Hard worker",
@@ -41722,6 +41756,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function eggsLaid(mn, n, atNest, types) {
       bump1(subjWeek().eggs, mn, n);
+      try {
+        broodQueen(mn, n);
+      } catch (e) {
+        warn("brood queen:", e);
+      }
       openedUp(mn);
       try {
         albumAdd(mn, "\u{1F95A}", "A clutch laid", n + " eggs pushed out" + (atNest ? " into the nest" : ", right where you stood") + "." + (eggTypesText(types) ? " " + eggTypesText(types) + "." : ""));
@@ -41837,7 +41876,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         danger: dangerX(mn).on,
         corr: corruptionOf(mn),
         under: underOf(mn),
-        rank: SUBJECT_RANKS[rankOfSubject(mn)].name,
+        rank: subjRankName(mn),
         nextRank: (SUBJECT_RANKS[rankOfSubject(mn) + 1] || {}).at || 0,
         hunt: huntOn() ? { until: L2.hunt.until, goal: L2.hunt.goal } : null
       };
@@ -42348,6 +42387,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!run) return false;
       clearTimeout(run.timer);
       state.sceneRuns.delete(mn);
+      try {
+        layShowEnd(mn, null);
+      } catch (e) {
+      }
       const r = rec(mn);
       if (r && r.penned && r.penned.brood) {
         r.penned = null;
@@ -42367,8 +42410,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (let i = 0; i < mids; i++) beats.push(i === mids - 1 && n >= 50 ? BROOD_LINES.layHuge : helper && i === 1 ? BROOD_LINES.layHelpMid : BROOD_LINES.layMid);
       if (pos) r.penned = { until: Date.now() + (beats.length + 2) * CFG.TRAP_BEAT_S * 1e3, X: pos.X, Y: pos.Y, name: "the nest", by: CFG.BOT_MEMBER, trap: true, brood: true };
       saveLedger();
+      try {
+        layShowStart(mn, n);
+      } catch (e2) {
+        warn("lay show:", e2);
+      }
       sceneRun(mn, "\u{1F95A}", beats, (here) => {
         if (r.penned && r.penned.brood) r.penned = null;
+        try {
+          layShowEnd(mn, p.eggs ? n : null);
+        } catch (e2) {
+          warn("lay show:", e2);
+        }
         if (!p.eggs) return;
         p.eggs = null;
         p.offspring.eggs = (p.offspring.eggs || 0) + n;
@@ -42498,7 +42551,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const p = prodOf(mn);
       trapHold(mn, 4, "the trough");
       trapRun(mn, "leeches", BROOD_LINES.leeches, () => {
-        const got = makesMilk(mn) ? drainMilk(mn, p.milk * 0.6) : 0;
+        const got = makesMilk(mn) ? drainMilk(mn, p.milk * ((CFG.LEECH || {}).FIRST || 0.25)) : 0;
+        const r = rec(mn);
+        if (r && makesMilk(mn)) r.leechFed = { got: got || 0, at: Date.now(), next: Date.now() + ((CFG.LEECH || {}).EMOTE_MIN || 5) * 6e4 };
         if (hasPart(mn, "udder") && CFG.SIZES.udder) setSize(mn, "udder", sizeOf(mn, "udder") + 1, false);
         emote("\u{1FAB1} " + bLine("leechesEnd", mn, { ml: got >= 5 ? ml(got) : "what they wanted" }), mn);
         arouse(mn, 30);
@@ -42594,8 +42649,34 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (quietNow(mn)) out.push("\u{1F92B} Quiet: nothin' new starts on you for " + mins(r.quietUntil) + " min.");
       return out.slice(0, 8);
     }
+    function leechTick(now) {
+      const C2 = CFG.LEECH || {}, dtMin = CFG.HEARTBEAT_MS / 6e4;
+      for (const ch of W.ChatRoomCharacter || []) {
+        const mn = ch.MemberNumber, r = rec(mn);
+        if (!r || !r.leechFed) continue;
+        const g = r.gear && r.gear.chestbra, on = !!(g && g.label === "Trough Leeches" && g.until > now);
+        const p = prodOf(mn), f = r.leechFed;
+        if (on && makesMilk(mn) && !milkDenied(mn) && p && p.milk > 1) {
+          f.got += drainMilk(mn, p.milk * (C2.PER_MIN || 0.03) * dtMin) || 0;
+          if (now >= (f.next || 0)) {
+            f.next = now + (C2.EMOTE_MIN || 5) * 6e4 * (0.75 + Math.random() * 0.5);
+            emote("\u{1FAB1} " + bLine("leechesFeed", mn, { ml: ml(f.got) }), mn);
+          }
+          continue;
+        }
+        if (on) continue;
+        r.leechFed = null;
+        if (f.got >= 5) emote("\u{1FAB1} " + bLine("leechesDrop", mn, { ml: ml(f.got) }), mn);
+        saveLedger();
+      }
+    }
     function broodTick() {
       const now = Date.now();
+      try {
+        leechTick(now);
+      } catch (e) {
+        warn("leeches:", e);
+      }
       try {
         bellyTick(now);
         scentCallTick(now);
@@ -42736,6 +42817,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n kneels by the trough with a leech on each tit and one between their legs, all three pulsin' in time, drinkin' them and swellin' fat. They can't pull them off. They've stopped tryin'.",
           "They feed on %n till they're round as plums, and %n is left pantin', rockin' against the one below, milked by somethin' with no eyes."
         ]
+      ],
+      leechesFeed: [
+        "The leeches on %n's teats pulse and swell, drinkin' steady. %ml gone into them so far, and they're nowhere near full.",
+        "%n squirms. The leeches are still on, fat and glossy and suckin' slow, and every pull tugs right down to the root. %ml and countin'.",
+        "Somebody walks past %n and laughs: the leeches are twice the size they were. They've had %ml off them, and they're still goin'.",
+        "The leeches hang heavy off %n's nipples now, swayin' with every breath, and %n's tits ache round them. %ml drunk.",
+        "%n tries to stay still. The leeches don't. They pulse and drink and swell, and the pull of it goes right through them. %ml.",
+        "Milk beads round the leeches' mouths faster than they can swallow it, and runs down %n's belly. They've had %ml, and they're greedy for more."
+      ],
+      leechesDrop: [
+        "One leech lets go with a wet little pop, then the other. They drop into the straw, fat as plums. Between them they've had %ml off %n.",
+        "The leeches finally fall off %n, too heavy to hang on. %ml, all told, and %n's teats are left swollen, dark and tender.",
+        "%n's leeches drop off full and lie twitchin' in the straw. They took %ml. %n's nipples stay puffy and sore a long while after.",
+        "Plop. Plop. The leeches are done with %n, %ml heavier, and the farm girl scoops them back into the trough for the next one."
       ],
       leechesEnd: [
         "The one between %n's legs drops off, full. The two on their teats stay. They've had %ml and they want the rest, and %n's tits are swellin' round them.",
@@ -43605,12 +43700,115 @@ The drones never all make it to the case. %u stays as it is, achin'.
     customTrap = useWrap(customTrap, (mn) => [mn, [CFG.BOT_MEMBER], "trap"]);
     hwFill = useWrap(hwFill, (mn) => [mn, [CFG.BOT_MEMBER], "trap"]);
     if (W.__FARMHAND_TEST__) W.__useWith = (on, by, what, fn) => useWith(on, by, what, fn);
+    const LAY_SHOW_LINES = {
+      bell: [
+        `The farm girl clangs the bell on the nest post. "Layin'! %n's layin', and it's a big one!" Heads turn all over the yard.`,
+        "Somebody's shouted it across the yard: %n's in the nest and their belly's droppin'. Folk drift over to lean on the rail and watch.",
+        `"Show's on!" The farm girl drags a bench up to the nest for the watchers and slaps %n's rump. "Go on. Give 'em somethin' to count."`,
+        "The bell on the nest post rings three times, the farm's call for a big clutch. %n's in the straw, and everybody on the farm knows it now.",
+        "The hands down tools. %n's waddled into the nest with a belly like a sack of grain, and nobody wants to miss this.",
+        `"Get a bucket of water and a lot of straw!" the farm girl hollers. "%n's ready to drop the lot!" The rail fills up with watchers.`
+      ],
+      queen: [
+        "The farm girl hangs a straw crown on the nest post over %n's clutch: BROOD QUEEN OF THE DAY. %x eggs, and nobody's laid more today.",
+        "%x eggs. The farm girl chalks it on the board in big letters under BROOD QUEEN OF THE DAY, and writes %n's name beside it.",
+        "%n gets a crown of plaited straw jammed on their head, sticky with slime: Brood Queen of the Day, %x eggs. Beat that, the rest of you.",
+        "Biggest clutch of the day so far: %x, out of %n. The farm girl ties a ribbon on their collar that says so."
+      ],
+      queenNew: [
+        "%x eggs. The farm girl rubs %c's name off the board and chalks up %n's instead: the new BROOD QUEEN OF THE DAY.",
+        "The straw crown comes off %c's peg and goes on %n's. %x eggs beats anythin' else laid on this farm today.",
+        `"We've a new queen!" %n's %x eggs knock %c off the top of the board. Brood Queen of the Day, for now.`,
+        "%c had the crown till now. %n just laid %x and took it off them, fair and square."
+      ],
+      queenAgain: [
+        "%n beats their own record: %x eggs. They were already the Brood Queen of the Day. Now there's no question.",
+        "Another clutch, bigger still: %x. %n's crown gets a second ribbon tied round it.",
+        "The farm girl just changes the number on the board: %x. %n's still the Brood Queen of the Day, and they're makin' sure of it."
+      ]
+    };
+    const lsLine = (key, mn, v) => tFill(pickFor(mn, "layshow:" + key, LAY_SHOW_LINES[key]), mn, v);
+    function layShowStart(mn, n) {
+      const C2 = CFG.LAY_SHOW || {};
+      if (!(n >= (C2.MIN || 8)) || !charFor(mn)) return;
+      emote("\u{1F4E3} " + lsLine("bell", mn), mn);
+      const near2 = (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).filter((m) => m !== mn && m !== CFG.BOT_MEMBER && rec(m) && (rec(m).roles || []).length && !quietNow(m) && (() => {
+        const a = posOf(mn), b = posOf(m);
+        return a && b && Math.max(Math.abs(a.X - b.X), Math.abs(a.Y - b.Y)) <= (C2.NEAR || 8);
+      })());
+      if (!near2.length) return;
+      let line = Math.max(1, Math.round(n * (0.7 + Math.random() * 0.6)));
+      if (line === n) line = n > 1 && Math.random() < 0.5 ? n - 1 : n + 1;
+      state.betsLay = state.betsLay || /* @__PURE__ */ new Map();
+      state.betsLay.set(mn, { what: "lay", line, kind: "lay", at: Date.now(), stakes: [] });
+      for (const m of near2) tell(m, "\u{1F3B2} " + plainName(mn) + "'s layin' at the nest, and by the look of that belly the farm girl reckons " + line + " eggs. ?bet <ribbons> high if you think more, ?bet <ribbons> low if fewer. Up to " + CFG.BET_MAX + " ribbons, double back if you're right.");
+    }
+    function layShowEnd(mn, n) {
+      const bet = state.betsLay && state.betsLay.get(mn);
+      if (!bet) return;
+      state.betsLay.delete(mn);
+      if (n == null) {
+        for (const s of bet.stakes) earnRibbons(s.by, s.n, "a bet called off", 0, true);
+        return;
+      }
+      settleBets(mn, bet, n > bet.line ? "high" : "low", n + " eggs against the farm girl's " + bet.line);
+    }
+    function broodQueen(mn, n) {
+      const C2 = CFG.LAY_SHOW || {};
+      if (!(n >= (C2.QUEEN_MIN || 5)) || !rec(mn)) return;
+      const day = (/* @__PURE__ */ new Date()).toDateString();
+      const q = L2.broodQueen && L2.broodQueen.day === day ? L2.broodQueen : null;
+      if (q && n <= q.n) return;
+      const again = !!(q && q.mn === mn), was = q && !again ? q.mn : 0;
+      L2.broodQueen = { day, mn, n };
+      const r = rec(mn);
+      if (!again) r.broodQueens = (r.broodQueens || 0) + 1;
+      const rib = C2.QUEEN_RIBBONS || 3;
+      earnRibbons(mn, rib, "Brood Queen of the Day (" + n + " eggs)", 0, true);
+      if (was && rec(was) && charFor(was)) tell(was, "\u{1F451} " + plainName(mn) + " just laid " + n + " eggs and took your Brood Queen crown, sugar. You'll have to do better.");
+      later(() => {
+        if (charFor(mn)) emote("\u{1F451} " + lsLine(again ? "queenAgain" : was ? "queenNew" : "queen", mn, { x: String(n), c: was ? plainName(was) : "" }), mn);
+        tell(mn, "\u{1F451} Brood Queen of the Day: " + n + " eggs, the biggest clutch laid on the farm today. " + rib + " ribbons, sugar.");
+      }, 4e3);
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __layShow: () => state.betsLay, __broodQueen: () => L2.broodQueen });
     const SUBJECT_RANKS = [{ at: 0, name: "Bait" }, { at: 10, name: "Trap Fodder" }, { at: 25, name: "Brood Sow" }, { at: 60, name: "Broodmother" }];
     function rankOfSubject(mn) {
       const n = (rec(mn) || {}).trapN || 0;
       let i = 0;
       for (let k = 0; k < SUBJECT_RANKS.length; k++) if (n >= SUBJECT_RANKS[k].at) i = k;
       return i;
+    }
+    const BROOD_WORD = {
+      cow: "Cow",
+      bull: "Heifer",
+      pony: "Mare",
+      horse: "Mare",
+      deer: "Doe",
+      pig: "Sow",
+      pup: "Bitch",
+      dog: "Bitch",
+      wolf: "Bitch",
+      kitt: "Queen",
+      cat: "Queen",
+      bunny: "Doe",
+      rabbit: "Doe",
+      fox: "Vixen",
+      goat: "Nanny",
+      sheep: "Ewe",
+      rat: "Rat",
+      dragon: "Dam",
+      goblin: "Hag"
+    };
+    function subjRankName(mn, k) {
+      const i = k == null ? rankOfSubject(mn) : k, nm = SUBJECT_RANKS[i].name;
+      if (i !== 2) return nm;
+      let key = "";
+      try {
+        key = speciesKey(mn);
+      } catch (e) {
+      }
+      return "Brood " + (BROOD_WORD[key] || "Sow");
     }
     function rankX(mn) {
       const k = isSubject(mn) ? rankOfSubject(mn) : 0;
@@ -43667,8 +43865,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         r.trapRank = k;
         saveLedger();
         later(() => {
-          if (charFor(mn)) emote("\u{1F9EA} " + rkLine("rank" + k, mn), mn);
-          tell(mn, "\u{1F9EA} " + (r.trapN || 0) + " traps, sugar. You're a " + SUBJECT_RANKS[k].name.toUpperCase() + " now. The farm treats that rank a little rougher: hungrier water, traps that reset sooner, bigger clutches, and more chance of bein' handed from one trap to the next.");
+          if (charFor(mn)) emote("\u{1F9EA} " + rkLine("rank" + k, mn, { x: subjRankName(mn, k).toUpperCase() }), mn);
+          tell(mn, "\u{1F9EA} " + (r.trapN || 0) + " traps, sugar. You're a " + subjRankName(mn, k).toUpperCase() + " now. The farm treats that rank a little rougher: hungrier water, traps that reset sooner, bigger clutches, and more chance of bein' handed from one trap to the next.");
         }, 7e3);
       }
       const bet = state.bets && state.bets.get(mn);
@@ -43754,7 +43952,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }
     function betCommand(sender, args, R) {
       const n = parseInt(args[0], 10), side = String(args[1] || "").toLowerCase();
-      const open = Array.from((state.bets || /* @__PURE__ */ new Map()).entries()).concat(Array.from((state.betsWait || /* @__PURE__ */ new Map()).entries())).filter(([mn2, b]) => mn2 !== sender && Date.now() - b.at < CFG.BET_OPEN_S * 1e3 && (() => {
+      const open = Array.from((state.bets || /* @__PURE__ */ new Map()).entries()).concat(Array.from((state.betsWait || /* @__PURE__ */ new Map()).entries()), Array.from((state.betsFish || /* @__PURE__ */ new Map()).entries()), Array.from((state.betsLay || /* @__PURE__ */ new Map()).entries())).filter(([mn2, b]) => mn2 !== sender && Date.now() - b.at < CFG.BET_OPEN_S * 1e3 && (() => {
         const a = posOf(sender), c = posOf(mn2);
         return a && c && Math.max(Math.abs(a.X - c.X), Math.abs(a.Y - c.Y)) <= 6;
       })());
@@ -43762,9 +43960,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
         R("There's nothin' to bet on right now, sugar. When a trap takes somebody near you, I'll tell you.");
         return;
       }
-      const [mn, bet] = open[open.length - 1], sides = bet.what === "eggs" ? ["high", "low"] : ["breaks", "holds"];
+      const sidesOf = (b) => b.what === "eggs" || b.what === "lay" ? ["high", "low"] : b.what === "fish" ? ["landed", "snaps"] : ["breaks", "holds"];
+      const fits = open.filter(([, b]) => sidesOf(b).includes(side));
+      const [mn, bet] = (fits.length ? fits : open)[(fits.length ? fits : open).length - 1], sides = sidesOf(bet);
       if (!(n >= 1) || !sides.includes(side)) {
-        R("?bet <ribbons> " + sides.join("|") + ", sugar. Up to " + CFG.BET_MAX + " ribbons on " + plainName(mn) + (bet.what === "eggs" ? " (the line is " + bet.line + " eggs)" : "") + ".");
+        R("?bet <ribbons> " + sides.join("|") + ", sugar. Up to " + CFG.BET_MAX + " ribbons on " + plainName(mn) + (bet.what === "eggs" || bet.what === "lay" ? " (the line is " + bet.line + " eggs)" : "") + ".");
         return;
       }
       if (bet.stakes.some((s) => s.by === sender)) {
@@ -43802,9 +44002,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
       const had = Object.entries(r.trapKinds || {}).filter(([k]) => ANTHRO[k] || k === "tentacle" || k === "well" || k === "breeder" || k === "eggs" || k === "vines" || k === "leeches").sort((a, b) => b[1] - a[1]);
-      const lines = ["\u{1F4D6} " + plainName(mn).toUpperCase() + "'S BROOD BOOK" + (isSubject(mn) ? " \xB7 " + SUBJECT_RANKS[rankOfSubject(mn)].name + " (" + (r.trapN || 0) + " traps)" : "")];
+      const lines = ["\u{1F4D6} " + plainName(mn).toUpperCase() + "'S BROOD BOOK" + (isSubject(mn) ? " \xB7 " + subjRankName(mn) + " (" + (r.trapN || 0) + " traps)" : "")];
       lines.push("Eggs laid: " + eggs + (biggest ? " (biggest clutch " + biggest + ")" : "") + " \xB7 Litters: " + litters + " (" + kids + " young)" + (p.eggs ? " \xB7 carryin' " + p.eggs.n + " eggs now" : "") + (p.preg ? " \xB7 carryin' a litter of " + p.preg.count + " now" : ""));
       if (had.length) lines.push("What's had them: " + had.map(([k, n]) => (ANTHRO[k] ? ANTHRO[k].name : k === "tentacle" ? "the thing in the water" : k === "well" ? "the thing in the well" : k === "breeder" ? "the breedin' frame" : k === "eggs" ? "the egg post" : k === "vines" ? "the vine patch" : "the trough leeches") + " \xD7" + n).join(" \xB7 "));
+      if (r.broodQueens) lines.push("\u{1F451} Brood Queen of the Day: " + r.broodQueens + " time" + (r.broodQueens === 1 ? "" : "s"));
       if (r.parasiteN) lines.push("The parasite: " + r.parasiteN + " time" + (r.parasiteN === 1 ? "" : "s") + (parasiteOn(mn) ? " (on them now)" : ""));
       const rows = Object.entries(by).sort((a, b) => b[1].eggs + b[1].kids - (a[1].eggs + a[1].kids)).slice(0, 12);
       if (rows.length) lines.push("Whose they carried:\n" + rows.map(([who, b]) => "\u2022 " + who + ": " + [b.clutches && b.clutches + " clutch" + (b.clutches === 1 ? "" : "es") + " (" + b.eggs + " eggs)", b.litters && b.litters + " litter" + (b.litters === 1 ? "" : "s") + " (" + b.kids + " young)"].filter(Boolean).join(", ")).join("\n"));
@@ -43832,9 +44033,26 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }).replace(/^you\b/i, "they");
     }
     const RANK_LINES = {
-      rank1: ["%n has sprung enough of the farm's traps to earn a name for it: TRAP FODDER. The farm girl chalks it by their stall.", "Ten traps. %n isn't bait any more. They're TRAP FODDER, and the traps seem to know it."],
-      rank2: ["Twenty-five traps, and most of them left somethin' behind. %n is a BROOD SOW now, and the water's started to take an interest.", "%n has been caught, filled and laid in often enough to be wrote down as a BROOD SOW. Everything on this farm that breeds can smell it on them."],
-      rank3: ["Sixty. %n is a BROODMOTHER: the thing every trap on this farm was built to make. They'll never again cross the yard without somethin' reachin' for them.", "%n has earned the last name the farm gives its subjects: BROODMOTHER. The traps reset faster for them, the water rises to meet them, and their belly is never goin' to be empty for long."],
+      rank1: [
+        "%n has sprung enough of the farm's traps to earn a name for it: TRAP FODDER. The farm girl chalks it by their stall.",
+        "Ten traps. %n isn't bait any more. They're TRAP FODDER, and the traps seem to know it.",
+        "Ten times caught. The farm girl paints TRAP FODDER on the board by %n's stall and draws a little hook beside it.",
+        "%n gets a new word on their card today: TRAP FODDER. It means what it sounds like. The yard's stopped waitin' for them to wander and started expectin' it.",
+        "The hands have a bet goin' on how long %n lasts between traps. Ten in, they've stopped callin' it bait and started callin' it TRAP FODDER."
+      ],
+      rank2: [
+        "Twenty-five traps, and most of them left somethin' behind. %n is a %x now, and the water's started to take an interest.",
+        "%n has been caught, filled and laid in often enough to be wrote down as a %x. Everything on this farm that breeds can smell it on them.",
+        "Twenty-five. The farm girl crosses out TRAP FODDER on %n's card and writes %x underneath, in bigger letters.",
+        "%n is a %x now. It's on their card, it's on the board, and by the way the pond goes still when they walk past, the water's read it too.",
+        "Somebody's hung a little sign over %n's stall: %x. Twenty-five traps, and the farm's stopped pretendin' they're here for anythin' else."
+      ],
+      rank3: [
+        "Sixty. %n is a BROODMOTHER: the thing every trap on this farm was built to make. They'll never again cross the yard without somethin' reachin' for them.",
+        "%n has earned the last name the farm gives its subjects: BROODMOTHER. The traps reset faster for them, the water rises to meet them, and their belly is never goin' to be empty for long.",
+        "Sixty traps. The farm girl takes down %n's old card and nails up a brass plate: BROODMOTHER. Nobody's ever goin' to unscrew it.",
+        "BROODMOTHER. %n hears it said over the yard, and every trap on the farm seems to shift a little closer, like they've been waitin' for the word."
+      ],
       handOn: [
         "It isn't finished with %n. The floor tilts, somethin' catches them as they stumble, and they're passed along: %c.",
         "%n gets two steps before the next one has them. One trap hands them straight to another: %c.",
@@ -45185,7 +45403,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
         R("\u{1F9EA} YOUR HERD'S TRAP CARDS\n" + mine.map((x) => {
           const p = prodOf(x.mn);
-          return "\u2022 " + plainName(x.mn) + (charFor(x.mn) ? " \u25CF" : "") + ": " + SUBJECT_RANKS[rankOfSubject(x.mn)].name + ", " + (x.trapN || 0) + " sprung, corruption " + corruptionOf(x.mn) + (p && p.eggs ? ", carryin' " + p.eggs.n + " eggs" : "") + (p && p.preg ? ", bred" : "") + (x.trapsOff ? ", paused" : "");
+          return "\u2022 " + plainName(x.mn) + (charFor(x.mn) ? " \u25CF" : "") + ": " + subjRankName(x.mn) + ", " + (x.trapN || 0) + " sprung, corruption " + corruptionOf(x.mn) + (p && p.eggs ? ", carryin' " + p.eggs.n + " eggs" : "") + (p && p.preg ? ", bred" : "") + (x.trapsOff ? ", paused" : "");
         }).join("\n") + "\n?send <who> <trap> \xB7 ?dose <who> <shot words> \xB7 ?trap bait <spot> <ribbons>");
         return;
       }
@@ -78157,6 +78375,440 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     if (W.__FARMHAND_TEST__) Object.assign(W, { __buildKind: buildKindOf, __buildPieces: buildPieces, __buildAfterTrap: buildAfterTrap, __gearBlocked: gearBlocked, __fittedInk: fittedInk });
+    const FISH_LINES = {
+      cast: [
+        "%c wades out to the edge, gives the old hook pole a swing, and lands the line right where %n went under. It sinks, and sinks, and somethin' down there takes an interest.",
+        "%c baits the hook with a twist of sweet hay and a dab of somethin' warm, casts it out over the ripples where %n disappeared, and settles in to wait.",
+        "The farm girl's spare rod is leanin' on the fence. %c grabs it, casts, and the float bobs once over the spot where %n's bubbles are still comin' up.",
+        "%c leans out over the water with the hook pole, feelin' about for %n like fishin' a bucket out of a well. Somethin' feels about for the hook right back.",
+        "%c whirls the line round twice and lets it fly. It drops in with a plop right over %n, and the whole pond goes very, very still.",
+        `"Hold on, I've got you," %c calls, and casts the line out to where %n's hand last broke the surface. Down below, somethin' that isn't %n gets hold of it first.`,
+        "%c ties on the biggest hook in the tackle box, the one the farm girl uses for the bull's nose ring, and drops it in over %n. The line goes taut before it's even settled.",
+        "%c casts. The float sits there, bob, bob, and then slides under all at once, like somethin' down there was waitin' for exactly this."
+      ],
+      bite: [
+        "\u{1F3A3} IT BITES! The float goes under so hard the rod bends double.",
+        "\u{1F3A3} IT BITES! The line sings off the reel. Somethin' down there has %n and doesn't want to share.",
+        "\u{1F3A3} IT BITES! A big swirl, a flash of %n's thigh, and a tentacle wrapped round it, pullin' the other way.",
+        "\u{1F3A3} IT BITES! The rod near jumps out of %c's hands. The water boils where %n is.",
+        "\u{1F3A3} IT BITES! The line goes tight as a fiddle string, and %n comes up gaspin' for half a second before the thing pulls them back under.",
+        "\u{1F3A3} IT BITES! The hook's caught in %n's collar and the thing's got %n by the hips, and it's a proper tug-of-war now.",
+        "\u{1F3A3} IT BITES! The reel screams. Bubbles, a wet slap, and a moan that comes up through the water.",
+        "\u{1F3A3} IT BITES! The thing gives one long hard yank, testin' how much %c wants them.",
+        "\u{1F3A3} IT BITES! The pond heaves. Whatever's down there's twice the size %c thought it was.",
+        "\u{1F3A3} IT BITES! The line saws sideways through the reeds, draggin' %n along the bottom with it."
+      ],
+      reelWin: [
+        "%c leans back and cranks, and %n comes up a good arm's length closer to the bank, streamin' water and slime.",
+        "%c gets their heels in the mud and hauls, and the thing loses its grip on one of %n's legs.",
+        "A big steady pull from %c, and %n's head breaks the surface, coughin', closer than before.",
+        "%c reels like their life depends on it, and the thing lets go of %n's waist with a wet, sulky pop.",
+        "%c holds the line steady through the thrashin', and inch by inch %n comes toward the shallows.",
+        "%c gives it one sharp tug at just the right moment, and the tentacle round %n's chest slides off.",
+        "Line in, line in, line in. %c's arms are burnin', but %n's knees are touchin' the bottom now.",
+        "%c plants the rod against their hip and walks backwards up the bank, draggin' %n halfway out with it."
+      ],
+      reelLose: [
+        "%c loses their footin' in the mud, and the thing takes back every inch, and a few more.",
+        "The line slips through %c's fingers. %n goes under again with a long, muffled moan.",
+        "%c pulls, but the thing pulls harder, and wraps another arm round %n for good measure.",
+        "The rod bucks, %c fumbles, and %n's dragged back out into the deep part, eyes wide.",
+        "%c heaves and the thing just laughs at them, or what passes for laughin' when you're mostly slime and suckers.",
+        "Too slow. The thing feels %c's grip go slack and reels %n back down like it's the one doin' the fishin'.",
+        "%c yanks too hard, too early, and the hook slips out of %n's collar. It catches again by luck, but %n's further out now.",
+        "Somethin' thick slides round %n's belly and squeezes, and all of %c's hard work slides back into the pond."
+      ],
+      swim: [
+        "%n kicks for the bank, all heart, and the line goes a little easier in %c's hands.",
+        "%n grabs the line with both hands and pulls themselves along it, hand over hand.",
+        "%n twists free of one arm and paddles toward %c's voice, splutterin'.",
+        "%n gets a foot on the bottom and shoves off it toward the shallows, helpin' all they can.",
+        "%n claws at the reeds, haulin' themselves toward the bank while %c reels."
+      ],
+      sink: [
+        "%n goes limp in the water and lets it have them. The line drags heavy as a sack of wet grain.",
+        "%n stops strugglin' and sinks back into the thing's arms with a happy little bubble. %c's line goes heavy.",
+        "%n wraps their own legs round the tentacle and holds on. They don't want fishin' out, and the rod can tell.",
+        "%n sighs, spreads their thighs for it, and drifts down deeper. The line goes taut and wrong in %c's hands.",
+        "%n lets go of the line on purpose. %c feels it, and so does the thing in the water."
+      ],
+      landed: [
+        "\u{1F3A3} LANDED! %c hauls %n out onto the bank in one long slither, like a prize catfish. They lie there drippin' and gaspin' and smellin' of pond.",
+        "\u{1F3A3} LANDED! With a last heave %n flops out onto the grass at %c's feet, streakin' slime, belly round with whatever the water left in them.",
+        "\u{1F3A3} LANDED! The thing lets go with a sulky slurp, and %c drags %n up the bank by the collar. What a catch.",
+        "\u{1F3A3} LANDED! %n comes out of the pond all at once, sprawled and shinin' wet on the bank, and %c stands over them with the rod like a proper angler with a trophy fish.",
+        "\u{1F3A3} LANDED! %c gets %n into the shallows and then right out, and the pond goes quiet and sulky behind them.",
+        "\u{1F3A3} LANDED! Up the bank %n comes, coughin' pondwater, slick from neck to knees, and %c's hook still caught in their collar ring.",
+        "\u{1F3A3} LANDED! %c wins. %n lands on the grass in a heap, belly first, eggs and all, and the thing in the water slides back down to wait for next time.",
+        "\u{1F3A3} LANDED! A last tug, a big wet splash, and %n's out, lyin' on their back on the bank with their legs still twitchin'."
+      ],
+      line: [
+        "%c keeps the fishin' line tied to %n's collar. Catch of the day goes where the angler goes.",
+        "The line stays hooked through %n's collar ring. %c gives it a tug, and the catch follows.",
+        "%c winds the end of the line round their fist. %n's on it like a leash now, and it's %c's leash.",
+        "%n's still on the line, and %c's in no hurry to unhook them."
+      ],
+      snap: [
+        "\u{1F3A3} SNAP! The line goes, the rod flies back, and %n's dragged under so fast there isn't even a splash. The thing's angry now.",
+        "\u{1F3A3} SNAP! The line parts with a crack like a whip, and %n vanishes in a boil of bubbles and arms. Somethin' down there didn't like bein' fished.",
+        "\u{1F3A3} SNAP! %c's left holdin' an empty rod. Out in the pond, %n comes up once, wide-eyed, and the thing pulls them back down by both ankles.",
+        "\u{1F3A3} SNAP! The hook tears free of %n's collar, and the whole pond seems to take a breath and pull them back in.",
+        "\u{1F3A3} SNAP! The line slices loose, and the thing hauls %n back to the deep part with every arm it's got. It means to finish what it started, twice over.",
+        "\u{1F3A3} SNAP! There goes the line, there goes the float, and there goes %n, back down where it's dark and warm and busy.",
+        "\u{1F3A3} SNAP! %c lands on their backside in the mud with half a rod. %n doesn't land anywhere. %n goes down.",
+        "\u{1F3A3} SNAP! The thing in the pond yanks once, very hard, to show %c who %n belongs to."
+      ],
+      deep: [
+        "Every arm it has finds a way in at once: %n's mouth, their %h, their ass, and two little suckers latched on each nipple, pullin'.",
+        "It isn't in any hurry now. It fills %n slow from both ends, and holds them under just long enough to make them grateful for the air.",
+        "Two of its thinner arms wind round %n's tits and squeeze, and the little mouths at the tips suckle each nipple in time.",
+        "It pumps somethin' thick into every hole it's got hold of at once, and %n's belly swells round against the slime.",
+        "It takes %n's arms and spreads them wide, takes their legs and spreads those wider, and goes on fillin' every hole it can reach.",
+        "The suckers on %n's nipples pull harder and harder until milk clouds up in the water round them, and the thing drinks that too.",
+        "Another egg. And another. It packs them into %n's %h one after another, and the ones that won't fit go in their ass.",
+        "%n comes, and comes again, and it doesn't stop for either one. It's teachin' them what happens when they try to leave.",
+        "It holds %n down at the bottom and ruts in every hole it's in, slow and deep, like it's got all the time in the world. It has.",
+        "Bubbles come up from %n's mouth around the arm in it, and the pond shudders, and two more eggs go in.",
+        "It wraps %n up tight as a parcel, nothin' showin' but their stretched holes and their sucked-on nipples, and gets back to work.",
+        "Up near the surface %n gets one breath, one, and then it pulls them back down and fills their throat again."
+      ],
+      dragged: [
+        "And the line wasn't the only thing that went: %c's wrapped in the wet coil of it, and the thing hauls them in too. Two in the pond.",
+        "%c leans out too far, and a fat arm whips up out of the water, gets them round the waist and pulls. Splash. Two for the pond.",
+        "The broken line wraps round %c's ankle as it whips back, and the pond reels the angler in. Now it has two.",
+        "%c doesn't let go of the rod in time. In they go, rod and all, right after %n.",
+        '"Oh no," says %c, about a second before the pond says "oh yes" and pulls them in head first.'
+      ],
+      weigh: [
+        "%c drags the catch up onto the cattle scale by the barn, slime and all. The farm girl reads it out: %x.",
+        "Up onto the scale %n goes, drippin' on the boards, while %c holds the line and the farm girl squints at the dial: %x.",
+        `"Let's see what you've caught," the farm girl says, and weighs %n on the big scale like a prize marrow: %x.`,
+        "%c hoists %n onto the cattle scale for the barn board. The needle swings and settles: %x."
+      ],
+      bank: [
+        "%c kneels on the bank, gets a pail under %n's chest and milks them right there in the grass, pondwater and all. %x into the pail.",
+        "Right there on the bank, %c strips %n's teats into the bait pail, rough and quick, with %n still coughin' up pond. %x.",
+        "%c props %n up against the fence post and milks them dry on the bank. The pail fills, %x, and %n's teats are sore and pink after.",
+        "No stall, no pump. %c just squats down on the bank and milks the catch by hand till the pail's got %x in it.",
+        "%c milks %n like a bucket-fed calf, right where they landed. %x, warm and frothy, into the fishin' pail."
+      ],
+      bucket: [
+        "%c tips %n into the bait bucket by the pens to dry off, and drops the lid on. Catch, kept.",
+        "Into the bait bucket %n goes, folded up with the worms and the cold water, to wait till %c's ready for them.",
+        "%c drags the catch over to the bait bucket and dumps them in. It's cramped and wet and it smells of worms. %n'll keep.",
+        "The bait bucket's big enough for a calf, and just about big enough for %n. In they go."
+      ],
+      catchDay: [
+        "\u{1F3C6} CATCH OF THE DAY: %n, pulled out of the pond by %c with %x in them. The farm girl chalks it up on the barn door.",
+        "\u{1F3C6} The barn board has a new CATCH OF THE DAY: %n, landed by %c, %x on board. Nobody's beat that today.",
+        "\u{1F3C6} CATCH OF THE DAY! %n, fished out by %c, carryin' %x. Somebody fetch the camera.",
+        "\u{1F3C6} %c's caught the CATCH OF THE DAY: %n, fat with %x. The farm girl gives the bell a ring for it."
+      ]
+    };
+    const FISH_KINDS = /^(tentacle|well)$/;
+    const fishLine = (key, mn, v) => tFill(pickFor(mn, "fish:" + key, FISH_LINES[key]), mn, v);
+    const nearBy = (a, b, n) => {
+      const p = posOf(a), q = posOf(b);
+      return !!(p && q && Math.max(Math.abs(p.X - q.X), Math.abs(p.Y - q.Y)) <= n);
+    };
+    function pondHas(mn) {
+      const run = state.trapRuns && state.trapRuns.get(mn);
+      return !!(run && FISH_KINDS.test(run.kind));
+    }
+    function fishOf(mn) {
+      state.fish = state.fish || /* @__PURE__ */ new Map();
+      return state.fish.get(mn) || null;
+    }
+    function anglerOf(by) {
+      state.fish = state.fish || /* @__PURE__ */ new Map();
+      for (const [t, f] of state.fish) if (f.by === by) return t;
+      return null;
+    }
+    function fishDiff(t, f) {
+      const p = prodOf(t) || {}, eggs = p.eggs && p.eggs.n || 0;
+      let d = CFG.FISH.DIFF + (eggs >= 60 ? 2 : eggs >= 20 ? 1 : 0) + (f.mod || 0) - (perkLv(f.by, "angler") >= 2 ? 1 : 0) - (perkLv(f.by, "angler") >= 4 ? 1 : 0);
+      try {
+        if (dangerX(t).chance > 1) d++;
+      } catch (e) {
+      }
+      return Math.max(0, Math.min(9, Math.round(d)));
+    }
+    function fishCast(sender, args, R) {
+      const a0 = String(args[0] || "").toLowerCase();
+      if (a0 === "weigh" || a0 === "milk" || a0 === "bucket") return fishPick(sender, a0, R);
+      const t = args[0] ? resolveTarget(args[0]) : (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).find((m) => m !== sender && pondHas(m) && nearBy(sender, m, CFG.FISH.NEAR));
+      if (!t || !pondHas(t)) {
+        R("\u{1F3A3} There's nobody in the water to fish for, sugar. When the thing in the pond has somebody, ?fish <who> from the bank.");
+        return;
+      }
+      if (t === sender) {
+        R("\u{1F3A3} You can't fish yourself out, sugar. Holler for somebody with a rod. ?swim helps whoever does.");
+        return;
+      }
+      if (!rec(sender) || !(rec(sender).roles || []).length) {
+        R("\u{1F3A3} The rods are for folk on the books, sugar. ?apply first.");
+        return;
+      }
+      if (!nearBy(sender, t, CFG.FISH.NEAR)) {
+        R("\u{1F3A3} Get down to the water's edge first, sugar: within " + CFG.FISH.NEAR + " steps of " + plainName(t) + ".");
+        return;
+      }
+      if (fishOf(t)) {
+        R("\u{1F3A3} " + plainName(fishOf(t).by) + "'s already got a line out for " + plainName(t) + ", sugar. ?bet on how it goes.");
+        return;
+      }
+      if (anglerOf(sender)) {
+        R("\u{1F3A3} One rod at a time, sugar. You've a line out for " + plainName(anglerOf(sender)) + " already.");
+        return;
+      }
+      const r = rec(t);
+      if ((r.fishQuietUntil || 0) > Date.now()) {
+        R("\u{1F3A3} The pond's not lettin' go of " + plainName(t) + " for another " + Math.ceil((r.fishQuietUntil - Date.now()) / 6e4) + " minutes, sugar. It's sulkin'.");
+        return;
+      }
+      const f = { by: sender, t, id: Date.now().toString(36), n: 0, won: 0, lost: 0, mod: 0, wait: null, at: Date.now() };
+      state.fish.set(t, f);
+      audit(sender, "FISH", String(t));
+      emote("\u{1F3A3} " + fishLine("cast", t, { c: plainName(sender) }), t);
+      tell(t, "\u{1F3A3} " + plainName(sender) + "'s fishin' for you, sugar. ?swim to help them land you, or ?sink if you'd rather it kept you.");
+      fishBets(t);
+      later(() => fishBite(t, f), CFG.FISH.FIRST_S * 1e3);
+      R("\u{1F3A3} Line's in. When it bites, " + (fishGame(sender) ? "your Companion hands you the reel: keep your balance in the middle till the time's up." : "say ?reel, quick.") + " Best two of three lands them.");
+    }
+    function fishGame(mn) {
+      const c = state.companions && state.companions.get(mn);
+      return !!(hasCompanion(mn) && c && c.fish);
+    }
+    function fishBite(t, f) {
+      if (fishOf(t) !== f) return;
+      if (!pondHas(t) || !charFor(t)) {
+        fishEnd(t, "out");
+        return;
+      }
+      if (!charFor(f.by)) {
+        fishEnd(t, "gone");
+        return;
+      }
+      f.n++;
+      const id = f.id + ":" + f.n;
+      f.wait = id;
+      f.game = fishGame(f.by);
+      const v = { c: plainName(f.by) };
+      emote(fishLine("bite", t, v) + " " + plainName(f.by) + ", reel!", t);
+      if (f.game) enqueue(makeMsg("fishReel", { id, diff: fishDiff(t, f), who: plainName(t) }, f.by), true);
+      else tell(f.by, "\u{1F3A3} IT BITES! ?reel, quick!");
+      later(() => fishReelDone(t, id, false, "slow"), (f.game ? CFG.FISH.GAME_S : CFG.FISH.REEL_S) * 1e3);
+    }
+    function fishFromCompanion(mn, m) {
+      const t = anglerOf(mn), f = t && fishOf(t);
+      if (!f || String(m.id || "") !== f.wait) return;
+      if (m.why === "busy") {
+        f.game = false;
+        f.waitAt = Date.now();
+        tell(mn, "\u{1F3A3} Your hands are full, sugar. ?reel, quick!");
+        later(() => fishReelDone(t, m.id, false, "slow"), CFG.FISH.REEL_S * 1e3);
+        return;
+      }
+      fishReelDone(t, String(m.id), m.won === true, "game");
+    }
+    function fishReelCmd(sender, R) {
+      const t = anglerOf(sender), f = t && fishOf(t);
+      if (!f || !f.wait) {
+        R(f ? "\u{1F3A3} Wait for the bite, sugar." : "\u{1F3A3} You've no line out, sugar. ?fish <who> when the pond has somebody.");
+        return;
+      }
+      if (f.game) {
+        R("\u{1F3A3} Your Companion's got the reel for you, sugar: keep your balance in the middle.");
+        return;
+      }
+      const won = Math.random() < Math.max(0.15, Math.min(0.9, 0.85 - fishDiff(t, f) * 0.07));
+      fishReelDone(t, f.wait, won, "reel");
+    }
+    function fishReelDone(t, id, won, how) {
+      const f = fishOf(t);
+      if (!f || f.wait !== id) return;
+      f.wait = null;
+      if (won) f.won++;
+      else f.lost++;
+      const v = { c: plainName(f.by) };
+      if (charFor(t)) emote("\u{1F3A3} " + (how === "slow" && !won ? plainName(f.by) + " isn't quick enough. " : "") + fishLine(won ? "reelWin" : "reelLose", t, v), t);
+      if (f.won >= 2) return fishLanded(t, f);
+      if (f.lost >= 2) return fishSnap(t, f);
+      f.mod = 0;
+      later(() => fishBite(t, f), (CFG.FISH.NEXT_S + Math.random() * CFG.FISH.NEXT_S) * 1e3);
+    }
+    function fishEnd(t, why) {
+      const f = fishOf(t);
+      if (!f) return;
+      state.fish.delete(t);
+      const bet = state.betsFish && state.betsFish.get(t);
+      if (bet) {
+        state.betsFish.delete(t);
+        for (const s of bet.stakes) earnRibbons(s.by, s.n, "a bet called off", 0, true);
+      }
+      if (why === "out" && charFor(f.by)) tell(f.by, "\u{1F3A3} " + plainName(t) + "'s out of the water, sugar. Reel in.");
+    }
+    function fishSay(cmd, sender, R) {
+      const f = fishOf(sender);
+      if (!f) {
+        R(cmd === "swim" ? "\u{1F3CA} Nobody's fishin' for you right now, sugar. ?struggle is for gettin' yourself out." : "\u{1F30A} Nobody's fishin' for you right now, sugar.");
+        return;
+      }
+      f.mod = cmd === "swim" ? -2 : 2;
+      if (cmd === "sink") rec(sender).fishSank = (rec(sender).fishSank || 0) + 1;
+      emote((cmd === "swim" ? "\u{1F3CA} " : "\u{1F30A} ") + fishLine(cmd, sender, { c: plainName(f.by) }), sender);
+      R(cmd === "swim" ? "\u{1F3CA} You kick for the bank. The next reel's easier." : "\u{1F30A} You let it have you. The next reel's harder.");
+    }
+    function fishLanded(t, f) {
+      state.fish.delete(t);
+      const r = rec(t), ra = rec(f.by), p = prodOf(t) || {}, eggs = p.eggs && p.eggs.n || 0, v = { c: plainName(f.by) };
+      {
+        const eb = state.bets && state.bets.get(t);
+        if (eb) {
+          state.bets.delete(t);
+          for (const s of eb.stakes) earnRibbons(s.by, s.n, "a bet called off", 0, true);
+        }
+      }
+      trapStop(t, 0);
+      emote(fishLine("landed", t, v), t);
+      later(() => {
+        if (charFor(t)) emote("\u{1F3A3} " + fishLine("line", t, v), t);
+      }, 2500);
+      state.leashes.set(t, f.by);
+      const leashAt = Date.now();
+      later(() => {
+        if (state.leashes.get(t) === f.by && Date.now() - leashAt >= CFG.FISH.LINE_MIN * 6e4 - 1e3) {
+          state.leashes.delete(t);
+          if (charFor(t)) tell(t, "\u{1F3A3} " + plainName(f.by) + " unhooks you at last, sugar. Off you go, drippin'.");
+        }
+      }, CFG.FISH.LINE_MIN * 6e4);
+      ra.fishLanded = (ra.fishLanded || 0) + 1;
+      r.fishCaught = (r.fishCaught || 0) + 1;
+      earnRibbons(f.by, CFG.FISH.RIBBONS, "landin' " + plainName(t) + " out of the pond");
+      try {
+        featCheck(f.by);
+      } catch (e) {
+        warn("fish feat:", e);
+      }
+      const day = (/* @__PURE__ */ new Date()).toDateString(), cd = L2.fishDay;
+      if (eggs > 0 && (!cd || cd.day !== day || eggs > cd.eggs)) {
+        L2.fishDay = { day, mn: t, by: f.by, eggs };
+        later(() => {
+          if (charFor(t)) emote(fishLine("catchDay", t, { c: plainName(f.by), x: eggs + " eggs" }), t);
+        }, 5e3);
+        r.catchOfDay = (r.catchOfDay || 0) + 1;
+      }
+      saveLedger();
+      state.fishPick = state.fishPick || /* @__PURE__ */ new Map();
+      state.fishPick.set(f.by, { t, until: Date.now() + CFG.FISH.PICK_S * 1e3 });
+      tell(f.by, "\u{1F3A3} You landed " + plainName(t) + "! They're on your line for " + CFG.FISH.LINE_MIN + " minutes. What'll you do with your catch? ?fish weigh (the cattle scale), ?fish milk (right here on the bank) or ?fish bucket (the bait bucket, to dry off).");
+      tell(t, "\u{1F3A3} Landed! You're on " + plainName(f.by) + "'s line for " + CFG.FISH.LINE_MIN + " minutes, sugar. Your safeword unhooks you.");
+      fishBetsSettle(t, "landed", "Landed");
+    }
+    function fishPick(sender, what, R) {
+      const pk = state.fishPick && state.fishPick.get(sender);
+      if (!pk || pk.until < Date.now() || !charFor(pk.t)) {
+        R("\u{1F3A3} You've no fresh catch to deal with, sugar.");
+        return;
+      }
+      state.fishPick.delete(sender);
+      const t = pk.t, v = { c: plainName(sender) };
+      if (what === "weigh") {
+        v.x = weighIn(t);
+        emote("\u2696\uFE0F " + fishLine("weigh", t, v), t);
+        const r = rec(t);
+        r.fishWeighed = { at: Date.now(), what: v.x, by: sender };
+        saveLedger();
+        R("\u2696\uFE0F Weighed and written up on the barn board.");
+      } else if (what === "milk") {
+        if (!makesMilk(t) || milkDenied(t)) {
+          R("\u{1F95B} Nothin' to milk out of that one right now, sugar. Weigh 'em or bucket 'em instead.");
+          state.fishPick.set(sender, pk);
+          return;
+        }
+        prodTick();
+        const got = drainMilk(t, Infinity);
+        saveLedger();
+        audit(sender, "MILK", t + " " + Math.round(got) + " fish");
+        v.x = ml(got);
+        emote("\u{1F95B} " + fishLine("bank", t, v), t);
+        if (got >= 1e3) earnRibbons(sender, Math.min(3, Math.floor(got / 1e3)), "milkin' your catch on the bank");
+        R("\u{1F95B} " + ml(got) + " off your catch, right there on the bank.");
+      } else {
+        const where = penIn(t, CFG.FISH.BUCKET_MIN, sender);
+        if (!where) {
+          R("\u{1FAA3} There's no pen to stand the bait bucket in, sugar (?spot set pen). Weigh 'em or milk 'em instead.");
+          state.fishPick.set(sender, pk);
+          return;
+        }
+        if (state.leashes.get(t) === sender) state.leashes.delete(t);
+        emote("\u{1FAA3} " + fishLine("bucket", t, v), t);
+        R("\u{1FAA3} In the bait bucket for " + CFG.FISH.BUCKET_MIN + " minutes.");
+      }
+    }
+    function fishSnap(t, f) {
+      state.fish.delete(t);
+      const r = rec(t), v = { c: plainName(f.by) };
+      r.fishQuietUntil = Date.now() + CFG.FISH.QUIET_MIN * 6e4;
+      r.fishSnapped = (r.fishSnapped || 0) + 1;
+      emote(fishLine("snap", t, v), t);
+      fishHard(t);
+      fishBetsSettle(t, "snaps", "The line snapped");
+      if (f.won === 0 && isSubject(f.by) && !quietNow(f.by) && !heldByTrap(f.by) && nearBy(f.by, t, CFG.FISH.NEAR + 1) && Math.random() < CFG.FISH.DRAG_CHANCE) {
+        later(() => {
+          if (!charFor(f.by) || heldByTrap(f.by)) return;
+          emote("\u{1F30A} " + fishLine("dragged", t, v), f.by);
+          const why = springTrap(f.by, "tentacle", "", true);
+          if (!why) {
+            rec(f.by).trapAt = Date.now();
+            saveLedger();
+          }
+        }, 3500);
+      }
+      saveLedger();
+    }
+    function fishHard(t) {
+      state.fishHard = state.fishHard || /* @__PURE__ */ new Set();
+      state.fishHard.add(t);
+      const run = state.trapRuns && state.trapRuns.get(t);
+      const deep = FISH_LINES.deep.slice().sort(() => Math.random() - 0.5).slice(0, CFG.FISH.DEEP_BEATS).map((x) => [x]);
+      if (run && FISH_KINDS.test(run.kind)) {
+        run.beats.splice(run.i, 0, ...deep);
+        const r = rec(t);
+        if (r.penned && r.penned.trap) r.penned.until += deep.length * CFG.TRAP_BEAT_S * 1e3;
+      } else later(() => {
+        if (charFor(t) && !heldByTrap(t)) {
+          const why = springTrap(t, "tentacle", "", true);
+          if (!why) {
+            rec(t).trapAt = Date.now();
+            saveLedger();
+            const run2 = state.trapRuns && state.trapRuns.get(t);
+            if (run2) run2.beats.splice(Math.min(2, run2.beats.length - 1), 0, ...deep);
+          }
+        }
+      }, 3e3);
+    }
+    function fishHardEggs(mn) {
+      return !!(state.fishHard && state.fishHard.delete(mn));
+    }
+    function fishBets(t) {
+      const near2 = (W.ChatRoomCharacter || []).map((c) => c.MemberNumber).filter((m) => m !== t && m !== CFG.BOT_MEMBER && rec(m) && (rec(m).roles || []).length && !quietNow(m) && nearBy(t, m, 6));
+      if (!near2.length) return;
+      state.betsFish = state.betsFish || /* @__PURE__ */ new Map();
+      state.betsFish.set(t, { what: "fish", line: 0, kind: "fish", at: Date.now(), stakes: [] });
+      const f = fishOf(t);
+      for (const m of near2) if (!f || m !== f.by) tell(m, "\u{1F3B2} " + plainName(f ? f.by : 0) + "'s fishin' " + plainName(t) + " out of the pond. ?bet <ribbons> landed or ?bet <ribbons> snaps. Up to " + CFG.BET_MAX + " ribbons, double back if you're right.");
+    }
+    function fishBetsSettle(t, result, how) {
+      const bet = state.betsFish && state.betsFish.get(t);
+      if (!bet) return;
+      state.betsFish.delete(t);
+      settleBets(t, bet, result, how);
+    }
+    addCommand("fish angle", { topic: "traps", run: (c) => fishCast(c.sender, c.args, c.R) });
+    addCommand("reel", { topic: "traps", run: (c) => fishReelCmd(c.sender, c.R) });
+    addCommand("swim sink", { topic: "traps", run: (c) => fishSay(c.cmd, c.sender, c.R) });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __fish: () => state.fish || /* @__PURE__ */ new Map(), __fishDiff: (t) => fishDiff(t, fishOf(t) || { by: 0 }), __fishLines: () => FISH_LINES });
     function clockedIn(mn) {
       const r = rec(mn);
       return !!(r && r.shift && r.shift.in);
@@ -78328,7 +78980,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const type = DRONE_TYPES[m.kind] ? String(m.kind) : "labour", D = dronesNow(), was = D.get(mn);
       const d = was && was.type === type ? was : { mn, type, since: was ? was.since : Date.now(), job: null, nextJob: Date.now() + 6e4, postAt: Date.now() };
       if (was && was !== d) {
-        for (const k of ["hr", "tot", "reportAt", "denySet", "denyWas", "x", "display"]) if (was[k] !== void 0) d[k] = was[k];
+        for (const k of ["hr", "tot", "reportAt", "denySet", "denyWas", "x", "display", "held"]) if (was[k] !== void 0) d[k] = was[k];
       }
       d.unit = String(m.unit || "").replace(/[^0-9]/g, "").slice(0, 4) || "00";
       d.hard = !!m.hard;
@@ -78340,6 +78992,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
       else d.display = d.display || "jar";
       if (was && was !== d) droneEndJob(was, true);
       D.set(mn, d);
+      const held = String(m.held || "").replace(/[<>]/g, "").slice(0, 80);
+      if (held && held !== d.held) {
+        d.held = held;
+        try {
+          droneNameStaff(mn, d);
+        } catch (e) {
+          warn("drone name:", e);
+        }
+      } else if (!held && m.held !== void 0) d.held = "";
       if (was === d) return;
       try {
         dpShiftStart(d);
@@ -78374,6 +79035,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
           }, 3e4);
         }
       }, 5e3);
+    }
+    function droneNameStaff(mn, d) {
+      for (const c of W.ChatRoomCharacter || []) {
+        const s = c.MemberNumber;
+        if (s === mn || s === CFG.BOT_MEMBER || !isStaff(s) || !onDuty(s) || quietNow(s)) continue;
+        tell(s, "\u{1F916} Heads up: " + plainName(mn) + " is on shift as " + unitName(d.unit) + ", but their name in the room can't change (" + d.held + "). The farm calls them " + unitName(d.unit) + " all the same, and so should you.");
+      }
     }
     function droneHelloFrom(mn, h) {
       if (h && typeof h === "object" && h.type) droneFrom(mn, { on: true, kind: h.type, unit: h.unit, hard: h.hard, how: "hello", x: h.x, display: h.display });
@@ -85865,6 +86533,8 @@ Well hey there, %name%! I'm the gal behind the desk. \u{1F495}
     body \xB7 cocks \xB7 shots
   Farm life
     life \xB7 fair
+  Doin' more
+    crafting \xB7 hypno \xB7 training \xB7 staffjob (workin' here)
   Farm extras
     ?addons lists them \xB7 ?help <name> explains one
   Everything
@@ -86283,7 +86953,7 @@ TRAPS (your own switch)
   ?quiet [minutes] \xB7 an hour where nothin' new starts on you
   ?tend <who> \xB7 help somebody lay (a ribbon in it)
   ?brood \xB7 your brood book: what's bred you, what you carried
-  ?bet <ribbons> high|low \xB7 a flutter when a trap takes somebody
+  ?bet <ribbons> high|low \xB7 a flutter when a trap takes somebody, or on a big layin' at the nest
      near you (breaks|holds for the rack and the mirror)
   ?corruption \xB7 how much of the farm is in you, for good
   ?gauntlet \xB7 the timed trap run and its board
@@ -86308,7 +86978,15 @@ TRAPS (your own switch)
     in, and paid for the silk. ?traps theme spiders off if they're not
     for you. And behind receivin', the doc's lab: a prototype to test.
   ?free <who> \xB7 get a caught subject out \xB7 ?goad <who> \xB7 or don't
+  ?fish <who> \xB7 the pond has somebody? fish them out from the bank:
+    three bites, best two reels lands them (your Companion hands
+    you the game's balance game, or say ?reel). Landed, they're on
+    your line: ?fish weigh, ?fish milk or ?fish bucket. Snapped, the
+    pond takes them back harder. On the hook: ?swim or ?sink
+    ?bet <ribbons> landed|snaps while somebody's fishin'
   ?lay \xB7 on the nest, if you're carryin' eggs \xB7 ?hunt \xB7 ?pack
+    A big clutch rings the bell: the watchers bet on the count.
+    The day's biggest clutch is the Brood Queen of the Day \u{1F451}
   Your limits still rule, and your safeword stops a trap cold
   and keeps them all quiet for an hour.
 
@@ -86384,6 +87062,94 @@ THE CLASSES
 
 THE PRIZE
   \u2022 A blue ribbon and a week at prize tier. \u{1F3C6}`,
+      crafting: `\u{1F9F5} CRAFTIN' FOR THE FARM \u{1F9F5}
+The game's craftin' (the Main Hall, or an item's own menu) lets you
+name an item and write it a description. The farm reads both.
+
+SHOTS & DOSES \xB7 on an injector, a drink, a treat, or worn
+  lactation \xB7 virility \xB7 fertility \xB7 heat inducer \xB7 suppressant
+  contraceptive \xB7 capacity (or stretching) \xB7 reducing (or shrinking)
+  mpreg \xB7 egg laying \xB7 hyper pregnancy
+  Each word does what it says. ?help shots has the farm's own.
+  The Dispensary add-on reads far more: its page (Preferences \u203A
+  Extensions \u203A Dispensary) has "Crafting a dose" and every word.
+
+A SEEDED STRAP-ON \xB7 breeding, seeding or breeder in its name or
+  description: it carries your seed, whoever wears it. An amount
+  in the craft (300 ml) is what it gives. ?help breeding
+
+A FARM VISOR \xB7 the Companion's \u2699 Settings \u203A \u{1F300} Visor maker: pick
+  the sessions, the words, the pictures and how strong, and it
+  hands you a line (farm visor: #code). Paste that line into the
+  description of any headpiece you craft, and whoever wears it
+  goes under. ?help hypno
+
+BOWLS \xB7 a craft on the floor named bowl, trough, feeder or dish is
+  somewhere to eat and drink, for the Companion's needs bars.
+
+SHARE IT \xB7 ?submit sends the farm a craft or an outfit code. The
+  proprietors look it over, and the farm can use it after.`,
+      hypno: `\u{1F300} HYPNO & TRANCE \u{1F300}
+
+GOIN' UNDER
+  ?hypno on \xB7 your herd leader or a proprietor can take you into
+    a trance session \xB7 ?hypno off stops them
+  ?depth fun|deep|nhl \xB7 how deep the farm may take you
+  Your Companion's Livestock page: \u{1F300} Take me under now, any time.
+  ?wake, or your safeword, ends a session.
+
+WITH OTHER ADD-ONS
+  LSCG \xB7 let the farm in (LSCG settings \u203A Extensions \u203A B&B Farm:
+    Hypnosis and States) and tick Allow suggestions, and you go
+    under LSCG's own trance.
+  ECHS \xB7 the farm reaches for you through it now and then.
+  ?lowpose kneel|fours \xB7 how a trigger puts you down
+
+VISORS \xB7 a farm visor plays the farm's sessions on whoever wears
+  it. Crafters make them: ?help crafting`,
+      training: `\u{1F393} TRAININ' PATHS & DRONES \u{1F393}
+
+TRAININ' PATHS \xB7 the farm's drones train you, a cue at a time
+  ?path pony|pup|kitty|cow \xB7 start one (other kinds: the nearest)
+  ?path \xB7 your rank, and how far each cue has sunk in
+  ?path rest [hours] \xB7 a break \xB7 ?path ready \xB7 back on the list
+  ?path off \xB7 stop (what you've learned stays)
+  ?path corrections off|gentle|firm \xB7 ?path sounds on|off
+  When a trainer drone calls a cue, do it: an emote with the word,
+  or the move. Owners and lovers: ?path <who> pony puts a pet on.
+
+DRONES \xB7 the farm's workforce, on shift
+  The Companion's \u2699 Settings \u203A \u{1F916} Drone duty clocks you on: pick a
+  kind (milkin', pony trainer, kennel, chores and more), and the
+  farm puts you to work. Its Clock out button ends a shift.
+  ?drones \xB7 who's on shift right now`,
+      staffjob: `\u{1F462} WORKIN' ON THE FARM: A FIRST LOOK \u{1F462}
+For anybody thinkin' of applyin' as staff, and new hires.
+
+WHO'S WHO, TOP DOWN
+  \u{1F451} Proprietors \xB7 run the farm; hire staff; every key
+  \u{1F3A9} Herdmasters \xB7 senior staff; herds of 15; a gold key if the
+     proprietors trust them; can archive and rebook folk
+  \u{1F462} Farmhands and mandated staff \xB7 herds of 10; the barn work
+  \u{1F404} Livestock, \u{1F3E1} luxury guests, guests, and the glory stalls
+  A proprietor's word beats a herdmaster's, and so on down. Your
+  own owner and lovers still come first for your own body: they
+  can take you off a path, or let a drone go, whatever your rank.
+
+WHAT STAFF DO
+  Milk and collect, run the stalls and the wheel, judge the fair,
+  walk stock on a lead, claim stock into a herd (they say yes
+  first), brand and tease their own herd, and take the farm's
+  calls when somebody's stuck. Staff: ?help staff lists every guide.
+
+PERKS
+  \u{1F948} the silver key while you're on duty \xB7 staff points for your
+  herd's work (milk, loads, glory) \xB7 ribbons for chores and shifts
+  ?pasture steps you back to graze (bronze only) till ?onduty.
+
+HOW TO APPLY
+  Whisper ?apply and answer staff (or both) when it asks what
+  you're here as. The proprietors read it themselves.`,
       books: `\u{1F4D6} THE BOOKS (staff)
 
 APPLICATIONS
@@ -86716,7 +87482,25 @@ UPKEEP
       curfew: "life",
       beg: "life",
       tour: "life",
-      staff: "staffmenu"
+      staff: "staffmenu",
+      craft: "crafting",
+      crafts: "crafting",
+      crafted: "crafting",
+      visor: "crafting",
+      visors: "crafting",
+      hypnosis: "hypno",
+      hypnotize: "hypno",
+      path: "training",
+      paths: "training",
+      train: "training",
+      drone: "training",
+      drones: "training",
+      orientation: "staffjob",
+      job: "staffjob",
+      jobs: "staffjob",
+      hiring: "staffjob",
+      hierarchy: "staffjob",
+      ranks: "staffjob"
     };
     function guideTopic(t) {
       t = String(t || "").toLowerCase();
@@ -87532,17 +88316,28 @@ Welcome to B&B Farm, hon. \u{1F33E}`
     ];
     const FARM_QUESTIONS = [
       [/\bherd ?leaders?\b|\b(get|join|find|be) (in(to)? )?(a |my )?(herd|pack|pride|flock|stable)\b/, "\u{1F404} A herd leader is one of the staff who claims you for their herd. Ask staff to ?claim you (whisper me ?staff and I'll fetch one), and ?herd shows yours."],
-      [/\b(get )?fed\b|\beat\b|\bfood\b|\bhungry\b|\bfeed\b|\bthirsty\b|\bdrink\b/, "\u{1F33E} Hungry? Stand on a trough spot and whisper me ?eat, or on a water spot and ?drink. ?needs on gives you a belly to keep full."],
+      [/\b(get )?fed\b|\beat\b|\bfood\b|\bhungry\b|\bfeed\b|\bthirsty\b|\bdrink\b/, "\u{1F33E} Hungry? Stand on a trough spot and whisper me ?eat, or on a water spot and ?drink. ?needs on gives you a belly to keep full. Your Companion's needs bars have \u{1F963} Eat and \u{1F4A7} Drink too, and a \u{1F6B6} button that walks you to the trough."],
       // (Dec 28, seen live: "How would I go about becoming staff?" whispered, and only the bare help came back)
       [/\b(becom(e|in'?g?)|be|join( the)?|work( as| here)?) (a |one of the |part of the )?(staff|farmhand|farm ?hand|handler|keeper|trainer|dairymaid|milkmaid|stable ?hand)s?\b/, `\u{1F462} Staff apply the same way as the stock: whisper me ?apply and answer "staff" (or "both") when it asks what you're here as. The proprietors look it over themselves.`],
       [/\b(apply|sign up|join (the )?farm|become (live)?stock)\b/, "\u{1F4DD} Whisper me ?apply and I'll walk you through it, sugar."],
       // (Dec 28, seen live: "how does one get tied or presented like one of them?" asked out loud, and the room didn't know)
       [/\b(tied( up)?|presented|put on show|caught|trapped|collared|one of (them|those|the (cows|stock|animals|herd))|like (them|those ones|the (cows|stock|animals)))\b/, "\u{1F42E} Two ways in, sugar: whisper me ?apply to join the herd (the farm dresses, ties and shows off its own), or ?traps on and the farm's traps can catch you while you wander."],
-      [/\b(stuck|wedged|can'?t (move|get (out|free|loose)))\b/, "\u{1FAA2} Whisper me ?stuck and I'll get you loose. Your safeword always works too."]
+      [/\b(stuck|wedged|can'?t (move|get (out|free|loose)))\b/, "\u{1FAA2} Whisper me ?stuck and I'll get you loose. Your safeword always works too."],
+      // (Dec 29, from the live-test ideas: more of what newcomers ask out loud)
+      [/\b(get |be )?milk(ed)?\b|\bmilkin'?g?\b|\b(udders?|tits|teats|chest|boobs) (are |is |feel |feels |so )?(full|heavy|sore|achin'?g?|leakin'?g?)\b/, "\u{1F95B} Stand in a milkin' stall and it drains you a little at a time, or a staffer milks you by hand (whisper me ?staff). ?stats shows how full you are, and ?help barn has the rest."],
+      [/\b(get |be )?(bred|knocked up|pregnant|impregnated|breedin'?g?)\b|\bbreed (me|with)\b/, "\u{1F402} ?breedable on and ?fertile on, and then any stud can cover you (the traps and the glory stalls will too, if you let 'em). ?heat shows when you're likeliest to catch, and ?help breeding has the lot."],
+      [/\blay(in'?g?)? (my |the |these |them |all |)?eggs\b|\b(get|push) (the |these |my )?eggs out\b/, "\u{1F95A} Carryin' a clutch? Go stand on the nest and whisper me ?lay. ?eggs shows what you're carryin'."],
+      [/\b(get|break|wriggle|slip) (out|free|loose)\b|\bescape\b|\buntie (me|myself)\b|\bget (this|these|it|them) off( me)?\b/, "\u{1FAA2} Caught in a trap? ?struggle has one go at slippin' it, anybody nearby can ?free you, and ?stuck fetches staff. Your safeword stops everything, every time."],
+      [/\bcompanion\b|\bfarm ?panel\b|\b(the|that|this) panel\b/, "\u{1F33E} The Farmhand Companion is the farm's own add-on: your panel, your stats, your Deed contracts, and the farm's marks on your body. Whisper me ?kit and I'll hand you the links (in the BC Client, it's in the Add-ons list)."],
+      [/\bribbons?\b/, "\u{1F380} Ribbons are the farm's money. Quota days, traps, bets, chores and bein' good all earn 'em. ?ribbons shows your purse, and ?store spends it."],
+      [/\b(turn|switch|get|put) (the )?traps?\b|\btraps? (on|off)\b|\bstop (the |these )?traps\b/, "\u{1FAA4} ?traps on lets the farm's traps catch you as you wander, and ?traps off stops 'em. ?traps wild on is the hidden, harsher kind. Your safeword stops any trap cold."],
+      [/\bhypno(tized|tised|sis|tize|tise)?\b|\btrance\b|\bgo under\b|\bvisors?\b/, `\u{1F300} Your Companion's Livestock page has a "Take me under now" button, and ?hypno shows how the farm's trance is set for you. Ask staff about a visor: they're crafted.`],
+      [/\btrain(ed|in'?g?)?\b|\b(be|become) (a |an )?(drone|pony|pup|puppy|kitty|pet)\b/, "\u{1F393} ?path shows the trainin' paths and how far along you are, and ?drone is for clockin' on as one of the farm's drones."],
+      [/\bfish(in'?g?)?\b|\b(out of|from) the (pond|water)\b/, "\u{1F3A3} When the thing in the pond has somebody, stand on the bank (three steps or closer) and ?fish <who>. It bites three times; two good reels lands them."]
     ];
     function farmQuestion(mn, text, channel) {
       const t = String(text || "").toLowerCase();
-      if (/^\s*[?!\/]/.test(t) || !/\b(how (do|can|does|would|should) (i|you|we|one|someone|somebody)|where (do|can) (i|you|we)|what do (i|you) do to|how to)\b/.test(t)) return false;
+      if (/^\s*[?!\/]/.test(t) || !/\b(how (do|can|does|would|should) (i|you|we|one|someone|somebody)|where (do|can) (i|you|we)|what do (i|you) do to|how to|what('?s| is| are| does| do) )\b/.test(t)) return false;
       if (channel !== "chat" && naturalCommand(text)) return false;
       const hits = FARM_QUESTIONS.filter(([re]) => re.test(t));
       if (!hits.length) return false;
@@ -89542,6 +90337,14 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             trapStop(sender);
           } catch (e) {
             warn("safeword trap:", e);
+          }
+          try {
+            fishEnd(sender, "safe");
+            state.fishPick && state.fishPick.forEach((v, k) => {
+              if (v.t === sender) state.fishPick.delete(k);
+            });
+          } catch (e) {
+            warn("safeword fish:", e);
           }
           try {
             parasiteOff(sender, "safe");

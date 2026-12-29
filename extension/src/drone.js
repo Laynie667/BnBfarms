@@ -734,15 +734,19 @@ export function droneSetDisplay(k) {
 function nickOn() {
   const P = W.Player; if (!D || !P || typeof W.CharacterSetNickname !== "function") return false;
   const want = unitName(D.unit), pet = visorPetName(), rule = nameRule(true);
-  if (pet && String(P.Nickname || "") === pet) { tell("🤖 Your visor's name holds, so your name in the room stays " + pet + ". The farm calls you " + want + " all the same."); return false; }
-  if (rule) { tell("🤖 Your name in the room can't change: " + rule + ". The farm calls you " + want + " all the same."); return false; }
+  if (pet && String(P.Nickname || "") === pet) { tell("🤖 Your visor's name holds, so your name in the room stays " + pet + ". The farm calls you " + want + " all the same."); nameHeld("their visor's pet name holds"); return false; }
+  if (rule) { tell("🤖 Your name in the room can't change: " + rule + ". The farm calls you " + want + " all the same."); nameHeld(theirs(rule)); return false; }
   const was = String(P.Nickname || "");
   if (was === want) { if (!D.nick) D.nick = { was: "", want }; return true; }
   let r = null; try { r = W.CharacterSetNickname(P, want); } catch (e) { r = "error"; }
-  if (r) { tell("🤖 Your name in the room can't change: " + (r === "NicknameLocked" ? "your owner keeps it" : "the game won't take it") + ". The farm calls you " + want + " all the same."); return false; }
-  D.nick = { was, want }; save(true);
+  if (r) { tell("🤖 Your name in the room can't change: " + (r === "NicknameLocked" ? "your owner keeps it" : "the game won't take it") + ". The farm calls you " + want + " all the same."); nameHeld(r === "NicknameLocked" ? "their owner keeps it" : "the game won't take it"); return false; }
+  D.nick = { was, want }; save(true); nameHeld("");
   return true;
 }
+// (Dec 29, Laynie OK'd: staff told about drone name conflicts) why their name in the room isn't their unit number, for the
+// farm: staff on duty hear it once a shift, so nobody's left wonderin' who Unit 97 is
+const theirs = (t) => String(t).replace(/\byour\b/g, "their").replace(/\byou\b/g, "them");
+function nameHeld(why) { if (!D || (D.nameHeld || "") === why) return; D.nameHeld = why; save(true); toBotState(); }
 function nickOff(d) {
   const x = d || D, P = W.Player; if (!x || !x.nick || !P) return;
   if (String(P.Nickname || "") === x.nick.want && typeof W.CharacterSetNickname === "function") { try { W.CharacterSetNickname(P, x.nick.was || ""); } catch (e) { /* fine */ } }
@@ -760,6 +764,7 @@ function nickHold() {
     if (rule || nickFights.length >= 3) {
       nickFights = []; D.nick = null; save(true);
       tell("🤖 " + (rule ? "Your name's held: " + rule : "Somethin' else keeps puttin' your name back") + ", so the program stops fightin' it. The farm calls you " + unitName(D.unit) + " all the same.");
+      nameHeld(rule ? theirs(rule) : "somethin' keeps puttin' their name back");
       return;
     }
     nickFights.push(Date.now());
@@ -796,7 +801,7 @@ function restamp() {
 // ── the farm, and other Companions ──
 // (the kind goes as "kind": a field called "type" would overwrite the message's own type, Dec 8)
 function toBotState() {
-  try { if (D && ctx.botHere()) ctx.toBot("drone", { on: true, kind: D.type, unit: D.unit, hard: D.hard, left: D.left, how: D.how, by: D.by, since: D.since, x: D.x || {}, display: D.display || "jar" }); } catch (e) { /* fine */ }
+  try { if (D && ctx.botHere()) ctx.toBot("drone", { on: true, kind: D.type, unit: D.unit, hard: D.hard, left: D.left, how: D.how, by: D.by, since: D.since, x: D.x || {}, display: D.display || "jar", held: D.nameHeld || "" }); } catch (e) { /* fine */ }
 }
 export const droneHello = () => (D ? { type: D.type, unit: D.unit, hard: D.hard } : undefined);
 export function onDroneMsg(m) {

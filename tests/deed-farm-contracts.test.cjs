@@ -189,6 +189,23 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   ok(ao && ao.c.mins===1440 && L().contracts.find(y=>y.key==='auto1').status==='offered' && toWho(n,/Sent Moo the contract their application asked for/).includes(610), "twenty seconds back: the contract she asked for goes out by itself (as a Deed, hers bein' here), and the one who approved her hears");
   W.__autoSeen()[501]=Date.now()-25000; n=sent.length; W.__autoContractTick(); await wait(300);
   ok(L().contracts.find(y=>y.key==='auto2').status==='prepared', "an application missin' a piece: it waits for staff, as before");
+  // (Dec 29) Deed 0.33.0's fault: farm Deeds ended by the farm's own Deed seconds after signin' are sent again, once,
+  // waitin' till they're back; one ended on purpose (a minute later and more), or outside the fault, isn't
+  { const F=1798540000000, base={by:221397,tpl:'deep',title:'B&B Farm · Deep',depth:'deep',durationMin:720,policy:'author',rules:[],how:'writer'};
+    L().people["504"]=S(504,"Dot"); L().people["505"]=S(505,"Fern"); L().people["506"]=S(506,"Gus");
+    L().contracts.push(Object.assign({key:'flt1',mn:504,deed:'dflt00001',status:'ended',at:F-60000,signedAt:F,endedAt:F+15000},base));
+    L().contracts.push(Object.assign({key:'flt2',mn:505,deed:'dflt00002',status:'ended',at:F-60000,signedAt:F,endedAt:F+900000},base));
+    L().contracts.push(Object.assign({key:'flt3',mn:506,deed:'dflt00003',status:'ended',at:1798400000000,signedAt:1798400000000,endedAt:1798400015000},base));
+    W.__deedFaultRedo();
+    const r1=L().contracts.filter(y=>y.redoOf==='flt1');
+    ok(r1.length===1 && r1[0].status==='prepared' && r1[0].auto && r1[0].durationMin===720 && r1[0].mn===504, "ended by the fault seconds after she signed: the same Deed waits for her again");
+    ok(!L().contracts.some(y=>y.redoOf==='flt2'||y.redoOf==='flt3'), "ended later on purpose, or before the fault: left alone");
+    const before=L().contracts.length; W.__autoContractTick(); await wait(200);
+    ok(L().contracts.length===before, "once only: the next tick adds nothin'");
+    chars.push(at(504,18,10)); await hid(504,'deedHello',{ver:'0.33.1'});
+    W.__autoContractTick(); await wait(200); W.__autoSeen()[504]=Date.now()-25000; n=sent.length; W.__autoContractTick(); await wait(600);
+    ok(msgsTo(504,'deedOffer',n).length===1 && /paperwork tore it up a few seconds after you signed it/.test(all(n)) && toWho(n,/again: the one the farm's Deed ended by mistake/).includes(221397),
+       "back on the farm: it goes out by itself, she's told why, and whoever made it hears"); }
   // no length answered: the shortest there is (four hours since Dec 25), and it still goes out by itself
   L().applications.push({id:'app503',mn:503,name:'Clover',at:Date.now(),answers:[],byKey:{name:'Clover, please',species:'cow',gender:'female',stay:'',depth:'fun',limits:'',triggers:'',aftercare:''}});
   n=sent.length; await say(221397,'?approve Clover livestock',4000);

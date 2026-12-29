@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.152.3
+// @version      0.152.4
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9076,7 +9076,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.152.3";
+  var VERSION = "0.152.4";
   var COMPANION_VERSION = "0.138.1";
 
   // bot-parts:farmhand-bot-parts
@@ -17505,6 +17505,37 @@ The drones never all make it to the case. %u stays as it is, achin'.
         }
       }
     }
+    const DEED_FAULT_FROM = 1798531902e3, DEED_FAULT_TO = 17985744e5;
+    function deedFaultRedo() {
+      if (L2.deedFaultRedo) return;
+      contractsLedger();
+      L2.deedFaultRedo = Date.now();
+      const done = /* @__PURE__ */ new Set();
+      for (const x of L2.contracts.slice()) {
+        if (!x.deed || x.status !== "ended" || x.how !== "writer" || !x.signedAt || !x.endedAt) continue;
+        if (x.signedAt < DEED_FAULT_FROM || x.signedAt > DEED_FAULT_TO || x.endedAt - x.signedAt > 12e4) continue;
+        if (done.has(x.mn) || !rec(x.mn) || !x.tpl || !DURATIONS.some((y) => y.min === (x.durationMin || 0))) continue;
+        if (L2.contracts.some((y) => y !== x && y.mn === x.mn && (y.at || 0) > (x.at || 0) && ["offered", "prepared", "signed", "moved"].includes(y.status))) continue;
+        done.add(x.mn);
+        L2.contracts.push({
+          key: Date.now().toString(36) + x.mn,
+          mn: x.mn,
+          by: x.by || CFG.BOT_MEMBER,
+          tpl: x.tpl,
+          title: x.title,
+          depth: x.depth,
+          durationMin: x.durationMin || 0,
+          policy: x.policy,
+          rules: [],
+          status: "prepared",
+          at: Date.now(),
+          auto: true,
+          redoOf: x.key
+        });
+        audit(CFG.BOT_MEMBER, "CONTRACT_REDO", x.mn + " " + x.title + " (ended by the Deed fault)");
+      }
+      saveLedger();
+    }
     function withdrawOne(sender, x, quiet) {
       const was = x.status;
       x.status = "withdrawn";
@@ -17574,6 +17605,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
       __deedContractTick: deedContractTick,
       __deedClausesFrom: deedClausesFrom,
       __autoContractTick: () => autoContractTick(),
+      __deedFaultRedo: () => {
+        delete L2.deedFaultRedo;
+        deedFaultRedo();
+      },
       __autoSeen: () => state.autoSeen || (state.autoSeen = {}),
       __deedState: () => ({ now: deedNowMap(), present: state.deedPresent || (state.deedPresent = {}) })
     });
@@ -23741,6 +23776,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const now = Date.now(), seen = state.autoSeen || (state.autoSeen = {});
       for (const k of Object.keys(seen)) if (!charFor(+k)) delete seen[k];
       contractsLedger();
+      try {
+        deedFaultRedo();
+      } catch (e) {
+        warn("Deed fault redo: " + e);
+      }
       for (const x of L2.contracts) {
         if (x.status !== "prepared" || !x.auto || !charFor(x.mn)) continue;
         if (!seen[x.mn]) {
@@ -23753,8 +23793,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
         const d = DURATIONS.find((y) => y.min === x.durationMin);
         const err = d ? offerContract(x.by || CFG.BOT_MEMBER, x.tpl, x.mn, d.key) : "I don't know how long it was for.";
         saveLedger();
-        if (err) notifyStaff("\u{1F4DC} I couldn't send " + plainName(x.mn) + " the contract their application asked for (" + x.title + "): " + err, true);
-        else {
+        if (err) notifyStaff("\u{1F4DC} I couldn't send " + plainName(x.mn) + " " + (x.redoOf ? '"' + x.title + '" again' : "the contract their application asked for (" + x.title + ")") + ": " + err, true);
+        else if (x.redoOf) {
+          audit(CFG.BOT_MEMBER, "CONTRACT_AUTO", x.mn + " " + x.title + " (again, after the Deed fault)");
+          tell(x.mn, '\u{1F4DC} About "' + x.title + `": the farm's own paperwork tore it up a few seconds after you signed it, sugar. That was a fault, not anybody lettin' you go. Here it is again, the same as before: sign it in your Deed if you still want it.`);
+          if (x.by && x.by !== CFG.BOT_MEMBER && x.by !== x.mn) tell(x.by, "\u{1F4DC} Sent " + plainName(x.mn) + ' "' + x.title + `" again: the one the farm's Deed ended by mistake right after they signed.`);
+        } else {
           audit(CFG.BOT_MEMBER, "CONTRACT_AUTO", x.mn + " " + x.title);
           if (x.by && x.by !== CFG.BOT_MEMBER && x.by !== x.mn) tell(x.by, "\u{1F4DC} Sent " + plainName(x.mn) + " the contract their application asked for (" + x.title + ").");
         }

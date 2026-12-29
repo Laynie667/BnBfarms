@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.152.3** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.152.4** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.12.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.1** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.152.4: Farm Deeds that the farm's own Deed ended seconds after signing (the Deed 0.33.0 fault) are sent again, once: the same contract waits for each of them and goes out by itself once they're back on the farm, with a word that it was a fault, and whoever made it hears**
 - **Bot 0.152.3 + Dispensary 0.42.2 + Deed 0.33.1: Farm Deeds stay signed: the farm bot's own Deed was ending every farm Deed the moment it was signed (a signature for a Deed it didn't write looked like one for an offer it had taken back); now only offers it really took back are ended. More pools: Dispensary doses (Hair Trigger, fill-outs, babble, deepthroat, rut, tender, sure-catch, dilator, weak knees, all fours) say more while they work, the farm girl's potions (Heat Mist, Featherlight, Moo Juice, Hiccup Fizz, Bitterroot) vary, cum cravings, symbiotes fed/hungry/starving, more river-wash lines, and Trap Magnet ribbons say it different ways**
 - **Bot 0.152.2 + Companion 0.138.1 + Dispensary 0.42.1 + Conditioning 2.26.1: Fuller pools: climaxes come apart 20 ways (milk, seed and ruined finishes have their own lines), loads leak back out and full bellies and udders walk with more variety, more leech lines, more stall hard-finish and too-full lines, more Dispensary parasite feed/latch lines, the trance's mute line varies, and drones put their number back more ways**
 - **Bot 0.152.1: Trap scenes say more: 222 new lines for how a trap plays out on somebody already carryin', full, milky, in heat, held, edged, messy, wearin' a parasite, symbiote or livin' suit, big-bodied, gaped, or in particular gear (gag, ring gag, hood, leash, bell, nose ring, harness, cage, plugs, tail, collar...), and for cows, bulls, mares, pigs, pups, cats and bunnies. Every one of those now has at least three lines of its own, so the same one stops comin' round**

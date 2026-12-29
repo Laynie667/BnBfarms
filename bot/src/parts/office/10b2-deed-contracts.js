@@ -278,6 +278,27 @@
       } else if (!p.ok && now - p.at > 30 * 86400000){ delete L.pleas[k]; saveLedger(); }
     }
   }
+  // (Dec 29) DEED 0.33.0'S FAULT: the farm bot's own Deed ended every farm Deed a few seconds after it was signed, from
+  // that Deed goin' out till the bot's tab loaded 0.33.1. Laynie: send them all again. Once, each one ended that way gets
+  // the same contract waitin' for them (it goes out by itself once they're back, autoContractTick), with a word why.
+  const DEED_FAULT_FROM = 1798531902000, DEED_FAULT_TO = 1798574400000;
+  function deedFaultRedo(){
+    if (L.deedFaultRedo) return;
+    contractsLedger();
+    L.deedFaultRedo = Date.now();
+    const done = new Set();
+    for (const x of L.contracts.slice()){
+      if (!x.deed || x.status !== "ended" || x.how !== "writer" || !x.signedAt || !x.endedAt) continue;
+      if (x.signedAt < DEED_FAULT_FROM || x.signedAt > DEED_FAULT_TO || x.endedAt - x.signedAt > 120000) continue;
+      if (done.has(x.mn) || !rec(x.mn) || !x.tpl || !BCPLUS.DURATIONS.some(y => y.min === (x.durationMin || 0))) continue;
+      if (L.contracts.some(y => y !== x && y.mn === x.mn && (y.at || 0) > (x.at || 0) && ["offered", "prepared", "signed", "moved"].includes(y.status))) continue;
+      done.add(x.mn);
+      L.contracts.push({ key: Date.now().toString(36)+x.mn, mn: x.mn, by: x.by || CFG.BOT_MEMBER, tpl: x.tpl, title: x.title, depth: x.depth,
+                         durationMin: x.durationMin || 0, policy: x.policy, rules: [], status: "prepared", at: Date.now(), auto: true, redoOf: x.key });
+      audit(CFG.BOT_MEMBER, "CONTRACT_REDO", x.mn+" "+x.title+" (ended by the Deed fault)");
+    }
+    saveLedger();
+  }
   // ?contract release, for a farm Deed: their Deed puts its rules back and tells me
   // TAKIN' AN OFFER BACK (Dec 29): before it's signed. A Deed offer is taken out of their Deed (or ended straight back
   // if they sign it anyway); a BC+ one or one still waitin' to go out just comes off the books
@@ -345,5 +366,5 @@
     return "";
   }
   if (W.__FARMHAND_TEST__) Object.assign(W, { __deedContractTick: deedContractTick, __deedClausesFrom: deedClausesFrom,
-    __autoContractTick: () => autoContractTick(), __autoSeen: () => state.autoSeen || (state.autoSeen = {}),
+    __autoContractTick: () => autoContractTick(), __deedFaultRedo: () => { delete L.deedFaultRedo; deedFaultRedo(); }, __autoSeen: () => state.autoSeen || (state.autoSeen = {}),
     __deedState: () => ({ now: deedNowMap(), present: state.deedPresent || (state.deedPresent = {}) }) });

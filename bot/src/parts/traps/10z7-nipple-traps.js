@@ -64,21 +64,21 @@
   // ── the lines (hot, the farm's voice; %n their name, %x how many) ──
   const NIP_LINES = {
     knotIn: [
-      "The stud drags out of %n and noses at their chest instead, and then it's pushin' into one of their open nipples, slow and thick, stretchin' it round the shaft till %n's sobbin' with it.",
+      "The stud drags out of %n and noses at their chest instead, and then he's pushin' into one of their open nipples, slow and thick, stretchin' it round the shaft till %n's sobbin' with it.",
       "{t}A canine cock nudges one of %n's open nipples, slick and pointed, and slides right in, and the whole breast swells round it as the stud starts to rut.",
       "{t}%n's tit is hauled up and held, and the stud fucks the nipple like it was made for that, short hard thrusts, the knot slappin' against the soft swell of it.",
-      "{t}The stud mounts %n's chest the way it'd mount anythin' else, and their nipple opens for it, wet and hungry, every inch sinkin' into their breast.",
-      "%n gasps as the stud works its cock into their gapin' nipple, and keeps on workin' it, deeper than a nipple ought to go, till the knot's pressin' at the rim.",
-      "The stud straddles %n's ribs, pantin' hot in their face, and feeds its cock into one open nipple an inch at a time while %n watches their chest swell round it.",
+      "{t}The stud mounts %n's chest the way he'd mount anythin' else, and their nipple opens for him, wet and hungry, every inch sinkin' into their breast.",
+      "%n gasps as the stud works his cock into their gapin' nipple, and keeps on workin' it, deeper than a nipple ought to go, till the knot's pressin' at the rim.",
+      "The stud straddles %n's ribs, pantin' hot in their face, and feeds his cock into one open nipple an inch at a time while %n watches their chest swell round it.",
       "Wet and pointed and twitchin', the stud's cock finds %n's nipple and plunges home, and %n can feel every throb of it from the inside of their chest.",
     ],
     knotTie: [
-      "{t}The knot swells and shoves, and %n's nipple gives round it with a wet pop. The stud's locked in their tit now, and it's not goin' anywhere. Neither are they.",
+      "{t}The knot swells and shoves, and %n's nipple gives round it with a wet pop. The stud's locked in their tit now, and he's not goin' anywhere. Neither are they.",
       "{t}The stud ties in %n's nipple. The knot balloons inside their breast, and then the pumpin' starts, and %n can feel their tit fill up, hot and heavy and tight.",
       "{t}Tied by the tit. %n's breast is stretched round the knot, swellin' with every pulse, and every little tug pulls a whimper out of them.",
       "The knot pops in and locks, and %n's nipple is sealed round it. The stud grinds, and fills them, and fills them, and their chest goes round and taut with the load.",
       "%n's caught by the nipple, the knot fat inside them, seed floodin' in with nowhere to go. They'll be stuck like this a while.",
-      "The stud turns round, still tied, and stands rump to %n's chest, and every shift of its weight tugs the knot in their nipple and makes them yelp.",
+      "The stud turns round, still tied, and stands rump to %n's chest, and every shift of his weight tugs the knot in their nipple and makes them yelp.",
       "Locked on by the nipple, %n can't do a thing but hold still and feel the load pump into their chest, pulse after hot pulse, till it aches.",
     ],
     eggs: [

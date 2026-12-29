@@ -1,11 +1,11 @@
 # What to install (current versions)
 
-Updated 2026-12-28. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-29. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.11** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.143.12** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.11.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.143.12: Asked out loud how to get a herd leader or fed, the farm girl whispers what to do; a trap with somebody in it never calls them It; studs are he; one flood line per spill; the minotaur's his**
 - **Bot 0.143.11 + Companion 0.132.1: A trap handing someone on to the next says they and them, not you (all 184 kinds); trap lines fit a gear name that's plural; a second wash straight after the first is one quick rinse; the panel still talks to the farm girl directly with the wardrobe or settings open**
 - **Bot 0.143.10 + Dispensary 0.40.4 + Dairy 1.3.1: Stall dials end in their own words (gentle leaves a third, hard nearly nothing, punishing wrung dry, never 'down to a quarter'); the Dispensary skips a line someone just had in the room, with 8 more Let-Down lines; dairy says udder once**
 - **Companion 0.132.0 + Dairy 1.3.0: Wake me: a button while you're under (hardcore visors hold you till their sessions are done; the safeword ends everything), and a Hypno row on your Me tab (switch on, take me under now, how deep); the dairy's yield brag only on a full udder**

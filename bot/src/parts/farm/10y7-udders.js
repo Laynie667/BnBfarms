@@ -279,7 +279,10 @@
   function intensityTail(mn, i, n, kind){
     const k = wildFilthy(mn) ? "filthy" : intensityOf(mn);   // (a wild trap tells it filthy: 10z8-wild-traps.js)
     if (k === "rough" || i < 2 || Math.random() >= 0.5) return "";
-    return " "+(intensityTrapLine(mn, kind) || tFill(pickFor(mn, "udd:int:"+k, UDDER_LINES["int_"+k]), mn));   // the trap's own, two times in three (10y9b-intensity-lines.js)
+    // (Dec 28, seen live: the minotaur was "he" in its own lines, then "It grunts…", "It uses them…") a trap with somebody
+    // in it (a bull-man who…, a mastiff who…) gets none of the lines that call the one doin' it "It"
+    const who = !!(kind && TRAP_KINDS[kind] && /\bwho\b/.test(String(TRAP_KINDS[kind].what || ""))), pool = who ? UDDER_LINES["int_"+k].filter(l => !/\bIt\b|\bagainst it\b/.test(l)) : UDDER_LINES["int_"+k];
+    return " "+(intensityTrapLine(mn, kind) || tFill(pickFor(mn, "udd:int:"+k+(who ? ":who" : ""), pool.length ? pool : UDDER_LINES["int_"+k]), mn));   // the trap's own, two times in three (10y9b-intensity-lines.js)
   }
   // tender leans the traps mild, filthy leans them brutal (10z-trap-variants.js asks)
   function intensitySev(mn, sev){ const k = intensityOf(mn); return k === "tender" ? Math.max(1, sev - 1) : k === "filthy" ? Math.min(3, sev + (Math.random() < 0.5 ? 1 : 0)) : sev; }

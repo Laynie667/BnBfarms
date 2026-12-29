@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.11
+// @version      0.143.12
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.11";
+  var VERSION = "0.143.12";
   var COMPANION_VERSION = "0.132.1";
 
   // bot-parts:farmhand-bot-parts
@@ -23757,7 +23757,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
         if (heldTotal(p0) >= cap * 0.95 && (p0.held[hole] || 0) > 0 && !nuggetNoCaps(mn)) {
           const out0 = Math.round(p0.held[hole] * 0.6);
           p0.held[hole] -= out0;
-          later(() => emote("\u{1F4A6} " + tFill(pickFor(mn, "trap:flood", SIZE_TRAP_LINES.flood), mn, { ml: ml(out0) }), mn), 1500);
+          state.floodAt = state.floodAt || /* @__PURE__ */ new Map();
+          if (Date.now() - (state.floodAt.get(mn) || 0) > 2e4) {
+            state.floodAt.set(mn, Date.now());
+            later(() => emote("\u{1F4A6} " + tFill(pickFor(mn, "trap:flood", SIZE_TRAP_LINES.flood), mn, { ml: ml(out0) }), mn), 1500);
+          }
           bodyMark(mn, { splat: ["thighs"] });
         }
         if (cap <= base * 1.1 && Math.random() < 0.15) {
@@ -45930,7 +45934,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function intensityTail(mn, i, n, kind) {
       const k = wildFilthy(mn) ? "filthy" : intensityOf(mn);
       if (k === "rough" || i < 2 || Math.random() >= 0.5) return "";
-      return " " + (intensityTrapLine(mn, kind) || tFill(pickFor(mn, "udd:int:" + k, UDDER_LINES["int_" + k]), mn));
+      const who = !!(kind && TRAP_KINDS[kind] && /\bwho\b/.test(String(TRAP_KINDS[kind].what || ""))), pool = who ? UDDER_LINES["int_" + k].filter((l) => !/\bIt\b|\bagainst it\b/.test(l)) : UDDER_LINES["int_" + k];
+      return " " + (intensityTrapLine(mn, kind) || tFill(pickFor(mn, "udd:int:" + k + (who ? ":who" : ""), pool.length ? pool : UDDER_LINES["int_" + k]), mn));
     }
     function intensitySev(mn, sev) {
       const k = intensityOf(mn);
@@ -47949,7 +47954,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "The minotaur is huge and slow, and breathes warm on %n's neck before anything.",
           "The minotaur waits for them to be ready, and they are.",
           "After, the minotaur lies down with them in the hay and lets them rest on that great chest.",
-          "The ring in the minotaur's nose glints in the lantern light, and its low moo is a lullaby.",
+          "The ring in the minotaur's nose glints in the lantern light, and his low moo is a lullaby.",
           "Every inch the bull gives is a slow one, and a big hand cradles %n's belly the whole while."
         ],
         filthy: [
@@ -76023,21 +76028,21 @@ The drones never all make it to the case. %u stays as it is, achin'.
     const NIP_USES = { knot: 2, eggs: 2, tendril: 3, goblin: 4, held: 3, pump: 1, milk: 2, breed: 1, kraken: 5 };
     const NIP_LINES = {
       knotIn: [
-        "The stud drags out of %n and noses at their chest instead, and then it's pushin' into one of their open nipples, slow and thick, stretchin' it round the shaft till %n's sobbin' with it.",
+        "The stud drags out of %n and noses at their chest instead, and then he's pushin' into one of their open nipples, slow and thick, stretchin' it round the shaft till %n's sobbin' with it.",
         "{t}A canine cock nudges one of %n's open nipples, slick and pointed, and slides right in, and the whole breast swells round it as the stud starts to rut.",
         "{t}%n's tit is hauled up and held, and the stud fucks the nipple like it was made for that, short hard thrusts, the knot slappin' against the soft swell of it.",
-        "{t}The stud mounts %n's chest the way it'd mount anythin' else, and their nipple opens for it, wet and hungry, every inch sinkin' into their breast.",
-        "%n gasps as the stud works its cock into their gapin' nipple, and keeps on workin' it, deeper than a nipple ought to go, till the knot's pressin' at the rim.",
-        "The stud straddles %n's ribs, pantin' hot in their face, and feeds its cock into one open nipple an inch at a time while %n watches their chest swell round it.",
+        "{t}The stud mounts %n's chest the way he'd mount anythin' else, and their nipple opens for him, wet and hungry, every inch sinkin' into their breast.",
+        "%n gasps as the stud works his cock into their gapin' nipple, and keeps on workin' it, deeper than a nipple ought to go, till the knot's pressin' at the rim.",
+        "The stud straddles %n's ribs, pantin' hot in their face, and feeds his cock into one open nipple an inch at a time while %n watches their chest swell round it.",
         "Wet and pointed and twitchin', the stud's cock finds %n's nipple and plunges home, and %n can feel every throb of it from the inside of their chest."
       ],
       knotTie: [
-        "{t}The knot swells and shoves, and %n's nipple gives round it with a wet pop. The stud's locked in their tit now, and it's not goin' anywhere. Neither are they.",
+        "{t}The knot swells and shoves, and %n's nipple gives round it with a wet pop. The stud's locked in their tit now, and he's not goin' anywhere. Neither are they.",
         "{t}The stud ties in %n's nipple. The knot balloons inside their breast, and then the pumpin' starts, and %n can feel their tit fill up, hot and heavy and tight.",
         "{t}Tied by the tit. %n's breast is stretched round the knot, swellin' with every pulse, and every little tug pulls a whimper out of them.",
         "The knot pops in and locks, and %n's nipple is sealed round it. The stud grinds, and fills them, and fills them, and their chest goes round and taut with the load.",
         "%n's caught by the nipple, the knot fat inside them, seed floodin' in with nowhere to go. They'll be stuck like this a while.",
-        "The stud turns round, still tied, and stands rump to %n's chest, and every shift of its weight tugs the knot in their nipple and makes them yelp.",
+        "The stud turns round, still tied, and stands rump to %n's chest, and every shift of his weight tugs the knot in their nipple and makes them yelp.",
         "Locked on by the nipple, %n can't do a thing but hold still and feel the load pump into their chest, pulse after hot pulse, till it aches."
       ],
       eggs: [
@@ -87349,6 +87354,25 @@ Welcome to B&B Farm, hon. \u{1F33E}`
       [/\b(i )?need (a hand|help|staff)\b|\bget (me )?(a )?staff\b/, "staff"],
       [/\bmy (herd|pack|pride|flock|stable|roster)\b/, "herd"]
     ];
+    const FARM_QUESTIONS = [
+      [/\bherd ?leaders?\b|\b(get|join|find|be) (in(to)? )?(a |my )?(herd|pack|pride|flock|stable)\b/, "\u{1F404} A herd leader is one of the staff who claims you for their herd. Ask staff to ?claim you (whisper me ?staff and I'll fetch one), and ?herd shows yours."],
+      [/\b(get )?fed\b|\beat\b|\bfood\b|\bhungry\b|\bfeed\b|\bthirsty\b|\bdrink\b/, "\u{1F33E} Hungry? Stand on a trough spot and whisper me ?eat, or on a water spot and ?drink. ?needs on gives you a belly to keep full."],
+      [/\b(apply|sign up|join (the )?farm|become (live)?stock)\b/, "\u{1F4DD} Whisper me ?apply and I'll walk you through it, sugar."],
+      [/\b(stuck|wedged|can'?t (move|get (out|free|loose)))\b/, "\u{1FAA2} Whisper me ?stuck and I'll get you loose. Your safeword always works too."]
+    ];
+    function farmQuestion(mn, text, channel) {
+      const t = String(text || "").toLowerCase();
+      if (/^\s*[?!\/]/.test(t) || !/\b(how (do|can|does|would|should) (i|you|we|one|someone|somebody)|where (do|can) (i|you|we)|what do (i|you) do to|how to)\b/.test(t)) return false;
+      if (channel !== "chat" && naturalCommand(text)) return false;
+      const hits = FARM_QUESTIONS.filter(([re]) => re.test(t));
+      if (!hits.length) return false;
+      state.asked = state.asked || /* @__PURE__ */ new Map();
+      const fresh = hits.filter((h) => Date.now() - (state.asked.get(mn + ":" + FARM_QUESTIONS.indexOf(h)) || 0) > 6e5);
+      if (!fresh.length) return channel !== "chat";
+      for (const h of fresh) state.asked.set(mn + ":" + FARM_QUESTIONS.indexOf(h), Date.now());
+      reply(mn, fresh.slice(0, 2).map((h) => h[1]).join(" "), "whisper");
+      return channel !== "chat";
+    }
     function naturalCommand(text) {
       const low = String(text).toLowerCase().trim();
       if (!low.includes(" ")) return null;
@@ -91675,6 +91699,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           if (CFG.LOG_HEARD) log("HEARD [" + data.Type + "] " + data.Sender + ": " + data.Content.slice(0, 70));
           const ch = data.Type === "Whisper" ? "whisper" : "chat";
           if (ch !== "chat" && handleYesNo(data.Sender, data.Content)) return;
+          try {
+            if (farmQuestion(data.Sender, data.Content, ch)) return;
+          } catch (e) {
+            warn("question:", e);
+          }
           handleCommand(data.Sender, data.Content, ch);
         } catch (e) {
           warn("msg:", e);

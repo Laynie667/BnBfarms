@@ -68,6 +68,26 @@
     [/\b(i )?need (a hand|help|staff)\b|\bget (me )?(a )?staff\b/, "staff"],
     [/\bmy (herd|pack|pride|flock|stable|roster)\b/,             "herd"]
   ];
+  // (Dec 28, seen live: "(how do I get a herd leader also how do I get fed?)" asked out loud, and nobody answered) a farm
+  // question asked in the room, or whispered to me: I whisper back what to do, once in ten minutes for each question each
+  const FARM_QUESTIONS = [
+    [/\bherd ?leaders?\b|\b(get|join|find|be) (in(to)? )?(a |my )?(herd|pack|pride|flock|stable)\b/, "🐄 A herd leader is one of the staff who claims you for their herd. Ask staff to ?claim you (whisper me ?staff and I'll fetch one), and ?herd shows yours."],
+    [/\b(get )?fed\b|\beat\b|\bfood\b|\bhungry\b|\bfeed\b|\bthirsty\b|\bdrink\b/, "🌾 Hungry? Stand on a trough spot and whisper me ?eat, or on a water spot and ?drink. ?needs on gives you a belly to keep full."],
+    [/\b(apply|sign up|join (the )?farm|become (live)?stock)\b/, "📝 Whisper me ?apply and I'll walk you through it, sugar."],
+    [/\b(stuck|wedged|can'?t (move|get (out|free|loose)))\b/, "🪢 Whisper me ?stuck and I'll get you loose. Your safeword always works too."],
+  ];
+  function farmQuestion(mn, text, channel){
+    const t = String(text || "").toLowerCase();
+    if (/^\s*[?!\/]/.test(t) || !/\b(how (do|can|does|would|should) (i|you|we|one|someone|somebody)|where (do|can) (i|you|we)|what do (i|you) do to|how to)\b/.test(t)) return false;
+    if (channel !== "chat" && naturalCommand(text)) return false;   // (whispered "how do I apply": that one just runs ?apply)
+    const hits = FARM_QUESTIONS.filter(([re]) => re.test(t)); if (!hits.length) return false;
+    state.asked = state.asked || new Map();
+    const fresh = hits.filter(h => Date.now() - (state.asked.get(mn+":"+FARM_QUESTIONS.indexOf(h)) || 0) > 600000);
+    if (!fresh.length) return channel !== "chat";
+    for (const h of fresh) state.asked.set(mn+":"+FARM_QUESTIONS.indexOf(h), Date.now());
+    reply(mn, fresh.slice(0, 2).map(h => h[1]).join(" "), "whisper");
+    return channel !== "chat";   // (in the room the line goes on as it would; whispered, that was the answer)
+  }
   function naturalCommand(text){
     const low = String(text).toLowerCase().trim();
     if (!low.includes(" ")) return null;            // single words are commands already

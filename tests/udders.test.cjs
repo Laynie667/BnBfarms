@@ -53,6 +53,12 @@ const heard=async(n,pool)=>{ for(let i=0;i<24;i++){ if(saidAny(n,pool)) return t
   await say(500,'?intensity tender'); ok(W.__intSev(500,3)===2 && W.__intSev(500,1)===1, 'tender leans the traps a step milder');
   Math.random=()=>0; ok(/padded rest|rubs the spot|goes in warm/.test(W.__intTail(500,'injector')), 'tender has its own too'); Math.random=rnd;
   await say(500,'?intensity rough'); ok(W.__intSev(500,3)===3, 'rough leaves them as written');
+  // (Dec 28, seen live: the minotaur was "he", then "It grunts…", "It uses them…") a trap with somebody in it never calls them It
+  { await say(500,'?intensity filthy'); const K=W.__farmSets().TRAP_KINDS, who=Object.keys(K).filter(k=>/\bwho\b/.test(K[k].what)), mach=Object.keys(K).find(k=>!/\bwho\b/.test(K[k].what)&&!/\bhe\b|\bhis\b/.test(K[k].what));
+    const tails=(k)=>Array.from({length:150},()=>W.__intTail(500,k)).join(' | '), doer=/\bIt (uses them|grunts|wipes itself|goes slow|waits for|lets them)\b/;
+    const bad=who.filter(k=>doer.test(tails(k)));
+    ok(who.length>=5 && !bad.length && doer.test(tails(mach)+tails(mach)), 'filthy extras on a trap with somebody in it never call them It ('+who.length+' kinds'+(bad.length?', still It: '+bad.slice(0,3).join(','):'')+'), a machine still can be');
+    await say(500,'?intensity rough'); }
   { const I=W.__lines().INTENSITY_BY_TRAP, kinds=Object.keys(W.__farmSets().TRAP_KINDS), short=kinds.filter(k=>!I[k]||!(I[k].tender||[]).length||!(I[k].filthy||[]).length);
     ok(!short.length, 'every trap has its own tender and filthy lines (Oct 25) '+short.join(',')); }
   // ── a body that shows its size ──

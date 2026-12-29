@@ -218,7 +218,9 @@
       amount *= Math.max(0.75, Math.min(1.5, cap / base));
       if (heldTotal(p0) >= cap * 0.95 && (p0.held[hole] || 0) > 0 && !nuggetNoCaps(mn)){   // (a nugget on shift keeps what it's given: 11e-nugget.js)
         const out0 = Math.round(p0.held[hole] * 0.6); p0.held[hole] -= out0;
-        later(() => emote("💦 "+tFill(pickFor(mn, "trap:flood", SIZE_TRAP_LINES.flood), mn, { ml: ml(out0) }), mn), 1500);
+        // (Dec 28, seen live: two flood lines a second apart, the same spill told twice) one in 20 seconds; it still runs out of them
+        state.floodAt = state.floodAt || new Map();
+        if (Date.now() - (state.floodAt.get(mn) || 0) > 20000){ state.floodAt.set(mn, Date.now()); later(() => emote("💦 "+tFill(pickFor(mn, "trap:flood", SIZE_TRAP_LINES.flood), mn, { ml: ml(out0) }), mn), 1500); }
         bodyMark(mn, { splat: ["thighs"] });
       }
       if (cap <= base * 1.1 && Math.random() < 0.15){ p0.capBonus = (p0.capBonus || 0) + Math.round(base * 0.1); later(() => tell(mn, "🫦 "+tFill(pickFor(mn, "trap:stretch", SIZE_TRAP_LINES.stretch), mn)), 3000); }   // (a body with no room to spare: it stretches)

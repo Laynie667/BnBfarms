@@ -102,6 +102,7 @@
 
         const ch = data.Type==="Whisper" ? "whisper" : "chat";
         if (ch !== "chat" && handleYesNo(data.Sender, data.Content)) return;
+        try { if (farmQuestion(data.Sender, data.Content, ch)) return; } catch(e){ warn("question:", e); }   // ("how do I get fed?": 14-parser.js)
         handleCommand(data.Sender, data.Content, ch);
       } catch(e){ warn("msg:",e); }
     });

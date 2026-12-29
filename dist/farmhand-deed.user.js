@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.32.1
+// @version      0.32.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.32.1" : "0.0.0";
+  var VERSION = true ? "0.32.2" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -15733,9 +15733,26 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var owed = false;
   var joinedAt = 0;
   var greet = () => String(setting("social.greet", "words") || "").trim();
+  var GREET_KEY = "deedGreeted";
+  function greetedLately(room2) {
+    try {
+      const g2 = JSON.parse(W.sessionStorage.getItem(GREET_KEY) || "{}");
+      return g2 && g2.room === room2 && Date.now() - Number(g2.at || 0) < 6e5;
+    } catch (e3) {
+      return false;
+    }
+  }
+  function greetedNow(room2) {
+    try {
+      W.sessionStorage.setItem(GREET_KEY, JSON.stringify({ room: room2, at: Date.now() }));
+    } catch (e3) {
+    }
+  }
   function cameIn() {
     owed = false;
     if (!holds("social.greet") || !greet()) return;
+    if (greetedLately(lastRoom)) return;
+    greetedNow(lastRoom);
     if (setting("social.greet", "how") === "first") {
       owed = true;
       const box = W.document.getElementById("InputChat");

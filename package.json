@@ -8,7 +8,7 @@
     "companion": "0.132.2",
     "watcher": "1.0.5",
     "dispensary": "0.40.4",
-    "deed": "0.32.1"
+    "deed": "0.32.2"
   },
   "scripts": {
     "build": "node build.mjs",

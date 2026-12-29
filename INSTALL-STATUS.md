@@ -15,7 +15,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
 | Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.132.2** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.40.4** |
-| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.32.1** |
+| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.32.2** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
 
 ## Sending a watch report
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Deed 0.32.2: Greet the room: not again for a room greeted in the last ten minutes, even after the page reloads**
 - **Bot 0.143.17: Somebody dropping and coming back every minute is dressed again each time, but the room hears it once in ten minutes**
 - **Bot 0.143.16 + Companion 0.132.2: Dogs, cats and the like nose through the long grass instead of grazing it; 'one piece' back on, not '1 piece'**
 - **Bot 0.143.15: A throat is gone down, not up; grade B milk is smooth and creamy (no 'warm milk, warm'); six more ways to be walked back to the pen**

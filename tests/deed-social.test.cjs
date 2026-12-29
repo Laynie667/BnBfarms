@@ -106,6 +106,13 @@ function page() {
   ok(chats().some(([, d]) => d.Type === "Chat" && d.Content === "Good evenin', all."), "greet the room: said for you as you come in");
   p.sent.length = 0; W.ChatRoomSync({ Name: "Den" }); await wait(1700);
   ok(chats().length === 0, "not again for the same room (a reconnect)");
+  // (Dec 28, seen live: droppin' and comin' back every minute, the room was greeted every minute)
+  W.sessionStorage.setItem("deedGreeted", JSON.stringify({ room: "Pasture", at: Date.now() - 60000 }));
+  p.sent.length = 0; W.ChatRoomSync({ Name: "Pasture" }); await wait(1700);
+  ok(chats().length === 0, "...nor after the page reloads, when it greeted that room a minute ago");
+  W.sessionStorage.setItem("deedGreeted", JSON.stringify({ room: "Meadow", at: Date.now() - 11 * 60000 }));
+  p.sent.length = 0; W.ChatRoomSync({ Name: "Meadow" }); await wait(1700);
+  ok(chats().some(([, d]) => d.Content === "Good evenin', all."), "...but greeted again after ten minutes away");
   D.setRule(ME, "social.greet", { set: { how: "first" } });
   W.ChatRoomSync({ Name: "Hayloft" });
   ok(W.document.getElementById("InputChat").value === "Good evenin', all.", "sayin' it first: it's put in your chat box");

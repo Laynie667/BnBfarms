@@ -93,9 +93,18 @@ export function sayLine(text: string): void {
 // ── greetin' ──
 let lastRoom = "", owed = false, joinedAt = 0;
 const greet = (): string => String(setting("social.greet", "words") || "").trim();
+// (Dec 28, seen live: somebody droppin' and comin' back every minute greeted the room every minute) a room greeted in
+// the last 10 minutes isn't greeted again, even after the page reloads in the same tab
+const GREET_KEY = "deedGreeted";
+function greetedLately(room: string): boolean {
+  try { const g = JSON.parse(W.sessionStorage.getItem(GREET_KEY) || "{}"); return g && g.room === room && Date.now() - Number(g.at || 0) < 600000; } catch (e) { return false; }
+}
+function greetedNow(room: string): void { try { W.sessionStorage.setItem(GREET_KEY, JSON.stringify({ room, at: Date.now() })); } catch (e) { /* (no storage: greet as before) */ } }
 function cameIn(): void {
   owed = false;
   if (!holds("social.greet") || !greet()) return;
+  if (greetedLately(lastRoom)) return;
+  greetedNow(lastRoom);
   if (setting("social.greet", "how") === "first") {
     owed = true;
     const box = W.document.getElementById("InputChat") as HTMLTextAreaElement | null;

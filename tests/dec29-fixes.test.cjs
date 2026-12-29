@@ -84,10 +84,10 @@ const say=async(mn,msg,ms)=>{ handlers.ChatRoomMessage({Sender:mn,Type:'Whisper'
     const pr=P(600).prod; pr.milk=200000; const before=pr.milk;
     n=sent.length; handlers.ChatRoomMessage({Sender:600,Type:'Activity',Content:'Orgasm2',Dictionary:[{SourceCharacter:600}]}); await wait(2500);
     const fullOut=before-pr.milk;
-    ok(/milk spurts from both teats/.test(all(n)), 'brimmin\': milk spurts from both teats ('+Math.round(fullOut)+' mL)');
+    ok(W.__CLIMAX.milk.teats.some(l=>all(n).includes(l)), 'brimmin\': milk spurts from both teats ('+Math.round(fullOut)+' mL)');
     pr.milk=60; await wait(1600); const b2=pr.milk;
     n=sent.length; handlers.ChatRoomMessage({Sender:600,Type:'Activity',Content:'Orgasm2',Dictionary:[{SourceCharacter:600}]}); await wait(2500);
-    ok(/few last drops/.test(all(n)) && !/milk spurts from both/.test(all(n)), 'near empty: a few last drops, not a gush ('+all(n).slice(0,80)+')');
+    ok(W.__CLIMAX.milk.teatsLow.some(l=>all(n).includes(l)) && !W.__CLIMAX.milk.teats.some(l=>all(n).includes(l)), 'near empty: a few last drops, not a gush ('+all(n).slice(0,80)+')');
     ok(b2-pr.milk < fullOut, '...and less comes ('+Math.round(b2-pr.milk)+' mL)'); }
   { const ws=warns.filter(x=>!/Worker/.test(x)); ok(!ws.length, 'no warnings'+(ws.length ? ' ('+ws.slice(0,3).join(' | ').slice(0,200)+')' : '')); }
   out(fails ? 'FAILED: '+fails : 'ALL OK'); process.exit(fails?1:0);

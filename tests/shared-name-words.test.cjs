@@ -28,7 +28,7 @@ const whispersSince=n=>sent.slice(n).filter(([e,d])=>d&&d.Type==='Whisper').map(
   let n=sent.length;
   handlers.ChatRoomMessage({Sender:164951,Type:'Activity',Content:'Orgasm2',Dictionary:[{SourceCharacter:164951}]});
   await wait(4000);
-  const w=whispersSince(n).filter(([t,c])=>/comes apart/.test(c));
+  const w=whispersSince(n).filter(([t,c])=>W.__climaxLine(c));
   ok(w.some(([t])=>t===164951), "Mira gets her own line");
   ok(!w.some(([t])=>t!==164951), "nobody else gets Mira's line as a whisper ("+w.map(([t])=>t).join(",")+")");
   // the name still works when it's really used

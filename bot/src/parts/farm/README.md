@@ -11,6 +11,8 @@ The daily farm: milk, breeding, chores and the scenes that go with them.
 | 10g-scenes.js | the beat-by-beat scenes: milkin', collectin', machine and syringe breedin', edgin' |
 | 10y2h-catheter.js | the farm catheter and its valve (?catheter, ?valve) |
 | 10h-body.js | Companion cues (sight, leading, faces, sounds, trance), orgasms and edges, visible consent, ambient moments |
+| 08p-leak-walk-lines.js | the words for a loose hole lettin' a load back out, and a full belly or udder on the move |
+| 10h2-climax-lines.js | the words for a climax: comin' apart, milk lettin' down, seed spilled, a ruined one |
 | 10i-stall-story.js | the milkin' stall's private story |
 | 10j-stall-traits.js | stall story lines that only fit some bodies |
 | 10k-stall-more.js | more for the stalls |

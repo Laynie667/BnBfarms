@@ -70,7 +70,7 @@ const say=async(mn,msg,ms)=>{ handlers.ChatRoomMessage({Sender:mn,Type:'Whisper'
   await say(221397,'?potion give 600 bitterroot');
   ok(W.__potionOn(600,'bitterroot'), 'staff give a potion');
   n=sent.length; handlers.ChatRoomMessage({Sender:600,Type:'Activity',Content:'Orgasm2',Dictionary:[{SourceCharacter:600}]}); await wait(2500);
-  ok(/Bitterroot|ruined|fizzles/i.test(all(n)) && !/comes apart/.test(all(n)), 'with Bitterroot an orgasm is ruined');
+  ok(/Bitterroot|ruined|fizzles/i.test(all(n)) && !W.__climaxLine(all(n)), 'with Bitterroot an orgasm is ruined');
   // ── wrong barn, and the safeword pours everything out ──
   await say(500,'?potions on');
   await say(221397,'?potion give 500 wrongbarn');

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.138.0
+// @version      0.138.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8688,7 +8688,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.138.0";
+  var VERSION = "0.138.1";
 
   // shared/species.js
   var WORDS = {
@@ -20460,6 +20460,14 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
 
   // extension/src/trance.js
   var W17 = window;
+  var MUTE_LINES = [
+    "%n opens their mouth, but nothin' comes out.",
+    "%n tries to speak, and the words just aren't there.",
+    "%n's lips move, but no sound comes with them.",
+    "%n starts to say somethin', and it slips away before it gets out.",
+    "%n swallows the words. Only one thing's allowed out, and that wasn't it.",
+    "%n's mouth opens and closes, empty, like they've forgotten how."
+  ];
   var LSCG_ID = "bnbfarm";
   var SUGG_PREFIX = "bnbfarm-";
   var FARM_KEY2 = "fhc-farm-sugg";
@@ -21263,7 +21271,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
             if (d.Content.trim().toLowerCase().replace(/[.!~]+$/, "") === T.phrase.toLowerCase().replace(/[.!~]+$/, "")) T.phrase = null;
             else {
               ctx.toChat("\u{1F300} Nothin' will come out but: " + T.phrase, "#a67fd4", true);
-              return next(["ChatRoomChat", { Type: "Emote", Content: "*" + myName() + " opens their mouth, but nothin' comes out." }]);
+              const mute = MUTE_LINES.filter((l) => l !== T.lastMute), line3 = mute[Math.floor(Math.random() * mute.length)];
+              T.lastMute = line3;
+              return next(["ChatRoomChat", { Type: "Emote", Content: "*" + line3.replace(/%n/g, myName()) }]);
             }
           }
           if (!T.speaking && args[0] === "ChatRoomChat" && d && d.Type === "Chat" && typeof d.Content === "string" && !/^\s*[(\[?!./\-*]/.test(d.Content) && T.hang.length) {
@@ -24360,6 +24370,10 @@ Its number lands, and the little bit of sway it had goes out of it. "%u. Holdin'
 == _ name.back
 "Name rejected." The name over it blinks, and comes back as %u.
 "This unit does not answer to that." It says it gentle, like it's sorry for the name.
+"Incorrect designation." The name over it fizzles and settles back to %u.
+The new name flickers, once, and is overwritten. "%u," it says, steady as a clock.
+"That name is not on file." Its label rolls back to %u.
+"%u." It says only its number, patient, and the name over it follows.
 
 == _ name.off
 "The name %n is not needed on shift. Address this unit as %u."

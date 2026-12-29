@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.152.1
+// @version      0.152.2
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -3558,6 +3558,10 @@ Its number lands, and the little bit of sway it had goes out of it. "%u. Holdin'
 == _ name.back
 "Name rejected." The name over it blinks, and comes back as %u.
 "This unit does not answer to that." It says it gentle, like it's sorry for the name.
+"Incorrect designation." The name over it fizzles and settles back to %u.
+The new name flickers, once, and is overwritten. "%u," it says, steady as a clock.
+"That name is not on file." Its label rolls back to %u.
+"%u." It says only its number, patient, and the name over it follows.
 
 == _ name.off
 "The name %n is not needed on shift. Address this unit as %u."
@@ -9042,8 +9046,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.152.1";
-  var COMPANION_VERSION = "0.138.0";
+  var VERSION = "0.152.2";
+  var COMPANION_VERSION = "0.138.1";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -14692,7 +14696,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           p.lastDrip[h] = now;
           const out = p.held[h] * 0.1;
           p.held[h] -= out;
-          useWith(mn, p.lastStud, "leak", () => emote("\u{1F4A7} " + plainName(mn) + "'s " + sizeWord(h, sizeOf(mn, h)) + " " + (HOLE_WORD[h] || h) + " just can't hold it: " + ml(out) + " of " + (p.lastStud ? plainName(p.lastStud) + "'s" : "somebody's") + " seed dribbles down their thighs."));
+          useWith(mn, p.lastStud, "leak", () => emote("\u{1F4A7} " + leakLine(mn, sizeWord(h, sizeOf(mn, h)) + " " + (HOLE_WORD[h] || h), out, p.lastStud)));
         }
         const swell = (CFG.PROD.PIN_FROM_INFLATION ? heldTotal(p) : 0) + (CFG.PROD.PIN_FROM_MILK ? Math.max(0, p.milk - milkCapNatural(mn)) : 0);
         const bySize = sizePinned(mn);
@@ -15557,15 +15561,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const full = heldTotal(p) / capacity(mn), milky = makesMilk(mn) && p.milk >= milkCap(mn) * 0.9 && udderLevel(mn) >= 6;
       const n = plainName(mn);
       let line = null;
-      if (full > 1) line = [
-        n + " waddles along, belly round and tight, and you can hear every step slosh with " + (p.lastStud ? plainName(p.lastStud) + "'s" : "somebody's") + " seed.",
-        "Every step makes " + n + "'s swollen belly wobble and gurgle. A little dribble escapes down their thighs.",
-        n + " moves real careful, one hand on that sloshin' belly, cheeks pink."
-      ][Math.floor(Math.random() * 3)];
-      else if (milky) line = [
-        n + "'s heavy, milk-swollen udder bounces and sways with every step. A drop beads at each nipple.",
-        n + " tries to walk without jigglin' those full, achin' breasts, and fails completely."
-      ][Math.floor(Math.random() * 2)];
+      if (full > 1) line = sloshLine(n, p.lastStud);
+      else if (milky) line = milkyWalkLine(n);
       if (!line) return;
       p.sloshAt = now;
       emote("\u{1F4A6} " + line, mn);
@@ -15817,6 +15814,40 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       return doCum(stud, t2, holes[0], R, auto, o2);
     }
+    const LEAK_LINES = [
+      "%n's %h just can't hold it: %ml of %s seed dribbles down their thighs.",
+      "A slow white trickle runs out of %n's %h and down the backs of their legs: %ml of %s seed, comin' back out.",
+      "%n clenches, too late. %ml of %s seed slips out of their %h and drips onto the boards.",
+      "%n's %h gives up a little more of what it's holdin': %ml of %s load, warm and slow down their thigh.",
+      "There's a wet little sound, and %n goes pink: their %h has let %ml of %s seed out to run down their legs.",
+      "%n shifts their weight and feels it go: %ml of %s seed, oozin' out of their %h."
+    ];
+    const SLOSH_LINES = [
+      "%n waddles along, belly round and tight, and you can hear every step slosh with %s seed.",
+      "Every step makes %n's swollen belly wobble and gurgle. A little dribble escapes down their thighs.",
+      "%n moves real careful, one hand on that sloshin' belly, cheeks pink.",
+      "%n's belly sways heavy in front of them with every step, and it gurgles loud enough for the next stall to hear.",
+      "%n has to stop and hold their belly halfway across the yard, it's that full of %s seed.",
+      "Somethin' warm runs down %n's leg as they walk. Their belly's too full to keep it all in."
+    ];
+    const MILKY_WALK_LINES = [
+      "%n's heavy, milk-swollen udder bounces and sways with every step. A drop beads at each nipple.",
+      "%n tries to walk without jigglin' those full, achin' breasts, and fails completely.",
+      "%n's udder hangs heavy and tight, and every step squeezes a fresh drip from their nipples.",
+      "%n walks slow and careful, arms crossed under their swollen chest, and the milk still beads through.",
+      "Milk drips steady off %n's nipples as they cross the yard, leavin' a little trail in the dust."
+    ];
+    const whoseSeed = (stud) => stud ? plainName(stud) + "'s" : "somebody's";
+    function leakLine(mn, hole, out, stud) {
+      return pickFresh("leak", LEAK_LINES).replace(/%n/g, plainName(mn)).replace(/%h/g, hole).replace(/%ml/g, ml(out)).replace(/%s/g, whoseSeed(stud));
+    }
+    function sloshLine(n, stud) {
+      return pickFresh("slosh", SLOSH_LINES).replace(/%n/g, n).replace(/%s/g, whoseSeed(stud));
+    }
+    function milkyWalkLine(n) {
+      return pickFresh("milkyWalk", MILKY_WALK_LINES).replace(/%n/g, n);
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __LEAK_WALK: { leak: LEAK_LINES, slosh: SLOSH_LINES, milky: MILKY_WALK_LINES } });
     const NAME_FILLER = new Set("the and of for with bnb b&b farm farms miss mister mistress master lady lord sir madam little big good bad pet doll thing princess queen king girl boy babe baby cow cows bull heifer pony horse mare stallion dog pup puppy doggy pig piglet sow cat kitty kitten kitt bunny rabbit goat sheep ewe fox vixen wolf deer doe goblin hucow slave toy rat dragon drake".split(" "));
     function namedIn(text, list2) {
       const low = " " + text.toLowerCase().replace(/[^a-z0-9'\s]/g, " ") + " ";
@@ -19137,11 +19168,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           p.semen -= lost;
         }
         face(mn, "edged", 25);
-        emote(pickFresh("ruin", [
-          n + " whimpers as it slips away, ruined and leaking, nowhere near enough.",
-          n + "'s release fizzles out into a sad, twitching dribble. Ruined.",
-          n + " sags with a frustrated whine. So close, and nothin' to show for it."
-        ]), mn);
+        emote(climaxRuin(n), mn);
       } else if (/^Orgasm\d/.test(content)) {
         if (potionClimax(mn) === "ruined") {
           p.climax.ruined++;
@@ -19161,7 +19188,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           const share = 0.3 + 0.7 * fill2;
           const out = g.milk ? drainMilk(mn, Math.min(p.milk, milkRate(mn) * 0.25 * share)) : Math.min(p.milk, milkRate(mn) * 0.1 * share);
           if (!g.milk) p.milk -= out;
-          if (out >= 1) bits.push(g.milk ? (low ? "what's left in their udder spurts down the pump's lines with every spasm" : "milk gushes down the pump's lines with every spasm") + " (+" + ml(out) + " in the tank)" : low ? "a few last drops bead and spurt from both teats as they shake" : "milk spurts from both teats as they shake");
+          if (out >= 1) bits.push(climaxMilk(!!g.milk, low, ml(out)));
         }
         let filled = false;
         const sc = state.scenes.get(mn);
@@ -19178,9 +19205,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           p.semen -= spent;
           p.edges = 0;
           p.pentUp = false;
-          bits.push("their cock pulses out " + ml(spent) + " of wasted seed");
+          bits.push(climaxSeed(ml(spent)));
         }
-        emote(n + " comes apart, gasping and shaking" + (bits.length ? ": " + bits.join(", and ") : "") + ".", mn);
+        emote(climaxOpen(n) + (bits.length ? ": " + bits.join(", and ") : "") + ".", mn);
         const f = p.lastFill;
         if (f && now - f.at < 15 * 6e4 && !f.rerolled && !p.preg && hasVulva(mn)) {
           f.rerolled = true;
@@ -19229,6 +19256,92 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
       emote(pickFresh("ambient", AMBIENT).replace(/%a/g, plainName(a)).replace(/%b/g, plainName(b)), Math.random() < 0.5 ? a : b);
     }
+    const CLIMAX_OPEN = [
+      "%n comes apart, gasping and shaking",
+      "%n's whole body locks up tight, then lets go all at once",
+      "%n cries out and shudders right through it, toes curlin'",
+      "It hits %n hard, and they shake clear down to their toes",
+      "%n tips over the edge with a noise they'll blush about later",
+      "%n's knees go out from under them as it rolls through",
+      "%n clenches and shudders, gaspin', over and over",
+      "%n goes stiff as a board, mouth hangin' open, and then melts",
+      "A long, helpless moan, and %n's comin', shakin' all over",
+      "%n squirms and sobs through one that just won't quit",
+      "%n's back bows, and they come with a wail the whole barn hears",
+      "%n pants and trembles as it crashes over them",
+      "Every muscle in %n pulls tight, and then they're shakin' through it",
+      "%n comes hard and keeps on comin', twitchin' through every aftershock",
+      "%n's eyes roll back and they come undone, quiverin'",
+      "%n peaks with a broken little cry and goes limp",
+      "%n bucks and moans, lost in it for a long, shakin' moment",
+      "%n can't hold it another second, and they come, gaspin' and jerkin'",
+      "%n whimpers, shudders, and comes with their whole body",
+      "%n's breath catches, their toes curl, and then it takes them"
+    ];
+    const CLIMAX_MILK = {
+      pump: [
+        "milk gushes down the pump's lines with every spasm",
+        "their udder empties in hard, hot pulses, and the pump's lines run white with milk",
+        "milk surges up into the pump with every throb, faster than it can carry it off",
+        "the cups pull, and milk pours out of them in long, hot spurts with every clench",
+        "milk floods the pump's lines, pulse after pulse, till the jar's foamin'"
+      ],
+      pumpLow: [
+        "the last of the milk in their udder spurts down the pump's lines with every spasm",
+        "the pump wrings the last thin spurts of milk out of them",
+        "the last few drops of milk dribble down the pump's lines"
+      ],
+      teats: [
+        "milk spurts from both teats as they shake",
+        "milk sprays from their teats in hot little jets",
+        "their udder lets down all at once, and milk runs everywhere",
+        "milk streams down their front with every pulse",
+        "both teats squirt milk across the boards, again and again"
+      ],
+      teatsLow: [
+        "a few last drops bead and spurt from both teats as they shake",
+        "the last few drops of milk bead on their nipples and drip",
+        "their teats dribble out the last of their milk"
+      ]
+    };
+    const CLIMAX_SEED = [
+      "their cock pulses out %ml of wasted seed",
+      "their cock jerks and spills %ml onto the boards, wasted",
+      "%ml of seed spurts out of them with nowhere to go",
+      "their cock throbs out %ml, and not a drop of it lands anywhere useful",
+      "their balls pull tight and %ml of seed splashes down, wasted",
+      "their cock twitches out %ml in thick ropes that nobody catches"
+    ];
+    const CLIMAX_RUIN = [
+      "%n whimpers as it slips away, ruined and leaking, nowhere near enough.",
+      "%n's release fizzles out into a sad, twitching dribble. Ruined.",
+      "%n sags with a frustrated whine. So close, and nothin' to show for it.",
+      "%n gets right to the brink, and it just leaks away. Ruined, and achin' worse than before.",
+      "%n's hips stutter, and all that build-up dribbles out to nothin'. Ruined.",
+      "%n lets out a sob as it fizzles. Not even close to enough.",
+      "It slips right out from under %n, a twitch and a trickle and nothin' else. Ruined.",
+      "%n's whole body begs for it, and gets a dribble. A ruined, achin' dribble."
+    ];
+    const climaxRe = (t2, hole) => new RegExp(t2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(new RegExp(hole, "g"), ".+?"), "i");
+    function climaxOpen(n) {
+      return pickFresh("climaxOpen", CLIMAX_OPEN).replace(/%n/g, n);
+    }
+    function climaxMilk(pump2, low, amt) {
+      const k = (pump2 ? "pump" : "teats") + (low ? "Low" : "");
+      const l = pickFresh("climax_" + k, CLIMAX_MILK[k]);
+      return pump2 ? l + " (+" + amt + " in the tank)" : l;
+    }
+    function climaxSeed(amt) {
+      return pickFresh("climaxSeed", CLIMAX_SEED).replace(/%ml/g, amt);
+    }
+    function climaxRuin(n) {
+      return pickFresh("ruin", CLIMAX_RUIN).replace(/%n/g, n);
+    }
+    if (W.__FARMHAND_TEST__) Object.assign(W, {
+      __CLIMAX: { open: CLIMAX_OPEN, milk: CLIMAX_MILK, seed: CLIMAX_SEED, ruin: CLIMAX_RUIN },
+      __climaxLine: (s) => CLIMAX_OPEN.some((t2) => climaxRe(t2, "%n").test(String(s))),
+      __climaxSeedLine: (s) => CLIMAX_SEED.some((t2) => climaxRe(t2, "%ml").test(String(s)))
+    });
     const STALL_SOUNDS = {
       cow: ["a low, needy moo", "a soft moo", "a long, shaky moo"],
       bull: ["a deep, rumbling snort", "a low bellow", "a heavy, shuddering snort"],
@@ -47738,16 +47851,32 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "The stall doesn't let go of %n till they're down to nearly nothin', teats stretched long and sore. Good job, sweetie. Off you go.",
         "The cups drag the last of it out of %n and pop off, leavin' their teats red and long. Hardly a drop left in them.",
         "%n stumbles out of the stall near drained, nipples throbbin' from the hard pulls. That's how you get a yield.",
-        "The stall wrings %n right down to the dregs before it's done. They walk out tender and light, and a little dazed."
+        "The stall wrings %n right down to the dregs before it's done. They walk out tender and light, and a little dazed.",
+        "The cups let go of %n with a wet pop, one then the other, and their teats hang long and wrung and achin'. Not much left in there now.",
+        "%n's milked down to almost nothin', and the stall knows it: one more hard pull, a thin spurt, and it lets them go.",
+        "The hard settin' leaves %n hollow and hummin', teats sore and dark, and the jar on the shelf full to the brim.",
+        "%n peels themself off the rail when the cups finally drop, wrung near dry, and walks out like they've run a mile."
       ],
       sensitive: [
         "Your wrung-out teats catch on nothin' at all and a jolt goes straight to your sex.",
         "Every step sways them, and every sway is almost too much. You're wet from walkin'.",
         "A draught from the barn door finds your nipples and you have to stop and hold on to somethin'."
       ],
-      over1: ["Your udders have gone tight and warm. Full to the skin, and nobody's milked you."],
-      over2: ["A bead of milk wells at each teat and runs. You're leakin', and you can't stop it."],
-      over3: ["They're hard as melons now and hot to the touch, the skin shiny with it. Every heartbeat throbs in them."],
+      over1: [
+        "Your udders have gone tight and warm. Full to the skin, and nobody's milked you.",
+        "Your udders feel heavy and warm, round and tight with it. It's been too long since the cups.",
+        "You notice your udders every time you move now: full, snug, waitin'."
+      ],
+      over2: [
+        "A bead of milk wells at each teat and runs. You're leakin', and you can't stop it.",
+        "Your teats won't stop drippin'. Two dark wet spots, and they're spreadin'.",
+        "Milk beads, swells and runs, and another bead's already formin' behind it."
+      ],
+      over3: [
+        "They're hard as melons now and hot to the touch, the skin shiny with it. Every heartbeat throbs in them.",
+        "They're so full the skin's gone tight and shiny, and the lightest brush makes you gasp.",
+        "Every step jolts them, heavy and hot, and you have to cup them just to walk."
+      ],
       over4: ["You can't think. There's only how full you are, the ache, the drip, and the need to have somethin' latch on and take it."],
       // (Nov 23, Ella's #48 👎: three lines, every ten minutes, for hours. Now every half hour, and more of them)
       over4nag: [
@@ -50525,26 +50654,42 @@ The drones never all make it to the case. %u stays as it is, achin'.
       ]);
       more(B.leeches[0], [
         "%n dips a hand into the trough to splash their face. Somethin' slick and black curls round their wrist and doesn't let go.",
-        "The surface of the trough bulges. A fat leech slips over the rim and onto %n before they can step back."
+        "The surface of the trough bulges. A fat leech slips over the rim and onto %n before they can step back.",
+        "%n reaches into the trough for the floatin' scoop, and comes up with three fat leeches stuck to their forearm instead.",
+        "Somethin' brushes %n's ankle in the wet straw by the trough. Then it starts to climb.",
+        "%n sits on the trough's edge to rest. The water behind them ripples, and cold, soft mouths find the backs of their thighs."
       ]);
       more(B.leeches[1], [
         "{nt}Two fat leeches find %n's nipples and fasten on, mouths ringed round them, and start to suck, slow and patient, till they're puffy and tender.",
         "{t}Two leeches seal over %n's teats and start to drink, long hard pulls, and %n gasps at how good the first one feels.",
-        "The leeches latch on wherever %n is warmest and settle in to drink, pulsin' gently as they swell."
+        "The leeches latch on wherever %n is warmest and settle in to drink, pulsin' gently as they swell.",
+        "{t}Both of %n's teats disappear into soft, cold leech mouths, and the first long pull makes their back arch.",
+        "A leech settles on the side of %n's neck, right over their pulse, and drinks in time with their heart.",
+        "{t}A leech drags itself up the curve of %n's tit, slow and glossy, till it finds the nipple and seals on."
       ]);
       more(B.leeches[2], [
         "{c}A leech slides up %n's thigh, finds the head of their cock, and wraps its soft mouth round it. It doesn't bite. It suckles.",
         "{v}A leech slides up %n's thigh and finds their clit, and closes its soft round mouth over it, and pulls, and %n's knees fold.",
-        "One slithers between %n's legs, nosin' for the softest place it can find, and fastens there with a slow wet suck."
+        "One slithers between %n's legs, nosin' for the softest place it can find, and fastens there with a slow wet suck.",
+        "{v}A thin leech finds the slick between %n's lips and slides in a little way, and latches, and pulls.",
+        "{c}One wraps round the base of %n's cock like a fat, soft ring and squeezes as it drinks.",
+        "One fastens high on the inside of %n's thigh, so close to everything that every pull makes them jump."
       ]);
       more(B.leeches[3], [
         "{nt}%n kneels by the trough with a leech on each nipple and another between their legs, all three swellin' fat on them, and they can't make themselves pull a single one off.",
-        "The leeches drink and drink, pulsin' in time, and %n sways on their knees, flushed and gasping, milked by mouths with no faces."
+        "The leeches drink and drink, pulsin' in time, and %n sways on their knees, flushed and gasping, milked by mouths with no faces.",
+        "%n's lyin' in the wet straw now, leeches on them everywhere soft, each one drinkin' to its own slow beat.",
+        "{t}%n cups their own tits, leeches and all, and can't decide if they're tryin' to pull them off or hold them on.",
+        "Somebody crouches by %n to watch the leeches work, and %n can't even look up, too far gone in the pullin'."
       ]);
       more(B.leechesEnd, [
         "{nt}The one between %n's legs drops off fat and sated. The two on their chest stay latched, swollen and heavy: %ml gone into them, and they want more.",
         "{nt}%n gets their breath back with two plump leeches still hangin' off their nipples, warm and full. %ml, and countin'.",
-        "The last leech rolls off %n into the trough, round as a plum, and %n slumps against the rail, drained of %ml and tinglin' all over."
+        "The last leech rolls off %n into the trough, round as a plum, and %n slumps against the rail, drained of %ml and tinglin' all over.",
+        "The leeches drop off %n one by one, plop, plop, plop, fat and glossy and %ml heavier, and %n just lies there shiverin'.",
+        "{t}When the leeches finally let go, %n's teats are swollen dark and tender. It took %ml to fill them.",
+        "%n's leeches roll off sated into the straw. They had %ml, and %n can still feel every one of them.",
+        "The farm girl plucks the fattest leech off %n, holds it up to the light with %ml sloshin' in it, and grins."
       ]);
       more(B.wellGrab, [
         "%n drops a pebble down the well to hear it splash. No splash. Instead, somethin' wet and quick comes up after it.",

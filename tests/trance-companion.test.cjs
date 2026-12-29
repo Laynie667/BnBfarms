@@ -190,7 +190,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(Tr.tranceState.phrase === 'Moo… milk me, please.' && evts().pop().ev === 'fired', '...and only the one thing will come out');
   const send = hooks.ServerSend;
   let r = send(['ChatRoomChat', { Type: 'Chat', Content: 'wait what' }], (a) => a);
-  ok(r[1].Type === 'Emote' && /opens their mouth, but nothin' comes out/.test(r[1].Content), 'anything else they try to say: their mouth opens and nothin\' comes out');
+  ok(r[1].Type === 'Emote' && /opens their mouth|tries to speak|lips move|starts to say|swallows the words|opens and closes/.test(r[1].Content), 'anything else they try to say: their mouth opens and nothin\' comes out');
   r = send(['ChatRoomChat', { Type: 'Chat', Content: '(OOC: brb)' }], (a) => a);
   ok(r[1].Content === '(OOC: brb)', '...out of character always goes through');
   r = send(['ChatRoomChat', { Type: 'Chat', Content: 'Moo… milk me, please.' }], (a) => a);

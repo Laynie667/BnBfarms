@@ -39,6 +39,15 @@ import { BOT_MEMBER } from "./config.js";
 import { bedOn, bedOff, bedCarries, beatTo, ring, BEDS, BELLS } from "./hypsound.js";   // trance sounds (Dec 1)
 
 const W = window;
+// the trance's "only this phrase" mute, when they try to say anything else (a pool: Dec 29)
+const MUTE_LINES = [
+  "%n opens their mouth, but nothin' comes out.",
+  "%n tries to speak, and the words just aren't there.",
+  "%n's lips move, but no sound comes with them.",
+  "%n starts to say somethin', and it slips away before it gets out.",
+  "%n swallows the words. Only one thing's allowed out, and that wasn't it.",
+  "%n's mouth opens and closes, empty, like they've forgotten how.",
+];
 const LSCG_ID = "bnbfarm";
 const SUGG_PREFIX = "bnbfarm-";
 const FARM_KEY = "fhc-farm-sugg";
@@ -539,7 +548,9 @@ function hookGame() {
           if (d.Content.trim().toLowerCase().replace(/[.!~]+$/, "") === T.phrase.toLowerCase().replace(/[.!~]+$/, "")) T.phrase = null;
           else {
             ctx.toChat("🌀 Nothin' will come out but: " + T.phrase, "#a67fd4", true);
-            return next(["ChatRoomChat", { Type: "Emote", Content: "*" + myName() + " opens their mouth, but nothin' comes out." }]);
+            const mute = MUTE_LINES.filter((l) => l !== T.lastMute), line = mute[Math.floor(Math.random() * mute.length)];
+            T.lastMute = line;
+            return next(["ChatRoomChat", { Type: "Emote", Content: "*" + line.replace(/%n/g, myName()) }]);
           }
         }
         // part 3's hang-ons in your mouth: your sound slippin' out, no I just this animal, every no a yes (never a

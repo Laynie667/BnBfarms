@@ -982,7 +982,7 @@
         if (now - (p.lastDrip[h]||0) < CFG.LEAKY_EMOTE_MIN*60000*(0.75+Math.random()*0.5)) continue;
         p.lastDrip[h] = now;
         const out = p.held[h] * 0.1; p.held[h] -= out;
-        useWith(mn, p.lastStud, "leak", () => emote("💧 "+plainName(mn)+"'s "+sizeWord(h, sizeOf(mn,h))+" "+(HOLE_WORD[h] || h)+" just can't hold it: "+ml(out)+" of "+(p.lastStud ? plainName(p.lastStud)+"'s" : "somebody's")+" seed dribbles down their thighs."));   // (Laynie, Dec 8: "cum leaking too, it needs to catch that as well") (tagged: 10y2d-use-tags.js)
+        useWith(mn, p.lastStud, "leak", () => emote("💧 "+leakLine(mn, sizeWord(h, sizeOf(mn,h))+" "+(HOLE_WORD[h] || h), out, p.lastStud)));   // (Laynie, Dec 8: "cum leaking too, it needs to catch that as well") (tagged: 10y2d-use-tags.js)
       }
       // too full to move: pinned where they stand
       // what pins them: milk past its normal cap (held semen only if PIN_FROM_INFLATION), or a hyper udder or balls
@@ -1671,11 +1671,8 @@
     const full = heldTotal(p) / capacity(mn), milky = makesMilk(mn) && p.milk >= milkCap(mn)*0.9 && udderLevel(mn) >= 6;
     const n = plainName(mn);
     let line = null;
-    if (full > 1) line = [n+" waddles along, belly round and tight, and you can hear every step slosh with "+(p.lastStud ? plainName(p.lastStud)+"'s" : "somebody's")+" seed.",
-                          "Every step makes "+n+"'s swollen belly wobble and gurgle. A little dribble escapes down their thighs.",
-                          n+" moves real careful, one hand on that sloshin' belly, cheeks pink."][Math.floor(Math.random()*3)];
-    else if (milky) line = [n+"'s heavy, milk-swollen udder bounces and sways with every step. A drop beads at each nipple.",
-                            n+" tries to walk without jigglin' those full, achin' breasts, and fails completely."][Math.floor(Math.random()*2)];
+    if (full > 1) line = sloshLine(n, p.lastStud);   // (the words: 08p-leak-walk-lines.js)
+    else if (milky) line = milkyWalkLine(n);
     if (!line) return;
     p.sloshAt = now;
     emote("💦 "+line, mn);

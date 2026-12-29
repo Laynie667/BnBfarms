@@ -5,16 +5,16 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.152.1** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.152.2** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.12.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
-| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
+| Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.1** |
 | Barn life | `farmhand-barn-life.user.js` | the bot's PC | **1.4.4** |
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.4.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.138.0** |
-| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.42.0** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.138.1** |
+| The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.42.1** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.33.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
 
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.152.2 + Companion 0.138.1 + Dispensary 0.42.1 + Conditioning 2.26.1: Fuller pools: climaxes come apart 20 ways (milk, seed and ruined finishes have their own lines), loads leak back out and full bellies and udders walk with more variety, more leech lines, more stall hard-finish and too-full lines, more Dispensary parasite feed/latch lines, the trance's mute line varies, and drones put their number back more ways**
 - **Bot 0.152.1: Trap scenes say more: 222 new lines for how a trap plays out on somebody already carryin', full, milky, in heat, held, edged, messy, wearin' a parasite, symbiote or livin' suit, big-bodied, gaped, or in particular gear (gag, ring gag, hood, leash, bell, nose ring, harness, cage, plugs, tail, collar...), and for cows, bulls, mares, pigs, pups, cats and bunnies. Every one of those now has at least three lines of its own, so the same one stops comin' round**
 - **Bot 0.152.0 + Companion 0.138.0: Symbiotes, deeper: grown and fed, a symbiote doses you on its own now and then (livin' latex an aphrodisiac, milk moss a milk dose, the nestling fertility; stronger once it's full grown); full grown a while, it roots in and ?symbiote off takes askin' twice (your safeword still takes it at once); it eats at the trough too; a hungry one makes a load it eats count half again towards Hooked; livin' latex grows a fifth stage, a corset · The farm catheter: ?catheter on, and a proprietor, a farmhand, your owner or a lover can fit it, valve shut; ?valve <who> open or shut works it, never you; shut, no seed gets past it; opened after a long while, it all pours out; shut a while, you feel it. Real gear, so it needs your Companion's real-gear switch; Catheters is on the leave-off list too. ?help catheter**
 - **Bot 0.151.0: Drone fault gear: a drone that fails an inspection (two slips or more) or miscounts its strokes in a correction is put in fault gear for half an hour, and the day's faults stack: a Fault Collar with red letters, FAULTY, then a Compliance Bit, then a Correction Hood. Never on a drone that turned corrections off or whose limits rule them out, and its safeword takes it all off · B&B Livestock, the farm's own line: the farm's made gear (steel, leather, rubber, glass, chain) carries the maker's mark, a model and a lot, e.g. model GC-4, lot 363, where it fits whole; never on what's alive · a long gear description cut to fit an added line now stops at a whole sentence, not mid-word**

@@ -121,9 +121,7 @@
       if (hasVulva(mn)){ if (now - (p.vEdgeAt||0) > CFG.VEDGE_HOURS*3600000) p.vEdges = 0; p.vEdges = Math.min(CFG.EDGE_MAX, (p.vEdges||0) + 1); p.vEdgeAt = now; }
       if (makesSemen(mn) && p.semen >= 2){ const lost = Math.min(p.semen, p.semen * 0.2); p.semen -= lost; }
       face(mn, "edged", 25);
-      emote(pickFresh("ruin", [n+" whimpers as it slips away, ruined and leaking, nowhere near enough.",
-                               n+"'s release fizzles out into a sad, twitching dribble. Ruined.",
-                               n+" sags with a frustrated whine. So close, and nothin' to show for it."]), mn);
+      emote(climaxRuin(n), mn);   // (the words: 10h2-climax-lines.js)
     } else if (/^Orgasm\d/.test(content)){
       if (potionClimax(mn) === "ruined"){ p.climax.ruined++; saveLedger(); return; }   // Bitterroot
       p.climax.came++;
@@ -139,8 +137,7 @@
         const share = 0.3 + 0.7 * fill;
         const out = g.milk ? drainMilk(mn, Math.min(p.milk, milkRate(mn) * 0.25 * share)) : Math.min(p.milk, milkRate(mn) * 0.1 * share);
         if (!g.milk) p.milk -= out;
-        if (out >= 1) bits.push(g.milk ? (low ? "what's left in their udder spurts down the pump's lines with every spasm" : "milk gushes down the pump's lines with every spasm")+" (+"+ml(out)+" in the tank)"
-                                       : low ? "a few last drops bead and spurt from both teats as they shake" : "milk spurts from both teats as they shake");
+        if (out >= 1) bits.push(climaxMilk(!!g.milk, low, ml(out)));
       }
       // came inside somebody? Seen live: a guest came three times in Laynie and only the time she typed a cum word
       // counted. A breeding scene the game's own actions set up (penetrate, ride) that's still goin' gets the load.
@@ -154,9 +151,9 @@
       if (!filled && makesSemen(mn) && !holeBlocked(mn, "penis") && p.semen >= 2){
         const spent = Math.min(p.semen, p.semen * CFG.PROD.LOAD_SHARE * 0.5 * (1 + CFG.EDGE_X * Math.min(p.edges||0, CFG.EDGE_MAX)));
         p.semen -= spent; p.edges = 0; p.pentUp = false;
-        bits.push("their cock pulses out "+ml(spent)+" of wasted seed");
+        bits.push(climaxSeed(ml(spent)));
       }
-      emote(n+" comes apart, gasping and shaking"+(bits.length ? ": "+bits.join(", and ") : "")+".", mn);
+      emote(climaxOpen(n)+(bits.length ? ": "+bits.join(", and ") : "")+".", mn);
       // bred in the last 15 minutes and it didn't take yet? cummin' gives it one more chance
       const f = p.lastFill;
       if (f && now - f.at < 15*60000 && !f.rerolled && !p.preg && hasVulva(mn)){

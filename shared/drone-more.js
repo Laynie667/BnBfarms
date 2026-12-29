@@ -183,6 +183,10 @@ Its number lands, and the little bit of sway it had goes out of it. "%u. Holdin'
 == _ name.back
 "Name rejected." The name over it blinks, and comes back as %u.
 "This unit does not answer to that." It says it gentle, like it's sorry for the name.
+"Incorrect designation." The name over it fizzles and settles back to %u.
+The new name flickers, once, and is overwritten. "%u," it says, steady as a clock.
+"That name is not on file." Its label rolls back to %u.
+"%u." It says only its number, patient, and the name over it follows.
 
 == _ name.off
 "The name %n is not needed on shift. Address this unit as %u."

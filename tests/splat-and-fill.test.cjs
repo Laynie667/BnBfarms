@@ -41,7 +41,7 @@ const said=n=>sent.slice(n).filter(([e,d])=>e==='ChatRoomChat'&&d&&typeof d.Cont
   await wait(4000); const s=said(n);
   ok(/N195939 empties .* into N221397's pussy/.test(s), "the stud's real orgasm while inside fills them ("+(s.match(/N195939 empties[^|]*/)||[''])[0].slice(0,90)+")");
   ok(!/a little dribble/.test(s), "a brand-new stud comes in full, not with a dribble");
-  ok(!/wasted seed/.test(s), "the load isn't counted as wasted");
+  ok(!W.__climaxSeedLine(s), "the load isn't counted as wasted");
   ok(splats(n,221397).includes('ChatOther-ItemVulva-LSCG_Splat'), 'an LSCG splatter lands on the hole it went in');
   ok(L().people[221397].prod.held.vulva > 5, 'it shows in what they hold');
   // somebody whose LSCG says splatters are off gets the load, but no splatter

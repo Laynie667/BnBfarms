@@ -63,7 +63,7 @@ const lines=n=>sent.slice(n).map(([e,d])=>!d?'':d.Content==='FarmhandMsg'?String
   // ── leakin' (Laynie: "cum leaking too, it needs to catch that as well") ──
   p.held=Object.assign(p.held||{}, {vulva:300}); p.lastStud=600; p.size=Object.assign(p.size||{}, {vulva:9}); p.lastDrip={}; p.tieUntil=0;
   n=sent.length; W.__pt(); await wait(500);
-  const drip=lines(n).find(l=>/dribbles/.test(l)), dt=drip&&U.readUseTag(drip);
+  const drip=lines(n).find(l=>/Rex's (seed|load)/.test(l)), dt=drip&&U.readUseTag(drip);
   ok(dt && dt.on===500 && dt.by.join()==='600' && dt.what==='leak', 'seed dribblin\' back out: tagged as a leak, Rex\'s: '+(drip?U.stripUseTag(drip).slice(0,70):'(no drip line)'));
 
   ok(!warns.some(w=>/use tag|useWith|is not a function/i.test(w)), 'no errors: '+warns.filter(w=>/use tag|useWith|is not a function/i.test(w)).slice(0,2).join(' | '));

@@ -89,22 +89,38 @@
     // ── the trough leeches ──
     more(B.leeches[0], [
       "%n dips a hand into the trough to splash their face. Somethin' slick and black curls round their wrist and doesn't let go.",
-      "The surface of the trough bulges. A fat leech slips over the rim and onto %n before they can step back."]);
+      "The surface of the trough bulges. A fat leech slips over the rim and onto %n before they can step back.",
+      "%n reaches into the trough for the floatin' scoop, and comes up with three fat leeches stuck to their forearm instead.",
+      "Somethin' brushes %n's ankle in the wet straw by the trough. Then it starts to climb.",
+      "%n sits on the trough's edge to rest. The water behind them ripples, and cold, soft mouths find the backs of their thighs."]);
     more(B.leeches[1], [
       "{nt}Two fat leeches find %n's nipples and fasten on, mouths ringed round them, and start to suck, slow and patient, till they're puffy and tender.",
       "{t}Two leeches seal over %n's teats and start to drink, long hard pulls, and %n gasps at how good the first one feels.",
-      "The leeches latch on wherever %n is warmest and settle in to drink, pulsin' gently as they swell."]);
+      "The leeches latch on wherever %n is warmest and settle in to drink, pulsin' gently as they swell.",
+      "{t}Both of %n's teats disappear into soft, cold leech mouths, and the first long pull makes their back arch.",
+      "A leech settles on the side of %n's neck, right over their pulse, and drinks in time with their heart.",
+      "{t}A leech drags itself up the curve of %n's tit, slow and glossy, till it finds the nipple and seals on."]);
     more(B.leeches[2], [
       "{c}A leech slides up %n's thigh, finds the head of their cock, and wraps its soft mouth round it. It doesn't bite. It suckles.",
       "{v}A leech slides up %n's thigh and finds their clit, and closes its soft round mouth over it, and pulls, and %n's knees fold.",
-      "One slithers between %n's legs, nosin' for the softest place it can find, and fastens there with a slow wet suck."]);
+      "One slithers between %n's legs, nosin' for the softest place it can find, and fastens there with a slow wet suck.",
+      "{v}A thin leech finds the slick between %n's lips and slides in a little way, and latches, and pulls.",
+      "{c}One wraps round the base of %n's cock like a fat, soft ring and squeezes as it drinks.",
+      "One fastens high on the inside of %n's thigh, so close to everything that every pull makes them jump."]);
     more(B.leeches[3], [
       "{nt}%n kneels by the trough with a leech on each nipple and another between their legs, all three swellin' fat on them, and they can't make themselves pull a single one off.",
-      "The leeches drink and drink, pulsin' in time, and %n sways on their knees, flushed and gasping, milked by mouths with no faces."]);
+      "The leeches drink and drink, pulsin' in time, and %n sways on their knees, flushed and gasping, milked by mouths with no faces.",
+      "%n's lyin' in the wet straw now, leeches on them everywhere soft, each one drinkin' to its own slow beat.",
+      "{t}%n cups their own tits, leeches and all, and can't decide if they're tryin' to pull them off or hold them on.",
+      "Somebody crouches by %n to watch the leeches work, and %n can't even look up, too far gone in the pullin'."]);
     more(B.leechesEnd, [
       "{nt}The one between %n's legs drops off fat and sated. The two on their chest stay latched, swollen and heavy: %ml gone into them, and they want more.",
       "{nt}%n gets their breath back with two plump leeches still hangin' off their nipples, warm and full. %ml, and countin'.",
-      "The last leech rolls off %n into the trough, round as a plum, and %n slumps against the rail, drained of %ml and tinglin' all over."]);
+      "The last leech rolls off %n into the trough, round as a plum, and %n slumps against the rail, drained of %ml and tinglin' all over.",
+      "The leeches drop off %n one by one, plop, plop, plop, fat and glossy and %ml heavier, and %n just lies there shiverin'.",
+      "{t}When the leeches finally let go, %n's teats are swollen dark and tender. It took %ml to fill them.",
+      "%n's leeches roll off sated into the straw. They had %ml, and %n can still feel every one of them.",
+      "The farm girl plucks the fattest leech off %n, holds it up to the light with %ml sloshin' in it, and grins."]);
 
     // ── the well ──
     more(B.wellGrab, [

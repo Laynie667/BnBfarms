@@ -1767,8 +1767,8 @@
     const tier = tierOf(mn), up = { new:"trained", trained:"prize" }[tier];
     if (r.quotaStreak >= CFG.QUOTA_STREAK_UP && r.quotaStreak % CFG.QUOTA_STREAK_UP === 0 && up){
       r.tier = up; audit(CFG.BOT_MEMBER, "TIER", mn+" → "+up+" (milk quota)");
-      tell(mn, "🥛 "+r.quotaStreak+" days in a row on quota! You're "+tierName(up)+" now, sweetie. Good cow.");
-      if (onMap(mn)) emote("🎀 "+plainName(mn)+" has filled the pail every day for "+r.quotaStreak+" days, so the farm girl ties a "+tierName(up)+" ribbon on their collar. Such a good, productive cow.");
+      tell(mn, "🥛 "+r.quotaStreak+" days in a row on quota! You're "+tierName(up)+" now, sweetie. Good "+((() => { try { return ANIMAL_WORD[speciesKey(mn)] || "stock"; } catch(e){ return "stock"; } })())+".");
+      if (onMap(mn)) emote("🎀 "+plainName(mn)+" has filled the pail every day for "+r.quotaStreak+" days, so the farm girl ties a "+tierName(up)+" ribbon on their collar. Such a good, productive "+((() => { try { return ANIMAL_WORD[speciesKey(mn)] || "animal"; } catch(e){ return "animal"; } })())+".");   // (Dec 28: a pig was called a cow)
     } else tell(mn, "🥛 Quota met"+(late ? " yesterday" : " for today")+" ("+ml(got)+" of "+ml(q)+"). That's "+r.quotaStreak+" day"+(r.quotaStreak===1?"":"s")+" in a row, sugar!");
     saveLedger(); syncCompanions(true);
   }

@@ -110,6 +110,11 @@ W.InventoryGroupIsBlocked=()=>true;   // what the live game does
     mp.milk=2000; W.__drainMilk(500,600); await wait(300);
     out('J a second milkin\' the same day: counted once ->', r.quotaStreak===5);
     L().quotaDay=today; W.__qt(); out('J and midnight doesn\'t count it again ->', r.quotaStreak===5); r.quota=undefined; }
+  // (Dec 28, seen live: "Such a good, productive cow" for a pig) the ribbon line calls them their own animal
+  { const r=L().people[500], was=r.species, today=new Date().toISOString().slice(0,10); r.species='goat'; r.quota=500; r.quotaStreak=4; r.quotaMetDay=null; r.tier='new';
+    const n0=sent.length; mp.mday={day:today,ml:0}; mp.milk=2000; W.__drainMilk(500,600); for (let i=0;i<40&&!/productive goat/.test(sent.slice(n0).map(x=>JSON.stringify(x)).join(' '));i++) await wait(150);
+    const said=sent.slice(n0).map(x=>JSON.stringify(x)).join(' ');
+    out('J a goat\'s streak ribbon: a productive goat, not a cow ->', /productive goat/.test(said) && !/productive goat[^"]*Good cow|Good cow[^"]*goat/.test(said)); r.species=was; r.quota=undefined; }
   await B(221397,'stats'); out('STATS\n'+sent.filter(s=>s[1].Type==='Whisper'&&s[1].Target===221397).slice(-2).map(s=>s[1].Content).join('\n'));
   process.exit(0);
 })();

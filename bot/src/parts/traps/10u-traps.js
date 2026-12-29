@@ -107,7 +107,7 @@
   // a load they couldn't hold any more of: "0 mL of stallion seed" read like nothin' happened (Laynie, Oct 20: "make sure
   // they all make sense"). Under 15 mL kept, the words say how much there was, not the number.
   const tinyMl = (v) => { const n = parseFloat(String((v && v.ml) || "").replace(/[^0-9.]/g, "")); return v && v.ml !== undefined && v.ml !== "" && Number.isFinite(n) && n < 15; };
-  const mlWords = (t, v) => !tinyMl(v) ? t : t.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1")
+  const mlWords = (t, v) => !tinyMl(v) ? t : t.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1").replace(/%ml (extra|more)\b/g, "the last few drops")
     .replace(/%ml of /g, "a flood of ").replace(/with %ml\b/g, "with a flood").replace(/%ml/g, "more than they could hold");
   // (and a capital to start it, whatever went in first: "a flood of feed, and the chute…" when the amount was put into words, Nov 20)
   const tFill = (t, mn, v) => bodyWords(mn, mlWords(t, v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, (v && v.ml) || "").replace(/%c/g, (v && v.c) || "").replace(/%h/g, (v && v.h) || "").replace(/%x/g, (v && v.x) || "")

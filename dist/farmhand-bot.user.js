@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.12
+// @version      0.143.13
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.12";
+  var VERSION = "0.143.13";
   var COMPANION_VERSION = "0.132.1";
 
   // bot-parts:farmhand-bot-parts
@@ -15623,8 +15623,20 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (r.quotaStreak >= CFG.QUOTA_STREAK_UP && r.quotaStreak % CFG.QUOTA_STREAK_UP === 0 && up) {
         r.tier = up;
         audit(CFG.BOT_MEMBER, "TIER", mn + " \u2192 " + up + " (milk quota)");
-        tell(mn, "\u{1F95B} " + r.quotaStreak + " days in a row on quota! You're " + tierName(up) + " now, sweetie. Good cow.");
-        if (onMap(mn)) emote("\u{1F380} " + plainName(mn) + " has filled the pail every day for " + r.quotaStreak + " days, so the farm girl ties a " + tierName(up) + " ribbon on their collar. Such a good, productive cow.");
+        tell(mn, "\u{1F95B} " + r.quotaStreak + " days in a row on quota! You're " + tierName(up) + " now, sweetie. Good " + (() => {
+          try {
+            return ANIMAL_WORD[speciesKey(mn)] || "stock";
+          } catch (e) {
+            return "stock";
+          }
+        })() + ".");
+        if (onMap(mn)) emote("\u{1F380} " + plainName(mn) + " has filled the pail every day for " + r.quotaStreak + " days, so the farm girl ties a " + tierName(up) + " ribbon on their collar. Such a good, productive " + (() => {
+          try {
+            return ANIMAL_WORD[speciesKey(mn)] || "animal";
+          } catch (e) {
+            return "animal";
+          }
+        })() + ".");
       } else tell(mn, "\u{1F95B} Quota met" + (late ? " yesterday" : " for today") + " (" + ml(got) + " of " + ml(q) + "). That's " + r.quotaStreak + " day" + (r.quotaStreak === 1 ? "" : "s") + " in a row, sugar!");
       saveLedger();
       syncCompanions(true);
@@ -23573,7 +23585,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const n = parseFloat(String(v && v.ml || "").replace(/[^0-9.]/g, ""));
       return v && v.ml !== void 0 && v.ml !== "" && Number.isFinite(n) && n < 15;
     };
-    const mlWords = (t, v) => !tinyMl(v) ? t : t.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1").replace(/%ml of /g, "a flood of ").replace(/with %ml\b/g, "with a flood").replace(/%ml/g, "more than they could hold");
+    const mlWords = (t, v) => !tinyMl(v) ? t : t.replace(/(drained|milked)( down)? (of|by) %ml/g, "$1$2 of every last drop").replace(/%ml (fuller|heavier)/g, "a whole lot $1").replace(/%ml (extra|more)\b/g, "the last few drops").replace(/%ml of /g, "a flood of ").replace(/with %ml\b/g, "with a flood").replace(/%ml/g, "more than they could hold");
     const tFill = (t, mn, v) => bodyWords(mn, mlWords(t, v)).replace(/%n/g, plainName(mn)).replace(/%ml/g, v && v.ml || "").replace(/%c/g, v && v.c || "").replace(/%h/g, v && v.h || "").replace(/%x/g, v && v.x || "").replace(/^(\s*["“]?)([a-z])/, (m, a, b) => a + b.toUpperCase());
     const INTRO_END = "~the hold goes on~";
     function trapRun(mn, kind, beats, done, v, opts) {

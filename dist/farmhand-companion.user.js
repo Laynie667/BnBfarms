@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.138.2
+// @version      0.138.3
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8688,7 +8688,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.138.2";
+  var VERSION = "0.138.3";
 
   // shared/species.js
   var WORDS = {
@@ -19539,6 +19539,8 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     { key: "4h", label: "4 hours", min: 240, words: ["4h", "4 hours", "four hours", "4 hrs"] },
     { key: "12h", label: "12 hours", min: 720, words: ["12h", "12 hours", "half a day", "a night", "night", "overnight"] },
     { key: "1d", label: "1 day", min: 1440, words: ["1d", "day", "1 day", "a day"] },
+    // (Dec 29, Laynie: "offer a 3 day one", for somebody who asked for a couple of days instead of a month)
+    { key: "3d", label: "3 days", min: 4320, words: ["3d", "3 days", "three days", "3 day", "few days", "a few days", "couple of days", "a couple of days"] },
     { key: "1w", label: "1 week", min: 10080, words: ["1w", "week", "1 week", "a week"] },
     { key: "2w", label: "2 weeks", min: 20160, words: ["2w", "2 weeks", "two weeks", "fortnight"] },
     { key: "1m", label: "1 month", min: 43200, words: ["1m", "month", "1 month", "a month", "30 days", "a season", "season"] },
@@ -42540,7 +42542,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   ];
   var EDIT_HINT = {
     gender: "female, male, futa, femboy or nonbinary",
-    stay: "4 hours, 12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent",
+    stay: "4 hours, 12 hours, 1 day, 3 days, 1 week, 2 weeks, 1 month, permanent",
     depth: "fun, deep or no human left",
     species: "cow, pony, bunny, kitty\u2026 any animal",
     name: "what the farm calls them; clear goes back to their game nickname"

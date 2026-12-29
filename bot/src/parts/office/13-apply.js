@@ -85,7 +85,7 @@
       check: t => { const g = genderWord(t); return GENDERS.includes(g) ? { value:g } : { err:"Just one of these, hon: female, male, futa, femboy or nonbinary. (Or say skip, and a farmhand will ask you later.)" }; } },
     { key:"stay",   text:"How long you plannin' on stayin' with us?  4 hours / 12 hours / 1 day / 1 week / 2 weeks / 1 month / permanent / not sure",
       choices: () => BCPLUS.DURATIONS.map(d => d.label).concat(["not sure"]),
-      check: t => notSure(t) ? { value:"" } : (BCPLUS.durationFrom(t) ? { value: BCPLUS.durationFrom(t).key } : { err:"Pick one, sugar: 4 hours, 12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent, or not sure." }) },
+      check: t => notSure(t) ? { value:"" } : (BCPLUS.durationFrom(t) ? { value: BCPLUS.durationFrom(t).key } : { err:"Pick one, sugar: 4 hours, 12 hours, 1 day, 3 days, 1 week, 2 weeks, 1 month, permanent, or not sure." }) },
     { key:"depth",  text:"How far under do you wanna go, sugar?  fun / deep / no human left / not sure", choices: () => BCPLUS.DEPTHS.map(d => d.label).concat(["not sure"]),
       check: t => notSure(t) ? { value:"" } : (BCPLUS.depthFrom(t) ? { value: BCPLUS.depthFrom(t).key } : { err:"Pick one, hon: fun, deep, no human left, or not sure." }) },
     { key:"likes",  text:"What sounds good to you here? Milkin', breedin', the pens, trainin', restraint, bein' displayed.\n(This is the one we read closest, sugar, so take your time.)" },

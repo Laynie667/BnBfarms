@@ -29,6 +29,8 @@ export const DURATIONS = [
   { key: "4h", label: "4 hours", min: 240, words: ["4h", "4 hours", "four hours", "4 hrs"] },
   { key: "12h", label: "12 hours", min: 720, words: ["12h", "12 hours", "half a day", "a night", "night", "overnight"] },
   { key: "1d", label: "1 day", min: 1_440, words: ["1d", "day", "1 day", "a day"] },
+  // (Dec 29, Laynie: "offer a 3 day one", for somebody who asked for a couple of days instead of a month)
+  { key: "3d", label: "3 days", min: 4_320, words: ["3d", "3 days", "three days", "3 day", "few days", "a few days", "couple of days", "a couple of days"] },
   { key: "1w", label: "1 week", min: 10_080, words: ["1w", "week", "1 week", "a week"] },
   { key: "2w", label: "2 weeks", min: 20_160, words: ["2w", "2 weeks", "two weeks", "fortnight"] },
   { key: "1m", label: "1 month", min: 43_200, words: ["1m", "month", "1 month", "a month", "30 days", "a season", "season"] },

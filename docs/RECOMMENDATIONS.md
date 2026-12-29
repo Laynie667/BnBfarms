@@ -132,7 +132,7 @@ The same thing works from chat, so the farm bot can build contracts without the 
 ?contract add prizecow other.listenToMyVoice sentences="Good cows stand still.|Moo for me." frequency=15
 ?contract remove prizecow social.greetRoom
 ?contract show prizecow
-?contract offer prizecow Bessie 2w        (1h, 12h, 1d, 1w, 2w, 1m, perm)
+?contract offer prizecow Bessie 2w        (4h, 12h, 1d, 3d, 1w, 2w, 1m, perm)
 ?contract list            · ?contract release Bessie
 ```
 

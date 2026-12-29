@@ -312,7 +312,7 @@
           case "offer": {
             if (!boss){ R("Offerin' contracts is for herdmasters and proprietors, sugar."); break; }
             const t = resolveTarget(args[2]);
-            if (!name || !t || !args[3]){ R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 4h, 12h, 1d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech"); break; }
+            if (!name || !t || !args[3]){ R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 4h, 12h, 1d, 3d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech"); break; }
             const wi = args.findIndex(a => /^when$/i.test(a));   // ?contract offer deep Bessie 1w when room=private time=20:00-06:00
             const err = offerContract(sender, name, t, (wi >= 0 ? args.slice(3, wi) : args.slice(3)).join(" "), wi >= 0 ? args.slice(wi + 1).join(" ") : "");
             const sent = !err && trackedContract(t, null, ["offered"]);
@@ -1667,7 +1667,7 @@
           said = "their gender";
         } else if (key === "stay"){
           const d = !clear && BCPLUS.durationFrom(val);
-          if (!clear && !d){ R("Pick one, sugar: 4 hours, 12 hours, 1 day, 1 week, 2 weeks, 1 month or permanent (or clear)."); break; }
+          if (!clear && !d){ R("Pick one, sugar: 4 hours, 12 hours, 1 day, 3 days, 1 week, 2 weeks, 1 month or permanent (or clear)."); break; }
           r.stayType = d ? d.key : ""; setApp("stay", r.stayType);
           said = "their stay";
         } else if (key === "depth"){

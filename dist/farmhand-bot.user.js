@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.152.6
+// @version      0.152.7
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -1764,6 +1764,8 @@
     { key: "4h", label: "4 hours", min: 240, words: ["4h", "4 hours", "four hours", "4 hrs"] },
     { key: "12h", label: "12 hours", min: 720, words: ["12h", "12 hours", "half a day", "a night", "night", "overnight"] },
     { key: "1d", label: "1 day", min: 1440, words: ["1d", "day", "1 day", "a day"] },
+    // (Dec 29, Laynie: "offer a 3 day one", for somebody who asked for a couple of days instead of a month)
+    { key: "3d", label: "3 days", min: 4320, words: ["3d", "3 days", "three days", "3 day", "few days", "a few days", "couple of days", "a couple of days"] },
     { key: "1w", label: "1 week", min: 10080, words: ["1w", "week", "1 week", "a week"] },
     { key: "2w", label: "2 weeks", min: 20160, words: ["2w", "2 weeks", "two weeks", "fortnight"] },
     { key: "1m", label: "1 month", min: 43200, words: ["1m", "month", "1 month", "a month", "30 days", "a season", "season"] },
@@ -9076,8 +9078,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.152.6";
-  var COMPANION_VERSION = "0.138.2";
+  var VERSION = "0.152.7";
+  var COMPANION_VERSION = "0.138.3";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -16921,7 +16923,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const tpl = contractTemplate(tplName);
       if (!tpl) return "There's no contract called '" + tplName + "', sugar. ?contract list shows them (fun, deep and nhl are always there).";
       const d = durationFrom(durText);
-      if (!d) return "How long, hon? Say 4h, 12h, 1d, 1w, 2w, 1m or perm (four hours is the shortest).";
+      if (!d) return "How long, hon? Say 4h, 12h, 1d, 3d, 1w, 2w, 1m or perm (four hours is the shortest).";
       if (!charFor(t2)) return plainName(t2) + " has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
       const c = buildContract(tpl, t2, d.key, when);
       const asDeed = offerDeedContract(sender, tpl, tplName, t2, d, c, when);
@@ -89697,7 +89699,7 @@ Say ?apply and pick 'luxury guest'.
         key: "stay",
         text: "How long you plannin' on stayin' with us?  4 hours / 12 hours / 1 day / 1 week / 2 weeks / 1 month / permanent / not sure",
         choices: () => DURATIONS.map((d) => d.label).concat(["not sure"]),
-        check: (t2) => notSure(t2) ? { value: "" } : durationFrom(t2) ? { value: durationFrom(t2).key } : { err: "Pick one, sugar: 4 hours, 12 hours, 1 day, 1 week, 2 weeks, 1 month, permanent, or not sure." }
+        check: (t2) => notSure(t2) ? { value: "" } : durationFrom(t2) ? { value: durationFrom(t2).key } : { err: "Pick one, sugar: 4 hours, 12 hours, 1 day, 3 days, 1 week, 2 weeks, 1 month, permanent, or not sure." }
       },
       {
         key: "depth",
@@ -90808,7 +90810,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               }
               const t2 = resolveTarget(args[2]);
               if (!name || !t2 || !args[3]) {
-                R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 4h, 12h, 1d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech");
+                R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 4h, 12h, 1d, 3d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech");
                 break;
               }
               const wi = args.findIndex((a) => /^when$/i.test(a));
@@ -92806,7 +92808,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
           } else if (key === "stay") {
             const d = !clear && durationFrom(val);
             if (!clear && !d) {
-              R("Pick one, sugar: 4 hours, 12 hours, 1 day, 1 week, 2 weeks, 1 month or permanent (or clear).");
+              R("Pick one, sugar: 4 hours, 12 hours, 1 day, 3 days, 1 week, 2 weeks, 1 month or permanent (or clear).");
               break;
             }
             r.stayType = d ? d.key : "";

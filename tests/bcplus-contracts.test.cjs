@@ -62,5 +62,6 @@ out("3 over 30 days caught ->", farm.checkContract(c5).some((p) => /30 days/.tes
 
 // 4. words people type
 out("4 durations (four hours the shortest since Dec 25) ->", ["four hours", "12h", "a day", "week", "two weeks", "a month", "forever"].map((w) => (farm.durationFrom(w) || {}).key).join(",") === "4h,12h,1d,1w,2w,1m,perm" && !farm.durationFrom("an hour"));
+out("4b three days (Dec 29) ->", ["3d", "three days", "a couple of days", "a few days"].every((w) => (farm.durationFrom(w) || {}).key === "3d") && farm.durationFrom("3d").min === 4320 && (farm.durationFrom("a day") || {}).key === "1d" && (farm.durationFrom("day") || {}).key === "1d");
 out("4 depths ->", ["playful", "deep", "no human left"].map((w) => (farm.depthFrom(w) || {}).key).join(",") === "fun,deep,nhl");
 out("4 pet sounds ->", farm.petFor("bull").animal === "Cow" && farm.petFor("pig").animal === "Custom" && farm.petFor("pig").sounds.includes("oink"));

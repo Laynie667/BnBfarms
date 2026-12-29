@@ -231,6 +231,36 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   ok(el().querySelector('button.nxt').style.display === 'none', 'one film only: no ⏭');
   takeOff();
 
+  // ── peekin' in on a film (Dec 29, Laynie: the peek window didn't show the videos the wearer was watchin') ──
+  wear(T2); await wait(300);
+  const S = Vis.visorState;
+  Vis.onVisorMsg({ type: 'visorPeek', from: 700, on: 1 }); film().currentTime = 31.6; sent.length = 0; Vis.check();
+  const pv1 = room('visorView').pop();
+  ok(pv1 && pv1.to === 700 && Array.isArray(pv1.f) && pv1.f[0] === 0 && pv1.f[1] === 32 && pv1.f[2] === 0, 'somebody peeks in on a film: which film and how far in goes to them');
+  film().currentTime = 36; S.viewKey[700].at -= 5000; sent.length = 0; Vis.check();
+  ok(!room('visorView').length, '...only its clock moved: not every 4 s');
+  S.viewKey[700].at -= 8000; Vis.check();
+  const pv2 = room('visorView').pop();
+  ok(pv2 && pv2.f[1] === 36, '...but every 12 s, to keep them in step');
+  takeOff(); delete S.rv[700];
+  Vis.onVisorMsg({ type: 'visorState', from: 300, on: 1, code: code2, crafter: 221397, d: 0 });
+  Vis.openPeek(300);
+  const pk = () => W.document.getElementById('fhc-peek');
+  Vis.onVisorMsg({ type: 'visorView', from: 300, pic: '', l: '', d: 0, f: [0, 42, 0] });
+  const pf = pk() && pk().querySelector('video.film');
+  ok(pf && pf.getAttribute('src') === F1 && pf.muted, 'peekin\' in on somebody\'s film: it plays in the little window too, silent');
+  await wait(150);
+  ok(pk().querySelector('canvas').style.display === 'none', '...a theater with no trance over it: just the film, as they see it');
+  Vis.onVisorMsg({ type: 'visorView', from: 300, pic: '', l: '', d: 0, f: [1, 0, 0] });
+  const tb = pk().querySelector('.tube');
+  ok(!pk().querySelector('video.film') && tb && /YouTube film \(2 of 3\)/.test(tb.textContent) && !pk().querySelector('iframe'), '...a tube site\'s film: named, its player not loaded unasked');
+  tb.querySelector('button').click();
+  const tf = pk().querySelector('iframe.film');
+  ok(tf && tf.getAttribute('src') === YT && /allow-scripts/.test(tf.getAttribute('sandbox')) && !/allow-popups|allow-top-navigation/.test(tf.getAttribute('sandbox')), '..."Watch it here" loads it, fenced in like the visor\'s own');
+  Vis.onVisorMsg({ type: 'visorView', from: 300, pic: '', l: '', d: 0, f: 0 });
+  ok(!pk().querySelector('.film'), 'no film on: gone from the window');
+  Vis.closePeek(); delete S.rv[300];
+
   // ── no sound comin' through (Dec 2: a friend of Laynie's in Belgium got an archive.org film's picture and no sound) ──
   const IAO = 'https://archive.org/download/oldfilm/Old%20Film%20%28DVD%29.mp4', IAD = 'https://archive.org/download/oldfilm/Old%20Film%20%28DVD%29.ia.mp4';
   const fetchS = W.fetch, metaAsked = [];

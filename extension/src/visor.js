@@ -777,6 +777,9 @@ function css() {
     "#fhc-peek .hd{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(60,30,80,.6)}#fhc-peek .hd button{background:none;border:0;color:#ecd9f6;cursor:pointer;font-size:14px}" +
     "#fhc-peek .st{position:relative;height:300px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1b0f26 0%,#0b0610 55%,#050307 100%)}#fhc-peek .st>*{position:absolute}" +
     "#fhc-peek .pic{left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.35}#fhc-peek canvas{left:0;top:0;width:100%;height:100%}" +
+    "#fhc-peek .film{left:0;top:0;width:100%;height:100%;object-fit:contain;border:0;background:#000}" +
+    "#fhc-peek .tube{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 14px;box-sizing:border-box}" +
+    "#fhc-peek .tube button{background:rgba(120,70,160,.7);border:1px solid rgba(198,139,230,.6);color:#ecd9f6;border-radius:6px;padding:5px 12px;cursor:pointer}" +
     "#fhc-peek .w{left:0;right:0;top:40%;text-align:center;font:600 1.1rem Georgia,serif;color:#f6e2ff;text-shadow:0 0 10px rgba(200,140,240,.7);opacity:0;animation:fhcSub 900ms ease-in-out forwards}" +
     "#fhc-peek .ln{left:6px;right:6px;bottom:6px;font:italic 12px Georgia,serif;color:rgba(232,200,250,.9);text-shadow:0 0 4px #000}" +
     "#fhc-peek .dp{right:6px;top:6px;font:600 11px system-ui,sans-serif;color:#f2c6ea}" +
@@ -1468,11 +1471,15 @@ function roomTick() {
   if (!V.emoteAt) V.emoteAt = now + 120000 + Math.random() * 120000;
   if (now > V.emoteAt) { V.emoteAt = now + 480000 + Math.random() * 240000; if (!(ctx.prefs() || {}).noVisorEmotes) roomEmote(); }
   // what they're seein', to whoever's peekin'
+  // (Dec 29, Laynie: the peek didn't show the films a theater visor plays) and the film on: which, how far in, held or not
+  const fv = V.filmV, film = V.film && fv && look().theater ? [V.film.i, V.film.embed ? 0 : Math.round(Number(fv.currentTime) || 0), V.filmHeld ? 1 : 0] : 0;
   for (const mn of Object.keys(V.peekers)) {
     if (V.peekers[mn] < now || !here.has(Number(mn))) { delete V.peekers[mn]; delete V.viewKey[mn]; continue; }
-    const view = { pic: V.picNow, w: now - (V.wordAt || 0) < 4000 ? V.wordNow : "", l: V.lineNow, d }, k = JSON.stringify(view), last = V.viewKey[mn] || {};
+    const view = { pic: V.picNow, w: now - (V.wordAt || 0) < 4000 ? V.wordNow : "", l: V.lineNow, d, f: film }, k = JSON.stringify(view), last = V.viewKey[mn] || {};
+    const kn = JSON.stringify(Object.assign({}, view, { f: film ? [film[0], 0, film[2]] : 0 }));
     if (k === last.k || now - (last.at || 0) < 4000) continue;
-    V.viewKey[mn] = { k, at: now };
+    if (kn === last.kn && now - (last.at || 0) < 12000) continue;   // (only the film's clock has moved: every 12 s keeps them in step)
+    V.viewKey[mn] = { k, kn, at: now };
     roomSend("visorView", view, Number(mn));
   }
 }
@@ -1618,6 +1625,7 @@ export function closePeek(say) {
   V.peek = null; clearInterval(p.ping); clearInterval(p.draw);
   roomSend("visorPeek", { on: 0 }, p.mn);
   if (p.vid) letGo(p.vid);
+  if (p.film) letGo(p.film.el);
   p.box.remove();
   if (say && ctx) ctx.toChat(say, "#a67fd4", true);
 }
@@ -1626,6 +1634,9 @@ function peekDraw() {
   const x = V.rv[p.mn]; if (!x) return;
   const t = V.cache[x.code] || { show: "crafter" };   // (its settings not here yet: the farm's own look till they are)
   const L = lookOf(t), now = Date.now() / 1000, gs = p.sp.getContext && p.sp.getContext("2d"), gb = p.bd.getContext && p.bd.getContext("2d");
+  const only = !!(p.film && t.theater && !t.theaterFx);   // (a theater with no trance over it: the film, nothin' else, as they see it)
+  p.sp.style.display = p.bd.style.display = only ? "none" : "";
+  if (only) return;
   try { if (gs) spiral(gs, now, L.place === "over" ? 0 : L.spOp, L, calmNow()); } catch (e) { /* fine */ }
   if (!gb) return;
   gb.clearRect(0, 0, p.bd.width, p.bd.height);
@@ -1646,10 +1657,52 @@ function peekView(m) {
       if (p.vid) { try { const q = el.play(); if (q && q.catch) q.catch(() => { /* fine */ }); } catch (e) { /* fine */ } }
     }
   }
+  if (Array.isArray(m.f) && t && Array.isArray(t.films) && t.films.length) peekFilm(p, t, m.f);
+  else if (p.film) peekFilmOff(p);
   if (m.w) { const w = W.document.createElement("div"); w.className = "w"; w.textContent = String(m.w).slice(0, 24); p.st.appendChild(w); setTimeout(() => w.remove(), 1000); }
   if (typeof m.l === "string") p.ln.textContent = m.l.slice(0, 200);
   if (m.d != null) p.dp.textContent = "🌀 " + (Number(m.d) || 0);
 }
+// the film they're watchin', in the little window: a film's own file plays here too, silent, kept in step with theirs; a tube
+// site's player (heavy, and never in step anyway) waits for a click on "Watch it here"
+function peekFilm(p, t, f) {
+  const list = t.films, i = Math.max(0, Math.min(list.length - 1, Number(f[0]) || 0)), url = String(list[i] || ""), held = !!f[2];
+  const at = Math.max(0, Number(f[1]) || 0) + 0.3, only = !!(t.theater && !t.theaterFx), site = embedSite(url), d = W.document;
+  if (!url || (!site && !isFilm(url))) { if (p.film) peekFilmOff(p); return; }
+  if (!p.film || p.film.url !== url) {
+    peekFilmOff(p);
+    let el;
+    if (site) {
+      el = d.createElement("div"); el.className = "film tube";
+      const s = d.createElement("div"); s.textContent = "🎬 A " + site + " film (" + (i + 1) + " of " + list.length + ")";
+      const b = d.createElement("button"); b.type = "button"; b.textContent = "▶ Watch it here";
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const fr = d.createElement("iframe"); fr.className = "film";
+        fr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
+        fr.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture"); fr.setAttribute("allowfullscreen", "");
+        fr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin"); fr.setAttribute("src", url);
+        el.replaceWith(fr); if (p.film && p.film.el === el) p.film.el = fr;
+      });
+      el.appendChild(s); el.appendChild(b);
+    } else {
+      el = d.createElement("video"); el.className = "film";
+      el.muted = true; el.defaultMuted = true; el.setAttribute("muted", ""); el.playsInline = true; el.setAttribute("playsinline", "");
+      el.disablePictureInPicture = true; el.preload = "auto"; el.referrerPolicy = "no-referrer";
+      el.addEventListener("loadedmetadata", () => { const q = p.film; if (q && q.el === el) { try { el.currentTime = q.at; } catch (e) { /* fine */ } } });
+      el.setAttribute("src", filmUrl(url));
+    }
+    el.style.opacity = only ? "1" : String(t.picOp == null ? 0.35 : t.picOp);
+    p.st.insertBefore(el, p.st.firstChild);
+    p.film = { url, el, at };
+  }
+  p.film.at = at;
+  const v = p.film.el; if (!v || v.tagName !== "VIDEO") return;
+  if (Math.abs((Number(v.currentTime) || 0) - at) > 2) { try { v.currentTime = at; } catch (e) { /* once it's loaded */ } }
+  if (held) { try { v.pause(); } catch (e) { /* fine */ } }
+  else if (v.paused) { try { const q = v.play(); if (q && q.catch) q.catch(() => { /* fine */ }); } catch (e) { /* fine */ } }
+}
+function peekFilmOff(p) { if (!p.film) return; letGo(p.film.el); p.film.el.remove(); p.film = null; }
 // a word somebody fed in while peekin' (if the crafter lets them): it's the next one in their dark
 function fedWord(m) {
   if (!V.on) return;

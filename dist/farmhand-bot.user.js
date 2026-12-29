@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.152.0
+// @version      0.152.1
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.152.0";
+  var VERSION = "0.152.1";
   var COMPANION_VERSION = "0.138.0";
 
   // bot-parts:farmhand-bot-parts
@@ -63075,9 +63075,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "Every deep stroke lands right where the little litter's settlin' in, and %n's whole belly flutters warm round it.",
           "%n can't tell any more whether the warm fullness low in them is the litter or the load, and their body doesn't care which."
         ],
-        held: ["Held still, %n can't even curl round the little swell of their belly. It's out there for anybody's hands, and plenty of hands find it."],
-        milk: ["{t}The litter just startin' in %n has brought their milk in early, and it comes down thin and sweet and much too quick."],
-        tease: ["Somebody draws slow circles on the little curve of %n's belly with one fingertip, round and round, and it does terrible things to them."]
+        held: ["Held still, %n can't even curl round the little swell of their belly. It's out there for anybody's hands, and plenty of hands find it.", "Bound as they are, %n's hands can't go to their belly the way they keep wantin' to, and that little swell sits there bare for the whole barn.", "Somebody checks the straps on %n and pats the little bump on the way past, proprietary, like checkin' on stock that's comin' along nicely."],
+        milk: ["{t}The litter just startin' in %n has brought their milk in early, and it comes down thin and sweet and much too quick.", "{t}%n's milk has come in early with the litter, and the cups find more there than anybody expected this soon.", "{t}Barely showin' yet, and already %n's teats are leakin' thin and sweet at the first pull. The litter's got their body busy."],
+        tease: ["Somebody draws slow circles on the little curve of %n's belly with one fingertip, round and round, and it does terrible things to them.", "Somebody leans close and whispers to the little swell of %n's belly, about how many, and whose, and %n goes red to the ears.", "A warm palm settles low on %n's belly and just stays there, feelin' for it, and %n can't stop squirmin' under it."]
       },
       pregShow: {
         any: [
@@ -63099,12 +63099,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         held: [
           "Whatever's holdin' %n was never made for somebody carryin', and the swell of their belly presses tight against it at every point.",
-          "%n's held with their pregnant belly hangin' heavy and on show, and every passin' hand gives it a rub."
+          "%n's held with their pregnant belly hangin' heavy and on show, and every passin' hand gives it a rub.",
+          "Tied with their round belly pushed out in front, %n can't hide it, and every farmhand who passes gives it a fond little pat."
         ],
-        milk: ["{t}Carryin' has %n's milk comin' in rich and heavy, and it lets down in long hot pulls every time the litter shifts."],
-        mess: ["Whatever's bein' poured on %n runs down over the round of their belly and drips off the bottom of it in long, slow strings."],
-        tease: ["Somebody kneels and kisses %n's round belly, right in the middle, and then lower, and lower, and stops just where %n needs them not to."],
-        watched: ["Folk stop to look at %n's belly as much as anythin' else, pointin', guessin' out loud how many are in there."]
+        milk: ["{t}Carryin' has %n's milk comin' in rich and heavy, and it lets down in long hot pulls every time the litter shifts.", "{t}The litter's draggin' %n's milk out of them by the bucket now, and their full teats spray at the first touch.", "{t}%n's udders have gone heavy with the carryin', and the milk lets down warm and thick, steady as a spring."],
+        mess: ["Whatever's bein' poured on %n runs down over the round of their belly and drips off the bottom of it in long, slow strings.", "What's spilled on %n pools in the dip under their round belly and runs off in sticky strings when they shift.", "%n's belly sticks out far enough to catch the worst of it, and it's glossy and drippin' from the top of the curve to the bottom."],
+        tease: ["Somebody kneels and kisses %n's round belly, right in the middle, and then lower, and lower, and stops just where %n needs them not to.", "Somebody spreads a warm hand on each side of %n's round belly and just holds it, feelin' the litter move, while %n squirms.", "Slow fingers trace the stretched skin of %n's belly, top to bottom, and the litter shifts under them, and %n gasps."],
+        watched: ["Folk stop to look at %n's belly as much as anythin' else, pointin', guessin' out loud how many are in there.", "Somebody watchin' asks who the sire is, and three different folk answer at once, all of them grinnin' at %n.", "%n's round belly draws more eyes than anythin' else in the barn, and they all seem to be countin'."]
       },
       pregHeavy: {
         any: [
@@ -63126,11 +63127,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         held: [
           "%n's held fast with their huge belly hangin' low and heavy, and every strap or rope or hand has to go round it, under it, over it.",
-          "Restrained this heavy, %n can't shift the weight at all. They just hang there, round and full and puffin', while it all goes on."
+          "Restrained this heavy, %n can't shift the weight at all. They just hang there, round and full and puffin', while it all goes on.",
+          "Somebody's had to let out every strap to fit round %n's huge belly, and even so it bulges out between them, tight and heavy."
         ],
-        milk: ["{t}So close to due, %n's milk is pourin' in thick and constant, and it hardly needs drawin' at all: it just runs."],
-        tease: ["Somebody runs their fingertips down the tight round of %n's belly, slow, from the top all the way to the bottom, and %n shivers the whole length of it."],
-        watched: ["A little crowd gathers to see how big %n's got, and somebody starts a pool on whether they'll drop the litter right here."]
+        milk: ["{t}So close to due, %n's milk is pourin' in thick and constant, and it hardly needs drawin' at all: it just runs.", "{t}%n's so heavy with the litter that their milk barely waits for the cups: it runs on its own, warm and steady, down over that huge belly.", "{t}The cups fill fast on %n. A body that close to droppin' a litter makes milk like it's gettin' ready to feed an army."],
+        tease: ["Somebody runs their fingertips down the tight round of %n's belly, slow, from the top all the way to the bottom, and %n shivers the whole length of it.", "Somebody presses gently on the top of %n's huge belly, and the litter presses back, and %n moans at bein' so full of it.", "Warm hands cradle the underside of %n's belly and lift, just a little, just enough for the relief, and then let it drop again."],
+        watched: ["A little crowd gathers to see how big %n's got, and somebody starts a pool on whether they'll drop the litter right here.", "Folk watchin' %n wince every time the litter kicks, and laugh, and somebody calls out a guess at how many.", "There's a little line of folk waitin' to put a hand on %n's belly, and every one of them gets a kick for it."]
       },
       overdue: {
         any: [
@@ -63141,8 +63143,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "{t}%n's tits run with milk all the time now, so full and so overdue the drips never stop.",
           "%n's belly sits so low and so heavy they can't do anythin' but sway with it, pantin', waitin' on a body that won't let go."
         ],
-        breed: ["They say a good breedin' brings an overdue one on, and the farmhands are bein' very thorough about provin' it on %n."],
-        held: ["Held still and overdue, %n can feel every shift and press of the litter, low and heavy, with nowhere at all for it to go."]
+        breed: ["They say a good breedin' brings an overdue one on, and the farmhands are bein' very thorough about provin' it on %n.", "Overdue and bred anyway, %n groans long and low with every stroke, the litter shiftin' heavy and the whole belly tightenin' round it.", "Somebody says this is how you bring a late litter on, and gets to work on %n slow and deep, one hand on the belly to feel for it."],
+        held: ["Held still and overdue, %n can feel every shift and press of the litter, low and heavy, with nowhere at all for it to go.", "%n's held still with their belly so low and tight it hurts, and the litter turns and turns with nowhere at all to go.", "Overdue and strapped fast, %n can only breathe through the heavy aches as they come, and nobody unties them for it."]
       },
       eggs: {
         any: [
@@ -63155,10 +63157,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         breed: [
           "Whatever's breedin' %n pushes right up against the clutch already in them, and the eggs shift deeper to make room.",
-          "Every thrust knocks against the eggs %n's carryin', and they clack softly, and %n moans at the strange full ache of it."
+          "Every thrust knocks against the eggs %n's carryin', and they clack softly, and %n moans at the strange full ache of it.",
+          "%n can feel every stroke grind the eggs in them together, a full, round, rollin' ache that makes their legs shake."
         ],
-        held: ["Held tight, %n can't shift the eggs in them, and they settle heavier and lower the longer they're kept."],
-        tease: ["Somebody rolls the clutch inside %n with slow pressure from outside, one egg at a time, and %n's toes curl."]
+        held: ["Held tight, %n can't shift the eggs in them, and they settle heavier and lower the longer they're kept.", "Held tight, %n feels the eggs in them shift with every breath, round and heavy and pressin' in all the wrong, lovely places.", "Strapped down, %n clenches round the clutch to keep it in, and can't stop clenchin', and every clench rolls it deeper."],
+        tease: ["Somebody rolls the clutch inside %n with slow pressure from outside, one egg at a time, and %n's toes curl.", "A hand presses low on %n's belly, right where the eggs sit, and rocks them, slow, till %n is moanin' through their teeth.", "Somebody counts the eggs in %n out loud by feel, one press at a time, and loses count on purpose, and starts again."]
       },
       eggsMany: {
         any: [
@@ -63169,8 +63172,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "Every breath %n takes has to squeeze past a belly crammed with eggs, so it comes short and shallow and pantin'.",
           "The weight of the clutch drags %n's belly low, and it sways and clicks with every jolt."
         ],
-        breed: ["With a clutch that big already in them, every stroke into %n drives the eggs deeper, grindin', and %n wails at how full it makes them."],
-        held: ["Held still with a belly full of eggs, %n can feel the clutch slowly settle, heavier and lower, pressin' on everything."]
+        breed: ["With a clutch that big already in them, every stroke into %n drives the eggs deeper, grindin', and %n wails at how full it makes them.", "%n is so full of eggs that whatever's breedin' them can feel the clutch knockin' back, and it only makes it go harder.", "Every push into %n grinds through a belly packed with eggs, and they rattle and shift, and %n sobs at how full it all is."],
+        held: ["Held still with a belly full of eggs, %n can feel the clutch slowly settle, heavier and lower, pressin' on everything.", "Held still, %n's belly sits round and hard with the clutch, and every little movement sets the eggs rollin' against each other.", "%n's packed so full of eggs that bein' held still is the only mercy in it: one wrong shift and they all grind together."]
       },
       slosh: {
         any: [
@@ -63183,11 +63186,12 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         breed: [
           "Already sloshin' full from earlier, %n takes more anyway, and they can feel the new load push the old one deeper.",
-          "Every stroke into %n squelches with what's already in there, and some of it gets pushed back out round whatever's fillin' them."
+          "Every stroke into %n squelches with what's already in there, and some of it gets pushed back out round whatever's fillin' them.",
+          "%n's belly sloshes audibly with every stroke now, round and tight and wobblin', and still they're bein' filled."
         ],
-        mess: ["Full as %n already is inside, they're bein' made a mess of outside too, and they couldn't say where one stops and the other starts."],
-        milk: ["Full belly, full udders, and the farm's still drawin' and still givin': %n's never felt so much like somethin' to be filled and emptied."],
-        held: ["Held still with a belly that heavy, %n can feel every slow slosh, and can't do a thing to ease it."]
+        mess: ["Full as %n already is inside, they're bein' made a mess of outside too, and they couldn't say where one stops and the other starts.", "%n's leakin' from inside and drippin' from outside, and the boards under them are a slick mess of both.", "Every time they're splashed, %n's full belly jiggles, and a little more runs out of them from below to join it."],
+        milk: ["Full belly, full udders, and the farm's still drawin' and still givin': %n's never felt so much like somethin' to be filled and emptied.", "{t}The milker pulls at %n's teats while their full belly sloshes in time, and they're bein' drained one end and kept full the other.", "{t}%n's so full inside that every pull on their teats makes their belly wobble, and the farmhands laugh at the sight of it."],
+        held: ["Held still with a belly that heavy, %n can feel every slow slosh, and can't do a thing to ease it.", "Bound with a belly that full, %n can hear it slosh every time they so much as breathe, and so can everybody else.", "Every jolt to whatever's holdin' %n sets their full belly sloshin', heavy and warm, and they whine at the weight of it."]
       },
       over: {
         any: [
@@ -63200,10 +63204,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         breed: [
           "There's no room in %n for another load, and they're bein' given one anyway, and it all comes runnin' back out round whatever's in them.",
-          "Every thrust into %n's overfull belly squelches loud enough to hear across the barn, and it runs down their thighs in streams."
+          "Every thrust into %n's overfull belly squelches loud enough to hear across the barn, and it runs down their thighs in streams.",
+          "Stuffed past full and still bein' bred, %n's belly stands out tight and round as a drum, and they can't stop moanin' about it."
         ],
-        mess: ["Overfull inside and covered outside, %n is drippin' from every part of them at once."],
-        held: ["Held fast and stuffed past full, %n can't curl up round the ache. It just sits in them, tight, while everything else goes on."]
+        mess: ["Overfull inside and covered outside, %n is drippin' from every part of them at once.", "%n's runnin' over inside and they're bein' covered outside, and there isn't a dry inch on them anywhere.", "What's spillin' out of %n meets what's bein' poured over them, and they lie in a warm, sticky puddle of the both."],
+        held: ["Held fast and stuffed past full, %n can't curl up round the ache. It just sits in them, tight, while everything else goes on.", "Too full to breathe deep and too tied to move, %n just takes little shallow breaths round the ache and waits.", "Held fast with their belly stretched tight past full, %n whimpers every time the restraints shift and it presses."]
       },
       heldV: {
         any: [
@@ -63216,9 +63221,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         breed: [
           "{v}%n's pussy is still full from the last stud, and the next one slides in through it with a wet, filthy sound, pushin' it deeper.",
-          `{v}"Somebody's been here already," says whoever's breedin' %n, feelin' how slick and full they are, and doesn't mind one bit.`
+          `{v}"Somebody's been here already," says whoever's breedin' %n, feelin' how slick and full they are, and doesn't mind one bit.`,
+          "{v}%n's still drippin' from the last one when the next one pushes in, and it all squelches out round the base, warm and thick."
         ],
-        held: ["{v}Held with their knees apart, %n can't stop the load from earlier creepin' out of their pussy and down onto the boards."]
+        held: ["{v}Held with their knees apart, %n can't stop the load from earlier creepin' out of their pussy and down onto the boards.", "{v}Held still, %n can feel the last load in their pussy shiftin' every time they breathe, warm and heavy and slowly leakin'.", "{v}Strapped open, %n's pussy is still full of somebody's seed, and it runs out in a slow, shameless trickle anybody can watch."]
       },
       heldB: {
         any: [
@@ -63229,9 +63235,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's ass is puffy and slick and still full, and every step squeezes a little more of it out.",
           "Somebody spreads %n's cheeks for a look, sees the last load glistenin' there, and lets them go again with a pat."
         ],
-        breed: ["%n's ass is already sloppy with somebody else's load, and the next one sinks into it with a wet push, and it squelches out round them."],
-        held: ["Held still, %n can feel the load in their ass seepin' out a drop at a time, warm and slow, and puddlin' on the boards under them."],
-        mess: ["What's leakin' out of %n's ass from before runs into whatever's bein' poured on them now, and it all goes down their legs together."]
+        breed: ["%n's ass is already sloppy with somebody else's load, and the next one sinks into it with a wet push, and it squelches out round them.", "%n's ass is still slick and full from earlier, and the next one sinks in easy and pushes it all deeper with a wet squelch.", "Whoever's breedin' %n doesn't need any slick at all: there's plenty left inside from the last one, and it shows."],
+        held: ["Held still, %n can feel the load in their ass seepin' out a drop at a time, warm and slow, and puddlin' on the boards under them.", "Held bent over, %n can feel the old load in their ass shift and slide every time they're jostled, warm and heavy.", "%n clenches to keep what's in their ass where it is, and can't, and it trickles out slow down the back of their thighs."],
+        mess: ["What's leakin' out of %n's ass from before runs into whatever's bein' poured on them now, and it all goes down their legs together.", "%n's ass is still drippin' from before, and the fresh mess on them runs down to meet it, and it all puddles under them together.", "Leakin' from behind and covered on top, %n's a proper mess from every angle, and nobody's in a hurry to clean them."]
       },
       heldM: {
         any: [
@@ -63242,8 +63248,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "A string of somebody's load still hangs off %n's chin, dried tacky, and nobody's bothered to wipe it.",
           "%n's voice has gone hoarse and thick from what's been down their throat today, and every moan comes out rough."
         ],
-        breed: ["%n's throat is raw and their mouth's still full of the taste of the last one, and now they're bein' filled from the other end."],
-        tease: ["Somebody runs a thumb over %n's swollen lips, and they open for it without thinkin', tongue out, still tastin' the last one."]
+        breed: ["%n's throat is raw and their mouth's still full of the taste of the last one, and now they're bein' filled from the other end.", "%n can still taste the last load when the next one fills them from behind, and they moan round the taste of it.", "Their mouth's still sticky from earlier, and now %n's gettin' it the other end too, and they whimper at bein' used both ways in one day."],
+        tease: ["Somebody runs a thumb over %n's swollen lips, and they open for it without thinkin', tongue out, still tastin' the last one.", "Somebody wipes the corner of %n's mouth with a thumb and makes them lick it clean, slow, and %n does, eyes down.", "A finger slips between %n's lips and they suck it without bein' told, still hungry, still tastin' the last one."]
       },
       milkBurst: {
         any: [
@@ -63256,21 +63262,22 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         milk: [
           "{t}%n's so full the milk comes out in hard hot jets the second anythin' touches their teats, and it rattles the bucket.",
-          "{t}It hardly needs to draw on %n at all: their udders are so overfull it pours, and the relief makes them moan out loud."
+          "{t}It hardly needs to draw on %n at all: their udders are so overfull it pours, and the relief makes them moan out loud.",
+          "{t}The second the cups touch %n they fill, hot milk hissin' into them in hard sprays, and %n sobs with the relief of it."
         ],
-        breed: ["{t}Every thrust into %n squeezes their overfull udders against whatever's under them, and milk sprays out in time with it."],
-        held: ["{t}Held like that, %n's swollen udders hang heavy and full, drippin' a puddle under them, and nobody's milkin' them."],
-        tease: ["{t}Somebody rolls %n's swollen nipple between finger and thumb, slow, just enough to make it drip and never enough to bring it down."],
-        mess: ["{t}%n's own milk is part of the mess now, sprayin' from their swollen teats every time they're jostled."],
-        watched: ["{t}Folk watchin' can see the milk runnin' off %n's teats, and somebody goes to fetch a cup."]
+        breed: ["{t}Every thrust into %n squeezes their overfull udders against whatever's under them, and milk sprays out in time with it.", "{t}%n's bursting udders swing and slap with every stroke from behind, sprayin' milk in arcs across the boards.", "{t}Bred hard with udders that full, %n leaks in pulses, a squirt of milk for every thrust, and the stall floor's soaked."],
+        held: ["{t}Held like that, %n's swollen udders hang heavy and full, drippin' a puddle under them, and nobody's milkin' them.", "{t}Strapped down with their udders fit to burst, %n can only drip and ache and beg somebody, anybody, to milk them.", "{t}%n's swollen udders press against whatever's holdin' them, and milk beads and runs from both teats without a touch."],
+        tease: ["{t}Somebody rolls %n's swollen nipple between finger and thumb, slow, just enough to make it drip and never enough to bring it down.", "{t}A fingertip circles %n's leakin' teat, round and round, and milk wells up and runs, and the finger never squeezes.", "{t}Somebody cups one of %n's heavy, bursting udders and just weighs it, and milk runs over their fingers, and they let go."],
+        mess: ["{t}%n's own milk is part of the mess now, sprayin' from their swollen teats every time they're jostled.", "{t}Every jolt makes %n's full udders spray, and their own milk is mixin' with everything else on them.", "{t}%n's leakin' milk from both teats into the mess on their belly, warm and sweet, and it all runs together."],
+        watched: ["{t}Folk watchin' can see the milk runnin' off %n's teats, and somebody goes to fetch a cup.", "{t}Somebody watchin' holds a cup under one of %n's drippin' teats and fills it without even touchin' them.", "{t}%n's teats are leakin' so steady that folk watchin' start a bet on how long till the bucket under them's full."]
       },
       milkFull: {
         any: [
           "{t}%n's tits are full and heavy, warm with milk, and they leak a little with every jolt.",
           "{t}The milk's come in, and %n's tits are tight with it, nipples stiff and beadin' white."
         ],
-        milk: ["{t}%n's full udders let down the second they're touched, warm and steady, like they've been waitin' for it all day."],
-        tease: ["{t}Somebody squeezes one of %n's full tits, just once, watches the milk bead up, and doesn't do anythin' about it."]
+        milk: ["{t}%n's full udders let down the second they're touched, warm and steady, like they've been waitin' for it all day.", "{t}%n's full udders give it up easy, a long, warm let-down that makes them sigh and sag into the stall.", "{t}The cups draw on %n's full teats and the milk comes thick and steady, filling the jar a good few fingers deep."],
+        tease: ["{t}Somebody squeezes one of %n's full tits, just once, watches the milk bead up, and doesn't do anythin' about it.", "{t}Somebody rolls %n's full teat between finger and thumb till it drips, then wipes the drop away and does it again.", "{t}A palm presses up under %n's full udder, lifts it, lets it drop heavy, and %n moans as it sways and leaks."]
       },
       milkDry: {
         any: [
@@ -63279,7 +63286,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         milk: [
           "{t}There's nothin' left in %n to give, and it draws on them anyway, long dry pulls on sore nipples that make them whimper.",
-          "{t}%n's been milked dry already today, and their empty udders ache at every pull, and still the pulls come."
+          "{t}%n's been milked dry already today, and their empty udders ache at every pull, and still the pulls come.",
+          "{t}%n's milked to the last drop and the cups keep pullin' anyway, slow and dry, till their nipples are swollen and sore."
         ]
       },
       ballsHeavy: {
@@ -63291,9 +63299,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "{c}%n's balls are so full they've gone tight and shiny, and the weight of them drags at every move.",
           "{c}%n's cock is stiff and dark and drippin' steady, pushed out by everything backed up behind it."
         ],
-        milk: ["{c}%n's balls are so full they're practically beggin' to be milked, and somebody's finally gettin' round to it."],
-        tease: ["{c}A hand rolls %n's full balls slow in its palm, weighin' them, and lets go just as %n's cock starts to jerk."],
-        breed: ["{c}%n's own balls are full and swingin', and nobody cares: today it's %n gettin' bred."]
+        milk: ["{c}%n's balls are so full they're practically beggin' to be milked, and somebody's finally gettin' round to it.", "{c}%n's heavy balls give it up in thick, slow ropes the moment they're milked, and it seems like it'll never stop.", "{c}The milkin' sleeve hardly has to work at all: %n's balls are so full they empty in long, throbbin' pulses."],
+        tease: ["{c}A hand rolls %n's full balls slow in its palm, weighin' them, and lets go just as %n's cock starts to jerk.", "{c}Somebody cups %n's heavy balls and squeezes, gentle, just once, and %n's cock jumps and drips and gets nothin' else.", "{c}%n's full balls are given a slow, heavy roll in a warm hand, and %n leaks a clear string that's nowhere near enough."],
+        breed: ["{c}%n's own balls are full and swingin', and nobody cares: today it's %n gettin' bred.", "{c}Bred from behind, %n's heavy balls swing and slap, achin' full, and their cock drips onto the boards with every stroke.", "{c}%n's balls are fit to burst and they're the one gettin' filled, and their cock jerks and dribbles, achin' for its turn."]
       },
       ballsDry: {
         any: [
@@ -63304,9 +63312,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "{c}%n's balls have drawn up small and soft against them, milked out to the last drop, and still flinch at the lightest touch.",
           "{c}Every throb of %n's spent cock is a dry ache, all pull and no give, and it makes them whine."
         ],
-        milk: ["{c}There's nothin' left in %n's balls and it milks them anyway, long, patient pulls that bring up nothin' but a whimper."],
-        tease: ["{c}Somebody rolls %n's empty balls in their palm and tuts at how light they are, and %n's sore cock jumps at the touch."],
-        breed: ["{c}Bein' bred makes %n's emptied cock jerk and spit, and nothin' comes, just the throb of tryin'."]
+        milk: ["{c}There's nothin' left in %n's balls and it milks them anyway, long, patient pulls that bring up nothin' but a whimper.", "{c}The sleeve works %n's empty cock anyway, and their drained balls pull up tight and give nothin' but a dry, shakin' throb.", "{c}Drained already, %n gets milked again, and it's all ache and twitch and the faintest clear drop at the very end."],
+        tease: ["{c}Somebody rolls %n's empty balls in their palm and tuts at how light they are, and %n's sore cock jumps at the touch.", "{c}Somebody squeezes %n's empty balls and laughs when nothin' happens, and %n's worn-out cock twitches anyway.", "{c}A hand strokes %n's spent cock slow and patient, and it stiffens for it out of habit, and has nothin' at all to give."],
+        breed: ["{c}Bein' bred makes %n's emptied cock jerk and spit, and nothin' comes, just the throb of tryin'.", "{c}Every stroke into %n makes their drained cock twitch and leak a clear drop, empty balls drawn up tight and achin'.", "{c}%n's cock bobs, sore and spent, while they're bred, and their empty balls throb at every push like they're tryin' anyway."]
       },
       heat: {
         any: [
@@ -63328,14 +63336,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         held: [
           "Held still in heat is a special kind of cruel: %n strains toward every touch and can't reach a single one of them.",
-          "%n's in heat and tied fast, and all they can do is rock and whine and drip and wait."
+          "%n's in heat and tied fast, and all they can do is rock and whine and drip and wait.",
+          "In heat and held fast, %n's hips work against nothin', rockin' and rockin', and their whimpers fill the stall."
         ],
         tease: [
           "Teasin' somebody in heat is a farm sport, and %n's makin' it look like a good one: every barely-there touch sets them sobbin'.",
-          "Nobody gives %n what their heat is screamin' for. They just touch, and stop, and touch, and watch."
+          "Nobody gives %n what their heat is screamin' for. They just touch, and stop, and touch, and watch.",
+          "%n's heat has them shakin', and whoever's teasin' them blows a slow, cool breath across them, and %n howls."
         ],
-        milk: ["{t}Heat's got %n's milk runnin' as hot as the rest of them, and it lets down in long, shudderin' pulls."],
-        watched: ["Everybody watchin' can smell %n's heat, and more than one of them shifts where they stand."]
+        milk: ["{t}Heat's got %n's milk runnin' as hot as the rest of them, and it lets down in long, shudderin' pulls.", "{t}%n's heat makes every pull of the cups feel like a hand, and they squirm and moan and leak twice as fast.", "{t}In heat, %n's milk runs hot and sweet, and every let-down leaves them gaspin' and achin' for somethin' more."],
+        watched: ["Everybody watchin' can smell %n's heat, and more than one of them shifts where they stand.", "Folk watchin' %n in heat can't look away, and %n can't stop presentin' to every one of them.", "The smell of %n's heat has drawn a crowd, and the crowd's havin' a hard time keepin' its hands to itself."]
       },
       denied: {
         any: [
@@ -63346,12 +63356,13 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's so pent up their whole body's twitchin', thighs jumpin', belly flutterin', and none of it gets them one inch closer.",
           "%n whimpers please, over and over, softer every time, knowin' full well it won't get them let off."
         ],
-        held: ["Tied down and denied, %n can't even rub against anythin' to chase it, and the need just sits in them and burns."],
+        held: ["Tied down and denied, %n can't even rub against anythin' to chase it, and the need just sits in them and burns.", "Denied and bound, %n squirms and clenches and gets nothin' from it, and the ache just builds and builds.", "%n's held still with nothin' to grind on and no say-so to cum, and they whine through their nose, desperate."],
         tease: [
           "Teasin' somebody denied is easy work. %n's already right on the edge, and it takes just one finger to keep them there.",
-          "%n's denied, and whoever's teasin' them knows it, and uses it, slow and cruel and smilin'."
+          "%n's denied, and whoever's teasin' them knows it, and uses it, slow and cruel and smilin'.",
+          "Whoever's teasin' %n brings them right up and holds them there, then lets them sink, then brings them up again, and smiles."
         ],
-        breed: ["Bred hard and not allowed to cum from it, %n sobs into every stroke, so full and so close and so stopped."]
+        breed: ["Bred hard and not allowed to cum from it, %n sobs into every stroke, so full and so close and so stopped.", "%n's bred deep and slow and told no, and they shake round every stroke, holdin' back with everything they've got.", "Every thrust pushes %n closer and they're not allowed, and they sob and clench and beg, and the answer's still no."]
       },
       edge: {
         any: [
@@ -63362,8 +63373,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's teeth are clenched and their thighs are shakin', and they're holdin' their breath like that might keep them from tippin' over.",
           "%n's belly flutters and every muscle in them is wound tight as fence wire, one more stroke from snappin'."
         ],
-        tease: ["%n's so close, and whoever's handlin' them can tell, and stops dead, and waits, and smiles."],
-        breed: ["%n's so close that every thrust nearly tips them over, and they're clenchin' and gaspin' right on the edge of it."]
+        tease: ["%n's so close, and whoever's handlin' them can tell, and stops dead, and waits, and smiles.", "%n's balanced right on the edge, and every touch is timed to keep them there, one breath short, every time.", "Whoever's handlin' %n knows exactly how close they are, and backs off by exactly that much, and waits, and starts again."],
+        breed: ["%n's so close that every thrust nearly tips them over, and they're clenchin' and gaspin' right on the edge of it.", "Every deep stroke brings %n right to the brink, and they hang there, gaspin', not quite, not quite, not quite.", "%n's clenchin' so hard on the edge that whoever's breedin' them groans, and slows down, and keeps them right there."]
       },
       messy: {
         any: [
@@ -63374,7 +63385,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's hair is stiff and stuck together in clumps from earlier, and fresh mess slicks it flat all over again.",
           "%n already smells of the last time, sweet and sour and filthy, and every new drop only thickens it."
         ],
-        mess: ["Already covered from the last one, %n is just layered over now, sticky on sticky, slick on slick."]
+        mess: ["Already covered from the last one, %n is just layered over now, sticky on sticky, slick on slick.", "%n's already sticky from head to toe, and the fresh mess slides over the dryin' old, warm on cool, and they shiver.", "There's so much on %n by now it's hard to say what they looked like this mornin', and still more's comin'."]
       },
       parasite: {
         any: [
@@ -63387,9 +63398,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         breed: [
           "The parasite on %n quivers, eager, and every root of it squeezes, like it's helpin' whatever's breedin' them.",
-          "The parasite on %n tightens greedily every time a load goes in, waitin' for its share."
+          "The parasite on %n tightens greedily every time a load goes in, waitin' for its share.",
+          "The parasite on %n pulses, slow and greedy, every time they're filled, like it's countin' its share."
         ],
-        milk: ["{t}The parasite's mouths on %n's teats pull along with the milkin', greedy, stealin' a share of their own."]
+        milk: ["{t}The parasite's mouths on %n's teats pull along with the milkin', greedy, stealin' a share of their own.", "{t}The parasite on %n squeezes their teats from the inside out, and the milk comes harder, and some of it never reaches the cups.", "{t}%n's parasite latches tighter round their udders as the milkin' starts, and drinks right alongside the machine."]
       },
       sym_latex: {
         any: [
@@ -63400,8 +63412,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "The latex on %n creeps tighter between their legs and squeezes there, slick and warm, like it's got ideas of its own.",
           "%n's livin' latex hums against their skin, warm as a held breath, and drinks the sweat right off them."
         ],
-        breed: ["The livin' latex on %n quivers as the load goes into them, waitin' to drink its share."],
-        tease: ["%n's livin' latex ripples in slow waves from their neck to their toes, strokin' them all over at once, and stops just short every time."]
+        breed: ["The livin' latex on %n quivers as the load goes into them, waitin' to drink its share.", "%n's livin' latex parts just where it has to and seals tight round the rest, glossy and warm, holdin' them open for it.", "The latex on %n ripples with every stroke, squeezin' in time, like it's helpin' the load down where it wants it."],
+        tease: ["%n's livin' latex ripples in slow waves from their neck to their toes, strokin' them all over at once, and stops just short every time.", "The latex on %n tightens over every sensitive inch at once, a full-body squeeze, and lets go, and does it again.", "%n's second skin pulses warm right where they want it most, and then goes still, and waits for them to beg."]
       },
       sym_moss: {
         any: [
@@ -63412,9 +63424,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "The moss on %n breathes out a warm green scent that goes straight to their head and sets them swayin'.",
           "{t}%n's moss has crept round their nipples in soft rings, and it pulses there, damp and warm."
         ],
-        milk: ["{t}The milk moss on %n drinks what drips, soft and greedy, and makes them let down more."],
-        tease: ["{t}The moss on %n's chest tickles and sips at their nipples, slow and patient, and won't let them settle."],
-        breed: ["%n's moss fluffs up and shivers with every stroke, and its sweet green smell gets thicker in the air."]
+        milk: ["{t}The milk moss on %n drinks what drips, soft and greedy, and makes them let down more.", "{t}%n's milk moss hums under the cups, and their milk comes down thick and sweet and smellin' faintly of clover.", "{t}The moss on %n's chest drinks the first of every let-down, and their milk comes in faster to keep it fed."],
+        tease: ["{t}The moss on %n's chest tickles and sips at their nipples, slow and patient, and won't let them settle.", "{t}The moss on %n's chest stirs, soft little fronds brushin' over their nipples till they're stiff and drippin'.", "Every breath %n takes makes the moss on them sway and tickle, and they can't hold still for it."],
+        breed: ["%n's moss fluffs up and shivers with every stroke, and its sweet green smell gets thicker in the air.", "The moss on %n blooms a little brighter with every stroke, and the sweet green smell of it makes everybody near go slow.", "%n's moss shivers and fluffs as they're bred, like a cat bein' petted the right way, and hums against their skin."]
       },
       sym_nestling: {
         any: [
@@ -63425,9 +63437,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's belly gives a flutter from the inside, the nestling turnin' toward whatever's bein' done to them.",
           "There's a warm weight low in %n where the nestling's curled up, and it hums every time they moan."
         ],
-        breed: ["The nestling deep in %n wriggles, eager, as the load goes in, and drinks the first of it."],
-        held: ["Held still, %n can feel the nestling shift and nose about inside them, makin' itself comfortable when they can't."],
-        tease: ["The nestling stirs every time %n gets close, wrigglin' warm against their insides like it's eggin' them on."]
+        breed: ["The nestling deep in %n wriggles, eager, as the load goes in, and drinks the first of it.", "%n can feel the nestling curl up eager right where the load's goin', and the warmth of it spreads all through their belly.", "The nestling stirs and settles deep as %n's filled, and %n gasps at the strange, warm squeeze of it from inside."],
+        held: ["Held still, %n can feel the nestling shift and nose about inside them, makin' itself comfortable when they can't.", "Bound still, %n feels the nestling turn over slow inside them, warm and heavy and perfectly content.", "Held fast, %n can only breathe while the nestling settles lower in their belly, makin' room for whatever's comin'."],
+        tease: ["The nestling stirs every time %n gets close, wrigglin' warm against their insides like it's eggin' them on.", "Somebody presses a hand low on %n's belly, and the nestling pushes back against it, warm, and %n moans.", "The nestling wriggles every time %n is touched, eggin' them on from the inside, and they squirm twice as hard."]
       },
       suit: {
         any: [
@@ -63438,9 +63450,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's livin' suit squeezes round their middle, then lower, then lower still, huntin' out the spots that make them twitch.",
           "The livin' suit slicks itself flat and glossy over %n's backside and gives it a squeeze all on its own."
         ],
-        breed: ["The livin' suit peels itself open just where it's needed and clings tight everywhere else, holdin' %n wide for it."],
-        held: ["Held still, %n can feel the livin' suit crawl over them all by itself, a slow glide over their skin that never once stops."],
-        milk: ["{t}The livin' suit tightens round %n's tits and squeezes in time with the milkin', helpin' it along."]
+        breed: ["The livin' suit peels itself open just where it's needed and clings tight everywhere else, holdin' %n wide for it.", "The livin' suit squeezes %n in slow waves from the ankles up while they're bred, keepin' them tight and pressed and open.", "%n's livin' suit stretches and shines over every bit of them, clingin' hard, and only lets go exactly where it's needed."],
+        held: ["Held still, %n can feel the livin' suit crawl over them all by itself, a slow glide over their skin that never once stops.", "Held fast, %n feels the livin' suit tighten everywhere at once, a slow, warm squeeze that never quite eases.", "The livin' suit creeps over %n's bound wrists and seals them where they are, as if the ropes weren't enough."],
+        milk: ["{t}The livin' suit tightens round %n's tits and squeezes in time with the milkin', helpin' it along.", "{t}The livin' suit pulses round %n's udders with every pull, squeezin' the milk out of them in long, rippling waves.", "{t}%n's livin' suit has opened round their teats for the cups, and squeezes the rest of the udder tight to help it along."]
       },
       hugeTits: {
         any: [
@@ -63451,8 +63463,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "{t}%n can't see past their own tits, so huge and round they hide everything below their chin.",
           "{t}%n's huge tits are flushed and hot and heavy as sacks of feed, and their own weight makes them ache."
         ],
-        milk: ["{t}Tits that big make a lot of milk, and %n's do: it comes in rivers."],
-        held: ["{t}Restraints weren't made for tits like %n's, and they bulge out round every strap and over every edge."]
+        milk: ["{t}Tits that big make a lot of milk, and %n's do: it comes in rivers.", "{t}%n's huge udders fill the cups faster than the jars can take it, and somebody has to swap jars twice.", "{t}It takes both hands just to hold one of %n's huge udders steady for the cups, and the milk pours."],
+        held: ["{t}Restraints weren't made for tits like %n's, and they bulge out round every strap and over every edge.", "{t}Whatever's holdin' %n has to make room for their huge tits, and they spill heavy over the straps on both sides.", "{t}Bound with their arms back, %n's huge tits jut out heavy and helpless, swayin' with every shift."]
       },
       bigTits: {
         any: [
@@ -63463,7 +63475,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "{t}%n's tits are so full and heavy they ache, and the ache throbs all the way down into their belly.",
           "{t}%n's big tits slap together with every hard jolt, and the sound of it carries."
         ],
-        watched: ["{t}Folk watchin' keep their eyes on %n's big tits, bouncin' with every jolt, and somebody whistles."]
+        watched: ["{t}Folk watchin' keep their eyes on %n's big tits, bouncin' with every jolt, and somebody whistles.", "{t}Every jolt sets %n's big tits bouncin', and the folk watchin' have stopped pretendin' to look anywhere else.", "{t}Somebody watchin' nudges their friend and points at %n's big tits swingin', and they both grin."]
       },
       bigBalls: {
         any: [
@@ -63474,10 +63486,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "{c}%n's swollen sack hangs so low it brushes whatever's under them with every jolt.",
           "{c}%n feels the weight of their big balls with every move, a heavy, full drag that won't let them forget."
         ],
-        breed: ["{c}Every stroke from behind sets %n's heavy balls swingin' like a bell clapper, and they slap forward hard enough to sting."],
-        tease: ["{c}Somebody runs one fingernail slow along the seam of %n's swollen sack, and their big balls draw up tight."],
-        held: ["{c}Held with their legs spread, %n's big balls hang down low and heavy and out of their reach, swayin' every time they squirm."],
-        milk: ["{c}%n's big balls are squeezed in rhythm while they're milked, and every squeeze pushes out another thick rope."]
+        breed: ["{c}Every stroke from behind sets %n's heavy balls swingin' like a bell clapper, and they slap forward hard enough to sting.", "{c}%n's big balls hang heavy between their legs and swing with every stroke, slappin' and achin' and full.", "{c}%n's swollen balls bounce and slap with every stroke from behind, heavy and full, and every slap makes them gasp."],
+        tease: ["{c}Somebody runs one fingernail slow along the seam of %n's swollen sack, and their big balls draw up tight.", "{c}A warm hand lifts %n's heavy balls, weighs them, and lets them drop, and %n's cock jumps at the swing of it.", "{c}Somebody rolls %n's big balls slow, one then the other, and %n leaks a thick clear string onto the boards."],
+        held: ["{c}Held with their legs spread, %n's big balls hang down low and heavy and out of their reach, swayin' every time they squirm.", "{c}Strapped with their thighs apart, %n's heavy balls hang right there, swollen and exposed, for any passin' hand.", "{c}%n's big balls press heavy against whatever's holdin' them, and every shift squeezes them, and %n gasps."],
+        milk: ["{c}%n's big balls are squeezed in rhythm while they're milked, and every squeeze pushes out another thick rope.", "{c}%n's big balls empty slow and thick into the sleeve, rope after rope, and the jar fills faster than it ought to.", "{c}It takes a long, patient milkin' to drain balls the size of %n's, and the farmhand settles in for it."]
       },
       bigCock: {
         any: [
@@ -63488,9 +63500,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "{c}%n's big cock is so heavy it only stands half up, and it bobs and drips a long string with every breath.",
           "{c}There's no hidin' a cock like %n's: it sways thick and heavy in plain view, leakin' all the while."
         ],
-        milk: ["{c}It takes the biggest sleeve on the rack to fit %n's cock, and even that one's tight round the root."],
-        watched: ["{c}Folk point at the size of %n's cock and argue over whether it can be real, and somebody goes for a measurin' tape."],
-        held: ["{c}Strapped down tight as they are, nothin's holdin' %n's big cock, and it sways heavy and drips a slow string between their knees."]
+        milk: ["{c}It takes the biggest sleeve on the rack to fit %n's cock, and even that one's tight round the root.", "{c}The sleeve on %n's big cock stretches tight round it and pulls, slow and steady, and the jar fills thick.", "{c}%n's big cock throbs in the milkin' sleeve, so thick it squeaks, and pumps out load after heavy load."],
+        watched: ["{c}Folk point at the size of %n's cock and argue over whether it can be real, and somebody goes for a measurin' tape.", "{c}Folk watchin' gasp at the size of %n's cock when it swings free, and a few of them forget to close their mouths.", "{c}Somebody watchin' says they'd heard about %n's cock but hadn't believed it, and now they can't stop lookin'."],
+        held: ["{c}Strapped down tight as they are, nothin's holdin' %n's big cock, and it sways heavy and drips a slow string between their knees.", "{c}Bound as they are, %n's big cock bobs free and heavy, leakin' onto their own thigh with nothin' to rub against.", "{c}Held down, %n's big cock lies hard and heavy against their belly, throbbin', and nobody's touchin' it."]
       },
       gapedV: {
         any: [
@@ -63503,9 +63515,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         breed: [
           "{v}%n's pussy is so used to this by now it opens right up, loose and wet and waitin'.",
-          "{v}Whatever's breedin' %n sinks in to the root first try, no work at all: their pussy's been stretched to fit far bigger."
+          "{v}Whatever's breedin' %n sinks in to the root first try, no work at all: their pussy's been stretched to fit far bigger.",
+          "{v}%n's loose pussy takes it all without a fight, and grips only at the very end, slick and greedy and sloppy."
         ],
-        held: ["{v}Strapped with their legs spread, %n's loose pussy gapes wide, and the cool air gets right up inside it."]
+        held: ["{v}Strapped with their legs spread, %n's loose pussy gapes wide, and the cool air gets right up inside it.", "{v}Held spread, %n's well-used pussy sits open, and anybody walkin' by can see right inside.", "{v}Strapped open, %n's gaped pussy drips and flutters, and every draught makes them shiver."]
       },
       gapedB: {
         any: [
@@ -63516,9 +63529,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's ass has gone soft and pink and open from all the use, and it flutters at the slightest touch.",
           "%n can feel the cool air right inside their loose ass, and it makes them clench, and clenchin' does nothin'."
         ],
-        breed: ["%n's ass takes the whole length in one slow push without a hitch, stretched loose from bein' bred so often, and only grips once it's full."],
-        held: ["Held bent and open like that, %n's used ass gapes for anybody to see, and every draught in the barn gets right in."],
-        tease: ["Somebody circles the soft, gapin' rim of %n's ass with one finger, round and round, and never once goes in."]
+        breed: ["%n's ass takes the whole length in one slow push without a hitch, stretched loose from bein' bred so often, and only grips once it's full.", "%n's used ass opens easy round whatever's breedin' it, no fight left in it at all, and closes tight only when it's full.", "Bred so often their ass has learned it, %n just relaxes and lets it all slide in, deep, first try."],
+        held: ["Held bent and open like that, %n's used ass gapes for anybody to see, and every draught in the barn gets right in.", "Held bent and spread, %n's loose ass sits open, and somebody can't resist slippin' two fingers in to check.", "%n's bent over with their gaped ass on show, and every passin' farmhand takes a look like it's the weather."],
+        tease: ["Somebody circles the soft, gapin' rim of %n's ass with one finger, round and round, and never once goes in.", "Somebody spreads %n's loose ass wider with two thumbs and blows on it, slow, and %n squeals.", "A slick finger slips into %n's used ass and out, in and out, just the tip, and %n pushes back for more."]
       },
       // their kind
       sp_cow: {
@@ -63527,15 +63540,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's cow ears flick and their tufted tail swishes, and they shift their weight from foot to foot like stock in a crush.",
           "{t}%n's heavy cow tits sway and swing, and somebody reaches for them out of pure farm habit."
         ],
-        breed: ["%n moos, long and shaky, as they're bred: a sound every farmhand on the place has heard a hundred times, and still grins at."],
-        milk: ["{t}%n moos soft and content as their milk comes down, ears droopin', like a good cow at the end of the day."]
+        breed: ["%n moos, long and shaky, as they're bred: a sound every farmhand on the place has heard a hundred times, and still grins at.", "%n lets out a deep, shudderin' moo with every stroke, the kind every bull on the place would turn his head for.", "{f}%n's tail swishes and her moos come shorter and higher as she's bred, a cow who knows exactly what she's for."],
+        milk: ["{t}%n moos soft and content as their milk comes down, ears droopin', like a good cow at the end of the day.", "{t}%n moos low and long as the cups pull, swayin' contentedly, the picture of a good milk cow.", "{t}{f}%n leans into the milkin' with a happy little moo, ears flickin', like she was born to stand in this stall."]
       },
       sp_bull: {
         any: [
           "%n snorts and stamps, horned head low, all that bull's strength strainin' against bein' handled, and losin'.",
           "A bellow builds in %n's big chest and comes out as a whine, and they go red right up to the horns for it."
         ],
-        breed: ["A bull bein' bred is a rare sight on any farm, and the farmhands make sure %n knows what a crowd they've drawn."]
+        breed: ["A bull bein' bred is a rare sight on any farm, and the farmhands make sure %n knows what a crowd they've drawn.", "%n snorts and stamps as they're bred, a big bull brought low, and the farmhands cheer every stroke.", "Bulls don't get bred, folk say, and %n is groanin' proof that folk are wrong."]
       },
       sp_horse: {
         any: [
@@ -63543,7 +63556,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n blows hard through their nose and tosses their mane, wild-eyed, and gets a firm hand on the neck to settle them.",
           "%n's flanks are lathered and shivery and they won't stand still, so they're held still."
         ],
-        breed: ["%n's tail flags high and to the side all on its own, and they stand square and still for it, the way they were trained to."]
+        breed: ["%n's tail flags high and to the side all on its own, and they stand square and still for it, the way they were trained to.", "{f}%n whickers low and plants her hooves, standin' square for it the way a good mare does.", "%n's tail lifts high and they nicker, soft and needy, and lean back into every stroke."]
       },
       sp_deer: {
         any: [
@@ -63556,7 +63569,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n squeals, loud and piggy and unashamed, and their curly tail twitches, and the farmhands laugh.",
           "%n grunts and snuffles with every jolt, soft pink piggy noises, and goes pink all over."
         ],
-        breed: ["%n grunts in time with it, piggy little grunts, and their curly tail wiggles every time they're filled."]
+        breed: ["%n grunts in time with it, piggy little grunts, and their curly tail wiggles every time they're filled.", "%n squeals and oinks in little bursts, happy as a pig in mud, pushin' back for every stroke.", "Little snortin' grunts come out of %n with every push, and their curly tail twitches like mad."]
       },
       sp_dog: {
         any: [
@@ -63565,7 +63578,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         ],
         breed: [
           "%n's tail swings aside all on its own and they push back, pantin', tongue out, the way a good pup does when it's their turn.",
-          "{c}%n's own knot swells fat at the root of their cock while they're bred, with nothin' at all to tie in."
+          "{c}%n's own knot swells fat at the root of their cock while they're bred, with nothin' at all to tie in.",
+          "%n whines high and wags hard, pushin' back pantin' and eager, a pup who's waited all day for this."
         ]
       },
       sp_cat: {
@@ -63573,7 +63587,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n yowls, long and wavering, tail lashin', claws out, and then the purr starts, loud, and won't stop.",
           "%n's back arches high and their tail goes straight up, the way a cat's does when it's scratched just right."
         ],
-        breed: ["%n's tail goes up and to the side and they push back with a rumblin' purr, kneadin' at whatever's under their hands."]
+        breed: ["%n's tail goes up and to the side and they push back with a rumblin' purr, kneadin' at whatever's under their hands.", "%n yowls and purrs at once, claws kneadin', tail lashin', and pushes back with every thrust.", "%n arches up high, presentin', and purrs louder with every stroke, a cat in season with no shame at all."]
       },
       sp_goblin: {
         any: [
@@ -63586,7 +63600,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's long ears flop and then shoot straight up, quiverin', and a hind foot starts thumpin' the boards all by itself.",
           "%n's nose wiggles quick and their fluffy tail twitches, and the farmhands say bunnies were made for this."
         ],
-        breed: ["Bunnies are made for breedin', the farm says, and %n's body is doin' its level best to prove it, pushin' back eager and quick."]
+        breed: ["Bunnies are made for breedin', the farm says, and %n's body is doin' its level best to prove it, pushin' back eager and quick.", "%n's ears go back and their nose twitches, and they thump one foot every time they're filled.", "Quick and eager, %n pushes back again and again, ears flat, makin' the tiniest bunny squeaks."]
       },
       sp_fox: {
         any: [
@@ -63618,7 +63632,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n chews at the gag, slow and helpless, and spit strings off it in long shiny ropes.",
           "%n's gag creaks as they bite down on it, and a thin whimper leaks out round the edges."
         ],
-        breed: ["Gagged as they are, %n can only grunt round it with every stroke, and the grunts get wetter and higher the longer it goes on."]
+        breed: ["Gagged as they are, %n can only grunt round it with every stroke, and the grunts get wetter and higher the longer it goes on.", "%n drools round their gag with every stroke, muffled moans gettin' wetter and wetter.", "Gagged and bred, %n's noises come out as soft, wet grunts that rise and rise and can't get anywhere."]
       },
       g_ringGag: {
         any: [
@@ -63629,8 +63643,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "Somebody tips %n's chin up and spits right through the ring, and %n swallows without bein' told.",
           "A fly could buzz straight into %n's held-open mouth, and somebody says so, and %n goes pink to the ears."
         ],
-        breed: ["%n's ring-gagged mouth is too invitin' to leave empty, and somebody fills it while somebody else fills the rest of them."],
-        tease: ["Somebody traces the inside of %n's ring gag with one finger, round the rim of their stretched lips, and %n's tongue chases it."]
+        breed: ["%n's ring-gagged mouth is too invitin' to leave empty, and somebody fills it while somebody else fills the rest of them.", "%n's ring gag keeps their mouth wide open, and it gets used as freely as the rest of them.", "Bred from behind with their ring gag drippin', %n can't swallow, and it all runs down their chin."],
+        tease: ["Somebody traces the inside of %n's ring gag with one finger, round the rim of their stretched lips, and %n's tongue chases it.", "Somebody slides a thumb through %n's ring gag and presses down on their tongue, and %n whimpers and drools.", "A fingertip circles the inside of %n's ring gag, slow, and %n's tongue follows it round, helpless."]
       },
       g_blind: {
         any: [
@@ -63641,7 +63655,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "With the blindfold on, %n's whole body stays braced, flinchin' tight, waitin' to find out by feel what happens next.",
           "Every brush of air on %n's skin could be a touch, and behind the blindfold they jump at all of them."
         ],
-        tease: ["Blindfolded, %n can't tell where the next touch will land, and every one of them lands somewhere they hadn't braced."]
+        tease: ["Blindfolded, %n can't tell where the next touch will land, and every one of them lands somewhere they hadn't braced.", "Blindfolded, %n flinches at a touch on the thigh, then the neck, then nothin' for a long, long time.", "%n can't see who's touchin' them, and the not knowin' makes every touch twice as loud."]
       },
       g_hood: {
         any: [
@@ -63652,7 +63666,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "Somebody pats the top of %n's hood the way you'd pat a horse in blinkers, and %n leans blind into the hand.",
           "%n's hooded head tilts, listenin' hard through the leather for whatever might be comin' next."
         ],
-        held: ["Hooded and held, %n can't see and can't move, and all that's left is what they can feel, and they can feel all of it."]
+        held: ["Hooded and held, %n can't see and can't move, and all that's left is what they can feel, and they can feel all of it.", "Inside their hood, %n can only hear their own breath and feel the straps, and the whole world shrinks to that.", "Hooded and bound, %n has no idea who's watchin' or how many, and that's half of it."]
       },
       g_leash: {
         any: [
@@ -63663,7 +63677,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's leash is tied off short to a ring in the wall, and they can only stretch as far as it lets them.",
           "%n's leash lies draped down their back like a rein, and every time it slides they shiver."
         ],
-        held: ["%n's leash is clipped to whatever's holdin' them, so they can't even turn their head without feelin' it pull."]
+        held: ["%n's leash is clipped to whatever's holdin' them, so they can't even turn their head without feelin' it pull.", "Somebody gives %n's leash a short tug, just to remind them it's there, and ties it off a little shorter.", "%n's leash is pulled taut and hooked down, so they stay bowed just the way they've been put."]
       },
       g_bell: {
         any: [
@@ -63674,8 +63688,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "Every time %n flinches the bell tells on them, bright and cheerful, like it's proud of them.",
           "%n's bell has rung so long they've stopped hearin' it. Nobody else has."
         ],
-        breed: ["%n's bell rings in time with every stroke, regular as a clock, so the whole barn can keep the count."],
-        milk: ["%n's bell gives a little ting every time the pull comes, steady as a churn dasher."]
+        breed: ["%n's bell rings in time with every stroke, regular as a clock, so the whole barn can keep the count.", "%n's bell jingles faster and faster as they're bred, and the whole barn knows exactly how it's goin'.", "Every thrust sets %n's bell clangin', and somebody laughs that it sounds like supper bein' called."],
+        milk: ["%n's bell gives a little ting every time the pull comes, steady as a churn dasher.", "%n's bell chimes with every pull of the cups, a sweet little milkin' song.", "The bell on %n tinkles soft and steady as they're milked, and it's the most peaceful sound on the farm."]
       },
       g_noseRing: {
         any: [
@@ -63686,8 +63700,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's nose ring is warm from their breath and flashes every time they toss their head.",
           "Every flinch makes the ring in %n's nose give a little jingle, a sound that says stock as plain as a brand."
         ],
-        held: ["Somebody clips a short chain to %n's nose ring and hooks it down low, so all they can do is keep their head bowed and take it."],
-        tease: ["Somebody rolls %n's nose ring slow between finger and thumb, and the tiny tug of it has %n's eyes waterin' and their mouth fallin' open."]
+        held: ["Somebody clips a short chain to %n's nose ring and hooks it down low, so all they can do is keep their head bowed and take it.", "A lead clipped to %n's nose ring holds their head exactly where it's wanted, and they don't dare pull.", "%n's nose ring is tied off short, and every time they shift, the little tug pulls their head right back."],
+        tease: ["Somebody rolls %n's nose ring slow between finger and thumb, and the tiny tug of it has %n's eyes waterin' and their mouth fallin' open.", "A finger hooks through %n's nose ring and draws their face up, slow, to look whoever it is in the eye.", "Somebody gives %n's nose ring a gentle little tug, then another, and %n follows it like stock on a lead."]
       },
       g_latex: {
         any: [
@@ -63698,7 +63712,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "Somebody slaps %n's latex-covered rump just to hear the crack of it, then rubs the sting with the flat of their palm.",
           "%n's latex clings so tight it shows every shiver, every stiff nipple, and every twitch between their legs."
         ],
-        mess: ["Whatever lands on %n's latex just slides, glossy and slow, runnin' down the rubber in shiny streaks."]
+        mess: ["Whatever lands on %n's latex just slides, glossy and slow, runnin' down the rubber in shiny streaks.", "Everything on %n's latex shines and runs, and the rubber makes it all look ten times as filthy.", "%n's latex is slick and drippin', and every movement makes it squeak and smear."]
       },
       g_naked: {
         any: [
@@ -63709,7 +63723,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "The straw prickles at %n's bare knees and belly, and there's not a scrap between them and any of it.",
           "%n's bare skin flushes pink in patches, chest and cheeks and thighs, and there's nothin' to hide a single one."
         ],
-        watched: ["With nothin' on, %n's got no way to hide from the folk starin', and they stare at all of it, slow, front to back."]
+        watched: ["With nothin' on, %n's got no way to hide from the folk starin', and they stare at all of it, slow, front to back.", "%n's bare from head to toe, and the folk watchin' take their time with every inch.", "Naked in front of everybody, %n turns red all over, and folk watchin' point out just how far down the blush goes."]
       },
       g_dressed: {
         any: [
@@ -63720,7 +63734,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "A button pops loose from %n and rolls away in the straw, and nobody goes lookin' for it.",
           "%n's clothes hang off them crooked, half undone and hiked up just enough, and they can't put a thing right."
         ],
-        watched: ["Folk watchin' can see %n's clothes pulled aside just far enough, and the little bit of modesty left on them makes it all the worse."]
+        watched: ["Folk watchin' can see %n's clothes pulled aside just far enough, and the little bit of modesty left on them makes it all the worse.", "Folk watchin' %n can see their clothes rumpled and shoved aside, and it looks worse than bare.", "%n's still mostly dressed, and somehow that makes the folk watchin' stare even harder at the bits that aren't."]
       },
       g_hooves: {
         any: [
@@ -63731,7 +63745,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n tries to stand up straight on their hooves, wobbles, and tips forward right into it.",
           "%n's hooves skate apart on the wet floor, and they have to sink lower just to stay up at all."
         ],
-        breed: ["%n's hooves scrabble for grip with every stroke from behind and get none, and they're shoved forward a skid at a time."]
+        breed: ["%n's hooves scrabble for grip with every stroke from behind and get none, and they're shoved forward a skid at a time.", "%n's hooves clatter on the boards with every stroke, scrabblin' for grip and findin' none.", "Bred hard, %n's hooves skid and slip, and somebody has to hold them steady by the hips."]
       },
       g_harness: {
         any: [
@@ -63742,8 +63756,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's harness has a ring at every spot a hand might want, and the farm uses every one.",
           "%n's harness turns them into somethin' with handles, and they're handled like it."
         ],
-        breed: ["Somebody takes %n's harness straps like reins and hauls back on every stroke, so every one goes deeper."],
-        held: ["%n's harness is clipped by every ring to whatever's holdin' them, and the straps take their weight when their legs give."]
+        breed: ["Somebody takes %n's harness straps like reins and hauls back on every stroke, so every one goes deeper.", "Whoever's breedin' %n hooks their fingers in the harness and pulls them back onto every stroke.", "%n's harness creaks with every thrust, and the straps dig in just right as they're held in place."],
+        held: ["%n's harness is clipped by every ring to whatever's holdin' them, and the straps take their weight when their legs give.", "%n's harness is clipped at every ring, and they hang in it, held up and held open.", "Every strap on %n's harness is pulled tight and hooked off, and they can't move a finger's width."]
       },
       g_cage: {
         any: [
@@ -63754,8 +63768,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "{c}%n's cage is wet with their own leakin', and it drips off the bars onto the floor.",
           "{c}%n's cock throbs so hard in its cage they can feel their own heartbeat against the steel."
         ],
-        breed: ["{c}Every stroke into %n pushes a little clear drip out of their caged cock, a cage full of need and nowhere to put it."],
-        tease: ["{c}Somebody strokes %n's balls right under the cage, slow, and %n's locked cock throbs against the steel like it's tryin' to break out."]
+        breed: ["{c}Every stroke into %n pushes a little clear drip out of their caged cock, a cage full of need and nowhere to put it.", "{c}%n's caged cock bobs and drips with every stroke, strainin' at the steel and goin' nowhere.", "{c}Bred from behind, %n's caged cock leaks a steady clear string, the cage keepin' it small and achin'."],
+        tease: ["{c}Somebody strokes %n's balls right under the cage, slow, and %n's locked cock throbs against the steel like it's tryin' to break out.", "{c}A fingernail taps on %n's cage, just once, and they groan like it was a whip.", "{c}Somebody turns the little lock on %n's cage over in their fingers, thoughtful, and lets it drop."]
       },
       g_chastity: {
         any: [
@@ -63766,7 +63780,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "{v}%n's pussy throbs under that locked steel shield, swollen and soaked, and not one bit of it can be reached.",
           "The steel of %n's belt is fogged with heat from underneath, and they squirm against it like it might give."
         ],
-        tease: ["Somebody runs a thumb round the edge of %n's chastity belt, right along the skin where the steel ends, and never goes a hair further."]
+        tease: ["Somebody runs a thumb round the edge of %n's chastity belt, right along the skin where the steel ends, and never goes a hair further.", "Somebody presses a palm flat on the front of %n's chastity belt and rubs, and %n can't feel a thing, and it drives them wild.", "A key's dangled in front of %n, swingin', then tucked away again, and %n whimpers at their locked belt."]
       },
       g_plugBack: {
         any: [
@@ -63777,8 +63791,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's plug keeps them open and full, and every squirm nudges it somewhere new and deep.",
           "%n's ass squeezes their plug so hard the base bobs, and anybody behind them can see exactly how worked up they are."
         ],
-        breed: ["{v}With their ass plugged, %n's pussy is squeezed tighter round whatever's breedin' them, and the two press together through the wall between."],
-        held: ["Held still, %n can do nothin' about the plug in their ass but feel it, every inch, every time they breathe."]
+        breed: ["{v}With their ass plugged, %n's pussy is squeezed tighter round whatever's breedin' them, and the two press together through the wall between.", "%n's plug presses up from behind with every stroke, and it makes everythin' tighter and fuller.", "With the plug in their ass, %n's filled both ways at once, and they moan at how stuffed they feel."],
+        held: ["Held still, %n can do nothin' about the plug in their ass but feel it, every inch, every time they breathe.", "%n clenches round the plug in their ass every time the restraints creak, and can't stop clenchin'.", "Held still, %n feels the plug in their ass shift a little with every breath, never quite settled."]
       },
       g_plugFront: {
         any: [
@@ -63789,7 +63803,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "{v}A thread of wet runs out round the toy plugged in %n's pussy and down the inside of their thigh.",
           "{v}%n's pussy grips the toy in it so tight that the base wiggles every time they clench."
         ],
-        tease: ["{v}Somebody gives the toy in %n's pussy a slow quarter-turn, then back, then again, and %n can't keep their hips still."]
+        tease: ["{v}Somebody gives the toy in %n's pussy a slow quarter-turn, then back, then again, and %n can't keep their hips still.", "{v}Somebody taps the end of the toy in %n's pussy, light, rhythmic, and their hips start followin' it.", "{v}The toy in %n's pussy is drawn out an inch and pushed back, slow, again and again, and %n's toes curl."]
       },
       g_tail: {
         any: [
@@ -63800,7 +63814,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "Somebody strokes %n's tail from root to tip, slow, and %n shivers right down to the base of it.",
           "%n's tail gives them away every time, flickin' up eager whenever they're touched, however hard they try to keep it down."
         ],
-        breed: ["Somebody holds %n's tail up out of the way, like liftin' a curtain, and keeps it there the whole time %n's bred."]
+        breed: ["Somebody holds %n's tail up out of the way, like liftin' a curtain, and keeps it there the whole time %n's bred.", "Somebody wraps %n's tail round their fist and holds it like a handle, pullin' them back onto every stroke.", "%n's tail lashes and twitches the whole time they're bred, till somebody grabs it and holds it still."]
       },
       g_collar: {
         any: [
@@ -63811,7 +63825,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
           "%n's collar marks them plain as a brand: owned stock, and nobody near needs tellin' twice.",
           "%n's collar is the one thing on them that's still buckled neat, and it makes the rest of them look all the more used."
         ],
-        held: ["%n's collar ring has been clipped down to a hook, and their head stays right where it's been put."]
+        held: ["%n's collar ring has been clipped down to a hook, and their head stays right where it's been put.", "%n's collar is clipped short to a ring, so their head stays bowed and still, and they can only look down.", "A short chain from %n's collar to the floor keeps them low and steady, right where they belong."]
       }
     };
     const STATE_TAIL = {

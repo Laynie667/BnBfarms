@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.152.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.152.1** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.12.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.0** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.152.1: Trap scenes say more: 222 new lines for how a trap plays out on somebody already carryin', full, milky, in heat, held, edged, messy, wearin' a parasite, symbiote or livin' suit, big-bodied, gaped, or in particular gear (gag, ring gag, hood, leash, bell, nose ring, harness, cage, plugs, tail, collar...), and for cows, bulls, mares, pigs, pups, cats and bunnies. Every one of those now has at least three lines of its own, so the same one stops comin' round**
 - **Bot 0.152.0 + Companion 0.138.0: Symbiotes, deeper: grown and fed, a symbiote doses you on its own now and then (livin' latex an aphrodisiac, milk moss a milk dose, the nestling fertility; stronger once it's full grown); full grown a while, it roots in and ?symbiote off takes askin' twice (your safeword still takes it at once); it eats at the trough too; a hungry one makes a load it eats count half again towards Hooked; livin' latex grows a fifth stage, a corset · The farm catheter: ?catheter on, and a proprietor, a farmhand, your owner or a lover can fit it, valve shut; ?valve <who> open or shut works it, never you; shut, no seed gets past it; opened after a long while, it all pours out; shut a while, you feel it. Real gear, so it needs your Companion's real-gear switch; Catheters is on the leave-off list too. ?help catheter**
 - **Bot 0.151.0: Drone fault gear: a drone that fails an inspection (two slips or more) or miscounts its strokes in a correction is put in fault gear for half an hour, and the day's faults stack: a Fault Collar with red letters, FAULTY, then a Compliance Bit, then a Correction Hood. Never on a drone that turned corrections off or whose limits rule them out, and its safeword takes it all off · B&B Livestock, the farm's own line: the farm's made gear (steel, leather, rubber, glass, chain) carries the maker's mark, a model and a lot, e.g. model GC-4, lot 363, where it fits whole; never on what's alive · a long gear description cut to fit an added line now stops at a whole sentence, not mid-word**
 - **Bot 0.150.0 + Companion 0.137.0: Gear that fuses: what a wild trap leaves on you grows in by the hour, snug after an hour, takin' hold after three, fused after six, and its description says how far it's gone. A fused piece takes somebody else two goes to peel off: the first time it creeps right back (the room's told), a second go within five minutes and it comes away at last, leavin' the skin pink. Your safeword still takes it all off at once · ?help crafting: worn gear that doses on its own (auto-injector, a drip line, whenever she cums, each time she's bred, roulette)**

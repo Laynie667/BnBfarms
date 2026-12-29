@@ -208,7 +208,7 @@
     if (quietMin == null) uddersSafe(mn);   // up out of the farrowin' stall (10y7-udders.js)
     trapWaitEnd(mn, "quiet");   // the tickle rack, the mirror box (10u4-more-traps.js)
     sceneStop(mn);              // a layin' or a birth scene (10y2-brood.js)
-    gearOff(mn, null, "hold"); if (quietMin == null){ gearOff(mn, null, "trap"); if (gearOff(mn, null, "wild")) wildDressSoon(mn); buildLetGo(mn); }   // (a safeword takes off what a wild trap left too, and a progressive set: 10z9b-gear-build.js)
+    gearOff(mn, null, "hold"); gearOff(mn, null, "latex"); if (quietMin == null){ gearOff(mn, null, "trap"); if (gearOff(mn, null, "wild")) wildDressSoon(mn); buildLetGo(mn); }   // (a safeword takes off what a wild trap left too, and a progressive set: 10z9b-gear-build.js)
     wildDone(mn);
     if (quietMin == null){ const r1 = rec(mn); if (r1){ r1.run = null; } if (state.lend && state.lend.mn === mn) state.lend = null; cursedOff(mn, "safe"); }   // a safeword ends a gauntlet run, a loan, a curse and the suit   // what it had on them comes off (all of it, on a safeword)
     { const r0 = rec(mn); if (r0 && r0.benched && r0.benched.trap) unbench(mn, "safe"); }   // the pillory

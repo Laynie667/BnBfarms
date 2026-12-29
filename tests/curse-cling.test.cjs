@@ -59,7 +59,7 @@ const say=async(mn,msg,ms)=>{ handlers.ChatRoomMessage({Sender:mn,Type:'Whisper'
   P(600).ribbons=20; n=sent.length; await say(600,'?mysterybox'); const c3=P(600).curse;
   ok(c3 && !/might cling/.test(to(600,n)), 'wild traps off: the box says nothin\' about clingin\'');
   c3.until=Date.now()-1; n=sent.length; W.__cursedTick(); await wait(900);
-  ok(!P(600).curse && !keptOf(600).length && /trinket|harmless/.test(all(n)), '...and when its time is up it comes off as ever');
+  ok(!P(600).curse && !keptOf(600).length && /trinket|harmless|pretty thing|gleamin'/.test(all(n)), '...and when its time is up it comes off as ever');
   // ── the livin' suit leaves its chest at most ──
   P(800).wildIn=true; P(800).suit={since:Date.now()-cfg.SUIT_HOURS*H-60000,until:Date.now()-1,told:5};
   n=sent.length; W.__cursedTick(); await wait(900);

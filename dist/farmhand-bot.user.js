@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.152.5
+// @version      0.152.6
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9076,7 +9076,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.152.5";
+  var VERSION = "0.152.6";
   var COMPANION_VERSION = "0.138.2";
 
   // bot-parts:farmhand-bot-parts
@@ -24084,6 +24084,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       trapWaitEnd(mn, "quiet");
       sceneStop(mn);
       gearOff(mn, null, "hold");
+      gearOff(mn, null, "latex");
       if (quietMin == null) {
         gearOff(mn, null, "trap");
         if (gearOff(mn, null, "wild")) wildDressSoon(mn);
@@ -39333,6 +39334,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       if (!r || !r.symbiote) return false;
       const g = r.symbiote, S = SYMBIOTES[g.kind] || SYMBIOTES.latex, was = g.until > Date.now() || how === "done";
       r.symbiote = null;
+      gearOff(mn, null, "latex");
       const A = CFG.SYM.AGAIN_MIN || {};
       r.symbioteNext = Date.now() + (A[how] != null ? A[how] : A.done != null ? A.done : 60) * 6e4;
       saveLedger();
@@ -39445,6 +39447,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
           symDose(mn, g, now);
         } catch (e) {
           warn("symbiote dose:", e);
+        }
+        if (g.kind === "latex") try {
+          latexBindTick(mn, g, now, hungry);
+        } catch (e) {
+          warn("latex hold:", e);
         }
         if (hungry && !quietNow(mn) && now - (g.told || 0) >= CFG.SYM.LINE_MIN * 6e4) {
           g.told = now;
@@ -40197,6 +40204,96 @@ The drones never all make it to the case. %u stays as it is, achin'.
       color: LATEX_BLACK,
       desc: "The livin' latex has thickened round the waist into a corset, glossy black and hard as boning. It draws in a little with every breath and never quite lets back out."
     });
+    {
+      const d = { BIND_MIN: 50, BIND_HOLD_MIN: 15, BIND_AT: 3 };
+      for (const k in d) if (CFG.SYM[k] === void 0) CFG.SYM[k] = d[k];
+    }
+    const LATEX_BINDS = [
+      {
+        at: 3,
+        slot: "mitts",
+        x: "hands",
+        name: "Livin' Latex (mitts)",
+        items: ["LatexBondageMitts"],
+        limit: /\b(mitt|restrain|bondage)/i,
+        tell: "your hands are mitts.",
+        desc: "The livin' latex has balled both hands into smooth black mitts, the fingers folded away inside. It'll give them back when it's ready."
+      },
+      {
+        at: 3,
+        slot: "legs",
+        x: "legs",
+        name: "Livin' Latex (leg binder)",
+        items: ["SeamlessLegBinder"],
+        limit: /\b(binder|restrain|bondage|immobil)/i,
+        tell: "your legs are bound together.",
+        desc: "The livin' latex has flowed both legs together into one glossy sheath, thigh to ankle. Little steps, or none."
+      },
+      {
+        at: 4,
+        slot: "arms",
+        x: "arms",
+        name: "Livin' Latex (armbinder)",
+        items: ["SeamlessLatexArmbinder"],
+        limit: /\b(armbinder|binder|restrain|bondage|immobil)/i,
+        tell: "your arms are bound behind you.",
+        desc: "The livin' latex has drawn both arms behind the back and sealed them into one seamless black sleeve, elbows touchin'. It hums."
+      },
+      {
+        at: 5,
+        slot: "lips",
+        x: "mouth",
+        name: "Livin' Latex (sheath)",
+        items: ["LatexSheathGag"],
+        limit: /\b(gag|mute|silen)/i,
+        tell: "your mouth's sealed over.",
+        desc: "A smooth black sheath of the livin' latex has closed over the mouth, a soft tongue of it pressed inside. Only noises now."
+      }
+    ];
+    function latexBindTick(mn, g, now, hungry) {
+      const F = CFG.SYM, r = rec(mn);
+      if (!r || g.kind !== "latex" || !F.BIND_MIN) return false;
+      const h = g.bind;
+      if (h) {
+        if (now < h.until) return false;
+        g.bind = null;
+        g.bindAt = now + F.BIND_MIN * 6e4 * (0.7 + Math.random() * 0.6);
+        const had = !!(r.gear && r.gear[h.slot] && r.gear[h.slot].src === "latex");
+        if (had) {
+          gearOff(mn, h.slot, "latex");
+          emote(SYMBIOTES.latex.icon + " " + symLine("latexLetGo", mn, { x: h.x }), mn);
+        }
+        saveLedger();
+        if (had) syncCompanions(true);
+        return had;
+      }
+      if (hungry || g.stage < F.BIND_AT) return false;
+      if (!g.bindAt) {
+        g.bindAt = now + F.BIND_MIN * 6e4 * (0.5 + Math.random() * 0.5);
+        return false;
+      }
+      const p = prodOf(mn);
+      if (now < g.bindAt || quietNow(mn) || heldByTrap(mn) || r.penned || r.benched || p && p.stall) return false;
+      g.bindAt = now + F.BIND_MIN * 6e4 * (0.7 + Math.random() * 0.6);
+      const lim = String(r.limits || "");
+      const can = LATEX_BINDS.filter((b2) => g.stage >= b2.at && !b2.limit.test(lim) && !(r.gear && r.gear[b2.slot] && r.gear[b2.slot].until > now) && !gearBlocked(mn, b2.slot));
+      if (!can.length) {
+        saveLedger();
+        return false;
+      }
+      const b = can[Math.floor(Math.random() * can.length)], mins = F.BIND_HOLD_MIN * (0.7 + Math.random() * 0.6);
+      if (!gearOn(mn, b.slot, b.name, b.desc, mins + 2, "latex", { items: b.items, color: LATEX_BLACK, quiet: true })) {
+        saveLedger();
+        return false;
+      }
+      g.bind = { slot: b.slot, x: b.x, until: now + mins * 6e4 };
+      saveLedger();
+      syncCompanions(true);
+      audit(BOTMN(), "LATEX_BIND", mn + " " + b.slot);
+      emote(SYMBIOTES.latex.icon + " " + symLine("latexBind_" + b.slot, mn), mn);
+      tell(mn, SYMBIOTES.latex.icon + " Your livin' latex has taken hold: " + b.tell + " It lets go in about " + Math.max(1, Math.round(mins)) + " minutes. Your safeword melts it at once.");
+      return true;
+    }
     const SYM_DOSE = {
       latex: { low: "aphrodisiac", top: "aphrodisiac sensitiser" },
       moss: { low: "lactation", top: "lactation, let-down drops" },
@@ -40246,6 +40343,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const now = Date.now(), D = SYM_DOSE[g.kind], bits = [];
       if (D && g.stage >= CFG.SYM.DOSE_AT) bits.push("Fed, it doses you now and then with " + symDoseText(g) + (g.doses ? ", " + g.doses + " so far" : "") + ".");
       if (symRooted(g, now)) bits.push("It's rooted in: sendin' it off takes askin' twice.");
+      if (g.kind === "latex" && g.bind && g.bind.until > now) bits.push("It's holdin' your " + g.bind.x + " just now, for about " + Math.max(1, Math.round((g.bind.until - now) / 6e4)) + " more minutes.");
+      else if (g.kind === "latex" && CFG.SYM.BIND_MIN && g.stage >= CFG.SYM.BIND_AT) bits.push("Now and then it takes hold of you for a while.");
       return bits.length ? " " + bits.join(" ") : "";
     }
     function symHookX(mn, kind, hole) {
@@ -40260,6 +40359,36 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
     }
     Object.assign(SYM_LINES, {
+      latexBind_mitts: [
+        "%n's livin' latex ripples down their wrists and swallows both hands, foldin' the fingers away into smooth black mitts. It isn't askin'.",
+        "The latex on %n's hands goes thick and close, and their fingers are gone into two glossy black paws. They flex them. Nothin' happens.",
+        "Somethin' pleases the latex. It closes over %n's hands like a fist closin', and leaves them two round black mitts and no fingers at all.",
+        "%n reaches for somethin', and the latex decides they won't. It folds their fingers down and seals over them, smooth and shinin'."
+      ],
+      latexBind_legs: [
+        "The latex on %n's legs runs together at the knees and keeps goin', till both legs are one glossy black sheath, thigh to ankle. They wobble.",
+        "%n's legs are pulled together by the suit on them. The latex seals the gap and squeezes, and now there's only little hops and tiny steps.",
+        "The livin' latex binds %n's legs into one, smooth and seamless, and gives a satisfied squeeze from hip to heel.",
+        "%n takes a step and finds they can't: the latex has zipped their thighs together, then their knees, then their ankles, without a seam to show for it."
+      ],
+      latexBind_arms: [
+        "%n's arms are drawn back by their own latex, elbows pressed together, and it seals them into one long glossy sleeve behind their back. Their chest is pushed out. It likes that.",
+        "The latex sleeves on %n's arms flow backwards and meet, and fuse, and pull. Their arms are folded away behind them in one seamless black binder.",
+        "Without any warnin' at all, %n's arms are behind their back, wrapped in a single slick sheath of latex. It hums against them, pleased with itself.",
+        "%n's elbows are tugged back, slow and firm, till they touch. The latex wraps them there, wrists to shoulders, and holds them like that."
+      ],
+      latexBind_lips: [
+        "The latex climbs %n's throat and closes over their mouth in a smooth black sheath. A soft tongue of it slides in and settles. Only noises now.",
+        "%n opens their mouth to say somethin', and the latex takes the chance: it seals over their lips, slick and warm, with a plug of itself pressed inside.",
+        "A gloss of black creeps up over %n's chin and seals their mouth shut. The latex has heard enough out of them for a while.",
+        "The latex on %n's neck rises like a tide and covers their mouth, and a fat soft tongue of it fills it. They can hum. That's about all."
+      ],
+      latexLetGo: [
+        "The latex softens and gives %n back their %x, meltin' into the rest of itself like it was never anywhere else.",
+        "With a slow, wet ripple, the latex lets go of %n's %x. It's had its fun. For now.",
+        "%n's livin' latex goes slack where it was holdin' them and flows back into its place, and gives them back their %x.",
+        "The latex loosens its grip on %n's %x all at once, and settles back to a shine on their skin, like nothin' happened."
+      ],
       grow_latex_5: [
         "The livin' latex thickens round %n's middle and draws itself in, tighter and tighter, till it's a corset that pulls in with every breath they take.",
         "%n gasps as the latex seals itself round their waist and cinches down hard. It's grown itself a corset, and it never asked.",
@@ -40315,6 +40444,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "The nestling takes its share of %n's supper and curls up warm and quiet."
       ]
     });
+    if (W.__FARMHAND_TEST__) Object.assign(W, { __latexBind: (mn, hungry) => {
+      const r = rec(mn), g = r && r.symbiote;
+      return g ? latexBindTick(mn, g, Date.now(), !!hungry) : null;
+    } });
     if (W.__FARMHAND_TEST__) Object.assign(W, {
       __symDose: (mn) => {
         const r = rec(mn);

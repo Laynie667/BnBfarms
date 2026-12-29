@@ -64,6 +64,7 @@
     const r = rec(mn); if (!r || !r.symbiote) return false;
     const g = r.symbiote, S = SYMBIOTES[g.kind] || SYMBIOTES.latex, was = g.until > Date.now() || how === "done";
     r.symbiote = null;
+    gearOff(mn, null, "latex");   // (whatever it was holdin' them in melts with it: 10v7-symbiote-deeper.js)
     const A = CFG.SYM.AGAIN_MIN || {};
     r.symbioteNext = Date.now() + (A[how] != null ? A[how] : A.done != null ? A.done : 60)*60000;
     saveLedger(); audit(CFG.BOT_MEMBER, "SYMBIOTE", mn+" off ("+(how || "done")+")");
@@ -132,6 +133,7 @@
         if (p && p.painted){ p.painted = null; bodyMark(mn, { wash: true }); try { aftermathWash(mn); } catch(e){} emote("🖤 "+symLine("clean", mn), mn); saveLedger(); }
       }
       if (!hungry) try { symDose(mn, g, now); } catch(e){ warn("symbiote dose:", e); }   // (fed, it doses: 10v7-symbiote-deeper.js)
+      if (g.kind === "latex") try { latexBindTick(mn, g, now, hungry); } catch(e){ warn("latex hold:", e); }   // (it takes hold now and then: 10v7)
       // hungry: it says so, privately, now and then
       if (hungry && !quietNow(mn) && now - (g.told || 0) >= CFG.SYM.LINE_MIN*60000){
         g.told = now; saveLedger();

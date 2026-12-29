@@ -218,7 +218,9 @@
     }
     if (m.answer === "topped"){   // a top-up on their return: only what was missin' (outfitTopUp below)
       audit(mn, "OUTFIT_TOPUP", String(m.slot||"")+" "+(m.worn|0));
-      if (onMap(mn) && (m.worn|0) > 0) emote("👗 The farm girl tuts and puts "+plainName(mn)+" back in their farm outfit: "+(["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][m.worn|0] || (m.worn|0))+" piece"+((m.worn|0) === 1 ? "" : "s")+" they'd come home without"+(m.locks ? ", padlocked back on" : "")+".");
+      // (Dec 28, seen live: somebody droppin' and comin' back every minute heard it every minute) the outfit goes back on every time; the room hears once in 10 minutes
+      state.toppedSaid = state.toppedSaid || new Map(); const saidAt = state.toppedSaid.get(mn) || 0;
+      if (onMap(mn) && (m.worn|0) > 0 && Date.now() - saidAt > 600000 && state.toppedSaid.set(mn, Date.now())) emote("👗 The farm girl tuts and puts "+plainName(mn)+" back in their farm outfit: "+(["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][m.worn|0] || (m.worn|0))+" piece"+((m.worn|0) === 1 ? "" : "s")+" they'd come home without"+(m.locks ? ", padlocked back on" : "")+".");
       return;
     }
     if (m.answer === "worn"){

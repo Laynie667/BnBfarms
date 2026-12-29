@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.16
+// @version      0.143.17
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.16";
+  var VERSION = "0.143.17";
   var COMPANION_VERSION = "0.132.2";
 
   // bot-parts:farmhand-bot-parts
@@ -17726,7 +17726,9 @@ The drones never all make it to the case. %u stays as it is, achin'.
       }
       if (m.answer === "topped") {
         audit(mn, "OUTFIT_TOPUP", String(m.slot || "") + " " + (m.worn | 0));
-        if (onMap(mn) && (m.worn | 0) > 0) emote("\u{1F457} The farm girl tuts and puts " + plainName(mn) + " back in their farm outfit: " + (["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][m.worn | 0] || m.worn | 0) + " piece" + ((m.worn | 0) === 1 ? "" : "s") + " they'd come home without" + (m.locks ? ", padlocked back on" : "") + ".");
+        state.toppedSaid = state.toppedSaid || /* @__PURE__ */ new Map();
+        const saidAt = state.toppedSaid.get(mn) || 0;
+        if (onMap(mn) && (m.worn | 0) > 0 && Date.now() - saidAt > 6e5 && state.toppedSaid.set(mn, Date.now())) emote("\u{1F457} The farm girl tuts and puts " + plainName(mn) + " back in their farm outfit: " + (["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][m.worn | 0] || m.worn | 0) + " piece" + ((m.worn | 0) === 1 ? "" : "s") + " they'd come home without" + (m.locks ? ", padlocked back on" : "") + ".");
         return;
       }
       if (m.answer === "worn") {

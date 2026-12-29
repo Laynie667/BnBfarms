@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.143.19
+// @version      0.143.20
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9042,7 +9042,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.143.19";
+  var VERSION = "0.143.20";
   var COMPANION_VERSION = "0.132.3";
 
   // bot-parts:farmhand-bot-parts
@@ -12840,7 +12840,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return o;
     }
     function plainName(mn) {
-      if (mn === ANON_STUD) return "an anonymous stranger at the glory stalls";
+      if (mn === ANON_STUD) return "an anonymous glory-stall stranger";
       if (mn < -1) {
         const tn = thingName(mn);
         if (tn) return tn;

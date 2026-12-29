@@ -745,7 +745,7 @@
     return o;
   }
   function plainName(mn){
-    if (mn === ANON_STUD) return "an anonymous stranger at the glory stalls";
+    if (mn === ANON_STUD) return "an anonymous glory-stall stranger";   // (Dec 28) reads right with 's on it too: "an anonymous glory-stall stranger's seed"
     if (mn < -1){ const tn = thingName(mn); if (tn) return tn; }   // the thing in the water, a toy that lays (10u-traps.js)   // add-ons breed with this one
     const r0 = L.people[mn]; if (r0 && r0.nameSet) return r0.nameSet;   // set by a proprietor with ?edit
     const C = charFor(mn);

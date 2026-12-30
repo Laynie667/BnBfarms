@@ -92,6 +92,7 @@
   // off the books for never signing (same as ?unregister, by the bot)
   function unbookUnsigned(mn){
     const r = rec(mn); if (!r) return;
+    const nm = plainName(mn);   // (Dec 29) before they come off the books: after, all that's left of the name is "#"+number
     if (CFG.PROPRIETORS.includes(mn) || isStaff(mn)) { delete r.contractBy; saveLedger(); return; }
     for (const k in L.people){ const p = L.people[k]; if ((p.herds||[]).some(h => h.leader === mn)) p.herds = p.herds.filter(h => h.leader !== mn); }
     L.archive[mn] = JSON.parse(JSON.stringify(r));
@@ -99,6 +100,6 @@
     saveLedger(); audit(CFG.BOT_MEMBER, "UNREGISTER", mn+" (no contract within "+CFG.CONTRACT_GRACE_H+"h)");
     try { pushKeys(mn, [], true); } catch(e){}
     whitelistSync(true);
-    beep(mn, "📜 No farm contract was signed in your first "+CFG.CONTRACT_GRACE_H+" hours, "+plainName(mn)+", so I've taken you off the books and the room's whitelist. Your paperwork's kept safe in the drawer. Apply again any time you're ready to sign, sweetie.");
-    notifyStaff("📜 "+plainName(mn)+" ("+mn+") never signed a contract, so they're off the books and the whitelist now. Their paperwork's archived.", true);
+    beep(mn, "📜 No farm contract was signed in your first "+CFG.CONTRACT_GRACE_H+" hours, "+nm+", so I've taken you off the books and the room's whitelist. Your paperwork's kept safe in the drawer. Apply again any time you're ready to sign, sweetie.");
+    notifyStaff("📜 "+(/^#\d+$/.test(nm) ? nm : nm+" ("+mn+")")+" never signed a contract, so they're off the books and the whitelist now. Their paperwork's archived.", true);
   }

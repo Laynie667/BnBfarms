@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.152.8
+// @version      0.152.9
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9078,7 +9078,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.152.8";
+  var VERSION = "0.152.9";
   var COMPANION_VERSION = "0.138.3";
 
   // bot-parts:farmhand-bot-parts
@@ -11471,7 +11471,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     }, __wordsFor: (m, t2) => wordsFor(m, t2), __overdue: (m) => overdueStage(m), __milkCum: (m) => stallClimax(m), __intSev: (m, s) => intensitySev(m, s), __denyBeat: (m, t2) => denyBeat(m, t2), __capStarts: (t2) => capStarts(t2), __intTail: (m, k) => intensityTail(m, 5, 6, k), __holes: (m) => holesFor(m), __album: (m) => albumFor(m, 60), __holeTook: (m, h, a) => holeTook(m, h, a), __dreamTheme: (m) => dreamTheme(m), __eggsWorth: (t2, n) => eggsWorth(t2, n), __rank: (m) => rankX(m), __broodBook: (m) => broodBook(m), __belly: (m) => bellyStage(m), __happening: (m) => happeningFor(m), __gearOn: (m, s, l, d, x) => gearOn(m, s, l, d, x), __heard: (mn, t2) => trapHeard(mn, t2), __parasiteTick: () => parasiteTick(), __parts: (m) => parasiteParts(rec(m).parasite), __climax: (m) => parasiteClimax(m), __nurse: (a, b) => parasiteNurse(a, b), __parasiteChance: (m) => parasiteChance(m), __kiss: (a, f, s, t2) => parasiteKiss(a, f, s, t2), __load: (s, m, h, x) => parasiteLoad(s, m, h, x), __shot: (t2, by, text, how) => applyShot(t2, by, text, how), __slow: (mn) => slowOf(mn), __milkRate: (mn) => milkRate(mn), __benchTick: () => benchTick(), __roll: (m, s, a, b) => rollConception(m, s, a, b), __contractTick: () => {
       state.cwAt = 0;
       contractWatchTick();
-    }, __lingerTick: () => lingerTick(), __ribbonTick: () => ribbonTick(), __dareTick: () => dareTick(), __potionOn: (mn, id) => potionOn(mn, id), __milkRate: (mn) => milkRate(mn), __addonLine: (k, i) => addonLine(k, i), __lineInfo: (m, x) => lineInfo(m, x), __gearSense: (m) => gearSense(m), __symTick: () => symbioteTick(), __symBond: (m, k, h) => symBond(m, k, h), __symFed: (m, h, x) => symbioteFed(m, h, x), __capacity: (m) => capacity(m), __symLines: () => SYM_LINES, __newTrapLines: () => NEW_TRAP_LINES, __farmGear: (m) => farmGearFor(m), __mazeTick: () => mazeTick(), __symSpread: (a, b, k, h) => symSpread(a, b, k, h), __symGear: (m) => symGear(m), __farmSets: () => ({ TRAP_GEAR, TRAP_KINDS, CURSES, SUIT_STAGES, SUIT_COLOR, MESS, MESS_BY_TRAP, SYM_GEAR, WILD_KITS }), __messShelf: () => MESS_SHELF, __broodTick: () => broodTick(), __teaseTick: () => teaseMeTick(), __echsTick: () => echsTick(), __roamTick: () => {
+    }, __titledName: (mn) => titledName(mn), __lingerTick: () => lingerTick(), __ribbonTick: () => ribbonTick(), __dareTick: () => dareTick(), __potionOn: (mn, id) => potionOn(mn, id), __milkRate: (mn) => milkRate(mn), __addonLine: (k, i) => addonLine(k, i), __lineInfo: (m, x) => lineInfo(m, x), __gearSense: (m) => gearSense(m), __symTick: () => symbioteTick(), __symBond: (m, k, h) => symBond(m, k, h), __symFed: (m, h, x) => symbioteFed(m, h, x), __capacity: (m) => capacity(m), __symLines: () => SYM_LINES, __newTrapLines: () => NEW_TRAP_LINES, __farmGear: (m) => farmGearFor(m), __mazeTick: () => mazeTick(), __symSpread: (a, b, k, h) => symSpread(a, b, k, h), __symGear: (m) => symGear(m), __farmSets: () => ({ TRAP_GEAR, TRAP_KINDS, CURSES, SUIT_STAGES, SUIT_COLOR, MESS, MESS_BY_TRAP, SYM_GEAR, WILD_KITS }), __messShelf: () => MESS_SHELF, __broodTick: () => broodTick(), __teaseTick: () => teaseMeTick(), __echsTick: () => echsTick(), __roamTick: () => {
       state.roamTickAt = 0;
       roamTick();
     }, __teaseLine: (m) => teaseLine(m), __teaseCtx: (m) => teaseContexts(m).map((c) => c[0]) });
@@ -12955,7 +12955,18 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function titledName(mn) {
       const C2 = charFor(mn), n = plainName(mn);
       if (!C2) return n;
-      const t2 = C2.Title && C2.Title !== "None" ? C2.Title : "";
+      const key = C2.Title && C2.Title !== "None" ? String(C2.Title) : "";
+      let t2 = key;
+      if (key) {
+        try {
+          if (typeof W.TitleGetName === "function") {
+            const g = W.TitleGetName(key);
+            if (g && !/MISSING/i.test(g)) t2 = g;
+          }
+        } catch (e) {
+        }
+        if (t2 === key) t2 = key.replace(/([a-z])([A-Z])/g, "$1 $2");
+      }
       return t2 ? t2 + " " + n : n;
     }
     function fill(t2, mn) {
@@ -23889,6 +23900,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function unbookUnsigned(mn) {
       const r = rec(mn);
       if (!r) return;
+      const nm = plainName(mn);
       if (CFG.PROPRIETORS.includes(mn) || isStaff(mn)) {
         delete r.contractBy;
         saveLedger();
@@ -23907,8 +23919,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       } catch (e) {
       }
       whitelistSync(true);
-      beep(mn, "\u{1F4DC} No farm contract was signed in your first " + CFG.CONTRACT_GRACE_H + " hours, " + plainName(mn) + ", so I've taken you off the books and the room's whitelist. Your paperwork's kept safe in the drawer. Apply again any time you're ready to sign, sweetie.");
-      notifyStaff("\u{1F4DC} " + plainName(mn) + " (" + mn + ") never signed a contract, so they're off the books and the whitelist now. Their paperwork's archived.", true);
+      beep(mn, "\u{1F4DC} No farm contract was signed in your first " + CFG.CONTRACT_GRACE_H + " hours, " + nm + ", so I've taken you off the books and the room's whitelist. Your paperwork's kept safe in the drawer. Apply again any time you're ready to sign, sweetie.");
+      notifyStaff("\u{1F4DC} " + (/^#\d+$/.test(nm) ? nm : nm + " (" + mn + ")") + " never signed a contract, so they're off the books and the whitelist now. Their paperwork's archived.", true);
     }
     const BOTMN = () => CFG.BOT_MEMBER;
     const TENTACLE_SIRE = -2, TOY_SIRE = -3, FRAME_SIRE = -4, POST_SIRE = -5;

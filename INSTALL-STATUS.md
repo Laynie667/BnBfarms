@@ -1,11 +1,11 @@
 # What to install (current versions)
 
-Updated 2026-12-29. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2026-12-30. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.152.8** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.152.9** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.12.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.26.1** |
@@ -26,6 +26,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.152.9: Titles read the way the game shows them ('Club Slave', not 'ClubSlave'), and the notice when somebody comes off the books for never signing names them instead of just a number**
 - **Bot 0.152.8: ?contract release and ?contract offer work for somebody who's away: the release is done the moment they're back, and the new offer waits and goes out in person after it**
 - **Bot 0.152.7 + Companion 0.138.3: Contracts can run 3 days now: ?contract offer <contract> <who> 3d (or 'three days', 'a few days', 'a couple of days'), in applications and the staff panel too**
 - **Bot 0.152.6: Livin' latex takes hold: grown to the body and fed, now and then it flows into a restraint of its own for a while (mitts or a leg binder; an armbinder from the heels; a sheath over the mouth once it's the corset), one at a time, and melts back on its own; limits and the gear leave-off list rule; quiet time, a pen, the bench, the stall or hunger skip it; the safeword, quiet time or ?symbiote off melt it at once; ?symbiote says what it's holdin'**

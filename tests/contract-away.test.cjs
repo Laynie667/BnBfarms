@@ -78,6 +78,16 @@ const back=(mn,name)=>{ if(!chars.some(c=>c.MemberNumber===mn)) chars.push({Memb
   h2.releaseOwed.askAt=Date.now()-200000; n=sent.length; W.__autoContractTick(); await wait(500);
   ok(h2.status==='ended' && h2.how==='no BC+' && !h2.releaseOwed && /Laynie released you/.test(toMn(501,n)), "6 no answer in two minutes: off the farm's books all the same, and they're told");
 
+  // 7. (Dec 29, seen live) somebody off the books for never signin', and not here: the notice still says who
+  L().people[502]={mn:502,name:"Gone",roles:["LIVESTOCK"],herd:null,tempKeys:[],cover:[],contractBy:Date.now()-1000};
+  n=sent.length; W.__contractTick(); await wait(1500);
+  ok(!L().people[502] && /Gone \(502\) never signed a contract/.test(toMn(221397,n)) && !/#502/.test(toMn(221397,n)), "7 off the books while away: the staff notice names them, not just a number");
+  // 8. a title the game keeps by its key reads the way the game shows it
+  const bc=chars.find(c=>c.MemberNumber===500); bc.Title='ClubSlave';
+  ok(W.__titledName(500)==='Club Slave Bessie', "8 a two-word title reads in words ('Club Slave', not 'ClubSlave')");
+  W.TitleGetName=(k)=>k==='Thing'?'Thing':'MISSING TEXT';
+  bc.Title='Thing'; const one=W.__titledName(500); bc.Title='HeadMaid'; const two=W.__titledName(500); bc.Title='None'; const none=W.__titledName(500);
+  ok(one==='Thing Bessie' && two==='Head Maid Bessie' && none==='Bessie', "8 ...the game's own words when it has them, and no title is just the name");
   out(fails?'FAILED '+fails:'all passed');
   process.exit(fails?1:0);
 })();

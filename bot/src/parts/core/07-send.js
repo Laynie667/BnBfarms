@@ -779,7 +779,11 @@
   function titledName(mn){
     const C = charFor(mn), n = plainName(mn);
     if (!C) return n;
-    const t = (C.Title && C.Title!=="None") ? C.Title : "";
+    const key = (C.Title && C.Title!=="None") ? String(C.Title) : "";
+    // (Dec 29) the game keeps a title by its key ("ClubSlave", "HeadMaid") and shows it in words: say it the game's way
+    let t = key;
+    if (key){ try { if (typeof W.TitleGetName === "function"){ const g = W.TitleGetName(key); if (g && !/MISSING/i.test(g)) t = g; } } catch(e){}
+              if (t === key) t = key.replace(/([a-z])([A-Z])/g, "$1 $2"); }
     return t ? t+" "+n : n;
   }
   function fill(t,mn){ return String(t).replace(/%titled_name%/g,titledName(mn)).replace(/%name%/g,plainName(mn)); }

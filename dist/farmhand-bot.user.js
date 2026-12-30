@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.152.9
+// @version      0.152.10
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -9078,7 +9078,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.152.9";
+  var VERSION = "0.152.10";
   var COMPANION_VERSION = "0.138.3";
 
   // bot-parts:farmhand-bot-parts
@@ -48235,7 +48235,11 @@ The drones never all make it to the case. %u stays as it is, achin'.
         "The stall lets %n go with a good third still in them, teats pink and only a little tender. Off you go, sweetie.",
         "The cups ease off %n slow and kind, a fair bit left for later. They wander out of the stall soft-eyed and drippin'.",
         "%n's let off the gentle setting with plenty still in them, warm and loose and in no hurry to stand up.",
-        "The stall gives %n one last slow pull and lets go, a third of them left to fill back up. Good, easy work."
+        "The stall gives %n one last slow pull and lets go, a third of them left to fill back up. Good, easy work.",
+        "The gentle settin' gives %n back with plenty still sloshin', teats warm and barely pink. They'll be full again by supper.",
+        "Easy does it: the stall lets %n down soft, a good third left in them and a sleepy look on their face.",
+        "The cups slip off %n one at a time, gentle as you like. A bead of milk hangs off each teat, and there's more where that came from.",
+        "%n's milked the kind way, slow and easy, and let go still round and heavy. Nobody's in a hurry today."
       ],
       done_hard: [
         "The stall doesn't let go of %n till they're down to nearly nothin', teats stretched long and sore. Good job, sweetie. Off you go.",

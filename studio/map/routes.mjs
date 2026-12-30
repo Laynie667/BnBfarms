@@ -13,7 +13,9 @@ import { fileURLToPath } from "node:url";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));          // studio/map/
 const ROOT = join(HERE, "../..");                                    // the project
-const MAPS = process.env.FARM_STUDIO_MAPS || join(HERE, "../maps");  // studio/maps/ (tests point it somewhere else)
+const DATA = process.env.FARM_STUDIO_DATA || "";                  // (Dec 30) a studio pack's data folder (studio/server.mjs)
+const MAPS = process.env.FARM_STUDIO_MAPS || (DATA ? join(DATA, "maps") : join(HERE, "../maps"));  // studio/maps/ (tests point it somewhere else)
+const BUILT = join(HERE, "map-studio.js");                           // a studio pack brings the map studio built already
 const NAME = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const KEEP_VERSIONS = 40;
 
@@ -27,6 +29,7 @@ async function newestSource(dir) {
   return t;
 }
 async function bundle() {
+  if (!existsSync(join(HERE, "src")) && existsSync(BUILT)) { if (!built.js) built = { at: 1, js: await readFile(BUILT, "utf8") }; return built.js; }
   const t = await newestSource(join(HERE, "src"));
   if (built.js && t <= built.at) return built.js;
   const esbuild = await import("esbuild");
@@ -43,6 +46,7 @@ const json = (res, o, code = 200) => res.writeHead(code, { "Content-Type": "appl
 
 // the bot's newest ledger backup on this computer (it saves one every minute or so to backup/)
 async function newestLedger() {
+  if (DATA) return null;   // (a pack: there's no bot here)
   for (const dir of [join(ROOT, "backup"), join(ROOT, "Backups")]) {
     if (!existsSync(dir)) continue;
     const latest = join(dir, "bnb-ledger-latest.json");
@@ -134,7 +138,8 @@ export async function mapRoutes(req, res, path, origin, { gameFile, send, GAME_O
   if (path === "/__studio/docs/farm-map-decoded.txt" && req.method === "POST") {
     const text = await body(req, 600000);
     if (/(^|[^a-z])trap-/i.test(text)) { res.writeHead(400).end("that has a trap in it, and this page is public: not written"); return true; }
-    await writeFile(join(ROOT, "docs", "farm-map-decoded.txt"), text);
+    const docs = DATA ? join(DATA, "docs") : join(ROOT, "docs"); await mkdir(docs, { recursive: true });
+    await writeFile(join(docs, "farm-map-decoded.txt"), text);
     json(res, { written: true }); return true;
   }
   return false;

@@ -111,6 +111,7 @@ async function push() {
   } catch (er) { status("couldn't push: " + er.message); }
 }
 async function pubStatus() {
+  if (window.__studioPack) { status("loaded"); return; }   // (a pack: there's no bot to push to)
   try { const p = await (await fetch("/__studio/trance/published.json", { cache: "no-store" })).json(); if (p && p.at) status("loaded · last pushed " + new Date(p.at).toLocaleString()); else status("loaded · nothin' pushed to the bot yet"); }
   catch (e) { status("loaded"); }
 }
@@ -512,7 +513,13 @@ async function start() {
   $(".spiral", $("#pv")).style.background = "center/contain no-repeat url(\"" + spiralSvg() + "\")";
   for (const k of Object.keys(KINDS_OF)) $("#pvSpecies").appendChild(h("option", { value: k }, k));
   $("#save").onclick = save; $("#push").onclick = push;
-  $("#starter").onclick = () => { if (confirm("Replace everything in the editor with the farm's starter library? (Your last saves stay in studio/trance/old/.)")) { S.sel = -1; setText(STARTER); } };
+  // (Dec 30) the studio as a pack, in a player's BC Client: their sessions are theirs, on their computer. Pushing to the
+  // bot and the farm's visor list are the farm's own studio's, so they step aside here.
+  if (window.__studioPack) {
+    $("#push").hidden = true; $("#visorBox").hidden = true;
+    $("#starter").after(h("span", { class: "hint", style: "margin-left:8px" }, "Your sessions stay on this computer, in the studio's own folder."));
+  }
+  $("#starter").onclick = () => { if (confirm("Replace everything in the editor with the farm's starter library? (Your last saves stay in " + (window.__studioPack ? "the studio's own folder" : "studio/trance/old/") + ".)")) { S.sel = -1; setText(STARTER); } };
   let typing = null;
   $("#text").addEventListener("input", (e) => { clearTimeout(typing); typing = setTimeout(() => setText(e.target.value, { fromBox: true }), 450); });
   $("#pvPlan").onclick = showPlan; $("#pvPlay").onclick = play;

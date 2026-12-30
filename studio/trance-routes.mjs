@@ -26,7 +26,11 @@ async function keepOld(dir, text) {
 // true when it answered. ctx: { dir, shared, web, send(res, file), GAME_ORIGIN, OWN_ORIGIN }
 export async function tranceRoutes(req, res, path, origin, ctx) {
   const { dir, shared, web, send, GAME_ORIGIN } = ctx;
-  if (path === "/trance" || path === "/trance/") { await send(res, join(web, "trance.html")); return true; }
+  if (path === "/trance" || path === "/trance/") {
+    // (Dec 30) in a studio pack, the page is told so: pushing to the bot and publishing for visors are the farm's own
+    if (ctx.pack) { const html = (await readFile(join(web, "trance.html"), "utf8")).replace("</head>", "<script>window.__studioPack = true;</script>\n</head>"); res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }).end(html); return true; }
+    await send(res, join(web, "trance.html")); return true;
+  }
   if (path.startsWith("/__shared/")) {
     const name = path.slice("/__shared/".length);
     if (!/^[a-z0-9-]{1,40}\.js$/.test(name)) { res.writeHead(400).end("bad name"); return true; }

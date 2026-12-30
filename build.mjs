@@ -4,6 +4,7 @@ import * as esbuild from "esbuild";
 import { readFileSync, readdirSync, mkdirSync, existsSync, writeFileSync } from "node:fs";
 import { resolve, basename } from "node:path";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 
@@ -97,6 +98,8 @@ const newest = {};
 for (const t of targets) if (!t.private) newest[basename(t.out)] = t.version;
 const versionsJson = JSON.stringify(newest, null, 1) + "\n";
 if (!existsSync("dist/versions.json") || readFileSync("dist/versions.json", "utf8") !== versionsJson) writeFileSync("dist/versions.json", versionsJson);
+// (Dec 30) the studio as a pack for the BC Client: dist/studio/ (tools/studio-pack.mjs)
+if (!watch) execFileSync(process.execPath, ["tools/studio-pack.mjs"], { stdio: "inherit", env: { ...process.env, QUIET: "1" } });
 const addonCount = targets.filter((t) => t.name.startsWith("add-on ")).length;
 if (!watch) console.log("✅ Built bot v" + pkg.versions.bot + ", companion v" + pkg.versions.companion + ", watcher v" + pkg.versions.watcher + ", dispensary v" + pkg.versions.dispensary + ", deed v" + pkg.versions.deed +
   (addonCount ? " and " + addonCount + " add-on(s)" : "") + " into dist/");

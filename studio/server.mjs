@@ -17,19 +17,25 @@ import { mapRoutes } from "./map/routes.mjs";
 import { tranceRoutes } from "./trance-routes.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
+// (Dec 30) THE STUDIO PACK: the BC Client can download the studio (dist/studio/, made by tools/studio-pack.mjs) for anyone
+// who turns it on, and runs it fenced: it may read only its own folder and the data folder, write only the data folder,
+// and start no other program. FARM_STUDIO_DATA is that data folder: everything the studio saves goes there (fits, maps,
+// the trance library, the game's files, catalogue pages, previews), never beside the studio's own code.
+const DATA = process.env.FARM_STUDIO_DATA ? resolve(process.env.FARM_STUDIO_DATA) : "";
 // where reference/ and scratch-previews/ live: two folders up, as it always was, unless studio/local.json says
 // { "home": "C:/…/Bondageproject" } (Nov 3: the project moved out of OneDrive, the reference folder stayed in it)
-const HOME = (() => { try { const h = JSON.parse(readFileSync(join(HERE, "local.json"), "utf8")).home; if (h && existsSync(h)) return h; } catch (e) { /* none */ } return join(HERE, "../.."); })();
+const HOME = DATA || (() => { try { const h = JSON.parse(readFileSync(join(HERE, "local.json"), "utf8")).home; if (h && existsSync(h)) return h; } catch (e) { /* none */ } return join(HERE, "../.."); })();
 const ARG = String(process.argv[2] || "");
 const GAME = resolve(ARG && !/^live/i.test(ARG) ? ARG : join(HOME, "reference/Bondage-College-new/Bondage-College-master/BondageClub"));
 const LIVE_SITE = "https://www.bondageprojects.elementfx.com/";
 let LIVE = null;   // { ver, base, dir, missing, busy } when the game comes from its site
 const PORT = Number(process.argv[3] || process.env.PORT || 4780);
 const WEB = join(HERE, "web");
-const FITS = join(HERE, "fits");                                  // what the sliders save: one small JSON file per body part
+const FITS = join(DATA || HERE, "fits");                          // what the sliders save: one small JSON file per body part
+const FIT_DEFAULTS = DATA ? join(HERE, "fits") : "";             // (a pack: the farm's own fits, till the player saves their own)
 const BELLY_SRC = join(HERE, "../extension/src/belly.js");
 // (Nov 18) the reference copies: studio/local.json "ref" when it says (fresh copies outside OneDrive), else HOME/reference
-const REF = (() => { try { const r = JSON.parse(readFileSync(join(HERE, "local.json"), "utf8")).ref; if (r && existsSync(r)) return r; } catch (e) { /* none */ } return join(HOME, "reference"); })();
+const REF = DATA ? join(DATA, "reference") : (() => { try { const r = JSON.parse(readFileSync(join(HERE, "local.json"), "utf8")).ref; if (r && existsSync(r)) return r; } catch (e) { /* none */ } return join(HOME, "reference"); })();
 const ECHO_RES = (() => { const p = join(REF, "addons/echocloth-new/resources"); return existsSync(p) ? p : null; })();   // the Echo clothing mod's pictures, if a copy is here        // the Companion's own belly drawing: the studio draws with the very same code
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml", ".webp": "image/webp", ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav",
@@ -48,7 +54,7 @@ if (/^live/i.test(ARG)) {
   }
   if (!ver) { console.error("I couldn't reach the game's site (" + LIVE_SITE + "). Is this computer online? Or use a copy of the game: node studio/server.mjs \"C:\\path\\to\\BondageClub\""); process.exit(1); }
   ver = ver.toUpperCase();
-  LIVE = { ver, base: LIVE_SITE + ver + "/BondageClub/", dir: join(HERE, "game-cache", ver), missing: new Set(), busy: new Map() };
+  LIVE = { ver, base: LIVE_SITE + ver + "/BondageClub/", dir: join(DATA || HERE, "game-cache", ver), missing: new Set(), busy: new Map() };
 } else if (!existsSync(join(GAME, "index.html"))) {
   console.error("I can't find the game at " + GAME + "\nGive me the folder that has index.html, Assets and Scripts in it:\n  node studio/server.mjs \"C:\\path\\to\\BondageClub\"");
   process.exit(1);
@@ -92,7 +98,10 @@ async function send(res, file) {
 // without this, one could have written into the studio's saved fits.)
 // THE TRANCE EDITOR (Nov 25): its page, the shared format, the library and what's pushed to the bot (trance-routes.mjs).
 // studio/trance/ holds the library (never on GitHub); a test studio can keep its own: node server.mjs live 4787 <folder>
-const TRANCE = process.argv[4] ? resolve(process.argv[4]) : join(HERE, "trance");
+const TRANCE = process.argv[4] ? resolve(process.argv[4]) : join(DATA || HERE, "trance");
+// her own studio puts the visor's public list into GitHub; a pack (or a test studio) keeps it in its own folder, and never
+// has the publishing tool at all
+const PUBLISH = join(HERE, "../tools/publish-visor.mjs"), OWN_PUBLIC = !process.argv[4] && !DATA;
 const GAME_ORIGIN = new RegExp("^https://([a-z0-9-]+[.])*(bondageprojects[.]elementfx[.]com|bondage-europe[.]com|bondageprojects[.]com|bondage-asia[.]com|bondageeurope[.]com)$");
 const OWN_ORIGIN = new RegExp("^http://(localhost|127[.]0[.]0[.]1)(:[0-9]+)?$");
 createServer(async (req, res) => {
@@ -101,8 +110,8 @@ createServer(async (req, res) => {
     if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS" && origin && !OWN_ORIGIN.test(origin)) { res.writeHead(403).end("not from here"); return; }
     // the trance editor (Nov 25). The visor's public list goes in the repo's public/visor/ (a test studio: its own folder,
     // and it never touches GitHub)
-    if (await tranceRoutes(req, res, path, origin, { dir: TRANCE, shared: join(HERE, "../shared"), web: WEB, send, GAME_ORIGIN, OWN_ORIGIN,
-      publicDir: process.argv[4] ? join(TRANCE, "public") : join(HERE, "../public/visor"), github: !process.argv[4] ? join(HERE, "../tools/publish-visor.mjs") : null })) return;
+    if (await tranceRoutes(req, res, path, origin, { dir: TRANCE, shared: join(HERE, "../shared"), web: WEB, send, GAME_ORIGIN, OWN_ORIGIN, pack: !!DATA,
+      publicDir: OWN_PUBLIC ? join(HERE, "../public/visor") : join(TRANCE, "public"), github: OWN_PUBLIC && existsSync(PUBLISH) ? PUBLISH : null })) return;
     if (path.startsWith("/__studio/fits/") && GAME_ORIGIN.test(origin)) {
       res.setHeader("Access-Control-Allow-Origin", origin); res.setHeader("Vary", "Origin");
       if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Methods": "GET", "Access-Control-Allow-Private-Network": "true", "Access-Control-Max-Age": "600" }).end(); return; }
@@ -119,7 +128,7 @@ createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": TYPES[".html"], "Cache-Control": "no-cache" }).end(html);
       return;
     }
-    if (path === "/__studio/belly-drawing.js") {
+    if (path === "/__studio/belly-drawing.js" && existsSync(BELLY_SRC)) {   // (a pack brings it made already: web/belly-drawing.js)
       const src = await readFile(BELLY_SRC, "utf8"), a = src.indexOf("// >>> belly drawing"), b = src.indexOf("// <<< belly drawing");
       if (a < 0 || b < 0) { res.writeHead(500).end("the belly drawing block isn't marked in extension/src/belly.js"); return; }
       res.writeHead(200, { "Content-Type": TYPES[".js"], "Cache-Control": "no-cache" }).end("(() => {\n" + src.slice(a, b) + "\nwindow.FarmBelly = { SIZES, bellyCanvas, bellyPlace, bellyPose, skinPatch, skinGate, FALLBACK };\n})();\n");   // wrapped, so its names can't clash with the game's
@@ -129,7 +138,7 @@ createServer(async (req, res) => {
       // a page of the catalogue, made in the browser: kept as a picture on this computer (never in the repo)
       const name = path.slice("/__studio/catalogue/".length);
       if (!/^[a-z0-9-]{1,80}\.png$/.test(name)) { res.writeHead(400).end("bad name"); return; }
-      const dir = join(HERE, "catalogue"), file = join(dir, name);
+      const dir = join(DATA || HERE, "catalogue"), file = join(dir, name);
       if (req.method === "POST") {
         const chunks = []; let size = 0; for await (const chunk of req) { size += chunk.length; if (size > 30e6) { res.writeHead(413).end("too big"); return; } chunks.push(chunk); }
         await mkdir(dir, { recursive: true }); await writeFile(file, Buffer.concat(chunks));
@@ -144,7 +153,7 @@ createServer(async (req, res) => {
       if (!/^[a-z0-9-]{1,60}\.png$/.test(name)) { res.writeHead(400).end("bad name"); return; }
       let body = ""; for await (const chunk of req) { body += chunk; if (body.length > 12000000) { res.writeHead(413).end("too big"); return; } }
       const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(body.trim()); if (!m) { res.writeHead(400).end("not a png"); return; }
-      const dir = join(HOME, "scratch-previews"); await mkdir(dir, { recursive: true });
+      const dir = join(DATA ? join(DATA, "previews") : join(HOME, "scratch-previews")); await mkdir(dir, { recursive: true });
       await writeFile(join(dir, name), Buffer.from(m[1], "base64"));
       res.writeHead(200, { "Content-Type": "text/plain" }).end("saved"); return;
     }
@@ -158,7 +167,7 @@ createServer(async (req, res) => {
         await mkdir(FITS, { recursive: true }); await writeFile(file, body);
         res.writeHead(200, { "Content-Type": "text/plain" }).end("saved"); return;
       }
-      if (!existsSync(file)) { res.writeHead(200, { "Content-Type": TYPES[".json"] }).end("null"); return; }
+      if (!existsSync(file)) { const d = FIT_DEFAULTS && join(FIT_DEFAULTS, name); if (d && existsSync(d)) return send(res, d); res.writeHead(200, { "Content-Type": TYPES[".json"] }).end("null"); return; }
       return send(res, file);
     }
     // The Echo clothing mod's pictures, for the studio: its own copy on this computer when it's there, otherwise fetched from
@@ -178,7 +187,7 @@ createServer(async (req, res) => {
     }
     // the game's mod kit (bondage-club-mod-sdk, the copy the farm builds with), for an add-on that needs it and doesn't bring
     // its own: SCE (Dec 3, studio.js loadSce)
-    if (path === "/__modsdk.js") { const f = join(HERE, "../node_modules/bondage-club-mod-sdk/dist/bcmodsdk.js"); if (existsSync(f)) return send(res, f); res.writeHead(404).end("no mod kit here: npm install"); return; }
+    if (path === "/__modsdk.js") { for (const f of [join(HERE, "../node_modules/bondage-club-mod-sdk/dist/bcmodsdk.js"), join(HERE, "../vendor/bcmodsdk.js")]) if (existsSync(f)) return send(res, f); res.writeHead(404).end("no mod kit here: npm install"); return; }
     if (path.startsWith("/__studio/")) { const f = inside(WEB, path.slice("/__studio/".length)); if (f) return send(res, f); }
     let rel; try { rel = decodeURIComponent(path).replace(/^\/+/, ""); } catch (e) { res.writeHead(400).end("bad path"); return; }
     if (rel.split("/").includes("..")) { res.writeHead(403).end("no"); return; }

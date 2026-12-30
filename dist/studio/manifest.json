@@ -1,0 +1,157 @@
+{
+ "name": "B&B Farm studio",
+ "version": "1.0.0",
+ "hash": "66c68c892854a3ab",
+ "run": "studio/server.mjs",
+ "pages": {
+  "outfit": "/",
+  "map": "/map",
+  "trance": "/trance"
+ },
+ "files": {
+  "README.txt": {
+   "sha256": "82ffde91b1edf129975b03481b163b0c3363c395f5d133a765d4d8e2a98fed57",
+   "size": 422
+  },
+  "shared/craftdesc.js": {
+   "sha256": "d37191321a8be02d32c1fe527e24d4484edaf9278016844962b4b01554a380ad",
+   "size": 3900
+  },
+  "shared/drone-more.js": {
+   "sha256": "b53a4e9ae45af95cb4c17919216f88dae0dec7d91565c3f8d42580918f6949b7",
+   "size": 29760
+  },
+  "shared/drone-more2.js": {
+   "sha256": "b37e0c211d1f6b7b6d94856b09a8c21adfd20f0dc2b6a5c5a491833b68f0574b",
+   "size": 18908
+  },
+  "shared/drone-more3.js": {
+   "sha256": "e71a0a4211c968cef57f61f6e2b4eca29c83deb2d6d72112948a952ddb6fb036",
+   "size": 28040
+  },
+  "shared/drone-more4.js": {
+   "sha256": "5424fd2259f1b46b0d589d4edc1eda5e69032d7d7cd14a57f2c1b34d7c6f429a",
+   "size": 49457
+  },
+  "shared/drone-more5.js": {
+   "sha256": "e82372c2b38ca28af22b4d25d8d32e754f84e627c77686527a6ac8d7f776bd1b",
+   "size": 36463
+  },
+  "shared/drone-more6.js": {
+   "sha256": "10449c4e66e9de80b861af22afa9b1a9c6a6de4e1bd883067f086452467b8439",
+   "size": 30028
+  },
+  "shared/drone-more7.js": {
+   "sha256": "224ff0303f17d91dbb974adb6e05305965fe431bfea952b5b5a63aad1326e277",
+   "size": 28555
+  },
+  "shared/drone.js": {
+   "sha256": "6f16bf8b71ebe38fe099b83f57a378771f363d0e58dce9e6718ba81cb9db63cd",
+   "size": 102475
+  },
+  "shared/trance-drone.js": {
+   "sha256": "408d02d69250b3330740e648778a553940550856f84616cc976fe2f9339b72aa",
+   "size": 9448
+  },
+  "shared/trance-more.js": {
+   "sha256": "3acec10c792732f0f14d4b27a6a810ed6c361a7716bd052474797738139fd57e",
+   "size": 25878
+  },
+  "shared/trance-script.js": {
+   "sha256": "019ce484badcd19676fecd6d6a0fdc0f3147bbced6db7bd0425c6b2e663f4433",
+   "size": 41781
+  },
+  "shared/trance-starter.js": {
+   "sha256": "ff21d0b1a2376800628903a14dfac506d7550c4b2c019f7e854f5627ac1c5099",
+   "size": 18992
+  },
+  "shared/visor.js": {
+   "sha256": "236c863893d16ca3a10b9e523e453fdbe62b4da145153a70ebf9fb06f5fbf0c2",
+   "size": 18910
+  },
+  "studio/fits/belly.json": {
+   "sha256": "cdd9fbbd3f16811d97bf76e0bb08a76d090ef77ca311f76f359d75b75277edfa",
+   "size": 523
+  },
+  "studio/fits/brand.json": {
+   "sha256": "868dfe06b35c1f5289508cd433febb573789e411591c7c1c25bb268bcd643db2",
+   "size": 847
+  },
+  "studio/map/map-studio.js": {
+   "sha256": "f9639bc7794d2a89b323adba821afa672b6a9ab344cee4c9742832fd5b381e85",
+   "size": 95964
+  },
+  "studio/map/map.css": {
+   "sha256": "af7ecc2732194ca30b09ffe02baeadc0cbaf36bf9daf57fa140d545a37d3bb67",
+   "size": 6068
+  },
+  "studio/map/routes.mjs": {
+   "sha256": "0cef7833fdec61138fbed31505e79df829b8e78dea5b398a260ddb6127cd9b10",
+   "size": 9747
+  },
+  "studio/server.mjs": {
+   "sha256": "24ee958414a749e841f97f404c82a783cef4540212059da457acf32b55f2d79b",
+   "size": 18316
+  },
+  "studio/trance-routes.mjs": {
+   "sha256": "1b5847c2b99dc095afd6def282d95edf1bdba7081244708d9f4ec162bd1646f7",
+   "size": 10689
+  },
+  "studio/web/belly-drawing.js": {
+   "sha256": "83cd90bc7d4118e00c7c2b7e99b7bccc00e310922a849368b191635852aed5e3",
+   "size": 12243
+  },
+  "studio/web/body-engine.js": {
+   "sha256": "28d38a9486f98edbaf82eb7a14f28001157385f8ad622833d59e624adad93d78",
+   "size": 169767
+  },
+  "studio/web/brand-drawing.js": {
+   "sha256": "39a96cfa9dfa4acdafad733a1953565060407c02d71e6f955038718f7236535b",
+   "size": 63184
+  },
+  "studio/web/breasts-drawing.js": {
+   "sha256": "d331df285a25714ed05a1a52fb2ccb23e3d986b866be3a651ca9359d81fce669",
+   "size": 17583
+  },
+  "studio/web/cock-drawing.js": {
+   "sha256": "f8b2264e175ec4ef7e13ee6c68746ea5a4e6b567ed7b6e98b7047f9f928dbfbf",
+   "size": 28380
+  },
+  "studio/web/farm-presets.json": {
+   "sha256": "ac4b3c6d31bc9cbc91eba3a0223430338b7b2db5e1fa935ca9ef3b3c8ad2a2c8",
+   "size": 213226
+  },
+  "studio/web/fit-store.js": {
+   "sha256": "ef45fa83d7c56a8f026024423502a0a41adc5a5ebdbc4370ebb1a7ac36fa238c",
+   "size": 14349
+  },
+  "studio/web/splatters.js": {
+   "sha256": "0fdeff7780afcc67802a7b02ac0512ea4aafdd88f9b344d9f2a71f6bc5b7ede3",
+   "size": 30778
+  },
+  "studio/web/studio.css": {
+   "sha256": "ab7a361d87ecc79c55350a2cfa4dc9ebbe99f2b3e021adc728364d89108c3820",
+   "size": 4670
+  },
+  "studio/web/studio.js": {
+   "sha256": "e7a308c58efd7893e667aa173fb2a97f701d734a07ea57d294949f6348e5721c",
+   "size": 96269
+  },
+  "studio/web/trance-editor.js": {
+   "sha256": "2ecf0974cf3fb2eea44262fdf9e1b9c3da82a37b82a1f588af207a0801aafb30",
+   "size": 46616
+  },
+  "studio/web/trance.html": {
+   "sha256": "0f9e7a2a2845888cfb2a064cebf1e30fa63bb65b6573bc515fc334a0bc345a02",
+   "size": 8677
+  },
+  "vendor/bcmodsdk-LICENSE.txt": {
+   "sha256": "a9ef1f654c4823bb252ebddcff1e2a6a554314604c308df171ff823c6b764cd5",
+   "size": 1108
+  },
+  "vendor/bcmodsdk.js": {
+   "sha256": "a54a425509b86ed457cc03d1d12964b2612fef681fabddfdbd2aff0687668f1b",
+   "size": 7483
+  }
+ }
+}
